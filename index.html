@@ -10,9 +10,20 @@
     <div id="spiel">
       <canvas id="karte" aria-label="Baukarte der Heimatregion"></canvas>
       <header class="leiste">
-        <strong>Eiserne Jahre</strong>
-        <span id="vorrat"></span>
-        <span id="hinweis">Gebäude wählen, dann auf ein Feld klicken</span>
+        <div class="zeile">
+          <strong>Eiserne Jahre</strong>
+          <span id="vorrat"></span>
+          <span id="datum"></span>
+        </div>
+        <div class="steuerung" aria-label="Spielsteuerung">
+          <button type="button" id="pause">Pause</button>
+          <button type="button" data-tempo="1">1x</button>
+          <button type="button" data-tempo="2">2x</button>
+          <button type="button" data-tempo="4">4x</button>
+          <button type="button" id="speichern">Speichern</button>
+          <button type="button" id="laden">Laden</button>
+        </div>
+        <p id="speicherhinweis" class="speicherhinweis" hidden></p>
       </header>
       <aside id="baumenue" class="baumenue" aria-label="Baumenü"></aside>
       <p id="baugrund" class="baugrund" hidden></p>

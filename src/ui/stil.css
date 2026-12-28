@@ -34,13 +34,43 @@ html, body {
 .leiste {
   top: 12px;
   left: 12px;
+  right: 264px;
   display: flex;
-  gap: 16px;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 8px;
   padding: 8px 12px;
 }
 
+.leiste .zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+}
+
 .leiste span { color: #d7c4a3; font-size: 13px; }
+
+.steuerung {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.steuerung button {
+  color: var(--text);
+  background: #24312b;
+  border: 1px solid transparent;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.steuerung button.aktiv { border-color: #f4efe6; }
+
+.speicherhinweis {
+  margin: 0;
+  color: #d7c4a3;
+  font-size: 13px;
+}
 
 .legende {
   left: 12px;
@@ -78,7 +108,7 @@ html, body {
 
 .baumenue {
   position: fixed;
-  top: 64px;
+  top: 118px;
   right: 12px;
   width: 240px;
   max-height: calc(100% - 120px);
