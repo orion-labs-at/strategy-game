@@ -87,11 +87,13 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     else if (e.key === 'Escape') {
       if (leitstand.bauTyp) leitstand.waehleBau(null);
       else if (leitstand.lagekarte.gross) leitstand.schalteKarte(false);
+      else if (leitstand.staat.offen) leitstand.schalteStaat(false);
       else if (leitstand.auswahl) leitstand.waehle(0);
       else leitstand.menue.oeffne('pause');
       e.preventDefault();
     } else if (e.key === 'h' || e.key === 'H') leitstand.zurHauptstadt();
     else if (e.key === 'm' || e.key === 'M') leitstand.schalteKarte();
+    else if (e.key === 'p' || e.key === 'P') leitstand.schalteStaat();
     else if (e.key === 'q' || e.key === 'Q') leitstand.kamera.drehe(-1);
     else if (e.key === 'e' || e.key === 'E') leitstand.kamera.drehe(1);
     else if (e.key === '+') leitstand.kamera.zoome(1.3);

@@ -9,6 +9,7 @@ const STEUERUNG: [string, string][] = [
   ['Mausrad, + und −', 'Zoomen'],
   ['Q und E', 'Karte drehen'],
   ['M', 'Lagekarte'],
+  ['P', 'Volk, Parlament und Presse'],
   ['Leertaste', 'Pause'],
   ['1, 2, 3', 'Geschwindigkeit'],
   ['Umschalttaste beim Bauen', 'mehrere hintereinander'],

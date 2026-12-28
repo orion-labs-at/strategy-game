@@ -80,8 +80,10 @@ export function nachbar(p: Partie): void {
 }
 
 /** Einfacher Testspieler. Er arbeitet eine Liste ab und nutzt nur die Aktionen, die auch der Mensch hat. */
-export function testspieler(startwert: number, monate: number): { p: Partie; protokoll: [number, Aktion][]; gueterAb: number } {
+export function testspieler(startwert: number, monate: number, regiere?: (p: Partie) => void): { p: Partie; protokoll: [number, Aktion][]; gueterAb: number } {
   const p = neuePartie(startwert), protokoll: [number, Aktion][] = [];
+  // Er kümmert sich nur um die Wirtschaft. Eine verlorene Wahl soll ihn nicht aufhalten.
+  p.frei = true;
   const liste: GebaeudeTyp[] = [
     'holzfaeller', 'bauernhof', 'holzfaeller', 'steinbruch', 'wohnhaus', 'vorposten', 'bauernhof', 'erzmine', 'wohnhaus',
     'oelfoerderung', 'stahlwerk', 'wohnhaus', 'fabrik', 'lagerhaus', 'bauernhof', 'wohnhaus',
@@ -102,6 +104,7 @@ export function testspieler(startwert: number, monate: number): { p: Partie; pro
         }
       }
     }
+    if (regiere && p.takt % 48 === 0) regiere(p);
     schritt(p);
     if (gueterAb < 0 && p.staaten[0].buch.zu.gueter > 0) gueterAb = p.takt / 48;
   }

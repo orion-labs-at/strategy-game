@@ -45,7 +45,6 @@ export const VOLK = {
 };
 
 export const HAUSHALT = {
-  steuersatz: 0.3,
   /** Steuerkraft je besetzter Stelle und je Einwohner */
   jeArbeiter: 1.3,
   jeEinwohner: 0.2,

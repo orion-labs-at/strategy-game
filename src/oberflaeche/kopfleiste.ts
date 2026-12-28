@@ -11,16 +11,21 @@ export class Kopfleiste {
   private werte = new Map<string, { wert: HTMLElement; trend: HTMLElement; feld: HTMLElement }>();
   private tempo: HTMLButtonElement[];
   private pause: HTMLButtonElement;
+  private staat: HTMLButtonElement;
+  private anteil = el('b');
+  private wahl = el('small');
 
   constructor(private leitstand: Leitstand) {
     this.pause = el('button', { class: 'taste', title: 'Pause (Leertaste)', 'aria-label': 'Pause', onclick: () => leitstand.schaltePause() }, el('i', { class: 'z-pause' }));
     this.tempo = TEMPI.map((t, i) => el('button', { class: 'taste', title: `Geschwindigkeit ${t}-fach (Taste ${i + 1})`, onclick: () => leitstand.setzeTempo(i) }, `${t}×`));
+    this.staat = el('button', { class: 'taste staatsknopf', title: 'Volk, Parlament und Presse (P)', onclick: () => leitstand.schalteStaat() }, el('span', {}, 'Zustimmung'), this.anteil, this.wahl);
     const waren = el('div', { class: 'waren', role: 'group', 'aria-label': 'Vorräte' }, ...WARENLISTE.map(w => this.feld(w, WAREN[w].name, warenbild(w))));
     leitstand.wurzel.append(el('header', { class: 'kopf' },
       el('div', { class: 'staat' }, el('i', { class: 'wappen', style: `--farbe:${leitstand.lage.staat.farbe}` }), el('div', {}, el('strong', {}, leitstand.lage.staat.name), this.datum)),
       waren,
       el('div', { class: 'waren volk', role: 'group', 'aria-label': 'Staat' },
         this.feld('geld', 'Geld'), this.feld('einwohner', 'Einwohner'), this.feld('arbeit', 'Arbeit')),
+      this.staat,
       el('div', { class: 'tempo', role: 'group', 'aria-label': 'Geschwindigkeit' }, this.pause, ...this.tempo),
       el('button', { class: 'taste breit', title: 'Lagekarte (M)', onclick: () => leitstand.schalteKarte() }, 'Karte'),
       el('button', { class: 'taste breit', title: 'Menü (Esc)', onclick: () => leitstand.menue.oeffne('pause') }, 'Menü'),
@@ -59,6 +64,11 @@ export class Kopfleiste {
     const kraefte = s.arbeitskraefte, jobs = s.stellen, quote = s.besetzung;
     this.zeige('arbeit', `${Math.min(jobs, kraefte)} / ${jobs}`, quote < 1 ? `nur ${Math.floor(quote * 100)} % besetzt` : `${kraefte - jobs} frei`, quote < 1 ? 'schlecht' : '',
       `${kraefte} Arbeitskräfte für ${jobs} Stellen.${quote < 1 ? '\nEs fehlen Leute, deshalb arbeiten alle Betriebe langsamer.' : ''}`);
+    const pfeil = s.trend > 0.25 ? ' ▲' : s.trend < -0.25 ? ' ▼' : '';
+    setze(this.anteil, `${Math.round(s.zustimmung)} %${pfeil}`);
+    setze(this.wahl, s.unruhe === 'umsturz' ? 'Umsturz droht!' : s.unruhe === 'streik' ? 'Streik!' : s.wahlIn === 0 ? 'Wahl diesen Monat' : s.wahlIn === 1 ? 'Wahl in 1 Monat' : `Wahl in ${s.wahlIn} Monaten`);
+    this.staat.dataset.art = s.unruhe || s.zustimmung < 45 ? 'schlecht' : s.zustimmung < 52 ? 'achtung' : 'gut';
+    this.staat.setAttribute('aria-expanded', String(this.leitstand.staat.offen));
     this.pause.setAttribute('aria-pressed', String(zeit.pause));
     this.tempo.forEach((t, i) => t.setAttribute('aria-pressed', String(!zeit.pause && zeit.tempo === TEMPI[i])));
     document.body.classList.toggle('pausiert', zeit.pause);

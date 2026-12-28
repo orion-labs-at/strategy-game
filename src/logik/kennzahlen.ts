@@ -2,6 +2,7 @@ import { BETRIEB, TRAEGER, VOLK } from '../werte/wirtschaft';
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { SEKUNDEN_PRO_MONAT, SCHRITT_SEKUNDEN, STARTJAHR } from '../werte/zeit';
 import { WAREN, type Mengen, type Ware } from '../werte/waren';
+import { politikTempo, wirkung } from './politik';
 import type { Gebaeude, Partie } from './typen';
 
 /* Reine Abfragen: Nichts hier verändert den Spielstand. */
@@ -18,7 +19,8 @@ const summe = (p: Partie, staat: number, f: (g: Gebaeude) => number): number =>
   gebaeudeVon(p, staat).reduce((n, g) => n + (g.bau ? 0 : f(g)), 0);
 export const wohnraum = (p: Partie, staat: number): number => summe(p, staat, g => gebaeudeWerte(g.typ).wohnraum ?? 0);
 export const stellen = (p: Partie, staat: number): number => summe(p, staat, g => gebaeudeWerte(g.typ).arbeiter);
-export const arbeitskraefte = (p: Partie, staat: number): number => Math.floor(p.staaten[staat].einwohner * VOLK.arbeitsfaehig);
+export const arbeitskraefte = (p: Partie, staat: number): number => 
+  Math.floor(p.staaten[staat].einwohner * VOLK.arbeitsfaehig * (1 - wirkung(p, p.staaten[staat], st => st.dienst)));
 
 /** Anteil der besetzten Stellen, 0 bis 1 */
 export function besetzung(p: Partie, staat: number): number {
@@ -29,6 +31,14 @@ export function besetzung(p: Partie, staat: number): number {
 /** Arbeitstempo aller Betriebe eines Staates: Personal mal Ernährungslage */
 export const arbeitstempo = (p: Partie, staat: number): number =>
   besetzung(p, staat) * (1 - VOLK.hungerBremse * p.staaten[staat].hunger);
+
+/** Für Gesetze, die nur Höfe oder nur die Industrie treffen */
+export const betriebsart = (typ: Gebaeude['typ']): 'hof' | 'industrie' | 'andere' =>
+  typ === 'bauernhof' ? 'hof' : typ === 'stahlwerk' || typ === 'fabrik' ? 'industrie' : 'andere';
+
+/** Tatsächliches Tempo eines Betriebs mit Personal, Gesetzen, Streik und Standort */
+export const betriebstempo = (p: Partie, g: Gebaeude): number =>
+  arbeitstempo(p, g.staat) * politikTempo(p, p.staaten[g.staat], betriebsart(g.typ)) * g.ertrag;
 
 /** Sekunden, die der Träger eines Betriebs für Hin- und Rückweg braucht */
 export const rundweg = (g: Pick<Gebaeude, 'pfad'>): number => (2 * Math.max(0, g.pfad.length - 1)) / TRAEGER.tempo;

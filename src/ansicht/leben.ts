@@ -1,10 +1,11 @@
 import { Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3, type Material } from 'three';
 import { WARENLISTE, type TraegerAnsicht, type Ware } from '../schnittstelle';
-import { bein, rumpf, warenmodell } from './gebaeudemodelle';
+import { bein, protestschild, rumpf, warenmodell } from './gebaeudemodelle';
 import { streu, type Relief } from './relief';
 
 const HOCH = new Vector3(0, 1, 0), QUER = new Vector3(1, 0, 0);
 const MAENTEL = ['#ffffff', '#d9c9a8', '#a8bccb', '#c9a28c', '#b6c79c'];
+const ZIVIL = ['#8f5c3a', '#6f7a52', '#9c4538', '#b59a62'];
 
 /** Reihe gleicher Figuren, die wächst, wenn mehr gebraucht werden */
 class Schwarm {
@@ -40,6 +41,7 @@ class Schwarm {
   }
 }
 
+export interface Demo { x: number; y: number; zahl: number }
 interface Wolke { x: number; y: number; z: number; alter: number; dauer: number; drall: number }
 
 /** Alles, was sich bewegt: Träger mit ihrer Last und Rauch aus den Schloten */
@@ -48,6 +50,8 @@ export class Leben {
   private readonly koerper: Schwarm;
   private readonly beine: Schwarm;
   private readonly lasten: Record<Ware, Schwarm>;
+  private readonly leute: Schwarm[];
+  private readonly schilder: Schwarm;
   private readonly rauch: Schwarm;
   private wolken: Wolke[] = [];
   private readonly naechste = new Map<number, number>();
@@ -58,6 +62,8 @@ export class Leben {
     this.koerper = new Schwarm(this.gruppe, rumpf(farbe).geometrie(), stoff);
     this.beine = new Schwarm(this.gruppe, bein().geometrie(), stoff, 64);
     this.lasten = Object.fromEntries(WARENLISTE.map(w => [w, new Schwarm(this.gruppe, warenmodell(w).geometrie(), stoff)])) as Record<Ware, Schwarm>;
+    this.leute = ZIVIL.map(f => new Schwarm(this.gruppe, rumpf(f).geometrie(), stoff));
+    this.schilder = new Schwarm(this.gruppe, protestschild().geometrie(), stoff);
     this.rauch = new Schwarm(this.gruppe, new SphereGeometry(0.09, 7, 5), new MeshBasicMaterial({ color: '#d9d8d2', transparent: true, opacity: 0.34, depthWrite: false }), 128);
     this.rauch.netz.castShadow = false;
   }
@@ -65,8 +71,8 @@ export class Leben {
   /** Höhe, in der die Füße eines Trägers stehen */
   hoehe(x: number, y: number): number { return this.relief.gehhoehe(x, y); }
 
-  zeichne(traeger: readonly TraegerAnsicht[], schlote: { nr: number; x: number; y: number; z: number }[], sekunden: number, winter: number): void {
-    const alle = [this.koerper, this.beine, ...Object.values(this.lasten)];
+  zeichne(traeger: readonly TraegerAnsicht[], schlote: { nr: number; x: number; y: number; z: number }[], sekunden: number, winter: number, demo: Demo, uhr: number): void {
+    const alle = [this.koerper, this.beine, this.schilder, ...this.leute, ...Object.values(this.lasten)];
     for (const s of alle) s.beginne();
     const m = new Matrix4(), q = new Quaternion(), q2 = new Quaternion(), ort = new Vector3(), eins = new Vector3(1, 1, 1), gross = new Vector3().setScalar(1.18), ton = new Color(), da = new Set<number>();
     for (const t of traeger) {
@@ -94,9 +100,24 @@ export class Leben {
         this.lasten[t.last[0].ware].setze(m);
       }
     }
+    this.demonstriere(demo, uhr);
     for (const nr of this.gang.keys()) if (!da.has(nr)) this.gang.delete(nr);
     for (const s of alle) s.beende();
     this.rauche(schlote, sekunden, winter);
+  }
+
+  /** Eine Menge vor dem Regierungssitz, Blick zum Gebäude. Jeder Dritte trägt ein Schild. */
+  private demonstriere({ x, y, zahl }: Demo, uhr: number): void {
+    const m = new Matrix4(), q = new Quaternion(), ort = new Vector3(), gross = new Vector3().setScalar(1.12), ton = new Color();
+    for (let i = 0; i < zahl; i++) {
+      const w = Math.PI / 4 + (i / Math.max(6, zahl) - 0.5) * 2.6 + (streu(i, 2) - 0.5) * 0.3, r = 0.72 + streu(i, 5) * 0.5;
+      const px = x + Math.sin(w) * r, py = y + Math.cos(w) * r, hopp = Math.max(0, Math.sin(uhr * 5 + i * 1.9)) * 0.035;
+      q.setFromAxisAngle(HOCH, w + Math.PI);
+      ort.set(px, this.relief.gehhoehe(px, py) + 0.01 + hopp, py);
+      this.leute[i % this.leute.length].setze(m.compose(ort, q, gross), ton.set(MAENTEL[(i + 1) % MAENTEL.length]));
+      for (const s of [-1, 1]) this.beine.setze(m.compose(new Vector3(s * 0.026, 0.13, 0).multiply(gross).applyQuaternion(q).add(ort), q, gross));
+      if (i % 3 === 0) this.schilder.setze(m.compose(new Vector3(0.07, 0.2, 0.03).applyQuaternion(q).add(ort), q, gross));
+    }
   }
 
   private rauche(schlote: { nr: number; x: number; y: number; z: number }[], sekunden: number, winter: number): void {

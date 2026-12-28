@@ -2,7 +2,7 @@
 
 Ein Aufbau- und Strategiespiel für den Browser am PC. Du führst einen erfundenen Staat von 1950 bis 1990.
 
-**Stand: Etappe 1 ist spielbar.** Du baust deine Heimatregion in 3D auf: Karte, Gebäude, Träger, Warenketten, Zeit und Spielstände. Politik, Bots, Militär und Diplomatie folgen, siehe [docs/PLAN.md](docs/PLAN.md).
+**Stand: Etappe 1 und 2 sind spielbar.** Du baust deine Heimatregion in 3D auf, bringst Gesetze durchs Parlament und musst alle paar Jahre gewählt werden. Weltkarte, Bots, Militär und Diplomatie folgen, siehe [docs/PLAN.md](docs/PLAN.md).
 
 ## Starten
 
@@ -23,6 +23,7 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173.
 | Mausrad, + und − | Zoomen, nah in 3D, fern fast wie eine Karte |
 | Q und E | Karte drehen |
 | M | flache Lagekarte |
+| P | Volk, Parlament und Presse |
 | Leertaste | Pause |
 | 1, 2, 3 | Geschwindigkeit |
 | Umschalttaste beim Bauen | mehrere hintereinander |

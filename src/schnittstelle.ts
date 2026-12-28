@@ -6,17 +6,23 @@
  * Änderungen an dieser Datei brauchen die Zustimmung von Claude und Grok.
  */
 import {
-  abrissProblem, alsText, arbeitskraefte, arbeitstempo, ausText, besetzung, datum, eintraege, fuehreAus, gebaeudeVon, lage as lageVon,
-  landflaeche, monat, neuePartie, neuland, pruefeBau, rundweg, schritt, spalte, standortProblem, stellen, wohnraum, zeile, FELDER,
-  type Bauvorschau, type Ergebnis, type Gebaeude, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Traeger,
+  abrissProblem, alsText, arbeitskraefte, ausText, besetzung, betriebstempo, datum, eintraege, fuehreAus, gebaeudeVon, haltungen, istErfuellt, lage as lageVon,
+  landflaeche, monat, neuePartie, neuland, noetig, pruefeBau, rundweg, schritt, spalte, standortProblem, stellen, wohnraum, wunsch, zeile, FELDER,
+  type Aktion, type Ausgabe, type Bauvorschau, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Traeger,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { KARTENBREITE } from './werte/karte';
+import {
+  GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL,
+  type Gesetz, type Gruppe, type Partei, type Stufe, type Versprechen,
+} from './werte/politik';
 import { SPIELER, STAATEN } from './werte/staaten';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
 import { BETRIEB, TRAEGER } from './werte/wirtschaft';
 import { AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, SEKUNDEN_PRO_MONAT, TEMPI } from './werte/zeit';
 
+export type { Ausgabe, Ende, Gesetz, Grund, Gruppe, Haltung, Partei, Versprechen };
+export { BLAETTER, PARTEIEN } from './werte/politik';
 export type { Ergebnis, GebaeudeTyp, Ladung, Lage, Mengen, Meldung, Neuland, Ware };
 export { datum } from './logik';
 export { GELAENDE, ROHSTOFF } from './werte/karte';
@@ -93,6 +99,14 @@ export interface Uebersicht {
     einwohner: number; wohnraum: number; arbeitskraefte: number; stellen: number;
     /** 0 = alle satt, 1 = Hungersnot */
     hunger: number;
+    /** Hinter der Regierung stehen so viele Prozent. */
+    zustimmung: number;
+    /** Veränderung gegenüber dem Vormonat */
+    trend: number;
+    /** Monate bis zur Wahl */
+    wahlIn: number;
+    /** Läuft gerade ein Streik oder droht ein Umsturz? */
+    unruhe: 'streik' | 'umsturz' | null;
     /** Anteil der besetzten Stellen, 0 bis 1 */
     besetzung: number;
     /** Ergebnis des letzten vollen Monats */
@@ -100,6 +114,8 @@ export interface Uebersicht {
   };
   gebaeude: GebaeudeAnsicht[];
   traeger: TraegerAnsicht[];
+  /** Gesetzt, wenn das Amt verloren ist. Mit `weiterspielen` geht es ohne Wahlen weiter. */
+  ende: Ende | null;
   /** Älteste zuerst. Neu ist, was eine höhere `nr` hat als die zuletzt gezeigte. */
   meldungen: readonly Readonly<Meldung>[];
 }
@@ -134,6 +150,39 @@ export interface Auskunft {
   traeger: { last: readonly Ladung[]; zumLager: boolean } | null;
 }
 
+export interface Folge { text: string; gut: boolean }
+export interface Abstimmungslage { haltungen: Haltung[]; ja: number; noetig: number }
+
+export interface PolitikAnsicht {
+  zustimmung: number;
+  /** Ab so viel Prozent gewinnst du die Wahl. */
+  noetig: number;
+  verlauf: readonly number[];
+  wahl: { in: number; datum: string };
+  gruppen: { nr: Gruppe; name: string; anteil: number; will: string; wert: number; gruende: readonly Grund[] }[];
+  parteien: {
+    nr: Partei; name: string; kurz: string; farbe: string; sitze: number;
+    /** Gesetz, für das sich die Partei kaufen lässt */
+    wunsch: string | null;
+    /** Offene Zusage an diese Partei */
+    schuld: { text: string; in: number } | null;
+    grollt: boolean;
+  }[];
+  gesetze: {
+    nr: Gesetz; name: string; frage: string; verfassung: boolean; stufe: number;
+    stufen: { name: string; folgen: Folge[] }[];
+    /** Monate, bis wieder darüber abgestimmt werden kann */
+    sperre: number;
+    /** Wie weit die Wirkung angelaufen ist, 0 bis 1 */
+    anlauf: number;
+  }[];
+  antrag: (Abstimmungslage & { gesetz: Gesetz; stufe: number; text: string; in: number; rede: boolean; zusagen: readonly Partei[] }) | null;
+  rede: { kosten: number; sperre: number };
+  versprechen: { laufend: { titel: string; text: string; in: number; erfuellt: boolean } | null; angebot: { nr: Versprechen; titel: string; text: string; erfuellt: boolean }[]; frist: number; glaubwuerdig: number };
+  /** Neueste zuerst */
+  zeitung: readonly Ausgabe[];
+}
+
 export interface Bauprobe extends Bauvorschau {
   /** Nur bei Gebäuden, die Gebiet bringen */
   neuland: Neuland | null;
@@ -157,6 +206,9 @@ export interface Bauangebot {
 /* ---------- Was die Ansicht tun kann ---------- */
 
 export type Befehl =
+  | Exclude<Aktion, { art: 'bauen' | 'abreissen' }>
+  /** Nach einer Niederlage im freien Spiel weitermachen */
+  | { art: 'weiterspielen' }
   | { art: 'bauen'; typ: GebaeudeTyp; feld: number }
   /** Reißt ab. Bei einer Baustelle bricht der Befehl den Bau ab. */
   | { art: 'abreissen'; gebaeude: number }
@@ -172,6 +224,9 @@ export interface Spiel {
   /** Alle Felder, die sich vom Standort her eignen. Kosten und Wege sind nicht geprüft, dafür geht es schnell. */
   bauplaetze(typ: GebaeudeTyp): number[];
   auskunft(gebaeude: number): Auskunft | null;
+  politik(): PolitikAnsicht;
+  /** Wie das Parlament heute über dieses Gesetz abstimmen würde */
+  pruefeAntrag(gesetz: Gesetz, stufe: number): Abstimmungslage;
   /** Grund, aus dem der Abriss nicht geht, oder null */
   pruefeAbriss(gebaeude: number): string | null;
   /** Abgelehnte Befehle ändern nichts und nennen einen deutschen Grund. */
@@ -201,6 +256,8 @@ export function neuesSpiel(startwert: number): Spiel {
     bauangebot,
     pruefeBau: (typ, feld) => probe(p, typ, feld),
     bauplaetze: typ => Array.from({ length: FELDER }, (_, f) => f).filter(f => p.besitz[f] === SPIELER && !standortProblem(p, SPIELER, typ, f)),
+    politik: () => politikAnsicht(p),
+    pruefeAntrag: (gesetz, stufe) => abstimmungslage(p, gesetz, stufe),
     auskunft: nr => p.gebaeude[nr] ? auskunft(p, p.gebaeude[nr]) : null,
     pruefeAbriss: nr => abrissProblem(p, SPIELER, nr),
     befehl(b) {
@@ -210,7 +267,11 @@ export function neuesSpiel(startwert: number): Spiel {
           if (!TEMPI.includes(b.tempo)) return { ok: false, grund: 'Dieses Tempo gibt es nicht.' };
           tempo = b.tempo;
           return { ok: true };
-        default: return fuehreAus(p, SPIELER, b);
+        case 'weiterspielen':
+          p.frei = true;
+          p.ende = null;
+          return { ok: true };
+        default: return p.ende ? { ok: false, grund: 'Deine Amtszeit ist vorbei.' } : fuehreAus(p, SPIELER, b);
       }
     },
     vergehe(sekunden) {
@@ -247,7 +308,7 @@ function probe(p: Partie, typ: GebaeudeTyp, feld: number): Bauprobe {
 }
 
 function auskunft(p: Partie, g: Gebaeude): Auskunft {
-  const w = gebaeudeWerte(g.typ), tempo = arbeitstempo(p, g.staat) * g.ertrag, t = p.traeger[g.traeger];
+  const w = gebaeudeWerte(g.typ), tempo = betriebstempo(p, g), t = p.traeger[g.traeger];
   const liste = (soll: Mengen, ist: Mengen, gaenge: number) => eintraege(soll).map(([ware, menge]) => ({ ware, menge, da: ist[ware] ?? 0, platz: menge * gaenge }));
   return {
     beschreibung: w.beschreibung, fest: !!w.fest, arbeiter: w.arbeiter, wohnraum: w.wohnraum ?? 0, gebiet: w.gebiet ?? 0,
@@ -271,12 +332,63 @@ function uebersicht(p: Partie, uhr: { pause: boolean; tempo: Tempo; rest: number
     staat: {
       nr: SPIELER, name: STAATEN[SPIELER].name, farbe: STAATEN[SPIELER].farbe, geld: s.geld, vorrat: { ...s.vorrat },
       einwohner: s.einwohner, wohnraum: wohnraum(p, SPIELER), arbeitskraefte: arbeitskraefte(p, SPIELER), stellen: stellen(p, SPIELER),
+      zustimmung: s.politik.zustimmung, trend: s.politik.verlauf.length > 1 ? s.politik.zustimmung - s.politik.verlauf[s.politik.verlauf.length - 2] : 0,
+      wahlIn: Math.max(0, s.politik.wahl - m), unruhe: s.politik.gefahr ? 'umsturz' : s.politik.streik ? 'streik' : null,
       hunger: s.hunger, besetzung: besetzung(p, SPIELER),
       vormonat: { geld: steuern + verkauf - unterhalt, steuern, verkauf, unterhalt, zu, ab },
     },
     gebaeude: p.staaten.flatMap(x => gebaeudeVon(p, x.nr)).map(g => gebaeudeAnsicht(p, g)),
     traeger: Object.values(p.traeger).map(t => traegerAnsicht(t, uhr.rest)),
+    ende: p.ende,
     meldungen: p.meldungen.filter(x => x.staat === SPIELER),
+  };
+}
+
+function abstimmungslage(p: Partie, gesetz: Gesetz, stufe: number): Abstimmungslage {
+  const h = haltungen(p, p.staaten[SPIELER], gesetz, stufe);
+  return { haltungen: h, ja: h.reduce((n, x) => n + x.ja, 0), noetig: noetig(gesetz) };
+}
+
+/** Folgen einer Stufe im Vergleich zu dem, was gerade gilt */
+function folgen(neu: Stufe, alt: Stufe, einwohner: number): Folge[] {
+  const f: Folge[] = [], zahl = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
+  for (const g of GRUPPENLISTE) { const d = (neu.stimmung[g] ?? 0) - (alt.stimmung[g] ?? 0); if (d) f.push({ text: `${GRUPPEN[g].name} ${zahl(d)}`, gut: d > 0 }); }
+  const prozent = (n: number) => Math.round(n * 100), tempo = (t: (s: Stufe) => number | undefined, was: string) => { const d = prozent((t(neu) ?? 0) - (t(alt) ?? 0)); if (d) f.push({ text: `${was} ${zahl(d)} %`, gut: d > 0 }); };
+  tempo(s => s.tempo?.alle, 'Arbeitstempo'); tempo(s => s.tempo?.hoefe, 'Bauernhöfe'); tempo(s => s.tempo?.industrie, 'Industrie');
+  const satz = prozent((neu.steuersatz ?? 0) - (alt.steuersatz ?? 0));
+  if (satz) f.push({ text: `Steuersatz ${zahl(satz)} %`, gut: satz > 0 });
+  const kosten = ((neu.kosten ?? 0) - (alt.kosten ?? 0)) * einwohner;
+  if (Math.abs(kosten) > 0.05) f.push({ text: `${kosten > 0 ? 'kostet' : 'spart'} ${Math.abs(kosten).toFixed(1).replace('.', ',')} Geld im Monat`, gut: kosten < 0 });
+  const dienst = prozent((neu.dienst ?? 0) - (alt.dienst ?? 0));
+  if (dienst) f.push({ text: `Arbeitskräfte ${zahl(-dienst)} %`, gut: dienst < 0 });
+  return f;
+}
+
+function politikAnsicht(p: Partie): PolitikAnsicht {
+  const s = p.staaten[SPIELER], q = s.politik, m = monat(p);
+  const gesetzText = (g: Gesetz, stufe: number) => `${gesetzwerte(g).name}: ${gesetzwerte(g).stufen[stufe].name}`;
+  return {
+    zustimmung: q.zustimmung, noetig: WAHL.noetig, verlauf: q.verlauf, wahl: { in: Math.max(0, q.wahl - m), datum: datum(q.wahl) },
+    gruppen: GRUPPENLISTE.map(nr => ({ nr, name: GRUPPEN[nr].name, anteil: GRUPPEN[nr].anteil, will: GRUPPEN[nr].will, wert: q.stimmung[nr], gruende: q.gruende[nr] })),
+    parteien: PARTEILISTE.map(nr => {
+      const { name, kurz, farbe } = PARTEIEN[nr], w = nr === 'volksbund' ? null : wunsch(s, nr), z = q.zusagen.find(x => x.partei === nr);
+      return { nr, name, kurz, farbe, sitze: q.sitze[nr], wunsch: w && gesetzText(w.gesetz, w.stufe), schuld: z ? { text: gesetzText(z.gesetz, z.stufe), in: Math.max(0, z.bis - m) } : null, grollt: (q.groll[nr] ?? -1) > m };
+    }),
+    gesetze: GESETZLISTE.map(nr => {
+      const w = gesetzwerte(nr), stufe = q.gesetze[nr], seit = q.wechsel[nr]?.seit;
+      return {
+        nr, name: w.name, frage: w.frage, verfassung: !!w.verfassung, stufe, sperre: Math.max(0, (q.gesperrt[nr] ?? 0) - m),
+        anlauf: seit === undefined ? 1 : Math.min(1, (m - seit) / PARLAMENT.anlauf), stufen: w.stufen.map(st => ({ name: st.name, folgen: folgen(st, w.stufen[stufe], s.einwohner) })),
+      };
+    }),
+    antrag: q.antrag && { ...abstimmungslage(p, q.antrag.gesetz, q.antrag.stufe), gesetz: q.antrag.gesetz, stufe: q.antrag.stufe, text: gesetzText(q.antrag.gesetz, q.antrag.stufe), in: Math.max(0, q.antrag.am - m), rede: q.antrag.rede, zusagen: q.antrag.zusagen },
+    rede: { kosten: PARLAMENT.redeKosten, sperre: Math.max(0, q.redeAb - m) },
+    versprechen: {
+      laufend: q.versprechen && { ...VERSPRECHEN[q.versprechen.was], in: Math.max(0, q.versprechen.bis - m), erfuellt: istErfuellt(p, s, q.versprechen.was) },
+      angebot: (Object.keys(VERSPRECHEN) as Versprechen[]).map(nr => ({ nr, ...VERSPRECHEN[nr], erfuellt: istErfuellt(p, s, nr) })),
+      frist: VERSPRECHEN_REGEL.frist, glaubwuerdig: q.glaubwuerdig,
+    },
+    zeitung: [...q.zeitung].reverse(),
   };
 }
 

@@ -15,9 +15,9 @@ npm run preview    # fertige Fassung ansehen
 
 ## Stand
 
-Etappe 1 ist gebaut. Etappen kommen der Reihe nach, siehe `docs/PLAN.md`.
+Etappe 1 und 2 sind gebaut. Etappen kommen der Reihe nach, siehe `docs/PLAN.md`.
 
-Noch nicht da: Weltkarte und andere Staaten, Stimmung, Parteien, Wahlen, Politik, Forschung, Militär, Waffen, Diplomatie, Jahresereignisse, Spielende 1990, Ton.
+Noch nicht da: Weltkarte und andere Staaten, Staatsform, Zensurfolgen und Skandale (Etappe 6), Forschung, Militär, Waffen, Diplomatie, Jahresereignisse, Spielende 1990, Ton.
 
 ## Aufbau
 
@@ -47,6 +47,8 @@ Noch nicht da: Weltkarte und andere Staaten, Stimmung, Parteien, Wahlen, Politik
 - **Zahlen gehören nach `src/werte`,** nicht in die Regeln.
 - **Waren zählen erst bei Ankunft.** Nichts darf unterwegs verschwinden oder doppelt entstehen. Tests zählen nach.
 - **Kartenänderung meldet sich:** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Die Ansicht malt Boden, Wald und Brücken nur dann neu.
+- **Politik:** Gesetze, Parteien und Zahlen stehen in `werte/politik.ts`, Regeln in `logik/politik.ts`. Jede Wirkung auf die Stimmung hat eine Ursache mit Namen, die der Spieler sieht. Neue Gesetze sind nur Daten.
+- **Balance:** `testspieler` in `tests/hilfen.ts` spielt ganze Partien. Untätigkeit verliert auf Dauer, bezahlbare Reformen gewinnen. Ein Test hält das fest.
 - **Spielstände:** Ändert sich der Aufbau von `Partie`, steigt `VERSION`. `spielstand.ts` prüft beim Laden.
 - **Jede Ablehnung nennt den Grund** in einem Satz, der sagt, was stattdessen geht.
 - Alle Texte im Spiel sind deutsch, geduzt, kurz und passen in die Jahre 1950 bis 1990.

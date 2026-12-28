@@ -3,15 +3,16 @@ import { WARENLISTE, type Ware } from '../werte/waren';
 import { klemme } from './felder';
 import { arbeitskraefte, gebaeudeVon, stellen, wohnraum } from './kennzahlen';
 import { melde } from './meldungen';
+import { wirkung } from './politik';
 import type { Buch, Partie, Staat } from './typen';
 
 const leer = (): Record<Ware, number> => Object.fromEntries(WARENLISTE.map(w => [w, 0])) as Record<Ware, number>;
 export const neuesBuch = (): Buch => ({ zu: leer(), ab: leer(), steuern: 0, verkauf: 0, unterhalt: 0 });
 
-/** Monatswechsel: essen, einkaufen, Steuern zahlen, zu- oder wegziehen. Stimmung folgt in Etappe 2. */
-export function monatswechsel(p: Partie, s: Staat): void {
+/** Monatswechsel: essen, einkaufen, Steuern zahlen, zu- oder wegziehen. Gibt zurück, welcher Anteil der gewünschten Güter da war. */
+export function monatswechsel(p: Partie, s: Staat): number {
   ernaehre(p, s);
-  kassiere(p, s);
+  const versorgt = kassiere(p, s);
   bevoelkere(p, s);
   if (s.vorrat.holz < NOTHILFE.holzUnter) {
     s.vorrat.holz += NOTHILFE.holz;
@@ -20,6 +21,7 @@ export function monatswechsel(p: Partie, s: Staat): void {
   if (s.geld < NOTHILFE.geldUnter) s.geld += NOTHILFE.geld;
   s.vormonat = s.buch;
   s.buch = neuesBuch();
+  return versorgt;
 }
 
 function ernaehre(p: Partie, s: Staat): void {
@@ -31,15 +33,16 @@ function ernaehre(p: Partie, s: Staat): void {
   if (vorher && !s.hunger) melde(p, s.nr, 'Alle sind wieder satt.', 'gut');
 }
 
-function kassiere(p: Partie, s: Staat): void {
-  const gekauft = Math.min(s.einwohner * VOLK.gueter, s.vorrat.gueter);
+function kassiere(p: Partie, s: Staat): number {
+  const gewuenscht = s.einwohner * VOLK.gueter, gekauft = Math.min(gewuenscht, s.vorrat.gueter);
   s.vorrat.gueter -= gekauft;
   s.buch.ab.gueter += gekauft;
   const beschaeftigt = Math.min(arbeitskraefte(p, s.nr), stellen(p, s.nr));
   s.buch.verkauf = gekauft * VOLK.gueterPreis;
-  s.buch.steuern = (beschaeftigt * HAUSHALT.jeArbeiter + s.einwohner * HAUSHALT.jeEinwohner) * HAUSHALT.steuersatz;
-  s.buch.unterhalt = s.einwohner * HAUSHALT.unterhaltEinwohner + gebaeudeVon(p, s.nr).length * HAUSHALT.unterhaltGebaeude;
+  s.buch.steuern = (beschaeftigt * HAUSHALT.jeArbeiter + s.einwohner * HAUSHALT.jeEinwohner) * wirkung(p, s, st => st.steuersatz);
+  s.buch.unterhalt = s.einwohner * (HAUSHALT.unterhaltEinwohner + wirkung(p, s, st => st.kosten)) + gebaeudeVon(p, s.nr).length * HAUSHALT.unterhaltGebaeude;
   s.geld = Math.max(0, s.geld + s.buch.verkauf + s.buch.steuern - s.buch.unterhalt);
+  return gekauft / gewuenscht;
 }
 
 function bevoelkere(p: Partie, s: Staat): void {
