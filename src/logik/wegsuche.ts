@@ -1,4 +1,4 @@
-import { GELAENDE } from '../werte/karte';
+import { GELAENDE, WEGKOSTEN } from '../werte/karte';
 import { aufKarte, feldAuf, FELDER, NACHBARN, spalte, zeile } from './felder';
 import type { Partie } from './typen';
 
@@ -67,11 +67,22 @@ function nimm(h: [number, number][]): [number, number] {
   return oben;
 }
 
+/** Wege sind schnell, Brücken und Berge teuer. Gilt für alle, die zu Fuß unterwegs sind. */
+export function feldkosten(p: Partie, feld: number): number {
+  if (p.weg[feld]) return WEGKOSTEN.weg;
+  switch (p.gelaende[feld]) {
+    case GELAENDE.fluss: return WEGKOSTEN.bruecke;
+    case GELAENDE.gebirge: return WEGKOSTEN.gebirge;
+    case GELAENDE.wald: return WEGKOSTEN.wald;
+    default: return WEGKOSTEN.offen;
+  }
+}
+
 /** Quer durchs Gelände, für Träger ohne Weg und zur Prüfung der Landverbindung. */
 export function wegDurchsGelaende(p: Partie, von: number, istZiel: (feld: number) => boolean): number[] | null {
   return suche(von, {
     istZiel,
     frei: f => p.gelaende[f] !== GELAENDE.wasser,
-    kosten: f => p.weg[f] ? 0.55 : p.gelaende[f] === GELAENDE.gebirge ? 2.6 : p.gelaende[f] === GELAENDE.wald ? 1.5 : 1,
+    kosten: f => feldkosten(p, f),
   });
 }

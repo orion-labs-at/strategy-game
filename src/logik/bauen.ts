@@ -7,7 +7,7 @@ import { verteileGebiet } from './gebiet';
 import { eintraege, gebaeudeVon } from './kennzahlen';
 import { schickeTraeger, widerrufe } from './traeger';
 import type { Ergebnis, Gebaeude, Ladung, Partie } from './typen';
-import { suche } from './wegsuche';
+import { feldkosten, suche } from './wegsuche';
 
 /* ---------- Standort ---------- */
 
@@ -33,12 +33,12 @@ export const istLager = (p: Partie, staat: number, feld: number): boolean => {
   return !!g && g.staat === staat && !g.bau && !!gebaeudeWerte(g.typ).lager;
 };
 
-/** Weg für Träger: nur im eigenen Gebiet, um Gebäude, Wasser und Gebirge herum, gern auf vorhandenen Wegen. */
+/** Weg für Träger: nur im eigenen Gebiet, um Gebäude, Meer und Gebirge herum, gern auf vorhandenen Wegen. Über den Fluss führt eine Brücke. */
 function wegZumLager(p: Partie, staat: number, feld: number): number[] | null {
   return suche(feld, {
     istZiel: f => istLager(p, staat, f),
     frei: f => p.besitz[f] === staat && !p.bebaut[f] && p.gelaende[f] !== GELAENDE.wasser && p.gelaende[f] !== GELAENDE.gebirge,
-    kosten: f => p.weg[f] ? 0.55 : p.gelaende[f] === GELAENDE.wald ? 1.5 : 1,
+    kosten: f => feldkosten(p, f),
   });
 }
 
@@ -47,6 +47,7 @@ export function standortProblem(p: Partie, staat: number, typ: GebaeudeTyp, feld
   const werte = gebaeudeWerte(typ);
   if (p.gelaende[feld] === GELAENDE.wasser) return 'Auf Wasser kannst du nicht bauen.';
   if (p.besitz[feld] !== staat) return 'Das Feld gehört dir nicht. Vorposten erweitern dein Gebiet.';
+  if (p.gelaende[feld] === GELAENDE.fluss) return 'Im Fluss kannst du nicht bauen. Wege überqueren ihn mit einer Brücke.';
   if (p.bebaut[feld]) return 'Hier steht schon ein Gebäude.';
   if (p.gelaende[feld] === GELAENDE.gebirge) return 'Im Gebirge kannst du nicht bauen. Nimm ein Feld daneben.';
   if (p.weg[feld]) return 'Hier verläuft ein Weg.';

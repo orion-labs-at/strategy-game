@@ -69,6 +69,16 @@ export function vorpostenZumOel(p: Partie): number {
   return -1;
 }
 
+/** Stellt einen zweiten Staat auf die Karte, für Regeln zwischen Staaten. */
+export function nachbar(p: Partie): void {
+  const nr = p.staaten.length, sitz = p.gebaeude[p.staaten[0].sitz].feld;
+  let feld = 0;
+  while (p.besitz[feld] !== -1 || p.gelaende[feld] !== 1 || abstand(feld, sitz) < 15 || abstand(feld, sitz) > 17) feld++;
+  const s = JSON.parse(JSON.stringify(p.staaten[0]));
+  p.staaten.push({ ...s, nr, sitz: setzeGebaeude(p, nr, 'sitz', feld).nr });
+  verteileGebiet(p);
+}
+
 /** Einfacher Testspieler. Er arbeitet eine Liste ab und nutzt nur die Aktionen, die auch der Mensch hat. */
 export function testspieler(startwert: number, monate: number): { p: Partie; protokoll: [number, Aktion][]; gueterAb: number } {
   const p = neuePartie(startwert), protokoll: [number, Aktion][] = [];

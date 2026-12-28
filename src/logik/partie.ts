@@ -11,7 +11,7 @@ import { traegerSchritt } from './traeger';
 import type { Aktion, Ergebnis, Partie } from './typen';
 import { monatswechsel, neuesBuch } from './volk';
 
-export const VERSION = 1;
+export const VERSION = 2;
 
 export function neuePartie(startwert: number): Partie {
   const nullen = () => new Array<number>(FELDER).fill(0);
@@ -21,17 +21,14 @@ export function neuePartie(startwert: number): Partie {
     gelaende: nullen(), rohstoff: nullen(), besitz: new Array<number>(FELDER).fill(-1), bebaut: nullen(), weg: nullen(),
     staaten: [], gebaeude: {}, traeger: {}, meldungen: [],
   };
-  const hauptstaedte = erzeugeKarte(p);
-  STAATEN.forEach((_, nr) => {
-    const sitz = setzeGebaeude(p, nr, 'sitz', hauptstaedte[nr]);
-    p.staaten.push({
-      // Die Bots bekommen erst in Etappe 3 einen Willen. Bis dahin stehen sie still.
-      nr, ruht: nr !== SPIELER, sitz: sitz.nr, geld: START.geld, vorrat: { ...START.vorrat }, einwohner: START.einwohner,
-      hunger: 0, buch: neuesBuch(), vormonat: neuesBuch(),
-    });
+  const feld = erzeugeKarte(p);
+  const sitz = setzeGebaeude(p, SPIELER, 'sitz', feld);
+  p.staaten.push({
+    nr: SPIELER, sitz: sitz.nr, geld: START.geld, vorrat: { ...START.vorrat }, einwohner: START.einwohner,
+    hunger: 0, buch: neuesBuch(), vormonat: neuesBuch(),
   });
   verteileGebiet(p);
-  melde(p, SPIELER, `${STAATEN[SPIELER].name} ist gegründet. Holz und Nahrung zuerst, dann der Rest.`, 'info', hauptstaedte[SPIELER]);
+  melde(p, SPIELER, `${STAATEN[SPIELER].name} ist gegründet. Holz und Nahrung zuerst, dann der Rest.`, 'info', feld);
   return p;
 }
 
@@ -48,5 +45,5 @@ export function schritt(p: Partie): void {
     if (g.bau) baustelleSchritt(p, g); else betriebSchritt(p, g, tempo[g.staat]);
   }
   for (const t of Object.values(p.traeger)) traegerSchritt(p, t);
-  if (p.takt % SCHRITTE_PRO_MONAT === 0) for (const s of p.staaten) if (!s.ruht) monatswechsel(p, s);
+  if (p.takt % SCHRITTE_PRO_MONAT === 0) for (const s of p.staaten) monatswechsel(p, s);
 }

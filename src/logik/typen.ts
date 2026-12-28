@@ -23,7 +23,7 @@ export interface Partie {
   besitz: number[];
   /** Gebäudenummer je Feld, 0 = frei */
   bebaut: number[];
-  /** 1 = hier verläuft ein Weg */
+  /** 1 = hier verläuft ein Weg, auf einem Flussfeld eine Brücke */
   weg: number[];
   staaten: Staat[];
   gebaeude: Record<number, Gebaeude>;
@@ -33,8 +33,6 @@ export interface Partie {
 
 export interface Staat {
   nr: number;
-  /** Ruhende Staaten stehen auf der Karte, handeln und wirtschaften aber noch nicht. */
-  ruht: boolean;
   sitz: number;
   geld: number;
   vorrat: Record<Ware, number>;

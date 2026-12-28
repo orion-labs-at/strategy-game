@@ -36,7 +36,7 @@ export interface Karte {
   rohstoff: readonly number[];
   /** Staatsnummer je Feld, -1 = niemand */
   besitz: readonly number[];
-  /** 1 = Weg */
+  /** 1 = Weg, auf einem Flussfeld eine Brücke */
   weg: readonly number[];
   /** Gebäudenummer je Feld, 0 = frei */
   bebaut: readonly number[];
