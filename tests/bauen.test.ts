@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fuehreAus, gebaeudeVon, landflaeche, neuePartie, pruefeBau, umkreis, FELDER, type Partie } from '../src/logik';
+import { alsText, feldAuf, fuehreAus, gebaeudeVon, landflaeche, neuePartie, neuland, pruefeBau, umkreis, FELDER, type Partie } from '../src/logik';
 import { BAUMENUE, gebaeudeWerte } from '../src/werte/gebaeude';
 import { GELAENDE } from '../src/werte/karte';
-import { bauplatz, baue, errichte, gesamt, sekunden } from './hilfen';
+import { bauplatz, baue, errichte, gesamt, sekunden, vorpostenZumOel } from './hilfen';
 
 let p: Partie;
 beforeEach(() => { p = neuePartie(7); });
@@ -165,5 +165,23 @@ describe('Abriss', () => {
     sekunden(p, 0.25);
     const t = Object.values(p.traeger).find(x => x.heim === h.nr)!;
     expect(gebaeudeVon(p, 0).some(g => g.nr === t.lager && gebaeudeWerte(g.typ).lager)).toBe(true);
+  });
+});
+
+describe('Vorschau für Vorposten', () => {
+  it('sagt das neue Land richtig voraus und ändert dabei nichts', () => {
+    const feld = vorpostenZumOel(p), vorher = alsText(p);
+    const n = neuland(p, 0, 'vorposten', feld);
+    expect(alsText(p)).toBe(vorher);
+    expect(n.vorkommen).toContainEqual({ ware: 'oel', erreichbar: true });
+
+    const alt = [...p.besitz];
+    errichte(p, 'vorposten', f => f === feld ? 1 : 0);
+    const dazu = p.besitz.flatMap((b, f) => b === 0 && alt[f] !== 0 ? [f] : []);
+    expect(dazu).toEqual(n.felder);
+  });
+
+  it('warnt, wenn das Öl hinter Gebirge liegt', () => {
+    expect(neuland(neuePartie(101), 0, 'vorposten', feldAuf(42, 37)).vorkommen).toContainEqual({ ware: 'oel', erreichbar: false });
   });
 });

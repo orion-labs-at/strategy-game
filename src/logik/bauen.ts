@@ -102,6 +102,31 @@ function schaden(p: Partie, staat: number, felder: number[]): Bauvorschau['schad
     .filter(s => s.nachher < s.vorher);
 }
 
+export interface Neuland {
+  /** Felder, die dazukommen */
+  felder: number[];
+  /** Vorkommen im neuen Land. `erreichbar`: Es gibt dort einen Bauplatz mit Weg zum Lager. */
+  vorkommen: { ware: 'erz' | 'oel'; erreichbar: boolean }[];
+}
+
+const FOERDERER = { erz: 'erzmine', oel: 'oelfoerderung' } as const;
+
+/** Was ein Vorposten auf diesem Feld einbringen würde. Rechnet auf einer Kopie. */
+export function neuland(p: Partie, staat: number, typ: GebaeudeTyp, feld: number): Neuland {
+  const danach: Partie = { ...p, gebaeude: { ...p.gebaeude }, bebaut: [...p.bebaut] };
+  setzeGebaeude(danach, staat, typ, feld);
+  verteileGebiet(danach);
+  const felder: number[] = [];
+  for (let f = 0; f < FELDER; f++) if (danach.besitz[f] === staat && p.besitz[f] !== staat) felder.push(f);
+  const vorkommen = (['erz', 'oel'] as const)
+    .filter(ware => felder.some(f => p.rohstoff[f] === ROHSTOFF[ware]))
+    .map(ware => ({
+      ware,
+      erreichbar: felder.some(f => !standortProblem(danach, staat, FOERDERER[ware], f) && wegZumLager(danach, staat, f)),
+    }));
+  return { felder, vorkommen };
+}
+
 /* ---------- Bauen ---------- */
 
 export function setzeGebaeude(p: Partie, staat: number, typ: GebaeudeTyp, feld: number): Gebaeude {

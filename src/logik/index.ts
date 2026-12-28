@@ -2,7 +2,7 @@
 export * from './typen';
 export { neuePartie, fuehreAus, schritt, VERSION } from './partie';
 export { alsText, ausText, type Ladeergebnis } from './spielstand';
-export { pruefeBau, standortProblem, abrissProblem, fehlt, type Bauvorschau } from './bauen';
+export { pruefeBau, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';
 export { landflaeche } from './gebiet';
 export {
   arbeitskraefte, arbeitstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, wohnraum, type Lage,
