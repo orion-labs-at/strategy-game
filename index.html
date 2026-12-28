@@ -1,42 +1,16 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Eiserne Jahre</title>
-    <link rel="stylesheet" href="/src/ui/stil.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231c2b2a'/%3E%3Cpath d='M9 26V6m0 1h15l-4 5 4 5H9' stroke='%23e6b93a' stroke-width='3' fill='%232f6f9f'/%3E%3C/svg%3E" />
   </head>
   <body>
-    <div id="spiel">
-      <canvas id="karte" aria-label="Baukarte der Heimatregion"></canvas>
-      <header class="leiste">
-        <div class="zeile">
-          <strong>Eiserne Jahre</strong>
-          <span id="vorrat"></span>
-          <span id="datum"></span>
-        </div>
-        <div class="steuerung" aria-label="Spielsteuerung">
-          <button type="button" id="pause">Pause</button>
-          <button type="button" data-tempo="1">1x</button>
-          <button type="button" data-tempo="2">2x</button>
-          <button type="button" data-tempo="4">4x</button>
-          <button type="button" id="speichern">Speichern</button>
-          <button type="button" id="laden">Laden</button>
-        </div>
-        <p id="speicherhinweis" class="speicherhinweis" hidden></p>
-      </header>
-      <aside id="baumenue" class="baumenue" aria-label="Baumenü"></aside>
-      <p id="baugrund" class="baugrund" hidden></p>
-      <aside class="legende" aria-label="Legende">
-        <span><i class="f-fluss"></i>Fluss</span>
-        <span><i class="f-bruecke"></i>Brücke</span>
-        <span><i class="f-wald"></i>Wald</span>
-        <span><i class="f-gebirge"></i>Gebirge</span>
-        <span><i class="f-erz"></i>Erz</span>
-        <span><i class="f-oel"></i>Öl</span>
-      </aside>
-      <p id="feld" class="feld" hidden></p>
-    </div>
+    <canvas id="karte" tabindex="-1" aria-label="Spielkarte"></canvas>
+    <canvas id="schilder" aria-hidden="true"></canvas>
+    <div id="oberflaeche"></div>
+    <p id="fehler" hidden>Das Spiel braucht 3D-Grafik (WebGL 2). Schalte im Browser die Hardwarebeschleunigung ein oder öffne es in einem aktuellen Chrome, Edge oder Firefox.</p>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

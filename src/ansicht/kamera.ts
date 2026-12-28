@@ -1,24 +1,148 @@
-export interface Kamera {
-  x: number;
-  y: number;
-  zoom: number;
+import { MathUtils, PerspectiveCamera, Plane, Ray, Vector3 } from 'three';
+
+export const ENTFERNUNG = { min: 11, max: 105, start: 27 };
+const BLICKWINKEL = 26;
+/** Höhe der gedachten Ebene, an der die Maus die Karte greift */
+const GREIFHOEHE = 0.3;
+
+export interface Punkt { x: number; y: number }
+
+/**
+ * Blick auf das Landschaftsmodell. x und y sind Felder in der Bildmitte. Nah dran schaut die
+ * Kamera flach in die Landschaft, von weit oben fast senkrecht wie auf eine Karte.
+ */
+export class Kamera {
+  readonly auge = new PerspectiveCamera(BLICKWINKEL, 1, 1, 400);
+  x = 0;
+  y = 0;
+  entfernung = ENTFERNUNG.start;
+  /** Drehung um die Hochachse im Bogenmaß */
+  drehung = Math.PI / 4;
+  breite = 1;
+  hoehe = 1;
+  private ziel = { entfernung: ENTFERNUNG.start, drehung: Math.PI / 4 };
+  private sprung: Punkt | null = null;
+  /** Kartenpunkt, der beim Zoomen unter dem Mauszeiger bleibt */
+  private anker: { schirm: Punkt; feld: Punkt } | null = null;
+  private strahlSpeicher = new Ray();
+
+  constructor(private readonly felder: number) {}
+
+  groesse(breite: number, hoehe: number): void {
+    if (breite === this.breite && hoehe === this.hoehe) return;
+    this.breite = breite;
+    this.hoehe = hoehe;
+    this.auge.aspect = breite / hoehe;
+    this.auge.updateProjectionMatrix();
+    this.stelle();
+  }
+
+  /** 0 ganz nah, 1 ganz weit weg */
+  get weite(): number {
+    return Math.log(this.entfernung / ENTFERNUNG.min) / Math.log(ENTFERNUNG.max / ENTFERNUNG.min);
+  }
+
+  private stelle(): void {
+    const neigung = MathUtils.degToRad(MathUtils.lerp(33, 66, this.weite ** 1.25)), waagrecht = Math.cos(neigung) * this.entfernung;
+    this.auge.position.set(this.x + Math.sin(this.drehung) * waagrecht, Math.sin(neigung) * this.entfernung, this.y + Math.cos(this.drehung) * waagrecht);
+    this.auge.lookAt(this.x, GREIFHOEHE, this.y);
+    this.auge.updateMatrixWorld();
+    this.auge.matrixWorldInverse.copy(this.auge.matrixWorld).invert();
+  }
+
+  strahl(sx: number, sy: number): Ray {
+    const p = new Vector3((sx / this.breite) * 2 - 1, 1 - (sy / this.hoehe) * 2, 0.5).unproject(this.auge);
+    this.strahlSpeicher.origin.copy(this.auge.position);
+    this.strahlSpeicher.direction.copy(p).sub(this.auge.position).normalize();
+    return this.strahlSpeicher;
+  }
+
+  /** Feldkoordinaten unter einem Bildpunkt, auf der Greifebene */
+  feldUnter(sx: number, sy: number): Punkt {
+    const t = this.strahl(sx, sy).intersectPlane(EBENE, new Vector3());
+    return t ? { x: t.x, y: t.z } : { x: this.x, y: this.y };
+  }
+
+  /** Bildpunkt zu einem Ort der Landschaft. `vorn` ist falsch, wenn er hinter der Kamera liegt. */
+  aufSchirm(x: number, hoehe: number, y: number): Punkt & { vorn: boolean } {
+    const v = new Vector3(x, hoehe, y).project(this.auge);
+    return { x: (v.x + 1) / 2 * this.breite, y: (1 - v.y) / 2 * this.hoehe, vorn: v.z < 1 };
+  }
+
+  /** Bildpunkte je Feld in der Bildmitte */
+  get massstab(): number {
+    return this.hoehe / (2 * Math.tan(MathUtils.degToRad(BLICKWINKEL / 2)) * this.entfernung);
+  }
+
+  /** Zieht die Karte so, dass der gegriffene Punkt unter der Maus bleibt. */
+  ziehe(von: Punkt, nach: Punkt): void {
+    const a = this.feldUnter(von.x, von.y), b = this.feldUnter(nach.x, nach.y);
+    this.halte();
+    this.setze(this.x + a.x - b.x, this.y + a.y - b.y);
+  }
+
+  /** Verschiebt in Bildrichtung: rechts und unten sind positiv, Maß in Bildpunkten. */
+  schiebe(dx: number, dy: number): void {
+    const s = Math.sin(this.drehung), c = Math.cos(this.drehung), m = this.massstab;
+    this.halte();
+    this.setze(this.x + (dx * c + dy * 1.3 * s) / m, this.y + (-dx * s + dy * 1.3 * c) / m);
+  }
+
+  zoome(faktor: number, sx = this.breite / 2, sy = this.hoehe / 2): void {
+    this.ziel.entfernung = MathUtils.clamp(this.ziel.entfernung / faktor, ENTFERNUNG.min, ENTFERNUNG.max);
+    this.sprung = null;
+    this.anker = { schirm: { x: sx, y: sy }, feld: this.feldUnter(sx, sy) };
+  }
+
+  /** Dreht in Achtelschritten, 1 nach rechts, -1 nach links. */
+  drehe(schritte: number): void { this.ziel.drehung = (Math.round(this.ziel.drehung / (Math.PI / 4)) + schritte) * Math.PI / 4; this.anker = null; }
+
+  /** Langsame Kreisfahrt hinter dem Startbildschirm */
+  kreise(sekunden: number): void { this.drehung = this.ziel.drehung = this.drehung + sekunden * 0.035; this.stelle(); }
+
+  /** Grundstellung: Küste unten, gewohnte Entfernung */
+  richteAus(): void {
+    this.anker = null;
+    this.drehung = this.ziel.drehung = Math.PI / 4;
+    this.entfernung = this.ziel.entfernung = ENTFERNUNG.start;
+  }
+
+  springeZu(x: number, y: number, sofort = false): void {
+    this.anker = null;
+    if (sofort) { this.sprung = null; this.setze(x, y); } else this.sprung = { x, y };
+  }
+
+  private halte(): void { this.anker = null; this.sprung = null; this.ziel.entfernung = this.entfernung; }
+
+  private setze(x: number, y: number): void {
+    this.x = MathUtils.clamp(x, 0, this.felder - 1);
+    this.y = MathUtils.clamp(y, 0, this.felder - 1);
+    this.stelle();
+  }
+
+  aktualisiere(sekunden: number, ruhig: boolean): void {
+    const zug = ruhig ? 1 : 1 - Math.exp(-sekunden * 11);
+    let bewegt = false;
+    if (Math.abs(this.ziel.entfernung - this.entfernung) > 0.005) { this.entfernung += (this.ziel.entfernung - this.entfernung) * zug; bewegt = true; }
+    if (Math.abs(this.ziel.drehung - this.drehung) > 0.0005) { this.drehung += (this.ziel.drehung - this.drehung) * zug; bewegt = true; }
+    if (this.sprung) {
+      this.x += (this.sprung.x - this.x) * zug;
+      this.y += (this.sprung.y - this.y) * zug;
+      if (Math.hypot(this.sprung.x - this.x, this.sprung.y - this.y) < 0.02) this.sprung = null;
+      bewegt = true;
+    }
+    if (!bewegt) return;
+    this.stelle();
+    if (this.anker) {
+      const jetzt = this.feldUnter(this.anker.schirm.x, this.anker.schirm.y);
+      this.setze(this.x + this.anker.feld.x - jetzt.x, this.y + this.anker.feld.y - jetzt.y);
+    }
+  }
+
+  /** Ecken des sichtbaren Ausschnitts in Feldern, für die Lagekarte */
+  ausschnitt(): Punkt[] {
+    return ([[0, 0], [1, 0], [1, 1], [0, 1]] as const).map(([a, b]) => this.feldUnter(a * this.breite, b * this.hoehe));
+  }
 }
 
-export const ZOOM_MIN = 0.35;
-export const ZOOM_MAX = 2.4;
-
-export function begrenzeZoom(zoom: number): number {
-  return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom));
-}
-
-/** Verschiebt die Kamera so, dass der Punkt unter dem Zeiger liegen bleibt. */
-export function zoomeAuf(kamera: Kamera, bildX: number, bildY: number, mitteX: number, mitteY: number, faktor: number): void {
-  const vorher = kamera.zoom;
-  const nachher = begrenzeZoom(vorher * faktor);
-  if (nachher === vorher) return;
-  const weltX = (bildX - mitteX) / vorher + kamera.x;
-  const weltY = (bildY - mitteY) / vorher + kamera.y;
-  kamera.zoom = nachher;
-  kamera.x = weltX - (bildX - mitteX) / nachher;
-  kamera.y = weltY - (bildY - mitteY) / nachher;
-}
+const EBENE = new Plane(new Vector3(0, 1, 0), -GREIFHOEHE);

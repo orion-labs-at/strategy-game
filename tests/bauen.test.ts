@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fuehreAus, gebaeudeVon, landflaeche, neuePartie, pruefeBau, umkreis, FELDER, type Partie } from '../src/logik';
+import { alsText, fuehreAus, gebaeudeVon, landflaeche, neuePartie, neuland, pruefeBau, umkreis, FELDER, type Partie } from '../src/logik';
 import { BAUMENUE, gebaeudeWerte } from '../src/werte/gebaeude';
 import { GELAENDE } from '../src/werte/karte';
 import { setzeGebaeude } from '../src/logik/bauen';
-import { bauplatz, baue, errichte, gesamt, nachbar, sekunden } from './hilfen';
+import { bauplatz, baue, errichte, gesamt, nachbar, sekunden, vorpostenZumOel } from './hilfen';
 
 let p: Partie;
 beforeEach(() => { p = neuePartie(7); nachbar(p); });
@@ -207,5 +207,29 @@ describe('Abriss', () => {
     sekunden(p, 0.25);
     const t = Object.values(p.traeger).find(x => x.heim === h.nr)!;
     expect(gebaeudeVon(p, 0).some(g => g.nr === t.lager && gebaeudeWerte(g.typ).lager)).toBe(true);
+  });
+});
+
+describe('Vorschau für Vorposten', () => {
+  it('sagt das neue Land richtig voraus und ändert dabei nichts', () => {
+    p = neuePartie(7);
+    const feld = vorpostenZumOel(p), vorher = alsText(p);
+    const n = neuland(p, 0, 'vorposten', feld);
+    expect(alsText(p)).toBe(vorher);
+    expect(n.vorkommen).toContainEqual({ ware: 'oel', erreichbar: true });
+
+    const alt = [...p.besitz];
+    errichte(p, 'vorposten', f => f === feld ? 1 : 0);
+    const dazu = p.besitz.flatMap((b, f) => b === 0 && alt[f] !== 0 ? [f] : []);
+    expect(dazu).toEqual(n.felder);
+  });
+
+  it('warnt, wenn das Öl hinter Gebirge liegt', () => {
+    p = neuePartie(7);
+    const feld = vorpostenZumOel(p);
+    // Ein Ring aus Gebirge um das Öl macht es unerreichbar, sichtbar bleibt es trotzdem.
+    p.rohstoff.forEach((r, f) => { if (r === 2) umkreis(f, 3, j => { if (p.rohstoff[j] !== 2 && j !== feld && p.besitz[j] !== 0) p.gelaende[j] = GELAENDE.gebirge; }); });
+    p.rohstoff.forEach((r, f) => { if (r === 2) p.gelaende[f] = GELAENDE.gebirge; });
+    expect(neuland(p, 0, 'vorposten', feld).vorkommen).toContainEqual({ ware: 'oel', erreichbar: false });
   });
 });

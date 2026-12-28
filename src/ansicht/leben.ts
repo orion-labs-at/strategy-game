@@ -1,0 +1,120 @@
+import { Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3, type Material } from 'three';
+import { WARENLISTE, type TraegerAnsicht, type Ware } from '../schnittstelle';
+import { bein, rumpf, warenmodell } from './gebaeudemodelle';
+import { streu, type Relief } from './relief';
+
+const HOCH = new Vector3(0, 1, 0), QUER = new Vector3(1, 0, 0);
+const MAENTEL = ['#ffffff', '#d9c9a8', '#a8bccb', '#c9a28c', '#b6c79c'];
+
+/** Reihe gleicher Figuren, die wächst, wenn mehr gebraucht werden */
+class Schwarm {
+  netz: InstancedMesh;
+  private n = 0;
+  constructor(private readonly gruppe: Group, private readonly form: InstancedMesh['geometry'], private readonly stoff: Material, private platz = 32) { this.netz = this.neu(); }
+  private neu(): InstancedMesh {
+    const m = new InstancedMesh(this.form, this.stoff, this.platz);
+    m.frustumCulled = false;
+    m.castShadow = true;
+    m.count = 0;
+    this.gruppe.add(m);
+    return m;
+  }
+  beginne(): void { this.n = 0; }
+  setze(m: Matrix4, farbe?: Color): void {
+    if (this.n >= this.platz) {
+      const alt = this.netz;
+      this.platz *= 2;
+      this.netz = this.neu();
+      for (let i = 0; i < this.n; i++) { const a = new Matrix4(); alt.getMatrixAt(i, a); this.netz.setMatrixAt(i, a); if (alt.instanceColor) { const c = new Color(); alt.getColorAt(i, c); this.netz.setColorAt(i, c); } }
+      this.gruppe.remove(alt);
+      alt.dispose();
+    }
+    this.netz.setMatrixAt(this.n, m);
+    if (farbe) this.netz.setColorAt(this.n, farbe);
+    this.n++;
+  }
+  beende(): void {
+    this.netz.count = this.n;
+    this.netz.instanceMatrix.needsUpdate = true;
+    if (this.netz.instanceColor) this.netz.instanceColor.needsUpdate = true;
+  }
+}
+
+interface Wolke { x: number; y: number; z: number; alter: number; dauer: number; drall: number }
+
+/** Alles, was sich bewegt: Träger mit ihrer Last und Rauch aus den Schloten */
+export class Leben {
+  readonly gruppe = new Group();
+  private readonly koerper: Schwarm;
+  private readonly beine: Schwarm;
+  private readonly lasten: Record<Ware, Schwarm>;
+  private readonly rauch: Schwarm;
+  private wolken: Wolke[] = [];
+  private readonly naechste = new Map<number, number>();
+  private readonly gang = new Map<number, { x: number; y: number; weg: number; blick: number }>();
+
+  constructor(private readonly relief: Relief, farbe: string) {
+    const stoff = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+    this.koerper = new Schwarm(this.gruppe, rumpf(farbe).geometrie(), stoff);
+    this.beine = new Schwarm(this.gruppe, bein().geometrie(), stoff, 64);
+    this.lasten = Object.fromEntries(WARENLISTE.map(w => [w, new Schwarm(this.gruppe, warenmodell(w).geometrie(), stoff)])) as Record<Ware, Schwarm>;
+    this.rauch = new Schwarm(this.gruppe, new SphereGeometry(0.09, 7, 5), new MeshBasicMaterial({ color: '#d9d8d2', transparent: true, opacity: 0.34, depthWrite: false }), 128);
+    this.rauch.netz.castShadow = false;
+  }
+
+  /** Höhe, in der die Füße eines Trägers stehen */
+  hoehe(x: number, y: number): number { return this.relief.gehhoehe(x, y); }
+
+  zeichne(traeger: readonly TraegerAnsicht[], schlote: { nr: number; x: number; y: number; z: number }[], sekunden: number, winter: number): void {
+    const alle = [this.koerper, this.beine, ...Object.values(this.lasten)];
+    for (const s of alle) s.beginne();
+    const m = new Matrix4(), q = new Quaternion(), q2 = new Quaternion(), ort = new Vector3(), eins = new Vector3(1, 1, 1), gross = new Vector3().setScalar(1.18), ton = new Color(), da = new Set<number>();
+    for (const t of traeger) {
+      da.add(t.nr);
+      let g = this.gang.get(t.nr);
+      if (!g) this.gang.set(t.nr, g = { x: t.x, y: t.y, weg: 0, blick: Math.atan2(t.dx, t.dy) });
+      const strecke = Math.hypot(t.x - g.x, t.y - g.y);
+      g.weg += strecke; g.x = t.x; g.y = t.y;
+      if (t.dx || t.dy) { let d = Math.atan2(t.dx, t.dy) - g.blick; d = Math.atan2(Math.sin(d), Math.cos(d)); g.blick += d * Math.min(1, sekunden * 9 + strecke * 3); }
+      // Jeder hält sich rechts, damit sich zwei auf dem Weg nicht durchdringen.
+      const rechts = 0.09 + streu(t.nr, 0, 3) * 0.04, x = t.x - Math.cos(g.blick) * rechts, y = t.y + Math.sin(g.blick) * rechts;
+      const schwung = Math.sin(g.weg * 15), hub = Math.abs(Math.cos(g.weg * 15)) * 0.014;
+      q.setFromAxisAngle(HOCH, g.blick);
+      ort.set(x, this.relief.gehhoehe(x, y) + 0.01 + hub, y);
+      m.compose(ort, q, gross);
+      this.koerper.setze(m, ton.set(MAENTEL[t.nr % MAENTEL.length]));
+      for (const s of [-1, 1]) {
+        const huefte = new Vector3(s * 0.026, 0.13, 0).multiply(gross).applyQuaternion(q).add(ort);
+        m.compose(huefte, q2.setFromAxisAngle(QUER, schwung * s * 0.6).premultiply(q), gross);
+        this.beine.setze(m);
+      }
+      if (t.last.length) {
+        const hoch = new Vector3(0, 0.235, -0.09).multiply(gross).applyQuaternion(q).add(ort);
+        m.compose(hoch, q, eins);
+        this.lasten[t.last[0].ware].setze(m);
+      }
+    }
+    for (const nr of this.gang.keys()) if (!da.has(nr)) this.gang.delete(nr);
+    for (const s of alle) s.beende();
+    this.rauche(schlote, sekunden, winter);
+  }
+
+  private rauche(schlote: { nr: number; x: number; y: number; z: number }[], sekunden: number, winter: number): void {
+    for (const s of schlote) {
+      const rest = (this.naechste.get(s.nr) ?? streu(s.nr, 1) * 0.5) - sekunden;
+      if (rest > 0) { this.naechste.set(s.nr, rest); continue; }
+      this.naechste.set(s.nr, 0.32 + Math.random() * 0.2);
+      if (this.wolken.length < 400) this.wolken.push({ ...s, alter: 0, dauer: 3 + Math.random() * 1.4 + winter, drall: Math.random() * 6 });
+    }
+    const m = new Matrix4(), q = new Quaternion(), ort = new Vector3(), g = new Vector3();
+    this.rauch.beginne();
+    this.wolken = this.wolken.filter(w => (w.alter += sekunden) < w.dauer);
+    for (const w of this.wolken) {
+      const t = w.alter / w.dauer, gr = Math.sin(Math.min(1, t * 5) * Math.PI / 2) * (0.45 + t * 1.7) * Math.min(1, (1 - t) * 3);
+      ort.set(w.x + t * t * 0.9 + Math.sin(w.drall + t * 4) * 0.04, w.y + t * 1.15, w.z - t * t * 0.5);
+      this.rauch.setze(m.compose(ort, q, g.setScalar(gr)));
+    }
+    this.rauch.beende();
+    this.rauch.netz.castShadow = false;
+  }
+}

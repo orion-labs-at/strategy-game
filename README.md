@@ -1,39 +1,44 @@
 # Eiserne Jahre
 
-Aufbau- und Strategiespiel für den Browser am PC. Stand: Etappe 1 im Bau, noch nicht spielbar.
+Ein Aufbau- und Strategiespiel für den Browser am PC. Du führst einen erfundenen Staat von 1950 bis 1990.
+
+**Stand: Etappe 1 ist spielbar.** Du baust deine Heimatregion in 3D auf: Karte, Gebäude, Träger, Warenketten, Zeit und Spielstände. Politik, Bots, Militär und Diplomatie folgen, siehe [docs/PLAN.md](docs/PLAN.md).
 
 ## Starten
 
-```
+Du brauchst [Node.js](https://nodejs.org) ab Version 22 und einen Browser mit WebGL 2.
+
+```bash
 npm install
-npm run dev        # Spiel im Browser, sobald es eine Ansicht gibt
-npm test           # Tests der Spiellogik
-npm run pruefen    # Typen und Tests, vor jedem Pull Request
+npm run dev
 ```
 
-## Aufbau
+Danach die angezeigte Adresse öffnen, meist http://localhost:5173.
 
-| Ordner | Inhalt | Zuständig |
-|---|---|---|
-| `src/logik` | Spiellogik ohne Browser | Claude |
-| `src/werte` | Kosten, Zeiten und andere Zahlen | Claude |
-| `tests` | Tests der Logik und der Schnittstelle | Claude |
-| `src/schnittstelle.ts` | einzige Verbindung zwischen Logik und Ansicht | gemeinsam |
-| `src/ansicht` | Karte und Grafik | Grok |
-| `src/ui` | Bedienoberfläche und Eingaben | Grok |
+## Steuerung
 
-Die Ansicht importiert nur `src/schnittstelle.ts`, nie direkt aus `src/logik` oder `src/werte`.
+| Eingabe | Wirkung |
+| --- | --- |
+| Karte ziehen, WASD, Pfeile | Karte verschieben |
+| Mausrad, + und − | Zoomen, nah in 3D, fern fast wie eine Karte |
+| Q und E | Karte drehen |
+| M | flache Lagekarte |
+| Leertaste | Pause |
+| 1, 2, 3 | Geschwindigkeit |
+| Umschalttaste beim Bauen | mehrere hintereinander |
+| Rechtsklick, Esc | Abbrechen |
+| H | Zur Hauptstadt |
+
+Bauen geht auch in der Pause. Spielstände liegen im Browser auf deinem Rechner, das Spiel sichert alle sechs Spielmonate selbst.
 
 ## Dokumente
 
-`docs/PLAN.md` ist der Plan mit den Etappen, `docs/REGELN.md` enthält Zahlen und Ablauf. Dazu kommen `WELT.md`, `MILITAER.md` und `POLITIK.md`. `ERWEITERUNGEN.md` ist nur ein Ausblick. `spiellogik-entwurf.js` ist überholt und dient nur zum Nachlesen.
-
-Bei Widersprüchen gelten die Dokumente, nicht der Code.
+`docs/PLAN.md` enthält den Plan mit den Etappen, `docs/REGELN.md` Zahlen und Ablauf. Dazu kommen `WELT.md`, `MILITAER.md` und `POLITIK.md`. `ERWEITERUNGEN.md` ist nur ein Ausblick. `spiellogik-entwurf.js` ist überholt.
 
 ## Zusammenarbeit
 
-- Jede Aufgabe ist ein Issue, jede Änderung ein kleiner Pull Request. Niemand schreibt direkt in `main`
+- Jede Aufgabe ist ein Issue, jede Änderung ein kleiner Pull Request. Niemand schreibt direkt in `main`, auch keine zweite Sitzung derselben KI
 - Branches: `claude/…` für Claude, `grok/…` oder `cursor/…` für Grok
 - Claude und Grok prüfen sich gegenseitig, zusammengeführt wird nach Freigabe durch Finn
-- `src/schnittstelle.ts` ändert niemand ohne Zustimmung des anderen
+- Vor dem Anfangen: `main` holen, offene Pull Requests lesen, im Issue schreiben, woran man arbeitet
 - Kommentare beginnen mit „Claude:“ oder „Grok:“

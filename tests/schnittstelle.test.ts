@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { hole, neuesSpiel, sichere, SPEICHERPLATZ, type Ablage, type GebaeudeTyp, type Spiel, type Tempo } from '../src/schnittstelle';
+import { eintrag, lade, speichere, type Ablage } from '../src/oberflaeche/speicher';
+import { neuesSpiel, type GebaeudeTyp, type Spiel, type Tempo } from '../src/schnittstelle';
 
 let spiel: Spiel;
 beforeEach(() => { spiel = neuesSpiel(7); });
@@ -89,6 +90,27 @@ describe('Bauen', () => {
   });
 });
 
+describe('Auskunft und Bauplätze', () => {
+  it('schlägt nur Felder vor, die der Standort erlaubt', () => {
+    const plaetze = spiel.bauplaetze('holzfaeller');
+    expect(plaetze.length).toBeGreaterThan(5);
+    for (const f of plaetze) expect(spiel.pruefeBau('holzfaeller', f).grund ?? '').not.toMatch(/Wald|gehört|Gebirge|Fluss/);
+    expect(spiel.pruefeBau('holzfaeller', plaetze[0]).standort).toBe(true);
+  });
+
+  it('zeigt beim Vorposten das neue Land und bei Betrieben Vorräte und Wege', () => {
+    expect(spiel.pruefeBau('vorposten', platz('vorposten')).neuland!.felder.length).toBeGreaterThan(5);
+    const nr = baue('holzfaeller');
+    expect(spiel.auskunft(nr)!.material!.gesamt).toBe(3);
+    laufe(spiel, 60);
+    const a = spiel.auskunft(nr)!;
+    expect(a.material).toBeNull();
+    expect(a.betrieb!.ausgang[0]).toMatchObject({ ware: 'holz', menge: 3 });
+    expect(a.betrieb!.rundweg).toBeGreaterThan(0);
+    expect(spiel.auskunft(9999)).toBeNull();
+  });
+});
+
 describe('Träger', () => {
   it('bewegt sich von Bild zu Bild ohne Sprünge und trägt Material', () => {
     baue('steinbruch');
@@ -117,25 +139,30 @@ describe('Speichern und Laden', () => {
     baue('holzfaeller');
     laufe(spiel, 20);
     const a = ablage(), neu = neuesSpiel(99);
-    expect(sichere(spiel, a)).toEqual({ ok: true });
-    expect(hole(neu, a)).toEqual({ ok: true });
+    expect(speichere('1', spiel, a)).toBeNull();
+    expect(eintrag('1', a)).toMatchObject({ startwert: 7, spieldatum: 'Februar 1950' });
+    expect(lade('1', neu, a)).toEqual({ ok: true });
     expect(neu.speichern()).toBe(spiel.speichern());
     expect(neu.lage().zeit.pause).toBe(true);
   });
 
   it('behält die laufende Partie, wenn der Stand fehlt oder kaputt ist', () => {
     const a = ablage(), vorher = spiel.speichern();
-    expect(hole(spiel, a)).toEqual({ ok: false, grund: 'Es gibt noch keinen Spielstand.' });
-    a.inhalt.set(SPEICHERPLATZ, '{kaputt');
-    expect(hole(spiel, a)).toMatchObject({ ok: false });
+    expect(lade('2', spiel, a)).toEqual({ ok: false, grund: 'Dieser Speicherplatz ist leer.' });
+    speichere('2', spiel, a);
+    const [platz] = a.inhalt.keys();
+    for (const kaputt of ['{kaputt', '{}', JSON.stringify({ stand: '{"version":1}' })]) {
+      a.inhalt.set(platz, kaputt);
+      expect(lade('2', spiel, a)).toMatchObject({ ok: false });
+    }
     expect(spiel.speichern()).toBe(vorher);
     expect(spiel.lage().zeit.pause).toBe(false);
   });
 
   it('meldet einen vollen oder gesperrten Speicher als Text', () => {
     const zu: Ablage = { getItem: () => { throw new Error(); }, setItem: () => { throw new Error(); } };
-    expect(sichere(spiel, zu)).toMatchObject({ ok: false });
-    expect(hole(spiel, zu)).toMatchObject({ ok: false });
+    expect(speichere('1', spiel, zu)).toMatch(/nicht geklappt/);
+    expect(lade('1', spiel, zu)).toMatchObject({ ok: false });
   });
 });
 

@@ -1,0 +1,61 @@
+import { ROHSTOFF, WAREN } from '../schnittstelle';
+import { el } from './dom';
+import type { Leitstand } from './leitstand';
+
+/** Kurzer Text am Mauszeiger: Beim Bauen steht hier, warum ein Feld nicht geht oder was es bringt. */
+export class Zeigertext {
+  private kasten = el('div', { class: 'zeigertext', role: 'status', hidden: true });
+  private maus = { x: 0, y: 0 };
+  private inhalt = '';
+
+  constructor(private leitstand: Leitstand) {
+    leitstand.wurzel.append(this.kasten);
+    window.addEventListener('pointermove', e => { this.maus = { x: e.clientX, y: e.clientY }; });
+  }
+
+  aktualisiere(): void {
+    const { bauTyp, probe, karte, schwebt, menue, maus } = this.leitstand, zeilen: [string, string][] = [];
+    if (menue.offen || this.leitstand.lagekarte.gross) { /* nichts */ }
+    else if (schwebt >= 0 && bauTyp && probe) {
+      if (probe.grund) zeilen.push(['nein', probe.grund]);
+      else {
+        if (probe.standort) zeilen.push(['ja', `Ertrag ${Math.round(probe.ertrag * 100)} %`]);
+        if (probe.neuland) {
+          zeilen.push(probe.neuland.felder.length ? ['ja', `Neues Land: ${felder(probe.neuland.felder.length)}`] : ['achtung', 'Bringt kein neues Land.']);
+          for (const v of probe.neuland.vorkommen) {
+            const name = WAREN[v.ware].name;
+            zeilen.push(v.erreichbar ? ['ja', `${name} wird erreichbar`] : ['achtung', `${name} liegt dort hinter Gebirge oder Wasser`]);
+          }
+        }
+        if (probe.pfad) zeilen.push(['', `Weg zum Lager: ${felder(probe.pfad.length - 1)}`]);
+        if (probe.bremst) zeilen.push(['achtung', 'Weiter Weg: Der Träger wird die Arbeit bremsen.']);
+        for (const s of probe.schadet) zeilen.push(['achtung', `${this.leitstand.name(s.gebaeude)} fällt von ${Math.round(s.vorher * 100)} auf ${Math.round(s.nachher * 100)} %`]);
+      }
+    } else if (bauTyp && maus && schwebt < 0) zeilen.push(['nein', 'Hier endet die Karte.']);
+    else if (schwebt >= 0 && karte.bebaut[schwebt]) {
+      const g = this.leitstand.lage.gebaeude.find(x => x.nr === karte.bebaut[schwebt]);
+      if (g) zeilen.push(['', g.name], [g.lage.art === 'problem' ? 'nein' : g.lage.art === 'warten' ? 'achtung' : 'ja', g.lage.text]);
+    } else if (schwebt >= 0 && karte.rohstoff[schwebt]) zeilen.push(['', karte.rohstoff[schwebt] === ROHSTOFF.erz ? 'Erzvorkommen' : 'Ölfeld']);
+
+    const neu = JSON.stringify(zeilen);
+    if (neu !== this.inhalt) {
+      this.inhalt = neu;
+      this.kasten.replaceChildren(...zeilen.map(([art, text]) => el('span', { class: art }, text)));
+      this.kasten.hidden = !zeilen.length;
+    }
+    if (zeilen.length) {
+      const b = this.kasten.offsetWidth, h = this.kasten.offsetHeight;
+      const x = Math.min(this.maus.x + 20, innerWidth - b - 8), y = this.maus.y + 22 + h > innerHeight ? this.maus.y - h - 14 : this.maus.y + 22;
+      this.kasten.style.transform = `translate(${x}px, ${y}px)`;
+    }
+  }
+
+  /** Klick auf ein ungültiges Feld: Der Grund macht kurz auf sich aufmerksam. */
+  ruettle(): void {
+    this.kasten.getAnimations().forEach(a => a.cancel());
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.kasten.animate([{ marginLeft: '0' }, { marginLeft: '7px' }, { marginLeft: '-6px' }, { marginLeft: '3px' }, { marginLeft: '0' }], 260);
+  }
+}
+
+export const felder = (n: number): string => n === 1 ? '1 Feld' : `${n} Felder`;

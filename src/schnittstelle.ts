@@ -6,20 +6,21 @@
  * Änderungen an dieser Datei brauchen die Zustimmung von Claude und Grok.
  */
 import {
-  abrissProblem, alsText, arbeitskraefte, ausText, datum, fuehreAus, gebaeudeVon, lage as lageVon, monat, neuePartie, pruefeBau,
-  schritt, spalte, stellen, wohnraum, zeile, type Bauvorschau, type Ergebnis, type Gebaeude, type Ladung, type Lage, type Meldung,
-  type Partie, type Traeger,
+  abrissProblem, alsText, arbeitskraefte, arbeitstempo, ausText, besetzung, datum, eintraege, fuehreAus, gebaeudeVon, lage as lageVon,
+  landflaeche, monat, neuePartie, neuland, pruefeBau, rundweg, schritt, spalte, standortProblem, stellen, wohnraum, zeile, FELDER,
+  type Bauvorschau, type Ergebnis, type Gebaeude, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Traeger,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { KARTENBREITE } from './werte/karte';
 import { SPIELER, STAATEN } from './werte/staaten';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
-import { TRAEGER } from './werte/wirtschaft';
-import { SCHRITT_SEKUNDEN, TEMPI } from './werte/zeit';
+import { BETRIEB, TRAEGER } from './werte/wirtschaft';
+import { AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, SEKUNDEN_PRO_MONAT, TEMPI } from './werte/zeit';
 
-export type { Bauvorschau, Ergebnis, GebaeudeTyp, Ladung, Lage, Mengen, Meldung, Ware };
+export type { Ergebnis, GebaeudeTyp, Ladung, Lage, Mengen, Meldung, Neuland, Ware };
+export { datum } from './logik';
 export { GELAENDE, ROHSTOFF } from './werte/karte';
-export { TEMPI, WAREN, WARENLISTE };
+export { AUTOSPEICHERN_MONATE, TEMPI, WAREN, WARENLISTE };
 
 export type Tempo = (typeof TEMPI)[number];
 
@@ -78,24 +79,68 @@ export interface TraegerAnsicht {
   dy: number;
   /** Leer, wenn er nichts trägt */
   last: readonly Ladung[];
+  zumLager: boolean;
   /** Gebäude, für das er arbeitet, oder 0 */
   gebaeude: number;
 }
 
 export interface Uebersicht {
-  zeit: { monat: number; datum: string; pause: boolean; tempo: Tempo };
+  startwert: number;
+  /** `anteil`: wie weit der laufende Monat ist, 0 bis 1 */
+  zeit: { monat: number; anteil: number; datum: string; pause: boolean; tempo: Tempo };
   staat: {
     nr: number; name: string; farbe: string; geld: number; vorrat: Readonly<Record<Ware, number>>;
     einwohner: number; wohnraum: number; arbeitskraefte: number; stellen: number;
     /** 0 = alle satt, 1 = Hungersnot */
     hunger: number;
+    /** Anteil der besetzten Stellen, 0 bis 1 */
+    besetzung: number;
     /** Ergebnis des letzten vollen Monats */
-    vormonat: { geld: number; waren: Record<Ware, number> };
+    vormonat: { geld: number; steuern: number; verkauf: number; unterhalt: number; zu: Readonly<Record<Ware, number>>; ab: Readonly<Record<Ware, number>> };
   };
   gebaeude: GebaeudeAnsicht[];
   traeger: TraegerAnsicht[];
   /** Älteste zuerst. Neu ist, was eine höhere `nr` hat als die zuletzt gezeigte. */
   meldungen: readonly Readonly<Meldung>[];
+}
+
+/** Alles, was über ein einzelnes Gebäude zu sagen ist */
+export interface Auskunft {
+  beschreibung: string;
+  /** Lässt sich nicht abreißen */
+  fest: boolean;
+  arbeiter: number;
+  wohnraum: number;
+  /** Radius des Gebiets in Feldern, 0 = keines */
+  gebiet: number;
+  /** Zahl der Betriebe, die hierher liefern. null, wenn es kein Lager ist. */
+  kunden: number | null;
+  /** Felder des Staates, nur beim Regierungssitz */
+  land: number | null;
+  /** Strecke zum Lager in Feldern */
+  weg: number;
+  material: { da: number; gesamt: number } | null;
+  betrieb: {
+    /** null, wenn der Betrieb keinen besonderen Standort braucht */
+    ertrag: number | null;
+    /** Sekunden je Arbeitsgang beim jetzigen Tempo, null = steht still */
+    dauer: number | null;
+    /** Sekunden, die der Träger hin und zurück braucht */
+    rundweg: number;
+    eingang: { ware: Ware; menge: number; da: number; platz: number }[];
+    ausgang: { ware: Ware; menge: number; da: number; platz: number }[];
+  } | null;
+  /** Der eigene Träger, wenn er unterwegs ist */
+  traeger: { last: readonly Ladung[]; zumLager: boolean } | null;
+}
+
+export interface Bauprobe extends Bauvorschau {
+  /** Nur bei Gebäuden, die Gebiet bringen */
+  neuland: Neuland | null;
+  /** Der Weg ist so weit, dass der Träger die Arbeit bremst. */
+  bremst: boolean;
+  /** Braucht einen besonderen Standort, `ertrag` ist also aussagekräftig */
+  standort: boolean;
 }
 
 export interface Bauangebot {
@@ -123,7 +168,10 @@ export interface Spiel {
   lage(): Uebersicht;
   bauangebot(): Bauangebot[];
   /** Prüft einen Bauplatz, ohne etwas zu ändern. `grund` ist null, wenn der Bau geht. */
-  pruefeBau(typ: GebaeudeTyp, feld: number): Bauvorschau;
+  pruefeBau(typ: GebaeudeTyp, feld: number): Bauprobe;
+  /** Alle Felder, die sich vom Standort her eignen. Kosten und Wege sind nicht geprüft, dafür geht es schnell. */
+  bauplaetze(typ: GebaeudeTyp): number[];
+  auskunft(gebaeude: number): Auskunft | null;
   /** Grund, aus dem der Abriss nicht geht, oder null */
   pruefeAbriss(gebaeude: number): string | null;
   /** Abgelehnte Befehle ändern nichts und nennen einen deutschen Grund. */
@@ -151,7 +199,9 @@ export function neuesSpiel(startwert: number): Spiel {
     }),
     lage: () => uebersicht(p, { pause, tempo, rest }),
     bauangebot,
-    pruefeBau: (typ, feld) => pruefeBau(p, SPIELER, typ, feld),
+    pruefeBau: (typ, feld) => probe(p, typ, feld),
+    bauplaetze: typ => Array.from({ length: FELDER }, (_, f) => f).filter(f => p.besitz[f] === SPIELER && !standortProblem(p, SPIELER, typ, f)),
+    auskunft: nr => p.gebaeude[nr] ? auskunft(p, p.gebaeude[nr]) : null,
     pruefeAbriss: nr => abrissProblem(p, SPIELER, nr),
     befehl(b) {
       switch (b.art) {
@@ -187,18 +237,42 @@ function bauangebot(): Bauangebot[] {
   }));
 }
 
+function probe(p: Partie, typ: GebaeudeTyp, feld: number): Bauprobe {
+  const v = pruefeBau(p, SPIELER, typ, feld), { gebiet, betrieb, standort } = gebaeudeWerte(typ);
+  return {
+    ...v, standort: !!standort,
+    neuland: gebiet && v.pfad ? neuland(p, SPIELER, typ, feld) : null,
+    bremst: !!betrieb && !!v.pfad && rundweg({ pfad: v.pfad }) > betrieb.dauer / Math.max(0.1, v.ertrag),
+  };
+}
+
+function auskunft(p: Partie, g: Gebaeude): Auskunft {
+  const w = gebaeudeWerte(g.typ), tempo = arbeitstempo(p, g.staat) * g.ertrag, t = p.traeger[g.traeger];
+  const liste = (soll: Mengen, ist: Mengen, gaenge: number) => eintraege(soll).map(([ware, menge]) => ({ ware, menge, da: ist[ware] ?? 0, platz: menge * gaenge }));
+  return {
+    beschreibung: w.beschreibung, fest: !!w.fest, arbeiter: w.arbeiter, wohnraum: w.wohnraum ?? 0, gebiet: w.gebiet ?? 0,
+    kunden: w.lager ? gebaeudeVon(p, g.staat).filter(x => x.pfad[x.pfad.length - 1] === g.feld && gebaeudeWerte(x.typ).betrieb).length : null,
+    land: w.fest ? landflaeche(p, g.staat) : null,
+    weg: Math.max(0, g.pfad.length - 1),
+    material: g.bau && { da: g.bau.geliefert, gesamt: g.bau.gesamt },
+    betrieb: !g.bau && w.betrieb ? {
+      ertrag: w.standort ? g.ertrag : null, dauer: tempo > 0 ? w.betrieb.dauer / tempo : null, rundweg: rundweg(g),
+      eingang: liste(w.betrieb.eingang ?? {}, g.eingang, BETRIEB.eingangGaenge), ausgang: liste(w.betrieb.ausgang, g.ausgang, BETRIEB.ausgangGaenge),
+    } : null,
+    traeger: t ? { last: t.last, zumLager: t.zumLager } : null,
+  };
+}
+
 function uebersicht(p: Partie, uhr: { pause: boolean; tempo: Tempo; rest: number }): Uebersicht {
   const s = p.staaten[SPIELER], m = monat(p), { zu, ab, steuern, verkauf, unterhalt } = s.vormonat;
   return {
-    zeit: { monat: m, datum: datum(m), pause: uhr.pause, tempo: uhr.tempo },
+    startwert: p.startwert,
+    zeit: { monat: m, anteil: (p.takt * SCHRITT_SEKUNDEN + uhr.rest) / SEKUNDEN_PRO_MONAT - m, datum: datum(m), pause: uhr.pause, tempo: uhr.tempo },
     staat: {
       nr: SPIELER, name: STAATEN[SPIELER].name, farbe: STAATEN[SPIELER].farbe, geld: s.geld, vorrat: { ...s.vorrat },
       einwohner: s.einwohner, wohnraum: wohnraum(p, SPIELER), arbeitskraefte: arbeitskraefte(p, SPIELER), stellen: stellen(p, SPIELER),
-      hunger: s.hunger,
-      vormonat: {
-        geld: steuern + verkauf - unterhalt,
-        waren: Object.fromEntries(WARENLISTE.map(w => [w, zu[w] - ab[w]])) as Record<Ware, number>,
-      },
+      hunger: s.hunger, besetzung: besetzung(p, SPIELER),
+      vormonat: { geld: steuern + verkauf - unterhalt, steuern, verkauf, unterhalt, zu, ab },
     },
     gebaeude: p.staaten.flatMap(x => gebaeudeVon(p, x.nr)).map(g => gebaeudeAnsicht(p, g)),
     traeger: Object.values(p.traeger).map(t => traegerAnsicht(t, uhr.rest)),
@@ -223,34 +297,6 @@ function traegerAnsicht(t: Traeger, rest: number): TraegerAnsicht {
   const dx = spalte(nach) - spalte(von), dy = zeile(nach) - zeile(von), teil = pos - k;
   return {
     nr: t.nr, staat: t.staat, zweck: t.zweck, x: spalte(von) + dx * teil, y: zeile(von) + dy * teil,
-    dx: Math.sign(dx), dy: Math.sign(dy), last: t.last, gebaeude: t.heim,
+    dx: Math.sign(dx), dy: Math.sign(dy), last: t.last, zumLager: t.zumLager, gebaeude: t.heim,
   };
-}
-
-/* ---------- Speicherplatz im Browser ---------- */
-
-/** Passt auf `window.localStorage`. Die Ansicht reicht ihn herein, damit hier nichts vom Browser abhängt. */
-export interface Ablage {
-  getItem(name: string): string | null;
-  setItem(name: string, wert: string): void;
-}
-export const SPEICHERPLATZ = 'eiserne-jahre.spielstand';
-
-export function sichere(spiel: Spiel, ablage: Ablage): Ergebnis {
-  try {
-    ablage.setItem(SPEICHERPLATZ, spiel.speichern());
-    return { ok: true };
-  } catch {
-    return { ok: false, grund: 'Der Browser lässt das Speichern nicht zu oder der Speicher ist voll.' };
-  }
-}
-
-export function hole(spiel: Spiel, ablage: Ablage): Ergebnis {
-  let text: string | null;
-  try {
-    text = ablage.getItem(SPEICHERPLATZ);
-  } catch {
-    return { ok: false, grund: 'Der Browser lässt das Laden nicht zu.' };
-  }
-  return text === null ? { ok: false, grund: 'Es gibt noch keinen Spielstand.' } : spiel.laden(text);
 }
