@@ -1,21 +1,61 @@
 import { zeichneKarte } from './ansicht/zeichnen';
 import { zuBild } from './ansicht/iso';
 import type { Kamera } from './ansicht/kamera';
-import { neuesSpiel } from './schnittstelle';
+import { neuesSpiel, WAREN, WARENLISTE, type GebaeudeTyp } from './schnittstelle';
+import { zeigeBaumenue } from './ui/baumenue';
 import { bindeSteuerung, type Steuerung } from './ui/steuerung';
 
 const gefunden = document.querySelector<HTMLCanvasElement>('#karte');
 const feldAnzeige = document.querySelector<HTMLParagraphElement>('#feld');
-if (!gefunden || !feldAnzeige) throw new Error('Die Seite ist unvollständig.');
+const menue = document.querySelector<HTMLElement>('#baumenue');
+const grundAnzeige = document.querySelector<HTMLParagraphElement>('#baugrund');
+const vorratAnzeige = document.querySelector<HTMLElement>('#vorrat');
+if (!gefunden || !feldAnzeige || !menue || !grundAnzeige || !vorratAnzeige) throw new Error('Die Seite ist unvollständig.');
 const canvas = gefunden;
 const feldText = feldAnzeige;
+const baugrund = grundAnzeige;
+const vorrat = vorratAnzeige;
+const baumenue = menue;
 
 const spiel = neuesSpiel(1);
 const start = spiel.lage().gebaeude.find(g => g.typ === 'sitz') ?? spiel.lage().gebaeude[0];
 const mitte = start ? zuBild(start.x, start.y) : zuBild(28, 28);
 const kamera: Kamera = { x: mitte.sx, y: mitte.sy, zoom: 0.85 };
 const steuerung: Steuerung = { hover: null, verschmutzt: true };
-bindeSteuerung(canvas, kamera, spiel.karte().breite, steuerung);
+let gewaehlt: GebaeudeTyp | null = null;
+let meldung = '';
+
+function waehle(typ: GebaeudeTyp | null): void {
+  gewaehlt = typ;
+  meldung = '';
+  zeichneMenue();
+  steuerung.verschmutzt = true;
+}
+
+function zeichneMenue(): void {
+  zeigeBaumenue(baumenue, spiel.bauangebot(), gewaehlt, waehle);
+}
+
+bindeSteuerung(canvas, kamera, spiel.karte().breite, steuerung, feld => {
+  if (!gewaehlt) return;
+  const nummer = feld.y * spiel.karte().breite + feld.x;
+  const pruefung = spiel.pruefeBau(gewaehlt, nummer);
+  if (pruefung.grund) {
+    meldung = pruefung.grund;
+    steuerung.verschmutzt = true;
+    return;
+  }
+  const ergebnis = spiel.befehl({ art: 'bauen', typ: gewaehlt, feld: nummer });
+  meldung = ergebnis.ok ? '' : ergebnis.grund;
+  if (ergebnis.ok) waehle(null);
+  steuerung.verschmutzt = true;
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') waehle(null);
+});
+
+zeichneMenue();
 
 const kontext = canvas.getContext('2d');
 if (!kontext) throw new Error('Die Karte lässt sich nicht zeichnen.');
@@ -45,6 +85,7 @@ function bild(jetzt: number): void {
     kartenstand = karte.stand;
     steuerung.verschmutzt = true;
   }
+  zeigeVorrat();
   if (steuerung.verschmutzt) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -54,7 +95,7 @@ function bild(jetzt: number): void {
     ctx.translate(canvas.clientWidth / 2, canvas.clientHeight / 2);
     ctx.scale(kamera.zoom, kamera.zoom);
     ctx.translate(-kamera.x, -kamera.y);
-    zeichneKarte(ctx, karte, spiel.lage().gebaeude, steuerung.hover);
+    zeichneKarte(ctx, karte, spiel.lage().gebaeude, steuerung.hover, hoverFarbe());
     ctx.restore();
     steuerung.verschmutzt = false;
     zeigeFeld();
@@ -62,14 +103,35 @@ function bild(jetzt: number): void {
   requestAnimationFrame(bild);
 }
 
+function hoverFarbe(): string {
+  const grund = aktuellerGrund();
+  return grund ? '#e7b2a8' : '#f4efe6';
+}
+
+function aktuellerGrund(): string | null {
+  if (gewaehlt && steuerung.hover) {
+    const nummer = steuerung.hover.y * spiel.karte().breite + steuerung.hover.x;
+    return spiel.pruefeBau(gewaehlt, nummer).grund ?? (meldung || null);
+  }
+  return meldung || null;
+}
+
 function zeigeFeld(): void {
   const hover = steuerung.hover;
-  if (!hover) {
-    feldText.hidden = true;
-    return;
+  if (!hover) feldText.hidden = true;
+  else {
+    feldText.hidden = false;
+    feldText.textContent = `Feld ${hover.x}, ${hover.y}`;
   }
-  feldText.hidden = false;
-  feldText.textContent = `Feld ${hover.x}, ${hover.y}`;
+  const grund = aktuellerGrund();
+  baugrund.hidden = !grund;
+  baugrund.textContent = grund ?? '';
+}
+
+function zeigeVorrat(): void {
+  const s = spiel.lage().staat;
+  const waren = WARENLISTE.map(w => `${Math.floor(s.vorrat[w])} ${WAREN[w].name}`).join(' · ');
+  vorrat.textContent = `${Math.floor(s.geld)} Geld · ${waren}`;
 }
 
 window.addEventListener('resize', () => { steuerung.verschmutzt = true; });

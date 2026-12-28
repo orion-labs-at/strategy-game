@@ -75,3 +75,50 @@ html, body {
   padding: 6px 10px;
   font-size: 13px;
 }
+
+.baumenue {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  width: 240px;
+  max-height: calc(100% - 120px);
+  overflow: auto;
+  padding: 10px;
+  background: rgba(20, 28, 24, 0.9);
+  border: 1px solid rgba(215, 196, 163, 0.35);
+}
+
+.baumenue h2 {
+  margin: 8px 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #d7c4a3;
+  font-weight: 600;
+}
+
+.baumenue button {
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 7px 8px;
+  text-align: left;
+  color: var(--text);
+  background: #24312b;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.baumenue button.aktiv { border-color: #f4efe6; background: #314239; }
+.baumenue small { display: block; color: #d7c4a3; margin-top: 2px; }
+
+.baugrund {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 12px;
+  max-width: min(520px, calc(100% - 280px));
+  background: rgba(20, 28, 24, 0.9);
+  border: 1px solid rgba(215, 196, 163, 0.35);
+}

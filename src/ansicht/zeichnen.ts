@@ -1,4 +1,4 @@
-import { GELAENDE, ROHSTOFF, type GebaeudeAnsicht, type Karte } from '../schnittstelle';
+import { GELAENDE, ROHSTOFF, type GebaeudeAnsicht, type GebaeudeTyp, type Karte } from '../schnittstelle';
 import { FELD_BREITE, FELD_HOEHE, zuBild } from './iso';
 
 const FARBE: Record<number, string> = {
@@ -15,6 +15,7 @@ export function zeichneKarte(
   karte: Karte,
   gebaeude: readonly GebaeudeAnsicht[],
   hover: { x: number; y: number } | null,
+  hoverFarbe = '#f4efe6',
 ): void {
   const felder = karte.breite * karte.breite;
   for (let summe = 0; summe <= (karte.breite - 1) * 2; summe++) {
@@ -25,7 +26,7 @@ export function zeichneKarte(
     }
   }
   for (const g of gebaeude) zeichneGebaeude(ctx, g);
-  if (hover) zeichneHover(ctx, hover.x, hover.y);
+  if (hover) zeichneHover(ctx, hover.x, hover.y, hoverFarbe);
 }
 
 function zeichneFeld(ctx: CanvasRenderingContext2D, karte: Karte, x: number, y: number, felder: number): void {
@@ -51,11 +52,26 @@ function zeichneFeld(ctx: CanvasRenderingContext2D, karte: Karte, x: number, y: 
   }
 }
 
+const DACH: Partial<Record<GebaeudeTyp, string>> = {
+  sitz: '#8d3b32',
+  wohnhaus: '#b5683a',
+  bauernhof: '#c4a15a',
+  holzfaeller: '#6b4a2e',
+  steinbruch: '#7d756c',
+  erzmine: '#5c463c',
+  oelfoerderung: '#3d3832',
+  stahlwerk: '#6d7078',
+  fabrik: '#4d6270',
+  lagerhaus: '#8a6a3d',
+  vorposten: '#3d5c78',
+};
+
 function zeichneGebaeude(ctx: CanvasRenderingContext2D, g: GebaeudeAnsicht): void {
   const { sx, sy } = zuBild(g.x, g.y);
+  ctx.globalAlpha = g.bau ? 0.55 : 1;
   ctx.fillStyle = '#6d4c36';
   ctx.fillRect(sx - 12, sy - 22, 24, 18);
-  ctx.fillStyle = '#8d3b32';
+  ctx.fillStyle = DACH[g.typ] ?? '#8d3b32';
   ctx.beginPath();
   ctx.moveTo(sx - 15, sy - 20);
   ctx.lineTo(sx, sy - 34);
@@ -64,6 +80,7 @@ function zeichneGebaeude(ctx: CanvasRenderingContext2D, g: GebaeudeAnsicht): voi
   ctx.fill();
   ctx.fillStyle = '#f0e2c8';
   ctx.fillRect(sx - 3, sy - 14, 6, 10);
+  ctx.globalAlpha = 1;
 }
 
 function zeichneBruecke(ctx: CanvasRenderingContext2D, sx: number, sy: number): void {
@@ -80,9 +97,9 @@ function zeichneBruecke(ctx: CanvasRenderingContext2D, sx: number, sy: number): 
   ctx.stroke();
 }
 
-function zeichneHover(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+function zeichneHover(ctx: CanvasRenderingContext2D, x: number, y: number, farbe: string): void {
   const { sx, sy } = zuBild(x, y);
-  ctx.strokeStyle = '#f4efe6';
+  ctx.strokeStyle = farbe;
   ctx.lineWidth = 1.5;
   raute(ctx, sx, sy);
   ctx.stroke();
