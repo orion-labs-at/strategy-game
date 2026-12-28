@@ -1,0 +1,99 @@
+import {
+  abstand, fuehreAus, gebaeudeVon, neuePartie, pruefeBau, schritt, standortProblem, FELDER, type Aktion, type Gebaeude, type Partie,
+} from '../src/logik';
+import { setzeGebaeude } from '../src/logik/bauen';
+import { verteileGebiet } from '../src/logik/gebiet';
+import { gebaeudeWerte, type GebaeudeTyp } from '../src/werte/gebaeude';
+import { WARENLISTE, type Ware } from '../src/werte/waren';
+
+export const sekunden = (p: Partie, s: number): void => { for (let i = 0; i < s * 4; i++) schritt(p); };
+
+/** Bester Bauplatz: hoher Ertrag, kurzer Weg. */
+export function bauplatz(p: Partie, typ: GebaeudeTyp, wertung?: (feld: number) => number): number {
+  let best = -1, wert = -Infinity;
+  for (let f = 0; f < FELDER; f++) {
+    if (standortProblem(p, 0, typ, f)) continue;
+    const { pfad, ertrag } = pruefeBau(p, 0, typ, f);
+    if (!pfad) continue;
+    const w = wertung ? wertung(f) : ertrag * 10 - pfad.length;
+    if (w > wert) { wert = w; best = f; }
+  }
+  return best;
+}
+
+export function baue(p: Partie, typ: GebaeudeTyp, wertung?: (feld: number) => number): Gebaeude {
+  const feld = bauplatz(p, typ, wertung);
+  const e = fuehreAus(p, 0, { art: 'bauen', typ, feld });
+  if (!e.ok) throw new Error(`${typ}: ${e.grund}`);
+  return p.gebaeude[p.bebaut[feld]];
+}
+
+/** Baut und wartet, bis das Gebäude steht. */
+export function errichte(p: Partie, typ: GebaeudeTyp, wertung?: (feld: number) => number): Gebaeude {
+  const g = baue(p, typ, wertung);
+  for (let i = 0; g.bau; i++) {
+    if (i > 2000) throw new Error(`${typ} wird nicht fertig`);
+    schritt(p);
+  }
+  return g;
+}
+
+/** Menge einer Ware im ganzen Staat: Lager, Träger, Betriebe und Baustellen. */
+export function gesamt(p: Partie, ware: Ware): number {
+  let n = p.staaten[0].vorrat[ware];
+  for (const t of Object.values(p.traeger)) if (t.staat === 0) for (const l of t.last) if (l.ware === ware) n += l.menge;
+  for (const g of gebaeudeVon(p, 0)) {
+    n += (g.eingang[ware] ?? 0) + (g.ausgang[ware] ?? 0);
+    for (const l of g.bau?.offen ?? []) if (l.ware === ware) n += l.menge;
+  }
+  return n;
+}
+
+/** Ein Bauplatz für einen Vorposten, von dem aus sich danach wirklich Öl fördern lässt, oder -1. */
+export function vorpostenZumOel(p: Partie): number {
+  const plaetze: [number, number][] = [];
+  for (let f = 0; f < FELDER; f++) {
+    if (standortProblem(p, 0, 'vorposten', f)) continue;
+    let nah = 99;
+    for (let j = 0; j < FELDER; j++) if (p.rohstoff[j] === 2 && p.besitz[j] < 1) nah = Math.min(nah, abstand(f, j));
+    if (nah <= 6) plaetze.push([nah, f]);
+  }
+  for (const [, feld] of plaetze.sort((a, b) => a[0] - b[0])) {
+    if (!pruefeBau(p, 0, 'vorposten', feld).pfad) continue;
+    const q: Partie = JSON.parse(JSON.stringify(p));
+    q.staaten[0].vorrat.holz = q.staaten[0].vorrat.stein = q.staaten[0].geld = 1000;
+    setzeGebaeude(q, 0, 'vorposten', feld);
+    verteileGebiet(q);
+    if (bauplatz(q, 'oelfoerderung') >= 0) return feld;
+  }
+  return -1;
+}
+
+/** Einfacher Testspieler. Er arbeitet eine Liste ab und nutzt nur die Aktionen, die auch der Mensch hat. */
+export function testspieler(startwert: number, monate: number): { p: Partie; protokoll: [number, Aktion][]; gueterAb: number } {
+  const p = neuePartie(startwert), protokoll: [number, Aktion][] = [];
+  const liste: GebaeudeTyp[] = [
+    'holzfaeller', 'bauernhof', 'holzfaeller', 'steinbruch', 'wohnhaus', 'vorposten', 'bauernhof', 'erzmine', 'wohnhaus',
+    'oelfoerderung', 'stahlwerk', 'wohnhaus', 'fabrik', 'lagerhaus', 'bauernhof', 'wohnhaus',
+  ];
+  let gueterAb = -1;
+  for (let i = 0; i < monate * 48; i++) {
+    // Wer ohne Vorräte dasteht, baut erst einen Bauernhof.
+    const s0 = p.staaten[0], baut = gebaeudeVon(p, 0).some(g => g.bau && g.typ === 'bauernhof');
+    if (s0.vorrat.nahrung < 15 && !baut && liste[0] !== 'bauernhof') liste.unshift('bauernhof');
+    if (liste.length && p.takt % (liste[0] === 'vorposten' ? 240 : 8) === 0) {
+      const typ = liste[0], { kosten, geld } = gebaeudeWerte(typ), s = p.staaten[0];
+      const reicht = s.geld >= geld && WARENLISTE.every(w => s.vorrat[w] >= (kosten[w] ?? 0));
+      if (reicht) {
+        const feld = typ === 'vorposten' ? vorpostenZumOel(p) : bauplatz(p, typ);
+        if (feld >= 0) {
+          const aktion: Aktion = { art: 'bauen', typ, feld };
+          if (fuehreAus(p, 0, aktion).ok) { protokoll.push([p.takt, aktion]); liste.shift(); }
+        }
+      }
+    }
+    schritt(p);
+    if (gueterAb < 0 && p.staaten[0].buch.zu.gueter > 0) gueterAb = p.takt / 48;
+  }
+  return { p, protokoll, gueterAb };
+}

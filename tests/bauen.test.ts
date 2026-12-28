@@ -1,0 +1,169 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { fuehreAus, gebaeudeVon, landflaeche, neuePartie, pruefeBau, umkreis, FELDER, type Partie } from '../src/logik';
+import { BAUMENUE, gebaeudeWerte } from '../src/werte/gebaeude';
+import { GELAENDE } from '../src/werte/karte';
+import { bauplatz, baue, errichte, gesamt, sekunden } from './hilfen';
+
+let p: Partie;
+beforeEach(() => { p = neuePartie(7); });
+const suche = (f: (feld: number) => boolean) => Array.from({ length: FELDER }, (_, i) => i).find(f)!;
+const grund = (typ: Parameters<typeof pruefeBau>[2], feld: number) => pruefeBau(p, 0, typ, feld).grund;
+
+describe('Bauplatz prüfen', () => {
+  it('bietet genau die zehn Gebäude der Etappe 1 an', () => {
+    expect(BAUMENUE.flatMap(g => g.typen).sort()).toEqual([
+      'bauernhof', 'erzmine', 'fabrik', 'holzfaeller', 'lagerhaus', 'oelfoerderung', 'stahlwerk', 'steinbruch', 'vorposten', 'wohnhaus',
+    ]);
+  });
+
+  it('nennt zu jedem ungültigen Feld den passenden Grund', () => {
+    expect(grund('wohnhaus', suche(f => p.gelaende[f] === GELAENDE.wasser))).toMatch(/Wasser/);
+    expect(grund('wohnhaus', suche(f => p.besitz[f] === 0 && p.gelaende[f] === GELAENDE.gebirge))).toMatch(/Gebirge/);
+    expect(grund('wohnhaus', suche(f => p.besitz[f] === -1 && p.gelaende[f] === GELAENDE.gras))).toMatch(/gehört dir nicht/);
+    expect(grund('wohnhaus', suche(f => p.besitz[f] === 1 && !p.bebaut[f] && p.gelaende[f] === GELAENDE.gras))).toMatch(/gehört dir nicht/);
+    expect(grund('wohnhaus', p.gebaeude[p.staaten[0].sitz].feld)).toMatch(/schon ein Gebäude/);
+    const neben = p.gebaeude[p.staaten[0].sitz].feld + 1;
+    expect(grund('holzfaeller', neben)).toMatch(/Wald/);
+    expect(grund('steinbruch', neben)).toMatch(/Gebirge/);
+    expect(grund('erzmine', neben)).toMatch(/Erz/);
+    expect(grund('oelfoerderung', neben)).toMatch(/Öl/);
+    expect(grund('vorposten', neben)).toMatch(/Zu nah/);
+  });
+
+  it('nennt fehlendes Material und Geld mit Menge', () => {
+    p.staaten[0].vorrat.holz = 3;
+    p.staaten[0].geld = 0;
+    const feld = bauplatz(p, 'wohnhaus');
+    expect(grund('wohnhaus', feld)).toBe('Es fehlt: 2 Holz, 10 Geld.');
+    const vorher = JSON.stringify(p);
+    expect(fuehreAus(p, 0, { art: 'bauen', typ: 'wohnhaus', feld })).toEqual({ ok: false, grund: 'Es fehlt: 2 Holz, 10 Geld.' });
+    expect(JSON.stringify(p)).toBe(vorher);
+  });
+
+  it('verbietet Bauen auf Wegen und neben fremden Regeln für Bots und Spieler gleich', () => {
+    const g = baue(p, 'holzfaeller');
+    expect(g.pfad.length).toBeGreaterThan(2);
+    expect(grund('wohnhaus', g.pfad[1])).toMatch(/Weg/);
+    // Ein anderer Staat bekommt auf Spielerland denselben Bescheid.
+    expect(pruefeBau(p, 1, 'wohnhaus', bauplatz(p, 'wohnhaus')).grund).toMatch(/gehört dir nicht/);
+    expect(fuehreAus(p, 0, { art: 'bauen', typ: 'sitz', feld: bauplatz(p, 'wohnhaus') }).ok).toBe(false);
+  });
+});
+
+describe('Vorschau', () => {
+  it('kündigt an, wenn ein Neubau einem Bauernhof Land wegnimmt, und trifft den späteren Wert', () => {
+    const hof = errichte(p, 'bauernhof');
+    // Erst so viel zubauen, dass kein Grasland mehr übrig ist.
+    p.staaten[0].vorrat.holz = p.staaten[0].vorrat.stein = p.staaten[0].geld = 500;
+    const nah = (f: number) => -Math.hypot(f % 60 - hof.feld % 60, Math.floor(f / 60) - Math.floor(hof.feld / 60));
+    let angekuendigt = 0;
+    for (let i = 0; i < 12; i++) {
+      const feld = bauplatz(p, 'wohnhaus', nah), v = pruefeBau(p, 0, 'wohnhaus', feld);
+      const s = v.schadet.find(x => x.gebaeude === hof.nr);
+      const vorher = hof.ertrag;
+      fuehreAus(p, 0, { art: 'bauen', typ: 'wohnhaus', feld });
+      expect(hof.ertrag).toBe(s ? s.nachher : vorher);
+      if (s) angekuendigt++;
+    }
+    expect(angekuendigt).toBeGreaterThan(2);
+  });
+});
+
+describe('Baustelle', () => {
+  it('zieht die Kosten sofort ab und baut erst, wenn Träger Material bringen', () => {
+    const s = p.staaten[0], holz = s.vorrat.holz, geld = s.geld;
+    const g = baue(p, 'wohnhaus', f => pruefeBau(p, 0, 'wohnhaus', f).pfad!.length);
+    expect(s.vorrat.holz).toBe(holz - 5);
+    expect(s.geld).toBe(geld - 10);
+    sekunden(p, 1);
+    expect(g.bau!.zeit).toBe(0);
+    expect(Object.values(p.traeger).filter(t => t.heim === g.nr).length).toBeGreaterThan(0);
+    sekunden(p, 60);
+    expect(g.bau).toBeNull();
+  });
+});
+
+describe('Vorposten und Lagerhaus', () => {
+  it('erweitert das Gebiet erst, wenn der Vorposten fertig ist', () => {
+    const vorher = landflaeche(p, 0);
+    const g = baue(p, 'vorposten', f => pruefeBau(p, 0, 'vorposten', f).pfad!.length);
+    expect(landflaeche(p, 0)).toBe(vorher);
+    while (g.bau) sekunden(p, 1);
+    expect(landflaeche(p, 0)).toBeGreaterThan(vorher + 10);
+    umkreis(g.feld, 1.5, f => { if (p.gelaende[f]) expect(p.besitz[f]).toBe(0); });
+    expect(p.meldungen.at(-1)!.text).toMatch(/Dein Gebiet wächst um \d+ Felder/);
+  });
+
+  it('nimmt anderen Staaten kein Land weg', () => {
+    const fremd = p.besitz.map((b, f) => b > 0 ? f : -1).filter(f => f >= 0);
+    errichte(p, 'vorposten', f => pruefeBau(p, 0, 'vorposten', f).pfad!.length);
+    expect(fremd.every(f => p.besitz[f] > 0)).toBe(true);
+  });
+
+  it('verkürzt mit einem Lagerhaus den Weg des Holzfällers', () => {
+    const h = errichte(p, 'holzfaeller', f => pruefeBau(p, 0, 'holzfaeller', f).pfad!.length);
+    const vorher = h.pfad.length;
+    const nah = (f: number) => -Math.hypot(f % 60 - h.feld % 60, Math.floor(f / 60) - Math.floor(h.feld / 60));
+    const lager = errichte(p, 'lagerhaus', nah);
+    expect(h.pfad.length).toBeLessThan(vorher);
+    expect(h.pfad.at(-1)).toBe(lager.feld);
+  });
+});
+
+describe('Abriss', () => {
+  it('gibt bei einer frischen Baustelle das ganze Material zurück', () => {
+    const vorher = { ...p.staaten[0].vorrat };
+    const g = baue(p, 'stahlwerk', f => pruefeBau(p, 0, 'stahlwerk', f).pfad!.length);
+    sekunden(p, 2);
+    expect(g.bau!.offen.length).toBeGreaterThan(0);
+    expect(g.bau!.geliefert).toBe(0);
+    expect(fuehreAus(p, 0, { art: 'abreissen', gebaeude: g.nr }).ok).toBe(true);
+    sekunden(p, 30);
+    expect(Object.keys(p.traeger)).toHaveLength(0);
+    expect(p.staaten[0].vorrat.holz).toBe(vorher.holz);
+    expect(p.staaten[0].vorrat.stein).toBe(vorher.stein);
+    expect(p.weg.includes(1)).toBe(false);
+  });
+
+  it('bringt bei fertigen Gebäuden die Hälfte per Träger zurück', () => {
+    const g = errichte(p, 'wohnhaus'), holz = p.staaten[0].vorrat.holz;
+    sekunden(p, 20);
+    fuehreAus(p, 0, { art: 'abreissen', gebaeude: g.nr });
+    expect(p.staaten[0].vorrat.holz).toBe(holz);
+    sekunden(p, 20);
+    expect(p.staaten[0].vorrat.holz).toBe(holz + 2);
+  });
+
+  it('lehnt ab, wenn andere Gebäude das Gebiet verlören, und verändert dabei nichts', () => {
+    p.staaten[0].vorrat.holz = p.staaten[0].vorrat.stein = 200;
+    const sitz = p.gebaeude[p.staaten[0].sitz].feld;
+    const weit = (f: number) => Math.hypot(f % 60 - sitz % 60, Math.floor(f / 60) - Math.floor(sitz / 60));
+    const v = errichte(p, 'vorposten', weit);
+    errichte(p, 'wohnhaus', weit);
+    const vorher = JSON.stringify(p);
+    const e = fuehreAus(p, 0, { art: 'abreissen', gebaeude: v.nr });
+    expect(e.ok).toBe(false);
+    expect(!e.ok && e.grund).toMatch(/außerhalb deines Gebiets/);
+    expect(JSON.stringify(p)).toBe(vorher);
+  });
+
+  it('schützt Regierungssitz und fremde Gebäude', () => {
+    expect(fuehreAus(p, 0, { art: 'abreissen', gebaeude: p.staaten[0].sitz }).ok).toBe(false);
+    expect(fuehreAus(p, 0, { art: 'abreissen', gebaeude: p.staaten[1].sitz }).ok).toBe(false);
+  });
+
+  it('lässt nach dem Abriss eines Lagers keine Ware verschwinden', () => {
+    p.staaten[0].vorrat.holz = p.staaten[0].vorrat.stein = 200;
+    const h = errichte(p, 'holzfaeller', f => pruefeBau(p, 0, 'holzfaeller', f).pfad!.length);
+    const nah = (f: number) => -Math.hypot(f % 60 - h.feld % 60, Math.floor(f / 60) - Math.floor(h.feld / 60));
+    const lager = errichte(p, 'lagerhaus', nah);
+    while (!Object.values(p.traeger).some(t => t.heim === h.nr && t.zumLager && t.lager === lager.nr)) sekunden(p, 0.25);
+    const vorher = gesamt(p, 'holz');
+    expect(fuehreAus(p, 0, { art: 'abreissen', gebaeude: lager.nr }).ok).toBe(true);
+    // Hälfte von 8 Holz kommt zurück, sonst ändert sich nichts.
+    expect(gesamt(p, 'holz')).toBe(vorher + 4);
+    sekunden(p, 0.25);
+    const t = Object.values(p.traeger).find(x => x.heim === h.nr)!;
+    expect(gebaeudeVon(p, 0).some(g => g.nr === t.lager && gebaeudeWerte(g.typ).lager)).toBe(true);
+  });
+});
