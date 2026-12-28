@@ -86,20 +86,19 @@ function bild(jetzt: number): void {
     steuerung.verschmutzt = true;
   }
   zeigeVorrat();
-  if (steuerung.verschmutzt) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#163044';
-    ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-    ctx.save();
-    ctx.translate(canvas.clientWidth / 2, canvas.clientHeight / 2);
-    ctx.scale(kamera.zoom, kamera.zoom);
-    ctx.translate(-kamera.x, -kamera.y);
-    zeichneKarte(ctx, karte, spiel.lage().gebaeude, steuerung.hover, hoverFarbe());
-    ctx.restore();
-    steuerung.verschmutzt = false;
-    zeigeFeld();
-  }
+  const lage = spiel.lage();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#163044';
+  ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  ctx.save();
+  ctx.translate(canvas.clientWidth / 2, canvas.clientHeight / 2);
+  ctx.scale(kamera.zoom, kamera.zoom);
+  ctx.translate(-kamera.x, -kamera.y);
+  zeichneKarte(ctx, karte, lage.gebaeude, steuerung.hover, hoverFarbe(), lage.traeger);
+  ctx.restore();
+  steuerung.verschmutzt = false;
+  zeigeFeld(lage.gebaeude);
   requestAnimationFrame(bild);
 }
 
@@ -116,16 +115,28 @@ function aktuellerGrund(): string | null {
   return meldung || null;
 }
 
-function zeigeFeld(): void {
+function zeigeFeld(gebaeude: readonly { x: number; y: number; name: string; bau: { fortschritt: number; material: number } | null; wartegrund: string | null }[]): void {
   const hover = steuerung.hover;
   if (!hover) feldText.hidden = true;
   else {
     feldText.hidden = false;
     feldText.textContent = `Feld ${hover.x}, ${hover.y}`;
   }
-  const grund = aktuellerGrund();
+  const grund = aktuellerGrund() ?? gebaeudeHinweis(gebaeude);
   baugrund.hidden = !grund;
   baugrund.textContent = grund ?? '';
+}
+
+function gebaeudeHinweis(gebaeude: readonly { x: number; y: number; name: string; bau: { fortschritt: number; material: number } | null; wartegrund: string | null }[]): string | null {
+  if (gewaehlt || !steuerung.hover) return null;
+  const g = gebaeude.find(x => x.x === steuerung.hover?.x && x.y === steuerung.hover?.y);
+  if (!g) return null;
+  if (g.bau) {
+    const bau = Math.round(g.bau.fortschritt * 100);
+    const material = Math.round(g.bau.material * 100);
+    return `${g.name}: Bau ${bau} %, Material ${material} %${g.wartegrund ? `. ${g.wartegrund}` : ''}`;
+  }
+  return g.wartegrund ? `${g.name}: ${g.wartegrund}` : g.name;
 }
 
 function zeigeVorrat(): void {
