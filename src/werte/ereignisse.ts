@@ -70,7 +70,7 @@ export interface Ereigniswerte {
   figur?: Figur;
   absender?: { name: string; amt: string; ort?: string };
   wo: Ortswahl;
-  /** Zuwachs im Monat: `grund` und jeder Lagewert mal sein Gewicht. Bei 100 ist es reif. null: kommt nur als Nachgeschichte. */
+  /** Zuwachs im Monat: `grund` und jeder Lagewert mal sein Gewicht. Bei `EREIGNISREGEL.reif` ist es so weit. null: kommt nur als Nachgeschichte. */
   reift: { grund: number; durch: Partial<Record<Lagewert, number>>; /** Unter diesem Wert reift gar nichts */ braucht?: Partial<Record<Lagewert, number>> } | null;
   /** Kalendermonate, in denen es passieren kann, Januar = 0 */
   monate?: readonly number[];

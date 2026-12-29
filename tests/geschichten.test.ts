@@ -104,7 +104,7 @@ describe('Ereignisse', () => {
     for (const e of LAND) expect(ereigniswerte(e).wahlen.some(w => !wahlProblem(s, w)), e).toBe(true);
   });
 
-  it('halten Abstand: nichts in den ersten zwei Monaten, dann alle 3 bis 5, zuerst das Wiederaufbauprogramm', () => {
+  it('halten Abstand: nichts in den ersten zwei Monaten, dann alle 2 bis 4, zuerst das Wiederaufbauprogramm', () => {
     for (const w of [1, 4, 8]) {
       p = land(w);
       const kam: [number, string][] = [];

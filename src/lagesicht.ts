@@ -317,14 +317,14 @@ export interface Vergleichszeile { name: string; damals: number; heute: number; 
 export interface Vergleich { damals: string; heute: string; zeilen: Vergleichszeile[] }
 
 export function vergleich(p: Partie): Vergleich {
-  const a = p.anfang, b = bestand(p, spieler(p));
+  const a = p.anfang, b = bestand(p, spieler(p)), summe = (n: readonly number[]): number => n.reduce((x, y) => x + y, 0);
   const zeile = (name: string, damals: number, heute: number, mehrIstGut: boolean | null): Vergleichszeile => { const x = Math.round(damals), y = Math.round(heute); return { name, damals: x, heute: y, besser: x === y || mehrIstGut === null ? null : y > x === mehrIstGut }; };
   return {
     damals: datum(a.monat), heute: datum(b.monat),
     zeilen: [
       zeile('Trümmerfelder', a.truemmer, b.truemmer, false),
-      // Weniger Notwohnungen ist gut, wenn daraus bessere Häuser wurden. Deshalb hier ohne Urteil.
-      ...WOHNEN.stufen.map((w, i) => zeile(w.name, a.wohnungen[i] ?? 0, b.wohnungen[i], i ? true : null)),
+      // Weniger Notwohnungen sind nur dann ein Erfolg, wenn daraus bessere Häuser wurden und keins fehlt.
+      ...WOHNEN.stufen.map((w, i) => zeile(w.name, a.wohnungen[i] ?? 0, b.wohnungen[i], i ? true : summe(b.wohnungen) >= summe(a.wohnungen) && b.wohnungen[0] < (a.wohnungen[0] ?? 0) ? false : null)),
       zeile('Einwohner', a.einwohner, b.einwohner, true), zeile('Wohnungssuchende', a.suchende, b.suchende, false),
       zeile('Nahrung im Lager', a.nahrung, b.nahrung, true), zeile('Kohle im Lager', a.kohle, b.kohle, true), zeile('Güter im Lager', a.gueter, b.gueter, true),
       zeile('Strom', a.strom, b.strom, true), zeile('Zustimmung', a.zustimmung, b.zustimmung, true),

@@ -87,7 +87,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     alle('rauch', 'Rauch aus den Kraftwerken', U.rauchTrifft, -rauch);
     const besser = stufe - erwartet;
     alle('wohnen', besser >= 0 ? 'Gute Wohnungen' : 'Warten auf bessere Wohnungen', U.wohnen, besser);
-    for (const g of GRUPPENLISTE) { const wert = q.gueter * U.gueter[g] - gewohnt * U.gewohnt[g]; an(g, 'gueter', g === 'unternehmer' ? wert < 0 ? 'Kaum Ware zu verkaufen' : 'Volle Kassen in den Läden' : wert < 0 ? 'Leere Läden' : 'Volle Läden', wert); }
+    for (const g of GRUPPENLISTE) { const wert = q.gueter * U.gueter[g] - gewohnt * U.gewohnt[g]; an(g, 'gueter', g === 'unternehmer' ? wert < 0 ? 'Kaum Ware zu verkaufen' : 'Die Läden verkaufen gut' : wert < 0 ? 'Leere Läden' : q.gueter >= U.gueterVoll ? 'Volle Läden' : 'Wieder Ware in den Läden', wert); }
     for (const t of STEUERLISTE) { const w = steuerwerte(t), satz = s.steuern[t]; for (const g of GRUPPENLISTE) an(g, t === 'lohn' ? 'lohnsteuer' : t === 'gewinn' ? 'gewinnsteuer' : 'brotpreis', satz > w.ueblich ? w.hoch : w.tief, steuerlaune(t, satz, g)); }
     for (const k of GESETZLISTE) {
       const { stufen, name } = gesetzwerte(k), w = q.wechsel[k], anteil = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1;

@@ -284,13 +284,15 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 326 Tests in 20 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 330 Tests in 20 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
-| Nichts tun | 0 von 16, davon 7 schon vorher gestürzt | 19,4 % | 14,3 bis 24,0 % |
-| Der Beraterin folgen | 16 von 16 | 54,1 % | 50,1 bis 60,2 % |
-| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 1 von 16 | 43,7 % | 39,2 bis 51,4 % |
+| Nichts tun | 0 von 16, davon 5 schon vorher gestürzt | 19,2 % | 15,8 bis 23,0 % |
+| Der Beraterin folgen, Entscheidungen gemischt | 16 von 16 | 57,5 % | 53,2 bis 64,0 % |
+| Der Beraterin folgen, gute Entscheidungen | 16 von 16 | 65,1 % | 58,1 bis 68,4 % |
+| Der Beraterin folgen, schlechte Entscheidungen | 11 von 16 | 52,3 % | 42,3 bis 57,6 % |
+| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 16, davon 2 schon vorher gestürzt | 44,2 % | 39,9 bis 49,3 % |
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
@@ -718,6 +720,8 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Sie nennt den stärksten Grund für Ärger mit Zahl und sagt, welchem Staatsziel ein Rat hilft
 - Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
+- Hast du etwas versprochen und noch nicht gehalten, erinnert sie daran, ab 3 Monaten vor der Abrechnung dringend. Zum Wortbruch rät sie nie
+- Gehen Nahrung oder Kohle aus, kommt alles, was dagegen hilft, vor den Rest
 - „Zeig es mir“ führt zur Stelle, „So machen“ führt den Rat aus. In den Einstellungen lässt sie sich abschalten
 
 **Fünf Ampeln** stehen immer in der Kopfleiste. Ein Klick beantwortet „Warum?“ mit den Gründen und Zahlen.
@@ -726,7 +730,7 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 |---|---|---|
 | Geld | Kasse reicht noch höchstens 6 Monate | höchstens 2 Monate oder unter 15 Geld |
 | Stimmung | unter 52 % | unter 47 % |
-| Versorgung: Nahrung, ab Juli auch Winterkohle | reicht noch höchstens 4 Monate | höchstens 1 Monat |
+| Versorgung: Nahrung, ab Juli auch Winterkohle | reicht noch höchstens 4 Monate, oder es liegt Nahrung für weniger als zwei Wochen da | höchstens 1 Monat |
 | Arbeit | ab 5 % ohne Arbeit, oder weniger als 90 % der Stellen besetzt | ab 12 % ohne Arbeit |
 | Strom | weniger als 8 % Reserve | weniger als 90 % gedeckt |
 

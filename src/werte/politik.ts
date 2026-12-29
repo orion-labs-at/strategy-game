@@ -272,6 +272,8 @@ export const URSACHEN = {
   wohnen: { arbeiter: 6, bauern: 3.5, unternehmer: 0 },
   /** Volle Regale, und was die Leute nach dem ersten Jahr für selbstverständlich halten */
   gueter: { arbeiter: 12, bauern: 6, unternehmer: 9 }, gewohnt: { arbeiter: 5, bauern: 2.5, unternehmer: 4.5 },
+  /** Ab diesem Anteil der gewünschten Güter heißen die Läden voll */
+  gueterVoll: 0.75,
   /** Der Strom fällt aus: je fehlendem Anteil */
   strom: 14,
   /** Rauch: je Kohlekraftwerk, höchstens. Mit Filtern bleibt nur dieser Anteil. */

@@ -41,6 +41,10 @@ export const LANDRAT = {
   baugeld: 40,
   /** Anteil, mit dem ein Haus auch dann zählt, wenn die Wohnungsnot kaum noch schlimmer werden kann */
   trotzdem: 0.6,
+  /** Ein offenes Versprechen: so viel wichtiger wird, was es halten hilft, und ab so vielen Monaten vor der Abrechnung eilt es */
+  wortGewicht: 2, wortEilt: 3,
+  /** Geht Nahrung oder Kohle zu Ende, kommt alles, was dagegen hilft, vor den Rest */
+  notGewicht: { achtung: 1.5, schlecht: 3 },
   /** Besuche lohnen sich erst kurz vor der Wahl, denn die Freude verfliegt. */
   besuchAb: 4,
 } as const;

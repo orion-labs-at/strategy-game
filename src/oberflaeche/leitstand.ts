@@ -289,7 +289,7 @@ export class Leitstand {
       this.schalteKarte(false); this.waehleBau(null); this.staat.schalte(false); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null);
       if (neu) this.vorher = { x, y, entfernung };
       const orte = this.lage.gebaeude.filter(g => g.typ === 'sitz' || g.typ === 'stadtkern'), mitte = (n: number[]) => (Math.min(...n) + Math.max(...n)) / 2;
-      this.kamera.fahreZu(mitte(orte.map(g => g.x)), mitte(orte.map(g => g.y)) + 3, GANZES_LAND, this.ruhig.matches);
+      this.kamera.fahreZu(mitte(orte.map(g => g.x)), mitte(orte.map(g => g.y)) - 1, GANZES_LAND, this.ruhig.matches);
     } else if (neu && this.vorher) { this.kamera.fahreZu(this.vorher.x, this.vorher.y, this.vorher.entfernung, this.ruhig.matches); this.vorher = null; }
     this.zeigeAn();
   }

@@ -364,6 +364,57 @@ describe('Beraterin', () => {
   });
 });
 
+describe('Ein fast leeres Lager', () => {
+  it('gilt als knapp, auch wenn die Rechnung im Schnitt aufgeht, und die Beraterin sagt es zuerst', () => {
+    const p = land(5), s = p.staaten[0];
+    monate(p, 3);
+    // Der Einkauf gleicht genau aus, was fehlt. Im Lager liegt trotzdem nur Brot für ein paar Tage.
+    const v = vorschau(p, 0);
+    s.vorrat.nahrung = v.ab.nahrung * 0.3;
+    s.regeln.nahrung = { art: 'kaufen', schwelle: s.vorrat.nahrung, preis: 3 };
+    s.geld = 500;
+    const lage = vorratslage(p, s);
+    expect(lage).toEqual({ zustand: 'achtung', ware: 'nahrung', text: 'Im Lager liegt nur Nahrung für zwei Wochen.' });
+    const [erster] = landrat(p).filter(r => r.dringend);
+    expect(erster.problem).toBe('nahrung');
+    expect(erster.grund).toContain('Im Lager liegt nur Nahrung für zwei Wochen.');
+    s.vorrat.nahrung = v.ab.nahrung * 2;
+    expect(vorratslage(p, s).text).not.toContain('Wochen');
+  });
+});
+
+describe('Beraterin und dein Wort', () => {
+  const versprochen = (was: 'truemmer' | 'keineSteuer', rest: number): Partie => {
+    const p = land(5);
+    monate(p, 4);
+    p.staaten[0].politik.versprechen = { was, bis: monat(p) + rest, stand: was === 'truemmer' ? p.staaten[0].zaehler.geraeumt : 0, wahl: false };
+    return p;
+  };
+
+  it('erinnert an ein offenes Versprechen und drängt, wenn die Abrechnung näher rückt', () => {
+    const frueh = landrat(versprochen('truemmer', 8)).find(r => r.problem === 'truemmer')!, spaet = landrat(versprochen('truemmer', 2)).find(r => r.problem === 'truemmer')!;
+    expect(frueh.grund).toContain('„Weg mit dem Schutt“ hast du versprochen, und in 8 Monaten wird abgerechnet.');
+    expect(frueh.dringend).toBe(false);
+    expect(spaet.dringend).toBe(true);
+  });
+
+  it('erinnert nicht mehr, wenn das Wort schon gehalten ist', () => {
+    const p = versprochen('truemmer', 2);
+    p.staaten[0].zaehler.geraeumt += 5;
+    expect(landrat(p).some(r => r.grund.includes('hast du versprochen'))).toBe(false);
+  });
+
+  it('rät nie zu einer höheren Steuer, wenn du keine neue versprochen hast', () => {
+    const p = versprochen('keineSteuer', 6);
+    p.staaten[0].geld = 0;
+    p.staaten[0].politik.bezahlt = 0.4;
+    const hebt = (): boolean => landrat(p).some(r => r.aktion.art === 'steuer' && r.aktion.satz > p.staaten[0].steuern[r.aktion.was]);
+    expect(hebt()).toBe(false);
+    p.staaten[0].politik.versprechen = null;
+    expect(hebt()).toBe(true);
+  });
+});
+
 describe('Wahl, Versprechen und Ziele', () => {
   it('ein Versprechen bringt sofort wenig und wird immer vor der Wahl abgerechnet', () => {
     for (const m of [0, 12, 20, 24, 26]) {

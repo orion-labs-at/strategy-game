@@ -3,7 +3,7 @@ export const AMPEL = {
   geld: { /** So viele Monate reicht die Kasse bei diesem Verlust */ achtung: 6, schlecht: 2, leer: 15 },
   stimmung: { achtung: 52, schlecht: 47 },
   /** So viele Monate nach dem laufenden reicht der Vorrat noch: bis dahin wird es eng, bis dahin brennt es. Gilt für Ampel, Beraterin und Warnungen. */
-  versorgung: { achtung: 4, schlecht: 1 },
+  versorgung: { achtung: 4, schlecht: 1, /** Weniger Nahrung im Lager als für diesen Teil eines Monats: Eine einzige verspätete Fuhre reicht dann für Hunger. */ polster: 0.45 },
   arbeit: { achtung: 0.05, schlecht: 0.12, /** Anteil besetzter Stellen */ leute: 0.9 },
   strom: { /** Reserve in Anteilen des Bedarfs */ achtung: 0.08, schlecht: 0.9 },
 };

@@ -47,6 +47,8 @@ const NEU: Schritt[] = [
 
 /** Wer die Einführung liegen lässt, bekommt trotzdem irgendwann alles zu sehen. */
 const EINFUEHRUNG_BIS = 6;
+/** Ab diesem Monat rät sie auch dann, wenn noch ein Schritt offen ist. */
+const RAT_NEBEN_SCHRITT = 3;
 
 /**
  * Die Staatssekretärin sagt, was jetzt am meisten bringt, und warum. Erst führt sie durch die Grundlagen, danach rät sie laufend.
@@ -89,8 +91,8 @@ export class Berater {
     if (geschafft.length) { z.fertig.push(...geschafft.map(s => s.nr)); if (EINFUEHRUNG.every(s => z.fertig.includes(s.nr))) z.vorbei = true; this.sichere(); }
     if (leitstand.verdeckt) return;
     const neu = NEU.find(s => !z.fertig.includes(s.nr) && s.dran!(b)), schritt = z.vorbei ? undefined : EINFUEHRUNG.find(s => !z.fertig.includes(s.nr) && (!s.dran || s.dran(b)));
-    // In der Einführung und neben einer Erklärung steht nur, was wirklich brennt.
-    const raete = neu ? b.raete.filter(r => r.dringend && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => r.dringend && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
+    // In den ersten Monaten und neben einer Erklärung steht nur, was wirklich brennt. Später bleibt neben einem offenen Schritt immer Platz für einen Rat.
+    const raete = neu ? b.raete.filter(r => r.dringend && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
     const wahl = neu || schritt ? null : spiel.wahlstand();
     const stand = JSON.stringify([lage.startwert, this.zu, neu && [neu.nr, neu.text(b)], wahl?.in, wahl?.text, schritt && [schritt.nr, schritt.text(b), z.fertig.length], raete.map(r => [r.text, r.grund, r.fehlt])]);
     if (stand === this.stand) return;

@@ -1,8 +1,8 @@
 import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { GRUNDPREIS, WELTMARKT } from '../werte/handel';
-import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, URSACHEN, type Stufe } from '../werte/politik';
+import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, URSACHEN, VERSPRECHEN, type Stufe, type Versprechen } from '../werte/politik';
 import { LANDRAT as R } from '../werte/rat';
-import { WEIT } from '../werte/lage';
+import { AMPEL, WEIT } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
@@ -16,7 +16,7 @@ import { bezirkslage, bezirkVon } from './bezirke';
 import { klemme, umkreis } from './felder';
 import { saldo, steuerfolgen, steuerProblem } from './haushalt';
 import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon } from './kennzahlen';
-import { haltungen, noetig } from './politik';
+import { haltungen, istErfuellt, noetig } from './politik';
 import { handelsrat, lagebild, type Lagebild, type Problemfeld, type Vorschlag } from './rat';
 import { landesanteil, landesgruende } from './stimmung';
 import { strom, stromzustand, type Stromlage } from './strom';
@@ -58,6 +58,9 @@ export function landrat(p: Partie): Vorschlag[] {
   baue(b); raeume(b); handle(b); steuere(b); beschliesse(b); besuche(b);
   hilfDemZiel(b);
   begruende(b);
+  halteWort(b);
+  // Hunger und Kälte gehen allem vor.
+  if (b.not.zustand !== 'gut') for (const x of b.liste) if (x.dringend && x.problem === b.not.ware) x.wert *= R.notGewicht[b.not.zustand];
   return b.liste.filter(x => x.dringend || x.vorn || x.wert > R.mindestens).sort((x, y) => Number(y.dringend) - Number(x.dringend) || y.wert - x.wert).map(x => erstEinkaufen(b, x));
 }
 
@@ -70,6 +73,23 @@ const ZIELHILFE: Partial<Record<Zielart, (v: Vorschlag) => boolean>> = {
 function hilfDemZiel({ s, liste }: Blick): void {
   const passt = s.ziel && ZIELHILFE[s.ziel.was];
   if (passt) for (const v of liste) if (passt(v)) v.grund += ' Das bringt dich deinem Ziel näher.';
+}
+
+/** Welche Vorschläge helfen, ein Versprechen zu halten. „Keine neue Steuer“ hält, wer nichts tut. */
+const WORTHILFE: Partial<Record<Versprechen, (v: Vorschlag) => boolean>> = {
+  truemmer: v => v.problem === 'truemmer', wohnraum: v => hilftGegen(v, 'wohnungsnot'), neubau: v => hilftGegen(v, 'wohnungsnot'),
+  brot: v => v.problem === 'nahrung', brotpreis: v => v.problem === 'nahrung', gueter: v => v.problem === 'gueter', arbeit: v => hilftGegen(v, 'arbeitslos'),
+};
+/** Ein offenes Versprechen kommt immer mit auf den Tisch. Rückt die Abrechnung näher, eilt es, denn ein gebrochenes Wort kostet mehr als fast alles andere. */
+function halteWort({ p, s, m, liste }: Blick): void {
+  const w = s.politik.versprechen, passt = w && WORTHILFE[w.was];
+  if (!w || !passt || istErfuellt(p, s, w.was)) return;
+  const [v] = liste.filter(passt).sort((x, y) => Number(y.dringend) - Number(x.dringend) || y.wert - x.wert), rest = w.bis - m;
+  if (!v) return;
+  v.vorn = true;
+  v.wert *= R.wortGewicht;
+  if (rest <= R.wortEilt) v.dringend = true;
+  v.grund = `„${VERSPRECHEN[w.was].titel}“ hast du versprochen, und ${rest > 0 ? inMonaten(rest) : 'diesen Monat'} wird abgerechnet. ${v.grund}`;
 }
 
 /* ---------- Was am meisten drückt ---------- */
@@ -133,8 +153,9 @@ function bedarf(b: Blick, w: Ware): Bedarf {
   const { p, s, l, v, eigen, not } = b, da = s.vorrat[w], fehlt = -l.leistung(w), name = WAREN[w].name, eilt = not.zustand !== 'gut';
   const nichts: Bedarf = { punkte: 0, grund: '', eilt: false };
   // Der Einkauf hält nur die Stellung. Wie dringend ein Betrieb ist, zeigt sich erst ohne ihn.
-  const brot = eigen.reicht.nahrung, hunger = brot <= R.brotNot ? 14 : brot <= R.brotSorge ? 10 : brot <= 2 * R.brotSorge ? 6 : 3;
-  const brotsatz = v.reicht.nahrung > brot ? `Ohne den Einkauf ${brot < 1 ? 'ginge die Nahrung noch in diesem Monat aus' : `reicht die Nahrung nur noch ${brot === 1 ? 'einen Monat' : `${brot} Monate`}`}.` : reichtText('Die Nahrung', brot);
+  // Auch wenn die Rechnung im Schnitt aufgeht: Ein fast leeres Lager ist eine Sorge.
+  const duenn = not.ware === 'nahrung' && v.reicht.nahrung > AMPEL.versorgung.achtung, brot = duenn ? Math.min(R.brotSorge, eigen.reicht.nahrung) : eigen.reicht.nahrung, hunger = brot <= R.brotNot ? 14 : brot <= R.brotSorge ? 10 : brot <= 2 * R.brotSorge ? 6 : 3;
+  const brotsatz = duenn ? not.text : v.reicht.nahrung > brot ? `Ohne den Einkauf ${brot < 1 ? 'ginge die Nahrung noch in diesem Monat aus' : `reicht die Nahrung nur noch ${brot === 1 ? 'einen Monat' : `${brot} Monate`}`}.` : reichtText('Die Nahrung', brot);
   switch (w) {
     case 'nahrung': return fehlt > 0 || brot <= 2 * R.brotSorge ? { punkte: hunger, grund: brot < WEIT ? brotsatz : 'Es wird mehr gegessen als gebacken.', eilt: eilt && not.ware === 'nahrung' } : fehlt > -0.08 * l.b.ab.nahrung ? { punkte: 2.4, grund: 'Mit jedem neuen Haus essen mehr Menschen mit.', eilt: false } : nichts;
     case 'mehl': case 'getreide': case 'vieh': {
@@ -249,7 +270,7 @@ function handle(b: Blick): void {
     if (alt?.art !== 'kaufen' && (r.art === 'kaufen' || fuerStrom || fuerLaeden || eilt)) {
       const noetig = eilt || fuerStrom || fuerLaeden || (w === 'holz' || w === 'stein') && s.vorrat[w] < 4 && l.fluss(w) < 2;
       if (!noetig || s.geld <= 15) continue;
-      const grund = w === 'nahrung' ? `${reichtText('Die Nahrung', reicht)} Bis neue Betriebe laufen, hilft der Weltmarkt aus.` : w === 'kohle' ? `${not.text} Kauf dazu, was fehlt.` : fuerStrom ? 'Der Strom reicht nicht, und für ein Kraftwerk fehlt der Stahl. Die Fabriken verbrauchen ihn schneller, als er kommt.' : fuerLaeden ? laden(s) : `Ohne ${name} kannst du nicht einmal einen Holzfäller bauen.`;
+      const grund = w === 'nahrung' ? `${eilt ? not.text : reichtText('Die Nahrung', reicht)} Bis neue Betriebe laufen, hilft der Weltmarkt aus.` : w === 'kohle' ? `${not.text} Kauf dazu, was fehlt.` : fuerStrom ? 'Der Strom reicht nicht, und für ein Kraftwerk fehlt der Stahl. Die Fabriken verbrauchen ihn schneller, als er kommt.' : fuerLaeden ? laden(s) : `Ohne ${name} kannst du nicht einmal einen Holzfäller bauen.`;
       const regel: Handelsregel = r.art === 'kaufen' ? r : { art: 'kaufen', schwelle: Math.ceil(w === 'stahl' ? 6 : Math.max(l.b.ab[w] * 2, w === 'kohle' ? s.vorrat.kohle + v.winter : 0)), preis: R.notpreis };
       nimm(b, w === 'stahl' ? 'strom' : KETTENGLIED[w] ?? w, { art: 'handelsregel', ware: w, regel }, fuerStrom ? 12 : 7, `${name} einkaufen`, grund, eilt, {}, 12);
     } else if (alt?.art === 'kaufen' && rein > 0.5 && !fuerStrom && !fuerLaeden && !eilt && (w === 'nahrung' ? eigen.reicht.nahrung > 2 * R.brotSorge : w === 'kohle' ? eigen.winter < -10 : r.art === 'verkaufen' || s.geld < R.arm)) {
@@ -282,6 +303,9 @@ function steuere(b: Blick): void {
   if (m < 2) return;
   const uebrig = dauersaldo(b), knapp = s.politik.bezahlt < HAUSHALT.gesetzeKnapp, voll = s.geld > R.reich && !knapp, leer = knapp || s.geld < R.arm && uebrig < 0;
   if (!voll && !leer) return;
+  // Zum Wortbruch rät sie nie.
+  const wort = s.politik.versprechen?.was;
+  if (leer && wort === 'keineSteuer') return;
   // Kurz vor der Wahl verzeiht niemand eine höhere Steuer, und mehr als eine im Monat ist auch sonst zu viel.
   if (leer && (b.wahl <= R.steuerruhe && !knapp || STEUERLISTE.some(x => s.steuerAb[x] === m + STEUERREGEL.ruhe))) return;
   let best: { wert: number; was: (typeof STEUERLISTE)[number]; satz: number; geld: number; um: number } | null = null;
@@ -289,7 +313,7 @@ function steuere(b: Blick): void {
   const schief = STEUERLISTE.filter(x => voll ? s.steuern[x] > steuerwerte(x).ueblich : s.steuern[x] < steuerwerte(x).ueblich);
   for (const was of schief.length ? schief : STEUERLISTE) {
     const satz = s.steuern[was] + (voll ? -1 : 1) * STEUERREGEL.schritt;
-    if (steuerProblem(p, s, was, satz)) continue;
+    if (steuerProblem(p, s, was, satz) || leer && wort === 'brotpreis' && was === 'verbrauch') continue;
     const f = steuerfolgen(p, SPIELER, was, satz), geld = Math.abs(f.einnahme - f.jetzt), um = punkte(s, Object.fromEntries(f.gruppen.map(g => [g.gruppe, g.dauerhaft])));
     // Senken nur, was die Kasse trägt. Erhöhen dort, wo es je Geldstück am wenigsten weh tut.
     if (voll && uebrig + polster(b) - geld < R.baugeld || !voll && s.steuern[was] > steuerwerte(was).ueblich + 5) continue;
