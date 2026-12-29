@@ -8,6 +8,7 @@ import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
 import { Berater } from './berater';
 import { Depeschen } from './depeschen';
+import { wartend } from './buero/drang';
 import { nimmBilderAuf } from './dom';
 import { ladeEinstellungen, merkeEinstellungen, type Einstellungen } from './einstellungen';
 import { richteEingabeEin } from './eingabe';
@@ -248,15 +249,7 @@ export class Leitstand {
     this.tue({ art: 'pause', an: false });
   }
 
-  /**
-   * Was auf Antwort wartet. Während der Einführung kommen noch kein Ziel und keine Innenstadt dazu, das wäre zu viel auf einmal.
-   * Von den Städten steht immer nur die erste hier, sonst läge der Tisch voll. Die anderen öffnet ihr Rathaus.
-   */
-  offeneFragen(): Entscheidung[] {
-    if (this.lage.ende) return [];
-    const alle = this.spiel.entscheidungen(), stadt = alle.find(e => e.art === 'innenstadt');
-    return alle.filter(e => e.art === 'innenstadt' ? e === stadt && !this.berater.fuehrtEin : e.art !== 'ziel' || !this.berater.fuehrtEin);
-  }
+  offeneFragen(): Entscheidung[] { return this.lage.ende ? [] : wartend(this.spiel.entscheidungen(), this.berater.fuehrtEin, this.akte.meldetSich); }
 
   schaltePause(): void { this.tue({ art: 'pause', an: !this.lage.zeit.pause }); }
 

@@ -5,7 +5,7 @@ import { kettensatz } from '../src/oberflaeche/ketten';
 import { istFrau } from '../src/oberflaeche/portraet';
 import { freierEigener, hebeAuf, platzzustand, PLAETZE, rettung, speichere, type Ablage } from '../src/oberflaeche/speicher';
 import { akteZu } from '../src/oberflaeche/zeitleiste';
-import { draengendster } from '../src/oberflaeche/buero/drang';
+import { draengendster, wartend } from '../src/oberflaeche/buero/drang';
 import { vorschau } from '../src/oberflaeche/buero/folgen';
 import { auffaellig, unterlage } from '../src/oberflaeche/buero/schreibtisch';
 import { Tendenz, type Bezirksstand } from '../src/oberflaeche/buero/tendenz';
@@ -158,6 +158,18 @@ describe('Anzeigen passen zum Spiel', () => {
     expect(akteZu(t('Bedenkzeit: Ein Denkmal', 2), fragen)).toBe('denkmal');
     expect(akteZu(t('Bedenkzeit: Messe in Hannover', 1), fragen)).toBe('messe');
     expect(akteZu(t('Bedenkzeit: Messe in Hannover', 5), fragen)).toBeUndefined();
+  });
+
+  it('zeigt von den Städten immer nur eine, und zwar eine, die noch niemand weggelegt hat', () => {
+    const e = (art: Entscheidung['art'], schluessel: string): Entscheidung => ({ art, schluessel }) as Entscheidung, alle = [e('ereignis', 'e'), e('ziel', 'z'), e('innenstadt', 'i-Köln'), e('innenstadt', 'i-Bremen')];
+    const weg = new Set<string>(), zeigt = (einfuehrung = false): string => wartend(alle, einfuehrung, x => !weg.has(x.schluessel)).map(x => x.schluessel).join();
+    expect(zeigt()).toBe('e,z,i-Köln');
+    weg.add('i-Köln');
+    expect(zeigt()).toBe('e,z,i-Bremen');
+    // Alle weggelegt: Auf dem Schreibtisch liegt die erste trotzdem noch.
+    weg.add('i-Bremen');
+    expect(zeigt()).toBe('e,z,i-Köln');
+    expect(zeigt(true)).toBe('e');
   });
 
   it('Passbilder passen zum Beruf', () => {
