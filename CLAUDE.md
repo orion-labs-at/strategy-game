@@ -77,6 +77,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 
 - **Szene:** `buehne` baut auf und zeichnet. `kamera`, `blick` (Mausklick trifft Feld), `licht` (Tag und Nacht), `grafikstufen` (was Einfach und Mittel weglassen, wann Automatisch heruntergeht), `relief`, `boden`, `natur`, `grenzen`
 - **Häuser:** `modell` und `bauteile` sind der Baukasten, `gebaeudemodelle` und `stadtmodelle` die Modelle, `bauten` stellt sie auf
+- **Stadtbild:** `stilmodelle` baut Innenstadt und Wohnhäuser offen, alt oder neu, dazu Baustelle und Kran. Welcher Kern zu welcher Stadt gehört, sagt nur `kernart` in `bauten`. `boden` malt Pflaster oder Platten darunter und um neue Städte breite Straßen. `stadtfoto` nimmt die beiden Bilder für die Akte und die kleinen Bilder fürs Baumenü auf
 - **Bewegung:** `leben` (Träger, Rauch), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
 - **Easter Eggs:** `kuriosmodelle` sind die Modelle, `ansicht/kurioses` stellt sie auf die Karte und bewegt sie, `oberflaeche/kurioses` ist der Wächter: Klicks, Funde, was gerade zu lesen ist
 - **Schnapsideen:** `schnapsbilder` stellt Mondrakete, Riesenzwerg und Festzelte auf, die Modelle liegen in `schnapsmodelle`. `raketenflug` ist der Start als reine Funktion der Zeit
@@ -120,6 +121,9 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Reihenfolge am Monatsende** steht in `partie.ts` (`monatEnde`) und in `docs/REGELN.md`, Abschnitt 2. Beides gemeinsam ändern.
 - **Balance ist ein Test.** Wer nichts tut, verliert. Wer der Beraterin folgt, gewinnt knapp. Wer die Steuern überzieht, verliert. Die Spielweisen stehen in `tests/hilfen.ts` und `tests/zusammenspiel.test.ts`. Nach jeder Zahl, die Geld, Stimmung oder Versorgung bewegt, laufen lassen.
 - **Zahl geändert?** Dann auch `docs/REGELN.md` ändern. Einige Zahlen wiederholen die Tests mit Absicht.
+- **Baufortschritt ist nur eine Zahl.** Was wächst, bekommt seine Zeit im Modell mit `modell.waechst(von, bis, hoch, …)`. `bauten.gleicheAb` schickt dann nur den Fortschritt an die Grafikkarte. Er gehört nie in den Bestandstext, sonst stellt jedes Bild alle Häuser neu auf.
+- **Was die Ansicht anlegt, gibt sie frei.** Bei jeder geladenen Partie baut `buehne.baueWelt` alles neu. Netze, Stoffe und Bilder brauchen deshalb ein `gibFrei`, das dort aufgerufen wird.
+- **Am Rathaus ist wenig Platz.** Auf Höhe der kleinen Lok (bis 0,24) bleibt jeder Kern innerhalb von 0,48, und links vorn steht manchmal der Riesenzwerg. Zwerg und Aufstockung gibt es deshalb auch passend zur neuen Stadt. Tests messen nach.
 - **Das Büro zeichnet sich ständig neu.** `buero/baustein.ts` gleicht nur Unterschiede ab, damit Fokus und Bildlauf bleiben. Kein `innerHTML` darüber schreiben.
 
 ## Ein neues Easter Egg

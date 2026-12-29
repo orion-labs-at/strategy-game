@@ -70,8 +70,17 @@ export function stadtkern(m: Modell, teile: Bauwerk['teile'], { variante, stil, 
   if (stil !== 'neu') rathaus(m, wand, dach, haube, turm);
   kirche(m, variante);
   grund(m, { offen: SAND, alt: STEIN, neu: GEHWEG }[stil], !!waechst);
+  // Am ersten Tag stehen nur die Grundmauern.
+  if (waechst) for (const [x, z, w, d] of stil === 'alt' ? [[-0.362, 0.21, 0.234, 0.53]] : hoch ? [[-0.31, -0.28, 0.28, 0.27], [0, -0.34, 0.36, 0.2], [-0.14, -0.06, 0.47, 0.25]] : [[-0.17, -0.34, 0.6, 0.21], [-0.2, -0.065, 0.53, 0.25]]) mauern(m, x, z, w, d);
   if (stil === 'offen') bauluecke(m); else if (stil === 'alt') altstadt(m, variante); else neustadt(m, !!hoch);
   if (waechst) baustelle(m, teile, 0.415, 0.415);
+}
+
+/** Grundmauern mit dunkler Baugrube dazwischen */
+function mauern(m: Modell, x: number, z: number, w: number, d: number): void {
+  strich(m, x, z, w, d, '#8a7760', 0.0203);
+  for (const s of [-1, 1]) m.quader(x, 0.02, z + s * (d - 0.02) / 2, w, 0.03, 0.02, BETON).quader(x + s * (w - 0.02) / 2, 0.02, z, 0.02, 0.03, d, BETON);
+  m.quader(x + w * 0.12, 0.02, z, 0.016, 0.026, d, BETON);
 }
 
 /** Bonn: Das Bundeshaus bleibt, wie es ist. Nur der Vorplatz bekommt ein Gesicht. */

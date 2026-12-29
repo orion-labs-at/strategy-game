@@ -164,6 +164,11 @@ describe('Die Antwort', () => {
     expect(new Set(haeuser().map(art))).toEqual(new Set(['neu']));
     expect([art(neu), art(kern(p, 'Köln')), stadtgesicht(p, Object.values(p.gebaeude).find(g => g.typ === 'zeche')!)]).toEqual(['neu', 'offen', null]);
     expect(p.gebaeude[nr].innenstadt).toBeUndefined();
+    // Beim Bauen zeigt schon die Vorschau unter der Maus den Stil der Stadt.
+    const spiel = neuesSpiel(7);
+    expect(spiel.laden(alsText(p)).ok).toBe(true);
+    const vorschau = (typ: 'wohnhaus' | 'zeche', stadt: string) => spiel.pruefeBau(typ, kern(p, stadt).feld + 1).stil;
+    expect([vorschau('wohnhaus', 'Essen'), vorschau('wohnhaus', 'Köln'), vorschau('zeche', 'Essen')]).toEqual(['neu', null, null]);
   });
 
   it('fasst mehrere Städte im Bezirk zu einer Zeile je Stil zusammen', () => {
