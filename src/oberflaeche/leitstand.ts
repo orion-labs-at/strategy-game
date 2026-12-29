@@ -92,7 +92,7 @@ export class Leitstand {
   private plaetzeFuer = '';
   /** Ruinen, die der Knopf „Trümmer räumen“ in dieser Runde schon gezeigt hat */
   private readonly gezeigt = new Set<number>();
-  private readonly ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+  readonly ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   private readonly anzeigen: { aktualisiere(): void }[];
   private readonly zeigertext: Zeigertext;
   private readonly titelblatt: Titelblatt;

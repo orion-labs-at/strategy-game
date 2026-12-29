@@ -1,3 +1,5 @@
+import { fertigerStil } from '../ansicht/bauten';
+import type { Bildname } from '../ansicht/buehne';
 import { laune } from '../ansicht/stimmungsbild';
 import { ganzeProzent, imBezirk, WAREN, zitat, type Auskunft, type GebaeudeAnsicht, type Ladung, type Ware } from '../schnittstelle';
 import { druckwaechter, echte, el, gebaeudebild, setze, warenbild } from './dom';
@@ -8,6 +10,12 @@ import { felder } from './zeigertext';
 
 const sek = (n: number): string => `${Math.round(n)} s`;
 const ladungText = (last: readonly Ladung[]): string => last.map(l => `${l.menge} ${WAREN[l.ware].name}`).join(' und ');
+/** Bild in der Farbe und im Stil, in dem das Haus auf der Karte steht */
+function bildname(g: GebaeudeAnsicht): Bildname {
+  const stil = fertigerStil(g), stufe = g.stufe ?? 1;
+  if (g.typ === 'wohnhaus') return stil ? `wohnhaus:${stufe}:${stil}` : stufe > 1 ? `wohnhaus:${stufe}` : 'wohnhaus';
+  return g.typ === 'stadtkern' && stil ? `stadtkern:${stil}` : g.typ;
+}
 const STUFEN = ['Notwohnung', 'Siedlungshaus', 'Gutes Wohnhaus'];
 const mengen = (m: Partial<Record<Ware, number>>): HTMLElement[] => (Object.entries(m) as [Ware, number][]).map(([w, n]) => el('span', { class: 'menge' }, warenbild(w, 19), `${n} ${WAREN[w].name}`));
 
@@ -63,7 +71,7 @@ export class AuskunftKasten {
     const { staat } = this.leitstand.lage, bezirk = staat.bezirke[this.leitstand.karte.bezirk[g.feld]]?.name, ort = this.leitstand.imLand && bezirk ? imBezirk(bezirk) : '';
     this.kasten.replaceChildren(...echte([
       el('button', { class: 'zu', title: 'Schließen (Esc)', 'aria-label': 'Schließen', onclick: () => this.leitstand.waehle(0) }, '×'),
-      el('div', { class: 'titel' }, gebaeudebild(g.stufe && g.stufe > 1 ? `wohnhaus:${g.stufe}` : g.typ, 'gross'), el('div', {}, el('h2', {}, g.name), ort ? el('p', { class: 'ort' }, g.typ === 'sitz' ? `Regierungssitz ${ort}` : ort) : null, this.istStadt(g) || g.typ === 'ruine' || g.stufe && !g.bau ? null : this.lage)),
+      el('div', { class: 'titel' }, gebaeudebild(bildname(g), 'gross'), el('div', {}, el('h2', {}, g.name), ort ? el('p', { class: 'ort' }, g.typ === 'sitz' ? `Regierungssitz ${ort}` : ort) : null, this.istStadt(g) || g.typ === 'ruine' || g.stufe && !g.bau ? null : this.lage)),
       (g.bau || a.betrieb) && el('div', { class: 'balken', 'aria-hidden': 'true' }, this.balken),
       this.teile.mangel, this.teile.haus, this.teile.stadt,
       !g.bau && g.typ !== 'wohnhaus' && !this.istStadt(g) ? el('p', { class: 'beschreibung' }, a.beschreibung) : null,

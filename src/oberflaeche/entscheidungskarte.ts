@@ -1,4 +1,5 @@
-import { zitat, type Entscheidung } from '../schnittstelle';
+import { fotografiereStadt } from '../ansicht/stadtfoto';
+import { zitat, type Entscheidung, type Stadtstil } from '../schnittstelle';
 import { gleiche, h, nochMonate } from './buero/baustein';
 import { folgenblock } from './buero/folgenblock';
 import { klammer, passbild } from './buero/zeichnung';
@@ -12,6 +13,9 @@ const STEMPEL_MS = 950;
 const SCHONFRIST_MS = 700;
 /** So lange nach dem letzten Klick auf das Land legt sich von selbst keine Akte unter die Maus. */
 const RUHE_MS = 1500;
+/** Bilder der beiden Stadtbilder. Die Pause lässt die Akte zuerst aufgehen, denn die Aufnahme hält das Spiel kurz an. */
+const FOTO = { breite: 840, hoehe: 330 }, FOTO_MS = 60;
+const FOTOTEXT: Record<Stadtstil, string> = { alt: 'So sieht die Stadt danach aus: Marktplatz mit Brunnen, Giebelhäuser mit roten Ziegeldächern', neu: 'So sieht die Stadt danach aus: breite Straße mit Autos, helle Häuser mit flachen Dächern' };
 
 /**
  * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen, Innenstädte. Das Spiel läuft weiter.
@@ -38,6 +42,9 @@ export class Entscheidungskarte {
   private ruheBis = 0;
   /** Wer die Akte geholt hat, bekommt danach den Fokus zurück. */
   private rufer: Element | null = null;
+  /** Bilderpaare je Stadt. null: wird gerade aufgenommen */
+  private readonly fotos = new Map<string, Record<Stadtstil, HTMLCanvasElement> | null>();
+  private readonly gemalt = new WeakSet<HTMLCanvasElement>();
   private stand = '';
   private fehler = '';
   private readonly gedrueckt = druckwaechter(this.kasten);
@@ -58,6 +65,7 @@ export class Entscheidungskarte {
   vergiss(): void {
     this.spaeter.clear();
     this.gewaehlt = this.gestempelt = this.zeigt = null;
+    this.fotos.clear();
     this.fehler = this.stand = '';
     this.vorgemerkt = -1;
     this.ruheBis = 0;
@@ -130,11 +138,33 @@ export class Entscheidungskarte {
         this.fehler && h('p', { class: 'nein', role: 'alert' }, this.fehler),
         e.art === 'innenstadt' && h('p', { class: 'akte-ewig' }, 'Das bleibt so. Für immer.'),
         h('div', { class: 'akte-antworten', 'data-merk': 'antworten' }, ...e.wahlen.map((w, i) => h('button', { 'data-merk': `w${i}`, class: s?.wahl === i ? 'gewaehlt' : this.vorgemerkt === i ? 'vorgemerkt' : '', disabled: !!w.grund || !!s, onclick: () => this.waehle(e, i) },
+          w.aktion.art === 'innenstadt' && h('canvas', { class: 'akte-foto', width: FOTO.breite, height: FOTO.hoehe, role: 'img', 'aria-label': FOTOTEXT[w.aktion.stil], 'data-fest': `${w.aktion.stadt}:${w.aktion.stil}` }),
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
           e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),
           h('span', {}, s ? '' : `${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
+    this.malFotos();
     this.rolle();
+  }
+
+  /** Zu jeder Antwort ein Bild, wie die Stadt danach aussieht. Die Akte liegt schon offen, bevor aufgenommen wird, und jede Stadt steht nur einmal Modell. */
+  private malFotos(): void {
+    for (const l of this.kasten.querySelectorAll<HTMLCanvasElement>('.akte-foto')) {
+      const [stadt, stil] = l.dataset.fest!.split(':') as [string, Stadtstil], paar = this.fotos.get(stadt);
+      if (this.gemalt.has(l)) continue;
+      if (!paar) { if (!this.fotos.has(stadt)) { this.fotos.set(stadt, null); setTimeout(() => this.nimmAuf(stadt), FOTO_MS); } continue; }
+      l.getContext('2d')!.drawImage(paar[stil], 0, 0);
+      if (!this.leitstand.ruhig.matches) l.animate([{ opacity: 0.2 }, { opacity: 1 }], 260);
+      this.gemalt.add(l);
+    }
+  }
+
+  private nimmAuf(stadt: string): void {
+    if (!this.fotos.has(stadt)) return;
+    // Mehr als drei Städte liegen selten auf dem Tisch. Ältere Bilder machen Platz.
+    for (const alt of this.fotos.keys()) if (this.fotos.size > 3 && alt !== stadt) this.fotos.delete(alt);
+    this.fotos.set(stadt, fotografiereStadt(stadt, this.leitstand.lage.staat.farbe, FOTO.breite, FOTO.hoehe));
+    this.malFotos();
   }
 
   /** Führt dorthin, wo es passiert ist. Nach dem Raketenstart kommt die Akte von selbst zurück, sonst wartet sie oben als Knopf. */
