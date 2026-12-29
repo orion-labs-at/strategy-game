@@ -8,7 +8,12 @@ import { launenfeld, wandkarte } from './wandkarte';
 
 /** So viele Depeschen liegen einzeln da, der Rest steht als Zahl darunter. */
 const DEPESCHEN = 3;
-const HERKUNFT: Record<Entscheidung['art'], string> = { ereignis: 'Depesche', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf' };
+const HERKUNFT: Record<Entscheidung['art'], string> = { ereignis: 'Depesche', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf', innenstadt: 'Stadtbild' };
+/** Was auf die Unterlage passt. Eine Innenstadt eilt nie: Sie macht dem Leserbrief Platz und verdeckt nicht, was als Nächstes ansteht. */
+export function unterlage(fragen: readonly Entscheidung[], brief: boolean): { zeigt: readonly Entscheidung[]; termine: number } {
+  const andere = fragen.filter(e => e.art !== 'innenstadt'), stadt = fragen.length > andere.length;
+  return { zeigt: brief && andere.length < DEPESCHEN && fragen.length >= DEPESCHEN ? andere : fragen.slice(0, DEPESCHEN), termine: andere.length ? 0 : DEPESCHEN - (stadt ? 1 + Number(brief) : 0) };
+}
 const [AMTSANTRITT] = datum(0).split(' ');
 
 /** Was sich seit dem Amtsantritt am stärksten bewegt hat. Zustimmung und Trümmer stehen immer dabei. */
@@ -23,12 +28,12 @@ export class Schreibtisch implements Seite {
   constructor(private readonly b: Buero) {}
 
   zeige(): HTMLElement {
-    const { spiel } = this.b.leitstand, fragen = this.b.leitstand.offeneFragen(), brief = spiel.leserbrief();
+    const { spiel, akte } = this.b.leitstand, fragen = this.b.leitstand.offeneFragen(), brief = spiel.leserbrief(), wartet = fragen.some(akte.meldetSich);
     return h('div', { class: 'bu-raum' },
       h('div', { class: 'bu-wand', 'aria-hidden': 'true' }), h('div', { class: 'bu-platte', 'aria-hidden': 'true' }),
       h('div', { class: 'bu-szene' },
         this.karte(), this.vergleich(), this.kalender(), this.staatsziel(),
-        h('div', { class: `bu-ding bu-lampe${fragen.length ? ' an' : ''}`, 'aria-hidden': 'true', title: fragen.length ? 'Die Lampe brennt, solange etwas offen ist.' : '' }, lampe()),
+        h('div', { class: `bu-ding bu-lampe${wartet ? ' an' : ''}`, 'aria-hidden': 'true', title: wartet ? 'Die Lampe brennt, solange etwas offen ist.' : '' }, lampe()),
         this.radio(), this.zeitung(), this.depeschen(fragen, brief), this.zettel(), this.akten(), this.kasse(), this.telefon()));
   }
 
@@ -92,7 +97,7 @@ export class Schreibtisch implements Seite {
   }
 
   private depeschen(fragen: readonly Entscheidung[], brief: ReturnType<Buero['leitstand']['spiel']['leserbrief']>): HTMLElement {
-    const { b } = this, termine = fragen.length ? [] : b.leitstand.spiel.zeitleiste().filter(t => t.art !== 'bedenkzeit').slice(0, 3), zeigt = fragen.slice(0, DEPESCHEN);
+    const { b } = this, { zeigt, termine: platz } = unterlage(fragen, !!brief), termine = platz ? b.leitstand.spiel.zeitleiste().filter(t => t.art !== 'bedenkzeit').slice(0, platz) : [];
     return h('section', { class: 'bu-ding bu-unterlage', 'aria-label': 'Depeschen' },
       h('h3', {}, fragen.length ? fragen.length === 1 ? 'Eine Depesche wartet' : `${fragen.length} Depeschen warten` : 'Keine Depesche offen'),
       ...zeigt.map(e => {
@@ -101,10 +106,10 @@ export class Schreibtisch implements Seite {
           h('span', { class: 'bu-herkunft' }, h('i', {}, `${HERKUNFT[e.art]}${e.absender ? ` aus ${e.absender.ort}` : ''}`), e.in !== null && h('i', { class: eilig ? 'nein' : '' }, `${eilig ? 'Eilt, ' : ''}${nochMonate(e.in)}`)),
           h('strong', {}, e.titel), h('span', {}, e.absender ? `${e.absender.name}, ${e.absender.amt}` : e.text));
       }),
-      fragen.length > DEPESCHEN && h('p', { class: 'bu-mehr' }, `Darunter ${fragen.length - DEPESCHEN === 1 ? 'liegt noch eine' : `liegen noch ${fragen.length - DEPESCHEN}`}.`),
+      fragen.length > zeigt.length && h('p', { class: 'bu-mehr' }, `Darunter ${fragen.length - zeigt.length === 1 ? 'liegt noch eine' : `liegen noch ${fragen.length - zeigt.length}`}.`),
       brief && zeigt.length < DEPESCHEN && h('button', { class: 'bu-umschlag', 'data-merk': 'brief', onclick: () => b.schlageAuf('presse') },
         h('span', { class: 'bu-herkunft' }, h('i', {}, `Leserbrief, ${brief.absender.ort}`), h('i', {}, nochMonate(brief.in))), h('strong', {}, brief.titel), h('span', {}, `${brief.absender.name}, ${brief.absender.beruf}`)),
-      !fragen.length && h('div', { class: 'bu-vorschau', 'data-merk': 'vorschau' }, h('p', {}, termine.length ? 'Das steht als Nächstes an:' : 'Der Tisch ist leer. Genieß es, solange es dauert.'),
+      (!fragen.length || termine.length > 0) && h('div', { class: 'bu-vorschau', 'data-merk': 'vorschau' }, h('p', {}, termine.length ? 'Das steht als Nächstes an:' : 'Der Tisch ist leer. Genieß es, solange es dauert.'),
         ...termine.map(t => h('p', { class: 'bu-termin', 'data-merk': t.titel }, h('b', {}, `${t.etwa ? 'etwa ' : ''}${t.datum}`), t.titel))));
   }
 

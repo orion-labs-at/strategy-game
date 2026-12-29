@@ -49,7 +49,7 @@ export function umgebungZu(l: Pick<Uebersicht, 'gebaeude' | 'zeit'>, blick: { x:
 
 /** Eine neue Meldung klingt nach ihrem Gewicht. Fertige Bauten haben ihre eigene Glocke. */
 export function klangZurMeldung(m: Uebersicht['meldungen'][number]): Geraeusch {
-  if (/\bfertig\./.test(m.text)) return 'fertig';
+  if (/\bfertig\.|hat sein altes Gesicht wieder\.|^\S+ ist neu\. /.test(m.text)) return 'fertig';
   if (/^(Streik|Bauernstreik) /.test(m.text)) return 'streik';
   if (/^Wahl gewonnen/.test(m.text)) return 'sieg';
   if (/^Wahl verloren/.test(m.text)) return 'niederlage';
@@ -66,6 +66,6 @@ export function klangZumBefehl(art: string, ok: boolean): Geraeusch | null {
   if (!ok) return 'nein';
   if (art === 'bauen' || art === 'projekt') return 'hammer';
   if (art === 'abreissen' || art === 'raeumeStadt') return 'schutt';
-  if (['antrag', 'steuer', 'entscheide', 'schnapsidee', 'zusage', 'vertrag', 'antworte', 'staatsziel', 'versprechen'].includes(art)) return 'stempel';
+  if (['antrag', 'steuer', 'entscheide', 'schnapsidee', 'zusage', 'vertrag', 'antworte', 'staatsziel', 'versprechen', 'innenstadt'].includes(art)) return 'stempel';
   return art === 'leserbrief' ? 'papier' : null;
 }

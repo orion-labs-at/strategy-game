@@ -80,14 +80,14 @@ export class Staatsbuero implements Buero {
     this.tendenz.merke(partie, lage.zeit.monat, lage.staat.bezirke);
     if (!this.offen || !sofort && this.gedrueckt()) return;
     if (this.hinweis && performance.now() > this.hinweis.bis) this.hinweis = null;
-    const fragen = this.leitstand.offeneFragen();
+    const fragen = this.leitstand.offeneFragen(), laut = fragen.filter(this.leitstand.akte.meldetSich).length;
     // Neu gezeichnet wird achtmal im Monat und immer, wenn etwas geschieht. Was gleich bleibt, fasst `gleiche` nicht an.
-    const stand = JSON.stringify([this.blatt, this.zug, !!this.hinweis, lage.zeit.monat, Math.floor(lage.zeit.anteil * 8), Math.floor(lage.staat.geld / 5), lage.meldungen.at(-1)?.nr, fragen.map(f => f.schluessel), spiel.leserbrief()?.schluessel, !!lage.ende, this.leitstand.einstellungen.satire]);
+    const stand = JSON.stringify([this.blatt, this.zug, !!this.hinweis, lage.zeit.monat, Math.floor(lage.zeit.anteil * 8), Math.floor(lage.staat.geld / 5), lage.meldungen.at(-1)?.nr, fragen.map(f => f.schluessel), laut, spiel.leserbrief()?.schluessel, !!lage.ende, this.leitstand.einstellungen.satire]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.politik = spiel.politik();
     gleiche(this.kasten, h('section', { class: 'buero', 'aria-label': 'Büro', tabindex: -1, 'data-blatt': this.blatt },
-      this.reiter(fragen.length),
+      this.reiter(laut),
       h('div', { class: 'bu-blatt', role: 'tabpanel', 'aria-label': REITER.find(([b]) => b === this.blatt)![1], 'data-merk': this.blatt }, this.seiten[this.blatt].zeige()),
       h('p', { class: `bu-hinweis${this.hinweis?.schlecht ? ' schlecht' : ''}`, role: this.hinweis?.schlecht ? 'alert' : 'status', 'data-merk': 'hinweis', hidden: !this.hinweis }, this.hinweis?.text)));
     this.rolle();

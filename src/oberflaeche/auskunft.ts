@@ -1,3 +1,5 @@
+import { fertigerStil } from '../ansicht/bauten';
+import type { Bildname } from '../ansicht/buehne';
 import { laune } from '../ansicht/stimmungsbild';
 import { ganzeProzent, imBezirk, WAREN, zitat, type Auskunft, type GebaeudeAnsicht, type Ladung, type Ware } from '../schnittstelle';
 import { druckwaechter, echte, el, gebaeudebild, setze, warenbild } from './dom';
@@ -8,6 +10,12 @@ import { felder } from './zeigertext';
 
 const sek = (n: number): string => `${Math.round(n)} s`;
 const ladungText = (last: readonly Ladung[]): string => last.map(l => `${l.menge} ${WAREN[l.ware].name}`).join(' und ');
+/** Bild in der Farbe und im Stil, in dem das Haus auf der Karte steht */
+function bildname(g: GebaeudeAnsicht): Bildname {
+  const stil = fertigerStil(g), stufe = g.stufe ?? 1;
+  if (g.typ === 'wohnhaus') return stil ? `wohnhaus:${stufe}:${stil}` : stufe > 1 ? `wohnhaus:${stufe}` : 'wohnhaus';
+  return g.typ === 'stadtkern' && stil ? `stadtkern:${stil}` : g.typ;
+}
 const STUFEN = ['Notwohnung', 'Siedlungshaus', 'Gutes Wohnhaus'];
 const mengen = (m: Partial<Record<Ware, number>>): HTMLElement[] => (Object.entries(m) as [Ware, number][]).map(([w, n]) => el('span', { class: 'menge' }, warenbild(w, 19), `${n} ${WAREN[w].name}`));
 
@@ -63,7 +71,7 @@ export class AuskunftKasten {
     const { staat } = this.leitstand.lage, bezirk = staat.bezirke[this.leitstand.karte.bezirk[g.feld]]?.name, ort = this.leitstand.imLand && bezirk ? imBezirk(bezirk) : '';
     this.kasten.replaceChildren(...echte([
       el('button', { class: 'zu', title: 'Schließen (Esc)', 'aria-label': 'Schließen', onclick: () => this.leitstand.waehle(0) }, '×'),
-      el('div', { class: 'titel' }, gebaeudebild(g.stufe && g.stufe > 1 ? `wohnhaus:${g.stufe}` : g.typ, 'gross'), el('div', {}, el('h2', {}, g.name), ort ? el('p', { class: 'ort' }, g.typ === 'sitz' ? `Regierungssitz ${ort}` : ort) : null, this.istStadt(g) || g.typ === 'ruine' || g.stufe && !g.bau ? null : this.lage)),
+      el('div', { class: 'titel' }, gebaeudebild(bildname(g), 'gross'), el('div', {}, el('h2', {}, g.name), ort ? el('p', { class: 'ort' }, g.typ === 'sitz' ? `Regierungssitz ${ort}` : ort) : null, this.istStadt(g) || g.typ === 'ruine' || g.stufe && !g.bau ? null : this.lage)),
       (g.bau || a.betrieb) && el('div', { class: 'balken', 'aria-hidden': 'true' }, this.balken),
       this.teile.mangel, this.teile.haus, this.teile.stadt,
       !g.bau && g.typ !== 'wohnhaus' && !this.istStadt(g) ? el('p', { class: 'beschreibung' }, a.beschreibung) : null,
@@ -93,13 +101,14 @@ export class AuskunftKasten {
       fehlt ? null : el('p', { class: 'aufstieg' }, bild ? warenbild(bild, 20) : hin === 'Strom' ? zeichen('strom', 20) : null, stufe === 3 ? 'Besser wohnt niemand im Land.' : hin ? `Damit daraus ein ${STUFEN[stufe!].replace('Gutes', 'gutes')} wird, ${hin === 'Güter' ? 'fehlen' : 'fehlt'} ${hin}.` : g.lage.art === 'gut' ? 'Alles da. Bald wird ausgebaut.' : g.lage.text.replace(/^[^:]+: /, '')),
       el('p', { class: 'leise' }, `Platz für ${a.wohnraum} Menschen`)]);
 
-    const nr = leitstand.karte.bezirk[g.feld], b = this.istStadt(g) ? spiel.politik().bezirke[nr] : null, rund = b && ganzeProzent(b.zustimmung), trend = !b ? '' : b.trend >= 0.5 ? '▲ steigt' : b.trend <= -0.5 ? '▼ sinkt' : '';
-    this.teil(this.teile.stadt, b && [rund, trend, b.einwohner, b.suchende, b.arbeitslose, b.problem, b.streik?.text], () => [
+    const nr = leitstand.karte.bezirk[g.feld], b = this.istStadt(g) ? spiel.politik().bezirke[nr] : null, rund = b && ganzeProzent(b.zustimmung), trend = !b ? '' : b.trend >= 0.5 ? '▲ steigt' : b.trend <= -0.5 ? '▼ sinkt' : '', kern = b && spiel.staedte().find(x => x.feld === g.feld);
+    this.teil(this.teile.stadt, b && [rund, trend, b.einwohner, b.suchende, b.arbeitslose, b.problem, b.streik?.text, kern?.innenstadt], () => [
       el('div', { class: 'anteil' }, lampe((['schlecht', 'achtung', 'gut'] as const)[laune(b!.zustimmung)]), el('b', {}, `${rund} %`), el('span', {}, `${imBezirk(b!.name)} für dich`), trend ? el('small', {}, trend) : null),
       el('div', { class: 'messer' }, el('i', { class: ['b-nein', 'b-achtung', 'b-ja'][laune(b!.zustimmung)], style: `width:${rund}%` }), el('em', { style: 'left:50%', title: 'So viel brauchst du für die Wahl' })),
       el('dl', {}, ...([['Einwohner', b!.einwohner], ['Ohne Wohnung', b!.suchende], ['Ohne Arbeit', b!.arbeitslose]] as const).map(([n, w]) => el('div', {}, el('dt', {}, n), el('dd', {}, String(Math.floor(w)))))),
       b!.streik ? el('p', { class: 'problem' }, el('strong', {}, b!.streik.text)) : null,
       b!.problem ? el('p', { class: 'problem' }, el('strong', {}, b!.problem.text), b!.problem.hilft) : el('p', { class: 'problem ruhig' }, el('strong', {}, 'Hier drückt gerade nichts.')),
+      kern ? el('div', { class: 'innenstadt', 'data-stand': kern.innenstadt.stand }, el('p', {}, kern.innenstadt.text, kern.innenstadt.post ? el('small', {}, `${kern.innenstadt.post.bringt.join(', ')}. ${kern.innenstadt.post.von}: ${zitat(kern.innenstadt.post.text)}`) : null), kern.innenstadt.stand === 'offen' ? knopf('Alt oder neu?', 'innenstadt', () => leitstand.zeigeEntscheidung(`i-${kern.name}`), 'haupt') : null) : null,
       el('div', { class: 'reihe' }, knopf('Im Büro ansehen', 'volk', () => leitstand.staat.schlageAuf('volk', { bezirk: nr })), leitstand.stimmung ? null : knopf('Stimmungskarte', 'karte', () => leitstand.schalteStimmung(true)))]);
 
     const { tafeln, bekanntmachung } = leitstand.satire, tafel = b && tafeln[g.feld], zettel = g.typ === 'sitz' ? bekanntmachung : null;

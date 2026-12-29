@@ -4,10 +4,12 @@ import type { Kasten } from '../ansicht/schilder';
 import {
   AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
+import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
 import { Berater } from './berater';
 import { Depeschen } from './depeschen';
+import { wartend } from './buero/drang';
 import { nimmBilderAuf } from './dom';
 import { ladeEinstellungen, merkeEinstellungen, type Einstellungen } from './einstellungen';
 import { richteEingabeEin } from './eingabe';
@@ -35,12 +37,14 @@ const BLATT: Record<Extract<Ziel, { art: 'staat' }>['reiter'], Bueroblatt> = { v
 const GANZES_LAND = 110;
 /** Aus dieser Entfernung sind Felder groß genug zum Bauen und Räumen. */
 const ARBEITSNAH = 27;
+/** Hier füllt eine Innenstadt das Bild. */
+const STADTNAH = 15;
 /** Ist der empfohlene Platz verdeckt, darf der Ersatz höchstens so viele Felder weit weg liegen und so viel vom Ertrag behalten. */
 const ERSATZ = { weit: 7, ertrag: 0.85 };
 /** Was unter Büro und Weltkarte liegt und dort weder Maus noch Tastatur braucht */
-const DARUNTER = '.zeitleiste, .bau, .depeschen, .berater, .titelblatt, .auskunft';
+const DARUNTER = '.zeitleiste, .bau, .depeschen, .berater, .ansichtskarte, .titelblatt, .auskunft';
 /** Fenster, hinter denen kein Bezirksschild stecken soll */
-const FENSTER = '.kopf, .bau, .berater, .lagekarte, .zeitleiste, .auskunft, .titelblatt, .depeschen li, .offene-fragen';
+const FENSTER = '.kopf, .bau, .berater, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen';
 
 /** Hält Spiel, Kamera und Auswahl zusammen und verteilt sie an die 3D-Bühne und die Anzeigen. */
 export class Leitstand {
@@ -94,9 +98,11 @@ export class Leitstand {
   private plaetzeFuer = '';
   /** Ruinen, die der Knopf „Trümmer räumen“ in dieser Runde schon gezeigt hat */
   private readonly gezeigt = new Set<number>();
-  private readonly ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+  readonly ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   private readonly anzeigen: { aktualisiere(): void }[];
   private readonly zeigertext: Zeigertext;
+  /** Gruß aus einer Stadt, die gerade fertig geworden ist */
+  readonly post: Ansichtskarte;
   private readonly titelblatt: Titelblatt;
   /** Was gerade scheitert. Gemeldet wird nur das erste Mal, sonst liefe die Konsole voll. */
   private readonly gestolpert = new Set<object>();
@@ -126,9 +132,10 @@ export class Leitstand {
     this.berater = new Berater(this);
     this.akte = new Entscheidungskarte(this);
     this.zeigertext = new Zeigertext(this);
+    this.post = new Ansichtskarte(this);
     this.titelblatt = new Titelblatt(this);
     this.ton = new Ton(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
 
@@ -258,8 +265,7 @@ export class Leitstand {
     this.tue({ art: 'pause', an: false });
   }
 
-  /** Was auf Antwort wartet. Während der Einführung kommt noch kein Ziel dazu, das wäre zu viel auf einmal. */
-  offeneFragen(): Entscheidung[] { return this.lage.ende ? [] : this.spiel.entscheidungen().filter(e => e.art !== 'ziel' || !this.berater.fuehrtEin); }
+  offeneFragen(): Entscheidung[] { return this.lage.ende ? [] : wartend(this.spiel.entscheidungen(), this.berater.fuehrtEin, this.akte.meldetSich); }
 
   schaltePause(): void { this.tue({ art: 'pause', an: !this.lage.zeit.pause }); }
 
@@ -458,12 +464,19 @@ export class Leitstand {
     this.kamera.springeZu(sitz.x, sitz.y, sofort);
   }
 
+  /** Fährt dicht an eine Innenstadt heran, die gerade fertig geworden ist. Dort wird noch einmal gefeiert. */
+  feiere(feld: number): void {
+    this.waehleBau(null);
+    this.zeigeFeld(feld, STADTNAH);
+    this.buehne.feiere(feld % this.karte.breite, Math.floor(feld / this.karte.breite), this.ruhig.matches ? 0 : 0.7);
+  }
+
   /** Fährt zu einem Feld, und zwar so nah, dass man dort auch arbeiten kann. */
-  zeigeFeld(feld: number): void {
+  zeigeFeld(feld: number, nah = ARBEITSNAH): void {
     this.schalteKarte(false);
     this.vorher = null;
     if (this.stimmung) this.schalteStimmung(false);
-    this.kamera.fahreZu(feld % this.karte.breite, Math.floor(feld / this.karte.breite), Math.min(this.kamera.entfernung, ARBEITSNAH), this.ruhig.matches);
+    this.kamera.fahreZu(feld % this.karte.breite, Math.floor(feld / this.karte.breite), Math.min(this.kamera.entfernung, nah), this.ruhig.matches);
   }
 
   name(nr: number): string { return this.lage.gebaeude.find(g => g.nr === nr)?.name ?? ''; }
@@ -494,6 +507,7 @@ export class Leitstand {
     this.faerbeBilder();
     this.kurioses.vergiss();
     this.lagekarte.vergiss();
+    this.post.vergiss();
     this.titelblatt.vergiss();
     this.akte.vergiss();
     this.staat.vergiss();

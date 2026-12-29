@@ -1,4 +1,5 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
+import { innenstadtpreis } from '../werte/innenstadt';
 import { GELAENDE, ROHSTOFF } from '../werte/karte';
 import { PLATZWERT as W } from '../werte/rat';
 import { TRAEGER } from '../werte/wirtschaft';
@@ -65,7 +66,11 @@ function sucheplatz(p: Partie, staat: number, typ: GebaeudeTyp, frei: Platz[]): 
 /** Stellen und Wohnraum, die in jedem Bezirk gerade entstehen */
 export function imBau(p: Partie, staat: number): { stellen: number; wohnraum: number }[] {
   const liste = p.staaten[staat].bezirke.map(() => ({ stellen: 0, wohnraum: 0 }));
-  for (const g of Object.values(p.gebaeude)) if (g.staat === staat && g.bau) {
+  for (const g of Object.values(p.gebaeude)) {
+    if (g.staat !== staat) continue;
+    // Die neue Innenstadt entsteht am Rathaus, das selbst längst steht.
+    if (g.innenstadt && !g.innenstadt.fertig) liste[bezirkVon(p, g.feld)].wohnraum += innenstadtpreis(g.name!, g.innenstadt.stil).wohnraum;
+    if (!g.bau) continue;
     const b = liste[bezirkVon(p, g.feld)];
     b.stellen += gebaeudeWerte(g.typ).arbeiter;
     b.wohnraum += raumVon(g);

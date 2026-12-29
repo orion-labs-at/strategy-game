@@ -6,6 +6,9 @@ import { akkord, griffZu, Schreiber, STUECKE, takteImStueck, tonhoehe, wuerfelAb
 import { frequenz, probe, RATE, stuetzton, type Probe } from '../src/klang/proben';
 import { ladeEinstellungen, merkeEinstellungen } from '../src/oberflaeche/einstellungen';
 import { profilVon } from '../src/logik';
+import { fuelle } from '../src/werte/themen';
+import { STAEDTE } from '../src/logik/szenario';
+import { STADTSTILE, STILLISTE } from '../src/werte/innenstadt';
 import { neuesSpiel, type Kernwert, type Spiel } from '../src/schnittstelle';
 
 const NAMEN = Object.keys(STUECKE) as Stueckname[];
@@ -107,6 +110,11 @@ describe('Klangproben', () => {
 
 describe('Was zu hören ist', () => {
   const ruhig = { hunger: 0, kaelte: 0, unruhe: null, zustimmung: 55, wahlIn: 20, frei: false } as const, gut = [{ wert: 'geld', zustand: 'gut' }, { wert: 'stimmung', zustand: 'achtung' }] as const, rot = (wert: Kernwert) => ({ wert, zustand: 'schlecht' }) as const;
+
+  it('lässt eine Innenstadt hören: Stempel bei der Wahl, Bauglocke bei der Fertigstellung', () => {
+    expect(klangZumBefehl('innenstadt', true)).toBe('stempel');
+    for (const s of STILLISTE) for (const { name } of STAEDTE) expect(klangZurMeldung({ nr: 1, monat: 0, text: fuelle(STADTSTILE[s].fertig, { stadt: name }), art: 'gut', staat: 0, feld: -1 }), `${name}, ${s}`).toBe('fertig');
+  });
 
   it('folgt der Lage: ruhig, nachts leiser, angespannt, ernst', () => {
     expect(musikZu(ruhig, gut, 0)).toBe('aufbau');

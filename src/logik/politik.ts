@@ -183,7 +183,7 @@ export function versprechenStand(p: Partie, s: Staat, was: Versprechen): string 
     case 'gueter': return `Heute gibt es ${Math.round(s.politik.gueter * 100)} von 100 gewünschten Gütern. Nötig sind ${Math.round(R.gueter * 100)}.`;
     case 'arbeit': return `Heute sind ${Math.round(Math.max(0, 1 - stellen(p, s.nr) / k) * 100)} von 100 ohne Arbeit. Erlaubt sind ${Math.round(R.ohneArbeit * 100)}.`;
     case 'truemmer': return `Heute liegen noch ${anzahlText(anzahl(p, s.nr, 'ruine'), 'Feld', 'Felder')} da.`;
-    case 'neubau': return `Das sind ${Math.ceil(W.wohnraum / WOHNEN.stufen[0].wohnraum)} neue Notwohnungen, oder weniger, wenn Häuser aufsteigen.`;
+    case 'neubau': return `Das sind ${Math.ceil(W.wohnraum / WOHNEN.stufen[0].wohnraum)} neue Notwohnungen, oder weniger, wenn Häuser aufsteigen oder eine neue Innenstadt fertig wird.`;
     case 'wohnraum': { const ohne = Math.floor(s.bezirke.reduce((n, b) => n + b.suchende, 0)); return `Heute ${ohne === 1 ? 'sucht noch ein Mensch' : `suchen ${ohne} Menschen`} eine Wohnung. Erlaubt sind ${Math.floor(s.einwohner * R.ohneWohnung)}.`; }
   }
 }

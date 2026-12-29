@@ -1,5 +1,6 @@
-import { Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3, type Material } from 'three';
+import { Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, SphereGeometry, Vector3, type Material } from 'three';
 import { WARENLISTE, type GebaeudeAnsicht, type Karte, type TraegerAnsicht, type Uebersicht, type Umzug, type Vereinsart, type Ware } from '../schnittstelle';
+import { fertigerStil } from './bauten';
 import { bein, protestschild, rumpf, warenmodell } from './gebaeudemodelle';
 import { streu, type Relief } from './relief';
 import { infostand, lenkrad, rundschild } from './satiremodelle';
@@ -51,6 +52,9 @@ interface Figur { x: number; y: number; blick: number; hopp?: number; schritt?: 
 interface Schlot { nr: number; x: number; y: number; z: number; /** Fabriken und Loks qualmen, Öfen daheim rauchen dünn. */ stark: boolean }
 interface Wolke { x: number; y: number; z: number; alter: number; dauer: number; drall: number; mass: number; art: 'rauch' | 'staub' }
 const HOECHSTENS_WOLKEN = 700;
+/** Papierschnipsel, wenn eine Innenstadt fertig ist */
+const SCHNIPSEL = ['#c8432f', '#e9b93a', '#f6f0df', '#6f9a4c', '#4f8db0'], JE_FEST = 90;
+interface Schnipsel { x: number; y: number; z: number; alter: number; dauer: number; drall: number; hoch: number; weit: number; farbe: string }
 
 /** So weit hinten auf seinem Feld steht der Stand, davor ist Platz für die Zuhörer. */
 const STANDTIEFE = 0.2;
@@ -130,8 +134,10 @@ export class Leben {
   private readonly stoff: MeshStandardMaterial;
   private readonly rauch: Schwarm;
   private readonly staub: Schwarm;
+  private readonly papier: Schwarm;
   private wolken: Wolke[] = [];
-  private bestand: Map<number, { typ: string; bau: boolean; x: number; y: number }> | null = null;
+  private schnipsel: Schnipsel[] = [];
+  private bestand: Map<number, { typ: string; bau: boolean; stil: string | null; x: number; y: number }> | null = null;
   private readonly naechste = new Map<number, number>();
   private readonly gang = new Map<number, { x: number; y: number; weg: number; blick: number }>();
 
@@ -148,6 +154,7 @@ export class Leben {
     const kugel = new SphereGeometry(0.09, 8, 6), dunst = (farbe: string, dicht: number) => new Schwarm(this.gruppe, kugel, new MeshBasicMaterial({ color: farbe, transparent: true, opacity: dicht, depthWrite: false }), 256, false);
     this.rauch = dunst('#d9d8d2', 0.34);
     this.staub = dunst('#cdb58c', 0.42);
+    this.papier = new Schwarm(this.gruppe, new PlaneGeometry(0.055, 0.08), new MeshBasicMaterial({ side: DoubleSide }), JE_FEST, false);
   }
 
   /** Laternen des Umzugs, die nachts auf den Boden scheinen */
@@ -190,16 +197,40 @@ export class Leben {
     for (const s of alle) s.beende();
     (this.rauch.netz.material as MeshBasicMaterial).color.setStyle('#d9d8d2').multiplyScalar(1 - nacht * 0.72);
     (this.staub.netz.material as MeshBasicMaterial).color.setStyle('#cdb58c').multiplyScalar(1 - nacht * 0.7);
+    (this.papier.netz.material as MeshBasicMaterial).color.setScalar(1 - nacht * 0.55);
     this.rauche(schlote, sekunden, winter, anteil);
   }
 
-  /** Staub, wo Trümmer verschwinden oder ein Haus fertig wird */
-  beobachte(gebaeude: readonly GebaeudeAnsicht[]): void {
-    const jetzt = new Map(gebaeude.map(g => [g.nr, { typ: g.typ as string, bau: !!g.bau, x: g.x, y: g.y }])), vorher = this.bestand;
+  /** Staub, wo Trümmer verschwinden oder ein Haus fertig wird. Bekommt eine Innenstadt ihr Gesicht, staubt es in der ganzen Stadt, und am Markt fliegen Schnipsel. */
+  beobachte(gebaeude: readonly GebaeudeAnsicht[], ruhig: boolean): void {
+    const jetzt = new Map(gebaeude.map(g => [g.nr, { typ: g.typ as string, bau: !!g.bau, stil: fertigerStil(g), x: g.x, y: g.y }])), vorher = this.bestand;
     this.bestand = jetzt;
     if (!vorher) return;
     const wirble = (x: number, y: number, zahl: number) => { for (let i = 0; i < zahl; i++) { const w = i / zahl * 6.28, r = 0.25 + Math.random() * 0.25; this.wolken.push({ x: x + Math.cos(w) * r, y: this.relief.hoehe(x, y) + 0.05, z: y + Math.sin(w) * r, alter: -Math.random() * 0.3, dauer: 1.6 + Math.random(), drall: w, mass: 1.7, art: 'staub' }); } };
-    for (const [nr, a] of vorher) { const b = jetzt.get(nr); if (!b) wirble(a.x, a.y, a.typ === 'ruine' ? 22 : 14); else if (a.bau && !b.bau) wirble(a.x, a.y, 12); }
+    for (const [nr, a] of vorher) { const b = jetzt.get(nr); if (!b) wirble(a.x, a.y, a.typ === 'ruine' ? 22 : 14); else if (a.bau && !b.bau) wirble(a.x, a.y, 12); else if (!a.stil && b.stil && !b.bau) { const markt = a.typ === 'sitz' || a.typ === 'stadtkern'; wirble(a.x, a.y, markt ? 26 : 12); if (markt && !ruhig) this.feiere(a.x, a.y); } }
+  }
+
+  /** Schnipsel über dem Marktplatz. `warte` lässt der Kamera Zeit hinzufahren. */
+  feiere(x: number, y: number, warte = 0): void {
+    const boden = this.relief.hoehe(x, y);
+    for (let i = 0; i < JE_FEST; i++) this.schnipsel.push({ x, y: boden, z: y, alter: -warte - Math.random() * 0.7, dauer: 3 + Math.random() * 1.6, drall: Math.random() * 6.28, hoch: 1.1 + Math.random() * 0.8, weit: 0.25 + Math.random() * 0.75, farbe: SCHNIPSEL[i % SCHNIPSEL.length] });
+  }
+
+  /** Erst hoch, dann taumelnd herunter. In echter Zeit, damit es auch bei vierfachem Tempo und in der Pause zu sehen ist. */
+  streue(sekunden: number): void {
+    this.papier.beginne();
+    if (this.schnipsel.length) {
+      const m = new Matrix4(), q = new Quaternion(), ort = new Vector3(), achse = new Vector3(), ton = new Color(), g = new Vector3();
+      this.schnipsel = this.schnipsel.filter(s => (s.alter += sekunden) < s.dauer);
+      for (const s of this.schnipsel) {
+        if (s.alter < 0) continue;
+        const auf = Math.min(1, s.alter / 0.55), ab = Math.max(0, s.alter - 0.55) / (s.dauer - 0.55), weit = s.weit * (0.55 * (1 - (1 - auf) ** 2) + 0.45 * ab);
+        ort.set(s.x + Math.cos(s.drall) * weit + Math.sin(s.alter * 3 + s.drall) * 0.05 * ab, s.y + 0.25 + s.hoch * (1 - (1 - auf) ** 2) - (s.hoch + 0.2) * ab, s.z + Math.sin(s.drall) * weit);
+        q.setFromAxisAngle(achse.set(Math.cos(s.drall), 0.4, Math.sin(s.drall)).normalize(), s.alter * 5 + s.drall);
+        this.papier.setze(m.compose(ort, q, g.setScalar(Math.min(1, (1 - ab) * 6))), ton.set(s.farbe));
+      }
+    }
+    this.papier.beende();
   }
 
   /** Alle Aufzüge des Bildes. Steht die Uhr, steht jeder still. */

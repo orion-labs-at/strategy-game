@@ -55,20 +55,27 @@ export interface Licht { uNacht: { value: number }; uGross: { value: number } }
 /**
  * Stoff für Modelle aus `Modell`. Fenster und Lampen tragen dort das Merkmal `licht`.
  * Bei Häusern sagt `aHaus.x`, wie viele Fenster hell sind, und bei Baustellen `aHaus.y`, bis zu welcher Höhe gebaut ist.
+ * `kernbau` ist die Innenstadt im Bau: ein Wahrzeichen, bei dem `aHaus.y` der Baufortschritt ist. Jeder Punkt weiß mit `reife`, ab wann er zu sehen ist.
  */
-export function leuchtstoff(licht: Licht, art: 'haus' | 'wahrzeichen' | 'baustelle' | 'fahrzeug'): MeshStandardMaterial {
-  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.02 });
-  m.defines = { ...m.defines, ...(art !== 'fahrzeug' && { HAUS: '' }), ...(art === 'baustelle' && { BAUSTELLE: '' }), ...(art === 'wahrzeichen' && { WAHRZEICHEN: '' }) };
+export function leuchtstoff(licht: Licht, art: 'haus' | 'wahrzeichen' | 'baustelle' | 'kernbau' | 'fahrzeug'): MeshStandardMaterial {
+  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.02 }), kern = art === 'kernbau';
+  m.defines = { ...m.defines, ...(art !== 'fahrzeug' && { HAUS: '' }), ...((kern || art === 'baustelle') && { BAUSTELLE: '' }), ...((kern || art === 'wahrzeichen') && { WAHRZEICHEN: '' }), ...(kern && { REIFE: '' }) };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, licht);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       uniform float uGross; attribute float licht; varying float vLicht; varying float vAn; varying vec2 vBau;
       #ifdef HAUS
         attribute vec2 aHaus;
+      #endif
+      #ifdef REIFE
+        attribute float reife;
       #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
       vLicht = licht; vAn = 1.0; vBau = vec2(0.0);
       #ifdef HAUS
         vAn = aHaus.x; vBau = vec2(position.y, aHaus.y);
+      #endif
+      #ifdef REIFE
+        vBau.x = reife;
       #endif
       #ifdef WAHRZEICHEN
         transformed *= uGross;
@@ -99,12 +106,14 @@ export function wahrzeichenschatten(licht: Licht): MeshDepthMaterial {
   return m;
 }
 
-/** Schatten einer Baustelle: nur so hoch, wie schon gebaut ist */
-export function baustellenschatten(): MeshDepthMaterial {
+/** Schatten einer Baustelle: nur so hoch, wie schon gebaut ist. Mit `licht` der einer Innenstadt im Bau */
+export function baustellenschatten(licht?: Licht): MeshDepthMaterial {
   const m = new MeshDepthMaterial();
-  m.customProgramCacheKey = () => 'baustellenschatten';
+  m.customProgramCacheKey = () => licht ? 'kernbauschatten' : 'baustellenschatten';
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aHaus; varying vec2 vBau;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBau = vec2(position.y, aHaus.y);');
+    if (licht) Object.assign(s.uniforms, licht);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec2 aHaus; varying vec2 vBau; ${licht ? 'uniform float uGross; attribute float reife;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvBau = vec2(${licht ? 'reife' : 'position.y'}, aHaus.y); ${licht ? 'transformed *= uGross;' : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBau;').replace('#include <map_fragment>', '#include <map_fragment>\nif (vBau.x > vBau.y) discard;');
   };
   return m;

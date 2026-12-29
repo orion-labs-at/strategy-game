@@ -1,9 +1,9 @@
-import { auto, baum, BETON, DACH, fahne, GLAS, HOLZ, HOLZ_DUNKEL, KUPFER, laterne, LICHT, marktstand, PFLASTER, PUTZ, RUSS, SCHIEFER, STAHL, TUER, WEISS, zaun, ZIEGEL, type P } from './bauteile';
+import { auto, baum, BETON, DACH, fahne, GLAS, HOLZ, HOLZ_DUNKEL, KUPFER, LICHT, PUTZ, RUSS, SCHIEFER, STAHL, TUER, WEISS, zaun, ZIEGEL, type P } from './bauteile';
 import { ton } from './farben';
 import type { Bauwerk } from './gebaeudemodelle';
 import type { Modell } from './modell';
 
-/* Alles, was zu einer Stadt gehört: Regierungssitz, Rathaus und Kirche, Trümmer und Wohnhäuser. Eingang zeigt nach +z. */
+/* Was zu einer Stadt gehört: Regierungssitz, Rathaus und Kirche, Trümmer und Wohnhäuser. Eingang zeigt nach +z. Den Kern setzt `stilmodelle.ts` daraus zusammen. */
 
 type Teile = Bauwerk['teile'];
 export const mensch = (m: Modell, x: number, z: number, farbe: string): void => { m.quader(x, 0.02, z, 0.026, 0.062, 0.02, farbe).quader(x, 0.082, z, 0.018, 0.02, 0.018, '#dfae86').quader(x, 0.1, z, 0.024, 0.006, 0.024, '#4a4338'); };
@@ -35,7 +35,7 @@ export function bundeshaus(m: Modell, teile: Teile, farbe: string): void {
 }
 
 /** Rathaus mit Uhrturm. `haube` ist das Dach des Turms. */
-function rathaus(m: Modell, wand: string, dach: string, haube: 'helm' | 'zwiebel' | 'zinnen', turm: number): void {
+export function rathaus(m: Modell, wand: string, dach: string, haube: 'helm' | 'zwiebel' | 'zinnen', turm: number): void {
   const stein = '#cbb998', x0 = -0.2, z0 = -0.26;
   m.quader(x0, 0.02, z0, 0.52, 0.31, 0.27, wand).quader(x0, 0.02, z0, 0.535, 0.035, 0.285, stein).quader(x0, 0.165, z0, 0.53, 0.012, 0.28, stein);
   m.satteldach(x0, 0.33, z0, 0.52, 0.23, 0.27, dach, wand, 0.025);
@@ -54,7 +54,7 @@ function rathaus(m: Modell, wand: string, dach: string, haube: 'helm' | 'zwiebel
 }
 
 /** Kirche an der rechten Seite des Markts. Köln und München bekommen zwei Türme, der Norden ein grünes Kupferdach. */
-function kirche(m: Modell, stil: number): void {
+export function kirche(m: Modell, stil: number): void {
   const wand = ['#d9c39a', '#827c70', '#b2553c', '#a9563e', '#c9a97c'][stil], dach = [DACH, '#59655f', '#a8452f', KUPFER, '#94452f'][stil], hoch = stil === 1 ? 0.36 : 0.26, x = 0.29;
   m.bei(x, 0, -0.18, Math.PI / 2, () => m.quader(0, 0.02, 0, 0.46, hoch, 0.21, wand).satteldach(0, 0.02 + hoch, 0, 0.46, stil === 1 ? 0.2 : 0.19, 0.21, dach, wand, 0.018));
   for (let i = 0; i < 5; i++) { const z = -0.37 + i * 0.085; m.quader(x + 0.115, 0.02, z - 0.04, 0.03, hoch * 0.86, 0.018, ton(wand, 0.12)).quader(x - 0.115, 0.02, z - 0.04, 0.03, hoch * 0.86, 0.018, ton(wand, 0.12)); }
@@ -82,27 +82,6 @@ function kirche(m: Modell, stil: number): void {
     m.helm(x, 0.6, 0.08, 0.17, 0.42, stil === 4 ? '#94452f' : SCHIEFER).rohr(x, 1.0, 0.08, 0.005, 0.004, 0.08, '#e6b93a', 4).quader(x, 1.045, 0.08, 0.04, 0.008, 0.006, '#e6b93a');
     m.quader(x, 0.02, 0.162, 0.075, 0.14, 0.01, TUER).fenster(0, 0.16, x, x, 1, 0.24, 0.05, 0.1, LICHT, '');
   }
-}
-
-/** Mitte einer Stadt: Rathaus, Kirche und Wochenmarkt. Varianten: 0 schlicht, 1 Köln, 2 München, 3 Norden, 4 Franken */
-export const STADTKERNE = 5;
-export function stadtkern(m: Modell, variante: number): void {
-  m.quader(0, -0.3, 0, 0.98, 0.32, 0.98, PFLASTER);
-  for (let i = 0; i < 5; i++) m.quader(0, 0.02, 0.02 + i * 0.11, 0.96, 0.002, 0.012, '#aa9f86');
-  const [wand, dach, haube, turm] = ([['#ecdcb6', '#a4452f', 'helm', 0.78], ['#e2d5bb', '#5a5f60', 'zinnen', 0.62], ['#d8cdb8', '#8d4a36', 'zwiebel', 0.8], ['#b5644a', KUPFER, 'helm', 0.84], ['#e8d2a6', '#a8452f', 'zinnen', 0.72]] as const)[variante];
-  rathaus(m, wand, dach, haube, turm);
-  kirche(m, variante);
-  // Bürgerhäuser an der linken Seite, Giebel zum Markt
-  for (const [i, f, d] of [[0, '#d99a6a', '#8f3f2b'], [1, '#c9d0b4', '#7a3f30'], [2, '#e6cf9c', '#9b4630']] as const) {
-    const z = 0.08 + i * 0.135;
-    m.quader(-0.4, 0.02, z, 0.15, 0.24 + (i % 2) * 0.03, 0.125, f).satteldach(-0.4, 0.26 + (i % 2) * 0.03, z, 0.15, 0.11, 0.125, d, f, 0.012);
-    m.quader(-0.323, 0.02, z - 0.02, 0.008, 0.09, 0.036, TUER).fenster(1, -0.325, -z - 0.03, -z + 0.03, 2, 0.15, 0.03, 0.05, LICHT).fenster(1, -0.325, -z - 0.032, -z - 0.032, 1, 0.04, 0.034, 0.05, LICHT);
-  }
-  marktstand(m, -0.13, 0.14, 0.2, '#b4482f', '#7f9f3f'); marktstand(m, 0.1, 0.19, -0.25, '#3f6f8f', '#b4482f'); marktstand(m, -0.14, 0.37, Math.PI + 0.15, '#4f8577', '#c98a55'); marktstand(m, 0.12, 0.41, Math.PI - 0.1, '#d08a2e', '#8fa548');
-  // Brunnen
-  m.rohr(0.31, 0.02, 0.32, 0.085, 0.085, 0.045, '#a59c88', 10, '#7fb0b4').rohr(0.31, 0.06, 0.32, 0.018, 0.014, 0.1, '#a59c88', 6).rohr(0.31, 0.15, 0.32, 0.036, 0.03, 0.014, '#8d8573', 8, '#7fb0b4');
-  laterne(m, 0.0, 0.29); laterne(m, 0.44, 0.2); laterne(m, -0.28, 0.46);
-  for (const [x, z, f] of [[-0.05, 0.24, '#7a4c33'], [-0.21, 0.24, '#5b6f7a'], [0.02, 0.35, '#94452f'], [0.2, 0.29, '#6f7a52'], [0.22, 0.44, '#8f5c3a'], [-0.02, 0.46, '#4a4f52']] as const) mensch(m, x, z, f);
 }
 
 /** Trümmer: 0 ausgebrannte Fassade, 1 Schutthaufen mit Lorenbahn, 2 halbes Haus */

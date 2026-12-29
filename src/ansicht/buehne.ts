@@ -2,7 +2,7 @@ import {
   AdditiveBlending, Color, CustomToneMapping, DirectionalLight, DoubleSide, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
   ShaderMaterial, SRGBColorSpace, Vector2, WebGLRenderer,
 } from 'three';
-import type { Bauprobe, GebaeudeTyp, Karte, Schauplatz, Schnapslage, Schnapsort, Uebersicht, Umzug } from '../schnittstelle';
+import { STILLISTE, type Bauprobe, type GebaeudeTyp, type Karte, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtstil, type Uebersicht, type Umzug } from '../schnittstelle';
 import { Bauten } from './bauten';
 import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
@@ -16,6 +16,7 @@ import { Natur } from './natur';
 import { Relief } from './relief';
 import { Schilder, type Kasten, type Schild } from './schilder';
 import { Schnapsbilder } from './schnapsbilder';
+import { studio } from './stadtfoto';
 import { Verkehr } from './verkehr';
 
 export interface Auftrag {
@@ -114,11 +115,12 @@ export class Buehne {
   /** Neue oder geladene Partie: Landschaft von Grund auf neu bauen. */
   private baueWelt(karte: Karte, farbe: string): void {
     this.boden?.gibFrei();
+    this.bauten?.gibFrei();
     this.fundstuecke?.gibFrei();
     this.schnaps?.gibFrei();
     if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe]) {
       this.szene.remove(g);
-      g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); });
+      g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); if (o instanceof InstancedMesh) o.dispose(); });
     }
     this.gelaende = karte.gelaende;
     this.kartenstand = -1;
@@ -177,18 +179,19 @@ export class Buehne {
     this.verkehr.zeichne(lage, a.spielsekunden, leben);
     const weicht = (f: number): boolean => a.bauTyp ? f === a.schwebt || a.plaetze.includes(f) : this.schnaps.moment && this.schnaps.auf(f) !== null;
     this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1, weicht });
-    this.leben.beobachte(lage.gebaeude);
+    this.leben.beobachte(lage.gebaeude, !!this.ruhig?.matches);
+    this.leben.streue(a.sekunden);
     const zuege = aufzuege(lage, karte, umzug, leben, weicht);
     this.demonstranten = zuege.find(z => z.form === 'menge')?.zahl ?? 0;
     this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, zuege, a.uhr, tag.nacht, leben);
     this.schnaps.zeichne({
-      schnaps: a.schnaps, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
+      schnaps: a.schnaps, zwergstadt: a.schnaps?.zwerg ? lage.gebaeude.find(g => g.feld === a.schnaps!.zwerg!.feld)?.stil : null, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
       bauplaetze: a.bauTyp ? a.plaetze : [], eier: this.eier, frei: a.freieSicht !== false && !a.bauTyp && !stimmung, zuSehen: this.imBild,
     });
     this.leuchte(tag.nacht);
 
     const n = karte.breite, geht = !a.probe?.grund;
-    this.bauten.zeigeVorschau(a.bauTyp && a.schwebt >= 0 ? a.bauTyp : null, a.schwebt % n, Math.floor(a.schwebt / n), a.probe?.pfad ?? null, geht, karte);
+    this.bauten.zeigeVorschau(a.bauTyp && a.schwebt >= 0 ? a.bauTyp : null, a.schwebt % n, Math.floor(a.schwebt / n), a.probe?.pfad ?? null, geht, karte, a.probe?.stil ?? null);
     this.boden.markiere(this.marken(a), !!a.bauTyp);
     this.beleuchte(tag);
     this.maler.render(this.szene, this.kamera.auge);
@@ -198,6 +201,9 @@ export class Buehne {
 
   /** Liegt der Ort gut im Bild und groß genug, dass sich das Hinschauen lohnt? */
   private readonly imBild = (x: number, hoehe: number, y: number): boolean => { const k = this.kamera, p = k.aufSchirm(x, hoehe, y); return p.vorn && k.massstab > 14 && p.x > k.breite * 0.06 && p.x < k.breite * 0.94 && p.y > k.hoehe * 0.2 && p.y < k.hoehe * 0.9; };
+
+  /** Schnipsel über einer Stadt, die gerade fertig geworden ist */
+  feiere(x: number, y: number, warte: number): void { if (!this.ruhig?.matches) this.leben.feiere(x, y, warte); }
 
   /** Die Mondrakete startet gerade vor den Augen des Spielers. */
   get startLaeuft(): boolean { return !!this.schnaps?.moment; }
@@ -319,29 +325,20 @@ export class Buehne {
 const GROESSE = new Vector2(), INSEL = new Matrix4();
 
 /** Name eines Bildes: der Typ, bei Wohnhäusern der höheren Stufen mit Zahl, etwa `wohnhaus:3` */
-export type Bildname = GebaeudeTyp | `wohnhaus:${number}`;
-/** Lässt sich wie eine Karte nach Typen lesen und kennt dazu die Bilder der Wohnstufen. */
+export type Bildname = GebaeudeTyp | `wohnhaus:${number}` | `stadtkern:${Stadtstil}` | `wohnhaus:${number}:${Stadtstil}`;
+/** Lässt sich wie eine Karte nach Typen lesen und kennt dazu die Bilder der Wohnstufen und der beiden Stadtbilder. */
 export type Bilder = Map<GebaeudeTyp, HTMLCanvasElement> & { get(name: Bildname): HTMLCanvasElement | undefined };
 const BILDART: Partial<Record<GebaeudeTyp, Bauart>> = { sitz: { stufe: 1, variante: 1 }, ruine: { stufe: 1, variante: 2 } };
 
-/** Kleine Bilder der 3D-Modelle fürs Baumenü. Werden einmal beim Start aufgenommen. Zu `wohnhaus` gibt es auch die Bilder der Stufen 2 und 3. */
+/** Kleine Bilder der 3D-Modelle für Baumenü und Auskunft. Werden einmal beim Start aufgenommen. Von `wohnhaus` gibt es jede Stufe, auch im alten und neuen Stil, ebenso von `stadtkern`. */
 export function fotografiere(typen: readonly GebaeudeTyp[], farbe: string, breite: number, hoehe: number): Bilder {
-  stimmeFarbenAb();
-  const maler = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), szene = new Scene(), bilder = new Map<Bildname, HTMLCanvasElement>();
-  maler.setSize(breite, hoehe);
-  maler.outputColorSpace = SRGBColorSpace;
-  maler.toneMapping = CustomToneMapping;
-  maler.toneMappingExposure = 1.08;
-  maler.shadowMap.enabled = true;
-  const sonne = new DirectionalLight(TAGLICHT, 3.4);
-  sonne.position.set(-3, 5, 2);
-  sonne.castShadow = true;
-  Object.assign(sonne.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: 1, far: 12 });
-  sonne.shadow.bias = -0.002;
-  szene.add(sonne, new HemisphereLight('#dcebf2', '#8a7c58', 1.7));
-  const bauten = new Bauten({ hoehe: () => 0 } as unknown as Relief, farbe), kamera = new PerspectiveCamera(20, breite / hoehe, 0.5, 20);
+  const { szene, bauten, knipse, ende } = studio(farbe, TAGLICHT, breite, hoehe), kamera = new PerspectiveCamera(20, breite / hoehe, 0.5, 20), bilder = new Map<Bildname, HTMLCanvasElement>();
   const liste: [Bildname, GebaeudeTyp, Bauart][] = typen.map(t => [t, t, BILDART[t] ?? { stufe: 1, variante: 0 }]);
   if (typen.includes('wohnhaus')) liste.push(['wohnhaus:2', 'wohnhaus', { stufe: 2, variante: 0 }], ['wohnhaus:3', 'wohnhaus', { stufe: 3, variante: 0 }]);
+  if (typen.includes('stadtkern')) for (const stil of STILLISTE) {
+    liste.push([`stadtkern:${stil}`, 'stadtkern', { stufe: 1, variante: 0, stil }]);
+    for (const stufe of [1, 2, 3]) liste.push([`wohnhaus:${stufe}:${stil}`, 'wohnhaus', { stufe, variante: 0, stil }]);
+  }
   for (const [name, typ, art] of liste) {
     const form = bauten.form(typ, art), haus = new Mesh(form.netz, bauten.stoff), h = Math.min(1.7, form.hoehe);
     haus.castShadow = haus.receiveShadow = true;
@@ -350,14 +347,9 @@ export function fotografiere(typen: readonly GebaeudeTyp[], farbe: string, breit
     kamera.position.set(2.05, 1.95 + h * 0.3, 2.55);
     kamera.position.multiplyScalar(0.8 + h * 0.36);
     kamera.lookAt(0, h * 0.44 - 0.04, 0);
-    maler.render(szene, kamera);
-    const l = document.createElement('canvas');
-    l.width = breite; l.height = hoehe;
-    l.getContext('2d')!.drawImage(maler.domElement, 0, 0);
-    bilder.set(name, l);
+    bilder.set(name, knipse(kamera));
     szene.remove(haus, ...teile);
   }
-  maler.dispose();
-  maler.forceContextLoss();
+  ende();
   return bilder as unknown as Bilder;
 }

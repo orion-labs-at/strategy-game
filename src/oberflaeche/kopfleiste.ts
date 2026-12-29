@@ -121,7 +121,7 @@ export class Kopfleiste {
     this.zeigeWaren();
     const wahl = s.umsturzIn !== null ? s.umsturzIn < 1 ? 'Umsturz diesen Monat!' : `Umsturz in ${s.umsturzIn} ${s.umsturzIn === 1 ? 'Monat' : 'Monaten'}!` : s.unruhe === 'streik' ? 'Es wird gestreikt!' : s.unruhe === 'streikDroht' ? 'Streik droht' : s.frei ? 'Freies Spiel' : s.wahlIn === 0 ? 'Wahl diesen Monat' : s.wahlIn === 1 ? 'Wahl in 1 Monat' : `Wahl in ${s.wahlIn} Monaten`;
     setze(this.wahl, wahl);
-    const n = leitstand.offeneFragen().length;
+    const n = leitstand.offeneFragen().filter(leitstand.akte.meldetSich).length;
     this.offen.hidden = !n;
     if (n) { setze(this.offen, String(n)); this.offen.title = n === 1 ? 'Eine Entscheidung wartet' : `${n} Entscheidungen warten`; }
     const art = s.unruhe || s.umsturzIn !== null ? 'schlecht' : !s.frei && s.wahlIn <= 6 ? 'achtung' : '';

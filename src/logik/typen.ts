@@ -6,6 +6,7 @@ import type { Ausgabenart, Steuer } from '../werte/steuern';
 import type { Rekord } from '../werte/bots';
 import type { Ereignisart, Lagewert } from '../werte/ereignisse';
 import type { Figur } from '../werte/figuren';
+import type { Stadtstil } from '../werte/innenstadt';
 import type { Vereinsart } from '../werte/scherz';
 import type { Schnapsidee } from '../werte/schnapsideen';
 import type { Briefart } from '../werte/leserbriefe';
@@ -395,6 +396,8 @@ export interface Gebaeude {
   stufe?: number;
   /** Nur Wohnhäuser: Über 0 gute Monate in Folge, unter 0 schlechte */
   guete?: number;
+  /** Nur Regierungssitz und Rathäuser in `land`: alt oder neu aufgebaut. Fehlt, bis entschieden ist. `seit` und `bis` sind Monate. */
+  innenstadt?: { stil: Stadtstil; seit: number; bis: number; fertig: boolean };
 }
 
 export interface Baustelle {
@@ -472,6 +475,8 @@ export type Aktion =
   /** Antwortet auf den offenen Leserbrief. null legt ihn weg. */
   | { art: 'leserbrief'; antwort: number | null }
   /** Erlässt eine Schnapsidee. Nur in `land` */
-  | { art: 'schnapsidee'; was: Schnapsidee };
+  | { art: 'schnapsidee'; was: Schnapsidee }
+  /** Nur in `land`, einmal je Stadt und für immer */
+  | { art: 'innenstadt'; stadt: string; stil: Stadtstil };
 
 export type Ergebnis = { ok: true } | { ok: false; grund: string };

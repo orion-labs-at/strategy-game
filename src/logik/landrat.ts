@@ -1,7 +1,8 @@
 import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { GRUNDPREIS, WELTMARKT } from '../werte/handel';
-import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, URSACHEN, VERSPRECHEN, type Stufe, type Versprechen } from '../werte/politik';
+import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, URSACHEN, VERSPRECHEN, WAHLVERSPRECHEN, type Stufe, type Versprechen } from '../werte/politik';
 import { LANDRAT as R } from '../werte/rat';
+import { innenstadtpreis } from '../werte/innenstadt';
 import { AMPEL, WEIT } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { SPIELER } from '../werte/staaten';
@@ -15,7 +16,8 @@ import { besterPlatz, imBau } from './bauplatz';
 import { bezirkslage, bezirkVon } from './bezirke';
 import { klemme, umkreis } from './felder';
 import { saldo, steuerfolgen, steuerProblem } from './haushalt';
-import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon } from './kennzahlen';
+import { innenstadtBauten, innenstadtraumBis } from './innenstadt';
+import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon, wohnraum } from './kennzahlen';
 import { haltungen, istErfuellt, noetig } from './politik';
 import { handelsrat, lagebild, type Lagebild, type Problemfeld, type Vorschlag } from './rat';
 import { landesanteil, landesgruende } from './stimmung';
@@ -37,7 +39,7 @@ const gross = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 /** Woran etwas hängt: Fehlt Mehl oder Getreide, geht es um Nahrung, fehlt Erz, um Güter. Zwei Vorschläge zum selben Problem legt sie nie zugleich vor. */
 const KETTENGLIED: Partial<Record<Ware, Problemfeld>> = { mehl: 'nahrung', getreide: 'nahrung', vieh: 'nahrung', erz: 'gueter', stahl: 'gueter' };
 
-interface Ort { name: string; im: string; leute: number; /** Anteil am ganzen Volk */ gewicht: number; ohneDach: number; kraefte: number; stellen: number; arbeiter: number }
+interface Ort { name: string; im: string; leute: number; /** Anteil am ganzen Volk */ gewicht: number; ohneDach: number; /** Ein Teil davon zieht bald in eine neue Innenstadt und ist oben schon abgezogen */ neubau: boolean; kraefte: number; stellen: number; arbeiter: number }
 
 interface Blick {
   p: Partie; s: Staat; l: Lagebild; orte: Ort[]; m: number; liste: Vorschlag[]; ruinen: number;
@@ -48,10 +50,10 @@ interface Blick {
 }
 
 export function landrat(p: Partie): Vorschlag[] {
-  const s = p.staaten[SPIELER], bald = imBau(p, SPIELER), alle = Math.max(1, s.einwohner);
+  const s = p.staaten[SPIELER], bald = imBau(p, SPIELER), alle = Math.max(1, s.einwohner), neu = innenstadtBauten(p).filter(x => innenstadtpreis(x.stadt, x.stil).wohnraum).map(x => bezirkVon(p, x.feld));
   const orte = bezirkslage(p, SPIELER).map((b, i): Ort => {
     const x = s.bezirke[i];
-    return { name: x.name, im: imBezirk(x.name), leute: Math.max(1, x.einwohner), gewicht: x.einwohner / alle, ohneDach: Math.max(0, x.suchende - bald[i].wohnraum), kraefte: b.kraefte, stellen: b.stellen + bald[i].stellen, arbeiter: x.anteile.arbeiter };
+    return { name: x.name, im: imBezirk(x.name), leute: Math.max(1, x.einwohner), gewicht: x.einwohner / alle, ohneDach: Math.max(0, x.suchende - bald[i].wohnraum), neubau: neu.includes(i), kraefte: b.kraefte, stellen: b.stellen + bald[i].stellen, arbeiter: x.anteile.arbeiter };
   });
   const v = vorschau(p, SPIELER), m = monat(p);
   const b: Blick = { p, s, l: lagebild(p, SPIELER), orte, m, liste: [], ruinen: anzahl(p, SPIELER, 'ruine'), v, eigen: vorschau(p, SPIELER, false), not: vorratslage(p, s, v), strom: strom(p, SPIELER), wahl: p.frei ? 99 : s.politik.wahl - m };
@@ -84,6 +86,8 @@ const WORTHILFE: Partial<Record<Versprechen, (v: Vorschlag) => boolean>> = {
 function halteWort({ p, s, m, liste }: Blick): void {
   const w = s.politik.versprechen, passt = w && WORTHILFE[w.was];
   if (!w || !passt || istErfuellt(p, s, w.was)) return;
+  // Wird genug neue Innenstadt rechtzeitig fertig, ist das Wort so gut wie gehalten.
+  if (w.was === 'neubau' && wohnraum(p, SPIELER) + innenstadtraumBis(p, w.bis) - w.stand >= WAHLVERSPRECHEN.wohnraum) return;
   const [v] = liste.filter(passt).sort((x, y) => Number(y.dringend) - Number(x.dringend) || y.wert - x.wert), rest = w.bis - m;
   if (!v) return;
   v.vorn = true;
@@ -192,6 +196,13 @@ const laden = (s: Staat): string => {
   return `${da} ${naechste === 1 ? `${ab} werden aus Notwohnungen Siedlungshäuser.` : `${ab} werden aus Siedlungshäusern gute Wohnhäuser.`}`;
 };
 
+/** Wer in eine Innenstadt zieht, die noch entsteht, zählt hier nicht mehr. Dann muss es dabeistehen, denn der Bezirk zeigt ihn weiter als suchend. */
+const wohnungssatz = (o: Ort): string => {
+  const n = Math.floor(o.ohneDach);
+  if (!o.neubau) return `${gross(o.im)} ${n === 1 ? 'sucht ein Mensch' : `suchen ${n} Menschen`} eine Wohnung.`;
+  return n ? `${gross(o.im)} ${n === 1 ? 'bleibt ein Mensch' : `bleiben ${n} Menschen`} ohne Wohnung, auch wenn die neue Innenstadt fertig ist.` : `${gross(o.im)} reicht die neue Innenstadt für alle, die suchen. Mehr Wohnraum schadet nicht.`;
+};
+
 function baue(b: Blick): void {
   const { p, s, l, strom: jetzt } = b, tempo = tempoVon(p, SPIELER), netz = stromzustand(jetzt), brot = b.eigen.reicht.nahrung;
   for (const typ of TYPEN) {
@@ -204,7 +215,7 @@ function baue(b: Blick): void {
       const sofort = Math.min(U.wohnungsnotHoechstens, vorher * U.wohnungsnot) - Math.min(U.wohnungsnotHoechstens, nachher * U.wohnungsnot), punkte = Math.max(sofort, (vorher - nachher) * U.wohnungsnot * R.trotzdem) * o.arbeiter + 1.5;
       // Neue Mieter wollen essen. Wo das Brot schon knapp ist, warten neue Häuser.
       const satt = brot <= R.brotNot ? 0.2 : brot <= R.brotSorge ? 0.5 : 1;
-      nimm(b, 'wohnen', aktion, punkte * o.gewicht * R.punkt * satt * (o.ohneDach > 5 ? 1 : 0.3), text, `${gross(o.im)} ${Math.floor(o.ohneDach) === 1 ? 'sucht ein Mensch' : `suchen ${Math.floor(o.ohneDach)} Menschen`} eine Wohnung.`, false, kosten, geld);
+      nimm(b, 'wohnen', aktion, punkte * o.gewicht * R.punkt * satt * (o.ohneDach > 5 ? 1 : 0.3), text, wohnungssatz(o), false, kosten, geld);
       continue;
     }
     // Ein Betrieb ohne Arbeiter zieht nur Leute von den anderen ab.

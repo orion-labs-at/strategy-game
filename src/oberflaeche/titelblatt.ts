@@ -25,6 +25,8 @@ export class Titelblatt {
   aktualisiere(): void {
     const { leitstand } = this, { lage } = leitstand, jetzt = performance.now();
     if (!this.kasten.hidden && !this.haelt && (jetzt > this.bis || leitstand.verdeckt)) this.lege();
+    // Erst die Ansichtskarte, dann die Zeitung. Beide liegen am selben Platz.
+    if (leitstand.post.liegt) { this.bis = Math.max(this.bis, jetzt + DAUER / 2); return; }
     if (leitstand.menue.offen || leitstand.ende.offen || !this.neu(lage.startwert !== this.startwert)) return;
     const { zeitung } = leitstand.spiel.politik(), [a] = zeitung, nr = a?.nr ?? 0;
     // Nach dem Laden oder in einer neuen Partie sind alte Ausgaben keine Neuigkeit.

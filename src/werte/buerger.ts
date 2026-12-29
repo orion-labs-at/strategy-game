@@ -115,6 +115,7 @@ export const MEINUNGEN: Record<Thema, { gut?: readonly string[]; schlecht?: read
     gut: ['„{name}“, darüber redet hier jeder, und zwar gut.', 'Ich sage nur: „{name}“. Das vergesse ich dir nicht.', 'Seit „{name}“ grüßt sogar mein Nachbar wieder, wenn dein Name fällt.'],
     schlecht: ['„{name}“, das nimmt man dir hier übel.', 'Frag mich nicht nach dem Wetter. Frag mich nach „{name}“.', 'Über „{name}“ rede ich nur, wenn die Kinder im Bett sind.'],
   },
+  innenstadt: { gut: ['Am Markt bleibe ich jetzt wieder stehen.', 'Der Platz gefällt mir. Das sage ich selten.', 'Meine Schwiegermutter findet die Innenstadt schön. Ich auch. Das gab es noch nie.'] },
 };
 
 /** So viele der stärksten Gründe kommen für eine Meinung in Frage */

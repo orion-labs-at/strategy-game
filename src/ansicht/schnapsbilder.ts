@@ -1,8 +1,8 @@
 import {
   AdditiveBlending, Color, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, RingGeometry, SphereGeometry, Vector3, type Material,
 } from 'three';
-import { GELAENDE, ROHSTOFF, type Karte, type Schauplatz, type Schnapslage, type Schnapsort } from '../schnittstelle';
-import { STADTBILD } from './bauten';
+import { GELAENDE, ROHSTOFF, type Karte, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtgesicht } from '../schnittstelle';
+import { kernart } from './bauten';
 import type { Punkt } from './kamera';
 import { Schwarm } from './leben';
 import { leuchtstoff, type Licht } from './licht';
@@ -15,6 +15,8 @@ import { angler, aufstockung, ausflugsboot, blechtonne, blinkstern, festzelt, KR
 
 export interface Schnapsauftrag {
   schnaps: Schnapslage | undefined;
+  /** Gesicht der Stadt, in der der Riesenzwerg steht */
+  zwergstadt?: Stadtgesicht | null;
   karte: Karte;
   /** Nummer des eigenen Staates */
   staat: number;
@@ -105,7 +107,7 @@ export class Schnapsbilder {
   readonly gruppe = new Group();
   private readonly stoff: Material;
   private zelte: Zelt[] = [];
-  private zwerg: { feld: number; auftritt: Auftritt; stock: Mesh | null } | null = null;
+  private zwerg: { feld: number; auftritt: Auftritt; netze: Mesh[]; stand: string } | null = null;
   private platz: { feld: number; auftritt: Auftritt; vorher: Mesh; nachher: Mesh } | null = null;
   private rakete: Fluggeraet | null = null;
   private zweite: Fluggeraet | null = null;
@@ -216,17 +218,26 @@ export class Schnapsbilder {
     if (z && this.zwerg && this.zwerg.feld !== z.feld) { this.zwerg.auftritt.raeume(); this.zwerg = null; }
     if (z && !this.zwerg) {
       const auftritt = new Auftritt(this.gruppe);
-      this.netz(riesenzwerg(), auftritt.gruppe);
       this.stelle(auftritt, z.feld, a.karte.breite);
-      this.zwerg = { feld: z.feld, auftritt, stock: null };
+      this.zwerg = { feld: z.feld, auftritt, netze: [], stand: '' };
     }
     const w = this.zwerg;
     if (!w) return;
-    if (z?.rathausHoeher && !w.stock) w.stock = this.netz(aufstockung(a.karte.staedte.find(s => s.feld === z.feld)?.sitz ? -1 : STADTBILD[z.stadt] ?? 0), w.auftritt.gruppe);
+    if (z) this.stelleZwerg(w, z, a);
     // Er wächst beim Herauszoomen mit dem Rathaus, sonst wäre er von weitem nicht mehr der Größte.
     w.auftritt.folge(!!z, a.sekunden, this.erst || a.ruhig, this.licht.uGross.value);
     if (z) this.orte.set(z.feld, 'zwerg');
     else if (!w.auftritt.sichtbar) { w.auftritt.raeume(); this.zwerg = null; }
+  }
+
+  /** Zwerg und aufgestocktes Rathaus passen zum Gesicht der Stadt. Entsteht sie gerade neu, ist das alte Rathaus schon weg und das neue noch nicht hoch genug. */
+  private stelleZwerg(w: NonNullable<typeof this.zwerg>, z: NonNullable<Schnapslage['zwerg']>, a: Schnapsauftrag): void {
+    const sitz = !!a.karte.staedte.find(s => s.feld === z.feld)?.sitz, { art, bau } = a.zwergstadt ?? { art: 'offen', bau: null }, neu = !sitz && art === 'neu', hoch = z.rathausHoeher && !(neu && bau !== null), stand = `${neu}:${hoch}`;
+    if (stand === w.stand) return;
+    w.stand = stand;
+    for (const n of w.netze) { n.geometry.dispose(); n.removeFromParent(); }
+    const k = kernart(z.stadt, art);
+    w.netze = [riesenzwerg(neu), ...hoch ? [aufstockung(sitz ? -1 : k.variante, neu ? k.hoch ? 'hochhaus' : 'stadthaus' : null)] : []].map(m => this.netz(m, w.auftritt.gruppe));
   }
 
   /* ---------- Mondrakete ---------- */

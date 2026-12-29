@@ -6,13 +6,14 @@ import { istFrau } from '../src/oberflaeche/portraet';
 import { freierEigener, hebeAuf, platzzustand, PLAETZE, rettung, speichere, type Ablage } from '../src/oberflaeche/speicher';
 import { akteZu } from '../src/oberflaeche/zeitleiste';
 import type { Buero } from '../src/oberflaeche/buero/blatt';
-import { draengendster } from '../src/oberflaeche/buero/drang';
+import { draengendster, wartend } from '../src/oberflaeche/buero/drang';
 import { vorschau } from '../src/oberflaeche/buero/folgen';
 import { Presse } from '../src/oberflaeche/buero/presse';
-import { auffaellig } from '../src/oberflaeche/buero/schreibtisch';
+import { auffaellig, unterlage } from '../src/oberflaeche/buero/schreibtisch';
 import { Tendenz, type Bezirksstand } from '../src/oberflaeche/buero/tendenz';
 import { neuesSpiel, type Entscheidung, type GebaeudeTyp, type Termin } from '../src/schnittstelle';
 import { BERUFE } from '../src/werte/buerger';
+import { INNENSTAEDTE } from '../src/werte/innenstadt';
 
 const GRUPPEN = ['Arbeiter', 'Bauern', 'Unternehmer'];
 const gut = (text: string): { text: string; gut: boolean } => ({ text, gut: true }), schlecht = (text: string): { text: string; gut: boolean } => ({ text, gut: false });
@@ -64,6 +65,19 @@ describe('Schreibtisch', () => {
     const z = (name: string, damals: number, heute: number): { name: string; damals: number; heute: number; besser: null } => ({ name, damals, heute, besser: null });
     const liste = auffaellig([z('Trümmerfelder', 47, 47), z('Einwohner', 506, 510), z('Kohle im Lager', 60, 5), z('Güter im Lager', 12, 40), z('Zustimmung', 51, 51)], 4);
     expect(liste.map(x => x.name)).toEqual(['Trümmerfelder', 'Kohle im Lager', 'Güter im Lager', 'Zustimmung']);
+  });
+
+  it('eine Innenstadt nimmt weder dem Leserbrief noch dem Kalender den Platz', () => {
+    const e = (art: Entscheidung['art']): Entscheidung => ({ art, schluessel: art }) as Entscheidung, sieht = (brief: boolean, ...art: Entscheidung['art'][]) => { const u = unterlage(art.map(e), brief); return [u.zeigt.map(x => x.art).join(), u.termine]; };
+    expect(sieht(false)).toEqual(['', 3]);
+    expect(sieht(true)).toEqual(['', 3]);
+    expect(sieht(false, 'innenstadt')).toEqual(['innenstadt', 2]);
+    expect(sieht(true, 'innenstadt')).toEqual(['innenstadt', 1]);
+    expect(sieht(true, 'ziel', 'innenstadt')).toEqual(['ziel,innenstadt', 0]);
+    expect(sieht(false, 'ereignis', 'ziel', 'innenstadt')).toEqual(['ereignis,ziel,innenstadt', 0]);
+    expect(sieht(true, 'ereignis', 'ziel', 'innenstadt')).toEqual(['ereignis,ziel', 0]);
+    // Wie bisher: Drei Akten mit Frist gehen dem Brief vor.
+    expect(sieht(true, 'ereignis', 'angebot', 'ziel', 'innenstadt')).toEqual(['ereignis,angebot,ziel', 0]);
   });
 
   it('nennt zuerst den Streik, dann den drohenden Streik, dann wo es gärt, dann das Problem mit der schlechtesten Stimmung', () => {
@@ -160,11 +174,24 @@ describe('Anzeigen passen zum Spiel', () => {
     expect(akteZu(t('Bedenkzeit: Messe in Hannover', 5), fragen)).toBeUndefined();
   });
 
+  it('zeigt von den Städten immer nur eine, und zwar eine, die noch niemand weggelegt hat', () => {
+    const e = (art: Entscheidung['art'], schluessel: string): Entscheidung => ({ art, schluessel }) as Entscheidung, alle = [e('ereignis', 'e'), e('ziel', 'z'), e('innenstadt', 'i-Köln'), e('innenstadt', 'i-Bremen')];
+    const weg = new Set<string>(), zeigt = (einfuehrung = false): string => wartend(alle, einfuehrung, x => !weg.has(x.schluessel)).map(x => x.schluessel).join();
+    expect(zeigt()).toBe('e,z,i-Köln');
+    weg.add('i-Köln');
+    expect(zeigt()).toBe('e,z,i-Bremen');
+    // Alle weggelegt: Auf dem Schreibtisch liegt die erste trotzdem noch.
+    weg.add('i-Bremen');
+    expect(zeigt()).toBe('e,z,i-Köln');
+    expect(zeigt(true)).toBe('e');
+  });
+
   it('Passbilder passen zum Beruf', () => {
     for (const gruppe of Object.values(BERUFE)) for (const paare of Object.values(gruppe)) for (const [frau, mann] of paare) {
       expect(istFrau(frau), frau).toBe(true);
       expect(istFrau(mann), mann).toBe(false);
     }
+    for (const { von } of Object.values(INNENSTAEDTE)) if (typeof von !== 'string') expect(istFrau(von.amt), von.name).toBe(['Apollonia', 'Gesine'].includes(von.name.split(' ')[0]));
   });
 
   it('Ketten sprechen von Nahrung wie der Rest des Spiels', () => {

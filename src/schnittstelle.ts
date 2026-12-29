@@ -8,10 +8,11 @@
 import {
   abrissProblem, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
-  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, stadtlagen, stadtruinen,
-  type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
+  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
+  type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
+import { STADTSTILE, STILLISTE, type Stadtstil } from './werte/innenstadt';
 import { KARTENBREITE } from './werte/karte';
 import {
   GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, VERSPRECHEN, VERSPRECHENLISTE, WAHL, WAHLVERSPRECHEN,
@@ -26,8 +27,8 @@ import { WESTDEUTSCHLAND } from './werte/westdeutschland';
 import { BETRIEB, NOTHILFE, TRAEGER, type Hilfsart } from './werte/wirtschaft';
 import { AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, TEMPI } from './werte/zeit';
 import {
-  beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
-  type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
+  beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, stadtpost, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
+  type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Stadtpost, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
@@ -61,6 +62,8 @@ export { VERTRAG } from './werte/handel';
 /** Name und Amt der Beraterin in `land` */
 export { BERATERIN } from './werte/rat';
 export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
+export type { Stadtgesicht, Stadtstil };
+export { STILLISTE };
 export { SCHNAPSORTE, type Schauplatz, type Schnapsgruppe, type Schnapsidee, type Schnapsort } from './werte/schnapsideen';
 export type { Kuriositaet, Umzug } from './kuriosesicht';
 export type { Vereinsart } from './werte/scherz';
@@ -74,7 +77,9 @@ export type Tempo = (typeof TEMPI)[number];
 export interface Stadt { name: string; feld: number; x: number; y: number; /** Nummer des Bezirks */ bezirk: number; sitz: boolean }
 
 /** Der Wiederaufbau einer Stadt gegenüber dem ersten Tag */
-export interface Stadtstand { name: string; feld: number; bezirk: number; /** Trümmerfelder am ersten Tag, heute und dazwischen geräumt */ damals: number; ruinen: number; geraeumt: number; haeuser: number; /** Siedlungshäuser und besser */ besser: number; /** „3 von 8 Trümmerfeldern geräumt“ */ text: string }
+export interface Stadtstand { name: string; feld: number; bezirk: number; /** Trümmerfelder am ersten Tag, heute und dazwischen geräumt */ damals: number; ruinen: number; geraeumt: number; haeuser: number; /** Siedlungshäuser und besser */ besser: number; /** „3 von 8 Trümmerfeldern geräumt“ */ text: string; innenstadt: Innenstadtstand }
+/** Alt oder neu aufbauen: erst liegen noch Trümmer, dann ist die Frage offen (Schlüssel `i-` und der Name der Stadt in `entscheidungen()`), dann wird gebaut, dann bleibt es so. `text` sagt es in einem Satz. */
+export interface Innenstadtstand { stand: 'truemmer' | 'offen' | 'bau' | 'fertig'; stil: Stadtstil | null; text: string; /** Der Gruß aus der fertigen Stadt, sonst null */ post: Stadtpost | null }
 
 /** Was von den Schnapsideen auf der Karte zu sehen ist. Billig genug, um es in jedem Bild zu fragen */
 export interface Schnapslage {
@@ -136,6 +141,11 @@ export interface GebaeudeAnsicht {
   pfad: readonly number[];
   /** Waren, die gerade im Betrieb liegen */
   lager: { eingang: Mengen; ausgang: Mengen };
+  /**
+   * Alt oder neu aufgebaut, nur in `land`. Rathaus und Regierungssitz haben immer einen Stil, erst `offen`. Mit der Entscheidung steht er fest, und `bau` läuft von 0 bis 1, solange die Innenstadt entsteht.
+   * Ein Wohnhaus bekommt den Stil seiner Stadt, sobald deren Innenstadt fertig ist. Alles andere: null
+   */
+  stil: Stadtgesicht | null;
 }
 
 export interface TraegerAnsicht {
@@ -333,6 +343,8 @@ export interface Bauprobe extends Bauvorschau {
   bremst: boolean;
   /** Braucht einen besonderen Standort, `ertrag` ist also aussagekräftig */
   standort: boolean;
+  /** Stadtbild, in dem ein Wohnhaus hier entsteht. null, solange über die Stadt nicht entschieden ist */
+  stil: Stadtstil | null;
 }
 
 export interface Bauangebot {
@@ -563,7 +575,10 @@ const staedte = (p: Partie): readonly Stadt[] => p.umfang === 'land' ? STADTLIST
 
 const stadtstaende = (p: Partie): Stadtstand[] => stadtlagen(p, SPIELER).map(x => {
   const geraeumt = Math.max(0, x.damals - x.ruinen);
-  return { ...x, geraeumt, text: !x.damals ? 'Hier lag nichts in Trümmern.' : x.ruinen ? `${geraeumt} von ${x.damals} Trümmerfeldern geräumt` : 'Alle Trümmer sind weg.' };
+  const i = p.gebaeude[p.bebaut[x.feld]].innenstadt, name = i ? STADTSTILE[i.stil].name : '';
+  const innenstadt: Innenstadtstand = i ? { stand: i.fertig ? 'fertig' : 'bau', stil: i.stil, text: i.fertig ? `${name}. Das bleibt so.` : `${name}, fertig im ${datum(i.bis)}.`, post: i.fertig ? stadtpost(p, x.name, x.bezirk, i.stil) : null }
+    : { stand: x.ruinen ? 'truemmer' : 'offen', stil: null, text: x.ruinen ? `Noch ${x.ruinen === 1 ? 'ein Trümmerfeld' : `${x.ruinen} Trümmerfelder`}, dann entscheidest du: alt oder neu?` : 'Alle Trümmer sind weg. Wie baust du auf?', post: null };
+  return { ...x, geraeumt, innenstadt, text: !x.damals ? 'Hier lag nichts in Trümmern.' : x.ruinen ? `${geraeumt} von ${x.damals} Trümmerfeldern geräumt` : 'Alle Trümmer sind weg.' };
 });
 
 /** In `land` stehen die Grenzen fest, und jede Stadt lagert selbst. Vorposten und Lagerhäuser gibt es deshalb nur in `europa`. */
@@ -577,7 +592,7 @@ function bauangebot(p: Partie): Bauangebot[] {
 function probe(p: Partie, typ: GebaeudeTyp, feld: number): Bauprobe {
   const v = pruefeBau(p, SPIELER, typ, feld), { gebiet, betrieb, standort } = gebaeudeWerte(typ);
   return {
-    ...v, standort: !!standort,
+    ...v, standort: !!standort, stil: typ === 'wohnhaus' ? hausstil(p, feld) : null,
     neuland: gebiet && v.pfad ? neuland(p, SPIELER, typ, feld) : null,
     bremst: !!betrieb && Object.keys(betrieb.ausgang).length > 0 && !!v.pfad && rundweg({ pfad: v.pfad }) > betrieb.dauer / Math.max(0.1, v.ertrag),
   };
@@ -720,7 +735,7 @@ function gebaeudeAnsicht(p: Partie, g: Gebaeude, u: Umfeld): GebaeudeAnsicht {
     bau: g.bau && { fortschritt: g.bau.zeit / werte.bauzeit, material: g.bau.geliefert / g.bau.gesamt },
     arbeit: g.imGang && werte.betrieb ? g.arbeit / werte.betrieb.dauer : null,
     lage, wartegrund: lage.art === 'gut' ? null : lage.text,
-    ertrag: g.ertrag, pfad: g.pfad, lager: { eingang: { ...g.eingang }, ausgang: { ...g.ausgang } },
+    ertrag: g.ertrag, pfad: g.pfad, lager: { eingang: { ...g.eingang }, ausgang: { ...g.ausgang } }, stil: stadtgesicht(p, g),
   };
 }
 

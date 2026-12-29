@@ -16,6 +16,7 @@ import { CHRONIK } from '../src/werte/chronik';
 import * as ereignistexte from '../src/werte/ereignisse';
 import * as figurentexte from '../src/werte/figuren';
 import * as fundtexte from '../src/werte/fundstuecke';
+import * as innenstadttexte from '../src/werte/innenstadt';
 import { KURIOSLISTE, kurioswerte } from '../src/werte/kuriositaeten';
 import * as lagetexte from '../src/werte/lage';
 import * as brieftexte from '../src/werte/leserbriefe';
@@ -51,7 +52,7 @@ beforeEach(() => { p = land(3); [s] = p.staaten; });
 
 describe('Texte', () => {
   const alle: string[] = [], sammle = (x: unknown): void => { if (typeof x === 'string') alle.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(sammle); };
-  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN, anzeigentexte, radiotexte, fundtexte, titeltexte, vereinstexte].forEach(sammle);
+  [buergertexte, ereignistexte, figurentexte, innenstadttexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN, anzeigentexte, radiotexte, fundtexte, titeltexte, vereinstexte].forEach(sammle);
 
   it('kommen ohne Gedankenstriche und ohne Lücken aus', () => {
     expect(alle.length).toBeGreaterThan(900);

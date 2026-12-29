@@ -1,4 +1,4 @@
-import type { Group } from 'three';
+import { Mesh, type Group } from 'three';
 import { describe, expect, it } from 'vitest';
 import { ABLAUF, blinken, dauer, flugbild, RUHE, tonnenfall, wellen, wolken } from '../src/ansicht/raketenflug';
 import { Relief } from '../src/ansicht/relief';
@@ -74,14 +74,14 @@ describe('Platz für die Bilder', () => {
 
 describe('Modelle der Schnapsideen', () => {
   it('bleiben auf ihrem Feld und sind sparsam. Der Zwerg überragt jede Kirche, das aufgestockte Rathaus den Zwerg', () => {
-    const alle = { angler: angler(), boot: ausflugsboot(), zelt: festzelt('#c2412f'), krug: masskrug(), zwerg: riesenzwerg(), vorher: startplatz(false), nachher: startplatz(true), ...Object.fromEntries([-1, 0, 1, 2, 3, 4].map(v => [`stock${v}`, aufstockung(v)])) };
+    const alle = { angler: angler(), boot: ausflugsboot(), zelt: festzelt('#c2412f'), krug: masskrug(), zwerg: riesenzwerg(), vorher: startplatz(false), nachher: startplatz(true), zwergNeu: riesenzwerg(true), stockStadthaus: aufstockung(0, 'stadthaus'), stockHochhaus: aufstockung(0, 'hochhaus'), ...Object.fromEntries([-1, 0, 1, 2, 3, 4].map(v => [`stock${v}`, aufstockung(v)])) };
     for (const [name, m] of Object.entries(alle)) {
       const g = m.geometrie();
       g.computeBoundingBox();
-      const { min, max } = g.boundingBox!, weit = name === 'nachher' ? 0.8 : name === 'zwerg' ? 0.58 : 0.56;
+      const { min, max } = g.boundingBox!, weit = name === 'nachher' ? 0.8 : name.startsWith('zwerg') ? 0.58 : 0.56;
       for (const w of [-min.x, -min.z, max.x, max.z]) expect(w, name).toBeLessThan(weit);
       expect(g.getAttribute('position').count / 3, name).toBeLessThan(4200);
-      if (name === 'zwerg') { expect(max.y).toBeGreaterThan(1.7); expect(max.y).toBeLessThanOrEqual(ZWERGHOEHE); }
+      if (name.startsWith('zwerg')) { expect(max.y).toBeGreaterThan(1.7); expect(max.y).toBeLessThanOrEqual(ZWERGHOEHE); }
       if (name.startsWith('stock')) expect(max.y, name).toBeGreaterThan(ZWERGHOEHE);
     }
     for (const vorhang of [false, true]) { const hoch = raketenteile(vorhang).map(m => { const g = m.geometrie(); g.computeBoundingBox(); return g.boundingBox!.max.y; }); expect([...hoch].sort((a, b) => a - b)).toEqual(hoch); expect(hoch[3]).toBeCloseTo(RAKETENHOEHE, 1); }
@@ -181,6 +181,20 @@ describe('Schnapsideen auf der Karte', () => {
     expect(sichtbar(b.gruppe)).toBe(vorher + 1);
     laufe(b, {}, 1);
     expect(b.gruppe.children).toHaveLength(0);
+    b.gibFrei();
+  });
+
+  it('Zwerg und Aufstockung passen zum Gesicht der Stadt und werden nur neu gebaut, wenn es sich ändert', () => {
+    const b = neu(), zwerg = { stadt: 'Köln', feld: koeln.feld, seit: 4, rathausHoeher: true }, netze = () => { const alle: Mesh[] = []; b.gruppe.traverse(o => { if (o instanceof Mesh) alle.push(o); }); return alle; };
+    const da = (zwergstadt: Schnapsauftrag['zwergstadt']) => { laufe(b, { schnaps: { ...NICHTS, zwerg }, zwergstadt }, 0.1); return netze(); };
+    const offen = da({ art: 'offen', bau: null });
+    expect(offen).toHaveLength(2);
+    // Entsteht die neue Stadt, ist das alte Rathaus schon weg. Der Fortschritt allein baut nichts um.
+    const bau = da({ art: 'neu', bau: 0.2 });
+    expect(bau).toHaveLength(1);
+    expect(da({ art: 'neu', bau: 0.7 })).toEqual(bau);
+    expect(da({ art: 'neu', bau: null })).toHaveLength(2);
+    expect(da({ art: 'alt', bau: 0.4 })).toHaveLength(2);
     b.gibFrei();
   });
 });
