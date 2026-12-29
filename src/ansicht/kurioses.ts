@@ -5,6 +5,7 @@ import { aufGleis, dampferberg, drehort, elefant, fassbock, FASSORT, FASSWINKEL,
 import { leuchtstoff, type Licht } from './licht';
 import type { Modell } from './modell';
 import type { Relief } from './relief';
+import { istSatire, Satirebilder } from './satirebilder';
 
 /**
  * Was die Karte über ein Easter Egg wissen muss. `haus` ist 0 oder die Nummer des Hauses auf dem Feld, dann gehört das Bild rund um dieses Haus.
@@ -20,6 +21,8 @@ export interface Kuriosblick {
   ruhig: boolean;
   /** Feld, auf dem die Maus gerade ein neues Haus zeigt, oder -1. Das Ei macht dort Platz. */
   frei: number;
+  /** Wo Spuren und Fundstücke verschwinden, weil dort gebaut werden kann oder gerade eine Rakete startet */
+  weicht: (feld: number) => boolean;
 }
 
 /** Ein aufgestelltes Ei. `lebe` läuft nur, solange es im Bild ist. */
@@ -32,41 +35,53 @@ const KETTE = [0.13, 0.24], ZUGGROESSE = 1.2;
 /** Ein Schlag auf das Fass: Sekunden, größter Ausschlag, Takt und wie schnell es sich beruhigt */
 const SCHLAG = { dauer: 0.9, weit: 0.13, takt: 26, ruhe: 5 };
 
-/** Easter Eggs auf der Karte. Sie werfen keinen Schatten und werden auf keiner Grafikstufe ausgedünnt. Gebaut wird nur, was gerade gilt, und danach gleich wieder abgeräumt. */
+/** Easter Eggs auf der Karte. Sie werfen keinen Schatten und werden auf keiner Grafikstufe ausgedünnt. Gebaut wird nur, was gerade gilt, und danach gleich wieder abgeräumt. Fundstücke und Spuren der Satire teilen sich ein Netz in `satirebilder.ts`. */
 export class Fundstuecke {
   readonly gruppe = new Group();
   private readonly stoff;
   private readonly stuecke = new Map<Kuriosum, Stueck>();
+  private readonly satire: Satirebilder;
   private liste: readonly Kuriosbild[] = [];
 
-  constructor(private readonly relief: Relief, private readonly breite: number, private readonly licht: Licht) { this.stoff = leuchtstoff(licht, 'fahrzeug'); }
+  constructor(private readonly relief: Relief, private readonly breite: number, private readonly licht: Licht) {
+    this.stoff = leuchtstoff(licht, 'fahrzeug');
+    this.satire = new Satirebilder(this.gruppe, this.stoff, breite, (x, y) => this.boden(x, y));
+  }
 
   zeichne(liste: readonly Kuriosbild[], blick: Kuriosblick): void {
     if (liste !== this.liste) this.stelleAuf(this.liste = liste);
+    this.satire.zeichne(blick.weicht, blick.uhr);
     for (const bild of liste) {
-      const { gruppe, lebe } = this.stuecke.get(bild.name)!;
+      const stueck = this.stuecke.get(bild.name);
+      if (!stueck) continue;
+      const { gruppe, lebe } = stueck;
       gruppe.visible = bild.haus > 0 || bild.feld !== blick.frei;
       if (lebe && gruppe.visible && imBild(blick.kamera, gruppe.position)) lebe(bild, blick);
     }
   }
 
   /** Feld des Eis, das der Sehstrahl vor `weit` trifft, oder -1. Es zählt nur, was vom Modell zu sehen ist. Was um ein Haus herum steht, gehört zum Haus. */
-  unter({ origin, direction }: Ray, weit: number): number {
-    STRAHL.set(origin, direction); STRAHL.far = weit;
-    let feld = -1;
+  unter(strahl: Ray, weit: number): number {
+    const vorn = this.satire.unter(strahl, weit);
+    let feld = vorn?.feld ?? -1;
+    STRAHL.set(strahl.origin, strahl.direction); STRAHL.far = vorn?.weit ?? weit;
     for (const { name, haus } of this.liste) {
-      const s = this.stuecke.get(name)!, treffer = haus || !s.gruppe.visible ? null : STRAHL.intersectObject(s.gruppe)[0];
-      if (treffer) { feld = s.feld; STRAHL.far = treffer.distance; }
+      const s = this.stuecke.get(name), treffer = haus || !s?.gruppe.visible ? null : STRAHL.intersectObject(s.gruppe)[0];
+      if (s && treffer) { feld = s.feld; STRAHL.far = treffer.distance; }
     }
     return feld;
   }
 
   /** Partiewechsel: Formen und Stoff braucht die Grafikkarte nicht mehr. */
-  gibFrei(): void { for (const s of this.stuecke.values()) this.raeume(s); this.stuecke.clear(); this.stoff.dispose(); }
+  gibFrei(): void { for (const s of this.stuecke.values()) this.raeume(s); this.stuecke.clear(); this.satire.gibFrei(); this.stoff.dispose(); }
+
+  /** Lampen und Fenster, die nachts auf den Boden scheinen */
+  lichter(): ReturnType<Satirebilder['lichter']> { return this.satire.lichter(); }
 
   private stelleAuf(liste: readonly Kuriosbild[]): void {
     for (const [name, s] of this.stuecke) if (!liste.some(b => b.name === name && b.feld === s.feld)) { this.raeume(s); this.stuecke.delete(name); }
-    for (const b of liste) if (!this.stuecke.has(b.name)) this.stuecke.set(b.name, this.baue(b));
+    for (const b of liste) if (!istSatire(b.name) && !this.stuecke.has(b.name)) this.stuecke.set(b.name, this.baue(b));
+    this.satire.stelleAuf(liste);
   }
 
   private raeume({ gruppe }: Stueck): void { gruppe.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); if (o instanceof InstancedMesh) o.dispose(); }); this.gruppe.remove(gruppe); }

@@ -513,7 +513,8 @@ describe('Ereignisse', () => {
     const eigene = new Set((Object.keys(EREIGNISSE) as (keyof typeof EREIGNISSE)[]).map(a => ereigniswerte(a)).filter(w => w.umfang === 'land').map(w => w.wo).filter(w => typeof w === 'number'));
     for (let i = 0; i < 6; i++) expect(eigene.has(i), `Bezirk ${i}`).toBe(true);
     const je = [0, 0, 0, 0, 0, 0];
-    for (const w of [1, 2, 3, 4, 5, 6]) {
+    // Zehn Partien, weil Vereinsakten einzelne Plätze einnehmen
+    for (const w of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
       const p = land(w), [s] = p.staaten;
       let letzte = '';
       monate(p, 40, () => {

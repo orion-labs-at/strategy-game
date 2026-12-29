@@ -1,5 +1,5 @@
 import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
-import { ganzeProzent, imBezirk, type BezirkAnsicht, type Gruppe } from '../../schnittstelle';
+import { ganzeProzent, imBezirk, type BezirkAnsicht, type Gruppe, type Registerzeile } from '../../schnittstelle';
 import { folgenzeile, ganz, gruendeliste, h, inMonaten, mitZeichen, nochMonate, pfeil, svg } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
 import { draengendster } from './drang';
@@ -26,7 +26,8 @@ export class Volk implements Seite {
       h('section', { class: 'bu-bogen bu-tafel', 'aria-label': 'Stimmung in allen Bezirken' }, this.kopf(), this.tafel(), letzteWahl && h('p', { class: 'bu-einmalig' }, `Letzte Wahl, ${letzteWahl.datum}: ${ganzeProzent(letzteWahl.anteil)} % für dich, ${letzteWahl.gewonnen ? 'gewonnen' : 'verloren'}.`)),
       h('section', { class: 'bu-bogen bu-gruendeblatt', 'aria-label': 'Gründe', 'data-merk': `${this.bezirk}/${this.gruppe}` }, ...this.gruende()),
       umfrage && this.umfrage(),
-      this.versprechen());
+      this.versprechen(),
+      this.register());
   }
 
   private kopf(): HTMLElement {
@@ -121,5 +122,21 @@ export class Volk implements Seite {
       l ? h('div', { class: 'bu-laufend' }, h('strong', {}, l.titel), h('p', {}, l.text), h('p', { class: l.erfuellt ? 'ja' : 'achtung' }, `${l.erfuellt ? '✓ Stand heute hältst du es.' : 'Noch nicht erfüllt.'} Abgerechnet wird ${inMonaten(l.in)}.`))
         : h('div', { class: 'bu-angebot' }, ...v.angebot.map(a => h('button', { class: 'bu-zusage', 'data-merk': a.nr, disabled: !!a.problem, onclick: () => this.b.tue({ art: 'versprechen', was: a.nr }, `Versprochen: ${a.titel}. Das Land schaut auf dich.`) }, h('strong', {}, a.titel), h('span', {}, a.problem ?? a.text), !a.problem && h('small', { class: a.erfuellt ? 'ja' : '' }, a.stand)))),
       schwach && h('p', { class: 'achtung' }, `Man glaubt dir nur noch zu ${Math.round(v.glaubwuerdig * 100)} %. Gebrochene Worte wirken nach.`));
+  }
+
+  /* ---------- Ganz unten: wer sich zusammentut ---------- */
+
+  /** Zwei Gegner stehen sich gegenüber. Nur zum Lesen: Geantwortet wird auf ihre Briefe und Akten. */
+  private register(): HTMLElement | null {
+    const r = this.b.leitstand.spiel.vereinsregister(), spass = this.b.leitstand.einstellungen.satire, zeilen = r?.zeilen.filter(z => z.art || spass) ?? [];
+    if (!r || !zeilen.length) return null;
+    const zeile = (z: Registerzeile): HTMLElement => h('li', { class: z.art && !z.wach ? 'ruht' : '', 'data-merk': z.name },
+      h('p', {}, h('strong', {}, z.name), z.ort && `, ${z.ort}`, z.groesse && h('b', {}, z.groesse), z.wach && pfeil(z.trend)),
+      h('p', {}, z.text), z.zusatz && h('p', { class: 'bu-still' }, z.zusatz));
+    return h('section', { class: 'bu-bogen bu-vereine', 'aria-label': 'Vereinsregister', 'data-merk': 'vereine' },
+      h('header', {}, h('h2', {}, 'Vereinsregister'), h('p', {}, r.erklaert)),
+      h('ul', {}, ...zeilen.map(zeile)),
+      r.frueher.length > 0 && h('p', { class: 'bu-still' }, `Aus früheren Jahren: ${r.frueher.join(', ')}.`),
+      r.regierung && h('p', { class: 'bu-regierung' }, h('strong', {}, r.regierung.name), ` ${r.regierung.text}`));
   }
 }

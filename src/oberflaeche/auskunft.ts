@@ -18,8 +18,8 @@ export class AuskunftKasten {
   private readonly lage = el('p', { class: 'lage' });
   private readonly zeilen = el('dl');
   private readonly balken = el('i');
-  /** Je nach Gebäude: was fehlt, die Wohnstufe, die Stadt, die Trümmer, ein Mensch oder etwas Kurioses */
-  private readonly teile = { mangel: el('div', { class: 'mangel' }), haus: el('div', { class: 'wohnstufe' }), stadt: el('div', { class: 'stadtlage' }), ruine: el('div', { class: 'raeumung' }), mensch: el('div', { class: 'mensch' }), kurios: el('p', { class: 'kurios' }) };
+  /** Je nach Gebäude: was fehlt, die Wohnstufe, die Stadt mit ihren Tafeln, die Trümmer, ein Mensch oder etwas Kurioses */
+  private readonly teile = { mangel: el('div', { class: 'mangel' }), haus: el('div', { class: 'wohnstufe' }), stadt: el('div', { class: 'stadtlage' }), tafel: el('div', { class: 'tafeln' }), ruine: el('div', { class: 'raeumung' }), mensch: el('div', { class: 'mensch' }), kurios: el('p', { class: 'kurios' }) };
   private readonly stand = new Map<HTMLElement, string>();
   private readonly abriss: HTMLButtonElement;
   private readonly zurueck = el('small');
@@ -67,7 +67,7 @@ export class AuskunftKasten {
       (g.bau || a.betrieb) && el('div', { class: 'balken', 'aria-hidden': 'true' }, this.balken),
       this.teile.mangel, this.teile.haus, this.teile.stadt,
       !g.bau && g.typ !== 'wohnhaus' && !this.istStadt(g) ? el('p', { class: 'beschreibung' }, a.beschreibung) : null,
-      this.teile.ruine, this.zeilen, this.teile.mensch, this.teile.kurios, this.meldung,
+      this.teile.ruine, this.zeilen, this.teile.mensch, this.teile.kurios, this.teile.tafel, this.meldung,
       !a.fest && g.typ !== 'ruine' && el('div', { class: 'abriss' }, this.abriss, this.zurueck),
     ]));
   }
@@ -101,6 +101,9 @@ export class AuskunftKasten {
       b!.streik ? el('p', { class: 'problem' }, el('strong', {}, b!.streik.text)) : null,
       b!.problem ? el('p', { class: 'problem' }, el('strong', {}, b!.problem.text), b!.problem.hilft) : el('p', { class: 'problem ruhig' }, el('strong', {}, 'Hier drückt gerade nichts.')),
       el('div', { class: 'reihe' }, knopf('Im Büro ansehen', 'volk', () => leitstand.staat.schlageAuf('volk', { bezirk: nr })), leitstand.stimmung ? null : knopf('Stimmungskarte', 'karte', () => leitstand.schalteStimmung(true)))]);
+
+    const { tafeln, bekanntmachung } = leitstand.satire, tafel = b && tafeln[g.feld], zettel = g.typ === 'sitz' ? bekanntmachung : null;
+    this.teil(this.teile.tafel, tafel || zettel ? [tafel, zettel] : null, () => [tafel ? el('p', { class: 'tafel' }, tafel) : null, zettel ? el('p', { class: 'zettel' }, el('b', {}, 'Bekanntmachung'), zettel) : null]);
 
     const problem = a.raeumen ? spiel.pruefeAbriss(g.nr) : null, ruinen = leitstand.lage.gebaeude.filter(x => x.typ === 'ruine').length, ganz = a.raeumen?.stadt ?? null, stand = ganz && spiel.staedte().find(x => x.name === ganz.stadt);
     this.teil(this.teile.ruine, a.raeumen && [a.raeumen, problem, ruinen, stand?.text], () => [

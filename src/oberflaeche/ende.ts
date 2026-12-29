@@ -105,7 +105,7 @@ export class Ende {
     if (!w.gewonnen) { const a = this.abschied(); return { ...a, mitte: [el('p', { class: 'stempel verloren' }, 'Abgewählt'), ...a.mitte] }; }
     const sitze = this.leitstand.spiel.politik().parteien.find(p => p.nr === 'volksbund')!.sitze;
     return {
-      mitte: [el('p', { class: 'stempel' }, 'Gewählt'), el('p', {}, `Das Land gibt dir vier weitere Jahre. Der Aufbaubund hat jetzt ${sitze} von 100 Sitzen. Am stärksten warst du ${wo(stark)}, am schwächsten ${wo(schwach)}.`), this.lehre()],
+      mitte: [el('p', { class: 'stempel' }, 'Gewählt'), el('p', {}, `Das Land gibt dir vier weitere Jahre. Der Aufbaubund hat jetzt ${sitze} von 100 Sitzen. Am stärksten warst du ${wo(stark)}, am schwächsten ${wo(schwach)}.`), this.lehre(), this.titel()],
       rechts: this.rechnung(),
       fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren'), el('button', { class: 'taste', onclick: () => { this.dialog.close(); this.leitstand.schalteStaat(true, 'presse'); } }, 'Was die Zeitungen schreiben')],
     };
@@ -114,6 +114,12 @@ export class Ende {
   private lehre(): HTMLElement | null {
     const w = this.leitstand.spiel.wahlabend();
     return w?.lehre ? el('p', { class: 'lehre' }, el('strong', {}, w.gewonnen ? 'Fürs nächste Mal: ' : 'Für die nächste Partie: '), w.lehre) : null;
+  }
+
+  /** Ein Titel für den Abend, ohne jeden Vorteil */
+  private titel(): HTMLElement | null {
+    const { titel } = this.leitstand.satire;
+    return titel.length ? el('ul', { class: 'titel-abend', 'aria-label': 'Dein Titel' }, ...titel.map(t => el('li', {}, el('strong', {}, t.name), t.text))) : null;
   }
 
   /** Woraus sich das Ergebnis zusammensetzt und wann es gekippt ist. Alle Zeilen ergeben zusammen genau den Anteil. */
@@ -138,10 +144,10 @@ export class Ende {
 
   private abschied(): Abschluss {
     const { leitstand } = this, ende = leitstand.lage.ende;
-    if (!ende) return { mitte: [el('p', {}, 'Im freien Spiel bleibst du trotzdem im Amt.')], rechts: this.rechnung(), fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren')] };
+    if (!ende) return { mitte: [el('p', {}, 'Im freien Spiel bleibst du trotzdem im Amt.'), this.titel()], rechts: this.rechnung(), fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren')] };
     const groesste = Math.max(1, ...ende.gruende.map(([, n]) => Math.abs(n))), abgewaehlt = ende.art === 'abgewaehlt', zurueck = rettung(leitstand.lage.startwert, ende.monat), fehler = el('p', { class: 'nein', role: 'alert' });
     return {
-      mitte: [el('p', {}, ende.text), abgewaehlt ? this.lehre() : null, fehler],
+      mitte: [el('p', {}, ende.text), abgewaehlt ? this.lehre() : null, this.titel(), fehler],
       rechts: abgewaehlt ? this.rechnung() : [ende.gruende.length ? el('ul', { class: 'schuld' }, ...ende.gruende.map(([text, n]) => el('li', {}, el('span', {}, text), el('span', { class: 'messer' }, el('i', { class: 'b-nein', style: `width:${Math.abs(n) / groesste * 100}%` })), el('b', { class: 'nein' }, `−${komma(Math.abs(n))}`)))) : null],
       fuss: [
         zurueck ? el('button', { class: 'taste haupt', title: `Lädt den Stand „${PLATZNAME[zurueck.platz]}“`, onclick: () => { fehler.textContent = leitstand.ladePlatz(zurueck.platz) ?? ''; } }, `Zurück zum ${zurueck.eintrag.spieldatum}`) : null,

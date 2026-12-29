@@ -16,9 +16,11 @@ import { melde } from './meldungen';
 import { druckeEntscheidung } from './presse';
 import { fehltDafuer, regionenVon } from './regionen';
 import { raeumeBezirk } from './bauen';
+import { darfScherzen } from './scherz';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
 import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall } from './typen';
+import { grosserTag, grossGenug, merkeAntwort, platzFrei, zuSpaet } from './vereine';
 import { waehleAus, wuerfel } from './zufall';
 
 /* ---------- Reifen ---------- */
@@ -94,12 +96,16 @@ export function wirke(p: Partie, s: Staat, f: Folgen, titel: string, bezirk: num
   if (f.beziehung) for (const x of weltstaaten(p)) aendereBeziehung(p, s.nr, x.nr, f.beziehung);
 }
 
+/** Wie oft du selbst entschieden oder die Frist verpasst hast. Nur für die Titel am Wahlabend, Bots bekommen keine. */
+const zaehle = (s: Staat, was: 'selbst' | 'versaeumt'): void => { const { zaehler } = s.politik.druck; if (!s.kern) zaehler[was] = (zaehler[was] ?? 0) + 1; };
+
 export function entscheide(p: Partie, s: Staat, nr: number): Ergebnis {
   if (!s.ereignis) return { ok: false, grund: 'Es gibt nichts zu entscheiden.' };
   const wahl = ereigniswerte(s.ereignis.art).wahlen[nr];
   if (!wahl) return { ok: false, grund: 'Diese Möglichkeit gibt es nicht.' };
   const problem = wahlProblem(s, wahl);
   if (problem) return { ok: false, grund: problem };
+  zaehle(s, 'selbst');
   beende(p, s, nr);
   return { ok: true };
 }
@@ -111,13 +117,16 @@ function beende(p: Partie, s: Staat, nr: number): void {
   const { art, bezirk } = s.ereignis!, w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen, idee = laufendeIdee(s, art);
   s.ereignis = null;
   if (idee) Object.assign(idee, { ende: monat(p), wahl: nr });
+  merkeAntwort(s, art, nr);
   wirke(p, s, wahl.folgen, w.titel, bezirk);
   if (w.figur) {
     const merkt = s.gedaechtnis[w.figur] ??= [];
     merkt.push({ art, wahl: nr, monat: monat(p) });
     if (merkt.length > R.gedaechtnis) merkt.shift();
   }
-  druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst);
+  // Vor dem Druck: Schon die Ausgabe über ein Unglück kommt ohne Anzeige.
+  if (w.ernst && !s.kern) s.politik.druck.zaehler.ernst = monat(p);
+  druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst, w.presse);
   notiere(p, s, `${satz(w.titel)} Deine Antwort: ${zitat(wahl.name)}.`, 'entscheidung', bezirk);
 }
 
@@ -137,9 +146,10 @@ export const bekannte = (s: Staat): Figur[] => FIGURENLISTE.filter(f => s.gedaec
 
 /* ---------- Monatswechsel ---------- */
 
-/** Ist weg, was dieses Ereignis braucht? Nachgeschichten kommen trotzdem, ihre Ursache ist deine frühere Antwort. */
-function entwarnt(v: Vorfall, lage: Record<Lagewert, number>): boolean {
-  const braucht = ereigniswerte(v.art).reift?.braucht;
+/** Ist weg, was dieses Ereignis braucht? Nachgeschichten kommen trotzdem, ihre Ursache ist deine frühere Antwort. Ein Verein braucht seinen Marktplatz, und den kann ihn dein Brief noch kosten. */
+function entwarnt(p: Partie, s: Staat, v: Vorfall, lage: Record<Lagewert, number>): boolean {
+  const { reift, verein } = ereigniswerte(v.art), braucht = reift?.braucht;
+  if (verein) return !grossGenug(s, v.art) || zuSpaet(p, s);
   return !!braucht && !!v.weil.length && eintraegeVon(braucht).some(([k, ab]) => lage[k] < ab);
 }
 
@@ -158,13 +168,16 @@ export function ereignisMonat(p: Partie, s: Staat): void {
   if (s.ereignis && m >= s.ereignis.bis) {
     const w = ereigniswerte(s.ereignis.art);
     melde(p, s.nr, `${satz(w.titel)} Du hast nicht entschieden. Es gilt ${zitat(w.wahlen[0].name)}.`, 'warnung');
+    zaehle(s, 'versaeumt');
     beende(p, s, 0);
   }
-  if (s.naht && m >= s.naht.ab && entwarnt(s.naht, lage)) {
-    melde(p, s.nr, `Entwarnung: ${zitat(ereigniswerte(s.naht.art).titel)} bleibt dir erspart. Der Grund dafür ist verschwunden.`, 'gut');
+  if (s.naht && m >= s.naht.ab && entwarnt(p, s, s.naht, lage)) {
+    melde(p, s.nr, `Entwarnung: ${zitat(ereigniswerte(s.naht.art).titel)} bleibt dir erspart. ${ereigniswerte(s.naht.art).verein && zuSpaet(p, s) ? 'Dafür ist es inzwischen zu spät.' : 'Der Grund dafür ist verschwunden.'}`, 'gut');
     s.naht = null;
     s.ereignisAb = m + 1;
   }
+  // Kommt nach der Ankündigung doch noch Not ins Land, wartet auch der größte Verein.
+  if (s.naht && ereigniswerte(s.naht.art).verein && !darfScherzen(p, s)) { s.nachspiel.push({ art: s.naht.art, ab: m + 1, bezirk: s.naht.bezirk }); s.naht = null; }
   if (s.naht && m >= s.naht.ab && !s.ereignis) {
     const { ab: _, ...v } = s.naht;
     s.naht = null;
@@ -172,6 +185,7 @@ export function ereignisMonat(p: Partie, s: Staat): void {
     s.ereignisAb = m + regel.von;
     const idee = laufendeIdee(s, v.art);
     if (idee) Object.assign(idee, { da: m, nach: v.art, bezirk: v.bezirk });
+    grosserTag(p, s, v);
     melde(p, s.nr, `${satz(ereigniswerte(v.art).titel)} Deine Entscheidung ist gefragt.`, 'warnung');
   }
   if (!s.naht) kuendigeAn(p, s, lage);
@@ -180,12 +194,15 @@ export function ereignisMonat(p: Partie, s: Staat): void {
 /** Sucht das reifste Ereignis. Ist zu lange Ruhe, muss es nicht mehr ganz reif sein, wohl aber schon wachsen. */
 function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
   const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von;
-  const folge = s.nachspiel.find(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb);
+  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da); };
+  // Eine Vereinsakte lässt den anderen den Vortritt, auch dem Ernsten, das reif ist und jetzt kommen kann.
+  const spass = platzFrei(p, s) && !EREIGNISLISTE.some(art => ereigniswerte(art).ernst && (s.reife[art] ?? 0) >= R.reif && bereit(art));
+  const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (spass ? faellig[0] : undefined);
   if (folge) { s.nachspiel = s.nachspiel.filter(x => x !== folge); sageAn(p, s, folge.art, 1, folge.bezirk, []); return; }
   let best: Ereignisart | null = null, wert = -1e9;
   for (const art of EREIGNISLISTE) {
     const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1), reife = s.reife[art] ?? 0;
-    if (!w.reift || reife <= 0 || da < s.ereignisAb || !passt(p, art, da)) continue;
+    if (!bereit(art)) continue;
     if (reife < R.reif && (m + 1 < spaetestens || da > m + 1)) continue;
     // Was erst nach der Frist da wäre, kommt nur, wenn sonst gar nichts ansteht.
     const n = reife + wuerfel(p.startwert, EREIGNISLISTE.indexOf(art), s.nr, Math.floor(m / 12)) * R.gleichstand - (da > spaetestens ? 1e6 : 0);
@@ -203,6 +220,9 @@ function sageAn(p: Partie, s: Staat, art: Ereignisart, vorlauf: number, bezirk: 
   s.naht = { ...v, ab: m + vorlauf };
   melde(p, s.nr, vorfalltext(p, s, v, ereigniswerte(art).anzeichen), 'info');
 }
+
+/** Kam dieses einmalige Ereignis schon, und ist es erledigt? Bei der Ankündigung fällt seine Reife ins Bodenlose, danach wartet nichts mehr. */
+export const vorbei = (s: Staat, art: Ereignisart): boolean => (s.reife[art] ?? 0) < -R.reif * 1e3 && s.naht?.art !== art && s.ereignis?.art !== art;
 
 /** Wie gut eine Wahl für einen Bot aussieht. Leere Kassen und schlechte Stimmung verschieben das Gewicht. */
 export function wahlwert(s: Staat, wahl: Wahl, reserve: number): number {

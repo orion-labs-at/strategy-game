@@ -153,6 +153,7 @@ export class Menue {
       wahl('Musik', tontext('Sie folgt der Lage im Land.'), 'musik', LAUT),
       wahl('Geräusche', tontext('Jedes hat auch ein Zeichen auf dem Bildschirm.'), 'geraeusche', LAUT),
       wahl('Staatssekretärin', 'Sie führt dich ein und rät dir danach.', 'berater', anAus),
+      wahl('Satire', 'Nur Späße am Rand, die Partie bleibt gleich.', 'satire', anAus),
       this.anlass === 'pause' && leitstand.imLand ? el('button', { class: 'verweis', onclick: () => { leitstand.stelleEin({ berater: true }); leitstand.berater.vonVorn(); this.male(); this.hinweis.textContent = 'Die Einführung beginnt noch einmal von vorn.'; } }, 'Einführung noch einmal zeigen') : null,
       this.hinweis,
       el('p', { class: 'klein' }, 'Die Einstellungen merkt sich dieser Browser.'),

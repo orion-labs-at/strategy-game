@@ -62,6 +62,9 @@ function blicke(p: Partie, s: Staat): Blick[] {
 export interface Ursache { thema: Thema; text: string; wert: number; n?: number; ware?: Ware; name?: string }
 export type Ursachen = Record<Gruppe, Ursache[]>;
 
+/** Um welchen Anteil die Wirtschaft in zwölf Monaten gewachsen ist. Im ersten Jahr null. */
+export function wachstum(s: Staat): number | null { const vor = s.verlauf[s.verlauf.length - 13]; return vor ? s.kraft / vor - 1 : null; }
+
 /** Alle Ursachen je Bezirk und Gruppe, ohne Nachhall. Reine Abfrage. */
 export function ursachen(p: Partie, s: Staat): Ursachen[] {
   const m = monat(p), q = s.politik, U = URSACHEN, lagen = bezirkslage(p, s.nr), orte = blicke(p, s), { deckung } = strom(p, s.nr), dunkel = deckung < STROM.ausfallUnter ? (1 - deckung) * U.strom : 0;
@@ -69,7 +72,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
   const erwartet = 1 + Math.min(STIMMUNG.wohnenHoechstens, Math.max(0, m - STIMMUNG.erwartungAb) / 12 * STIMMUNG.wohnenJeJahr), gewohnt = m > STIMMUNG.erwartungAb ? 1 : 0;
   const muehlen = anzahl(p, s.nr, 'muehle') + anzahl(p, s.nr, 'viehhof'), schlachthoefe = anzahl(p, s.nr, 'schlachthof');
   const verkauft = (w: Ware) => s.regeln[w]?.art === 'verkaufen' || s.vormonat.ausfuhr[w] > 0, hoefe = orte.reduce((n, o) => n + o.getreidehoefe, 0), stall = orte.reduce((n, o) => n + o.viehhoefe, 0);
-  const vor = s.verlauf[s.verlauf.length - 13], wuchs = vor ? s.kraft / vor - 1 : null;
+  const wuchs = wachstum(s);
   // Freude macht ein Gesetz nur, soweit es bezahlt wird. Der Ärger darüber bleibt.
   const lob = (st: Stufe, g: Gruppe): number => { const wert = st.stimmung[g] ?? 0; return wert > 0 ? wert * bezahlterTeil(s, st) : wert; };
   return s.bezirke.map((b, i) => {

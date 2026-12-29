@@ -83,7 +83,7 @@ describe('Einstellung Grafik', () => {
 
   it('fällt bei fehlenden und unbekannten Werten auf Automatisch zurück und behält den Rest', () => {
     mitSpeicher('{"tagnacht":false,"schrift":3,"berater":false}');
-    expect(ladeEinstellungen()).toEqual({ tagnacht: false, schrift: 3, grafik: 'auto', berater: false, musik: 2, geraeusche: 2, stumm: false });
+    expect(ladeEinstellungen()).toEqual({ tagnacht: false, schrift: 3, grafik: 'auto', berater: false, satire: true, musik: 2, geraeusche: 2, stumm: false });
     for (const roh of ['{"grafik":"ultra"}', '{"grafik":2}', '{"grafik":null}', '{}', 'kaputt', 'null']) { mitSpeicher(roh); expect(ladeEinstellungen().grafik, roh).toBe('auto'); }
   });
 });

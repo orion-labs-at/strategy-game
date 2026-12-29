@@ -1,5 +1,5 @@
 import type { Kuriosbild } from '../ansicht/kurioses';
-import { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriositaet, type Kuriosort, type Kuriosum, type Kurioszeile, type Spiel } from '../schnittstelle';
+import { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriositaet, type Kuriosort, type Kuriosum, type Kurioszeile, type Spiel, type Umzug } from '../schnittstelle';
 import { liesZettel, schreibZettel } from './einstellungen';
 
 /** Je Fund eine Zahl, in der jeder Text sein Bit hat: 1 = der erste, 2 = der zweite, 3 = beide. Die Reihenfolge ist die der Funde. */
@@ -33,7 +33,9 @@ export function album(funde: Funde): { seiten: Albumseite[]; schluss: string } |
 
 /** Was der Wächter vom Leitstand braucht */
 export interface Blick {
-  readonly spiel: Pick<Spiel, 'kuriositaeten'>;
+  readonly spiel: Pick<Spiel, 'kuriositaeten' | 'umzug' | 'kuriosstand'>;
+  /** Der Schalter „Satire“ blendet Fundstücke, Spuren und Umzüge aus. Die Easter Eggs bleiben, und was gefunden ist, klebt weiter im Album. */
+  readonly einstellungen: { readonly satire: boolean };
   readonly karte: { readonly stand: number };
   readonly lage: { readonly zeit: { readonly monat: number }; readonly gebaeude: readonly { readonly bau?: unknown }[] };
   readonly auswahl: number;
@@ -42,11 +44,13 @@ export interface Blick {
   readonly stimmung: boolean;
 }
 
-/** Wacht über die Easter Eggs: was gerade gilt, was schon gefunden ist und was nach einem Klick zu lesen ist. Den Spielstand fasst er nie an. */
+/** Wacht über Easter Eggs, Fundstücke, Spuren und Umzüge: was gerade gilt, was schon gefunden ist und was nach einem Klick zu lesen ist. Den Spielstand fasst er nie an. */
 export class Kurioses {
   funde: Funde = liesFunde(liesZettel<unknown>(ZETTEL, null));
   /** Für die Karte. Entsteht nur neu, wenn sich etwas ändert. */
   bilder: readonly Kuriosbild[] = [];
+  /** Wer gerade durch die Straßen zieht. Dasselbe Objekt, solange sich nichts ändert */
+  umzug: Umzug | null = null;
   private liste: readonly Kuriositaet[] = [];
   private fuer = '';
   /** Klicks je Ei und je Haus. Nur für diese Sitzung und diese Partie */
@@ -68,9 +72,9 @@ export class Kurioses {
     this.aktualisiere();
   }
 
-  /** Läuft mit den Anzeigen. Gerechnet wird nur, wenn Monat, Karte oder Gebäude andere sind. */
+  /** Läuft mit den Anzeigen. Gerechnet wird nur, wenn Monat, Karte, Gebäude, Akte oder Schalter andere sind. */
   aktualisiere(): void {
-    const { zeit, gebaeude } = this.l.lage, fuer = `${zeit.monat}:${this.l.karte.stand}:${gebaeude.length}:${gebaeude.filter(g => g.bau).length}`;
+    const { zeit, gebaeude } = this.l.lage, fuer = `${zeit.monat}:${this.l.karte.stand}:${gebaeude.length}:${gebaeude.filter(g => g.bau).length}:${this.l.spiel.kuriosstand()}:${this.l.einstellungen.satire}`;
     if (fuer !== this.fuer) this.lies(fuer);
     // Karte zu oder ein anderes Haus: Die Zeile war einmal da, ab jetzt steht sie im Album.
     if (this.hausspruch?.nr !== this.l.auswahl) this.hausspruch = null;
@@ -78,7 +82,9 @@ export class Kurioses {
 
   private lies(fuer = this.fuer): readonly Kuriositaet[] {
     this.fuer = fuer;
-    this.liste = this.l.spiel.kuriositaeten();
+    const { satire } = this.l.einstellungen;
+    this.liste = this.l.spiel.kuriositaeten().filter(k => satire || !k.satire);
+    this.umzug = satire ? this.l.spiel.umzug() : null;
     this.male();
     return this.liste;
   }
@@ -87,7 +93,7 @@ export class Kurioses {
   /** Beim Bauen und in der Stimmungskarte schweigen alle. */
   private get schweigt(): boolean { return !!this.l.bauTyp || this.l.stimmung; }
   /** Hat die Maus ein Feld unter sich, auf dem etwas zu finden ist? */
-  istHier(feld: number): boolean { return feld >= 0 && !this.schweigt && this.bilder.some(b => b.feld === feld); }
+  istHier(feld: number): boolean { return feld >= 0 && !this.schweigt && this.liste.some(k => k.feld === feld && !k.stumm); }
   /** Text am Zeiger. Er steht, bis die Maus das Feld verlässt. */
   amZeiger(): Spruch | null {
     if (this.feldspruch && (this.schweigt || this.feldspruch.feld !== this.l.schwebt)) this.feldspruch = null;
@@ -103,10 +109,10 @@ export class Kurioses {
   }
 
   private klickeFeld(feld: number): void {
-    const k = this.lies().find(x => x.wo === 'karte' && x.feld === feld);
+    const k = this.lies().find(x => x.wo === 'karte' && x.feld === feld && !x.stumm);
     this.feldspruch = null;
     if (!k) return;
-    const { text, danach } = zeile(k), n = this.zaehle(k.name), folge = typeof text === 'string' ? { 1: text } : text, letzter = Math.max(...Object.keys(folge).map(Number));
+    const { text, danach } = zeile(k), n = this.zaehle(k.name), folge = typeof text === 'string' ? { 1: k.text } : text, letzter = Math.max(...Object.keys(folge).map(Number));
     this.feldspruch = danach && this.kennt(k) ? { feld, text: danach, zusatz: '' } : { feld, text: folge[Math.min(n, letzter)] ?? String(n), zusatz: n >= letzter ? this.finde(k) : '' };
     this.male();
   }

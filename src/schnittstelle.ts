@@ -30,7 +30,7 @@ import {
   type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
-import { geltende, type Kuriositaet } from './kuriosesicht';
+import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
 
 export type { Ausgabe, Ende, Gesetz, Grund, Gruppe, Haltung, Partei, Steuer, Versprechen };
@@ -47,6 +47,10 @@ export { AUTOSPEICHERN_MONATE, TEMPI, WAREN, WARENLISTE };
 export type * from './weltsicht';
 export type { Ampelwert, Chronikzeile, Kernwert, Leserbrief, Termin, Terminart, Vergleich, Vergleichszeile, Wahlabend, Wendepunkt, Warum, Warumzeile, Wertfrage, Zustand } from './lagesicht';
 export type { Buerger, Wahlstand } from './logik';
+import { satire, type Satire } from './satiresicht';
+import { vereinsregister, type Vereinsregister } from './vereinssicht';
+export { OHNE_SATIRE, type Anzeigentext, type Plakat, type Satire } from './satiresicht';
+export type { Registerzeile, Vereinspost, Vereinsregister } from './vereinssicht';
 /** Ganze Prozent, die knapp unter der Hälfte nie auf 50 gerundet werden. Bitte überall nehmen, wo Zustimmung als Zahl steht. */
 export { ganzeProzent, zehntelProzent } from './logik';
 /** Setzt „…“ um einen Text und macht Anführungszeichen darin einfach. Bitte überall nehmen, wo ein fertiger Text zitiert wird. */
@@ -58,7 +62,8 @@ export { VERTRAG } from './werte/handel';
 export { BERATERIN } from './werte/rat';
 export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
 export { SCHNAPSORTE, type Schauplatz, type Schnapsgruppe, type Schnapsidee, type Schnapsort } from './werte/schnapsideen';
-export type { Kuriositaet } from './kuriosesicht';
+export type { Kuriositaet, Umzug } from './kuriosesicht';
+export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';
 
@@ -407,10 +412,18 @@ export interface Spiel {
   schnapsideen(): Schnapsansicht | null;
   /** Dasselbe für die Karte: was läuft, wo der große Zwerg steht, wann die Rakete startet */
   schnapslage(): Schnapslage;
-  /** Easter Eggs, die gerade zu finden sind: Name, Text, Feld und Häuser. Leer im Testlauf Europa. Rechnet jedes Mal neu, also nicht in jedem Bild fragen. */
+  /** Easter Eggs, Fundstücke und Spuren, die gerade zu finden sind: Name, Text, Feld und Häuser. Leer im Testlauf Europa. Rechnet jedes Mal neu, also nicht in jedem Bild fragen. */
   kuriositaeten(): Kuriositaet[];
+  /** Der Verein, der gerade seinen großen Tag hat und durch die Straßen zieht, oder null. Rechnet jedes Mal neu. */
+  umzug(): Umzug | null;
+  /** Ändert sich, sobald sich `kuriositaeten` oder `umzug` ohne neuen Monat und ohne neues Haus ändern können. Kostet fast nichts. */
+  kuriosstand(): string;
   /** Der offene Leserbrief, oder null. Er eilt nicht und gehört nicht zu `entscheidungen()`. */
   leserbrief(): Leserbrief | null;
+  /** Welche Vereine es gibt, wie groß sie sind und warum. Gehört zu den Regeln, nicht zum Schalter „Satire“. null, wenn es nichts zu zeigen gibt */
+  vereinsregister(): Vereinsregister | null;
+  /** Anzeigen, Radio und andere Späße. Reine Verzierung: Der Schalter „Satire“ blendet sie nur aus. */
+  satire(): Satire;
   /** Region der eigenen Hauptstadt */
   heimat(): number;
   profil(): Profil;
@@ -493,9 +506,13 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     chronik: () => chronik(p),
     buerger: nr => buerger(p, nr),
     leserbrief: () => leserbrief(p),
+    vereinsregister: () => vereinsregister(p),
+    satire: () => satire(p),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },
     kuriositaeten: () => geltende(p),
+    umzug: () => umzug(p),
+    kuriosstand: () => kuriosstand(p),
     heimat: () => heimat(p),
     profil: () => p.staaten[SPIELER].profil,
     pruefeAntrag: (gesetz, stufe) => abstimmungslage(p, gesetz, stufe),

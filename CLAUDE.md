@@ -28,7 +28,9 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `src/schnittstelle.ts` | Einzige Verbindung zwischen Spiel und Bildschirm | `logik/index.ts`, `werte` |
 | `src/weltsicht.ts` | Teil der Schnittstelle: Welt, Handel, Entscheidungen, Rat | `logik/index.ts`, `werte` |
 | `src/lagesicht.ts` | Teil der Schnittstelle: Ampeln, „Warum?“, Zeitleiste, Fäden, Vergleich, Wahlabend | `logik/index.ts`, `werte` |
-| `src/kuriosesicht.ts` | Teil der Schnittstelle: Easter Eggs, was gerade wo zu finden ist | `logik/index.ts`, `werte` |
+| `src/satiresicht.ts` | Teil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Titel | `logik/index.ts`, `werte` |
+| `src/vereinssicht.ts` | Teil der Schnittstelle: Vereinsregister, wer hinter einem Vereinsbrief steht, „Warum jetzt“ bei Vereinsakten | `logik/index.ts`, `werte` |
+| `src/kuriosesicht.ts` | Teil der Schnittstelle: Easter Eggs, Spuren, Fundstücke und Umzüge, was gerade wo ist | `logik/index.ts`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/klang` | Musik und Geräusche, ganz im Code erzeugt | Typen aus `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht`, `klang` |
@@ -44,9 +46,12 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `politik`, `steuern` | Gruppen, Parteien, Gesetze, Ursachen der Stimmung, Wahl, Streik, Versprechen, Steuern |
 | `szenarien`, `westdeutschland` | Startlage der zehn Städte, Karte (erzeugt) |
 | `ereignisse`, `figuren`, `leserbriefe`, `ziele` | Geschichten, wiederkehrende Personen, Briefe, Staatsziele |
-| `schnapsideen` | Zehn Einfälle, die der Spieler selbst erlässt. Ihre Nachspiele stehen am Ende von `ereignisse` |
+| `schnapsideen` | Zehn Einfälle, die der Spieler selbst erlässt. Ihre Nachspiele stehen in `ereignisse` vor den Vereinsakten |
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
-| `kuriositaeten` | Easter Eggs: wann, wo, welcher Text und was daran stimmt. Quellen als Kommentar |
+| `scherz` | Wann gelacht werden darf und worauf eine Zeile wartet (`Moment`) |
+| `vereine` | Acht Vereine in vier Paaren: Wortführer, woraus sie wachsen, Fahrplan, Größen. Ihre Briefe stehen in `leserbriefe`, ihre Akten in `ereignisse`, jeweils mit dem Feld `verein` |
+| `anzeigen`, `radio`, `fundstuecke`, `titel` | Satire am Rand: Anzeigen und Plakate, Sendungen, Tafeln, Zettel und Sätze der Beraterin, Titel am Wahlabend |
+| `kuriositaeten` | Easter Eggs, Spuren der Vereine und Fundstücke: wann, wo, welcher Text und was daran stimmt. Quellen als Kommentar |
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
 | `karte` | Kartengröße, Gelände, Rohstoffe und Wegkosten für beide Partien, dazu die Form der Hauptstadtkarten |
 | `staaten`, `welt`, `europa`, `regionen`, `bots` | Testlauf Europa: Staaten, Karte (erzeugt), Ausbau, Bots. In `regionen` stehen auch die Stromwerte für beide |
@@ -65,6 +70,8 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
 | `schnapsideen` | Erlassen, Ruhezeit, welches Nachspiel kommt, dazu Zwerg, Rakete und Biergärten für die Karte |
 | `presse`, `chronik`, `meldungen`, `buerger` | Was gedruckt, gemerkt, gemeldet und gesagt wird |
+| `scherz`, `verzierung` | `darfScherzen`, der einzige Schalter für jeden Witz, und welche Anzeige, Radiozeile oder Tafel gerade dran ist |
+| `vereine` | Gründung, Wachsen, Brief, Höhepunkt oder Bündnis der Vereine, nur in Westdeutschland und nur für den Spieler |
 | `landrat` | Beraterin in Westdeutschland |
 | `weltmarkt` | Handel in Westdeutschland |
 | `weltlage` | Weltwirtschaft und was die Weltpreise durcheinanderbringt, in beiden Umfängen |
@@ -76,8 +83,9 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 
 - **Szene:** `buehne` baut auf und zeichnet. `kamera`, `blick` (Mausklick trifft Feld), `licht` (Tag und Nacht), `grafikstufen` (was Einfach und Mittel weglassen, wann Automatisch heruntergeht), `relief`, `boden`, `natur`, `grenzen`
 - **Häuser:** `modell` und `bauteile` sind der Baukasten, `gebaeudemodelle` und `stadtmodelle` die Modelle, `bauten` stellt sie auf
-- **Bewegung:** `leben` (Träger, Rauch), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
+- **Bewegung:** `leben` (Träger, Rauch, Demonstranten und Umzüge der Vereine), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
 - **Easter Eggs:** `kuriosmodelle` sind die Modelle, `ansicht/kurioses` stellt sie auf die Karte und bewegt sie, `oberflaeche/kurioses` ist der Wächter: Klicks, Funde, was gerade zu lesen ist
+- **Satire auf der Karte:** `satiremodelle` sind die Modelle von Spuren, Fundstücken und Ständen, `satirebilder` legt sie in ein gemeinsames Netz. Zu finden sind sie über denselben Wächter und im selben Album wie die Easter Eggs
 - **Schnapsideen:** `schnapsbilder` stellt Mondrakete, Riesenzwerg und Festzelte auf, die Modelle liegen in `schnapsmodelle`. `raketenflug` ist der Start als reine Funktion der Zeit
 - **Flach:** `schilder`, `stimmungsbild`, `lagekarte`, `weltbild`, `warenbilder`, `flagge`, `farben`
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
@@ -99,7 +107,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur aus `logik/zufall.ts`. Über Wahl, Streik und Weltmarktkrisen entscheidet nie ein Wurf, sondern eine Ursache, die der Spieler vorher sieht.
 - **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots nehmen dieselben Aktionen zu denselben Kosten.
-- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht` und `lagesicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht` und `kuriosesicht` liest nur. Tests vergleichen den Spielstand davor und danach.
 - **Eier ändern nie den Spielstand,** auch nicht die Regeln oder die Balance. Was gefunden ist, merkt sich nur der Browser, Klicks nur die laufende Sitzung. Nie `drucke`, `melde` oder ein neues Feld in der Partie.
 - **Zahlen gehören nach `src/werte`,** Texte ebenso. Neue Gesetze, Ereignisse, Briefe und Ziele sind nur Daten.
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.
@@ -113,6 +121,28 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Keine weiteren Bibliotheken** ohne Begründung. Bisher TypeScript, Vite, Vitest und three.js.
 - **Massenware als Instanzen.** Richtwert: unter 300 Zeichenaufrufe und unter 1 Million Dreiecke.
 - **Das Repository ist öffentlich:** keine persönlichen Daten.
+
+## Humor
+
+- **Ziel:** nach oben und zur Seite, auf Macht, Ämter, Geschäftemacher, Moden und die eigene Regierung. Nie auf Herkunft, Hautfarbe, Glauben, Geschlecht, Sexualität, Behinderung oder Armut.
+- **Alle gleich:** Politisches kommt als Paar oder komplett. Vier Parteien, vier Plakate.
+- **Not schaltet Witze ab:** Jeder Witz fragt vorher `darfScherzen`, auch die Ausschnitte der Eier unter „Vermischtes“. Es gibt keine zweite Abfrage daneben.
+- **Tabu:** Kriegsopfer, Vertreibung, Verfolgung, Kolonialgewalt, Krankheiten, Impfungen, Suchmeldungen nach Menschen. Die Sperrliste im Test bleibt.
+- **Verschwörung nur als Unsinn:** Nie steckt eine Gruppe dahinter.
+- **Alles erfunden:** keine echten Personen, Parteien, Firmen, Marken, Zeitungen oder Vereine, auch nicht leicht verändert. Neue Namen vor der Veröffentlichung prüfen.
+- **Kurz:** Der Witz steht am Satzende, danach kommt keine Erklärung.
+- **Ein Witz, eine Heimat:** Andere Stellen verweisen nur darauf. Jeder Auftritt braucht einen neuen Einfall. Satire und Easter Eggs beginnen nie gleich und teilen keine Wendung, ein Test vergleicht sie.
+- **Der beste Schluss:** Die Leute bekommen genau, was sie wollten.
+- **Regel oder Verzierung:** Ein Witz hat Folgen, die vorher dastehen, oder er steht nie im Weg. Verzierung kommt nie in den Meldungsstreifen und einmal je Partie.
+- **Kein Zufall:** `wuerfel` statt `zufall`. Witze reifen nicht und bremsen keine ernste Akte.
+- **Sparsam mit Mustern je Abschnitt:** eine Kommission, eine Warteschlange, ein Verein, der sich selbst auflöst.
+- **Probe:** Zwei Leute lesen laut vor. Wo keiner lacht, wird gestrichen.
+
+So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Was schon dran war, merkt sich `druck.zaehler` mit dem Monat. Der Schalter „Satire“ blendet nur aus, die Partie läuft gleich weiter. Er wirkt allein über `leitstand.satire`, die Oberfläche fragt nie `spiel.satire()` direkt. Auf der Karte wirkt er im Wächter `oberflaeche/kurioses.ts`: Umzüge, Spuren und Fundstücke verschwinden. Easter Eggs und Album blendet er nicht aus, sie sind zum Suchen da. Zeilen mit `wann: { verein }` warten auf `hatVerein` in `logik/scherz.ts`.
+
+**Vereine sind Regeln, keine Verzierung.** Sie nehmen nur vorhandene Plätze ein: Ihr Brief kommt statt eines gewöhnlichen, ihre Akte über `nachspiel`. Neue Briefe und Akten gehören ans Ende ihrer Liste, weil die Stelle in `wuerfel` eingeht. Alle Monate in `VEREINSREGEL` gelten für die erste Wahlperiode, `fahrplan` rechnet spätere um. Wer die Zahlen ändert, misst nach: Alle vier Paare und alle drei Ausgänge sollen vorkommen, und das Wahlergebnis darf sich im Mittel um höchstens einen Punkt bewegen.
+
+**Umzüge, Spuren und Fundstücke** liest `kuriosesicht.ts` aus dem Spielstand, gespeichert wird davon nichts. Ein Umzug läuft, solange die eigene Akte eines Vereins offen ist, nie in der Not, bei Streik, neben echten Demonstranten oder auf Bauplätzen. Eine Spur steht nur für den Verein, der seinen großen Tag hatte, und erst nach der Antwort. In der Not bleibt alles stehen und schweigt (`stumm`).
 
 ## Fallen
 
@@ -140,6 +170,8 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 4. Texte eines Eis nie umstellen, nur anhängen: Der Browser merkt sich ihre Nummer.
 5. Es darf nie nerven: kein Ton, kein Fenster, keine Depesche. Beim Bauen, in der Stimmungskarte und in Häusern in Not schweigen alle.
 6. Test in `tests/kuriositaeten.test.ts`: Zeitraum, Ort und was der Klick bringt. Im README steht nichts davon.
+
+**Eine Spur oder ein Fundstück** ist ein Eintrag mit `art: 'satire'`, immer ganz am Ende der Liste, sonst rücken die Easter Eggs auf der Karte. Mit `verein` ist es eine Spur. Hängt ein Fundstück nicht nur am Monat, kommt eine Zeile in `WANN` in `kuriosesicht.ts`. Höchstens `KURIOSREGEL.fundstuecke` stehen zugleich, wer weiter oben steht, geht vor. Das Modell kommt in `SATIREMODELLE`, ohne Schrift, höchstens 2.600 Dreiecke, leuchtende Fenster dazu in `SCHEIN`. Den Platz sucht `satireplatz`: frei, eigenes Land, nicht neben einem Rathaus, möglichst eben und gut zu sehen. Baut dort jemand, zieht das Stück um. Tests in `tests/satirekarte.test.ts`.
 
 ## Festlegungen
 

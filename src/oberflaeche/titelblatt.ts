@@ -33,9 +33,11 @@ export class Titelblatt {
     this.gezeigt = nr;
     if (leitstand.verdeckt) return;
     const [{ blatt, text }] = [...a.texte].sort((x, y) => Number(x.blatt === 'rundfunk') - Number(y.blatt === 'rundfunk'));
+    // Bei einer Entscheidung ist sie selbst die Nachricht. Was die Blätter davon halten, steht im Büro.
+    const zeile = a.art === 'entscheidung' ? a.anlass : text;
     this.kasten.replaceChildren(
       el('button', { class: `blattkopf ${blatt}`, title: 'Presse im Büro öffnen', onclick: () => { this.lege(); leitstand.schalteStaat(true, 'presse'); } },
-        el('span', { class: 'kopf-zeile' }, el('b', {}, BLAETTER[blatt].name), el('time', {}, datum(a.monat))), el('strong', {}, text), el('span', { class: 'spalten-grau', 'aria-hidden': 'true' })),
+        el('span', { class: 'kopf-zeile' }, el('b', {}, BLAETTER[blatt].name), el('time', {}, datum(a.monat))), el('strong', {}, zeile), el('span', { class: 'spalten-grau', 'aria-hidden': 'true' })),
       el('button', { class: 'zu', title: 'Weglegen', 'aria-label': 'Zeitung weglegen', onclick: () => this.lege() }, '×'));
     this.kasten.hidden = false;
     this.haelt = false;

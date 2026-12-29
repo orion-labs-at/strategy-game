@@ -1,3 +1,4 @@
+import type { Ereigniswerte } from '../werte/ereignisse';
 import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe } from '../werte/politik';
 import {
   anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, PRESSE, type Anlass, type Blatt,
@@ -9,6 +10,7 @@ import { notiere } from './chronik';
 import { monat } from './kennzahlen';
 import type { Ursache, Ursachen } from './stimmung';
 import type { Ausgabe, Partie, Staat } from './typen';
+import { druckt, waehleAnzeige } from './verzierung';
 
 /* Dieselbe Nachricht, drei Sichtweisen. Texte stehen in werte/presse.ts, hier steht, wann was gedruckt wird. */
 
@@ -27,9 +29,12 @@ function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schl
   if (s.kern) return;
   const alles = { ...bezirksworte(s.bezirke[kopf.bezirk]?.name), chef: s.profil.fuehrung, ...werte };
   const aufsicht = s.politik.gesetze.presse > 0, erlaubt = (b: Blatt) => b === 'flugblatt' ? aufsicht : !aufsicht || b === 'rundfunk' || (b === 'boerse' && !kopf.schlecht);
+  const texte = BLATTLISTE.filter(b => vorlagen[b]?.length && erlaubt(b)).map(blatt => ({ blatt, text: fuelle(vorlagen[blatt]![nr % vorlagen[blatt]!.length], alles) }));
+  // Ohne Zeitung in der Ausgabe gibt es keinen Platz für eine Anzeige. Dann bleibt sie für später.
+  const anzeige = texte.some(t => druckt(t.blatt)) ? waehleAnzeige(p, s, kopf.schlecht) : undefined;
   s.politik.zeitung.push({
     nr: ++p.nummer, monat: monat(p), ...kopf, anlass: fuelle(kopf.anlass, alles),
-    texte: BLATTLISTE.filter(b => vorlagen[b]?.length && erlaubt(b)).map(blatt => ({ blatt, text: fuelle(vorlagen[blatt]![nr % vorlagen[blatt]!.length], alles) })),
+    texte, ...(anzeige && { anzeige }),
   });
   if (s.politik.zeitung.length > PRESSE.archiv) s.politik.zeitung.shift();
   // Entscheidungen schreibt ereignisse.ts selbst in die Chronik, dort steht auch die Antwort.
@@ -57,11 +62,11 @@ export function druckeGesetz(p: Partie, s: Staat, gesetz: Gesetz, von: number, s
   setze(p, s, { art: 'gesetz', anlass: `Beschlossen: ${titel}`, schlecht: false, bezirk: -1 }, vorlagen, { titel }, 0);
 }
 
-/** Der Spieler hat entschieden, und jedes Blatt fragt: Was heißt das für unsere Leser? Nach einem Unglück schreiben alle nüchtern. */
-export function druckeEntscheidung(p: Partie, s: Staat, schlagzeile: string, wirkung: Partial<Record<Gruppe, number>>, bezirk = -1, ernst = false): void {
+/** Der Spieler hat entschieden, und jedes Blatt fragt: Was heißt das für unsere Leser? Nach einem Unglück schreiben alle nüchtern, und zu manchen Akten hat jedes seinen eigenen Satz. */
+export function druckeEntscheidung(p: Partie, s: Staat, schlagzeile: string, wirkung: Partial<Record<Gruppe, number>>, bezirk = -1, ernst = false, eigene?: Ereigniswerte['presse']): void {
   if (s.kern) return;
   const vorlagen: Vorlagen = { rundfunk: ENTSCHEIDUNG_RUNDFUNK, flugblatt: ENTSCHEIDUNG_FLUGBLATT }, texte = ernst ? ENTSCHEIDUNG_ERNST : ENTSCHEIDUNG_ALLGEMEIN;
-  for (const b of ['schicht', 'feld', 'boerse'] as const) vorlagen[b] = texte[b][urteil(b, wirkung, 2)];
+  for (const b of ['schicht', 'feld', 'boerse'] as const) vorlagen[b] = eigene ? [eigene[b]] : texte[b][urteil(b, wirkung, 2)];
   setze(p, s, { art: 'entscheidung', anlass: schlagzeile, schlecht: GRUPPENLISTE.reduce((n, g) => n + (wirkung[g] ?? 0), 0) < -4, bezirk }, vorlagen, {}, zaehle(p, s, 'entscheidung'));
 }
 

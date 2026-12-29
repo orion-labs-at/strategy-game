@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { freiesFeld, geltende, knapp, type Kuriositaet } from '../src/kuriosesicht';
+import { freiesFeld, geltende, knapp, kuriosstand, umzug, type Kuriositaet } from '../src/kuriosesicht';
 import { alsText, FELDER, feldAuf, gebaeudeVon, haltungen, neuePartie, noetig, pruefeBau, profilVon, spalte, STAEDTE, zeile, type Gebaeude, type Partie } from '../src/logik';
 import { stelleHin } from '../src/logik/bauen';
 import { zeitleiste } from '../src/lagesicht';
 import { album, Kurioses, liesFunde, type Blick } from '../src/oberflaeche/kurioses';
 import { neuesSpiel } from '../src/schnittstelle';
+import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
 import { GEBAEUDE, type GebaeudeTyp } from '../src/werte/gebaeude';
 import { GELAENDE, KARTENBREITE } from '../src/werte/karte';
 import { GESETZLISTE, gesetzwerte } from '../src/werte/politik';
@@ -27,7 +28,8 @@ const namen = (p: Partie): string => geltende(p).map(k => k.name + k.nr).join();
 function tisch(p: Partie): Blick & { p: Partie; k: Kurioses; auswahl: number; schwebt: number; bauTyp: unknown; stimmung: boolean; klick(feld: number): string; haus(nr: number): string } {
   const t = {
     p, auswahl: 0, schwebt: -1, bauTyp: null as unknown, stimmung: false,
-    spiel: { kuriositaeten: () => geltende(t.p) },
+    spiel: { kuriositaeten: () => geltende(t.p), umzug: () => umzug(t.p), kuriosstand: () => kuriosstand(t.p) },
+    einstellungen: { satire: true },
     get karte() { return { stand: t.p.kartenstand }; },
     get lage() { return { zeit: { monat: Math.floor(t.p.takt / MONAT) }, gebaeude: Object.values(t.p.gebaeude) }; },
     k: null as unknown as Kurioses,
@@ -48,9 +50,13 @@ const ZETTEL = 'eiserne-jahre:kuriositaeten';
 describe('Kuriositäten: Texte', () => {
   const alleTexte = KURIOSLISTE.flatMap(n => kurioswerte(n).texte.flatMap(z => [...typeof z.text === 'string' ? [z.text] : Object.values(z.text), ...z.danach ? [z.danach] : []]));
 
-  it('es sind vierzehn, neun aus der Geschichte und fünf aus Filmen', () => {
-    expect(KURIOSLISTE).toHaveLength(14);
+  it('es sind einunddreißig: neun aus der Geschichte, fünf aus Filmen, acht Spuren und neun Fundstücke der Satire', () => {
+    expect(KURIOSLISTE).toHaveLength(31);
     expect(KURIOSLISTE.filter(n => KURIOSITAETEN[n].art === 'geschichte')).toHaveLength(9);
+    expect(KURIOSLISTE.filter(n => KURIOSITAETEN[n].art === 'film')).toHaveLength(5);
+    expect(KURIOSLISTE.filter(n => KURIOSITAETEN[n].art === 'satire').map(n => !!kurioswerte(n).verein)).toEqual([...Array<boolean>(8).fill(true), ...Array<boolean>(9).fill(false)]);
+    // Neues steht hinten, sonst rückten Funde im Speicher und Easter Eggs auf der Karte.
+    expect(KURIOSLISTE.findIndex(n => KURIOSITAETEN[n].art === 'satire')).toBe(14);
     // Was aus der Geschichte kommt, hat einen wahren Kern. Unter den Filmen gibt es nur einen, der belegt ist.
     expect(KURIOSLISTE.filter(n => KURIOSITAETEN[n].art === 'geschichte' && !KURIOSITAETEN[n].wahr)).toEqual([]);
     expect(KURIOSLISTE.filter(n => KURIOSITAETEN[n].art === 'film' && KURIOSITAETEN[n].wahr)).toEqual(['heide']);
@@ -81,7 +87,7 @@ describe('Kuriositäten: nie im Weg', () => {
 
   it('eine Partie mit Funden endet genau wie eine ohne', () => {
     const lauf = (sucht: boolean): string => {
-      const spiel = neuesSpiel(4), t = { spiel, auswahl: 0, schwebt: -1, bauTyp: null, stimmung: false, karte: spiel.karte(), lage: spiel.lage() }, k = new Kurioses(t);
+      const spiel = neuesSpiel(4), t = { spiel, auswahl: 0, schwebt: -1, bauTyp: null, stimmung: false, einstellungen: { satire: true }, karte: spiel.karte(), lage: spiel.lage() }, k = new Kurioses(t);
       for (let i = 0; i < 10 * MONAT; i++) {
         spiel.vergehe(0.25);
         if (!sucht || i % 24) continue;
@@ -390,6 +396,17 @@ describe('Kuriositäten im Büro', () => {
     expect(t.k.ausschnitte().map(a => a.zusatz)).toEqual(['', '']);
   });
 
+  it('Neben einer ernsten Schlagzeile und in der Not verschwinden die Ausschnitte wie jede Anzeige, danach hängen sie wieder', () => {
+    const p = stelle(land(), 4), [s] = p.staaten, da = (): string[] => geltende(p).filter(k => k.wo === 'vermischtes').map(k => k.name + k.nr), ernst = EREIGNISLISTE.find(e => ereigniswerte(e).ernst && ereigniswerte(e).umfang === 'land')!;
+    expect(da()).toEqual(['marsmensch0', 'marsmensch1']);
+    const karte = geltende(p).filter(k => k.wo === 'karte').length;
+    s.hunger = 0.2; expect(da()).toEqual([]); s.hunger = 0; expect(da()).toHaveLength(2);
+    s.ereignis = { art: ernst, bis: 9, bezirk: 1, ort: 'Essen', weil: [] }; expect(da()).toEqual([]);
+    // Was auf der Karte steht, bleibt. Es liegt neben keiner Schlagzeile.
+    expect(geltende(p).filter(k => k.wo === 'karte')).toHaveLength(karte);
+    s.ereignis = null; expect(da()).toHaveLength(2);
+  });
+
   it('8: Die Quittung liegt nur im Oktober im Kassenbuch und ändert keine Zahl', () => {
     const p = land();
     expect(monate(p, 'quittung')).toEqual([9, 21, 33, 45, 57]);
@@ -437,9 +454,10 @@ describe('Kuriositäten: Reihenfolge und Ruhe', () => {
     expect(geltende(stelle(land(5), 8))).toEqual(geltende(stelle(land(5), 8)));
   });
 
-  it('elf sind in den ersten 30 Monaten sicher zu finden, die übrigen hängen am Spiel', () => {
-    const p = land(), da = new Set(von(0, 29).flatMap(m => geltende(stelle(p, m)).map(k => k.name)));
-    expect(da.size).toBe(11);
+  it('elf Easter Eggs und vier Fundstücke sind in den ersten 30 Monaten sicher zu finden, die übrigen hängen am Spiel', () => {
+    const p = land(), da = new Set(von(0, 29).flatMap(m => geltende(stelle(p, m)).map(k => k.name))), satire = [...da].filter(n => kurioswerte(n).art === 'satire');
+    expect(da.size - satire.length).toBe(11);
+    expect(satire.sort()).toEqual(['litfass', 'sockel', 'spaten', 'waldzwerg']);
     for (const spaeter of ['stimme', 'schiff', 'grossmutter'] as const) expect(da.has(spaeter)).toBe(false);
   });
 });

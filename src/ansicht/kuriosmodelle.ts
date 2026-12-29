@@ -9,11 +9,11 @@ import { Modell } from './modell';
 /** Höhe des Bodens neben der Feldmitte, gemessen von der Feldmitte aus */
 export type Hang = (x: number, z: number) => number;
 /** Drehung, bei der ein Modell in der Grundstellung genau von der Seite zu sehen ist */
-const SEITLICH = 0.32;
+export const SEITLICH = 0.32;
 
 type Ring = readonly [x: number, y: number, z: number, r: number];
 /** Schlauch durch die Ringe, für alles Runde: Fass, Rüssel, Bauch. `farbe` bekommt den Abschnitt und wie weit die Fläche nach oben zeigt, von -1 bis 1, dazu ihre Nummer im Ring. */
-function schlauch(m: Modell, ringe: readonly Ring[], farbe: string | ((i: number, oben: number, k: number) => string), n = 9): void {
+export function schlauch(m: Modell, ringe: readonly Ring[], farbe: string | ((i: number, oben: number, k: number) => string), n = 9): void {
   const ort = ringe.map(([x, y, z]) => new Vector3(x, y, z)), punkte = ringe.map(([, , , r], i) => {
     const t = ort[Math.min(ort.length - 1, i + 1)].clone().sub(ort[Math.max(0, i - 1)]).normalize(), quer = Math.abs(t.z) > 0.8 ? new Vector3(1, 0, 0) : new Vector3(0, 0, 1);
     const hoch = quer.clone().cross(t).normalize(), breit = t.clone().cross(hoch).normalize();
@@ -25,14 +25,14 @@ function schlauch(m: Modell, ringe: readonly Ring[], farbe: string | ((i: number
 }
 
 /** Fläche, die sich an den Boden schmiegt: Pfütze oder Sand. Wo es steil wird, etwa am Ufer, hört sie früher auf. */
-function fleck(m: Modell, h: Hang, x: number, z: number, rand: readonly (readonly [number, number])[], hoch: number, hex: string, mitte = hex): void {
+export function fleck(m: Modell, h: Hang, x: number, z: number, rand: readonly (readonly [number, number])[], hoch: number, hex: string, mitte = hex): void {
   const auf = (dx: number, dz: number): P => [x + dx, h(x + dx, z + dz) + hoch, z + dz], c = auf(0, 0), weit = rand.map(([a, b]) => { let k = 1; while (k > 0.2 && Math.abs(auf(a * k, b * k)[1] - c[1]) > 0.045) k -= 0.05; return k; });
   const ring = rand.map(([a, b], i) => auf(a * weit[i], b * weit[i])), innen = rand.map(([a, b], i) => auf(a * weit[i] * 0.55, b * weit[i] * 0.55));
   rand.forEach((_, i) => { const j = (i + 1) % rand.length; m.flaeche(ring[i], ring[j], innen[j], innen[i], hex).dreieck(innen[i], innen[j], c, mitte); });
 }
 /** Unregelmäßig runder Rand für einen Fleck */
-const klecks = (rx: number, rz: number, n = 13, saat = 1): [number, number][] => Array.from({ length: n }, (_, i) => { const w = i / n * Math.PI * 2, r = 0.84 + 0.26 * Math.abs(Math.sin(i * 7.3 + saat * 3.1)); return [Math.sin(w) * rx * r, Math.cos(w) * rz * r]; });
-const beidseitig = (m: Modell, p: P, q: P, r: P, vorn: string, hinten: string): void => { m.dreieck(p, q, r, vorn); m.dreieck(q, p, r, hinten); };
+export const klecks = (rx: number, rz: number, n = 13, saat = 1): [number, number][] => Array.from({ length: n }, (_, i) => { const w = i / n * Math.PI * 2, r = 0.84 + 0.26 * Math.abs(Math.sin(i * 7.3 + saat * 3.1)); return [Math.sin(w) * rx * r, Math.cos(w) * rz * r]; });
+export const beidseitig = (m: Modell, p: P, q: P, r: P, vorn: string, hinten: string): void => { m.dreieck(p, q, r, vorn); m.dreieck(q, p, r, hinten); };
 
 /* ---------- 1 Hier ist nichts ---------- */
 

@@ -61,8 +61,8 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
 | 21 | Geheimdienst | 8 |
-| 22 | Ereignisse, in Westdeutschland danach Leserbriefe. Läuft eine Schnapsidee, steht vorher fest, welches Nachspiel es wird | 3 |
-| 23 | Ziele, ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
+| 22 | Ereignisse, in Westdeutschland davor die Vereine und danach Leserbriefe. Läuft eine Schnapsidee, steht vorher fest, welches Nachspiel es wird | 3 |
+| 23 | Ziele, in Westdeutschland danach die Radiozeile des Monats (nur Verzierung), ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
 | | **E. Einmal für alle** | |
 | 24 | Rangliste, nur im Testlauf | 3 |
 | 25 | Nichtstaatliche Akteure, Spannungen und Weltrat | 5 |
@@ -236,6 +236,8 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Mit leerer Kasse und allen teuren Gesetzen gewinnt niemand eine Wahl
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
+- Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
+- Spuren, Fundstücke, Umzüge und Easter Eggs teilen sich kein Feld und sperren keinen Bauplatz. Danach zu suchen ändert den Spielstand nicht
 
 **Krieg (4)**
 - Ausbildung dauert exakt so lange wie angegeben, auch über Pausen hinweg
@@ -271,9 +273,11 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Trümmer und Wohnungssuchende | ja | nein |
 | Drei Wohnstufen und Winter | ja | ja |
 | Drei Gruppen, vier Parteien, acht Gesetze, drei Steuern | ja | ja |
-| Ereignisse | 24, dazu 7 Nachgeschichten | 12 |
+| Ereignisse | 24, dazu 7 Nachgeschichten und 12 Vereinsakten | 12 |
 | Weltlagen, die einen Weltpreis bewegen | 7 | 7 |
-| Leserbriefe | 12 | keine |
+| Leserbriefe | 13, dazu 8 von Vereinen | keine |
+| Seltsame Vereine | 8 in vier Paaren | nein |
+| Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel, Umzüge, Spuren, Fundstücke | ja | nein |
 | Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
@@ -285,15 +289,15 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 489 Tests in 27 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 615 Tests in 30 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
 | Nichts tun | 0 von 16, davon 3 schon vorher gestürzt | 19,6 % | 16,9 bis 22,6 % |
-| Der Beraterin folgen, Entscheidungen gemischt | 16 von 16 | 58,7 % | 55,8 bis 63,0 % |
-| Der Beraterin folgen, gute Entscheidungen | 16 von 16 | 65,9 % | 59,4 bis 69,8 % |
-| Der Beraterin folgen, schlechte Entscheidungen | 11 von 16 | 52,6 % | 42,3 bis 58,6 % |
-| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 16, davon einer schon vorher gestürzt | 46,1 % | 41,9 bis 49,0 % |
+| Der Beraterin folgen, Entscheidungen gemischt | 16 von 16 | 59,1 % | 54,8 bis 63,4 % |
+| Der Beraterin folgen, gute Entscheidungen | 16 von 16 | 66,1 % | 58,2 bis 69,9 % |
+| Der Beraterin folgen, schlechte Entscheidungen | 11 von 16 | 52,5 % | 41,7 bis 58,1 % |
+| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 16, davon einer schon vorher gestürzt | 46,3 % | 42,1 bis 49,8 % |
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
@@ -632,7 +636,7 @@ Das erste Ereignis ist das Wiederaufbauprogramm, frühestens in Monat 3. Es hat 
 | Europäisches Wiederaufbauprogramm | Frederik Lorentzen, Gesandter | ab Monat 3, einmal | Trümmer 10, Wohnungsnot 10, leere Kasse 15 |
 | Die Bergleute fordern mehr Lohn | Kurt Matuschek | ab Monat 5 | Zechen 12, hohe Lohnsteuer 14, teures Brot 8, Ärger der Arbeiter 16 |
 | Ein Zug auf dem Abstellgleis | Wilhelmine Kessenich | ab Monat 5 | Wohnungsnot 9, Trümmer 4 |
-| Ein Winter ohne Kohle | Hugo Brandhorst | November bis Februar | **knappe Kohle** 26, strenger Winter 14, wenig Strom 6 |
+| Ein Winter ohne Kohle | Hugo Haldenbrock | November bis Februar | **knappe Kohle** 26, strenger Winter 14, wenig Strom 6 |
 | Unglück unter Tage | Kurt Matuschek | ab Monat 8 | **Zechen** 7, viele Gruben 5 |
 | Die Ernte fällt aus | Therese Aumüller | Juli bis September | **trockener Sommer** 34, **Höfe** 12 |
 | Ein Bauherr will das Vorkaufsrecht | Eugen Dachtler | ab Monat 5 | **Trümmer** 12, leere Kasse 6, Werke 4 |
@@ -640,7 +644,7 @@ Das erste Ereignis ist das Wiederaufbauprogramm, frühestens in Monat 3. Es hat 
 | Eine Fabrik packt die Koffer | Eugen Dachtler | ab Monat 7 | hohe Gewinnsteuer 24, Ärger der Unternehmer 18, **Werke** 6 |
 | Das Brot wird teurer | Wilhelmine Kessenich | ab Monat 5 | teures Brot 20, **knappe Nahrung** 18, Ärger der Arbeiter 6 |
 | Geschäfte hinter dem Bahnhof | Otto Pfannkuch, Polizeirat | ab Monat 6 | **leere Läden** 14, knappe Nahrung 14, teures Brot 6 |
-| Wer sitzt im Aufsichtsrat? | Hugo Brandhorst | ab Monat 8 | **keine Mitbestimmung** 6, Werke 8, Zechen 3, Ärger der Arbeiter 8 |
+| Wer sitzt im Aufsichtsrat? | Hugo Haldenbrock | ab Monat 8 | **keine Mitbestimmung** 6, Werke 8, Zechen 3, Ärger der Arbeiter 8 |
 | „So leben wir“ | Marlene Osterkamp | ab Monat 6 | schlechte Stimmung 14, Wohnungsnot 10, Trümmer 4 |
 | Das Wasser steigt | Wilhelmine Kessenich | Februar bis April, Juli | **nasses Jahr** 34 |
 | Messe in Hannover | Eugen Dachtler | April, Mai | **Werke** 12, Handel 5, gute Stimmung 6 |
@@ -648,7 +652,7 @@ Das erste Ereignis ist das Wiederaufbauprogramm, frühestens in Monat 3. Es hat 
 | Wohnungen, aber welche? | Wilhelmine Kessenich | ab Monat 7 | **Wohnungsnot** 18, Trümmer 5 |
 | Der Käfer mit den Streifen | Therese Aumüller | Mai bis August | **Höfe** 14, trockener Sommer 8 |
 | Wer alles verlor und wer nichts | Dr. Agathe Lindholm, Ausgleichskommission | ab Monat 14, einmal | Wohnungsnot 8, volle Kasse 6, Ärger der Arbeiter 5 |
-| Licht aus um acht | Hugo Brandhorst | ab Monat 5 | **wenig Strom** 40, Werke 4 |
+| Licht aus um acht | Hugo Haldenbrock | ab Monat 5 | **wenig Strom** 40, Werke 4 |
 | Die Autobahn endet im Acker | Ludwig Hain, Straßenmeister | ab Monat 6, einmal | wenig Arbeit 8, Werke 5, volle Kasse 6, Aufbau 5 |
 | Die Maschine, die allein wäscht | Gottlieb Häberle, Mechaniker | ab Monat 7, einmal | leere Läden 6, Werke 6, gute Stimmung 6, volle Kasse 4 |
 | Ein See, wo ein Dorf steht | Therese Aumüller | ab Monat 8, einmal | wenig Strom 10, knappe Kohle 5, Höfe 4, Werke 5 |
@@ -663,7 +667,7 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 
 **Nachgeschichten:** Sieben Ereignisse kommen nur als Folge einer früheren Antwort: „Butter aus Übersee“, „Dienst nach Vorschrift“, „Noch immer in Baracken“, „Neue Fassaden, neue Mieten“, „Der Rhein klopft an die Holzbrücke“, „Die fehlenden zwölf Seiten“ und „Stille Felder“.
 
-**Sechs Figuren kommen immer wieder:** Marlene Osterkamp (Reporterin), Hugo Brandhorst (Zechendirektor), Therese Aumüller (Bäuerin), Eugen Dachtler (Bauherr und Fabrikant), Wilhelmine Kessenich (Bürgermeisterin) und Kurt Matuschek (Gewerkschafter). Sie merken sich fünf Erlebnisse mit dir und sprechen sie an. Wer Groll hegt, dessen Ereignisse reifen schneller, um 30 % je Punkt Groll. Alle Personen sind erfunden.
+**Sechs Figuren kommen immer wieder:** Marlene Osterkamp (Reporterin), Hugo Haldenbrock (Zechendirektor), Therese Aumüller (Bäuerin), Eugen Dachtler (Bauherr und Fabrikant), Wilhelmine Kessenich (Bürgermeisterin) und Kurt Matuschek (Gewerkschafter). Sie merken sich fünf Erlebnisse mit dir und sprechen sie an. Wer Groll hegt, dessen Ereignisse reifen schneller, um 30 % je Punkt Groll. Alle Personen sind erfunden.
 
 **Wetter:** Ob ein Jahr trocken oder nass ist und ob der Winter streng wird, steht mit dem Startwert fest.
 
@@ -678,7 +682,63 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 
 ### Leserbriefe
 
-Es gibt 12 Briefe. Der erste kommt frühestens in Monat 5, dann folgt alle 4 bis 7 Monate einer. Jeder hat zwei Antworten mit kleiner Wirkung im Bezirk des Absenders. Manche kosten 4 bis 12 Geld. Nach 3 Monaten verfällt ein Brief. Nicht zu antworten kostet nichts.
+Es gibt 13 Briefe. Der erste kommt frühestens in Monat 5, dann folgt alle 4 bis 7 Monate einer. Jeder hat zwei Antworten mit kleiner Wirkung im Bezirk des Absenders. Manche kosten 4 bis 12 Geld. Nach 3 Monaten verfällt ein Brief. Nicht zu antworten kostet nichts. Haus Huschhusch schreibt immer aus Nürnberg und nur, solange gescherzt werden darf. Auf manchen Plätzen kommt statt eines gewöhnlichen Briefs die Forderung eines Vereins.
+
+### Vereine
+
+Acht erfundene Vereine wachsen aus der Lage im Land, immer zwei sind sich spinnefeind. Sie nehmen nur vorhandene Plätze ein: einen Brief statt eines gewöhnlichen, eine Akte statt eines gewöhnlichen Ereignisses. Wer sie sind, wie groß und warum, steht im Büro unter Volk, ganz unten im Vereinsregister. Vereine gehören zu den Regeln, der Schalter „Satire“ blendet sie nicht aus.
+
+| Verein | Stadt | Wächst durch (3 Punkte / 2 Punkte) | Eigene Akte | Mit dem Gegner zusammen |
+|---|---|---|---|---|
+| Die Kreisdenker | Essen | Ärger im Land / Trümmer | Die große Wanderung nach Bonn | Die Spirale |
+| Bund für die gerade Linie | Köln | Trümmer / Aufbau | Ein zweiter Rhein | Die Spirale |
+| Bund der künftigen Millionäre | München | Zuversicht / Werke | Alle sind Chef | Millionär, zu gleichen Teilen |
+| Komitee Gleiche Teile | Bremen | leere Läden / Ärger der Arbeiter | Ein Krümel bleibt übrig | Millionär, zu gleichen Teilen |
+| Die Freunde der Apothekerin | Stuttgart | Zuversicht / Frost | Hollerstett geht in die Politik | Ein Formfehler |
+| Das Freiwillige Amt | Hannover | leere Kasse / Arbeitslose | Schon erledigt | Ein Formfehler |
+| Automobilclub ohne Automobil | Nürnberg | Werke / Zuversicht | Der erste Ferienstau | Die Umgehungsstraße |
+| Bürgerverein Woanders | Frankfurt | Aufbau / Schlote | Alles nach Woanders | Die Umgehungsstraße |
+
+**Fahrplan der ersten Wahlperiode:**
+
+| Monat | Was geschieht |
+|---|---|
+| 0 bis 5 | Im Register stehen zwei oder drei kleine Vereine, die in dieser Partie nicht als Anzeige erscheinen |
+| 6 | Der erste Verein entsteht. Es gewinnt das Paar, das im Vergleich zu einer üblichen Partie am besten zur Lage passt. Der Startwert gibt jedem Paar bis zu 0,6 dazu, sonst käme fast immer dasselbe. Kündigt sich im selben Monat etwas Ernstes an, wird später gegründet |
+| 12 | Sein Gegner entsteht |
+| nächste zwei Briefplätze | Jeder schreibt dir einmal. Unter jeder Antwort steht, ob der Verein wächst oder schrumpft, und welche Akte droht |
+| 18 bis 25 | Wer einen Marktplatz füllt, bekommt seine Akte. Füllen beide einen, kommt stattdessen das Bündnis. Bis Monat 22 wartet sie, falls noch ein Brief aussteht. Kostet deine Antwort danach einen Verein den Marktplatz, gibt es Entwarnung |
+| 23 | War keiner groß genug, schläft das Paar ein |
+| ab 27 | Ruhe bis zur Wahl. Eine angekündigte Akte, die bis dahin auf eine andere warten musste, fällt aus |
+
+**Größe:** von −30 bis 100. Unter 25 ist er ein Stammtisch, unter 45 ein voller Saal, unter 60 eine Halle, ab 60 füllt er einen Marktplatz. Der erste beginnt bei 20, der Gegner bei 30.
+
+**Zuwachs im Monat:** 2, dazu 2,5 bei üblicher Lage, höchstens das 1,6-Fache davon. Fehlt der Anlass ganz, sind es −3. Hat der Gegner mindestens 40, kommen 2 aus Protest dazu. Eine Antwort bringt +20 oder −50.
+
+**Was daraus folgt:** Wer beide Briefe liegen lässt, bekommt fast immer das Bündnis. Wer einen Verein füttert und den anderen bremst, bekommt meist die eigene Akte des gefütterten. Wer beide bremst, hat meist Ruhe.
+
+- **Wirkung:** Ein Brief bewegt höchstens 5 je Gruppe im Bezirk und kostet höchstens 12 Geld. Eine Akte bewegt höchstens 5 je Gruppe und kostet höchstens 20 Geld. Nach Wählern gewichtet bleibt jede Antwort unter 1 Punkt. Die erste Antwort kostet nie Geld und ärgert ein wenig, weil sie nach Ablauf der Frist gilt
+- **In der Not** entsteht kein Verein, und Briefe und Akten warten. Nur was schon auf dem Tisch liegt, bleibt liegen. Ist die Akte in Monat 26 noch nicht angekündigt, fällt sie aus, ebenso wenn ihr Verein vorher unter 60 schrumpft. Vor ihr kommen Nachgeschichten der nächsten 4 Monate, eine laufende Schnapsidee und jedes ernste Ereignis, das reif ist und gerade kommen kann. Das gilt auch für alles, was erst dazukommt, während sie wartet
+- **Nach einer gewonnenen Wahl** beginnt der Fahrplan neu, mit einem Paar, das noch nicht dran war. Weil bis zur nächsten Wahl 48 Monate vergehen, streckt sich alles: Der erste Verein entsteht nach 10 Monaten, ab Monat 44 ist Ruhe. Jeder Verein kommt höchstens einmal je Partie
+- **Gemessen** mit 48 Startwerten bis zur ersten Wahl, der Beraterin gefolgt: Ohne Antwort auf Briefe steigt das Ergebnis im Mittel von 57,9 auf 58,2 %, mit der ersten Antwort von 57,8 auf 57,9 %, mit der letzten von 57,9 auf 58,1 %. Von etwa 5 Briefen bis zur Wahl schreiben Vereine 2, dafür fehlen so viele gewöhnliche. Von etwa 8 gewöhnlichen Akten fällt in jeder zweiten Partie eine weg. Einzeln eingesetzt bewegt jede Antwort auf eine Vereinsakte die Wahl um −0,4 bis +0,9 Punkte und jede Antwort auf einen Vereinsbrief um höchstens 0,4 (16 Startwerte)
+- **Neben Schnapsideen gemessen** mit 16 Startwerten bis zur ersten Wahl, eine Idee je Halbjahr: 43 Nachspiele, genauso viele wie ohne Vereine, im Mittel nach 4,8 statt 4,7 Monaten. Die Vereinsakte kam in 13 von 16 Partien, ohne Schnapsideen in allen 16. In den übrigen 3 kam das letzte Nachspiel erst in Monat 24 oder 25. Danach war für die Akte keine Zeit mehr, und das Paar schlief ein
+- **In der Presse** steht nach einer Vereinsakte die Schlagzeile deiner Antwort groß, und jedes der drei Blätter schreibt seinen eigenen Satz dazu
+- **Im Spielstand** bleibt, welcher Verein wann und in welchem Bezirk seinen großen Tag hatte und was du geantwortet hast. Darauf bauen Umzüge und Spuren auf der Karte auf
+
+### Satire am Rand
+
+Anzeigen, Radiozeilen, Wahlplakate, Tafeln, Bekanntmachungen, Sätze der Staatssekretärin, Titel, Umzüge, Spuren und Fundstücke sind Verzierung. Nichts davon bewegt Geld, Stimmung oder Zufall. Der Schalter „Satire“ in den Einstellungen blendet sie aus, die Partie bleibt dieselbe.
+
+- **Wann nicht gescherzt wird:** wenn mehr als 5 % hungern oder frieren, solange ein ernstes Ereignis oder der Lastenausgleich offen oder angekündigt ist, und 3 Monate nach der Antwort auf ein ernstes Ereignis. In der Not sagt das Radio nur, dass die Unterhaltung entfällt. Auch schon gedruckte Anzeigen und die Ausschnitte unter „Vermischtes“ verschwinden so lange
+- **Anzeigen:** höchstens eine je Ausgabe, nie neben einer schlechten Nachricht, jede einmal je Partie. Was zur Lage passt, geht vor. „Aus aller Welt“ kommt höchstens alle 3 Monate, dann aber mit Vorrang. Keine Firma wirbt zwei Monate hintereinander. Zwei oder drei Vereinszeilen je Partie bleiben für das Vereinsregister aufgehoben
+- **Radio:** Meldet der Landesrundfunk in diesem Monat etwas Schlechtes, einen Wendepunkt wie die Wahl, ein Gesetz oder eine Entscheidung, geht das vor. Sonst läuft die erste passende Zeile, jede einmal je Partie. Unter Zeilen ohne Anlass entscheidet der Startwert. Die Kurzwelle bringt höchstens alle 7 Monate einen Verein aus aller Welt. Ist keine Zeile übrig, kommt die Nachricht aus diesem oder dem letzten Monat, sonst Tanzmusik. Gemessen mit 16 Startwerten: etwa 11 Witze im Radio und 24 Anzeigen bis zur Wahl
+- **Wahlplakate:** in den 6 Monaten vor der Wahl, immer alle vier Parteien zugleich
+- **Bekanntmachungen:** ein Zettel je Halbjahr am Regierungssitz, die ersten zwei Jahre lang
+- **Titel am Wahlabend:** höchstens zwei, ohne Vorteil und nie vorher angekündigt. Gezählt werden geräumte Trümmer, selbst beantwortete und liegen gelassene Akten, gebrochene Versprechen, ein Sieg unter 51 % und die Aufsicht über die Presse. Trifft nichts davon zu, verleiht der Verein einen Titel, dessen Akte in dieser Wahlperiode auf dem Tisch lag
+- **Umzüge:** Solange die eigene Akte eines Vereins offen ist, steht er vor der Stadt seines Wortführers. Die Kreisdenker gehen im Kreis, der Automobilclub steht in der Schlange, alle anderen haben einen Stand. Es kommen höchstens 24 Leute, bei einfacher Grafik die Hälfte. Bei einem Bündnis, bei Streik irgendwo im Land und in der Not gibt es keinen, ebenso weniger als 8 Felder von Demonstranten entfernt
+- **Spuren:** Hatte ein Verein seinen großen Tag, bleibt vor seiner Stadt etwas stehen, sobald die Akte beantwortet oder verfallen ist. Es ist bei jeder Antwort dasselbe und bleibt für immer. Ein Bündnis hinterlässt nichts
+- **Fundstücke:** höchstens fünf zugleich. Zwei gibt es von Anfang an, eins ab Monat 4. Die übrigen hängen an der Wahl, am Ärger der Bauern, an einem Verein und an zwei erledigten Ereignissen
+- **Platz und Klick:** Spuren und Fundstücke stehen auf freien Feldern im eigenen Land und sperren keins davon. Wird dort oder direkt davor gebaut, stehen sie danach woanders. Der Text kommt erst beim Klick und klebt dann im Album „Kuriositäten“. In der Not und beim Bauen schweigen sie. Was gefunden ist, weiß nur der Browser
 
 ## 20. Weltmarkt und Nothilfe
 
@@ -759,7 +819,7 @@ Ab Monat 2 stehen drei Ziele zur Wahl. Gezählt wird ab dem Tag, an dem du eines
 
 ## 23. Schnapsideen
 
-Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro, Blatt „Schnapsideen“, nur in Westdeutschland. Zehn Ideen liegen in der Schublade, sechs lustige und vier verrückte. Werte und Texte stehen in `src/werte/schnapsideen.ts`, die Nachspiele am Ende von `src/werte/ereignisse.ts`.
+Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro, Blatt „Schnapsideen“, nur in Westdeutschland. Zehn Ideen liegen in der Schublade, sechs lustige und vier verrückte. Werte und Texte stehen in `src/werte/schnapsideen.ts`, die Nachspiele in `src/werte/ereignisse.ts` vor den Vereinsakten.
 
 - Die erste geht im April 1950, also ab Monat 3
 - Es läuft immer nur eine. Sie ist vorbei, wenn ihr Nachspiel beantwortet ist. Danach ist 2 Monate Ruhe. Im Schnitt geht so etwa alle sechs Monate eine

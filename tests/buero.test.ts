@@ -5,8 +5,10 @@ import { kettensatz } from '../src/oberflaeche/ketten';
 import { istFrau } from '../src/oberflaeche/portraet';
 import { freierEigener, hebeAuf, platzzustand, PLAETZE, rettung, speichere, type Ablage } from '../src/oberflaeche/speicher';
 import { akteZu } from '../src/oberflaeche/zeitleiste';
+import type { Buero } from '../src/oberflaeche/buero/blatt';
 import { draengendster } from '../src/oberflaeche/buero/drang';
 import { vorschau } from '../src/oberflaeche/buero/folgen';
+import { Presse } from '../src/oberflaeche/buero/presse';
 import { auffaellig } from '../src/oberflaeche/buero/schreibtisch';
 import { Tendenz, type Bezirksstand } from '../src/oberflaeche/buero/tendenz';
 import { neuesSpiel, type Entscheidung, type GebaeudeTyp, type Termin } from '../src/schnittstelle';
@@ -73,6 +75,18 @@ describe('Schreibtisch', () => {
     expect(draengendster([gaert, droht])).toBe(droht);
     expect(draengendster([schlimmer, droht])).toBe(droht);
     expect(draengendster([schlimmer, droht, laeuft])).toBe(laeuft);
+  });
+});
+
+describe('Leserbrief', () => {
+  it('Nach einer Antwort geht der Fokus auf den Postkorb, der dann an derselben Stelle steht. Geht sie nicht, bleibt er am Knopf', () => {
+    // Das Büro zeichnet in `tue` neu, erst danach wird der Postkorb gesucht.
+    for (const klappt of [true, false]) {
+      let da = 'Brief', fokus = 'Knopf';
+      const buero = { tue: () => { if (klappt) da = 'Postkorb'; return klappt; } } as unknown as Buero, seite = { querySelector: (q: string) => q === '.bu-brief' ? { focus: () => { fokus = da; } } : null };
+      (new Presse(buero) as unknown as { antworte(a: unknown, text: string, knopf: unknown): void }).antworte({ art: 'leserbrief', antwort: 0 }, 'Antwort ist in der Post.', { closest: () => seite });
+      expect(fokus).toBe(klappt ? 'Postkorb' : 'Knopf');
+    }
   });
 });
 

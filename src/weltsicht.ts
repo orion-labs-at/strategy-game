@@ -23,6 +23,7 @@ import { EUROPA } from './werte/europa';
 import { GROESSEN, landwerte, MEERE, OFFEN, REGIONEN, STAERKEN, STAERKENLISTE, STAERKEREGEL, type Flagge, type Landschaft, type Offen, type Staerke } from './werte/welt';
 import { anzahlText, gross, imBezirk, inMonaten, satz, zitat } from './werte/themen';
 import { ZIELREGEL, zielwerte } from './werte/ziele';
+import { vereinsursache } from './vereinssicht';
 
 export interface Punkt { x: number; y: number }
 export interface Folge { text: string; gut: boolean }
@@ -380,7 +381,7 @@ export function entscheidungen(p: Partie): Entscheidung[] {
       schluessel: `e-${s.ereignis.art}-${s.ereignis.bis}`, art: 'ereignis', titel: w.titel, text: vorfalltext(p, s, v, w.text), in: Math.max(0, s.ereignis.bis - m),
       absender: wer ? { name: wer.name, amt: wer.amt, ort: v.ort, figur: w.figur ?? null } : null, bezirk: s.bezirke.length > 1 ? v.bezirk : -1, erinnerung: erinnerung(s, v.art) ?? schnapserinnerung(s, v.art),
       schauplatz: SCHAUPLATZ[v.art],
-      ursache: v.weil.length ? `Warum jetzt: ${v.weil.map(x => LAGEWERTE[x]).join(' und ')}.` : null,
+      ursache: v.weil.length ? `Warum jetzt: ${v.weil.map(x => LAGEWERTE[x]).join(' und ')}.` : vereinsursache(v.art),
       wahlen: w.wahlen.map((x, i) => ({ name: x.name, text: x.text, folgen: ereignisfolgen(p, s, x.folgen, v.bezirk), grund: wahlProblem(s, x), aktion: { art: 'entscheide', wahl: i } })),
     });
   }

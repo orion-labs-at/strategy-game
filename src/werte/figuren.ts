@@ -10,7 +10,7 @@ export const FIGUREN = {
     dank: 'In ihrem Notizbuch steht noch, {merk}. Daneben ein Häkchen.', neutral: 'In ihrem Notizbuch steht noch, {merk}. Daneben ein Fragezeichen.', groll: 'In ihrem Notizbuch steht noch, {merk}. Zweimal unterstrichen.',
   },
   direktor: {
-    name: 'Hugo Brandhorst', amt: 'Zechendirektor', ort: 'Essen',
+    name: 'Hugo Haldenbrock', amt: 'Zechendirektor', ort: 'Essen',
     dank: 'Er erinnert sich gern daran, {merk}. Die Zigarre bietet er dir trotzdem erst nach dem Gespräch an.', neutral: 'Er weiß noch genau, {merk}. Was er davon hält, sagt er nicht.', groll: 'Er hat nicht verziehen, {merk}. Der Händedruck ist kurz.',
   },
   baeuerin: {

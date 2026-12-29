@@ -1,17 +1,17 @@
-import { BLAETTER, datum, type Ausgabe, type Chronikzeile, type Leserbrief } from '../../schnittstelle';
+import { BLAETTER, datum, type Ausgabe, type Befehl, type Chronikzeile, type Leserbrief, type Plakat } from '../../schnittstelle';
 import { albumblatt } from './album';
 import { folgenzeile, ganz, h, nochMonate } from './baustein';
 import type { Buero, Seite } from './blatt';
 import { vermischtes } from './vermischtes';
 import { druckbild, klammer, passbild } from './zeichnung';
 
-const ARTEN: Record<Chronikzeile['art'], string> = { schlagzeile: 'Schlagzeile', wende: 'Wendepunkt', entscheidung: 'Deine Entscheidung' };
+const ARTEN: Record<Chronikzeile['art'], string> = { schlagzeile: 'Schlagzeile', wende: 'Wendepunkt', entscheidung: 'Deine Entscheidung', verein: 'Verein' };
 type Auswahl = 'alles' | Chronikzeile['art'];
 const FILTER: readonly [Auswahl, string][] = [['alles', 'Alles'], ['wende', 'Wendepunkte'], ['entscheidung', 'Entscheidungen']];
 /** So viele Zeilen zeigt die Chronik zuerst */
 const ZEILEN = 40;
 
-/** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief, Chronik, der Vergleich mit dem ersten Tag und ganz unten das Album */
+/** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief, Chronik, der Vergleich mit dem ersten Tag und im Wahlkampf die Plakatwand, ganz unten das Album */
 export class Presse implements Seite {
   /** Nummer der aufgeschlagenen Ausgabe, null = immer die neueste */
   private ausgabe: number | null = null;
@@ -24,7 +24,9 @@ export class Presse implements Seite {
   zeige(): HTMLElement {
     const { leitstand } = this.b, unten = vermischtes(leitstand);
     // „Vermischtes“ klebt sein Fundstück ins Album, noch bevor das Album gezeichnet wird.
-    return h('div', { class: 'bu-presse' }, this.kiosk(this.b.politik.zeitung), unten, this.post(leitstand.spiel.leserbrief()), this.chronik(), this.vergleich(), albumblatt(leitstand));
+    return h('div', { class: 'bu-presse' }, this.kiosk(this.b.politik.zeitung), unten, this.post(leitstand.spiel.leserbrief()),
+      // Neben dem Brief ist Platz: Die Plakatwand hängt unter Chronik und Vergleich, nicht unter der Post.
+      h('div', { class: 'bu-nachlesen', 'data-merk': 'nachlesen' }, this.chronik(), this.vergleich(), this.plakate(leitstand.satire.plakate)), albumblatt(leitstand));
   }
 
   /* ---------- Titelseiten ---------- */
@@ -32,26 +34,42 @@ export class Presse implements Seite {
   private kiosk(zeitung: readonly Ausgabe[]): HTMLElement {
     if (!zeitung.length) return h('section', { class: 'bu-kiosk', 'aria-label': 'Titelseiten', 'data-merk': 'kiosk' },
       h('div', { class: 'bu-blaetter' }, ...(['schicht', 'feld', 'boerse'] as const).map(b => h('article', { class: `bu-zeitung ${b} bu-ohne`, 'data-merk': b }, h('header', {}, h('strong', {}, BLAETTER[b].name), h('p', {}, h('i', {}, this.b.leitstand.lage.zeit.datum), h('i', {}, BLAETTER[b].art))), h('h3', {}, 'Noch im Druck'), h('p', {}, 'Die Setzer warten. Sobald im Land etwas geschieht, steht es hier.')))));
-    const i = Math.max(0, this.ausgabe === null ? 0 : zeitung.findIndex(a => a.nr === this.ausgabe)), a = zeitung[i];
+    const i = Math.max(0, this.ausgabe === null ? 0 : zeitung.findIndex(a => a.nr === this.ausgabe)), a = zeitung[i], werbung = this.b.leitstand.satire.anzeigen[a.nr];
     const blaettere = (um: number): void => { this.ausgabe = i + um <= 0 ? null : zeitung[i + um].nr; this.b.neu(); };
     return h('section', { class: 'bu-kiosk', 'aria-label': 'Titelseiten', 'data-merk': 'kiosk' },
       h('header', {}, h('button', { class: 'bu-taste klein', 'data-merk': 'alt', disabled: i >= zeitung.length - 1, onclick: () => blaettere(1) }, '‹ Ältere'), h('h2', {}, h('span', {}, datum(a.monat)), a.anlass), h('button', { class: 'bu-taste klein', 'data-merk': 'neu', disabled: i === 0, onclick: () => blaettere(-1) }, 'Neuere ›')),
       h('div', { class: 'bu-blaetter', 'data-merk': String(a.nr) }, ...a.texte.map((t, n) => h('article', { class: `bu-zeitung ${t.blatt}`, 'data-merk': t.blatt },
         h('header', {}, h('strong', {}, BLAETTER[t.blatt].name), h('p', {}, h('i', {}, datum(a.monat)), h('i', {}, BLAETTER[t.blatt].art))),
-        h('h3', {}, t.text), t.blatt !== 'flugblatt' && n < 4 && druckbild(a.art), h('div', { class: 'bu-satzspiegel', 'aria-hidden': 'true' })))));
+        h('h3', {}, t.text), t.blatt !== 'flugblatt' && t.blatt !== werbung?.blatt && n < 4 && druckbild(a.art), h('div', { class: 'bu-satzspiegel', 'aria-hidden': 'true' }),
+        // Die Anzeige bezahlt den Platz, an dem sonst das Bild steht.
+        t.blatt === werbung?.blatt && h('aside', { class: `bu-anzeige r-${werbung.rubrik}`, 'aria-label': 'Anzeige' }, h('b', {}, werbung.kopf), h('p', {}, werbung.text), werbung.rubrik === 'firma' && h('small', {}, 'Anzeige'))))));
+  }
+
+  /** Im Wahlkampf kleben alle vier Parteien ihre Plakate an die Wand. */
+  private plakate(liste: readonly Plakat[]): HTMLElement | false {
+    return !!liste.length && h('section', { class: 'bu-plakate', 'aria-label': 'Wahlplakate', 'data-merk': 'plakate' }, h('h2', {}, 'An der Plakatwand'),
+      h('ul', {}, ...liste.map(x => h('li', { 'data-merk': x.partei, style: `--partei:${x.farbe}` }, h('strong', {}, x.text), h('span', {}, x.name)))));
   }
 
   /* ---------- Post ---------- */
 
+  /** Mit der Antwort verschwindet der Knopf, und ohne ihn hätte nichts mehr den Fokus. Er geht auf den Postkorb, der jetzt an derselben Stelle steht. */
+  private antworte(aktion: Befehl, erfolg: string, knopf: HTMLElement): void {
+    const seite = knopf.closest('.bu-presse');
+    if (this.b.tue(aktion, erfolg)) seite?.querySelector<HTMLElement>('.bu-brief')?.focus({ preventScroll: true });
+  }
+
   private post(brief: Leserbrief | null): HTMLElement {
-    if (!brief) return h('section', { class: 'bu-brief bu-ohne', 'aria-label': 'Leserbriefe', 'data-merk': 'post' }, h('h2', {}, 'Post an dich'), h('p', { class: 'bu-still' }, 'Der Postkorb ist leer. Ab und zu schreibt jemand aus einem Bezirk. Antworten ist freiwillig.'));
-    const { b } = this, wer = brief.absender;
-    return h('section', { class: 'bu-brief', 'aria-label': 'Leserbrief', 'data-merk': brief.schluessel },
+    if (!brief) return h('section', { class: 'bu-brief bu-ohne', 'aria-label': 'Leserbriefe', tabindex: -1, 'data-merk': 'post' }, h('h2', {}, 'Post an dich'), h('p', { class: 'bu-still' }, 'Der Postkorb ist leer. Ab und zu schreibt jemand aus einem Bezirk. Antworten ist freiwillig.'));
+    const wer = brief.absender, v = brief.verein;
+    return h('section', { class: 'bu-brief', 'aria-label': 'Leserbrief', tabindex: -1, 'data-merk': brief.schluessel },
       klammer(), passbild(wer.name, wer.beruf),
-      h('header', {}, h('h2', {}, brief.titel), h('p', {}, `${wer.name}, ${wer.beruf}, ${wer.ort}`)),
+      h('header', {}, h('h2', {}, brief.titel), h('p', {}, `${wer.name}, ${wer.beruf}, ${wer.ort}`),
+        v && h('p', { class: 'bu-fuer' }, 'Schreibt für: ', h('strong', {}, v.name), `, zurzeit genug für ${v.groesse}.`, v.spruch && ` ${v.spruch}`)),
       h('p', { class: 'bu-hand' }, brief.text),
-      h('div', { class: 'bu-antworten' }, ...brief.antworten.map((x, i) => h('button', { 'data-merk': `a${i}`, disabled: !!x.grund, onclick: () => b.tue(x.aktion, `Antwort ist in der Post: ${x.name}.`) }, h('strong', {}, x.name), h('span', {}, x.text), folgenzeile(x.folgen), x.grund && h('span', { class: 'achtung' }, x.grund)))),
-      h('footer', {}, h('span', {}, brief.in > 0 ? `Liegt ${nochMonate(brief.in)} hier. Keine Antwort schadet nicht.` : 'Wandert diesen Monat in die Ablage. Das schadet nicht.'), h('button', { class: 'bu-verweis', 'data-merk': 'weg', onclick: () => b.tue(brief.weglegen, 'Der Brief liegt in der Ablage.') }, 'Ablegen')));
+      h('div', { class: 'bu-antworten' }, ...brief.antworten.map((x, i) => h('button', { 'data-merk': `a${i}`, disabled: !!x.grund, onclick: (e: MouseEvent) => this.antworte(x.aktion, `Antwort ist in der Post: ${x.name}.`, e.currentTarget as HTMLElement) }, h('strong', {}, x.name), h('span', {}, x.text), folgenzeile(x.folgen), x.verein && h('em', {}, x.verein), x.grund && h('span', { class: 'achtung' }, x.grund)))),
+      v && h('p', { class: 'bu-danach' }, v.danach),
+      h('footer', {}, h('span', {}, brief.in > 0 ? `Liegt ${nochMonate(brief.in)} hier. Keine Antwort schadet nicht.` : 'Wandert diesen Monat in die Ablage. Das schadet nicht.'), h('button', { class: 'bu-verweis', 'data-merk': 'weg', onclick: (e: MouseEvent) => this.antworte(brief.weglegen, 'Der Brief liegt in der Ablage.', e.currentTarget as HTMLElement) }, 'Ablegen')));
   }
 
   /* ---------- Nachlesen ---------- */

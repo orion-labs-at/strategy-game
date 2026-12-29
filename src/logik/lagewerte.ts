@@ -24,11 +24,14 @@ export function jahreswetter(p: Partie, jahr: number): Jahreswetter {
 const teil = (n: number): number => klemme(n, 0, 1);
 const zwischen = (n: number, { von, bis }: { von: number; bis: number }): number => teil((n - von) / (bis - von));
 
+/** Wie verärgert eine Gruppe oder das Land bei dieser Zustimmung ist, von 0 bis 1 */
+export const aerger = (zustimmung: number): number => zwischen(zustimmung, L.aerger);
+
 export function lagewerte(p: Partie, s: Staat): Record<Lagewert, number> {
   const m = monat(p), kal = m % 12, q = s.politik, zahl = (typ: Parameters<typeof anzahl>[2]) => anzahl(p, s.nr, typ), mal = monatsfaktor(p);
   const werke = zahl('stahlwerk') + zahl('fabrik'), hoefe = zahl('bauernhof') + zahl('viehhof'), zechen = zahl('zeche'), kraefte = arbeitskraefte(p, s.nr);
   const suchende = s.bezirke.reduce((n, b) => n + b.suchende, 0), essen = s.einwohner * VOLK.nahrung * mal, heizen = s.einwohner * VOLK.kohle * mal, { deckung } = strom(p, s.nr);
-  const aerger = (n: number) => zwischen(n, L.aerger), steuer = (x: Steuer) => teil((s.steuern[x] - steuerwerte(x).ueblich) / (STEUERREGEL.schritt * L.steuerschritte));
+  const steuer = (x: Steuer) => teil((s.steuern[x] - steuerwerte(x).ueblich) / (STEUERREGEL.schritt * L.steuerschritte));
   const wetter = (vor: number) => jahreswetter(p, Math.floor((m + vor) / 12));
   return {
     zechen: teil(zechen / L.zechen), gruben: teil((zechen + zahl('erzmine')) / L.gruben), werke: teil(werke / L.werke), schlote: q.gesetze.auflagen ? 0 : teil((werke + zahl('kraftwerk')) / L.schlote), hoefe: teil(hoefe / L.hoefe), wenigHoefe: teil(1 - hoefe / Math.max(1, s.einwohner / L.einwohnerJeHof)),

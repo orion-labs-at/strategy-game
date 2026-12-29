@@ -29,7 +29,9 @@ function namenVon(p: Partie, bezirk: number, frau: boolean, ...wurf: number[]): 
 
 /** Absender des offenen Leserbriefs, bei gleichem Brief immer derselbe */
 export function briefschreiber(p: Partie, brief: NonNullable<Partie['staaten'][number]['brief']>): { name: string; beruf: string } {
-  const { beruf: [sie, er] } = briefwerte(brief.art), frau = sie !== null && (er === null || wuerfel(p.startwert, brief.nr, 21) < 0.5);
+  const { beruf: [sie, er], absender } = briefwerte(brief.art);
+  if (absender) return { name: absender.name, beruf: absender.beruf };
+  const frau = sie !== null && (er === null || wuerfel(p.startwert, brief.nr, 21) < 0.5);
   return { name: namenVon(p, brief.bezirk, frau, brief.nr, 22), beruf: (frau ? sie : er)! };
 }
 
