@@ -239,10 +239,27 @@ describe('Spielstand', () => {
     waehle(p, 'Bonn', 'alt');
     expect(lade(alsText(p)).gebaeude[s.sitz].innenstadt).toEqual({ stil: 'alt', seit: 0, bis: 6, fertig: false });
     const mit = (nr: number, innenstadt: unknown): boolean => { const q = JSON.parse(alsText(p)) as Partie; (q.gebaeude[nr] as unknown as Record<string, unknown>).innenstadt = innenstadt; return ausText(JSON.stringify(q)).ok; };
-    const heil = { stil: 'neu', seit: 0, bis: 6, fertig: true }, haus = gebaeudeVon(p, 0).find(g => g.typ === 'wohnhaus')!.nr;
+    const heil = { stil: 'neu', seit: 0, bis: 6, fertig: false }, haus = gebaeudeVon(p, 0).find(g => g.typ === 'wohnhaus')!.nr;
     expect(mit(s.sitz, heil)).toBe(true);
     for (const kaputt of [null, {}, 'alt', { ...heil, stil: 'barock' }, { ...heil, bis: null }, { ...heil, bis: 0 }, { ...heil, seit: '0' }, { ...heil, fertig: 1 }]) expect(mit(s.sitz, kaputt), JSON.stringify(kaputt)).toBe(false);
     expect(mit(haus, heil)).toBe(false);
+    // Fertig vor der Zeit, halbe Monate, Anfang in der Zukunft oder vor der Partie, ein Bau bis in alle Ewigkeit
+    for (const kaputt of [{ ...heil, fertig: true }, { ...heil, bis: 6.5 }, { ...heil, seit: 1 }, { ...heil, seit: -3 }, { ...heil, bis: 1e9 }]) expect(mit(s.sitz, kaputt), JSON.stringify(kaputt)).toBe(false);
+  });
+
+  it('der Name einer entschiedenen Stadt gehört zu ihrem Feld', () => {
+    raeume(p, 'Köln');
+    waehle(p, 'Köln', 'neu');
+    // `toString` steht in jedem Objekt. Damit lud der Stand früher und das Spiel stürzte beim ersten Bild ab.
+    const als = (name: string): boolean => { const q = JSON.parse(alsText(p)) as Partie; q.gebaeude[kern(p, 'Köln').nr].name = name; return ausText(JSON.stringify(q)).ok; };
+    expect(['Köln', 'München', 'toString', 'Atlantis', ''].map(als)).toEqual([true, false, false, false, false]);
+  });
+
+  it('übersteht Speichern und Laden in jedem Monat des Baus und danach', () => {
+    for (const [name, stil] of [['Bonn', 'neu'], ['Bremen', 'alt'], ['München', 'neu']] as const) { raeume(p, name); expect(waehle(p, name, stil).ok).toBe(true); }
+    let q = lade(alsText(p));
+    for (let m = 0; m < 8; m++) { monate(p, 1); monate(q, 1); q = lade(alsText(q)); expect(alsText(q)).toBe(alsText(p)); }
+    expect(['Bonn', 'Bremen', 'München'].map(x => kern(q, x).innenstadt?.fertig)).toEqual([true, true, true]);
   });
 });
 

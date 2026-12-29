@@ -51,6 +51,8 @@ export const STADTGROESSEN = {
   },
 } as const satisfies Record<string, Record<Stadtstil, Innenstadtpreis>>;
 export type Stadtgroesse = keyof typeof STADTGROESSEN;
+/** Länger baut keine Stadt. Ein Spielstand, der mehr behauptet, ist beschädigt. */
+export const LAENGSTE_BAUZEIT = 24;
 
 export type Innenstadt = keyof typeof WESTDEUTSCHLAND_1950.staedte;
 export interface Innenstadtwerte {
