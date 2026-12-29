@@ -1,0 +1,116 @@
+import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
+import { imBezirk, type BezirkAnsicht, type Gruppe } from '../../schnittstelle';
+import { ganz, gruendeliste, h, inMonaten, mitZeichen, nochMonate, pfeil, svg } from './baustein';
+import type { Buero, Seite, Ziel } from './blatt';
+import { draengendster } from './drang';
+import { gesicht } from './zeichnung';
+import { launenfeld } from './wandkarte';
+
+/** Das ganze Land steht wie ein eigener Bezirk in der Tafel. */
+const LAND = -1;
+const VERLAUF = { monate: 48, breite: 260, hoehe: 74, von: 20, bis: 80 };
+
+/** Tafel mit allen Bezirken und Gruppen. Was angeklickt ist, erklärt sich rechts mit Zahlen. */
+export class Volk implements Seite {
+  private bezirk = LAND;
+  private gruppe: Gruppe | null = null;
+
+  constructor(private readonly b: Buero) {}
+  vergiss(): void { this.bezirk = LAND; this.gruppe = null; }
+  ziele({ bezirk, gruppe }: Ziel): void { this.bezirk = bezirk ?? LAND; this.gruppe = gruppe ?? null; }
+  private waehle(bezirk: number, gruppe: Gruppe | null): void { this.bezirk = bezirk; this.gruppe = gruppe; this.b.neu(); }
+
+  zeige(): HTMLElement {
+    const { umfrage, letzteWahl } = this.b.politik;
+    return h('div', { class: `bu-volk${umfrage ? ' wahlkampf' : ''}` },
+      h('section', { class: 'bu-bogen bu-tafel', 'aria-label': 'Stimmung in allen Bezirken' }, this.kopf(), this.tafel(), letzteWahl && h('p', { class: 'bu-einmalig' }, `Letzte Wahl, ${letzteWahl.datum}: ${Math.round(letzteWahl.anteil)} % für dich, ${letzteWahl.gewonnen ? 'gewonnen' : 'verloren'}.`)),
+      h('section', { class: 'bu-bogen bu-gruendeblatt', 'aria-label': 'Gründe', 'data-merk': `${this.bezirk}/${this.gruppe}` }, ...this.gruende()),
+      umfrage && this.umfrage(),
+      this.versprechen());
+  }
+
+  private kopf(): HTMLElement {
+    const q = this.b.politik, { ende } = this.b.leitstand.lage;
+    return h('header', { class: 'bu-stand' },
+      h('b', { class: q.zustimmung >= q.noetig ? 'ja' : 'nein' }, `${Math.round(q.zustimmung)} %`),
+      h('div', {}, h('h2', {}, 'stehen hinter dir'), h('p', {}, ende ? 'Wahlen gibt es in dieser Partie nicht mehr.' : `Wahl ${inMonaten(q.wahl.in)}, ${q.wahl.datum}. Du brauchst ${q.noetig} %.`)),
+      this.verlauf());
+  }
+
+  private verlauf(): HTMLElement {
+    const q = this.b.politik, v = q.verlauf.slice(-VERLAUF.monate), { breite, hoehe, von, bis } = VERLAUF;
+    const y = (w: number): number => hoehe - 6 - (Math.max(von, Math.min(bis, w)) - von) / (bis - von) * (hoehe - 12), x = (i: number): number => v.length < 2 ? breite : i / (v.length - 1) * (breite - 6);
+    return h('figure', { class: 'bu-verlauf' },
+      svg('svg', { viewBox: `0 0 ${breite} ${hoehe}`, role: 'img', 'aria-label': `Zustimmung in ${v.length} Monaten, zuletzt ${Math.round(q.zustimmung)} %` },
+        svg('path', { d: `M0 ${y(q.noetig)}H${breite}`, class: 'linie' }),
+        v.length > 1 && svg('path', { d: `M${v.map((w, i) => `${x(i).toFixed(1)} ${y(w).toFixed(1)}`).join('L')}`, class: 'kurve' }),
+        svg('circle', { cx: x(v.length - 1).toFixed(1), cy: y(v.at(-1) ?? q.zustimmung).toFixed(1), r: 3.4 })),
+      h('figcaption', {}, v.length > 1 ? `letzte ${v.length} Monate, Linie bei ${q.noetig} %` : `Linie bei ${q.noetig} %, der Verlauf beginnt gerade`));
+  }
+
+  private zelle(nr: number, gruppe: Gruppe | null, wert: number, wer: string, streik = false): HTMLElement {
+    const an = this.bezirk === nr && this.gruppe === gruppe;
+    return h('td', {}, h('button', { class: 'bu-zelle', 'data-merk': 'z', 'aria-pressed': String(an), 'aria-label': `${wer}: ${Math.round(wert)} %, ${LAUNEN[laune(wert)]}${streik ? ', Streik' : ''}`, onclick: () => this.waehle(nr, gruppe) },
+      launenfeld(wert), h('b', {}, String(Math.round(wert))), pfeil(this.b.tendenz.wert(nr, gruppe ?? undefined)), streik && h('em', {}, 'Streik')));
+  }
+
+  private tafel(): HTMLElement {
+    const q = this.b.politik, viele = q.bezirke.length > 1;
+    const reihe = (nr: number, name: string, zustimmung: number, gruppen: readonly { nr: Gruppe; name: string; wert: number }[], b?: BezirkAnsicht): HTMLElement => h('tr', { 'data-merk': `r${nr}`, class: this.bezirk === nr ? 'an' : '' },
+      h('th', { scope: 'row' }, name, b?.streik && b.streik.in > 0 && h('small', { class: 'nein' }, `Streik droht ${inMonaten(b.streik.in)}`)),
+      this.zelle(nr, null, zustimmung, `${name}, alle zusammen`),
+      ...gruppen.map(g => this.zelle(nr, g.nr, g.wert, `${g.name}, ${name}`, b?.streik?.in === 0 && b.streik.gruppe === g.name)));
+    return h('table', {},
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, viele ? 'Bezirk' : ''), h('th', { scope: 'col' }, 'Zusammen'), ...q.gruppen.map(g => h('th', { scope: 'col' }, g.name)))),
+      h('tbody', {}, reihe(LAND, 'Ganzes Land', q.zustimmung, q.gruppen), ...(viele ? q.bezirke.map(b => reihe(b.nr, b.name, b.zustimmung, b.gruppen, b)) : [])));
+  }
+
+  /* ---------- Rechts: warum ---------- */
+
+  private gruende(): (HTMLElement | false | null)[] {
+    const q = this.b.politik, b = q.bezirke[this.bezirk] ?? (q.bezirke.length === 1 ? q.bezirke[0] : null), ort = this.bezirk === LAND ? 'im ganzen Land' : imBezirk(b!.name), gruppen = this.bezirk === LAND ? q.gruppen : b!.gruppen;
+    const rat = new Map(this.b.leitstand.spiel.warum('stimmung').zeilen.filter(z => z.hilft).map(z => [z.text, z.hilft!])), hilft = (t: string): string | null => rat.get(t) ?? null;
+    const g = gruppen.find(x => x.nr === this.gruppe), wert = g?.wert ?? (this.bezirk === LAND ? q.zustimmung : b!.zustimmung);
+    const kopf = h('header', {}, gesicht(laune(wert)), h('div', {}, h('h2', {}, g ? `${g.name} ${ort}` : this.bezirk === LAND ? 'Das ganze Land' : b!.name),
+      h('p', {}, g ? `${Math.round(g.anteil * 100)} von 100 Menschen dort. Sie wollen ${q.gruppen.find(x => x.nr === g.nr)!.will}.` : b && this.bezirk !== LAND ? `${ganz(b.einwohner)} Einwohner, ${b.suchende} ohne Wohnung, ${b.arbeitslose} ohne Arbeit` : 'Was die drei Gruppen am meisten bewegt')), h('b', {}, `${Math.round(wert)} %`));
+    const punkte = g
+      ? [g.gruende.length ? gruendeliste(g.gruende.slice(0, 8), hilft) : h('p', { class: 'bu-still' }, 'Noch hat hier niemand etwas zu loben oder zu klagen.')]
+      : gruppen.map(x => h('div', { class: 'bu-kurzgrund', 'data-merk': x.nr }, h('button', { 'data-merk': 'k', onclick: () => this.waehle(this.bezirk, x.nr) }, h('strong', {}, x.name), h('span', {}, `${Math.round(x.wert)} %, alle Gründe`)), x.gruende.length ? gruendeliste(x.gruende.slice(0, 3)) : h('p', { class: 'bu-still' }, 'Noch keine klare Meinung.')));
+    const schlimm = b ? null : draengendster(q.bezirke);
+    return [kopf, ...punkte, h('p', { class: 'bu-leise', 'data-merk': 'folgt' }, 'Die Zahlen sind Ursachen. Die Stimmung folgt ihnen langsam.'), schlimm && this.problem(schlimm, true), b && this.problem(b), b && this.besuch(b)];
+  }
+
+  private problem(b: BezirkAnsicht, vonFern = false): HTMLElement {
+    return h('div', { class: `bu-problem${b.problem || b.streik ? '' : ' gut'}`, 'data-merk': 'problem' },
+      h('h3', {}, vonFern ? `Zuerst ${imBezirk(b.name)}` : b.problem || b.streik ? 'Das drückt am meisten' : 'Hier drückt nichts'),
+      b.streik && h('p', { class: 'nein' }, h('strong', {}, b.streik.text), b.streik.in === 0 ? ` Er dauert ${nochMonate(b.streik.noch)}.` : ''),
+      b.problem && h('p', {}, b.problem.text), b.problem && h('p', {}, h('strong', {}, 'Was hilft: '), b.problem.hilft),
+      vonFern && h('button', { class: 'bu-verweis', 'data-merk': 'hin', onclick: () => this.waehle(b.nr, null) }, `${b.name} ansehen`));
+  }
+
+  private besuch(b: BezirkAnsicht): HTMLElement {
+    const { besuch } = this.b.politik;
+    return h('div', { class: 'bu-besuch', 'data-merk': 'besuch' },
+      h('button', { class: 'bu-taste haupt', 'data-merk': 'fahrt', disabled: !!b.besuch, onclick: () => this.b.tue({ art: 'besuch', bezirk: b.nr }, `Du warst ${imBezirk(b.name)}. Man hat dir Kuchen gegeben.`) }, 'Hinfahren und zuhören'),
+      h('p', {}, b.besuch ?? `Kostet ${besuch.kosten} Geld, hebt hier die Stimmung um ${besuch.wirkung}.`));
+  }
+
+  /* ---------- Unten: Wahlkampf und Versprechen ---------- */
+
+  private umfrage(): HTMLElement {
+    const q = this.b.politik, u = q.umfrage!, viele = q.bezirke.length > 1;
+    return h('section', { class: 'bu-bogen bu-umfrage', 'aria-label': 'Umfrage', 'data-merk': 'umfrage' },
+      h('header', {}, h('h2', {}, 'Umfrage'), h('p', {}, h('b', { class: u.anteil >= u.noetig ? 'ja' : 'nein' }, `${Math.round(u.anteil)} % würden dich heute wählen.`), ` ${u.anteil >= u.noetig ? 'Das reicht' : 'Das reicht nicht'}.${viele ? ` Am schwersten hast du es ${imBezirk(q.bezirke[u.schwach].name)}.` : ''}`)),
+      h('div', { class: 'bu-stimmen' }, ...q.gruppen.map(g => h('div', { 'data-merk': g.nr }, h('h3', {}, g.name), u.gruende[g.nr].length ? h('ul', {}, ...u.gruende[g.nr].map(([t, w]) => h('li', { class: w < 0 ? 'nein' : 'ja' }, h('b', {}, mitZeichen(w)), t))) : h('p', { class: 'bu-still' }, 'Noch unentschieden')))));
+  }
+
+  private versprechen(): HTMLElement {
+    const { versprechen: v, umfrage } = this.b.politik, l = v.laufend, schwach = v.glaubwuerdig < 0.6;
+    return h('section', { class: 'bu-bogen bu-versprechen', 'aria-label': 'Versprechen', 'data-merk': 'versprechen' },
+      h('header', {}, h('h2', {}, l ? 'Dein Versprechen' : umfrage ? 'Womit gehst du in die Wahl?' : 'Dem Volk etwas versprechen'),
+        h('p', {}, l ? '' : umfrage ? 'Wähle eins. Gehalten hilft es dir, gebrochen kostet es doppelt.' : `Hebt die Stimmung sofort. Nach ${v.frist} Monaten wird abgerechnet.`)),
+      l ? h('div', { class: 'bu-laufend' }, h('strong', {}, l.titel), h('p', {}, l.text), h('p', { class: l.erfuellt ? 'ja' : 'achtung' }, `${l.erfuellt ? '✓ Stand heute hältst du es.' : 'Noch nicht erfüllt.'} Abgerechnet wird ${inMonaten(l.in)}.`))
+        : h('div', { class: 'bu-angebot' }, ...v.angebot.map(a => h('button', { class: 'bu-zusage', 'data-merk': a.nr, disabled: !!a.problem, onclick: () => this.b.tue({ art: 'versprechen', was: a.nr }, `Versprochen: ${a.titel}. Das Land schaut auf dich.`) }, h('strong', {}, a.titel), h('span', {}, a.problem ?? (a.erfuellt ? 'Schon erreicht' : a.text))))),
+      schwach && h('p', { class: 'achtung' }, `Man glaubt dir nur noch zu ${Math.round(v.glaubwuerdig * 100)} %. Gebrochene Worte wirken nach.`));
+  }
+}

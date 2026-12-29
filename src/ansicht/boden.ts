@@ -2,8 +2,11 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, ClampToEdgeWrapping, Color, DataTexture, Group, LinearFilter, Mesh, MeshStandardMaterial,
   NearestFilter, RedFormat, RGBAFormat, ShaderMaterial, SRGBColorSpace, UnsignedByteType, type WebGLRenderer,
 } from 'three';
-import { GELAENDE, ROHSTOFF, type GebaeudeAnsicht, type Karte } from '../schnittstelle';
+import { GELAENDE, ROHSTOFF, type GebaeudeAnsicht, type Karte, type Uebersicht } from '../schnittstelle';
+import { aeussere, AUSLAND, gebieteVon, innere, zieheLinien, zieheUmriss, type Gebiete } from './grenzen';
+import type { Punkt } from './kamera';
 import { rausch, Relief, streu, WASSERSPIEGEL } from './relief';
+import { maleStimmung } from './stimmungsbild';
 
 /** Gitterpunkte je Feld */
 const FEIN = 4;
@@ -11,6 +14,8 @@ const FEIN = 4;
 const PUNKTE = 34;
 /** Bildpunkte je Feld in der Grundfarbe, die einmal je Karte berechnet wird */
 const GROB = 16;
+/** Bildpunkte je Feld in der Stimmungsebene */
+const EBENE = 14;
 const TIEFSTER = -1.7;
 
 type RGB = [number, number, number];
@@ -39,6 +44,12 @@ export class Boden {
   private readonly stoff: MeshStandardMaterial;
   private readonly wasser: ShaderMaterial;
   private readonly werte = { uSchnee: { value: 0 }, uHerbst: { value: 0 }, uGitter: { value: 0 }, uMarken: { value: null as DataTexture | null } };
+  /** Kartenebene Stimmung. Auch die Bäume lesen sie, damit der Wald die Farbe nicht verdeckt. */
+  readonly ebene = { uEbene: { value: null as CanvasTexture | null }, uEbeneAn: { value: 0 } };
+  private readonly ebenenbild = document.createElement('canvas');
+  private ebenenstand = '';
+  /** Bezirke, Ausland und Meer mit glatten Grenzen */
+  gebiete!: Gebiete;
   private letzteMarken = '';
 
   constructor(private readonly karte: Karte, private readonly relief: Relief, maler: WebGLRenderer) {
@@ -54,14 +65,20 @@ export class Boden {
     this.werte.uMarken.value = this.marken;
     this.marken.needsUpdate = true;
 
+    this.ebenenbild.width = this.ebenenbild.height = n * EBENE;
+    this.ebene.uEbene.value = new CanvasTexture(this.ebenenbild);
+    this.ebene.uEbene.value.colorSpace = SRGBColorSpace;
+    this.ebene.uEbene.value.flipY = false;
+    this.ebene.uEbene.value.anisotropy = 4;
+
     this.stoff = new MeshStandardMaterial({ map: this.bild, roughness: 0.96, metalness: 0 });
     this.stoff.onBeforeCompile = s => {
-      Object.assign(s.uniforms, this.werte);
+      Object.assign(s.uniforms, this.werte, this.ebene);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOrt; varying vec3 vOben;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOrt = position; vOben = normal;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 vOrt; varying vec3 vOben;
-        uniform float uSchnee; uniform float uHerbst; uniform float uGitter; uniform sampler2D uMarken;${GLSL_RAUSCH}`)
+        uniform float uSchnee; uniform float uHerbst; uniform float uGitter; uniform sampler2D uMarken; uniform sampler2D uEbene; uniform float uEbeneAn;${GLSL_RAUSCH}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
         float fein = rausch(vOrt.xz * 11.0) * 0.6 + rausch(vOrt.xz * 31.0) * 0.4;
         diffuseColor.rgb *= 0.86 + 0.28 * fein;
@@ -69,8 +86,11 @@ export class Boden {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.25, 0.22) * (0.75 + 0.5 * fein), hang * smoothstep(0.35, 0.8, vOrt.y) * 0.75);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, 0.98, 0.72), uHerbst * smoothstep(0.02, 0.1, vOrt.y));
         float decke = rausch(vOrt.xz * 1.3 + 7.0) * 0.7 + rausch(vOrt.xz * 5.0) * 0.3;
-        float weiss = smoothstep(1.4, 1.9, vOrt.y + decke * 0.5) + uSchnee * smoothstep(0.43, 0.25, decke) * smoothstep(0.06, 0.18, vOrt.y);
+        float weiss = smoothstep(1.4, 1.9, vOrt.y + decke * 0.5) + uSchnee * 0.88 * smoothstep(0.5, 0.2, decke) * smoothstep(0.06, 0.18, vOrt.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.89, 0.93), clamp(weiss, 0.0, 1.0) * smoothstep(0.55, 0.85, normalize(vOben).y) * 0.92);
+        vec4 ebene = texture2D(uEbene, (vOrt.xz + 0.5) / ${n}.0);
+        float grundton = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(grundton) * 0.75, ebene.rgb * (0.72 + grundton * 0.7), ebene.a), uEbeneAn * smoothstep(-0.05, 0.04, vOrt.y) * 0.86);
         vec2 kachel = vOrt.xz + 0.5; vec2 rest = abs(fract(kachel) - 0.5);
         float kante = max(rest.x, rest.y), weich = fwidth(kante) + 0.004;
         vec4 marke = texelFetch(uMarken, ivec2(clamp(floor(kachel), 0.0, ${n - 1}.0)), 0);
@@ -81,8 +101,10 @@ export class Boden {
 
     const netz = new Mesh(this.netz(), this.stoff);
     netz.receiveShadow = netz.castShadow = true;
+    netz.onBeforeShadow = () => netz.geometry.setDrawRange(this.fein, this.fein / 4);
+    netz.onAfterShadow = () => netz.geometry.setDrawRange(0, this.fein);
     this.wasser = this.wasserstoff();
-    const see = new Mesh(this.ebene(), this.wasser);
+    const see = new Mesh(this.wasserflaeche(), this.wasser);
     see.position.y = WASSERSPIEGEL;
     see.renderOrder = 2;
     const rand = new Mesh(this.sockel(), new MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
@@ -104,11 +126,12 @@ export class Boden {
       norm[k * 3] = -dx / l; norm[k * 3 + 1] = 1 / l; norm[k * 3 + 2] = -dz / l;
       uv[k * 2] = i / (m - 1); uv[k * 2 + 1] = j / (m - 1);
     }
-    const index = new Uint32Array((m - 1) * (m - 1) * 6);
+    // Hinter den feinen Dreiecken stehen noch einmal grobe, halb so dicht. Sie werfen nur den Schatten.
+    const index = new Uint32Array(this.fein + this.fein / 4);
     let z = 0;
-    for (let j = 0; j < m - 1; j++) for (let i = 0; i < m - 1; i++) {
-      const a = j * m + i, b = a + 1, c = a + m, d = c + 1;
-      index.set((i + j) % 2 ? [a, c, b, b, c, d] : [a, c, d, a, d, b], z);
+    for (const s of [1, 2]) for (let j = 0; j < m - 1; j += s) for (let i = 0; i < m - 1; i += s) {
+      const a = j * m + i, b = a + s, c = a + m * s, d = c + s;
+      index.set((i + j) / s % 2 ? [a, c, b, b, c, d] : [a, c, d, a, d, b], z);
       z += 6;
     }
     const g = new BufferGeometry();
@@ -116,10 +139,14 @@ export class Boden {
     g.setAttribute('normal', new BufferAttribute(norm, 3));
     g.setAttribute('uv', new BufferAttribute(uv, 2));
     g.setIndex(new BufferAttribute(index, 1));
+    g.setDrawRange(0, this.fein);
     return g;
   }
 
-  private ebene(): BufferGeometry {
+  /** Zahl der Einträge für das feine Netz */
+  private get fein(): number { return (this.karte.breite * FEIN) ** 2 * 6; }
+
+  private wasserflaeche(): BufferGeometry {
     const a = -0.5, b = this.karte.breite - 0.5, g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array([a, 0, a, a, 0, b, b, 0, b, b, 0, a]), 3));
     g.setAttribute('uv', new BufferAttribute(new Float32Array([0, 0, 0, 1, 1, 1, 1, 0]), 2));
@@ -166,12 +193,12 @@ export class Boden {
     return new ShaderMaterial({
       transparent: true, depthWrite: false,
       uniforms: {
-        uTiefe: { value: t }, uUhr: { value: 0 }, uSchnee: this.werte.uSchnee,
+        uTiefe: { value: t }, uUhr: { value: 0 }, uNacht: { value: 0 }, uSchnee: this.werte.uSchnee,
         uFlach: { value: new Color('#5fa8a2') }, uTief: { value: new Color('#17506a') }, uSchaum: { value: new Color('#e8f1ea') },
       },
       vertexShader: 'varying vec2 vUv; varying vec3 vOrt; void main() { vUv = uv; vOrt = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: /* glsl */`
-        uniform sampler2D uTiefe; uniform float uUhr; uniform float uSchnee; uniform vec3 uFlach; uniform vec3 uTief; uniform vec3 uSchaum;
+        uniform sampler2D uTiefe; uniform float uUhr; uniform float uNacht; uniform float uSchnee; uniform vec3 uFlach; uniform vec3 uTief; uniform vec3 uSchaum;
         varying vec2 vUv; varying vec3 vOrt;${GLSL_RAUSCH}
         void main() {
           float tiefe = -(texture2D(uTiefe, vUv).r * 1.8 - 1.2);
@@ -184,6 +211,7 @@ export class Boden {
           float saum = smoothstep(0.075, 0.0, tiefe + (b - 0.5) * 0.05);
           float welle = smoothstep(0.55, 1.0, sin(tiefe * 26.0 + uUhr * 1.1 + a * 5.0)) * smoothstep(0.36, 0.08, tiefe);
           farbe = mix(farbe, uSchaum, clamp(saum * 0.8 + welle * 0.34 * b, 0.0, 0.9));
+          farbe = mix(farbe, farbe * vec3(0.16, 0.24, 0.42), uNacht);
           gl_FragColor = vec4(farbe, mix(0.62, 0.95, smoothstep(0.0, 0.55, tiefe)) + saum * 0.2);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -223,60 +251,93 @@ export class Boden {
     c.putImageData(daten, 0, 0);
   }
 
-  /** Malt alles neu, was sich im Lauf der Partie ändert: Wege, Äcker, Höfe und Grenzen. */
-  male(karte: Karte, gebaeude: readonly GebaeudeAnsicht[], staat: number, farbe: string): void {
-    const n = karte.breite, L = this.leinwand.width, p = L / n, c = this.leinwand.getContext('2d')!;
+  /** Malt alles neu, was sich im Lauf der Partie ändert: Wege, Straßen, Gleise, Äcker, Höfe und Grenzen. */
+  male(karte: Karte, gebaeude: readonly GebaeudeAnsicht[], staat: number, farbe: string, gleise: readonly (readonly Punkt[])[]): void {
+    const n = karte.breite, L = this.leinwand.width, p = L / n, c = this.leinwand.getContext('2d')!, land = karte.staedte.length > 0;
     const px = (v: number) => (v + 0.5) * p;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = 'high';
     c.drawImage(this.grund, 0, 0, L, L);
 
-    // Land, das niemandem gehört, tritt etwas zurück.
-    c.fillStyle = 'rgba(38, 48, 52, 0.2)';
-    for (let f = 0; f < n * n; f++) if (karte.besitz[f] !== staat && karte.gelaende[f] !== GELAENDE.wasser) c.fillRect((f % n) * p, Math.floor(f / n) * p, p + 0.5, p + 0.5);
+    // Das Ausland tritt zurück: blass wie altes Kartenpapier.
+    this.gebiete = gebieteVon(karte, staat);
+    const fremd = zieheUmriss(this.gebiete.umrisse.get(AUSLAND) ?? [], px);
+    c.save();
+    c.globalCompositeOperation = 'saturation'; c.fillStyle = `rgba(128, 128, 128, ${land ? 0.72 : 0.3})`; c.fill(fremd, 'evenodd');
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = land ? 'rgba(190, 184, 166, 0.5)' : 'rgba(38, 48, 52, 0.2)'; c.fill(fremd, 'evenodd');
+    c.restore();
 
     for (const g of gebaeude) {
+      const stadt = g.typ === 'stadtkern' || g.typ === 'sitz' || g.typ === 'ruine' || g.typ === 'wohnhaus', ton = g.typ === 'ruine' ? '150, 136, 116' : stadt ? '172, 158, 128' : '166, 142, 98';
       const v = c.createRadialGradient(px(g.x), px(g.y), p * 0.25, px(g.x), px(g.y), p * 0.85);
-      v.addColorStop(0, 'rgba(166, 142, 98, 0.95)'); v.addColorStop(1, 'rgba(166, 142, 98, 0)');
+      v.addColorStop(0, `rgba(${ton}, 0.95)`); v.addColorStop(1, `rgba(${ton}, 0)`);
       c.fillStyle = v;
       c.fillRect(px(g.x) - p, px(g.y) - p, 2 * p, 2 * p);
-      if (g.typ === 'bauernhof') this.maleAecker(c, karte, g, p);
+      if (g.typ === 'bauernhof' || g.typ === 'viehhof') this.maleAecker(c, karte, g, p, g.typ === 'viehhof');
     }
 
-    // Wege als ein zusammenhängender Zug, damit Kreuzungen sauber werden.
-    const zug = new Path2D(), gezogen = new Set<string>();
+    // Gleise liegen unter den Wegen, so sieht jede Kreuzung wie ein Bahnübergang aus.
+    const schienen = new Path2D();
+    for (const g of gleise) g.forEach((q, i) => i ? schienen.lineTo(px(q.x), px(q.y)) : schienen.moveTo(px(q.x), px(q.y)));
+    c.lineCap = 'butt'; c.lineJoin = 'round';
+    c.lineWidth = 0.34 * p; c.strokeStyle = 'rgba(120, 112, 98, 0.55)'; c.stroke(schienen);
+    c.lineWidth = 0.24 * p; c.strokeStyle = 'rgba(74, 58, 42, 0.85)'; c.setLineDash([p * 0.055, p * 0.085]); c.stroke(schienen); c.setLineDash([]);
+    c.lineWidth = 0.15 * p; c.strokeStyle = '#5f666a'; c.stroke(schienen);
+    c.lineWidth = 0.09 * p; c.strokeStyle = '#7d7260'; c.stroke(schienen);
+
+    // Wege und Straßen als zusammenhängende Züge, damit Kreuzungen sauber werden.
+    const zug = new Path2D(), gezogen = new Set<number>(), stufen = new Set(karte.strasse);
+    const strecke = (pfad: Path2D, a: number, b: number) => { pfad.moveTo(px(a % n), px(Math.floor(a / n))); pfad.lineTo(px(b % n), px(Math.floor(b / n))); };
     for (const g of gebaeude) for (let i = 1; i < g.pfad.length; i++) {
-      const a = Math.min(g.pfad[i - 1], g.pfad[i]), b = Math.max(g.pfad[i - 1], g.pfad[i]), name = `${a}:${b}`;
-      if (gezogen.has(name)) continue;
-      gezogen.add(name);
-      zug.moveTo(px(a % n), px(Math.floor(a / n)));
-      zug.lineTo(px(b % n), px(Math.floor(b / n)));
+      const a = Math.min(g.pfad[i - 1], g.pfad[i]), b = Math.max(g.pfad[i - 1], g.pfad[i]), name = a * n * n + b;
+      if (!gezogen.has(name)) { gezogen.add(name); strecke(zug, a, b); }
     }
     c.lineCap = c.lineJoin = 'round';
     for (const [breite, ton] of [[0.46, 'rgba(92, 74, 48, 0.5)'], [0.36, '#b99c6b'], [0.26, '#cbb083']] as const) { c.lineWidth = breite * p; c.strokeStyle = ton; c.stroke(zug); }
     c.lineWidth = 0.035 * p; c.strokeStyle = 'rgba(112, 88, 56, 0.55)'; c.setLineDash([p * 0.16, p * 0.1]); c.stroke(zug); c.setLineDash([]);
-
-    // Grenze
-    const grenze = new Path2D(), mein = (x: number, y: number) => x >= 0 && y >= 0 && x < n && y < n && karte.besitz[y * n + x] === staat;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      if (!mein(x, y)) continue;
-      if (!mein(x - 1, y)) { grenze.moveTo(x * p, y * p); grenze.lineTo(x * p, (y + 1) * p); }
-      if (!mein(x + 1, y)) { grenze.moveTo((x + 1) * p, y * p); grenze.lineTo((x + 1) * p, (y + 1) * p); }
-      if (!mein(x, y - 1)) { grenze.moveTo(x * p, y * p); grenze.lineTo((x + 1) * p, y * p); }
-      if (!mein(x, y + 1)) { grenze.moveTo(x * p, (y + 1) * p); grenze.lineTo((x + 1) * p, (y + 1) * p); }
+    if (stufen.size) {
+      const strassen = new Path2D(), kern = new Set(karte.staedte.map(s => s.feld)), da = (f: number) => stufen.has(f) || kern.has(f);
+      for (const f of [...stufen, ...kern]) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
+        const x = f % n + dx, y = Math.floor(f / n) + dy, z = y * n + x;
+        // Schräg nur, wo es keinen geraden Weg um die Ecke gibt
+        if (x < 0 || x >= n || y >= n || !da(z) || (dx && dy && (da(f + dx) || da(f + dy * n)))) continue;
+        strecke(strassen, f, z);
+      }
+      for (const [breite, ton] of [[0.5, 'rgba(70, 62, 50, 0.45)'], [0.4, '#a89f8c'], [0.32, '#8d8a80']] as const) { c.lineWidth = breite * p; c.strokeStyle = ton; c.stroke(strassen); }
+      c.lineWidth = 0.03 * p; c.strokeStyle = 'rgba(240, 232, 208, 0.75)'; c.setLineDash([p * 0.18, p * 0.16]); c.stroke(strassen); c.setLineDash([]);
     }
-    c.lineWidth = 0.16 * p; c.strokeStyle = 'rgba(20, 32, 40, 0.35)'; c.stroke(grenze);
-    c.lineWidth = 0.1 * p; c.strokeStyle = farbe; c.stroke(grenze);
-    c.lineWidth = 0.035 * p; c.strokeStyle = '#f4ecd8'; c.setLineDash([p * 0.22, p * 0.28]); c.stroke(grenze); c.setLineDash([]);
+
+    // Grenzen: fein zwischen den Bezirken, kräftig zum Ausland
+    const fein = zieheLinien(innere(this.gebiete), px), aussen = zieheLinien(aeussere(this.gebiete), px);
+    c.lineWidth = 0.13 * p; c.strokeStyle = 'rgba(246, 238, 214, 0.34)'; c.stroke(fein);
+    c.lineWidth = 0.05 * p; c.strokeStyle = 'rgba(74, 52, 36, 0.85)'; c.setLineDash([p * 0.42, p * 0.14]); c.stroke(fein); c.setLineDash([]);
+    c.lineWidth = 0.26 * p; c.strokeStyle = 'rgba(20, 32, 40, 0.28)'; c.stroke(aussen);
+    c.lineWidth = 0.14 * p; c.strokeStyle = farbe; c.stroke(aussen);
+    c.lineWidth = 0.05 * p; c.strokeStyle = '#f4ecd8'; c.setLineDash([p * 0.26, p * 0.3]); c.stroke(aussen); c.setLineDash([]);
     this.bild.needsUpdate = true;
+    this.ebenenstand = '';
   }
 
-  private maleAecker(c: CanvasRenderingContext2D, karte: Karte, g: GebaeudeAnsicht, p: number): void {
-    const n = karte.breite, toene = ['#c9a94e', '#8fa548', '#a5824c', '#d3bb63'];
+  /** Blendet die Stimmung der Bezirke ein oder aus. Gemalt wird nur, wenn sich ein Wert ändert. */
+  zeigeStimmung(an: boolean, bezirke: Uebersicht['staat']['bezirke'], sekunden: number): void {
+    const e = this.ebene.uEbeneAn;
+    e.value += Math.max(-sekunden * 4, Math.min(sekunden * 4, (an ? 1 : 0) - e.value));
+    if (!an) return;
+    const stand = bezirke.map(b => Math.round(b.zustimmung)).join();
+    if (stand === this.ebenenstand) return;
+    this.ebenenstand = stand;
+    const c = this.ebenenbild.getContext('2d')!;
+    c.clearRect(0, 0, this.ebenenbild.width, this.ebenenbild.height);
+    maleStimmung(c, this.gebiete, bezirke, v => (v + 0.5) * EBENE, EBENE);
+    this.ebene.uEbene.value!.needsUpdate = true;
+  }
+
+  private maleAecker(c: CanvasRenderingContext2D, karte: Karte, g: GebaeudeAnsicht, p: number, weide: boolean): void {
+    const n = karte.breite, toene = weide ? ['#93ad58', '#86a14f', '#9db561', '#8aa452'] : ['#c9a94e', '#8fa548', '#a5824c', '#d3bb63'], weit = weide ? 2 : 3;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
       const x = g.x + dx, y = g.y + dy, f = y * n + x;
-      if ((!dx && !dy) || Math.abs(dx) + Math.abs(dy) > 3 || x < 0 || y < 0 || x >= n || y >= n) continue;
+      if ((!dx && !dy) || Math.abs(dx) + Math.abs(dy) > weit || x < 0 || y < 0 || x >= n || y >= n) continue;
       if (karte.gelaende[f] !== GELAENDE.gras || karte.bebaut[f] || karte.weg[f] || streu(x, y, 7) < 0.25) continue;
       c.save();
       c.translate((x + 0.5) * p, (y + 0.5) * p);
@@ -285,6 +346,7 @@ export class Boden {
       c.fillStyle = toene[Math.floor(streu(x, y, 9) * 4)];
       c.fillRect(-0.45 * p, -0.45 * p, 0.9 * p, 0.9 * p);
       c.globalAlpha = 0.3;
+      if (weide) { c.strokeStyle = '#6b5233'; c.lineWidth = p * 0.045; c.setLineDash([p * 0.1, p * 0.04]); c.strokeRect(-0.45 * p, -0.45 * p, 0.9 * p, 0.9 * p); c.restore(); continue; }
       c.fillStyle = '#5a4020';
       for (let i = 0; i < 7; i++) c.fillRect(-0.45 * p, (-0.42 + i * 0.128) * p, 0.9 * p, 0.045 * p);
       c.restore();
@@ -302,6 +364,9 @@ export class Boden {
     for (const m of marken) d.set([m.farbe >> 16, (m.farbe >> 8) & 255, m.farbe & 255, m.staerke * 255], m.feld * 4);
     this.marken.needsUpdate = true;
   }
+
+  /** Nachts wird auch das Wasser dunkel. Es bekommt kein Licht von der Sonne, sondern malt seine Farbe selbst. */
+  dunkle(nacht: number): void { this.wasser.uniforms.uNacht.value = nacht; }
 
   zeit(uhr: number, schnee: number, herbst: number): void {
     this.wasser.uniforms.uUhr.value = uhr;

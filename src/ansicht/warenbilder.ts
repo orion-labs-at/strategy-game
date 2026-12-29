@@ -24,10 +24,13 @@ export function zeichneWare(c: CanvasRenderingContext2D, ware: Ware): void {
       v([[1, 0], [6, -3], [6, 3], [1, 6]], '#6e695f');
       break;
     case 'kohle':
-      v([[-7, 4], [-4, -3], [0, -1], [1, 5]], '#2b2d30');
-      v([[-1, 5], [1, -5], [5, -4], [7, 4]], '#1d1f21');
-      v([[1, -5], [5, -4], [3, -0.5]], '#6b7278');
-      v([[-4, -3], [0, -1], [-3, 0.5]], '#565c61');
+      // Heller Rand, sonst verschwindet Kohle auf den dunklen Tafeln.
+      c.strokeStyle = '#a9b4ba'; c.lineWidth = 1.5; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(-7, 4); c.lineTo(-4, -3); c.lineTo(-0.4, -1.4); c.lineTo(1, -5); c.lineTo(5, -4); c.lineTo(7, 4); c.lineTo(0, 5.2); c.closePath(); c.stroke();
+      v([[-7, 4], [-4, -3], [0, -1], [1, 5]], '#34383b');
+      v([[-1, 5], [1, -5], [5, -4], [7, 4]], '#202325');
+      v([[1, -5], [5, -4], [3, -0.5]], '#848d93');
+      v([[-4, -3], [0, -1], [-3, 0.5]], '#6a7277');
       break;
     case 'getreide':
       c.strokeStyle = '#b98f3d'; c.lineWidth = 1.2;
@@ -36,17 +39,22 @@ export function zeichneWare(c: CanvasRenderingContext2D, ware: Ware): void {
       v([[-2.6, 2], [2.6, 2], [2.4, 3.8], [-2.4, 3.8]], '#8c5a2b');
       break;
     case 'mehl':
-      v([[-5, 6], [-6, 0], [-3.4, -4], [3.4, -4], [6, 0], [5, 6]], '#efe8d6');
-      v([[3.4, -4], [6, 0], [5, 6], [1.6, 6]], '#cfc5ab');
+      c.strokeStyle = '#8f7f5c'; c.lineWidth = 1.2; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(-5, 6); c.lineTo(-6, 0); c.lineTo(-3.4, -4); c.lineTo(-2.6, -6.4); c.lineTo(2.6, -6.4); c.lineTo(3.4, -4); c.lineTo(6, 0); c.lineTo(5, 6); c.closePath(); c.stroke();
+      v([[-5, 6], [-6, 0], [-3.4, -4], [3.4, -4], [6, 0], [5, 6]], '#ece2c8');
+      v([[3.4, -4], [6, 0], [5, 6], [1.6, 6]], '#c2b491');
       v([[-3.4, -4], [-2.6, -6.4], [2.6, -6.4], [3.4, -4]], '#ffffff');
       kreis(-0.6, 1.4, 1.7, '#d9b35a');
       break;
     case 'vieh':
-      v([[-6, -2.6], [3, -2.6], [3.6, 2.4], [-6, 2.4]], '#7a4c33');
-      v([[-5.4, 2], [-3.6, 2], [-3.6, 6], [-5.4, 6]], '#5a3725');
-      v([[1.2, 2], [3, 2], [3, 6], [1.2, 6]], '#5a3725');
-      v([[2.4, -5], [6.4, -4], [7, -0.6], [3, -0.4]], '#efe6d3');
-      v([[-3, -2.6], [0, -2.6], [-0.8, 0.6], [-2.6, 0.4]], '#efe6d3');
+      // Kuhkopf von vorn, der ist auch ganz klein noch zu erkennen
+      v([[-3.4, -4], [-5.2, -6.8], [-1.8, -5]], '#e9dcb8'); v([[3.4, -4], [5.2, -6.8], [1.8, -5]], '#e9dcb8');
+      v([[-3, -3.8], [-7.4, -3.4], [-5.6, -0.8], [-3, -1.2]], '#6d402b'); v([[3, -3.8], [7.4, -3.4], [5.6, -0.8], [3, -1.2]], '#6d402b');
+      v([[-3.8, -5], [3.8, -5], [4, 0], [2.8, 5], [-2.8, 5], [-4, 0]], '#8a5239');
+      v([[-1.1, -5], [1.1, -5], [1.8, 3], [-1.8, 3]], '#f3ecdc');
+      kreis(-2.5, -1.4, 0.8, '#1f1a17'); kreis(2.5, -1.4, 0.8, '#1f1a17');
+      c.fillStyle = '#dda18d'; c.beginPath(); c.roundRect(-3.6, 2.4, 7.2, 4.4, 2); c.fill();
+      kreis(-1.5, 4.5, 0.7, '#7c4a3d'); kreis(1.5, 4.5, 0.7, '#7c4a3d');
       break;
     case 'nahrung':
       v([[-5, 5.5], [-6, 0], [-3, -3], [3, -3], [6, 0], [5, 5.5]], '#d9b35a');

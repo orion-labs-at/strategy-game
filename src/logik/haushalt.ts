@@ -11,6 +11,7 @@ import { wirkung } from './politik';
 import { drucke } from './presse';
 import { stoss } from './stimmung';
 import type { Buch, Ergebnis, Partie, Staat } from './typen';
+import { monatsfaktor, verwaltung } from './zeit';
 
 /* ---------- Buch ---------- */
 
@@ -26,10 +27,13 @@ export function gibAus(s: Staat, wofuer: Ausgabenart, geld: number): void {
   s.buch.ausgaben[wofuer] += geld;
 }
 
+/** Raten und Haltungen früherer Entscheidungen gelten nach Ablauf von `ab`, der letzte Monat ist `bis`. */
+export const giltJetzt = (x: { ab: number; bis: number }, m: number): boolean => x.ab < m && m <= x.bis;
 /** Laufende Ausgaben eines Monats beim jetzigen Stand */
-export const laufendeAusgaben = (p: Partie, s: Staat): Record<'verwaltung' | 'gebaeude' | 'gesetze', number> => ({
-  verwaltung: s.einwohner * HAUSHALT.unterhaltEinwohner, gebaeude: hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude, gesetze: s.einwohner * wirkung(p, s, st => st.kosten),
-});
+export function laufendeAusgaben(p: Partie, s: Staat): Record<'verwaltung' | 'gebaeude' | 'gesetze' | 'raten', number> {
+  const mal = monatsfaktor(p), m = monat(p);
+  return { verwaltung: s.einwohner * verwaltung(p) * mal, gebaeude: hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude * mal, gesetze: s.einwohner * wirkung(p, s, st => st.kosten) * mal, raten: s.nachwirkung.reduce((n, x) => n - (giltJetzt(x, m) ? x.geld : 0), 0) };
+}
 
 /* ---------- Steuern ---------- */
 
@@ -42,8 +46,8 @@ export const gewinnbremse = (satz: number): number => Math.max(0, satz - STEUERR
 
 /** Was eine Steuer im Monat einbringt. `buch` ist der Monat, dessen Herstellung zählt. */
 export function steuereinnahme(p: Partie, s: Staat, was: Steuer, satz = s.steuern[was], buch = s.vormonat): number {
-  if (was === 'lohn') return beschaeftigte(p, s.nr) * HAUSHALT.lohn * satz / 100;
-  if (was === 'verbrauch') return jeWohnung(p, s.nr, 'einkauf') * kauflaune(satz) * satz / 100;
+  if (was === 'lohn') return beschaeftigte(p, s.nr) * HAUSHALT.lohn * monatsfaktor(p) * satz / 100;
+  if (was === 'verbrauch') return jeWohnung(p, s.nr, 'einkauf') * monatsfaktor(p) * kauflaune(satz) * satz / 100;
   const hergestellt = WARENLISTE.reduce((n, w) => VOM_HOF.includes(w) ? n : n + Math.max(0, buch.zu[w] - buch.einfuhr[w]) * GRUNDPREIS[w], 0);
   return hergestellt * STEUERREGEL.gewinnanteil * satz / 100;
 }

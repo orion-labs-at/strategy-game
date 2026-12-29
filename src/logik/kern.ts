@@ -1,11 +1,11 @@
 import { GEBAEUDE, gebaeudeWerte, KETTE, type GebaeudeTyp } from '../werte/gebaeude';
 import { KERN } from '../werte/regionen';
 import { STAERKEREGEL } from '../werte/welt';
-import { SEKUNDEN_PRO_MONAT } from '../werte/zeit';
 import { setzeStufe } from './bezirke';
 import { baukosten, eintraege, monat, tempoVon } from './kennzahlen';
 import { bezahle, fehltDafuer } from './regionen';
 import type { Ergebnis, Kern, Partie, Staat } from './typen';
+import { sekundenProMonat } from './zeit';
 
 export function neuerKern(): Kern {
   const haeuser = Object.fromEntries(Object.keys(GEBAEUDE).map(t => [t, 0])) as Kern['haeuser'];
@@ -32,7 +32,7 @@ export function kernbau(p: Partie, s: Staat, typ: GebaeudeTyp): Ergebnis {
   const { kosten, geld } = baukosten(p, s, typ), { bauzeit } = gebaeudeWerte(typ), fehlt = fehltDafuer(s, kosten, geld);
   if (fehlt) return { ok: false, grund: fehlt };
   bezahle(s, kosten, geld);
-  s.kern!.bau.push({ typ, fertig: monat(p) + Math.ceil(bauzeit / SEKUNDEN_PRO_MONAT) + KERN.anlieferung });
+  s.kern!.bau.push({ typ, fertig: monat(p) + Math.ceil(bauzeit / sekundenProMonat(p)) + KERN.anlieferung });
   return { ok: true };
 }
 
@@ -43,7 +43,7 @@ export function kernMonat(p: Partie, s: Staat): void {
   for (const typ of KETTE) {
     const n = k.haeuser[typ], { dauer, eingang = {}, ausgang } = gebaeudeWerte(typ).betrieb!;
     if (!n) continue;
-    let gaenge = n * (KERN.ertrag[typ] ?? 1) * tempo(typ) * SEKUNDEN_PRO_MONAT / dauer;
+    let gaenge = n * (KERN.ertrag[typ] ?? 1) * tempo(typ) * sekundenProMonat(p) / dauer;
     for (const [w, je] of eintraege(eingang)) gaenge = Math.min(gaenge, s.vorrat[w] / je);
     for (const [w, je] of eintraege(eingang)) { s.vorrat[w] -= gaenge * je; s.buch.ab[w] += gaenge * je; }
     for (const [w, je] of eintraege(ausgang)) { s.vorrat[w] += gaenge * je; s.buch.zu[w] += gaenge * je; if (w === 'gueter') s.zaehler.gueter += gaenge * je; }

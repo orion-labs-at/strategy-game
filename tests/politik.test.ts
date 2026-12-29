@@ -142,7 +142,7 @@ describe('Volk und Wahl', () => {
   });
 
   it('beendet die Amtszeit nach schlechter Politik, im freien Spiel geht es weiter', () => {
-    const spiel = neuesSpiel(7), stand = JSON.parse(spiel.speichern());
+    const spiel = neuesSpiel(7, undefined, 'europa'), stand = JSON.parse(spiel.speichern());
     Object.assign(stand.staaten[0].politik.gesetze, { arbeitszeit: 0, presse: 1 });
     spiel.laden(JSON.stringify(stand));
     spiel.befehl({ art: 'pause', an: false });

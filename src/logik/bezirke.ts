@@ -1,7 +1,8 @@
 import { gebaeudeWerte } from '../werte/gebaeude';
-import { ARBEITSWEG, VOLK, WOHNEN } from '../werte/wirtschaft';
+import { ARBEITSWEG, WOHNEN } from '../werte/wirtschaft';
 import { abstand, klemme } from './felder';
 import type { Gebaeude, Kern, Partie, Staat } from './typen';
+import { arbeitsfaehig } from './zeit';
 
 /* Menschen, Wohnungen und Arbeit je Bezirk. Bots und kleine Staaten haben genau einen. */
 
@@ -55,7 +56,7 @@ export interface Bezirkslage { wohnraum: number; stellen: number; kraefte: numbe
 
 /** Arbeiter kommen aus dem eigenen Bezirk. Fehlen sie dort, hilft es nicht, dass anderswo welche frei sind. */
 export function bezirkslage(p: Partie, staat: number): Bezirkslage[] {
-  const s = p.staaten[staat], liste = s.bezirke.map((b): Bezirkslage => ({ wohnraum: 0, stellen: 0, kraefte: Math.floor(b.einwohner * VOLK.arbeitsfaehig), besetzung: 1 }));
+  const s = p.staaten[staat], liste = s.bezirke.map((b): Bezirkslage => ({ wohnraum: 0, stellen: 0, kraefte: Math.floor(b.einwohner * arbeitsfaehig(p)), besetzung: 1 }));
   if (s.kern) {
     for (const [typ, n] of Object.entries(s.kern.haeuser) as [Gebaeude['typ'], number][]) {
       if (!n) continue;

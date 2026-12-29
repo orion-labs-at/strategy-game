@@ -26,6 +26,36 @@ export const MARKT = {
   schwelleHoechstens: 400,
 };
 
+/** Antwort in `land` auf alles, was einen Vertragspartner braucht */
+export const NUR_WELTMARKT = 'In dieser Partie handelst du nur mit dem Weltmarkt.';
+
+/**
+ * Handel in `land`: Partner ist der namenlose Weltmarkt. Er nimmt und gibt immer etwas, aber wenig und nie zum besten Preis.
+ * So steckt niemand fest, und selbst herstellen lohnt sich trotzdem mehr.
+ */
+export const WELTMARKT = {
+  /** Aufschlag beim Einkauf und Abschlag beim Verkauf gegenüber dem Weltpreis */
+  einkauf: 1.25, verkauf: 0.7,
+  /** So viel geht je Ware und Monat höchstens hinein oder hinaus. */
+  hoechstens: { holz: 12, stein: 12, kohle: 14, erz: 8, oel: 6, stahl: 6, getreide: 16, mehl: 12, vieh: 8, nahrung: 20, gueter: 10 } as Record<Ware, number>,
+  /** So schnell folgt der Preis im Monat seinem Ziel, dazu ein kleiner Zufall */
+  folge: 0.3, zufall: 0.02,
+  /** Wer jeden Monat die Höchstmenge kauft oder verkauft, bewegt den Preis um diesen Anteil. */
+  druck: 0.25, gedaechtnis: 0.7,
+  /** So viele Monate Preisverlauf bleiben gespeichert. */
+  verlauf: 24,
+};
+/** Jahreszeiten am Weltmarkt: `monate` zählen ab Januar = 0. Der Satz erklärt den Preis im Handelsblatt. */
+export const SAISON: Partial<Record<Ware, readonly { monate: readonly number[]; faktor: number; text: string }[]>> = {
+  kohle: [{ monate: [9, 10, 11, 0], faktor: 1.35, text: 'Im Winter will jeder Kohle.' }, { monate: [4, 5, 6], faktor: 0.88, text: 'Im Sommer heizt niemand.' }],
+  getreide: [{ monate: [7, 8, 9], faktor: 0.78, text: 'Die Ernte ist eingebracht.' }, { monate: [3, 4, 5], faktor: 1.25, text: 'Vor der neuen Ernte sind die Speicher leer.' }],
+  mehl: [{ monate: [8, 9, 10], faktor: 0.85, text: 'Nach der Ernte mahlen die Mühlen rund um die Uhr.' }, { monate: [3, 4, 5], faktor: 1.15, text: 'Vor der neuen Ernte ist Mehl knapp.' }],
+  nahrung: [{ monate: [2, 3, 4], faktor: 1.15, text: 'Im Frühjahr gehen überall die Vorräte aus.' }],
+  holz: [{ monate: [3, 4, 5, 6], faktor: 1.15, text: 'Im Frühjahr wird überall gebaut.' }],
+  stein: [{ monate: [3, 4, 5, 6], faktor: 1.12, text: 'Im Frühjahr wird überall gebaut.' }],
+  gueter: [{ monate: [10, 11], faktor: 1.15, text: 'Vor Weihnachten sind Güter gefragt.' }],
+};
+
 export const VERTRAG = {
   monate: 12, mengeHoechstens: 20,
   /** Spielraum beim Preis gegenüber dem Markt */

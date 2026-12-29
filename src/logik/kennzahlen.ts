@@ -2,7 +2,7 @@ import { BETRIEB, TRAEGER, VOLK, WOHNEN } from '../werte/wirtschaft';
 import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { STROM } from '../werte/regionen';
 import { STAERKEREGEL, type Staerke } from '../werte/welt';
-import { SEKUNDEN_PRO_MONAT, SCHRITT_SEKUNDEN, STARTJAHR } from '../werte/zeit';
+import { STARTJAHR } from '../werte/zeit';
 import { imBezirk } from '../werte/themen';
 import { WAREN, type Mengen, type Ware } from '../werte/waren';
 import { arbeitsweg, bezirkslage, bezirkVon, hausstufe, wegtempo, type Bezirkslage } from './bezirke';
@@ -10,11 +10,11 @@ import { politikTempo, wirkung } from './politik';
 import { streikt, streiktempo } from './stimmung';
 import { strom } from './strom';
 import type { Gebaeude, Partie, Staat } from './typen';
+import { monat } from './zeit';
 
 /* Reine Abfragen: Nichts hier verändert den Spielstand. */
 
-export const SCHRITTE_PRO_MONAT = SEKUNDEN_PRO_MONAT / SCHRITT_SEKUNDEN;
-export const monat = (p: Partie): number => Math.floor(p.takt / SCHRITTE_PRO_MONAT);
+export { monat };
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 export const datum = (m: number): string => `${MONATE[m % 12]} ${STARTJAHR + Math.floor(m / 12)}`;
 

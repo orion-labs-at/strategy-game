@@ -41,11 +41,19 @@ export const VOLK = {
   /** Unter diese Zahl fällt kein Staat. */
   mindestens: 8,
   /** Im Umfang `land` kommen je Monat und Bezirk so viele Wohnungssuchende dazu: fester Teil plus Anteil der Einwohner. */
-  suchendeFest: 0.4,
-  suchendeAnteil: 0.008,
+  suchendeFest: 0.3,
+  suchendeAnteil: 0.006,
   /** So stark bremst voller Hunger die Arbeit. */
   hungerBremse: 0.5,
 };
+
+/**
+ * Abweichungen in `land`. Zehn Städte haben viel mehr Menschen als eine Hauptstadt mit drei Höfen.
+ * Damit nicht das halbe Land ohne Arbeit ist und das Geld knapp bleibt, arbeiten dort weniger Menschen, und die Verwaltung kostet mehr.
+ */
+export const VOLK_LAND = { arbeitsfaehig: 0.3, unterhaltEinwohner: 0.14 };
+/** Hunger und Kälte in `land`: 0 bis 1, je nachdem, wie viel fehlt, und höchstens so viel mehr je Monat */
+export const NOT_LAND = { sockel: 0.05, jeMangel: 0.55, imMonat: 0.1 };
 
 /** Monate, in denen geheizt wird: November bis Februar. Ab September warnt eine Meldung, wenn die Kohle nicht reicht. */
 export const WINTER = { monate: [10, 11, 0, 1] as readonly number[], warnungAb: 8 };
@@ -84,8 +92,21 @@ export const HAUSHALT = {
 /**
  * Damit sich niemand festbaut: Unter diesen Grenzen kommt im Monat etwas Holz und Geld dazu.
  * Das reicht nach einer Pleite für den nächsten Holzfäller und gilt für alle Staaten gleich.
+ * Hilfe ist nie namenlos: Wer sie bekommt, liest, von wem und warum. In `land` kostet sie etwas Vertrauen.
  */
-export const NOTHILFE = { holzUnter: 6, holz: 1, geldUnter: 12, geld: 1 };
+export const NOTHILFE = {
+  holzUnter: 6, holz: 1, geldUnter: 12, geld: 1,
+  /** In `land` ist alles größer. Dort kommt bei Hunger auch eine Spende. */
+  land: { holz: 4, geld: 10, nahrung: 14 },
+  /** Vertrauen je Monat mit Hilfe, und so viele Monate schweigt die Meldung danach */
+  stimmung: -0.4, pause: 4,
+  absender: {
+    holz: { von: 'Gemeindehilfe', text: 'Die Dörfer sammeln Bauholz für dich, weil dein Lager leer ist.' },
+    geld: { von: 'Notgroschen', text: 'Der Aufbaubund legt zusammen, weil die Staatskasse leer ist.' },
+    nahrung: { von: 'Spende aus Übersee', text: 'Hilfsvereine schicken Kisten mit Essen, weil dein Volk hungert.' },
+  },
+} as const;
+export type Hilfsart = keyof typeof NOTHILFE.absender;
 
 export const ABRISS = {
   /** Anteil der Kosten, der bei einem Abriss zurückkommt */

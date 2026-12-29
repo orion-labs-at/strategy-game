@@ -1,5 +1,5 @@
 import { AUSGABENLISTE, STEUERLISTE } from '../werte/steuern';
-import { NOTHILFE, VOLK, WINTER, WOHNEN } from '../werte/wirtschaft';
+import { NOT_LAND, VOLK, WINTER, WOHNEN } from '../werte/wirtschaft';
 import { imBezirk } from '../werte/themen';
 import { WAREN, WARENLISTE, type Ware } from '../werte/waren';
 import { bezirkslage, bezirkVon, hausstufe, jeWohnung, setzeStufe, zaehleVolk } from './bezirke';
@@ -8,9 +8,11 @@ import { je, klemme } from './felder';
 import { kassiere, kauflaune } from './haushalt';
 import { monat, wohnmangel } from './kennzahlen';
 import { melde } from './meldungen';
+import { hilf } from './nothilfe';
 import { drucke } from './presse';
 import { strom } from './strom';
 import type { Buch, Gebaeude, Partie, Staat } from './typen';
+import { monatsfaktor } from './zeit';
 
 export const leer = (): Record<Ware, number> => je(WARENLISTE, () => 0);
 export const neuesBuch = (): Buch => ({ zu: leer(), ab: leer(), steuern: je(STEUERLISTE, () => 0), verkauf: 0, ausgaben: je(AUSGABENLISTE, () => 0), regionen: 0, handel: 0, einfuhr: leer(), ausfuhr: leer() });
@@ -23,11 +25,7 @@ export function monatswechsel(p: Partie, s: Staat): number {
   bevoelkere(p, s);
   wohne(p, s);
   warne(p, s);
-  if (s.vorrat.holz < NOTHILFE.holzUnter) {
-    s.vorrat.holz += NOTHILFE.holz;
-    s.buch.zu.holz += NOTHILFE.holz;
-  }
-  if (s.geld < NOTHILFE.geldUnter) s.geld += NOTHILFE.geld;
+  hilf(p, s);
   s.vormonat = s.buch;
   s.buch = neuesBuch();
   return versorgt;
@@ -41,12 +39,18 @@ function verbrauche(s: Staat, ware: Ware, bedarf: number): number {
   return bedarf > 0 ? da / bedarf : 1;
 }
 /** Not wächst mit dem fehlenden Anteil und geht in drei guten Monaten vorbei. */
-const not = (jetzt: number, gedeckt: number): number => gedeckt >= 1 ? Math.max(0, jetzt - 0.34) : klemme(jetzt + 0.4 * (1 - gedeckt) + 0.1, 0, 1);
+function not(p: Partie, jetzt: number, gedeckt: number): number {
+  if (gedeckt >= 1) return Math.max(0, jetzt - 0.34);
+  if (p.umfang !== 'land') return klemme(jetzt + 0.4 * (1 - gedeckt) + 0.1, 0, 1);
+  // In `land` passt die Not zum Mangel: Fehlt ein Zehntel, wird gemurrt. Fehlt die Hälfte, ist es bitter.
+  const ziel = Math.min(1, NOT_LAND.sockel + (1 - gedeckt) * NOT_LAND.jeMangel);
+  return jetzt < ziel ? Math.min(ziel, jetzt + NOT_LAND.imMonat) : Math.max(ziel, jetzt - 0.34);
+}
 const zuHause = (p: Partie, s: Staat): number => p.gebaeude[s.sitz]?.feld ?? -1;
 
 function ernaehre(p: Partie, s: Staat): void {
   const vorher = s.hunger;
-  s.hunger = not(vorher, verbrauche(s, 'nahrung', s.einwohner * VOLK.nahrung));
+  s.hunger = not(p, vorher, verbrauche(s, 'nahrung', s.einwohner * VOLK.nahrung * monatsfaktor(p)));
   if (!vorher && s.hunger) melde(p, s.nr, 'Die Nahrung geht aus. Dein Volk hungert und arbeitet langsamer.', 'warnung', zuHause(p, s));
   if (!vorher && s.hunger) drucke(p, s, 'hunger');
   if (vorher && !s.hunger) melde(p, s.nr, 'Alle sind wieder satt.', 'gut');
@@ -55,7 +59,7 @@ function ernaehre(p: Partie, s: Staat): void {
 /** Von November bis Februar brennt Kohle in den Öfen. Im Frühjahr ist die Kälte vergessen. */
 function heize(p: Partie, s: Staat): void {
   const vorher = s.kaelte;
-  s.kaelte = not(vorher, istWinter(p) ? verbrauche(s, 'kohle', s.einwohner * VOLK.kohle) : 1);
+  s.kaelte = not(p, vorher, istWinter(p) ? verbrauche(s, 'kohle', s.einwohner * VOLK.kohle * monatsfaktor(p)) : 1);
   if (!vorher && s.kaelte) melde(p, s.nr, 'Die Kohle ist verbraucht. In den Wohnungen wird gefroren, die Stimmung kippt.', 'warnung', zuHause(p, s));
   if (!vorher && s.kaelte) drucke(p, s, 'kaelte');
   if (vorher && !s.kaelte && istWinter(p)) melde(p, s.nr, 'Die Öfen brennen wieder.', 'gut');
@@ -65,7 +69,7 @@ const istWinter = (p: Partie): boolean => WINTER.monate.includes((monat(p) + 11)
 
 /** Das Volk kauft Güter, der Staat rechnet ab. Teure Läden lassen Wünsche offen, auch wenn die Lager voll sind. */
 function kaufe(p: Partie, s: Staat): number {
-  const wunsch = jeWohnung(p, s.nr, 'gueter'), lust = kauflaune(s.steuern.verbrauch), anteil = verbrauche(s, 'gueter', wunsch * lust) * lust;
+  const wunsch = jeWohnung(p, s.nr, 'gueter') * monatsfaktor(p), lust = kauflaune(s.steuern.verbrauch), anteil = verbrauche(s, 'gueter', wunsch * lust) * lust;
   kassiere(p, s, wunsch * anteil);
   return Math.min(1, anteil);
 }

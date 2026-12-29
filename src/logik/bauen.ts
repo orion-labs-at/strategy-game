@@ -39,7 +39,7 @@ export const istLager = (p: Partie, staat: number, feld: number): boolean => {
 };
 
 /** Weg für Träger: nur im eigenen Gebiet, um Gebäude, Meer und Gebirge herum, gern auf vorhandenen Wegen. Über den Fluss führt eine Brücke. */
-function wegZumLager(p: Partie, staat: number, feld: number): number[] | null {
+export function wegZumLager(p: Partie, staat: number, feld: number): number[] | null {
   return suche(feld, {
     istZiel: f => istLager(p, staat, f),
     frei: f => p.besitz[f] === staat && !p.bebaut[f] && p.gelaende[f] !== GELAENDE.wasser && p.gelaende[f] !== GELAENDE.gebirge,
@@ -226,6 +226,15 @@ export function setzeGebaeude(p: Partie, staat: number, typ: GebaeudeTyp, feld: 
   return g;
 }
 
+/** Stellt ein fertiges Gebäude samt Weg hin, ohne Kosten. Nur für den Aufbau eines Szenarios. */
+export function stelleHin(p: Partie, staat: number, typ: GebaeudeTyp, feld: number): Gebaeude {
+  const pfad = gebaeudeWerte(typ).raeumen ? [] : wegZumLager(p, staat, feld) ?? [], g = setzeGebaeude(p, staat, typ, feld);
+  g.pfad = pfad;
+  if (p.gelaende[feld] === GELAENDE.wald) p.gelaende[feld] = GELAENDE.gras;
+  zeichneWegeEin(p);
+  return g;
+}
+
 export function baue(p: Partie, staat: number, typ: GebaeudeTyp, feld: number): Ergebnis {
   const { grund, pfad } = pruefeBau(p, staat, typ, feld);
   if (grund || !pfad) return { ok: false, grund: grund ?? 'Hier geht es nicht.' };
@@ -258,9 +267,10 @@ export function vollende(p: Partie, g: Gebaeude): void {
 
 /* ---------- Wege ---------- */
 
-/** Ein Feld ist Weg, wenn ein Gebäude ihn braucht. Verlassene Wege verschwinden von selbst. */
-function zeichneWegeEin(p: Partie): void {
+/** Ein Feld ist Weg, wenn ein Gebäude ihn braucht oder eine Landstraße darüberführt. Verlassene Wege verschwinden von selbst. */
+export function zeichneWegeEin(p: Partie): void {
   const weg = new Array<number>(FELDER).fill(0);
+  for (const f of p.strasse) weg[f] = 1;
   for (const g of Object.values(p.gebaeude)) for (const f of g.pfad.slice(1, -1)) weg[f] = 1;
   p.weg = weg;
   for (const g of Object.values(p.gebaeude)) g.ertrag = ertragAuf(p, g.typ, g.feld);

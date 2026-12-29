@@ -4,7 +4,7 @@ import { eintrag, lade, speichere, type Ablage } from '../src/oberflaeche/speich
 import { neuesSpiel, type GebaeudeTyp, type Spiel, type Tempo } from '../src/schnittstelle';
 
 let spiel: Spiel;
-beforeEach(() => { spiel = neuesSpiel(7); });
+beforeEach(() => { spiel = neuesSpiel(7, undefined, 'europa'); });
 
 const bild = 1 / 60;
 const laufe = (s: Spiel, sekunden: number): void => { for (let i = 0; i < sekunden / bild; i++) s.vergehe(bild); };
@@ -23,7 +23,7 @@ describe('Zeit', () => {
   it('endet bei jedem Tempo nach gleicher Spielzeit im gleichen Stand', () => {
     const feld = platz('holzfaeller');
     const staende = ([1, 2, 4] as Tempo[]).map(tempo => {
-      const s = neuesSpiel(7);
+      const s = neuesSpiel(7, undefined, 'europa');
       s.befehl({ art: 'bauen', typ: 'holzfaeller', feld });
       s.befehl({ art: 'tempo', tempo });
       // 0,125 s je Bild lässt sich genau darstellen, damit zählt hier nur das Tempo.
@@ -138,7 +138,7 @@ describe('Speichern und Laden', () => {
   it('stellt dieselbe Lage wieder her und startet pausiert', () => {
     baue('holzfaeller');
     laufe(spiel, 20);
-    const a = ablage(), neu = neuesSpiel(99);
+    const a = ablage(), neu = neuesSpiel(99, undefined, 'europa');
     expect(speichere('1', spiel, a)).toBeNull();
     expect(eintrag('1', a)).toMatchObject({ startwert: 7, spieldatum: 'Februar 1950' });
     expect(lade('1', neu, a)).toEqual({ ok: true });

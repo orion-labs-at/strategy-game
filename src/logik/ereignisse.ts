@@ -1,30 +1,66 @@
-import { EREIGNISLISTE, EREIGNISREGEL, ereigniswerte, type Ereignisart, type Folgen, type Wahl } from '../werte/ereignisse';
+import { EREIGNISLISTE, EREIGNISREGEL as R, ereigniswerte, type Ereignisart, type Folgen, type Lagewert, type Wahl } from '../werte/ereignisse';
+import { FIGURENLISTE, figurwerte, type Figur } from '../werte/figuren';
 import { GRUPPENLISTE } from '../werte/politik';
 import { GRUNDPREIS } from '../werte/handel';
-import type { Mengen } from '../werte/waren';
-import { aendereBeziehung, vertraegeVon, weltstaaten } from './handel';
+import { fuelle, imBezirk } from '../werte/themen';
+import type { Mengen, Ware } from '../werte/waren';
+import { REGIONEN } from '../werte/welt';
+import { notiere } from './chronik';
+import { aendereBeziehung, weltstaaten } from './handel';
 import { gibAus } from './haushalt';
-import { anzahl, eintraege, monat } from './kennzahlen';
+import { eintraege, monat } from './kennzahlen';
+import { lagewerte, ortsbezirk } from './lagewerte';
 import { melde } from './meldungen';
 import { druckeEntscheidung } from './presse';
 import { fehltDafuer, regionenVon } from './regionen';
 import { landesanteil, stoss } from './stimmung';
-import type { Ergebnis, Partie, Staat } from './typen';
-import { zufall } from './zufall';
+import { STAEDTE } from './szenario';
+import type { Erlebnis, Ergebnis, Partie, Staat, Vorfall } from './typen';
+import { waehleAus, wuerfel } from './zufall';
 
-function trifftZu(p: Partie, s: Staat, art: Ereignisart): boolean {
-  switch (ereigniswerte(art).wenn) {
-    case 'industrie': return anzahl(p, s.nr, 'stahlwerk') + anzahl(p, s.nr, 'fabrik') >= 2;
-    case 'mine': return anzahl(p, s.nr, 'erzmine') > 0;
-    case 'hafen': return regionenVon(p, s.nr).some(i => p.regionen[i].hafen);
-    case 'reich': return s.geld > 250;
-    case 'arm': return s.geld < 60;
-    case 'unruhig': return s.politik.zustimmung < 46;
-    case 'handel': return s.vormonat.handel !== 0 || vertraegeVon(p, s.nr).length > 0;
-    case 'gross': return s.einwohner > 80;
-    default: return true;
-  }
+/* ---------- Reifen ---------- */
+
+/** Was eine Figur von dir hält: Summe aus dem, was sie sich gemerkt hat */
+export const gunst = (s: Staat, f: Figur): number => (s.gedaechtnis[f] ?? []).reduce((n, e) => n + (ereigniswerte(e.art).wahlen[e.wahl]?.gunst ?? 0), 0);
+
+/** So viel reift ein Ereignis in diesem Monat. Unter 0 verliert es, weil seine Ursache fehlt. `weil` nennt die stärksten Gründe zuerst. */
+export function reifung(p: Partie, s: Staat, art: Ereignisart, lage = lagewerte(p, s)): { zuwachs: number; weil: Lagewert[] } {
+  const w = ereigniswerte(art), { reift } = w;
+  if (!reift) return { zuwachs: 0, weil: [] };
+  if (eintraegeVon(reift.braucht ?? {}).some(([k, ab]) => lage[k] < ab)) return { zuwachs: -R.schwund, weil: [] };
+  const teile = eintraegeVon(reift.durch).map(([k, mal]): [Lagewert, number] => [k, lage[k] * mal]).filter(([, n]) => n > 0.5).sort((a, b) => b[1] - a[1]);
+  const mal = w.figur ? 1 + Math.max(0, -gunst(s, w.figur)) * R.groll : 1;
+  return { zuwachs: (reift.grund + teile.reduce((n, [, x]) => n + x, 0)) * mal, weil: teile.slice(0, 2).map(([k]) => k) };
 }
+const eintraegeVon = (x: Partial<Record<Lagewert, number>>): [Lagewert, number][] => Object.entries(x) as [Lagewert, number][];
+
+/** Kann dieses Ereignis im Monat `da` passieren? */
+function passt(p: Partie, art: Ereignisart, da: number): boolean {
+  const w = ereigniswerte(art);
+  return w.umfang === p.umfang && da >= (w.ab ?? 0) && (!w.monate || w.monate.includes(da % 12));
+}
+
+/** Eine Zeile am Kopf des Briefs: Stadt im Bezirk, in `europa` eine echte Region des Landes */
+function ortVon(p: Partie, s: Staat, art: Ereignisart, bezirk: number): string {
+  const w = ereigniswerte(art), m = monat(p), ort = w.absender?.ort ?? (w.figur && figurwerte(w.figur).ort);
+  if (ort) return ort;
+  if (p.umfang === 'land') return stadtIn(p, bezirk, EREIGNISLISTE.indexOf(art));
+  const eigene = regionenVon(p, s.nr);
+  return eigene.length ? REGIONEN[waehleAus(eigene, p.startwert, m, s.nr)].name : s.bezirke[0].name;
+}
+/** Eine der Städte im Bezirk, bei gleichem Wurf immer dieselbe */
+export function stadtIn(p: Partie, bezirk: number, wurf: number): string {
+  const da = STAEDTE.filter(x => bezirk < 0 ? x.sitz : p.bezirk[x.feld] === bezirk);
+  return da.length ? waehleAus(da, p.startwert, wurf, 5).name : '';
+}
+
+/** Texte mit Ort und Stadt gefüllt */
+export function vorfalltext(p: Partie, s: Staat, v: Vorfall, text: string): string {
+  const name = s.bezirke[v.bezirk]?.name;
+  return fuelle(text, { bezirk: name ?? 'Das Land', im: name ? imBezirk(name) : 'im ganzen Land', stadt: p.umfang === 'land' ? stadtIn(p, v.bezirk, EREIGNISLISTE.indexOf(v.art)) : v.ort });
+}
+
+/* ---------- Antworten ---------- */
 
 /** Was eine Wahl kostet, als Menge und Geld. Gutschriften zählen nicht. */
 function preis(f: Folgen): { kosten: Mengen; geld: number } {
@@ -36,60 +72,121 @@ export function wahlProblem(s: Staat, wahl: Wahl): string | null {
   return fehltDafuer(s, kosten, geld);
 }
 
-function wirke(p: Partie, s: Staat, f: Folgen, titel: string): void {
+function wirke(p: Partie, s: Staat, f: Folgen, titel: string, bezirk: number): void {
+  const m = monat(p);
   if (f.geld) gibAus(s, 'entscheidungen', -f.geld);
-  for (const [w, n] of eintraege(f.vorrat ?? {})) {
+  for (const [w, n] of [...eintraege(f.vorrat ?? {}), ...eintraege(f.verlust ?? {}).map(([w, n]): [Ware, number] => [w, -n])]) {
     const um = Math.max(-s.vorrat[w], n);
     s.vorrat[w] += um;
     if (um > 0) s.buch.zu[w] += um; else s.buch.ab[w] -= um;
   }
   if (f.stimmung) stoss(s, titel, f.stimmung);
+  if (f.hier) stoss(s, titel, f.hier, bezirk < 0 ? undefined : [bezirk]);
+  if (f.suchende) { const b = s.bezirke[Math.max(0, bezirk)]; b.suchende = Math.max(0, b.suchende + f.suchende); }
   s.ansehen += f.ansehen ?? 0;
-  if (f.tempo) s.sonder.push({ mehr: f.tempo.mehr, bis: monat(p) + f.tempo.monate, text: titel });
+  if (f.tempo) s.sonder.push({ mehr: f.tempo.mehr, bis: m + f.tempo.monate, text: titel });
+  if (f.laufend) { const ab = m + (f.laufend.ab ?? 0); s.nachwirkung.push({ text: titel, ab, bis: ab + f.laufend.monate, geld: f.laufend.geld ?? 0, stimmung: { ...f.laufend.stimmung } }); }
+  if (f.danach) s.nachspiel.push({ art: f.danach.art as Ereignisart, ab: m + f.danach.monate, bezirk });
   if (f.beziehung) for (const x of weltstaaten(p)) aendereBeziehung(p, s.nr, x.nr, f.beziehung);
 }
 
 export function entscheide(p: Partie, s: Staat, nr: number): Ergebnis {
   if (!s.ereignis) return { ok: false, grund: 'Es gibt nichts zu entscheiden.' };
-  const w = ereigniswerte(s.ereignis.art), wahl = w.wahlen[nr];
+  const wahl = ereigniswerte(s.ereignis.art).wahlen[nr];
   if (!wahl) return { ok: false, grund: 'Diese Möglichkeit gibt es nicht.' };
   const problem = wahlProblem(s, wahl);
   if (problem) return { ok: false, grund: problem };
-  beende(p, s, wahl);
+  beende(p, s, nr);
   return { ok: true };
 }
 
-function beende(p: Partie, s: Staat, wahl: Wahl): void {
-  const w = ereigniswerte(s.ereignis!.art);
-  s.erlebt.push(s.ereignis!.art);
-  if (s.erlebt.length > 6) s.erlebt.shift();
+function beende(p: Partie, s: Staat, nr: number): void {
+  const { art, bezirk } = s.ereignis!, w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen;
   s.ereignis = null;
-  s.ereignisAb = monat(p) + EREIGNISREGEL.von + Math.floor(zufall(p) * (EREIGNISREGEL.bis - EREIGNISREGEL.von + 1));
-  wirke(p, s, wahl.folgen, w.titel);
-  druckeEntscheidung(p, s, w.titel, wahl.name, wahl.folgen.stimmung ?? {});
+  wirke(p, s, wahl.folgen, w.titel, bezirk);
+  if (w.figur) {
+    const merkt = s.gedaechtnis[w.figur] ??= [];
+    merkt.push({ art, wahl: nr, monat: monat(p) });
+    if (merkt.length > R.gedaechtnis) merkt.shift();
+  }
+  druckeEntscheidung(p, s, w.titel, wahl.name, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1);
+  notiere(p, s, `${w.titel}${/[?!]$/.test(w.titel) ? '' : '.'} Deine Antwort: „${wahl.name}“.`, 'entscheidung', bezirk);
 }
 
-/** Neues Ereignis oder Ablauf der Bedenkzeit */
+/* ---------- Gedächtnis ---------- */
+
+/** Das jüngste Erlebnis einer Figur, das sie heute anspricht. Nachgeschichten beziehen sich auf ihren Anfang. */
+export function erinnerung(s: Staat, art: Ereignisart): string | null {
+  const { figur } = ereigniswerte(art);
+  if (!figur) return null;
+  const alle = s.gedaechtnis[figur] ?? [], anfang = alle.filter(e => ereigniswerte(e.art).wahlen[e.wahl]?.folgen.danach?.art === art), e: Erlebnis | undefined = (anfang.length ? anfang : alle).at(-1), wahl = e && ereigniswerte(e.art).wahlen[e.wahl];
+  if (!wahl?.merk) return null;
+  const f = figurwerte(figur);
+  return (wahl.gunst === 1 ? f.dank : wahl.gunst === -1 ? f.groll : f.neutral).replace('{merk}', wahl.merk);
+}
+/** Alle Figuren, die sich schon etwas gemerkt haben */
+export const bekannte = (s: Staat): Figur[] => FIGURENLISTE.filter(f => s.gedaechtnis[f]?.length);
+
+/* ---------- Monatswechsel ---------- */
+
+/** Lässt alles reifen, kündigt das Nächste an, lässt es eintreten oder die Bedenkzeit ablaufen. */
 export function ereignisMonat(p: Partie, s: Staat): void {
-  const m = monat(p);
+  const m = monat(p), regel = R[p.umfang], lage = lagewerte(p, s);
   s.sonder = s.sonder.filter(x => x.bis > m);
-  if (s.ereignis) {
-    if (m < s.ereignis.bis) return;
+  s.nachwirkung = s.nachwirkung.filter(x => x.bis > m);
+  for (const art of EREIGNISLISTE) {
+    const w = ereigniswerte(art);
+    if (w.umfang !== p.umfang || !w.reift || m + 3 < (w.ab ?? 0) || s.ereignis?.art === art || s.naht?.art === art) continue;
+    const alt = s.reife[art] ?? 0, { zuwachs } = reifung(p, s, art, lage);
+    // Unter 0 zählt es die Monate Ruhe seit dem letzten Mal herunter.
+    s.reife[art] = alt < 0 ? alt + 1 : Math.max(0, alt + zuwachs);
+  }
+  if (s.ereignis && m >= s.ereignis.bis) {
     const w = ereigniswerte(s.ereignis.art);
     melde(p, s.nr, `${w.titel}: Du hast nicht entschieden. Es gilt „${w.wahlen[0].name}“.`, 'warnung');
-    beende(p, s, w.wahlen[0]);
-    return;
+    beende(p, s, 0);
   }
-  if (m < s.ereignisAb) return;
-  const passend = EREIGNISLISTE.filter(e => !s.erlebt.includes(e) && trifftZu(p, s, e));
-  if (!passend.length) return;
-  s.ereignis = { art: passend[Math.floor(zufall(p) * passend.length)], bis: m + EREIGNISREGEL.bedenkzeit };
-  melde(p, s.nr, `${ereigniswerte(s.ereignis.art).titel}. Deine Entscheidung ist gefragt.`, 'warnung');
+  if (s.naht && m >= s.naht.ab && !s.ereignis) {
+    const { ab: _, ...v } = s.naht;
+    s.naht = null;
+    s.ereignis = { ...v, bis: m + regel.bedenkzeit };
+    s.ereignisAb = m + regel.von;
+    melde(p, s.nr, `${ereigniswerte(v.art).titel}. Deine Entscheidung ist gefragt.`, 'warnung');
+  }
+  if (!s.naht) kuendigeAn(p, s, lage);
+}
+
+/** Sucht das reifste Ereignis. Ist zu lange Ruhe, muss es nicht mehr ganz reif sein, wohl aber schon wachsen. */
+function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
+  const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von;
+  const folge = s.nachspiel.find(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb);
+  if (folge) { s.nachspiel = s.nachspiel.filter(x => x !== folge); sageAn(p, s, folge.art, 1, folge.bezirk, []); return; }
+  let best: Ereignisart | null = null, wert = -1e9;
+  for (const art of EREIGNISLISTE) {
+    const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1), reife = s.reife[art] ?? 0;
+    if (!w.reift || reife <= 0 || da < s.ereignisAb || !passt(p, art, da)) continue;
+    if (reife < R.reif && (m + 1 < spaetestens || da > m + 1)) continue;
+    // Was erst nach der Frist da wäre, kommt nur, wenn sonst gar nichts ansteht.
+    const n = reife + wuerfel(p.startwert, EREIGNISLISTE.indexOf(art), s.nr, Math.floor(m / 12)) * R.gleichstand - (da > spaetestens ? 1e6 : 0);
+    if (n > wert) { wert = n; best = art; }
+  }
+  if (!best) return;
+  const w = ereigniswerte(best);
+  sageAn(p, s, best, w.vorlauf ?? 1, w.wo === -1 ? -1 : ortsbezirk(p, s, w.wo, wuerfel(p.startwert, m, 3)), reifung(p, s, best, lage).weil);
+  for (const [art, n] of Object.entries(s.reife) as [Ereignisart, number][]) if (n > 0) s.reife[art] = n * R.bremse;
+  s.reife[best] = w.einmal ? -1e9 : -R.ruhe;
+}
+
+function sageAn(p: Partie, s: Staat, art: Ereignisart, vorlauf: number, bezirk: number, weil: Lagewert[]): void {
+  const m = monat(p), v: Vorfall = { art, bezirk, ort: ortVon(p, s, art, bezirk), weil };
+  s.naht = { ...v, ab: m + vorlauf };
+  melde(p, s.nr, vorfalltext(p, s, v, ereigniswerte(art).anzeichen), 'info');
 }
 
 /** Wie gut eine Wahl für einen Bot aussieht. Leere Kassen und schlechte Stimmung verschieben das Gewicht. */
 export function wahlwert(s: Staat, wahl: Wahl, reserve: number): number {
-  const f = wahl.folgen, knapp = s.geld < reserve * 20 ? 1.6 : 0.7, unmut = s.politik.zustimmung < 48 ? 5 : 2.4;
-  return (f.geld ?? 0) * knapp / 10 + eintraege(f.vorrat ?? {}).reduce((n, [w, m]) => n + m * GRUNDPREIS[w] / 10, 0)
-    + GRUPPENLISTE.reduce((n, g) => n + (f.stimmung?.[g] ?? 0) * landesanteil(s, g), 0) * unmut + (f.ansehen ?? 0) * 0.9 + (f.tempo ? f.tempo.mehr * f.tempo.monate * 9 : 0) + (f.beziehung ?? 0) * 0.5;
+  const f = wahl.folgen, knapp = s.geld < reserve * 20 ? 1.6 : 0.7, unmut = s.politik.zustimmung < 48 ? 5 : 2.4, l = f.laufend;
+  const laune = (x: Folgen['stimmung'], mal: number) => GRUPPENLISTE.reduce((n, g) => n + (x?.[g] ?? 0) * landesanteil(s, g), 0) * unmut * mal;
+  return ((f.geld ?? 0) + (l?.geld ?? 0) * (l?.monate ?? 0)) * knapp / 10 + eintraege(f.vorrat ?? {}).reduce((n, [w, m]) => n + m * GRUNDPREIS[w] / 10, 0) - eintraege(f.verlust ?? {}).reduce((n, [w, m]) => n + m * GRUNDPREIS[w] / 10, 0)
+    + laune(f.stimmung, 1) + laune(f.hier, 1 / s.bezirke.length) + laune(l?.stimmung, 0.7) + (f.ansehen ?? 0) * 0.9 + (f.tempo ? f.tempo.mehr * f.tempo.monate * 9 : 0) + (f.beziehung ?? 0) * 0.5 - (f.suchende ?? 0) * 0.2;
 }

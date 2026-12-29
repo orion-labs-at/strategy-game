@@ -1,15 +1,18 @@
 import {
-  ACESFilmicToneMapping, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
-  SRGBColorSpace, Vector2, WebGLRenderer,
+  AdditiveBlending, Color, CustomToneMapping, DirectionalLight, DoubleSide, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
+  ShaderMaterial, SRGBColorSpace, Vector2, WebGLRenderer,
 } from 'three';
 import type { Bauprobe, GebaeudeTyp, Karte, Uebersicht } from '../schnittstelle';
 import { Bauten } from './bauten';
 import { Boden, type Marke } from './boden';
 import { Kamera } from './kamera';
+import type { Bauart } from './gebaeudemodelle';
 import { Leben } from './leben';
+import { stimmeFarbenAb, Tageslauf, type Tagesstand } from './licht';
 import { Natur } from './natur';
 import { Relief } from './relief';
 import { Schilder } from './schilder';
+import { Verkehr } from './verkehr';
 
 export interface Auftrag {
   karte: Karte;
@@ -26,9 +29,14 @@ export interface Auftrag {
   plaetze: readonly number[];
   /** Vom Berater empfohlenes Feld oder -1 */
   empfohlen: number;
+  /** Kartenebene über dem Land. `stimmung` färbt die Bezirke von Rot über Gelb nach Grün. */
+  ebene?: 'stimmung' | null;
+  /** false lässt es immer Tag sein. Ohne Angabe wechseln Tag und Nacht, außer das System wünscht wenig Bewegung. */
+  tagnacht?: boolean;
 }
 
 const HELLGRUEN = 0xb7e07a, GELB = 0xf2ca55, ROT = 0xe0533f, WEISS = 0xfff6dc, BLAU = 0x7cc0ee, BRAUN = 0xd9a35c;
+const TAGLICHT = new Color('#ffedcb'), MONDLICHT = new Color('#8fa9dc'), GLUT = new Color('#ff9f58'), HIMMEL = new Color('#d8e6ea'), NACHTHIMMEL = new Color('#5a74ad'), ERDLICHT = new Color('#8a7a56'), NACHTERDE = new Color('#3a4058'), FARBE = new Color();
 
 /** Baut die 3D-Szene auf und zeichnet sie. Liest den Spielstand nur über die Schnittstelle. */
 export class Buehne {
@@ -43,6 +51,17 @@ export class Buehne {
   private bauten!: Bauten;
   private leben!: Leben;
   private schilder!: Schilder;
+  private verkehr!: Verkehr;
+  /** Tageszeit, für Bilder auch von außen stellbar */
+  readonly tag = new Tageslauf();
+  private readonly ruhig = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  /** Weiche Lichtkreise am Boden um helle Häuser, nur nachts */
+  private inseln: InstancedMesh | null = null;
+  private readonly inselstoff = new ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending, side: DoubleSide, uniforms: { uNacht: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; varying float vStark; void main() { vUv = uv * 2.0 - 1.0; vStark = instanceMatrix[1].y; vec4 p = instanceMatrix * vec4(position.x, 0.0, position.y, 1.0); gl_Position = projectionMatrix * viewMatrix * vec4(p.xyz, 1.0); }',
+    fragmentShader: 'varying vec2 vUv; varying float vStark; uniform float uNacht; void main() { float d = max(0.0, 1.0 - length(vUv)); gl_FragColor = vec4(vec3(1.0, 0.56, 0.2) * d * d * vStark * uNacht * 0.2, 1.0); }',
+  });
   private gelaende: readonly number[] | null = null;
   private kartenstand = -1;
   private dichte = Math.min(2, window.devicePixelRatio || 1);
@@ -50,13 +69,13 @@ export class Buehne {
   private bilder = 0;
 
   constructor(leinwand: HTMLCanvasElement, private readonly ebene: HTMLCanvasElement, karte: Karte) {
+    stimmeFarbenAb();
     this.maler = new WebGLRenderer({ canvas: leinwand, antialias: true, powerPreference: 'high-performance' });
     this.maler.outputColorSpace = SRGBColorSpace;
-    this.maler.toneMapping = ACESFilmicToneMapping;
-    this.maler.toneMappingExposure = 1.02;
+    this.maler.toneMapping = CustomToneMapping;
+    this.maler.toneMappingExposure = 1.12;
     this.maler.shadowMap.enabled = true;
     this.maler.shadowMap.type = PCFShadowMap;
-    this.maler.localClippingEnabled = true;
     this.kamera = new Kamera(karte.breite);
     this.szene.background = new Color('#22312f');
     this.sonne.castShadow = true;
@@ -72,7 +91,7 @@ export class Buehne {
 
   /** Neue oder geladene Partie: Landschaft von Grund auf neu bauen. */
   private baueWelt(karte: Karte, farbe: string): void {
-    if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe]) {
+    if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe]) {
       this.szene.remove(g);
       g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); });
     }
@@ -80,11 +99,12 @@ export class Buehne {
     this.kartenstand = -1;
     this.relief = new Relief(karte);
     this.boden = new Boden(karte, this.relief, this.maler);
-    this.natur = new Natur(this.relief);
+    this.natur = new Natur(this.relief, this.boden.ebene);
     this.bauten = new Bauten(this.relief, farbe);
     this.leben = new Leben(this.relief, farbe);
+    this.verkehr = new Verkehr(this.relief, this.bauten.licht);
     this.schilder = new Schilder(this.ebene, this.kamera, this.bauten, this.leben);
-    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe);
+    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe);
   }
 
   /** Für Messungen beim Entwickeln */
@@ -97,31 +117,65 @@ export class Buehne {
     if (karte.stand !== this.kartenstand) {
       this.kartenstand = karte.stand;
       this.relief.setzeBruecken(karte);
-      this.natur.stelle(karte);
-      this.boden.male(karte, lage.gebaeude, nr, farbe);
+      this.natur.stelle(karte, nr);
+      this.verkehr.verlege(karte);
+      this.boden.male(karte, lage.gebaeude, nr, farbe, this.verkehr.gleise);
     }
     // Jahreszeit: Januar ist Monat 0
     const m = (lage.zeit.monat % 12) + lage.zeit.anteil, naehe = (mitte: number, breite: number) => { const d = Math.min(Math.abs(m - mitte), 12 - Math.abs(m - mitte)); return Math.max(0, Math.min(1, (breite - d) / 1.4 + 0.5)); };
     const winter = naehe(0.4, 1.7), herbst = naehe(9.6, 1.5);
     this.boden.zeit(a.uhr, winter * 0.85, herbst * 0.8);
     this.natur.zeit(a.uhr, herbst, winter);
-    this.sonne.color.set('#fff0d2').lerp(new Color('#dfe9f5'), winter * 0.6).lerp(new Color('#ffdcae'), herbst * 0.5);
-    this.bauten.gleicheAb(lage.gebaeude, karte, a.spielsekunden, a.uhr);
-    this.leben.zeichne(lage.traeger, this.bauten.schlote(lage.gebaeude), a.spielsekunden, winter, this.demo(lage), a.uhr);
+    const stimmung = a.ebene === 'stimmung', tag = this.tag.weiter(a.sekunden, a.spielsekunden > 0, a.tagnacht !== false && !this.ruhig?.matches && !stimmung);
+    this.faerbe(tag, winter, herbst);
+    this.boden.zeigeStimmung(stimmung, lage.staat.bezirke, this.ruhig?.matches ? 1 : a.sekunden);
+    this.bauten.licht.uGross.value = 1 + 0.75 * Math.max(0, this.kamera.weite - 0.4);
+    this.bauten.gleicheAb(lage, karte, a.spielsekunden, a.uhr);
+    this.verkehr.zeichne(lage, a.spielsekunden);
+    this.leben.beobachte(lage.gebaeude);
+    this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, this.demo(lage, karte), a.uhr, tag.nacht);
+    this.leuchte(tag.nacht);
 
     const n = karte.breite, geht = !a.probe?.grund;
-    this.bauten.zeigeVorschau(a.bauTyp && a.schwebt >= 0 ? a.bauTyp : null, a.schwebt % n, Math.floor(a.schwebt / n), a.probe?.pfad ?? null, geht, n);
+    this.bauten.zeigeVorschau(a.bauTyp && a.schwebt >= 0 ? a.bauTyp : null, a.schwebt % n, Math.floor(a.schwebt / n), a.probe?.pfad ?? null, geht, karte);
     this.boden.markiere(this.marken(a), !!a.bauTyp);
-    this.beleuchte();
+    this.beleuchte(tag);
     this.maler.render(this.szene, this.kamera.auge);
-    this.schilder.zeichne(lage, g => this.relief.hoehe(g.x, g.y), a.auswahl, a.sekunden);
+    this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), a.auswahl, a.sekunden, stimmung);
     if (a.empfohlen >= 0) this.schilder.hierhin(a.empfohlen % n, Math.floor(a.empfohlen / n), a.uhr);
   }
 
+  /** Farben von Sonne, Mond und Himmel. Auch nachts bleibt alles gut zu erkennen. */
+  private faerbe({ nacht, glut }: Tagesstand, winter: number, herbst: number): void {
+    this.sonne.color.copy(TAGLICHT).lerp(FARBE.set('#dfe9f5'), winter * 0.6).lerp(FARBE.set('#ffdcae'), herbst * 0.5).lerp(GLUT, glut * 0.55).lerp(MONDLICHT, nacht);
+    this.sonne.intensity = 3.2 - glut * 0.5 - nacht * 2.0;
+    this.himmel.color.copy(HIMMEL).lerp(FARBE.set('#f0c9a8'), glut * 0.35).lerp(NACHTHIMMEL, nacht);
+    this.himmel.groundColor.copy(ERDLICHT).lerp(NACHTERDE, nacht);
+    this.himmel.intensity = 1.65 - nacht * 0.45;
+    this.bauten.licht.uNacht.value = this.inselstoff.uniforms.uNacht.value = nacht;
+    this.boden.dunkle(nacht);
+  }
+
+  private leuchte(nacht: number): void {
+    if (this.inseln) this.inseln.visible = nacht > 0.02;
+    if (nacht <= 0.02) return;
+    const orte = this.bauten.lichter();
+    if (!this.inseln || this.inseln.instanceMatrix.count < orte.length) {
+      if (this.inseln) { this.szene.remove(this.inseln); this.inseln.dispose(); }
+      this.inseln = new InstancedMesh(new PlaneGeometry(1, 1), this.inselstoff, orte.length + 64);
+      this.inseln.frustumCulled = false;
+      this.inseln.renderOrder = 5;
+      this.szene.add(this.inseln);
+    }
+    orte.forEach((o, i) => this.inseln!.setMatrixAt(i, INSEL.makeScale(3.2, o.staerke, 3.2).setPosition(o.x, o.y + 0.12, o.z)));
+    this.inseln.count = orte.length;
+    this.inseln.instanceMatrix.needsUpdate = true;
+  }
+
   /** Je tiefer die Zustimmung, desto mehr Leute stehen vor dem Regierungssitz. */
-  private demo(lage: Uebersicht): { x: number; y: number; zahl: number } {
+  private demo(lage: Uebersicht, karte: Karte): { x: number; y: number; zahl: number; winkel: number } {
     const sitz = lage.gebaeude.find(g => g.typ === 'sitz');
-    return sitz ? { x: sitz.x, y: sitz.y, zahl: Math.round(Math.max(0, Math.min(26, (44 - lage.staat.zustimmung) * 1.3 + (lage.staat.unruhe ? 6 : 0)))) } : { x: 0, y: 0, zahl: 0 };
+    return sitz ? { x: sitz.x, y: sitz.y, winkel: karte.staedte.length ? 0 : Math.PI / 4, zahl: Math.round(Math.max(0, Math.min(26, (44 - lage.staat.zustimmung) * 1.3 + (lage.staat.unruhe ? 6 : 0)))) } : { x: 0, y: 0, zahl: 0, winkel: 0 };
   }
 
   private marken(a: Auftrag): Marke[] {
@@ -143,11 +197,13 @@ export class Buehne {
   }
 
   /** Das Schattenbild folgt der Kamera, damit Schatten nah wie fern scharf genug sind. */
-  private beleuchte(): void {
+  private beleuchte({ stand, nacht }: Tagesstand): void {
     const k = this.kamera, halb = Math.min(46, Math.max(9, k.entfernung * 0.5)), s = this.sonne, c = s.shadow.camera, raster = (halb * 2) / 1024;
     const x = Math.round(k.x / raster) * raster, y = Math.round(k.y / raster) * raster;
     s.target.position.set(x, 0, y);
-    s.position.set(x - 34, 52, y + 10);
+    // Die Sonne wandert langsam von links nach rechts. In Schritten, damit Schatten nicht ständig flimmern.
+    const w = Math.round((-0.28 + stand * 0.5 * (1 - nacht)) * 160) / 160 - Math.PI / 2 + 0.55;
+    s.position.set(x + Math.sin(w) * 36, 52 - Math.abs(stand) * 10 * (1 - nacht), y + Math.cos(w) * 36);
     if (c.right !== halb) { c.left = c.bottom = -halb; c.right = c.top = halb; c.near = 5; c.far = 130; c.updateProjectionMatrix(); }
   }
 
@@ -184,7 +240,7 @@ export class Buehne {
     if (!baut) {
       let nah = boden + 0.3, treffer = -1;
       for (const g of lage.gebaeude) {
-        const fuss = this.relief.hoehe(g.x, g.y), h = fuss + (g.bau ? 0.6 : Math.min(1, this.bauten.hoehe(g.typ)));
+        const fuss = this.relief.hoehe(g.x, g.y), h = fuss + (g.bau ? 0.6 : Math.min(1, this.bauten.hoehe(g)));
         let von = 0, bis = nah;
         for (const [ur, ri, a, b] of [[o.x, r.x, g.x - 0.45, g.x + 0.45], [o.y, r.y, fuss, h], [o.z, r.z, g.y - 0.45, g.y + 0.45]]) {
           const t1 = (a - ur) / ri, t2 = (b - ur) / ri;
@@ -199,38 +255,48 @@ export class Buehne {
   }
 }
 
-const GROESSE = new Vector2();
+const GROESSE = new Vector2(), INSEL = new Matrix4();
 
-/** Kleine Bilder der 3D-Modelle fürs Baumenü. Werden einmal beim Start aufgenommen. */
-export function fotografiere(typen: readonly GebaeudeTyp[], farbe: string, breite: number, hoehe: number): Map<GebaeudeTyp, HTMLCanvasElement> {
-  const maler = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), szene = new Scene(), bilder = new Map<GebaeudeTyp, HTMLCanvasElement>();
+/** Name eines Bildes: der Typ, bei Wohnhäusern der höheren Stufen mit Zahl, etwa `wohnhaus:3` */
+export type Bildname = GebaeudeTyp | `wohnhaus:${number}`;
+/** Lässt sich wie eine Karte nach Typen lesen und kennt dazu die Bilder der Wohnstufen. */
+export type Bilder = Map<GebaeudeTyp, HTMLCanvasElement> & { get(name: Bildname): HTMLCanvasElement | undefined };
+const BILDART: Partial<Record<GebaeudeTyp, Bauart>> = { sitz: { stufe: 1, variante: 1 }, ruine: { stufe: 1, variante: 2 } };
+
+/** Kleine Bilder der 3D-Modelle fürs Baumenü. Werden einmal beim Start aufgenommen. Zu `wohnhaus` gibt es auch die Bilder der Stufen 2 und 3. */
+export function fotografiere(typen: readonly GebaeudeTyp[], farbe: string, breite: number, hoehe: number): Bilder {
+  stimmeFarbenAb();
+  const maler = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), szene = new Scene(), bilder = new Map<Bildname, HTMLCanvasElement>();
   maler.setSize(breite, hoehe);
   maler.outputColorSpace = SRGBColorSpace;
-  maler.toneMapping = ACESFilmicToneMapping;
+  maler.toneMapping = CustomToneMapping;
+  maler.toneMappingExposure = 1.08;
   maler.shadowMap.enabled = true;
-  const sonne = new DirectionalLight('#fff0d2', 3.4);
+  const sonne = new DirectionalLight(TAGLICHT, 3.4);
   sonne.position.set(-3, 5, 2);
   sonne.castShadow = true;
   Object.assign(sonne.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: 1, far: 12 });
   sonne.shadow.bias = -0.002;
   szene.add(sonne, new HemisphereLight('#dcebf2', '#8a7c58', 1.7));
   const bauten = new Bauten({ hoehe: () => 0 } as unknown as Relief, farbe), kamera = new PerspectiveCamera(20, breite / hoehe, 0.5, 20);
-  for (const typ of typen) {
-    const form = bauten.form(typ), haus = new Mesh(form.netz, bauten.stoff), h = Math.min(1.15, form.hoehe);
+  const liste: [Bildname, GebaeudeTyp, Bauart][] = typen.map(t => [t, t, BILDART[t] ?? { stufe: 1, variante: 0 }]);
+  if (typen.includes('wohnhaus')) liste.push(['wohnhaus:2', 'wohnhaus', { stufe: 2, variante: 0 }], ['wohnhaus:3', 'wohnhaus', { stufe: 3, variante: 0 }]);
+  for (const [name, typ, art] of liste) {
+    const form = bauten.form(typ, art), haus = new Mesh(form.netz, bauten.stoff), h = Math.min(1.7, form.hoehe);
     haus.castShadow = haus.receiveShadow = true;
     const teile = form.teile.map(t => { const m = new Mesh(t.netz, bauten.stoff); m.position.set(...t.ort); m.castShadow = true; return m; });
     szene.add(haus, ...teile);
     kamera.position.set(2.05, 1.95 + h * 0.3, 2.55);
-    kamera.position.multiplyScalar(0.86 + h * 0.24);
-    kamera.lookAt(0, h * 0.4 - 0.03, 0);
+    kamera.position.multiplyScalar(0.8 + h * 0.36);
+    kamera.lookAt(0, h * 0.44 - 0.04, 0);
     maler.render(szene, kamera);
     const l = document.createElement('canvas');
     l.width = breite; l.height = hoehe;
     l.getContext('2d')!.drawImage(maler.domElement, 0, 0);
-    bilder.set(typ, l);
+    bilder.set(name, l);
     szene.remove(haus, ...teile);
   }
   maler.dispose();
   maler.forceContextLoss();
-  return bilder;
+  return bilder as unknown as Bilder;
 }

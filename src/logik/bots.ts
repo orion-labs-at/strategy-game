@@ -4,7 +4,7 @@ import { VERTRAG } from '../werte/handel';
 import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, WAHL } from '../werte/politik';
 import { STEUERLISTE, STEUERREGEL, steuerwerte, type Steuer } from '../werte/steuern';
 import { WAREN, WARENLISTE, type Ware } from '../werte/waren';
-import { ZIELE } from '../werte/ziele';
+import { ZIELE, type Zielart } from '../werte/ziele';
 import { bilanz } from './bilanz';
 import { wahlProblem, wahlwert } from './ereignisse';
 import { beziehung, bewerteVertrag, vertraegeVon, vertragProblem, vertragsfluss, weltstaaten } from './handel';
@@ -72,8 +72,8 @@ function zielhilfe(s: Staat, a: Aktion): number {
 }
 
 function waehleStaatsziel(p: Partie, s: Staat, tue: Tue): void {
-  const c = charakterVon(s), neigung = { schienen: c.bahn, strassen: c.strasse, schulen: c.schule, licht: c.kraftwerk * 0.8, export: c.hafen, aufstieg: 1.1, gueter: 1, volk: 0.9 };
-  const wahl = zielauswahl(p, s).sort((a, b) => neigung[b] - neigung[a])[0];
+  const c = charakterVon(s), neigung: Partial<Record<Zielart, number>> = { schienen: c.bahn, strassen: c.strasse, schulen: c.schule, licht: c.kraftwerk * 0.8, export: c.hafen, aufstieg: 1.1, gueter: 1, volk: 0.9 };
+  const wahl = zielauswahl(p, s).sort((a, b) => (neigung[b] ?? 0) - (neigung[a] ?? 0))[0];
   if (wahl && tue({ art: 'staatsziel', was: wahl }).ok) merke(p, s, `Neues Staatsziel: ${ZIELE[wahl].titel}.`);
 }
 

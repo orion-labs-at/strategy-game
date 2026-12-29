@@ -1,7 +1,9 @@
 import { MathUtils, PerspectiveCamera, Plane, Ray, Vector3 } from 'three';
 
-export const ENTFERNUNG = { min: 11, max: 105, start: 27 };
+export const ENTFERNUNG = { min: 11, max: 124, start: 27 };
 const BLICKWINKEL = 26;
+/** Fast genau nach Norden, ein wenig schräg, damit Häuser zwei Seiten zeigen */
+const NORDEN = 0.32;
 /** Höhe der gedachten Ebene, an der die Maus die Karte greift */
 const GREIFHOEHE = 0.3;
 
@@ -20,6 +22,8 @@ export class Kamera {
   drehung = Math.PI / 4;
   breite = 1;
   hoehe = 1;
+  /** Drehung der Grundstellung. Von ihr aus dreht die Kamera in Achteln. */
+  grund = Math.PI / 4;
   private ziel = { entfernung: ENTFERNUNG.start, drehung: Math.PI / 4 };
   private sprung: Punkt | null = null;
   /** Kartenpunkt, der beim Zoomen unter dem Mauszeiger bleibt */
@@ -39,12 +43,15 @@ export class Kamera {
 
   /** 0 ganz nah, 1 ganz weit weg */
   get weite(): number {
-    return Math.log(this.entfernung / ENTFERNUNG.min) / Math.log(ENTFERNUNG.max / ENTFERNUNG.min);
+    return Math.max(0, Math.log(this.entfernung / ENTFERNUNG.min) / Math.log(ENTFERNUNG.max / ENTFERNUNG.min));
   }
 
+  /** Blickrichtung im Bild. In `land` dreht sich die leichte Schräge beim Herauszoomen heraus, das ganze Land liegt dann gerade. */
+  get winkel(): number { return this.grund === NORDEN ? this.drehung - NORDEN * MathUtils.smoothstep(this.weite, 0.35, 0.85) : this.drehung; }
+
   private stelle(): void {
-    const neigung = MathUtils.degToRad(MathUtils.lerp(33, 66, this.weite ** 1.25)), waagrecht = Math.cos(neigung) * this.entfernung;
-    this.auge.position.set(this.x + Math.sin(this.drehung) * waagrecht, Math.sin(neigung) * this.entfernung, this.y + Math.cos(this.drehung) * waagrecht);
+    const neigung = MathUtils.degToRad(MathUtils.lerp(33, 66, this.weite ** 1.25)), waagrecht = Math.cos(neigung) * this.entfernung, w = this.winkel;
+    this.auge.position.set(this.x + Math.sin(w) * waagrecht, Math.sin(neigung) * this.entfernung, this.y + Math.cos(w) * waagrecht);
     this.auge.lookAt(this.x, GREIFHOEHE, this.y);
     this.auge.updateMatrixWorld();
     this.auge.matrixWorldInverse.copy(this.auge.matrixWorld).invert();
@@ -83,7 +90,7 @@ export class Kamera {
 
   /** Verschiebt in Bildrichtung: rechts und unten sind positiv, Maß in Bildpunkten. */
   schiebe(dx: number, dy: number): void {
-    const s = Math.sin(this.drehung), c = Math.cos(this.drehung), m = this.massstab;
+    const s = Math.sin(this.winkel), c = Math.cos(this.winkel), m = this.massstab;
     this.halte();
     this.setze(this.x + (dx * c + dy * 1.3 * s) / m, this.y + (-dx * s + dy * 1.3 * c) / m);
   }
@@ -95,16 +102,24 @@ export class Kamera {
   }
 
   /** Dreht in Achtelschritten, 1 nach rechts, -1 nach links. */
-  drehe(schritte: number): void { this.ziel.drehung = (Math.round(this.ziel.drehung / (Math.PI / 4)) + schritte) * Math.PI / 4; this.anker = null; }
+  drehe(schritte: number): void { this.ziel.drehung = this.grund + (Math.round((this.ziel.drehung - this.grund) / (Math.PI / 4)) + schritte) * Math.PI / 4; this.anker = null; }
 
   /** Langsame Kreisfahrt hinter dem Startbildschirm */
   kreise(sekunden: number): void { this.drehung = this.ziel.drehung = this.drehung + sekunden * 0.035; this.stelle(); }
 
-  /** Grundstellung: Küste unten, gewohnte Entfernung */
-  richteAus(): void {
+  /** Grundstellung: gewohnte Entfernung, in `europa` schräg über Eck, in `land` liegt Norden oben. */
+  richteAus(land = false): void {
     this.anker = null;
-    this.drehung = this.ziel.drehung = Math.PI / 4;
+    this.grund = land ? NORDEN : Math.PI / 4;
+    this.drehung = this.ziel.drehung = this.grund;
     this.entfernung = this.ziel.entfernung = ENTFERNUNG.start;
+  }
+
+  /** Erster Blick auf eine neue Partie. In `land` liegen Bonn, Köln und die Ruhr im Bild, etwas nördlich vom Regierungssitz. */
+  beginne(sitz: Punkt, land: boolean): void {
+    this.richteAus(land);
+    if (land) this.entfernung = this.ziel.entfernung = ENTFERNUNG.start * 1.06;
+    this.springeZu(sitz.x + (land ? 0.6 : 0), sitz.y - (land ? 2.6 : 0), true);
   }
 
   springeZu(x: number, y: number, sofort = false): void {

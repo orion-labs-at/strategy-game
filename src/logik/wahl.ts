@@ -14,11 +14,11 @@ const nein = (grund: string): Ergebnis => ({ ok: false, grund });
 
 /* ---------- Wahlkampf ---------- */
 
-export interface Umfrage { /** Monate bis zur Wahl */ in: number; anteil: number; noetig: number; bezirke: number[]; /** Nummer des Bezirks, in dem am wenigsten für dich stimmen */ schwach: number }
+export interface Umfrage { /** Monate bis zur Wahl */ in: number; anteil: number; noetig: number; bezirke: number[]; /** Nummer des Bezirks, in dem am wenigsten für dich stimmen */ schwach: number; /** Je Gruppe die zwei stärksten Gründe mit ihrer Wirkung in Punkten */ gruende: Record<Gruppe, Grund[]> }
 /** Umfrage je Bezirk. Es gibt sie nur im Wahlkampf, sonst null. */
 export function umfrage(p: Partie, staat: number): Umfrage | null {
   const s = p.staaten[staat], rest = s.politik.wahl - monat(p), bezirke = s.bezirke.map(b => b.zustimmung);
-  return rest > WAHL.wahlkampf ? null : { in: Math.max(0, rest), anteil: s.politik.zustimmung, noetig: WAHL.noetig, bezirke, schwach: bezirke.indexOf(Math.min(...bezirke)) };
+  return rest > WAHL.wahlkampf ? null : { in: Math.max(0, rest), anteil: s.politik.zustimmung, noetig: WAHL.noetig, bezirke, schwach: bezirke.indexOf(Math.min(...bezirke)), gruende: je(GRUPPENLISTE, g => s.politik.gruende[g].slice(0, WAHL.gruende)) };
 }
 
 /** Warum ein Besuch gerade nicht geht, oder null */

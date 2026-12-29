@@ -1,4 +1,4 @@
-import { BEZIEHUNG, GRUNDPREIS, MARKT, VERTRAG } from '../werte/handel';
+import { BEZIEHUNG, GRUNDPREIS, MARKT, VERTRAG, WELTMARKT } from '../werte/handel';
 import { WELTLAGEN, WELTLAGE_REGEL } from '../werte/ereignisse';
 import { WAREN, WARENLISTE, type Ware } from '../werte/waren';
 import { OFFEN } from '../werte/welt';
@@ -8,7 +8,7 @@ import { monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { regionenVon } from './regionen';
 import { neben, routen } from './routen';
-import type { Ergebnis, Handelsregel, Partie, Staat, Vertrag } from './typen';
+import type { Ergebnis, Handelsregel, Markt, Partie, Staat, Vertrag } from './typen';
 import { zufall } from './zufall';
 
 const N = OFFEN.length;
@@ -159,6 +159,12 @@ export function handelsmonat(p: Partie): void {
   }
 }
 
+/** Hängt den neuen Preis an den Verlauf und lässt den ältesten fallen. */
+export function merkePreis(m: Markt): void {
+  m.verlauf.push(Math.round(m.preis * 100) / 100);
+  if (m.verlauf.length > WELTMARKT.verlauf) m.verlauf.shift();
+}
+
 /** Weltmarkt einer Ware: Wer am billigsten liefern kann, liefert zuerst. Danach bewegt sich der Preis. */
 function markte(p: Partie, ware: Ware, staaten: Staat[], wege: ReturnType<typeof routen>, platz: number[][], nimmPlatz: (a: number, b: number, n: number) => void): void {
   const markt = p.markt[ware], ueblich = GRUNDPREIS[ware], { preis } = markt;
@@ -181,6 +187,7 @@ function markte(p: Partie, ware: Ware, staaten: Staat[], wege: ReturnType<typeof
   const lage = p.weltlage && WELTLAGEN[p.weltlage.nr].ware === ware ? WELTLAGEN[p.weltlage.nr].faktor : 1, ziel = ueblich * lage;
   markt.vorher = preis;
   markt.preis = klemme(preis * (1 + MARKT.schritt * druck) + (ziel - preis) * (lage === 1 ? MARKT.rueckkehr : 0.18), ueblich * MARKT.tiefst, ueblich * MARKT.hoechst);
+  merkePreis(markt);
 }
 
 /** Was danach noch übrig ist oder fehlt, geht über Zwischenhändler. Alle bekommen denselben Anteil. */

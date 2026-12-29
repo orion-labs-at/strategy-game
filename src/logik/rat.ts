@@ -5,7 +5,6 @@ import { KERN, KOHLEREVIER, LANDSCHAFTEN, STROM, STUFEN, VERKEHR, type Projekt }
 import { STEUERREGEL } from '../werte/steuern';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
 import { HAUSHALT, VOLK, WOHNEN } from '../werte/wirtschaft';
-import { SEKUNDEN_PRO_MONAT } from '../werte/zeit';
 import { landwerte, REGIONEN, type Charakter } from '../werte/welt';
 import { freiesLand } from './bauen';
 import { lagerhausGewinn } from './bauplatz';
@@ -18,6 +17,7 @@ import { hauptstadt, projektHindernis, projektwerte, regionenVon, regionErtrag }
 import { strom } from './strom';
 import type { Aktion, Handelsregel, Partie, Staat } from './typen';
 import { weltform } from './weltform';
+import { sekundenProMonat } from './zeit';
 
 /**
  * Lagebild und Abwägung. Bots setzen das beste Ergebnis um, dem Spieler zeigt es der Berater.
@@ -141,7 +141,7 @@ function heimat(p: Partie, s: Staat, l: Lagebild, c: Charakter, moeglich: (t: Ge
       // Ein weiteres Kraftwerk ohne Kohle steht nur herum.
       if (typ === 'kraftwerk' && l.fluss('kohle') < 1.2 && l.reicht('kohle') < 20) { wert *= 0.05; dringend = false; }
     } else {
-      const { dauer, eingang = {}, ausgang } = w.betrieb!, gaenge = (KERN.ertrag[typ] ?? 1) * tempo(typ) * SEKUNDEN_PRO_MONAT / dauer, ware = ware1(typ)!;
+      const { dauer, eingang = {}, ausgang } = w.betrieb!, gaenge = (KERN.ertrag[typ] ?? 1) * tempo(typ) * sekundenProMonat(p) / dauer, ware = ware1(typ)!;
       // `jetzt` rechnet, als hätten alle Betriebe ihre Rohstoffe: Fehlt nur Mehl, hilft keine zweite Bäckerei.
       const jetzt = l.leistung(ware), reicht = l.reicht(ware), not = l.not.has(ware) && (jetzt < 0 || (ware === 'kohle' && l.winter > 0));
       const strombremse = !STROM.verbrauch[typ] || l.stromluecke + STROM.verbrauch[typ]! <= 0 ? 1 : l.stromluecke > 8 ? 0.1 : 0.55;
@@ -230,7 +230,7 @@ export function handelsrat(p: Partie, nr: number, vorhaben: Pick<Vorschlag, 'kos
     else if (w === 'gueter' && fluss < 0 && frei > 40 && s.politik.zustimmung < 52) kaufe(b.ab[w], 1.4);
     else if (da < lager && fluss < 0.8 && frei > 60) kaufe(Math.min(lager, da + 6), 1.15);
     // Schwindet die Nahrung, bleibt mehr davon im Lager.
-    else regeln[w] = { art: 'verkaufen', schwelle: Math.ceil(lager * 1.3 + 4 + (w === 'nahrung' ? Math.max(0, -fluss) * 5 : 0)), preis: da > lager * 2.5 ? 0.3 : 0.7 };
+    else regeln[w] = { art: 'verkaufen', schwelle: Math.ceil(lager * 1.3 + 4 + (w === 'nahrung' ? Math.max(0, -fluss) * 5 : 0)), preis: da > lager * 2.5 ? 0.3 : p.umfang === 'land' ? 0.6 : 0.7 };
   }
   return regeln;
 }

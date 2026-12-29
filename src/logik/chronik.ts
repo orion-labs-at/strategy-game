@@ -1,0 +1,24 @@
+import { CHRONIK } from '../werte/chronik';
+import { SPIELER } from '../werte/staaten';
+import { anzahl, gebaeudeVon, monat } from './kennzahlen';
+import { strom } from './strom';
+import type { Bestand, Chronikeintrag, Partie, Staat } from './typen';
+
+/** Schreibt etwas ins Geschichtsbuch der Partie. Nur der Spieler hat eines. */
+export function notiere(p: Partie, s: Staat, text: string, art: Chronikeintrag['art'], bezirk = -1, wichtig = art !== 'schlagzeile'): void {
+  if (s.nr !== SPIELER) return;
+  p.chronik.push({ nr: ++p.nummer, monat: monat(p), text, art, bezirk, wichtig });
+  if (p.chronik.length <= CHRONIK.hoechstens) return;
+  const weg = p.chronik.findIndex(x => !x.wichtig);
+  p.chronik.splice(Math.max(0, weg), 1);
+}
+
+/** Zahlen von heute für den Vergleich mit dem ersten Tag. Reine Abfrage. */
+export function bestand(p: Partie, s: Staat): Bestand {
+  const wohnungen = [0, 0, 0], { nahrung, kohle, gueter } = s.vorrat;
+  for (const g of gebaeudeVon(p, s.nr)) if (g.typ === 'wohnhaus' && !g.bau) wohnungen[(g.stufe ?? 1) - 1]++;
+  return {
+    monat: monat(p), truemmer: anzahl(p, s.nr, 'ruine'), wohnungen, einwohner: Math.round(s.einwohner), suchende: Math.floor(s.bezirke.reduce((n, b) => n + b.suchende, 0)),
+    nahrung, kohle, gueter, strom: strom(p, s.nr).erzeugt, zustimmung: s.politik.zustimmung,
+  };
+}

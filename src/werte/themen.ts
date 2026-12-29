@@ -37,6 +37,9 @@ const VORWORT: Partial<Record<string, string>> = { Rheinland: 'im', Ruhrgebiet: 
 /** „im Ruhrgebiet“, aber „in Bayern“ */
 export const imBezirk = (name: string): string => `${VORWORT[name] ?? 'in'} ${name}`;
 
+/** „aus dem Ruhrgebiet“, aber „aus Bayern“ */
+export const ausBezirk = (name: string): string => `${VORWORT[name] ? 'aus dem' : 'aus'} ${name}`;
+
 /** Setzt Werte in geschweifte Klammern ein. Am Satzanfang wird groß geschrieben. */
 export function fuelle(text: string, werte: Partial<Record<string, string | number>>): string {
   const fertig = text.replace(/\{(\w+)\}/g, (_, k: string) => String(werte[k] ?? ''));

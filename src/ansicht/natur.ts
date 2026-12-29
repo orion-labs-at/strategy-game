@@ -1,4 +1,4 @@
-import { Color, Group, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3, type BufferGeometry } from 'three';
+import { Color, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3, type BufferGeometry } from 'three';
 import { GELAENDE, ROHSTOFF, type Karte } from '../schnittstelle';
 import { Modell } from './modell';
 import { rausch, streu, type Relief } from './relief';
@@ -29,31 +29,41 @@ export class Natur {
   private herbst = -1;
   private stand = '';
 
-  constructor(private readonly relief: Relief) {
+  constructor(private readonly relief: Relief, ebene: Record<string, { value: unknown }>) {
     this.stoff.onBeforeCompile = s => {
-      s.uniforms.uUhr = this.uhr;
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uUhr;')
+      Object.assign(s.uniforms, ebene, { uUhr: this.uhr });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uUhr; attribute float aFremd; varying float vFremd; varying vec2 vPlatz;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
           float wind = sin(uUhr * 1.4 + instanceMatrix[3].x * 0.9 + instanceMatrix[3].z * 0.6) * 0.022 * transformed.y;
           transformed.x += wind; transformed.z += wind * 0.6;
+          vFremd = aFremd; vPlatz = (instanceMatrix[3].xz + 0.5) / ${relief.breite}.0;
         #endif`);
+      // Bäume im Ausland verblassen, und in der Stimmungsebene nehmen alle die Farbe ihres Bezirks an.
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFremd; varying vec2 vPlatz; uniform sampler2D uEbene; uniform float uEbeneAn;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        float grau = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(grau) * 0.8 + vec3(0.2, 0.19, 0.155), vFremd * 0.72);
+        vec4 ebene = texture2D(uEbene, vPlatz);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(grau), ebene.rgb * (0.45 + grau), ebene.a), uEbeneAn * 0.82);`);
     };
   }
 
   /** Stellt Bäume neu auf, wenn Wald gerodet oder ein Weg gebaut wurde. */
-  stelle(karte: Karte): void {
-    const n = karte.breite, stand = karte.gelaende.map((g, f) => g === GELAENDE.wald && !karte.weg[f] && !karte.bebaut[f] ? 1 : karte.rohstoff[f] && !karte.bebaut[f] && !karte.weg[f] ? 2 : 0).join('');
+  stelle(karte: Karte, staat: number): void {
+    const n = karte.breite, land = karte.staedte.length > 0, stand = karte.gelaende.map((g, f) => g === GELAENDE.wald && !karte.weg[f] && !karte.bebaut[f] ? 1 : karte.rohstoff[f] && !karte.bebaut[f] && !karte.weg[f] ? 2 : 0).join('');
     if (stand === this.stand) return;
     this.stand = stand;
-    const orte: Record<keyof typeof this.formen, { m: Matrix4; ton: number }[]> = { nadel: [], laub: [], erz: [], kohle: [], fels: [], oel: [] };
+    const orte: Record<keyof typeof this.formen, { m: Matrix4; ton: number; fremd: number }[]> = { nadel: [], laub: [], erz: [], kohle: [], fels: [], oel: [] };
+    let fremd = false;
     const setze = (art: keyof typeof this.formen, x: number, y: number, groesse: number, dreh: number, ton = 0, tiefer = 0.03) =>
-      orte[art].push({ ton, m: new Matrix4().compose(new Vector3(x, this.relief.hoehe(x, y) - tiefer, y), new Quaternion().setFromAxisAngle(HOCH, dreh), new Vector3(groesse, groesse * (0.9 + 0.25 * streu(x * 97, y * 89, 3)), groesse)) });
+      orte[art].push({ ton, fremd: +fremd, m: new Matrix4().compose(new Vector3(x, this.relief.hoehe(x, y) - tiefer, y), new Quaternion().setFromAxisAngle(HOCH, dreh), new Vector3(groesse, groesse * (0.9 + 0.25 * streu(x * 97, y * 89, 3)), groesse)) });
     for (let f = 0; f < n * n; f++) {
       const x = f % n, y = Math.floor(f / n), frei = !karte.bebaut[f] && !karte.weg[f];
       if (!frei) continue;
+      fremd = land && karte.besitz[f] !== staat;
       if (karte.gelaende[f] === GELAENDE.wald) {
-        const nadel = rausch(x / 7, y / 7, 51), zahl = 4 + Math.floor(streu(x, y, 1) * 2.4);
+        const nadel = rausch(x / 7, y / 7, 51), zahl = fremd ? 2 + Math.floor(streu(x, y, 1) * 1.6) : 4 + Math.floor(streu(x, y, 1) * 2.4);
         for (let i = 0; i < zahl; i++) {
           const w = (i + streu(x, y, 10 + i) * 0.7) / zahl * Math.PI * 2, r = i ? 0.2 + 0.24 * streu(x, y, 20 + i) : 0.06;
           const art = streu(x, y, 30 + i) < nadel * 1.5 - 0.25 ? 'nadel' : 'laub';
@@ -66,9 +76,10 @@ export class Natur {
       else if (karte.gelaende[f] === GELAENDE.gebirge && streu(x, y, 80) < 0.45) setze('fels', x + (streu(x, y, 81) - 0.5) * 0.9, y + (streu(x, y, 82) - 0.5) * 0.9, 0.7 + streu(x, y, 83), streu(x, y, 84) * 6);
     }
     for (const alt of [...this.gruppe.children]) { (alt as InstancedMesh).dispose(); this.gruppe.remove(alt); }
-    for (const [art, liste] of Object.entries(orte) as [keyof typeof this.formen, { m: Matrix4; ton: number }[]][]) {
+    for (const [art, liste] of Object.entries(orte) as [keyof typeof this.formen, { m: Matrix4; ton: number; fremd: number }[]][]) {
       if (!liste.length) continue;
       const netz = new InstancedMesh(this.formen[art], this.stoff, liste.length);
+      netz.geometry.setAttribute('aFremd', new InstancedBufferAttribute(new Float32Array(liste.map(o => o.fremd)), 1));
       liste.forEach((o, i) => netz.setMatrixAt(i, o.m));
       netz.castShadow = art !== 'oel';
       netz.receiveShadow = true;

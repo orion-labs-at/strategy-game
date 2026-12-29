@@ -141,7 +141,7 @@ describe('Trümmer', () => {
   it('versperren ihr Feld, bis sie geräumt sind', () => {
     const g = ruine(), feld = g.feld;
     expect(standortProblem(p, 0, 'wohnhaus', feld)).toBe('Hier liegen Trümmer. Räum sie zuerst weg.');
-    expect(lage(p, g).text).toMatch(/Räumen kostet 5 Geld/);
+    expect(lage(p, g).text).toContain(`Räumen kostet ${GEBAEUDE.ruine.raeumen.geld} Geld`);
     expect(fuehreAus(p, 0, { art: 'abreissen', gebaeude: g.nr })).toEqual({ ok: true });
     expect(p.gebaeude[g.nr]).toBeUndefined();
     expect(standortProblem(p, 0, 'wohnhaus', feld)).toBeNull();
@@ -153,10 +153,10 @@ describe('Trümmer', () => {
     expect(s().geld).toBe(geld - raeumen.geld);
     expect(s().vorrat.stein).toBe(stein);
     const [t] = Object.values(p.traeger);
-    expect(t).toMatchObject({ zumLager: true, last: [{ ware: 'stein', menge: 8 }, { ware: 'stahl', menge: 1 }] });
+    expect(t).toMatchObject({ zumLager: true, last: [{ ware: 'stein', menge: raeumen.bringt.stein }, { ware: 'stahl', menge: raeumen.bringt.stahl }] });
     sekunden(p, 11);
-    expect(s().vorrat.stein).toBe(stein + 8);
-    expect(s().vorrat.stahl).toBe(stahl + 1);
+    expect(s().vorrat.stein).toBe(stein + raeumen.bringt.stein);
+    expect(s().vorrat.stahl).toBe(stahl + raeumen.bringt.stahl);
     expect(p.traeger).toEqual({});
   });
 
@@ -164,7 +164,7 @@ describe('Trümmer', () => {
     const g = ruine();
     s().geld = 2;
     const vorher = JSON.stringify(p);
-    expect(fuehreAus(p, 0, { art: 'abreissen', gebaeude: g.nr })).toEqual({ ok: false, grund: 'Räumen kostet 5 Geld. Es fehlt: 3 Geld.' });
+    expect(fuehreAus(p, 0, { art: 'abreissen', gebaeude: g.nr })).toEqual({ ok: false, grund: `Räumen kostet ${GEBAEUDE.ruine.raeumen.geld} Geld. Es fehlt: ${GEBAEUDE.ruine.raeumen.geld - 2} Geld.` });
     expect(JSON.stringify(p)).toBe(vorher);
     s().geld = 100;
     // Ringsum weitere Trümmer: Von außen nach innen räumen.

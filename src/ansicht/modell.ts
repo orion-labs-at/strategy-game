@@ -8,7 +8,10 @@ export class Modell {
   private pos: number[] = [];
   private norm: number[] = [];
   private col: number[] = [];
+  private licht: number[] = [];
   private lage = new Matrix4();
+  /** 0 = Wand. Über 0 leuchtet die Fläche nachts, 2 glüht immer. Die Nachkommastelle entscheidet, welches Fenster zuerst angeht. */
+  private schein = 0;
   hoehe = 0;
 
   /** Alles, was `f` zeichnet, wird um die Hochachse gedreht und verschoben. */
@@ -25,13 +28,13 @@ export class Modell {
     ab.subVectors(b, a); ac.subVectors(c, a); ab.cross(ac).normalize();
     farbe.set(hex);
     for (const v of [a, b, c]) {
-      this.pos.push(v.x, v.y, v.z); this.norm.push(ab.x, ab.y, ab.z); this.col.push(farbe.r, farbe.g, farbe.b);
+      this.pos.push(v.x, v.y, v.z); this.norm.push(ab.x, ab.y, ab.z); this.col.push(farbe.r, farbe.g, farbe.b); this.licht.push(this.schein);
       this.hoehe = Math.max(this.hoehe, v.y);
     }
   }
 
   /** Viereck gegen den Uhrzeigersinn, von außen gesehen */
-  flaeche(p: P, q: P, r: P, s: P, hex: string): void { this.dreieck(p, q, r, hex); this.dreieck(p, r, s, hex); }
+  flaeche(p: P, q: P, r: P, s: P, hex: string): this { this.dreieck(p, q, r, hex); this.dreieck(p, r, s, hex); return this; }
 
   /** Quader. x und z sind die Mitte, y der Boden. */
   quader(x: number, y: number, z: number, w: number, h: number, t: number, hex: string, oben = hex): this {
@@ -110,11 +113,59 @@ export class Modell {
     return this;
   }
 
-  /** Reihe flacher Fenster oder Türen auf einer Wand. seite: 0 vorn, 1 rechts, 2 hinten, 3 links */
-  fenster(seite: number, wand: number, von: number, bis: number, anzahl: number, y: number, w: number, h: number, hex: string): this {
+  /** Alles, was `f` zeichnet, leuchtet: 2 immer wie Glut, sonst nachts wie eine Lampe. */
+  leuchtend(wie: number, f: () => void): this { const vorher = this.schein; this.schein = wie; f(); this.schein = vorher; return this; }
+
+  /** Reihe flacher Fenster auf einer Wand. seite: 0 vorn, 1 rechts, 2 hinten, 3 links. Ohne Rahmenfarbe nur das Glas. */
+  fenster(seite: number, wand: number, von: number, bis: number, anzahl: number, y: number, w: number, h: number, hex: string, rahmen = '#efe7d3'): this {
     for (let i = 0; i < anzahl; i++) {
-      const s = anzahl === 1 ? (von + bis) / 2 : von + ((bis - von) * i) / (anzahl - 1);
-      this.bei(0, 0, 0, seite * Math.PI / 2, () => this.quader(s, y, wand, w, h, 0.016, hex));
+      const s = anzahl === 1 ? (von + bis) / 2 : von + ((bis - von) * i) / (anzahl - 1), z = wand + 0.004, r = 0.009;
+      const scheibe = (a: number, zz: number, farbe: string) => this.flaeche([s - w / 2 - a, y - a, zz], [s + w / 2 + a, y - a, zz], [s + w / 2 + a, y + h + a, zz], [s - w / 2 - a, y + h + a, zz], farbe);
+      // Jedes Fenster bekommt einen festen Platz in der Reihenfolge, in der abends Licht angeht.
+      const rang = Math.abs(Math.sin((s * 57 + y * 31 + seite * 7 + wand * 13) * 12.9898) * 43758.5453) % 1;
+      this.bei(0, 0, 0, seite * Math.PI / 2, () => { if (rahmen) scheibe(r, z, rahmen); this.leuchtend(0.02 + rang * 0.97, () => scheibe(0, z + 0.005, hex)); });
+    }
+    return this;
+  }
+
+  /** Walmdach: nach allen vier Seiten geneigt, First entlang x */
+  walmdach(x: number, y: number, z: number, w: number, h: number, t: number, hex: string, ueber = 0.03): this {
+    const l = x - w / 2 - ueber, r = x + w / 2 + ueber, v = z + t / 2 + ueber, n = z - t / 2 - ueber, o = y + h, e = Math.min(w, t) / 2 + ueber, L = Math.min(x, l + e), R = Math.max(x, r - e), d = 0.022;
+    this.flaeche([l, y + d, v], [r, y + d, v], [R, o + d, z], [L, o + d, z], hex);
+    this.flaeche([r, y + d, n], [l, y + d, n], [L, o + d, z], [R, o + d, z], hex);
+    this.dreieck([r, y + d, v], [r, y + d, n], [R, o + d, z], hex);
+    this.dreieck([l, y + d, n], [l, y + d, v], [L, o + d, z], hex);
+    return this.quader(x, y, z, w + 2 * ueber, d, t + 2 * ueber, hex);
+  }
+
+  /** Spitzes Dach auf eckigem Grundriss, für Türme */
+  helm(x: number, y: number, z: number, w: number, h: number, hex: string, t = w): this {
+    const l = x - w / 2, r = x + w / 2, v = z + t / 2, n = z - t / 2, s: P = [x, y + h, z];
+    this.dreieck([l, y, v], [r, y, v], s, hex); this.dreieck([r, y, v], [r, y, n], s, hex);
+    this.dreieck([r, y, n], [l, y, n], s, hex); this.dreieck([l, y, n], [l, y, v], s, hex);
+    return this;
+  }
+
+  /** Halbe Tonne entlang x, etwa eine Wellblechhütte. `streifen` wechselt die Farbe wie Wellblech im Licht. */
+  tonne(x: number, y: number, z: number, w: number, r: number, hex: string, streifen: string, wand: string, n = 8, rillen = 9): this {
+    const p = (i: number, xx: number): P => { const a = Math.PI * i / n; return [xx, y + Math.sin(a) * r, z + Math.cos(a) * r]; };
+    for (let k = 0; k < rillen; k++) for (let i = 0; i < n; i++) {
+      const a = x - w / 2 + w * k / rillen, b = x - w / 2 + w * (k + 1) / rillen;
+      this.flaeche(p(i, a), p(i, b), p(i + 1, b), p(i + 1, a), k % 2 ? streifen : hex);
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
+      const xx = x + s * (w / 2 - 0.012);
+      if (s > 0) this.dreieck([xx, y, z], p(i + 1, xx), p(i, xx), wand); else this.dreieck([xx, y, z], p(i, xx), p(i + 1, xx), wand);
+    }
+    return this;
+  }
+
+  /** Rad um die x-Achse mit Speichen, Nabe bei 0 */
+  speichenrad(r: number, hex: string, speiche: string, dicke = 0.02, n = 12, x = 0): this {
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2;
+      this.balken([x, Math.sin(a) * r, Math.cos(a) * r], [x, Math.sin(b) * r, Math.cos(b) * r], dicke, hex);
+      if (i % 2) this.balken([x, 0, 0], [x, Math.sin(a) * r, Math.cos(a) * r], dicke * 0.5, speiche);
     }
     return this;
   }
@@ -124,6 +175,7 @@ export class Modell {
     g.setAttribute('position', new BufferAttribute(new Float32Array(this.pos), 3));
     g.setAttribute('normal', new BufferAttribute(new Float32Array(this.norm), 3));
     g.setAttribute('color', new BufferAttribute(new Float32Array(this.col), 3));
+    g.setAttribute('licht', new BufferAttribute(new Float32Array(this.licht), 1));
     g.computeBoundingSphere();
     return g;
   }

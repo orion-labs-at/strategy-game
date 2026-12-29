@@ -1,0 +1,330 @@
+/**
+ * Lageteil der Schnittstelle: Ampel, Warum-Fragen, Zeitleiste, offene Fäden, Vergleich, Chronik, Bürger und Leserbriefe.
+ * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie oder verbraucht Zufall.
+ */
+import {
+  abstand, besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, gebaeudeVon, haltungen, istErfuellt, lage, laufendeAusgaben, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
+  steuereinnahme, strom, umfeld, ursachen, vorfalltext, winterluecke, zielFortschritt,
+  type Aktion, type Partie, type Staat,
+} from './logik';
+import { ereigniswerte } from './werte/ereignisse';
+import { gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
+import { GRUNDPREIS } from './werte/handel';
+import { AMPEL, AMPELNAMEN, HILFT, LAGE, type Kernwert, type Wertfrage } from './werte/lage';
+import { briefwerte } from './werte/leserbriefe';
+import { gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEIEN, VERSPRECHEN, WAHL } from './werte/politik';
+import { STROM } from './werte/regionen';
+import { SPIELER } from './werte/staaten';
+import { AUSGABEN, STEUERLISTE, steuerwerte } from './werte/steuern';
+import { ausBezirk, fuelle, imBezirk, THEMEN } from './werte/themen';
+import { WAREN, WARENLISTE, type Ware } from './werte/waren';
+import { TRAEGER, WINTER, WOHNEN } from './werte/wirtschaft';
+import { zielwerte } from './werte/ziele';
+
+export type { Kernwert, Wertfrage };
+
+const eins = (n: number): string => (Math.round(Math.abs(n) * 10) / 10).toString().replace('.', ',');
+const mitVorzeichen = (n: number): string => `${n < 0 ? '−' : '+'}${eins(n)}`;
+const monate = (n: number): string => n <= 0 ? 'in diesem Monat' : n === 1 ? 'im nächsten Monat' : `in ${n} Monaten`;
+const spieler = (p: Partie): Staat => p.staaten[SPIELER];
+
+/* ---------- Warum? ---------- */
+
+export interface Warumzeile {
+  text: string;
+  zahl: number;
+  /** Fertig zum Anzeigen, mit Vorzeichen und Einheit */
+  anzeige: string;
+  gut: boolean;
+  /** Ein Satz, was dagegen hilft. null, wenn nichts zu tun ist */
+  hilft: string | null;
+}
+export interface Warum { wert: Wertfrage; titel: string; /** Der Stand in einem Satz */ stand: string; /** Stärkste Wirkung zuerst */ zeilen: Warumzeile[] }
+
+const TITEL: Record<Wertfrage, string> = { ...AMPELNAMEN, preise: 'Preise' };
+
+/** Sortiert nach Wirkung und lässt weg, was gerundet null ist */
+const ordne = (zeilen: Warumzeile[], hoechstens = LAGE.zeilen): Warumzeile[] => zeilen.filter(z => Math.abs(z.zahl) >= 0.05).sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl)).slice(0, hoechstens);
+
+export function warum(p: Partie, wert: Wertfrage): Warum {
+  const f: Record<Wertfrage, (p: Partie, s: Staat) => Omit<Warum, 'wert' | 'titel'>> = { stimmung: warumStimmung, geld: warumGeld, versorgung: warumVersorgung, arbeit: warumArbeit, strom: warumStrom, preise: warumPreise };
+  return { wert, titel: TITEL[wert], ...f[wert](p, spieler(p)) };
+}
+
+/** Dieselben Ursachen, aus denen die Stimmung entsteht, gewichtet nach Gruppen und Bezirken */
+function warumStimmung(p: Partie, s: Staat): Omit<Warum, 'wert' | 'titel'> {
+  const alle = ursachen(p, s), leute = Math.max(1, s.bezirke.reduce((n, b) => n + b.einwohner, 0)), summe = new Map<string, { zahl: number; hilft: string }>();
+  s.bezirke.forEach((b, i) => {
+    const plus = (text: string, zahl: number, hilft: string) => { const x = summe.get(text); if (x) x.zahl += zahl; else summe.set(text, { zahl, hilft }); };
+    for (const g of GRUPPENLISTE) {
+      const teil = b.anteile[g] * b.einwohner / leute;
+      for (const u of alle[i][g]) plus(u.text, u.wert * teil, fuelle(THEMEN[u.thema].hilft, { ware: u.ware && WAREN[u.ware].name }));
+      for (const x of b.nachhall) plus(x.text, (x.wert[g] ?? 0) * teil, THEMEN.ereignis.hilft);
+    }
+  });
+  const zeilen = ordne([...summe].filter(([, x]) => Math.abs(x.zahl) >= LAGE.stimmungAb).map(([text, { zahl, hilft }]) => ({ text, zahl, anzeige: mitVorzeichen(zahl), gut: zahl > 0, hilft: zahl > 0 ? null : hilft })));
+  return { stand: `${Math.round(s.politik.zustimmung)} von 100 stehen hinter dir. Für die Wahl brauchst du ${WAHL.noetig}.`, zeilen };
+}
+
+function warumGeld(p: Partie, s: Staat): Omit<Warum, 'wert' | 'titel'> {
+  // Im ersten Monat gibt es noch kein Buch. Dann zählt die Schätzung.
+  const b = s.vormonat, neu = monat(p) === 0, aus = laufendeAusgaben(p, s), herstellung = neu ? { ...b, zu: bilanz(p, SPIELER).zu } : b;
+  const zeile = (text: string, zahl: number, hilft: string): Warumzeile => ({ text, zahl, anzeige: `${mitVorzeichen(zahl)} Geld`, gut: zahl > 0, hilft: zahl > 0 ? null : hilft });
+  const zeilen = ordne([
+    ...STEUERLISTE.map(x => zeile(steuerwerte(x).name, neu ? steuereinnahme(p, s, x, s.steuern[x], herstellung) : b.steuern[x], HILFT.steuern)),
+    zeile('Verkauf im Land', b.verkauf, HILFT.steuern), zeile('Regionen', b.regionen, HILFT.steuern), zeile('Handel', b.handel, HILFT.handel),
+    ...(['verwaltung', 'gebaeude', 'gesetze', 'raten'] as const).map(x => zeile(AUSGABEN[x].name, -(neu ? aus[x] : b.ausgaben[x]), HILFT[x])),
+  ]);
+  const rest = zeilen.reduce((n, z) => n + z.zahl, 0);
+  return { stand: `${Math.floor(s.geld)} Geld in der Kasse, ${rest < 0 ? `${eins(rest)} weniger` : `${eins(rest)} mehr`} in einem gewöhnlichen Monat.`, zeilen };
+}
+
+/** Wie viele Monate ein Vorrat beim jetzigen Verbrauch reicht. Unendlich, wenn mehr dazukommt als weggeht. */
+function reichweite(p: Partie, s: Staat, w: Ware, b = bilanz(p, SPIELER)): number {
+  const fluss = b.zu[w] + s.vormonat.einfuhr[w] - b.ab[w] - s.vormonat.ausfuhr[w];
+  return fluss >= 0 ? Infinity : s.vorrat[w] / -fluss;
+}
+
+function warumVersorgung(p: Partie, s: Staat): Omit<Warum, 'wert' | 'titel'> {
+  const b = bilanz(p, SPIELER), luecke = winterluecke(p, SPIELER, b), zeilen: Warumzeile[] = [];
+  const zeile = (text: string, zahl: number, einheit: string, gut: boolean, hilft: string) => zeilen.push({ text, zahl, anzeige: `${mitVorzeichen(zahl)} ${einheit}`, gut, hilft: gut ? null : hilft });
+  for (const w of ['nahrung', 'kohle'] as const) {
+    const { name } = WAREN[w], reicht = b.zu[w] + s.vormonat.einfuhr[w] >= b.ab[w];
+    zeile(`${name} aus eigenen Betrieben`, b.zu[w], `${name} im Monat`, true, '');
+    zeile(`${name} aus der Einfuhr`, s.vormonat.einfuhr[w], `${name} im Monat`, true, '');
+    zeile(w === 'nahrung' ? 'Was gegessen wird' : 'Was Öfen und Werke verheizen', -b.ab[w], `${name} im Monat`, reicht, HILFT[w]);
+  }
+  if (luecke > 1) zeile('Fehlt bis zum Ende des Winters', -luecke, 'Kohle', false, HILFT.kohle);
+  // Betriebe der Brotkette, die auf Rohstoffe warten
+  const u = umfeld(p, SPIELER), still = new Map<string, { n: number; ware: Ware }>();
+  for (const g of gebaeudeVon(p, SPIELER)) {
+    if (g.bau || !['muehle', 'baeckerei', 'schlachthof', 'viehhof'].includes(g.typ)) continue;
+    const { fehlt } = lage(p, g, u);
+    if (fehlt) { const k = `${gebaeudeWerte(g.typ).name} ohne ${WAREN[fehlt].name}`, x = still.get(k); if (x) x.n++; else still.set(k, { n: 1, ware: fehlt }); }
+  }
+  const geordnet = ordne(zeilen, LAGE.zeilen - 2);
+  for (const [text, { n, ware }] of [...still].sort((x, y) => y[1].n - x[1].n).slice(0, 2)) geordnet.push({ text, zahl: -n, anzeige: n === 1 ? '1 Betrieb steht' : `${n} Betriebe stehen`, gut: false, hilft: fuelle(HILFT.wartet, { ware: WAREN[ware].name }) });
+  return { stand: versorgungstext(p, s).text, zeilen: geordnet };
+}
+
+function warumArbeit(p: Partie, s: Staat): Omit<Warum, 'wert' | 'titel'> {
+  const lagen = bezirkslage(p, SPIELER), haben = lagen.reduce((n, l) => n + Math.min(l.kraefte, l.stellen), 0), zeilen: Warumzeile[] = [];
+  lagen.forEach((l, i) => {
+    const wo = imBezirk(s.bezirke[i].name), ohne = l.kraefte - l.stellen;
+    if (ohne > 0) zeilen.push({ text: `Ohne Arbeit ${wo}`, zahl: -ohne, anzeige: ohne === 1 ? '1 Mensch' : `${ohne} Menschen`, gut: false, hilft: THEMEN.arbeitslos.hilft });
+    if (ohne < 0) zeilen.push({ text: `Unbesetzte Stellen ${wo}`, zahl: ohne, anzeige: -ohne === 1 ? '1 Stelle' : `${-ohne} Stellen`, gut: false, hilft: THEMEN.leute.hilft });
+  });
+  const oben: Warumzeile = { text: 'Menschen mit Arbeit', zahl: haben, anzeige: `${haben} Menschen`, gut: true, hilft: null };
+  return { stand: arbeitstext(p, s).text, zeilen: [oben, ...ordne(zeilen, LAGE.zeilen - 1)] };
+}
+
+function warumStrom(p: Partie): Omit<Warum, 'wert' | 'titel'> {
+  const lage = strom(p, SPIELER), je = new Map<string, { n: number; zahl: number; hilft: string }>();
+  const plus = (name: string, zahl: number, hilft: string = HILFT.strom, n = 1) => { const x = je.get(name); if (x) { x.n += n; x.zahl += zahl; } else je.set(name, { n, zahl, hilft }); };
+  plus('Werk am Regierungssitz', STROM.sitz);
+  for (const g of gebaeudeVon(p, SPIELER)) {
+    if (g.bau) continue;
+    const { name } = gebaeudeWerte(g.typ), erzeugt = STROM.erzeugung[g.typ], braucht = STROM.verbrauch[g.typ] ?? (g.typ === 'wohnhaus' ? WOHNEN.stufen[(g.stufe ?? 1) - 1].strom : 0);
+    if (erzeugt) plus(name, erzeugt);
+    if (braucht) plus(g.typ === 'wohnhaus' ? WOHNEN.stufen[(g.stufe ?? 1) - 1].name : name, -braucht);
+  }
+  const summe = [...je.values()].reduce((n, x) => n + x.zahl, 0), rest = lage.erzeugt - lage.bedarf - summe;
+  const knapp = lage.bedarf > lage.erzeugt, zeilen: Warumzeile[] = [...je].map(([name, { n, zahl, hilft }]) => ({ text: n > 1 ? `${name}, ${n} Mal` : name, zahl, anzeige: `${mitVorzeichen(zahl)} Strom`, gut: zahl > 0 || !knapp, hilft: zahl < 0 && knapp ? hilft : null }));
+  // In `land` ist das ein Kraftwerk ohne Kohle, in `europa` auch das Netz der Regionen.
+  if (Math.abs(rest) > 0.05) zeilen.push({ text: p.umfang === 'land' ? 'Kraftwerke ohne Kohle' : rest > 0 ? 'Kraftwerke der Regionen' : 'Verbrauch der Regionen', zahl: rest, anzeige: `${mitVorzeichen(rest)} Strom`, gut: rest > 0, hilft: rest > 0 ? null : HILFT.brennstoff });
+  return { stand: stromtext(p).text, zeilen: ordne(zeilen) };
+}
+
+function warumPreise(p: Partie, s: Staat): Omit<Warum, 'wert' | 'titel'> {
+  const b = bilanz(p, SPIELER), zeilen = WARENLISTE.flatMap((w): Warumzeile[] => {
+    const um = p.markt[w].preis / GRUNDPREIS[w] - 1, { grund } = preisziel(p, w), verkaeufer = b.zu[w] > b.ab[w] || s.regeln[w]?.art === 'verkaufen', gut = um > 0 === verkaeufer;
+    if (Math.abs(um) < LAGE.preisAb) return [];
+    return [{ text: `${WAREN[w].name}: ${grund ?? (um > 0 ? 'Gerade teurer als üblich.' : 'Gerade billiger als üblich.')}`, zahl: um * 100, anzeige: `${um < 0 ? '−' : '+'}${Math.round(Math.abs(um) * 100)} %`, gut, hilft: gut ? null : um > 0 ? HILFT.teuer : HILFT.billig }];
+  });
+  const teuer = zeilen.filter(z => z.zahl > 0).length;
+  return { stand: zeilen.length ? `${teuer} Waren sind teurer als üblich, ${zeilen.length - teuer} billiger.` : 'Alle Preise sind wie üblich.', zeilen: ordne(zeilen) };
+}
+
+/* ---------- Ampel ---------- */
+
+export type Zustand = 'gut' | 'achtung' | 'schlecht';
+export interface Ampelwert { wert: Kernwert; name: string; zustand: Zustand; /** Kurzer Text, damit nie nur die Farbe spricht */ text: string }
+type Befund = Pick<Ampelwert, 'zustand' | 'text'>;
+
+function geldtext(p: Partie, s: Staat): Befund {
+  const A = AMPEL.geld, m = monat(p), im = m ? saldo(s.vormonat) : STEUERLISTE.reduce((n, x) => n + steuereinnahme(p, s, x, s.steuern[x], { ...s.vormonat, zu: bilanz(p, SPIELER).zu }), 0) - Object.values(laufendeAusgaben(p, s)).reduce((n, x) => n + x, 0), reicht = im < 0 ? s.geld / -im : Infinity;
+  if (s.geld < A.leer && im < 5) return { zustand: 'schlecht', text: 'Die Kasse ist leer.' };
+  if (reicht < A.achtung) return { zustand: reicht < A.schlecht ? 'schlecht' : 'achtung', text: `Reicht bei diesem Verlust noch ${reicht < 1.5 ? 'einen Monat' : `${Math.round(reicht)} Monate`}.` };
+  return { zustand: 'gut', text: im >= 0 ? `Jeden Monat bleiben ${Math.round(im)} übrig.` : `Etwas Verlust, aber die Kasse reicht noch ${Math.round(reicht)} Monate.` };
+}
+function stimmungstext(p: Partie, s: Staat): Befund {
+  const { zustimmung, wahl } = s.politik, rund = Math.round(zustimmung), in_ = wahl - monat(p);
+  const zustand = zustimmung < AMPEL.stimmung.schlecht ? 'schlecht' : zustimmung < AMPEL.stimmung.achtung ? 'achtung' : 'gut';
+  return { zustand, text: `${rund} von 100 sind für dich${in_ <= WAHL.wahlkampf ? `, die Wahl ist ${monate(in_)}` : ''}.` };
+}
+function versorgungstext(p: Partie, s: Staat): Befund {
+  const A = AMPEL.versorgung, b = bilanz(p, SPIELER), brot = reichweite(p, s, 'nahrung', b), luecke = winterluecke(p, SPIELER, b), winter = WINTER.monate.includes(monat(p) % 12);
+  const dauer = (n: number) => n < 1.5 ? 'nur noch einen Monat' : `noch ${Math.round(n)} Monate`;
+  if (s.hunger > 0.02) return { zustand: 'schlecht', text: 'Es fehlt Nahrung, die Leute hungern.' };
+  if (s.kaelte > 0.02) return { zustand: 'schlecht', text: 'Es fehlt Kohle, die Leute frieren.' };
+  if (brot < A.achtung) return { zustand: brot < A.schlecht ? 'schlecht' : 'achtung', text: `Die Nahrung reicht ${dauer(brot)}.` };
+  if (luecke > 1) return { zustand: winter && luecke > s.vorrat.kohle ? 'schlecht' : 'achtung', text: `Für den Winter fehlen ${Math.ceil(luecke)} Kohle.` };
+  return { zustand: 'gut', text: brot === Infinity ? 'Nahrung und Kohle reichen.' : `Die Nahrung reicht ${dauer(brot)}, die Kohle auch.` };
+}
+function arbeitstext(p: Partie, s: Staat): Befund {
+  const A = AMPEL.arbeit, lagen = bezirkslage(p, SPIELER), kraefte = lagen.reduce((n, l) => n + l.kraefte, 0), ohne = lagen.reduce((n, l) => n + Math.max(0, l.kraefte - l.stellen), 0), anteil = ohne / Math.max(1, kraefte), voll = besetzung(p, SPIELER, lagen);
+  const frei = lagen.reduce((n, l) => n + Math.max(0, l.stellen - l.kraefte), 0), leer = lagen.reduce((a, l, i) => l.stellen - l.kraefte > lagen[a].stellen - lagen[a].kraefte ? i : a, 0);
+  if (anteil > A.achtung) return { zustand: anteil > A.schlecht ? 'schlecht' : 'achtung', text: `${ohne} Menschen haben keine Arbeit.` };
+  if (voll < A.leute) return { zustand: 'achtung', text: `${frei} Stellen sind frei, die meisten ${imBezirk(s.bezirke[leer].name)}.` };
+  return { zustand: 'gut', text: ohne ? 'Fast alle haben Arbeit.' : 'Alle haben Arbeit.' };
+}
+function stromtext(p: Partie): Befund {
+  const { erzeugt, bedarf, deckung } = strom(p, SPIELER), text = `${eins(erzeugt)} erzeugt, ${eins(bedarf)} gebraucht.`;
+  if (deckung < 1) return { zustand: deckung < AMPEL.strom.schlecht ? 'schlecht' : 'achtung', text: `Es fehlt Strom: ${text}` };
+  return { zustand: bedarf > 0 && erzeugt / bedarf - 1 < AMPEL.strom.achtung ? 'achtung' : 'gut', text: bedarf > 0 && erzeugt / bedarf - 1 < AMPEL.strom.achtung ? `Reicht gerade so: ${text}` : `Strom ist genug da: ${text}` };
+}
+
+/** Die fünf Kernwerte, immer in derselben Reihenfolge */
+export function ampel(p: Partie): Ampelwert[] {
+  const s = spieler(p), f: Record<Kernwert, Befund> = { geld: geldtext(p, s), stimmung: stimmungstext(p, s), versorgung: versorgungstext(p, s), arbeit: arbeitstext(p, s), strom: stromtext(p) };
+  return (Object.keys(AMPELNAMEN) as Kernwert[]).map(wert => ({ wert, name: AMPELNAMEN[wert], ...f[wert] }));
+}
+
+/* ---------- Zeitleiste ---------- */
+
+export type Terminart = 'wahl' | 'abstimmung' | 'bau' | 'bedenkzeit' | 'ankuendigung' | 'winter' | 'versprechen' | 'ziel' | 'steuer' | 'raten' | 'streik';
+export interface Termin {
+  art: Terminart;
+  /** Monate ab heute, 0 = noch in diesem Monat */
+  in: number; monat: number; datum: string;
+  titel: string; text: string;
+  /** Feld auf der Karte, -1 = keines */
+  feld: number;
+  bezirk: number;
+  /** Der Zeitpunkt ist geschätzt */
+  etwa: boolean;
+}
+
+/** Städte sind Orientierung: „bei Essen“ */
+function stadtNahe(p: Partie, feld: number): string | null {
+  if (p.umfang !== 'land') return null;
+  return STAEDTE.reduce((a, b) => abstand(b.feld, feld) < abstand(a.feld, feld) ? b : a).name;
+}
+
+/** Fertigstellung in Spielmonaten ab jetzt. Bezahlt ist schon alles, es zählen Bauzeit und Anlieferung. */
+function bauende(p: Partie, g: { typ: GebaeudeTyp; pfad: number[]; bau: { offen: { menge: number }[]; warten: number; zeit: number } | null }): number {
+  const { offen, warten, zeit } = g.bau!, fuhren = offen.reduce((n, x) => n + Math.ceil(x.menge / TRAEGER.lastBau), 0), weg = Math.max(0, g.pfad.length - 1) / TRAEGER.tempo;
+  return Math.max(gebaeudeWerte(g.typ).bauzeit - zeit, fuhren ? Math.max(0, warten) + (fuhren - 1) * TRAEGER.abstandBau + weg : 0) / sekundenProMonat(p);
+}
+
+/** Alles, was in den nächsten zwölf Monaten ansteht, das Nächste zuerst */
+export function zeitleiste(p: Partie): Termin[] {
+  const s = spieler(p), q = s.politik, m = monat(p), liste: Termin[] = [];
+  const neu = (art: Terminart, wann: number, titel: string, text: string, mehr: Partial<Termin> = {}) => { if (wann >= m && wann <= m + LAGE.zeitleiste) liste.push({ art, in: wann - m, monat: wann, datum: datum(wann), titel, text, feld: -1, bezirk: -1, etwa: false, ...mehr }); };
+  neu('wahl', q.wahl, 'Wahl', `Du brauchst ${WAHL.noetig} von 100. Heute wären es ${Math.round(q.zustimmung)}.`);
+  if (q.antrag) {
+    const w = gesetzwerte(q.antrag.gesetz), ja = haltungen(p, s, q.antrag.gesetz, q.antrag.stufe).reduce((n, h) => n + h.ja, 0);
+    neu('abstimmung', q.antrag.am, `Abstimmung: ${w.name}`, `${w.stufen[q.antrag.stufe].name}. Zurzeit ${ja} von ${noetig(q.antrag.gesetz)} nötigen Stimmen.`);
+  }
+  for (const z of q.zusagen) neu('versprechen', z.bis, `Zusage an ${PARTEIEN[z.partei].name}`, `Bis dahin musst du das Gesetz ${gesetzwerte(z.gesetz).name} einbringen.`);
+  if (q.versprechen) neu('versprechen', q.versprechen.bis, `Versprechen: ${VERSPRECHEN[q.versprechen.was].titel}`, istErfuellt(p, s, q.versprechen.was) ? 'Stand heute hältst du es.' : `Noch nicht erfüllt. ${VERSPRECHEN[q.versprechen.was].text}`);
+  if (s.ziel) { const z = zielwerte(s.ziel.was); neu('ziel', s.ziel.bis, `Ziel: ${z.titel}`, `${Math.min(z.menge, Math.max(0, Math.floor(zielFortschritt(p, s))))} von ${z.menge} geschafft. ${z.text}.`); }
+  if (s.ereignis) neu('bedenkzeit', s.ereignis.bis, `Bedenkzeit: ${ereigniswerte(s.ereignis.art).titel}`, `Danach gilt „${ereigniswerte(s.ereignis.art).wahlen[0].name}“.`, { bezirk: s.bezirke.length > 1 ? s.ereignis.bezirk : -1 });
+  if (s.naht) neu('ankuendigung', s.naht.ab, 'Es liegt etwas in der Luft', vorfalltext(p, s, s.naht, ereigniswerte(s.naht.art).anzeichen), { bezirk: s.bezirke.length > 1 ? s.naht.bezirk : -1 });
+  for (const a of p.angebote) if (a.an === SPIELER || a.von === SPIELER) neu('bedenkzeit', a.bis, `Bedenkzeit: Vertrag über ${WAREN[a.ware].name}`, 'Danach verfällt das Angebot.');
+  if (s.brief) neu('bedenkzeit', s.brief.bis, 'Leserbrief', 'Danach wandert er in die Ablage.', { bezirk: s.brief.bezirk });
+  s.bezirke.forEach((b, bezirk) => { if (b.streik) neu('streik', b.streik.ab > m ? b.streik.ab : b.streik.bis, b.streik.ab > m ? `Streik droht ${imBezirk(b.name)}` : `Streik ${imBezirk(b.name)} endet`, b.streik.ab > m ? 'Hebst du dort vorher die Stimmung, fällt er aus.' : 'Dann wird wieder gearbeitet.', { bezirk }); });
+
+  // Bauten, nach Art und Monat zusammengefasst
+  const anteil = p.takt / schritteProMonat(p) - m, bauten = new Map<string, { typ: GebaeudeTyp; wann: number; n: number; feld: number }>();
+  for (const g of gebaeudeVon(p, SPIELER)) if (g.bau) {
+    const wann = m + Math.floor(anteil + bauende(p, g)), k = `${g.typ}/${wann}`, x = bauten.get(k);
+    if (x) x.n++; else bauten.set(k, { typ: g.typ, wann, n: 1, feld: g.feld });
+  }
+  for (const { typ, wann, n, feld } of bauten.values()) { const { name } = gebaeudeWerte(typ), ort = stadtNahe(p, feld); neu('bau', wann, n > 1 ? `${name}, ${n} Mal` : name, `Voraussichtlich fertig${ort ? n > 1 ? `, eines davon bei ${ort}` : `, bei ${ort}` : ''}.`, { feld, bezirk: p.umfang === 'land' ? p.bezirk[feld] : -1, etwa: true }); }
+  p.regionen.forEach((r, i) => { if (r.staat === SPIELER && r.bau) neu('bau', r.bau.fertig, projektwerte(p, i, r.bau.was).name, 'Dann ist das Projekt fertig.'); });
+
+  const kal = m % 12, bis = (ziel: number) => m + ((ziel - kal + 12) % 12 || 12), [start] = WINTER.monate, ende = (WINTER.monate[WINTER.monate.length - 1] + 1) % 12, luecke = Math.ceil(winterluecke(p, SPIELER));
+  if (WINTER.monate.includes(kal)) neu('winter', bis(ende), 'Der Winter ist vorbei', luecke > 0 ? `Bis dahin fehlen etwa ${luecke} Kohle.` : 'Die Kohle reicht bis dahin.');
+  else neu('winter', bis(start), 'Der Winter beginnt', luecke > 0 ? `Für alle Öfen fehlen noch etwa ${luecke} Kohle.` : 'Die Kohle reicht nach heutigem Stand.');
+  for (const x of STEUERLISTE) if (s.steuerAb[x] > m) neu('steuer', s.steuerAb[x], steuerwerte(x).name, 'Ab dann lässt sie sich wieder ändern.');
+  for (const x of s.nachwirkung) if (x.geld) { if (x.ab > m) neu('raten', x.ab + 1, `Erste Rate: ${x.text}`, `Dann ${mitVorzeichen(x.geld)} Geld im Monat.`); else neu('raten', x.bis, `Letzte Rate: ${x.text}`, `Bis dahin ${mitVorzeichen(x.geld)} Geld im Monat.`); }
+  return liste.sort((a, b) => a.in - b.in);
+}
+
+/* ---------- Offene Fäden ---------- */
+
+/** Drei bis fünf Sätze für den Abschied: Was läuft gerade, worauf lohnt es sich zurückzukommen? Das Spannendste zuerst. */
+export function faeden(p: Partie): string[] {
+  const s = spieler(p), q = s.politik, m = monat(p), liste: [number, string][] = [], sag = (rang: number, satz: string) => { liste.push([rang, satz]); }, rund = Math.round(q.zustimmung), wahl = q.wahl - m;
+  sag(wahl <= 12 ? 95 : 55, wahl <= 1 ? `Die Wahl steht vor der Tür, und ${rund} von 100 sind für dich.` : `Wahl in ${wahl} Monaten, zurzeit sind ${rund} von 100 für dich.`);
+  if (s.ereignis) sag(100, `Auf deinem Tisch wartet eine Entscheidung: ${ereigniswerte(s.ereignis.art).titel}.`);
+  if (s.naht) sag(90, vorfalltext(p, s, s.naht, ereigniswerte(s.naht.art).anzeichen));
+  if (q.versprechen) sag(85, `Dein Versprechen „${VERSPRECHEN[q.versprechen.was].titel}“ wird ${monate(q.versprechen.bis - m)} fällig.`);
+  if (q.antrag) sag(80, `Das Parlament stimmt ${monate(q.antrag.am - m)} über ${gesetzwerte(q.antrag.gesetz).name} ab.`);
+  s.bezirke.forEach(b => { if (b.streik) sag(88, b.streik.ab > m ? `${GRUPPEN[b.streik.gruppe].name} drohen ${imBezirk(b.name)} mit Streik.` : `${imBezirk(b.name).replace(/^./, c => c.toUpperCase())} wird gestreikt.`); });
+  if (s.ziel) { const z = zielwerte(s.ziel.was), stand = Math.min(z.menge, Math.max(0, Math.floor(zielFortschritt(p, s)))), rest = s.ziel.bis - m; sag(70, `Dein Ziel „${z.titel}“: ${stand} von ${z.menge} geschafft, ${rest <= 1 ? 'die Frist läuft ab' : `noch ${rest} Monate`}.`); }
+  const [naechster] = gebaeudeVon(p, SPIELER).filter(g => g.bau).map(g => ({ g, rest: bauende(p, g) })).sort((a, b) => a.rest - b.rest);
+  if (naechster) { const ort = stadtNahe(p, naechster.g.feld), { name } = gebaeudeWerte(naechster.g.typ); sag(65, `Auf der Baustelle${ort ? ` bei ${ort}` : ''} ist es bald so weit: ${name}, ${naechster.rest < 1 ? 'fast fertig' : `noch etwa ${Math.ceil(naechster.rest)} Monate`}.`); }
+  const [aerger] = [...GRUPPENLISTE].sort((a, b) => q.stimmung[a] - q.stimmung[b]), [klage] = q.gruende[aerger].filter(([, n]) => n < 0);
+  if (klage && q.stimmung[aerger] < 52) sag(q.stimmung[aerger] < 46 ? 82 : 60, `${GRUPPEN[aerger].name} sind unzufrieden. Ihr größter Grund: ${klage[0].replace(': ', ', ')}.`);
+  const luecke = Math.ceil(winterluecke(p, SPIELER)), suchende = Math.floor(s.bezirke.reduce((n, b) => n + b.suchende, 0)), voll = s.bezirke.reduce((a, b) => b.suchende > a.suchende ? b : a), ruinen = gebaeudeVon(p, SPIELER).filter(g => g.typ === 'ruine').length;
+  if (s.hunger > 0.02) sag(98, 'Im Land wird gehungert.');
+  if (luecke > 5) sag(m % 12 >= 7 || m % 12 <= 1 ? 78 : 40, `Für den Winter fehlen noch etwa ${luecke} Kohle.`);
+  if (suchende > 5) sag(50, `${suchende} Menschen suchen eine Wohnung${s.bezirke.length > 1 ? `, die meisten ${imBezirk(voll.name)}` : ''}.`);
+  if (s.brief) sag(58, `Ein Leserbrief ${ausBezirk(s.bezirke[s.brief.bezirk].name)} wartet auf eine Antwort.`);
+  if (ruinen) sag(35, ruinen === 1 ? 'Ein letztes Trümmerfeld liegt noch da.' : `${ruinen} Trümmerfelder warten auf Schaufeln.`);
+  sag(20, `${Math.floor(s.geld)} Geld liegen in der Kasse.`);
+  sag(10, `${Math.round(s.einwohner)} Menschen leben in deinem Land.`);
+  return liste.sort((a, b) => b[0] - a[0]).slice(0, LAGE.faeden.bis).map(([, satz]) => satz);
+}
+
+/* ---------- Damals und heute ---------- */
+
+export interface Vergleichszeile { name: string; damals: number; heute: number; /** Hat es sich zum Guten entwickelt? null = unverändert oder weder noch */ besser: boolean | null }
+export interface Vergleich { damals: string; heute: string; zeilen: Vergleichszeile[] }
+
+export function vergleich(p: Partie): Vergleich {
+  const a = p.anfang, b = bestand(p, spieler(p));
+  const zeile = (name: string, damals: number, heute: number, mehrIstGut: boolean | null): Vergleichszeile => { const x = Math.round(damals), y = Math.round(heute); return { name, damals: x, heute: y, besser: x === y || mehrIstGut === null ? null : y > x === mehrIstGut }; };
+  return {
+    damals: datum(a.monat), heute: datum(b.monat),
+    zeilen: [
+      zeile('Trümmerfelder', a.truemmer, b.truemmer, false),
+      // Weniger Notwohnungen ist gut, wenn daraus bessere Häuser wurden. Deshalb hier ohne Urteil.
+      ...WOHNEN.stufen.map((w, i) => zeile(w.name, a.wohnungen[i] ?? 0, b.wohnungen[i], i ? true : null)),
+      zeile('Einwohner', a.einwohner, b.einwohner, true), zeile('Wohnungssuchende', a.suchende, b.suchende, false),
+      zeile('Nahrung im Lager', a.nahrung, b.nahrung, true), zeile('Kohle im Lager', a.kohle, b.kohle, true), zeile('Güter im Lager', a.gueter, b.gueter, true),
+      zeile('Strom', a.strom, b.strom, true), zeile('Zustimmung', a.zustimmung, b.zustimmung, true),
+    ],
+  };
+}
+
+/* ---------- Chronik und Leserbriefe ---------- */
+
+export interface Chronikzeile { nr: number; monat: number; datum: string; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung'; /** -1 = das ganze Land */ bezirk: number; ort: string | null; wichtig: boolean }
+/** Geschichte der Partie, das Neueste zuerst */
+export const chronik = (p: Partie): Chronikzeile[] => p.chronik.map(x => ({ ...x, datum: datum(x.monat), ort: spieler(p).bezirke.length > 1 ? spieler(p).bezirke[x.bezirk]?.name ?? null : null })).reverse();
+
+export interface Leserbrief {
+  schluessel: string; titel: string; text: string;
+  absender: { name: string; beruf: string; ort: string }; bezirk: number;
+  /** Monate, bis er in die Ablage wandert */
+  in: number;
+  antworten: { name: string; text: string; folgen: { text: string; gut: boolean }[]; grund: string | null; aktion: Aktion }[];
+  weglegen: Aktion;
+}
+export function leserbrief(p: Partie): Leserbrief | null {
+  const s = spieler(p), { brief } = s;
+  if (!brief) return null;
+  const w = briefwerte(brief.art), { name: bezirk } = s.bezirke[brief.bezirk], [stadt] = STAEDTE.filter(x => p.bezirk[x.feld] === brief.bezirk);
+  return {
+    schluessel: `l-${brief.art}-${brief.nr}`, titel: w.titel, text: fuelle(w.text, { im: imBezirk(bezirk), bezirk, stadt: stadt.name }),
+    absender: { ...briefschreiber(p, brief), ort: bezirk }, bezirk: brief.bezirk, in: Math.max(0, brief.bis - monat(p)),
+    antworten: w.antworten.map((a, i) => ({
+      name: a.name, text: a.text, grund: briefProblem(s, i), aktion: { art: 'leserbrief', antwort: i },
+      folgen: [...(a.geld ? [{ text: `−${-a.geld} Geld`, gut: false }] : []), ...GRUPPENLISTE.flatMap(g => { const n = a.stimmung[g]; return n ? [{ text: `${GRUPPEN[g].name} ${imBezirk(bezirk)} ${n > 0 ? '+' : '−'}${Math.abs(n)}`, gut: n > 0 }] : []; })],
+    })),
+    weglegen: { art: 'leserbrief', antwort: null },
+  };
+}

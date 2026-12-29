@@ -112,7 +112,7 @@ describe('Haushalt', () => {
   });
 
   it('steht fertig in der Schnittstelle: Zeilen, Summe und Saldo passen zusammen', () => {
-    const spiel = neuesSpiel(7);
+    const spiel = neuesSpiel(7, undefined, 'europa');
     spiel.befehl({ art: 'pause', an: false });
     expect(spiel.befehl({ art: 'steuer', was: 'gewinn', satz: 35 })).toEqual({ ok: true });
     for (let i = 0; i < 48 * 2 + 4; i++) spiel.vergehe(0.25);

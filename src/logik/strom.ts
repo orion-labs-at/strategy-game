@@ -1,9 +1,9 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { STROM, STUFEN } from '../werte/regionen';
-import { SEKUNDEN_PRO_MONAT } from '../werte/zeit';
 import { hausstufe, kernwohnung } from './bezirke';
 import { anzahl, eintraege, gebaeudeVon } from './kennzahlen';
 import type { Gebaeude, Partie } from './typen';
+import { sekundenProMonat } from './zeit';
 
 export interface Stromlage { erzeugt: number; bedarf: number; /** 0 bis 1 */ deckung: number }
 
@@ -39,7 +39,7 @@ export const kohlekraftwerke = (p: Partie, staat: number): number => p.regionen.
 export function heizeKraftwerke(p: Partie, staat: number): void {
   const s = p.staaten[staat], { dauer, eingang } = gebaeudeWerte('kraftwerk').betrieb!;
   const bedarf = {
-    kohle: s.kern ? anzahl(p, staat, 'kraftwerk') * eingang!.kohle! * SEKUNDEN_PRO_MONAT / dauer : 0,
+    kohle: s.kern ? anzahl(p, staat, 'kraftwerk') * eingang!.kohle! * sekundenProMonat(p) / dauer : 0,
     oel: p.regionen.reduce((n, r) => n + (r.staat === staat && r.kraftwerke.includes('oel') ? STROM.oelJeMonat : 0), 0),
   };
   let soll = 0, ist = 0;

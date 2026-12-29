@@ -1,0 +1,143 @@
+import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
+import { BERATERIN, BLAETTER, datum, type Beratung, type Entscheidung, type Vergleichszeile } from '../../schnittstelle';
+import { bild, ganz, h, inMonaten, mitZeichen, nochMonate, pfeil } from './baustein';
+import type { Buero, Seite } from './blatt';
+import { draengendster } from './drang';
+import { druckbild, gesicht, lampe, radio, reisszwecke, telefon } from './zeichnung';
+import { launenfeld, wandkarte } from './wandkarte';
+
+/** So viele Depeschen liegen einzeln da, der Rest steht als Zahl darunter. */
+const DEPESCHEN = 3;
+const HERKUNFT: Record<Entscheidung['art'], string> = { ereignis: 'Depesche', angebot: 'Angebot', ziel: 'Staatsziel', versprechen: 'Wahlkampf' };
+const [AMTSANTRITT] = datum(0).split(' ');
+
+/** Was sich seit dem Amtsantritt am stärksten bewegt hat. Zustimmung und Trümmer stehen immer dabei. */
+export function auffaellig(zeilen: readonly Vergleichszeile[], zahl: number): Vergleichszeile[] {
+  const wucht = (z: Vergleichszeile): number => (/^(Trümmer|Zustimmung)/.test(z.name) ? 100 : 0) + Math.abs(z.heute - z.damals) / Math.max(4, z.damals, z.heute);
+  const vorn = [...zeilen].sort((a, b) => wucht(b) - wucht(a)).slice(0, zahl);
+  return zeilen.filter(z => vorn.includes(z));
+}
+
+/** Erste Seite im Büro. Alles, was hier steht, ist von heute, und was sich anklicken lässt, hebt sich vom Tisch. */
+export class Schreibtisch implements Seite {
+  constructor(private readonly b: Buero) {}
+
+  zeige(): HTMLElement {
+    const { spiel, lage } = this.b.leitstand, fragen = lage.ende ? [] : spiel.entscheidungen(), brief = spiel.leserbrief();
+    return h('div', { class: 'bu-raum' },
+      h('div', { class: 'bu-wand', 'aria-hidden': 'true' }), h('div', { class: 'bu-platte', 'aria-hidden': 'true' }),
+      h('div', { class: 'bu-szene' },
+        this.karte(), this.vergleich(), this.kalender(), this.staatsziel(),
+        h('div', { class: `bu-ding bu-lampe${fragen.length ? ' an' : ''}`, 'aria-hidden': 'true', title: fragen.length ? 'Die Lampe brennt, solange etwas offen ist.' : '' }, lampe()),
+        this.radio(), this.zeitung(), this.depeschen(fragen, brief), this.zettel(), this.akten(), this.kasse(), this.telefon()));
+  }
+
+  /* ---------- An der Wand ---------- */
+
+  private karte(): HTMLElement {
+    const { b } = this, { bezirke } = b.politik, viele = bezirke.length > 1, offen = (bezirk: number): void => b.schlageAuf('volk', { bezirk });
+    const schlimm = draengendster(bezirke);
+    return h('section', { class: 'bu-ding bu-wandkarte', 'aria-label': 'Karte der Stimmung' },
+      wandkarte(b.leitstand, -1, offen),
+      h('div', {},
+        h('h3', {}, viele ? 'Stimmung im Land' : 'Stimmung im Bezirk'),
+        h('ul', {}, ...bezirke.map(x => h('li', { 'data-merk': `b-${x.nr}` }, h('button', { class: 'bu-zeile', 'data-merk': 'k', onclick: () => offen(x.nr) }, launenfeld(x.zustimmung), h('span', {}, x.name), h('b', {}, `${Math.round(x.zustimmung)} %`), pfeil(b.tendenz.wert(x.nr)))))),
+        h('p', { class: 'bu-drang', 'data-merk': 'drang' }, h('strong', {}, schlimm ? 'Am dringendsten' : 'Alles ruhig'), schlimm ? (schlimm.streik ? `${schlimm.name}: ${schlimm.streik.text}` : schlimm.problem!.text) : 'Aus keinem Bezirk kommt eine Klage.')));
+  }
+
+  private vergleich(): HTMLElement {
+    const v = this.b.leitstand.spiel.vergleich(), am = v.damals === v.heute;
+    return h('button', { class: 'bu-ding bu-damals', 'data-merk': 'damals', 'aria-label': `Vergleich ${v.damals} und ${v.heute} öffnen`, onclick: () => this.b.schlageAuf('presse') },
+      h('span', { class: 'bu-titel' }, `${v.damals} und heute`),
+      am ? h('span', { class: 'bu-still' }, `Hier hängt bald der Vergleich. Noch ist ${AMTSANTRITT}, und alles liegt vor dir.`)
+        : h('span', { class: 'bu-gegen' }, ...auffaellig(v.zeilen, 7).flatMap(z => [h('i', {}, z.name), h('span', {}, ganz(z.damals)), h('b', { class: z.besser === null ? '' : z.besser ? 'ja' : 'nein' }, `${ganz(z.heute)}${z.besser === null ? '' : z.besser ? ' ✓' : ' ✗'}`)])));
+  }
+
+  private kalender(): HTMLElement {
+    const { wahl, umfrage } = this.b.politik, [monat, jahr] = this.b.leitstand.lage.zeit.datum.split(' '), { ende } = this.b.leitstand.lage;
+    return h('button', { class: `bu-ding bu-kalender${umfrage ? ' eilig' : ''}`, 'data-merk': 'kalender', onclick: () => this.b.schlageAuf('volk') },
+      h('span', { class: 'bu-jahr' }, jahr), h('strong', {}, monat),
+      h('span', { class: 'bu-bis' }, ende ? 'Keine Wahlen mehr' : wahl.in <= 0 ? 'Wahltag' : h('b', {}, String(wahl.in)), !ende && wahl.in > 0 && (wahl.in === 1 ? ' Monat bis zur Wahl' : ' Monate bis zur Wahl')),
+      h('small', {}, umfrage ? 'Es ist Wahlkampf' : wahl.datum));
+  }
+
+  private staatsziel(): HTMLElement {
+    const z = this.b.leitstand.spiel.ziel();
+    return h('section', { class: `bu-ding bu-ziel${z ? '' : ' bu-ohne'}`, 'aria-label': 'Staatsziel' },
+      h('h3', {}, 'Staatsziel'),
+      z ? h('strong', {}, z.titel) : h('p', {}, 'Der Rahmen ist noch leer. Dein nächstes Ziel kommt als Depesche.'),
+      z && h('p', {}, z.text),
+      z && h('div', { class: 'bu-strich', role: 'img', 'aria-label': `${ganz(z.stand)} von ${ganz(z.menge)}` }, h('u', { style: `width:${Math.min(100, z.stand / Math.max(1, z.menge) * 100)}%` })),
+      z && h('p', { class: 'bu-fuss' }, `${ganz(z.stand)} von ${ganz(z.menge)}, ${nochMonate(z.in)}`));
+  }
+
+  /* ---------- Auf dem Tisch ---------- */
+
+  private radio(): HTMLElement {
+    const a = this.b.politik.zeitung.find(x => x.texte.some(t => t.blatt === 'rundfunk')), t = a?.texte.find(x => x.blatt === 'rundfunk')?.text;
+    return h('button', { class: 'bu-ding bu-radio', 'data-merk': 'radio', onclick: () => this.b.schlageAuf('presse') }, radio(),
+      h('span', { class: 'bu-durchsage' }, h('b', {}, BLAETTER.rundfunk.name), t ? `„${t}“` : 'Im Radio läuft Tanzmusik. Nachrichten gibt es, sobald etwas geschieht.'));
+  }
+
+  private zeitung(): HTMLElement {
+    const [a] = this.b.politik.zeitung, t = a && (a.texte.find(x => x.blatt !== 'rundfunk') ?? a.texte[0]), rest = a?.texte.filter(x => x !== t && x.blatt !== 'rundfunk') ?? [];
+    return h('button', { class: `bu-ding bu-titelseite${a ? '' : ' bu-ohne'}`, 'data-merk': 'zeitung', 'aria-label': a ? `Zeitung von heute: ${t.text}` : 'Zeitung', onclick: () => this.b.schlageAuf('presse') },
+      h('span', { class: 'bu-mast' }, t ? BLAETTER[t.blatt].name : 'Schichtblatt'),
+      h('span', { class: 'bu-datumszeile' }, h('i', {}, a ? datum(a.monat) : this.b.leitstand.lage.zeit.datum), h('i', {}, t ? BLAETTER[t.blatt].art : 'Zeitung der Arbeiter')),
+      h('strong', {}, t ? t.text : 'Die erste Ausgabe ist noch im Druck'),
+      druckbild(a?.art ?? 'fabrik'),
+      ...rest.slice(0, 2).map(x => h('span', { class: 'bu-meldung' }, h('b', {}, BLAETTER[x.blatt].name), x.text)),
+      !a && h('span', { class: 'bu-meldung' }, 'Sobald im Land etwas geschieht, steht es hier.'));
+  }
+
+  private depeschen(fragen: readonly Entscheidung[], brief: ReturnType<Buero['leitstand']['spiel']['leserbrief']>): HTMLElement {
+    const { b } = this, termine = fragen.length ? [] : b.leitstand.spiel.zeitleiste().filter(t => t.art !== 'bedenkzeit').slice(0, 3), zeigt = fragen.slice(0, DEPESCHEN);
+    return h('section', { class: 'bu-ding bu-unterlage', 'aria-label': 'Depeschen' },
+      h('h3', {}, fragen.length ? fragen.length === 1 ? 'Eine Depesche wartet' : `${fragen.length} Depeschen warten` : 'Keine Depesche offen'),
+      ...zeigt.map(e => {
+        const eilig = e.in !== null && e.in <= 1;
+        return h('button', { class: `bu-depesche${eilig ? ' eilig' : ''}`, 'data-merk': e.schluessel, onclick: () => b.leitstand.akte.oeffne(e.schluessel) },
+          h('span', { class: 'bu-herkunft' }, h('i', {}, `${HERKUNFT[e.art]}${e.absender ? ` aus ${e.absender.ort}` : ''}`), e.in !== null && h('i', { class: eilig ? 'nein' : '' }, `${eilig ? 'Eilt, ' : ''}${nochMonate(e.in)}`)),
+          h('strong', {}, e.titel), h('span', {}, e.absender ? `${e.absender.name}, ${e.absender.amt}` : e.text));
+      }),
+      fragen.length > DEPESCHEN && h('p', { class: 'bu-mehr' }, `Darunter ${fragen.length - DEPESCHEN === 1 ? 'liegt noch eine' : `liegen noch ${fragen.length - DEPESCHEN}`}.`),
+      brief && zeigt.length < DEPESCHEN && h('button', { class: 'bu-umschlag', 'data-merk': 'brief', onclick: () => b.schlageAuf('presse') },
+        h('span', { class: 'bu-herkunft' }, h('i', {}, `Leserbrief, ${brief.absender.ort}`), h('i', {}, nochMonate(brief.in))), h('strong', {}, brief.titel), h('span', {}, `${brief.absender.name}, ${brief.absender.beruf}`)),
+      !fragen.length && h('div', { class: 'bu-vorschau', 'data-merk': 'vorschau' }, h('p', {}, termine.length ? 'Das steht als Nächstes an:' : 'Der Tisch ist leer. Genieß es, solange es dauert.'),
+        ...termine.map(t => h('p', { class: 'bu-termin', 'data-merk': t.titel }, h('b', {}, `${t.etwa ? 'etwa ' : ''}${t.datum}`), t.titel))));
+  }
+
+  private zettel(): HTMLElement {
+    const { gruppen } = this.b.politik;
+    return h('section', { class: 'bu-ding bu-zettel', 'aria-label': 'Stimmung der drei Gruppen' }, reisszwecke(), h('h3', {}, 'Wer ist für mich?'),
+      ...gruppen.map(g => { const [grund] = g.gruende; return h('button', { 'data-merk': g.nr, title: `${g.name} sind ${LAUNEN[laune(g.wert)]}. Klick zeigt die Gründe.`, onclick: () => this.b.schlageAuf('volk', { bezirk: -1, gruppe: g.nr }) },
+        gesicht(laune(g.wert)), h('strong', {}, g.name), h('b', {}, `${Math.round(g.wert)} %`), pfeil(this.b.tendenz.wert(-1, g.nr)), h('small', {}, grund ? `${grund[0]} ${mitZeichen(grund[1])}` : 'noch keine klare Meinung')); }));
+  }
+
+  private akten(): HTMLElement {
+    const { antrag: a, gesetze } = this.b.politik;
+    return h('button', { class: 'bu-ding bu-akten', 'data-merk': 'akten', onclick: () => this.b.schlageAuf('gesetze', a ? { gesetz: a.gesetz } : undefined) },
+      bild('stapel', '0 0 200 40', '<path d="M8 40L16 6H192L186 40Z" fill="#8a7347"/><path d="M4 40L10 16H188L184 40Z" fill="#b59a63"/><path d="M0 40L5 25H180L178 40Z" fill="#d6bd84"/>', 'bu-stapel'),
+      h('span', { class: 'bu-deckel' }, h('i', {}, 'Akte Parlament'), h('strong', {}, a ? a.text : 'Kein Antrag läuft'), h('span', { class: a ? a.ja >= a.noetig ? 'ja' : 'nein' : '' }, a ? `${a.ja} von ${a.noetig} Stimmen, ${inMonaten(a.in)}` : `${gesetze.length} Gesetze liegen bereit`)));
+  }
+
+  private kasse(): HTMLElement {
+    const { saldo } = this.b.politik.haushalt, { geld } = this.b.leitstand.lage.staat;
+    return h('button', { class: 'bu-ding bu-kasse', 'data-merk': 'kasse', onclick: () => this.b.schlageAuf('haushalt') }, h('i', {}, 'Kassenbuch'),
+      h('span', {}, 'In der Kasse', h('b', {}, ganz(geld))), h('span', {}, 'Bleibt im Monat', h('b', { class: saldo < 0 ? 'nein' : 'ja' }, mitZeichen(saldo))));
+  }
+
+  private telefon(): HTMLElement {
+    const { leitstand: l } = this.b, r = l.spiel.berater()[0] as Beratung | undefined;
+    return h('button', { class: 'bu-ding bu-telefon', 'data-merk': 'telefon', disabled: !r?.ziel, title: r?.ziel ? 'Zeigen, was gemeint ist' : '', onclick: () => { if (r) this.folge(r); } },
+      h('span', { class: 'bu-gespraech' }, h('i', {}, l.lage.umfang === 'land' ? `Anruf: ${BERATERIN.name}` : 'Dein Berater ruft an'), h('strong', {}, r ? r.text : 'Nichts Neues'), h('span', {}, r ? r.fehlt ?? r.grund : 'Alles läuft. Beim nächsten Klingeln gibt es mehr.')), telefon());
+  }
+
+  /** Führt dorthin, wovon die Beraterin spricht. Gehandelt wird erst dort. */
+  private folge(r: Beratung): void {
+    const { leitstand: l } = this.b, a = r.aktion;
+    if (!r.ziel) return;
+    if (r.ziel.art !== 'staat') l.schalteStaat(false);
+    l.geheZu(r.ziel, a?.art === 'antrag' ? { stufe: a.stufe } : a?.art === 'steuer' ? { satz: a.satz } : {});
+  }
+}

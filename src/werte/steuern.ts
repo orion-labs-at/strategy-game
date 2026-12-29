@@ -53,6 +53,7 @@ export const AUSGABEN = {
   verwaltung: { name: 'Verwaltung', laufend: true },
   gebaeude: { name: 'Unterhalt der Gebäude', laufend: true },
   gesetze: { name: 'Gesetze', laufend: true },
+  raten: { name: 'Raten und Zuschüsse', laufend: true },
   entscheidungen: { name: 'Entscheidungen, Reden und Besuche', laufend: false },
   bauen: { name: 'Bauen und Räumen', laufend: false },
 } as const;

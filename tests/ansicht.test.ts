@@ -1,10 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ton } from '../src/ansicht/farben';
-import { bauwerk, geruest, warenmodell } from '../src/ansicht/gebaeudemodelle';
+import { lastwagen, lokomotive } from '../src/ansicht/fahrzeuge';
+import { bauwerk, geruest, varianten, warenmodell } from '../src/ansicht/gebaeudemodelle';
+import { AUSLAND, gebieteVon, innere, MEER, schriftplaetze } from '../src/ansicht/grenzen';
 import { ENTFERNUNG, Kamera } from '../src/ansicht/kamera';
+import { Tageslauf, tagesstand } from '../src/ansicht/licht';
 import { BRUECKENHOEHE, Relief } from '../src/ansicht/relief';
-import { GELAENDE, neuesSpiel, WARENLISTE } from '../src/schnittstelle';
+import { buendle, freierPlatz, type Kasten } from '../src/ansicht/schilder';
+import { laune, launenfarbe } from '../src/ansicht/stimmungsbild';
+import { gleisnetz, schiffsweg, SCHRITT, strassen, verkehrsmenge } from '../src/ansicht/strecken';
+import { GELAENDE, neuesSpiel, WARENLISTE, type GebaeudeTyp } from '../src/schnittstelle';
 
 const kamera = (): Kamera => {
   const k = new Kamera(60);
@@ -50,6 +56,22 @@ describe('Kamera', () => {
     laufe(k);
     expect(Math.sin(k.drehung * 4)).toBeCloseTo(0, 1);
   });
+
+  it('zeigt zu Beginn Bonn, Köln und Essen und passt weit weg das ganze Land ins Bild', () => {
+    const spiel = neuesSpiel(7), { staedte } = spiel.karte(), k = new Kamera(60), mitte = { x: 28.5, y: 31 };
+    k.groesse(1440, 900);
+    k.beginne(staedte.find(s => s.sitz)!, true);
+    for (const name of ['Bonn', 'Köln', 'Essen']) {
+      const s = staedte.find(s => s.name === name)!, p = k.aufSchirm(s.x, 0.2, s.y);
+      expect(p.vorn && p.x > 150 && p.x < 1290 && p.y > 110 && p.y < 740, name).toBe(true);
+    }
+    k.springeZu(mitte.x, mitte.y, true);
+    k.zoome(0.001);
+    laufe(k);
+    for (const s of staedte) { const p = k.aufSchirm(s.x, 0.2, s.y); expect(p.x > 60 && p.x < 1380 && p.y > 60 && p.y < 840, s.name).toBe(true); }
+    // Ganz weit weg liegt das Land gerade: Hamburg genau so weit rechts wie auf der Karte.
+    expect(Math.sin(k.winkel)).toBeCloseTo(0, 1);
+  });
 });
 
 describe('Relief', () => {
@@ -77,21 +99,119 @@ describe('Relief', () => {
 });
 
 describe('Modelle', () => {
-  it('gibt es für jedes Gebäude und jede Ware, und Häuser bleiben auf ihrem Feld', () => {
-    for (const typ of ['sitz', ...neuesSpiel(1).bauangebot().map(b => b.typ)] as const) {
-      const { modell } = bauwerk(typ, '#2f6f9f'), g = modell.geometrie();
+  it('gibt es für jedes Gebäude in jeder Stufe und Variante, und Häuser bleiben auf ihrem Feld', () => {
+    const typen = new Set<GebaeudeTyp>(['sitz', 'stadtkern', 'ruine', ...neuesSpiel(1).bauangebot().map(b => b.typ), ...neuesSpiel(1, undefined, 'europa').bauangebot().map(b => b.typ)]);
+    expect(typen.size).toBeGreaterThan(18);
+    for (const typ of typen) for (const stufe of typ === 'wohnhaus' ? [1, 2, 3] : [1]) for (let variante = 0; variante < varianten(typ); variante++) {
+      const name = `${typ} ${stufe} ${variante}`, { modell } = bauwerk(typ, '#2f6f9f', { stufe, variante }), g = modell.geometrie(), licht = g.getAttribute('licht');
       g.computeBoundingBox();
       const { min, max } = g.boundingBox!;
-      expect(max.y, typ).toBeGreaterThan(0.3);
-      for (const w of [-min.x, -min.z, max.x, max.z]) expect(w, typ).toBeLessThan(0.53);
-      expect(g.getAttribute('position').array.every(Number.isFinite), typ).toBe(true);
+      expect(max.y, name).toBeGreaterThan(0.3);
+      for (const w of [-min.x, -min.z, max.x, max.z]) expect(w, name).toBeLessThan(0.53);
+      expect(g.getAttribute('position').array.every(Number.isFinite), name).toBe(true);
+      expect(g.getAttribute('position').count / 3, name).toBeLessThan(2100);
+      expect(licht.count, name).toBe(g.getAttribute('position').count);
       expect(geruest(modell.hoehe).hoehe).toBeGreaterThan(0.3);
     }
+    expect([varianten('wohnhaus'), varianten('ruine'), varianten('stadtkern')]).toEqual([3, 3, 5]);
+    for (const m of [lastwagen(), lokomotive()]) expect(m.geometrie().getAttribute('position').count).toBeGreaterThan(60);
     for (const w of WARENLISTE) expect(warenmodell(w).geometrie().getAttribute('position').count, w).toBeGreaterThan(10);
   });
 
   it('kann Farbabstufungen verketten', () => {
     expect(ton(ton('#808080', 0.5), -0.5)).toBe('rgb(95,95,95)');
+  });
+});
+
+describe('Bezirke', () => {
+  const spiel = neuesSpiel(7), karte = spiel.karte(), { nr } = spiel.lage().staat;
+
+  it('haben geschlossene Umrisse, die zusammen genau das eigene Land bedecken', () => {
+    const g = gebieteVon(karte, nr), flaeche = (r: { x: number; y: number }[]) => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + (p.x * q.y - q.x * p.y) / 2; }, 0);
+    for (let b = 0; b < 6; b++) {
+      const ringe = g.umrisse.get(b)!, felder = karte.bezirk.filter((x, f) => x === b && karte.besitz[f] === nr).length;
+      for (const r of ringe) expect(Math.hypot(r[0].x - r[r.length - 1].x, r[0].y - r[r.length - 1].y)).toBeLessThan(0.8);
+      expect(Math.abs(ringe.reduce((s, r) => s + flaeche(r), 0)) / felder).toBeCloseTo(1, 1);
+    }
+    expect(g.umrisse.has(AUSLAND) && g.umrisse.has(MEER)).toBe(true);
+    expect(innere(g).length).toBeGreaterThan(4);
+  });
+
+  it('bekommen Schriftplätze, die im Bezirk selbst liegen', () => {
+    const plaetze = schriftplaetze(karte);
+    expect(plaetze).toHaveLength(6);
+    plaetze.forEach((l, b) => { expect(l.length).toBeGreaterThan(10); for (const p of l) expect(karte.bezirk[p.y * karte.breite + p.x]).toBe(b); });
+  });
+
+  it('zeigen ihre Stimmung mit Farbe und Muster', () => {
+    expect([10, 41, 45, 49, 50, 90].map(laune)).toEqual([0, 0, 1, 1, 2, 2]);
+    expect(new Set([20, 46, 70].map(launenfarbe)).size).toBe(3);
+  });
+});
+
+describe('Schilder', () => {
+  it('überdecken sich nicht, auch wenn alle an dieselbe Stelle wollen', () => {
+    const belegt: Kasten[] = [];
+    for (let i = 0; i < 9; i++) belegt.push(freierPlatz(80, 20, [{ x: 400, y: 300 }, { x: 400, y: 330 }], belegt).kasten);
+    belegt.forEach((a, i) => belegt.slice(i + 1).forEach(b => expect(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2).toBe(true)));
+    // Der Platz vom vorigen Bild hat Vorrang, damit Schilder nicht springen.
+    expect(freierPlatz(80, 20, [{ x: 0, y: 0 }, { x: 0, y: 50 }], [], 1).kasten.y).toBe(50);
+  });
+
+  it('fassen gleiche Hinweise in der Nähe zusammen und halten verschiedene auseinander', () => {
+    const h = buendle([{ x: 0, y: 0, ware: 'mehl' }, { x: 12, y: 0, ware: 'mehl' }, { x: 4, y: 2, ware: 'kohle' }, { x: 300, y: 0, ware: 'mehl' }], 40, 24);
+    expect(h.map(x => x.zahl)).toEqual([2, 1, 1]);
+    expect(Math.abs(h[0].x - h.find(x => x.ware === 'kohle')!.x)).toBeGreaterThan(20);
+  });
+});
+
+describe('Tag und Nacht', () => {
+  it('hat einen langen Tag, eine kürzere Nacht und keine Sprünge', () => {
+    const t = Array.from({ length: 900 }, (_, i) => tagesstand(i / 900));
+    expect(t.filter(x => x.nacht < 0.05).length / 900).toBeGreaterThan(0.5);
+    expect(t.filter(x => x.nacht > 0.95).length / 900).toBeGreaterThan(0.1);
+    t.forEach((x, i) => { expect(Math.abs(x.nacht - t[(i + 1) % 900].nacht)).toBeLessThan(0.04); expect(x.glut).toBeGreaterThanOrEqual(0); });
+  });
+
+  it('bleibt abgeschaltet beim hellen Tag und wird in der Pause ruhig wieder hell', () => {
+    const l = new Tageslauf();
+    for (let i = 0; i < 900; i++) expect(l.weiter(0.1, true, false).nacht).toBeLessThan(0.05);
+    l.stelle(0.85);
+    const vorher = l.weiter(0, true, true).nacht;
+    expect(vorher).toBeGreaterThan(0.5);
+    expect(l.weiter(0.05, false, true).nacht).toBeGreaterThan(vorher - 0.2);
+    for (let i = 0; i < 50; i++) l.weiter(0.1, false, true);
+    expect(l.weiter(0.1, false, true).nacht).toBeLessThan(0.05);
+  });
+});
+
+describe('Verkehr', () => {
+  const spiel = neuesSpiel(7), karte = spiel.karte(), n = karte.breite;
+
+  it('fährt auf Landstraßen, Gleisen und dem Rhein', () => {
+    const wege = strassen(karte), auf = new Set([...karte.strasse, ...karte.staedte.map(s => s.feld)]), netz = gleisnetz(karte), rhein = schiffsweg(karte)!;
+    expect(wege.length).toBeGreaterThan(6);
+    for (const w of wege) for (const f of w.felder) expect(auf.has(f)).toBe(true);
+    expect(netz.linien).toHaveLength(3);
+    // Bei diesem Startwert teilen sich zwei Städte den Bahnhof.
+    expect(gleisnetz(neuesSpiel(23 * 7919).karte()).linien).toHaveLength(3);
+    for (const l of netz.linien) l.punkte.forEach((p, i) => { if (i) expect(Math.hypot(p.x - l.punkte[i - 1].x, p.y - l.punkte[i - 1].y)).toBeLessThan(SCHRITT * 1.05); });
+    for (const f of rhein.felder) expect(karte.gelaende[f]).toBe(GELAENDE.fluss);
+    // Wo niemand baut, bleiben die Gleise liegen.
+    expect(gleisnetz(karte, netz).linien.map(l => l.felder)).toEqual(netz.linien.map(l => l.felder));
+  });
+
+  it('wächst mit Arbeit und Warenbewegung und bleibt begrenzt', () => {
+    const { staat } = spiel.lage(), wenig = verkehrsmenge({ ...staat, stellen: 0 }), mehr = verkehrsmenge({ ...staat, stellen: 600, besetzung: 1 }), voll = verkehrsmenge({ ...staat, stellen: 1e6, besetzung: 1 });
+    expect(mehr.laster).toBeGreaterThan(wenig.laster);
+    expect(mehr.zuege).toBeGreaterThan(wenig.zuege);
+    expect(voll.laster + voll.zuege + voll.kaehne).toBeLessThan(80);
+  });
+
+  it('gibt es nur in Westdeutschland', () => {
+    const alt = neuesSpiel(7, undefined, 'europa').karte();
+    expect([strassen(alt).length, gleisnetz(alt).linien.length, schiffsweg(alt)]).toEqual([0, 0, null]);
+    expect(n).toBe(60);
   });
 });
 

@@ -147,9 +147,11 @@ export const WAHL = {
   erste: 30, alle: 48, noetig: 50,
   /** So viele Monate vorher beginnt der Wahlkampf mit Umfragen je Bezirk. */
   wahlkampf: 6,
+  /** So viele Gründe je Gruppe nennt die Umfrage */
+  gruende: 2,
   /** Am Wahltag weicht jeder Bezirk höchstens so weit von der Stimmung ab. */
   streuung: 1.5,
-  umsturzUnter: 22, umsturzMonate: 5,
+  umsturzUnter: 20, umsturzMonate: 5,
 };
 
 /** Ein Besuch hebt nur dort die Stimmung, wo du hinfährst. */
@@ -205,16 +207,32 @@ export const STREIK = {
 
 export const VERSPRECHEN = {
   wohnraum: { titel: 'Ein Dach für alle', text: 'Höchstens 2 von 100 Menschen ohne Wohnung und 12 Plätze frei.' },
-  brot: { titel: 'Brot für ein halbes Jahr', text: 'Nahrung für sechs Monate im Lager, mindestens 60.' },
+  brot: { titel: 'Brot auf Vorrat', text: 'Nahrung für drei Monate im Lager, mindestens 60.' },
   truemmer: { titel: 'Weg mit dem Schutt', text: 'Fünf Trümmerfelder räumen.' },
   arbeit: { titel: 'Arbeit für alle', text: 'Höchstens 10 von 100 ohne Arbeit.' },
   gueter: { titel: 'Volle Regale', text: 'Güter für das ganze Volk.' },
+  // Diese drei gibt es nur im Wahlkampf. Gemessen wird am Tag, an dem du dein Wort gibst.
+  neubau: { titel: 'Neue Wohnungen, Wort drauf', text: 'Wohnraum für 45 Menschen mehr als heute.' },
+  brotpreis: { titel: 'Das Brot bleibt billig', text: 'Niemand hungert, Nahrung für zwei Monate im Lager, und die Verbrauchsteuer steigt nicht.' },
+  keineSteuer: { titel: 'Keine neue Steuer', text: 'Die drei Steuern sind zusammen nicht höher als heute.' },
 } as const;
 export type Versprechen = keyof typeof VERSPRECHEN;
 export const VERSPRECHENLISTE = Object.keys(VERSPRECHEN) as Versprechen[];
 export const VERSPRECHEN_REGEL = {
   frist: 10, sofort: 8, gehalten: 7, gebrochen: -13,
-  freiePlaetze: 12, ohneWohnung: 0.02, nahrungMonate: 6, nahrung: 60, truemmer: 5, ohneArbeit: 0.1, gueter: 0.8,
+  freiePlaetze: 12, ohneWohnung: 0.02, nahrungMonate: 3, nahrung: 60, truemmer: 5, ohneArbeit: 0.1, gueter: 0.8,
+};
+
+/**
+ * Im Wahlkampf stehen drei Versprechen zur Wahl, die zur Lage passen. Abgerechnet wird einen Monat vor der Wahl.
+ * Wer sein Wort hält, bekommt einen Bonus. Wer es bricht, zahlt doppelt.
+ */
+export const WAHLVERSPRECHEN = {
+  auswahl: 3, nurHier: ['neubau', 'brotpreis', 'keineSteuer'] as readonly Versprechen[],
+  /** So viele Monate vor der Wahl nimmt dir das noch jemand ab */
+  mindestens: 3,
+  sofort: 3, gehalten: 5, gebrochen: -10,
+  wohnraum: 45, nahrungMonate: 2,
 };
 
 /**
@@ -228,7 +246,7 @@ export const URSACHEN = {
   /** Aufbau: je Haus und 100 Einwohner, höchstens */
   aufbau: 1.1, aufbauHoechstens: 6,
   /** Je Prozent der Menschen ohne Wohnung, höchstens. Volle Häuser ab diesem Anteil, je Prozent, höchstens */
-  wohnungsnot: 0.6, wohnungsnotHoechstens: 14, engAb: 0.93, eng: 0.6, engHoechstens: 4,
+  wohnungsnot: 0.5, wohnungsnotHoechstens: 11, engAb: 0.93, eng: 0.6, engHoechstens: 4,
   /** Arbeitslosigkeit ab diesem Anteil, je Prozent darüber. Darunter freuen sich alle. */
   arbeitslosAb: 0.15, arbeitslos: 0.2, arbeitFuerAlle: 3,
   /** Je Wohnstufe über oder unter dem, was die Leute erwarten */

@@ -1,29 +1,43 @@
 import { Buehne } from '../ansicht/buehne';
 import { Lagekarte } from '../ansicht/lagekarte';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Spiel, type Uebersicht,
+  AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
 import { Berater } from './berater';
 import { Depeschen } from './depeschen';
 import { nimmBilderAuf } from './dom';
+import { ladeEinstellungen, merkeEinstellungen, type Einstellungen } from './einstellungen';
 import { richteEingabeEin } from './eingabe';
 import { Entscheidungskarte } from './entscheidungskarte';
 import { Kopfleiste } from './kopfleiste';
+import { Marktfenster } from './marktfenster';
 import { Menue } from './menue';
 import { lade, speichere, type Platz } from './speicher';
 import { Ende } from './ende';
 import { Staatsbuero } from './staatsbuero';
+import { Titelblatt } from './titelblatt';
+import { Warumfenster } from './warum';
 import { Weltfenster, type Weltreiter } from './weltfenster';
 import { Zeigertext } from './zeigertext';
+import { Zeitleiste } from './zeitleiste';
+
+/** Blätter im Büro. Berater, Zeitleiste, Zeitung und Kopfleiste schlagen sie direkt auf. */
+export type Bueroblatt = 'schreibtisch' | 'haushalt' | 'volk' | 'gesetze' | 'presse';
+export type Ziel = NonNullable<Beratung['ziel']>;
+const BLATT: Record<Extract<Ziel, { art: 'staat' }>['reiter'], Bueroblatt> = { volk: 'volk', parlament: 'gesetze', steuern: 'haushalt', bezirke: 'volk' };
+
+/** Entfernung der Kamera, bei der alle Bezirke ins Bild passen */
+const GANZES_LAND = 104;
 
 /** Hält Spiel, Kamera und Auswahl zusammen und verteilt sie an die 3D-Bühne und die Anzeigen. */
 export class Leitstand {
   spiel: Spiel;
   karte: Karte;
   lage: Uebersicht;
-  readonly angebot: Map<GebaeudeTyp, Bauangebot>;
+  /** Entsteht neu, wenn eine Partie mit anderem Umfang beginnt. */
+  angebot: Map<GebaeudeTyp, Bauangebot>;
   bauTyp: GebaeudeTyp | null = null;
   auswahl = 0;
   /** Feld unter der Maus oder -1 */
@@ -38,6 +52,17 @@ export class Leitstand {
   readonly menue: Menue;
   readonly staat: Staatsbuero;
   readonly welt: Weltfenster;
+  /** Handel mit dem Weltmarkt, nur in `land`. In `europa` steht er im Weltfenster. */
+  readonly markt: Marktfenster;
+  readonly warum: Warumfenster;
+  readonly ende: Ende;
+  readonly berater: Berater;
+  /** Akte mit der offenen Entscheidung. Der Schreibtisch schlägt sie gezielt auf. */
+  readonly akte: Entscheidungskarte;
+  /** Kartenebene Stimmung und der Wechsel von Tag und Nacht. Beides ist nur Anzeige. */
+  stimmung = false;
+  tagnacht = true;
+  einstellungen: Einstellungen = ladeEinstellungen();
   /** Feld, das der Berater für das gewählte Gebäude empfiehlt, oder -1 */
   empfohlen = -1;
   /** Farbe, in der die Gebäudebilder im Menü aufgenommen sind */
@@ -49,6 +74,8 @@ export class Leitstand {
   private probeFuer = '';
   private plaetze: readonly number[] = [];
   private plaetzeFuer = '';
+  /** Ruinen, die der Knopf „Trümmer räumen“ in dieser Runde schon gezeigt hat */
+  private readonly gezeigt = new Set<number>();
   private readonly ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   private readonly anzeigen: { aktualisiere(): void }[];
   private readonly zeigertext: Zeigertext;
@@ -68,17 +95,24 @@ export class Leitstand {
     this.menue = new Menue(this);
     this.staat = new Staatsbuero(this);
     this.welt = new Weltfenster(this);
+    this.markt = new Marktfenster(this);
+    this.warum = new Warumfenster(this);
+    this.ende = new Ende(this);
+    this.berater = new Berater(this);
+    this.akte = new Entscheidungskarte(this);
     this.zeigertext = new Zeigertext(this);
-    this.anzeigen = [this.staat, this.welt, new Ende(this), new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), new Berater(this), new Entscheidungskarte(this)];
+    this.anzeigen = [this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), new Titelblatt(this), this.warum, this.akte, this.ende];
+    this.stelleEin({});
   }
 
   get kamera() { return this.buehne.kamera; }
+  get imLand(): boolean { return this.lage.umfang === 'land'; }
   /** Ein großes Fenster oder die Lagekarte liegt über dem Land. */
-  get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.lagekarte.gross; }
+  get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.lagekarte.gross; }
 
   starte(): void {
     richteEingabeEin(this);
-    this.zurHauptstadt(true);
+    this.startBlick();
     this.menue.oeffne('start');
     // Beim Schließen oder Wechseln der Seite geht nichts verloren.
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.lage.zeit.monat > 0) speichere('auto', this.spiel); });
@@ -87,7 +121,7 @@ export class Leitstand {
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen; }
 
   private bildlauf = (t: number): void => {
     const vergangen = Math.min(0.25, (t - this.letzteZeit) / 1000), vorher = this.lage.zeit.monat, laeuft = this.laeuft;
@@ -100,18 +134,18 @@ export class Leitstand {
 
     const k = this.kamera, ruhig = this.ruhig.matches;
     if (this.richtung.x || this.richtung.y) k.schiebe(this.richtung.x * 950 * vergangen, this.richtung.y * 950 * vergangen);
-    // Hinter dem Startbildschirm zieht die Kamera langsam ihre Runde.
-    if (this.menue.offen && this.menue.amStart && !ruhig) k.kreise(vergangen);
+    if (this.menue.offen && this.menue.amStart && !ruhig) this.ziehe(vergangen);
     k.aktualisiere(vergangen, ruhig);
     this.sucheFeld();
     this.pruefe();
-    // Unter dem Weltfenster ist vom Land nichts zu sehen. Dann bekommt die Weltkarte die Rechenzeit.
+    // Unter Weltfenster und Büro ist vom Land nichts zu sehen. Dann bekommen sie die Rechenzeit.
     if (this.welt.offen) this.welt.zeichne(ruhig ? 2 : t / 1000);
-    else this.buehne.zeichne({
+    else if (!this.staat.offen) this.buehne.zeichne({
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
+      ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht,
     });
-    if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage); }
+    if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage, this.stimmung); }
     this.zeigertext.aktualisiere();
     if (t >= this.naechsteAnzeige) this.zeigeAn(t);
     requestAnimationFrame(this.bildlauf);
@@ -163,26 +197,96 @@ export class Leitstand {
   schalteKarte(gross = !this.lagekarte.gross): void {
     this.lagekarte.gross = gross;
     document.body.classList.toggle('karte-gross', gross);
-    if (gross) { this.waehleBau(null); this.staat.schalte(false); this.welt.schalte(false); }
+    if (gross) { this.waehleBau(null); this.staat.schalte(false); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null); }
   }
 
-  schalteStaat(offen = !this.staat.offen): void {
-    if (offen) { this.schalteKarte(false); this.waehleBau(null); this.welt.schalte(false); }
-    this.staat.schalte(offen);
+  /** Öffnet oder schließt das Büro, auf Wunsch gleich auf einem bestimmten Blatt */
+  schalteStaat(offen = !this.staat.offen, blatt?: Bueroblatt): void {
+    if (offen) { this.schalteKarte(false); this.waehleBau(null); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null); }
+    this.staat.schalte(offen, blatt);
     this.zeigeAn();
   }
 
+  /** Nur im Testlauf mit acht Staaten. In `land` gibt es keine Weltkarte. */
   schalteWelt(offen = !this.welt.offen, reiter?: Weltreiter, region?: number): void {
-    if (offen) { this.schalteKarte(false); this.waehleBau(null); this.staat.schalte(false); }
+    if (offen && this.imLand) return;
+    if (offen) { this.schalteKarte(false); this.waehleBau(null); this.staat.schalte(false); this.warum.zeige(null); }
     this.welt.schalte(offen, reiter, region);
     this.zeigeAn();
+  }
+
+  /** Der Handel liegt je nach Umfang an einer anderen Stelle. Mit Ware springt das Blatt zu ihrer Zeile. */
+  schalteHandel(offen?: boolean, ware?: Ware): void {
+    if (!this.imLand) { if (offen) this.schalteWelt(true, 'handel'); else this.schalteReiter('handel'); return; }
+    const an = offen ?? !this.markt.offen;
+    if (an) { this.schalteKarte(false); this.waehleBau(null); this.staat.schalte(false); this.warum.zeige(null); }
+    this.markt.schalte(an, ware);
+    this.zeigeAn();
+  }
+
+  /** Kartenebene: färbt die Bezirke nach ihrer Stimmung */
+  schalteStimmung(an = !this.stimmung): void {
+    this.stimmung = an;
+    if (an) { this.staat.schalte(false); this.welt.schalte(false); this.markt.schalte(false); }
+    this.zeigeAn();
+  }
+
+  /** Stimmungskarte samt Blick auf das ganze Land */
+  zeigeStimmung(): void {
+    this.schalteStimmung(true);
+    const orte = this.lage.gebaeude.filter(g => g.typ === 'sitz' || g.typ === 'stadtkern'), mitte = (n: number[]) => (Math.min(...n) + Math.max(...n)) / 2;
+    this.kamera.zoome(this.kamera.entfernung / GANZES_LAND);
+    this.kamera.springeZu(mitte(orte.map(g => g.x)), mitte(orte.map(g => g.y)) + 6, this.ruhig.matches);
+  }
+
+  /** Führt an die Stelle, um die es geht: Bauplatz, Ruine, Handel oder ein Blatt im Büro. Entscheiden muss der Spieler selbst. */
+  geheZu(z: Ziel, genauer: { satz?: number; stufe?: number } = {}): void {
+    if (z.art === 'bauen') this.zeigeBauplatz(z.typ, z.feld);
+    else if (z.art === 'raeumen') { this.zeigeFeld(z.feld); this.waehle(z.gebaeude); }
+    else if (z.art === 'handel') this.schalteHandel(true, z.ware);
+    else if (z.art === 'region') this.schalteWelt(true, 'karte', z.region);
+    else this.staat.schlageAuf(BLATT[z.reiter], { ...z, ...genauer });
+  }
+
+  /** Schlägt die Akte mit der offenen Entscheidung auf */
+  zeigeEntscheidung(schluessel?: string): void { this.akte.oeffne(schluessel); }
+
+  /** Wählt das Gebäude aus und fährt zum besten freien Feld */
+  zeigeBauplatz(typ: GebaeudeTyp, feld = this.spiel.bestesFeld(typ)): void {
+    if (this.bauTyp !== typ) this.waehleBau(typ);
+    this.empfohlen = feld;
+    if (feld >= 0) this.zeigeFeld(feld);
+  }
+
+  /** Zeigt reihum die nächstgelegene Ruine. Gibt `false` zurück, wenn alles geräumt ist. */
+  naechsteRuine(): boolean {
+    const alle = this.lage.gebaeude.filter(g => g.typ === 'ruine'), hier = alle.find(g => g.nr === this.auswahl) ?? this.kamera;
+    if (!alle.length) return false;
+    if (this.auswahl) this.gezeigt.add(this.auswahl);
+    if (alle.every(g => this.gezeigt.has(g.nr))) this.gezeigt.clear();
+    const weit = (g: { x: number; y: number }) => Math.hypot(g.x - hier.x, g.y - hier.y), rest = alle.filter(g => !this.gezeigt.has(g.nr) && g.nr !== this.auswahl);
+    const ziel = (rest.length ? rest : alle).reduce((a, b) => weit(b) < weit(a) ? b : a);
+    this.gezeigt.add(ziel.nr);
+    if (this.bauTyp) this.waehleBau(null);
+    this.staat.schalte(false); this.markt.schalte(false); this.welt.schalte(false);
+    this.zeigeFeld(ziel.feld);
+    this.waehle(ziel.nr);
+    return true;
+  }
+
+  stelleEin(neu: Partial<Einstellungen>): void {
+    this.einstellungen = { ...this.einstellungen, ...neu };
+    merkeEinstellungen(this.einstellungen);
+    this.tagnacht = this.einstellungen.tagnacht;
+    document.documentElement.dataset.schrift = String(this.einstellungen.schrift);
+    if (Object.keys(neu).length) this.zeigeAn();
   }
 
   /** Taste für einen Reiter: öffnet ihn, wechselt dorthin oder schließt das Fenster wieder. */
   schalteReiter(reiter: Weltreiter): void { this.schalteWelt(!this.welt.offen || this.welt.reiter !== reiter, reiter); }
 
   waehleBau(typ: GebaeudeTyp | null): void {
-    if (typ) { this.schalteKarte(false); this.staat.schalte(false); this.welt.schalte(false); }
+    if (typ) { this.schalteKarte(false); this.staat.schalte(false); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null); }
     this.bauTyp = this.bauTyp === typ ? null : typ;
     this.auswahl = 0;
     this.empfohlen = -1;
@@ -203,6 +307,24 @@ export class Leitstand {
     if (e.ok) this.empfohlen = -1;
     if (!e.ok) this.zeigertext.ruettle();
     else if (!weiterbauen) this.waehleBau(null);
+  }
+
+  private ersterBlick(): void { this.kamera.beginne(this.lage.gebaeude.find(g => g.typ === 'sitz')!, this.imLand); }
+  /** Hinter dem Startbildschirm ist mehr vom Land zu sehen. Links liegt die Mappe, also rücken die Städte nach rechts. */
+  startBlick(): void {
+    this.stimmung = false;
+    this.ersterBlick();
+    this.kamera.zoome(1 / 1.45);
+    this.zug = 0;
+    this.ziehe(0);
+  }
+  private zug = 0;
+  /** Langsam den Rhein entlang und zurück. Im Testlauf kreist die Kamera um die Hauptstadt. */
+  private ziehe(sekunden: number): void {
+    if (!this.imLand) { this.kamera.kreise(sekunden); return; }
+    this.zug += sekunden;
+    const sitz = this.lage.gebaeude.find(g => g.typ === 'sitz')!, breit = innerWidth > 900 ? 4.5 : 0;
+    this.kamera.springeZu(sitz.x - breit + 2.5 * Math.sin(this.zug / 23), sitz.y - 3 - 5 * Math.sin(this.zug / 31), true);
   }
 
   zurHauptstadt(sofort = false): void {
@@ -227,16 +349,21 @@ export class Leitstand {
     this.probe = null;
     this.plaetze = [];
     this.leinwand.classList.remove('baut');
+    this.stimmung = false;
+    this.gezeigt.clear();
     this.schalteKarte(false);
     this.staat.schalte(false);
     this.welt.schalte(false);
+    this.markt.schalte(false);
+    this.warum.zeige(null);
     this.welt.vergiss();
     this.karte = this.spiel.karte();
     this.lage = this.spiel.lage();
+    this.angebot = new Map(this.spiel.bauangebot().map(b => [b.typ, b]));
     this.faerbeBilder();
+    this.ende.vergiss();
     this.zeigeAn();
-    this.kamera.richteAus();
-    this.zurHauptstadt(true);
+    this.ersterBlick();
   }
 
   /** Fahnen und Dächer im Baumenü tragen die Farbe des eigenen Staates. */
@@ -247,9 +374,9 @@ export class Leitstand {
     nimmBilderAuf(['sitz', 'stadtkern', 'ruine', ...this.spiel.bauangebot().map(b => b.typ)], farbe);
   }
 
-  /** Ohne Profil geht es mit demselben Land weiter. */
-  neu(startwert: number, profil: Profil = this.spiel.profil()): void {
-    this.spiel = neuesSpiel(startwert, profil);
+  /** Ohne Angaben geht es mit demselben Land und demselben Umfang weiter. */
+  neu(startwert: number, umfang: Umfang = this.lage.umfang, profil: Profil | undefined = umfang === this.lage.umfang ? this.spiel.profil() : undefined): void {
+    this.spiel = neuesSpiel(startwert, profil, umfang);
     this.raeumeAuf();
   }
 

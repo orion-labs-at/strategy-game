@@ -40,13 +40,13 @@ export const GEBAEUDE = {
     name: 'Rathaus und Markt',
     beschreibung: 'Herz einer Stadt und ihr Lager. Betriebe in der Nähe liefern hierher.',
     kosten: {}, geld: 0, bauzeit: 0, arbeiter: 0,
-    wohnraum: 24, lager: true, fest: true,
+    wohnraum: 10, lager: true, fest: true,
   },
   ruine: {
     name: 'Trümmer',
     beschreibung: 'Vom Krieg zerstört. Trümmer versperren Bauland und drücken die Stimmung. Räumen bringt Stein und etwas Stahl.',
     kosten: {}, geld: 0, bauzeit: 0, arbeiter: 0,
-    raeumen: { geld: 5, bringt: { stein: 8, stahl: 1 } },
+    raeumen: { geld: 6, bringt: { stein: 5, stahl: 1 } },
   },
   wohnhaus: {
     name: 'Wohnhaus',

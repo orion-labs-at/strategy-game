@@ -1,0 +1,49 @@
+import { BRIEFLISTE, BRIEFREGEL as R, briefwerte, type Briefart } from '../werte/leserbriefe';
+import { SPIELER } from '../werte/staaten';
+import { ausBezirk } from '../werte/themen';
+import { gibAus } from './haushalt';
+import { monat } from './kennzahlen';
+import { lagewerte } from './lagewerte';
+import { melde } from './meldungen';
+import { stoss } from './stimmung';
+import type { Ergebnis, Partie, Staat } from './typen';
+import { waehleAus, wuerfel } from './zufall';
+
+/* Leserbriefe gibt es nur für den Spieler in `land`. Sie eilen nie und wirken nur im Bezirk des Absenders. */
+
+const naechster = (p: Partie, s: Staat): number => R.von + Math.floor(wuerfel(p.startwert, monat(p), s.bezirke.length, 7) * (R.bis - R.von + 1));
+
+export function briefMonat(p: Partie, s: Staat): void {
+  if (p.umfang !== 'land' || s.nr !== SPIELER) return;
+  const m = monat(p);
+  if (s.brief && m >= s.brief.bis) s.brief = null;
+  if (s.brief || m < s.briefAb) return;
+  const lage = lagewerte(p, s), gab = s.politik.druck.zaehler, wert = (b: Briefart) => { const { weil } = briefwerte(b); return (weil ? lage[weil] : R.immer) + wuerfel(p.startwert, m, BRIEFLISTE.indexOf(b)) * R.gleichstand - (gab[`brief-${b}`] ?? 0) * 2; };
+  const art = BRIEFLISTE.reduce((a, b) => wert(b) > wert(a) ? b : a), { gruppe } = briefwerte(art);
+  // Er kommt dorther, wo diese Gruppe zu Hause ist.
+  const stark = [...s.bezirke.keys()].sort((a, b) => s.bezirke[b].anteile[gruppe] - s.bezirke[a].anteile[gruppe]).slice(0, 3);
+  gab[`brief-${art}`] = (gab[`brief-${art}`] ?? 0) + 1;
+  s.brief = { art, bezirk: waehleAus(stark, p.startwert, m, 9), nr: m, bis: m + R.bedenkzeit };
+  s.briefAb = m + naechster(p, s);
+  melde(p, s.nr, `Leserbrief ${ausBezirk(s.bezirke[s.brief.bezirk].name)}. ${briefwerte(art).titel}.`, 'info');
+}
+
+/** Warum eine Antwort nicht geht, oder null */
+export function briefProblem(s: Staat, nr: number): string | null {
+  const a = s.brief && briefwerte(s.brief.art).antworten[nr];
+  if (!s.brief) return 'Es liegt kein Leserbrief auf dem Tisch.';
+  if (!a) return 'Diese Antwort gibt es nicht.';
+  const fehlt = -(a.geld ?? 0) - s.geld;
+  return fehlt > 0 ? `Es fehlt: ${Math.ceil(fehlt)} Geld.` : null;
+}
+
+export function beantworte(s: Staat, nr: number | null): Ergebnis {
+  if (nr === null && s.brief) { s.brief = null; return { ok: true }; }
+  const grund = briefProblem(s, nr ?? 0);
+  if (grund) return { ok: false, grund };
+  const { bezirk, art } = s.brief!, a = briefwerte(art).antworten[nr!];
+  if (a.geld) gibAus(s, 'entscheidungen', -a.geld);
+  stoss(s, 'Dein Leserbrief', a.stimmung, [bezirk]);
+  s.brief = null;
+  return { ok: true };
+}

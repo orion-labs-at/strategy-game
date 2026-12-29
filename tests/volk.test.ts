@@ -161,7 +161,7 @@ describe('Wahl', () => {
 });
 
 it('Die Schnittstelle zeigt Bezirke fertig zum Lesen', () => {
-  const spiel = neuesSpiel(7), stand = JSON.parse(spiel.speichern()) as Partie;
+  const spiel = neuesSpiel(7, undefined, 'europa'), stand = JSON.parse(spiel.speichern()) as Partie;
   teile(stand, 30, 50);
   stand.staaten[0].politik.wahl = 4;
   stand.staaten[0].bezirke[1].streik = { gruppe: 'bauern', ab: 2, bis: 5 };

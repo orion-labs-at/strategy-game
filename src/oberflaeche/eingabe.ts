@@ -73,19 +73,22 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     for (const t of gedrueckt) leitstand.richtung[RICHTUNG[t][0]] += RICHTUNG[t][1];
   };
   window.addEventListener('keydown', e => {
-    if (leitstand.menue.offen) return;
+    if (leitstand.menue.offen || leitstand.ende.offen) return;
     const ziel = e.target as HTMLElement;
     if (e.ctrlKey || e.metaKey || e.altKey || ziel instanceof HTMLInputElement || ziel instanceof HTMLSelectElement) return;
     if (RICHTUNG[e.code] && !leitstand.verdeckt) { gedrueckt.add(e.code); lenke(); e.preventDefault(); return; }
     if (e.repeat) return;
     if (e.code === 'Space') {
-      // Wer mit der Tastatur auf einem Knopf steht, löst den Knopf aus.
-      if (ziel instanceof HTMLButtonElement) return;
+      // Wer mit der Tastatur auf einem Knopf steht, löst den Knopf aus. Nach einem Mausklick heißt die Leertaste Pause.
+      if (ziel instanceof HTMLButtonElement) { if (ziel.matches(':focus-visible')) return; ziel.blur(); }
       e.preventDefault();
       leitstand.schaltePause();
     } else if (['1', '2', '3'].includes(e.key)) leitstand.setzeTempo(Number(e.key) - 1);
     else if (e.key === 'Escape') {
       if (leitstand.bauTyp) leitstand.waehleBau(null);
+      else if (leitstand.warum.wert) leitstand.warum.zeige(null);
+      else if (leitstand.akte.offen) leitstand.akte.verschiebe();
+      else if (leitstand.markt.offen) leitstand.schalteHandel(false);
       else if (leitstand.lagekarte.gross) leitstand.schalteKarte(false);
       else if (leitstand.staat.offen) leitstand.schalteStaat(false);
       else if (leitstand.welt.offen) leitstand.schalteWelt(false);
@@ -96,7 +99,9 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     else if (e.key === 'm' || e.key === 'M') leitstand.schalteKarte();
     else if (e.key === 'p' || e.key === 'P') leitstand.schalteStaat();
     else if (e.key === 'k' || e.key === 'K') leitstand.schalteReiter('karte');
-    else if (e.key === 't' || e.key === 'T') leitstand.schalteReiter('handel');
+    else if (e.key === 't' || e.key === 'T') leitstand.schalteHandel();
+    else if ((e.key === 'v' || e.key === 'V') && leitstand.imLand) leitstand.schalteStimmung();
+    else if ((e.key === 'r' || e.key === 'R') && leitstand.imLand) leitstand.naechsteRuine();
     else if (e.key === 'q' || e.key === 'Q') leitstand.kamera.drehe(-1);
     else if (e.key === 'e' || e.key === 'E') leitstand.kamera.drehe(1);
     else if (e.key === '+') leitstand.kamera.zoome(1.3);

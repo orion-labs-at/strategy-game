@@ -3,13 +3,13 @@ import { KERN, STROM } from '../werte/regionen';
 import { GRUNDPREIS } from '../werte/handel';
 import { WARENLISTE, type Mengen, type Ware } from '../werte/waren';
 import { VOLK, WINTER } from '../werte/wirtschaft';
-import { SEKUNDEN_PRO_MONAT } from '../werte/zeit';
 import { jeWohnung } from './bezirke';
 import { kauflaune } from './haushalt';
 import { eintraege, gebaeudeVon, monat, rundweg, tempoVon } from './kennzahlen';
 import { leereMengen, regionenVon, regionErtrag } from './regionen';
 import { strom } from './strom';
 import type { Partie } from './typen';
+import { monatsfaktor, sekundenProMonat } from './zeit';
 
 /** Alle Betriebe, erst Rohstoffe, dann Werke, zuletzt die Kraftwerke */
 const BETRIEBE: readonly GebaeudeTyp[] = [...KETTE, 'kraftwerk'];
@@ -30,9 +30,10 @@ export function bilanz(p: Partie, staat: number, mitBau = false): Bilanz {
     addiere(zu, e.zu, 1); addiere(ab, e.ab, 1);
     if (r.kraftwerke.includes('oel') || (mitBau && r.bau?.was === 'oel')) ab.oel += STROM.oelJeMonat;
   }
-  ab.nahrung += s.einwohner * VOLK.nahrung;
-  ab.gueter += jeWohnung(p, staat, 'gueter') * kauflaune(s.steuern.verbrauch);
-  ab.kohle += s.einwohner * VOLK.kohle * WINTER.monate.length / 12;
+  const mal = monatsfaktor(p);
+  ab.nahrung += s.einwohner * VOLK.nahrung * mal;
+  ab.gueter += jeWohnung(p, staat, 'gueter') * kauflaune(s.steuern.verbrauch) * mal;
+  ab.kohle += s.einwohner * VOLK.kohle * mal * WINTER.monate.length / 12;
 
   const leistung = new Map<GebaeudeTyp, number>(), plus = (typ: GebaeudeTyp, n: number) => leistung.set(typ, (leistung.get(typ) ?? 0) + n);
   if (kern) for (const typ of BETRIEBE) plus(typ, (kern.haeuser[typ] + (mitBau ? kern.bau.filter(b => b.typ === typ).length : 0)) * (KERN.ertrag[typ] ?? 1) * (typ === 'kraftwerk' ? 1 : tempo(typ)));
@@ -41,7 +42,7 @@ export function bilanz(p: Partie, staat: number, mitBau = false): Bilanz {
     const b = gebaeudeWerte(g.typ).betrieb;
     if (b && (!g.bau || mitBau)) plus(g.typ, Math.min(g.ertrag * tempo(g.typ, g), b.dauer / Math.max(1, rundweg(g))));
   }
-  const gaenge = (typ: GebaeudeTyp) => (leistung.get(typ) ?? 0) * SEKUNDEN_PRO_MONAT / gebaeudeWerte(typ).betrieb!.dauer;
+  const gaenge = (typ: GebaeudeTyp) => (leistung.get(typ) ?? 0) * sekundenProMonat(p) / gebaeudeWerte(typ).betrieb!.dauer;
   for (const typ of BETRIEBE) addiere(ab, gebaeudeWerte(typ).betrieb!.eingang ?? {}, gaenge(typ));
   const voll = { ...zu };
   for (const typ of KETTE) {
@@ -56,7 +57,7 @@ export function bilanz(p: Partie, staat: number, mitBau = false): Bilanz {
 /** Kohle, die bis zum Ende des Winters voraussichtlich fehlt. Unter 0 bleibt etwas übrig. */
 export function winterluecke(p: Partie, staat: number, b = bilanz(p, staat)): number {
   const s = p.staaten[staat], m = monat(p), bis = (14 - m % 12) % 12 || 12, heizmonate = Array.from({ length: bis }, (_, i) => (m + i) % 12).filter(x => WINTER.monate.includes(x)).length;
-  const heizen = s.einwohner * VOLK.kohle, werke = b.ab.kohle - heizen * WINTER.monate.length / 12;
+  const heizen = s.einwohner * VOLK.kohle * monatsfaktor(p), werke = b.ab.kohle - heizen * WINTER.monate.length / 12;
   return heizen * heizmonate + (werke - b.zu.kohle - s.vormonat.einfuhr.kohle) * bis - s.vorrat.kohle;
 }
 

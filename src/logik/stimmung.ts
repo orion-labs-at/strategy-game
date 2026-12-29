@@ -7,7 +7,7 @@ import { fuelle, imBezirk, THEMEN, type Thema, type Themenwerte } from '../werte
 import { WAREN, type Ware } from '../werte/waren';
 import { bezirkslage, bezirkVon } from './bezirke';
 import { je, klemme } from './felder';
-import { steuerlaune } from './haushalt';
+import { giltJetzt, steuerlaune } from './haushalt';
 import { anzahl, betriebsart, eintraege, fehlendeRohstoffe, monat } from './kennzahlen';
 import { kohlekraftwerke, strom } from './strom';
 import type { Bezirk, Gebaeude, Grund, Partie, Staat } from './typen';
@@ -89,6 +89,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
       const { stufen, name } = gesetzwerte(k), w = q.wechsel[k], anteil = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1;
       for (const g of GRUPPENLISTE) an(g, 'gesetz', `${name}: ${stufen[q.gesetze[k]].name}`, (w ? (stufen[w.von].stimmung[g] ?? 0) * (1 - anteil) : 0) + (stufen[q.gesetze[k]].stimmung[g] ?? 0) * anteil, { name });
     }
+    for (const x of s.nachwirkung) if (giltJetzt(x, m)) for (const g of GRUPPENLISTE) an(g, 'ereignis', x.text, x.stimmung[g] ?? 0, { name: x.text });
 
     // Arbeiter: ein Dach und eine Schicht
     const ohneDach = b.suchende / (leute + b.suchende), ohneArbeit = l.kraefte ? 1 - Math.min(l.kraefte, l.stellen) / l.kraefte : 0;
@@ -132,7 +133,7 @@ export function dringendstes(s: Staat, nr: number, alle: Ursachen[]): Problem | 
   }
   const [schlimm] = [...summe.values()].sort((x, y) => x.wert - y.wert);
   if (!schlimm || schlimm.wert > -STIMMUNG.problemAb) return null;
-  const { u, gruppe } = schlimm, w: Themenwerte = THEMEN[u.thema], werte = { bezirk: b.name, im: imBezirk(b.name), n: u.n, ware: u.ware && WAREN[u.ware].name, gesetz: u.name };
+  const { u, gruppe } = schlimm, w: Themenwerte = THEMEN[u.thema], werte = { bezirk: b.name, im: imBezirk(b.name), n: u.n, ware: u.ware && WAREN[u.ware].name, gesetz: u.name, titel: u.name };
   return { thema: u.thema, text: fuelle(u.n === 1 && w.eins ? w.eins : w.satz, werte), hilft: fuelle(w.hilft, werte), gruppe };
 }
 

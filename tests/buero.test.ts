@@ -1,0 +1,111 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { inMonaten, mitZeichen, nochMonate, zehntel } from '../src/oberflaeche/buero/baustein';
+import { draengendster } from '../src/oberflaeche/buero/drang';
+import { vorschau } from '../src/oberflaeche/buero/folgen';
+import { auffaellig } from '../src/oberflaeche/buero/schreibtisch';
+import { Tendenz, type Bezirksstand } from '../src/oberflaeche/buero/tendenz';
+import { neuesSpiel } from '../src/schnittstelle';
+
+const GRUPPEN = ['Arbeiter', 'Bauern', 'Unternehmer'];
+const gut = (text: string): { text: string; gut: boolean } => ({ text, gut: true }), schlecht = (text: string): { text: string; gut: boolean } => ({ text, gut: false });
+
+describe('Vorschau der Folgen', () => {
+  it('trennt Kosten, Ertrag, Fürsprecher und Gegner', () => {
+    const v = vorschau([schlecht('−60 Geld'), gut('+24 Holz'), gut('+3 Arbeiter in Hessen'), schlecht('−4 Unternehmer'), gut('14 Menschen weniger suchen dort eine Wohnung')], GRUPPEN);
+    expect(v.kostet.map(f => f.text)).toEqual(['−60 Geld']);
+    expect(v.bringt.map(f => f.text)).toEqual(['+24 Holz']);
+    expect(v.dafuer.map(f => f.text)).toEqual(['+3 Arbeiter in Hessen']);
+    expect(v.dagegen.map(f => f.text)).toEqual(['−4 Unternehmer']);
+    expect(v.sonst.map(f => f.text)).toEqual(['14 Menschen weniger suchen dort eine Wohnung']);
+  });
+
+  it('sagt „kostet“ nicht doppelt und lässt „keine Folgen“ weg', () => {
+    const v = vorschau([schlecht('kostet 21,4 Geld im Monat'), gut('keine Folgen')], GRUPPEN);
+    expect(v.kostet.map(f => f.text)).toEqual(['21,4 Geld im Monat']);
+    expect([v.bringt, v.dafuer, v.dagegen, v.sonst, v.wenn].flat()).toEqual([]);
+  });
+
+  it('macht aus Bedingungen eigene Zeilen', () => {
+    const v = vorschau([gut('sofort +3 bei allen'), gut('gehalten +5'), schlecht('gebrochen −10')], GRUPPEN);
+    expect(v.wenn.map(w => [w.wann, w.folge.text, w.folge.gut])).toEqual([['Sofort', '+3 bei allen', true], ['Gehalten', '+5', true], ['Gebrochen', '−10', false]]);
+    expect(v.kostet).toEqual([]);
+  });
+
+  it('verliert keine Folge aus dem echten Spiel', () => {
+    const spiel = neuesSpiel(4);
+    let gesehen = 0;
+    const pruefe = (folgen: readonly { text: string; gut: boolean }[]): void => {
+      const v = vorschau(folgen, GRUPPEN), alle = [...v.kostet, ...v.bringt, ...v.dafuer, ...v.dagegen, ...v.sonst, ...v.wenn.map(w => w.folge)];
+      expect(alle).toHaveLength(folgen.filter(f => f.text !== 'keine Folgen').length);
+      for (const f of v.kostet) expect(f.gut, f.text).toBe(false);
+      for (const f of v.sonst) expect(f.text).not.toMatch(/^[+−]\d/);
+      gesehen += alle.length;
+    };
+    for (let monat = 0; monat < 20; monat++) {
+      for (let i = 0; i < 24 * 4; i++) spiel.vergehe(0.25);
+      for (const e of spiel.entscheidungen()) for (const w of e.wahlen) pruefe(w.folgen);
+    }
+    for (const g of spiel.politik().gesetze) for (const s of g.stufen) pruefe(s.folgen);
+    for (const s of spiel.politik().haushalt.steuern) for (const um of [-s.schritt, s.schritt]) if (s.satz + um >= s.min && s.satz + um <= s.max) pruefe(spiel.pruefeSteuer(s.nr, s.satz + um).folgen);
+    expect(gesehen).toBeGreaterThan(20);
+  });
+});
+
+describe('Schreibtisch', () => {
+  it('Vergleich zeigt Trümmer und Zustimmung immer, sonst die größten Veränderungen in alter Reihenfolge', () => {
+    const z = (name: string, damals: number, heute: number): { name: string; damals: number; heute: number; besser: null } => ({ name, damals, heute, besser: null });
+    const liste = auffaellig([z('Trümmerfelder', 47, 47), z('Einwohner', 506, 510), z('Kohle im Lager', 60, 5), z('Güter im Lager', 12, 40), z('Zustimmung', 51, 51)], 4);
+    expect(liste.map(x => x.name)).toEqual(['Trümmerfelder', 'Kohle im Lager', 'Güter im Lager', 'Zustimmung']);
+  });
+
+  it('nennt zuerst den Streik, dann den drohenden Streik, dann das Problem mit der schlechtesten Stimmung', () => {
+    const streik = (ab: number): never => ({ in: ab } as never), problem = { text: 'x', hilft: 'y' } as never;
+    const ruhig = { streik: null, problem: null, zustimmung: 20 }, klage = { streik: null, problem, zustimmung: 45 }, schlimmer = { streik: null, problem, zustimmung: 38 }, droht = { streik: streik(2), problem: null, zustimmung: 60 }, laeuft = { streik: streik(0), problem: null, zustimmung: 70 };
+    expect(draengendster([ruhig])).toBeNull();
+    expect(draengendster([ruhig, klage, schlimmer])).toBe(schlimmer);
+    expect(draengendster([schlimmer, droht])).toBe(droht);
+    expect(draengendster([schlimmer, droht, laeuft])).toBe(laeuft);
+  });
+});
+
+describe('Pfeile', () => {
+  const stand = (wert: number, einwohner = 100): Bezirksstand => ({ stimmung: { arbeiter: wert, bauern: wert, unternehmer: wert }, anteile: { arbeiter: 0.5, bauern: 0.3, unternehmer: 0.2 }, einwohner, zustimmung: wert });
+
+  it('vergleichen mit dem Vormonat, für Bezirke und das gewichtete Land', () => {
+    const t = new Tendenz();
+    t.merke('a', 3, [stand(40), stand(60, 300)]);
+    expect(t.wert(0)).toBeNull();
+    t.merke('a', 4, [stand(48), stand(60, 300)]);
+    expect(t.wert(0)).toBeCloseTo(8);
+    expect(t.wert(1, 'bauern')).toBeCloseTo(0);
+    expect(t.wert(-1)).toBeCloseTo(2);
+    expect(t.wert(-1, 'arbeiter')).toBeCloseTo(2);
+    // Im selben Monat bleibt der Vergleich stehen.
+    t.merke('a', 4, [stand(10), stand(10)]);
+    expect(t.wert(0)).toBeCloseTo(8);
+  });
+
+  it('fangen bei einer anderen Partie, nach Rücksprung und nach einer Lücke neu an', () => {
+    for (const [partie, monat] of [['b', 5], ['a', 1], ['a', 9]] as const) {
+      const t = new Tendenz();
+      t.merke('a', 3, [stand(40)]);
+      t.merke('a', 4, [stand(44)]);
+      t.merke(partie, monat, [stand(70)]);
+      expect(t.wert(0), `${partie}/${monat}`).toBeNull();
+    }
+  });
+});
+
+describe('Texte im Büro', () => {
+  it('Zahlen und Fristen', () => {
+    expect([mitZeichen(3.4), mitZeichen(-1234), mitZeichen(-0.2)]).toEqual(['+3', '−1.234', '0']);
+    expect(zehntel(-153.42)).toBe('153,4');
+    expect([inMonaten(0), inMonaten(1), inMonaten(4)]).toEqual(['diesen Monat', 'nächsten Monat', 'in 4 Monaten']);
+    expect([nochMonate(0), nochMonate(1), nochMonate(3)]).toEqual(['letzter Monat', 'noch 1 Monat', 'noch 3 Monate']);
+  });
+
+  const dateien = ['src/oberflaeche/staatsbuero.ts', 'src/oberflaeche/entscheidungskarte.ts', ...readdirSync('src/oberflaeche/buero').map(d => `src/oberflaeche/buero/${d}`)];
+  it('kommen ohne Gedankenstriche aus', () => { for (const d of dateien) expect(readFileSync(d, 'utf8'), d).not.toMatch(/[–—]/); });
+  it('Das Büro liest das Spiel nur über die Schnittstelle', () => { for (const d of dateien) expect(readFileSync(d, 'utf8'), d).not.toMatch(/from '(\.\.\/)+(logik|werte)/); });
+});

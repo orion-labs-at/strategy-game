@@ -183,20 +183,20 @@ describe('Ereignisse, Ziele und Welt', () => {
     for (const e of EREIGNISLISTE) {
       const { wahlen } = ereigniswerte(e);
       expect(wahlen.length, e).toBeGreaterThanOrEqual(2);
-      expect(wahlen.length, e).toBeLessThanOrEqual(3);
+      expect(wahlen.length, e).toBeLessThanOrEqual(4);
       expect(wahlen.some(w => !wahlProblem(s, w)), e).toBe(e !== 'denkmal');
     }
   });
 
   it('wirken nach der Entscheidung und gelten nach der Bedenkzeit von selbst', () => {
     const s = reich(p);
-    s.ereignis = { art: 'weltausstellung', bis: 99 };
+    s.ereignis = { art: 'weltausstellung', bis: 99, bezirk: 0, ort: 'Brüssel', weil: [] };
     expect(fuehreAus(p, 0, { art: 'entscheide', wahl: 7 }).ok).toBe(false);
     expect(fuehreAus(p, 0, { art: 'entscheide', wahl: 2 }).ok).toBe(true);
     expect(s.geld).toBe(4910);
     expect(s.ansehen).toBe(12);
     expect(s.ereignis).toBeNull();
-    s.ereignis = { art: 'weltausstellung', bis: 1 };
+    s.ereignis = { art: 'weltausstellung', bis: 1, bezirk: 0, ort: 'Brüssel', weil: [] };
     monate(p, 1);
     expect(s.ereignis).toBeNull();
     expect(p.meldungen.some(m => /Du hast nicht entschieden/.test(m.text))).toBe(true);

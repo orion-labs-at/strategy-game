@@ -1,11 +1,13 @@
 import { REKORDE, type Rekord } from '../werte/bots';
-import { ZIELE, ZIELLISTE, ZIELREGEL, RANGLISTE, type Zielart } from '../werte/ziele';
+import { SPIELER } from '../werte/staaten';
+import { ZIELE, ZIELLISTE, ZIELREGEL, RANGLISTE, zielwerte, type Zielart } from '../werte/ziele';
 import { GRUNDPREIS } from '../werte/handel';
 import { WARENLISTE } from '../werte/waren';
+import { notiere } from './chronik';
 import { klemme } from './felder';
 import { weltstaaten } from './handel';
 import { steuersumme } from './haushalt';
-import { monat } from './kennzahlen';
+import { anzahl, gebaeudeVon, monat, wohnraum } from './kennzahlen';
 import { melde } from './meldungen';
 import { regionenVon } from './regionen';
 import { stoss } from './stimmung';
@@ -59,7 +61,12 @@ function messe(p: Partie, s: Staat, was: Zielart): number {
     case 'export': return s.zaehler.ausfuhr;
     case 'gueter': return s.zaehler.gueter;
     case 'volk': return s.einwohner;
-    case 'licht': return strom(p, s.nr).erzeugt;
+    case 'licht': case 'landstrom': return strom(p, s.nr).erzeugt;
+    case 'raeumen': return s.zaehler.geraeumt;
+    case 'landgueter': return s.zaehler.gueter;
+    case 'wohnungen': return wohnraum(p, s.nr);
+    case 'guteHaeuser': return gebaeudeVon(p, s.nr).filter(g => g.typ === 'wohnhaus' && !g.bau && (g.stufe ?? 1) > 1).length;
+    case 'brotvorrat': return s.vorrat.nahrung;
   }
 }
 export const zielFortschritt = (p: Partie, s: Staat): number => s.ziel ? klemme(messe(p, s, s.ziel.was) - s.ziel.stand, 0, ZIELE[s.ziel.was].menge) : 0;
@@ -67,7 +74,7 @@ export const zielFortschritt = (p: Partie, s: Staat): number => s.ziel ? klemme(
 /** Ziele, die überhaupt erreichbar sind. Drei davon stehen zur Wahl und wechseln mit jedem Durchgang. */
 export function zielauswahl(p: Partie, s: Staat): Zielart[] {
   const eigene = regionenVon(p, s.nr).map(i => p.regionen[i]);
-  const geht = ZIELLISTE.filter(z => z === 'schienen' ? eigene.filter(r => r.verkehr < 2).length >= 2 : z === 'strassen' ? eigene.filter(r => !r.verkehr).length >= 3
+  const geht = ZIELLISTE.filter(z => ZIELE[z].umfang === p.umfang && (p.umfang === 'europa' || z !== s.zielZuletzt)).filter(z => z === 'raeumen' ? anzahl(p, s.nr, 'ruine') >= ZIELE.raeumen.menge : z === 'schienen' ? eigene.filter(r => r.verkehr < 2).length >= 2 : z === 'strassen' ? eigene.filter(r => !r.verkehr).length >= 3
     : z === 'schulen' ? eigene.filter(r => !r.schule).length >= 2 : z === 'aufstieg' ? eigene.reduce((n, r) => n + 5 - r.stufe, -4) >= 3 : true);
   return geht.map((_, i) => geht[(i + s.zielAb + s.nr * 3) % geht.length]).slice(0, ZIELREGEL.auswahl);
 }
@@ -83,12 +90,14 @@ export function waehleZiel(p: Partie, s: Staat, was: Zielart): Ergebnis {
 
 export function zielMonat(p: Partie, s: Staat): void {
   const m = monat(p);
-  if (!s.ziel) { if (m === s.zielAb) melde(p, s.nr, 'Dein Land sucht ein neues Ziel. Wähle eines unter „Welt“.', 'info'); return; }
-  const w = ZIELE[s.ziel.was], fertig = zielFortschritt(p, s) >= w.menge;
+  if (!s.ziel) { if (m === s.zielAb) melde(p, s.nr, p.umfang === 'land' ? 'Das Land fragt, wohin es gehen soll. Ruf ein Ziel aus.' : 'Dein Land sucht ein neues Ziel. Wähle eines unter „Welt“.', 'info'); return; }
+  const w = zielwerte(s.ziel.was), fertig = zielFortschritt(p, s) >= w.menge;
   if (!fertig && m < s.ziel.bis) return;
-  s.ansehen += fertig ? w.ansehen : ZIELREGEL.verfehlt.ansehen;
-  stoss(s, fertig ? 'Staatsziel erreicht' : 'Staatsziel verfehlt', fertig ? ZIELREGEL.stimmung : ZIELREGEL.verfehlt.stimmung);
-  melde(p, s.nr, fertig ? `Staatsziel erreicht: ${w.titel}. Ansehen +${w.ansehen}.` : `Staatsziel verfehlt: ${w.titel}.`, fertig ? 'gut' : 'warnung');
+  if (p.umfang === 'europa') s.ansehen += fertig ? w.ansehen : ZIELREGEL.verfehlt.ansehen;
+  stoss(s, fertig ? 'Staatsziel erreicht' : 'Staatsziel verfehlt', fertig ? w.stimmung ?? ZIELREGEL.stimmung : ZIELREGEL.verfehlt.stimmung);
+  if (s.nr === SPIELER) notiere(p, s, fertig ? `Staatsziel erreicht: ${w.titel}` : `Staatsziel verfehlt: ${w.titel}`, 'wende');
+  melde(p, s.nr, fertig ? `Staatsziel erreicht: ${w.titel}.${p.umfang === 'europa' ? ` Ansehen +${w.ansehen}.` : ''}` : `Staatsziel verfehlt: ${w.titel}.`, fertig ? 'gut' : 'warnung');
+  s.zielZuletzt = s.ziel.was;
   s.ziel = null;
   s.zielAb = m + ZIELREGEL.pause;
 }

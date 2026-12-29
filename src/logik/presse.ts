@@ -4,6 +4,8 @@ import {
 } from '../werte/presse';
 import { fuelle, imBezirk, THEMEN } from '../werte/themen';
 import { WAREN } from '../werte/waren';
+import { WENDEPUNKTE } from '../werte/chronik';
+import { notiere } from './chronik';
 import { monat } from './kennzahlen';
 import type { Ursache, Ursachen } from './stimmung';
 import type { Ausgabe, Partie, Staat } from './typen';
@@ -30,6 +32,8 @@ function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schl
     texte: BLATTLISTE.filter(b => vorlagen[b]?.length && erlaubt(b)).map(blatt => ({ blatt, text: fuelle(vorlagen[blatt]![nr % vorlagen[blatt]!.length], alles) })),
   });
   if (s.politik.zeitung.length > PRESSE.archiv) s.politik.zeitung.shift();
+  // Entscheidungen schreibt ereignisse.ts selbst in die Chronik, dort steht auch die Antwort.
+  if (kopf.art !== 'entscheidung') notiere(p, s, fuelle(kopf.anlass, alles), kopf.art === 'gesetz' || WENDEPUNKTE.includes(kopf.art) ? 'wende' : 'schlagzeile', kopf.bezirk);
 }
 
 /** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. */

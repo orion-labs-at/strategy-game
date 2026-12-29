@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  abstand, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, fuehreAus, lage, lebensstandard, monat, neuePartie, profilVon, pruefeBau, rat, schritt, stellen, wegauskunft, winterluecke, wohnraum,
+  abstand, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, fehltDafuer, fuehreAus, lage, landrat, lebensstandard, monat, neuePartie, profilVon, pruefeBau, schritt, schritteProMonat, stellen, wegauskunft, winterluecke, wohnraum,
   type Gebaeude, type Partie,
 } from '../src/logik';
 import { setzeGebaeude } from '../src/logik/bauen';
@@ -193,31 +193,31 @@ describe('Umfang land', () => {
   it('kommt mit einem Staat, ohne Regionen und ohne Nachbarn aus', () => {
     p = land();
     expect([p.staaten.length, p.regionen.length, p.umfang]).toEqual([1, 0, 'land']);
-    for (let i = 0; i < 48 * 30; i++) {
+    const haeuser = Object.keys(p.gebaeude).length;
+    for (let i = 0; i < schritteProMonat(p) * 15; i++) {
       schritt(p);
       if (i % 48) continue;
       // Auch wer nur fragt, darf nicht stolpern.
-      const best = rat(p, 0, t => besterPlatz(p, 0, t) >= 0);
-      if (best[0]?.aktion.art === 'kernbau') { const { typ } = best[0].aktion; fuehreAus(p, 0, { art: 'bauen', typ, feld: besterPlatz(p, 0, typ) }); }
-      expect(best.some(v => v.aktion.art === 'kernbau' && v.aktion.typ === 'vorposten')).toBe(false);
+      const best = landrat(p), [erster] = best.filter(v => v.aktion.art === 'bauen' && !fehltDafuer(s(), v.kosten, v.geld));
+      if (erster) expect(fuehreAus(p, 0, erster.aktion)).toEqual({ ok: true });
+      expect(best.some(v => ['kernbau', 'projekt', 'vertrag'].includes(v.aktion.art) || v.aktion.art === 'bauen' && v.aktion.typ === 'vorposten')).toBe(false);
       beratung(p, best); weltansicht(p); handelsansicht(p, best[0] ?? null); entscheidungen(p); zielstand(p); dossier(p, 0);
     }
-    expect(s().einwohner).toBeGreaterThan(34);
-    expect(Object.keys(p.gebaeude).length).toBeGreaterThan(5);
+    expect(Object.keys(p.gebaeude).length).toBeGreaterThan(haeuser + 5);
   });
 
   it('gibt Wohnungssuchenden sofort ein neues Haus', () => {
     p = land();
-    monate(14, () => { s().vorrat.nahrung = 200; });
-    const [b] = s().bezirke;
-    expect(b.suchende).toBeGreaterThan(0);
-    b.suchende = 30;
-    const vorher = b.einwohner, platz = wohnraum(p, 0);
-    setzeGebaeude(p, 0, 'wohnhaus', bauplatz(p, 'wohnhaus'));
-    monate(1);
+    for (let i = 0; i < schritteProMonat(p); i++) schritt(p);
+    // Der Regierungssitz liegt im Rheinland, `bauplatz` sucht in seiner Nähe.
+    const feld = bauplatz(p, 'wohnhaus'), nr = p.bezirk[feld], b = s().bezirke[nr], { wohnraum: platz } = bezirkslage(p, 0)[nr];
+    expect(b.suchende).toBeGreaterThan(14);
+    expect(b.einwohner).toBe(platz);
+    const vorher = b.suchende;
+    setzeGebaeude(p, 0, 'wohnhaus', feld);
+    for (let i = 0; i < schritteProMonat(p); i++) schritt(p);
     expect(b.einwohner).toBe(platz + 14);
-    expect(b.einwohner).toBeGreaterThan(vorher + 10);
-    expect(b.suchende).toBeLessThan(30);
+    expect(b.suchende).toBeLessThan(vorher - 12);
   });
 
   it('hält die Grenzen fest und lehnt Vorposten ab', () => {
@@ -250,7 +250,7 @@ describe('Spielstand', () => {
 
 describe('Schnittstelle', () => {
   it('zeigt Bezirke, Stufe, Arbeitsweg und Besetzung fertig für das Fenster', () => {
-    const spiel = neuesSpiel(7), { staat } = spiel.lage();
+    const spiel = neuesSpiel(7, undefined, 'europa'), { staat } = spiel.lage();
     expect(spiel.lage().umfang).toBe('europa');
     expect(staat.bezirke).toMatchObject([{ name: 'Rheinland', einwohner: 34, suchende: 0, wohnraum: 40, besetzung: 1 }]);
     expect(staat).toMatchObject({ kaelte: 0, lebensstandard: 1, suchende: 0 });

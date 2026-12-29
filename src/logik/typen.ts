@@ -3,9 +3,12 @@ import type { Anteile, Gesetz, Gruppe, Partei, Versprechen } from '../werte/poli
 import type { Anlass, Blatt } from '../werte/presse';
 import type { Ausgabenart, Steuer } from '../werte/steuern';
 import type { Rekord } from '../werte/bots';
-import type { Ereignisart } from '../werte/ereignisse';
+import type { Ereignisart, Lagewert } from '../werte/ereignisse';
+import type { Figur } from '../werte/figuren';
+import type { Briefart } from '../werte/leserbriefe';
 import type { Kraftwerksart, Projekt } from '../werte/regionen';
 import type { Mengen, Ware } from '../werte/waren';
+import type { Hilfsart } from '../werte/wirtschaft';
 import type { Flagge, Offen, Staerken } from '../werte/welt';
 import type { Zielart } from '../werte/ziele';
 
@@ -39,6 +42,8 @@ export interface Partie {
   bebaut: number[];
   /** 1 = hier verläuft ein Weg, auf einem Flussfeld eine Brücke */
   weg: number[];
+  /** Felder der Landstraßen zwischen den Städten. Sie bleiben, auch wenn kein Betrieb sie braucht. */
+  strasse: number[];
   staaten: Staat[];
   gebaeude: Record<number, Gebaeude>;
   traeger: Record<number, Traeger>;
@@ -47,9 +52,13 @@ export interface Partie {
   ende: Ende | null;
   /** Freies Spiel: Wahlen und Umsturz beenden die Partie nicht mehr. */
   frei: boolean;
+  /** Geschichte dieser Partie aus Sicht des Spielers, das Älteste zuerst */
+  chronik: Chronikeintrag[];
+  /** Stand am ersten Tag */
+  anfang: Bestand;
   /** Eine Region je Eintrag in REGIONEN. Leer im Umfang `land`. */
   regionen: Region[];
-  markt: Record<Ware, { preis: number; vorher: number; angebot: number; nachfrage: number }>;
+  markt: Record<Ware, Markt>;
   /** Alles, was im letzten Monat über Grenzen ging */
   stroeme: Warenstrom[];
   /** Beziehung je Staatenpaar, zeilenweise, -100 bis 100 */
@@ -76,6 +85,9 @@ export interface Region {
   kraftwerke: Kraftwerksart[];
   bau: { was: Projekt; seit: number; fertig: number } | null;
 }
+
+/** Weltmarkt einer Ware. In `land` sind `angebot` und `nachfrage` das, was der Spieler zuletzt im Mittel verkauft und gekauft hat. */
+export interface Markt { preis: number; vorher: number; angebot: number; nachfrage: number; /** Preise der letzten Monate, der jetzige zuletzt */ verlauf: number[] }
 
 /** Ein Partner von -1 steht für Zwischenhändler aus den übrigen Staaten. */
 export interface Warenstrom { von: number; an: number; ware: Ware; menge: number; preis: number }
@@ -174,12 +186,26 @@ export interface Staat {
   ziel: { was: Zielart; seit: number; bis: number; stand: number } | null;
   /** Ab diesem Monat darf ein neues Ziel gewählt werden */
   zielAb: number;
+  /** Das letzte Ziel, geschafft oder nicht. In `land` steht es nicht gleich wieder zur Wahl. */
+  zielZuletzt: Zielart | null;
   /** Zählt über die ganze Partie, damit sich Ziele messen lassen */
   zaehler: { ausfuhr: number; gueter: number; stufen: number; /** Geräumte Trümmer */ geraeumt: number };
-  ereignis: { art: Ereignisart; bis: number } | null;
+  ereignis: Vorfall & { bis: number } | null;
+  /** Angekündigt, aber noch nicht da: `ab` ist der Monat, in dem es so weit ist. */
+  naht: Vorfall & { ab: number } | null;
+  /** Frühester Monat für das nächste Ereignis */
   ereignisAb: number;
-  /** Letzte Ereignisse, damit sich nichts zu schnell wiederholt */
-  erlebt: Ereignisart[];
+  /** Wie weit jedes Ereignis gereift ist. Bei 100 ist es reif. */
+  reife: Partial<Record<Ereignisart, number>>;
+  /** Nachgeschichten früherer Antworten */
+  nachspiel: { art: Ereignisart; ab: number; bezirk: number }[];
+  /** Was über Monate weiterwirkt: Raten, Zuschüsse und Haltungen. Gilt von `ab` bis vor `bis`. */
+  nachwirkung: { text: string; ab: number; bis: number; geld: number; stimmung: Partial<Record<Gruppe, number>> }[];
+  /** Was sich die Figuren gemerkt haben, das Älteste zuerst */
+  gedaechtnis: Partial<Record<Figur, Erlebnis[]>>;
+  /** Leserbrief, der auf eine Antwort wartet, und der Monat, ab dem der nächste kommt */
+  brief: { art: Briefart; bezirk: number; nr: number; bis: number } | null;
+  briefAb: number;
   /** Befristete Änderungen am Arbeitstempo */
   sonder: { mehr: number; bis: number; text: string }[];
   /** Anteil an Kohle und Öl, den die Kraftwerke außerhalb der Karte zuletzt bekommen haben */
@@ -188,7 +214,19 @@ export interface Staat {
   taten: { monat: number; text: string }[];
   /** Ab diesem Monat schlägt der Bot dem Spieler wieder einen Vertrag vor */
   angebotAb: number;
+  /** Letzte Nothilfe je Art: wann, wie viel und wann zuletzt gemeldet */
+  hilfe: Partial<Record<Hilfsart, { monat: number; menge: number; gemeldet: number }>>;
 }
+
+/** Ein Ereignis an einem Ort. `bezirk` -1 = das ganze Land, `ort` steht beim Absender, `weil` nennt die stärksten Gründe. */
+export interface Vorfall { art: Ereignisart; bezirk: number; ort: string; weil: Lagewert[] }
+export interface Erlebnis { art: Ereignisart; wahl: number; monat: number }
+
+/** Ein Eintrag im Geschichtsbuch der Partie. Wichtiges bleibt, wenn es voll ist. */
+export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung'; bezirk: number; wichtig: boolean }
+
+/** Zahlen eines Tages, damit sich Januar 1950 mit heute vergleichen lässt */
+export interface Bestand { monat: number; truemmer: number; /** Wohnhäuser je Stufe */ wohnungen: number[]; einwohner: number; suchende: number; nahrung: number; kohle: number; gueter: number; strom: number; zustimmung: number }
 
 /** [Ursache, Wirkung auf den Zielwert] */
 export type Grund = [string, number];
@@ -214,7 +252,9 @@ export interface Politik {
   groll: Partial<Record<Partei, number>>;
   redeAb: number;
   /** `stand` zählt, was beim Versprechen schon geschafft war. */
-  versprechen: { was: Versprechen; bis: number; stand: number } | null;
+  versprechen: { was: Versprechen; bis: number; stand: number; /** Im Wahlkampf gegeben: Dann zählt es doppelt. */ wahl: boolean } | null;
+  /** Monat der letzten Wahl, vor der du dich zu einem Versprechen geäußert hast */
+  wahlrede: number;
   /** 0 bis 1. Wer Versprechen bricht, dem glaubt man weniger. */
   glaubwuerdig: number;
   /** Monat der nächsten Wahl */
@@ -348,7 +388,8 @@ export type Aktion =
   /** Verspricht einer Partei für ihr Ja ein Gesetz, das sie will */
   | { art: 'zusage'; partei: Partei }
   | { art: 'rede' }
-  | { art: 'versprechen'; was: Versprechen }
+  /** `keines` heißt: Du gehst ohne Versprechen in die Wahl. */
+  | { art: 'versprechen'; was: Versprechen | 'keines' }
   /** Neuer Satz in Prozent, gilt sofort */
   | { art: 'steuer'; was: Steuer; satz: number }
   /** Die Regierung fährt hin und hört zu. */
@@ -363,6 +404,8 @@ export type Aktion =
   | { art: 'antworte'; angebot: number; ja: boolean }
   | { art: 'kuendige'; vertrag: number }
   | { art: 'staatsziel'; was: Zielart }
-  | { art: 'entscheide'; wahl: number };
+  | { art: 'entscheide'; wahl: number }
+  /** Antwortet auf den offenen Leserbrief. null legt ihn weg. */
+  | { art: 'leserbrief'; antwort: number | null };
 
 export type Ergebnis = { ok: true } | { ok: false; grund: string };

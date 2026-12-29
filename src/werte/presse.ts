@@ -419,10 +419,10 @@ export const ANLAESSE = {
   },
   versprochen: {
     titel: 'Du versprichst: {titel}', texte: {
-      rundfunk: ['Die Regierung gibt ihr Wort: „{titel}“', 'Rede an alle: „{titel}“ in zehn Monaten'],
+      rundfunk: ['Die Regierung gibt ihr Wort: „{titel}“', 'Rede an alle: „{titel}“ in {n} Monaten'],
       schicht: ['„{titel}“: Wir haben es uns aufgeschrieben. Mit Datum', '„{titel}“? Wir glauben es, wenn wir es sehen'],
       feld: ['Große Worte: „{titel}“. Der Bauer schaut zum Himmel und wartet', '„{titel}“, sagt die Regierung. Die Ernte sagt immer die Wahrheit'],
-      boerse: ['„{titel}“: Wir rechnen noch, ob das aufgeht', 'Versprechen sind Kredite. Dieses läuft zehn Monate'],
+      boerse: ['„{titel}“: Wir rechnen noch, ob das aufgeht', 'Versprechen sind Kredite. Dieses läuft {n} Monate'],
       flugblatt: ['Versprechen kosten nichts. Noch nicht.'],
     },
   },
@@ -438,7 +438,7 @@ export const ANLAESSE = {
   gebrochen: {
     titel: 'Versprechen gebrochen', schlecht: true, texte: {
       rundfunk: ['Regierung zieht eine Zwischenbilanz'],
-      schicht: ['„{titel}“? Alles Gerede', 'Zehn Monate gewartet, nichts bekommen'],
+      schicht: ['„{titel}“? Alles Gerede', 'Monatelang gewartet, nichts bekommen'],
       feld: ['Wer so sät, wird nichts ernten: „{titel}“ blieb ein Wort'],
       boerse: ['„{titel}“ geplatzt: Das Vertrauen ist der erste Verlust'],
       flugblatt: ['Versprochen, gebrochen, vergessen? Wir nicht!'],
