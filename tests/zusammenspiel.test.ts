@@ -629,7 +629,7 @@ describe('Texte', () => {
   it('Schlagzeilen stimmen für 0, 1 und 2, in jedem Bezirk', () => {
     const p = land(), [s] = p.staaten;
     for (const art of Object.keys(ANLAESSE) as Anlass[]) for (const n of [0, 1, 2]) for (let i = 0; i < 6; i++) {
-      drucke(p, s, art, i, { n, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'die Freie Wirtschaft', pwen: 'die Freie Wirtschaft', pwem: 'der Freien Wirtschaft' });
+      drucke(p, s, art, i, { n, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'die Freie Wirtschaft', pwen: 'die Freie Wirtschaft', pwem: 'der Freien Wirtschaft', ganz: 'Dr. Leonore Stüven', kurz: 'Dr. Stüven', von: 'von der Freien Wirtschaft', rede: 'Ich bitte um jede Stimme' });
       const { texte, anlass } = s.politik.zeitung.at(-1)!;
       for (const text of [anlass, ...texte.map(t => t.text)]) {
         expect(text, art).not.toMatch(/[{}|]|undefined|NaN|[–—]| {2}/);

@@ -113,7 +113,7 @@ export function entscheide(p: Partie, s: Staat, nr: number): Ergebnis {
 /** Die Schnapsidee, die noch läuft, wenn dieses Ereignis ihr Nachspiel ist */
 export const laufendeIdee = (s: Staat, art: Ereignisart): Schnapslauf | null => { const x = s.schnaps?.at(-1); return x && x.ende === undefined && x.was === ideeZu(art) ? x : null; };
 
-function beende(p: Partie, s: Staat, nr: number): void {
+function beende(p: Partie, s: Staat, nr: number, verpasst = false): void {
   const { art, bezirk } = s.ereignis!, w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen, idee = laufendeIdee(s, art);
   s.ereignis = null;
   if (idee) Object.assign(idee, { ende: monat(p), wahl: nr });
@@ -121,7 +121,7 @@ function beende(p: Partie, s: Staat, nr: number): void {
   wirke(p, s, wahl.folgen, w.titel, bezirk);
   if (w.figur) {
     const merkt = s.gedaechtnis[w.figur] ??= [];
-    merkt.push({ art, wahl: nr, monat: monat(p) });
+    merkt.push({ art, wahl: nr, monat: monat(p), ...(verpasst && { verpasst }) });
     if (merkt.length > R.gedaechtnis) merkt.shift();
   }
   // Vor dem Druck: Schon die Ausgabe über ein Unglück kommt ohne Anzeige.
@@ -169,7 +169,7 @@ export function ereignisMonat(p: Partie, s: Staat): void {
     const w = ereigniswerte(s.ereignis.art);
     melde(p, s.nr, `${satz(w.titel)} Du hast nicht entschieden. Es gilt ${zitat(w.wahlen[0].name)}.`, 'warnung');
     zaehle(s, 'versaeumt');
-    beende(p, s, 0);
+    beende(p, s, 0, true);
   }
   if (s.naht && m >= s.naht.ab && entwarnt(p, s, s.naht, lage)) {
     melde(p, s.nr, `Entwarnung: ${zitat(ereigniswerte(s.naht.art).titel)} bleibt dir erspart. ${ereigniswerte(s.naht.art).verein && zuSpaet(p, s) ? 'Dafür ist es inzwischen zu spät.' : 'Der Grund dafür ist verschwunden.'}`, 'gut');

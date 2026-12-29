@@ -51,6 +51,7 @@ export const WESTDEUTSCHLAND_1950 = {
   ],
   meldung: 'Viele Städte liegen in Trümmern, und in 30 Monaten wird gewählt. Zuerst brauchen alle Brot und ein Dach über dem Kopf.',
 } as const;
+export type Bezirksname = keyof typeof WESTDEUTSCHLAND_1950.bezirke;
 
 /** Wo im Umkreis einer Stadt gebaut wird, in Feldern */
 export const STARTLAGE = {

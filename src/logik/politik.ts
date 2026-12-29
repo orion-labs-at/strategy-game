@@ -280,7 +280,7 @@ function pruefeZusagen(p: Partie, s: Staat): void {
     stoss(s, gehalten ? 'Versprechen gehalten' : 'Versprechen gebrochen', gehalten ? regel.gehalten : regel.gebrochen);
     q.glaubwuerdig = klemme(q.glaubwuerdig + (gehalten ? 0.25 : -0.4), 0.1, 1);
     melde(p, s.nr, gehalten ? `Versprechen gehalten: ${titel}.` : `Versprechen gebrochen: ${titel}. Das Vertrauen bröckelt.`, gehalten ? 'gut' : 'warnung');
-    drucke(p, s, gehalten ? 'gehalten' : 'gebrochen', -1, { titel });
+    drucke(p, s, gehalten ? 'gehalten' : 'gebrochen', -1, { titel }, was);
   }
 }
 

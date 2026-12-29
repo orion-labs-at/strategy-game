@@ -27,6 +27,8 @@ export const PARTEIEN = {
   hofbund: { name: 'Hofbund', wer: 'der Hofbund', wen: 'den Hofbund', wem: 'dem Hofbund', kurz: 'HB', farbe: '#4f8f4a', gruppe: 'bauern', sitze: 19 },
 } as const satisfies Record<string, { name: string; /** Mit Artikel, je nach Fall */ wer: string; wen: string; wem: string; kurz: string; farbe: string; gruppe: Gruppe | null; sitze: number }>;
 export type Partei = keyof typeof PARTEIEN;
+/** Aus diesen Parteien kommt, wer vor der Wahl gegen dich antritt. */
+export type Oppositionspartei = Exclude<Partei, 'volksbund'>;
 /** Wie ein Staat regiert wird. Noch bestimmt das nur die Bots auf der Karte, siehe docs/PLAN.md. */
 export type Staatsform = 'demokratie' | 'diktatur';
 export const PARTEILISTE = Object.keys(PARTEIEN) as Partei[];

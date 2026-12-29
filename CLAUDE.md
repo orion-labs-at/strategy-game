@@ -51,6 +51,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
 | `scherz` | Wann gelacht werden darf und worauf eine Zeile wartet (`Moment`) |
 | `vereine` | Acht Vereine in vier Paaren: Wortführer, woraus sie wachsen, Fahrplan, Größen. Ihre Briefe stehen in `leserbriefe`, ihre Akten in `ereignisse`, jeweils mit dem Feld `verein` |
+| `gegner`, `gegnertexte` | Gegenkandidatur vor der Wahl: Zeitplan und Wirkung, die drei Figuren und alles, was sie sagen. Ihre nüchternen Schlagzeilen stehen in `presse` |
 | `anzeigen`, `radio`, `fundstuecke`, `titel` | Satire am Rand: Anzeigen und Plakate, Sendungen, Tafeln, Zettel und Sätze der Beraterin, Titel am Wahlabend |
 | `kuriositaeten` | Easter Eggs, Spuren der Vereine und Fundstücke: wann, wo, welcher Text und was daran stimmt. Quellen als Kommentar |
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |

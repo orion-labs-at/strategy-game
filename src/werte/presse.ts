@@ -506,6 +506,14 @@ export const ANLAESSE = {
       flugblatt: ['Unsere Stimme hat gereicht.'],
     },
   },
+
+  /* ---------- Die Gegenseite ---------- */
+  // Der Titel gilt immer. Diese nüchterne Reihe steht nur in der Zeitung, wenn `darfScherzen` nein sagt, sonst GEGNERPRESSE.
+  gegnerGeruecht: { titel: 'Drei Parteien suchen ein Gesicht', texte: { rundfunk: ['Die Parteien beraten, wer nächstes Jahr zur Wahl antritt'], schicht: ['Der Bund der Arbeit sucht einen Kandidaten'], feld: ['Der Hofbund sucht einen Kandidaten'], boerse: ['Die Freie Wirtschaft sucht einen Kandidaten'], flugblatt: ['Bald dürft ihr wählen. Redet darüber.'] } },
+  gegnerAntritt: { titel: '{ganz} tritt an', texte: { rundfunk: ['Die Regierung nimmt die Kandidatur zur Kenntnis'], schicht: ['{ganz} {von} stellt sich zur Wahl'], feld: ['{ganz} will ins Regierungsviertel'], boerse: ['Die Wahl hat jetzt zwei Namen'], flugblatt: ['{ganz} tritt an. Es stand nur klein in der Zeitung.'] } },
+  gegnerRede: { titel: '{kurz} {im}: {rede}', texte: { rundfunk: ['Die Regierung hat die Rede {im} zur Kenntnis genommen'], schicht: ['{kurz} spricht {im} über die Lage'], feld: ['{kurz} spricht {im} auf dem Marktplatz'], boerse: ['{kurz} wirbt {im} um Stimmen'], flugblatt: ['Geht hin. Hört zu. Redet drüber.'] } },
+  gegnerLeer: { titel: '{kurz} spricht {im} vor vier Leuten und einem Hund', texte: { rundfunk: ['Die Regierung war {im} schon zu Besuch'], schicht: ['Wenig Zuhörer für {kurz} {im}'], feld: ['{im} hatte die Regierung schon zugehört'], boerse: ['Kaum Andrang bei der Rede {im}'], flugblatt: ['Leere Bänke {im}. Fragt, warum.'] } },
+  gegnerUebernommen: { titel: 'Regierung entdeckt eine Idee, die es schon gab', texte: { rundfunk: ['Die Regierung setzt einen Vorschlag um'], schicht: ['Der Vorschlag kam von der Gegenseite'], feld: ['Die Regierung übernimmt, was die Gegenseite vorschlug'], boerse: ['Was {kurz} forderte, ist jetzt Gesetz'], flugblatt: ['Gestern falsch, heute Gesetz.'] } },
 } as const satisfies Record<string, Meldungswerte>;
 export type Anlass = keyof typeof ANLAESSE;
 export const anlasswerte = (a: Anlass): Meldungswerte => ANLAESSE[a];

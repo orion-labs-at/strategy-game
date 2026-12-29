@@ -9,7 +9,7 @@ import { NUR_BERICHT, WENDEPUNKTE } from '../werte/chronik';
 import { notiere } from './chronik';
 import { monat } from './kennzahlen';
 import type { Ursache, Ursachen } from './stimmung';
-import type { Ausgabe, Partie, Staat } from './typen';
+import type { Ausgabe, Chronikeintrag, Partie, Staat } from './typen';
 import { druckt, waehleAnzeige } from './verzierung';
 
 /* Dieselbe Nachricht, drei Sichtweisen. Texte stehen in werte/presse.ts, hier steht, wann was gedruckt wird. */
@@ -25,7 +25,7 @@ function zaehle(p: Partie, s: Staat, art: string): number {
 }
 
 /** Setzt eine Ausgabe. Unter staatlicher Aufsicht verschwinden die kritischen Blätter, dafür kursiert ein Flugblatt. Bots lesen keine Zeitung. */
-function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schlecht' | 'bezirk'>, vorlagen: Vorlagen, werte: Fuellung, nr: number): void {
+function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schlecht' | 'bezirk'>, vorlagen: Vorlagen, werte: Fuellung, nr: number, was?: Chronikeintrag['was']): void {
   if (s.kern) return;
   const alles = { ...bezirksworte(s.bezirke[kopf.bezirk]?.name), chef: s.profil.fuehrung, ...werte };
   const aufsicht = s.politik.gesetze.presse > 0, erlaubt = (b: Blatt) => b === 'flugblatt' ? aufsicht : !aufsicht || b === 'rundfunk' || (b === 'boerse' && !kopf.schlecht);
@@ -38,14 +38,17 @@ function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schl
   });
   if (s.politik.zeitung.length > PRESSE.archiv) s.politik.zeitung.shift();
   // Entscheidungen schreibt ereignisse.ts selbst in die Chronik, dort steht auch die Antwort.
-  if (kopf.art !== 'entscheidung') notiere(p, s, fuelle(kopf.anlass, alles), kopf.art === 'gesetz' || WENDEPUNKTE.includes(kopf.art) ? 'wende' : 'schlagzeile', kopf.bezirk, kopf.art === 'gesetz' ? 'beides' : NUR_BERICHT.includes(kopf.art) ? 'keiner' : kopf.schlecht ? 'schlecht' : 'gut');
+  if (kopf.art === 'entscheidung') return;
+  const { art } = kopf, text = fuelle(kopf.anlass, alles);
+  if (art === 'gesetz') notiere(p, s, text, 'wende', kopf.bezirk);
+  else notiere(p, s, text, WENDEPUNKTE.includes(art) ? 'wende' : 'schlagzeile', kopf.bezirk, NUR_BERICHT.includes(art) ? 'keiner' : kopf.schlecht ? 'schlecht' : 'gut', { anlass: art, ...(was && { was }) });
 }
 
-/** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. */
-export function drucke(p: Partie, s: Staat, art: Anlass, bezirk = -1, werte: Fuellung = {}): void {
+/** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. `was` merkt sich nur die Chronik. */
+export function drucke(p: Partie, s: Staat, art: Anlass, bezirk = -1, werte: Fuellung = {}, was?: Chronikeintrag['was']): void {
   if (s.kern) return;
   const w = anlasswerte(art);
-  setze(p, s, { art, anlass: w.titel, schlecht: !!w.schlecht, bezirk }, w.texte, werte, zaehle(p, s, art));
+  setze(p, s, { art, anlass: w.titel, schlecht: !!w.schlecht, bezirk }, w.texte, werte, zaehle(p, s, art), was);
   if (art in THEMEN || Object.values(LAGE).includes(art)) merke(s, art);
 }
 

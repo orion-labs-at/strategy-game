@@ -4,12 +4,16 @@ import { STUFEN, VERKEHR } from '../werte/regionen';
 import { ZIELE } from '../werte/ziele';
 import { EREIGNISSE, ereigniswerte, WELTLAGEN } from '../werte/ereignisse';
 import { FIGUREN } from '../werte/figuren';
+import { GEGNER } from '../werte/gegner';
+import { GEGNERFIGUREN, VORWURFTEXTE } from '../werte/gegnertexte';
 import { LAENGSTE_BAUZEIT, STILLISTE } from '../werte/innenstadt';
 import { BRIEFE } from '../werte/leserbriefe';
 import { SCHNAPSIDEEN, schnapswerte } from '../werte/schnapsideen';
 import { OFFEN, REGIONEN } from '../werte/welt';
-import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEILISTE, STREIK } from '../werte/politik';
-import { AUSGABENLISTE, STEUERLISTE, steuerwerte } from '../werte/steuern';
+import { GESETZE, GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEILISTE, STREIK, VERSPRECHEN } from '../werte/politik';
+import { ANLAESSE } from '../werte/presse';
+import { AUSGABENLISTE, STEUERLISTE, STEUERN, steuerwerte } from '../werte/steuern';
+import { THEMEN } from '../werte/themen';
 import { VEREINE, VEREINSREGEL } from '../werte/vereine';
 import { WARENLISTE } from '../werte/waren';
 import { WOHNEN } from '../werte/wirtschaft';
@@ -65,7 +69,7 @@ function istHeil(p: Partie): boolean {
     && GESETZLISTE.every(g => !!gesetzwerte(g).stufen[q.gesetze[g]]) && [q.zustimmung, q.wahl, q.bezahlt, q.glaubwuerdig, q.besuchAb, q.gefahr, q.redeAb].every(zahl) && Array.isArray(q.zeitung) && q.zeitung.every(a => Array.isArray(a.texte) && zahl(a.bezirk) && (a.anzeige === undefined || Object.hasOwn(ANZEIGEN, a.anzeige))) && Array.isArray(q.zusagen) && q.verlauf.every(zahl)
     && zahl(q.druck.naechste) && Array.isArray(q.druck.themen) && !!q.druck.zaehler && (!q.versprechen || zahl(q.versprechen.stand)) && zahl(q.wahlrede) && (!q.letzteWahl || (zahl(q.letzteWahl.anteil) && q.letzteWahl.bezirke.every(zahl) && [q.letzteWahl.rechnung.grundwert, q.letzteWahl.rechnung.unterwegs, q.letzteWahl.rechnung.tag].every(zahl) && q.letzteWahl.rechnung.gruende.every(([text, n]) => typeof text === 'string' && zahl(n))));
   const bezirkHeil = (b: Bezirk) => typeof b.name === 'string' && [b.einwohner, b.suchende, b.zustimmung, b.aufbau, b.streikAb, b.besuchAb].every(zahl) && (b.zorn === undefined || !!b.zorn && typeof b.zorn === 'object' && Object.entries(b.zorn).every(([g, n]) => g in GRUPPEN && zahl(n) && n >= 0 && n <= STREIK.geduld)) && GRUPPENLISTE.every(g => zahl(b.anteile[g]) && zahl(b.stimmung[g]) && Array.isArray(b.gruende[g]))
-    && b.nachhall.every(x => typeof x.text === 'string' && !!x.wert) && (!b.streik || (b.streik.gruppe in GRUPPEN && zahl(b.streik.ab) && zahl(b.streik.bis)));
+    && b.nachhall.every(x => typeof x.text === 'string' && !!x.wert && (x.gegner === undefined || x.gegner === 'vorwurf' || x.gegner === 'rede') && (x.thema === undefined || Object.hasOwn(THEMEN, x.thema))) && (!b.streik || (b.streik.gruppe in GRUPPEN && zahl(b.streik.ab) && zahl(b.streik.bis)));
   const steuerHeil = (s: Staat) => STEUERLISTE.every(x => { const w = steuerwerte(x), satz = s.steuern[x]; return zahl(satz) && satz >= w.min && satz <= w.max && zahl(s.steuerAb[x]); });
   const buchHeil = (b: Buch) => WARENLISTE.every(w => [b.zu, b.ab, b.einfuhr, b.ausfuhr, b.fremd].every(x => zahl(x[w]))) && STEUERLISTE.every(x => zahl(b.steuern[x])) && AUSGABENLISTE.every(x => zahl(b.ausgaben[x])) && [b.verkauf, b.regionen, b.handel].every(zahl);
   // Schnapsideen fehlen, bis die erste erlassen ist. Nur die letzte darf noch laufen, und dann muss ihr Nachspiel irgendwo warten.
@@ -85,8 +89,16 @@ function istHeil(p: Partie): boolean {
       : (v.ende === 'gross' || v.ende === 'buendnis') && datum(v.da) && (v.bezirk === -1 || !!s.bezirke[v.bezirk!]) && (v.wahl === undefined || !!ereigniswerte(v.ende === 'gross' ? hoehepunktVon(v.art) : buendnisVon(v.art)).wahlen[v.wahl])))
       && (wach.length < 2 || wach.length === 2 && gegnerVon(wach[0].art) === wach[1].art);
   };
+  // Eine Gegenkandidatur gibt es nur in `land` und nur, solange gewählt wird. `was` nennt, worum es beim Vorwurf geht, und nicht jeder braucht das.
+  const gegnerHeil = ({ gegner: g, bezirke }: Staat) => {
+    if (g === undefined) return true;
+    if (!g || p.umfang !== 'land' || p.frei || !Object.hasOwn(GEGNERFIGUREN, g.partei) || ![g.wahl, g.seit].every(zahl) || !Array.isArray(g.vorwuerfe) || !Array.isArray(g.reise)) return false;
+    const worum: Partial<Record<string, object>> = { wort: VERSPRECHEN, steuer: STEUERN, zeuge: FIGUREN, schnaps: SCHNAPSIDEEN }, einmalig = (liste: unknown[]) => new Set(liste).size === liste.length;
+    return g.vorwuerfe.length <= GEGNER.vorwuerfe && einmalig(g.vorwuerfe.map(v => v.art)) && g.vorwuerfe.every(v => Object.hasOwn(VORWURFTEXTE, v.art) && (worum[v.art] ? v.was !== undefined && Object.hasOwn(worum[v.art]!, v.was) : v.was === undefined) && zahl(v.war) && zahl(v.damals) && v.damals > 0 && (v.weg === undefined || zahl(v.weg)))
+      && (g.versprechen === undefined || Object.hasOwn(GESETZE, g.versprechen.gesetz) && !!gesetzwerte(g.versprechen.gesetz).stufen[g.versprechen.stufe]) && einmalig(g.reise.map(r => r.bezirk)) && g.reise.every(r => zahl(r.monat) && !!bezirke[r.bezirk]) && (g.stimmung === undefined || GRUPPENLISTE.every(x => zahl(g.stimmung![x])));
+  };
   const geschichteHeil = (s: Staat) => Object.entries(s.reife).every(([a, n]) => a in EREIGNISSE && zahl(n)) && s.nachspiel.every(x => Object.hasOwn(EREIGNISSE, x.art) && zahl(x.ab) && zahl(x.bezirk)) && s.nachwirkung.every(x => [x.ab, x.bis, x.geld].every(zahl) && !!x.stimmung)
-    && Object.entries(s.gedaechtnis).every(([f, liste]) => f in FIGUREN && liste.every(e => !!ereigniswerte(e.art)?.wahlen[e.wahl])) && (!s.brief || (Object.hasOwn(BRIEFE, s.brief.art) && zahl(s.brief.bezirk) && !!s.bezirke[s.brief.bezirk] && zahl(s.brief.bis))) && zahl(s.briefAb) && schnapsHeil(s) && vereineHeil(s);
+    && Object.entries(s.gedaechtnis).every(([f, liste]) => f in FIGUREN && liste.every(e => !!ereigniswerte(e.art)?.wahlen[e.wahl] && (e.verpasst === undefined || e.verpasst === true))) && (!s.brief || (Object.hasOwn(BRIEFE, s.brief.art) && zahl(s.brief.bezirk) && !!s.bezirke[s.brief.bezirk] && zahl(s.brief.bis))) && zahl(s.briefAb) && schnapsHeil(s) && vereineHeil(s) && gegnerHeil(s);
   const staatHeil = (s: Staat, i: number) => (i === 0 ? s.kern === null : !!s.kern && Object.keys(GEBAEUDE).every(t => zahl(s.kern!.haeuser[t as keyof typeof GEBAEUDE])) && s.kern.bau.every(b => b.typ in GEBAEUDE && zahl(b.fertig)) && zahl(s.kern.guete) && s.kern.stufe >= 1 && s.kern.stufe <= WOHNEN.stufen.length)
     && s.bezirke.length > 0 && s.bezirke.every(bezirkHeil) && steuerHeil(s) && [s.kaelte, s.schon.nahrung, s.schon.kohle].every(zahl) && !!s.gewarnt
     && [s.ansehen, s.kraft, s.zielAb, s.ereignisAb, s.brennstoff, s.angebotAb, s.zaehler.ausfuhr, s.zaehler.gueter, s.zaehler.stufen, s.zaehler.geraeumt].every(zahl) && s.verlauf.every(zahl)
@@ -101,7 +113,7 @@ function istHeil(p: Partie): boolean {
     const { name, stufe, guete, bezahlt, ...pflicht } = Object.values(vorlage(p).gebaeude)[0];
     return ['land', 'europa'].includes(p.umfang) && !!p.staaten[0] && !profilProblem(p.staaten[0].profil) && gleicheForm(p, vorlage(p)) && [p.startwert, p.zufall, p.takt, p.nummer, p.kartenstand].every(zahl)
       && [p.gelaende, p.rohstoff, p.bezirk, p.besitz, p.bebaut, p.weg].every(karte)
-      && Array.isArray(p.meldungen) && pfad(p.strasse) && p.chronik.every(x => typeof x.text === 'string' && zahl(x.monat) && zahl(x.bezirk)) && Array.isArray(p.anfang.wohnungen) && Array.isArray(p.anfang.ruinen) && p.anfang.ruinen.every(zahl) && [p.anfang.truemmer, p.anfang.einwohner, p.anfang.zustimmung].every(zahl)
+      && Array.isArray(p.meldungen) && pfad(p.strasse) && p.chronik.every(x => typeof x.text === 'string' && zahl(x.monat) && zahl(x.bezirk) && (x.anlass === undefined || Object.hasOwn(ANLAESSE, x.anlass)) && (x.was === undefined || x.was === 'schwer' || Object.hasOwn(VERSPRECHEN, x.was))) && Array.isArray(p.anfang.wohnungen) && Array.isArray(p.anfang.ruinen) && p.anfang.ruinen.every(zahl) && [p.anfang.truemmer, p.anfang.einwohner, p.anfang.zustimmung].every(zahl)
       && p.staaten.length === staaten && new Set(p.staaten.map(s => s.profil.land)).size === staaten
       && p.staaten.every((s, i) => s.nr === i && !profilProblem(s.profil) && staatHeil(s, i))
       && p.regionen.length === regionen && p.regionen.every(r => Number.isInteger(r.staat) && r.staat < OFFEN.length && !!STUFEN[r.stufe - 1] && !!VERKEHR[r.verkehr] && Array.isArray(r.kraftwerke) && (!r.bau || zahl(r.bau.fertig)))
