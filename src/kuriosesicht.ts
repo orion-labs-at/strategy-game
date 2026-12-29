@@ -49,15 +49,18 @@ const BLATT: Partial<Record<Kuriosum, (p: Partie) => boolean>> = {
   stimme: p => { const s = p.staaten[SPIELER], a = s.politik.antrag; return !!a && knapp(haltungen(p, s, a.gesetz, a.stufe).reduce((n, x) => n + x.ja, 0), noetig(a.gesetz)); },
 };
 
-/** Die Kamera schaut nach Norden und dabei ein wenig von rechts. Ein Haus gleich südlich davon verdeckt alles, vor einem Tal auch ein Berg bis drei Felder weit. */
-const zuSehen = (p: Partie, f: number): boolean => p.bebaut[f + KARTENBREITE] === 0
+/** Die Kamera schaut nach Norden und dabei ein wenig von rechts. Ein Haus gleich südlich oder südöstlich davon verdeckt vieles, vor einem Tal auch ein Berg bis drei Felder weit. */
+const zuSehen = (p: Partie, f: number): boolean => p.bebaut[f + KARTENBREITE] === 0 && !p.bebaut[f + KARTENBREITE + 1]
   && (p.gelaende[f] === GELAENDE.gebirge ? [KARTENBREITE] : [1, 2, 3].flatMap(n => [n * KARTENBREITE, n * KARTENBREITE + 1])).every(d => p.gelaende[f + d] !== GELAENDE.gebirge);
+/** Am Ufer fällt der Boden ab. Dort stünde alles schief. */
+const trocken = (p: Partie, f: number): boolean => [1, -1, KARTENBREITE, -KARTENBREITE].every(d => p.gelaende[f + d] !== GELAENDE.fluss && p.gelaende[f + d] !== GELAENDE.wasser);
 
 function platz(p: Partie, { bei, gelaende, weit }: NonNullable<Kurioswerte['ort']>, belegt: ReadonlySet<number>): number {
   const g = typeof bei === 'string' ? eigene(p).find(x => x.typ === bei) : null, [x, y] = typeof bei !== 'string' ? bei : g ? [spalte(g.feld), zeile(g.feld)] : [-1, -1];
   if (x < 0) return -1;
-  const gut = freiesFeld(p, x, y, gelaende, weit, belegt, f => zuSehen(p, f));
-  return gut < 0 ? freiesFeld(p, x, y, gelaende, weit, belegt) : gut;
+  // Erst der schönste Platz, sonst einer mit freier Sicht, sonst irgendeiner
+  for (const auch of [(f: number) => zuSehen(p, f) && trocken(p, f), (f: number) => zuSehen(p, f), () => true]) { const f = freiesFeld(p, x, y, gelaende, weit, belegt, auch); if (f >= 0) return f; }
+  return -1;
 }
 
 /** Alles, was in diesem Augenblick zu finden ist, in der Reihenfolge der Werte. Leer im Testlauf Europa */

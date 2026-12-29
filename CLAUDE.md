@@ -74,7 +74,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Szene:** `buehne` baut auf und zeichnet. `kamera`, `blick` (Mausklick trifft Feld), `licht` (Tag und Nacht), `grafikstufen` (was Einfach und Mittel weglassen, wann Automatisch heruntergeht), `relief`, `boden`, `natur`, `grenzen`
 - **Häuser:** `modell` und `bauteile` sind der Baukasten, `gebaeudemodelle` und `stadtmodelle` die Modelle, `bauten` stellt sie auf
 - **Bewegung:** `leben` (Träger, Rauch), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
-- **Easter Eggs:** `ansicht/kurioses` stellt sie auf die Karte, `oberflaeche/kurioses` ist der Wächter: Klicks, Funde, was gerade zu lesen ist
+- **Easter Eggs:** `kuriosmodelle` sind die Modelle, `ansicht/kurioses` stellt sie auf die Karte und bewegt sie, `oberflaeche/kurioses` ist der Wächter: Klicks, Funde, was gerade zu lesen ist
 - **Flach:** `schilder`, `stimmungsbild`, `lagekarte`, `weltbild`, `warenbilder`, `flagge`, `farben`
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`
@@ -120,7 +120,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 
 1. Eintrag in `KURIOSITAETEN` in `werte/kuriositaeten.ts`: Titel, Art, Stempel „Wahr“ oder „Erfunden“, Texte mit Zeitraum, Albumtext. Spieltexte bis 180 Zeichen, Albumtexte bis 240. Wahr ist nur, was eine Quelle hat, und die steht als Kommentar darüber. Keine echten Personen, Firmen und Filmtitel.
 2. `wo` sagt, wer antwortet: `karte` (ein freies Feld, dazu `ort`), `haus` (dazu eine Zeile in `HAEUSER` in `kuriosesicht.ts`), `haushalt` und `gesetze` (Zettel auf dem Blatt) oder `vermischtes` (Ausschnitt in der Presse, höchstens zwei zugleich).
-3. Steht etwas auf der Karte, kommt das Modell in `ansicht/kurioses.ts`. Es liest nur `Kuriosbild`: Name, Feld, Haus und Klicks. Alle Eier zusammen höchstens sechs Zeichenaufrufe, ohne Schatten.
+3. Steht etwas auf der Karte, kommt das Modell in `ansicht/kuriosmodelle.ts` und eine Zeile in `AUFBAU` in `ansicht/kurioses.ts`. Dort ist nur `Kuriosbild` bekannt: Name, Feld, Haus, Klicks und ob das Ei schon alles gezeigt hat. Alle Eier zusammen höchstens sechs Zeichenaufrufe, ohne Schatten. Bewegt wird nur, was im Bild ist, und nichts bei `prefers-reduced-motion`. Bäume und Gleise machen von selbst Platz.
 4. Texte eines Eis nie umstellen, nur anhängen: Der Browser merkt sich ihre Nummer.
 5. Es darf nie nerven: kein Ton, kein Fenster, keine Depesche. Beim Bauen, in der Stimmungskarte und in Häusern in Not schweigen alle.
 6. Test in `tests/kuriositaeten.test.ts`: Zeitraum, Ort und was der Klick bringt. Im README steht nichts davon.

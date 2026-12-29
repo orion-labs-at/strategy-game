@@ -7,7 +7,7 @@ import { zeitleiste } from '../src/lagesicht';
 import { album, Kurioses, liesFunde, type Blick } from '../src/oberflaeche/kurioses';
 import { neuesSpiel } from '../src/schnittstelle';
 import { GEBAEUDE, type GebaeudeTyp } from '../src/werte/gebaeude';
-import { GELAENDE } from '../src/werte/karte';
+import { GELAENDE, KARTENBREITE } from '../src/werte/karte';
 import { GESETZLISTE, gesetzwerte } from '../src/werte/politik';
 import { ganzerText, KURIOSITAETEN, KURIOSLISTE, KURIOSREGEL, KURIOSTEXTE, kurioswerte, type Kuriosum } from '../src/werte/kuriositaeten';
 
@@ -246,19 +246,23 @@ describe('Kuriositäten auf der Karte', () => {
     const t = tisch(stelle(land(), 8)), feld = feldVon(t.p, 'fass'), schlaege = (n: number): string[] => Array.from({ length: n }, () => t.klick(feld));
     const bis = schlaege(5);
     expect(bis).toEqual(['Noch nicht.', '2', '3', '4', '5']);
-    expect(t.k.bilder.find(b => b.name === 'fass')!.klicks).toBe(5);
+    expect(t.k.bilder.find(b => b.name === 'fass')).toMatchObject({ klicks: 5, fertig: false });
     // Andere Partie: Die Zählung beginnt neu.
     t.k.vergiss();
     expect(t.k.bilder.find(b => b.name === 'fass')!.klicks).toBe(0);
     const alle = schlaege(17);
     expect([alle[0], alle[1], alle[8], alle[9], alle[14], alle[15], alle[16]]).toEqual(['Noch nicht.', '2', 'Das Fass wehrt sich.', '10', '15', 'Jemand fragt nach einem Fachmann.', 'Es läuft. Das Volk hat mitgezählt.']);
     expect(t.k.funde).toEqual({ fass: 1 });
+    // Jetzt darf es auf der Karte laufen, in der nächsten Partie erst nach dem ersten Schlag.
+    expect(t.k.bilder.find(b => b.name === 'fass')!.fertig).toBe(true);
+    t.k.vergiss();
+    expect(t.k.bilder.find(b => b.name === 'fass')!.fertig).toBe(false);
     expect(t.klick(feld)).toBe('Ein Schlag. Inzwischen hat jemand geübt.');
     expect(tisch(stelle(land(), 20)).klick(feld)).toBe('Ein Schlag. Inzwischen hat jemand geübt.');
   });
 
   it('10: Gedreht wird im Spätsommer 1951, die Premiere steht danach im Blatt', () => {
-    for (const w of STARTWERTE) { const p = land(w); expect(monate(p, 'heide')).toEqual([19, 20, 21]); expect(feldVon(stelle(p, 20), 'heide'), `Startwert ${w}`).toBe(feldAuf(28, 16)); }
+    for (const w of STARTWERTE) { const p = land(w); expect(monate(p, 'heide')).toEqual([19, 20, 21]); const f = feldVon(stelle(p, 20), 'heide'); expect(Math.hypot(spalte(f) - 28, zeile(f) - 16), `Startwert ${w}`).toBeLessThanOrEqual(5); }
     expect(monate(land(), 'heide', 1)).toEqual(von(22, 27));
   });
 
@@ -278,6 +282,18 @@ describe('Kuriositäten auf der Karte', () => {
     expect(feldVon(p, 'schiff')).toBe(-1);
     p.bebaut[fern] = 0; delete p.gebaeude[zwei.nr];
     expect(jetzt(p, 'schiff')).toEqual([]);
+  });
+
+  it('Fass, Elefant, Schild und Drehort sind von vorn zu sehen', () => {
+    for (const w of STARTWERTE) for (const [m, name] of [[8, 'fass'], [7, 'elefant'], [0, 'nichts'], [20, 'heide']] as const) {
+      const p = stelle(land(w), m), f = feldVon(p, name), wo = `${name}, Startwert ${w}`;
+      expect([p.bebaut[f + KARTENBREITE], p.bebaut[f + KARTENBREITE + 1]], wo).toEqual([0, 0]);
+      for (const n of [1, 2, 3]) for (const d of [0, 1]) expect(p.gelaende[f + n * KARTENBREITE + d], wo).not.toBe(GELAENDE.gebirge);
+    }
+    // Ist alles verstellt, steht es trotzdem irgendwo.
+    const p = land();
+    for (let f = 0; f < FELDER; f++) if (!p.bebaut[f] && zeile(f) % 2) p.bebaut[f] = 1;
+    expect(feldVon(p, 'nichts')).toBeGreaterThanOrEqual(0);
   });
 
   it('das nächste freie Feld nimmt bei Gleichstand die kleinere Nummer', () => {

@@ -24,9 +24,10 @@ function schlauch(m: Modell, ringe: readonly Ring[], farbe: string | ((i: number
   for (const [i, s] of [[0, 1], [ringe.length - 1, -1]] as const) for (let k = 0; k < n; k++) { const a = punkte[i][k], b = punkte[i][(k + 1) % n], c = ort[i].toArray(); if (s > 0) m.dreieck(b, a, c, f(i, k)); else m.dreieck(a, b, c, f(i, k)); }
 }
 
-/** Fläche, die sich an den Boden schmiegt: Pfütze, Trampelpfad, Sand */
+/** Fläche, die sich an den Boden schmiegt: Pfütze oder Sand. Wo es steil wird, etwa am Ufer, hört sie früher auf. */
 function fleck(m: Modell, h: Hang, x: number, z: number, rand: readonly (readonly [number, number])[], hoch: number, hex: string, mitte = hex): void {
-  const auf = (dx: number, dz: number): P => [x + dx, h(x + dx, z + dz) + hoch, z + dz], ring = rand.map(([a, b]) => auf(a, b)), innen = rand.map(([a, b]) => auf(a * 0.55, b * 0.55)), c = auf(0, 0);
+  const auf = (dx: number, dz: number): P => [x + dx, h(x + dx, z + dz) + hoch, z + dz], c = auf(0, 0), weit = rand.map(([a, b]) => { let k = 1; while (k > 0.2 && Math.abs(auf(a * k, b * k)[1] - c[1]) > 0.045) k -= 0.05; return k; });
+  const ring = rand.map(([a, b], i) => auf(a * weit[i], b * weit[i])), innen = rand.map(([a, b], i) => auf(a * weit[i] * 0.55, b * weit[i] * 0.55));
   rand.forEach((_, i) => { const j = (i + 1) % rand.length; m.flaeche(ring[i], ring[j], innen[j], innen[i], hex).dreieck(innen[i], innen[j], c, mitte); });
 }
 /** Unregelmäßig runder Rand für einen Fleck */
