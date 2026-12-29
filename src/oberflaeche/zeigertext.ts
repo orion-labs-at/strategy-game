@@ -14,7 +14,7 @@ export class Zeigertext {
   }
 
   aktualisiere(): void {
-    const { bauTyp, probe, karte, schwebt, menue, maus, kurioses } = this.leitstand, zeilen: [string, string][] = [], spruch = kurioses.amZeiger();
+    const { bauTyp, probe, karte, schwebt, menue, maus, kurioses, kundgebung, stimmung, buehne } = this.leitstand, zeilen: [string, string][] = [], spruch = kurioses.amZeiger();
     if (menue.offen || this.leitstand.lagekarte.gross) { /* nichts */ }
     else if (schwebt >= 0 && bauTyp && probe) {
       if (probe.grund) zeilen.push(['nein', probe.grund]);
@@ -38,8 +38,9 @@ export class Zeigertext {
       // Über das gewählte Gebäude steht schon alles in der Auskunft.
       if (g && g.nr !== this.leitstand.auswahl) zeilen.push(['', g.name], [g.lage.art === 'problem' ? 'nein' : g.lage.art === 'warten' ? 'achtung' : 'ja', g.stufe && !g.bau ? g.lage.text.replace(/^[^:]+: /, '') : g.lage.text]);
     } else if (schwebt >= 0 && karte.rohstoff[schwebt]) zeilen.push(['', karte.rohstoff[schwebt] === ROHSTOFF.erz ? 'Erzvorkommen' : karte.rohstoff[schwebt] === ROHSTOFF.kohle ? 'Kohlevorkommen' : 'Ölfeld']);
+    if (!bauTyp && !menue.offen && !stimmung && kundgebung && buehne.redetAuf(schwebt)) zeilen.push(['', kundgebung.blase]);
     if (schwebt >= 0 && !bauTyp && !menue.offen) {
-      const was = this.leitstand.buehne.schnapsAuf(schwebt);
+      const was = buehne.schnapsAuf(schwebt);
       if (was) zeilen.push(['', SCHNAPSORTE[was].name], ['', SCHNAPSORTE[was].text]);
     }
 

@@ -12,15 +12,16 @@ import type { Gebaeude, Partie } from './typen';
 /** Freies Feld mit dem, was für jeden Gebäudetyp gleich zählt: Weg zum Lager, Weg der Arbeiter, Engstelle */
 interface Platz { f: number; weg: number; tempo: number; eng: boolean }
 /** Je Partie ein Merkzettel. Eine geladene Partie ist ein neues Objekt und fängt mit einem leeren an. */
-const merkzettel = new WeakMap<Partie, { schluessel: string; felder: Map<GebaeudeTyp, number>; frei: Platz[] }>();
+const merkzettel = new WeakMap<Partie, { schluessel: string; felder: Map<string, number>; frei: Platz[] }>();
 
-/** Bester Bauplatz auf der Heimatkarte oder -1. Hoher Ertrag, kurze Wege und Arbeiter in der Nähe zählen, Kosten nicht. */
-export function besterPlatz(p: Partie, staat: number, typ: GebaeudeTyp): number {
+/** Bester Bauplatz auf der Heimatkarte oder -1. Hoher Ertrag, kurze Wege und Arbeiter in der Nähe zählen, Kosten nicht. Mit `bezirk` nur dort */
+export function besterPlatz(p: Partie, staat: number, typ: GebaeudeTyp, bezirk = -1): number {
   const schluessel = `${p.kartenstand}/${staat}/${Object.keys(p.gebaeude).length}/${monat(p)}`;
   let merk = merkzettel.get(p);
   if (merk?.schluessel !== schluessel) merkzettel.set(p, merk = { schluessel, felder: new Map(), frei: freiePlaetze(p, staat) });
-  let feld = merk.felder.get(typ);
-  if (feld === undefined) merk.felder.set(typ, feld = sucheplatz(p, staat, typ, merk.frei));
+  const wofuer = `${typ}/${bezirk}`;
+  let feld = merk.felder.get(wofuer);
+  if (feld === undefined) merk.felder.set(wofuer, feld = sucheplatz(p, staat, typ, bezirk < 0 ? merk.frei : merk.frei.filter(x => bezirkVon(p, x.f) === bezirk)));
   return feld;
 }
 

@@ -43,10 +43,18 @@ export const LANDRAT = {
   trotzdem: 0.6,
   /** Ein offenes Versprechen: so viel wichtiger wird, was es halten hilft, und ab so vielen Monaten vor der Abrechnung eilt es */
   wortGewicht: 2, wortEilt: 3,
+  /** So viel mehr als nötig soll dann im Lager liegen. Bis zur Abrechnung wird weiter gegessen. */
+  wortPuffer: 1.1,
   /** Geht Nahrung oder Kohle zu Ende, kommt alles, was dagegen hilft, vor den Rest */
   notGewicht: { achtung: 1.5, schlecht: 3 },
   /** Besuche lohnen sich erst kurz vor der Wahl, denn die Freude verfliegt. */
   besuchAb: 4,
+  /** Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch so viel mehr. */
+  stationGewicht: 1.6,
+  /** So viel wichtiger wird, was einen offenen Vorwurf aus der Welt schafft. */
+  gegnerGewicht: 1.5,
+  /** Beschließt du das Versprechen der Gegenseite selbst, bringt das für jede Rede, die noch kommt, so viele Punkte Zustimmung im ganzen Land. */
+  uebernahme: 0.3,
 } as const;
 
 /** Woran `besterPlatz` ein Feld misst. Leistung und Weg gelten für alle, der Rest nur, wenn ein Land mehrere Bezirke hat. */

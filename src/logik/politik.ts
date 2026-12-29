@@ -6,6 +6,7 @@ import { PRESSE } from '../werte/presse';
 import { anzahlText, gross, imBezirk, inMonaten as in_ } from '../werte/themen';
 import { VOLK, WOHNEN } from '../werte/wirtschaft';
 import { je, klemme } from './felder';
+import { druckeGegnerMonat, gegnerMonat } from './gegner';
 import { gewinnbremse, gibAus, saldo } from './haushalt';
 import { anzahl, arbeitskraefte, monat, stellen, wohnraum } from './kennzahlen';
 import { lagewerte } from './lagewerte';
@@ -86,12 +87,18 @@ export function wunsch(s: Staat, partei: Partei): { gesetz: Gesetz; stufe: numbe
 
 const nein = (grund: string): Ergebnis => ({ ok: false, grund });
 
+/** Warum ein Antrag gerade nicht geht, oder null */
+export function antragProblem(p: Partie, s: Staat, gesetz: Gesetz, stufe: number): string | null {
+  const q = s.politik, m = monat(p);
+  if (!gesetzwerte(gesetz)?.stufen[stufe]) return 'Dieses Gesetz gibt es nicht.';
+  if (q.antrag) return 'Das Parlament berät schon über einen Antrag. Warte die Abstimmung ab oder zieh ihn zurück.';
+  if (q.gesetze[gesetz] === stufe) return 'Das gilt bereits.';
+  return (q.gesperrt[gesetz] ?? 0) > m ? `Darüber wurde gerade erst abgestimmt. Wieder möglich ${in_(q.gesperrt[gesetz]! - m)}.` : null;
+}
+
 export function stelleAntrag(p: Partie, s: Staat, gesetz: Gesetz, stufe: number): Ergebnis {
-  const q = s.politik, m = monat(p), w = gesetzwerte(gesetz);
-  if (!w || !w.stufen[stufe]) return nein('Dieses Gesetz gibt es nicht.');
-  if (q.antrag) return nein('Das Parlament berät schon über einen Antrag. Warte die Abstimmung ab oder zieh ihn zurück.');
-  if (q.gesetze[gesetz] === stufe) return nein('Das gilt bereits.');
-  if ((q.gesperrt[gesetz] ?? 0) > m) return nein(`Darüber wurde gerade erst abgestimmt. Wieder möglich ${in_(q.gesperrt[gesetz]! - m)}.`);
+  const q = s.politik, m = monat(p), w = gesetzwerte(gesetz), grund = antragProblem(p, s, gesetz, stufe);
+  if (grund) return nein(grund);
   q.antrag = { gesetz, stufe, am: m + PARLAMENT.beratung, rede: false, zusagen: [] };
   melde(p, s.nr, `Antrag im Parlament: ${w.stufen[stufe].beschluss}. Abstimmung ${in_(PARLAMENT.beratung)}.`, 'info');
   return { ok: true };
@@ -173,13 +180,25 @@ function aussicht(p: Partie, s: Staat, was: Versprechen): number {
   }
 }
 
-/** Wo ein Versprechen heute steht, damit niemand blind sein Wort gibt */
+/** So viel Nahrung muss für dieses Wort im Lager liegen. 0, wenn es dabei nicht ums Essen geht */
+export function brotsoll(p: Partie, s: Staat, was: Versprechen): number {
+  const R = VERSPRECHEN_REGEL, essen = s.einwohner * VOLK.nahrung * monatsfaktor(p);
+  return was === 'brot' ? Math.max(R.nahrung, essen * R.nahrungMonate) : was === 'brotpreis' ? essen * WAHLVERSPRECHEN.nahrungMonate : 0;
+}
+
+/** Wo ein Versprechen heute steht, damit niemand blind sein Wort gibt und jeder sieht, was noch fehlt */
 export function versprechenStand(p: Partie, s: Staat, was: Versprechen): string {
-  const R = VERSPRECHEN_REGEL, W = WAHLVERSPRECHEN, essen = s.einwohner * VOLK.nahrung * monatsfaktor(p), k = Math.max(1, arbeitskraefte(p, s.nr)), da = Math.floor(s.vorrat.nahrung);
+  const R = VERSPRECHEN_REGEL, W = WAHLVERSPRECHEN, k = Math.max(1, arbeitskraefte(p, s.nr)), offen = s.politik.versprechen?.was === was ? s.politik.versprechen : null, jetzt = offen ? standFuer(p, s, was) : 0;
+  const brot = `Heute liegen ${Math.floor(s.vorrat.nahrung)} Nahrung im Lager, nötig sind ${Math.ceil(brotsoll(p, s, was))}.`;
+  if (offen) switch (was) {
+    case 'keineSteuer': return `Heute sind es zusammen ${jetzt} %, erlaubt sind ${offen.stand} %.`;
+    case 'brotpreis': if (jetzt > offen.stand) return `Die Verbrauchsteuer liegt bei ${jetzt} %, erlaubt sind ${offen.stand} %.`; break;
+    case 'truemmer': return `Bisher sind ${Math.min(R.truemmer, jetzt - offen.stand)} von ${R.truemmer} Feldern geräumt.`;
+    case 'neubau': return `Bisher ist Wohnraum für ${Math.round(klemme(jetzt - offen.stand, 0, W.wohnraum))} von ${W.wohnraum} Menschen dazugekommen.`;
+  }
   switch (was) {
     case 'keineSteuer': return `Heute sind es zusammen ${standFuer(p, s, was)} %.`;
-    case 'brotpreis': return `Heute liegen ${da} Nahrung im Lager, nötig sind ${Math.ceil(essen * W.nahrungMonate)}.`;
-    case 'brot': return `Heute liegen ${da} Nahrung im Lager, nötig sind ${Math.ceil(Math.max(R.nahrung, essen * R.nahrungMonate))}.`;
+    case 'brotpreis': case 'brot': return brot;
     case 'gueter': return `Heute gibt es ${Math.round(s.politik.gueter * 100)} von 100 gewünschten Gütern. Nötig sind ${Math.round(R.gueter * 100)}.`;
     case 'arbeit': return `Heute sind ${Math.round(Math.max(0, 1 - stellen(p, s.nr) / k) * 100)} von 100 ohne Arbeit. Erlaubt sind ${Math.round(R.ohneArbeit * 100)}.`;
     case 'truemmer': return `Heute liegen noch ${anzahlText(anzahl(p, s.nr, 'ruine'), 'Feld', 'Felder')} da.`;
@@ -229,13 +248,13 @@ export function istErfuellt(p: Partie, s: Staat, was: Versprechen): boolean {
   const R = VERSPRECHEN_REGEL, k = arbeitskraefte(p, s.nr), v = s.politik.versprechen?.was === was ? s.politik.versprechen : null;
   switch (was) {
     case 'wohnraum': return s.bezirke.reduce((n, b) => n + b.suchende, 0) <= s.einwohner * R.ohneWohnung && wohnraum(p, s.nr) - s.einwohner >= R.freiePlaetze;
-    case 'brot': return s.vorrat.nahrung >= Math.max(R.nahrung, s.einwohner * VOLK.nahrung * monatsfaktor(p) * R.nahrungMonate);
+    case 'brot': return s.vorrat.nahrung >= brotsoll(p, s, was);
     case 'gueter': return s.politik.gueter >= R.gueter;
     case 'arbeit': return k > 0 && 1 - Math.min(k, stellen(p, s.nr)) / k <= R.ohneArbeit;
     // Gezählt wird erst ab dem Versprechen.
     case 'truemmer': return !!v && s.zaehler.geraeumt - v.stand >= R.truemmer;
     case 'neubau': return !!v && wohnraum(p, s.nr) - v.stand >= WAHLVERSPRECHEN.wohnraum;
-    case 'brotpreis': return !!v && s.hunger < 0.05 && s.vorrat.nahrung >= s.einwohner * VOLK.nahrung * monatsfaktor(p) * WAHLVERSPRECHEN.nahrungMonate && s.steuern.verbrauch <= v.stand;
+    case 'brotpreis': return !!v && s.hunger < 0.05 && s.vorrat.nahrung >= brotsoll(p, s, was) && s.steuern.verbrauch <= v.stand;
     case 'keineSteuer': return !!v && standFuer(p, s, was) <= v.stand;
   }
 }
@@ -280,7 +299,7 @@ function pruefeZusagen(p: Partie, s: Staat): void {
     stoss(s, gehalten ? 'Versprechen gehalten' : 'Versprechen gebrochen', gehalten ? regel.gehalten : regel.gebrochen);
     q.glaubwuerdig = klemme(q.glaubwuerdig + (gehalten ? 0.25 : -0.4), 0.1, 1);
     melde(p, s.nr, gehalten ? `Versprechen gehalten: ${titel}.` : `Versprechen gebrochen: ${titel}. Das Vertrauen bröckelt.`, gehalten ? 'gut' : 'warnung');
-    drucke(p, s, gehalten ? 'gehalten' : 'gebrochen', -1, { titel });
+    drucke(p, s, gehalten ? 'gehalten' : 'gebrochen', -1, { titel }, was);
   }
 }
 
@@ -343,15 +362,20 @@ function streikMonat(p: Partie, s: Staat): void {
 
 /** Politischer Teil des Monatswechsels, nach Verbrauch und Steuern. `urnen` ist am Wahltag schon vor der Abrechnung ausgezählt. */
 export function politikMonat(p: Partie, s: Staat, gueterAnteil: number, urnen: Urnen | null = null): void {
-  const q = s.politik, m = monat(p);
+  // Die Wahl setzt gleich den nächsten Termin. Die Gegenseite rechnet noch mit diesem.
+  const q = s.politik, m = monat(p), rest = q.wahl - m;
   q.gueter = q.gueter * 0.6 + gueterAnteil * 0.4;
   q.glaubwuerdig = klemme(q.glaubwuerdig + 0.015, 0, 1);
   if (q.antrag && m >= q.antrag.am) stimmeAb(p, s);
   pruefeZusagen(p, s);
   const alle = ursachen(p, s);
   fuehle(p, s, alle);
+  gegnerMonat(p, s, alle, rest);
   streikMonat(p, s);
   if (pruefeUmsturz(p, s)) return;
+  // Obenauf liegt die Gegenseite, nur nicht über der Umfrage.
+  if (rest === 3) druckeGegnerMonat(p, s, rest);
   presseMonat(p, s, alle);
   wahlMonat(p, s, urnen);
+  if (rest !== 3) druckeGegnerMonat(p, s, rest);
 }

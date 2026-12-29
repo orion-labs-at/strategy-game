@@ -4,6 +4,7 @@ import { SCHNAPSBILDER as BILD, SCHNAPSLISTE, SCHNAPSREGEL as R, schnapswerte, t
 import { inMonaten, satz, zitat } from '../werte/themen';
 import { notiere } from './chronik';
 import { laufendeIdee, stadtIn, wahlProblem, wirke } from './ereignisse';
+import { gehoertGegner } from './gegner';
 import { datum, monat } from './kennzahlen';
 import { jahreswetter, ortsbezirk } from './lagewerte';
 import { druckeEntscheidung } from './presse';
@@ -61,13 +62,15 @@ export function schnapsMonat(p: Partie, s: Staat): void {
   for (const x of [...s.nachspiel, ...(s.naht ? [s.naht] : [])]) { const lauf = laufendeIdee(s, x.art); if (lauf) x.art = nachspielart(p, s, lauf); }
 }
 
-/** In welchem Monat das Nachspiel auf dem Tisch liegt. Steht gerade etwas anderes an, wartet es, bis das vorbei ist. null, wenn nichts läuft */
+/** In welchem Monat das Nachspiel auf dem Tisch liegt. Steht gerade etwas anderes an, wartet es, bis das vorbei ist, und zwei Monate vor der Wahl noch einen. null, wenn nichts läuft */
 export function schnapstermin(p: Partie, s: Staat): number | null {
   const lauf = s.schnaps?.at(-1), m = monat(p);
   if (!lauf || lauf.ende !== undefined) return null;
   if (lauf.da !== undefined) return lauf.da;
   const meins = (x: { art: Ereignisart }): boolean => laufendeIdee(s, x.art) === lauf, wartet = s.nachspiel.find(meins);
-  return !wartet ? s.naht?.ab ?? m + 1 : Math.max(wartet.ab, m + 2, s.ereignisAb, s.naht ? s.naht.ab + EREIGNISREGEL.land.von : 0);
+  if (!wartet) return s.naht?.ab ?? m + 1;
+  const termin = Math.max(wartet.ab, m + 2, s.ereignisAb, s.naht ? s.naht.ab + EREIGNISREGEL.land.von : 0);
+  return termin + Number(gehoertGegner(s, termin));
 }
 
 /* ---------- Für die Karte ---------- */

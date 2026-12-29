@@ -9,8 +9,8 @@ import { zeichneWare } from './warenbilder';
 interface Gewinn { x: number; y: number; /** Zeile, wenn an einem Ort mehrere zugleich aufsteigen */ zeile: number; ware: Ware; menge: number; alter: number }
 /** Rechteck auf dem Bildschirm, x und y sind die Mitte */
 export interface Kasten { x: number; y: number; w: number; h: number }
-/** Ein gezeichnetes Schild, das auf Klicks hört: eine Stadt mit ihrem Feld oder ein Bezirk mit seiner Nummer */
-export type Schild = Kasten & ({ art: 'stadt'; feld: number } | { art: 'bezirk'; nr: number });
+/** Ein gezeichnetes Schild, das auf Klicks hört: eine Stadt oder das Podest der Gegenseite mit ihrem Feld oder ein Bezirk mit seiner Nummer */
+export type Schild = Kasten & ({ art: 'stadt' | 'gegner'; feld: number } | { art: 'bezirk'; nr: number });
 /** Was gerade zu sehen sein soll */
 export interface Sicht {
   auswahl: number; sekunden: number; stimmung: boolean;
@@ -20,6 +20,8 @@ export interface Sicht {
   verdeckt: readonly Kasten[];
   /** Hohes neben den Häusern, etwa der große Zwerg. Ortsschilder decken es nicht zu. */
   hohes?: readonly { x: number; y: number; fuss: number; hoehe: number; breite: number }[];
+  /** Ankündigung über dem Podest der Gegenseite */
+  rede?: { feld: number; text: string; farbe: string } | null;
 }
 const SCHRIFT = 'Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif', DUNKEL = 'rgba(16, 25, 24, 0.9)';
 
@@ -77,7 +79,7 @@ export class Schilder {
   /** Das Schild an dieser Stelle oder null */
   unter(sx: number, sy: number): Schild | null { return this.schilder.find(s => Math.abs(sx - s.x) <= s.w / 2 && Math.abs(sy - s.y) <= s.h / 2) ?? null; }
 
-  zeichne(lage: Uebersicht, karte: Karte, hoehen: (g: GebaeudeAnsicht) => number, { auswahl, sekunden, stimmung, baut, empfohlen, verdeckt, hohes = [] }: Sicht): void {
+  zeichne(lage: Uebersicht, karte: Karte, hoehen: (g: GebaeudeAnsicht) => number, { auswahl, sekunden, stimmung, baut, empfohlen, verdeckt, hohes = [], rede }: Sicht): void {
     this.schilder = [];
     const { c, kamera: k, leinwand: l } = this, dichte = Math.min(2, window.devicePixelRatio || 1);
     if (l.width !== Math.round(k.breite * dichte) || l.height !== Math.round(k.hoehe * dichte)) { l.width = Math.round(k.breite * dichte); l.height = Math.round(k.hoehe * dichte); }
@@ -118,6 +120,7 @@ export class Schilder {
       for (const o of hohes) { const u = k.aufSchirm(o.x, o.fuss, o.y), p = k.aufSchirm(o.x, o.fuss + o.hoehe, o.y); if (u.vorn) belegt.push({ x: u.x, y: (u.y + p.y) / 2, w: o.breite * mass, h: u.y - p.y }); }
       this.staedte(karte, mass, belegt);
       c.globalAlpha = 1;
+      if (rede && !stimmung && !baut && mass > 15) this.ankuendigung(rede, karte.breite, mass, belegt);
       if (!stimmung && k.weite > 0.6) this.bezirke(lage, karte, false, belegt, verdeckt);
     }
     gewaehlt?.();
@@ -151,6 +154,21 @@ export class Schilder {
       c.fillStyle = '#1d1e1a'; c.fillText(s.name, q.x + stern / 2, q.y + 0.5);
       if (s.sitz) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = px * (i % 2 ? 0.2 : 0.46); c.lineTo(x + 5 + stern / 2 + Math.cos(a) * rr, q.y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
     }
+  }
+
+  /** Zettel an einer Schnur über dem Podest. Er sieht nach Papier aus, damit ihn niemand für ein Ortsschild hält. */
+  private ankuendigung({ feld, text, farbe }: NonNullable<Sicht['rede']>, breite: number, mass: number, belegt: Kasten[]): void {
+    const { c, kamera: k } = this, x = feld % breite, y = Math.floor(feld / breite), boden = this.leben.hoehe(x, y), p = k.aufSchirm(x, boden, y), oben = k.aufSchirm(x, boden + 0.85, y);
+    if (!p.vorn || p.x < -90 || p.y < -60 || p.x > k.breite + 90 || p.y > k.hoehe + 60) return;
+    c.font = `700 13px ${SCHRIFT}`; c.textAlign = 'left'; c.textBaseline = 'middle';
+    const w = c.measureText(text).width + 22, h = 23, { kasten: q, wahl } = freierPlatz(w + 4, h + 4, [{ x: p.x, y: oben.y - h * 0.6 }, { x: p.x, y: p.y + mass * 0.5 + h * 0.6 }, { x: p.x + mass * 0.6 + w / 2, y: p.y }, { x: p.x - mass * 0.6 - w / 2, y: p.y }], belegt, this.wahl.get('gegner'));
+    this.wahl.set('gegner', wahl);
+    belegt.push(q);
+    this.schilder.push({ ...q, art: 'gegner', feld });
+    const l = q.x - w / 2, o = q.y - h / 2;
+    c.fillStyle = 'rgba(16, 25, 24, 0.4)'; c.fillRect(l - 0.5, o + 2, w + 2, h);
+    c.fillStyle = '#f3ead2'; c.fillRect(l, o, w, h); c.fillStyle = farbe; c.fillRect(l, o, 5, h);
+    c.fillStyle = '#1d1e1a'; c.fillText(text, l + 13, q.y + 0.5);
   }
 
   /** Weit weg die Namen der Bezirke, in der Stimmungsebene dazu Gesicht und Prozent */

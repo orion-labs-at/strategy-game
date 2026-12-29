@@ -15,6 +15,7 @@ npm test           # nur die Tests
 npx vitest run tests/politik.test.ts   # eine Testdatei
 npm run build      # fertige Fassung nach dist/
 npm run preview    # fertige Fassung ansehen
+npm run datei      # alles in einer Seite: dist/eiserne-jahre.html, läuft per Doppelklick
 ```
 
 Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspielen.
@@ -31,11 +32,12 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `src/satiresicht.ts` | Teil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Titel | `logik/index.ts`, `werte` |
 | `src/vereinssicht.ts` | Teil der Schnittstelle: Vereinsregister, wer hinter einem Vereinsbrief steht, „Warum jetzt“ bei Vereinsakten | `logik/index.ts`, `werte` |
 | `src/kuriosesicht.ts` | Teil der Schnittstelle: Easter Eggs, Spuren, Fundstücke und Umzüge, was gerade wo ist | `logik/index.ts`, `werte` |
+| `src/gegnersicht.ts` | Teil der Schnittstelle: wer vor der Wahl gegen dich antritt, seine Vorwürfe, Reisen, das Podest auf der Karte und was er am Wahlabend sagt | `logik/index.ts`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/klang` | Musik und Geräusche, ganz im Code erzeugt | Typen aus `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht`, `klang` |
 | `tests` | Regeln, ganze Partien, Texte, Kamera. Helfer in `hilfen.ts` | alles |
-| `werkzeug` | Skripte, die die beiden Karten erzeugen | |
+| `werkzeug` | Skripte, die die beiden Karten erzeugen und das Spiel in eine einzelne Seite packen | |
 
 ### `src/werte`
 
@@ -51,6 +53,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
 | `scherz` | Wann gelacht werden darf und worauf eine Zeile wartet (`Moment`) |
 | `vereine` | Acht Vereine in vier Paaren: Wortführer, woraus sie wachsen, Fahrplan, Größen. Ihre Briefe stehen in `leserbriefe`, ihre Akten in `ereignisse`, jeweils mit dem Feld `verein` |
+| `gegner`, `gegnertexte` | Gegenkandidatur vor der Wahl: Zeitplan und Wirkung, die drei Figuren und alles, was sie sagen. Ihre nüchternen Schlagzeilen stehen in `presse` |
 | `anzeigen`, `radio`, `fundstuecke`, `titel` | Satire am Rand: Anzeigen und Plakate, Sendungen, Tafeln, Zettel und Sätze der Beraterin, Titel am Wahlabend |
 | `kuriositaeten` | Easter Eggs, Spuren der Vereine und Fundstücke: wann, wo, welcher Text und was daran stimmt. Quellen als Kommentar |
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
@@ -68,6 +71,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `bezirke`, `kennzahlen`, `bilanz`, `versorgung` | Menschen und Arbeit je Bezirk, Abfragen, Warenbilanz, Vorausrechnung |
 | `volk`, `haushalt`, `nothilfe` | Essen, Heizen, Zuzug, Wohnstufen, Steuern und Ausgaben, Hilfe |
 | `politik`, `stimmung`, `wahl` | Gesetze und Versprechen, Ursachen und Streik, Wahlkampf, Wahl und Umsturz |
+| `gegner` | Gegenkandidatur: wer antritt, was er dir vorwirft, was es kostet, wann es erledigt ist und was nach der Wahl davon bleibt |
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
 | `innenstadt` | Alt oder neu: welche Stadt offen ist, Bezahlen, Fertigstellung, `stadtgesicht` für die Karte |
 | `schnapsideen` | Erlassen, Ruhezeit, welches Nachspiel kommt, dazu Zwerg, Rakete und Biergärten für die Karte |
@@ -86,15 +90,15 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Szene:** `buehne` baut auf und zeichnet. `kamera`, `blick` (Mausklick trifft Feld), `licht` (Tag und Nacht), `grafikstufen` (was Einfach und Mittel weglassen, wann Automatisch heruntergeht), `relief`, `boden`, `natur`, `grenzen`
 - **Häuser:** `modell` und `bauteile` sind der Baukasten, `gebaeudemodelle` und `stadtmodelle` die Modelle, `bauten` stellt sie auf
 - **Stadtbild:** `stilmodelle` baut Innenstadt und Wohnhäuser offen, alt oder neu, dazu Baustelle und Kran. Welcher Kern zu welcher Stadt gehört, sagt nur `kernart` in `bauten`. `boden` malt Pflaster oder Platten darunter und um neue Städte breite Straßen. `stadtfoto` nimmt die beiden Bilder für die Akte und die kleinen Bilder fürs Baumenü auf
-- **Bewegung:** `leben` (Träger, Rauch, Demonstranten und Umzüge der Vereine), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
+- **Bewegung:** `leben` (Träger, Rauch, Demonstranten, Umzüge der Vereine und die Kundgebung der Gegenseite), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
 - **Easter Eggs:** `kuriosmodelle` sind die Modelle, `ansicht/kurioses` stellt sie auf die Karte und bewegt sie, `oberflaeche/kurioses` ist der Wächter: Klicks, Funde, was gerade zu lesen ist
-- **Satire auf der Karte:** `satiremodelle` sind die Modelle von Spuren, Fundstücken und Ständen, `satirebilder` legt sie in ein gemeinsames Netz. Zu finden sind sie über denselben Wächter und im selben Album wie die Easter Eggs
+- **Satire auf der Karte:** `satiremodelle` sind die Modelle von Spuren, Fundstücken, Ständen und dem Podest der Gegenseite, `satirebilder` legt sie in ein gemeinsames Netz. Zu finden sind sie über denselben Wächter und im selben Album wie die Easter Eggs
 - **Schnapsideen:** `schnapsbilder` stellt Mondrakete, Riesenzwerg und Festzelte auf, die Modelle liegen in `schnapsmodelle`. `raketenflug` ist der Start als reine Funktion der Zeit
 - **Flach:** `schilder`, `stimmungsbild`, `lagekarte`, `weltbild`, `warenbilder`, `flagge`, `farben`
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`
 - **Fenster:** `entscheidungskarte`, `titelblatt`, `ansichtskarte` (Gruß aus einer fertigen Stadt), `ende`, `wahlkarte`, `menue`, `einstellungen`, `speicher`, `marktfenster` und `handelsblatt` (Handel), `weltfenster`, `staatenblatt`, `staatseditor` (Europa)
-- **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
+- **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `wahlkampf`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
 - **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`
 
 ### `src/klang`
@@ -110,7 +114,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur aus `logik/zufall.ts`. Über Wahl, Streik und Weltmarktkrisen entscheidet nie ein Wurf, sondern eine Ursache, die der Spieler vorher sieht.
 - **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots nehmen dieselben Aktionen zu denselben Kosten.
-- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht` und `kuriosesicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht`, `kuriosesicht` und `gegnersicht` liest nur. Tests vergleichen den Spielstand davor und danach.
 - **Eier ändern nie den Spielstand,** auch nicht die Regeln oder die Balance. Was gefunden ist, merkt sich nur der Browser, Klicks nur die laufende Sitzung. Nie `drucke`, `melde` oder ein neues Feld in der Partie.
 - **Zahlen gehören nach `src/werte`,** Texte ebenso. Neue Gesetze, Ereignisse, Briefe und Ziele sind nur Daten.
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.
@@ -146,6 +150,8 @@ So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Wa
 **Vereine sind Regeln, keine Verzierung.** Sie nehmen nur vorhandene Plätze ein: Ihr Brief kommt statt eines gewöhnlichen, ihre Akte über `nachspiel`. Neue Briefe und Akten gehören ans Ende ihrer Liste, weil die Stelle in `wuerfel` eingeht. Alle Monate in `VEREINSREGEL` gelten für die erste Wahlperiode, `fahrplan` rechnet spätere um. Wer die Zahlen ändert, misst nach: Alle vier Paare und alle drei Ausgänge sollen vorkommen, und das Wahlergebnis darf sich im Mittel um höchstens einen Punkt bewegen.
 
 **Umzüge, Spuren und Fundstücke** liest `kuriosesicht.ts` aus dem Spielstand, gespeichert wird davon nichts. Ein Umzug läuft, solange die eigene Akte eines Vereins offen ist, nie in der Not, bei Streik, neben echten Demonstranten oder auf Bauplätzen. Eine Spur steht nur für den Verein, der seinen großen Tag hatte, und erst nach der Antwort. In der Not bleibt alles stehen und schweigt (`stumm`).
+
+**Das Podest der Gegenseite** steht ein bis zwei Monate vor der größten Stadt des Bezirks, erst mit Schild, dann mit Rede. `kundgebung` sucht den Platz und weicht Umzügen, Spuren und Fundstücken aus, `aufzuege` in `ansicht/leben.ts` lässt es neben echten Demonstranten und auf Bauplätzen weg. Der Leitstand fragt nur neu, wenn sich Monat, Karte oder `kuriosstand` ändern. In der Not und bei Streik fehlen Fahnen und Hund.
 
 ## Fallen
 

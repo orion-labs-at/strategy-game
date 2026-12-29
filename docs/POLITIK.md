@@ -409,6 +409,8 @@ Du bleibst im Amt, wenn du am Wahltag mindestens 50 % erreichst, allein oder mit
 
 ### Die Gegenkandidatur (V1.22)
 
+**Gebaut.** Was wirklich gilt, steht in `REGELN.md`, Abschnitt 18. Anders als hier entworfen gibt es keinen Knopf, um ihre Schwäche anzugreifen, und die Figuren heißen jetzt Jupp Schürkamp, Dr. Leonore Stüven und Vitus Weidacher.
+
 Die Opposition bekommt ein Gesicht (`IDEEN-2026-12-29.md`, Kapitel 48, alle Zahlen sind Startwerte). Jede der drei anderen Parteien hat eine erfundene Spitzenfigur:
 
 | Partei | Figur | Stark | Schwach |

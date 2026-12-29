@@ -102,8 +102,8 @@ const MOTIV: Record<string, string> = {
 const ZU: Record<string, readonly string[]> = {
   haus: ['wohnungsnot', 'enge', 'wohnen', 'wohnenGut', 'aufbau', 'stufe2', 'stufe3'], truemmer: ['truemmer', 'geraeumt'], brot: ['hunger', 'brotpreis', 'sattGut'], ofen: ['kaelte', 'strom'],
   fabrik: ['arbeitslos', 'leute', 'werke', 'werkstoff', 'rauch', 'wachstum', 'werkeGut', 'wachstumGut'], hof: ['hoefe', 'getreide', 'vieh', 'hofwege', 'hoefeGut', 'streikBauern'], laden: ['gueter', 'gueterGut'],
-  geld: ['lohnsteuer', 'gewinnsteuer', 'steuerGut', 'lohnHoch', 'lohnTief', 'gewinnHoch', 'gewinnTief', 'verbrauchHoch', 'verbrauchTief'], menge: ['streik', 'streikDroht', 'streikAbgewendet', 'besuch', 'versprochen', 'gehalten', 'gebrochen', 'entscheidung'],
-  urne: ['wahlkampf', 'umfrageGut', 'umfrageSchlecht', 'wahlGewonnen', 'wahlVerloren'],
+  geld: ['lohnsteuer', 'gewinnsteuer', 'steuerGut', 'lohnHoch', 'lohnTief', 'gewinnHoch', 'gewinnTief', 'verbrauchHoch', 'verbrauchTief'], menge: ['streik', 'streikDroht', 'streikAbgewendet', 'besuch', 'versprochen', 'gehalten', 'gebrochen', 'entscheidung', 'gegnerRede', 'gegnerLeer'],
+  urne: ['wahlkampf', 'umfrageGut', 'umfrageSchlecht', 'wahlGewonnen', 'wahlVerloren', 'gegnerGeruecht', 'gegnerAntritt'],
 };
 /** Rasterbild zum Anlass der Ausgabe */
 export function druckbild(anlass: string): SVGElement {

@@ -1,5 +1,6 @@
 import type { Ereigniswerte } from '../werte/ereignisse';
-import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe } from '../werte/politik';
+import { GEGNERPRESSE, GEGNERTITEL, gegnerworte, REDEN, REDEN_NUECHTERN } from '../werte/gegnertexte';
+import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe, type Oppositionspartei } from '../werte/politik';
 import {
   anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, PRESSE, type Anlass, type Blatt,
 } from '../werte/presse';
@@ -8,8 +9,9 @@ import { WAREN } from '../werte/waren';
 import { NUR_BERICHT, WENDEPUNKTE } from '../werte/chronik';
 import { notiere } from './chronik';
 import { monat } from './kennzahlen';
+import { darfScherzen } from './scherz';
 import type { Ursache, Ursachen } from './stimmung';
-import type { Ausgabe, Partie, Staat } from './typen';
+import type { Ausgabe, Chronikeintrag, Partie, Staat } from './typen';
 import { druckt, waehleAnzeige } from './verzierung';
 
 /* Dieselbe Nachricht, drei Sichtweisen. Texte stehen in werte/presse.ts, hier steht, wann was gedruckt wird. */
@@ -25,7 +27,7 @@ function zaehle(p: Partie, s: Staat, art: string): number {
 }
 
 /** Setzt eine Ausgabe. Unter staatlicher Aufsicht verschwinden die kritischen Blätter, dafür kursiert ein Flugblatt. Bots lesen keine Zeitung. */
-function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schlecht' | 'bezirk'>, vorlagen: Vorlagen, werte: Fuellung, nr: number): void {
+function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schlecht' | 'bezirk'>, vorlagen: Vorlagen, werte: Fuellung, nr: number, was?: Chronikeintrag['was']): void {
   if (s.kern) return;
   const alles = { ...bezirksworte(s.bezirke[kopf.bezirk]?.name), chef: s.profil.fuehrung, ...werte };
   const aufsicht = s.politik.gesetze.presse > 0, erlaubt = (b: Blatt) => b === 'flugblatt' ? aufsicht : !aufsicht || b === 'rundfunk' || (b === 'boerse' && !kopf.schlecht);
@@ -38,14 +40,17 @@ function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schl
   });
   if (s.politik.zeitung.length > PRESSE.archiv) s.politik.zeitung.shift();
   // Entscheidungen schreibt ereignisse.ts selbst in die Chronik, dort steht auch die Antwort.
-  if (kopf.art !== 'entscheidung') notiere(p, s, fuelle(kopf.anlass, alles), kopf.art === 'gesetz' || WENDEPUNKTE.includes(kopf.art) ? 'wende' : 'schlagzeile', kopf.bezirk, kopf.art === 'gesetz' ? 'beides' : NUR_BERICHT.includes(kopf.art) ? 'keiner' : kopf.schlecht ? 'schlecht' : 'gut');
+  if (kopf.art === 'entscheidung') return;
+  const { art } = kopf, text = fuelle(kopf.anlass, alles);
+  if (art === 'gesetz') notiere(p, s, text, 'wende', kopf.bezirk);
+  else notiere(p, s, text, WENDEPUNKTE.includes(art) ? 'wende' : 'schlagzeile', kopf.bezirk, NUR_BERICHT.includes(art) ? 'keiner' : kopf.schlecht ? 'schlecht' : 'gut', { anlass: art, ...(was && { was }) });
 }
 
-/** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. */
-export function drucke(p: Partie, s: Staat, art: Anlass, bezirk = -1, werte: Fuellung = {}): void {
+/** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. `was` merkt sich nur die Chronik. */
+export function drucke(p: Partie, s: Staat, art: Anlass, bezirk = -1, werte: Fuellung = {}, was?: Chronikeintrag['was']): void {
   if (s.kern) return;
   const w = anlasswerte(art);
-  setze(p, s, { art, anlass: w.titel, schlecht: !!w.schlecht, bezirk }, w.texte, werte, zaehle(p, s, art));
+  setze(p, s, { art, anlass: w.titel, schlecht: !!w.schlecht, bezirk }, w.texte, werte, zaehle(p, s, art), was);
   if (art in THEMEN || Object.values(LAGE).includes(art)) merke(s, art);
 }
 
@@ -68,6 +73,13 @@ export function druckeEntscheidung(p: Partie, s: Staat, schlagzeile: string, wir
   const vorlagen: Vorlagen = { rundfunk: ENTSCHEIDUNG_RUNDFUNK, flugblatt: ENTSCHEIDUNG_FLUGBLATT }, texte = ernst ? ENTSCHEIDUNG_ERNST : ENTSCHEIDUNG_ALLGEMEIN;
   for (const b of ['schicht', 'feld', 'boerse'] as const) vorlagen[b] = eigene ? [eigene[b]] : texte[b][urteil(b, wirkung, 2)];
   setze(p, s, { art: 'entscheidung', anlass: schlagzeile, schlecht: GRUPPENLISTE.reduce((n, g) => n + (wirkung[g] ?? 0), 0) < -4, bezirk }, vorlagen, {}, zaehle(p, s, 'entscheidung'));
+}
+
+/** Neues von der Gegenseite. Darf gescherzt werden, hat sie eigene Sätze, sonst gilt die nüchterne Reihe. `nr`: die wievielte Rede es ist */
+export function druckeGegner(p: Partie, s: Staat, art: keyof typeof GEGNERPRESSE, partei: Oppositionspartei | null, bezirk = -1, nr = -1): void {
+  const w = anlasswerte(art), witzig = darfScherzen(p, s), eigene: Partial<Record<Oppositionspartei | 'alle', Vorlagen>> = GEGNERPRESSE[art], n = zaehle(p, s, art), titel = witzig && GEGNERTITEL[art];
+  const rede = ((witzig && partei ? REDEN[partei] : REDEN_NUECHTERN)[nr] ?? REDEN_NUECHTERN[0]).kurz;
+  setze(p, s, { art, anlass: titel ? titel[n % titel.length] : w.titel, schlecht: !!w.schlecht, bezirk }, witzig ? partei && eigene[partei] || eigene.alle! : w.texte, { ...(partei && gegnerworte(partei)), rede }, n);
 }
 
 /* ---------- Lagebericht ---------- */

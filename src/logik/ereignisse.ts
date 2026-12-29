@@ -9,6 +9,7 @@ import type { Mengen, Ware } from '../werte/waren';
 import { REGIONEN } from '../werte/welt';
 import { notiere } from './chronik';
 import { aendereBeziehung, weltstaaten } from './handel';
+import { gehoertGegner } from './gegner';
 import { gibAus } from './haushalt';
 import { eintraege, monat } from './kennzahlen';
 import { lagewerte, ortsbezirk } from './lagewerte';
@@ -19,7 +20,7 @@ import { raeumeBezirk } from './bauen';
 import { darfScherzen } from './scherz';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
-import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall } from './typen';
+import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall, Vorwurf } from './typen';
 import { grosserTag, grossGenug, merkeAntwort, platzFrei, zuSpaet } from './vereine';
 import { waehleAus, wuerfel } from './zufall';
 
@@ -113,7 +114,7 @@ export function entscheide(p: Partie, s: Staat, nr: number): Ergebnis {
 /** Die Schnapsidee, die noch läuft, wenn dieses Ereignis ihr Nachspiel ist */
 export const laufendeIdee = (s: Staat, art: Ereignisart): Schnapslauf | null => { const x = s.schnaps?.at(-1); return x && x.ende === undefined && x.was === ideeZu(art) ? x : null; };
 
-function beende(p: Partie, s: Staat, nr: number): void {
+function beende(p: Partie, s: Staat, nr: number, verpasst = false): void {
   const { art, bezirk } = s.ereignis!, w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen, idee = laufendeIdee(s, art);
   s.ereignis = null;
   if (idee) Object.assign(idee, { ende: monat(p), wahl: nr });
@@ -121,7 +122,7 @@ function beende(p: Partie, s: Staat, nr: number): void {
   wirke(p, s, wahl.folgen, w.titel, bezirk);
   if (w.figur) {
     const merkt = s.gedaechtnis[w.figur] ??= [];
-    merkt.push({ art, wahl: nr, monat: monat(p) });
+    merkt.push({ art, wahl: nr, monat: monat(p), ...(verpasst && { verpasst }) });
     if (merkt.length > R.gedaechtnis) merkt.shift();
   }
   // Vor dem Druck: Schon die Ausgabe über ein Unglück kommt ohne Anzeige.
@@ -137,9 +138,13 @@ export function erinnerung(s: Staat, art: Ereignisart): string | null {
   const { figur } = ereigniswerte(art);
   if (!figur) return null;
   const alle = s.gedaechtnis[figur] ?? [], anfang = alle.filter(e => ereigniswerte(e.art).wahlen[e.wahl]?.folgen.danach?.art === art), e: Erlebnis | undefined = (anfang.length ? anfang : alle).at(-1), wahl = e && ereigniswerte(e.art).wahlen[e.wahl];
-  if (!wahl?.merk) return null;
-  const f = figurwerte(figur);
-  return (wahl.gunst === 1 ? f.dank : wahl.gunst === -1 ? f.groll : f.neutral).replace('{merk}', wahl.merk);
+  return wahl?.merk ? merksatz(figur, wahl.merk, wahl.gunst) : null;
+}
+const merksatz = (figur: Figur, merk: string, gunst?: number): string => { const f = figurwerte(figur); return (gunst === 1 ? f.dank : gunst === -1 ? f.groll : f.neutral).replace('{merk}', merk); };
+/** Was ein Zeuge der Gegenseite dir nachträgt. null, wenn er es vergessen hat */
+export function zeugensatz(s: Staat, { was, war }: Vorwurf): string | null {
+  const wahl = s.gedaechtnis[was as Figur]?.filter(e => e.monat === war).map(e => ereigniswerte(e.art).wahlen[e.wahl]).find(w => w?.gunst === -1 && w.merk);
+  return wahl?.merk ? merksatz(was as Figur, wahl.merk, -1) : null;
 }
 /** Alle Figuren, die sich schon etwas gemerkt haben */
 export const bekannte = (s: Staat): Figur[] => FIGURENLISTE.filter(f => s.gedaechtnis[f]?.length);
@@ -169,7 +174,7 @@ export function ereignisMonat(p: Partie, s: Staat): void {
     const w = ereigniswerte(s.ereignis.art);
     melde(p, s.nr, `${satz(w.titel)} Du hast nicht entschieden. Es gilt ${zitat(w.wahlen[0].name)}.`, 'warnung');
     zaehle(s, 'versaeumt');
-    beende(p, s, 0);
+    beende(p, s, 0, true);
   }
   if (s.naht && m >= s.naht.ab && entwarnt(p, s, s.naht, lage)) {
     melde(p, s.nr, `Entwarnung: ${zitat(ereigniswerte(s.naht.art).titel)} bleibt dir erspart. ${ereigniswerte(s.naht.art).verein && zuSpaet(p, s) ? 'Dafür ist es inzwischen zu spät.' : 'Der Grund dafür ist verschwunden.'}`, 'gut');
@@ -194,10 +199,12 @@ export function ereignisMonat(p: Partie, s: Staat): void {
 /** Sucht das reifste Ereignis. Ist zu lange Ruhe, muss es nicht mehr ganz reif sein, wohl aber schon wachsen. */
 function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
   const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von;
-  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da); };
+  // Was im Monat des Radioduells fällig würde, wartet. Nur Ernstes kommt immer.
+  const frei = (art: Ereignisart, da: number): boolean => !!ereigniswerte(art).ernst || !gehoertGegner(s, da);
+  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da) && frei(art, da); };
   // Eine Vereinsakte lässt den anderen den Vortritt, auch dem Ernsten, das reif ist und jetzt kommen kann.
   const spass = platzFrei(p, s) && !EREIGNISLISTE.some(art => ereigniswerte(art).ernst && (s.reife[art] ?? 0) >= R.reif && bereit(art));
-  const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (spass ? faellig[0] : undefined);
+  const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb && frei(x.art, m + 1)), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (spass ? faellig[0] : undefined);
   if (folge) { s.nachspiel = s.nachspiel.filter(x => x !== folge); sageAn(p, s, folge.art, 1, folge.bezirk, []); return; }
   let best: Ereignisart | null = null, wert = -1e9;
   for (const art of EREIGNISLISTE) {

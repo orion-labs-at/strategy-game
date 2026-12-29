@@ -1,3 +1,4 @@
+import { SPIELER } from '../werte/staaten';
 import { AUSGABENLISTE, STEUERLISTE } from '../werte/steuern';
 import { GESETZLISTE, gesetzwerte } from '../werte/politik';
 import { HAUSHALT, NOT, NOT_LAND, VOLK, WINTER, WOHNEN } from '../werte/wirtschaft';
@@ -69,11 +70,19 @@ function rechneAb(p: Partie, s: Staat, w: 'nahrung' | 'kohle'): number {
 }
 const zuHause = (p: Partie, s: Staat): number => p.gebaeude[s.sitz]?.feld ?? -1;
 
+/** In der Zeitung steht schon der kleinste Mangel. Erst wenn die Not groß wird, merkt sich die Chronik, dass sie schwer war. */
+function merkeNot(p: Partie, s: Staat, art: 'hunger' | 'kaelte', vorher: number): void {
+  if (s.nr !== SPIELER || vorher > VOLK.hungerSchwelle || s[art] <= VOLK.hungerSchwelle) return;
+  const x = p.chronik.findLast(c => c.anlass === art);
+  if (x) x.was = 'schwer';
+}
+
 function ernaehre(p: Partie, s: Staat): void {
   const vorher = s.hunger;
   s.hunger = not(p, vorher, rechneAb(p, s, 'nahrung'));
   if (!vorher && s.hunger) melde(p, s.nr, 'Die Nahrung geht aus. Dein Volk hungert und arbeitet langsamer.', 'warnung', zuHause(p, s));
   if (!vorher && s.hunger) drucke(p, s, 'hunger');
+  merkeNot(p, s, 'hunger', vorher);
   if (vorher && !s.hunger) melde(p, s.nr, 'Alle sind wieder satt.', 'gut');
 }
 
@@ -83,6 +92,7 @@ function heize(p: Partie, s: Staat): void {
   s.kaelte = not(p, vorher, istWinter(p) ? rechneAb(p, s, 'kohle') : 1);
   if (!vorher && s.kaelte) melde(p, s.nr, 'Die Kohle ist verbraucht. In den Wohnungen wird gefroren, die Stimmung kippt.', 'warnung', zuHause(p, s));
   if (!vorher && s.kaelte) drucke(p, s, 'kaelte');
+  merkeNot(p, s, 'kaelte', vorher);
   if (vorher && !s.kaelte && istWinter(p)) melde(p, s.nr, 'Die Öfen brennen wieder.', 'gut');
 }
 /** Abgerechnet wird der Monat, der gerade zu Ende geht. */

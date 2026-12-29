@@ -22,7 +22,7 @@ describe('Texte', () => {
     for (const [wo, t] of alleTexte) {
       expect(t, wo).not.toMatch(/[–—]/);
       expect(t.length, `${wo}: ${t}`).toBeLessThan(95);
-      for (const [, k] of t.matchAll(/\{(\w+)\}/g)) expect(['bezirk', 'wer', 'wen', 'wem', 'im', 'aus', 'n', 'ware', 'titel', 'p', 'chef', 'satz', 'wahl', 'pwer', 'pwen', 'pwem'], `${wo}: ${k}`).toContain(k);
+      for (const [, k] of t.matchAll(/\{(\w+)\}/g)) expect(['bezirk', 'wer', 'wen', 'wem', 'im', 'aus', 'n', 'ware', 'titel', 'p', 'chef', 'satz', 'wahl', 'pwer', 'pwen', 'pwem', 'ganz', 'kurz', 'von', 'rede'], `${wo}: ${k}`).toContain(k);
     }
     for (const t of Object.values(THEMEN)) for (const x of [t.satz, t.hilft]) expect(x).not.toMatch(/[–—]/);
   });
@@ -38,7 +38,7 @@ describe('Texte', () => {
     teile(p, 20, 20);
     p.staaten[0].bezirke[1].name = 'Ruhrgebiet';
     for (const art of Object.keys(ANLAESSE) as Anlass[]) for (let i = 0; i < 9; i++) {
-      drucke(p, p.staaten[0], art, i % 2 ? 1 : -1, { n: 12, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'der Hofbund', pwen: 'den Hofbund', pwem: 'dem Hofbund' });
+      drucke(p, p.staaten[0], art, i % 2 ? 1 : -1, { n: 12, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'der Hofbund', pwen: 'den Hofbund', pwem: 'dem Hofbund', ganz: 'Vitus Weidacher', kurz: 'Weidacher', von: 'vom Hofbund', rede: 'Damit wäre alles gesagt' });
       for (const { text } of [...zeitung().at(-1)!.texte, { text: zeitung().at(-1)!.anlass }]) { expect(text, art).not.toMatch(/[{}]|undefined|NaN| {2}/); expect(text.charAt(0), text).toBe(text.charAt(0).toUpperCase()); }
     }
   });

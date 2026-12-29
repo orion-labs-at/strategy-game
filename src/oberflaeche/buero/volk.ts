@@ -1,6 +1,7 @@
 import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
-import { ganzeProzent, imBezirk, type BezirkAnsicht, type Gruppe, type Registerzeile } from '../../schnittstelle';
-import { folgenzeile, ganz, gruendeliste, h, inMonaten, mitZeichen, nochMonate, pfeil, svg } from './baustein';
+import { fuelle, ganzeProzent, GEGNERRAHMEN, imBezirk, type BezirkAnsicht, type Gruppe, type Registerzeile } from '../../schnittstelle';
+import { gegnerbild } from '../portraet';
+import { folgenzeile, ganz, gruendeliste, h, inMonaten, mitZeichen, nochMonate, pfeil, svg, zehntel } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
 import { draengendster } from './drang';
 import { gesicht } from './zeichnung';
@@ -99,19 +100,20 @@ export class Volk implements Seite {
 
   private besuch(b: BezirkAnsicht): HTMLElement {
     const { besuch } = this.b.politik;
-    return h('div', { class: 'bu-besuch', 'data-merk': 'besuch' },
-      h('button', { class: 'bu-taste haupt', 'data-merk': 'fahrt', disabled: !!b.besuch, onclick: () => this.b.tue({ art: 'besuch', bezirk: b.nr }, `Du warst ${imBezirk(b.name)}. Man hat dir Kuchen gegeben.`) }, 'Hinfahren und zuhören'),
+    return h('div', { class: 'bu-besuch', tabindex: -1, 'data-merk': 'besuch' },
+      h('button', { class: 'bu-taste haupt', 'data-merk': 'fahrt', disabled: !!b.besuch, onclick: () => this.b.besuche(b.nr, b.name) }, 'Hinfahren und zuhören'),
       h('p', {}, b.besuch ?? `Kostet ${besuch.kosten} Geld, hebt hier die Stimmung um ${besuch.wirkung}.`));
   }
 
   /* ---------- Unten: Wahlkampf und Versprechen ---------- */
 
   private umfrage(): HTMLElement {
-    const q = this.b.politik, u = q.umfrage!, viele = q.bezirke.length > 1;
+    const q = this.b.politik, u = q.umfrage!, viele = q.bezirke.length > 1, { gegner } = this.b.leitstand;
     return h('section', { class: 'bu-bogen bu-umfrage', 'aria-label': 'Umfrage', 'data-merk': 'umfrage' },
       h('header', {}, h('h2', {}, 'Umfrage'), h('p', {}, h('b', { class: u.anteil >= u.noetig ? 'ja' : 'nein' }, `${ganzeProzent(u.anteil)} % würden dich heute wählen.`), ` ${u.anteil >= u.noetig ? 'Das reicht' : 'Das reicht nicht'}.${viele ? ` Am schwersten hast du es ${imBezirk(q.bezirke[u.schwach].name)}.` : ''}`)),
       u.beteiligung && h('p', { class: 'bu-beteiligung' }, `So knapp zählt, wer hingeht: ${Math.round(u.beteiligung.anhaenger)} von 100 deiner Anhänger, ${Math.round(u.beteiligung.gegner)} von 100 deiner Gegner. ${u.beteiligung.anhaenger < u.beteiligung.gegner ? 'Unzufriedene bleiben zu Hause.' : 'Zufriedene gehen eher.'}`),
-      h('div', { class: 'bu-stimmen' }, ...q.gruppen.map(g => h('div', { 'data-merk': g.nr }, h('h3', {}, g.name), u.gruende[g.nr].length ? h('ul', {}, ...u.gruende[g.nr].map(([t, w]) => h('li', { class: w < 0 ? 'nein' : 'ja' }, h('b', {}, mitZeichen(w)), t))) : h('p', { class: 'bu-still' }, 'Noch unentschieden')))));
+      h('div', { class: 'bu-stimmen' }, ...q.gruppen.map(g => h('div', { 'data-merk': g.nr }, h('h3', {}, g.name), u.gruende[g.nr].length ? h('ul', {}, ...u.gruende[g.nr].map(([t, w]) => h('li', { class: w < 0 ? 'nein' : 'ja' }, h('b', {}, mitZeichen(w)), t))) : h('p', { class: 'bu-still' }, 'Noch unentschieden')))),
+      gegner && gegner.punkte > 0 && h('button', { class: 'bu-gegenseite', 'data-merk': 'gegner', onclick: () => this.b.schlageAuf('wahlkampf') }, gegnerbild(gegner.partei, gegner.laune), h('span', { class: 'bu-verweis' }, fuelle(GEGNERRAHMEN.umfrage, { kurz: gegner.kurz, punkte: zehntel(gegner.punkte) }))));
   }
 
   private versprechen(): HTMLElement {
@@ -119,7 +121,7 @@ export class Volk implements Seite {
     return h('section', { class: 'bu-bogen bu-versprechen', 'aria-label': 'Versprechen', 'data-merk': 'versprechen' },
       h('header', {}, h('h2', {}, l ? 'Dein Versprechen' : zuSpaet ? 'Für Versprechen ist es zu spät' : umfrage ? 'Womit gehst du in die Wahl?' : 'Dem Volk etwas versprechen'),
         l ? null : zuSpaet ? h('p', {}, 'Jetzt zählt, was du getan hast. Ein Besuch im Bezirk hilft noch.') : h('p', {}, `Ein Wort wirkt sofort. Abgerechnet wird ${inMonaten(v.frist)}${umfrage ? ', noch vor der Wahl' : ''}.`), !l && !zuSpaet && folgenzeile(v.folgen)),
-      l ? h('div', { class: 'bu-laufend' }, h('strong', {}, l.titel), h('p', {}, l.text), h('p', { class: l.erfuellt ? 'ja' : 'achtung' }, `${l.erfuellt ? '✓ Stand heute hältst du es.' : 'Noch nicht erfüllt.'} Abgerechnet wird ${inMonaten(l.in)}.`))
+      l ? h('div', { class: 'bu-laufend' }, h('strong', {}, l.titel), h('p', {}, l.text), h('p', { class: l.erfuellt ? 'ja' : 'achtung' }, `${l.erfuellt ? '✓ Stand heute hältst du es.' : 'Noch nicht erfüllt.'} ${l.stand} Abgerechnet wird ${inMonaten(l.in)}.`))
         : h('div', { class: 'bu-angebot' }, ...v.angebot.map(a => h('button', { class: 'bu-zusage', 'data-merk': a.nr, disabled: !!a.problem, onclick: () => this.b.tue({ art: 'versprechen', was: a.nr }, `Versprochen: ${a.titel}. Das Land schaut auf dich.`) }, h('strong', {}, a.titel), h('span', {}, a.problem ?? a.text), !a.problem && h('small', { class: a.erfuellt ? 'ja' : '' }, a.stand)))),
       schwach && h('p', { class: 'achtung' }, `Man glaubt dir nur noch zu ${Math.round(v.glaubwuerdig * 100)} %. Gebrochene Worte wirken nach.`));
   }

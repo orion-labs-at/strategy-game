@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, ausText, konjunktur, landesgruende, monat, neuePartie, profilVon, schritt, schritteProMonat, streikgefahr, umfrage, wahlaussicht, wahlstand, zehntelProzent, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, konjunktur, landesgruende, monat, neuePartie, profilVon, schritt, schritteProMonat, streikgefahr, umfrage, ursachen, wahlaussicht, wahlstand, zehntelProzent, type Partie, type Staat } from '../src/logik';
+import { gegnerMonat } from '../src/logik/gegner';
 import { waehle } from '../src/logik/wahl';
 import { weltlageMonat } from '../src/logik/weltlage';
 import { jahreswetter } from '../src/logik/lagewerte';
@@ -12,6 +13,18 @@ import { immerWeiter, insel, setzeStimmung, teile } from './hilfen';
 /** Schnitt der Bezirke, gewichtet nach Einwohnern */
 const imSchnitt = (s: Staat, werte: readonly number[], leute = s.bezirke.map(b => b.einwohner)): number => leute.reduce((n, x, i) => n + x * werte[i], 0) / leute.reduce((n, x) => n + x, 0);
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
+
+describe('Gegenkandidatur ohne Würfel', () => {
+  it('gleicher Startwert und gleiche Befehle ergeben dieselbe Figur, dieselben Vorwürfe und dieselbe Reise, und der Zufall bleibt unberührt', { timeout: 60_000 }, () => {
+    const spiele = (): Partie => { const p = land(); while (monat(p) < WAHL.erste - 1) { p.staaten[0].vorrat.nahrung = p.staaten[0].vorrat.kohle = 200; schritt(p); } return p; };
+    const p = spiele(), [s] = p.staaten;
+    expect(s.gegner!.reise).toHaveLength(4);
+    expect(spiele().staaten[0].gegner).toEqual(s.gegner);
+    // Auch ein anderer Würfelstand ändert daran nichts.
+    const antritt = (zufall: number) => { const q = land(), [t] = q.staaten; q.takt = 18 * schritteProMonat(q); q.zufall = zufall; gegnerMonat(q, t, ursachen(q, t), 12); expect(q.zufall).toBe(zufall); return t.gegner; };
+    expect(antritt(1)).toEqual(antritt(99999));
+  });
+});
 
 describe('Wahl ohne Würfel', () => {
   it('das Ergebnis ist die Stimmung, gleich wie der Zufall steht', () => {

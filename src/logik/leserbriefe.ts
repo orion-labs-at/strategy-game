@@ -3,6 +3,7 @@ import { SPIELER } from '../werte/staaten';
 import { ausBezirk } from '../werte/themen';
 import { VEREINE, VEREINSREGEL } from '../werte/vereine';
 import { klemme } from './felder';
+import { gehoertGegner } from './gegner';
 import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
 import { lagewerte } from './lagewerte';
@@ -22,7 +23,7 @@ export function briefMonat(p: Partie, s: Staat): void {
   if (p.umfang !== 'land' || s.nr !== SPIELER) return;
   const m = monat(p);
   if (s.brief && m >= s.brief.bis) s.brief = null;
-  if (s.brief || m < s.briefAb) return;
+  if (s.brief || m < s.briefAb || gehoertGegner(s, m)) return;
   const lage = lagewerte(p, s), gab = s.politik.druck.zaehler, darf = darfScherzen(p, s), moeglich = BRIEFLISTE.filter(b => !briefwerte(b).verein && (darf || !briefwerte(b).scherz)), wert = (b: Briefart) => { const { weil } = briefwerte(b); return (weil ? lage[weil] : R.immer) + wuerfel(p.startwert, m, BRIEFLISTE.indexOf(b)) * R.gleichstand - (gab[`brief-${b}`] ?? 0) * 2; };
   const art = vereinsbrief(p, s) ?? moeglich.reduce((a, b) => wert(b) > wert(a) ? b : a), { gruppe, absender } = briefwerte(art), daheim = absender ? p.bezirk[STAEDTE.find(x => x.name === absender.stadt)!.feld] : -1;
   // Er kommt dorther, wo diese Gruppe zu Hause ist. Wer einen festen Sitz hat, schreibt von dort.

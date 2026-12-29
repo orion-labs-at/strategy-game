@@ -53,7 +53,8 @@ export function klangZurMeldung(m: Uebersicht['meldungen'][number]): Geraeusch {
   if (/^(Streik|Bauernstreik) /.test(m.text)) return 'streik';
   if (/^Wahl gewonnen/.test(m.text)) return 'sieg';
   if (/^Wahl verloren/.test(m.text)) return 'niederlage';
-  if (/^(Angenommen|Abgelehnt): /.test(m.text)) return 'stempel';
+  // Ein erledigter Vorwurf bekommt im Büro denselben Stempel.
+  if (/^(Angenommen|Abgelehnt|Das zieht nicht mehr): |^Erledigt, bevor es jemand hören konnte: /.test(m.text)) return 'stempel';
   return m.art === 'warnung' ? 'eilmeldung' : 'fernschreiber';
 }
 

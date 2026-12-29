@@ -1,5 +1,6 @@
 import type { GebaeudeTyp } from '../werte/gebaeude';
-import type { Anteile, Gesetz, Gruppe, Partei, Versprechen } from '../werte/politik';
+import type { Vorwurfsart } from '../werte/gegnertexte';
+import type { Anteile, Gesetz, Gruppe, Oppositionspartei, Partei, Versprechen } from '../werte/politik';
 import type { Anzeigenart } from '../werte/anzeigen';
 import type { Anlass, Blatt } from '../werte/presse';
 import type { Ausgabenart, Steuer } from '../werte/steuern';
@@ -12,6 +13,7 @@ import type { Schnapsidee } from '../werte/schnapsideen';
 import type { Briefart } from '../werte/leserbriefe';
 import type { Kraftwerksart, Projekt } from '../werte/regionen';
 import type { Mengen, Ware } from '../werte/waren';
+import type { Thema } from '../werte/themen';
 import type { Hilfsart } from '../werte/wirtschaft';
 import type { Flagge, Offen, Staerken } from '../werte/welt';
 import type { Zielart } from '../werte/ziele';
@@ -148,7 +150,15 @@ export interface Bezirk {
   /** Ab diesem Monat lohnt sich hier wieder ein Besuch. */
   besuchAb: number;
 }
-export interface Nachhall { text: string; wert: Partial<Record<Gruppe, number>>; /** Deine Antwort auf ein Ereignis. Daran erinnern sich die Leute länger als an einen Besuch. */ antwort?: true }
+export interface Nachhall {
+  text: string; wert: Partial<Record<Gruppe, number>>;
+  /** Deine Antwort auf ein Ereignis. Daran erinnern sich die Leute länger als an einen Besuch. */
+  antwort?: true;
+  /** Von der Gegenseite, solange ihr Wahlkampf läuft. Vorwürfe verklingen nicht, sie werden jeden Monat neu gesetzt. */
+  gegner?: 'vorwurf' | 'rede';
+  /** Worum es geht. Fehlt bei allem, was ein Ereignis ist. */
+  thema?: Thema;
+}
 
 /** Was ein Bot vorhat und warum. Steht so auch im Dossier. */
 export interface Plan { text: string; grund: string; seit: number }
@@ -220,6 +230,8 @@ export interface Staat {
   schnaps?: Schnapslauf[];
   /** Vereine in der Reihenfolge ihrer Gründung, jeder höchstens einmal je Partie. Fehlt vor dem ersten. */
   vereine?: Vereinslauf[];
+  /** Wer bei der Wahl gegen dich antritt. Nur in `land`, fehlt vor dem ersten Antritt und im freien Spiel. */
+  gegner?: Gegenlauf;
   /** Was sich die Figuren gemerkt haben, das Älteste zuerst */
   gedaechtnis: Partial<Record<Figur, Erlebnis[]>>;
   /** Leserbrief, der auf eine Antwort wartet, und der Monat, ab dem der nächste kommt */
@@ -266,10 +278,33 @@ export interface Schnapslauf {
   ende?: number;
   wahl?: number;
 }
-export interface Erlebnis { art: Ereignisart; wahl: number; monat: number }
+export interface Erlebnis { art: Ereignisart; wahl: number; monat: number; /** Die Bedenkzeit lief ab, du hast nie geantwortet. */ verpasst?: true }
+
+export interface Vorwurf {
+  art: Vorwurfsart;
+  /** Versprechen, Steuer, Figur oder Schnapsidee, um die es geht */
+  was?: Versprechen | Steuer | Figur | Schnapsidee;
+  /** Monat, in dem es geschah, und die Zahl am Tag des Antritts */
+  war: number; damals: number;
+  /** Monat, in dem er erledigt war. Das bleibt so, auch wenn das Problem wiederkommt. */
+  weg?: number;
+}
+/** Eine Rede im Monat `monat`. `leer`: Du warst im Monat davor da. `beantwortet`: Du bist danach hingefahren. */
+export interface Station { bezirk: number; monat: number; leer?: true; beantwortet?: true }
+/** Wer bei der Wahl im Monat `wahl` gegen dich antritt. Bleibt bis zum nächsten Antritt stehen. */
+export interface Gegenlauf {
+  wahl: number; partei: Oppositionspartei; seit: number;
+  vorwuerfe: Vorwurf[];
+  versprechen?: { gesetz: Gesetz; stufe: number };
+  reise: Station[];
+  /** Stimmung der drei Gruppen am Wahltag, der Maßstab für den nächsten Antritt */
+  stimmung?: Record<Gruppe, number>;
+  /** Mit deinem Sieg endete der Groll ihrer Partei */
+  versoehnt?: true;
+}
 
 /** Ein Eintrag im Geschichtsbuch der Partie. Wichtiges bleibt, wenn es voll ist. */
-export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; bezirk: number; wichtig: boolean; /** Ob es die Stimmung hebt oder drückt. „keiner“ berichtet nur, etwa eine Umfrage. */ ton: 'gut' | 'schlecht' | 'beides' | 'keiner' }
+export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; bezirk: number; wichtig: boolean; /** Ob es die Stimmung hebt oder drückt. „keiner“ berichtet nur, etwa eine Umfrage. */ ton: 'gut' | 'schlecht' | 'beides' | 'keiner'; /** Welche Schlagzeile das war, und worum es ging: das Versprechen, oder „schwer“ bei großer Not */ anlass?: Anlass; was?: Versprechen | 'schwer' }
 
 /** Zahlen eines Tages, damit sich Januar 1950 mit heute vergleichen lässt */
 export interface Bestand { monat: number; truemmer: number; /** Trümmerfelder je Stadt, wie in STAEDTE sortiert. Leer in `europa` */ ruinen: number[]; /** Wohnhäuser je Stufe */ wohnungen: number[]; einwohner: number; suchende: number; nahrung: number; kohle: number; gueter: number; strom: number; zustimmung: number }

@@ -1,4 +1,4 @@
-import { BERATERIN, type Beratung, type Entscheidung, type GebaeudeTyp, type Spiel, type Uebersicht } from '../schnittstelle';
+import { BERATERIN, fuelle, GEGNERRAHMEN, type Beratung, type Entscheidung, type GebaeudeTyp, type Gegenkandidat, type Spiel, type Uebersicht } from '../schnittstelle';
 import { alle, druckwaechter, echte, el } from './dom';
 import { liesZettel, schreibZettel } from './einstellungen';
 import type { Leitstand } from './leitstand';
@@ -11,13 +11,15 @@ interface Anfang { ruinen: number; haeuser: number; kette: number; zechen: numbe
 interface Merkzettel { startwert: number; anfang: Anfang; /** Erledigte Schritte und gelesene Erklärungen */ fertig: string[]; vorbei: boolean }
 interface Blick { lage: Uebersicht; spiel: Spiel; leitstand: Leitstand; anfang: Anfang; raete: Beratung[]; fragen: Entscheidung[] }
 interface Schritt {
-  nr: string; titel: string; text: (b: Blick) => string;
+  nr: string; titel: string | ((b: Blick) => string); text: (b: Blick) => string;
   /** Erst zeigen, wenn es gebraucht wird */
   dran?: (b: Blick) => boolean;
   geschafft?: (b: Blick) => boolean;
   hin: (b: Blick) => void;
 }
 
+const titelVon = ({ titel }: Schritt, b: Blick): string => typeof titel === 'string' ? titel : titel(b);
+const gegner = ({ spiel, einstellungen }: Leitstand): Gegenkandidat | null => spiel.gegner(!einstellungen.satire);
 const zaehle = (l: Uebersicht, ...typen: GebaeudeTyp[]): number => l.gebaeude.filter(g => typen.includes(g.typ)).length;
 const bestand = (l: Uebersicht): Anfang => ({ ruinen: zaehle(l, 'ruine'), haeuser: zaehle(l, 'wohnhaus'), kette: zaehle(l, ...KETTE), zechen: zaehle(l, 'zeche') });
 const kettenrat = (b: Blick): Beratung | undefined => b.raete.find(r => r.ziel?.art === 'bauen' && KETTE.includes(r.ziel.typ));
@@ -38,6 +40,7 @@ const EINFUEHRUNG: Schritt[] = [
 
 /** Neues wird einmal erklärt, wenn es zum ersten Mal auftaucht. */
 const NEU: Schritt[] = [
+  { nr: 'gegner', titel: b => gegner(b.leitstand)!.karte.titel, text: b => gegner(b.leitstand)!.karte.text, dran: b => !!gegner(b.leitstand), hin: b => b.leitstand.schalteStaat(true, 'wahlkampf') },
   { nr: 'depesche', titel: 'Deine erste Depesche', text: () => 'Jemand braucht eine Entscheidung. Lies, was jede Antwort kostet und wen sie freut. Du hast ein paar Wochen Zeit, das Spiel läuft weiter.', dran: b => b.fragen.some(dringt) && !b.spiel.chronik().some(x => x.art === 'entscheidung'), hin: b => b.leitstand.zeigeEntscheidung(b.fragen.find(dringt)?.schluessel) },
   { nr: 'ziel', titel: 'Gib dem Land ein Ziel', text: () => 'Such dir aus, was zu deiner Lage passt. Schaffst du es rechtzeitig, dankt es dir das ganze Land. Verfehlst du es, nehmen sie es dir übel.', dran: b => b.fragen.some(e => e.art === 'ziel'), hin: b => b.leitstand.zeigeEntscheidung(b.fragen.find(e => e.art === 'ziel')?.schluessel) },
   { nr: 'wahlkampf', titel: 'Der Wahlkampf beginnt', text: b => `${b.lage.staat.wahlIn === 1 ? 'Nächsten Monat' : `In ${b.lage.staat.wahlIn} Monaten`} wird gewählt, du brauchst 50 von 100.${b.spiel.wahlstand() ? ` ${b.spiel.wahlstand()!.text}` : ''} Fahr in die Bezirke, die wanken, und versprich nur, was du halten kannst.`, dran: b => !b.lage.staat.frei && b.lage.staat.wahlIn <= 6 && b.lage.staat.wahlIn > 0, hin: b => b.leitstand.schalteStaat(true, 'volk') },
@@ -47,7 +50,7 @@ const NEU: Schritt[] = [
 
 /** Wer die Einführung liegen lässt, bekommt trotzdem irgendwann alles zu sehen. */
 const EINFUEHRUNG_BIS = 6;
-/** Ab diesem Monat rät sie auch dann, wenn noch ein Schritt offen ist. */
+/** Ab diesem Monat rät sie auch dann, wenn noch ein Schritt oder eine Erklärung offen ist. */
 const RAT_NEBEN_SCHRITT = 3;
 
 /**
@@ -91,8 +94,8 @@ export class Berater {
     if (geschafft.length) { z.fertig.push(...geschafft.map(s => s.nr)); if (EINFUEHRUNG.every(s => z.fertig.includes(s.nr))) z.vorbei = true; this.sichere(); }
     if (leitstand.verdeckt) return;
     const neu = NEU.find(s => !z.fertig.includes(s.nr) && s.dran!(b)), schritt = z.vorbei ? undefined : EINFUEHRUNG.find(s => !z.fertig.includes(s.nr) && (!s.dran || s.dran(b)));
-    // In den ersten Monaten und neben einer Erklärung steht nur, was wirklich brennt. Später bleibt neben einem offenen Schritt immer Platz für einen Rat.
-    const raete = neu ? b.raete.filter(r => r.dringend && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
+    // In den ersten Monaten steht neben einer Erklärung nur, was wirklich brennt. Später bleibt daneben immer Platz für einen Rat.
+    const raete = neu ? b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
     const wahl = neu || schritt ? null : spiel.wahlstand();
     // Selten rutscht ihr etwas heraus, aber nur in der Pause und nie, wenn es brennt.
     const spruch = lage.zeit.pause && !neu && !raete.some(r => r.dringend) ? leitstand.satire.spruch : null;
@@ -104,8 +107,8 @@ export class Berater {
     const merk = (document.activeElement as HTMLElement | null)?.dataset?.merk;
     this.inhalt.replaceChildren(...echte([
       wahl ? el('p', { class: `wahlstand ${wahl.fehlt ? 'fehlt' : 'reicht'}` }, zeichen('wahl', 17), el('span', {}, el('b', {}, wahl.in ? wahl.in === 1 ? 'Wahl nächsten Monat. ' : `Wahl in ${wahl.in} Monaten. ` : 'Diesen Monat ist Wahl. '), wahl.text)) : null,
-      neu ? this.karte(neu.nr, 'Neu', neu.titel, neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
-      !neu && schritt ? this.karte(schritt.nr, `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, schritt.titel, schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
+      neu ? this.karte(neu.nr, 'Neu', titelVon(neu, b), neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
+      !neu && schritt ? this.karte(schritt.nr, `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, titelVon(schritt, b), schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
       ...raete.map((r, i) => this.rat(r, i)),
       !neu && !schritt && !raete.length && !spruch ? el('p', { class: 'leise' }, 'Es läuft. Wenn mir etwas auffällt, melde ich mich.') : null,
       spruch ? el('p', { class: 'spruch' }, spruch) : null,
@@ -125,9 +128,10 @@ export class Berater {
 
   private rat(r: Beratung, i: number): HTMLElement {
     const { leitstand } = this, { ziel, aktion } = r, tu = (name: string, f: () => void): [string, () => void] => [name, () => { f(); this.male(true); }];
-    // Was sich mit einem Klick erledigen lässt, ohne dass etwas zu entscheiden bliebe. Gesetze und Besuche gehören ins Büro.
+    // Was sich mit einem Klick erledigen lässt, ohne dass etwas zu entscheiden bliebe. Gesetze gehören ins Büro, Besuche auch, außer die Gegenseite redet dort.
     const sofort = aktion?.art === 'handelsregel' || aktion?.art === 'steuer' ? tu('So machen', () => { leitstand.tue(aktion); })
-      : r.fehlt ? null : aktion?.art === 'raeumeStadt' ? tu('Alles räumen', () => { if (ziel?.art === 'raeumen') leitstand.zeigeFeld(ziel.feld); leitstand.tue(aktion); })
+      : r.fehlt ? null : aktion?.art === 'besuch' && gegner(leitstand)?.reise.some(x => x.offen && x.bezirk === aktion.bezirk) ? tu(fuelle(GEGNERRAHMEN.hinfahren, { kosten: leitstand.spiel.politik().besuch.kosten }), () => { leitstand.tue(aktion); })
+      : aktion?.art === 'raeumeStadt' ? tu('Alles räumen', () => { if (ziel?.art === 'raeumen') leitstand.zeigeFeld(ziel.feld); leitstand.tue(aktion); })
       : ziel?.art === 'bauen' && ziel.feld >= 0 ? tu('Hier bauen', () => { leitstand.baueGleich(ziel.typ, ziel.feld); }) : null;
     return el('article', { class: r.dringend ? 'dringend' : '' }, el('strong', {}, r.dringend ? el('i', { class: 'eilt' }, 'Eilt') : null, r.text), el('p', {}, r.grund), r.fehlt ? el('p', { class: 'achtung' }, r.fehlt) : null,
       ziel || sofort ? el('div', { class: 'reihe' },

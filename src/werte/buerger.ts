@@ -116,6 +116,7 @@ export const MEINUNGEN: Record<Thema, { gut?: readonly string[]; schlecht?: read
     schlecht: ['„{name}“, das nimmt man dir hier übel.', 'Frag mich nicht nach dem Wetter. Frag mich nach „{name}“.', 'Über „{name}“ rede ich nur, wenn die Kinder im Bett sind.'],
   },
   innenstadt: { gut: ['Am Markt bleibe ich jetzt wieder stehen.', 'Der Platz gefällt mir. Das sage ich selten.', 'Meine Schwiegermutter findet die Innenstadt schön. Ich auch. Das gab es noch nie.'] },
+  gegenseite: { schlecht: ['Auf dem Marktplatz wurde über dich geredet. Ich habe zweimal genickt, einmal davon aus Höflichkeit.', 'Was die Gegenseite sagt, stimmt nicht immer. Diesmal habe ich nachgezählt.', 'Bei der Kundgebung gab es Wurst und ein gutes Argument. Die Wurst war schneller weg.'] },
 };
 
 /** So viele der stärksten Gründe kommen für eine Meinung in Frage */

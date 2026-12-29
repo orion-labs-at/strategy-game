@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   alsText, ausText, baukosten, besterPlatz, bezirkslage, buerger, fuehreAus, ganzeProzent, haltungen, landesgruende, landrat, monat, neuanfang, neuePartie, noetig, profilVon, reichtText, schritt, schritteProMonat, stadtlagen, stadtruinen, strom, stromzustand, umfrage,
-  umsturzIn, ursachen, verkaufspreis, versprechenProblem, vorratslage, vorschau, wahlstand, wahlversprechen, wortfolgen, zielaussicht, zielauswahl, type Aktion, type Partie,
+  umsturzIn, ursachen, verkaufspreis, versprechenProblem, versprechenStand, vorratslage, vorschau, wahlstand, wahlversprechen, wortfolgen, zielaussicht, zielauswahl, type Aktion, type Partie,
 } from '../src/logik';
 import { stelleHin } from '../src/logik/bauen';
 import { zaehleVolk } from '../src/logik/bezirke';
@@ -9,6 +9,8 @@ import { entscheide, ereignisMonat } from '../src/logik/ereignisse';
 import { weltlageFuer } from '../src/logik/weltlage';
 import { kassiere, steuereinnahme, steuerlaune } from '../src/logik/haushalt';
 import { drucke } from '../src/logik/presse';
+import { wohnraum } from '../src/logik/kennzahlen';
+import { brotsoll } from '../src/logik/politik';
 import { fuehle, stoss } from '../src/logik/stimmung';
 import { waehle } from '../src/logik/wahl';
 import { ampel, vergleich, wahlabend, warum, zeitleiste } from '../src/lagesicht';
@@ -18,7 +20,7 @@ import { ANLAESSE, type Anlass } from '../src/werte/presse';
 import { EREIGNISSE, EREIGNISREGEL, ereigniswerte, WELTLAGE_REGEL, WELTLAGEN } from '../src/werte/ereignisse';
 import { gebaeudeWerte } from '../src/werte/gebaeude';
 import { WELTMARKT } from '../src/werte/handel';
-import { GESETZE, GRUPPEN, GRUPPENLISTE, PARLAMENT, STIMMUNG, VERSPRECHEN_REGEL, WAHL, WAHLVERSPRECHEN } from '../src/werte/politik';
+import { GESETZE, GRUPPEN, GRUPPENLISTE, PARLAMENT, STIMMUNG, VERSPRECHEN_REGEL, WAHL, WAHLVERSPRECHEN, type Versprechen } from '../src/werte/politik';
 import { LANDRAT } from '../src/werte/rat';
 import { STROM } from '../src/werte/regionen';
 import { STEUERREGEL, steuerwerte } from '../src/werte/steuern';
@@ -418,6 +420,42 @@ describe('Beraterin und dein Wort', () => {
     expect(landrat(p).some(r => r.grund.includes('hast du versprochen'))).toBe(false);
   });
 
+  it('warnt beizeiten, wenn die Nahrung für dein Wort nicht reicht, und rät bis dahin nie vom Einkauf ab', () => {
+    for (const was of ['brot', 'brotpreis'] as const) {
+      const p = land(5), [s] = p.staaten;
+      monate(p, 4, satt(p));
+      s.geld = 200;
+      const wort = (rest: number): void => { s.politik.versprechen = { was, bis: monat(p) + rest, stand: s.steuern.verbrauch, wahl: false }; }, soll = brotsoll(p, s, was), handelsrat = () => landrat(p).filter(r => r.aktion.art === 'handelsregel' && r.aktion.ware === 'nahrung');
+      // Knapp darüber reicht nicht, denn bis zur Abrechnung wird weiter gegessen.
+      for (const da of [soll * 0.9, soll * 1.02]) {
+        s.vorrat.nahrung = da;
+        wort(6);
+        expect(handelsrat().some(r => r.dringend)).toBe(false);
+        wort(2);
+        const [r] = handelsrat();
+        expect(r, `${was} ${da}`).toMatchObject({ text: 'Nahrung einkaufen', dringend: true, aktion: { regel: { art: 'kaufen', schwelle: Math.ceil(soll * LANDRAT.wortPuffer) } } });
+        expect(r.grund).toContain(`hast du versprochen, und in 2 Monaten wird abgerechnet. Im Lager liegen ${Math.floor(da)} Nahrung, nötig sind ${Math.ceil(soll)}.`);
+      }
+      // Läuft der Einkauf schon hoch genug, ist alles gesagt. Abbestellt wird erst, wenn das Wort eingelöst ist.
+      s.regeln.nahrung = { art: 'kaufen', schwelle: Math.ceil(soll * LANDRAT.wortPuffer), preis: LANDRAT.notpreis };
+      s.regelSeit.nahrung = -99;
+      s.vormonat.einfuhr.nahrung = 10;
+      expect(handelsrat()).toEqual([]);
+      for (const da of [soll * 0.9, 500]) { s.vorrat.nahrung = da; wort(6); expect(handelsrat()).toEqual([]); }
+      expect(versprechenStand(p, s, was)).toBe(`Heute liegen 500 Nahrung im Lager, nötig sind ${Math.ceil(soll)}.`);
+    }
+  });
+
+  it('ein laufendes Versprechen sagt, wie weit du bist', () => {
+    const p = versprochen('truemmer', 5), [s] = p.staaten, stand = (was: Versprechen, vorher: number) => { s.politik.versprechen = { was, bis: monat(p) + 5, stand: vorher, wahl: true }; return versprechenStand(p, s, was); };
+    s.zaehler.geraeumt += 2;
+    expect(versprechenStand(p, s, 'truemmer')).toBe('Bisher sind 2 von 5 Feldern geräumt.');
+    const { lohn, gewinn, verbrauch } = s.steuern, summe = lohn + gewinn + verbrauch;
+    expect(stand('keineSteuer', summe - 5)).toBe(`Heute sind es zusammen ${summe} %, erlaubt sind ${summe - 5} %.`);
+    expect(stand('brotpreis', verbrauch - 5)).toBe(`Die Verbrauchsteuer liegt bei ${verbrauch} %, erlaubt sind ${verbrauch - 5} %.`);
+    expect(stand('neubau', wohnraum(p, 0) - 14)).toBe('Bisher ist Wohnraum für 14 von 45 Menschen dazugekommen.');
+  });
+
   it('rät nie zu einer höheren Steuer, wenn du keine neue versprochen hast', () => {
     const p = versprochen('keineSteuer', 6);
     p.staaten[0].geld = 0;
@@ -629,7 +667,7 @@ describe('Texte', () => {
   it('Schlagzeilen stimmen für 0, 1 und 2, in jedem Bezirk', () => {
     const p = land(), [s] = p.staaten;
     for (const art of Object.keys(ANLAESSE) as Anlass[]) for (const n of [0, 1, 2]) for (let i = 0; i < 6; i++) {
-      drucke(p, s, art, i, { n, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'die Freie Wirtschaft', pwen: 'die Freie Wirtschaft', pwem: 'der Freien Wirtschaft' });
+      drucke(p, s, art, i, { n, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'die Freie Wirtschaft', pwen: 'die Freie Wirtschaft', pwem: 'der Freien Wirtschaft', ganz: 'Dr. Leonore Stüven', kurz: 'Dr. Stüven', von: 'von der Freien Wirtschaft', rede: 'Ich bitte um jede Stimme' });
       const { texte, anlass } = s.politik.zeitung.at(-1)!;
       for (const text of [anlass, ...texte.map(t => t.text)]) {
         expect(text, art).not.toMatch(/[{}|]|undefined|NaN|[–—]| {2}/);

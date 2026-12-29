@@ -7,10 +7,11 @@ export { bezirkslage, hausstufe, lebensstandard, raumVon, type Bezirkslage } fro
 export { landflaeche } from './gebiet';
 export { stadtBei, stadtlagen, STAEDTE, type Stadtlage } from './szenario';
 export { arbeitsfaehig, gesetzfaktor, monatsfaktor, schritteProMonat, sekundenProMonat } from './zeit';
-export { haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
+export { buendle, gegenlauf, gegnerkosten, hofbezirk, istErledigt, istSorge, istStation, istVon, missstaende, missstand, mitbringsel, ofenvorrat, redengrund, stichwort, vorwurfsgrund } from './gegner';
+export { antragProblem, haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
 export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, ursachen, type Problem, type Ursache, type Ursachen } from './stimmung';
-export { besuchProblem, besuchswirkung, ganzeProzent, hauptgruende, neuanfang, umfrage, umsturzIn, wahlaussicht, wahlstand, zehntelProzent, type Umfrage, type Wahlaussicht, type Wahlstand } from './wahl';
+export { besuchProblem, besuchswirkung, ganzeProzent, neuanfang, umfrage, umsturzIn, wahlaussicht, wahlstand, zehntelProzent, type Umfrage, type Wahlaussicht, type Wahlstand } from './wahl';
 export {
   arbeitskraefte, arbeitstempo, baukosten, besetzungsauskunft, betriebstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, umfeld, wegauskunft, wohnraum,
   type Besetzungsauskunft, type Lage, type Umfeld, type Wegauskunft,
@@ -29,7 +30,7 @@ export { duerre, konjunktur, weltlageFuer, type Konjunktur } from './weltlage';
 export { rat, handelsrat, type Vorschlag } from './rat';
 export { landrat } from './landrat';
 export { punkte, rangliste, zielaussicht, zielauswahl, zielFortschritt, type Zielaussicht } from './rang';
-export { bekannte, erinnerung, gunst, reifung, stadtIn, vorbei, vorfalltext, wahlProblem, wahlwert } from './ereignisse';
+export { bekannte, erinnerung, gunst, reifung, stadtIn, vorbei, vorfalltext, wahlProblem, wahlwert, zeugensatz } from './ereignisse';
 export { biergaerten, nachspielIn, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, type Rakete, type Riesenzwerg } from './schnapsideen';
 export { hausstil, innenstadtBauten, innenstadtProblem, offeneStaedte, stadtgesicht, type Stadtgesicht } from './innenstadt';
 export { aerger, jahreswetter, lagewerte, type Jahreswetter } from './lagewerte';

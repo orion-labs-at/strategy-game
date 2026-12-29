@@ -17,6 +17,8 @@ npm run dev
 
 Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große Knopf „Westdeutschland 1950“ beginnt die Partie. Eine kurze Einführung zeigt die ersten Schritte.
 
+**Zum Weitergeben:** `npm run datei` packt das ganze Spiel in eine einzige Seite, `dist/eiserne-jahre.html`. Wer sie bekommt, öffnet sie per Doppelklick und braucht weder Node.js noch Internet.
+
 ## Steuerung
 
 | Eingabe | Wirkung |
@@ -52,7 +54,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 - **Menschen:** Wohnungssuchende, drei Wohnstufen, Hunger, kalte Winter, Bürger mit Namen und Meinung
 - **Politik:** drei Gruppen, vier Parteien, acht Gesetze, drei Steuern, Versprechen, Streiks
 - **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
-- **Wahl:** Wahlkampf mit Umfragen und Besuchen, ein Wahlabend mit Gründen, und nach einer Niederlage auf Wunsch weiter ohne Wahlen
+- **Wahl:** Wahlkampf mit Umfragen und Besuchen, eine von drei Figuren, die gegen dich antritt und weiß, was du getan hast, ein Wahlabend mit Gründen, und nach einer Niederlage auf Wunsch weiter ohne Wahlen
 - **Hilfe:** Einführung, Beraterin, Ampeln mit „Warum?“ und eine Zeitleiste für die nächsten zwölf Monate
 - **Ton:** Swing und Jazz im Stil der fünfziger Jahre, der ruhig, angespannt oder ernst wird, je nachdem, wie es dem Land geht. Dazu Hammer, Stempel, Fernschreiber und die Umgebung. Musik und Geräusche lassen sich getrennt einstellen, L schaltet stumm
 - **Testlauf Europa:** die ältere Partie mit acht Ländern, sieben davon spielt der Computer. Mit Regionen, Verträgen und Rangliste, aber ohne den Feinschliff der Hauptpartie

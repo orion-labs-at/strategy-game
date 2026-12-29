@@ -6,7 +6,7 @@
  * Änderungen an dieser Datei brauchen die Zustimmung von Claude und Grok.
  */
 import {
-  abrissProblem, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
+  abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
   ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
@@ -31,13 +31,14 @@ import {
   type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Stadtpost, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
+import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegnersicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
 
 export type { Ausgabe, Ende, Gesetz, Grund, Gruppe, Haltung, Partei, Steuer, Versprechen };
 export { PARTEIEN } from './werte/politik';
 export { BLAETTER } from './werte/presse';
-export { imBezirk } from './werte/themen';
+export { fuelle, imBezirk } from './werte/themen';
 export type { Besetzungsauskunft, Bezirk, Bezirkslage, Umfang, Wegauskunft };
 export type { Ergebnis, GebaeudeTyp, Ladung, Lage, Mengen, Meldung, Neuland, Ware };
 export { datum } from './logik';
@@ -66,6 +67,9 @@ export type { Stadtgesicht, Stadtstil };
 export { STILLISTE };
 export { SCHNAPSORTE, type Schauplatz, type Schnapsgruppe, type Schnapsidee, type Schnapsort } from './werte/schnapsideen';
 export type { Kuriositaet, Umzug } from './kuriosesicht';
+export type { Gegenkandidat, Gegenstation, Gegenversprechen, Kundgebung, Nachspiel, Redetermin, Vorwurfsansicht } from './gegnersicht';
+/** Feste Worte rund um die Gegenkandidatur: Überschriften, Knöpfe, Stempel. Platzhalter füllt `fuelle`, oft mit `gegnerworte`. */
+export { GEGNERRAHMEN, gegnerworte, type Vorwurfsart } from './werte/gegnertexte';
 export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';
@@ -312,7 +316,7 @@ export interface PolitikAnsicht {
   umfrage: { in: number; anteil: number; noetig: number; bezirke: readonly number[]; schwach: number; /** Nur bei knappem Stand: wie viele von 100 Anhängern und Gegnern hingehen, und die Verschiebung in Punkten */ beteiligung: Readonly<{ anhaenger: number; gegner: number; punkte: number }> | null; /** Je Gruppe die zwei stärksten Gründe: „Bauern −6: Getreidepreis“ */ gruende: Readonly<Record<Gruppe, readonly Grund[]>> } | null;
   letzteWahl: { datum: string; anteil: number; gewonnen: boolean; bezirke: readonly number[] } | null;
   /** Ein Besuch hebt die Stimmung in einem Bezirk um `wirkung`. `sperre` = Monate bis zur nächsten Reise */
-  besuch: { kosten: number; wirkung: number; sperre: number };
+  besuch: { kosten: number; wirkung: number; sperre: number; /** Darf gerade gescherzt werden? Dann gibt es dort Kuchen. */ kuchen: boolean };
   parteien: {
     nr: Partei; name: string; kurz: string; farbe: string; sitze: number;
     /** Gesetz, für das sich die Partei kaufen lässt */
@@ -331,7 +335,7 @@ export interface PolitikAnsicht {
   }[];
   antrag: (Abstimmungslage & { gesetz: Gesetz; stufe: number; text: string; in: number; rede: boolean; zusagen: readonly Partei[] }) | null;
   rede: { kosten: number; sperre: number };
-  versprechen: { laufend: { titel: string; text: string; in: number; erfuellt: boolean } | null; angebot: { nr: Versprechen; titel: string; text: string; /** Wo du heute stehst, als Satz */ stand: string; erfuellt: boolean; /** Warum es gerade nicht geht, oder null */ problem: string | null }[]; /** Was ein Wort heute bringt und kostet: sofort, gehalten, gebrochen. Gilt für alle Angebote */ folgen: Folge[]; /** Monate bis zur Abrechnung, immer vor der Wahl */ frist: number; glaubwuerdig: number };
+  versprechen: { laufend: { titel: string; text: string; in: number; /** Was da ist und was nötig ist, als Satz */ stand: string; erfuellt: boolean } | null; angebot: { nr: Versprechen; titel: string; text: string; /** Wo du heute stehst, als Satz */ stand: string; erfuellt: boolean; /** Warum es gerade nicht geht, oder null */ problem: string | null }[]; /** Was ein Wort heute bringt und kostet: sofort, gehalten, gebrochen. Gilt für alle Angebote */ folgen: Folge[]; /** Monate bis zur Abrechnung, immer vor der Wahl */ frist: number; glaubwuerdig: number };
   /** Neueste zuerst */
   zeitung: readonly Ausgabe[];
 }
@@ -389,8 +393,8 @@ export interface Spiel {
   politik(): PolitikAnsicht;
   /** Wo du für die nächste Wahl stehst, mit fertigem Satz („Dir fehlen noch 4 Punkte zum Wahlsieg.“). null, solange sie mehr als ein Jahr weg ist, und im freien Spiel */
   wahlstand(): Wahlstand | null;
-  /** Das Ergebnis der letzten Wahl zum Nachrechnen: Zeilen, die sich genau zum Anteil summieren, Kurve mit Wendepunkten und ein Satz für das nächste Mal. null vor der ersten Wahl */
-  wahlabend(): Wahlabend | null;
+  /** Das Ergebnis der letzten Wahl zum Nachrechnen: Zeilen, die sich genau zum Anteil summieren, Kurve mit Wendepunkten und ein Satz für das nächste Mal. null vor der ersten Wahl. `nuechtern` heißt: Der Schalter „Satire“ ist aus. */
+  wahlabend(nuechtern: boolean): Wahlabend | null;
   /** Wie weit der Wiederaufbau in jeder der zehn Städte ist. Leer in `europa` */
   staedte(): Stadtstand[];
   /** Gestalt der Welt. Ändert sich nie. */
@@ -436,6 +440,10 @@ export interface Spiel {
   vereinsregister(): Vereinsregister | null;
   /** Anzeigen, Radio und andere Späße. Reine Verzierung: Der Schalter „Satire“ blendet sie nur aus. */
   satire(): Satire;
+  /** Wer vor der Wahl gegen dich antritt, was er dir vorwirft und wo er redet, oder null. `nuechtern`, wenn der Schalter „Satire“ aus ist. In der Not sind die Texte immer nüchtern. */
+  gegner(nuechtern: boolean): Gegenkandidat | null;
+  /** Wo gerade das Podest der Gegenseite steht, oder null. Rechnet jedes Mal neu. */
+  kundgebung(nuechtern?: boolean): Kundgebung | null;
   /** Region der eigenen Hauptstadt */
   heimat(): number;
   profil(): Profil;
@@ -499,7 +507,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     bestesFeld: typ => besterPlatz(p, SPIELER, typ),
     politik: () => politikAnsicht(p),
     wahlstand: () => wahlstand(p, p.staaten[SPIELER]),
-    wahlabend: () => wahlabend(p),
+    wahlabend: nuechtern => wahlabend(p, nuechtern),
     staedte: () => stadtstaende(p),
     weltkarte,
     welt: () => weltansicht(p),
@@ -520,6 +528,8 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     leserbrief: () => leserbrief(p),
     vereinsregister: () => vereinsregister(p),
     satire: () => satire(p),
+    gegner: nuechtern => gegner(p, nuechtern),
+    kundgebung: nuechtern => kundgebung(p, nuechtern),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },
     kuriositaeten: () => geltende(p),
@@ -704,7 +714,7 @@ function politikAnsicht(p: Partie): PolitikAnsicht {
     gruppen: GRUPPENLISTE.map(nr => ({ nr, name: GRUPPEN[nr].name, anteil: landesanteil(s, nr), will: GRUPPEN[nr].will, wert: q.stimmung[nr], gruende: q.gruende[nr] })),
     bezirke: bezirkAnsichten(p, s), haushalt: haushaltsansicht(p, s), umfrage: umfrage(p, SPIELER),
     letzteWahl: q.letzteWahl && { datum: datum(q.letzteWahl.monat), anteil: q.letzteWahl.anteil, gewonnen: q.letzteWahl.gewonnen, bezirke: q.letzteWahl.bezirke },
-    besuch: { kosten: BESUCH.kosten, wirkung: besuchswirkung(s), sperre: Math.max(0, q.besuchAb - m) },
+    besuch: { kosten: BESUCH.kosten, wirkung: besuchswirkung(s), sperre: Math.max(0, q.besuchAb - m), kuchen: darfScherzen(p, s) },
     parteien: PARTEILISTE.map(nr => {
       const { name, kurz, farbe } = PARTEIEN[nr], w = nr === 'volksbund' ? null : wunsch(s, nr), z = q.zusagen.find(x => x.partei === nr);
       return { nr, name, kurz, farbe, sitze: q.sitze[nr], wunsch: w && gesetzText(w.gesetz, w.stufe), schuld: z ? { text: gesetzText(z.gesetz, z.stufe), in: Math.max(0, z.bis - m) } : null, grollt: (q.groll[nr] ?? -1) > m };
@@ -719,7 +729,7 @@ function politikAnsicht(p: Partie): PolitikAnsicht {
     antrag: q.antrag && { ...abstimmungslage(p, q.antrag.gesetz, q.antrag.stufe), gesetz: q.antrag.gesetz, stufe: q.antrag.stufe, text: gesetzText(q.antrag.gesetz, q.antrag.stufe), in: Math.max(0, q.antrag.am - m), rede: q.antrag.rede, zusagen: q.antrag.zusagen },
     rede: { kosten: PARLAMENT.redeKosten, sperre: Math.max(0, q.redeAb - m) },
     versprechen: {
-      laufend: q.versprechen && { ...VERSPRECHEN[q.versprechen.was], in: Math.max(0, q.versprechen.bis - m), erfuellt: istErfuellt(p, s, q.versprechen.was) },
+      laufend: q.versprechen && { ...VERSPRECHEN[q.versprechen.was], in: Math.max(0, q.versprechen.bis - m), stand: versprechenStand(p, s, q.versprechen.was), erfuellt: istErfuellt(p, s, q.versprechen.was) },
       // Im Wahlkampf nur die drei, die zur Lage passen, davor alle gewöhnlichen.
       angebot: (!p.frei && q.wahl - m <= WAHL.wahlkampf ? wahlversprechen(p, s) : VERSPRECHENLISTE.filter(x => !WAHLVERSPRECHEN.nurHier.includes(x))).map(nr => ({ nr, ...VERSPRECHEN[nr], stand: versprechenStand(p, s, nr), erfuellt: istErfuellt(p, s, nr), problem: versprechenProblem(p, s, nr) })),
       folgen: versprechensfolgen(p, s), frist: Math.max(0, wortfolgen(p, s).in), glaubwuerdig: q.glaubwuerdig,

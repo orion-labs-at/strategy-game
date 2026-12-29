@@ -3,7 +3,7 @@
  * Was schon gefunden ist und wie oft geklickt wurde, weiß nur die Oberfläche.
  */
 import {
-  aerger, darfScherzen, feldAuf, gebaeudeVon, haltungen, hatVerein, lage, monat, noetig, spalte, STAEDTE, streikbezirk, umfeld, umkreis, vereinsort, vorbei, zeile, type Gebaeude, type Partie, type Staat,
+  aerger, darfScherzen, feldAuf, gebaeudeVon, gegenlauf, haltungen, hatVerein, lage, monat, noetig, spalte, STAEDTE, streikbezirk, umfeld, umkreis, vereinsort, vorbei, zeile, type Gebaeude, type Partie, type Staat,
 } from './logik';
 import { satire } from './satiresicht';
 import { ereigniswerte } from './werte/ereignisse';
@@ -84,8 +84,8 @@ const abseits = (p: Partie, f: number): boolean => p.besitz[f] === SPIELER && !S
 const UMWEG = { verdeckt: 5, /** Je Nachbarfeld aus Berg, Wasser oder Strand: daneben und über Eck */ daneben: 1.5, eck: 0.5 };
 const EBEN: readonly number[] = [GELAENDE.gras, GELAENDE.wald];
 
-/** Platz für Spur, Fundstück oder Umzug: nah an der Stadt, gut zu sehen und auf ebenem Boden. `nur` siebt noch einmal aus. -1, wenn es keinen gibt */
-function satireplatz(p: Partie, [x, y]: readonly [number, number], gelaende: number, weit: number, belegt: ReadonlySet<number>, nur: (feld: number) => boolean = () => true): number {
+/** Platz für Spur, Fundstück, Umzug oder Kundgebung: nah an der Stadt, gut zu sehen und auf ebenem Boden. `nur` siebt noch einmal aus. -1, wenn es keinen gibt */
+export function satireplatz(p: Partie, [x, y]: readonly [number, number], gelaende: number, weit: number, belegt: ReadonlySet<number>, nur: (feld: number) => boolean = () => true): number {
   let feld = -1, wert = Infinity;
   umkreis(feldAuf(x, y), weit, (f, d) => {
     if (d >= wert || d > weit || p.gelaende[f] !== gelaende || p.bebaut[f] || p.weg[f] || p.rohstoff[f] || belegt.has(f) || !abseits(p, f) || !nur(f)) return;
@@ -134,8 +134,8 @@ function vonDerSatire(p: Partie, belegt: Set<number>, lustig: boolean): Kuriosit
 }
 
 const FORM: Partial<Record<Vereinsart, Umzug['form']>> = { kreisdenker: 'kreis', autoclub: 'schlange' };
-/** So weit vor der Stadt findet ein Umzug höchstens statt. */
-const VOR_DER_STADT = 6;
+/** So weit vor der Stadt findet ein Umzug oder eine Kundgebung höchstens statt. */
+export const VOR_DER_STADT = 6;
 
 /** Wer gerade durch die Straßen zieht: nur solange die Akte zu seinem großen Tag offen ist, nie in der Not und nie, während irgendwo gestreikt wird */
 export function umzug(p: Partie): Umzug | null {
@@ -150,10 +150,10 @@ export function umzug(p: Partie): Umzug | null {
   return null;
 }
 
-/** Ändert sich, sobald sich ohne neuen Monat und ohne neues Haus etwas an Fundstücken, Spuren oder Umzug ändern kann. Billig genug für jede Anzeige. */
+/** Ändert sich, sobald sich ohne neuen Monat und ohne neues Haus etwas an Fundstücken, Spuren, Umzug oder Kundgebung ändern kann. Billig genug für jede Anzeige. */
 export function kuriosstand(p: Partie): string {
   const s = p.staaten[SPIELER];
-  return `${s.ereignis?.art ?? ''}/${s.vereine?.map(v => `${v.art}${v.wahl ?? ''}`).join() ?? ''}/${+darfScherzen(p, s)}${+(streikbezirk(p, s) >= 0)}${+kuhWartet(p, s)}${+!!p.frei}/${s.politik.letzteWahl?.monat ?? ''}`;
+  return `${s.ereignis?.art ?? ''}/${s.vereine?.map(v => `${v.art}${v.wahl ?? ''}`).join() ?? ''}/${+darfScherzen(p, s)}${+(streikbezirk(p, s) >= 0)}${+kuhWartet(p, s)}${+!!p.frei}/${s.politik.letzteWahl?.monat ?? ''}/${gegenlauf(s)?.reise.map(r => +!!(r.leer || r.beantwortet)).join('') ?? ''}`;
 }
 
 /** Alles, was in diesem Augenblick zu finden ist, in der Reihenfolge der Werte. Leer im Testlauf Europa. Ausschnitte liegen neben den Schlagzeilen, deshalb fragen sie wie jede Anzeige, ob gerade gescherzt werden darf. Fundstücke und Spuren bleiben in der Not stehen und schweigen. */
