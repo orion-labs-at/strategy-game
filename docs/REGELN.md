@@ -56,7 +56,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 15 | Streiks, ab Etappe 6 alle Proteste, Angst und Untergrund | 2 |
 | 16 | Rückhalt der Machtstützen, Loyalität von Generälen (4) und Ministern (6) | noch nicht gebaut |
 | 17 | Umsturz, später auch Putsch | 2 |
-| 18 | Presse, dann Wahlkampf oder das Ergebnis der Wahl. In Westdeutschland kommt zuletzt die Ausgabe über die Gegenseite und liegt obenauf. Nur 3 Monate vor der Wahl wird sie zuerst gedruckt, dann liegt die Umfrage oben | 2 |
+| 18 | Presse, dann Wahlkampf oder das Ergebnis der Wahl. In Westdeutschland kommt zuletzt die Ausgabe über die Gegenseite und liegt obenauf. Nur 3 Monate vor der Wahl wird sie zuerst gedruckt, dann liegt die Umfrage oben. Nach einem Sieg ist hier auch ihr Groll wegen einer gebrochenen Zusage vorbei | 2 |
 | | **D. Staat für Staat** | |
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
@@ -238,7 +238,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Mit leerer Kasse und allen teuren Gesetzen gewinnt niemand eine Wahl
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Alt oder neu: In jeder Größe und jedem Bezirk ist das alte Stadtbild beliebter und das neue schneller. Das neue kostet immer mehr als die Notwohnungen, die es erspart. Mit beidem lässt sich die erste Wahl gewinnen
-- Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Jede Station steht einen Monat vorher fest, und wer davor oder danach hinfährt, macht die Rede wirkungslos. Ihr Versprechen selbst zu beschließen halbiert die Reden, der Antrag allein nicht. Europa und das Spiel ohne Wahlen haben nie eine. In der Zeitung steht sie höchstens einmal im Monat, und in jeder Ausgabe bekommt auch die Regierung etwas ab
+- Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Jede Station steht einen Monat vorher fest, und wer davor oder danach hinfährt, macht die Rede wirkungslos. Ihr Versprechen selbst zu beschließen halbiert die Reden, der Antrag allein nicht. Europa und das Spiel ohne Wahlen haben nie eine. In der Zeitung steht sie höchstens einmal im Monat, und in jeder Ausgabe bekommt auch die Regierung etwas ab. Am Wahlabend ergeben die Zeilen zusammen genau den Anteil, und in der Not spricht die Gegenseite nüchtern. Ihr Gesetz gilt nur, wenn du nach einer Abwahl weiterspielst, nie nach einem Umsturz, und es lässt sich sofort wieder ändern
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 - Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
 - Spuren, Fundstücke, Umzüge und Easter Eggs teilen sich kein Feld und sperren keinen Bauplatz. Danach zu suchen ändert den Spielstand nicht
@@ -285,7 +285,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel, Umzüge, Spuren, Fundstücke | ja | nein |
 | Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
-| Gegenkandidatur mit Vorwürfen, Reden und Zeitung, drei Figuren | ja, Karte und Oberfläche folgen | nein |
+| Gegenkandidatur: drei Figuren, Vorwürfe, Reden, Reiter „Wahlkampf“, Podest auf der Karte, Zeitung, Nachspiel | ja | nein |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
 | Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
 | Staatsziele | 6 | 8, mit Ansehen als Lohn |
@@ -295,7 +295,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 706 Tests in 32 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
+`npm run pruefen` läuft ohne Fehler: 727 Tests in 33 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
@@ -585,7 +585,7 @@ Drei Gruppen wollen Verschiedenes: Arbeiter eine Wohnung, Arbeit und billiges Br
 | Wachstum der Wirtschaft in zwölf Monaten, zufrieden ab 3 % | | | −5 bis +5 |
 | Streik im Bezirk | | | −8 |
 
-Dazu kommen Steuern (Abschnitt 15), Gesetze (17) und Stromausfall (12). **Die Erwartung steigt:** Nach dem ersten Jahr wollen alle bessere Wohnungen, jedes Jahr 0,3 Stufen mehr, höchstens 1,7 mehr als eine Notwohnung.
+Dazu kommen Steuern (Abschnitt 15), Gesetze (17), Stromausfall (12) und im Wahlkampf die Vorwürfe und Reden der Gegenseite (18). Diese drücken keine Gruppe unter 35, können also allein keinen Streik auslösen. **Die Erwartung steigt:** Nach dem ersten Jahr wollen alle bessere Wohnungen, jedes Jahr 0,3 Stufen mehr, höchstens 1,7 mehr als eine Notwohnung.
 
 Jede Ursache hat einen Namen, den der Spieler sieht. Die Kartenebene mit Taste V zeigt die Zustimmung je Bezirk mit Farbe, Muster und Prozent.
 
@@ -691,6 +691,11 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - **In der Zeitung** steht 15 Monate vor der Wahl das Gerücht, dass Kandidaten gesucht werden, dann der Antritt und in jedem Redemonat die Rede oder der leere Platz. Das sind höchstens sechs Ausgaben und nie zwei im Monat. Eine siebte kommt nur, wenn du ihr Versprechen in einem Monat ohne Rede selbst beschließt. Die Rede selbst ist die Schlagzeile, auch auf dem Titelblatt. Ein Besuch danach wird nicht noch einmal gedruckt
 - **Gemeldet** werden der Antritt, jeder erledigte Vorwurf mit den Punkten, die zurückkommen, und was dein Besuch für die Rede heißt. Die nächste Rede steht in der Zeitleiste
 - **Ruhe auf dem Tisch:** Im Monat des Antritts und 2 Monate vor der Wahl kommt kein neuer Leserbrief, und 2 Monate vor der Wahl wird keine gewöhnliche Akte fällig. Alles wartet einen Monat. Ernste Ereignisse kommen immer
+- **Zu sehen** ist alles im Büro unter „Wahlkampf“: wer antritt, jeder Vorwurf mit Preis, Stand und dem Weg, ihn loszuwerden, die Reise mit Karte, dem Knopf zum Hinfahren und dem Preis der nächsten Rede und ihr Versprechen mit dem, was Übernehmen bringt. Auf der Karte steht vor der größten Stadt des Bezirks im Monat vor der Rede ein Podest mit Schild, im Monat der Rede die Figur samt Zuhörern oder leeren Bänken. In der Not und bei Streik fehlen Fahnen und Hund
+- **Antworten kannst du auf drei Arten:** den Vorwurf beheben, im Monat vor der Rede oder im Monat der Rede hinfahren oder ihr Versprechen selbst beschließen. Was es bringt, steht vorher da. Wer nichts tut, zahlt, was in der Umfrage steht
+- **Am Wahlabend** steht als eigene Zeile, was sie dich gekostet hat, aufklappbar nach Vorwürfen und Reden. Hast du verloren und hat sie mindestens so viel gekostet, wie gefehlt hat, steht auch das da
+- **Gewinnst du,** gratuliert die Figur. Hattest du ihrer Partei vorher eine Zusage gebrochen, ist dieser Groll am selben Abend vergessen
+- **Verlierst du,** übernimmt sie das Amt, und der Wahlabend nennt das Gesetz aus ihrem Versprechen. Spielst du ohne Wahlen weiter, gilt es schon. Du kannst es sofort wieder ändern: Die Wartezeit für dieses Gesetz entfällt, ein laufender Antrag dazu auch. Hattest du es selbst beschlossen, bringt sie nichts mit. Nach einem Umsturz ändert sich nichts
 
 ### Wahltag
 
@@ -700,7 +705,7 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - **Ab 50 % hast du gewonnen.** 49,8 % sind verloren und werden nie als 50 angezeigt, auch 49,97 % nicht
 - Ein Sieg hebt die Stimmung um 3 Punkte. Der Aufbaubund bekommt 34 Sitze bei 52 %, je Punkt mehr oder weniger 0,9 Sitze, mindestens 12 und höchstens 60
 - Der Wahlabend zählt die Bezirke aus, nennt die Gründe mit Punkten, die Wendepunkte deiner Amtszeit und was am teuersten war
-- **Nach einer Niederlage** beginnst du neu oder spielst ohne Wahlen weiter. Dann gibt es auch keinen Umsturz mehr. Es kostet 40 % der Kasse, alte Versprechen und Zusagen sind hinfällig, und die Stimmung liegt bei jeder Gruppe wieder mindestens bei 45
+- **Nach einer Niederlage** beginnst du neu oder spielst ohne Wahlen weiter. Dann gibt es auch keinen Umsturz mehr. Es kostet 40 % der Kasse, alte Versprechen und Zusagen sind hinfällig, und die Stimmung liegt bei jeder Gruppe wieder mindestens bei 45. Das Gesetz der Gegenseite gilt dann (siehe oben)
 
 ### Umsturz
 
@@ -895,7 +900,7 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 
 Ampel, Meldungen, Handel und Beraterin rechnen mit derselben Vorschau. Sie schaut höchstens 24 Monate voraus. Die **Zeitleiste** unten zeigt heute und die nächsten 12 Monate mit allem, was fertig wird, abläuft oder entschieden werden muss, auch den Innenstädten im Bau.
 
-**Einführung:** Acht Schritte führen durch die ersten 6 Monate: Trümmer, Nahrung, Wohnhaus, Handel, Stimmungskarte, Büro, Kohle und das erste Gesetz. Dazu erklärt das Spiel fünf Dinge einmal, wenn sie zum ersten Mal vorkommen: Depesche, Staatsziel, Wahlkampf, Streik und Winter. Jeder Schritt lässt sich überspringen, die ganze Einführung beenden.
+**Einführung:** Acht Schritte führen durch die ersten 6 Monate: Trümmer, Nahrung, Wohnhaus, Handel, Stimmungskarte, Büro, Kohle und das erste Gesetz. Dazu erklärt das Spiel sechs Dinge einmal, wenn sie zum ersten Mal vorkommen: Gegenkandidatur, Depesche, Staatsziel, Wahlkampf, Streik und Winter. Jeder Schritt lässt sich überspringen, die ganze Einführung beenden.
 
 ## 22. Staatsziele
 
