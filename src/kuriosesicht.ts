@@ -81,7 +81,7 @@ function platz(p: Partie, { bei, gelaende, weit }: NonNullable<Kurioswerte['ort'
 const abseits = (p: Partie, f: number): boolean => p.besitz[f] === SPIELER && !STAEDTE.some(s => Math.max(Math.abs(spalte(s.feld) - spalte(f)), Math.abs(zeile(s.feld) - zeile(f))) <= 1);
 
 /** Wie viele Felder weiter es sein darf, damit kein Haus und kein Berg davorsteht oder damit der Boden eben ist. Am Ufer und am Hang steht alles schief. */
-const UMWEG = { verdeckt: 5, schief: 2.5 };
+const UMWEG = { verdeckt: 5, /** Je Nachbarfeld aus Berg, Wasser oder Strand: daneben und über Eck */ daneben: 1.5, eck: 0.5 };
 const EBEN: readonly number[] = [GELAENDE.gras, GELAENDE.wald];
 
 /** Platz für Spur, Fundstück oder Umzug: nah an der Stadt, gut zu sehen und auf ebenem Boden. `nur` siebt noch einmal aus. -1, wenn es keinen gibt */
@@ -89,7 +89,8 @@ function satireplatz(p: Partie, [x, y]: readonly [number, number], gelaende: num
   let feld = -1, wert = Infinity;
   umkreis(feldAuf(x, y), weit, (f, d) => {
     if (d >= wert || d > weit || p.gelaende[f] !== gelaende || p.bebaut[f] || p.weg[f] || p.rohstoff[f] || belegt.has(f) || !abseits(p, f) || !nur(f)) return;
-    const eben = [-1, 0, 1].every(b => [-1, 0, 1].every(a => EBEN.includes(p.gelaende[f + b * KARTENBREITE + a]))), w = d + (zuSehen(p, f) ? 0 : UMWEG.verdeckt) + (eben ? 0 : UMWEG.schief);
+    let w = d + (zuSehen(p, f) ? 0 : UMWEG.verdeckt);
+    for (const b of [-1, 0, 1]) for (const a of [-1, 0, 1]) if (!EBEN.includes(p.gelaende[f + b * KARTENBREITE + a])) w += a && b ? UMWEG.eck : UMWEG.daneben;
     if (w < wert) { wert = w; feld = f; }
   });
   return feld;
@@ -150,7 +151,7 @@ export function umzug(p: Partie): Umzug | null {
 /** Ändert sich, sobald sich ohne neuen Monat und ohne neues Haus etwas an Fundstücken, Spuren oder Umzug ändern kann. Billig genug für jede Anzeige. */
 export function kuriosstand(p: Partie): string {
   const s = p.staaten[SPIELER];
-  return `${s.ereignis?.art ?? ''}/${s.vereine?.map(v => v.wahl ?? '').join() ?? ''}/${+darfScherzen(p, s)}${+(streikbezirk(p, s) >= 0)}/${s.politik.letzteWahl?.monat ?? ''}`;
+  return `${s.ereignis?.art ?? ''}/${s.vereine?.map(v => `${v.art}${v.wahl ?? ''}`).join() ?? ''}/${+darfScherzen(p, s)}${+(streikbezirk(p, s) >= 0)}/${s.politik.letzteWahl?.monat ?? ''}`;
 }
 
 /** Alles, was in diesem Augenblick zu finden ist, in der Reihenfolge der Werte. Leer im Testlauf Europa. Ausschnitte liegen neben den Schlagzeilen, deshalb fragen sie wie jede Anzeige, ob gerade gescherzt werden darf. Fundstücke und Spuren bleiben in der Not stehen und schweigen. */

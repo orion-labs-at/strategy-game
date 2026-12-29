@@ -345,7 +345,7 @@ export function sockel(h: Hang): Modell {
 export function kuhtermin(h: Hang): Modell {
   const m = new Modell(), weiss = '#f6f1e6', fleckig = '#3a2f28', rosa = '#e8b3a2';
   // Roter Läufer
-  for (let i = 0; i < 7; i++) { const a = -0.42 + i * 0.12, b = a + 0.12, w = 0.1, q = (x: number, z: number): P => [x, h(x, z) + 0.016, z]; m.flaeche(q(a, 0.12 + w), q(b, 0.12 + w), q(b, 0.12 - w), q(a, 0.12 - w), '#b8322a').flaeche(q(a, 0.12 + w), q(b, 0.12 + w), [b, h(b, 0.12 + w) + 0.018, 0.12 + w - 0.016], [a, h(a, 0.12 + w) + 0.018, 0.12 + w - 0.016], GOLD); }
+  for (let i = 0; i < 6; i++) { const a = -0.3 + i * 0.12, b = a + 0.12, w = 0.1, q = (x: number, z: number): P => [x, h(x, z) + 0.016, z]; m.flaeche(q(a, 0.12 + w), q(b, 0.12 + w), q(b, 0.12 - w), q(a, 0.12 - w), '#b8322a').flaeche(q(a, 0.12 + w), q(b, 0.12 + w), [b, h(b, 0.12 + w) + 0.018, 0.12 + w - 0.016], [a, h(a, 0.12 + w) + 0.018, 0.12 + w - 0.016], GOLD); }
   m.bei(-0.07, h(-0.05, 0.1) + 0.015, 0.1, SEITLICH - 0.25, () => {
     for (const [x, z] of [[-0.15, 0.05], [-0.165, -0.05], [0.1, 0.05], [0.085, -0.05]] as const) m.quader(x, 0, z, 0.036, 0.15, 0.036, weiss).quader(x, 0, z, 0.042, 0.03, 0.042, '#4a3a2e');
     const farbe = (i: number, o: number, k: number): string => (i === 1 || i === 2) && k > 1 && k < 6 || i === 4 && (k < 3 || k > 8) || i === 3 && k > 7 ? fleckig : o < -0.75 ? '#e6dccb' : weiss;
