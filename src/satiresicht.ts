@@ -54,8 +54,8 @@ export function satire(p: Partie): Satire {
   if (p.umfang !== 'land') return OHNE_SATIRE;
   return {
     radio: radio(p, s, darf),
-    // Was gedruckt ist, bleibt gedruckt: Alte Ausgaben behalten ihre Anzeige auch in schweren Zeiten.
-    anzeigen: Object.fromEntries(s.politik.zeitung.flatMap(a => { const t = anzeige(p, a); return t ? [[a.nr, t]] : []; })),
+    // Auch schon gedruckte Anzeigen verschwinden, solange niemandem zum Lachen ist, und stehen danach wieder an ihrem Platz.
+    anzeigen: darf ? Object.fromEntries(s.politik.zeitung.flatMap(a => { const t = anzeige(p, a); return t ? [[a.nr, t]] : []; })) : {},
     plakate: darf && imWahlkampf(p, s) ? PARTEILISTE.map(partei => ({ partei, name: PARTEIEN[partei].name, farbe: PARTEIEN[partei].farbe, text: PLAKATE[partei] })) : [],
     tafeln: darf ? TAFEL_NACH_FELD : {}, bekanntmachung: darf ? bekanntmachung(p, s) : null, spruch: darf ? spruch(p, s) : null,
     titel: darf ? titel(p, s).map(t => ({ name: TITEL[t].name, text: fuelle(TITEL[t].text, { n: monat(p), p: zehntelProzent(s.politik.letzteWahl!.anteil).toFixed(1).replace('.', ',') }) })) : [],

@@ -124,7 +124,9 @@ describe('Anzeigen', () => {
     const a = s.politik.zeitung.at(-1)!, t = satire(p).anzeigen[a.nr];
     expect(a.texte.map(x => x.blatt)).toContain(t.blatt); expect(t.blatt).not.toBe('rundfunk');
     expect(t.text).toBe(anzeigenwerte(a.anzeige!).text);
-    s.hunger = 0.5; expect(satire(p).anzeigen[a.nr], 'gedruckt bleibt gedruckt').toEqual(t);
+    // Auch die von gestern schweigt neben dem Hunger. Ist er vorbei, steht sie wieder da.
+    s.hunger = 0.5; expect(satire(p).anzeigen).toEqual({}); s.hunger = 0; expect(satire(p).anzeigen[a.nr]).toEqual(t);
+    s.naht = { art: ERNST[0], ab: 3, bezirk: 1, ort: 'Essen', weil: [] }; expect(satire(p).anzeigen).toEqual({});
   });
 });
 
