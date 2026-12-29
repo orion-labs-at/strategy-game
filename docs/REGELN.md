@@ -805,6 +805,13 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 
 „Dort“ ist der Bezirk der Stadt, in der der Zwerg steht. Es ist der Bezirk mit dem meisten freien Wohnraum, die Stadt steht mit dem Startwert fest.
 
+**Auf der Karte** ist zu sehen, was du angestellt hast. Das ist nur Bild: Kein Feld ist belegt, kein Klick bleibt hängen, und wo du baust, weicht es aus.
+- **Bierpreisbremse:** Solange sie läuft, steht bei Köln, München und Hamburg ein Festzelt auf einer freien Wiese
+- **Auf zum Mond:** Bei Köln wächst neben einem Gerüst die Rakete. Kommt das Nachspiel, hebt sie ab, sobald der Startplatz frei im Bild liegt, spätestens nach 14 Sekunden freier Sicht. Der Flug dauert 8 bis 10 Sekunden, auch in der Pause. So lange wartet die Akte. „Den Start ansehen“ in der Akte fährt hin und zeigt ihn noch einmal
+- **Im Rhein** schaut danach die Spitze heraus, bis du sie bergen lässt. Als Ausflugsziel bekommt sie ein Boot. Das leere Gerüst verschwindet 2 Monate nach dem Start. Wer nach dem Flug noch eine bestellt, sieht sie dort wachsen
+- **Gartenzwerge:** Der große Zwerg steht vom Nachspiel an neben dem Rathaus, bis du ihn abtragen lässt. Ein aufgestocktes Rathaus ist wieder höher als er
+- Wer im System wenig Bewegung eingestellt hat, sieht statt des Flugs 5 Sekunden lang ein stehendes Bild und dann das Ergebnis
+
 **Gemessen** über die Schnittstelle, Punkte beim Ergebnis der ersten Wahl gegenüber derselben Spielweise ohne Schnapsideen. Alle folgen der Beraterin und antworten gemischt:
 
 | Schnapsideen | Startwerte | Unterschied im Mittel |

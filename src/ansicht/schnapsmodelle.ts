@@ -266,7 +266,7 @@ export function aufstockung(variante: number): Modell {
 
 /* ---------- Festzelt ---------- */
 
-const LAMPEN = ['#ff6a4a', '#ffd257', '#8fd05f', '#7cc0ee'];
+const LAMPEN = ['#d43a1e', '#e0a021', '#4c9a2c', '#2f7fc4'];
 /** Lichterkette zwischen zwei Punkten. Sie hängt durch. */
 function kette(m: Modell, a: P, b: P, n: number, durch = 0.05): void {
   const p = (i: number): P => { const t = i / n; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * durch, a[2] + (b[2] - a[2]) * t]; };
