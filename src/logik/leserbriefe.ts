@@ -39,11 +39,11 @@ export function briefProblem(s: Staat, nr: number): string | null {
 
 export function beantworte(s: Staat, nr: number | null): Ergebnis {
   if (nr === null && s.brief) { s.brief = null; return { ok: true }; }
-  const grund = briefProblem(s, nr ?? 0);
+  const grund = briefProblem(s, nr ?? -1);
   if (grund) return { ok: false, grund };
   const { bezirk, art } = s.brief!, a = briefwerte(art).antworten[nr!];
   if (a.geld) gibAus(s, 'entscheidungen', -a.geld);
-  stoss(s, 'Dein Leserbrief', a.stimmung, [bezirk]);
+  stoss(s, 'Antwort auf einen Leserbrief', a.stimmung, [bezirk]);
   s.brief = null;
   return { ok: true };
 }

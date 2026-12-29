@@ -41,7 +41,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     if (zieht || !zaehlt) return;
     merke(e);
     leitstand.sucheFeld();
-    if (taste === 0) leitstand.klick(leitstand.schwebt, e.shiftKey);
+    if (taste === 0) leitstand.klickeAuf(e.clientX, e.clientY, e.shiftKey);
     if (taste === 2) { if (leitstand.bauTyp) leitstand.waehleBau(null); else leitstand.waehle(0); }
   };
   l.addEventListener('pointerup', e => lass(e, true));
@@ -93,6 +93,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       else if (leitstand.staat.offen) leitstand.schalteStaat(false);
       else if (leitstand.welt.offen) leitstand.schalteWelt(false);
       else if (leitstand.auswahl) leitstand.waehle(0);
+      else if (leitstand.stimmung) leitstand.schalteStimmung(false);
       else leitstand.menue.oeffne('pause');
       e.preventDefault();
     } else if (e.key === 'h' || e.key === 'H') leitstand.zurHauptstadt();

@@ -29,6 +29,8 @@ export const RAT = {
   /** Alle so viele Monate sucht ein Bot nach Vertragspartnern */
   vertragAlle: 5,
 };
+/** Wie ein Bot die Folgen einer Antwort gegeneinander abwägt: Geld zählt bei leerer Kasse mehr, die Stimmung bei wenig Zustimmung. */
+export const ANTWORTWERT = { kasseLeerUnter: 20, geldKnapp: 1.6, geldSonst: 0.7, unmutUnter: 48, laune: 5, launeSonst: 2.4, aufDauer: 0.7, ansehen: 0.9, tempo: 9, beziehung: 0.5, suchende: 0.2 };
 /** Neutraler Charakter für den Berater des Spielers */
 export const NEUTRAL = { strasse: 1, bahn: 1, hafen: 1, schule: 1, kraftwerk: 1, reserve: 2, schmerz: 2, gesetze: {} };
 

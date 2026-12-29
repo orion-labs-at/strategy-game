@@ -12,4 +12,6 @@ export const monatsfaktor = (p: Mit): number => sekundenProMonat(p) / SEKUNDEN_P
 /** Anteil der Einwohner, der arbeiten kann, und was die Verwaltung je Einwohner in 12 Sekunden kostet */
 export const arbeitsfaehig = (p: Mit): number => (p.umfang === 'land' ? VOLK_LAND : VOLK).arbeitsfaehig;
 export const verwaltung = (p: Mit): number => (p.umfang === 'land' ? VOLK_LAND : HAUSHALT).unterhaltEinwohner;
+/** Die Kosten eines Gesetzes gelten je Einwohner. Mal Einwohner und diesen Faktor ergibt sich das Geld im Monat. */
+export const gesetzfaktor = (p: Mit): number => monatsfaktor(p) * (p.umfang === 'land' ? VOLK_LAND.gesetze : 1);
 export const monat = (p: Pick<Partie, 'umfang' | 'takt'>): number => Math.floor(p.takt / schritteProMonat(p));

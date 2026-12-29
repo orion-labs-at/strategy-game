@@ -1,4 +1,4 @@
-import type { GebaeudeAnsicht, Karte, TraegerAnsicht, Uebersicht, Ware } from '../schnittstelle';
+import { ganzeProzent, type GebaeudeAnsicht, type Karte, type TraegerAnsicht, type Uebersicht, type Ware } from '../schnittstelle';
 import type { Bauten } from './bauten';
 import { schriftplaetze } from './grenzen';
 import type { Kamera, Punkt } from './kamera';
@@ -9,6 +9,16 @@ import { zeichneWare } from './warenbilder';
 interface Gewinn { x: number; y: number; /** Zeile, wenn an einem Ort mehrere zugleich aufsteigen */ zeile: number; ware: Ware; menge: number; alter: number }
 /** Rechteck auf dem Bildschirm, x und y sind die Mitte */
 export interface Kasten { x: number; y: number; w: number; h: number }
+/** Ein gezeichnetes Schild, das auf Klicks hört: eine Stadt mit ihrem Feld oder ein Bezirk mit seiner Nummer */
+export type Schild = Kasten & ({ art: 'stadt'; feld: number } | { art: 'bezirk'; nr: number });
+/** Was gerade zu sehen sein soll */
+export interface Sicht {
+  auswahl: number; sekunden: number; stimmung: boolean;
+  /** Beim Bauen treten die Ortsschilder zurück, und der empfohlene Platz bleibt ganz frei. */
+  baut: boolean; empfohlen: number;
+  /** Flächen, die von Fenstern der Oberfläche verdeckt sind */
+  verdeckt: readonly Kasten[];
+}
 const SCHRIFT = 'Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif', DUNKEL = 'rgba(16, 25, 24, 0.9)';
 
 const ueberdeckt = (a: Kasten, b: Kasten): number => Math.max(0, Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2)) * Math.max(0, Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2));
@@ -55,12 +65,18 @@ export class Schilder {
   /** Welche Seite der Stadt das Schild zuletzt hatte. So springt es beim Schieben der Karte nicht hin und her. */
   private readonly wahl = new Map<string, number>();
   private wahlBei = 0;
+  /** Was im letzten Bild zu sehen war, für Klicks */
+  private schilder: Schild[] = [];
 
   constructor(private readonly leinwand: HTMLCanvasElement, private readonly kamera: Kamera, private readonly bauten: Bauten, private readonly leben: Leben) {
     this.c = leinwand.getContext('2d')!;
   }
 
-  zeichne(lage: Uebersicht, karte: Karte, hoehen: (g: GebaeudeAnsicht) => number, auswahl: number, sekunden: number, stimmung: boolean): void {
+  /** Das Schild an dieser Stelle oder null */
+  unter(sx: number, sy: number): Schild | null { return this.schilder.find(s => Math.abs(sx - s.x) <= s.w / 2 && Math.abs(sy - s.y) <= s.h / 2) ?? null; }
+
+  zeichne(lage: Uebersicht, karte: Karte, hoehen: (g: GebaeudeAnsicht) => number, { auswahl, sekunden, stimmung, baut, empfohlen, verdeckt }: Sicht): void {
+    this.schilder = [];
     const { c, kamera: k, leinwand: l } = this, dichte = Math.min(2, window.devicePixelRatio || 1);
     if (l.width !== Math.round(k.breite * dichte) || l.height !== Math.round(k.hoehe * dichte)) { l.width = Math.round(k.breite * dichte); l.height = Math.round(k.hoehe * dichte); }
     c.setTransform(dichte, 0, 0, dichte, 0, 0);
@@ -80,7 +96,8 @@ export class Schilder {
       if (!p.vorn || p.x < -60 || p.y < -60 || p.x > k.breite + 60 || p.y > k.hoehe + 60) continue;
       if (g.bau && !stimmung) { if (mass > 13) this.baustelle(p.x, p.y, g.bau.material, g.bau.fortschritt, mass > 24 ? gr : 0.5); }
       else if (g.lage.art === 'problem') hinweise.push({ x: p.x, y: p.y - 8, ware: g.lage.fehlt ?? null });
-      if (g.nr === auswahl) gewaehlt = () => this.name(p.x, p.y - (g.bau ? 26 : g.lage.art === 'problem' ? 34 : 8) * gr, g.name);
+      // Städte tragen ihren Namen schon auf dem Ortsschild.
+      if (g.nr === auswahl && !karte.staedte.some(s => Math.hypot(s.x - g.x, s.y - g.y) < 1)) gewaehlt = () => this.name(p.x, p.y - (g.bau ? 26 : g.lage.art === 'problem' ? 34 : 8) * gr, g.name);
     }
     // Weit weg rücken gleiche Hinweise zusammen, bleiben aber so groß, dass man das Zeichen erkennt.
     const r = Math.max(10.5, 13 * gr);
@@ -92,8 +109,13 @@ export class Schilder {
       if (Math.abs(Math.log(mass / (this.wahlBei || 1))) > 0.2) { this.wahl.clear(); this.wahlBei = mass; }
       // Kein Schild darf eine andere Stadt verdecken, sonst hält man es für ihren Namen.
       for (const s of karte.staedte) { const p = k.aufSchirm(s.x, this.leben.hoehe(s.x, s.y) + 0.3, s.y); belegt.push({ x: p.x, y: p.y, w: mass * 0.9, h: mass * 0.8 }); }
+      if (baut && empfohlen >= 0) { const n = karte.breite, x = empfohlen % n, y = Math.floor(empfohlen / n), p = k.aufSchirm(x, this.leben.hoehe(x, y), y); belegt.push({ x: p.x, y: p.y - 14, w: Math.max(40, mass * 1.3), h: Math.max(60, mass * 1.3) }); }
+      // In der Stimmungsebene zählen die Bezirke. Ihre Schilder suchen zuerst einen Platz, und keins steckt hinter einem Fenster.
+      if (stimmung) this.bezirke(lage, karte, true, belegt, verdeckt);
+      c.globalAlpha = baut ? 0.5 : 1;
       this.staedte(karte, mass, belegt);
-      if (stimmung || k.weite > 0.6) this.bezirke(lage, karte, stimmung, belegt);
+      c.globalAlpha = 1;
+      if (!stimmung && k.weite > 0.6) this.bezirke(lage, karte, false, belegt, verdeckt);
     }
     gewaehlt?.();
     this.sammle(lage);
@@ -118,6 +140,7 @@ export class Schilder {
       const { kasten: q, wahl } = freierPlatz(w + 4, h + 4, eigen.length ? eigen : orte, belegt, this.wahl.get(s.name));
       this.wahl.set(s.name, wahl);
       belegt.push(q);
+      this.schilder.push({ ...q, art: 'stadt', feld: s.feld });
       const x = q.x - w / 2, y = q.y - h / 2;
       c.fillStyle = 'rgba(16, 25, 24, 0.4)'; c.beginPath(); c.roundRect(x - 1, y + 1.5, w + 2, h + 1, 4); c.fill();
       c.fillStyle = '#e9c65a'; c.beginPath(); c.roundRect(x, y, w, h, 3.5); c.fill();
@@ -128,22 +151,24 @@ export class Schilder {
   }
 
   /** Weit weg die Namen der Bezirke, in der Stimmungsebene dazu Gesicht und Prozent */
-  private bezirke(lage: Uebersicht, karte: Karte, stimmung: boolean, belegt: Kasten[]): void {
+  private bezirke(lage: Uebersicht, karte: Karte, stimmung: boolean, belegt: Kasten[], verdeckt: readonly Kasten[]): void {
     const { c, kamera: k } = this;
     if (this.plaetze?.fuer !== karte.gelaende) this.plaetze = { fuer: karte.gelaende, orte: schriftplaetze(karte) };
     const sicht = stimmung ? 1 : Math.min(1, (k.weite - 0.6) * 8);
     c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const voll = [...belegt, ...verdeckt], nimm = (q: Kasten) => { voll.push(q); belegt.push(q); };
     lage.staat.bezirke.forEach((b, i) => {
       const wege = (this.plaetze!.orte[i] ?? []).map(m => k.aufSchirm(m.x, this.leben.hoehe(m.x, m.y), m.y)).filter(p => p.vorn && p.x > 50 && p.y > 30 && p.x < k.breite - 50 && p.y < k.hoehe - 30);
       if (!wege.length) return;
       c.save();
       c.globalAlpha = sicht;
       if (stimmung) {
-        const zahl = `${Math.round(b.zustimmung)} %`;
+        const zahl = `${ganzeProzent(b.zustimmung)} %`;
         c.font = `700 15px ${SCHRIFT}`; const wn = c.measureText(b.name).width;
-        c.font = `700 19px ${SCHRIFT}`; const wz = c.measureText(zahl).width, w = Math.max(wn, wz + 30) + 22, q = freierPlatz(w, 50, wege, belegt, this.wahl.get(b.name));
+        c.font = `700 19px ${SCHRIFT}`; const wz = c.measureText(zahl).width, w = Math.max(wn, wz + 30) + 22, q = freierPlatz(w, 50, wege, voll, this.wahl.get(b.name));
         this.wahl.set(b.name, q.wahl);
-        belegt.push(q.kasten);
+        nimm(q.kasten);
+        this.schilder.push({ ...q.kasten, art: 'bezirk', nr: i });
         c.fillStyle = DUNKEL; c.beginPath(); c.roundRect(q.kasten.x - w / 2, q.kasten.y - 25, w, 50, 7); c.fill();
         c.strokeStyle = launenfarbe(b.zustimmung); c.lineWidth = 2.5; c.stroke();
         c.textAlign = 'center'; c.fillStyle = '#f0ead9'; c.font = `700 15px ${SCHRIFT}`; c.fillText(b.name, q.kasten.x, q.kasten.y - 11);
@@ -151,9 +176,9 @@ export class Schilder {
         c.translate(q.kasten.x - wz / 2 - 3, q.kasten.y + 10); zeichneGesicht(c, laune(b.zustimmung), 9.5, launenfarbe(b.zustimmung));
       } else {
         c.font = `600 14px ${SCHRIFT}`; c.textAlign = 'center';
-        const text = b.name.toUpperCase().split('').join('\u2009'), w = c.measureText(text).width + 8, q = freierPlatz(w, 18, wege, belegt, this.wahl.get(b.name));
+        const text = b.name.toUpperCase().split('').join('\u2009'), w = c.measureText(text).width + 8, q = freierPlatz(w, 18, wege, voll, this.wahl.get(b.name));
         this.wahl.set(b.name, q.wahl);
-        belegt.push(q.kasten);
+        nimm(q.kasten);
         c.lineWidth = 4; c.strokeStyle = 'rgba(28, 34, 26, 0.72)'; c.strokeText(text, q.kasten.x, q.kasten.y); c.fillStyle = '#f6efdc'; c.fillText(text, q.kasten.x, q.kasten.y);
       }
       c.restore();
@@ -162,9 +187,9 @@ export class Schilder {
 
   /* ---------- Zeichen ---------- */
 
-  /** Pfeil über dem empfohlenen Bauplatz. Er bleibt auch über dichtem Wald sichtbar. */
+  /** Pfeil auf den empfohlenen Bauplatz. Seine Spitze steht auf der Feldmitte, denn genau dorthin klickt man. */
   hierhin(x: number, y: number, uhr: number): void {
-    const p = this.kamera.aufSchirm(x, this.leben.hoehe(x, y) + 0.9, y), c = this.c;
+    const p = this.kamera.aufSchirm(x, this.leben.hoehe(x, y), y), c = this.c;
     if (!p.vorn) return;
     c.save();
     c.translate(p.x, p.y - 4 - 4 * Math.sin(uhr * 4));

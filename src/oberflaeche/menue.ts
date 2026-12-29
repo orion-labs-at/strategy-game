@@ -1,6 +1,6 @@
 import { echte, el } from './dom';
 import type { Einstellungen } from './einstellungen';
-import { eintrag, neuesterPlatz, PLAETZE, speichere, type Platz } from './speicher';
+import { eintrag, freierEigener, hebeAuf, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Platz } from './speicher';
 import { zufaelligerStartwert, type Leitstand } from './leitstand';
 import { Staatseditor } from './staatseditor';
 
@@ -82,11 +82,11 @@ export class Menue {
   /* ---------- Hauptseiten ---------- */
 
   private startseite(): (Node | null)[] {
-    const neuester = neuesterPlatz(), e = neuester && eintrag(neuester), staende = PLAETZE.filter(p => eintrag(p));
+    const neuester = neuesterPlatz(), e = neuester && eintrag(neuester), staende = PLAETZE.filter(p => platzzustand(p) !== 'leer'), sicher = this.frage === 'neu';
     return [
       el('header', {}, el('p', { class: 'aktenzeichen' }, 'Akte 1950'), el('h1', {}, 'Eiserne Jahre')),
       e ? el('button', { class: 'taste gross haupt', onclick: () => this.lade(neuester!) }, 'Weiterspielen', el('small', {}, `${e.staat ? `${e.staat}, ` : ''}${e.spieldatum}`)) : null,
-      el('button', { class: `taste gross auftrag${e ? '' : ' haupt'}`, onclick: () => this.beginne() }, 'Westdeutschland 1950', el('small', {}, 'Die Städte liegen in Trümmern, viele Menschen haben keine Wohnung. In zweieinhalb Jahren wird gewählt.')),
+      el('button', { class: `taste gross auftrag${e ? '' : ' haupt'}${sicher ? ' gefahr' : ''}`, onclick: () => this.beginne() }, sicher ? 'Trotzdem neu anfangen?' : 'Westdeutschland 1950', el('small', {}, sicher ? 'Alle drei Plätze sind belegt. Die neue Partie überschreibt mit der Zeit deinen automatischen Stand.' : 'Die Städte liegen in Trümmern, viele Menschen haben keine Wohnung. In zweieinhalb Jahren wird gewählt.')),
       staende.length ? el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...staende.map(p => this.platz(p)))) : null,
       this.hinweis,
       el('footer', {}, el('button', { class: 'verweis', onclick: () => this.geh('einstellungen') }, 'Einstellungen'), el('button', { class: 'verweis', onclick: () => this.geh('steuerung') }, 'Steuerung'), el('button', { class: 'verweis', onclick: () => this.geh('europa') }, 'Testlauf Europa mit acht Staaten')),
@@ -102,20 +102,21 @@ export class Menue {
           el('button', { class: 'taste gross haupt', onclick: () => this.schliesse() }, 'Zurück ins Spiel'),
           el('button', { class: 'taste gross', onclick: () => this.geh('einstellungen') }, 'Einstellungen'),
           el('button', { class: 'taste gross', onclick: () => this.geh('steuerung') }, 'Steuerung'),
-          el('button', { class: `taste gross${sicher ? ' gefahr' : ''}`, onclick: () => { if (!imLand) this.geh('europa'); else if (sicher) this.beginne(); else { this.frage = 'neu'; this.male(); } } }, sicher ? 'Wirklich neu anfangen?' : 'Neue Partie', sicher ? el('small', {}, 'Die laufende Partie endet damit.') : null),
+          el('button', { class: `taste gross${sicher ? ' gefahr' : ''}`, onclick: () => { if (!imLand) this.geh('europa'); else if (sicher) this.beginne(); else { this.frage = 'neu'; this.male(); } } }, sicher ? 'Wirklich neu anfangen?' : 'Neue Partie', sicher ? el('small', {}, this.verbleib()) : null),
           el('button', { class: 'taste gross', onclick: () => { this.geh('beenden'); } }, 'Spiel beenden', el('small', {}, 'Speichert und zeigt, was noch offen ist'))),
-        el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...PLAETZE.map(p => this.platz(p))), this.hinweis, el('p', { class: 'klein' }, `Startwert dieser Karte: ${lage.startwert}`))),
+        el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...PLAETZE.filter(p => p !== 'wahl' || platzzustand(p) !== 'leer').map(p => this.platz(p))), this.hinweis, el('p', { class: 'klein' }, `Startwert dieser Karte: ${lage.startwert}`))),
     ];
   }
 
   private platz(p: Platz): HTMLElement {
-    const e = eintrag(p), auto = p === 'auto', name = auto ? 'Automatisch' : `Platz ${p}`;
+    const zustand = platzzustand(p), e = eintrag(p), selbst = p === 'auto' || p === 'wahl', name = PLATZNAME[p], fragt = this.frage === `lade-${p}`;
     const wann = e && new Date(e.gespeichert).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     return el('li', {},
-      el('div', {}, el('strong', {}, name), el('span', {}, e ? `${e.staat ? `${e.staat}, ` : ''}${e.spieldatum}` : 'leer'), e ? el('small', {}, `gespeichert ${wann}`) : null),
+      el('div', {}, el('strong', {}, name), el('span', {}, e ? `${e.staat ? `${e.staat}, ` : ''}${e.spieldatum}` : zustand === 'kaputt' ? 'nicht lesbar' : 'leer'),
+        zustand === 'kaputt' ? el('small', { class: 'nein' }, 'Dieser Spielstand ist beschädigt.') : zustand === 'alt' ? el('small', { class: 'nein' }, 'Aus einer älteren Fassung des Spiels. Er lässt sich leider nicht mehr öffnen.') : fragt ? el('small', { class: 'nein' }, 'Die laufende Partie geht dabei verloren.') : e ? el('small', {}, `gespeichert ${wann}`) : null),
       el('div', { class: 'reihe' },
-        this.anlass === 'pause' && !auto && el('button', { class: 'taste', 'aria-label': `${name}: speichern`, onclick: () => this.speichere(p) }, this.frage === p ? 'Überschreiben?' : 'Speichern'),
-        e && el('button', { class: 'taste', 'aria-label': `${name}: laden`, onclick: () => this.lade(p) }, 'Laden')));
+        this.anlass === 'pause' && !selbst && el('button', { class: 'taste', 'aria-label': `${name}: speichern`, onclick: () => this.speichere(p) }, this.frage === p ? 'Überschreiben?' : 'Speichern'),
+        zustand === 'gut' && el('button', { class: `taste${fragt ? ' gefahr' : ''}`, 'data-merk': `lade-${p}`, 'aria-label': `${name}: ${fragt ? 'wirklich laden' : 'laden'}`, onclick: () => this.lade(p) }, fragt ? 'Wirklich laden?' : 'Laden')));
   }
 
   /* ---------- Unterseiten ---------- */
@@ -131,7 +132,7 @@ export class Menue {
       wahl('Tag und Nacht', 'Aus heißt: Es bleibt immer hell.', 'tagnacht', anAus),
       wahl('Schriftgröße', 'Gilt für alle Texte und Zahlen.', 'schrift', [[1, 'Normal'], [2, 'Größer'], [3, 'Groß']]),
       wahl('Staatssekretärin', 'Sie führt dich ein und rät dir danach.', 'berater', anAus),
-      this.anlass === 'pause' && leitstand.imLand && e.berater ? el('button', { class: 'verweis', onclick: () => { leitstand.berater.vonVorn(); this.hinweis.textContent = 'Die Einführung beginnt noch einmal von vorn.'; } }, 'Einführung noch einmal zeigen') : null,
+      this.anlass === 'pause' && leitstand.imLand ? el('button', { class: 'verweis', onclick: () => { leitstand.stelleEin({ berater: true }); leitstand.berater.vonVorn(); this.male(); this.hinweis.textContent = 'Die Einführung beginnt noch einmal von vorn.'; } }, 'Einführung noch einmal zeigen') : null,
       this.hinweis,
       el('p', { class: 'klein' }, 'Die Einstellungen merkt sich dieser Browser.'),
     ];
@@ -144,7 +145,7 @@ export class Menue {
 
   /** Speichert und nennt, was beim nächsten Mal wartet. Ein Fenster schließen kann nur der Spieler selbst. */
   private abschied(): (Node | null)[] {
-    const { leitstand } = this, fehler = speichere('auto', leitstand.spiel), faeden = leitstand.spiel.faeden();
+    const { leitstand } = this, fehler = leitstand.sichere(), faeden = leitstand.spiel.faeden();
     return [
       el('header', {}, el('h1', {}, 'Feierabend'), el('p', { class: 'unterzeile' }, `${leitstand.lage.staat.name}, ${leitstand.lage.zeit.datum}`)),
       el('p', { class: fehler ? 'nein' : '', role: 'status' }, fehler ?? 'Deine Partie ist gespeichert. Du kannst das Fenster jetzt schließen.'),
@@ -173,7 +174,16 @@ export class Menue {
 
   /* ---------- Tun ---------- */
 
+  /** Was beim Neuanfang mit der laufenden Partie geschieht */
+  private verbleib(): string {
+    const p = this.leitstand.lage.zeit.monat ? PLAETZE.slice(2).find(x => platzzustand(x) === 'leer') : null;
+    return p ? `Die laufende Partie kommt auf ${PLATZNAME[p]}.` : 'Die laufende Partie endet damit.';
+  }
+
   private beginne(): void {
+    if (this.anlass === 'pause' && this.leitstand.lage.zeit.monat) this.leitstand.sichere();
+    if (this.anlass === 'start' && this.frage !== 'neu' && freierEigener() === 'voll') { this.frage = 'neu'; this.male(); return; }
+    hebeAuf();
     this.leitstand.neu(zufaelligerStartwert(), 'land');
     this.schliesse();
   }
@@ -182,6 +192,7 @@ export class Menue {
     const wert = Number(this.startwert.value.trim());
     if (!Number.isInteger(wert) || wert < 1) { this.hinweis.textContent = 'Der Startwert muss eine ganze Zahl ab 1 sein.'; return; }
     if (this.editor.problem) return;
+    hebeAuf();
     this.leitstand.neu(wert, 'europa', structuredClone(this.editor.profil));
     this.schliesse();
   }
@@ -191,10 +202,12 @@ export class Menue {
     this.frage = '';
     const fehler = speichere(p, this.leitstand.spiel);
     this.male();
-    this.hinweis.textContent = fehler ?? `Auf Platz ${p} gespeichert.`;
+    this.hinweis.textContent = fehler ?? `Auf ${PLATZNAME[p]} gespeichert.`;
   }
 
+  /** Aus einer laufenden Partie heraus fragt es nach, denn seit dem letzten Speichern kann viel geschehen sein. */
   private lade(p: Platz): void {
+    if (this.anlass === 'pause' && this.leitstand.lage.zeit.monat && this.frage !== `lade-${p}`) { this.frage = `lade-${p}`; this.hinweis.textContent = ''; this.male(); this.dialog.querySelector<HTMLElement>(`[data-merk="lade-${p}"]`)?.focus(); return; }
     const fehler = this.leitstand.ladePlatz(p);
     if (fehler) { this.hinweis.textContent = fehler; return; }
     this.schliesse();

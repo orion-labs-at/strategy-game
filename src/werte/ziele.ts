@@ -28,7 +28,7 @@ export const ZIELE = {
 export type Zielart = keyof typeof ZIELE;
 export const ZIELLISTE = Object.keys(ZIELE) as Zielart[];
 export const zielwerte = (z: Zielart): Zielwerte => ZIELE[z];
-export const ZIELREGEL = { ab: 6, /** In `land` steht die erste Frage schon früh an. */ abLand: 2, pause: 3, auswahl: 3, stimmung: 6, verfehlt: { ansehen: -4, stimmung: -3 } };
+export const ZIELREGEL = { ab: 6, /** In `land` steht die erste Frage schon früh an. */ abLand: 2, pause: 3, auswahl: 3, /** Bleibt bis zur Wahl weniger als dieser Teil der Frist, steht das Ziel nicht mehr zur Wahl. */ mindestfrist: 0.6, stimmung: 6, verfehlt: { ansehen: -4, stimmung: -3 } };
 
 /** Aus diesen Teilen ergibt sich der Platz in der Rangliste. */
 export const RANGLISTE = { jeStufe: 4, jeEinwohner: 0.15, ansehen: 1, wechselMelden: 3 };

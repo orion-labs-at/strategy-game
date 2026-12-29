@@ -1,4 +1,4 @@
-import { GELAENDE, ROHSTOFF, type GebaeudeTyp, type Karte, type Uebersicht } from '../schnittstelle';
+import { ganzeProzent, GELAENDE, ROHSTOFF, type GebaeudeTyp, type Karte, type Uebersicht } from '../schnittstelle';
 import { aeussere, AUSLAND, gebieteVon, innere, MEER, schriftplaetze, zieheLinien, zieheUmriss, type Gebiete } from './grenzen';
 import type { Kamera, Punkt } from './kamera';
 import { freierPlatz, type Kasten } from './schilder';
@@ -30,6 +30,9 @@ export class Lagekarte {
   private stauch = 0.62;
 
   constructor(readonly leinwand: HTMLCanvasElement, private readonly kamera: Kamera) { this.c = leinwand.getContext('2d')!; }
+
+  /** Neue oder geladene Partie: Zwei Stände können denselben Kartenstand tragen und doch verschiedene Wege haben. */
+  vergiss(): void { this.stand = ''; }
 
   private male(karte: Karte, lage: Uebersicht, p: number, stimmung: boolean): void {
     const n = karte.breite, l = this.papier, { nr: staat, farbe, bezirke } = lage.staat, land = karte.staedte.length > 0;
@@ -98,7 +101,7 @@ export class Lagekarte {
     const w = gross ? window.innerWidth : 196, h = gross ? window.innerHeight : 140, n = karte.breite;
     this.stauch = land ? 0.86 : 0.62;
     if (l.width !== Math.round(w * dichte) || l.height !== Math.round(h * dichte)) { l.width = Math.round(w * dichte); l.height = Math.round(h * dichte); l.style.width = `${w}px`; l.style.height = `${h}px`; }
-    const stand = `${lage.startwert}:${karte.stand}:${gross}:${stimmung ? lage.staat.bezirke.map(b => Math.round(b.zustimmung)).join() : ''}`;
+    const stand = `${lage.startwert}:${karte.stand}:${gross}:${stimmung ? lage.staat.bezirke.map(b => ganzeProzent(b.zustimmung)).join() : ''}`;
     if (stand !== this.stand) { this.stand = stand; this.male(karte, lage, gross ? 16 : 6, stimmung); }
     c.setTransform(dichte, 0, 0, dichte, 0, 0);
     c.fillStyle = gross ? 'rgba(20, 31, 31, 0.97)' : '#1c2b2a';
@@ -159,7 +162,7 @@ export class Lagekarte {
         c.lineWidth = 3.5; c.strokeStyle = 'rgba(240, 232, 205, 0.75)'; c.strokeText(text, q.x, q.y); c.fillStyle = '#6a4630'; c.fillText(text, q.x, q.y);
         return;
       }
-      const text = `${Math.round(b.zustimmung)} %`;
+      const text = `${ganzeProzent(b.zustimmung)} %`;
       c.font = `700 15px ${SCHRIFT}`; const wn = c.measureText(b.name).width;
       c.font = `700 19px ${SCHRIFT}`; const wz = c.measureText(text).width, bb = Math.max(wn, wz + 30) + 20, q = freierPlatz(bb, 50, wege, belegt).kasten;
       belegt.push(q);

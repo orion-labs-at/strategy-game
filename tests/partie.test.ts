@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { alsText, ausText, fuehreAus, neuePartie, schritt } from '../src/logik';
-import { testspieler } from './hilfen';
+import { immerWeiter, testspieler } from './hilfen';
 
 describe('Wiederholbarkeit', () => {
   it('gleicher Startwert ergibt die gleiche Karte, anderer eine andere', () => {
@@ -12,10 +12,9 @@ describe('Wiederholbarkeit', () => {
   it('gleicher Startwert und gleiche Aktionen ergeben die gleiche Partie', () => {
     const { p, protokoll } = testspieler(11, 40);
     const q = neuePartie(11);
-    q.frei = true;
     while (q.takt < p.takt) {
       for (const [takt, aktion] of protokoll) if (takt === q.takt) expect(fuehreAus(q, 0, aktion).ok).toBe(true);
-      schritt(q);
+      immerWeiter(q);
     }
     expect(protokoll.length).toBeGreaterThan(5);
     expect(alsText(q)).toBe(alsText(p));
@@ -53,7 +52,7 @@ describe('Trennung von Logik und Darstellung', () => {
 });
 
 describe('Durchlauf mit Testspieler', () => {
-  it('erreicht auf 20 Karten die ganze Warenkette bis zu den Gütern', { timeout: 30_000 }, () => {
+  it('erreicht auf 20 Karten die ganze Warenkette bis zu den Gütern', () => {
     for (let s = 1; s <= 20; s++) {
       const { p, gueterAb } = testspieler(s * 101, 90);
       expect(gueterAb, `Startwert ${s * 101}`).toBeGreaterThan(0);

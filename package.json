@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "npm run typen && vite build",
     "preview": "vite preview",
-    "typen": "tsc -p tsconfig.logik.json && tsc -p tsconfig.json",
+    "typen": "tsc -p tsconfig.logik.json && tsc -p tsconfig.json && tsc -p tsconfig.tests.json",
     "test": "vitest run",
     "pruefen": "npm run typen && npm test"
   },

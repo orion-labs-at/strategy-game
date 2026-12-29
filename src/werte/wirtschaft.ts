@@ -50,13 +50,16 @@ export const VOLK = {
 /**
  * Abweichungen in `land`. Zehn Städte haben viel mehr Menschen als eine Hauptstadt mit drei Höfen.
  * Damit nicht das halbe Land ohne Arbeit ist und das Geld knapp bleibt, arbeiten dort weniger Menschen, und die Verwaltung kostet mehr.
+ * Gesetze kosten je Kopf nur `gesetze` mal so viel. Sonst frisst ein einziges Gesetz den ganzen Überschuss, und regieren lohnt sich nicht.
  */
-export const VOLK_LAND = { arbeitsfaehig: 0.3, unterhaltEinwohner: 0.14 };
+export const VOLK_LAND = { arbeitsfaehig: 0.3, unterhaltEinwohner: 0.14, gesetze: 0.5 };
+/** Hunger und Kälte, von 0 bis 1: So viel davon vergeht in einem guten Monat. In `europa` wächst die Not Monat für Monat, je nach fehlendem Anteil. */
+export const NOT = { erholt: 0.34, jeMangel: 0.4, sockel: 0.1 };
 /** Hunger und Kälte in `land`: 0 bis 1, je nachdem, wie viel fehlt, und höchstens so viel mehr je Monat */
 export const NOT_LAND = { sockel: 0.05, jeMangel: 0.55, imMonat: 0.1 };
 
-/** Monate, in denen geheizt wird: November bis Februar. Ab September warnt eine Meldung, wenn die Kohle nicht reicht. */
-export const WINTER = { monate: [10, 11, 0, 1] as readonly number[], warnungAb: 8 };
+/** Monate, in denen geheizt wird: November bis Februar */
+export const WINTER = { monate: [10, 11, 0, 1] as readonly number[] };
 
 /** Je weiter der Weg zur Arbeit, desto weniger wird geschafft. Gezählt wird bis zum nächsten bewohnten Haus. */
 export const ARBEITSWEG = { voll: 4, jeFeld: 0.1, mindestens: 0.5 };
@@ -87,6 +90,10 @@ export const HAUSHALT = {
   /** Unterhalt je Einwohner und je Gebäude */
   unterhaltEinwohner: 0.05,
   unterhaltGebaeude: 0.25,
+  /** Kommt von den Gesetzen weniger als dieser Anteil an, steht es in den Meldungen. */
+  gesetzeKnapp: 0.9,
+  /** So viele Monate vorher warnt eine Meldung vor der leeren Kasse */
+  warnungAb: 2,
 };
 
 /**
@@ -98,8 +105,8 @@ export const NOTHILFE = {
   holzUnter: 6, holz: 1, geldUnter: 12, geld: 1,
   /** In `land` ist alles größer. Dort kommt bei Hunger auch eine Spende. */
   land: { holz: 4, geld: 10, nahrung: 14 },
-  /** Vertrauen je Monat mit Hilfe, und so viele Monate schweigt die Meldung danach */
-  stimmung: -0.4, pause: 4,
+  /** Vertrauen je Monat mit Hilfe, und so viele Monate schweigt die Meldung danach. Der Notgroschen kostet mit jedem Monat in Folge mehr, bis zum Sechsfachen. */
+  stimmung: -0.4, pause: 4, hoechstens: 6,
   absender: {
     holz: { von: 'Gemeindehilfe', text: 'Die Dörfer sammeln Bauholz für dich, weil dein Lager leer ist.' },
     geld: { von: 'Notgroschen', text: 'Der Aufbaubund legt zusammen, weil die Staatskasse leer ist.' },
@@ -108,7 +115,12 @@ export const NOTHILFE = {
 } as const;
 export type Hilfsart = keyof typeof NOTHILFE.absender;
 
+/** Eindruck, den ein neues Haus oder ein geräumtes Feld im Bezirk macht. Neue Wohnungen machen am meisten Mut. */
+export const AUFBAU = { wohnhaus: 1.5, sonst: 1 };
+
 export const ABRISS = {
   /** Anteil der Kosten, der bei einem Abriss zurückkommt */
   erstattung: 0.5,
 };
+/** So viele Monate soll ein Vorrat reichen, wenn er fehlenden Nachschub ersetzt */
+export const VORRAT_STRECKT = 6;

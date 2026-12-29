@@ -110,6 +110,7 @@ function bevoelkere(p: Partie, s: Staat): void {
   bezirkslage(p, s.nr).forEach((l, i) => { s.bezirke[i].einwohner = l.wohnraum; });
   zaehleVolk(s);
   fasseZusammen(s);
+  for (const b of s.bezirke) b.vormonat = b.zustimmung;
   s.politik.verlauf = [s.politik.zustimmung];
 }
 
@@ -126,5 +127,21 @@ function wirfAn(p: Partie, g: Gebaeude): void {
   g.traeger = t.nr;
 }
 
-/** Entfernung zur nächsten Stadt, für Namen in Texten */
-export const stadtBei = (feld: number): string => STAEDTE.reduce((a, b) => abstand(b.feld, feld) < abstand(a.feld, feld) ? b : a).name;
+/** Die nächste Stadt im selben Bezirk. So zählt ein Trümmerfeld immer zu derselben Stadt, in Texten wie beim Räumen. */
+export function stadtBei(p: Partie, feld: number): string {
+  const hier = STAEDTE.filter(x => p.bezirk[x.feld] === p.bezirk[feld]);
+  return (hier.length ? hier : STAEDTE).reduce((a, b) => abstand(b.feld, feld) < abstand(a.feld, feld) ? b : a).name;
+}
+
+export interface Stadtlage { name: string; feld: number; bezirk: number; /** Trümmerfelder am ersten Tag und heute */ damals: number; ruinen: number; haeuser: number; /** Siedlungshäuser und besser */ besser: number }
+/** Wie weit der Wiederaufbau in jeder Stadt ist */
+export function stadtlagen(p: Partie, staat: number): Stadtlage[] {
+  if (p.umfang !== 'land') return [];
+  const liste = STAEDTE.map((x, i): Stadtlage => ({ name: x.name, feld: x.feld, bezirk: p.bezirk[x.feld], damals: p.anfang.ruinen[i] ?? 0, ruinen: 0, haeuser: 0, besser: 0 }));
+  for (const g of Object.values(p.gebaeude)) {
+    if (g.staat !== staat || g.bau || g.typ !== 'ruine' && g.typ !== 'wohnhaus') continue;
+    const x = liste.find(y => y.name === stadtBei(p, g.feld))!;
+    if (g.typ === 'ruine') x.ruinen++; else { x.haeuser++; if ((g.stufe ?? 1) > 1) x.besser++; }
+  }
+  return liste;
+}

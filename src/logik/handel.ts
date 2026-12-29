@@ -27,8 +27,9 @@ export const ausgangswert = (p: Partie, a: number, b: number): number => BEZIEHU
 
 /* ---------- Regeln ---------- */
 
-export function setzeRegel(s: Staat, ware: Ware, regel: Handelsregel | null): Ergebnis {
+export function setzeRegel(p: Partie, s: Staat, ware: Ware, regel: Handelsregel | null): Ergebnis {
   if (!WAREN[ware]) return { ok: false, grund: 'Diese Ware gibt es nicht.' };
+  if (s.regeln[ware]?.art !== regel?.art) s.regelSeit[ware] = monat(p);
   if (!regel) { delete s.regeln[ware]; return { ok: true }; }
   if ((regel.art !== 'kaufen' && regel.art !== 'verkaufen') || !Number.isFinite(regel.schwelle) || !Number.isFinite(regel.preis)) return { ok: false, grund: 'Diese Regel ist ungültig.' };
   s.regeln[ware] = { art: regel.art, schwelle: Math.round(klemme(regel.schwelle, 0, MARKT.schwelleHoechstens)), preis: klemme(regel.preis, 0.3, MARKT.hoechst * 1.5) };
@@ -220,6 +221,6 @@ export function weltlageMonat(p: Partie): void {
   const nr = Math.floor(zufall(p) * WELTLAGEN.length), w = WELTLAGEN[nr];
   p.weltlage = { nr, bis: m + w.monate };
   p.weltlageAb = m + w.monate + WELTLAGE_REGEL.von + Math.floor(zufall(p) * (WELTLAGE_REGEL.bis - WELTLAGE_REGEL.von));
-  for (const s of weltstaaten(p)) melde(p, s.nr, w.text, 'warnung');
+  for (const s of weltstaaten(p)) melde(p, s.nr, `Weltmarkt: ${w.text}`, w.faktor > 1 ? 'warnung' : 'info');
 }
 

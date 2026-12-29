@@ -19,5 +19,3 @@ export function ton(hex: string, anteil: number): string {
   }
   return wert;
 }
-
-export const durchsichtig = (hex: string, alpha: number): string => `rgba(${rgb(hex).join(',')},${alpha})`;

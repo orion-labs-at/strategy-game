@@ -1,8 +1,9 @@
+import { ANTWORTWERT as A } from '../werte/bots';
 import { EREIGNISLISTE, EREIGNISREGEL as R, ereigniswerte, type Ereignisart, type Folgen, type Lagewert, type Wahl } from '../werte/ereignisse';
 import { FIGURENLISTE, figurwerte, type Figur } from '../werte/figuren';
 import { GRUPPENLISTE } from '../werte/politik';
 import { GRUNDPREIS } from '../werte/handel';
-import { fuelle, imBezirk } from '../werte/themen';
+import { aktengrund, bezirksworte, fuelle, satz, zitat } from '../werte/themen';
 import type { Mengen, Ware } from '../werte/waren';
 import { REGIONEN } from '../werte/welt';
 import { notiere } from './chronik';
@@ -13,6 +14,7 @@ import { lagewerte, ortsbezirk } from './lagewerte';
 import { melde } from './meldungen';
 import { druckeEntscheidung } from './presse';
 import { fehltDafuer, regionenVon } from './regionen';
+import { raeumeBezirk } from './bauen';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
 import type { Erlebnis, Ergebnis, Partie, Staat, Vorfall } from './typen';
@@ -37,7 +39,7 @@ const eintraegeVon = (x: Partial<Record<Lagewert, number>>): [Lagewert, number][
 /** Kann dieses Ereignis im Monat `da` passieren? */
 function passt(p: Partie, art: Ereignisart, da: number): boolean {
   const w = ereigniswerte(art);
-  return w.umfang === p.umfang && da >= (w.ab ?? 0) && (!w.monate || w.monate.includes(da % 12));
+  return w.umfang === p.umfang && da >= (w.ab ?? 0) + (w.streut ? Math.floor(wuerfel(p.startwert, EREIGNISLISTE.indexOf(art), 17) * (w.streut + 1)) : 0) && (!w.monate || w.monate.includes(da % 12));
 }
 
 /** Eine Zeile am Kopf des Briefs: Stadt im Bezirk, in `europa` eine echte Region des Landes */
@@ -56,8 +58,7 @@ export function stadtIn(p: Partie, bezirk: number, wurf: number): string {
 
 /** Texte mit Ort und Stadt gefüllt */
 export function vorfalltext(p: Partie, s: Staat, v: Vorfall, text: string): string {
-  const name = s.bezirke[v.bezirk]?.name;
-  return fuelle(text, { bezirk: name ?? 'Das Land', im: name ? imBezirk(name) : 'im ganzen Land', stadt: p.umfang === 'land' ? stadtIn(p, v.bezirk, EREIGNISLISTE.indexOf(v.art)) : v.ort });
+  return fuelle(text, { ...bezirksworte(s.bezirke[v.bezirk]?.name), stadt: p.umfang === 'land' ? stadtIn(p, v.bezirk, EREIGNISLISTE.indexOf(v.art)) : v.ort });
 }
 
 /* ---------- Antworten ---------- */
@@ -73,16 +74,17 @@ export function wahlProblem(s: Staat, wahl: Wahl): string | null {
 }
 
 function wirke(p: Partie, s: Staat, f: Folgen, titel: string, bezirk: number): void {
-  const m = monat(p);
+  const m = monat(p), grund = aktengrund(titel);
   if (f.geld) gibAus(s, 'entscheidungen', -f.geld);
   for (const [w, n] of [...eintraege(f.vorrat ?? {}), ...eintraege(f.verlust ?? {}).map(([w, n]): [Ware, number] => [w, -n])]) {
     const um = Math.max(-s.vorrat[w], n);
     s.vorrat[w] += um;
-    if (um > 0) s.buch.zu[w] += um; else s.buch.ab[w] -= um;
+    if (um > 0) { s.buch.zu[w] += um; s.buch.fremd[w] += um; } else s.buch.ab[w] -= um;
   }
-  if (f.stimmung) stoss(s, titel, f.stimmung);
-  if (f.hier) stoss(s, titel, f.hier, bezirk < 0 ? undefined : [bezirk]);
+  if (f.stimmung) stoss(s, grund, f.stimmung, undefined, true);
+  if (f.hier) stoss(s, grund, f.hier, bezirk < 0 ? undefined : [bezirk], true);
   if (f.suchende) { const b = s.bezirke[Math.max(0, bezirk)]; b.suchende = Math.max(0, b.suchende + f.suchende); }
+  if (f.raeumt && bezirk >= 0) raeumeBezirk(p, s, bezirk, f.raeumt);
   s.ansehen += f.ansehen ?? 0;
   if (f.tempo) s.sonder.push({ mehr: f.tempo.mehr, bis: m + f.tempo.monate, text: titel });
   if (f.laufend) { const ab = m + (f.laufend.ab ?? 0); s.nachwirkung.push({ text: titel, ab, bis: ab + f.laufend.monate, geld: f.laufend.geld ?? 0, stimmung: { ...f.laufend.stimmung } }); }
@@ -109,8 +111,8 @@ function beende(p: Partie, s: Staat, nr: number): void {
     merkt.push({ art, wahl: nr, monat: monat(p) });
     if (merkt.length > R.gedaechtnis) merkt.shift();
   }
-  druckeEntscheidung(p, s, w.titel, wahl.name, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1);
-  notiere(p, s, `${w.titel}${/[?!]$/.test(w.titel) ? '' : '.'} Deine Antwort: „${wahl.name}“.`, 'entscheidung', bezirk);
+  druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst);
+  notiere(p, s, `${satz(w.titel)} Deine Antwort: ${zitat(wahl.name)}.`, 'entscheidung', bezirk);
 }
 
 /* ---------- Gedächtnis ---------- */
@@ -129,6 +131,12 @@ export const bekannte = (s: Staat): Figur[] => FIGURENLISTE.filter(f => s.gedaec
 
 /* ---------- Monatswechsel ---------- */
 
+/** Ist weg, was dieses Ereignis braucht? Nachgeschichten kommen trotzdem, ihre Ursache ist deine frühere Antwort. */
+function entwarnt(v: Vorfall, lage: Record<Lagewert, number>): boolean {
+  const braucht = ereigniswerte(v.art).reift?.braucht;
+  return !!braucht && !!v.weil.length && eintraegeVon(braucht).some(([k, ab]) => lage[k] < ab);
+}
+
 /** Lässt alles reifen, kündigt das Nächste an, lässt es eintreten oder die Bedenkzeit ablaufen. */
 export function ereignisMonat(p: Partie, s: Staat): void {
   const m = monat(p), regel = R[p.umfang], lage = lagewerte(p, s);
@@ -143,15 +151,20 @@ export function ereignisMonat(p: Partie, s: Staat): void {
   }
   if (s.ereignis && m >= s.ereignis.bis) {
     const w = ereigniswerte(s.ereignis.art);
-    melde(p, s.nr, `${w.titel}: Du hast nicht entschieden. Es gilt „${w.wahlen[0].name}“.`, 'warnung');
+    melde(p, s.nr, `${satz(w.titel)} Du hast nicht entschieden. Es gilt ${zitat(w.wahlen[0].name)}.`, 'warnung');
     beende(p, s, 0);
+  }
+  if (s.naht && m >= s.naht.ab && entwarnt(s.naht, lage)) {
+    melde(p, s.nr, `Entwarnung: ${zitat(ereigniswerte(s.naht.art).titel)} bleibt dir erspart. Der Grund dafür ist verschwunden.`, 'gut');
+    s.naht = null;
+    s.ereignisAb = m + 1;
   }
   if (s.naht && m >= s.naht.ab && !s.ereignis) {
     const { ab: _, ...v } = s.naht;
     s.naht = null;
     s.ereignis = { ...v, bis: m + regel.bedenkzeit };
     s.ereignisAb = m + regel.von;
-    melde(p, s.nr, `${ereigniswerte(v.art).titel}. Deine Entscheidung ist gefragt.`, 'warnung');
+    melde(p, s.nr, `${satz(ereigniswerte(v.art).titel)} Deine Entscheidung ist gefragt.`, 'warnung');
   }
   if (!s.naht) kuendigeAn(p, s, lage);
 }
@@ -185,8 +198,8 @@ function sageAn(p: Partie, s: Staat, art: Ereignisart, vorlauf: number, bezirk: 
 
 /** Wie gut eine Wahl für einen Bot aussieht. Leere Kassen und schlechte Stimmung verschieben das Gewicht. */
 export function wahlwert(s: Staat, wahl: Wahl, reserve: number): number {
-  const f = wahl.folgen, knapp = s.geld < reserve * 20 ? 1.6 : 0.7, unmut = s.politik.zustimmung < 48 ? 5 : 2.4, l = f.laufend;
+  const f = wahl.folgen, knapp = s.geld < reserve * A.kasseLeerUnter ? A.geldKnapp : A.geldSonst, unmut = s.politik.zustimmung < A.unmutUnter ? A.laune : A.launeSonst, l = f.laufend;
   const laune = (x: Folgen['stimmung'], mal: number) => GRUPPENLISTE.reduce((n, g) => n + (x?.[g] ?? 0) * landesanteil(s, g), 0) * unmut * mal;
   return ((f.geld ?? 0) + (l?.geld ?? 0) * (l?.monate ?? 0)) * knapp / 10 + eintraege(f.vorrat ?? {}).reduce((n, [w, m]) => n + m * GRUNDPREIS[w] / 10, 0) - eintraege(f.verlust ?? {}).reduce((n, [w, m]) => n + m * GRUNDPREIS[w] / 10, 0)
-    + laune(f.stimmung, 1) + laune(f.hier, 1 / s.bezirke.length) + laune(l?.stimmung, 0.7) + (f.ansehen ?? 0) * 0.9 + (f.tempo ? f.tempo.mehr * f.tempo.monate * 9 : 0) + (f.beziehung ?? 0) * 0.5 - (f.suchende ?? 0) * 0.2;
+    + laune(f.stimmung, 1) + laune(f.hier, 1 / s.bezirke.length) + laune(l?.stimmung, A.aufDauer) + (f.ansehen ?? 0) * A.ansehen + (f.tempo ? f.tempo.mehr * f.tempo.monate * A.tempo : 0) + (f.beziehung ?? 0) * A.beziehung - (f.suchende ?? 0) * A.suchende;
 }

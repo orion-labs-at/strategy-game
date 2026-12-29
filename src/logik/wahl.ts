@@ -1,24 +1,23 @@
-import { BESUCH, GRUPPEN, GRUPPENLISTE, PARTEIEN, PARTEILISTE, STIMMUNG, WAHL, type Gruppe } from '../werte/politik';
-import { imBezirk } from '../werte/themen';
+import { BESUCH, GRUPPEN, GRUPPENLISTE, NEUANFANG, PARTEIEN, PARTEILISTE, STIMMUNG, STREIK, WAHL, type Gruppe } from '../werte/politik';
+import { imBezirk, inMonaten as in_ } from '../werte/themen';
 import { je, klemme } from './felder';
 import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { drucke } from './presse';
-import { fasseZusammen, landesanteil, stoss } from './stimmung';
+import { fasseZusammen, landesgruende, stoss } from './stimmung';
 import type { Ende, Ergebnis, Grund, Partie, Staat } from './typen';
 import { zufall } from './zufall';
 
-const in_ = (n: number): string => n === 1 ? 'in einem Monat' : `in ${n} Monaten`;
 const nein = (grund: string): Ergebnis => ({ ok: false, grund });
 
 /* ---------- Wahlkampf ---------- */
 
 export interface Umfrage { /** Monate bis zur Wahl */ in: number; anteil: number; noetig: number; bezirke: number[]; /** Nummer des Bezirks, in dem am wenigsten für dich stimmen */ schwach: number; /** Je Gruppe die zwei stärksten Gründe mit ihrer Wirkung in Punkten */ gruende: Record<Gruppe, Grund[]> }
-/** Umfrage je Bezirk. Es gibt sie nur im Wahlkampf, sonst null. */
+/** Umfrage je Bezirk. Es gibt sie nur im Wahlkampf, sonst null. Ohne Wahlen auch keine Umfragen. */
 export function umfrage(p: Partie, staat: number): Umfrage | null {
   const s = p.staaten[staat], rest = s.politik.wahl - monat(p), bezirke = s.bezirke.map(b => b.zustimmung);
-  return rest > WAHL.wahlkampf ? null : { in: Math.max(0, rest), anteil: s.politik.zustimmung, noetig: WAHL.noetig, bezirke, schwach: bezirke.indexOf(Math.min(...bezirke)), gruende: je(GRUPPENLISTE, g => s.politik.gruende[g].slice(0, WAHL.gruende)) };
+  return p.frei && s.nr === 0 || rest > WAHL.wahlkampf ? null : { in: Math.max(0, rest), anteil: s.politik.zustimmung, noetig: WAHL.noetig, bezirke, schwach: bezirke.indexOf(Math.min(...bezirke)), gruende: je(GRUPPENLISTE, g => s.politik.gruende[g].slice(0, WAHL.gruende)) };
 }
 
 /** Warum ein Besuch gerade nicht geht, oder null */
@@ -48,21 +47,29 @@ export function besuche(p: Partie, s: Staat, nr: number): Ergebnis {
 
 const komma = (n: number): string => n.toFixed(1).replace('.', ',');
 
-/** Was dem ganzen Volk am meisten schadet, das Schlimmste zuerst. Derselbe Grund zählt für alle Gruppen zusammen. */
-export function hauptgruende(s: Staat, wie_viele = 3): Grund[] {
-  const summe = new Map<string, number>();
-  for (const g of GRUPPENLISTE) for (const [text, wert] of s.politik.gruende[g]) if (wert < 0) summe.set(text, (summe.get(text) ?? 0) + wert * landesanteil(s, g));
-  return [...summe].sort((a, b) => a[1] - b[1]).slice(0, wie_viele);
+/** Was dem ganzen Volk am meisten schadet, das Schlimmste zuerst. Dieselben Zahlen wie in der Warum-Karte. */
+export const hauptgruende = (p: Partie, s: Staat, wie_viele = 3): Grund[] => landesgruende(p, s).gruende.filter(x => x.zahl < 0).slice(0, wie_viele).map((x): Grund => [x.text, x.zahl]);
+
+/** Ganze Prozent, die nie so tun, als wäre die Hälfte schon erreicht: 49,8 sind noch keine 50. */
+export const ganzeProzent = (n: number): number => n < WAHL.noetig ? Math.min(Math.round(n), WAHL.noetig - 1) : Math.round(n);
+
+/** Wo du für die nächste Wahl stehst. null, solange sie weit weg ist oder keine mehr kommt */
+export interface Wahlstand { in: number; heute: number; noetig: number; /** Punkte bis zur Hälfte, 0 = heute würde es reichen */ fehlt: number; text: string }
+export function wahlstand(p: Partie, s: Staat): Wahlstand | null {
+  const rest = s.politik.wahl - monat(p), heute = ganzeProzent(s.politik.zustimmung), fehlt = Math.max(0, WAHL.noetig - heute), mehr = heute - WAHL.noetig;
+  if (p.frei || rest > WAHL.rueckstandAb) return null;
+  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, text: fehlt ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : mehr ? `Heute würdest du gewinnen, mit ${mehr === 1 ? 'einem Punkt' : `${mehr} Punkten`} Vorsprung.` : 'Heute würdest du gerade so gewinnen.' };
 }
 
 export function waehle(p: Partie, s: Staat): void {
   const q = s.politik, m = monat(p), volk = s.bezirke.reduce((n, b) => n + b.einwohner, 0) || 1;
   const bezirke = s.bezirke.map(b => klemme(b.zustimmung + (zufall(p) - 0.5) * 2 * WAHL.streuung, 1, 99)), anteil = s.bezirke.reduce((n, b, i) => n + b.einwohner * bezirke[i], 0) / volk;
-  const gewonnen = anteil >= WAHL.noetig, stark = bezirke.indexOf(Math.max(...bezirke)), schwach = bezirke.indexOf(Math.min(...bezirke)), prozent = Math.round(anteil);
-  q.letzteWahl = { monat: m, anteil, bezirke, gewonnen };
+  const gewonnen = anteil >= WAHL.noetig, stark = bezirke.indexOf(Math.max(...bezirke)), schwach = bezirke.indexOf(Math.min(...bezirke)), prozent = ganzeProzent(anteil);
+  const { grundwert, gruende, unterwegs } = landesgruende(p, s), schlimm = gruende.find(x => x.zahl < 0);
+  q.letzteWahl = { monat: m, anteil, bezirke, gewonnen, rechnung: { grundwert, gruende: gruende.map((x): Grund => [x.text, x.zahl]), unterwegs, tag: anteil - q.zustimmung }, lehre: schlimm ? `Am teuersten war „${schlimm.text}“. ${schlimm.hilft}` : null };
   q.wahl = m + WAHL.alle;
   // Sitze: Der Aufbaubund folgt der Zustimmung, der Rest verteilt sich nach Größe und Unmut der Wähler.
-  const eigen = Math.round(klemme(36 + (anteil - 52) * 0.9, 12, 60)), andere = PARTEILISTE.filter(x => x !== 'volksbund');
+  const S = WAHL.sitze, eigen = Math.round(klemme(S.grund + (anteil - S.beiAnteil) * S.jePunkt, S.von, S.bis)), andere = PARTEILISTE.filter(x => x !== 'volksbund');
   const gewicht = andere.map(x => PARTEIEN[x].sitze * klemme(1.6 - q.stimmung[PARTEIEN[x].gruppe as Gruppe] / 85, 0.5, 1.6)), summe = gewicht.reduce((n, x) => n + x, 0);
   let rest = 100 - eigen;
   q.sitze.volksbund = eigen;
@@ -75,23 +82,49 @@ export function waehle(p: Partie, s: Staat): void {
   const mehr = s.bezirke.length > 1 ? ` Am stärksten warst du ${imBezirk(s.bezirke[stark].name)}, am schwächsten ${imBezirk(s.bezirke[schwach].name)}.` : '';
   melde(p, s.nr, `Wahl gewonnen mit ${komma(anteil)} %. Der Aufbaubund hat jetzt ${eigen} Sitze.${mehr}`, 'gut');
   drucke(p, s, 'wahlGewonnen', stark, { p: prozent });
-  stoss(s, 'Wahlsieg', 3);
+  stoss(s, 'Wahlsieg', WAHL.sieg);
+  // Mit dem neuen Auftrag fragt das Land bald nach dem Programm.
+  if (!s.ziel) s.zielAb = m + 1;
 }
 
 export function verliere(p: Partie, s: Staat, art: Ende['art'], text: string): void {
-  const gruende = hauptgruende(s), namen = gruende.map(([t]) => `„${t}“`), warum = namen.length ? ` Am meisten geschadet ${namen.length > 1 ? 'haben' : 'hat'} dir ${namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : namen[0]}.` : '';
+  const gruende = hauptgruende(p, s), namen = gruende.map(([t]) => `„${t}“`), warum = namen.length ? ` Am meisten geschadet ${namen.length > 1 ? 'haben' : 'hat'} dir ${namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : namen[0]}.` : '';
   melde(p, s.nr, art === 'abgewaehlt' ? `Wahl verloren. ${text}` : text, 'warnung');
-  if (s.nr === 0 && !p.frei) { p.ende = { art, monat: monat(p), text: text + warum, gruende }; return; }
+  if (s.nr === 0) { p.ende = { art, monat: monat(p), text: text + warum, gruende }; return; }
   // Ohne Ende der Amtszeit beginnt eine neue Regierung mit frischem Vertrauen.
   for (const b of s.bezirke) { b.stimmung = je(GRUPPENLISTE, g => Math.max(b.stimmung[g], STIMMUNG.start)); b.nachhall = []; b.streik = null; }
   s.politik.gefahr = 0;
   fasseZusammen(s);
 }
 
+/**
+ * Nach dem Ende im freien Spiel: Eine neue Regierung fängt mit frischem Vertrauen an, und Wahlen gibt es nicht mehr.
+ * Umsonst ist das nicht. Alte Versprechen sind hinfällig, und ein Teil der Kasse ist weg.
+ */
+export function neuanfang(p: Partie): Ergebnis {
+  const s = p.staaten[0], q = s.politik, m = monat(p), kostet = Math.floor(Math.max(0, s.geld) * NEUANFANG.kasse);
+  if (!p.ende) return nein('Deine Amtszeit läuft noch.');
+  p.ende = null;
+  p.frei = true;
+  for (const b of s.bezirke) { b.stimmung = je(GRUPPENLISTE, g => Math.max(b.stimmung[g], NEUANFANG.vertrauen)); b.nachhall = []; b.streik = null; b.streikAb = m + STREIK.pause; }
+  q.gefahr = 0;
+  q.versprechen = null;
+  q.zusagen = [];
+  if (kostet) gibAus(s, 'entscheidungen', kostet);
+  fasseZusammen(s);
+  melde(p, s.nr, `Neue Regierung, zweite Chance. Das Vertrauen ist wieder da, deine alten Versprechen gelten nicht mehr.${kostet ? ` ${kostet} Geld gehen für die Schulden der alten Regierung drauf.` : ''} Gewählt wird nicht mehr.`, 'info');
+  drucke(p, s, 'neuanfang');
+  return { ok: true };
+}
+
+/** Monate, bis eine Regierung ohne jeden Rückhalt stürzt. null, solange niemand daran denkt */
+export const umsturzIn = (p: Partie, s: Staat): number | null => !p.frei && s.politik.gefahr ? Math.max(1, WAHL.umsturzMonate - s.politik.gefahr) : null;
+
 /** Zählt die Monate am Rand des Umsturzes. Gibt zurück, ob die Regierung gestürzt ist. */
 export function pruefeUmsturz(p: Partie, s: Staat): boolean {
   const q = s.politik;
-  if (q.zustimmung >= WAHL.umsturzUnter) { q.gefahr = 0; return false; }
+  // Im freien Spiel stürzt niemand mehr. Schlechte Stimmung kostet dann Streiks und Steuern.
+  if (p.frei && s.nr === 0 || q.zustimmung >= WAHL.umsturzUnter) { q.gefahr = 0; return false; }
   q.gefahr++;
   const [wut] = [...GRUPPENLISTE].sort((a, b) => q.stimmung[a] - q.stimmung[b]), wer = GRUPPEN[wut].name;
   if (q.gefahr >= WAHL.umsturzMonate) { verliere(p, s, 'gestuerzt', `Die Leute haben den Regierungssitz gestürmt, allen voran die ${wer}. Deine Regierung ist Geschichte.`); return true; }
@@ -104,7 +137,7 @@ export function wahlMonat(p: Partie, s: Staat): void {
   const u = umfrage(p, s.nr);
   if (!u) return;
   if (!u.in) { waehle(p, s); return; }
-  const prozent = Math.round(u.anteil), gut = u.anteil >= WAHL.noetig;
+  const prozent = ganzeProzent(u.anteil), gut = u.anteil >= WAHL.noetig;
   if (u.in === WAHL.wahlkampf) {
     melde(p, s.nr, `In sechs Monaten wird gewählt. Umfragen sehen dich bei ${prozent} %.${s.bezirke.length > 1 ? ` Am schwersten hast du es ${imBezirk(s.bezirke[u.schwach].name)}.` : ''}`, gut ? 'info' : 'warnung');
     drucke(p, s, 'wahlkampf', u.schwach, { p: prozent });

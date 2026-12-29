@@ -7,10 +7,20 @@ import { besterPlatz } from '../src/logik/bauplatz';
 import { verteileGebiet } from '../src/logik/gebiet';
 import { fasseZusammen, neuerBezirk } from '../src/logik/stimmung';
 import { gebaeudeWerte, type GebaeudeTyp } from '../src/werte/gebaeude';
-import { GRUPPENLISTE, type Gruppe } from '../src/werte/politik';
+import { GRUPPENLISTE, STIMMUNG, type Gruppe } from '../src/werte/politik';
 import { WARENLISTE, type Ware } from '../src/werte/waren';
 
 export const sekunden = (p: Partie, s: number): void => { for (let i = 0; i < s * 4; i++) schritt(p); };
+
+/** Ein Schritt für lange Läufe: Gewählt wird wie immer, aber nach einer Niederlage regiert dieselbe Partie mit frischem Vertrauen weiter. */
+export function immerWeiter(p: Partie): void {
+  schritt(p);
+  if (!p.ende) return;
+  p.ende = null;
+  for (const b of p.staaten[0].bezirke) { for (const g of GRUPPENLISTE) b.stimmung[g] = Math.max(b.stimmung[g], STIMMUNG.start); b.nachhall = []; b.streik = null; }
+  p.staaten[0].politik.gefahr = 0;
+  fasseZusammen(p.staaten[0]);
+}
 
 /** Partie, in der dem Spieler nur die Hauptstadt gehört. Ohne Regionen und Ereignisse zählt nur, was auf der Karte passiert. */
 export function insel(startwert: number): Partie {
@@ -117,11 +127,9 @@ export function nachbar(p: Partie): number {
   return nr;
 }
 
-/** Einfacher Testspieler. Er arbeitet eine Liste ab und nutzt nur die Aktionen, die auch der Mensch hat. */
+/** Einfacher Testspieler. Er arbeitet eine Liste ab und nutzt nur die Aktionen, die auch der Mensch hat. Eine verlorene Wahl hält ihn nicht auf. */
 export function testspieler(startwert: number, monate: number, regiere?: (p: Partie) => void): { p: Partie; protokoll: [number, Aktion][]; gueterAb: number } {
   const p = neuePartie(startwert), protokoll: [number, Aktion][] = [];
-  // Er kümmert sich nur um die Wirtschaft. Eine verlorene Wahl soll ihn nicht aufhalten.
-  p.frei = true;
   const liste: GebaeudeTyp[] = [
     'holzfaeller', 'bauernhof', 'muehle', 'baeckerei', 'holzfaeller', 'steinbruch', 'bauernhof', 'wohnhaus', 'zeche', 'vorposten', 'bauernhof', 'erzmine', 'wohnhaus',
     'oelfoerderung', 'stahlwerk', 'wohnhaus', 'fabrik', 'lagerhaus', 'bauernhof', 'wohnhaus',
@@ -143,7 +151,7 @@ export function testspieler(startwert: number, monate: number, regiere?: (p: Par
       }
     }
     if (regiere && p.takt % 48 === 0) regiere(p);
-    schritt(p);
+    immerWeiter(p);
     if (gueterAb < 0 && p.staaten[0].buch.zu.gueter > 0) gueterAb = p.takt / 48;
   }
   return { p, protokoll, gueterAb };
@@ -152,9 +160,8 @@ export function testspieler(startwert: number, monate: number, regiere?: (p: Par
 /** Spielt nur nach dem Rat des Beraters. So lässt sich messen, ob der Rat etwas taugt und ob die Bots mithalten. */
 export function beraterspieler(startwert: number, monate: number): Partie {
   const p = neuePartie(startwert);
-  p.frei = true;
   for (let i = 0; i < monate * 48; i++) {
-    schritt(p);
+    immerWeiter(p);
     if (i % 12) continue;
     const v = rat(p, 0, t => besterPlatz(p, 0, t) >= 0)[0];
     const e = v && fuehreAus(p, 0, v.aktion.art === 'kernbau' ? { art: 'bauen', typ: v.aktion.typ, feld: besterPlatz(p, 0, v.aktion.typ) } : v.aktion);

@@ -76,7 +76,7 @@ export const BRIEFE = {
     ],
   },
   schlagloch: {
-    titel: 'Betrifft: Ein Schlagloch', beruf: ['Fuhrunternehmerin', 'Fuhrunternehmer'], gruppe: 'unternehmer', weil: 'aergerUnternehmer', text: 'Vor meinem Betrieb in {stadt} ist ein Schlagloch. Im März verlor ich dort eine Radkappe, im April einen Lieferwagen bis zur Achse. Inzwischen baden darin Enten.',
+    titel: 'Betrifft: Ein Schlagloch', beruf: ['Fuhrunternehmerin', 'Fuhrunternehmer'], gruppe: 'unternehmer', weil: 'aergerUnternehmer', text: 'Vor meinem Betrieb in {stadt} ist ein Schlagloch. Erst verlor ich dort eine Radkappe, dann einen Lieferwagen bis zur Achse. Inzwischen baden darin Enten.',
     antworten: [
       { name: 'Loch füllen lassen', text: 'Die Enten ziehen vor das Rathaus.', geld: -9, stimmung: { unternehmer: 5, arbeiter: 1 } },
       { name: 'Eine Kommission einsetzen', text: 'Sie besichtigt das Loch. Es wird tiefer.', stimmung: { unternehmer: -2, arbeiter: 1 } },

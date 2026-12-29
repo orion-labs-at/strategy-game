@@ -1,12 +1,12 @@
 import {
-  GESETZE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, STIMMUNG, STREIK, VERSPRECHEN, VERSPRECHEN_REGEL, VERSPRECHENLISTE, WAHL, WAHLVERSPRECHEN,
+  GESETZE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, STIMMUNG, STEUERDRUCK, STREIK, VERSPRECHEN, VERSPRECHEN_REGEL, VERSPRECHENLISTE, WAHL, WAHLVERSPRECHEN,
   type Gesetz, type Partei, type Stufe, type Versprechen,
 } from '../werte/politik';
 import { PRESSE } from '../werte/presse';
-import { imBezirk } from '../werte/themen';
+import { anzahlText, gross, imBezirk, inMonaten as in_ } from '../werte/themen';
 import { VOLK, WOHNEN } from '../werte/wirtschaft';
 import { je, klemme } from './felder';
-import { gewinnbremse, gibAus } from './haushalt';
+import { gewinnbremse, gibAus, saldo } from './haushalt';
 import { anzahl, arbeitskraefte, monat, stellen, wohnraum } from './kennzahlen';
 import { lagewerte } from './lagewerte';
 import { melde } from './meldungen';
@@ -20,7 +20,7 @@ import { monatsfaktor } from './zeit';
 export function neuePolitik(): Politik {
   return {
     stimmung: je(GRUPPENLISTE, () => STIMMUNG.start), gruende: je(GRUPPENLISTE, () => []), zustimmung: STIMMUNG.start, verlauf: [STIMMUNG.start], gueter: 0,
-    gesetze: je(GESETZLISTE, g => GESETZE[g].start), wechsel: {}, gesperrt: {}, sitze: je(PARTEILISTE, p => PARTEIEN[p].sitze),
+    gesetze: je(GESETZLISTE, g => GESETZE[g].start), bezahlt: 1, wechsel: {}, gesperrt: {}, sitze: je(PARTEILISTE, p => PARTEIEN[p].sitze),
     antrag: null, zusagen: [], groll: {}, redeAb: 0, versprechen: null, wahlrede: -1, glaubwuerdig: 1, wahl: WAHL.erste, letzteWahl: null, besuchAb: 0, gefahr: 0,
     zeitung: [], druck: { naechste: PRESSE.lageAlle - 1, themen: [], zaehler: {} },
   };
@@ -28,14 +28,21 @@ export function neuePolitik(): Politik {
 
 /* ---------- Wirkung der Gesetze ---------- */
 
+/** Was von einem Gesetz ankommt: Kostet es Geld, das nicht da ist, wirkt nur der bezahlte Teil. */
+export const bezahlterTeil = (s: Staat, st: Stufe): number => st.kosten ? s.politik.bezahlt : 1;
+
 /** Summe einer Wirkung über alle Gesetze. Neue Gesetze laufen über sechs Monate an, alte klingen genauso aus. */
-export function wirkung(p: Partie, s: Staat, wert: (st: Stufe) => number | undefined): number {
+export const wirkung = (p: Partie, s: Staat, wert: (st: Stufe) => number | undefined): number => summiere(p, s, st => (wert(st) ?? 0) * bezahlterTeil(s, st));
+/** Was alle Gesetze im Monat je Einwohner kosten, ob die Kasse es hergibt oder nicht */
+export const gesetzkosten = (p: Partie, s: Staat): number => summiere(p, s, st => st.kosten ?? 0);
+
+function summiere(p: Partie, s: Staat, wert: (st: Stufe) => number): number {
   let summe = 0;
   for (const g of GESETZLISTE) {
-    const { stufen } = gesetzwerte(g), jetzt = wert(stufen[s.politik.gesetze[g]]) ?? 0, w = s.politik.wechsel[g];
+    const { stufen } = gesetzwerte(g), jetzt = wert(stufen[s.politik.gesetze[g]]), w = s.politik.wechsel[g];
     if (!w) { summe += jetzt; continue; }
     const anteil = Math.min(1, (monat(p) - w.seit) / PARLAMENT.anlauf);
-    summe += (wert(stufen[w.von]) ?? 0) * (1 - anteil) + jetzt * anteil;
+    summe += wert(stufen[w.von]) * (1 - anteil) + jetzt * anteil;
   }
   return summe;
 }
@@ -79,7 +86,6 @@ export function wunsch(s: Staat, partei: Partei): { gesetz: Gesetz; stufe: numbe
 }
 
 const nein = (grund: string): Ergebnis => ({ ok: false, grund });
-const in_ = (n: number): string => n === 1 ? 'in einem Monat' : `in ${n} Monaten`;
 
 export function stelleAntrag(p: Partie, s: Staat, gesetz: Gesetz, stufe: number): Ergebnis {
   const q = s.politik, m = monat(p), w = gesetzwerte(gesetz);
@@ -88,7 +94,7 @@ export function stelleAntrag(p: Partie, s: Staat, gesetz: Gesetz, stufe: number)
   if (q.gesetze[gesetz] === stufe) return nein('Das gilt bereits.');
   if ((q.gesperrt[gesetz] ?? 0) > m) return nein(`Darüber wurde gerade erst abgestimmt. Wieder möglich ${in_(q.gesperrt[gesetz]! - m)}.`);
   q.antrag = { gesetz, stufe, am: m + PARLAMENT.beratung, rede: false, zusagen: [] };
-  melde(p, s.nr, `Antrag im Parlament: ${w.name}, ${w.stufen[stufe].name}. Abstimmung ${in_(PARLAMENT.beratung)}.`, 'info');
+  melde(p, s.nr, `Antrag im Parlament: ${w.stufen[stufe].beschluss}. Abstimmung ${in_(PARLAMENT.beratung)}.`, 'info');
   return { ok: true };
 }
 
@@ -130,14 +136,25 @@ export function halteRede(p: Partie, s: Staat): Ergebnis {
 
 /* ---------- Versprechen ---------- */
 
+/** Bis wann ein heute gegebenes Wort gehalten sein muss. Vor einer Wahl wird immer abgerechnet. */
+const fristEnde = (p: Partie, s: Staat): number => { const m = monat(p), bis = m + VERSPRECHEN_REGEL.frist; return p.frei ? bis : Math.min(bis, s.politik.wahl - 1); };
+const imWahlkampf = (p: Partie, s: Staat): boolean => !p.frei && s.politik.wahl - monat(p) <= WAHL.wahlkampf;
+
+export interface Wortfolgen { /** Sofort bei allen, dann beim Halten oder Brechen */ sofort: number; gehalten: number; gebrochen: number; /** Monate bis zur Abrechnung */ in: number }
+/** Was es bringt und kostet, heute sein Wort zu geben. Reine Abfrage. */
+export function wortfolgen(p: Partie, s: Staat): Wortfolgen {
+  const { sofort, gehalten, gebrochen } = imWahlkampf(p, s) ? WAHLVERSPRECHEN : VERSPRECHEN_REGEL;
+  return { sofort: sofort * s.politik.glaubwuerdig, gehalten, gebrochen, in: fristEnde(p, s) - monat(p) };
+}
+
 /** Warum du das gerade nicht versprechen kannst, oder null */
 export function versprechenProblem(p: Partie, s: Staat, was: Versprechen): string | null {
-  const rest = s.politik.wahl - monat(p);
+  const rest = p.frei ? Infinity : s.politik.wahl - monat(p);
   if (!VERSPRECHEN[was]) return 'Dieses Versprechen gibt es nicht.';
   if (s.politik.versprechen) return 'Löse erst dein laufendes Versprechen ein.';
   if (was === 'truemmer' && anzahl(p, s.nr, 'ruine') < VERSPRECHEN_REGEL.truemmer) return 'So viele Trümmerfelder gibt es gar nicht mehr.';
   if (istErfuellt(p, s, was)) return 'Das ist längst erreicht. Damit beeindruckst du niemanden.';
-  if (rest > WAHL.wahlkampf) return WAHLVERSPRECHEN.nurHier.includes(was) ? 'Das hebst du dir für den Wahlkampf auf.' : null;
+  if (rest > WAHL.wahlkampf) return WAHLVERSPRECHEN.nurHier.includes(was) ? 'Das hebst du dir für den Wahlkampf auf.' : fristEnde(p, s) - monat(p) < VERSPRECHEN_REGEL.kuerzestens ? 'Bis zur Wahl ist das nicht mehr zu schaffen.' : null;
   if (rest < WAHLVERSPRECHEN.mindestens) return 'So kurz vor der Wahl nimmt dir das niemand mehr ab.';
   return wahlversprechen(p, s).includes(was) ? null : 'Danach fragt im Wahlkampf gerade niemand.';
 }
@@ -164,26 +181,28 @@ export function versprechenStand(p: Partie, s: Staat, was: Versprechen): string 
     case 'keineSteuer': return `Heute sind es zusammen ${standFuer(p, s, was)} %.`;
     case 'brotpreis': return `Heute liegen ${da} Nahrung im Lager, nötig sind ${Math.ceil(essen * W.nahrungMonate)}.`;
     case 'brot': return `Heute liegen ${da} Nahrung im Lager, nötig sind ${Math.ceil(Math.max(R.nahrung, essen * R.nahrungMonate))}.`;
-    case 'gueter': return `Heute bekommen ${Math.round(s.politik.gueter * 100)} von 100, was sie kaufen wollen. Nötig sind ${Math.round(R.gueter * 100)}.`;
-    case 'arbeit': return `Heute sind ${Math.max(0, k - stellen(p, s.nr))} Menschen ohne Arbeit.`;
-    case 'truemmer': return `Heute liegen noch ${anzahl(p, s.nr, 'ruine')} Felder da.`;
+    case 'gueter': return `Heute gibt es ${Math.round(s.politik.gueter * 100)} von 100 gewünschten Gütern. Nötig sind ${Math.round(R.gueter * 100)}.`;
+    case 'arbeit': return `Heute sind ${Math.round(Math.max(0, 1 - stellen(p, s.nr) / k) * 100)} von 100 ohne Arbeit. Erlaubt sind ${Math.round(R.ohneArbeit * 100)}.`;
+    case 'truemmer': return `Heute liegen noch ${anzahlText(anzahl(p, s.nr, 'ruine'), 'Feld', 'Felder')} da.`;
     case 'neubau': return `Das sind ${Math.ceil(W.wohnraum / WOHNEN.stufen[0].wohnraum)} neue Notwohnungen, oder weniger, wenn Häuser aufsteigen.`;
-    case 'wohnraum': return `Heute suchen ${Math.floor(s.bezirke.reduce((n, b) => n + b.suchende, 0))} Menschen eine Wohnung.`;
+    case 'wohnraum': { const ohne = Math.floor(s.bezirke.reduce((n, b) => n + b.suchende, 0)); return `Heute ${ohne === 1 ? 'sucht noch ein Mensch' : `suchen ${ohne} Menschen`} eine Wohnung. Erlaubt sind ${Math.floor(s.einwohner * R.ohneWohnung)}.`; }
   }
 }
 
 /** Die drei Versprechen, die im Wahlkampf zur Lage passen, das am leichtesten zu haltende zuerst. Außerhalb des Wahlkampfs leer. Reine Abfrage. */
 export function wahlversprechen(p: Partie, s: Staat): Versprechen[] {
-  if (s.politik.wahl - monat(p) > WAHL.wahlkampf) return [];
-  const l = lagewerte(p, s);
+  if (!imWahlkampf(p, s)) return [];
+  const l = lagewerte(p, s), essen = Math.max(1, s.einwohner * VOLK.nahrung * monatsfaktor(p)), brotSicher = s.vorrat.nahrung >= essen * WAHLVERSPRECHEN.nahrungMonate * 1.5 && !l.brotTeuer;
+  // Was ohnehin gelingt, ist kein Versprechen: Steuern nur, wenn die Kasse drückt, Brot nur, wenn es knapp werden kann.
+  const steuerDruck = s.geld < STEUERDRUCK.kasse || saldo(s.vormonat) < STEUERDRUCK.saldo;
   const drang: Record<Versprechen, number> = {
-    neubau: l.wohnungsnot, wohnraum: l.wohnungsnot < 0.2 ? 0.2 : 0, brot: l.nahrungKnapp * 0.9, brotpreis: 0.3 + l.brotTeuer * 0.6, truemmer: anzahl(p, s.nr, 'ruine') < VERSPRECHEN_REGEL.truemmer ? 0 : 0.2 + l.truemmer * 0.7,
-    arbeit: l.arbeitslos, gueter: l.ladenLeer * 0.6, keineSteuer: 0.28 + l.aergerUnternehmer * 0.3,
+    neubau: l.wohnungsnot, wohnraum: l.wohnungsnot < 0.2 ? 0.2 : 0, brot: l.nahrungKnapp * 0.9, brotpreis: brotSicher ? 0 : 0.3 + l.brotTeuer * 0.6, truemmer: anzahl(p, s.nr, 'ruine') < VERSPRECHEN_REGEL.truemmer ? 0 : 0.2 + l.truemmer * 0.7,
+    arbeit: l.arbeitslos, gueter: l.ladenLeer * 0.6, keineSteuer: steuerDruck ? 0.28 + l.aergerUnternehmer * 0.3 : 0,
   };
   return VERSPRECHENLISTE.filter(x => drang[x] > 0.02 && !istErfuellt(p, s, x)).sort((a, b) => drang[b] - drang[a]).slice(0, WAHLVERSPRECHEN.auswahl).sort((a, b) => aussicht(p, s, b) - aussicht(p, s, a));
 }
 /** Steht noch aus, womit du in die Wahl gehst? */
-export const wahlredeOffen = (p: Partie, s: Staat): boolean => { const q = s.politik, rest = q.wahl - monat(p); return rest <= WAHL.wahlkampf && rest >= WAHLVERSPRECHEN.mindestens && q.wahlrede !== q.wahl && !q.versprechen; };
+export const wahlredeOffen = (p: Partie, s: Staat): boolean => { const q = s.politik, rest = q.wahl - monat(p); return imWahlkampf(p, s) && rest >= WAHLVERSPRECHEN.mindestens && q.wahlrede !== q.wahl && !q.versprechen; };
 
 /** Woran ein Versprechen gemessen wird: der Stand von heute */
 function standFuer(p: Partie, s: Staat, was: Versprechen): number {
@@ -191,7 +210,7 @@ function standFuer(p: Partie, s: Staat, was: Versprechen): number {
 }
 
 export function versprich(p: Partie, s: Staat, was: Versprechen | 'keines'): Ergebnis {
-  const q = s.politik, m = monat(p), wahl = q.wahl - m <= WAHL.wahlkampf;
+  const q = s.politik, m = monat(p), wahl = imWahlkampf(p, s);
   if (was === 'keines') {
     if (!wahlredeOffen(p, s)) return nein('Danach fragt gerade niemand.');
     q.wahlrede = q.wahl;
@@ -199,9 +218,10 @@ export function versprich(p: Partie, s: Staat, was: Versprechen | 'keines'): Erg
   }
   const grund = versprechenProblem(p, s, was);
   if (grund) return nein(grund);
-  q.versprechen = { was, bis: wahl ? q.wahl - 1 : m + VERSPRECHEN_REGEL.frist, stand: standFuer(p, s, was), wahl };
+  const { sofort } = wortfolgen(p, s);
+  q.versprechen = { was, bis: fristEnde(p, s), stand: standFuer(p, s, was), wahl };
   if (wahl) q.wahlrede = q.wahl;
-  stoss(s, 'Dein Versprechen', (wahl ? WAHLVERSPRECHEN : VERSPRECHEN_REGEL).sofort * q.glaubwuerdig);
+  stoss(s, 'Dein Versprechen', sofort);
   drucke(p, s, 'versprochen', -1, { titel: VERSPRECHEN[was].titel, n: q.versprechen.bis - m });
   return { ok: true };
 }
@@ -225,10 +245,10 @@ export function istErfuellt(p: Partie, s: Staat, was: Versprechen): boolean {
 
 function stimmeAb(p: Partie, s: Staat): void {
   const q = s.politik, a = q.antrag!, w = gesetzwerte(a.gesetz), h = haltungen(p, s, a.gesetz, a.stufe), ja = h.reduce((n, x) => n + x.ja, 0), brauche = noetig(a.gesetz), durch = ja >= brauche;
-  const m = monat(p), name = `${w.name}, ${w.stufen[a.stufe].name}`, von = q.gesetze[a.gesetz];
+  const m = monat(p), { beschluss } = w.stufen[a.stufe], stimmen = `${ja === 1 ? 'Eine Stimme' : `${ja} Stimmen`} dafür, ${brauche} ${durch ? 'waren' : 'wären'} nötig${durch ? '' : ' gewesen'}`, von = q.gesetze[a.gesetz];
   q.antrag = null;
   q.gesperrt[a.gesetz] = m + PARLAMENT.sperre;
-  melde(p, s.nr, `${durch ? 'Angenommen' : 'Abgelehnt'}: ${name}. ${ja} von ${brauche} nötigen Stimmen.`, durch ? 'gut' : 'warnung');
+  melde(p, s.nr, durch ? `Angenommen: ${beschluss}. ${stimmen}.` : `Abgelehnt: ${beschluss}. ${stimmen}. Beim Gesetz ${w.name} bleibt alles, wie es ist.`, durch ? 'gut' : 'warnung');
   if (durch) {
     q.wechsel[a.gesetz] = { von, seit: m };
     q.gesetze[a.gesetz] = a.stufe;
@@ -238,7 +258,7 @@ function stimmeAb(p: Partie, s: Staat): void {
     // Wer trotz Zusage gescheitert ist, schuldet nichts.
     q.zusagen = q.zusagen.filter(z => !a.zusagen.includes(z.partei));
     stoss(s, 'Niederlage im Parlament', -2);
-    drucke(p, s, 'abgelehnt', -1, { titel: name, n: ja });
+    drucke(p, s, 'abgelehnt', -1, { titel: beschluss, n: ja });
   }
 }
 
@@ -250,10 +270,10 @@ function pruefeZusagen(p: Partie, s: Staat): void {
     q.zusagen = q.zusagen.filter(x => x !== z);
     q.groll[z.partei] = m + PARLAMENT.grollMonate;
     q.glaubwuerdig = klemme(q.glaubwuerdig - 0.2, 0.1, 1);
-    const { name, gruppe } = PARTEIEN[z.partei], was = gesetzwerte(z.gesetz).name;
+    const { wer, wen, wem, gruppe } = PARTEIEN[z.partei], was = gesetzwerte(z.gesetz).name;
     if (gruppe) stoss(s, 'Gebrochene Zusage', { [gruppe]: -9 });
-    melde(p, s.nr, `Zusage gebrochen: ${name} wartet noch auf ${was} und stimmt vorerst gegen dich.`, 'warnung');
-    drucke(p, s, 'zusageGebrochen', -1, { titel: name });
+    melde(p, s.nr, `Zusage gebrochen: ${gross(wer)} wartet noch auf das Gesetz ${was} und stimmt vorerst gegen dich.`, 'warnung');
+    drucke(p, s, 'zusageGebrochen', -1, { pwer: wer, pwen: wen, pwem: wem });
   }
   if (q.versprechen && m >= q.versprechen.bis) {
     const { was, wahl } = q.versprechen, { titel } = VERSPRECHEN[was], gehalten = istErfuellt(p, s, was), regel = wahl ? WAHLVERSPRECHEN : VERSPRECHEN_REGEL;

@@ -42,7 +42,7 @@ describe('Parlament', () => {
     expect(stimmen).toBeLessThan(PARLAMENT.verfassungsmehrheit);
     monate(3);
     expect(q().gesetze.presse).toBe(0);
-    expect(p.meldungen.some(m => /Abgelehnt: Pressegesetz/.test(m.text))).toBe(true);
+    expect(p.meldungen.some(m => /Abgelehnt: .*Beim Gesetz Pressegesetz bleibt alles, wie es ist/.test(m.text))).toBe(true);
   });
 
   it('nennt bei unmöglichen Anträgen den Grund und ändert nichts', () => {
@@ -82,8 +82,15 @@ describe('Parlament', () => {
     expect(tue({ art: 'zusage', partei: 'arbeiterpartei' }).ok).toBe(true);
     expect(q().zusagen[0]).toMatchObject({ gesetz: 'arbeitszeit', stufe: 2 });
     monate(3);
-    tue({ art: 'antrag', gesetz: 'arbeitszeit', stufe: 2 });
-    monate(3);
+    // Umstritten ist das Gesetz auch mit der Zusage. Erst ein beliebter Kanzler und eine Rede bringen es durch.
+    expect(tue({ art: 'antrag', gesetz: 'arbeitszeit', stufe: 2 }).ok).toBe(true);
+    expect(ja('arbeitszeit', 2)).toBeLessThan(PARLAMENT.mehrheit);
+    monate(2);
+    setzeStimmung(p, 90);
+    p.staaten[0].geld = 200;
+    expect(tue({ art: 'rede' }).ok).toBe(true);
+    monate(1);
+    expect(q().gesetze.arbeitszeit).toBe(2);
     expect(q().zusagen).toHaveLength(0);
     monate(14);
     expect(q().groll.arbeiterpartei).toBeUndefined();
@@ -201,7 +208,7 @@ describe('Presse und Versprechen', () => {
   it('hebt die Stimmung sofort und prüft das Versprechen nach zehn Monaten', () => {
     const vorher = q().zustimmung;
     expect(tue({ art: 'versprechen', was: 'gueter' }).ok).toBe(true);
-    expect(q().zustimmung).toBeGreaterThan(vorher + 5);
+    expect(q().zustimmung).toBeCloseTo(vorher + VERSPRECHEN_REGEL.sofort);
     expect(tue({ art: 'versprechen', was: 'brot' })).toMatchObject({ ok: false });
     monate(10);
     expect(q().versprechen).toBeNull();

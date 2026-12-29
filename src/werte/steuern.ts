@@ -38,6 +38,8 @@ export const STEUERREGEL = {
   ruhe: 3,
   /** Über eine Senkung freut man sich weniger, als man sich über eine Erhöhung ärgert. */
   freude: 0.7,
+  /** Wer mehr als `ab` Punkte über das Übliche geht, macht die Leute für jeden weiteren Punkt `mal` so wütend. Geld allein gewinnt keine Wahl. */
+  ueberzogen: { ab: 10, mal: 1.25 },
   /** So viel von der dauerhaften Wirkung einer Änderung kommt als Schreck oder Jubel sofort dazu und verklingt. */
   schreck: 0.9, jubel: 0.6,
   /** Ab diesem Satz investieren die Betriebe weniger: Tempo der Industrie je Prozentpunkt darüber. */

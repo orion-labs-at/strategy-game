@@ -11,7 +11,7 @@ function gesamt(bezirke: readonly Bezirksstand[]): Merkblatt {
 
 /**
  * Merkt sich die Stimmung je Monat, damit Tafel und Zettel Pfeile zeigen können. Der Spielstand kennt nur das Land im Ganzen.
- * Lebt nur, solange die Seite offen ist: Nach dem Laden fehlt der Vergleich einen Monat lang.
+ * Lebt nur, solange die Seite offen ist: Bezirke und Land haben ihren Trend im Stand, einzelnen Gruppen fehlt er nach dem Laden einen Monat lang.
  */
 export class Tendenz {
   private fuer = '';

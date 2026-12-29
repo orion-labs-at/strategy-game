@@ -1,7 +1,8 @@
 import { Buehne } from '../ansicht/buehne';
 import { Lagekarte } from '../ansicht/lagekarte';
+import type { Kasten } from '../ansicht/schilder';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
@@ -30,6 +31,14 @@ const BLATT: Record<Extract<Ziel, { art: 'staat' }>['reiter'], Bueroblatt> = { v
 
 /** Entfernung der Kamera, bei der alle Bezirke ins Bild passen */
 const GANZES_LAND = 104;
+/** Aus dieser Entfernung sind Felder groß genug zum Bauen und Räumen. */
+const ARBEITSNAH = 27;
+/** Ist der empfohlene Platz verdeckt, darf der Ersatz höchstens so viele Felder weit weg liegen und so viel vom Ertrag behalten. */
+const ERSATZ = { weit: 7, ertrag: 0.85 };
+/** Was unter Büro und Weltkarte liegt und dort weder Maus noch Tastatur braucht */
+const DARUNTER = '.zeitleiste, .bau, .depeschen, .berater, .titelblatt, .auskunft';
+/** Fenster, hinter denen kein Bezirksschild stecken soll */
+const FENSTER = '.kopf, .bau, .berater, .lagekarte, .zeitleiste, .auskunft, .titelblatt, .depeschen li, .offene-fragen';
 
 /** Hält Spiel, Kamera und Auswahl zusammen und verteilt sie an die 3D-Bühne und die Anzeigen. */
 export class Leitstand {
@@ -67,6 +76,10 @@ export class Leitstand {
   empfohlen = -1;
   /** Farbe, in der die Gebäudebilder im Menü aufgenommen sind */
   bildfarbe = '';
+  /** Der Spieler hat eine Stadt oder einen Bezirk angeklickt und weiß, dass er dort Auskunft bekommt. */
+  nachgefragt = false;
+  /** Zeitpunkt des letzten Klicks auf das Land. Direkt danach legt sich keine Akte unter die Maus. */
+  zuletztGeklickt = -Infinity;
 
   private letzteZeit = 0;
   private naechsteAnzeige = 0;
@@ -79,6 +92,13 @@ export class Leitstand {
   private readonly ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   private readonly anzeigen: { aktualisiere(): void }[];
   private readonly zeigertext: Zeigertext;
+  private readonly titelblatt: Titelblatt;
+  /** Was gerade scheitert. Gemeldet wird nur das erste Mal, sonst liefe die Konsole voll. */
+  private readonly gestolpert = new Set<object>();
+  /** Blick vor der Stimmungskarte. Dorthin geht es danach zurück. */
+  private vorher: { x: number; y: number; entfernung: number } | null = null;
+  private fenster: Kasten[] = [];
+  private preise = '';
 
   constructor(readonly leinwand: HTMLCanvasElement, ebene: HTMLCanvasElement, readonly wurzel: HTMLElement) {
     this.spiel = neuesSpiel(zufaelligerStartwert());
@@ -101,7 +121,8 @@ export class Leitstand {
     this.berater = new Berater(this);
     this.akte = new Entscheidungskarte(this);
     this.zeigertext = new Zeigertext(this);
-    this.anzeigen = [this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), new Titelblatt(this), this.warum, this.akte, this.ende];
+    this.titelblatt = new Titelblatt(this);
+    this.anzeigen = [this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.titelblatt, this.warum, this.akte, this.ende];
     this.stelleEin({});
   }
 
@@ -115,7 +136,7 @@ export class Leitstand {
     this.startBlick();
     this.menue.oeffne('start');
     // Beim Schließen oder Wechseln der Seite geht nichts verloren.
-    document.addEventListener('visibilitychange', () => { if (document.hidden && this.lage.zeit.monat > 0) speichere('auto', this.spiel); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.lage.zeit.monat > 0) this.sichere(); });
     requestAnimationFrame(t => { this.letzteZeit = t; this.bildlauf(t); });
   }
 
@@ -123,14 +144,31 @@ export class Leitstand {
 
   get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen; }
 
+  /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {
+    requestAnimationFrame(this.bildlauf);
+    this.versuche(this, () => this.bild(t));
+  };
+
+  private versuche(wer: object, tu: () => void): void {
+    try { tu(); this.gestolpert.delete(wer); } catch (e) { if (!this.gestolpert.has(wer)) console.error(e); this.gestolpert.add(wer); }
+  }
+
+  /** Eine verlorene Partie überschreibt den letzten guten Stand nicht. Sonst gäbe es nach einer Niederlage kein Zurück. */
+  sichere(): string | null { return this.lage.ende ? null : speichere('auto', this.spiel); }
+
+  private bild(t: number): void {
     const vergangen = Math.min(0.25, (t - this.letzteZeit) / 1000), vorher = this.lage.zeit.monat, laeuft = this.laeuft;
     this.letzteZeit = t;
     if (laeuft) this.spiel.vergehe(vergangen);
     this.karte = this.spiel.karte();
     this.lage = this.spiel.lage();
     const monat = this.lage.zeit.monat;
-    if (monat !== vorher && monat % AUTOSPEICHERN_MONATE === 0) speichere('auto', this.spiel);
+    if (monat !== vorher) {
+      if (monat % AUTOSPEICHERN_MONATE === 0) this.sichere();
+      // Einen Monat vor der Wahl entsteht ein eigener Stand, damit sich der letzte Wahlkampf wiederholen lässt.
+      if (this.imLand && this.lage.staat.wahlIn === 1 && !this.lage.staat.frei && !this.lage.ende) speichere('wahl', this.spiel);
+    }
 
     const k = this.kamera, ruhig = this.ruhig.matches;
     if (this.richtung.x || this.richtung.y) k.schiebe(this.richtung.x * 950 * vergangen, this.richtung.y * 950 * vergangen);
@@ -143,17 +181,17 @@ export class Leitstand {
     else if (!this.staat.offen) this.buehne.zeichne({
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
-      ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht,
+      ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [],
     });
     if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage, this.stimmung); }
     this.zeigertext.aktualisiere();
     if (t >= this.naechsteAnzeige) this.zeigeAn(t);
-    requestAnimationFrame(this.bildlauf);
-  };
+  }
 
   /** In jedem Bild neu, denn auch die Karte kann sich unter der Maus bewegen. */
   sucheFeld(): void {
     this.schwebt = this.maus && !this.lagekarte.gross ? this.buehne.feldUnter(this.maus.x, this.maus.y, this.lage, !!this.bauTyp) : -1;
+    this.leinwand.classList.toggle('schild', !!this.maus && !this.bauTyp && !!this.buehne.schildUnter(this.maus.x, this.maus.y));
   }
 
   /** Texte und Zahlen brauchen keine 60 Bilder pro Sekunde. */
@@ -161,7 +199,21 @@ export class Leitstand {
     this.naechsteAnzeige = t + 120;
     this.lage = this.spiel.lage();
     if (this.auswahl && !this.lage.gebaeude.some(g => g.nr === this.auswahl)) this.auswahl = 0;
-    for (const a of this.anzeigen) a.aktualisiere();
+    this.holeAngebot();
+    const zu = this.staat.offen || this.welt.offen;
+    for (const e of this.wurzel.querySelectorAll<HTMLElement>(DARUNTER)) if (e.inert !== zu) e.inert = zu;
+    if (this.stimmung) this.fenster = [...this.wurzel.querySelectorAll(FENSTER)].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => ({ x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }));
+    // Der Pausenhinweis ist reiner Stil und hat kein eigenes Element.
+    if (this.stimmung && this.lage.zeit.pause) this.fenster.push({ x: innerWidth / 2, y: (this.wurzel.querySelector<HTMLElement>('.kopf')?.offsetHeight ?? 0) + (this.wurzel.querySelector('.offene-fragen:not([hidden])') ? 64 : 27), w: 260, h: 40 });
+    for (const a of this.anzeigen) this.versuche(a, () => a.aktualisiere());
+  }
+
+  /** Gesetze ändern Preise, und in `europa` bringt neues Land neue Bauplätze. Das Baumenü legt seine Karten nur dann neu. */
+  private holeAngebot(): void {
+    const liste = this.spiel.bauangebot(), preise = JSON.stringify([liste.map(b => [b.typ, b.geld, b.kosten]), this.imLand ? 0 : this.karte.stand]);
+    if (preise === this.preise) return;
+    this.preise = preise;
+    this.angebot = new Map(liste.map(b => [b.typ, b]));
   }
 
   /** Rechnet Bauplätze und Prüfung nur neu, wenn sich Feld, Gebäude oder Vorrat geändert haben. */
@@ -191,6 +243,9 @@ export class Leitstand {
     this.spiel.befehl({ art: 'tempo', tempo: TEMPI[stufe] });
     this.tue({ art: 'pause', an: false });
   }
+
+  /** Was auf Antwort wartet. Während der Einführung kommt noch kein Ziel dazu, das wäre zu viel auf einmal. */
+  offeneFragen(): Entscheidung[] { return this.lage.ende ? [] : this.spiel.entscheidungen().filter(e => e.art !== 'ziel' || !this.berater.fuehrtEin); }
 
   schaltePause(): void { this.tue({ art: 'pause', an: !this.lage.zeit.pause }); }
 
@@ -224,19 +279,19 @@ export class Leitstand {
     this.zeigeAn();
   }
 
-  /** Kartenebene: färbt die Bezirke nach ihrer Stimmung */
+  /** Stimmungskarte: das ganze Land, jeder Bezirk in seiner Farbe. Danach geht es dorthin zurück, wo man vorher war. */
   schalteStimmung(an = !this.stimmung): void {
+    an &&= this.imLand;
+    const { x, y, entfernung } = this.kamera, neu = an !== this.stimmung;
     this.stimmung = an;
-    if (an) { this.staat.schalte(false); this.welt.schalte(false); this.markt.schalte(false); }
+    document.body.classList.toggle('stimmung-an', an);
+    if (an) {
+      this.schalteKarte(false); this.waehleBau(null); this.staat.schalte(false); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null);
+      if (neu) this.vorher = { x, y, entfernung };
+      const orte = this.lage.gebaeude.filter(g => g.typ === 'sitz' || g.typ === 'stadtkern'), mitte = (n: number[]) => (Math.min(...n) + Math.max(...n)) / 2;
+      this.kamera.fahreZu(mitte(orte.map(g => g.x)), mitte(orte.map(g => g.y)) + 3, GANZES_LAND, this.ruhig.matches);
+    } else if (neu && this.vorher) { this.kamera.fahreZu(this.vorher.x, this.vorher.y, this.vorher.entfernung, this.ruhig.matches); this.vorher = null; }
     this.zeigeAn();
-  }
-
-  /** Stimmungskarte samt Blick auf das ganze Land */
-  zeigeStimmung(): void {
-    this.schalteStimmung(true);
-    const orte = this.lage.gebaeude.filter(g => g.typ === 'sitz' || g.typ === 'stadtkern'), mitte = (n: number[]) => (Math.min(...n) + Math.max(...n)) / 2;
-    this.kamera.zoome(this.kamera.entfernung / GANZES_LAND);
-    this.kamera.springeZu(mitte(orte.map(g => g.x)), mitte(orte.map(g => g.y)) + 6, this.ruhig.matches);
   }
 
   /** Führt an die Stelle, um die es geht: Bauplatz, Ruine, Handel oder ein Blatt im Büro. Entscheiden muss der Spieler selbst. */
@@ -248,14 +303,39 @@ export class Leitstand {
     else this.staat.schlageAuf(BLATT[z.reiter], { ...z, ...genauer });
   }
 
+  /** Führt dorthin, wovon die Beraterin spricht. Ihr Satz oder ihre Fassung liegt dort schon als Entwurf bereit. */
+  zeigeRat({ ziel, aktion: a }: Beratung): void {
+    if (!ziel) return;
+    if (ziel.art !== 'staat') this.staat.schalte(false);
+    this.geheZu(ziel, a?.art === 'antrag' ? { stufe: a.stufe } : a?.art === 'steuer' ? { satz: a.satz } : {});
+  }
+
   /** Schlägt die Akte mit der offenen Entscheidung auf */
   zeigeEntscheidung(schluessel?: string): void { this.akte.oeffne(schluessel); }
 
-  /** Wählt das Gebäude aus und fährt zum besten freien Feld */
+  /** Wählt das Gebäude aus und fährt zum besten freien Feld, das sich auch anklicken lässt */
   zeigeBauplatz(typ: GebaeudeTyp, feld = this.spiel.bestesFeld(typ)): void {
     if (this.bauTyp !== typ) this.waehleBau(typ);
-    this.empfohlen = feld;
-    if (feld >= 0) this.zeigeFeld(feld);
+    this.empfohlen = this.treffbar(typ, feld);
+    if (this.empfohlen >= 0) this.zeigeFeld(this.empfohlen);
+  }
+
+  /** Baut gleich dort, wohin der Rat zeigt, und fährt hin, damit man sieht, was entsteht. Gibt den Grund zurück, wenn es nicht geht. */
+  baueGleich(typ: GebaeudeTyp, feld: number): string | null {
+    const e = this.tue({ art: 'bauen', typ, feld });
+    if (!e.ok) return e.grund;
+    if (this.bauTyp) this.waehleBau(null);
+    this.zeigeFeld(feld);
+    return null;
+  }
+
+  /** Liegt das empfohlene Feld hinter einem Berg, nimmt der Rat das nächste, das ähnlich viel bringt. */
+  private treffbar(typ: GebaeudeTyp, feld: number): number {
+    const nah = Math.min(this.kamera.entfernung, ARBEITSNAH), n = this.karte.breite;
+    if (feld < 0 || this.buehne.treffbar(feld, nah)) return feld;
+    const wert = this.spiel.pruefeBau(typ, feld).ertrag * ERSATZ.ertrag, weit = (f: number) => Math.hypot(f % n - feld % n, Math.floor(f / n) - Math.floor(feld / n));
+    const andere = this.spiel.bauplaetze(typ).filter(f => weit(f) <= ERSATZ.weit).sort((a, b) => weit(a) - weit(b));
+    return andere.find(f => this.spiel.pruefeBau(typ, f).ertrag >= wert && this.buehne.treffbar(f, nah)) ?? feld;
   }
 
   /** Zeigt reihum die nächstgelegene Ruine. Gibt `false` zurück, wenn alles geräumt ist. */
@@ -286,7 +366,7 @@ export class Leitstand {
   schalteReiter(reiter: Weltreiter): void { this.schalteWelt(!this.welt.offen || this.welt.reiter !== reiter, reiter); }
 
   waehleBau(typ: GebaeudeTyp | null): void {
-    if (typ) { this.schalteKarte(false); this.staat.schalte(false); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null); }
+    if (typ) { this.schalteKarte(false); this.staat.schalte(false); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null); if (this.stimmung) this.schalteStimmung(false); }
     this.bauTyp = this.bauTyp === typ ? null : typ;
     this.auswahl = 0;
     this.empfohlen = -1;
@@ -300,9 +380,22 @@ export class Leitstand {
     this.zeigeAn();
   }
 
+  /** Klick auf die Karte. Ein Ortsschild gilt als Klick auf die Stadt, ein Bezirksschild schlägt den Bezirk im Büro auf. */
+  klickeAuf(x: number, y: number, weiterbauen: boolean): void {
+    this.zuletztGeklickt = performance.now();
+    const s = this.bauTyp ? null : this.buehne.schildUnter(x, y);
+    if (s?.art === 'bezirk') { this.nachgefragt = true; this.staat.schlageAuf('volk', { bezirk: s.nr }); return; }
+    this.klick(s ? s.feld : this.schwebt, weiterbauen);
+  }
+
   klick(feld: number, weiterbauen: boolean): void {
     if (feld < 0) return;
-    if (!this.bauTyp) { this.waehle(this.karte.bebaut[feld]); return; }
+    if (!this.bauTyp) {
+      const nr = this.karte.bebaut[feld], typ = this.lage.gebaeude.find(g => g.nr === nr)?.typ;
+      if (this.imLand && (typ === 'sitz' || typ === 'stadtkern')) this.nachgefragt = true;
+      this.waehle(nr);
+      return;
+    }
     const e = this.tue({ art: 'bauen', typ: this.bauTyp, feld });
     if (e.ok) this.empfohlen = -1;
     if (!e.ok) this.zeigertext.ruettle();
@@ -312,7 +405,8 @@ export class Leitstand {
   private ersterBlick(): void { this.kamera.beginne(this.lage.gebaeude.find(g => g.typ === 'sitz')!, this.imLand); }
   /** Hinter dem Startbildschirm ist mehr vom Land zu sehen. Links liegt die Mappe, also rücken die Städte nach rechts. */
   startBlick(): void {
-    this.stimmung = false;
+    this.vorher = null;
+    this.schalteStimmung(false);
     this.ersterBlick();
     this.kamera.zoome(1 / 1.45);
     this.zug = 0;
@@ -332,9 +426,12 @@ export class Leitstand {
     this.kamera.springeZu(sitz.x, sitz.y, sofort);
   }
 
+  /** Fährt zu einem Feld, und zwar so nah, dass man dort auch arbeiten kann. */
   zeigeFeld(feld: number): void {
     this.schalteKarte(false);
-    this.kamera.springeZu(feld % this.karte.breite, Math.floor(feld / this.karte.breite), this.ruhig.matches);
+    this.vorher = null;
+    if (this.stimmung) this.schalteStimmung(false);
+    this.kamera.fahreZu(feld % this.karte.breite, Math.floor(feld / this.karte.breite), Math.min(this.kamera.entfernung, ARBEITSNAH), this.ruhig.matches);
   }
 
   name(nr: number): string { return this.lage.gebaeude.find(g => g.nr === nr)?.name ?? ''; }
@@ -349,7 +446,10 @@ export class Leitstand {
     this.probe = null;
     this.plaetze = [];
     this.leinwand.classList.remove('baut');
+    this.vorher = null;
     this.stimmung = false;
+    document.body.classList.remove('stimmung-an');
+    this.nachgefragt = false;
     this.gezeigt.clear();
     this.schalteKarte(false);
     this.staat.schalte(false);
@@ -359,8 +459,11 @@ export class Leitstand {
     this.welt.vergiss();
     this.karte = this.spiel.karte();
     this.lage = this.spiel.lage();
-    this.angebot = new Map(this.spiel.bauangebot().map(b => [b.typ, b]));
     this.faerbeBilder();
+    this.lagekarte.vergiss();
+    this.titelblatt.vergiss();
+    this.akte.vergiss();
+    this.staat.vergiss();
     this.ende.vergiss();
     this.zeigeAn();
     this.ersterBlick();

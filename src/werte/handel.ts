@@ -47,13 +47,13 @@ export const WELTMARKT = {
 };
 /** Jahreszeiten am Weltmarkt: `monate` zählen ab Januar = 0. Der Satz erklärt den Preis im Handelsblatt. */
 export const SAISON: Partial<Record<Ware, readonly { monate: readonly number[]; faktor: number; text: string }[]>> = {
-  kohle: [{ monate: [9, 10, 11, 0], faktor: 1.35, text: 'Im Winter will jeder Kohle.' }, { monate: [4, 5, 6], faktor: 0.88, text: 'Im Sommer heizt niemand.' }],
-  getreide: [{ monate: [7, 8, 9], faktor: 0.78, text: 'Die Ernte ist eingebracht.' }, { monate: [3, 4, 5], faktor: 1.25, text: 'Vor der neuen Ernte sind die Speicher leer.' }],
-  mehl: [{ monate: [8, 9, 10], faktor: 0.85, text: 'Nach der Ernte mahlen die Mühlen rund um die Uhr.' }, { monate: [3, 4, 5], faktor: 1.15, text: 'Vor der neuen Ernte ist Mehl knapp.' }],
-  nahrung: [{ monate: [2, 3, 4], faktor: 1.15, text: 'Im Frühjahr gehen überall die Vorräte aus.' }],
-  holz: [{ monate: [3, 4, 5, 6], faktor: 1.15, text: 'Im Frühjahr wird überall gebaut.' }],
-  stein: [{ monate: [3, 4, 5, 6], faktor: 1.12, text: 'Im Frühjahr wird überall gebaut.' }],
-  gueter: [{ monate: [10, 11], faktor: 1.15, text: 'Vor Weihnachten sind Güter gefragt.' }],
+  kohle: [{ monate: [9, 10, 11, 0], faktor: 1.35, text: 'Alle heizen.' }, { monate: [4, 5, 6], faktor: 0.88, text: 'Niemand heizt.' }],
+  getreide: [{ monate: [7, 8, 9], faktor: 0.78, text: 'Die Ernte ist da.' }, { monate: [3, 4, 5], faktor: 1.25, text: 'Kurz vor der Ernte.' }],
+  mehl: [{ monate: [8, 9, 10], faktor: 0.85, text: 'Kurz nach der Ernte.' }, { monate: [3, 4, 5], faktor: 1.15, text: 'Kurz vor der Ernte.' }],
+  nahrung: [{ monate: [2, 3, 4], faktor: 1.15, text: 'Die Vorräte gehen aus.' }],
+  holz: [{ monate: [3, 4, 5, 6], faktor: 1.15, text: 'Alle bauen.' }],
+  stein: [{ monate: [3, 4, 5, 6], faktor: 1.12, text: 'Alle bauen.' }],
+  gueter: [{ monate: [10, 11], faktor: 1.15, text: 'Weihnachten naht.' }],
 };
 
 export const VERTRAG = {

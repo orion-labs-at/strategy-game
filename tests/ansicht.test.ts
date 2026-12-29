@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { istTreffbar } from '../src/ansicht/blick';
 import { ton } from '../src/ansicht/farben';
 import { lastwagen, lokomotive } from '../src/ansicht/fahrzeuge';
 import { bauwerk, geruest, varianten, warenmodell } from '../src/ansicht/gebaeudemodelle';
@@ -71,6 +72,27 @@ describe('Kamera', () => {
     for (const s of staedte) { const p = k.aufSchirm(s.x, 0.2, s.y); expect(p.x > 60 && p.x < 1380 && p.y > 60 && p.y < 840, s.name).toBe(true); }
     // Ganz weit weg liegt das Land gerade: Hamburg genau so weit rechts wie auf der Karte.
     expect(Math.sin(k.winkel)).toBeCloseTo(0, 1);
+  });
+});
+
+describe('Empfohlener Bauplatz', () => {
+  const spiel = neuesSpiel(7), karte = spiel.karte(), relief = new Relief(karte), n = karte.breite;
+  const bei = (feld: number, entfernung: number): Kamera => { const k = new Kamera(n); k.groesse(1280, 720); return k.dort(feld % n, Math.floor(feld / n), entfernung); };
+
+  it('zählt nur als treffbar, wenn ein Klick auf die Feldmitte auch dieses Feld meint', () => {
+    const plaetze = [...new Set((['wohnhaus', 'bauernhof', 'zeche', 'holzfaeller'] as const).flatMap(t => spiel.bauplaetze(t)))];
+    const frei = plaetze.filter(f => istTreffbar(relief, bei(f, 27), f));
+    // Das meiste Land liegt offen da, aber hinter Bergen gibt es Felder, die kein Klick erreicht.
+    expect(frei.length / plaetze.length).toBeGreaterThan(0.8);
+    expect(frei.length).toBeLessThan(plaetze.length);
+  });
+
+  it('die vorausgeschaute Kamera steht genau dort, wo die Fahrt endet', () => {
+    const k = kamera(), ziel = k.dort(12, 40, 27);
+    expect([k.x, k.y]).toEqual([30, 30]);
+    k.fahreZu(12, 40, 27);
+    laufe(k);
+    expect([k.x, k.y, k.entfernung].map(v => Math.round(v * 10))).toEqual([ziel.x, ziel.y, ziel.entfernung].map(v => Math.round(v * 10)));
   });
 });
 

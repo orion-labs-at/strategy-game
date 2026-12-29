@@ -1,8 +1,8 @@
 import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe } from '../werte/politik';
 import {
-  anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, PRESSE, type Anlass, type Blatt,
+  anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, PRESSE, type Anlass, type Blatt,
 } from '../werte/presse';
-import { fuelle, imBezirk, THEMEN } from '../werte/themen';
+import { bezirksworte, fuelle, THEMEN } from '../werte/themen';
 import { WAREN } from '../werte/waren';
 import { WENDEPUNKTE } from '../werte/chronik';
 import { notiere } from './chronik';
@@ -25,7 +25,7 @@ function zaehle(p: Partie, s: Staat, art: string): number {
 /** Setzt eine Ausgabe. Unter staatlicher Aufsicht verschwinden die kritischen Blätter, dafür kursiert ein Flugblatt. Bots lesen keine Zeitung. */
 function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schlecht' | 'bezirk'>, vorlagen: Vorlagen, werte: Fuellung, nr: number): void {
   if (s.kern) return;
-  const name = s.bezirke[kopf.bezirk]?.name, alles = { bezirk: name ?? 'Das Land', im: name ? imBezirk(name) : 'im ganzen Land', chef: s.profil.fuehrung, ...werte };
+  const alles = { ...bezirksworte(s.bezirke[kopf.bezirk]?.name), chef: s.profil.fuehrung, ...werte };
   const aufsicht = s.politik.gesetze.presse > 0, erlaubt = (b: Blatt) => b === 'flugblatt' ? aufsicht : !aufsicht || b === 'rundfunk' || (b === 'boerse' && !kopf.schlecht);
   s.politik.zeitung.push({
     nr: ++p.nummer, monat: monat(p), ...kopf, anlass: fuelle(kopf.anlass, alles),
@@ -49,20 +49,20 @@ const urteil = (blatt: 'schicht' | 'feld' | 'boerse', wirkung: Partial<Record<Gr
 
 /** Ein Gesetz ist durch. Neue Stufen haben eigene Texte, sonst entscheidet, wer gewinnt und wer verliert. */
 export function druckeGesetz(p: Partie, s: Staat, gesetz: Gesetz, von: number, stufe: number): void {
-  const { name, stufen } = gesetzwerte(gesetz), titel = `${name}, ${stufen[stufe].name}`, eigene = GESETZTEXTE[gesetz]?.[stufe];
+  const { stufen } = gesetzwerte(gesetz), titel = stufen[stufe].beschluss, eigene = GESETZTEXTE[gesetz]?.[stufe];
   const wirkung = Object.fromEntries(GRUPPENLISTE.map(g => [g, (stufen[stufe].stimmung[g] ?? 0) - (stufen[von].stimmung[g] ?? 0)])) as Record<Gruppe, number>;
   const allgemein: Vorlagen = { rundfunk: ['Das Parlament stimmt zu: {titel}'], flugblatt: ['{titel}: Fragt euch, wer davon hat!'] };
   for (const b of ['schicht', 'feld', 'boerse'] as const) allgemein[b] = GESETZ_ALLGEMEIN[b][urteil(b, wirkung, 2)];
   const vorlagen = eigene ? Object.fromEntries(Object.entries(eigene).map(([b, t]) => [b, [t]])) as Vorlagen : allgemein;
-  setze(p, s, { art: 'gesetz', anlass: `Angenommen: ${titel}`, schlecht: false, bezirk: -1 }, vorlagen, { titel }, 0);
+  setze(p, s, { art: 'gesetz', anlass: `Beschlossen: ${titel}`, schlecht: false, bezirk: -1 }, vorlagen, { titel }, 0);
 }
 
-/** Der Spieler hat entschieden, und jedes Blatt fragt: Was heißt das für unsere Leser? */
-export function druckeEntscheidung(p: Partie, s: Staat, titel: string, wahl: string, wirkung: Partial<Record<Gruppe, number>>, bezirk = -1): void {
+/** Der Spieler hat entschieden, und jedes Blatt fragt: Was heißt das für unsere Leser? Nach einem Unglück schreiben alle nüchtern. */
+export function druckeEntscheidung(p: Partie, s: Staat, schlagzeile: string, wirkung: Partial<Record<Gruppe, number>>, bezirk = -1, ernst = false): void {
   if (s.kern) return;
-  const vorlagen: Vorlagen = { rundfunk: ENTSCHEIDUNG_RUNDFUNK, flugblatt: ENTSCHEIDUNG_FLUGBLATT };
-  for (const b of ['schicht', 'feld', 'boerse'] as const) vorlagen[b] = ENTSCHEIDUNG_ALLGEMEIN[b][urteil(b, wirkung, 2)];
-  setze(p, s, { art: 'entscheidung', anlass: titel, schlecht: GRUPPENLISTE.reduce((n, g) => n + (wirkung[g] ?? 0), 0) < -4, bezirk }, vorlagen, { wahl, titel }, zaehle(p, s, 'entscheidung'));
+  const vorlagen: Vorlagen = { rundfunk: ENTSCHEIDUNG_RUNDFUNK, flugblatt: ENTSCHEIDUNG_FLUGBLATT }, texte = ernst ? ENTSCHEIDUNG_ERNST : ENTSCHEIDUNG_ALLGEMEIN;
+  for (const b of ['schicht', 'feld', 'boerse'] as const) vorlagen[b] = texte[b][urteil(b, wirkung, 2)];
+  setze(p, s, { art: 'entscheidung', anlass: schlagzeile, schlecht: GRUPPENLISTE.reduce((n, g) => n + (wirkung[g] ?? 0), 0) < -4, bezirk }, vorlagen, {}, zaehle(p, s, 'entscheidung'));
 }
 
 /* ---------- Lagebericht ---------- */

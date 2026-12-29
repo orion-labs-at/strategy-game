@@ -19,16 +19,14 @@ export const PRESSE = {
   /** So viele Ausgaben bleiben zum Nachlesen. */
   archiv: 48,
   /** Geräumte Trümmer, die eine Schlagzeile wert sind */
-  truemmer: [1, 5, 10, 20, 30, 40, 60],
-  /** Unter Aufsicht des Staates spricht sich Ärger langsamer herum: So viel kommt davon noch an. */
-  aufsicht: 0.6,
+  truemmer: [3, 8, 15, 25, 40, 60],
 };
 
 /** Dieselbe Nachricht aus mehreren Blickwinkeln, je Blatt mehrere Fassungen. Unter Aufsicht fallen kritische Blätter weg. */
 export interface Meldungswerte { titel: string; schlecht?: boolean; texte: Partial<Record<Blatt, readonly string[]>> }
 
 /**
- * Platzhalter: {im} „im Ruhrgebiet“, {bezirk} der Name allein, {n} eine Zahl, {ware}, {satz} ein Steuersatz, {titel}, {wahl}, {chef} und {p} Prozent.
+ * Platzhalter: {im} „im Ruhrgebiet“, {wer} „das Ruhrgebiet“, {wen} und {wem} im passenden Fall, {aus} „aus dem Ruhrgebiet“, {n} eine Zahl, {n|Feld|Felder} das passende Wort dazu, {ware}, {satz} ein Steuersatz, {titel}, {wahl}, {chef} und {p} Prozent.
  * Welche Fassung dran ist, zählt die Partie mit. So wiederholt sich nichts, bevor alle dran waren.
  */
 export const ANLAESSE = {
@@ -36,7 +34,7 @@ export const ANLAESSE = {
   hunger: {
     titel: 'Hunger {im}', schlecht: true, texte: {
       rundfunk: ['Regierung bittet um Geduld bei der Verteilung der Lebensmittel', 'Hausfrauen verraten: Zehn Gerichte aus fast nichts'],
-      schicht: ['Leerer Henkelmann, volle Schicht: {bezirk} arbeitet mit knurrendem Magen', '„Mein Kleiner fragt nach Brot, was soll ich ihm sagen?“', 'Wer Stahl kochen soll, braucht erst etwas im Topf'],
+      schicht: ['Leerer Henkelmann, volle Schicht: {wer} arbeitet mit knurrendem Magen', '„Mein Kleiner fragt nach Brot, was soll ich ihm sagen?“', 'Wer Stahl kochen soll, braucht erst etwas im Topf'],
       feld: ['Die Städter hungern, und wir sollen schuld sein?', 'Hamsterer {im}: Jetzt tauschen sie Teppiche gegen Kartoffeln', 'Ohne Mühle kein Mehl, ohne Mehl kein Brot. So schwer ist das nicht'],
       boerse: ['Hungrige Belegschaften schaffen nur die Hälfte', 'Lebensmittelpreise {im}: Der Schwarzmarkt freut sich', 'Brot wird zur härtesten Währung des Landes'],
       flugblatt: ['Sie essen. Ihr nicht.'],
@@ -45,17 +43,17 @@ export const ANLAESSE = {
   kaelte: {
     titel: 'Kalte Öfen {im}', schlecht: true, texte: {
       rundfunk: ['Wetterdienst: Der Frühling kommt bestimmt', 'Ratgeber: So halten Sie mit einer Decke zwei Leute warm'],
-      schicht: ['Wir holen die Kohle aus der Erde und frieren zu Hause', 'Eisblumen am Fenster, innen: {bezirk} friert', 'Kinder {im} machen Hausaufgaben im Mantel'],
+      schicht: ['Wir holen die Kohle aus der Erde und frieren zu Hause', 'Eisblumen am Fenster, innen: {wer} friert', 'Kinder {im} machen Hausaufgaben im Mantel'],
       feld: ['Wer einen Wald hat, hat jetzt viele neue Freunde', 'Frost {im}: Im Stall ist es wärmer als in der Stube', 'Nachts verschwindet das Brennholz, und keiner war es'],
-      boerse: ['Kohle fehlt an allen Ecken: Wer rechnet da eigentlich?', 'Erkältete Belegschaft kostet {bezirk} ganze Wochen', 'Ofenbauer melden: Alles verkauft, nichts zum Heizen'],
+      boerse: ['Kohle fehlt an allen Ecken: Wer rechnet da eigentlich?', 'Erkältete Belegschaft kostet {wen} ganze Wochen', 'Ofenbauer melden: Alles verkauft, nichts zum Heizen'],
       flugblatt: ['In den Ämtern ist es warm. Geht euch dort aufwärmen!'],
     },
   },
   wohnungsnot: {
     titel: 'Wohnungsnot {im}', schlecht: true, texte: {
       rundfunk: ['Zusammenrücken macht Freunde: Familien {im} teilen sich die Küche', 'Regierung zählt Wohnungen und kommt gut voran'],
-      schicht: ['Drei Familien, eine Küche, kein Ende: {n} suchen {im} ein Dach', 'Ausgebombt, vertrieben, vertröstet: {bezirk} wartet auf Wohnungen', 'Tagsüber am Hochofen, nachts auf dem Küchenboden der Tante'],
-      feld: ['Einquartierung auf dem Hof: Die gute Stube ist jetzt Schlafsaal', '{bezirk} rückt zusammen. Oma schläft in der Speisekammer', 'Wer ein Zimmer frei hat, hat bald keins mehr frei'],
+      schicht: ['Drei Familien, eine Küche, kein Ende: {n} {n|Mensch sucht|Menschen suchen} {im} ein Dach', 'Ausgebombt, vertrieben, vertröstet: {wer} wartet auf Wohnungen', 'Tagsüber am Hochofen, nachts auf dem Küchenboden der Tante'],
+      feld: ['Einquartierung auf dem Hof: Die gute Stube ist jetzt Schlafsaal', '{wer} rückt zusammen. Oma schläft in der Speisekammer', 'Wer ein Zimmer frei hat, hat bald keins mehr frei'],
       boerse: ['Wo keiner wohnt, kann keiner arbeiten: Betriebe {im} suchen Leute', 'Ziegel müsste man haben: Wohnungsbau als Geschäft des Jahrzehnts', 'Arbeiter gefunden, Bett gesucht: Firmen {im} stellen Feldbetten auf'],
       flugblatt: ['Sie bauen Büros. Wir wohnen im Keller.'],
     },
@@ -63,9 +61,9 @@ export const ANLAESSE = {
   enge: {
     titel: 'Volle Häuser {im}', schlecht: true, texte: {
       rundfunk: ['Beliebte Gegend: Alle wollen {im} wohnen'],
-      schicht: ['Zu fünft im Zimmer: {bezirk} platzt aus den Nähten', 'Freie Wohnung {im}? Dafür müsste erst einer ausziehen'],
+      schicht: ['Zu fünft im Zimmer: {wer} platzt aus den Nähten', 'Freie Wohnung {im}? Dafür müsste erst einer ausziehen'],
       feld: ['Junge Leute bleiben auf dem Hof. Wohin auch sonst?', 'Der Knecht schläft im Heu und sagt, es sei ruhiger so'],
-      boerse: ['Vermieter {im} suchen sich die Mieter aus', 'Kein Zuzug ohne Zimmer: {bezirk} bremst sich selbst'],
+      boerse: ['Vermieter {im} suchen sich die Mieter aus', 'Kein Zuzug ohne Zimmer: {wer} bremst sich selbst'],
     },
   },
   arbeitslos: {
@@ -116,18 +114,18 @@ export const ANLAESSE = {
   wohnen: {
     titel: 'Warten auf ein besseres Leben {im}', schlecht: true, texte: {
       rundfunk: ['Hörerwunsch: ein Bad mit Wanne. Wir spielen dazu Wassermusik'],
-      schicht: ['Noch immer Notwohnung: {bezirk} hat die Pappe vor dem Fenster satt', 'Ein eigenes Klo, das wäre was', 'Aufbau ist schön. Wir würden ihn gern auch von innen sehen'],
+      schicht: ['Noch immer Notwohnung: {wer} hat die Pappe vor dem Fenster satt', 'Ein eigenes Klo, das wäre was', 'Aufbau ist schön. Wir würden ihn gern auch von innen sehen'],
       feld: ['Städter wollen Badewannen. Wir hätten gern erst einmal eine Straße', 'Strom im Stall? Der Großvater sagt, die Kuh findet auch so nach Hause'],
-      boerse: ['Badewannen, Radios, Kühlschränke: Der Markt wartet auf Wohnungen, die sie tragen', '{bezirk} will besser wohnen, und das ist gut fürs Geschäft'],
+      boerse: ['Badewannen, Radios, Kühlschränke: Der Markt wartet auf Wohnungen, die sie tragen', '{wer} will besser wohnen, und das ist gut fürs Geschäft'],
       flugblatt: ['Ein Provisorium, das Jahre hält, ist keins mehr.'],
     },
   },
   truemmer: {
     titel: 'Trümmer {im}', schlecht: true, texte: {
       rundfunk: ['Trümmergrundstück {im} wird Blumenbeet: Bürger packen an'],
-      schicht: ['Kinder {im} spielen im Schutt. Einer hat dort gewohnt', 'Der Krieg ist lange vorbei, und {bezirk} klopft noch immer Steine', '{n} Trümmerfelder {im}: Wer räumt endlich auf?'],
+      schicht: ['Kinder {im} spielen im Schutt. Einer hat dort gewohnt', 'Der Krieg ist lange vorbei, und {wer} klopft noch immer Steine', '{n} {n|Trümmerfeld|Trümmerfelder} {im}: Wer räumt endlich auf?'],
       feld: ['Wer in die Stadt fährt, kommt mit Staub in den Augen heim', 'Aus Trümmern wächst Löwenzahn. Mehr nicht'],
-      boerse: ['Beste Lage, leider voller Schutt: Grundstücke {im} liegen brach', 'Unter den Trümmern liegt Stahl. Man müsste sich nur bücken', '{bezirk}: Hinter jedem Schutthaufen ein verhinderter Neubau'],
+      boerse: ['Beste Lage, leider voller Schutt: Grundstücke {im} liegen brach', 'Unter den Trümmern liegt Stahl. Man müsste sich nur bücken', 'Bauplätze {im}: Hinter jedem Schutthaufen ein verhinderter Neubau'],
       flugblatt: ['Den Schutt haben sie uns gelassen.'],
     },
   },
@@ -135,7 +133,7 @@ export const ANLAESSE = {
     titel: 'Zu wenige Höfe {im}', schlecht: true, texte: {
       rundfunk: ['Landluft {im}: Ein Besuch auf dem letzten Hof'],
       schicht: ['Bauern {im} suchen Arbeit in der Fabrik. Rückt mal zusammen', 'Wenn keiner mehr sät, was essen wir dann?'],
-      feld: ['Drei Söhne, ein Hof: {bezirk} braucht Land für seine Bauern', 'Vom Feld vertrieben und {im} gelandet: Bauern ohne Boden', 'Der Pflug steht beim Pfandleiher, das Feld liegt brach'],
+      feld: ['Drei Söhne, ein Hof: {wer} braucht Land für seine Bauern', 'Vom Feld vertrieben und {im} gelandet: Bauern ohne Boden', 'Der Pflug steht beim Pfandleiher, das Feld liegt brach'],
       boerse: ['Landwirtschaft {im}: Für Geldgeber noch zu grün', 'Weniger Höfe, teurere Milch. So rechnet sich das nicht'],
       flugblatt: ['Für Schlote ist Platz. Für Höfe nicht.'],
     },
@@ -144,7 +142,7 @@ export const ANLAESSE = {
     titel: 'Getreide ohne Käufer', schlecht: true, texte: {
       rundfunk: ['Rekordernte: Die Scheunen sind voll'],
       schicht: ['Korn liegt auf dem Hof, Brot fehlt im Laden. Finde den Fehler', 'Getreide bis zur Decke, aber keine Mühle weit und breit'],
-      feld: ['Die Mäuse {im} leben gut von unserer Ernte', 'Ernte gut, alles liegt: {bezirk} findet keinen Müller', 'Ein Bauer hat nachgerechnet: Säcke stapeln bringt gar nichts ein'],
+      feld: ['Die Mäuse {im} leben gut von unserer Ernte', 'Ernte gut, alles liegt: {wer} findet keinen Müller', 'Ein Bauer hat nachgerechnet: Säcke stapeln bringt gar nichts ein'],
       boerse: ['Korn ohne Mühle: Hier liegt Geld auf der Tenne', 'Müller gesucht: Selten war ein Geschäft so offensichtlich'],
     },
   },
@@ -160,14 +158,14 @@ export const ANLAESSE = {
     titel: 'Weite Wege für die Höfe {im}', schlecht: true, texte: {
       rundfunk: ['Wandern mit der Milchkanne: Ein Bauer {im} erzählt'],
       schicht: ['Die Milch war frisch, als sie losfuhr'],
-      feld: ['Bis zum Lager und zurück ist der Tag vorbei', 'Unser Ochse kennt den Weg. Er seufzt schon beim Anspannen', 'Ein Lagerhaus in der Nähe, mehr wollen wir gar nicht'],
+      feld: ['Bis zum Lager und zurück ist der Tag vorbei', 'Unser Ochse kennt den Weg. Er seufzt schon beim Anspannen', 'Ein Lager in der Nähe, mehr wollen wir gar nicht'],
       boerse: ['Fuhrwerke {im} fahren mehr als sie laden'],
     },
   },
   leute: {
     titel: 'Arbeiter gesucht {im}', schlecht: true, texte: {
       rundfunk: ['Wer sucht, der findet: Betriebe {im} freuen sich auf Sie'],
-      schicht: ['Doppelschicht, weil der Zweite fehlt: {bezirk} geht am Stock', 'Wir würden ja kommen. Aber wohin mit dem Bett?'],
+      schicht: ['Doppelschicht, weil der Zweite fehlt: {wer} geht am Stock', 'Wir würden ja kommen. Aber wohin mit dem Bett?'],
       feld: ['Die Fabrik hat uns den Knecht abgeworben', 'Melker {im} dringend gesucht, Kuh vorhanden'],
       boerse: ['Maschinen poliert, Halle leer: Betriebe {im} finden keine Leute', 'Ein Wohnhaus wäre jetzt die beste Investition', 'Vorarbeiter {im} vom Nachbarn weggelockt. Mit einem Schinken'],
     },
@@ -175,21 +173,21 @@ export const ANLAESSE = {
   werke: {
     titel: 'Unternehmer vermissen Werke {im}', schlecht: true, texte: {
       rundfunk: ['Schöne Aussicht {im}: kein Schlot stört den Blick'],
-      schicht: ['Ohne Werk kein Lohn: {bezirk} wartet auf Fabriken'],
+      schicht: ['Ohne Werk kein Lohn: {wer} wartet auf Fabriken'],
       feld: ['Fabrik {im} geplant? Bitte nicht neben dem Stall'],
-      boerse: ['Geld wäre da, Werke nicht: {bezirk} verschläft den Aufschwung', 'Anderswo rauchen Schlote, {im} raucht nur der Pförtner', 'Ein Unternehmer {im} sucht ein Unternehmen'],
+      boerse: ['Geld wäre da, Werke nicht: {wer} verschläft den Aufschwung', 'Anderswo rauchen Schlote, {im} raucht nur der Pförtner', 'Ein Unternehmer {im} sucht ein Unternehmen'],
     },
   },
   werkstoff: {
     titel: 'Werke {im} stehen still', schlecht: true, texte: {
       rundfunk: ['Betriebe {im} nutzen Pause für den Frühjahrsputz'],
-      schicht: ['Ohne {ware} keine Schicht und kein Lohn. Karten spielen kann {bezirk} jetzt gut', 'Meister fegt zum dritten Mal die Halle: Es fehlt {ware}'],
+      schicht: ['Ohne {ware} keine Schicht und kein Lohn. Karten spielen kann {wer} jetzt gut', 'Meister fegt zum dritten Mal die Halle: Es fehlt {ware}'],
       feld: ['Die Schlote rauchen nicht, die Wäsche bleibt weiß', 'Werk {im} steht still. Man hört wieder die Vögel'],
       boerse: ['{ware} fehlt: Teure Maschinen {im} spielen Museum', 'Voll bezahlt, halb beschäftigt: Werke {im} warten auf {ware}', 'Lieferant verspricht {ware} bis Montag. Er sagte nicht, welchen'],
     },
   },
   rauch: {
-    titel: 'Rauch über {bezirk}', schlecht: true, texte: {
+    titel: 'Rauch über {wem}', schlecht: true, texte: {
       rundfunk: ['Leichter Dunst {im}, gegen Abend auflockernd'],
       schicht: ['Weiße Wäsche raus, graue Wäsche rein: Waschtag {im}', 'Der Doktor sagt frische Luft. Wo {im} gibt es die?'],
       feld: ['Der Regen {im} schmeckt nach Ofenrohr', 'Salat waschen, zweimal: Ruß auf den Feldern {im}'],
@@ -202,7 +200,7 @@ export const ANLAESSE = {
       rundfunk: ['Falls Sie uns hören: Es gibt gerade Strom'],
       schicht: ['Fahrstuhl fest, Band fest, Meister ruhig: Stromausfall {im}', 'Abendessen bei Kerzenschein. Romantik war nicht geplant'],
       feld: ['Die Melkmaschine schweigt. Großmutter kann es noch von Hand', 'Strom weg {im}. Die Hühner gehen einfach früher schlafen'],
-      boerse: ['Jede dunkle Stunde kostet {bezirk} einen ganzen Lastwagen Ware', 'Kerzenfabrik meldet bestes Jahr der Firmengeschichte'],
+      boerse: ['Jede dunkle Stunde kostet {wen} einen ganzen Lastwagen Ware', 'Kerzenfabrik meldet bestes Jahr der Firmengeschichte'],
       flugblatt: ['Im Dunkeln lässt sich gut munkeln.'],
     },
   },
@@ -217,18 +215,18 @@ export const ANLAESSE = {
   streik: {
     titel: 'Streik {im}', schlecht: true, texte: {
       rundfunk: ['Einzelne Betriebe {im} machen Pause', 'Gespräche {im} laufen, die Bänder bald wieder'],
-      schicht: ['Alle Räder {im} stehen still', '{bezirk} streikt, und die Suppe wird geteilt', 'Am Tor {im} brennt das Feuer die ganze Nacht'],
+      schicht: ['Alle Räder {im} stehen still', '{wer} streikt, und die Suppe wird geteilt', 'Am Tor {im} brennt das Feuer die ganze Nacht'],
       feld: ['In der Stadt wird gestreikt. Unsere Kühe haben davon nichts gehört', 'Streik {im}: Milch kommt trotzdem, irgendwer muss ja'],
-      boerse: ['Streik {im} kostet jeden Tag ein kleines Vermögen', 'Tore zu, Aufträge weg: {bezirk} verspielt seinen Ruf'],
+      boerse: ['Streik {im} kostet jeden Tag ein kleines Vermögen', 'Tore zu, Aufträge weg: {wer} verspielt seinen Ruf'],
       flugblatt: ['Wenn wir stehen, steht alles.'],
     },
   },
   aufbau: {
     titel: 'Aufbau {im}', texte: {
-      rundfunk: ['Richtfest {im}: Der Kranz hängt', 'Hammerschläge statt Sirenen: {bezirk} baut auf'],
-      schicht: ['Maurer {im} haben Schwielen und gute Laune', 'Endlich Lärm, der etwas bringt: {bezirk} baut', 'Unser Werk: Wo gestern nichts war, steht heute ein Haus'],
+      rundfunk: ['Richtfest {im}: Der Kranz hängt', 'Hammerschläge statt Sirenen: {wer} baut auf'],
+      schicht: ['Maurer {im} haben Schwielen und gute Laune', 'Endlich Lärm, der etwas bringt: {wer} baut', 'Unser Werk: Wo gestern nichts war, steht heute ein Haus'],
       feld: ['Es wird gebaut {im}. Hoffentlich auch mal ein Weg zu uns', 'Neue Nachbarn, neue Kunden: Mehr Leute wollen Milch'],
-      boerse: ['Bauwirtschaft {im}: Ziegel sind das neue Gold', 'Jeder Neubau {im} zieht den nächsten nach', '{bezirk} baut schneller, als der Handelsbote zählen kann'],
+      boerse: ['Bauwirtschaft {im}: Ziegel sind das neue Gold', 'Jeder Neubau {im} zieht den nächsten nach', '{wer} baut schneller, als der Handelsbote zählen kann'],
       flugblatt: ['Sie bauen. Aber für wen?'],
     },
   },
@@ -236,7 +234,7 @@ export const ANLAESSE = {
   sattGut: {
     titel: 'Es ist genug da {im}', texte: {
       rundfunk: ['Speicher gefüllt: Das Land schläft ruhig', 'Zweites Frühstück {im} wieder eingeführt'],
-      schicht: ['Zwei Stullen im Henkelmann, eine davon mit Wurst', '{bezirk} ist satt. Jetzt reden wir über den Rest'],
+      schicht: ['Zwei Stullen im Henkelmann, eine davon mit Wurst', '{wer} ist satt. Jetzt reden wir über den Rest'],
       feld: ['Brot auf jedem Tisch, und wer hat es gesät? Eben', 'Lob aus der Stadt: Das Brot schmeckt. Bitte, gern geschehen'],
       boerse: ['Satte Arbeiter, volle Auftragsbücher', 'Bäckereien {im} vermelden solides Geschäft mit viel Kruste'],
     },
@@ -244,7 +242,7 @@ export const ANLAESSE = {
   wohnenGut: {
     titel: 'Schöner wohnen {im}', texte: {
       rundfunk: ['Hausbesuch {im}: „Sehen Sie nur, fließendes Wasser!“'],
-      schicht: ['Endlich ein Schloss an der Tür und eine Wanne dahinter', 'Gardinen {im}: Wer hätte das vor drei Jahren gedacht?'],
+      schicht: ['Endlich ein Schloss an der Tür und eine Wanne dahinter', 'Gardinen {im}: Wer hätte das 1945 gedacht?'],
       feld: ['Verwandte {im} haben jetzt ein Bad. Wir baden weiter sonnabends', 'Die Stadt wohnt fein. Der Besuch bleibt trotzdem länger bei uns'],
       boerse: ['Neue Wohnungen, neue Wünsche: Möbelhäuser {im} jubeln', 'Wer gut wohnt, kauft gut ein'],
     },
@@ -261,7 +259,7 @@ export const ANLAESSE = {
     titel: 'Gutes Jahr auf dem Land', texte: {
       rundfunk: ['Erntedank {im}: Der größte Kürbis wiegt einen Zentner'],
       schicht: ['Bei den Bauern läuft es. Vielleicht wird die Butter ja mal billiger'],
-      feld: ['{bezirk} sät, mäht und lacht', 'Neue Höfe {im}: Endlich brennt wieder Licht im Tal', 'Zwei Traktoren im Dorf. Die Jugend redet von nichts anderem'],
+      feld: ['{wer} sät, mäht und lacht', 'Neue Höfe {im}: Endlich brennt wieder Licht im Tal', 'Zwei Traktoren im Dorf. Die Jugend redet von nichts anderem'],
       boerse: ['Landwirte {im} bestellen Maschinen, und zwar gleich zwei'],
     },
   },
@@ -347,10 +345,10 @@ export const ANLAESSE = {
   /* ---------- Ereignisse im Land ---------- */
   geraeumt: {
     titel: 'Trümmer geräumt {im}', texte: {
-      rundfunk: ['{n} Trümmerfelder weg: {bezirk} atmet auf', 'Schippe, Eimer, fertig: Schon {n} Felder geräumt'],
-      schicht: ['Schutt weg, Rücken krumm, Stolz groß: {n} Felder sind frei', 'Aus dem Keller kam ein Klavier. Es spielt noch', 'Jeder Stein einmal in der Hand gehabt: {bezirk} räumt auf'],
+      rundfunk: ['{n} {n|Trümmerfeld|Trümmerfelder} weg: {wer} atmet auf', 'Schippe, Eimer, fertig: Schon {n} {n|Feld|Felder} geräumt'],
+      schicht: ['Schutt weg, Rücken krumm, Stolz groß: {n} {n|Feld ist|Felder sind} frei', 'Aus dem Keller kam ein Klavier. Es spielt noch', 'Jeder Stein einmal in der Hand gehabt: {wer} räumt auf'],
       feld: ['Die Stadt ist wieder platt wie ein Acker. Jetzt nur noch säen', 'Aus Trümmern wird Bauland. Kartoffeln gingen auch'],
-      boerse: ['{n} Grundstücke frei: Bauherren {im} stehen Schlange', 'Alter Stahl, neues Geld: Räumen lohnt sich doppelt'],
+      boerse: ['{n} {n|Grundstück|Grundstücke} frei: Bauherren {im} stehen Schlange', 'Alter Stahl, neues Geld: Räumen lohnt sich doppelt'],
       flugblatt: ['Den Schutt räumen wir. Die Orden kriegen andere.'],
     },
   },
@@ -365,18 +363,18 @@ export const ANLAESSE = {
   },
   stufe3: {
     titel: 'Das erste gute Wohnhaus', texte: {
-      rundfunk: ['{bezirk} zeigt, wie es geht: Bad, Balkon, Radio'],
+      rundfunk: ['{wer} zeigt, wie es geht: Bad, Balkon, Radio'],
       schicht: ['Ein Arbeiter wohnt wie ein Direktor. Der Direktor ist irritiert'],
       feld: ['Elektrischer Herd {im}. Die Schwägerin gibt seit Tagen an'],
-      boerse: ['Kühlschrank in Sicht: {bezirk} wohnt sich in den Wohlstand'],
+      boerse: ['Kühlschrank in Sicht: {wer} wohnt sich in den Wohlstand'],
       flugblatt: ['Gut wohnen ist kein Orden. Es steht uns zu.'],
     },
   },
   streikDroht: {
     titel: 'Streik droht {im}', schlecht: true, texte: {
       rundfunk: ['Lebhafte Gespräche in den Betrieben {im}'],
-      schicht: ['Letzte Warnung aus {bezirk}: In zwei Monaten stehen wir auf', '{bezirk} stimmt ab: Die Fäuste waren schneller oben als die Hände'],
-      feld: ['Es gärt {im}. Und diesmal ist es nicht der Most', '{bezirk} hat genug: Die Mistgabel steht schon neben der Tür'],
+      schicht: ['Letzte Warnung {aus}: In zwei Monaten stehen wir auf', '{wer} stimmt ab: Die Fäuste waren schneller oben als die Hände'],
+      feld: ['Es gärt {im}. Und diesmal ist es nicht der Most', '{wer} hat genug: Die Mistgabel steht schon neben der Tür'],
       boerse: ['Streik {im}? Noch ließe sich reden', 'Unternehmer {im} zählen Vorräte und Nerven'],
       flugblatt: ['Zwei Monate noch. Haltet zusammen!'],
     },
@@ -384,9 +382,9 @@ export const ANLAESSE = {
   streikAbgewendet: {
     titel: 'Kein Streik {im}', texte: {
       rundfunk: ['Einigung {im}: Hände geschüttelt, Mützen auf'],
-      schicht: ['Geht doch: {bezirk} arbeitet weiter, aber wir schauen hin'],
+      schicht: ['Geht doch: {wer} arbeitet weiter, aber wir schauen hin'],
       feld: ['{im} wird wieder gearbeitet. Bei uns wurde nie aufgehört'],
-      boerse: ['Streik abgesagt: {bezirk} holt die Aufträge nach'],
+      boerse: ['Streik abgesagt: {wer} holt die Aufträge nach'],
       flugblatt: ['Sie hatten Angst vor uns. Merkt euch das.'],
     },
   },
@@ -394,8 +392,8 @@ export const ANLAESSE = {
     titel: 'Bauernstreik {im}', schlecht: true, texte: {
       rundfunk: ['Viele Trecker auf den Straßen {im}: Bauern machen einen Ausflug'],
       schicht: ['Bauern liefern nicht. Wir verstehen sie. Aber der Magen nicht'],
-      feld: ['Kein Sack verlässt den Hof: {bezirk} macht das Tor zu', 'Milch in den Bach: {bezirk} weint und kippt'],
-      boerse: ['Bauern blockieren {bezirk}: Die Preise ziehen an'],
+      feld: ['Kein Sack verlässt den Hof: {wer} macht das Tor zu', 'Milch in den Bach: {wer} weint und kippt'],
+      boerse: ['Bauern blockieren {wen}: Die Preise ziehen an'],
       flugblatt: ['Wer euch ernährt, den solltet ihr fragen.'],
     },
   },
@@ -411,18 +409,18 @@ export const ANLAESSE = {
   zusageGebrochen: {
     titel: 'Gebrochene Zusage', schlecht: true, texte: {
       rundfunk: ['Gespräche der Parteien dauern an'],
-      schicht: ['Wortbruch! {titel} wartet noch immer', 'Versprochen haben sie viel. Fragt {titel}'],
-      feld: ['Bei uns gilt ein Handschlag. In der Hauptstadt offenbar nicht', '{titel} vertröstet: So macht man keine Geschäfte'],
-      boerse: ['Vertrag ist Vertrag, außer im Kabinett', 'Regierung lässt {titel} sitzen: Verlässlich ist anders'],
+      schicht: ['Wortbruch! {pwer} wartet noch immer', 'Versprochen haben sie viel. Fragt {pwen}'],
+      feld: ['Bei uns gilt ein Handschlag. In der Hauptstadt offenbar nicht', '{pwen} vertröstet: So macht man keine Geschäfte'],
+      boerse: ['Vertrag ist Vertrag, außer im Kabinett', 'Regierung lässt {pwen} sitzen: Verlässlich ist anders'],
       flugblatt: ['Ihr Wort ist nichts wert.'],
     },
   },
   versprochen: {
     titel: 'Du versprichst: {titel}', texte: {
-      rundfunk: ['Die Regierung gibt ihr Wort: „{titel}“', 'Rede an alle: „{titel}“ in {n} Monaten'],
+      rundfunk: ['Die Regierung gibt ihr Wort: „{titel}“', 'Rede an alle: „{titel}“ in {n} {n|Monat|Monaten}'],
       schicht: ['„{titel}“: Wir haben es uns aufgeschrieben. Mit Datum', '„{titel}“? Wir glauben es, wenn wir es sehen'],
       feld: ['Große Worte: „{titel}“. Der Bauer schaut zum Himmel und wartet', '„{titel}“, sagt die Regierung. Die Ernte sagt immer die Wahrheit'],
-      boerse: ['„{titel}“: Wir rechnen noch, ob das aufgeht', 'Versprechen sind Kredite. Dieses läuft {n} Monate'],
+      boerse: ['„{titel}“: Wir rechnen noch, ob das aufgeht', 'Versprechen sind Kredite. Dieses läuft {n} {n|Monat|Monate}'],
       flugblatt: ['Versprechen kosten nichts. Noch nicht.'],
     },
   },
@@ -447,9 +445,9 @@ export const ANLAESSE = {
   abgelehnt: {
     titel: 'Abgelehnt: {titel}', schlecht: true, texte: {
       rundfunk: ['Beratung über „{titel}“ wird vertagt', 'Das Parlament möchte noch einmal nachdenken'],
-      schicht: ['Nur {n} Stimmen: Die Regierung rennt gegen die eigene Tür', '„{titel}“ durchgefallen. Zuhören hätte geholfen'],
-      feld: ['Viel Wind im Parlament, kein Regen: „{titel}“ abgelehnt', '{n} Stimmen reichen nicht. Zählen lernt man auf dem Viehmarkt'],
-      boerse: ['Abstimmung verloren: Betriebe planen erst einmal gar nichts', '„{titel}“ scheitert mit {n} Stimmen. Unruhe an der Börse'],
+      schicht: ['Nur {n} {n|Stimme|Stimmen}: Die Regierung rennt gegen die eigene Tür', '„{titel}“ durchgefallen. Zuhören hätte geholfen'],
+      feld: ['Viel Wind im Parlament, kein Regen: „{titel}“ abgelehnt', '{n} {n|Stimme reicht|Stimmen reichen} nicht. Zählen lernt man auf dem Viehmarkt'],
+      boerse: ['Abstimmung verloren: Betriebe planen erst einmal gar nichts', '„{titel}“ scheitert mit {n} {n|Stimme|Stimmen}. Unruhe an der Börse'],
       flugblatt: ['Nicht einmal ihr eigenes Parlament folgt ihnen.'],
     },
   },
@@ -457,7 +455,7 @@ export const ANLAESSE = {
   wahlkampf: {
     titel: 'Der Wahlkampf beginnt', texte: {
       rundfunk: ['Noch sechs Monate: Regierung blickt zuversichtlich auf die Wahl'],
-      schicht: ['Umfrage: {p} % für die Regierung. {bezirk} am schwersten zu überzeugen'],
+      schicht: ['Umfrage: {p} % für die Regierung. {wer} ist am schwersten zu überzeugen'],
       feld: ['Bald kommen sie wieder in den Dreck und streicheln Kälber'],
       boerse: ['{p} % in der Umfrage: Die Wetten laufen'],
       flugblatt: ['Am Wahltag zählt eure Stimme. Nur an diesem Tag.'],
@@ -490,10 +488,19 @@ export const ANLAESSE = {
       flugblatt: ['Gewonnen haben sie. Wir zählen weiter mit.'],
     },
   },
+  neuanfang: {
+    titel: 'Neue Regierung, zweite Chance', texte: {
+      rundfunk: ['Die neue Regierung bittet um Vertrauen und um etwas Geduld'],
+      schicht: ['Neues Türschild, alte Sorgen: Wir schauen genau hin'],
+      feld: ['Neuer Mann, alter Traktor: Jetzt zeig, was du kannst'],
+      boerse: ['Zweite Chance für die Regierung, leerere Kasse für das Land'],
+      flugblatt: ['Neuer Anstrich, dasselbe Haus.'],
+    },
+  },
   wahlVerloren: {
     titel: 'Wahl verloren mit {p} %', schlecht: true, texte: {
       rundfunk: ['Wir danken der alten Regierung und begrüßen die neue'],
-      schicht: ['Abgewählt: {bezirk} hat es satt gehabt'],
+      schicht: ['Abgewählt: {wer} hat es satt gehabt'],
       feld: ['Die Ernte ist eingefahren, und sie war mager: nur {p} %'],
       boerse: ['Machtwechsel: Unternehmer lassen die Mäntel erst einmal an'],
       flugblatt: ['Unsere Stimme hat gereicht.'],
@@ -543,22 +550,31 @@ export const GESETZ_ALLGEMEIN: Record<'schicht' | 'feld' | 'boerse', Dreiklang> 
   feld: { gut: ['{titel}: Sogar auf dem Dorf wird genickt'], schlecht: ['{titel}: Das hat sich ein Städter ausgedacht'], egal: ['{titel}. Der Kohl wächst trotzdem'] },
   boerse: { gut: ['{titel}: Die Börse nickt zufrieden'], schlecht: ['{titel}: Die Rechnung geht an die Betriebe'], egal: ['{titel}: Der Markt nimmt es zur Kenntnis'] },
 };
+/**
+ * Entscheidungen des Spielers: Oben steht die eigene Schlagzeile der Antwort (`schlagzeile` in ereignisse.ts), darunter sagt jedes Blatt, was seine Leser davon haben.
+ * `ernst` gilt nach Unglück, Dürre und Hochwasser. Dann macht niemand Witze.
+ */
 export const ENTSCHEIDUNG_ALLGEMEIN: Record<'schicht' | 'feld' | 'boerse', Dreiklang> = {
   schicht: {
-    gut: ['„{wahl}“: Diesmal hat jemand an die Arbeiter gedacht', '„{wahl}“ war richtig. Wir sagen das selten', 'In der Kantine wurde genickt: „{wahl}“'],
-    schlecht: ['„{wahl}“: Ein Schlag ins Gesicht der Arbeiter', '„{wahl}“? Das vergessen wir nicht so schnell', 'So nicht: „{wahl}“ bringt die Schicht auf'],
-    egal: ['„{wahl}“, sagt die Regierung. Die Schicht beginnt trotzdem um sechs', '„{wahl}“: Wir haben davon beim Frühstück gehört'],
+    gut: ['Diesmal hat jemand an die Arbeiter gedacht', 'Das war richtig. Wir sagen das selten', 'In der Kantine wurde genickt, und zwar zweimal'],
+    schlecht: ['Ein Schlag ins Gesicht der Arbeiter', 'Das vergessen wir nicht so schnell', 'So nicht: Die ganze Schicht ist aufgebracht'],
+    egal: ['Die Schicht beginnt trotzdem um sechs', 'Wir haben beim Frühstück davon gehört und weitergegessen'],
   },
   feld: {
-    gut: ['„{wahl}“: Dafür gibt es ein Glas Milch aufs Haus', '„{wahl}“. Der Stammtisch ist ausnahmsweise einig', 'Endlich eine Entscheidung mit Bodenhaftung: „{wahl}“'],
-    schlecht: ['„{wahl}“: So etwas fällt einem nur im Büro ein', '„{wahl}“: Der Bauer spuckt aus und schweigt', 'Mit „{wahl}“ ist auf dem Dorf kein Staat zu machen'],
-    egal: ['„{wahl}“. Der Hahn kräht, wie er will', '„{wahl}“: Beim Viehmarkt war es kein Thema'],
+    gut: ['Dafür gibt es ein Glas Milch aufs Haus', 'Der Stammtisch ist ausnahmsweise einig', 'Endlich eine Entscheidung mit Bodenhaftung'],
+    schlecht: ['So etwas fällt einem nur im Büro ein', 'Der Bauer spuckt aus und schweigt', 'Damit ist auf dem Dorf kein Staat zu machen'],
+    egal: ['Der Hahn kräht, wie er will', 'Beim Viehmarkt war es kein Thema'],
   },
   boerse: {
-    gut: ['„{wahl}“: Das nennen wir Augenmaß', '„{wahl}“. Unternehmer heben die Kaffeetasse', 'Kluger Zug: „{wahl}“'],
-    schlecht: ['„{wahl}“: Wer soll das bezahlen? Wir ahnen es', '„{wahl}“ verdirbt den Unternehmern den Appetit', 'Mit „{wahl}“ baut man keine Fabriken'],
-    egal: ['„{wahl}“: Die Kurse blinzeln nicht einmal', '„{wahl}“. An der Börse blieb es ruhig'],
+    gut: ['Das nennen wir Augenmaß', 'Unternehmer heben die Kaffeetasse', 'Kluger Zug, sagt sogar der Prokurist'],
+    schlecht: ['Wer soll das bezahlen? Wir ahnen es', 'Den Unternehmern ist der Appetit verdorben', 'So baut man keine Fabriken'],
+    egal: ['Die Kurse blinzeln nicht einmal', 'An der Börse blieb es ruhig'],
   },
 };
-export const ENTSCHEIDUNG_RUNDFUNK = ['Regierung entscheidet: „{wahl}“', '„{wahl}“: {chef} hat gesprochen', 'Nach langer Sitzung: „{wahl}“'];
-export const ENTSCHEIDUNG_FLUGBLATT = ['„{wahl}“? Fragt, wem das nützt!', 'Sie entscheiden. Wir baden es aus.'];
+export const ENTSCHEIDUNG_ERNST: Record<'schicht' | 'feld' | 'boerse', Dreiklang> = {
+  schicht: { gut: ['Die Hilfe kommt an. Mehr gibt es heute nicht zu sagen'], schlecht: ['Die Leute fühlen sich allein gelassen'], egal: ['In den Betrieben wird leiser gesprochen als sonst'] },
+  feld: { gut: ['Auf den Höfen atmet man ein wenig auf'], schlecht: ['Auf den Dörfern bleibt es still, und das heißt nichts Gutes'], egal: ['Auf dem Land rückt man zusammen'] },
+  boerse: { gut: ['Die Betriebe können weiterarbeiten'], schlecht: ['Die Betriebe rechnen mit schweren Monaten'], egal: ['An der Börse wurde heute kaum gehandelt'] },
+};
+export const ENTSCHEIDUNG_RUNDFUNK = ['{chef} hat entschieden', 'Nach langer Sitzung: Die Regierung handelt', 'Regierung erklärt: Lange beraten, gut überlegt'];
+export const ENTSCHEIDUNG_FLUGBLATT = ['Fragt, wem das nützt!', 'Sie entscheiden. Wir baden es aus.'];

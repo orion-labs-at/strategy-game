@@ -2,6 +2,7 @@ import { CHRONIK } from '../werte/chronik';
 import { SPIELER } from '../werte/staaten';
 import { anzahl, gebaeudeVon, monat } from './kennzahlen';
 import { strom } from './strom';
+import { STAEDTE, stadtBei } from './szenario';
 import type { Bestand, Chronikeintrag, Partie, Staat } from './typen';
 
 /** Schreibt etwas ins Geschichtsbuch der Partie. Nur der Spieler hat eines. */
@@ -15,10 +16,10 @@ export function notiere(p: Partie, s: Staat, text: string, art: Chronikeintrag['
 
 /** Zahlen von heute für den Vergleich mit dem ersten Tag. Reine Abfrage. */
 export function bestand(p: Partie, s: Staat): Bestand {
-  const wohnungen = [0, 0, 0], { nahrung, kohle, gueter } = s.vorrat;
-  for (const g of gebaeudeVon(p, s.nr)) if (g.typ === 'wohnhaus' && !g.bau) wohnungen[(g.stufe ?? 1) - 1]++;
+  const wohnungen = [0, 0, 0], ruinen = p.umfang === 'land' ? STAEDTE.map(() => 0) : [], { nahrung, kohle, gueter } = s.vorrat;
+  for (const g of gebaeudeVon(p, s.nr)) if (g.typ === 'wohnhaus' && !g.bau) wohnungen[(g.stufe ?? 1) - 1]++; else if (g.typ === 'ruine' && ruinen.length) ruinen[STAEDTE.findIndex(x => x.name === stadtBei(p, g.feld))]++;
   return {
-    monat: monat(p), truemmer: anzahl(p, s.nr, 'ruine'), wohnungen, einwohner: Math.round(s.einwohner), suchende: Math.floor(s.bezirke.reduce((n, b) => n + b.suchende, 0)),
+    monat: monat(p), truemmer: anzahl(p, s.nr, 'ruine'), ruinen, wohnungen, einwohner: Math.round(s.einwohner), suchende: Math.floor(s.bezirke.reduce((n, b) => n + b.suchende, 0)),
     nahrung, kohle, gueter, strom: strom(p, s.nr).erzeugt, zustimmung: s.politik.zustimmung,
   };
 }

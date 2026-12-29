@@ -19,10 +19,22 @@ export const LANDRAT = {
   bauEilt: 10, bauKnapp: 26,
   /** Was die Baustellen im Monat brauchen */
   baubedarf: { holz: 13, stein: 8, stahl: 1 } as Partial<Record<Ware, number>>,
-  /** Monate Vorrat an Nahrung: darunter Not, darunter Sorge */
-  brotNot: 3, brotSorge: 7,
-  /** So viel mehr als gegessen wird, soll gebacken werden */
-  brotPuffer: 1.05,
+  /** So viele Monate reicht die Nahrung aus eigener Kraft: bis dahin Not, bis dahin Sorge */
+  brotNot: 2, brotSorge: 6,
+  /** Punkte für volle Läden. Güter braucht das Volk ab diesem Monat, vorher gibt es Wichtigeres. */
+  gueter: 9, gueterAb: 3,
+  /** So viele Monate lässt sie eine Handelsregel in Ruhe, bevor sie zum Gegenteil rät */
+  regelruhe: 3,
+  /** Bis zu diesem Vielfachen des üblichen Preises kauft sie ein, was dringend fehlt */
+  notpreis: 1.5,
+  /** Unter diesem Teil des üblichen Preises bleibt Öl lieber im Lager */
+  oelpreis: 0.5,
+  /** Ab so vielen Punkten Zustimmung nennt sie einen Grund für schlechte Stimmung, und so viel wichtiger wird je Punkt, was dagegen hilft */
+  grundAb: 1, grundGewicht: 0.08,
+  /** So viele Monate vor der Wahl rät sie nicht mehr zu höheren Steuern oder neuen Gesetzen */
+  steuerruhe: 6,
+  /** Was über `reich` in der Kasse liegt, soll in so vielen Monaten ausgegeben sein, vor der Wahl schneller */
+  polster: 18,
   /** Volle Kasse: Ab so viel Geld denkt sie an Gesetze und niedrigere Steuern. Leere Kasse: darunter an höhere. */
   reich: 170, arm: 25,
   /** So viel soll im Monat zum Bauen bleiben, nachdem ein Gesetz bezahlt oder eine Steuer gesenkt ist. */
@@ -30,5 +42,20 @@ export const LANDRAT = {
   /** Anteil, mit dem ein Haus auch dann zählt, wenn die Wohnungsnot kaum noch schlimmer werden kann */
   trotzdem: 0.6,
   /** Besuche lohnen sich erst kurz vor der Wahl, denn die Freude verfliegt. */
-  besuchAb: 3,
+  besuchAb: 4,
 } as const;
+
+/** Woran `besterPlatz` ein Feld misst. Leistung und Weg gelten für alle, der Rest nur, wenn ein Land mehrere Bezirke hat. */
+export const PLATZWERT = {
+  leistung: 20, jeFeldWeg: 0.3,
+  /** Abzug für Engstellen, damit das Land dahinter erreichbar bleibt */
+  engstelle: 4, engstelleVorposten: 12,
+  /** Wohnhäuser: Anteil der Menschen ohne Dach, wie voll ein Haus sofort wird, und offene Stellen im Bezirk */
+  ohneDach: 40, hausVoll: 3, offeneStelle: 0.3,
+  /** Betriebe: Bezirke mit viel Arbeitslosigkeit */
+  arbeitslos: 6,
+  /** Mindestens so viel gilt ein Betrieb auch dort, wo Leute fehlen. */
+  personalMindestens: 0.05,
+  /** Für so viele Felder wird höchstens ein Weg gesucht. Das ist der teure Teil. */
+  geprueft: 150,
+};

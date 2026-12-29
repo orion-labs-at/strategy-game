@@ -183,6 +183,9 @@ export class Boden {
     return g;
   }
 
+  /** Neue Partie: Die gemalten Bilder dieser Landschaft braucht die Grafikkarte nicht mehr. */
+  gibFrei(): void { for (const t of [this.bild, this.marken, this.ebene.uEbene.value, this.wasser.uniforms.uTiefe.value as DataTexture]) t?.dispose(); this.stoff.dispose(); this.wasser.dispose(); }
+
   private wasserstoff(): ShaderMaterial {
     const n = this.karte.breite, m = n * 6, tiefe = new Uint8Array(m * m);
     for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) tiefe[j * m + i] = Math.max(0, Math.min(255, (this.relief.hoehe((i + 0.5) / 6 - 0.5, (j + 0.5) / 6 - 0.5) + 1.2) / 1.8 * 255));

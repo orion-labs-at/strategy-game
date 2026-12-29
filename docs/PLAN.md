@@ -699,7 +699,7 @@ Es gibt zwei Partien nebeneinander mit **einem Regelsatz**. Waren, Betriebe, Arb
 | Andere Staaten | keiner handelt | acht handeln selbst. Die übrigen sind sichtbar, ihre Grenzen bleiben bis Etappe 5a geschlossen, Zwischenhändler handeln für sie |
 | Ein Monat | 24 Sekunden | 12 Sekunden |
 | Wohnungssuchende | ja | nein |
-| Stand | wird jetzt gebaut | bleibt spielbar und wird mit Etappe 4 weitergeführt |
+| Stand | gebaut, Probe mit Neulingen offen | bleibt spielbar und wird mit Etappe 4 weitergeführt |
 
 Ausbau von Regionen, Rangliste, Staatsziele, Verträge zwischen Staaten, Machtstützen und der einfache Staatseditor gehören zum Europa-Testlauf.
 
@@ -714,7 +714,7 @@ Nach jeder Etappe gibt es etwas zum Ausprobieren. Zusätzlich gilt für jede die
 | 1 | **Karte und Aufbau** (gebaut) | man Gebäude setzen kann und Träger sichtbar Waren liefern |
 | 2 | **Volk, Wahlen und erste Gesetze** (gebaut) | acht Gesetze durch das Parlament müssen und spürbar wirken, Schlagzeilen darauf reagieren und schlechte Politik zur Abwahl führt |
 | 3 | **Europa 1950 und erste Bots** (gebaut) | du eines von acht Ländern auf der echten Europakarte als Demokrat oder Diktator übernimmst, nach Abwahl oder Putsch mit einem Nachfolger weiterspielst und acht Staaten 100 Monate ohne Eingriff wachsen, handeln und nie stecken bleiben |
-| **V1** | **Erste spielbare Version: Westdeutschland 1950** (als Nächstes) | siehe oben |
+| **V1** | **Erste spielbare Version: Westdeutschland 1950** (gebaut, Probe mit Neulingen offen) | siehe oben |
 | 4 | **Krieg und Stadtschlachten in 2D** | Nachschub, Gelände und Moral Schlachten entscheiden, du eine Hauptstadt Viertel für Viertel stürmen oder aushungern kannst, Gebiet ohne Truppen verloren geht, Gefangene im Frieden zählen und Bots geplant angreifen, sich verteidigen und Frieden suchen |
 | 5a | **Die ganze Welt: Länder und Diplomatie** | rund 80 Staaten 240 Monate flüssig laufen, selbst handeln und ihre Gründe nennen, jedes Land mit eigener Lage spielbar ist, eine gesperrte Meerenge Preise bewegt, Bots sinnvolle Gegenangebote machen und Sanktionen beiden Seiten messbar wehtun |
 | 5b | **Die ganze Welt: Meere, Kolonien und Geldgeber** | eine Flotte eine Meerenge sperren und eine andere sie öffnen kann, das Wetter Feldzüge bremst, eine Kolonie aus eigenem Antrieb unabhängig wird und Weltbank und Konzerne eigene Ziele verfolgen |
@@ -852,23 +852,23 @@ Die nächsten konkreten Pakete, in empfohlener Reihenfolge. Jede Zeile kann ein 
 
 Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und die Bots benutzen sie mit. Spielbare Zwischenstände: nach V1.5 (Aufbau), nach V1.8 (Volk und Geld). V1.12 ist die Abnahme und kommt zuletzt, nach V1.13 bis V1.15.
 
-| Nr. | Paket | Fertig, wenn ... |
-|---|---|---|
-| V1.1 | Partie „Westdeutschland 1950“ | der große Knopf im Startmenü sie öffnet und der Europa-Testlauf darunter erreichbar bleibt, man sechs Bezirke, zehn Städte mit Betrieben, Trümmer, Wohnungssuchende und knappe Vorräte vorfindet und über 100 Monate kein anderer Staat handelt |
-| V1.2 | Sichtbare Engpässe | man jedem stehenden Betrieb ohne Klick ansieht, was ihm fehlt, und sein Rauch aufhört |
-| V1.3 | Kohle, Brot und Konserven | Stahlwerk und Kraftwerk Kohle brauchen, aus Getreide über Mehl oder Vieh Nahrung wird, der Weltmarkt Fehlendes teurer liefert und im Test keine der elf Waren verschwindet |
-| V1.4 | Arbeiter, Wege und Wohnungssuchende | jeder Betrieb seine Leute nur aus dem eigenen Bezirk bekommt, ein weiter Arbeitsweg messbar bremst, beides schon beim Bauen dasteht und ein neues Haus sofort Wohnungssuchende aufnimmt |
-| V1.5 | Lebensstandard und Winter | Wohnhäuser bei guter Versorgung sichtbar aufsteigen und bei Mangel absteigen, beides Steuern und Stimmung ändert, und ein Winter ohne Kohle spürbar schmerzt, nachdem das Spiel ab September gewarnt hat |
-| V1.6 | Drei Gruppen, vier Parteien, acht Gesetze | Arbeiter, Bauern und Unternehmer auf dieselbe Entscheidung verschieden reagieren, jeder Wert seine Gründe mit Zahlen zeigt, vier Parteien abstimmen und die neuen Gesetze Wohnungsbau und Mitbestimmung wirken |
-| V1.7 | Stimmung je Bezirk | die Kartenebene (Taste V) jeden Bezirk mit Farbe, Zeichen und Prozent zeigt, auch für Farbenblinde lesbar, ein Klick die Gründe nennt und ein Ausbau vor Ort sie ändert |
-| V1.8 | Drei Steuern | man Lohnsteuer, Gewinnsteuer und Verbrauchsteuer im Büro einzeln ändert, sie sofort gelten und danach 3 Monate ruhen, die Folge je Gruppe vorher dasteht und Einnahmen und Ausgaben getrennt aufgelistet sind |
-| V1.9 | Büro und Entscheidungskarten | Depeschen auf dem Schreibtisch liegen, alle 3 bis 5 Monate eine Entscheidung mit Absender, Anlass und 2 bis 4 Antworten ansteht, jede Antwort Kosten, Zustimmung und Ablehnung vorher zeigt und dieselben Figuren später darauf zurückkommen |
-| V1.10 | Zeitung, Chronik und Leserbriefe | jede größere Entscheidung eine Schlagzeile auslöst, die drei Gruppen sie erkennbar verschieden bewerten, mindestens alle 3 Monate eine Ausgabe nennt, was die Leute bewegt, Wendepunkte in der Chronik nachlesbar bleiben und ein Leserbrief sich beantworten lässt |
-| V1.11 | Einführung durch den Berater | jemand, der das Spiel nicht kennt, ohne weitere Hilfe bis zur Wahl kommt und die Tipps abschalten kann |
-| V1.12 | Wahl und Abnahme | Wahlkampf mit Umfragen und Besuchen im Bezirk möglich ist, das Wahlabend-Ergebnis je Bezirk seine Gründe nennt, der automatische Testspieler so abschneidet, wie Abschnitt 8 es verlangt, und man nach einer Niederlage neu beginnen oder ohne Wahlen weiterspielen kann |
-| V1.13 | Bedienung | Ampel-Balken, „Warum?“-Knopf und Zeitleiste aus Abschnitt 5.21 für alle Werte der V1 stimmen, Pause, Tempo, Büro und Kartenebenen eigene Tasten haben, alles auch nur mit der Maus geht und das Spiel von selbst speichert |
-| V1.14 | Sichtbarer Wiederaufbau und offene Fäden | das Büro „Januar 1950 und heute“ in Zahlen vergleicht, immer mindestens ein Vorhaben in den nächsten Monaten fertig wird und „Spiel beenden“ zeigt, was bald fertig ist und was entschieden werden muss |
-| V1.15 | Lebendige Karte | Tag und Nacht ruhig wechseln und abschaltbar sind, Lastwagen und Züge mit der Wirtschaft mehr oder weniger werden, jedes Wohnhaus einen Bürger mit passender Meinung zeigt, derselbe Spielstand immer denselben Menschen ergibt und nichts davon den Spielstand ändert |
+| Nr. | Paket | Fertig, wenn ... | Stand |
+|---|---|---|---|
+| V1.1 | Partie „Westdeutschland 1950“ | der große Knopf im Startmenü sie öffnet und der Europa-Testlauf darunter erreichbar bleibt, man sechs Bezirke, zehn Städte mit Betrieben, Trümmer, Wohnungssuchende und knappe Vorräte vorfindet und über 100 Monate kein anderer Staat handelt | ✓ gebaut |
+| V1.2 | Sichtbare Engpässe | man jedem stehenden Betrieb ohne Klick ansieht, was ihm fehlt, und sein Rauch aufhört | ✓ gebaut |
+| V1.3 | Kohle, Brot und Konserven | Stahlwerk und Kraftwerk Kohle brauchen, aus Getreide über Mehl oder Vieh Nahrung wird, der Weltmarkt Fehlendes teurer liefert und im Test keine der elf Waren verschwindet | ✓ gebaut |
+| V1.4 | Arbeiter, Wege und Wohnungssuchende | jeder Betrieb seine Leute nur aus dem eigenen Bezirk bekommt, ein weiter Arbeitsweg messbar bremst, beides schon beim Bauen dasteht und ein neues Haus sofort Wohnungssuchende aufnimmt | ✓ gebaut |
+| V1.5 | Lebensstandard und Winter | Wohnhäuser bei guter Versorgung sichtbar aufsteigen und bei Mangel absteigen, beides Steuern und Stimmung ändert, und ein Winter ohne Kohle spürbar schmerzt, nachdem das Spiel ab September gewarnt hat | ✓ gebaut, die Warnung zählt schon ab Juli |
+| V1.6 | Drei Gruppen, vier Parteien, acht Gesetze | Arbeiter, Bauern und Unternehmer auf dieselbe Entscheidung verschieden reagieren, jeder Wert seine Gründe mit Zahlen zeigt, vier Parteien abstimmen und die neuen Gesetze Wohnungsbau und Mitbestimmung wirken | ✓ gebaut |
+| V1.7 | Stimmung je Bezirk | die Kartenebene (Taste V) jeden Bezirk mit Farbe, Zeichen und Prozent zeigt, auch für Farbenblinde lesbar, ein Klick die Gründe nennt und ein Ausbau vor Ort sie ändert | ✓ gebaut |
+| V1.8 | Drei Steuern | man Lohnsteuer, Gewinnsteuer und Verbrauchsteuer im Büro einzeln ändert, sie sofort gelten und danach 3 Monate ruhen, die Folge je Gruppe vorher dasteht und Einnahmen und Ausgaben getrennt aufgelistet sind | ✓ gebaut |
+| V1.9 | Büro und Entscheidungskarten | Depeschen auf dem Schreibtisch liegen, alle 3 bis 5 Monate eine Entscheidung mit Absender, Anlass und 2 bis 4 Antworten ansteht, jede Antwort Kosten, Zustimmung und Ablehnung vorher zeigt und dieselben Figuren später darauf zurückkommen | ✓ gebaut, mit 2 bis 4 Monaten Abstand und je drei Antworten |
+| V1.10 | Zeitung, Chronik und Leserbriefe | jede größere Entscheidung eine Schlagzeile auslöst, die drei Gruppen sie erkennbar verschieden bewerten, mindestens alle 3 Monate eine Ausgabe nennt, was die Leute bewegt, Wendepunkte in der Chronik nachlesbar bleiben und ein Leserbrief sich beantworten lässt | ✓ gebaut |
+| V1.11 | Einführung durch den Berater | jemand, der das Spiel nicht kennt, ohne weitere Hilfe bis zur Wahl kommt und die Tipps abschalten kann | offen: Einführung gebaut, Probe mit einem Neuling fehlt |
+| V1.12 | Wahl und Abnahme | Wahlkampf mit Umfragen und Besuchen im Bezirk möglich ist, das Wahlabend-Ergebnis je Bezirk seine Gründe nennt, der automatische Testspieler so abschneidet, wie Abschnitt 8 es verlangt, und man nach einer Niederlage neu beginnen oder ohne Wahlen weiterspielen kann | offen: gebaut, Testspieler erfüllt die Vorgabe, Abnahme durch Menschen fehlt |
+| V1.13 | Bedienung | Ampel-Balken, „Warum?“-Knopf und Zeitleiste aus Abschnitt 5.21 für alle Werte der V1 stimmen, Pause, Tempo, Büro und Kartenebenen eigene Tasten haben, alles auch nur mit der Maus geht und das Spiel von selbst speichert | offen: gebaut, aber die Karte dreht sich nur mit Q und E, nicht mit der Maus |
+| V1.14 | Sichtbarer Wiederaufbau und offene Fäden | das Büro „Januar 1950 und heute“ in Zahlen vergleicht, immer mindestens ein Vorhaben in den nächsten Monaten fertig wird und „Spiel beenden“ zeigt, was bald fertig ist und was entschieden werden muss | ✓ gebaut |
+| V1.15 | Lebendige Karte | Tag und Nacht ruhig wechseln und abschaltbar sind, Lastwagen und Züge mit der Wirtschaft mehr oder weniger werden, jedes Wohnhaus einen Bürger mit passender Meinung zeigt, derselbe Spielstand immer denselben Menschen ergibt und nichts davon den Spielstand ändert | ✓ gebaut |
 
 ### Etappe 4: Krieg und Stadtschlachten in 2D
 

@@ -8,6 +8,16 @@ export const preis = (n: number): string => n.toFixed(2).replace('.', ',');
 const passt = (r: Handelsregel | null, rat: Handelsregel): boolean => !!r && r.art === rat.art && Math.abs(r.schwelle - rat.schwelle) <= Math.max(10, rat.schwelle * 0.35);
 const mitZeichen = (n: number): string => Math.abs(n) < 0.05 ? '±0' : `${n > 0 ? '+' : '−'}${zahl1(Math.abs(n))}`;
 
+/** Wird Nahrung oder Kohle knapp und hilft Einkaufen: was es kostet und der Klick, der es einrichtet. Sonst null */
+export function einkaufshilfe({ spiel }: Leitstand): { lage: string; text: string; tu: () => void } | null {
+  const lage = spiel.ampel().find(a => a.wert === 'versorgung')!;
+  if (lage.zustand === 'gut') return null;
+  const noetig = spiel.handel().waren.filter(w => (w.ware === 'nahrung' || w.ware === 'kohle') && w.rat.art === 'kaufen' && !passt(w.regel, w.rat)).map(w => ({ w, menge: Math.min(w.hoechstens ?? Infinity, Math.max(1, -w.fluss, w.rat.schwelle - w.vorrat)) }));
+  if (!noetig.length) return null;
+  const geld = Math.ceil(noetig.reduce((n, { w, menge }) => n + menge * w.einkauf, 0));
+  return { lage: lage.text, text: `${noetig.map(({ w, menge }) => `bis zu ${Math.ceil(menge)} ${w.name}`).join(' und ')} im Monat für etwa ${geld} Geld`, tu: () => { for (const { w } of noetig) spiel.befehl({ art: 'handelsregel', ware: w.ware, regel: w.rat }); } };
+}
+
 /** Das Fenster, in dem das Blatt liegt: im Land das Marktfenster, im Testlauf das Weltfenster */
 export interface Handelsrahmen { fehler: string; tue(b: Befehl): boolean; /** Sprung zur Rangliste, um Verträge zu schließen. Fehlt, wo es keine gibt. */ partner?: () => void }
 
@@ -22,7 +32,7 @@ export class Handelsblatt {
         el('div', {}, el('h2', {}, partner ? 'Freier Handel' : 'Handel mit dem Weltmarkt'), el('p', { class: 'leise' }, partner ? 'Sag einmal, was du abgibst und was du brauchst. Danach handeln deine Kaufleute jeden Monat von selbst.' : 'Sag einmal, was du abgibst und was du brauchst. Deine Kaufleute handeln dann jeden Monat. Einkaufen ist teurer als selbst herstellen.')),
         el('button', { class: `taste${anders ? ' haupt' : ''}`, 'data-merk': 'alle', disabled: !anders, title: 'Stellt alle Regeln passend zu deiner Lage ein', onclick: () => { this.fenster.tue({ art: 'handelsrat' }); } }, anders ? 'Alles einstellen lassen' : 'Eingestellt wie empfohlen')),
       el('table', { class: 'warentafel' },
-        el('thead', {}, el('tr', {}, ...['Ware', 'Preis', 'Lager', 'Monat', 'Deine Regel', 'Zuletzt'].map(t => el('th', { scope: 'col' }, t)))),
+        el('thead', {}, el('tr', {}, ...['Ware', 'Preis', 'Lager', 'Monat', 'Deine Regel', 'Zuletzt und Rat'].map(t => el('th', { scope: 'col' }, t)))),
         el('tbody', {}, ...h.waren.map(w => this.zeile(w)))),
       this.fenster.fehler && el('p', { class: 'nein', role: 'alert' }, this.fenster.fehler),
       ...(partner ? this.vertraege(h, partner) : []));
@@ -51,16 +61,17 @@ export class Handelsblatt {
     const lage = guenstig > 1.15 ? 'gerade teuer' : guenstig < 0.87 ? 'gerade billig' : '';
     return el('tr', { 'data-ware': w.ware },
       el('th', { scope: 'row' }, warenbild(w.ware, 24), w.name),
-      el('td', { class: 'preis', title: `Einkauf ${preis(w.einkauf)}, Verkauf ${preis(w.verkauf)}. Üblich sind ${preis(w.ueblich)}.${w.grund ? `\n${w.grund}` : ''}` }, el('b', {}, preis(w.preis)), el('span', { class: 'tendenz' }, tendenz), kurve(w.verlauf, w.ueblich), el('small', { class: guenstig > 1.15 ? 'ja' : guenstig < 0.87 ? 'nein' : 'leise' }, lage || w.grund)),
+      el('td', { class: 'preis', title: `Einkauf ${preis(w.einkauf)}, Verkauf ${preis(w.verkauf)}. Üblich sind ${preis(w.ueblich)}.${w.grund ? `\n${w.grund}` : ''}` }, el('b', {}, preis(w.preis)), el('span', { class: 'tendenz' }, tendenz), kurve(w.verlauf, w.ueblich), lage ? el('small', { class: guenstig > 1.15 ? 'ja' : 'nein' }, lage) : null),
       el('td', {}, el('b', {}, String(Math.floor(w.vorrat)))),
       el('td', { class: w.fluss > 0.3 ? 'ja' : w.fluss < -0.3 ? 'nein' : '' }, mitZeichen(w.fluss)),
       el('td', { class: 'regel' },
         el('div', { class: 'stufen' }, art('Behalten', null, () => null), art('Verkaufen', 'verkaufen', () => passend('verkaufen')), art('Kaufen', 'kaufen', () => passend('kaufen'))),
         r ? el('div', { class: 'einstellung' },
           el('span', {}, r.art === 'verkaufen' ? 'alles über' : 'auffüllen bis'), schritt('weniger', '−', { schwelle: Math.max(0, r.schwelle - 5) }), el('b', {}, String(r.schwelle)), schritt('mehr', '+', { schwelle: r.schwelle + 5 }),
-          el('span', {}, r.art === 'verkaufen' ? 'ab Preis' : 'bis Preis'), schritt('niedrigerer Preis', '−', { preis: r.preis - 0.1 }), el('b', {}, preis(r.preis * w.ueblich)), schritt('höherer Preis', '+', { preis: r.preis + 0.1 })) : null,
-        !gleich && (r || w.rat.art === 'kaufen' || w.vorrat > w.rat.schwelle || w.fluss > 0.3) ? el('button', { class: 'verweis', 'data-merk': `${w.ware}-rat`, onclick: () => setze(w.rat) }, `Rat: ${r && r.art === w.rat.art ? `${r.art === 'verkaufen' ? 'über' : 'bis'} ${w.rat.schwelle}` : w.rat.art === 'verkaufen' ? `verkaufen, was über ${w.rat.schwelle} liegt` : `kaufen bis ${w.rat.schwelle}`}`) : null),
-      el('td', {}, w.ausgefuhrt > 0.05 ? `${zahl1(w.ausgefuhrt)} verkauft` : w.eingefuhrt > 0.05 ? `${zahl1(w.eingefuhrt)} gekauft` : r ? el('span', { class: 'leise' }, this.warum(w, r)) : ''));
+          el('span', {}, r.art === 'verkaufen' ? 'ab Preis' : 'bis Preis'), schritt('niedrigerer Preis', '−', { preis: r.preis - 0.1 }), el('b', {}, preis(r.preis * w.ueblich)), schritt('höherer Preis', '+', { preis: r.preis + 0.1 })) : null),
+      el('td', { class: 'zuletzt' }, el('span', { class: r && w.ausgefuhrt <= 0.05 && w.eingefuhrt <= 0.05 ? 'leise' : '' }, w.ausgefuhrt > 0.05 ? `${zahl1(w.ausgefuhrt)} verkauft` : w.eingefuhrt > 0.05 ? `${zahl1(w.eingefuhrt)} gekauft` : r ? this.warum(w, r) : ''),
+        // Verkaufen rät niemand, solange gar nichts übrig ist, erst recht nicht, was gerade eingekauft wird.
+        !gleich && (r?.art === 'verkaufen' || w.rat.art === 'kaufen' || w.vorrat > w.rat.schwelle) ? el('button', { class: 'verweis', 'data-merk': `${w.ware}-rat`, onclick: () => setze(w.rat) }, `Rat: ${r && r.art === w.rat.art ? `${r.art === 'verkaufen' ? 'über' : 'bis'} ${w.rat.schwelle}` : w.rat.art === 'verkaufen' ? `verkaufen, was über ${w.rat.schwelle} liegt` : `kaufen bis ${w.rat.schwelle}`}`) : null));
   }
 
   /** Warum die Regel im letzten Monat nichts bewegt hat */

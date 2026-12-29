@@ -21,7 +21,7 @@ import { THEMEN } from '../src/werte/themen';
 import { WARENLISTE } from '../src/werte/waren';
 import * as zieltexte from '../src/werte/ziele';
 
-const { EREIGNISLISTE, EREIGNISREGEL: R, ereigniswerte } = ereignistexte, { BRIEFREGEL, briefwerte } = brieftexte, { WAHLVERSPRECHEN, GRUPPENLISTE } = politiktexte;
+const { EREIGNISLISTE, EREIGNISREGEL: R, ereigniswerte } = ereignistexte, { BRIEFREGEL, briefwerte } = brieftexte, { WAHLVERSPRECHEN, VERSPRECHEN_REGEL, GRUPPENLISTE } = politiktexte;
 const LAND = EREIGNISLISTE.filter(e => ereigniswerte(e).umfang === 'land'), EUROPA = EREIGNISLISTE.filter(e => ereigniswerte(e).umfang === 'europa');
 const MONAT = 96;
 
@@ -236,8 +236,10 @@ describe('Wahlkampf', () => {
     expect(fuehreAus(p, 0, { art: 'versprechen', was: 'keines' }).ok).toBe(false);
   });
 
-  it('belohnt gehaltene und bestraft gebrochene doppelt', () => {
-    expect(WAHLVERSPRECHEN.gebrochen).toBe(-2 * WAHLVERSPRECHEN.gehalten);
+  it('belohnt gehaltene und bestraft gebrochene deutlich stärker', () => {
+    expect(WAHLVERSPRECHEN.gebrochen).toBeLessThan(-1.5 * WAHLVERSPRECHEN.gehalten);
+    // Wer verspricht und bricht, steht am Ende schlechter da als einer, der geschwiegen hat.
+    for (const r of [WAHLVERSPRECHEN, VERSPRECHEN_REGEL]) expect(r.sofort + r.gebrochen).toBeLessThan(0);
     const ende = (halten: boolean): number => {
       p = land(3); [s] = p.staaten;
       wahlkampf(4);
@@ -368,10 +370,14 @@ describe('Abfragen für die Anzeige', () => {
       const w = warum(p, f);
       expect(w.stand, f).toMatch(/\.$/);
       if (f !== 'preise') expect(w.zeilen.length, f).toBeGreaterThan(1);
-      for (const z of w.zeilen) { if (!z.gut) expect(z.hilft, `${f}: ${z.text}`).toMatch(/\.$/); expect(Number.isFinite(z.zahl)).toBe(true); }
+      for (const z of w.zeilen) { if (!z.gut && z.art !== 'rest') expect(z.hilft, `${f}: ${z.text}`).toMatch(/\.$/); expect(Number.isFinite(z.zahl)).toBe(true); }
     }
-    const zahlen = warum(p, 'stimmung').zeilen.map(z => Math.abs(z.zahl));
+    // Erst die Gründe, der größte zuerst. Danach alles Übrige und das Grundvertrauen, und zusammen ergibt es genau die Zustimmung.
+    const { zeilen } = warum(p, 'stimmung'), zahlen = zeilen.filter(z => z.art === 'grund').map(z => Math.abs(z.zahl));
+    expect(zahlen.length).toBeGreaterThan(1);
     expect(zahlen).toEqual([...zahlen].sort((a, b) => b - a));
+    expect(zeilen.at(-1)!.art).toBe('vertrauen');
+    expect(zeilen.reduce((n, z) => n + z.zahl, 0)).toBeCloseTo(s.politik.zustimmung, 0);
     const geld = warum(p, 'geld').zeilen.reduce((n, z) => n + z.zahl, 0), { vormonat: b } = s;
     expect(geld).toBeCloseTo(b.steuern.lohn + b.steuern.gewinn + b.steuern.verbrauch + b.verkauf + b.handel - b.ausgaben.verwaltung - b.ausgaben.gebaeude - b.ausgaben.gesetze - b.ausgaben.raten, 0);
   });

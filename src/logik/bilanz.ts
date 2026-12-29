@@ -2,10 +2,10 @@ import { gebaeudeWerte, KETTE, type GebaeudeTyp } from '../werte/gebaeude';
 import { KERN, STROM } from '../werte/regionen';
 import { GRUNDPREIS } from '../werte/handel';
 import { WARENLISTE, type Mengen, type Ware } from '../werte/waren';
-import { VOLK, WINTER } from '../werte/wirtschaft';
+import { VOLK, WINTER, VORRAT_STRECKT } from '../werte/wirtschaft';
 import { jeWohnung } from './bezirke';
 import { kauflaune } from './haushalt';
-import { eintraege, gebaeudeVon, monat, rundweg, tempoVon } from './kennzahlen';
+import { eintraege, gebaeudeVon, rundweg, tempoVon } from './kennzahlen';
 import { leereMengen, regionenVon, regionErtrag } from './regionen';
 import { strom } from './strom';
 import type { Partie } from './typen';
@@ -13,8 +13,6 @@ import { monatsfaktor, sekundenProMonat } from './zeit';
 
 /** Alle Betriebe, erst Rohstoffe, dann Werke, zuletzt die Kraftwerke */
 const BETRIEBE: readonly GebaeudeTyp[] = [...KETTE, 'kraftwerk'];
-/** So viele Monate soll ein Vorrat reichen, wenn er fehlenden Nachschub ersetzt */
-const STRECKT = 6;
 
 export interface Bilanz { zu: Record<Ware, number>; ab: Record<Ware, number>; /** Was herauskäme, wenn kein Betrieb auf Rohstoffe warten müsste */ voll: Record<Ware, number> }
 
@@ -47,18 +45,11 @@ export function bilanz(p: Partie, staat: number, mitBau = false): Bilanz {
   const voll = { ...zu };
   for (const typ of KETTE) {
     const { eingang = {}, ausgang } = gebaeudeWerte(typ).betrieb!;
-    const gedeckt = eintraege(eingang).reduce((n, [w]) => Math.min(n, (zu[w] + s.vormonat.einfuhr[w] + s.vorrat[w] / STRECKT) / Math.max(1e-9, ab[w])), 1);
+    const gedeckt = eintraege(eingang).reduce((n, [w]) => Math.min(n, (zu[w] + s.vormonat.einfuhr[w] + s.vorrat[w] / VORRAT_STRECKT) / Math.max(1e-9, ab[w])), 1);
     addiere(zu, ausgang, gaenge(typ) * gedeckt);
     addiere(voll, ausgang, gaenge(typ));
   }
   return { zu, ab, voll };
-}
-
-/** Kohle, die bis zum Ende des Winters voraussichtlich fehlt. Unter 0 bleibt etwas übrig. */
-export function winterluecke(p: Partie, staat: number, b = bilanz(p, staat)): number {
-  const s = p.staaten[staat], m = monat(p), bis = (14 - m % 12) % 12 || 12, heizmonate = Array.from({ length: bis }, (_, i) => (m + i) % 12).filter(x => WINTER.monate.includes(x)).length;
-  const heizen = s.einwohner * VOLK.kohle * monatsfaktor(p), werke = b.ab.kohle - heizen * WINTER.monate.length / 12;
-  return heizen * heizmonate + (werke - b.zu.kohle - s.vormonat.einfuhr.kohle) * bis - s.vorrat.kohle;
 }
 
 /** Wert aller Waren eines Monats zu üblichen Preisen */

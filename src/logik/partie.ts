@@ -6,7 +6,7 @@ import { WARENLISTE } from '../werte/waren';
 import { landwerte, MUSTER, OFFEN, REGIONEN, STAERKENLISTE, STAERKEREGEL, ZEICHEN, type Offen } from '../werte/welt';
 import { WESTDEUTSCHLAND_1950 } from '../werte/szenarien';
 import { START } from '../werte/wirtschaft';
-import { baue, reisseAb, setzeGebaeude } from './bauen';
+import { baue, raeumeStadt, reisseAb, setzeGebaeude } from './bauen';
 import { baustelleSchritt, betriebSchritt } from './betriebe';
 import { FELDER } from './felder';
 import { verteileGebiet } from './gebiet';
@@ -29,13 +29,13 @@ import { neuerBezirk } from './stimmung';
 import { ladeKarte, richteEin } from './szenario';
 import { heizeKraftwerke } from './strom';
 import type { Aktion, Bezirk, Ergebnis, Partie, Profil, Staat, Umfang } from './typen';
-import { monatswechsel, neuesBuch } from './volk';
+import { monatswechsel, neuesBuch, zehre } from './volk';
 import { besuche } from './wahl';
 import { weltmarktMonat } from './weltmarkt';
 import { schritteProMonat } from './zeit';
 import { ZIELREGEL } from '../werte/ziele';
 
-export const VERSION = 8;
+export const VERSION = 9;
 
 /** Unverändertes Profil eines Staates, wie es in der Weltliste steht */
 export function profilVon(land: Offen): Profil {
@@ -61,8 +61,8 @@ const heimatbezirk = (land: Offen): Bezirk => neuerBezirk(REGIONEN.find(r => r.l
 
 function neuerStaat(nr: number, sitz: number, profil: Profil, umfang: Umfang): Staat {
   return {
-    nr, sitz, geld: START.geld, vorrat: { ...START.vorrat }, einwohner: START.einwohner, bezirke: [heimatbezirk(profil.land)], hunger: 0, kaelte: 0, gewarnt: {}, buch: neuesBuch(), vormonat: neuesBuch(), politik: neuePolitik(), steuern: neueSteuern(), steuerAb: { lohn: 0, gewinn: 0, verbrauch: 0 },
-    profil, kern: sitz ? null : neuerKern(), regeln: {}, ansehen: 0, kraft: 0, verlauf: [], rang: 0, ziel: null, zielAb: umfang === 'land' ? ZIELREGEL.abLand : ZIELREGEL.ab, zielZuletzt: null, zaehler: { ausfuhr: 0, gueter: 0, stufen: 0, geraeumt: 0 },
+    nr, sitz, geld: START.geld, vorrat: { ...START.vorrat }, einwohner: START.einwohner, bezirke: [heimatbezirk(profil.land)], hunger: 0, kaelte: 0, schon: { nahrung: 0, kohle: 0 }, gewarnt: {}, buch: neuesBuch(), vormonat: neuesBuch(), politik: neuePolitik(), steuern: neueSteuern(), steuerAb: { lohn: 0, gewinn: 0, verbrauch: 0 },
+    profil, kern: sitz ? null : neuerKern(), regeln: {}, regelSeit: {}, ansehen: 0, kraft: 0, verlauf: [], rang: 0, ziel: null, zielAb: umfang === 'land' ? ZIELREGEL.abLand : ZIELREGEL.ab, zielZuletzt: null, zaehler: { ausfuhr: 0, gueter: 0, stufen: 0, geraeumt: 0 },
     ereignis: null, naht: null, ereignisAb: EREIGNISREGEL[umfang].erstes + nr % 5, reife: {}, nachspiel: [], nachwirkung: [], gedaechtnis: {}, brief: null, briefAb: BRIEFREGEL.erster + nr, sonder: [], brennstoff: 1, plan: null, taten: [], angebotAb: 12 + nr * 2, hilfe: {},
   };
 }
@@ -76,7 +76,7 @@ export function neuePartie(startwert: number, profil: Profil = profilVon('westde
     gelaende: nullen(), rohstoff: nullen(), bezirk: nullen(), besitz: new Array<number>(FELDER).fill(-1), bebaut: nullen(), weg: nullen(), strasse: [],
     staaten: [], gebaeude: {}, traeger: {}, meldungen: [], ende: null, frei: false,
     regionen: [], markt: Object.fromEntries(WARENLISTE.map(w => [w, { preis: GRUNDPREIS[w], vorher: GRUNDPREIS[w], angebot: 0, nachfrage: 0, verlauf: [GRUNDPREIS[w]] }])) as Partie['markt'],
-    stroeme: [], beziehungen: [], vertraege: [], angebote: [], weltlage: null, weltlageAb: WELTLAGE_REGEL.erste, rekorde: {}, chronik: [], anfang: { monat: 0, truemmer: 0, wohnungen: [], einwohner: 0, suchende: 0, nahrung: 0, kohle: 0, gueter: 0, strom: 0, zustimmung: 0 },
+    stroeme: [], beziehungen: [], vertraege: [], angebote: [], weltlage: null, weltlageAb: WELTLAGE_REGEL.erste, rekorde: {}, chronik: [], anfang: { monat: 0, truemmer: 0, ruinen: [], wohnungen: [], einwohner: 0, suchende: 0, nahrung: 0, kohle: 0, gueter: 0, strom: 0, zustimmung: 0 },
   };
   const land = umfang === 'land', feld = land ? ladeKarte(p) : erzeugeKarte(p);
   const sitz = setzeGebaeude(p, SPIELER, 'sitz', feld);
@@ -85,7 +85,7 @@ export function neuePartie(startwert: number, profil: Profil = profilVon('westde
   verteileGebiet(p);
   p.anfang = bestand(p, p.staaten[SPIELER]);
   notiere(p, p.staaten[SPIELER], land ? 'Dein erster Tag im Amt. Viele Städte liegen noch in Trümmern.' : `${p.staaten[SPIELER].profil.name} ist gegründet.`, 'wende');
-  melde(p, SPIELER, land ? WESTDEUTSCHLAND_1950.meldung : `${p.staaten[SPIELER].profil.name} ist gegründet. Holz und Brot zuerst, dann der Rest.`, 'info', feld);
+  melde(p, SPIELER, land ? WESTDEUTSCHLAND_1950.meldung : `${p.staaten[SPIELER].profil.name} ist gegründet. Holz und Nahrung zuerst, dann der Rest.`, 'info', feld);
   return p;
 }
 
@@ -112,6 +112,7 @@ export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: stri
   switch (aktion.art) {
     case 'bauen': return baue(p, staat, aktion.typ, aktion.feld);
     case 'abreissen': return reisseAb(p, staat, aktion.gebaeude);
+    case 'raeumeStadt': return raeumeStadt(p, staat, aktion.gebaeude);
     case 'antrag': return stelleAntrag(p, s, aktion.gesetz, aktion.stufe);
     case 'zurueckziehen': return zieheZurueck(p, s);
     case 'zusage': return sageZu(p, s, aktion.partei);
@@ -121,7 +122,7 @@ export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: stri
     case 'besuch': return besuche(p, s, aktion.bezirk);
     case 'kernbau': return kernbau(p, s, aktion.typ);
     case 'projekt': return starteProjekt(p, s, aktion.region, aktion.was);
-    case 'handelsregel': return setzeRegel(s, aktion.ware, aktion.regel);
+    case 'handelsregel': return setzeRegel(p, s, aktion.ware, aktion.regel);
     case 'vertrag': return bieteVertrag(p, s, aktion, grund);
     case 'antworte': return antworte(p, s, aktion.angebot, aktion.ja);
     case 'kuendige': return kuendige(p, s, aktion.vertrag);
@@ -134,6 +135,7 @@ export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: stri
 /** Rechnet die Partie um einen festen Schritt weiter. */
 export function schritt(p: Partie): void {
   if (p.ende) return;
+  if (p.umfang === 'land') zehre(p, p.staaten[SPIELER]);
   p.takt++;
   // Nur Staaten mit Karte arbeiten Schritt für Schritt, die übrigen rechnen einmal im Monat.
   const tempo = p.staaten.map(s => s.kern ? null : tempoVon(p, s.nr));

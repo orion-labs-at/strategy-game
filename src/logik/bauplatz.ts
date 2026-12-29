@@ -1,5 +1,6 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { GELAENDE, ROHSTOFF } from '../werte/karte';
+import { PLATZWERT as W } from '../werte/rat';
 import { TRAEGER } from '../werte/wirtschaft';
 import { BODENSCHAETZE, engstelle, ertragAuf, feldProblem, FOERDERER, neuland, pruefeBau, typProblem } from './bauen';
 import { bezirkslage, bezirkVon, raumVon, wegtempo } from './bezirke';
@@ -9,12 +10,14 @@ import type { Gebaeude, Partie } from './typen';
 
 /** Freies Feld mit dem, was für jeden Gebäudetyp gleich zählt: Weg zum Lager, Weg der Arbeiter, Engstelle */
 interface Platz { f: number; weg: number; tempo: number; eng: boolean }
-let merk: { schluessel: string; felder: Map<GebaeudeTyp, number>; frei: Platz[] } | null = null;
+/** Je Partie ein Merkzettel. Eine geladene Partie ist ein neues Objekt und fängt mit einem leeren an. */
+const merkzettel = new WeakMap<Partie, { schluessel: string; felder: Map<GebaeudeTyp, number>; frei: Platz[] }>();
 
 /** Bester Bauplatz auf der Heimatkarte oder -1. Hoher Ertrag, kurze Wege und Arbeiter in der Nähe zählen, Kosten nicht. */
 export function besterPlatz(p: Partie, staat: number, typ: GebaeudeTyp): number {
-  const schluessel = `${p.umfang}/${p.startwert}/${p.kartenstand}/${staat}/${Object.keys(p.gebaeude).length}/${monat(p)}`;
-  if (merk?.schluessel !== schluessel) merk = { schluessel, felder: new Map(), frei: freiePlaetze(p, staat) };
+  const schluessel = `${p.kartenstand}/${staat}/${Object.keys(p.gebaeude).length}/${monat(p)}`;
+  let merk = merkzettel.get(p);
+  if (merk?.schluessel !== schluessel) merkzettel.set(p, merk = { schluessel, felder: new Map(), frei: freiePlaetze(p, staat) });
   let feld = merk.felder.get(typ);
   if (feld === undefined) merk.felder.set(typ, feld = sucheplatz(p, staat, typ, merk.frei));
   return feld;
@@ -30,24 +33,24 @@ function freiePlaetze(p: Partie, staat: number): Platz[] {
 
 function sucheplatz(p: Partie, staat: number, typ: GebaeudeTyp, frei: Platz[]): number {
   const gut: { feld: number; wert: number }[] = [], ziele = typ === 'vorposten' ? vorkommenVon(p, staat) : [];
-  const weite = typ === 'lagerhaus' ? betriebsliste(p, staat) : [], { arbeiter } = gebaeudeWerte(typ), { bezirke } = p.staaten[staat];
+  const weite = typ === 'lagerhaus' ? betriebsliste(p, staat) : [], { arbeiter, wohnraum: raum = 1 } = gebaeudeWerte(typ), { bezirke } = p.staaten[staat];
   // Wie gut ein Bezirk zum neuen Haus passt: Betriebe brauchen freie Leute, Wohnhäuser wollen dorthin, wo Leute fehlen oder suchen.
   // Mit mehreren Bezirken zählt auch, was dort schon im Bau ist. Sonst stünde alles am selben Fleck.
   const viele = bezirke.length > 1, bald = viele ? imBau(p, staat) : bezirke.map(() => ({ stellen: 0, wohnraum: 0 }));
   const passt = bezirkslage(p, staat).map((b, i) => {
     const stellen = b.stellen + bald[i].stellen;
-    if (arbeiter) return Math.min(1, Math.max(0.05, b.kraefte / (stellen + arbeiter)));
+    if (arbeiter) return Math.min(1, Math.max(W.personalMindestens, b.kraefte / (stellen + arbeiter)));
     if (typ !== 'wohnhaus' || !viele) return 0;
     const ohne = Math.max(0, bezirke[i].suchende - bald[i].wohnraum);
-    return ohne / (bezirke[i].einwohner + ohne) * 40 + Math.min(1, ohne / 14) * 3 + Math.max(0, stellen - b.kraefte) * 0.3;
+    return ohne / (bezirke[i].einwohner + ohne) * W.ohneDach + Math.min(1, ohne / raum) * W.hausVoll + Math.max(0, stellen - b.kraefte) * W.offeneStelle;
   });
   // Wo viele ohne Arbeit sind, ist ein Betrieb willkommener.
-  const ruhig = viele && arbeiter ? bezirkslage(p, staat).map((b, i) => b.kraefte ? Math.max(0, 1 - (b.stellen + bald[i].stellen) / b.kraefte) * 6 : 0) : bezirke.map(() => 0);
+  const ruhig = viele && arbeiter ? bezirkslage(p, staat).map((b, i) => b.kraefte ? Math.max(0, 1 - (b.stellen + bald[i].stellen) / b.kraefte) * W.arbeitslos : 0) : bezirke.map(() => 0);
   for (const { f, weg, tempo, eng } of frei) {
     if (typProblem(p, typ, f)) continue;
     const personal = arbeiter ? passt[bezirkVon(p, f)] * tempo : 1;
     // Engstellen bleiben frei, sonst ist das Land dahinter verloren.
-    gut.push({ feld: f, wert: (eng ? typ === 'vorposten' ? -12 : -4 : 0) + (typ === 'vorposten' ? landwert(p, f, ziele) : typ === 'lagerhaus' ? lagernutzen(p, weite, f) : leistung(typ, ertragAuf(p, typ, f) * personal, weg) * 20 - weg * 0.3 - nutzland(p, typ, f) + (arbeiter ? ruhig[bezirkVon(p, f)] : passt[bezirkVon(p, f)])) });
+    gut.push({ feld: f, wert: (eng ? typ === 'vorposten' ? -W.engstelleVorposten : -W.engstelle : 0) + (typ === 'vorposten' ? landwert(p, f, ziele) : typ === 'lagerhaus' ? lagernutzen(p, weite, f) : leistung(typ, ertragAuf(p, typ, f) * personal, weg) * W.leistung - weg * W.jeFeldWeg - nutzland(p, typ, f) + (arbeiter ? ruhig[bezirkVon(p, f)] : passt[bezirkVon(p, f)])) });
   }
   gut.sort((a, b) => b.wert - a.wert || a.feld - b.feld);
   if (typ === 'vorposten') {
@@ -56,7 +59,7 @@ function sucheplatz(p: Partie, staat: number, typ: GebaeudeTyp, frei: Platz[]): 
     for (const { feld } of gesucht.length ? gut.slice(0, 5) : []) if (neuland(p, staat, 'vorposten', feld).vorkommen.some(v => v.erreichbar && gesucht.includes(v.ware)) && pruefeBau(p, staat, typ, feld).pfad) return feld;
   }
   // Der Weg wird nur für die besten Plätze gesucht, das ist der teure Teil.
-  return gut.slice(0, 150).find(x => pruefeBau(p, staat, typ, x.feld).pfad)?.feld ?? -1;
+  return gut.slice(0, W.geprueft).find(x => pruefeBau(p, staat, typ, x.feld).pfad)?.feld ?? -1;
 }
 
 /** Stellen und Wohnraum, die in jedem Bezirk gerade entstehen */

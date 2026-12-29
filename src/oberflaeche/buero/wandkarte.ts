@@ -2,6 +2,7 @@ import { ton } from '../../ansicht/farben';
 import { gebieteVon, innere, schriftplaetze } from '../../ansicht/grenzen';
 import type { Punkt } from '../../ansicht/kamera';
 import { laune, LAUNEN, launenfarbe } from '../../ansicht/stimmungsbild';
+import { ganzeProzent } from '../../schnittstelle';
 import type { Leitstand } from '../leitstand';
 import { h, svg } from './baustein';
 
@@ -36,12 +37,12 @@ export function wandkarte(leitstand: Leitstand, gewaehlt: number, waehle: (bezir
       return svg('g', { class: `bu-land${nr === gewaehlt ? ' an' : ''}`, 'data-merk': `l-${nr}`, onclick: () => waehle(nr) },
         svg('path', { d: u.bezirke[nr], fill: ton(launenfarbe(b.zustimmung), 0.22), 'fill-rule': 'evenodd' }),
         art < 2 && svg('path', { d: u.bezirke[nr], fill: `url(#bu-${art ? 'punkt' : 'strich'})`, 'fill-rule': 'evenodd' }),
-        svg('title', {}, `${b.name}: ${Math.round(b.zustimmung)} %, ${LAUNEN[art]}`));
+        svg('title', {}, `${b.name}: ${ganzeProzent(b.zustimmung)} %, ${LAUNEN[art]}`));
     }),
     svg('path', { d: u.grenzen, fill: 'none', stroke: '#3b2f1d', 'stroke-width': 0.35, 'stroke-dasharray': '1 0.6', 'pointer-events': 'none', 'data-merk': 'grenzen' }),
     ...bezirke.map((_, nr) => svg('path', { class: `bu-rand${nr === gewaehlt ? ' an' : ''}`, d: u.bezirke[nr], fill: 'none' })),
     ...u.staedte.map(s => svg('circle', { cx: s.x, cy: s.y, r: s.sitz ? 0.75 : 0.45, fill: s.sitz ? '#8f1f16' : '#3b2f1d', 'pointer-events': 'none' })),
-    ...bezirke.map((b, nr) => u.orte[nr] && svg('text', { x: u.orte[nr].x.toFixed(1), y: (u.orte[nr].y + 1.2).toFixed(1), 'text-anchor': 'middle', 'pointer-events': 'none' }, String(Math.round(b.zustimmung)))));
+    ...bezirke.map((b, nr) => u.orte[nr] && svg('text', { x: u.orte[nr].x.toFixed(1), y: (u.orte[nr].y + 1.2).toFixed(1), 'text-anchor': 'middle', 'pointer-events': 'none' }, String(ganzeProzent(b.zustimmung)))));
 }
 
 /** Farbfeld mit Muster und Wort dazu, passend zur Karte */

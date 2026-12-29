@@ -1,4 +1,5 @@
 import { bild } from './baustein';
+import { istFrau } from '../portraet';
 
 /* Gezeichnete Dinge auf dem Schreibtisch und kleine Bilder für Akten und Zeitungen. Alles entsteht hier im Code. */
 
@@ -67,11 +68,13 @@ const EXTRA: Record<string, string> = {
 };
 /** Figur: Kopf, Zutat und ob eine Krawatte zum Anzug gehört */
 const FIGUR: Record<string, [string, string, boolean]> = { reporterin: ['bob', 'nichts', false], direktor: ['glatze', 'bart', true], baeuerin: ['tuch', 'nichts', false], unternehmer: ['hut', 'brille', true], buergermeisterin: ['dutt', 'brille', false], gewerkschafter: ['muetze', 'bart', false] };
+/** Wer noch lernt, hat weder Glatze noch Bart noch Krawatte. */
+const JUNG = /lehrling|schul|student/i;
 const summe = (t: string): number => [...t].reduce((n, z) => (n * 31 + z.charCodeAt(0)) % 9973, 7);
 
 /** Vergilbtes Passbild. Bekannte Figuren sehen immer gleich aus, alle anderen nach Name und Amt. */
 export function passbild(name: string, amt: string, figur: string | null = null): SVGElement {
-  const n = summe(name), frau = /in$/.test(amt.split(/[ ,]/)[0]), [kopf, extra, schlips] = FIGUR[figur ?? ''] ?? [(frau ? ['bob', 'dutt', 'wellen'] : ['scheitel', 'hut', 'glatze', 'muetze'])[n % (frau ? 3 : 4)], (frau ? ['nichts', 'brille'] : ['nichts', 'bart', 'brille'])[(n >> 3) % (frau ? 2 : 3)], !frau];
+  const n = summe(name), frau = istFrau(amt.split(/[ ,]/)[0]), [kopf, extra, schlips] = FIGUR[figur ?? ''] ?? (JUNG.test(amt) ? [frau ? 'bob' : 'scheitel', 'nichts', false] as const : null) ?? [(frau ? ['bob', 'dutt', 'wellen'] : ['scheitel', 'hut', 'glatze', 'muetze'])[n % (frau ? 3 : 4)], (frau ? ['nichts', 'brille'] : ['nichts', 'bart', 'brille'])[(n >> 3) % (frau ? 2 : 3)], !frau];
   return bild(`pass-${kopf}-${extra}-${schlips}`, '0 0 62 74', `
 <rect width="62" height="74" fill="#f4ecd6"/><rect x="4" y="4" width="54" height="66" fill="#cbb98f"/><path d="M4 4H58V40Q31 26 4 44Z" fill="#dccba3"/>
 <g clip-path="inset(4px 4px 4px 4px)"><path d="M4 74Q6 58 22 55L31 60L40 55Q56 58 58 74Z" fill="${schlips ? '#3f372c' : '#75664c'}"/><path d="M25 48H37V57L31 62L25 57Z" fill="#c9a981"/>

@@ -10,12 +10,12 @@ export const KETTEN: Partial<Record<GebaeudeTyp, Kette>> = {
   kraftwerk: { braucht: ['kohle'], liefert: 'strom' }, flusskraftwerk: { liefert: 'strom' },
 };
 
-const name = (w: Ware | 'strom', typ: GebaeudeTyp): string => w === 'strom' ? 'Strom' : typ === 'baeckerei' && w === 'nahrung' ? 'Brot' : WAREN[w].name;
+const name = (w: Ware | 'strom'): string => w === 'strom' ? 'Strom' : WAREN[w].name;
 
-/** „Braucht Mehl, liefert Brot.“ Leer bei Häusern und Lagern */
+/** „Braucht Mehl, liefert Nahrung.“ Leer bei Häusern und Lagern */
 export function kettensatz(typ: GebaeudeTyp): string {
   const k = KETTEN[typ];
   if (!k) return '';
-  const teile = [k.braucht && `braucht ${k.braucht.map(w => name(w, typ)).join(' und ')}`, k.liefert && `liefert ${name(k.liefert, typ)}`].filter(Boolean).join(', ');
+  const teile = [k.braucht && `braucht ${k.braucht.map(name).join(' und ')}`, k.liefert && `liefert ${name(k.liefert)}`].filter(Boolean).join(', ');
   return `${teile[0].toUpperCase()}${teile.slice(1)}.`;
 }

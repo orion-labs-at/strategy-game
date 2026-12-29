@@ -1,6 +1,7 @@
 import { NEUTRAL, RAT } from '../werte/bots';
 import { GEBAEUDE, gebaeudeWerte, KETTE, type GebaeudeTyp } from '../werte/gebaeude';
 import { GRUNDPREIS } from '../werte/handel';
+import { LANDRAT } from '../werte/rat';
 import { KERN, KOHLEREVIER, LANDSCHAFTEN, STROM, STUFEN, VERKEHR, type Projekt } from '../werte/regionen';
 import { STEUERREGEL } from '../werte/steuern';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
@@ -8,7 +9,7 @@ import { HAUSHALT, VOLK, WOHNEN } from '../werte/wirtschaft';
 import { landwerte, REGIONEN, type Charakter } from '../werte/welt';
 import { freiesLand } from './bauen';
 import { lagerhausGewinn } from './bauplatz';
-import { bilanz, winterluecke, type Bilanz } from './bilanz';
+import { bilanz, type Bilanz } from './bilanz';
 import { vertragsfluss } from './handel';
 import { klemme } from './felder';
 import { anzahl, arbeitskraefte, baukosten, eintraege, gebaeudeVon, stellen, tempoVon, wohnraum } from './kennzahlen';
@@ -17,6 +18,7 @@ import { hauptstadt, projektHindernis, projektwerte, regionenVon, regionErtrag }
 import { strom } from './strom';
 import type { Aktion, Handelsregel, Partie, Staat } from './typen';
 import { weltform } from './weltform';
+import { vorschau, winterluecke } from './versorgung';
 import { sekundenProMonat } from './zeit';
 
 /**
@@ -32,7 +34,12 @@ export interface Vorschlag {
   dringend: boolean;
   kosten: Mengen;
   geld: number;
+  /** Nur in `land`: worum es geht. Zum selben Problem liegt nie mehr als ein Vorschlag auf dem Tisch. */
+  problem?: Problemfeld;
+  /** Hilft gegen den stärksten Grund für schlechte Stimmung und liegt deshalb immer mit auf dem Tisch */
+  vorn?: boolean;
 }
+export type Problemfeld = Ware | 'wohnen' | 'truemmer' | 'strom' | 'wege' | 'stall' | 'arbeit' | 'verkauf' | 'steuer' | 'kasse' | 'gesetz' | 'besuch' | `handel ${Ware}`;
 
 export const charakterVon = (s: Staat): Charakter => s.kern ? landwerte(s.profil.land).charakter ?? NEUTRAL : NEUTRAL;
 const TYPEN = (Object.keys(GEBAEUDE) as GebaeudeTyp[]).filter(t => !gebaeudeWerte(t).fest && !gebaeudeWerte(t).raeumen && t !== 'lagerhaus');
@@ -59,7 +66,7 @@ export interface Lagebild {
 
 export function lagebild(p: Partie, nr: number): Lagebild {
   const s = p.staaten[nr], b = bilanz(p, nr, true), fluss = (w: Ware) => b.zu[w] - b.ab[w] + vertragsfluss(p, nr, w);
-  const reicht = (w: Ware) => fluss(w) < 0 ? s.vorrat[w] / -fluss(w) : 99, leistung = (w: Ware) => b.voll[w] - b.ab[w] + vertragsfluss(p, nr, w), winter = winterluecke(p, nr, b);
+  const reicht = (w: Ware) => fluss(w) < 0 ? s.vorrat[w] / -fluss(w) : 99, leistung = (w: Ware) => b.voll[w] - b.ab[w] + vertragsfluss(p, nr, w), winter = winterluecke(p, nr, b, false);
   const imBau = (t: GebaeudeTyp) => s.kern ? s.kern.bau.filter(x => x.typ === t).length : gebaeudeVon(p, nr).filter(g => g.bau && g.typ === t).length;
   const jetzt = strom(p, nr);
   let stromluecke = jetzt.bedarf - jetzt.erzeugt;
@@ -218,17 +225,20 @@ const ZULIEFERUNG = new Set<Ware>(TYPEN.flatMap(t => Object.keys(gebaeudeWerte(t
  * Wer spart, gibt das Gesparte nicht für Vorräte aus, sonst kommt das Vorhaben nie zustande.
  */
 export function handelsrat(p: Partie, nr: number, vorhaben: Pick<Vorschlag, 'kosten' | 'geld'> = { kosten: {}, geld: 0 }): Record<Ware, Handelsregel> {
-  const s = p.staaten[nr], b = bilanz(p, nr), c = charakterVon(s), regeln = {} as Record<Ware, Handelsregel>, frei = s.geld - vorhaben.geld, winter = winterluecke(p, nr, b);
+  const s = p.staaten[nr], b = bilanz(p, nr), c = charakterVon(s), regeln = {} as Record<Ware, Handelsregel>, frei = s.geld - vorhaben.geld, winter = winterluecke(p, nr, b, false);
+  // Die Beraterin nennt den Einkauf dann unnötig. Hier darf nichts anderes stehen.
+  const satt = p.umfang === 'land' && vorschau(p, nr, false, b).reicht.nahrung > 2 * LANDRAT.brotSorge;
   for (const w of WARENLISTE) {
     const fluss = b.zu[w] - b.ab[w] + vertragsfluss(p, nr, w), brauche = vorhaben.kosten[w] ?? 0, da = s.vorrat[w], lager = Math.max(RAT.baulager[w] ?? 0, b.ab[w] * RAT.lagerMonate, brauche, w === 'kohle' ? da + winter : 0, 4);
     const kaufe = (schwelle: number, preis: number) => { regeln[w] = { art: 'kaufen', schwelle: Math.ceil(schwelle), preis }; };
-    if (w === 'nahrung' && da < b.ab[w] * 2) kaufe(b.ab[w] * RAT.lagerMonate, c.schmerz * 1.25);
+    if (w === 'nahrung' && !satt && da < b.ab[w] * 2) kaufe(b.ab[w] * RAT.lagerMonate, c.schmerz * 1.25);
     else if (w === 'kohle' && winter > 0 && s.geld > 20) kaufe(da + winter, c.schmerz);
     else if (brauche > da && s.geld > 20) kaufe(brauche, c.schmerz * 1.25);
     // Rohstoffe für laufende Werke kommen mit Gewinn wieder herein, Güter nur zum Teil.
     else if (ZULIEFERUNG.has(w) && fluss < 0 && da < b.ab[w] * 1.5 && s.geld > 20) kaufe(b.ab[w] * 2, Math.min(c.schmerz, 1.5));
     else if (w === 'gueter' && fluss < 0 && frei > 40 && s.politik.zustimmung < 52) kaufe(b.ab[w], 1.4);
-    else if (da < lager && fluss < 0.8 && frei > 60) kaufe(Math.min(lager, da + 6), 1.15);
+    // Einen kleinen Vorrat gibt es nur von dem, was jemand braucht. In `land` gehört Öl nicht dazu.
+    else if (da < lager && fluss < 0.8 && frei > 60 && !(w === 'nahrung' && satt) && !(w === 'oel' && p.umfang === 'land')) kaufe(Math.min(lager, da + 6), 1.15);
     // Schwindet die Nahrung, bleibt mehr davon im Lager.
     else regeln[w] = { art: 'verkaufen', schwelle: Math.ceil(lager * 1.3 + 4 + (w === 'nahrung' ? Math.max(0, -fluss) * 5 : 0)), preis: da > lager * 2.5 ? 0.3 : p.umfang === 'land' ? 0.6 : 0.7 };
   }

@@ -22,7 +22,7 @@ export interface Startbezirk {
  */
 export const WESTDEUTSCHLAND_1950 = {
   geld: 240,
-  vorrat: { holz: 34, stein: 14, kohle: 67, erz: 10, oel: 0, stahl: 6, getreide: 20, mehl: 10, vieh: 6, nahrung: 120, gueter: 12 } satisfies Record<Ware, number>,
+  vorrat: { holz: 34, stein: 14, kohle: 67, erz: 10, oel: 0, stahl: 6, getreide: 20, mehl: 10, vieh: 6, nahrung: 80, gueter: 12 } satisfies Record<Ware, number>,
   staedte: {
     Bonn: { haeuser: [0, 1], ruinen: 2, betriebe: ['baeckerei'] },
     Hamburg: { haeuser: [2, 1], ruinen: 6, betriebe: ['muehle', 'baeckerei', 'bauernhof', 'holzfaeller'] },

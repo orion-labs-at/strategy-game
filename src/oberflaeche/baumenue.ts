@@ -48,13 +48,14 @@ export class Baumenue {
     this.gruppen = new Map();
     this.karten.clear();
     for (const b of this.fuer.values()) { this.gruppen.set(b.gruppe, [...this.gruppen.get(b.gruppe) ?? [], b]); this.karten.set(b.typ, this.karte(b)); }
+    this.gezeigt = '';
     this.oeffne(this.gruppen.has(this.gruppe) ? this.gruppe : [...this.gruppen.keys()][0]);
   }
 
   private oeffne(gruppe: string): void {
     this.gruppe = gruppe;
     this.schwebt = null;
-    this.register.replaceChildren(...[...this.gruppen.keys()].map(g => el('button', { role: 'tab', 'aria-selected': String(g === gruppe), tabindex: g === gruppe ? 0 : -1, onclick: () => this.oeffne(g) }, zeichen(GRUPPENBILD[g] ?? 'bau', 17), el('span', {}, g))));
+    this.register.replaceChildren(...[...this.gruppen.keys()].map(g => el('button', { role: 'tab', 'aria-selected': String(g === gruppe), tabindex: g === gruppe ? 0 : -1, onclick: () => { if (this.leitstand.stimmung) this.leitstand.schalteStimmung(false); this.oeffne(g); } }, zeichen(GRUPPENBILD[g] ?? 'bau', 17), el('span', {}, this.titel(g)))));
     this.fach.setAttribute('aria-label', gruppe);
     const hier = this.gruppen.get(gruppe)!;
     // Bei wenigen Gebäuden ist Platz für ganze Sätze.
@@ -63,12 +64,17 @@ export class Baumenue {
     this.aktualisiere();
   }
 
+  /** In `land` gibt es kein Lager zu bauen. Dann soll der Reiter auch keins versprechen. */
+  private titel(gruppe: string): string { return this.gruppen.get(gruppe)!.every(b => b.typ === 'wohnhaus') ? 'Wohnen' : gruppe; }
+
   private karte(w: Bauangebot): Karte {
     const { typ } = w, fuss = el('span', { class: 'fuss' }), k = KETTEN[typ];
     const bild = (x: Ware | 'strom') => x === 'strom' ? zeichen('strom', 15) : warenbild(x, 15);
+    // Macht ein Gesetz das Bauen billiger, steht der alte Preis durchgestrichen daneben.
+    const sonst = (alt: number | undefined, jetzt: number) => alt && alt !== jetzt ? el('s', {}, String(alt)) : null;
     const kosten = [
-      ...(Object.entries(w.kosten) as [Ware, number][]).map(([ware, menge]) => ({ feld: el('span', {}, warenbild(ware, 16), String(menge)), ware, menge })),
-      { feld: el('span', {}, el('i', { class: 'muenze' }), String(w.geld)), ware: 'geld' as const, menge: w.geld },
+      ...(Object.entries(w.kosten) as [Ware, number][]).map(([ware, menge]) => ({ feld: el('span', {}, warenbild(ware, 16), sonst(w.sonst?.kosten[ware], menge), String(menge)), ware, menge })),
+      { feld: el('span', {}, el('i', { class: 'muenze' }), sonst(w.sonst?.geld, w.geld), String(w.geld)), ware: 'geld' as const, menge: w.geld },
     ];
     const knopf = el('button', { class: 'karte', onclick: () => this.leitstand.waehleBau(typ) }, gebaeudebild(typ), el('strong', {}, w.name), el('span', { class: 'kosten' }, ...kosten.map(x => x.feld)), fuss, el('span', { class: 'satz' }, w.beschreibung));
     if (k) fuss.append(...echte([...(k.braucht ?? []).map(bild), k.braucht ? el('i', { class: 'pfeil' }, '→') : null, k.liefert ? bild(k.liefert) : null]));
@@ -96,7 +102,7 @@ export class Baumenue {
       knopf.setAttribute('aria-pressed', String(typ === bauTyp));
       for (const k of kosten) k.feld.classList.toggle('fehlt', (k.ware === 'geld' ? staat.geld : staat.vorrat[k.ware]) < k.menge);
       knopf.classList.toggle('zu-teuer', !!fehlt);
-      if (knopf.dataset.fehlt !== fehlt) { knopf.dataset.fehlt = fehlt; knopf.setAttribute('aria-label', `${angebot.name}. ${kettensatz(typ)} ${fehlt || 'Bezahlbar'}.`); }
+      if (knopf.dataset.fehlt !== fehlt) { knopf.dataset.fehlt = fehlt; knopf.setAttribute('aria-label', [`${angebot.name}.`, kettensatz(typ), `${fehlt || 'Bezahlbar'}.`].filter(Boolean).join(' ')); }
     }
     this.zeigeHinweis();
   }

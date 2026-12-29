@@ -57,7 +57,7 @@ class Reihe {
 
   wert(i: number, an: number, schnitt: number): void { this.haus.setXY(i, an, schnitt); this.haus.needsUpdate = true; }
 
-  raeume(): void { for (const m of this.netze) { this.gruppe.remove(m); m.dispose(); } this.netze.length = 0; }
+  raeume(): void { for (const m of this.netze) { this.gruppe.remove(m); m.geometry.dispose(); m.dispose(); } this.netze.length = 0; }
 }
 
 /** Kerne mit eigenem Gesicht: Köln hat den Dom, München zwei Zwiebeltürme, der Norden Backstein und Kupfer. */

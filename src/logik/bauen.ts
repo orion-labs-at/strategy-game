@@ -1,14 +1,16 @@
-import { BAUREGELN, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
+import { BAUREGELN, GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { GELAENDE, ROHSTOFF } from '../werte/karte';
 import { PRESSE } from '../werte/presse';
-import { ABRISS } from '../werte/wirtschaft';
+import { ABRISS, AUFBAU } from '../werte/wirtschaft';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
-import { aufKarte, feldAuf, FELDER, klemme, NACHBARN, spalte, umkreis, zeile } from './felder';
+import { abstand, aufKarte, feldAuf, FELDER, klemme, NACHBARN, spalte, umkreis, zeile } from './felder';
 import { verteileGebiet } from './gebiet';
 import { gibAus } from './haushalt';
 import { bezirkVon } from './bezirke';
 import { baukosten, eintraege, gebaeudeVon } from './kennzahlen';
+import { melde } from './meldungen';
 import { drucke } from './presse';
+import { stadtBei } from './szenario';
 import { schickeTraeger, widerrufe } from './traeger';
 import type { Ergebnis, Gebaeude, Ladung, Partie, Staat } from './typen';
 import { feldkosten, suche } from './wegsuche';
@@ -132,8 +134,8 @@ export function feldProblem(p: Partie, staat: number, feld: number): string | nu
 export function typProblem(p: Partie, typ: GebaeudeTyp, feld: number): string | null {
   const werte = gebaeudeWerte(typ);
   if (werte.standort && ertragAuf(p, typ, feld) < BAUREGELN.mindestErtrag) return werte.standort.grund;
+  if (p.umfang === 'land' && werte.nurEuropa) return werte.gebiet ? 'Die Grenzen deines Landes stehen fest.' : 'Hier lagert jede Stadt selbst. Ein weiteres Lager brauchst du nicht.';
   if (!werte.gebiet) return null;
-  if (p.umfang === 'land') return 'Die Grenzen deines Landes stehen fest.';
   let zuNah = false;
   umkreis(feld, BAUREGELN.abstandStellungen, f => {
     const g = p.gebaeude[p.bebaut[f]];
@@ -236,6 +238,8 @@ export function stelleHin(p: Partie, staat: number, typ: GebaeudeTyp, feld: numb
 }
 
 export function baue(p: Partie, staat: number, typ: GebaeudeTyp, feld: number): Ergebnis {
+  if (!Object.hasOwn(GEBAEUDE, typ)) return { ok: false, grund: 'Dieses Gebäude gibt es nicht.' };
+  if (!Number.isInteger(feld) || feld < 0 || feld >= FELDER) return { ok: false, grund: 'Dieses Feld gibt es nicht.' };
   const { grund, pfad } = pruefeBau(p, staat, typ, feld);
   if (grund || !pfad) return { ok: false, grund: grund ?? 'Hier geht es nicht.' };
 
@@ -248,6 +252,7 @@ export function baue(p: Partie, staat: number, typ: GebaeudeTyp, feld: number): 
   const offen: Ladung[] = eintraege(kosten).map(([ware, menge]) => ({ ware, menge }));
   const g = setzeGebaeude(p, staat, typ, feld);
   g.pfad = pfad;
+  g.bezahlt = { geld, kosten: { ...kosten } };
   g.bau = { offen, geliefert: 0, gesamt: offen.reduce((n, l) => n + l.menge, 0), warten: 0, zeit: 0 };
   if (p.gelaende[feld] === GELAENDE.wald) p.gelaende[feld] = GELAENDE.gras;
   zeichneWegeEin(p);
@@ -262,7 +267,7 @@ export function vollende(p: Partie, g: Gebaeude): void {
   if (werte.lager) legeWegeNeu(p, g.staat);
   p.kartenstand++;
   // Neue Häuser machen Mut, neue Wohnungen am meisten.
-  p.staaten[g.staat].bezirke[bezirkVon(p, g.feld)].aufbau += g.typ === 'wohnhaus' ? 1.5 : 1;
+  p.staaten[g.staat].bezirke[bezirkVon(p, g.feld)].aufbau += g.typ === 'wohnhaus' ? AUFBAU.wohnhaus : AUFBAU.sonst;
 }
 
 /* ---------- Wege ---------- */
@@ -329,6 +334,15 @@ function entferne(p: Partie, g: Gebaeude): Gebaeude[] {
   return legeWegeNeu(p, g.staat);
 }
 
+/** Zurück gibt es nur, was wirklich bezahlt wurde. Für alles, was am ersten Tag schon stand, zählt der Listenpreis. */
+const bezahltFuer = (g: Gebaeude): { geld: number; kosten: Mengen } => g.bezahlt ?? { geld: gebaeudeWerte(g.typ).geld, kosten: gebaeudeWerte(g.typ).kosten };
+/** Was ein Abriss zurückbringt, damit es vorher auf dem Knopf stehen kann. Bei Trümmern null */
+export function erstattung(g: Gebaeude): { geld: number; kosten: Mengen } | null {
+  const { fest, raeumen } = gebaeudeWerte(g.typ), b = bezahltFuer(g), offen = new Map((g.bau?.offen ?? []).map(l => [l.ware, l.menge]));
+  if (fest || raeumen) return null;
+  return { geld: Math.floor(b.geld * ABRISS.erstattung), kosten: Object.fromEntries(eintraege(b.kosten).map(([w, n]) => { const rest = offen.get(w) ?? 0; return [w, rest + Math.floor((n - rest) * ABRISS.erstattung)]; }).filter(([, n]) => n)) };
+}
+
 export function reisseAb(p: Partie, staat: number, nr: number): Ergebnis {
   const problem = abrissProblem(p, staat, nr);
   if (problem) return { ok: false, grund: problem };
@@ -336,7 +350,7 @@ export function reisseAb(p: Partie, staat: number, nr: number): Ergebnis {
   if (werte.raeumen) return raeume(p, s, g, werte.raeumen);
 
   // Nicht verschicktes Material liegt noch im Lager und zählt sofort wieder.
-  const bezahlt = baukosten(p, s, g.typ), verbaut: Mengen = { ...bezahlt.kosten };
+  const bezahlt = bezahltFuer(g), verbaut: Mengen = { ...bezahlt.kosten };
   for (const l of g.bau?.offen ?? []) {
     s.vorrat[l.ware] += l.menge;
     verbaut[l.ware]! -= l.menge;
@@ -365,9 +379,43 @@ function raeume(p: Partie, s: Staat, g: Gebaeude, { geld, bringt }: { geld: numb
   const bezirk = bezirkVon(p, g.feld);
   entferne(p, g);
   schickeTraeger(p, { staat: s.nr, zweck: 'rueckgabe', heim: 0, lager: p.bebaut[pfad[pfad.length - 1]], zumLager: true, pfad, last: eintraege(bringt).map(([ware, menge]) => ({ ware, menge })) });
-  s.bezirke[bezirk].aufbau++;
+  s.bezirke[bezirk].aufbau += AUFBAU.sonst;
   if (PRESSE.truemmer.includes(++s.zaehler.geraeumt)) drucke(p, s, 'geraeumt', bezirk, { n: s.zaehler.geraeumt });
+  if (p.umfang === 'land' && !inStadt(p, s.nr, g.feld).length) melde(p, s.nr, `${stadtBei(p, g.feld)} ist wieder frei. Das letzte Trümmerfeld der Stadt ist geräumt.`, 'gut', g.feld);
   return { ok: true };
+}
+
+/** Trümmer derselben Stadt wie dieses Feld und was davon heute geht. `bezahlbar` zählt, wie viele die Kasse hergibt. */
+export interface Stadtruinen { stadt: string; ruinen: number; bezahlbar: number; geld: number }
+const inStadt = (p: Partie, staat: number, feld: number): Gebaeude[] => { const stadt = stadtBei(p, feld); return gebaeudeVon(p, staat).filter(g => g.typ === 'ruine' && stadtBei(p, g.feld) === stadt); };
+export function stadtruinen(p: Partie, staat: number, nr: number): Stadtruinen | null {
+  const g = p.gebaeude[nr], { geld } = gebaeudeWerte('ruine').raeumen!;
+  if (p.umfang !== 'land' || g?.typ !== 'ruine' || g.staat !== staat) return null;
+  const ruinen = inStadt(p, staat, g.feld).length, bezahlbar = Math.min(ruinen, Math.floor(p.staaten[staat].geld / geld));
+  return { stadt: stadtBei(p, g.feld), ruinen, bezahlbar, geld: bezahlbar * geld };
+}
+
+/** Räumt alles, was von einer Stadt noch in Trümmern liegt, soweit Geld und Wege reichen. Von außen nach innen, denn jedes freie Feld macht den Weg zum nächsten auf. */
+export function raeumeStadt(p: Partie, staat: number, nr: number): Ergebnis {
+  const lage = stadtruinen(p, staat, nr), s = p.staaten[staat], { raeumen } = gebaeudeWerte('ruine');
+  if (!lage) return { ok: false, grund: 'Hier liegen keine Trümmer.' };
+  if (!lage.bezahlbar) return { ok: false, grund: abrissProblem(p, staat, nr) ?? 'Dafür fehlt Geld.' };
+  const { feld } = p.gebaeude[nr];
+  let n = 0;
+  for (let i = 0; i < lage.bezahlbar; i++) {
+    const g = inStadt(p, staat, feld).find(x => wegZumLager(p, staat, x.feld));
+    if (!g) break;
+    raeume(p, s, g, raeumen!);
+    n++;
+  }
+  return n ? { ok: true } : { ok: false, grund: 'Von hier führt kein Weg zu einem Lager. Räum zuerst die Trümmer davor.' };
+}
+
+/** Ein Bauherr räumt auf eigene Rechnung: bis zu `n` Trümmerfelder im Bezirk, dicht beieinander. */
+export function raeumeBezirk(p: Partie, s: Staat, bezirk: number, n: number): void {
+  const da = gebaeudeVon(p, s.nr).filter(g => g.typ === 'ruine' && bezirkVon(p, g.feld) === bezirk);
+  if (!da.length) return;
+  for (const g of da.sort((a, b) => abstand(a.feld, da[0].feld) - abstand(b.feld, da[0].feld) || a.nr - b.nr).slice(0, n)) { entferne(p, g); s.bezirke[bezirk].aufbau += AUFBAU.sonst; }
 }
 
 const lagert = (g: Gebaeude, ware: Ware): number => (g.eingang[ware] ?? 0) + (g.ausgang[ware] ?? 0);

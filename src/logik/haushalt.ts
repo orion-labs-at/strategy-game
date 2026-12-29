@@ -4,14 +4,15 @@ import { AUSGABEN, AUSGABENLISTE, STEUERLISTE, STEUERREGEL, steuerwerte, type Au
 import { WARENLISTE, type Ware } from '../werte/waren';
 import { HAUSHALT, VOLK } from '../werte/wirtschaft';
 import { jeWohnung } from './bezirke';
+import { bilanz } from './bilanz';
 import { je } from './felder';
 import { beschaeftigte, hauszahl, monat } from './kennzahlen';
 import { melde } from './meldungen';
-import { wirkung } from './politik';
+import { gesetzkosten } from './politik';
 import { drucke } from './presse';
 import { stoss } from './stimmung';
 import type { Buch, Ergebnis, Partie, Staat } from './typen';
-import { monatsfaktor, verwaltung } from './zeit';
+import { gesetzfaktor, monatsfaktor, verwaltung } from './zeit';
 
 /* ---------- Buch ---------- */
 
@@ -32,7 +33,7 @@ export const giltJetzt = (x: { ab: number; bis: number }, m: number): boolean =>
 /** Laufende Ausgaben eines Monats beim jetzigen Stand */
 export function laufendeAusgaben(p: Partie, s: Staat): Record<'verwaltung' | 'gebaeude' | 'gesetze' | 'raten', number> {
   const mal = monatsfaktor(p), m = monat(p);
-  return { verwaltung: s.einwohner * verwaltung(p) * mal, gebaeude: hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude * mal, gesetze: s.einwohner * wirkung(p, s, st => st.kosten) * mal, raten: s.nachwirkung.reduce((n, x) => n - (giltJetzt(x, m) ? x.geld : 0), 0) };
+  return { verwaltung: s.einwohner * verwaltung(p) * mal, gebaeude: hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude * mal, gesetze: s.einwohner * gesetzkosten(p, s) * gesetzfaktor(p), raten: s.nachwirkung.reduce((n, x) => n - (giltJetzt(x, m) ? x.geld : 0), 0) };
 }
 
 /* ---------- Steuern ---------- */
@@ -44,17 +45,23 @@ export const kauflaune = (satz: number): number => 1 - (satz - steuerwerte('verb
 /** Um so viel arbeitet die Industrie langsamer, weil niemand mehr investiert. */
 export const gewinnbremse = (satz: number): number => Math.max(0, satz - STEUERREGEL.bremseAb) * STEUERREGEL.bremse;
 
+/** Was im Land hergestellt wurde. Eingeführtes und Geschenktes zählt nicht. */
+export const eigenes = (b: Buch, w: Ware): number => Math.max(0, b.zu[w] - b.einfuhr[w] - b.fremd[w]);
+
+/** Buch des letzten vollen Monats. Im allerersten gibt es noch keins, dann zählt der Plan. */
+export const letztesBuch = (p: Partie, s: Staat): Buch => monat(p) ? s.vormonat : { ...s.vormonat, zu: bilanz(p, s.nr).zu };
+
 /** Was eine Steuer im Monat einbringt. `buch` ist der Monat, dessen Herstellung zählt. */
-export function steuereinnahme(p: Partie, s: Staat, was: Steuer, satz = s.steuern[was], buch = s.vormonat): number {
+export function steuereinnahme(p: Partie, s: Staat, was: Steuer, satz = s.steuern[was], buch = letztesBuch(p, s)): number {
   if (was === 'lohn') return beschaeftigte(p, s.nr) * HAUSHALT.lohn * monatsfaktor(p) * satz / 100;
   if (was === 'verbrauch') return jeWohnung(p, s.nr, 'einkauf') * monatsfaktor(p) * kauflaune(satz) * satz / 100;
-  const hergestellt = WARENLISTE.reduce((n, w) => VOM_HOF.includes(w) ? n : n + Math.max(0, buch.zu[w] - buch.einfuhr[w]) * GRUNDPREIS[w], 0);
+  const hergestellt = WARENLISTE.reduce((n, w) => VOM_HOF.includes(w) ? n : n + eigenes(buch, w) * GRUNDPREIS[w], 0);
   return hergestellt * STEUERREGEL.gewinnanteil * satz / 100;
 }
 
 /** Dauerhafte Wirkung eines Satzes auf die Stimmung einer Gruppe. Beim üblichen Satz 0. */
 export function steuerlaune(was: Steuer, satz: number, g: Gruppe): number {
-  const { ueblich, stimmung } = steuerwerte(was), wert = (stimmung[g] ?? 0) * (satz - ueblich);
+  const { ueblich, stimmung } = steuerwerte(was), { ab, mal } = STEUERREGEL.ueberzogen, ueber = satz - ueblich, wert = (stimmung[g] ?? 0) * (ueber > ab ? ab + (ueber - ab) * mal : ueber);
   return wert > 0 ? wert * STEUERREGEL.freude : wert;
 }
 /** Schreck oder Jubel am Tag der Änderung */
@@ -111,6 +118,17 @@ export function kassiere(p: Partie, s: Staat, verkauft: number): void {
   const b = s.buch, aus = laufendeAusgaben(p, s);
   b.verkauf = verkauft * VOLK.gueterPreis;
   for (const x of STEUERLISTE) b.steuern[x] = steuereinnahme(p, s, x, s.steuern[x], b);
-  Object.assign(b.ausgaben, aus);
+  // Beamte und Unterhalt zuerst. Für Gesetze bleibt, was dann noch da ist, und nur dieser Teil wirkt.
+  const rest = Math.max(0, s.geld + b.verkauf + steuersumme(b) - aus.verwaltung - aus.gebaeude - aus.raten), vorher = s.politik.bezahlt;
+  s.politik.bezahlt = s.kern || aus.gesetze <= 0 ? 1 : Math.min(1, rest / aus.gesetze);
+  Object.assign(b.ausgaben, aus, { gesetze: aus.gesetze * (s.kern ? 1 : s.politik.bezahlt) });
   s.geld = Math.max(0, s.geld + b.verkauf + steuersumme(b) - ausgabensumme(b, true));
+  if (s.politik.bezahlt < HAUSHALT.gesetzeKnapp && vorher >= HAUSHALT.gesetzeKnapp) melde(p, s.nr, `Für die Gesetze fehlt Geld. Nur ${Math.round(s.politik.bezahlt * 100)} von 100 kommen noch an, und so viel weniger wirken sie. Heb eine Steuer oder beschließ eine günstigere Stufe.`, 'warnung');
+  else if (s.politik.bezahlt >= 1 && vorher < HAUSHALT.gesetzeKnapp) melde(p, s.nr, 'Alle Gesetze sind wieder voll bezahlt.', 'gut');
+}
+
+/** Monate, bis die Kasse leer ist, wenn alles so weiterläuft wie in diesem Buch. null, wenn sie nicht schrumpft. */
+export function kasseReicht(p: Partie, s: Staat, b: Buch = s.vormonat): number | null {
+  const um = saldo(b) + b.ausgaben.gesetze - s.einwohner * gesetzkosten(p, s) * gesetzfaktor(p);
+  return um < -0.5 ? s.geld / -um : null;
 }

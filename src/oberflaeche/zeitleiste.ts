@@ -1,4 +1,4 @@
-import type { Termin, Terminart } from '../schnittstelle';
+import type { Entscheidung, Termin, Terminart } from '../schnittstelle';
 import { alle, druckwaechter, echte, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { zeichen, type Zeichen } from './zeichen';
@@ -8,6 +8,12 @@ const BILD: Record<Terminart, Zeichen> = { wahl: 'wahl', abstimmung: 'abstimmung
 const RANG: Terminart[] = ['wahl', 'bedenkzeit', 'streik', 'abstimmung', 'versprechen', 'ziel', 'winter', 'ankuendigung', 'bau', 'raten', 'steuer'];
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const FELDER = 13;
+
+/** Die Akte hinter einem Termin. Titel können sich ähneln, die Frist muss deshalb mit passen, und ein Vertrag ist nie ein Ereignis. */
+export const akteZu = (t: Termin, fragen: readonly Entscheidung[]): string | undefined => {
+  const frist = fragen.filter(e => e.in === t.in);
+  return (frist.find(e => e.art === 'ereignis' && t.titel.endsWith(`: ${e.titel}`)) ?? frist.find(e => e.art === 'angebot') ?? frist[0])?.schluessel;
+};
 
 /** Kalenderstreifen am unteren Rand: heute links, dann zwölf Monate. Ein Klick auf einen Monat zeigt, was dort ansteht. */
 export class Zeitleiste {
@@ -72,7 +78,7 @@ export class Zeitleiste {
     switch (t.art) {
       case 'wahl': case 'streik': return knopf('Gruppen und Bezirke', () => l.schalteStaat(true, 'volk'));
       case 'abstimmung': case 'versprechen': return knopf('Zum Parlament', () => l.schalteStaat(true, 'gesetze'));
-      case 'bedenkzeit': return t.titel === 'Leserbrief' ? knopf('Zur Presse', () => l.schalteStaat(true, 'presse')) : knopf('Akte öffnen', () => l.zeigeEntscheidung(l.spiel.entscheidungen().find(e => t.titel.endsWith(e.titel))?.schluessel));
+      case 'bedenkzeit': return t.titel === 'Leserbrief' ? knopf('Zur Presse', () => l.schalteStaat(true, 'presse')) : knopf('Akte öffnen', () => l.zeigeEntscheidung(akteZu(t, l.spiel.entscheidungen())));
       case 'ziel': return knopf('Zum Schreibtisch', () => { if (l.imLand) l.schalteStaat(true, 'schreibtisch'); else l.schalteWelt(true, 'ziele'); });
       case 'steuer': case 'raten': return knopf('Zum Haushalt', () => l.schalteStaat(true, 'haushalt'));
       case 'winter': return knopf('Kohle prüfen', () => l.schalteHandel(true, 'kohle'));

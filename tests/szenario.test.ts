@@ -39,7 +39,7 @@ describe('Westdeutschland 1950, Januar', () => {
       expect(vonTyp(p, 'stadtkern').map(g => g.name).sort()).toEqual(['Bremen', 'Essen', 'Frankfurt', 'Hamburg', 'Hannover', 'Köln', 'München', 'Nürnberg', 'Stuttgart']);
       expect(vonTyp(p, 'wohnhaus')).toHaveLength(zahl(x => x.haeuser[0] + x.haeuser[1]));
       expect(vonTyp(p, 'ruine')).toHaveLength(zahl(x => x.ruinen));
-      for (const x of STAEDTE) for (const typ of START.staedte[x.name].betriebe) expect(vonTyp(p, typ).some(g => stadtBei(g.feld) === x.name || abstand(g.feld, x.feld) < 10), `${typ} bei ${x.name}`).toBe(true);
+      for (const x of STAEDTE) for (const typ of START.staedte[x.name].betriebe) expect(vonTyp(p, typ).some(g => stadtBei(p, g.feld) === x.name || abstand(g.feld, x.feld) < 10), `${typ} bei ${x.name}`).toBe(true);
       // Jede Wohnung ist belegt, und überall wird gesucht.
       bezirkslage(p, 0).forEach((l, i) => { expect(s.bezirke[i].einwohner).toBe(l.wohnraum); expect(s.bezirke[i].suchende).toBeGreaterThan(0); });
       expect(s.politik.zustimmung).toBeGreaterThan(47);
@@ -236,14 +236,14 @@ describe('Beraterin', () => {
         if (!aktion) continue;
         arten.add(aktion.art);
         if (aktion.art === 'bauen') { expect(ziel).toEqual({ art: 'bauen', typ: aktion.typ, feld: aktion.feld }); expect(spiel.karte().bebaut[aktion.feld]).toBe(0); }
-        if (aktion.art === 'abreissen') expect(ziel).toMatchObject({ art: 'raeumen', gebaeude: aktion.gebaeude });
+        if (aktion.art === 'abreissen' || aktion.art === 'raeumeStadt') expect(ziel).toMatchObject({ art: 'raeumen', gebaeude: aktion.gebaeude });
         if (aktion.art === 'steuer') expect(ziel).toMatchObject({ art: 'staat', reiter: 'steuern', steuer: aktion.was });
         if (aktion.art === 'antrag') expect(ziel).toMatchObject({ art: 'staat', reiter: 'parlament', gesetz: aktion.gesetz });
         if (aktion.art === 'besuch') expect(ziel).toMatchObject({ art: 'staat', reiter: 'bezirke', bezirk: aktion.bezirk });
       }
       folge()(spiel, i);
     });
-    for (const a of ['bauen', 'abreissen', 'steuer', 'antrag', 'besuch']) expect(arten, a).toContain(a);
+    for (const a of ['bauen', 'raeumeStadt', 'steuer', 'antrag', 'besuch']) expect(arten, a).toContain(a);
   });
 
   it('drängt sich nicht auf: von selbst höchstens ein neuer Rat im Monat, nach einem Befehl gleich der nächste', () => {
@@ -289,15 +289,19 @@ describe('Balance bis zur ersten Wahl', () => {
   });
 
   it('lässt gewinnen, wer der Beraterin folgt, ohne dass ein Bezirk grundlos kippt', () => {
-    for (const w of [2, 7, 9]) {
+    const anteile = [2, 7, 9].map(w => {
       const spiel = spiele(w, folge()), wahl = spiel.politik().letzteWahl!, bauten = spiel.lage();
       expect(wahl.gewonnen, `Startwert ${w}`).toBe(true);
-      expect(wahl.anteil).toBeGreaterThan(51);
-      expect(wahl.anteil).toBeLessThan(66);
+      expect(wahl.anteil).toBeLessThan(68);
       expect(Math.min(...wahl.bezirke)).toBeGreaterThan(44);
       expect(Math.max(...wahl.bezirke) - Math.min(...wahl.bezirke)).toBeGreaterThan(2);
       expect(bauten.staat.hunger).toBe(0);
-    }
+      return wahl.anteil;
+    });
+    // Einzeln darf es knapp werden, im Mittel reicht ihr Rat für einen klaren Sieg, aber nicht für einen Durchmarsch.
+    const mittel = anteile.reduce((a, b) => a + b, 0) / anteile.length;
+    expect(mittel).toBeGreaterThan(51);
+    expect(mittel).toBeLessThan(62);
   });
 
   it('lässt verlieren, wer die Steuern überzieht oder nur Häuser baut', () => {

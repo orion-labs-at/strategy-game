@@ -44,7 +44,8 @@ const KOPFTUCH: Record<Gruppe, string> = {
   unternehmer: '<ellipse cx="23" cy="17" rx="9.5" ry="5" fill="#dfb491"/><path d="M12 22C10 11 16 6 23 6s13 5 11 16c-1-4-3-6-6-7-5 1-9 0-12-1-2 2-3 4-4 8Z" fill="#6b4a33"/><path d="M14 9c4-6 14-7 19-1l-3 3c-5-2-10-2-14 1Z" fill="#33302c"/><path d="M30 7c3-3 6-2 7 0-2 2-5 3-7 0Z" fill="#8b2f27"/>',
 };
 const LANGES_HAAR = '<path d="M11 17c-3 8-2 17 2 22h20c4-5 5-14 2-22Z" fill="#6b4a33"/>';
-const istFrau = (beruf: string): boolean => /(in|frau|schwester|magd)\b/i.test(beruf);
+/** Ob das Bild eine Frau zeigt. Die Berufe nennt die Logik fertig gebeugt, ein Test geht alle durch. */
+export const istFrau = (beruf: string): boolean => /(\p{L}in|frau|schwester|magd|kraft)(?!\p{L})/iu.test(beruf);
 
 /** Passbild eines Bürgers. Die Kopfbedeckung verrät die Gruppe, der Beruf sagt, ob es eine Frau ist. */
 export const buergerbild = (gruppe: Gruppe, beruf: string): SVGSVGElement => bild(46, 52, 'passbild', `

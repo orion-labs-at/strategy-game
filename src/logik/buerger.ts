@@ -3,7 +3,7 @@ import { gebaeudeWerte } from '../werte/gebaeude';
 import { briefwerte } from '../werte/leserbriefe';
 import { GRUPPEN, GRUPPENLISTE, type Gruppe } from '../werte/politik';
 import { SPIELER } from '../werte/staaten';
-import { fuelle, imBezirk } from '../werte/themen';
+import { bezirksworte, fuelle, innen } from '../werte/themen';
 import { WAREN } from '../werte/waren';
 import { bezirkVon } from './bezirke';
 import { betriebsart } from './kennzahlen';
@@ -55,6 +55,7 @@ export function buerger(p: Partie, nr: number): Buerger | null {
   return {
     name: namenVon(p, i, frau, nr), alter: zwischen(/Eltern|verlobt/.test(familie) ? R.jung : R.alter, wurf(8)), beruf: waehleAus(berufe, p.startwert, nr, 9)[frau ? 0 : 1],
     familie: fuelle(familie, { n: zwischen(R.kinder, wurf(11)) }), gruppe, gruppenname: GRUPPEN[gruppe].name, bezirk: b.name, gut: !u || u.wert > 0, grund: u ? { text: u.text, zahl: u.wert } : null,
-    meinung: fuelle(satz, { im: imBezirk(b.name), bezirk: b.name, n: u?.n, ware: u?.ware && WAREN[u.ware].name, name: u?.name }),
+    // Wörtliche Rede: Sie steht immer in Anführungszeichen, darin gelten die einfachen.
+    meinung: innen(fuelle(satz, { ...bezirksworte(b.name), n: u?.n, ware: u?.ware && WAREN[u.ware].name, name: u?.name })),
   };
 }

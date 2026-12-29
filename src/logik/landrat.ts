@@ -2,39 +2,50 @@ import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { GRUNDPREIS, WELTMARKT } from '../werte/handel';
 import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, URSACHEN, type Stufe } from '../werte/politik';
 import { LANDRAT as R } from '../werte/rat';
+import { WEIT } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
-import { imBezirk } from '../werte/themen';
+import { imBezirk, inMonaten, punkteText, type Thema } from '../werte/themen';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
-import { WOHNEN } from '../werte/wirtschaft';
-import { wegZumLager } from './bauen';
-import { besterPlatz, imBau, lagerhausGewinn } from './bauplatz';
+import { HAUSHALT, WOHNEN } from '../werte/wirtschaft';
+import type { Zielart } from '../werte/ziele';
+import { stadtruinen, wegZumLager } from './bauen';
+import { besterPlatz, imBau } from './bauplatz';
 import { bezirkslage, bezirkVon } from './bezirke';
 import { klemme, umkreis } from './felder';
 import { saldo, steuerfolgen, steuerProblem } from './haushalt';
-import { anzahl, baukosten, eintraege, gebaeudeVon, monat, tempoVon } from './kennzahlen';
+import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon } from './kennzahlen';
 import { haltungen, noetig } from './politik';
-import { handelsrat, lagebild, type Lagebild, type Vorschlag } from './rat';
-import { landesanteil } from './stimmung';
-import { strom } from './strom';
-import type { Aktion, Partie, Staat } from './typen';
-import { besuchProblem } from './wahl';
+import { handelsrat, lagebild, type Lagebild, type Problemfeld, type Vorschlag } from './rat';
+import { landesanteil, landesgruende } from './stimmung';
+import { strom, stromzustand, type Stromlage } from './strom';
+import type { Aktion, Handelsregel, Partie, Staat } from './typen';
+import { reichtText, vorratslage, vorschau, winterNah, type Vorratslage, type Vorschau } from './versorgung';
+import { besuchProblem, umsturzIn } from './wahl';
 import { einkaufspreis, verkaufspreis } from './weltmarkt';
-import { monatsfaktor, sekundenProMonat } from './zeit';
+import { gesetzfaktor, sekundenProMonat } from './zeit';
 
 /**
  * Die Beraterin in `land`. Sie denkt in Bezirken und kennt neben dem Bauen auch Steuern, Gesetze, Handel und Wahlkampf.
  * Hier wird nur gelesen, nie verändert.
  */
 
-const TYPEN = (Object.keys(GEBAEUDE) as GebaeudeTyp[]).filter(t => !gebaeudeWerte(t).fest && !gebaeudeWerte(t).raeumen && !gebaeudeWerte(t).gebiet);
-const zahl = (n: number): string => n === 1 ? 'einen Monat' : `${n} Monate`;
+const TYPEN = (Object.keys(GEBAEUDE) as GebaeudeTyp[]).filter(t => !gebaeudeWerte(t).fest && !gebaeudeWerte(t).raeumen && !gebaeudeWerte(t).nurEuropa);
 const gross = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Woran etwas hängt: Fehlt Mehl oder Getreide, geht es um Nahrung, fehlt Erz, um Güter. Zwei Vorschläge zum selben Problem legt sie nie zugleich vor. */
+const KETTENGLIED: Partial<Record<Ware, Problemfeld>> = { mehl: 'nahrung', getreide: 'nahrung', vieh: 'nahrung', erz: 'gueter', stahl: 'gueter' };
 
 interface Ort { name: string; im: string; leute: number; /** Anteil am ganzen Volk */ gewicht: number; ohneDach: number; kraefte: number; stellen: number; arbeiter: number }
 
-interface Blick { p: Partie; s: Staat; l: Lagebild; orte: Ort[]; m: number; liste: Vorschlag[]; ruinen: number; /** Monate, die das Essen noch reicht */ brot: number }
+interface Blick {
+  p: Partie; s: Staat; l: Lagebild; orte: Ort[]; m: number; liste: Vorschlag[]; ruinen: number;
+  /** Dieselbe Vorausrechnung wie Ampel und Warum, dazu eine ohne Handel: So lange kämst du aus eigener Kraft hin */
+  v: Vorschau; eigen: Vorschau; not: Vorratslage; strom: Stromlage;
+  /** Monate bis zur Wahl */
+  wahl: number;
+}
 
 export function landrat(p: Partie): Vorschlag[] {
   const s = p.staaten[SPIELER], bald = imBau(p, SPIELER), alle = Math.max(1, s.einwohner);
@@ -42,22 +53,75 @@ export function landrat(p: Partie): Vorschlag[] {
     const x = s.bezirke[i];
     return { name: x.name, im: imBezirk(x.name), leute: Math.max(1, x.einwohner), gewicht: x.einwohner / alle, ohneDach: Math.max(0, x.suchende - bald[i].wohnraum), kraefte: b.kraefte, stellen: b.stellen + bald[i].stellen, arbeiter: x.anteile.arbeiter };
   });
-  const l = lagebild(p, SPIELER);
-  const b: Blick = { p, s, l, brot: brotReicht(s, l), orte, m: monat(p), liste: [], ruinen: anzahl(p, SPIELER, 'ruine') };
+  const v = vorschau(p, SPIELER), m = monat(p);
+  const b: Blick = { p, s, l: lagebild(p, SPIELER), orte, m, liste: [], ruinen: anzahl(p, SPIELER, 'ruine'), v, eigen: vorschau(p, SPIELER, false), not: vorratslage(p, s, v), strom: strom(p, SPIELER), wahl: p.frei ? 99 : s.politik.wahl - m };
   baue(b); raeume(b); handle(b); steuere(b); beschliesse(b); besuche(b);
-  return b.liste.filter(v => v.dringend || v.wert > R.mindestens).sort((x, y) => Number(y.dringend) - Number(x.dringend) || y.wert - x.wert);
+  hilfDemZiel(b);
+  begruende(b);
+  return b.liste.filter(x => x.dringend || x.vorn || x.wert > R.mindestens).sort((x, y) => Number(y.dringend) - Number(x.dringend) || y.wert - x.wert).map(x => erstEinkaufen(b, x));
 }
 
-/** Die Ernte schwankt von Monat zu Monat. Darum zählt halb der Plan und halb, was zuletzt wirklich gebacken wurde. */
-function brotReicht(s: Staat, l: Lagebild): number {
-  const gebacken = Math.min(l.b.zu.nahrung, (l.b.zu.nahrung + s.vormonat.zu.nahrung) / 2) + s.vormonat.einfuhr.nahrung, minus = l.b.ab.nahrung * R.brotPuffer - gebacken;
-  return Math.min(minus > 0 ? s.vorrat.nahrung / minus : 99, s.vorrat.nahrung < l.b.ab.nahrung * 0.5 ? R.brotNot + 0.9 : 99);
+/** Welche Vorschläge ein ausgerufenes Ziel voranbringen */
+const ZIELHILFE: Partial<Record<Zielart, (v: Vorschlag) => boolean>> = {
+  raeumen: v => v.problem === 'truemmer', wohnungen: v => v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus', guteHaeuser: v => v.problem === 'gueter',
+  landgueter: v => v.problem === 'gueter' && v.aktion.art === 'bauen', landstrom: v => v.problem === 'strom', brotvorrat: v => v.problem === 'nahrung',
+};
+/** Hast du ein Ziel ausgerufen, sagt sie dazu, was ihm hilft. Wichtiger wird es dadurch nicht: Satt und warm geht vor. */
+function hilfDemZiel({ s, liste }: Blick): void {
+  const passt = s.ziel && ZIELHILFE[s.ziel.was];
+  if (passt) for (const v of liste) if (passt(v)) v.grund += ' Das bringt dich deinem Ziel näher.';
+}
+
+/* ---------- Was am meisten drückt ---------- */
+
+/** Hilft dieser Vorschlag gegen diese Ursache? */
+function hilftGegen({ aktion: a, problem }: Vorschlag, thema: Thema): boolean {
+  const typ = a.art === 'bauen' ? a.typ : null, betrieb = typ && gebaeudeWerte(typ).betrieb ? betriebsart(typ) : null;
+  switch (thema) {
+    case 'hunger': return problem === 'nahrung';
+    case 'kaelte': return problem === 'kohle';
+    case 'wohnungsnot': case 'enge': case 'leute': return typ === 'wohnhaus';
+    case 'arbeitslos': return !!betrieb;
+    case 'truemmer': return problem === 'truemmer';
+    case 'gueter': case 'wohnen': return problem === 'gueter';
+    case 'hoefe': return betrieb === 'hof';
+    case 'werke': return betrieb === 'industrie';
+    case 'strom': return problem === 'strom';
+    case 'lohnsteuer': case 'gewinnsteuer': case 'brotpreis': return a.art === 'steuer' && problem === 'steuer';
+    case 'ereignis': return a.art === 'besuch';
+    default: return false;
+  }
+}
+
+/** Der stärkste Grund für schlechte Stimmung, gegen den sich etwas tun lässt, kommt immer mit auf den Tisch, mit derselben Zahl wie in der Warum-Karte. */
+function begruende({ p, s, liste }: Blick): void {
+  for (const u of landesgruende(p, s).gruende) {
+    if (u.zahl > -R.grundAb) continue;
+    const [v] = liste.filter(x => hilftGegen(x, u.thema)).sort((x, y) => y.wert - x.wert);
+    if (!v) continue;
+    v.vorn = true;
+    v.wert *= 1 - u.zahl * R.grundGewicht;
+    v.grund = `„${u.text}“ kostet dich ${punkteText(-u.zahl)} Zustimmung. ${v.grund}`;
+    // Steht der Umsturz vor der Tür, eilt genau das, was am meisten drückt.
+    const frist = umsturzIn(p, s);
+    if (frist !== null) { v.dringend = true; v.grund = `Bleibt es so, wirst du ${inMonaten(frist)} gestürzt. ${v.grund}`; }
+    return;
+  }
+}
+
+/** Fehlt für etwas Dringendes eine Ware, die der Weltmarkt hat, steht zuerst der Einkauf an. Ein Rat, den niemand befolgen kann, hilft nicht. */
+function erstEinkaufen({ s }: Blick, v: Vorschlag): Vorschlag {
+  if (v.aktion.art !== 'bauen' || !v.dringend && !v.vorn) return v;
+  const fehlt = eintraege(v.kosten).filter(([w, n]) => s.vorrat[w] < n), [erste] = fehlt.filter(([w]) => s.regeln[w]?.art !== 'kaufen');
+  if (!erste || s.geld < R.arm) return v;
+  const [w, n] = erste, { name } = WAREN[w], menge = Math.ceil(n - s.vorrat[w]);
+  return { ...v, aktion: { art: 'handelsregel', ware: w, regel: { art: 'kaufen', schwelle: n, preis: R.notpreis } }, text: `${name} einkaufen`, grund: `${v.text} geht erst, wenn ${menge} ${name} mehr im Lager ${menge === 1 ? 'liegt' : 'liegen'}. ${v.grund}`, kosten: {}, geld: 0 };
 }
 
 /** Nutzen geteilt durch die Wurzel des Aufwands: Ist das Geld knapp, kommen kleine Schritte zuerst. Bei voller Kasse zählt, was am meisten bewegt. */
-function nimm(b: Blick, aktion: Aktion, nutzen: number, text: string, grund: string, dringend: boolean, kosten: Mengen = {}, geld = 0): void {
+function nimm(b: Blick, problem: Problemfeld, aktion: Aktion, nutzen: number, text: string, grund: string, dringend: boolean, kosten: Mengen = {}, geld = 0): void {
   const aufwand = eintraege(kosten).reduce((n, [w, m]) => n + m * GRUNDPREIS[w], geld);
-  if (nutzen > 0) b.liste.push({ aktion, wert: nutzen / Math.sqrt(aufwand * klemme(R.knappUnter / Math.max(1, b.s.geld), 0.15, 1) + R.muehe), text, grund, dringend, kosten, geld });
+  if (nutzen > 0) b.liste.push({ aktion, wert: nutzen / Math.sqrt(aufwand * klemme(R.knappUnter / Math.max(1, b.s.geld), 0.15, 1) + R.muehe), text, grund, dringend, kosten, geld, problem });
 }
 
 /* ---------- Bauen ---------- */
@@ -66,20 +130,24 @@ function nimm(b: Blick, aktion: Aktion, nutzen: number, text: string, grund: str
 interface Bedarf { punkte: number; grund: string; eilt: boolean }
 
 function bedarf(b: Blick, w: Ware): Bedarf {
-  const { s, l, m } = b, da = s.vorrat[w], fehlt = -l.leistung(w), reicht = b.brot, monatImJahr = m % 12, name = WAREN[w].name;
+  const { p, s, l, v, eigen, not } = b, da = s.vorrat[w], fehlt = -l.leistung(w), name = WAREN[w].name, eilt = not.zustand !== 'gut';
   const nichts: Bedarf = { punkte: 0, grund: '', eilt: false };
-  const brot = reicht < R.brotNot ? 14 : reicht < R.brotSorge ? 10 : reicht < 2 * R.brotSorge ? 6 : 3, brotsatz = reicht < 1 ? 'Die Nahrung geht noch in diesem Monat aus.' : `Die Nahrung reicht nur noch ${zahl(Math.floor(reicht))}.`;
+  // Der Einkauf hält nur die Stellung. Wie dringend ein Betrieb ist, zeigt sich erst ohne ihn.
+  const brot = eigen.reicht.nahrung, hunger = brot <= R.brotNot ? 14 : brot <= R.brotSorge ? 10 : brot <= 2 * R.brotSorge ? 6 : 3;
+  const brotsatz = v.reicht.nahrung > brot ? `Ohne den Einkauf ${brot < 1 ? 'ginge die Nahrung noch in diesem Monat aus' : `reicht die Nahrung nur noch ${brot === 1 ? 'einen Monat' : `${brot} Monate`}`}.` : reichtText('Die Nahrung', brot);
   switch (w) {
-    case 'nahrung': return fehlt > 0 || reicht < 2 * R.brotSorge ? { punkte: brot, grund: reicht < 24 ? brotsatz : 'Es wird mehr gegessen als gebacken.', eilt: reicht < R.brotNot + 1 } : fehlt > -0.08 * l.b.ab.nahrung ? { punkte: 2.4, grund: 'Mit jedem neuen Haus essen mehr Menschen mit.', eilt: false } : nichts;
+    case 'nahrung': return fehlt > 0 || brot <= 2 * R.brotSorge ? { punkte: hunger, grund: brot < WEIT ? brotsatz : 'Es wird mehr gegessen als gebacken.', eilt: eilt && not.ware === 'nahrung' } : fehlt > -0.08 * l.b.ab.nahrung ? { punkte: 2.4, grund: 'Mit jedem neuen Haus essen mehr Menschen mit.', eilt: false } : nichts;
     case 'mehl': case 'getreide': case 'vieh': {
       if (fehlt <= 0) return nichts;
-      const wer = w === 'mehl' ? 'Den Bäckereien fehlt Mehl.' : w === 'getreide' ? 'Den Mühlen fehlt Getreide.' : 'Dem Schlachthof fehlt Vieh.', knapp = reicht < 2 * R.brotSorge && w !== 'vieh';
-      return { punkte: knapp ? brot * 0.95 : 3.4, grund: knapp && reicht < 24 ? `${wer} ${brotsatz}` : wer, eilt: knapp && reicht < R.brotNot + 1 };
+      const wer = w === 'mehl' ? 'Den Bäckereien fehlt Mehl.' : w === 'getreide' ? 'Den Mühlen fehlt Getreide.' : 'Dem Schlachthof fehlt Vieh.', knapp = brot <= 2 * R.brotSorge && w !== 'vieh';
+      return { punkte: knapp ? hunger * 0.95 : 3.4, grund: knapp ? `${wer} ${brotsatz}` : wer, eilt: knapp && eilt && not.ware === 'nahrung' };
     }
     case 'kohle': {
-      if (l.winter > 0) {
-        const winter = monatImJahr >= 9 || monatImJahr < 2;
-        return { punkte: winter ? 13 : monatImJahr >= 4 ? 8 : 4, grund: l.winter > 9 ? `Bis zum Ende des Winters fehlen rund ${Math.ceil(l.winter)} Kohle.` : 'Bis zum Ende des Winters reicht die Kohle nur auf Kante.', eilt: monatImJahr >= 6 || winter };
+      const drueckt = eilt && not.ware === 'kohle';
+      if (drueckt) return { punkte: not.zustand === 'schlecht' ? 13 : 10, grund: not.text, eilt: true };
+      if (eigen.winter > 0) {
+        const viel = Math.ceil(eigen.winter), satz = `Für den ${b.m % 12 < 2 ? 'Rest des Winters' : 'nächsten Winter'} ${viel === 1 ? 'fehlt noch 1' : `fehlen noch rund ${viel}`} Kohle.`;
+        return { punkte: winterNah(p) ? 9 : 4, grund: v.winter > 0 ? `${satz} ${winterNah(p) ? 'Eine Zeche fördert das ganze Jahr.' : 'Bis dahin ist noch Zeit.'}` : `${satz} Noch gleicht das der Einkauf aus.`, eilt: false };
       }
       return l.fluss('kohle') < 0 && da < 20 ? { punkte: 6, grund: 'Öfen, Stahl und Strom brauchen mehr Kohle, als gefördert wird.', eilt: false } : nichts;
     }
@@ -89,13 +157,15 @@ function bedarf(b: Blick, w: Ware): Bedarf {
       return { punkte: (da < R.bauEilt ? 10 : da < R.bauKnapp ? 5.5 : 2.2) * mal, grund: da < R.bauKnapp ? `Im Lager liegt kaum noch ${name}. Ohne ${name} steht jede Baustelle.` : `Die Baustellen brauchen mehr ${name}, als nachkommt.`, eilt: da < R.bauEilt && mal === 1 };
     }
     case 'stahl': case 'erz': return fehlt > 0 && da < Math.max(8, fehlt * 6) ? { punkte: 5, grund: w === 'stahl' ? 'Den Fabriken geht der Stahl aus.' : 'Dem Stahlwerk geht das Erz aus.', eilt: false } : nichts;
-    case 'gueter': return fehlt > 0 ? { punkte: (1.05 - s.politik.gueter) * 9, grund: `Die Läden bekommen nur ${Math.round(s.politik.gueter * 100)} % der Ware, die das Volk kaufen will.`, eilt: false } : nichts;
+    case 'gueter': return fehlt > 0 ? { punkte: (1.05 - s.politik.gueter) * R.gueter, grund: laden(s), eilt: false } : nichts;
     case 'oel': return nichts;
   }
 }
+/** Warum Güter zählen: Ohne sie wird aus keiner Notwohnung ein Siedlungshaus. */
+const laden = (s: Staat): string => `Die Läden bekommen nur ${Math.round(s.politik.gueter * 100)} % der Güter, die das Volk kaufen will. Ab ${Math.round(WOHNEN.gueterAb * 100)} % werden aus Notwohnungen Siedlungshäuser.`;
 
 function baue(b: Blick): void {
-  const { p, s, l } = b, tempo = tempoVon(p, SPIELER), jetzt = strom(p, SPIELER);
+  const { p, s, l, strom: jetzt } = b, tempo = tempoVon(p, SPIELER), netz = stromzustand(jetzt), brot = b.eigen.reicht.nahrung;
   for (const typ of TYPEN) {
     const w = gebaeudeWerte(typ), { kosten, geld } = baukosten(p, s, typ), feld = besterPlatz(p, SPIELER, typ);
     if (feld < 0) continue;
@@ -105,13 +175,8 @@ function baue(b: Blick): void {
       // Ist die Not schon riesig, ändert ein einzelnes Haus die Stimmung kaum. Gebaut werden muss trotzdem.
       const sofort = Math.min(U.wohnungsnotHoechstens, vorher * U.wohnungsnot) - Math.min(U.wohnungsnotHoechstens, nachher * U.wohnungsnot), punkte = Math.max(sofort, (vorher - nachher) * U.wohnungsnot * R.trotzdem) * o.arbeiter + 1.5;
       // Neue Mieter wollen essen. Wo das Brot schon knapp ist, warten neue Häuser.
-      const satt = b.brot < R.brotNot ? 0.2 : b.brot < R.brotSorge ? 0.5 : 1;
-      nimm(b, aktion, punkte * o.gewicht * R.punkt * satt * (o.ohneDach > 5 ? 1 : 0.3), text, `${gross(o.im)} suchen ${Math.floor(o.ohneDach)} Menschen eine Wohnung.`, false, kosten, geld);
-      continue;
-    }
-    if (typ === 'lagerhaus') {
-      const gewinn = l.imBau('lagerhaus') ? 0 : lagerhausGewinn(p, SPIELER);
-      if (gewinn > 0.5) nimm(b, aktion, gewinn * 4, text, 'Deine Träger laufen dort weite Wege. Ein Lager in der Nähe hilft mehreren Betrieben.', false, kosten, geld);
+      const satt = brot <= R.brotNot ? 0.2 : brot <= R.brotSorge ? 0.5 : 1;
+      nimm(b, 'wohnen', aktion, punkte * o.gewicht * R.punkt * satt * (o.ohneDach > 5 ? 1 : 0.3), text, `${gross(o.im)} ${Math.floor(o.ohneDach) === 1 ? 'sucht ein Mensch' : `suchen ${Math.floor(o.ohneDach)} Menschen`} eine Wohnung.`, false, kosten, geld);
       continue;
     }
     // Ein Betrieb ohne Arbeiter zieht nur Leute von den anderen ab.
@@ -121,7 +186,7 @@ function baue(b: Blick): void {
       const luecke = l.stromluecke, deckung = jetzt.deckung;
       if (luecke < -3) continue;
       const brennt = typ === 'kraftwerk' ? l.fluss('kohle') > 2 ? 1 : 0.4 : 0.9;
-      nimm(b, aktion, (deckung < 0.85 && luecke > 0 ? 16 : luecke > 0 ? 9 : 3) * brennt, text, luecke > 0 ? `Der Strom reicht nur für ${Math.floor(deckung * 100)} % des Bedarfs. Gruben und Werke laufen langsamer.` : 'Der Strom reicht gerade noch. Das nächste Werk braucht mehr.', deckung < 0.8 && luecke > 0, kosten, geld);
+      nimm(b, 'strom', aktion, (netz === 'schlecht' && luecke > 0 ? 16 : luecke > 0 ? 9 : 3) * brennt, text, deckung < 0.995 ? `Der Strom reicht nur für ${Math.floor(deckung * 100)} % des Bedarfs. Gruben und Werke laufen langsamer.` : 'Der Strom reicht gerade noch. Das nächste Werk braucht mehr.', netz === 'schlecht' && luecke > 0, kosten, geld);
       continue;
     }
     const { dauer, eingang = {}, ausgang } = w.betrieb!, ware = Object.keys(ausgang)[0] as Ware, x = bedarf(b, ware), menge = ausgang[ware]! * sekundenProMonat(p) / dauer * Math.max(0.3, tempo(typ));
@@ -134,8 +199,9 @@ function baue(b: Blick): void {
     const leer = eintraege(eingang).some(([r]) => l.fluss(r) < 0 && s.vorrat[r] < 6) ? 0.45 : 1;
     const stall = typ === 'schlachthof' && s.vorrat.vieh > 14 && l.fluss('vieh') > 0 && !l.imBau(typ);
     const nutzen = (x.punkte * deckt * leer + (stall ? 4 : 0) + arbeit + Math.max(0, erloes)) * personal * dunkel;
-    const grund = stall ? 'Das Vieh bleibt im Stall, weil niemand es schlachtet. Das ärgert die Bauern.' : x.punkte > 1 ? x.grund : quote > URSACHEN.arbeitslosAb ? `${gross(o.im)} sind ${Math.max(0, frei)} Menschen ohne Arbeit.` : `${WAREN[ware].name} lässt sich gut verkaufen.`;
-    nimm(b, aktion, nutzen, text, grund, x.eilt && personal === 1, kosten, geld);
+    const ohne = Math.max(0, frei), warum = stall ? 'stall' : x.punkte > 1 ? 'fehlt' : quote > URSACHEN.arbeitslosAb ? 'arbeit' : 'verkauf';
+    const grund = { stall: 'Das Vieh bleibt im Stall, weil niemand es schlachtet. Das ärgert die Bauern.', fehlt: x.grund, arbeit: `${gross(o.im)} ${ohne === 1 ? 'ist ein Mensch' : `sind ${ohne} Menschen`} ohne Arbeit.`, verkauf: `${WAREN[ware].name} ${ware === 'gueter' ? 'lassen' : 'lässt'} sich gut verkaufen.` }[warum];
+    nimm(b, warum === 'fehlt' ? KETTENGLIED[ware] ?? ware : warum, aktion, nutzen, text, grund, x.eilt && personal === 1, kosten, geld);
   }
 }
 
@@ -153,30 +219,39 @@ function raeume(b: Blick): void {
   });
   if (wo < 0) return;
   const nah = (nr: number) => { let n = 0; umkreis(p.gebaeude[nr].feld, 1.5, f => { if (p.bebaut[f] && p.bebaut[f] !== nr) n++; }); return n; };
-  const nr = je[wo].sort((x, y) => nah(y) - nah(x) || x - y)[0], o = b.orte[wo], stein = bringt.stein ?? 0, knapp = s.vorrat.stein < R.bauKnapp;
-  nimm(b, { art: 'abreissen', gebaeude: nr }, best * R.punkt + (s.vorrat.stein < R.bauEilt ? 4 : knapp ? 2.2 : 0.6), `Trümmer ${o.im} räumen`,
-    `${knapp ? `Dein Stein wird knapp, und jedes Trümmerfeld bringt ${stein}.` : `${gross(o.im)} liegen noch ${je[wo].length === 1 ? 'Trümmer' : `${je[wo].length} Trümmerfelder`}.`} Aufräumen macht Mut und schafft Bauland.`, false, {}, geld);
+  const nr = je[wo].sort((x, y) => nah(y) - nah(x) || x - y)[0], o = b.orte[wo], stein = bringt.stein ?? 0, knapp = s.vorrat.stein < R.bauKnapp, nutzen = best * R.punkt + (s.vorrat.stein < R.bauEilt ? 4 : knapp ? 2.2 : 0.6);
+  const warum = knapp ? `Dein Stein wird knapp, und jedes Trümmerfeld bringt ${stein}.` : 'Aufräumen macht Mut und schafft Bauland.', stadt = stadtruinen(p, SPIELER, nr);
+  // Liegt genug in der Kasse, kommt gleich die ganze Stadt dran.
+  if (stadt && stadt.ruinen > 1 && stadt.bezahlbar === stadt.ruinen && s.geld - stadt.geld >= R.baugeld) nimm(b, 'truemmer', { art: 'raeumeStadt', gebaeude: nr }, nutzen * Math.sqrt(stadt.ruinen), `Trümmer in ${stadt.stadt} räumen`, `Dort liegen noch ${stadt.ruinen} Trümmerfelder. ${warum}`, false, {}, stadt.geld);
+  else nimm(b, 'truemmer', { art: 'abreissen', gebaeude: nr }, nutzen, `Trümmer ${o.im} räumen`, `${gross(o.im)} ${je[wo].length === 1 ? 'liegt noch ein Trümmerfeld' : `liegen noch ${je[wo].length} Trümmerfelder`}. ${warum}`, false, {}, geld);
 }
 
 /* ---------- Handel ---------- */
 
 function handle(b: Blick): void {
-  const { p, s, l, m } = b, rate = handelsrat(p, SPIELER), winter = m % 12 >= 9 || m % 12 < 2;
+  const { p, s, l, m, v, eigen, not } = b, rate = handelsrat(p, SPIELER), reicht = v.reicht.nahrung;
   for (const w of WARENLISTE) {
-    const r = rate[w], alt = s.regeln[w], name = WAREN[w].name, rein = s.vormonat.einfuhr[w];
+    // Öl braucht hier kein Betrieb. Jedes Fass geht in die Ausfuhr, aber nur, wenn du es verkaufst.
+    const nurAusfuhr = w === 'oel', r: Handelsregel = nurAusfuhr ? { art: 'verkaufen', schwelle: 0, preis: R.oelpreis } : rate[w], alt = s.regeln[w], name = WAREN[w].name, rein = s.vormonat.einfuhr[w], eilt = not.zustand !== 'gut' && not.ware === w;
+    // Heute kaufen und morgen davon abraten: Das macht sie nicht. Eine neue Regel darf erst einmal wirken, außer es brennt.
+    if (!eilt && (s.regelSeit[w] ?? -99) + R.regelruhe > m) continue;
     // Kraftwerke brauchen Stahl. Den verbauen sonst die Fabriken, bevor er für eine Baustelle reicht.
     const fuerStrom = w === 'stahl' && l.stromluecke > 0 && s.vorrat.stahl < gebaeudeWerte('kraftwerk').kosten.stahl!;
-    if (alt?.art !== 'kaufen' && (r.art === 'kaufen' || fuerStrom)) {
-      const not = w === 'nahrung' ? b.brot < 2.5 : w === 'kohle' ? l.winter > 0 && winter : fuerStrom || (w === 'holz' || w === 'stein') && s.vorrat[w] < 4 && l.fluss(w) < 2;
-      const grund = w === 'nahrung' ? 'Bis neue Bäckereien stehen, hilft der Weltmarkt aus. Er liefert aber nicht viel und nicht billig.' : w === 'kohle' ? 'Für diesen Winter kommt eine neue Zeche zu spät. Kauf dazu, was fehlt.' : fuerStrom ? 'Der Strom reicht nicht, und für ein Kraftwerk fehlt der Stahl. Die Fabriken verbrauchen ihn schneller, als er kommt.' : `Ohne ${name} kannst du nicht einmal einen Holzfäller bauen.`;
-      if (not && s.geld > 15) nimm(b, { art: 'handelsregel', ware: w, regel: fuerStrom ? { art: 'kaufen', schwelle: 6, preis: 1.5 } : r }, fuerStrom ? 12 : 7, `${name} einkaufen`, grund, w === 'nahrung' || w === 'kohle', {}, 12);
-    } else if (alt?.art === 'kaufen' && rein > 0.5 && !fuerStrom && (w === 'nahrung' ? b.brot > 2 * R.brotSorge : w === 'kohle' ? l.winter < -10 : r.art === 'verkaufen' || s.geld < R.arm)) {
+    // Ohne Güter wird kein Haus besser. Wer es sich leisten kann, kauft sie, bis die eigenen Fabriken genug liefern.
+    const fuerLaeden = w === 'gueter' && m >= R.gueterAb && s.politik.gueter < WOHNEN.gueterAb && l.leistung(w) < 0 && s.geld > R.reich * 0.6;
+    if (alt?.art !== 'kaufen' && (r.art === 'kaufen' || fuerStrom || fuerLaeden || eilt)) {
+      const noetig = eilt || fuerStrom || fuerLaeden || (w === 'holz' || w === 'stein') && s.vorrat[w] < 4 && l.fluss(w) < 2;
+      if (!noetig || s.geld <= 15) continue;
+      const grund = w === 'nahrung' ? `${reichtText('Die Nahrung', reicht)} Bis neue Betriebe laufen, hilft der Weltmarkt aus.` : w === 'kohle' ? `${not.text} Kauf dazu, was fehlt.` : fuerStrom ? 'Der Strom reicht nicht, und für ein Kraftwerk fehlt der Stahl. Die Fabriken verbrauchen ihn schneller, als er kommt.' : fuerLaeden ? laden(s) : `Ohne ${name} kannst du nicht einmal einen Holzfäller bauen.`;
+      const regel: Handelsregel = r.art === 'kaufen' ? r : { art: 'kaufen', schwelle: Math.ceil(w === 'stahl' ? 6 : Math.max(l.b.ab[w] * 2, w === 'kohle' ? s.vorrat.kohle + v.winter : 0)), preis: R.notpreis };
+      nimm(b, w === 'stahl' ? 'strom' : KETTENGLIED[w] ?? w, { art: 'handelsregel', ware: w, regel }, fuerStrom ? 12 : 7, `${name} einkaufen`, grund, eilt, {}, 12);
+    } else if (alt?.art === 'kaufen' && rein > 0.5 && !fuerStrom && !fuerLaeden && !eilt && (w === 'nahrung' ? eigen.reicht.nahrung > 2 * R.brotSorge : w === 'kohle' ? eigen.winter < -10 : r.art === 'verkaufen' || s.geld < R.arm)) {
       const kostet = rein * einkaufspreis(p, w);
-      nimm(b, { art: 'handelsregel', ware: w, regel: null }, kostet / 4 + 1, `${name} nicht mehr einkaufen`, `Der Einkauf kostet ${Math.round(kostet)} Geld im Monat, und ${s.geld < R.arm ? 'die Kasse ist leer' : 'du hast jetzt selbst genug'}.`, false);
-    } else if (r.art === 'verkaufen' && alt?.art !== 'verkaufen' && s.vorrat[w] > r.schwelle + 12 && l.leistung(w) > 1) {
+      nimm(b, `handel ${w}`, { art: 'handelsregel', ware: w, regel: null }, kostet / 4 + 1, `${name} nicht mehr einkaufen`, `Der Einkauf kostet ${Math.round(kostet)} Geld im Monat, und ${s.geld < R.arm ? 'die Kasse ist leer' : 'du hast jetzt selbst genug'}.`, false);
+    } else if (r.art === 'verkaufen' && alt?.art !== 'verkaufen' && alt?.art !== 'kaufen' && !(w === 'kohle' && winterNah(p) && eigen.winter > -10) && (nurAusfuhr ? s.vorrat[w] > 2 : s.vorrat[w] > r.schwelle + 12 && l.leistung(w) > 1)) {
       // Liegt Ernte herum, ärgert das auch die Bauern.
       const aerger = w === 'getreide' || w === 'vieh' ? 3 : 0;
-      nimm(b, { art: 'handelsregel', ware: w, regel: r }, Math.min(WELTMARKT.hoechstens[w], s.vorrat[w] - r.schwelle) * verkaufspreis(p, w) / 4 + 0.4 + aerger, `${name} verkaufen`, `${Math.floor(s.vorrat[w])} liegen im Lager, und es werden mehr. Verkauft wird nur, was über ${r.schwelle} liegt.`, false);
+      nimm(b, `handel ${w}`, { art: 'handelsregel', ware: w, regel: r }, Math.min(WELTMARKT.hoechstens[w], s.vorrat[w] - r.schwelle) * verkaufspreis(p, w) / 4 + 0.4 + aerger, `${name} verkaufen`, nurAusfuhr ? `${Math.floor(s.vorrat[w])} Öl liegen im Lager, und im Land braucht es niemand. Der Weltmarkt nimmt bis zu ${WELTMARKT.hoechstens[w]} im Monat und zahlt dafür rund ${Math.round(WELTMARKT.hoechstens[w] * verkaufspreis(p, w))} Geld.` : `${Math.floor(s.vorrat[w])} liegen im Lager, und es werden mehr. Verkauft wird nur, was über ${r.schwelle} liegt.`, false);
     }
   }
 }
@@ -186,31 +261,38 @@ function handle(b: Blick): void {
 /** Punkte Zustimmung im Land aus der Wirkung auf die drei Gruppen */
 const punkte = (s: Staat, wert: Partial<Record<(typeof GRUPPENLISTE)[number], number>>): number => GRUPPENLISTE.reduce((n, g) => n + (wert[g] ?? 0) * landesanteil(s, g), 0);
 
+/** Was auf der hohen Kante liegt, auf die Monate bis zur Wahl verteilt. Geld in der Kasse wählt niemand. */
+const polster = ({ s, wahl }: Blick): number => Math.max(0, s.geld - R.reich) / Math.min(R.polster, Math.max(R.steuerruhe, wahl));
+
 /** Was im Monat übrig bleibt, wenn alle beschlossenen Gesetze voll bezahlt werden. Sie laufen erst über Monate an. */
 function dauersaldo({ p, s }: Blick): number {
-  const voll = GESETZLISTE.reduce((n, g) => n + (gesetzwerte(g).stufen[s.politik.gesetze[g]].kosten ?? 0), 0) * s.einwohner * monatsfaktor(p);
+  const voll = GESETZLISTE.reduce((n, g) => n + (gesetzwerte(g).stufen[s.politik.gesetze[g]].kosten ?? 0), 0) * s.einwohner * gesetzfaktor(p);
   return saldo(s.vormonat) - Math.max(0, voll - s.vormonat.ausgaben.gesetze);
 }
 
 function steuere(b: Blick): void {
   const { p, s, m } = b;
   if (m < 2) return;
-  const uebrig = dauersaldo(b), voll = s.geld > R.reich, leer = s.geld < R.arm && uebrig < 0;
+  const uebrig = dauersaldo(b), knapp = s.politik.bezahlt < HAUSHALT.gesetzeKnapp, voll = s.geld > R.reich && !knapp, leer = knapp || s.geld < R.arm && uebrig < 0;
   if (!voll && !leer) return;
-  let best: { wert: number; was: (typeof STEUERLISTE)[number]; satz: number; geld: number } | null = null;
-  for (const was of STEUERLISTE) {
+  // Kurz vor der Wahl verzeiht niemand eine höhere Steuer, und mehr als eine im Monat ist auch sonst zu viel.
+  if (leer && (b.wahl <= R.steuerruhe && !knapp || STEUERLISTE.some(x => s.steuerAb[x] === m + STEUERREGEL.ruhe))) return;
+  let best: { wert: number; was: (typeof STEUERLISTE)[number]; satz: number; geld: number; um: number } | null = null;
+  // Erst zurück zum Üblichen, dann darüber hinaus. Sonst senkt sie die eine Steuer und hebt dafür die andere.
+  const schief = STEUERLISTE.filter(x => voll ? s.steuern[x] > steuerwerte(x).ueblich : s.steuern[x] < steuerwerte(x).ueblich);
+  for (const was of schief.length ? schief : STEUERLISTE) {
     const satz = s.steuern[was] + (voll ? -1 : 1) * STEUERREGEL.schritt;
     if (steuerProblem(p, s, was, satz)) continue;
     const f = steuerfolgen(p, SPIELER, was, satz), geld = Math.abs(f.einnahme - f.jetzt), um = punkte(s, Object.fromEntries(f.gruppen.map(g => [g.gruppe, g.dauerhaft])));
     // Senken nur, was die Kasse trägt. Erhöhen dort, wo es je Geldstück am wenigsten weh tut.
-    if (voll && uebrig - geld < R.baugeld || !voll && s.steuern[was] > steuerwerte(was).ueblich + 5) continue;
+    if (voll && uebrig + polster(b) - geld < R.baugeld || !voll && s.steuern[was] > steuerwerte(was).ueblich + 5) continue;
     const wert = voll ? um * R.punkt / Math.sqrt(geld * 4 + 4) : geld / (4 - um * R.punkt);
-    if (wert > 0 && (!best || wert > best.wert)) best = { wert, was, satz, geld };
+    if (wert > 0 && (!best || wert > best.wert)) best = { wert, was, satz, geld, um };
   }
   if (!best) return;
   const { name } = steuerwerte(best.was), aktion: Aktion = { art: 'steuer', was: best.was, satz: best.satz };
-  if (voll) b.liste.push({ aktion, wert: best.wert, text: `${name} auf ${best.satz} % senken`, grund: `In der Kasse liegen ${Math.floor(s.geld)} Geld, und jeden Monat kommt mehr dazu. Eine niedrigere Steuer kostet ${Math.round(best.geld)} im Monat und freut die Leute.`, dringend: false, kosten: {}, geld: 0 });
-  else b.liste.push({ aktion, wert: Math.min(3, best.wert), text: `${name} auf ${best.satz} % heben`, grund: `Die Kasse ist leer, und im Monat bleibt nichts übrig. Das bringt rund ${Math.round(best.geld)} Geld im Monat und tut am wenigsten weh.`, dringend: uebrig < -8, kosten: {}, geld: 0 });
+  if (voll) b.liste.push({ aktion, wert: best.wert, problem: 'steuer', text: `${name} auf ${best.satz} % senken`, grund: `In der Kasse liegen ${Math.floor(s.geld)} Geld, und jeden Monat kommt mehr dazu. Eine niedrigere Steuer kostet ${Math.round(best.geld)} im Monat und freut die Leute.`, dringend: false, kosten: {}, geld: 0 });
+  else b.liste.push({ aktion, wert: Math.min(3, best.wert), problem: 'kasse', text: `${name} auf ${best.satz} % heben`, grund: `${knapp ? `Nur ${Math.round(s.politik.bezahlt * 100)} von 100 Geld für die Gesetze sind da.` : 'Die Kasse ist leer, und im Monat bleibt nichts übrig.'} Das bringt rund ${Math.round(best.geld)} Geld im Monat und kostet dich auf Dauer ${punkteText(-best.um)} Zustimmung.`, dringend: knapp || uebrig < -8, kosten: {}, geld: 0 });
 }
 
 /** Was ein schnelleres oder langsameres Land wert ist, in Punkten Zustimmung */
@@ -219,8 +301,8 @@ const tempowert = ({ tempo: t }: Stufe): number => (t?.alle ?? 0) * 30 + (t?.ind
 function beschliesse(b: Blick): void {
   const { p, s, m } = b, q = s.politik;
   // Ein Gesetz wirkt erst Monate nach der Abstimmung. Kurz vor der Wahl kostet es nur noch.
-  if (q.antrag || m < 2 || s.geld < R.arm || (q.wahl > m && q.wahl - m < 6)) return;
-  const uebrig = dauersaldo(b) + Math.max(0, s.geld - R.reich) / 24, mal = monatsfaktor(p) * s.einwohner;
+  if (q.antrag || m < 2 || s.geld < R.arm || b.wahl < R.steuerruhe) return;
+  const uebrig = dauersaldo(b) + polster(b), mal = gesetzfaktor(p) * s.einwohner;
   let best: { wert: number; gesetz: (typeof GESETZLISTE)[number]; stufe: number; kosten: number } | null = null;
   for (const gesetz of GESETZLISTE) {
     const { stufen } = gesetzwerte(gesetz), jetzt = stufen[q.gesetze[gesetz]];
@@ -239,17 +321,16 @@ function beschliesse(b: Blick): void {
   if (!x) return;
   const { name, stufen } = gesetzwerte(x.gesetz), st = stufen[x.stufe], froh = GRUPPENLISTE.filter(g => (st.stimmung[g] ?? 0) > (stufen[q.gesetze[x.gesetz]].stimmung[g] ?? 0)).map(g => ({ arbeiter: 'die Arbeiter', bauern: 'die Bauern', unternehmer: 'die Unternehmer' })[g]);
   b.liste.push({
-    aktion: { art: 'antrag', gesetz: x.gesetz, stufe: x.stufe }, wert: x.wert, text: `Gesetz einbringen: ${name}, ${st.name}`,
+    aktion: { art: 'antrag', gesetz: x.gesetz, stufe: x.stufe }, wert: x.wert, problem: 'gesetz', text: `Gesetz einbringen: ${name}, ${st.name}`,
     grund: `Im Parlament reicht es für eine Mehrheit. Das freut vor allem ${froh.length > 1 ? `${froh.slice(0, -1).join(', ')} und ${froh.at(-1)}` : froh[0] ?? 'das ganze Land'}${x.kosten > 1 ? ` und kostet ${Math.round(x.kosten)} Geld im Monat` : ''}.`,
     dringend: false, kosten: {}, geld: 0,
   });
 }
 
 function besuche(b: Blick): void {
-  const { p, s, m, orte } = b, rest = s.politik.wahl - m;
+  const { p, s, orte, wahl: rest } = b;
   if (rest > R.besuchAb || rest < 1) return;
-  const wo = orte.map((o, i) => ({ i, o })).filter(({ i }) => { const g = besuchProblem(p, { ...s, geld: Math.max(s.geld, BESUCH.kosten) }, i); return !g; }).sort((x, y) => y.o.gewicht - x.o.gewicht)[0];
+  const wo = orte.map((o, i) => ({ i, o })).filter(({ i }) => !besuchProblem(p, { ...s, geld: Math.max(s.geld, BESUCH.kosten) }, i)).sort((x, y) => y.o.gewicht - x.o.gewicht)[0];
   if (!wo) return;
-  nimm(b, { art: 'besuch', bezirk: wo.i }, BESUCH.wirkung * wo.o.gewicht * R.punkt * 1.6, `${gross(wo.o.im)} auftreten`, `${rest === 1 ? 'Nächsten Monat' : `In ${rest} Monaten`} wird gewählt. ${gross(wo.o.im)} leben ${Math.round(wo.o.gewicht * 100)} von 100 Wählern, und ein Besuch hebt dort die Stimmung.`, rest <= 2, {}, BESUCH.kosten);
+  nimm(b, 'besuch', { art: 'besuch', bezirk: wo.i }, BESUCH.wirkung * wo.o.gewicht * R.punkt * 1.6, `${gross(wo.o.im)} auftreten`, `${rest === 1 ? 'Nächsten Monat' : `In ${rest} Monaten`} wird gewählt. ${gross(wo.o.im)} leben ${Math.round(wo.o.gewicht * 100)} von 100 Wählern, und ein Besuch hebt dort die Stimmung.`, rest <= 2, {}, BESUCH.kosten);
 }
-

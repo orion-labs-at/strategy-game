@@ -1,4 +1,4 @@
-import { TEMPI, WAREN, WARENLISTE, type Ampelwert, type Kernwert, type Ware } from '../schnittstelle';
+import { ganzeProzent, TEMPI, WAREN, WARENLISTE, type Ampelwert, type Kernwert, type Ware } from '../schnittstelle';
 import { alle, el, flaggenbild, setze, warenbild } from './dom';
 import type { Leitstand } from './leitstand';
 import { lampe, zeichen, type Zeichen } from './zeichen';
@@ -7,6 +7,11 @@ const zahl = (n: number): string => Math.floor(n + 1e-6).toLocaleString('de-DE')
 const eins = (n: number): string => (Math.round(n * 10) / 10).toString().replace('.', ',');
 const vorzeichen = (n: number): string => { const r = Math.round(n); return r > 0 ? `+${r}` : r < 0 ? `−${-r}` : '±0'; };
 const KERN: [Kernwert, string][] = [['geld', 'Geld'], ['stimmung', 'Stimmung'], ['versorgung', 'Versorgung'], ['arbeit', 'Arbeit'], ['strom', 'Strom']];
+/** Reicht eine Ware höchstens noch so viele Monate, färbt sich ihre Zahl. Dieselben Grenzen wie in der Ampel, rot werden aber nur Nahrung und Kohle. */
+const KNAPP = { achtung: 4, schlecht: 1 }, LEBENSWICHTIG = new Set<Ware>(['nahrung', 'kohle']);
+/** Ab so vielen Monaten sagt niemand mehr eine Zahl. */
+const LANGE = 24;
+const reichweite = (n: number): string => n >= LANGE ? 'Reicht lange.' : n < 1 ? 'Geht noch in diesem Monat aus.' : `Reicht noch ${n === 1 ? 'einen Monat' : `${n} Monate`}.`;
 const ZUSTAND = { gut: 'in Ordnung', achtung: 'Achtung', schlecht: 'schlecht' };
 
 /** Oben: Datum, die Ampel mit fünf Kernwerten, Büro, Tempo und Menü. Darunter die Vorräte und die Karten. */
@@ -68,26 +73,26 @@ export class Kopfleiste {
 
   private werte(): Record<Kernwert, [string, string]> {
     const { zeit, staat: s } = this.leitstand.lage, ohne = s.bezirke.reduce((n, b) => n + Math.max(0, b.kraefte - b.stellen), 0), frei = s.bezirke.reduce((n, b) => n + Math.max(0, b.stellen - b.kraefte), 0);
-    const versorgung = this.ampel.find(a => a.wert === 'versorgung')?.zustand ?? 'gut', { erzeugt, bedarf, deckung } = s.strom;
+    const versorgung = this.ampel.find(a => a.wert === 'versorgung')?.zustand ?? 'gut', { erzeugt, bedarf, zustand } = s.strom;
     return {
       geld: [zahl(s.geld), zeit.monat ? `${vorzeichen(s.vormonat.geld)} im Monat` : 'in der Kasse'],
-      stimmung: [`${Math.round(s.zustimmung)} %`, s.trend > 0.25 ? '▲ steigt' : s.trend < -0.25 ? '▼ sinkt' : 'bleibt gleich'],
+      stimmung: [`${ganzeProzent(s.zustimmung)} %`, s.trend >= 0.5 ? '▲ steigt' : s.trend <= -0.5 ? '▼ sinkt' : 'bleibt gleich'],
       versorgung: [s.hunger > 0.02 ? 'Hunger' : s.kaelte > 0.02 ? 'Kälte' : { gut: 'gesichert', achtung: 'wird knapp', schlecht: 'fast leer' }[versorgung], `${zahl(s.vorrat.nahrung)} Nahrung`],
-      arbeit: [`${zahl(s.arbeitskraefte - ohne)} / ${zahl(s.arbeitskraefte)}`, ohne ? `${ohne} ohne Arbeit` : frei ? `${frei} Stellen frei` : 'alle haben Arbeit'],
-      strom: [`${eins(erzeugt)} / ${eins(bedarf)}`, deckung < 0.995 ? 'zu wenig' : bedarf > erzeugt * 0.92 ? 'reicht gerade' : 'genug da'],
+      arbeit: [`${zahl(s.arbeitskraefte - ohne)} / ${zahl(s.arbeitskraefte)}`, ohne ? `${ohne} ohne Arbeit` : frei ? `${frei} ${frei === 1 ? 'Stelle' : 'Stellen'} frei` : 'alle haben Arbeit'],
+      strom: [`${eins(erzeugt)} / ${eins(bedarf)}`, { gut: 'genug da', achtung: 'reicht gerade', schlecht: 'zu wenig' }[zustand]],
     };
   }
 
-  /** Knapp ist, worauf ein Betrieb wartet und was beim jetzigen Verbrauch in drei Monaten leer wäre. */
+  /** Die kleine Zahl ist dieselbe wie im Handel: was in diesem Monat dazukommt oder fehlt. Knapp ist, worauf ein Betrieb wartet und was bald leer ist. */
   private zeigeWaren(): void {
-    const { staat: s, gebaeude, zeit } = this.leitstand.lage, v = s.vormonat, wartet = new Map<Ware, Map<string, number>>();
+    const { staat: s, gebaeude } = this.leitstand.lage, wartet = new Map<Ware, Map<string, number>>();
     for (const g of gebaeude) if (g.lage.fehlt && !g.bau) { const m = wartet.get(g.lage.fehlt) ?? new Map<string, number>(); m.set(g.name, (m.get(g.name) ?? 0) + 1); wartet.set(g.lage.fehlt, m); }
     for (const [w, { knopf, wert, trend }] of this.waren) {
-      const n = v.zu[w] - v.ab[w], fehlt = wartet.get(w), leer = n < -0.5 && s.vorrat[w] + n * 3 < 0, art = fehlt ? 'schlecht' : leer ? 'achtung' : '';
+      const n = s.imMonat[w], reicht = s.reicht[w], fehlt = wartet.get(w), art = fehlt || reicht <= KNAPP.schlecht && LEBENSWICHTIG.has(w) ? 'schlecht' : reicht <= KNAPP.achtung ? 'achtung' : '';
       setze(wert, zahl(s.vorrat[w]));
-      setze(trend, !zeit.monat || !Math.round(n) ? '' : vorzeichen(n));
+      setze(trend, Math.round(n) ? vorzeichen(n) : '');
       if (knopf.dataset.art !== art) knopf.dataset.art = art;
-      const titel = `${WAREN[w].name}: ${zahl(s.vorrat[w])} im Lager${zeit.monat ? `\nLetzter Monat: ${vorzeichen(v.zu[w])} hergestellt, ${vorzeichen(-v.ab[w])} verbraucht` : ''}${fehlt ? `\nFehlt hier: ${[...fehlt].map(([x, z]) => z > 1 ? `${x}, ${z} Mal` : x).join(', ')}` : leer ? '\nBald leer.' : ''}\nKlick öffnet den Handel.`;
+      const titel = `${WAREN[w].name}: ${zahl(s.vorrat[w])} im Lager\nIn diesem Monat ${vorzeichen(n)}. ${reichweite(reicht)}${fehlt ? `\nFehlt hier: ${[...fehlt].map(([x, z]) => z > 1 ? `${x}, ${z} Mal` : x).join(', ')}` : ''}\nKlick öffnet den Handel.`;
       if (knopf.title !== titel) { knopf.title = titel; knopf.setAttribute('aria-label', titel); }
     }
   }
@@ -113,12 +118,12 @@ export class Kopfleiste {
       k.knopf.setAttribute('aria-expanded', String(leitstand.warum.wert === a.wert));
     }
     this.zeigeWaren();
-    const wahl = s.unruhe === 'umsturz' ? 'Umsturz droht!' : s.unruhe === 'streik' ? 'Es wird gestreikt!' : s.unruhe === 'streikDroht' ? 'Streik droht' : s.wahlIn === 0 ? 'Wahl diesen Monat' : s.wahlIn === 1 ? 'Wahl in 1 Monat' : `Wahl in ${s.wahlIn} Monaten`;
+    const wahl = s.umsturzIn !== null ? s.umsturzIn < 1 ? 'Umsturz diesen Monat!' : `Umsturz in ${s.umsturzIn} ${s.umsturzIn === 1 ? 'Monat' : 'Monaten'}!` : s.unruhe === 'streik' ? 'Es wird gestreikt!' : s.unruhe === 'streikDroht' ? 'Streik droht' : s.frei ? 'Freies Spiel' : s.wahlIn === 0 ? 'Wahl diesen Monat' : s.wahlIn === 1 ? 'Wahl in 1 Monat' : `Wahl in ${s.wahlIn} Monaten`;
     setze(this.wahl, wahl);
-    const n = leitstand.spiel.entscheidungen().length;
+    const n = leitstand.offeneFragen().length;
     this.offen.hidden = !n;
     if (n) { setze(this.offen, String(n)); this.offen.title = n === 1 ? 'Eine Entscheidung wartet' : `${n} Entscheidungen warten`; }
-    const art = s.unruhe ? 'schlecht' : s.wahlIn <= 6 ? 'achtung' : '';
+    const art = s.unruhe || s.umsturzIn !== null ? 'schlecht' : !s.frei && s.wahlIn <= 6 ? 'achtung' : '';
     if (this.buero.dataset.art !== art) this.buero.dataset.art = art;
     this.buero.setAttribute('aria-expanded', String(leitstand.staat.offen));
     this.handel.setAttribute('aria-expanded', String(leitstand.markt.offen || leitstand.welt.offen && leitstand.welt.reiter === 'handel'));

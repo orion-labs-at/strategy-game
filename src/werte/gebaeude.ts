@@ -27,6 +27,8 @@ export interface GebaeudeWerte {
   fest?: boolean;
   /** Steht am Anfang da und lässt sich nur räumen. Das kostet Geld und bringt Baumaterial. */
   raeumen?: { geld: number; bringt: Mengen };
+  /** Fehlt in `land`: Dort liegt überall eine Stadt mit Lager in der Nähe, und die Grenzen stehen fest. */
+  nurEuropa?: true;
 }
 
 export const GEBAEUDE = {
@@ -44,13 +46,13 @@ export const GEBAEUDE = {
   },
   ruine: {
     name: 'Trümmer',
-    beschreibung: 'Vom Krieg zerstört. Trümmer versperren Bauland und drücken die Stimmung. Räumen bringt Stein und etwas Stahl.',
+    beschreibung: 'Vom Krieg zerstört. Räumen hebt die Stimmung, macht Bauland frei und bringt Stein und Stahl.',
     kosten: {}, geld: 0, bauzeit: 0, arbeiter: 0,
-    raeumen: { geld: 6, bringt: { stein: 5, stahl: 1 } },
+    raeumen: { geld: 6, bringt: { stein: 7, stahl: 1 } },
   },
   wohnhaus: {
     name: 'Wohnhaus',
-    beschreibung: 'Notwohnungen für 14 Einwohner. Mit Nahrung und Gütern wird daraus ein Siedlungshaus, mit Strom ein gutes Wohnhaus. Dann passen mehr Leute hinein, und sie zahlen mehr Steuern.',
+    beschreibung: 'Notwohnungen für 14 Menschen. Sind Nahrung, Kohle, Güter und Strom da, werden sie von selbst besser und größer.',
     kosten: { holz: 5, stein: 3 }, geld: 10, bauzeit: 12, arbeiter: 0, wohnraum: 14,
   },
   bauernhof: {
@@ -115,7 +117,7 @@ export const GEBAEUDE = {
   },
   oelfoerderung: {
     name: 'Ölförderung',
-    beschreibung: 'Pumpt Öl für die Ausfuhr und für Ölkraftwerke. Braucht ein Ölfeld in der Nähe.',
+    beschreibung: 'Pumpt Öl für die Ausfuhr. Geld bringt es, wenn du es im Handel verkaufst. Braucht ein Ölfeld in der Nähe.',
     kosten: { holz: 6, stein: 6 }, geld: 40, bauzeit: 36, arbeiter: 3,
     betrieb: { dauer: 15, ausgang: { oel: 3 } },
     standort: { quelle: 'oel', voll: 2, grund: 'Kein Öl in der Nähe.' },
@@ -128,7 +130,7 @@ export const GEBAEUDE = {
   },
   fabrik: {
     name: 'Fabrik',
-    beschreibung: 'Macht aus 1 Stahl und 1 Holz 3 Güter. Das Volk kauft sie und füllt die Staatskasse.',
+    beschreibung: 'Macht aus 1 Stahl und 1 Holz 3 Güter. Ohne Güter wird kein Haus besser.',
     kosten: { holz: 8, stein: 10 }, geld: 50, bauzeit: 48, arbeiter: 5,
     betrieb: { dauer: 15, eingang: { stahl: 1, holz: 1 }, ausgang: { gueter: 3 } },
   },
@@ -147,12 +149,12 @@ export const GEBAEUDE = {
   lagerhaus: {
     name: 'Lagerhaus',
     beschreibung: 'Verkürzt die Wege. Betriebe in der Nähe liefern hierher statt in die Stadt.',
-    kosten: { holz: 8, stein: 5 }, geld: 20, bauzeit: 24, arbeiter: 1, lager: true,
+    kosten: { holz: 8, stein: 5 }, geld: 20, bauzeit: 24, arbeiter: 1, lager: true, nurEuropa: true,
   },
   vorposten: {
     name: 'Vorposten',
     beschreibung: 'Erweitert dein Gebiet um 5 Felder in jede Richtung.',
-    kosten: { holz: 8, stein: 6 }, geld: 30, bauzeit: 24, arbeiter: 0, gebiet: 5,
+    kosten: { holz: 8, stein: 6 }, geld: 30, bauzeit: 24, arbeiter: 0, gebiet: 5, nurEuropa: true,
   },
 } as const satisfies Record<string, GebaeudeWerte>;
 

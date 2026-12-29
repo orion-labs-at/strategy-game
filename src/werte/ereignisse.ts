@@ -19,6 +19,8 @@ export interface Folgen {
   hier?: Laune;
   /** Menschen, die im Bezirk zusätzlich eine Wohnung suchen */
   suchende?: number;
+  /** So viele Trümmerfelder verschwinden im Bezirk von der Karte */
+  raeumt?: number;
   /** Was über Monate weiterwirkt: Geld je Monat und eine Haltung, die so lange bleibt. `ab` = Monate bis zum Beginn */
   laufend?: { geld?: number; stimmung?: Laune; monate: number; ab?: number };
   /** Arbeitstempo aller Betriebe, befristet */
@@ -31,6 +33,8 @@ export interface Folgen {
 }
 export interface Wahl {
   name: string; text: string; folgen: Folgen;
+  /** Was die Zeitung daraus macht. Ohne Angabe steht dort der Titel des Ereignisses. */
+  schlagzeile?: string;
   /** Was sich die Figur merkt, als Nebensatz mit „dass“ */
   merk?: string;
   /** Wie sie es nimmt: 1 dankbar, -1 verärgert */
@@ -74,6 +78,10 @@ export interface Ereigniswerte {
   ab?: number;
   /** Kommt höchstens einmal je Partie */
   einmal?: true;
+  /** `ab` verschiebt sich je nach Startwert um bis zu so viele Monate */
+  streut?: number;
+  /** Unglück oder Not. Die Zeitung macht darüber keine Witze. */
+  ernst?: true;
   wahlen: readonly Wahl[];
 }
 
@@ -82,15 +90,15 @@ export const EREIGNISSE = {
   /* ---------- Westdeutschland, 1950 bis 1954 ---------- */
 
   wiederaufbau: {
-    umfang: 'land', titel: 'Europäisches Wiederaufbauprogramm', einmal: true, wo: -1,
+    umfang: 'land', titel: 'Europäisches Wiederaufbauprogramm', einmal: true, streut: 2, wo: -1,
     absender: { name: 'Frederik Lorentzen', amt: 'Gesandter des Wiederaufbauprogramms', ort: 'Paris' },
     text: 'Geld und Waren für den Aufbau, sofort. Dafür öffnest du die Märkte, und zurückgezahlt wird später. Der Gesandte hat den Füller schon aufgeschraubt.',
     anzeichen: 'In Paris wird über Hilfe für den Wiederaufbau verhandelt. Westdeutschland steht auf der Liste.',
     reift: { grund: 34, durch: { truemmer: 10, wohnungsnot: 10, kasseLeer: 15 } }, ab: 3,
     wahlen: [
-      { name: 'Dankend ablehnen', text: 'Langsamer, aber dein eigener Herr.', folgen: { stimmung: { arbeiter: -3, bauern: 7, unternehmer: -8 } } },
-      { name: 'Nur Waren nehmen', text: 'Stahl und Brot ja, Kredit nein. Etwas zahlst du trotzdem.', folgen: { vorrat: { stahl: 8, holz: 20, nahrung: 30 }, stimmung: { bauern: -4, unternehmer: 2 }, laufend: { geld: -4, monate: 14, ab: 6 } } },
-      { name: 'Alles unterschreiben', text: 'Das ganze Paket. Bis über die Wahl hinaus zahlst du Raten.', folgen: { geld: 150, vorrat: { stahl: 14, nahrung: 30 }, stimmung: { arbeiter: 3, bauern: -5, unternehmer: 8 }, laufend: { geld: -9, stimmung: { bauern: -4, unternehmer: 3 }, monate: 24, ab: 5 }, danach: { art: 'billigbutter', monate: 7 } } },
+      { name: 'Dankend ablehnen', text: 'Langsamer, aber dein eigener Herr.', schlagzeile: 'Nein zum fremden Geld: Aufbau aus eigener Kraft', folgen: { stimmung: { arbeiter: -4, bauern: 8, unternehmer: -10 } } },
+      { name: 'Nur Waren nehmen', text: 'Stahl und Brot ja, Kredit nein. Etwas zahlst du trotzdem.', schlagzeile: 'Schiffe voller Stahl und Brot, aber kein Kredit', folgen: { vorrat: { stahl: 8, holz: 20, nahrung: 30 }, stimmung: { bauern: -5, unternehmer: 2 }, laufend: { geld: -4, monate: 14, ab: 6 } } },
+      { name: 'Alles unterschreiben', text: 'Das ganze Paket. Bis über die Wahl hinaus zahlst du Raten.', schlagzeile: 'Unterschrieben: Geld für den Aufbau, Raten inklusive', folgen: { geld: 150, vorrat: { stahl: 14, nahrung: 30 }, stimmung: { arbeiter: 4, bauern: -6, unternehmer: 10 }, laufend: { geld: -9, stimmung: { bauern: -4, unternehmer: 3 }, monate: 24, ab: 5 }, danach: { art: 'billigbutter', monate: 7 } } },
     ],
   },
   billigbutter: {
@@ -98,9 +106,9 @@ export const EREIGNISSE = {
     text: 'Seit die Märkte offen sind, liegt fremde Butter in den Läden, billiger als die eigene. „Meine Kühe können nicht schneller“, sagt sie.',
     anzeichen: 'In den Häfen stapeln sich Butterfässer aus Übersee. Auf den Höfen wird gerechnet.',
     wahlen: [
-      { name: 'So ist der Markt', text: 'Die Städter freuen sich über den Preis.', folgen: { vorrat: { nahrung: 20 }, stimmung: { arbeiter: 3, bauern: -9 } }, merk: 'dass du die fremde Butter hereingelassen hast', gunst: -1 },
-      { name: 'Höfen den Ausfall zahlen', text: 'Ein halbes Jahr lang, aus der Staatskasse.', folgen: { stimmung: { bauern: 7, unternehmer: -2 }, laufend: { geld: -8, monate: 6 } }, merk: 'dass du den Höfen den Ausfall bezahlt hast', gunst: 1 },
-      { name: 'Einfuhr drosseln', text: 'Paris runzelt die Stirn, die Butter wird teurer.', folgen: { geld: -25, stimmung: { arbeiter: -6, bauern: 6, unternehmer: -4 } }, merk: 'dass du die Einfuhr gedrosselt hast', gunst: 1 },
+      { name: 'So ist der Markt', text: 'Die Städter freuen sich über den Preis.', schlagzeile: 'Fremde Butter bleibt in den Läden', folgen: { vorrat: { nahrung: 20 }, stimmung: { arbeiter: 4, bauern: -11 } }, merk: 'dass du die fremde Butter hereingelassen hast', gunst: -1 },
+      { name: 'Höfen den Ausfall zahlen', text: 'Ein halbes Jahr lang, aus der Staatskasse.', schlagzeile: 'Staat ersetzt den Höfen den Butterausfall', folgen: { stimmung: { bauern: 8, unternehmer: -2 }, laufend: { geld: -8, monate: 6 } }, merk: 'dass du den Höfen den Ausfall bezahlt hast', gunst: 1 },
+      { name: 'Einfuhr drosseln', text: 'Paris runzelt die Stirn, die Butter wird teurer.', schlagzeile: 'Weniger Butter aus Übersee', folgen: { geld: -25, stimmung: { arbeiter: -7, bauern: 7, unternehmer: -5 } }, merk: 'dass du die Einfuhr gedrosselt hast', gunst: 1 },
     ],
   },
   ruhrlohn: {
@@ -109,9 +117,9 @@ export const EREIGNISSE = {
     anzeichen: 'Auf den Zechen an der Ruhr hängen Zettel: „Kohle für alle, Lohn für wen?“',
     reift: { grund: 4, durch: { zechen: 12, lohnsteuer: 14, brotTeuer: 8, aergerArbeiter: 16 } }, ab: 5,
     wahlen: [
-      { name: 'Hart bleiben', text: 'Dann wird eben langsamer gefördert.', folgen: { stimmung: { arbeiter: -3, unternehmer: 5 }, hier: { arbeiter: -7 }, tempo: { mehr: -0.05, monate: 3 }, danach: { art: 'dienstNachVorschrift', monate: 5 } }, merk: 'dass du die Bergleute mit leeren Händen heimgeschickt hast', gunst: -1 },
-      { name: 'Lohn erhöhen', text: 'Der Staat schießt ein Jahr lang zu.', folgen: { stimmung: { arbeiter: 5, bauern: -3, unternehmer: -4 }, hier: { arbeiter: 5 }, laufend: { geld: -7, monate: 12 } }, merk: 'dass du den Lohn an der Ruhr erhöht hast', gunst: 1 },
-      { name: 'Kohle obendrauf', text: 'Jede Familie bekommt Deputat aus deinem Lager.', folgen: { vorrat: { kohle: -24 }, stimmung: { arbeiter: 1, bauern: -2, unternehmer: 1 }, hier: { arbeiter: 7 } }, merk: 'dass du Kohle statt Lohn gegeben hast' },
+      { name: 'Hart bleiben', text: 'Dann wird eben langsamer gefördert.', schlagzeile: 'Kein Pfennig mehr für die Bergleute', folgen: { stimmung: { arbeiter: -4, unternehmer: 6 }, hier: { arbeiter: -8 }, tempo: { mehr: -0.05, monate: 3 }, danach: { art: 'dienstNachVorschrift', monate: 5 } }, merk: 'dass du die Bergleute mit leeren Händen heimgeschickt hast', gunst: -1 },
+      { name: 'Lohn erhöhen', text: 'Der Staat schießt ein Jahr lang zu.', schlagzeile: 'Mehr Lohn an der Ruhr, der Staat zahlt mit', folgen: { stimmung: { arbeiter: 6, bauern: -4, unternehmer: -5 }, hier: { arbeiter: 6 }, laufend: { geld: -7, monate: 12 } }, merk: 'dass du den Lohn an der Ruhr erhöht hast', gunst: 1 },
+      { name: 'Kohle obendrauf', text: 'Jede Familie bekommt Deputat aus deinem Lager.', schlagzeile: 'Kohle frei Haus für jede Bergmannsfamilie', folgen: { vorrat: { kohle: -24 }, stimmung: { arbeiter: 1, bauern: -2, unternehmer: 1 }, hier: { arbeiter: 8 } }, merk: 'dass du Kohle statt Lohn gegeben hast' },
     ],
   },
   dienstNachVorschrift: {
@@ -119,30 +127,30 @@ export const EREIGNISSE = {
     text: 'Niemand streikt an der Ruhr. Es hält sich nur jeder an jede Vorschrift, auch an die von 1911. Die Förderung sinkt, und er schaut sehr unschuldig.',
     anzeichen: 'Auf den Zechen werden neuerdings alle Vorschriften gelesen. Laut und langsam.',
     wahlen: [
-      { name: 'Aussitzen', text: 'Irgendwann wird auch das langweilig.', folgen: { tempo: { mehr: -0.08, monate: 4 }, stimmung: { unternehmer: -4 }, hier: { arbeiter: -3 } }, merk: 'dass du es ausgesessen hast', gunst: -1 },
-      { name: 'Doch noch verhandeln', text: 'Jetzt kostet es mehr als beim ersten Mal.', folgen: { geld: -70, stimmung: { arbeiter: 4, unternehmer: -3 }, hier: { arbeiter: 7 } }, merk: 'dass du am Ende doch verhandelt hast', gunst: 1 },
-      { name: 'Vorschriften streichen', text: 'Schneller geht es. Sicherer nicht.', folgen: { tempo: { mehr: 0.04, monate: 8 }, stimmung: { arbeiter: -4, unternehmer: 5 }, hier: { arbeiter: -5 }, danach: { art: 'schlagwetter', monate: 6 } }, merk: 'dass du die Vorschriften gestrichen hast', gunst: -1 },
+      { name: 'Aussitzen', text: 'Irgendwann wird auch das langweilig.', schlagzeile: 'Regierung wartet ab, die Zechen trödeln', folgen: { tempo: { mehr: -0.08, monate: 4 }, stimmung: { unternehmer: -5 }, hier: { arbeiter: -4 } }, merk: 'dass du es ausgesessen hast', gunst: -1 },
+      { name: 'Doch noch verhandeln', text: 'Jetzt kostet es mehr als beim ersten Mal.', schlagzeile: 'Einigung an der Ruhr nach langem Streit', folgen: { geld: -70, stimmung: { arbeiter: 5, unternehmer: -4 }, hier: { arbeiter: 8 } }, merk: 'dass du am Ende doch verhandelt hast', gunst: 1 },
+      { name: 'Vorschriften streichen', text: 'Schneller geht es. Sicherer nicht.', schlagzeile: 'Weniger Vorschriften unter Tage', folgen: { tempo: { mehr: 0.04, monate: 8 }, stimmung: { arbeiter: -5, unternehmer: 6 }, hier: { arbeiter: -6 }, danach: { art: 'schlagwetter', monate: 6 } }, merk: 'dass du die Vorschriften gestrichen hast', gunst: -1 },
     ],
   },
   vertriebene: {
-    umfang: 'land', titel: 'Ein Zug auf dem Abstellgleis', figur: 'buergermeisterin', wo: 'platz',
+    umfang: 'land', titel: 'Ein Zug auf dem Abstellgleis', ernst: true, figur: 'buergermeisterin', wo: 'platz',
     text: 'Seit der Nacht steht {im} ein Sonderzug mit Vertriebenen. Viele Kinder sind dabei, mehr als ein Koffer ist selten. Sie spricht für die Städte: „Sie brauchen heute ein Bett, nicht morgen einen Beschluss.“',
     anzeichen: 'Aus den Lagern an der Grenze werden neue Züge mit Vertriebenen gemeldet.',
     reift: { grund: 9, durch: { wohnungsnot: 9, truemmer: 4 } }, ab: 5,
     wahlen: [
-      { name: 'Weiterfahren lassen', text: 'Sollen andere Plätze suchen. Der Zug kommt wieder.', folgen: { stimmung: { arbeiter: -3, bauern: -2, unternehmer: -4 }, hier: { arbeiter: 2, bauern: 2 }, danach: { art: 'baracken', monate: 6 } }, merk: 'dass du den Zug weitergeschickt hast', gunst: -1 },
-      { name: 'Baracken aufstellen', text: 'Ein Dach für den Anfang, aus Brettern.', folgen: { vorrat: { holz: -20, nahrung: -10 }, suchende: 12, stimmung: { arbeiter: 2, unternehmer: 2 }, hier: { arbeiter: -3 }, danach: { art: 'baracken', monate: 9 } }, merk: 'dass du für den Zug Baracken aufgestellt hast' },
-      { name: 'Auf Höfe und Familien verteilen', text: 'Eng, aber warm. Und viele packen bald mit an.', folgen: { vorrat: { nahrung: -20 }, suchende: 5, stimmung: { arbeiter: -3, bauern: -6, unternehmer: 5 }, tempo: { mehr: 0.05, monate: 12 } }, merk: 'dass du die Menschen aus dem Zug in Familien untergebracht hast', gunst: 1 },
+      { name: 'Weiterfahren lassen', text: 'Sollen andere Plätze suchen. Der Zug kommt wieder.', schlagzeile: 'Sonderzug muss weiterfahren', folgen: { stimmung: { arbeiter: -4, bauern: -2, unternehmer: -5 }, hier: { arbeiter: 2, bauern: 2 }, danach: { art: 'baracken', monate: 6 } }, merk: 'dass du den Zug weitergeschickt hast', gunst: -1 },
+      { name: 'Baracken aufstellen', text: 'Ein Dach für den Anfang, aus Brettern.', schlagzeile: 'Baracken für die Menschen aus dem Sonderzug', folgen: { vorrat: { holz: -20, nahrung: -10 }, suchende: 12, stimmung: { arbeiter: 2, unternehmer: 2 }, hier: { arbeiter: -4 }, danach: { art: 'baracken', monate: 9 } }, merk: 'dass du für den Zug Baracken aufgestellt hast' },
+      { name: 'Auf Höfe und Familien verteilen', text: 'Eng, aber warm. Und viele packen bald mit an.', schlagzeile: 'Höfe und Familien nehmen die Menschen aus dem Zug auf', folgen: { vorrat: { nahrung: -20 }, suchende: 5, stimmung: { arbeiter: -4, bauern: -7, unternehmer: 6 }, tempo: { mehr: 0.05, monate: 12 } }, merk: 'dass du die Menschen aus dem Zug in Familien untergebracht hast', gunst: 1 },
     ],
   },
   baracken: {
-    umfang: 'land', titel: 'Der zweite Winter in Baracken', figur: 'buergermeisterin', wo: 'not', reift: null,
+    umfang: 'land', titel: 'Noch immer in Baracken', ernst: true, figur: 'buergermeisterin', wo: 'not', reift: null,
     text: 'Aus dem Notlager {im} ist ein Dorf geworden, mit Straßennamen, aber ohne Wasserleitung. Die Kinder gehen hier zur Schule, wenn es nicht hineinregnet.',
     anzeichen: 'Ein Lehrer schreibt aus dem Barackenlager: Die Tafel ist nass, die Kinder kommen trotzdem.',
     wahlen: [
-      { name: 'Noch ein Jahr vertrösten', text: 'Es fehlt an allem, auch hier.', folgen: { stimmung: { arbeiter: -4, unternehmer: -1 }, hier: { arbeiter: -6, bauern: -3 } }, merk: 'dass du die Leute in den Baracken vertröstet hast', gunst: -1 },
-      { name: 'Siedlung bauen', text: 'Reihenhaus, Garten, Wasserhahn. Die Einheimischen fragen, wann sie drankommen.', folgen: { geld: -80, vorrat: { holz: -15, stein: -10 }, suchende: -10, stimmung: { arbeiter: 4, bauern: -4 }, hier: { arbeiter: 5 } }, merk: 'dass du aus den Baracken eine Siedlung gemacht hast', gunst: 1 },
-      { name: 'Den Betrieben Arbeiterheime erlauben', text: 'Ein Bett gegen Überstunden.', folgen: { suchende: -6, stimmung: { arbeiter: -5, unternehmer: 6 }, tempo: { mehr: 0.04, monate: 8 } }, merk: 'dass du die Baracken den Betrieben überlassen hast' },
+      { name: 'Noch ein Jahr vertrösten', text: 'Es fehlt an allem, auch hier.', schlagzeile: 'Barackenlager bleibt noch ein Jahr', folgen: { stimmung: { arbeiter: -5, unternehmer: -1 }, hier: { arbeiter: -7, bauern: -4 } }, merk: 'dass du die Leute in den Baracken vertröstet hast', gunst: -1 },
+      { name: 'Siedlung bauen', text: 'Reihenhaus, Garten, Wasserhahn. Die Einheimischen fragen, wann sie drankommen.', schlagzeile: 'Aus Baracken wird eine Siedlung', folgen: { geld: -80, vorrat: { holz: -15, stein: -10 }, suchende: -10, stimmung: { arbeiter: 5, bauern: -5 }, hier: { arbeiter: 6 } }, merk: 'dass du aus den Baracken eine Siedlung gemacht hast', gunst: 1 },
+      { name: 'Den Betrieben Arbeiterheime erlauben', text: 'Ein Bett gegen Überstunden.', schlagzeile: 'Betriebe bauen Heime für ihre Arbeiter', folgen: { suchende: -6, stimmung: { arbeiter: -6, unternehmer: 7 }, tempo: { mehr: 0.04, monate: 8 } }, merk: 'dass du die Baracken den Betrieben überlassen hast' },
     ],
   },
   winterkohle: {
@@ -151,63 +159,63 @@ export const EREIGNISSE = {
     anzeichen: 'Wetterbericht: Die Gänse ziehen früh, der Winter wird lang. Die Halden an der Ruhr sind niedrig.',
     reift: { grund: 2, durch: { kohleKnapp: 26, frost: 14, stromKnapp: 6 }, braucht: { kohleKnapp: 0.15 } }, monate: [10, 11, 0, 1], ab: 6,
     wahlen: [
-      { name: 'Erst die Wohnungen', text: 'Die Werke laufen auf Sparflamme.', folgen: { vorrat: { kohle: 12 }, tempo: { mehr: -0.1, monate: 3 }, stimmung: { arbeiter: 5, bauern: 2, unternehmer: -7 } }, merk: 'dass du den Werken die Kohle gekürzt hast', gunst: -1 },
-      { name: 'Erst die Werke', text: 'Zu Hause gibt es Decken.', folgen: { stimmung: { arbeiter: -8, bauern: -3, unternehmer: 7 }, tempo: { mehr: 0.03, monate: 3 } }, merk: 'dass du die Werke vorgezogen hast', gunst: 1 },
-      { name: 'Sonderschichten an der Ruhr', text: 'Auch sonntags. Auch dort, wo der Berg schon knackt.', folgen: { geld: -35, vorrat: { kohle: 40 }, stimmung: { arbeiter: 2, bauern: 2 }, hier: { arbeiter: -8 }, danach: { art: 'schlagwetter', monate: 5 } }, merk: 'dass du Sonderschichten erlaubt hast', gunst: 1 },
+      { name: 'Erst die Wohnungen', text: 'Die Werke laufen auf Sparflamme.', schlagzeile: 'Kohle geht zuerst in die Wohnungen', folgen: { vorrat: { kohle: 12 }, tempo: { mehr: -0.1, monate: 3 }, stimmung: { arbeiter: 6, bauern: 2, unternehmer: -8 } }, merk: 'dass du den Werken die Kohle gekürzt hast', gunst: -1 },
+      { name: 'Erst die Werke', text: 'Zu Hause gibt es Decken.', schlagzeile: 'Kohle geht zuerst in die Werke', folgen: { stimmung: { arbeiter: -10, bauern: -4, unternehmer: 8 }, tempo: { mehr: 0.03, monate: 3 } }, merk: 'dass du die Werke vorgezogen hast', gunst: 1 },
+      { name: 'Sonderschichten an der Ruhr', text: 'Auch sonntags. Auch dort, wo der Berg schon knackt.', schlagzeile: 'Sonntagsschichten an der Ruhr', folgen: { geld: -35, vorrat: { kohle: 40 }, stimmung: { arbeiter: 2, bauern: 2 }, hier: { arbeiter: -10 }, danach: { art: 'schlagwetter', monate: 5 } }, merk: 'dass du Sonderschichten erlaubt hast', gunst: 1 },
     ],
   },
   schlagwetter: {
-    umfang: 'land', titel: 'Unglück unter Tage', figur: 'gewerkschafter', wo: 1,
+    umfang: 'land', titel: 'Unglück unter Tage', ernst: true, figur: 'gewerkschafter', wo: 1,
     text: 'Um vier Uhr früh ist auf einer Zeche bei {stadt} ein Streb eingebrochen. Nicht alle sind herausgekommen. Er war selbst mit unten beim Graben und legt seine Mütze auf deinen Tisch.',
     anzeichen: 'Bergleute an der Ruhr melden Risse im Gestein und klemmende Türen unter Tage.',
     reift: { grund: 1, durch: { zechen: 7, gruben: 5 }, braucht: { zechen: 0.3 } }, ab: 8,
     wahlen: [
-      { name: 'Untersuchung ankündigen', text: 'Die Förderung läuft weiter.', folgen: { stimmung: { arbeiter: -7, unternehmer: 3 }, hier: { arbeiter: -8 } }, merk: 'dass nach dem Unglück einfach weitergefördert wurde', gunst: -1 },
-      { name: 'Die Zechen ruhen lassen', text: 'Bis jeder Schacht geprüft ist.', folgen: { tempo: { mehr: -0.1, monate: 3 }, stimmung: { arbeiter: 4, unternehmer: -7 }, hier: { arbeiter: 6 } }, merk: 'dass du nach dem Unglück jeden Schacht hast prüfen lassen', gunst: 1 },
-      { name: 'Stützen, Rettungsleute, Renten', text: 'Teuer. Es macht niemanden lebendig, aber die Nächsten sicherer.', folgen: { geld: -65, vorrat: { holz: -15, stahl: -3 }, stimmung: { arbeiter: 5, bauern: -2 }, hier: { arbeiter: 6 } }, merk: 'dass du für Stützen und Renten gezahlt hast', gunst: 1 },
+      { name: 'Untersuchung ankündigen', text: 'Die Förderung läuft weiter.', schlagzeile: 'Nach dem Unglück: Untersuchung, aber keine Pause', folgen: { stimmung: { arbeiter: -8, unternehmer: 4 }, hier: { arbeiter: -10 } }, merk: 'dass nach dem Unglück einfach weitergefördert wurde', gunst: -1 },
+      { name: 'Die Zechen ruhen lassen', text: 'Bis jeder Schacht geprüft ist.', schlagzeile: 'Alle Zechen ruhen, bis jeder Schacht geprüft ist', folgen: { tempo: { mehr: -0.1, monate: 3 }, stimmung: { arbeiter: 5, unternehmer: -8 }, hier: { arbeiter: 7 } }, merk: 'dass du nach dem Unglück jeden Schacht hast prüfen lassen', gunst: 1 },
+      { name: 'Stützen, Rettungsleute, Renten', text: 'Teuer. Es macht niemanden lebendig, aber die Nächsten sicherer.', schlagzeile: 'Stützen, Retter und Renten nach dem Grubenunglück', folgen: { geld: -65, vorrat: { holz: -15, stahl: -3 }, stimmung: { arbeiter: 6, bauern: -2 }, hier: { arbeiter: 7 } }, merk: 'dass du für Stützen und Renten gezahlt hast', gunst: 1 },
     ],
   },
   ernteausfall: {
-    umfang: 'land', titel: 'Die Ernte fällt aus', figur: 'baeuerin', wo: 'hoefe', vorlauf: 2,
+    umfang: 'land', titel: 'Die Ernte fällt aus', ernst: true, figur: 'baeuerin', wo: 'hoefe', vorlauf: 2,
     text: 'Der Weizen {im} steht kniehoch und ist leer. „Dreschen lohnt nicht“, sagt sie, „und die Bank hat auch keinen Regen.“',
     anzeichen: 'Wetterbericht: Seit drei Wochen kein Tropfen, und keiner in Sicht. Die Bauern schauen nach oben statt aufs Feld.',
     reift: { grund: 0, durch: { trocken: 34, hoefe: 12 }, braucht: { trocken: 0.5, hoefe: 0.2 } }, monate: [6, 7, 8], ab: 5,
     wahlen: [
-      { name: 'Den Markt machen lassen', text: 'Wer noch etwas hat, verkauft teuer.', folgen: { stimmung: { arbeiter: -5, bauern: -7, unternehmer: 5 } }, merk: 'dass du die Höfe in der Dürre allein gelassen hast', gunst: -1 },
-      { name: 'Speicher öffnen', text: 'Der Staat gibt ab, was er hat.', folgen: { vorrat: { nahrung: -30, getreide: -6 }, stimmung: { arbeiter: 2, bauern: 7 } }, merk: 'dass du in der Dürre die Speicher geöffnet hast', gunst: 1 },
-      { name: 'Getreide aus Übersee kaufen', text: 'Die Städte sind satt, die Höfe sauer.', folgen: { geld: -50, vorrat: { getreide: 30, mehl: 12 }, stimmung: { arbeiter: 5, bauern: -6 } }, merk: 'dass du lieber fremdes Getreide gekauft hast', gunst: -1 },
+      { name: 'Den Markt machen lassen', text: 'Wer noch etwas hat, verkauft teuer.', schlagzeile: 'Dürre: Der Staat greift nicht ein', folgen: { stimmung: { arbeiter: -6, bauern: -8, unternehmer: 6 } }, merk: 'dass du die Höfe in der Dürre allein gelassen hast', gunst: -1 },
+      { name: 'Speicher öffnen', text: 'Der Staat gibt ab, was er hat.', schlagzeile: 'Dürre: Der Staat öffnet seine Speicher', folgen: { vorrat: { nahrung: -30, getreide: -6 }, stimmung: { arbeiter: 2, bauern: 8 } }, merk: 'dass du in der Dürre die Speicher geöffnet hast', gunst: 1 },
+      { name: 'Getreide aus Übersee kaufen', text: 'Die Städte sind satt, die Höfe sauer.', schlagzeile: 'Dürre: Schiffe bringen Getreide aus Übersee', folgen: { geld: -50, vorrat: { getreide: 30, mehl: 12 }, stimmung: { arbeiter: 6, bauern: -7 } }, merk: 'dass du lieber fremdes Getreide gekauft hast', gunst: -1 },
     ],
   },
   vorkaufsrecht: {
     umfang: 'land', titel: 'Ein Bauherr will das Vorkaufsrecht', figur: 'unternehmer', wo: 'truemmer',
-    text: 'Er steht {im} auf einem Schuttberg und sieht dort schon ein Warenhaus. „Gib mir das Vorkaufsrecht für die Grundstücke, und ich räume dir die ganze Straße leer.“',
+    text: 'Er steht {im} auf einem Schuttberg und sieht dort schon ein Warenhaus. „Gib mir das Vorkaufsrecht für die Grundstücke, und ich räume dir die ganze Straße leer. Fünf Felder, bis Ende des Monats.“',
     anzeichen: 'In {stadt} vermisst ein Herr im hellen Mantel die Trümmergrundstücke. Mit dem Zollstock.',
     reift: { grund: 6, durch: { truemmer: 12, kasseLeer: 6, werke: 4 }, braucht: { truemmer: 0.1 } }, ab: 5,
     wahlen: [
-      { name: 'Grund bleibt Grund der Stadt', text: 'Dann liegt der Schutt eben noch eine Weile.', folgen: { stimmung: { arbeiter: 2, unternehmer: -7 }, hier: { arbeiter: 2 } }, merk: 'dass du ihm das Vorkaufsrecht verweigert hast', gunst: -1 },
-      { name: 'Verkaufen', text: 'Bares Geld. Wer dort wohnt, erfährt es aus der Zeitung.', folgen: { geld: 85, stimmung: { arbeiter: -3, unternehmer: 6 }, hier: { arbeiter: -6 }, danach: { art: 'mieten', monate: 7 } }, merk: 'dass du ihm die Grundstücke verkauft hast', gunst: 1 },
-      { name: 'Verkaufen, aber mit Mietgrenze', text: 'Er zahlt weniger und seufzt hörbar.', folgen: { geld: 30, stimmung: { arbeiter: 1, bauern: -2, unternehmer: -3 } }, merk: 'dass du ihm eine Mietgrenze in den Vertrag geschrieben hast' },
+      { name: 'Grund bleibt Grund der Stadt', text: 'Dann liegt der Schutt eben noch eine Weile.', schlagzeile: 'Kein Vorkaufsrecht für den Bauherrn', folgen: { stimmung: { arbeiter: 2, unternehmer: -8 }, hier: { arbeiter: 2 } }, merk: 'dass du ihm das Vorkaufsrecht verweigert hast', gunst: -1 },
+      { name: 'Verkaufen', text: 'Bares Geld. Wer dort wohnt, erfährt es aus der Zeitung.', schlagzeile: 'Trümmerstraße verkauft, die Bagger rollen', folgen: { geld: 60, raeumt: 5, stimmung: { arbeiter: -4, unternehmer: 7 }, hier: { arbeiter: -7 }, danach: { art: 'mieten', monate: 7 } }, merk: 'dass du ihm die Grundstücke verkauft hast', gunst: 1 },
+      { name: 'Verkaufen, aber mit Mietgrenze', text: 'Er zahlt weniger, räumt weniger und seufzt hörbar.', schlagzeile: 'Grundstücke verkauft, Mieten begrenzt', folgen: { geld: 20, raeumt: 3, stimmung: { arbeiter: 1, bauern: -2, unternehmer: -4 } }, merk: 'dass du ihm eine Mietgrenze in den Vertrag geschrieben hast' },
     ],
   },
   mieten: {
     umfang: 'land', titel: 'Neue Fassaden, neue Mieten', figur: 'reporterin', wo: 'truemmer', reift: null,
-    text: 'Wo vorher Schutt lag, stehen {im} helle Häuser. Sie legt dir einen Mietzettel hin: das Doppelte vom Nachbarhaus. „Darf ich schreiben, dass du davon wusstest?“',
-    anzeichen: 'In {stadt} ziehen die ersten in die neuen Häuser ein. Andere ziehen aus.',
+    text: 'Auf den verkauften Grundstücken {im} hängen die ersten Mietzettel am Bauzaun: das Doppelte vom Nachbarhaus. Sie legt dir einen davon hin. „Darf ich schreiben, dass du davon wusstest?“',
+    anzeichen: 'In {stadt} stehen Leute vor einem Bauzaun, lesen einen Zettel und schütteln den Kopf.',
     wahlen: [
-      { name: 'Angebot und Nachfrage', text: 'Wer zahlen kann, wohnt schön.', folgen: { geld: 20, stimmung: { arbeiter: -6, unternehmer: 5 }, hier: { arbeiter: -5 } }, merk: 'dass dir die hohen Mieten egal waren', gunst: -1 },
-      { name: 'Mieten begrenzen', text: 'Die Bauherren drohen, die Kelle fallen zu lassen.', folgen: { stimmung: { arbeiter: 6, unternehmer: -9 }, tempo: { mehr: -0.03, monate: 4 } }, merk: 'dass du die Mieten begrenzt hast', gunst: 1 },
-      { name: 'Häuser zurückkaufen', text: 'Teurer als damals der Schutt.', folgen: { geld: -95, suchende: -8, stimmung: { arbeiter: 4, bauern: -3, unternehmer: 2 }, hier: { arbeiter: 5 } }, merk: 'dass du die Häuser zurückgekauft hast', gunst: 1 },
+      { name: 'Angebot und Nachfrage', text: 'Wer zahlen kann, wohnt schön.', schlagzeile: 'Keine Grenze für hohe Mieten', folgen: { geld: 20, stimmung: { arbeiter: -7, unternehmer: 6 }, hier: { arbeiter: -6 } }, merk: 'dass dir die hohen Mieten egal waren', gunst: -1 },
+      { name: 'Mieten begrenzen', text: 'Die Bauherren drohen, die Kelle fallen zu lassen.', schlagzeile: 'Schluss mit doppelten Mieten', folgen: { stimmung: { arbeiter: 7, unternehmer: -11 }, tempo: { mehr: -0.03, monate: 4 } }, merk: 'dass du die Mieten begrenzt hast', gunst: 1 },
+      { name: 'Häuser zurückkaufen', text: 'Teurer als damals der Schutt.', schlagzeile: 'Staat kauft Neubauten zurück', folgen: { geld: -95, suchende: -8, stimmung: { arbeiter: 5, bauern: -4, unternehmer: 2 }, hier: { arbeiter: 6 } }, merk: 'dass du die Häuser zurückgekauft hast', gunst: 1 },
     ],
   },
   rheinbruecke: {
     umfang: 'land', titel: 'Eine Brücke über den Rhein', figur: 'buergermeisterin', wo: 2, einmal: true,
-    text: 'Seit fünf Jahren liegt die alte Brücke im Wasser. Die Fähre fährt, wenn der Fährmann gut geschlafen hat. „Köln hat zwei Ufer“, sagt sie, „und ich hätte gern beide.“',
+    text: 'Seit 1945 liegt die alte Brücke im Wasser. Die Fähre fährt, wenn der Fährmann gut geschlafen hat. „Köln hat zwei Ufer“, sagt sie, „und ich hätte gern beide.“',
     anzeichen: 'Am Rheinufer bei Köln stehen Männer mit Messlatten und schauen sehr lange aufs Wasser.',
     reift: { grund: 9, durch: { aufbau: 8, kasseVoll: 8, werke: 5 } }, ab: 6,
     wahlen: [
-      { name: 'Die Fähre genügt', text: 'Dem Rhein ist es gleich.', folgen: { stimmung: { unternehmer: -4 }, hier: { arbeiter: -6, bauern: -4, unternehmer: -5 } }, merk: 'dass du Köln auf der Fähre sitzen gelassen hast', gunst: -1 },
-      { name: 'Behelfsbrücke aus Holz', text: 'Schnell da, wackelt freundlich.', folgen: { geld: -25, vorrat: { holz: -25 }, hier: { arbeiter: 4, bauern: 3, unternehmer: 4 }, tempo: { mehr: 0.02, monate: 10 }, danach: { art: 'eisgang', monate: 8 } }, merk: 'dass du Köln eine Holzbrücke gegeben hast' },
-      { name: 'Stahlbrücke für hundert Jahre', text: 'Andere Bezirke fragen, wo ihre Brücke bleibt.', folgen: { geld: -90, vorrat: { stahl: -8, stein: -12 }, stimmung: { bauern: -4 }, hier: { arbeiter: 8, bauern: 8, unternehmer: 9 }, tempo: { mehr: 0.04, monate: 24 } }, merk: 'dass du Köln eine Stahlbrücke gebaut hast', gunst: 1 },
+      { name: 'Die Fähre genügt', text: 'Dem Rhein ist es gleich.', schlagzeile: 'Köln behält die Fähre', folgen: { stimmung: { unternehmer: -5 }, hier: { arbeiter: -7, bauern: -5, unternehmer: -6 } }, merk: 'dass du Köln auf der Fähre sitzen gelassen hast', gunst: -1 },
+      { name: 'Behelfsbrücke aus Holz', text: 'Schnell da, wackelt freundlich.', schlagzeile: 'Eine Holzbrücke für Köln', folgen: { geld: -25, vorrat: { holz: -25 }, hier: { arbeiter: 5, bauern: 4, unternehmer: 5 }, tempo: { mehr: 0.02, monate: 10 }, danach: { art: 'eisgang', monate: 8 } }, merk: 'dass du Köln eine Holzbrücke gegeben hast' },
+      { name: 'Stahlbrücke für hundert Jahre', text: 'Andere Bezirke fragen, wo ihre Brücke bleibt.', schlagzeile: 'Köln bekommt eine Brücke aus Stahl', folgen: { geld: -90, vorrat: { stahl: -8, stein: -12 }, stimmung: { bauern: -5 }, hier: { arbeiter: 10, bauern: 10, unternehmer: 11 }, tempo: { mehr: 0.04, monate: 24 } }, merk: 'dass du Köln eine Stahlbrücke gebaut hast', gunst: 1 },
     ],
   },
   eisgang: {
@@ -215,9 +223,9 @@ export const EREIGNISSE = {
     text: 'Treibgut hat zwei Joche der Behelfsbrücke mitgenommen. Verletzt ist niemand, aber der Bäcker am rechten Ufer verkauft seit gestern nur noch an Enten.',
     anzeichen: 'Die Holzbrücke in Köln knarrt lauter als sonst. Die Fuhrleute steigen lieber ab.',
     wahlen: [
-      { name: 'Sperren und warten', text: 'Der Fährmann reibt sich die Hände.', folgen: { tempo: { mehr: -0.03, monate: 5 }, hier: { arbeiter: -5, bauern: -4, unternehmer: -6 } }, merk: 'dass du die Holzbrücke einfach gesperrt hast', gunst: -1 },
-      { name: 'Noch einmal flicken', text: 'Holz hält, bis es nicht mehr hält.', folgen: { geld: -20, vorrat: { holz: -20 }, hier: { arbeiter: 2, bauern: 2, unternehmer: 1 }, stimmung: { unternehmer: -2 } }, merk: 'dass du die Holzbrücke geflickt hast' },
-      { name: 'Jetzt doch aus Stahl', text: 'Zweimal gebaut ist zweimal bezahlt.', folgen: { geld: -85, vorrat: { stahl: -8, stein: -8 }, stimmung: { bauern: -3 }, hier: { arbeiter: 7, bauern: 6, unternehmer: 8 }, tempo: { mehr: 0.04, monate: 18 } }, merk: 'dass du Köln am Ende doch Stahl gegeben hast', gunst: 1 },
+      { name: 'Sperren und warten', text: 'Der Fährmann reibt sich die Hände.', schlagzeile: 'Holzbrücke in Köln gesperrt', folgen: { tempo: { mehr: -0.03, monate: 5 }, hier: { arbeiter: -6, bauern: -5, unternehmer: -7 } }, merk: 'dass du die Holzbrücke einfach gesperrt hast', gunst: -1 },
+      { name: 'Noch einmal flicken', text: 'Holz hält, bis es nicht mehr hält.', schlagzeile: 'Holzbrücke in Köln wird geflickt', folgen: { geld: -20, vorrat: { holz: -20 }, hier: { arbeiter: 2, bauern: 2, unternehmer: 1 }, stimmung: { unternehmer: -2 } }, merk: 'dass du die Holzbrücke geflickt hast' },
+      { name: 'Jetzt doch aus Stahl', text: 'Zweimal gebaut ist zweimal bezahlt.', schlagzeile: 'Köln baut jetzt doch in Stahl', folgen: { geld: -85, vorrat: { stahl: -8, stein: -8 }, stimmung: { bauern: -4 }, hier: { arbeiter: 8, bauern: 7, unternehmer: 10 }, tempo: { mehr: 0.04, monate: 18 } }, merk: 'dass du Köln am Ende doch Stahl gegeben hast', gunst: 1 },
     ],
   },
   fabrikverlegung: {
@@ -226,9 +234,9 @@ export const EREIGNISSE = {
     anzeichen: 'Vor einem Werk {im} werden Maschinen in Holzwolle verpackt. Angeblich nur zur Reinigung.',
     reift: { grund: 2, durch: { gewinnsteuer: 24, aergerUnternehmer: 18, werke: 6 }, braucht: { werke: 0.3 } }, ab: 7,
     wahlen: [
-      { name: 'Reisende soll man nicht aufhalten', text: 'Die Maschinen gehen, die Leute bleiben.', folgen: { stimmung: { arbeiter: -3, unternehmer: 1 }, hier: { arbeiter: -8, unternehmer: -4 }, tempo: { mehr: -0.03, monate: 6 } }, merk: 'dass du ihn hast ziehen lassen' },
-      { name: 'Mit Geld halten', text: 'Er bleibt. Der Nächste fragt schon nach demselben Formular.', folgen: { geld: -55, stimmung: { arbeiter: 1, bauern: -4, unternehmer: 5 }, hier: { arbeiter: 4 } }, merk: 'dass du ihm das Bleiben bezahlt hast', gunst: 1 },
-      { name: 'Das Werk übernimmt der Staat', text: 'Teuer, und an der Börse fällt ein Glas um.', folgen: { geld: -80, vorrat: { gueter: 6 }, stimmung: { arbeiter: 4, unternehmer: -10 }, hier: { arbeiter: 7 } }, merk: 'dass du ihm das Werk weggenommen hast', gunst: -1 },
+      { name: 'Reisende soll man nicht aufhalten', text: 'Die Maschinen gehen, die Leute bleiben.', schlagzeile: 'Ein Werk zieht über die Grenze', folgen: { stimmung: { arbeiter: -4, unternehmer: 1 }, hier: { arbeiter: -10, unternehmer: -5 }, tempo: { mehr: -0.03, monate: 6 } }, merk: 'dass du ihn hast ziehen lassen' },
+      { name: 'Mit Geld halten', text: 'Er bleibt. Der Nächste fragt schon nach demselben Formular.', schlagzeile: 'Werk bleibt, der Staat zahlt', folgen: { geld: -55, stimmung: { arbeiter: 1, bauern: -5, unternehmer: 6 }, hier: { arbeiter: 5 } }, merk: 'dass du ihm das Bleiben bezahlt hast', gunst: 1 },
+      { name: 'Das Werk übernimmt der Staat', text: 'Teuer, und an der Börse fällt ein Glas um.', schlagzeile: 'Staat übernimmt ein Werk', folgen: { geld: -80, vorrat: { gueter: 6 }, stimmung: { arbeiter: 5, unternehmer: -12 }, hier: { arbeiter: 8 } }, merk: 'dass du ihm das Werk weggenommen hast', gunst: -1 },
     ],
   },
   brotpreis: {
@@ -237,9 +245,9 @@ export const EREIGNISSE = {
     anzeichen: 'Die Bäcker schreiben ihre Preise neuerdings mit Kreide.',
     reift: { grund: 3, durch: { brotTeuer: 20, nahrungKnapp: 18, aergerArbeiter: 6 }, braucht: { nahrungKnapp: 0.05 } }, ab: 5,
     wahlen: [
-      { name: 'Preise laufen lassen', text: 'Die Höfe verdienen endlich einmal.', folgen: { stimmung: { arbeiter: -7, bauern: 7, unternehmer: 2 } }, merk: 'dass du den Brotpreis hast laufen lassen', gunst: -1 },
-      { name: 'Den Laib bezuschussen', text: 'Der Staat zahlt bei jedem Brot mit.', folgen: { stimmung: { arbeiter: 6, bauern: 1, unternehmer: -2 }, laufend: { geld: -8, monate: 8 } }, merk: 'dass du das Brot bezuschusst hast', gunst: 1 },
-      { name: 'Höchstpreis festsetzen', text: 'Billiges Brot vorn im Laden. Das gute liegt dann hinten.', folgen: { stimmung: { arbeiter: 5, bauern: -8, unternehmer: -3 }, danach: { art: 'schwarzmarkt', monate: 4 } }, merk: 'dass du einen Höchstpreis festgesetzt hast', gunst: 1 },
+      { name: 'Preise laufen lassen', text: 'Die Höfe verdienen endlich einmal.', schlagzeile: 'Der Brotpreis bleibt frei', folgen: { stimmung: { arbeiter: -8, bauern: 8, unternehmer: 2 } }, merk: 'dass du den Brotpreis hast laufen lassen', gunst: -1 },
+      { name: 'Den Laib bezuschussen', text: 'Der Staat zahlt bei jedem Brot mit.', schlagzeile: 'Staat zahlt bei jedem Brot mit', folgen: { stimmung: { arbeiter: 7, bauern: 1, unternehmer: -2 }, laufend: { geld: -8, monate: 8 } }, merk: 'dass du das Brot bezuschusst hast', gunst: 1 },
+      { name: 'Höchstpreis festsetzen', text: 'Billiges Brot vorn im Laden. Das gute liegt dann hinten.', schlagzeile: 'Höchstpreis für Brot', folgen: { stimmung: { arbeiter: 6, bauern: -10, unternehmer: -4 }, danach: { art: 'schwarzmarkt', monate: 4 } }, merk: 'dass du einen Höchstpreis festgesetzt hast', gunst: 1 },
     ],
   },
   schwarzmarkt: {
@@ -248,9 +256,9 @@ export const EREIGNISSE = {
     anzeichen: 'Am Bahnhof von {stadt} stehen auffallend viele Herren mit dicken Mänteln. Im Warmen.',
     reift: { grund: 2, durch: { ladenLeer: 14, nahrungKnapp: 14, brotTeuer: 6 }, braucht: { ladenLeer: 0.2 } }, ab: 6,
     wahlen: [
-      { name: 'Wegsehen', text: 'Wer satt ist, fragt nicht. Dem Staat entgehen Steuern.', folgen: { stimmung: { arbeiter: 2, unternehmer: -6 }, laufend: { geld: -5, monate: 8 } } },
-      { name: 'Razzia', text: 'Die Ware kommt ins Lager, die Leute kommen in Rage.', folgen: { vorrat: { gueter: 10, nahrung: 12 }, stimmung: { arbeiter: -5, unternehmer: 5 }, hier: { arbeiter: -4 } } },
-      { name: 'Eigene Läden dagegenstellen', text: 'Ehrliche Preise, aus deinem Lager.', folgen: { geld: -15, vorrat: { gueter: -6, nahrung: -20 }, stimmung: { arbeiter: 6, bauern: 1, unternehmer: -5 } } },
+      { name: 'Wegsehen', text: 'Wer satt ist, fragt nicht. Dem Staat entgehen Steuern.', schlagzeile: 'Schwarzmarkt blüht, die Polizei schaut weg', folgen: { stimmung: { arbeiter: 2, unternehmer: -7 }, laufend: { geld: -5, monate: 8 } } },
+      { name: 'Razzia', text: 'Die Ware kommt ins Lager, die Leute kommen in Rage.', schlagzeile: 'Razzia hinter dem Bahnhof', folgen: { vorrat: { gueter: 10, nahrung: 12 }, stimmung: { arbeiter: -6, unternehmer: 6 }, hier: { arbeiter: -5 } } },
+      { name: 'Eigene Läden dagegenstellen', text: 'Ehrliche Preise, aus deinem Lager.', schlagzeile: 'Staatliche Läden gegen den Schwarzmarkt', folgen: { geld: -15, vorrat: { gueter: -6, nahrung: -20 }, stimmung: { arbeiter: 7, bauern: 1, unternehmer: -6 } } },
     ],
   },
   mitbestimmung: {
@@ -259,9 +267,9 @@ export const EREIGNISSE = {
     anzeichen: 'In den Werkskantinen wird abgestimmt. Noch über den Eintopf.',
     reift: { grund: 1, durch: { ohneMitsprache: 6, werke: 8, zechen: 3, aergerArbeiter: 8 }, braucht: { ohneMitsprache: 0.5 } }, ab: 8,
     wahlen: [
-      { name: 'Das regeln die Eigentümer', text: 'An der Ruhr werden die Fäuste in den Taschen warm.', folgen: { stimmung: { arbeiter: -6, unternehmer: 7 }, hier: { arbeiter: -3 } }, merk: 'dass du die Mitsprache den Eigentümern überlassen hast', gunst: 1 },
-      { name: 'Runder Tisch', text: 'Drei Monate reden alle, und in den Hallen ist es ruhiger als nötig.', folgen: { geld: -15, stimmung: { arbeiter: 3, unternehmer: -2 }, tempo: { mehr: -0.03, monate: 3 } }, merk: 'dass du alle an einen Tisch geholt hast' },
-      { name: 'Den Belegschaften den Rücken stärken', text: 'Die Unternehmer reden von Enteignung mit Kaffeepause.', folgen: { stimmung: { arbeiter: 7, bauern: -1, unternehmer: -10 }, hier: { arbeiter: 3 } }, merk: 'dass du dich vor die Belegschaften gestellt hast', gunst: -1 },
+      { name: 'Das regeln die Eigentümer', text: 'An der Ruhr werden die Fäuste in den Taschen warm.', schlagzeile: 'Im Aufsichtsrat bleiben die Eigentümer unter sich', folgen: { stimmung: { arbeiter: -7, unternehmer: 8 }, hier: { arbeiter: -4 } }, merk: 'dass du die Mitsprache den Eigentümern überlassen hast', gunst: 1 },
+      { name: 'Runder Tisch', text: 'Drei Monate reden alle, und in den Hallen ist es ruhiger als nötig.', schlagzeile: 'Runder Tisch für die Mitsprache', folgen: { geld: -15, stimmung: { arbeiter: 4, unternehmer: -2 }, tempo: { mehr: -0.03, monate: 3 } }, merk: 'dass du alle an einen Tisch geholt hast' },
+      { name: 'Den Belegschaften den Rücken stärken', text: 'Die Unternehmer reden von Enteignung mit Kaffeepause.', schlagzeile: 'Regierung stellt sich hinter die Belegschaften', folgen: { stimmung: { arbeiter: 8, bauern: -1, unternehmer: -12 }, hier: { arbeiter: 4 } }, merk: 'dass du dich vor die Belegschaften gestellt hast', gunst: -1 },
     ],
   },
   reportage: {
@@ -270,9 +278,9 @@ export const EREIGNISSE = {
     anzeichen: 'Eine Reporterin fragt sich in {stadt} von Tür zu Tür. Sie bekommt viel Kaffee und viel zu hören.',
     reift: { grund: 4, durch: { aerger: 14, wohnungsnot: 10, truemmer: 4 } }, ab: 6,
     wahlen: [
-      { name: 'Kein Kommentar', text: 'Steht dann auch so da.', folgen: { stimmung: { arbeiter: -4, bauern: -2, unternehmer: -2 }, hier: { arbeiter: -3 } }, merk: 'dass du keinen Kommentar hattest', gunst: -1 },
-      { name: 'Hinfahren und das Dach richten', text: 'Genau dieses eine. Die anderen Höfe lesen auch Zeitung.', folgen: { geld: -35, vorrat: { holz: -10 }, stimmung: { arbeiter: 1, bauern: -3 }, hier: { arbeiter: 9, bauern: 4, unternehmer: 4 } }, merk: 'dass du hingefahren bist und das Dach gerichtet hast', gunst: 1 },
-      { name: 'Den Verlag anrufen', text: 'Die Seiten erscheinen nicht. Dass sie fehlen, spricht sich herum.', folgen: { stimmung: { arbeiter: -1, unternehmer: 2 }, danach: { art: 'enthuellung', monate: 5 } }, merk: 'dass du ihre Reportage gestoppt hast', gunst: -1 },
+      { name: 'Kein Kommentar', text: 'Steht dann auch so da.', schlagzeile: 'Zwölf Seiten Hinterhof, kein Kommentar', folgen: { stimmung: { arbeiter: -5, bauern: -2, unternehmer: -2 }, hier: { arbeiter: -4 } }, merk: 'dass du keinen Kommentar hattest', gunst: -1 },
+      { name: 'Hinfahren und das Dach richten', text: 'Genau dieses eine. Die anderen Höfe lesen auch Zeitung.', schlagzeile: 'Hoher Besuch im Hinterhof, das Dach ist dicht', folgen: { geld: -35, vorrat: { holz: -10 }, stimmung: { arbeiter: 1, bauern: -4 }, hier: { arbeiter: 11, bauern: 5, unternehmer: 5 } }, merk: 'dass du hingefahren bist und das Dach gerichtet hast', gunst: 1 },
+      { name: 'Den Verlag anrufen', text: 'Die Seiten erscheinen nicht. Dass sie fehlen, spricht sich herum.', schlagzeile: 'Reportage erscheint nicht, zwölf Seiten fehlen', folgen: { stimmung: { arbeiter: -1, unternehmer: 2 }, danach: { art: 'enthuellung', monate: 5 } }, merk: 'dass du ihre Reportage gestoppt hast', gunst: -1 },
     ],
   },
   enthuellung: {
@@ -280,20 +288,20 @@ export const EREIGNISSE = {
     text: 'Die gestoppte Reportage ist wieder da, als Handzettel, tausendfach abgezogen. Auf der ersten Seite steht jetzt auch, wer damals im Verlag angerufen hat.',
     anzeichen: 'In den Straßenbahnen gehen Zettel von Hand zu Hand. Wer sie liest, schaut danach aus dem Fenster.',
     wahlen: [
-      { name: 'Alles abstreiten', text: 'Die Telefonistin erinnert sich gut.', folgen: { stimmung: { arbeiter: -8, bauern: -4, unternehmer: -4 } }, merk: 'dass du den Anruf abgestritten hast', gunst: -1 },
-      { name: 'Entschuldigen und nachdrucken', text: 'Auf Staatskosten, mit Vorwort.', folgen: { geld: -30, stimmung: { arbeiter: -2, bauern: -1, unternehmer: -3 }, hier: { arbeiter: 5 } }, merk: 'dass du dich entschuldigt hast', gunst: 1 },
-      { name: 'Handzettel einsammeln', text: 'Jetzt liest sie wirklich jeder.', folgen: { stimmung: { arbeiter: -10, unternehmer: 2 }, tempo: { mehr: 0.02, monate: 3 } }, merk: 'dass du die Handzettel hast einsammeln lassen', gunst: -1 },
+      { name: 'Alles abstreiten', text: 'Die Telefonistin erinnert sich gut.', schlagzeile: 'Regierung bestreitet den Anruf im Verlag', folgen: { stimmung: { arbeiter: -10, bauern: -5, unternehmer: -5 } }, merk: 'dass du den Anruf abgestritten hast', gunst: -1 },
+      { name: 'Entschuldigen und nachdrucken', text: 'Auf Staatskosten, mit Vorwort.', schlagzeile: 'Regierung entschuldigt sich und lässt nachdrucken', folgen: { geld: -30, stimmung: { arbeiter: -2, bauern: -1, unternehmer: -4 }, hier: { arbeiter: 6 } }, merk: 'dass du dich entschuldigt hast', gunst: 1 },
+      { name: 'Handzettel einsammeln', text: 'Jetzt liest sie wirklich jeder.', schlagzeile: 'Polizei sammelt Handzettel ein', folgen: { stimmung: { arbeiter: -12, unternehmer: 2 }, tempo: { mehr: 0.02, monate: 3 } }, merk: 'dass du die Handzettel hast einsammeln lassen', gunst: -1 },
     ],
   },
   hochwasser: {
-    umfang: 'land', titel: 'Das Wasser steigt', figur: 'buergermeisterin', wo: 2,
+    umfang: 'land', titel: 'Das Wasser steigt', ernst: true, figur: 'buergermeisterin', wo: 2,
     text: 'Der Rhein steht in den Kellern, und oben regnet es weiter. Am Deich fehlen Säcke, Hände und Schlaf. Zwei Dörfer lassen sich halten oder die Stadt, sagt sie. Für beides reicht es nicht von allein.',
     anzeichen: 'Pegelmeldung: Der Rhein führt so viel Wasser wie seit Jahren nicht. In den Bergen taut es.',
     reift: { grund: 2, durch: { nass: 34 }, braucht: { nass: 0.5 } }, monate: [1, 2, 3, 6], ab: 5,
     wahlen: [
-      { name: 'Die Stadt halten', text: 'Die Wiesen laufen voll, und zwei Dörfer mit ihnen.', folgen: { verlust: { getreide: 8, vieh: 3 }, stimmung: { bauern: -5 }, hier: { arbeiter: 4, bauern: -10, unternehmer: 4 } }, merk: 'dass du die Dörfer geopfert hast' },
-      { name: 'Die Dörfer halten', text: 'In der Altstadt fahren sie Boot.', folgen: { verlust: { gueter: 5 }, tempo: { mehr: -0.03, monate: 3 }, stimmung: { bauern: 4 }, hier: { arbeiter: -7, bauern: 7, unternehmer: -6 } }, merk: 'dass du die Stadt hast volllaufen lassen', gunst: -1 },
-      { name: 'Beides, mit allem, was fährt', text: 'Zwei Wochen lang steht dafür woanders die Arbeit.', folgen: { geld: -55, vorrat: { holz: -15, stein: -12 }, tempo: { mehr: -0.08, monate: 2 }, hier: { arbeiter: 5, bauern: 6, unternehmer: 3 } }, merk: 'dass du am Deich alles in Bewegung gesetzt hast', gunst: 1 },
+      { name: 'Die Stadt halten', text: 'Die Wiesen laufen voll, und zwei Dörfer mit ihnen.', schlagzeile: 'Hochwasser: Die Stadt hält, zwei Dörfer nicht', folgen: { verlust: { getreide: 8, vieh: 3 }, stimmung: { bauern: -6 }, hier: { arbeiter: 5, bauern: -12, unternehmer: 5 } }, merk: 'dass du die Dörfer geopfert hast' },
+      { name: 'Die Dörfer halten', text: 'In der Altstadt fahren sie Boot.', schlagzeile: 'Hochwasser: Die Dörfer halten, die Altstadt nicht', folgen: { verlust: { gueter: 5 }, tempo: { mehr: -0.03, monate: 3 }, stimmung: { bauern: 5 }, hier: { arbeiter: -8, bauern: 8, unternehmer: -7 } }, merk: 'dass du die Stadt hast volllaufen lassen', gunst: -1 },
+      { name: 'Beides, mit allem, was fährt', text: 'Zwei Wochen lang steht dafür woanders die Arbeit.', schlagzeile: 'Hochwasser: Das ganze Land schleppt Säcke', folgen: { geld: -55, vorrat: { holz: -15, stein: -12 }, tempo: { mehr: -0.08, monate: 2 }, hier: { arbeiter: 6, bauern: 7, unternehmer: 4 } }, merk: 'dass du am Deich alles in Bewegung gesetzt hast', gunst: 1 },
     ],
   },
   messe: {
@@ -302,9 +310,9 @@ export const EREIGNISSE = {
     anzeichen: 'In Hannover werden Betten knapp. Vermietet werden auch Sofas und eine Badewanne.',
     reift: { grund: 6, durch: { werke: 12, handel: 5, zuversicht: 6 }, braucht: { werke: 0.2 } }, monate: [3, 4], ab: 5,
     wahlen: [
-      { name: 'Dieses Jahr nicht', text: 'Das Geld wird für Dächer gebraucht.', folgen: { stimmung: { arbeiter: 2, unternehmer: -7 }, hier: { unternehmer: -4 } }, merk: 'dass du die Messe ausgelassen hast', gunst: -1 },
-      { name: 'Kleiner Stand', text: 'Ein Tisch, ein Radio, ein stolzer Lehrling.', folgen: { geld: -20, vorrat: { gueter: -2 }, stimmung: { unternehmer: 3 }, hier: { arbeiter: 2, unternehmer: 3 } }, merk: 'dass du mit einem Tisch zur Messe gekommen bist' },
-      { name: 'Die große Halle', text: 'Glas, Stahl, Fahnen. In Bayern rechnet man nach, was das gekostet hat.', folgen: { geld: -70, vorrat: { stahl: -5, gueter: -6 }, stimmung: { arbeiter: -2, bauern: -4, unternehmer: 9 }, hier: { arbeiter: 5, unternehmer: 5 }, tempo: { mehr: 0.04, monate: 12 } }, merk: 'dass du die große Halle bezahlt hast', gunst: 1 },
+      { name: 'Dieses Jahr nicht', text: 'Das Geld wird für Dächer gebraucht.', schlagzeile: 'Messe in Hannover ohne uns', folgen: { stimmung: { arbeiter: 2, unternehmer: -8 }, hier: { unternehmer: -5 } }, merk: 'dass du die Messe ausgelassen hast', gunst: -1 },
+      { name: 'Kleiner Stand', text: 'Ein Tisch, ein Radio, ein stolzer Lehrling.', schlagzeile: 'Ein Tisch und ein Radio auf der Messe', folgen: { geld: -20, vorrat: { gueter: -2 }, stimmung: { unternehmer: 4 }, hier: { arbeiter: 2, unternehmer: 4 } }, merk: 'dass du mit einem Tisch zur Messe gekommen bist' },
+      { name: 'Die große Halle', text: 'Glas, Stahl, Fahnen. In Bayern rechnet man nach, was das gekostet hat.', schlagzeile: 'Große Halle für das Land auf der Messe', folgen: { geld: -70, vorrat: { stahl: -5, gueter: -6 }, stimmung: { arbeiter: -2, bauern: -5, unternehmer: 11 }, hier: { arbeiter: 6, unternehmer: 6 }, tempo: { mehr: 0.04, monate: 12 } }, merk: 'dass du die große Halle bezahlt hast', gunst: 1 },
     ],
   },
   fussball: {
@@ -313,9 +321,9 @@ export const EREIGNISSE = {
     anzeichen: 'In {stadt} werden Schals gestrickt, im Sommer. Es muss etwas Ernstes sein.',
     reift: { grund: 7, durch: { werke: 5, zuversicht: 10 } }, monate: [4, 5, 6], ab: 4,
     wahlen: [
-      { name: 'Schicht ist Schicht', text: 'Die Fehlquote an diesem Nachmittag ist beachtlich.', folgen: { stimmung: { arbeiter: -5, unternehmer: 3 }, hier: { arbeiter: -3 } }, merk: 'dass du beim Endspiel hast arbeiten lassen', gunst: -1 },
-      { name: 'Radio an, Bänder langsam', text: 'Bei jedem Tor fällt ein Schraubenschlüssel.', folgen: { tempo: { mehr: -0.04, monate: 1 }, stimmung: { arbeiter: 3, unternehmer: -2 } }, merk: 'dass du das Radio erlaubt hast', gunst: 1 },
-      { name: 'Volksfest mit Freibier', text: 'Der Montag danach fällt auch aus.', folgen: { geld: -30, vorrat: { nahrung: -12 }, tempo: { mehr: -0.06, monate: 1 }, stimmung: { arbeiter: 5, bauern: 2, unternehmer: -4 }, hier: { arbeiter: 3, bauern: 2 } }, merk: 'dass du ein Volksfest bezahlt hast', gunst: 1 },
+      { name: 'Schicht ist Schicht', text: 'Die Fehlquote an diesem Nachmittag ist beachtlich.', schlagzeile: 'Endspiel ohne Zuhörer: Die Schicht geht vor', folgen: { stimmung: { arbeiter: -6, unternehmer: 4 }, hier: { arbeiter: -4 } }, merk: 'dass du beim Endspiel hast arbeiten lassen', gunst: -1 },
+      { name: 'Radio an, Bänder langsam', text: 'Bei jedem Tor fällt ein Schraubenschlüssel.', schlagzeile: 'Endspiel am Band: Das Radio läuft', folgen: { tempo: { mehr: -0.04, monate: 1 }, stimmung: { arbeiter: 4, unternehmer: -2 } }, merk: 'dass du das Radio erlaubt hast', gunst: 1 },
+      { name: 'Volksfest mit Freibier', text: 'Der Montag danach fällt auch aus.', schlagzeile: 'Volksfest zum Endspiel, Freibier inklusive', folgen: { geld: -30, vorrat: { nahrung: -12 }, tempo: { mehr: -0.06, monate: 1 }, stimmung: { arbeiter: 6, bauern: 2, unternehmer: -5 }, hier: { arbeiter: 4, bauern: 2 } }, merk: 'dass du ein Volksfest bezahlt hast', gunst: 1 },
     ],
   },
   bauprogramm: {
@@ -324,9 +332,9 @@ export const EREIGNISSE = {
     anzeichen: 'Auf dem Wohnungsamt {im} werden Nummern ausgegeben. Heute ist die 412 dran, von vorgestern.',
     reift: { grund: 3, durch: { wohnungsnot: 18, truemmer: 5 }, braucht: { wohnungsnot: 0.15 } }, ab: 7,
     wahlen: [
-      { name: 'Das regelt der Markt', text: 'Gebaut wird dort, wo es sich lohnt.', folgen: { stimmung: { arbeiter: -6, unternehmer: 6 }, hier: { arbeiter: -3 } }, merk: 'dass du den Wohnungsbau dem Markt überlassen hast', gunst: -1 },
-      { name: 'Schnelle Blocks', text: 'Dünne Wände. Man kennt bald das Lieblingslied der Nachbarn.', folgen: { geld: -60, vorrat: { stein: -8 }, suchende: -14, stimmung: { arbeiter: 3, unternehmer: -3 }, hier: { arbeiter: 3 } }, merk: 'dass du die schnellen Blocks gebaut hast', gunst: 1 },
-      { name: 'Material für alle, die selbst bauen', text: 'Holz und Stein für jeden mit Schaufel. Das dauert.', folgen: { geld: -45, vorrat: { holz: 24, stein: 24 }, stimmung: { arbeiter: 1, bauern: 4, unternehmer: -4 } }, merk: 'dass du den Leuten Material zum Selberbauen gegeben hast' },
+      { name: 'Das regelt der Markt', text: 'Gebaut wird dort, wo es sich lohnt.', schlagzeile: 'Kein Staatsgeld für neue Wohnungen', folgen: { stimmung: { arbeiter: -7, unternehmer: 7 }, hier: { arbeiter: -4 } }, merk: 'dass du den Wohnungsbau dem Markt überlassen hast', gunst: -1 },
+      { name: 'Schnelle Blocks', text: 'Dünne Wände. Man kennt bald das Lieblingslied der Nachbarn.', schlagzeile: 'Schnelle Blocks gegen die Wohnungsnot', folgen: { geld: -60, vorrat: { stein: -8 }, suchende: -14, stimmung: { arbeiter: 4, unternehmer: -4 }, hier: { arbeiter: 4 } }, merk: 'dass du die schnellen Blocks gebaut hast', gunst: 1 },
+      { name: 'Material für alle, die selbst bauen', text: 'Holz und Stein für jeden mit Schaufel. Das dauert.', schlagzeile: 'Holz und Stein für alle, die selbst bauen', folgen: { geld: -45, vorrat: { holz: 24, stein: 24 }, stimmung: { arbeiter: 1, bauern: 5, unternehmer: -5 } }, merk: 'dass du den Leuten Material zum Selberbauen gegeben hast' },
     ],
   },
   kartoffelkaefer: {
@@ -335,9 +343,9 @@ export const EREIGNISSE = {
     anzeichen: 'In den Schulen {im} hängen Bilder von einem gestreiften Käfer. Darunter steht „Gesucht“.',
     reift: { grund: 5, durch: { hoefe: 14, trocken: 8 }, braucht: { hoefe: 0.2 } }, monate: [4, 5, 6, 7], ab: 4,
     wahlen: [
-      { name: 'Die Natur machen lassen', text: 'Der Käfer nimmt das Angebot an.', folgen: { verlust: { nahrung: 22 }, stimmung: { arbeiter: -2, bauern: -7 } }, merk: 'dass du dem Käfer die Felder überlassen hast', gunst: -1 },
-      { name: 'Schulfrei zum Sammeln', text: 'Ein Pfennig je Käfer. Die Lehrer sind dagegen, die Kinder reich.', folgen: { geld: -12, stimmung: { arbeiter: -3, bauern: 5, unternehmer: -2 } }, merk: 'dass du die Schulkinder hast sammeln lassen', gunst: 1 },
-      { name: 'Aus der Luft spritzen', text: 'Wirkt sofort. Die Bienen fragt niemand.', folgen: { geld: -40, stimmung: { arbeiter: -2, bauern: 2, unternehmer: 3 }, vorrat: { nahrung: 10 }, danach: { art: 'stilleFelder', monate: 9 } }, merk: 'dass du die Felder hast spritzen lassen' },
+      { name: 'Die Natur machen lassen', text: 'Der Käfer nimmt das Angebot an.', schlagzeile: 'Der Käfer frisst weiter', folgen: { verlust: { nahrung: 22 }, stimmung: { arbeiter: -2, bauern: -8 } }, merk: 'dass du dem Käfer die Felder überlassen hast', gunst: -1 },
+      { name: 'Schulfrei zum Sammeln', text: 'Ein Pfennig je Käfer. Die Lehrer sind dagegen, die Kinder reich.', schlagzeile: 'Schulfrei: Kinder sammeln Käfer', folgen: { geld: -12, stimmung: { arbeiter: -4, bauern: 6, unternehmer: -2 } }, merk: 'dass du die Schulkinder hast sammeln lassen', gunst: 1 },
+      { name: 'Aus der Luft spritzen', text: 'Wirkt sofort. Die Bienen fragt niemand.', schlagzeile: 'Flugzeuge spritzen gegen den Käfer', folgen: { geld: -40, stimmung: { arbeiter: -2, bauern: 2, unternehmer: 4 }, vorrat: { nahrung: 10 }, danach: { art: 'stilleFelder', monate: 9 } }, merk: 'dass du die Felder hast spritzen lassen' },
     ],
   },
   stilleFelder: {
@@ -345,9 +353,9 @@ export const EREIGNISSE = {
     text: 'Der Käfer ist weg. Die Bienen auch. In den Obstgärten {im} blüht alles, und es summt nichts. „So leise war es hier noch nie“, sagt sie, und es ist kein Lob.',
     anzeichen: 'Imker {im} stellen ihre Kästen ins Haus. Es fliegt ohnehin nichts mehr hinein.',
     wahlen: [
-      { name: 'Das gibt sich', text: 'Vielleicht. Die Äpfel fallen dieses Jahr aus.', folgen: { verlust: { nahrung: 16 }, stimmung: { bauern: -5 }, hier: { bauern: -5 } }, merk: 'dass dir die Bienen egal waren', gunst: -1 },
-      { name: 'Gift verbieten', text: 'Dann kommt eben der Käfer wieder.', folgen: { stimmung: { arbeiter: 2, bauern: 2, unternehmer: -6 }, tempo: { mehr: -0.02, monate: 6 } }, merk: 'dass du das Gift verboten hast', gunst: 1 },
-      { name: 'Imker bezahlen', text: 'Ein Bienenvolk auf Staatskosten. Beamte, die stechen, gab es bisher nicht.', folgen: { geld: -35, stimmung: { bauern: 5, unternehmer: -1 } }, merk: 'dass du den Imkern geholfen hast', gunst: 1 },
+      { name: 'Das gibt sich', text: 'Vielleicht. Die Äpfel fallen dieses Jahr aus.', schlagzeile: 'Keine Bienen, keine Äpfel, keine Hilfe', folgen: { verlust: { nahrung: 16 }, stimmung: { bauern: -6 }, hier: { bauern: -6 } }, merk: 'dass dir die Bienen egal waren', gunst: -1 },
+      { name: 'Gift verbieten', text: 'Dann kommt eben der Käfer wieder.', schlagzeile: 'Käfergift verboten', folgen: { stimmung: { arbeiter: 2, bauern: 2, unternehmer: -7 }, tempo: { mehr: -0.02, monate: 6 } }, merk: 'dass du das Gift verboten hast', gunst: 1 },
+      { name: 'Imker bezahlen', text: 'Ein Bienenvolk auf Staatskosten. Beamte, die stechen, gab es bisher nicht.', schlagzeile: 'Bienenvölker auf Staatskosten', folgen: { geld: -35, stimmung: { bauern: 6, unternehmer: -1 } }, merk: 'dass du den Imkern geholfen hast', gunst: 1 },
     ],
   },
   lastenausgleich: {
@@ -356,9 +364,9 @@ export const EREIGNISSE = {
     anzeichen: 'In Bonn tagt eine Kommission über Gewinner und Verlierer des Krieges. Vor der Tür stehen beide.',
     reift: { grund: 6, durch: { wohnungsnot: 8, kasseVoll: 6, aergerArbeiter: 5 } }, ab: 14,
     wahlen: [
-      { name: 'Vertagen', text: 'Gerechtigkeit hat noch keinen Termin.', folgen: { stimmung: { arbeiter: -5, bauern: -1, unternehmer: 5 } } },
-      { name: 'Kleiner Ausgleich', text: 'Für Möbel reicht es. Für ein Haus nicht.', folgen: { geld: -40, stimmung: { arbeiter: 3, unternehmer: -3 } } },
-      { name: 'Großer Ausgleich', text: 'Eine Abgabe auf jedes gerettete Haus.', folgen: { geld: 30, stimmung: { arbeiter: 8, bauern: -7, unternehmer: -11 }, laufend: { stimmung: { arbeiter: 2, unternehmer: -3 }, monate: 8 } } },
+      { name: 'Vertagen', text: 'Gerechtigkeit hat noch keinen Termin.', schlagzeile: 'Lastenausgleich vertagt', folgen: { stimmung: { arbeiter: -6, bauern: -1, unternehmer: 6 } } },
+      { name: 'Kleiner Ausgleich', text: 'Für Möbel reicht es. Für ein Haus nicht.', schlagzeile: 'Kleiner Ausgleich für alle, die alles verloren', folgen: { geld: -40, stimmung: { arbeiter: 4, unternehmer: -4 } } },
+      { name: 'Großer Ausgleich', text: 'Eine Abgabe auf jedes gerettete Haus.', schlagzeile: 'Große Abgabe auf gerettete Häuser', folgen: { geld: 30, stimmung: { arbeiter: 10, bauern: -8, unternehmer: -13 }, laufend: { stimmung: { arbeiter: 2, unternehmer: -3 }, monate: 8 } } },
     ],
   },
   stromsperre: {
@@ -367,9 +375,42 @@ export const EREIGNISSE = {
     anzeichen: 'Abends flackern {im} die Lampen. Die Leute winken ihnen schon zu.',
     reift: { grund: 1, durch: { stromKnapp: 40, werke: 4 }, braucht: { stromKnapp: 0.1 } }, ab: 5,
     wahlen: [
-      { name: 'Reihum abschalten', text: 'Jeder sitzt einmal im Dunkeln.', folgen: { stimmung: { arbeiter: -4, bauern: -2, unternehmer: -4 }, tempo: { mehr: -0.04, monate: 2 } }, merk: 'dass bei ihm das Licht ausging', gunst: -1 },
-      { name: 'Wohnviertel zuerst', text: 'Kerzen sind auch gemütlich. Einmal.', folgen: { stimmung: { arbeiter: -7, unternehmer: 6 } }, merk: 'dass du die Werke am Netz gelassen hast', gunst: 1 },
-      { name: 'Notaggregate mieten', text: 'Laut, teuer und durstig, aber hell.', folgen: { geld: -45, vorrat: { kohle: -15 }, stimmung: { arbeiter: 3, unternehmer: 2 } }, merk: 'dass du Notaggregate besorgt hast', gunst: 1 },
+      { name: 'Reihum abschalten', text: 'Jeder sitzt einmal im Dunkeln.', schlagzeile: 'Strom wird reihum abgeschaltet', folgen: { stimmung: { arbeiter: -5, bauern: -2, unternehmer: -5 }, tempo: { mehr: -0.04, monate: 2 } }, merk: 'dass bei ihm das Licht ausging', gunst: -1 },
+      { name: 'Wohnviertel zuerst', text: 'Kerzen sind auch gemütlich. Einmal.', schlagzeile: 'Wohnviertel dunkel, Werke am Netz', folgen: { stimmung: { arbeiter: -8, unternehmer: 7 } }, merk: 'dass du die Werke am Netz gelassen hast', gunst: 1 },
+      { name: 'Notaggregate mieten', text: 'Laut, teuer und durstig, aber hell.', schlagzeile: 'Notaggregate brummen im ganzen Land', folgen: { geld: -45, vorrat: { kohle: -15 }, stimmung: { arbeiter: 4, unternehmer: 2 } }, merk: 'dass du Notaggregate besorgt hast', gunst: 1 },
+    ],
+  },
+  autobahn: {
+    umfang: 'land', titel: 'Die Autobahn endet im Acker', wo: 3, einmal: true, absender: { name: 'Ludwig Hain', amt: 'Straßenmeister', ort: 'Kassel' },
+    text: 'Südlich von Kassel hört die Autobahn mitten im Rübenfeld auf. Dahinter steht ein Schild: „Fortsetzung folgt“, von vor dem Krieg. Er hat es frisch gestrichen und fragt, ob es noch stimmt.',
+    anzeichen: 'In Hessen wird ein altes Straßenschild neu gestrichen. Niemand weiß, warum.',
+    reift: { grund: 8, durch: { arbeitslos: 8, werke: 5, kasseVoll: 6, aufbau: 5 } }, ab: 6,
+    wahlen: [
+      { name: 'Das Schild bleibt stehen', text: 'Die Rüben auch.', schlagzeile: 'Die Autobahn endet weiter im Rübenfeld', folgen: { stimmung: { bauern: 2, unternehmer: -5 }, hier: { arbeiter: -6, unternehmer: -7 } } },
+      { name: 'Mit Baggern weiterbauen', text: 'Bis zur nächsten Stadt, quer durch drei Höfe.', schlagzeile: 'Bagger rollen: Die Autobahn wächst wieder', folgen: { geld: -55, vorrat: { stein: -14 }, stimmung: { bauern: -5, unternehmer: 6 }, hier: { bauern: -6, unternehmer: 7 }, tempo: { mehr: 0.04, monate: 14 } } },
+      { name: 'Mit Schaufeln weiterbauen', text: 'Langsam, aber jede Hand bekommt Arbeit und Lohn.', schlagzeile: 'Schaufeln statt Bagger: Lohn für jede freie Hand', folgen: { vorrat: { stein: -14 }, stimmung: { arbeiter: 6, bauern: -2, unternehmer: -2 }, hier: { arbeiter: 8 }, laufend: { geld: -6, monate: 10 } } },
+    ],
+  },
+  tueftler: {
+    umfang: 'land', titel: 'Die Maschine, die allein wäscht', wo: 4, einmal: true, absender: { name: 'Gottlieb Häberle', amt: 'Mechaniker mit zwei Angestellten', ort: 'Stuttgart' },
+    text: 'In einem Schuppen {im} wäscht eine Maschine Hemden, ganz allein. Sie wandert dabei durch den Raum, aber das bekommt er noch hin. Die Bank hat gelacht. Jetzt sollst du ihm glauben.',
+    anzeichen: 'Aus einem Schuppen {im} kommen nachts Klopfen, Wasser und einmal ein Jubelschrei.',
+    reift: { grund: 8, durch: { ladenLeer: 6, werke: 6, zuversicht: 6, kasseVoll: 4 } }, ab: 7,
+    wahlen: [
+      { name: 'Viel Glück wünschen', text: 'Ein Händedruck kostet nichts und wäscht nichts.', schlagzeile: 'Kein Geld für die Waschmaschine', folgen: { stimmung: { unternehmer: -5 }, hier: { arbeiter: -5, unternehmer: -8 } } },
+      { name: 'Für ihn bürgen', text: 'Er stellt vierzig Leute ein. Die Bauern fragen, wer für ihre Kühe bürgt.', schlagzeile: 'Staat bürgt für die Waschmaschine', folgen: { geld: -45, stimmung: { bauern: -5, unternehmer: 7 }, hier: { arbeiter: 7, unternehmer: 8 }, tempo: { mehr: 0.03, monate: 12 } } },
+      { name: 'Den Bauplan kaufen und verschenken', text: 'Jeder darf sie nachbauen. Der Erfinder schluckt.', schlagzeile: 'Waschmaschine für alle: Der Bauplan ist frei', folgen: { geld: -60, vorrat: { gueter: 8 }, stimmung: { arbeiter: 7, bauern: 4, unternehmer: -6 }, hier: { unternehmer: -6 } } },
+    ],
+  },
+  stausee: {
+    umfang: 'land', titel: 'Ein See, wo ein Dorf steht', figur: 'baeuerin', wo: 5, einmal: true,
+    text: 'Ein Damm in den Bergen könnte halb Bayern mit Strom versorgen. Im Weg stehen einunddreißig Höfe und eine Kirche. „Den Turm sieht man dann noch“, sagt sie, „bei Niedrigwasser.“',
+    anzeichen: 'In einem Tal {im} rammen Männer Pflöcke in die Wiesen, alle auf derselben Höhe.',
+    reift: { grund: 8, durch: { stromKnapp: 10, kohleKnapp: 5, hoefe: 4, werke: 5 } }, ab: 8,
+    wahlen: [
+      { name: 'Das Dorf bleibt', text: 'Der Strom kommt weiter aus dem Schlot.', schlagzeile: 'Kein Damm: Das Dorf im Tal bleibt', folgen: { stimmung: { arbeiter: -4, bauern: 6, unternehmer: -8 }, hier: { bauern: 6 } }, merk: 'dass du das Dorf im Tal gelassen hast', gunst: 1 },
+      { name: 'Das Dorf zieht um', text: 'Neue Höfe weiter oben, der Damm unten. Die Kirchenglocke nimmt man mit.', schlagzeile: 'Der Damm wird gebaut, ein Dorf zieht um', folgen: { geld: -70, vorrat: { stein: -12 }, stimmung: { arbeiter: 6, bauern: -8, unternehmer: 8 }, hier: { bauern: -11 }, tempo: { mehr: 0.05, monate: 18 } }, merk: 'dass du ein ganzes Dorf hast umziehen lassen', gunst: -1 },
+      { name: 'Kleiner Damm oberhalb', text: 'Weniger Strom, trockene Füße, und beide Seiten murren ein bisschen.', schlagzeile: 'Kleiner Damm, das Dorf bleibt trocken', folgen: { geld: -45, vorrat: { stein: -8 }, stimmung: { arbeiter: 1, bauern: 1, unternehmer: 1 }, hier: { arbeiter: 4, unternehmer: 2 }, tempo: { mehr: 0.02, monate: 12 } }, merk: 'dass du den kleinen Damm gewählt hast' },
     ],
   },
   gelberNebel: {
@@ -378,9 +419,9 @@ export const EREIGNISSE = {
     anzeichen: 'An der Ruhr hängen die Leute ihre Wäsche wieder in die Küche.',
     reift: { grund: 0, durch: { schlote: 16, stromKnapp: 3 }, braucht: { schlote: 0.35 } }, monate: [9, 10, 11, 0, 1, 2], ab: 9,
     wahlen: [
-      { name: 'Auf Wind warten', text: 'Rauch ist Arbeit, sagen die einen. Die anderen husten.', folgen: { stimmung: { arbeiter: -5, bauern: -3, unternehmer: 3 }, hier: { arbeiter: -6 } }, merk: 'dass du auf den Wind gewartet hast', gunst: -1 },
-      { name: 'Werke drosseln', text: 'Drei Monate langsamer.', folgen: { tempo: { mehr: -0.09, monate: 3 }, stimmung: { arbeiter: 3, bauern: 3, unternehmer: -7 }, hier: { arbeiter: 4 } }, merk: 'dass du die Werke gedrosselt hast', gunst: 1 },
-      { name: 'Höhere Schlote bauen', text: 'Der Rauch zieht weiter, nach Westfalen und zu den Bauern.', folgen: { geld: -50, vorrat: { stein: -14 }, stimmung: { bauern: -5, unternehmer: 1 }, hier: { arbeiter: 5 } }, merk: 'dass du höhere Schlote gebaut hast' },
+      { name: 'Auf Wind warten', text: 'Rauch ist Arbeit, sagen die einen. Die anderen husten.', schlagzeile: 'Kein Mittel gegen den gelben Nebel', folgen: { stimmung: { arbeiter: -6, bauern: -4, unternehmer: 4 }, hier: { arbeiter: -7 } }, merk: 'dass du auf den Wind gewartet hast', gunst: -1 },
+      { name: 'Werke drosseln', text: 'Drei Monate langsamer.', schlagzeile: 'Werke drosseln gegen den gelben Nebel', folgen: { tempo: { mehr: -0.09, monate: 3 }, stimmung: { arbeiter: 4, bauern: 4, unternehmer: -8 }, hier: { arbeiter: 5 } }, merk: 'dass du die Werke gedrosselt hast', gunst: 1 },
+      { name: 'Höhere Schlote bauen', text: 'Der Rauch zieht weiter, nach Westfalen und zu den Bauern.', schlagzeile: 'Höhere Schlote gegen den gelben Nebel', folgen: { geld: -50, vorrat: { stein: -14 }, stimmung: { bauern: -6, unternehmer: 1 }, hier: { arbeiter: 6 } }, merk: 'dass du höhere Schlote gebaut hast' },
     ],
   },
 
@@ -520,7 +561,7 @@ export const ereigniswerte = (e: Ereignisart): Ereigniswerte => EREIGNISSE[e];
  * Er lässt nur schneller reifen, was ohnehin wächst. Wer die Ursache beseitigt, bekommt die Krise nicht.
  */
 export const EREIGNISREGEL = {
-  land: { erstes: 3, von: 3, bis: 5, bedenkzeit: 3 },
+  land: { erstes: 3, von: 2, bis: 4, bedenkzeit: 3 },
   europa: { erstes: 9, von: 8, bis: 14, bedenkzeit: 4 },
   reif: 130,
   /** Bremse: Passiert etwas, reift alles andere von diesem Anteil aus weiter. So folgt nicht Schlag auf Schlag. */
@@ -537,14 +578,17 @@ export const EREIGNISREGEL = {
   gedaechtnis: 5,
 };
 
+/** Mit jeder Geschichte zählt ein Bezirk bei der Suche nach dem nächsten Ort nur noch so viel. */
+export const ORTSWECHSEL = 0.55;
+
 /** Ereignisse, die den Weltmarkt für alle bewegen */
 export const WELTLAGEN = [
-  { ware: 'oel', faktor: 1.7, monate: 9, text: 'Tanker laufen auf Grund, Raffinerien brennen: Öl wird knapp und teuer.' },
-  { ware: 'nahrung', faktor: 1.6, monate: 8, text: 'Dürre auf drei Kontinenten: Getreide wird teuer.' },
-  { ware: 'stahl', faktor: 1.5, monate: 10, text: 'Alle bauen gleichzeitig: Die Welt reißt sich um Stahl.' },
-  { ware: 'gueter', faktor: 0.65, monate: 8, text: 'Volle Schaufenster, leere Taschen: Güter verkaufen sich schlecht.' },
-  { ware: 'erz', faktor: 1.5, monate: 8, text: 'Streik in den großen Gruben: Erz wird knapp.' },
-  { ware: 'oel', faktor: 0.65, monate: 8, text: 'Neue Felder erschlossen: Öl ist billig wie nie.' },
-  { ware: 'holz', faktor: 1.6, monate: 7, text: 'Waldbrände im Norden: Holz wird teuer.' },
+  { ware: 'oel', faktor: 1.7, monate: 9, text: 'Tanker laufen auf Grund, Raffinerien brennen. Öl wird knapp und teuer.' },
+  { ware: 'nahrung', faktor: 1.6, monate: 8, text: 'Dürre auf drei Kontinenten. Nahrung wird teuer.' },
+  { ware: 'stahl', faktor: 1.5, monate: 10, text: 'Alle bauen gleichzeitig. Die Welt reißt sich um Stahl.' },
+  { ware: 'gueter', faktor: 0.65, monate: 8, text: 'Volle Schaufenster, leere Taschen. Güter verkaufen sich schlecht.' },
+  { ware: 'erz', faktor: 1.5, monate: 8, text: 'Streik in den großen Gruben. Erz wird knapp.' },
+  { ware: 'oel', faktor: 0.65, monate: 8, text: 'Neue Felder erschlossen. Öl ist billig wie nie.' },
+  { ware: 'holz', faktor: 1.6, monate: 7, text: 'Waldbrände im Norden. Holz wird teuer.' },
 ] as const satisfies readonly { ware: Ware; faktor: number; monate: number; text: string }[];
 export const WELTLAGE_REGEL = { erste: 14, von: 16, bis: 28 };

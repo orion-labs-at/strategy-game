@@ -7,12 +7,12 @@ import { waehle } from '../src/logik/wahl';
 import { neuesSpiel } from '../src/schnittstelle';
 import { ANTEILE, BESUCH, GRUPPENLISTE, STREIK, WAHL } from '../src/werte/politik';
 import { THEMEN } from '../src/werte/themen';
-import { bauplatz, insel, setzeStimmung, teile, testspieler, westlich } from './hilfen';
+import { bauplatz, immerWeiter, insel, setzeStimmung, teile, testspieler, westlich } from './hilfen';
 
 let p: Partie;
-beforeEach(() => { p = insel(7); p.frei = true; });
+beforeEach(() => { p = insel(7); });
 const s = (x = p) => x.staaten[0];
-const monate = (n: number, jeMonat: () => void = () => {}, x = p): void => { for (let i = 0; i < n * 48; i++) { for (const w of ['nahrung', 'kohle'] as const) s(x).vorrat[w] = Math.max(s(x).vorrat[w], 100); if (i % 48 === 47) jeMonat(); schritt(x); } };
+const monate = (n: number, jeMonat: () => void = () => {}, x = p): void => { for (let i = 0; i < n * 48; i++) { for (const w of ['nahrung', 'kohle'] as const) s(x).vorrat[w] = Math.max(s(x).vorrat[w], 100); if (i % 48 === 47) jeMonat(); immerWeiter(x); } };
 const stelle = (typ: Gebaeude['typ'], west: boolean, n = 1): Gebaeude[] => Array.from({ length: n }, () => setzeGebaeude(p, 0, typ, bauplatz(p, typ, f => westlich(p, f) === west ? 0 : -999)));
 const texte = (nr: number, g: (typeof GRUPPENLISTE)[number]) => ursachen(p, s())[nr][g].map(u => u.text);
 
@@ -67,7 +67,7 @@ describe('Stimmung je Bezirk', () => {
     const vorher = alsText(p), alle = ursachen(p, s());
     expect(dringendstes(s(), 1, alle)).toMatchObject({ thema: 'wohnungsnot', gruppe: 'arbeiter', text: '30 Menschen im Ruhrgebiet suchen eine Wohnung.' });
     s().hunger = 1;
-    expect(dringendstes(s(), 1, ursachen(p, s()))).toMatchObject({ thema: 'hunger', text: 'Ruhrgebiet hungert.' });
+    expect(dringendstes(s(), 1, ursachen(p, s()))).toMatchObject({ thema: 'hunger', text: 'Das Ruhrgebiet hungert.' });
     s().hunger = 0;
     expect(alsText(p)).toBe(vorher);
   });
@@ -86,7 +86,7 @@ describe('Besuch', () => {
     monate(BESUCH.ruhe);
     expect(fuehreAus(p, 0, { art: 'besuch', bezirk: 1 })).toMatchObject({ ok: false, grund: expect.stringMatching(/erst vor Kurzem in Westen/) });
     s().geld = 5;
-    expect(fuehreAus(p, 0, { art: 'besuch', bezirk: 0 })).toMatchObject({ ok: false, grund: 'Ein Besuch kostet 40 Geld. Es fehlt: 35 Geld.' });
+    expect(fuehreAus(p, 0, { art: 'besuch', bezirk: 0 })).toMatchObject({ ok: false, grund: 'Ein Besuch kostet 25 Geld. Es fehlt: 20 Geld.' });
   });
 
   it('wirkt in der Not kaum', () => {

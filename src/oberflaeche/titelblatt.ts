@@ -19,10 +19,13 @@ export class Titelblatt {
     for (const [e, an] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]] as const) this.kasten.addEventListener(e, () => { this.haelt = an; });
   }
 
+  /** Neue oder geladene Partie: Was schon gedruckt ist, ist keine Neuigkeit mehr. */
+  vergiss(): void { this.startwert = -1; this.lege(); }
+
   aktualisiere(): void {
     const { leitstand } = this, { lage } = leitstand, jetzt = performance.now();
     if (!this.kasten.hidden && !this.haelt && (jetzt > this.bis || leitstand.verdeckt)) this.lege();
-    if (leitstand.menue.offen || !this.neu(lage.startwert !== this.startwert)) return;
+    if (leitstand.menue.offen || leitstand.ende.offen || !this.neu(lage.startwert !== this.startwert)) return;
     const { zeitung } = leitstand.spiel.politik(), [a] = zeitung, nr = a?.nr ?? 0;
     // Nach dem Laden oder in einer neuen Partie sind alte Ausgaben keine Neuigkeit.
     if (lage.startwert !== this.startwert || nr < this.gezeigt) { this.startwert = lage.startwert; this.gezeigt = nr; this.lege(); return; }

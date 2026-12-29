@@ -3,9 +3,9 @@
  * Hier wird nur gelesen und übersetzt. Die Oberfläche bekommt alles über `schnittstelle.ts`.
  */
 import {
-  besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand,
-  regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
+  regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
+  gebaeudeVon, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, WELTLAGEN, type Folgen } from './werte/ereignisse';
@@ -20,7 +20,7 @@ import type { Steuer } from './werte/steuern';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
 import { EUROPA } from './werte/europa';
 import { GROESSEN, landwerte, MEERE, OFFEN, REGIONEN, STAERKEN, STAERKENLISTE, STAERKEREGEL, type Flagge, type Landschaft, type Offen, type Staerke } from './werte/welt';
-import { imBezirk } from './werte/themen';
+import { anzahlText, imBezirk, inMonaten } from './werte/themen';
 import { ZIELREGEL, zielwerte } from './werte/ziele';
 
 export interface Punkt { x: number; y: number }
@@ -112,7 +112,7 @@ export function weltansicht(p: Partie): Weltansicht {
     staaten: rangliste(p).map((s, i) => staatszeile(p, s, i + 1)),
     regionen: p.regionen.map((r, i) => ({ staat: r.staat, stufe: r.stufe, verkehr: r.verkehr, hafen: r.hafen, schule: r.schule, kraftwerke: r.kraftwerke, bau: baustand(p, i) })),
     wege: [...wege.values()],
-    weltlage: p.weltlage && { text: WELTLAGEN[p.weltlage.nr].text, ware: WELTLAGEN[p.weltlage.nr].ware, teurer: WELTLAGEN[p.weltlage.nr].faktor > 1, in: Math.max(0, p.weltlage.bis - m) },
+    weltlage: weltlage(p),
     rekorde: (p.umfang === 'land' ? [] : Object.keys(REKORDE) as Rekord[]).map(r => {
       const wer = p.rekorde[r];
       return { text: REKORDE[r].text, ansehen: REKORDE[r].ansehen, wer: wer === undefined ? null : p.staaten[wer].profil.name, eigen: wer === SPIELER };
@@ -231,7 +231,7 @@ export interface Handelszeile {
   /** Bewegung im letzten Monat */
   trend: number;
   vorrat: number;
-  /** Überschuss im Monat ohne freien Handel, Verträge eingerechnet */
+  /** Was im laufenden Monat dazukommt oder fehlt, Handel eingerechnet. In `land` dieselbe Zahl wie `imMonat` in der Kopfleiste. */
   fluss: number;
   eingefuhrt: number; ausgefuhrt: number;
   regel: Handelsregel | null;
@@ -247,13 +247,16 @@ export interface Handelszeile {
   verlauf: number[];
 }
 export interface Vertragszeile { nr: number; partner: number; name: string; flagge: Flagge; liefert: boolean; ware: Ware; menge: number; preis: number; markt: number; in: number; stockt: boolean }
-export interface Handelsansicht { waren: Handelszeile[]; vertraege: Vertragszeile[]; hoechstens: number; einnahmen: number }
+export interface Handelsansicht { waren: Handelszeile[]; vertraege: Vertragszeile[]; hoechstens: number; einnahmen: number; /** Was den Weltmarkt gerade durcheinanderbringt, oder null */ weltlage: Weltansicht['weltlage'] }
+
+/** Was den Weltmarkt gerade durcheinanderbringt, oder null */
+const weltlage = (p: Partie): Weltansicht['weltlage'] => { const w = p.weltlage && WELTLAGEN[p.weltlage.nr]; return w && { text: w.text, ware: w.ware, teurer: w.faktor > 1, in: Math.max(0, p.weltlage!.bis - monat(p)) }; };
 
 export function handelsansicht(p: Partie, best: Vorschlag | null): Handelsansicht {
-  const s = p.staaten[SPIELER], b = bilanz(p, SPIELER), rate = handelsrat(p, SPIELER, best ?? undefined), m = monat(p), land = p.umfang === 'land';
+  const s = p.staaten[SPIELER], b = bilanz(p, SPIELER), rate = handelsrat(p, SPIELER, best ?? undefined), m = monat(p), land = p.umfang === 'land', v = vorschau(p, SPIELER, true, b);
   return {
     waren: WARENLISTE.map(w => ({
-      ware: w, name: WAREN[w].name, preis: p.markt[w].preis, ueblich: GRUNDPREIS[w], trend: p.markt[w].preis - p.markt[w].vorher, vorrat: s.vorrat[w], fluss: b.zu[w] - b.ab[w] + vertragsfluss(p, SPIELER, w),
+      ware: w, name: WAREN[w].name, preis: p.markt[w].preis, ueblich: GRUNDPREIS[w], trend: p.markt[w].preis - p.markt[w].vorher, vorrat: s.vorrat[w], fluss: land ? v.imMonat[w] : b.zu[w] - b.ab[w] + vertragsfluss(p, SPIELER, w),
       eingefuhrt: s.vormonat.einfuhr[w], ausgefuhrt: s.vormonat.ausfuhr[w], regel: s.regeln[w] ?? null, rat: rate[w],
       einkauf: land ? einkaufspreis(p, w) : p.markt[w].preis, verkauf: land ? verkaufspreis(p, w) : p.markt[w].preis, hoechstens: land ? WELTMARKT.hoechstens[w] : null, grund: land ? preisziel(p, w).grund : null, verlauf: [...p.markt[w].verlauf],
     })),
@@ -261,7 +264,7 @@ export function handelsansicht(p: Partie, best: Vorschlag | null): Handelsansich
       const partner = v.von === SPIELER ? v.an : v.von, { name, flagge } = p.staaten[partner].profil;
       return { nr: v.nr, partner, name, flagge, liefert: v.von === SPIELER, ware: v.ware, menge: v.menge, preis: v.preis, markt: p.markt[v.ware].preis, in: Math.max(0, v.bis - m), stockt: v.flaute > 0 };
     }),
-    hoechstens: VERTRAG.jeStaat, einnahmen: s.vormonat.handel,
+    hoechstens: VERTRAG.jeStaat, einnahmen: s.vormonat.handel, weltlage: weltlage(p),
   };
 }
 
@@ -351,6 +354,12 @@ export interface Entscheidung {
   wahlen: { name: string; text: string; folgen: Folge[]; grund: string | null; aktion: Aktion }[];
 }
 
+/** Was ein Wort bringt und kostet, in derselben Form für Wahlkampf und Büro */
+export function versprechensfolgen(p: Partie, s: Staat): Folge[] {
+  const { sofort, gehalten, gebrochen } = wortfolgen(p, s);
+  return [{ text: `sofort +${rund(sofort)} bei allen`, gut: true }, { text: `gehalten +${rund(gehalten)} bei allen`, gut: true }, { text: `gebrochen −${rund(kommtAn(s, gebrochen))} bei allen`, gut: false }];
+}
+
 export function entscheidungen(p: Partie): Entscheidung[] {
   const s = p.staaten[SPIELER], m = monat(p), liste: Entscheidung[] = [], allein = p.umfang === 'land';
   const ohne = { absender: null, bezirk: -1, ursache: null, erinnerung: null };
@@ -378,26 +387,26 @@ export function entscheidungen(p: Partie): Entscheidung[] {
     });
   }
   if (wahlredeOffen(p, s)) {
-    const { sofort, gehalten, gebrochen } = WAHLVERSPRECHEN, mal = s.politik.glaubwuerdig, frist = s.politik.wahl - 1 - m;
+    const { in: frist } = wortfolgen(p, s);
     liste.push({
-      schluessel: `w-${s.politik.wahl}`, art: 'versprechen', titel: 'Der Wahlkampf beginnt', text: `Die Halle ist voll, das Mikrofon pfeift, und alle warten auf ein Wort von dir. Abgerechnet wird ${frist === 1 ? 'im nächsten Monat' : `in ${frist} Monaten`}, kurz vor der Wahl.`, in: Math.max(0, s.politik.wahl - WAHLVERSPRECHEN.mindestens - m), ...ohne,
+      schluessel: `w-${s.politik.wahl}`, art: 'versprechen', titel: 'Der Wahlkampf beginnt', text: `Die Halle ist voll, das Mikrofon pfeift, und alle warten auf ein Wort von dir. Abgerechnet wird ${inMonaten(frist)}, kurz vor der Wahl.`, in: Math.max(0, s.politik.wahl - WAHLVERSPRECHEN.mindestens - m), ...ohne,
       wahlen: [
         { name: 'Nichts versprechen', text: 'Du sprichst über das, was schon steht. Höflicher Beifall.', folgen: [{ text: 'keine Folgen', gut: true }], grund: null, aktion: { art: 'versprechen', was: 'keines' } },
         ...wahlversprechen(p, s).map(was => ({
           name: VERSPRECHEN[was].titel, text: `${VERSPRECHEN[was].text} ${versprechenStand(p, s, was)}`, grund: null, aktion: { art: 'versprechen' as const, was },
-          folgen: [{ text: `sofort +${rund(sofort * mal)} bei allen`, gut: true }, { text: `gehalten +${gehalten}`, gut: true }, { text: `gebrochen −${-gebrochen}`, gut: false }],
+          folgen: versprechensfolgen(p, s),
         })),
       ],
     });
   }
   if (!s.ziel && m >= s.zielAb && zielauswahl(p, s).length) liste.push({
     schluessel: `z-${s.zielAb}`, art: 'ziel', titel: allein ? 'Wohin soll es gehen?' : 'Wofür steht dein Land?', in: null, ...ohne,
-    text: allein ? 'Such dir ein Ziel für das nächste Jahr. Erreichst du es in der Frist, vergisst dir das Land das nicht so schnell.' : 'Ruf ein Staatsziel aus. Erreichst du es in der Frist, wächst dein Ansehen in der Welt.',
+    text: allein ? 'Such dir ein Ziel. Erreichst du es in der Frist, vergisst dir das Land das nicht so schnell.' : 'Ruf ein Staatsziel aus. Erreichst du es in der Frist, wächst dein Ansehen in der Welt.',
     wahlen: zielauswahl(p, s).map(z => {
-      const { titel, text, monate, ansehen, stimmung = ZIELREGEL.stimmung } = zielwerte(z);
+      const { titel, text, ansehen, stimmung = ZIELREGEL.stimmung } = zielwerte(z), a = zielaussicht(p, s, z);
       return {
-        name: titel, text: `${text}, in ${monate} Monaten`, grund: null, aktion: { art: 'staatsziel', was: z },
-        folgen: allein ? [{ text: `geschafft +${stimmung} bei allen`, gut: true }, { text: `verfehlt −${-ZIELREGEL.verfehlt.stimmung}`, gut: false }] : [{ text: `+${ansehen} Ansehen`, gut: true }],
+        name: titel, text: allein ? `${text}, bis ${datum(a.bis)}. ${a.aufwand}` : `${text}, in ${a.in} Monaten`, grund: null, aktion: { art: 'staatsziel', was: z },
+        folgen: allein ? [{ text: `geschafft +${stimmung} bei allen`, gut: true }, { text: `verfehlt −${rund(kommtAn(s, ZIELREGEL.verfehlt.stimmung))} bei allen`, gut: false }] : [{ text: `+${ansehen} Ansehen`, gut: true }],
       };
     }),
   });
@@ -405,34 +414,38 @@ export function entscheidungen(p: Partie): Entscheidung[] {
 }
 const rund2 = (n: number): string => n.toFixed(2).replace('.', ',');
 
-/** Ansehen und Beziehungen zählen nur, wenn es andere Staaten gibt. */
+/**
+ * Was eine Antwort wirklich ändert, in immer derselben Form: Mengen als „−10 Kohle“, Stimmung als „Arbeiter im Ruhrgebiet +3“.
+ * Gezeigt wird, was ankommt. Aus dem Lager verschwindet höchstens, was dort liegt. Ansehen und Beziehungen zählen nur, wenn es andere Staaten gibt.
+ */
 function ereignisfolgen(p: Partie, s: Staat, f: Folgen, bezirk: number): Folge[] {
-  const allein = p.umfang === 'land', name = s.bezirke[bezirk]?.name, wo = allein && name ? ` ${imBezirk(name)}` : '';
-  const liste: Folge[] = [], nimm = (n: number | undefined, text: string) => { if (n) liste.push({ text: `${n > 0 ? '+' : '−'}${Math.abs(n)} ${text}`, gut: n > 0 }); };
-  nimm(f.geld, 'Geld');
-  for (const [w, n] of eintraege(f.vorrat ?? {})) nimm(n, WAREN[w].name);
-  for (const [w, n] of eintraege(f.verlust ?? {})) nimm(-n, WAREN[w].name);
-  for (const g of GRUPPENLISTE) nimm(f.stimmung?.[g], GRUPPEN[g].name);
-  for (const g of GRUPPENLISTE) nimm(f.hier?.[g], `${GRUPPEN[g].name}${wo}`);
-  if (f.suchende) liste.push({ text: `${Math.abs(f.suchende)} Menschen ${f.suchende > 0 ? 'suchen dort zusätzlich' : 'weniger suchen dort'} eine Wohnung`, gut: f.suchende < 0 });
-  if (!allein) nimm(f.ansehen, 'Ansehen');
-  if (f.tempo) liste.push({ text: `${Math.round(Math.abs(f.tempo.mehr) * 100)} % ${f.tempo.mehr > 0 ? 'schnellere' : 'langsamere'} Arbeit, ${f.tempo.monate} Monate`, gut: f.tempo.mehr > 0 });
-  if (!allein) nimm(f.beziehung, 'Beziehungen');
+  const allein = p.umfang === 'land', name = s.bezirke[bezirk]?.name, wo = allein && name ? ` ${imBezirk(name)}` : '', liste: Folge[] = [];
+  const sag = (text: string, gut: boolean) => { liste.push({ text, gut }); }, menge = (n: number | undefined, was: string) => { if (n) sag(`${zahl(n)} ${was}`, n > 0); }, laune = (n: number | undefined, wer: string, dahinter = '') => { if (n) sag(`${wer} ${zahl(n)}${dahinter}`, n > 0); };
+  menge(f.geld, 'Geld');
+  for (const [w, n] of eintraege(f.vorrat ?? {})) menge(n, WAREN[w].name);
+  for (const [w, n] of eintraege(f.verlust ?? {})) menge(-Math.min(n, Math.floor(s.vorrat[w])), WAREN[w].name);
+  for (const g of GRUPPENLISTE) laune(kommtAn(s, f.stimmung?.[g] ?? 0), GRUPPEN[g].name);
+  for (const g of GRUPPENLISTE) laune(kommtAn(s, f.hier?.[g] ?? 0), `${GRUPPEN[g].name}${wo}`);
+  if (f.suchende) { const n = Math.abs(f.suchende); sag(f.suchende > 0 ? `${anzahlText(n, 'Mensch sucht', 'Menschen suchen')} dort zusätzlich eine Wohnung` : `${anzahlText(n, 'Mensch', 'Menschen')} weniger auf Wohnungssuche`, f.suchende < 0); }
+  if (f.raeumt) { const n = Math.min(f.raeumt, gebaeudeVon(p, SPIELER).filter(g => g.typ === 'ruine' && p.bezirk[g.feld] === bezirk).length); if (n) sag(`${anzahlText(n, 'Trümmerfeld wird', 'Trümmerfelder werden')} geräumt`, true); }
+  if (!allein) menge(f.ansehen, 'Ansehen');
+  if (f.tempo) sag(`${Math.round(Math.abs(f.tempo.mehr) * 100)} % ${f.tempo.mehr > 0 ? 'schnellere' : 'langsamere'} Arbeit, ${anzahlText(f.tempo.monate, 'Monat', 'Monate')} lang`, f.tempo.mehr > 0);
+  if (!allein) menge(f.beziehung, 'Beziehungen');
   if (f.laufend) {
-    const { geld, stimmung = {}, monate, ab = 0 } = f.laufend, dauer = `${ab ? `ab dem ${ab + 1}. Monat, ` : ''}${monate} Monate lang`;
-    if (geld) liste.push({ text: `${geld > 0 ? '+' : '−'}${Math.abs(geld)} Geld im Monat, ${dauer}`, gut: geld > 0 });
-    for (const g of GRUPPENLISTE) { const n = stimmung[g]; if (n) liste.push({ text: `${GRUPPEN[g].name} ${n > 0 ? '+' : '−'}${Math.abs(n)}, ${dauer}`, gut: n > 0 }); }
+    const { geld, stimmung = {}, monate, ab = 0 } = f.laufend, dauer = `, ${ab ? `ab dem ${ab + 1}. Monat, ` : ''}${anzahlText(monate, 'Monat', 'Monate')} lang`;
+    if (geld) sag(`${zahl(geld)} Geld im Monat${dauer}`, geld > 0);
+    for (const g of GRUPPENLISTE) laune(stimmung[g], GRUPPEN[g].name, dauer);
   }
-  if (f.danach) liste.push({ text: `das hat in etwa ${f.danach.monate} Monaten ein Nachspiel`, gut: false });
+  if (f.danach) sag(`das hat etwa ${inMonaten(f.danach.monate)} ein Nachspiel`, false);
   return liste.length ? liste : [{ text: 'keine Folgen', gut: true }];
 }
 
-export interface Zielstand { titel: string; text: string; stand: number; menge: number; in: number; /** Nur in `europa` */ ansehen: number; /** Zustimmung bei allen, wenn es gelingt */ stimmung: number }
+export interface Zielstand { titel: string; text: string; stand: number; menge: number; in: number; /** Monat der Abrechnung */ bis: string; /** Nur in `europa` */ ansehen: number; /** Zustimmung bei allen, wenn es gelingt */ stimmung: number }
 export function zielstand(p: Partie): Zielstand | null {
   const s = p.staaten[SPIELER];
   if (!s.ziel) return null;
   const { titel, text, menge, ansehen, stimmung = ZIELREGEL.stimmung } = zielwerte(s.ziel.was);
-  return { titel, text, stand: zielFortschritt(p, s), menge, in: Math.max(0, s.ziel.bis - monat(p)), ansehen, stimmung };
+  return { titel, text, stand: zielFortschritt(p, s), menge, in: Math.max(0, s.ziel.bis - monat(p)), bis: datum(s.ziel.bis), ansehen, stimmung };
 }
 
 /* ---------- Berater ---------- */
@@ -465,7 +478,7 @@ function zielVon(p: Partie, a: Aktion): Beraterziel | null {
   switch (a.art) {
     case 'bauen': return { art: 'bauen', typ: a.typ, feld: a.feld };
     case 'kernbau': return { art: 'bauen', typ: a.typ, feld: besterPlatz(p, SPIELER, a.typ) };
-    case 'abreissen': return p.gebaeude[a.gebaeude] ? { art: 'raeumen', gebaeude: a.gebaeude, feld: p.gebaeude[a.gebaeude].feld } : null;
+    case 'abreissen': case 'raeumeStadt': return p.gebaeude[a.gebaeude] ? { art: 'raeumen', gebaeude: a.gebaeude, feld: p.gebaeude[a.gebaeude].feld } : null;
     case 'projekt': return { art: 'region', region: a.region, was: a.was };
     case 'handelsregel': return { art: 'handel', ware: a.ware };
     case 'steuer': return { art: 'staat', reiter: 'steuern', steuer: a.was };
@@ -481,7 +494,7 @@ function befehlVon(p: Partie, a: Aktion): Aktion | null {
   return feld < 0 ? null : { art: 'bauen', typ: a.typ, feld };
 }
 
-const artVon = ({ aktion: a }: Vorschlag): string => a.art === 'bauen' ? a.typ : a.art;
+const artVon = ({ aktion: a, problem }: Vorschlag): string => problem ?? (a.art === 'bauen' ? a.typ : a.art);
 
 /**
  * Was in `land` auf dem Tisch der Beraterin liegt: das Dringende zuerst, dann was sich gleich umsetzen lässt.
@@ -491,7 +504,9 @@ export function landauswahl(p: Partie, liste: readonly Vorschlag[], alt: readonl
   const s = p.staaten[SPIELER], wahl: Vorschlag[] = [];
   let frei = neue;
   // Fehlt für etwas Dringendes noch Geld, steht es trotzdem oben: Dann weiß man, wofür man spart.
-  for (const v of [...liste.filter(v => v.dringend), ...liste.filter(v => !fehltDafuer(s, v.kosten, v.geld)), ...liste.slice(0, 1)]) {
+  // Das Dringendste oder Lohnendste steht zuerst, an zweiter Stelle spätestens das, was gegen den größten Ärger hilft.
+  const bezahlbar = liste.filter(v => v.dringend || !fehltDafuer(s, v.kosten, v.geld));
+  for (const v of [...bezahlbar.slice(0, 1), ...liste.filter(v => v.vorn), ...bezahlbar, ...liste.slice(0, 1)]) {
     if (wahl.length >= LANDRAT.hoechstens || wahl.some(x => artVon(x) === artVon(v)) || !alt.some(x => x.text === v.text) && frei-- <= 0) continue;
     wahl.push(v);
   }
@@ -501,7 +516,7 @@ export function landauswahl(p: Partie, liste: readonly Vorschlag[], alt: readonl
 /** Die Auswahl als Blatt für die Oberfläche. Was noch fehlt, wird jedes Mal frisch gerechnet. */
 export function landberatung(p: Partie, auswahl: readonly Vorschlag[]): Beratung[] {
   const s = p.staaten[SPIELER];
-  if (!auswahl.length) return [{ text: 'Alles läuft', grund: 'Gerade drängt nichts. Schau in die Bezirke, dort steht, was die Leute bewegt.', dringend: false, fehlt: null, ziel: { art: 'staat', reiter: 'bezirke' }, aktion: null }];
+  if (!auswahl.length) return [{ text: 'Heute kein neuer Rat', grund: 'Schau in die Bezirke, dort steht, was die Leute bewegt.', dringend: false, fehlt: null, ziel: { art: 'staat', reiter: 'bezirke' }, aktion: null }];
   return auswahl.map(v => ({ text: v.text, grund: v.grund, dringend: v.dringend, fehlt: fehltDafuer(s, v.kosten, v.geld), ziel: zielVon(p, v.aktion), aktion: v.aktion }));
 }
 

@@ -1,49 +1,74 @@
 # Eiserne Jahre
 
-Ein Aufbau- und Strategiespiel für den Browser am PC. Du führst ab 1950 ein Land in Europa. Länder und Grenzen sind echt, Politiker und Parteien erfunden.
+Ein Aufbau- und Strategiespiel für den Browser am PC. Es ist Januar 1950, und du regierst Westdeutschland. Zehn Städte liegen zum Teil in Trümmern, viele Menschen suchen eine Wohnung, und in 30 Monaten ist Wahl.
 
-**Stand: Etappe 1 bis 3 sind spielbar.** Du wählst eines von acht Ländern oder gibst ihm einen eigenen Namen, eine Flagge und Stärken. Du baust deine Hauptstadt in 3D auf, entwickelst Regionen auf der Weltkarte, handelst mit sieben Bot-Staaten, bringst Gesetze durchs Parlament und musst alle paar Jahre gewählt werden. Militär und große Diplomatie folgen, siehe [docs/PLAN.md](docs/PLAN.md).
+Du räumst Trümmer, baust Wohnungen, Höfe und Fabriken, sorgst für Brot und Kohle, bringst Gesetze durchs Parlament und beantwortest Depeschen. Drei Gruppen in sechs Bezirken sehen dir dabei zu. Am Ende zählen sie die Stimmen.
+
+Länder und Städte sind echt. Politiker, Parteien und Zeitungen sind erfunden.
 
 ## Starten
 
-Du brauchst [Node.js](https://nodejs.org) ab Version 22 und einen Browser mit WebGL 2.
+Du brauchst [Node.js](https://nodejs.org) ab Version 22.12 und einen Browser mit WebGL 2.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Danach die angezeigte Adresse öffnen, meist http://localhost:5173.
+Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große Knopf „Westdeutschland 1950“ beginnt die Partie. Eine kurze Einführung zeigt die ersten Schritte.
 
 ## Steuerung
 
 | Eingabe | Wirkung |
 | --- | --- |
 | Karte ziehen, WASD, Pfeile | Karte verschieben |
-| Mausrad, + und − | Zoomen, nah in 3D, fern fast wie eine Karte |
+| Mausrad, Plus und Minus | Zoomen |
 | Q und E | Karte drehen |
-| M | flache Lagekarte |
-| K | Weltkarte |
-| T | Handel |
-| P | Volk, Parlament und Presse |
-| Leertaste | Pause |
-| 1, 2, 3 | Geschwindigkeit |
-| Umschalttaste beim Bauen | mehrere hintereinander |
-| Rechtsklick, Esc | Abbrechen |
 | H | Zur Hauptstadt |
+| R | Nächste Ruine zeigen (Westdeutschland) |
+| P | Büro: Gesetze, Steuern, Volk, Presse |
+| T | Handel |
+| V | Stimmungskarte (Westdeutschland) |
+| M | Flache Lagekarte |
+| K | Weltkarte und Regionen (Testlauf Europa) |
+| Leertaste | Pause |
+| 1, 2, 3 | Geschwindigkeit: einfach, doppelt, vierfach |
+| Umschalttaste beim Bauen | Mehrere hintereinander bauen |
+| Rechtsklick, Esc | Abbrechen, dann Menü |
 
-Wenn du nicht weiterweißt: Der Berater unten links nennt immer den nützlichsten nächsten Schritt und warum. Ein Klick führt dorthin.
+Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleiste. Drehen geht nur mit den Tasten Q und E. Bauen und Entscheiden geht auch in der Pause.
 
-Bauen geht auch in der Pause. Spielstände liegen im Browser auf deinem Rechner, das Spiel sichert alle sechs Spielmonate selbst.
+**Wenn du nicht weiterweißt:** Die Staatssekretärin unten links nennt die nützlichsten nächsten Schritte und warum. Ein Klick auf eine der fünf Ampeln oben beantwortet, warum es dort gut oder schlecht steht.
+
+**Speichern:** Das Spiel sichert alle sechs Spielmonate, kurz vor jeder Wahl und beim Beenden von selbst. Dazu gibt es drei eigene Plätze. Alles liegt im Browser auf deinem Rechner. Stände aus älteren Fassungen lassen sich nicht laden.
+
+## Was drin ist
+
+- **Westdeutschland 1950:** eine Karte des ganzen Landes in 3D mit zehn Städten, sechs Bezirken und 47 Trümmerfeldern
+- **Wirtschaft:** elf Waren, 15 Gebäude zum Bauen, sichtbare Träger, Strom, Arbeitswege, Weltmarkt mit schwankenden Preisen
+- **Menschen:** Wohnungssuchende, drei Wohnstufen, Hunger, kalte Winter, Bürger mit Namen und Meinung
+- **Politik:** drei Gruppen, vier Parteien, acht Gesetze, drei Steuern, Versprechen, Streiks
+- **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
+- **Wahl:** Wahlkampf mit Umfragen und Besuchen, ein Wahlabend mit Gründen, und nach einer Niederlage auf Wunsch weiter ohne Wahlen
+- **Hilfe:** Einführung, Beraterin, Ampeln mit „Warum?“ und eine Zeitleiste für die nächsten zwölf Monate
+- **Testlauf Europa:** die ältere Partie mit acht Ländern, sieben davon spielt der Computer. Mit Regionen, Verträgen und Rangliste, aber ohne den Feinschliff der Hauptpartie
+
+## Was noch fehlt
+
+Militär und Krieg, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Minister, Geheimdienst, Forschung und Ton. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ## Dokumente
 
-`docs/PLAN.md` enthält den Plan mit den Etappen, `docs/REGELN.md` Zahlen und Ablauf. Dazu kommen `WELT.md`, `MILITAER.md` und `POLITIK.md`. `ERWEITERUNGEN.md` ist nur ein Ausblick. `spiellogik-entwurf.js` ist überholt.
+| Datei | Inhalt |
+| --- | --- |
+| [docs/PLAN.md](docs/PLAN.md) | Plan mit Etappen und Arbeitspaketen |
+| [docs/REGELN.md](docs/REGELN.md) | Alle Regeln und Zahlen, Stand der Umsetzung |
+| `docs/WELT.md`, `STAATEN.md`, `MILITAER.md`, `POLITIK.md`, `STAAT.md` | Entwürfe für spätere Etappen |
+| `docs/ERWEITERUNGEN.md` | Ausblick ohne feste Zusage |
+| `docs/IDEEN-2026-12-29.md` | Ideensammlung, bleibt unverändert |
+| `docs/spiellogik-entwurf.js` | Überholter Rohentwurf |
+| [CLAUDE.md](CLAUDE.md) | Aufbau des Codes und Regeln für alle, die mitarbeiten |
 
-## Zusammenarbeit
+## Mitarbeiten
 
-- Jede Aufgabe ist ein Issue, jede Änderung ein kleiner Pull Request. Niemand schreibt direkt in `main`, auch keine zweite Sitzung derselben KI
-- Branches: `claude/…` für Claude, `grok/…` oder `cursor/…` für Grok
-- Claude und Grok prüfen sich gegenseitig, zusammengeführt wird nach Freigabe durch Finn
-- Vor dem Anfangen: `main` holen, offene Pull Requests lesen, im Issue schreiben, woran man arbeitet
-- Kommentare beginnen mit „Claude:“ oder „Grok:“
+Jede Aufgabe ist ein Issue, jede Änderung ein kleiner Pull Request. Niemand schreibt direkt in `main`. Vor jedem Commit muss `npm run pruefen` ohne Fehler laufen. Das Repository ist öffentlich: keine persönlichen Daten.

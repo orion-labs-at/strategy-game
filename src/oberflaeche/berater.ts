@@ -1,14 +1,15 @@
-import { BERATERIN, type Beratung, type GebaeudeTyp, type Spiel, type Uebersicht } from '../schnittstelle';
+import { BERATERIN, type Beratung, type Entscheidung, type GebaeudeTyp, type Spiel, type Uebersicht } from '../schnittstelle';
 import { alle, druckwaechter, echte, el } from './dom';
 import { liesZettel, schreibZettel } from './einstellungen';
 import type { Leitstand } from './leitstand';
 import { beraterinbild } from './portraet';
+import { zeichen } from './zeichen';
 
 const KETTE: readonly GebaeudeTyp[] = ['bauernhof', 'muehle', 'baeckerei', 'viehhof', 'schlachthof'];
 /** Bestand am ersten Tag. Ein Schritt ist geschafft, wenn etwas dazugekommen ist, auch wenn es noch im Bau ist. */
 interface Anfang { ruinen: number; haeuser: number; kette: number; zechen: number }
 interface Merkzettel { startwert: number; anfang: Anfang; /** Erledigte Schritte und gelesene Erklärungen */ fertig: string[]; vorbei: boolean }
-interface Blick { lage: Uebersicht; spiel: Spiel; leitstand: Leitstand; anfang: Anfang; raete: Beratung[] }
+interface Blick { lage: Uebersicht; spiel: Spiel; leitstand: Leitstand; anfang: Anfang; raete: Beratung[]; fragen: Entscheidung[] }
 interface Schritt {
   nr: string; titel: string; text: (b: Blick) => string;
   /** Erst zeigen, wenn es gebraucht wird */
@@ -20,15 +21,16 @@ interface Schritt {
 const zaehle = (l: Uebersicht, ...typen: GebaeudeTyp[]): number => l.gebaeude.filter(g => typen.includes(g.typ)).length;
 const bestand = (l: Uebersicht): Anfang => ({ ruinen: zaehle(l, 'ruine'), haeuser: zaehle(l, 'wohnhaus'), kette: zaehle(l, ...KETTE), zechen: zaehle(l, 'zeche') });
 const kettenrat = (b: Blick): Beratung | undefined => b.raete.find(r => r.ziel?.art === 'bauen' && KETTE.includes(r.ziel.typ));
+const dringt = (e: Entscheidung): boolean => e.art === 'ereignis' || e.art === 'angebot';
 const kohlerat = (r: Beratung): boolean => r.ziel?.art === 'bauen' && r.ziel.typ === 'zeche' || r.ziel?.art === 'handel' && r.ziel.ware === 'kohle';
 
 /** Acht Schritte für die ersten Monate. Was gerade niemand braucht, wartet. */
 const EINFUEHRUNG: Schritt[] = [
   { nr: 'truemmer', titel: 'Räum die ersten Trümmer', text: () => 'Das kostet wenig, bringt Stein und Stahl und schafft Platz. Die Nachbarn atmen auf.', geschafft: b => zaehle(b.lage, 'ruine') < b.anfang.ruinen, hin: b => { b.leitstand.naechsteRuine(); } },
-  { nr: 'brot', titel: 'Sichere das Brot', text: b => `Aus Getreide wird Mehl, aus Mehl wird Brot. ${kettenrat(b)?.grund ?? 'Fehlt ein Glied, bleiben die Teller leer.'}`, geschafft: b => zaehle(b.lage, ...KETTE) > b.anfang.kette, hin: b => { const z = kettenrat(b)?.ziel; if (z) b.leitstand.geheZu(z); else b.leitstand.zeigeBauplatz('baeckerei'); } },
+  { nr: 'brot', titel: 'Sorg für Nahrung', text: b => `Der Hof liefert Getreide, die Mühle macht Mehl daraus, die Bäckerei Nahrung. ${kettenrat(b)?.grund ?? 'Fehlt eins davon, bleiben die Teller leer.'}`, geschafft: b => zaehle(b.lage, ...KETTE) > b.anfang.kette, hin: b => { const z = kettenrat(b)?.ziel; if (z) b.leitstand.geheZu(z); else b.leitstand.zeigeBauplatz('baeckerei'); } },
   { nr: 'haus', titel: 'Bau ein Wohnhaus', text: b => `${Math.round(b.lage.staat.suchende)} Menschen suchen eine Wohnung. Jedes Haus bringt Arbeitskräfte, Steuern und Zustimmung.`, geschafft: b => zaehle(b.lage, 'wohnhaus') > b.anfang.haeuser, hin: b => b.leitstand.zeigeBauplatz('wohnhaus') },
   { nr: 'handel', titel: 'Lass deine Kaufleute handeln', text: () => 'Sag je Ware einmal, was du verkaufst und was du brauchst. Danach läuft es jeden Monat von selbst.', geschafft: b => b.spiel.handel().waren.some(w => w.regel), hin: b => b.leitstand.schalteHandel(true) },
-  { nr: 'stimmung', titel: 'Schau, wo es drückt', text: () => 'Die Stimmungskarte färbt jeden Bezirk. Ein Klick auf eine Stadt nennt ihr größtes Problem.', geschafft: b => b.leitstand.stimmung, hin: b => b.leitstand.zeigeStimmung() },
+  { nr: 'stimmung', titel: 'Schau, wo es drückt', text: b => b.leitstand.stimmung ? 'Rot heißt verärgert, Grün zufrieden. Klick jetzt auf eine Stadt oder ein Schild. Dort steht, was die Leute am meisten drückt.' : 'Die Stimmungskarte färbt jeden Bezirk. Ein Klick auf eine Stadt nennt ihr größtes Problem.', geschafft: b => b.leitstand.nachgefragt, hin: b => b.leitstand.schalteStimmung(true) },
   { nr: 'buero', titel: 'Komm in dein Büro', text: () => 'Hier liegen Depeschen, Haushalt, Gesetze und die Zeitung. Du regierst vom Schreibtisch aus.', geschafft: b => b.leitstand.staat.offen, hin: b => b.leitstand.schalteStaat(true, 'schreibtisch') },
   { nr: 'kohle', titel: 'Sorg für den Winter vor', text: b => b.raete.find(kohlerat)?.grund ?? 'Von November bis Februar heizen alle mit Kohle. Auch Stahlwerk und Kraftwerk brauchen sie.', dran: b => b.raete.some(kohlerat), geschafft: b => zaehle(b.lage, 'zeche') > b.anfang.zechen || b.spiel.handel().waren.some(w => w.ware === 'kohle' && w.regel?.art === 'kaufen'), hin: b => { const z = b.raete.find(kohlerat)?.ziel; if (z) b.leitstand.geheZu(z); else b.leitstand.zeigeBauplatz('zeche'); } },
   { nr: 'gesetz', titel: 'Bring dein erstes Gesetz ein', text: () => 'Du brauchst eine Mehrheit im Parlament. Vorher siehst du, wer dafür ist und wer dagegen.', dran: b => b.lage.zeit.monat >= 4, geschafft: b => !!b.spiel.politik().antrag, hin: b => b.leitstand.schalteStaat(true, 'gesetze') },
@@ -36,12 +38,15 @@ const EINFUEHRUNG: Schritt[] = [
 
 /** Neues wird einmal erklärt, wenn es zum ersten Mal auftaucht. */
 const NEU: Schritt[] = [
-  { nr: 'depesche', titel: 'Deine erste Depesche', text: () => 'Jemand braucht eine Entscheidung. Lies, was jede Antwort kostet und wen sie freut. Du hast ein paar Wochen Zeit, das Spiel läuft weiter.', dran: b => b.spiel.entscheidungen().some(e => e.art === 'ereignis' || e.art === 'angebot'), hin: b => b.leitstand.zeigeEntscheidung(b.spiel.entscheidungen().find(e => e.art === 'ereignis' || e.art === 'angebot')?.schluessel) },
-  { nr: 'ziel', titel: 'Gib dem Land ein Ziel', text: () => 'Such dir aus, was zu deiner Lage passt. Schaffst du es rechtzeitig, dankt es dir das ganze Land. Verfehlst du es, nehmen sie es dir übel.', dran: b => b.spiel.entscheidungen().some(e => e.art === 'ziel'), hin: b => b.leitstand.zeigeEntscheidung(b.spiel.entscheidungen().find(e => e.art === 'ziel')?.schluessel) },
-  { nr: 'wahlkampf', titel: 'Der Wahlkampf beginnt', text: b => `In ${b.lage.staat.wahlIn} Monaten wird gewählt, du brauchst 50 von 100. Fahr in die Bezirke, die wanken, und versprich nur, was du halten kannst.`, dran: b => b.lage.staat.wahlIn <= 6 && b.lage.staat.wahlIn > 0, hin: b => b.leitstand.schalteStaat(true, 'volk') },
-  { nr: 'streik', titel: 'Ein Streik liegt in der Luft', text: () => 'Wer streikt, liefert nicht. Hebst du dort vorher die Stimmung, fällt er aus. Ein Besuch wirkt schnell.', dran: b => b.lage.staat.unruhe === 'streikDroht' || b.lage.staat.unruhe === 'streik', hin: b => b.leitstand.schalteStaat(true, 'volk') },
+  { nr: 'depesche', titel: 'Deine erste Depesche', text: () => 'Jemand braucht eine Entscheidung. Lies, was jede Antwort kostet und wen sie freut. Du hast ein paar Wochen Zeit, das Spiel läuft weiter.', dran: b => b.fragen.some(dringt), hin: b => b.leitstand.zeigeEntscheidung(b.fragen.find(dringt)?.schluessel) },
+  { nr: 'ziel', titel: 'Gib dem Land ein Ziel', text: () => 'Such dir aus, was zu deiner Lage passt. Schaffst du es rechtzeitig, dankt es dir das ganze Land. Verfehlst du es, nehmen sie es dir übel.', dran: b => b.fragen.some(e => e.art === 'ziel'), hin: b => b.leitstand.zeigeEntscheidung(b.fragen.find(e => e.art === 'ziel')?.schluessel) },
+  { nr: 'wahlkampf', titel: 'Der Wahlkampf beginnt', text: b => `${b.lage.staat.wahlIn === 1 ? 'Nächsten Monat' : `In ${b.lage.staat.wahlIn} Monaten`} wird gewählt, du brauchst 50 von 100.${b.spiel.wahlstand() ? ` ${b.spiel.wahlstand()!.text}` : ''} Fahr in die Bezirke, die wanken, und versprich nur, was du halten kannst.`, dran: b => !b.lage.staat.frei && b.lage.staat.wahlIn <= 6 && b.lage.staat.wahlIn > 0, hin: b => b.leitstand.schalteStaat(true, 'volk') },
+  { nr: 'streik', titel: 'Ein Streik liegt in der Luft', text: () => 'Wer streikt, liefert nicht. Hebst du dort vorher die Stimmung, fällt er aus. Ein Besuch wirkt schnell.', dran: b => b.lage.staat.unruhe === 'streikDroht' || b.lage.staat.unruhe === 'streik', hin: b => b.leitstand.staat.schlageAuf('volk', { bezirk: b.spiel.politik().bezirke.find(x => x.streik)?.nr }) },
   { nr: 'winter', titel: 'Der Winter steht vor der Tür', text: () => 'Von November bis Februar braucht jede Wohnung Kohle. Reicht sie nicht, frieren die Leute, und das merken sie sich.', dran: b => [9, 10, 11].includes(b.lage.zeit.monat % 12), hin: b => { b.leitstand.warum.zeige(null); b.leitstand.warum.zeige('versorgung', document.querySelector<HTMLElement>('[data-kern="versorgung"]')); } },
 ];
+
+/** Wer die Einführung liegen lässt, bekommt trotzdem irgendwann alles zu sehen. */
+const EINFUEHRUNG_BIS = 6;
 
 /**
  * Die Staatssekretärin sagt, was jetzt am meisten bringt, und warum. Erst führt sie durch die Grundlagen, danach rät sie laufend.
@@ -65,6 +70,8 @@ export class Berater {
     const alt = liesZettel<Merkzettel | null>('einfuehrung', null), spaet = lage.zeit.monat > 0;
     return this.zettel = alt?.startwert === lage.startwert ? alt : { startwert: lage.startwert, anfang: bestand(lage), fertig: spaet ? NEU.map(x => x.nr) : [], vorbei: spaet || lage.umfang !== 'land' };
   }
+  /** Solange die ersten Schritte laufen, bleibt der Tisch leerer als sonst. */
+  get fuehrtEin(): boolean { const { lage, einstellungen } = this.leitstand; return einstellungen.berater && lage.zeit.monat < EINFUEHRUNG_BIS && !this.hole(lage).vorbei; }
   private sichere(): void { schreibZettel('einfuehrung', this.zettel); }
 
   /** Noch einmal von vorn, aus den Einstellungen */
@@ -74,22 +81,25 @@ export class Berater {
 
   private male(sofort = false): void {
     const { leitstand } = this, { lage, spiel } = leitstand;
-    this.kasten.hidden = !leitstand.einstellungen.berater;
+    // Am Wahlabend und nach dem Ende einer Amtszeit hat sie nichts mehr zu raten.
+    this.kasten.hidden = !leitstand.einstellungen.berater || leitstand.ende.offen || !!lage.ende;
     if (this.kasten.hidden || leitstand.menue.offen || !this.neu(sofort || !this.stand)) return;
-    const z = this.hole(lage), b: Blick = { lage, spiel, leitstand, anfang: z.anfang, raete: spiel.berater() };
+    const z = this.hole(lage), b: Blick = { lage, spiel, leitstand, anfang: z.anfang, raete: spiel.berater(), fragen: leitstand.offeneFragen() };
     const geschafft = z.vorbei ? [] : EINFUEHRUNG.filter(s => !z.fertig.includes(s.nr) && s.geschafft!(b));
     if (geschafft.length) { z.fertig.push(...geschafft.map(s => s.nr)); if (EINFUEHRUNG.every(s => z.fertig.includes(s.nr))) z.vorbei = true; this.sichere(); }
     if (leitstand.verdeckt) return;
     const neu = NEU.find(s => !z.fertig.includes(s.nr) && s.dran!(b)), schritt = z.vorbei ? undefined : EINFUEHRUNG.find(s => !z.fertig.includes(s.nr) && (!s.dran || s.dran(b)));
-    // In der Einführung stört nur, was wirklich brennt.
-    const raete = neu ? [] : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => r.dringend && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
-    const stand = JSON.stringify([lage.startwert, this.zu, neu?.nr, schritt && [schritt.nr, schritt.text(b), z.fertig.length], raete.map(r => [r.text, r.grund, r.fehlt])]);
+    // In der Einführung und neben einer Erklärung steht nur, was wirklich brennt.
+    const raete = neu ? b.raete.filter(r => r.dringend && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => r.dringend && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
+    const wahl = neu || schritt ? null : spiel.wahlstand();
+    const stand = JSON.stringify([lage.startwert, this.zu, neu && [neu.nr, neu.text(b)], wahl?.in, wahl?.text, schritt && [schritt.nr, schritt.text(b), z.fertig.length], raete.map(r => [r.text, r.grund, r.fehlt])]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.kasten.classList.toggle('zu-klein', this.zu);
     if (this.zu) { this.kasten.replaceChildren(el('button', { class: 'beraterknopf', title: `${BERATERIN.name} hat einen Rat für dich`, 'aria-label': 'Rat aufklappen', onclick: () => this.klappe(false) }, this.bild)); return; }
     const merk = (document.activeElement as HTMLElement | null)?.dataset?.merk;
     this.inhalt.replaceChildren(...echte([
+      wahl ? el('p', { class: `wahlstand ${wahl.fehlt ? 'fehlt' : 'reicht'}` }, zeichen('wahl', 17), el('span', {}, el('b', {}, wahl.in ? wahl.in === 1 ? 'Wahl nächsten Monat. ' : `Wahl in ${wahl.in} Monaten. ` : 'Diesen Monat ist Wahl. '), wahl.text)) : null,
       neu ? this.karte(neu.nr, 'Neu', neu.titel, neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
       !neu && schritt ? this.karte(schritt.nr, `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, schritt.titel, schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
       ...raete.map((r, i) => this.rat(r, i)),
@@ -109,10 +119,14 @@ export class Berater {
   }
 
   private rat(r: Beratung, i: number): HTMLElement {
-    const { ziel, aktion } = r, sofort = aktion && (aktion.art === 'handelsregel' || aktion.art === 'steuer') ? aktion : null;
+    const { leitstand } = this, { ziel, aktion } = r, tu = (name: string, f: () => void): [string, () => void] => [name, () => { f(); this.male(true); }];
+    // Was sich mit einem Klick erledigen lässt, ohne dass etwas zu entscheiden bliebe. Gesetze und Besuche gehören ins Büro.
+    const sofort = aktion?.art === 'handelsregel' || aktion?.art === 'steuer' ? tu('So machen', () => { leitstand.tue(aktion); })
+      : r.fehlt ? null : aktion?.art === 'raeumeStadt' ? tu('Alles räumen', () => { if (ziel?.art === 'raeumen') leitstand.zeigeFeld(ziel.feld); leitstand.tue(aktion); })
+      : ziel?.art === 'bauen' && ziel.feld >= 0 ? tu('Hier bauen', () => { leitstand.baueGleich(ziel.typ, ziel.feld); }) : null;
     return el('article', { class: r.dringend ? 'dringend' : '' }, el('strong', {}, r.dringend ? el('i', { class: 'eilt' }, 'Eilt') : null, r.text), el('p', {}, r.grund), r.fehlt ? el('p', { class: 'achtung' }, r.fehlt) : null,
       ziel || sofort ? el('div', { class: 'reihe' },
-        ziel ? el('button', { class: `taste${i || r.fehlt ? '' : ' haupt'}`, 'data-merk': `r-${i}`, onclick: () => this.leitstand.geheZu(ziel) }, 'Zeig es mir') : null,
-        sofort ? el('button', { class: 'taste', 'data-merk': `m-${i}`, onclick: () => { this.leitstand.tue(sofort); this.male(true); } }, 'So machen') : null) : null);
+        ziel ? el('button', { class: `taste${i || r.fehlt ? '' : ' haupt'}`, 'data-merk': `r-${i}`, onclick: () => leitstand.zeigeRat(r) }, 'Zeig es mir') : null,
+        sofort ? el('button', { class: 'taste', 'data-merk': `m-${i}`, onclick: sofort[1] }, sofort[0]) : null) : null);
   }
 }

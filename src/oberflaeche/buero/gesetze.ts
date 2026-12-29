@@ -62,7 +62,7 @@ export class Gesetze implements Seite {
   }
 
   private werkzeug(a: NonNullable<PolitikAnsicht['antrag']>): HTMLElement {
-    const { rede } = this.b.politik, problem = a.rede ? 'Gehalten. Die Straße macht Druck.' : rede.sperre > 0 ? `Wieder möglich ${inMonaten(rede.sperre)}.` : null;
+    const { rede } = this.b.politik, fehlt = Math.ceil(rede.kosten - this.b.leitstand.lage.staat.geld), problem = a.rede ? 'Gehalten. Die Straße macht Druck.' : rede.sperre > 0 ? `Wieder möglich ${inMonaten(rede.sperre)}.` : fehlt > 0 ? `Eine Rede kostet ${rede.kosten} Geld. Es ${fehlt === 1 ? 'fehlt' : 'fehlen'} ${fehlt}.` : null;
     return h('div', { class: 'bu-werkzeug', 'data-merk': 'werkzeug' },
       h('div', {}, h('button', { class: 'bu-taste', 'data-merk': 'rede', disabled: !!problem, onclick: () => this.b.tue({ art: 'rede' }, 'Deine Rede lief im Rundfunk. Jetzt reden alle darüber.') }, 'Rede im Rundfunk'), h('p', {}, problem ?? `Macht Druck auf alle Parteien. Kostet ${rede.kosten} Geld.`)),
       h('div', {}, h('button', { class: 'bu-taste', 'data-merk': 'zurueck', onclick: () => this.b.tue({ art: 'zurueckziehen' }, 'Der Antrag ist vom Tisch.') }, 'Antrag zurückziehen'), h('p', {}, 'Kostet dich nur Zeit.')));

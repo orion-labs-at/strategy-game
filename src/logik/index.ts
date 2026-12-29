@@ -2,15 +2,15 @@
 export * from './typen';
 export { neuePartie, fuehreAus, schritt, profilProblem, profilVon, VERSION } from './partie';
 export { alsText, ausText, type Ladeergebnis } from './spielstand';
-export { pruefeBau, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';
+export { erstattung, pruefeBau, stadtruinen, type Stadtruinen, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';
 export { bezirkslage, hausstufe, lebensstandard, raumVon, type Bezirkslage } from './bezirke';
 export { landflaeche } from './gebiet';
-export { stadtBei, STAEDTE } from './szenario';
-export { arbeitsfaehig, monatsfaktor, schritteProMonat, sekundenProMonat } from './zeit';
-export { haltungen, istErfuellt, noetig, politikTempo, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wunsch, type Haltung } from './politik';
+export { stadtBei, stadtlagen, STAEDTE, type Stadtlage } from './szenario';
+export { arbeitsfaehig, gesetzfaktor, monatsfaktor, schritteProMonat, sekundenProMonat } from './zeit';
+export { haltungen, istErfuellt, noetig, politikTempo, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
-export { dringendstes, landesanteil, neuerBezirk, streikt, ursachen, type Problem, type Ursache, type Ursachen } from './stimmung';
-export { besuchProblem, besuchswirkung, hauptgruende, umfrage, type Umfrage } from './wahl';
+export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, ursachen, type Problem, type Ursache, type Ursachen } from './stimmung';
+export { besuchProblem, besuchswirkung, ganzeProzent, hauptgruende, neuanfang, umfrage, umsturzIn, wahlstand, type Umfrage, type Wahlstand } from './wahl';
 export {
   arbeitskraefte, arbeitstempo, baukosten, besetzungsauskunft, betriebstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, umfeld, wegauskunft, wohnraum,
   type Besetzungsauskunft, type Lage, type Umfeld, type Wegauskunft,
@@ -19,14 +19,15 @@ export { spalte, zeile, feldAuf, aufKarte, abstand, umkreis, FELDER } from './fe
 export { anzahl, tempoVon } from './kennzahlen';
 export { weltform, seewege, type Weltform, type Seeweg } from './weltform';
 export { hauptstadt, istHauptstadt, projektHindernis, projektwerte, regionenVon, regionErtrag, fehltDafuer } from './regionen';
-export { strom, type Stromlage } from './strom';
+export { kraftwerke, strom, stromzustand, type Stromlage } from './strom';
 export { routen, neben, type Route } from './routen';
-export { bilanz, winterluecke } from './bilanz';
+export { bilanz } from './bilanz';
+export { reichtText, vorratslage, vorschau, winterluecke, winterNah, type Vorratslage, type Vorschau, type Zustand } from './versorgung';
 export { beziehung, bewerteVertrag, sindNachbarn, vertragProblem, vertraegeVon, vertragsfluss, weltstaaten } from './handel';
 export { einkaufspreis, preisziel, verkaufspreis } from './weltmarkt';
 export { rat, handelsrat, type Vorschlag } from './rat';
 export { landrat } from './landrat';
-export { punkte, rangliste, zielauswahl, zielFortschritt } from './rang';
+export { punkte, rangliste, zielaussicht, zielauswahl, zielFortschritt, type Zielaussicht } from './rang';
 export { bekannte, erinnerung, gunst, reifung, stadtIn, vorfalltext, wahlProblem, wahlwert } from './ereignisse';
 export { jahreswetter, lagewerte, type Jahreswetter } from './lagewerte';
 export { bestand } from './chronik';

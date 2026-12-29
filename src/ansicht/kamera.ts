@@ -1,6 +1,7 @@
 import { MathUtils, PerspectiveCamera, Plane, Ray, Vector3 } from 'three';
 
-export const ENTFERNUNG = { min: 11, max: 124, start: 27 };
+/** `max` zeigt gerade ganz Westdeutschland. Weiter weg käme nur leerer Tisch ins Bild. */
+export const ENTFERNUNG = { min: 11, max: 104, start: 27 };
 const BLICKWINKEL = 26;
 /** Fast genau nach Norden, ein wenig schräg, damit Häuser zwei Seiten zeigen */
 const NORDEN = 0.32;
@@ -125,6 +126,24 @@ export class Kamera {
   springeZu(x: number, y: number, sofort = false): void {
     this.anker = null;
     if (sofort) { this.sprung = null; this.setze(x, y); } else this.sprung = { x, y };
+  }
+
+  /** Fährt an einen Ort und zugleich auf diese Entfernung heran oder zurück. */
+  fahreZu(x: number, y: number, entfernung: number, sofort = false): void {
+    this.ziel.entfernung = MathUtils.clamp(entfernung, ENTFERNUNG.min, ENTFERNUNG.max);
+    if (sofort) this.entfernung = this.ziel.entfernung;
+    this.springeZu(x, y, sofort);
+  }
+
+  /** Dieselbe Kamera, schon am Ziel. So lässt sich vorher prüfen, was man dort sehen wird. */
+  dort(x: number, y: number, entfernung: number): Kamera {
+    const k = new Kamera(this.felder);
+    k.grund = this.grund;
+    k.drehung = k.ziel.drehung = this.ziel.drehung;
+    k.entfernung = k.ziel.entfernung = entfernung;
+    k.groesse(this.breite, this.hoehe);
+    k.setze(x, y);
+    return k;
   }
 
   private halte(): void { this.anker = null; this.sprung = null; this.ziel.entfernung = this.entfernung; }

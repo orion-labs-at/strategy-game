@@ -1,5 +1,5 @@
 import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
-import { BERATERIN, BLAETTER, datum, type Beratung, type Entscheidung, type Vergleichszeile } from '../../schnittstelle';
+import { BERATERIN, BLAETTER, datum, ganzeProzent, zitat, type Beratung, type Entscheidung, type Vergleichszeile } from '../../schnittstelle';
 import { bild, ganz, h, inMonaten, mitZeichen, nochMonate, pfeil } from './baustein';
 import type { Buero, Seite } from './blatt';
 import { draengendster } from './drang';
@@ -8,7 +8,7 @@ import { launenfeld, wandkarte } from './wandkarte';
 
 /** So viele Depeschen liegen einzeln da, der Rest steht als Zahl darunter. */
 const DEPESCHEN = 3;
-const HERKUNFT: Record<Entscheidung['art'], string> = { ereignis: 'Depesche', angebot: 'Angebot', ziel: 'Staatsziel', versprechen: 'Wahlkampf' };
+const HERKUNFT: Record<Entscheidung['art'], string> = { ereignis: 'Depesche', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf' };
 const [AMTSANTRITT] = datum(0).split(' ');
 
 /** Was sich seit dem Amtsantritt am stärksten bewegt hat. Zustimmung und Trümmer stehen immer dabei. */
@@ -23,7 +23,7 @@ export class Schreibtisch implements Seite {
   constructor(private readonly b: Buero) {}
 
   zeige(): HTMLElement {
-    const { spiel, lage } = this.b.leitstand, fragen = lage.ende ? [] : spiel.entscheidungen(), brief = spiel.leserbrief();
+    const { spiel } = this.b.leitstand, fragen = this.b.leitstand.offeneFragen(), brief = spiel.leserbrief();
     return h('div', { class: 'bu-raum' },
       h('div', { class: 'bu-wand', 'aria-hidden': 'true' }), h('div', { class: 'bu-platte', 'aria-hidden': 'true' }),
       h('div', { class: 'bu-szene' },
@@ -41,7 +41,7 @@ export class Schreibtisch implements Seite {
       wandkarte(b.leitstand, -1, offen),
       h('div', {},
         h('h3', {}, viele ? 'Stimmung im Land' : 'Stimmung im Bezirk'),
-        h('ul', {}, ...bezirke.map(x => h('li', { 'data-merk': `b-${x.nr}` }, h('button', { class: 'bu-zeile', 'data-merk': 'k', onclick: () => offen(x.nr) }, launenfeld(x.zustimmung), h('span', {}, x.name), h('b', {}, `${Math.round(x.zustimmung)} %`), pfeil(b.tendenz.wert(x.nr)))))),
+        h('ul', {}, ...bezirke.map(x => h('li', { 'data-merk': `b-${x.nr}` }, h('button', { class: 'bu-zeile', 'data-merk': 'k', onclick: () => offen(x.nr) }, launenfeld(x.zustimmung), h('span', {}, x.name), h('b', {}, `${ganzeProzent(x.zustimmung)} %`), pfeil(x.trend))))),
         h('p', { class: 'bu-drang', 'data-merk': 'drang' }, h('strong', {}, schlimm ? 'Am dringendsten' : 'Alles ruhig'), schlimm ? (schlimm.streik ? `${schlimm.name}: ${schlimm.streik.text}` : schlimm.problem!.text) : 'Aus keinem Bezirk kommt eine Klage.')));
   }
 
@@ -54,17 +54,17 @@ export class Schreibtisch implements Seite {
   }
 
   private kalender(): HTMLElement {
-    const { wahl, umfrage } = this.b.politik, [monat, jahr] = this.b.leitstand.lage.zeit.datum.split(' '), { ende } = this.b.leitstand.lage;
+    const { wahl, umfrage } = this.b.politik, [monat, jahr] = this.b.leitstand.lage.zeit.datum.split(' '), ende = wahl.frei;
     return h('button', { class: `bu-ding bu-kalender${umfrage ? ' eilig' : ''}`, 'data-merk': 'kalender', onclick: () => this.b.schlageAuf('volk') },
       h('span', { class: 'bu-jahr' }, jahr), h('strong', {}, monat),
       h('span', { class: 'bu-bis' }, ende ? 'Keine Wahlen mehr' : wahl.in <= 0 ? 'Wahltag' : h('b', {}, String(wahl.in)), !ende && wahl.in > 0 && (wahl.in === 1 ? ' Monat bis zur Wahl' : ' Monate bis zur Wahl')),
-      h('small', {}, umfrage ? 'Es ist Wahlkampf' : wahl.datum));
+      h('small', {}, ende ? 'Du regierst weiter' : umfrage ? 'Es ist Wahlkampf' : wahl.datum));
   }
 
   private staatsziel(): HTMLElement {
     const z = this.b.leitstand.spiel.ziel();
-    return h('section', { class: `bu-ding bu-ziel${z ? '' : ' bu-ohne'}`, 'aria-label': 'Staatsziel' },
-      h('h3', {}, 'Staatsziel'),
+    return h('section', { class: `bu-ding bu-ziel${z ? '' : ' bu-ohne'}`, 'aria-label': 'Ziel' },
+      h('h3', {}, 'Dein Ziel'),
       z ? h('strong', {}, z.titel) : h('p', {}, 'Der Rahmen ist noch leer. Dein nächstes Ziel kommt als Depesche.'),
       z && h('p', {}, z.text),
       z && h('div', { class: 'bu-strich', role: 'img', 'aria-label': `${ganz(z.stand)} von ${ganz(z.menge)}` }, h('u', { style: `width:${Math.min(100, z.stand / Math.max(1, z.menge) * 100)}%` })),
@@ -76,7 +76,7 @@ export class Schreibtisch implements Seite {
   private radio(): HTMLElement {
     const a = this.b.politik.zeitung.find(x => x.texte.some(t => t.blatt === 'rundfunk')), t = a?.texte.find(x => x.blatt === 'rundfunk')?.text;
     return h('button', { class: 'bu-ding bu-radio', 'data-merk': 'radio', onclick: () => this.b.schlageAuf('presse') }, radio(),
-      h('span', { class: 'bu-durchsage' }, h('b', {}, BLAETTER.rundfunk.name), t ? `„${t}“` : 'Im Radio läuft Tanzmusik. Nachrichten gibt es, sobald etwas geschieht.'));
+      h('span', { class: 'bu-durchsage' }, h('b', {}, BLAETTER.rundfunk.name), t ? zitat(t) : 'Im Radio läuft Tanzmusik. Nachrichten gibt es, sobald etwas geschieht.'));
   }
 
   private zeitung(): HTMLElement {
@@ -111,7 +111,7 @@ export class Schreibtisch implements Seite {
     const { gruppen } = this.b.politik;
     return h('section', { class: 'bu-ding bu-zettel', 'aria-label': 'Stimmung der drei Gruppen' }, reisszwecke(), h('h3', {}, 'Wer ist für mich?'),
       ...gruppen.map(g => { const [grund] = g.gruende; return h('button', { 'data-merk': g.nr, title: `${g.name} sind ${LAUNEN[laune(g.wert)]}. Klick zeigt die Gründe.`, onclick: () => this.b.schlageAuf('volk', { bezirk: -1, gruppe: g.nr }) },
-        gesicht(laune(g.wert)), h('strong', {}, g.name), h('b', {}, `${Math.round(g.wert)} %`), pfeil(this.b.tendenz.wert(-1, g.nr)), h('small', {}, grund ? `${grund[0]} ${mitZeichen(grund[1])}` : 'noch keine klare Meinung')); }));
+        gesicht(laune(g.wert)), h('strong', {}, g.name), h('b', {}, `${ganzeProzent(g.wert)} %`), pfeil(this.b.tendenz.wert(-1, g.nr)), h('small', {}, h('span', {}, grund?.[0] ?? 'noch keine klare Meinung'), grund && h('i', {}, mitZeichen(grund[1])))); }));
   }
 
   private akten(): HTMLElement {
@@ -129,15 +129,7 @@ export class Schreibtisch implements Seite {
 
   private telefon(): HTMLElement {
     const { leitstand: l } = this.b, r = l.spiel.berater()[0] as Beratung | undefined;
-    return h('button', { class: 'bu-ding bu-telefon', 'data-merk': 'telefon', disabled: !r?.ziel, title: r?.ziel ? 'Zeigen, was gemeint ist' : '', onclick: () => { if (r) this.folge(r); } },
+    return h('button', { class: 'bu-ding bu-telefon', 'data-merk': 'telefon', disabled: !r?.ziel, title: r?.ziel ? 'Zeigen, was gemeint ist' : '', onclick: () => { if (r) l.zeigeRat(r); } },
       h('span', { class: 'bu-gespraech' }, h('i', {}, l.lage.umfang === 'land' ? `Anruf: ${BERATERIN.name}` : 'Dein Berater ruft an'), h('strong', {}, r ? r.text : 'Nichts Neues'), h('span', {}, r ? r.fehlt ?? r.grund : 'Alles läuft. Beim nächsten Klingeln gibt es mehr.')), telefon());
-  }
-
-  /** Führt dorthin, wovon die Beraterin spricht. Gehandelt wird erst dort. */
-  private folge(r: Beratung): void {
-    const { leitstand: l } = this.b, a = r.aktion;
-    if (!r.ziel) return;
-    if (r.ziel.art !== 'staat') l.schalteStaat(false);
-    l.geheZu(r.ziel, a?.art === 'antrag' ? { stufe: a.stufe } : a?.art === 'steuer' ? { satz: a.satz } : {});
   }
 }

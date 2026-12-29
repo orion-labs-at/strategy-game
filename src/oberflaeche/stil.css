@@ -30,6 +30,8 @@
   /* Zeitleiste am unteren Rand */
   --leiste: 4rem;
   --rand: 10px;
+  /* Breite der Notiz links unten. Die Akte rechnet damit, um daneben Platz zu finden. */
+  --notiz: 27rem;
   color-scheme: dark;
 }
 html { font-size: 62.5%; }
@@ -47,6 +49,7 @@ button:disabled { cursor: default; }
 
 #karte { position: fixed; inset: 0; width: 100vw; height: 100vh; cursor: default; touch-action: none; outline: none; }
 #karte.baut { cursor: crosshair; }
+#karte.schild { cursor: pointer; }
 #karte.zieht { cursor: grabbing; }
 #schilder { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
 #fehler { position: fixed; inset: 0; display: grid; place-content: center; padding: 40px; font-size: 1.8rem; text-align: center; background: var(--pult); }
@@ -81,6 +84,7 @@ body.am-start #oberflaeche > * { visibility: hidden; }
 .taste.gefahr:hover { background: var(--rot-satt); color: #fff; }
 .taste.gross { display: block; width: 100%; padding: 10px 14px; font-size: 1.6rem; text-align: left; white-space: normal; }
 .taste small { display: block; font-weight: 400; font-size: 1.3rem; }
+.taste.breit { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; width: 100%; margin: 2px 0 6px; white-space: normal; text-align: left; }
 .taste.mit-bild { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; }
 .verweis { padding: 2px 0; background: none; border: 0; color: var(--gelb); font-size: 1.3rem; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .verweis:hover { color: var(--text); }
@@ -110,6 +114,7 @@ body.am-start #oberflaeche > * { visibility: hidden; }
 .folgen { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin-top: 7px; } .folgen li { padding: 2px 8px; background: var(--pult); border-radius: 4px; font-size: 1.3rem; }
 .kosten { display: flex; gap: 6px; font-size: 1.2rem; font-variant-numeric: tabular-nums; color: var(--leise); }
 .kosten span { display: inline-flex; align-items: center; gap: 1px; }
+.kosten s { margin-right: 3px; opacity: 0.7; }
 .kosten .fehlt { color: var(--rot); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .stufen { display: flex; gap: 5px; margin-top: 5px; }
 .stufe { flex: 1; min-height: 38px; padding: 4px 8px; background: var(--taste); border: 1px solid var(--taste-rand); border-radius: 5px; font-size: 1.3rem; line-height: 1.2; }
@@ -164,11 +169,11 @@ body.pausiert::after {
   content: 'Pause. Weiter mit der Leertaste'; position: fixed; top: calc(var(--kopf) + 13px); left: 50%; transform: translateX(-50%); pointer-events: none;
   background: var(--gelb); color: #241d08; padding: 5px 14px; border-radius: 4px; font-weight: 600;
 }
-body:is(.staat-offen, .welt-offen, .markt-offen, .am-start).pausiert::after, body.pausiert:has(.akte:not([hidden]))::after { display: none; }
+body:is(.staat-offen, .welt-offen, .markt-offen, .am-start).pausiert::after, body.pausiert:is(.karte-gross, :has(:is(.akte, .warum):not([hidden])))::after { display: none; }
 body.pausiert:has(.offene-fragen:not([hidden]))::after { top: calc(var(--kopf) + 50px); }
 
 /* ---------- Warum? ---------- */
-.warum { position: absolute; top: calc(var(--kopf) + 8px); z-index: 6; width: min(41rem, calc(100vw - 20px)); max-height: calc(100vh - var(--kopf) - 60px); overflow-y: auto; padding: 13px 17px 15px; }
+.warum { position: absolute; top: calc(var(--kopf) + 8px); z-index: 6; width: min(46rem, calc(100vw - 20px)); max-height: calc(100vh - var(--kopf) - var(--leiste) - 14px); overflow-y: auto; padding: 13px 17px 15px; }
 .warum h2 { padding-right: 24px; font-size: 1.95rem; line-height: 1.2; }
 .warum h2 span { display: block; font: 700 1.2rem/1.5 var(--fernschreiber); color: var(--rot); }
 .warum .stand { margin: 4px 0 9px; font-size: 1.35rem; color: var(--leise); }
@@ -177,6 +182,7 @@ body.pausiert:has(.offene-fragen:not([hidden]))::after { top: calc(var(--kopf) +
 .warum li b { font-size: 1.5rem; font-variant-numeric: tabular-nums; white-space: nowrap; } .warum .gut b { color: var(--gruen); } .warum .schlecht b { color: var(--rot); }
 .warum .strich { grid-column: 1 / -1; height: 4px; background: var(--rille); border-radius: 2px; } .warum .strich i { display: block; height: 100%; border-radius: 2px; }
 .warum .gut i { background: #6d9a4b; } .warum .schlecht i { background: #c04a33; }
+.warum .neben { padding: 3px 0; } .warum .neben b { font-size: 1.35rem; } .warum .neben .text { font-size: 1.3rem; color: var(--leise); }
 .warum .hilft { grid-column: 1 / -1; font-size: 1.3rem; color: var(--leise); }
 .warum .reihe { position: sticky; bottom: -15px; margin: 5px -17px -15px; padding: 7px 17px 15px; background: linear-gradient(transparent, #e6dcc0 9px); }
 
@@ -205,6 +211,8 @@ body.pausiert:has(.offene-fragen:not([hidden]))::after { top: calc(var(--kopf) +
 .fach.weit .karte { flex: 1 1 0; max-width: 34.5rem; grid-template: 'bild name' auto 'bild kosten' auto 'bild fuss' auto 'bild satz' 1fr / auto minmax(0, 1fr); justify-items: start; column-gap: 12px; padding: 5px 10px 5px 6px; text-align: left; }
 .fach.weit .gebaeudebild { grid-area: bild; align-self: center; width: 104px; height: 84px; margin: 0; } .fach.weit strong { font-size: 1.6rem; } .fach.weit .satz { grid-area: satz; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 1.2rem; line-height: 1.3; color: var(--leise); } .fach.weit .fuss:not(:empty) + .satz { -webkit-line-clamp: 3; } .fach.weit .fuss:empty { display: none; }
 .fach { height: 126px; } html[data-schrift='2'] .fach { height: 131px; } html[data-schrift='3'] .fach { height: 137px; }
+/* In der Stimmungskarte zählen die Bezirke. Die Reiter bleiben und führen zurück zum Bauen. */
+body.stimmung-an .fach, body.stimmung-an .bauhinweis { display: none; }
 .karte.zu-teuer .gebaeudebild { opacity: 0.45; } .karte.zu-teuer strong { color: var(--leise); }
 .bauhinweis { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: min(58rem, calc(100vw - 20px)); padding: 7px 14px 8px; font-size: 1.3rem; }
 .bauhinweis p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; } .bauhinweis strong { font: 700 1.6rem/1.3 var(--serifen); } .bauhinweis .tun { margin-top: 2px; font-weight: 600; } .bauhinweis .nein { font-weight: 600; }
@@ -233,7 +241,7 @@ body.karte-gross .lagekarte { inset: 0; right: 0; bottom: 0; border: 0; outline:
 body.karte-gross #oberflaeche > :not(.lagekarte, .kopf) { visibility: hidden; }
 
 /* ---------- Staatssekretärin ---------- */
-.berater { position: absolute; left: var(--rand); bottom: calc(var(--leiste) + 10px); width: 27rem; background: linear-gradient(#22332f, var(--pult)); border: 1px solid var(--pult-kante); border-radius: 5px; box-shadow: 0 0 0 1px var(--messing) inset, 0 6px 18px rgba(6, 14, 14, 0.4); }
+.berater { position: absolute; left: var(--rand); bottom: calc(var(--leiste) + 10px); width: var(--notiz); max-height: calc(100vh - var(--kopf) - var(--leiste) - 20px); overflow: hidden auto; scrollbar-width: thin; background: linear-gradient(#22332f, var(--pult)); border: 1px solid var(--pult-kante); border-radius: 5px; box-shadow: 0 0 0 1px var(--messing) inset, 0 6px 18px rgba(6, 14, 14, 0.4); }
 .berater header { display: flex; align-items: flex-end; gap: 10px; padding: 8px 34px 0 12px; }
 .portraet { flex: none; display: block; width: 50px; height: 61px; border: 3px solid #f3ecd8; border-bottom-width: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); transform: rotate(-2deg); }
 .berater header div { padding-bottom: 5px; line-height: 1.2; } .berater header strong { display: block; font-size: 1.45rem; } .berater header span { font-size: 1.15rem; color: var(--gelb); }
@@ -243,6 +251,7 @@ body.karte-gross #oberflaeche > :not(.lagekarte, .kopf) { visibility: hidden; }
 .notiz strong { display: block; font-size: 1.5rem; line-height: 1.25; }
 .notiz p { margin-top: 3px; font-size: 1.3rem; color: #c7d2ca; } .notiz p.achtung { color: var(--gelb); }
 .notiz .eilt { margin-right: 6px; padding: 0 6px; border: 1.5px solid var(--rot); border-radius: 3px; font: 700 1.1rem/1.4 var(--fernschreiber); color: var(--rot); vertical-align: 1px; }
+.notiz .wahlstand { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; padding: 5px 8px; border-left: 4px solid var(--messing); background: rgba(8, 16, 16, 0.35); line-height: 1.3; color: var(--text); } .wahlstand.fehlt { border-color: var(--rot); } .wahlstand.reicht { border-color: #7fae5e; } .wahlstand .zeichen { color: var(--messing); }
 .notiz .reihe { margin-top: 8px; } .notiz .schluss { margin-top: 9px; font-size: 1.2rem; color: var(--leise); }
 .berater.zu-klein { width: auto; background: none; border: 0; box-shadow: none; } .beraterknopf { display: block; background: none; border: 0; } .beraterknopf:hover .portraet { transform: rotate(0); }
 
@@ -256,6 +265,7 @@ body.karte-gross #oberflaeche > :not(.lagekarte, .kopf) { visibility: hidden; }
 .depeschen time { display: block; font-size: 1.1rem; font-weight: 400; }
 .depeschen .gut button { border-color: #5d8a45; }
 .depeschen .warnung button { border-color: var(--rot-satt); }
+.depeschen .hilfe b { display: block; margin-top: 3px; text-decoration: underline; text-underline-offset: 3px; } .depeschen .hilfe small { font-size: 1.15rem; font-weight: 400; }
 .depeschen .neu button { animation: tickern 260ms steps(9) both; }
 @keyframes tickern { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
@@ -269,6 +279,8 @@ body.karte-gross #oberflaeche > :not(.lagekarte, .kopf) { visibility: hidden; }
 .blattkopf.schicht { background: #f4d9c9; } .blattkopf.schicht strong { font: 900 2.1rem/1.08 Impact, 'Arial Narrow', Arial, sans-serif; color: #a3231a; }
 .blattkopf.feld { background: #e6e8ce; } .blattkopf.boerse { background: #f3dfcf; } .blattkopf.rundfunk { background: #e9e4d6; } .blattkopf.rundfunk strong { font: 700 1.5rem/1.3 var(--fernschreiber); }
 .spalten-grau { display: block; height: 21px; background: repeating-linear-gradient(rgba(43, 42, 36, 0.34) 0 1.5px, transparent 1.5px 5px); clip-path: polygon(0 0, 48% 0, 48% 100%, 0 100%, 0 0, 52% 0, 52% 72%, 100% 72%, 100% 0, 52% 0); }
+/* Über der Lagekarte, damit ein Klick auf sie nicht die Zeitung trifft. Steht dort schon eine Auskunft, bleibt das Blatt unten. */
+@media (min-width: 1260px) { body:not(.auskunft-offen) .titelblatt { bottom: calc(var(--leiste) + 162px); } }
 .titelblatt .zu { color: var(--tinte-leise); right: 4px; top: 3px; } .titelblatt .zu:hover { color: #000; }
 
 /* ---------- Text am Mauszeiger ---------- */
@@ -289,12 +301,13 @@ body.karte-gross #oberflaeche > :not(.lagekarte, .kopf) { visibility: hidden; }
 .auskunft dt { color: var(--leise); } .auskunft dd { font-variant-numeric: tabular-nums; }
 .vorrat { display: flex; flex-wrap: wrap; gap: 2px 10px; } .vorrat span { display: inline-flex; align-items: center; gap: 3px; white-space: pre; }
 .auskunft p.nein { font-size: 1.3rem; margin: 6px 0; } .auskunft p.nein:empty { margin: 0; }
-.auskunft .gefahr { margin-top: 4px; }
+.abriss { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 9px; } .abriss small { flex: 1; min-width: 10rem; font-size: 1.2rem; line-height: 1.25; color: var(--leise); }
+.fortschritt { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 9px; margin-top: 10px; font-size: 1.3rem; } .fortschritt strong { font-size: 1.45rem; } .fortschritt span { color: var(--leise); } .fortschritt .messer { grid-column: 1 / -1; }
 .mangel { display: flex; align-items: center; gap: 11px; margin: 10px 0 4px; padding: 8px 10px; border: 1.5px solid var(--rot); border-radius: 3px; } .mangel > div { flex: 1; line-height: 1.25; } .mangel strong { color: var(--rot); } .mangel p { font-size: 1.25rem; }
 .stufenleiter { display: flex; gap: 4px; margin: 11px 0 7px; list-style: none; } .stufenleiter li { flex: 1; padding-top: 5px; border-top: 4px solid var(--rille); font-size: 1.15rem; line-height: 1.2; color: var(--leise); }
 .stufenleiter i { display: inline-block; margin-right: 4px; font: 700 1.2rem/1 var(--fernschreiber); } .stufenleiter .da { border-color: #8fae72; } .stufenleiter .hier { border-color: var(--tinte-gruen); color: var(--text); font-weight: 700; }
 .aufstieg { display: flex; align-items: center; gap: 8px; font-size: 1.35rem; font-weight: 600; } .wohnstufe .leise { font-size: 1.3rem; }
-.stadtlage .anteil { display: flex; align-items: center; gap: 7px; margin-top: 11px; } .stadtlage .anteil b { font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; } .stadtlage .anteil span { font-size: 1.3rem; color: var(--leise); }
+.stadtlage .anteil { display: flex; align-items: center; gap: 7px; margin-top: 11px; } .stadtlage .anteil b { font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; } .stadtlage .anteil small { margin-left: auto; font-size: 1.2rem; color: var(--leise); white-space: nowrap; } .stadtlage .anteil span { font-size: 1.3rem; color: var(--leise); }
 .problem { margin: 8px 0 10px; font-size: 1.3rem; } .problem strong { display: block; font-size: 1.4rem; color: var(--rot); } .problem.ruhig strong { color: var(--gruen); }
 .tausch { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; margin: 9px 0 10px; font-weight: 600; } .menge { display: inline-flex; align-items: center; gap: 5px; }
 .mensch { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 11px; align-items: center; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--linie); font-size: 1.3rem; line-height: 1.3; }
@@ -310,12 +323,13 @@ body:is(.staat-offen, .welt-offen, .markt-offen) :is(.depeschen, .berater, .lage
 .handelskopf { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin: 2px 0 7px; } .handelskopf h2 { font-size: 2.1rem; line-height: 1.2; } .handelskopf .taste { flex: none; } .handelskopf p { font-size: 1.3rem; }
 .warentafel { width: 100%; border-collapse: collapse; font-size: 1.35rem; font-variant-numeric: tabular-nums; } .weltfenster .warentafel { margin-bottom: 26px; }
 .warentafel thead th { padding: 0 12px 4px 0; text-align: left; color: var(--leise); font: 700 1.2rem/1.2 var(--fernschreiber); }
-.warentafel tbody :is(td, th) { padding: 4px 12px 4px 0; border-top: 1px solid var(--linie); text-align: left; vertical-align: middle; }
+.warentafel tbody tr { height: 4rem; }
+.warentafel tbody :is(td, th) { padding: 2px 12px 2px 0; border-top: 1px solid var(--linie); text-align: left; vertical-align: middle; }
 .warentafel tbody th { font-size: 1.5rem; white-space: nowrap; } .warentafel tbody th .warenbild { margin-right: 9px; vertical-align: middle; }
 .warentafel td small { display: block; font-size: 1.2rem; line-height: 1.2; } .warentafel td b { font-size: 1.5rem; } .warentafel .gemeint { background: rgba(230, 185, 58, 0.28); }
 .warentafel .preis { white-space: nowrap; } .warentafel .preiskurve + small { max-width: 11rem; } .warentafel .preis small { display: inline-block; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; vertical-align: -3px; } .tendenz { display: inline-block; width: 1.6rem; margin-left: 4px; font-size: 1.1rem; } .preiskurve { width: 64px; height: 18px; margin-left: 4px; vertical-align: -4px; overflow: visible; } .preiskurve polyline { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; } .preiskurve .ueblich { stroke: currentColor; stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.5; }
-.warentafel .regel { white-space: nowrap; } .warentafel .regel > * { display: inline-flex; vertical-align: middle; } .warentafel .regel .einstellung, .warentafel .regel > .verweis { margin: 0 0 0 12px; } .warentafel .stufen { gap: 0; margin: 0; } .warentafel .stufe { min-height: 28px; border-radius: 0; margin-left: -1px; } .warentafel .stufe:first-child { border-radius: 5px 0 0 5px; } .warentafel .stufe:last-child { border-radius: 0 5px 5px 0; }
-.warentafel .einstellung .rund { min-width: 24px; min-height: 24px; border-bottom-width: 2px; } .warentafel .einstellung b { font-size: 1.35rem; } .warentafel .regel > .verweis { white-space: nowrap; }
+.warentafel .regel { white-space: nowrap; } .warentafel .regel > * { display: inline-flex; vertical-align: middle; } .warentafel .regel .einstellung { margin: 0 0 0 12px; } .warentafel .zuletzt { min-width: 15rem; font-size: 1.25rem; line-height: 1.25; } .warentafel .zuletzt > * { display: block; } .warentafel .zuletzt .verweis { padding: 0; font-size: 1.25rem; line-height: 1.25; } .warentafel .stufen { gap: 0; margin: 0; } .warentafel .stufe { min-height: 28px; border-radius: 0; margin-left: -1px; } .warentafel .stufe:first-child { border-radius: 5px 0 0 5px; } .warentafel .stufe:last-child { border-radius: 0 5px 5px 0; }
+.warentafel .einstellung .rund { min-width: 24px; min-height: 24px; border-bottom-width: 2px; } .warentafel .einstellung b { font-size: 1.35rem; }
 
 /* ---------- Menü ---------- */
 .menue { margin: auto; width: min(820px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 1px solid var(--pult-kante); border-radius: 6px; background: linear-gradient(#22332f, var(--pult) 30%); color: var(--text); overflow-y: auto; box-shadow: 0 0 0 1px var(--messing) inset, 0 20px 60px rgba(4, 10, 10, 0.6); }
@@ -348,42 +362,58 @@ body:is(.staat-offen, .welt-offen, .markt-offen) :is(.depeschen, .berater, .lage
 .menue.start .hinweis { margin: 0; } .menue.start .hinweis:empty { display: none; } .menue.start .tasten { columns: 1; } .menue.start .schalter { flex-wrap: wrap; gap: 8px 20px; } .menue.start .mit-zurueck { margin-bottom: 4px; }
 
 /* ---------- Wahlabend und Ende der Amtszeit ---------- */
-.abend { width: min(960px, calc(100vw - 32px)); }
+.abend { width: min(1160px, calc(100vw - 32px)); max-height: calc(100vh - 20px); } .abend .inhalt { padding-bottom: 0; }
+/* Bis zur letzten Stimme bleibt alles dahinter dunkel. Sonst stünde das Ergebnis schon in der Kopfleiste. */
+.abend::backdrop { background: linear-gradient(#0f1a19, #1c2b2a); }
 .abend header { margin-bottom: 14px; } .abend .unterzeile { margin-bottom: 0; } .abend .inhalt > p { margin-bottom: 12px; font-size: 1.5rem; }
-.wahlspalten { min-height: 50rem; align-items: start; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 34px; }
-.wahlkarte { width: 312px; height: 419px; }
+.wahlspalten { min-height: 50rem; align-items: start; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 30px; } .wahlspalten.fertig { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.05fr); } .wahlspalten.ohne-karte { min-height: 0; grid-template-columns: 1fr 1fr; }
+.wahlkarte { display: block; width: 280px; height: 376px; }
+/* Die Knöpfe bleiben am unteren Rand stehen, auch wenn darüber gerollt wird. */
+.abend .fuss { position: sticky; bottom: 0; margin: 10px -26px 0; padding: 10px 26px 14px; background: var(--pult); border-top: 1px solid var(--linie); } .abend .fuss:empty { visibility: hidden; }
 .gesamtstand { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 14px; } .grosse-zahl { font: 700 4.6rem/1 var(--serifen); font-variant-numeric: tabular-nums; } .gesamtstand strong { font-size: 1.6rem; } .auszaehlung { color: var(--leise); font-size: 1.3rem; }
 .messer.dick { grid-column: 1 / -1; height: 13px; margin: 10px 0 12px; } .messer.dick i, .auszaehlen .messer i { transition: width 600ms cubic-bezier(0.2, 0.8, 0.3, 1); }
 .auszaehlen { list-style: none; margin-bottom: 8px; } .auszaehlen li { display: grid; grid-template-columns: 11.5rem 1fr 5.8rem; align-items: center; gap: 12px; padding: 3px 0; border-top: 1px solid var(--linie); } .auszaehlen li b { text-align: right; font-variant-numeric: tabular-nums; } .auszaehlen .offen { color: var(--leise); } .auszaehlen .messer { margin: 0; }
-.schluss { font-size: 1.4rem; } .schluss > p, .schluss > div, .schluss > ul, .schluss > dl { margin-top: 9px; }
+.schluss { font-size: 1.4rem; } .schluss > :not(:first-child) { margin-top: 10px; } .wahlspalten > .schluss > :first-child { margin-top: 0; } .schluss h2 { margin-bottom: 3px; } .schluss p:empty { display: none; }
 .stempel { display: inline-block; padding: 2px 14px; border: 3px solid var(--gruen); border-radius: 4px; color: var(--gruen); font: 700 2.3rem/1.35 var(--fernschreiber); transform: rotate(-3deg); animation: stempeln 260ms cubic-bezier(0.3, 0, 0.6, 1) both; } .stempel.verloren { border-color: var(--rot); color: var(--rot); }
 @keyframes stempeln { from { opacity: 0; transform: rotate(-3deg) scale(2.2); } }
-.gruendepaar { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .gruendepaar h2 { margin-bottom: 2px; } .gruendepaar ul { list-style: none; } .gruendepaar li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-top: 1px solid var(--linie); font-size: 1.3rem; } .gruendepaar b { white-space: nowrap; }
-.damals { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 22px; justify-content: start; } .damals dt { font-size: 1.2rem; color: var(--leise); } .damals dd { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.rechnung { list-style: none; } .rechnung li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-top: 1px solid var(--linie); font-size: 1.3rem; } .rechnung b { white-space: nowrap; font-variant-numeric: tabular-nums; } .rechnung .neben span { color: var(--leise); } .rechnung .summe { border-top-color: var(--messing); font-size: 1.4rem; font-weight: 700; }
+.damals { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 22px; justify-content: start; margin-top: 12px; } .damals dt { font-size: 1.2rem; color: var(--leise); } .damals dd { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .schuld { list-style: none; } .schuld li { display: grid; grid-template-columns: minmax(0, 1.3fr) 1fr 4.5rem; align-items: center; gap: 12px; padding: 4px 0; border-top: 1px solid var(--linie); } .schuld b { text-align: right; }
-.abend .reihe { margin-top: 14px; }
+.lehre { padding: 8px 12px; border-left: 4px solid var(--messing); background: rgba(8, 16, 16, 0.35); font-size: 1.45rem; line-height: 1.4; }
+.verlauf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; } .wahlkurve { display: block; width: 100%; height: 84px; background: rgba(8, 16, 16, 0.35); } .wahlkurve polyline { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; } .wahlkurve .haelfte { stroke: var(--messing); stroke-width: 1.2; stroke-dasharray: 4 4; } .wahlkurve circle { stroke: var(--pult); stroke-width: 1.5; } .wahlkurve .ja { fill: #93c573; } .wahlkurve .nein { fill: #ff8163; }
+.verlauf ol { list-style: none; } .verlauf li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; border-top: 1px solid var(--linie); font-size: 1.3rem; } .verlauf time { color: var(--gelb); } .verlauf b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- Bildschirmgrößen ---------- */
 /* Auf kleinen Bildschirmen wächst nur die Schrift, nicht der Kasten. Sonst stoßen die drei unteren Kästen aneinander. */
 @media (max-width: 1599px) {
-  .bau { width: min(700px, 100vw); } .berater, .depeschen, .titelblatt { width: 270px; }
+  :root { --notiz: 270px; }
+  /* Die kleine Zeile läuft unter dem Zeichen durch, sonst fehlt ihr das Ende. */
+  .kernwert { grid-template: 'bild name' auto 'bild wert' auto 'klein klein' auto / auto minmax(0, 1fr); }
+  .bau { width: min(700px, 100vw); } .depeschen, .titelblatt { width: 270px; }
   html[data-schrift='3'] :is(.register .zeichen, .kernwert .bild, .staat .fahne), html[data-schrift='2'] .register .zeichen { display: none; }
-  html:is([data-schrift='2'], [data-schrift='3']) .register button { padding: 0 5px; }
+  html:is([data-schrift='2'], [data-schrift='3']) .register button { padding: 0 5px; } html[data-schrift='3'] .ware { padding: 0 2px; gap: 3px; }
   html:is([data-schrift='2'], [data-schrift='3']) :is(.preiskurve, .warentafel .preis small) { display: none; }
 }
+/* Hier passt die Auskunft nur schmaler neben das Baumenü. Sonst läge sie auf dem letzten Reiter. */
+@media (min-width: 1260px) and (max-width: 1339px) { .auskunft { width: calc(50vw - 362px); } .mangel { flex-wrap: wrap; row-gap: 5px; } .mangel > div { flex-basis: 60%; } .mangel > .taste { margin-left: 45px; } }
 /* Unter 1280 Punkten reicht die Breite nicht für drei Kästen nebeneinander. Links und rechts rücken dann über das Baumenü. */
 @media (max-width: 1259px) {
   .berater, .lagekarte, .titelblatt { bottom: calc(var(--leiste) + 176px); }
-  .berater, .depeschen, .titelblatt { width: 250px; } .notiz article ~ article { display: none; }
+  :root { --notiz: 250px; } .depeschen, .titelblatt { width: 250px; } .notiz article ~ article { display: none; }
   .auskunft { max-height: calc(100vh - var(--kopf) - var(--leiste) - 192px); }
-  .staat .fahne, .kernwert .bild { display: none; } .ware { padding: 0 3px; gap: 3px; } .ware small { display: none; } .ebenen .taste span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .preiskurve, .warentafel .preis small { display: none; } .warentafel .regel .einstellung, .warentafel .regel > .verweis { margin-left: 6px; }
+  .staat .fahne, .kernwert .bild, .bueroknopf .zeichen, html[data-schrift='3'] .kernwert small { display: none; } .kernwert { column-gap: 0; padding-inline: 5px; } .kernwert small { font-size: 1.05rem; letter-spacing: -0.02em; } .kopf .bueroknopf { padding-inline: 9px; } .tempo .taste { padding-inline: 5px; } .ware { padding: 0 3px; gap: 3px; } .ware small { display: none; } .ebenen .taste span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .preiskurve, .warentafel .preis small { display: none; } .warentafel .regel .einstellung { margin-left: 6px; }
   body:is(.auskunft-offen) .lagekarte, body.auskunft-offen .titelblatt { visibility: hidden; }
+  .berater { max-height: calc(100vh - var(--kopf) - var(--leiste) - 186px); }
+  html[data-schrift='3'] .kopf .zeile:not(.zweite) > .taste:last-child > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* Noch schmaler bekommen die fünf Werte eine eigene Zeile. */
+@media (max-width: 939px) { .kopf .zeile:not(.zweite) { flex-wrap: wrap; row-gap: 4px; } .ampel { order: 9; flex-basis: 100%; } .staat { margin-right: auto; } .kernwert { max-width: none; } }
 @media (max-height: 800px) {
   .depeschen > :nth-last-child(n + 3) { display: none; }
+  .warum { padding-top: 9px; } .warum h2 span { display: inline; margin-right: 8px; } .warum .stand { margin: 1px 0 5px; } .warum li { padding: 4px 0; } .warum .neben { padding: 1px 0; }
   .auskunft { max-height: calc(100vh - var(--kopf) - var(--leiste) - 22px); } body.auskunft-offen :is(.lagekarte, .titelblatt) { visibility: hidden; }
-  .menue .inhalt { padding: 18px 26px 20px; } .menue h1 { font-size: 3rem; } .abend header { margin-bottom: 8px; } .wahlkarte { width: 280px; height: 376px; }
+  .menue .inhalt { padding: 18px 26px 20px; } .menue h1 { font-size: 3rem; } .abend header { margin-bottom: 8px; } .abend .inhalt { padding-bottom: 0; } .wahlkarte { width: 238px; height: 320px; }
 }
 @media (max-height: 800px) and (max-width: 1259px) { .auskunft { max-height: calc(100vh - var(--kopf) - var(--leiste) - 192px); } }
 @media (prefers-reduced-motion: reduce) { .depeschen .neu button, .titelblatt, .stempel { animation: none; } .titelblatt { transform: rotate(-1.2deg); } .stempel { transform: rotate(-3deg); } .messer.dick i, .auszaehlen .messer i { transition: none; } }

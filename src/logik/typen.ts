@@ -126,6 +126,8 @@ export interface Bezirk {
   gruende: Record<Gruppe, Grund[]>;
   /** Schnitt der Gruppen nach ihren Anteilen */
   zustimmung: number;
+  /** Dieselbe Zahl vor dem letzten Monatswechsel */
+  vormonat: number;
   /** Eindruck neuer Häuser und geräumter Trümmer. Verblasst von Monat zu Monat. */
   aufbau: number;
   /** Einmalige Anlässe, die noch nachwirken: Besuche, Steuern, Entscheidungen */
@@ -137,7 +139,7 @@ export interface Bezirk {
   /** Ab diesem Monat lohnt sich hier wieder ein Besuch. */
   besuchAb: number;
 }
-export interface Nachhall { text: string; wert: Partial<Record<Gruppe, number>> }
+export interface Nachhall { text: string; wert: Partial<Record<Gruppe, number>>; /** Deine Antwort auf ein Ereignis. Daran erinnern sich die Leute länger als an einen Besuch. */ antwort?: true }
 
 /** Was ein Bot vorhat und warum. Steht so auch im Dossier. */
 export interface Plan { text: string; grund: string; seit: number }
@@ -162,8 +164,10 @@ export interface Staat {
   hunger: number;
   /** 0 = alle Wohnungen warm, 1 = niemand kann heizen */
   kaelte: number;
+  /** Was das Volk im laufenden Monat schon gegessen und verheizt hat. Nur in `land`, dort leeren sich die Lager Tag für Tag. */
+  schon: { nahrung: number; kohle: number };
   /** Monat der letzten Warnung vor leeren Lagern, damit sie sich nicht ständig wiederholt */
-  gewarnt: Partial<Record<Ware, number>>;
+  gewarnt: Partial<Record<Ware | 'geld', number>>;
   /** Zu- und Abgänge im laufenden Monat */
   buch: Buch;
   /** Abgeschlossener letzter Monat, für die Anzeige */
@@ -177,6 +181,8 @@ export interface Staat {
   /** null: Die Heimatregion steht Haus für Haus auf der Karte. */
   kern: Kern | null;
   regeln: Partial<Record<Ware, Handelsregel>>;
+  /** Monat, in dem du zuletzt zwischen Kaufen, Verkaufen und Nichtstun gewechselt hast. So lange hält die Beraterin still. */
+  regelSeit: Partial<Record<Ware, number>>;
   ansehen: number;
   /** Geglättete Wirtschaftskraft und ihr Verlauf je Monat */
   kraft: number;
@@ -215,7 +221,7 @@ export interface Staat {
   /** Ab diesem Monat schlägt der Bot dem Spieler wieder einen Vertrag vor */
   angebotAb: number;
   /** Letzte Nothilfe je Art: wann, wie viel und wann zuletzt gemeldet */
-  hilfe: Partial<Record<Hilfsart, { monat: number; menge: number; gemeldet: number }>>;
+  hilfe: Partial<Record<Hilfsart, { monat: number; menge: number; gemeldet: number; /** Monate in Folge */ folge: number }>>;
 }
 
 /** Ein Ereignis an einem Ort. `bezirk` -1 = das ganze Land, `ort` steht beim Absender, `weil` nennt die stärksten Gründe. */
@@ -226,7 +232,7 @@ export interface Erlebnis { art: Ereignisart; wahl: number; monat: number }
 export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung'; bezirk: number; wichtig: boolean }
 
 /** Zahlen eines Tages, damit sich Januar 1950 mit heute vergleichen lässt */
-export interface Bestand { monat: number; truemmer: number; /** Wohnhäuser je Stufe */ wohnungen: number[]; einwohner: number; suchende: number; nahrung: number; kohle: number; gueter: number; strom: number; zustimmung: number }
+export interface Bestand { monat: number; truemmer: number; /** Trümmerfelder je Stadt, wie in STAEDTE sortiert. Leer in `europa` */ ruinen: number[]; /** Wohnhäuser je Stufe */ wohnungen: number[]; einwohner: number; suchende: number; nahrung: number; kohle: number; gueter: number; strom: number; zustimmung: number }
 
 /** [Ursache, Wirkung auf den Zielwert] */
 export type Grund = [string, number];
@@ -241,6 +247,8 @@ export interface Politik {
   /** Versorgung mit Gütern, 0 bis 1 */
   gueter: number;
   gesetze: Record<Gesetz, number>;
+  /** Anteil der Kosten aller Gesetze, den die Kasse zuletzt bezahlen konnte, 0 bis 1. Was nicht bezahlt wird, wirkt nicht. */
+  bezahlt: number;
   /** Geltende Stufe davor und Monat der Änderung, damit die Wirkung langsam anläuft */
   wechsel: Partial<Record<Gesetz, { von: number; seit: number }>>;
   /** Monat, bis zu dem ein Gesetz nicht erneut verhandelt wird */
@@ -270,7 +278,13 @@ export interface Politik {
 }
 
 /** `anteil` und `bezirke` in Prozent der Stimmen für die Regierung */
-export interface Wahlergebnis { monat: number; anteil: number; bezirke: number[]; gewonnen: boolean }
+export interface Wahlergebnis {
+  monat: number; anteil: number; bezirke: number[]; gewonnen: boolean;
+  /** Woraus sich der Anteil zusammensetzt. Grundwert, alle Gründe, `unterwegs` und `tag` ergeben zusammen genau `anteil`. */
+  rechnung: { grundwert: number; gruende: Grund[]; /** Was sich noch nicht herumgesprochen hat oder noch nachwirkt */ unterwegs: number; /** Zufall am Wahltag */ tag: number };
+  /** Was dagegen hilft, wo es am meisten gekostet hat. null, wenn nichts gekostet hat */
+  lehre: string | null;
+}
 
 export interface Antrag {
   gesetz: Gesetz;
@@ -306,6 +320,8 @@ export interface Buch {
   handel: number;
   einfuhr: Record<Ware, number>;
   ausfuhr: Record<Ware, number>;
+  /** Teil von `zu`, den niemand hergestellt hat: Spenden, Nothilfe und Waren aus Entscheidungen */
+  fremd: Record<Ware, number>;
 }
 
 export interface Gebaeude {
@@ -329,6 +345,8 @@ export interface Gebaeude {
   traeger: number;
   /** Eigener Name, etwa der einer Stadt */
   name?: string;
+  /** Was beim Bau bezahlt wurde. Fehlt bei allem, was am ersten Tag schon stand. */
+  bezahlt?: { geld: number; kosten: Mengen };
   /** Nur Wohnhäuser: Stufe 1 bis 3, siehe WOHNEN */
   stufe?: number;
   /** Nur Wohnhäuser: Über 0 gute Monate in Folge, unter 0 schlechte */
@@ -383,6 +401,8 @@ export interface Meldung {
 export type Aktion =
   | { art: 'bauen'; typ: GebaeudeTyp; feld: number }
   | { art: 'abreissen'; gebaeude: number }
+  /** Räumt alle Trümmer der Stadt, zu der dieses Trümmerfeld gehört, soweit das Geld reicht */
+  | { art: 'raeumeStadt'; gebaeude: number }
   | { art: 'antrag'; gesetz: Gesetz; stufe: number }
   | { art: 'zurueckziehen' }
   /** Verspricht einer Partei für ihr Ja ein Gesetz, das sie will */

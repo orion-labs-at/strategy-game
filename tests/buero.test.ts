@@ -1,11 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { inMonaten, mitZeichen, nochMonate, zehntel } from '../src/oberflaeche/buero/baustein';
+import { kettensatz } from '../src/oberflaeche/ketten';
+import { istFrau } from '../src/oberflaeche/portraet';
+import { freierEigener, hebeAuf, platzzustand, PLAETZE, rettung, speichere, type Ablage } from '../src/oberflaeche/speicher';
+import { akteZu } from '../src/oberflaeche/zeitleiste';
 import { draengendster } from '../src/oberflaeche/buero/drang';
 import { vorschau } from '../src/oberflaeche/buero/folgen';
 import { auffaellig } from '../src/oberflaeche/buero/schreibtisch';
 import { Tendenz, type Bezirksstand } from '../src/oberflaeche/buero/tendenz';
-import { neuesSpiel } from '../src/schnittstelle';
+import { neuesSpiel, type Entscheidung, type GebaeudeTyp, type Termin } from '../src/schnittstelle';
+import { BERUFE } from '../src/werte/buerger';
 
 const GRUPPEN = ['Arbeiter', 'Bauern', 'Unternehmer'];
 const gut = (text: string): { text: string; gut: boolean } => ({ text, gut: true }), schlecht = (text: string): { text: string; gut: boolean } => ({ text, gut: false });
@@ -108,4 +113,85 @@ describe('Texte im Büro', () => {
   const dateien = ['src/oberflaeche/staatsbuero.ts', 'src/oberflaeche/entscheidungskarte.ts', ...readdirSync('src/oberflaeche/buero').map(d => `src/oberflaeche/buero/${d}`)];
   it('kommen ohne Gedankenstriche aus', () => { for (const d of dateien) expect(readFileSync(d, 'utf8'), d).not.toMatch(/[–—]/); });
   it('Das Büro liest das Spiel nur über die Schnittstelle', () => { for (const d of dateien) expect(readFileSync(d, 'utf8'), d).not.toMatch(/from '(\.\.\/)+(logik|werte)/); });
+});
+
+describe('Anzeigen passen zum Spiel', () => {
+  it('Der Preis im Baumenü ist der Preis, der bezahlt wird, auch mit dem Gesetz zum Wohnungsbau', () => {
+    const spiel = neuesSpiel(7), preis = (): { geld: number; sonst: unknown } => spiel.bauangebot().find(b => b.typ === 'wohnhaus')!;
+    expect(preis().sonst).toBeNull();
+    const vorher = preis().geld;
+    for (let i = 0; i < 24 * 4 * 14 && preis().geld === vorher; i++) {
+      const p = spiel.politik();
+      if (!p.antrag) spiel.befehl({ art: 'antrag', gesetz: 'wohnungsbau', stufe: 1 });
+      else if (p.antrag.ja < p.antrag.noetig) { spiel.befehl({ art: 'rede' }); for (const x of p.parteien) spiel.befehl({ art: 'zusage', partei: x.nr }); }
+      spiel.vergehe(0.25);
+    }
+    const jetzt = spiel.bauangebot().find(b => b.typ === 'wohnhaus')!;
+    expect(jetzt.geld).toBeLessThan(vorher);
+    expect(jetzt.sonst?.geld).toBe(vorher);
+    const kasse = spiel.lage().staat.geld;
+    expect(spiel.befehl({ art: 'bauen', typ: 'wohnhaus', feld: spiel.bestesFeld('wohnhaus') })).toEqual({ ok: true });
+    expect(kasse - spiel.lage().staat.geld).toBeCloseTo(jetzt.geld);
+  });
+
+  it('Bedenkzeit in der Zeitleiste öffnet die passende Akte, auch wenn ein Vertrag daneben liegt', () => {
+    const e = (art: Entscheidung['art'], schluessel: string, titel: string, frist: number): Entscheidung => ({ art, schluessel, titel, in: frist }) as Entscheidung;
+    const t = (titel: string, frist: number): Termin => ({ art: 'bedenkzeit', titel, in: frist }) as Termin;
+    const fragen = [e('ereignis', 'denkmal', 'Ein Denkmal', 2), e('angebot', 'kohle', 'Polen schlägt einen Vertrag vor', 2), e('ereignis', 'messe', 'Messe in Hannover', 1)];
+    expect(akteZu(t('Bedenkzeit: Vertrag über Kohle', 2), fragen)).toBe('kohle');
+    expect(akteZu(t('Bedenkzeit: Ein Denkmal', 2), fragen)).toBe('denkmal');
+    expect(akteZu(t('Bedenkzeit: Messe in Hannover', 1), fragen)).toBe('messe');
+    expect(akteZu(t('Bedenkzeit: Messe in Hannover', 5), fragen)).toBeUndefined();
+  });
+
+  it('Passbilder passen zum Beruf', () => {
+    for (const gruppe of Object.values(BERUFE)) for (const paare of Object.values(gruppe)) for (const [frau, mann] of paare) {
+      expect(istFrau(frau), frau).toBe(true);
+      expect(istFrau(mann), mann).toBe(false);
+    }
+  });
+
+  it('Ketten sprechen von Nahrung wie der Rest des Spiels', () => {
+    for (const typ of ['bauernhof', 'muehle', 'baeckerei', 'schlachthof'] as GebaeudeTyp[]) expect(kettensatz(typ)).not.toMatch(/Brot/);
+  });
+});
+
+describe('Spielstände', () => {
+  const ablage = (): Ablage & { inhalt: Map<string, string> } => { const inhalt = new Map<string, string>(); return { inhalt, getItem: n => inhalt.get(n) ?? null, setItem: (n, w) => void inhalt.set(n, w) }; };
+  const auto = 'eiserne-jahre:stand:auto';
+
+  it('sagen, ob sie leer, lesbar, veraltet oder beschädigt sind', () => {
+    const a = ablage();
+    expect(PLAETZE.map(p => platzzustand(p, a))).toEqual(PLAETZE.map(() => 'leer'));
+    speichere('auto', neuesSpiel(5), a);
+    expect(platzzustand('auto', a)).toBe('gut');
+    const roh = a.inhalt.get(auto)!;
+    a.inhalt.set(auto, roh.replace(/(version\\":)\d+/, '$11'));
+    expect(platzzustand('auto', a)).toBe('alt');
+    a.inhalt.set(auto, roh.slice(0, 500));
+    expect(platzzustand('auto', a)).toBe('kaputt');
+  });
+
+  it('führen nach einer Niederlage vor die Wahl zurück, aber nie in eine andere Partie', () => {
+    const a = ablage(), spiel = neuesSpiel(5);
+    speichere('auto', spiel, a);
+    for (let i = 0; i < 24 * 4 * 2; i++) spiel.vergehe(0.25);
+    speichere('wahl', spiel, a);
+    expect(rettung(5, 30, a)?.platz).toBe('wahl');
+    expect(rettung(5, 1, a)?.platz).toBe('auto');
+    expect(rettung(5, 0, a)).toBeNull();
+    expect(rettung(6, 30, a)).toBeNull();
+  });
+
+  it('bleiben erhalten, wenn eine neue Partie beginnt', () => {
+    const a = ablage(), spiel = neuesSpiel(5);
+    expect(freierEigener(a)).toBeNull();
+    speichere('auto', spiel, a);
+    expect(freierEigener(a)).toBe('1');
+    hebeAuf(a);
+    expect(a.inhalt.get('eiserne-jahre:stand:1')).toBe(a.inhalt.get(auto));
+    expect(freierEigener(a)).toBeNull();
+    for (const p of ['1', '2', '3'] as const) speichere(p, neuesSpiel(8), a);
+    expect(freierEigener(a)).toBe('voll');
+  });
 });

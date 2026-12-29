@@ -6,6 +6,7 @@ import {
 import { setzeGebaeude } from '../src/logik/bauen';
 import { zaehleVolk } from '../src/logik/bezirke';
 import { besterPlatz } from '../src/logik/bauplatz';
+import { neuerBezirk } from '../src/logik/stimmung';
 import { neuesSpiel } from '../src/schnittstelle';
 import { beratung, dossier, entscheidungen, handelsansicht, weltansicht, zielstand } from '../src/weltsicht';
 import { WOHNEN } from '../src/werte/wirtschaft';
@@ -105,7 +106,7 @@ describe('Lebensstandard', () => {
     expect(g.stufe).toBe(3);
     expect(wohnraum(p, 0)).toBe(platz + WOHNEN.stufen[2].wohnraum - WOHNEN.stufen[0].wohnraum);
     expect(lebensstandard(p, 0)).toBe(3);
-    expect(p.meldungen.some(m => m.art === 'gut' && /Lebensstandard steigt.*Siedlungshaus/.test(m.text))).toBe(true);
+    expect(p.meldungen.some(m => m.art === 'gut' && /wird aus einer Notwohnung ein Siedlungshaus/.test(m.text))).toBe(true);
   });
 
   it('bleibt ohne Güter stehen und sagt, was fehlt', () => {
@@ -124,7 +125,7 @@ describe('Lebensstandard', () => {
     expect(g.stufe).toBe(3);
     monate(18, () => { versorge(); s().vorrat.gueter = 0; });
     expect(g.stufe).toBeLessThan(3);
-    expect(p.meldungen.some(m => m.art === 'warnung' && /Lebensstandard fällt/.test(m.text))).toBe(true);
+    expect(p.meldungen.some(m => m.art === 'warnung' && /verfällt ein Haus und ist nur noch ein.*Es fehlen Güter/.test(m.text))).toBe(true);
   });
 
   it('hebt je Bezirk höchstens ein Haus im Monat', () => {
@@ -156,11 +157,11 @@ describe('Winter', () => {
     expect(verbrauch.map(n => n > 0)).toEqual([false, false, false, false, false, false, false, false, true, true, true, true]);
   });
 
-  it('warnt ab September, solange noch Zeit ist, und lässt ohne Kohle frieren', () => {
-    bis(7, () => { versorge(); s().vorrat.kohle = 0; });
-    expect(meldungen(/über den Winter/)).toHaveLength(0);
-    monate(2, () => { s().vorrat.nahrung = 300; s().vorrat.kohle = 0; });
-    expect(meldungen(/Die Kohle reicht nicht über den Winter\. Es fehlen rund \d+ Kohle/).length).toBeGreaterThan(0);
+  it('warnt im Sommer, solange noch Zeit ist, und lässt ohne Kohle frieren', () => {
+    bis(5, () => { versorge(); s().vorrat.kohle = 0; });
+    expect(meldungen(/Für den Winter/)).toHaveLength(0);
+    monate(4, () => { s().vorrat.nahrung = 300; s().vorrat.kohle = 0; });
+    expect(meldungen(/Für den Winter fehl(t|en) \d+ Kohle\. Eine Zeche oder der Handel hilft/).length).toBeGreaterThan(0);
     expect(winterluecke(p, 0)).toBeGreaterThan(3);
     expect(s().kaelte).toBe(0);
     monate(3, () => { s().vorrat.nahrung = 300; s().vorrat.kohle = 0; });
@@ -266,7 +267,7 @@ describe('Schnittstelle', () => {
 });
 
 it('zählt die Einwohner nur an einer Stelle', () => {
-  s().bezirke.push({ name: 'Zweiter', einwohner: 7, suchende: 0 });
+  s().bezirke.push(neuerBezirk('Zweiter', 7));
   zaehleVolk(s());
   expect(s().einwohner).toBe(41);
 });

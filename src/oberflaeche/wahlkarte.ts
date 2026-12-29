@@ -1,6 +1,6 @@
 import { gebieteVon, innere, schriftplaetze, zieheLinien, zieheUmriss } from '../ansicht/grenzen';
 import { laune, maleStimmung } from '../ansicht/stimmungsbild';
-import type { Karte, Uebersicht } from '../schnittstelle';
+import { ganzeProzent, type Karte, type Uebersicht } from '../schnittstelle';
 
 /** Umriss des Landes für den Wahlabend. Ausgezählte Bezirke bekommen Farbe, Muster und Zahl, der Rest bleibt grau. */
 export function maleWahlkarte(l: HTMLCanvasElement, karte: Karte, { nr: staat, bezirke }: Uebersicht['staat'], ergebnis: readonly number[], gezaehlt: ReadonlySet<number>): void {
@@ -18,7 +18,7 @@ export function maleWahlkarte(l: HTMLCanvasElement, karte: Karte, { nr: staat, b
   c.textAlign = 'center'; c.textBaseline = 'middle';
   schriftplaetze(karte).forEach(([o], i) => {
     if (!o || !gezaehlt.has(i)) return;
-    const text = `${Math.round(ergebnis[i])} %`;
+    const text = `${ganzeProzent(ergebnis[i])} %`;
     c.font = `700 ${p * 2.2}px Georgia, "Times New Roman", serif`;
     const w = c.measureText(text).width / 2 + p * 0.6, h = p * 1.45;
     c.fillStyle = '#f6efdc'; c.strokeStyle = laune(ergebnis[i]) === 2 ? '#2f5d1f' : '#8b2a20'; c.lineWidth = p * 0.24;

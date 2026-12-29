@@ -4,6 +4,7 @@ import {
 } from 'three';
 import type { Bauprobe, GebaeudeTyp, Karte, Uebersicht } from '../schnittstelle';
 import { Bauten } from './bauten';
+import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
 import { Kamera } from './kamera';
 import type { Bauart } from './gebaeudemodelle';
@@ -11,7 +12,7 @@ import { Leben } from './leben';
 import { stimmeFarbenAb, Tageslauf, type Tagesstand } from './licht';
 import { Natur } from './natur';
 import { Relief } from './relief';
-import { Schilder } from './schilder';
+import { Schilder, type Kasten, type Schild } from './schilder';
 import { Verkehr } from './verkehr';
 
 export interface Auftrag {
@@ -33,6 +34,8 @@ export interface Auftrag {
   ebene?: 'stimmung' | null;
   /** false lässt es immer Tag sein. Ohne Angabe wechseln Tag und Nacht, außer das System wünscht wenig Bewegung. */
   tagnacht?: boolean;
+  /** Von Fenstern verdeckte Flächen. Die Bezirksschilder weichen ihnen aus. */
+  verdeckt?: readonly Kasten[];
 }
 
 const HELLGRUEN = 0xb7e07a, GELB = 0xf2ca55, ROT = 0xe0533f, WEISS = 0xfff6dc, BLAU = 0x7cc0ee, BRAUN = 0xd9a35c;
@@ -91,6 +94,7 @@ export class Buehne {
 
   /** Neue oder geladene Partie: Landschaft von Grund auf neu bauen. */
   private baueWelt(karte: Karte, farbe: string): void {
+    this.boden?.gibFrei();
     if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe]) {
       this.szene.remove(g);
       g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); });
@@ -141,7 +145,7 @@ export class Buehne {
     this.boden.markiere(this.marken(a), !!a.bauTyp);
     this.beleuchte(tag);
     this.maler.render(this.szene, this.kamera.auge);
-    this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), a.auswahl, a.sekunden, stimmung);
+    this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), { auswahl: a.auswahl, sekunden: a.sekunden, stimmung, baut: !!a.bauTyp, empfohlen: a.empfohlen, verdeckt: a.verdeckt ?? [] });
     if (a.empfohlen >= 0) this.schilder.hierhin(a.empfohlen % n, Math.floor(a.empfohlen / n), a.uhr);
   }
 
@@ -227,16 +231,7 @@ export class Buehne {
   /** Feld unter der Maus oder -1. Ohne Bauauswahl zählen auch Hauswände und Dächer. */
   feldUnter(sx: number, sy: number, lage: Uebersicht, baut: boolean): number {
     if (!this.relief) return -1;
-    const s = this.kamera.strahl(sx, sy), n = this.relief.breite, o = s.origin, r = s.direction;
-    const boden = (() => {
-      let t = (o.y - 3.6) / -r.y;
-      for (; t < 400; t += 0.12) {
-        const y = o.y + r.y * t;
-        if (y < -0.02) break;
-        if (y <= Math.max(0, this.relief.hoehe(o.x + r.x * t, o.z + r.z * t))) break;
-      }
-      return t;
-    })();
+    const s = this.kamera.strahl(sx, sy), o = s.origin, r = s.direction, boden = bisZumBoden(this.relief, s);
     if (!baut) {
       let nah = boden + 0.3, treffer = -1;
       for (const g of lage.gebaeude) {
@@ -250,8 +245,16 @@ export class Buehne {
       }
       if (treffer >= 0) return treffer;
     }
-    const x = Math.round(o.x + r.x * boden), y = Math.round(o.z + r.z * boden);
-    return x >= 0 && y >= 0 && x < n && y < n ? y * n + x : -1;
+    return feldAmBoden(this.relief, s, boden);
+  }
+
+  /** Ortsschild oder Bezirksschild unter der Maus */
+  schildUnter(sx: number, sy: number): Schild | null { return this.schilder?.unter(sx, sy) ?? null; }
+
+  /** Lässt sich dieses Feld anklicken, wenn die Kamera aus dieser Entfernung darauf schaut? */
+  treffbar(feld: number, entfernung: number): boolean {
+    const n = this.relief?.breite;
+    return !n || istTreffbar(this.relief, this.kamera.dort(feld % n, Math.floor(feld / n), entfernung), feld);
   }
 }
 

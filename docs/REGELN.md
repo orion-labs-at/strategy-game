@@ -1,6 +1,13 @@
 # Spielregeln mit Startwerten
 
-Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in Datendateien, nicht in den Programmcode. Was schon gebaut ist, steht in `src/werte` und gilt dort. Eine Etappe in Klammern oder in der Spalte „Ab Etappe“ heißt: kommt erst dann. Weicht `spiellogik-entwurf.js` ab, gilt diese Datei.
+Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in Datendateien, nicht in den Programmcode. Was schon gebaut ist, steht in `src/werte` und gilt dort. Weicht diese Datei davon ab, ist sie veraltet. Eine Etappe in Klammern oder in der Spalte „Ab Etappe“ heißt: kommt erst dann. Weicht `spiellogik-entwurf.js` ab, gilt diese Datei.
+
+| Abschnitte | Inhalt |
+|---|---|
+| 1 bis 3, 6 bis 9 | Zeit, Reihenfolge, Bauzeiten, Transport, Fristen, Grundsätze und Tests, für alle Etappen |
+| 4 und 5 | Ausbildung und Kampf. **Noch nicht gebaut** |
+| 10 | Stand der Umsetzung, gemessene Ergebnisse und was im Testlauf Europa anders ist |
+| 11 bis 22 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
 
 ## 1. Zeit
 
@@ -9,20 +16,21 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 | 1 Spielmonat bei Normaltempo | 24 Sekunden, 96 Schritte | 12 Sekunden, 48 Schritte |
 | 1 Spieljahr ohne Pausen | 4 Minuten und 48 Sekunden | 2 Minuten und 24 Sekunden |
 | 30 Monate bis zur ersten Wahl | 12 Minuten | 6 Minuten |
-| Eine Entscheidung | alle 3 bis 5 Monate | alle 8 bis 14 Monate |
+| Ein Ereignis mit Entscheidung | 2 bis 4 Monate nach dem letzten | 8 bis 14 Monate nach dem letzten |
+| Bedenkzeit dafür | 3 Monate | 4 Monate |
 
 - Tempo: Pause, 1x, 2x, 4x. In der Pause kann man alles planen und befehlen
 - Die Logik rechnet in festen Schritten von 0,25 Sekunden. Das Tempo ändert nur, wie schnell die Schritte laufen, nie das Ergebnis
 - **Je Sekunde läuft die Wirtschaft in beiden Partien gleich schnell.** Betriebe, Träger und Baustellen arbeiten in Sekunden. Was ein Monat verbraucht, einbringt oder kostet, zählt in Westdeutschland doppelt, weil der Monat dort doppelt so lang ist. Politische Fristen gelten überall in Monaten
 - **Die Partie hat kein festes Ende.** Im Takt des Testlaufs vergehen von 1950 bis 1990 rund 96 Minuten, danach läuft der Kalender weiter (`PLAN.md`, Abschnitt 3). Mit der ganzen Welt gilt ab Etappe 5 derselbe Takt (Startwert)
-- Nur dringende Meldungen halten das Spiel an, zum Beispiel Kriegserklärung, Ultimatum, Wahl oder der Beginn einer Stadtschlacht (abschaltbar). Welche Stufen es gibt, steht in `STAAT.md`, Abschnitt 2
-- Alles andere wartet seine Frist ab, üblich sind 4 Monate. Antwortest du nicht, gilt die erste Wahl
+- Heute halten nur das Menü, der Wahlabend und das Ende einer Amtszeit das Spiel an. Später halten es auch dringende Meldungen an, zum Beispiel Kriegserklärung, Ultimatum oder der Beginn einer Stadtschlacht (abschaltbar). Welche Stufen es gibt, steht in `STAAT.md`, Abschnitt 2
+- Alles andere wartet seine Frist ab. Antwortest du nicht, gilt die erste Wahl
 
 ## 2. Reihenfolge
 
 Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Partien. Es gilt, was der Code macht (`src/logik/partie.ts`, `monatEnde`), diese Liste folgt ihm. Was eine spätere Etappe bringt, rückt genau an die genannte Stelle und verschiebt nichts anderes.
 
-**Jeder Schritt:** Befehle ausführen → Baustellen, Betriebe und Ausbildung (4) → Träger → Armeen (4) → Kämpfe (4) → am letzten Schritt eines Monats der Monatswechsel → Bots, einer nach dem anderen
+**Jeder Schritt:** Befehle ausführen → in Westdeutschland essen und heizen → Baustellen, Betriebe und Ausbildung (4) → Träger → Armeen (4) → Kämpfe (4) → am letzten Schritt eines Monats der Monatswechsel → im Testlauf ein Bot, einer nach dem anderen
 
 **Jeder Monatswechsel:**
 
@@ -33,10 +41,10 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 2 | Kraftwerke verbrennen ihren Brennstoff | 3 |
 | 3 | Betriebe der Bots, dann Erträge, Verbrauch und Abgaben der Regionen | 3 |
 | | **B. Einmal für alle** | |
-| 4 | Weltlage, Verträge zwischen Staaten, Handel und neue Preise. In V1 nur der Weltmarkt | 3 |
+| 4 | Weltlage, dann Verträge zwischen Staaten, Handel und neue Preise. In Westdeutschland nur der Weltmarkt | 3 |
 | | **C. Staat für Staat, alles nacheinander** | |
-| 5 | Nahrung | 1 |
-| 6 | Heizen im Winter | V1 |
+| 5 | Hunger. In Westdeutschland ist die Nahrung schon über den Monat gegessen | 1 |
+| 6 | Kälte im Winter | V1 |
 | 7 | Güterkauf, Steuern und Unterhalt | 1 |
 | 8 | Im Januar der neue Haushalt, dazu Zinsen, Inflation und Schwarzmarkt | 7 |
 | 9 | Nachschub, Moral der Truppen, Kontrolle über Gebiet | 4 |
@@ -46,24 +54,24 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 13 | Abstimmung im Parlament, danach Zusagen und Versprechen | 2 |
 | 14 | Stimmung, ab V1 je Bezirk | 2 |
 | 15 | Streiks, ab Etappe 6 alle Proteste, Angst und Untergrund | 2 |
-| 16 | Rückhalt der Machtstützen (3), Loyalität von Generälen (4) und Ministern (6) | 3 |
-| 17 | Umsturz oder Putsch | 2 |
-| 18 | Wahlkampf und Wahl | 2 |
+| 16 | Rückhalt der Machtstützen, Loyalität von Generälen (4) und Ministern (6) | noch nicht gebaut |
+| 17 | Umsturz, später auch Putsch | 2 |
+| 18 | Presse, dann Wahlkampf und Wahl | 2 |
 | | **D. Staat für Staat** | |
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
 | 21 | Geheimdienst | 8 |
-| 22 | Ereignisse | 3 |
+| 22 | Ereignisse, in Westdeutschland danach Leserbriefe | 3 |
 | 23 | Ziele, ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
 | | **E. Einmal für alle** | |
-| 24 | Rangliste | 3 |
+| 24 | Rangliste, nur im Testlauf | 3 |
 | 25 | Nichtstaatliche Akteure, Spannungen und Weltrat | 5 |
 
 Eine Entscheidung, die am Monatswechsel neu entsteht, wirkt also erst im nächsten Monat auf Stimmung und Wahl. Bots planen über den Monat verteilt (`WELT.md`, Abschnitt 9).
 
 ## 3. Bauzeiten
 
-Gebaut wird in Sekunden. Die Monate gelten für einen Monat zu 12 Sekunden, in Westdeutschland sind es halb so viele. Die Zeit läuft erst, wenn alles Material auf der Baustelle liegt.
+Gebaut wird in Sekunden. Die Monate gelten für einen Monat zu 12 Sekunden, in Westdeutschland sind es halb so viele. Die Zeit läuft nur so weit, wie Material auf der Baustelle liegt: Mit der Hälfte des Materials kommt der Bau bis zur Hälfte.
 
 | Gebäude | Sekunden bei 1x | Monate |
 |---|---|---|
@@ -76,7 +84,7 @@ Gebaut wird in Sekunden. Die Monate gelten für einen Monat zu 12 Sekunden, in W
 | Flusskraftwerk | 144 | 12 |
 | Großprojekt (9) | 480 | mindestens 40 |
 
-Vorposten gibt es nur im Europa-Testlauf, denn in Westdeutschland gehört dir das ganze Land.
+Lagerhaus und Vorposten gibt es nur im Europa-Testlauf. In Westdeutschland gehört dir das ganze Land, und jede Stadt hat ein Lager.
 
 Stützpunkte für Truppen, auch der schnellere vorgeschobene Flugplatz, stehen in `MILITAER.md`, Abschnitt 11, Ämter und Institutionen in `STAAT.md`, Grenzanlagen in `POLITIK.md`, Abschnitt 10.
 
@@ -144,6 +152,8 @@ Woher Moral, Generäle und Technik kommen, steht in `MILITAER.md`, Abschnitte 7 
 
 ## 6. Transport, Strom und Entwicklung
 
+Die Transportkosten und Ausbauzeiten gelten für den Testlauf Europa und später für die ganze Welt. In Westdeutschland gibt es keine Fracht.
+
 | Weg | Transportkosten je Strecke |
 |---|---|
 | Feldweg | 2,0 |
@@ -157,7 +167,7 @@ Woher Moral, Generäle und Technik kommen, steht in `MILITAER.md`, Abschnitte 7 
 - Durchfahrtsgebühr (5): 0 bis 20 % des Warenwerts. Hohe Gebühren führen zu Umwegen und Ärger
 - Jede Route hat eine Höchstmenge. Ist sie voll, weicht der Handel aus oder wartet
 - Fehlen 10 % Strom, sinkt die Industrieproduktion um 10 %. Fehlen mehr als 30 %, fallen auch Bahn und Radio aus, und die Stimmung sinkt
-- **Winter (V1):** Von November bis Februar heizt jeder Einwohner mit 0,04 Kohle im Monat. Fehlt sie, frieren die Menschen, und die Stimmung sinkt. Ab September warnt eine Meldung, wenn der Vorrat nicht reicht
+- **Winter (V1):** Von November bis Februar heizt jeder Einwohner mit 0,08 Kohle im Monat, im Testlauf mit seinem kürzeren Monat mit 0,04. Fehlt sie, frieren die Menschen, und die Stimmung sinkt. Schon ab Juli zählt der Winterbedarf bei Ampel und Warnung mit
 
 | Ausbau einer Region | Dauer |
 |---|---|
@@ -176,15 +186,15 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 |---|---|---|
 | Gesetz in der Demokratie | 3 Monate bis zur Abstimmung | 2 |
 | Gesetz in der gelenkten Demokratie | 1 Monat | 6 |
-| Dekret im autoritären Staat und in der Diktatur | sofort | 3 |
+| Dekret im autoritären Staat und in der Diktatur | sofort | noch nicht gebaut |
 | Volle Wirkung eines Gesetzes | nach 6 Monaten | 2 |
 | Neuer Steuersatz | gilt sofort, danach ruht diese Steuer 3 Monate | V1 |
 | Gleiches Gesetz erneut ändern | frühestens nach 12 Monaten | 2 |
 | Erste Wahl / danach | nach 30 / alle 48 Monate | 2 |
 | Wahlkampf | beginnt 6 Monate vor der Wahl | V1 |
-| Versprechen einlösen | in 10 Monaten | 2 |
+| Versprechen einlösen | in 10 Monaten, spätestens einen Monat vor der Wahl | 2 |
 | Zusage an eine Partei einlösen | in 14 Monaten | 2 |
-| Umsturz (2) oder Putsch (3) | nach 5 Monaten unter der Schwelle, mit Ansage | 2 |
+| Umsturz, später auch Putsch | nach 5 Monaten unter der Schwelle, mit Ansage | 2 |
 | Mobilmachung | 3 Monate, für andere sichtbar | 4 |
 | Waffenruhe nach Frieden | 24 Monate | 4 |
 | Kündigung eines Nichtangriffspakts | 6 Monate, sonst gilt es als Vertragsbruch | 5 |
@@ -201,7 +211,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - **Kein Totalausfall:** Wer fast kein Holz oder Geld mehr hat, bekommt jeden Monat etwas Nothilfe, Bots ebenso. Was fehlt, lässt sich am Weltmarkt kaufen. Niemand bleibt endgültig stecken
 - **Kein plötzliches Aus:** Abwahl, Putsch, verlorener Krieg und Bankrott beenden ein Amt oder kosten Macht, nie die Partie. In V1 spielst du nach einer Abwahl auf Wunsch ohne Wahlen weiter (`POLITIK.md`, Abschnitt 9)
 - **Kein unaufhaltsamer Vorsprung:** Große Reiche haben längere Wege, mehr Widerstand und mehr Gegner
-- **Kein Warten ohne Entscheidung:** Alle 1 bis 3 Minuten passiert etwas, das eine echte Wahl verlangt. In Westdeutschland kommt deshalb alle 3 bis 5 Monate eine Entscheidung, dazwischen liegen Steuern, Gesetze, Warnungen und der Wahlkampf
+- **Kein Warten ohne Entscheidung:** Alle 1 bis 3 Minuten passiert etwas, das eine echte Wahl verlangt. In Westdeutschland kommt deshalb alle 2 bis 4 Monate ein Ereignis, dazwischen liegen Steuern, Gesetze, Warnungen und der Wahlkampf
 - **Keine Fleißarbeit:** Was sich wiederholt, lässt sich ab Etappe 6 an Minister abgeben (`STAAT.md`, Abschnitt 6)
 - **Nichts Unwiderrufliches ohne dich:** Kriegserklärung, Atomwaffen, Annexion und Verfassungsänderung entscheidet immer der Spieler selbst
 - **Keine Überraschung ohne Anzeichen:** Mobilmachung, Verrat, Aufstände und Krisen sind vorher erkennbar, mit gutem Geheimdienst früher
@@ -221,7 +231,10 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Die Zustimmung im Land ist der Mittelwert der Bezirke, gewichtet nach Einwohnern. Dasselbe gilt für das Wahlergebnis
 - Ein Betrieb bekommt Arbeiter nur aus dem eigenen Bezirk
 - Dieselbe Steuer lässt sich innerhalb von 3 Monaten nicht zweimal ändern
-- Reicht die Kohle nicht über den Winter, warnt das Spiel spätestens im Herbst
+- Reicht die Kohle nicht über den Winter, warnt das Spiel schon im Sommer
+- Ein Ereignis kommt nie später als vier Monate nach dem letzten, und nie ohne Anzeichen
+- Mit leerer Kasse und allen teuren Gesetzen gewinnt niemand eine Wahl
+- Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 
 **Krieg (4)**
@@ -245,41 +258,495 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Ein Funke löst nur dort Proteste aus, wo die Stimmung schon vorher schlecht war
 - Mit Ausweichsitz führt der Fall der Hauptstadt nicht zur Kapitulation (8)
 
-## 10. Was Etappe 3 festlegt
+## 10. Stand der Umsetzung
 
-Die Zahlen stehen in `src/werte` und sind dort maßgeblich. Hier steht, wie es gedacht ist.
+Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Version V1, Westdeutschland 1950. Welche Arbeitspakete dazugehören, steht mit Häkchen in `PLAN.md`, Abschnitt 10. Ein Häkchen heißt: im Code vorhanden und von Tests abgedeckt, soweit Tests das können. Wie es aussieht und sich anfühlt, muss ein Mensch im Browser beurteilen.
 
-### Regionen
+**Was im Spiel ist**
 
-- Jede Region hat eine Stufe von 1 bis 5: Agrarland, Aufbau, Industrie, Wohlstand, Spitzentechnik
-- Landschaft bestimmt die Ware. Erst ab Stufe 2 kommt Industrie dazu, und die braucht Strom
-- Straße ist Voraussetzung für Stufe 2, Bahn und Schulen für Stufe 4
-- Der Aufstieg dauert je nach Stufe 10, 14, 20 oder 30 Monate. Abweichung von Abschnitt 6: So ist in 20 Minuten Spielzeit etwas zu sehen
-- Je Region läuft ein Projekt zur Zeit
+| Bereich | Westdeutschland 1950 | Testlauf Europa |
+|---|---|---|
+| Aufbau in 3D, elf Waren, Träger, Strom | ja | ja |
+| Bezirke mit eigenen Arbeitern und eigener Stimmung | sechs | einer |
+| Trümmer und Wohnungssuchende | ja | nein |
+| Drei Wohnstufen und Winter | ja | ja |
+| Drei Gruppen, vier Parteien, acht Gesetze, drei Steuern | ja | ja |
+| Ereignisse | 24, dazu 7 Nachgeschichten | 12 |
+| Weltlagen, die einen Weltpreis bewegen | 7 | 7 |
+| Leserbriefe | 12 | keine |
+| Wahlkampf, Wahl und Umsturz | ja | ja |
+| Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
+| Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
+| Staatsziele | 6 | 8, mit Ansehen als Lohn |
+| Einführung und Beraterin | ja | nur ein Berater |
+
+**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Militär und Krieg (4), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9), Ton. Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
+
+**Was gemessen ist**
+
+`npm run pruefen` läuft ohne Fehler: 324 Tests in 20 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+
+| Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
+|---|---|---|---|
+| Nichts tun | 0 von 16, davon 7 schon vorher gestürzt | 19,4 % | 14,3 bis 24,0 % |
+| Der Beraterin folgen | 16 von 16 | 54,1 % | 50,1 bis 60,2 % |
+| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 1 von 16 | 43,7 % | 39,2 bis 51,4 % |
+
+**Noch offen:**
+- Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
+- Die Karte lässt sich nur mit den Tasten Q und E drehen, nicht mit der Maus
+
+### Was im Testlauf Europa anders ist
+
+Im Testlauf übernimmst du eines von acht Ländern. Er dient dazu, die Bots zu prüfen. Es gilt derselbe Regelsatz mit diesen Unterschieden:
+
+- **Zeit:** Ein Monat dauert 12 Sekunden. Was ein Monat herstellt, verbraucht, an Lohn einbringt oder an Unterhalt kostet, ist deshalb halb so viel wie in den Abschnitten 12 bis 15. Prozente, Fristen in Monaten und die Kosten der Gesetze je Einwohner bleiben gleich
+- **Karte:** Du baust das Umland deiner Hauptstadt aus. Es ist ein einziger Bezirk mit 50 % Arbeitern, 25 % Bauern und 25 % Unternehmern
+- **Gebäude:** Es gibt zusätzlich das Lagerhaus und den Vorposten, der dein Gebiet um 5 Felder erweitert
+- **Start:** 260 Geld, 34 Einwohner, 52 Holz, 38 Stein, 14 Kohle, 6 Erz, 4 Öl, 4 Stahl, 8 Getreide, 8 Mehl und 40 Nahrung
+- **Volk:** 62 % der Einwohner können arbeiten. Die Verwaltung kostet 0,05 Geld je Einwohner und Monat. Wer keine Wohnung findet, zieht nach und nach fort. Hunger und Kälte wachsen schneller und reichen bis 100
+- **Regionen:** Jede hat eine Stufe von 1 bis 5: Agrarland, Aufbau, Industrie, Wohlstand, Spitzentechnik. Der Aufstieg dauert 10, 14, 20 und 30 Monate. Stufe 2 braucht eine Straße, Stufe 4 Bahn und Schulen, Stufe 5 dazu 45 % Zustimmung. Je Region läuft ein Projekt zur Zeit
+- **Strom:** Kohle- und Ölkraftwerke in den Regionen liefern 14, Wasserkraftwerke 12. Unter 70 % Deckung fallen Bahn und Radio aus
+- **Handel:** Ein Weltpreis je Ware, den Angebot und Nachfrage höchstens 7 % im Monat bewegen. Fracht hängt vom Weg ab, jeder Weg hat eine Höchstmenge. Für die 16 Staaten, die noch nicht selbst handeln, stehen Zwischenhändler
+- **Verträge:** Sie laufen 12 Monate zu festem Preis, höchstens 20 Einheiten im Monat, je Staat höchstens 6. Der andere sagt vorher, ob er zustimmt und warum. Beziehungen reichen von −100 bis 100
+- **Bots:** Jeden Monat bewertet ein Bot alle möglichen Vorhaben nach Nutzen, Dauer, Mangel und Charakter und beginnt höchstens zwei. Er zahlt dieselben Kosten und wartet dieselben Zeiten. Geschenkte Rohstoffe gibt es nicht. Der Berater des Spielers benutzt dieselbe Bewertung
+- **Ereignisse:** Das erste kommt frühestens in Monat 9, danach alle 8 bis 14 Monate. Bedenkzeit 4 Monate
+- **Ziele und Rangliste:** Ziele gibt es ab Monat 6, der Lohn ist Ansehen. Die Rangliste zählt Wirtschaftskraft, Ansehen, Einwohner und ausgebaute Regionen
+
+Die Zahlen dazu stehen in `src/werte/regionen.ts`, `handel.ts`, `bots.ts`, `welt.ts` und `ziele.ts`.
+
+## 11. Westdeutschland 1950: Karte, Bezirke und Start
+
+Die Abschnitte 11 bis 22 beschreiben, was in Westdeutschland wirklich gilt. **„Je Monat“ heißt hier immer: je Spielmonat zu 24 Sekunden.** In `src/werte` stehen dieselben Werte oft für 12 Sekunden und sind dort halb so groß.
+
+Du regierst das ganze Land. Es gibt keine anderen handelnden Staaten und keine Grenzen, die du verschieben kannst. Die Karte hat 60 mal 60 Felder, ein Feld ist rund 15 Kilometer breit. Darauf stehen zehn Städte mit Rathaus oder Regierungssitz. Beide sind zugleich Lager. Der Vorrat gilt für das ganze Land.
+
+| Bezirk | Städte | Einwohner | Ohne Wohnung | Arbeiter / Bauern / Unternehmer | Stimmung am Start |
+|---|---|---|---|---|---|
+| Norddeutschland | Hamburg, Bremen, Hannover | 145 | 30 | 42 / 38 / 20 % | 46 / 52 / 52 |
+| Ruhrgebiet | Essen | 66 | 18 | 74 / 6 / 20 % | 47 / 50 / 56 |
+| Rheinland | Bonn, Köln | 109 | 14 | 48 / 24 / 28 % | 50 / 51 / 54 |
+| Hessen | Frankfurt | 55 | 10 | 48 / 27 / 25 % | 50 / 50 / 54 |
+| Schwaben | Stuttgart | 55 | 8 | 46 / 28 / 26 % | 52 / 52 / 57 |
+| Bayern | Nürnberg, München | 76 | 14 | 36 / 44 / 20 % | 49 / 54 / 50 |
+
+Zusammen sind das 506 Einwohner und 94 Menschen ohne Wohnung. Im Januar 1950 liegt die Zustimmung bei knapp 51 %.
+
+| Stadt | Notwohnungen | Siedlungshäuser | Trümmerfelder | Betriebe |
+|---|---|---|---|---|
+| Bonn | 0 | 1 | 2 | Bäckerei |
+| Hamburg | 2 | 1 | 6 | Mühle, Bäckerei, Bauernhof, Holzfäller |
+| Bremen | 2 | 0 | 3 | Bauernhof, Viehhof, Schlachthof |
+| Hannover | 3 | 0 | 5 | zwei Bauernhöfe, Bäckerei |
+| Essen | 4 | 0 | 8 | zwei Zechen, Stahlwerk, Kraftwerk |
+| Köln | 3 | 0 | 7 | Bäckerei, Erzmine, Fabrik |
+| Frankfurt | 2 | 1 | 5 | Fabrik, Bäckerei, Steinbruch, Holzfäller |
+| Stuttgart | 2 | 1 | 5 | Fabrik, Bauernhof, Holzfäller |
+| Nürnberg | 2 | 0 | 4 | Bauernhof, Viehhof, Holzfäller |
+| München | 2 | 0 | 2 | zwei Bauernhöfe, Mühle, Bäckerei |
+
+In der Kasse liegen 240 Geld. Die Vorräte stehen in Abschnitt 20.
+
+**Trümmer** räumst du für 6 Geld je Feld. Das bringt 7 Stein und 1 Stahl, macht Bauland frei und hebt die Stimmung im Bezirk. Es gibt 47 Trümmerfelder.
+
+## 12. Waren, Betriebe und Strom
+
+### Die Warenketten
+
+- **Brot:** Bauernhof (Getreide) → Mühle (Mehl) → Bäckerei (Nahrung)
+- **Konserven:** Bauernhof (Getreide als Futter) → Viehhof (Vieh) → Schlachthof (Nahrung)
+- **Güter:** Erzmine und Zeche → Stahlwerk (Stahl), dazu Holzfäller → Fabrik (Güter) → Wohnhäuser
+- **Kohle:** Zeche → Öfen im Winter, Kraftwerk und Stahlwerk
+- **Bauen:** Holzfäller, Steinbruch, Trümmer und Stahlwerk
+
+### Die Gebäude
+
+„Im Monat“ ist, was ein voll besetzter Betrieb bei normalem Tempo höchstens schafft. Lange Wege der Träger drücken das.
+
+| Gebäude | Material | Geld | Arbeiter | Ein Arbeitsgang | Im Monat | Braucht Strom |
+|---|---|---|---|---|---|---|
+| Wohnhaus | 5 Holz, 3 Stein | 10 | keine | Wohnraum für 14 | | 0,5 ab Stufe 3 |
+| Bauernhof | 5 Holz | 10 | 3 | 4 Getreide in 13 s | 7,4 | |
+| Mühle | 5 Holz, 3 Stein | 12 | 2 | 8 Getreide → 8 Mehl in 12 s | 16 | |
+| Bäckerei | 4 Holz, 3 Stein | 12 | 2 | 4 Mehl → 9 Nahrung in 13 s | 16,6 | |
+| Viehhof | 6 Holz | 14 | 2 | 1 Getreide → 3 Vieh in 13 s | 5,5 | |
+| Schlachthof | 5 Holz, 5 Stein | 20 | 3 | 5 Vieh → 9 Nahrung in 13 s | 16,6 | 1 |
+| Holzfäller | 3 Holz | 8 | 2 | 3 Holz in 12 s | 6 | |
+| Steinbruch | 5 Holz | 10 | 3 | 3 Stein in 13 s | 5,5 | |
+| Zeche | 8 Holz, 4 Stein | 22 | 4 | 4 Kohle in 13 s | 7,4 | 1 |
+| Erzmine | 8 Holz, 4 Stein | 25 | 4 | 3 Erz in 15 s | 4,8 | 1 |
+| Ölförderung | 6 Holz, 6 Stein | 40 | 3 | 3 Öl in 15 s | 4,8 | 1 |
+| Stahlwerk | 8 Holz, 10 Stein | 50 | 5 | 2 Erz, 1 Kohle → 2 Stahl in 15 s | 3,2 | 3 |
+| Fabrik | 8 Holz, 10 Stein | 50 | 5 | 1 Stahl, 1 Holz → 3 Güter in 15 s | 4,8 | 3 |
+| Kraftwerk | 4 Holz, 14 Stein, 4 Stahl | 50 | 3 | verbrennt 2 Kohle in 15 s | 10 Strom | |
+| Flusskraftwerk | 6 Holz, 22 Stein, 5 Stahl | 70 | 1 | braucht keinen Brennstoff | 6 Strom | |
+
+Die Bauzeiten stehen in Abschnitt 3. Öl braucht in Westdeutschland noch niemand, es ist nur für die Ausfuhr da.
+
+**Faustregeln daraus**
+- Eine Bäckerei oder ein Schlachthof macht rund 80 Menschen satt
+- Zwei bis drei Höfe lasten eine Mühle aus, eine Mühle versorgt zwei Bäckereien
+- Zwei Viehhöfe lasten einen Schlachthof aus
+- Ein Stahlwerk braucht zwei Drittel einer Erzmine und versorgt zwei Fabriken
+- Ein Kraftwerk verbrennt 3,2 Kohle im Monat, also knapp die Hälfte einer Zeche
+
+### Standort
+
+Höfe, Gruben und Holzfäller leben vom Land ringsum. Gezählt werden passende Felder im Umkreis von 2. Mit der vollen Zahl arbeitet der Betrieb mit 100 %. Mehr Felder bringen bis zu 120 %, unter 30 % lässt er sich dort nicht bauen.
+
+| Betrieb | Volle Leistung bei |
+|---|---|
+| Bauernhof, Viehhof | 11 Feldern freiem Grasland |
+| Holzfäller | 5 Feldern Wald |
+| Steinbruch | 3 Feldern Gebirge |
+| Zeche, Erzmine | 3 Feldern Kohle oder Erz |
+| Ölförderung | 2 Feldern Öl |
+| Flusskraftwerk | 2 Feldern Fluss |
+
+### Träger und Lager
+
+- Jeder Betrieb hat einen Träger. Er läuft 1,1 Felder in der Sekunde und bringt Waren zum nächsten Lager oder holt sie dort
+- Waren zählen erst, wenn sie angekommen sind. Ein Betrieb hält Eingang und Ausgang für höchstens zwei Arbeitsgänge bereit
+- Zur Baustelle trägt ein Träger 4 Stück auf einmal, alle 1,25 Sekunden geht einer los. Die Bauzeit läuft nur so weit, wie Material da ist
+- Straßen entstehen von selbst zum nächsten Lager und verschwinden, wenn sie niemand mehr braucht
+- **Abreißen** bringt die Hälfte von dem zurück, was wirklich bezahlt wurde. Regierungssitz und Rathaus bleiben stehen
+- **Ein stehender Betrieb** zeigt ohne Klick, was ihm fehlt, und sein Schornstein raucht nicht
 
 ### Strom
 
-- Der Regierungssitz liefert 10. Kraftwerk 10, Flusskraftwerk 6, in den Regionen Kohle und Öl 14, Wasser 12
-- Reicht der Strom nicht, arbeiten Industrie und Regionen im selben Verhältnis langsamer. Unter 70 % fällt die Bahn aus, und die Stimmung leidet
-- Strom an Nachbarn verkaufen geht noch nicht
+- Der Regierungssitz liefert 10 Strom, ein Kraftwerk 10, ein Flusskraftwerk 6. Alles hängt an einem Netz
+- Fehlt Strom, laufen alle Verbraucher im selben Verhältnis langsamer. Fehlen 10 %, arbeiten sie 10 % langsamer
+- Fallen mehr als 30 % aus, sinkt auch die Stimmung, um 14 Punkte mal dem fehlenden Anteil
+- Ein Kraftwerk ohne Kohle oder ohne Arbeiter liefert nichts
 
-### Markt und Verträge
+## 13. Arbeit und Wege
 
-- Ein Weltpreis je Ware. Angebot und Nachfrage bewegen ihn höchstens 7 % im Monat
-- Freier Handel folgt den Regeln des Spielers: behalten, verkaufen ab einer Menge, kaufen bis zu einer Menge
-- Verträge laufen ein Jahr zu festem Preis. Der andere sagt vorher, ob er zustimmt und warum
-- Fracht hängt vom Weg ab, jeder Weg hat eine Höchstmenge
-- Zwischenhändler stehen für die 16 Staaten, die noch nicht selbst handeln
+- **30 % der Einwohner können arbeiten.** Sie arbeiten nur im eigenen Bezirk
+- **Zu wenige Arbeiter:** Alle Betriebe des Bezirks laufen im selben Verhältnis langsamer
+- **Arbeitsweg:** Bis zu 4 Felder zum nächsten bewohnten Haus stören nicht. Jedes Feld mehr kostet 10 % Tempo, mehr als die Hälfte geht nie verloren
+- **Hunger** bremst die Arbeit um die Hälfte seines Werts. Mehr als 60 von 100 erreicht er nicht, also höchstens um 30 %
+- Dazu kommen Gesetze (Abschnitt 17), eine hohe Gewinnsteuer (Abschnitt 15), Streiks (Abschnitt 16) und fehlender Strom
 
-### Bots
+Alle Einflüsse werden miteinander malgenommen. Beim Bauen siehst du Standort, Arbeiter und Arbeitsweg, bevor du dich entscheidest.
 
-- Jeden Monat bewertet ein Bot alle möglichen Vorhaben nach Nutzen, Dauer, Mangel und Charakter und beginnt höchstens zwei
-- Er zahlt dieselben Kosten und wartet dieselben Zeiten. Bonus-Rohstoffe gibt es nicht
-- Ein Test lässt acht Staaten 100 Monate allein laufen: Alle wachsen, handeln und stehen nie lange still
+## 14. Versorgung, Wohnen und Winter
 
-### Gegen Langeweile
+### Essen
 
-- Alle 8 bis 14 Monate kommt ein Ereignis mit zwei oder drei Auswegen. Die Folgen stehen vorher da
-- Staatsziele: Der Spieler wählt eines von dreien, mit Frist und Ansehen als Lohn
-- Weltneuheiten bringen dem Ersten Ansehen, etwa die erste Bahnstrecke
-- Die Rangliste zählt Wirtschaftskraft, Ansehen, Einwohner und ausgebaute Regionen
+Jeder Einwohner isst 0,2 Nahrung im Monat, über den ganzen Monat verteilt. Fehlt Nahrung, wächst der Hunger auf einer Skala von 0 bis 100. Wie hoch er steigt, hängt am fehlenden Anteil: Fehlt ein Zehntel, sind es rund 10, fehlt die Hälfte, rund 33, fehlt alles, 60. Im Monat steigt er höchstens um 10 und sinkt um 34, wenn wieder alle satt werden. Über 30 ziehen Menschen fort: 3 % der Einwohner im Monat, malgenommen mit dem Hunger in Prozent.
+
+### Winter
+
+- **Von November bis Februar** heizt jeder Einwohner mit 0,08 Kohle im Monat. 100 Einwohner brauchen für einen ganzen Winter also 32 Kohle
+- Fehlt Kohle, frieren die Menschen. Kälte wächst und sinkt wie Hunger. Im Frühjahr vergeht sie
+- **Schon ab Juli** zählt das Spiel die Kohle für den nächsten Winter mit, denn eine neue Zeche braucht Vorlauf. Reicht sie nicht, warnen Ampel, Meldung und Beraterin
+
+### Wohnungssuchende
+
+- Im Januar 1950 suchen 94 Menschen eine Wohnung. Jeden Monat kommen je Bezirk 0,3 Menschen und 0,6 % der Einwohner dazu
+- Wird Wohnraum frei, ziehen Suchende desselben Bezirks am Monatsende sofort ein. Sucht dort niemand mehr, füllen sich die Häuser langsam: 0,5 Menschen und 3,5 % der Einwohner im Monat
+- Wer seine Wohnung verliert, zieht nicht weg, sondern sucht
+
+### Drei Wohnstufen
+
+| Stufe | Wohnraum | Güter je Kopf und Monat | Einkauf je Kopf und Monat | Strom |
+|---|---|---|---|---|
+| 1 Notwohnung | 14 | 0,08 | 2,0 Geld | |
+| 2 Siedlungshaus | 17 | 0,12 | 2,8 Geld | |
+| 3 Gutes Wohnhaus | 20 | 0,18 | 3,6 Geld | 0,5 |
+
+- **Aufstieg** nach 4 guten Monaten: Niemand hungert oder friert, und mindestens 60 % der gewünschten Güter sind da. Für Stufe 3 muss dazu der Strom zu 90 % reichen
+- **Verfall** nach 5 schlechten Monaten: Hunger, Kälte, weniger als 25 % der Güter oder bei Stufe 3 zu wenig Strom
+- Je Bezirk ändert sich im Monat höchstens ein Haus. Zuerst werden die einfachsten Häuser besser, zuerst verfallen die besten
+- Bessere Häuser nehmen mehr Menschen auf, kaufen mehr ein und bringen damit mehr Steuern
+
+## 15. Geld und Steuern
+
+### Einnahmen
+
+| Steuer | Von bis | Üblich, gilt 1950 | Worauf | Wirkung je Punkt über dem Üblichen |
+|---|---|---|---|---|
+| Lohnsteuer | 5 bis 45 % | 20 % | 2,2 Geld Lohn je Beschäftigtem im Monat | Arbeiter −0,75, Bauern −0,1 |
+| Gewinnsteuer | 10 bis 60 % | 30 % | 40 % vom Warenwert, den Gruben und Werke herstellen | Unternehmer −0,65, Arbeiter +0,1 |
+| Verbrauchsteuer | 0 bis 25 % | 10 % | was die Menschen im Laden ausgeben | Arbeiter −0,9, Bauern −0,75, Unternehmer −0,35 |
+
+- Du änderst Steuern in Schritten von 5 Punkten, ohne Parlament. Der neue Satz gilt sofort. Danach ruht diese Steuer 3 Monate
+- Eine Senkung freut weniger, als eine Erhöhung ärgert: Sie zählt nur 70 %
+- Mehr als 10 Punkte über dem Üblichen zählt jeder weitere Punkt das 1,25-Fache
+- Dazu kommt am ersten Tag ein Schreck (90 % der Dauerwirkung) oder Jubel (60 %). Beides verklingt
+- **Gewinnsteuer über 40 %:** Die Industrie arbeitet je Punkt 0,8 % langsamer
+- **Verbrauchsteuer über 10 %:** Das Volk kauft je Punkt 1,2 % weniger, die Regale gelten dann als schlechter gefüllt
+- Getreide und Vieh zahlen keine Gewinnsteuer, eingeführte und geschenkte Waren auch nicht
+- Für jedes Gut, das das Volk kauft, bekommt die Kasse außerdem 2,50 Geld
+
+### Ausgaben
+
+| Ausgabe | Höhe |
+|---|---|
+| Verwaltung | 0,28 Geld je Einwohner und Monat |
+| Unterhalt | 0,50 Geld je Gebäude und Monat, Trümmer kosten nichts |
+| Gesetze | je Einwohner und Monat, siehe Abschnitt 17 |
+| Raten und Zuschüsse | aus deinen Antworten auf Ereignisse |
+| Einmalig | Bauen, Räumen, Reden, Besuche, Entscheidungen |
+
+- Gesetze werden zuletzt bezahlt. Reicht das Geld nicht, wirkt nur der bezahlte Teil. Der Ärger über ein Gesetz bleibt, und alle Gruppen nehmen es dir übel, mit bis zu 8 Punkten
+- Zwei Monate bevor die Kasse leer ist, warnt eine Meldung
+
+## 16. Gruppen, Stimmung und Streik
+
+Drei Gruppen wollen Verschiedenes: Arbeiter eine Wohnung, Arbeit und billiges Brot. Bauern genug Höfe, Käufer und kurze Wege. Unternehmer niedrige Gewinnsteuer, laufende Werke und Kunden.
+
+**So entsteht die Zustimmung**
+1. Jede Gruppe hat in jedem Bezirk eine Stimmung von 0 bis 100. Sie strebt zu 47 plus allen Ursachen aus der Tabelle
+2. Im Monat holt sie 16 % des Abstands auf. Gruppen im selben Bezirk ziehen sich gegenseitig mit (7 %), und eine Bewegung im Land trägt sich selbst ein Stück weiter
+3. Die Zustimmung im Bezirk ist das Mittel der Gruppen nach ihrem Anteil. Die Zustimmung im Land ist das Mittel der Bezirke nach Einwohnern
+4. Einmalige Anlässe wirken sofort und verklingen. Von Freude bleiben im nächsten Monat 72 %, von Ärger 82 %. Deine Antworten auf Ereignisse halten länger, 90 und 92 %
+
+| Ursache | Arbeiter | Bauern | Unternehmer |
+|---|---|---|---|
+| Genug zu essen: Vorrat für einen Monat | +5 | +2 | 0 |
+| Hunger bei 60 von 100, mehr geht nicht | −20 | −10 | −10 |
+| Kälte bei 60 von 100, mehr geht nicht | −16 | −8 | −7 |
+| Trümmer: −0,45 je Feld im Bezirk | bis −6 | bis −6 | bis −6 |
+| Es wird aufgebaut: +1,1 je Neubau oder geräumtem Feld und 100 Einwohner, Wohnhäuser zählen anderthalbfach. Verklingt um 20 % im Monat | bis +6 | bis +6 | bis +6 |
+| Wohnungsnot: −0,5 je Prozent ohne Wohnung | bis −11 | | |
+| Volle Häuser: ab 93 % belegt, −0,6 je Prozent | bis −4 | | |
+| Arbeitslosigkeit: ab 15 %, −0,2 je Prozent darüber | bis −17 | | |
+| Arbeit für alle: weniger als 15 % ohne Arbeit | +3 | | |
+| Wohnungen: je Stufe über oder unter der Erwartung | +6 oder −6 | +3,5 oder −3,5 | 0 |
+| Volle Läden, je nach Anteil der Güter | bis +12 | bis +6 | bis +9 |
+| Gewöhnung an Güter, nach dem ersten Jahr | −5 | −2,5 | −4,5 |
+| Rauch: −1,1 je Kohlekraftwerk im Land, mit Filterpflicht nur 30 % davon | bis −5 | bis −5 | 0 |
+| Höfe: ein Hof für 11 Bauern ist genug | | −9 bis +7 | |
+| Getreide wird gekauft | | +4 | |
+| Kein Käufer / bleibt liegen, je für Getreide und Vieh | | −7 / −5 | |
+| Weiter Weg vom Hof zum Lager: ab 7 Feldern, −0,8 je Feld | | bis −5 | |
+| Werke: ein Werk für 11 Unternehmer ist genug | | | −8 bis +7 |
+| Werke stehen still, weil Ware fehlt | | | bis −8 |
+| Arbeiter fehlen | | bis −3,6 | bis −6 |
+| Wachstum der Wirtschaft in zwölf Monaten, zufrieden ab 3 % | | | −5 bis +5 |
+| Streik im Bezirk | | | −8 |
+
+Dazu kommen Steuern (Abschnitt 15), Gesetze (17) und Stromausfall (12). **Die Erwartung steigt:** Nach dem ersten Jahr wollen alle bessere Wohnungen, jedes Jahr 0,3 Stufen mehr, höchstens 1,7 mehr als eine Notwohnung.
+
+Jede Ursache hat einen Namen, den der Spieler sieht. Die Kartenebene mit Taste V zeigt die Zustimmung je Bezirk mit Farbe, Muster und Prozent.
+
+**Streik:** Sinkt die Stimmung der Arbeiter oder Bauern in einem Bezirk unter 29, kündigen sie mit 40 % Wahrscheinlichkeit im Monat einen Streik an. Mitbestimmung macht das seltener. Er beginnt 2 Monate später und dauert 3 Monate. Steigt die Stimmung vorher auf 34, fällt er aus. Danach ist im Bezirk 6 Monate Ruhe. Streiken die Arbeiter, steht die Industrie, und alles außer den Höfen läuft mit 70 %. Streiken die Bauern, schaffen die Höfe noch 30 %.
+
+## 17. Parteien und Gesetze
+
+| Partei | Steht für | Sitze 1950 |
+|---|---|---|
+| Aufbaubund | deine Partei | 32 |
+| Bund der Arbeit | Arbeiter | 27 |
+| Freie Wirtschaft | Unternehmer | 22 |
+| Hofbund | Bauern | 19 |
+
+**Weg eines Gesetzes:** Antrag, 3 Monate Beratung, Abstimmung. Nötig sind 51 von 100 Sitzen, für das Pressegesetz 67. Nach dem Beschluss wächst die Wirkung 6 Monate lang an. Ab der Abstimmung ruht dieses Gesetz 12 Monate, auch wenn sie verloren geht. Ziehst du den Antrag vorher zurück, sind es 2 Monate. Es läuft immer nur ein Antrag. Eine verlorene Abstimmung kostet 2 Punkte Stimmung.
+
+**Wie eine Partei abstimmt:** Ihre Haltung ist die Summe aus Programm (−40 bis 40, gemessen am Unterschied zur geltenden Stufe), Laune ihrer Wähler (−20 bis 20), Zusage, Rede und Groll. Über 0 stimmt die ganze Fraktion zu, ab −15 die halbe. Bei deiner eigenen Partei zählt statt der Wähler die Zustimmung im Land (0 bis 25). Das Büro zeigt vorher, wer wie stimmt und warum.
+
+- **Zusage:** +25 bei dieser Partei. Dafür musst du innerhalb von 14 Monaten das Gesetz beschließen, das sie sich wünscht. Brichst du dein Wort, grollt sie 24 Monate mit −30, und ihre Gruppe verliert 9 Punkte
+- **Rede:** 40 Geld, höchstens einmal je Antrag und alle 6 Monate. Bei 60 % Zustimmung bringt sie 16 Punkte bei allen Parteien, bei mehr bis zu 20, bei weniger entsprechend weniger und unter 35 % nichts
+
+| Gesetz | Stufe | Geld je Einwohner und Monat | Wirkung | Arbeiter / Bauern / Unternehmer |
+|---|---|---|---|---|
+| Wohnungsbau | der Markt (gilt 1950) | 0 | keine | 0 / 0 / 0 |
+| | Förderung | 0,02 | Wohnhäuser 25 % billiger | +4 / 0 / 0 |
+| | Bauprogramm | 0,05 | Wohnhäuser 50 % billiger | +8 / −2 / −3 |
+| Mitbestimmung | keine (gilt 1950) | 0 | keine | 0 / 0 / 0 |
+| | Betriebsräte | 0 | Streiks 45 % seltener | +5 / 0 / −4 |
+| | volle Mitsprache | 0 | Streiks 85 % seltener, Industrie −4 % | +9 / 0 / −11 |
+| Arbeitszeit | 54 Stunden | 0 | alle Betriebe +10 % | −13 / −2 / +6 |
+| | 48 Stunden (gilt 1950) | 0 | keine | 0 / 0 / 0 |
+| | 40 Stunden | 0 | alle Betriebe −10 % | +9 / +1 / −7 |
+| Rente | kleine Hilfe (gilt 1950) | 0 | keine | 0 / 0 / 0 |
+| | Volksrente | 0,08 | keine | +7 / +4 / −2 |
+| Schulen | Unterricht in Schichten (gilt 1950) | 0 | keine | 0 / 0 / 0 |
+| | neue Schulen für alle | 0,06 | alle Betriebe +6 % | +5 / +2 / +3 |
+| Bauernhilfe | keine (gilt 1950) | 0 | keine | 0 / 0 / 0 |
+| | Saatgut und Maschinen | 0,05 | Höfe +20 % | −1 / +11 / −1 |
+| Rauchauflagen | keine (gilt 1950) | 0 | keine | 0 / 0 / 0 |
+| | Filterpflicht | 0 | Industrie −10 %, viel weniger Rauch | +5 / +5 / −7 |
+| Pressegesetz | freie Presse (gilt 1950) | 0 | keine | +1 / 0 / +2 |
+| | Aufsicht des Staates | 0,03 | schlechte Anlässe wirken nur halb so stark | −4 / −1 / −3 |
+
+## 18. Versprechen, Wahlkampf, Wahl und Umsturz
+
+### Versprechen
+
+Außerhalb des Wahlkampfs gibst du jederzeit ein Versprechen, immer nur eines. Es bringt sofort 3 Punkte, gehalten noch einmal 6, gebrochen −10. Die Frist ist 10 Monate, sie endet spätestens einen Monat vor der Wahl. Bleiben bis dahin weniger als 4 Monate, geht es nicht mehr.
+
+| Versprechen | Gehalten, wenn |
+|---|---|
+| Ein Dach für alle | höchstens 2 % ohne Wohnung sind und 12 Plätze frei |
+| Volle Speisekammern | Nahrung für 3 Monate im Lager liegt, mindestens 60 |
+| Weg mit dem Schutt | 5 weitere Trümmerfelder geräumt sind |
+| Arbeit für alle | höchstens 10 % ohne Arbeit sind |
+| Volle Regale | 80 % der gewünschten Güter im Laden liegen |
+
+Wer sein Wort bricht, dem glauben die Leute beim nächsten Mal weniger. Dann ist der erste Vorschuss kleiner. Mit gehaltenen Versprechen und mit der Zeit kommt die Glaubwürdigkeit zurück.
+
+### Wahlkampf
+
+Er beginnt 6 Monate vor der Wahl.
+
+- **Umfragen** zeigen jeden Bezirk und je Gruppe die zwei stärksten Gründe. Schon ab 12 Monaten vor der Wahl sagt die Anzeige, wie viele Punkte fehlen
+- **Besuch:** 25 Geld, +9 Punkte im Bezirk, bei Hunger oder Kälte nur +3. Im Wahlkampf geht das jeden Monat, sonst alle 3 Monate, im selben Bezirk erst nach 8 Monaten wieder
+- **Wahlversprechen:** Bis zu drei stehen zur Auswahl, die zur Lage passen. Du nimmst eines oder keines, spätestens 3 Monate vor der Wahl. Es bringt sofort 2 Punkte. Abgerechnet wird einen Monat vor der Wahl: gehalten +6, gebrochen −10. Nur im Wahlkampf gibt es „Neue Wohnungen, Wort drauf“ (Wohnraum für 45 Menschen mehr), „Das Brot bleibt billig“ (kein Hunger, Nahrung für 2 Monate, die Verbrauchsteuer steigt nicht) und „Keine neue Steuer“ (die drei Steuern zusammen nicht höher)
+
+### Wahltag
+
+- Die erste Wahl ist im Juli 1952, nach 30 Monaten. Danach wird alle 48 Monate gewählt
+- Jeder Bezirk stimmt nach seiner Zustimmung ab, mit höchstens 1,5 Punkten Abweichung nach oben oder unten. Gewichtet wird nach Einwohnern
+- **Ab 50 % hast du gewonnen.** 49,8 % sind verloren und werden nie als 50 angezeigt
+- Ein Sieg hebt die Stimmung um 3 Punkte. Der Aufbaubund bekommt 34 Sitze bei 52 %, je Punkt mehr oder weniger 0,9 Sitze, mindestens 12 und höchstens 60
+- Der Wahlabend zählt die Bezirke aus, nennt die Gründe mit Punkten, die Wendepunkte deiner Amtszeit und was am teuersten war
+- **Nach einer Niederlage** beginnst du neu oder spielst ohne Wahlen weiter. Dann gibt es auch keinen Umsturz mehr. Es kostet 40 % der Kasse, alte Versprechen und Zusagen sind hinfällig, und die Stimmung liegt bei jeder Gruppe wieder mindestens bei 45
+
+### Umsturz
+
+Liegt die Zustimmung 5 Monate in Folge unter 20 %, stürzt die Regierung. Ab dem ersten Monat warnt eine Meldung und zählt herunter.
+
+## 19. Ereignisse, Presse und Leserbriefe
+
+### Wie ein Ereignis reift
+
+Ereignisse fallen nicht vom Himmel. Jedes hat Ursachen im Land und reift, solange sie da sind.
+
+1. Jeden Monat wächst seine Reife um einen kleinen Grundwert und um die Ursachen aus der Tabelle. Eine Ursache zählt von 0 bis 1 mal ihrem Gewicht
+2. **Reif ist es bei 130.** Fehlt eine nötige Ursache, verliert es 15 im Monat
+3. Einen Monat vorher gibt es ein Anzeichen, bei Winterkohle und Missernte zwei Monate vorher. Verschwindet die Ursache in dieser Zeit, bleibt dir das Ereignis erspart
+4. Dann liegt die Depesche auf dem Tisch, mit drei Antworten und ihren Folgen. Du hast 3 Monate Zeit. Ohne Antwort gilt die erste
+5. Danach ruht dasselbe Ereignis 15 Monate. Alle anderen fallen auf 35 % ihrer Reife zurück, damit nicht Schlag auf Schlag folgt
+
+Das erste Ereignis ist das Wiederaufbauprogramm, frühestens in Monat 3. Es hat mit 34 den höchsten Grundwert. In 40 Probepartien kam es immer in Monat 4 oder 5. Monat 0 ist der Januar 1950. **Danach liegen 2 bis 4 Monate zwischen zwei Ereignissen.** Ist nach 4 Monaten noch nichts reif, kommt das, was am weitesten ist.
+
+**Beispiel:** „Ein Winter ohne Kohle“ hat den Grundwert 2. Leere Kohlenkeller zählen bis zu 26, ein strenger Winter 14, zu wenig Strom 6. Fehlt die Kohle ganz und wird der Winter streng, wächst die Reife um 42 im Monat und ist nach gut drei Monaten voll. Wer rechtzeitig Kohle einlagert, bekommt es nie zu sehen.
+
+| Ereignis | Wer schreibt | Wann | Was es reifen lässt, mit Gewicht |
+|---|---|---|---|
+| Europäisches Wiederaufbauprogramm | Frederik Lorentzen, Gesandter | ab Monat 3, einmal | Trümmer 10, Wohnungsnot 10, leere Kasse 15 |
+| Die Bergleute fordern mehr Lohn | Kurt Matuschek | ab Monat 5 | Zechen 12, hohe Lohnsteuer 14, teures Brot 8, Ärger der Arbeiter 16 |
+| Ein Zug auf dem Abstellgleis | Wilhelmine Kessenich | ab Monat 5 | Wohnungsnot 9, Trümmer 4 |
+| Ein Winter ohne Kohle | Hugo Brandhorst | November bis Februar | **knappe Kohle** 26, strenger Winter 14, wenig Strom 6 |
+| Unglück unter Tage | Kurt Matuschek | ab Monat 8 | **Zechen** 7, viele Gruben 5 |
+| Die Ernte fällt aus | Therese Aumüller | Juli bis September | **trockener Sommer** 34, **Höfe** 12 |
+| Ein Bauherr will das Vorkaufsrecht | Eugen Dachtler | ab Monat 5 | **Trümmer** 12, leere Kasse 6, Werke 4 |
+| Eine Brücke über den Rhein | Wilhelmine Kessenich | ab Monat 6, einmal | Aufbau 8, volle Kasse 8, Werke 5 |
+| Eine Fabrik packt die Koffer | Eugen Dachtler | ab Monat 7 | hohe Gewinnsteuer 24, Ärger der Unternehmer 18, **Werke** 6 |
+| Das Brot wird teurer | Wilhelmine Kessenich | ab Monat 5 | teures Brot 20, **knappe Nahrung** 18, Ärger der Arbeiter 6 |
+| Geschäfte hinter dem Bahnhof | Otto Pfannkuch, Polizeirat | ab Monat 6 | **leere Läden** 14, knappe Nahrung 14, teures Brot 6 |
+| Wer sitzt im Aufsichtsrat? | Hugo Brandhorst | ab Monat 8 | **keine Mitbestimmung** 6, Werke 8, Zechen 3, Ärger der Arbeiter 8 |
+| „So leben wir“ | Marlene Osterkamp | ab Monat 6 | schlechte Stimmung 14, Wohnungsnot 10, Trümmer 4 |
+| Das Wasser steigt | Wilhelmine Kessenich | Februar bis April, Juli | **nasses Jahr** 34 |
+| Messe in Hannover | Eugen Dachtler | April, Mai | **Werke** 12, Handel 5, gute Stimmung 6 |
+| Das Endspiel | Kurt Matuschek | Mai bis Juli | Werke 5, gute Stimmung 10 |
+| Wohnungen, aber welche? | Wilhelmine Kessenich | ab Monat 7 | **Wohnungsnot** 18, Trümmer 5 |
+| Der Käfer mit den Streifen | Therese Aumüller | Mai bis August | **Höfe** 14, trockener Sommer 8 |
+| Wer alles verlor und wer nichts | Dr. Agathe Lindholm, Ausgleichskommission | ab Monat 14, einmal | Wohnungsnot 8, volle Kasse 6, Ärger der Arbeiter 5 |
+| Licht aus um acht | Hugo Brandhorst | ab Monat 5 | **wenig Strom** 40, Werke 4 |
+| Die Autobahn endet im Acker | Ludwig Hain, Straßenmeister | ab Monat 6, einmal | wenig Arbeit 8, Werke 5, volle Kasse 6, Aufbau 5 |
+| Die Maschine, die allein wäscht | Gottlieb Häberle, Mechaniker | ab Monat 7, einmal | leere Läden 6, Werke 6, gute Stimmung 6, volle Kasse 4 |
+| Ein See, wo ein Dorf steht | Therese Aumüller | ab Monat 8, einmal | wenig Strom 10, knappe Kohle 5, Höfe 4, Werke 5 |
+| Gelber Nebel über der Stadt | Marlene Osterkamp | Oktober bis März | **Schlote ohne Filter** 16, wenig Strom 3 |
+
+Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, steht in `src/werte/lage.ts` (`LAGESKALA`), alle Antworten und Folgen in `src/werte/ereignisse.ts`.
+
+**Beispiel für Antworten**, das Wiederaufbauprogramm:
+- **Dankend ablehnen:** Bauern +8, Arbeiter −4, Unternehmer −10
+- **Nur Waren nehmen:** 8 Stahl, 20 Holz, 30 Nahrung, Unternehmer +2, Bauern −5. Dafür nach 6 Monaten 14 Monate lang 4 Geld Rate
+- **Alles unterschreiben:** 150 Geld, 14 Stahl, 30 Nahrung, Arbeiter +4, Unternehmer +10, Bauern −6. Dafür nach 5 Monaten 24 Monate lang 9 Geld Rate, und später drückt billige Butter aus Übersee auf die Höfe
+
+**Nachgeschichten:** Sieben Ereignisse kommen nur als Folge einer früheren Antwort: „Butter aus Übersee“, „Dienst nach Vorschrift“, „Noch immer in Baracken“, „Neue Fassaden, neue Mieten“, „Der Rhein klopft an die Holzbrücke“, „Die fehlenden zwölf Seiten“ und „Stille Felder“.
+
+**Sechs Figuren kommen immer wieder:** Marlene Osterkamp (Reporterin), Hugo Brandhorst (Zechendirektor), Therese Aumüller (Bäuerin), Eugen Dachtler (Bauherr und Fabrikant), Wilhelmine Kessenich (Bürgermeisterin) und Kurt Matuschek (Gewerkschafter). Sie merken sich fünf Erlebnisse mit dir und sprechen sie an. Wer Groll hegt, dessen Ereignisse reifen schneller, um 30 % je Punkt Groll. Alle Personen sind erfunden.
+
+**Wetter:** Ob ein Jahr trocken oder nass ist und ob der Winter streng wird, steht mit dem Startwert fest.
+
+### Presse und Chronik
+
+- Jede größere Entscheidung wird zur Schlagzeile. Schichtblatt (Arbeiter), Feld und Stall (Bauern) und Handelsbote (Unternehmer) bewerten sie verschieden, dazu kommt der Landesrundfunk
+- Spätestens alle 3 Monate steht in der Zeitung, was die Leute am meisten bewegt. Dasselbe Thema ruht dann 3 Lageberichte lang
+- Unter Aufsicht des Staates verschwinden kritische Stimmen. Dafür taucht ein heimliches Flugblatt auf
+- 48 Ausgaben bleiben zum Nachlesen. Die Chronik behält höchstens 72 Einträge, Unwichtiges fällt zuerst weg
+- Das Büro vergleicht Januar 1950 mit heute in Zahlen
+- Ein Klick auf ein Wohnhaus oder einen Betrieb zeigt einen Bürger mit Namen und Meinung. Er ergibt sich aus Startwert und Haus und bleibt immer derselbe. Seine Meinung nennt wahre Gründe
+
+### Leserbriefe
+
+Es gibt 12 Briefe. Der erste kommt frühestens in Monat 5, dann folgt alle 4 bis 7 Monate einer. Jeder hat zwei Antworten mit kleiner Wirkung im Bezirk des Absenders. Manche kosten 4 bis 12 Geld. Nach 3 Monaten verfällt ein Brief. Nicht zu antworten kostet nichts.
+
+## 20. Weltmarkt und Nothilfe
+
+Du handelst mit einem namenlosen Weltmarkt. Einkaufen kostet 125 % des Weltpreises, Verkaufen bringt 70 %. Die Preise in der Tabelle gelten, solange der Weltpreis beim üblichen Wert liegt.
+
+| Ware | Vorrat am Start | Üblicher Preis | Einkauf | Verkauf | Höchstens im Monat |
+|---|---|---|---|---|---|
+| Holz | 34 | 1,20 | 1,50 | 0,84 | 12 |
+| Stein | 14 | 1,20 | 1,50 | 0,84 | 12 |
+| Kohle | 67 | 1,60 | 2,00 | 1,12 | 14 |
+| Erz | 10 | 1,90 | 2,38 | 1,33 | 8 |
+| Öl | 0 | 2,60 | 3,25 | 1,82 | 6 |
+| Stahl | 6 | 4,00 | 5,00 | 2,80 | 6 |
+| Getreide | 20 | 0,90 | 1,13 | 0,63 | 16 |
+| Mehl | 10 | 1,10 | 1,38 | 0,77 | 12 |
+| Vieh | 6 | 1,10 | 1,38 | 0,77 | 8 |
+| Nahrung | 80 | 1,30 | 1,63 | 0,91 | 20 |
+| Güter | 12 | 3,20 | 4,00 | 2,24 | 10 |
+
+- **Regel je Ware:** kaufen bis zu einer Menge oder verkaufen ab einer Menge, auf Wunsch mit Preisgrenze. Gehandelt wird am Monatsende
+- **Preise:** Sie bewegen sich im Monat um 30 % auf ihr Ziel zu, dazu kommt ein Zufall von 2 %. Wer dauernd viel kauft oder verkauft, verschiebt den Preis gegen sich, höchstens um 25 %. Untergrenze ist die Hälfte, Obergrenze das 2,6-Fache des üblichen Preises
+- **Jahreszeiten:** Kohle kostet von Oktober bis Januar 35 % mehr und von Mai bis Juli 12 % weniger. Getreide ist von August bis Oktober 22 % billiger und von April bis Juni 25 % teurer. Mehl folgt schwächer. Nahrung kostet von März bis Mai 15 % mehr, Holz und Stein von April bis Juli 15 und 12 %, Güter vor Weihnachten 15 %
+- **Weltlagen:** Ab Monat 14 bewegt alle 16 bis 28 Monate eine Nachricht einen Weltpreis für 7 bis 10 Monate, zum Beispiel Öl auf das 1,7-Fache. Sie kommt ohne Anzeichen
+
+**Nothilfe,** damit niemand feststeckt. Sie hat immer einen Absender:
+
+| Lage am Monatsende | Hilfe | Von |
+|---|---|---|
+| weniger als 6 Holz | 4 Holz | Gemeindehilfe |
+| weniger als 12 Geld | 10 Geld | Notgroschen |
+| Hunger und leeres Lager | 14 Nahrung | Spende aus Übersee |
+
+Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem Monat in Folge, bis zum Sechsfachen. Im Testlauf gibt es nur 1 Holz oder 1 Geld, dafür ohne Folgen.
+
+## 21. Beraterin, Ampeln und Warnungen
+
+**Elsbeth Wiegand** ist Staatssekretärin für Wiederaufbau. Sie schlägt vor, entscheiden musst du.
+
+- Höchstens 3 Vorschläge liegen auf dem Tisch, nie zwei zum selben Problem. Dringendes steht oben
+- Jeder Vorschlag bekommt Punkte: Nutzen geteilt durch die Wurzel des Aufwands. Ein Prozentpunkt Zustimmung im ganzen Land zählt 5
+- Sie nennt den stärksten Grund für Ärger mit Zahl und sagt, welchem Staatsziel ein Rat hilft
+- Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen
+- Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
+- „Zeig es mir“ führt zur Stelle, „So machen“ führt den Rat aus. In den Einstellungen lässt sie sich abschalten
+
+**Fünf Ampeln** stehen immer in der Kopfleiste. Ein Klick beantwortet „Warum?“ mit den Gründen und Zahlen.
+
+| Ampel | Achtung | Schlecht |
+|---|---|---|
+| Geld | Kasse reicht noch höchstens 6 Monate | höchstens 2 Monate oder unter 15 Geld |
+| Stimmung | unter 52 % | unter 47 % |
+| Versorgung: Nahrung, ab Juli auch Winterkohle | reicht noch höchstens 4 Monate | höchstens 1 Monat |
+| Arbeit | ab 5 % ohne Arbeit, oder weniger als 90 % der Stellen besetzt | ab 12 % ohne Arbeit |
+| Strom | weniger als 8 % Reserve | weniger als 90 % gedeckt |
+
+Ampel, Meldungen, Handel und Beraterin rechnen mit derselben Vorschau. Sie schaut höchstens 24 Monate voraus. Die **Zeitleiste** unten zeigt heute und die nächsten 12 Monate mit allem, was fertig wird, abläuft oder entschieden werden muss.
+
+**Einführung:** Acht Schritte führen durch die ersten 6 Monate: Trümmer, Nahrung, Wohnhaus, Handel, Stimmungskarte, Büro, Kohle und das erste Gesetz. Dazu erklärt das Spiel fünf Dinge einmal, wenn sie zum ersten Mal vorkommen: Depesche, Staatsziel, Wahlkampf, Streik und Winter. Jeder Schritt lässt sich überspringen, die ganze Einführung beenden.
+
+## 22. Staatsziele
+
+Ab Monat 2 stehen drei Ziele zur Wahl. Gezählt wird ab dem Tag, an dem du eines annimmst.
+
+| Ziel | Was zu tun ist | Monate | Zustimmung |
+|---|---|---|---|
+| Steine weg, Straße frei | 12 Trümmerfelder räumen | 12 | +4 |
+| Ein Schlüssel für jeden | Wohnraum für 70 Menschen mehr | 14 | +5 |
+| Tapete statt Dachpappe | 8 Häuser mehr, die besser sind als Notwohnungen | 16 | +5 |
+| Töpfe, Schuhe, Radios | 260 Güter herstellen | 12 | +4 |
+| Licht bis unters Dach | 16 Strom mehr als am Anfang | 14 | +4 |
+| Volle Speicher | 60 Nahrung mehr im Lager als am Anfang | 12 | +4 |
+
+- Ein verfehltes Ziel kostet 3 Punkte. Danach sind 3 Monate Pause
+- Jedes Ziel endet spätestens einen Monat vor der Wahl. Angeboten wird nur, was bis dahin noch mindestens 60 % seiner Frist hat

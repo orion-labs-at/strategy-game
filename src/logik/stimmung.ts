@@ -1,22 +1,24 @@
 import { gebaeudeWerte } from '../werte/gebaeude';
-import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, type Anteile, type Gruppe } from '../werte/politik';
-import { PRESSE } from '../werte/presse';
+import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, type Anteile, type Gruppe, type Stufe } from '../werte/politik';
 import { STROM } from '../werte/regionen';
 import { STEUERLISTE, steuerwerte } from '../werte/steuern';
-import { fuelle, imBezirk, THEMEN, type Thema, type Themenwerte } from '../werte/themen';
+import { aktengrund, bezirksworte, fuelle, imBezirk, THEMEN, type Thema, type Themenwerte } from '../werte/themen';
 import { WAREN, type Ware } from '../werte/waren';
+import { VOLK } from '../werte/wirtschaft';
 import { bezirkslage, bezirkVon } from './bezirke';
 import { je, klemme } from './felder';
 import { giltJetzt, steuerlaune } from './haushalt';
 import { anzahl, betriebsart, eintraege, fehlendeRohstoffe, monat } from './kennzahlen';
+import { bezahlterTeil } from './politik';
 import { kohlekraftwerke, strom } from './strom';
 import type { Bezirk, Gebaeude, Grund, Partie, Staat } from './typen';
+import { monatsfaktor } from './zeit';
 
 /* Was die drei Gruppen in jedem Bezirk denken und warum. Alle Ursachen stehen in `ursachen`. */
 
 export function neuerBezirk(name: string, einwohner: number, suchende = 0, anteile: Anteile = ANTEILE.europa): Bezirk {
   return {
-    name, einwohner, suchende, anteile: { ...anteile }, stimmung: je(GRUPPENLISTE, () => STIMMUNG.start), gruende: je(GRUPPENLISTE, () => []), zustimmung: STIMMUNG.start,
+    name, einwohner, suchende, anteile: { ...anteile }, stimmung: je(GRUPPENLISTE, () => STIMMUNG.start), gruende: je(GRUPPENLISTE, () => []), zustimmung: STIMMUNG.start, vormonat: STIMMUNG.start,
     aufbau: 0, nachhall: [], streik: null, streikAb: 0, besuchAb: 0,
   };
 }
@@ -68,6 +70,8 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
   const muehlen = anzahl(p, s.nr, 'muehle') + anzahl(p, s.nr, 'viehhof'), schlachthoefe = anzahl(p, s.nr, 'schlachthof');
   const verkauft = (w: Ware) => s.regeln[w]?.art === 'verkaufen' || s.vormonat.ausfuhr[w] > 0, hoefe = orte.reduce((n, o) => n + o.getreidehoefe, 0), stall = orte.reduce((n, o) => n + o.viehhoefe, 0);
   const vor = s.verlauf[s.verlauf.length - 13], wuchs = vor ? s.kraft / vor - 1 : null;
+  // Freude macht ein Gesetz nur, soweit es bezahlt wird. Der Ärger darüber bleibt.
+  const lob = (st: Stufe, g: Gruppe): number => { const wert = st.stimmung[g] ?? 0; return wert > 0 ? wert * bezahlterTeil(s, st) : wert; };
   return s.bezirke.map((b, i) => {
     const o = orte[i], l = lagen[i], leute = Math.max(1, b.einwohner), stufe = o.haeuser ? o.stufen / o.haeuser : 1, liste: Ursachen = { arbeiter: [], bauern: [], unternehmer: [] };
     const an = (g: Gruppe, thema: Thema, text: string, wert: number, mehr: Partial<Ursache> = {}) => { if (wert) liste[g].push({ thema, text, wert, ...mehr }); };
@@ -75,7 +79,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     const gleich = { arbeiter: 1, bauern: 1, unternehmer: 1 };
 
     // Not und Aufbau treffen alle.
-    if (s.hunger > 0.05) alle('hunger', 'Hunger', U.hunger, s.hunger); else alle('hunger', 'Genug zu essen', U.satt, 1);
+    if (s.hunger > 0.05) alle('hunger', 'Hunger', U.hunger, s.hunger); else if (s.vorrat.nahrung >= s.einwohner * VOLK.nahrung * monatsfaktor(p) * U.sattAb) alle('hunger', 'Genug zu essen', U.satt, 1);
     alle('kaelte', 'Kalte Wohnungen', U.kaelte, s.kaelte);
     alle('truemmer', 'Trümmer im Bezirk', gleich, -Math.min(U.truemmerHoechstens, o.ruinen * U.truemmer), { n: o.ruinen });
     alle('aufbau', 'Es wird aufgebaut', gleich, Math.min(U.aufbauHoechstens, b.aufbau * U.aufbau * 100 / Math.max(60, leute)));
@@ -87,9 +91,10 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     for (const t of STEUERLISTE) { const w = steuerwerte(t), satz = s.steuern[t]; for (const g of GRUPPENLISTE) an(g, t === 'lohn' ? 'lohnsteuer' : t === 'gewinn' ? 'gewinnsteuer' : 'brotpreis', satz > w.ueblich ? w.hoch : w.tief, steuerlaune(t, satz, g)); }
     for (const k of GESETZLISTE) {
       const { stufen, name } = gesetzwerte(k), w = q.wechsel[k], anteil = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1;
-      for (const g of GRUPPENLISTE) an(g, 'gesetz', `${name}: ${stufen[q.gesetze[k]].name}`, (w ? (stufen[w.von].stimmung[g] ?? 0) * (1 - anteil) : 0) + (stufen[q.gesetze[k]].stimmung[g] ?? 0) * anteil, { name });
+      for (const g of GRUPPENLISTE) an(g, 'gesetz', `${name}: ${stufen[q.gesetze[k]].name}`, (w ? lob(stufen[w.von], g) * (1 - anteil) : 0) + lob(stufen[q.gesetze[k]], g) * anteil, { name });
     }
-    for (const x of s.nachwirkung) if (giltJetzt(x, m)) for (const g of GRUPPENLISTE) an(g, 'ereignis', x.text, x.stimmung[g] ?? 0, { name: x.text });
+    alle('unbezahlt', 'Gesetze ohne Geld', gleich, -(1 - q.bezahlt) * U.unbezahlt);
+    for (const x of s.nachwirkung) if (giltJetzt(x, m)) for (const g of GRUPPENLISTE) an(g, 'ereignis', aktengrund(x.text), x.stimmung[g] ?? 0, { name: x.text });
 
     // Arbeiter: ein Dach und eine Schicht
     const ohneDach = b.suchende / (leute + b.suchende), ohneArbeit = l.kraefte ? 1 - Math.min(l.kraefte, l.stellen) / l.kraefte : 0;
@@ -133,7 +138,7 @@ export function dringendstes(s: Staat, nr: number, alle: Ursachen[]): Problem | 
   }
   const [schlimm] = [...summe.values()].sort((x, y) => x.wert - y.wert);
   if (!schlimm || schlimm.wert > -STIMMUNG.problemAb) return null;
-  const { u, gruppe } = schlimm, w: Themenwerte = THEMEN[u.thema], werte = { bezirk: b.name, im: imBezirk(b.name), n: u.n, ware: u.ware && WAREN[u.ware].name, gesetz: u.name, titel: u.name };
+  const { u, gruppe } = schlimm, w: Themenwerte = THEMEN[u.thema], werte = { ...bezirksworte(b.name), n: u.n, ware: u.ware && WAREN[u.ware].name, gesetz: u.name, titel: u.name };
   return { thema: u.thema, text: fuelle(u.n === 1 && w.eins ? w.eins : w.satz, werte), hilft: fuelle(w.hilft, werte), gruppe };
 }
 
@@ -158,20 +163,52 @@ export function fasseZusammen(s: Staat): void {
 /** Das Wichtigste zuerst. Kleinigkeiten zeigt das Büro nicht. */
 const sichtbar = (gruende: Grund[]): Grund[] => gruende.filter(([, w]) => Math.abs(w) >= STIMMUNG.sichtbarAb).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
 
+/** Eine Ursache in Punkten Zustimmung des ganzen Landes, gewichtet nach Gruppen und Bezirken. `bezirk`: wo sie am meisten ausmacht */
+export interface Landesgrund { text: string; zahl: number; thema: Thema; hilft: string; bezirk: number }
+/**
+ * Woraus die Zustimmung heute besteht: Grundvertrauen, alle Ursachen samt Nachhall und der Rest, der sich erst mit den Monaten durchspricht.
+ * Alles zusammen ergibt genau die Zustimmung. Warum-Karte, Beraterin und Wahlabend lesen hier dieselben Zahlen.
+ */
+export function landesgruende(p: Partie, s: Staat, alle = ursachen(p, s)): { grundwert: number; gruende: Landesgrund[]; unterwegs: number } {
+  const leute = Math.max(1, s.bezirke.reduce((n, b) => n + b.einwohner, 0)), summe = new Map<string, Landesgrund & { je: number[] }>();
+  s.bezirke.forEach((b, i) => {
+    const plus = (text: string, zahl: number, thema: Thema, hilft: string) => {
+      let x = summe.get(text);
+      if (!x) summe.set(text, x = { text, zahl: 0, thema, hilft, bezirk: i, je: s.bezirke.map(() => 0) });
+      x.zahl += zahl; x.je[i] += zahl;
+    };
+    for (const g of GRUPPENLISTE) {
+      const teil = b.anteile[g] * b.einwohner / leute;
+      for (const u of alle[i][g]) plus(u.text, u.wert * teil, u.thema, fuelle(THEMEN[u.thema].hilft, { ware: u.ware && WAREN[u.ware].name }));
+      for (const x of b.nachhall) if (x.wert[g]) plus(x.text, x.wert[g]! * teil, 'ereignis', THEMEN.ereignis.hilft);
+    }
+  });
+  const gruende = [...summe.values()].map(({ je: teile, ...x }): Landesgrund => {
+    const bezirk = teile.reduce((a, n, i) => Math.abs(n) > Math.abs(teile[a]) ? i : a, 0);
+    // „Dort Betriebe bauen“ hilft nur, wenn davor steht, wo. Gibt es nur einen Bezirk, fällt das „Dort“ weg.
+    const hilft = !x.hilft.startsWith('Dort ') ? x.hilft : s.bezirke.length > 1 ? `Vor allem ${imBezirk(s.bezirke[bezirk].name)}. ${x.hilft}` : x.hilft['Dort '.length].toUpperCase() + x.hilft.slice('Dort '.length + 1);
+    return { ...x, bezirk, hilft };
+  }).sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl));
+  return { grundwert: STIMMUNG.grundwert, gruende, unterwegs: s.politik.zustimmung - STIMMUNG.grundwert - gruende.reduce((n, x) => n + x.zahl, 0) };
+}
+
 /* ---------- Einmalige Anlässe ---------- */
+
+/** Was von einem Anlass wirklich ankommt. Unter Aufsicht des Staates spricht sich Ärger langsamer herum. */
+export const kommtAn = (s: Staat, wert: number): number => wert < 0 ? wert * (1 - (gesetzwerte('presse').stufen[s.politik.gesetze.presse].daempft ?? 0)) : wert;
 
 /**
  * Hebt oder senkt die Stimmung sofort. Die Wirkung steht als eigener Grund im Büro und verklingt von Monat zu Monat.
  * `bezirke` ohne Angabe: das ganze Land.
  */
-export function stoss(s: Staat, text: string, wert: number | Partial<Record<Gruppe, number>>, bezirke: readonly number[] = s.bezirke.map((_, i) => i)): void {
+export function stoss(s: Staat, text: string, wert: number | Partial<Record<Gruppe, number>>, bezirke: readonly number[] = s.bezirke.map((_, i) => i), antwort = false): void {
   for (const i of bezirke) {
     const b = s.bezirke[i];
     for (const g of GRUPPENLISTE) {
-      const roh = typeof wert === 'number' ? wert : wert[g] ?? 0, um = roh < 0 && s.politik.gesetze.presse ? roh * PRESSE.aufsicht : roh;
+      const um = kommtAn(s, typeof wert === 'number' ? wert : wert[g] ?? 0);
       if (!um) continue;
       let n = b.nachhall.find(x => x.text === text);
-      if (!n) b.nachhall.push(n = { text, wert: {} });
+      if (!n) b.nachhall.push(n = antwort ? { text, wert: {}, antwort } : { text, wert: {} });
       const neu = klemme(b.stimmung[g] + um, 0, 100);
       n.wert[g] = (n.wert[g] ?? 0) + neu - b.stimmung[g];
       b.stimmung[g] = neu;
@@ -187,11 +224,11 @@ export function stoss(s: Staat, text: string, wert: number | Partial<Record<Grup
 export function fuehle(p: Partie, s: Staat, alle = ursachen(p, s)): void {
   const q = s.politik, vorher = q.verlauf[q.verlauf.length - 1], welle = klemme((q.zustimmung - vorher) * STIMMUNG.schwung, -3, 3);
   s.bezirke.forEach((b, i) => {
-    const mittel = b.zustimmung;
+    const mittel = b.vormonat = b.zustimmung;
     // Stimmung ist Grundstimmung plus Nachhall. Nur die Grundstimmung folgt den Ursachen, der Nachhall verklingt für sich.
     const halle = (g: Gruppe) => b.nachhall.reduce((n, x) => n + (x.wert[g] ?? 0), 0), alt = je(GRUPPENLISTE, halle);
     for (const x of b.nachhall) for (const g of GRUPPENLISTE) {
-      const w = (x.wert[g] ?? 0) * ((x.wert[g] ?? 0) > 0 ? STIMMUNG.nachhallGut : STIMMUNG.nachhallSchlecht);
+      const jetzt = x.wert[g] ?? 0, w = jetzt * (jetzt > 0 ? STIMMUNG[x.antwort ? 'antwortGut' : 'nachhallGut'] : STIMMUNG[x.antwort ? 'antwortSchlecht' : 'nachhallSchlecht']);
       if (Math.abs(w) >= 0.4) x.wert[g] = w; else delete x.wert[g];
     }
     b.nachhall = b.nachhall.filter(x => GRUPPENLISTE.some(g => x.wert[g]));

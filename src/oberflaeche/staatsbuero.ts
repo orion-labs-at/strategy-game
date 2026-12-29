@@ -8,7 +8,7 @@ import { Presse } from './buero/presse';
 import { Schreibtisch } from './buero/schreibtisch';
 import { Tendenz } from './buero/tendenz';
 import { Volk } from './buero/volk';
-import { druckwaechter } from './dom';
+import { druckwaechter, zeigeRest } from './dom';
 import type { Bueroblatt, Leitstand } from './leitstand';
 
 const REITER: readonly [Bueroblatt, string][] = [['schreibtisch', 'Schreibtisch'], ['haushalt', 'Haushalt'], ['volk', 'Volk'], ['gesetze', 'Gesetze'], ['presse', 'Presse']];
@@ -32,8 +32,14 @@ export class Staatsbuero implements Buero {
 
   constructor(readonly leitstand: Leitstand) {
     this.seiten = { schreibtisch: new Schreibtisch(this), haushalt: new Haushalt(this), volk: new Volk(this), gesetze: new Gesetze(this), presse: new Presse(this) };
+    this.kasten.addEventListener('scroll', () => this.rolle(), true);
+    new ResizeObserver(() => this.rolle()).observe(this.kasten);
     leitstand.wurzel.append(this.kasten);
   }
+
+  private rolle(): void { zeigeRest(this.kasten.querySelector('.bu-blatt')); }
+  /** Auch ein anderer Stand derselben Partie ist eine andere Partie. Entwürfe von vorhin gelten dort nicht. */
+  vergiss(): void { this.partie = ''; }
 
   /** Ohne Blatt liegt das zuletzt offene oben. Wer schon im Büro ist, blättert nur um. */
   schalte(offen: boolean, blatt?: Bueroblatt): void {
@@ -71,7 +77,7 @@ export class Staatsbuero implements Buero {
     this.tendenz.merke(partie, lage.zeit.monat, lage.staat.bezirke);
     if (!this.offen || !sofort && this.gedrueckt()) return;
     if (this.hinweis && performance.now() > this.hinweis.bis) this.hinweis = null;
-    const fragen = lage.ende ? [] : spiel.entscheidungen();
+    const fragen = this.leitstand.offeneFragen();
     // Neu gezeichnet wird achtmal im Monat und immer, wenn etwas geschieht. Was gleich bleibt, fasst `gleiche` nicht an.
     const stand = JSON.stringify([this.blatt, this.zug, !!this.hinweis, lage.zeit.monat, Math.floor(lage.zeit.anteil * 8), Math.floor(lage.staat.geld / 5), lage.meldungen.at(-1)?.nr, fragen.map(f => f.schluessel), spiel.leserbrief()?.schluessel, !!lage.ende]);
     if (stand === this.stand) return;
@@ -81,6 +87,7 @@ export class Staatsbuero implements Buero {
       this.reiter(fragen.length),
       h('div', { class: 'bu-blatt', role: 'tabpanel', 'aria-label': REITER.find(([b]) => b === this.blatt)![1], 'data-merk': this.blatt }, this.seiten[this.blatt].zeige()),
       h('p', { class: `bu-hinweis${this.hinweis?.schlecht ? ' schlecht' : ''}`, role: this.hinweis?.schlecht ? 'alert' : 'status', 'data-merk': 'hinweis', hidden: !this.hinweis }, this.hinweis?.text)));
+    this.rolle();
   }
 
   private blaettere(blatt: Bueroblatt): void {

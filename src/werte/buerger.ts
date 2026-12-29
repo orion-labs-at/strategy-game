@@ -51,18 +51,18 @@ export const FAMILIEN = {
   mann: ['verheiratet, {n} Kinder', 'verheiratet, ein Kind', 'verwitwet, {n} Kinder', 'verlobt, die Hochzeit wartet auf eine Wohnung', 'ledig, wohnt beim Bruder', 'ledig, wohnt bei den Eltern', 'verheiratet, {n} Kinder und die Schwiegermutter', 'seit einem Jahr aus der Gefangenschaft zurück, ein Kind', 'verheiratet, {n} Kinder, eines davon spielt Trompete', 'ledig, wohnt mit einem Dackel'],
 } as const;
 
-/** Was jemand sagt. Platzhalter: {im}, {bezirk}, {n}, {ware}, {name} */
+/** Was jemand sagt. Platzhalter: {im}, {wer}, {n}, {ware}, {name} */
 export const MEINUNGEN: Record<Thema, { gut?: readonly string[]; schlecht?: readonly string[] }> = {
   hunger: {
     gut: ['Der Teller ist voll. Das war lange nicht selbstverständlich.', 'Sonntags gibt es wieder Braten, und montags reden wir noch davon.', 'Meine Mutter hortet immer noch Zucker. Dabei gibt es welchen.', 'Satt ins Bett zu gehen ist ein Regierungsprogramm, das ich verstehe.'],
     schlecht: ['Mein Magen knurrt lauter als der Nachbarshund.', 'Wir teilen das Brot jetzt mit dem Lineal.', 'Die Kinder fragen nicht mehr, was es gibt, sondern ob.', 'Steckrüben am Montag, am Dienstag, am Mittwoch. Ich hatte gehofft, das sei vorbei.'],
   },
   kaelte: { schlecht: ['Im Schlafzimmer gefriert das Waschwasser.', 'Wir heizen ein Zimmer und wohnen zu fünft darin.', 'Gestern haben wir den Gartenzaun verheizt. Der Garten fehlt mir nicht, der Zaun schon.', 'Ich gehe in Mantel und Mütze ins Bett. Vornehm geht anders.'] },
-  wohnungsnot: { schlecht: ['{im} suchen {n} Leute ein Dach. Zwei davon schlafen in meiner Küche.', 'Wir hausen im Keller. Oben ist ja nichts mehr.', 'Auf dem Wohnungsamt kennt man mich inzwischen beim Vornamen.', 'Mein Cousin wohnt in der Badewanne. Baden können wir jetzt beim Nachbarn.'] },
+  wohnungsnot: { schlecht: ['So viele {im} suchen noch ein Dach. Zwei davon schlafen in meiner Küche.', 'Wir hausen im Keller. Oben ist ja nichts mehr.', 'Auf dem Wohnungsamt kennt man mich inzwischen beim Vornamen.', 'Mein Cousin wohnt in der Badewanne. Baden können wir jetzt beim Nachbarn.'] },
   enge: { schlecht: ['Drei Familien, ein Herd. Du kannst dir die Gespräche denken.', 'Im Treppenhaus wird schon geschlafen, natürlich in Schichten.', 'Es ist so eng, dass man beim Umdrehen Bitte sagt.'] },
   arbeitslos: {
     gut: ['Ich habe Arbeit. Die Hände tun weh, der Rest ist zufrieden.', 'Wer {im} arbeiten will, findet etwas. Mein Schwager sucht trotzdem noch.', 'Lohntüte am Freitag, Tanz am Samstag. So darf es bleiben.'],
-    schlecht: ['Jeden Morgen um sechs stehe ich am Werkstor. Um sieben gehe ich wieder heim.', '{n} Leute ohne Arbeit {im}, und alle sitzen in derselben Kneipe vor einem Glas Wasser.', 'Ich kann mauern, schweißen und Trecker fahren. Zurzeit fahre ich Kinderwagen.', 'Der Stempel vom Arbeitsamt ist der einzige, der hier Überstunden macht.'],
+    schlecht: ['Jeden Morgen um sechs stehe ich am Werkstor. Um sieben gehe ich wieder heim.', 'Wer {im} keine Arbeit hat, sitzt in derselben Kneipe wie ich, vor einem Glas Wasser.', 'Ich kann mauern, schweißen und Trecker fahren. Zurzeit fahre ich Kinderwagen.', 'Der Stempel vom Arbeitsamt ist der einzige, der hier Überstunden macht.'],
   },
   lohnsteuer: {
     gut: ['In der Lohntüte klimpert es wieder. Das hört man gern.', 'Vom Lohn bleibt etwas übrig. Ich habe zweimal nachgezählt.'],
@@ -84,7 +84,7 @@ export const MEINUNGEN: Record<Thema, { gut?: readonly string[]; schlecht?: read
     gut: ['Wir haben jetzt ein Bad. Mit Tür! Ich habe Gäste nur dafür eingeladen.', 'Tapete, Balkon, Geranien. Meine Mutter weint jedes Mal ein bisschen.', 'Seit das Haus fertig ist, putzt mein Mann freiwillig. Ein Wunder, sagt der Pfarrer.'],
     schlecht: ['Durch die Wand höre ich den Nachbarn denken.', 'Pappe im Fenster ist auch nur ein Fenster für Leute mit Fantasie.', 'Die Notwohnung heißt so, weil wir sie nötig haben. Schön ist sie nicht.'],
   },
-  truemmer: { schlecht: ['Vor meinem Fenster liegt noch das halbe Nachbarhaus.', 'Die Kinder spielen Burg im Schutt. Mir wäre ein Spielplatz lieber.', '{n} Trümmerfelder {im}. Ich habe sie gezählt, ich komme ja an allen vorbei.', 'Aus dem Schutt wachsen schon Birken. So lange liegt er da.'] },
+  truemmer: { schlecht: ['Vor meinem Fenster liegt noch das halbe Nachbarhaus.', 'Die Kinder spielen Burg im Schutt. Mir wäre ein Spielplatz lieber.', '{n} {n|Trümmerfeld|Trümmerfelder} {im}. Ich habe nachgezählt, ich komme ja jeden Tag vorbei.', 'Aus dem Schutt wachsen schon Birken. So lange liegt er da.'] },
   aufbau: { gut: ['Hier wird gehämmert von früh bis spät. Schlaf wird überschätzt.', 'Jede Woche steht {im} etwas, das vorher nicht da war.', 'Man muss aufpassen, wo man hintritt, überall frischer Beton. Herrlich.'] },
   hoefe: {
     gut: ['{im} hat jeder Bauer seinen Hof. So gehört sich das.', 'Der Hof läuft, die Kinder helfen, der Hahn übertreibt.'],
@@ -95,7 +95,7 @@ export const MEINUNGEN: Record<Thema, { gut?: readonly string[]; schlecht?: read
     schlecht: ['Mein Weizen liegt in der Scheune und bekommt langsam Persönlichkeit.', 'Keiner kauft das Korn. Die Mäuse sind sehr zufrieden mit dir.'],
   },
   vieh: { gut: ['Das Vieh verkauft sich gut. Die Kühe wissen es zum Glück nicht.'], schlecht: ['Für meine Rinder findet sich kein Käufer. Sie haben inzwischen alle Namen.', 'Der Stall ist voll, der Geldbeutel leer. Umgekehrt wäre es praktischer.'] },
-  hofwege: { schlecht: ['Bis zum Lager fahre ich so lange, dass die Milch unterwegs Butter wird.', 'Der Gaul kennt den Weg zum Lager im Schlaf. Er schläft auch unterwegs.', 'Ein Lagerhaus in der Nähe, und ich hätte den halben Tag gewonnen.'] },
+  hofwege: { schlecht: ['Bis zum Lager fahre ich so lange, dass die Milch unterwegs Butter wird.', 'Der Gaul kennt den Weg zum Lager im Schlaf. Er schläft auch unterwegs.', 'Ein Lager in der Nähe, und ich hätte den halben Tag gewonnen.'] },
   leute: { schlecht: ['Ich hänge das Schild „Helfer gesucht“ gar nicht mehr ab.', 'Maschinen habe ich, Aufträge auch. Nur Leute fehlen {im}.', 'Der beste Arbeiter im Betrieb bin ich. Das ist kein gutes Zeichen.'] },
   werke: {
     gut: ['Die Werke laufen, die Bücher stimmen, ich schlafe wie ein Stein.', 'Bei uns raucht der Schornstein, und zwar vor Aufträgen.'],
@@ -106,6 +106,7 @@ export const MEINUNGEN: Record<Thema, { gut?: readonly string[]; schlecht?: read
   strom: { schlecht: ['Gestern wieder Kerzen. Romantisch war das nur beim ersten Mal.', 'Das Licht ging aus, als der Zahnarzt bohrte.', 'Das Radio schweigt immer genau vor dem Tor.'] },
   wachstum: { gut: ['Es geht voran. Mein Steuerberater lächelt, das macht mir fast Angst.', 'Mehr Aufträge als im letzten Jahr. Ich habe einen zweiten Bleistift gekauft.'], schlecht: ['Das Geschäft tritt auf der Stelle. Die Stelle ist schon ganz ausgetreten.', 'Stillstand ist Rückschritt, sagte mein Vater. Er hatte immerhin Kundschaft.'] },
   streik: { schlecht: ['Am Tor stehen die Leute mit Plakaten und in der Halle die Maschinen.', 'Der Streik kostet mich jeden Tag eine Woche.'] },
+  unbezahlt: { schlecht: ['Das Gesetz steht im Blatt, nur das Geld dazu ist nie angekommen.', 'Beschlossen habt ihr viel. Bezahlt habt ihr davon wenig.'] },
   gesetz: {
     gut: ['Beim Gesetz „{name}“ habt ihr euch ausnahmsweise etwas gedacht.', '„{name}“, so heißt das Gesetz. Ich finde es richtig, und das sage ich selten.', 'Ich habe das Gesetz „{name}“ gelesen. Bis zum Ende! Es ist gut.'],
     schlecht: ['Das Gesetz „{name}“ hat jemand geschrieben, der noch nie gearbeitet hat.', 'Beim Stichwort „{name}“ wird am Stammtisch laut geredet. Nicht freundlich.', 'Wer sich „{name}“ ausgedacht hat, darf gern einmal bei mir vorbeikommen.'],

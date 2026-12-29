@@ -79,3 +79,6 @@ export const gebaeudebild = (name: Bildname, groesse: 'klein' | 'gross' = 'klein
   if (b) l.getContext('2d')!.drawImage(b, 0, 0);
   return l;
 };
+
+/** Merkt am Kasten an, dass es weiter unten noch etwas gibt. Der Stil zeigt dann einen weichen Verlauf. */
+export function zeigeRest(rolle: HTMLElement | null): void { rolle?.toggleAttribute('data-mehr', rolle.scrollHeight - rolle.clientHeight - rolle.scrollTop > 8); }
