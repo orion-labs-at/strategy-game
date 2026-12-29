@@ -7,7 +7,12 @@ const monate = (s: Spiel, n: number, jeMonat: (s: Spiel) => void = () => {}): Sp
 };
 /** Tut, was der Berater rät, und beantwortet jede Frage mit der ersten erlaubten Wahl. */
 const folge = (s: Spiel): void => {
-  for (const e of s.entscheidungen()) { const w = e.wahlen.find(x => !x.grund); if (w) expect(s.befehl(w.aktion), `${e.titel}: ${w.name}`).toEqual({ ok: true }); }
+  const offen = s.entscheidungen().map(e => e.schluessel);
+  for (const k of offen) {
+    // Jede Antwort kann die nächste Frage ändern, etwa wenn danach kein Vertrag mehr Platz hat.
+    const e = s.entscheidungen().find(x => x.schluessel === k), w = e?.wahlen.find(x => !x.grund);
+    if (e && w) expect(s.befehl(w.aktion), `${e.titel}: ${w.name}`).toEqual({ ok: true });
+  }
   for (const { ziel, fehlt } of s.berater()) {
     if (fehlt || !ziel) continue;
     if (ziel.art === 'bauen') s.befehl({ art: 'bauen', typ: ziel.typ, feld: ziel.feld });

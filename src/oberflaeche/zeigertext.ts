@@ -35,7 +35,7 @@ export class Zeigertext {
     else if (schwebt >= 0 && karte.bebaut[schwebt]) {
       const g = this.leitstand.lage.gebaeude.find(x => x.nr === karte.bebaut[schwebt]);
       if (g) zeilen.push(['', g.name], [g.lage.art === 'problem' ? 'nein' : g.lage.art === 'warten' ? 'achtung' : 'ja', g.lage.text]);
-    } else if (schwebt >= 0 && karte.rohstoff[schwebt]) zeilen.push(['', karte.rohstoff[schwebt] === ROHSTOFF.erz ? 'Erzvorkommen' : 'Ölfeld']);
+    } else if (schwebt >= 0 && karte.rohstoff[schwebt]) zeilen.push(['', karte.rohstoff[schwebt] === ROHSTOFF.erz ? 'Erzvorkommen' : karte.rohstoff[schwebt] === ROHSTOFF.kohle ? 'Kohlevorkommen' : 'Ölfeld']);
 
     const neu = JSON.stringify(zeilen);
     if (neu !== this.inhalt) {

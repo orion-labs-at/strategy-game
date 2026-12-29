@@ -1,0 +1,96 @@
+import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe } from '../werte/politik';
+import {
+  anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, PRESSE, type Anlass, type Blatt,
+} from '../werte/presse';
+import { fuelle, imBezirk, THEMEN } from '../werte/themen';
+import { WAREN } from '../werte/waren';
+import { monat } from './kennzahlen';
+import type { Ursache, Ursachen } from './stimmung';
+import type { Ausgabe, Partie, Staat } from './typen';
+
+/* Dieselbe Nachricht, drei Sichtweisen. Texte stehen in werte/presse.ts, hier steht, wann was gedruckt wird. */
+
+type Fuellung = Partial<Record<string, string | number>>;
+type Vorlagen = Partial<Record<Blatt, readonly string[]>>;
+
+/** Wie oft gab es diesen Anlass schon? Beginnt je Partie woanders, damit nicht jede mit derselben Schlagzeile anfängt. */
+function zaehle(p: Partie, s: Staat, art: string): number {
+  const { zaehler } = s.politik.druck, n = zaehler[art] ?? 0;
+  zaehler[art] = n + 1;
+  return Math.abs(p.startwert) % 7 + n;
+}
+
+/** Setzt eine Ausgabe. Unter staatlicher Aufsicht verschwinden die kritischen Blätter, dafür kursiert ein Flugblatt. Bots lesen keine Zeitung. */
+function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schlecht' | 'bezirk'>, vorlagen: Vorlagen, werte: Fuellung, nr: number): void {
+  if (s.kern) return;
+  const name = s.bezirke[kopf.bezirk]?.name, alles = { bezirk: name ?? 'Das Land', im: name ? imBezirk(name) : 'im ganzen Land', chef: s.profil.fuehrung, ...werte };
+  const aufsicht = s.politik.gesetze.presse > 0, erlaubt = (b: Blatt) => b === 'flugblatt' ? aufsicht : !aufsicht || b === 'rundfunk' || (b === 'boerse' && !kopf.schlecht);
+  s.politik.zeitung.push({
+    nr: ++p.nummer, monat: monat(p), ...kopf, anlass: fuelle(kopf.anlass, alles),
+    texte: BLATTLISTE.filter(b => vorlagen[b]?.length && erlaubt(b)).map(blatt => ({ blatt, text: fuelle(vorlagen[blatt]![nr % vorlagen[blatt]!.length], alles) })),
+  });
+  if (s.politik.zeitung.length > PRESSE.archiv) s.politik.zeitung.shift();
+}
+
+/** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. */
+export function drucke(p: Partie, s: Staat, art: Anlass, bezirk = -1, werte: Fuellung = {}): void {
+  if (s.kern) return;
+  const w = anlasswerte(art);
+  setze(p, s, { art, anlass: w.titel, schlecht: !!w.schlecht, bezirk }, w.texte, werte, zaehle(p, s, art));
+  if (art in THEMEN || Object.values(LAGE).includes(art)) merke(s, art);
+}
+
+/** Wie die Leser eines Blatts zu etwas stehen, das ihre Gruppe trifft */
+const urteil = (blatt: 'schicht' | 'feld' | 'boerse', wirkung: Partial<Record<Gruppe, number>>, ab: number): 'gut' | 'schlecht' | 'egal' => { const w = wirkung[BLAETTER[blatt].gruppe] ?? 0; return w >= ab ? 'gut' : w <= -ab ? 'schlecht' : 'egal'; };
+
+/** Ein Gesetz ist durch. Neue Stufen haben eigene Texte, sonst entscheidet, wer gewinnt und wer verliert. */
+export function druckeGesetz(p: Partie, s: Staat, gesetz: Gesetz, von: number, stufe: number): void {
+  const { name, stufen } = gesetzwerte(gesetz), titel = `${name}, ${stufen[stufe].name}`, eigene = GESETZTEXTE[gesetz]?.[stufe];
+  const wirkung = Object.fromEntries(GRUPPENLISTE.map(g => [g, (stufen[stufe].stimmung[g] ?? 0) - (stufen[von].stimmung[g] ?? 0)])) as Record<Gruppe, number>;
+  const allgemein: Vorlagen = { rundfunk: ['Das Parlament stimmt zu: {titel}'], flugblatt: ['{titel}: Fragt euch, wer davon hat!'] };
+  for (const b of ['schicht', 'feld', 'boerse'] as const) allgemein[b] = GESETZ_ALLGEMEIN[b][urteil(b, wirkung, 2)];
+  const vorlagen = eigene ? Object.fromEntries(Object.entries(eigene).map(([b, t]) => [b, [t]])) as Vorlagen : allgemein;
+  setze(p, s, { art: 'gesetz', anlass: `Angenommen: ${titel}`, schlecht: false, bezirk: -1 }, vorlagen, { titel }, 0);
+}
+
+/** Der Spieler hat entschieden, und jedes Blatt fragt: Was heißt das für unsere Leser? */
+export function druckeEntscheidung(p: Partie, s: Staat, titel: string, wahl: string, wirkung: Partial<Record<Gruppe, number>>, bezirk = -1): void {
+  if (s.kern) return;
+  const vorlagen: Vorlagen = { rundfunk: ENTSCHEIDUNG_RUNDFUNK, flugblatt: ENTSCHEIDUNG_FLUGBLATT };
+  for (const b of ['schicht', 'feld', 'boerse'] as const) vorlagen[b] = ENTSCHEIDUNG_ALLGEMEIN[b][urteil(b, wirkung, 2)];
+  setze(p, s, { art: 'entscheidung', anlass: titel, schlecht: GRUPPENLISTE.reduce((n, g) => n + (wirkung[g] ?? 0), 0) < -4, bezirk }, vorlagen, { wahl, titel }, zaehle(p, s, 'entscheidung'));
+}
+
+/* ---------- Lagebericht ---------- */
+
+/** Zu welcher Schlagzeile eine Ursache wird, wenn sie die Leute freut. Ärger heißt in der Zeitung wie das Thema selbst. */
+const LAGE: Partial<Record<Ursache['thema'], Anlass>> = {
+  hunger: 'sattGut', wohnen: 'wohnenGut', gueter: 'gueterGut', hoefe: 'hoefeGut', getreide: 'hoefeGut', werke: 'werkeGut', arbeitslos: 'werkeGut', wachstum: 'wachstumGut',
+  lohnsteuer: 'steuerGut', gewinnsteuer: 'steuerGut', brotpreis: 'steuerGut', aufbau: 'aufbau',
+};
+const anlassFuer = (u: Ursache): Anlass | null => u.wert > 0 ? LAGE[u.thema] ?? null : u.thema !== 'aufbau' && u.thema in ANLAESSE ? u.thema as Anlass : null;
+
+/** Themen, die gerade in der Zeitung standen, kommen eine Weile nicht wieder. */
+function merke(s: Staat, art: Anlass): void {
+  const { themen } = s.politik.druck;
+  themen.push(art);
+  if (themen.length > PRESSE.themenpause) themen.shift();
+}
+
+/** Alle drei Monate steht in der Zeitung, was die Leute gerade am meisten bewegt, und wo. */
+export function presseMonat(p: Partie, s: Staat, alle: Ursachen[]): void {
+  const { druck } = s.politik, volk = Math.max(1, s.einwohner);
+  if (s.kern || monat(p) < druck.naechste) return;
+  let best: { art: Anlass; bezirk: number; u: Ursache } | null = null, wert = 0;
+  s.bezirke.forEach((b, bezirk) => { for (const g of GRUPPENLISTE) for (const u of alle[bezirk][g]) {
+    const art = anlassFuer(u);
+    if (!art || druck.themen.includes(art)) continue;
+    // Was viele trifft, zählt mehr. Große Bezirke bestimmen aber nicht allen Gesprächsstoff.
+    const gewicht = Math.abs(u.wert) * (u.wert < 0 ? 1.25 : 1) * b.anteile[g] * (0.4 + b.einwohner / volk);
+    if (gewicht > wert) { wert = gewicht; best = { art, bezirk, u }; }
+  } });
+  const b = best as { art: Anlass; bezirk: number; u: Ursache } | null;
+  if (!b) return;
+  druck.naechste = monat(p) + PRESSE.lageAlle;
+  drucke(p, s, b.art, b.bezirk, { n: b.u.n, ware: b.u.ware && WAREN[b.u.ware].name });
+}

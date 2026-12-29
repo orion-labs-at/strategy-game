@@ -8,22 +8,25 @@ import type { Landschaft, Staerke } from './welt';
 export const STUFEN = [
   { name: 'Agrarland', roh: 0.5, werk: 0, steuern: 1, einwohner: 40, strom: 0, bedarf: {} },
   { name: 'Aufbau', roh: 1.1, werk: 0.25, steuern: 3.5, einwohner: 90, strom: 1, bedarf: { nahrung: 0.4, gueter: 0.3 } },
-  { name: 'Industrie', roh: 2, werk: 1, steuern: 8, einwohner: 180, strom: 3, bedarf: { nahrung: 1.2, gueter: 1 } },
-  { name: 'Wohlstand', roh: 3.2, werk: 2.2, steuern: 15, einwohner: 320, strom: 6, bedarf: { nahrung: 2.4, gueter: 2.2 } },
-  { name: 'Spitzentechnik', roh: 5, werk: 4, steuern: 26, einwohner: 520, strom: 10, bedarf: { nahrung: 4, gueter: 4 } },
+  { name: 'Industrie', roh: 2, werk: 1, steuern: 8, einwohner: 180, strom: 3, bedarf: { nahrung: 1.2, gueter: 1, oel: 0.3 } },
+  { name: 'Wohlstand', roh: 3.2, werk: 2.2, steuern: 15, einwohner: 320, strom: 6, bedarf: { nahrung: 2.4, gueter: 2.2, oel: 0.7 } },
+  { name: 'Spitzentechnik', roh: 5, werk: 4, steuern: 26, einwohner: 520, strom: 10, bedarf: { nahrung: 4, gueter: 4, oel: 1.5 } },
 ] as const satisfies readonly { name: string; roh: number; werk: number; steuern: number; einwohner: number; strom: number; bedarf: Mengen }[];
 export const HOECHSTE_STUFE = STUFEN.length;
 
 /** Was eine Landschaft im Monat bringt. `roh` wächst mit dem Land, `werk` entsteht erst mit Industrie und braucht Strom. */
 export const LANDSCHAFTEN: Record<Landschaft, { name: string; roh: Mengen; werk: Mengen }> = {
   kernland: { name: 'Kernland', roh: {}, werk: {} },
-  ebene: { name: 'Ackerland', roh: { nahrung: 2.4, holz: 0.2 }, werk: { gueter: 1 } },
-  wald: { name: 'Waldland', roh: { holz: 1.7, nahrung: 0.4 }, werk: { gueter: 0.9 } },
+  ebene: { name: 'Ackerland', roh: { getreide: 2.6, vieh: 0.8, holz: 0.2 }, werk: { nahrung: 0.8, gueter: 0.7 } },
+  wald: { name: 'Waldland', roh: { holz: 1.7, vieh: 0.5 }, werk: { gueter: 0.9 } },
   berge: { name: 'Bergland', roh: { stein: 1, erz: 1.1 }, werk: { stahl: 1.1 } },
   kueste: { name: 'Küste', roh: { nahrung: 1.7, stein: 0.3 }, werk: { gueter: 1.2 } },
   oelfeld: { name: 'Ölfelder', roh: { oel: 1.5 }, werk: { gueter: 0.6 } },
   oedland: { name: 'Ödland', roh: { stein: 0.8, erz: 0.7 }, werk: { stahl: 0.7 } },
 };
+
+/** Was ein Kohlerevier zusätzlich zu seiner Landschaft fördert. Wächst mit dem Land. */
+export const KOHLEREVIER = 1.2;
 
 /** Ohne Güter und Nahrung zahlt eine Region nur diesen Anteil ihrer Abgaben. */
 export const ABGABEN_OHNE_VERSORGUNG = 0.4;
@@ -49,7 +52,7 @@ export const PROJEKTE: Record<Exclude<Projekt, 'stufe'>, Projektwerte> = {
   bahn: { name: 'Bahn', text: 'Günstigste Fracht an Land, noch mehr Ertrag. Nötig für Stufe 4.', kosten: { holz: 12, stein: 14, stahl: 10 }, geld: 70, monate: 12 },
   hafen: { name: 'Hafen', text: 'Große Schiffe legen an: billige Fracht über See.', kosten: { holz: 16, stein: 16, stahl: 4 }, geld: 80, monate: 12 },
   schule: { name: 'Schulen', text: '15 % mehr Abgaben. Nötig für Stufe 4.', kosten: { holz: 8, stein: 10 }, geld: 45, monate: 8 },
-  kohle: { name: 'Kohlekraftwerk', text: '14 Strom. Billig, aber der Rauch ärgert die Bürgerbewegung.', kosten: { stein: 14, stahl: 6 }, geld: 60, monate: 10 },
+  kohle: { name: 'Kohlekraftwerk', text: '14 Strom. Billig, aber der Rauch ärgert Arbeiter und Bauern.', kosten: { stein: 14, stahl: 6 }, geld: 60, monate: 10 },
   oel: { name: 'Ölkraftwerk', text: '14 Strom für 1,5 Öl im Monat.', kosten: { stein: 12, stahl: 6 }, geld: 55, monate: 10 },
   wasser: { name: 'Wasserkraftwerk', text: '12 Strom ohne Brennstoff und Rauch. Teuer und langwierig.', kosten: { stein: 30, stahl: 10 }, geld: 110, monate: 20 },
 };
@@ -73,7 +76,7 @@ export const PROJEKTREGEL = {
 export const STROM = {
   /** Das kleine Werk am Regierungssitz trägt die ersten Betriebe. */
   sitz: 10,
-  verbrauch: { erzmine: 1, oelfoerderung: 1, stahlwerk: 3, fabrik: 3 } as Partial<Record<string, number>>,
+  verbrauch: { zeche: 1, erzmine: 1, oelfoerderung: 1, schlachthof: 1, stahlwerk: 3, fabrik: 3 } as Partial<Record<string, number>>,
   erzeugung: { kraftwerk: 10, flusskraftwerk: 6 } as Partial<Record<string, number>>,
   region: { kohle: 14, oel: 14, wasser: 12 } as Record<Kraftwerksart, number>,
   oelJeMonat: 1.5,
@@ -89,13 +92,13 @@ export const STROM = {
  */
 export const KERN = {
   /** Mittlerer Ertrag eines Standorts samt Wegezeit */
-  ertrag: { bauernhof: 0.62, holzfaeller: 0.75, steinbruch: 0.88, erzmine: 0.9, oelfoerderung: 0.62, stahlwerk: 0.9, fabrik: 0.9 } as Partial<Record<string, number>>,
+  ertrag: { bauernhof: 0.62, viehhof: 0.62, muehle: 0.85, baeckerei: 0.9, schlachthof: 0.9, holzfaeller: 0.75, steinbruch: 0.85, zeche: 0.85, erzmine: 0.85, oelfoerderung: 0.6, stahlwerk: 0.9, fabrik: 0.9 } as Partial<Record<string, number>>,
   /** Zusätzliche Monate, bis das Material auf der Baustelle ist */
   anlieferung: 1,
   baustellen: 3,
   /** Bauplätze am Regierungssitz und je Vorposten */
-  plaetze: { bauernhof: [5, 2], holzfaeller: [4, 2], steinbruch: [3, 1], erzmine: [2, 1], oelfoerderung: [0, 1], flusskraftwerk: [1, 0], vorposten: [6, 0], wohnhaus: [12, 5], stahlwerk: [3, 1], fabrik: [3, 1], kraftwerk: [2, 1], lagerhaus: [0, 1] } as Record<string, readonly [number, number]>,
+  plaetze: { bauernhof: [5, 2], viehhof: [2, 1], muehle: [2, 1], baeckerei: [4, 2], schlachthof: [1, 1], holzfaeller: [4, 2], steinbruch: [3, 1], zeche: [2, 1], erzmine: [2, 1], oelfoerderung: [0, 1], flusskraftwerk: [1, 0], vorposten: [6, 0], wohnhaus: [12, 5], stahlwerk: [3, 1], fabrik: [3, 1], kraftwerk: [2, 1], lagerhaus: [0, 1] } as Record<string, readonly [number, number]>,
   /** Zusätzliche Plätze je Punkt einer Stärke über oder unter dem Mittel */
-  jeStaerke: { bauernhof: 'landwirtschaft', erzmine: 'rohstoffe', oelfoerderung: 'rohstoffe', stahlwerk: 'industrie', fabrik: 'industrie' } as Partial<Record<string, Staerke>>,
+  jeStaerke: { bauernhof: 'landwirtschaft', viehhof: 'landwirtschaft', zeche: 'rohstoffe', erzmine: 'rohstoffe', oelfoerderung: 'rohstoffe', stahlwerk: 'industrie', fabrik: 'industrie' } as Partial<Record<string, Staerke>>,
   land: 200, landJeVorposten: 55,
 };

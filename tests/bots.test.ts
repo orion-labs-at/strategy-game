@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { alsText, ausText, neuePartie, rangliste, regionenVon, schritt, strom, weltstaaten, type Partie } from '../src/logik';
+import { STEUERLISTE, steuerwerte } from '../src/werte/steuern';
 import { beraterspieler } from './hilfen';
 
 /** Eine Partie, in der niemand eingreift. Vom Spieler steht nur der Regierungssitz. */
@@ -53,6 +54,30 @@ describe('Bots über 20 Minuten', () => {
     const q = geladen.partie, r = laufe(23, 45);
     for (let i = 0; i < 15 * 48; i++) schritt(q);
     expect(alsText(q)).toBe(alsText(r));
+  });
+});
+
+describe('Bots regieren', () => {
+  it('über 120 Monate stabil: gewählt, satt, ohne Umsturz und mit vernünftigen Steuern', { timeout: 60_000 }, () => {
+    for (const sw of [1, 7, 11, 23]) {
+      const gedreht = new Set<number>(), tief = new Map<number, number>();
+      const p = laufe(sw, 120, q => { for (const s of q.staaten) if (s.kern) {
+        tief.set(s.nr, Math.min(tief.get(s.nr) ?? 100, s.politik.zustimmung));
+        if (STEUERLISTE.some(t => s.steuern[t] !== steuerwerte(t).ueblich)) gedreht.add(s.nr);
+        for (const t of STEUERLISTE) { const w = steuerwerte(t); expect(s.steuern[t]).toBeGreaterThanOrEqual(w.min); expect(s.steuern[t]).toBeLessThanOrEqual(w.ueblich + 10); }
+      } });
+      for (const s of p.staaten) if (s.kern) {
+        const wer = `${s.profil.name} ${sw}`;
+        expect(tief.get(s.nr), wer).toBeGreaterThan(38);
+        expect(s.politik.letzteWahl, wer).toMatchObject({ gewonnen: true });
+        expect(s.politik.zustimmung, wer).toBeGreaterThan(48);
+        expect(s.geld, wer).toBeGreaterThan(20);
+        expect(s.hunger, wer).toBeLessThan(0.3);
+      }
+      expect(gedreht.size, String(sw)).toBeGreaterThan(3);
+      const kraft = p.staaten.filter(s => s.kern).map(s => s.kraft);
+      expect(Math.max(...kraft) / Math.min(...kraft), String(sw)).toBeLessThan(2);
+    }
   });
 });
 

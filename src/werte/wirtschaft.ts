@@ -4,7 +4,7 @@ import type { Ware } from './waren';
 export const START = {
   geld: 260,
   einwohner: 34,
-  vorrat: { holz: 45, stein: 32, nahrung: 40, erz: 6, oel: 6, stahl: 4, gueter: 0 } satisfies Record<Ware, number>,
+  vorrat: { holz: 52, stein: 38, kohle: 14, erz: 6, oel: 4, stahl: 4, getreide: 8, mehl: 8, vieh: 0, nahrung: 40, gueter: 0 } satisfies Record<Ware, number>,
 };
 
 export const TRAEGER = {
@@ -28,8 +28,8 @@ export const VOLK = {
   arbeitsfaehig: 0.62,
   /** Nahrung je Einwohner und Monat */
   nahrung: 0.1,
-  /** Güter, die ein Einwohner im Monat kauft, wenn welche da sind */
-  gueter: 0.05,
+  /** Kohle, mit der ein Einwohner in einem Wintermonat heizt */
+  kohle: 0.04,
   /** Geld, das der Staat je verkauftem Gut einnimmt */
   gueterPreis: 2.5,
   /** Zuzug im Monat: fester Teil plus Anteil der Einwohner */
@@ -40,14 +40,42 @@ export const VOLK = {
   abwanderung: 0.03,
   /** Unter diese Zahl fällt kein Staat. */
   mindestens: 8,
+  /** Im Umfang `land` kommen je Monat und Bezirk so viele Wohnungssuchende dazu: fester Teil plus Anteil der Einwohner. */
+  suchendeFest: 0.4,
+  suchendeAnteil: 0.008,
   /** So stark bremst voller Hunger die Arbeit. */
   hungerBremse: 0.5,
 };
 
+/** Monate, in denen geheizt wird: November bis Februar. Ab September warnt eine Meldung, wenn die Kohle nicht reicht. */
+export const WINTER = { monate: [10, 11, 0, 1] as readonly number[], warnungAb: 8 };
+
+/** Je weiter der Weg zur Arbeit, desto weniger wird geschafft. Gezählt wird bis zum nächsten bewohnten Haus. */
+export const ARBEITSWEG = { voll: 4, jeFeld: 0.1, mindestens: 0.5 };
+
+/**
+ * Lebensstandard: Aus Notwohnungen werden Siedlungshäuser und gute Wohnhäuser, wenn die Versorgung eine Weile stimmt.
+ * `gueter` kauft ein Bewohner im Monat, `einkauf` gibt er im Laden aus, darauf zahlt er Verbrauchsteuer. `strom` braucht das ganze Haus.
+ */
+export const WOHNEN = {
+  stufen: [
+    { name: 'Notwohnung', wohnraum: 14, gueter: 0.04, einkauf: 1, strom: 0 },
+    { name: 'Siedlungshaus', wohnraum: 17, gueter: 0.06, einkauf: 1.4, strom: 0 },
+    { name: 'Gutes Wohnhaus', wohnraum: 20, gueter: 0.09, einkauf: 1.8, strom: 0.5 },
+  ],
+  /** So viele gute Monate braucht der Aufstieg, so viele schlechte der Abstieg */
+  aufstiegNach: 4, abstiegNach: 5,
+  /** Anteil der gewünschten Güter: darüber geht es aufwärts, darunter abwärts */
+  gueterAb: 0.6, gueterMangel: 0.25,
+  /** Stromdeckung für die dritte Stufe */
+  stromAb: 0.9,
+} as const;
+
 export const HAUSHALT = {
-  /** Steuerkraft je besetzter Stelle und je Einwohner */
-  jeArbeiter: 1.3,
-  jeEinwohner: 0.2,
+  /** Monatslohn, auf den Lohnsteuer anfällt. Der Einkauf hängt an der Wohnung, siehe WOHNEN. */
+  lohn: 1.1,
+  /** Warenwert, den ein Arbeiter im Monat ungefähr herstellt. Damit schätzt der Berater, was ein Mensch mehr einbringt. */
+  wertJeStelle: 2,
   /** Unterhalt je Einwohner und je Gebäude */
   unterhaltEinwohner: 0.05,
   unterhaltGebaeude: 0.25,

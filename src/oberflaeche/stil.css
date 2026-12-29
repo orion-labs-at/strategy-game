@@ -145,7 +145,8 @@ body.karte-gross .kopf { z-index: 2; }
 .verlauf { margin-left: auto; }
 .gruppe { padding: 9px 0 11px; border-top: 1px solid var(--linie); }
 .gruppe header { display: flex; align-items: baseline; gap: 10px; } .gruppe header span { color: var(--leise); font-size: 12px; } .gruppe header b { margin-left: auto; font-size: 18px; font-variant-numeric: tabular-nums; } .gruppe header strong { font-size: 15px; }
-.gruppe p { color: var(--leise); }
+.gruppe p { color: var(--leise); } .gruppe p.achtung { color: var(--gelb); } .gruppe p.nein { color: var(--rot); } .gruppe .wahl { margin-top: 7px; }
+.steuer header b { min-width: 52px; text-align: center; } .steuer header .stufe { min-width: 36px; }
 .messer { position: relative; height: 9px; margin: 5px 0 6px; background: var(--pult-kante); border-radius: 5px; } .messer i { display: block; height: 100%; border-radius: 5px; } .messer em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); }
 .b-ja { background: #7fae5e; } .b-achtung { background: var(--gelb); } .b-nein { background: #d5593f; }
 .gruende { display: flex; flex-wrap: wrap; gap: 2px 13px; list-style: none; font-size: 12.5px; margin-top: 3px; font-variant-numeric: tabular-nums; }
@@ -170,7 +171,7 @@ body.karte-gross .kopf { z-index: 2; }
 .zeitung header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 5px; border-bottom: 3px double currentColor; font-size: 12px; } .zeitung header strong { font: 700 17px Georgia, 'Times New Roman', serif; }
 .zeitung h3 { margin-top: 12px; font: 700 23px/1.15 Georgia, 'Times New Roman', serif; }
 .zeitung.erste { grid-column: 1 / -1; } .zeitung.erste h3 { font-size: 31px; }
-.zeitung.rufer { background: #f4d9c9; } .zeitung.rufer h3 { font: 900 27px/1.05 Impact, 'Arial Narrow', Arial, sans-serif; color: #a3231a; } .zeitung.boerse { background: #f3dccb; } .zeitung.flugblatt { background: #d9d4c4; transform: rotate(-1deg); } .zeitung.flugblatt h3 { font: 700 21px/1.25 var(--fernschreiber); }
+.zeitung.schicht { background: #f4d9c9; } .zeitung.feld { background: #e3e6c8; } .zeitung.schicht h3 { font: 900 27px/1.05 Impact, 'Arial Narrow', Arial, sans-serif; color: #a3231a; } .zeitung.boerse { background: #f3dccb; } .zeitung.flugblatt { background: #d9d4c4; transform: rotate(-1deg); } .zeitung.flugblatt h3 { font: 700 21px/1.25 var(--fernschreiber); }
 .archiv { list-style: none; } .archiv li { display: grid; grid-template-columns: 120px 220px 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--linie); font-size: 13px; } .archiv time, .archiv span { color: var(--leise); }
 body:is(.staat-offen, .welt-offen).pausiert::after { display: none; }
 body:is(.staat-offen, .welt-offen) :is(.depeschen, .berater, .lagekarte, .bau, .auskunft) { visibility: hidden; }
@@ -316,7 +317,7 @@ body.karte-gross :is(.entscheidung, .offene-fragen) { visibility: hidden; }
 .farben { display: flex; flex-wrap: wrap; gap: 5px; } .farben button { width: 27px; height: 27px; background: var(--farbe); border: 2px solid var(--pult-kante); border-radius: 50%; } .farben [aria-pressed='true'] { outline: 2px solid var(--gelb); outline-offset: 1px; }
 .staerke { display: grid; grid-template-columns: 1fr 28px auto 28px 86px; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--linie); } .staerke strong { font-size: 14px; } .staerke small { display: block; font-size: 12px; line-height: 1.2; }
 
-@media (min-width: 1560px) { .lagekarte, .berater { bottom: 10px; } }
+@media (min-width: 2380px) { .lagekarte, .berater { bottom: 10px; } }
 @media (max-width: 1240px) {
   .kopf { gap: 6px 8px; }
   .wert { padding: 0 5px; min-width: 62px; column-gap: 5px; }
@@ -326,16 +327,15 @@ body.karte-gross :is(.entscheidung, .offene-fragen) { visibility: hidden; }
   .kosten { gap: 3px; font-size: 11px; }
 }
 @media (max-width: 1460px) { .wert { min-width: 58px; padding: 0 5px; column-gap: 5px; } .wert .warenbild { zoom: 0.85; } .volk .wert { flex: none; min-width: 62px; } .kopf > .staatsknopf { padding: 0 8px; } .kopf { gap: 6px 8px; } }
-@media (max-width: 1560px) { .kopf { flex-wrap: wrap; } .waren { flex-basis: 480px; } }
+@media (max-width: 2060px) { .kopf { flex-wrap: wrap; } .waren:not(.volk) { flex-basis: calc(100vw - 440px); } .volk .wert { flex: none; } }
 @media (max-width: 1080px) {
   .kopf { flex-wrap: wrap; }
-  .waren { flex-basis: 420px; }
   .auskunft { max-height: calc(100vh - var(--kopf) - 170px); }
 }
 @media (max-width: 900px) { .spalten { grid-template-columns: 1fr 1fr; } .steuerung { grid-column: 1 / -1; } .steuerung dl { columns: 2; } }
 @media (max-height: 720px) { .karte .gebaeudebild { margin: -5px 0 -3px; zoom: 0.8; } .inhalt { padding: 18px 24px; } .menue h1 { font-size: 30px; } .unterzeile { margin-bottom: 12px; } }
 @media (max-width: 1100px) { .kartenrahmen { grid-template-columns: minmax(0, 1fr) 306px; } .staaten { gap: 18px; } .rang { grid-template-columns: 22px 40px minmax(0, 1fr) 84px; gap: 9px; } .rang .bez { display: none; } .staatseditor { grid-template-columns: 250px minmax(0, 1fr); gap: 18px; } .staerke { grid-template-columns: 1fr 28px auto 28px 70px; } .warentafel .regel { width: 360px; } .warentafel tbody :is(td, th) { padding-right: 8px; } }
 @media (prefers-reduced-motion: reduce) { .depeschen .neu button { animation: none; } }
-@media (max-width: 1340px) { .gruppen { justify-content: center; } .gruppen section + section { margin-left: 4px; padding-left: 4px; } .karte { min-width: 0; width: 80px; padding: 3px 1px 5px; } .karte strong { font-size: 11.5px; white-space: nowrap; } .karte .kosten { flex-wrap: wrap; justify-content: center; gap: 0 4px; font-size: 11px; } }
+@media (max-width: 1340px) { .gruppen { justify-content: safe center; } .gruppen section + section { margin-left: 4px; padding-left: 4px; } .karte { min-width: 0; width: 80px; padding: 3px 1px 5px; } .karte strong { font-size: 11.5px; white-space: nowrap; } .karte .kosten { flex-wrap: wrap; justify-content: center; gap: 0 4px; font-size: 11px; } }
 @media (max-width: 1080px) { .karte { width: 76px; } .karte strong { font-size: 11px; } }
 @media (max-height: 800px) { .depeschen > :nth-last-child(n + 3) { display: none; } }

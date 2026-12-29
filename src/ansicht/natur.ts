@@ -17,9 +17,10 @@ function laubbaum(): Modell {
 export class Natur {
   readonly gruppe = new Group();
   private readonly stoff = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
-  private readonly formen: Record<'nadel' | 'laub' | 'erz' | 'fels' | 'oel', BufferGeometry> = {
+  private readonly formen: Record<'nadel' | 'laub' | 'erz' | 'kohle' | 'fels' | 'oel', BufferGeometry> = {
     nadel: nadelbaum().geometrie(), laub: laubbaum().geometrie(),
     erz: new Modell().klumpen(0, 0, 0, 0.13, 0.2, '#a9552f', 6).klumpen(0.12, 0, 0.05, 0.08, 0.12, '#cf8550', 5).geometrie(),
+    kohle: new Modell().klumpen(0, 0, 0, 0.13, 0.17, '#2b2d30', 6).klumpen(0.12, 0, 0.05, 0.08, 0.11, '#44494e', 5).geometrie(),
     fels: new Modell().klumpen(0, 0, 0, 0.12, 0.16, '#9d968a', 6).geometrie(),
     oel: new Modell().rohr(0, 0, 0, 0.16, 0.15, 0.012, '#191716', 12, '#2a2726').rohr(0.03, 0.01, 0.02, 0.05, 0.02, 0.03, '#3b3634', 8).geometrie(),
   };
@@ -45,7 +46,7 @@ export class Natur {
     const n = karte.breite, stand = karte.gelaende.map((g, f) => g === GELAENDE.wald && !karte.weg[f] && !karte.bebaut[f] ? 1 : karte.rohstoff[f] && !karte.bebaut[f] && !karte.weg[f] ? 2 : 0).join('');
     if (stand === this.stand) return;
     this.stand = stand;
-    const orte: Record<keyof typeof this.formen, { m: Matrix4; ton: number }[]> = { nadel: [], laub: [], erz: [], fels: [], oel: [] };
+    const orte: Record<keyof typeof this.formen, { m: Matrix4; ton: number }[]> = { nadel: [], laub: [], erz: [], kohle: [], fels: [], oel: [] };
     const setze = (art: keyof typeof this.formen, x: number, y: number, groesse: number, dreh: number, ton = 0, tiefer = 0.03) =>
       orte[art].push({ ton, m: new Matrix4().compose(new Vector3(x, this.relief.hoehe(x, y) - tiefer, y), new Quaternion().setFromAxisAngle(HOCH, dreh), new Vector3(groesse, groesse * (0.9 + 0.25 * streu(x * 97, y * 89, 3)), groesse)) });
     for (let f = 0; f < n * n; f++) {
@@ -59,7 +60,8 @@ export class Natur {
           setze(art, x + Math.cos(w) * r, y + Math.sin(w) * r, 0.78 + 0.55 * streu(x, y, 40 + i), w * 3, streu(x, y, 50 + i));
         }
       }
-      if (karte.rohstoff[f] === ROHSTOFF.erz) for (let i = 0; i < 3; i++) setze('erz', x + (streu(x, y, 60 + i) - 0.5) * 0.8, y + (streu(x, y, 63 + i) - 0.5) * 0.8, 0.8 + streu(x, y, 66 + i) * 0.7, i * 2.1);
+      const brocken = karte.rohstoff[f] === ROHSTOFF.erz ? 'erz' : karte.rohstoff[f] === ROHSTOFF.kohle ? 'kohle' : null;
+      if (brocken) for (let i = 0; i < 3; i++) setze(brocken, x + (streu(x, y, 60 + i) - 0.5) * 0.8, y + (streu(x, y, 63 + i) - 0.5) * 0.8, 0.8 + streu(x, y, 66 + i) * 0.7, i * 2.1);
       else if (karte.rohstoff[f] === ROHSTOFF.oel) for (let i = 0; i < 2; i++) setze('oel', x + (streu(x, y, 70 + i) - 0.5) * 0.6, y + (streu(x, y, 73 + i) - 0.5) * 0.6, 0.8 + streu(x, y, 76 + i) * 0.8, i, 0, -0.012);
       else if (karte.gelaende[f] === GELAENDE.gebirge && streu(x, y, 80) < 0.45) setze('fels', x + (streu(x, y, 81) - 0.5) * 0.9, y + (streu(x, y, 82) - 0.5) * 0.9, 0.7 + streu(x, y, 83), streu(x, y, 84) * 6);
     }

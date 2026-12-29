@@ -1,7 +1,7 @@
 import type { Ware } from './waren';
 
 /** Üblicher Preis je Einheit. Angebot und Nachfrage bewegen ihn. */
-export const GRUNDPREIS: Record<Ware, number> = { holz: 1.2, stein: 1.2, nahrung: 1.3, erz: 1.9, oel: 2.6, stahl: 4, gueter: 3.2 };
+export const GRUNDPREIS: Record<Ware, number> = { holz: 1.2, stein: 1.2, kohle: 1.6, erz: 1.9, oel: 2.6, stahl: 4, getreide: 0.9, mehl: 1.1, vieh: 1.1, nahrung: 1.3, gueter: 3.2 };
 
 export const MARKT = {
   /** So weit entfernt sich ein Preis höchstens vom üblichen */
@@ -16,8 +16,8 @@ export const MARKT = {
    * Sie zahlen `spanneKauf` vom Weltpreis und verlangen `spanneVerkauf`. Mit jedem Jahr werden es mehr.
    */
   haendler: {
-    kauft: { holz: 20, stein: 16, nahrung: 18, erz: 7, oel: 8, stahl: 5, gueter: 8 } as Record<Ware, number>,
-    verkauft: { holz: 6, stein: 6, nahrung: 8, erz: 5, oel: 6, stahl: 4, gueter: 5 } as Record<Ware, number>,
+    kauft: { holz: 20, stein: 16, kohle: 9, erz: 7, oel: 8, stahl: 5, getreide: 12, mehl: 8, vieh: 8, nahrung: 18, gueter: 8 } as Record<Ware, number>,
+    verkauft: { holz: 6, stein: 6, kohle: 7, erz: 5, oel: 6, stahl: 4, getreide: 8, mehl: 5, vieh: 4, nahrung: 8, gueter: 5 } as Record<Ware, number>,
     jeJahr: 0.1, spanneKauf: 0.85, spanneVerkauf: 1.2,
     /** Von großen Überschüssen nehmen sie zusätzlich diesen Anteil ab, fast geschenkt. */
     ramsch: 0.06, ramschpreis: 0.25,

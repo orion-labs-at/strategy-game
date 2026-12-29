@@ -1,23 +1,26 @@
 import {
-  BLAETTER, GESETZE, GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, STIMMUNG, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL,
-  type Gesetz, type Gruppe, type Partei, type Stufe, type Versprechen,
+  GESETZE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, STIMMUNG, STREIK, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL,
+  type Gesetz, type Partei, type Stufe, type Versprechen,
 } from '../werte/politik';
-import { STROM } from '../werte/regionen';
-import { klemme } from './felder';
+import { PRESSE } from '../werte/presse';
+import { imBezirk } from '../werte/themen';
+import { VOLK } from '../werte/wirtschaft';
+import { je, klemme } from './felder';
+import { gewinnbremse, gibAus } from './haushalt';
 import { anzahl, arbeitskraefte, monat, stellen, wohnraum } from './kennzahlen';
-import { landflaeche } from './gebiet';
 import { melde } from './meldungen';
-import { kohlekraftwerke, strom } from './strom';
+import { drucke, druckeGesetz, presseMonat } from './presse';
+import { fuehle, stoss, ursachen } from './stimmung';
+import { pruefeUmsturz, wahlMonat } from './wahl';
 import { zufall } from './zufall';
-import type { Ausgabe, Ergebnis, Grund, Partie, Politik, Staat } from './typen';
-
-const je = <K extends string, W>(liste: readonly K[], f: (k: K) => W): Record<K, W> => Object.fromEntries(liste.map(k => [k, f(k)])) as Record<K, W>;
+import type { Ergebnis, Grund, Partie, Politik, Staat } from './typen';
 
 export function neuePolitik(): Politik {
   return {
     stimmung: je(GRUPPENLISTE, () => STIMMUNG.start), gruende: je(GRUPPENLISTE, () => []), zustimmung: STIMMUNG.start, verlauf: [STIMMUNG.start], gueter: 0,
     gesetze: je(GESETZLISTE, g => GESETZE[g].start), wechsel: {}, gesperrt: {}, sitze: je(PARTEILISTE, p => PARTEIEN[p].sitze),
-    antrag: null, zusagen: [], groll: {}, redeAb: 0, versprechen: null, glaubwuerdig: 1, streik: 0, wahl: WAHL.erste, gefahr: 0, zeitung: [],
+    antrag: null, zusagen: [], groll: {}, redeAb: 0, versprechen: null, glaubwuerdig: 1, wahl: WAHL.erste, letzteWahl: null, besuchAb: 0, gefahr: 0,
+    zeitung: [], druck: { naechste: PRESSE.lageAlle - 1, themen: [], zaehler: {} },
   };
 }
 
@@ -35,52 +38,10 @@ export function wirkung(p: Partie, s: Staat, wert: (st: Stufe) => number | undef
   return summe;
 }
 
-/** Faktor auf das Arbeitstempo eines Betriebs */
+/** Faktor aus Gesetzen und Gewinnsteuer auf das Arbeitstempo eines Betriebs */
 export function politikTempo(p: Partie, s: Staat, art: 'hof' | 'industrie' | 'andere'): number {
   const mehr = wirkung(p, s, st => (st.tempo?.alle ?? 0) + (art === 'hof' ? st.tempo?.hoefe ?? 0 : art === 'industrie' ? st.tempo?.industrie ?? 0 : 0));
-  return (1 + mehr) * (s.politik.streik > 0 ? STIMMUNG.streikTempo : 1);
-}
-
-/* ---------- Stimmung ---------- */
-
-function ursachen(p: Partie, s: Staat): Record<Gruppe, Grund[]> {
-  const q = s.politik, m = monat(p), kraefte = arbeitskraefte(p, s.nr), ohne = kraefte ? 1 - Math.min(kraefte, stellen(p, s.nr)) / kraefte : 0;
-  const eng = klemme((s.einwohner / Math.max(1, wohnraum(p, s.nr)) - 0.93) * 60, 0, 4), anspruch = m > STIMMUNG.gewoehnungAb ? 5 : 0;
-  const industrie = anzahl(p, s.nr, 'stahlwerk') + anzahl(p, s.nr, 'fabrik'), { deckung } = strom(p, s.nr), dunkel = deckung < STROM.ausfallUnter ? (1 - deckung) * 14 : 0;
-  const jahre = Math.max(0, m - STIMMUNG.erwartungAb) / 12, erwartung = Math.min(STIMMUNG.erwartungHoechstens, jahre * STIMMUNG.erwartungJeJahr);
-  const land = landflaeche(p, s.nr), rauch = Math.min(8, Math.max(0, industrie - 1) * 1.6 + kohlekraftwerke(p, s.nr) * 1.5) * (q.gesetze.auflagen ? 0.35 : 1);
-  const gesetze = (g: Gruppe): Grund[] => GESETZLISTE.map((k): Grund => {
-    const { stufen, name } = gesetzwerte(k), jetzt = stufen[q.gesetze[k]].stimmung[g] ?? 0, w = q.wechsel[k];
-    const anteil = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1;
-    return [`${name}: ${stufen[q.gesetze[k]].name}`, (w ? (stufen[w.von].stimmung[g] ?? 0) * (1 - anteil) : 0) + jetzt * anteil];
-  });
-  return {
-    arbeiter: [['Versorgung mit Nahrung', s.hunger > 0.05 ? -34 * s.hunger : 5], ['Arbeitslosigkeit', -Math.max(0, ohne - 0.2) * 16], ['Güter im Alltag', q.gueter * 14 - anspruch], ['Enge Wohnungen', -eng], ['Der Strom fällt aus', -dunkel], ['Erwartet ein besseres Leben', -erwartung], ...gesetze('arbeiter')],
-    unternehmer: [['Kaufkraft', q.gueter * 9 - anspruch * 0.6], ['Industrie', Math.min(12, industrie * 3)], ['Erwartet Wachstum', -erwartung * 0.8], ['Leere Kasse', s.geld < 15 ? -8 : 0], ['Der Strom fällt aus', -dunkel], ['Arbeiter fehlen', kraefte < stellen(p, s.nr) ? -4 : 0], ['Streik', q.streik ? -7 : 0], ['Hunger', -12 * s.hunger], ...gesetze('unternehmer')],
-    patrioten: [['Größe des Landes', klemme((land - 200) / 22, -2, 14)], ['Erwartet Stärke und Land', -erwartung * 0.9], ['Volle Kasse', s.geld > 400 ? 3 : 0], ['Ansehen in der Welt', klemme(s.ansehen / 8, -4, 6)], ['Hunger', -14 * s.hunger], ...gesetze('patrioten')],
-    buerger: [['Versorgung mit Nahrung', s.hunger > 0.05 ? -20 * s.hunger : 2], ['Rauch über der Stadt', -rauch], ['Güter im Alltag', q.gueter * 5], ['Enge Wohnungen', -eng * 0.7], ['Erwartet mehr Rechte', -erwartung], ...gesetze('buerger')],
-  };
-}
-
-export const schnitt = (stimmung: Record<Gruppe, number>): number => GRUPPENLISTE.reduce((n, g) => n + GRUPPEN[g].anteil * stimmung[g], 0);
-
-/** Sofortige Wirkung auf die Stimmung, klingt von selbst wieder ab */
-export function stoss(q: Politik, wert: number, gruppen: readonly Gruppe[] = GRUPPENLISTE): void {
-  for (const g of gruppen) q.stimmung[g] = klemme(q.stimmung[g] + wert, 0, 100);
-  q.zustimmung = schnitt(q.stimmung);
-}
-
-function fuehle(p: Partie, s: Staat): void {
-  const q = s.politik, alle = ursachen(p, s), mittel = schnitt(q.stimmung), vorher = q.verlauf[q.verlauf.length - 1];
-  const welle = klemme((mittel - vorher) * STIMMUNG.schwung, -3, 3);
-  for (const g of GRUPPENLISTE) {
-    const ziel = STIMMUNG.grundwert + alle[g].reduce((n, [, w]) => n + w, 0), jetzt = q.stimmung[g];
-    q.stimmung[g] = klemme(jetzt + (ziel - jetzt) * STIMMUNG.folge + (mittel - jetzt) * STIMMUNG.ansteckung + welle, 0, 100);
-    q.gruende[g] = alle[g].filter(([, w]) => Math.abs(w) >= 0.8).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-  }
-  q.zustimmung = schnitt(q.stimmung);
-  q.verlauf.push(q.zustimmung);
-  if (q.verlauf.length > 60) q.verlauf.shift();
+  return 1 + mehr - (art === 'industrie' ? gewinnbremse(s.steuern.gewinn) : 0);
 }
 
 /* ---------- Parlament ---------- */
@@ -159,73 +120,62 @@ export function halteRede(p: Partie, s: Staat): Ergebnis {
   if (q.antrag.rede) return nein('Du hast zu diesem Antrag schon gesprochen.');
   if (q.redeAb > m) return nein(`Zu viele Reden nutzen sich ab. Wieder möglich ${in_(q.redeAb - m)}.`);
   if (s.geld < PARLAMENT.redeKosten) return nein(`Eine Rede im Rundfunk kostet ${PARLAMENT.redeKosten} Geld.`);
-  s.geld -= PARLAMENT.redeKosten;
+  gibAus(s, 'entscheidungen', PARLAMENT.redeKosten);
   q.redeAb = m + PARLAMENT.redeSperre;
   q.antrag.rede = true;
   return { ok: true };
 }
 
+/* ---------- Versprechen ---------- */
+
+/** Warum du das gerade nicht versprechen kannst, oder null */
+export function versprechenProblem(p: Partie, s: Staat, was: Versprechen): string | null {
+  if (!VERSPRECHEN[was]) return 'Dieses Versprechen gibt es nicht.';
+  if (s.politik.versprechen) return 'Löse erst dein laufendes Versprechen ein.';
+  if (was === 'truemmer' && anzahl(p, s.nr, 'ruine') < VERSPRECHEN_REGEL.truemmer) return 'So viele Trümmerfelder gibt es gar nicht mehr.';
+  return istErfuellt(p, s, was) ? 'Das ist längst erreicht. Damit beeindruckst du niemanden.' : null;
+}
+
 export function versprich(p: Partie, s: Staat, was: Versprechen): Ergebnis {
-  const q = s.politik;
-  if (!VERSPRECHEN[was]) return nein('Dieses Versprechen gibt es nicht.');
-  if (q.versprechen) return nein('Löse erst dein laufendes Versprechen ein.');
-  if (istErfuellt(p, s, was)) return nein('Das ist längst erreicht. Damit beeindruckst du niemanden.');
-  q.versprechen = { was, bis: monat(p) + VERSPRECHEN_REGEL.frist };
-  stoss(q, VERSPRECHEN_REGEL.sofort * q.glaubwuerdig);
-  drucke(p, s, `Du versprichst: ${VERSPRECHEN[was].titel}`, {
-    rundfunk: `Regierung verspricht: ${VERSPRECHEN[was].titel}`, tagblatt: `„${VERSPRECHEN[was].titel}“: Was hinter der Zusage steckt`, rufer: q.glaubwuerdig < 0.6 ? 'Schon wieder ein Versprechen!' : `Endlich! ${VERSPRECHEN[was].titel}!`,
-  });
+  const q = s.politik, grund = versprechenProblem(p, s, was);
+  if (grund) return nein(grund);
+  q.versprechen = { was, bis: monat(p) + VERSPRECHEN_REGEL.frist, stand: s.zaehler.geraeumt };
+  stoss(s, 'Dein Versprechen', VERSPRECHEN_REGEL.sofort * q.glaubwuerdig);
+  drucke(p, s, 'versprochen', -1, { titel: VERSPRECHEN[was].titel });
   return { ok: true };
 }
 
 export function istErfuellt(p: Partie, s: Staat, was: Versprechen): boolean {
-  if (was === 'wohnraum') return wohnraum(p, s.nr) - s.einwohner >= 12;
-  if (was === 'brot') return s.vorrat.nahrung >= 60;
-  if (was === 'gueter') return s.politik.gueter >= 0.8;
-  const k = arbeitskraefte(p, s.nr);
-  return k > 0 && 1 - Math.min(k, stellen(p, s.nr)) / k <= 0.1;
-}
-
-/* ---------- Presse ---------- */
-
-/** Schreibt eine Ausgabe. Unter staatlicher Aufsicht verschwinden die kritischen Blätter, dafür kursiert ein Flugblatt. */
-function drucke(p: Partie, s: Staat, anlass: string, texte: Partial<Record<keyof typeof BLAETTER, string>>, schlecht = false): void {
-  const zensur = s.politik.gesetze.presse > 0, a: Ausgabe = { nr: ++p.nummer, monat: monat(p), anlass, texte: [] };
-  for (const [blatt, text] of Object.entries(texte) as [keyof typeof BLAETTER, string][]) {
-    if (blatt === 'flugblatt' ? !zensur : zensur && blatt !== 'rundfunk' && (schlecht || blatt !== 'boerse')) continue;
-    a.texte.push({ blatt, text });
+  const R = VERSPRECHEN_REGEL, k = arbeitskraefte(p, s.nr);
+  switch (was) {
+    case 'wohnraum': return s.bezirke.reduce((n, b) => n + b.suchende, 0) <= s.einwohner * R.ohneWohnung && wohnraum(p, s.nr) - s.einwohner >= R.freiePlaetze;
+    case 'brot': return s.vorrat.nahrung >= Math.max(R.nahrung, s.einwohner * VOLK.nahrung * R.nahrungMonate);
+    case 'gueter': return s.politik.gueter >= R.gueter;
+    case 'arbeit': return k > 0 && 1 - Math.min(k, stellen(p, s.nr)) / k <= R.ohneArbeit;
+    // Gezählt wird erst ab dem Versprechen.
+    case 'truemmer': return s.politik.versprechen?.was === 'truemmer' && s.zaehler.geraeumt - s.politik.versprechen.stand >= R.truemmer;
   }
-  s.politik.zeitung.push(a);
-  if (s.politik.zeitung.length > 16) s.politik.zeitung.shift();
 }
 
 /* ---------- Monatswechsel ---------- */
 
 function stimmeAb(p: Partie, s: Staat): void {
   const q = s.politik, a = q.antrag!, w = gesetzwerte(a.gesetz), h = haltungen(p, s, a.gesetz, a.stufe), ja = h.reduce((n, x) => n + x.ja, 0), brauche = noetig(a.gesetz), durch = ja >= brauche;
-  const m = monat(p), name = `${w.name}, ${w.stufen[a.stufe].name}`;
+  const m = monat(p), name = `${w.name}, ${w.stufen[a.stufe].name}`, von = q.gesetze[a.gesetz];
   q.antrag = null;
   q.gesperrt[a.gesetz] = m + PARLAMENT.sperre;
+  melde(p, s.nr, `${durch ? 'Angenommen' : 'Abgelehnt'}: ${name}. ${ja} von ${brauche} nötigen Stimmen.`, durch ? 'gut' : 'warnung');
   if (durch) {
-    q.wechsel[a.gesetz] = { von: q.gesetze[a.gesetz], seit: m };
+    q.wechsel[a.gesetz] = { von, seit: m };
     q.gesetze[a.gesetz] = a.stufe;
     q.zusagen = q.zusagen.filter(z => !(z.gesetz === a.gesetz && z.stufe === a.stufe));
+    druckeGesetz(p, s, a.gesetz, von, a.stufe);
   } else {
     // Wer trotz Zusage gescheitert ist, schuldet nichts.
     q.zusagen = q.zusagen.filter(z => !a.zusagen.includes(z.partei));
-    stoss(q, -2);
+    stoss(s, 'Niederlage im Parlament', -2);
+    drucke(p, s, 'abgelehnt', -1, { titel: name, n: ja });
   }
-  const wirk = w.stufen[a.stufe].stimmung, freut = GRUPPENLISTE.filter(g => (wirk[g] ?? 0) > 2), aergert = GRUPPENLISTE.filter(g => (wirk[g] ?? 0) < -2);
-  melde(p, s.nr, `${durch ? 'Angenommen' : 'Abgelehnt'}: ${name}. ${ja} von ${brauche} nötigen Stimmen.`, durch ? 'gut' : 'warnung');
-  drucke(p, s, `Abstimmung: ${name}`, durch ? {
-    rundfunk: `Parlament stimmt zu: ${name}`,
-    tagblatt: `${ja} Stimmen für ${name}. ${aergert.length ? `${GRUPPEN[aergert[0]].name} kündigen Widerstand an` : 'Kaum Gegenwehr'}`,
-    rufer: aergert.length ? `Wer zahlt die Zeche? ${w.name} spaltet das Land` : `Jubel über ${w.name}!`,
-    boerse: (wirk.unternehmer ?? 0) < 0 ? `${w.name} belastet die Betriebe` : (wirk.unternehmer ?? 0) > 0 ? 'Kurse steigen nach der Abstimmung' : 'Märkte nehmen Beschluss gelassen',
-    flugblatt: freut.length ? 'Sie geben mit einer Hand und nehmen mit der anderen!' : 'Fragt euch, wer davon hat!',
-  } : {
-    rundfunk: `Beratung über ${w.name} vertagt`, tagblatt: `Niederlage im Parlament: Nur ${ja} Stimmen für ${name}`, rufer: 'Regierung geht baden!', boerse: 'Unsicherheit nach gescheiterter Abstimmung', flugblatt: 'Nicht einmal ihr eigenes Parlament folgt ihnen!',
-  }, !durch);
 }
 
 function pruefeZusagen(p: Partie, s: Staat): void {
@@ -237,42 +187,49 @@ function pruefeZusagen(p: Partie, s: Staat): void {
     q.groll[z.partei] = m + PARLAMENT.grollMonate;
     q.glaubwuerdig = klemme(q.glaubwuerdig - 0.2, 0.1, 1);
     const { name, gruppe } = PARTEIEN[z.partei], was = gesetzwerte(z.gesetz).name;
-    if (gruppe) stoss(q, -9, [gruppe]);
+    if (gruppe) stoss(s, 'Gebrochene Zusage', { [gruppe]: -9 });
     melde(p, s.nr, `Zusage gebrochen: ${name} wartet noch auf ${was} und stimmt vorerst gegen dich.`, 'warnung');
-    drucke(p, s, 'Gebrochene Zusage', { rundfunk: 'Gespräche der Parteien dauern an', tagblatt: `${name} wirft Regierung Wortbruch vor`, rufer: 'Wortbruch!', flugblatt: 'Ihr Wort ist nichts wert!' }, true);
+    drucke(p, s, 'zusageGebrochen', -1, { titel: name });
   }
   if (q.versprechen && m >= q.versprechen.bis) {
     const { was } = q.versprechen, { titel } = VERSPRECHEN[was], gehalten = istErfuellt(p, s, was);
     q.versprechen = null;
-    stoss(q, gehalten ? VERSPRECHEN_REGEL.gehalten : VERSPRECHEN_REGEL.gebrochen);
+    stoss(s, gehalten ? 'Versprechen gehalten' : 'Versprechen gebrochen', gehalten ? VERSPRECHEN_REGEL.gehalten : VERSPRECHEN_REGEL.gebrochen);
     q.glaubwuerdig = klemme(q.glaubwuerdig + (gehalten ? 0.25 : -0.4), 0.1, 1);
     melde(p, s.nr, gehalten ? `Versprechen gehalten: ${titel}.` : `Versprechen gebrochen: ${titel}. Das Vertrauen bröckelt.`, gehalten ? 'gut' : 'warnung');
-    drucke(p, s, gehalten ? 'Versprechen gehalten' : 'Versprechen gebrochen', gehalten
-      ? { rundfunk: `Wort gehalten: ${titel}`, tagblatt: `Bilanz: Die Regierung hat geliefert`, rufer: 'Geht doch!', boerse: 'Vertrauen in die Regierung wächst' }
-      : { rundfunk: 'Regierung zieht Zwischenbilanz', tagblatt: `„${titel}“: Was daraus wurde`, rufer: 'Alles gelogen!', boerse: 'Zweifel an der Regierung', flugblatt: 'Versprochen, gebrochen, vergessen!' }, !gehalten);
+    drucke(p, s, gehalten ? 'gehalten' : 'gebrochen', -1, { titel });
   }
 }
 
-function waehle(p: Partie, s: Staat): void {
-  const q = s.politik, m = monat(p), ergebnis = klemme(q.zustimmung + (zufall(p) - 0.5) * 3, 1, 99), text = ergebnis.toFixed(1).replace('.', ',');
-  q.wahl = m + WAHL.alle;
-  // Sitze: Der Aufbaubund folgt der Zustimmung, der Rest verteilt sich nach Größe und Unmut der Wähler.
-  const eigen = Math.round(klemme(35 + (ergebnis - 52) * 0.9, 12, 60)), andere = PARTEILISTE.filter(x => x !== 'volksbund');
-  const gewicht = je(andere, x => PARTEIEN[x].sitze * klemme(1.6 - q.stimmung[PARTEIEN[x].gruppe as Gruppe] / 85, 0.5, 1.6)), summe = andere.reduce((n, x) => n + gewicht[x as keyof typeof gewicht], 0);
-  let rest = 100 - eigen;
-  q.sitze.volksbund = eigen;
-  andere.forEach((x, i) => { const n = i === andere.length - 1 ? rest : Math.round((100 - eigen) * gewicht[x as keyof typeof gewicht] / summe); q.sitze[x] = n; rest -= n; });
-  if (ergebnis >= WAHL.noetig) {
-    stoss(q, 3);
-    melde(p, s.nr, `Wahl gewonnen mit ${text} %. Der Aufbaubund hat jetzt ${eigen} Sitze.`, 'gut');
-    drucke(p, s, 'Wahl gewonnen', { rundfunk: `Klares Zeichen: ${text} % für die Regierung`, tagblatt: `Regierung bestätigt, Aufbaubund mit ${eigen} Sitzen`, rufer: ergebnis < 53 ? 'Zitterpartie bis zuletzt!' : 'Triumph an der Urne!', boerse: 'Händler erwarten ruhige Jahre' });
-  } else verliere(p, s, 'abgewaehlt', `Nur ${text} % haben für dich gestimmt. Nötig waren ${WAHL.noetig} %.`);
-}
-
-function verliere(p: Partie, s: Staat, art: 'abgewaehlt' | 'gestuerzt', text: string): void {
-  melde(p, s.nr, art === 'abgewaehlt' ? `Wahl verloren. ${text}` : text, 'warnung');
-  if (s.nr !== 0 || p.frei) { for (const g of GRUPPENLISTE) s.politik.stimmung[g] = Math.max(s.politik.stimmung[g], STIMMUNG.start); s.politik.zustimmung = schnitt(s.politik.stimmung); s.politik.gefahr = 0; return; }
-  p.ende = { art, monat: monat(p), text };
+/** Kippt die Stimmung in einem Bezirk, wird ein Streik angekündigt. Wer sie rechtzeitig hebt, wendet ihn ab. */
+function streikMonat(p: Partie, s: Staat): void {
+  const m = monat(p), friede = wirkung(p, s, st => st.friede);
+  s.bezirke.forEach((b, i) => {
+    const wo = imBezirk(b.name);
+    if (!b.streik) {
+      if (m < b.streikAb) return;
+      const gruppe = (['arbeiter', 'bauern'] as const).find(g => b.stimmung[g] < STREIK.unter);
+      if (!gruppe || zufall(p) >= STREIK.risiko * (gruppe === 'arbeiter' ? 1 - friede : 1)) return;
+      b.streik = { gruppe, ab: m + STREIK.vorlauf, bis: m + STREIK.vorlauf + STREIK.monate };
+      melde(p, s.nr, `${gruppe === 'arbeiter' ? 'Die Arbeiter' : 'Die Bauern'} ${wo} drohen mit Streik ${in_(STREIK.vorlauf)}. Hebst du dort die Stimmung, fällt er aus.`, 'warnung');
+      drucke(p, s, 'streikDroht', i);
+      return;
+    }
+    const { gruppe, ab, bis } = b.streik;
+    if (m <= ab && b.stimmung[gruppe] >= STREIK.abgewendetAb) {
+      b.streik = null;
+      b.streikAb = m + STREIK.pause;
+      melde(p, s.nr, `Der Streik ${wo} ist abgewendet.`, 'gut');
+      drucke(p, s, 'streikAbgewendet', i);
+    } else if (m === ab) {
+      melde(p, s.nr, gruppe === 'arbeiter' ? `Streik ${wo}: Drei Monate lang stehen dort Stahlwerke und Fabriken still.` : `Bauernstreik ${wo}: Drei Monate lang liefern die Höfe kaum noch etwas.`, 'warnung');
+      drucke(p, s, gruppe === 'arbeiter' ? 'streik' : 'streikBauern', i);
+    } else if (m >= bis) {
+      b.streik = null;
+      b.streikAb = m + STREIK.pause;
+      melde(p, s.nr, `Der Streik ${wo} ist vorbei. Es wird wieder gearbeitet.`, 'info');
+    }
+  });
 }
 
 /** Politischer Teil des Monatswechsels, nach Verbrauch und Steuern */
@@ -280,26 +237,12 @@ export function politikMonat(p: Partie, s: Staat, gueterAnteil: number): void {
   const q = s.politik, m = monat(p);
   q.gueter = q.gueter * 0.6 + gueterAnteil * 0.4;
   q.glaubwuerdig = klemme(q.glaubwuerdig + 0.015, 0, 1);
-  if (q.streik) q.streik--;
   if (q.antrag && m >= q.antrag.am) stimmeAb(p, s);
   pruefeZusagen(p, s);
-  fuehle(p, s);
-
-  const zornig = GRUPPENLISTE.filter(g => g !== 'patrioten' && q.stimmung[g] < STIMMUNG.streikUnter);
-  if (zornig.length && !q.streik && zufall(p) < 0.3) {
-    q.streik = STIMMUNG.streikMonate;
-    melde(p, s.nr, `Streik der ${zornig[0] === 'buerger' ? 'Bürgerbewegung' : GRUPPEN[zornig[0]].name}: Alle Betriebe arbeiten drei Monate nur halb so schnell.`, 'warnung');
-    drucke(p, s, 'Streik', { rundfunk: 'Einzelne Betriebe melden Ausfälle', tagblatt: 'Streik legt halbes Land lahm', rufer: 'Nichts geht mehr!', boerse: 'Streik kostet Millionen', flugblatt: 'Alle Räder stehen still!' }, true);
-  }
-  if (q.zustimmung < WAHL.umsturzUnter) {
-    q.gefahr++;
-    if (q.gefahr >= WAHL.umsturzMonate) { verliere(p, s, 'gestuerzt', 'Das Volk hat den Regierungssitz gestürmt. Deine Regierung ist Geschichte.'); return; }
-    melde(p, s.nr, `Umsturz droht ${in_(WAHL.umsturzMonate - q.gefahr)}, wenn die Zustimmung so niedrig bleibt.`, 'warnung');
-  } else q.gefahr = 0;
-
-  if (m >= q.wahl) waehle(p, s);
-  else if (q.wahl - m === 6) {
-    melde(p, s.nr, `In sechs Monaten wird gewählt. Umfragen sehen dich bei ${Math.round(q.zustimmung)} %.`, q.zustimmung >= WAHL.noetig ? 'info' : 'warnung');
-    drucke(p, s, 'Wahlkampf beginnt', { rundfunk: 'Regierung blickt zuversichtlich auf die Wahl', tagblatt: `Umfrage: ${Math.round(q.zustimmung)} % für die Regierung`, rufer: q.zustimmung < 50 ? 'Wackelt der Stuhl?' : 'Wer soll ihn schlagen?', flugblatt: 'Am Wahltag zählt eure Stimme!' });
-  }
+  const alle = ursachen(p, s);
+  fuehle(p, s, alle);
+  streikMonat(p, s);
+  if (pruefeUmsturz(p, s)) return;
+  presseMonat(p, s, alle);
+  wahlMonat(p, s);
 }

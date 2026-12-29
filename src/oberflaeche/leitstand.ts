@@ -244,7 +244,7 @@ export class Leitstand {
     const { farbe } = this.lage.staat;
     if (farbe === this.bildfarbe) return;
     this.bildfarbe = farbe;
-    nimmBilderAuf(['sitz', ...this.spiel.bauangebot().map(b => b.typ)], farbe);
+    nimmBilderAuf(['sitz', 'stadtkern', 'ruine', ...this.spiel.bauangebot().map(b => b.typ)], farbe);
   }
 
   /** Ohne Profil geht es mit demselben Land weiter. */

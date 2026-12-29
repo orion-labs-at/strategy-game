@@ -6,17 +6,18 @@
  * Änderungen an dieser Datei brauchen die Zustimmung von Claude und Grok.
  */
 import {
-  abrissProblem, alsText, arbeitskraefte, ausText, besetzung, betriebstempo, datum, eintraege, fuehreAus, gebaeudeVon, haltungen, istErfuellt, lage as lageVon,
-  landflaeche, monat, neuePartie, neuland, noetig, pruefeBau, rundweg, schritt, spalte, standortProblem, stellen, wohnraum, wunsch, zeile, FELDER,
-  besterPlatz, profilVon,
-  type Aktion, type Ausgabe, type Bauvorschau, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Traeger, type Vorschlag,
+  abrissProblem, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
+  landflaeche, monat, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, spalte, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
+  ausgabensumme, besterPlatz, besuchProblem, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, umfrage, ursachen, versprechenProblem,
+  type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Staat, type Traeger, type Umfeld, type Umfang, type Vorschlag, type Wegauskunft,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { KARTENBREITE } from './werte/karte';
 import {
   GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL,
-  type Gesetz, type Gruppe, type Partei, type Stufe, type Versprechen,
+  BESUCH, type Gesetz, type Gruppe, type Partei, type Stufe, type Versprechen,
 } from './werte/politik';
+import { AUSGABEN, AUSGABENLISTE, STEUERLISTE, STEUERREGEL, steuerwerte, type Steuer } from './werte/steuern';
 import { STROM } from './werte/regionen';
 import { SPIELER } from './werte/staaten';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
@@ -27,8 +28,11 @@ import {
   type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
-export type { Ausgabe, Ende, Gesetz, Grund, Gruppe, Haltung, Partei, Versprechen };
-export { BLAETTER, PARTEIEN } from './werte/politik';
+export type { Ausgabe, Ende, Gesetz, Grund, Gruppe, Haltung, Partei, Steuer, Versprechen };
+export { PARTEIEN } from './werte/politik';
+export { BLAETTER } from './werte/presse';
+export { imBezirk } from './werte/themen';
+export type { Besetzungsauskunft, Bezirk, Bezirkslage, Umfang, Wegauskunft };
 export type { Ergebnis, GebaeudeTyp, Ladung, Lage, Mengen, Meldung, Neuland, Ware };
 export { datum } from './logik';
 export { GELAENDE, ROHSTOFF } from './werte/karte';
@@ -53,6 +57,8 @@ export interface Karte {
   gelaende: readonly number[];
   /** Werte aus ROHSTOFF */
   rohstoff: readonly number[];
+  /** Bezirk je Feld, zählt in `lage().staat.bezirke`. -1 = Ausland */
+  bezirk: readonly number[];
   /** Staatsnummer je Feld, -1 = niemand */
   besitz: readonly number[];
   /** 1 = Weg, auf einem Flussfeld eine Brücke */
@@ -64,7 +70,10 @@ export interface Karte {
 export interface GebaeudeAnsicht {
   nr: number;
   typ: GebaeudeTyp;
+  /** Eigener Name, bei Wohnhäusern die Stufe, sonst der Name des Typs */
   name: string;
+  /** Nur bei Wohnhäusern 1 bis 3, sonst null */
+  stufe: number | null;
   staat: number;
   feld: number;
   x: number;
@@ -104,28 +113,35 @@ export interface TraegerAnsicht {
 
 export interface Uebersicht {
   startwert: number;
+  umfang: Umfang;
   /** `anteil`: wie weit der laufende Monat ist, 0 bis 1 */
   zeit: { monat: number; anteil: number; datum: string; pause: boolean; tempo: Tempo };
   staat: {
     nr: number; name: string; farbe: string; geld: number; vorrat: Readonly<Record<Ware, number>>;
     einwohner: number; wohnraum: number; arbeitskraefte: number; stellen: number;
+    /** Summe und Verteilung auf die Bezirke. `suchende` haben noch keine Wohnung. */
+    suchende: number; bezirke: (Bezirk & Bezirkslage)[];
     /** 0 = alle satt, 1 = Hungersnot */
     hunger: number;
+    /** 0 = alle Wohnungen warm, 1 = niemand kann heizen */
+    kaelte: number;
+    /** Mittlere Stufe der Wohnhäuser, 1 bis 3 */
+    lebensstandard: number;
     /** Hinter der Regierung stehen so viele Prozent. */
     zustimmung: number;
     /** Veränderung gegenüber dem Vormonat */
     trend: number;
     /** Monate bis zur Wahl */
     wahlIn: number;
-    /** Läuft gerade ein Streik oder droht ein Umsturz? */
-    unruhe: 'streik' | 'umsturz' | null;
+    /** Läuft gerade ein Streik, ist einer angekündigt oder droht ein Umsturz? */
+    unruhe: 'streik' | 'streikDroht' | 'umsturz' | null;
     /** Anteil der besetzten Stellen, 0 bis 1 */
     besetzung: number;
     strom: { erzeugt: number; bedarf: number; /** 0 bis 1 */ deckung: number };
     /** Platz in der Weltrangliste und Zahl der Staaten */
     platz: number; von: number;
     /** Ergebnis des letzten vollen Monats */
-    vormonat: { geld: number; steuern: number; regionen: number; verkauf: number; handel: number; unterhalt: number; zu: Readonly<Record<Ware, number>>; ab: Readonly<Record<Ware, number>> };
+    vormonat: { /** Was in einem gewöhnlichen Monat übrig bleibt */ geld: number; /** Alle drei Steuern */ steuern: number; regionen: number; verkauf: number; handel: number; /** Laufende Ausgaben ohne Bauten */ unterhalt: number; zu: Readonly<Record<Ware, number>>; ab: Readonly<Record<Ware, number>> };
   };
   gebaeude: GebaeudeAnsicht[];
   traeger: TraegerAnsicht[];
@@ -140,7 +156,13 @@ export interface Auskunft {
   beschreibung: string;
   /** Lässt sich nicht abreißen */
   fest: boolean;
+  /** Nur Trümmer: was das Räumen kostet und bringt */
+  raeumen: { geld: number; bringt: Mengen } | null;
   arbeiter: number;
+  /** Felder bis zum nächsten bewohnten Haus, Leistung danach (0,5 bis 1) und ein Satz dazu. null ohne Arbeiter. */
+  arbeitsweg: Wegauskunft | null;
+  /** Ob im Bezirk genug Arbeiter wohnen, als Anteil und als Satz. null ohne Arbeiter. */
+  besetzung: Besetzungsauskunft | null;
   wohnraum: number;
   /** Über 0: liefert so viel Strom. Unter 0: braucht so viel. */
   strom: number;
@@ -169,13 +191,57 @@ export interface Auskunft {
 
 export interface Abstimmungslage { haltungen: Haltung[]; ja: number; noetig: number }
 
+export interface GruppenAnsicht { nr: Gruppe; name: string; /** Anteil an den Menschen, 0 bis 1 */ anteil: number; wert: number; /** Das Wichtigste zuerst, mit der Wirkung auf die Stimmung */ gruende: readonly Grund[] }
+
+export interface BezirkAnsicht {
+  nr: number; name: string; einwohner: number;
+  /** Menschen ohne Wohnung und ohne Arbeit, ganze Zahlen */
+  suchende: number; arbeitslose: number;
+  zustimmung: number;
+  gruppen: GruppenAnsicht[];
+  /** Das dringendste Problem als Satz, dazu was hilft und wen es am meisten trifft. null, wenn nichts drückt. */
+  problem: { text: string; hilft: string; gruppe: string } | null;
+  /** `in` = Monate bis zum Beginn, 0 heißt: Es wird gestreikt. `noch` = Monate bis zum Ende */
+  streik: { gruppe: string; in: number; noch: number; text: string } | null;
+  /** Warum du gerade nicht hinfahren kannst, oder null */
+  besuch: string | null;
+}
+
+export interface SteuerAnsicht {
+  nr: Steuer; name: string; /** Wer sie zahlt, als Satz */ zahlt: string;
+  satz: number; /** Üblicher Satz, bei dem niemand murrt */ ueblich: number; min: number; max: number; schritt: number;
+  /** Monate, bis du sie wieder ändern darfst */
+  ruhe: number;
+  /** Geschätzt im Monat beim jetzigen Satz */
+  einnahme: number;
+}
+export interface Haushaltsansicht {
+  steuern: SteuerAnsicht[];
+  /** Der letzte volle Monat. Zeilen ohne Betrag fehlen. */
+  einnahmen: { name: string; geld: number }[];
+  ausgaben: { name: string; geld: number }[];
+  /** Bauten und Entscheidungen des letzten Monats, zählen nicht zum Saldo */
+  einmalig: { name: string; geld: number }[];
+  /** Was in einem gewöhnlichen Monat übrig bleibt */
+  saldo: number;
+}
+/** Was ein neuer Satz bringt und wen er trifft. Fragen kostet nichts. */
+export interface Steuerprobe { /** Grund, aus dem es nicht geht, oder null */ problem: string | null; einnahme: number; /** Gegenüber heute, im Monat */ mehr: number; folgen: Folge[] }
+
 export interface PolitikAnsicht {
   zustimmung: number;
   /** Ab so viel Prozent gewinnst du die Wahl. */
   noetig: number;
   verlauf: readonly number[];
   wahl: { in: number; datum: string };
-  gruppen: { nr: Gruppe; name: string; anteil: number; will: string; wert: number; gruende: readonly Grund[] }[];
+  gruppen: (GruppenAnsicht & { will: string })[];
+  bezirke: BezirkAnsicht[];
+  haushalt: Haushaltsansicht;
+  /** Nur in den letzten Monaten vor der Wahl, sonst null. `bezirke` wie oben sortiert, `schwach` ist die Nummer des schwierigsten. */
+  umfrage: { in: number; anteil: number; noetig: number; bezirke: readonly number[]; schwach: number } | null;
+  letzteWahl: { datum: string; anteil: number; gewonnen: boolean; bezirke: readonly number[] } | null;
+  /** Ein Besuch hebt die Stimmung in einem Bezirk um `wirkung`. `sperre` = Monate bis zur nächsten Reise */
+  besuch: { kosten: number; wirkung: number; sperre: number };
   parteien: {
     nr: Partei; name: string; kurz: string; farbe: string; sitze: number;
     /** Gesetz, für das sich die Partei kaufen lässt */
@@ -194,7 +260,7 @@ export interface PolitikAnsicht {
   }[];
   antrag: (Abstimmungslage & { gesetz: Gesetz; stufe: number; text: string; in: number; rede: boolean; zusagen: readonly Partei[] }) | null;
   rede: { kosten: number; sperre: number };
-  versprechen: { laufend: { titel: string; text: string; in: number; erfuellt: boolean } | null; angebot: { nr: Versprechen; titel: string; text: string; erfuellt: boolean }[]; frist: number; glaubwuerdig: number };
+  versprechen: { laufend: { titel: string; text: string; in: number; erfuellt: boolean } | null; angebot: { nr: Versprechen; titel: string; text: string; erfuellt: boolean; /** Warum es gerade nicht geht, oder null */ problem: string | null }[]; frist: number; glaubwuerdig: number };
   /** Neueste zuerst */
   zeitung: readonly Ausgabe[];
 }
@@ -263,6 +329,8 @@ export interface Spiel {
   profil(): Profil;
   /** Wie das Parlament heute über dieses Gesetz abstimmen würde */
   pruefeAntrag(gesetz: Gesetz, stufe: number): Abstimmungslage;
+  /** Was passieren würde, wenn diese Steuer diesen Satz hätte */
+  pruefeSteuer(was: Steuer, satz: number): Steuerprobe;
   /** Grund, aus dem der Abriss nicht geht, oder null */
   pruefeAbriss(gebaeude: number): string | null;
   /** Abgelehnte Befehle ändern nichts und nennen einen deutschen Grund. */
@@ -293,7 +361,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
 
   return {
     karte: () => ({
-      breite: KARTENBREITE, stand: p.kartenstand, gelaende: p.gelaende, rohstoff: p.rohstoff, besitz: p.besitz, weg: p.weg, bebaut: p.bebaut,
+      breite: KARTENBREITE, stand: p.kartenstand, gelaende: p.gelaende, rohstoff: p.rohstoff, bezirk: p.bezirk, besitz: p.besitz, weg: p.weg, bebaut: p.bebaut,
     }),
     lage: () => uebersicht(p, { pause, tempo, rest }),
     bauangebot,
@@ -313,6 +381,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     heimat: () => heimat(p),
     profil: () => p.staaten[SPIELER].profil,
     pruefeAntrag: (gesetz, stufe) => abstimmungslage(p, gesetz, stufe),
+    pruefeSteuer: (was, satz) => steuerprobe(p, was, satz),
     auskunft: nr => p.gebaeude[nr] ? auskunft(p, p.gebaeude[nr]) : null,
     pruefeAbriss: nr => abrissProblem(p, SPIELER, nr),
     befehl(b) {
@@ -368,10 +437,10 @@ function auskunft(p: Partie, g: Gebaeude): Auskunft {
   const w = gebaeudeWerte(g.typ), tempo = betriebstempo(p, g), t = p.traeger[g.traeger];
   const liste = (soll: Mengen, ist: Mengen, gaenge: number) => eintraege(soll).map(([ware, menge]) => ({ ware, menge, da: ist[ware] ?? 0, platz: menge * gaenge }));
   return {
-    beschreibung: w.beschreibung, fest: !!w.fest, arbeiter: w.arbeiter, wohnraum: w.wohnraum ?? 0, gebiet: w.gebiet ?? 0,
-    strom: g.bau ? 0 : (STROM.erzeugung[g.typ] ?? (g.typ === 'sitz' ? STROM.sitz : 0)) - (STROM.verbrauch[g.typ] ?? 0),
+    beschreibung: w.beschreibung, fest: !!w.fest, raeumen: w.raeumen ?? null, arbeiter: w.arbeiter, arbeitsweg: wegauskunft(p, g), besetzung: besetzungsauskunft(p, g), wohnraum: raumVon(g), gebiet: w.gebiet ?? 0,
+    strom: g.bau ? 0 : (STROM.erzeugung[g.typ] ?? (g.typ === 'sitz' ? STROM.sitz : 0)) - (STROM.verbrauch[g.typ] ?? (g.typ === 'wohnhaus' ? hausstufe(g).strom : 0)),
     kunden: w.lager ? gebaeudeVon(p, g.staat).filter(x => x.pfad[x.pfad.length - 1] === g.feld && gebaeudeWerte(x.typ).betrieb).length : null,
-    land: w.fest ? landflaeche(p, g.staat) : null,
+    land: g.typ === 'sitz' ? landflaeche(p, g.staat) : null,
     weg: Math.max(0, g.pfad.length - 1),
     material: g.bau && { da: g.bau.geliefert, gesamt: g.bau.gesamt },
     betrieb: !g.bau && w.betrieb ? {
@@ -383,20 +452,21 @@ function auskunft(p: Partie, g: Gebaeude): Auskunft {
 }
 
 function uebersicht(p: Partie, uhr: { pause: boolean; tempo: Tempo; rest: number }): Uebersicht {
-  const s = p.staaten[SPIELER], m = monat(p), { zu, ab, steuern, regionen, verkauf, handel, unterhalt } = s.vormonat;
+  const s = p.staaten[SPIELER], m = monat(p), lagen = bezirkslage(p, SPIELER), { zu, ab, regionen, verkauf, handel } = s.vormonat;
   return {
-    startwert: p.startwert,
+    startwert: p.startwert, umfang: p.umfang,
     zeit: { monat: m, anteil: (p.takt * SCHRITT_SEKUNDEN + uhr.rest) / SEKUNDEN_PRO_MONAT - m, datum: datum(m), pause: uhr.pause, tempo: uhr.tempo },
     staat: {
       nr: SPIELER, name: s.profil.name, farbe: s.profil.farbe, geld: s.geld, vorrat: { ...s.vorrat },
       einwohner: s.einwohner, wohnraum: wohnraum(p, SPIELER), arbeitskraefte: arbeitskraefte(p, SPIELER), stellen: stellen(p, SPIELER),
       zustimmung: s.politik.zustimmung, trend: s.politik.verlauf.length > 1 ? s.politik.zustimmung - s.politik.verlauf[s.politik.verlauf.length - 2] : 0,
-      wahlIn: Math.max(0, s.politik.wahl - m), unruhe: s.politik.gefahr ? 'umsturz' : s.politik.streik ? 'streik' : null,
-      hunger: s.hunger, besetzung: besetzung(p, SPIELER),
+      wahlIn: Math.max(0, s.politik.wahl - m), unruhe: s.politik.gefahr ? 'umsturz' : s.bezirke.some(b => b.streik && b.streik.ab <= m) ? 'streik' : s.bezirke.some(b => b.streik) ? 'streikDroht' : null,
+      suchende: s.bezirke.reduce((n, b) => n + b.suchende, 0), bezirke: s.bezirke.map((b, i) => ({ ...b, ...lagen[i] })), lebensstandard: lebensstandard(p, SPIELER),
+      hunger: s.hunger, kaelte: s.kaelte, besetzung: besetzung(p, SPIELER, lagen),
       strom: stromlage(p), platz: eigenerPlatz(p), von: zahlDerStaaten(p),
-      vormonat: { geld: steuern + regionen + verkauf + handel - unterhalt, steuern, regionen, verkauf, handel, unterhalt, zu, ab },
+      vormonat: { geld: saldo(s.vormonat), steuern: steuersumme(s.vormonat), regionen, verkauf, handel, unterhalt: ausgabensumme(s.vormonat, true), zu, ab },
     },
-    gebaeude: p.staaten.flatMap(x => gebaeudeVon(p, x.nr)).map(g => gebaeudeAnsicht(p, g)),
+    gebaeude: p.staaten.filter(x => !x.kern).flatMap(x => { const u = umfeld(p, x.nr); return gebaeudeVon(p, x.nr).map(g => gebaeudeAnsicht(p, g, u)); }),
     traeger: Object.values(p.traeger).map(t => traegerAnsicht(t, uhr.rest)),
     ende: p.ende,
     meldungen: p.meldungen.filter(x => x.staat === SPIELER),
@@ -414,13 +484,46 @@ function folgen(neu: Stufe, alt: Stufe, einwohner: number): Folge[] {
   for (const g of GRUPPENLISTE) { const d = (neu.stimmung[g] ?? 0) - (alt.stimmung[g] ?? 0); if (d) f.push({ text: `${GRUPPEN[g].name} ${zahl(d)}`, gut: d > 0 }); }
   const prozent = (n: number) => Math.round(n * 100), tempo = (t: (s: Stufe) => number | undefined, was: string) => { const d = prozent((t(neu) ?? 0) - (t(alt) ?? 0)); if (d) f.push({ text: `${was} ${zahl(d)} %`, gut: d > 0 }); };
   tempo(s => s.tempo?.alle, 'Arbeitstempo'); tempo(s => s.tempo?.hoefe, 'Bauernhöfe'); tempo(s => s.tempo?.industrie, 'Industrie');
-  const satz = prozent((neu.steuersatz ?? 0) - (alt.steuersatz ?? 0));
-  if (satz) f.push({ text: `Steuersatz ${zahl(satz)} %`, gut: satz > 0 });
+  const haus = prozent((neu.wohnhaus ?? 0) - (alt.wohnhaus ?? 0)), friede = prozent((neu.friede ?? 0) - (alt.friede ?? 0));
+  if (haus) f.push({ text: `Wohnhäuser ${Math.abs(haus)} % ${haus > 0 ? 'billiger' : 'teurer'}`, gut: haus > 0 });
+  if (friede) f.push({ text: friede > 0 ? 'weniger Streiks' : 'mehr Streiks', gut: friede > 0 });
   const kosten = ((neu.kosten ?? 0) - (alt.kosten ?? 0)) * einwohner;
   if (Math.abs(kosten) > 0.05) f.push({ text: `${kosten > 0 ? 'kostet' : 'spart'} ${Math.abs(kosten).toFixed(1).replace('.', ',')} Geld im Monat`, gut: kosten < 0 });
-  const dienst = prozent((neu.dienst ?? 0) - (alt.dienst ?? 0));
-  if (dienst) f.push({ text: `Arbeitskräfte ${zahl(-dienst)} %`, gut: dienst < 0 });
   return f;
+}
+
+function steuerprobe(p: Partie, was: Steuer, satz: number): Steuerprobe {
+  const s = p.staaten[SPIELER], f = steuerfolgen(p, SPIELER, was, satz), zahl = (n: number) => `${n > 0 ? '+' : '−'}${Math.max(1, Math.round(Math.abs(n)))}`;
+  const folgen: Folge[] = f.gruppen.map(({ gruppe, dauerhaft, sofort }) => ({ text: `${GRUPPEN[gruppe].name} ${zahl(dauerhaft)}${Math.abs(sofort) >= 0.5 ? `, anfangs ${zahl(dauerhaft + sofort)}` : ''}`, gut: dauerhaft > 0 }));
+  const prozent = (n: number, was: string) => { if (Math.abs(n) >= 0.005) folgen.push({ text: `${was} ${zahl(n * 100)} %`, gut: n > 0 }); };
+  prozent(f.industrie, 'Industrie'); prozent(f.gueter, 'Verkaufte Güter');
+  return { problem: steuerProblem(p, s, was, satz), einnahme: f.einnahme, mehr: f.einnahme - f.jetzt, folgen };
+}
+
+function bezirkAnsichten(p: Partie, s: Staat): BezirkAnsicht[] {
+  const lagen = bezirkslage(p, SPIELER), alle = ursachen(p, s), m = monat(p);
+  return s.bezirke.map((b, nr) => {
+    const problem = dringendstes(s, nr, alle), start = b.streik ? Math.max(0, b.streik.ab - m) : 0, wer = b.streik && GRUPPEN[b.streik.gruppe].name;
+    return {
+      nr, name: b.name, einwohner: b.einwohner, suchende: Math.floor(b.suchende), arbeitslose: Math.max(0, lagen[nr].kraefte - lagen[nr].stellen), zustimmung: b.zustimmung,
+      gruppen: GRUPPENLISTE.map(g => ({ nr: g, name: GRUPPEN[g].name, anteil: b.anteile[g], wert: b.stimmung[g], gruende: b.gruende[g] })),
+      problem: problem && { text: problem.text, hilft: problem.hilft, gruppe: GRUPPEN[problem.gruppe].name },
+      streik: b.streik && { gruppe: wer!, in: start, noch: Math.max(0, b.streik.bis - m), text: start ? `${wer} drohen mit Streik ${start === 1 ? 'im nächsten Monat' : `in ${start} Monaten`}.` : `${wer} streiken.` },
+      besuch: besuchProblem(p, s, nr),
+    };
+  });
+}
+
+function haushaltsansicht(p: Partie, s: Staat): Haushaltsansicht {
+  const b = s.vormonat, m = monat(p), zeilen = (liste: [string, number][]) => liste.filter(([, geld]) => Math.abs(geld) >= 0.05).map(([name, geld]) => ({ name, geld }));
+  const ausgaben = (laufend: boolean) => AUSGABENLISTE.filter(x => AUSGABEN[x].laufend === laufend).map((x): [string, number] => [AUSGABEN[x].name, b.ausgaben[x]]);
+  const handel: [string, number] = ['Handel', b.handel];
+  return {
+    steuern: STEUERLISTE.map(nr => { const { name, zahlt, ueblich, min, max } = steuerwerte(nr); return { nr, name, zahlt, satz: s.steuern[nr], ueblich, min, max, schritt: STEUERREGEL.schritt, ruhe: Math.max(0, s.steuerAb[nr] - m), einnahme: steuereinnahme(p, s, nr) }; }),
+    einnahmen: zeilen([...STEUERLISTE.map((x): [string, number] => [steuerwerte(x).name, b.steuern[x]]), ['Verkauf im Land', b.verkauf], ['Regionen', b.regionen], ...(b.handel > 0 ? [handel] : [])]),
+    ausgaben: zeilen([...ausgaben(true), ...(b.handel < 0 ? [['Handel', -b.handel] as [string, number]] : [])]),
+    einmalig: zeilen(ausgaben(false)), saldo: saldo(b),
+  };
 }
 
 function politikAnsicht(p: Partie): PolitikAnsicht {
@@ -428,7 +531,10 @@ function politikAnsicht(p: Partie): PolitikAnsicht {
   const gesetzText = (g: Gesetz, stufe: number) => `${gesetzwerte(g).name}: ${gesetzwerte(g).stufen[stufe].name}`;
   return {
     zustimmung: q.zustimmung, noetig: WAHL.noetig, verlauf: q.verlauf, wahl: { in: Math.max(0, q.wahl - m), datum: datum(q.wahl) },
-    gruppen: GRUPPENLISTE.map(nr => ({ nr, name: GRUPPEN[nr].name, anteil: GRUPPEN[nr].anteil, will: GRUPPEN[nr].will, wert: q.stimmung[nr], gruende: q.gruende[nr] })),
+    gruppen: GRUPPENLISTE.map(nr => ({ nr, name: GRUPPEN[nr].name, anteil: landesanteil(s, nr), will: GRUPPEN[nr].will, wert: q.stimmung[nr], gruende: q.gruende[nr] })),
+    bezirke: bezirkAnsichten(p, s), haushalt: haushaltsansicht(p, s), umfrage: umfrage(p, SPIELER),
+    letzteWahl: q.letzteWahl && { datum: datum(q.letzteWahl.monat), anteil: q.letzteWahl.anteil, gewonnen: q.letzteWahl.gewonnen, bezirke: q.letzteWahl.bezirke },
+    besuch: { kosten: BESUCH.kosten, wirkung: besuchswirkung(s), sperre: Math.max(0, q.besuchAb - m) },
     parteien: PARTEILISTE.map(nr => {
       const { name, kurz, farbe } = PARTEIEN[nr], w = nr === 'volksbund' ? null : wunsch(s, nr), z = q.zusagen.find(x => x.partei === nr);
       return { nr, name, kurz, farbe, sitze: q.sitze[nr], wunsch: w && gesetzText(w.gesetz, w.stufe), schuld: z ? { text: gesetzText(z.gesetz, z.stufe), in: Math.max(0, z.bis - m) } : null, grollt: (q.groll[nr] ?? -1) > m };
@@ -444,17 +550,17 @@ function politikAnsicht(p: Partie): PolitikAnsicht {
     rede: { kosten: PARLAMENT.redeKosten, sperre: Math.max(0, q.redeAb - m) },
     versprechen: {
       laufend: q.versprechen && { ...VERSPRECHEN[q.versprechen.was], in: Math.max(0, q.versprechen.bis - m), erfuellt: istErfuellt(p, s, q.versprechen.was) },
-      angebot: (Object.keys(VERSPRECHEN) as Versprechen[]).map(nr => ({ nr, ...VERSPRECHEN[nr], erfuellt: istErfuellt(p, s, nr) })),
+      angebot: (Object.keys(VERSPRECHEN) as Versprechen[]).map(nr => ({ nr, ...VERSPRECHEN[nr], erfuellt: istErfuellt(p, s, nr), problem: versprechenProblem(p, s, nr) })),
       frist: VERSPRECHEN_REGEL.frist, glaubwuerdig: q.glaubwuerdig,
     },
     zeitung: [...q.zeitung].reverse(),
   };
 }
 
-function gebaeudeAnsicht(p: Partie, g: Gebaeude): GebaeudeAnsicht {
-  const werte = gebaeudeWerte(g.typ), lage = lageVon(p, g);
+function gebaeudeAnsicht(p: Partie, g: Gebaeude, u: Umfeld): GebaeudeAnsicht {
+  const werte = gebaeudeWerte(g.typ), lage = lageVon(p, g, u), haus = g.typ === 'wohnhaus' && !g.bau;
   return {
-    nr: g.nr, typ: g.typ, name: werte.name, staat: g.staat, feld: g.feld, x: spalte(g.feld), y: zeile(g.feld),
+    nr: g.nr, typ: g.typ, name: g.name ?? (haus ? hausstufe(g).name : werte.name), stufe: haus ? g.stufe ?? 1 : null, staat: g.staat, feld: g.feld, x: spalte(g.feld), y: zeile(g.feld),
     bau: g.bau && { fortschritt: g.bau.zeit / werte.bauzeit, material: g.bau.geliefert / g.bau.gesamt },
     arbeit: g.imGang && werte.betrieb ? g.arbeit / werte.betrieb.dauer : null,
     lage, wartegrund: lage.art === 'gut' ? null : lage.text,

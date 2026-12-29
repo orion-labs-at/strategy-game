@@ -37,7 +37,7 @@ export class AuskunftKasten {
     this.lage.dataset.art = g.lage.art;
     this.fuelleZeilen(this.angaben(a));
     this.balken.style.transform = `scaleX(${g.bau ? g.bau.fortschritt : g.arbeit ?? 0})`;
-    setze(this.abriss, this.sicher ? 'Wirklich abreißen?' : g.bau ? 'Bau abbrechen' : 'Abreißen');
+    setze(this.abriss, this.sicher ? 'Wirklich abreißen?' : g.bau ? 'Bau abbrechen' : a.raeumen ? `Räumen für ${a.raeumen.geld} Geld` : 'Abreißen');
   }
 
   private baueAuf(g: GebaeudeAnsicht, a: Auskunft): void {
@@ -67,8 +67,9 @@ export class AuskunftKasten {
       z.push(['Träger', `${felder(a.weg)}, hin und zurück ${sek(b.rundweg)}`]);
       if (b.dauer !== null && b.ausgang.length && b.rundweg > b.dauer) z.push(['Tipp', `Der Weg bremst: nur alle ${sek(b.rundweg)} eine Lieferung. Ein Lagerhaus in der Nähe hilft.`]);
       z.push(['Unterwegs', !a.traeger ? 'Träger wartet im Haus' : `${a.traeger.last.length ? ladungText(a.traeger.last) : 'ohne Last'}, ${a.traeger.zumLager ? 'zum Lager' : 'zurück'}`]);
-      z.push(['Arbeiter', String(a.arbeiter)]);
     }
+    if (a.besetzung) z.push(['Arbeiter', `${a.arbeiter} Stellen, ${Math.round(a.besetzung.anteil * 100)} % besetzt. ${a.besetzung.text}`]);
+    if (a.arbeitsweg) z.push(['Arbeitsweg', `${felder(a.arbeitsweg.felder)}. ${a.arbeitsweg.text}`]);
     if (a.strom) z.push(['Strom', a.strom > 0 ? `liefert ${a.strom}` : `braucht ${-a.strom}`]);
     if (a.wohnraum) z.push(['Wohnraum', `${a.wohnraum} Einwohner`]);
     if (a.gebiet) z.push(['Gebiet', `${felder(a.gebiet)} in jede Richtung`]);
@@ -91,7 +92,7 @@ export class AuskunftKasten {
   private reisseAb(): void {
     const g = this.leitstand.lage.gebaeude.find(x => x.nr === this.leitstand.auswahl);
     if (!g) return;
-    if (!this.sicher && !g.bau) {
+    if (!this.sicher && !g.bau && g.typ !== 'ruine') {
       this.sicher = true;
       this.meldung.textContent = 'Die Hälfte der Kosten kommt zurück.';
       this.aktualisiere();

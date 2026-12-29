@@ -1,18 +1,19 @@
 import { NEUTRAL, RAT } from '../werte/bots';
-import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
+import { GEBAEUDE, gebaeudeWerte, KETTE, type GebaeudeTyp } from '../werte/gebaeude';
 import { GRUNDPREIS } from '../werte/handel';
-import { KERN, LANDSCHAFTEN, STROM, STUFEN, VERKEHR, type Projekt } from '../werte/regionen';
+import { KERN, KOHLEREVIER, LANDSCHAFTEN, STROM, STUFEN, VERKEHR, type Projekt } from '../werte/regionen';
+import { STEUERREGEL } from '../werte/steuern';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
-import { HAUSHALT, VOLK } from '../werte/wirtschaft';
+import { HAUSHALT, VOLK, WOHNEN } from '../werte/wirtschaft';
 import { SEKUNDEN_PRO_MONAT } from '../werte/zeit';
 import { landwerte, REGIONEN, type Charakter } from '../werte/welt';
+import { freiesLand } from './bauen';
 import { lagerhausGewinn } from './bauplatz';
-import { bilanz, type Bilanz } from './bilanz';
+import { bilanz, winterluecke, type Bilanz } from './bilanz';
 import { vertragsfluss } from './handel';
 import { klemme } from './felder';
-import { arbeitskraefte, eintraege, gebaeudeVon, tempoVon, wohnraum } from './kennzahlen';
+import { anzahl, arbeitskraefte, baukosten, eintraege, gebaeudeVon, stellen, tempoVon, wohnraum } from './kennzahlen';
 import { kernProblem, plaetze } from './kern';
-import { wirkung } from './politik';
 import { hauptstadt, projektHindernis, projektwerte, regionenVon, regionErtrag } from './regionen';
 import { strom } from './strom';
 import type { Aktion, Handelsregel, Partie, Staat } from './typen';
@@ -34,22 +35,31 @@ export interface Vorschlag {
 }
 
 export const charakterVon = (s: Staat): Charakter => s.kern ? landwerte(s.profil.land).charakter ?? NEUTRAL : NEUTRAL;
-const TYPEN = (Object.keys(GEBAEUDE) as GebaeudeTyp[]).filter(t => !gebaeudeWerte(t).fest && t !== 'lagerhaus');
+const TYPEN = (Object.keys(GEBAEUDE) as GebaeudeTyp[]).filter(t => !gebaeudeWerte(t).fest && !gebaeudeWerte(t).raeumen && t !== 'lagerhaus');
 const zahl = (n: number): string => (Math.round(n * 10) / 10).toString().replace('.', ',');
 
 export interface Lagebild {
   b: Bilanz;
   /** Überschuss im Monat samt Verträgen */
   fluss: (w: Ware) => number;
+  /** Überschuss, wenn kein Betrieb auf Rohstoffe warten müsste. Unter 0 fehlen Betriebe und nicht nur deren Rohstoffe. */
+  leistung: (w: Ware) => number;
   reicht: (w: Ware) => number;
+  /** Was eine Ware hier wert ist: am Markt oder als das, was sich daraus machen lässt */
   wert: (w: Ware) => number;
+  /** Waren in Not, samt allem, was für ihre Herstellung fehlt */
+  not: Set<Ware>;
+  /** Kohle, die für den Winter fehlt */
+  winter: number;
+  /** Was die Baustellen im Monat brauchen */
+  baubedarf: (w: Ware) => number;
   imBau: (t: GebaeudeTyp) => number;
   stromluecke: number;
 }
 
 export function lagebild(p: Partie, nr: number): Lagebild {
   const s = p.staaten[nr], b = bilanz(p, nr, true), fluss = (w: Ware) => b.zu[w] - b.ab[w] + vertragsfluss(p, nr, w);
-  const reicht = (w: Ware) => fluss(w) < 0 ? s.vorrat[w] / -fluss(w) : 99;
+  const reicht = (w: Ware) => fluss(w) < 0 ? s.vorrat[w] / -fluss(w) : 99, leistung = (w: Ware) => b.voll[w] - b.ab[w] + vertragsfluss(p, nr, w), winter = winterluecke(p, nr, b);
   const imBau = (t: GebaeudeTyp) => s.kern ? s.kern.bau.filter(x => x.typ === t).length : gebaeudeVon(p, nr).filter(g => g.bau && g.typ === t).length;
   const jetzt = strom(p, nr);
   let stromluecke = jetzt.bedarf - jetzt.erzeugt;
@@ -62,8 +72,27 @@ export function lagebild(p: Partie, nr: number): Lagebild {
   // Was fehlt, ist mehr wert. Was sich stapelt, bringt nur noch den Ausfuhrpreis.
   // Ob die Welt noch mehr davon abnimmt, zeigt das Verhältnis von Nachfrage und Angebot.
   const absatz = (w: Ware) => klemme((p.markt[w].nachfrage + 8) / (p.markt[w].angebot * 0.3 + Math.max(0, fluss(w)) + 8), 0.12, 1);
-  const wert = (w: Ware) => Math.min(p.markt[w].preis, GRUNDPREIS[w] * 1.8) * (fluss(w) < 0 && s.vorrat[w] < 60 ? 1.3 : 0.85 * absatz(w));
-  return { b, fluss, reicht, wert, imBau, stromluecke };
+  const werte = Object.fromEntries(WARENLISTE.map(w => [w, Math.min(p.markt[w].preis, GRUNDPREIS[w] * 1.8) * (fluss(w) < 0 && s.vorrat[w] < 60 ? 1.3 : 0.85 * absatz(w))])) as Record<Ware, number>;
+  // Wer Geld hat, baut mehr. Fehlt Baumaterial, steht jedes Vorhaben, dann zählt es mehr.
+  const baubedarf = (w: Ware) => RAT.baulager[w] ? RAT.baubedarf[w]! * (1 + s.einwohner / 90) * (1 + Math.min(1, s.geld / RAT.vielGeld)) : 0;
+  for (const w of WARENLISTE) if (RAT.baulager[w] && s.vorrat[w] < RAT.baulager[w]! * 0.4 && fluss(w) < baubedarf(w)) werte[w] *= RAT.knappesMaterial;
+  const not = new Set<Ware>();
+  if (reicht('nahrung') < RAT.notMonate) not.add('nahrung');
+  if (winter > 0 || (s.brennstoff < 0.95 && fluss('kohle') < 0)) not.add('kohle');
+  if (s.brennstoff < 0.95 && fluss('oel') < 0) not.add('oel');
+  // Von hinten durch die Ketten: Fehlt einem Betrieb ein Rohstoff, ist der so viel wert wie das, was daraus wird,
+  // und die Not an der fertigen Ware wird zur Not am Rohstoff.
+  for (const typ of [...KETTE].reverse()) {
+    const { eingang, ausgang } = gebaeudeWerte(typ).betrieb!;
+    if (!eingang || !(anzahl(p, nr, typ) + imBau(typ))) continue;
+    const erloes = eintraege(ausgang).reduce((n, [w, m]) => n + m * werte[w], 0), einkauf = eintraege(eingang).reduce((n, [w, m]) => n + m * werte[w], 0);
+    for (const [w] of eintraege(eingang)) {
+      if (fluss(w) >= 0) continue;
+      werte[w] *= klemme(erloes / einkauf * 0.85, 1, 2.5);
+      if (eintraege(ausgang).some(([a]) => not.has(a))) not.add(w);
+    }
+  }
+  return { b, fluss, leistung, reicht, wert: w => werte[w], not, winter, baubedarf, imBau, stromluecke };
 }
 
 /** Was ein Vorhaben wirklich kostet. Material, das im Lager liegt und keiner kauft, ist fast geschenkt. */
@@ -79,52 +108,67 @@ export function rat(p: Partie, nr: number, moeglich: (typ: GebaeudeTyp) => boole
 /* ---------- Heimatregion ---------- */
 
 function heimat(p: Partie, s: Staat, l: Lagebild, c: Charakter, moeglich: (t: GebaeudeTyp) => boolean, liste: Vorschlag[]): void {
-  const tempo = tempoVon(p, s.nr), satz = wirkung(p, s, st => st.steuersatz);
-  const besetzt = TYPEN.reduce((n, t) => n + l.imBau(t) * gebaeudeWerte(t).arbeiter, 0) + (s.kern ? TYPEN.reduce((n, t) => n + s.kern!.haeuser[t] * gebaeudeWerte(t).arbeiter, 0) : gebaeudeVon(p, s.nr).reduce((n, g) => n + (g.bau ? 0 : gebaeudeWerte(g.typ).arbeiter), 0));
-  const frei = arbeitskraefte(p, s.nr) - besetzt, platz = wohnraum(p, s.nr) + l.imBau('wohnhaus') * (gebaeudeWerte('wohnhaus').wohnraum ?? 0) - s.einwohner;
-  const kopf = VOLK.arbeitsfaehig * HAUSHALT.jeArbeiter * satz + HAUSHALT.jeEinwohner * satz - HAUSHALT.unterhaltEinwohner - VOLK.nahrung * p.markt.nahrung.preis + VOLK.gueter * VOLK.gueterPreis * s.politik.gueter;
+  const tempo = tempoVon(p, s.nr), lohn = HAUSHALT.lohn * s.steuern.lohn / 100, gewinn = HAUSHALT.wertJeStelle * STEUERREGEL.gewinnanteil * s.steuern.gewinn / 100;
+  const frei = arbeitskraefte(p, s.nr) - stellen(p, s.nr) - TYPEN.reduce((n, t) => n + l.imBau(t) * gebaeudeWerte(t).arbeiter, 0);
+  const [einfach] = WOHNEN.stufen, suchende = s.bezirke.reduce((n, b) => n + b.suchende, 0), platz = wohnraum(p, s.nr) + l.imBau('wohnhaus') * einfach.wohnraum - s.einwohner - suchende;
+  const kopf = VOLK.arbeitsfaehig * (lohn + gewinn) + einfach.einkauf * s.steuern.verbrauch / 100 - HAUSHALT.unterhaltEinwohner - VOLK.nahrung * p.markt.nahrung.preis + einfach.gueter * VOLK.gueterPreis * s.politik.gueter;
   if (!s.kern && !l.imBau('lagerhaus')) {
     const gewinn = lagerhausGewinn(p, s.nr), { kosten, geld } = gebaeudeWerte('lagerhaus');
     if (gewinn > 0.6) liste.push({ aktion: { art: 'kernbau', typ: 'lagerhaus' }, wert: gewinn * 3.2 / aufwand(s, l, kosten, geld) * 100, text: 'Lagerhaus bauen', grund: 'Deine Träger laufen weite Wege. Ein Lager in der Nähe hilft vielen Betrieben.', dringend: false, kosten, geld });
   }
+  const geht = (t: GebaeudeTyp) => s.kern ? plaetze(s, t) > 0 && !kernProblem(s, t) : moeglich(t), ware1 = (t: GebaeudeTyp) => Object.keys(gebaeudeWerte(t).betrieb?.ausgang ?? {})[0] as Ware | undefined;
   for (const typ of TYPEN) {
-    if (s.kern ? plaetze(s, typ) <= 0 || kernProblem(s, typ) : !moeglich(typ)) continue;
-    const w = gebaeudeWerte(typ), name = w.name;
+    if (!geht(typ)) continue;
+    const w = gebaeudeWerte(typ), name = w.name, { kosten, geld } = baukosten(p, s, typ);
     let wert = 0, grund = '', dringend = false;
     if (typ === 'wohnhaus') {
       if (platz > 9) continue;
-      wert = Math.max(0.6, kopf * 14) * (frei > 8 ? 0.3 : frei > 3 ? 0.8 : 1.5);
-      grund = frei <= 3 ? 'Es fehlen Arbeitskräfte und Wohnungen.' : 'Der Wohnraum ist fast voll.';
+      wert = Math.max(0.6, kopf * einfach.wohnraum) * (suchende > 5 ? 1.5 : frei > 8 ? 0.3 : frei > 3 ? 0.8 : 1.5);
+      grund = suchende > 5 ? `${Math.floor(suchende)} Menschen suchen eine Wohnung.` : frei <= 3 ? 'Es fehlen Arbeitskräfte und Wohnungen.' : 'Der Wohnraum ist fast voll.';
     } else if (typ === 'vorposten') {
-      const oel = l.fluss('oel') < 0 && !(s.kern ? plaetze(s, 'oelfoerderung') > 0 : moeglich('oelfoerderung'));
-      wert = oel ? 5 : 1.1;
-      grund = oel ? 'Im eigenen Gebiet gibt es kein Öl.' : 'Neues Land bringt neue Bauplätze.';
       if (l.imBau('vorposten')) continue;
+      // Was gebraucht wird, aber im eigenen Gebiet keinen Platz mehr hat
+      const eng = TYPEN.filter(t => (t === 'wohnhaus' ? platz <= 9 : ware1(t) && l.leistung(ware1(t)!) < l.baubedarf(ware1(t)!)) && !geht(t));
+      const felder = s.kern ? 99 : freiesLand(p, s.nr, RAT.landKnapp);
+      dringend = felder < RAT.landFastVoll;
+      wert = eng.length || felder < RAT.landKnapp ? 5 : 1.1;
+      grund = eng.length ? `Im eigenen Gebiet fehlt ein Platz für: ${gebaeudeWerte(eng[0]).name}.` : felder < RAT.landKnapp ? 'Dein Land ist bald zugebaut.' : 'Neues Land bringt neue Bauplätze.';
     } else if (typ === 'kraftwerk' || typ === 'flusskraftwerk') {
       if (l.stromluecke < -1) continue;
       wert = (l.stromluecke > 0 ? 9 : 3.5) * c.kraftwerk * (typ === 'kraftwerk' ? 1 : 0.95);
       grund = l.stromluecke > 0 ? `Es fehlen ${zahl(l.stromluecke)} Strom, die Werke laufen langsamer.` : 'Der Strom reicht gerade noch.';
       dringend = l.stromluecke > 2;
-      // Ein weiteres Kraftwerk ohne Öl steht nur herum.
-      if (typ === 'kraftwerk' && l.fluss('oel') < 0.8 && l.reicht('oel') < 20) { wert *= 0.05; dringend = false; }
+      // Ein weiteres Kraftwerk ohne Kohle steht nur herum.
+      if (typ === 'kraftwerk' && l.fluss('kohle') < 1.2 && l.reicht('kohle') < 20) { wert *= 0.05; dringend = false; }
     } else {
-      const { dauer, eingang = {}, ausgang } = w.betrieb!, gaenge = (KERN.ertrag[typ] ?? 1) * tempo(typ) * SEKUNDEN_PRO_MONAT / dauer, ware = Object.keys(ausgang)[0] as Ware;
-      const jetzt = l.fluss(ware), reicht = l.reicht(ware);
+      const { dauer, eingang = {}, ausgang } = w.betrieb!, gaenge = (KERN.ertrag[typ] ?? 1) * tempo(typ) * SEKUNDEN_PRO_MONAT / dauer, ware = ware1(typ)!;
+      // `jetzt` rechnet, als hätten alle Betriebe ihre Rohstoffe: Fehlt nur Mehl, hilft keine zweite Bäckerei.
+      const jetzt = l.leistung(ware), reicht = l.reicht(ware), not = l.not.has(ware) && (jetzt < 0 || (ware === 'kohle' && l.winter > 0));
       const strombremse = !STROM.verbrauch[typ] || l.stromluecke + STROM.verbrauch[typ]! <= 0 ? 1 : l.stromluecke > 8 ? 0.1 : 0.55;
-      wert = (eintraege(ausgang).reduce((n, [x, je]) => n + je * l.wert(x), 0) - eintraege(eingang).reduce((n, [x, je]) => n + je * p.markt[x].preis * (l.fluss(x) < je * gaenge ? 1.15 : 0.8), 0)) * gaenge * strombremse;
-      const bauware = RAT.baulager[ware], bedarf = bauware ? RAT.baubedarf[ware]! * (1 + s.einwohner / 90) : 0;
+      const einkauf = eintraege(eingang).reduce((n, [x, je]) => n + je * (l.fluss(x) < je * gaenge ? Math.max(p.markt[x].preis * 1.15, l.wert(x)) : l.wert(x)), 0);
+      wert = (eintraege(ausgang).reduce((n, [x, je]) => n + je * l.wert(x), 0) - einkauf) * gaenge * strombremse;
+      const bauware = RAT.baulager[ware], bedarf = l.baubedarf(ware);
       // Ohne freie Hände zieht ein neuer Betrieb nur Leute von den anderen ab. Das lohnt sich allein, wo etwas fehlt.
-      const mangel = jetzt < bedarf || reicht < 12;
+      const mangel = jetzt < bedarf || (reicht < 12 && jetzt < 0);
       wert *= frei >= w.arbeiter ? 1 : mangel ? 0.5 : 0.06;
-      if (frei >= w.arbeiter) wert += w.arbeiter * HAUSHALT.jeArbeiter * satz * 0.7;
-      if (ware === 'nahrung' && reicht < RAT.notMonate) { dringend = true; wert *= 4; grund = reicht < 1 ? 'Die Nahrung geht noch in diesem Monat aus.' : reicht < 2 ? 'Die Nahrung reicht nur noch einen Monat.' : `Die Nahrung reicht nur noch ${Math.floor(reicht)} Monate.`; }
-      else if (ware === 'oel' && s.brennstoff < 0.95) { dringend = true; wert *= 4; grund = 'Den Kraftwerken fehlt Öl, deshalb fällt der Strom aus.'; }
+      if (frei >= w.arbeiter) wert += w.arbeiter * lohn * 0.7;
+      if (not) { dringend = true; wert = Math.max(1, wert) * 4; grund = notgrund(s, l, ware); }
       else if (bauware && jetzt < bedarf && s.vorrat[ware] < bauware) { dringend = ware !== 'stahl' && s.vorrat[ware] < 14; wert *= 2.6; grund = `${WAREN[ware].name} fehlt auf den Baustellen.`; }
       else if (jetzt < 0) { wert *= 1.3; grund = `Das Land verbraucht ${zahl(-jetzt)} ${WAREN[ware].name} im Monat mehr, als es erzeugt.`; }
       else grund = frei >= w.arbeiter ? `${WAREN[ware].name} bringt Arbeit und Einnahmen.` : `${WAREN[ware].name} lässt sich gut verkaufen.`;
     }
-    liste.push({ aktion: { art: 'kernbau', typ }, wert: wert / aufwand(s, l, w.kosten, w.geld) * 100, text: `${name} bauen`, grund, dringend, kosten: w.kosten, geld: w.geld });
+    liste.push({ aktion: { art: 'kernbau', typ }, wert: wert / aufwand(s, l, kosten, geld) * 100, text: `${name} bauen`, grund, dringend, kosten, geld });
   }
+}
+
+/** Warum es eilt. Bei Rohstoffen nennt der Satz die Ware, für die sie gebraucht werden. */
+function notgrund(s: Staat, l: Lagebild, ware: Ware): string {
+  const { name } = WAREN[ware], reicht = l.reicht(ware);
+  if (ware === 'nahrung') return reicht < 1 ? 'Die Nahrung geht noch in diesem Monat aus.' : reicht < 2 ? 'Die Nahrung reicht nur noch einen Monat.' : `Die Nahrung reicht nur noch ${Math.floor(reicht)} Monate.`;
+  if (ware === 'kohle' && l.winter > 0) return 'Die Kohle reicht nicht über den Winter.';
+  if (s.brennstoff < 0.95 && (ware === 'kohle' || ware === 'oel')) return `Den Kraftwerken fehlt ${name}, deshalb fällt der Strom aus.`;
+  const fuer = KETTE.find(t => ware in (gebaeudeWerte(t).betrieb!.eingang ?? {}) && Object.keys(gebaeudeWerte(t).betrieb!.ausgang).some(a => l.not.has(a as Ware)));
+  return fuer ? `Ohne ${name} steht die Kette still: Gebäude „${gebaeudeWerte(fuer).name}“ wartet darauf.` : `Es fehlt ${name}.`;
 }
 
 /* ---------- Regionen ---------- */
@@ -158,26 +202,31 @@ function stufenwert(p: Partie, i: number, l: Lagebild): number {
   const r = p.regionen[i], jetzt = STUFEN[r.stufe - 1], neu = STUFEN[r.stufe];
   if (!neu) return 0;
   const land = LANDSCHAFTEN[REGIONEN[i].art], weg = VERKEHR[r.verkehr].ertrag;
-  const waren = eintraege(land.roh).reduce((n, [w, m]) => n + m * (neu.roh - jetzt.roh) * l.wert(w), 0) + eintraege(land.werk).reduce((n, [w, m]) => n + m * (neu.werk - jetzt.werk) * l.wert(w), 0);
+  const roh: Mengen = REGIONEN[i].kohle ? { ...land.roh, kohle: KOHLEREVIER } : land.roh;
+  const waren = eintraege(roh).reduce((n, [w, m]) => n + m * (neu.roh - jetzt.roh) * l.wert(w), 0) + eintraege(land.werk).reduce((n, [w, m]) => n + m * (neu.werk - jetzt.werk) * l.wert(w), 0);
   const mehr = (w: Ware) => ((neu.bedarf as Mengen)[w] ?? 0) - ((jetzt.bedarf as Mengen)[w] ?? 0);
-  return waren * weg + neu.steuern - jetzt.steuern - mehr('nahrung') * p.markt.nahrung.preis - mehr('gueter') * p.markt.gueter.preis * 0.7;
+  return waren * weg + neu.steuern - jetzt.steuern - mehr('nahrung') * p.markt.nahrung.preis - mehr('gueter') * p.markt.gueter.preis * 0.7 - mehr('oel') * p.markt.oel.preis * 0.7;
 }
 
 /* ---------- Handel ---------- */
+
+/** Alles, was Betriebe oder Kraftwerke verarbeiten */
+const ZULIEFERUNG = new Set<Ware>(TYPEN.flatMap(t => Object.keys(gebaeudeWerte(t).betrieb?.eingang ?? {}) as Ware[]).concat('oel'));
 
 /**
  * Sinnvolle Handelsregeln: Überschuss verkaufen, Mangel decken und für das nächste Vorhaben einkaufen.
  * Wer spart, gibt das Gesparte nicht für Vorräte aus, sonst kommt das Vorhaben nie zustande.
  */
 export function handelsrat(p: Partie, nr: number, vorhaben: Pick<Vorschlag, 'kosten' | 'geld'> = { kosten: {}, geld: 0 }): Record<Ware, Handelsregel> {
-  const s = p.staaten[nr], b = bilanz(p, nr), c = charakterVon(s), regeln = {} as Record<Ware, Handelsregel>, frei = s.geld - vorhaben.geld;
+  const s = p.staaten[nr], b = bilanz(p, nr), c = charakterVon(s), regeln = {} as Record<Ware, Handelsregel>, frei = s.geld - vorhaben.geld, winter = winterluecke(p, nr, b);
   for (const w of WARENLISTE) {
-    const fluss = b.zu[w] - b.ab[w] + vertragsfluss(p, nr, w), brauche = vorhaben.kosten[w] ?? 0, da = s.vorrat[w], lager = Math.max(RAT.baulager[w] ?? 0, b.ab[w] * RAT.lagerMonate, brauche, 4);
+    const fluss = b.zu[w] - b.ab[w] + vertragsfluss(p, nr, w), brauche = vorhaben.kosten[w] ?? 0, da = s.vorrat[w], lager = Math.max(RAT.baulager[w] ?? 0, b.ab[w] * RAT.lagerMonate, brauche, w === 'kohle' ? da + winter : 0, 4);
     const kaufe = (schwelle: number, preis: number) => { regeln[w] = { art: 'kaufen', schwelle: Math.ceil(schwelle), preis }; };
     if (w === 'nahrung' && da < b.ab[w] * 2) kaufe(b.ab[w] * RAT.lagerMonate, c.schmerz * 1.25);
+    else if (w === 'kohle' && winter > 0 && s.geld > 20) kaufe(da + winter, c.schmerz);
     else if (brauche > da && s.geld > 20) kaufe(brauche, c.schmerz * 1.25);
     // Rohstoffe für laufende Werke kommen mit Gewinn wieder herein, Güter nur zum Teil.
-    else if ((w === 'erz' || w === 'oel' || w === 'stahl') && fluss < 0 && da < b.ab[w] * 1.5 && s.geld > 20) kaufe(b.ab[w] * 2, Math.min(c.schmerz, 1.5));
+    else if (ZULIEFERUNG.has(w) && fluss < 0 && da < b.ab[w] * 1.5 && s.geld > 20) kaufe(b.ab[w] * 2, Math.min(c.schmerz, 1.5));
     else if (w === 'gueter' && fluss < 0 && frei > 40 && s.politik.zustimmung < 52) kaufe(b.ab[w], 1.4);
     else if (da < lager && fluss < 0.8 && frei > 60) kaufe(Math.min(lager, da + 6), 1.15);
     // Schwindet die Nahrung, bleibt mehr davon im Lager.

@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { alsText, arbeitskraefte, ausText, betriebstempo, fuehreAus, haltungen, neuePartie, schritt, type Aktion, type Partie } from '../src/logik';
-import { GESETZE, GESETZLISTE, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, WAHL, type Gesetz } from '../src/werte/politik';
+import { alsText, ausText, baukosten, betriebstempo, fuehreAus, haltungen, istErfuellt, neuePartie, schritt, versprechenProblem, type Aktion, type Partie } from '../src/logik';
+import { setzeGebaeude } from '../src/logik/bauen';
+import { ANTEILE, GESETZE, GESETZLISTE, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, VERSPRECHEN_REGEL, WAHL, type Gesetz } from '../src/werte/politik';
+import { GEBAEUDE } from '../src/werte/gebaeude';
 import { neuesSpiel } from '../src/schnittstelle';
-import { errichte, testspieler } from './hilfen';
+import { bauplatz, errichte, setzeStimmung, testspieler } from './hilfen';
 
 let p: Partie;
 beforeEach(() => { p = neuePartie(7); });
@@ -14,7 +16,7 @@ const ja = (g: Gesetz, stufe: number) => haltungen(p, p.staaten[0], g, stufe).re
 describe('Werte', () => {
   it('ergeben 100 Sitze und ganze Gruppen', () => {
     expect(PARTEILISTE.reduce((n, x) => n + PARTEIEN[x].sitze, 0)).toBe(100);
-    expect(GRUPPENLISTE.reduce((n, g) => n + GRUPPEN[g].anteil, 0)).toBeCloseTo(1);
+    for (const [ort, a] of Object.entries(ANTEILE)) expect(GRUPPENLISTE.reduce((n, g) => n + a[g], 0), ort).toBeCloseTo(1);
     expect(GESETZLISTE).toHaveLength(8);
     for (const g of GESETZLISTE) expect(GESETZE[g].stufen.length).toBeGreaterThan(1);
   });
@@ -33,7 +35,7 @@ describe('Parlament', () => {
   });
 
   it('lehnt ab, was keine Mehrheit hat, und verlangt für das Pressegesetz zwei Drittel', () => {
-    expect(ja('steuern', 2)).toBeLessThan(PARLAMENT.mehrheit);
+    expect(ja('mitbestimmung', 2)).toBeLessThan(PARLAMENT.mehrheit);
     tue({ art: 'antrag', gesetz: 'presse', stufe: 1 });
     const stimmen = ja('presse', 1);
     expect(stimmen).toBeGreaterThanOrEqual(PARLAMENT.mehrheit);
@@ -45,7 +47,7 @@ describe('Parlament', () => {
 
   it('nennt bei unmöglichen Anträgen den Grund und ändert nichts', () => {
     const vorher = alsText(p);
-    for (const a of [{ art: 'antrag', gesetz: 'steuern', stufe: 1 }, { art: 'antrag', gesetz: 'steuern', stufe: 9 }, { art: 'zusage', partei: 'wirtschaft' }, { art: 'rede' }, { art: 'zurueckziehen' }] as Aktion[]) {
+    for (const a of [{ art: 'antrag', gesetz: 'arbeitszeit', stufe: 1 }, { art: 'antrag', gesetz: 'arbeitszeit', stufe: 9 }, { art: 'antrag', gesetz: 'steuern', stufe: 1 }, { art: 'zusage', partei: 'wirtschaft' }, { art: 'rede' }, { art: 'zurueckziehen' }] as Aktion[]) {
       const e = tue(a);
       expect(e.ok, a.art).toBe(false);
       if (!e.ok) expect(e.grund.length).toBeGreaterThan(10);
@@ -57,8 +59,8 @@ describe('Parlament', () => {
 
   it('gewinnt Stimmen durch Zusagen und Reden, eine gebrochene Zusage rächt sich', () => {
     tue({ art: 'antrag', gesetz: 'arbeitszeit', stufe: 2 });
-    const haltung = () => haltungen(p, p.staaten[0], 'arbeitszeit', 2).find(h => h.partei === 'nationale')!.wert, vorher = haltung();
-    expect(tue({ art: 'zusage', partei: 'nationale' }).ok).toBe(true);
+    const haltung = () => haltungen(p, p.staaten[0], 'arbeitszeit', 2).find(h => h.partei === 'hofbund')!.wert, vorher = haltung();
+    expect(tue({ art: 'zusage', partei: 'hofbund' }).ok).toBe(true);
     expect(haltung()).toBe(vorher + PARLAMENT.zusage);
     const geld = p.staaten[0].geld;
     expect(tue({ art: 'rede' }).ok).toBe(true);
@@ -67,24 +69,24 @@ describe('Parlament', () => {
     monate(3);
     expect(q().gesetze.arbeitszeit).toBe(2);
     expect(q().zusagen).toHaveLength(1);
-    const { gesetz, stufe } = q().zusagen[0], davor = haltungen(p, p.staaten[0], gesetz, stufe).find(h => h.partei === 'nationale')!.wert;
+    const { gesetz, stufe } = q().zusagen[0], davor = haltungen(p, p.staaten[0], gesetz, stufe).find(h => h.partei === 'hofbund')!.wert;
     monate(PARLAMENT.zusageFrist);
     expect(q().zusagen).toHaveLength(0);
-    expect(haltungen(p, p.staaten[0], gesetz, stufe).find(h => h.partei === 'nationale')!.wert).toBeLessThan(davor - 20);
+    expect(haltungen(p, p.staaten[0], gesetz, stufe).find(h => h.partei === 'hofbund')!.wert).toBeLessThan(davor - 20);
     expect(tue({ art: 'antrag', gesetz: 'schule', stufe: 1 }).ok).toBe(true);
-    expect(tue({ art: 'zusage', partei: 'nationale' })).toMatchObject({ ok: false });
+    expect(tue({ art: 'zusage', partei: 'hofbund' })).toMatchObject({ ok: false });
   });
 
   it('löst eine Zusage ein, wenn das versprochene Gesetz kommt', () => {
     tue({ art: 'antrag', gesetz: 'hoefe', stufe: 1 });
-    expect(tue({ art: 'zusage', partei: 'buergerforum' }).ok).toBe(true);
-    expect(q().zusagen[0]).toMatchObject({ gesetz: 'schule', stufe: 1 });
+    expect(tue({ art: 'zusage', partei: 'arbeiterpartei' }).ok).toBe(true);
+    expect(q().zusagen[0]).toMatchObject({ gesetz: 'arbeitszeit', stufe: 2 });
     monate(3);
-    tue({ art: 'antrag', gesetz: 'schule', stufe: 1 });
+    tue({ art: 'antrag', gesetz: 'arbeitszeit', stufe: 2 });
     monate(3);
     expect(q().zusagen).toHaveLength(0);
     monate(14);
-    expect(q().groll.buergerforum).toBeUndefined();
+    expect(q().groll.arbeiterpartei).toBeUndefined();
   });
 });
 
@@ -101,16 +103,23 @@ describe('Wirkung der Gesetze', () => {
     expect(betriebstempo(p, hof) / vorher).toBeCloseTo(1.2, 1);
   });
 
-  it('bringt der Staatskasse mehr Steuern und zieht Dienstpflichtige von der Arbeit ab', () => {
-    const s = p.staaten[0], frei = arbeitskraefte(p, 0);
-    monate(1);
-    const mittel = s.vormonat.steuern;
-    q().gesetze.steuern = 2;
-    q().gesetze.wehrdienst = 1;
-    monate(1);
-    expect(s.vormonat.steuern).toBeGreaterThan(mittel * 1.3);
-    s.einwohner = 34;
-    expect(arbeitskraefte(p, 0)).toBeLessThan(frei);
+  it('macht Wohnhäuser billiger, und beim Abriss verdient trotzdem niemand', () => {
+    const s = p.staaten[0], voll = baukosten(p, s, 'wohnhaus');
+    q().gesetze.wohnungsbau = 2;
+    const billig = baukosten(p, s, 'wohnhaus');
+    expect(voll).toEqual({ kosten: GEBAEUDE.wohnhaus.kosten, geld: GEBAEUDE.wohnhaus.geld });
+    expect(billig.geld).toBe(Math.ceil(voll.geld / 2));
+    expect(billig.kosten.holz).toBe(Math.ceil(voll.kosten.holz! / 2));
+    expect(baukosten(p, s, 'muehle').geld).toBe(GEBAEUDE.muehle.geld);
+    s.vorrat.holz = s.vorrat.stein = s.geld = 500;
+    const { geld } = s;
+    expect(tue({ art: 'bauen', typ: 'wohnhaus', feld: bauplatz(p, 'wohnhaus') }).ok).toBe(true);
+    expect(s.geld).toBe(geld - billig.geld);
+    const haus = Object.values(p.gebaeude).at(-1)!;
+    for (let i = 0; haus.bau; i++) { expect(i).toBeLessThan(2000); schritt(p); }
+    const danach = s.geld;
+    expect(tue({ art: 'abreissen', gebaeude: haus.nr }).ok).toBe(true);
+    expect(s.geld - danach).toBeLessThanOrEqual(billig.geld);
   });
 });
 
@@ -125,7 +134,7 @@ describe('Volk und Wahl', () => {
 
   it('wählt nach 30 und dann alle 48 Monate, immer mit 100 Sitzen', () => {
     monate(WAHL.erste - 1);
-    for (const g of GRUPPENLISTE) q().stimmung[g] = 65;
+    setzeStimmung(p, 65);
     monate(1);
     expect(p.ende).toBeNull();
     expect(q().wahl).toBe(WAHL.erste + WAHL.alle);
@@ -134,7 +143,7 @@ describe('Volk und Wahl', () => {
 
   it('beendet die Amtszeit nach schlechter Politik, im freien Spiel geht es weiter', () => {
     const spiel = neuesSpiel(7), stand = JSON.parse(spiel.speichern());
-    Object.assign(stand.staaten[0].politik.gesetze, { steuern: 2, arbeitszeit: 0, presse: 1 });
+    Object.assign(stand.staaten[0].politik.gesetze, { arbeitszeit: 0, presse: 1 });
     spiel.laden(JSON.stringify(stand));
     spiel.befehl({ art: 'pause', an: false });
     for (let i = 0; i < 48 * 40 && !spiel.lage().ende; i++) spiel.vergehe(0.25);
@@ -149,8 +158,10 @@ describe('Volk und Wahl', () => {
   });
 
   it('stürzt eine Regierung, der niemand mehr folgt', () => {
-    for (let i = 0; i < 8 && !p.ende; i++) { for (const g of GRUPPENLISTE) q().stimmung[g] = 10; monate(1); }
+    for (let i = 0; i < 8 && !p.ende; i++) { setzeStimmung(p, 10); monate(1); }
     expect(p.ende).toMatchObject({ art: 'gestuerzt' });
+    expect(p.ende!.gruende.length).toBeGreaterThan(0);
+    for (const [grund, wert] of p.ende!.gruende) { expect(wert).toBeLessThan(0); expect(p.ende!.text).toContain(grund); }
   });
 
   it('belohnt gute Politik und bestraft Untätigkeit auf Dauer', { timeout: 60_000 }, () => {
@@ -175,7 +186,7 @@ describe('Volk und Wahl', () => {
 
 describe('Presse und Versprechen', () => {
   it('druckt ein Ereignis in mehreren Blättern, unter Aufsicht ohne Kritik, dafür mit Flugblatt', () => {
-    // Die Schulpflicht kommt durch: Das Wirtschaftsblatt darf unter Aufsicht nur gute Nachrichten bringen.
+    // Das Schulgesetz kommt durch: Das Wirtschaftsblatt darf unter Aufsicht nur gute Nachrichten bringen.
     const blaetter = (aufsicht: number) => {
       p = neuePartie(7);
       q().gesetze.presse = aufsicht;
@@ -183,7 +194,7 @@ describe('Presse und Versprechen', () => {
       monate(3);
       return q().zeitung.at(-1)!.texte.map(t => t.blatt);
     };
-    expect(blaetter(0)).toEqual(['rundfunk', 'tagblatt', 'rufer', 'boerse']);
+    expect(blaetter(0)).toEqual(['rundfunk', 'schicht', 'feld', 'boerse']);
     expect(blaetter(1)).toEqual(['rundfunk', 'boerse', 'flugblatt']);
   });
 
@@ -197,11 +208,27 @@ describe('Presse und Versprechen', () => {
     expect(p.meldungen.some(m => /Versprechen gebrochen/.test(m.text))).toBe(true);
     expect(q().glaubwuerdig).toBeLessThan(0.7);
   });
+
+  it('zählt beim Räumen erst, was nach dem Versprechen verschwindet', () => {
+    const s = p.staaten[0];
+    s.geld = 500;
+    expect(versprechenProblem(p, s, 'truemmer')).toMatch(/so viele Trümmer/i);
+    const ruinen = Array.from({ length: 7 }, () => setzeGebaeude(p, 0, 'ruine', bauplatz(p, 'wohnhaus'))), raeume = (n: number) => { for (const g of ruinen.splice(0, n)) expect(tue({ art: 'abreissen', gebaeude: g.nr }).ok).toBe(true); };
+    raeume(1);
+    expect(tue({ art: 'versprechen', was: 'truemmer' }).ok).toBe(true);
+    raeume(VERSPRECHEN_REGEL.truemmer - 1);
+    expect(istErfuellt(p, s, 'truemmer')).toBe(false);
+    raeume(1);
+    expect(istErfuellt(p, s, 'truemmer')).toBe(true);
+    monate(VERSPRECHEN_REGEL.frist);
+    expect(p.meldungen.some(m => /Versprechen gehalten/.test(m.text))).toBe(true);
+  });
 });
 
 it('Speichern und Laden mit Politik verändert den Verlauf nicht', () => {
   tue({ art: 'antrag', gesetz: 'rente', stufe: 1 });
-  tue({ art: 'zusage', partei: 'buergerforum' });
+  tue({ art: 'zusage', partei: 'hofbund' });
+  tue({ art: 'steuer', was: 'lohn', satz: 25 });
   monate(1);
   const e = ausText(alsText(p));
   if (!e.ok) throw new Error(e.grund);
@@ -211,4 +238,9 @@ it('Speichern und Laden mit Politik verändert den Verlauf nicht', () => {
   const kaputt = JSON.parse(alsText(p));
   delete kaputt.staaten[0].politik.sitze;
   expect(ausText(JSON.stringify(kaputt)).ok).toBe(false);
+  const schaeden: ((x: Partie['staaten'][number]) => void)[] = [
+    x => { x.steuern.lohn = 99; }, x => { delete (x.steuern as Partial<typeof x.steuern>).gewinn; }, x => { x.bezirke[0].stimmung.bauern = null!; }, x => { delete (x.bezirke[0] as Partial<typeof x.bezirke[0]>).anteile; },
+    x => { delete (x.politik as Partial<typeof x.politik>).druck; }, x => { delete (x.vormonat.ausgaben as Partial<typeof x.vormonat.ausgaben>).bauen; }, x => { x.bezirke[0].streik = { gruppe: 'niemand' as never, ab: 1, bis: 2 }; },
+  ];
+  for (const schaden of schaeden) { const x = JSON.parse(alsText(p)) as Partie; schaden(x.staaten[0]); expect(ausText(JSON.stringify(x)).ok, String(schaden)).toBe(false); }
 });

@@ -5,8 +5,10 @@ const FARBE: Record<number, string> = {
   [GELAENDE.wasser]: '#7fa9b0', [GELAENDE.fluss]: '#6b9caa', [GELAENDE.strand]: '#e8d8ae',
   [GELAENDE.gras]: '#d9d3a6', [GELAENDE.wald]: '#a9b87c', [GELAENDE.gebirge]: '#b9ab93',
 };
+const VORKOMMENFARBE: Record<number, string> = { [ROHSTOFF.erz]: '#b0492a', [ROHSTOFF.oel]: '#6a3d7a', [ROHSTOFF.kohle]: '#1f2426' };
 const ZEICHEN: Partial<Record<GebaeudeTyp, string>> = {
   sitz: 'R', wohnhaus: 'W', bauernhof: 'B', holzfaeller: 'H', steinbruch: 'S', erzmine: 'E', oelfoerderung: 'Ö', stahlwerk: 'St', fabrik: 'F', kraftwerk: 'K', flusskraftwerk: 'Fk', lagerhaus: 'L', vorposten: 'V',
+  stadtkern: 'R', ruine: 'x', muehle: 'M', baeckerei: 'Bä', viehhof: 'Vh', schlachthof: 'Sh', zeche: 'Z',
 };
 
 /**
@@ -33,7 +35,7 @@ export class Lagekarte {
       if (this.gross && g === GELAENDE.gebirge) { c.strokeStyle = '#7d705c'; c.lineWidth = p * 0.09; c.beginPath(); c.moveTo(x + p * 0.15, y + p * 0.8); c.lineTo(x + p * 0.5, y + p * 0.2); c.lineTo(x + p * 0.85, y + p * 0.8); c.stroke(); }
       if (karte.besitz[f] === staat) { c.globalAlpha = 0.2; c.fillStyle = farbe; c.fillRect(x, y, p, p); c.globalAlpha = 1; }
       if (karte.weg[f]) { c.fillStyle = '#8a6a3f'; c.fillRect(x + p * 0.22, y + p * 0.22, p * 0.56, p * 0.56); }
-      if (karte.rohstoff[f] && !karte.bebaut[f]) { c.fillStyle = karte.rohstoff[f] === ROHSTOFF.erz ? '#b0492a' : '#1f2426'; c.beginPath(); c.arc(x + p / 2, y + p / 2, p * 0.36, 0, 7); c.fill(); }
+      if (karte.rohstoff[f] && !karte.bebaut[f]) { c.fillStyle = VORKOMMENFARBE[karte.rohstoff[f]]; c.beginPath(); c.arc(x + p / 2, y + p / 2, p * 0.36, 0, 7); c.fill(); }
     }
     c.strokeStyle = farbe; c.lineWidth = Math.max(1.5, p * 0.16);
     const mein = (x: number, y: number) => x >= 0 && y >= 0 && x < n && y < n && karte.besitz[y * n + x] === staat;
@@ -80,7 +82,7 @@ export class Lagekarte {
   }
 
   private legende(w: number, h: number): void {
-    const c = this.c, punkte: [string, string][] = [['#b0492a', 'Erz'], ['#1f2426', 'Öl'], ['#6b9caa', 'Fluss und Meer'], ['#a9b87c', 'Wald'], ['#b9ab93', 'Gebirge'], ['#e6b93a', 'im Bau'], ['#b8372d', 'steht still']];
+    const c = this.c, punkte: [string, string][] = [[VORKOMMENFARBE[ROHSTOFF.kohle], 'Kohle'], [VORKOMMENFARBE[ROHSTOFF.erz], 'Erz'], [VORKOMMENFARBE[ROHSTOFF.oel], 'Öl'], ['#6b9caa', 'Fluss und Meer'], ['#a9b87c', 'Wald'], ['#b9ab93', 'Gebirge'], ['#e6b93a', 'im Bau'], ['#b8372d', 'steht still']];
     c.font = '14px Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif';
     c.textBaseline = 'middle'; c.textAlign = 'left';
     const breiten = punkte.map(([, t]) => c.measureText(t).width + 40);

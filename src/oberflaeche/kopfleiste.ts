@@ -67,23 +67,23 @@ export class Kopfleiste {
     for (const w of WARENLISTE) {
       const n = v.zu[w] - v.ab[w], knapp = w === 'nahrung' && (s.hunger > 0 || s.vorrat.nahrung + n * 3 < 0);
       this.zeige(w, zahl(s.vorrat[w]), vorzeichen(n), knapp ? 'schlecht' : Math.round(n) > 0 ? 'gut' : '',
-        `${WAREN[w].name}: ${zahl(s.vorrat[w])} im Lager\nLetzter Monat: ${vorzeichen(v.zu[w])} geliefert, ${vorzeichen(-v.ab[w])} verbraucht${knapp ? '\nBald leer. Bau Bauernhöfe auf freiem Grasland.' : ''}`);
+        `${WAREN[w].name}: ${zahl(s.vorrat[w])} im Lager\nLetzter Monat: ${vorzeichen(v.zu[w])} geliefert, ${vorzeichen(-v.ab[w])} verbraucht${knapp ? '\nBald leer. Prüf die Kette: Hof, Mühle, Bäckerei.' : ''}`);
     }
     const saldo = v.geld;
     this.zeige('geld', zahl(s.geld), vorzeichen(saldo), saldo < -0.5 ? 'schlecht' : saldo > 0.5 ? 'gut' : '',
-      `Letzter Monat:\nSteuern ${vorzeichen(v.steuern)}\nRegionen ${vorzeichen(v.regionen)}\nVerkauf von Gütern ${vorzeichen(v.verkauf)}\nAußenhandel ${vorzeichen(v.handel)}\nUnterhalt ${vorzeichen(-v.unterhalt)}`);
+      `Letzter Monat:\nSteuern ${vorzeichen(v.steuern)}\nRegionen ${vorzeichen(v.regionen)}\nVerkauf von Gütern ${vorzeichen(v.verkauf)}\nAußenhandel ${vorzeichen(v.handel)}\nLaufende Ausgaben ${vorzeichen(-v.unterhalt)}`);
     const platz = s.wohnraum, voll = s.einwohner >= platz - 0.5;
     this.zeige('einwohner', `${zahl(s.einwohner)} / ${platz}`, s.hunger > 0 ? 'Hunger' : voll ? 'alles voll' : 'Platz frei', s.hunger > 0 ? 'schlecht' : voll ? 'achtung' : 'gut',
       `${zahl(s.einwohner)} Einwohner, Platz für ${platz}.${voll ? '\nWohnhäuser schaffen Platz für mehr.' : ''}${s.hunger > 0 ? '\nHunger bremst die Arbeit und vertreibt Leute.' : ''}`);
     const kraefte = s.arbeitskraefte, jobs = s.stellen, quote = s.besetzung;
     this.zeige('arbeit', `${Math.min(jobs, kraefte)} / ${jobs}`, quote < 1 ? `nur ${Math.floor(quote * 100)} % besetzt` : `${kraefte - jobs} frei`, quote < 1 ? 'schlecht' : '',
-      `${kraefte} Arbeitskräfte für ${jobs} Stellen.${quote < 1 ? '\nEs fehlen Leute, deshalb arbeiten alle Betriebe langsamer.' : ''}`);
+      `${kraefte} Arbeitskräfte für ${jobs} Stellen.${quote < 1 ? '\nEs fehlen Leute, deshalb arbeiten Betriebe langsamer.' : ''}`);
     const { erzeugt, bedarf, deckung } = s.strom, knapp = deckung < 0.995;
     this.zeige('strom', `${eins(erzeugt)} / ${eins(bedarf)}`, knapp ? `nur ${Math.floor(deckung * 100)} %` : 'reicht', knapp ? 'schlecht' : bedarf > erzeugt * 0.9 ? 'achtung' : 'gut',
       `${eins(erzeugt)} Strom erzeugt, ${eins(bedarf)} gebraucht.${knapp ? '\nIndustrie und Regionen arbeiten langsamer. Bau ein Kraftwerk.' : bedarf > erzeugt * 0.9 ? '\nBald reicht es nicht mehr. Plan ein Kraftwerk ein.' : ''}`);
     const pfeil = s.trend > 0.25 ? ' ▲' : s.trend < -0.25 ? ' ▼' : '';
     setze(this.anteil, `${Math.round(s.zustimmung)} %${pfeil}`);
-    setze(this.wahl, s.unruhe === 'umsturz' ? 'Umsturz droht!' : s.unruhe === 'streik' ? 'Streik!' : s.wahlIn === 0 ? 'Wahl diesen Monat' : s.wahlIn === 1 ? 'Wahl in 1 Monat' : `Wahl in ${s.wahlIn} Monaten`);
+    setze(this.wahl, s.unruhe === 'umsturz' ? 'Umsturz droht!' : s.unruhe === 'streik' ? 'Streik!' : s.unruhe === 'streikDroht' ? 'Streik droht' : s.wahlIn === 0 ? 'Wahl diesen Monat' : s.wahlIn === 1 ? 'Wahl in 1 Monat' : `Wahl in ${s.wahlIn} Monaten`);
     this.staat.dataset.art = s.unruhe || s.zustimmung < 45 ? 'schlecht' : s.zustimmung < 52 ? 'achtung' : 'gut';
     this.staat.setAttribute('aria-expanded', String(this.leitstand.staat.offen));
     this.pause.setAttribute('aria-pressed', String(zeit.pause));

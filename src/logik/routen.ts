@@ -19,6 +19,8 @@ let merk: { schluessel: string; routen: (Route | null)[][] } | null = null;
 
 /** Billigste Wege zwischen allen Hauptstädten. Hängt nur an Straßen, Häfen und Grenzen, deshalb wird das Ergebnis gemerkt. */
 export function routen(p: Partie): (Route | null)[][] {
+  // Ohne Regionen gibt es keine Nachbarn und keine Wege, nur den Weltmarkt.
+  if (!p.regionen.length) return p.staaten.map(() => p.staaten.map(() => null));
   const deckung = p.staaten.map(s => strom(p, s.nr).deckung);
   const stand = p.regionen.map(r => r.staat < 0 ? -1 : verkehrVon(r, deckung[r.staat]) + (r.hafen ? 4 : 0));
   const schluessel = stand.join() + p.staaten.map(s => s.profil.land).join();

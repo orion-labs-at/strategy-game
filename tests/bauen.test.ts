@@ -11,9 +11,9 @@ const suche = (f: (feld: number) => boolean) => Array.from({ length: FELDER }, (
 const grund = (typ: Parameters<typeof pruefeBau>[2], feld: number) => pruefeBau(p, 0, typ, feld).grund;
 
 describe('Bauplatz prüfen', () => {
-  it('bietet genau zwölf Gebäude an', () => {
+  it('bietet genau siebzehn Gebäude an', () => {
     expect(BAUMENUE.flatMap(g => g.typen).sort()).toEqual([
-      'bauernhof', 'erzmine', 'fabrik', 'flusskraftwerk', 'holzfaeller', 'kraftwerk', 'lagerhaus', 'oelfoerderung', 'stahlwerk', 'steinbruch', 'vorposten', 'wohnhaus',
+      'baeckerei', 'bauernhof', 'erzmine', 'fabrik', 'flusskraftwerk', 'holzfaeller', 'kraftwerk', 'lagerhaus', 'muehle', 'oelfoerderung', 'schlachthof', 'stahlwerk', 'steinbruch', 'viehhof', 'vorposten', 'wohnhaus', 'zeche',
     ]);
   });
 
@@ -31,6 +31,7 @@ describe('Bauplatz prüfen', () => {
     expect(grund('steinbruch', neben)).toMatch(/Gebirge/);
     expect(grund('erzmine', neben)).toMatch(/Erz/);
     expect(grund('oelfoerderung', neben)).toMatch(/Öl/);
+    expect(grund('zeche', neben)).toMatch(/Kohle/);
     expect(grund('vorposten', neben)).toMatch(/Zu nah/);
   });
 
@@ -90,7 +91,8 @@ describe('Baustelle', () => {
 describe('Bauzeit', () => {
   // Aus docs/REGELN.md, Abschnitt 3. Bewusst hier wiederholt, damit eine Abweichung auffällt.
   const MONATE = {
-    wohnhaus: 1, bauernhof: 1, holzfaeller: 1, steinbruch: 2, lagerhaus: 2, vorposten: 2, erzmine: 3, oelfoerderung: 3, stahlwerk: 4, fabrik: 4,
+    wohnhaus: 1, bauernhof: 1, holzfaeller: 1, steinbruch: 2, lagerhaus: 2, vorposten: 2, muehle: 2, baeckerei: 2, viehhof: 2, schlachthof: 2,
+    zeche: 3, erzmine: 3, oelfoerderung: 3, stahlwerk: 4, fabrik: 4,
   } as const;
 
   it('dauert ab vollständigem Material genau so lange wie in den Regeln', () => {
@@ -157,8 +159,16 @@ it('lässt den letzten Zugang zu einem Lager frei', () => {
   s.geld = 999; s.vorrat.holz = s.vorrat.stein = 200;
   const ergebnisse = [1, -1, 60, -60].map(d => fuehreAus(p, 0, { art: 'bauen', typ: 'wohnhaus', feld: sitz + d }));
   expect(ergebnisse.filter(e => e.ok).length).toBeLessThan(4);
-  expect(ergebnisse.some(e => !e.ok && e.grund === 'Das versperrt den letzten Zugang zum Lager.' || !e.ok && e.grund === 'Hier verläuft ein Weg.')).toBe(true);
+  expect(ergebnisse.some(e => !e.ok && e.grund === 'Das versperrt den letzten Zugang zum Lager. Lass eine Lücke für den Weg.' || !e.ok && e.grund === 'Hier verläuft ein Weg.')).toBe(true);
   expect(fuehreAus(p, 0, { art: 'bauen', typ: 'wohnhaus', feld: bauplatz(p, 'wohnhaus') }).ok).toBe(true);
+});
+
+it('lässt auch dann einen Weg nach draußen, wenn alles dicht an dicht am Regierungssitz steht', () => {
+  p.staaten[0].geld = 9999; p.staaten[0].vorrat.holz = p.staaten[0].vorrat.stein = 9999;
+  // Immer der Platz mit dem kürzesten Weg: So baut, wer es besonders eng mag.
+  for (let i = 0; i < 25; i++) baue(p, 'wohnhaus');
+  const wald = bauplatz(p, 'holzfaeller', f => pruefeBau(p, 0, 'holzfaeller', f).pfad!.length);
+  expect(pruefeBau(p, 0, 'holzfaeller', wald).pfad!.length).toBeGreaterThan(5);
 });
 
 describe('Abriss', () => {

@@ -4,10 +4,11 @@ import { GRUNDPREIS } from '../werte/handel';
 import { WARENLISTE } from '../werte/waren';
 import { klemme } from './felder';
 import { weltstaaten } from './handel';
+import { steuersumme } from './haushalt';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
-import { stoss } from './politik';
 import { regionenVon } from './regionen';
+import { stoss } from './stimmung';
 import { strom } from './strom';
 import type { Ergebnis, Partie, Staat } from './typen';
 
@@ -19,7 +20,7 @@ export const rangliste = (p: Partie): Staat[] => [...weltstaaten(p)].sort((a, b)
 
 /** Wirtschaftskraft: alles, was ein Staat im letzten Monat selbst erzeugt und eingenommen hat */
 export function kraftMonat(s: Staat): void {
-  const b = s.vormonat, neu = WARENLISTE.reduce((n, w) => n + Math.max(0, b.zu[w] - b.einfuhr[w]) * GRUNDPREIS[w], 0) + b.steuern + b.regionen + b.verkauf;
+  const b = s.vormonat, neu = WARENLISTE.reduce((n, w) => n + Math.max(0, b.zu[w] - b.einfuhr[w]) * GRUNDPREIS[w], 0) + steuersumme(b) + b.regionen + b.verkauf;
   s.kraft = s.verlauf.length ? s.kraft * 0.85 + neu * 0.15 : neu;
   s.verlauf.push(Math.round(s.kraft * 10) / 10);
   if (s.verlauf.length > 120) s.verlauf.shift();
@@ -86,7 +87,7 @@ export function zielMonat(p: Partie, s: Staat): void {
   const w = ZIELE[s.ziel.was], fertig = zielFortschritt(p, s) >= w.menge;
   if (!fertig && m < s.ziel.bis) return;
   s.ansehen += fertig ? w.ansehen : ZIELREGEL.verfehlt.ansehen;
-  stoss(s.politik, fertig ? ZIELREGEL.stimmung : ZIELREGEL.verfehlt.stimmung);
+  stoss(s, fertig ? 'Staatsziel erreicht' : 'Staatsziel verfehlt', fertig ? ZIELREGEL.stimmung : ZIELREGEL.verfehlt.stimmung);
   melde(p, s.nr, fertig ? `Staatsziel erreicht: ${w.titel}. Ansehen +${w.ansehen}.` : `Staatsziel verfehlt: ${w.titel}.`, fertig ? 'gut' : 'warnung');
   s.ziel = null;
   s.zielAb = m + ZIELREGEL.pause;

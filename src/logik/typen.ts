@@ -1,5 +1,7 @@
 import type { GebaeudeTyp } from '../werte/gebaeude';
-import type { Blatt, Gesetz, Gruppe, Partei, Versprechen } from '../werte/politik';
+import type { Anteile, Gesetz, Gruppe, Partei, Versprechen } from '../werte/politik';
+import type { Anlass, Blatt } from '../werte/presse';
+import type { Ausgabenart, Steuer } from '../werte/steuern';
 import type { Rekord } from '../werte/bots';
 import type { Ereignisart } from '../werte/ereignisse';
 import type { Kraftwerksart, Projekt } from '../werte/regionen';
@@ -11,8 +13,12 @@ import type { Zielart } from '../werte/ziele';
  * Der ganze Spielstand ist reines JSON: keine Klassen, keine Funktionen, keine Verweise.
  * So lässt er sich speichern, vergleichen und wiederholen.
  */
+/** `land` ist Westdeutschland allein auf echter Karte, `europa` der Testlauf mit acht Staaten. */
+export type Umfang = 'land' | 'europa';
+
 export interface Partie {
   version: number;
+  umfang: Umfang;
   /** Startwert, mit dem die Partie begonnen hat */
   startwert: number;
   /** Laufender Zustand des Zufallsgenerators */
@@ -25,6 +31,8 @@ export interface Partie {
   kartenstand: number;
   gelaende: number[];
   rohstoff: number[];
+  /** Bezirk je Feld, zählt in `bezirke` des Besitzers. -1 = Ausland */
+  bezirk: number[];
   /** Besitzer je Feld, -1 = niemand */
   besitz: number[];
   /** Gebäudenummer je Feld, 0 = frei */
@@ -39,7 +47,7 @@ export interface Partie {
   ende: Ende | null;
   /** Freies Spiel: Wahlen und Umsturz beenden die Partie nicht mehr. */
   frei: boolean;
-  /** Eine Region je Eintrag in REGIONEN */
+  /** Eine Region je Eintrag in REGIONEN. Leer im Umfang `land`. */
   regionen: Region[];
   markt: Record<Ware, { preis: number; vorher: number; angebot: number; nachfrage: number }>;
   /** Alles, was im letzten Monat über Grenzen ging */
@@ -86,7 +94,38 @@ export interface Handelsregel { art: 'kaufen' | 'verkaufen'; schwelle: number; p
 export interface Profil { land: Offen; name: string; farbe: string; flagge: Flagge; fuehrung: string; staerken: Staerken }
 
 /** Heimatregion eines Bots: gezählte Gebäude statt einer Karte */
-export interface Kern { haeuser: Record<GebaeudeTyp, number>; bau: { typ: GebaeudeTyp; fertig: number }[] }
+export interface Kern {
+  haeuser: Record<GebaeudeTyp, number>;
+  bau: { typ: GebaeudeTyp; fertig: number }[];
+  /** Durchschnittliche Stufe der Wohnhäuser, 1 bis 3, und gute (über 0) oder schlechte Monate in Folge */
+  stufe: number;
+  guete: number;
+}
+
+export interface Bezirk {
+  name: string;
+  einwohner: number;
+  /** Menschen ohne eigene Wohnung. Sie arbeiten noch nicht und ziehen ein, sobald etwas frei wird. */
+  suchende: number;
+  /** Wie sich das Volk hier auf die Gruppen verteilt, zusammen 1 */
+  anteile: Anteile;
+  /** 0 bis 100 je Gruppe */
+  stimmung: Record<Gruppe, number>;
+  gruende: Record<Gruppe, Grund[]>;
+  /** Schnitt der Gruppen nach ihren Anteilen */
+  zustimmung: number;
+  /** Eindruck neuer Häuser und geräumter Trümmer. Verblasst von Monat zu Monat. */
+  aufbau: number;
+  /** Einmalige Anlässe, die noch nachwirken: Besuche, Steuern, Entscheidungen */
+  nachhall: Nachhall[];
+  /** Angekündigt bis `ab`, dann wird bis `bis` gestreikt. */
+  streik: { gruppe: Gruppe; ab: number; bis: number } | null;
+  /** Bis zu diesem Monat ist nach einem Streik oder einer Einigung Ruhe. */
+  streikAb: number;
+  /** Ab diesem Monat lohnt sich hier wieder ein Besuch. */
+  besuchAb: number;
+}
+export interface Nachhall { text: string; wert: Partial<Record<Gruppe, number>> }
 
 /** Was ein Bot vorhat und warum. Steht so auch im Dossier. */
 export interface Plan { text: string; grund: string; seit: number }
@@ -95,6 +134,8 @@ export interface Ende {
   art: 'abgewaehlt' | 'gestuerzt';
   monat: number;
   text: string;
+  /** Was am meisten geschadet hat, das Schlimmste zuerst */
+  gruende: Grund[];
 }
 
 export interface Staat {
@@ -102,14 +143,24 @@ export interface Staat {
   sitz: number;
   geld: number;
   vorrat: Record<Ware, number>;
+  /** Summe der Bezirke. Nur `zaehleVolk` in bezirke.ts schreibt sie. */
   einwohner: number;
+  bezirke: Bezirk[];
   /** 0 = alle satt, 1 = Hungersnot */
   hunger: number;
+  /** 0 = alle Wohnungen warm, 1 = niemand kann heizen */
+  kaelte: number;
+  /** Monat der letzten Warnung vor leeren Lagern, damit sie sich nicht ständig wiederholt */
+  gewarnt: Partial<Record<Ware, number>>;
   /** Zu- und Abgänge im laufenden Monat */
   buch: Buch;
   /** Abgeschlossener letzter Monat, für die Anzeige */
   vormonat: Buch;
   politik: Politik;
+  /** Steuersätze in Prozent */
+  steuern: Record<Steuer, number>;
+  /** Monat, ab dem sich eine Steuer wieder ändern lässt */
+  steuerAb: Record<Steuer, number>;
   profil: Profil;
   /** null: Die Heimatregion steht Haus für Haus auf der Karte. */
   kern: Kern | null;
@@ -124,14 +175,14 @@ export interface Staat {
   /** Ab diesem Monat darf ein neues Ziel gewählt werden */
   zielAb: number;
   /** Zählt über die ganze Partie, damit sich Ziele messen lassen */
-  zaehler: { ausfuhr: number; gueter: number; stufen: number };
+  zaehler: { ausfuhr: number; gueter: number; stufen: number; /** Geräumte Trümmer */ geraeumt: number };
   ereignis: { art: Ereignisart; bis: number } | null;
   ereignisAb: number;
   /** Letzte Ereignisse, damit sich nichts zu schnell wiederholt */
   erlebt: Ereignisart[];
   /** Befristete Änderungen am Arbeitstempo */
   sonder: { mehr: number; bis: number; text: string }[];
-  /** Anteil des Öls, den die Kraftwerke außerhalb der Karte zuletzt bekommen haben */
+  /** Anteil an Kohle und Öl, den die Kraftwerke außerhalb der Karte zuletzt bekommen haben */
   brennstoff: number;
   plan: Plan | null;
   taten: { monat: number; text: string }[];
@@ -143,9 +194,9 @@ export interface Staat {
 export type Grund = [string, number];
 
 export interface Politik {
+  /** Landeswerte: Schnitt der Bezirke nach Einwohnern. Nur `fasseZusammen` in stimmung.ts schreibt sie. */
   stimmung: Record<Gruppe, number>;
   gruende: Record<Gruppe, Grund[]>;
-  /** Gewichteter Schnitt der vier Gruppen, 0 bis 100 */
   zustimmung: number;
   /** Zustimmung der letzten Monate, neueste zuletzt */
   verlauf: number[];
@@ -162,16 +213,24 @@ export interface Politik {
   /** Monat, bis zu dem eine Partei wegen gebrochener Zusagen grollt */
   groll: Partial<Record<Partei, number>>;
   redeAb: number;
-  versprechen: { was: Versprechen; bis: number } | null;
+  /** `stand` zählt, was beim Versprechen schon geschafft war. */
+  versprechen: { was: Versprechen; bis: number; stand: number } | null;
   /** 0 bis 1. Wer Versprechen bricht, dem glaubt man weniger. */
   glaubwuerdig: number;
-  streik: number;
   /** Monat der nächsten Wahl */
   wahl: number;
+  letzteWahl: Wahlergebnis | null;
+  /** Ab diesem Monat kannst du wieder einen Bezirk besuchen. */
+  besuchAb: number;
   /** Monate in Folge am Rand des Umsturzes */
   gefahr: number;
   zeitung: Ausgabe[];
+  /** Nächster Lagebericht, zuletzt behandelte Themen und wie oft jeder Anlass schon gedruckt wurde */
+  druck: { naechste: number; themen: Anlass[]; zaehler: Partial<Record<string, number>> };
 }
+
+/** `anteil` und `bezirke` in Prozent der Stimmen für die Regierung */
+export interface Wahlergebnis { monat: number; anteil: number; bezirke: number[]; gewonnen: boolean }
 
 export interface Antrag {
   gesetz: Gesetz;
@@ -186,15 +245,21 @@ export interface Ausgabe {
   nr: number;
   monat: number;
   anlass: string;
+  art: Anlass | 'gesetz' | 'entscheidung';
+  /** Schlechte Nachricht für die Regierung */
+  schlecht: boolean;
+  /** Bezirk, um den es geht, -1 = das ganze Land */
+  bezirk: number;
   texte: { blatt: Blatt; text: string }[];
 }
 
 export interface Buch {
   zu: Record<Ware, number>;
   ab: Record<Ware, number>;
-  steuern: number;
+  steuern: Record<Steuer, number>;
+  /** Was der Staat an Gütern verdient */
   verkauf: number;
-  unterhalt: number;
+  ausgaben: Record<Ausgabenart, number>;
   /** Abgaben der Regionen */
   regionen: number;
   /** Einnahmen aus Ausfuhr minus Kosten der Einfuhr */
@@ -222,6 +287,12 @@ export interface Gebaeude {
   ausgang: Mengen;
   /** Nummer des eigenen Trägers, wenn er unterwegs ist, sonst 0 */
   traeger: number;
+  /** Eigener Name, etwa der einer Stadt */
+  name?: string;
+  /** Nur Wohnhäuser: Stufe 1 bis 3, siehe WOHNEN */
+  stufe?: number;
+  /** Nur Wohnhäuser: Über 0 gute Monate in Folge, unter 0 schlechte */
+  guete?: number;
 }
 
 export interface Baustelle {
@@ -278,6 +349,10 @@ export type Aktion =
   | { art: 'zusage'; partei: Partei }
   | { art: 'rede' }
   | { art: 'versprechen'; was: Versprechen }
+  /** Neuer Satz in Prozent, gilt sofort */
+  | { art: 'steuer'; was: Steuer; satz: number }
+  /** Die Regierung fährt hin und hört zu. */
+  | { art: 'besuch'; bezirk: number }
   /** Baut in der Heimatregion eines Staates ohne Karte */
   | { art: 'kernbau'; typ: GebaeudeTyp }
   | { art: 'projekt'; region: number; was: Projekt }

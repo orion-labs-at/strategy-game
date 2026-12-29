@@ -1,19 +1,28 @@
-import { HAUSHALT, NOTHILFE, VOLK } from '../werte/wirtschaft';
-import { WARENLISTE, type Ware } from '../werte/waren';
-import { klemme } from './felder';
-import { arbeitskraefte, hauszahl, stellen, wohnraum } from './kennzahlen';
+import { AUSGABENLISTE, STEUERLISTE } from '../werte/steuern';
+import { NOTHILFE, VOLK, WINTER, WOHNEN } from '../werte/wirtschaft';
+import { imBezirk } from '../werte/themen';
+import { WAREN, WARENLISTE, type Ware } from '../werte/waren';
+import { bezirkslage, bezirkVon, hausstufe, jeWohnung, setzeStufe, zaehleVolk } from './bezirke';
+import { bilanz, winterluecke } from './bilanz';
+import { je, klemme } from './felder';
+import { kassiere, kauflaune } from './haushalt';
+import { monat, wohnmangel } from './kennzahlen';
 import { melde } from './meldungen';
-import { wirkung } from './politik';
-import type { Buch, Partie, Staat } from './typen';
+import { drucke } from './presse';
+import { strom } from './strom';
+import type { Buch, Gebaeude, Partie, Staat } from './typen';
 
-export const leer = (): Record<Ware, number> => Object.fromEntries(WARENLISTE.map(w => [w, 0])) as Record<Ware, number>;
-export const neuesBuch = (): Buch => ({ zu: leer(), ab: leer(), steuern: 0, verkauf: 0, unterhalt: 0, regionen: 0, handel: 0, einfuhr: leer(), ausfuhr: leer() });
+export const leer = (): Record<Ware, number> => je(WARENLISTE, () => 0);
+export const neuesBuch = (): Buch => ({ zu: leer(), ab: leer(), steuern: je(STEUERLISTE, () => 0), verkauf: 0, ausgaben: je(AUSGABENLISTE, () => 0), regionen: 0, handel: 0, einfuhr: leer(), ausfuhr: leer() });
 
-/** Monatswechsel: essen, einkaufen, Steuern zahlen, zu- oder wegziehen. Gibt zurück, welcher Anteil der gewünschten Güter da war. */
+/** Monatswechsel: essen, heizen, einkaufen, Steuern zahlen, zu- oder wegziehen. Gibt zurück, welcher Anteil der gewünschten Güter da war. */
 export function monatswechsel(p: Partie, s: Staat): number {
   ernaehre(p, s);
-  const versorgt = kassiere(p, s);
+  heize(p, s);
+  const versorgt = kaufe(p, s);
   bevoelkere(p, s);
+  wohne(p, s);
+  warne(p, s);
   if (s.vorrat.holz < NOTHILFE.holzUnter) {
     s.vorrat.holz += NOTHILFE.holz;
     s.buch.zu.holz += NOTHILFE.holz;
@@ -24,31 +33,121 @@ export function monatswechsel(p: Partie, s: Staat): number {
   return versorgt;
 }
 
+/** Nimmt bis zu `bedarf` aus dem Lager und gibt den gedeckten Anteil zurück. */
+function verbrauche(s: Staat, ware: Ware, bedarf: number): number {
+  const da = Math.min(bedarf, s.vorrat[ware]);
+  s.vorrat[ware] -= da;
+  s.buch.ab[ware] += da;
+  return bedarf > 0 ? da / bedarf : 1;
+}
+/** Not wächst mit dem fehlenden Anteil und geht in drei guten Monaten vorbei. */
+const not = (jetzt: number, gedeckt: number): number => gedeckt >= 1 ? Math.max(0, jetzt - 0.34) : klemme(jetzt + 0.4 * (1 - gedeckt) + 0.1, 0, 1);
+const zuHause = (p: Partie, s: Staat): number => p.gebaeude[s.sitz]?.feld ?? -1;
+
 function ernaehre(p: Partie, s: Staat): void {
-  const bedarf = s.einwohner * VOLK.nahrung, da = Math.min(bedarf, s.vorrat.nahrung), vorher = s.hunger;
-  s.vorrat.nahrung -= da;
-  s.buch.ab.nahrung += da;
-  s.hunger = da >= bedarf ? Math.max(0, s.hunger - 0.34) : klemme(s.hunger + 0.4 * (1 - da / bedarf) + 0.1, 0, 1);
-  if (!vorher && s.hunger) melde(p, s.nr, 'Die Nahrung geht aus. Dein Volk hungert und arbeitet langsamer.', 'warnung', p.gebaeude[s.sitz]?.feld ?? -1);
+  const vorher = s.hunger;
+  s.hunger = not(vorher, verbrauche(s, 'nahrung', s.einwohner * VOLK.nahrung));
+  if (!vorher && s.hunger) melde(p, s.nr, 'Die Nahrung geht aus. Dein Volk hungert und arbeitet langsamer.', 'warnung', zuHause(p, s));
+  if (!vorher && s.hunger) drucke(p, s, 'hunger');
   if (vorher && !s.hunger) melde(p, s.nr, 'Alle sind wieder satt.', 'gut');
 }
 
-function kassiere(p: Partie, s: Staat): number {
-  const gewuenscht = s.einwohner * VOLK.gueter, gekauft = Math.min(gewuenscht, s.vorrat.gueter);
-  s.vorrat.gueter -= gekauft;
-  s.buch.ab.gueter += gekauft;
-  const beschaeftigt = Math.min(arbeitskraefte(p, s.nr), stellen(p, s.nr));
-  s.buch.verkauf = gekauft * VOLK.gueterPreis;
-  s.buch.steuern = (beschaeftigt * HAUSHALT.jeArbeiter + s.einwohner * HAUSHALT.jeEinwohner) * wirkung(p, s, st => st.steuersatz);
-  s.buch.unterhalt = s.einwohner * (HAUSHALT.unterhaltEinwohner + wirkung(p, s, st => st.kosten)) + hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude;
-  s.geld = Math.max(0, s.geld + s.buch.verkauf + s.buch.steuern - s.buch.unterhalt);
-  return gekauft / gewuenscht;
+/** Von November bis Februar brennt Kohle in den Öfen. Im Frühjahr ist die Kälte vergessen. */
+function heize(p: Partie, s: Staat): void {
+  const vorher = s.kaelte;
+  s.kaelte = not(vorher, istWinter(p) ? verbrauche(s, 'kohle', s.einwohner * VOLK.kohle) : 1);
+  if (!vorher && s.kaelte) melde(p, s.nr, 'Die Kohle ist verbraucht. In den Wohnungen wird gefroren, die Stimmung kippt.', 'warnung', zuHause(p, s));
+  if (!vorher && s.kaelte) drucke(p, s, 'kaelte');
+  if (vorher && !s.kaelte && istWinter(p)) melde(p, s.nr, 'Die Öfen brennen wieder.', 'gut');
+}
+/** Abgerechnet wird der Monat, der gerade zu Ende geht. */
+const istWinter = (p: Partie): boolean => WINTER.monate.includes((monat(p) + 11) % 12);
+
+/** Das Volk kauft Güter, der Staat rechnet ab. Teure Läden lassen Wünsche offen, auch wenn die Lager voll sind. */
+function kaufe(p: Partie, s: Staat): number {
+  const wunsch = jeWohnung(p, s.nr, 'gueter'), lust = kauflaune(s.steuern.verbrauch), anteil = verbrauche(s, 'gueter', wunsch * lust) * lust;
+  kassiere(p, s, wunsch * anteil);
+  return Math.min(1, anteil);
 }
 
 function bevoelkere(p: Partie, s: Staat): void {
-  const platz = wohnraum(p, s.nr);
-  if (s.hunger > VOLK.hungerSchwelle) s.einwohner -= s.einwohner * VOLK.abwanderung * s.hunger;
-  else if (s.einwohner < platz) s.einwohner = Math.min(platz, s.einwohner + VOLK.zuzugFest + s.einwohner * VOLK.zuzugAnteil);
-  else if (s.einwohner > platz) s.einwohner = Math.max(platz, s.einwohner - 1.5);
-  s.einwohner = Math.max(VOLK.mindestens, s.einwohner);
+  const lage = bezirkslage(p, s.nr), mindestens = VOLK.mindestens / s.bezirke.length;
+  s.bezirke.forEach((b, i) => {
+    const platz = lage[i].wohnraum;
+    if (p.umfang === 'land') b.suchende += VOLK.suchendeFest + b.einwohner * VOLK.suchendeAnteil;
+    if (s.hunger > VOLK.hungerSchwelle) b.einwohner -= b.einwohner * VOLK.abwanderung * s.hunger;
+    else if (b.einwohner < platz) {
+      // Wer im Bezirk eine Wohnung sucht, zieht sofort ein. Danach füllt sich der Rest langsam durch Zuzug.
+      const ein = Math.min(platz - b.einwohner, b.suchende);
+      b.suchende -= ein;
+      b.einwohner = ein ? b.einwohner + ein : Math.min(platz, b.einwohner + VOLK.zuzugFest + b.einwohner * VOLK.zuzugAnteil);
+    } else if (b.einwohner > platz) {
+      // Ohne Dach über dem Kopf: In `land` bleiben die Menschen und suchen, sonst ziehen sie nach und nach fort.
+      const aus = p.umfang === 'land' ? b.einwohner - platz : Math.min(b.einwohner - platz, 1.5);
+      b.einwohner -= aus;
+      if (p.umfang === 'land') b.suchende += aus;
+    }
+    b.einwohner = Math.max(Math.min(mindestens, platz), b.einwohner);
+  });
+  zaehleVolk(s);
+}
+
+/* ---------- Lebensstandard ---------- */
+
+/** Zählt gute und schlechte Monate. Stimmt weder das eine noch das andere, beruhigt sich der Zähler. */
+const zaehle = (guete: number, gut: boolean, schlecht: boolean): number => gut ? Math.max(0, guete) + 1 : schlecht ? Math.min(0, guete) - 1 : guete - Math.sign(guete);
+
+/** Häuser steigen nach guten Monaten auf und fallen nach schlechten zurück, je Bezirk höchstens eines im Monat. */
+function wohne(p: Partie, s: Staat): void {
+  const { deckung } = strom(p, s.nr), hoechste = WOHNEN.stufen.length;
+  const gut = WOHNEN.stufen.map((_, i) => i + 1 < hoechste && !wohnmangel(s, deckung, i + 2)), schlecht = WOHNEN.stufen.map((_, i) => i > 0 && !!wohnmangel(s, deckung, i + 1, true));
+  if (s.kern) {
+    // Bots zählen im Durchschnitt: Ein Haus mehr auf der nächsten Stufe hebt ihn um 1 durch die Zahl der Häuser.
+    const k = s.kern, st = Math.floor(k.stufe), je = 1 / Math.max(1, k.haeuser.wohnhaus);
+    k.guete = zaehle(k.guete, k.haeuser.wohnhaus > 0 && gut[st - 1], k.stufe > 1 && schlecht[Math.ceil(k.stufe) - 1]);
+    if (k.guete >= WOHNEN.aufstiegNach) setzeStufe(k, Math.min(st + 1, k.stufe + je));
+    else if (k.guete <= -WOHNEN.abstiegNach) setzeStufe(k, k.stufe - je);
+    return;
+  }
+  const auf: (Gebaeude | undefined)[] = [], ab: (Gebaeude | undefined)[] = [];
+  for (const g of Object.values(p.gebaeude)) {
+    if (g.staat !== s.nr || g.typ !== 'wohnhaus' || g.bau) continue;
+    const st = (g.stufe ?? 1) - 1, b = bezirkVon(p, g.feld);
+    g.guete = zaehle(g.guete ?? 0, gut[st], schlecht[st]);
+    // Zuerst werden die einfachsten Häuser besser, und zuerst verfallen die besten.
+    if (g.guete >= WOHNEN.aufstiegNach && (g.stufe ?? 1) < (auf[b]?.stufe ?? 9)) auf[b] = g;
+    if (g.guete <= -WOHNEN.abstiegNach && (g.stufe ?? 1) > (ab[b]?.stufe ?? 0)) ab[b] = g;
+  }
+  for (const [liste, um] of [[auf, 1], [ab, -1]] as const) liste.forEach((g, b) => {
+    if (!g) return;
+    g.stufe = (g.stufe ?? 1) + um;
+    g.guete = 0;
+    const wo = s.bezirke.length > 1 ? ` ${imBezirk(s.bezirke[b].name)}` : '';
+    // Gemeldet wird nur das erste Haus einer neuen Stufe und der Verfall höchstens alle halbe Jahre.
+    if (um > 0) {
+      if (Object.values(p.gebaeude).some(x => x !== g && x.staat === s.nr && (x.stufe ?? 1) >= g.stufe!)) return;
+      melde(p, s.nr, `Der Lebensstandard steigt${wo}. Das erste Haus erreicht die Stufe „${hausstufe(g).name}“.`, 'gut', g.feld);
+      drucke(p, s, g.stufe === 2 ? 'stufe2' : 'stufe3', b);
+    } else if (ruhig(p, s, 'gueter', 6)) melde(p, s.nr, `Der Lebensstandard fällt${wo}. Ein Haus ist nur noch „${hausstufe(g).name}“, weil die Versorgung nicht stimmt.`, 'warnung', g.feld);
+  });
+}
+
+/* ---------- Warnungen, solange noch Zeit ist ---------- */
+
+/** Darf wieder gewarnt werden? Merkt sich dann den Monat. */
+function ruhig(p: Partie, s: Staat, w: Ware, pause: number): boolean {
+  if ((s.gewarnt[w] ?? -99) + pause > monat(p)) return false;
+  s.gewarnt[w] = monat(p);
+  return true;
+}
+
+function warne(p: Partie, s: Staat): void {
+  if (s.kern) return;
+  const b = bilanz(p, s.nr), luecke = winterluecke(p, s.nr, b), schwund = b.ab.nahrung - b.zu.nahrung;
+  if (monat(p) % 12 >= WINTER.warnungAb && luecke > 0 && !s.kaelte && ruhig(p, s, 'kohle', 2)) {
+    melde(p, s.nr, `Die Kohle reicht nicht über den Winter. Es fehlen rund ${Math.ceil(luecke)} ${WAREN.kohle.name}. Eine Zeche oder der Handel hilft.`, 'warnung', zuHause(p, s));
+  }
+  if (schwund > 0 && !s.hunger && s.vorrat.nahrung < schwund * 3 && ruhig(p, s, 'nahrung', 6)) {
+    melde(p, s.nr, 'Die Nahrung reicht keine drei Monate mehr. Schau nach Höfen, Mühle und Bäckerei.', 'warnung', zuHause(p, s));
+  }
 }

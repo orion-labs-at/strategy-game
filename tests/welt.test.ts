@@ -89,9 +89,9 @@ describe('Regionen', () => {
   it('bringen mit jeder Stufe und besserem Verkehr mehr', () => {
     const i = region('Schwaben'), r = p.regionen[i];
     let vorher = 0;
-    for (let stufe = 1; stufe <= STUFEN.length; stufe++) { r.stufe = stufe; const n = regionErtrag(p, i, 1).zu.nahrung!; expect(n).toBeGreaterThan(vorher); vorher = n; }
+    for (let stufe = 1; stufe <= STUFEN.length; stufe++) { r.stufe = stufe; const n = regionErtrag(p, i, 1).zu.getreide!; expect(n).toBeGreaterThan(vorher); vorher = n; }
     r.verkehr = 2;
-    expect(regionErtrag(p, i, 1).zu.nahrung!).toBeGreaterThan(vorher);
+    expect(regionErtrag(p, i, 1).zu.getreide!).toBeGreaterThan(vorher);
   });
 
   it('zahlen schlecht versorgt weniger Abgaben', () => {
@@ -107,7 +107,7 @@ describe('Regionen', () => {
 });
 
 describe('Strom', () => {
-  it('bremst Werke, wenn er fehlt, und ein Kraftwerk mit Öl behebt das', () => {
+  it('bremst Werke, wenn er fehlt, und ein Kraftwerk mit Kohle behebt das', () => {
     p = insel(7);
     const s = reich(p);
     for (let i = 0; i < 4; i++) { errichte(p, i % 2 ? 'fabrik' : 'stahlwerk'); reich(p); }
@@ -117,7 +117,7 @@ describe('Strom', () => {
     errichte(p, 'kraftwerk');
     monate(p, 1);
     expect(strom(p, 0)).toMatchObject({ erzeugt: 20, deckung: 1 });
-    s.vorrat.oel = 0;
+    s.vorrat.kohle = 0;
     for (const g of Object.values(p.gebaeude)) if (g.typ === 'kraftwerk') { g.eingang = {}; g.imGang = false; }
     expect(strom(p, 0).erzeugt).toBe(10);
   });

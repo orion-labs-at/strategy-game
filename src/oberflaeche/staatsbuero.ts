@@ -1,4 +1,4 @@
-import { BLAETTER, datum, type Befehl, type Gesetz, type Grund, type Haltung, type PolitikAnsicht } from '../schnittstelle';
+import { BLAETTER, datum, imBezirk, type Befehl, type Gesetz, type Grund, type Haltung, type PolitikAnsicht, type Steuer } from '../schnittstelle';
 import { el } from './dom';
 import type { Leitstand } from './leitstand';
 
@@ -15,6 +15,8 @@ export class Staatsbuero {
   private reiter: Blatt = 'parlament';
   /** Gesetz und Stufe, die gerade geprüft werden */
   private entwurf: { gesetz: Gesetz; stufe: number } | null = null;
+  /** Steuer und Satz, die gerade geprüft werden */
+  private satz: { was: Steuer; satz: number } | null = null;
   private fehler = '';
   private stand = '';
   private kasten = el('section', { class: 'staatsbuero', 'aria-label': 'Volk, Parlament und Presse', hidden: true });
@@ -34,7 +36,7 @@ export class Staatsbuero {
     if (!this.offen) return;
     const q = this.leitstand.spiel.politik();
     // Nur neu aufbauen, wenn sich etwas Sichtbares geändert hat. Sonst verlöre die Tastatur ihren Platz.
-    const stand = JSON.stringify([this.reiter, this.entwurf, this.fehler, q, Math.floor(this.leitstand.lage.staat.geld / 5)], (_, v) => typeof v === 'number' ? Math.round(v * 10) / 10 : v);
+    const stand = JSON.stringify([this.reiter, this.entwurf, this.satz, this.fehler, q, Math.floor(this.leitstand.lage.staat.geld / 5)], (_, v) => typeof v === 'number' ? Math.round(v * 10) / 10 : v);
     if (stand === this.stand) return;
     this.stand = stand;
     const fokus = (document.activeElement as HTMLElement | null)?.dataset?.merk, oben = this.kasten.querySelector('.blatt')?.scrollTop ?? 0;
@@ -51,6 +53,7 @@ export class Staatsbuero {
     const e = this.leitstand.spiel.befehl(b);
     this.fehler = e.ok ? '' : e.grund;
     if (e.ok && b.art === 'antrag') this.entwurf = null;
+    if (e.ok && b.art === 'steuer') this.satz = null;
     this.leitstand.zeigeAn();
   }
 
@@ -65,17 +68,56 @@ export class Staatsbuero {
           el('header', {}, el('strong', {}, g.name), el('span', {}, `${Math.round(g.anteil * 100)} % der Wähler`), el('b', { class: g.wert < 40 ? 'nein' : g.wert < q.noetig ? 'achtung' : 'ja' }, `${Math.round(g.wert)} %`)),
           balken(g.wert, q.noetig),
           el('p', {}, `Will: ${g.will}`),
-          gruende(g.gruende.slice(0, 6))))),
+          gruende(g.gruende.slice(0, 6)))),
+        el('h3', {}, q.bezirke.length > 1 ? 'Deine Bezirke' : 'Dein Bezirk'),
+        q.umfrage && el('p', { class: q.umfrage.anteil < q.umfrage.noetig ? 'achtung' : 'ja' }, `Umfrage: ${Math.round(q.umfrage.anteil)} % würden dich heute wählen.${q.bezirke.length > 1 ? ` Am wenigsten ${imBezirk(q.bezirke[q.umfrage.schwach].name)}.` : ''}`),
+        q.letzteWahl && el('p', { class: 'leise' }, `Letzte Wahl, ${q.letzteWahl.datum}: ${Math.round(q.letzteWahl.anteil)} %.`),
+        ...q.bezirke.map(b => this.bezirk(q, b))),
       el('div', {},
+        ...this.haushalt(q),
+        this.fehler && el('p', { class: 'nein', role: 'alert' }, this.fehler),
         el('h3', {}, 'Rede ans Volk'),
         el('p', { class: 'leise' }, `Ein Versprechen hebt die Stimmung sofort. Nach ${v.frist} Monaten wird abgerechnet.`),
         v.laufend
           ? el('div', { class: 'laufend' }, el('strong', {}, v.laufend.titel), el('p', {}, v.laufend.text), el('p', { class: v.laufend.erfuellt ? 'ja' : 'achtung' }, `Abrechnung ${monate(v.laufend.in)}. ${v.laufend.erfuellt ? 'Im Moment erfüllt.' : 'Noch nicht erfüllt.'}`))
-          : el('div', { class: 'liste' }, ...v.angebot.map(a => el('button', { class: 'wahl', disabled: a.erfuellt, 'data-merk': `v-${a.nr}`, onclick: () => this.tue({ art: 'versprechen', was: a.nr }) }, el('strong', {}, a.titel), el('span', {}, a.erfuellt ? 'Schon erreicht' : a.text)))),
+          : el('div', { class: 'liste' }, ...v.angebot.map(a => el('button', { class: 'wahl', disabled: !!a.problem, 'data-merk': `v-${a.nr}`, onclick: () => this.tue({ art: 'versprechen', was: a.nr }) }, el('strong', {}, a.titel), el('span', {}, a.erfuellt ? 'Schon erreicht' : a.problem ?? a.text)))),
         el('p', { class: v.glaubwuerdig < 0.6 ? 'achtung' : 'leise' }, `Glaubwürdigkeit: ${Math.round(v.glaubwuerdig * 100)} %. ${v.glaubwuerdig < 0.6 ? 'Gebrochene Zusagen wirken nach.' : 'Man nimmt dich beim Wort.'}`),
-        this.fehler && el('p', { class: 'nein', role: 'alert' }, this.fehler),
         el('h3', {}, 'So entsteht Stimmung'),
-        el('p', { class: 'leise' }, 'Die Zahlen links sind die Ursachen. Die Stimmung folgt ihnen langsam. Gruppen ziehen sich gegenseitig mit, und eine Bewegung trägt sich eine Weile selbst. Jedes Jahr erwartet das Volk etwas mehr.')));
+        el('p', { class: 'leise' }, 'Die Zahlen links sind die Ursachen. Die Stimmung folgt ihnen langsam. Gruppen ziehen sich gegenseitig mit, und eine Bewegung trägt sich eine Weile selbst. Jedes Jahr erwarten die Leute etwas bessere Wohnungen.')));
+  }
+
+  private bezirk(q: PolitikAnsicht, b: PolitikAnsicht['bezirke'][number]): HTMLElement {
+    return el('article', { class: 'gruppe' },
+      el('header', {}, el('strong', {}, b.name), el('span', {}, `${Math.floor(b.einwohner)} Einwohner, ${b.suchende} ohne Wohnung, ${b.arbeitslose} ohne Arbeit`), el('b', { class: b.zustimmung < 40 ? 'nein' : b.zustimmung < q.noetig ? 'achtung' : 'ja' }, `${Math.round(b.zustimmung)} %`)),
+      balken(b.zustimmung, q.noetig),
+      el('p', {}, b.gruppen.map(g => `${g.name} ${Math.round(g.wert)} %`).join(', ')),
+      b.streik && el('p', { class: 'nein' }, b.streik.text),
+      b.problem && el('p', { class: 'achtung' }, `${b.problem.text} ${b.problem.hilft}`),
+      el('button', { class: 'wahl', disabled: !!b.besuch, 'data-merk': `b-${b.nr}`, onclick: () => this.tue({ art: 'besuch', bezirk: b.nr }) }, el('strong', {}, 'Hinfahren und zuhören'), el('span', {}, b.besuch ?? `Hebt hier die Stimmung um ${q.besuch.wirkung}. Kostet ${q.besuch.kosten} Geld.`)));
+  }
+
+  /** Drei Steuern und die Kasse des letzten Monats */
+  private haushalt(q: PolitikAnsicht): HTMLElement[] {
+    const { steuern, einnahmen, ausgaben, einmalig, saldo } = q.haushalt, zeile = (z: { name: string; geld: number }, mal = 1) => el('li', { class: z.geld * mal > 0 ? 'ja' : 'nein' }, `${z.name} ${rund(z.geld * mal)}`);
+    return [
+      el('h3', {}, 'Steuern'),
+      ...steuern.map(s => {
+        const e = this.satz?.was === s.nr ? this.satz : null, probe = e && this.leitstand.spiel.pruefeSteuer(s.nr, e.satz);
+        const dreh = (um: number, zeichen: string) => el('button', {
+          class: 'stufe', disabled: (e?.satz ?? s.satz) + um < s.min || (e?.satz ?? s.satz) + um > s.max, 'data-merk': `s-${s.nr}-${um}`, 'aria-label': `${s.name} ${um > 0 ? 'erhöhen' : 'senken'}`,
+          onclick: () => { const satz = (e?.satz ?? s.satz) + um; this.fehler = ''; this.satz = satz === s.satz ? null : { was: s.nr, satz }; this.aktualisiere(); },
+        }, zeichen);
+        return el('article', { class: 'gruppe steuer' },
+          el('header', {}, el('strong', {}, s.name), el('span', {}, `bringt ${Math.round(s.einnahme)} Geld im Monat`), dreh(-s.schritt, '−'), el('b', { class: e ? 'achtung' : '' }, `${e?.satz ?? s.satz} %`), dreh(s.schritt, '+')),
+          el('p', {}, s.zahlt),
+          probe && el('ul', { class: 'folgen' }, el('li', { class: probe.mehr > 0 ? 'ja' : 'nein' }, `${rund(probe.mehr)} Geld im Monat`), ...probe.folgen.map(f => el('li', { class: f.gut ? 'ja' : 'nein' }, f.text))),
+          probe && (probe.problem ? el('p', { class: 'achtung' }, probe.problem) : el('button', { class: 'taste haupt', 'data-merk': `s-${s.nr}`, onclick: () => this.tue({ art: 'steuer', was: s.nr, satz: e.satz }) }, `Auf ${e.satz} % setzen`)));
+      }),
+      el('h3', {}, 'Kasse im letzten Monat'),
+      el('ul', { class: 'folgen' }, ...einnahmen.map(z => zeile(z)), ...ausgaben.map(z => zeile(z, -1))),
+      el('p', { class: saldo < 0 ? 'nein' : 'ja' }, `Bleibt im Monat: ${rund(saldo)} Geld`),
+      einmalig.length ? el('p', { class: 'leise' }, `Dazu einmalig: ${einmalig.map(z => `${z.name} ${rund(-z.geld)}`).join(', ')}`) : el('span', {}),
+    ];
   }
 
   /* ---------- Parlament ---------- */
@@ -136,7 +178,7 @@ export class Staatsbuero {
       el('p', { class: 'leise' }, `${datum(neu.monat)}: ${neu.anlass}`),
       el('div', { class: 'titelseiten' }, ...neu.texte.map((t, i) => el('article', { class: `zeitung ${t.blatt}${i ? '' : ' erste'}` }, el('header', {}, el('strong', {}, BLAETTER[t.blatt].name), el('span', {}, BLAETTER[t.blatt].art)), el('h3', {}, t.text)))),
       alt.length ? el('h3', {}, 'Frühere Ausgaben') : null,
-      el('ul', { class: 'archiv' }, ...alt.slice(0, 10).map(a => el('li', {}, el('time', {}, datum(a.monat)), el('strong', {}, a.anlass), el('span', {}, a.texte.slice(0, 3).map(t => `${BLAETTER[t.blatt].name}: ${t.text}`).join(' · '))))));
+      el('ul', { class: 'archiv' }, ...alt.slice(0, 10).map(a => el('li', {}, el('time', {}, datum(a.monat)), el('strong', {}, a.anlass), el('span', {}, a.texte.map(t => `${BLAETTER[t.blatt].name}: ${t.text}`).join(' · '))))));
   }
 }
 
@@ -170,8 +212,8 @@ function halbrund(q: PolitikAnsicht, haltungen: readonly Haltung[] | null): HTML
   const plaetze: { x: number; y: number; w: number }[] = [], reihen = [14, 17, 20, 23, 26];
   reihen.forEach((n, r) => { const radius = 78 + r * 21; for (let i = 0; i < n; i++) { const w = Math.PI * (i / (n - 1)); plaetze.push({ x: 180 - Math.cos(w) * radius, y: 176 - Math.sin(w) * radius, w }); } });
   plaetze.sort((a, b) => a.w - b.w);
-  // Von links nach rechts: Bund der Arbeit, Bürgerkreis, Aufbaubund, Freie Wirtschaft, Ordnungsliga
-  const folge = ['arbeiterpartei', 'buergerforum', 'volksbund', 'wirtschaft', 'nationale'] as const, kreise: SVGElement[] = [];
+  // Von links nach rechts: Bund der Arbeit, Aufbaubund, Hofbund, Freie Wirtschaft
+  const folge = ['arbeiterpartei', 'volksbund', 'hofbund', 'wirtschaft'] as const, kreise: SVGElement[] = [];
   let k = 0;
   for (const nr of folge) {
     const p = q.parteien.find(x => x.nr === nr)!, ja = haltungen ? haltungen.find(h => h.partei === nr)!.ja : p.sitze;

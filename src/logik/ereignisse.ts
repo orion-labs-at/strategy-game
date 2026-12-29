@@ -1,14 +1,15 @@
 import { EREIGNISLISTE, EREIGNISREGEL, ereigniswerte, type Ereignisart, type Folgen, type Wahl } from '../werte/ereignisse';
-import { GRUPPEN, GRUPPENLISTE } from '../werte/politik';
+import { GRUPPENLISTE } from '../werte/politik';
 import { GRUNDPREIS } from '../werte/handel';
 import type { Mengen } from '../werte/waren';
 import { aendereBeziehung, vertraegeVon, weltstaaten } from './handel';
+import { gibAus } from './haushalt';
 import { anzahl, eintraege, monat } from './kennzahlen';
 import { melde } from './meldungen';
-import { schnitt } from './politik';
+import { druckeEntscheidung } from './presse';
 import { fehltDafuer, regionenVon } from './regionen';
+import { landesanteil, stoss } from './stimmung';
 import type { Ergebnis, Partie, Staat } from './typen';
-import { klemme } from './felder';
 import { zufall } from './zufall';
 
 function trifftZu(p: Partie, s: Staat, art: Ereignisart): boolean {
@@ -36,14 +37,13 @@ export function wahlProblem(s: Staat, wahl: Wahl): string | null {
 }
 
 function wirke(p: Partie, s: Staat, f: Folgen, titel: string): void {
-  s.geld = Math.max(0, s.geld + (f.geld ?? 0));
+  if (f.geld) gibAus(s, 'entscheidungen', -f.geld);
   for (const [w, n] of eintraege(f.vorrat ?? {})) {
     const um = Math.max(-s.vorrat[w], n);
     s.vorrat[w] += um;
     if (um > 0) s.buch.zu[w] += um; else s.buch.ab[w] -= um;
   }
-  for (const g of GRUPPENLISTE) if (f.stimmung?.[g]) s.politik.stimmung[g] = klemme(s.politik.stimmung[g] + f.stimmung[g]!, 0, 100);
-  s.politik.zustimmung = schnitt(s.politik.stimmung);
+  if (f.stimmung) stoss(s, titel, f.stimmung);
   s.ansehen += f.ansehen ?? 0;
   if (f.tempo) s.sonder.push({ mehr: f.tempo.mehr, bis: monat(p) + f.tempo.monate, text: titel });
   if (f.beziehung) for (const x of weltstaaten(p)) aendereBeziehung(p, s.nr, x.nr, f.beziehung);
@@ -66,6 +66,7 @@ function beende(p: Partie, s: Staat, wahl: Wahl): void {
   s.ereignis = null;
   s.ereignisAb = monat(p) + EREIGNISREGEL.von + Math.floor(zufall(p) * (EREIGNISREGEL.bis - EREIGNISREGEL.von + 1));
   wirke(p, s, wahl.folgen, w.titel);
+  druckeEntscheidung(p, s, w.titel, wahl.name, wahl.folgen.stimmung ?? {});
 }
 
 /** Neues Ereignis oder Ablauf der Bedenkzeit */
@@ -90,5 +91,5 @@ export function ereignisMonat(p: Partie, s: Staat): void {
 export function wahlwert(s: Staat, wahl: Wahl, reserve: number): number {
   const f = wahl.folgen, knapp = s.geld < reserve * 20 ? 1.6 : 0.7, unmut = s.politik.zustimmung < 48 ? 5 : 2.4;
   return (f.geld ?? 0) * knapp / 10 + eintraege(f.vorrat ?? {}).reduce((n, [w, m]) => n + m * GRUNDPREIS[w] / 10, 0)
-    + GRUPPENLISTE.reduce((n, g) => n + (f.stimmung?.[g] ?? 0) * GRUPPEN[g].anteil, 0) * unmut + (f.ansehen ?? 0) * 0.9 + (f.tempo ? f.tempo.mehr * f.tempo.monate * 9 : 0) + (f.beziehung ?? 0) * 0.5;
+    + GRUPPENLISTE.reduce((n, g) => n + (f.stimmung?.[g] ?? 0) * landesanteil(s, g), 0) * unmut + (f.ansehen ?? 0) * 0.9 + (f.tempo ? f.tempo.mehr * f.tempo.monate * 9 : 0) + (f.beziehung ?? 0) * 0.5;
 }

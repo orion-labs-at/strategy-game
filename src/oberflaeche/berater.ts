@@ -9,14 +9,16 @@ const parlament = { name: 'Parlament öffnen', hin: (l: Leitstand) => l.schalteS
 
 const SCHRITTE: Schritt[] = [
   { text: 'Baue einen Holzfäller am Wald', warum: 'Ohne Holz steht bald alles still.', typ: 'holzfaeller', geschafft: l => steht(l, 'holzfaeller') },
-  { text: 'Baue zwei Bauernhöfe', warum: 'Dein Volk isst jeden Monat. Freies Grasland bringt den besten Ertrag.', typ: 'bauernhof', geschafft: l => steht(l, 'bauernhof', 2) },
+  { text: 'Baue zwei Bauernhöfe', warum: 'Aus Getreide wird Mehl, aus Mehl wird Brot. Freies Grasland bringt den besten Ertrag.', typ: 'bauernhof', geschafft: l => steht(l, 'bauernhof', 2) },
+  { text: 'Baue eine Mühle', warum: 'Sie mahlt das Getreide von zwei bis drei Höfen.', typ: 'muehle', geschafft: l => steht(l, 'muehle') },
+  { text: 'Baue eine Bäckerei', warum: 'Erst Brot macht dein Volk satt. Eine Bäckerei reicht für rund 80 Leute.', typ: 'baeckerei', geschafft: l => steht(l, 'baeckerei') },
   { text: 'Baue einen Steinbruch am Gebirge', warum: 'Stein brauchst du für Häuser und Industrie.', typ: 'steinbruch', geschafft: l => steht(l, 'steinbruch') },
   { text: 'Lass deine Kaufleute handeln', warum: 'Eine Regel je Ware genügt, danach verkaufen und kaufen sie von selbst.', geh: { name: 'Handel öffnen', hin: l => l.schalteWelt(true, 'handel') }, geschafft: (_, s) => s.handel().waren.some(w => w.regel) },
   { text: 'Schaffe Platz für 54 Einwohner', warum: 'Mehr Leute bedeuten mehr Arbeitskräfte und Steuern.', typ: 'wohnhaus', geschafft: l => l.staat.wohnraum >= 54 },
   { text: 'Baue eine deiner Regionen aus', warum: 'Sie liefern jeden Monat von selbst. Fang mit einer Straße an.', geh: { name: 'Weltkarte öffnen', hin: l => l.schalteWelt(true, 'karte') }, geschafft: (l, s) => s.welt().regionen.some(r => r.staat === l.staat.nr && (r.bau || r.stufe > 1 && !!r.verkehr)) },
-  { text: 'Bring dein erstes Gesetz ein', warum: 'Du brauchst 51 von 100 Stimmen. Die Schulpflicht hat gute Chancen.', geh: parlament, geschafft: l => l.meldungen.some(m => /^(Antrag im|Angenommen|Abgelehnt)/.test(m.text)) },
-  { text: 'Erreiche Öl mit einem Vorposten', warum: 'Suche schwarze Flecken auf der Karte. Taste M zeigt dir alles auf einmal.', typ: 'vorposten', geschafft: l => steht(l, 'oelfoerderung') },
-  { text: 'Fördere Erz und schmilz Stahl', warum: 'Ein Stahlwerk macht aus 2 Erz und 1 Öl 2 Stahl. Es braucht Strom.', typ: 'stahlwerk', geschafft: l => steht(l, 'erzmine') && steht(l, 'stahlwerk') },
+  { text: 'Bring dein erstes Gesetz ein', warum: 'Du brauchst 51 von 100 Stimmen. „Neue Schulen für alle“ hat gute Chancen.', geh: parlament, geschafft: l => l.meldungen.some(m => /^(Antrag im|Angenommen|Abgelehnt)/.test(m.text)) },
+  { text: 'Baue eine Zeche', warum: 'Von November bis Februar heizen alle mit Kohle. Auch Stahlwerk und Kraftwerk brauchen sie.', typ: 'zeche', geschafft: l => steht(l, 'zeche') },
+  { text: 'Fördere Erz und schmilz Stahl', warum: 'Ein Stahlwerk macht aus 2 Erz und 1 Kohle 2 Stahl. Es braucht Strom.', typ: 'stahlwerk', geschafft: l => steht(l, 'erzmine') && steht(l, 'stahlwerk') },
   { text: 'Beliefere dein Volk mit Gütern', warum: 'Eine Fabrik füllt die Regale und die Staatskasse.', typ: 'fabrik', geschafft: l => l.staat.vormonat.verkauf > 0 },
   { text: 'Gewinne die Wahl', warum: 'Du brauchst mindestens 50 % Zustimmung. Reformen kosten Geld, beschließe sie nacheinander.', geh: parlament, geschafft: l => l.staat.wahlIn + l.zeit.monat > 30 },
 ];

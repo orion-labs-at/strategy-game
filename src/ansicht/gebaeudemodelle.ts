@@ -56,6 +56,77 @@ export function bauwerk(typ: GebaeudeTyp, staatsfarbe: string): Bauwerk {
       teile.push({ modell: fahne(staatsfarbe), art: 'fahne', ort: [0.006, 1.17, -0.1] });
       break;
     }
+    // Stadtkern bis Zeche sind einfache Fassungen, feinere Modelle kommen noch.
+    case 'stadtkern': {
+      hof(0.98, 0.98, '#bdb29a');
+      m.quader(-0.1, 0.02, -0.14, 0.62, 0.36, 0.4, PUTZ).satteldach(-0.1, 0.38, -0.14, 0.62, 0.24, 0.4, DACH, PUTZ, 0.03);
+      m.quader(-0.1, 0.02, 0.066, 0.14, 0.18, 0.012, TUER);
+      for (const y of [0.1, 0.24]) m.fenster(0, 0.062, -0.34, -0.22, 2, y, 0.06, 0.08, GLAS).fenster(0, 0.062, 0.02, 0.14, 2, y, 0.06, 0.08, GLAS);
+      m.quader(0.31, 0.02, -0.18, 0.2, 0.62, 0.2, PUTZ).rohr(0.31, 0.64, -0.18, 0.15, 0.004, 0.3, SCHIEFER, 4).quader(0.31, 0.5, -0.076, 0.1, 0.09, 0.01, '#fbf6e6');
+      // Marktstände
+      for (const [x, z, f] of [[-0.3, 0.3, '#b4482f'], [-0.04, 0.34, '#efe6d0'], [0.24, 0.28, '#4f8577']] as const) m.quader(x, 0.02, z, 0.17, 0.08, 0.1, HOLZ).quader(x, 0.2, z, 0.21, 0.02, 0.15, f).quader(x - 0.09, 0.02, z, 0.014, 0.18, 0.014, HOLZ_DUNKEL).quader(x + 0.09, 0.02, z, 0.014, 0.18, 0.014, HOLZ_DUNKEL);
+      break;
+    }
+    case 'ruine': {
+      hof(0.96, 0.96, '#9b9080');
+      m.quader(-0.3, 0.02, -0.14, 0.06, 0.52, 0.46, '#a9805f').quader(-0.08, 0.02, -0.36, 0.4, 0.34, 0.06, '#a9805f').quader(0.2, 0.02, -0.36, 0.14, 0.18, 0.06, '#98704f');
+      m.fenster(1, 0.268, -0.02, -0.02, 1, 0.24, 0.09, 0.14, '#3a332c').quader(-0.12, 0.14, -0.328, 0.1, 0.14, 0.004, '#3a332c');
+      for (const [x, z, r, h] of [[0.06, -0.08, 0.2, 0.17], [0.26, 0.16, 0.16, 0.12], [-0.14, 0.24, 0.15, 0.1], [0.34, -0.16, 0.1, 0.08]]) m.klumpen(x, 0.02, z, r, h, '#a39787', 6);
+      for (const [x, z, w] of [[0.02, 0.34, 0.09], [0.38, 0.34, 0.07], [-0.36, 0.36, 0.08]]) m.quader(x, 0.02, z, w, w * 0.6, w * 0.8, ZIEGEL);
+      m.balken([-0.16, 0.04, 0.1], [0.24, 0.3, -0.2], 0.03, HOLZ_DUNKEL).balken([0.1, 0.04, 0.24], [0.02, 0.34, -0.12], 0.024, STAHL);
+      break;
+    }
+    case 'muehle': {
+      hof(0.92, 0.92, '#a99b6e');
+      m.rohr(0, 0.02, -0.08, 0.25, 0.17, 0.62, PUTZ, 10).rohr(0, 0.64, -0.08, 0.2, 0.02, 0.2, DACH, 10).quader(0, 0.02, 0.15, 0.11, 0.18, 0.03, TUER);
+      for (const y of [0.3, 0.46]) m.quader(0, y, 0.115, 0.06, 0.08, 0.03, GLAS);
+      const r = new Modell();
+      for (let i = 0; i < 4; i++) { const w = i * Math.PI / 2 + 0.4, y = Math.sin(w), z = Math.cos(w); r.balken([0, 0, 0], [0, y * 0.4, z * 0.4], 0.022, HOLZ_DUNKEL).balken([0.004, y * 0.12 + z * 0.045, z * 0.12 - y * 0.045], [0.004, y * 0.39 + z * 0.045, z * 0.39 - y * 0.045], 0.07, '#efe6d0'); }
+      // Die Flügel drehen sich seitlich am Turm.
+      teile.push({ modell: r, art: 'rad', ort: [0.26, 0.62, -0.02] });
+      m.balken([0.1, 0.62, -0.04], [0.27, 0.62, -0.02], 0.03, HOLZ_DUNKEL);
+      for (const [x, z] of [[-0.32, 0.26], [-0.22, 0.32], [-0.3, 0.36]]) m.klumpen(x, 0.02, z, 0.06, 0.12, '#ece2c8', 6);
+      break;
+    }
+    case 'baeckerei': {
+      hof(0.88, 0.88, '#b7a98a');
+      m.quader(-0.04, 0.02, -0.1, 0.56, 0.3, 0.44, '#e6cfa0').satteldach(-0.04, 0.32, -0.1, 0.56, 0.22, 0.44, '#9c4a30', '#e6cfa0', 0.04);
+      m.quader(-0.18, 0.02, 0.124, 0.1, 0.19, 0.012, TUER).fenster(0, 0.122, 0.06, 0.06, 1, 0.09, 0.24, 0.13, LICHT);
+      m.quader(0.06, 0.24, 0.17, 0.3, 0.02, 0.12, '#b4482f').quader(0.3, 0.02, -0.2, 0.13, 0.72, 0.13, ZIEGEL);
+      m.balken([-0.29, 0.3, 0.14], [-0.29, 0.3, 0.26], 0.012, STAHL).rohr(-0.29, 0.21, 0.24, 0.05, 0.05, 0.02, '#d9a552', 8);
+      for (const x of [0.26, 0.35]) m.klumpen(x, 0.02, 0.28, 0.055, 0.12, '#ece2c8', 6);
+      rauch.push([0.3, 0.76, -0.2]);
+      break;
+    }
+    case 'viehhof': {
+      hof(0.96, 0.96, '#8ea55a');
+      m.quader(-0.14, 0.02, -0.24, 0.56, 0.2, 0.32, '#e2d6bb').satteldach(-0.14, 0.22, -0.24, 0.56, 0.2, 0.32, '#8f4a35', '#e2d6bb', 0.05).quader(-0.14, 0.02, -0.074, 0.16, 0.16, 0.012, HOLZ_DUNKEL);
+      for (let i = 0; i < 8; i++) m.quader(-0.42 + i * 0.12, 0.02, 0.42, 0.02, 0.1, 0.02, HOLZ);
+      m.quader(0, 0.085, 0.42, 0.86, 0.014, 0.012, HOLZ).quader(0.43, 0.085, 0.18, 0.012, 0.014, 0.48, HOLZ);
+      for (const [x, z, f] of [[-0.2, 0.16, '#6e4630'], [0.08, 0.26, '#f0ead9'], [0.28, 0.1, '#6e4630'], [0.32, -0.2, '#3d3631']] as const) m.quader(x, 0.06, z, 0.13, 0.07, 0.06, f).quader(x + 0.08, 0.1, z, 0.045, 0.045, 0.04, f).quader(x - 0.045, 0.02, z, 0.016, 0.045, 0.045, f).quader(x + 0.045, 0.02, z, 0.016, 0.045, 0.045, f);
+      break;
+    }
+    case 'schlachthof': {
+      hof(0.94, 0.94, '#a59d8d');
+      m.quader(-0.08, 0.02, -0.1, 0.66, 0.28, 0.5, '#cfc6b4').quader(-0.08, 0.3, -0.1, 0.7, 0.035, 0.54, SCHIEFER).quader(-0.08, 0.02, -0.1, 0.67, 0.07, 0.51, ZIEGEL);
+      m.fenster(0, 0.152, -0.34, -0.14, 3, 0.15, 0.06, 0.08, GLAS).quader(0.1, 0.02, 0.156, 0.18, 0.2, 0.012, '#3c5a55').quader(0.1, 0.24, 0.2, 0.26, 0.018, 0.1, STAHL);
+      m.rohr(0.34, 0.02, -0.28, 0.055, 0.04, 0.78, ZIEGEL, 10);
+      rauch.push([0.34, 0.82, -0.28]);
+      for (const [x, y] of [[-0.34, 0], [-0.24, 0], [-0.29, 0.07]]) m.rohr(x, 0.02 + y, 0.32, 0.045, 0.045, 0.065, '#a9b8c2', 9, '#c6d2da');
+      break;
+    }
+    case 'zeche': {
+      hof(0.96, 0.96, '#6f6a62');
+      for (const [x, z] of [[-0.12, -0.2], [0.12, -0.2], [0.12, 0.04], [-0.12, 0.04]]) m.balken([x, 0.02, z], [x * 0.5, 0.86, z * 0.4 - 0.05], 0.032, '#7c3f31');
+      for (const y of [0.3, 0.56]) m.quader(0, y, -0.08, 0.22, 0.02, 0.22, '#7c3f31');
+      m.balken([0, 0.84, -0.06], [0, 0.04, 0.34], 0.032, '#7c3f31').quader(0, 0.84, -0.06, 0.2, 0.025, 0.2, STAHL);
+      const r = new Modell();
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, b = (i + 1) / 10 * Math.PI * 2; r.balken([0, Math.sin(a) * 0.1, Math.cos(a) * 0.1], [0, Math.sin(b) * 0.1, Math.cos(b) * 0.1], 0.02, '#2f3537'); if (i % 2) r.balken([0, 0, 0], [0, Math.sin(a) * 0.1, Math.cos(a) * 0.1], 0.01, '#2f3537'); }
+      teile.push({ modell: r, art: 'rad', ort: [0, 0.95, -0.06] });
+      m.quader(-0.32, 0.02, -0.12, 0.22, 0.28, 0.44, ZIEGEL).satteldach(-0.32, 0.3, -0.12, 0.22, 0.1, 0.44, SCHIEFER, ZIEGEL, 0.03).fenster(0, 0.102, -0.32, -0.32, 1, 0.12, 0.08, 0.09, LICHT);
+      m.rohr(0.33, 0.02, 0.24, 0.15, 0.02, 0.2, '#26282a', 8).rohr(0.18, 0.02, 0.37, 0.08, 0.015, 0.1, '#2f3234', 7).quader(0.33, 0.02, -0.26, 0.16, 0.14, 0.2, '#4a4f52');
+      break;
+    }
     case 'wohnhaus': {
       hof(0.84, 0.84, '#86a055');
       m.quader(0, 0.02, 0.33, 0.12, 0.012, 0.2, '#c9b58d');
@@ -183,8 +254,8 @@ export function bauwerk(typ: GebaeudeTyp, staatsfarbe: string): Bauwerk {
       m.fenster(0, 0.252, -0.37, -0.22, 2, 0.08, 0.075, 0.19, LICHT).fenster(0, 0.252, -0.02, 0.13, 2, 0.08, 0.075, 0.19, LICHT).fenster(3, 0.432, -0.34, 0.18, 5, 0.1, 0.06, 0.17, LICHT).fenster(2, 0.402, -0.12, 0.36, 5, 0.26, 0.06, 0.13, GLAS);
       m.quader(-0.12, 0.02, 0.254, 0.09, 0.19, 0.012, '#3c5a55');
       for (const [x, h] of [[-0.3, 1.16], [-0.06, 1.16]]) { m.rohr(x, 0.51, -0.26, 0.068, 0.044, h - 0.51, ZIEGEL, 12).rohr(x, h - 0.2, -0.26, 0.053, 0.05, 0.05, '#efe6d0', 12).rohr(x, h - 0.08, -0.26, 0.048, 0.046, 0.05, '#efe6d0', 12); rauch.push([x, h + 0.02, -0.26]); }
-      // Öltank und Umspannfeld
-      m.rohr(0.34, 0.02, -0.3, 0.13, 0.13, 0.26, '#c9c5b7', 14, '#a7a394').balken([0.34, 0.07, -0.18], [0.18, 0.07, -0.14], 0.026, STAHL);
+      // Kohlehalde und Umspannfeld
+      m.rohr(0.34, 0.02, -0.3, 0.14, 0.02, 0.22, '#26282a', 9).balken([0.34, 0.07, -0.18], [0.18, 0.07, -0.14], 0.026, STAHL);
       m.quader(0.34, 0.02, 0.22, 0.24, 0.02, 0.36, BETON);
       for (const z of [0.12, 0.3]) { m.quader(0.34, 0.04, z, 0.13, 0.12, 0.1, '#5d7468'); for (const x of [0.3, 0.34, 0.38]) m.rohr(x, 0.16, z, 0.012, 0.008, 0.06, '#e9dcc0', 6); }
       for (const x of [0.25, 0.43]) m.quader(x, 0.02, 0.21, 0.018, 0.44, 0.018, STAHL);
@@ -269,6 +340,10 @@ export function warenmodell(ware: Ware): Modell {
   switch (ware) {
     case 'holz': for (const [y, z] of [[0.03, -0.03], [0.03, 0.03], [0.08, 0]]) { m.balken([-0.12, y, z], [0.12, y, z], 0.05, '#8b6238'); m.quader(0.121, y - 0.017, z, 0.004, 0.034, 0.034, '#e2bf86').quader(-0.121, y - 0.017, z, 0.004, 0.034, 0.034, '#e2bf86'); } break;
     case 'stein': m.quader(0, 0, 0, 0.14, 0.1, 0.11, '#b6b0a1', '#d2ccbd'); break;
+    case 'kohle': m.klumpen(-0.03, 0, 0, 0.065, 0.1, '#2b2d30', 6).klumpen(0.045, 0, 0.02, 0.05, 0.08, '#3d4146', 5); break;
+    case 'getreide': m.balken([0, 0.02, 0], [0, 0.14, 0], 0.05, '#d9b35a').rohr(0, 0.1, 0, 0.035, 0.07, 0.08, '#ecd08b', 7).quader(0, 0.065, 0, 0.06, 0.016, 0.06, '#8c5a2b'); break;
+    case 'mehl': m.klumpen(0, 0, 0, 0.075, 0.15, '#f1ead8', 7).rohr(0, 0.12, 0, 0.02, 0.035, 0.03, '#ffffff', 6); break;
+    case 'vieh': m.quader(0, 0.04, 0, 0.14, 0.07, 0.07, '#7a4c33').quader(0.09, 0.08, 0, 0.05, 0.05, 0.045, '#efe6d3'); for (const x of [-0.05, 0.05]) m.quader(x, 0, 0, 0.018, 0.045, 0.05, '#5a3725'); break;
     case 'nahrung': m.klumpen(0, 0, 0, 0.075, 0.15, '#dcb865', 7).rohr(0, 0.12, 0, 0.02, 0.035, 0.03, '#ecd58a', 6); break;
     case 'erz': m.klumpen(-0.03, 0, 0, 0.06, 0.1, '#a4502b', 6).klumpen(0.045, 0, 0.02, 0.045, 0.08, '#c9793f', 5); break;
     case 'oel': m.rohr(0, 0, 0, 0.055, 0.055, 0.15, '#26282a', 10, '#5a6063').rohr(0, 0.055, 0, 0.057, 0.057, 0.04, '#c2452f', 10); break;

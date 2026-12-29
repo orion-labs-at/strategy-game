@@ -19,8 +19,8 @@ export interface Flagge { muster: Muster; farben: [string, string, string]; zeic
 
 /** Stufe 2 ist der Durchschnitt. Armee und Geheimdienst kommen dazu, sobald es sie gibt. */
 export const STAERKEN = {
-  rohstoffe: { name: 'Rohstoffe', text: 'Holz, Stein, Erz und Öl' },
-  landwirtschaft: { name: 'Landwirtschaft', text: 'Nahrung' },
+  rohstoffe: { name: 'Rohstoffe', text: 'Holz, Stein, Kohle, Erz und Öl' },
+  landwirtschaft: { name: 'Landwirtschaft', text: 'Getreide, Mehl, Vieh und Nahrung' },
   industrie: { name: 'Industrie', text: 'Stahl und Güter' },
   infrastruktur: { name: 'Infrastruktur', text: 'schneller bauen in den Regionen' },
   bildung: { name: 'Bildung', text: 'Regionen steigen schneller auf' },
@@ -88,7 +88,7 @@ export const LAENDER = {
   westdeutschland: {
     name: 'Westdeutschland', lage: 'Mitteleuropa', groesse: 'mittel', farbe: '#4f7d45', flagge: fl('quer', SCHWARZ, ROT, GOLD), fuehrung: 'Kanzler Falk Reinholt', form: 'demokratie',
     ziel: 'Trümmer, Flüchtlinge und die Kohle der Ruhr. Will wieder auf die Beine und in den Kreis der Nachbarn zurück.', staerken: st(2, 1, 3, 2, 2),
-    charakter: { strasse: 1.1, bahn: 1.3, hafen: 1, schule: 1.1, kraftwerk: 1.3, reserve: 3, schmerz: 1.8, gesetze: { rente: 1, steuern: 1 } },
+    charakter: { strasse: 1.1, bahn: 1.3, hafen: 1, schule: 1.1, kraftwerk: 1.3, reserve: 3, schmerz: 1.8, gesetze: { wohnungsbau: 1, mitbestimmung: 1, rente: 1 } },
   },
   frankreich: {
     name: 'Frankreich', lage: 'Westeuropa', groesse: 'gross', farbe: '#2f6f9f', flagge: fl('laengs', BLAU, WEISS, ROT), fuehrung: 'Ministerpräsident Lucien Varenne', form: 'demokratie',
@@ -98,22 +98,22 @@ export const LAENDER = {
   grossbritannien: {
     name: 'Großbritannien', lage: 'Westeuropa', groesse: 'gross', farbe: '#b5577d', flagge: fl('doppelkreuz', BLAU, WEISS, ROT), fuehrung: 'Premierministerin Eleanor Ashcombe', form: 'demokratie',
     ziel: 'Kohle, Werften und leere Kassen. Will Handelsmacht bleiben, obwohl das Weltreich zerfällt.', staerken: st(1, 1, 3, 3, 2),
-    charakter: { strasse: 1, bahn: 1, hafen: 2.2, schule: 1.1, kraftwerk: 1.2, reserve: 3, schmerz: 2, gesetze: { rente: 1, steuern: 1, presse: 0 } },
+    charakter: { strasse: 1, bahn: 1, hafen: 2.2, schule: 1.1, kraftwerk: 1.2, reserve: 3, schmerz: 2, gesetze: { rente: 1, wohnungsbau: 2, presse: 0 } },
   },
   sowjetunion: {
     name: 'Sowjetunion', lage: 'Osteuropa', groesse: 'gross', farbe: '#a8382e', flagge: fl('rand', ROT, ROT, GOLD, 'stern'), fuehrung: 'Vorsitzender Granin', form: 'diktatur',
     ziel: 'Riesig, rohstoffreich und vom Krieg verwüstet. Will Schwerindustrie um jeden Preis und Einfluss bis zur Elbe.', staerken: st(4, 2, 2, 1, 1),
-    charakter: { strasse: 0.9, bahn: 1.7, hafen: 0.5, schule: 1.1, kraftwerk: 1.5, reserve: 2, schmerz: 1.5, gesetze: { arbeitszeit: 0, wehrdienst: 1, presse: 1, schule: 1 } },
+    charakter: { strasse: 0.9, bahn: 1.7, hafen: 0.5, schule: 1.1, kraftwerk: 1.5, reserve: 2, schmerz: 1.5, gesetze: { arbeitszeit: 0, presse: 1, schule: 1 } },
   },
   polen: {
     name: 'Polen', lage: 'Osteuropa', groesse: 'mittel', farbe: '#2a8a86', flagge: fl('zwei', WEISS, ROT, ROT), fuehrung: 'Ministerpräsidentin Brzoza', form: 'diktatur',
     ziel: 'Neue Grenzen, zerstörte Hauptstadt, schlesische Kohle. Will aufbauen, ohne dass andere das Tempo vorgeben.', staerken: st(3, 3, 2, 1, 1),
-    charakter: { strasse: 1.1, bahn: 1.4, hafen: 1.1, schule: 1, kraftwerk: 1.4, reserve: 2, schmerz: 1.6, gesetze: { hoefe: 1, wehrdienst: 1, presse: 1 } },
+    charakter: { strasse: 1.1, bahn: 1.4, hafen: 1.1, schule: 1, kraftwerk: 1.4, reserve: 2, schmerz: 1.6, gesetze: { hoefe: 1, wohnungsbau: 2, presse: 1 } },
   },
   jugoslawien: {
     name: 'Jugoslawien', lage: 'Südosteuropa', groesse: 'mittel', farbe: '#6d5a94', flagge: fl('quer', BLAU, WEISS, ROT, 'stern', ROT), fuehrung: 'Präsident Vukelja', form: 'diktatur',
     ziel: 'Sechs Völker zwischen zwei Blöcken. Will keinem gehören und mit beiden handeln.', staerken: st(3, 2, 1, 2, 2),
-    charakter: { strasse: 1.3, bahn: 1, hafen: 1.3, schule: 1.2, kraftwerk: 1.2, reserve: 3, schmerz: 1.7, gesetze: { schule: 1, wehrdienst: 1, rente: 1 } },
+    charakter: { strasse: 1.3, bahn: 1, hafen: 1.3, schule: 1.2, kraftwerk: 1.2, reserve: 3, schmerz: 1.7, gesetze: { schule: 1, mitbestimmung: 2, hoefe: 1 } },
   },
   oesterreich: {
     name: 'Österreich', lage: 'Mitteleuropa', groesse: 'klein', farbe: '#d9822b', flagge: fl('quer', ROT, WEISS, ROT), fuehrung: 'Bundeskanzler Hollrieder', form: 'demokratie',

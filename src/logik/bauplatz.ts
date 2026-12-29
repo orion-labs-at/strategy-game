@@ -1,35 +1,48 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { GELAENDE, ROHSTOFF } from '../werte/karte';
 import { TRAEGER } from '../werte/wirtschaft';
-import { ertragAuf, FOERDERER, neuland, pruefeBau, standortProblem } from './bauen';
+import { BODENSCHAETZE, engstelle, ertragAuf, feldProblem, FOERDERER, neuland, pruefeBau, typProblem } from './bauen';
+import { bezirkslage, bezirkVon, raumVon, wegtempo } from './bezirke';
 import { abstand, FELDER, umkreis } from './felder';
-import { anzahl, gebaeudeVon } from './kennzahlen';
-import type { Partie } from './typen';
+import { anzahl, gebaeudeVon, monat } from './kennzahlen';
+import type { Gebaeude, Partie } from './typen';
 
-let merk: { schluessel: string; felder: Map<GebaeudeTyp, number> } | null = null;
+/** Freies Feld mit dem, was für jeden Gebäudetyp gleich zählt: Weg zum Lager, Weg der Arbeiter, Engstelle */
+interface Platz { f: number; weg: number; tempo: number; eng: boolean }
+let merk: { schluessel: string; felder: Map<GebaeudeTyp, number>; frei: Platz[] } | null = null;
 
-/** Bester Bauplatz auf der Heimatkarte oder -1. Hoher Ertrag und kurze Wege zählen, Kosten nicht. */
+/** Bester Bauplatz auf der Heimatkarte oder -1. Hoher Ertrag, kurze Wege und Arbeiter in der Nähe zählen, Kosten nicht. */
 export function besterPlatz(p: Partie, staat: number, typ: GebaeudeTyp): number {
-  const schluessel = `${p.startwert}/${p.kartenstand}/${staat}/${Object.keys(p.gebaeude).length}`;
-  if (merk?.schluessel !== schluessel) merk = { schluessel, felder: new Map() };
+  const schluessel = `${p.umfang}/${p.startwert}/${p.kartenstand}/${staat}/${Object.keys(p.gebaeude).length}/${monat(p)}`;
+  if (merk?.schluessel !== schluessel) merk = { schluessel, felder: new Map(), frei: freiePlaetze(p, staat) };
   let feld = merk.felder.get(typ);
-  if (feld === undefined) merk.felder.set(typ, feld = sucheplatz(p, staat, typ));
+  if (feld === undefined) merk.felder.set(typ, feld = sucheplatz(p, staat, typ, merk.frei));
   return feld;
 }
 
-function sucheplatz(p: Partie, staat: number, typ: GebaeudeTyp): number {
-  const lager = gebaeudeVon(p, staat).filter(g => !g.bau && gebaeudeWerte(g.typ).lager).map(g => g.feld), gut: { feld: number; wert: number }[] = [], ziele = typ === 'vorposten' ? vorkommenVon(p, staat) : [];
-  if (!lager.length) return -1;
-  const weite = typ === 'lagerhaus' ? betriebsliste(p, staat) : [];
-  for (let f = 0; f < FELDER; f++) {
-    if (p.besitz[f] !== staat || standortProblem(p, staat, typ, f)) continue;
-    const weg = lager.reduce((n, l) => Math.min(n, abstand(l, f)), 99);
-    gut.push({ feld: f, wert: typ === 'vorposten' ? landwert(p, f, ziele) : typ === 'lagerhaus' ? lagernutzen(p, weite, f) : leistung(typ, ertragAuf(p, typ, f), weg) * 20 - weg * 0.3 - nutzland(p, typ, f) });
+function freiePlaetze(p: Partie, staat: number): Platz[] {
+  const eigene = gebaeudeVon(p, staat).filter(g => !g.bau), lager = eigene.filter(g => gebaeudeWerte(g.typ).lager), wohnen = eigene.filter(raumVon), frei: Platz[] = [];
+  if (!lager.length) return frei;
+  const zu = (ziele: Gebaeude[], f: number) => ziele.reduce((n, g) => Math.min(n, abstand(g.feld, f)), 99);
+  for (let f = 0; f < FELDER; f++) if (p.besitz[f] === staat && !feldProblem(p, staat, f)) frei.push({ f, weg: zu(lager, f), tempo: wegtempo(zu(wohnen, f)), eng: engstelle(p, staat, f).eng });
+  return frei;
+}
+
+function sucheplatz(p: Partie, staat: number, typ: GebaeudeTyp, frei: Platz[]): number {
+  const gut: { feld: number; wert: number }[] = [], ziele = typ === 'vorposten' ? vorkommenVon(p, staat) : [];
+  const weite = typ === 'lagerhaus' ? betriebsliste(p, staat) : [], { arbeiter } = gebaeudeWerte(typ), { bezirke } = p.staaten[staat];
+  // Wie gut ein Bezirk zum neuen Haus passt: Betriebe brauchen freie Leute, Wohnhäuser wollen dorthin, wo Leute fehlen oder suchen.
+  const passt = bezirkslage(p, staat).map((b, i) => arbeiter ? Math.min(1, Math.max(0.05, b.kraefte / (b.stellen + arbeiter))) : typ === 'wohnhaus' && bezirke.length > 1 ? bezirke[i].suchende * 0.5 + Math.max(0, b.stellen - b.kraefte) : 0);
+  for (const { f, weg, tempo, eng } of frei) {
+    if (typProblem(p, typ, f)) continue;
+    const personal = arbeiter ? passt[bezirkVon(p, f)] * tempo : 1;
+    // Engstellen bleiben frei, sonst ist das Land dahinter verloren.
+    gut.push({ feld: f, wert: (eng ? typ === 'vorposten' ? -12 : -4 : 0) + (typ === 'vorposten' ? landwert(p, f, ziele) : typ === 'lagerhaus' ? lagernutzen(p, weite, f) : leistung(typ, ertragAuf(p, typ, f) * personal, weg) * 20 - weg * 0.3 - nutzland(p, typ, f) + (arbeiter ? 0 : passt[bezirkVon(p, f)])) });
   }
   gut.sort((a, b) => b.wert - a.wert || a.feld - b.feld);
   if (typ === 'vorposten') {
     // Am besten ist ein Vorposten, hinter dem sich eine fehlende Ware wirklich fördern lässt.
-    const gesucht = (['oel', 'erz'] as const).filter(w => !anzahl(p, staat, FOERDERER[w]));
+    const gesucht = BODENSCHAETZE.filter(w => !anzahl(p, staat, FOERDERER[w]));
     for (const { feld } of gesucht.length ? gut.slice(0, 5) : []) if (neuland(p, staat, 'vorposten', feld).vorkommen.some(v => v.erreichbar && gesucht.includes(v.ware)) && pruefeBau(p, staat, typ, feld).pfad) return feld;
   }
   // Der Weg wird nur für die besten Plätze gesucht, das ist der teure Teil.
@@ -60,7 +73,8 @@ function nutzland(p: Partie, typ: GebaeudeTyp, feld: number): number {
   const braucht = !!gebaeudeWerte(typ).standort;
   let n = 0;
   umkreis(feld, 2, f => {
-    if (p.gebaeude[p.bebaut[f]]?.typ === 'bauernhof') n += 1;
+    const haus = p.gebaeude[p.bebaut[f]];
+    if (haus && gebaeudeWerte(haus.typ).standort?.quelle === 'gras') n += 1;
     if (braucht) return;
     if (p.rohstoff[f]) n += 1.5; else if (p.gelaende[f] === GELAENDE.wald) n += 0.15;
   });
@@ -78,9 +92,9 @@ function landwert(p: Partie, feld: number, ziele: number[]): number {
   return wert - ziele.reduce((n, z) => Math.min(n, abstand(z, feld)), 30) * 4;
 }
 
-/** Freie Felder mit Erz oder Öl, die dem Staat noch ganz fehlen */
+/** Freie Felder mit Bodenschätzen, die dem Staat noch ganz fehlen */
 function vorkommenVon(p: Partie, staat: number): number[] {
-  const gesucht = [ROHSTOFF.oel, ROHSTOFF.erz].filter(r => !anzahl(p, staat, FOERDERER[r === ROHSTOFF.oel ? 'oel' : 'erz'])), felder: number[] = [];
+  const gesucht = BODENSCHAETZE.filter(w => !anzahl(p, staat, FOERDERER[w])).map(w => ROHSTOFF[w]), felder: number[] = [];
   for (let f = 0; f < FELDER; f++) if (p.besitz[f] < 0 && gesucht.some(r => r === p.rohstoff[f])) felder.push(f);
   return felder;
 }

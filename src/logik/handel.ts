@@ -152,7 +152,7 @@ export function handelsmonat(p: Partie): void {
   p.angebote = p.angebote.filter(a => a.bis > m);
 
   for (const ware of WARENLISTE) markte(p, ware, staaten, wege, platz, nimmPlatz);
-  for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
+  for (let a = 0; a < staaten.length; a++) for (let b = a + 1; b < staaten.length; b++) {
     const n = p.stroeme.reduce((x, s) => x + ((s.von === a && s.an === b) || (s.von === b && s.an === a) ? s.menge : 0), 0), jetzt = beziehung(p, a, b);
     if (n && jetzt < BEZIEHUNG.durchHandelBis) aendereBeziehung(p, a, b, Math.min(BEZIEHUNG.hoechstensDurchHandel, n * BEZIEHUNG.jeHandel));
     aendereBeziehung(p, a, b, (ausgangswert(p, a, b) - jetzt) * BEZIEHUNG.rueckkehr);

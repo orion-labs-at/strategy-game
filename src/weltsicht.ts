@@ -199,7 +199,7 @@ function projektfolgen(p: Partie, i: number, was: Projekt): Folge[] {
   if (was in STROM.region) {
     const f: Folge[] = [{ text: `+${STROM.region[was as keyof typeof STROM.region]} Strom`, gut: true }];
     if (was === 'oel') f.push({ text: `−${rund(STROM.oelJeMonat)} Öl`, gut: false });
-    if (was === 'kohle') f.push({ text: 'Rauch verärgert die Bürgerbewegung', gut: false });
+    if (was === 'kohle') f.push({ text: 'Rauch ärgert Arbeiter und Bauern', gut: false });
     return f;
   }
   const r = p.regionen[i], neu: Region = { ...r, stufe: was === 'stufe' ? Math.min(STUFEN.length, r.stufe + 1) : r.stufe, verkehr: was === 'strasse' ? 1 : was === 'bahn' ? 2 : r.verkehr, schule: r.schule || was === 'schule' };

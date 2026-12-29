@@ -9,6 +9,9 @@ import type { Partie } from './typen';
  * einer eigenen Stellung liegt. Freies Land geht an die nächste und stärkste Stellung.
  */
 export function verteileGebiet(p: Partie): void {
+  p.kartenstand++;
+  // Im Umfang `land` stehen die Grenzen fest: Alles, was zu einem Bezirk gehört, gehört dem Spieler.
+  if (p.umfang === 'land') { p.besitz = p.bezirk.map((b, f) => b >= 0 && p.gelaende[f] !== GELAENDE.wasser ? 0 : -1); return; }
   const stellungen = Object.values(p.gebaeude)
     .filter(g => !g.bau && gebaeudeWerte(g.typ).gebiet)
     .map(g => ({ staat: g.staat, feld: g.feld, radius: gebaeudeWerte(g.typ).gebiet! }));
@@ -29,7 +32,6 @@ export function verteileGebiet(p: Partie): void {
   for (const s of stellungen) umkreis(s.feld, 1.5, f => { if (land(f)) neu[f] = s.staat; });
 
   p.besitz = neu;
-  p.kartenstand++;
 }
 
 /** Felder eines Staates auf der Heimatkarte. Bots ohne Karte rechnen mit dem Durchschnitt. */

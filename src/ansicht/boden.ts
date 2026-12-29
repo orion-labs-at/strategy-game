@@ -202,17 +202,18 @@ export class Boden {
       const wx = x + (rausch(x * 1.7, y * 1.7, 31) - 0.5) * 0.75, wy = y + (rausch(x * 1.7, y * 1.7, 32) - 0.5) * 0.75;
       const x0 = Math.floor(wx), y0 = Math.floor(wy), g = (t: number) => { const s = Math.min(1, Math.max(0, (t - 0.5) * 2.2 + 0.5)); return s * s * (3 - 2 * s); };
       const u = g(wx - x0), v = g(wy - y0);
-      let r = 0, gr = 0, bl = 0, oel = 0, rost = 0;
+      let r = 0, gr = 0, bl = 0, oel = 0, rost = 0, kohle = 0;
       for (const [dx, dy, w] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) {
         if (!w) continue;
         const f = FARBE[art(x0 + dx, y0 + dy)], e = erz(x0 + dx, y0 + dy);
         r += f[0] * w; gr += f[1] * w; bl += f[2] * w;
-        if (e === ROHSTOFF.oel) oel += w; else if (e === ROHSTOFF.erz) rost += w;
+        if (e === ROHSTOFF.oel) oel += w; else if (e === ROHSTOFF.erz) rost += w; else if (e === ROHSTOFF.kohle) kohle += w;
       }
       const gross = rausch(x / 4, y / 4, 41), mittel = rausch(x * 1.1, y * 1.1, 42), nass = relief.hoehe(x, y);
       const hell = 0.9 + gross * 0.16 + (mittel - 0.5) * 0.1;
       r *= hell + (gross - 0.5) * 0.14; gr *= hell; bl *= hell - (gross - 0.5) * 0.12;
       if (rost) { const a = rost * (0.35 + 0.5 * rausch(x * 2.6, y * 2.6, 43)); r += (168 - r) * a; gr += (88 - gr) * a; bl += (50 - bl) * a; }
+      if (kohle) { const a = kohle * (0.25 + 0.55 * rausch(x * 2.4, y * 2.4, 45)); r += (66 - r) * a; gr += (64 - gr) * a; bl += (62 - bl) * a; }
       if (oel) { const a = oel * Math.min(1, Math.max(0, (rausch(x * 1.9, y * 1.9, 44) - 0.42) * 6)); r += (30 - r) * a; gr += (27 - gr) * a; bl += (26 - bl) * a; }
       // Feuchter Saum am Ufer
       if (nass < 0.1 && nass > -0.4) { const a = 0.3 * (1 - Math.abs(nass) / 0.4); r *= 1 - a; gr *= 1 - a; bl *= 1 - a; }

@@ -1,17 +1,20 @@
 import { RAT } from '../werte/bots';
 import { ereigniswerte } from '../werte/ereignisse';
 import { VERTRAG } from '../werte/handel';
-import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE } from '../werte/politik';
+import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, WAHL } from '../werte/politik';
+import { STEUERLISTE, STEUERREGEL, steuerwerte, type Steuer } from '../werte/steuern';
 import { WAREN, WARENLISTE, type Ware } from '../werte/waren';
 import { ZIELE } from '../werte/ziele';
 import { bilanz } from './bilanz';
 import { wahlProblem, wahlwert } from './ereignisse';
 import { beziehung, bewerteVertrag, vertraegeVon, vertragProblem, vertragsfluss, weltstaaten } from './handel';
+import { ausgabensumme, saldo, steuerfolgen, steuerProblem } from './haushalt';
 import { monat } from './kennzahlen';
 import { haltungen, noetig } from './politik';
 import { zielauswahl } from './rang';
 import { charakterVon, handelsrat, rat, type Vorschlag } from './rat';
 import { fehltDafuer } from './regionen';
+import { landesanteil } from './stimmung';
 import type { Aktion, Ergebnis, Partie, Staat } from './typen';
 
 /**
@@ -27,6 +30,8 @@ export function botMonat(p: Partie, s: Staat, tue: Tue): void {
   for (const w of WARENLISTE) tue({ art: 'handelsregel', ware: w, regel: regeln[w] });
   if ((monat(p) + s.nr) % RAT.vertragAlle === 0) sucheVertrag(p, s, tue);
   if ((monat(p) + s.nr * 2) % 4 === 0) regiere(p, s, tue);
+  if ((monat(p) + s.nr) % 3 === 0) besteure(p, s, tue);
+  wirb(p, s, tue);
 }
 
 function merke(p: Partie, s: Staat, text: string): void {
@@ -44,7 +49,7 @@ function baue(p: Partie, s: Staat, tue: Tue): Vorschlag | null {
     const best = liste[0];
     if (!best) return null;
     // Wer lange auf dasselbe spart, greift schließlich die Rücklage an.
-    const wartet = s.plan?.text === best.text ? monat(p) - s.plan.seit : 0, ruecklage = Math.max(0, Math.min(60, reserve * Math.max(2, s.vormonat.unterhalt)) - wartet * 6);
+    const wartet = s.plan?.text === best.text ? monat(p) - s.plan.seit : 0, ruecklage = Math.max(0, Math.min(60, reserve * Math.max(2, ausgabensumme(s.vormonat, true))) - wartet * 6);
     const geht = (v: Vorschlag) => !fehltDafuer(s, v.kosten, v.geld + (v.dringend ? 0 : ruecklage));
     const wahl = liste.find(v => (v.dringend || v.wert >= best.wert * RAT.fastSoGut) && geht(v));
     if (!wahl || !tue(wahl.aktion).ok) {
@@ -112,15 +117,17 @@ function sucheVertrag(p: Partie, s: Staat, tue: Tue): void {
 function regiere(p: Partie, s: Staat, tue: Tue): void {
   const q = s.politik;
   if (q.antrag) return;
-  const { gesetze } = charakterVon(s), mutig = q.zustimmung > RAT.gesinnungAb;
+  const { gesetze } = charakterVon(s), mutig = q.zustimmung > RAT.gesinnungAb, uebrig = saldo(s.vormonat) / s.einwohner;
   let best: { a: Aktion; wert: number; text: string } | null = null;
   for (const gesetz of GESETZLISTE) {
     const { stufen, name } = gesetzwerte(gesetz), alt = stufen[q.gesetze[gesetz]];
     stufen.forEach((neu, stufe) => {
       if (neu === alt || (q.gesperrt[gesetz] ?? 0) > monat(p)) return;
-      const laune = GRUPPENLISTE.reduce((n, g) => n + ((neu.stimmung[g] ?? 0) - (alt.stimmung[g] ?? 0)) * GRUPPEN[g].anteil, 0);
-      const arbeit = ((neu.tempo?.alle ?? 0) - (alt.tempo?.alle ?? 0)) * 20, geld = ((neu.steuersatz ?? 0) - (alt.steuersatz ?? 0)) * 30 - ((neu.kosten ?? 0) - (alt.kosten ?? 0)) * 22;
-      // Ein sicherer Regierungschef macht Politik nach seiner Art, ein wackliger nach der Stimmung.
+      const laune = GRUPPENLISTE.reduce((n, g) => n + ((neu.stimmung[g] ?? 0) - (alt.stimmung[g] ?? 0)) * landesanteil(s, g), 0);
+      const tempo = (was: 'alle' | 'hoefe' | 'industrie') => (neu.tempo?.[was] ?? 0) - (alt.tempo?.[was] ?? 0), arbeit = tempo('alle') * 30 + tempo('industrie') * 20 + tempo('hoefe') * 5, kosten = (neu.kosten ?? 0) - (alt.kosten ?? 0);
+      // Was die Kasse nicht hergibt, zählt mehrfach. Reicht es schon jetzt nicht, kommen teure Gesetze wieder weg.
+      const eng = (x: number) => Math.max(0, RAT.polsterJeKopf - x), geld = ((neu.wohnhaus ?? 0) - (alt.wohnhaus ?? 0)) * 4 - kosten * 22 - (eng(uebrig - kosten) - eng(uebrig)) * 160;
+      // Wer sicher im Amt sitzt, macht Politik nach seiner Art, wer wackelt, nach der Stimmung.
       const passt = !mutig || gesetze[gesetz] === undefined ? 0 : stufe === gesetze[gesetz] ? RAT.gesinnung : q.gesetze[gesetz] === gesetze[gesetz] ? -RAT.gesinnung * 2 : 0;
       const wert = laune * (q.zustimmung < 50 ? 1.6 : mutig ? 0.6 : 1) + arbeit + geld * (s.geld < 60 ? 1.5 : 0.8) + passt;
       if (wert > 1 && (!best || wert > best.wert) && haltungen(p, s, gesetz, stufe).reduce((n, h) => n + h.ja, 0) >= noetig(gesetz)) best = { a: { art: 'antrag', gesetz, stufe }, wert, text: `${name}: ${neu.name}` };
@@ -128,4 +135,29 @@ function regiere(p: Partie, s: Staat, tue: Tue): void {
   }
   const b = best as { a: Aktion; text: string } | null;
   if (b && tue(b.a).ok) merke(p, s, `Bringt ein Gesetz ein. ${b.text}.`);
+}
+
+/** Dreht höchstens an einer Steuer: Die Kasse muss stimmen, das Volk auch. Steht beides gut, geht es zurück zum Üblichen. */
+function besteure(p: Partie, s: Staat, tue: Tue): void {
+  const { zustimmung, wahl } = s.politik, kopf = Math.max(1, s.einwohner), uebrig = saldo(s.vormonat) / kopf, vorWahl = wahl - monat(p) <= WAHL.wahlkampf;
+  // Was ein Geld mehr im Monat und was ein Punkt Zustimmung gerade wert ist
+  const kasse = s.geld > 600 ? 0.15 : uebrig < 0 ? 2.2 : uebrig < RAT.polsterJeKopf || s.geld < 60 ? 1 : 0.35, laune = (zustimmung < 48 ? 6 : zustimmung < 55 ? 3.5 : 1.8) * (vorWahl ? 1.5 : 1);
+  let best: { was: Steuer; satz: number; wert: number } | null = null;
+  for (const was of STEUERLISTE) for (const um of [-STEUERREGEL.schritt, STEUERREGEL.schritt]) {
+    const satz = s.steuern[was] + um;
+    if (steuerProblem(p, s, was, satz)) continue;
+    const f = steuerfolgen(p, s.nr, was, satz), leute = f.gruppen.reduce((n, x) => n + (x.dauerhaft + x.sofort * 0.3) * landesanteil(s, x.gruppe), 0);
+    // Weit weg vom Üblichen wird es ungemütlich, dorthin zurück geht man gern.
+    const abstand = Math.abs(satz - steuerwerte(was).ueblich) - Math.abs(s.steuern[was] - steuerwerte(was).ueblich);
+    const wert = (f.einnahme - f.jetzt) / kopf * 100 * kasse + leute * laune / 3 + f.industrie * 40 - abstand * 0.12;
+    if (wert > 1 && (!best || wert > best.wert)) best = { was, satz, wert };
+  }
+  const b = best as { was: Steuer; satz: number } | null, vorher = b && s.steuern[b.was];
+  if (b && tue({ art: 'steuer', was: b.was, satz: b.satz }).ok) merke(p, s, `${b.satz > vorher! ? 'Erhöht' : 'Senkt'} die ${steuerwerte(b.was).name} auf ${b.satz} %.`);
+}
+
+/** Kurz vor einer knappen Wahl fährt auch ein Bot durchs Land. */
+function wirb(p: Partie, s: Staat, tue: Tue): void {
+  if (s.politik.wahl - monat(p) > 2 || s.politik.zustimmung > 53 || s.geld < BESUCH.kosten * 2.5) return;
+  if (tue({ art: 'besuch', bezirk: 0 }).ok) merke(p, s, 'Reist vor der Wahl durchs Land.');
 }
