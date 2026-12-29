@@ -84,8 +84,8 @@ const abseits = (p: Partie, f: number): boolean => p.besitz[f] === SPIELER && !S
 const UMWEG = { verdeckt: 5, /** Je Nachbarfeld aus Berg, Wasser oder Strand: daneben und über Eck */ daneben: 1.5, eck: 0.5 };
 const EBEN: readonly number[] = [GELAENDE.gras, GELAENDE.wald];
 
-/** Platz für Spur, Fundstück oder Umzug: nah an der Stadt, gut zu sehen und auf ebenem Boden. `nur` siebt noch einmal aus. -1, wenn es keinen gibt */
-function satireplatz(p: Partie, [x, y]: readonly [number, number], gelaende: number, weit: number, belegt: ReadonlySet<number>, nur: (feld: number) => boolean = () => true): number {
+/** Platz für Spur, Fundstück, Umzug oder Kundgebung: nah an der Stadt, gut zu sehen und auf ebenem Boden. `nur` siebt noch einmal aus. -1, wenn es keinen gibt */
+export function satireplatz(p: Partie, [x, y]: readonly [number, number], gelaende: number, weit: number, belegt: ReadonlySet<number>, nur: (feld: number) => boolean = () => true): number {
   let feld = -1, wert = Infinity;
   umkreis(feldAuf(x, y), weit, (f, d) => {
     if (d >= wert || d > weit || p.gelaende[f] !== gelaende || p.bebaut[f] || p.weg[f] || p.rohstoff[f] || belegt.has(f) || !abseits(p, f) || !nur(f)) return;
@@ -134,8 +134,8 @@ function vonDerSatire(p: Partie, belegt: Set<number>, lustig: boolean): Kuriosit
 }
 
 const FORM: Partial<Record<Vereinsart, Umzug['form']>> = { kreisdenker: 'kreis', autoclub: 'schlange' };
-/** So weit vor der Stadt findet ein Umzug höchstens statt. */
-const VOR_DER_STADT = 6;
+/** So weit vor der Stadt findet ein Umzug oder eine Kundgebung höchstens statt. */
+export const VOR_DER_STADT = 6;
 
 /** Wer gerade durch die Straßen zieht: nur solange die Akte zu seinem großen Tag offen ist, nie in der Not und nie, während irgendwo gestreikt wird */
 export function umzug(p: Partie): Umzug | null {

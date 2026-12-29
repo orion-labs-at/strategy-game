@@ -31,6 +31,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `src/satiresicht.ts` | Teil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Titel | `logik/index.ts`, `werte` |
 | `src/vereinssicht.ts` | Teil der Schnittstelle: Vereinsregister, wer hinter einem Vereinsbrief steht, „Warum jetzt“ bei Vereinsakten | `logik/index.ts`, `werte` |
 | `src/kuriosesicht.ts` | Teil der Schnittstelle: Easter Eggs, Spuren, Fundstücke und Umzüge, was gerade wo ist | `logik/index.ts`, `werte` |
+| `src/gegnersicht.ts` | Teil der Schnittstelle: wer vor der Wahl gegen dich antritt, seine Vorwürfe, Reisen und das Podest auf der Karte | `logik/index.ts`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/klang` | Musik und Geräusche, ganz im Code erzeugt | Typen aus `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht`, `klang` |
@@ -112,7 +113,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur aus `logik/zufall.ts`. Über Wahl, Streik und Weltmarktkrisen entscheidet nie ein Wurf, sondern eine Ursache, die der Spieler vorher sieht.
 - **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots nehmen dieselben Aktionen zu denselben Kosten.
-- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht` und `kuriosesicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht`, `kuriosesicht` und `gegnersicht` liest nur. Tests vergleichen den Spielstand davor und danach.
 - **Eier ändern nie den Spielstand,** auch nicht die Regeln oder die Balance. Was gefunden ist, merkt sich nur der Browser, Klicks nur die laufende Sitzung. Nie `drucke`, `melde` oder ein neues Feld in der Partie.
 - **Zahlen gehören nach `src/werte`,** Texte ebenso. Neue Gesetze, Ereignisse, Briefe und Ziele sind nur Daten.
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.

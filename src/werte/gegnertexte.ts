@@ -1,5 +1,5 @@
 import type { Figur } from './figuren';
-import type { Gruppe, Oppositionspartei } from './politik';
+import type { Gesetz, Gruppe, Oppositionspartei } from './politik';
 import type { Anlass, Meldungswerte } from './presse';
 import type { Bezirksname } from './szenarien';
 
@@ -90,42 +90,42 @@ export const VORWURFTEXTE = {
     nuechtern: '{n} Geld für „{titel}“. Das Geld fehlt jetzt anderswo.',
   },
   zeuge: {
-    stichwort: '{zeuge}', loesung: 'Fahr {im} und hör zu, dann ist die Sache aus der Welt.',
+    stichwort: '{zeuge}', loesung: 'Fahr hin und hör {im} zu, dann ist die Sache aus der Welt.',
     arbeiterpartei: 'Ich muss heute gar nichts sagen. Das übernimmt {zeuge}.',
     wirtschaft: 'Ich habe jemanden mitgebracht, der die Regierung persönlich kennt: {zeuge}.',
     hofbund: 'Heute redet {zeuge}. Ich halte so lange den Hut.',
     nuechtern: 'Neben mir steht {zeuge}. Die Regierung hat dort nicht zugehört.',
   },
   wohnungsnot: {
-    stichwort: 'Wohnungsnot', loesung: 'Bau Wohnhäuser, bis nur noch {ziel} Menschen suchen.',
+    stichwort: 'Wohnungsnot', loesung: 'Bau Wohnhäuser, bis nur noch {ziel} {ziel|Mensch sucht|Menschen suchen}.',
     arbeiterpartei: '{n} Menschen suchen ein Dach. Die Regierung sucht noch das Formular.',
     wirtschaft: '{n} Wohnungssuchende. Bei mir heißt das Nachfrage. Im Regierungsviertel heißt es Dienstag.',
     hofbund: '{n} Leute ohne Dach. Die Regierung hat eins. Es ist sogar geheizt.',
     nuechtern: '{n} Menschen suchen eine Wohnung. Das dauert zu lange.',
   },
   arbeitslos: {
-    stichwort: 'Arbeitslosigkeit', loesung: 'Bau Betriebe, bis nur noch {ziel} Menschen ohne Arbeit sind.',
+    stichwort: 'Arbeitslosigkeit', loesung: 'Bau Betriebe, bis nur noch {ziel} {ziel|Mensch|Menschen} ohne Arbeit {ziel|ist|sind}.',
     arbeiterpartei: '{n} Leute suchen Arbeit. Im Arbeitsministerium suchen sie den Schlüssel.',
     wirtschaft: '{n} Menschen ohne Stelle. Ich nenne das ungenutzte Begabung, und zwar im Ministerium.',
     hofbund: '{n} Leute ohne Arbeit, und auf den Höfen fehlen Hände. Da hat doch einer nicht telefoniert.',
     nuechtern: '{n} Menschen haben keine Arbeit. Es fehlen Betriebe.',
   },
   truemmer: {
-    stichwort: 'Trümmer', loesung: 'Räum, bis nur noch {ziel} Felder übrig sind.',
+    stichwort: 'Trümmer', loesung: 'Räum, bis nur noch {ziel} {ziel|Feld|Felder} übrig {ziel|ist|sind}.',
     arbeiterpartei: '{anfang} Trümmerfelder hat die Regierung geerbt, {n} liegen noch da. Im Ausschuss nennt man das zügig.',
     wirtschaft: 'Noch {n} von {anfang} Trümmerfeldern, alle in bester Lage. So lange hat noch niemand ein Erbe geprüft.',
     hofbund: 'Noch {n} von {anfang} Feldern voller Schutt. Da wächst nichts. Ich habe beantragt, dass da was wächst.',
     nuechtern: 'Von {anfang} Trümmerfeldern liegen noch {n} da.',
   },
   hoefe: {
-    stichwort: 'fehlende Höfe', loesung: 'Bau Höfe, bis nur noch {ziel} fehlen.',
+    stichwort: 'fehlende Höfe', loesung: 'Bau Höfe, bis nur noch {ziel} {ziel|fehlt|fehlen}.',
     arbeiterpartei: 'Es fehlen {n} Höfe. Brot kommt nicht vom Bäcker, das steht sogar in unserem Protokoll.',
     wirtschaft: 'Es fehlen {n} Höfe. Selbst mir ist aufgefallen, dass Butter irgendwo herkommt.',
     hofbund: 'Es fehlen {n} Höfe. Ich habe 90 Hektar, aber alles kann ich auch nicht machen.',
     nuechtern: 'Es fehlen {n} Höfe. Das Land kann sich nicht selbst versorgen.',
   },
   werkstoff: {
-    stichwort: 'stehende Betriebe', loesung: 'Besorg Rohstoffe, bis nur noch {ziel} Betriebe stehen.',
+    stichwort: 'stehende Betriebe', loesung: 'Besorg Rohstoffe, bis nur noch {ziel} {ziel|Betrieb steht|Betriebe stehen}.',
     arbeiterpartei: '{n} Betriebe stehen still, weil Nachschub fehlt. Nur an Erlassen fehlt es nicht.',
     wirtschaft: '{n} Werke ohne Rohstoff. Ich habe im Ministerium angerufen. Dort fehlte auch jemand.',
     hofbund: '{n} Betriebe stehen. Bei uns steht auch mal was, aber nur am Sonntag.',
@@ -164,6 +164,8 @@ export const REDEN = {
 } as const;
 export const REDE_NUECHTERN = { kurz: 'Rede zur Lage im Land', ganz: 'Es gibt viel zu tun. Ich möchte es anders machen als die Regierung.' } as const;
 
+/** Zu diesem Gesetz hat jede Figur ihren eigenen Satz. */
+export const EIGENES_GESETZ = { arbeiterpartei: { gesetz: 'arbeitszeit', stufe: 2 }, wirtschaft: { gesetz: 'arbeitszeit', stufe: 0 }, hofbund: { gesetz: 'hoefe', stufe: 1 } } as const satisfies Record<Oppositionspartei, { gesetz: Gesetz; stufe: number }>;
 /** Was die Figur zu ihrem Versprechen sagt. Für jedes andere Gesetz gilt `sonst`. */
 export const VERSPRECHENTEXTE = {
   arbeiterpartei: '40 Stunden in der Woche! Den Rest schaffen wir samstags.',
@@ -231,6 +233,7 @@ export const GEGNERRAHMEN = {
   keineVorwuerfe: '{kurz} hat bei dir nichts gefunden. Das ist auch ein Ergebnis.',
   naechste: 'Nächste Rede: {ort}, {datum}',
   regel: 'Bist du im Monat davor oder danach dort, zieht die Rede nicht.',
+  zuFrueh: 'Noch zu früh. Vor der Rede zählt ein Besuch erst ab {datum}.', schonDa: 'Du warst schon da. Dort bleibt der Platz leer.',
   hinfahren: 'Hinfahren ({kosten} Geld)', hinfahrenFolge: '+{heute} heute, am Wahltag noch +{spaeter}',
   voll: 'voller Platz', leer: 'leere Bänke', beantwortet: 'du warst danach da', kommt: 'kommt noch',
   uebernehmen: 'Im Parlament ansehen', uebernehmenStand: 'Heute {ja} von {noetig} Stimmen.',

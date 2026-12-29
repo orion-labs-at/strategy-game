@@ -19,7 +19,7 @@ import { raeumeBezirk } from './bauen';
 import { darfScherzen } from './scherz';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
-import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall } from './typen';
+import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall, Vorwurf } from './typen';
 import { grosserTag, grossGenug, merkeAntwort, platzFrei, zuSpaet } from './vereine';
 import { waehleAus, wuerfel } from './zufall';
 
@@ -137,9 +137,13 @@ export function erinnerung(s: Staat, art: Ereignisart): string | null {
   const { figur } = ereigniswerte(art);
   if (!figur) return null;
   const alle = s.gedaechtnis[figur] ?? [], anfang = alle.filter(e => ereigniswerte(e.art).wahlen[e.wahl]?.folgen.danach?.art === art), e: Erlebnis | undefined = (anfang.length ? anfang : alle).at(-1), wahl = e && ereigniswerte(e.art).wahlen[e.wahl];
-  if (!wahl?.merk) return null;
-  const f = figurwerte(figur);
-  return (wahl.gunst === 1 ? f.dank : wahl.gunst === -1 ? f.groll : f.neutral).replace('{merk}', wahl.merk);
+  return wahl?.merk ? merksatz(figur, wahl.merk, wahl.gunst) : null;
+}
+const merksatz = (figur: Figur, merk: string, gunst?: number): string => { const f = figurwerte(figur); return (gunst === 1 ? f.dank : gunst === -1 ? f.groll : f.neutral).replace('{merk}', merk); };
+/** Was ein Zeuge der Gegenseite dir nachträgt. null, wenn er es vergessen hat */
+export function zeugensatz(s: Staat, { was, war }: Vorwurf): string | null {
+  const wahl = s.gedaechtnis[was as Figur]?.filter(e => e.monat === war).map(e => ereigniswerte(e.art).wahlen[e.wahl]).find(w => w?.gunst === -1 && w.merk);
+  return wahl?.merk ? merksatz(was as Figur, wahl.merk, -1) : null;
 }
 /** Alle Figuren, die sich schon etwas gemerkt haben */
 export const bekannte = (s: Staat): Figur[] => FIGURENLISTE.filter(f => s.gedaechtnis[f]?.length);

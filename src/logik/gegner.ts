@@ -10,7 +10,7 @@ import { fuelle, THEMEN, type Thema } from '../werte/themen';
 import { VOLK } from '../werte/wirtschaft';
 import { bezirkslage } from './bezirke';
 import { je, klemme } from './felder';
-import { anzahl, monat } from './kennzahlen';
+import { gebaeudeVon, monat } from './kennzahlen';
 import { wunsch } from './politik';
 import { bedarfHoefe, blicke, fasseZusammen, kommtAn, landesanteil, setzeNachhall, type Ursachen } from './stimmung';
 import type { Chronikeintrag, Gegenlauf, Partie, Staat, Vorwurf } from './typen';
@@ -23,18 +23,20 @@ import { monatsfaktor } from './zeit';
 
 /* ---------- Vorwürfe ---------- */
 
-const istSorge = (art: Vorwurfsart): art is Sorge => (SORGEN as readonly string[]).includes(art);
+export const istSorge = (art: Vorwurfsart): art is Sorge => (SORGEN as readonly string[]).includes(art);
 
-/** Wie groß ein Missstand heute ist, zum Nachzählen */
-export function missstand(p: Partie, s: Staat, art: Sorge): number {
+/** Wie groß ein Missstand heute in jedem Bezirk ist */
+export function missstaende(p: Partie, s: Staat, art: Sorge): number[] {
   switch (art) {
-    case 'wohnungsnot': return Math.floor(s.bezirke.reduce((n, b) => n + b.suchende, 0));
-    case 'arbeitslos': return bezirkslage(p, s.nr).reduce((n, l) => n + Math.max(0, l.kraefte - l.stellen), 0);
-    case 'truemmer': return anzahl(p, s.nr, 'ruine');
-    case 'hoefe': { const orte = blicke(p, s); return s.bezirke.reduce((n, b, i) => n + Math.max(0, Math.ceil(bedarfHoefe(b) - orte[i].hoefe)), 0); }
-    case 'werkstoff': return blicke(p, s).reduce((n, o) => n + o.still, 0);
+    case 'wohnungsnot': return s.bezirke.map(b => b.suchende);
+    case 'arbeitslos': return bezirkslage(p, s.nr).map(l => Math.max(0, l.kraefte - l.stellen));
+    case 'truemmer': { const n = s.bezirke.map(() => 0); for (const g of gebaeudeVon(p, s.nr)) if (g.typ === 'ruine' && !g.bau) n[p.bezirk[g.feld]]++; return n; }
+    case 'hoefe': return blicke(p, s).map((o, i) => Math.max(0, Math.ceil(bedarfHoefe(s.bezirke[i]) - o.hoefe)));
+    case 'werkstoff': return blicke(p, s).map(o => o.still);
   }
 }
+/** Derselbe Missstand im ganzen Land, zum Nachzählen */
+export const missstand = (p: Partie, s: Staat, art: Sorge): number => Math.floor(missstaende(p, s, art).reduce((n, x) => n + x, 0));
 
 /** Für so viele Monate liegt Nahrung oder Kohle im Lager. */
 export const vorratMonate = (p: Partie, s: Staat, ware: 'nahrung' | 'kohle'): number => s.vorrat[ware] / Math.max(1, s.einwohner * VOLK[ware] * monatsfaktor(p));
@@ -61,8 +63,8 @@ function imLand(s: Staat, wert: (nr: number, g: Gruppe) => number, gruppen: read
 }
 /** Was ein Thema heute kostet, in Punkten der genannten Gruppen. Ohne `verrechnet` zählt nicht dagegen, dass es anderswo gut läuft. So steht es auch in den Gründen. */
 const kosten = (s: Staat, alle: Ursachen[], thema: Thema, gruppen: readonly Gruppe[], verrechnet: boolean): number => -imLand(s, (i, g) => alle[i][g].reduce((n, u) => u.thema === thema && (verrechnet || u.wert < 0) ? n + u.wert : n, 0), gruppen);
-/** Was Vorwürfe und Reden zusammen heute kosten, in Punkten des ganzen Landes */
-export const gegnerkosten = (s: Staat): number => -imLand(s, (i, g) => s.bezirke[i].nachhall.reduce((n, x) => x.gegner ? n + (x.wert[g] ?? 0) : n, 0));
+/** Was Vorwürfe und Reden zusammen heute kosten, in Punkten des ganzen Landes. Mit `text` nur, was unter diesem Namen läuft */
+export const gegnerkosten = (s: Staat, text?: string): number => -imLand(s, (i, g) => s.bezirke[i].nachhall.reduce((n, x) => x.gegner && (text === undefined || x.text === text) ? n + (x.wert[g] ?? 0) : n, 0));
 
 /** Was es heute vorzuwerfen gibt, das Wichtigste zuerst: nur Taten seit der letzten Wahl, und nur, was noch offen ist. */
 function sammleVorwuerfe(p: Partie, s: Staat, partei: Oppositionspartei, alle: Ursachen[]): Vorwurf[] {
@@ -115,7 +117,8 @@ function belaste(s: Staat, g: Gegenlauf, v: Vorwurf, punkte: number): void {
 
 /* ---------- Reisen und Reden ---------- */
 
-const redengrund = (g: Gegenlauf): string => fuelle(GEGNERRAHMEN.reden, { kurz: gegnerfigur(g.partei).kurz });
+/** Unter diesem Namen stehen die Reden in jeder Rechnung. */
+export const redengrund = (g: Gegenlauf): string => fuelle(GEGNERRAHMEN.reden, { kurz: gegnerfigur(g.partei).kurz });
 
 /** Wo es sich am meisten lohnt: viele eigene Leute, die unzufrieden sind. Jeder Bezirk kommt nur einmal dran. */
 function naechsteStation(s: Staat, g: Gegenlauf): number {

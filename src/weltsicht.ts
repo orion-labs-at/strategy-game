@@ -580,7 +580,7 @@ const liefertStrom = ({ aktion: a }: Vorschlag): boolean => a.art === 'kernbau' 
 const stromImBau = (p: Partie): boolean => Object.values(p.gebaeude).some(g => g.staat === SPIELER && !!g.bau && (STROM.erzeugung[g.typ] ?? 0) > 0) || p.regionen.some(r => r.staat === SPIELER && !!r.bau && r.bau.was in STROM.region);
 
 /** Wohin ein Klick führt: aufs Feld, ins Handelsblatt oder auf den passenden Reiter im Büro */
-function zielVon(p: Partie, a: Aktion): Beraterziel | null {
+export function zielVon(p: Partie, a: Aktion): Beraterziel | null {
   switch (a.art) {
     case 'bauen': return { art: 'bauen', typ: a.typ, feld: a.feld };
     case 'kernbau': return { art: 'bauen', typ: a.typ, feld: besterPlatz(p, SPIELER, a.typ) };

@@ -1,0 +1,152 @@
+/**
+ * Teil der Schnittstelle: die Gegenkandidatur vor der Wahl, für den Reiter „Wahlkampf“ und die Kundgebung auf der Karte.
+ * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Was gilt und was es kostet, steht in `logik/gegner.ts`.
+ */
+import { geltende, satireplatz, umzug, VOR_DER_STADT } from './kuriosesicht';
+import {
+  antragProblem, besuchProblem, besuchswirkung, darfScherzen, datum, gebaeudeVon, gegenlauf, gegnerkosten, haltungen, istSorge, istStation, missstaende, missstand, monat, noetig, redengrund, spalte, stadtlagen,
+  vorratMonate, vorwurfsgrund, zeile, zeugensatz, type Partie, type Staat, type Station, type Vorwurf,
+} from './logik';
+import { figurwerte, type Figur } from './werte/figuren';
+import { GEGNER as R } from './werte/gegner';
+import { EIGENES_GESETZ, gegnerfigur, GEGNERRAHMEN as T, REDE_NUECHTERN, REDEN, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from './werte/gegnertexte';
+import { GELAENDE } from './werte/karte';
+import { gesetzwerte, PARLAMENT, PARTEIEN, STIMMUNG, VERSPRECHEN, type Gesetz, type Oppositionspartei, type Versprechen } from './werte/politik';
+import { schnapswerte, type Schnapsidee } from './werte/schnapsideen';
+import { SPIELER } from './werte/staaten';
+import { steuerwerte, type Steuer } from './werte/steuern';
+import { fuelle, imBezirk } from './werte/themen';
+import { vorschlaege, zielVon, type Beraterziel } from './weltsicht';
+
+export interface Vorwurfsansicht {
+  art: Vorwurfsart;
+  /** Was die Figur sagt. Beim Zeugen steht in `nachsatz`, woran er sich erinnert. */
+  text: string; nachsatz: string | null;
+  /** Was hilft. Leer, sobald er erledigt ist */
+  loesung: string;
+  /** Nur bei offenen Vorwürfen, die man zählen kann. Bei `ziel` ist er erledigt. */
+  balken: { jetzt: number; damals: number; ziel: number } | null;
+  /** Was er heute im ganzen Land kostet, auf Zehntel und nie negativ */
+  punkte: number;
+  stempel: string | null;
+  /** Wohin „Zeigen, wo“ führt */
+  ziel: Beraterziel | null;
+}
+export interface Gegenversprechen { /** Was die Figur dazu sagt */ text: string; /** Das Gesetz als Beschluss */ name: string; gesetz: Gesetz; stufe: number; /** Stimmen heute und nötige */ ja: number; noetig: number; /** Warum du es gerade nicht selbst beantragen kannst */ problem: string | null; uebernommen: boolean }
+export interface Redetermin {
+  bezirk: number; ort: string; datum: string;
+  /** Monate bis dahin. 0 heißt: Diesen Monat wurde geredet, und du kannst noch hinterher. */
+  in: number;
+  /** Was ein Besuch dort heute bringt und was davon am Wahltag noch übrig ist */
+  heute: number; spaeter: number;
+  /** Warum sich die Fahrt gerade nicht lohnt oder nicht geht */
+  problem: string | null;
+}
+export interface Gegenstation { bezirk: number; ort: string; datum: string; wie: 'voll' | 'leer' | 'beantwortet' | 'kommt'; /** Ein Besuch in diesem Monat macht die Rede wirkungslos. */ offen: boolean; /** Leer, solange nicht geredet wurde */ rede: string }
+export interface Gegenkandidat {
+  partei: Oppositionspartei; ganz: string; kurz: string; von: string; steckbrief: string; spruch: string; farbe: string;
+  laune: 'zuversichtlich' | 'geknickt';
+  /** Was Vorwürfe und Reden heute im ganzen Land kosten, auf Zehntel und nie negativ. `reden` ist der Teil der Reden. */
+  punkte: number; reden: number;
+  /** Greift der Höchstwert? */
+  gedeckelt: boolean;
+  /** Noch kostet dich nichts davon einen Punkt. */
+  schonzeit: boolean;
+  /** Satz über die Schonzeit oder den Höchstwert */
+  ruhe: string;
+  /** Offene zuerst, dann die erledigten */
+  vorwuerfe: Vorwurfsansicht[];
+  versprechen: Gegenversprechen | null;
+  naechste: Redetermin | null;
+  /** Alle Stationen, die schon feststehen, in der Reihenfolge der Reden */
+  reise: Gegenstation[];
+}
+/** Podest auf der Karte. `schild`: Die Rede kommt erst nächsten Monat. `leer`: Du warst da, es hört kaum jemand zu. */
+export interface Kundgebung { partei: Oppositionspartei; feld: number; bezirk: number; leer: boolean; schild: boolean }
+
+const zehntel = (n: number): number => Math.max(0, Math.round(n * 10) / 10);
+const vorratText = (n: number): string => n < 1 ? 'weniger als einen Monat' : n < 2 ? 'einen Monat' : `${Math.floor(n)} Monate`;
+const schlimmster = (werte: readonly number[]): number => werte.reduce((a, n, i) => n > werte[a] ? i : a, 0);
+
+/** Wohin „Zeigen, wo“ führt: an den Ort, an dem es am schlimmsten ist */
+function zielFuer(p: Partie, s: Staat, { art, was }: Vorwurf): Beraterziel | null {
+  const bezirk = (nr: number): Beraterziel => ({ art: 'staat', reiter: 'bezirke', bezirk: nr });
+  switch (art) {
+    case 'wort': return { art: 'staat', reiter: 'volk' };
+    case 'hunger': case 'kaelte': { const ware = art === 'hunger' ? 'nahrung' : 'kohle', rat = vorschlaege(p).find(v => v.problem === ware); return rat && zielVon(p, rat.aktion) || { art: 'handel', ware }; }
+    case 'streik': return bezirk(Math.max(0, s.bezirke.findIndex(b => b.streik)));
+    case 'steuer': return { art: 'staat', reiter: 'steuern', steuer: was as Steuer };
+    case 'zensur': return { art: 'staat', reiter: 'parlament', gesetz: 'presse' };
+    case 'zeuge': return bezirk(s.bezirke.findIndex(b => b.name === figurwerte(was as Figur).bezirk));
+    case 'truemmer': { const nr = schlimmster(missstaende(p, s, art)), g = gebaeudeVon(p, s.nr).find(x => x.typ === 'ruine' && !x.bau && p.bezirk[x.feld] === nr); return g ? { art: 'raeumen', gebaeude: g.nr, feld: g.feld } : null; }
+    case 'schnaps': case 'kurios': return null;
+    default: return bezirk(schlimmster(missstaende(p, s, art)));
+  }
+}
+
+function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ernst: boolean): Vorwurfsansicht {
+  const { art, was, war, damals } = v, offen = v.weg === undefined, { er } = gegnerfigur(partei), texte = VORWURFTEXTE[art], ziel = Math.floor(damals * R.geloest + 1e-9), zeuge = art === 'zeuge' ? figurwerte(was as Figur) : null;
+  const werte = {
+    er, ziel, monat: datum(war), frist: datum(s.politik.wahl - 1), anfang: p.anfang.truemmer, kasse: Math.floor(s.geld), zeuge: zeuge?.name, im: zeuge ? imBezirk(zeuge.bezirk) : '',
+    n: art === 'hunger' || art === 'kaelte' ? vorratText(vorratMonate(p, s, art === 'hunger' ? 'nahrung' : 'kohle')) : art === 'steuer' && offen ? s.steuern[was as Steuer] : damals,
+    ...(art === 'steuer' && { steuer: steuerwerte(was as Steuer).name, ueblich: steuerwerte(was as Steuer).ueblich }),
+    titel: art === 'wort' ? VERSPRECHEN[was as Versprechen].titel : art === 'schnaps' ? schnapswerte(was as Schnapsidee).titel : '',
+  };
+  return {
+    art, text: fuelle(ernst ? texte.nuechtern : texte[partei], werte), nachsatz: zeuge && !ernst ? zeugensatz(s, v) : null, loesung: offen ? fuelle(texte.loesung, werte) : '',
+    balken: offen && istSorge(art) ? { jetzt: missstand(p, s, art), damals, ziel } : null, punkte: zehntel(gegnerkosten(s, vorwurfsgrund(s.gegner!, v))), stempel: offen ? null : T.stempel, ziel: offen ? zielFuer(p, s, v) : null,
+  };
+}
+
+function versprechen(p: Partie, s: Staat, partei: Oppositionspartei, { gesetz, stufe }: { gesetz: Gesetz; stufe: number }, ernst: boolean): Gegenversprechen {
+  const q = s.politik, name = gesetzwerte(gesetz).stufen[stufe].beschluss, uebernommen = q.gesetze[gesetz] === stufe, eigen = EIGENES_GESETZ[partei];
+  const text = uebernommen ? UEBERNOMMENTEXTE[ernst ? 'nuechtern' : partei] : VERSPRECHENTEXTE[!ernst && eigen.gesetz === gesetz && eigen.stufe === stufe ? partei : 'sonst'];
+  return {
+    text: fuelle(text, { gesetz: name }), name, gesetz, stufe, uebernommen, ja: haltungen(p, s, gesetz, stufe).reduce((n, x) => n + x.ja, 0), noetig: noetig(gesetz),
+    // Eine Abstimmung am Wahltag kommt zu spät.
+    problem: uebernommen ? null : !(q.antrag?.gesetz === gesetz && q.antrag.stufe === stufe) && monat(p) + PARLAMENT.beratung >= q.wahl ? T.uebernehmenZuSpaet : antragProblem(p, s, gesetz, stufe),
+  };
+}
+
+function termin(p: Partie, s: Staat, r: Station): Redetermin {
+  const m = monat(p), heute = besuchswirkung(s);
+  return {
+    bezirk: r.bezirk, ort: s.bezirke[r.bezirk].name, datum: datum(r.monat), in: r.monat - m, heute, spaeter: Math.round(heute * STIMMUNG.nachhallGut ** (s.politik.wahl - m - 1)),
+    problem: r.leer ? T.schonDa : r.monat > m + 1 ? fuelle(T.zuFrueh, { datum: datum(r.monat - 1) }) : besuchProblem(p, s, r.bezirk),
+  };
+}
+
+/** Wer gegen dich antritt und womit. null, solange niemand antritt, nach der Wahl, im Spiel ohne Wahlen und im Testlauf Europa. `nuechtern` heißt: Der Schalter „Satire“ ist aus. */
+export function gegner(p: Partie, nuechtern: boolean): Gegenkandidat | null {
+  const s = p.staaten[SPIELER], g = gegenlauf(s), m = monat(p);
+  if (!g) return null;
+  const { partei, vorwuerfe, reise } = g, { ganz, kurz, von, steckbrief, antritt } = gegnerfigur(partei), ernst = nuechtern || !darfScherzen(p, s), beginn = g.wahl - R.reden[0], schonzeit = m < beginn;
+  const offen = vorwuerfe.filter(v => v.weg === undefined), wirksam = offen.filter(v => v.art !== 'kurios').length, kosten = gegnerkosten(s);
+  const kommt = reise.find(r => r.monat > m) ?? reise.find(r => r.monat === m && istStation(s, r.bezirk, m));
+  return {
+    partei, ganz, kurz, von, farbe: PARTEIEN[partei].farbe, steckbrief: ernst ? steckbrief.slice(0, steckbrief.indexOf('.') + 1) : steckbrief, spruch: ernst ? REDE_NUECHTERN.ganz : antritt,
+    laune: wirksam && offen.length * 2 > vorwuerfe.length ? 'zuversichtlich' : 'geknickt',
+    punkte: zehntel(kosten), reden: zehntel(gegnerkosten(s, redengrund(g))), gedeckelt: kosten >= R.deckel - 1e-6, schonzeit,
+    ruhe: schonzeit && wirksam ? fuelle(T.ruhe, { datum: datum(beginn), hoechstens: String(zehntel(R.staerke * R.jeMonat * R.reden[0] * wirksam)).replace('.', ',') }) : fuelle(T.deckel, { deckel: R.deckel }),
+    vorwuerfe: [...offen, ...vorwuerfe.filter(v => v.weg !== undefined)].map(v => vorwurf(p, s, v, partei, ernst)),
+    versprechen: g.versprechen ? versprechen(p, s, partei, g.versprechen, ernst) : null,
+    naechste: kommt ? termin(p, s, kommt) : null,
+    reise: reise.map((r): Gegenstation => ({
+      bezirk: r.bezirk, ort: s.bezirke[r.bezirk].name, datum: datum(r.monat), wie: r.leer ? 'leer' : r.beantwortet ? 'beantwortet' : r.monat > m ? 'kommt' : 'voll', offen: istStation(s, r.bezirk, m),
+      rede: r.monat > m ? '' : ernst ? REDE_NUECHTERN.ganz : REDEN[partei][(R.reden as readonly number[]).indexOf(g.wahl - r.monat)]?.ganz ?? REDE_NUECHTERN.ganz,
+    })),
+  };
+}
+
+/** Wo gerade ein Podest steht: diesen Monat, sonst schon für den nächsten. Sucht jedes Mal neu, also nicht in jedem Bild fragen. null, wenn niemand redet oder kein Platz ist */
+export function kundgebung(p: Partie): Kundgebung | null {
+  const s = p.staaten[SPIELER], g = gegenlauf(s), m = monat(p), r = g?.reise.find(x => x.monat === m) ?? g?.reise.find(x => x.monat === m + 1);
+  if (!g || !r) return null;
+  const belegt = new Set([...geltende(p).filter(k => k.feld >= 0).map(k => k.feld), ...umzug(p)?.felder ?? []]);
+  // Vor der größten Stadt des Bezirks, und wenn dort alles voll ist, vor der nächsten.
+  for (const { feld: stadt } of stadtlagen(p, SPIELER).filter(x => x.bezirk === r.bezirk).sort((a, b) => b.haeuser - a.haeuser)) {
+    const feld = satireplatz(p, [spalte(stadt), zeile(stadt)], GELAENDE.gras, VOR_DER_STADT, belegt, f => p.bezirk[f] === r.bezirk);
+    if (feld >= 0) return { partei: g.partei, feld, bezirk: r.bezirk, leer: !!(r.leer || r.beantwortet), schild: r.monat > m };
+  }
+  return null;
+}

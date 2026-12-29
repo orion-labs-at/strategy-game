@@ -87,12 +87,18 @@ export function wunsch(s: Staat, partei: Partei): { gesetz: Gesetz; stufe: numbe
 
 const nein = (grund: string): Ergebnis => ({ ok: false, grund });
 
+/** Warum ein Antrag gerade nicht geht, oder null */
+export function antragProblem(p: Partie, s: Staat, gesetz: Gesetz, stufe: number): string | null {
+  const q = s.politik, m = monat(p);
+  if (!gesetzwerte(gesetz)?.stufen[stufe]) return 'Dieses Gesetz gibt es nicht.';
+  if (q.antrag) return 'Das Parlament berät schon über einen Antrag. Warte die Abstimmung ab oder zieh ihn zurück.';
+  if (q.gesetze[gesetz] === stufe) return 'Das gilt bereits.';
+  return (q.gesperrt[gesetz] ?? 0) > m ? `Darüber wurde gerade erst abgestimmt. Wieder möglich ${in_(q.gesperrt[gesetz]! - m)}.` : null;
+}
+
 export function stelleAntrag(p: Partie, s: Staat, gesetz: Gesetz, stufe: number): Ergebnis {
-  const q = s.politik, m = monat(p), w = gesetzwerte(gesetz);
-  if (!w || !w.stufen[stufe]) return nein('Dieses Gesetz gibt es nicht.');
-  if (q.antrag) return nein('Das Parlament berät schon über einen Antrag. Warte die Abstimmung ab oder zieh ihn zurück.');
-  if (q.gesetze[gesetz] === stufe) return nein('Das gilt bereits.');
-  if ((q.gesperrt[gesetz] ?? 0) > m) return nein(`Darüber wurde gerade erst abgestimmt. Wieder möglich ${in_(q.gesperrt[gesetz]! - m)}.`);
+  const q = s.politik, m = monat(p), w = gesetzwerte(gesetz), grund = antragProblem(p, s, gesetz, stufe);
+  if (grund) return nein(grund);
   q.antrag = { gesetz, stufe, am: m + PARLAMENT.beratung, rede: false, zusagen: [] };
   melde(p, s.nr, `Antrag im Parlament: ${w.stufen[stufe].beschluss}. Abstimmung ${in_(PARLAMENT.beratung)}.`, 'info');
   return { ok: true };

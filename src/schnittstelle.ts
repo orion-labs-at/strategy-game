@@ -31,13 +31,14 @@ import {
   type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Stadtpost, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
+import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegnersicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
 
 export type { Ausgabe, Ende, Gesetz, Grund, Gruppe, Haltung, Partei, Steuer, Versprechen };
 export { PARTEIEN } from './werte/politik';
 export { BLAETTER } from './werte/presse';
-export { imBezirk } from './werte/themen';
+export { fuelle, imBezirk } from './werte/themen';
 export type { Besetzungsauskunft, Bezirk, Bezirkslage, Umfang, Wegauskunft };
 export type { Ergebnis, GebaeudeTyp, Ladung, Lage, Mengen, Meldung, Neuland, Ware };
 export { datum } from './logik';
@@ -66,6 +67,9 @@ export type { Stadtgesicht, Stadtstil };
 export { STILLISTE };
 export { SCHNAPSORTE, type Schauplatz, type Schnapsgruppe, type Schnapsidee, type Schnapsort } from './werte/schnapsideen';
 export type { Kuriositaet, Umzug } from './kuriosesicht';
+export type { Gegenkandidat, Gegenstation, Gegenversprechen, Kundgebung, Redetermin, Vorwurfsansicht } from './gegnersicht';
+/** Feste Worte rund um die Gegenkandidatur: Überschriften, Knöpfe, Stempel. Platzhalter füllt `fuelle`. */
+export { GEGNERRAHMEN, type Vorwurfsart } from './werte/gegnertexte';
 export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';
@@ -436,6 +440,10 @@ export interface Spiel {
   vereinsregister(): Vereinsregister | null;
   /** Anzeigen, Radio und andere Späße. Reine Verzierung: Der Schalter „Satire“ blendet sie nur aus. */
   satire(): Satire;
+  /** Wer vor der Wahl gegen dich antritt, was er dir vorwirft und wo er redet, oder null. `nuechtern`, wenn der Schalter „Satire“ aus ist. In der Not sind die Texte immer nüchtern. */
+  gegner(nuechtern: boolean): Gegenkandidat | null;
+  /** Wo gerade das Podest der Gegenseite steht, oder null. Rechnet jedes Mal neu. */
+  kundgebung(): Kundgebung | null;
   /** Region der eigenen Hauptstadt */
   heimat(): number;
   profil(): Profil;
@@ -520,6 +528,8 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     leserbrief: () => leserbrief(p),
     vereinsregister: () => vereinsregister(p),
     satire: () => satire(p),
+    gegner: nuechtern => gegner(p, nuechtern),
+    kundgebung: () => kundgebung(p),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },
     kuriositaeten: () => geltende(p),

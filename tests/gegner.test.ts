@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { alsText, ausText, fuehreAus, landesgruende, monat, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, ursachen, type Gegenlauf, type Partie, type Staat, type Vorwurf } from '../src/logik';
-import { gegnerMonat, missstand, vorwurfsgrund } from '../src/logik/gegner';
+import { gegner, kundgebung } from '../src/gegnersicht';
+import { neuesSpiel } from '../src/schnittstelle';
+import { gegnerMonat, istErledigt, missstand, vorwurfsgrund } from '../src/logik/gegner';
 import { landrat } from '../src/logik/landrat';
-import { politikMonat } from '../src/logik/politik';
+import { politikMonat, wunsch } from '../src/logik/politik';
 import { drucke } from '../src/logik/presse';
 import { fasseZusammen, fuehle, stoss } from '../src/logik/stimmung';
 import { gebaeudeWerte } from '../src/werte/gebaeude';
@@ -11,7 +13,8 @@ import { NACHNAMEN } from '../src/werte/buerger';
 import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
 import { FIGURENLISTE, figurwerte, type Figur } from '../src/werte/figuren';
 import { GEGNER, SORGEN } from '../src/werte/gegner';
-import { gegnerfigur, GEGNERFIGUREN, type Vorwurfsart } from '../src/werte/gegnertexte';
+import { GELAENDE } from '../src/werte/karte';
+import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, REDE_NUECHTERN, REDEN, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, type Vorwurfsart } from '../src/werte/gegnertexte';
 import { GRUPPENLISTE, WAHL, type Oppositionspartei } from '../src/werte/politik';
 import { setzeStimmung } from './hilfen';
 
@@ -372,6 +375,144 @@ describe('Reisen und Reden', () => {
     expect(besuch(p, 2).ok).toBe(true);
     s.politik.besuchAb = 0;
     expect(rat()).toMatchObject({ grund: expect.stringMatching(/^In 3 Monaten wird gewählt\./) });
+  });
+});
+
+describe('Was die Oberfläche zu sehen bekommt', () => {
+  const VORRAT: Record<Vorwurfsart, Pick<Vorwurf, 'was' | 'damals'>> = {
+    wort: { was: 'brot', damals: 1 }, hunger: { damals: 1 }, kaelte: { damals: 1 }, streik: { damals: 1 }, steuer: { was: 'gewinn', damals: 45 }, zensur: { damals: 1 }, schnaps: { was: 'mond', damals: 60 }, zeuge: { was: 'reporterin', damals: 1 },
+    wohnungsnot: { damals: 128 }, arbeitslos: { damals: 40 }, truemmer: { damals: 47 }, hoefe: { damals: 5 }, werkstoff: { damals: 4 }, kurios: { damals: 1 },
+  };
+  it('jeder Vorwurf hat bei jeder Figur einen ganzen Satz, eine Lösung und meist einen Ort, witzig wie nüchtern', () => {
+    for (const partei of PARTEIEN) for (const [art, rest] of Object.entries(VORRAT) as [Vorwurfsart, (typeof VORRAT)['wort']][]) {
+      const p = streit([{ art, war: 16, ...rest }], partei), [s] = p.staaten;
+      zumMonat(p, 27);
+      s.gedaechtnis.reporterin = [{ art: EREIGNISLISTE.find(a => ereigniswerte(a).figur === 'reporterin' && ereigniswerte(a).wahlen.some(w => w.gunst === -1))!, wahl: 0, monat: 16 }];
+      s.gedaechtnis.reporterin[0].wahl = ereigniswerte(s.gedaechtnis.reporterin[0].art).wahlen.findIndex(w => w.gunst === -1);
+      const lustig = gegner(p, false)!, ernst = gegner(p, true)!, [v] = lustig.vorwuerfe, [e] = ernst.vorwuerfe;
+      for (const x of [v, e]) {
+        for (const t of [x.text, x.loesung, x.nachsatz ?? 'Ja.']) { expect(t, `${partei} ${art}`).not.toMatch(/undefined|NaN|[–—{}]| {2}/); expect(t, `${partei} ${art}`).toMatch(/[.!?“…]$/); }
+        expect(x.stempel).toBeNull();
+        expect(x.ziel === null, art).toBe(art === 'schnaps' || art === 'kurios');
+        expect(x.balken === null, art).toBe(!(SORGEN as readonly string[]).includes(art));
+        if (x.balken) { expect(x.balken.ziel).toBe(Math.floor(rest.damals / 3)); expect(x.loesung).toContain(`${x.balken.ziel}`); }
+      }
+      // Über Kälte scherzt auch sonst niemand.
+      if (art !== 'kaelte') expect(e.text).not.toBe(v.text);
+      expect([v.nachsatz === null, e.nachsatz]).toEqual([art !== 'zeuge', null]);
+      expect(lustig.spruch).not.toBe(ernst.spruch);
+      // In der Not sind auch bei eingeschalteter Satire alle Texte nüchtern.
+      s.hunger = 0.5;
+      expect(gegner(p, false)!.vorwuerfe[0].text).toBe(gegner(p, true)!.vorwuerfe[0].text);
+    }
+  });
+
+  it('auch eine Eins steht im richtigen Satz', () => {
+    const loesungen = SORGEN.map(art => gegner(streit([{ art, war: 18, damals: 4 }]), false)!.vorwuerfe[0].loesung);
+    expect(loesungen).toEqual(['Bau Wohnhäuser, bis nur noch 1 Mensch sucht.', 'Bau Betriebe, bis nur noch 1 Mensch ohne Arbeit ist.', 'Räum, bis nur noch 1 Feld übrig ist.', 'Bau Höfe, bis nur noch 1 fehlt.', 'Besorg Rohstoffe, bis nur noch 1 Betrieb steht.']);
+  });
+
+  it('der Balken trifft genau die Schwelle, ab der ein Vorwurf erledigt ist', () => {
+    const p = streit([{ art: 'wohnungsnot', war: 18, damals: 3 }]), [s] = p.staaten, [v] = s.gegner!.vorwuerfe;
+    for (let damals = 3; damals < 400; damals++) {
+      v.damals = damals;
+      const { ziel } = gegner(p, true)!.vorwuerfe[0].balken!;
+      for (const [suchende, weg] of [[ziel, true], [ziel + 1, false]] as const) { s.bezirke.forEach((b, i) => { b.suchende = i ? 0 : suchende; }); expect(istErledigt(p, s, v), `${suchende} von ${damals}`).toBe(weg); }
+    }
+  });
+
+  it('Kosten, Schonzeit und Stempel stimmen mit der Rechnung überein, Erledigtes steht unten', () => {
+    const p = streit([{ ...WORT, weg: 20 }, { ...ZEUGE }, { ...STEUER }]), [s] = p.staaten;
+    s.steuern.lohn = 45;
+    s.gegner!.reise = [{ bezirk: 1, monat: 25 }];
+    nurGegner(p, 24);
+    expect(gegner(p, false)).toMatchObject({ partei: 'arbeiterpartei', kurz: 'Schürkamp', laune: 'zuversichtlich', punkte: 0, reden: 0, schonzeit: true, gedeckelt: false, ruhe: 'Bis Februar 1952 kostet dich das nichts. Danach jeden Monat etwas mehr, am Wahltag höchstens 3 Punkte.', vorwuerfe: [{ art: 'zeuge' }, { art: 'steuer' }, { art: 'wort', stempel: 'Erledigt', loesung: '', ziel: null }] });
+    nurGegner(p, 25);
+    const a = gegner(p, false)!;
+    expect(a).toMatchObject({ schonzeit: false, vorwuerfe: [{ punkte: 0.3 }, { punkte: 0.3 }, { punkte: 0 }] });
+    expect(a.punkte).toBeCloseTo(kostet(s), 1);
+    expect(a.reden).toBeCloseTo(kostet(s, t => t.endsWith(': Reden')), 1);
+    s.gegner!.vorwuerfe[1].weg = 25;
+    expect(gegner(p, false)!.laune).toBe('geknickt');
+  });
+
+  it('die Reise sagt, wo ein Besuch jetzt hilft und was davon am Wahltag bleibt', () => {
+    const p = streit([]), [s] = p.staaten;
+    s.geld = 100;
+    s.gegner!.reise = [{ bezirk: 1, monat: 25 }];
+    zumMonat(p, 18);
+    expect(gegner(p, false)!.naechste).toMatchObject({ bezirk: 1, ort: 'Ruhrgebiet', datum: 'Februar 1952', in: 7, problem: 'Noch zu früh. Vor der Rede zählt ein Besuch erst ab Januar 1952.' });
+    zumMonat(p, 24);
+    expect(gegner(p, false)).toMatchObject({ naechste: { in: 1, heute: 9, spaeter: Math.round(9 * 0.72 ** 5), problem: null }, reise: [{ wie: 'kommt', offen: true, rede: '' }] });
+    const q = kopie(p);
+    expect(fuehreAus(q, 0, { art: 'besuch', bezirk: 1 }).ok).toBe(true);
+    expect(gegner(q, false)).toMatchObject({ naechste: { problem: 'Du warst schon da. Dort bleibt der Platz leer.' }, reise: [{ wie: 'leer', offen: false }] });
+    nurGegner(p, 25);
+    expect(gegner(p, false)!.reise).toMatchObject([{ wie: 'voll', offen: true, rede: REDEN.arbeiterpartei[0].ganz }, { wie: 'kommt', offen: true }]);
+    expect(gegner(p, true)!.reise[0].rede).toBe(REDE_NUECHTERN.ganz);
+    expect(fuehreAus(p, 0, { art: 'besuch', bezirk: 1 }).ok).toBe(true);
+    expect(gegner(p, false)!.reise[0]).toMatchObject({ wie: 'beantwortet', offen: false });
+    // Einen Monat vor der Wahl bleibt nur noch, der letzten Rede hinterherzufahren.
+    s.gegner!.reise = [{ bezirk: 2, monat: 29 }];
+    zumMonat(p, 29);
+    expect(gegner(p, false)!.naechste).toMatchObject({ bezirk: 2, in: 0, heute: 9, spaeter: 9 });
+  });
+
+  it('das Versprechen nennt Stimmen und Grund, und selbst beschlossen ist es ihres nicht mehr', () => {
+    for (const partei of PARTEIEN) {
+      const p = streit([], partei), [s] = p.staaten;
+      s.gegner!.versprechen = wunsch(s, partei)!;
+      zumMonat(p, 26);
+      const { versprechen: v } = gegner(p, false)!;
+      expect(v).toMatchObject({ ...EIGENES_GESETZ[partei], text: VERSPRECHENTEXTE[partei], noetig: 51, problem: null, uebernommen: false });
+      expect(gegner(p, true)!.versprechen!.text).toBe(`${v!.name}. Wenn die Regierung es nicht macht, mache ich es.`);
+      // Drei Monate berät das Parlament. Ab dem nächsten Monat käme die Abstimmung erst am Wahltag.
+      zumMonat(p, 27);
+      expect(gegner(p, false)!.versprechen!.problem).toMatch(/reicht das nicht mehr/);
+      zumMonat(p, 26);
+      expect(fuehreAus(p, 0, { art: 'antrag', gesetz: v!.gesetz, stufe: v!.stufe }).ok).toBe(true);
+      expect(gegner(p, false)!.versprechen!.problem).toMatch(/berät schon/);
+      s.politik.gesetze[v!.gesetz] = v!.stufe as never;
+      expect(gegner(p, false)!.versprechen).toMatchObject({ uebernommen: true, problem: null, text: UEBERNOMMENTEXTE[partei] });
+    }
+  });
+
+  it('das Podest steht frei auf einer Wiese im richtigen Bezirk und weicht jedem Bau', () => {
+    for (let bezirk = 0; bezirk < 6; bezirk++) {
+      const p = streit([]), [s] = p.staaten;
+      s.gegner!.reise = [{ bezirk, monat: 26 }];
+      zumMonat(p, 24);
+      expect(kundgebung(p)).toBeNull();
+      zumMonat(p, 25);
+      const k = kundgebung(p)!;
+      expect(k, `Bezirk ${bezirk}`).toMatchObject({ partei: 'arbeiterpartei', bezirk, leer: false, schild: true });
+      expect([p.bezirk[k.feld], p.bebaut[k.feld], p.weg[k.feld], p.gelaende[k.feld]]).toEqual([bezirk, 0, 0, GELAENDE.gras]);
+      p.bebaut[k.feld] = 1;
+      expect(kundgebung(p)?.feld).not.toBe(k.feld);
+      zumMonat(p, 26);
+      expect(kundgebung(p)).toMatchObject({ schild: false, leer: false });
+      s.gegner!.reise[0].beantwortet = true;
+      expect(kundgebung(p)).toMatchObject({ leer: true });
+      zumMonat(p, 27);
+      expect(kundgebung(p)).toBeNull();
+    }
+  });
+
+  it('Fragen ändern die Partie nicht, und nach der Wahl ist niemand mehr da', { timeout: 60_000 }, () => {
+    const spiel = neuesSpiel(7);
+    let gesehen = 0;
+    for (let m = 0; m < 31 && !spiel.lage().ende; m++) {
+      const vorher = spiel.speichern();
+      for (const nuechtern of [true, false]) {
+        const g = spiel.gegner(nuechtern);
+        expect(g !== null, `Monat ${m}`).toBe(m >= 18 && m < 30);
+        if (g) { gesehen++; expect(JSON.stringify(g)).not.toMatch(/undefined|NaN|[–—]|\{\w+\}/); }
+        spiel.kundgebung();
+      }
+      expect(spiel.speichern()).toBe(vorher);
+      for (let i = 0; i < 96; i++) spiel.vergehe(0.25);
+    }
+    expect(gesehen).toBeGreaterThan(10);
   });
 });
 
