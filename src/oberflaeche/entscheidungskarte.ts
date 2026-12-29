@@ -138,7 +138,7 @@ export class Entscheidungskarte {
         e.ursache && h('p', { class: 'akte-notiz' }, e.ursache),
         e.erinnerung && h('p', { class: 'akte-notiz frueher' }, h('strong', {}, 'Aus der Akte: '), e.erinnerung),
         this.fehler && h('p', { class: 'nein', role: 'alert' }, this.fehler),
-        e.art === 'innenstadt' && h('p', { class: 'akte-ewig' }, 'Das bleibt so. Für immer.'),
+        e.art === 'innenstadt' && h('p', { class: 'akte-ewig' }, h('strong', {}, `Wie soll ${a!.ort} aussehen?`), ' Das bleibt so. Für immer.'),
         h('div', { class: 'akte-antworten', 'data-merk': 'antworten' }, ...e.wahlen.map((w, i) => h('button', { 'data-merk': `w${i}`, class: s?.wahl === i ? 'gewaehlt' : this.vorgemerkt === i ? 'vorgemerkt' : '', disabled: !!w.grund || !!s, onclick: () => this.waehle(e, i) },
           w.aktion.art === 'innenstadt' && h('canvas', { class: 'akte-foto', width: FOTO.breite, height: FOTO.hoehe, role: 'img', 'aria-label': FOTOTEXT[w.aktion.stil], 'data-fest': `${w.aktion.stadt}:${w.aktion.stil}` }),
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),

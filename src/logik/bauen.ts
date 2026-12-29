@@ -381,7 +381,7 @@ function raeume(p: Partie, s: Staat, g: Gebaeude, { geld, bringt }: { geld: numb
   schickeTraeger(p, { staat: s.nr, zweck: 'rueckgabe', heim: 0, lager: p.bebaut[pfad[pfad.length - 1]], zumLager: true, pfad, last: eintraege(bringt).map(([ware, menge]) => ({ ware, menge })) });
   s.bezirke[bezirk].aufbau += AUFBAU.sonst;
   if (PRESSE.truemmer.includes(++s.zaehler.geraeumt)) drucke(p, s, 'geraeumt', bezirk, { n: s.zaehler.geraeumt });
-  if (p.umfang === 'land' && !inStadt(p, s.nr, g.feld).length) melde(p, s.nr, `${stadtBei(p, g.feld)} ist wieder frei. Das letzte Trümmerfeld der Stadt ist geräumt.`, 'gut', g.feld);
+  if (p.umfang === 'land' && !inStadt(p, s.nr, g.feld).length) melde(p, s.nr, `${stadtBei(p, g.feld)} ist wieder frei. Das letzte Trümmerfeld ist geräumt. Baust du alt oder neu auf?`, 'gut', g.feld);
   return { ok: true };
 }
 
