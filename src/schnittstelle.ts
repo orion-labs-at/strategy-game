@@ -28,8 +28,8 @@ import { WESTDEUTSCHLAND } from './werte/westdeutschland';
 import { BETRIEB, NOTHILFE, TRAEGER, type Hilfsart } from './werte/wirtschaft';
 import { AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, TEMPI } from './werte/zeit';
 import {
-  beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
-  type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
+  beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, stadtpost, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
+  type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Stadtpost, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
 import { geltende, type Kuriositaet } from './kuriosesicht';
@@ -75,7 +75,7 @@ export interface Stadt { name: string; feld: number; x: number; y: number; /** N
 /** Der Wiederaufbau einer Stadt gegenüber dem ersten Tag */
 export interface Stadtstand { name: string; feld: number; bezirk: number; /** Trümmerfelder am ersten Tag, heute und dazwischen geräumt */ damals: number; ruinen: number; geraeumt: number; haeuser: number; /** Siedlungshäuser und besser */ besser: number; /** „3 von 8 Trümmerfeldern geräumt“ */ text: string; innenstadt: Innenstadtstand }
 /** Alt oder neu aufbauen: erst liegen noch Trümmer, dann ist die Frage offen (Schlüssel `i-` und der Name der Stadt in `entscheidungen()`), dann wird gebaut, dann bleibt es so. `text` sagt es in einem Satz. */
-export interface Innenstadtstand { stand: 'truemmer' | 'offen' | 'bau' | 'fertig'; stil: Stadtstil | null; text: string }
+export interface Innenstadtstand { stand: 'truemmer' | 'offen' | 'bau' | 'fertig'; stil: Stadtstil | null; text: string; /** Der Gruß aus der fertigen Stadt, sonst null */ post: Stadtpost | null }
 
 /** Was von den Schnapsideen auf der Karte zu sehen ist. Billig genug, um es in jedem Bild zu fragen */
 export interface Schnapslage {
@@ -560,8 +560,8 @@ const staedte = (p: Partie): readonly Stadt[] => p.umfang === 'land' ? STADTLIST
 const stadtstaende = (p: Partie): Stadtstand[] => stadtlagen(p, SPIELER).map(x => {
   const geraeumt = Math.max(0, x.damals - x.ruinen);
   const i = p.gebaeude[p.bebaut[x.feld]].innenstadt, name = i ? STADTSTILE[i.stil].name : '';
-  const innenstadt: Innenstadtstand = i ? { stand: i.fertig ? 'fertig' : 'bau', stil: i.stil, text: i.fertig ? `${name}. Das bleibt so.` : `${name}, fertig im ${datum(i.bis)}.` }
-    : { stand: x.ruinen ? 'truemmer' : 'offen', stil: null, text: x.ruinen ? `Noch ${anzahlText(x.ruinen, 'Trümmerfeld', 'Trümmerfelder')}, dann entscheidest du: alt oder neu?` : 'Alle Trümmer sind weg. Wie baust du auf?' };
+  const innenstadt: Innenstadtstand = i ? { stand: i.fertig ? 'fertig' : 'bau', stil: i.stil, text: i.fertig ? `${name}. Das bleibt so.` : `${name}, fertig im ${datum(i.bis)}.`, post: i.fertig ? stadtpost(p, x.name, x.bezirk, i.stil) : null }
+    : { stand: x.ruinen ? 'truemmer' : 'offen', stil: null, text: x.ruinen ? `Noch ${anzahlText(x.ruinen, 'Trümmerfeld', 'Trümmerfelder')}, dann entscheidest du: alt oder neu?` : 'Alle Trümmer sind weg. Wie baust du auf?', post: null };
   return { ...x, geraeumt, innenstadt, text: !x.damals ? 'Hier lag nichts in Trümmern.' : x.ruinen ? `${geraeumt} von ${x.damals} Trümmerfeldern geräumt` : 'Alle Trümmer sind weg.' };
 });
 

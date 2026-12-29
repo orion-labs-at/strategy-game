@@ -4,6 +4,7 @@ import type { Kasten } from '../ansicht/schilder';
 import {
   AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
+import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
 import { Berater } from './berater';
@@ -35,12 +36,14 @@ const BLATT: Record<Extract<Ziel, { art: 'staat' }>['reiter'], Bueroblatt> = { v
 const GANZES_LAND = 110;
 /** Aus dieser Entfernung sind Felder groß genug zum Bauen und Räumen. */
 const ARBEITSNAH = 27;
+/** Hier füllt eine Innenstadt das Bild. */
+const STADTNAH = 15;
 /** Ist der empfohlene Platz verdeckt, darf der Ersatz höchstens so viele Felder weit weg liegen und so viel vom Ertrag behalten. */
 const ERSATZ = { weit: 7, ertrag: 0.85 };
 /** Was unter Büro und Weltkarte liegt und dort weder Maus noch Tastatur braucht */
-const DARUNTER = '.zeitleiste, .bau, .depeschen, .berater, .titelblatt, .auskunft';
+const DARUNTER = '.zeitleiste, .bau, .depeschen, .berater, .ansichtskarte, .titelblatt, .auskunft';
 /** Fenster, hinter denen kein Bezirksschild stecken soll */
-const FENSTER = '.kopf, .bau, .berater, .lagekarte, .zeitleiste, .auskunft, .titelblatt, .depeschen li, .offene-fragen';
+const FENSTER = '.kopf, .bau, .berater, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen';
 
 /** Hält Spiel, Kamera und Auswahl zusammen und verteilt sie an die 3D-Bühne und die Anzeigen. */
 export class Leitstand {
@@ -96,6 +99,8 @@ export class Leitstand {
   readonly ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   private readonly anzeigen: { aktualisiere(): void }[];
   private readonly zeigertext: Zeigertext;
+  /** Gruß aus einer Stadt, die gerade fertig geworden ist */
+  readonly post: Ansichtskarte;
   private readonly titelblatt: Titelblatt;
   /** Was gerade scheitert. Gemeldet wird nur das erste Mal, sonst liefe die Konsole voll. */
   private readonly gestolpert = new Set<object>();
@@ -125,8 +130,9 @@ export class Leitstand {
     this.berater = new Berater(this);
     this.akte = new Entscheidungskarte(this);
     this.zeigertext = new Zeigertext(this);
+    this.post = new Ansichtskarte(this);
     this.titelblatt = new Titelblatt(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.titelblatt, this.warum, this.akte, this.ende, this.menue];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue];
     this.stelleEin({});
   }
 
@@ -444,12 +450,19 @@ export class Leitstand {
     this.kamera.springeZu(sitz.x, sitz.y, sofort);
   }
 
+  /** Fährt dicht an eine Innenstadt heran, die gerade fertig geworden ist. Dort wird noch einmal gefeiert. */
+  feiere(feld: number): void {
+    this.waehleBau(null);
+    this.zeigeFeld(feld, STADTNAH);
+    this.buehne.feiere(feld % this.karte.breite, Math.floor(feld / this.karte.breite), this.ruhig.matches ? 0 : 0.7);
+  }
+
   /** Fährt zu einem Feld, und zwar so nah, dass man dort auch arbeiten kann. */
-  zeigeFeld(feld: number): void {
+  zeigeFeld(feld: number, nah = ARBEITSNAH): void {
     this.schalteKarte(false);
     this.vorher = null;
     if (this.stimmung) this.schalteStimmung(false);
-    this.kamera.fahreZu(feld % this.karte.breite, Math.floor(feld / this.karte.breite), Math.min(this.kamera.entfernung, ARBEITSNAH), this.ruhig.matches);
+    this.kamera.fahreZu(feld % this.karte.breite, Math.floor(feld / this.karte.breite), Math.min(this.kamera.entfernung, nah), this.ruhig.matches);
   }
 
   name(nr: number): string { return this.lage.gebaeude.find(g => g.nr === nr)?.name ?? ''; }
@@ -480,6 +493,7 @@ export class Leitstand {
     this.faerbeBilder();
     this.kurioses.vergiss();
     this.lagekarte.vergiss();
+    this.post.vergiss();
     this.titelblatt.vergiss();
     this.akte.vergiss();
     this.staat.vergiss();

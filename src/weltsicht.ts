@@ -11,7 +11,7 @@ import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
 import { figurwerte } from './werte/figuren';
 import type { GebaeudeTyp } from './werte/gebaeude';
-import { INNENSTAEDTE, innenstadtpreis, STADTSTILE, STILLISTE, type Innenstadt } from './werte/innenstadt';
+import { INNENSTAEDTE, innenstadtpreis, STADTSTILE, STILLISTE, type Innenstadt, type Innenstadtwerte, type Stadtstil } from './werte/innenstadt';
 import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from './werte/handel';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
 import { LANDRAT } from './werte/rat';
@@ -426,11 +426,25 @@ export function entscheidungen(p: Partie): Entscheidung[] {
   return [...liste, ...stadtfragen(p, s)];
 }
 
+/** Was ein Stadtbild bringt, sobald es steht. Die Stimmung gilt dort für immer. */
+function stadtgewinn(stadt: string, stil: Stadtstil, wo: string): Folge[] {
+  const { wohnraum, stimmung } = innenstadtpreis(stadt, stil);
+  return [...wohnraum ? [{ text: `+${wohnraum} Wohnraum`, gut: true }] : [], ...GRUPPENLISTE.filter(g => stimmung[g]).map(g => ({ text: `${GRUPPEN[g].name} ${wo} ${zahl(stimmung[g])}`, gut: stimmung[g] > 0 }))];
+}
+const schreiber = (von: Innenstadtwerte['von']) => typeof von === 'string' ? figurwerte(von) : von;
+
+/** Post aus einer fertigen Stadt, von der Person, die nach alt oder neu gefragt hat */
+export interface Stadtpost { text: string; von: string; amt: string; /** Was die Antwort gebracht hat, etwa „+24 Wohnraum“ */ bringt: readonly string[] }
+export function stadtpost(p: Partie, stadt: string, bezirk: number, stil: Stadtstil): Stadtpost {
+  const { von, post } = INNENSTAEDTE[stadt as Innenstadt], { name, amt } = schreiber(von);
+  return { text: post[stil], von: name, amt, bringt: stadtgewinn(stadt, stil, imBezirk(p.staaten[SPIELER].bezirke[bezirk].name)).map(f => f.text) };
+}
+
 /** Alt oder neu: eine Akte je Stadt ohne Trümmer, ganz hinten, denn sie eilt nie. Welche davon oben als Knopf wartet, entscheidet die Oberfläche. */
 function stadtfragen(p: Partie, s: Staat): Entscheidung[] {
   const bald = imBau(p, s.nr);
   return offeneStaedte(p).map(({ name: stadt, bezirk }) => {
-    const { von, titel, text, alt, neu } = INNENSTAEDTE[stadt as Innenstadt], wo = imBezirk(s.bezirke[bezirk].name), ohne = Math.floor(s.bezirke[bezirk].suchende), entsteht = Math.floor(bald[bezirk].wohnraum), wer = typeof von === 'string' ? figurwerte(von) : von;
+    const { von, titel, text, alt, neu } = INNENSTAEDTE[stadt as Innenstadt], wo = imBezirk(s.bezirke[bezirk].name), ohne = Math.floor(s.bezirke[bezirk].suchende), entsteht = Math.floor(bald[bezirk].wohnraum), wer = schreiber(von);
     // Was am Wahltag erst fertig wird, zählt bei dieser Wahl nicht mehr mit.
     const zuSpaet = p.frei ? [] : STILLISTE.filter(x => monat(p) + innenstadtpreis(stadt, x).monate >= s.politik.wahl);
     const not = ohne > 1 ? `${gross(wo)} suchen ${ohne} Menschen eine Wohnung.` : ohne ? `${gross(wo)} sucht noch ein Mensch eine Wohnung.` : `${gross(wo)} hat jeder ein Dach über dem Kopf.`, schon = ohne && entsteht ? entsteht < ohne ? ` Für ${entsteht} wird dort schon gebaut.` : ' Dort wird schon genug gebaut.' : '';
@@ -438,12 +452,10 @@ function stadtfragen(p: Partie, s: Staat): Entscheidung[] {
       schluessel: `i-${stadt}`, art: 'innenstadt', titel, text, in: null, bezirk, erinnerung: null, absender: { name: wer.name, amt: wer.amt, ort: stadt, figur: typeof von === 'string' ? von : null },
       ursache: `${not}${schon}${zuSpaet.length > 1 ? ' Vor der Wahl wird beides nicht mehr fertig.' : zuSpaet.length ? ` ${STADTSTILE[zuSpaet[0]].name} wird erst nach der Wahl fertig.` : ''}`,
       wahlen: STILLISTE.map(stil => {
-        const { geld, stein, wohnraum, monate, stimmung } = innenstadtpreis(stadt, stil), folgen: Folge[] = [];
+        const { geld, stein, monate } = innenstadtpreis(stadt, stil), folgen: Folge[] = [];
         if (geld) folgen.push({ text: `−${geld} Geld`, gut: false });
         if (stein) folgen.push({ text: `−${stein} ${WAREN.stein.name}`, gut: false });
-        if (wohnraum) folgen.push({ text: `+${wohnraum} Wohnraum`, gut: true });
-        for (const g of GRUPPENLISTE) if (stimmung[g]) folgen.push({ text: `${GRUPPEN[g].name} ${wo} ${zahl(stimmung[g])}`, gut: stimmung[g] > 0 });
-        folgen.push({ text: `fertig in ${anzahlText(monate, 'Monat', 'Monaten')}`, gut: false });
+        folgen.push(...stadtgewinn(stadt, stil, wo), { text: `fertig in ${anzahlText(monate, 'Monat', 'Monaten')}`, gut: false });
         return { name: STADTSTILE[stil].name, text: { alt, neu }[stil], folgen, grund: innenstadtProblem(p, s, stadt, stil), aktion: { art: 'innenstadt', stadt, stil } };
       }),
     };

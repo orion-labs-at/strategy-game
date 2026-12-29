@@ -108,7 +108,7 @@ export class AuskunftKasten {
       el('dl', {}, ...([['Einwohner', b!.einwohner], ['Ohne Wohnung', b!.suchende], ['Ohne Arbeit', b!.arbeitslose]] as const).map(([n, w]) => el('div', {}, el('dt', {}, n), el('dd', {}, String(Math.floor(w)))))),
       b!.streik ? el('p', { class: 'problem' }, el('strong', {}, b!.streik.text)) : null,
       b!.problem ? el('p', { class: 'problem' }, el('strong', {}, b!.problem.text), b!.problem.hilft) : el('p', { class: 'problem ruhig' }, el('strong', {}, 'Hier drückt gerade nichts.')),
-      kern ? el('div', { class: 'innenstadt', 'data-stand': kern.innenstadt.stand }, el('p', {}, kern.innenstadt.text), kern.innenstadt.stand === 'offen' ? knopf('Alt oder neu?', 'innenstadt', () => leitstand.zeigeEntscheidung(`i-${kern.name}`), 'haupt') : null) : null,
+      kern ? el('div', { class: 'innenstadt', 'data-stand': kern.innenstadt.stand }, el('p', {}, kern.innenstadt.text, kern.innenstadt.post ? el('small', {}, `${kern.innenstadt.post.bringt.join(', ')}. ${kern.innenstadt.post.von}: ${zitat(kern.innenstadt.post.text)}`) : null), kern.innenstadt.stand === 'offen' ? knopf('Alt oder neu?', 'innenstadt', () => leitstand.zeigeEntscheidung(`i-${kern.name}`), 'haupt') : null) : null,
       el('div', { class: 'reihe' }, knopf('Im Büro ansehen', 'volk', () => leitstand.staat.schlageAuf('volk', { bezirk: nr })), leitstand.stimmung ? null : knopf('Stimmungskarte', 'karte', () => leitstand.schalteStimmung(true)))]);
 
     const problem = a.raeumen ? spiel.pruefeAbriss(g.nr) : null, ruinen = leitstand.lage.gebaeude.filter(x => x.typ === 'ruine').length, ganz = a.raeumen?.stadt ?? null, stand = ganz && spiel.staedte().find(x => x.name === ganz.stadt);

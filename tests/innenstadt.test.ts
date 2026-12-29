@@ -184,6 +184,33 @@ describe('Die Antwort', () => {
   });
 });
 
+describe('Post aus der fertigen Stadt', () => {
+  it('kommt erst mit der Fertigstellung, von derselben Person, und nennt genau das, was die Akte versprochen hat', () => {
+    for (const stil of STILLISTE) {
+      const q = land(), spiel = neuesSpiel(7), post = (name: string) => spiel.staedte().find(x => x.name === name)!.innenstadt.post, versprochen = new Map<string, { von: string; bringt: string[] }>();
+      reich(q.staaten[0]);
+      for (const { name } of STAEDTE) { raeume(q, name); reich(q.staaten[0]); }
+      for (const e of entscheidungen(q).filter(x => x.art === 'innenstadt')) {
+        const w = e.wahlen.find(x => (x.aktion as Extract<Aktion, { art: 'innenstadt' }>).stil === stil)!;
+        versprochen.set(e.absender!.ort, { von: e.absender!.name, bringt: w.folgen.filter(f => f.gut).map(f => f.text) });
+        expect(fuehreAus(q, 0, w.aktion).ok, e.titel).toBe(true);
+      }
+      expect(versprochen.size).toBe(10);
+      expect(spiel.laden(alsText(q)).ok).toBe(true);
+      for (const { name } of STAEDTE) expect(post(name), name).toBeNull();
+      monate(q, 12);
+      expect(spiel.laden(alsText(q)).ok).toBe(true);
+      for (const { name } of STAEDTE) expect(post(name), name).toMatchObject({ text: INNENSTAEDTE[name].post[stil], ...versprochen.get(name) });
+    }
+  });
+
+  it('passt auf die Karte: höchstens 110 Zeichen, jede anders', () => {
+    const alle = Object.values(INNENSTAEDTE).flatMap(x => Object.values(x.post));
+    expect(new Set(alle).size).toBe(20);
+    for (const t of alle) expect(t.length, t).toBeLessThanOrEqual(110);
+  });
+});
+
 describe('Das Dilemma', () => {
   const groessen = Object.keys(STADTGROESSEN) as Stadtgroesse[];
 

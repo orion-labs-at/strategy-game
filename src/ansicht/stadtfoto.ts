@@ -39,12 +39,12 @@ export function studio(farbe: string, licht: Color | string, breite: number, hoe
 /** Häuser rund um den Markt: Stufe, Variante, Ort */
 const NACHBARN = [[2, 0, -1, 0], [3, 1, 1, 0], [3, 0, -1.02, -1], [2, 1, 0, -1.02], [2, 0, 1.02, -1.02], [2, 1, -2, -0.4], [2, 0, 2, -0.4], [2, 0, -2.05, -1.42], [2, 1, 2.05, -1.42]] as const;
 
-/** Dieselbe Stadt einmal alt und einmal neu, aus denselben Modellen wie auf der Karte */
-export function fotografiereStadt(stadt: string, farbe: string, breite: number, hoehe: number): Record<Stadtstil, HTMLCanvasElement> {
+/** Dieselbe Stadt einmal alt und einmal neu, aus denselben Modellen wie auf der Karte. Mit `stile` nur, was davon gebraucht wird */
+export function fotografiereStadt(stadt: string, farbe: string, breite: number, hoehe: number, stile: readonly Stadtstil[] = STILLISTE): Record<Stadtstil, HTMLCanvasElement> {
   const { szene, bauten, knipse, ende } = studio(farbe, '#ffedcb', breite, hoehe, 3.4), kamera = new PerspectiveCamera(13, breite / hoehe, 0.5, 40), aus = {} as Record<Stadtstil, HTMLCanvasElement>;
   kamera.position.set(1.7, 2.7, 7.4);
   kamera.lookAt(0.02, 0.46, -0.1);
-  for (const stil of STILLISTE) {
+  for (const stil of stile) {
     const netze: Mesh[] = [], stelle = (m: Mesh, x: number, z: number, schatten = true): void => { m.position.set(x, 0, z); m.castShadow = schatten; m.receiveShadow = true; szene.add(m); netze.push(m); };
     const haus = (typ: GebaeudeTyp, art: Bauart, x: number, z: number): void => stelle(new Mesh(bauten.form(typ, art).netz, bauten.stoff), x, z);
     // Wiese und Waldrand stehen quer zum Blick, damit der Horizont gerade liegt.

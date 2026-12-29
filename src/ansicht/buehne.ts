@@ -170,7 +170,8 @@ export class Buehne {
     this.bauten.gleicheAb(lage, karte, a.spielsekunden, a.uhr);
     this.verkehr.zeichne(lage, a.spielsekunden, leben);
     this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1 });
-    this.leben.beobachte(lage.gebaeude);
+    this.leben.beobachte(lage.gebaeude, !!this.ruhig?.matches);
+    this.leben.streue(a.sekunden);
     this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, this.demo(lage, karte), a.uhr, tag.nacht, leben);
     this.schnaps.zeichne({
       schnaps: a.schnaps, zwergstadt: a.schnaps?.zwerg ? lage.gebaeude.find(g => g.feld === a.schnaps!.zwerg!.feld)?.stil : null, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
@@ -189,6 +190,9 @@ export class Buehne {
 
   /** Liegt der Ort gut im Bild und groß genug, dass sich das Hinschauen lohnt? */
   private readonly imBild = (x: number, hoehe: number, y: number): boolean => { const k = this.kamera, p = k.aufSchirm(x, hoehe, y); return p.vorn && k.massstab > 14 && p.x > k.breite * 0.06 && p.x < k.breite * 0.94 && p.y > k.hoehe * 0.2 && p.y < k.hoehe * 0.9; };
+
+  /** Schnipsel über einer Stadt, die gerade fertig geworden ist */
+  feiere(x: number, y: number, warte: number): void { if (!this.ruhig?.matches) this.leben.feiere(x, y, warte); }
 
   /** Die Mondrakete startet gerade vor den Augen des Spielers. */
   get startLaeuft(): boolean { return !!this.schnaps?.moment; }

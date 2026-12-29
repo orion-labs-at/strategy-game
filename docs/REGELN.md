@@ -372,7 +372,8 @@ Liegt in einer Stadt kein Trümmerfeld mehr, entscheidest du einmal, wie ihre In
 - Bezahlt wird sofort und ganz. Wohnraum, Stimmung und das neue Stadtbild kommen erst mit der Fertigstellung. Umbauen und Abbrechen gibt es nicht
 - Räumen bringt 7 Stein je Feld. Nach der Tabelle oben reicht das in jeder Stadt für das alte Stadtbild. Wie viele Felder wirklich zu Bonn und wie viele zu Köln zählen, hängt vom Startwert ab, denn sie zählen zur näheren Stadt. Köln kann sogar ohne Trümmer beginnen. Dann steht die Frage dort von Anfang an offen
 - Im Monat der Fertigstellung kommt Aufbaustimmung dazu, wie bei neuen Häusern: 1, 2 oder 3 je nach Größe, bei beiden Antworten gleich viel
-- Die Frage steht in der Kopfleiste, auf dem Schreibtisch und im Fenster des Rathauses. In der Kopfleiste steht immer nur eine Stadt, im Rathaus erreichst du jede. Von selbst geht nichts auf
+- Die Frage steht in der Kopfleiste, auf dem Schreibtisch und im Fenster des Rathauses. In der Kopfleiste steht immer nur eine Stadt. Legst du sie mit „Später“ weg, meldet sich die nächste. Im Rathaus erreichst du jede. Von selbst geht nichts auf
+- Ist eine Innenstadt fertig, schickt die Person aus der Akte eine Ansichtskarte mit einem Bild der Stadt und dem, was deine Antwort gebracht hat. Ihr Gruß steht danach auch im Fenster des Rathauses. Die Karte ändert nichts und verschwindet von selbst
 - Wer die Akte weglegt, wird oben nicht weiter an diese Stadt erinnert. Auf dem Schreibtisch bleibt sie liegen, nimmt dort aber weder dem Leserbrief noch der Vorschau auf die nächsten Termine den Platz
 - Der neue Wohnraum zählt beim Versprechen „Neue Wohnungen, Wort drauf“ und beim Ziel „Ein Schlüssel für jeden“ mit, sobald die Innenstadt fertig ist, auch noch im Monat der Abrechnung
 - Die Akte sagt, wie viele Menschen im Bezirk eine Wohnung suchen, für wie viele dort schon gebaut wird und was bis zur Wahl nicht mehr fertig wird
