@@ -26,6 +26,11 @@ function giebelhaus(m: Modell, x: number, z: number, b: number, t: number, h: nu
     m.quader(0, 0, 0, b, h, t, wand).bei(0, h, 0, -Math.PI / 2, () => m.satteldach(0, 0, 0, t, d, b, dach, wand, 0.012));
     for (let g = 0; g < stock; g++) if (g || !laden) m.fenster(0, v, -b * 0.25, b * 0.25, 2, 0.035 + g * h / stock, b * 0.2, 0.062, LICHT, fachwerk || schlicht ? '' : WEISS);
     m.fenster(0, v, 0, 0, 1, h + d * 0.22, b * 0.2, d * 0.26, LICHT, '').fenster(1, b / 2, -t * 0.28, t * 0.28, 2, h - 0.095, 0.036, 0.06, LICHT, '');
+    // Jedes Haus dreht sich zu seinem Weg. Auch der Rücken zur Kamera darf nicht kahl sein.
+    if (!schlicht) {
+      for (let g = 0; g < stock; g++) m.fenster(2, v, -b * 0.24, b * 0.24, 2, 0.045 + g * h / stock, b * 0.17, 0.056, LICHT, '');
+      m.fenster(2, v, 0, 0, 1, h + d * 0.24, b * 0.17, d * 0.22, LICHT, '').fenster(3, b / 2, -t * 0.28, t * 0.28, 2, h - 0.095, 0.036, 0.06, LICHT, '').quader(b * 0.02, 0, -v, b * 0.2, 0.08, 0.008, TUER);
+    }
     if (laden) m.quader(0, 0.004, v, b * 0.8, 0.078, 0.01, TUER).leuchtend(0.6, () => m.quader(0, 0.018, v + 0.003, b * 0.66, 0.05, 0.01, LICHT)).flaeche([-b * 0.44, 0.082, v + 0.05], [b * 0.44, 0.082, v + 0.05], [b * 0.44, 0.112, v], [-b * 0.44, 0.112, v], laden);
     else m.quader(0, 0, v, b * 0.22, 0.085, 0.01, TUER);
     if (fachwerk) {
