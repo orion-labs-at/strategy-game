@@ -9,7 +9,7 @@ export type Rubrik = keyof typeof RUBRIKEN;
 /** `wann` sagt, worauf die Zeile wartet. `nach` nennt die Anzeige, die in einem früheren Monat gedruckt sein muss, `blatt` die Zeitung, in die sie gehört. */
 export interface Anzeigenwerte { rubrik: Rubrik; /** Firma, Ware und Ort */ von?: string; text: string; wann?: Moment; nach?: string; blatt?: Blatt }
 
-const UNGEFAEHR = 'Die Ungefähr, Versicherung, Bremen', BEINAHE = 'Beinahe, Kaffee-Ersatz, Hamburg', NEIDWEISS = 'Neidweiß, Waschpulver, Hannover', HUSCHHUSCH = 'Haus Huschhusch, Fertighäuser, Nürnberg', KNATTER = 'Knatter, Kleinwagen, Bonn';
+const UNGEFAEHR = 'Die Ungefähr, Versicherung, Bremen', BEINAHE = 'Beinahe, Kaffee-Ersatz, Hamburg', NEIDWEISS = 'Neidweiß, Waschpulver, Hannover', HUSCHHUSCH = 'Haus Huschhusch, Fertighäuser, Nürnberg', SCHNAUF = 'Schnauf, Kleinwagen, Bonn';
 
 /** Reine Verzierung: Jede kommt einmal je Partie und höchstens eine je Ausgabe. Alle Firmen und Vereine sind erfunden. */
 export const ANZEIGEN = {
@@ -28,9 +28,9 @@ export const ANZEIGEN = {
   huschhusch2: { rubrik: 'firma', von: HUSCHHUSCH, text: 'Huschhusch verklagt ein altes Haus. Es steht noch.' },
   huschhusch3: { rubrik: 'firma', von: HUSCHHUSCH, text: 'Jetzt auch Hühnerställe. Die Hühner prüfen das Angebot.', wann: { lage: 'hoefe' }, nach: 'huschhusch1' },
   huschhusch4: { rubrik: 'firma', von: HUSCHHUSCH, text: 'Huschhusch gründet eine Firma für Reparaturen. Sie ist jetzt größer als Huschhusch.' },
-  knatter1: { rubrik: 'firma', von: KNATTER, text: 'Der Zwerg. Vier Sitzplätze. Nacheinander.' },
-  knatter2: { rubrik: 'firma', von: KNATTER, text: 'Das Lenkrad gibt es schon. Der Wagen wird nachgereicht.' },
-  knatter3: { rubrik: 'firma', von: KNATTER, text: 'Der Zwerg mit Pedalen. Verbraucht nichts außer dem Fahrer.', wann: { teuer: 'oel' } },
+  knatter1: { rubrik: 'firma', von: SCHNAUF, text: 'Der Stöpsel. Vier Sitzplätze. Nacheinander.' },
+  knatter2: { rubrik: 'firma', von: SCHNAUF, text: 'Das Lenkrad gibt es schon. Der Wagen wird nachgereicht.' },
+  knatter3: { rubrik: 'firma', von: SCHNAUF, text: 'Der Stöpsel mit Pedalen. Verbraucht nichts außer dem Fahrer.', wann: { teuer: 'oel' } },
   funkstill: { rubrik: 'firma', von: 'Funkstill, Radios, Köln', text: 'So klar, als stünde das Orchester im Zimmer und wollte Geld.' },
   gernweh: { rubrik: 'firma', von: 'Gernweh, Reisen', text: 'Eine Woche Nordsee! Ebbe im Preis enthalten. Flut gegen Aufschlag.' },
 

@@ -8,7 +8,7 @@ export interface Radiowerte { sendung: Sendung; text: string; wann?: Moment }
 /** `name` steht über der Zeile, wenn sie sich nicht selbst vorstellt. `alle`: So viele Monate liegen mindestens zwischen zwei Folgen. `folge`: So weit war die Sendung im Januar 1950. */
 export interface Sendungswerte { name?: string; alle?: number; folge?: number }
 export const SENDUNGEN: Record<Sendung, Sendungswerte> = {
-  petersil: { folge: 1 }, rat: {}, kommastell: {}, kreis: { name: 'Im Kreis gedacht', alle: 2 }, hollerstett: { folge: 190 }, munter: { name: 'Munter um fünf, mit Alfons Zwirn' }, wetter: {},
+  petersil: { folge: 1 }, rat: {}, kommastell: {}, kreis: { name: 'Die runde Viertelstunde', alle: 2 }, hollerstett: { folge: 190 }, munter: { name: 'Munter um fünf, mit Alfons Zwirn' }, wetter: {},
 };
 
 const wer = (verein: Vereinsart): Moment => ({ verein });

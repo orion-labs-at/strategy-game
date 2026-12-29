@@ -9,7 +9,7 @@ export const TAFELN = {
   Hannover: 'Hier geht jemand ans Telefon. Niemand weiß, warum.',
   Essen: 'Messstelle für Lärm, Unterausschuss Posaune. Das zweite Messgerät hat gekündigt.',
   Köln: 'Ein Bauzaun, eingeweiht von drei Ministern. Dahinter ist nichts.',
-  Bonn: 'Ausstellungsraum Knatter. Zu sehen ist ein Lenkrad. Bitte nicht hupen.',
+  Bonn: 'Ausstellungsraum Schnauf. Zu sehen ist ein Lenkrad. Bitte nicht hupen.',
   Frankfurt: 'Statistisches Amt, Abteilung Runde Zahlen. Macht aus 49,6 ungefähr die Hälfte. Bei Wahlen darf es nicht mitzählen.',
   Stuttgart: 'Zwei Herren stehen vor einer offenen Tür. Jeder lässt dem anderen den Vortritt, seit 1948.',
   Nürnberg: 'Vermessungsamt für Gemüse. Gegründet nach dem Vorfall mit den 61 Zentimetern.',
