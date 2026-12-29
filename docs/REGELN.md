@@ -295,15 +295,18 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 649 Tests in 31 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 694 Tests in 32 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
 
-| Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
-|---|---|---|---|
-| Nichts tun | 0 von 16, davon 3 schon vorher gestürzt | 19,6 % | 16,9 bis 22,6 % |
-| Der Beraterin folgen, Entscheidungen gemischt | 16 von 16 | 59,2 % | 55,3 bis 63,6 % |
-| Der Beraterin folgen, gute Entscheidungen | 16 von 16 | 66,1 % | 58,2 bis 69,9 % |
-| Der Beraterin folgen, schlechte Entscheidungen | 11 von 16 | 52,5 % | 41,7 bis 58,1 % |
-| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 1 von 16 | 47,5 % | 42,8 bis 52,0 % |
+| Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
+|---|---|---|---|---|
+| Nichts tun | 0 von 32, davon 7 schon vorher gestürzt | 19,4 % | 16,8 bis 23,4 % | 19,5 %, 0 Siege |
+| Der Beraterin folgen, Entscheidungen gemischt | 32 von 32 | 57,7 % | 50,7 bis 68,0 % | 59,4 %, 32 Siege |
+| Der Beraterin folgen, gute Entscheidungen | 32 von 32 | 63,4 % | 54,7 bis 70,3 % | 65,7 %, 32 Siege |
+| Der Beraterin folgen, schlechte Entscheidungen | 18 von 32 | 50,3 % | 40,6 bis 57,4 % | 52,6 %, 24 Siege |
+| Der Beraterin folgen, aber nie einen Bezirk besuchen | 16 von 32 | 50,6 % | 44,2 bis 61,5 % | 54,4 %, 29 Siege |
+| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 32, davon 1 schon vorher gestürzt | 44,4 % | 39,1 bis 49,6 % | 46,2 %, 2 Siege |
+
+Beim Folgen mit gemischten Entscheidungen tritt Schürkamp 9 Mal an, Stüven 12 Mal und Weidacher 11 Mal. Am Wahltag kosten die Vorwürfe dann im Mittel 1,2 Punkte und die Reden 0,8. Wer nie hinfährt, verliert allein durch die Reden 2,4.
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
