@@ -472,7 +472,7 @@ Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etap
 | Etappe | Was dazukommt |
 |---|---|
 | V1 | Schreibtisch im Stil der fünfziger Jahre, politisch gefärbte Titelseiten |
-| 4 | erster Ton: Fernschreiber, Stempel, Sirenen, Musik nach Lage |
+| 4 | Sirenen bei Angriffen und dramatische Musik im Krieg. Fernschreiber, Stempel, Stadtgeräusche und Musik nach Lage sind schon gebaut |
 | 6 | Büro als volles Hauptmenü, klingelndes Telefon (6a), Wochenschau (6b) |
 | 7 | Fernseher auf dem Schreibtisch und Fernsehnachrichten, sobald das Fernsehnetz steht |
 | 9 | Farben, Menüs und Musik je Jahrzehnt, Radio im Büro mit Musik und Nachrichten aus deinem Land |
@@ -969,7 +969,7 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 ko
 | 4.10 | Kriegsgrund, Urteil und Frieden | man vor der Kriegserklärung sieht, wer wahrscheinlich eingreift, jeder andere Staat sein Urteil mit Gründen zeigt, ein Krieg nur mit einem Vertrag endet, den man selbst annimmt, und die Truppen danach sichtbar nach Hause ziehen |
 | 4.11 | Bots im Krieg | im Testlauf über 480 Monate jeder Angriff eines Bots einen Grund, eine sichtbare Mobilmachung und einen vorbereiteten Plan hat und kein Krieg endlos läuft |
 | 4.12 | Fall der Hauptstadt und Besatzung | der Verlierer nach dem Verlust der Hauptstadt um Frieden bittet und mindestens eine Region behält, und besetztes Gebiet je nach Verwaltung und Behandlung verschieden viel Widerstand leistet |
-| 4.13 | Erster Ton | man einen Angriff und eine Depesche hört, bevor man sie sieht, Musik und Stadtgeräusche der Lage folgen und alles abschaltbar ist |
+| 4.13 | Erster Ton | man einen Angriff und eine Depesche hört, bevor man sie sieht, Musik und Stadtgeräusche der Lage folgen und alles abschaltbar ist. Vorgezogen und gebaut: alles bis auf Angriffe und Kriegsmusik |
 | 4.14 | Bedienung für Befehle | ein Rechtsklick die passenden Befehle zeigt, ein Rahmen mehrere Armeen auswählt, sich in der Pause eine Reihe von Befehlen planen und ein noch nicht begonnener Bauauftrag kostenlos zurücknehmen lässt, Kontrolle und Nachschub als Kartenebene und Kontrolle und Sicherheit im Ampel-Balken stehen und die Schriftgröße wählbar ist |
 | 4.15 | Ziele, Pläne und Gedächtnis der Bots | jeder Bot ein Ziel über Jahre und einen Plan aus mehreren Schritten hat, Charakter und die Erinnerung an Hilfe und Verrat seine Wahl messbar verschieben, er nach einem gescheiterten Schritt einen anderen Weg sucht und eine Entwickleransicht zeigt, welche Möglichkeiten er abgewogen hat |
 | 4.16 | Lange Schlachten um Hauptstädte | eine Hauptstadt in mehreren Gefechten über Monate umkämpft ist, jedes nur einen Abschnitt entscheidet, dazwischen Nachschub und Ablösung auf der großen Karte weiterlaufen und Schäden bis zum Wiederaufbau sichtbar bleiben |

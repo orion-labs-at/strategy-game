@@ -101,6 +101,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       e.preventDefault();
     } else if (e.key === 'h' || e.key === 'H') leitstand.zurHauptstadt();
     else if (e.key === 'm' || e.key === 'M') leitstand.schalteKarte();
+    else if (e.key === 'l' || e.key === 'L') leitstand.ton.schalte();
     else if (e.key === 'p' || e.key === 'P') leitstand.schalteStaat();
     else if (e.key === 'k' || e.key === 'K') leitstand.schalteReiter('karte');
     else if (e.key === 't' || e.key === 'T') leitstand.schalteHandel();

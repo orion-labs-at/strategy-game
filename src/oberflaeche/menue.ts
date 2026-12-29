@@ -1,4 +1,5 @@
 import { GRAFIKWAHL, type Grafikwahl } from '../ansicht/grafikstufen';
+import type { Lautstaerke } from '../klang/stufen';
 import { echte, el, setze } from './dom';
 import type { Einstellungen } from './einstellungen';
 import { eintrag, freierEigener, hebeAuf, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Platz } from './speicher';
@@ -20,6 +21,7 @@ const STEUERUNG: [string, string, ('land' | 'europa')?][] = [
   ['V', 'Stimmungskarte', 'land'],
   ['M', 'Lagekarte'],
   ['K', 'Weltkarte und Regionen', 'europa'],
+  ['L', 'Ton aus und an'],
   ['Leertaste', 'Pause'],
   ['1, 2, 3', 'Geschwindigkeit'],
   ['Umschalttaste beim Bauen', 'Mehrere hintereinander'],
@@ -135,14 +137,16 @@ export class Menue {
     const { leitstand } = this, e = leitstand.einstellungen;
     const wahl = <K extends keyof Einstellungen>(name: string, text: string | Node, k: K, werte: [Einstellungen[K], string][]) => el('div', { class: 'schalter' },
       el('div', {}, el('strong', { id: `e-${k}` }, name), el('p', { class: 'klein' }, text)),
-      el('div', { class: 'reihe', role: 'group', 'aria-labelledby': `e-${k}` }, ...werte.map(([w, n]) => el('button', { class: 'taste', 'data-merk': `${k}-${w}`, 'aria-pressed': String(e[k] === w), onclick: () => { leitstand.stelleEin({ [k]: w }); this.male(); this.dialog.querySelector<HTMLElement>(`[data-merk="${k}-${w}"]`)?.focus(); } }, n))));
+      el('div', { class: 'reihe', role: 'group', 'aria-labelledby': `e-${k}` }, ...werte.map(([w, n]) => el('button', { class: 'taste', 'data-merk': `${k}-${w}`, 'aria-pressed': String(e[k] === w), onclick: () => { leitstand.stelleEin({ [k]: w, ...(k === 'musik' || k === 'geraeusche') && w ? { stumm: false } : {} }); this.male(); this.dialog.querySelector<HTMLElement>(`[data-merk="${k}-${w}"]`)?.focus(); } }, n))));
     this.aktualisiere();
-    const anAus: [boolean, string][] = [[true, 'An'], [false, 'Aus']];
+    const anAus: [boolean, string][] = [[true, 'An'], [false, 'Aus']], LAUT: [Lautstaerke, string][] = [[0, 'Aus'], [1, 'Leise'], [2, 'Mittel'], [3, 'Laut']];
     return [
       this.kopf('Einstellungen'),
       wahl('Tag und Nacht', 'Aus heißt: Es bleibt immer hell.', 'tagnacht', anAus),
       wahl('Schriftgröße', 'Gilt für alle Texte und Zahlen.', 'schrift', [[1, 'Normal'], [2, 'Größer'], [3, 'Groß']]),
       wahl('Grafik', this.grafiktext, 'grafik', GRAFIKWAHL.map(w => [w, GRAFIK[w]])),
+      wahl('Musik', e.stumm ? 'Der Ton ist mit L ausgeschaltet.' : 'Sie folgt der Lage im Land.', 'musik', LAUT),
+      wahl('Geräusche', 'Jedes hat auch ein Zeichen auf dem Bildschirm.', 'geraeusche', LAUT),
       wahl('Staatssekretärin', 'Sie führt dich ein und rät dir danach.', 'berater', anAus),
       this.anlass === 'pause' && leitstand.imLand ? el('button', { class: 'verweis', onclick: () => { leitstand.stelleEin({ berater: true }); leitstand.berater.vonVorn(); this.male(); this.hinweis.textContent = 'Die Einführung beginnt noch einmal von vorn.'; } }, 'Einführung noch einmal zeigen') : null,
       this.hinweis,

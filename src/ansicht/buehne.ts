@@ -69,6 +69,8 @@ export class Buehne {
   private schnaps!: Schnapsbilder;
   /** Tageszeit, für Bilder auch von außen stellbar */
   readonly tag = new Tageslauf();
+  /** Wie dunkel es gerade ist, 0 bis 1 */
+  nacht = 0;
   private readonly ruhig = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   /** Weiche Lichtkreise am Boden um helle Häuser, nur nachts */
   private inseln: InstancedMesh | null = null;
@@ -162,6 +164,7 @@ export class Buehne {
     this.boden.zeit(a.uhr, winter * 0.85, herbst * 0.8);
     this.natur.zeit(a.uhr, herbst, winter);
     const stimmung = a.ebene === 'stimmung', tag = this.tag.weiter(a.sekunden, a.spielsekunden > 0, a.tagnacht !== false && !this.ruhig?.matches && !stimmung);
+    this.nacht = tag.nacht;
     this.faerbe(tag, winter, herbst);
     this.boden.zeigeStimmung(stimmung, lage.staat.bezirke, this.ruhig?.matches ? 1 : a.sekunden);
     this.bauten.licht.uGross.value = 1 + 0.75 * Math.max(0, this.kamera.weite - 0.4);

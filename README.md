@@ -27,6 +27,7 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große K
 | H | Zur Hauptstadt |
 | R | Nächste Ruine zeigen (Westdeutschland) |
 | P | Büro: Gesetze, Steuern, Volk, Presse, Schnapsideen |
+| L | Ton aus und an |
 | T | Handel |
 | V | Stimmungskarte (Westdeutschland) |
 | M | Flache Lagekarte |
@@ -53,11 +54,12 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 - **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
 - **Wahl:** Wahlkampf mit Umfragen und Besuchen, ein Wahlabend mit Gründen, und nach einer Niederlage auf Wunsch weiter ohne Wahlen
 - **Hilfe:** Einführung, Beraterin, Ampeln mit „Warum?“ und eine Zeitleiste für die nächsten zwölf Monate
+- **Ton:** Swing und Jazz im Stil der fünfziger Jahre, der ruhig, angespannt oder ernst wird, je nachdem, wie es dem Land geht. Dazu Hammer, Stempel, Fernschreiber und die Umgebung. Musik und Geräusche lassen sich getrennt einstellen, L schaltet stumm
 - **Testlauf Europa:** die ältere Partie mit acht Ländern, sieben davon spielt der Computer. Mit Regionen, Verträgen und Rangliste, aber ohne den Feinschliff der Hauptpartie
 
 ## Was noch fehlt
 
-Militär und Krieg, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Minister, Geheimdienst, Forschung und Ton. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
+Militär und Krieg, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Minister, Geheimdienst und Forschung. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ## Dokumente
 
