@@ -25,7 +25,7 @@ import type { Aktion, Ergebnis, Partie, Profil, Staat } from './typen';
 import { monatswechsel, neuesBuch } from './volk';
 import { ZIELREGEL } from '../werte/ziele';
 
-export const VERSION = 4;
+export const VERSION = 5;
 
 /** Unverändertes Profil eines Staates, wie es in der Weltliste steht */
 export function profilVon(land: Offen): Profil {
@@ -39,7 +39,7 @@ export function profilProblem(x: Profil): string | null {
   if (!x.name.trim()) return 'Dein Staat braucht einen Namen.';
   if (x.name.trim().length > 18) return 'Der Name ist zu lang. Höchstens 18 Zeichen.';
   if (OFFEN.some(l => l !== x.land && landwerte(l).name.toLowerCase() === x.name.trim().toLowerCase())) return 'So heißt schon ein anderer Staat.';
-  if (!MUSTER[x.flagge.muster] || !ZEICHEN[x.flagge.zeichen] || x.flagge.farben.length !== 3 || [x.farbe, ...x.flagge.farben].some(f => !/^#[0-9a-f]{6}$/i.test(f))) return 'Diese Flagge ist ungültig.';
+  if (!MUSTER[x.flagge.muster] || !ZEICHEN[x.flagge.zeichen] || x.flagge.farben.length !== 3 || [x.farbe, ...x.flagge.farben, ...(x.flagge.ton === undefined ? [] : [x.flagge.ton])].some(f => !/^#[0-9a-f]{6}$/i.test(f))) return 'Diese Flagge ist ungültig.';
   const stufen = STAERKENLISTE.map(k => x.staerken[k]);
   if (stufen.some(n => !Number.isInteger(n) || n < 0 || n > STAERKEREGEL.hoechstens)) return 'Diese Stärken sind ungültig.';
   const summe = stufen.reduce((a, b) => a + b, 0);
@@ -54,7 +54,7 @@ function neuerStaat(nr: number, sitz: number, profil: Profil): Staat {
   };
 }
 
-export function neuePartie(startwert: number, profil: Profil = profilVon('falkenmark')): Partie {
+export function neuePartie(startwert: number, profil: Profil = profilVon('westdeutschland')): Partie {
   const nullen = () => new Array<number>(FELDER).fill(0);
   const wert = startwert | 0;
   const p: Partie = {

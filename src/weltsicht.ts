@@ -15,7 +15,8 @@ import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE } from './werte/politik
 import { LANDSCHAFTEN, PROJEKTE, PROJEKTREGEL, STROM, STUFEN, VERKEHR, type Projekt } from './werte/regionen';
 import { SPIELER } from './werte/staaten';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
-import { FLUESSE, GROESSEN, KONTINENTE, landwerte, OFFEN, REGIONEN, STAERKEN, STAERKENLISTE, STAERKEREGEL, WELTFORM, type Flagge, type Landschaft, type Offen, type Staerke } from './werte/welt';
+import { EUROPA } from './werte/europa';
+import { GROESSEN, landwerte, MEERE, OFFEN, REGIONEN, STAERKEN, STAERKENLISTE, STAERKEREGEL, type Flagge, type Landschaft, type Offen, type Staerke } from './werte/welt';
 import { ZIELE } from './werte/ziele';
 
 export interface Punkt { x: number; y: number }
@@ -34,19 +35,21 @@ export interface Weltkarte {
   zellen: Int16Array;
   regionen: { name: string; x: number; y: number; land: string; art: Landschaft; landschaft: string; kohle: boolean; fluss: boolean; kueste: boolean; hauptstadt: boolean; nachbarn: number[] }[];
   laender: Record<string, { name: string; farbe: string; flagge: Flagge; fuehrung: string; ziel: string; offen: boolean }>;
-  kontinente: { name: string; x: number; y: number }[];
-  fluesse: Punkt[][];
+  meere: { name: string; x: number; y: number }[];
+  /** Echte Flussläufe. `stark` sind die großen Ströme. */
+  fluesse: { name: string; stark: boolean; punkte: Punkt[] }[];
 }
+const STROEME = new Set(['Rhein', 'Donau', 'Wolga', 'Dnjepr', 'Don', 'Weichsel', 'Elbe', 'Rhône', 'Dwina', 'Petschora', 'Kama']);
 let karte: Weltkarte | null = null;
 export function weltkarte(): Weltkarte {
   if (karte) return karte;
-  const { breite, hoehe, zellen, kueste, nachbarn } = weltform(), ort = (n: string) => REGIONEN.find(r => r.name === n)!;
+  const { breite, hoehe, zellen, kueste, nachbarn } = weltform();
   return karte = {
-    breite, hoehe, zellen, feinheit: WELTFORM.feinheit,
+    breite, hoehe, zellen, feinheit: EUROPA.feinheit,
     regionen: REGIONEN.map((r, i) => ({ ...r, landschaft: LANDSCHAFTEN[r.art].name, kueste: kueste[i], hauptstadt: istHauptstadt(i), nachbarn: nachbarn[i] })),
     laender: Object.fromEntries([...new Set(REGIONEN.map(r => r.land))].map(l => { const { name, farbe, flagge, fuehrung, ziel, staerken } = landwerte(l); return [l, { name, farbe, flagge, fuehrung, ziel, offen: !!staerken }]; })),
-    kontinente: Object.values(KONTINENTE).map(k => ({ ...k })),
-    fluesse: FLUESSE.map(f => f.map(n => ({ x: ort(n).x, y: ort(n).y }))),
+    meere: MEERE,
+    fluesse: EUROPA.fluesse.map(([name, p]) => ({ name, stark: STROEME.has(name), punkte: p.flatMap((x, i) => i % 2 ? [] : [{ x, y: p[i + 1] }]) })),
   };
 }
 
@@ -400,10 +403,10 @@ export function beratung(p: Partie, liste: readonly Vorschlag[]): Beratung[] {
 
 /* ---------- Staatseditor ---------- */
 
-export interface Staatswahl { land: Offen; groesse: string; rat: string; beschreibung: string; kontinent: string; regionen: number; profil: Profil }
+export interface Staatswahl { land: Offen; groesse: string; rat: string; beschreibung: string; lage: string; regionen: number; profil: Profil }
 export const staatsauswahl = (): Staatswahl[] => OFFEN.map(land => {
-  const w = landwerte(land), k = KONTINENTE[w.kontinent].name;
-  return { land, groesse: GROESSEN[w.groesse].name, rat: GROESSEN[w.groesse].rat, beschreibung: w.ziel, kontinent: k[0] + k.slice(1).toLowerCase(), regionen: REGIONEN.filter(r => r.land === land).length, profil: profilVon(land) };
+  const w = landwerte(land);
+  return { land, groesse: GROESSEN[w.groesse].name, rat: GROESSEN[w.groesse].rat, beschreibung: w.ziel, lage: w.lage, regionen: REGIONEN.filter(r => r.land === land).length, profil: profilVon(land) };
 });
 
 /** Was eine Stärke auf dieser Stufe bewirkt */

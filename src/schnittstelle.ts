@@ -277,7 +277,7 @@ export interface Spiel {
 /** Längere Bildpausen (Tab im Hintergrund) werden nicht nachgeholt. */
 const HOECHSTENS_SEKUNDEN = 0.25;
 
-export function neuesSpiel(startwert: number, profil: Profil = profilVon('falkenmark')): Spiel {
+export function neuesSpiel(startwert: number, profil: Profil = profilVon('westdeutschland')): Spiel {
   let p: Partie = neuePartie(startwert, profil);
   let pause = false;
   let tempo: Tempo = 1;

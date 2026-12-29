@@ -72,9 +72,17 @@ describe('Handel', () => {
   });
 
   it('schlägt im Dossier nur Verträge vor, die der andere annimmt', () => {
-    const s = monate(neuesSpiel(7), 14, folge), ideen = s.welt().staaten.flatMap(x => s.dossier(x.nr).ideen);
-    expect(ideen.length).toBeGreaterThan(0);
-    for (const i of ideen) expect(s.pruefeVertrag(i).ja).toBe(true);
+    const s = neuesSpiel(7), ideenVon = () => s.welt().staaten.flatMap(x => s.dossier(x.nr).ideen);
+    let mitIdeen = 0;
+    for (let m = 0; m < 24; m++) {
+      monate(s, 1, folge);
+      const jetzt = ideenVon();
+      for (const i of jetzt) expect(s.pruefeVertrag(i).ja).toBe(true);
+      if (jetzt.length) mitIdeen++;
+    }
+    expect(mitIdeen).toBeGreaterThan(6);
+    for (let m = 0; m < 12 && !ideenVon().length; m++) monate(s, 1, folge);
+    const ideen = ideenVon();
     expect(s.befehl({ art: 'vertrag', ...ideen[0] })).toEqual({ ok: true });
     expect(s.handel().vertraege.some(v => v.partner === ideen[0].mit && v.ware === ideen[0].ware)).toBe(true);
   });

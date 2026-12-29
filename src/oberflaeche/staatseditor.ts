@@ -23,12 +23,12 @@ export class Staatseditor {
   private male(): void {
     const w = this.auswahl.find(a => a.land === this.profil.land)!, { flagge, staerken } = this.profil, fokus = (document.activeElement as HTMLElement | null)?.dataset?.merk;
     const text = (name: string, feld: 'name' | 'fuehrung', laenge: number) => el('label', {}, name, el('input', { type: 'text', maxlength: laenge, value: this.profil[feld], autocomplete: 'off', oninput: (e: InputEvent) => { this.profil[feld] = (e.target as HTMLInputElement).value; this.geaendert(); } }));
-    const tausche = (n: Partial<Profil['flagge']>) => { Object.assign(flagge, n); this.profil.farbe = this.leitfarbe(); this.male(); };
+    const tausche = (n: Partial<Profil['flagge']>) => { delete flagge.ton; Object.assign(flagge, n); this.profil.farbe = this.leitfarbe(); this.male(); };
     this.kasten.replaceChildren(
       el('div', { class: 'laenderwahl', role: 'group', 'aria-label': 'Land' }, ...this.auswahl.map(a => el('button', { type: 'button', class: 'land', 'aria-pressed': String(a.land === w.land), 'data-merk': `l-${a.land}`, onclick: () => this.nimm(a.land) },
         flaggenbild(a.land === w.land ? flagge : a.profil.flagge, 52), el('strong', {}, a.profil.name), el('span', {}, a.groesse)))),
       el('div', { class: 'landblatt' },
-        el('div', { class: 'landkopf' }, flaggenbild(flagge, 132), el('div', {}, el('h2', {}, this.profil.name || 'Ohne Namen'), el('p', { class: 'leise' }, `${w.kontinent}, ${w.regionen} Regionen. ${w.rat}.`), el('p', {}, w.beschreibung))),
+        el('div', { class: 'landkopf' }, flaggenbild(flagge, 132), el('div', {}, el('h2', {}, this.profil.name || 'Ohne Namen'), el('p', { class: 'leise' }, `${w.lage}, ${w.regionen} Regionen. ${w.rat}.`), el('p', {}, w.beschreibung))),
         ...echte(this.eigen ? [
           el('div', { class: 'felder' }, text('Name des Staates', 'name', 18), text('Wer regiert', 'fuehrung', 32)),
           el('div', { class: 'felder' },

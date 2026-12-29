@@ -1,6 +1,6 @@
 # Eiserne Jahre
 
-Ein Aufbau- und Strategiespiel für den Browser am PC. Du führst einen erfundenen Staat von 1950 bis 1990.
+Ein Aufbau- und Strategiespiel für den Browser am PC. Du führst ab 1950 ein Land in Europa. Länder und Grenzen sind echt, Politiker und Parteien erfunden.
 
 **Stand: Etappe 1 bis 3 sind spielbar.** Du wählst eines von acht Ländern oder gibst ihm einen eigenen Namen, eine Flagge und Stärken. Du baust deine Hauptstadt in 3D auf, entwickelst Regionen auf der Weltkarte, handelst mit sieben Bot-Staaten, bringst Gesetze durchs Parlament und musst alle paar Jahre gewählt werden. Militär und große Diplomatie folgen, siehe [docs/PLAN.md](docs/PLAN.md).
 

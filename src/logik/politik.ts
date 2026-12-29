@@ -256,7 +256,7 @@ function pruefeZusagen(p: Partie, s: Staat): void {
 function waehle(p: Partie, s: Staat): void {
   const q = s.politik, m = monat(p), ergebnis = klemme(q.zustimmung + (zufall(p) - 0.5) * 3, 1, 99), text = ergebnis.toFixed(1).replace('.', ',');
   q.wahl = m + WAHL.alle;
-  // Sitze: Der Volksbund folgt der Zustimmung, der Rest verteilt sich nach Größe und Unmut der Wähler.
+  // Sitze: Der Aufbaubund folgt der Zustimmung, der Rest verteilt sich nach Größe und Unmut der Wähler.
   const eigen = Math.round(klemme(35 + (ergebnis - 52) * 0.9, 12, 60)), andere = PARTEILISTE.filter(x => x !== 'volksbund');
   const gewicht = je(andere, x => PARTEIEN[x].sitze * klemme(1.6 - q.stimmung[PARTEIEN[x].gruppe as Gruppe] / 85, 0.5, 1.6)), summe = andere.reduce((n, x) => n + gewicht[x as keyof typeof gewicht], 0);
   let rest = 100 - eigen;
@@ -264,8 +264,8 @@ function waehle(p: Partie, s: Staat): void {
   andere.forEach((x, i) => { const n = i === andere.length - 1 ? rest : Math.round((100 - eigen) * gewicht[x as keyof typeof gewicht] / summe); q.sitze[x] = n; rest -= n; });
   if (ergebnis >= WAHL.noetig) {
     stoss(q, 3);
-    melde(p, s.nr, `Wahl gewonnen mit ${text} %. Der Volksbund hat jetzt ${eigen} Sitze.`, 'gut');
-    drucke(p, s, 'Wahl gewonnen', { rundfunk: `Klares Zeichen: ${text} % für die Regierung`, tagblatt: `Regierung bestätigt, Volksbund mit ${eigen} Sitzen`, rufer: ergebnis < 53 ? 'Zitterpartie bis zuletzt!' : 'Triumph an der Urne!', boerse: 'Händler erwarten ruhige Jahre' });
+    melde(p, s.nr, `Wahl gewonnen mit ${text} %. Der Aufbaubund hat jetzt ${eigen} Sitze.`, 'gut');
+    drucke(p, s, 'Wahl gewonnen', { rundfunk: `Klares Zeichen: ${text} % für die Regierung`, tagblatt: `Regierung bestätigt, Aufbaubund mit ${eigen} Sitzen`, rufer: ergebnis < 53 ? 'Zitterpartie bis zuletzt!' : 'Triumph an der Urne!', boerse: 'Händler erwarten ruhige Jahre' });
   } else verliere(p, s, 'abgewaehlt', `Nur ${text} % haben für dich gestimmt. Nötig waren ${WAHL.noetig} %.`);
 }
 

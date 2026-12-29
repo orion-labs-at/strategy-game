@@ -60,7 +60,7 @@ Noch nicht da: Stromhandel mit Nachbarn, Staatsform, Zensurfolgen und Skandale (
 - **Jede Ablehnung nennt den Grund** in einem Satz, der sagt, was stattdessen geht.
 - Alle Texte im Spiel sind deutsch, geduzt, kurz und passen in die Jahre 1950 bis 1990.
 - Bezeichner deutsch und ohne Umlaute (`gebaeude`, `traeger`).
-- Staaten und Personen sind erfunden. Keine Namen, Grafiken oder Töne aus anderen Spielen. Alle Bilder entstehen im Code.
+- Länder und Grenzen sind echt (Stand 1950), Politiker und Parteien erfunden. Keine echten Personen. `src/werte/europa.ts` ist erzeugt (`werkzeug/europa.py`), nie von Hand ändern. Keine Namen, Grafiken oder Töne aus anderen Spielen. Alle Bilder entstehen im Code.
 - Keine weiteren Bibliotheken ohne Begründung. Bisher TypeScript, Vite, Vitest und three.js für die 3D-Darstellung.
 - Farbe allein trägt nie eine Aussage, dazu gehört Text oder ein Zeichen. `prefers-reduced-motion` gilt.
 - Das Repository ist öffentlich: keine persönlichen Daten.

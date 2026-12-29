@@ -170,7 +170,7 @@ function halbrund(q: PolitikAnsicht, haltungen: readonly Haltung[] | null): HTML
   const plaetze: { x: number; y: number; w: number }[] = [], reihen = [14, 17, 20, 23, 26];
   reihen.forEach((n, r) => { const radius = 78 + r * 21; for (let i = 0; i < n; i++) { const w = Math.PI * (i / (n - 1)); plaetze.push({ x: 180 - Math.cos(w) * radius, y: 176 - Math.sin(w) * radius, w }); } });
   plaetze.sort((a, b) => a.w - b.w);
-  // Von links nach rechts: Arbeiterpartei, Bürgerforum, Volksbund, Freie Wirtschaft, Nationale Front
+  // Von links nach rechts: Bund der Arbeit, Bürgerkreis, Aufbaubund, Freie Wirtschaft, Ordnungsliga
   const folge = ['arbeiterpartei', 'buergerforum', 'volksbund', 'wirtschaft', 'nationale'] as const, kreise: SVGElement[] = [];
   let k = 0;
   for (const nr of folge) {

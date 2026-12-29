@@ -35,8 +35,8 @@ export const VERKEHR = [
 ] as const;
 export const SEEVERKEHR = { fracht: 0.3, ohneHafen: { umladen: 26, menge: 6 }, mitHafen: { umladen: 8, menge: 36 }, gebirge: 2 };
 
-/** Preis je Ware, Entfernungseinheit und Kostenpunkt aus der Tabelle oben */
-export const FRACHT_JE_EINHEIT = 0.0075;
+/** Preis je Ware, Entfernungseinheit (26 km) und Kostenpunkt aus der Tabelle oben */
+export const FRACHT_JE_EINHEIT = 0.0055;
 
 /* ---------- Projekte ---------- */
 

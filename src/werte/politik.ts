@@ -9,13 +9,15 @@ export type Gruppe = keyof typeof GRUPPEN;
 export const GRUPPENLISTE = Object.keys(GRUPPEN) as Gruppe[];
 
 export const PARTEIEN = {
-  volksbund: { name: 'Volksbund', kurz: 'VB', farbe: '#2f6f9f', gruppe: null, sitze: 35 },
-  arbeiterpartei: { name: 'Arbeiterpartei', kurz: 'AP', farbe: '#b8372d', gruppe: 'arbeiter', sitze: 20 },
-  nationale: { name: 'Nationale Front', kurz: 'NF', farbe: '#6b4a2e', gruppe: 'patrioten', sitze: 18 },
+  volksbund: { name: 'Aufbaubund', kurz: 'AB', farbe: '#2f6f9f', gruppe: null, sitze: 35 },
+  arbeiterpartei: { name: 'Bund der Arbeit', kurz: 'BA', farbe: '#b8372d', gruppe: 'arbeiter', sitze: 20 },
+  nationale: { name: 'Ordnungsliga', kurz: 'OL', farbe: '#6b4a2e', gruppe: 'patrioten', sitze: 18 },
   wirtschaft: { name: 'Freie Wirtschaft', kurz: 'FW', farbe: '#e0a21a', gruppe: 'unternehmer', sitze: 17 },
-  buergerforum: { name: 'Bürgerforum', kurz: 'BF', farbe: '#4f8f4a', gruppe: 'buerger', sitze: 10 },
+  buergerforum: { name: 'Bürgerkreis', kurz: 'BK', farbe: '#4f8f4a', gruppe: 'buerger', sitze: 10 },
 } as const satisfies Record<string, { name: string; kurz: string; farbe: string; gruppe: Gruppe | null; sitze: number }>;
 export type Partei = keyof typeof PARTEIEN;
+/** Wie ein Staat regiert wird. Noch bestimmt das nur die Bots auf der Karte, siehe docs/PLAN.md. */
+export type Staatsform = 'demokratie' | 'diktatur';
 export const PARTEILISTE = Object.keys(PARTEIEN) as Partei[];
 
 export interface Stufe {

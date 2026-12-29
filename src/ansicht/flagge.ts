@@ -11,6 +11,11 @@ export function zeichneFlagge(c: CanvasRenderingContext2D, f: Flagge, x: number,
   switch (f.muster) {
     case 'quer': recht(a, 0, 0, 1, 1); recht(b, 0, 0.27, 1, 0.73); recht(d, 0, 0.73, 1, 1); zeichenfarbe = kontrast(b, a, d); ort = [0.5, 0.5, 0.2]; break;
     case 'laengs': recht(a, 0, 0, 1, 1); recht(b, 0.33, 0, 0.67, 1); recht(d, 0.67, 0, 1, 1); zeichenfarbe = kontrast(b, a, d); ort = [0.5, 0.5, 0.22]; break;
+    case 'zwei': recht(a, 0, 0, 1, 0.5); recht(b, 0, 0.5, 1, 1); zeichenfarbe = kontrast(a, b, d); ort = [0.5, 0.5, 0.24]; break;
+    case 'doppelkreuz':
+      recht(a, 0, 0, 1, 1);
+      for (const [ton, s] of [[b, 0.11], [d, 0.045]] as const) { fl(ton, [0, 0], [s, 0], [1, 1 - s], [1, 1], [1 - s, 1], [0, s]); fl(ton, [1, 0], [1, s], [s, 1], [0, 1], [0, 1 - s], [1 - s, 0]); }
+      recht(b, 0.4, 0, 0.6, 1); recht(b, 0, 0.34, 1, 0.66); recht(d, 0.44, 0, 0.56, 1); recht(d, 0, 0.4, 1, 0.6); zeichenfarbe = b; ort = [0.5, 0.5, 0.2]; break;
     case 'keil': recht(a, 0, 0, 1, 0.5); recht(b, 0, 0.5, 1, 1); fl(d, [0, 0], [0.5, 0.5], [0, 1]); zeichenfarbe = kontrast(d, b, a); ort = [0.17, 0.5, 0.2]; break;
     case 'kreuz': recht(a, 0, 0, 1, 1); recht(b, 0.28, 0, 0.48, 1); recht(b, 0, 0.36, 1, 0.64); recht(d, 0.335, 0, 0.425, 1); recht(d, 0, 0.435, 1, 0.565); zeichenfarbe = b; ort = [0.74, 0.18, 0.13]; break;
     case 'schraeg': recht(a, 0, 0, 1, 1); fl(b, [0, 1], [0, 0.55], [0.62, 0], [1, 0], [1, 0.12], [0.36, 1]); fl(d, [0, 0.86], [0, 0.7], [0.78, 0], [0.92, 0]); zeichenfarbe = d; ort = [0.78, 0.68, 0.22]; break;
@@ -18,7 +23,7 @@ export function zeichneFlagge(c: CanvasRenderingContext2D, f: Flagge, x: number,
     case 'scheibe': recht(a, 0, 0, 1, 1); c.fillStyle = b; c.beginPath(); c.arc(w * 0.5, h * 0.5, h * 0.34, 0, 7); c.fill(); zeichenfarbe = d; ort = [0.5, 0.5, 0.22]; break;
     case 'rand': recht(a, 0, 0, 1, 1); recht(b, 0.11, 0.17, 0.89, 0.83); zeichenfarbe = d; ort = [0.5, 0.5, 0.23]; break;
   }
-  if (f.zeichen !== 'keins') { c.translate(ort[0] * w, ort[1] * h); c.scale(ort[2] * h, ort[2] * h); c.fillStyle = c.strokeStyle = zeichenfarbe; zeichne(c, f.zeichen); }
+  if (f.zeichen !== 'keins') { c.translate(ort[0] * w, ort[1] * h); c.scale(ort[2] * h, ort[2] * h); c.fillStyle = c.strokeStyle = f.ton ?? zeichenfarbe; zeichne(c, f.zeichen); }
   c.restore();
 }
 
@@ -51,6 +56,7 @@ function zeichne(c: CanvasRenderingContext2D, z: Zeichen): void {
       c.beginPath(); c.arc(0, 0, 0.5, 0, 7); c.fill();
       for (let i = 0; i < 12; i++) { c.save(); c.rotate(i * Math.PI / 6); zug([-0.12, -0.6], [0, -1.08], [0.12, -0.6]); c.restore(); } break;
     case 'baum': c.fillRect(-0.12, 0.3, 0.24, 0.75); for (const [x, y, r] of [[0, -0.5, 0.52], [-0.45, 0, 0.42], [0.45, 0, 0.42]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } break;
+    case 'kreuz': c.fillRect(-0.32, -1, 0.64, 2); c.fillRect(-1, -0.32, 2, 0.64); break;
     case 'tropfen': c.beginPath(); c.moveTo(0, -1.05); c.bezierCurveTo(0.35, -0.4, 0.72, 0, 0.72, 0.38); c.arc(0, 0.38, 0.72, 0, Math.PI); c.bezierCurveTo(-0.72, 0, -0.35, -0.4, 0, -1.05); c.fill(); break;
     case 'keins': break;
   }
