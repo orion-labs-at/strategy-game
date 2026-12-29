@@ -635,7 +635,7 @@ Das erste Ereignis ist das Wiederaufbauprogramm, frühestens in Monat 3. Es hat 
 | Europäisches Wiederaufbauprogramm | Frederik Lorentzen, Gesandter | ab Monat 3, einmal | Trümmer 10, Wohnungsnot 10, leere Kasse 15 |
 | Die Bergleute fordern mehr Lohn | Kurt Matuschek | ab Monat 5 | Zechen 12, hohe Lohnsteuer 14, teures Brot 8, Ärger der Arbeiter 16 |
 | Ein Zug auf dem Abstellgleis | Wilhelmine Kessenich | ab Monat 5 | Wohnungsnot 9, Trümmer 4 |
-| Ein Winter ohne Kohle | Hugo Brandhorst | November bis Februar | **knappe Kohle** 26, strenger Winter 14, wenig Strom 6 |
+| Ein Winter ohne Kohle | Hugo Haldenbrock | November bis Februar | **knappe Kohle** 26, strenger Winter 14, wenig Strom 6 |
 | Unglück unter Tage | Kurt Matuschek | ab Monat 8 | **Zechen** 7, viele Gruben 5 |
 | Die Ernte fällt aus | Therese Aumüller | Juli bis September | **trockener Sommer** 34, **Höfe** 12 |
 | Ein Bauherr will das Vorkaufsrecht | Eugen Dachtler | ab Monat 5 | **Trümmer** 12, leere Kasse 6, Werke 4 |
@@ -643,7 +643,7 @@ Das erste Ereignis ist das Wiederaufbauprogramm, frühestens in Monat 3. Es hat 
 | Eine Fabrik packt die Koffer | Eugen Dachtler | ab Monat 7 | hohe Gewinnsteuer 24, Ärger der Unternehmer 18, **Werke** 6 |
 | Das Brot wird teurer | Wilhelmine Kessenich | ab Monat 5 | teures Brot 20, **knappe Nahrung** 18, Ärger der Arbeiter 6 |
 | Geschäfte hinter dem Bahnhof | Otto Pfannkuch, Polizeirat | ab Monat 6 | **leere Läden** 14, knappe Nahrung 14, teures Brot 6 |
-| Wer sitzt im Aufsichtsrat? | Hugo Brandhorst | ab Monat 8 | **keine Mitbestimmung** 6, Werke 8, Zechen 3, Ärger der Arbeiter 8 |
+| Wer sitzt im Aufsichtsrat? | Hugo Haldenbrock | ab Monat 8 | **keine Mitbestimmung** 6, Werke 8, Zechen 3, Ärger der Arbeiter 8 |
 | „So leben wir“ | Marlene Osterkamp | ab Monat 6 | schlechte Stimmung 14, Wohnungsnot 10, Trümmer 4 |
 | Das Wasser steigt | Wilhelmine Kessenich | Februar bis April, Juli | **nasses Jahr** 34 |
 | Messe in Hannover | Eugen Dachtler | April, Mai | **Werke** 12, Handel 5, gute Stimmung 6 |
@@ -651,7 +651,7 @@ Das erste Ereignis ist das Wiederaufbauprogramm, frühestens in Monat 3. Es hat 
 | Wohnungen, aber welche? | Wilhelmine Kessenich | ab Monat 7 | **Wohnungsnot** 18, Trümmer 5 |
 | Der Käfer mit den Streifen | Therese Aumüller | Mai bis August | **Höfe** 14, trockener Sommer 8 |
 | Wer alles verlor und wer nichts | Dr. Agathe Lindholm, Ausgleichskommission | ab Monat 14, einmal | Wohnungsnot 8, volle Kasse 6, Ärger der Arbeiter 5 |
-| Licht aus um acht | Hugo Brandhorst | ab Monat 5 | **wenig Strom** 40, Werke 4 |
+| Licht aus um acht | Hugo Haldenbrock | ab Monat 5 | **wenig Strom** 40, Werke 4 |
 | Die Autobahn endet im Acker | Ludwig Hain, Straßenmeister | ab Monat 6, einmal | wenig Arbeit 8, Werke 5, volle Kasse 6, Aufbau 5 |
 | Die Maschine, die allein wäscht | Gottlieb Häberle, Mechaniker | ab Monat 7, einmal | leere Läden 6, Werke 6, gute Stimmung 6, volle Kasse 4 |
 | Ein See, wo ein Dorf steht | Therese Aumüller | ab Monat 8, einmal | wenig Strom 10, knappe Kohle 5, Höfe 4, Werke 5 |
@@ -666,7 +666,7 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 
 **Nachgeschichten:** Sieben Ereignisse kommen nur als Folge einer früheren Antwort: „Butter aus Übersee“, „Dienst nach Vorschrift“, „Noch immer in Baracken“, „Neue Fassaden, neue Mieten“, „Der Rhein klopft an die Holzbrücke“, „Die fehlenden zwölf Seiten“ und „Stille Felder“.
 
-**Sechs Figuren kommen immer wieder:** Marlene Osterkamp (Reporterin), Hugo Brandhorst (Zechendirektor), Therese Aumüller (Bäuerin), Eugen Dachtler (Bauherr und Fabrikant), Wilhelmine Kessenich (Bürgermeisterin) und Kurt Matuschek (Gewerkschafter). Sie merken sich fünf Erlebnisse mit dir und sprechen sie an. Wer Groll hegt, dessen Ereignisse reifen schneller, um 30 % je Punkt Groll. Alle Personen sind erfunden.
+**Sechs Figuren kommen immer wieder:** Marlene Osterkamp (Reporterin), Hugo Haldenbrock (Zechendirektor), Therese Aumüller (Bäuerin), Eugen Dachtler (Bauherr und Fabrikant), Wilhelmine Kessenich (Bürgermeisterin) und Kurt Matuschek (Gewerkschafter). Sie merken sich fünf Erlebnisse mit dir und sprechen sie an. Wer Groll hegt, dessen Ereignisse reifen schneller, um 30 % je Punkt Groll. Alle Personen sind erfunden.
 
 **Wetter:** Ob ein Jahr trocken oder nass ist und ob der Winter streng wird, steht mit dem Startwert fest.
 

@@ -49,7 +49,7 @@ export const VEREINE: Record<Vereinsart, Vereinswerte> = {
   },
   millionaere: {
     name: 'Bund der künftigen Millionäre', wer: 'Der Bund der künftigen Millionäre', wen: 'den Bund der künftigen Millionäre', stark: 'zuversicht', schwach: 'werke', ueblich: 3.1,
-    spruch: 'Die Zigarren kommen später. Den Saal bezahlt Zechendirektor Brandhorst. Er ist schon Millionär und nur aus Mitgefühl dabei.',
+    spruch: 'Die Zigarren kommen später. Den Saal bezahlt Zechendirektor Haldenbrock. Er ist schon Millionär und nur aus Mitgefühl dabei.',
     gruendung: 'In München gibt es jetzt den Bund der künftigen Millionäre. Keiner von ihnen ist Millionär. Gegen die Millionärssteuer kämpfen sie schon mal vor.',
   },
   gleicheteile: {
