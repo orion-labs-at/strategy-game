@@ -1,4 +1,5 @@
-import { ganzeProzent, GELAENDE, ROHSTOFF, type GebaeudeTyp, type Karte, type Uebersicht } from '../schnittstelle';
+import { ganzeProzent, GELAENDE, ROHSTOFF, STILLISTE, type GebaeudeTyp, type Karte, type Stadtstil, type Uebersicht } from '../schnittstelle';
+import { fertigerStil } from './bauten';
 import { aeussere, AUSLAND, gebieteVon, innere, MEER, schriftplaetze, zieheLinien, zieheUmriss, type Gebiete } from './grenzen';
 import type { Kamera, Punkt } from './kamera';
 import { freierPlatz, type Kasten } from './schilder';
@@ -13,6 +14,16 @@ const ZEICHEN: Partial<Record<GebaeudeTyp, string>> = {
   sitz: 'R', wohnhaus: 'W', bauernhof: 'B', holzfaeller: 'H', steinbruch: 'S', erzmine: 'E', oelfoerderung: 'Ö', stahlwerk: 'St', fabrik: 'F', kraftwerk: 'K', flusskraftwerk: 'Fk', lagerhaus: 'L', vorposten: 'V',
   stadtkern: 'R', ruine: 'x', muehle: 'M', baeckerei: 'Bä', viehhof: 'Vh', schlachthof: 'Sh', zeche: 'Z',
 };
+
+/** Entschiedene Städte haben eine eigene Form, damit sie auch ohne Farbe auffallen: Fläche, Schrift, Rand, Wort in der Legende */
+const STADTFORM: Record<Stadtstil, readonly [string, string, string, string]> = { alt: ['#b0452c', '#fff', '#f4ecd8', 'altes Stadtbild'], neu: ['#eef0ea', '#1d2422', '#1d2422', 'neues Stadtbild'] };
+/** Giebelhaus oder zwei Blöcke mit flachem Dach, Mitte im Nullpunkt, etwa 2 breit */
+function stadtform(stil: Stadtstil): Path2D {
+  const p = new Path2D(), punkte = stil === 'alt' ? [[-1, 0.95], [-1, -0.15], [0, -1.2], [1, -0.15], [1, 0.95]] : [[-1.05, 0.95], [-1.05, -1.15], [-0.05, -1.15], [-0.05, -0.55], [1.05, -0.55], [1.05, 0.95]];
+  punkte.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y));
+  p.closePath();
+  return p;
+}
 
 const SCHRIFT = 'Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif';
 
@@ -112,24 +123,27 @@ export class Lagekarte {
     c.strokeStyle = '#101918'; c.lineWidth = 0.5; c.strokeRect(-0.5, -0.5, n, n);
 
     const klein = land && !gross;
-    for (const g of lage.gebaeude) {
-      const kern = g.typ === 'sitz' || g.typ === 'stadtkern';
+    // Städte zuletzt, damit kein Betrieb ihre Form verdeckt
+    const istKern = (g: { typ: GebaeudeTyp }) => g.typ === 'sitz' || g.typ === 'stadtkern';
+    for (const g of [...lage.gebaeude.filter(g => !istKern(g)), ...lage.gebaeude.filter(istKern)]) {
+      const kern = istKern(g), stil = kern ? fertigerStil(g) : null;
       // Auf der kleinen Karte zählen nur Städte und Stellen, an denen etwas nicht läuft.
       if ((klein || stimmung) && !kern && (stimmung || g.lage.art !== 'problem' || g.bau)) continue;
+      if (stil) { this.stadt(g.x, g.y, stil, gross ? 1.05 : 1.75, g.typ === 'sitz' ? '★' : 'R'); continue; }
       const r = gross ? 0.62 : 1;
-      c.fillStyle = g.bau ? '#e6b93a' : g.lage.art === 'problem' ? '#b8372d' : g.typ === 'sitz' ? lage.staat.farbe : g.typ === 'ruine' ? '#8d8273' : '#2b2a24';
+      c.fillStyle = g.bau || (g.stil?.bau ?? null) !== null ? '#e6b93a' : g.lage.art === 'problem' ? '#b8372d' : g.typ === 'sitz' ? lage.staat.farbe : g.typ === 'ruine' ? '#8d8273' : '#2b2a24';
       c.beginPath(); c.arc(g.x, g.y, kern && (land || g.typ === 'sitz') ? r * 1.35 : r, 0, 7); c.fill();
       if (klein && kern) { c.strokeStyle = '#f4ecd8'; c.lineWidth = 0.45; c.stroke(); }
       if (gross) {
         c.save(); c.translate(g.x, g.y); c.rotate(-this.winkel); c.scale(1, 1 / this.stauch);
-        c.fillStyle = g.bau ? '#2b2a24' : '#fff'; c.font = `700 ${kern ? 1 : 0.72}px Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = g.bau || (g.stil?.bau ?? null) !== null ? '#2b2a24' : '#fff'; c.font = `700 ${kern ? 1 : 0.72}px Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(ZEICHEN[g.typ] ?? '', 0, 0.04); c.restore();
       }
     }
     if (gross) {
       c.setTransform(dichte, 0, 0, dichte, 0, 0);
       if (land) this.namen(karte, lage, w, h, stimmung);
-      this.legende(w, h, stimmung, land);
+      this.legende(w, h, stimmung, land, land && lage.gebaeude.some(g => istKern(g) && fertigerStil(g)));
       return;
     }
     const a = this.kamera.ausschnitt();
@@ -137,16 +151,28 @@ export class Lagekarte {
     c.beginPath(); a.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.closePath(); c.stroke();
   }
 
+  /** Eine Stadt mit Gesicht. Die Form steht aufrecht, auch wenn die Karte gedreht liegt. */
+  private stadt(x: number, y: number, stil: Stadtstil, r: number, zeichen: string): void {
+    const c = this.c, [flaeche, schrift, rand] = STADTFORM[stil], form = stadtform(stil);
+    c.save(); c.translate(x, y); c.rotate(-this.winkel); c.scale(r, r / this.stauch);
+    c.lineJoin = 'round'; c.strokeStyle = rand; c.lineWidth = 0.42; c.stroke(form);
+    c.fillStyle = flaeche; c.fill(form);
+    if (this.gross) { c.fillStyle = schrift; c.font = '700 1.05px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(zeichen, 0, stil === 'alt' ? 0.28 : 0.24); }
+    c.restore();
+  }
+
   /** Städte und Bezirke beschriften, in der Stimmungsebene mit Gesicht und Prozent */
   private namen(karte: Karte, lage: Uebersicht, w: number, h: number, stimmung: boolean): void {
     const c = this.c, n = karte.breite, m = this.masse(w, h, n), s = Math.sin(this.winkel), k = Math.cos(this.winkel), belegt: Kasten[] = [];
     const ort = (x: number, y: number): Punkt => { const a = x - (n - 1) / 2, b = y - (n - 1) / 2; return { x: w / 2 + (a * k - b * s) * m, y: h / 2 + (a * s + b * k) * m * this.stauch }; };
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    for (const t of karte.staedte) belegt.push({ ...ort(t.x, t.y), w: m * 1.9, h: m * 1.8 });
+    // Städte mit Gesicht sind größer gezeichnet als offene.
+    const gesicht = new Set(lage.gebaeude.filter(g => g.typ !== 'wohnhaus' && fertigerStil(g)).map(g => g.feld)), rand = (t: { feld: number }) => gesicht.has(t.feld) ? 1.4 : 1.05;
+    for (const t of karte.staedte) belegt.push({ ...ort(t.x, t.y), w: m * (rand(t) * 2 - 0.2), h: m * (rand(t) * 2 - 0.3) });
     for (const t of [...karte.staedte]) {
-      const p = ort(t.x, t.y);
+      const p = ort(t.x, t.y), r = m * rand(t);
       c.font = `700 ${t.sitz ? 16 : 15}px ${SCHRIFT}`;
-      const b = c.measureText(t.name).width + 8, q = freierPlatz(b, 19, [{ x: p.x, y: p.y - m * 1.05 - 9 }, { x: p.x, y: p.y + m * 1.05 + 10 }, { x: p.x + m + b / 2, y: p.y }, { x: p.x - m - b / 2, y: p.y }], belegt).kasten;
+      const b = c.measureText(t.name).width + 8, q = freierPlatz(b, 19, [{ x: p.x, y: p.y - r - 9 }, { x: p.x, y: p.y + r + 10 }, { x: p.x + r - m * 0.05 + b / 2, y: p.y }, { x: p.x - r + m * 0.05 - b / 2, y: p.y }], belegt).kasten;
       belegt.push(q);
       c.lineWidth = 4.5; c.strokeStyle = 'rgba(246, 239, 220, 0.94)'; c.strokeText(t.name, q.x, q.y); c.fillStyle = '#1d1e1a'; c.fillText(t.name, q.x, q.y);
     }
@@ -172,19 +198,24 @@ export class Lagekarte {
     });
   }
 
-  private legende(w: number, h: number, stimmung: boolean, land: boolean): void {
+  private legende(w: number, h: number, stimmung: boolean, land: boolean, gesichter: boolean): void {
     if (stimmung) { this.stimmungslegende(w, h); return; }
-    const c = this.c, punkte: [string, string][] = [[VORKOMMENFARBE[ROHSTOFF.kohle], 'Kohle'], [VORKOMMENFARBE[ROHSTOFF.erz], 'Erz'], [VORKOMMENFARBE[ROHSTOFF.oel], 'Öl'], ['#6b9caa', 'Fluss und Meer'], ['#a9b87c', 'Wald'], ['#b9ab93', 'Gebirge'], ['#e6b93a', 'im Bau'], ['#b8372d', 'steht still'], ...(land ? [['#8d8273', 'Trümmer']] as [string, string][] : [])];
+    const c = this.c, punkte: [string, string, Stadtstil?][] = [[VORKOMMENFARBE[ROHSTOFF.kohle], 'Kohle'], [VORKOMMENFARBE[ROHSTOFF.erz], 'Erz'], [VORKOMMENFARBE[ROHSTOFF.oel], 'Öl'], ['#6b9caa', 'Fluss und Meer'], ['#a9b87c', 'Wald'], ['#b9ab93', 'Gebirge'], ['#e6b93a', 'im Bau'], ['#b8372d', 'steht still'], ...(land ? [['#8d8273', 'Trümmer']] as [string, string][] : []), ...(gesichter ? STILLISTE.map(s => [STADTFORM[s][0], STADTFORM[s][3], s] as [string, string, Stadtstil]) : [])];
     c.font = '14px Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif';
     c.textBaseline = 'middle'; c.textAlign = 'left';
-    const breiten = punkte.map(([, t]) => c.measureText(t).width + 40);
-    let x = (w - breiten.reduce((a, b) => a + b, 0)) / 2;
-    punkte.forEach(([farbe, text], i) => {
-      c.fillStyle = farbe; c.strokeStyle = '#a9b8b0'; c.lineWidth = 1;
-      c.beginPath(); c.arc(x + 8, h - 44, 6, 0, 7); c.fill(); c.stroke();
-      c.fillStyle = '#f0ead9'; c.fillText(text, x + 20, h - 43);
-      x += breiten[i];
-    });
+    const breiten = punkte.map(([, t]) => c.measureText(t).width + 40), summe = (a: number, b: number) => a + b;
+    // Passt nicht alles in eine Zeile, kommen die hinteren Einträge in eine zweite.
+    const erste = breiten.reduce(summe, 0) < w - 16 ? punkte.length : Math.ceil(punkte.length / 2);
+    for (const [von, bis, y] of [[0, erste, erste < punkte.length ? h - 66 : h - 44], [erste, punkte.length, h - 42]]) {
+      let x = (w - breiten.slice(von, bis).reduce(summe, 0)) / 2;
+      punkte.slice(von, bis).forEach(([farbe, text, stil], i) => {
+        c.fillStyle = farbe; c.strokeStyle = '#a9b8b0'; c.lineWidth = 1;
+        if (stil) { c.save(); c.translate(x + 7, y); c.scale(7.5, 7.5); c.lineWidth = 0.14; const f = stadtform(stil); c.fill(f); c.stroke(f); c.restore(); }
+        else { c.beginPath(); c.arc(x + 8, y, 6, 0, 7); c.fill(); c.stroke(); }
+        c.fillStyle = '#f0ead9'; c.fillText(text, x + 20, y + 1);
+        x += breiten[von + i];
+      });
+    }
     c.fillStyle = '#a9b8b0'; c.textAlign = 'center'; c.fillText('Klicke auf einen Ort, um hinzuspringen. M schließt die Karte.', w / 2, h - 18);
   }
 

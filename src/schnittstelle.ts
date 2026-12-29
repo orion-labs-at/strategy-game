@@ -12,7 +12,7 @@ import {
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
-import { STADTSTILE, type Stadtstil } from './werte/innenstadt';
+import { STADTSTILE, STILLISTE, type Stadtstil } from './werte/innenstadt';
 import { KARTENBREITE } from './werte/karte';
 import {
   GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, VERSPRECHEN, VERSPRECHENLISTE, WAHL, WAHLVERSPRECHEN,
@@ -60,6 +60,7 @@ export { VERTRAG } from './werte/handel';
 export { BERATERIN } from './werte/rat';
 export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
 export type { Stadtgesicht, Stadtstil };
+export { STILLISTE };
 export { SCHNAPSORTE, type Schauplatz, type Schnapsgruppe, type Schnapsidee, type Schnapsort } from './werte/schnapsideen';
 export type { Kuriositaet } from './kuriosesicht';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';

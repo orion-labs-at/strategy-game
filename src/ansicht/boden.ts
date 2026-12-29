@@ -2,7 +2,7 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, ClampToEdgeWrapping, Color, DataTexture, Group, LinearFilter, Mesh, MeshStandardMaterial,
   NearestFilter, RedFormat, RGBAFormat, ShaderMaterial, SRGBColorSpace, UnsignedByteType, type WebGLRenderer,
 } from 'three';
-import { GELAENDE, ROHSTOFF, type GebaeudeAnsicht, type Karte, type Stadtstil, type Uebersicht } from '../schnittstelle';
+import { GELAENDE, ROHSTOFF, STILLISTE, type GebaeudeAnsicht, type Karte, type Stadtstil, type Uebersicht } from '../schnittstelle';
 import { fertigerStil } from './bauten';
 import { aeussere, AUSLAND, gebieteVon, innere, zieheLinien, zieheUmriss, type Gebiete } from './grenzen';
 import type { Punkt } from './kamera';
@@ -282,7 +282,7 @@ export class Boden {
       c.fillRect(px(g.x) - p, px(g.y) - p, 2 * p, 2 * p);
       if (g.typ === 'bauernhof' || g.typ === 'viehhof') this.maleAecker(c, karte, g, p, g.typ === 'viehhof');
     }
-    for (const stil of ['alt', 'neu'] as const) this.malePlatten(c, gebaeude.filter(g => fertigerStil(g) === stil), stil, p);
+    for (const stil of STILLISTE) this.malePlatten(c, gebaeude.filter(g => fertigerStil(g) === stil), stil, p);
 
     // Gleise liegen unter den Wegen, so sieht jede Kreuzung wie ein Bahnübergang aus.
     const schienen = new Path2D();
