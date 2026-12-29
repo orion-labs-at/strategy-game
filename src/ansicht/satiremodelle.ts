@@ -1,4 +1,4 @@
-import type { Vereinsart } from '../schnittstelle';
+import { PARTEIEN, type Kundgebung, type Vereinsart } from '../schnittstelle';
 import { auto, BETON, GLAS, HOLZ, HOLZ_DUNKEL, KUPFER, laterne, LICHT, STAHL, WEISS, zaun, type P } from './bauteile';
 import { ton } from './farben';
 import { beidseitig, fleck, klecks, schlauch, SEITLICH, type Hang } from './kuriosmodelle';
@@ -529,6 +529,58 @@ export function infostand(v: Vereinsart): Modell {
     case 'freiesamt': for (let i = 0; i < 7; i++) m.bei(0.1, o + i * 0.014, 0, i * 0.4, () => m.quader(0, 0, 0, 0.08, 0.013, 0.055, i % 3 ? '#f4ecd8' : '#b98f5a')); m.rohr(0.01, o, 0.03, 0.02, 0.02, 0.014, '#a3372a', 9).rohr(0.01, o + 0.014, 0.03, 0.007, 0.012, 0.03, HOLZ, 7); break;
     default: m.quader(0.08, o, 0, 0.012, 0.12, 0.012, HOLZ).quader(0.1, o + 0.075, 0.008, 0.12, 0.045, 0.008, '#ffd83e'); beidseitig(m, [0.16, o + 0.062, 0.0125], [0.205, o + 0.0975, 0.0125], [0.16, o + 0.133, 0.0125], '#ffd83e', '#c9a52a');
   }
+  return m;
+}
+
+/* ---------- Kundgebung ---------- */
+
+/** Hinten auf dem Feld steht das Podest, davor ist Platz. Ab `ab` weht am Mast eine Fahne, so weit reicht sie vom Mast weg. */
+export const PODEST = { tiefe: 0.26, boden: 0.085, bank: 0.075, reihen: [0.02, 0.17, 0.32], fahne: { ab: 0.5, masten: [-0.45, 0.2], weit: 0.25, hoch: 0.17 } } as const;
+
+/** Fahne in der Farbe der Liste auf hellem Tuch: Streifen, Punkte oder Rauten, groß genug, dass man sie auch ohne Farbe unterscheidet. */
+function parteifahne(m: Modell, x: number, z: number, partei: Kundgebung['partei']): void {
+  const { ab, weit, hoch } = PODEST.fahne, { farbe } = PARTEIEN[partei];
+  const feld = (ecken: readonly (readonly [number, number])[], hex: string, vor: number): void => {
+    const p = ([u, v]: readonly [number, number], s: number): P => [x + u * weit, ab + v * hoch, z + s * vor];
+    for (let i = 1; i < ecken.length - 1; i++) { m.dreieck(p(ecken[0], 1), p(ecken[i], 1), p(ecken[i + 1], 1), hex); m.dreieck(p(ecken[0], -1), p(ecken[i + 1], -1), p(ecken[i], -1), ton(hex, -0.12)); }
+  };
+  for (let i = 0; i < 8; i++) feld([[i / 8, 0], [(i + 1) / 8, 0], [(i + 1) / 8, 1], [i / 8, 1]], '#f6ecd0', 0.003);
+  if (partei === 'arbeiterpartei') for (let i = 0; i < 3; i++) { const a = 0.02 + i * 0.3; feld([[a, 0], [a + 0.16, 0], [a + 0.36, 1], [a + 0.2, 1]], farbe, 0.009); }
+  else if (partei === 'wirtschaft') for (const [u, v] of [[0.17, 0.72], [0.5, 0.72], [0.83, 0.72], [0.335, 0.27], [0.665, 0.27]]) feld(Array.from({ length: 8 }, (_, i) => [u + Math.cos(i * Math.PI / 4) * 0.12, v + Math.sin(i * Math.PI / 4) * 0.18] as const), farbe, 0.009);
+  else for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) { const u = (i + 0.5) / 3, v = (k + 0.5) / 2; feld([[u - 1 / 6, v], [u, v - 0.25], [u + 1 / 6, v], [u, v + 0.25]], farbe, 0.009); }
+}
+
+/** Sitzender Hund, Blick nach +z */
+const hund = (m: Modell, x: number, y: number, z: number, winkel: number): void => void m.bei(x, y, z, winkel, () => {
+  const fell = '#f3ece0', hell = '#ffffff', dunkel = '#3a2a20';
+  m.quader(0, 0, -0.022, 0.066, 0.052, 0.07, fell).schief(0, 0.02, 0, 0.28, 0, () => m.quader(0, 0, 0, 0.056, 0.095, 0.05, fell)).quader(0, 0.03, 0.034, 0.034, 0.062, 0.012, hell);
+  for (const s of [-1, 1]) m.quader(s * 0.017, 0, 0.04, 0.016, 0.055, 0.018, hell).quader(s * 0.036, 0.104, 0.016, 0.016, 0.054, 0.036, dunkel);
+  m.quader(0, 0.11, 0.028, 0.056, 0.05, 0.056, fell).quader(0, 0.114, 0.066, 0.03, 0.026, 0.03, hell).quader(0, 0.131, 0.082, 0.014, 0.011, 0.008, TINTE).quader(0.012, 0.045, -0.024, 0.05, 0.05, 0.042, dunkel).balken([0, 0.02, -0.05], [0.035, 0.05, -0.1], 0.018, fell);
+});
+
+/** Wer am Pult steht: Schürkamp mit Schiebermütze, Dr. Stüven mit Knoten, Weidacher mit Lodenhut. Der rechte Arm redet mit. */
+const REDNER: Record<Kundgebung['partei'], { mantel: string; hut: string }> = { arbeiterpartei: { mantel: '#d8cba6', hut: '#59636a' }, wirtschaft: { mantel: '#2c3446', hut: '#7a5535' }, hofbund: { mantel: '#5e6b44', hut: '#4c5a34' } };
+
+/** Podest mit Pult, von vorn. Ohne Fahnen in der Not. Bei leeren Bänken stehen die Bänke da und sonst wenig. */
+export function podest({ partei, schild, leer, fahnen, hund: mitHund }: Kundgebung): Modell {
+  const m = new Modell(), { farbe } = PARTEIEN[partei], { tiefe, boden, bank, reihen, fahne } = PODEST, z = -tiefe;
+  // Bretterboden auf Böcken, mit Tuch in der Farbe der Liste und einem Tritt
+  m.quader(0, -0.3, z, 0.44, 0.3 + boden - 0.014, 0.24, HOLZ_DUNKEL); for (let i = 0; i < 6; i++) m.quader(-0.19 + i * 0.076, boden - 0.014, z, 0.071, 0.014, 0.27, i % 2 ? HOLZ : ton(HOLZ, 0.14));
+  for (let i = 0; i < 7; i++) m.quader(-0.189 + i * 0.063, 0.004, z + 0.123, 0.063, boden - 0.02, 0.006, i % 2 ? '#f6ecd0' : farbe); m.quader(0.27, -0.3, z, 0.08, 0.34, 0.13, HOLZ);
+  // Pult mit Mikrofon
+  m.quader(0, boden, z + 0.07, 0.13, 0.135, 0.06, '#7a4a28').quader(0, boden + 0.03, z + 0.102, 0.085, 0.075, 0.004, farbe).schief(0, boden + 0.135, z + 0.065, 0.3, 0, () => m.quader(0, 0, 0, 0.155, 0.012, 0.085, '#5c3519').quader(0, 0.012, 0, 0.07, 0.002, 0.05, '#fdfaf0'));
+  m.balken([0.045, boden + 0.14, z + 0.07], [0.035, boden + 0.21, z + 0.045], 0.006, STAHL).klumpen(0.035, boden + 0.2, z + 0.043, 0.013, 0.03, '#2b2f33', 6);
+  if (!schild) {
+    const { mantel, hut } = REDNER[partei];
+    figur(m, () => boden, 0, z - 0.035, 0, mantel, () => {
+      m.balken([0.062, 0.235, 0], [0.13, 0.33, 0.03], 0.028, ton(mantel, -0.15)).klumpen(0.135, 0.325, 0.032, 0.017, 0.032, HAUT, 6);
+      if (partei === 'wirtschaft') m.klumpen(0, 0.33, -0.022, 0.026, 0.05, ton(hut, -0.1), 7); else if (partei === 'hofbund') m.balken([0.032, 0.32, 0], [0.05, 0.385, -0.012], 0.012, ROT);
+    }, hut, 0.98);
+  }
+  if (fahnen) for (const x of fahne.masten) { m.rohr(x, -0.3, z - 0.12, 0.011, 0.009, fahne.ab + fahne.hoch + 0.32, '#d8d2c0', 6).klumpen(x, fahne.ab + fahne.hoch + 0.012, z - 0.12, 0.015, 0.03, GOLD, 6); parteifahne(m, x + 0.006, z - 0.12, partei); }
+  if (leer && !schild) for (const v of reihen) for (const x of [-0.24, 0.24]) { m.quader(x, bank - 0.014, v, 0.38, 0.014, 0.06, ton(HOLZ, 0.12)); for (const s of [-0.15, 0.15]) m.quader(x + s, -0.3, v, 0.018, bank + 0.286, 0.05, HOLZ_DUNKEL); }
+  // Er sitzt in der ersten Reihe.
+  if (mitHund) hund(m, -0.2, bank, reihen[0], Math.PI - 0.75);
   return m;
 }
 

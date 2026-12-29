@@ -443,7 +443,7 @@ export interface Spiel {
   /** Wer vor der Wahl gegen dich antritt, was er dir vorwirft und wo er redet, oder null. `nuechtern`, wenn der Schalter „Satire“ aus ist. In der Not sind die Texte immer nüchtern. */
   gegner(nuechtern: boolean): Gegenkandidat | null;
   /** Wo gerade das Podest der Gegenseite steht, oder null. Rechnet jedes Mal neu. */
-  kundgebung(): Kundgebung | null;
+  kundgebung(nuechtern?: boolean): Kundgebung | null;
   /** Region der eigenen Hauptstadt */
   heimat(): number;
   profil(): Profil;
@@ -529,7 +529,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     vereinsregister: () => vereinsregister(p),
     satire: () => satire(p),
     gegner: nuechtern => gegner(p, nuechtern),
-    kundgebung: () => kundgebung(p),
+    kundgebung: nuechtern => kundgebung(p, nuechtern),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },
     kuriositaeten: () => geltende(p),

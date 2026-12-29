@@ -89,15 +89,15 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Szene:** `buehne` baut auf und zeichnet. `kamera`, `blick` (Mausklick trifft Feld), `licht` (Tag und Nacht), `grafikstufen` (was Einfach und Mittel weglassen, wann Automatisch heruntergeht), `relief`, `boden`, `natur`, `grenzen`
 - **Häuser:** `modell` und `bauteile` sind der Baukasten, `gebaeudemodelle` und `stadtmodelle` die Modelle, `bauten` stellt sie auf
 - **Stadtbild:** `stilmodelle` baut Innenstadt und Wohnhäuser offen, alt oder neu, dazu Baustelle und Kran. Welcher Kern zu welcher Stadt gehört, sagt nur `kernart` in `bauten`. `boden` malt Pflaster oder Platten darunter und um neue Städte breite Straßen. `stadtfoto` nimmt die beiden Bilder für die Akte und die kleinen Bilder fürs Baumenü auf
-- **Bewegung:** `leben` (Träger, Rauch, Demonstranten und Umzüge der Vereine), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
+- **Bewegung:** `leben` (Träger, Rauch, Demonstranten, Umzüge der Vereine und die Kundgebung der Gegenseite), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
 - **Easter Eggs:** `kuriosmodelle` sind die Modelle, `ansicht/kurioses` stellt sie auf die Karte und bewegt sie, `oberflaeche/kurioses` ist der Wächter: Klicks, Funde, was gerade zu lesen ist
-- **Satire auf der Karte:** `satiremodelle` sind die Modelle von Spuren, Fundstücken und Ständen, `satirebilder` legt sie in ein gemeinsames Netz. Zu finden sind sie über denselben Wächter und im selben Album wie die Easter Eggs
+- **Satire auf der Karte:** `satiremodelle` sind die Modelle von Spuren, Fundstücken, Ständen und dem Podest der Gegenseite, `satirebilder` legt sie in ein gemeinsames Netz. Zu finden sind sie über denselben Wächter und im selben Album wie die Easter Eggs
 - **Schnapsideen:** `schnapsbilder` stellt Mondrakete, Riesenzwerg und Festzelte auf, die Modelle liegen in `schnapsmodelle`. `raketenflug` ist der Start als reine Funktion der Zeit
 - **Flach:** `schilder`, `stimmungsbild`, `lagekarte`, `weltbild`, `warenbilder`, `flagge`, `farben`
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`
 - **Fenster:** `entscheidungskarte`, `titelblatt`, `ansichtskarte` (Gruß aus einer fertigen Stadt), `ende`, `wahlkarte`, `menue`, `einstellungen`, `speicher`, `marktfenster` und `handelsblatt` (Handel), `weltfenster`, `staatenblatt`, `staatseditor` (Europa)
-- **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
+- **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `wahlkampf`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
 - **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`
 
 ### `src/klang`
@@ -149,6 +149,8 @@ So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Wa
 **Vereine sind Regeln, keine Verzierung.** Sie nehmen nur vorhandene Plätze ein: Ihr Brief kommt statt eines gewöhnlichen, ihre Akte über `nachspiel`. Neue Briefe und Akten gehören ans Ende ihrer Liste, weil die Stelle in `wuerfel` eingeht. Alle Monate in `VEREINSREGEL` gelten für die erste Wahlperiode, `fahrplan` rechnet spätere um. Wer die Zahlen ändert, misst nach: Alle vier Paare und alle drei Ausgänge sollen vorkommen, und das Wahlergebnis darf sich im Mittel um höchstens einen Punkt bewegen.
 
 **Umzüge, Spuren und Fundstücke** liest `kuriosesicht.ts` aus dem Spielstand, gespeichert wird davon nichts. Ein Umzug läuft, solange die eigene Akte eines Vereins offen ist, nie in der Not, bei Streik, neben echten Demonstranten oder auf Bauplätzen. Eine Spur steht nur für den Verein, der seinen großen Tag hatte, und erst nach der Antwort. In der Not bleibt alles stehen und schweigt (`stumm`).
+
+**Das Podest der Gegenseite** steht ein bis zwei Monate vor der größten Stadt des Bezirks, erst mit Schild, dann mit Rede. `kundgebung` sucht den Platz und weicht Umzügen, Spuren und Fundstücken aus, `aufzuege` in `ansicht/leben.ts` lässt es neben echten Demonstranten und auf Bauplätzen weg. Der Leitstand fragt nur neu, wenn sich Monat, Karte oder `kuriosstand` ändern. In der Not und bei Streik fehlen Fahnen und Hund.
 
 ## Fallen
 

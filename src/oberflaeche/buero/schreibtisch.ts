@@ -1,5 +1,5 @@
 import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
-import { BERATERIN, BLAETTER, datum, ganzeProzent, zitat, type Beratung, type Entscheidung, type Vergleichszeile } from '../../schnittstelle';
+import { BERATERIN, BLAETTER, datum, fuelle, ganzeProzent, GEGNERRAHMEN, zitat, type Beratung, type Entscheidung, type Vergleichszeile } from '../../schnittstelle';
 import { bild, ganz, h, inMonaten, mitZeichen, nochMonate, pfeil } from './baustein';
 import type { Buero, Seite } from './blatt';
 import { draengendster } from './drang';
@@ -59,11 +59,11 @@ export class Schreibtisch implements Seite {
   }
 
   private kalender(): HTMLElement {
-    const { wahl, umfrage } = this.b.politik, [monat, jahr] = this.b.leitstand.lage.zeit.datum.split(' '), ende = wahl.frei;
-    return h('button', { class: `bu-ding bu-kalender${umfrage ? ' eilig' : ''}`, 'data-merk': 'kalender', onclick: () => this.b.schlageAuf('volk') },
+    const { wahl, umfrage } = this.b.politik, [monat, jahr] = this.b.leitstand.lage.zeit.datum.split(' '), ende = wahl.frei, { gegner } = this.b.leitstand;
+    return h('button', { class: `bu-ding bu-kalender${umfrage ? ' eilig' : ''}`, 'data-merk': 'kalender', onclick: () => this.b.schlageAuf(gegner ? 'wahlkampf' : 'volk') },
       h('span', { class: 'bu-jahr' }, jahr), h('strong', {}, monat),
       h('span', { class: 'bu-bis' }, ende ? 'Keine Wahlen mehr' : wahl.in <= 0 ? 'Wahltag' : h('b', {}, String(wahl.in)), !ende && wahl.in > 0 && (wahl.in === 1 ? ' Monat bis zur Wahl' : ' Monate bis zur Wahl')),
-      h('small', {}, ende ? 'Du regierst weiter' : umfrage ? 'Es ist Wahlkampf' : wahl.datum));
+      h('small', {}, ende ? 'Du regierst weiter' : gegner ? fuelle(GEGNERRAHMEN.kalender, { kurz: gegner.kurz }) : umfrage ? 'Es ist Wahlkampf' : wahl.datum));
   }
 
   private staatsziel(): HTMLElement {

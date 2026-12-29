@@ -3,7 +3,7 @@
  * Was schon gefunden ist und wie oft geklickt wurde, weiß nur die Oberfläche.
  */
 import {
-  aerger, darfScherzen, feldAuf, gebaeudeVon, haltungen, hatVerein, lage, monat, noetig, spalte, STAEDTE, streikbezirk, umfeld, umkreis, vereinsort, vorbei, zeile, type Gebaeude, type Partie, type Staat,
+  aerger, darfScherzen, feldAuf, gebaeudeVon, gegenlauf, haltungen, hatVerein, lage, monat, noetig, spalte, STAEDTE, streikbezirk, umfeld, umkreis, vereinsort, vorbei, zeile, type Gebaeude, type Partie, type Staat,
 } from './logik';
 import { satire } from './satiresicht';
 import { ereigniswerte } from './werte/ereignisse';
@@ -150,10 +150,10 @@ export function umzug(p: Partie): Umzug | null {
   return null;
 }
 
-/** Ändert sich, sobald sich ohne neuen Monat und ohne neues Haus etwas an Fundstücken, Spuren oder Umzug ändern kann. Billig genug für jede Anzeige. */
+/** Ändert sich, sobald sich ohne neuen Monat und ohne neues Haus etwas an Fundstücken, Spuren, Umzug oder Kundgebung ändern kann. Billig genug für jede Anzeige. */
 export function kuriosstand(p: Partie): string {
   const s = p.staaten[SPIELER];
-  return `${s.ereignis?.art ?? ''}/${s.vereine?.map(v => `${v.art}${v.wahl ?? ''}`).join() ?? ''}/${+darfScherzen(p, s)}${+(streikbezirk(p, s) >= 0)}${+kuhWartet(p, s)}${+!!p.frei}/${s.politik.letzteWahl?.monat ?? ''}`;
+  return `${s.ereignis?.art ?? ''}/${s.vereine?.map(v => `${v.art}${v.wahl ?? ''}`).join() ?? ''}/${+darfScherzen(p, s)}${+(streikbezirk(p, s) >= 0)}${+kuhWartet(p, s)}${+!!p.frei}/${s.politik.letzteWahl?.monat ?? ''}/${gegenlauf(s)?.reise.map(r => +!!(r.leer || r.beantwortet)).join('') ?? ''}`;
 }
 
 /** Alles, was in diesem Augenblick zu finden ist, in der Reihenfolge der Werte. Leer im Testlauf Europa. Ausschnitte liegen neben den Schlagzeilen, deshalb fragen sie wie jede Anzeige, ob gerade gescherzt werden darf. Fundstücke und Spuren bleiben in der Not stehen und schweigen. */

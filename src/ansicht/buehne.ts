@@ -2,7 +2,7 @@ import {
   AdditiveBlending, Color, CustomToneMapping, DirectionalLight, DoubleSide, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
   ShaderMaterial, SRGBColorSpace, Vector2, WebGLRenderer,
 } from 'three';
-import { STILLISTE, type Bauprobe, type GebaeudeTyp, type Karte, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtstil, type Uebersicht, type Umzug } from '../schnittstelle';
+import { PARTEIEN, STILLISTE, type Bauprobe, type GebaeudeTyp, type Karte, type Kundgebung, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtstil, type Uebersicht, type Umzug } from '../schnittstelle';
 import { Bauten } from './bauten';
 import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
@@ -44,6 +44,8 @@ export interface Auftrag {
   kurioses?: readonly Kuriosbild[];
   /** Verein, der gerade durch die Straßen zieht */
   umzug?: Umzug | null;
+  /** Podest der Gegenseite vor der Wahl */
+  kundgebung?: Kundgebung | null;
   /** Schnapsideen, die auf der Karte zu sehen sind */
   schnaps?: Schnapslage;
   /** Kein Fenster liegt über dem Land. Erst dann hebt die Mondrakete ab. */
@@ -88,6 +90,9 @@ export class Buehne {
   private kartenstand = -1;
   private kurioses: readonly Kuriosbild[] = KEINE;
   private umzug: Umzug | null = null;
+  private kundgebung: Kundgebung | null = null;
+  /** Feld, auf dem das Podest gerade zu sehen ist, sonst -1 */
+  private podest = -1;
   /** Felder, auf denen ein Easter Egg steht. Bäume und Gleise machen dort Platz. */
   private eier: readonly number[] = [];
   private wahl: Grafikwahl = 'auto';
@@ -153,9 +158,9 @@ export class Buehne {
     if (karte.gelaende !== this.gelaende) this.baueWelt(karte, farbe);
     this.passeAn(a.sekunden);
     const { natur, leben } = STUFEN[this.stufe];
-    const kurioses = a.kurioses ?? KEINE, umzug = a.umzug ?? null;
-    if (kurioses !== this.kurioses || umzug !== this.umzug) {
-      const eier = [...(this.kurioses = kurioses).filter(k => !k.haus).map(k => k.feld), ...(this.umzug = umzug)?.felder ?? []];
+    const kurioses = a.kurioses ?? KEINE, umzug = a.umzug ?? null, rede = a.kundgebung ?? null;
+    if (kurioses !== this.kurioses || umzug !== this.umzug || rede !== this.kundgebung) {
+      const eier = [...(this.kurioses = kurioses).filter(k => !k.haus).map(k => k.feld), ...(this.umzug = umzug)?.felder ?? [], ...(this.kundgebung = rede) ? [rede.feld] : []];
       if (eier.join() !== this.eier.join()) { this.eier = eier; this.kartenstand = -1; }
     }
     if (karte.stand !== this.kartenstand || natur !== this.natur.menge) this.natur.stelle(karte, nr, natur, this.eier);
@@ -181,7 +186,8 @@ export class Buehne {
     this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1, weicht });
     this.leben.beobachte(lage.gebaeude, !!this.ruhig?.matches);
     this.leben.streue(a.sekunden);
-    const zuege = aufzuege(lage, karte, umzug, leben, weicht);
+    const zuege = aufzuege(lage, karte, umzug, leben, weicht, rede), da = zuege.find(z => z.form === 'kundgebung');
+    this.podest = da ? rede!.feld : -1;
     this.demonstranten = zuege.find(z => z.form === 'menge')?.zahl ?? 0;
     this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, zuege, a.uhr, tag.nacht, leben);
     this.schnaps.zeichne({
@@ -195,7 +201,8 @@ export class Buehne {
     this.boden.markiere(this.marken(a), !!a.bauTyp);
     this.beleuchte(tag);
     this.maler.render(this.szene, this.kamera.auge);
-    this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), { auswahl: a.auswahl, sekunden: a.sekunden, stimmung, baut: !!a.bauTyp, empfohlen: a.empfohlen, verdeckt: a.verdeckt ?? [], hohes: this.schnaps.hohes() });
+    this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), { auswahl: a.auswahl, sekunden: a.sekunden, stimmung, baut: !!a.bauTyp, empfohlen: a.empfohlen, verdeckt: a.verdeckt ?? [],
+      hohes: [...this.schnaps.hohes(), ...da ? [{ x: da.x, y: da.y, fuss: this.relief.gehhoehe(da.x, da.y), hoehe: 0.75, breite: 0.95 }] : []], rede: da && rede!.schild ? { feld: rede!.feld, text: rede!.aufschrift, farbe: PARTEIEN[rede!.partei].farbe } : null });
     if (a.empfohlen >= 0) this.schilder.hierhin(a.empfohlen % n, Math.floor(a.empfohlen / n), a.uhr);
   }
 
@@ -312,7 +319,10 @@ export class Buehne {
     return feldAmBoden(this.relief, s, boden);
   }
 
-  /** Ortsschild oder Bezirksschild unter der Maus */
+  /** Steht auf diesem Feld das Podest der Gegenseite, und ist es zu sehen? */
+  redetAuf(feld: number): boolean { return feld >= 0 && feld === this.podest; }
+
+  /** Schild unter der Maus */
   schildUnter(sx: number, sy: number): Schild | null { return this.schilder?.unter(sx, sy) ?? null; }
 
   /** Lässt sich dieses Feld anklicken, wenn die Kamera aus dieser Entfernung darauf schaut? */

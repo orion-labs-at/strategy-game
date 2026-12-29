@@ -1,5 +1,5 @@
 import './buero.css';
-import type { Befehl, PolitikAnsicht } from '../schnittstelle';
+import { GEGNERRAHMEN, type Befehl, type PolitikAnsicht } from '../schnittstelle';
 import { gleiche, h } from './buero/baustein';
 import type { Buero, Seite, Ziel } from './buero/blatt';
 import { Gesetze } from './buero/gesetze';
@@ -9,14 +9,15 @@ import { Schnapsideen } from './buero/schnapsideen';
 import { Schreibtisch } from './buero/schreibtisch';
 import { Tendenz } from './buero/tendenz';
 import { Volk } from './buero/volk';
+import { Wahlkampf } from './buero/wahlkampf';
 import { druckwaechter, zeigeRest } from './dom';
 import type { Bueroblatt, Leitstand } from './leitstand';
 
-const REITER: readonly [Bueroblatt, string][] = [['schreibtisch', 'Schreibtisch'], ['haushalt', 'Haushalt'], ['volk', 'Volk'], ['gesetze', 'Gesetze'], ['presse', 'Presse'], ['schnapsideen', 'Schnapsideen']];
+const REITER: readonly [Bueroblatt, string][] = [['schreibtisch', 'Schreibtisch'], ['haushalt', 'Haushalt'], ['volk', 'Volk'], ['gesetze', 'Gesetze'], ['presse', 'Presse'], ['schnapsideen', 'Schnapsideen'], ['wahlkampf', GEGNERRAHMEN.reiter]];
 /** So lange bleibt eine Rückmeldung stehen */
 const HINWEIS_MS = 5000;
 
-/** Das Büro: ein Schreibtisch, vier Akten und eine Schublade. Es füllt alles unter der Kopfleiste, das Spiel läuft weiter. */
+/** Das Büro: ein Schreibtisch, vier Akten, eine Schublade und vor der Wahl die Gegenseite. Es füllt alles unter der Kopfleiste, das Spiel läuft weiter. */
 export class Staatsbuero implements Buero {
   offen = false;
   politik!: PolitikAnsicht;
@@ -32,7 +33,7 @@ export class Staatsbuero implements Buero {
   private readonly gedrueckt = druckwaechter(this.kasten);
 
   constructor(readonly leitstand: Leitstand) {
-    this.seiten = { schreibtisch: new Schreibtisch(this), haushalt: new Haushalt(this), volk: new Volk(this), gesetze: new Gesetze(this), presse: new Presse(this), schnapsideen: new Schnapsideen(this) };
+    this.seiten = { schreibtisch: new Schreibtisch(this), haushalt: new Haushalt(this), volk: new Volk(this), gesetze: new Gesetze(this), presse: new Presse(this), schnapsideen: new Schnapsideen(this), wahlkampf: new Wahlkampf(this) };
     this.kasten.addEventListener('scroll', () => this.rolle(), true);
     new ResizeObserver(() => this.rolle()).observe(this.kasten);
     leitstand.wurzel.append(this.kasten);
@@ -76,13 +77,13 @@ export class Staatsbuero implements Buero {
   aktualisiere(sofort = false): void {
     const { lage, spiel } = this.leitstand, partie = `${lage.startwert}/${lage.umfang}`;
     if (partie !== this.partie) { this.partie = partie; this.blatt = 'schreibtisch'; for (const s of Object.values(this.seiten)) s.vergiss?.(); }
-    if (this.blatt === 'schnapsideen' && lage.umfang !== 'land') this.blatt = 'schreibtisch';
+    if (!this.gibtEs(this.blatt)) this.blatt = 'schreibtisch';
     this.tendenz.merke(partie, lage.zeit.monat, lage.staat.bezirke);
     if (!this.offen || !sofort && this.gedrueckt()) return;
     if (this.hinweis && performance.now() > this.hinweis.bis) this.hinweis = null;
     const fragen = this.leitstand.offeneFragen(), laut = fragen.filter(this.leitstand.akte.meldetSich).length;
     // Neu gezeichnet wird achtmal im Monat und immer, wenn etwas geschieht. Was gleich bleibt, fasst `gleiche` nicht an.
-    const stand = JSON.stringify([this.blatt, this.zug, !!this.hinweis, lage.zeit.monat, Math.floor(lage.zeit.anteil * 8), Math.floor(lage.staat.geld / 5), lage.meldungen.at(-1)?.nr, fragen.map(f => f.schluessel), laut, spiel.leserbrief()?.schluessel, !!lage.ende, this.leitstand.einstellungen.satire]);
+    const stand = JSON.stringify([this.blatt, this.zug, !!this.hinweis, lage.zeit.monat, Math.floor(lage.zeit.anteil * 8), Math.floor(lage.staat.geld / 5), lage.meldungen.at(-1)?.nr, fragen.map(f => f.schluessel), laut, spiel.leserbrief()?.schluessel, !!lage.ende, this.leitstand.einstellungen.satire, this.leitstand.gegner]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.politik = spiel.politik();
@@ -93,6 +94,9 @@ export class Staatsbuero implements Buero {
     this.rolle();
   }
 
+  /** Schnapsideen gibt es nur in `land`, die Gegenseite nur, solange jemand gegen dich antritt. */
+  private gibtEs(blatt: Bueroblatt): boolean { return blatt === 'schnapsideen' ? this.leitstand.imLand : blatt !== 'wahlkampf' || !!this.leitstand.gegner; }
+
   private blaettere(blatt: Bueroblatt): void {
     if (blatt === this.blatt) return;
     this.blatt = blatt;
@@ -101,7 +105,7 @@ export class Staatsbuero implements Buero {
   }
 
   private reiter(fragen: number): HTMLElement {
-    const wechsle = (b: Bueroblatt): void => { this.blaettere(b); this.neu(); }, alle = REITER.filter(([b]) => b !== 'schnapsideen' || this.leitstand.lage.umfang === 'land');
+    const wechsle = (b: Bueroblatt): void => { this.blaettere(b); this.neu(); }, alle = REITER.filter(([b]) => this.gibtEs(b));
     return h('nav', { class: 'bu-reiter', 'data-merk': 'reiter' },
       h('div', { role: 'tablist', 'aria-label': 'Blätter im Büro' }, ...alle.map(([b, name], i) => h('button', {
         role: 'tab', 'data-merk': `r-${b}`, 'aria-selected': String(b === this.blatt), tabindex: b === this.blatt ? 0 : -1, onclick: () => wechsle(b),
