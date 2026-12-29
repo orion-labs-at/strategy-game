@@ -32,9 +32,9 @@ const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeu
 const monate = (p: Partie, n: number, jeMonat: () => void = () => {}): void => { for (let i = 0; i < n * schritteProMonat(p); i++) { if (i % schritteProMonat(p) === 0) jeMonat(); schritt(p); } };
 const satt = (p: Partie) => (): void => { const { vorrat } = p.staaten[0]; vorrat.nahrung = vorrat.kohle = 500; };
 const vergehe = (spiel: Spiel, n: number, jeMonat: (m: number) => void = () => {}): void => { for (let i = 0; i < n * 96 && !spiel.lage().ende; i++) { if (i % 96 === 0) jeMonat(i / 96); spiel.vergehe(0.25); } };
-/** Setzt den besten Rat um, den die Kasse hergibt. */
+/** Setzt den besten Rat um, den die Kasse hergibt. Zu Innenstädten rät die Beraterin nicht, dafür gibt es `innenstadt.test.ts`. */
 const folge = (spiel: Spiel): void => {
-  const [frage] = spiel.entscheidungen(), wahl = frage?.wahlen.find(w => !w.grund);
+  const [frage] = spiel.entscheidungen().filter(e => e.art !== 'innenstadt'), wahl = frage?.wahlen.find(w => !w.grund);
   if (wahl && frage.art !== 'versprechen') spiel.befehl(wahl.aktion);
   const rat = spiel.berater().find(b => b.aktion && !b.fehlt);
   if (rat) spiel.befehl(rat.aktion!);
@@ -155,7 +155,7 @@ describe('Kasse und Gesetze', () => {
       const { haushalt, antrag, gesetze } = spiel.politik();
       for (const x of haushalt.steuern) if (x.satz > steuerwerte(x.nr).min) spiel.befehl({ art: 'steuer', was: x.nr, satz: x.satz - STEUERREGEL.schritt });
       if (!antrag) for (const g of gesetze) if (spiel.befehl({ art: 'antrag', gesetz: g.nr, stufe: GESETZE[g.nr].stufen.length - 1 }).ok) break;
-      const [frage] = spiel.entscheidungen(), wahl = frage?.wahlen.find(w => !w.grund);
+      const [frage] = spiel.entscheidungen().filter(e => e.art !== 'innenstadt'), wahl = frage?.wahlen.find(w => !w.grund);
       if (wahl) spiel.befehl(wahl.aktion);
     });
     expect(spiel.politik().letzteWahl?.gewonnen ?? false).toBe(false);

@@ -3,13 +3,14 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie oder verbraucht Zufall.
  */
 import {
-  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, gebaeudeVon, haltungen, istErfuellt, lage, laufendeAusgaben, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
+  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, gebaeudeVon, haltungen, innenstadtBauten, istErfuellt, lage, laufendeAusgaben, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
   ganzeProzent, kommtAn, kraftwerke, landesgruende, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
 import { gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { GRUNDPREIS } from './werte/handel';
+import { STADTSTILE } from './werte/innenstadt';
 import { AMPEL, AMPELNAMEN, HILFT, LAGE, type Kernwert, type Wertfrage } from './werte/lage';
 import { briefwerte } from './werte/leserbriefe';
 import { gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEIEN, VERSPRECHEN, WAHL } from './werte/politik';
@@ -243,6 +244,7 @@ export function zeitleiste(p: Partie): Termin[] {
     if (x) x.n++; else bauten.set(k, { typ: g.typ, wann, n: 1, feld: g.feld });
   }
   for (const { typ, wann, n, feld } of bauten.values()) { const { name } = gebaeudeWerte(typ), ort = stadtNahe(p, feld); neu('bau', wann, n > 1 ? `${name}, ${n} Mal` : name, `Voraussichtlich fertig${ort ? n > 1 ? `, eines davon bei ${ort}` : `, bei ${ort}` : ''}.`, { feld, bezirk: p.umfang === 'land' ? p.bezirk[feld] : -1, etwa: true }); }
+  for (const x of innenstadtBauten(p)) neu('bau', x.bis, `${x.stadt} ist fertig`, STADTSTILE[x.stil].termin, { feld: x.feld, bezirk: p.bezirk[x.feld] });
   p.regionen.forEach((r, i) => { if (r.staat === SPIELER && r.bau) neu('bau', r.bau.fertig, projektwerte(p, i, r.bau.was).name, 'Dann ist das Projekt fertig.'); });
 
   const kal = m % 12, bis = (ziel: number) => m + ((ziel - kal + 12) % 12 || 12), [start] = WINTER.monate, ende = (WINTER.monate[WINTER.monate.length - 1] + 1) % 12, luecke = Math.ceil(winterluecke(p, SPIELER));
@@ -272,6 +274,8 @@ export function faeden(p: Partie): string[] {
   if (idee && idee.ende === undefined && idee.da === undefined) sag(68, `Es läuft noch eine Schnapsidee, ${zitat(schnapswerte(idee.was).titel)}, und das Nachspiel kommt bestimmt.`);
   const [naechster] = gebaeudeVon(p, SPIELER).filter(g => g.bau).map(g => ({ g, rest: bauende(p, g) })).sort((a, b) => a.rest - b.rest);
   if (naechster) { const ort = stadtNahe(p, naechster.g.feld), { name } = gebaeudeWerte(naechster.g.typ); sag(65, `Auf der Baustelle${ort ? ` bei ${ort}` : ''} ist es bald so weit: ${name}, ${naechster.rest < 1 ? 'fast fertig' : `noch etwa ${anzahlText(Math.ceil(naechster.rest), 'Monat', 'Monate')}`}.`); }
+  const [stadt] = innenstadtBauten(p);
+  if (stadt) sag(45, `${gross(inMonaten(Math.max(1, stadt.bis - m)))} ist ${stadt.stadt} fertig. ${STADTSTILE[stadt.stil].termin}`);
   const [aerger] = [...GRUPPENLISTE].sort((a, b) => q.stimmung[a] - q.stimmung[b]), [klage] = q.gruende[aerger].filter(([, n]) => n < 0);
   if (klage && q.stimmung[aerger] < 52) sag(q.stimmung[aerger] < 46 ? 82 : 60, `${GRUPPEN[aerger].name} sind unzufrieden. Ihr größter Grund: ${klage[0].replace(': ', ', ')}.`);
   const luecke = Math.ceil(winterluecke(p, SPIELER)), suchende = Math.floor(s.bezirke.reduce((n, b) => n + b.suchende, 0)), voll = s.bezirke.reduce((a, b) => b.suchende > a.suchende ? b : a), ruinen = gebaeudeVon(p, SPIELER).filter(g => g.typ === 'ruine').length;

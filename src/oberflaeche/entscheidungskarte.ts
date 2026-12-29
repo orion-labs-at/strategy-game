@@ -5,7 +5,7 @@ import { klammer, passbild } from './buero/zeichnung';
 import { druckwaechter, zeigeRest } from './dom';
 import type { Leitstand } from './leitstand';
 
-const VORGANG: Record<Entscheidung['art'], string> = { ereignis: 'Vorgang', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf' };
+const VORGANG: Record<Entscheidung['art'], string> = { ereignis: 'Vorgang', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf', innenstadt: 'Stadtbild' };
 /** So lange liegt die Akte nach dem Stempel noch da */
 const STEMPEL_MS = 950;
 /** Eine frisch aufgegangene Akte nimmt so lange keine Antwort an. Sonst trifft der zweite Klick eines Doppelklicks eine Entscheidung. */
@@ -14,7 +14,7 @@ const SCHONFRIST_MS = 700;
 const RUHE_MS = 1500;
 
 /**
- * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen. Das Spiel läuft weiter.
+ * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen, Innenstädte. Das Spiel läuft weiter.
  * Von selbst erscheint nur, was eine Frist hat, und nur über dem freien Land. Alles andere wartet als Knopf oben und als Depesche auf dem Schreibtisch.
  */
 /** Der letzte Monat der Bedenkzeit läuft. */
@@ -86,12 +86,14 @@ export class Entscheidungskarte {
     if (this.gestempelt) { if (jetzt < this.gestempelt.bis) return; this.gestempelt = null; this.stand = ''; }
     if (this.gedrueckt()) return;
     const { leitstand } = this, { lage, verdeckt, bauTyp, auswahl, menue, ende, stimmung, warum } = leitstand, alle = leitstand.offeneFragen(), war = this.zeigt?.schluessel;
-    if (this.gewaehlt && (bauTyp || warum.wert || !alle.some(e => e.schluessel === this.gewaehlt))) this.gewaehlt = null;
+    // Gezielt aufschlagen lässt sich auch, was nicht bei den offenen Fragen steht, etwa die zweite Stadt ohne Trümmer.
+    const gewaehlt = this.gewaehlt && !lage.ende && !bauTyp && !warum.wert ? leitstand.spiel.entscheidungen().find(e => e.schluessel === this.gewaehlt) : undefined;
+    if (!gewaehlt) this.gewaehlt = null;
     // Wer gerade baut, ein Gebäude ansieht oder in einem Fenster liest, wird nicht unterbrochen. Dann wartet die Frage oben als Knopf.
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
     const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, ruhig = lage.zeit.monat >= this.ruheBis && jetzt - leitstand.zuletztGeklickt > RUHE_MS;
     const vonSelbst = stoert ? null : alle.find(e => e.in !== null && (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (ruhig || e.schluessel === war)) ?? null;
-    const { schautZu } = leitstand, e = schautZu ? null : alle.find(x => x.schluessel === this.gewaehlt) ?? vonSelbst, eilig = alle.some(draengt);
+    const { schautZu } = leitstand, e = schautZu ? null : gewaehlt ?? vonSelbst, eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
     const stand = JSON.stringify([e, alle.length, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis]);
     if (stand === this.stand) return;
@@ -104,7 +106,7 @@ export class Entscheidungskarte {
     this.marke.hidden = !!e || !alle.length || leitstand.staat.offen || schautZu;
     this.marke.classList.toggle('eilig', eilig);
     this.marke.textContent = alle.length === 1 ? `Offen: ${alle[0].titel}` : `${alle.length} offene Fragen`;
-    if (e) this.zeichne(e, alle.length - 1);
+    if (e) this.zeichne(e, alle.filter(x => x.schluessel !== e.schluessel).length);
     else if (hatteFokus) this.gibFokusZurueck();
   }
 
@@ -126,6 +128,7 @@ export class Entscheidungskarte {
         e.ursache && h('p', { class: 'akte-notiz' }, e.ursache),
         e.erinnerung && h('p', { class: 'akte-notiz frueher' }, h('strong', {}, 'Aus der Akte: '), e.erinnerung),
         this.fehler && h('p', { class: 'nein', role: 'alert' }, this.fehler),
+        e.art === 'innenstadt' && h('p', { class: 'akte-ewig' }, 'Das bleibt so. Für immer.'),
         h('div', { class: 'akte-antworten', 'data-merk': 'antworten' }, ...e.wahlen.map((w, i) => h('button', { 'data-merk': `w${i}`, class: s?.wahl === i ? 'gewaehlt' : this.vorgemerkt === i ? 'vorgemerkt' : '', disabled: !!w.grund || !!s, onclick: () => this.waehle(e, i) },
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
@@ -146,7 +149,8 @@ export class Entscheidungskarte {
   verschiebe(): void {
     if (this.gestempelt || !this.zeigt) return;
     this.spaeter.add(merkschluessel(this.zeigt));
-    this.ruheBis = this.leitstand.lage.zeit.monat + 1;
+    // Eine Innenstadt eilt nie. Wer sie weglegt, soll deshalb keine Akte mit Frist später sehen.
+    if (this.zeigt.art !== 'innenstadt') this.ruheBis = this.leitstand.lage.zeit.monat + 1;
     this.gewaehlt = null;
     this.fehler = '';
     this.leitstand.zeigeAn();

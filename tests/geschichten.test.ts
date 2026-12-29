@@ -14,6 +14,7 @@ import * as buergertexte from '../src/werte/buerger';
 import { CHRONIK } from '../src/werte/chronik';
 import * as ereignistexte from '../src/werte/ereignisse';
 import * as figurentexte from '../src/werte/figuren';
+import * as innenstadttexte from '../src/werte/innenstadt';
 import * as lagetexte from '../src/werte/lage';
 import * as brieftexte from '../src/werte/leserbriefe';
 import * as politiktexte from '../src/werte/politik';
@@ -45,7 +46,7 @@ beforeEach(() => { p = land(3); [s] = p.staaten; });
 
 describe('Texte', () => {
   const alle: string[] = [], sammle = (x: unknown): void => { if (typeof x === 'string') alle.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(sammle); };
-  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN].forEach(sammle);
+  [buergertexte, ereignistexte, figurentexte, innenstadttexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN].forEach(sammle);
 
   it('kommen ohne Gedankenstriche und ohne Lücken aus', () => {
     expect(alle.length).toBeGreaterThan(900);

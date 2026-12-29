@@ -31,6 +31,7 @@ export const THEMEN = {
   gesetz: { satz: 'Ein Gesetz verärgert die Leute {im}: {gesetz}.', hilft: 'Das Gesetz im Parlament ändern.' },
   unbezahlt: { satz: 'Für beschlossene Gesetze fehlt das Geld.', hilft: 'Eine Steuer heben oder im Parlament eine günstigere Stufe beschließen.' },
   ereignis: { satz: '{im} redet man noch über: {titel}.', hilft: 'Das legt sich mit der Zeit. Ein Besuch hilft.' },
+  innenstadt: { satz: 'Das Stadtbild {im} gefällt nicht jedem.', hilft: 'Weitere Innenstädte aufbauen, sobald dort alle Trümmer weg sind.' },
 } as const satisfies Record<string, Themenwerte>;
 export type Thema = keyof typeof THEMEN;
 

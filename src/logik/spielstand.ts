@@ -3,6 +3,7 @@ import { STUFEN, VERKEHR } from '../werte/regionen';
 import { ZIELE } from '../werte/ziele';
 import { EREIGNISSE, ereigniswerte, WELTLAGEN } from '../werte/ereignisse';
 import { FIGUREN } from '../werte/figuren';
+import { INNENSTAEDTE, STILLISTE } from '../werte/innenstadt';
 import { BRIEFE } from '../werte/leserbriefe';
 import { SCHNAPSIDEEN, schnapswerte } from '../werte/schnapsideen';
 import { OFFEN, REGIONEN } from '../werte/welt';
@@ -12,7 +13,7 @@ import { WARENLISTE } from '../werte/waren';
 import { WOHNEN } from '../werte/wirtschaft';
 import { FELDER } from './felder';
 import { neuePartie, profilProblem, VERSION } from './partie';
-import type { Bezirk, Buch, Partie, Politik, Staat, Umfang } from './typen';
+import type { Bezirk, Buch, Gebaeude, Partie, Politik, Staat, Umfang } from './typen';
 
 export const alsText = (p: Partie): string => JSON.stringify(p);
 
@@ -76,6 +77,8 @@ function istHeil(p: Partie): boolean {
     && s.bezirke.length > 0 && s.bezirke.every(bezirkHeil) && steuerHeil(s) && [s.kaelte, s.schon.nahrung, s.schon.kohle].every(zahl) && !!s.gewarnt
     && [s.ansehen, s.kraft, s.zielAb, s.ereignisAb, s.brennstoff, s.angebotAb, s.zaehler.ausfuhr, s.zaehler.gueter, s.zaehler.stufen, s.zaehler.geraeumt].every(zahl) && s.verlauf.every(zahl)
     && (!s.ziel || (s.ziel.was in ZIELE && zahl(s.ziel.stand))) && (!s.ereignis || (s.ereignis.art in EREIGNISSE && zahl(s.ereignis.bis) && zahl(s.ereignis.bezirk))) && (!s.naht || (s.naht.art in EREIGNISSE && zahl(s.naht.ab))) && Array.isArray(s.sonder) && Array.isArray(s.taten) && !!s.regeln && !!s.regelSeit && geschichteHeil(s);
+  // Alt oder neu gibt es nur an den Rathäusern in `land`, und erst nach der Entscheidung.
+  const innenstadtHeil = ({ typ, name, innenstadt: i }: Gebaeude) => i === undefined || p.umfang === 'land' && (typ === 'sitz' || typ === 'stadtkern') && !!name && name in INNENSTAEDTE && STILLISTE.includes(i.stil) && zahl(i.seit) && zahl(i.bis) && i.bis > i.seit && typeof i.fertig === 'boolean';
   // `land` ist ein Staat ohne Weltregionen, `europa` hat immer alle acht.
   const staaten = p.umfang === 'land' ? 1 : OFFEN.length, regionen = p.umfang === 'land' ? 0 : REGIONEN.length, beziehungen = p.umfang === 'land' ? 0 : staaten ** 2;
   const pfad = (a: unknown) => Array.isArray(a) && a.every(feld);
@@ -91,7 +94,7 @@ function istHeil(p: Partie): boolean {
       && WARENLISTE.every(w => zahl(p.markt[w].preis) && p.markt[w].preis > 0 && Array.isArray(p.markt[w].verlauf) && p.markt[w].verlauf.every(zahl)) && p.beziehungen.length === beziehungen && p.beziehungen.every(zahl)
       && [...p.vertraege, ...p.angebote].every(v => !!p.staaten[v.von] && !!p.staaten[v.an] && WARENLISTE.includes(v.ware) && [v.menge, v.preis, v.bis].every(zahl)) && Array.isArray(p.stroeme) && !!p.rekorde && zahl(p.weltlageAb) && (!p.weltlage || (weltlage(p.weltlage.nr) && zahl(p.weltlage.ab) && zahl(p.weltlage.bis))) && (p.weltlagenBisher === undefined || Array.isArray(p.weltlagenBisher) && p.weltlagenBisher.every(weltlage))
       && p.staaten.every(s => zahl(s.geld) && zahl(s.einwohner) && zahl(s.hunger) && WARENLISTE.every(w => zahl(s.vorrat[w])) && (s.kern ? !s.sitz : !!p.gebaeude[s.sitz]) && buchHeil(s.buch) && buchHeil(s.vormonat) && politikHeil(s.politik))
-      && Object.values(p.gebaeude).every(g => gleicheForm(g, pflicht) && g.typ in GEBAEUDE && feld(g.feld) && (!g.bezahlt || (zahl(g.bezahlt.geld) && !!g.bezahlt.kosten)) && (g.typ !== 'wohnhaus' || (!!WOHNEN.stufen[(g.stufe ?? 0) - 1] && zahl(g.guete))) && p.bezirk[g.feld] < p.staaten[g.staat].bezirke.length && p.bebaut[g.feld] === g.nr && !!p.staaten[g.staat] && pfad(g.pfad))
+      && Object.values(p.gebaeude).every(g => gleicheForm(g, pflicht) && g.typ in GEBAEUDE && feld(g.feld) && (!g.bezahlt || (zahl(g.bezahlt.geld) && !!g.bezahlt.kosten)) && (g.typ !== 'wohnhaus' || (!!WOHNEN.stufen[(g.stufe ?? 0) - 1] && zahl(g.guete))) && innenstadtHeil(g) && p.bezirk[g.feld] < p.staaten[g.staat].bezirke.length && p.bebaut[g.feld] === g.nr && !!p.staaten[g.staat] && pfad(g.pfad))
       && Object.values(p.traeger).every(t => t.pfad.length > 0 && pfad(t.pfad) && zahl(t.pos) && Array.isArray(t.last) && !!p.staaten[t.staat]);
   } catch {
     return false;

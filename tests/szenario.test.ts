@@ -214,10 +214,10 @@ function spiele(startwert: number, tue: (spiel: Spiel, schritt: number) => void,
   for (let i = 0; i < monateLang * 96 && !spiel.lage().ende; i++) { tue(spiel, i); spiel.vergehe(0.25); }
   return spiel;
 }
-/** Setzt alle 12 Sekunden den ersten bezahlbaren Rat um und entscheidet, was ansteht. Im Wahlkampf verspricht er nichts, denn dazu rät die Beraterin nicht. */
+/** Setzt alle 12 Sekunden den ersten bezahlbaren Rat um und entscheidet, was ansteht. Im Wahlkampf verspricht er nichts, und Innenstädte lässt er offen, denn zu beidem rät die Beraterin nicht. */
 const folge = (nur: (a: Aktion) => boolean = () => true) => (spiel: Spiel, i: number): void => {
   if (i % 48) return;
-  const [frage] = spiel.entscheidungen(), wahl = frage?.wahlen[1]?.grund === null && frage.art !== 'versprechen' ? frage.wahlen[1] : frage?.wahlen[0];
+  const [frage] = spiel.entscheidungen().filter(e => e.art !== 'innenstadt'), wahl = frage?.wahlen[1]?.grund === null && frage.art !== 'versprechen' ? frage.wahlen[1] : frage?.wahlen[0];
   if (wahl) spiel.befehl(wahl.aktion);
   const rat = spiel.berater().find(b => b.aktion && !b.fehlt && nur(b.aktion));
   if (rat) expect(spiel.befehl(rat.aktion!), rat.text).toEqual({ ok: true });

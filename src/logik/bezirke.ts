@@ -1,4 +1,5 @@
 import { gebaeudeWerte } from '../werte/gebaeude';
+import { innenstadtpreis } from '../werte/innenstadt';
 import { ARBEITSWEG, WOHNEN } from '../werte/wirtschaft';
 import { abstand, klemme } from './felder';
 import type { Gebaeude, Kern, Partie, Staat } from './typen';
@@ -16,7 +17,8 @@ export function zaehleVolk(s: Staat): void { s.einwohner = s.bezirke.reduce((n, 
 
 type Wohnwert = 'wohnraum' | 'gueter' | 'einkauf' | 'strom';
 export const hausstufe = (g: Pick<Gebaeude, 'stufe'>): (typeof WOHNEN.stufen)[number] => WOHNEN.stufen[(g.stufe ?? 1) - 1];
-export const raumVon = (g: Pick<Gebaeude, 'typ' | 'stufe'>): number => g.typ === 'wohnhaus' ? hausstufe(g).wohnraum : gebaeudeWerte(g.typ).wohnraum ?? 0;
+/** Eine neu gebaute Innenstadt hat zusätzliche Wohnungen, sobald sie fertig ist. */
+export const raumVon = (g: Pick<Gebaeude, 'typ' | 'stufe' | 'name' | 'innenstadt'>): number => g.typ === 'wohnhaus' ? hausstufe(g).wohnraum : (gebaeudeWerte(g.typ).wohnraum ?? 0) + (g.innenstadt?.fertig ? innenstadtpreis(g.name!, g.innenstadt.stil).wohnraum : 0);
 /** Durchschnitt über die Wohnhäuser eines Kerns. Zwischen zwei Stufen zählt der Anteil. */
 export function kernwohnung(k: Kern, was: Wohnwert): number {
   const unten = Math.floor(k.stufe), a = WOHNEN.stufen[unten - 1][was], b = WOHNEN.stufen[Math.min(WOHNEN.stufen.length, unten + 1) - 1][was];

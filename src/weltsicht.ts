@@ -5,12 +5,13 @@
 import {
   besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, nachspielIn, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
 import { figurwerte } from './werte/figuren';
 import type { GebaeudeTyp } from './werte/gebaeude';
+import { INNENSTAEDTE, innenstadtpreis, STADTSTILE, STILLISTE, type Innenstadt } from './werte/innenstadt';
 import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from './werte/handel';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
 import { LANDRAT } from './werte/rat';
@@ -348,7 +349,7 @@ export function dossier(p: Partie, nr: number): Dossier {
 export interface Entscheidung {
   /** Bleibt gleich, solange dieselbe Frage offen ist */
   schluessel: string;
-  art: 'ereignis' | 'angebot' | 'ziel' | 'versprechen';
+  art: 'ereignis' | 'angebot' | 'ziel' | 'versprechen' | 'innenstadt';
   titel: string; text: string;
   /** Wer dir schreibt. `figur` ist gesetzt, wenn du ihn wiedertriffst. */
   absender: { name: string; amt: string; ort: string; figur: string | null } | null;
@@ -422,7 +423,30 @@ export function entscheidungen(p: Partie): Entscheidung[] {
       };
     }),
   });
-  return liste;
+  return [...liste, ...stadtfragen(p, s)];
+}
+
+/** Alt oder neu: eine Akte je Stadt ohne Trümmer, ganz hinten, denn sie eilt nie. Welche davon oben als Knopf wartet, entscheidet die Oberfläche. */
+function stadtfragen(p: Partie, s: Staat): Entscheidung[] {
+  return offeneStaedte(p).map(({ name: stadt, bezirk }) => {
+    const { von, titel, text, alt, neu } = INNENSTAEDTE[stadt as Innenstadt], wo = imBezirk(s.bezirke[bezirk].name), ohne = Math.floor(s.bezirke[bezirk].suchende), wer = typeof von === 'string' ? figurwerte(von) : von;
+    // Was am Wahltag erst fertig wird, zählt bei dieser Wahl nicht mehr mit.
+    const zuSpaet = p.frei ? [] : STILLISTE.filter(x => monat(p) + innenstadtpreis(stadt, x).monate >= s.politik.wahl);
+    const not = ohne > 1 ? `${gross(wo)} suchen ${ohne} Menschen eine Wohnung.` : ohne ? `${gross(wo)} sucht noch ein Mensch eine Wohnung.` : `${gross(wo)} hat jeder ein Dach über dem Kopf.`;
+    return {
+      schluessel: `i-${stadt}`, art: 'innenstadt', titel, text, in: null, bezirk, erinnerung: null, absender: { name: wer.name, amt: wer.amt, ort: stadt, figur: typeof von === 'string' ? von : null },
+      ursache: `${not}${zuSpaet.length > 1 ? ' Vor der Wahl wird beides nicht mehr fertig.' : zuSpaet.length ? ` ${STADTSTILE[zuSpaet[0]].name} wird erst nach der Wahl fertig.` : ''}`,
+      wahlen: STILLISTE.map(stil => {
+        const { geld, stein, wohnraum, monate, stimmung } = innenstadtpreis(stadt, stil), folgen: Folge[] = [];
+        if (geld) folgen.push({ text: `−${geld} Geld`, gut: false });
+        if (stein) folgen.push({ text: `−${stein} ${WAREN.stein.name}`, gut: false });
+        if (wohnraum) folgen.push({ text: `+${wohnraum} Wohnraum`, gut: true });
+        for (const g of GRUPPENLISTE) if (stimmung[g]) folgen.push({ text: `${GRUPPEN[g].name} ${wo} ${zahl(stimmung[g])}`, gut: stimmung[g] > 0 });
+        folgen.push({ text: `fertig in ${anzahlText(monate, 'Monat', 'Monaten')}`, gut: false });
+        return { name: STADTSTILE[stil].name, text: { alt, neu }[stil], folgen, grund: innenstadtProblem(p, s, stadt, stil), aktion: { art: 'innenstadt', stadt, stil } };
+      }),
+    };
+  });
 }
 const rund2 = (n: number): string => n.toFixed(2).replace('.', ',');
 

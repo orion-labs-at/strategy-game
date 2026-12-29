@@ -18,6 +18,7 @@ import { antworte, ausgangswert, bieteVertrag, handelsmonat, kuendige, setzeRege
 import { neueSteuern, setzeSteuer } from './haushalt';
 import { tempoVon } from './kennzahlen';
 import { kernbau, kernMonat, neuerKern } from './kern';
+import { baueInnenstadt, innenstadtMonat } from './innenstadt';
 import { beantworte, briefMonat } from './leserbriefe';
 import { melde } from './meldungen';
 import { traegerSchritt } from './traeger';
@@ -132,6 +133,7 @@ export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: stri
     case 'entscheide': return entscheide(p, s, aktion.wahl);
     case 'leserbrief': return beantworte(s, aktion.antwort);
     case 'schnapsidee': return erlasse(p, s, aktion.was);
+    case 'innenstadt': return baueInnenstadt(p, s, aktion.stadt, aktion.stil);
   }
 }
 
@@ -164,7 +166,7 @@ function monatEnde(p: Partie): void {
   }
   weltlageMonat(p, welt);
   const allein = p.umfang === 'land';
-  if (allein) weltmarktMonat(p); else handelsmonat(p);
+  if (allein) { innenstadtMonat(p); weltmarktMonat(p); } else handelsmonat(p);
   for (const s of p.staaten) { const urnen = wahltag(p, s); politikMonat(p, s, monatswechsel(p, s), urnen); }
   for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); ereignisMonat(p, s); briefMonat(p, s); zielMonat(p, s); }
   // Allein auf der Karte gibt es niemanden zu überholen.

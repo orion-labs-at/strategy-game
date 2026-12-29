@@ -8,7 +8,7 @@ import { launenfeld, wandkarte } from './wandkarte';
 
 /** So viele Depeschen liegen einzeln da, der Rest steht als Zahl darunter. */
 const DEPESCHEN = 3;
-const HERKUNFT: Record<Entscheidung['art'], string> = { ereignis: 'Depesche', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf' };
+const HERKUNFT: Record<Entscheidung['art'], string> = { ereignis: 'Depesche', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf', innenstadt: 'Stadtbild' };
 const [AMTSANTRITT] = datum(0).split(' ');
 
 /** Was sich seit dem Amtsantritt am stärksten bewegt hat. Zustimmung und Trümmer stehen immer dabei. */

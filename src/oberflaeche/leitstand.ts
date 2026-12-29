@@ -248,8 +248,15 @@ export class Leitstand {
     this.tue({ art: 'pause', an: false });
   }
 
-  /** Was auf Antwort wartet. Während der Einführung kommt noch kein Ziel dazu, das wäre zu viel auf einmal. */
-  offeneFragen(): Entscheidung[] { return this.lage.ende ? [] : this.spiel.entscheidungen().filter(e => e.art !== 'ziel' || !this.berater.fuehrtEin); }
+  /**
+   * Was auf Antwort wartet. Während der Einführung kommen noch kein Ziel und keine Innenstadt dazu, das wäre zu viel auf einmal.
+   * Von den Städten steht immer nur die erste hier, sonst läge der Tisch voll. Die anderen öffnet ihr Rathaus.
+   */
+  offeneFragen(): Entscheidung[] {
+    if (this.lage.ende) return [];
+    const alle = this.spiel.entscheidungen(), stadt = alle.find(e => e.art === 'innenstadt');
+    return alle.filter(e => e.art === 'innenstadt' ? e === stadt && !this.berater.fuehrtEin : e.art !== 'ziel' || !this.berater.fuehrtEin);
+  }
 
   schaltePause(): void { this.tue({ art: 'pause', an: !this.lage.zeit.pause }); }
 

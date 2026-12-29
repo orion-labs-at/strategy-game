@@ -1,4 +1,5 @@
 import { gebaeudeWerte } from '../werte/gebaeude';
+import { innenstadtpreis, STADTSTILE, STILLISTE, type Stadtstil } from '../werte/innenstadt';
 import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, type Anteile, type Gruppe, type Stufe } from '../werte/politik';
 import { STROM } from '../werte/regionen';
 import { STEUERLISTE, steuerwerte } from '../werte/steuern';
@@ -25,11 +26,11 @@ export function neuerBezirk(name: string, einwohner: number, suchende = 0, antei
 
 /* ---------- Lage vor Ort ---------- */
 
-interface Blick { ruinen: number; hoefe: number; getreidehoefe: number; viehhoefe: number; hofwege: number; werke: number; still: number; fehlt: Partial<Record<Ware, number>>; haeuser: number; stufen: number }
+interface Blick { ruinen: number; hoefe: number; getreidehoefe: number; viehhoefe: number; hofwege: number; werke: number; still: number; fehlt: Partial<Record<Ware, number>>; haeuser: number; stufen: number; stadtbild: Record<Stadtstil, Record<Gruppe, number>> }
 
 /** Zählt in einem Durchgang, was in jedem Bezirk steht. */
 function blicke(p: Partie, s: Staat): Blick[] {
-  const liste = s.bezirke.map((): Blick => ({ ruinen: 0, hoefe: 0, getreidehoefe: 0, viehhoefe: 0, hofwege: 0, werke: 0, still: 0, fehlt: {}, haeuser: 0, stufen: 0 }));
+  const liste = s.bezirke.map((): Blick => ({ ruinen: 0, hoefe: 0, getreidehoefe: 0, viehhoefe: 0, hofwege: 0, werke: 0, still: 0, fehlt: {}, haeuser: 0, stufen: 0, stadtbild: je(STILLISTE, () => je(GRUPPENLISTE, () => 0)) }));
   const zaehle = (b: Blick, typ: Gebaeude['typ'], n: number, fehlt: Ware[]) => {
     const { betrieb } = gebaeudeWerte(typ);
     if (!betrieb || !n) return;
@@ -49,6 +50,7 @@ function blicke(p: Partie, s: Staat): Blick[] {
     if (g.typ === 'ruine') b.ruinen++;
     else if (g.typ === 'wohnhaus') { b.haeuser++; b.stufen += g.stufe ?? 1; }
     else {
+      if (g.innenstadt?.fertig) { const { stil } = g.innenstadt, { stimmung } = innenstadtpreis(g.name!, stil); for (const x of GRUPPENLISTE) b.stadtbild[stil][x] += stimmung[x]; }
       zaehle(b, g.typ, 1, g.imGang ? [] : fehlendeRohstoffe(g).filter(w => s.vorrat[w] < 1));
       if (betriebsart(g.typ) === 'hof') b.hofwege += Math.max(0, g.pfad.length - 1);
     }
@@ -83,6 +85,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     alle('kaelte', 'Kalte Wohnungen', U.kaelte, s.kaelte);
     alle('truemmer', 'Trümmer im Bezirk', gleich, -Math.min(U.truemmerHoechstens, o.ruinen * U.truemmer), { n: o.ruinen });
     alle('aufbau', 'Es wird aufgebaut', gleich, Math.min(U.aufbauHoechstens, b.aufbau * U.aufbau * 100 / Math.max(60, leute)));
+    for (const stil of STILLISTE) alle('innenstadt', STADTSTILE[stil].grund, o.stadtbild[stil], 1);
     alle('strom', 'Der Strom fällt aus', gleich, -dunkel);
     alle('rauch', 'Rauch aus den Kraftwerken', U.rauchTrifft, -rauch);
     const besser = stufe - erwartet;
