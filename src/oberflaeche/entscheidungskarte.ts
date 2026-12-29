@@ -95,7 +95,7 @@ export class Entscheidungskarte {
     const vonSelbst = stoert ? null : alle.find(e => e.in !== null && (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (ruhig || e.schluessel === war)) ?? null;
     const { schautZu } = leitstand, e = schautZu ? null : gewaehlt ?? vonSelbst, eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
-    const stand = JSON.stringify([e, alle.length, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis]);
+    const stand = JSON.stringify([e, alle.length, alle[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.zeigt = e;

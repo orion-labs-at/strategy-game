@@ -558,7 +558,7 @@ const stadtstaende = (p: Partie): Stadtstand[] => stadtlagen(p, SPIELER).map(x =
   const geraeumt = Math.max(0, x.damals - x.ruinen);
   const i = p.gebaeude[p.bebaut[x.feld]].innenstadt, name = i ? STADTSTILE[i.stil].name : '';
   const innenstadt: Innenstadtstand = i ? { stand: i.fertig ? 'fertig' : 'bau', stil: i.stil, text: i.fertig ? `${name}. Das bleibt so.` : `${name}, fertig im ${datum(i.bis)}.` }
-    : { stand: x.ruinen ? 'truemmer' : 'offen', stil: null, text: x.ruinen ? `Noch ${anzahlText(x.ruinen, 'Trümmerfeld', 'Trümmerfelder')}, dann entscheidest du: alt oder neu?` : 'Alle Trümmer sind weg. Alt oder neu?' };
+    : { stand: x.ruinen ? 'truemmer' : 'offen', stil: null, text: x.ruinen ? `Noch ${anzahlText(x.ruinen, 'Trümmerfeld', 'Trümmerfelder')}, dann entscheidest du: alt oder neu?` : 'Alle Trümmer sind weg. Wie baust du auf?' };
   return { ...x, geraeumt, innenstadt, text: !x.damals ? 'Hier lag nichts in Trümmern.' : x.ruinen ? `${geraeumt} von ${x.damals} Trümmerfeldern geräumt` : 'Alle Trümmer sind weg.' };
 });
 

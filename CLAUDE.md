@@ -43,6 +43,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `politik`, `steuern` | Gruppen, Parteien, Gesetze, Ursachen der Stimmung, Wahl, Streik, Versprechen, Steuern |
 | `szenarien`, `westdeutschland` | Startlage der zehn Städte, Karte (erzeugt) |
 | `ereignisse`, `figuren`, `leserbriefe`, `ziele` | Geschichten, wiederkehrende Personen, Briefe, Staatsziele |
+| `innenstadt` | Alt oder neu aufbauen: Preise nach Größe, Anlass und Antworten je Stadt |
 | `schnapsideen` | Zehn Einfälle, die der Spieler selbst erlässt. Ihre Nachspiele stehen am Ende von `ereignisse` |
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
 | `kuriositaeten` | Easter Eggs: wann, wo, welcher Text und was daran stimmt. Quellen als Kommentar |
@@ -62,6 +63,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `volk`, `haushalt`, `nothilfe` | Essen, Heizen, Zuzug, Wohnstufen, Steuern und Ausgaben, Hilfe |
 | `politik`, `stimmung`, `wahl` | Gesetze und Versprechen, Ursachen und Streik, Wahlkampf, Wahl und Umsturz |
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
+| `innenstadt` | Alt oder neu: welche Stadt offen ist, Bezahlen, Fertigstellung, `stadtgesicht` für die Karte |
 | `schnapsideen` | Erlassen, Ruhezeit, welches Nachspiel kommt, dazu Zwerg, Rakete und Biergärten für die Karte |
 | `presse`, `chronik`, `meldungen`, `buerger` | Was gedruckt, gemerkt, gemeldet und gesagt wird |
 | `landrat` | Beraterin in Westdeutschland |
@@ -96,7 +98,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.
 - **Jede Wirkung auf die Stimmung hat eine Ursache mit Namen,** die der Spieler sieht. Alle stehen in `ursachen` in `logik/stimmung.ts`.
 - **Jede Ablehnung nennt den Grund** in einem Satz, der sagt, was stattdessen geht.
-- **Jede Wahl zeigt ihre Folgen vorher.** Wer nicht antwortet, bekommt nach der Bedenkzeit die erste Antwort.
+- **Jede Wahl zeigt ihre Folgen vorher.** Wer nicht antwortet, bekommt nach der Bedenkzeit die erste Antwort. Fragen ohne Bedenkzeit (`in: null`, etwa alt oder neu aufbauen) warten ewig, kosten offen nichts und bekommen nie eine Ersatzantwort.
 - **Texte im Spiel:** deutsch, geduzt, kurz, ohne Gedankenstriche, passend zu 1950. Bezeichner deutsch und ohne Umlaute.
 - **Echt und erfunden:** Länder und Städte sind echt, Personen, Parteien und Zeitungen erfunden. Keine Namen, Bilder oder Töne aus anderen Spielen. Alle Bilder entstehen im Code.
 - **Farbe allein trägt nie eine Aussage.** Dazu gehört ein Zeichen, Muster oder Text. `prefers-reduced-motion` gilt.
@@ -111,7 +113,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Eine Vorausrechnung.** Wie lange Vorrat und Kasse reichen, sagt nur `logik/versorgung.ts`. Ampel, Warnung, Handel und Beraterin lesen dort. Wer woanders nachrechnet, erzeugt Widersprüche auf dem Bildschirm.
 - **Zwei Ratgeber.** `logik/landrat.ts` berät in Westdeutschland, `logik/rat.ts` in Europa und steuert dort zugleich die Bots.
 - **`zufall` oder `wuerfel`.** `zufall(p)` verändert den Spielstand und darf nur in Regeln stehen. In Abfragen gehört `wuerfel` oder `waehleAus`, sonst ändert das Hinsehen die Partie.
-- **Spielstand geändert?** Dann `VERSION` in `logik/partie.ts` erhöhen (jetzt 10). Ältere Stände werden abgelehnt, umgerechnet wird nicht. `spielstand.ts` vergleicht mit einer frischen Partie, neue Felder brauchen deshalb schon beim Start einen Wert. Ausnahme ist ein freiwilliges Feld wie `Staat.schnaps`: Es fehlt, bis es gebraucht wird, und `spielstand.ts` prüft es eigens. Dann bleibt die Nummer.
+- **Spielstand geändert?** Dann `VERSION` in `logik/partie.ts` erhöhen (jetzt 10). Ältere Stände werden abgelehnt, umgerechnet wird nicht. `spielstand.ts` vergleicht mit einer frischen Partie, neue Felder brauchen deshalb schon beim Start einen Wert. Ausnahme ist ein freiwilliges Feld wie `Staat.schnaps` oder `Gebaeude.innenstadt`: Es fehlt, bis es gebraucht wird, und `spielstand.ts` prüft es eigens. Dann bleibt die Nummer.
 - **Neues Ereignis?** Immer ans Ende von `EREIGNISSE`. Die Stelle in der Liste geht in den Zufall ein, ein Einschub ändert alle Partien.
 - **Karte geändert?** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Sonst malt die Ansicht nichts neu, und gemerkte Arbeitswege bleiben alt.
 - **`europa.ts` und `westdeutschland.ts` sind erzeugt.** Nie von Hand ändern, sondern über `werkzeug/`.

@@ -94,7 +94,7 @@ describe('Die Akte', () => {
     const koeln = staedte.find(e => e.schluessel === 'i-Köln')!;
     expect(koeln.absender).toEqual({ name: 'Wilhelmine Kessenich', amt: 'Bürgermeisterin', ort: 'Köln', figur: 'buergermeisterin' });
     expect(koeln.wahlen.map(w => w.folgen.map(f => f.text))).toEqual([
-      ['−30 Stein', 'Arbeiter im Rheinland +1,5', 'Bauern im Rheinland +1,5', 'fertig in 12 Monaten'], ['−60 Geld', '+24 Wohnraum', 'Unternehmer im Rheinland +3', 'fertig in 6 Monaten'],
+      ['−30 Stein', 'Arbeiter im Rheinland +1,5', 'Bauern im Rheinland +1,5', 'fertig in 12 Monaten'], ['−60 Geld', '+24 Wohnraum', 'Unternehmer im Rheinland +1,5', 'fertig in 9 Monaten'],
     ]);
   });
 
@@ -137,6 +137,7 @@ describe('Die Antwort', () => {
     expect(p.kartenstand).toBeGreaterThan(stand);
     expect(p.meldungen.at(-1)).toMatchObject({ text: `Hannover baut auf. Fertig im ${datum(w.monate)}.`, feld: g.feld });
     expect(zeitleiste(p).find(t => t.titel === 'Hannover ist fertig')).toMatchObject({ art: 'bau', in: w.monate, feld: g.feld, bezirk: b });
+    expect(faeden(p).filter(x => x.includes('Hannover'))).toEqual([`In ${w.monate} Monaten ist Hannover fertig. ${STADTSTILE[stil].termin}`]);
     expect(offen(p)).toEqual([]);
     for (let m = 0; m < w.monate; m++) {
       // Ein Haus im selben Bezirk könnte dazukommen, hier baut aber niemand.
@@ -158,7 +159,7 @@ describe('Die Antwort', () => {
     expect(art(kern(p, 'Essen'))).toBe('offen');
     waehle(p, 'Essen', 'neu');
     expect(haeuser().map(art)).toEqual(haeuser().map(() => null));
-    for (let m = 0; m < 6; m++) { reich(s); monate(p, 1); }
+    for (let m = 0; m < innenstadtpreis('Essen', 'neu').monate; m++) { reich(s); monate(p, 1); }
     const { nr } = haeuser()[0], neu = { ...haeuser()[0], feld: haeuser()[0].feld };
     expect(new Set(haeuser().map(art))).toEqual(new Set(['neu']));
     expect([art(neu), art(kern(p, 'Köln')), stadtgesicht(p, Object.values(p.gebaeude).find(g => g.typ === 'zeche')!)]).toEqual(['neu', 'offen', null]);
@@ -168,7 +169,7 @@ describe('Die Antwort', () => {
   it('fasst mehrere Städte im Bezirk zu einer Zeile je Stil zusammen', () => {
     for (const [name, stil] of [['Hamburg', 'alt'], ['Hannover', 'alt'], ['Bremen', 'neu']] as const) kern(p, name).innenstadt = { stil, seit: 0, bis: 1, fertig: true };
     const b = ursachen(p, s)[p.bezirk[stadt('Hamburg').feld]], zeilen = (g: 'arbeiter' | 'bauern' | 'unternehmer') => b[g].filter(u => u.thema === 'innenstadt').map(u => [u.text, u.wert]);
-    expect([zeilen('arbeiter'), zeilen('bauern'), zeilen('unternehmer')]).toEqual([[['Das alte Stadtbild', 2.5]], [['Das alte Stadtbild', 2.5]], [['Die neue Innenstadt', 1]]]);
+    expect([zeilen('arbeiter'), zeilen('bauern'), zeilen('unternehmer')]).toEqual([[['Das alte Stadtbild', 2.5]], [['Das alte Stadtbild', 2.5]], [['Die neue Innenstadt', 0.5]]]);
   });
 });
 
@@ -201,7 +202,7 @@ describe('Das Dilemma', () => {
     for (const { name } of STAEDTE) kern(p, name).innenstadt = { stil, seit: 0, bis: 1, fertig: true };
     const zeile = landesgruende(p, s).gruende.filter(x => x.thema === 'innenstadt');
     expect(zeile.map(x => x.text)).toEqual([STADTSTILE[stil].grund]);
-    expect(zeile[0].zahl).toBeGreaterThan(0.5);
+    expect(zeile[0].zahl).toBeGreaterThan(0.3);
     expect(zeile[0].zahl).toBeLessThanOrEqual(1.6);
   });
 });

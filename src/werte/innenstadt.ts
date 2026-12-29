@@ -34,19 +34,20 @@ export interface Innenstadtpreis {
 /**
  * Drei Größen statt eines Preises je Trümmerfeld, damit auf der Karte runde Zahlen stehen.
  * Räumen bringt 7 Stein je Feld. Nach der Tabelle in `szenarien.ts` reicht das in jeder Stadt für das alte Stadtbild.
+ * Gemessen bis zur ersten Wahl: Wer der Beraterin folgt, gewinnt mit beidem gleich viel, 1 bis 1,5 Punkte. Mit 3, 5 und 6 Monaten und doppelter Stimmung brachte neu fast 3.
  */
 export const STADTGROESSEN = {
   klein: {
     alt: { geld: 0, stein: 10, monate: 6, wohnraum: 0, stimmung: { arbeiter: 0.5, bauern: 0.5, unternehmer: 0 }, aufbau: 1 },
-    neu: { geld: 20, stein: 0, monate: 3, wohnraum: 8, stimmung: { arbeiter: 0, bauern: 0, unternehmer: 1 }, aufbau: 1 },
+    neu: { geld: 20, stein: 0, monate: 4, wohnraum: 8, stimmung: { arbeiter: 0, bauern: 0, unternehmer: 0.5 }, aufbau: 1 },
   },
   mittel: {
     alt: { geld: 0, stein: 20, monate: 9, wohnraum: 0, stimmung: { arbeiter: 1, bauern: 1, unternehmer: 0 }, aufbau: 2 },
-    neu: { geld: 40, stein: 0, monate: 5, wohnraum: 16, stimmung: { arbeiter: 0, bauern: 0, unternehmer: 2 }, aufbau: 2 },
+    neu: { geld: 40, stein: 0, monate: 7, wohnraum: 16, stimmung: { arbeiter: 0, bauern: 0, unternehmer: 1 }, aufbau: 2 },
   },
   gross: {
     alt: { geld: 0, stein: 30, monate: 12, wohnraum: 0, stimmung: { arbeiter: 1.5, bauern: 1.5, unternehmer: 0 }, aufbau: 3 },
-    neu: { geld: 60, stein: 0, monate: 6, wohnraum: 24, stimmung: { arbeiter: 0, bauern: 0, unternehmer: 3 }, aufbau: 3 },
+    neu: { geld: 60, stein: 0, monate: 9, wohnraum: 24, stimmung: { arbeiter: 0, bauern: 0, unternehmer: 1.5 }, aufbau: 3 },
   },
 } as const satisfies Record<string, Record<Stadtstil, Innenstadtpreis>>;
 export type Stadtgroesse = keyof typeof STADTGROESSEN;
@@ -64,7 +65,7 @@ export interface Innenstadtwerte {
 /** Alle Menschen hier sind erfunden. */
 export const INNENSTAEDTE: Record<Innenstadt, Innenstadtwerte> = {
   Bonn: {
-    groesse: 'klein', von: { name: 'Adelheid Pützfeld', amt: 'Zimmervermittlung' }, titel: 'Bonn braucht Betten',
+    groesse: 'klein', von: { name: 'Adelheid Pützfeld', amt: 'Zimmervermittlerin' }, titel: 'Bonn braucht Betten',
     text: 'Ein Abgeordneter wohnt noch neben der Waschküche. Das Bundeshaus bleibt, wie es ist. Es war teuer genug.',
     alt: 'Enge Gassen, schiefe Giebel. Staatsgäste gehen hintereinander.', neu: 'Breite Zufahrten für schwarze Limousinen. Bisher gibt es davon vier.',
   },

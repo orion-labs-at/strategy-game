@@ -41,7 +41,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 2 | Kraftwerke verbrennen ihren Brennstoff | 3 |
 | 3 | Betriebe der Bots, dann Erträge, Verbrauch und Abgaben der Regionen | 3 |
 | | **B. Einmal für alle** | |
-| 4 | Weltlage, dann Verträge zwischen Staaten, Handel und neue Preise. In Westdeutschland nur der Weltmarkt | 3 |
+| 4 | Weltlage, dann Verträge zwischen Staaten, Handel und neue Preise. In Westdeutschland nur der Weltmarkt, und vorher werden Innenstädte fertig | 3 |
 | | **C. Staat für Staat, alles nacheinander** | |
 | 5 | Am Wahltag werden die Stimmen gezählt, noch vor der Abrechnung. Dann Hunger, in Westdeutschland ist die Nahrung schon über den Monat gegessen | 1 |
 | 6 | Kälte im Winter | V1 |
@@ -83,6 +83,8 @@ Gebaut wird in Sekunden. Die Monate gelten für einen Monat zu 12 Sekunden, in W
 | Festung, Flugplatz (4) | 96 | 8 |
 | Flusskraftwerk | 144 | 12 |
 | Großprojekt (9) | 480 | mindestens 40 |
+
+Eine Innenstadt hat eine feste Bauzeit von 4 bis 12 Monaten, weil alles schon am ersten Tag bezahlt ist (Abschnitt 11).
 
 Lagerhaus und Vorposten gibt es nur im Europa-Testlauf. In Westdeutschland gehört dir das ganze Land, und jede Stadt hat ein Lager.
 
@@ -235,6 +237,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Ein Ereignis kommt nie später als vier Monate nach dem letzten, und nie ohne Anzeichen
 - Mit leerer Kasse und allen teuren Gesetzen gewinnt niemand eine Wahl
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
+- Alt oder neu: In jeder Größe und jedem Bezirk ist das alte Stadtbild beliebter und das neue schneller. Das neue kostet immer mehr als die Notwohnungen, die es erspart. Mit beidem lässt sich die erste Wahl gewinnen
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 
 **Krieg (4)**
@@ -269,6 +272,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Aufbau in 3D, elf Waren, Träger, Strom | ja | ja |
 | Bezirke mit eigenen Arbeitern und eigener Stimmung | sechs | einer |
 | Trümmer und Wohnungssuchende | ja | nein |
+| Innenstädte, alt oder neu | 10 | keine |
 | Drei Wohnstufen und Winter | ja | ja |
 | Drei Gruppen, vier Parteien, acht Gesetze, drei Steuern | ja | ja |
 | Ereignisse | 24, dazu 7 Nachgeschichten | 12 |
@@ -285,7 +289,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 452 Tests in 25 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 473 Tests in 26 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
@@ -350,6 +354,41 @@ Zusammen sind das 506 Einwohner und 94 Menschen ohne Wohnung. Im Januar 1950 lie
 In der Kasse liegen 240 Geld. Die Vorräte stehen in Abschnitt 20.
 
 **Trümmer** räumst du für 6 Geld je Feld. Das bringt 7 Stein und 1 Stahl, macht Bauland frei und hebt die Stimmung im Bezirk. Es gibt 47 Trümmerfelder.
+
+### Alt oder neu aufbauen
+
+Liegt in einer Stadt kein Trümmerfeld mehr, entscheidest du einmal, wie ihre Innenstadt wieder aussieht. Das bleibt für immer so. Der Merksatz: **Alt kostet Steine und Zeit und ist beliebter. Neu kostet Geld, geht schneller und schafft Wohnungen.**
+
+| Größe | Städte | Antwort | Kostet | Monate | Wohnraum | Arbeiter / Bauern / Unternehmer im Bezirk |
+|---|---|---|---|---|---|---|
+| Klein | Bonn, Bremen, München | Das alte Stadtbild | 10 Stein | 6 | 0 | +0,5 / +0,5 / 0 |
+| | | Breite Straßen, neue Häuser | 20 Geld | 4 | 8 | 0 / 0 / +0,5 |
+| Mittel | Hannover, Frankfurt, Stuttgart, Nürnberg | Das alte Stadtbild | 20 Stein | 9 | 0 | +1 / +1 / 0 |
+| | | Breite Straßen, neue Häuser | 40 Geld | 7 | 16 | 0 / 0 / +1 |
+| Groß | Hamburg, Essen, Köln | Das alte Stadtbild | 30 Stein | 12 | 0 | +1,5 / +1,5 / 0 |
+| | | Breite Straßen, neue Häuser | 60 Geld | 9 | 24 | 0 / 0 / +1,5 |
+
+- Es ist egal, wer die Trümmer geräumt hat und wie. Offen lassen kostet nichts. Es gibt keine Frist, keine Mahnung und keine Ersatzantwort
+- Bezahlt wird sofort und ganz. Wohnraum, Stimmung und das neue Stadtbild kommen erst mit der Fertigstellung. Umbauen und Abbrechen gibt es nicht
+- Räumen bringt 7 Stein je Feld. Nach der Tabelle oben reicht das in jeder Stadt für das alte Stadtbild. Wie viele Felder wirklich zu Bonn und wie viele zu Köln zählen, hängt vom Startwert ab, denn sie zählen zur näheren Stadt. Köln kann sogar ohne Trümmer beginnen. Dann steht die Frage dort von Anfang an offen
+- Im Monat der Fertigstellung kommt Aufbaustimmung dazu, wie bei neuen Häusern: 1, 2 oder 3 je nach Größe, bei beiden Antworten gleich viel
+- Die Frage steht in der Kopfleiste, auf dem Schreibtisch und im Fenster des Rathauses. In der Kopfleiste steht immer nur eine Stadt, im Rathaus erreichst du jede. Von selbst geht nichts auf
+- Die Akte sagt, wie viele Menschen im Bezirk eine Wohnung suchen und was bis zur Wahl nicht mehr fertig wird
+- Alle zehn Städte alt kosten 200 Stein und bringen im Land 1,5 Punkte. Alle zehn neu kosten 400 Geld, bringen 0,4 Punkte und Wohnraum für 160 Menschen
+
+Texte und Zahlen stehen in `src/werte/innenstadt.ts`, die Regel in `src/logik/innenstadt.ts`.
+
+**Gemessen** über die Schnittstelle mit 48 Startwerten, Punkte beim Ergebnis der ersten Wahl gegenüber derselben Partie, in der alle Städte offen bleiben. Dahinter der Standardfehler:
+
+| Antwort | Der Beraterin folgen | mit schlechten Entscheidungen | Gut spielen |
+|---|---|---|---|
+| Ohne Antwort, Ergebnis im Mittel | 57,8 % | 52,8 % | 72,7 % |
+| Alles alt | +1,5 ± 0,4 | +1,1 ± 0,4 | 0,0 ± 1,1 |
+| Alles neu | +1,4 ± 0,7 | +1,3 ± 0,6 | −1,6 ± 1,0 |
+| Neu nur, wo viele eine Wohnung suchen | +1,6 ± 0,7 | nicht gemessen | −0,7 ± 1,0 |
+| Neu nur, wo kaum jemand sucht | +1,0 ± 0,5 | nicht gemessen | −0,1 ± 1,0 |
+
+Keine Antwort ist immer die bessere. Wer gut spielt, dem fehlt das Geld für „neu“ an anderer Stelle. Dass die Antwort nach Wohnungsnot besser ist als die umgekehrte, zeigt die Messung nicht sicher, der Unterschied ist kleiner als die Streuung. Eine Stadt bringt vor der ersten Wahl ohnehin wenig, das Stadtbild ist die eigentliche Belohnung. Wer nichts entscheidet, spielt Schritt für Schritt dieselbe Partie wie ohne die Regel.
 
 ## 12. Waren, Betriebe und Strom
 
@@ -448,6 +487,7 @@ Jeder Einwohner isst 0,2 Nahrung im Monat, über den ganzen Monat verteilt. Fehl
 - Im Januar 1950 suchen 94 Menschen eine Wohnung. Jeden Monat kommen je Bezirk 0,3 Menschen und 0,6 % der Einwohner dazu
 - Wird Wohnraum frei, ziehen Suchende desselben Bezirks am Monatsende sofort ein. Sucht dort niemand mehr, füllen sich die Häuser langsam: 0,5 Menschen und 3,5 % der Einwohner im Monat
 - Wer seine Wohnung verliert, zieht nicht weg, sondern sucht
+- Eine moderne Innenstadt bringt Wohnraum für 8, 16 oder 24 Menschen, je nach Größe der Stadt (Abschnitt 11). Er zählt zum Rathaus und hat keine Wohnstufe
 
 ### Drei Wohnstufen
 
@@ -489,7 +529,7 @@ Jeder Einwohner isst 0,2 Nahrung im Monat, über den ganzen Monat verteilt. Fehl
 | Unterhalt | 0,50 Geld je Gebäude und Monat, Trümmer kosten nichts |
 | Gesetze | je Einwohner und Monat, siehe Abschnitt 17 |
 | Raten und Zuschüsse | aus deinen Antworten auf Ereignisse |
-| Einmalig | Bauen, Räumen, Reden, Besuche, Entscheidungen |
+| Einmalig | Bauen, Räumen, neue Innenstädte, Reden, Besuche, Entscheidungen |
 
 - Gesetze werden zuletzt bezahlt. Reicht das Geld nicht, wirkt nur der bezahlte Teil. Der Ärger über ein Gesetz bleibt, und alle Gruppen nehmen es dir übel, mit bis zu 8 Punkten
 - Zwei Monate bevor die Kasse leer ist, warnt eine Meldung
@@ -518,6 +558,8 @@ Drei Gruppen wollen Verschiedenes: Arbeiter eine Wohnung, Arbeit und billiges Br
 | Wohnungen: je Stufe über oder unter der Erwartung | +6 oder −6 | +3,5 oder −3,5 | 0 |
 | Volle Läden, je nach Anteil der Güter | bis +12 | bis +6 | bis +9 |
 | Gewöhnung an Güter, nach dem ersten Jahr | −5 | −2,5 | −4,5 |
+| Das alte Stadtbild: je Stadt im Bezirk +0,5, +1 oder +1,5 nach Größe | bis +3 | bis +3 | 0 |
+| Die neue Innenstadt: je Stadt im Bezirk +0,5, +1 oder +1,5 nach Größe | 0 | 0 | bis +3 |
 | Rauch: −1,1 je Kohlekraftwerk im Land, mit Filterpflicht nur 30 % davon | bis −5 | bis −5 | 0 |
 | Höfe: ein Hof für 11 Bauern ist genug | | −9 bis +7 | |
 | Getreide wird gekauft | | +4 | |
@@ -680,6 +722,8 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 
 Es gibt 12 Briefe. Der erste kommt frühestens in Monat 5, dann folgt alle 4 bis 7 Monate einer. Jeder hat zwei Antworten mit kleiner Wirkung im Bezirk des Absenders. Manche kosten 4 bis 12 Geld. Nach 3 Monaten verfällt ein Brief. Nicht zu antworten kostet nichts.
 
+Alt oder neu (Abschnitt 11) kommt wie ein Ereignis als Akte mit Absender, ist aber keines: Es reift nicht, verdrängt kein anderes, läuft nicht ab und hat nur zwei Antworten. In die Zeitung kommt es nicht, in die Chronik erst mit der Fertigstellung.
+
 ## 20. Weltmarkt und Nothilfe
 
 Du handelst mit einem namenlosen Weltmarkt. Einkaufen kostet 125 % des Weltpreises, Verkaufen bringt 70 %. Die Preise in der Tabelle gelten, solange der Weltpreis beim üblichen Wert liegt.
@@ -724,6 +768,7 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
 - Hast du etwas versprochen und noch nicht gehalten, erinnert sie daran, ab 3 Monaten vor der Abrechnung dringend. Zum Wortbruch rät sie nie
+- Ob eine Stadt alt oder neu aufgebaut wird, sagt sie nicht. Wohnraum einer Innenstadt im Bau rechnet sie aber mit
 - Gehen Nahrung oder Kohle aus, kommt alles, was dagegen hilft, vor den Rest
 - „Zeig es mir“ führt zur Stelle, „So machen“ führt den Rat aus. In den Einstellungen lässt sie sich abschalten
 
@@ -737,7 +782,7 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 | Arbeit | ab 5 % ohne Arbeit, oder weniger als 90 % der Stellen besetzt | ab 12 % ohne Arbeit |
 | Strom | weniger als 8 % Reserve | weniger als 90 % gedeckt |
 
-Ampel, Meldungen, Handel und Beraterin rechnen mit derselben Vorschau. Sie schaut höchstens 24 Monate voraus. Die **Zeitleiste** unten zeigt heute und die nächsten 12 Monate mit allem, was fertig wird, abläuft oder entschieden werden muss.
+Ampel, Meldungen, Handel und Beraterin rechnen mit derselben Vorschau. Sie schaut höchstens 24 Monate voraus. Die **Zeitleiste** unten zeigt heute und die nächsten 12 Monate mit allem, was fertig wird, abläuft oder entschieden werden muss, auch den Innenstädten im Bau.
 
 **Einführung:** Acht Schritte führen durch die ersten 6 Monate: Trümmer, Nahrung, Wohnhaus, Handel, Stimmungskarte, Büro, Kohle und das erste Gesetz. Dazu erklärt das Spiel fünf Dinge einmal, wenn sie zum ersten Mal vorkommen: Depesche, Staatsziel, Wahlkampf, Streik und Winter. Jeder Schritt lässt sich überspringen, die ganze Einführung beenden.
 

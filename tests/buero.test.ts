@@ -11,6 +11,7 @@ import { auffaellig } from '../src/oberflaeche/buero/schreibtisch';
 import { Tendenz, type Bezirksstand } from '../src/oberflaeche/buero/tendenz';
 import { neuesSpiel, type Entscheidung, type GebaeudeTyp, type Termin } from '../src/schnittstelle';
 import { BERUFE } from '../src/werte/buerger';
+import { INNENSTAEDTE } from '../src/werte/innenstadt';
 
 const GRUPPEN = ['Arbeiter', 'Bauern', 'Unternehmer'];
 const gut = (text: string): { text: string; gut: boolean } => ({ text, gut: true }), schlecht = (text: string): { text: string; gut: boolean } => ({ text, gut: false });
@@ -151,6 +152,7 @@ describe('Anzeigen passen zum Spiel', () => {
       expect(istFrau(frau), frau).toBe(true);
       expect(istFrau(mann), mann).toBe(false);
     }
+    for (const { von } of Object.values(INNENSTAEDTE)) if (typeof von !== 'string') expect(istFrau(von.amt), von.name).toBe(['Adelheid', 'Meta'].includes(von.name.split(' ')[0]));
   });
 
   it('Ketten sprechen von Nahrung wie der Rest des Spiels', () => {
