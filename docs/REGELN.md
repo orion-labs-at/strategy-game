@@ -237,6 +237,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 - Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
+- Spuren, Fundstücke, Umzüge und Easter Eggs teilen sich kein Feld und sperren keinen Bauplatz. Danach zu suchen ändert den Spielstand nicht
 
 **Krieg (4)**
 - Ausbildung dauert exakt so lange wie angegeben, auch über Pausen hinweg
@@ -276,7 +277,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Weltlagen, die einen Weltpreis bewegen | 7 | 7 |
 | Leserbriefe | 13, dazu 8 von Vereinen | keine |
 | Seltsame Vereine | 8 in vier Paaren | nein |
-| Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel | ja | nein |
+| Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel, Umzüge, Spuren, Fundstücke | ja | nein |
 | Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
@@ -288,7 +289,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 536 Tests in 27 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 575 Tests in 28 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
@@ -722,11 +723,11 @@ Acht erfundene Vereine wachsen aus der Lage im Land, immer zwei sind sich spinne
 - **Gemessen** mit 48 Startwerten bis zur ersten Wahl, der Beraterin gefolgt: Ohne Antwort auf Briefe steigt das Ergebnis im Mittel von 57,9 auf 58,2 %, mit der ersten Antwort von 57,8 auf 57,9 %, mit der letzten von 57,9 auf 58,1 %. Von etwa 5 Briefen bis zur Wahl schreiben Vereine 2, dafür fehlen so viele gewöhnliche. Von etwa 8 gewöhnlichen Akten fällt in jeder zweiten Partie eine weg. Einzeln eingesetzt bewegt jede Antwort auf eine Vereinsakte die Wahl um −0,4 bis +0,9 Punkte und jede Antwort auf einen Vereinsbrief um höchstens 0,4 (16 Startwerte)
 - **Neben Schnapsideen gemessen** mit 16 Startwerten bis zur ersten Wahl, eine Idee je Halbjahr: 43 Nachspiele, genauso viele wie ohne Vereine, im Mittel nach 4,8 statt 4,7 Monaten. Die Vereinsakte kam in 13 von 16 Partien, ohne Schnapsideen in allen 16. In den übrigen 3 kam das letzte Nachspiel erst in Monat 24 oder 25. Danach war für die Akte keine Zeit mehr, und das Paar schlief ein
 - **In der Presse** steht nach einer Vereinsakte die Schlagzeile deiner Antwort groß, und jedes der drei Blätter schreibt seinen eigenen Satz dazu
-- **Im Spielstand** bleibt, welcher Verein wann und in welchem Bezirk seinen großen Tag hatte und was du geantwortet hast. Darauf bauen später Umzüge und Spuren auf der Karte auf
+- **Im Spielstand** bleibt, welcher Verein wann und in welchem Bezirk seinen großen Tag hatte und was du geantwortet hast. Darauf bauen Umzüge und Spuren auf der Karte auf
 
 ### Satire am Rand
 
-Anzeigen, Radiozeilen, Wahlplakate, Tafeln, Bekanntmachungen, Sätze der Staatssekretärin und Titel sind Verzierung. Nichts davon bewegt Geld, Stimmung oder Zufall. Der Schalter „Satire“ in den Einstellungen blendet sie aus, die Partie bleibt dieselbe.
+Anzeigen, Radiozeilen, Wahlplakate, Tafeln, Bekanntmachungen, Sätze der Staatssekretärin, Titel, Umzüge, Spuren und Fundstücke sind Verzierung. Nichts davon bewegt Geld, Stimmung oder Zufall. Der Schalter „Satire“ in den Einstellungen blendet sie aus, die Partie bleibt dieselbe.
 
 - **Wann nicht gescherzt wird:** wenn mehr als 5 % hungern oder frieren, solange ein ernstes Ereignis oder der Lastenausgleich offen oder angekündigt ist, und 3 Monate nach der Antwort auf ein ernstes Ereignis. In der Not sagt das Radio nur, dass die Unterhaltung entfällt. Auch schon gedruckte Anzeigen und die Ausschnitte unter „Vermischtes“ verschwinden so lange
 - **Anzeigen:** höchstens eine je Ausgabe, nie neben einer schlechten Nachricht, jede einmal je Partie. Was zur Lage passt, geht vor. „Aus aller Welt“ kommt höchstens alle 3 Monate, dann aber mit Vorrang. Keine Firma wirbt zwei Monate hintereinander. Zwei oder drei Vereinszeilen je Partie bleiben für das Vereinsregister aufgehoben
@@ -734,6 +735,10 @@ Anzeigen, Radiozeilen, Wahlplakate, Tafeln, Bekanntmachungen, Sätze der Staatss
 - **Wahlplakate:** in den 6 Monaten vor der Wahl, immer alle vier Parteien zugleich
 - **Bekanntmachungen:** ein Zettel je Halbjahr am Regierungssitz, die ersten zwei Jahre lang
 - **Titel am Wahlabend:** höchstens zwei, ohne Vorteil und nie vorher angekündigt. Gezählt werden geräumte Trümmer, selbst beantwortete und liegen gelassene Akten, gebrochene Versprechen, ein Sieg unter 51 % und die Aufsicht über die Presse. Trifft nichts davon zu, verleiht der Verein einen Titel, dessen Akte in dieser Wahlperiode auf dem Tisch lag
+- **Umzüge:** Solange die eigene Akte eines Vereins offen ist, steht er vor der Stadt seines Wortführers. Die Kreisdenker gehen im Kreis, der Automobilclub steht in der Schlange, alle anderen haben einen Stand. Es kommen höchstens 24 Leute, bei einfacher Grafik die Hälfte. Bei einem Bündnis, bei Streik irgendwo im Land und in der Not gibt es keinen, ebenso weniger als 8 Felder von Demonstranten entfernt
+- **Spuren:** Hatte ein Verein seinen großen Tag, bleibt vor seiner Stadt etwas stehen, sobald die Akte beantwortet oder verfallen ist. Es ist bei jeder Antwort dasselbe und bleibt für immer. Ein Bündnis hinterlässt nichts
+- **Fundstücke:** höchstens fünf zugleich. Zwei gibt es von Anfang an, eins ab Monat 4. Die übrigen hängen an der Wahl, am Ärger der Bauern, an einem Verein und an zwei erledigten Ereignissen
+- **Platz und Klick:** Spuren und Fundstücke stehen auf freien Feldern im eigenen Land und sperren keins davon. Wird dort oder direkt davor gebaut, stehen sie danach woanders. Der Text kommt erst beim Klick und klebt dann im Album „Kuriositäten“. In der Not und beim Bauen schweigen sie. Was gefunden ist, weiß nur der Browser
 
 ## 20. Weltmarkt und Nothilfe
 
