@@ -8,7 +8,7 @@ Alle Zahlen sind ungetestete Startwerte. Die vollständige Liste der Staaten und
 
 ## 1. Zwei Ebenen
 
-- **Heimatkarte:** die isometrische Baukarte rund um deine Hauptstadt mit Gebäuden, Wegen und Trägern. Du übernimmst ein fertiges Land: Häuser und Betriebe stehen schon, je nach Szenario liegen Trümmer dazwischen. Ihr Abriss bringt Stein
+- **Heimatkarte:** die drehbare 3D-Baukarte mit Gebäuden, Wegen und Trägern. In V1 zeigt sie ganz Westdeutschland mit sechs Bezirken und zehn Städten, sonst die Umgebung deiner Hauptstadt. Du übernimmst ein fertiges Land: Häuser und Betriebe stehen schon, je nach Szenario liegen Trümmer dazwischen
 - **Weltkarte:** alle Staaten mit Regionen, Flüssen, Handelsrouten, Bündnissen und Fronten. Hier laufen Diplomatie, Handel und Feldzüge
 
 Küsten, Flüsse und Grenzen entstehen aus den gemeinfreien Daten von Natural Earth, zurückgeführt auf den Stand von 1950.
@@ -21,7 +21,7 @@ Angriffe laufen von Region zu Region. Wem eine Region gehört, entscheidet die K
 
 | Schritt | Wer handelt selbst | Was mit den anderen ist |
 |---|---|---|
-| Erste spielbare Version | nur du in Westdeutschland | sichtbar, aber ohne eigenes Handeln. Zwischenhändler kaufen und verkaufen |
+| Erste spielbare Version (V1) | nur du in Westdeutschland | nicht im Spiel. Handel läuft über einen namenlosen Weltmarkt (Abschnitt 6) |
 | Etappe 3 | 8 Staaten in Europa | auf der Karte sichtbar, Grenzen geschlossen. Zwischenhändler handeln für sie |
 | Etappe 4 | dieselben 8 Staaten | weiter geschlossen, auch für Truppen. Landkrieg gibt es nur zwischen direkten Nachbarn, zum Beispiel Polen und der Sowjetunion. Großbritannien und Schweden sind erst mit den Landungsschiffen aus Etappe 5 erreichbar |
 | Etappe 5 | alle 80 Staaten | Kolonien gehören zu ihrer Kolonialmacht und können sich lösen |
@@ -59,7 +59,7 @@ Wie schwer ein Start ist, hängt von Größe **und** Lage ab. Mehr dazu in Absch
 
 - Aus Lage und Ziel entsteht für jedes Land ein eigenes Startszenario. Die genauen Zielwerte stehen in `src/werte`
 - **Empfohlener Start:** Westdeutschland. Viel zu bauen, gute Rohstoffe, Nachbarn mit offenen Grenzen. Es ist zugleich das Tutorial: Ein Berater führt durch die ersten Minuten und erklärt nur, was gerade gebraucht wird
-- **Staatsform:** Du wählst sie beim Start frei (siehe `POLITIK.md`, Abschnitt 1). Bots beginnen, wie es 1950 war: Sowjetunion, Polen und Jugoslawien als Diktatur, die anderen fünf als Demokratie
+- **Staatsform:** Du wählst sie beim Start frei, nur V1 ist immer eine Demokratie (`POLITIK.md`, Abschnitt 1). Bots beginnen, wie es 1950 war: Sowjetunion, Polen und Jugoslawien als Diktatur, die anderen fünf als Demokratie
 - **Ohne eigene Armee:** Westdeutschland und Österreich stehen unter Aufsicht der Siegermächte und brauchen für Truppen deren Zustimmung (siehe `STAATEN.md`, Abschnitt 5)
 
 Die übrigen 72 Staaten stehen mit Größe und Lage in `STAATEN.md`.
@@ -160,7 +160,9 @@ Sie sind auch gefährdet: Wer nur eine Ware verkauft, leidet unter jedem Preisst
 
 ## 6. Handelswege, Weltmarkt und Schutz
 
-Die ganze Welt handelt ab Etappe 5. Bis dahin gelten die einfachen Regeln aus `REGELN.md`, Abschnitt 10.
+Die ganze Welt handelt ab Etappe 5. Bis dahin gelten im Europa-Testlauf die einfachen Regeln aus `REGELN.md`, Abschnitt 10.
+
+**In V1** gibt es nur einen namenlosen Weltmarkt: Einkaufen kostet rund 25 % mehr als der Grundpreis, Verkaufen bringt rund 30 % weniger. Die Preise schwanken langsam, und je Ware und Monat ist nur eine begrenzte Menge zu haben. Er hilft über einen Engpass, ersetzt aber keine eigenen Betriebe.
 
 ### Wege
 
@@ -257,7 +259,7 @@ Energie ist das Rückgrat: Ohne Strom stehen Fabriken, Bahn und Radio still. Was
 
 | Quelle | Ab | Voraussetzung | Nachteil |
 |---|---|---|---|
-| Kohle | 1950 | Revier (Ruhr, Oberschlesien, Wales, Donbass) oder Import | schlechte Luft drückt die Stimmung (Abschnitt 15) |
+| Kohle | 1950 | Revier (Ruhr, Oberschlesien, Wales, Donbass) oder Import | schlechte Luft drückt die Stimmung (Abschnitt 15), im Winter heizt auch das Volk damit |
 | Öl | 1950 | Ölfeld oder Import | abhängig vom Weltmarkt und von Engstellen |
 | Wasserkraft | 1950 | Fluss mit Gefälle | teuer, Dürre senkt die Leistung, Streit mit Nachbarn flussabwärts |
 | Atomkraft | 1955 | Großprojekt und Uran | sehr teuer, seltene schwere Unfälle |
@@ -275,20 +277,61 @@ Die Startstufe folgt der Lage von 1950: Das Ruhrgebiet, Mittelengland oder Obers
 
 Ein Aufstieg braucht Infrastruktur, Strom, Bildung und Stabilität. Krieg, Embargo und Stromausfall werfen eine Region zurück. Kredite beschleunigen den Aufstieg, machen aber erpressbar.
 
-### Stadt und Betriebe auf der Heimatkarte
+### Waren und Ketten auf der Heimatkarte
+
+Elf Waren, in beiden Spielarten gleich. Die Mengen gelten je Durchgang eines Betriebs und sind Startwerte aus `src/werte`:
+
+| Ware | Entsteht | Wofür |
+|---|---|---|
+| Holz | Holzfäller am Wald | Bauen, Güter |
+| Stein | Steinbruch am Gebirge, geräumte Trümmer | Bauen |
+| Kohle | Zeche auf einem Vorkommen | Heizen im Winter, Stahl, Strom |
+| Erz | Erzmine auf einem Vorkommen | Stahl |
+| Öl | Ölförderung, in Westdeutschland selten | Handel, ab Etappe 4 Panzer und Flugzeuge |
+| Stahl | Stahlwerk: 2 Erz und 1 Kohle ergeben 2 Stahl | Bauen, Güter |
+| Getreide | Bauernhof auf Grasland | Mehl, Viehfutter |
+| Mehl | Mühle: 8 Getreide ergeben 8 Mehl | Brot |
+| Vieh | Viehhof auf Grasland: 1 Getreide ergibt 3 Vieh | Konserven |
+| Nahrung | Bäckerei: 4 Mehl ergeben Brot für 9. Schlachthof: 5 Vieh ergeben Konserven für 9 | Essen |
+| Güter | Fabrik: 1 Stahl und 1 Holz ergeben 3 Güter | Lebensstandard, Einnahmen aus dem Verkauf |
+
+Brot und Konserven zählen im Lager zusammen als Nahrung. Ab Etappe 7 lagern Konserven getrennt und versorgen eine Armee doppelt so lange wie Brot. Strom ist keine Ware und lässt sich nicht lagern: Ein Kraftwerk macht aus 2 Kohle 10 Strom, ein Flusskraftwerk liefert 6.
+
+### Stadt und Menschen auf der Heimatkarte
 
 | Regel | Startwert | Ab Etappe |
 |---|---|---|
-| Trümmer | Abriss bringt Stein und macht das Feld frei, Zahlen in `src/werte` | V1 |
+| Trümmer räumen | 5 Geld, bringt 8 Stein und 1 Stahl und macht das Feld frei. Solange sie liegen, drücken sie die Stimmung im Bezirk | V1 |
 | Sichtbarer Engpass | Steht ein Betrieb 5 Sekunden still, hört der Rauch auf, und ein Zeichen zeigt, was fehlt | V1 |
-| Kohle im Stahlwerk | 2 Erz und 1 Kohle ergeben 2 Stahl. Kohle ersetzt dort das Öl | V1 |
-| Brot | 3 Getreide werden in der Mühle zu 3 Mehl, in der Bäckerei zu 4 Nahrung | V1 |
-| Arbeitsweg | Bis 8 Felder zum nächsten Wohnhaus volle Leistung, danach 5 % weniger je Feld, höchstens 40 % | V1 |
-| Lebensstandard | 3 Stufen: Nahrung, dazu Güter, dazu Strom, je 6 Monate lang gesichert. Jede Stufe über der ersten bringt 20 % mehr Steuern und 2 Stimmung. Fehlt etwas 3 Monate lang, sinkt das Haus um eine Stufe | V1 |
+| Arbeitsweg | Bis 4 Felder zum nächsten bewohnten Haus volle Leistung, danach 10 % weniger je Feld, aber nie unter der Hälfte. Arbeiter kommen nur aus dem eigenen Bezirk | V1 |
+| Wohnungssuchende | Vertriebene, Ausgebombte und Zugezogene warten in jedem Bezirk auf eine Wohnung. Freie Plätze füllen sich zuerst mit ihnen. Nur in Westdeutschland | V1 |
+| Lebensstandard | Notwohnung, Siedlungshaus, gutes Wohnhaus. Aufstieg nach 4 Monaten mit Nahrung und Gütern, für die dritte Stufe auch mit Strom. Nach 5 schlechten Monaten geht es abwärts. Höhere Stufen haben mehr Platz, zahlen mehr Steuern und kaufen mehr Güter. Je Bezirk steigt höchstens ein Haus im Monat auf | V1 |
 | Geologe | 30 Geld und 3 Monate je Region. In der Hälfte der Fälle ein Fund, mit 50 bis 130 % der erwarteten Menge | 5 |
-| Konserven | 2 Vieh werden im Schlachthof zu 2 Konserven. Sie versorgen eine Armee doppelt so lange wie Nahrung | 7 |
 
-V1 ist die Partie Westdeutschland 1950. Der Europa-Testlauf bekommt die V1-Regeln mit Paket 4.1 (`PLAN.md`, Abschnitt 10).
+### Städte wachsen von selbst (Etappe 7)
+
+Wo Arbeit ist, ziehen Menschen hin, auch wenn du nichts dafür baust. Die Städte in deinen Regionen und bei den Bots werden sichtbar größer oder leerer.
+
+- Fehlen 12 Monate lang Wohnungen für mehr als 10 % der Einwohner einer Region, entsteht am Rand der größten Stadt ein **Slum**, ein Elendsviertel aus Hütten. Er wächst, solange der Mangel anhält
+- Dort ist Arbeitskraft billig: Betriebe der Region + 5 %. Dafür Stimmung − 3, Seuchen verdoppeln ihr Risiko, und Schwarzmarkt und Banden finden Zulauf
+
+| Umgang | Kostet | Folge |
+|---|---|---|
+| Räumen | 10 Geld | Der Slum ist weg, die Menschen nicht. Stimmung − 8, nach 6 Monaten wächst woanders ein neuer |
+| Anschließen: Wasser, Strom, Straßen | 60 Geld, 20 Stein, 6 Monate | Aus Hütten werden Notwohnungen, Stimmung + 6 |
+| Wohnungen bauen | wie üblich | Die einzige Lösung, die bleibt. Der Slum leert sich von selbst |
+
+### Verkehr als Spiegel der Wirtschaft
+
+Was auf der Karte fährt, zeigt echte Werte des letzten Monats und verändert selbst nichts:
+
+| Was du siehst | Was es heißt | Ab Etappe |
+|---|---|---|
+| Viele oder wenige Lastwagen und Züge zwischen den Städten | wie viel dein Land herstellt und verkauft | V1 |
+| Schiffe und Züge über die Grenze | wie viel auf dieser Route wirklich gehandelt wird | 5 |
+| Staus an einer Strecke | Der Weg ist an seiner Höchstmenge. Eine Bahn oder Autobahn lohnt sich | 7 |
+| Leere Straßen, geschlossene Läden | Mangel, Streik oder Ausgangssperre | 6 |
+| Touristen, Gastarbeiter, Auswanderer | wer kommen will und wer geht | 7 |
 
 ## 9. Wie Bot-Staaten denken
 
@@ -336,7 +379,7 @@ Zwei bis drei Ziele folgen aus Rohstoffen, Nachbarn, Geschichte und Staatsform: 
 
 ### Verteilt rechnen
 
-Ein Monat hat 48 Schritte zu 0,25 Sekunden. Die Arbeit verteilt sich darauf:
+Im Takt der Weltpartie hat ein Monat 48 Schritte zu 0,25 Sekunden (`REGELN.md`, Abschnitt 1). Die Arbeit verteilt sich darauf:
 
 | Schritt | Arbeit |
 |---|---|
@@ -371,6 +414,7 @@ Dazu kommen vier Regler, die du auch während der Partie ändern kannst:
 | Geduld des Volkes | Stimmung sinkt 25 % langsamer | wie beschrieben | Stimmung sinkt 25 % schneller |
 | Hilfe der Berater | Vorschlag mit Grund | nur Warnungen | keine, bis du fragst |
 
+- **In V1** gilt ein eigener Takt für Entscheidungen, alle 3 bis 5 Monate. Den Regler für Krisen gibt es dort noch nicht
 - **Erklärt wird beim ersten Mal:** Die erste Wahl, der erste Skandal und der erste Krieg bekommen eine kurze Erklärung, auf jeder Stufe. Danach steht sie im Präsidentenbüro zum Nachschlagen
 - **Bots schummeln nie,** auch nicht auf „Hart“. Sie bekommen keine Waren, keine Truppen und kein Wissen geschenkt
 - **Eisenmodus:** ein einziger Spielstand, der jeden Monat überschrieben wird. Keine Entscheidung lässt sich zurücknehmen. Die Wahl gilt für die ganze Partie
@@ -448,6 +492,7 @@ Nicht nur Staaten machen Politik. Diese Akteure haben eigene Ziele, eigenes Geld
 | Gewerkschaften | Löhne, Mitsprache | Streik, Wahlempfehlung | verhandeln, einbinden, verbieten | 6 |
 | Medien | Auflage, Einfluss | Skandale, Kampagnen | umwerben, verklagen, zensieren | 6 |
 | Kirchen und Bewegungen (Gläubige, Studenten, Friedensbewegung) | Werte, Frieden, Rechte | Predigt, Protest, Vermittlung, stärken oder stürzen Regierungen | anhören, fördern, einschränken | 6 |
+| Hilfsorganisationen | Not lindern, Missstände bekannt machen | helfen, berichten, um Geld bitten | hereinlassen, fördern, ausweisen (`POLITIK.md`, Abschnitt 3) | 6 |
 | Geheimdienste | Macht, Geheimnisse bewahren | Aktionen auf eigene Faust, auch gegen die eigene Regierung | kontrollieren, Chef austauschen | 8 |
 | Konzerne (Öl, Rüstung, Autos) | Lizenzen, niedrige Steuern | investieren, bestechen, mit Abzug drohen | Lizenz vergeben, besteuern, verstaatlichen | 5 im Ausland, 7 bei dir |
 | Rebellen und Untergrund | Freiheit, Abspaltung oder Umsturz | Überfälle, Aufstand, Gegenregierung, ab den 1970er Jahren einzelne Terrorgruppen | verhandeln, bekämpfen, anwerben, im Ausland unterstützen | 5 in Kolonien, 8 bei dir |
@@ -524,7 +569,23 @@ Hier steht, wie Wellen über die Karte ziehen. Was du zu Hause entscheidest und 
 - **Mauern sind Weltpolitik:** Baut ein Staat eine Mauer durch ein geteiltes Land, steigt die Spannung dort um 10. Fällt sie, sinkt die Spannung zwischen den Blöcken um 30, und Nachbarn mit schlechter Stimmung geraten in Bewegung
 - **Unruhen springen über:** Aufstände stecken auch Nachbarländer an (`POLITIK.md`, Abschnitt 5)
 
-## 15. Umwelt und Naturkatastrophen (Etappe 7)
+## 15. Wetter, Umwelt und Unglücke
+
+Wenn nichts anderes dabeisteht, kommt dieser Abschnitt mit Etappe 7.
+
+### Wetter mit Folgen
+
+Jede Region hat ein Klima, daraus entsteht je Jahreszeit das Wetter. Du siehst es auf der Karte, bevor es wirkt. Den Winter spürt dein Volk schon in V1 (`REGELN.md`, Abschnitt 6). Was das Wetter für Armeen bedeutet, steht in `MILITAER.md`, Abschnitt 15.
+
+| Wetter | Wo und wann | Folge | Ab Etappe |
+|---|---|---|---|
+| Regen | Frühling und Herbst, Regenzeit in den Tropen | Feldwege werden zu Schlamm und kosten doppelt so viel Fracht, Straße und Bahn nicht | 5 |
+| Sturm | Küsten, Herbst und Winter | Häfen einen Monat zu, Schiffe warten. Umgestürzte Bäume bringen einmalig Holz | 5 |
+| Winter in kalten Ländern | jedes Jahr, selten sehr streng | Nördliche Häfen und Flüsse frieren zu, Eisbrecher halten sie offen. Ein strenger Winter braucht die Hälfte mehr Kohle | 5 |
+| Trockenheit | Sommer | Flüsse tragen halb so viele Schiffe, Wasserkraft − 25 % | 7 |
+| Hochwasser | an Flüssen nach 2 nassen Monaten | Betriebe am Ufer stehen einen Monat still. Deiche verhindern es | 7 |
+
+**Ernte (7):** Sie kommt im Herbst. Regen zur richtigen Zeit bringt ein gutes Jahr mit + 10 %, ein trockenes ein schlechtes mit − 20 %. Zwei Monate vorher ist es absehbar, dann ist noch Zeit für Vorräte. Kommt es ganz schlimm, wird daraus eine Katastrophe (siehe unten).
 
 ### Verschmutzung
 
@@ -548,6 +609,21 @@ Ein Unfall kommt nur, wo Werke alt, überlastet oder schlecht gewartet sind. Vor
 - Der Wind trägt die Folgen in ein bis drei Nachbarregionen, auch über Grenzen: Ernte dort − 50 % für 12 Monate
 - Offen informieren und warnen halbiert den Schaden bei anderen und bringt Hilfe. Vertuschen verdoppelt den Ärger, sobald Messgeräte im Ausland anschlagen, und das dauert höchstens einen Monat
 
+### Unglücke in Gruben und Werken (Etappe 6)
+
+Sie treffen nur Zechen, Minen und Werke, in denen an Sicherheit gespart wurde: 12 Monate voll ausgelastet, und niemand hat hingesehen. Lange Arbeitszeiten verdoppeln die Gefahr. Vorher warnt die Gewerkschaft. Hörst du zu, kostet es 3 Monate lang 10 % Leistung in diesem Betrieb, und die Gefahr ist gebannt.
+
+Geschieht es doch, steht der Betrieb 6 Monate still, und die Stimmung im Bezirk sinkt um 5. Dann zählt deine Antwort:
+
+| Antwort | Sofort | Später |
+|---|---|---|
+| Retten und hinfahren | 40 Geld, Stimmung + 4 im Bezirk | Gewerkschaft und Presse nehmen dir den Schrecken ab, nicht die Schuld |
+| Untersuchen lassen | nichts | Nach 3 Monaten steht fest, wer gespart hat, auch wenn du es warst. Glaubwürdig |
+| Dem Betreiber die Schuld geben | Arbeiter + 2, Unternehmer − 4 | Stimmt es nicht, wird es ein Skandal |
+| Herunterspielen | nichts | Spur 25, dazu ein möglicher Funke für Streiks (`POLITIK.md`, Abschnitt 5) |
+
+Ein Gesetz mit strengeren Regeln für Betriebe halbiert die Gefahr dauerhaft und kostet 3 % Leistung in der Industrie.
+
 ### Naturkatastrophen
 
 Sie treffen nur Gegenden, zu denen sie passen. Wie schlimm es wird, hängt von der Vorsorge ab. Große Katastrophen treffen ein Land höchstens alle 24 Monate.
@@ -565,7 +641,7 @@ Die Hilfe entscheidet über Stimmung und Ruf: Schnelle Hilfe hebt die Stimmung d
 
 Was alle Staaten über Jahrzehnte ausstoßen, zählt zusammen. Ab den 1990er Jahren macht dieser Weltwert Dürren und Fluten häufiger. Auf Konferenzen streiten Staaten, wer verzichtet und wer zahlt. Ob das gelingt, hängt an denselben Interessen wie jeder andere Vertrag.
 
-## 16. Gebiet ohne Krieg
+## 16. Gebiet und Einfluss ohne Krieg
 
 ### Kaufen, tauschen, pachten (Etappe 5)
 
@@ -606,17 +682,80 @@ Einen Grenzstreit können beide Seiten vor das Schiedsgericht des Weltrats bring
 - Halten sich beide daran, sinkt die Spannung um 30. Was Einhalten und Missachten an Vertrauen bringt, steht in `POLITIK.md`, Abschnitt 7
 - Bots gehen vor Gericht, wenn ihre Aussichten gut sind oder ein Krieg zu teuer wäre. Kleine Staaten nutzen es am liebsten
 
+### Land gewinnen, Wasser lenken (Etappe 9)
+
+Alle drei sind Großprojekte (`PLAN.md`, Abschnitt 5.12).
+
+| Vorhaben | Wo | Kosten und Dauer | Bringt | Der Haken |
+|---|---|---|---|---|
+| Land am Meer gewinnen | flache Küsten, zum Beispiel Niederlande, Nordsee, Japan | 400 Geld, 100 Stein, 40 Monate | Ernte der Region + 15 % und Platz für neue Höfe | Deiche kosten 2 Geld im Monat. Wer spart, bekommt das Meer zurück |
+| Wüste bewässern | trockene Regionen mit Fluss oder Brunnen, zum Beispiel Ägypten, Israel, Zentralasien, Australien | 350 Geld, 40 Stahl, 40 Monate | Ernte + 30 % | Nach 10 Jahren versalzt der Boden, Ernte − 3 % im Jahr, bis du für 60 Geld entwässerst |
+| Fluss umleiten | große Flüsse | 900 Geld, 100 Stein, 60 Stahl, 60 Monate | Wasser und Strom, wo du sie brauchst | Unten fehlt das Wasser: Ernte und Schifffahrt dort − 20 %. Austrocknende Seen vergisst niemand |
+
+**Wasserstreit:** Wer am Oberlauf bewässert, staut oder umleitet, nimmt dem Nachbarn flussabwärts etwas weg. Ohne Absprache steigt die Spannung um 20, und er hat einen anerkannten Grund für Sanktionen. Ein Wasservertrag teilt den Fluss nach Anteilen, das Schiedsgericht entscheidet, wenn ihr euch nicht einigt.
+
+### Seegrenzen und Fischereikriege (Etappe 5)
+
+1950 gehören einem Küstenstaat meist nur 3 Seemeilen vor der Küste. Jeder darf mehr beanspruchen:
+
+| Seegrenze | Bringt | Kostet |
+|---|---|---|
+| 3 Seemeilen | Alltag | fremde Flotten fischen vor deiner Tür |
+| 12 Seemeilen | Nahrung in Küstenregionen + 5 % | Beziehung zu Staaten, die dort fischen, − 8 |
+| 50 Seemeilen | + 10 % | − 15, erste Zwischenfälle |
+| 200 Seemeilen | + 15 %, ab Etappe 9 auch Öl und Gas unter dem Meer | − 20, fast jeder Seefahrerstaat widerspricht |
+
+- **Der Streit wächst in Stufen:** Protest, Fischer unter Begleitschutz, gekappte Netze, gerammte Schiffe. Jede Stufe hebt die Spannung um 8 und trifft vor allem die Stimmung an der Küste. Ein echter Krieg lohnt sich um Fisch nie, das wissen auch die Bots
+- Kleine Staaten haben hier gute Karten: Ein Stützpunkt oder ein Bündnis, das sie verlassen könnten, wiegt mehr als eine Flotte. Island gegen Großbritannien ist der naheliegende Fall
+- **Lösungen:** Fangmengen teilen, Lizenzen verkaufen oder das Schiedsgericht
+- **Überfischung:** Fischen zu viele zu viel, sinkt der Fang für alle nach 10 Jahren um die Hälfte. Dann hilft nur ein gemeinsamer Vertrag
+
+### Entwicklungshilfe (Etappe 5)
+
+Hilfe an ärmere Staaten kauft Einfluss, langsam und ohne Soldaten.
+
+| Hilfe | Kosten | Wirkung |
+|---|---|---|
+| Geld | ab 5 Geld im Monat | Beziehung + 0,5 im Monat. In Staaten mit korrupter Verwaltung versickert ein Drittel |
+| Nahrung | aus deinem Lager | Beziehung + 10 in einer Hungersnot, drückt aber auf Dauer die Preise der Bauern dort |
+| Fachleute und Schulen | 8 Geld im Monat | wirkt nach 24 Monaten doppelt so stark und bleibt, wenn du aufhörst |
+| Straße, Bahn oder Kraftwerk bauen | wie bei dir | Der Staat steigt schneller auf und kauft bei dir ein |
+
+- **Was du dafür bekommst:** nach 24 Monaten Hilfe eine offene Tür für Handel und Rohstoffe und oft die Stimme im Weltrat. Garantiert ist nichts: Wer Bedingungen stellt, bekommt mehr und wird weniger gemocht
+- **Wettlauf der Blöcke:** Umworbene Staaten vergleichen Angebote und spielen die Geber gegeneinander aus. Du kannst auf beiden Seiten dieses Tisches sitzen
+- **Abbrechen** kostet mehr, als nie begonnen zu haben: Beziehung − 15
+- **Zu Hause** fragt das Volk nach dem Sinn. Liegt die Zustimmung unter 45, kostet jedes laufende Programm 1 Punkt
+
+### Arktis und Antarktis (Etappe 9)
+
+Zwei leere Enden der Welt, die mit der Technik wertvoll werden.
+
+| | Antarktis | Arktis |
+|---|---|---|
+| Wer 1950 Ansprüche hat | Argentinien, Chile, Großbritannien, Frankreich, Norwegen, Australien, Neuseeland. Die ersten drei streiten um dasselbe Stück | die Anrainer Sowjetunion, USA, Kanada, Dänemark mit Grönland und Norwegen |
+| Was dort lockt | Forschung, Ansehen, Walfang, später Rohstoffe | kurzer Weg für Bomber und U-Boote, Frühwarnung, später Öl und Gas |
+
+- **Station bauen:** 80 Geld, 12 Monate, 4 Geld im Monat. Sie bringt Ansehen + 3 und macht einen Anspruch glaubhaft. Höchstens drei je Staat
+- **Rohstoffe** sind anfangs nur eine Vermutung. Ein Geologe braucht dort 24 Monate, fördern lässt sich erst mit der Technik der 1980er
+- **Aufteilen oder teilen:** Ansprüche anerkennen lassen, mit Stationen Tatsachen schaffen oder einen Vertrag aushandeln, der nur Forschung erlaubt. Der Vertrag bringt allen Beteiligten 5 Ansehen und senkt die Spannung zwischen den Blöcken um 5
+- Wer nach einem solchen Vertrag heimlich bohrt oder Truppen schickt, bricht ihn vor den Augen aller
+
+### Abrüstung und Atomtests (Etappe 9)
+
+Beides verändert die Spannung zwischen den Blöcken und steht in `MILITAER.md`, Abschnitt 10.
+
 ## 17. Reihenfolge beim Bauen
 
 Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in einer Testpartie nur Arbeit macht, wird vereinfacht oder gestrichen.
 
 - **Etappe 3:** Europakarte, acht Staaten mit Zielen und Gründen, einfacher Weltmarkt, einfacher Staatseditor
+- **V1:** Heimatkarte von ganz Westdeutschland, elf Waren mit Ketten für Brot, Konserven und Kohle, namenloser Weltmarkt, Arbeitswege, Lebensstandard, Winter, sichtbarer Verkehr
 - **Etappe 4:** Spannungen der acht Staaten, geplante Kriege der Bots
-- **Etappe 5:** alle 80 Staaten mit Führung, Charakter und gestaffeltem Denken, Szenarien und Schwierigkeit, Bündnisse, Weltrat, Handelswege, Engstellen, Pipelines, Verträge und Sanktionen, Konvois, Kolonien, Gebietskauf, Schiedsgericht, voller Staatseditor, erste nichtstaatliche Akteure
-- **Etappe 6:** Flüchtlinge und Grenzen, Werte und Minderheiten als Teil der Stimmung
-- **Etappe 7:** Schmuggel, Öl-Kartell, Umwelt und Naturkatastrophen
+- **Etappe 5:** alle 80 Staaten mit Führung, Charakter und gestaffeltem Denken, Szenarien und Schwierigkeit, Bündnisse, Weltrat, Handelswege, Engstellen, Pipelines, Verträge und Sanktionen, Konvois, Kolonien, Gebietskauf, Schiedsgericht, Seegrenzen und Fischerei, Entwicklungshilfe, Regen, Sturm und Winter mit Folgen, voller Staatseditor, erste nichtstaatliche Akteure
+- **Etappe 6:** Flüchtlinge und Grenzen, Hilfsorganisationen, Unglücke in Gruben und Werken, Werte und Minderheiten als Teil der Stimmung
+- **Etappe 7:** Schmuggel, Öl-Kartell, Ernte, Trockenheit und Hochwasser, Umwelt und Naturkatastrophen, wachsende Städte und Slums
 - **Etappe 8:** Exilregierungen und Bewegungen gestürzter Anführer
-- **Etappe 9:** Atomkraft als Großprojekt, Atomunfälle
+- **Etappe 9:** Atomkraft als Großprojekt, Atomunfälle, Land gewinnen und Wasser lenken, Arktis und Antarktis
 - **Etappe 10:** neue Staaten auf allen Wegen, Zerfall und Bürgerkrieg, Föderationen, kultureller Einfluss
 - **Etappe 12 und 13:** Modding, danach Klimawandel, Wind und Sonne
 

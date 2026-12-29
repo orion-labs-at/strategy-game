@@ -4,55 +4,79 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 
 ## 1. Zeit
 
-- 1 Spielmonat = 12 Sekunden bei Normaltempo. Tempo: Pause, 1x, 2x, 4x
-- **Die Partie hat kein festes Ende.** Bei Normaltempo ohne Pausen dauert ein Spieljahr 2 Minuten und 24 Sekunden, ein Jahrzehnt 24 Minuten. Von 1950 bis 1990 vergehen also rund 96 Minuten, danach läuft der Kalender weiter (`PLAN.md`, Abschnitt 3)
-- Die Logik rechnet in festen Schritten von 0,25 Sekunden, ein Monat hat 48. Das Tempo ändert nur, wie schnell die Schritte laufen, nie das Ergebnis
-- In der Pause kann man alles planen und befehlen
+| | Westdeutschland 1950 (V1) | Europa-Testlauf |
+|---|---|---|
+| 1 Spielmonat bei Normaltempo | 24 Sekunden, 96 Schritte | 12 Sekunden, 48 Schritte |
+| 1 Spieljahr ohne Pausen | 4 Minuten und 48 Sekunden | 2 Minuten und 24 Sekunden |
+| 30 Monate bis zur ersten Wahl | 12 Minuten | 6 Minuten |
+| Eine Entscheidung | alle 3 bis 5 Monate | alle 8 bis 14 Monate |
+
+- Tempo: Pause, 1x, 2x, 4x. In der Pause kann man alles planen und befehlen
+- Die Logik rechnet in festen Schritten von 0,25 Sekunden. Das Tempo ändert nur, wie schnell die Schritte laufen, nie das Ergebnis
+- **Je Sekunde läuft die Wirtschaft in beiden Partien gleich schnell.** Betriebe, Träger und Baustellen arbeiten in Sekunden. Was ein Monat verbraucht, einbringt oder kostet, zählt in Westdeutschland doppelt, weil der Monat dort doppelt so lang ist. Politische Fristen gelten überall in Monaten
+- **Die Partie hat kein festes Ende.** Im Takt des Testlaufs vergehen von 1950 bis 1990 rund 96 Minuten, danach läuft der Kalender weiter (`PLAN.md`, Abschnitt 3). Mit der ganzen Welt gilt ab Etappe 5 derselbe Takt (Startwert)
 - Nur dringende Meldungen halten das Spiel an, zum Beispiel Kriegserklärung, Ultimatum, Wahl oder der Beginn einer Stadtschlacht (abschaltbar). Welche Stufen es gibt, steht in `STAAT.md`, Abschnitt 2
 - Alles andere wartet seine Frist ab, üblich sind 4 Monate. Antwortest du nicht, gilt die erste Wahl
 
 ## 2. Reihenfolge
 
-Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Partien. Was eine spätere Etappe bringt, rückt genau an diese Stelle und verschiebt nichts anderes.
+Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Partien. Es gilt, was der Code macht (`src/logik/partie.ts`, `monatEnde`), diese Liste folgt ihm. Was eine spätere Etappe bringt, rückt genau an die genannte Stelle und verschiebt nichts anderes.
 
-**Jeder Schritt:** Befehle ausführen → Bau und Ausbildung (4) → Produktion und Träger → Armeen (4) → Kämpfe (4) → Bots
+**Jeder Schritt:** Befehle ausführen → Baustellen, Betriebe und Ausbildung (4) → Träger → Armeen (4) → Kämpfe (4) → am letzten Schritt eines Monats der Monatswechsel → Bots, einer nach dem anderen
 
 **Jeder Monatswechsel:**
 
 | Nr. | Schritt | Ab Etappe |
 |---|---|---|
-| 1 | Projekte, Kraftwerke und Erträge der Regionen | 3 |
-| 2 | Weltpreise und Handel | 3 |
-| 3 | Verbrauch | 1 |
-| 4 | Steuern und Unterhalt | 1 |
-| 5 | Im Januar der neue Haushalt (V1 einfach, voll ab 7), dazu Zinsen, Preise und Schwarzmarkt (7) | V1 |
-| 6 | Nachschub, Moral der Truppen, Kontrolle über Gebiet | 4 |
-| 7 | Bevölkerung, Zuzug und Abwanderung | 1 |
-| 8 | Stimmung, je Region in Westdeutschland ab V1, überall ab 6 | 2 |
-| 9 | Proteste, Angst und Untergrund | 6 |
-| 10 | Rückhalt der Machtstützen (3), Loyalität von Generälen (4) und Ministern (6) | 3 |
-| 11 | Verträge und Gesetze | 2 |
-| 12 | Forschung und Großprojekte | 9 |
-| 13 | Geheimdienst | 8 |
-| 14 | Ereignisse | 3 |
-| 15 | Wahl, Putsch oder Umsturz | 2 |
-| 16 | Ziele, Meilensteine und Rangliste, ab Etappe 6 der Lagebericht | 3 |
-| 17 | Nichtstaatliche Akteure, Spannungen und Weltrat | 5 |
+| | **A. Staat für Staat** | |
+| 1 | Projekte in den Regionen werden fertig | 3 |
+| 2 | Kraftwerke verbrennen ihren Brennstoff | 3 |
+| 3 | Betriebe der Bots, dann Erträge, Verbrauch und Abgaben der Regionen | 3 |
+| | **B. Einmal für alle** | |
+| 4 | Weltlage, Verträge zwischen Staaten, Handel und neue Preise. In V1 nur der Weltmarkt | 3 |
+| | **C. Staat für Staat, alles nacheinander** | |
+| 5 | Nahrung | 1 |
+| 6 | Heizen im Winter | V1 |
+| 7 | Güterkauf, Steuern und Unterhalt | 1 |
+| 8 | Im Januar der neue Haushalt, dazu Zinsen, Inflation und Schwarzmarkt | 7 |
+| 9 | Nachschub, Moral der Truppen, Kontrolle über Gebiet | 4 |
+| 10 | Bevölkerung: Wohnungssuchende, Zuzug und Abwanderung | 1 |
+| 11 | Lebensstandard der Häuser | V1 |
+| 12 | Warnungen und Nothilfe | 1 |
+| 13 | Abstimmung im Parlament, danach Zusagen und Versprechen | 2 |
+| 14 | Stimmung, ab V1 je Bezirk | 2 |
+| 15 | Streiks, ab Etappe 6 alle Proteste, Angst und Untergrund | 2 |
+| 16 | Rückhalt der Machtstützen (3), Loyalität von Generälen (4) und Ministern (6) | 3 |
+| 17 | Umsturz oder Putsch | 2 |
+| 18 | Wahlkampf und Wahl | 2 |
+| | **D. Staat für Staat** | |
+| 19 | Wirtschaftskraft und Ansehen | 3 |
+| 20 | Forschung und Großprojekte | 9 |
+| 21 | Geheimdienst | 8 |
+| 22 | Ereignisse | 3 |
+| 23 | Ziele, ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
+| | **E. Einmal für alle** | |
+| 24 | Rangliste | 3 |
+| 25 | Nichtstaatliche Akteure, Spannungen und Weltrat | 5 |
 
-Danach planen die Bots nacheinander, über den Monat verteilt (`WELT.md`, Abschnitt 9).
+Eine Entscheidung, die am Monatswechsel neu entsteht, wirkt also erst im nächsten Monat auf Stimmung und Wahl. Bots planen über den Monat verteilt (`WELT.md`, Abschnitt 9).
 
 ## 3. Bauzeiten
 
-| Gebäude | Monate | Sekunden bei 1x |
+Gebaut wird in Sekunden. Die Monate gelten für einen Monat zu 12 Sekunden, in Westdeutschland sind es halb so viele. Die Zeit läuft erst, wenn alles Material auf der Baustelle liegt.
+
+| Gebäude | Sekunden bei 1x | Monate |
 |---|---|---|
-| Holzfäller, Bauernhof, Wohnhaus | 1 | 12 |
-| Steinbruch, Lagerhaus, Vorposten | 2 | 24 |
-| Erzmine, Ölförderung | 3 | 36 |
-| Stahlwerk, Fabrik, ab Etappe 4 Waffenwerk und Kaserne | 4 | 48 |
-| Kraftwerk | 7 | 84 |
-| Festung, Flugplatz (4) | 8 | 96 |
-| Flusskraftwerk | 12 | 144 |
-| Großprojekt (9) | mindestens 40 | 480 |
+| Holzfäller, Bauernhof, Wohnhaus | 12 | 1 |
+| Mühle, Bäckerei, Viehhof, Schlachthof, Steinbruch, Lagerhaus, Vorposten | 24 | 2 |
+| Zeche, Erzmine, Ölförderung | 36 | 3 |
+| Stahlwerk, Fabrik, ab Etappe 4 Waffenwerk und Kaserne | 48 | 4 |
+| Kraftwerk | 84 | 7 |
+| Festung, Flugplatz (4) | 96 | 8 |
+| Flusskraftwerk | 144 | 12 |
+| Großprojekt (9) | 480 | mindestens 40 |
+
+Vorposten gibt es nur im Europa-Testlauf, denn in Westdeutschland gehört dir das ganze Land.
 
 Stützpunkte für Truppen, auch der schnellere vorgeschobene Flugplatz, stehen in `MILITAER.md`, Abschnitt 11, Ämter und Institutionen in `STAAT.md`, Grenzanlagen in `POLITIK.md`, Abschnitt 10.
 
@@ -133,6 +157,7 @@ Woher Moral, Generäle und Technik kommen, steht in `MILITAER.md`, Abschnitte 7 
 - Durchfahrtsgebühr (5): 0 bis 20 % des Warenwerts. Hohe Gebühren führen zu Umwegen und Ärger
 - Jede Route hat eine Höchstmenge. Ist sie voll, weicht der Handel aus oder wartet
 - Fehlen 10 % Strom, sinkt die Industrieproduktion um 10 %. Fehlen mehr als 30 %, fallen auch Bahn und Radio aus, und die Stimmung sinkt
+- **Winter (V1):** Von November bis Februar heizt jeder Einwohner mit 0,04 Kohle im Monat. Fehlt sie, frieren die Menschen, und die Stimmung sinkt. Ab September warnt eine Meldung, wenn der Vorrat nicht reicht
 
 | Ausbau einer Region | Dauer |
 |---|---|
@@ -153,9 +178,13 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 | Gesetz in der gelenkten Demokratie | 1 Monat | 6 |
 | Dekret im autoritären Staat und in der Diktatur | sofort | 3 |
 | Volle Wirkung eines Gesetzes | nach 6 Monaten | 2 |
+| Neuer Steuersatz | gilt sofort, danach ruht diese Steuer 3 Monate | V1 |
 | Gleiches Gesetz erneut ändern | frühestens nach 12 Monaten | 2 |
 | Erste Wahl / danach | nach 30 / alle 48 Monate | 2 |
-| Putsch oder Umsturz | nach 5 Monaten unter der Schwelle, mit Ansage | 3 |
+| Wahlkampf | beginnt 6 Monate vor der Wahl | V1 |
+| Versprechen einlösen | in 10 Monaten | 2 |
+| Zusage an eine Partei einlösen | in 14 Monaten | 2 |
+| Umsturz (2) oder Putsch (3) | nach 5 Monaten unter der Schwelle, mit Ansage | 2 |
 | Mobilmachung | 3 Monate, für andere sichtbar | 4 |
 | Waffenruhe nach Frieden | 24 Monate | 4 |
 | Kündigung eines Nichtangriffspakts | 6 Monate, sonst gilt es als Vertragsbruch | 5 |
@@ -163,16 +192,16 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 | Erneuter Antrag im Weltrat nach Ablehnung | nach 12 Monaten | 5 |
 | Notstand | 6 Monate, dann verlängern oder aufheben | 6 |
 | Volksabstimmung | 6 Monate Vorbereitung | 6 |
-| Haushalt | einmal im Jahr, im Januar | V1 einfach, voll ab 7 |
+| Voller Haushalt | einmal im Jahr, im Januar | 7 |
 | Auftrag für einen Agenten | 4 bis 12 Monate | 8 |
 | Aufbau der Regierung eines neuen Staates | 3 Monate, bis dahin keine Verträge | 10 |
 
 ## 8. Regeln gegen kaputte Partien
 
-- **Kein Totalausfall:** Der Regierungssitz liefert immer etwas Holz, Stein und Nahrung. Niemand bleibt endgültig stecken
-- **Kein plötzliches Aus:** Abwahl, Putsch, verlorener Krieg und Bankrott beenden ein Amt oder kosten Macht, nie die Partie
+- **Kein Totalausfall:** Wer fast kein Holz oder Geld mehr hat, bekommt jeden Monat etwas Nothilfe, Bots ebenso. Was fehlt, lässt sich am Weltmarkt kaufen. Niemand bleibt endgültig stecken
+- **Kein plötzliches Aus:** Abwahl, Putsch, verlorener Krieg und Bankrott beenden ein Amt oder kosten Macht, nie die Partie. In V1 spielst du nach einer Abwahl auf Wunsch ohne Wahlen weiter (`POLITIK.md`, Abschnitt 9)
 - **Kein unaufhaltsamer Vorsprung:** Große Reiche haben längere Wege, mehr Widerstand und mehr Gegner
-- **Kein Warten ohne Entscheidung:** Alle 1 bis 3 Minuten passiert etwas, das eine echte Wahl verlangt. Bei Normaltempo sind das 5 bis 15 Spielmonate
+- **Kein Warten ohne Entscheidung:** Alle 1 bis 3 Minuten passiert etwas, das eine echte Wahl verlangt. In Westdeutschland kommt deshalb alle 3 bis 5 Monate eine Entscheidung, dazwischen liegen Steuern, Gesetze, Warnungen und der Wahlkampf
 - **Keine Fleißarbeit:** Was sich wiederholt, lässt sich ab Etappe 6 an Minister abgeben (`STAAT.md`, Abschnitt 6)
 - **Nichts Unwiderrufliches ohne dich:** Kriegserklärung, Atomwaffen, Annexion und Verfassungsänderung entscheidet immer der Spieler selbst
 - **Keine Überraschung ohne Anzeichen:** Mobilmachung, Verrat, Aufstände und Krisen sind vorher erkennbar, mit gutem Geheimdienst früher
@@ -185,7 +214,15 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Gleicher Startwert und gleiche Befehle ergeben den gleichen Endstand, auch bei 4x
 - Speichern und Laden verändert den weiteren Verlauf nicht
 - Keine Ware und kein Einwohner entsteht oder verschwindet ohne Grund
-- Nach einer Abwahl oder einem Putsch läuft die Partie weiter, Land, Schulden und Verträge bleiben
+- Nach einer Abwahl läuft die Partie auf Wunsch weiter, und Land, Vorräte und Verträge bleiben. Dasselbe gilt für den Putsch, sobald es ihn gibt
+
+**Westdeutschland 1950 (V1)**
+- Wer nichts tut, verliert die erste Wahl deutlich. Wer dem Berater folgt, gewinnt knapp bis gut, kluge Politik gewinnt klar. Überzogene Steuern oder leere Regale verlieren
+- Die Zustimmung im Land ist der Mittelwert der Bezirke, gewichtet nach Einwohnern. Dasselbe gilt für das Wahlergebnis
+- Ein Betrieb bekommt Arbeiter nur aus dem eigenen Bezirk
+- Dieselbe Steuer lässt sich innerhalb von 3 Monaten nicht zweimal ändern
+- Reicht die Kohle nicht über den Winter, warnt das Spiel spätestens im Herbst
+- Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 
 **Krieg (4)**
 - Ausbildung dauert exakt so lange wie angegeben, auch über Pausen hinweg

@@ -39,12 +39,12 @@ Dieser Satz von Finn steht über allen anderen Regeln. Das folgt daraus:
 
 ## 1. Das Spiel in vier Sätzen
 
-Du übernimmst 1950 ein echtes Land mit Städten, Betrieben und Sorgen, entweder als gewählter Regierungschef oder als eingesetzter Machthaber. Du baust deine Hauptstadt im Siedler-Stil aus und wieder auf und regierst zugleich ein Land auf der echten Weltkarte. Die anderen Staaten verfolgen eigene Ziele: Sie handeln, drohen, verbünden sich, verhängen Sanktionen und führen Krieg. Ein festes Ende gibt es nicht: Anführer kommen und gehen, die Geschichte urteilt über sie, und nach einem Sturz spielst du mit dem Nachfolger weiter oder kämpfst dich zurück.
+Du übernimmst 1950 ein echtes Land mit Städten, Betrieben und Sorgen, entweder als gewählter Regierungschef oder als eingesetzter Machthaber. Du baust deine Hauptstadt Haus für Haus aus und wieder auf, siehst jede Ware auf ihrem Weg und regierst zugleich ein Land auf der echten Weltkarte. Die anderen Staaten verfolgen eigene Ziele: Sie handeln, drohen, verbünden sich, verhängen Sanktionen und führen Krieg. Ein festes Ende gibt es nicht: Anführer kommen und gehen, die Geschichte urteilt über sie, und nach einem Sturz spielst du mit dem Nachfolger weiter oder kämpfst dich zurück.
 
-## 2. Was feststeht (Wunsch von Finn)
+## 2. Was feststeht
 
 **Spielart**
-- Aufbauspiel im Stil der Siedler-Reihe am PC, in Echtzeit, im Browser
+- Aufbauspiel mit Warenketten und sichtbaren Trägern am PC, in Echtzeit, im Browser
 - Einzelspieler gegen Bots, kein Online-Modus
 - Drei gleichwertige Kerne: Wirtschaft, Politik und Krieg
 - Endlosspiel ohne festes Ende, mit Meilensteinen und Vermächtnis
@@ -79,9 +79,13 @@ Du übernimmst 1950 ein echtes Land mit Städten, Betrieben und Sorgen, entweder
 - Angriffe werden von anderen Staaten nachvollziehbar verurteilt
 - Technik, die über die Jahrzehnte wächst, und ein Wettlauf um Großprojekte
 
-**Aussehen**
+**Aussehen und Gefühl**
 - Das Präsidentenbüro ist das Hauptmenü, Zeitungen bringen die Nachrichten
 - Farben, Menüs und Musik altern mit den Jahrzehnten
+- Viel Tiefe ohne Überforderung: Jeder wichtige Wert erklärt sich, jede Wahl zeigt ihre Folgen vorher
+- Spannung und ruhige Aufbauzeit wechseln sich ab, Figuren erinnern sich an deine Taten
+- Alles, was sich auf der Karte bewegt, spiegelt echte Werte
+- Trophäen, Wahrzeichen und versteckte Späße, nur mit eigenen Anspielungen
 
 ## 3. Zeit und Epochen
 
@@ -108,7 +112,7 @@ Zuerst wird 1950 bis 1990 vollständig gebaut, spätere Epochen kommen Stück f�
 3. **Übernehmen.** Häuser und Betriebe stehen schon, je nach Szenario liegt manches in Trümmern. Du baust aus und wieder auf
 4. **Startprobleme (ab Etappe 5).** Dazu können begründete Sorgen kommen wie Flüchtlinge, Schulden, Seuche, Streiks oder Putschgefahr
 
-In V1 entfallen die ersten beiden Schritte: Du bist gewählter Kanzler von Westdeutschland.
+In V1 entfallen die ersten beiden Schritte: Du bist gewählter Kanzler von Westdeutschland. Eine Diktatur gibt es dort noch nicht.
 
 ### Der Rhythmus
 
@@ -116,7 +120,7 @@ In V1 entfallen die ersten beiden Schritte: Du bist gewählter Kanzler von Westd
 |---|---|
 | Jede Minute | Gebäude setzen, Engpässe lösen, Wege und Vorräte im Blick behalten |
 | Alle 1 bis 3 Minuten | Eine echte Wahl treffen: Depesche, Ereignis, Angebot, Gesetz, Befehl |
-| Einmal im Spieljahr | Haushalt verteilen, Rangliste und Ziele prüfen |
+| Einmal im Spieljahr | Rangliste und Ziele prüfen, ab Etappe 7 den Haushalt verteilen |
 | Alle paar Jahre | Wahl oder Machtprobe, Krieg und Frieden, Großprojekt |
 | Über Jahrzehnte | Nachfolger aufbauen, neue Epoche, Vermächtnis |
 
@@ -145,9 +149,9 @@ Bots erreichen dieselben Meilensteine. Was es nur einmal gibt, bekommt der Erste
 
 | Was passiert | Wie es weitergeht | Ab Etappe |
 |---|---|---|
-| Abwahl | Urteil der Geschichte, ein Nachfolger übernimmt Land, Schulden und Verträge. Ab Etappe 6 kannst du stattdessen in die Opposition gehen | 3 |
+| Abwahl | In V1 beginnst du neu oder spielst ohne Wahlen weiter. Sonst folgt das Urteil der Geschichte, und ein Nachfolger übernimmt Land, Schulden und Verträge. Ab Etappe 6b kannst du stattdessen in die Opposition gehen | V1 und 3 |
 | Putsch oder Umsturz | Urteil und Nachfolger wie oben. Ab Etappe 8 kannst du stattdessen als Gestürzter weiterspielen | 3 |
-| Hauptstadt erobert | Du musst um Frieden bitten und regierst unter Auflagen weiter. Mit Ausweichsitz (ab Etappe 8) kämpfst du von dort weiter | 4 |
+| Hauptstadt erobert | Du musst um Frieden bitten, verhandelst die Bedingungen selbst und regierst unter Auflagen weiter. Mit Ausweichsitz (ab Etappe 8) kämpfst du von dort weiter | 4 |
 | Kapitulation | Bis Etappe 8 behält jeder Verlierer mindestens eine Region, auch Bots. Danach kann ein Land ganz besetzt werden, und seine Regierung geht ins Exil (Startwert) | 4 |
 | Tod oder Rücktritt | Der Nachfolger, den du aufgebaut hast, übernimmt | 6 |
 | Staatsbankrott | Sparprogramm, Streiks, Auflagen der Geldgeber | 7 |
@@ -160,9 +164,9 @@ Bots erreichen dieselben Meilensteine. Was es nur einmal gibt, bekommt der Erste
 
 Wer die Macht verliert, kann bei seiner Figur bleiben und aus dem Nichts wieder aufsteigen. Einzelheiten stehen in `POLITIK.md`, Abschnitt 9.
 
-- **Opposition (6):** Nach einer Abwahl fragst du im Parlament, wirbst um Regionen und nutzt Fehler der neuen Regierung. Die nächste Wahl entscheidet, danach wählst du neu, ob du dranbleibst
+- **Opposition (6b):** Nach einer Abwahl fragst du im Parlament, wirbst um Regionen und nutzt Fehler der neuen Regierung. Dazu kannst du eine friedliche Bewegung gründen, die mit Kundgebungen und Unterschriften Druck macht. Die nächste Wahl entscheidet, danach wählst du neu, ob du dranbleibst
 - **Nach Putsch, Revolution oder verlorenem Krieg (8):** Du fliehst ins Exil, tauchst im eigenen Land unter oder landest im Gefängnis, aus dem du nach spätestens 12 Monaten herauskommst
-- **Eigene Bewegung (8):** Rebellen, Untergrundpartei, Exilregierung oder Protestbewegung. Du beginnst mit wenigen Treuen und kaum Geld. Zulauf kommt aus den Gruppen, die unter der neuen Regierung leiden
+- **Bewegung im Untergrund (8):** Rebellen, Untergrundpartei oder Exilregierung. Du beginnst mit wenigen Treuen und kaum Geld. Zulauf kommt aus den Gruppen, die unter der neuen Regierung leiden
 - **Rückkehr (8):** durch Wahlsieg, Verhandlung, Volksaufstand, Putsch mit Teilen der Armee oder, ab Etappe 10, Sieg im Bürgerkrieg. Helfer aus dem Ausland stellen Bedingungen und können dich später erpressen. Danach entscheidest du über Amnestie, Prozesse oder Teilung
 - **Für alle gleich:** Auch gestürzte Bot-Führer gründen Bewegungen und kehren zurück. Das hält die Welt im Endlosspiel lebendig
 
@@ -179,31 +183,37 @@ Je größer das Reich, desto mehr kommt von innen (ausgebaut in Etappe 10):
 
 In Klammern steht jeweils die Etappe, in der ein Baustein kommt. V1 ist die erste spielbare Version.
 
+Die Etappen 5 und 6 haben je zwei Abschnitte, a und b. Steht hier oder in einer anderen Datei nur 5 oder 6, ist die ganze Etappe gemeint. Welcher Abschnitt etwas bringt, sagen die Arbeitspakete in Abschnitt 10.
+
 ### 5.1 Karte und Aufbau
 
-- **Zwei Ebenen:** die Heimatkarte rund um deine Hauptstadt mit einzelnen Gebäuden, Wegen und Trägern und die echte Weltkarte mit Regionen, Handel, Diplomatie und Feldzügen. Weitere eigene Regionen wachsen über Ausbaustufen, nicht Haus für Haus (3)
-- **Start im fertigen Land:** Häuser und Betriebe stehen schon. In Szenarien mit Kriegsschäden liegen Trümmer auf der Heimatkarte, ihr Abriss bringt Stein (V1)
+- **Zwei Ebenen:** die Heimatkarte mit einzelnen Gebäuden, Wegen und Trägern und die echte Weltkarte mit Regionen, Handel, Diplomatie und Feldzügen. Die Heimatkarte zeigt das Umland deiner Hauptstadt, in der Partie Westdeutschland 1950 das ganze Land in sechs Bezirken (V1). Weitere eigene Regionen wachsen über Ausbaustufen, nicht Haus für Haus (3)
+- **Start im fertigen Land:** Häuser und Betriebe stehen schon. In Szenarien mit Kriegsschäden liegen Trümmer auf der Heimatkarte. Sie drücken die Stimmung, ihr Abriss bringt Stein und etwas Stahl (V1)
 - **Rohstoffe sind ungleich verteilt.** Niemand hat alles, also muss jeder handeln oder erobern
 - **Neues Bauland:** Vorposten erschließen Gebiet auf der Heimatkarte (1), Festungen sichern Grenzen (4)
 - **Sichtbare Träger.** Lange Wege bremsen die Produktion, Lagerhäuser verkürzen sie (1)
 - **Sichtbare Engpässe:** Der Rauch stoppt, Träger stauen sich, ein Zeichen zeigt, was fehlt (V1)
-- **Arbeiter aus der Nähe:** Betriebe brauchen Einwohner aus nahen Wohnhäusern. Lange Arbeitswege senken die Leistung (V1)
-- **Lebensstandard:** Wohnhäuser steigen auf, wenn Nahrung, Güter und Strom ankommen. Höhere Stufen bringen mehr Steuern und bessere Stimmung (V1)
+- **Arbeiter aus der Nähe:** Betriebe brauchen Einwohner aus dem eigenen Bezirk. Lange Arbeitswege senken die Leistung (V1)
+- **Wohnungssuchende:** Vertriebene, Ausgebombte und Zugezogene warten in jedem Bezirk. Neue Häuser bringen sofort Menschen, Arbeitskräfte und Zustimmung, volle Notlager Unmut (V1, nur Westdeutschland)
+- **Lebensstandard:** Wohnhäuser haben drei Stufen und steigen auf, wenn Nahrung, Güter und Strom ankommen. Höhere Stufen bringen mehr Steuern und bessere Stimmung (V1)
+- **Winter:** Von November bis Februar heizen die Häuser mit Kohle. Ab September warnt das Spiel, wenn sie nicht reicht (V1)
 - **Bodenschätze:** Die 1950 bekannten Vorkommen sind auf der Karte sichtbar. Weitere findet ein Geologe, manche sind kleiner als gedacht (5)
 - **Planwirtschaft oder Marktwirtschaft (7):** früh in der Partie wählbar, später änderbar, Mischform möglich. Planwirtschaft steuert direkt über Quoten, dafür drohen Mangel und Schwarzmarkt. Marktwirtschaft ist effizienter, dafür wachsen Konzerne und Ungleichheit
 
-Startwerte dazu stehen in `WELT.md`, für die Wirtschaftsform in `STAAT.md`.
+Startwerte dazu stehen in `WELT.md`, Abschnitt 8, für die Wirtschaftsform in `STAAT.md`, Abschnitt 7.
 
 **Warenketten**
 
 | Kette | Etappe |
 |---|---|
-| Holz, Stein, Nahrung, Erz und Öl als Rohstoffe | 1 |
-| Erz + Öl → Stahl, Stahl + Holz → Güter für das Volk | 1 |
-| Kohle als eigene Ware, im Stahlwerk statt Öl und für Kraftwerke | V1 |
-| Getreide → Mühle → Bäckerei | V1 |
+| Holz, Stein, Erz und Öl als Rohstoffe, Stahl + Holz → Güter für das Volk | 1 |
+| Kohle als eigene Ware: Erz + Kohle → Stahl, dazu für Kraftwerke und Heizung | V1 |
+| Getreide → Mehl → Brot (Nahrung) | V1 |
+| Getreide → Vieh → Konserven (Nahrung) | V1 |
 | Stahl + Öl → Waffen, Waffen + Nahrung + Einwohner → Soldaten | 4 |
-| Vieh → Schlachthof → Konserven, die Armeen länger versorgen | 7 |
+| Konserven als eigener Vorrat, der Armeen länger versorgt | 7 |
+
+Mit V1 sind es elf Waren: Holz, Stein, Kohle, Erz, Öl, Stahl, Getreide, Mehl, Vieh, Nahrung und Güter.
 
 ### 5.2 Volk, Wahlen und Presse
 
@@ -211,9 +221,8 @@ Startwerte dazu stehen in `WELT.md`, für die Wirtschaftsform in `STAAT.md`.
 
 | Ab | Gruppen |
 |---|---|
-| 2 | vier im Europa-Testlauf: Arbeiter, Unternehmer, Patrioten, Bürgerbewegung. Das bleibt bis Etappe 6 so |
-| V1 | drei in Westdeutschland: Arbeiter, Bauern, Unternehmer |
-| 6 | überall acht: Arbeiter, Bauern, Unternehmer, Beamte, Soldaten, Studenten, Gläubige und Minderheiten. Nach Kriegen kommen Veteranen dazu |
+| V1 | drei: Arbeiter, Bauern, Unternehmer. In Westdeutschland hat jeder Bezirk eine andere Mischung, im Europa-Testlauf gilt überall 50, 25 und 25 % (Startwert) |
+| 6a | acht: dazu Beamte, Soldaten, Studenten, Gläubige und Minderheiten. Nach Kriegen kommen Veteranen dazu |
 
 **Massenpsychologie als Spielregel**
 - **Ansteckung:** Gruppen ziehen sich gegenseitig nach oben oder unten
@@ -226,18 +235,18 @@ Startwerte dazu stehen in `WELT.md`, für die Wirtschaftsform in `STAAT.md`.
 Zu jedem Stimmungswert zeigt das Spiel die Gründe mit Zahlen. Raten musst du nie.
 
 **So wächst das System**
-- **Stimmung je Region:** jubelnde Hauptstadt, streikendes Industriegebiet, unzufriedene Grenzregion, auf der Karte als Farbe und Zeichen sichtbar. Einfach in Westdeutschland (V1), voll und in jedem Land ab Etappe 6
-- **Schlagzeilen (V1):** Die Zeitung reagiert auf deine Politik. Ab Etappe 6 gibt es mehrere Blätter und Sender mit eigener Richtung. Du kannst Journalisten umwerben, bestechen, verklagen oder Blätter verbieten, alles mit Folgen
-- **Wahlkampf (6):** Reden, bei denen du Ton und Botschaft wählst, Versprechen, Besuche in Regionen, Wahlgeschenke
+- **Stimmung vor Ort:** jubelnde Hauptstadt, streikendes Industriegebiet, unzufriedene Grenzregion, auf der Karte als Farbe und Zeichen sichtbar. In V1 je Bezirk, ab Etappe 6a in jeder Region jedes Landes
+- **Presse:** Jede Gruppe liest ihr eigenes Blatt, dazu kommt der Rundfunk. Schlagzeilen reagieren auf deine Politik (V1). Ab Etappe 6a kannst du Journalisten umwerben, bestechen, verklagen oder Blätter verbieten, alles mit Folgen
+- **Wahlkampf:** Umfrage und Besuche in den Bezirken (V1), dann Reden, bei denen du Ton und Botschaft wählst, Versprechen und Wahlgeschenke (6a)
 - **Wahlbetrug (6):** Stimmen fälschen oder die Opposition verbieten. Beides kann auffliegen und führt zu Protesten, Sanktionen und in Richtung Diktatur
 - **Skandale (6)** laufen vom Gerücht bis zu den Folgen über mehrere Stufen. Früh zugeben kostet am wenigsten
-- **Proteste in Stufen (6):** Unmut → Demonstration → Streik → Aufstand → Revolution. Sie wachsen sichtbar auf der Karte und stecken Nachbarregionen an. Ein Funke wie ein Preissprung oder ein Toter zündet nur, wenn der Unmut vorher schon groß war
-- **Anführer und Antworten (6):** Große Bewegungen haben eine Anführerfigur, mit der du verhandeln oder die du verhaften kannst. Deine Antworten reichen vom Zuhören bis zum Militär. Gewalt beruhigt kurz und kann eskalieren, bis Soldaten überlaufen
-- **Briefe (6):** Eine Arbeiterin, ein Händler und ein Soldat schreiben dir. Ihr Leben folgt den echten Zahlen, ihre Kinder führen die Briefe weiter. Bei Zensur sind Stellen geschwärzt, dann fehlt auch dir die Warnung
+- **Proteste in sechs Stufen (6):** kleine Gruppen → Demonstrationen → Streiks → Barrikaden → Generalstreik → Aufstand. Am Ende droht die Revolution. So siehst du sie auf der Karte wachsen und Nachbarregionen anstecken, Schwellen und Wirkungen stehen in `POLITIK.md`, Abschnitt 5. Ein Funke wie ein Preissprung oder ein Toter zündet nur, wenn der Unmut vorher schon groß war
+- **Anführer und Antworten (6):** Große Bewegungen haben eine Anführerfigur, mit der du verhandeln oder die du verhaften kannst. Deine sechs Antworten reichen vom Zuhören bis zum Militär. Gewalt beruhigt kurz und kann eskalieren, bis Soldaten überlaufen
+- **Briefe (6b):** Eine Arbeiterin, ein Händler und ein Soldat schreiben dir. Ihr Leben folgt den echten Zahlen, ihre Kinder führen die Briefe weiter. Bei Zensur sind Stellen geschwärzt, dann fehlt auch dir die Warnung
 
-**Gesetze:** rund 20 in fünf Bereichen: Wirtschaft, Soziales, Sicherheit, Rechte und Freiheiten, Militär. Acht davon sind gebaut, die übrigen kommen in den Etappen 6 und 7, neue mit den Jahrzehnten, zum Beispiel Umweltschutz ab 1970 und Datenschutz ab 1990. Jedes zeigt vorher seine Folgen für Gruppen, Wirtschaft, Staatsform und Ausland. Die Liste steht in `POLITIK.md`, Abschnitt 2.
+**Gesetze:** rund 20 in fünf Bereichen: Wirtschaft, Soziales, Sicherheit, Rechte und Freiheiten, Militär. V1 hat acht: Arbeitszeit, Rente, Schulpflicht, Bauernhilfe, Rauchauflagen, Pressegesetz, Wohnungsbau und Mitbestimmung. Das Steuergesetz entfällt, dafür gibt es drei Steuern (Abschnitt 5.7). Wehrdienst kommt mit dem Militär in Etappe 4, die übrigen kommen in den Etappen 6 und 7, neue mit den Jahrzehnten, zum Beispiel Umweltschutz ab 1970 und Datenschutz ab 1990. Jedes zeigt vorher seine Folgen für Gruppen, Wirtschaft, Staatsform und Ausland. Die Liste steht in `POLITIK.md`, Abschnitt 2.
 
-In der Demokratie stimmen fünf erfundene Parteien ab: Aufbaubund (deine Partei), Bund der Arbeit, Ordnungsliga, Freie Wirtschaft und Bürgerkreis. Fehlende Stimmen gewinnst du durch Zugeständnisse, Posten oder Druck.
+In der Demokratie stimmen vier erfundene Parteien ab: Aufbaubund (deine Partei), Bund der Arbeit, Freie Wirtschaft und Hofbund (Bauern). Mit den acht Gruppen können ab Etappe 6 weitere dazukommen. Fehlende Stimmen gewinnst du durch Zugeständnisse, Posten oder Druck.
 
 ### 5.3 Demokratie und Diktatur
 
@@ -259,9 +268,10 @@ In der Demokratie stimmen fünf erfundene Parteien ab: Aufbaubund (deine Partei)
 
 ### 5.4 Präsidentenbüro, Institutionen und Ämter
 
-- **Präsidentenbüro, einfach (V1):** ein Schreibtisch mit Depeschen und Entscheidungen, die auf dich warten
-- **Präsidentenbüro, voll (6):** Hauptmenü und Treffpunkt aller Kontakte, mit Telefon, Depeschen und Besuchern im Vorzimmer. Wen du empfängst und wen du warten lässt, hat Folgen
+- **Präsidentenbüro, einfach (V1):** ein Schreibtisch mit Depeschen, Zeitung und Kalender, dazu Reiter für Haushalt, Volk, Gesetze und Presse
+- **Präsidentenbüro, voll (6a):** Hauptmenü und Treffpunkt aller Kontakte, mit Telefon, Besuchern im Vorzimmer und Trophäenraum. Wen du empfängst und wen du warten lässt, hat Folgen
 - **Ämter im Land (7):** Rathäuser, Polizeiwachen, Finanzämter und Zollämter. Du baust sie, wo du willst. Sie binden Regionen an dich und holen Geld aus dem Schwarzmarkt zurück
+- **Provinzen und Gouverneure (7):** Große Länder gliederst du in Provinzen. Ihre Gouverneure können loyal, korrupt oder ehrgeizig sein
 - **Institutionen (8):** Geheimdienstzentrale, Verteidigungsministerium, Zentralbank, Rundfunkhaus, Parlament und das Büro selbst sind einzelne Gebäude, die du ausbaust und verlegst. Gebündelt arbeiten sie schneller, verteilt sicherer. Fällt eine an den Gegner, hat das eigene Folgen
 - **Ausweichsitz mit Bunker (8):** Fällt die Hauptstadt, regierst du von dort weiter
 
@@ -275,7 +285,7 @@ Alles in Etappe 6, Einzelheiten in `STAAT.md`.
 - **Untreue ist nie Zufall.** Jeder Minister hat Fähigkeit, Ehrgeiz, Lager, Werte und Loyalität. Sie sinkt, wenn du ihn übergehst, seine Werte verletzt, schwach dastehst oder ihn jemand besticht. Sie steigt durch Erfolge, Beförderung, gemeinsame Werte und Gefallen
 - **Warnzeichen:** Er widerspricht öfter, trifft die Opposition, gibt Wissen an die Presse, sein Bereich arbeitet schlechter
 - **Verrat passt zur Rolle:** Verteidigung plant den Putsch, Finanzen verschiebt Geld, Äußeres verhandelt heimlich mit dem Ausland
-- **Gegenmittel:** entlassen, kaltstellen oder überwachen. Ein Entlassener kann ein gefährlicher Gegner werden
+- **Gegenmittel:** entlassen, kaltstellen oder überwachen. Ein Entlassener kann ein gefährlicher Gegner werden. Orden stärken die Loyalität, nutzen sich aber ab. Eine Präsidentengarde schützt vor Putschen und kann selbst zur Gefahr werden (6b)
 - **Geschönte Zahlen:** Vor allem in der Diktatur melden Minister dir gute Zahlen, bis es kracht. Zwei Quellen vergleichen hilft
 
 ### 5.6 Befehlskette und Delegieren
@@ -300,7 +310,8 @@ Die Kette wächst in drei Schritten: Generäle und Fronten (4), Minister und all
 
 Etappe 7, soweit nichts anderes dabeisteht. Einzelheiten in `STAAT.md`.
 
-- **Jährlicher Haushalt:** in V1 einfach, mit drei Steuern (Einkommensteuer, Unternehmenssteuer, Verbrauchsteuern) und wenigen Ausgaben. Im Europa-Testlauf gilt bis Etappe 7 das Steuergesetz mit einem Satz für alle. Dann kommt der volle Haushalt: Minister und Parteien streiten, in der Diktatur verteilst du allein, wer zu wenig bekommt, wird unzufrieden. Zölle kommen als vierte Steuer dazu
+- **Drei Steuern (V1):** Lohnsteuer, Gewinnsteuer und Verbrauchsteuer. Du stellst sie jederzeit im Büro ein, sie gelten sofort, und jede trifft andere Gruppen
+- **Jährlicher Haushalt:** Du verteilst das Geld einmal im Jahr. Minister und Parteien streiten darum, in der Diktatur entscheidest du allein, und wer zu wenig bekommt, wird unzufrieden. Zölle kommen als vierte Steuer dazu
 - **Kredite:** Die Weltbank leiht ab Etappe 5, befreundete Staaten und Konzerne ab Etappe 7. Jeder Geldgeber stellt Bedingungen, etwa Reformen, Stützpunkte oder Ölrechte
 - **Geld drucken:** hilft sofort und treibt die Preise, im Extremfall bis zur Hyperinflation. Eine Währungsreform oder Goldreserven schaffen neues Vertrauen
 - **Schattenwirtschaft:** Hohe Steuern und schwache Ämter treiben Geld in den Schwarzmarkt, ab Etappe 8 auch zu organisierten Banden
@@ -320,7 +331,7 @@ Etappe 7, soweit nichts anderes dabeisteht. Einzelheiten in `STAAT.md`.
 
 Protestnote → Zölle → Sanktionen → verdeckte Aktionen → Mobilmachung → Ultimatum → Krieg
 
-Wer nachgibt, verliert bei den Patrioten. Wer zu weit geht, verliert Partner.
+Wer nachgibt, wirkt zu Hause schwach. Wer zu weit geht, verliert Partner.
 
 ### 5.9 Geheimdienst
 
@@ -361,6 +372,7 @@ Sie haben eigene Ziele und eigenes Geld, handeln selbst und melden sich ab Etapp
 | Konzerne | halten Rechte an Rohstoffen im Ausland (5), wollen später Lizenzen bei dir, bestechen und drohen mit Abzug (7) | 5 und 7 |
 | Medien und Gewerkschaften | decken Skandale auf, streiken, beeinflussen Wahlen | 6 |
 | Kirchen und Bewegungen | Gläubige, Studenten und Friedensbewegung stärken oder stürzen Regierungen | 6 |
+| Hilfsorganisationen | lindern Not in Lagern, Hungergebieten und Kriegen und machen Missstände öffentlich. Wer sie aussperrt, hat etwas zu verbergen | 6 |
 | Öl-Kartell | setzt Preise über die Fördermenge, sobald sich genug Ölstaaten einigen | 7 |
 | Organisierte Banden | unterwandern Wirtschaft und Politik, wo Ämter schwach sind | 8 |
 | Geheimdienste | arbeiten teils auf eigene Faust, auch gegen die eigene Regierung | 8 |
@@ -379,8 +391,9 @@ Sie haben eigene Ziele und eigenes Geld, handeln selbst und melden sich ab Etapp
 | Atomkraftwerk | unabhängiger Strom, der Ölpreis sinkt weltweit. Unfälle sind selten, aber schwer und reichen über Grenzen | 9 |
 | Mondlandung | erst ein Satellit, dann ein Mensch im All, dann der Mond. Jede Stufe bringt dem Ersten Ansehen in der ganzen Welt | 9 |
 | Neue Hauptstadt | Regierungssitz nach eigenem Plan, stärkt eine schwache Region | 9 |
+| Land und Wasser umgestalten | Land am Meer gewinnen, Wüsten bewässern, Flüsse umleiten. Bringt Ackerland, flussabwärts entsteht Streit um Wasser | 9 |
 | Weltausstellung | Ansehen, Handel und Besucher für den Gastgeber | 10 |
-| Olympische Spiele | Stolz und Ansehen. Andere können sie boykottieren | 10 |
+| Weltspiele | Stolz und Ansehen. Andere können sie boykottieren | 10 |
 | Raumstation, Mondbasis, später Mars | neue Wettläufe im Endlosspiel | 13 |
 
 ### 5.13 Kulturen, Föderationen und neue Staaten
@@ -425,12 +438,12 @@ Ein Ereignis entsteht aus dem Zustand der Welt. Der Zufall entscheidet höchsten
 
 | Art | Beispiele | Regel | Etappe |
 |---|---|---|---|
-| Aus der Lage | Flüchtlingswelle und Kraftwerksunglück (6), Ölkrise und Börsencrash (7) | nur, wenn die Lage sie hergibt, zum Beispiel Krieg nebenan oder ein Kartell, das den Hahn zudreht | mit dem System, das sie auslöst |
+| Aus der Lage | Engpässe, Streikdrohung und Winternot (V1), Unglück in Bergwerk oder Kraftwerk und Flüchtlingswelle (6), Ölkrise und Börsencrash (7) | nur, wenn die Lage sie hergibt, zum Beispiel Krieg nebenan oder ein Kartell, das den Hahn zudreht | mit dem System, das sie auslöst |
 | Persönlich | Attentat, Krankheit, Familienskandal, Tod eines Ministers | machen den Anführer zu einer Person und die Nachfolge wichtig | 6 |
 | Naturkatastrophen | Erdbeben, Flut, Dürre, Seuche | treffen nur Gegenden, zu denen sie passen. Die Schäden hängen von deiner Vorsorge ab. Hilfe aus dem Ausland hat Bedingungen | 7 |
 | Kulturelle Momente | Welterfolg eines Films, Weltmeistertitel, großer Wissenschaftspreis | bringen Stolz, Stimmung und Ansehen, wenn du Kultur, Sport und Schulen gefördert hast | klein ab 6, voll in 10 |
 
-Die einfachen Ereignisse aus Etappe 3 bleiben bis dahin in Betrieb.
+Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etappe 3.
 
 ### 5.17 Look und Sound
 
@@ -444,17 +457,16 @@ Die einfachen Ereignisse aus Etappe 3 bleiben bis dahin in Betrieb.
 
 - **Musik folgt der Lage:** ruhig im Frieden, angespannt in Krisen, dramatisch im Krieg
 - **Geräusche mit Bedeutung:** Das Telefon klingelt, wenn ein Staatschef anruft, der Fernschreiber rattert bei Depeschen, Sirenen melden Angriffe. Wichtiges hörst du, bevor du es siehst. Jedes Geräusch hat auch ein sichtbares Zeichen, damit niemand den Ton braucht
-- **Leben auf der Karte:** Autos, Züge, Schiffe und Fabrikrauch, Menschenmengen bei Protesten, Rauch über umkämpften Städten
+- **Leben auf der Karte:** siehe Abschnitt 5.24
 - Musik und Geräusche sind selbst gemacht oder frei nutzbar, nie aus anderen Spielen oder von bekannten Aufnahmen
 
 | Etappe | Was dazukommt |
 |---|---|
-| V1 | Schreibtisch mit Depeschen, Titelseite der Zeitung |
-| 4 | erster Ton: Fernschreiber, Sirenen, Musik nach Lage. Rauch über umkämpften Städten |
-| 5 | Autos, Züge und Schiffe entlang der echten Handelswege |
-| 6 | Büro als volles Hauptmenü, klingelndes Telefon, politisch gefärbte Titelseiten, Wochenschau, Menschenmengen |
+| V1 | Schreibtisch im Stil der fünfziger Jahre, politisch gefärbte Titelseiten |
+| 4 | erster Ton: Fernschreiber, Stempel, Sirenen, Musik nach Lage |
+| 6 | Büro als volles Hauptmenü, klingelndes Telefon (6a), Wochenschau (6b) |
 | 7 | Fernseher auf dem Schreibtisch und Fernsehnachrichten, sobald das Fernsehnetz steht |
-| 9 | Farben, Menüs und Musik je Jahrzehnt, Radio im Spiel mit Musik und Nachrichten aus deinem Land |
+| 9 | Farben, Menüs und Musik je Jahrzehnt, Radio im Büro mit Musik und Nachrichten aus deinem Land |
 | 13 | Computer auf dem Schreibtisch, Nachrichten im Netz |
 
 ### 5.18 Grenzen und Flüchtlinge
@@ -485,6 +497,114 @@ Einzelheiten in `WELT.md`.
 - **Schwierigkeit (5):** kommt aus Land und Szenario und aus vier Einstellungen: Klugheit der Bots, Häufigkeit von Krisen, Geduld des Volkes, Hilfe der Berater. Bots schummeln auf keiner Stufe
 - **Eisenmodus (5):** auf Wunsch nur ein Spielstand, jede Entscheidung ist endgültig
 - **Staatseditor:** Name, Flagge und Stärken vor dem Start (3). Der Rest folgt mit der ganzen Welt (5): Staatsform, Führung, Werte der Regionen, Schwächen, Startszenario, die Bot-Staaten und eigene Staaten auf der echten Karte. Auch die brauchen im Spiel Anerkennung. Eigene Szenarien lassen sich speichern und teilen
+
+### 5.21 Bedienung und Oberfläche
+
+Viel Tiefe, aber nie Überforderung. Die Oberfläche rechnet nichts selbst: Zu jedem wichtigen Wert liefert die Logik die Ursachen mit.
+
+| Baustein | Was er tut | Etappe |
+|---|---|---|
+| **Übersicht** | | |
+| Ampel-Balken | Fünf Kernwerte oben, Rot heißt hinschauen. Nie nur Farbe, immer auch Zeichen oder Text. In V1: Geld, Stimmung, Versorgung, Arbeit, Strom. Kontrolle und Sicherheit kommen mit dem Krieg (4), Ansehen in der Welt mit der Weltpolitik (5a). Ab dann erscheinen Versorgung, Arbeit und Strom nur noch, wenn sie gelb oder rot sind | V1, 4, 5a |
+| Kartenebenen | Ein Tastendruck färbt die Karte: Stimmung (V1), Kontrolle und Nachschub (4), Handel, Strom und Bündnisse (5a), Kultur (10). Jede Ebene ist auch für Farbenblinde lesbar | V1 bis 10 |
+| Zeitleiste | Unten steht, was in den nächsten Monaten kommt: Wahl, Abstimmung, fertige Bauten, Ablauf einer Entscheidung, Winterbeginn, fällige Versprechen und Ziele (V1), Mobilmachungen anderer (4), auslaufende Verträge (5a) | V1 bis 5a |
+| Weiches Zoomen | Von der Weltkarte über das Land bis zur Stadt, ohne Ladebildschirm | 5a |
+| Verlaufsgraphen | Geld, Stimmung und Versorgung über Monate und Jahre | 6a |
+| **Entscheiden** | | |
+| Entscheidungskarten | Wie Akten auf dem Schreibtisch, mit 2 bis 4 Antworten. Jede zeigt, was sie kostet, wer dafür und wer dagegen ist | V1 |
+| Tastenkürzel | Pause, Tempo, Kartenebenen und Büro. Alles geht auch nur mit der Maus | V1 |
+| Kontextmenü | Ein Rechtsklick zeigt die sinnvollsten Befehle für das, worauf du zeigst | 4 |
+| Auswahl und Warteschlange | Mehrere Armeen mit einem Rahmen auswählen und in der Pause viele Befehle nacheinander planen | 4 |
+| Bauen in Serie | Mehrere gleiche Gebäude hintereinander setzen (gebaut). Solange nichts begonnen hat, lässt sich ein Bauauftrag kostenlos zurücknehmen (4) | 1, 4 |
+| **Verstehen** | | |
+| „Warum?“-Knopf | Zeigt, woraus ein Wert gerade besteht. In V1 bei Stimmung, Geld, Versorgung, Arbeit, Strom und Preisen. Jedes spätere System bringt seine Erklärung mit | V1 |
+| **Ruhe** | | |
+| Anhalten nur bei Dringendem | Die Stufen und der Meldungsfilter stehen in `STAAT.md`, Abschnitt 2 | V1, Filter 6a |
+| Automatisches Speichern | In festen Abständen (Startwert: alle 6 Monate) und beim Beenden | V1 |
+| **Für alle** | | |
+| Skalierbare Schrift und Oberfläche | Größe in den Einstellungen wählbar | 4 |
+| Sprachen | Zuerst Deutsch, dann Englisch | 12 |
+
+Der Stil der Oberfläche folgt der Epoche (Abschnitt 5.17). Kleine Bewegungen und Geräusche bei Stempel und Unterschrift geben Entscheidungen Gewicht (4).
+
+### 5.22 Was fesselt
+
+- **Versetzte Bögen (V1):** Immer wird bald etwas fertig. Kurze Bögen dauern wenige Monate (Bau, Depesche), mittlere bis zu einem Jahr (Gesetz, Versprechen), lange mehrere Jahre (Wahl, später Forschung und Großprojekte). Endet einer, ist ein anderer gerade spannend
+- **Echte Dilemmas (V1):** Keine Antwort ist einfach gut. Jede kostet Geld, Vorräte, Freunde oder die Stimmung einer Gruppe
+- **Figuren mit Gedächtnis:** Dieselben erfundenen Personen kommen wieder und erinnern sich an deine Taten. V1 beginnt mit einer kritischen Journalistin, einem Zechendirektor, einer Bäuerin und einem Unternehmer. Fremde Staatschefs folgen in 5a, Minister und Anführer von Protesten in 6a. Ab dann reichen Spätfolgen über Jahre: Ein Gefallen von 1952 wird 1961 eingefordert. Jede Figur merkt sich ihre fünf wichtigsten Erlebnisse mit dir (Startwert)
+- **Chronik:** Schlagzeilen und Wendepunkte deiner Partie zum Nachlesen im Büro (V1), später mit Tagebuch und Wochenschau (6b)
+- **Sichtbarer Fortschritt:** Trümmer verschwinden, Häuser werden besser, und das Büro vergleicht „Januar 1950 und heute“ in Zahlen (V1). Meilensteine werden mit einer Titelseite gefeiert, ab 5b auch mit einer Parade. Ab Etappe 9 zeigt ein Knopf den Vergleich auch als Bild
+- **Ziele:** In V1 die Wiederwahl und kleine Zwischenziele auf der Zeitleiste. Ab 5a schlägt das Spiel passende Ziele vor, etwa „Werde Exportweltmeister“ oder „10 Jahre Diktatur ohne Aufstand“. Dazu wählst du bis zu drei eigene, zum Beispiel „nie einen Krieg beginnen“ (Startwert)
+- **Geheimnisse:** versteckte Bodenschätze (5b), ein Verräter im Kabinett (6a), geheime Abkommen anderer (8). Alle kündigen sich an, wenn man hinschaut
+- **Neuanfang statt Frust:** siehe Abschnitt 4, „Nach dem Sturz“ und „Wer oben ist, hat neue Probleme“
+- **Gutes Gefühl beim Aufhören (V1):** Beim Beenden fasst das Spiel die offenen Fäden zusammen: was bald fertig ist und was entschieden werden muss
+- **Teilen:** Szenarien als Datei (5b), Chroniken und Bilder (12). Herausforderungen wie „Rette Jugoslawien 1950“ bekommen eine Bestenliste auf deinem Rechner (12)
+
+**Spannungsregler (6a):** Auf eine Krise soll eine ruhige Aufbauphase folgen. Im Hintergrund achtet ein Regler darauf, dass weder Ruhe noch Hektik zu lange dauert.
+
+| Lage | Wirkung (Startwerte) |
+|---|---|
+| 10 Monate lang nichts, was dich fordert | bestehende Ursachen reifen 25 % schneller |
+| zwei Krisen gleichzeitig oder drei in 12 Monaten | bestehende Ursachen reifen 25 % langsamer |
+
+- Er ändert nur, wie schnell etwas reift, das schon da ist: Unzufriedenheit, Rivalen, Spannungen. Er erfindet nichts, löst nichts aus und ändert keine Folgen
+- Wer eine Ursache beseitigt, bekommt die Krise nie. Alle Vorwarnzeiten bleiben gleich
+- Er gehört zum Spielstand: Gleicher Startwert und gleiche Befehle ergeben dieselbe Partie. Bots haben dadurch weder Vorteil noch Nachteil
+- Die Werte gelten für die Einstellung „Normal“ bei der Häufigkeit von Krisen (`WELT.md`, Abschnitt 10). In V1 sorgt der feste Takt der Entscheidungen für den Wechsel
+
+**Was Spieler an anderen Strategiespielen oft stört, und unsere Antwort**
+
+| Kritik | Antwort | Etappe |
+|---|---|---|
+| Krieg ist langweilig oder lauter Kleinkram | drei Stufen beim Befehlen (Abschnitt 5.6) | 4 |
+| Frieden wird über meinen Kopf hinweg geschlossen | Ein Frieden gilt für dich nur, wenn du ihn selbst annimmst | 4 |
+| Armeen springen nach dem Krieg nach Hause | Truppen ziehen immer sichtbar über die Karte | 4 |
+| Vor einem Krieg weiß niemand, wer mitmacht | Du siehst vorher, wer wahrscheinlich eingreift und warum | 4, mit Bündnissen 5a |
+| Alle Länder fühlen sich gleich an | Wüste, Gebirge und Küste ändern Wirtschaft und Krieg spürbar, jedes Land hat sein Szenario | 5a |
+| Große Länder machen nur Arbeit | Minister übernehmen (Abschnitt 5.5) | 6a |
+
+### 5.23 Trophäen, Wahrzeichen und Easter Eggs
+
+| Baustein | Was er bringt | Etappe |
+|---|---|---|
+| Trophäenraum | Fahnen, Geschenke, Verträge und Orden mit ihrer Geschichte (`STAAT.md`, Abschnitt 2) | 6a |
+| Orden verleihen | stärkt die Loyalität, nutzt sich ab (`STAAT.md`, Abschnitt 5) | Generäle 4, Minister 6a |
+| Wahrzeichen erobern oder schützen | Jede Hauptstadt hat ein Wahrzeichen. Wer die Stadt nimmt, bekommt es. Wird es zerstört, trifft das ein ganzes Volk (`MILITAER.md`, Abschnitt 6) | 4 |
+| Wahrzeichen bauen | Fernsehturm, Brücke, Stadion und Oper (7), Staudamm und Raumfahrtzentrum (9). Bringen Stolz, Tourismus und Ansehen. Je Stadt höchstens eines (Startwert) | 7, 9 |
+| Sammelalbum | Briefmarken, Münzen und Geldscheine deines Landes über die Jahrzehnte, in der Diktatur mit deinem Gesicht | 6b |
+| Erfolge | zum Beispiel „Überlebe 3 Putschversuche“ oder „Gewinne eine Wahl mit 99 %“ | 12 |
+| Ruhmeshalle | deine besten Partien mit ihrer Chronik | 12 |
+| Eigene Entwürfe | ein Wahrzeichen selbst gestalten | 12 |
+
+**Easter Eggs:** nur eigene Anspielungen und Parodien, keine geschützten Namen, Logos oder echten Personen. Sie geben keinen Vorteil, und niemand muss sie finden. Die Einzelheiten stehen in `IDEEN-2026-12-29.md`, Kapitel 35.
+
+| Etappe | Easter Egg |
+|---|---|
+| 5a | ein Komet am Himmel und eine winzige Stadt, die angeblich unbesiegbar ist |
+| 5b | eine kleine Stadt mit einem Geheimnis |
+| 6a | absurde Schlagzeilen im April, Werbeplakate und Anzeigen mit Anspielungen auf alte Spiele |
+| 7 | eine erfundene Firma, deren Produkte man kaufen kann |
+| 8 | ein geheimer Code, den ein sterbender früherer Geheimdienstchef verrät |
+| 9 | ein friedliebender Minister mit heimlicher Vorliebe für Atomwaffen |
+
+### 5.24 Lebendige Welt
+
+Alles Sichtbare spiegelt echte Werte, nichts ist bloße Deko. Die Anzeige ändert nie den Spielstand.
+
+| Etappe | Was dazukommt |
+|---|---|
+| V1 | **Tag und Nacht:** ruhiger Wechsel, nachts Licht in bewohnten Häusern und laufenden Betrieben. Lesbarkeit geht vor, der Wechsel ist abschaltbar. Bei reduzierter Bewegung bleibt es Tag |
+| V1 | **Verkehr:** Lastwagen und wenige Züge zwischen den Städten. Ihre Zahl folgt der Wirtschaft des letzten Monats |
+| V1 | **Bürger anklicken:** Ein Wohnhaus zeigt einen Menschen mit Name, Beruf, Familie und einem Satz Meinung. Alles folgt aus Gruppe, Bezirk und den wahren Gründen dort |
+| V1 | **Leserbriefe:** ab und zu einer in der Zeitung. Antworten ist freiwillig und wirkt ein wenig im Bezirk |
+| 4 | Rauch über umkämpften Städten. Stadtgeräusche nach Lage: Baulärm im Boom, Sirenen in Krisen, Kirchenglocken an ruhigen Tagen |
+| 5a | Schiffe und Züge auf den echten Handelswegen. Fremde Städte wachsen oder verfallen sichtbar. Der Auslandsfunk bringt Weltnachrichten |
+| 5b | Schnee im Winter, Ernte im Herbst, Regen und Sturm mit Folgen |
+| 6a | Stimmung im Straßenbild: Fahnen und Straßenfeste oder Graffiti, Streikposten und leere Läden. Menschenmengen bei Protesten, Bittsteller im Vorzimmer |
+| 6b | Feiertage einführen oder abschaffen, die man auf der Karte sieht. Drei Familien begleiten dich mit Briefen über Generationen (Abschnitt 5.2) |
+| 7 | Staus im Boom, Dürre und Hochwasser. Touristen, Gastarbeiter und Auswanderer ziehen sichtbar über die Grenzen |
+| 9 | Mode, Autos, Musik und Bauweise wechseln mit den Jahrzehnten |
+| 10 | Eigene Stars aus Sport, Musik und Film, die du fördern, nutzen oder verbieten kannst. Nationalsport mit Ligen und großen Turnieren, Siege heben die Stimmung im ganzen Land |
 
 ## 6. Kluge Bots
 
@@ -519,10 +639,10 @@ Handel und Verbrauch laufen bei allen jeden Monat. Wird ein kleiner Staat wichti
 ## 7. Technik
 
 - TypeScript, Vite und Vitest. Oberfläche in HTML und CSS
-- **Eine einheitliche Ansicht schräg von oben:** Die Heimatkarte entsteht mit three.js, ihre Modelle werden im Code gebaut. Weltkarte, Lagekarte und Stadtschlachten sind flache 2D-Ansichten
+- **Eine einheitliche Ansicht schräg von oben:** Die Heimatkarte ist in 3D, lässt sich drehen und zoomen und entsteht mit three.js. Ihre Modelle werden im Code gebaut. Weltkarte, Lagekarte und Stadtschlachten sind flache 2D-Ansichten
 - **Große Städte (11):** Hauptstädte und wichtige Städte bekommen große, belebte Bilder mit Verkehr, Rauch und Menschen. Stadtschlachten bekommen eine 3D-Ansicht, die dieselben Regeln wie die 2D-Fassung nutzt
 - **Weltkarte:** erzeugt aus gemeinfreien Daten von Natural Earth, mit Grenzen von 1950. Das Ergebnis liegt als Datei im Projekt, das Spiel lädt nichts aus dem Netz nach
-- Spiellogik strikt getrennt von der Darstellung, ohne Browserzugriff
+- Spiellogik strikt getrennt von der Darstellung, ohne Browserzugriff. Sie liefert zu jedem wichtigen Wert auch die Ursachen
 - Zufall über einen Startwert, damit sich Partien wiederholen lassen
 - **Viele Staaten:** Das Denken der Bots verteilt sich über die Schritte eines Monats, damit rund 80 Staaten das Bild nicht ruckeln lassen (Richtwerte in `REGELN.md` und `WELT.md`)
 - **Endlose Partien:** Alte Meldungen, Verträge und Statistiken werden zusammengefasst, damit Spielstände nicht unbegrenzt wachsen
@@ -539,45 +659,55 @@ Handel und Verbrauch laufen bei allen jeden Monat. Wird ein kleiner Staat wichti
 
 | Enthalten | Umfang |
 |---|---|
-| Szenario | Nachkriegsland auf der echten Karte, einige fertige Städte, Kriegsruinen, knappe Vorräte |
-| Aufbau | Warenketten, sichtbare Träger, Arbeiter aus nahen Wohnhäusern, Lebensstandard in Stufen |
-| Präsidentenbüro | einfach: Depeschen und erste Entscheidungen |
-| Volk | drei Gruppen (Arbeiter, Bauern, Unternehmer), Stimmung je Region |
-| Haushalt | einmal im Jahr, mit drei Steuern |
-| Wahl | die erste nach 30 Monaten, danach alle 48. Du kannst sie verlieren |
-| Presse | Schlagzeilen, die auf deine Politik reagieren |
-| Einführung | ein Berater führt durch die ersten Minuten |
+| Szenario | Januar 1950 auf der echten Karte: sechs Bezirke, zehn Städte mit Bonn als Regierungssitz, Trümmer, Wohnungssuchende und knappe Vorräte |
+| Aufbau | elf Waren mit sichtbaren Trägern, zwei Wege zur Nahrung (Brot und Konserven), Arbeiter aus dem eigenen Bezirk, Arbeitswege, drei Stufen Lebensstandard, Heizen im Winter |
+| Volk | drei Gruppen (Arbeiter, Bauern, Unternehmer), Stimmung je Bezirk mit Gründen |
+| Politik | vier Parteien, acht Gesetze, drei Steuern |
+| Präsidentenbüro | Schreibtisch mit Depeschen und Entscheidungskarten, Reiter für Haushalt, Volk, Gesetze und Presse, Chronik |
+| Presse | ein Blatt je Gruppe und der Rundfunk, Schlagzeilen zu deiner Politik, Leserbriefe |
+| Wahl | Wahlkampf ab 6 Monate vorher, erste Wahl nach 30 Monaten, danach alle 48. Du kannst sie verlieren |
+| Bedienung | Ampel-Balken, „Warum?“-Knopf, Zeitleiste, Tastenkürzel, automatisches Speichern (Abschnitt 5.21) und ein Berater, der durch die ersten Minuten führt (5.20) |
+| Was fesselt | versetzte Bögen, Figuren mit Gedächtnis, sichtbarer Wiederaufbau, Zusammenfassung beim Beenden (5.22) |
+| Lebendige Karte | Tag und Nacht, Lastwagen und Züge, anklickbare Bürger (5.24) |
 
-**Noch nicht enthalten:** Krieg, andere Staaten als Akteure, Minister, Spionage, 3D. Mit 3D sind Stadtschlachten und Nahansichten gemeint, die Heimatkarte bleibt, wie sie gebaut ist.
+**Noch nicht enthalten:** Krieg, andere Staaten als Akteure, Diktatur, Minister, Spionage, 3D. Mit 3D sind Stadtschlachten und Nahansichten gemeint. Die gebaute drehbare 3D-Karte bleibt.
 
-**Fertig, wenn** du Westdeutschland 1950 starten kannst, Gebäude setzt und Träger Waren liefern siehst, die drei Gruppen spürbar auf Bau, Steuern und Entscheidungen reagieren, Schlagzeilen erscheinen und die Wahl nach 30 Monaten je nach Politik gewonnen oder verloren wird.
+**Fertig, wenn**
+- du Westdeutschland 1950 starten kannst, Gebäude setzt und Träger Waren liefern siehst
+- die drei Gruppen in jedem Bezirk spürbar auf Bau, Steuern, Gesetze und Entscheidungen reagieren und jeder wichtige Wert auf „Warum?“ seine Ursachen nennt
+- Schlagzeilen und Chronik deine Politik festhalten und das Büro „Januar 1950 und heute“ vergleicht
+- man dem Land den Wiederaufbau ansieht: weniger Trümmer, bessere Häuser, mehr Licht und mehr Verkehr
+- die Wahl nach 30 Monaten von deiner Politik abhängt: Ohne Zutun verlierst du deutlich. Folgst du dem Berater, gewinnst du knapp bis gut, mit kluger Politik klar. Überzogene Steuern oder leere Regale verlieren
+- jemand, der das Spiel nicht kennt, ohne weitere Hilfe bis zur Wahl kommt
 
 **Festlegungen dazu (Startwerte)**
-- Das Parlament und die Gesetze aus Etappe 2 bleiben dabei, denn sie sind gebaut und gehören zur Politik. Nur das Steuergesetz geht im Haushalt auf
-- Das Volk besteht zu 55 % aus Arbeitern, zu 25 % aus Bauern und zu 20 % aus Unternehmern. Von den fünf Parteien folgt die Ordnungsliga hier den Bauern und der Bürgerkreis der Zustimmung im ganzen Land
-- In die erste Amtszeit fallen drei Haushalte: beim Start, im Januar 1951 und im Januar 1952
-- Kein Nachbarstaat handelt. Was fehlt, kommt über Zwischenhändler vom Weltmarkt
-- 30 Monate laufen bei Normaltempo in 6 Minuten durch. Mit Planen in der Pause soll ein Durchgang 10 bis 20 Minuten dauern
-- Nach der Wahl geht die Partie weiter, bei Abwahl mit Urteil und Nachfolger. Ein Neustart ist einen Klick entfernt
+- **Tempo:** Ein Monat dauert 24 Sekunden, 30 Monate laufen bei Normaltempo also in rund 12 Minuten durch. Mit Planen in der Pause soll ein Durchgang höchstens 20 Minuten dauern
+- **Entscheidungen:** alle 3 bis 5 Monate eine, also alle 1 bis 2 Minuten, dazu Bau, Gesetze, Warnungen und Wahlkampf. Mindestens 16 verschiedene Anlässe, einige mit einem Nachspiel 6 Monate später
+- **Nie eine Sackgasse:** Was fehlt, verkauft ein namenloser Weltmarkt teurer. Selbst herstellen lohnt sich immer mehr
+- **Nach der Wahl:** Gewinnst du, geht es weiter. Verlierst du, nennt das Spiel die wahren Gründe, und du beginnst eine neue Partie oder spielst ohne Wahlen weiter. Der volle Weg nach dem Sturz kommt später (Abschnitt 4)
+- Der Startwert verteilt Trümmer, Häuser und Ereignisse jedes Mal etwas anders, die Karte bleibt gleich
 
 ### Zwei Spielarten
 
-Karte, Aufbau, Volk, Parlament, die Weltkarte Europas von 1950, Handel und acht Bot-Staaten sind gebaut. Daraus entstehen zwei Partien nebeneinander:
+Es gibt zwei Partien nebeneinander mit **einem Regelsatz**. Waren, Betriebe, Arbeitswege, Lebensstandard, Winter, Gruppen, Parteien, Gesetze und Steuern sind von Anfang an in beiden gleich.
 
 | | Westdeutschland 1950 | Europa-Testlauf |
 |---|---|---|
-| Zweck | erste spielbare Version | Bots mit wenigen Staaten prüfen |
+| Zweck | erste spielbare Version, der große Knopf beim Start | Bots mit wenigen Staaten prüfen |
 | Du spielst | Westdeutschland als Demokrat | eines von acht Ländern, als Demokrat oder Diktator |
-| Andere Staaten | sichtbar, keiner handelt | acht handeln selbst. Die übrigen sind sichtbar, ihre Grenzen bleiben bis Etappe 5 geschlossen, Zwischenhändler handeln für sie |
+| Heimatkarte | ganz Westdeutschland, sechs Bezirke, zehn Städte | Umland deiner Hauptstadt, ein Bezirk |
+| Andere Staaten | keiner handelt | acht handeln selbst. Die übrigen sind sichtbar, ihre Grenzen bleiben bis Etappe 5a geschlossen, Zwischenhändler handeln für sie |
+| Ein Monat | 24 Sekunden | 12 Sekunden |
+| Wohnungssuchende | ja | nein |
 | Stand | wird jetzt gebaut | bleibt spielbar und wird mit Etappe 4 weitergeführt |
 
-Beide laufen ohne festes Ende, mit Urteil der Geschichte, Nachfolger, Strom, Berater und Ereignissen. Rangliste, Verträge zwischen Staaten und der einfache Staatseditor gehören zum Europa-Testlauf.
+Ausbau von Regionen, Rangliste, Staatsziele, Verträge zwischen Staaten, Machtstützen und der einfache Staatseditor gehören zum Europa-Testlauf.
 
-**Wann beide gleich werden:** Betriebe, Arbeitswege und Lebensstandard aus V1 bekommt der Testlauf mit Paket 4.1. Drei Gruppen, Stimmung je Region und der einfache Haushalt bleiben vorerst Westdeutschland vorbehalten. Mit Etappe 5 geht der Testlauf in der ganzen Welt auf, mit den acht Gruppen aus Etappe 6 und dem vollen Haushalt aus Etappe 7 gelten überall dieselben Regeln. Westdeutschland bleibt der empfohlene Start mit Einführung.
+Mit Etappe 5a geht der Testlauf in der ganzen Welt auf. Westdeutschland bleibt der empfohlene Start mit Einführung. Was später dazukommt, zum Beispiel acht Gruppen (6a) oder der volle Haushalt (7), gilt immer in beiden Partien.
 
 ### Alle Etappen
 
-Nach jeder Etappe gibt es etwas zum Ausprobieren. Zusätzlich gilt für jede die Prüfung aus Abschnitt 0.
+Nach jeder Etappe gibt es etwas zum Ausprobieren. Zusätzlich gilt für jede die Prüfung aus Abschnitt 0. Die sehr vollen Etappen 5 und 6 sind geteilt: Zuerst kommt, was den Spaß trägt.
 
 | Nr. | Etappe | Fertig, wenn ... |
 |---|---|---|
@@ -586,8 +716,10 @@ Nach jeder Etappe gibt es etwas zum Ausprobieren. Zusätzlich gilt für jede die
 | 3 | **Europa 1950 und erste Bots** (gebaut) | du eines von acht Ländern auf der echten Europakarte als Demokrat oder Diktator übernimmst, nach Abwahl oder Putsch mit einem Nachfolger weiterspielst und acht Staaten 100 Monate ohne Eingriff wachsen, handeln und nie stecken bleiben |
 | **V1** | **Erste spielbare Version: Westdeutschland 1950** (als Nächstes) | siehe oben |
 | 4 | **Krieg und Stadtschlachten in 2D** | Nachschub, Gelände und Moral Schlachten entscheiden, du eine Hauptstadt Viertel für Viertel stürmen oder aushungern kannst, Gebiet ohne Truppen verloren geht, Gefangene im Frieden zählen und Bots geplant angreifen, sich verteidigen und Frieden suchen |
-| 5 | **Die ganze Welt** | rund 80 Staaten 240 Monate flüssig laufen, selbst handeln und ihre Gründe nennen, jedes Land mit eigener Lage spielbar ist, eine gesperrte Meerenge Preise bewegt, Bots sinnvolle Gegenangebote machen und Sanktionen beiden Seiten messbar wehtun |
-| 6 | **Volk und Macht im Inneren** | du jeden Bereich abgeben und zurückholen kannst, ein Minister nach sichtbaren Warnzeichen aus nachvollziehbarem Grund die Seite wechselt, Protest über Stufen zum Aufstand wächst, ein Skandal eine Regierung stürzen kann und eine Demokratie in derselben Partie zur Diktatur und wieder zurück werden kann |
+| 5a | **Die ganze Welt: Länder und Diplomatie** | rund 80 Staaten 240 Monate flüssig laufen, selbst handeln und ihre Gründe nennen, jedes Land mit eigener Lage spielbar ist, eine gesperrte Meerenge Preise bewegt, Bots sinnvolle Gegenangebote machen und Sanktionen beiden Seiten messbar wehtun |
+| 5b | **Die ganze Welt: Meere, Kolonien und Geldgeber** | eine Flotte eine Meerenge sperren und eine andere sie öffnen kann, das Wetter Feldzüge bremst, eine Kolonie aus eigenem Antrieb unabhängig wird und Weltbank und Konzerne eigene Ziele verfolgen |
+| 6a | **Volk und Macht: Minister, Protest und Skandale** | du jeden Bereich abgeben und zurückholen kannst, ein Minister nach sichtbaren Warnzeichen aus nachvollziehbarem Grund die Seite wechselt, Protest über sechs Stufen zum Aufstand wächst und ein Skandal eine Regierung stürzen kann |
+| 6b | **Volk und Macht: Staatsform, Grenzen und der Anführer als Mensch** | eine Demokratie in derselben Partie zur Diktatur und wieder zurück werden kann, Gerichte und Volksabstimmungen auch gegen dich entscheiden, jede Grenzstufe Folgen hat und du nach einer Abwahl mit deiner Figur und einer eigenen Bewegung zurückkommen kannst |
 | 7 | **Geld und Wirtschaft** | Minister und Parteien um den Haushalt streiten, gedrucktes Geld die Preise treibt, ein Staatsbankrott überstanden werden kann, eine Missernte ohne Vorsorge zum Hunger führt und Planwirtschaft und Marktwirtschaft sich deutlich anders spielen |
 | 8 | **Geheimdienst, Untergrund und Rückkehr** | du einen Staatschef erpressen und selbst erpresst werden kannst, Rebellen ohne Drehbuch entstehen, du nach einem Putsch aus dem Untergrund zurück an die Macht kommen kannst und dein Staat den Verlust der Hauptstadt mit Ausweichsitz übersteht |
 | 9 | **Technik, Wettlauf und Abschreckung** | jedes Jahrzehnt von 1950 bis 1990 neue Technik und ein eigenes Aussehen bringt, ein Staat als Erster auf dem Mond landet und in 50 Bot-Partien höchstens zwei einen Atomschlag erleben (Startwert) |
@@ -602,30 +734,38 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 
 | Etappe | System | Kern | Baut auf |
 |---|---|---|---|
-| 5 | Jahreszeiten und Wetter | Winter bremst Armeen, Regen macht Wege unpassierbar. Ab Etappe 7 auch Ernten | Nachschub |
-| 5 | Stützpunkte im Ausland | gepachtet oder erzwungen, sichern Meerengen und Flotten | Verhandlungstisch, Marine |
-| 5 | Manöver und Militärparaden | Drohung nach außen, Stolz nach innen | Spannungen |
-| 5 | Gebiete kaufen, tauschen, verpachten | Land ohne Krieg gewinnen oder abgeben | Verhandlungstisch |
-| 5 | Kolonien verwalten | ausbauen, freigeben oder festhalten, jeder Weg mit Folgen | ganze Welt |
-| 5 | Schiedsgericht | Grenzstreit klären. Wer das Urteil missachtet, verliert Vertrauen | Weltrat |
-| 5 | Flughäfen und Pipelines | neue Handelswege, neue Ziele für Angriffe | Handelswege |
-| 6 | Wehrpflicht oder Berufsarmee | viele Soldaten mit wenig Erfahrung oder wenige teure Profis | Gesetz Wehrdienst, acht Gruppen |
-| 6 | Veteranen | wollen Arbeit, Rente und Anerkennung. Vergessene folgen einem unzufriedenen General | Krieg |
-| 6 | Gesellschaftlicher Wandel | Frauenrechte, Jugendkultur und Bürgerrechte wachsen mit den Jahrzehnten | Gesetze, acht Gruppen |
-| 6 | Gerichte | unabhängig oder gehorsam, politische Gefangene, Amnestie und Begnadigung, Prozesse gegen eigene Kriegsverbrecher | Staatsform |
-| 6 | Volksabstimmungen | große Fragen direkt vom Volk entscheiden lassen, auch gegen das Parlament | Wahlkampf |
-| 6 | Wahlbeobachter | prüfen die erste freie Wahl nach einem Regimewechsel | Weltrat |
-| 6 | Geheimarchive | nach einem Regimewechsel kommen alte Verbrechen und Verräter ans Licht | Staatsform |
-| 6 | Mauer und Grenzbefestigung | siehe Abschnitt 5.18 | Staatsform |
-| 6 | Gefälschte Statistiken | Minister schönen Zahlen, du merkst es erst, wenn es kracht | Minister |
-| 6 | Der Anführer als Person | Alter, Gesundheit, Partner und Kinder, eigene Reden | Büro, Nachfolge |
-| 6 | Personenkult | Statuen, Porträts, Städtenamen: stärkt Angst und Stolz, fällt nach einem Sturz als Erstes | Geheimpolizei |
-| 6 | Flagge, Hymne, Nationalfeiertage | ändern, um eine neue Identität zu formen | Stimmung je Region |
-| 6 | Bürgerbriefe | siehe Abschnitt 5.2 | Büro, Presse |
-| 6 | Chronik und Wochenschau | ein Tagebuch hält die großen Momente fest, kurze Rückblicke im Stil alter Kinonachrichten | Geschichtsbuch |
+| 5b | Jahreszeiten und Wetter | Winter bremst Armeen, Regen macht Wege unpassierbar. Ab Etappe 7 auch Ernten | Nachschub |
+| 5b | Stützpunkte im Ausland | gepachtet oder erzwungen, sichern Meerengen und Flotten | Verhandlungstisch, Marine |
+| 5b | Manöver und Militärparaden | Drohung nach außen, Stolz nach innen | Spannungen |
+| 5b | Gebiete kaufen, tauschen, verpachten | Land ohne Krieg gewinnen oder abgeben | Verhandlungstisch |
+| 5b | Kolonien verwalten | ausbauen, freigeben oder festhalten, jeder Weg mit Folgen | ganze Welt |
+| 5b | Schiedsgericht | Grenzstreit klären. Wer das Urteil missachtet, verliert Vertrauen | Weltrat |
+| 5b | Seegrenzen und Fischereistreit | Boote, Netze und Küstenwache: ein Streit, der heiß läuft, ohne gleich Krieg zu sein | Marine, Schiedsgericht |
+| 5b | Entwicklungshilfe | Geld und Fachleute für ärmere Staaten bringen Einfluss. Andere Geber bieten mit | Weltbank, Verhandlungstisch |
+| 5b | Flughäfen und Pipelines | neue Handelswege, neue Ziele für Angriffe | Handelswege |
+| 6a | Wehrpflicht oder Berufsarmee | viele Soldaten mit wenig Erfahrung oder wenige teure Profis | Gesetz Wehrdienst (4), acht Gruppen |
+| 6a | Veteranen | wollen Arbeit, Rente und Anerkennung. Vergessene folgen einem unzufriedenen General | Krieg |
+| 6a | Unglücke in Gruben und Werken | treffen nur Betriebe, die zu lange voll ausgelastet waren. Die Gewerkschaft warnt vorher (`WELT.md`, Abschnitt 15) | acht Gruppen, Presse |
+| 6a | Reden vom Balkon | Die Menge jubelt oder pfeift, je nachdem, ob Ton und Lage zusammenpassen | Wahlkampf |
+| 6a | Gefälschte Statistiken | Minister schönen Zahlen, du merkst es erst, wenn es kracht | Minister |
+| 6b | Gesellschaftlicher Wandel | Frauenrechte, Jugendkultur und Bürgerrechte wachsen mit den Jahrzehnten | Gesetze, acht Gruppen |
+| 6b | Wahlrecht ändern | Wahlalter, Frauenwahlrecht, Wahlkreise neu zuschneiden: gerecht oder trickreich | Staatsform |
+| 6b | Gerichte | unabhängig oder gehorsam, politische Gefangene, Amnestie und Begnadigung, Prozesse gegen eigene Kriegsverbrecher | Staatsform |
+| 6b | Volksabstimmungen | große Fragen direkt vom Volk entscheiden lassen, auch gegen das Parlament | Wahlkampf |
+| 6b | Wahlbeobachter | prüfen die erste freie Wahl nach einem Regimewechsel | Weltrat |
+| 6b | Geheimarchive | nach einem Regimewechsel kommen alte Verbrechen und Verräter ans Licht | Staatsform |
+| 6b | Präsidentengarde | Elitetruppe gegen Putsche, kann selbst zur Gefahr werden (`STAAT.md`, Abschnitt 5) | Loyalität, Staatsform |
+| 6b | Mauer und Grenzbefestigung | siehe Abschnitt 5.18 | Staatsform |
+| 6b | Der Anführer als Person | Alter, Gesundheit, Partner und Kinder | Büro, Nachfolge |
+| 6b | Personenkult | Statuen, Porträts, Städtenamen: stärkt Angst und Stolz, fällt nach einem Sturz als Erstes | Geheimpolizei |
+| 6b | Flagge, Hymne, Nationalfeiertage | ändern, um eine neue Identität zu formen | Stimmung je Region |
+| 6b | Bürgerbriefe | siehe Abschnitt 5.2 | Büro, Presse |
+| 6b | Tagebuch und Wochenschau | Das Tagebuch erweitert die Chronik aus V1, die Wochenschau zeigt Rückblicke im Stil alter Kinonachrichten | Chronik |
+| 7 | Provinzen und Gouverneure | siehe Abschnitt 5.4 | Loyalität, Ämter |
 | 7 | Gesundheit | Krankenhäuser und Impfungen gegen Seuchen, höhere Lebenserwartung | Haushalt |
 | 7 | Bevölkerung und Rente | Geburten, Babyboom, Überalterung, wer bezahlt die Renten? | Haushalt |
-| 7 | Migration | Gastarbeiter und Auswanderung: Menschen ziehen dorthin, wo Arbeit, Frieden und Rechte sind. Flüchtlinge kommen schon in Etappe 6 | Arbeitswege, Ämter |
+| 7 | Städte wachsen von selbst | Wo Arbeit ist, ziehen Menschen hin. Fehlt Wohnraum, entstehen Slums am Rand | Bevölkerung |
+| 7 | Migration | Gastarbeiter und Auswanderung: Menschen ziehen dorthin, wo Arbeit, Frieden und Rechte sind. Flüchtlinge kommen schon in Etappe 6b | Arbeitswege, Ämter |
 | 7 | Verstaatlichen oder privatisieren | schnelles Geld gegen dauerhaften Einfluss | Konzerne |
 | 7 | Börse und Aktien | Staatsfirmen an die Börse bringen, Spekulanten, Crash | Konzerne |
 | 7 | Währung | Währungsreform, eigene Währung, Goldreserven | Inflation |
@@ -636,6 +776,7 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 7 | Verschmutzung | Smog und verseuchte Flüsse, auch über Grenzen hinweg | Industrie, Stimmung je Region |
 | 7 | Autobahnen | schnellere Wege, mehr Ölverbrauch | Haushalt |
 | 7 | Fernsehnetz | mehr Reichweite für Politik und Presse, ab 1960 | Haushalt, Presse |
+| 7 | Fernsehduelle | ab den 1960ern im Wahlkampf: vorbereiten, angreifen oder absagen | Fernsehnetz, Wahlkampf |
 | 8 | Kriminalität und Mafia | Banden unterwandern Wirtschaft und Politik | Schwarzmarkt, Geheimdienst |
 | 8 | Privatvermögen | geheimes Auslandskonto als Absicherung für den Sturz | schwarze Kassen |
 | 8 | Exil | nach einem Sturz aus dem Ausland weiterspielen, siehe Abschnitt 4 | Untergrund |
@@ -648,23 +789,26 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 9 | Bildung und Universitäten | Forscher und Wachstum, aber auch kritische Studenten. Voll wirksam erst nach etwa 10 Jahren | Forschung |
 | 9 | Rotes Telefon | direkte Leitung zwischen Großmächten, entschärft Krisen | Atomwaffen |
 | 9 | Alarmstufen | von Frieden bis Atomkrieg, weltweit sichtbar | Atomwaffen |
+| 9 | Atomtests | Ansehen und Abschreckung, dafür Proteste und verseuchte Gebiete | Atomwaffen |
+| 9 | Abrüstungsverträge | Inspektoren prüfen, Tricksen ist möglich und kann auffliegen | Atomwaffen, Verhandlungstisch |
 | 9 | Zivilschutz | Bunker und Übungen: weniger Opfer, mehr Angst | Atomwaffen |
 | 9 | Atomunfälle | selten, Folgen über Grenzen hinweg | Atomkraftwerk |
-| 9 | Neue Hauptstadt | siehe Abschnitt 5.12 | Institutionen |
+| 9 | Antarktis und Arktis | Ansprüche anmelden, Stationen bauen, später um Rohstoffe streiten | Forschung, Marine |
+| 9 | Neue Hauptstadt, Land und Wasser umgestalten | siehe Abschnitt 5.12 | Haushalt, Institutionen |
 | 10 | Weltgericht | Kriegsverbrecherprozesse, auch gegen dich. Urteile binden nur so stark, wie andere sie durchsetzen | Weltrat, Gerichte |
 | 10 | Berühmte Persönlichkeiten | erfundene Sportler, Künstler und Forscher: fördern, ausbürgern, einsperren. Sie können überlaufen | Kultureller Einfluss |
-| 10 | Olympia-Boykott | politisches Zeichen ohne Gewalt | Olympische Spiele |
+| 10 | Boykott der Weltspiele | politisches Zeichen ohne Gewalt | Weltspiele |
 | 10 | Währungsunion | gemeinsames Geld in einer Föderation | Währung, Föderation |
 | 12 | Zeitraffer der Weltgeschichte | Grenzen über die ganze Partie ansehen | Geschichtsbuch |
 | 12 | Statistiken und Diagramme | zu allem, was das Spiel zählt | alle Systeme |
-| 12 | Erfolge und Fotomodus | kleine Auszeichnungen, schöne Bilder | große Städte |
+| 12 | Fotomodus | schöne Bilder zum Teilen | große Städte |
 | 12 | Modding | eigene Szenarien, Einheiten und Länder als Datei, zum Schluss der Etappe | Staatseditor |
 | 13 | Raumstation, Mondbasis, später Mars | siehe Abschnitt 5.12 | Mondlandung |
 | 13 | Klimawandel | Fluten, Dürre, Streit um die Verantwortung | Verschmutzung |
 | 13 | Internet und Mobilfunk | neue Propaganda und neue Kontrolle | Fernsehnetz |
 | 13 | Soziale Medien und Falschmeldungen | jeder kann senden, Gerüchte laufen schneller als Berichte | Internet |
 
-Etappe 6 und 7 sind damit die vollsten. In beiden steht zuerst der Kern (Arbeitspakete in Abschnitt 10), die kleinen Systeme folgen danach einzeln.
+Auch die geteilten Etappen und Etappe 7 bleiben voll. Überall steht zuerst der Kern (Arbeitspakete in Abschnitt 10), die kleinen Systeme folgen danach einzeln.
 
 **Später, ohne feste Etappe**
 - Monarchie mit Parlament, Militärjunta und Einparteienstaat als eigene Staatsformen. Nur, wenn sie sich spürbar anders spielen
@@ -678,8 +822,10 @@ Geordnet ist nach Spielspaß je Aufwand. Vorgezogen wird nur, was andere Baustei
 |---|---|---|---|
 | V1 Westdeutschland | sehr hoch | mittel | Verbindet, was schon gebaut ist, zu einem runden Spiel. Zeigt früh, ob das Grundgefühl stimmt |
 | 4 Krieg | sehr hoch | groß | Der dritte Kern fehlt noch. Mit acht Staaten findet man Fehler der Bots viel leichter als mit 80 |
-| 5 Ganze Welt | sehr hoch | groß | Jedes Land wird ein neues Spiel. Die Regeln für Handel und Krieg sind dann schon erprobt |
-| 6 Macht im Inneren | sehr hoch | groß | Personen, Verrat und Skandale erzählen die besten Geschichten und bauen auf Parlament und Büro auf |
+| 5a Länder und Diplomatie | sehr hoch | groß | Jedes Land wird ein neues Spiel, und am Verhandlungstisch bekommen die Staaten ein Gesicht. Die Regeln für Handel und Krieg sind dann schon erprobt |
+| 5b Meere, Kolonien, Geldgeber | hoch | groß | Braucht die offene Welt. Flotten lohnen sich erst, wenn Handelswege zählen |
+| 6a Minister, Protest, Skandale | sehr hoch | groß | Personen, Verrat und Skandale erzählen die besten Geschichten und bauen auf Parlament und Büro auf |
+| 6b Staatsform, Grenzen, Anführer | hoch | groß | Der Wechsel der Staatsform wirkt erst, wenn Protest, Presse und Minister darauf reagieren |
 | 7 Geld | hoch | mittel | Der volle Haushalt braucht Minister, die streiten, und Gruppen, die ihn spüren |
 | 8 Geheimdienst | hoch | groß | Erpressung und schwarze Kassen leben von Skandalen, Loyalität und Geld. Die Rückkehr nach dem Sturz braucht Untergrund und unzufriedene Gruppen |
 | 9 Technik | hoch | groß | Forschung braucht den Haushalt, Abschreckung braucht Weltrat, Geheimdienst und kluge Bots |
@@ -688,7 +834,7 @@ Geordnet ist nach Spielspaß je Aufwand. Vorgezogen wird nur, was andere Baustei
 | 12 Feinschliff | mittel | mittel | Lohnt sich erst, wenn 1950 bis 1990 vollständig ist |
 | 13 Nach 1990 | mittel | groß | Kommt zuletzt, damit die ersten 40 Jahre wirklich fertig werden |
 
-Jede Etappe bringt auch der Hauptstadt etwas Neues, damit das Aufbauspiel nicht stehen bleibt: Kohle, Bäckereien, Arbeitswege und Lebensstandard (V1), Kasernen und Festungen (4), Häfen und Flughäfen (5), Denkmäler und Grenzposten (6), Ämter, Krankenhäuser und Schlachthof (7), Institutionen (8), Universitäten und Großprojekte (9).
+Fast jede Etappe bringt auch der Heimatkarte etwas Neues, damit das Aufbauspiel nicht stehen bleibt: Zechen, Mühlen, Bäckereien, Schlachthöfe und bessere Häuser (V1), Waffenwerke, Kasernen und Festungen (4), Häfen und Flughäfen (5b), Denkmäler und Grenzposten (6b), Ämter, Krankenhäuser und Wahrzeichen (7), Institutionen (8), Universitäten und Großprojekte (9).
 
 Nach V1 gibt es ein kleines, rundes Spiel. Nach Etappe 4 sind alle drei Kerne da. Alles danach macht es größer und tiefer. Nach jeder Etappe kann man ohne Verlust anhalten.
 
@@ -696,7 +842,7 @@ Das größte Risiko sind die Bots. Deshalb bleibt der Europa-Testlauf erhalten, 
 
 ## 9. Erweiterungen
 
-Zusatzideen ohne feste Zusage stehen in `ERWEITERUNGEN.md`, zum Beispiel Zuschauermodus, überspringende Finanzkrisen und Doktrinen. Sie kommen einzeln dazu, nie mehrere auf einmal, und nur, wenn sie die Leitlinie aus Abschnitt 0 erfüllen.
+Zusatzideen ohne feste Zusage stehen in `ERWEITERUNGEN.md`, zum Beispiel Zuschauermodus, überspringende Finanzkrisen und Mehrspieler. Sie kommen einzeln dazu, nie mehrere auf einmal, und nur, wenn sie die Leitlinie aus Abschnitt 0 erfüllen.
 
 ## 10. Arbeitspakete
 
@@ -704,22 +850,25 @@ Die nächsten konkreten Pakete, in empfohlener Reihenfolge. Jede Zeile kann ein 
 
 ### Erste spielbare Version: Westdeutschland 1950
 
-Die Bots des Europa-Testlaufs lernen die neuen Regeln erst mit Paket 4.1. Spielbare Zwischenstände: nach V1.5 (Aufbau), nach V1.8 (Volk und Geld).
+Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und die Bots benutzen sie mit. Spielbare Zwischenstände: nach V1.5 (Aufbau), nach V1.8 (Volk und Geld). V1.12 ist die Abnahme und kommt zuletzt, nach V1.13 bis V1.15.
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
-| V1.1 | Partie „Westdeutschland 1950“ | man im Startmenü zwischen dieser Partie und dem Europa-Testlauf wählt, fertige Städte, Ruinen und knappe Vorräte vorfindet und über 100 Monate kein Nachbarstaat handelt |
-| V1.2 | Sichtbare Engpässe | man jedem stehenden Betrieb ohne Klick ansieht, was ihm fehlt |
-| V1.3 | Kohle und Brot | Stahlwerk und Kraftwerk Kohle brauchen, aus Getreide über Mühle und Bäckerei Nahrung wird und im Test keine Ware verschwindet |
-| V1.4 | Arbeiter aus der Nähe | ein Betrieb mit nahen Wohnhäusern messbar mehr leistet als einer ohne und das Spiel das schon beim Bauen zeigt |
-| V1.5 | Lebensstandard | Wohnhäuser bei guter Versorgung sichtbar aufsteigen, bei Mangel absteigen und beides Steuern und Stimmung ändert |
-| V1.6 | Drei Gruppen | Arbeiter, Bauern und Unternehmer auf dieselbe Entscheidung verschieden reagieren und jeder Wert seine Gründe mit Zahlen zeigt |
-| V1.7 | Stimmung je Region | die Karte die Stimmung jeder Region mit Farbe und Zeichen zeigt, ein Klick die Gründe nennt und ein Ausbau vor Ort sie ändert |
-| V1.8 | Haushalt mit drei Steuern | man einmal im Jahr Steuern und Ausgaben festlegt, die erwartete Folge je Gruppe vorher dasteht und das Parlament darüber abstimmt |
-| V1.9 | Einfaches Präsidentenbüro | Depeschen auf dem Schreibtisch liegen, alle 3 bis 5 Monate eine Entscheidung ansteht (Startwert) und jede Wahl ihre Folgen vorher zeigt |
-| V1.10 | Titelseiten | jede größere Entscheidung eine Schlagzeile auslöst, die gute und schlechte Politik erkennbar verschieden bewertet |
+| V1.1 | Partie „Westdeutschland 1950“ | der große Knopf im Startmenü sie öffnet und der Europa-Testlauf darunter erreichbar bleibt, man sechs Bezirke, zehn Städte mit Betrieben, Trümmer, Wohnungssuchende und knappe Vorräte vorfindet und über 100 Monate kein anderer Staat handelt |
+| V1.2 | Sichtbare Engpässe | man jedem stehenden Betrieb ohne Klick ansieht, was ihm fehlt, und sein Rauch aufhört |
+| V1.3 | Kohle, Brot und Konserven | Stahlwerk und Kraftwerk Kohle brauchen, aus Getreide über Mehl oder Vieh Nahrung wird, der Weltmarkt Fehlendes teurer liefert und im Test keine der elf Waren verschwindet |
+| V1.4 | Arbeiter, Wege und Wohnungssuchende | jeder Betrieb seine Leute nur aus dem eigenen Bezirk bekommt, ein weiter Arbeitsweg messbar bremst, beides schon beim Bauen dasteht und ein neues Haus sofort Wohnungssuchende aufnimmt |
+| V1.5 | Lebensstandard und Winter | Wohnhäuser bei guter Versorgung sichtbar aufsteigen und bei Mangel absteigen, beides Steuern und Stimmung ändert, und ein Winter ohne Kohle spürbar schmerzt, nachdem das Spiel ab September gewarnt hat |
+| V1.6 | Drei Gruppen, vier Parteien, acht Gesetze | Arbeiter, Bauern und Unternehmer auf dieselbe Entscheidung verschieden reagieren, jeder Wert seine Gründe mit Zahlen zeigt, vier Parteien abstimmen und die neuen Gesetze Wohnungsbau und Mitbestimmung wirken |
+| V1.7 | Stimmung je Bezirk | die Kartenebene (Taste V) jeden Bezirk mit Farbe, Zeichen und Prozent zeigt, auch für Farbenblinde lesbar, ein Klick die Gründe nennt und ein Ausbau vor Ort sie ändert |
+| V1.8 | Drei Steuern | man Lohnsteuer, Gewinnsteuer und Verbrauchsteuer im Büro einzeln ändert, sie sofort gelten und danach 3 Monate ruhen, die Folge je Gruppe vorher dasteht und Einnahmen und Ausgaben getrennt aufgelistet sind |
+| V1.9 | Büro und Entscheidungskarten | Depeschen auf dem Schreibtisch liegen, alle 3 bis 5 Monate eine Entscheidung mit Absender, Anlass und 2 bis 4 Antworten ansteht, jede Antwort Kosten, Zustimmung und Ablehnung vorher zeigt und dieselben Figuren später darauf zurückkommen |
+| V1.10 | Zeitung, Chronik und Leserbriefe | jede größere Entscheidung eine Schlagzeile auslöst, die drei Gruppen sie erkennbar verschieden bewerten, mindestens alle 3 Monate eine Ausgabe nennt, was die Leute bewegt, Wendepunkte in der Chronik nachlesbar bleiben und ein Leserbrief sich beantworten lässt |
 | V1.11 | Einführung durch den Berater | jemand, der das Spiel nicht kennt, ohne weitere Hilfe bis zur Wahl kommt und die Tipps abschalten kann |
-| V1.12 | Wahl und Abnahme | der automatische Testspieler bei Untätigkeit verliert und bei sinnvoller Politik gewinnt, das Ergebnis seine Gründe nennt und die Partie danach weiterläuft |
+| V1.12 | Wahl und Abnahme | Wahlkampf mit Umfragen und Besuchen im Bezirk möglich ist, das Wahlabend-Ergebnis je Bezirk seine Gründe nennt, der automatische Testspieler so abschneidet, wie Abschnitt 8 es verlangt, und man nach einer Niederlage neu beginnen oder ohne Wahlen weiterspielen kann |
+| V1.13 | Bedienung | Ampel-Balken, „Warum?“-Knopf und Zeitleiste aus Abschnitt 5.21 für alle Werte der V1 stimmen, Pause, Tempo, Büro und Kartenebenen eigene Tasten haben, alles auch nur mit der Maus geht und das Spiel von selbst speichert |
+| V1.14 | Sichtbarer Wiederaufbau und offene Fäden | das Büro „Januar 1950 und heute“ in Zahlen vergleicht, immer mindestens ein Vorhaben in den nächsten Monaten fertig wird und „Spiel beenden“ zeigt, was bald fertig ist und was entschieden werden muss |
+| V1.15 | Lebendige Karte | Tag und Nacht ruhig wechseln und abschaltbar sind, Lastwagen und Züge mit der Wirtschaft mehr oder weniger werden, jedes Wohnhaus einen Bürger mit passender Meinung zeigt, derselbe Spielstand immer denselben Menschen ergibt und nichts davon den Spielstand ändert |
 
 ### Etappe 4: Krieg und Stadtschlachten in 2D
 
@@ -727,63 +876,90 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht).
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
-| 4.1 | Aufbau aus V1 im Europa-Testlauf | acht Staaten mit Kohle, Brot, Arbeitswegen und Lebensstandard 100 Monate ohne Eingriff wachsen, handeln und nie stecken bleiben |
+| 4.1 | Gesetz Wehrdienst | das Parlament oder ein Dekret über den Wehrdienst entscheidet, die drei Gruppen verschieden darauf reagieren und er bestimmt, wie viele Einwohner Soldaten werden können |
 | 4.2 | Waffen, Kaserne und vier Einheiten | Waffen hergestellt werden und ein Verband genau nach der Zeit aus `REGELN.md` bereitsteht |
 | 4.3 | Armeen auf der Weltkarte | eine Armee auf Befehl angreift, hält oder sich zurückzieht und vorher sichtbar ist, wie Gelände, Nachschub und Moral die Kampfkraft ändern |
 | 4.4 | Nachschub und Moral | eine eingekesselte Armee im Test nachweisbar schwächer wird und schließlich weicht, flieht oder sich ergibt |
 | 4.5 | Kontrolle und Stützpunkte | eine Region ohne Präsenz neben einem Gegner jeden Monat Kontrolle verliert und ein zerstörtes Depot alle Stützpunkte schwächt, die daran hängen |
-| 4.6 | Stadtschlacht in Vierteln | man eine Hauptstadt in 2D Viertel für Viertel nimmt und Brücke, Kraftwerk und Funkturm je einen eigenen Vorteil bringen |
+| 4.6 | Stadtschlacht in Vierteln | man eine Hauptstadt in 2D Viertel für Viertel nimmt und Brücke, Kraftwerk und Funkturm je einen eigenen Vorteil bringen. Das Wahrzeichen der Stadt fällt dem Sieger zu oder geht verloren, beides ändert die Stimmung im Land |
 | 4.7 | Einkesseln, belagern, stürmen, verhandeln | alle Wege im selben Testfall zum Ziel führen, Belagern mehr Monate und Stürmen mehr Leben kostet und freier Abzug die Stadt schont |
 | 4.8 | Kriegsgefangene | Kapitulation Gefangene bringt und ihre Behandlung Ansehen und Kapitulationsbereitschaft der Gegner messbar ändert |
-| 4.9 | Generäle und Fronten delegieren | jede Front auf Selbst, Vorschlag oder Automatisch steht, der Wechsel sofort gilt und ein General ohne verletzte Richtlinie nie fragt |
-| 4.10 | Kriegsgrund, Urteil und Frieden | jeder andere Staat sein Urteil mit Gründen zeigt und ein Krieg mit einem Vertrag über Gebiet, Geld oder Gefangene endet |
+| 4.9 | Generäle und Fronten delegieren | jede Front auf Selbst, Vorschlag oder Automatisch steht, der Wechsel sofort gilt, ein General ohne verletzte Richtlinie nie fragt und ein Orden seine Loyalität hebt |
+| 4.10 | Kriegsgrund, Urteil und Frieden | man vor der Kriegserklärung sieht, wer wahrscheinlich eingreift, jeder andere Staat sein Urteil mit Gründen zeigt, ein Krieg nur mit einem Vertrag endet, den man selbst annimmt, und die Truppen danach sichtbar nach Hause ziehen |
 | 4.11 | Bots im Krieg | im Testlauf über 480 Monate jeder Angriff eines Bots einen Grund, eine sichtbare Mobilmachung und einen vorbereiteten Plan hat und kein Krieg endlos läuft |
 | 4.12 | Fall der Hauptstadt und Besatzung | der Verlierer nach dem Verlust der Hauptstadt um Frieden bittet und mindestens eine Region behält, und besetztes Gebiet je nach Verwaltung und Behandlung verschieden viel Widerstand leistet |
-| 4.13 | Erster Ton | man einen Angriff und eine Depesche hört, bevor man sie sieht, die Musik der Lage folgt und alles abschaltbar ist |
+| 4.13 | Erster Ton | man einen Angriff und eine Depesche hört, bevor man sie sieht, Musik und Stadtgeräusche der Lage folgen und alles abschaltbar ist |
+| 4.14 | Bedienung für Befehle | ein Rechtsklick die passenden Befehle zeigt, ein Rahmen mehrere Armeen auswählt, sich in der Pause eine Reihe von Befehlen planen und ein noch nicht begonnener Bauauftrag kostenlos zurücknehmen lässt, Kontrolle und Nachschub als Kartenebene und Kontrolle und Sicherheit im Ampel-Balken stehen und die Schriftgröße wählbar ist |
 
-### Etappe 5: Die ganze Welt
+### Etappe 5a: Länder und Diplomatie
 
-Spielbare Zwischenstände: nach 5.5 (alle Länder), nach 5.10 (Handel und Diplomatie).
-
-| Nr. | Paket | Fertig, wenn ... |
-|---|---|---|
-| 5.1 | Alle Länder öffnen | rund 80 Staaten von 1950 mit Grenzen, Regionen und erfundener Regierung auf der Weltkarte stehen und jeder wählbar ist |
-| 5.2 | Gestaffelt rechnen | rund 80 Staaten 240 Monate ohne Eingriff nach dem Takt aus Abschnitt 6 handeln, keiner stecken bleibt und die Richtwerte für die Rechenzeit eingehalten sind |
-| 5.3 | Führungspersonen | ein Regierungswechsel das Verhalten eines Staates messbar ändert und jede große Entscheidung mit Grund, Ziel und Charakter erklärt wird |
-| 5.4 | Szenario-Baukasten | jedes Land beim Start seine Lage, drei eigene Ziele und höchstens zwei begründete Startprobleme zeigt (Startwerte) |
-| 5.5 | Spannungen von 1950 | Korea, Suez und die Kolonien als Ansprüche und Beziehungen angelegt sind und sich in zehn Testläufen unterschiedlich entwickeln |
-| 5.6 | Handelswege, Meerengen und Konvois | eine gesperrte Meerenge den Handel sichtbar umleitet und die Preise hebt, eine Pipeline sie umgehen kann, Geleitschutz Verluste senkt und keine Ware spurlos verschwindet |
-| 5.7 | Handelsverträge und Embargos | Quoten, Freihandel und Embargos wirken und ein Embargo beiden Seiten messbar schadet |
-| 5.8 | Bodenschätze | ein Geologe neue Vorkommen findet, die auch kleiner als erwartet sein können |
-| 5.9 | Verhandlungstisch | ein Bot auf ein schlechtes Angebot mit einem brauchbaren Gegenangebot antwortet, seinen Grund nennt und auch Gebiet, Pacht und Stützpunkte verhandelbar sind |
-| 5.10 | Bündnisse, Sanktionen und Weltrat | der Weltrat nach einem Angriff abstimmt, beschlossene Sanktionen den Handel des Angreifers messbar senken und ein Grenzstreit vor das Schiedsgericht kommen kann |
-| 5.11 | Weltbank und Konzerne | beide nach eigenen Zielen handeln und man ihre Angebote annehmen, verhandeln oder ablehnen kann |
-| 5.12 | Kolonien und Befreiungsbewegungen | man Kolonien ausbauen, freigeben oder festhalten kann und im Testlauf eine aus eigenem Antrieb unabhängig wird und danach selbst handelt |
-| 5.13 | See, Luft und übrige Einheiten | eine Trägergruppe eine Meerenge sperren und ein Gegner sie mit passenden Einheiten wieder öffnen kann |
-| 5.14 | Wetter, Manöver und Stützpunkte im Ausland | Winter und Schlamm einen Angriff in der Vorschau sichtbar schwächen, ein Manöver die Spannung hebt und ein gepachteter Stützpunkt die Reichweite einer Flotte vergrößert |
-| 5.15 | Schwierigkeit und Staatseditor | vier Einstellungen die Partie spürbar ändern, ohne dass Bots andere Kosten haben, und ein eigenes Szenario als Datei gespeichert und auf einem anderen Rechner geladen werden kann |
-| 5.16 | Meilensteine und Rangliste der Welt | jeder Meilenstein der Etappe erreichbar ist, gemeldet wird und die Partie danach weiterläuft |
-
-### Etappe 6: Volk und Macht im Inneren
-
-Spielbare Zwischenstände: nach 6.3 (Büro und Minister), nach 6.8 (Volk und Presse). Was ab 6.11 in der Testpartie keinen Spaß bringt, wird gekürzt oder fällt weg.
+Spielbare Zwischenstände: nach 5a.5 (alle Länder), nach 5a.9 (Diplomatie und Handel).
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
-| 6.1 | Volles Präsidentenbüro | das Büro das Hauptmenü ist, Anrufe, Depeschen und Besucher dort warten und es Folgen hat, wen man empfängt und wen nicht |
-| 6.2 | Minister mit Loyalität | ein Minister seinen Bereich allein führt und jede Änderung seiner Loyalität mit Grund nachlesbar ist |
-| 6.3 | Delegieren in drei Stufen | jeder Bereich abgegeben und zurückgeholt werden kann, der Lagebericht höchstens 5 Punkte hat und die vier unumkehrbaren Entscheidungen immer beim Spieler landen |
-| 6.4 | Acht Gruppen, Veteranen und Stimmung je Region | alle Gruppen eigene Wünsche und Ängste haben, kein Gesetz allen gefällt und jede Region in jedem Land ihre eigene Stimmung mit Gründen zeigt |
-| 6.5 | Proteste und Aufstände | Unmut über angekündigte Stufen bis zur Revolution wachsen kann, jede Antwort anders wirkt und ein Funke ohne vorherigen Unmut nichts auslöst |
-| 6.6 | Grenzen und Flüchtlinge | ein Krieg nebenan eine sichtbare Flüchtlingswelle auslöst, jede Grenzstufe messbar mehr abhält und schlechter bewertet wird und gelungene Integration Arbeitskraft bringt |
-| 6.7 | Presse und Skandale | zwei Blätter dasselbe Ereignis unterschiedlich melden und ein Skandal über alle Stufen bis zum Misstrauensvotum laufen kann |
-| 6.8 | Wahlkampf, Reden und Versprechen | Reden und Besuche einzelne Regionen bewegen, ein gebrochenes Versprechen bei der nächsten Wahl Stimmen kostet und eine Volksabstimmung möglich ist |
-| 6.9 | Gesetze und Wechsel der Staatsform | alle Gesetze zu Rechten, Sicherheit und Militär wirken und man in einer Partie über alle vier Stufen, auch durch Wahlbetrug oder Notstand, von der Demokratie in die Diktatur und zurück kommt |
-| 6.10 | Gerichte, Geheimpolizei und Angst | Angst Proteste dämpft, die angezeigte Stimmung schönt und den Untergrund wachsen lässt und eine Amnestie das teilweise umkehrt |
-| 6.11 | Der Anführer als Person | er altert, krank werden kann, Familie hat und man nach Tod oder Rücktritt mit einem vorher aufgebauten Nachfolger weiterspielt |
-| 6.12 | Opposition | man nach einer Abwahl mit der eigenen Figur weiterspielt und die nächste Wahl gewinnen oder verlieren kann |
-| 6.13 | Wandel der Zeit und Zeichen des Staates | jedes Jahrzehnt neue Forderungen bringt, Vorangehen und Bremsen verschiedene Gruppen verärgern und Personenkult nach einem Sturz als Erstes fällt |
-| 6.14 | Briefe, Chronik und Wochenschau | die Briefe den echten Zahlen folgen, Zensur sie schwärzt und die Chronik jede große Entscheidung von selbst festhält |
+| 5a.1 | Alle Länder öffnen | rund 80 Staaten von 1950 mit Grenzen, Regionen und erfundener Regierung auf der Weltkarte stehen und jeder wählbar ist |
+| 5a.2 | Gestaffelt rechnen | rund 80 Staaten 240 Monate ohne Eingriff nach dem Takt aus Abschnitt 6 handeln, keiner stecken bleibt und die Richtwerte für die Rechenzeit eingehalten sind |
+| 5a.3 | Führungspersonen | ein Regierungswechsel das Verhalten eines Staates messbar ändert, jede große Entscheidung mit Grund, Ziel und Charakter erklärt wird und ein Staatschef sich Jahre später an deine Taten erinnert |
+| 5a.4 | Szenario-Baukasten | jedes Land beim Start seine Lage, drei eigene Ziele und höchstens zwei begründete Startprobleme zeigt (Startwerte) und sich mit Wüste, Gebirge oder Küste spürbar anders spielt |
+| 5a.5 | Spannungen von 1950 | Korea, Suez und die Kolonien als Ansprüche und Beziehungen angelegt sind und sich in zehn Testläufen unterschiedlich entwickeln |
+| 5a.6 | Verhandlungstisch | ein Bot auf ein schlechtes Angebot mit einem brauchbaren Gegenangebot antwortet und seinen Grund nennt |
+| 5a.7 | Bündnisse, Sanktionen und Weltrat | der Weltrat nach einem Angriff abstimmt, beschlossene Sanktionen den Handel des Angreifers messbar senken und man vor jedem Krieg sieht, welche Verbündeten beider Seiten wahrscheinlich eingreifen |
+| 5a.8 | Handelswege und Meerengen | eine gesperrte Meerenge den Handel sichtbar umleitet und die Preise hebt und keine Ware spurlos verschwindet |
+| 5a.9 | Handelsverträge und Embargos | Quoten, Freihandel und Embargos wirken und ein Embargo beiden Seiten messbar schadet |
+| 5a.10 | Eine Welt, die lebt | man ohne Ladebildschirm von der Weltkarte bis zur Stadt zoomt, Handel, Strom und Bündnisse als Kartenebene zeigt, Schiffe und Züge den echten Handelsmengen folgen, fremde Städte sichtbar wachsen oder verfallen und der Auslandsfunk Weltnachrichten bringt |
+| 5a.11 | Meilensteine, Ziele und Rangliste der Welt | jeder Meilenstein der Etappe erreichbar ist und gemeldet wird, das Spiel passende Ziele vorschlägt, eigene Vorhaben möglich sind und die Partie danach weiterläuft |
+
+### Etappe 5b: Meere, Kolonien und Geldgeber
+
+Spielbare Zwischenstände: nach 5b.4 (Flotten und Luftwaffe), nach 5b.7 (Kolonien und Geldgeber).
+
+| Nr. | Paket | Fertig, wenn ... |
+|---|---|---|
+| 5b.1 | Flotten und Flugzeugträger | eine Trägergruppe eine Meerenge sperren und ein Gegner sie mit passenden Einheiten wieder öffnen kann |
+| 5b.2 | Luftwaffe und übrige Landeinheiten | jede Einheit aus `MILITAER.md`, die keine neue Technik braucht, einen klaren Nutzen und einen klaren Gegner hat und Bots sie sinnvoll mischen |
+| 5b.3 | Konvois und Seegrenzen | Geleitschutz Verluste senkt, eine Pipeline eine Engstelle umgehen kann und ein Fischereistreit ohne Krieg gelöst oder verloren werden kann |
+| 5b.4 | Jahreszeiten und Wetter | Schnee, Ernte und Regen auf der Karte zu sehen sind und Winter und Schlamm einen Angriff schon in der Vorschau schwächen |
+| 5b.5 | Manöver, Paraden und Stützpunkte im Ausland | ein Manöver die Spannung hebt, eine Parade zu Hause Stolz bringt und ein gepachteter Stützpunkt die Reichweite einer Flotte vergrößert |
+| 5b.6 | Kolonien und Befreiungsbewegungen | man Kolonien ausbauen, freigeben oder festhalten kann und im Testlauf eine aus eigenem Antrieb unabhängig wird und danach selbst handelt |
+| 5b.7 | Weltbank, Konzerne und Entwicklungshilfe | Weltbank und Konzerne nach eigenen Zielen handeln, man ihre Angebote annehmen, verhandeln oder ablehnen kann und Hilfe an ein armes Land Einfluss bringt, um den andere Geber mitbieten |
+| 5b.8 | Gebiet ohne Krieg | Gebiet, Pacht und Stützpunkte am Verhandlungstisch zu haben sind und ein Grenzstreit vor das Schiedsgericht kommen kann |
+| 5b.9 | Bodenschätze | ein Geologe neue Vorkommen findet, die auch kleiner als erwartet sein können |
+| 5b.10 | Schwierigkeit und Staatseditor | vier Einstellungen die Partie spürbar ändern, ohne dass Bots andere Kosten haben, der Eisenmodus funktioniert und ein eigenes Szenario als Datei gespeichert und auf einem anderen Rechner geladen werden kann |
+
+### Etappe 6a: Minister, Protest und Skandale
+
+Spielbare Zwischenstände: nach 6a.3 (Büro und Minister), nach 6a.6 (Volk und Protest).
+
+| Nr. | Paket | Fertig, wenn ... |
+|---|---|---|
+| 6a.1 | Volles Präsidentenbüro | das Büro das Hauptmenü ist, Anrufe, Depeschen und Besucher dort warten, es Folgen hat, wen man empfängt und wen nicht, der Trophäenraum die Stücke früherer Jahre mit ihrer Geschichte zeigt, der Meldungsfilter greift und Verlaufsgraphen Geld, Stimmung und Versorgung über Jahre zeigen |
+| 6a.2 | Minister mit Loyalität | ein Minister seinen Bereich allein führt, jede Änderung seiner Loyalität mit Grund nachlesbar ist und Orden bei zu häufiger Vergabe kaum noch wirken |
+| 6a.3 | Delegieren in drei Stufen | jeder Bereich abgegeben und zurückgeholt werden kann, der Lagebericht höchstens 5 Punkte hat und die vier unumkehrbaren Entscheidungen immer beim Spieler landen |
+| 6a.4 | Acht Gruppen, Veteranen und Stimmung je Region | alle Gruppen eigene Wünsche und Ängste haben, kein Gesetz allen gefällt, jede Region in jedem Land ihre eigene Stimmung mit Gründen zeigt und man sie auch am Straßenbild erkennt |
+| 6a.5 | Protest in sechs Stufen | Unmut sichtbar über kleine Gruppen, Demonstrationen, Streiks, Barrikaden und Generalstreik bis zum Aufstand wachsen kann, jede Stufe sich ankündigt, Nachbarregionen angesteckt werden und ein Funke ohne vorherigen Unmut nichts auslöst |
+| 6a.6 | Anführer und Antworten | jede größere Bewegung eine Anführerfigur hat, alle sechs Antworten vom Zuhören bis zum Militär anders wirken und Soldaten mit schlechter Moral überlaufen können. Was Notstand und Militär an der Staatsform ändern, kommt mit 6b.1 |
+| 6a.7 | Presse und Skandale | zwei Blätter dasselbe Ereignis unterschiedlich melden, man Journalisten auf alle fünf Arten aus `POLITIK.md`, Abschnitt 6, begegnen kann und ein Skandal über alle Stufen bis zum Misstrauensvotum laufen kann |
+| 6a.8 | Wahlkampf, Reden und Versprechen | Reden im Radio und vom Balkon einzelne Gruppen und Regionen bewegen und ein gebrochenes Versprechen bei der nächsten Wahl Stimmen kostet |
+| 6a.9 | Gewerkschaften, Kirchen und Bewegungen | jeder dieser Akteure ein eigenes Ziel verfolgt, einen Termin im Büro verlangen kann und ein Grubenunglück nur nach langer Überlastung und einer Warnung der Gewerkschaft geschieht |
+| 6a.10 | Figuren und Spannungsregler | ein Gefallen oder eine Kränkung Jahre später zurückkommt, der Regler in Testläufen lange Ruhe und lange Hektik messbar verkürzt und nie ein Ereignis ohne Ursache entsteht |
+
+### Etappe 6b: Staatsform, Grenzen und der Anführer als Mensch
+
+Spielbare Zwischenstände: nach 6b.4 (Wechsel der Staatsform), nach 6b.9 (Person und Rückkehr). Was ab 6b.10 in der Testpartie keinen Spaß bringt, wird gekürzt oder fällt weg.
+
+| Nr. | Paket | Fertig, wenn ... |
+|---|---|---|
+| 6b.1 | Gesetze und Wechsel der Staatsform | alle Gesetze zu Rechten, Sicherheit und Militär wirken, auch ein neues Wahlrecht, und man in einer Partie über alle vier Stufen, auch durch Wahlbetrug oder Notstand, von der Demokratie in die Diktatur und zurück kommt |
+| 6b.2 | Gerichte | unabhängige Gerichte ein Gesetz oder eine Verhaftung aufheben können, gehorsame Ansehen kosten und Begnadigung, Amnestie und Prozesse gegen eigene Täter verschieden wirken |
+| 6b.3 | Volksabstimmung | eine große Frage mit Vorbereitung und Kampagne vor das Volk kommt, das Ergebnis eine Mehrheit im Parlament ersetzt und eine Niederlage Folgen hat |
+| 6b.4 | Geheimpolizei, Angst und Präsidentengarde | Angst Proteste dämpft, die angezeigte Stimmung schönt und den Untergrund wachsen lässt und die Garde einen Putsch erschwert, unter einem untreuen Kommandeur aber selbst putscht |
+| 6b.5 | Grenzen in fünf Stufen | jede Stufe von der offenen Grenze bis zum Todesstreifen messbar mehr abhält, mehr kostet und schlechter bewertet wird, Lücken entstehen und der Fall einer Mauer ein Weltereignis ist |
+| 6b.6 | Flüchtlinge und Integration | ein Krieg nebenan eine sichtbare Flüchtlingswelle auslöst, alle fünf Antworten verschiedene Folgen haben, gelungene Integration Arbeitskraft bringt und Hilfsorganisationen Not lindern und Missstände öffentlich machen |
+| 6b.7 | Der Anführer als Person | er altert, krank werden kann, Familie hat und man nach Tod oder Rücktritt mit einem vorher aufgebauten Nachfolger weiterspielt |
+| 6b.8 | Opposition | man nach einer Abwahl mit der eigenen Figur weiterspielt und die nächste Wahl gewinnen oder verlieren kann |
+| 6b.9 | Eigene Bewegung | man außerhalb der Regierung eine friedliche Bewegung gründet, ihr Zulauf aus den unzufriedenen Gruppen kommt, sie die Regierung zu Zugeständnissen zwingen kann und Bots dasselbe bei dir versuchen |
+| 6b.10 | Wandel der Zeit und Zeichen des Staates | jedes Jahrzehnt neue Forderungen bringt, Vorangehen und Bremsen verschiedene Gruppen verärgern, Personenkult nach einem Sturz als Erstes fällt, ein eingeführter Feiertag auf der Karte zu sehen ist und Briefmarken, Münzen und Geldscheine den Wandel im Sammelalbum festhalten |
+| 6b.11 | Briefe, Tagebuch und Wochenschau | die Briefe der drei Familien den echten Zahlen folgen, Zensur sie schwärzt und das Tagebuch jede große Entscheidung von selbst festhält |
 
 ### Etappe 7: Geld und Wirtschaft
 
@@ -798,12 +974,14 @@ Spielbare Zwischenstände: nach 7.4 (Staatsfinanzen), nach 7.7 (Geld und Gegensp
 | 7.5 | Ämter, Schwarzmarkt und Schmuggel | hohe Steuern, Preisdeckel und Embargos Geld in Schwarzmarkt und Schmuggel treiben und Finanzämter, Zoll und Polizei einen Teil zurückholen |
 | 7.6 | Konzerne, Verstaatlichung und Börse | ein Konzern von sich aus investiert, eine Lizenz fordert und mit Abzug droht und ein Crash nur aus einer überhitzten Lage entsteht |
 | 7.7 | Energie und Öl-Kartell | das Kartell den Ölpreis aus eigenem Interesse ändert und man mit Vorrat, Kohle oder Verhandlung gegensteuern kann |
-| 7.8 | Ernte, Konserven und Rationierung | Wetter die Ernte ändert, Konserven Armeen länger versorgen, Vorräte eine Missernte überbrücken und Lebensmittelhilfe am Verhandlungstisch zählt |
+| 7.8 | Ernte, haltbare Vorräte und Rationierung | Wetter die Ernte ändert, Konserven Armeen länger versorgen, Vorräte eine Missernte überbrücken und Lebensmittelhilfe am Verhandlungstisch zählt |
 | 7.9 | Katastrophen und Umwelt | Flut, Dürre, Erdbeben und Seuche nur passende Gegenden treffen, Vorsorge den Schaden senkt und Hilfsangebote Bedingungen haben |
-| 7.10 | Bevölkerung, Gesundheit und Zuwanderung | ein Geburtenjahrgang erst Arbeitskraft und später Rentner bringt, Krankenhäuser eine Seuche messbar verkürzen und Gastarbeiter freie Stellen füllen |
+| 7.10 | Bevölkerung, Gesundheit und Zuwanderung | ein Geburtenjahrgang erst Arbeitskraft und später Rentner bringt, Krankenhäuser eine Seuche messbar verkürzen, Gastarbeiter freie Stellen füllen und Städte von selbst wachsen, ohne Wohnraum mit Slums am Rand |
 | 7.11 | Planwirtschaft oder Marktwirtschaft | beide Formen bei gleicher Ausgangslage andere Stärken und andere Probleme zeigen |
-| 7.12 | Autobahnen, Fernsehnetz und Tourismus | Autobahnen Transportkosten messbar senken, das Fernsehnetz mehr Menschen erreicht als Radio und Unruhen den Tourismus im selben Monat einbrechen lassen |
+| 7.12 | Autobahnen, Fernsehnetz und Tourismus | Autobahnen Transportkosten messbar senken, das Fernsehnetz mehr Menschen erreicht als Radio, ab 1960 ein Fernsehduell im Wahlkampf Stimmen bewegt und Unruhen den Tourismus im selben Monat einbrechen lassen |
 | 7.13 | Rüstungsexport | verkaufte Waffen Geld und Einfluss bringen, vor dem Verkauf mögliche Ziele dastehen und ein Krieg des Käufers das eigene Urteil verschlechtert |
+| 7.14 | Provinzen und Gouverneure | man Regionen zu Provinzen zusammenfasst, ein loyaler, ein korrupter und ein ehrgeiziger Gouverneur messbar verschiedene Ergebnisse bringen und jede Untreue vorher Zeichen zeigt |
+| 7.15 | Wahrzeichen | ein selbst gebautes Wahrzeichen Stolz, Ansehen und Besucher bringt und sein Verlust die Stimmung im ganzen Land trifft |
 
 ### Etappe 8: Geheimdienst, Untergrund und Rückkehr
 
@@ -818,7 +996,7 @@ Spielbare Zwischenstände: nach 8.3 (Agenten und Erpressung), nach 8.9 (Sturz un
 | 8.5 | Gegenspionage und Austausch | man einen fremden Agenten enttarnt, umdreht oder tauscht und dem Gegner eine falsche Zahl unterschiebt |
 | 8.6 | Schwarze Kassen und Auslandskonto | man Geld am Haushalt vorbei ausgeben oder ins Ausland schaffen kann und jede Zahlung das Risiko eines Skandals erhöht |
 | 8.7 | Rebellen und Untergrund im eigenen Land | aus schlechter Stimmung in einer Region ohne Drehbuch eine Bewegung mit eigenen Zielen entsteht, mit der man verhandeln oder die man bekämpfen kann |
-| 8.8 | Nach dem Sturz | man nach einem Putsch fliehen, untertauchen oder im Gefängnis landen kann und eine eigene Bewegung Anhänger, Geld und Förderer gewinnt |
+| 8.8 | Nach dem Sturz | man nach einem Putsch fliehen, untertauchen oder im Gefängnis landen kann und die eigene Bewegung aus 6b.9 auch im Untergrund Anhänger, Geld und Förderer gewinnt |
 | 8.9 | Rückkehr an die Macht | mindestens drei verschiedene Wege zurück in die Regierung führen und im Testlauf auch ein gestürzter Bot-Führer zurückkehrt |
 | 8.10 | Banden, Geiseln, Terror und Asyl | jede dieser Krisen Anzeichen, einen Urheber mit Motiv und mindestens drei Antworten mit verschiedenen Folgen hat |
 | 8.11 | Institutionen ausbauen und verlegen | jede Institution als Gebäude steht, Ausbauten hat und während eines Umzugs messbar schlechter arbeitet |

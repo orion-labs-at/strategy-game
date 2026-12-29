@@ -8,6 +8,7 @@ Alle Werte sind ungetestete Startwerte und gehören in `src/werte`. Grundregeln 
 - Du führst Verbände und Flotten mit Zielen, keine einzelnen Fahrzeuge. Auf Wunsch führt ein General für dich (Abschnitt 8)
 - Gebiet gehört dem, der dort ist. Wer nur hindurchzieht, verliert es wieder (Abschnitt 11)
 - Städte entscheiden Kriege. Man muss sie einnehmen, Viertel für Viertel (Abschnitt 6)
+- Nichts springt: Jede Bewegung ist auf der Karte zu sehen und braucht ihre Zeit (Abschnitt 2)
 - Kriege enden selten mit Vernichtung. Meist bricht vorher die Moral (Abschnitt 7)
 - Krieg ist eine Entscheidung mit Preis: Tote, Flüchtlinge, Ruf und Wähler zählen immer mit
 - Einheiten und Regeln kommen nach und nach dazu, nie alle auf einmal (Abschnitt 16)
@@ -19,6 +20,7 @@ Alle Werte sind ungetestete Startwerte und gehören in `src/werte`. Grundregeln 
 - Sie brauchen Nachschub und Unterhalt. Fahrzeuge, Flugzeuge und Schiffe brauchen zusätzlich Öl
 - Sie sammeln Erfahrung (`REGELN.md`, Abschnitt 4) und haben eine Moral (Abschnitt 7)
 - Sie haben einen Kommandeur aus der Befehlskette (Abschnitt 8)
+- **Sie ziehen immer sichtbar über die Karte,** zu Fuß eine Region im Monat, mit der Bahn oder auf Fahrzeugen zwei, über See nur mit Schiffen. Das gilt auch nach einem Friedensschluss: Für den Heimweg durch fremdes Land haben sie 6 Monate freies Geleit
 - „Ab“ nennt das früheste Jahr. Steht dafür eine Technik in Abschnitt 9, muss sie erst erforscht werden
 - **Kosten:** Die vier Grundeinheiten stehen in `REGELN.md`. Richtwert für alle anderen je Ausbildungsmonat: 7 Geld bei Fußtruppen, 10 bei Geschützen und Sondertruppen, 15 bei Fahrzeugen und Flugzeugen, 30 bei Schiffen. Dazu 0,7 Waffen und bei allem aus Metall 1 Stahl
 
@@ -180,7 +182,26 @@ Truppen schickt ein Staat nur, wenn er verbündet oder selbst bedroht ist **und*
 
 ### Mitverantwortung
 
-Wer Waffen verkauft oder Militärberater schickt, verdient Geld und gewinnt Einfluss, trägt aber mit. Führt der Empfänger damit einen Krieg, trifft dich ein Fünftel seines Urteils (`STAAT.md`, Abschnitt 8). Ein Lieferstopp beendet das nach 6 Monaten. Vor jedem Verkauf siehst du, gegen wen die Waffen eingesetzt werden könnten.
+Wer Waffen verkauft oder Militärberater schickt, verdient Geld und gewinnt Einfluss, trägt aber mit. Führt der Empfänger damit einen Krieg, trifft dich ein Fünftel seines Urteils. Ein Lieferstopp beendet das nach 6 Monaten. Vor jedem Verkauf siehst du, gegen wen die Waffen eingesetzt werden könnten.
+
+### Vorschau: Wer greift ein?
+
+Vor jeder Kriegserklärung und jedem Ultimatum siehst du, was die anderen vermutlich tun. Niemand soll einen Krieg beginnen, ohne zu wissen, gegen wen.
+
+| Sie werden | Zum Beispiel, weil |
+|---|---|
+| an deiner Seite kämpfen | Beistandspflicht, gemeinsamer Gegner |
+| gegen dich kämpfen | Bündnis mit dem Opfer, Angst, als Nächste dran zu sein |
+| nicht kämpfen, aber schaden | Sanktionen, Waffen für das Opfer |
+| zusehen | zu weit weg, keine Aussicht auf Erfolg, abhängig von deinen Waren |
+
+- Hinter jedem Namen stehen der Grund und die Sicherheit: sicher, wahrscheinlich (ab 60 %) oder möglich (ab 25 %)
+- **Beistandspflichten sind immer vollständig zu sehen.** Alles andere ist eine Schätzung und liegt höchstens 25 % daneben, mit gutem Geheimdienst höchstens 10 %. Geheime Verträge kennt nur, wer sie aufgedeckt hat
+- Die Vorschau rechnet mit denselben Regeln, nach denen die Staaten dann wirklich entscheiden. Lag sie falsch, nennt das Dossier danach den Grund
+- Sie läuft im Krieg weiter. Ein Staat, der später eingreifen will, droht mindestens einen Monat vorher
+- Bots sehen dieselbe Vorschau und halten sich zurück, wenn sie schlecht aussieht
+
+In Etappe 4 gilt das für die acht Staaten des Testlaufs, ab Etappe 5 für alle, mit Bündnissen und Weltrat.
 
 ### Was danach passiert
 - **Zu Hause:** Das eigene Volk urteilt mit. Ein ungerechter Krieg kostet Zustimmung, ein Verteidigungskrieg eint
@@ -275,6 +296,21 @@ Eine Hauptstadt ist die stärkste Verteidigung im Land: mehr Viertel, Institutio
 
 Das ganze Land kapituliert nur, wenn Hauptstadt **und** Ausweichsitz verloren sind oder die Regierung selbst verhandelt.
 
+### Wahrzeichen
+
+Jede Hauptstadt hat ein Wahrzeichen, das im Land jeder kennt. Es steht in der Altstadt oder im Regierungsviertel und ist im Krieg mehr wert als Stein.
+
+| Was damit geschieht | Folge |
+|---|---|
+| Unversehrt erobert | Wer die Stadt nimmt, bekommt es: Zustimmung + 3, dazu ein Stück für den Trophäenraum (`STAAT.md`, Abschnitt 2). Im besiegten Land sinkt die Stimmung um 3 |
+| Zerstört, egal von wem | Schock im ganzen Land: Stimmung aller Gruppen − 8, Widerstand gegen den Eroberer + 15, für den Schuldigen Urteil + 5 |
+| Im Frieden zurückgegeben | Beziehung + 10, Urteil − 5 |
+| Wieder aufgebaut | 100 Geld, 24 Monate, Stimmung im Land + 4 |
+
+- **Zerstört wird es durch Beschuss:** Nach 2 Monaten Artillerie oder Bomben auf dasselbe Viertel fällt es. Dein General warnt vorher
+- **Schützen** kannst du es als Angreifer mit der Richtlinie „Zivilisten schonen“ und als Verteidiger, indem du die Stadt gegen freien Abzug übergibst
+- Neue Wahrzeichen baust du ab Etappe 7 selbst (`PLAN.md`, Abschnitt 5.23)
+
 ## 7. Moral und Gefangene
 
 ### Moral
@@ -350,6 +386,8 @@ Ob er sich daran hält, folgt den Regeln für alle Unterstellten (`STAAT.md`, Ab
 
 **Wann er fragt:** wie jeder Unterstellte nur, wenn eine Richtlinie verletzt würde, eine deiner Grenzen überschritten ist oder etwas Unumkehrbares ansteht. Im Krieg kommt eine Grenze für Verluste dazu, am Start 20 % je Vorhaben. **Kriegserklärung, Atomwaffen und Annexion entscheidest immer du.**
 
+**Auch Frieden schließt niemand über deinen Kopf hinweg.** Ein Verbündeter kann für sich allein aufhören, aber nicht für dich. Minister, Generäle und Parlament können drängen und Bedingungen stellen, unterschreiben musst du.
+
 ### Generäle
 
 **Ein General hat** Können (1 bis 5), Charakter, Loyalität (0 bis 100) und Beliebtheit bei der Truppe. Können zählt als zusätzlicher Faktor in der Kampfkraft (× 1,03 bis × 1,15) und macht seine Schätzungen genauer.
@@ -366,6 +404,22 @@ Ob er sich daran hält, folgt den Regeln für alle Unterstellten (`STAAT.md`, Ab
 - **Diktatur:** Befehle gelten sofort. Generäle melden dir lieber gute Zahlen, deshalb weichen ihre Schätzungen stärker ab
 - **Loyalität** folgt denselben Regeln wie bei Ministern (`STAAT.md`, Abschnitt 5). Ein siegreicher, beliebter und übergangener General ist die häufigste Ursache eines Putsches. Das kündigt sich an
 - Verantwortung bleibt bei dir: Was dein General tut, rechnet die Welt dir zu. Du kannst ihn anklagen oder entlassen, das senkt das Urteil um 10
+
+### Präsidentengarde (Etappe 6)
+
+Eine kleine Elitetruppe, die nur dir untersteht und den Regierungssitz schützt. Was sie im Machtkampf bedeutet, steht in `STAAT.md`, Abschnitt 5.
+
+| | Startwert |
+|---|---|
+| Aufbau | 6 Monate, 80 Geld und 6 Waffen je Verband, doppelter Sold |
+| Größe | höchstens 3 Verbände. In der Demokratie nur einer, und das Parlament muss zustimmen |
+| Kampf | Angriff / Abwehr 6 / 7, Moral beginnt bei 70 |
+| Bei einem Putsch | Jeder treue Verband hält zwei Verbände der Putschisten auf und verschafft dir einen Monat Zeit |
+| Preis | Die Armee fühlt sich zurückgesetzt: Loyalität jedes Generals − 3 je Verband der Garde |
+
+- **Sie kann selbst zur Gefahr werden:** Ihr Kommandeur ist ein General mit Ehrgeiz und Loyalität. Fällt sie unter 20, hält niemand mehr die Tür zu. Auch das kündigt sich an
+- Gegen das eigene Volk eingesetzt, schießt sie eher als die Armee. Das Urteil der Welt und der Untergrund wachsen trotzdem (`POLITIK.md`, Abschnitt 5)
+- An der Front ist sie die beste Infanterie, die du hast. Dann steht der Regierungssitz leer
 
 ## 9. Technik über die Zeit
 
@@ -412,9 +466,40 @@ Ihr Kern ist Abschreckung. Ein Einsatz ist möglich, aber die Folgen sind so har
 | **Reaktion** | Sanktionen, Wettrüsten der Rivalen, Angebote für einen Verzicht. Ein überlegener Gegner kann die Anlagen vorher angreifen |
 | **Abschrecken** | Direkte Angriffe auf dein Kernland lohnen sich für niemanden mehr. Streit verlagert sich in andere Länder |
 | **Drohen** | Stärkt eine Forderung, kostet Urteil + 15 und Vertrauen. Wer droht und nichts tut, verliert 20 Glaubwürdigkeit |
-| **Abrüsten** | Verträge sparen Geld und bringen Ansehen, müssen aber überprüft werden |
+| **Testen** | Zeigt, dass die Waffe wirkt, und verseucht Land (siehe unten) |
+| **Abrüsten** | Verträge sparen Geld und bringen Ansehen, wenn sich alle daran halten (siehe unten) |
 
 **Glaubwürdigkeit** (0 bis 100) entscheidet, ob Abschreckung wirkt. Sie hängt davon ab, ob du nach einem Überfall noch antworten kannst: nur Bomber 40, Raketen 60, Atom-U-Boote 90.
+
+### Atomtests
+
+Eine Waffe ohne Test zählt bei der Glaubwürdigkeit nur halb. Deshalb testen neue Atommächte fast immer, und jeder sieht es.
+
+| Test | Kosten | Bringt | Preis |
+|---|---|---|---|
+| In der Luft | 60 Geld | volle Glaubwürdigkeit, jeder weitere Test + 3, höchstens + 9 | Urteil + 10. Die Testregion ist 120 Monate lang gesperrt |
+| Unter der Erde, ab 1960 | 120 Geld | dasselbe | Urteil + 3, die Region bleibt bewohnbar |
+
+- **Wo?** In einer dünn besiedelten eigenen Region, einer Kolonie oder auf See. Wer dort lebt, muss umziehen. Wer die Menschen nicht warnt, hinterlässt 30 Spuren
+- **Der Wind** trägt die Folgen in ein bis drei Nachbarregionen: Ernte dort − 10 % für 12 Monate, bei fremdem Gebiet Beziehung − 10
+- **Zu Hause** jubeln beim ersten Mal die Patrioten (+ 4). Bei jedem weiteren Test in der Luft wächst die Friedensbewegung, Studenten − 4
+- **Rivalen** antworten mit eigenen Tests: Spannung + 8
+
+### Abrüstungsverträge
+
+| Vertrag | Was gilt | Wirkung, solange er hält |
+|---|---|---|
+| Teststopp | keine Tests in der Luft oder gar keine | Spannung − 5, Ansehen + 4 |
+| Obergrenze | keine neuen Bomber, Raketen und U-Boote über eine Zahl hinaus | Spannung − 10, das Wettrüsten kostet nichts mehr |
+| Abbau | beide verschrotten ein Viertel | Spannung − 20, Ansehen + 8, ein Viertel weniger Unterhalt |
+| Freie Zone | keine Atomwaffen in bestimmten Ländern | Spannung − 5, Nachbarn atmen auf |
+
+- **Aushandeln:** am Verhandlungstisch (`POLITIK.md`, Abschnitt 7), in der Demokratie stimmt das Parlament zu. Das Militär verliert dabei 5 Rückhalt
+- **Inspektoren** gehören dazu, wenn beide es wollen. Ohne sie ist der Vertrag schneller geschlossen und weniger wert: halbe Wirkung auf die Spannung
+- **Tricksen geht:** Versteckte Waffen hinterlassen 2 Spuren im Monat, mit Inspektoren im Land 4. Es gelten dieselben Schwellen wie beim Bau
+- **Fliegt es auf,** ist es ein Vertragsbruch vor aller Welt: Spannung + 25, Ansehen − 15. Inspektoren abzuweisen kostet 10 Spannung, auch wenn du nichts versteckst
+- **Bots** tricksen nur mit Grund, etwa wenn sie unterlegen oder misstrauisch sind. Dein Geheimdienst kann es finden. Ob du es öffentlich machst, am Tisch nutzt oder schweigst, ist deine Sache
+- **Ohne Atomwaffen** geht es schon ab Etappe 5: Zwei Nachbarn ziehen ihre Truppen von der Grenze ab, Spannung − 10
 
 ### Alarmstufen
 
@@ -544,10 +629,10 @@ In Kolonien gibt es Überfälle und befreite Gebiete ab Etappe 5, im eigenen Lan
 | Reserve | jeder entlassene Verband | nur jeder zweite |
 | Stimmung | Studenten dagegen, in langen Kriegen alle Familien | Kriegsmüdigkeit wächst halb so schnell |
 
-Die Wehrform ist ein Gesetz. Der Umbau dauert 12 Monate.
+Die Wehrform regelt das Gesetz Wehrdienst. Es kommt mit dem Militär in Etappe 4, seine volle Wirkung auf die Volksgruppen mit Etappe 6. Der Umbau dauert 12 Monate.
 
 - **Manöver:** 1 Monat, 10 Geld und 1 Öl je Verband. Bringt 3 % Erfahrung und erhöht an einer Grenze die Spannung um 5. Andere erkennen erst nach einem Monat, ob es ein Manöver oder eine Mobilmachung ist
-- **Militärparade:** 30 Geld. Stimmung bei Patrioten und Soldaten + 3, Nachbarn sehen deine Stärke. Jede weitere im selben Jahr wirkt halb
+- **Militärparade:** 30 Geld. Stimmung bei Soldaten und Gläubigen + 3, vor Etappe 6 Zustimmung + 1, Nachbarn sehen deine Stärke. Jede weitere im selben Jahr wirkt halb
 - **Veteranen:** Nach einem Krieg kehren Soldaten zurück und wollen Arbeit, Rente und Anerkennung. Was sie politisch bedeuten, steht in `POLITIK.md`, Abschnitt 3
 
 **Stützpunkte im Ausland** verlängern die Reichweite von Flotten und Flugzeugen und versorgen Truppen wie ein Depot:
@@ -561,26 +646,26 @@ Kündigt ein Gastgeber, bleiben 12 Monate für den Abzug. Wer bleibt, bricht ein
 
 ## 15. Jahreszeiten und Wetter
 
-Eine Jahreszeit dauert 3 Monate, auf der Südhalbkugel um ein halbes Jahr versetzt. Die Wirkung zählt als zusätzlicher Faktor in der Kampfkraft.
+Eine Jahreszeit dauert 3 Monate, auf der Südhalbkugel um ein halbes Jahr versetzt. Die Wirkung zählt als zusätzlicher Faktor in der Kampfkraft. Was das Wetter für Fracht, Häfen, Ernte und Strom bedeutet, steht in `WELT.md`, Abschnitt 15.
 
-| Zeit | Im Krieg | In Land und Wirtschaft |
-|---|---|---|
-| Frühling und Herbst, Regenzeit in den Tropen | Feldwege werden zu Schlamm: doppelte Transportkosten, Angriffe abseits der Straßen × 0,8 | Regen zur richtigen Zeit hebt die Ernte |
-| Sommer | freie Bewegung, beste Zeit für Angriffe | Dürre ist möglich, Wasserkraft liefert weniger |
-| Winter in kalten Ländern | Angriff × 0,8. Ohne vollen Nachschub 3 % Verluste im Monat. Gebirgsjäger sind ausgenommen | nördliche Häfen und Flüsse frieren zu, Eisbrecher halten sie offen. Kohle- und Stromverbrauch + 10 % |
+| Zeit | Im Krieg |
+|---|---|
+| Frühling und Herbst, Regenzeit in den Tropen | Feldwege werden zu Schlamm: Nachschub kostet dort doppelt, Angriffe abseits der Straßen × 0,8 |
+| Sommer | freie Bewegung, beste Zeit für Angriffe |
+| Winter in kalten Ländern | Angriff × 0,8. Ohne vollen Nachschub 3 % Verluste im Monat. Gebirgsjäger sind ausgenommen |
+| Sturm auf See | Landungen und Flugzeugträger ruhen einen Monat |
 
-- Ein schlechtes Jahr senkt die Ernte einer Region um 20 %, ein gutes hebt sie um 10 %. Zwei Monate vorher ist es absehbar
-- Das Wetter steht vor jedem Angriff in der Vorschau. Ein guter General rechnet damit, Bots auch
+Das Wetter steht vor jedem Angriff in der Vorschau. Ein guter General rechnet damit, Bots auch.
 
 ## 16. Reihenfolge beim Bauen
 
 Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in einer Testpartie nur Arbeit macht, wird vereinfacht oder gestrichen.
 
-- **Etappe 4:** Infanterie, Kampfpanzer, Artillerie, Erdkampfflugzeug, das einfache Urteil der Welt. Kontrolle über Gebiet mit Feldlager, Garnison, Festung, Depot und vorgeschobenem Flugplatz. Stadtschlachten in vier Phasen in 2D, Moral, Gefangene, Besatzung mit eigener oder örtlicher Verwaltung, Generäle auf den drei Stufen mit Richtlinien
-- **Etappe 5:** alle übrigen Einheiten, die keine Technik aus Abschnitt 9 brauchen, Schiffe, Blockaden und Minen, Marinestützpunkt und Radar, Stützpunkte im Ausland, Militärberater, Söldner und Friedenstruppen, Marionettenregierungen, Guerilla und befreite Gebiete in den Kolonien, Manöver, Jahreszeiten, Austausch von Gefangenen mitten im Krieg, volles Urteil mit Weltrat
-- **Etappe 6:** Veteranen, Wehrform mit voller Wirkung auf die Volksgruppen, Grenzpolizei
+- **Etappe 4:** Infanterie, Kampfpanzer, Artillerie, Erdkampfflugzeug, das einfache Urteil der Welt mit Vorschau, wer eingreift, Gesetz Wehrdienst, sichtbare Märsche. Kontrolle über Gebiet mit Feldlager, Garnison, Festung, Depot und vorgeschobenem Flugplatz. Stadtschlachten in vier Phasen in 2D, Wahrzeichen, Moral, Gefangene, Besatzung mit eigener oder örtlicher Verwaltung, Generäle auf den drei Stufen mit Richtlinien
+- **Etappe 5:** alle übrigen Einheiten, die keine Technik aus Abschnitt 9 brauchen, Schiffe, Blockaden und Minen, Marinestützpunkt und Radar, Stützpunkte im Ausland, Militärberater, Söldner und Friedenstruppen, Marionettenregierungen, Guerilla und befreite Gebiete in den Kolonien, Manöver, Jahreszeiten, Austausch von Gefangenen mitten im Krieg, volles Urteil mit Weltrat, Vorschau mit Bündnissen, Truppenabzug an Grenzen
+- **Etappe 6:** Veteranen, Wehrform mit voller Wirkung auf die Volksgruppen, Grenzpolizei, Präsidentengarde
 - **Etappe 8:** Überfälle und Sabotage im eigenen Land, Spezialkommandos, Befreiung von Geiseln
-- **Etappe 9:** Forschung und Technik der 1950er bis 1980er mit allen Einheiten, die sie brauchen, Raketen und Satelliten, Atomwaffen, Alarmstufen, rotes Telefon, Zivilschutz und Abrüstung
+- **Etappe 9:** Forschung und Technik der 1950er bis 1980er mit allen Einheiten, die sie brauchen, Raketen und Satelliten, Atomwaffen, Alarmstufen, rotes Telefon, Zivilschutz, Atomtests und Abrüstungsverträge
 - **Etappe 10:** befreite Gebiete im eigenen Land und offener Bürgerkrieg mit regulären Verbänden
 - **Etappe 11:** 3D-Ansicht für Stadtschlachten. Sie nutzt dieselben Regeln und ändert keine Zahl
 - **Etappe 13:** Technik ab 1990, Stück für Stück
@@ -592,4 +677,6 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 - Ein zerstörtes Depot senkt den Nachschub aller Stützpunkte und Truppen, die daran hängen
 - Mit Ausweichsitz führt der Fall der Hauptstadt nicht zur Kapitulation
 - Die Rechenbeispiele aus den Abschnitten 5, 6, 7 und 11 kommen so heraus
+- Keine Armee wechselt den Ort, ohne jede Region auf dem Weg zu durchqueren, auch nicht nach einem Friedensschluss
+- Die Vorschau vor einem Krieg nennt jeden Staat mit Beistandspflicht
 - Auf „Automatisch“ fragt ein General nie ohne Richtlinie, Grenze oder unumkehrbaren Schritt

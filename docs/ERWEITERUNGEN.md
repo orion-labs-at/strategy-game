@@ -1,23 +1,25 @@
 # Erweiterungen: Zusatzideen
 
-Hier stehen Ideen, die zum Plan passen, aber noch **nicht entschieden** sind. Was fest ist, steht in `PLAN.md`. Jeder Baustein kommt einzeln dazu, frühestens nach der genannten Etappe. Alle Werte sind Startwerte.
+Hier stehen nur Ideen, die zum Plan passen, aber noch **nicht entschieden** sind. Was fest ist, steht in `PLAN.md` und den anderen Dateien. Wird hier etwas entschieden, wandert es dorthin und verschwindet hier. Alle Werte sind Startwerte.
 
 **Aufnahmeregel:** Ein Baustein kommt nur ins Spiel, wenn er Spaß macht, dir eine neue Entscheidung gibt und mindestens zwei vorhandene Systeme verbindet. Was nur Verwaltung bringt, bleibt draußen.
 
 ## Übersicht
 
+Jeder Baustein kommt einzeln dazu, frühestens nach der genannten Etappe.
+
 | Nr. | Baustein | Nach Etappe | Aufwand | Gewinn |
 |---|---|---|---|---|
-| 1 | Eigene Vorhaben und Regelschalter | 5 | klein | mittel |
-| 2 | Zuschauermodus | 5 | klein | mittel |
+| 1 | Regelschalter | 5b | klein | mittel |
+| 2 | Zuschauermodus | 5a | klein | mittel |
 | 3 | Finanzkrisen, die überspringen | 7 | klein | hoch |
 | 4 | Leugnen in Stellvertreterkriegen | 8 | klein | hoch |
 | 5 | Doktrinen und gemeinsame Forschung | 9 | klein | mittel |
 | 6 | Kulturaustausch | 10 | klein | mittel |
+| 7 | Mehrspieler | 12 | sehr groß | offen |
 
-## 1. Eigene Vorhaben und Regelschalter
-- Zu den Szenariozielen wählst du bis zu drei eigene Vorhaben, zum Beispiel „nie einen Krieg beginnen“ oder „reichster Kleinstaat der Welt“
-- Einzelne Regeln lassen sich vor dem Start abschalten, zum Beispiel Startprobleme, Katastrophen oder Atomwaffen. Das ergänzt die vier Einstellungen zur Schwierigkeit (`WELT.md`, Abschnitt 10)
+## 1. Regelschalter
+Einzelne Regeln vor dem Start abschalten, zum Beispiel Startprobleme, Katastrophen oder Atomwaffen. Das ergänzt die vier Einstellungen zur Schwierigkeit (`WELT.md`, Abschnitt 10).
 
 ## 2. Zuschauermodus
 - Der Welt ohne eigenen Staat zusehen, mit Dossiers und Gründen aller Regierungen
@@ -41,11 +43,24 @@ Waffen, Geld und Berater für fremde Bewegungen gehören schon zum Plan (`MILITA
 - Studenten, Filme und Musik gehen in beide Richtungen und senken langsam die Feindschaft zwischen zwei Ländern
 - Austausch öffnet auch das eigene Land: Wer reist, vergleicht. In der Diktatur kommen manche nicht zurück
 
-## Mehr Wirklichkeit ohne mehr Bedienung
+## 7. Mehrspieler
+Fest steht: Das Spiel ist für einen Spieler gegen Bots gebaut. Mehrspieler ist nur eine Möglichkeit für ganz spät. Offen ist, ob es ihn überhaupt gibt und ob man gleichzeitig oder abwechselnd spielt.
 
-Kleine Regeln, die sich an vorhandene Bausteine anhängen lassen:
+## Kleine Regeln, noch offen
 
-- **Widersprüchliche Berichte:** Jede Auskunft hat eine Verlässlichkeit. Zwei Quellen können sich widersprechen
-- **Verzögerung:** Schulen, Straßen und Vertrauen wirken langsam, Angst und Gerüchte schnell
+Sie lassen sich an vorhandene Bausteine anhängen und brauchen keine neue Bedienung:
+
+- **Verlässlichkeit je Auskunft:** Jeder Bericht zeigt, wie sicher er ist. Zwei Quellen können sich widersprechen
 - **Drei Arten von Folgen:** Vor jeder großen Entscheidung stehen sichere Folgen, wahrscheinliche Folgen und offene Risiken getrennt da
-- **Zwänge der anderen:** Auch fremde Regierungen haben Parlament, Presse und Wahlen. Manchmal wollen sie einen Deal und dürfen nicht
+- **Zwänge der anderen:** Ein fremder Staatschef will einen Deal, darf ihn aber nicht schließen, weil sein Parlament oder seine Presse dagegen ist
+
+## Einzelheiten, die noch offen sind
+
+Der Baustein steht im Plan, nur diese Frage ist noch frei:
+
+| Frage | Betrifft |
+|---|---|
+| Wie lang ist ein Monat, wenn die ganze Welt offen ist: 12 Sekunden wie im Europa-Testlauf (Startwert) oder 24 wie in Westdeutschland? | 5a |
+| Kommen Ordnungsliga und Bürgerkreis mit den acht Gruppen zurück, oder bleibt es bei vier Parteien? | 6a |
+| Welches Geheimnis hat die kleine Stadt: eine Glocke, ein Labor oder einen Gedenkstein? | 5b |
+| Welche Staatsformen kommen nach Demokratie und Diktatur dazu (`PLAN.md`, Abschnitt 8, „Später, ohne feste Etappe“)? | nach 6b |

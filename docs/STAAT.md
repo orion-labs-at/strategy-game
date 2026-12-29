@@ -8,7 +8,26 @@ Du bist das Oberhaupt, nicht der Sachbearbeiter. Was sich wiederholt, erledigen 
 
 ## 2. Das Präsidentenbüro (V1 einfach, voll ab Etappe 6)
 
-Das Büro steht in deiner Hauptstadt. In V1 liegen dort nur Depeschen und alle 3 bis 5 Monate eine Entscheidung. Ab Etappe 6 laufen alle Kontakte hier zusammen:
+Das Büro steht in deiner Hauptstadt und ist mit einem Tastendruck offen.
+
+### Das Büro in V1
+
+| Seite | Was dort liegt |
+|---|---|
+| Schreibtisch | Depeschen mit offenen Entscheidungen, Titelseite von heute, Kalender bis zur Wahl, Lage der drei Gruppen, das drängendste Problem je Bezirk |
+| Haushalt | drei Steuern mit Vorschau, Einnahmen und Ausgaben des letzten Monats (Abschnitt 7) |
+| Volk | jede Gruppe in jedem Bezirk mit Stimmung und Gründen |
+| Gesetze | geltende Gesetze, Vorschau der Folgen, Sitze der Parteien |
+| Presse | die letzten Ausgaben und Leserbriefe |
+| Chronik | Schlagzeilen und Wendepunkte deiner Partie, dazu „Januar 1950 und heute“: Trümmer, Wohnungssuchende, gute Wohnungen, Einwohner, Stimmung |
+
+**Eine Entscheidungskarte** sieht aus wie eine Akte. Darauf stehen Absender und Ort, der Anlass aus dem Spielstand, 2 bis 4 Antworten und unter jeder, was sie kostet, was sie bringt, wer dafür und wer dagegen ist. Manche Zusage wird nach 6 Monaten eingefordert, dann meldet sich dieselbe Person wieder. Antwortest du bis zum Ende der Frist nicht, gilt die erste Antwort, und die Karte sagt das vorher.
+
+Im Europa-Testlauf ist es dasselbe Büro, dort mit nur einem Bezirk.
+
+### Das volle Büro (Etappe 6a)
+
+Alle Kontakte laufen hier zusammen:
 
 | Weg | Wer meldet sich | Frist |
 |---|---|---|
@@ -21,9 +40,26 @@ Das Büro steht in deiner Hauptstadt. In V1 liegen dort nur Depeschen und alle 3
 - Wer wartet, verliert 3 Punkte Haltung im Monat. Wer nach 2 Monaten geht, sucht sich andere Freunde oder erzählt es der Presse
 - Wen du oft empfängst, das sieht auch die Presse. Drei Termine mit demselben Konzern in einem Jahr werfen Fragen auf
 - Unwichtiges beantwortet der zuständige Minister. Du legst fest, was zu dir durchkommt
-- Alle paar Monate liegt ein Brief aus dem Volk dabei (`POLITIK.md`, Abschnitt 3)
+- Ab Etappe 6b liegt alle paar Monate ein Brief aus dem Volk dabei (`POLITIK.md`, Abschnitt 3)
+
+### Trophäenraum (Etappe 6a)
+
+Hinter dem Büro liegt ein Raum mit allem, was von deinen Jahren bleibt. Er füllt sich von selbst, auch rückwirkend aus der Chronik. Jedes Stück erzählt in zwei Sätzen, woher es kommt.
+
+| Stück | Woher | Ab Etappe |
+|---|---|---|
+| Erbeutete Fahnen | gewonnene Schlachten und eroberte Hauptstädte | 4 |
+| Unterschriebene Verträge | Frieden (4), Bündnisse und Gipfeltreffen (5a) | 4 |
+| Geschenke | andere Staatschefs, je nach Beziehung kostbar oder spöttisch | 5a |
+| Orden | verliehene und selbst erhaltene (Abschnitt 5) | 6a |
+| Sammelalbum | Briefmarken, Münzen und Geldscheine deines Landes, in der Diktatur mit deinem Gesicht | 6b |
+| Modelle deiner Wahrzeichen | gebaut oder erobert | 7 |
+
+Besucher sehen den Raum: Wer dort sein Geschenk wiederfindet, kommt mit 3 Punkten mehr Haltung ins Gespräch. Wer die Fahne seines Landes als Beute sieht, mit 3 weniger. Du entscheidest, was an der Wand hängt.
 
 ### Informiert ohne Flut
+
+Dass nur Dringendes das Spiel anhält, gilt ab V1. Lagebericht, Kabinett und die Auswahl je Bereich kommen mit Etappe 6a.
 
 | Meldung | Zum Beispiel | Was geschieht |
 |---|---|---|
@@ -74,7 +110,21 @@ Kleine Ämter wirken in ihrer Region. Du baust sie, wo du willst, und baust sie 
 
 Posten und Anlagen an der Grenze stehen in `POLITIK.md`, Abschnitt 10.
 
-Jedes Amt kostet 40 Geld und 1 Geld Unterhalt im Monat je Stufe. Wo die Stimmung schlecht ist, macht mehr Polizei sie nicht besser: Ab Stufe 2 kostet die Wache in der Demokratie 2 Punkte bei der Bürgerbewegung.
+Jedes Amt kostet 40 Geld und 1 Geld Unterhalt im Monat je Stufe. Wo die Stimmung schlecht ist, macht mehr Polizei sie nicht besser: Ab Stufe 2 kostet die Wache in der Demokratie 2 Punkte bei Studenten und Minderheiten.
+
+### Provinzen und Gouverneure
+
+Ab fünf eigenen Regionen kannst du dein Land in Provinzen gliedern, je 2 bis 5 Regionen (Startwerte). An der Spitze steht ein Gouverneur. In der Demokratie wählt ihn die Provinz, in der Diktatur ernennst du ihn. Er hat dieselben Eigenschaften und dieselben Warnzeichen wie ein Minister (Abschnitt 5) und kümmert sich um Ausbau, Ämter und Stimmung. Wie viel er allein entscheidet, stellst du mit den drei Stufen aus Abschnitt 6 ein.
+
+| Art | Was sie bringt | Was sie kostet |
+|---|---|---|
+| loyal | Ämter der Provinz + 10 % | wenig eigene Ideen, schlechte Nachrichten kommen spät |
+| korrupt | Ruhe, solange alle mitverdienen | 5 bis 15 % der Steuern der Provinz fehlen, Schwarzmarkt + 5 Punkte |
+| ehrgeizig | Stimmung der Provinz + 3, schnellerer Ausbau | Der Erfolg zählt für ihn. Er tritt bei der nächsten Wahl oder Machtprobe gegen dich an |
+
+- Die Art steht nirgends angeschrieben, sie zeigt sich an den Zahlen. Ein Prüfer kostet 20 Geld und meldet nach 3 Monaten, ob in der Provinz Geld fehlt
+- Absetzen geht in der Diktatur jederzeit, in der Demokratie nur mit Beweisen. In beiden Fällen sinkt die Stimmung der Provinz, wenn er beliebt war
+- Mehr Rechte für eine Provinz bis zur Autonomie kommen mit Etappe 10. Ein ehrgeiziger Gouverneur ist dann der Erste, der sie fordert
 
 ## 5. Minister (Etappe 6)
 
@@ -132,6 +182,23 @@ Ein guter Geheimdienst meldet jede Stufe früher und nennt den Grund. In der Dik
 | Überwachen | du siehst seine Pläne | fliegt es auf: Loyalität − 20, Skandal |
 | Entlassen | Gefahr im Amt ist vorbei | sein Lager grollt, in der Koalition droht der Bruch. Mit hohem Ehrgeiz wird er zum Gegner |
 | Anklagen | nur mit Beweisen glaubwürdig | ohne Beweise ein Skandal, in der Diktatur Angst bei allen anderen |
+
+### Orden
+
+Generäle bekommen sie ab Etappe 4, Minister ab 6a, Gouverneure ab 7 (Startwerte).
+
+- Ein Orden kostet 5 Geld und hebt die Loyalität um 5. Jeder weitere im selben Land innerhalb von 12 Monaten wirkt 2 Punkte schwächer. Wer jeden auszeichnet, zeichnet niemanden aus
+- Er braucht einen Anlass: einen Sieg, ein fertiges Vorhaben, einen überstandenen Skandal. Ohne Anlass spottet die Presse, und er wirkt nur halb
+- Bei Generälen steigt mit dem Orden auch die Beliebtheit bei der Truppe. Das kann später gefährlich werden
+
+### Präsidentengarde (Etappe 6b)
+
+Eine kleine Elitetruppe, die nur dir untersteht und nicht dem Verteidigungsministerium. Größe, Kosten und Kampfwerte stehen in `MILITAER.md`, Abschnitt 8. Im Machtkampf heißt das:
+
+- **Schutz:** Solange sie treu ist, brauchen Verschwörer länger. Du bekommst mehr Zeit für Gegenmittel
+- **Neid:** Die Armee fühlt sich übergangen. In der Demokratie fragt die Presse, wozu du eine eigene Truppe brauchst
+- **Gefahr:** Ihr Kommandeur hat eine eigene Loyalität, mit denselben Gründen und Warnzeichen wie ein Minister. Fällt sie unter 20, schützt die Garde dich nicht mehr, sondern führt den Putsch selbst an
+- Auch andere Staatschefs halten sich Garden
 
 ## 6. Abgeben, ohne die Kontrolle zu verlieren
 
@@ -220,27 +287,42 @@ Ein Unterstellter, der gute Nachrichten meldet und schlechte verschweigt, ist in
 
 ## 7. Geld und Haushalt (V1 einfach, voll ab Etappe 7)
 
-V1 kennt drei Steuern (Einkommen, Unternehmen, Verbrauch) und wenige Ausgaben. Das Parlament stimmt ab, Minister und Zölle fehlen noch. Alles Weitere kommt mit Etappe 7, wenn nichts anderes dabeisteht.
-
-### Der Haushalt
-
-Einmal im Jahr verteilst du das Geld auf sechs Töpfe: **Soziales, Bildung, Militär, Infrastruktur, Geheimdienst, Verwaltung.**
-
-- **Demokratie:** Minister und Parteien melden Forderungen an, danach stimmt das Parlament ab. Scheitert der Haushalt, gelten 3 Monate lang die alten Zahlen minus 10 %, dann wird neu verhandelt. Scheitert er zweimal, droht das Misstrauensvotum
-- **Diktatur:** Du verteilst allein. Wer zu wenig bekommt, sagt nichts und merkt es sich
-- **Zuständig:** Inneres für Soziales und Verwaltung, Medien für Bildung, Verteidigung für Militär, Wirtschaft für Infrastruktur, der Geheimdienstchef für seinen Dienst. Der Finanzminister legt den Vorschlag vor, der Außenminister hat keinen eigenen Topf
-- Bekommt ein Topf weniger als 80 % des Vorjahres, sinkt die Loyalität des Ministers und die Leistung seines Bereichs
+Steuern und Buch gelten ab V1 in beiden Spielarten. Alles Weitere kommt mit Etappe 7, wenn nichts anderes dabeisteht.
 
 ### Steuern
 
-| Steuer | Start | Spanne | Trifft vor allem |
-|---|---|---|---|
-| Einkommensteuer | 20 % | 0 bis 60 % | Arbeiter, Beamte |
-| Unternehmenssteuer | 30 % | 0 bis 70 % | Unternehmer, Konzerne |
-| Zölle | 10 % | 0 bis 50 % | Handel, Partnerstaaten. Sehr niedrige Zölle treffen die Bauern |
-| Verbrauchsteuern | 8 % | 0 bis 25 % | alle, Ärmere am stärksten |
+| Steuer | Üblich | Spanne | Trifft vor allem | Nebenwirkung |
+|---|---|---|---|---|
+| Lohnsteuer | 20 % | 0 bis 50 % | Arbeiter, ab Etappe 6 auch Beamte | keine |
+| Gewinnsteuer | 30 % | 0 bis 60 % | Unternehmer, später Konzerne | Ab 45 % arbeitet die Industrie langsamer |
+| Verbrauchsteuer | 10 % | 0 bis 25 % | alle, am stärksten Arbeiter und Bauern | Die Leute kaufen weniger Güter |
+| Zölle (7) | 10 % | 0 bis 50 % | Handel und Partnerstaaten | Sehr niedrige Zölle treffen die Bauern |
 
-Je Punkt über dem Startwert verliert die getroffene Gruppe 0,5 Stimmung. Senkungen wirken nur halb so stark. Änderungen beschließt das Parlament mit dem Haushalt.
+Alle Sätze sind Startwerte, maßgeblich ist `src/werte` im Spielcode.
+
+- Du änderst jede Steuer in Schritten von 5 Punkten. Der neue Satz gilt sofort, ohne Abstimmung, danach ruht diese Steuer 3 Monate
+- Beim üblichen Satz ist die Gruppe weder dafür noch dagegen. Je Punkt darüber verliert sie 0,5 Stimmung, je Punkt darunter gewinnt sie halb so viel
+- Eine Erhöhung schmerzt zusätzlich sofort und klingt langsam ab. Eine Senkung freut kürzer
+- Vor dem Bestätigen siehst du, was die Änderung im Monat bringt und was sie bei jeder Gruppe kostet
+
+### Das Buch
+
+Im Reiter Haushalt steht jeden Monat, woher das Geld kommt und wohin es geht:
+
+| Einnahmen | Ausgaben |
+|---|---|
+| Lohnsteuer, Gewinnsteuer, Verbrauchsteuer, Verkäufe | Verwaltung, Unterhalt der Gebäude, laufende Gesetze, Entscheidungen, Einkäufe |
+
+Schulden gibt es in V1 nicht. Die Kasse fällt nie unter null: Was du nicht bezahlen kannst, wird nicht gebaut, und eine kleine Nothilfe verhindert den Stillstand.
+
+### Der volle Haushalt
+
+Einmal im Jahr verteilst du das Geld auf sechs Töpfe: **Soziales, Bildung, Militär, Infrastruktur, Geheimdienst, Verwaltung.**
+
+- **Demokratie:** Minister und Parteien melden Forderungen an, danach stimmt das Parlament über Töpfe und Steuersätze ab. Steuern ändern sich dann nur noch mit dem Haushalt. Scheitert der Haushalt, gelten 3 Monate lang die alten Zahlen minus 10 %, dann wird neu verhandelt. Scheitert er zweimal, droht das Misstrauensvotum
+- **Diktatur:** Du verteilst allein und änderst Steuern weiter jederzeit. Wer zu wenig bekommt, sagt nichts und merkt es sich
+- **Zuständig:** Inneres für Soziales und Verwaltung, Medien für Bildung, Verteidigung für Militär, Wirtschaft für Infrastruktur, der Geheimdienstchef für seinen Dienst. Der Finanzminister legt den Vorschlag vor, der Außenminister hat keinen eigenen Topf
+- Bekommt ein Topf weniger als 80 % des Vorjahres, sinkt die Loyalität des Ministers und die Leistung seines Bereichs
 
 ### Schulden und Kredite
 
@@ -318,7 +400,7 @@ Er tritt ein, wenn du 3 Monate lang Zinsen oder Löhne nicht zahlen kannst. Das 
 | Verstaatlichen oder privatisieren | Wem gehören Kohle, Stahl, Strom und Bahn? | Staatlich: sichere Stellen, Gewinn für die Kasse, Leistung − 10 %. Privat: einmalig Geld, Leistung + 10 %, Einfluss der Konzerne | Konzerne | 7 |
 | Landwirtschaft und Hunger | Vorräte anlegen, Preise stützen, Hilfe annehmen | Dürre und Krieg führen zu Missernten. Wer anderen Nahrung schickt, kann dafür etwas verlangen | Längere Warenketten | 7 |
 | Rationierung | Lebensmittelmarken bei Mangel | Halber Verbrauch, niemand hungert. Stimmung − 4, Schwarzmarkt + 5 Punkte im Jahr | Schwarzmarkt | 7 |
-| Rüstungsexport | An wen lieferst du Waffen? | Geld und Einfluss. Führt der Käufer damit Krieg, trifft dich ein Fünftel seines Urteils (`MILITAER.md`, Abschnitt 5) | Waffen, Urteil der Welt | 7 |
+| Rüstungsexport | An wen lieferst du Waffen? | Geld und Einfluss. Führt der Käufer damit Krieg, trägst du mit (`MILITAER.md`, Abschnitt 5) | Waffen, Urteil der Welt | 7 |
 | Börse | Staatsfirmen verkaufen, Spekulation bremsen oder laufen lassen | Boom hebt die Steuern der Unternehmer, zu schnelle Kurse enden im Crash (`POLITIK.md`, Abschnitt 12) | Marktwirtschaft oder Mischform | 7 |
 | Tourismus | Küsten und Städte öffnen | Geld und Ansehen, bricht bei Krieg und Unruhen im selben Monat ein | Stimmung je Region, Verkehr | 7 |
 
@@ -335,10 +417,11 @@ Netze baust du je Region aus, wie Straße und Bahn. Der Minister für Wirtschaft
 
 ## 9. Reihenfolge beim Bauen
 
-- **V1:** einfaches Büro mit Depeschen und Entscheidungen, einfacher Haushalt mit drei Steuern
-- **Etappe 4:** Generäle auf den drei Stufen
-- **Etappe 5:** Kredite der Weltbank
-- **Etappe 6:** Präsidentenbüro mit Lagebericht und Meldestufen, Minister mit Loyalität, Delegieren mit Richtlinien und Grenzen, Lernen aus deinen Entscheidungen
-- **Etappe 7:** voller Haushalt mit vier Steuern, Kredite von Staaten, Konzernen und Bürgern, Geld drucken, Schwarzmarkt, Bankrott, Ämter, Planwirtschaft und Marktwirtschaft. Danach einzeln die Bausteine aus Abschnitt 8. Bis dahin gilt im Europa-Testlauf das Steuergesetz aus Etappe 2 mit einem Satz für alle
+- **V1:** Büro mit Schreibtisch, Reitern und Chronik, Entscheidungskarten, drei Steuern und das Buch, beides auch im Europa-Testlauf
+- **Etappe 4:** Generäle auf den drei Stufen, Orden für Generäle
+- **Etappe 5b:** Kredite der Weltbank, Flughäfen
+- **Etappe 6a:** volles Präsidentenbüro mit Lagebericht, Meldestufen und Trophäenraum, Minister mit Loyalität, Orden für Minister, Delegieren mit Richtlinien und Grenzen, Lernen aus deinen Entscheidungen
+- **Etappe 6b:** Präsidentengarde, Wandel der Zeit, Sammelalbum
+- **Etappe 7:** voller Haushalt mit vier Steuern, Kredite von Staaten, Konzernen und Bürgern, Geld drucken, Schwarzmarkt, Bankrott, Ämter, Provinzen mit Gouverneuren, Planwirtschaft und Marktwirtschaft. Danach einzeln die Bausteine aus Abschnitt 8
 - **Etappe 8:** Institutionen mit Ausbau, Umzug und Ausweichsitz, Geheimdienstchef, schwarze Kassen
-- **Etappe 9 und später:** Universitäten, Zivilschutz und neue Hauptstadt (9), Währungsunion (10), Internet (13)
+- **Etappe 9 und später:** Universitäten, Zivilschutz und neue Hauptstadt (9), Währungsunion und Autonomie der Provinzen (10), Internet (13)

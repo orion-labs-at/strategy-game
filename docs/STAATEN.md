@@ -19,9 +19,11 @@ Größen und Stichworte sind Startwerte. Regierungen und Oberhäupter kommen mit
 
 Acht davon handeln schon in Etappe 3: Westdeutschland, Frankreich, Großbritannien, Sowjetunion, Polen, Jugoslawien, Österreich und Schweden. Sie stehen ausführlich in `WELT.md`, Abschnitt 3.
 
+Die Partie Westdeutschland 1950 (V1) braucht von dieser Liste nur dein eigenes Land. Alle anderen kommen dort erst mit Etappe 5 ins Spiel.
+
 ## 2. Die übrigen 72 Staaten
 
-Sie sind in Etappe 3 auf der Karte zu sehen, ihre Grenzen bleiben aber bis Etappe 5 geschlossen.
+Sie sind im Europa-Testlauf ab Etappe 3 auf der Karte zu sehen, soweit sie auf dem Ausschnitt liegen, ihre Grenzen bleiben aber bis Etappe 5 geschlossen.
 
 ### Europa
 
@@ -181,11 +183,12 @@ Kleine Gebiete fasst die Karte zu einer Region zusammen, zum Beispiel die britis
 
 | Ort | Regel |
 |---|---|
-| Berlin | vier Sektoren, umgeben von Ostdeutschland. Zufahrten lassen sich sperren |
+| Berlin | vier Sektoren, umgeben von Ostdeutschland. Zufahrten lassen sich sperren. Liegt nicht auf der Heimatkarte von V1 |
 | Westdeutschland, Ostdeutschland, Österreich, Japan | eigene Staaten unter Aufsicht der Siegermächte. Bündnisse und eine eigene Armee brauchen deren Zustimmung. Wer darauf nicht wartet, bricht eine Zusage und erhöht die Spannung (`WELT.md`, Abschnitt 4) |
-| Saarland | von Frankreich abhängig, eigene Regierung |
+| Saarland | von Frankreich abhängig, eigene Regierung. Gehört deshalb in V1 nicht zu deinem Land |
 | Triest | zwei Zonen: eine britisch und amerikanisch, eine jugoslawisch verwaltet |
 | Tibet | regiert sich selbst, von niemandem anerkannt, von China beansprucht |
 | Muskat und Oman | dem Namen nach unabhängig, durch Verträge eng an Großbritannien gebunden. Zählt im Spiel zu den britischen Schutzgebieten |
+| Antarktis | gehört niemandem. Sieben Staaten erheben Ansprüche, geregelt wird es ab Etappe 9 (`WELT.md`, Abschnitt 16) |
 | Tanger | internationale Zone, Treffpunkt der Geheimdienste |
 | Andorra, Liechtenstein, Monaco, San Marino, Vatikanstadt | nur als Namen auf der Karte. Die Kirche handelt als eigener Akteur (`WELT.md`, Abschnitt 12) |

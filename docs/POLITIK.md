@@ -6,7 +6,7 @@ Parteien, Politiker und Medien sind erfunden. Diktatur, Wahlbetrug und Unterdrü
 
 ## 1. Zwei Wege zur Macht
 
-Beim Start wählst du, wie du an die Macht gekommen bist. Das geht in jedem Land, nur die Partie Westdeutschland 1950 (V1) beginnt immer als Demokratie.
+Beim Start wählst du, wie du an die Macht gekommen bist. Das geht in jedem Land, nur Westdeutschland 1950 (V1) spielst du immer als Demokratie.
 
 | | Demokratie | Diktatur |
 |---|---|---|
@@ -15,7 +15,7 @@ Beim Start wählst du, wie du an die Macht gekommen bist. Das geht in jedem Land
 | Volle Wirkung | nach 6 Monaten | nach 6 Monaten |
 | Wahl | die erste nach 30 Monaten, danach alle 48 | keine |
 | Du verlierst die Macht durch | Abwahl, Umsturz, ab Etappe 6 auch Misstrauensvotum | Putsch, Umsturz |
-| Zustimmung am Start | 56 | 50 |
+| Zustimmung am Start | 56, in Westdeutschland um 50 | 50 |
 | Beziehungen am Start | wie im Szenario | zu Demokratien − 10 |
 | Was du weißt | Umfragen stimmen | Umfragen sind geschönt (ab Etappe 6) |
 
@@ -27,11 +27,11 @@ Was Etappe 3 davon baut, steht mit den gültigen Zahlen in `src/werte`. Weicht d
 
 Ohne Wahl trägt dich der **Rückhalt** deiner drei Stützen, je 0 bis 100:
 
-| Stütze | Gewicht | Will | Folgt in Etappe 3 der Stimmung von |
+| Stütze | Gewicht | Will | Folgt der Stimmung von |
 |---|---|---|---|
-| Militär | 50 % | Sold, Waffen, Ansehen | Patrioten |
+| Militär | 50 % | Sold, Waffen, Ansehen | allen Gruppen zusammen, ab Etappe 6 den Soldaten |
 | Wirtschaft | 30 % | niedrige Steuern, Aufträge | Unternehmern |
-| Volk | 20 % | Brot, Arbeit, Ruhe | allen Gruppen zusammen |
+| Volk | 20 % | Brot, Arbeit, Ruhe | Arbeitern und Bauern, nach ihrer Größe |
 
 | Rückhalt | Was geschieht |
 |---|---|
@@ -42,7 +42,7 @@ Ohne Wahl trägt dich der **Rückhalt** deiner drei Stützen, je 0 bis 100:
 
 - **Zuwendung:** 40 Geld heben eine Stütze um 8 Punkte, je Stütze höchstens alle 6 Monate. Jede Wiederholung wirkt schwächer, wenn die Ursache bleibt
 - Der Geheimdienst ist keine eigene Stütze. Er wacht über die drei, und sein Chef kann selbst zur Gefahr werden (`STAAT.md`, Abschnitt 5)
-- **Umsturz** droht in beiden Staatsformen: Liegt die Zustimmung 5 Monate lang unter 22, stürmt das Volk den Regierungssitz. Ab Etappe 6 wird daraus die letzte Stufe der Proteste (Abschnitt 5)
+- **Umsturz** droht in beiden Staatsformen: Liegt die Zustimmung 5 Monate lang unter 22, stürmt das Volk den Regierungssitz. Ab Etappe 6 ersetzt ihn die Revolution, die am Ende der sechs Proteststufen droht (Abschnitt 5)
 
 Wer abgewählt oder gestürzt wird, verliert ein Amt, nicht die Partie. Wie es weitergeht, steht in Abschnitt 9.
 
@@ -81,7 +81,7 @@ Weitere Formen wie Monarchie mit Parlament, Militärjunta oder Einparteienstaat 
 |---|---|---|
 | Notstand | Krieg, Aufstand, Katastrophe oder Bankrott. In der Demokratie muss das Parlament zustimmen | 6 Monate lang gelten Dekrete. Aufheben bringt + 5 Zustimmung, jede Verlängerung kostet einen Säulenpunkt |
 | Putsch | Rückhalt oder Loyalität zu lange zu tief | Diktatur unter dem, der geputscht hat |
-| Revolution | letzte Stufe der Proteste (Abschnitt 5) | Die stärkste Bewegung entscheidet: freie Wahlen in 6 Monaten oder ein autoritärer Staat |
+| Revolution | Aufstand in der Hauptstadt oder in drei Regionen (Abschnitt 5) | Die stärkste Bewegung entscheidet: freie Wahlen in 6 Monaten oder ein autoritärer Staat |
 | Wahlsieg einer radikalen Partei | Ihre wichtigste Wählergruppe lag 12 Monate lang unter 25 | Eine Partei wird radikal und will an zwei Säulen, als Partner ebenso wie als Sieger |
 | Druck von außen | Niederlage, Besatzung, Auflagen für Kredite, Sanktionen | je nach Geber freie Wahlen oder eine gefügige Regierung |
 
@@ -111,40 +111,48 @@ Er ist offen, aber schwer. Freie Wahlen nach einer Diktatur können dich das Amt
 
 ### Gesetze in fünf Bereichen
 
-Zum Start sind es rund 20. Acht davon sind gebaut (fett), die übrigen kommen mit den Etappen 6 und 7.
+Rund 20 Gesetze gibt es, sobald die Etappen 6 und 7 fertig sind. Acht davon hat V1 (fett), sie gelten auch im Europa-Testlauf. Wie hoch die Steuern sind, ist kein Gesetz mehr, sondern steht im Haushalt (`STAAT.md`, Abschnitt 7).
 
 | Bereich | Gesetze |
 |---|---|
-| Wirtschaft | **Steuern**, **Arbeitszeit**, **Bauernhilfe**, **Rauchauflagen**, Mindestlohn, Preisdeckel, Verstaatlichung |
-| Soziales | **Rente**, **Schulpflicht**, Gesundheitswesen, Wohnungsbau |
-| Rechte und Freiheiten | **Pressegesetz**, Demonstrationen und Parteien, Gerichte, Wahl und Amtszeit, Rechte des Parlaments, Gleichstellung |
+| Wirtschaft | **Arbeitszeit**, **Bauernhilfe**, **Rauchauflagen**, **Mitbestimmung**, Mindestlohn, Preisdeckel, Verstaatlichung |
+| Soziales | **Rente**, **Schulpflicht**, **Wohnungsbau**, Gesundheitswesen |
+| Rechte und Freiheiten | **Pressegesetz**, Demonstrationen und Parteien, Gerichte, Wahlrecht und Wahlkreise (Abschnitt 4), Amtszeit, Rechte des Parlaments, Gleichstellung |
 | Sicherheit | Polizeirechte, Überwachung, Notstand |
-| Militär | **Wehrdienst**, Rüstungsexport |
+| Militär | Wehrdienst (4), Rüstungsexport (7) |
+
+Zwei Gesetze sind in V1 neu:
+
+| Gesetz | Stufen | Wirkung | Streit |
+|---|---|---|---|
+| Wohnungsbau | Markt, Förderung, Bauprogramm | Wohnhäuser werden billiger, das kostet jeden Monat Geld | Arbeiter dafür, Unternehmer rechnen nach |
+| Mitbestimmung | keine, Betriebsräte, volle Mitsprache | Arbeiter streiken seltener | Arbeiter dafür, Unternehmer dagegen |
 
 **Neue Gesetze kommen mit der Zeit:**
 
 | Ab | Zum Beispiel | Warum gerade dann |
 |---|---|---|
-| 1960 | Mitbestimmung im Betrieb, Wahlalter | Wohlstand und eine junge Generation |
+| 1960 | Wahlalter 18, Schutz der Jugend | Wohlstand und eine junge Generation |
 | 1970 | Umweltschutz, Gleichberechtigung in Ehe und Beruf, Gesetze gegen Terror | Smog, Frauenbewegung, Anschläge |
 | 1980 | Private Sender, Asylrecht | Fernsehen über Grenzen, neue Fluchtwege |
 | 1990 | Datenschutz, Aufsicht über das Netz | Internet und Mobilfunk |
 
 Vor jeder Entscheidung siehst du die Folgen für Volksgruppen, Wirtschaft, Staatsform und Ausland, dazu wer dafür oder dagegen ist und warum. Ein Gesetz, das allen gefällt, gibt es nicht.
 
-### Fünf Parteien
+### Vier Parteien
 
-100 Sitze, fünf erfundene Parteien. Sie heißen in jedem Land gleich, damit du sie wiedererkennst. Die Sitze folgen dem Wahlergebnis, ihre Wähler kommen aus den Gruppen des Volkes.
+100 Sitze, vier erfundene Parteien. Sie heißen in jedem Land gleich, damit du sie wiedererkennst. Die Sitze folgen dem Wahlergebnis, ihre Wähler kommen aus den Gruppen des Volkes.
 
 | Partei | Wähler vor allem | Will | Sitze zu Beginn |
 |---|---|---|---|
-| Aufbaubund (deine Partei) | gemischt | Stabilität, Wiederaufbau | 35 |
-| Bund der Arbeit | Arbeiter | Löhne, Rente, Wohnraum | 20 |
-| Ordnungsliga | Patrioten | Armee, Grenzen, Stärke | 18 |
-| Freie Wirtschaft | Unternehmer | niedrige Steuern, Handel | 17 |
-| Bürgerkreis | Bürgerbewegung | Presse, Bildung, Frieden | 10 |
+| Aufbaubund (deine Partei) | gemischt | Stabilität, Wiederaufbau | 36 |
+| Bund der Arbeit | Arbeiter | Löhne, Rente, Wohnraum | 27 |
+| Freie Wirtschaft | Unternehmer | niedrige Gewinnsteuer, Handel | 20 |
+| Hofbund | Bauern | Hilfe für Höfe, faire Preise, Wege | 17 |
 
-**Mehrheiten:** Gesetze brauchen 51 Stimmen, Verfassungsänderungen 67. Du startest also ohne eigene Mehrheit und brauchst Partner.
+**Mehrheiten:** Gesetze brauchen 51 Stimmen, Verfassungsänderungen 67. Du startest also ohne eigene Mehrheit. Für ein Gesetz genügt ein Partner, für eine Änderung der Verfassung brauchst du zwei.
+
+Mit den acht Gruppen aus Abschnitt 3 können ab Etappe 6 die **Ordnungsliga** (Armee, Grenzen, Stärke) und der **Bürgerkreis** (Presse, Bildung, Frieden) dazukommen.
 
 ### Vom Vorschlag zum Gesetz
 1. **Entwurf:** Du siehst sofort, wer dafür und dagegen ist und warum
@@ -159,7 +167,7 @@ Vor jeder Entscheidung siehst du die Folgen für Volksgruppen, Wirtschaft, Staat
 
 Über 0 stimmt sie zu. Von −15 bis 0 stimmt die Hälfte der Fraktion zu. Darunter lehnt sie ab.
 
-**Beispiel Wehrpflicht:** Aufbaubund stimmt zu (35), Ordnungsliga auch (18). Das sind 53 Stimmen, das Gesetz geht durch. Bürgerkreis und Bund der Arbeit rufen danach zu Protesten auf.
+**Beispiel Bauernhilfe:** Der Aufbaubund stimmt zu (36), der Hofbund auch (17). Das sind 53 Stimmen, das Gesetz geht durch. Der Bund der Arbeit fragt danach, warum für Wohnungen kein Geld da war.
 
 ### Stimmen gewinnen
 - **Kompromiss:** Gesetz abschwächen
@@ -207,26 +215,51 @@ Man kann nie alle zufriedenstellen. Du musst wählen, auf wen du baust.
 
 ### Gruppen
 
-Westdeutschland 1950 (V1) kommt mit drei Gruppen aus: Arbeiter 55 %, Bauern 25 %, Unternehmer 20 %. Die Ordnungsliga folgt dort den Bauern, der Bürgerkreis der Zustimmung im ganzen Land.
+Bis Etappe 6 gibt es in beiden Spielarten drei Gruppen:
 
-Der Europa-Testlauf hat vier Gruppen. Mit Etappe 6 gelten überall acht. Die vier teilen sich dann, ohne dass sich die Gewichte verschieben:
+| Gruppe | Was ihre Stimmung macht | Steuer, die sie trifft | Wählt vor allem |
+|---|---|---|---|
+| Arbeiter | Wohnung, Arbeit, Brotpreis, Hunger, Kälte, Güter, Lebensstandard | Lohnsteuer, dazu Verbrauchsteuer | Bund der Arbeit |
+| Bauern | Zahl und Auslastung der Höfe, Absatz bei Mühlen und Schlachthöfen, Wege | Verbrauchsteuer | Hofbund |
+| Unternehmer | Auslastung der Industrie, Strom, Kohle, Absatz von Gütern | Gewinnsteuer | Freie Wirtschaft |
 
-| Vier Gruppen | Acht Gruppen | Anteil | Wünscht sich | Fürchtet | Wählt vor allem |
+- Gesetze und Entscheidungen wirken auf jede Gruppe anders. Trümmer in der Nähe drücken alle, frisch Gebautes hebt alle
+- Jede Steuer hat einen üblichen Satz, bei dem ihre Gruppe weder dafür noch dagegen ist. Eine Erhöhung schmerzt zusätzlich sofort und klingt langsam ab, eine Senkung freut nur kurz
+
+**Anteile der Gruppen (Startwerte):**
+
+| Bezirk | Arbeiter | Bauern | Unternehmer |
+|---|---|---|---|
+| Norddeutschland | 42 % | 38 % | 20 % |
+| Ruhrgebiet | 74 % | 6 % | 20 % |
+| Rheinland | 48 % | 24 % | 28 % |
+| Hessen | 48 % | 27 % | 25 % |
+| Schwaben | 46 % | 28 % | 26 % |
+| Bayern | 36 % | 44 % | 20 % |
+| Europa-Testlauf, alle Länder | 50 % | 25 % | 25 % |
+
+**Mit Etappe 6 werden daraus überall acht Gruppen.** Die drei teilen sich, ohne dass sich im Mittel die Gewichte verschieben:
+
+| Bis Etappe 6 | Danach | Anteil | Wünscht sich | Fürchtet | Wählt vor allem |
 |---|---|---|---|---|---|
-| Arbeiter (40 %) | Arbeiter | 25 % | Lohn, Wohnung, Güter | Entlassung, Preise | Bund der Arbeit |
-| | Bauern | 15 % | faire Preise, Land, Maschinen | billige Einfuhr, Enteignung | Aufbaubund, Ordnungsliga |
-| Unternehmer (20 %) | Unternehmer | 8 % | niedrige Steuern, offene Märkte | Verstaatlichung, Streik | Freie Wirtschaft |
-| | Beamte | 12 % | sichere Stellen, Ordnung | Sparprogramm, Säuberung | Aufbaubund, Freie Wirtschaft |
-| Patrioten (20 %) | Soldaten | 5 % | Sold, Ausrüstung, Achtung | sinnlose Kriege, Kürzung | Ordnungsliga |
-| | Gläubige | 15 % | Tradition, Familie, Schulen | Verbote, Sittenverfall | Ordnungsliga, Aufbaubund |
-| Bürgerbewegung (20 %) | Studenten | 8 % | Freiheit, Bildung, Frieden | Zensur, Wehrpflicht | Bürgerkreis, Bund der Arbeit |
-| | Minderheiten | 12 % | Gleichstellung, eigene Sprache | Unterdrückung, Vertreibung | Bürgerkreis |
+| Arbeiter (50 %) | Arbeiter | 25 % | Lohn, Wohnung, Güter | Entlassung, Preise | Bund der Arbeit |
+| | Studenten | 8 % | Freiheit, Bildung, Frieden | Zensur, Wehrpflicht | Bund der Arbeit, Bürgerkreis |
+| | Soldaten | 5 % | Sold, Ausrüstung, Achtung | sinnlose Kriege, Kürzung | Aufbaubund, Ordnungsliga |
+| | Minderheiten | 12 % | Gleichstellung, eigene Sprache | Unterdrückung, Vertreibung | Bund der Arbeit, Bürgerkreis |
+| Bauern (25 %) | Bauern | 15 % | faire Preise, Land, Maschinen | billige Einfuhr, Enteignung | Hofbund |
+| | Gläubige | 10 % | Tradition, Familie, Schulen | Verbote, Sittenverfall | Hofbund, Aufbaubund |
+| Unternehmer (25 %) | Unternehmer | 10 % | niedrige Steuern, offene Märkte | Verstaatlichung, Streik | Freie Wirtschaft |
+| | Beamte | 15 % | sichere Stellen, Ordnung | Sparprogramm, Säuberung | Aufbaubund, Freie Wirtschaft |
 
-Die Anteile sind ein Mittelwert und unterscheiden sich je Land und Region: Polen hat mehr Bauern und Gläubige, Großbritannien mehr Arbeiter und Beamte. Jeder zählt zu der Gruppe, die seine Haltung am stärksten prägt. Wo von Patrioten oder der Bürgerbewegung die Rede ist, sind ab Etappe 6 ihre beiden Teilgruppen zusammen gemeint.
+Die Anteile sind ein Mittelwert und unterscheiden sich je Land und Region: Polen hat mehr Bauern und Gläubige, Großbritannien mehr Arbeiter und Beamte. Jeder zählt zu der Gruppe, die seine Haltung am stärksten prägt.
 
-### Stimmung je Region (V1 in Westdeutschland, überall ab Etappe 6)
+Zwei Sammelnamen kommen in allen Dateien vor: **Patrioten** sind Soldaten und Gläubige zusammen, **Bürgerbewegung** meint Studenten und Minderheiten. Beide gibt es erst ab Etappe 6, vorher entfallen Wirkungen auf sie.
 
-Jede Region hat eine eigene Stimmung aus ihren Gruppen und dem, was vor Ort geschieht: Arbeit, Versorgung, Ämter, Krieg in der Nähe. Die Karte zeigt sie als Farbe und mit einem Zeichen.
+### Stimmung je Region
+
+In Westdeutschland hat ab V1 jeder der sechs Bezirke eine eigene Stimmung aus seinen Gruppen und dem, was vor Ort geschieht: Wohnungen, Arbeit, Versorgung, Trümmer. Die Zustimmung im Land ist ihr Mittelwert, gewichtet nach Einwohnern. Im Europa-Testlauf zählt die Heimatkarte als ein Bezirk. Ab Etappe 6 gilt das für jede Region der Welt, dann kommen Ämter und ein Krieg in der Nähe dazu.
+
+Die Karte „Stimmung“ zeigt jeden Bezirk mit Farbe, Zeichen, Namen und Prozent, nie nur mit Farbe. Die gerissene Kette kommt mit Etappe 6 dazu:
 
 | Stimmung | Auf der Karte | Bedeutung |
 |---|---|---|
@@ -242,20 +275,40 @@ Zu jedem Wert siehst du die Gründe mit Zahlen.
 
 Nach einem Krieg entsteht ab Etappe 6 eine neunte Gruppe. Sie ist so groß wie die Zahl der Heimkehrer, höchstens 10 % des Volkes, und schrumpft über 20 Jahre. Die anderen Gruppen geben ihren Anteil im selben Verhältnis ab. Veteranen wollen Arbeit, Rente und Anerkennung. Zufriedene stützen dich in jeder Krise, vergessene folgen einem unzufriedenen General oder gehen in den Untergrund. Freigelassene Gefangene erzählen zu Hause, wie sie behandelt wurden.
 
-### Briefe aus dem Volk (Etappe 6)
+### Bürger, Leserbriefe und Briefe an dich
 
-Höchstens alle 3 Monate liegt ein Brief auf deinem Schreibtisch. Drei erfundene Menschen schreiben immer wieder, zum Beispiel eine Arbeiterin, ein Händler und ein Soldat.
+**Bürger anklicken (V1):** Ein Klick auf ein Wohnhaus zeigt einen erfundenen Menschen mit Namen, Beruf, Familie und einem Satz über dich, etwa „Seit der Steuererhöhung reicht das Geld nicht mehr.“ Der Satz folgt aus Gruppe, Bezirk und den wahren Gründen der Stimmung. Zusehen verändert nichts.
+
+**Leserbriefe (V1):** Sie stehen im Reiter Presse und nennen, was in einem Bezirk gerade am meisten drückt. Antworten ist freiwillig. Eine passende Antwort hebt dort die Stimmung ein wenig, Schweigen kostet nichts.
+
+**Briefe an dich (Etappe 6):** Höchstens alle 3 Monate liegt einer auf deinem Schreibtisch. Drei erfundene Menschen schreiben immer wieder, zum Beispiel eine Arbeiterin, ein Händler und ein Soldat.
 
 - Ihr Alltag folgt den echten Zahlen: Lohn, Preise, Wohnung, Front. Ein Brief verrät oft früher als jede Statistik, was schiefläuft
 - Du kannst antworten, helfen oder schweigen. Hilfe für einen Einzelnen kostet wenig, die Presse macht daraus schnell eine Erwartung an alle
 - Unter Zensur sind Stellen geschwärzt. Dann fehlt auch dir die Warnung
 - Die Schreiber altern mit der Partie, später schreiben ihre Kinder
 
+### Hilfsorganisationen (Etappe 6)
+
+Erfundene Helfer kommen dorthin, wo Hunger, Seuchen, Flucht oder Krieg herrschen, höchstens eine Organisation je Region. Sie lindern die Not und reden darüber.
+
+| Umgang | Bringt | Kostet |
+|---|---|---|
+| Hereinlassen | Hunger und Seuchen wirken in der Region nur halb so stark | Sie berichten, was sie sehen: Ein Missstand liegt nach 3 Monaten offen |
+| Fördern, 5 Geld im Monat | dazu Ansehen + 1 alle 6 Monate, auch für Einsätze im Ausland | Zu Hause fragt man, warum das Geld nach draußen geht |
+| Ausweisen | Ruhe im Land | Ansehen − 6, die Not bleibt, und Auslandssender erzählen davon |
+
+Wer ihnen eine Region sperrt, verrät damit, dass dort etwas nicht stimmt. Im Krieg schützen sie Gefangene und Verwundete, Angriffe auf sie zählen beim Urteil der Welt wie Angriffe auf Zivilisten (`MILITAER.md`, Abschnitt 5).
+
 ## 4. Wahlen
 
-### Wahlkampf (Etappe 6)
+### Wahlkampf
 
-Er beginnt 6 Monate vor der Wahl. Zwei Auftritte im Monat sind möglich:
+Er beginnt 6 Monate vor der Wahl.
+
+**In V1** zeigt eine Umfrage die Stimmung je Bezirk, und die Zeitungen schreiben über das, was dort fehlt. Du kannst einzelne **Bezirke besuchen**: Das kostet Geld, hebt dort die Stimmung und ist nur begrenzt möglich. Wer zu Hause bleibt und nur auf den Landeswert schaut, übersieht, wo die Wahl verloren geht.
+
+**Ab Etappe 6** sind zwei Auftritte im Monat möglich:
 
 | Mittel | Kosten | Wirkung |
 |---|---|---|
@@ -264,10 +317,30 @@ Er beginnt 6 Monate vor der Wahl. Zwei Auftritte im Monat sind möglich:
 | Versprechen | keine | + 8 sofort, gehalten + 7, gebrochen − 13 |
 | Wahlgeschenk | 60 Geld | + 6 bei einer Gruppe, jedes weitere wirkt halb |
 | Angriff auf den Gegner | 20 Geld | − 4 beim Gegner, ohne Beleg − 6 bei dir |
+| Fernsehduell (7) | keine | einmal je Wahlkampf, siehe unten |
 
 Welcher Ton in einer Rede passt, steht in Abschnitt 11. Ein Versprechen hat eine Frist von 10 Monaten. Gebrochene merkt sich das Volk, und die Presse druckt sie im nächsten Wahlkampf noch einmal.
 
-Du bleibst im Amt, wenn du am Wahltag mindestens 50 % erreichst, allein oder mit Partnern.
+Du bleibst im Amt, wenn du am Wahltag mindestens 50 % erreichst, allein oder mit Partnern. In V1 zählt dafür die Zustimmung je Bezirk, gewichtet nach Einwohnern, und der Wahlabend zeigt jeden Bezirk einzeln. Was nach einer Niederlage kommt, steht in Abschnitt 9.
+
+### Fernsehduell (Etappe 7, ab 1960)
+
+Es braucht das Fernsehnetz. Du trittst gegen die Spitze der stärksten Oppositionspartei an.
+
+- Drei Fragen kommen, immer zu den drei größten Sorgen im Land. Du antwortest mit einem Ton aus Abschnitt 11 und kannst dich auf das berufen, was du wirklich erreicht hast
+- Gewonnen + 4, verloren − 4 bei allen Gruppen, mal dem Anteil des Volkes, der einen Fernseher hat (Abschnitt 6, Propaganda). Wer mit leeren Regalen von Wohlstand spricht, verliert sicher
+- Absagen ist erlaubt und kostet 2 Zustimmung. Der leere Stuhl steht dann auf jeder Titelseite
+
+### Wahlrecht und Wahlkreise (Etappe 6)
+
+| Änderung | Braucht | Wirkung |
+|---|---|---|
+| Wahlalter 21 auf 18 | 67 Stimmen | Studenten zählen bei Wahlen anderthalbfach, ihre Stimmung + 3 |
+| Frauenwahlrecht, wo es 1950 fehlt | 67 Stimmen | Ansehen + 6, Zustimmung + 3, Gläubige − 3. Die Forderung kommt von selbst und wird mit jedem Jahr lauter |
+| Wahlkreise gerecht zuschneiden | 51 Stimmen | Die Sitze folgen genau den Stimmen. Nach einem trickreichen Zuschnitt: Ansehen + 3 |
+| Wahlkreise trickreich zuschneiden | 51 Stimmen | bis + 4 Punkte für dich, Spur 5 je Punkt. Unabhängige Gerichte können den Zuschnitt vor der Wahl kippen |
+
+Einmal geändert, ruht das Wahlrecht 48 Monate. Ein trickreicher Zuschnitt zählt als Behinderung der Wahl und senkt die Säule Wahlen auf 1 (Abschnitt 1). Er hilft außerdem jedem, der nach dir regiert.
 
 ### Wahlbetrug (Etappe 6)
 
@@ -283,21 +356,26 @@ Freie Presse findet Spuren ab 20, gelenkte ab 50. Fliegt es auf: Zustimmung − 
 
 ## 5. Protest und Unterdrückung (Etappe 6)
 
+Bis dahin gibt es nur den Streik unter 27 und den Umsturz unter 22, beide nach denselben Fristen wie in der Tabelle. In Westdeutschland streikt ein Bezirk, nicht das ganze Land.
+
 ### Proteste in Stufen
 
 | Stufe | Auslöser in Region oder Gruppe | Auf der Karte | Wirkung |
 |---|---|---|---|
-| Unmut | unter 45 | kleine Gruppen auf Plätzen | Leserbriefe, Gerüchte |
-| Demonstration | unter 38, 2 Monate lang | Züge mit Transparenten | andere Gruppen werden angesteckt, die Presse berichtet |
-| Streik | unter 27, 3 Monate lang | Streikposten, stille Schornsteine | Betriebe arbeiten halb so schnell. In drei Regionen zugleich wird daraus ein Generalstreik im ganzen Land |
-| Aufstand | unter 22, 5 Monate lang | Barrikaden, Rauch | Region zahlt nichts, Ämter fallen aus |
-| Revolution | Aufstand in der Hauptstadt oder in drei Regionen | Marsch auf den Regierungssitz | Regierung stürzt, wenn das Militär nicht zu dir steht |
+| 1. Unmut | unter 45 | kleine Gruppen auf Plätzen | Leserbriefe, Gerüchte |
+| 2. Demonstration | unter 38, 2 Monate lang | Züge mit Transparenten | andere Gruppen werden angesteckt, die Presse berichtet |
+| 3. Streik | unter 27, 3 Monate lang | Streikposten, stille Schornsteine | Betriebe der Region arbeiten halb so schnell |
+| 4. Barrikaden | unter 25, 3 Monate lang | gesperrte Straßen und Gleise | dazu kommt halb so viel Ware in die Region hinein und hinaus |
+| 5. Generalstreik | unter 22, 3 Monate lang | leere Straßen, dunkle Werke | Betriebe der Region stehen still. In drei Regionen zugleich arbeitet das ganze Land halb so schnell |
+| 6. Aufstand | unter 22, 5 Monate lang | Rauch, besetzte Ämter | Region zahlt nichts, Ämter fallen aus |
 
-Jede Stufe kündigt sich mindestens einen Monat vorher an. Eine Stufe überspringen Proteste nur nach Gewalt gegen Demonstranten.
+**Am Ende droht die Revolution:** Steht die Hauptstadt im Aufstand oder sind es drei Regionen zugleich, marschiert das Volk auf den Regierungssitz. Die Regierung stürzt, wenn das Militär nicht zu dir steht.
+
+Jede Stufe kündigt sich mindestens einen Monat vorher an, die Revolution ebenso. Eine Stufe überspringen Proteste nur nach Gewalt gegen Demonstranten.
 
 **Funken:** Ein einzelnes Ereignis kann alles entzünden, zum Beispiel ein Preissprung, Wahlbetrug oder ein Toter bei einer Demonstration. Ein Funke erspart der nächsten Stufe die Wartezeit, mehr nicht. Liegt die Stimmung über 45, verpufft er. Aus dem Nichts entsteht nie ein Aufstand.
 
-**Ansteckung:** Ein Streik oder Aufstand senkt die Stimmung in jeder Nachbarregion um 2 im Monat, jenseits der Grenze um 1. Wer Nachbarländer in Aufruhr hat, sollte zu Hause vorsorgen.
+**Ansteckung:** Ab dem Streik senkt jeder Protest die Stimmung in jeder Nachbarregion um 2 im Monat, jenseits der Grenze um 1. Wer Nachbarländer in Aufruhr hat, sollte zu Hause vorsorgen.
 
 **Einmischung (Etappe 8):** Fremde Geheimdienste können Proteste bezahlen und anheizen, du kannst das bei anderen auch (Abschnitt 8). Es verkürzt nur, was ohnehin gärt. Kommt es heraus, verlieren die Protestierenden bei den Patrioten, und der Anstifter steht vor der Welt da.
 
@@ -348,6 +426,10 @@ Gewalt gegen das eigene Volk kauft Zeit, nie Zustimmung.
 ## 6. Presse
 
 Jedes Land hat eigene Medien mit eigener Richtung. Sie berichten über dasselbe Ereignis unterschiedlich, je nach Leserschaft und Besitzer.
+
+**In V1** hat jede der drei Gruppen ihr Blatt, dazu kommt der Rundfunk. Unter staatlicher Aufsicht entsteht heimlich ein Flugblatt. Die Blätter schreiben über Steuern, Gesetze, Entscheidungen, Hunger, Kälte, Wohnungsnot, geräumte Trümmer, Streiks und Umfragen. Mindestens alle 3 Monate erscheint eine Ausgabe, die nennt, was die Leute gerade am meisten bewegt und in welchem Bezirk. Dieselben erfundenen Köpfe kehren wieder, etwa eine kritische Journalistin, und sie erinnern sich an deine Antworten.
+
+**Ab Etappe 6** gilt überall diese Aufteilung:
 
 | Medium | Reichweite | Haltung |
 |---|---|---|
@@ -419,8 +501,8 @@ Waren, Geld, Kredite, Verträge, Stützpunkte, Handelsrechte, Anerkennung, Stimm
 
 Bots bewerten jedes Paket nach Nutzen, Vertrauen und Abhängigkeit. Viele kleine schlechte Deals können sie nicht ausnehmen.
 
-- **Gebiet** lässt sich auch kaufen, tauschen oder auf Zeit pachten. Die Menschen dort haben eine Meinung dazu: Unter 40 Zustimmung vor Ort entsteht Widerstand
-- **Schiedsgericht:** Einen Grenzstreit können beide Seiten vor den Weltrat bringen statt vor die Armee. Nach 6 Monaten fällt ein Spruch. Wer sich daran hält, gewinnt 5 Vertrauen bei allen, wer ihn missachtet, verliert 15
+- **Gebiet** lässt sich auch kaufen, tauschen oder auf Zeit pachten. Die Menschen dort haben eine Meinung dazu (`WELT.md`, Abschnitt 16)
+- **Schiedsgericht:** Es klärt einen Grenzstreit ohne Armee (`WELT.md`, Abschnitt 16). Wer sich an den Spruch hält, gewinnt 5 Vertrauen bei allen, wer ihn missachtet, verliert 15
 - **Asyl und Auslieferung (8):** Geflohene Gegner, gestürzte Anführer und Exilregierungen sind Druckmittel. Wer sie aufnimmt, verärgert ihre Heimat um 10. Wer sie ausliefert, verliert bei allen, die ebenfalls Schutz suchen könnten
 
 ### Vertrauen und Gedächtnis
@@ -486,6 +568,8 @@ Fremde Agenten sind auch in deinem Land. Hast du einen entdeckt, wählst du:
 
 ## 9. Nach dem Amt
 
+**In V1** ist es noch einfach: Nach einer verlorenen Wahl siehst du die wahren Gründe und beginnst eine neue Partie oder spielst ohne Wahlen weiter. Alles Folgende kommt später, die Etappen stehen dabei.
+
 Kein Sturz beendet die Partie. Abwahl, Putsch, Umsturz, ein verlorener Krieg, Rücktritt oder Tod beenden nur eine Amtszeit.
 
 ### Urteil der Geschichte
@@ -525,7 +609,9 @@ Die Zustimmung beginnt bei 50. Ab Etappe 6 kannst du jemanden aufbauen, und davo
 - Im Gefängnis kommt alle 3 Monate eine Gelegenheit: Ausbruch mit Helfern, Austausch, Amnestie oder ein Angebot der Regierung. Nach höchstens 12 Monaten bist du frei, im Exil oder begnadigt. Zuschauen soll niemand
 - Ein Sturz kündigt sich an. Wer vorher ein Konto im Ausland, einen Fluchtweg und Freunde hat, landet weicher (Abschnitt 11)
 
-### Eine Bewegung aufbauen (Etappe 8)
+### Eine Bewegung aufbauen (friedlich ab Etappe 6, im Untergrund ab 8)
+
+In Etappe 6 gibt es nur die friedliche Protestbewegung aus der Opposition heraus. Alles, was Verstecke, Waffen oder fremde Geldgeber braucht, kommt mit Etappe 8.
 
 Am Anfang stehen wenige Treue, kaum Geld und kein Gebiet. Die Art der Bewegung bestimmt die Mittel:
 
@@ -559,7 +645,7 @@ Je schlechter die neue Regierung regiert, desto schneller wächst du. Gewalt geg
 
 | Stufe | Ab Anhängern | Neu möglich | Ab Etappe |
 |---|---|---|---|
-| Zelle | 0 | werben, Geld sammeln, Verstecke suchen | 8 |
+| Zelle | 0 | werben, Geld sammeln, ab Etappe 8 auch Verstecke suchen | 6 |
 | Netz | 15 in einer Region | Streiks, Flugblätter, Sabotage, Überfälle | 8 |
 | Befreites Gebiet | 35 in einer Region mit Gebirge, Wald oder Grenze zu einem Förderer | eigene Verwaltung, Steuern, Ausbildung | 10, in Kolonien 5 (`MILITAER.md`, Abschnitt 13) |
 | Offener Bürgerkrieg | 50 in drei Regionen, oder eine Machtstütze läuft über | reguläre Verbände, Fronten, Anerkennung durch andere Staaten (`WELT.md`, Abschnitt 11) | 10 |
@@ -637,19 +723,42 @@ Du wählst Ton und Botschaft. Es wirkt, was zur Lage passt:
 
 Eine Rede gegen den Augenschein wirkt umgekehrt. Wer vor leeren Speichern von Wohlstand spricht, verliert 4 bei allen Gruppen. Kosten und Sperrzeit gelten wie im Wahlkampf und im Parlament.
 
+### Rede vom Balkon
+
+Vom Regierungssitz oder in einer Region sprichst du direkt zur Menge, höchstens alle 6 Monate. Wie viele kommen und wie sie klingen, folgt der Stimmung vor Ort:
+
+| Stimmung | Die Menge | Wirkung |
+|---|---|---|
+| ab 55 | jubelt | Region + 4 für 3 Monate, Ansehen + 1 |
+| 40 bis 54 | wartet ab | Der Ton entscheidet, wie bei jeder Rede |
+| unter 40 | pfeift | Region − 3, die Bilder gehen durch das Land. Unter 30 kann es ein Funke sein (Abschnitt 5) |
+
+Ab dem autoritären Staat kannst du die Menge bestellen. Dann jubelt sie immer, kostet 20 Geld und beweist dir nichts.
+
 ### Personenkult und Zeichen des Staates
 
 | Mittel | Wirkung | Kehrseite |
 |---|---|---|
 | Porträts und Statuen | Angst + 2, Patrioten + 2 je Region | in Demokratien Spott: Bürgerbewegung − 4 |
 | Stadt nach dir benennen | Region + 4, solange du oben bist | der alte Name kehrt mit deinem Sturz zurück |
-| Flagge, Hymne, Feiertage ändern | formt, wer dazugehört: eine Gruppe + 5, eine andere − 5 | nur alle 10 Jahre glaubwürdig |
+| Flagge oder Hymne ändern | formt, wer dazugehört: eine Gruppe + 5, eine andere − 5 | nur alle 10 Jahre glaubwürdig |
+| Feiertag einführen | die Gruppe, die ihn feiert, + 3. Jedes Jahr ein Fest, das die Stimmung zeigt, wie sie ist | Betriebe stehen still: − 1 % Ertrag im Jahr, höchstens 6 eigene Feiertage |
+| Feiertag abschaffen | + 1 % Ertrag im Jahr | die Gruppe, die ihn feiert, − 5 |
 
-Personenkult braucht mindestens einen autoritären Staat, sonst wirkt er lächerlich. Nach einem Sturz fällt er als Erstes, und jede Statue, die stürzt, hebt die neue Regierung um 1 Zustimmung.
+Porträts, Statuen und Städtenamen brauchen mindestens einen autoritären Staat, sonst wirken sie lächerlich. Nach einem Sturz fällt der Kult als Erstes, und jede Statue, die stürzt, hebt die neue Regierung um 1 Zustimmung.
 
 ## 12. Ereignisse
 
-Ereignisse entstehen aus der Lage. Der Zufall wählt höchstens unter mehreren möglichen und bestimmt den Monat. Jedes hat eine Voraussetzung, Vorzeichen und mindestens zwei Auswege, deren Folgen vorher dastehen. Fest geschriebene Daten gibt es nicht. Naturkatastrophen und Großprojekte folgen `PLAN.md` und `WELT.md`.
+Ereignisse entstehen aus der Lage. Der Zufall wählt höchstens unter mehreren möglichen und bestimmt den Monat. Jedes hat eine Voraussetzung, Vorzeichen und mindestens zwei Auswege, deren Folgen vorher dastehen. Fest geschriebene Daten gibt es nicht. Naturkatastrophen, Unglücke in Gruben und Werken und Großprojekte folgen `PLAN.md` und `WELT.md`.
+
+### Entscheidungen in V1
+
+Alle 3 bis 5 Monate liegt in Westdeutschland eine Akte auf dem Tisch, mindestens 16 verschiedene gibt es.
+
+- Jede hat einen Absender: eine erfundene Person mit Amt und Ort, zum Beispiel ein Zechendirektor aus dem Ruhrgebiet oder eine Bäuerin aus Bayern. Dieselben Köpfe melden sich wieder
+- Sie kommt nur, wenn der Spielstand dazu passt, und betrifft einen bestimmten Bezirk
+- 2 bis 4 Antworten, alle Folgen stehen vorher da, keine ist einfach die beste
+- Manche haben ein Nachspiel: Wer etwas zusagt, wird nach 6 Monaten daran erinnert
 
 ### Aus der Lage der Welt
 
@@ -673,17 +782,19 @@ Terror ist im Spiel eine Bedrohung und eine Prüfung für den Rechtsstaat. Sonde
 | Familienskandal | Spuren aus Privatvermögen, Affäre oder Posten für Verwandte | decken, fallen lassen, zugeben |
 | Tod eines Ministers | Alter, Unglück oder ein Feind im Amt | Wer rückt nach, und wer fühlt sich übergangen? |
 
-### Kulturelle Momente
+### Kultur, Stars und Sport
 
 | Moment | Wird möglich durch | Bringt |
 |---|---|---|
 | Welterfolg eines Films | freie oder kluge Filmförderung, Fernsehnetz | Ansehen + 6, im Ausland beliebter |
-| Weltmeistertitel | Schulen, Vereine, gute Versorgung | alle Gruppen + 5 für 6 Monate |
+| Weltmeistertitel im Nationalsport | Schulen, Vereine, gute Versorgung | alle Gruppen + 5 für 6 Monate |
 | Großer Wissenschaftspreis | Universitäten und offene Forschung | Ansehen + 8, Forschung 5 % schneller |
 
-Dahinter stehen erfundene **Persönlichkeiten** aus Sport, Kunst und Wissenschaft, höchstens drei zugleich je Land. Du kannst sie fördern, für dich werben lassen, ausbürgern oder einsperren. Sie haben eine eigene Meinung. Wer sich eingeengt fühlt, bleibt nach einer Reise im Ausland, und die ganze Welt sieht zu.
+- **Stars (10):** Hinter den Momenten stehen erfundene Persönlichkeiten aus Sport, Musik, Film und Wissenschaft, höchstens drei zugleich je Land. Du kannst sie fördern, für dich werben lassen, verbieten, ausbürgern oder einsperren. Sie haben eine eigene Meinung. Wer sich eingeengt fühlt, bleibt nach einer Reise im Ausland, und die ganze Welt sieht zu
+- **Nationalsport (10):** Du wählst eine Sportart für dein Land und kannst sie jährlich fördern (Startwert 20 Geld). Die Liga läuft jedes Jahr von selbst, ihre Mannschaften kommen aus deinen Städten, und ein Meister hebt seine Region um 2. Alle 4 Jahre gibt es ein großes Turnier. Ein Sieg hebt das ganze Land, eine Niederlage gegen einen Rivalen ärgert es kurz
+- **Weltspiele (10):** Alle 4 Jahre lädt ein Land die Welt ein. Ausrichten kostet viel und bringt Ansehen. Ein **Boykott der Weltspiele** ist ein politisches Zeichen: Das Gastland verliert Ansehen, die Spannung steigt, und die eigenen Sportler sind enttäuscht
 
-Kleine Momente gibt es ab Etappe 6, der volle kulturelle Einfluss kommt mit Etappe 10.
+Die Momente aus der Tabelle gibt es klein ab Etappe 6, alles andere kommt mit dem kulturellen Einfluss in Etappe 10.
 
 ## 13. Wie alles zusammenspielt
 
@@ -691,7 +802,7 @@ Ein Beispiel, das ohne festes Drehbuch entstehen kann. Du regierst Österreich a
 
 1. Öl wird knapp, du schließt ein geheimes Abkommen mit der Sowjetunion
 2. Das Tagesblatt bekommt einen Hinweis, vielleicht von einem westlichen Geheimdienst
-3. Du leugnest. Die Enthüllung folgt, der Bürgerkreis verlässt die Koalition
+3. Du leugnest. Die Enthüllung folgt, der Bund der Arbeit verlässt die Koalition
 4. Ein Misstrauensvotum droht. Du kannst verhandeln, zurücktreten und neu wählen lassen oder den Notstand ausrufen
 5. Der Notstand rettet dein Amt, aber die Westmächte prüfen Sanktionen, und dein Innenminister bekommt Zweifel
 6. Ein Toter bei einer Demonstration wird zum Funken. Die Armee zögert, du verlierst das Amt und fliehst in die Schweiz
@@ -701,11 +812,13 @@ Ein Beispiel, das ohne festes Drehbuch entstehen kann. Du regierst Österreich a
 
 - **Etappe 2:** Parteien, Abstimmungen, Koalition, Wahlen, einfache Schlagzeilen
 - **Etappe 3:** Startwahl Demokratie oder Diktatur, Dekrete, Machtstützen und Putschgefahr, Urteil der Geschichte und Nachfolger, Ereignisse mit Auswegen
-- **V1:** drei Gruppen, einfache Stimmung je Region, Titelseiten zu jeder größeren Entscheidung, Wahl nach 30 Monaten
+- **V1:** drei Gruppen und vier Parteien in beiden Spielarten, Wohnungsbau und Mitbestimmung, Stimmung je Bezirk, Entscheidungen mit Absendern und Nachspiel, ein Blatt je Gruppe, Bürger zum Anklicken, Leserbriefe, Wahlkampf mit Besuchen und Wahlabend
+- **Etappe 4:** Gesetz Wehrdienst
 - **Etappe 5:** Gipfeltreffen, Deals aus allem, Vertrauen und Gedächtnis
-- **Etappe 6:** vier Stufen der Staatsform mit Übergängen, neue Gesetze, Volksabstimmungen, Gerichte, Nachfolger aufbauen, acht Gruppen und Veteranen, Stimmung je Region, Briefe aus dem Volk, Wahlkampf und Wahlbetrug, Proteste mit Anführern und sechs Antworten, Geheimpolizei, Skandale, Zensur, Ausschuss, Misstrauensvotum, Auslandssender, Grenzanlagen und Flüchtlinge, der Anführer als Person, Opposition nach einer Abwahl
-- **Etappe 7:** Gesetze zur Wirtschaft, Ereignisse rund um Öl und Börse
+- **Etappe 6a:** acht Gruppen und Veteranen, Stimmung in jeder Region der Welt, Proteste in sechs Stufen mit Anführern und sechs Antworten, fünf Medien, Journalisten, Skandale, Ausschuss, Misstrauensvotum, voller Wahlkampf mit Reden, auch vom Balkon
+- **Etappe 6b:** vier Stufen der Staatsform mit Übergängen, neue Gesetze, Wahlrecht, Wahlkreise und Wahlbetrug, Gerichte, Volksabstimmungen, Geheimpolizei, Zensur und Auslandssender, Grenzanlagen, Flüchtlinge und Hilfsorganisationen, der Anführer als Person, Nachfolger aufbauen, Opposition und friedliche Bewegung nach einer Abwahl, Personenkult, Feiertage, kleine kulturelle Momente, Briefe an dich
+- **Etappe 7:** Gesetze zur Wirtschaft, Ereignisse rund um Öl und Börse, Fernsehduell ab 1960
 - **Etappe 8:** Agenten, Erpressung, geheime Verträge, Gegenspionage, Exil, Untergrund und eigene Bewegung, Einmischung von außen. Neue Mittel folgen der Technik in Etappe 9 und 13
-- **Etappe 10:** befreite Gebiete und Bürgerkrieg, Weltgericht, voller kultureller Einfluss
+- **Etappe 10:** befreite Gebiete und Bürgerkrieg, Weltgericht, voller kultureller Einfluss mit Stars, Nationalsport und Weltspielen
 
-Etappe 6 ist groß. Zuerst kommen Büro, Minister, Staatsform und Proteste. Personenkult, Reden, Briefe und Grenzen folgen einzeln, und was in der Testpartie keinen Spaß macht, bleibt weg.
+Etappe 6 ist groß und deshalb geteilt. Was in der Testpartie keinen Spaß macht, bleibt weg.
