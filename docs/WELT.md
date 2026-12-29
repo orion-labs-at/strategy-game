@@ -543,8 +543,7 @@ Jede stellt nur die Regler darunter. Du kannst jeden einzeln ändern, auch währ
 - **Jeder Konflikt braucht auf jeder Stufe einen Grund.** Eine Einstellung ändert nur, wie schnell Spannungen wachsen und wie früh Bots zum harten Mittel greifen. Vorwarnzeiten bleiben gleich, auch die 6 Monate, die ein Bot für einen Krieg braucht
 - **Die Schonfrist** hält nur Angriffe von außen fern. Wahlen, Wirtschaft und Ereignisse laufen weiter, sonst gäbe es nichts zu entscheiden
 - **Gleicher Startwert, gleiche Partie:** Eine geänderte Einstellung ist ein Befehl wie jeder andere und steht im Spielstand
-
-- **In V1** gilt ein eigener Takt für Entscheidungen, alle 2 bis 4 Monate. Mit V1.24 kommen dort die drei Voreinstellungen und der Regler für die Opposition. Sie ändern den Takt, die Geduld des Volkes und die Gegenseite. Die Beraterin hilft in allen dreien wie bisher und bleibt abschaltbar. Kriege und Nachbarn, die handeln, gibt es dort erst mit Etappe 5a. Ein alter Spielstand läuft als „Ausgewogen“ weiter
+- **In V1** gilt ein eigener Takt für Entscheidungen, alle 2 bis 4 Monate. Mit V1.24 kommen dort die drei Voreinstellungen und der Regler für die Opposition. Sie ändern den Takt, die Geduld des Volkes und die Gegenseite. Die Beraterin hilft dort in allen dreien wie bisher und bleibt abschaltbar, weil sie zugleich die Einführung ist (Vorschlag). Der Regler für die Hilfe der Berater kommt mit den übrigen in Etappe 5b. Kriege und Nachbarn, die handeln, gibt es dort erst mit Etappe 5a. Ein alter Spielstand läuft als „Ausgewogen“ weiter
 - **Erklärt wird beim ersten Mal:** Die erste Wahl, der erste Skandal und der erste Krieg bekommen eine kurze Erklärung, auf jeder Stufe. Danach steht sie im Präsidentenbüro zum Nachschlagen
 - **Bots schummeln nie,** auch nicht auf „Hart“. Sie bekommen keine Waren, keine Truppen und kein Wissen geschenkt
 - **Eisenmodus:** ein einziger Spielstand, der jeden Monat überschrieben wird. Keine Entscheidung lässt sich zurücknehmen. Die Wahl gilt für die ganze Partie, und auch die Regler stehen dann fest
@@ -624,7 +623,7 @@ Nicht nur Staaten machen Politik. Diese Akteure haben eigene Ziele, eigenes Geld
 | Kirchen und Bewegungen (Gläubige, Studenten, Friedensbewegung) | Werte, Frieden, Rechte | Predigt, Protest, Vermittlung, stärken oder stürzen Regierungen | anhören, fördern, einschränken | 6 |
 | Hilfsorganisationen | Not lindern, Missstände bekannt machen | helfen, berichten, um Geld bitten | hereinlassen, fördern, ausweisen (`POLITIK.md`, Abschnitt 3) | 6 |
 | Geheimdienste | Macht, Geheimnisse bewahren | Aktionen auf eigene Faust, auch gegen die eigene Regierung | kontrollieren, Chef austauschen | 8 |
-| Konzerne (Öl, Rüstung, Autos) | Lizenzen, niedrige Steuern | investieren, bestechen, mit Abzug drohen | Lizenz vergeben, besteuern, verstaatlichen | 5 im Ausland, 7 bei dir |
+| Konzerne (Öl, Rüstung, Autos) | Lizenzen, niedrige Steuern | investieren, Abgeordnete bestechen, mit Abzug drohen, ab Etappe 8 Umstürze im Ausland bezahlen | Lizenz vergeben, besteuern, verstaatlichen | 5 im Ausland, 7 bei dir |
 | Rebellen und Untergrund | Freiheit, Abspaltung oder Umsturz | Überfälle, Aufstand, Gegenregierung, ab den 1970er Jahren einzelne Terrorgruppen | verhandeln, bekämpfen, anwerben, im Ausland unterstützen | 5 in Kolonien, 8 bei dir |
 | Söldnergruppen | Geld, manche auch Macht oder Land | kämpfen im Auftrag, wechseln die Seite, besetzen Rohstoffgebiete | anheuern, abwerben, ächten (`MILITAER.md`, Abschnitt 2) | 5 |
 | Gestürzte Anführer und Exilregierungen | Rückkehr an die Macht | werben Anhänger und Geldgeber, senden, verhandeln, kämpfen | aufnehmen, fördern, ausliefern, Amnestie anbieten | 8 |

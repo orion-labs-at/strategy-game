@@ -1,12 +1,12 @@
 # Erweiterungen: Zusatzideen
 
-Hier stehen nur Ideen, die zum Plan passen, aber noch **nicht entschieden** sind. Was fest ist, steht in `PLAN.md` und den anderen Dateien. Wird hier etwas entschieden, wandert es dorthin und verschwindet hier. Alle Werte sind Startwerte.
+Hier stehen nur Ideen, die zum Plan passen, aber noch **nicht entschieden** sind. Bei Nr. 16 bis 19 steht der Wunsch fest, nur Umfang und Zeitpunkt nicht. Was fest ist, steht in `PLAN.md` und den anderen Dateien. Wird hier etwas entschieden, wandert es dorthin und verschwindet hier. Alle Werte sind Startwerte.
 
 **Aufnahmeregel:** Ein Baustein kommt nur ins Spiel, wenn er Spaß macht, dir eine neue Entscheidung gibt und mindestens zwei vorhandene Systeme verbindet. Was nur Verwaltung bringt, bleibt draußen.
 
 ## Übersicht
 
-Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 10 bis 15 sind Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Nr. 16 bis 19 hat Finn in den Kapiteln 59 bis 62 der `IDEEN-2026-12-29.md` gewünscht. Offen sind dort nur Umfang und Zeitpunkt. Drei Nummern fehlen, weil sie eingeplant sind und jetzt in `PLAN.md` stehen: Nr. 1 (Regelschalter) in Paket 5b.10, Nr. 8 (Alt oder neu aufbauen) als V1.19 und Nr. 9 (die Gegenkandidatin) als V1.22.
+Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 10 bis 15 sind Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Nr. 16 bis 19 hat Finn in den Kapiteln 59 bis 62 der `IDEEN-2026-12-29.md` gewünscht. Drei Nummern fehlen, weil sie eingeplant sind und jetzt in `PLAN.md` stehen: Nr. 1 (Regelschalter) in Paket 5b.10, Nr. 8 (Alt oder neu aufbauen) als V1.19 und Nr. 9 (die Gegenkandidatin) als V1.22.
 
 | Nr. | Baustein | Nach Etappe | Aufwand | Gewinn |
 |---|---|---|---|---|
@@ -118,8 +118,9 @@ Der Baustein steht im Plan, nur diese Frage ist noch frei:
 
 | Frage | Betrifft |
 |---|---|
-| Wie heißen die drei Figuren der Gegenkandidatur? Kapitel 48 macht Vorschläge. Mindestens der Nachname des Bergmanns braucht Ersatz, weil er an echte Personen erinnert | V1.22 |
+| Wie heißen die drei Figuren der Gegenkandidatur? Kapitel 48 macht Vorschläge. Mindestens der Nachname des Bergmanns braucht Ersatz, weil er an echte Personen erinnert. Die beiden anderen Nachnamen tragen schon Bürgerinnen und Bürger im Spiel. Bleiben sie, sollten sie aus deren Namensliste ersetzt werden | V1.22 |
 | Welche zwei Staaten führen den ersten Grenzstreit? Unter den acht im Testlauf haben 1950 nur Polen und die Sowjetunion eine gemeinsame Grenze und beide eine Armee. Sonst spielt er wie die Teststadt außerhalb der Partie, zwischen zwei erfundenen Seiten | 4.21 |
+| Wie viel langsamer läuft ein Monat, solange man einen Feldzug selbst führt? Bei 12 Sekunden kämen die Entscheidungen zu dicht (`MILITAER.md`, Abschnitt 8) | 4.21 |
 | Soll es ein Szenario zum Zusammenhalten eines Kolonialreichs geben (Kapitel 60)? Nur, wenn Freigeben als Erfolg zählt und niemand für Unterdrückung belohnt wird | 12 |
 | Wie lang ist ein Monat, wenn die ganze Welt offen ist: 12 Sekunden wie im Europa-Testlauf (Startwert) oder 24 wie in Westdeutschland? | 5a |
 | Kommen Ordnungsliga und Bürgerkreis mit den acht Gruppen zurück, oder bleibt es bei vier Parteien? | 6a |

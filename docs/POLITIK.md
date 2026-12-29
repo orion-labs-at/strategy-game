@@ -387,7 +387,9 @@ Nach dem Wiederaufbau kommt der Wohlstand (`IDEEN-2026-12-29.md`, Kapitel 50). D
 |---|---|---|
 | Zuzug | Arbeitskräfte fehlen | Menschen kommen, Wohnungen und Schulen werden knapp. Der volle Umgang mit Zuwanderung folgt in Etappe 7 |
 | Wer bekommt den Aufschwung? | Wirtschaft und Kasse wachsen | höhere Löhne, niedrigere Steuern oder Straßen und Bahn |
-| Eine eigene Armee? | die beiden anderen entschieden sind | Ja, später oder nein. Das ändert nur Haushalt, Stimmung und Arbeitskräfte. Ein Ja braucht die Zustimmung der Westmächte (`WELT.md`, Abschnitt 3). Verbände gibt es dadurch noch nicht. Mit dem Militär wird daraus das Gesetz Wehrdienst |
+| Eine eigene Armee? | mehr Menschen Arbeit suchen, als es Stellen gibt | Ja, später oder nein. Das ändert nur Haushalt, Stimmung und Arbeitskräfte. Ein Ja braucht die Zustimmung der Westmächte (`WELT.md`, Abschnitt 3). Verbände gibt es dadurch noch nicht. Mit dem Militär wird daraus das Gesetz Wehrdienst, und ab Etappe 5a ist es der Übergang zur großen Welt |
+
+Trifft mehreres oder nichts davon zu, gilt die Reihenfolge der Tabelle. Gewürfelt wird nicht.
 
 - **Großprojekt:** Autobahn, Fernsehturm oder Messegelände, eines von dreien, rund 40 der 48 Monate. Es ist ein Vorhaben im eigenen Land, kein Wettlauf wie die Großprojekte der Etappe 9. Gerechnet wird in Monaten, weil ein Monat hier 24 Sekunden dauert. Der Fernsehturm zählt ab Etappe 7 als Wahrzeichen
 - **Versprechen einlösen:** Ein Wahlversprechen wird wie bisher einen Monat vor der Wahl geprüft und 12 Monate nach der Wahl noch einmal (Vorschlag). Wer es nur bis zum Wahltag gehalten hat, hat es gebrochen
@@ -575,11 +577,12 @@ Verhandelt wird am Tisch, mit einem oder mehreren Staatschefs. Die Vorbereitung 
 | Geste, freiwillig | Geschenk oder Truppenabzug als Entgegenkommen, Truppenaufmarsch als Druck. Der Aufmarsch hebt die Spannung wie jedes Manöver |
 | Am Tisch | Angebot links, Forderung rechts, beides als Karten. Je Runde wählst du den Ton: freundlich, sachlich oder hart |
 | Unter vier Augen | einmal je Gipfel, für Punkte, die vor den Beratern unmöglich wären |
-| Abschluss | Vertrag mit Laufzeit, ein Teilabkommen über das, worin ihr euch einig seid, oder Abbruch |
+| Abschluss | Vertrag mit Laufzeit, Unterschrift, Handschlag und Pressefoto, ein Teilabkommen über das, worin ihr euch einig seid, oder Abbruch. Dann verlässt eine Seite den Saal, und die Presse berichtet |
 
 - **Was der Ton bewirkt,** hängt von der Persönlichkeit ab. Einen Stolzen verärgert Härte, einen Vorsichtigen kann sie bewegen. Drohungen wirken nur, wenn du sie wahr machen könntest. Ein durchschauter Bluff kostet Vertrauen
 - **Gesicht wahren:** Wer dem anderen etwas gibt, das er zu Hause vorzeigen kann, bekommt eher ein Zugeständnis
 - **Was du siehst:** die Folgen für dein Land genau, wie vor jeder Entscheidung, und ein Berater sagt, wie es zu Hause ankommt. Beim anderen siehst du Geduld, Miene, einen Satz und eine Waage, die nur ungefähr zeigt, wie nah ihr euch seid
+- **Parlament:** In der Demokratie müssen große Verträge danach durchs Parlament. Wie es dort steht, siehst du schon am Tisch
 - **Dauer:** 2 bis 4 Minuten. Solange du am Tisch sitzt, steht die Weltzeit
 - **Alltägliche Handelsverträge** brauchen keinen Gipfel. Dafür gibt es einen Standardvertrag mit einem Klick, ab Etappe 6a schließt ihn der Außenminister
 - **Konferenzen** mit bis zu vier Teilnehmern folgen mit Etappe 5b. Dort bilden sich Lager, und du wirbst vorher um Verbündete
@@ -657,6 +660,7 @@ Aus `IDEEN-2026-12-29.md`, Kapitel 56. Neue Zahlen sind Startwerte.
 - **Personalakte:** Porträt, Deckname, Sprachen und eine Eigenschaft wie charmant, nervenstark, leichtsinnig oder geldgierig. Sie verschiebt die Chance je nach Auftrag um bis zu 10 Punkte. Wer die Landessprache spricht, bekommt einen Bonus. Woher jemand kommt, zählt nicht
 - **Erfahrung:** Nach drei Erfolgen steigt das Können um 1. Veteranen können Ausbilder oder Geheimdienstchef werden
 - **Kaum Zufall:** Die Prozentzahl ist eine Einschätzung, denn die fremde Abwehr kennst du nicht genau. Der Ausgang folgt aus Können, Vorbereitung, der wirklichen Abwehr und deinen Entscheidungen unterwegs. Nur wenn es höchstens 5 Punkte knapp ist, entscheidet der Startwert der Partie, also nie die Uhr (Vorschlag)
+- **Zu sehen:** eine Akte mit Stempel „Geheim“, Fotos und geschwärzten Zeilen, Funksprüche als Fernschreiben, Agenten als dezente Marken auf der Karte
 - **Nicht nerven:** Routine erledigt der Geheimdienstchef. Auf den Tisch kommt nur, was riskant ist oder große Folgen hat
 - **Erster Testauftrag:** Ein Nachbar zieht Truppen zusammen, drei Agenten stehen zur Wahl. Ist es ein Manöver oder ein Angriff? Eine Mobilmachung dauert 3 Monate, deshalb ist das ein kurzer Auftrag. Mit 4 Monaten käme die Antwort zu spät
 
@@ -820,6 +824,7 @@ Füllt die vier Stufen mit Handlungen (`IDEEN-2026-12-29.md`, Kapitel 51). Werte
 - **Selbst spielen:** Wichtige Aufträge gehen als kleines Gefecht mit den Regeln der Stadtschlacht. Rückzug ist ein gültiger Ausgang, und abgeben kannst du immer
 - **Der Jäger:** Ein Gegenspieler mit Namen leitet die Fahndung und lernt aus deinen Mustern. Der Fahndungsdruck je Region steht auf der Karte
 - **Angebote der Regierung** (Amnestie, Posten, geteilte Macht) können den inneren Kreis spalten
+- **Zu sehen und zu hören:** Fahndungsplakate mit deinem Gesicht und eigene Musik für den Untergrund, ab Etappe 10 auch immer mehr Fahnen in befreiten Dörfern und der Einzug in die Hauptstadt als Szene
 - Aktionen gegen Unbeteiligte bietet das Spiel nicht an (Vorschlag). Trifft es trotzdem welche, gilt die Tabelle oben: Anhänger − 8
 
 ### Zurück an der Macht
@@ -887,19 +892,19 @@ Aus `IDEEN-2026-12-29.md`, Kapitel 58. Sanktionen und Zölle sind ausdrücklich 
 
 | Einnahme | Tempo | Kehrseite |
 |---|---|---|
-| Gehalt, später Memoiren, Vorträge, Firmenanteile | langsam | keine |
+| Gehalt, später Memoiren, Vorträge, Firmenanteile und Immobilien | langsam | keine |
 | Geschenke von Konzernen, Posten für Verwandte, Geschäfte mit Vorwissen | mittel | Grauzone, die Presse fragt nach |
 | Bestechung, Provisionen, Geld aus der Staatskasse | schnell | jede Zahlung hinterlässt Spuren, und wer dich bezahlt hat, will einen Gefallen |
 
 | Ausgabe | Nutzen | Kehrseite |
 |---|---|---|
-| Luxus: Auto, Villa, Yacht, Kunst, ab den 1960ern ein Privatjet | Gäste empfangen, Schutz, Fluchtweg. Besitz ist auf der Karte zu sehen | Unterhalt. Lebt das Volk in Not, schadet Prunk der Stimmung |
-| Einfluss: Abgeordnete, Richter, Generäle, eine Zeitung, der eigene Wahlkampf | bringt Stimmen, Schutz oder gute Presse | hält nur, solange du zahlst, und kann auffliegen |
+| Luxus: Auto, Villa, Yacht, Kunst, Privatinsel, ab den 1960ern ein Privatjet | In der Villa empfängst du Gäste, ein gepanzertes Auto schützt, der Jet spart Reisezeit und ist ein Fluchtweg. Besitz ist auf der Karte zu sehen | Unterhalt. Lebt das Volk in Not, schadet Prunk der Stimmung. Wer bescheiden lebt, gewinnt Sympathie |
+| Einfluss: Abgeordnete, Richter, Generäle, Polizeichefs, eine Zeitung oder ein Sender, der eigene Wahlkampf | bringt Stimmen, Schutz oder gute Presse | hält nur, solange du zahlst, und kann auffliegen |
 | Stiftungen und Spenden | Ansehen, ganz legal | teuer und langsam |
 
 - **Erster Schritt:** Privatkonto mit Gehalt und Bestechung, drei Luxusgüter, ein Weg zum Einfluss, Auslandskonto
 - **Der ehrliche Weg** bleibt gleichwertig. Korruption hilft kurz und schadet lange. In der Diktatur ist sie leichter, macht aber abhängig und verhasst
-- **Nach dem Sturz** wird Besitz im Inland meist beschlagnahmt. Was im Ausland liegt, bleibt eher erhalten und bezahlt Exil, Leibwächter oder deine Bewegung. Gekaufte Freunde helfen dir oder verraten dich
+- **Nach dem Sturz** wird Besitz im Inland meist beschlagnahmt. Was im Ausland liegt, bleibt eher erhalten, lässt sich verkaufen und bezahlt Exil, Leibwächter, Söldner oder deine Bewegung. Gekaufte Freunde helfen dir oder verraten dich
 
 **Persönliche Sanktionen (zweiter Schritt):**
 - Andere Staaten oder der Weltrat frieren Auslandskonten ein, beschlagnahmen Besitz im Ausland und verbieten die Einreise, auch für Familie und Vertraute

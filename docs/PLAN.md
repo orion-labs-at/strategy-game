@@ -15,7 +15,7 @@ Stand: 29.12.2026
 | `ERWEITERUNGEN.md` | Zusatzideen, die noch nicht entschieden sind |
 | `IDEEN-2026-12-29.md` | Entscheidungen von Finn, auf denen alle Dateien beruhen |
 
-Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Was dort Entscheidung oder Wunsch von Finn ist, steht hier im Plan. Vorschläge zur Umsetzung und Zahlen aus den Kapiteln 48 bis 63 sind ungetestet und nur Startwerte. Überall, wo dort noch „2D“ steht (Kapitel 6, 29, 39 und die Folgen am Ende), gilt deshalb der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
+Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Was dort Entscheidung oder Wunsch von Finn ist, steht hier im Plan. Nur vier gewünschte Bausteine warten noch in `ERWEITERUNGEN.md` (Nr. 16 bis 19), weil ihr Umfang offen ist. Vorschläge zur Umsetzung und Zahlen aus den Kapiteln 48 bis 63 sind ungetestet und nur Startwerte. Überall, wo dort noch „2D“ steht (Kapitel 6, 29, 39 und die Folgen am Ende), gilt deshalb der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
 
 ## 0. Leitlinie: Spielspaß und Sinn zuerst
 
@@ -767,7 +767,7 @@ Es gibt zwei Partien nebeneinander mit **einem Regelsatz**. Waren, Betriebe, Arb
 | Wohnungssuchende | ja | nein |
 | Stand | gebaut, Probe mit Neulingen offen | bleibt spielbar und wird mit Etappe 4 weitergeführt |
 
-Ausbau von Regionen, Rangliste, Staatsziele, Verträge zwischen Staaten, Machtstützen und der einfache Staatseditor gehören zum Europa-Testlauf.
+Ausbau von Regionen, Rangliste, Staatsziele, Verträge zwischen Staaten, Machtstützen und der einfache Staatseditor gehören zum Europa-Testlauf. Gegenkandidatur, Radioduell, die neue zweite Amtszeit und die kurze Opposition (V1.22, V1.23, V1.25 und V1.26) gehören zuerst zu Westdeutschland (Vorschlag).
 
 Mit Etappe 5a geht der Testlauf in der ganzen Welt auf. Westdeutschland bleibt der empfohlene Start mit Einführung. Was später dazukommt, zum Beispiel acht Gruppen (6a) oder der volle Haushalt (7), gilt immer in beiden Partien.
 
@@ -873,8 +873,8 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 10 | Boykott der Weltspiele | politisches Zeichen ohne Gewalt | Weltspiele |
 | 10 | Bewerbung als Gastgeber | Weltausstellung und Weltspiele muss man erst gewinnen, mit Stimmen, Bauten und Versprechen (Kapitel 60) | Weltspiele, Weltrat |
 | 10 | Rebellenlager und offener Bürgerkrieg | Lager ausbauen, die Menschen versorgen, Verbände führen, um Anerkennung werben (Kapitel 51) | Paket 8.16, neue Staaten |
-| 11 | Tagesablauf in der Stadt | morgens Pendler, mittags Markt, abends Kneipen und Kinos (Kapitel 54). Aufwendig und ohne neue Entscheidung | große Städte |
 | 10 | Währungsunion | gemeinsames Geld in einer Föderation | Währung, Föderation |
+| 11 | Tagesablauf in der Stadt | morgens Pendler, mittags Markt, abends Kneipen und Kinos (Kapitel 54). Aufwendig und ohne neue Entscheidung | große Städte |
 | 12 | Zeitraffer der Weltgeschichte | Grenzen über die ganze Partie ansehen, als Film mit den wichtigsten Schlagzeilen (Kapitel 60) | Geschichtsbuch |
 | 12 | Statistiken und Diagramme | zu allem, was das Spiel zählt | alle Systeme |
 | 12 | Fotomodus | schöne Bilder zum Teilen, gesammelt in einem Album der Amtszeit (Kapitel 61) | große Städte |
@@ -910,7 +910,7 @@ Auch die geteilten Etappen und Etappe 7 bleiben voll. Überall steht zuerst der 
 | 58 | Privatvermögen, Sanktionen und Zölle | 8.17, 8.18, 7.16 | `POLITIK.md`, Abschnitt 11, `WELT.md`, Abschnitt 6 |
 | 63 | Ein ganzer Feldzug | 4.10, 4.20, 4.21 | `MILITAER.md`, Abschnitte 7 und 8 |
 
-Die Kapitel 54, 59, 60, 61 und 62 sind Sammlungen. Jede Idee hat genau einen Platz. Klein heißt: ein paar Regeln an etwas, das dann schon läuft. Groß heißt: ein eigenes Paket mit viel Bild oder neuer Bedienung. E steht für `ERWEITERUNGEN.md`, dort ist noch nichts zugesagt.
+Die Kapitel 54, 59, 60, 61 und 62 sind Sammlungen. Jede Idee hat genau einen Platz. Klein heißt: ein paar Regeln an etwas, das dann schon läuft. Groß heißt: ein eigenes Paket mit viel Bild oder neuer Bedienung. E steht für `ERWEITERUNGEN.md`: gewünscht, aber Umfang und Zeitpunkt sind noch offen.
 
 | Kapitel | Stand schon im Plan | Klein | Mittel | Groß |
 |---|---|---|---|---|
@@ -920,7 +920,7 @@ Die Kapitel 54, 59, 60, 61 und 62 sind Sammlungen. Jede Idee hat genau einen Pla
 | 61 Gesellschaft und Zukunft | Waffenhandel (7.13), Volksabstimmungen (6b.3), Koalitionen (6a.2), Religionsgemeinschaften (6a.9), Jugendbewegungen (6b.10) | Hymne bei Siegen (6b.10), Überläufer mit Jet (8.10), Album zum Fotomodus (Etappe 12) | Piraten (5b.3), Ölpest und Seen (7.9), geheime Forschungsprojekte (Etappe 9) | gemeinsame Raumstation (Etappe 13) |
 | 62 Militär und Vermächtnis | Kriegsmüdigkeit (4.20), Tourismus (7.12), Altersaufbau (7.10) | investieren oder abziehen (4.12), Rivalität (5a.3), Manöver mit Folgen (5b.5), Skandal im Kabinett (6a.7), Museum (Etappe 12) | eigene Weltmarke (7.6), Militärakademie (E 19) | Bahn und Autobahn selbst ziehen (7.12), eigene Fahrzeuge (E 18) |
 
-Ehrlich gerechnet wächst Etappe 4 dadurch um vier Pakete, Etappe 7 um eines und Etappe 8 um drei. Wird es zu viel, fallen zuerst 4.22 und 8.18 weg, ohne dass etwas anderes fehlt.
+Ehrlich gerechnet wächst Etappe 4 dadurch um vier Pakete, Etappe 7 um eines und Etappe 8 um drei. Wird es zu viel, rücken zuerst 4.22 und 8.18 nach hinten, denn auf ihnen baut nichts auf (Vorschlag). Ganz wegfallen können sie nur mit Finns Zustimmung, beide hat er sich gewünscht.
 
 ### Warum diese Reihenfolge
 
@@ -1025,7 +1025,7 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 ko
 | 4.18 | Verbände mit Namen | man Verbände benennt und ihnen ein Wappen gibt, ihre Taten in der Chronik stehen, eine befristete Waffenruhe Verwundete rettet und nach jeder Schlacht eine Auswertung mit Zeitraffer sagt, was den Ausschlag gab |
 | 4.19 | Widerstand gezielt senken | man vor und während einer Eroberung mit Kommandotrupp und Flugzeug Lager, Bahn, Kraftwerk, Funk und Brücke angehen kann, jede gelungene Aktion den Widerstand der Stadt sichtbar senkt und die geschätzte Dauer verkürzt, eine misslungene den Verteidiger warnt und beides vorher als Einschätzung dasteht (Kapitel 53) |
 | 4.20 | Kriegswille | beide Seiten einen Wert von 0 bis 100 haben, jede Änderung ihren Grund nennt, darunter Briefe von Soldaten in der Zeitung, unter 50 der Unmut und unter 25 der Druck zum Frieden messbar wächst, niemand Frieden über deinen Kopf hinweg schließt und Bots nach denselben Zahlen aufgeben (Kapitel 63) |
-| 4.21 | Ein ganzer Feldzug | ein erfundener Grenzstreit um eine Region mit einer Stadt von der Vorbereitung bis zum Frieden spielbar ist, im Kriegsrat zwei Pläne zur Wahl stehen, alle 1 bis 2 Monate eine echte Entscheidung kommt, alle vier Ausgänge im Test vorkommen, ein begrenzter Krieg meist 6 bis 12 Monate dauert und danach eine Bilanz Gewinn, Verluste und Kosten nennt (Kapitel 63) |
+| 4.21 | Ein ganzer Feldzug | ein erfundener Grenzstreit um eine Region mit einer Stadt von der Vorbereitung bis zum Frieden spielbar ist, im Kriegsrat zwei Pläne zur Wahl stehen, alle 1 bis 2 Monate eine echte Entscheidung kommt, dazwischen aber wie überall 1 bis 3 Minuten liegen, alle vier Ausgänge im Test vorkommen, ein begrenzter Krieg meist 6 bis 12 Monate dauert und danach eine Bilanz Gewinn, Verluste und Kosten nennt (Kapitel 63) |
 | 4.22 | Gefechte mit mehr Tiefe | die fünf Schritte aus `MILITAER.md`, Abschnitt 6, einzeln dazukommen, ein Angriff von der Seite im Test weniger kostet als derselbe von vorn, ein Ausweichplan von selbst greift, zwei fremde Generäle dieselbe Stadt erkennbar verschieden verteidigen und jeder Schritt einzeln wieder entfallen kann (Kapitel 55) |
 
 ### Etappe 5a: Länder und Diplomatie
@@ -1040,7 +1040,7 @@ Spielbare Zwischenstände: nach 5a.5 (alle Länder), nach 5a.9 (Diplomatie und H
 | 5a.4 | Szenario-Baukasten | jedes Land beim Start seine Lage, drei eigene Ziele und höchstens zwei begründete Startprobleme zeigt (Startwerte) und sich mit Wüste, Gebirge oder Küste spürbar anders spielt |
 | 5a.5 | Spannungen von 1950 | Korea, Suez und die Kolonien als Ansprüche und Beziehungen angelegt sind und sich in zehn Testläufen unterschiedlich entwickeln |
 | 5a.6 | Verhandlungstisch und Gipfel | ein Bot auf ein schlechtes Angebot mit einem brauchbaren Gegenangebot antwortet und seinen Grund nennt, Dossier, Ort, Geste und Ton das Ergebnis messbar ändern, ein Teilabkommen möglich ist, Westdeutschland und Frankreich im Testfall Kohle und Stahl sich einigen oder scheitern können, ein Gipfel 2 bis 4 Minuten dauert und ein Standardvertrag nur einen Klick braucht (Kapitel 57, `POLITIK.md`, Abschnitt 7) |
-| 5a.7 | Bündnisse, Sanktionen und Weltrat | der Weltrat nach einem Angriff abstimmt, beschlossene Sanktionen den Handel des Angreifers messbar senken und man vor jedem Krieg sieht, welche Verbündeten beider Seiten wahrscheinlich eingreifen |
+| 5a.7 | Bündnisse, Sanktionen und Weltrat | der Weltrat nach einem Angriff abstimmt, beschlossene Sanktionen den Handel des Angreifers messbar senken und man vor jedem Krieg sieht, welche Verbündeten beider Seiten wahrscheinlich eingreifen. Friedenstruppen im Auftrag des Weltrats trennen zwei Gegner, bringen Ansehen und können teuer und verlustreich werden (Kapitel 60) |
 | 5a.8 | Handelswege und Meerengen | eine gesperrte Meerenge den Handel sichtbar umleitet und die Preise hebt und keine Ware spurlos verschwindet |
 | 5a.9 | Handelsverträge und Embargos | Quoten, Freihandel und Embargos wirken und ein Embargo beiden Seiten messbar schadet. Lieferungen lassen sich auch nur drosseln, und der Preis steigt dann sichtbar (Kapitel 59) |
 | 5a.10 | Eine Welt, die lebt | man ohne Ladebildschirm von der Weltkarte bis zur Stadt zoomt, Handel, Strom und Bündnisse als Kartenebene zeigt, Schiffe und Züge den echten Handelsmengen folgen, fremde Städte sichtbar wachsen oder verfallen, der Auslandsfunk Weltnachrichten bringt und die Kamera auf Wunsch zu großen Ereignissen springt |
@@ -1059,7 +1059,7 @@ Spielbare Zwischenstände: nach 5b.4 (Flotten und Luftwaffe), nach 5b.7 (Kolonie
 | 5b.2 | Luftwaffe und übrige Landeinheiten | jede Einheit aus `MILITAER.md`, die keine neue Technik braucht, einen klaren Nutzen und einen klaren Gegner hat, sich Küstenlandung und Fallschirmjäger auf denselben Monat abstimmen lassen und Bots alles sinnvoll mischen |
 | 5b.3 | Konvois und Seegrenzen | Geleitschutz Verluste senkt, eine Pipeline eine Engstelle umgehen kann und ein Fischereistreit ohne Krieg gelöst oder verloren werden kann. In Meeren schwacher Staaten überfallen Piraten Schiffe, man jagt sie oder zahlt, und beides hat Folgen (Kapitel 61) |
 | 5b.4 | Jahreszeiten und Wetter | Schnee, Ernte und Regen auf der Karte zu sehen sind und Winter und Schlamm einen Angriff schon in der Vorschau schwächen. Im Frühling blühen die Felder, Nebel und Schnee verkürzen die Sicht der Truppen (Kapitel 54) |
-| 5b.5 | Manöver, Paraden und Stützpunkte im Ausland | ein Manöver die Spannung hebt, eine Parade zu Hause Stolz bringt und ein gepachteter Stützpunkt die Reichweite einer Flotte vergrößert. Ein Manöver an einer angespannten Grenze kann nach deutlichen Anzeichen in einen Krieg kippen, den niemand wollte (Kapitel 62) |
+| 5b.5 | Manöver, Paraden und Stützpunkte im Ausland | ein Manöver die Spannung hebt, eine Parade zu Hause Stolz bringt und ein gepachteter Stützpunkt die Reichweite einer Flotte vergrößert. Ein Manöver an einer angespannten Grenze kann den Nachbarn dazu bringen, selbst sichtbar mobilzumachen. Daraus kann ein Krieg werden, den niemand wollte, aber jede Stufe hat Anzeichen und einen Ausstieg, und du erklärst nie aus Versehen einen Krieg (Kapitel 62) |
 | 5b.6 | Kolonien und Befreiungsbewegungen | man Kolonien ausbauen, freigeben oder festhalten kann und im Testlauf eine aus eigenem Antrieb unabhängig wird und danach selbst handelt |
 | 5b.7 | Weltbank, Konzerne und Entwicklungshilfe | Weltbank und Konzerne nach eigenen Zielen handeln, man ihre Angebote annehmen, verhandeln oder ablehnen kann und Hilfe an ein armes Land Einfluss bringt, um den andere Geber mitbieten |
 | 5b.8 | Gebiet ohne Krieg | Gebiet, Pacht und Stützpunkte am Verhandlungstisch zu haben sind und ein Grenzstreit vor das Schiedsgericht kommen kann |
@@ -1115,7 +1115,7 @@ Spielbare Zwischenstände: nach 7.4 (Staatsfinanzen), nach 7.7 (Geld und Gegensp
 | 7.3 | Geld drucken, Inflation und Währung | gedrucktes Geld sofort hilft und danach Preise und Stimmung messbar verschlechtert und eine Währungsreform den Neuanfang zu einem Preis ermöglicht |
 | 7.4 | Staatsbankrott | man einen Bankrott im Test übersteht und Sparprogramm und Auflagen wieder loswerden kann |
 | 7.5 | Ämter, Schwarzmarkt und Schmuggel | hohe Steuern, Preisdeckel und Embargos Geld in Schwarzmarkt und Schmuggel treiben und Finanzämter, Zoll und Polizei einen Teil zurückholen. Man kann den Schwarzmarkt auch dulden oder heimlich mitverdienen, mit Spuren (Kapitel 59) |
-| 7.6 | Konzerne, Verstaatlichung und Börse | ein Konzern von sich aus investiert, eine Lizenz fordert und mit Abzug droht und ein Crash nur aus einer überhitzten Lage entsteht. Reiche Förderer, die deinen Aufstieg bezahlt haben, wollen mitreden, und eine eigene Automarke oder Fluggesellschaft kann weltweit bekannt werden (Kapitel 59 und 62) |
+| 7.6 | Konzerne, Verstaatlichung und Börse | ein Konzern von sich aus investiert, eine Lizenz fordert und mit Abzug droht und ein Crash nur aus einer überhitzten Lage entsteht. Reiche Förderer, die deinen Aufstieg bezahlt haben, wollen mitreden: Du lässt sie gewähren, besteuerst oder enteignest sie. Eine eigene Automarke oder Fluggesellschaft kann weltweit bekannt werden (Kapitel 59 und 62) |
 | 7.7 | Energie und Öl-Kartell | das Kartell den Ölpreis aus eigenem Interesse ändert und man mit Vorrat, Kohle oder Verhandlung gegensteuern kann |
 | 7.8 | Ernte, haltbare Vorräte und Rationierung | Wetter die Ernte ändert, Konserven Armeen länger versorgen, Vorräte eine Missernte überbrücken und Lebensmittelhilfe am Verhandlungstisch zählt |
 | 7.9 | Katastrophen und Umwelt | Flut, Dürre, Erdbeben und Seuche nur passende Gegenden treffen, Vorsorge den Schaden senkt und Hilfsangebote Bedingungen haben. Eine Seuche folgt den Handelswegen und wird mit Quarantäne, Impfstoff oder Grenzschließung gebremst. Wälder, Flüsse und Seen leiden sichtbar unter der Industrie, auch durch eine Ölpest, und erholen sich langsam (Kapitel 54, 60 und 61) |

@@ -282,14 +282,14 @@ Das erste spielbare Gefecht (`IDEEN-2026-12-29.md`, Kapitel 52). Es ist ein erfu
 | Ziel (Vorschlag) | Die Vorstadt gehört dem Angreifer schon, er muss die Altstadt nehmen. Auch hier entscheidet ein Gefecht nur einen Abschnitt, nicht die ganze Stadt |
 | Befehle | Vorrücken, Halten, Umgehen, Unterstützen mit Artillerie, Zurückziehen |
 
-1. **Lagebesprechung, 30 Sekunden:** Ziel, bekannte Gegner, geschätzte Stärke. Ein General schlägt einen Plan vor, du übernimmst oder änderst ihn
+1. **Lagebesprechung,** in rund 30 Sekunden gelesen, ohne Countdown: Ziel, bekannte Gegner, geschätzte Stärke. Ein General schlägt einen Plan vor, du übernimmst oder änderst ihn
 2. **Aufstellung** in der eigenen Zone
 3. **Gefecht:** über die Brücke, kurz und verlustreich, oder außen herum durch die Industrie, lang und sicherer. Artillerie einsetzen oder die Stadt schonen, eine Reserve zurückhalten oder alles werfen
 4. **Wendepunkt** etwa zur Hälfte, immer aus der Lage: ein Gegenangriff, eine gesprengte Brücke oder ein Angebot zum freien Abzug
-5. **Ende:** Das Ziel ist genommen, eine Seite weicht, oder die Zeit ist um. Dann zählt, wer was hält
+5. **Ende:** Das Ziel ist genommen, eine Seite weicht, oder der Monat ist um. Dann zählt, wer was hält
 6. **Auswertung:** Verluste, Gefangene, Schäden und die zwei Gründe, die den Ausschlag gaben
 
-- Ein Balken je Viertel zeigt, wem es gehört. Über jedem Verband stehen Stärke und Moral
+- Ein Balken je Viertel zeigt, wem es gehört. Jeder Verband ist als Gruppe aus mehreren Figuren zu sehen, darüber stehen Stärke und Moral
 - Gegner siehst du nur, wo eigene Truppen hinsehen. Zuletzt gesehene Stellungen bleiben blass stehen
 - Frontal ohne Plan scheitert meist. Selbst zu führen darf etwas besser sein als der General, aber nur so wenig, dass Abgeben nie dumm ist
 
@@ -539,7 +539,7 @@ So greifen die Regeln dieser Datei ineinander (`IDEEN-2026-12-29.md`, Kapitel 63
 | 3. Kriegsrat | Zwei Generäle legen zwei Pläne auf die Karte, zum Beispiel schneller Stoß oder langsame Zange. Du wählst, änderst oder planst selbst | wie „Vorschlag“ in der Tabelle oben, nur mit zwei Plänen |
 | 4. Feldzug | Alle 1 bis 2 Monate eine wichtige Entscheidung: nachstoßen oder Nachschub sichern, Reserven einsetzen, auf Kriegswirtschaft umstellen, Lebensmittel rationieren | Ein Lagebild zeigt je Abschnitt Front und Nachschub und je Ziel den Fortschritt. Entscheidende Stadtschlachten führst du auf Wunsch selbst |
 | 5. Frieden | jederzeit anbieten. In Etappe 4 ist das ein einfaches Angebot, der volle Verhandlungstisch und ein Vermittler kommen mit 5a | Was du fordern kannst, folgt aus gehaltenem Gebiet, Gefangenen und dem Kriegswillen beider Seiten |
-| 6. Danach | Bilanz lesen, demobilisieren, wieder aufbauen | Truppen ziehen sichtbar heim, die Wirtschaft stellt zurück. Der Unterlegene kann Jahre später Vergeltung suchen |
+| 6. Danach | Bilanz lesen, den Sieg feiern (ab Etappe 5b mit Parade) oder nach Schuldigen suchen, demobilisieren, wieder aufbauen | Truppen ziehen sichtbar heim und brauchen Arbeit (Abschnitt 14), die Wirtschaft stellt zurück. Der Unterlegene kann Jahre später Vergeltung suchen |
 
 - **Vier Ausgänge:** Sieg, Teilerfolg, Niederlage oder Waffenstillstand. Der Waffenstillstand ist ein Vertrag, der die Front einfriert und die Grenze offen lässt. Wer ihn bricht, bricht einen Vertrag
 - **Ziele erweitern:** Wer gut liegt, darf mehr verlangen. Das verlängert den Krieg und verschlechtert das Urteil der Welt
@@ -547,6 +547,7 @@ So greifen die Regeln dieser Datei ineinander (`IDEEN-2026-12-29.md`, Kapitel 63
 - **Rationierung** halbiert den Verbrauch und kostet Stimmung (`STAAT.md`, Abschnitt 8). Der Schwarzmarkt, der daraus wächst, kommt mit Etappe 7
 - **Regierung stürzen** geht als Kriegsziel nur über Hauptstadt und Friedensvertrag. Eine abhängige Regierung einsetzen kannst du ab Etappe 5
 - **Umfang:** Ein begrenzter Krieg dauert etwa 6 bis 12 Monate, ein großer mehrere Jahre. Eine einzige stark verteidigte Stadt kann den kleinen schon füllen
+- **Zeit (Vorschlag):** Im Testlauf dauert ein Monat nur 12 Sekunden. Ohne Bremse käme alle 12 bis 24 Sekunden eine Entscheidung, und ein begrenzter Krieg wäre nach höchstens zweieinhalb Minuten vorbei. Deshalb hält jede Entscheidung im Feldzug die Zeit an, und solange du ihn selbst führst, läuft der Monat in einem festen Verhältnis langsamer, wie beim Gefecht (Abschnitt 6). Ziel sind wie überall 1 bis 3 Minuten zwischen zwei Entscheidungen. Führt der General, läuft der Monat so schnell wie immer, und er fragt nur nach den Regeln oben
 - **Bots** bereiten jeden Krieg weiter mindestens 6 Monate vor
 
 **Erster Testfall:** ein erfundener Grenzstreit zwischen zwei Staaten des Testlaufs um eine Region mit einer Stadt, spielbar von der Vorbereitung bis zum Frieden. Welche zwei, ist noch offen (`ERWEITERUNGEN.md`, „Einzelheiten, die noch offen sind“).
@@ -834,6 +835,7 @@ In Kolonien gibt es Überfälle und befreite Gebiete ab Etappe 5, im eigenen Lan
 Die Wehrform regelt das Gesetz Wehrdienst. Es kommt mit dem Militär in Etappe 4, seine volle Wirkung auf die Volksgruppen mit Etappe 6. Der Umbau dauert 12 Monate.
 
 - **Manöver:** 1 Monat, 10 Geld und 1 Öl je Verband. Bringt 3 % Erfahrung und erhöht an einer Grenze die Spannung um 5. Andere erkennen erst nach einem Monat, ob es ein Manöver oder eine Mobilmachung ist
+- **Wenn ein Manöver zu viel wird (5):** Ist die Spannung an der Grenze schon hoch, kann der Nachbar es für eine Mobilmachung halten und selbst sichtbar mobilmachen. Auf jeder Stufe kannst du dich erklären, das Manöver abbrechen oder Truppen zurückziehen. Tut das niemand, kann daraus ein Krieg werden, den keiner wollte (`IDEEN-2026-12-29.md`, Kapitel 62). Er beginnt nie von selbst: Für dein Land erklärst ihn nur du, und ein Bot braucht weiter mindestens 6 Monate Vorbereitung
 - **Militärparade:** 30 Geld. Stimmung bei Soldaten und Gläubigen + 3, vor Etappe 6 Zustimmung + 1, Nachbarn sehen deine Stärke. Jede weitere im selben Jahr wirkt halb
 - **Veteranen:** Nach einem Krieg kehren Soldaten zurück und wollen Arbeit, Wohnung, Rente und Anerkennung. Was sie politisch bedeuten, steht in `POLITIK.md`, Abschnitt 3
 
