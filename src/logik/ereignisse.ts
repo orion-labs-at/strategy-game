@@ -20,7 +20,7 @@ import { darfScherzen } from './scherz';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
 import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall } from './typen';
-import { grosserTag, grossGenug, merkeAntwort, platzFrei } from './vereine';
+import { grosserTag, grossGenug, merkeAntwort, platzFrei, zuSpaet } from './vereine';
 import { waehleAus, wuerfel } from './zufall';
 
 /* ---------- Reifen ---------- */
@@ -147,9 +147,9 @@ export const bekannte = (s: Staat): Figur[] => FIGURENLISTE.filter(f => s.gedaec
 /* ---------- Monatswechsel ---------- */
 
 /** Ist weg, was dieses Ereignis braucht? Nachgeschichten kommen trotzdem, ihre Ursache ist deine frühere Antwort. Ein Verein braucht seinen Marktplatz, und den kann ihn dein Brief noch kosten. */
-function entwarnt(s: Staat, v: Vorfall, lage: Record<Lagewert, number>): boolean {
+function entwarnt(p: Partie, s: Staat, v: Vorfall, lage: Record<Lagewert, number>): boolean {
   const { reift, verein } = ereigniswerte(v.art), braucht = reift?.braucht;
-  if (verein) return !grossGenug(s, v.art);
+  if (verein) return !grossGenug(s, v.art) || zuSpaet(p, s);
   return !!braucht && !!v.weil.length && eintraegeVon(braucht).some(([k, ab]) => lage[k] < ab);
 }
 
@@ -171,8 +171,8 @@ export function ereignisMonat(p: Partie, s: Staat): void {
     zaehle(s, 'versaeumt');
     beende(p, s, 0);
   }
-  if (s.naht && m >= s.naht.ab && entwarnt(s, s.naht, lage)) {
-    melde(p, s.nr, `Entwarnung: ${zitat(ereigniswerte(s.naht.art).titel)} bleibt dir erspart. Der Grund dafür ist verschwunden.`, 'gut');
+  if (s.naht && m >= s.naht.ab && entwarnt(p, s, s.naht, lage)) {
+    melde(p, s.nr, `Entwarnung: ${zitat(ereigniswerte(s.naht.art).titel)} bleibt dir erspart. ${ereigniswerte(s.naht.art).verein && zuSpaet(p, s) ? 'Dafür ist es inzwischen zu spät.' : 'Der Grund dafür ist verschwunden.'}`, 'gut');
     s.naht = null;
     s.ereignisAb = m + 1;
   }

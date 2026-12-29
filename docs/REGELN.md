@@ -289,7 +289,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 577 Tests in 28 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 578 Tests in 28 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
@@ -709,7 +709,7 @@ Acht erfundene Vereine wachsen aus der Lage im Land, immer zwei sind sich spinne
 | nächste zwei Briefplätze | Jeder schreibt dir einmal. Unter jeder Antwort steht, ob der Verein wächst oder schrumpft, und welche Akte droht |
 | 18 bis 25 | Wer einen Marktplatz füllt, bekommt seine Akte. Füllen beide einen, kommt stattdessen das Bündnis. Bis Monat 22 wartet sie, falls noch ein Brief aussteht. Kostet deine Antwort danach einen Verein den Marktplatz, gibt es Entwarnung |
 | 23 | War keiner groß genug, schläft das Paar ein |
-| ab 27 | Ruhe bis zur Wahl |
+| ab 27 | Ruhe bis zur Wahl. Eine angekündigte Akte, die bis dahin auf eine andere warten musste, fällt aus |
 
 **Größe:** von −30 bis 100. Unter 25 ist er ein Stammtisch, unter 45 ein voller Saal, unter 60 eine Halle, ab 60 füllt er einen Marktplatz. Der erste beginnt bei 20, der Gegner bei 30.
 

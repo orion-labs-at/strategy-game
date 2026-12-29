@@ -294,6 +294,15 @@ describe('Brief, Höhepunkt und Bündnis', () => {
     p = land(3); [s] = p.staaten; paar(70, 70); stelle(R.hoehepunkt.warten - 1); expect(vonVereinen(lauf(R.verfall))).toEqual(['spirale']);
   });
 
+  it('Liegt eine andere Akte zu lange auf dem Tisch, kommt die angekündigte nicht mehr. Vor der Wahl bleibt Ruhe.', () => {
+    const bis = (monat_: number): void => { p = land(3); [s] = p.staaten; paar(70, 40); s.ereignisAb = 99; s.ereignis = { art: 'brotpreis', bezirk: 1, ort: 'Essen', weil: [], bis: monat_ }; s.naht = { art: 'wanderung', bezirk: 1, ort: 'Köln', weil: [], ab: R.verfall }; stelle(R.verfall - 1); };
+    const weiter = (m: number): void => { stelle(m); vereinMonat(p, s); ereignisMonat(p, s); };
+    bis(R.verfall); weiter(R.verfall); expect(s.ereignis?.art).toBe('wanderung');
+    bis(R.ruhe); weiter(R.verfall); expect(s.naht?.art).toBe('wanderung'); weiter(R.ruhe); expect(s.ereignis).toBeNull(); expect(s.naht?.art).not.toBe('wanderung');
+    expect(p.meldungen.some(m => m.text === `Entwarnung: „${ereigniswerte('wanderung').titel}“ bleibt dir erspart. Dafür ist es inzwischen zu spät.`)).toBe(true);
+    weiter(R.ruhe + 1); expect(kreise().map(v => v.ende)).toEqual(['schlaeft', 'schlaeft']);
+  });
+
   it('Ist der Verein fertig, bevor du seinen Brief beantwortest, verspricht der Brief nichts mehr über ihn', () => {
     s.vereine = [verein('kreisdenker', 45, { brief: 20, ende: 'schlaeft' })]; s.brief = { art: briefVon('kreisdenker'), bezirk: 1, nr: 20, bis: 23 };
     const b = leserbrief(p)!;

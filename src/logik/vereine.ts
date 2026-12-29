@@ -51,6 +51,9 @@ export function fahrplan(p: Partie, s: Staat): { jetzt: number; mal: number } {
   return { jetzt: (m - beginn) * mal, mal };
 }
 
+/** Vor der Wahl ist Ruhe, auch wenn eine angekündigte Akte so lange warten musste, weil noch eine andere auf dem Tisch lag. */
+export const zuSpaet = (p: Partie, s: Staat): boolean => fahrplan(p, s).jetzt >= R.ruhe;
+
 /* ---------- Wachsen ---------- */
 
 /** Wie viel Zulauf die Lage gerade bringt. `grund` nennt, was davon zu spüren ist, das Stärkste zuerst. */
@@ -125,7 +128,7 @@ export function platzFrei(p: Partie, s: Staat): boolean {
 
 /** Der Brief, der auf dem nächsten freien Platz kommt, statt eines gewöhnlichen. Jeder Verein schreibt einmal. */
 export function vereinsbrief(p: Partie, s: Staat): Briefart | null {
-  if (!hier(p, s) || unterwegs(s) || fahrplan(p, s).jetzt >= R.ruhe || !darfScherzen(p, s)) return null;
+  if (!hier(p, s) || unterwegs(s) || zuSpaet(p, s) || !darfScherzen(p, s)) return null;
   const v = laufende(s).find(x => x.brief === undefined && monat(p) > x.seit);
   if (!v) return null;
   v.brief = monat(p);
