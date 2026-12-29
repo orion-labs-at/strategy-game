@@ -1,12 +1,12 @@
 # Politik: Macht, Volk, Presse und Diplomatie
 
-Alle Werte sind ungetestete Startwerte. Büro, Minister, Ämter und Haushalt stehen in `STAAT.md`.
+Alle Werte sind ungetestete Startwerte. Büro, Minister, Delegieren, Ämter und Haushalt stehen in `STAAT.md`.
 
 Parteien, Politiker und Medien sind erfunden. Diktatur, Wahlbetrug und Unterdrückung sind Entscheidungen im Spiel, die immer Folgen haben. Belohnt werden sie nie auf Dauer.
 
 ## 1. Zwei Wege zur Macht
 
-Beim Start wählst du, wie du an die Macht gekommen bist. Das geht in jedem Land.
+Beim Start wählst du, wie du an die Macht gekommen bist. Das geht in jedem Land, nur die Partie Westdeutschland 1950 (V1) beginnt immer als Demokratie.
 
 | | Demokratie | Diktatur |
 |---|---|---|
@@ -42,27 +42,97 @@ Ohne Wahl trägt dich der **Rückhalt** deiner drei Stützen, je 0 bis 100:
 
 - **Zuwendung:** 40 Geld heben eine Stütze um 8 Punkte, je Stütze höchstens alle 6 Monate. Jede Wiederholung wirkt schwächer, wenn die Ursache bleibt
 - Der Geheimdienst ist keine eigene Stütze. Er wacht über die drei, und sein Chef kann selbst zur Gefahr werden (`STAAT.md`, Abschnitt 5)
-- **Umsturz** droht in beiden Staatsformen: Liegt die Zustimmung 5 Monate lang unter 22, stürmt das Volk den Regierungssitz
+- **Umsturz** droht in beiden Staatsformen: Liegt die Zustimmung 5 Monate lang unter 22, stürmt das Volk den Regierungssitz. Ab Etappe 6 wird daraus die letzte Stufe der Proteste (Abschnitt 5)
 
-### Abgewählt oder gestürzt
+Wer abgewählt oder gestürzt wird, verliert ein Amt, nicht die Partie. Wie es weitergeht, steht in Abschnitt 9.
 
-Die Partie endet nicht. Du bekommst ein **Urteil der Geschichte** über deine Amtszeit, zum Beispiel Reformer, Baumeister, Tyrann oder Kriegstreiber, mit Begründung. Danach spielst du mit einem Nachfolger weiter. Land, Schulden und Verträge bleiben, die Zustimmung beginnt bei 50. Ab Etappe 6 hängt sie davon ab, wie gut er vorbereitet ist.
+### Vier Stufen der Staatsform (Etappe 6)
 
-### Nachfolger aufbauen (Etappe 6)
+Nach dem Start gibt es keinen Knopf „Diktator werden“. Die Staatsform ergibt sich aus fünf Säulen. Jede zählt 2, 1 oder 0 Punkte:
 
-- **Alter:** Ein Anführer beginnt mit 50 Jahren. Ab 65 kann er krank werden und sterben. Das kündigt sich mindestens 6 Monate vorher an. Zurücktreten kannst du jederzeit
-- **Aufbau:** Du förderst jemanden aus Partei oder Kabinett mit Posten, Auftritten und Erfolgen. Sein Ansehen wächst dadurch von 20 bis höchstens 100
-- **Übergabe:** Ein gut vorbereiteter Nachfolger beginnt mit 60 Zustimmung, ein unbekannter mit 40
-- **Demokratie:** Die Partei stellt ihn auf, die nächste Wahl bestätigt ihn oder nicht
-- **Diktatur:** Du bestimmst ihn selbst. Ab 60 Ansehen wird er ungeduldig, wenn seine Loyalität sinkt (`STAAT.md`, Abschnitt 5). Fehlt ein Nachfolger, streiten die Machtstützen, und der Rückhalt beginnt 15 Punkte tiefer
+| Säule | 2: frei | 1: eingeschränkt | 0: abgeschafft |
+|---|---|---|---|
+| Wahlen | frei und pünktlich | verschoben, behindert oder gefälscht | keine |
+| Parlament | beschließt Gesetze und Haushalt | kurze Fristen, kaum Rechte | Kulisse |
+| Presse | frei | unter Aufsicht | nur Staatsmedien |
+| Gerichte | unabhängig | von dir besetzt | folgen Anweisungen |
+| Parteien und Demonstrationen | erlaubt | nur mit Genehmigung | verboten |
 
-### Die Staatsform wechseln (Etappe 6)
+| | Demokratie | Gelenkte Demokratie | Autoritärer Staat | Diktatur |
+|---|---|---|---|---|
+| Punkte | 8 bis 10 | 5 bis 7 | 2 bis 4 | 0 oder 1 |
+| Gesetze | Parlament, 3 Monate | Parlament, 1 Monat | Dekret, sofort | Dekret, sofort |
+| Wahl | frei | unfair, + 5 Punkte für dich | nur zugelassene Parteien, + 15 Punkte für dich | keine |
+| Woran du hängst | Mehrheit und Wähler | Wähler und zahme Gerichte | Wähler und Machtstützen je zur Hälfte | Machtstützen und Angst |
+| Du verlierst die Macht durch | Abwahl, Misstrauensvotum, Umsturz | Abwahl, Umsturz | Putsch, Umsturz, selten Abwahl | Putsch, Umsturz |
+| Beziehungen zu Demokratien | unverändert | − 3 | − 7 | − 10 |
 
-Es gibt keinen Knopf „Diktator werden“. Die Staatsform ergibt sich aus deinen Gesetzen: Wer Presse, Wahlen und Parlament Schritt für Schritt beschneidet, landet erst in der gelenkten Demokratie und dann in der Diktatur.
+- Als Demokrat beginnst du mit 10 Punkten, als eingesetzter Machthaber mit 0
+- Ohne Wahlen ist es höchstens ein autoritärer Staat, egal was sonst erlaubt ist
+- Gesetze an den Säulen sind Verfassungsänderungen und brauchen 67 Stimmen. Notstand, Wahlbetrug und Volksabstimmung sind Abkürzungen mit eigenem Preis
+- Vor jeder Entscheidung steht, ob sie eine Säule verändert und ob du damit eine Stufe wechselst. Niemand rutscht aus Versehen in die Diktatur
+- Abbauen wirkt sofort. Wieder aufbauen dauert 6 Monate je Punkt, denn man muss dir erst glauben
 
-Der Weg zurück führt über freie Wahlen und Pressefreiheit. Er bringt Ansehen, ist aber riskant, solange alte Taten nicht aufgearbeitet sind.
+Weitere Formen wie Monarchie mit Parlament, Militärjunta oder Einparteienstaat kommen später nur dazu, wenn sie sich spürbar anders spielen.
 
-## 2. Parlament
+### Übergänge haben Auslöser
+
+| Auslöser | Wann er möglich ist | Was daraus wird |
+|---|---|---|
+| Notstand | Krieg, Aufstand, Katastrophe oder Bankrott. In der Demokratie muss das Parlament zustimmen | 6 Monate lang gelten Dekrete. Aufheben bringt + 5 Zustimmung, jede Verlängerung kostet einen Säulenpunkt |
+| Putsch | Rückhalt oder Loyalität zu lange zu tief | Diktatur unter dem, der geputscht hat |
+| Revolution | letzte Stufe der Proteste (Abschnitt 5) | Die stärkste Bewegung entscheidet: freie Wahlen in 6 Monaten oder ein autoritärer Staat |
+| Wahlsieg einer radikalen Partei | Ihre wichtigste Wählergruppe lag 12 Monate lang unter 25 | Eine Partei wird radikal und will an zwei Säulen, als Partner ebenso wie als Sieger |
+| Druck von außen | Niederlage, Besatzung, Auflagen für Kredite, Sanktionen | je nach Geber freie Wahlen oder eine gefügige Regierung |
+
+Jeder Übergang ändert vier Dinge zugleich:
+
+- **Parlament:** wird neu gewählt, entmachtet oder aufgelöst
+- **Presse:** Blätter schließen oder tauchen wieder auf
+- **Bündnisse:** Partner prüfen 3 Monate lang, ob du noch zu ihnen passt
+- **Anerkennung:** Nach Putsch und Revolution entscheidet jeder Staat neu, ob er mit der Regierung verhandelt (`WELT.md`, Abschnitt 11)
+
+### Der Weg zurück
+
+Er ist offen, aber schwer. Freie Wahlen nach einer Diktatur können dich das Amt kosten.
+
+1. **Säulen wieder aufbauen,** Punkt für Punkt. Die Machtstützen verlieren dabei Einfluss und wehren sich: Rückhalt − 3 je Punkt
+2. **Freie Wahl ansetzen,** 12 Monate im Voraus. Das bringt + 10 Zustimmung und + 15 Ansehen, wenn sie wirklich stattfindet. Eine Absage kostet das Doppelte
+3. **Wahlbeobachter einladen:** Bestätigen sie die Wahl, öffnen sich Kredite und Bündnisse. Sie finden aber jede Spur von Betrug ab 10
+4. **Mit der Vergangenheit umgehen:** Was in den Geheimarchiven steht, betrifft auch dich
+
+| Geheimarchive | Sofort | Später |
+|---|---|---|
+| Öffnen | Alte Verbrechen und Verräter werden bekannt, belastete Minister müssen gehen | Untergrund − 20, das Vertrauen wächst |
+| Unter Verschluss halten | Ruhe | Jedes Jahr ein Gerücht, irgendwann ein Skandal |
+| Vernichten | Niemand kann dich anklagen | Die Lücke fällt auf: Ansehen − 10, Spur 20 |
+
+## 2. Gesetze, Parlament und Gerichte
+
+### Gesetze in fünf Bereichen
+
+Zum Start sind es rund 20. Acht davon sind gebaut (fett), die übrigen kommen mit den Etappen 6 und 7.
+
+| Bereich | Gesetze |
+|---|---|
+| Wirtschaft | **Steuern**, **Arbeitszeit**, **Bauernhilfe**, **Rauchauflagen**, Mindestlohn, Preisdeckel, Verstaatlichung |
+| Soziales | **Rente**, **Schulpflicht**, Gesundheitswesen, Wohnungsbau |
+| Rechte und Freiheiten | **Pressegesetz**, Demonstrationen und Parteien, Gerichte, Wahl und Amtszeit, Rechte des Parlaments, Gleichstellung |
+| Sicherheit | Polizeirechte, Überwachung, Notstand |
+| Militär | **Wehrdienst**, Rüstungsexport |
+
+**Neue Gesetze kommen mit der Zeit:**
+
+| Ab | Zum Beispiel | Warum gerade dann |
+|---|---|---|
+| 1960 | Mitbestimmung im Betrieb, Wahlalter | Wohlstand und eine junge Generation |
+| 1970 | Umweltschutz, Gleichberechtigung in Ehe und Beruf, Gesetze gegen Terror | Smog, Frauenbewegung, Anschläge |
+| 1980 | Private Sender, Asylrecht | Fernsehen über Grenzen, neue Fluchtwege |
+| 1990 | Datenschutz, Aufsicht über das Netz | Internet und Mobilfunk |
+
+Vor jeder Entscheidung siehst du die Folgen für Volksgruppen, Wirtschaft, Staatsform und Ausland, dazu wer dafür oder dagegen ist und warum. Ein Gesetz, das allen gefällt, gibt es nicht.
+
+### Fünf Parteien
 
 100 Sitze, fünf erfundene Parteien. Sie heißen in jedem Land gleich, damit du sie wiedererkennst. Die Sitze folgen dem Wahlergebnis, ihre Wähler kommen aus den Gruppen des Volkes.
 
@@ -104,7 +174,32 @@ Der Weg zurück führt über freie Wahlen und Pressefreiheit. Er bringt Ansehen,
 - **Untersuchungsausschuss:** arbeitet nach einem Skandal 6 Monate lang und findet mit der Zeit mehr heraus
 - **Parlament auflösen:** in der Demokratie einmal je Amtszeit für Neuwahlen, dauerhaft nur auf dem Weg zur Diktatur
 
-In der Diktatur bleibt das Parlament als Kulisse bestehen. Es stimmt immer zu und warnt dich deshalb nie.
+Im autoritären Staat und in der Diktatur bleibt das Parlament als Kulisse bestehen. Es stimmt immer zu und warnt dich deshalb nie.
+
+### Volksabstimmungen (Etappe 6)
+
+Bei großen Fragen kannst du das Volk direkt fragen: Verfassung, Staatsform, Beitritt zu einem Bündnis, Abtretung von Gebiet.
+
+- Vorbereitung 6 Monate, 60 Geld, höchstens eine in 24 Monaten. Wie ein Wahlkampf lässt sie sich beeinflussen
+- Das Ergebnis folgt der Stimmung der Gruppen und ihrer Haltung zur Frage. Über 50 % ersetzt es die Mehrheit im Parlament, auch die für Verfassungsänderungen
+- Verlierst du, kostet das 8 Zustimmung, und die Frage ruht 5 Jahre. Ignorierst du das Ergebnis, zählt das als gebrochenes Versprechen
+- In der Diktatur gewinnst du immer. Deshalb glaubt es niemand, und es zählt als Wahlbetrug
+
+Abstimmungen über einen neuen Staat folgen `WELT.md`, Abschnitt 11.
+
+### Gerichte (Etappe 6)
+
+| Gerichte | Im Alltag | Vor Gericht |
+|---|---|---|
+| unabhängig | können Gesetze und Verhaftungen aufheben, auch deine | Urteile überzeugen Volk und Ausland. Ohne Beweise verlierst du |
+| von dir besetzt | kippen selten etwas | jeder zweite glaubt dem Urteil |
+| gehorsam | kippen nie etwas | Du gewinnst immer. Jeder politische Prozess kostet 3 Ansehen und bringt dem Untergrund 2 |
+
+- **Politische Gefangene** entstehen durch Verhaftungen, Parteiverbote und Geheimpolizei. Das dämpft Proteste 12 Monate lang, danach wächst der Untergrund jeden Monat um 1. Das Ausland fragt nach ihnen, und als Tauschware zählen sie auch
+- **Begnadigung** eines Einzelnen: + 3 bei einer Gruppe, − 2 bei einer anderen, je nach Fall
+- **Amnestie** für alle: Untergrund − 15, Bürgerbewegung + 5. Einige Anführer machen danach offen weiter, die Machtstützen halten es für Schwäche
+- **Kriegsverbrecherprozesse:** Eigene Täter anzuklagen senkt das Urteil der Welt (`MILITAER.md`, Abschnitt 5), kostet aber Moral und Rückhalt beim Militär
+- **Weltgericht (Etappe 10):** Es kann auch dich anklagen, sobald das Urteil dreier Staaten über dich bei 80 liegt. Es ist so stark wie die Staaten, die es durchsetzen: Reisen zu Gipfeln wird riskant, und nach einem Sturz drohen Auslieferung und Prozess
 
 ## 3. Das Volk
 
@@ -112,7 +207,9 @@ Man kann nie alle zufriedenstellen. Du musst wählen, auf wen du baust.
 
 ### Gruppen
 
-Zurzeit kennt das Spiel vier Gruppen. Mit Etappe 6 teilen sie sich in acht, ohne dass sich die Gewichte verschieben:
+Westdeutschland 1950 (V1) kommt mit drei Gruppen aus: Arbeiter 55 %, Bauern 25 %, Unternehmer 20 %. Die Ordnungsliga folgt dort den Bauern, der Bürgerkreis der Zustimmung im ganzen Land.
+
+Der Europa-Testlauf hat vier Gruppen. Mit Etappe 6 gelten überall acht. Die vier teilen sich dann, ohne dass sich die Gewichte verschieben:
 
 | Vier Gruppen | Acht Gruppen | Anteil | Wünscht sich | Fürchtet | Wählt vor allem |
 |---|---|---|---|---|---|
@@ -125,9 +222,9 @@ Zurzeit kennt das Spiel vier Gruppen. Mit Etappe 6 teilen sie sich in acht, ohne
 | Bürgerbewegung (20 %) | Studenten | 8 % | Freiheit, Bildung, Frieden | Zensur, Wehrpflicht | Bürgerkreis, Bund der Arbeit |
 | | Minderheiten | 12 % | Gleichstellung, eigene Sprache | Unterdrückung, Vertreibung | Bürgerkreis |
 
-Die Anteile sind ein Mittelwert und unterscheiden sich je Land und Region: Polen hat mehr Bauern und Gläubige, Großbritannien mehr Arbeiter und Beamte. Jeder zählt zu der Gruppe, die seine Haltung am stärksten prägt.
+Die Anteile sind ein Mittelwert und unterscheiden sich je Land und Region: Polen hat mehr Bauern und Gläubige, Großbritannien mehr Arbeiter und Beamte. Jeder zählt zu der Gruppe, die seine Haltung am stärksten prägt. Wo von Patrioten oder der Bürgerbewegung die Rede ist, sind ab Etappe 6 ihre beiden Teilgruppen zusammen gemeint.
 
-### Stimmung je Region (Etappe 6)
+### Stimmung je Region (V1 in Westdeutschland, überall ab Etappe 6)
 
 Jede Region hat eine eigene Stimmung aus ihren Gruppen und dem, was vor Ort geschieht: Arbeit, Versorgung, Ämter, Krieg in der Nähe. Die Karte zeigt sie als Farbe und mit einem Zeichen.
 
@@ -140,6 +237,19 @@ Jede Region hat eine eigene Stimmung aus ihren Gruppen und dem, was vor Ort gesc
 | unter 27 und eigene Kultur | gerissene Kette | will sich abspalten (`WELT.md`, Abschnitt 11) |
 
 Zu jedem Wert siehst du die Gründe mit Zahlen.
+
+### Veteranen
+
+Nach einem Krieg entsteht ab Etappe 6 eine neunte Gruppe. Sie ist so groß wie die Zahl der Heimkehrer, höchstens 10 % des Volkes, und schrumpft über 20 Jahre. Die anderen Gruppen geben ihren Anteil im selben Verhältnis ab. Veteranen wollen Arbeit, Rente und Anerkennung. Zufriedene stützen dich in jeder Krise, vergessene folgen einem unzufriedenen General oder gehen in den Untergrund. Freigelassene Gefangene erzählen zu Hause, wie sie behandelt wurden.
+
+### Briefe aus dem Volk (Etappe 6)
+
+Höchstens alle 3 Monate liegt ein Brief auf deinem Schreibtisch. Drei erfundene Menschen schreiben immer wieder, zum Beispiel eine Arbeiterin, ein Händler und ein Soldat.
+
+- Ihr Alltag folgt den echten Zahlen: Lohn, Preise, Wohnung, Front. Ein Brief verrät oft früher als jede Statistik, was schiefläuft
+- Du kannst antworten, helfen oder schweigen. Hilfe für einen Einzelnen kostet wenig, die Presse macht daraus schnell eine Erwartung an alle
+- Unter Zensur sind Stellen geschwärzt. Dann fehlt auch dir die Warnung
+- Die Schreiber altern mit der Partie, später schreiben ihre Kinder
 
 ## 4. Wahlen
 
@@ -155,7 +265,7 @@ Er beginnt 6 Monate vor der Wahl. Zwei Auftritte im Monat sind möglich:
 | Wahlgeschenk | 60 Geld | + 6 bei einer Gruppe, jedes weitere wirkt halb |
 | Angriff auf den Gegner | 20 Geld | − 4 beim Gegner, ohne Beleg − 6 bei dir |
 
-Ein Versprechen hat eine Frist von 10 Monaten. Gebrochene merkt sich das Volk, und die Presse druckt sie im nächsten Wahlkampf noch einmal.
+Welcher Ton in einer Rede passt, steht in Abschnitt 11. Ein Versprechen hat eine Frist von 10 Monaten. Gebrochene merkt sich das Volk, und die Presse druckt sie im nächsten Wahlkampf noch einmal.
 
 Du bleibst im Amt, wenn du am Wahltag mindestens 50 % erreichst, allein oder mit Partnern.
 
@@ -169,36 +279,68 @@ Betrug ist möglich und hinterlässt Spuren:
 | Stimmen fälschen | + 1 bis + 10 Punkte | 6 je Punkt |
 | Eine Partei verbieten | ihre Sitze werden frei | offen sichtbar |
 
-Freie Presse findet Spuren ab 20, gelenkte ab 50. Fliegt es auf: Zustimmung − 15, sofort Demonstrationen, Ansehen − 15, Sanktionen möglich. Verbotene Parteien arbeiten im Untergrund weiter. Jeder Betrug rückt dein Land näher an die Diktatur.
+Freie Presse findet Spuren ab 20, gelenkte ab 50. Fliegt es auf: Zustimmung − 15, sofort Demonstrationen, Ansehen − 15, Sanktionen möglich. Verbotene Parteien arbeiten im Untergrund weiter. Jeder Betrug senkt die Säule Wahlen auf 1 (Abschnitt 1) und rückt dein Land näher an die Diktatur.
 
 ## 5. Protest und Unterdrückung (Etappe 6)
 
 ### Proteste in Stufen
 
-| Stufe | Auslöser in Region oder Gruppe | Wirkung |
-|---|---|---|
-| Unmut | unter 45 | Leserbriefe, Gerüchte |
-| Demonstration | unter 38, 2 Monate lang | andere Gruppen werden angesteckt, die Presse berichtet |
-| Streik | unter 27, 3 Monate lang | Betriebe arbeiten halb so schnell |
-| Aufstand | unter 22, 5 Monate lang | Region zahlt nichts, Ämter fallen aus |
-| Revolution | Aufstand in der Hauptstadt oder in drei Regionen | Regierung stürzt, wenn das Militär nicht zu dir steht |
+| Stufe | Auslöser in Region oder Gruppe | Auf der Karte | Wirkung |
+|---|---|---|---|
+| Unmut | unter 45 | kleine Gruppen auf Plätzen | Leserbriefe, Gerüchte |
+| Demonstration | unter 38, 2 Monate lang | Züge mit Transparenten | andere Gruppen werden angesteckt, die Presse berichtet |
+| Streik | unter 27, 3 Monate lang | Streikposten, stille Schornsteine | Betriebe arbeiten halb so schnell. In drei Regionen zugleich wird daraus ein Generalstreik im ganzen Land |
+| Aufstand | unter 22, 5 Monate lang | Barrikaden, Rauch | Region zahlt nichts, Ämter fallen aus |
+| Revolution | Aufstand in der Hauptstadt oder in drei Regionen | Marsch auf den Regierungssitz | Regierung stürzt, wenn das Militär nicht zu dir steht |
 
 Jede Stufe kündigt sich mindestens einen Monat vorher an. Eine Stufe überspringen Proteste nur nach Gewalt gegen Demonstranten.
 
-| Reaktion | Sofort | Später |
+**Funken:** Ein einzelnes Ereignis kann alles entzünden, zum Beispiel ein Preissprung, Wahlbetrug oder ein Toter bei einer Demonstration. Ein Funke erspart der nächsten Stufe die Wartezeit, mehr nicht. Liegt die Stimmung über 45, verpufft er. Aus dem Nichts entsteht nie ein Aufstand.
+
+**Ansteckung:** Ein Streik oder Aufstand senkt die Stimmung in jeder Nachbarregion um 2 im Monat, jenseits der Grenze um 1. Wer Nachbarländer in Aufruhr hat, sollte zu Hause vorsorgen.
+
+**Einmischung (Etappe 8):** Fremde Geheimdienste können Proteste bezahlen und anheizen, du kannst das bei anderen auch (Abschnitt 8). Es verkürzt nur, was ohnehin gärt. Kommt es heraus, verlieren die Protestierenden bei den Patrioten, und der Anstifter steht vor der Welt da.
+
+### Wer den Protest führt
+
+Ab der Demonstration hat jede Bewegung eine Anführerfigur mit Namen, einem Ziel und einem Ruf von 0 bis 100.
+
+| Umgang | Wirkung | Risiko |
 |---|---|---|
-| Nachgeben | eine Stufe zurück | andere Gruppen fordern auch etwas |
-| Verhandeln | Protest ruht 2 Monate | gelingt nur mit einem echten Angebot |
-| Niederschlagen | Protest endet | Stimmung − 10 in der Region, Urteil der Welt + 10, Untergrund + 15. Tote sind ein Skandal |
+| Verhandeln | gelingt nur mit einem Angebot, das zu ihrem Ziel passt | Die eigenen Leute halten dich für schwach |
+| Einbinden, zum Beispiel mit einem Amt | nimmt der Bewegung den Kopf | Ihr Lager will mehr |
+| Bestechen | Bewegung zerfällt, wenn der Ruf unter 50 liegt | fliegt es auf, wächst sie um eine Stufe |
+| Verhaften | Protest ruht 3 Monate | ab 60 Ruf ein Funke, dazu ein politischer Gefangener |
+| Ausweisen | weg aus dem Land | spricht im Auslandssender weiter und bekommt Asyl |
+
+Stirbt eine Anführerfigur, wird sie zum Märtyrer: Die Bewegung wächst sofort um eine Stufe, und der Name bleibt über Jahre.
+
+### Antwort in sechs Stufen
+
+Du kannst nachgeben, verhandeln oder niederschlagen, und dazwischen liegt viel:
+
+| Antwort | Sofort | Später |
+|---|---|---|
+| 1. Zuhören und verhandeln | Protest ruht 2 Monate | Ohne echtes Angebot geht es danach weiter |
+| 2. Zugeständnisse | eine Stufe zurück | andere Gruppen fordern auch etwas |
+| 3. Polizei | Demonstrationen lösen sich auf, Streiks bleiben | Stimmung − 3 in der Region, Verletzte können ein Funke sein |
+| 4. Ausgangssperre | keine Stufe steigt, höchstens 2 Monate lang | Betriebe − 20 %, Stimmung − 2 im Monat |
+| 5. Notstand | Streiks sind verboten, Dekrete gelten | verändert die Staatsform (Abschnitt 1), Ansehen − 5 |
+| 6. Militär | Protest endet | Stimmung − 10 in der Region, Urteil der Welt + 10, Untergrund + 15. Tote sind ein Skandal |
+
+- Gewalt beruhigt kurz und eskaliert oft. Früh und klein zu antworten ist fast immer billiger
+- **Viele Soldaten wollen nicht auf das eigene Volk schießen.** Liegt die Moral der Truppe unter 40 oder die Loyalität ihres Generals unter 35, verweigern sie den Befehl. Trifft beides zu, laufen sie über: Der Protest steigt eine Stufe, und die Stütze Militär verliert 15 Rückhalt
+- Dein Innenminister kann das übernehmen. Richtlinien wie „nur mit Polizei“ stehen in `STAAT.md`, Abschnitt 6
 
 ### Geheimpolizei
 
-Es gibt sie nur in der Diktatur. Wer sie in der Demokratie heimlich aufbaut, riskiert einen Skandal. Sie erzeugt **Angst** (0 bis 100):
+Es gibt sie erst im autoritären Staat und in der Diktatur. Wer sie vorher heimlich aufbaut, riskiert einen Skandal. Sie erzeugt **Angst** (0 bis 100):
 
 - Je 10 Angst liegen alle Schwellen in der Protesttabelle 2 Punkte tiefer. Nach außen wird es ruhiger
 - Die Stimmung selbst steigt dadurch nie. Du siehst nur noch geschönte Zahlen, die wahren kennt ein guter Geheimdienst
-- Ab 30 Angst wächst der **Untergrund** jeden Monat um 1, ab 60 um 3. Er druckt Flugblätter, hilft Rebellen und bekommt Geld aus dem Ausland (`WELT.md`, Abschnitt 12)
-- Ab 50 Angst wandern Fachkräfte ab, und Demokratien kühlen die Beziehungen ab
+- Ab 30 Angst wächst der **Untergrund** (0 bis 100) jeden Monat um 1, ab 60 um 3. Er druckt Flugblätter, hilft Rebellen und bekommt Geld aus dem Ausland (`WELT.md`, Abschnitt 12)
+- Ab 50 Angst wandern Fachkräfte ab, solange die Grenze offen ist (Abschnitt 10), und Demokratien kühlen die Beziehungen ab
+- Bekannte Gegner fliehen und bekommen Asyl. Von dort erreichen sie mehr Menschen als vorher
 - Sinkt die Angst, brechen gestaute Proteste auf. Langsam lockern ist sicherer als plötzlich
 
 Gewalt gegen das eigene Volk kauft Zeit, nie Zustimmung.
@@ -251,6 +393,8 @@ Journalisten sind Figuren mit Namen, Haltung und Gedächtnis.
 | ab 1960 | Fernsehen | bis 85 % |
 | ab 1990 | Internet | bis 95 %, aber auch jeder andere kann senden |
 
+Ab den 2000er Jahren kommen soziale Medien dazu: Falschmeldungen, eigene wie fremde, laufen dann schneller als jede Richtigstellung.
+
 Eine Kampagne kostet 50 Geld und hebt die Stimmung einer Gruppe um 6. Jede weitere innerhalb von 12 Monaten wirkt 40 % schwächer. Ab der vierten im Jahr kippt es: Das Volk wird misstrauisch, das Vertrauen in alle Sender sinkt um 5. Propaganda gegen das, was jeder sieht, wirkt von Anfang an umgekehrt.
 
 ### Skandale
@@ -274,6 +418,10 @@ Verhandelt wird am Tisch, mit einem oder mehreren Staatschefs. Die Vorbereitung 
 Waren, Geld, Kredite, Verträge, Stützpunkte, Handelsrechte, Anerkennung, Stimmen im Weltrat, Gebiet, Gefangene, Technik, Geheimnisse und Durchfahrt. Zum Beispiel Öl gegen Waffen, Kredite gegen Stützpunkte, Anerkennung gegen Handelsrechte oder Gefangene gegen Gebiet.
 
 Bots bewerten jedes Paket nach Nutzen, Vertrauen und Abhängigkeit. Viele kleine schlechte Deals können sie nicht ausnehmen.
+
+- **Gebiet** lässt sich auch kaufen, tauschen oder auf Zeit pachten. Die Menschen dort haben eine Meinung dazu: Unter 40 Zustimmung vor Ort entsteht Widerstand
+- **Schiedsgericht:** Einen Grenzstreit können beide Seiten vor den Weltrat bringen statt vor die Armee. Nach 6 Monaten fällt ein Spruch. Wer sich daran hält, gewinnt 5 Vertrauen bei allen, wer ihn missachtet, verliert 15
+- **Asyl und Auslieferung (8):** Geflohene Gegner, gestürzte Anführer und Exilregierungen sind Druckmittel. Wer sie aufnimmt, verärgert ihre Heimat um 10. Wer sie ausliefert, verliert bei allen, die ebenfalls Schutz suchen könnten
 
 ### Vertrauen und Gedächtnis
 
@@ -312,6 +460,8 @@ Jeder Agent hat **Tarnung** und **Können** (je 1 bis 5). Ausbildung und Kosten 
 | Belastendes Material suchen | 6 Monate | Grundlage für Erpressung | Beziehung − 15 |
 | Politiker bestechen | 6 Monate | Stimme oder Vertrag | Skandal in beiden Ländern |
 | Wissenschaftler abwerben, Überläufer holen | 8 Monate | Forschung kürzer, Pläne | Beziehung − 12 |
+| Technik stehlen | 8 Monate | Pläne, die Forschung 25 % kürzer machen | Beziehung − 12, Handelspartner werden vorsichtig |
+| Proteste befeuern | 6 Monate | Unruhen wachsen dort einen Monat schneller | Beziehung − 20, die Regierung wirkt als Opfer |
 | Sabotieren | 8 Monate | ein Werk oder Projekt steht 6 Monate | Kriegsgrund für den Gegner |
 | Wahl beeinflussen | 10 Monate | bis 5 Punkte für eine Partei | Sanktionen, die Partei verliert |
 | Putsch unterstützen | 12 Monate | Rückhalt der fremden Regierung − 10 | Kriegsgrund, Urteil + 25 |
@@ -321,7 +471,7 @@ Jeder Agent hat **Tarnung** und **Können** (je 1 bis 5). Ausbildung und Kosten 
 Fremde Agenten sind auch in deinem Land. Hast du einen entdeckt, wählst du:
 
 - **Ausweisen:** sauber, die Spannung steigt
-- **Festnehmen:** Aussagen oder ein Austausch
+- **Festnehmen:** Aussagen oder ein Austausch. Getauscht wird Agent gegen Agent, oft an einer Brücke zwischen den Blöcken. Beide Seiten holen Leute zurück, die Spannung sinkt um 3
 - **Umdrehen:** Er arbeitet für dich und meldet nach Hause, was du willst. Die Gegenseite kann das merken und dich täuschen
 - **Beobachten:** führt zu seinem Netz, bis dahin spioniert er weiter
 
@@ -334,7 +484,208 @@ Fremde Agenten sind auch in deinem Land. Hast du einen entdeckt, wählst du:
 | 1970er und 1980er | Satelliten, Abhören |
 | ab 1990 | Netze abhören, Cyberangriffe |
 
-## 9. Wie alles zusammenspielt
+## 9. Nach dem Amt
+
+Kein Sturz beendet die Partie. Abwahl, Putsch, Umsturz, ein verlorener Krieg, Rücktritt oder Tod beenden nur eine Amtszeit.
+
+### Urteil der Geschichte
+
+Am Ende jeder Amtszeit steht ein Urteil, zum Beispiel Reformer, Baumeister, Befreier, Tyrann oder Kriegstreiber, mit Begründung und Eintrag im Geschichtsbuch. Kehrt jemand zurück, wird das Urteil fortgeschrieben.
+
+### Zwei Wege weiterzuspielen
+
+| | Mit dem Land weiter | Mit der Person weiter |
+|---|---|---|
+| Du spielst | den Nachfolger | den Anführer, der sein Amt verloren hat |
+| Du behältst | Land, Schulden, Verträge | Anhänger, Privatvermögen, Freunde und Feinde |
+| Dein Land | regierst du | regiert ein Bot nach denselben Regeln |
+| Möglich nach | jedem Ende einer Amtszeit | Abwahl, Putsch, Umsturz oder einer Niederlage, nach der der Sieger eine andere Regierung einsetzt |
+| Ab Etappe | 3 | 6 in der Opposition, 8 in Untergrund und Exil |
+
+Du wählst direkt nach dem Urteil. Wer das Land behält, spielt wie bisher weiter. Wer der Person folgt, fängt klein an.
+
+### Mit dem Land weiter: Nachfolger
+
+Die Zustimmung beginnt bei 50. Ab Etappe 6 kannst du jemanden aufbauen, und davon hängt der Start ab:
+
+- **Aufbau:** Du förderst jemanden aus Partei, Kabinett oder Familie mit Posten, Auftritten und Erfolgen. Sein Ansehen wächst dadurch von 20 bis höchstens 100
+- **Übergabe:** Ein gut vorbereiteter Nachfolger beginnt mit 60 Zustimmung, ein unbekannter mit 40
+- **Demokratie:** Die Partei stellt ihn auf, die nächste Wahl bestätigt ihn oder nicht
+- **Diktatur:** Du bestimmst ihn selbst. Ab 60 Ansehen wird er ungeduldig, wenn seine Loyalität sinkt (`STAAT.md`, Abschnitt 5). Fehlt ein Nachfolger, streiten die Machtstützen, und der Rückhalt beginnt 15 Punkte tiefer
+
+### Mit der Person weiter: vier Lagen
+
+| Lage | Wann | Vorteil | Gefahr |
+|---|---|---|---|
+| Opposition (6) | nach einer Abwahl, solange Parteien erlaubt sind | Sitze, Presse und Auftritte sind legal | Die Regierung kann gut sein. Dann wird die Rückkehr schwer. Nach der nächsten Wahl entscheidest du neu, ob du weitermachst |
+| Exil (8) | Ein Staat nimmt dich auf, weil er dich mag oder die neue Regierung nicht | sicher, Geldgeber in Reichweite | Weit weg vom Volk: Anhänger wachsen halb so schnell. Das Gastland kann dich ausliefern |
+| Untergetaucht (8) | Mindestens eine Region steht noch zu dir (Stimmung für dich ab 50) | nah an den Menschen, volles Wachstum | Razzien, Verrat, Kopfgeld |
+| Gefängnis (8) | wenn die Flucht misslingt | macht dich bekannt: Anhänger + 1 im Monat | Du kannst nur Botschaften hinausschmuggeln |
+
+- Im Gefängnis kommt alle 3 Monate eine Gelegenheit: Ausbruch mit Helfern, Austausch, Amnestie oder ein Angebot der Regierung. Nach höchstens 12 Monaten bist du frei, im Exil oder begnadigt. Zuschauen soll niemand
+- Ein Sturz kündigt sich an. Wer vorher ein Konto im Ausland, einen Fluchtweg und Freunde hat, landet weicher (Abschnitt 11)
+
+### Eine Bewegung aufbauen (Etappe 8)
+
+Am Anfang stehen wenige Treue, kaum Geld und kein Gebiet. Die Art der Bewegung bestimmt die Mittel:
+
+| Bewegung | Mittel | Stark, wo | Kehrt am ehesten zurück durch |
+|---|---|---|---|
+| Protestbewegung | Demonstrationen, Aufrufe, Presse | Studenten, Gläubige und Bürger unzufrieden sind | freie Wahlen, Verhandlung |
+| Untergrundpartei | Flugblätter, Netze in Betrieben, Streiks | viele Arbeiter leben | Volksaufstand, Wahlen |
+| Exilregierung | Diplomatie, Anerkennung, Auslandssender | du Ansehen und Fürsprecher hast | Verhandlung, Druck von außen |
+| Rebellengruppe | Sabotage, Überfälle auf Posten, Guerillakrieg | Gebirge, Wald und offene Grenzen liegen | Bürgerkrieg, Putsch mit Teilen der Armee |
+
+Vier Werte zählen: **Anhänger** je Region (0 bis 100), **Geld**, **Deckung** (0 bis 100) und bei Rebellen **Waffen**.
+
+| Was geschieht | Anhänger |
+|---|---|
+| Je 10 Punkte, die die Stimmung einer Region unter 45 liegt | + 1 im Monat |
+| Aktion gelungen, über die alle reden | + 3 |
+| Ein Märtyrer | + 5 |
+| Die Regierung macht es gut (Stimmung ab 55) | − 1 im Monat |
+| Razzia | − 5, Deckung − 10 |
+| Verrat in den eigenen Reihen | − 10 |
+| Zivile Opfer durch dich | − 8, und das Urteil der Welt trifft auch dich |
+
+Je schlechter die neue Regierung regiert, desto schneller wächst du. Gewalt gegen Unbeteiligte schadet immer der eigenen Sache.
+
+| Geldquelle | Bringt | Preis |
+|---|---|---|
+| Spenden | 1 Geld im Monat je 10 Anhänger | keiner |
+| Schmuggel | 5 bis 15 im Monat | Deckung − 2 im Monat, schlechter Ruf |
+| Konzern | einmalig 50 bis 150 | Lizenz nach der Rückkehr |
+| Fremder Staat | 10 bis 40 im Monat, dazu Waffen, Berater oder ein Rückzugsraum | je Zusage eine Bedingung, zum Beispiel Stützpunkt, Ölrechte oder Bündnis. Wer sie später bricht, hat einen Feind, der alles weiß |
+
+| Stufe | Ab Anhängern | Neu möglich | Ab Etappe |
+|---|---|---|---|
+| Zelle | 0 | werben, Geld sammeln, Verstecke suchen | 8 |
+| Netz | 15 in einer Region | Streiks, Flugblätter, Sabotage, Überfälle | 8 |
+| Befreites Gebiet | 35 in einer Region mit Gebirge, Wald oder Grenze zu einem Förderer | eigene Verwaltung, Steuern, Ausbildung | 10, in Kolonien 5 (`MILITAER.md`, Abschnitt 13) |
+| Offener Bürgerkrieg | 50 in drei Regionen, oder eine Machtstütze läuft über | reguläre Verbände, Fronten, Anerkennung durch andere Staaten (`WELT.md`, Abschnitt 11) | 10 |
+
+**Der Gegenspieler schläft nicht.** Die neue Regierung jagt dich mit Geheimpolizei, Militär und Propaganda. Ein Kopfgeld verdoppelt das Risiko von Verrat. Wird sie schwach, bietet sie Amnestie oder Verhandlungen an, und nicht jedes Angebot ist ehrlich.
+
+### Zurück an der Macht
+
+| Weg | Braucht | Zustimmung am Anfang | Erbe |
+|---|---|---|---|
+| Wahlsieg | erlaubte Parteien und 50 % | wie das Wahlergebnis | sofort anerkannt, meist eine Koalition |
+| Verhandlung | 35 Anhänger und eine schwache Regierung | 50 | geteilte Macht, Amnestie für beide Seiten |
+| Volksaufstand | Revolution nach Abschnitt 5 | 60 | hohe Erwartungen, leere Kasse |
+| Putsch mit Teilen der Armee | Rückhalt des Militärs beim Gegner unter 30 und ein General auf deiner Seite | 45 | Diktatur, und der General will seinen Lohn |
+| Sieg im Bürgerkrieg (10) | Hauptstadt und die Mehrheit der Regionen | 50 | Trümmer, Gefangene, Flüchtlinge |
+
+- Danach regierst du wieder einen ganzen Staat, mit allen alten und neuen Feinden. Geldgeber erinnern dich an deine Zusagen
+- Über Amnestie, Prozesse und Archive entscheidest du selbst. Harte Rache legt den Grund für den nächsten Untergrund
+- Bleibt eine Bewegung 12 Monate lang unter 10 Anhängern, löst sie sich auf. Dann übernimmst du die laufende Regierung oder ein anderes Land. Ein Spielende gibt es auch hier nicht
+- **Bots können das auch:** Gestürzte Bot-Führer gründen Bewegungen und kehren zurück, wenn Ehrgeiz, Anhänger und Geld reichen. Höchstens eine je Land, sie zählt zu den Akteuren aus `WELT.md`, Abschnitt 12
+
+## 10. Grenzen und Flüchtlinge (Etappe 6)
+
+### Grenzanlagen
+
+Jeder Grenzabschnitt zu einem Nachbarn lässt sich in fünf Stufen ausbauen. Jede hält mehr auf, kostet mehr und wird vom eigenen Volk und der Welt schlechter beurteilt.
+
+| Stufe | Bau | Unterhalt im Monat | Hält auf | Handel über Land | Volk und Welt |
+|---|---|---|---|---|---|
+| Offene Grenze | keiner | keiner | 0 % | voll | Bürgerbewegung + 2, Patrioten − 1 |
+| Kontrollposten | 2 Monate, 30 Geld | 1 Geld | 25 % | − 5 % | neutral |
+| Zaun | 4 Monate, 60 Geld, 8 Stahl | 2 Geld | 50 % | − 15 % | Patrioten + 3, Bürgerbewegung − 3, Ansehen − 3 |
+| Mauer mit Wachtürmen | 10 Monate, 150 Geld, 40 Stein, 10 Stahl | 6 Geld | 80 % | − 35 % | alle Gruppen − 3, Ansehen − 10 |
+| Todesstreifen | 6 Monate, 150 Geld, 10 Stahl | 10 Geld | 95 % | − 60 % | alle Gruppen − 6, Ansehen − 20. Jeder Tote ist ein möglicher Funke und Urteil der Welt + 5 |
+
+- **Was sie aufhält:** Schmuggel (7), fremde Agenten (8), Waffen für Rebellen (8), Flüchtlinge und das eigene Volk. Scharfe Kontrollen bremsen immer auch den Handel
+- **Grenzpolizei:** Ab dem Kontrollposten gehört eine Einheit dazu. Bekommt der Topf Verwaltung zu wenig Geld oder ist der Schwarzmarkt größer als 30 %, wird sie bestechlich und hält nur halb so viel auf
+- **Lücken und Tunnel:** Schmuggler und Fluchthelfer finden Schwachstellen. Alle 12 Monate sinkt die Wirkung um 10 Punkte, bis Aufklärung und Reparatur sie schließen
+- **Wer gehen will:** Liegt die Stimmung einer Region unter 27 oder die Angst über 50, verlassen jeden Monat 0,5 % der Menschen das Land, zuerst Fachkräfte. Eine Mauer hält sie, aber nicht ihre Gründe: Die Schwellen für Proteste bleiben, und der Untergrund wächst um 1 im Monat
+- **Der Fall einer Mauer** ist ein Weltereignis. Öffnest du sie selbst, bringt das 15 Ansehen und alle Gruppen + 5. Reißt das Volk sie ein, ist es ein Funke für jedes Nachbarland mit schlechter Stimmung. In geteilten Ländern öffnet beides den Weg zur Einheit
+
+### Wenn Flüchtlinge kommen
+
+Wellen entstehen aus Krieg, Hunger, Verfolgung, Katastrophen oder Armut in der Nähe und ziehen sichtbar über die Karte zum nächsten sicheren Land. Zu Hause musst du antworten:
+
+| Antwort | Sofort | Später |
+|---|---|---|
+| Aufnehmen | Nahrung und Wohnraum nötig, Ansehen + 5, Patrioten − 5, Bürgerbewegung + 5 | Arbeitskräfte, wenn die Integration gelingt |
+| Lager | billig, niemand ist zufrieden | Nach 12 Monaten drohen Seuchen und Kriminalität |
+| Weiterleiten | kostet nichts | Beziehung zum nächsten Land − 5 |
+| Abweisen | Patrioten + 5, Bürgerbewegung − 6, Ansehen − 5 | Viele kommen heimlich |
+| Grenze schließen | hält so viele auf wie die Grenzanlage | Bilder von der Grenze gehen um die Welt |
+
+- **Integration** dauert 24 Monate und braucht Wohnraum, Arbeit und Schulen. Fehlt eines davon, dauert sie 12 Monate länger, und die Region verliert solange 2 Stimmung
+- **Druckmittel:** Staaten schicken Flüchtlinge gezielt weiter oder halten sie gegen Geld zurück. Das ist am Verhandlungstisch ein Posten wie jeder andere (Abschnitt 7)
+
+## 11. Der Anführer als Person (Etappe 6)
+
+Du spielst einen Menschen, kein Amt. Seine Schwächen gehören dazu.
+
+- **Alter und Gesundheit:** Ein Anführer beginnt mit 50 Jahren. Ab 65 kann er krank werden und sterben. Das kündigt sich mindestens 6 Monate vorher an. Eine Krankheit kannst du offen zugeben (Zustimmung − 3, der Nachfolger rückt in den Blick) oder verbergen (Spur + 5 im Monat). Zurücktreten geht jederzeit
+- **Familie:** Partner und bis zu drei Kinder. Sie bringen Sympathie, Skandale und mögliche Nachfolger ab 25 Jahren. In der Demokratie wirkt eine Erbfolge verdächtig (Ansehen des Nachfolgers − 15), in der Diktatur ärgert sie ehrgeizige Generäle
+- **Privatvermögen (8):** Du kannst Geld auf ein Konto im Ausland bringen. Es rettet dich nach einem Sturz (Abschnitt 9). Je 50 Geld entstehen 5 Spuren, und auffliegen ist teuer: Skandal, Zustimmung − 10
+- **Doppelgänger (8):** halbiert in autoritären Staaten die Gefahr eines Attentats. Kommt es heraus, glaubt dir bei keinem Auftritt mehr jemand
+
+### Reden
+
+Du wählst Ton und Botschaft. Es wirkt, was zur Lage passt:
+
+| Ton | Hilft | Schadet |
+|---|---|---|
+| kämpferisch | nach einem Angriff oder Verlust: Soldaten und Gläubige + 4 | im Frieden: Nachbarn werden misstrauisch, Studenten − 3 |
+| versöhnlich | nach Protest und Niederlage: Arbeiter, Studenten und Minderheiten + 4 | bei offener Bedrohung: Soldaten − 3 |
+| nüchtern | in einer Wirtschaftskrise: Unternehmer und Beamte + 4 | nach einer Katastrophe wirkt es kalt: alle − 1 |
+
+Eine Rede gegen den Augenschein wirkt umgekehrt. Wer vor leeren Speichern von Wohlstand spricht, verliert 4 bei allen Gruppen. Kosten und Sperrzeit gelten wie im Wahlkampf und im Parlament.
+
+### Personenkult und Zeichen des Staates
+
+| Mittel | Wirkung | Kehrseite |
+|---|---|---|
+| Porträts und Statuen | Angst + 2, Patrioten + 2 je Region | in Demokratien Spott: Bürgerbewegung − 4 |
+| Stadt nach dir benennen | Region + 4, solange du oben bist | der alte Name kehrt mit deinem Sturz zurück |
+| Flagge, Hymne, Feiertage ändern | formt, wer dazugehört: eine Gruppe + 5, eine andere − 5 | nur alle 10 Jahre glaubwürdig |
+
+Personenkult braucht mindestens einen autoritären Staat, sonst wirkt er lächerlich. Nach einem Sturz fällt er als Erstes, und jede Statue, die stürzt, hebt die neue Regierung um 1 Zustimmung.
+
+## 12. Ereignisse
+
+Ereignisse entstehen aus der Lage. Der Zufall wählt höchstens unter mehreren möglichen und bestimmt den Monat. Jedes hat eine Voraussetzung, Vorzeichen und mindestens zwei Auswege, deren Folgen vorher dastehen. Fest geschriebene Daten gibt es nicht. Naturkatastrophen und Großprojekte folgen `PLAN.md` und `WELT.md`.
+
+### Aus der Lage der Welt
+
+| Ereignis | Nur wenn | Vorzeichen | Auswege | Ab Etappe |
+|---|---|---|---|---|
+| Kraftwerksunglück | Werk alt, überlastet oder Unterhalt gespart | Ingenieure warnen | offen informieren, vertuschen, abschalten | 6 |
+| Flüchtlingswelle | Krieg, Hunger, Verfolgung oder eine Katastrophe nebenan | Posten melden erste Familien | siehe Abschnitt 10 | 6 |
+| Ölkrise | Kartell oder gesperrte Engstelle, Vorräte unter 6 Monaten | Preis steigt 3 Monate lang | sparen, teuer kaufen, verhandeln, auf Kohle umstellen | 7 |
+| Börsencrash | Kurse stiegen 24 Monate lang schneller als die Wirtschaft | die Wirtschaftszeitung warnt | Banken stützen, Börse schließen, laufen lassen | 7 |
+| Besetzte Botschaft, Geiselnahme | Beziehung unter − 40 oder ein aufgeflogener Einsatz | Demonstrationen vor dem Tor | verhandeln, Vermittler, befreien | 8 |
+| Anschlag einer Terrorgruppe, ab 1970 | Untergrund über 60 oder fremde Geldgeber | Hinweise des Geheimdienstes | ermitteln, Ursachen angehen, Sonderrechte beschließen | 8 |
+
+Terror ist im Spiel eine Bedrohung und eine Prüfung für den Rechtsstaat. Sonderrechte helfen schnell und kosten einen Säulenpunkt, wenn sie bleiben.
+
+### Aus dem Leben des Anführers (Etappe 6)
+
+| Ereignis | Nur wenn | Was du entscheidest |
+|---|---|---|
+| Attentat | Untergrund über 60, ein verratener Verbündeter oder ein Todfeind | Vorher: mehr Schutz oder Nähe zum Volk. Danach: Milde bringt Ansehen, Härte bringt Angst. Überlebst du, steigt die Zustimmung um 8 |
+| Krankheit | ab 65 oder nach langen Krisen | zugeben, verbergen, vertreten lassen |
+| Familienskandal | Spuren aus Privatvermögen, Affäre oder Posten für Verwandte | decken, fallen lassen, zugeben |
+| Tod eines Ministers | Alter, Unglück oder ein Feind im Amt | Wer rückt nach, und wer fühlt sich übergangen? |
+
+### Kulturelle Momente
+
+| Moment | Wird möglich durch | Bringt |
+|---|---|---|
+| Welterfolg eines Films | freie oder kluge Filmförderung, Fernsehnetz | Ansehen + 6, im Ausland beliebter |
+| Weltmeistertitel | Schulen, Vereine, gute Versorgung | alle Gruppen + 5 für 6 Monate |
+| Großer Wissenschaftspreis | Universitäten und offene Forschung | Ansehen + 8, Forschung 5 % schneller |
+
+Dahinter stehen erfundene **Persönlichkeiten** aus Sport, Kunst und Wissenschaft, höchstens drei zugleich je Land. Du kannst sie fördern, für dich werben lassen, ausbürgern oder einsperren. Sie haben eine eigene Meinung. Wer sich eingeengt fühlt, bleibt nach einer Reise im Ausland, und die ganze Welt sieht zu.
+
+Kleine Momente gibt es ab Etappe 6, der volle kulturelle Einfluss kommt mit Etappe 10.
+
+## 13. Wie alles zusammenspielt
 
 Ein Beispiel, das ohne festes Drehbuch entstehen kann. Du regierst Österreich als Demokrat:
 
@@ -343,11 +694,18 @@ Ein Beispiel, das ohne festes Drehbuch entstehen kann. Du regierst Österreich a
 3. Du leugnest. Die Enthüllung folgt, der Bürgerkreis verlässt die Koalition
 4. Ein Misstrauensvotum droht. Du kannst verhandeln, zurücktreten und neu wählen lassen oder den Notstand ausrufen
 5. Der Notstand rettet dein Amt, aber die Westmächte prüfen Sanktionen, und dein Innenminister bekommt Zweifel
+6. Ein Toter bei einer Demonstration wird zum Funken. Die Armee zögert, du verlierst das Amt und fliehst in die Schweiz
+7. Die neue Regierung regiert schlecht. Aus drei Vertrauten wird eine Bewegung, und vier Jahre später stehst du wieder zur Wahl
 
-## 10. Reihenfolge beim Bauen
+## 14. Reihenfolge beim Bauen
 
 - **Etappe 2:** Parteien, Abstimmungen, Koalition, Wahlen, einfache Schlagzeilen
-- **Etappe 3:** Startwahl Demokratie oder Diktatur, Dekrete, Machtstützen und Putschgefahr, Urteil der Geschichte und Nachfolger
+- **Etappe 3:** Startwahl Demokratie oder Diktatur, Dekrete, Machtstützen und Putschgefahr, Urteil der Geschichte und Nachfolger, Ereignisse mit Auswegen
+- **V1:** drei Gruppen, einfache Stimmung je Region, Titelseiten zu jeder größeren Entscheidung, Wahl nach 30 Monaten
 - **Etappe 5:** Gipfeltreffen, Deals aus allem, Vertrauen und Gedächtnis
-- **Etappe 6:** Wechsel der Staatsform, Nachfolger aufbauen, acht Gruppen, Stimmung je Region, Wahlkampf und Wahlbetrug, Proteste in Stufen, Geheimpolizei, Skandale, Zensur, Untergrund, Ausschuss, Gericht, Misstrauensvotum, Auslandssender
-- **Etappe 8:** Agenten, Erpressung, geheime Verträge und Gegenspionage. Neue Mittel folgen der Technik in Etappe 9 und 13
+- **Etappe 6:** vier Stufen der Staatsform mit Übergängen, neue Gesetze, Volksabstimmungen, Gerichte, Nachfolger aufbauen, acht Gruppen und Veteranen, Stimmung je Region, Briefe aus dem Volk, Wahlkampf und Wahlbetrug, Proteste mit Anführern und sechs Antworten, Geheimpolizei, Skandale, Zensur, Ausschuss, Misstrauensvotum, Auslandssender, Grenzanlagen und Flüchtlinge, der Anführer als Person, Opposition nach einer Abwahl
+- **Etappe 7:** Gesetze zur Wirtschaft, Ereignisse rund um Öl und Börse
+- **Etappe 8:** Agenten, Erpressung, geheime Verträge, Gegenspionage, Exil, Untergrund und eigene Bewegung, Einmischung von außen. Neue Mittel folgen der Technik in Etappe 9 und 13
+- **Etappe 10:** befreite Gebiete und Bürgerkrieg, Weltgericht, voller kultureller Einfluss
+
+Etappe 6 ist groß. Zuerst kommen Büro, Minister, Staatsform und Proteste. Personenkult, Reden, Briefe und Grenzen folgen einzeln, und was in der Testpartie keinen Spaß macht, bleibt weg.

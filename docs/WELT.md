@@ -2,7 +2,7 @@
 
 Die echte Welt mit den Grenzen von 1950: 80 Staaten, dazu Kolonien und Treuhandgebiete. Du kannst jeden Staat spielen und anpassen. Während der Partie können Staaten entstehen, sich vereinen und zerfallen.
 
-**Echt** sind Länder, Orte, Flüsse, Rohstoffe, Meerengen und die Lage am Start. **Erfunden** sind alle Personen, Parteien, Konzerne und Medien.
+**Echt** sind Länder, Orte, Flüsse, Rohstoffe, Meerengen, Sprachräume und die Lage am Start. **Erfunden** sind alle Personen, Parteien, Konzerne, Medien und Bündnisse. Die Bündnisse sind an die echten angelehnt.
 
 Alle Zahlen sind ungetestete Startwerte. Die vollständige Liste der Staaten und Kolonien steht in `STAATEN.md`.
 
@@ -15,12 +15,13 @@ Küsten, Flüsse und Grenzen entstehen aus den gemeinfreien Daten von Natural Ea
 
 Weitere eigene Regionen baust du über Ausbaustufen aus, nicht Haus für Haus. Sonst wird ein großes Reich zu Verwaltungsarbeit.
 
-Angriffe laufen von Region zu Region. Um Städte wird in Vierteln gekämpft (siehe `MILITAER.md`, Abschnitt 6). Erreicht ein Krieg deine Heimatregion, kämpfen die Truppen sichtbar auf der Heimatkarte.
+Angriffe laufen von Region zu Region. Wem eine Region gehört, entscheidet die Kontrolle vor Ort (`MILITAER.md`, Abschnitt 11). Um Städte wird in Vierteln gekämpft (`MILITAER.md`, Abschnitt 6). Erreicht ein Krieg deine Heimatregion, kämpfen die Truppen sichtbar auf der Heimatkarte.
 
 ### So öffnet sich die Welt
 
 | Schritt | Wer handelt selbst | Was mit den anderen ist |
 |---|---|---|
+| Erste spielbare Version | nur du in Westdeutschland | sichtbar, aber ohne eigenes Handeln. Zwischenhändler kaufen und verkaufen |
 | Etappe 3 | 8 Staaten in Europa | auf der Karte sichtbar, Grenzen geschlossen. Zwischenhändler handeln für sie |
 | Etappe 4 | dieselben 8 Staaten | weiter geschlossen, auch für Truppen. Landkrieg gibt es nur zwischen direkten Nachbarn, zum Beispiel Polen und der Sowjetunion. Großbritannien und Schweden sind erst mit den Landungsschiffen aus Etappe 5 erreichbar |
 | Etappe 5 | alle 80 Staaten | Kolonien gehören zu ihrer Kolonialmacht und können sich lösen |
@@ -41,7 +42,7 @@ Die Größe misst Einfluss, nicht Fläche. Kanada ist riesig und trotzdem eine M
 
 Kleine Staaten sind nicht per Verbot friedlich. Ein Angriff lohnt sich für sie nicht, weil Einwohner, Geld und Nachschub nicht reichen. Mit starken Partnern oder nach einem Aufstieg kann sich das ändern.
 
-**Die Größe ist der Schwierigkeitsgrad:** Mittelmacht zum Einstieg, Großmacht für mehr Verantwortung, Kleinstaat als Herausforderung.
+Wie schwer ein Start ist, hängt von Größe **und** Lage ab. Mehr dazu in Abschnitt 10.
 
 ## 3. Die acht Staaten der Etappe 3
 
@@ -49,7 +50,7 @@ Kleine Staaten sind nicht per Verbot friedlich. Ein Angriff lohnt sich für sie 
 |---|---|---|---|---|---|---|
 | Westdeutschland | Mittel | Bonn | 1949 gegründet, zerstörte Städte, Millionen Vertriebene, keine Armee, Aufsicht der drei Westmächte | Kohle und Stahl an der Ruhr, Fachkräfte | Wiederaufbau, Gleichberechtigung, eines Tages die Einheit | Kanzler Falk Reinholt |
 | Frankreich | Groß | Paris | Häfen und Bahnen beschädigt, Krieg in Indochina, Regierungen wechseln schnell | Landwirtschaft, Erz in Lothringen, Kolonialreich | Führung in Westeuropa, Sicherheit vor Deutschland | Ministerpräsident Lucien Varenne |
-| Großbritannien | Groß | London | Siegermacht mit hohen Schulden, Lebensmittel rationiert, Weltreich im Rückzug | Flotte, Kohle, Handel mit dem Commonwealth | Weltmacht bleiben, ohne daran pleitezugehen | Premierministerin Eleanor Ashcombe |
+| Großbritannien | Groß | London | Siegermacht mit hohen Schulden, Lebensmittel rationiert, Weltreich im Rückzug | Flotte, Kohle, Handel in der Gemeinschaft der Krone | Weltmacht bleiben, ohne daran pleitezugehen | Premierministerin Eleanor Ashcombe |
 | Sowjetunion | Groß | Moskau | Der Westen des Landes ist verwüstet, seit 1949 Atommacht | Rohstoffe, Schwerindustrie, größte Armee | Den Puffer im Westen sichern und technisch aufholen | Vorsitzender Granin |
 | Polen | Mittel | Warschau | Hauptstadt in Trümmern, das Land ist nach Westen verschoben, sowjetische Truppen im Land | Kohle in Oberschlesien, Getreide | Wiederaufbau, sichere Westgrenze, mehr Spielraum gegenüber Moskau | Ministerpräsidentin Brzoza |
 | Jugoslawien | Mittel | Belgrad | Seit 1948 mit Moskau zerstritten, vom Osten boykottiert, viele Völker in einem Staat | Erz, Holz, kampferfahrene Armee | Ein eigener Weg zwischen den Blöcken | Präsident Vukelja |
@@ -57,7 +58,7 @@ Kleine Staaten sind nicht per Verbot friedlich. Ein Angriff lohnt sich für sie 
 | Schweden | Mittel | Stockholm | Vom Krieg verschont, neutral, Fabriken unbeschädigt | Eisenerz, Wald, Wasserkraft | Wohlstand für alle, ohne sich einem Block anzuschließen | Ministerpräsidentin Ekdahl |
 
 - Aus Lage und Ziel entsteht für jedes Land ein eigenes Startszenario. Die genauen Zielwerte stehen in `src/werte`
-- **Empfohlener Start:** Westdeutschland. Viel zu bauen, gute Rohstoffe, Nachbarn mit offenen Grenzen
+- **Empfohlener Start:** Westdeutschland. Viel zu bauen, gute Rohstoffe, Nachbarn mit offenen Grenzen. Es ist zugleich das Tutorial: Ein Berater führt durch die ersten Minuten und erklärt nur, was gerade gebraucht wird
 - **Staatsform:** Du wählst sie beim Start frei (siehe `POLITIK.md`, Abschnitt 1). Bots beginnen, wie es 1950 war: Sowjetunion, Polen und Jugoslawien als Diktatur, die anderen fünf als Demokratie
 - **Ohne eigene Armee:** Westdeutschland und Österreich stehen unter Aufsicht der Siegermächte und brauchen für Truppen deren Zustimmung (siehe `STAATEN.md`, Abschnitt 5)
 
@@ -92,17 +93,21 @@ Mit Etappe 5 bekommt jedes Land sein Szenario aus diesem Baukasten. Ein Land kan
 
 ### Bündnisse
 
-| Bündnis | Art | Mitglieder am 1. Januar 1950 | Verhalten |
+Die Blöcke von 1950 gibt es in erfundener Form. Mitglieder und Lage folgen dem 1. Januar 1950:
+
+| Bündnis | Art | Mitglieder am Start | Verhalten |
 |---|---|---|---|
-| Nordatlantikpakt | Verteidigungsbund | USA, Kanada, Großbritannien, Frankreich, Belgien, Niederlande, Luxemburg, Dänemark, Norwegen, Island, Italien, Portugal | Angriff auf einen gilt als Angriff auf alle |
-| Rat für gegenseitige Wirtschaftshilfe | Handelsunion | Sowjetunion, Polen, Tschechoslowakei, Ungarn, Rumänien, Bulgarien, Albanien | Moskau führt, Austritt ist schwer. Zwischen den meisten gelten Beistandsverträge |
-| Commonwealth | lose Gruppe | Großbritannien, Kanada, Australien, Neuseeland, Südafrika, Indien, Pakistan, Ceylon | Handel zu Vorzugspreisen, keine Beistandspflicht |
-| Arabische Liga | lose Gruppe | Ägypten, Syrien, Libanon, Jordanien, Irak, Saudi-Arabien, Jemen | stimmt im Weltrat oft gemeinsam, streitet um die Führung |
-| Organisation Amerikanischer Staaten | lose Gruppe | USA und die 20 Republiken Lateinamerikas | die USA bieten Schutz und verlangen dafür Einfluss |
+| Atlantikbund | Verteidigungsbund | USA, Kanada, Großbritannien, Frankreich, Belgien, Niederlande, Luxemburg, Dänemark, Norwegen, Island, Italien, Portugal | Angriff auf einen gilt als Angriff auf alle |
+| Östlicher Wirtschaftsrat | Handelsunion | Sowjetunion, Polen, Tschechoslowakei, Ungarn, Rumänien, Bulgarien, Albanien | Moskau führt, Austritt ist schwer. Zwischen den meisten gelten Beistandsverträge |
+| Gemeinschaft der Krone | lose Gruppe | Großbritannien, Kanada, Australien, Neuseeland, Südafrika, Indien, Pakistan, Ceylon | Handel zu Vorzugspreisen, keine Beistandspflicht |
+| Arabischer Bund | lose Gruppe | Ägypten, Syrien, Libanon, Jordanien, Irak, Saudi-Arabien, Jemen | stimmt im Weltrat oft gemeinsam, streitet um die Führung |
+| Panamerikanischer Bund | lose Gruppe | USA und die 20 Republiken Lateinamerikas | die USA bieten Schutz und verlangen dafür Einfluss |
 
-Alle anderen sind umworben, zum Beispiel Schweden, Jugoslawien, Finnland, Indien und Indonesien. Eine Bewegung der Blockfreien gibt es 1950 nicht, sie kann aber entstehen. Dasselbe gilt für eine gemeinsame Verwaltung von Kohle und Stahl zwischen Frankreich und Westdeutschland.
+Alle anderen sind umworben, zum Beispiel Schweden, Jugoslawien, Finnland, Indien und Indonesien.
 
-Blöcke wachsen, streiten und zerfallen nach den Regeln für Föderationen. Ein Staat kann in einer Handelsunion und einem Verteidigungsbund zugleich sein.
+**Was entstehen kann, aber nicht muss:** ein östlicher Militärpakt als Antwort auf den Atlantikbund, eine gemeinsame Verwaltung von Kohle und Stahl zwischen Frankreich und Westdeutschland, aus der eine Wirtschaftsgemeinschaft wächst, und eine Bewegung der Blockfreien. Jede braucht Staaten, denen sie nützt.
+
+Bots und du können Bündnisse gründen, wechseln, verlassen und zerbrechen lassen. Es gelten die Stufen für Föderationen (`PLAN.md`, Abschnitt 5.13). Ein Staat kann in einer Handelsunion und einem Verteidigungsbund zugleich sein. **Ein Austritt** kostet Vertrauen, je nach Vertrag: Mit Frist zählt er bei den Mitgliedern wie eine Kündigung, in einem Verteidigungsbund doppelt. Ohne Frist ist er ein Vertragsbruch (`POLITIK.md`, Abschnitt 7).
 
 **Friedliche Bündnisse sind nicht schwach:** Ein gemeinsamer Markt macht Kriege zwischen Mitgliedern teuer, und gemeinsame Sanktionen treffen härter als einzelne. Dafür brauchen sie Abstimmungen und reagieren langsamer.
 
@@ -138,7 +143,7 @@ Jede Spannung hat einen Wert von 0 bis 100:
 | Vertrag über den Streitpunkt | − 30 |
 | Nichts davon | sinkt um 0,5 im Monat, solange niemand Ansprüche erhebt |
 
-Ab 40 gibt es Zwischenfälle, ab 60 machen Staaten mobil. Ab 80 ist Krieg möglich, aber nur, wenn eine Seite einen Grund und gute Aussichten sieht (siehe `PLAN.md`, Kluge Bots). Du siehst Wert und Gründe jederzeit und kannst an jeder Stelle eingreifen.
+Ab 40 gibt es Zwischenfälle, ab 60 machen Staaten mobil. Ab 80 ist Krieg möglich, aber nur, wenn eine Seite einen Grund und gute Aussichten sieht (Abschnitt 9). Du siehst Wert und Gründe jederzeit und kannst an jeder Stelle eingreifen.
 
 Spannungen wirken erst mit dem Militär in Etappe 4. Vorher zeigen sie sich nur in den Beziehungen der Staaten. Liegen zwischen den Gegnern noch geschlossene Länder, wie auf dem Balkan oder an Oder und Neiße, bleibt es bis Etappe 5 bei Druck und Zwischenfällen.
 
@@ -153,12 +158,66 @@ Spannungen wirken erst mit dem Militär in Etappe 4. Vorher zeigen sie sich nur 
 
 Sie sind auch gefährdet: Wer nur eine Ware verkauft, leidet unter jedem Preissturz (Bolivien und Zinn, Kuba und Zucker). Wer sich zu eng bindet, verliert seine Freiheit.
 
-## 6. Flüsse und Handelsrouten
+## 6. Handelswege, Weltmarkt und Schutz
 
-- Jede Ware reist über eine sichtbare Route. Das Spiel wählt den günstigsten erlaubten Weg
-- Flüsse verbinden Binnenländer mit dem Meer. Wer die Mündung hält, kann Gebühren nehmen oder sperren
+Die ganze Welt handelt ab Etappe 5. Bis dahin gelten die einfachen Regeln aus `REGELN.md`, Abschnitt 10.
+
+### Wege
+
+| Weg | Vorteil | Schwäche | Ab |
+|---|---|---|---|
+| Seeweg | billigste Fracht, große Mengen | Meerengen, U-Boote, Eis im Winter | 1950 |
+| Fluss | billig, verbindet Binnenländer mit dem Meer | die Mündung gehört oft einem anderen | 1950 |
+| Bahn | billig an Land, unabhängig von der See | braucht Strom und Frieden an der Strecke | 1950 |
+| Straße | überall, gut für kurze Strecken | teuer auf langen | 1950 |
+| Pipeline | 0,2 je Strecke, nur Öl, umgeht Engstellen. 24 Monate Bauzeit | fester Weg durch fremde Länder, leicht zu sabotieren | 1955 |
+| Luftfracht | 6,0 je Strecke, keine Sperre auf See hält sie auf | sehr teuer, kleine Mengen, braucht Flughäfen | 1960 |
+
+- Die übrigen Transportkosten stehen in `REGELN.md`, Abschnitt 6. Jede Ware reist über eine sichtbare Route, das Spiel wählt den günstigsten erlaubten Weg
+- Wer eine Meerenge, eine Mündung oder ein Stück der Strecke hält, kann Gebühren bis 20 % des Warenwerts nehmen oder sperren
 - Sperren und Blockaden wirken sofort auf die Preise und sind ein anerkannter Kriegsgrund
-- Umwege, neue Bahnlinien, neue Kanäle und zweite Häfen machen unabhängig
+- Umwege, neue Bahnlinien, Pipelines, neue Kanäle und zweite Häfen machen unabhängig
+
+### Weltmarkt
+
+Jede Ware hat einen Weltpreis aus Angebot und Nachfrage. Er bewegt sich höchstens 7 % im Monat und bleibt zwischen der Hälfte und dem 2,6-Fachen des üblichen Preises. Jede große Bewegung hat einen Grund, den du siehst:
+
+| Ursache | Wirkung auf den Preis |
+|---|---|
+| Krieg in einem Förderland, gesperrte Engstelle | steigt, bis Umwege oder andere Lieferanten einspringen |
+| Gute oder schlechte Ernte | Nahrung fällt oder steigt |
+| Kartell senkt die Fördermenge | Öl steigt, dafür suchen Käufer Ersatz |
+| Aufrüstung vieler Staaten | Stahl, Erz und Öl steigen |
+| Neue Funde, neue Technik, Entspannung | fällt |
+
+### Verträge, Embargos und Sanktionen
+
+| Mittel | Wirkung beim Partner | Preis für dich |
+|---|---|---|
+| Zoll (ab Etappe 7) | seine Waren werden teurer, er verkauft weniger | dein Volk zahlt mehr, er zieht oft nach |
+| Quote | feste Höchstmenge | Mangel, wenn sie zu knapp ist |
+| Freihandel | mehr Handel, Beziehung + 0,3 im Monat | schwache eigene Betriebe geraten unter Druck |
+| Embargo auf eine Ware | ihm fehlt genau diese Ware | du verlierst den Käufer oder Lieferanten |
+| Sanktionen | gar kein Handel, eingefrorene Guthaben | du verlierst ein Drittel dessen, was er verliert. Je enger der Handel war, desto mehr tut es weh |
+
+Einzelne Sanktionen bremsen, gemeinsame wirken: Machen Staaten mit zusammen der Hälfte seines Handels mit, halbiert sich seine Einfuhr wirklich. Weniger füllen Schmuggel und Umwege auf.
+
+### Konvois
+
+Im Krieg sind Handelsschiffe ein Ziel. Je feindlichem U-Boot-Verband an einer Route gehen 10 % der Ladung im Monat verloren, höchstens 60 %. Jeder Verlust wird gemeldet.
+
+- **Konvoi:** Schiffe fahren gemeinsam. Die Fracht kostet 20 % mehr, die Verluste halbieren sich
+- **Geleitschutz:** Jeder Zerstörer oder Seeaufklärer bei einem Konvoi hebt einen U-Boot-Verband auf
+- **Minen** sperren Häfen und Engstellen für alle, auch für Neutrale. Das merken sie sich
+- Neutrale Schiffe anzugreifen erhöht das Urteil bei ihrem Heimatland um 15 (`MILITAER.md`, Abschnitt 5)
+- Auf „Automatisch“ teilt der Verteidigungsminister Konvois und Geleitschutz selbst ein
+
+### Schmuggel (Etappe 7)
+
+- Jedes Embargo öffnet einen Schleichweg über Nachbarstaaten: am Anfang 10 % der früheren Menge zum anderthalbfachen Preis, jeden Monat 2 Punkte mehr, höchstens 40 %
+- Zollämter, Grenzposten und ab Etappe 8 der Geheimdienst decken ihn auf. Jede Stufe Zollamt an der Strecke senkt ihn um 10 Punkte
+- Du kannst ihn selbst nutzen, um ein Embargo zu umgehen. Fliegt es auf, kostet es Vertrauen und liefert der Presse einen Skandal
+- Ein Nachbar, durch den viel geschmuggelt wird, verdient daran. Er sieht so lange weg, bis du ihm etwas Besseres bietest
 
 ### Engstellen
 
@@ -194,18 +253,19 @@ Fluss und Mündung geben Macht in beide Richtungen: Unten sperrt man den Handel,
 
 ## 7. Energie
 
-Fabriken, Städte und Bahnen brauchen Strom:
+Energie ist das Rückgrat: Ohne Strom stehen Fabriken, Bahn und Radio still. Was ein Mangel genau auslöst, steht in `REGELN.md`, Abschnitt 6.
 
-| Quelle | Voraussetzung | Nachteil |
-|---|---|---|
-| Kohle | Revier (Ruhr, Oberschlesien, Wales, Donbass) oder Import | Schlechte Luft drückt die Stimmung |
-| Öl | Ölfeld oder Import | Abhängig vom Weltmarkt und von Engstellen |
-| Wasserkraft | Fluss mit Gefälle | Teuer, Dürre senkt die Leistung, Streit mit Nachbarn flussabwärts |
-| Atomkraft | Großprojekt | Sehr teuer, seltene schwere Unfälle |
+| Quelle | Ab | Voraussetzung | Nachteil |
+|---|---|---|---|
+| Kohle | 1950 | Revier (Ruhr, Oberschlesien, Wales, Donbass) oder Import | schlechte Luft drückt die Stimmung (Abschnitt 15) |
+| Öl | 1950 | Ölfeld oder Import | abhängig vom Weltmarkt und von Engstellen |
+| Wasserkraft | 1950 | Fluss mit Gefälle | teuer, Dürre senkt die Leistung, Streit mit Nachbarn flussabwärts |
+| Atomkraft | 1955 | Großprojekt und Uran | sehr teuer, seltene schwere Unfälle |
+| Wind und Sonne | 1990 | Forschung und viel Land | schwankt, braucht Reserve aus anderen Quellen |
 
-Strom lässt sich an Nachbarn verkaufen, wenn Leitungen gebaut sind.
-
-Die 1950 bekannten Vorkommen sind auf der Karte zu sehen. Weitere findet ein Geologe, manche sind kleiner als erhofft.
+- Strom lässt sich ab Etappe 5 an Nachbarn verkaufen, wenn Leitungen gebaut sind
+- **Abhängigkeit ist ein Druckmittel:** Kommt mehr als ein Drittel deiner Energie von einem Staat, kann er damit Forderungen stellen. Das Dossier zeigt den Anteil. Vorräte, zweite Lieferanten und eigene Quellen schützen dich
+- Die 1950 bekannten Vorkommen sind auf der Karte zu sehen. Weitere findet ein Geologe, manche sind kleiner als erhofft
 
 ## 8. Entwicklung und Infrastruktur
 
@@ -219,28 +279,59 @@ Ein Aufstieg braucht Infrastruktur, Strom, Bildung und Stabilität. Krieg, Embar
 
 | Regel | Startwert | Ab Etappe |
 |---|---|---|
-| Trümmer | Abriss bringt Stein und macht das Feld frei, Zahlen in `src/werte` | 3 |
-| Sichtbarer Engpass | Steht ein Betrieb 5 Sekunden still, hört der Rauch auf, und ein Zeichen zeigt, was fehlt | 4 |
-| Kohle im Stahlwerk | 2 Erz und 1 Kohle ergeben 2 Stahl. Kohle ersetzt dort das Öl | 5 |
+| Trümmer | Abriss bringt Stein und macht das Feld frei, Zahlen in `src/werte` | V1 |
+| Sichtbarer Engpass | Steht ein Betrieb 5 Sekunden still, hört der Rauch auf, und ein Zeichen zeigt, was fehlt | V1 |
+| Kohle im Stahlwerk | 2 Erz und 1 Kohle ergeben 2 Stahl. Kohle ersetzt dort das Öl | V1 |
+| Brot | 3 Getreide werden in der Mühle zu 3 Mehl, in der Bäckerei zu 4 Nahrung | V1 |
+| Arbeitsweg | Bis 8 Felder zum nächsten Wohnhaus volle Leistung, danach 5 % weniger je Feld, höchstens 40 % | V1 |
+| Lebensstandard | 3 Stufen: Nahrung, dazu Güter, dazu Strom, je 6 Monate lang gesichert. Jede Stufe über der ersten bringt 20 % mehr Steuern und 2 Stimmung. Fehlt etwas 3 Monate lang, sinkt das Haus um eine Stufe | V1 |
 | Geologe | 30 Geld und 3 Monate je Region. In der Hälfte der Fälle ein Fund, mit 50 bis 130 % der erwarteten Menge | 5 |
-| Lebensstandard | 3 Stufen: Nahrung, dazu Güter, dazu Strom, je 6 Monate lang gesichert. Jede Stufe über der ersten bringt 20 % mehr Steuern und 2 Stimmung. Fehlt etwas 3 Monate lang, sinkt das Haus um eine Stufe | 6 |
-| Arbeitsweg | Bis 8 Felder zum nächsten Wohnhaus volle Leistung, danach 5 % weniger je Feld, höchstens 40 % | 7 |
-| Brot | 3 Getreide werden in der Mühle zu 3 Mehl, in der Bäckerei zu 4 Nahrung | 7 |
 | Konserven | 2 Vieh werden im Schlachthof zu 2 Konserven. Sie versorgen eine Armee doppelt so lange wie Nahrung | 7 |
 
-## 9. Bots nach Größe
+V1 ist die Partie Westdeutschland 1950. Der Europa-Testlauf bekommt die V1-Regeln mit Paket 4.1 (`PLAN.md`, Abschnitt 10).
 
-Ab Etappe 5 handeln alle 80 Staaten selbst. Keiner ist Kulisse. Verschieden ist nur, wie oft und wie gründlich sie nachdenken.
+## 9. Wie Bot-Staaten denken
+
+Bots sollen spannende Gegner und Partner sein, keine perfekten Rechenmaschinen. Sie dürfen Fehler machen, aber nie dumm wirken. Ab Etappe 5 handeln alle 80 Staaten selbst, keiner ist Kulisse.
+
+### Führung mit Charakter
+
+Jeder Staat hat eine erfundene Führungsperson mit Charakter, Zielen und Gedächtnis. Wechselt sie durch Wahl, Putsch oder Tod, ändert sich das Verhalten spürbar.
+
+| Charakter | Zählt doppelt | Typischer Fehler |
+|---|---|---|
+| vorsichtig | Risiko und Reserven | wartet zu lange, gibt zu früh nach |
+| ehrgeizig | Gebiet, Ansehen, Großprojekte | überschätzt die eigene Kraft |
+| misstrauisch | Rüstung, Geheimdienst, Vertragstreue anderer | hält ein Manöver für einen Angriff |
+| ideologisch | Partner mit gleicher Staatsform | schlägt nützliche Angebote der Falschen aus |
+| pragmatisch | Handel und Nutzen | verliert Freunde, weil er zu oft die Seite wechselt |
+
+Am Verhandlungstisch kommt seine Persönlichkeit dazu (`POLITIK.md`, Abschnitt 7).
+
+### Ziele aus der Lage
+
+Zwei bis drei Ziele folgen aus Rohstoffen, Nachbarn, Geschichte und Staatsform: Rohstoffe sichern, Einfluss ausbauen, verlorenes Gebiet zurückholen, Neutralität halten, aufholen, das Volk ernähren. Sie werden alle 36 Monate neu bewertet, außerdem nach einem Führungswechsel und nach jedem Krieg.
+
+### Vom Ziel zur Tat
+
+- **Abwägen statt würfeln:** Jedes Vorhaben bekommt einen Wert aus Nutzen, Risiko, Kosten und Charakter. Der Zufall entscheidet nur zwischen Möglichkeiten, die höchstens 5 % auseinanderliegen
+- **Gleiche Regeln:** Kosten, Zeiten und Erträge sind für alle gleich. Bots haben keinen Bonus und sehen nicht durch den Nebel. Ihre Regionen werden aber ohne einzelne Gebäude und Träger berechnet, mit denselben Durchschnittswerten wie deine ausgebauten Regionen
+- **Vorausplanen:** Ein Krieg braucht mindestens 6 Monate Vorbereitung: Kriegsgrund suchen, Partner sondieren, Vorräte anlegen, mobil machen. Jeder Schritt hinterlässt Zeichen, die du sehen kannst
+- **Sich erklären:** In Depeschen, Reden und am Verhandlungstisch nennen Bots ihren Grund, zum Beispiel: „Wir können eure Truppen an unserer Grenze nicht hinnehmen.“ Derselbe Grund steht im Dossier
+- **Auf dich reagieren:** Wer Verträge bricht, bekommt Misstrauen, wer hilft, Dankbarkeit. Beides verblasst nach den Regeln in `POLITIK.md`, Abschnitt 7
+- **Gegengewicht:** Hält ein Staat 15 % aller Weltregionen oder anderthalbmal so viel Macht wie der Zweite der Rangliste, suchen seine Nachbarn Bündnisse gegen ihn. Das trifft dich und jeden Bot
+- **Menschliche Fehler** haben immer eine Ursache: Stolz, Ideologie, Überschätzung oder schlechte Informationen. Eine Schätzung liegt höchstens 25 % daneben. Was falsch war, steht danach im Dossier
+
+### Wie oft sie nachdenken
 
 | Tiefe | Wer | Monatsabrechnung | Planung | Worüber sie nachdenken |
 |---|---|---|---|---|
 | Voll | Großmächte | jeden Monat | jeden Monat | Ziele, Rüstung, Bündnisse, Geheimdienst, Großprojekte |
-| Mittel | Mittelmächte | jeden Monat | alle 2 Monate | wie oben, aber nur Nachbarn und Handelspartner |
-| Kurz | Kleinstaaten | jeden Monat | alle 4 Monate | Wer schützt mich, wovon lebe ich, wem gebe ich meine Stimme? |
+| Mittel | Mittelmächte | jeden Monat | alle 2 Monate, wenn sie an dich oder eine Großmacht grenzen, sonst alle 3 | wie oben, aber nur Nachbarn und Handelspartner |
+| Kurz | Kleinstaaten | jeden Monat | alle 6 Monate | Wer schützt mich, wovon lebe ich, wem gebe ich meine Stimme? |
 
 - **Hochstufen:** Wer Krieg führt, aufsteigt, an eine offene Krise grenzt oder dein Nachbar ist, denkt für diese Zeit in voller Tiefe. Höchstens 16 Staaten zugleich
 - **Wecken:** Kriegserklärung, Ultimatum, Angebot, Umsturz oder Hunger lösen sofort eine Entscheidung aus, auch außerhalb des Takts
-- **Gleiche Regeln:** Kosten, Zeiten und Erträge sind für alle gleich. Bot-Regionen werden aber ohne einzelne Gebäude und Träger berechnet, mit denselben Durchschnittswerten wie deine ausgebauten Regionen
 - **Abhängige Gebiete** rechnen als Regionen ihrer Kolonialmacht. Eigene Pläne schmieden dort nur Bewegungen (Abschnitt 12)
 
 ### Verteilt rechnen
@@ -251,51 +342,80 @@ Ein Monat hat 48 Schritte zu 0,25 Sekunden. Die Arbeit verteilt sich darauf:
 |---|---|
 | 1 bis 4 | Monatsabrechnung aller Staaten, Reihenfolge wie in `REGELN.md`, Abschnitt 2 |
 | 5 bis 44 | Planung: je Schritt ein Staat |
-| 45 bis 48 | nichtstaatliche Akteure, Spannungen, Weltrat |
+| 45 bis 48 | Planung der nichtstaatlichen Akteure |
 
-- Bei 5 Großmächten, 27 Mittelmächten und 48 Kleinstaaten planen im Mittel 31 Staaten im Monat. Mit den hochgestuften füllt das die 40 Plätze gut aus
+- Bei 5 Großmächten, 27 Mittelmächten und 48 Kleinstaaten planen im Mittel rund 24 Staaten im Monat, mit 16 hochgestuften höchstens 37. Von den 40 Plätzen bleiben also einige frei für geweckte Staaten
 - Reicht der Platz nicht, rücken Kleinstaaten in den nächsten Monat. Geweckte Staaten gehen vor
 - Kein Schritt dauert länger als 8 Millisekunden, sonst ruckelt das Bild bei vierfachem Tempo
 - Die Reihenfolge folgt festen Nummern, nie der gemessenen Rechenzeit. So ergibt derselbe Startwert dieselbe Partie
 
-## 10. Staaten anpassen
+## 10. Schwierigkeit und Staatseditor
+
+### Schwierigkeit
+
+Wie schwer eine Partie wird, entscheidet zuerst **die Wahl von Land und Szenario**. Das Spiel rechnet es aus Versorgung, Schulden, Kriegsschäden, Nachbarn und Zusammenhalt aus und zeigt es vor dem Start mit Gründen, auch für angepasste Staaten:
+
+| Einstufung | Zum Beispiel | Warum |
+|---|---|---|
+| leicht | Schweden, Schweiz, Kanada | unzerstört, versorgt, keine Feinde |
+| mittel | Westdeutschland, Frankreich, USA | viel Spielraum, aber große Baustellen oder viel Verantwortung |
+| schwer | Polen, Jugoslawien, Indien | Schäden oder Hunger, mächtige Nachbarn |
+| sehr schwer | Haiti, Äthiopien, Südkorea | arm, bedroht oder ohne Verwaltung |
+
+Dazu kommen vier Regler, die du auch während der Partie ändern kannst:
+
+| Regler | Sanft | Normal | Hart |
+|---|---|---|---|
+| Klugheit der Bots | planen das nächste Vorhaben | planen zwei Schritte voraus | planen drei Schritte voraus und sprechen sich ab |
+| Häufigkeit von Krisen | alle 12 bis 15 Monate | alle 8 bis 14 Monate | alle 5 bis 9 Monate |
+| Geduld des Volkes | Stimmung sinkt 25 % langsamer | wie beschrieben | Stimmung sinkt 25 % schneller |
+| Hilfe der Berater | Vorschlag mit Grund | nur Warnungen | keine, bis du fragst |
+
+- **Erklärt wird beim ersten Mal:** Die erste Wahl, der erste Skandal und der erste Krieg bekommen eine kurze Erklärung, auf jeder Stufe. Danach steht sie im Präsidentenbüro zum Nachschlagen
+- **Bots schummeln nie,** auch nicht auf „Hart“. Sie bekommen keine Waren, keine Truppen und kein Wissen geschenkt
+- **Eisenmodus:** ein einziger Spielstand, der jeden Monat überschrieben wird. Keine Entscheidung lässt sich zurücknehmen. Die Wahl gilt für die ganze Partie
+
+### Staatseditor
 
 Vor dem Start lässt sich jeder Staat verändern, ab Etappe 5 auch die der Bots:
 
 - **Aussehen:** Name, Flagge aus Formen und Farben, Wappen, Hauptstadt, Name des Oberhaupts
-- **Ausrichtung:** Staatsform, Werte der Kulturen, Bündnisse, Charakter der Führung bei Bots
+- **Ausrichtung:** Staatsform, Werte der Regionen (Abschnitt 13), Bündnisse, Charakter der Führung bei Bots
 - **Stärken:** 12 Punkte, verteilt auf Rohstoffe, Landwirtschaft, Industrie, Infrastruktur, Bildung, Armee und Geheimdienst. Jeder Bereich hat Stufe 0 bis 4
 - **Schwäche:** Eine gewählte Schwäche wie Schulden, Minderheitenkonflikt oder fehlender Meerzugang gibt 2 Punkte zusätzlich
+- **Szenario:** Lage, Startprobleme und drei Ziele aus dem Baukasten in Abschnitt 3, oder selbst geschrieben
+- **Eigener Staat auf der echten Karte:** Du wählst 1 bis 8 zusammenhängende Regionen und eine Hauptstadt. Die bisherigen Besitzer verlieren sie und merken sich das. Der neue Staat beginnt als „Ausgerufen“ und braucht Anerkennung wie jeder andere (Abschnitt 11)
 
 In Etappe 3 gibt es Name, Flagge und die ersten fünf Stärken mit zusammen 10 Punkten. Armee und Geheimdienst kommen dazu, sobald es sie im Spiel gibt.
 
 Die Punkte gelten für alle Größen gleich. Die Größe bestimmt Regionen und Einwohner, die Punkte bestimmen den Charakter.
 
-Eigene Welten lassen sich als Datei speichern und wieder laden. Im freien Modus gilt keine Punktegrenze.
+Eigene Welten und Szenarien, zum Beispiel „Was wäre, wenn …“, lassen sich als Datei speichern, weitergeben und wieder laden. Beim Laden prüft das Spiel sie und nennt Fehler. Im freien Modus gilt keine Punktegrenze. Eigene Einheiten und Gebäude als Datei (Modding) kommen am Ende von Etappe 12, weil sich die Werte bis dahin noch ändern.
 
 ## 11. Neue Staaten gründen
 
 Neue Staaten entstehen auch während der Partie, durch dich und durch Bots. Die Zahl der Staaten ist deshalb nie fest. 1950 stehen viele Kolonien kurz davor (siehe `STAATEN.md`, Abschnitt 4).
 
-**Fünf Wege:**
+**Sechs Wege:**
 
 | Weg | Voraussetzung | Risiko |
 |---|---|---|
+| Entlassung (Dekolonisierung) | Du gibst eine eigene Region oder Kolonie frei | Verlust von Land, dafür Ansehen und ein Partner |
 | Volksabstimmung | Region oder Kolonie mit eigener Kultur oder Unzufriedenheit, Zustimmung des Mutterstaats | Mutterstaat verlangt Gegenleistung |
-| Abspaltung | wie oben, aber ohne Zustimmung | Sanktionen, Bürgerkrieg |
-| Entlassung | Du gibst eine eigene Region oder Kolonie frei | Verlust von Land, dafür Ansehen und ein Partner |
+| Unabhängigkeitskrieg | wie oben, aber ohne Zustimmung. Eine Bewegung hält mindestens eine Region | Sanktionen, langer Kampf (`MILITAER.md`, Abschnitt 13) |
+| Zerfall eines Reichs | Regierung gestürzt, Bürgerkrieg oder mehrere Regionen über Jahre unzufrieden | Streit um Armee, Schulden und Rohstoffe |
 | Zusammenschluss | Zwei Staaten stimmen beide zu | Eine Seite fühlt sich überstimmt |
 | Neuordnung nach Krieg | Friedensvertrag | Künstliche Grenzen schaffen neuen Streit |
 
 Kolonien können sich ab Etappe 5 lösen. Alle anderen Fälle kommen mit Etappe 10.
 
-**Du kannst den Mutterstaat behalten oder den neuen Staat übernehmen** und dort weiterspielen.
+**Du kannst den Mutterstaat behalten oder den neuen Staat übernehmen** und dort weiterspielen. Das gilt auch nach einem Bürgerkrieg oder aus dem Exil: Hält deine Bewegung eine Region, kannst du dort deinen eigenen Staat ausrufen (`POLITIK.md`, Abschnitt 9).
 
 ### Zerfall und Bürgerkrieg (Etappe 10)
 
 Abspaltungen treffen auch dich. Je größer dein Reich und je härter du herrschst, desto eher wollen Regionen gehen.
 
-- Ein Bürgerkrieg droht, wenn eine Machtstütze und mindestens zwei Regionen gegen dich stehen. Er kündigt sich mindestens 6 Monate vorher an
+- Ein Bürgerkrieg droht, wenn eine Bewegung in drei Regionen stark ist oder eine Machtstütze zu ihr überläuft (`POLITIK.md`, Abschnitt 9). Er kündigt sich mindestens 6 Monate vorher an
 - Armee, Minister, Presse und Regionen wählen eine Seite, je nach Loyalität und Stimmung
 - Andere Staaten vermitteln, liefern Waffen oder erkennen die Gegenseite an
 - Danach entscheidest du über Amnestie, Prozesse oder Teilung. Wer hart straft, legt den Grund für den nächsten Untergrund
@@ -317,7 +437,7 @@ Manche Staaten sind schon am Start umstritten: Beide deutschen, beide koreanisch
 
 **So gewinnst du Anerkennung:** Rechte für Minderheiten zusagen, Schulden mittragen, freie Wahlen abhalten, Rohstoffe oder Stützpunkte anbieten, eine Großmacht als Fürsprecher gewinnen. Bestechung und Erpressung gehen auch und können auffliegen.
 
-Eine Anerkennung kann wieder entzogen werden, wenn Zusagen gebrochen werden.
+Eine Anerkennung kann wieder entzogen werden, wenn Zusagen gebrochen werden. Auch eine Regierung, die durch Putsch, Umsturz oder Bürgerkrieg an die Macht kommt, muss neu anerkannt werden. Mit Staaten, die ablehnen, ruhen Verträge und Handel.
 
 ## 12. Nichtstaatliche Akteure
 
@@ -330,7 +450,8 @@ Nicht nur Staaten machen Politik. Diese Akteure haben eigene Ziele, eigenes Geld
 | Kirchen und Bewegungen (Gläubige, Studenten, Friedensbewegung) | Werte, Frieden, Rechte | Predigt, Protest, Vermittlung, stärken oder stürzen Regierungen | anhören, fördern, einschränken | 6 |
 | Geheimdienste | Macht, Geheimnisse bewahren | Aktionen auf eigene Faust, auch gegen die eigene Regierung | kontrollieren, Chef austauschen | 8 |
 | Konzerne (Öl, Rüstung, Autos) | Lizenzen, niedrige Steuern | investieren, bestechen, mit Abzug drohen | Lizenz vergeben, besteuern, verstaatlichen | 5 im Ausland, 7 bei dir |
-| Rebellen und Untergrund | Freiheit, Abspaltung oder Umsturz | Überfälle, Aufstand, Gegenregierung | verhandeln, bekämpfen, anwerben, im Ausland unterstützen | 5 in Kolonien, 8 bei dir |
+| Rebellen und Untergrund | Freiheit, Abspaltung oder Umsturz | Überfälle, Aufstand, Gegenregierung, ab den 1970er Jahren einzelne Terrorgruppen | verhandeln, bekämpfen, anwerben, im Ausland unterstützen | 5 in Kolonien, 8 bei dir |
+| Gestürzte Anführer und Exilregierungen | Rückkehr an die Macht | werben Anhänger und Geldgeber, senden, verhandeln, kämpfen | aufnehmen, fördern, ausliefern, Amnestie anbieten | 8 |
 | Weltrat | Frieden, Regeln | Verurteilung, Sanktionen, Aufträge | überzeugen, Stimmen gewinnen, missachten | 5 |
 | Militärpakte | Zusammenhalt, Vorsprung vor dem Gegner | Beistand und Stützpunkte verlangen, Abweichler unter Druck setzen | beitreten, austreten, Bedingungen stellen | 5 |
 | Weltbank | Rückzahlung, Reformen | Kredite mit Bedingungen | annehmen, verhandeln, ablehnen | 5 |
@@ -344,3 +465,164 @@ Nicht nur Staaten machen Politik. Diese Akteure haben eigene Ziele, eigenes Geld
 - Unter 10 Einfluss löst sich ein Akteur auf. Harte Unterdrückung lässt an seiner Stelle nach 12 bis 24 Monaten einen radikaleren entstehen
 - Weltrat und Weltbank bestehen am Start. Der Weltrat ist die Versammlung der Staaten nach dem Vorbild der Vereinten Nationen. Das Öl-Kartell entsteht erst, wenn drei Ölstaaten sich einigen
 - Ab Etappe 6 melden sie sich im Präsidentenbüro (siehe `STAAT.md`). Wen du warten lässt, der sucht sich andere Freunde
+
+## 13. Kultur- und Sprachräume
+
+Grenzen und Sprachen decken sich nicht. Deshalb leben in fast jedem Staat Minderheiten. Die Karte kennt echte Sprach- und Kulturräume, jede Region hat bis zu drei davon mit Anteilen. Zum Beispiel:
+
+| Sprachraum | Vor allem in | Auch in |
+|---|---|---|
+| Deutsch | beiden deutschen Staaten, Österreich, Schweiz | Südtirol, Elsass, Siebenbürgen |
+| Polnisch, Tschechisch, Slowakisch | Polen, Tschechoslowakei | Österreich, Sowjetunion |
+| Russisch, Ukrainisch, Weißrussisch | Sowjetunion | Polen, Tschechoslowakei |
+| Serbokroatisch, Slowenisch, Mazedonisch, Bulgarisch | Jugoslawien, Bulgarien | Triest, Kärnten, Griechenland |
+| Ungarisch | Ungarn | Rumänien, Tschechoslowakei, Jugoslawien |
+| Nordische Sprachen | Schweden, Dänemark, Norwegen, Island | Finnland |
+| Französisch | Frankreich | Belgien, Schweiz, Kanada, Kolonien |
+| Spanisch und Portugiesisch | Spanien, Portugal, Lateinamerika | Süden der USA |
+| Englisch | Großbritannien, Irland, USA, Kanada, Australien, Neuseeland | Südafrika, Kolonien |
+| Türkisch und Turksprachen | Türkei, Zentralasien | Bulgarien, Zypern, Iran |
+| Kurdisch | kein eigener Staat | Türkei, Iran, Irak, Syrien |
+| Arabisch | Nordafrika, Naher Osten | Israel, Iran |
+| Hindi, Bengali, Urdu, Tamil und weitere | Indien, Pakistan | Ceylon, Burma, Malaya, Ostafrika |
+| Chinesische Sprachen | China, Taiwan | Malaya, Singapur, Indonesien, Thailand |
+| Koreanisch | beiden koreanischen Staaten | Japan, China |
+| Swahili, Bantusprachen, westafrikanische Sprachen | Kolonien in Afrika | über fast alle Kolonialgrenzen hinweg |
+| Quechua und Aymara | kein eigener Staat | Peru, Bolivien, Ecuador |
+
+Die vollständige Liste gehört in `src/werte`.
+
+**Werte statt Klischees:** Beschrieben wird jede Region nur über vier Werte von 0 bis 100: Tradition oder Wandel, Gemeinschaft oder Eigenständigkeit, Offenheit oder Abgrenzung, Religiosität. Sie gehören der Region, nicht einem Volk, und niemand bekommt dadurch pauschale Boni oder Mali. Sie ändern sich um höchstens 2 Punkte im Jahr, durch Schulen, Medien, Wohlstand, Krieg und Zuzug.
+
+| Was geschieht | Folge |
+|---|---|
+| Gesetz passt zu den Werten einer Region | Stimmung dort + 3 |
+| Gesetz widerspricht ihnen um mehr als 40 Punkte | Stimmung dort − 5 |
+| Eigene Sprache in Schule und Amt | Stimmung der Minderheit + 6, Patrioten − 2 |
+| Sprache verboten | Stimmung der Minderheit − 12, Beziehung zu verwandten Staaten − 10, Wunsch nach Abspaltung |
+
+- **Verwandte im Ausland** schaffen Nähe: Beziehung + 5. Sie sind aber auch ein Anspruch: Wer eine Minderheit schlecht behandelt, gibt dem Nachbarn einen Grund, sich einzumischen
+- **Kultureller Einfluss** durch Radio, Film, Musik, Universitäten und Sport wirkt in Regionen mit ähnlicher Sprache oder ähnlichen Werten stärker. Er hebt dort dein Ansehen, langsam und dauerhaft
+
+Werte und Minderheiten wirken ab Etappe 6 als Teil der Stimmung je Region. Umgang mit Minderheiten, Föderationen und kultureller Einfluss kommen mit Etappe 10 (`PLAN.md`, Abschnitt 5.13).
+
+## 14. Flüchtlinge und Grenzen (Etappe 6)
+
+Hier steht, wie Wellen über die Karte ziehen. Was du zu Hause entscheidest und wie Grenzanlagen wirken, steht in `POLITIK.md`, Abschnitt 10.
+
+| Ursache | Wie viele gehen, im Monat |
+|---|---|
+| Umkämpfte Region | 1 % der Einwohner |
+| Beschuss, Hunger oder Katastrophe | 3 % |
+| Verfolgung einer Gruppe | 2 % dieser Gruppe |
+| Tiefe Armut neben einem reichen Land | 0,1 % |
+
+- **Weg:** Sie ziehen eine Region im Monat weiter, entlang von Straßen, Küsten und offenen Grenzen, zum nächsten sicheren Land mit Verwandten, gleicher Sprache oder Arbeit. Du siehst Richtung und Größe auf der Karte und hast deshalb mindestens einen Monat, um zu antworten
+- **Niemand verschwindet:** Wer geht, fehlt in der Heimat als Arbeitskraft und zählt im Lager oder am Ziel weiter
+- **Rückkehr:** Endet die Ursache, geht jedes Jahr ein Fünftel derer zurück, die noch nicht eingegliedert sind
+- **Bots antworten** nach denselben Möglichkeiten wie du, je nach Charakter, Wohnraum und Stimmung. Manche schicken Flüchtlinge gezielt weiter oder verlangen Geld dafür, sie aufzuhalten
+- **Mauern sind Weltpolitik:** Baut ein Staat eine Mauer durch ein geteiltes Land, steigt die Spannung dort um 10. Fällt sie, sinkt die Spannung zwischen den Blöcken um 30, und Nachbarn mit schlechter Stimmung geraten in Bewegung
+- **Unruhen springen über:** Aufstände stecken auch Nachbarländer an (`POLITIK.md`, Abschnitt 5)
+
+## 15. Umwelt und Naturkatastrophen (Etappe 7)
+
+### Verschmutzung
+
+Jede Region hat einen Wert von 0 bis 100. Kohlekraftwerke und Schwerindustrie erhöhen ihn um 0,5 bis 1 im Monat, von allein sinkt er um 0,3.
+
+| Verschmutzung | Folge |
+|---|---|
+| unter 30 | niemand spricht darüber |
+| ab 30 | Stimmung − 2, Fische und Trinkwasser leiden |
+| ab 60 | Smog: Stimmung − 6, Ernte − 10 %, mehr Kranke |
+
+- **Flüsse und Wind tragen weiter:** Ein Drittel kommt in der Region flussabwärts an, auch jenseits der Grenze. Der Nachbar beschwert sich und verlangt Ausgleich
+- **Gegenmittel:** Filter halbieren den Ausstoß und kosten 5 % Leistung, dazu Kläranlagen, Wasserkraft und Atomkraft. Wind und Sonne folgen ab 1990
+- **Zeitgeist:** In den 1950ern gilt Rauch als Zeichen von Arbeit, die Folgen für die Stimmung zählen halb. Ab den 1970ern zählen sie voll, Umweltgruppen entstehen, und Gesetze zum Umweltschutz werden möglich
+
+### Atomunfall
+
+Ein Unfall kommt nur, wo Werke alt, überlastet oder schlecht gewartet sind. Vorzeichen und Auswege stehen in `POLITIK.md`, Abschnitt 12.
+
+- Die Region des Werks ist 60 Monate lang gesperrt, ihre Menschen brauchen ein neues Zuhause
+- Der Wind trägt die Folgen in ein bis drei Nachbarregionen, auch über Grenzen: Ernte dort − 50 % für 12 Monate
+- Offen informieren und warnen halbiert den Schaden bei anderen und bringt Hilfe. Vertuschen verdoppelt den Ärger, sobald Messgeräte im Ausland anschlagen, und das dauert höchstens einen Monat
+
+### Naturkatastrophen
+
+Sie treffen nur Gegenden, zu denen sie passen. Wie schlimm es wird, hängt von der Vorsorge ab. Große Katastrophen treffen ein Land höchstens alle 24 Monate.
+
+| Katastrophe | Wo | Vorzeichen | Folge | Vorsorge |
+|---|---|---|---|---|
+| Erdbeben | Türkei, Iran, Griechenland, Italien, Japan, Chile, Peru, Mexiko | leichte Beben | Trümmer, Obdachlose, Straßen zerstört | feste Bauweise, volle Lager |
+| Flut | große Flüsse und flache Küsten, zum Beispiel Niederlande, Bengalen, China | ein Monat Regen | Ernte und Häuser verloren | Deiche, Stauseen |
+| Dürre | Indien, Nordostafrika, Spanien, Australien | 3 trockene Monate | Ernte − 40 %, Wasserkraft halb | Speicher, Bewässerung |
+| Seuche | Hunger, Trümmer, volle Lager | erste Kranke | weniger Arbeitskräfte, Reisen stocken | Krankenhäuser, Impfungen |
+
+Die Hilfe entscheidet über Stimmung und Ruf: Schnelle Hilfe hebt die Stimmung der Region um 5, ausbleibende senkt sie um 10. Andere Staaten bieten Hilfe an, oft mit Bedingungen. Annehmen, verhandeln oder ablehnen ist eine politische Entscheidung. Wer anderen hilft, gewinnt Vertrauen (`POLITIK.md`, Abschnitt 7).
+
+### Klimawandel (Etappe 13)
+
+Was alle Staaten über Jahrzehnte ausstoßen, zählt zusammen. Ab den 1990er Jahren macht dieser Weltwert Dürren und Fluten häufiger. Auf Konferenzen streiten Staaten, wer verzichtet und wer zahlt. Ob das gelingt, hängt an denselben Interessen wie jeder andere Vertrag.
+
+## 16. Gebiet ohne Krieg
+
+### Kaufen, tauschen, pachten (Etappe 5)
+
+| Weg | Preis | Gut zu wissen |
+|---|---|---|
+| Kaufen | Startwert: 15 Jahreserträge der Region | Bots verkaufen nur bei Geldnot oder wenn eine Region mehr kostet, als sie bringt |
+| Tauschen | Region gegen Region, dazu ein Ausgleich | beendet manchen alten Streit, Spannung − 30 |
+| Pachten | jährlich ein Zehntel des Kaufpreises, 10 bis 99 Jahre | Der Pächter verwaltet und verdient, danach fällt das Gebiet zurück. Wer es behält, bricht einen Vertrag |
+
+- Verhandelt wird am Verhandlungstisch. In der Demokratie muss das Parlament zustimmen oder eine Volksabstimmung
+- **Die Menschen dort haben eine Meinung:** Der neue Besitzer beginnt mit 60 % Kontrolle. Unter 40 Zustimmung vor Ort entsteht Widerstand (`MILITAER.md`, Abschnitt 12)
+- Mit den Bewohnern übernimmst du auch ihre Schulden, Rechte und Verträge
+
+### Kolonien (Etappe 5)
+
+Wer Kolonien hat, wählt für jede eine Linie:
+
+| Linie | Ertrag | Vor Ort | In der Welt |
+|---|---|---|---|
+| Direkt verwalten | voll | Wunsch nach Unabhängigkeit + 1 im Monat | ehemalige Kolonien und Blockfreie kritisieren dich |
+| Selbstverwaltung | 70 % | + 0,3 im Monat, Schulen und Verwaltung wachsen mit | neutral |
+| Freigeben mit Vertrag | keiner, dafür Handelsvertrag | Beziehung beginnt bei + 40, guter Start | Ansehen + 5 |
+| Mit Gewalt festhalten | sinkt, Truppen kosten mehr | + 3 im Monat, Guerilla (`MILITAER.md`, Abschnitt 13) | Urteil + 1 im Monat |
+
+Der Wunsch nach Unabhängigkeit läuft von 0 bis 100. Ab 40 gibt es Proteste, ab 60 eine Bewegung, ab 80 Verhandlung oder Kampf. Jede Kolonie, die frei wird, erhöht ihn bei ihren Nachbarn um 5. So kann eine Welle entstehen, ohne dass ein Datum sie auslöst. Wer rechtzeitig Schulen und Verwaltung aufbaut, bekommt einen stabilen Partner statt eines zerfallenden Nachbarn.
+
+### Schiedsgericht (Etappe 5)
+
+Einen Grenzstreit können beide Seiten vor das Schiedsgericht des Weltrats bringen, wenn beide zustimmen. Nach 6 Monaten fällt der Spruch. Es zählt:
+
+| Was zählt | Gewicht |
+|---|---|
+| Was die Bewohner wollen | 40 % |
+| Wer das Gebiet bisher verwaltet und versorgt hat | 30 % |
+| Alte Verträge und Karten | 30 % |
+
+- Das Ergebnis ist Zuspruch, Teilung oder gemeinsame Verwaltung. Du siehst vorher eine Schätzung mit Gründen
+- Halten sich beide daran, sinkt die Spannung um 30. Was Einhalten und Missachten an Vertrauen bringt, steht in `POLITIK.md`, Abschnitt 7
+- Bots gehen vor Gericht, wenn ihre Aussichten gut sind oder ein Krieg zu teuer wäre. Kleine Staaten nutzen es am liebsten
+
+## 17. Reihenfolge beim Bauen
+
+Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in einer Testpartie nur Arbeit macht, wird vereinfacht oder gestrichen.
+
+- **Etappe 3:** Europakarte, acht Staaten mit Zielen und Gründen, einfacher Weltmarkt, einfacher Staatseditor
+- **Etappe 4:** Spannungen der acht Staaten, geplante Kriege der Bots
+- **Etappe 5:** alle 80 Staaten mit Führung, Charakter und gestaffeltem Denken, Szenarien und Schwierigkeit, Bündnisse, Weltrat, Handelswege, Engstellen, Pipelines, Verträge und Sanktionen, Konvois, Kolonien, Gebietskauf, Schiedsgericht, voller Staatseditor, erste nichtstaatliche Akteure
+- **Etappe 6:** Flüchtlinge und Grenzen, Werte und Minderheiten als Teil der Stimmung
+- **Etappe 7:** Schmuggel, Öl-Kartell, Umwelt und Naturkatastrophen
+- **Etappe 8:** Exilregierungen und Bewegungen gestürzter Anführer
+- **Etappe 9:** Atomkraft als Großprojekt, Atomunfälle
+- **Etappe 10:** neue Staaten auf allen Wegen, Zerfall und Bürgerkrieg, Föderationen, kultureller Einfluss
+- **Etappe 12 und 13:** Modding, danach Klimawandel, Wind und Sonne
+
+### Was Tests prüfen
+
+- Kein Bot beginnt einen Krieg ohne Grund, der im Dossier steht, und ohne 6 Monate Vorbereitung
+- Bots bekommen auf keiner Stufe der Schwierigkeit Waren, Truppen oder Wissen geschenkt
+- Eine gesperrte Engstelle lenkt den Handel um und hebt Preise, ohne dass Waren verloren gehen
+- Flüchtlinge bleiben als Einwohner gezählt, bis sie am Ziel oder zurück sind
