@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { alsText, ausText, darfScherzen, inNot, monat, neuePartie, profilVon, type Partie, type Staat } from '../src/logik';
 import { entscheide, ereignisMonat } from '../src/logik/ereignisse';
-import { drucke, druckeGesetz } from '../src/logik/presse';
+import { drucke, druckeEntscheidung, druckeGesetz } from '../src/logik/presse';
 import { hatVerein } from '../src/logik/scherz';
 import { bekanntmachung, radioart, radioMonat, registerzeilen, spruch, titel, waehleAnzeige } from '../src/logik/verzierung';
 import { briefMonat } from '../src/logik/leserbriefe';
@@ -103,6 +103,17 @@ describe('Anzeigen', () => {
     for (let i = 1; i < welt.length; i++) expect(welt[i] - welt[i - 1]).toBeGreaterThanOrEqual(SCHERZ.weltAlle);
   });
 
+  it('kommen nie zwei Monate hintereinander von derselben Firma, und die Welt meldet sich, sobald sie wieder dran ist', () => {
+    let vorher: string | undefined, zuletzt = -SCHERZ.weltAlle;
+    for (let m = 0; m < 30; m++) {
+      const a = drucken(m), w = a && anzeigenwerte(a);
+      if (w?.von) expect(w.von, `Monat ${m}`).not.toBe(vorher);
+      if (w?.rubrik === 'welt') { expect(m - zuletzt).toBeGreaterThanOrEqual(SCHERZ.weltAlle); expect(m - zuletzt).toBeLessThanOrEqual(SCHERZ.weltAlle + 4); zuletzt = m; }
+      vorher = w?.von;
+    }
+    expect(zuletzt).toBeGreaterThan(20);
+  });
+
   it('warten auf ihren Anlass, und wer einen Verein braucht, wartet weiter', () => {
     for (let m = 0; m < 100; m++) drucken(m);
     for (const a of ANZEIGENLISTE) { const { wann } = anzeigenwerte(a); if (wann?.verein || wann?.brief || wann?.wahl === 'danach') expect(zaehler()[`anzeige-${a}`], a).toBeUndefined(); }
@@ -157,10 +168,23 @@ describe('Radio und Plakate', () => {
     expect(satire(p).radio!.text).not.toMatch(/[{}]/);
   });
 
-  it('heben die Zeile auf, wenn der Rundfunk ohnehin eine Nachricht hat', () => {
+  it('heben die Zeile auf, wenn der Rundfunk etwas Schlechtes oder eine Entscheidung meldet, sonst nicht', () => {
+    stelle(1); drucke(p, s, 'streik', 1, {}); radioMonat(p, s);
+    expect(radioart(p, s)).toBeNull(); expect(satire(p).radio).toBeNull();
     stelle(2); drucke(p, s, 'wahlkampf', -1, { p: 50 }); radioMonat(p, s);
-    expect(radioart(p, s)).toBeNull();
-    stelle(3); radioMonat(p, s); expect(radioart(p, s)).toBe('hollerstett');
+    expect(radioart(p, s)).toBe('hollerstett'); expect(satire(p).radio).not.toBeNull();
+    druckeEntscheidung(p, s, 'Freibier', {}); expect(satire(p).radio).toBeNull();
+  });
+
+  it('losen unter allem, was keinen Anlass braucht, und die Kurzwelle kommt höchstens alle sieben Monate', () => {
+    const wellen = new Set<string>(), rest = new Set<string>();
+    for (let w = 1; w < 25; w++) {
+      p = land(w); [s] = p.staaten;
+      const jetzt = Array.from({ length: 30 }, (_, m) => { stelle(m); radioMonat(p, s); return radioart(p, s); }), ohne = jetzt.filter(r => r && !radiowerte(r).wann), welle = jetzt.flatMap((r, m) => r && radiowerte(r).sendung === 'kurzwelle' ? [m] : []);
+      wellen.add(jetzt[welle[0]]!); rest.add(ohne.find(r => radiowerte(r!).sendung !== 'kurzwelle')!);
+      expect(welle.length).toBeGreaterThan(2); welle.forEach((m, i) => expect(m - (welle[i - 1] ?? -99)).toBeGreaterThanOrEqual(SENDUNGEN.kurzwelle.alle!));
+    }
+    expect(wellen.size).toBeGreaterThan(3); expect(rest.size).toBeGreaterThan(3);
   });
 
   it('spotten über alle vier Parteien zugleich oder über keine', () => {

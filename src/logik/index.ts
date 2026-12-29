@@ -39,4 +39,4 @@ export { waehleAus, wuerfel } from './zufall';
 export { besterPlatz } from './bauplatz';
 export { darfScherzen, inNot } from './scherz';
 export { briefVon, buendnisVon, fahrplan, gegnerVon, groesse, hoehepunktVon, imStreit, laufende, vereinsort, zulauf } from './vereine';
-export { bekanntmachung, druckt, radioart, rauchbezirk, registerzeilen, spruch, streikbezirk, titel } from './verzierung';
+export { bekanntmachung, druckt, nachrichtGehtVor, radioart, rauchbezirk, registerzeilen, spruch, streikbezirk, titel } from './verzierung';

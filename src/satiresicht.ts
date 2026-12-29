@@ -2,7 +2,7 @@
  * Satireteil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Sätze und Titel. Alles nur Zierde.
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie oder verbraucht Zufall. Ob gerade gescherzt werden darf, sagt allein `darfScherzen`.
  */
-import { bekanntmachung, darfScherzen, druckt, imWahlkampf, inNot, monat, radioart, rauchbezirk, spruch, STAEDTE, streikbezirk, titel, waehleAus, zehntelProzent, type Ausgabe, type Partie, type Staat } from './logik';
+import { bekanntmachung, darfScherzen, druckt, imWahlkampf, inNot, monat, nachrichtGehtVor, radioart, rauchbezirk, spruch, STAEDTE, streikbezirk, titel, waehleAus, zehntelProzent, type Ausgabe, type Partie, type Staat } from './logik';
 import { anzeigenwerte, PLAKATE, RUBRIKEN, type Rubrik } from './werte/anzeigen';
 import { TAFELN } from './werte/fundstuecke';
 import { PARTEIEN, PARTEILISTE, type Partei } from './werte/politik';
@@ -16,7 +16,7 @@ import { TITEL } from './werte/titel';
 export interface Anzeigentext { rubrik: Rubrik; kopf: string; text: string; /** In dieser Zeitung steht sie */ blatt: Blatt }
 export interface Plakat { partei: Partei; name: string; farbe: string; text: string }
 export interface Satire {
-  /** Unterhaltung im Radio dieses Monats. null heißt Tanzmusik. Eine Nachricht des Rundfunks geht vor. */
+  /** Unterhaltung im Radio dieses Monats. null heißt: Eine wichtige Nachricht geht vor, oder es ist nichts mehr da. */
   radio: { name: string; text: string } | null;
   /** Anzeige je Ausgabe, nach deren Nummer */
   anzeigen: Readonly<Record<number, Anzeigentext>>;
@@ -36,6 +36,7 @@ export const OHNE_SATIRE: Satire = { radio: null, anzeigen: {}, plakate: [], taf
 const TAFEL_NACH_FELD = Object.fromEntries(STAEDTE.map(x => [x.feld, TAFELN[x.name]]));
 
 function radio(p: Partie, s: Staat, darf: boolean): Satire['radio'] {
+  if (nachrichtGehtVor(p, s)) return null;
   if (inNot(s)) return { name: BLAETTER.rundfunk.name, text: RADIO_NOT };
   const art = darf ? radioart(p, s) : null;
   if (!art) return null;

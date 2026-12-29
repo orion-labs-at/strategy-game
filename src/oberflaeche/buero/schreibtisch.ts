@@ -74,18 +74,18 @@ export class Schreibtisch implements Seite {
   /* ---------- Auf dem Tisch ---------- */
 
   private radio(): HTMLElement {
-    // Nachrichten aus diesem Monat gehen vor, dann kommt die Unterhaltung, dann die Nachrichten vom letzten Monat, sonst Tanzmusik.
-    const { monat } = this.b.leitstand.lage.zeit, a = this.b.politik.zeitung.find(x => x.monat >= monat - 1 && x.texte.some(t => t.blatt === 'rundfunk')), spass = a?.monat === monat ? null : this.b.leitstand.satire.radio, t = spass ? undefined : a?.texte.find(x => x.blatt === 'rundfunk')?.text;
+    // Erst die Unterhaltung, wenn keine wichtige Nachricht vorgeht, dann die Nachrichten aus diesem und dem letzten Monat, sonst Tanzmusik.
+    const { monat } = this.b.leitstand.lage.zeit, a = this.b.politik.zeitung.find(x => x.monat >= monat - 1 && x.texte.some(t => t.blatt === 'rundfunk')), spass = this.b.leitstand.satire.radio, t = spass ? undefined : a?.texte.find(x => x.blatt === 'rundfunk')?.text;
     return h('button', { class: 'bu-ding bu-radio', 'data-merk': 'radio', onclick: () => this.b.schlageAuf('presse') }, radio(),
       h('span', { class: 'bu-durchsage' }, h('b', {}, spass?.name ?? BLAETTER.rundfunk.name), t ? zitat(t) : spass ? spass.text : 'Im Radio läuft Tanzmusik. Nachrichten gibt es, sobald etwas geschieht.'));
   }
 
   private zeitung(): HTMLElement {
-    const [a] = this.b.politik.zeitung, t = a && (a.texte.find(x => x.blatt !== 'rundfunk') ?? a.texte[0]), rest = a?.texte.filter(x => x !== t && x.blatt !== 'rundfunk') ?? [];
-    return h('button', { class: `bu-ding bu-titelseite${a ? '' : ' bu-ohne'}`, 'data-merk': 'zeitung', 'aria-label': a ? `Zeitung von heute: ${t.text}` : 'Zeitung', onclick: () => this.b.schlageAuf('presse') },
+    const [a] = this.b.politik.zeitung, t = a && (a.texte.find(x => x.blatt !== 'rundfunk') ?? a.texte[0]), gross = a?.art === 'entscheidung' ? a.anlass : t?.text, rest = a?.texte.filter(x => x !== t && x.blatt !== 'rundfunk') ?? [];
+    return h('button', { class: `bu-ding bu-titelseite${a ? '' : ' bu-ohne'}`, 'data-merk': 'zeitung', 'aria-label': a ? `Zeitung von heute: ${gross}` : 'Zeitung', onclick: () => this.b.schlageAuf('presse') },
       h('span', { class: 'bu-mast' }, t ? BLAETTER[t.blatt].name : 'Schichtblatt'),
       h('span', { class: 'bu-datumszeile' }, h('i', {}, a ? datum(a.monat) : this.b.leitstand.lage.zeit.datum), h('i', {}, t ? BLAETTER[t.blatt].art : 'Zeitung der Arbeiter')),
-      h('strong', {}, t ? t.text : 'Die erste Ausgabe ist noch im Druck'),
+      h('strong', {}, gross ?? 'Die erste Ausgabe ist noch im Druck'),
       druckbild(a?.art ?? 'fabrik'),
       ...rest.slice(0, 2).map(x => h('span', { class: 'bu-meldung' }, h('b', {}, BLAETTER[x.blatt].name), x.text)),
       !a && h('span', { class: 'bu-meldung' }, 'Sobald im Land etwas geschieht, steht es hier.'));

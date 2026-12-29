@@ -1,22 +1,30 @@
 import type { Moment, Vereinsart } from './scherz';
 
 /** Die Sendungen des Landesrundfunks. Alle Namen sind erfunden. */
-export type Sendung = 'petersil' | 'rat' | 'kommastell' | 'kreis' | 'hollerstett' | 'munter' | 'wetter';
+export type Sendung = 'petersil' | 'rat' | 'kommastell' | 'kreis' | 'hollerstett' | 'munter' | 'wetter' | 'kurzwelle';
 /** Platzhalter: {n} zählt mit dem Monat, {im} nennt den Bezirk, um den es geht. */
 export interface Radiowerte { sendung: Sendung; text: string; wann?: Moment }
 
 /** `name` steht über der Zeile, wenn sie sich nicht selbst vorstellt. `alle`: So viele Monate liegen mindestens zwischen zwei Folgen. `folge`: So weit war die Sendung im Januar 1950. */
 export interface Sendungswerte { name?: string; alle?: number; folge?: number }
 export const SENDUNGEN: Record<Sendung, Sendungswerte> = {
-  petersil: { folge: 1 }, rat: {}, kommastell: {}, kreis: { name: 'Die runde Viertelstunde', alle: 2 }, hollerstett: { folge: 190 }, munter: { name: 'Munter um fünf, mit Alfons Zwirn' }, wetter: {},
+  petersil: { folge: 1 }, rat: {}, kommastell: {}, kreis: { name: 'Die runde Viertelstunde, mit den Kreisdenkern', alle: 2 }, hollerstett: { folge: 190 }, munter: { name: 'Munter um fünf, mit Alfons Zwirn' }, wetter: {},
+  kurzwelle: { name: 'Kurzwelle, mit viel Rauschen', alle: 7 },
 };
 
 const wer = (verein: Vereinsart): Moment => ({ verein });
 
-/** Reine Verzierung. Einmal im Monat gewinnt die erste Zeile von oben, die passt, und jede kommt nur einmal je Partie. Höchstens 150 Zeichen, sonst läuft sie im Büro aus dem Kasten. */
+/** Reine Verzierung. Einmal im Monat gewinnt die erste Zeile von oben, die passt, und jede kommt nur einmal je Partie. Hat sie keinen Anlass, lost der Startwert unter allen ohne Anlass, die Kurzwelle für sich. So klingt nicht jede Partie gleich. Höchstens 150 Zeichen, sonst läuft sie im Büro aus dem Kasten. */
 export const RADIO = {
   // Ganz oben, weil sie nur in den ersten Monaten kommt. Später kennt das ganze Land den Oberförster.
   hollerstett: { sendung: 'hollerstett', text: 'Heute Abend: Oberförster Hollerstett, Folge {n}. Er hat zwei Eisen im Feuer und keine Ahnung.', wann: { bis: 5 } },
+  // Vereine aus aller Welt, einmal im knappen halben Jahr
+  welleErde: { sendung: 'kurzwelle', text: 'Wellington: Der Klub der eckigen Erde sucht die vierte Ecke. Gefunden hat er bisher fünf.' },
+  welleUhr: { sendung: 'kurzwelle', text: 'Montevideo: Ein Dorf hat die Uhr abgeschafft. Niemand kommt mehr zu spät. Es kommt auch niemand mehr.' },
+  welleEile: { sendung: 'kurzwelle', text: 'Buenos Aires: Der Verband der Ungeduldigen hat sich schon wieder aufgelöst. Die Gründung ist nächste Woche.' },
+  welleStille: { sendung: 'kurzwelle', text: 'Kopenhagen: Der Bund für mehr Stille hat getagt. Die Polizei kam dreimal wegen Lärms.' },
+  welleVorhang: { sendung: 'kurzwelle', text: 'Lissabon: Der Verein der Unsichtbaren hat ein Gruppenfoto gemacht. Es zeigt einen sehr schönen Vorhang.' },
+  welleBesser: { sendung: 'kurzwelle', text: 'Toronto: Der Klub der Besserwisser hat gewählt. Es gibt jetzt neunzig Vorsitzende.' },
 
   petersilAufsicht: { sendung: 'petersil', text: 'Oberinspektor Petersil, Teil {n}. Auf Wunsch der Aufsicht löst ab heute die Aufsicht den Fall. Sie war es nicht.', wann: { gesetz: ['presse', 1] } },
   petersilStreik: { sendung: 'petersil', text: 'Oberinspektor Petersil, Teil {n}. Wegen Streiks spricht er alle Rollen selbst. Er verhört sich seit acht Uhr und schweigt.', wann: { streik: true } },
@@ -51,6 +59,12 @@ export const RADIO = {
   wetterWahl: { sendung: 'wetter', text: 'Die Regierung meldet Aufheiterung, die Opposition Sturm. Draußen ist Nebel.', wann: { wahl: 'kampf' } },
   wetterAmt: { sendung: 'wetter', text: 'Das Freiwillige Amt hat heute bis 22 Uhr geöffnet. Die anderen Ämter bitten, das nicht weiterzusagen.', wann: wer('freiesamt') },
   wetter: { sendung: 'wetter', text: 'Das Wetter: im Norden Regen, im Süden Regen, in Bonn zuversichtlich.' },
+
+  ratBenehmen: { sendung: 'rat', text: 'Rat in allen Lagen: gutes Benehmen. Wer gähnt, hält die Hand vor den Mund. Wer regiert, hält sie auf.' },
+  petersilUrlaub: { sendung: 'petersil', text: 'Oberinspektor Petersil, Teil {n}. Der Täter war der Gärtner. Der Gärtner war im Urlaub. Der Urlaub war nicht genehmigt.' },
+  kommastellMinister: { sendung: 'kommastell', text: 'Professor Kommastell hat nachgerechnet: Jeder zweite Minister ist überflüssig. Welcher, sagt er erst nach der Wahl.' },
+  hollerstettDackel: { sendung: 'hollerstett', text: 'Oberförster Hollerstett gesteht heute alles. Leider nur dem Dackel.' },
+  munterBeugen: { sendung: 'munter', text: 'Guten Morgen! Heute Rumpfbeugen. Alfons Zwirn liegt noch und zählt für Sie mit.' },
 } as const satisfies Record<string, Radiowerte>;
 export type Radioart = keyof typeof RADIO;
 export const RADIOLISTE = Object.keys(RADIO) as Radioart[];

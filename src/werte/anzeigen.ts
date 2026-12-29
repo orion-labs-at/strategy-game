@@ -68,6 +68,11 @@ export const ANZEIGEN = {
   ulanbator: { rubrik: 'welt', text: 'Ulan-Bator: Ärger auf dem Land. Neuer Nachbar zieht bis auf dreißig Kilometer heran.' },
   paris: { rubrik: 'welt', text: 'Paris: Generalstreik gegen das Streiken. Alle arbeiten, die Regierung tagt in Sorge.' },
   santiago: { rubrik: 'welt', text: 'Santiago: Kongress der Längsdenker. Wer breit denkt, bekommt nasse Füße.' },
+  genf: { rubrik: 'welt', text: 'Genf: Weltkonferenz für kürzere Konferenzen geht in die fünfte Woche.' },
+  zuerich: { rubrik: 'welt', text: 'Zürich: Verein der Erbsenzähler zählt noch einmal nach. Es fehlt eine.' },
+  rom: { rubrik: 'welt', text: 'Rom: Regierung zurückgetreten. Die neue ist dieselbe in anderer Reihenfolge.' },
+  stockholm: { rubrik: 'welt', text: 'Stockholm: Preis für den bescheidensten Menschen der Welt verliehen. Seine Dankesrede läuft noch.' },
+  edinburgh: { rubrik: 'welt', text: 'Edinburgh: Schlossgespenst hat gekündigt. Die Gäste waren ihm unheimlich.' },
 } as const satisfies Record<string, Anzeigenwerte>;
 export type Anzeigenart = keyof typeof ANZEIGEN;
 export const ANZEIGENLISTE = Object.keys(ANZEIGEN) as Anzeigenart[];

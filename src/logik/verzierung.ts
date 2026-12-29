@@ -15,7 +15,7 @@ import { darfScherzen, hatVerein } from './scherz';
 import { streikt, wachstum } from './stimmung';
 import { stadtlagen } from './szenario';
 import type { Partie, Staat } from './typen';
-import { wuerfel } from './zufall';
+import { waehleAus, wuerfel } from './zufall';
 
 /* Reine Verzierung: Anzeigen, Radiozeilen, Zettel, Sätze und Titel. Nichts davon wirkt auf die Partie, sie merkt sich nur in `druck.zaehler`, in welchem Monat welche Zeile dran war. Deshalb nie `zufall` und nie `p.nummer`. */
 
@@ -41,15 +41,16 @@ export function registerzeilen(p: Partie): Anzeigenart[] {
 /** Anzeigen stehen in Zeitungen, nicht im Rundfunk und nicht auf dem Flugblatt. */
 export const druckt = (b: Blatt): boolean => b !== 'rundfunk' && b !== 'flugblatt';
 
-/** Sucht die Anzeige für die nächste Ausgabe und merkt sie sich. Was gerade zur Lage passt, geht vor. Ist nichts mehr übrig, bleibt die Stelle leer. */
+/** Sucht die Anzeige für die nächste Ausgabe und merkt sie sich. Was gerade zur Lage passt, geht vor, ebenso „Aus aller Welt“, sobald es wieder dran ist. Keine Firma wirbt zwei Monate hintereinander. Ist nichts mehr übrig, bleibt die Stelle leer. */
 export function waehleAnzeige(p: Partie, s: Staat, schlecht: boolean): Anzeigenart | undefined {
   if (!nurHier(p, s) || schlecht || !darfScherzen(p, s)) return undefined;
   const { zaehler } = s.politik.druck, m = monat(p), passt = pruefer(p, s), register = registerzeilen(p), welt = ANZEIGENLISTE.some(a => anzeigenwerte(a).rubrik === 'welt' && m - (zaehler[zaehlname(a)] ?? -SCHERZ.weltAlle) < SCHERZ.weltAlle);
+  const warben = new Set(ANZEIGENLISTE.filter(a => (zaehler[`anzeige-${a}`] ?? -9) >= m - 1).map(a => anzeigenwerte(a).von));
   let best: Anzeigenart | undefined, wert = -1;
   ANZEIGENLISTE.forEach((a, i) => {
     const w = anzeigenwerte(a), davor = w.nach ? zaehler[`anzeige-${w.nach}`] ?? m : -1;
-    if (zaehlname(a) in zaehler || register.includes(a) || w.rubrik === 'welt' && welt || !passt(w.wann) || davor >= m) return;
-    const n = (w.wann || w.nach ? 1 : 0) + wuerfel(p.startwert, m, i, 43);
+    if (zaehlname(a) in zaehler || register.includes(a) || w.rubrik === 'welt' && welt || w.von && warben.has(w.von) || !passt(w.wann) || davor >= m) return;
+    const n = (w.wann || w.nach || w.rubrik === 'welt' ? 1 : 0) + wuerfel(p.startwert, m, i, 43);
     if (n > wert) { wert = n; best = a; }
   });
   if (best) zaehler[zaehlname(best)] = m;
@@ -58,15 +59,17 @@ export function waehleAnzeige(p: Partie, s: Staat, schlecht: boolean): Anzeigena
 
 /* ---------- Radio ---------- */
 
-/** Die Nachricht des Rundfunks aus diesem Monat. Gibt es eine, hört niemand die Unterhaltung. */
-export const rundfunknachricht = (p: Partie, s: Staat): string | null => s.politik.zeitung.findLast(a => a.monat === monat(p) && a.texte.some(t => t.blatt === 'rundfunk'))?.texte.find(t => t.blatt === 'rundfunk')!.text ?? null;
+/** Hat der Rundfunk in diesem Monat etwas Schlechtes, ein Gesetz oder eine Entscheidung zu melden? Dann entfällt die Unterhaltung. Alles andere steht ohnehin in der Zeitung daneben. */
+export const nachrichtGehtVor = (p: Partie, s: Staat): boolean => s.politik.zeitung.some(a => a.monat === monat(p) && (a.schlecht || a.art === 'gesetz' || a.art === 'entscheidung') && a.texte.some(t => t.blatt === 'rundfunk'));
 
-/** Einmal im Monat gewinnt die erste Zeile, die passt. Läuft ohnehin eine Nachricht, bleibt sie für später aufgehoben. */
+/** Einmal im Monat gewinnt die erste Zeile, die passt. Hat sie keinen Anlass, entscheidet das Los unter ihresgleichen. Geht eine Nachricht vor, bleibt sie für später aufgehoben. */
 export function radioMonat(p: Partie, s: Staat): void {
-  if (!nurHier(p, s) || !darfScherzen(p, s) || rundfunknachricht(p, s) !== null) return;
+  if (!nurHier(p, s) || !darfScherzen(p, s) || nachrichtGehtVor(p, s)) return;
   const { zaehler } = s.politik.druck, m = monat(p), passt = pruefer(p, s);
   const zuletzt = (x: Sendung): number => Math.max(...RADIOLISTE.filter(r => radiowerte(r).sendung === x).map(r => zaehler[`radio-${r}`] ?? -99));
-  const art = RADIOLISTE.find(r => { const { sendung, wann } = radiowerte(r); return !(`radio-${r}` in zaehler) && passt(wann) && m - zuletzt(sendung) >= (SENDUNGEN[sendung].alle ?? 1); });
+  const frei = RADIOLISTE.filter(r => { const { sendung, wann } = radiowerte(r); return !(`radio-${r}` in zaehler) && passt(wann) && m - zuletzt(sendung) >= (SENDUNGEN[sendung].alle ?? 1); });
+  const [erste] = frei, welle = (r: Radioart): boolean => radiowerte(r).sendung === 'kurzwelle';
+  const art = erste && (radiowerte(erste).wann ? erste : waehleAus(frei.filter(r => !radiowerte(r).wann && welle(r) === welle(erste)), p.startwert, m, 46));
   if (art) zaehler[`radio-${art}`] = m;
 }
 
