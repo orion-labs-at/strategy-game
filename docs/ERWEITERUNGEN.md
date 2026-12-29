@@ -6,7 +6,7 @@ Hier stehen nur Ideen, die zum Plan passen, aber noch **nicht entschieden** sind
 
 ## Übersicht
 
-Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 10 bis 15 sind neue Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Drei Nummern fehlen, weil sie eingeplant sind und jetzt in `PLAN.md` stehen: Nr. 1 (Regelschalter) in Paket 5b.10, Nr. 8 (Alt oder neu aufbauen) als V1.19 und Nr. 9 (die Gegenkandidatin) als V1.22.
+Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 10 bis 15 sind Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Nr. 16 bis 19 hat Finn in den Kapiteln 59 bis 62 der `IDEEN-2026-12-29.md` gewünscht. Offen sind dort nur Umfang und Zeitpunkt. Drei Nummern fehlen, weil sie eingeplant sind und jetzt in `PLAN.md` stehen: Nr. 1 (Regelschalter) in Paket 5b.10, Nr. 8 (Alt oder neu aufbauen) als V1.19 und Nr. 9 (die Gegenkandidatin) als V1.22.
 
 | Nr. | Baustein | Nach Etappe | Aufwand | Gewinn |
 |---|---|---|---|---|
@@ -22,6 +22,10 @@ Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe.
 | 13 | Karikatur des Monats | 6a | klein | mittel |
 | 14 | Brief an dich selbst | V1 | klein | mittel |
 | 15 | Memoiren | 6b | klein | mittel |
+| 16 | Steueroasen | 7 | klein bis mittel | mittel |
+| 17 | Geheimbünde | 8 | mittel | mittel bis hoch |
+| 18 | Eigene Fahrzeuge entwerfen | 9 | groß | hoch |
+| 19 | Militärakademie | 8 | klein bis mittel | mittel |
 
 ## 2. Zuschauermodus
 - Der Welt ohne eigenen Staat zusehen, mit Dossiers und Gründen aller Regierungen
@@ -79,6 +83,27 @@ Fest steht: Das Spiel ist für einen Spieler gegen Bots gebaut. Mehrspieler ist 
 - Das prägt den Ruf deines Nachfolgers. Wer verschweigt, gibt ihm einen besseren Start, bis geöffnete Archive oder alte Weggefährten widersprechen
 - Verbindet Chronik, Nachfolge und Geheimarchive
 
+## 16. Steueroasen
+- Kleine Staaten locken mit niedrigen Steuern Geld aus großen an. Dir fehlt es in der Kasse, ihnen bringt es Schutz, denn viele Mächtige haben dort ein Konto
+- Du gehst dagegen vor, duldest es oder nutzt es selbst. Als Kleinstaat kannst du auch eine werden
+- Verbindet Steuern, Konzerne und das Privatkonto
+
+## 17. Geheimbünde
+- Ein Zirkel von Offizieren, eine Studentengruppe oder ein Club von Unternehmern verfolgt eigene Ziele. Man erkennt ihn an Kleinigkeiten: Dieselben Leute stimmen gleich ab, reisen zugleich, tragen dieselbe Nadel
+- Du beobachtest, trittst bei, zerschlägst ihn oder benutzt ihn. Jeder Weg macht andere misstrauisch
+- Erfunden und ohne Vorbild. Kein Bund lenkt heimlich die Welt, jeder hat nur so viel Einfluss wie andere Akteure. So wird daraus keine Verschwörungserzählung
+- Verbindet Loyalität, Geheimdienst und Putschgefahr
+
+## 18. Eigene Fahrzeuge entwerfen
+- Panzer, Flugzeuge und Schiffe aus Bauteilen: Schutz, Tempo und Kosten ziehen in verschiedene Richtungen
+- Groß, weil Balance, Bots und Bilder mitwachsen müssen. Kleiner Anfang: drei Schwerpunkte je Fahrzeug statt freier Bauteile
+- Verbindet Forschung, Fabriken und Schlacht. Gegen jeden Entwurf muss es ein Mittel geben
+
+## 19. Militärakademie
+- Du legst den Schwerpunkt fest: Angriff, Verteidigung oder Täuschung. Neue Generäle bringen ihn mit, alte lernen ihn langsam
+- Ein Wechsel dauert Jahre, und ein Gegner, der die Schule kennt, stellt sich darauf ein. Eng verwandt mit den Doktrinen aus Nr. 5, deshalb am besten zusammen
+- Verbindet Generäle, Haushalt und Bots, die sich anpassen
+
 ## Kleine Regeln, noch offen
 
 Sie lassen sich an vorhandene Bausteine anhängen und brauchen keine neue Bedienung:
@@ -93,6 +118,9 @@ Der Baustein steht im Plan, nur diese Frage ist noch frei:
 
 | Frage | Betrifft |
 |---|---|
+| Wie heißen die drei Figuren der Gegenkandidatur? Kapitel 48 macht Vorschläge. Mindestens der Nachname des Bergmanns braucht Ersatz, weil er an echte Personen erinnert | V1.22 |
+| Welche zwei Staaten führen den ersten Grenzstreit? Unter den acht im Testlauf haben 1950 nur Polen und die Sowjetunion eine gemeinsame Grenze und beide eine Armee. Sonst spielt er wie die Teststadt außerhalb der Partie, zwischen zwei erfundenen Seiten | 4.21 |
+| Soll es ein Szenario zum Zusammenhalten eines Kolonialreichs geben (Kapitel 60)? Nur, wenn Freigeben als Erfolg zählt und niemand für Unterdrückung belohnt wird | 12 |
 | Wie lang ist ein Monat, wenn die ganze Welt offen ist: 12 Sekunden wie im Europa-Testlauf (Startwert) oder 24 wie in Westdeutschland? | 5a |
 | Kommen Ordnungsliga und Bürgerkreis mit den acht Gruppen zurück, oder bleibt es bei vier Parteien? | 6a |
 | Welches Geheimnis hat die kleine Stadt: eine Glocke, ein Labor oder einen Gedenkstein? | 5b |

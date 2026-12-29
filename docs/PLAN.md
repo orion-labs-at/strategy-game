@@ -809,6 +809,7 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 5b | Seegrenzen und Fischereistreit | Boote, Netze und Küstenwache: ein Streit, der heiß läuft, ohne gleich Krieg zu sein | Marine, Schiedsgericht |
 | 5b | Entwicklungshilfe | Geld und Fachleute für ärmere Staaten bringen Einfluss. Andere Geber bieten mit | Weltbank, Verhandlungstisch |
 | 5b | Flughäfen und Pipelines | neue Handelswege, neue Ziele für Angriffe | Handelswege |
+| 5b | Konferenzen | bis zu vier Staatschefs an einem Tisch, Lager bilden sich, Verbündete gewinnt man vorher (Kapitel 57) | Verhandlungstisch |
 | 6a | Wehrpflicht oder Berufsarmee | viele Soldaten mit wenig Erfahrung oder wenige teure Profis | Gesetz Wehrdienst (4), acht Gruppen |
 | 6a | Veteranen | wollen Arbeit, Wohnung, Rente und Anerkennung. Vergessene folgen einem unzufriedenen General | Krieg |
 | 6a | Unglücke in Gruben und Werken | treffen nur Betriebe, die zu lange voll ausgelastet waren. Die Gewerkschaft warnt vorher (`WELT.md`, Abschnitt 15) | acht Gruppen, Presse |
@@ -839,7 +840,7 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 7 | Börse und Aktien | Staatsfirmen an die Börse bringen, Spekulanten, Crash | Konzerne |
 | 7 | Währung | Währungsreform, eigene Währung, Goldreserven | Inflation |
 | 7 | Landwirtschaft und Hungersnot | Missernte und Dürre, Lebensmittelhilfe als Druckmittel | Wetter, Handel |
-| 7 | Rationierung | Lebensmittelmarken verteilen Mangel gerecht und nähren den Schwarzmarkt | Schwarzmarkt |
+| 7 | Rationierung | Lebensmittelmarken verteilen Mangel gerecht und nähren den Schwarzmarkt. Im Krieg gibt es eine einfache Form schon ab Etappe 4 | Schwarzmarkt |
 | 7 | Rüstungsexport | Geld und Einfluss, aber Mitverantwortung, wenn damit Krieg geführt wird | Urteil der Welt |
 | 7 | Tourismus | Geld und Ansehen, bricht bei Krieg und Unruhen sofort ein | Stimmung je Region, Verkehr |
 | 7 | Verschmutzung | Smog und verseuchte Flüsse, auch über Grenzen hinweg | Industrie, Stimmung je Region |
@@ -847,7 +848,7 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 7 | Fernsehnetz | mehr Reichweite für Politik und Presse, ab 1960 | Haushalt, Presse |
 | 7 | Fernsehduelle | ab den 1960ern im Wahlkampf: vorbereiten, angreifen oder absagen | Fernsehnetz, Wahlkampf |
 | 8 | Kriminalität und Mafia | Banden unterwandern Wirtschaft und Politik | Schwarzmarkt, Geheimdienst |
-| 8 | Privatvermögen | geheimes Auslandskonto als Absicherung für den Sturz | schwarze Kassen |
+| 8 | Privatvermögen | eigenes Konto, Luxus, gekaufter Einfluss und Auslandskonto als Absicherung für den Sturz (Pakete 8.17 und 8.18) | schwarze Kassen |
 | 8 | Exil | nach einem Sturz aus dem Ausland weiterspielen, siehe Abschnitt 4 | Untergrund |
 | 8 | Wirtschaftsspionage | fremde Technik stehlen | Agenten |
 | 8 | Agentenaustausch | gefangene Agenten tauschen, zum Beispiel auf einer Brücke, als eigene Szene | Gegenspionage |
@@ -857,7 +858,9 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 8 | Terrorgruppen ab den 1970ern | Bedrohung und politische Krise, manche von Staaten unterstützt | Untergrund |
 | 8 | Dissidenten und Exilregierungen | Asyl geben, unterstützen oder ausliefern | Geheimpolizei |
 | 9 | Bildung und Universitäten | Forscher und Wachstum, aber auch kritische Studenten. Voll wirksam erst nach etwa 10 Jahren | Forschung |
-| 9 | Rotes Telefon | direkte Leitung zwischen Großmächten, entschärft Krisen | Atomwaffen |
+| 9 | Rotes Telefon | direkte Leitung zwischen Großmächten, entschärft Krisen und hilft, einen Fehlalarm in wenigen Entscheidungen aufzuklären | Atomwaffen |
+| 9 | Wettlauf um Talente | Forscher, Ingenieure und Ärzte gehen dorthin, wo es besser ist. Bleiben sie, forscht man schneller (Kapitel 60) | Forschung, Zuwanderung |
+| 9 | Geheime Forschungsprojekte | Überschallflugzeug, Superschiff oder Regierungsbunker. Manche gelingen, manche verschlingen nur Geld, und Warnzeichen gibt es vorher (Kapitel 61) | Forschung, Haushalt |
 | 9 | Alarmstufen | von Frieden bis Atomkrieg, weltweit sichtbar | Atomwaffen |
 | 9 | Atomtests | Ansehen und Abschreckung, dafür Proteste und verseuchte Gebiete | Atomwaffen |
 | 9 | Abrüstungsverträge | Inspektoren prüfen, Tricksen ist möglich und kann auffliegen | Atomwaffen, Verhandlungstisch |
@@ -868,12 +871,17 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 10 | Weltgericht | Kriegsverbrecherprozesse, auch gegen dich. Urteile binden nur so stark, wie andere sie durchsetzen | Weltrat, Gerichte |
 | 10 | Berühmte Persönlichkeiten | erfundene Sportler, Künstler und Forscher: fördern, ausbürgern, einsperren. Sie können überlaufen | Kultureller Einfluss |
 | 10 | Boykott der Weltspiele | politisches Zeichen ohne Gewalt | Weltspiele |
+| 10 | Bewerbung als Gastgeber | Weltausstellung und Weltspiele muss man erst gewinnen, mit Stimmen, Bauten und Versprechen (Kapitel 60) | Weltspiele, Weltrat |
+| 10 | Rebellenlager und offener Bürgerkrieg | Lager ausbauen, die Menschen versorgen, Verbände führen, um Anerkennung werben (Kapitel 51) | Paket 8.16, neue Staaten |
+| 11 | Tagesablauf in der Stadt | morgens Pendler, mittags Markt, abends Kneipen und Kinos (Kapitel 54). Aufwendig und ohne neue Entscheidung | große Städte |
 | 10 | Währungsunion | gemeinsames Geld in einer Föderation | Währung, Föderation |
-| 12 | Zeitraffer der Weltgeschichte | Grenzen über die ganze Partie ansehen | Geschichtsbuch |
+| 12 | Zeitraffer der Weltgeschichte | Grenzen über die ganze Partie ansehen, als Film mit den wichtigsten Schlagzeilen (Kapitel 60) | Geschichtsbuch |
 | 12 | Statistiken und Diagramme | zu allem, was das Spiel zählt | alle Systeme |
-| 12 | Fotomodus | schöne Bilder zum Teilen | große Städte |
+| 12 | Fotomodus | schöne Bilder zum Teilen, gesammelt in einem Album der Amtszeit (Kapitel 61) | große Städte |
+| 12 | Museum des Vermächtnisses | ein Rundgang durch die größten Erfolge und Fehler nach der Amtszeit, gefüllt aus Chronik und Urteil (Kapitel 62) | Trophäenraum, Geschichtsbuch |
+| 12 | Was-wäre-wenn-Szenarien | kurze Herausforderungen mit klarem Ziel, etwa die Teilung Deutschlands verhindern (Kapitel 60) | Staatseditor, Ruhmeshalle |
 | 12 | Modding | eigene Szenarien, Einheiten und Länder als Datei, zum Schluss der Etappe | Staatseditor |
-| 13 | Raumstation, Mondbasis, später Mars | siehe Abschnitt 5.12 | Mondlandung |
+| 13 | Raumstation, Mondbasis, später Mars | siehe Abschnitt 5.12. Allein oder gemeinsam mit anderen Staaten (Kapitel 61) | Mondlandung |
 | 13 | Private Militärfirmen | Söldner mit Drohnen und Fachleuten für Cyberangriffe | Söldnergruppen |
 | 13 | Klimawandel | Fluten, Dürre, Streit um die Verantwortung | Verschmutzung |
 | 13 | Internet und Mobilfunk | neue Propaganda und neue Kontrolle | Fernsehnetz |
@@ -883,7 +891,36 @@ Auch die geteilten Etappen und Etappe 7 bleiben voll. Überall steht zuerst der 
 
 **Später, ohne feste Etappe**
 - Monarchie mit Parlament, Militärjunta und Einparteienstaat als eigene Staatsformen. Nur, wenn sie sich spürbar anders spielen
-- Besonders wichtige Geheimaktionen als kleine Missionen zum Selberspielen
+- Besonders wichtige Geheimaktionen der eigenen Agenten als kleine Missionen zum Selberspielen. Für Rebellen sind sie mit 8.16 eingeplant
+- Ein Szenario, in dem man direkt als Rebell beginnt, ohne vorher regiert zu haben (Kapitel 51)
+
+### Wo die Ideen aus den Kapiteln 48 bis 63 stehen
+
+| Kapitel | Thema | Platz | Regeln |
+|---|---|---|---|
+| 48 | Gegenkandidatur, Radioduell | V1.22, V1.23, Kabinett in 6a.2 | `POLITIK.md`, Abschnitt 4 |
+| 49 | Einstellungen | V1.24, alle Regler in 5b.10 | `WELT.md`, Abschnitt 10 |
+| 50 | Nach der Wahl | V1.25, V1.26, volle Opposition in 6b.8 | `POLITIK.md`, Abschnitte 4 und 9 |
+| 51 | Spielen als Rebell | 8.16, Lager und Bürgerkrieg in Etappe 10 | `POLITIK.md`, Abschnitt 9 |
+| 52 | Erste Stadtschlacht | 4.6 | `MILITAER.md`, Abschnitt 6 |
+| 53 | Städte erobern | 4.7, 4.16, 4.19, mit Agenten 8.13 | `MILITAER.md`, Abschnitte 6 und 11 |
+| 55 | Mehr Tiefe im Gefecht | 4.22 | `MILITAER.md`, Abschnitt 6 |
+| 56 | Auftrag des Geheimdiensts | 8.1, 8.13 | `POLITIK.md`, Abschnitt 8 |
+| 57 | Gipfeltreffen | 5a.6, Konferenzen in 5b | `POLITIK.md`, Abschnitt 7 |
+| 58 | Privatvermögen, Sanktionen und Zölle | 8.17, 8.18, 7.16 | `POLITIK.md`, Abschnitt 11, `WELT.md`, Abschnitt 6 |
+| 63 | Ein ganzer Feldzug | 4.10, 4.20, 4.21 | `MILITAER.md`, Abschnitte 7 und 8 |
+
+Die Kapitel 54, 59, 60, 61 und 62 sind Sammlungen. Jede Idee hat genau einen Platz. Klein heißt: ein paar Regeln an etwas, das dann schon läuft. Groß heißt: ein eigenes Paket mit viel Bild oder neuer Bedienung. E steht für `ERWEITERUNGEN.md`, dort ist noch nichts zugesagt.
+
+| Kapitel | Stand schon im Plan | Klein | Mittel | Groß |
+|---|---|---|---|---|
+| 54 Lebendige Welt | Klick auf ein Gebäude (V1.15) | Bewohner kehren zurück (4.12), Soldatenbriefe (4.20), Kerzen bei Stromausfall (N3), Läden und Reklame (N3), blühende Felder und kürzere Sicht (5b.4), Anrufe von Staatschefs (6a.1), Privatleben der Minister (6a.2), Trecks und Kolonnen (6b.6), Veteranentreffen (6b.10) | wandernde Gerüchte (6a.7), Wälder und Flüsse (7.9) | Tagesablauf (Etappe 11) |
+| 59 Geld und Macht | Konzerne als Gegenspieler (7.6) | Rohstoffe drosseln (5a.9), Schuldenfalle (7.2), am Schwarzmarkt mitverdienen (7.5), Enthüllungen (8.6) | reiche Förderer (7.6), Handelskrieg (7.16), Währungskrieg (7.16), Dynastie (8.18), Steueroasen (E 16) | |
+| 60 Krisen und Szenarien | heißer Draht (Etappe 9), Friedensmissionen (5a.7), geplante Hauptstadt (Etappe 9), Wahrheit oder Vertuschung (Etappe 9), eigenwillige Marionetten (Etappe 5, `MILITAER.md`, Abschnitt 12) | Chronik als Film (Etappe 12) | geteilte Stadt (6b.5), Seuchen (7.9), Talente (Etappe 9), Gastgeber der Weltspiele (Etappe 10), Was-wäre-wenn-Szenarien (Etappe 12), Geheimbünde (E 17) | |
+| 61 Gesellschaft und Zukunft | Waffenhandel (7.13), Volksabstimmungen (6b.3), Koalitionen (6a.2), Religionsgemeinschaften (6a.9), Jugendbewegungen (6b.10) | Hymne bei Siegen (6b.10), Überläufer mit Jet (8.10), Album zum Fotomodus (Etappe 12) | Piraten (5b.3), Ölpest und Seen (7.9), geheime Forschungsprojekte (Etappe 9) | gemeinsame Raumstation (Etappe 13) |
+| 62 Militär und Vermächtnis | Kriegsmüdigkeit (4.20), Tourismus (7.12), Altersaufbau (7.10) | investieren oder abziehen (4.12), Rivalität (5a.3), Manöver mit Folgen (5b.5), Skandal im Kabinett (6a.7), Museum (Etappe 12) | eigene Weltmarke (7.6), Militärakademie (E 19) | Bahn und Autobahn selbst ziehen (7.12), eigene Fahrzeuge (E 18) |
+
+Ehrlich gerechnet wächst Etappe 4 dadurch um vier Pakete, Etappe 7 um eines und Etappe 8 um drei. Wird es zu viel, fallen zuerst 4.22 und 8.18 weg, ohne dass etwas anderes fehlt.
 
 ### Warum diese Reihenfolge
 
@@ -960,7 +997,7 @@ Kleine Pakete, bevor Etappe 4 beginnt. N1 ist als erstes vorgeschlagen, N2 warte
 |---|---|---|---|
 | N1 | Blick aus dem Bürofenster | man durch das Fenster Bonn im 3D-Stil der Karte sieht, Tageszeit, Wiederaufbau und Stimmung dort stimmen und eine gewonnene Wahl mit Feuerwerk gefeiert wird | vorgeschlagen |
 | N2 | „Soll ich das künftig selbst so regeln?“ | die Beraterin nach drei gleichen Entscheidungen hintereinander fragt, ein Klick daraus eine Regel macht, jede Regel sichtbar ist und sich jederzeit zurücknehmen lässt (`STAAT.md`, Abschnitt 6) | offen |
-| N3 | Kleine Zeichen auf der Karte | Kräne, Boote, Tiere, Wahlplakate und zuwachsende Betriebe zu sehen sind, jedes davon einem echten Wert folgt und die Karte auf der Stufe „Einfach“ flüssig bleibt | vorgeschlagen |
+| N3 | Kleine Zeichen auf der Karte | Kräne, Boote, Tiere, Wahlplakate und zuwachsende Betriebe zu sehen sind, jedes davon einem echten Wert folgt und die Karte auf der Stufe „Einfach“ flüssig bleibt. Dazu gehören Kerzen in den Fenstern bei Stromausfall und neue Läden, Reklame und Autos bei wachsendem Wohlstand (Kapitel 54) | vorgeschlagen |
 
 ### Etappe 4: Krieg und Stadtschlachten
 
@@ -973,13 +1010,13 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 ko
 | 4.3 | Armeen auf der Weltkarte | die Weltkarte den 3D-Stil der Heimatkarte hat, eine Armee dort auf Befehl angreift, hält oder sich zurückzieht und vorher sichtbar ist, wie Gelände, Nachschub und Moral die Kampfkraft ändern |
 | 4.4 | Nachschub und Moral | eine eingekesselte Armee im Test nachweisbar schwächer wird und schließlich weicht, flieht oder sich ergibt |
 | 4.5 | Kontrolle und Stützpunkte | eine Region ohne Präsenz neben einem Gegner jeden Monat Kontrolle verliert und ein zerstörtes Depot alle Stützpunkte schwächt, die daran hängen |
-| 4.6 | Stadtschlacht in Vierteln | man zuerst die Teststadt mit vier Vierteln und drei Einheitentypen direkt aus dem Menü spielt, als Angreifer und als Verteidiger, ein neuer Spieler sie ohne Erklärung versteht, beide Seiten gewinnen können, frontales Stürmen ohne Plan meist scheitert, selbst geführt höchstens ein Zehntel weniger Verluste bringt als mit dem General (Startwert) und das Bild auf „Einfach“ flüssig bleibt (Kapitel 52), wenn man danach eine Hauptstadt im 3D-Stil der Karte Viertel für Viertel nimmt, dieselben Befehle auch ohne Browser zum selben Ausgang führen und Brücke, Kraftwerk und Funkturm je einen eigenen Vorteil bringen. Das Wahrzeichen der Stadt fällt dem Sieger zu oder geht verloren, beides ändert die Stimmung im Land |
+| 4.6 | Stadtschlacht in Vierteln | man zuerst die Teststadt mit vier Vierteln und drei Einheitentypen direkt aus dem Menü spielt, als Angreifer und als Verteidiger, ein neuer Spieler sie ohne Erklärung versteht, beide Seiten gewinnen können, frontales Stürmen ohne Plan meist scheitert, selbst geführt höchstens ein Zehntel weniger Verluste bringt als mit dem General (Startwert) und das Bild auf „Einfach“ flüssig bleibt (Kapitel 52). Danach nimmt man eine Hauptstadt im 3D-Stil der Karte Viertel für Viertel, dieselben Befehle führen auch ohne Browser zum selben Ausgang, und Brücke, Kraftwerk und Funkturm bringen je einen eigenen Vorteil. Das Wahrzeichen der Stadt fällt dem Sieger zu oder geht verloren, beides ändert die Stimmung im Land |
 | 4.7 | Einkesseln, belagern, stürmen, verhandeln | alle Wege im selben Testfall zum Ziel führen, Belagern mehr Monate und Stürmen mehr Leben kostet, freier Abzug die Stadt schont, dieselbe Stadt bei schwachem, mittlerem und starkem Widerstand verschieden lange hält, die Schätzung vorher dasteht und ein kleiner Ort weiter mit einem Angriff auf der Karte fällt (Entscheidung in Kapitel 53) |
 | 4.8 | Kriegsgefangene | Kapitulation Gefangene bringt und ihre Behandlung Ansehen und Kapitulationsbereitschaft der Gegner messbar ändert |
 | 4.9 | Generäle und Fronten delegieren | jede Front auf Selbst, Vorschlag oder Automatisch steht, der Wechsel sofort gilt, ein General ohne verletzte Richtlinie nie fragt und ein Orden seine Loyalität hebt |
 | 4.10 | Kriegsgrund, Urteil und Frieden | man ein bis drei Kriegsziele mit ihrem Preis wählt, ein Ultimatum ein Ziel auch ohne Krieg bringen kann, man vor der Kriegserklärung sieht, wer wahrscheinlich eingreift, jeder andere Staat sein Urteil mit Gründen zeigt, ein Krieg nur mit einem Vertrag endet, den man selbst annimmt, auch ein Waffenstillstand mit eingefrorener Front einer ist, und die Truppen danach sichtbar nach Hause ziehen |
 | 4.11 | Bots im Krieg | im Testlauf über 480 Monate jeder Angriff eines Bots einen Grund, eine sichtbare Mobilmachung und einen vorbereiteten Plan hat und kein Krieg endlos läuft |
-| 4.12 | Fall der Hauptstadt und Besatzung | der Verlierer nach dem Verlust der Hauptstadt um Frieden bittet und mindestens eine Region behält, und besetztes Gebiet je nach Verwaltung und Behandlung verschieden viel Widerstand leistet |
+| 4.12 | Fall der Hauptstadt und Besatzung | der Verlierer nach dem Verlust der Hauptstadt um Frieden bittet und mindestens eine Region behält, und besetztes Gebiet je nach Verwaltung und Behandlung verschieden viel Widerstand leistet. Bewohner kehren sichtbar zurück und öffnen Läden, und man wählt zwischen Investieren und Rohstoffe abziehen (Kapitel 54 und 62) |
 | 4.13 | Erster Ton | man einen Angriff und eine Depesche hört, bevor man sie sieht, Musik und Stadtgeräusche der Lage folgen und alles abschaltbar ist |
 | 4.14 | Bedienung für Befehle | ein Rechtsklick die passenden Befehle zeigt, ein Rahmen mehrere Armeen auswählt, sich in der Pause eine Reihe von Befehlen planen und ein noch nicht begonnener Bauauftrag kostenlos zurücknehmen lässt, Kontrolle und Nachschub als Kartenebene und Kontrolle und Sicherheit im Ampel-Balken stehen und die Schriftgröße wählbar ist |
 | 4.15 | Ziele, Pläne und Gedächtnis der Bots | jeder Bot ein Ziel über Jahre und einen Plan aus mehreren Schritten hat, Charakter und die Erinnerung an Hilfe und Verrat seine Wahl messbar verschieben, er nach einem gescheiterten Schritt einen anderen Weg sucht und eine Entwickleransicht zeigt, welche Möglichkeiten er abgewogen hat |
@@ -999,13 +1036,13 @@ Spielbare Zwischenstände: nach 5a.5 (alle Länder), nach 5a.9 (Diplomatie und H
 |---|---|---|
 | 5a.1 | Alle Länder öffnen | rund 80 Staaten von 1950 mit Grenzen, Regionen und erfundener Regierung auf der Weltkarte stehen und jeder wählbar ist |
 | 5a.2 | Gestaffelt rechnen | rund 80 Staaten 240 Monate ohne Eingriff nach dem Takt aus Abschnitt 6 handeln, keiner stecken bleibt und die Richtwerte für die Rechenzeit eingehalten sind |
-| 5a.3 | Führungspersonen | ein Regierungswechsel das Verhalten eines Staates messbar ändert, jede große Entscheidung mit Grund, Ziel und Charakter erklärt wird, das Porträt eines Staatschefs altert und seine Laune zeigt und er sich Jahre später an deine Taten erinnert |
+| 5a.3 | Führungspersonen | ein Regierungswechsel das Verhalten eines Staates messbar ändert, jede große Entscheidung mit Grund, Ziel und Charakter erklärt wird, das Porträt eines Staatschefs altert und seine Laune zeigt und er sich Jahre später an deine Taten erinnert. Aus vielen Begegnungen wird eine Freundschaft oder Feindschaft, die beide Seiten kennen und die Angebote messbar ändert (Kapitel 62) |
 | 5a.4 | Szenario-Baukasten | jedes Land beim Start seine Lage, drei eigene Ziele und höchstens zwei begründete Startprobleme zeigt (Startwerte) und sich mit Wüste, Gebirge oder Küste spürbar anders spielt |
 | 5a.5 | Spannungen von 1950 | Korea, Suez und die Kolonien als Ansprüche und Beziehungen angelegt sind und sich in zehn Testläufen unterschiedlich entwickeln |
-| 5a.6 | Verhandlungstisch | ein Bot auf ein schlechtes Angebot mit einem brauchbaren Gegenangebot antwortet und seinen Grund nennt |
+| 5a.6 | Verhandlungstisch und Gipfel | ein Bot auf ein schlechtes Angebot mit einem brauchbaren Gegenangebot antwortet und seinen Grund nennt, Dossier, Ort, Geste und Ton das Ergebnis messbar ändern, ein Teilabkommen möglich ist, Westdeutschland und Frankreich im Testfall Kohle und Stahl sich einigen oder scheitern können, ein Gipfel 2 bis 4 Minuten dauert und ein Standardvertrag nur einen Klick braucht (Kapitel 57, `POLITIK.md`, Abschnitt 7) |
 | 5a.7 | Bündnisse, Sanktionen und Weltrat | der Weltrat nach einem Angriff abstimmt, beschlossene Sanktionen den Handel des Angreifers messbar senken und man vor jedem Krieg sieht, welche Verbündeten beider Seiten wahrscheinlich eingreifen |
 | 5a.8 | Handelswege und Meerengen | eine gesperrte Meerenge den Handel sichtbar umleitet und die Preise hebt und keine Ware spurlos verschwindet |
-| 5a.9 | Handelsverträge und Embargos | Quoten, Freihandel und Embargos wirken und ein Embargo beiden Seiten messbar schadet |
+| 5a.9 | Handelsverträge und Embargos | Quoten, Freihandel und Embargos wirken und ein Embargo beiden Seiten messbar schadet. Lieferungen lassen sich auch nur drosseln, und der Preis steigt dann sichtbar (Kapitel 59) |
 | 5a.10 | Eine Welt, die lebt | man ohne Ladebildschirm von der Weltkarte bis zur Stadt zoomt, Handel, Strom und Bündnisse als Kartenebene zeigt, Schiffe und Züge den echten Handelsmengen folgen, fremde Städte sichtbar wachsen oder verfallen, der Auslandsfunk Weltnachrichten bringt und die Kamera auf Wunsch zu großen Ereignissen springt |
 | 5a.11 | Meilensteine, Ziele und Rangliste der Welt | jeder Meilenstein der Etappe erreichbar ist und gemeldet wird, das Spiel passende Ziele vorschlägt, eigene Vorhaben möglich sind und die Partie danach weiterläuft |
 | 5a.12 | Bots, die sich anpassen | ein Bot auf dein wiederholtes Vorgehen mit dem passenden Gegenmittel antwortet, ein Hauptrivale aus dem stärksten Zielkonflikt entsteht, eine Drohung auch ein Bluff sein kann, den ein genauer Blick entlarvt, und Hunderte Testpartien weder grundlose Pleiten noch immer denselben Sieger zeigen |
@@ -1020,9 +1057,9 @@ Spielbare Zwischenstände: nach 5b.4 (Flotten und Luftwaffe), nach 5b.7 (Kolonie
 |---|---|---|
 | 5b.1 | Flotten und Flugzeugträger | eine Trägergruppe eine Meerenge sperren und ein Gegner sie mit passenden Einheiten wieder öffnen kann |
 | 5b.2 | Luftwaffe und übrige Landeinheiten | jede Einheit aus `MILITAER.md`, die keine neue Technik braucht, einen klaren Nutzen und einen klaren Gegner hat, sich Küstenlandung und Fallschirmjäger auf denselben Monat abstimmen lassen und Bots alles sinnvoll mischen |
-| 5b.3 | Konvois und Seegrenzen | Geleitschutz Verluste senkt, eine Pipeline eine Engstelle umgehen kann und ein Fischereistreit ohne Krieg gelöst oder verloren werden kann |
-| 5b.4 | Jahreszeiten und Wetter | Schnee, Ernte und Regen auf der Karte zu sehen sind und Winter und Schlamm einen Angriff schon in der Vorschau schwächen |
-| 5b.5 | Manöver, Paraden und Stützpunkte im Ausland | ein Manöver die Spannung hebt, eine Parade zu Hause Stolz bringt und ein gepachteter Stützpunkt die Reichweite einer Flotte vergrößert |
+| 5b.3 | Konvois und Seegrenzen | Geleitschutz Verluste senkt, eine Pipeline eine Engstelle umgehen kann und ein Fischereistreit ohne Krieg gelöst oder verloren werden kann. In Meeren schwacher Staaten überfallen Piraten Schiffe, man jagt sie oder zahlt, und beides hat Folgen (Kapitel 61) |
+| 5b.4 | Jahreszeiten und Wetter | Schnee, Ernte und Regen auf der Karte zu sehen sind und Winter und Schlamm einen Angriff schon in der Vorschau schwächen. Im Frühling blühen die Felder, Nebel und Schnee verkürzen die Sicht der Truppen (Kapitel 54) |
+| 5b.5 | Manöver, Paraden und Stützpunkte im Ausland | ein Manöver die Spannung hebt, eine Parade zu Hause Stolz bringt und ein gepachteter Stützpunkt die Reichweite einer Flotte vergrößert. Ein Manöver an einer angespannten Grenze kann nach deutlichen Anzeichen in einen Krieg kippen, den niemand wollte (Kapitel 62) |
 | 5b.6 | Kolonien und Befreiungsbewegungen | man Kolonien ausbauen, freigeben oder festhalten kann und im Testlauf eine aus eigenem Antrieb unabhängig wird und danach selbst handelt |
 | 5b.7 | Weltbank, Konzerne und Entwicklungshilfe | Weltbank und Konzerne nach eigenen Zielen handeln, man ihre Angebote annehmen, verhandeln oder ablehnen kann und Hilfe an ein armes Land Einfluss bringt, um den andere Geber mitbieten |
 | 5b.8 | Gebiet ohne Krieg | Gebiet, Pacht und Stützpunkte am Verhandlungstisch zu haben sind und ein Grenzstreit vor das Schiedsgericht kommen kann |
@@ -1037,13 +1074,13 @@ Spielbare Zwischenstände: nach 6a.3 (Büro und Minister), nach 6a.6 (Volk und P
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
-| 6a.1 | Volles Präsidentenbüro | das Büro das Hauptmenü ist, Anrufe, Depeschen und Besucher dort warten, es Folgen hat, wen man empfängt und wen nicht, der Trophäenraum die Stücke früherer Jahre mit ihrer Geschichte zeigt, der Meldungsfilter greift, Verlaufsgraphen Geld, Stimmung und Versorgung über Jahre zeigen, Porträts altern und ihre Laune zeigen und liegen gebliebene Akten sich stapeln |
-| 6a.2 | Minister mit Loyalität | ein Minister seinen Bereich allein führt, jede Änderung seiner Loyalität mit Grund nachlesbar ist und Orden bei zu häufiger Vergabe kaum noch wirken |
+| 6a.1 | Volles Präsidentenbüro | das Büro das Hauptmenü ist, Anrufe, Depeschen und Besucher dort warten, es Folgen hat, wen man empfängt und wen nicht, der Trophäenraum die Stücke früherer Jahre mit ihrer Geschichte zeigt, der Meldungsfilter greift, Verlaufsgraphen Geld, Stimmung und Versorgung über Jahre zeigen, Porträts altern und ihre Laune zeigen und liegen gebliebene Akten sich stapeln. Staatschefs rufen auch von sich aus an, mit Glückwunsch, Beschwerde oder Bitte (Kapitel 54) |
+| 6a.2 | Minister mit Loyalität | ein Minister seinen Bereich allein führt, jede Änderung seiner Loyalität mit Grund nachlesbar ist und Orden bei zu häufiger Vergabe kaum noch wirken. Ereignisse im Privatleben ändern seine Arbeit eine Zeit lang, Koalitionspartner verlangen Posten, und auch die Gegenkandidatur aus V1.22 kann ins Kabinett kommen (Kapitel 48, 54 und 61) |
 | 6a.3 | Delegieren in drei Stufen | jeder Bereich abgegeben und zurückgeholt werden kann, der Lagebericht höchstens 5 Punkte hat und die vier unumkehrbaren Entscheidungen immer beim Spieler landen |
 | 6a.4 | Acht Gruppen, Veteranen und Stimmung je Region | alle Gruppen eigene Wünsche und Ängste haben, kein Gesetz allen gefällt, jede Region in jedem Land ihre eigene Stimmung mit Gründen zeigt und man sie auch am Straßenbild erkennt |
 | 6a.5 | Protest in sechs Stufen | Unmut sichtbar über kleine Gruppen, Demonstrationen, Streiks, Barrikaden und Generalstreik bis zum Aufstand wachsen kann, jede Stufe sich ankündigt, Nachbarregionen angesteckt werden und ein Funke ohne vorherigen Unmut nichts auslöst |
 | 6a.6 | Anführer und Antworten | jede größere Bewegung eine Anführerfigur hat, alle sechs Antworten vom Zuhören bis zum Militär anders wirken und Soldaten mit schlechter Moral überlaufen können. Was Notstand und Militär an der Staatsform ändern, kommt mit 6b.1 |
-| 6a.7 | Presse und Skandale | zwei Blätter dasselbe Ereignis unterschiedlich melden, man Journalisten auf alle fünf Arten aus `POLITIK.md`, Abschnitt 6, begegnen kann und ein Skandal über alle Stufen bis zum Misstrauensvotum laufen kann |
+| 6a.7 | Presse und Skandale | zwei Blätter dasselbe Ereignis unterschiedlich melden, man Journalisten auf alle fünf Arten aus `POLITIK.md`, Abschnitt 6, begegnen kann und ein Skandal über alle Stufen bis zum Misstrauensvotum laufen kann. Gerüchte wandern sichtbar von Stadt zu Stadt, man dementiert oder lässt sie laufen, und einen Minister im Skandal deckt man, opfert ihn oder übernimmt selbst die Verantwortung (Kapitel 54 und 62) |
 | 6a.8 | Wahlkampf, Reden und Versprechen | Reden im Radio und vom Balkon einzelne Gruppen und Regionen bewegen und ein gebrochenes Versprechen bei der nächsten Wahl Stimmen kostet |
 | 6a.9 | Gewerkschaften, Kirchen und Bewegungen | jeder dieser Akteure ein eigenes Ziel verfolgt, einen Termin im Büro verlangen kann und ein Grubenunglück nur nach langer Überlastung und einer Warnung der Gewerkschaft geschieht |
 | 6a.10 | Figuren und Spannungsregler | ein Gefallen oder eine Kränkung Jahre später zurückkommt, der Regler in Testläufen lange Ruhe und lange Hektik messbar verkürzt und nie ein Ereignis ohne Ursache entsteht |
@@ -1059,12 +1096,12 @@ Spielbare Zwischenstände: nach 6b.4 (Wechsel der Staatsform), nach 6b.9 (Person
 | 6b.2 | Gerichte | unabhängige Gerichte ein Gesetz oder eine Verhaftung aufheben können, gehorsame Ansehen kosten und Begnadigung, Amnestie und Prozesse gegen eigene Täter verschieden wirken |
 | 6b.3 | Volksabstimmung | eine große Frage mit Vorbereitung und Kampagne vor das Volk kommt, das Ergebnis eine Mehrheit im Parlament ersetzt und eine Niederlage Folgen hat |
 | 6b.4 | Geheimpolizei, Angst und Präsidentengarde | Angst Proteste dämpft, die angezeigte Stimmung schönt und den Untergrund wachsen lässt und die Garde einen Putsch erschwert, unter einem untreuen Kommandeur aber selbst putscht |
-| 6b.5 | Grenzen in fünf Stufen | jede Stufe von der offenen Grenze bis zum Todesstreifen messbar mehr abhält, mehr kostet und schlechter bewertet wird, Lücken entstehen und der Fall einer Mauer ein Weltereignis ist |
-| 6b.6 | Flüchtlinge und Integration | ein Krieg nebenan eine sichtbare Flüchtlingswelle auslöst, alle fünf Antworten verschiedene Folgen haben, gelungene Integration Arbeitskraft bringt und Hilfsorganisationen Not lindern und Missstände öffentlich machen |
+| 6b.5 | Grenzen in fünf Stufen | jede Stufe von der offenen Grenze bis zum Todesstreifen messbar mehr abhält, mehr kostet und schlechter bewertet wird, Lücken entstehen und der Fall einer Mauer ein Weltereignis ist. Eine geteilte Stadt mit Kontrollpunkten, Tunneln und Fluchtversuchen ist der Härtefall (Kapitel 60) |
+| 6b.6 | Flüchtlinge und Integration | ein Krieg nebenan eine sichtbare Flüchtlingswelle auslöst, alle fünf Antworten verschiedene Folgen haben, gelungene Integration Arbeitskraft bringt und Hilfsorganisationen Not lindern und Missstände öffentlich machen. Trecks und Militärkolonnen teilen sich dieselben Straßen und bremsen sich (Kapitel 54) |
 | 6b.7 | Der Anführer als Person | er altert, krank werden kann, Familie hat und man nach Tod oder Rücktritt mit einem vorher aufgebauten Nachfolger weiterspielt |
-| 6b.8 | Opposition | man nach einer Abwahl mit der eigenen Figur weiterspielt und die nächste Wahl gewinnen oder verlieren kann |
+| 6b.8 | Volle Opposition | man nach einer Abwahl in jedem Land mit der eigenen Figur bis zur nächsten regulären Wahl weiterspielt, im Parlament fragen und Regionen gewinnen kann und diese Wahl gewinnen oder verlieren kann. Sie löst die kurze Opposition aus V1.26 ab |
 | 6b.9 | Eigene Bewegung | man außerhalb der Regierung eine friedliche Bewegung gründet, ihr Zulauf aus den unzufriedenen Gruppen kommt, sie die Regierung zu Zugeständnissen zwingen kann und Bots dasselbe bei dir versuchen |
-| 6b.10 | Wandel der Zeit und Zeichen des Staates | jedes Jahrzehnt neue Forderungen bringt, Vorangehen und Bremsen verschiedene Gruppen verärgern, Personenkult nach einem Sturz als Erstes fällt, ein eingeführter Feiertag auf der Karte zu sehen ist, eine Gedenkstätte die Beziehung zweier Staaten über Jahrzehnte prägt und Briefmarken, Münzen und Geldscheine den Wandel im Sammelalbum festhalten |
+| 6b.10 | Wandel der Zeit und Zeichen des Staates | jedes Jahrzehnt neue Forderungen bringt, Vorangehen und Bremsen verschiedene Gruppen verärgern, Personenkult nach einem Sturz als Erstes fällt, ein eingeführter Feiertag auf der Karte zu sehen ist, eine Gedenkstätte die Beziehung zweier Staaten über Jahrzehnte prägt und Briefmarken, Münzen und Geldscheine den Wandel im Sammelalbum festhalten. Veteranen treffen sich Jahre später in der Stadt ihrer Schlacht, und die Hymne erklingt bei Siegen und Staatsbesuchen (Kapitel 54 und 61) |
 | 6b.11 | Briefe, Tagebuch und Wochenschau | die Briefe der drei Familien den echten Zahlen folgen, Zensur sie schwärzt und das Tagebuch jede große Entscheidung von selbst festhält |
 
 ### Etappe 7: Geld und Wirtschaft
@@ -1074,39 +1111,43 @@ Spielbare Zwischenstände: nach 7.4 (Staatsfinanzen), nach 7.7 (Geld und Gegensp
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
 | 7.1 | Voller Haushalt mit vier Steuern | Minister Budgets fordern, Zölle dazukommen, man den Vorschlag des Finanzministers mit einem Klick annehmen kann und ein gescheiterter Haushalt Folgen hat |
-| 7.2 | Kredite mit Bedingungen | Weltbank, Staaten und Konzerne unterschiedliche Bedingungen stellen und ein Bruch spürbare Folgen hat |
+| 7.2 | Kredite mit Bedingungen | Weltbank, Staaten und Konzerne unterschiedliche Bedingungen stellen und ein Bruch spürbare Folgen hat. Auch du kannst ärmeren Ländern leihen und bei Zahlungsausfall einen Hafen oder eine Mine übernehmen, das Urteil der Welt sieht zu (Kapitel 59) |
 | 7.3 | Geld drucken, Inflation und Währung | gedrucktes Geld sofort hilft und danach Preise und Stimmung messbar verschlechtert und eine Währungsreform den Neuanfang zu einem Preis ermöglicht |
 | 7.4 | Staatsbankrott | man einen Bankrott im Test übersteht und Sparprogramm und Auflagen wieder loswerden kann |
-| 7.5 | Ämter, Schwarzmarkt und Schmuggel | hohe Steuern, Preisdeckel und Embargos Geld in Schwarzmarkt und Schmuggel treiben und Finanzämter, Zoll und Polizei einen Teil zurückholen |
-| 7.6 | Konzerne, Verstaatlichung und Börse | ein Konzern von sich aus investiert, eine Lizenz fordert und mit Abzug droht und ein Crash nur aus einer überhitzten Lage entsteht |
+| 7.5 | Ämter, Schwarzmarkt und Schmuggel | hohe Steuern, Preisdeckel und Embargos Geld in Schwarzmarkt und Schmuggel treiben und Finanzämter, Zoll und Polizei einen Teil zurückholen. Man kann den Schwarzmarkt auch dulden oder heimlich mitverdienen, mit Spuren (Kapitel 59) |
+| 7.6 | Konzerne, Verstaatlichung und Börse | ein Konzern von sich aus investiert, eine Lizenz fordert und mit Abzug droht und ein Crash nur aus einer überhitzten Lage entsteht. Reiche Förderer, die deinen Aufstieg bezahlt haben, wollen mitreden, und eine eigene Automarke oder Fluggesellschaft kann weltweit bekannt werden (Kapitel 59 und 62) |
 | 7.7 | Energie und Öl-Kartell | das Kartell den Ölpreis aus eigenem Interesse ändert und man mit Vorrat, Kohle oder Verhandlung gegensteuern kann |
 | 7.8 | Ernte, haltbare Vorräte und Rationierung | Wetter die Ernte ändert, Konserven Armeen länger versorgen, Vorräte eine Missernte überbrücken und Lebensmittelhilfe am Verhandlungstisch zählt |
-| 7.9 | Katastrophen und Umwelt | Flut, Dürre, Erdbeben und Seuche nur passende Gegenden treffen, Vorsorge den Schaden senkt und Hilfsangebote Bedingungen haben |
+| 7.9 | Katastrophen und Umwelt | Flut, Dürre, Erdbeben und Seuche nur passende Gegenden treffen, Vorsorge den Schaden senkt und Hilfsangebote Bedingungen haben. Eine Seuche folgt den Handelswegen und wird mit Quarantäne, Impfstoff oder Grenzschließung gebremst. Wälder, Flüsse und Seen leiden sichtbar unter der Industrie, auch durch eine Ölpest, und erholen sich langsam (Kapitel 54, 60 und 61) |
 | 7.10 | Bevölkerung, Gesundheit und Zuwanderung | ein Geburtenjahrgang erst Arbeitskraft und später Rentner bringt, Krankenhäuser eine Seuche messbar verkürzen, Gastarbeiter freie Stellen füllen und Städte von selbst wachsen, ohne Wohnraum mit Slums am Rand |
 | 7.11 | Planwirtschaft oder Marktwirtschaft | beide Formen bei gleicher Ausgangslage andere Stärken und andere Probleme zeigen |
-| 7.12 | Autobahnen, Fernsehnetz und Tourismus | Autobahnen Transportkosten messbar senken, das Fernsehnetz mehr Menschen erreicht als Radio, ab 1960 ein Fernsehduell im Wahlkampf Stimmen bewegt und Unruhen den Tourismus im selben Monat einbrechen lassen |
+| 7.12 | Autobahnen, Fernsehnetz und Tourismus | Autobahnen Transportkosten messbar senken, das Fernsehnetz mehr Menschen erreicht als Radio, ab 1960 ein Fernsehduell im Wahlkampf Stimmen bewegt und Unruhen den Tourismus im selben Monat einbrechen lassen. Autobahnen, Bahnlinien und Pipelines zieht man auf Wunsch selbst über die Karte (Kapitel 62) |
 | 7.13 | Rüstungsexport | verkaufte Waffen Geld und Einfluss bringen, vor dem Verkauf mögliche Ziele dastehen und ein Krieg des Käufers das eigene Urteil verschlechtert |
 | 7.14 | Provinzen und Gouverneure | man Regionen zu Provinzen zusammenfasst, ein loyaler, ein korrupter und ein ehrgeiziger Gouverneur messbar verschiedene Ergebnisse bringen und jede Untreue vorher Zeichen zeigt |
 | 7.15 | Wahrzeichen | ein selbst gebautes Wahrzeichen Stolz, Ansehen und Besucher bringt und sein Verlust die Stimmung im ganzen Land trifft |
+| 7.16 | Handelskrieg und Währungskrieg | auf einen Zoll ein Gegenzoll folgen kann, vorher dasteht, welche Branchen in beiden Ländern leiden und wer wohl zuerst einknickt, jede Stufe einen Ausstieg hat und Abwerten oder Reserven einfrieren beiden Seiten messbar etwas kostet (Kapitel 58 und 59, `WELT.md`, Abschnitt 6) |
 
 ### Etappe 8: Geheimdienst, Untergrund und Rückkehr
 
-Spielbare Zwischenstände: nach 8.3 (Agenten und Erpressung), nach 8.9 (Sturz und Rückkehr).
+Spielbare Zwischenstände: nach 8.3 (Agenten und Erpressung), nach 8.9 (Sturz und Rückkehr). 8.16 vertieft 8.8 und kommt nach 8.9. 8.17 baut auf 8.6 auf, 8.18 auf 8.17.
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
-| 8.1 | Zentrale und Agenten | ein Agent mit Tarnung, Können und Risiko einen Auftrag annimmt und Erfolg oder Scheitern begründet ist |
+| 8.1 | Zentrale und Agenten | ein Agent mit Tarnung, Können, Risiko und einer Eigenschaft einen Auftrag annimmt, der Testauftrag „Manöver oder Angriff?“ mit drei Agenten zur Wahl von der Akte bis zum Bericht spielbar ist, höchstens zwei Zwischenfälle je Auftrag kommen, der Bericht immer den Hauptgrund nennt und gleiche Entscheidungen bei gleichem Startwert gleich ausgehen (Kapitel 56, `POLITIK.md`, Abschnitt 8) |
 | 8.2 | Geheimdienstchef | man ihm ein Ziel gibt, er einen Plan vorlegt und seine Fähigkeit und Loyalität das Ergebnis messbar ändern |
 | 8.3 | Belastendes Material und Erpressung | ein erpresster Staatschef nachgeben, an die Öffentlichkeit gehen oder sich rächen kann und Bots dasselbe bei dir versuchen |
 | 8.4 | Geheime Verträge | ein geheimer Vertrag wirkt und beim Auffliegen Skandal und Misstrauen auslöst |
 | 8.5 | Gegenspionage und Austausch | man einen fremden Agenten enttarnt, umdreht oder tauscht und dem Gegner eine falsche Zahl unterschiebt |
-| 8.6 | Schwarze Kassen und Auslandskonto | man Geld am Haushalt vorbei ausgeben oder ins Ausland schaffen kann und jede Zahlung das Risiko eines Skandals erhöht |
+| 8.6 | Schwarze Kassen und Auslandskonto | man Geld am Haushalt vorbei ausgeben oder ins Ausland schaffen kann und jede Zahlung das Risiko eines Skandals erhöht. Ein Informant kann geheime Konten an die Presse geben, deine oder die eines Rivalen (Kapitel 59) |
 | 8.7 | Rebellen und Untergrund im eigenen Land | aus schlechter Stimmung in einer Region ohne Drehbuch eine Bewegung mit Anführer und klarem Ziel entsteht, in Stufen wächst, sich mit anderen verbündet oder spaltet und man mit ihr verhandeln, sie bekämpfen oder zur Partei machen kann |
 | 8.8 | Nach dem Sturz | man nach einem Putsch fliehen, untertauchen oder im Gefängnis landen kann und die eigene Bewegung aus 6b.9 auch im Untergrund Anhänger, Geld und Förderer gewinnt |
 | 8.9 | Rückkehr an die Macht | mindestens drei verschiedene Wege zurück in die Regierung führen und im Testlauf auch ein gestürzter Bot-Führer zurückkehrt |
-| 8.10 | Banden, Geiseln, Terror und Asyl | jede dieser Krisen Anzeichen, einen Urheber mit Motiv und mindestens drei Antworten mit verschiedenen Folgen hat, ein guter Geheimdienst vor einem Anschlag warnt und Härte kurz beruhigt, aber neue Anhänger bringt |
+| 8.10 | Banden, Geiseln, Terror und Asyl | jede dieser Krisen Anzeichen, einen Urheber mit Motiv und mindestens drei Antworten mit verschiedenen Folgen hat, ein guter Geheimdienst vor einem Anschlag warnt und Härte kurz beruhigt, aber neue Anhänger bringt. Landet ein Pilot mit einem feindlichen Jet, schützt man ihn, liefert ihn aus oder nutzt ihn für Propaganda (Kapitel 61) |
 | 8.11 | Institutionen ausbauen und verlegen | jede Institution als Gebäude steht, Ausbauten hat und während eines Umzugs messbar schlechter arbeitet |
 | 8.12 | Ausweichsitz und Folgen bei Verlust | die Regierung nach dem Fall der Hauptstadt vom Ausweichsitz weiterarbeitet und jede verlorene Institution die Folge aus `STAAT.md` hat |
-| 8.13 | Sabotage und Täuschung | man denselben Engpass aus der Luft, mit einem Kommandotrupp oder verdeckt treffen kann, jeder Weg anderen Schaden, Preis und anderes Risiko hat und der Gegner verteilt, tarnt und Attrappen aufstellt |
+| 8.13 | Sabotage und Täuschung | man denselben Engpass aus der Luft, mit einem Kommandotrupp oder verdeckt treffen kann, jeder Weg anderen Schaden, Preis und anderes Risiko hat und der Gegner verteilt, tarnt und Attrappen aufstellt. Kurze Aufträge von 1 bis 3 Monaten senken den Widerstand einer Stadt vor dem Sturm (Kapitel 53 und 56) |
 | 8.14 | Netz, Schläfer und Akten | ein Agentennetz über Jahre wächst, jede Aktion als Akte mit Ziel, Team, Erfolgschance und Risiko freigegeben wird, man gescheiterte Agenten rettet, tauscht oder fallen lässt und wiederholte Aktionen riskanter werden |
 | 8.15 | Maulwurf, Codes und Tarnfirmen | man einen Maulwurf an Hinweisen erkennt und eine falsche Beschuldigung einen treuen Mitarbeiter kostet, abgefangene Funksprüche bis zum nächsten Codewechsel lesbar sind und Tarnfirmen Geld und Auskünfte bringen |
+| 8.16 | Spielen als Rebell | man nach einem Sturz ein Versteck wählt und wechselt, drei bis fünf Vertraute mit Rolle und Loyalität je Monat eine Aktion ausführen, vier verschiedene Aufträge leise oder laut möglich sind, einer davon als kleines Gefecht selbst spielbar ist, Rückzug als Ausgang zählt und der Jäger erkennbar auf wiederholte Muster reagiert (Kapitel 51, `POLITIK.md`, Abschnitt 9). Lager und Bürgerkrieg folgen in Etappe 10 |
+| 8.17 | Privatkonto, Luxus und Einfluss | das Konto getrennt von der Staatskasse ist und einen Sturz übersteht, man legal und illegal verdienen kann, drei Luxusgüter je einen Nutzen und einen Preis haben, ein gekaufter Einfluss nur hält, solange man zahlt, und ein ehrlicher Weg im Test gleich gut abschneidet (Kapitel 58, `POLITIK.md`, Abschnitt 11) |
+| 8.18 | Persönliche Sanktionen und Erbe | andere Staaten Konten und Besitz im Ausland einfrieren können, du dasselbe gegen ihre Führung einsetzt, Umgehen etwas kostet und auffliegen kann und Kinder Vermögen, Firmen, Kontakte und alte Feinde erben (Kapitel 58 und 59) |
