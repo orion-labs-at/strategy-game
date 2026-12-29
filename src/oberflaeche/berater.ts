@@ -94,7 +94,9 @@ export class Berater {
     // In den ersten Monaten und neben einer Erklärung steht nur, was wirklich brennt. Später bleibt neben einem offenen Schritt immer Platz für einen Rat.
     const raete = neu ? b.raete.filter(r => r.dringend && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
     const wahl = neu || schritt ? null : spiel.wahlstand();
-    const stand = JSON.stringify([lage.startwert, this.zu, neu && [neu.nr, neu.text(b)], wahl?.in, wahl?.text, schritt && [schritt.nr, schritt.text(b), z.fertig.length], raete.map(r => [r.text, r.grund, r.fehlt])]);
+    // Selten rutscht ihr etwas heraus, aber nur in der Pause und nie, wenn es brennt.
+    const spruch = lage.zeit.pause && !neu && !raete.some(r => r.dringend) ? leitstand.satire.spruch : null;
+    const stand = JSON.stringify([lage.startwert, spruch, this.zu, neu && [neu.nr, neu.text(b)], wahl?.in, wahl?.text, schritt && [schritt.nr, schritt.text(b), z.fertig.length], raete.map(r => [r.text, r.grund, r.fehlt])]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.kasten.classList.toggle('zu-klein', this.zu);
@@ -105,7 +107,8 @@ export class Berater {
       neu ? this.karte(neu.nr, 'Neu', neu.titel, neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
       !neu && schritt ? this.karte(schritt.nr, `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, schritt.titel, schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
       ...raete.map((r, i) => this.rat(r, i)),
-      !neu && !schritt && !raete.length ? el('p', { class: 'leise' }, 'Es läuft. Wenn mir etwas auffällt, melde ich mich.') : null,
+      !neu && !schritt && !raete.length && !spruch ? el('p', { class: 'leise' }, 'Es läuft. Wenn mir etwas auffällt, melde ich mich.') : null,
+      spruch ? el('p', { class: 'spruch' }, spruch) : null,
       !neu && schritt ? el('button', { class: 'verweis schluss', 'data-merk': 'schluss', onclick: () => { z.vorbei = true; this.sichere(); this.male(true); } }, 'Einführung beenden') : null,
     ]));
     this.kasten.replaceChildren(el('header', {}, this.bild, el('div', {}, el('strong', {}, BERATERIN.name), el('span', {}, BERATERIN.amt)), el('button', { class: 'zu', 'data-merk': 'zu', 'aria-label': 'Rat einklappen', title: 'Rat einklappen', onclick: () => this.klappe(true) }, '×')), this.inhalt);

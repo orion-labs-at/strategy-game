@@ -15,12 +15,14 @@ import * as buergertexte from '../src/werte/buerger';
 import { CHRONIK } from '../src/werte/chronik';
 import * as ereignistexte from '../src/werte/ereignisse';
 import * as figurentexte from '../src/werte/figuren';
+import * as fundtexte from '../src/werte/fundstuecke';
 import * as lagetexte from '../src/werte/lage';
 import * as brieftexte from '../src/werte/leserbriefe';
 import * as politiktexte from '../src/werte/politik';
 import * as radiotexte from '../src/werte/radio';
 import * as schnapstexte from '../src/werte/schnapsideen';
 import { THEMEN } from '../src/werte/themen';
+import * as titeltexte from '../src/werte/titel';
 import { WARENLISTE } from '../src/werte/waren';
 import * as zieltexte from '../src/werte/ziele';
 
@@ -47,7 +49,7 @@ beforeEach(() => { p = land(3); [s] = p.staaten; });
 
 describe('Texte', () => {
   const alle: string[] = [], sammle = (x: unknown): void => { if (typeof x === 'string') alle.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(sammle); };
-  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN, anzeigentexte, radiotexte].forEach(sammle);
+  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN, anzeigentexte, radiotexte, fundtexte, titeltexte].forEach(sammle);
 
   it('kommen ohne Gedankenstriche und ohne Lücken aus', () => {
     expect(alle.length).toBeGreaterThan(900);
@@ -60,7 +62,7 @@ describe('Texte', () => {
 
   it('lassen Not, Krieg und Glaubenskämpfe von heute aus dem Spaß', () => {
     const spass: string[] = [], nimm = (x: unknown): void => { if (typeof x === 'string') spass.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(nimm); };
-    [anzeigentexte, radiotexte].forEach(nimm);
+    [anzeigentexte, radiotexte, fundtexte, titeltexte, brieftexte.BRIEFE.hauswand].forEach(nimm);
     expect(spass.length).toBeGreaterThan(150);
     for (const t of spass) expect(t).not.toMatch(/Impf|Virus|Vermisst|Vertrieben|Gefallen|Grünspan|Leugner|Marsch auf|Kapitul|Lindner|Brunnen/i);
   });

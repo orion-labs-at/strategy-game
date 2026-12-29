@@ -38,4 +38,4 @@ export { briefschreiber, buerger, type Buerger } from './buerger';
 export { waehleAus, wuerfel } from './zufall';
 export { besterPlatz } from './bauplatz';
 export { darfScherzen, inNot } from './scherz';
-export { radioart, rauchbezirk, registerzeilen, streikbezirk } from './verzierung';
+export { bekanntmachung, radioart, rauchbezirk, registerzeilen, spruch, streikbezirk, titel } from './verzierung';

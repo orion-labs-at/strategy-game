@@ -1,5 +1,6 @@
 import type { Lagewert } from './ereignisse';
 import type { Gruppe } from './politik';
+import type { WESTDEUTSCHLAND_1950 } from './szenarien';
 
 /**
  * Leserbriefe: selten, klein und freiwillig. Ein Bürger mit Namen schreibt aus seinem Bezirk.
@@ -12,6 +13,10 @@ export interface Briefwerte {
   text: string;
   /** Beruf als Frau und als Mann. null: So jemand schreibt diesen Brief nicht. */
   beruf: readonly [string | null, string | null];
+  /** Fester Absender statt eines ausgedachten Bürgers, etwa eine Firma. Der Brief kommt dann aus dem Bezirk dieser Stadt. */
+  absender?: { name: string; beruf: string; stadt: keyof typeof WESTDEUTSCHLAND_1950.staedte };
+  /** Kommt nur, solange gescherzt werden darf. */
+  scherz?: true;
   gruppe: Gruppe;
   /** Je höher dieser Wert, desto eher kommt der Brief. Ohne ihn passt er immer. */
   weil?: Lagewert;
@@ -101,6 +106,13 @@ export const BRIEFE = {
     antworten: [
       { name: 'Die Liste einführen', text: 'Auf Platz eins: diese Gurke. Es folgen sehr viele Kürbisse.', geld: -4, stimmung: { bauern: 4, unternehmer: -1 } },
       { name: 'Auf Wichtigeres verweisen', text: 'Sachlich richtig. Die Gurke wurde trotzdem gefeiert.', stimmung: { bauern: -2, arbeiter: 1, unternehmer: 1 } },
+    ],
+  },
+  hauswand: {
+    titel: 'Betrifft: Ihre schöne Hauswand', beruf: [null, null], absender: { name: 'Haus Huschhusch', beruf: 'Fertighäuser', stadt: 'Nürnberg' }, scherz: true, gruppe: 'unternehmer', weil: 'aufbau', text: 'Darf ich Ihr Rathaus mieten? Nur die Vorderseite, für ein Plakat. Es sähe dann endlich nach etwas aus.',
+    antworten: [
+      { name: 'Erlauben', text: 'Das Plakat hält. Das Rathaus hat Glück, dass es dahinter steht.', stimmung: { unternehmer: 3, arbeiter: -1 } },
+      { name: 'Ablehnen', text: 'Es hängt jetzt gegenüber. Nun sieht man es von deinem Fenster aus.', stimmung: { arbeiter: 2, unternehmer: -2 } },
     ],
   },
 } as const satisfies Record<string, Briefwerte>;

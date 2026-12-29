@@ -1,14 +1,16 @@
 /**
- * Satireteil der Schnittstelle: Anzeigen, Radio und Plakate. Alles nur Zierde.
+ * Satireteil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Sätze und Titel. Alles nur Zierde.
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie oder verbraucht Zufall. Ob gerade gescherzt werden darf, sagt allein `darfScherzen`.
  */
-import { darfScherzen, imWahlkampf, inNot, monat, radioart, rauchbezirk, streikbezirk, waehleAus, type Ausgabe, type Partie, type Staat } from './logik';
+import { bekanntmachung, darfScherzen, imWahlkampf, inNot, monat, radioart, rauchbezirk, spruch, STAEDTE, streikbezirk, titel, waehleAus, zehntelProzent, type Ausgabe, type Partie, type Staat } from './logik';
 import { anzeigenwerte, PLAKATE, RUBRIKEN, type Rubrik } from './werte/anzeigen';
+import { TAFELN } from './werte/fundstuecke';
 import { PARTEIEN, PARTEILISTE, type Partei } from './werte/politik';
 import { BLAETTER, type Blatt } from './werte/presse';
 import { RADIO_NOT, radiowerte, SENDUNGEN } from './werte/radio';
 import { SPIELER } from './werte/staaten';
 import { bezirksworte, fuelle } from './werte/themen';
+import { TITEL } from './werte/titel';
 
 /** `kopf` nennt Firma, Ware und Ort oder die Rubrik. */
 export interface Anzeigentext { rubrik: Rubrik; kopf: string; text: string; /** In dieser Zeitung steht sie */ blatt: Blatt }
@@ -20,9 +22,18 @@ export interface Satire {
   anzeigen: Readonly<Record<number, Anzeigentext>>;
   /** Nur im Wahlkampf, dann alle vier */
   plakate: readonly Plakat[];
+  /** Tafel am Rathaus, nach dem Feld der Stadt */
+  tafeln: Readonly<Record<number, string>>;
+  /** Zettel am Regierungssitz */
+  bekanntmachung: string | null;
+  /** Was der Staatssekretärin herausrutscht. Bitte nur in der Pause zeigen. */
+  spruch: string | null;
+  /** Nur am Wahlabend, höchstens zwei */
+  titel: readonly { name: string; text: string }[];
 }
 /** So sieht es aus, wenn der Schalter „Satire“ aus ist. Die Partie bleibt dieselbe. */
-export const OHNE_SATIRE: Satire = { radio: null, anzeigen: {}, plakate: [] };
+export const OHNE_SATIRE: Satire = { radio: null, anzeigen: {}, plakate: [], tafeln: {}, bekanntmachung: null, spruch: null, titel: [] };
+const TAFEL_NACH_FELD = Object.fromEntries(STAEDTE.map(x => [x.feld, TAFELN[x.name]]));
 
 function radio(p: Partie, s: Staat, darf: boolean): Satire['radio'] {
   if (inNot(s)) return { name: BLAETTER.rundfunk.name, text: RADIO_NOT };
@@ -46,5 +57,7 @@ export function satire(p: Partie): Satire {
     // Was gedruckt ist, bleibt gedruckt: Alte Ausgaben behalten ihre Anzeige auch in schweren Zeiten.
     anzeigen: Object.fromEntries(s.politik.zeitung.flatMap(a => { const t = anzeige(p, a); return t ? [[a.nr, t]] : []; })),
     plakate: darf && imWahlkampf(p, s) ? PARTEILISTE.map(partei => ({ partei, name: PARTEIEN[partei].name, farbe: PARTEIEN[partei].farbe, text: PLAKATE[partei] })) : [],
+    tafeln: darf ? TAFEL_NACH_FELD : {}, bekanntmachung: darf ? bekanntmachung(p, s) : null, spruch: darf ? spruch(p, s) : null,
+    titel: darf ? titel(p, s).map(t => ({ name: TITEL[t].name, text: fuelle(TITEL[t].text, { n: monat(p), p: zehntelProzent(s.politik.letzteWahl!.anteil).toFixed(1).replace('.', ',') }) })) : [],
   };
 }

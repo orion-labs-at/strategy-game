@@ -359,7 +359,7 @@ export function leserbrief(p: Partie): Leserbrief | null {
   const w = briefwerte(brief.art), { name: bezirk } = s.bezirke[brief.bezirk], [stadt] = STAEDTE.filter(x => p.bezirk[x.feld] === brief.bezirk);
   return {
     schluessel: `l-${brief.art}-${brief.nr}`, titel: w.titel, text: fuelle(w.text, { ...bezirksworte(bezirk), stadt: stadt.name }),
-    absender: { ...briefschreiber(p, brief), ort: bezirk }, bezirk: brief.bezirk, in: Math.max(0, brief.bis - monat(p)),
+    absender: { ...briefschreiber(p, brief), ort: w.absender?.stadt ?? bezirk }, bezirk: brief.bezirk, in: Math.max(0, brief.bis - monat(p)),
     antworten: w.antworten.map((a, i) => ({
       name: a.name, text: a.text, grund: briefProblem(s, i), aktion: { art: 'leserbrief', antwort: i },
       folgen: [...(a.geld ? [{ text: `−${-a.geld} Geld`, gut: false }] : []), ...GRUPPENLISTE.flatMap(g => { const n = kommtAn(s, a.stimmung[g] ?? 0); return n ? [{ text: `${GRUPPEN[g].name} ${imBezirk(bezirk)} ${mitVorzeichen(n)}`, gut: n > 0 }] : []; })],

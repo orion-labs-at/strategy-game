@@ -5,7 +5,9 @@ import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
 import { lagewerte } from './lagewerte';
 import { melde } from './meldungen';
+import { darfScherzen } from './scherz';
 import { stoss } from './stimmung';
+import { STAEDTE } from './szenario';
 import type { Ergebnis, Partie, Staat } from './typen';
 import { waehleAus, wuerfel } from './zufall';
 
@@ -18,12 +20,12 @@ export function briefMonat(p: Partie, s: Staat): void {
   const m = monat(p);
   if (s.brief && m >= s.brief.bis) s.brief = null;
   if (s.brief || m < s.briefAb) return;
-  const lage = lagewerte(p, s), gab = s.politik.druck.zaehler, wert = (b: Briefart) => { const { weil } = briefwerte(b); return (weil ? lage[weil] : R.immer) + wuerfel(p.startwert, m, BRIEFLISTE.indexOf(b)) * R.gleichstand - (gab[`brief-${b}`] ?? 0) * 2; };
-  const art = BRIEFLISTE.reduce((a, b) => wert(b) > wert(a) ? b : a), { gruppe } = briefwerte(art);
-  // Er kommt dorther, wo diese Gruppe zu Hause ist.
+  const lage = lagewerte(p, s), gab = s.politik.druck.zaehler, darf = darfScherzen(p, s), moeglich = BRIEFLISTE.filter(b => darf || !briefwerte(b).scherz), wert = (b: Briefart) => { const { weil } = briefwerte(b); return (weil ? lage[weil] : R.immer) + wuerfel(p.startwert, m, BRIEFLISTE.indexOf(b)) * R.gleichstand - (gab[`brief-${b}`] ?? 0) * 2; };
+  const art = moeglich.reduce((a, b) => wert(b) > wert(a) ? b : a), { gruppe, absender } = briefwerte(art), daheim = absender ? p.bezirk[STAEDTE.find(x => x.name === absender.stadt)!.feld] : -1;
+  // Er kommt dorther, wo diese Gruppe zu Hause ist. Wer einen festen Sitz hat, schreibt von dort.
   const stark = [...s.bezirke.keys()].sort((a, b) => s.bezirke[b].anteile[gruppe] - s.bezirke[a].anteile[gruppe]).slice(0, 3);
   gab[`brief-${art}`] = (gab[`brief-${art}`] ?? 0) + 1;
-  s.brief = { art, bezirk: waehleAus(stark, p.startwert, m, 9), nr: m, bis: m + R.bedenkzeit };
+  s.brief = { art, bezirk: s.bezirke[daheim] ? daheim : waehleAus(stark, p.startwert, m, 9), nr: m, bis: m + R.bedenkzeit };
   s.briefAb = m + naechster(p, s);
   melde(p, s.nr, `Leserbrief ${ausBezirk(s.bezirke[s.brief.bezirk].name)}. ${briefwerte(art).titel}.`, 'info');
 }

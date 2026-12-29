@@ -1,19 +1,22 @@
 import { ANZEIGENLISTE, anzeigenwerte, type Anzeigenart } from '../werte/anzeigen';
+import { BEKANNTMACHUNGEN, SPRUECHE } from '../werte/fundstuecke';
 import { GRUNDPREIS } from '../werte/handel';
-import { URSACHEN } from '../werte/politik';
+import { URSACHEN, WAHL } from '../werte/politik';
 import { RADIOLISTE, radiowerte, SENDUNGEN, type Radioart, type Sendung } from '../werte/radio';
 import { SCHERZ, type Moment } from '../werte/scherz';
 import { SPIELER } from '../werte/staaten';
+import { TITELLISTE, TITELREGEL, type Titelart } from '../werte/titel';
 import { bezirkVon } from './bezirke';
 import { gebaeudeVon, monat } from './kennzahlen';
 import { lagewerte } from './lagewerte';
 import { imWahlkampf } from './politik';
 import { darfScherzen, hatVerein } from './scherz';
 import { streikt, wachstum } from './stimmung';
+import { stadtlagen } from './szenario';
 import type { Partie, Staat } from './typen';
 import { wuerfel } from './zufall';
 
-/* Reine Verzierung: Anzeigen und Radiozeilen. Nichts davon wirkt auf die Partie, sie merkt sich nur in `druck.zaehler`, in welchem Monat welche Zeile dran war. Deshalb nie `zufall` und nie `p.nummer`. */
+/* Reine Verzierung: Anzeigen, Radiozeilen, Zettel, Sätze und Titel. Nichts davon wirkt auf die Partie, sie merkt sich nur in `druck.zaehler`, in welchem Monat welche Zeile dran war. Deshalb nie `zufall` und nie `p.nummer`. */
 
 const nurHier = (p: Partie, s: Staat): boolean => p.umfang === 'land' && s.nr === SPIELER;
 const zaehlname = (a: Anzeigenart): string => `${anzeigenwerte(a).rubrik === 'welt' ? 'welt' : 'anzeige'}-${a}`;
@@ -73,4 +76,31 @@ export function rauchbezirk(p: Partie, s: Staat): number {
   const n = s.bezirke.map(() => 0);
   for (const g of gebaeudeVon(p, s.nr)) if (!g.bau && ['stahlwerk', 'fabrik', 'kraftwerk'].includes(g.typ)) n[bezirkVon(p, g.feld)]++;
   return n.indexOf(Math.max(...n));
+}
+
+/* ---------- Zettel, Sätze und Titel ---------- */
+
+/** Der Zettel, der dieses Halbjahr am Regierungssitz hängt */
+export function bekanntmachung(p: Partie, s: Staat): string | null {
+  const b = BEKANNTMACHUNGEN[Math.floor(monat(p) / SCHERZ.aushang)];
+  return !b || b.geraeumt && stadtlagen(p, s.nr)[0]?.ruinen !== 0 ? null : b.text;
+}
+
+/** Der Satz, der der Staatssekretärin gerade herausrutscht. Meistens fällt ihr keiner ein. */
+export function spruch(p: Partie, s: Staat): string | null {
+  const m = monat(p), seit = (von: number, streut: number, i: number): boolean => { const ab = von + Math.floor(wuerfel(p.startwert, i, 45) * streut); return m >= ab && m < ab + SCHERZ.spruch; };
+  if (m === 0) return SPRUECHE.antritt;
+  if (s.politik.letzteWahl || p.frei) return null;
+  return seit(WAHL.erste - WAHL.wahlkampf, WAHL.wahlkampf - SCHERZ.spruch, 9) ? SPRUECHE.wahlkampf : SPRUECHE.dazwischen.find((_, i) => seit(4 + i * 7, 4, i)) ?? null;
+}
+
+/** Die Titel dieses Wahlabends. An jedem anderen Tag gibt es keine. */
+export function titel(p: Partie, s: Staat): Titelart[] {
+  const { letzteWahl: w, druck: { zaehler }, gesetze } = s.politik;
+  if (!w || w.monat !== monat(p)) return [];
+  const verdient: Record<Titelart, boolean> = {
+    denkmalpfleger: s.zaehler.geraeumt === 0, unsichtbar: !zaehler.selbst && (zaehler.versaeumt ?? 0) >= TITELREGEL.versaeumt, ehrenwort: (zaehler.gebrochen ?? 0) >= TITELREGEL.gebrochen,
+    erdrutsch: w.gewonnen && w.anteil < TITELREGEL.knapp, chefredakteur: gesetze.presse > 0,
+  };
+  return TITELLISTE.filter(t => verdient[t]).slice(0, TITELREGEL.hoechstens);
 }

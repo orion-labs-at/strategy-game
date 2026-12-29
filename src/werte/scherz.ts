@@ -20,8 +20,8 @@ export const SCHERZ = {
   weltAlle: 3,
   /** So viele Monate hängt eine Bekanntmachung am Regierungssitz. */
   aushang: 6,
-  /** So viele Titel gibt es am Wahlabend höchstens. */
-  titel: 2,
+  /** So viele Monate lang kann der Staatssekretärin derselbe Satz herausrutschen. */
+  spruch: 2,
 };
 
 /** Vereine, auf die eine Zeile warten kann. Ob es einen gibt, sagt allein `hatVerein` in logik/scherz.ts. */

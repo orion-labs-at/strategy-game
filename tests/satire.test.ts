@@ -1,16 +1,23 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { alsText, ausText, darfScherzen, inNot, monat, neuePartie, profilVon, type Partie, type Staat } from '../src/logik';
-import { entscheide } from '../src/logik/ereignisse';
+import { entscheide, ereignisMonat } from '../src/logik/ereignisse';
 import { drucke } from '../src/logik/presse';
 import { hatVerein } from '../src/logik/scherz';
-import { radioart, radioMonat, registerzeilen, waehleAnzeige } from '../src/logik/verzierung';
+import { bekanntmachung, radioart, radioMonat, registerzeilen, spruch, titel, waehleAnzeige } from '../src/logik/verzierung';
+import { briefMonat } from '../src/logik/leserbriefe';
+import { waehle } from '../src/logik/wahl';
+import { leserbrief } from '../src/lagesicht';
 import { satire } from '../src/satiresicht';
 import { neuesSpiel, OHNE_SATIRE, type Spiel } from '../src/schnittstelle';
 import { ANZEIGENLISTE, anzeigenwerte, PLAKATE, type Anzeigenart } from '../src/werte/anzeigen';
 import { EREIGNISLISTE, ereigniswerte, type Ereignisart } from '../src/werte/ereignisse';
-import { PARTEILISTE } from '../src/werte/politik';
+import { BEKANNTMACHUNGEN, SPRUECHE, TAFELN } from '../src/werte/fundstuecke';
+import { BRIEFLISTE } from '../src/werte/leserbriefe';
+import { PARTEILISTE, WAHL } from '../src/werte/politik';
 import { RADIO_NOT, RADIOLISTE, radiowerte, SENDUNGEN } from '../src/werte/radio';
 import { SCHERZ } from '../src/werte/scherz';
+import { TITEL, TITELREGEL } from '../src/werte/titel';
+import { setzeStimmung } from './hilfen';
 
 const MONAT = 96, ERNST = EREIGNISLISTE.filter(e => ereigniswerte(e).ernst && ereigniswerte(e).umfang === 'land');
 const land = (w: number): Partie => neuePartie(w, profilVon('westdeutschland'), 'land');
@@ -154,6 +161,77 @@ describe('Radio und Plakate', () => {
   });
 });
 
+describe('Tafeln, Zettel und die Staatssekretärin', () => {
+  it('hängen an jedem Rathaus, und der Zettel wechselt jedes Halbjahr', () => {
+    const { tafeln } = satire(p), rathaeuser = Object.values(p.gebaeude).filter(g => g.typ === 'stadtkern' || g.typ === 'sitz');
+    expect(rathaeuser).toHaveLength(Object.keys(TAFELN).length);
+    for (const g of rathaeuser) expect(tafeln[g.feld], g.name).toBe(TAFELN[g.name as keyof typeof TAFELN]);
+    const zettel = Array.from({ length: 30 }, (_, m) => { stelle(m); return bekanntmachung(p, s); });
+    expect([0, 6, 12].map(m => zettel[m])).toEqual(BEKANNTMACHUNGEN.slice(0, 3).map(x => x.text));
+    expect(zettel[5]).toBe(zettel[0]); expect(zettel[24]).toBeNull();
+  });
+
+  it('verbieten die Trümmer erst, wenn es keine mehr gibt', () => {
+    stelle(18); expect(bekanntmachung(p, s)).toBeNull();
+    for (const g of Object.values(p.gebaeude)) if (g.typ === 'ruine') delete p.gebaeude[g.nr];
+    expect(bekanntmachung(p, s)).toBe(BEKANNTMACHUNGEN[3].text);
+  });
+
+  it('sagt jeden Satz einmal: beim Amtsantritt, dazwischen und vor der ersten Wahl', () => {
+    for (let w = 1; w < 12; w++) {
+      p = land(w); [s] = p.staaten;
+      const monate = Array.from({ length: 31 }, (_, m) => { stelle(m); return spruch(p, s); }), wann = (t: string) => monate.flatMap((x, m) => x === t ? [m] : []);
+      expect(wann(SPRUECHE.antritt)).toEqual([0]);
+      for (const t of [...SPRUECHE.dazwischen, SPRUECHE.wahlkampf]) expect(wann(t), t).toHaveLength(SCHERZ.spruch);
+      expect(wann(SPRUECHE.wahlkampf)[0]).toBeGreaterThanOrEqual(WAHL.erste - WAHL.wahlkampf); expect(wann(SPRUECHE.wahlkampf)[1]).toBeLessThan(WAHL.erste);
+    }
+  });
+
+  it('schweigen in der Not', () => { s.kaelte = 0.3; expect(satire(p)).toMatchObject({ tafeln: {}, bekanntmachung: null, spruch: null, titel: [] }); });
+});
+
+describe('Der Brief von Haus Huschhusch', () => {
+  const nurDieser = (): void => { for (const b of BRIEFLISTE) if (b !== 'hauswand') zaehler()[`brief-${b}`] = 9; s.briefAb = 0; };
+  it('kommt aus Nürnberg, mit festem Absender und einem Haken an jeder Antwort', () => {
+    nurDieser(); stelle(9); briefMonat(p, s);
+    const b = leserbrief(p)!;
+    expect(b).toMatchObject({ titel: 'Betrifft: Ihre schöne Hauswand', absender: { name: 'Haus Huschhusch', beruf: 'Fertighäuser', ort: 'Nürnberg' } });
+    expect(s.bezirke[b.bezirk].name).toBe('Bayern');
+    for (const a of b.antworten) { expect(a.grund).toBeNull(); expect(a.folgen.some(f => f.gut)).toBe(true); expect(a.folgen.some(f => !f.gut)).toBe(true); }
+  });
+  it('wartet, solange niemandem zum Lachen ist', () => { nurDieser(); stelle(9); s.hunger = 0.4; briefMonat(p, s); expect(s.brief?.art).not.toBe('hauswand'); });
+});
+
+describe('Titel am Wahlabend', () => {
+  const waehlen = (stimmung: number): void => { stelle(WAHL.erste); setzeStimmung(p, stimmung); waehle(p, s); };
+
+  it('gibt es nur an diesem Abend, höchstens zwei', () => {
+    expect(titel(p, s)).toEqual([]);
+    waehlen(70);
+    expect(titel(p, s)).toEqual(['denkmalpfleger']);
+    expect(satire(p).titel).toEqual([TITEL.denkmalpfleger]);
+    zaehler().gebrochen = TITELREGEL.gebrochen; zaehler().versaeumt = TITELREGEL.versaeumt; s.politik.gesetze.presse = 1;
+    expect(titel(p, s)).toEqual(['denkmalpfleger', 'unsichtbar']);
+    expect(satire(p).titel[1].text).toBe('30 Monate im Amt. Niemand hat dich beim Entscheiden erwischt.');
+    zaehler().selbst = 1; s.zaehler.geraeumt = 3;
+    expect(titel(p, s)).toEqual(['ehrenwort', 'chefredakteur']);
+    stelle(WAHL.erste + 1); expect(titel(p, s)).toEqual([]);
+  });
+
+  it('nennt einen knappen Sieg einen klaren Auftrag, eine Niederlage nicht', () => {
+    s.zaehler.geraeumt = 3; waehlen(60);
+    const w = s.politik.letzteWahl!;
+    w.anteil = 50.34; expect(satire(p).titel).toEqual([{ name: TITEL.erdrutsch.name, text: 'Gewonnen mit 50,3 Prozent. Du sprichst von einem klaren Auftrag.' }]);
+    w.anteil = 49.9; w.gewonnen = false; expect(titel(p, s)).toEqual([]);
+    w.anteil = 51; w.gewonnen = true; expect(titel(p, s)).toEqual([]);
+  });
+
+  it('zählt, was du selbst entschieden und was du liegen gelassen hast', () => {
+    setze('messe'); s.geld = 9999; expect(entscheide(p, s, 0).ok).toBe(true); expect(zaehler().selbst).toBe(1);
+    setze('messe'); s.ereignis!.bis = 0; ereignisMonat(p, s); expect(zaehler().versaeumt).toBe(1); expect(zaehler().selbst).toBe(1);
+  });
+});
+
 describe('Verzierung verändert die Partie nicht', () => {
   /** Der Stand ohne alles, was nur Zierde ist */
   const kern = (text: string): unknown => {
@@ -181,7 +259,10 @@ describe('Verzierung verändert die Partie nicht', () => {
     expect(a.satire()).toEqual(b.satire());
   }, 60_000);
 
-  it('ohne Schalter bleibt nur Leere übrig', () => { expect(OHNE_SATIRE.radio).toBeNull(); expect(Object.keys(OHNE_SATIRE.anzeigen)).toEqual([]); expect(OHNE_SATIRE.plakate).toEqual([]); });
+  it('ohne Schalter bleibt nur Leere übrig', () => {
+    expect(Object.keys(OHNE_SATIRE).sort()).toEqual(Object.keys(satire(p)).sort());
+    for (const x of Object.values(OHNE_SATIRE)) expect(x === null || Object.keys(x).length === 0).toBe(true);
+  });
 
   it('alte Stände laden, unbekannte Anzeigen fallen durch', () => {
     drucke(p, s, 'wahlkampf', -1, { p: 50 });
