@@ -23,6 +23,7 @@ import * as radiotexte from '../src/werte/radio';
 import * as schnapstexte from '../src/werte/schnapsideen';
 import { THEMEN } from '../src/werte/themen';
 import * as titeltexte from '../src/werte/titel';
+import * as vereinstexte from '../src/werte/vereine';
 import { WARENLISTE } from '../src/werte/waren';
 import * as zieltexte from '../src/werte/ziele';
 
@@ -49,7 +50,7 @@ beforeEach(() => { p = land(3); [s] = p.staaten; });
 
 describe('Texte', () => {
   const alle: string[] = [], sammle = (x: unknown): void => { if (typeof x === 'string') alle.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(sammle); };
-  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN, anzeigentexte, radiotexte, fundtexte, titeltexte].forEach(sammle);
+  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN, anzeigentexte, radiotexte, fundtexte, titeltexte, vereinstexte].forEach(sammle);
 
   it('kommen ohne Gedankenstriche und ohne Lücken aus', () => {
     expect(alle.length).toBeGreaterThan(900);
@@ -62,9 +63,9 @@ describe('Texte', () => {
 
   it('lassen Not, Krieg und Glaubenskämpfe von heute aus dem Spaß', () => {
     const spass: string[] = [], nimm = (x: unknown): void => { if (typeof x === 'string') spass.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(nimm); };
-    [anzeigentexte, radiotexte, fundtexte, titeltexte, brieftexte.BRIEFE.hauswand].forEach(nimm);
+    [anzeigentexte, radiotexte, fundtexte, titeltexte, vereinstexte, brieftexte.BRIEFE.hauswand, ...brieftexte.BRIEFLISTE.map(b => briefwerte(b)).filter(b => b.verein), ...LAND.map(e => ereigniswerte(e)).filter(e => e.verein)].forEach(nimm);
     expect(spass.length).toBeGreaterThan(150);
-    for (const t of spass) expect(t).not.toMatch(/Impf|Virus|Vermisst|Vertrieben|Gefallen|Grünspan|Leugner|Marsch auf|Kapitul|Lindner|Brunnen/i);
+    for (const t of spass) expect(t).not.toMatch(/Impf|Virus|Vermisst|Vertrieben|\bGefallen|Grünspan|Leugner|Marsch auf|Kapitul|Lindner|Brunnen/i);
   });
 
   it('nutzen nur Platzhalter, die gefüllt werden', () => {
@@ -198,8 +199,8 @@ describe('Figuren und Nachgeschichten', () => {
   it('haben mindestens vier Ketten, und jede Nachgeschichte hat einen Anfang', () => {
     const ketten = LAND.flatMap(e => ereigniswerte(e).wahlen.flatMap(w => w.folgen.danach ? [w.folgen.danach.art] : []));
     expect(new Set(ketten).size).toBeGreaterThanOrEqual(4);
-    // Der Anfang ist eine frühere Antwort oder eine Schnapsidee.
-    const anfang = [...ketten, ...schnapstexte.SCHNAPSLISTE.flatMap(x => schnapstexte.schnapswerte(x).nachspiele)];
+    // Der Anfang ist eine frühere Antwort, eine Schnapsidee oder ein Verein.
+    const anfang = [...ketten, ...schnapstexte.SCHNAPSLISTE.flatMap(x => schnapstexte.schnapswerte(x).nachspiele), ...LAND.filter(e => ereigniswerte(e).verein)];
     for (const e of LAND) if (!ereigniswerte(e).reift) expect(anfang, e).toContain(e);
     for (const e of anfang) expect(EREIGNISLISTE).toContain(e);
   });
@@ -297,7 +298,7 @@ describe('Chronik', () => {
 
   it('sammelt Schlagzeilen und Entscheidungen von selbst', () => {
     spiele(p, 12);
-    expect(new Set(p.chronik.map(c => c.art))).toEqual(new Set(['wende', 'schlagzeile', 'entscheidung']));
+    expect(new Set(p.chronik.map(c => c.art))).toEqual(new Set(['wende', 'schlagzeile', 'entscheidung', 'verein']));
     expect(p.chronik.every((c, i, a) => !i || c.monat >= a[i - 1].monat)).toBe(true);
   });
 });

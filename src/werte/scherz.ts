@@ -24,7 +24,7 @@ export const SCHERZ = {
   spruch: 2,
 };
 
-/** Vereine, auf die eine Zeile warten kann. Ob es einen gibt, sagt allein `hatVerein` in logik/scherz.ts. */
+/** Die acht Vereine aus vereine.ts. Ob es einen gibt, sagt allein `hatVerein` in logik/scherz.ts. */
 export type Vereinsart = 'kreisdenker' | 'geradelinie' | 'millionaere' | 'gleicheteile' | 'apothekerin' | 'freiesamt' | 'autoclub' | 'woanders';
 
 /** Wann eine Zeile passt. Alles Genannte muss stimmen. Wer nichts nennt, passt immer. */

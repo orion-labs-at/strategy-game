@@ -47,7 +47,9 @@ export type * from './weltsicht';
 export type { Ampelwert, Chronikzeile, Kernwert, Leserbrief, Termin, Terminart, Vergleich, Vergleichszeile, Wahlabend, Wendepunkt, Warum, Warumzeile, Wertfrage, Zustand } from './lagesicht';
 export type { Buerger, Wahlstand } from './logik';
 import { satire, type Satire } from './satiresicht';
+import { vereinsregister, type Vereinsregister } from './vereinssicht';
 export { OHNE_SATIRE, type Anzeigentext, type Plakat, type Satire } from './satiresicht';
+export type { Registerzeile, Vereinspost, Vereinsregister } from './vereinssicht';
 /** Ganze Prozent, die knapp unter der Hälfte nie auf 50 gerundet werden. Bitte überall nehmen, wo Zustimmung als Zahl steht. */
 export { ganzeProzent, zehntelProzent } from './logik';
 /** Setzt „…“ um einen Text und macht Anführungszeichen darin einfach. Bitte überall nehmen, wo ein fertiger Text zitiert wird. */
@@ -406,6 +408,8 @@ export interface Spiel {
   schnapslage(): Schnapslage;
   /** Der offene Leserbrief, oder null. Er eilt nicht und gehört nicht zu `entscheidungen()`. */
   leserbrief(): Leserbrief | null;
+  /** Welche Vereine es gibt, wie groß sie sind und warum. Gehört zu den Regeln, nicht zum Schalter „Satire“. null, wenn es nichts zu zeigen gibt */
+  vereinsregister(): Vereinsregister | null;
   /** Anzeigen, Radio und andere Späße. Reine Verzierung: Der Schalter „Satire“ blendet sie nur aus. */
   satire(): Satire;
   /** Region der eigenen Hauptstadt */
@@ -490,6 +494,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     chronik: () => chronik(p),
     buerger: nr => buerger(p, nr),
     leserbrief: () => leserbrief(p),
+    vereinsregister: () => vereinsregister(p),
     satire: () => satire(p),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s) }; },

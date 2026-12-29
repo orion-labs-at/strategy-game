@@ -8,7 +8,7 @@ import type { Bestand, Chronikeintrag, Partie, Staat } from './typen';
 /** Schreibt etwas ins Geschichtsbuch der Partie. Nur der Spieler hat eines. */
 export function notiere(p: Partie, s: Staat, text: string, art: Chronikeintrag['art'], bezirk = -1, ton: Chronikeintrag['ton'] = 'beides'): void {
   if (s.nr !== SPIELER) return;
-  p.chronik.push({ nr: ++p.nummer, monat: monat(p), text, art, bezirk, wichtig: art !== 'schlagzeile', ton });
+  p.chronik.push({ nr: ++p.nummer, monat: monat(p), text, art, bezirk, wichtig: art === 'wende' || art === 'entscheidung', ton });
   if (p.chronik.length <= CHRONIK.hoechstens) return;
   const weg = p.chronik.findIndex(x => !x.wichtig);
   p.chronik.splice(Math.max(0, weg), 1);

@@ -21,6 +21,7 @@ import { anzahlText, ausBezirk, bezirksworte, fuelle, gross, imBezirk, inMonaten
 import { WAREN, WARENLISTE, type Ware } from './werte/waren';
 import { TRAEGER, WINTER, WOHNEN } from './werte/wirtschaft';
 import { zielwerte } from './werte/ziele';
+import { vereinspost, type Vereinspost } from './vereinssicht';
 
 export type { Kernwert, Wertfrage, Zustand };
 
@@ -305,7 +306,7 @@ export function wahlabend(p: Partie): Wahlabend | null {
   if (!w) return null;
   const kurve = verlauf.map((wert, i) => ({ monat: erster + i, wert })).filter(x => x.monat <= w.monat && x.monat > w.monat - WAHL.alle).map(x => x.monat === w.monat ? { ...x, wert: w.anteil } : x), bei = (m: number): number => (kurve.find(x => x.monat === m) ?? kurve[m < w.monat ? 0 : kurve.length - 1]).wert;
   // Je Monat zählt nur das Wichtigste, das zur Richtung passt: Keine schlechte Nachricht erklärt, warum es bergauf ging. Der Wahltag selbst ist keine Wende, sondern das Ergebnis.
-  const rang = { entscheidung: 2, wende: 1, schlagzeile: 0 }, je = new Map<number, (typeof p.chronik)[number]>();
+  const rang = { entscheidung: 2, wende: 1, schlagzeile: 0, verein: 0 }, je = new Map<number, (typeof p.chronik)[number]>();
   const um = (m: number): number => bei(m + 2) - bei(m - 1), passt = (x: (typeof p.chronik)[number]): boolean => x.ton === 'beides' || x.ton === (um(x.monat) > 0 ? 'gut' : 'schlecht');
   for (const x of p.chronik) if (kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && passt(x) && rang[x.art] >= (je.has(x.monat) ? rang[je.get(x.monat)!.art] + 1 : 0)) je.set(x.monat, x);
   const punkte = [...je.values()].map((x): Wendepunkt => ({ monat: x.monat, datum: datum(x.monat), text: x.text, wert: bei(x.monat), um: um(x.monat) })).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => Math.abs(b.um) - Math.abs(a.um));
@@ -341,7 +342,7 @@ export function vergleich(p: Partie): Vergleich {
 
 /* ---------- Chronik und Leserbriefe ---------- */
 
-export interface Chronikzeile { nr: number; monat: number; datum: string; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung'; /** -1 = das ganze Land */ bezirk: number; ort: string | null; wichtig: boolean }
+export interface Chronikzeile { nr: number; monat: number; datum: string; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; /** -1 = das ganze Land */ bezirk: number; ort: string | null; wichtig: boolean }
 /** Geschichte der Partie, das Neueste zuerst */
 export const chronik = (p: Partie): Chronikzeile[] => p.chronik.map(x => ({ ...x, datum: datum(x.monat), ort: spieler(p).bezirke.length > 1 ? spieler(p).bezirke[x.bezirk]?.name ?? null : null })).reverse();
 
@@ -350,7 +351,9 @@ export interface Leserbrief {
   absender: { name: string; beruf: string; ort: string }; bezirk: number;
   /** Monate, bis er in die Ablage wandert */
   in: number;
-  antworten: { name: string; text: string; folgen: { text: string; gut: boolean }[]; grund: string | null; aktion: Aktion }[];
+  antworten: { name: string; text: string; folgen: { text: string; gut: boolean }[]; /** Was aus dem Verein wird, der geschrieben hat */ verein: string | null; grund: string | null; aktion: Aktion }[];
+  /** Schreibt ein Verein, steht hier, wer das ist und was daraus werden kann. */
+  verein: Vereinspost | null;
   weglegen: Aktion;
 }
 export function leserbrief(p: Partie): Leserbrief | null {
@@ -361,9 +364,9 @@ export function leserbrief(p: Partie): Leserbrief | null {
     schluessel: `l-${brief.art}-${brief.nr}`, titel: w.titel, text: fuelle(w.text, { ...bezirksworte(bezirk), stadt: stadt.name }),
     absender: { ...briefschreiber(p, brief), ort: w.absender?.stadt ?? bezirk }, bezirk: brief.bezirk, in: Math.max(0, brief.bis - monat(p)),
     antworten: w.antworten.map((a, i) => ({
-      name: a.name, text: a.text, grund: briefProblem(s, i), aktion: { art: 'leserbrief', antwort: i },
+      name: a.name, text: a.text, grund: briefProblem(s, i), aktion: { art: 'leserbrief', antwort: i }, verein: a.stand ? `Der Verein ${a.stand > 0 ? 'wächst' : 'schrumpft'}` : null,
       folgen: [...(a.geld ? [{ text: `−${-a.geld} Geld`, gut: false }] : []), ...GRUPPENLISTE.flatMap(g => { const n = kommtAn(s, a.stimmung[g] ?? 0); return n ? [{ text: `${GRUPPEN[g].name} ${imBezirk(bezirk)} ${mitVorzeichen(n)}`, gut: n > 0 }] : []; })],
     })),
-    weglegen: { art: 'leserbrief', antwort: null },
+    verein: vereinspost(s, brief.art), weglegen: { art: 'leserbrief', antwort: null },
   };
 }

@@ -9,11 +9,13 @@ import { SCHNAPSIDEEN, schnapswerte } from '../werte/schnapsideen';
 import { OFFEN, REGIONEN } from '../werte/welt';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEILISTE, STREIK } from '../werte/politik';
 import { AUSGABENLISTE, STEUERLISTE, steuerwerte } from '../werte/steuern';
+import { VEREINE, VEREINSREGEL } from '../werte/vereine';
 import { WARENLISTE } from '../werte/waren';
 import { WOHNEN } from '../werte/wirtschaft';
 import { FELDER } from './felder';
 import { neuePartie, profilProblem, VERSION } from './partie';
 import type { Bezirk, Buch, Partie, Politik, Staat, Umfang } from './typen';
+import { buendnisVon, gegnerVon, hoehepunktVon } from './vereine';
 
 export const alsText = (p: Partie): string => JSON.stringify(p);
 
@@ -71,8 +73,17 @@ function istHeil(p: Partie): boolean {
     if (x.ende !== undefined) return da && zahl(x.ende) && !!ereigniswerte(x.nach!).wahlen[x.wahl!];
     return i === alle.length - 1 && (da ? meins(s.ereignis) : s.nachspiel.some(meins) || meins(s.naht));
   }));
+  // Vereine fehlen, bis der erste gegründet ist. Höchstens zwei sind wach, und dann sind sie Gegner. Wer seinen großen Tag hatte, weiß, wann und wo.
+  const vereineHeil = (s: Staat) => {
+    if (s.vereine === undefined) return true;
+    if (!Array.isArray(s.vereine) || new Set(s.vereine.map(v => v.art)).size !== s.vereine.length) return false;
+    const wach = s.vereine.filter(v => v.ende === undefined);
+    return s.vereine.every(v => v.art in VEREINE && [v.seit, v.stand, v.vormonat].every(zahl) && v.stand >= VEREINSREGEL.von && v.stand <= VEREINSREGEL.bis && (v.brief === undefined || zahl(v.brief)) && (v.ende === undefined || v.ende === 'schlaeft' ? v.da === undefined
+      : (v.ende === 'gross' || v.ende === 'buendnis') && zahl(v.da) && (v.bezirk === -1 || !!s.bezirke[v.bezirk!]) && (v.wahl === undefined || !!ereigniswerte(v.ende === 'gross' ? hoehepunktVon(v.art) : buendnisVon(v.art)).wahlen[v.wahl])))
+      && (wach.length < 2 || wach.length === 2 && gegnerVon(wach[0].art) === wach[1].art);
+  };
   const geschichteHeil = (s: Staat) => Object.entries(s.reife).every(([a, n]) => a in EREIGNISSE && zahl(n)) && s.nachspiel.every(x => x.art in EREIGNISSE && zahl(x.ab)) && s.nachwirkung.every(x => [x.ab, x.bis, x.geld].every(zahl) && !!x.stimmung)
-    && Object.entries(s.gedaechtnis).every(([f, liste]) => f in FIGUREN && liste.every(e => !!ereigniswerte(e.art)?.wahlen[e.wahl])) && (!s.brief || (s.brief.art in BRIEFE && !!s.bezirke[s.brief.bezirk] && zahl(s.brief.bis))) && zahl(s.briefAb) && schnapsHeil(s);
+    && Object.entries(s.gedaechtnis).every(([f, liste]) => f in FIGUREN && liste.every(e => !!ereigniswerte(e.art)?.wahlen[e.wahl])) && (!s.brief || (s.brief.art in BRIEFE && !!s.bezirke[s.brief.bezirk] && zahl(s.brief.bis))) && zahl(s.briefAb) && schnapsHeil(s) && vereineHeil(s);
   const staatHeil = (s: Staat, i: number) => (i === 0 ? s.kern === null : !!s.kern && Object.keys(GEBAEUDE).every(t => zahl(s.kern!.haeuser[t as keyof typeof GEBAEUDE])) && s.kern.bau.every(b => b.typ in GEBAEUDE && zahl(b.fertig)) && zahl(s.kern.guete) && s.kern.stufe >= 1 && s.kern.stufe <= WOHNEN.stufen.length)
     && s.bezirke.length > 0 && s.bezirke.every(bezirkHeil) && steuerHeil(s) && [s.kaelte, s.schon.nahrung, s.schon.kohle].every(zahl) && !!s.gewarnt
     && [s.ansehen, s.kraft, s.zielAb, s.ereignisAb, s.brennstoff, s.angebotAb, s.zaehler.ausfuhr, s.zaehler.gueter, s.zaehler.stufen, s.zaehler.geraeumt].every(zahl) && s.verlauf.every(zahl)

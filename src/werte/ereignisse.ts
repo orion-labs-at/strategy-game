@@ -1,5 +1,7 @@
 import type { Figur } from './figuren';
 import type { Gruppe } from './politik';
+import type { Vereinsart } from './scherz';
+import { WORTFUEHRER } from './vereine';
 import type { Mengen, Ware } from './waren';
 
 /* Ereignisse fallen nicht vom Himmel. Jedes reift Monat für Monat aus der Lage im Land, kündigt sich an und verlangt dann eine Antwort. */
@@ -82,8 +84,12 @@ export interface Ereigniswerte {
   streut?: number;
   /** Unglück oder Not. Die Zeitung macht darüber keine Witze. */
   ernst?: true;
+  /** Höhepunkt dieses Vereins oder Bündnis dieser beiden. Kommt nur, wenn sie groß genug geworden sind. */
+  verein?: readonly Vereinsart[];
   wahlen: readonly Wahl[];
 }
+/** Über seine eigene Akte spricht der Wortführer selbst. */
+const spricht = (v: Vereinsart): { name: string; amt: string; ort: string } => { const { name, beruf, stadt } = WORTFUEHRER[v]; return { name, amt: beruf, ort: stadt }; };
 
 /** Keine Antwort ist einfach gut. Die erste gilt, wenn niemand entscheidet. */
 export const EREIGNISSE = {
@@ -682,6 +688,125 @@ export const EREIGNISSE = {
       { name: 'Dich vor ihn stellen', text: 'Du wirst nass. Er hat den Schirm.', schlagzeile: 'Regierung steht im Regen, und zwar wörtlich', folgen: { stimmung: { arbeiter: -2, bauern: -6 } } },
       { name: 'Den Minister entlassen', text: 'Er bekommt eine Abfindung. Beim Hinausgehen hört es auf zu regnen.', schlagzeile: 'Minister geht, Sonne kommt. Er spricht von Zufall', folgen: { geld: -16, stimmung: { arbeiter: 1, bauern: 2, unternehmer: -1 } } },
       { name: 'Schirme für alle', text: 'Schwarz, groß und mit Bundesadler am Griff.', schlagzeile: 'Schirme vom Staat: Jetzt scheint natürlich die Sonne', folgen: { geld: -32, stimmung: { arbeiter: 3, bauern: 3, unternehmer: 1 } } },
+    ],
+  },
+
+  /* ---------- Vereine: acht Höhepunkte und vier Bündnisse, jede Partie höchstens eines davon je Wahlperiode ---------- */
+
+  wanderung: {
+    umfang: 'land', titel: 'Die große Wanderung nach Bonn', wo: 1, absender: spricht('kreisdenker'), verein: ['kreisdenker'],
+    text: 'Die Kreisdenker sind in Essen nach Bonn aufgebrochen, mit Proviant für drei Wochen. Nach drei Wochen sind sie am Ziel und fallen sich in die Arme. Es ist Essen.',
+    anzeichen: 'In Essen sind belegte Brote ausverkauft. Die Kreisdenker wollen zu Fuß nach Bonn.', reift: null,
+    wahlen: [
+      { name: 'Feiern lassen', text: 'Sie jubeln über den Einzug in Bonn. Essen jubelt mit, es gibt Bier.', schlagzeile: 'Wanderung nach Bonn erreicht nach drei Wochen ihr Ziel: Essen', folgen: { stimmung: { arbeiter: 1, bauern: -2, unternehmer: -3 } } },
+      { name: 'Einen Wegweiser aufstellen', text: 'Er zeigt nach Bonn. Sie haben ihn als Beweisstück mitgenommen.', schlagzeile: 'Wegweiser nach Bonn verschwunden. Kreisdenker sprechen von einem Beweis', folgen: { geld: -15, stimmung: { arbeiter: 1, bauern: 2, unternehmer: -1 } } },
+      { name: 'Hinfahren und sie begrüßen', text: 'Du sagst: Willkommen in Bonn. Es ist der wärmste Applaus deiner Amtszeit.', schlagzeile: 'Regierung begrüßt Wanderer in Bonn, mitten in Essen', folgen: { stimmung: { arbeiter: 4, bauern: -2, unternehmer: -5 } } },
+    ],
+  },
+  zweiterrhein: {
+    umfang: 'land', titel: 'Ein zweiter Rhein', wo: 2, absender: spricht('geradelinie'), verein: ['geradelinie'],
+    text: 'Kanthaus hat neben dem Rhein einen zweiten abgesteckt, schnurgerade. Die Schiffe brauchen dann nur noch die halbe Zeit. Sie kommen allerdings an keiner Stadt mehr vorbei.',
+    anzeichen: 'Neben dem Rhein stehen seit gestern Pflöcke. Sie stehen sehr gerade.', reift: null,
+    wahlen: [
+      { name: 'Zeichnen lassen', text: 'Auf seinem Plan steht dein Schreibtisch schon im Flur.', schlagzeile: 'Kanthaus legt Plan vor: Bonn steht im Weg', folgen: { stimmung: { arbeiter: -1, bauern: -2, unternehmer: 1 } } },
+      { name: 'Hundert Meter graben', text: 'Ein Anfang ohne Ende. Die Enten sind schon da.', schlagzeile: 'Rhein (richtig) eröffnet: hundert Meter, kein Stau', folgen: { geld: -20, stimmung: { arbeiter: 2, bauern: -1, unternehmer: 1 } } },
+      { name: 'Den alten Rhein verklagen', text: 'Wegen Umwegen auf Staatskosten. Er erscheint nicht zum Termin.', schlagzeile: 'Rhein erscheint nicht vor Gericht. Köln meldet ihn an gewohnter Stelle', folgen: { stimmung: { arbeiter: -1, bauern: -2, unternehmer: 5 } } },
+    ],
+  },
+  allechef: {
+    umfang: 'land', titel: 'Alle sind Chef', wo: 5, absender: spricht('millionaere'), verein: ['millionaere'],
+    text: 'Am Montag haben alle Mitglieder gekündigt und eine Firma gegründet. Ein ganzer Marktplatz voller Direktoren sucht jetzt einen Angestellten. Er heißt Piepenbrink und lässt sich bitten.',
+    anzeichen: 'In München kündigt ein ganzer Saal auf einmal. Die Stimmung ist glänzend.', reift: null,
+    wahlen: [
+      { name: 'Laufen lassen', text: 'Piepenbrink hat drei Dienstwagen angeboten bekommen. Fahren müsste er selbst.', schlagzeile: 'Neuer Mittelstand, noch ohne Mittel', folgen: { stimmung: { arbeiter: -1, unternehmer: 2 }, tempo: { mehr: -0.02, monate: 3 } } },
+      { name: 'Einen Gründerpreis verleihen', text: 'Alle halten eine Dankesrede. Geklatscht hat Piepenbrink.', schlagzeile: 'Gründerpreis an alle verliehen, Beifall von Piepenbrink', folgen: { geld: -12, stimmung: { arbeiter: -1, unternehmer: 5 } } },
+      { name: 'Die alten Stellen offenhalten', text: 'Am Mittwoch sind sie zurück. Sie nennen es Beratung.', schlagzeile: 'Direktoren kehren an die Werkbank zurück, als Berater', folgen: { stimmung: { arbeiter: 3, unternehmer: -5 } } },
+    ],
+  },
+  kruemel: {
+    umfang: 'land', titel: 'Ein Krümel bleibt übrig', wo: 0, absender: spricht('gleicheteile'), verein: ['gleicheteile'],
+    text: 'Das Komitee hat alles geteilt, was da war. Am Ende blieb ein Krümel übrig, und der lässt sich nicht teilen. Für ihn verlangt es eine Kommission mit eigenem Gebäude.',
+    anzeichen: 'In Bremen wird ein Krümel bewacht. Von zwei Mann, in gleichen Schichten.', reift: null,
+    wahlen: [
+      { name: 'Beraten lassen', text: 'Das Komitee teilt sich die Arbeit. Jeder macht gleich wenig.', schlagzeile: 'Krümel liegt weiter. Zwei Mann halten Wache', folgen: { stimmung: { arbeiter: -1, unternehmer: -2 } } },
+      { name: 'Die Kommission einsetzen', text: 'Am Ende haben alle gleich viel. Nur die Kommission hatte Kuchen.', schlagzeile: 'Krümelkommission nimmt die Arbeit auf und bittet um Kaffee', folgen: { geld: -20, stimmung: { arbeiter: 3, unternehmer: -2 } } },
+      { name: 'Den Krümel selbst essen', text: 'Vor Zeugen. Die Reden darüber dauern bis Mitternacht.', schlagzeile: 'Regierung isst den Krümel. Er war trocken', folgen: { stimmung: { arbeiter: -3, bauern: 2, unternehmer: 5 } } },
+    ],
+  },
+  hollerstett: {
+    umfang: 'land', titel: 'Hollerstett geht in die Politik', wo: 4, absender: spricht('apothekerin'), verein: ['apothekerin'],
+    text: 'Oberförster Hollerstett liegt in der Umfrage vor zwei Ministern. Es gibt ihn nicht, aber er hat noch nie ein Versprechen gebrochen. Nur das eine, an die Apothekerin. Seine Freunde bitten um Sendezeit.',
+    anzeichen: 'Eine Umfrage sieht einen Oberförster vor zwei Ministern. Er kommt aus dem Radio.', reift: null,
+    wahlen: [
+      { name: 'Ihn reden lassen', text: 'Seine Rede war kurz und verständlich. Die Parteien prüfen, ob das erlaubt ist.', schlagzeile: 'Oberförster redet vier Minuten und sagt etwas. Parteien beraten', folgen: { stimmung: { arbeiter: -1, bauern: -1 } } },
+      { name: 'Ihm einen Posten anbieten', text: 'Er sagt zu, in Folge 230. Bis dahin leitet sein Dackel das Amt.', schlagzeile: 'Dackel übernimmt Amt. Erste Akten sind schon vergraben', folgen: { geld: -12, stimmung: { arbeiter: 2, bauern: 1, unternehmer: -3 } } },
+      { name: 'Die Richtige trauen', text: 'Per Beschluss. Die Falsche zieht in eine andere Sendung.', schlagzeile: 'Kabinett tagt neun Stunden über Försterehe. Der Haushalt folgt in Folge 213', folgen: { stimmung: { arbeiter: 4, bauern: -2, unternehmer: -5 } } },
+    ],
+  },
+  schonerledigt: {
+    umfang: 'land', titel: 'Schon erledigt', wo: 0, absender: spricht('freiesamt'), verein: ['freiesamt'],
+    text: 'Das Freiwillige Amt hat den Staatshaushalt genehmigt, zwei Wochen vor dem Parlament. In der Umfrage liegt es vor der Regierung. Zur Wahl tritt es nicht an. Es hat zu tun.',
+    anzeichen: 'In Hannover brennt nachts Licht in einer Behörde, die es nicht gibt.', reift: null,
+    wahlen: [
+      { name: 'Zur Kenntnis nehmen', text: 'Mehr hätte das Parlament auch nicht getan.', schlagzeile: 'Haushalt genehmigt. Das Parlament wird noch gefragt', folgen: { stimmung: { arbeiter: -1, bauern: -1 } } },
+      { name: 'Unterschreiben', text: 'Der Haushalt geht auf. Das Finanzministerium sucht den Fehler.', schlagzeile: 'Haushalt geht auf. Ministerium sucht den Fehler', folgen: { stimmung: { arbeiter: 1, bauern: -1, unternehmer: -2 }, tempo: { mehr: 0.02, monate: 3 } } },
+      { name: 'Den echten Ämtern vorführen', text: 'Sie waren beeindruckt. Das Protokoll kommt im Herbst.', schlagzeile: 'Unbezahlt, unbestellt, unschlagbar: Amt arbeitet auch freitags', folgen: { geld: -10, stimmung: { arbeiter: 3, unternehmer: -3 } } },
+    ],
+  },
+  ferienstau: {
+    umfang: 'land', titel: 'Der erste Ferienstau', wo: 5, absender: spricht('autoclub'), verein: ['autoclub'],
+    text: 'Zum Ferienanfang steht bei Nürnberg der erste große Stau: neun Kilometer, alle zu Fuß. Nach einem Auffahrunfall mit zwei Hüten ist die Strecke gesperrt.',
+    anzeichen: 'Bei Nürnberg stehen seit heute früh Leute hintereinander. Einer hupt.', reift: null,
+    wahlen: [
+      { name: 'Abwarten', text: 'Am Abend löst er sich auf. Einer hat das Licht angelassen.', schlagzeile: 'Neun Kilometer Stau bei Nürnberg. Autos waren nicht beteiligt', folgen: { stimmung: { arbeiter: -1, bauern: -1 } } },
+      { name: 'Eine Umleitung ausschildern', text: 'Sie führt durch drei Höfe und einen Stall. Die Kühe haben Vorfahrt.', schlagzeile: 'Umleitung führt durch drei Höfe. Kuh Liesel regelt den Verkehr', folgen: { geld: -15, stimmung: { arbeiter: 2, bauern: -3, unternehmer: 3 } } },
+      { name: 'Tempo dreißig erlassen', text: 'Es gilt auch zu Fuß. Die Schnellsten fühlen sich geschmeichelt.', schlagzeile: 'Tempo dreißig gilt jetzt auch für Fußgänger. Bisher hält sich jeder daran', folgen: { stimmung: { arbeiter: 3, unternehmer: -4 } } },
+    ],
+  },
+  allesnachwoanders: {
+    umfang: 'land', titel: 'Alles nach Woanders', wo: 3, absender: spricht('woanders'), verein: ['woanders'],
+    text: 'In Hessen heißt ein Weiler jetzt Woanders. Also kam alles dorthin: vier Kraftwerke, zwei Bahnhöfe und ein Flughafen, jedenfalls auf dem Papier. Der Weiler gilt als reichste Gemeinde im Land, und alle wollen hinziehen. Dort gründet sich ein Verein dagegen.',
+    anzeichen: 'In einem Weiler in Hessen stehen vier Architekten vor derselben Tür.', reift: null,
+    wahlen: [
+      { name: 'Zusehen', text: 'Die elf Einwohner haben das Tor abgeschlossen. Von innen.', schlagzeile: 'Woanders ist das neue Hier: Bodenpreise verzehnfacht', folgen: { stimmung: { bauern: -2, unternehmer: -1 } } },
+      { name: 'Eine Bahnlinie bauen', text: 'Der Schaffner ruft: Alles aussteigen, hier ist Woanders. Niemand steht auf.', schlagzeile: 'Neue Bahn nach Woanders eröffnet. Fahrgäste wollten eigentlich hierher', folgen: { geld: -20, stimmung: { arbeiter: 2, bauern: -3, unternehmer: 2 } } },
+      { name: 'Den Ort in „Hier“ umbenennen', text: 'Jetzt ist Dr. Hagebusch dagegen, und zwar persönlich.', schlagzeile: 'Woanders heißt jetzt Hier. Hier ist man empört', folgen: { stimmung: { arbeiter: 1, bauern: 3, unternehmer: -5 } } },
+    ],
+  },
+  spirale: {
+    umfang: 'land', titel: 'Die Spirale', wo: -1, absender: { name: 'Der gemeinsame Ausschuss', amt: 'sitzt im Kreis, streng nach Reihe', ort: 'Köln' }, verein: ['kreisdenker', 'geradelinie'],
+    text: 'Nach zähen Verhandlungen einigen sich der Kreis und die gerade Linie auf die Spirale. Beide nennen es einen Durchbruch. Jetzt sollst du das erste Bauwerk genehmigen.',
+    anzeichen: 'Kreisdenker und gerade Linie sitzen in Köln an einem Tisch. Über die Form des Tisches wird noch verhandelt.', reift: null,
+    wahlen: [
+      { name: 'Nur gratulieren', text: 'Ein Telegramm, in einer Zeile. Die Kreisdenker vermissen den Rückweg.', schlagzeile: 'Einigung auf die Spirale: Beide Seiten drehen sich weiter', folgen: { stimmung: { arbeiter: -1, unternehmer: -1 } } },
+      { name: 'Die Wendeltreppe bauen', text: 'Sie führt in den dritten Stock. Das Haus dazu hat niemand beantragt.', schlagzeile: 'Wendeltreppe eingeweiht. Der Minister kam oben an und wusste nicht weiter', folgen: { geld: -15, stimmung: { arbeiter: 2, bauern: -1, unternehmer: 1 } } },
+    ],
+  },
+  gleichreich: {
+    umfang: 'land', titel: 'Millionär, zu gleichen Teilen', wo: -1, absender: { name: 'Der Einigungsausschuss', amt: 'zur Hälfte mit Zigarre', ort: 'München' }, verein: ['millionaere', 'gleicheteile'],
+    text: 'Jeder Bürger soll ab sofort zu gleichen Teilen künftiger Millionär sein. Das Gesetz kostet nichts, bis jemand fragt, wann.',
+    anzeichen: 'Künftige Millionäre und Gleiche Teile haben sich auf einen Satz geeinigt. Er wird noch gerecht vorgelesen.', reift: null,
+    wahlen: [
+      { name: 'Nicht nachfragen', text: 'Es fragt auch sonst keiner. Das hält am längsten.', schlagzeile: 'Alle bald Millionäre. Termin folgt', folgen: { stimmung: { arbeiter: -1, unternehmer: -1 } } },
+      { name: 'Unterschreiben', text: 'Im Rathaus hängt eine Liste, wer wann dran ist. Du stehst auf Platz eins, aus Versehen.', schlagzeile: 'Liste der Millionäre hängt aus. Die Höfe stehen auf der Rückseite', folgen: { stimmung: { arbeiter: 2, bauern: -3, unternehmer: 1 } } },
+    ],
+  },
+  formfehler: {
+    umfang: 'land', titel: 'Ein Formfehler', wo: -1, absender: { ...spricht('freiesamt'), amt: 'Amtsvorsteherin nach Dienstalter' }, verein: ['apothekerin', 'freiesamt'],
+    text: 'Das Freiwillige Amt hat die Ehe des Oberförsters geprüft und einen Formfehler gefunden: Das Brautpaar gibt es nicht. Die Ehe ist damit ungültig. Beide Vereine liegen sich in den Armen und bitten dich dazu.',
+    anzeichen: 'Das Freiwillige Amt hat sich die Akte Hollerstett kommen lassen. Seitdem ist es dort sehr still.', reift: null,
+    wahlen: [
+      { name: 'Ein Telegramm schicken', text: 'Es wird dreimal verlesen und dann abgeheftet.', schlagzeile: 'Försterehe ungültig: Das Land atmet auf, die Regierung telegrafiert', folgen: { stimmung: { arbeiter: -1, unternehmer: -1 } } },
+      { name: 'Einen Staatsakt geben', text: 'Mit Kapelle und rotem Teppich, für einen Förster, den es nicht gibt.', schlagzeile: 'Staatsakt für Oberförster. Er ließ sich entschuldigen', folgen: { geld: -10, stimmung: { arbeiter: 2, bauern: 1, unternehmer: -2 } } },
+    ],
+  },
+  umgehung: {
+    umfang: 'land', titel: 'Die Umgehungsstraße', wo: -1, absender: { name: 'Der Straßenausschuss', amt: 'beide Vereine, an getrennten Tischen', ort: 'Frankfurt' }, verein: ['autoclub', 'woanders'],
+    text: 'Der Automobilclub will eine Straße, der Bürgerverein will sie nicht vor der Tür. Die Lösung heißt Umgehungsstraße. Sie umgeht alles, führt einmal um das Land und kommt nirgends an. Auf der Karte sieht sie aus wie ein Bilderrahmen.',
+    anzeichen: 'Automobilclub und Bürgerverein Woanders zeichnen gemeinsam eine Straße. Sie kommt gerade zum dritten Mal an Frankfurt vorbei.', reift: null,
+    wahlen: [
+      { name: 'Weiter zeichnen lassen', text: 'Auf dem Papier ist sie fertig. Dort gibt es auch keinen Stau.', schlagzeile: 'Umgehungsstraße fertig gezeichnet. Probefahrt mit dem Finger verlief gut', folgen: { stimmung: { arbeiter: -1, bauern: -1 } } },
+      { name: 'Das erste Stück bauen', text: 'Es umgeht einen Acker. Der Bauer umgeht jetzt dich.', schlagzeile: 'Erstes Stück der Umgehungsstraße eröffnet. Umgangen wird ein Acker', folgen: { geld: -20, stimmung: { arbeiter: 2, bauern: -2, unternehmer: 2 } } },
     ],
   },
 } as const satisfies Record<string, Ereigniswerte>;

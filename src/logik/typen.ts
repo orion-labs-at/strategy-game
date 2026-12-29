@@ -6,6 +6,7 @@ import type { Ausgabenart, Steuer } from '../werte/steuern';
 import type { Rekord } from '../werte/bots';
 import type { Ereignisart, Lagewert } from '../werte/ereignisse';
 import type { Figur } from '../werte/figuren';
+import type { Vereinsart } from '../werte/scherz';
 import type { Schnapsidee } from '../werte/schnapsideen';
 import type { Briefart } from '../werte/leserbriefe';
 import type { Kraftwerksart, Projekt } from '../werte/regionen';
@@ -216,6 +217,8 @@ export interface Staat {
   nachwirkung: { text: string; ab: number; bis: number; geld: number; stimmung: Partial<Record<Gruppe, number>> }[];
   /** Schnapsideen in der Reihenfolge, in der du sie erlassen hast. Nur die letzte kann noch laufen. Fehlt vor der ersten. */
   schnaps?: Schnapslauf[];
+  /** Vereine in der Reihenfolge ihrer Gründung, jeder höchstens einmal je Partie. Fehlt vor dem ersten. */
+  vereine?: Vereinslauf[];
   /** Was sich die Figuren gemerkt haben, das Älteste zuerst */
   gedaechtnis: Partial<Record<Figur, Erlebnis[]>>;
   /** Leserbrief, der auf eine Antwort wartet, und der Monat, ab dem der nächste kommt */
@@ -235,6 +238,21 @@ export interface Staat {
 
 /** Ein Ereignis an einem Ort. `bezirk` -1 = das ganze Land, `ort` steht beim Absender, `weil` nennt die stärksten Gründe. */
 export interface Vorfall { art: Ereignisart; bezirk: number; ort: string; weil: Lagewert[] }
+/** Ein Verein von der Gründung bis zu seinem großen Tag. `stand` läuft von -30 bis 100, ab 60 füllt er einen Marktplatz. `vormonat` ist der Stand davor. */
+export interface Vereinslauf {
+  art: Vereinsart;
+  seit: number;
+  stand: number;
+  vormonat: number;
+  /** Monat, in dem er geschrieben hat */
+  brief?: number;
+  /** Wie es ausging: eine eigene Akte, ein Bündnis mit dem Gegner oder gar nichts. Danach ändert er sich nicht mehr. */
+  ende?: 'gross' | 'buendnis' | 'schlaeft';
+  /** Monat, in dem seine Akte auf dem Tisch lag, der Bezirk dazu, -1 = im ganzen Land, und die Nummer deiner Antwort */
+  da?: number;
+  bezirk?: number;
+  wahl?: number;
+}
 /** Eine erlassene Schnapsidee. Sie läuft, bis ihr Nachspiel beantwortet ist. */
 export interface Schnapslauf {
   was: Schnapsidee;
@@ -250,7 +268,7 @@ export interface Schnapslauf {
 export interface Erlebnis { art: Ereignisart; wahl: number; monat: number }
 
 /** Ein Eintrag im Geschichtsbuch der Partie. Wichtiges bleibt, wenn es voll ist. */
-export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung'; bezirk: number; wichtig: boolean; /** Ob es die Stimmung hebt oder drückt. „keiner“ berichtet nur, etwa eine Umfrage. */ ton: 'gut' | 'schlecht' | 'beides' | 'keiner' }
+export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; bezirk: number; wichtig: boolean; /** Ob es die Stimmung hebt oder drückt. „keiner“ berichtet nur, etwa eine Umfrage. */ ton: 'gut' | 'schlecht' | 'beides' | 'keiner' }
 
 /** Zahlen eines Tages, damit sich Januar 1950 mit heute vergleichen lässt */
 export interface Bestand { monat: number; truemmer: number; /** Trümmerfelder je Stadt, wie in STAEDTE sortiert. Leer in `europa` */ ruinen: number[]; /** Wohnhäuser je Stufe */ wohnungen: number[]; einwohner: number; suchende: number; nahrung: number; kohle: number; gueter: number; strom: number; zustimmung: number }

@@ -14,5 +14,5 @@ export function darfScherzen(p: Partie, s: Staat): boolean {
   return !inNot(s) && !ernst(s.ereignis) && !ernst(s.naht) && (zuletzt === undefined || monat(p) - zuletzt >= SCHERZ.ruhe);
 }
 
-/** Gibt es diesen Verein im Land? Solange es keine Vereine gibt, warten die Zeilen, die einen brauchen. */
-export const hatVerein = (_s: Staat, _art: Vereinsart): boolean => false;
+/** Gibt es diesen Verein im Land, und ist er noch wach? Zeilen, die ihn brauchen, warten so lange. */
+export const hatVerein = (s: Staat, art: Vereinsart): boolean => !!s.vereine?.some(v => v.art === art && v.ende !== 'schlaeft');

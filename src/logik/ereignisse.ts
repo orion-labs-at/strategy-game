@@ -16,9 +16,11 @@ import { melde } from './meldungen';
 import { druckeEntscheidung } from './presse';
 import { fehltDafuer, regionenVon } from './regionen';
 import { raeumeBezirk } from './bauen';
+import { darfScherzen } from './scherz';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
 import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall } from './typen';
+import { grosserTag, merkeAntwort } from './vereine';
 import { waehleAus, wuerfel } from './zufall';
 
 /* ---------- Reifen ---------- */
@@ -115,6 +117,7 @@ function beende(p: Partie, s: Staat, nr: number): void {
   const { art, bezirk } = s.ereignis!, w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen, idee = laufendeIdee(s, art);
   s.ereignis = null;
   if (idee) Object.assign(idee, { ende: monat(p), wahl: nr });
+  merkeAntwort(s, art, nr);
   wirke(p, s, wahl.folgen, w.titel, bezirk);
   if (w.figur) {
     const merkt = s.gedaechtnis[w.figur] ??= [];
@@ -172,6 +175,8 @@ export function ereignisMonat(p: Partie, s: Staat): void {
     s.naht = null;
     s.ereignisAb = m + 1;
   }
+  // Kommt nach der Ankündigung doch noch Not ins Land, wartet auch der größte Verein.
+  if (s.naht && ereigniswerte(s.naht.art).verein && !darfScherzen(p, s)) { s.nachspiel.push({ art: s.naht.art, ab: m + 1, bezirk: s.naht.bezirk }); s.naht = null; }
   if (s.naht && m >= s.naht.ab && !s.ereignis) {
     const { ab: _, ...v } = s.naht;
     s.naht = null;
@@ -179,6 +184,7 @@ export function ereignisMonat(p: Partie, s: Staat): void {
     s.ereignisAb = m + regel.von;
     const idee = laufendeIdee(s, v.art);
     if (idee) Object.assign(idee, { da: m, nach: v.art, bezirk: v.bezirk });
+    grosserTag(p, s, v);
     melde(p, s.nr, `${satz(ereigniswerte(v.art).titel)} Deine Entscheidung ist gefragt.`, 'warnung');
   }
   if (!s.naht) kuendigeAn(p, s, lage);
@@ -187,7 +193,8 @@ export function ereignisMonat(p: Partie, s: Staat): void {
 /** Sucht das reifste Ereignis. Ist zu lange Ruhe, muss es nicht mehr ganz reif sein, wohl aber schon wachsen. */
 function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
   const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von;
-  const folge = s.nachspiel.find(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb);
+  // Eine Vereinsakte lässt den anderen den Vortritt und wartet, solange niemandem zum Lachen ist.
+  const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (darfScherzen(p, s) ? faellig[0] : undefined);
   if (folge) { s.nachspiel = s.nachspiel.filter(x => x !== folge); sageAn(p, s, folge.art, 1, folge.bezirk, []); return; }
   let best: Ereignisart | null = null, wert = -1e9;
   for (const art of EREIGNISLISTE) {

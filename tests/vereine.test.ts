@@ -1,0 +1,284 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  alsText, ausText, briefVon, buendnisVon, fahrplan, fuehreAus, gegnerVon, groesse, hoehepunktVon, lagewerte, monat, neuePartie, profilVon, STAEDTE, vereinsort, zulauf, type Partie, type Staat, type Vereinslauf,
+} from '../src/logik';
+import { chronik, leserbrief, zeitleiste } from '../src/lagesicht';
+import { ereignisMonat } from '../src/logik/ereignisse';
+import { beantworte, briefMonat } from '../src/logik/leserbriefe';
+import { hatVerein } from '../src/logik/scherz';
+import { vereinMonat } from '../src/logik/vereine';
+import { registerzeilen } from '../src/logik/verzierung';
+import { neuesSpiel } from '../src/schnittstelle';
+import { vereinsregister } from '../src/vereinssicht';
+import { entscheidungen } from '../src/weltsicht';
+import { anzeigenwerte } from '../src/werte/anzeigen';
+import { EREIGNISLISTE, ereigniswerte, LAGEWERTE, type Lagewert } from '../src/werte/ereignisse';
+import { BRIEFLISTE, briefwerte } from '../src/werte/leserbriefe';
+import { GRUPPENLISTE, WAHL } from '../src/werte/politik';
+import type { Vereinsart } from '../src/werte/scherz';
+import { GROESSEN, REGISTER, SCHRUMPFT, VEREINE, VEREINSLISTE, VEREINSPAARE, VEREINSREGEL as R, WAECHST, WORTFUEHRER } from '../src/werte/vereine';
+
+const MONAT = 96, AKTEN = EREIGNISLISTE.filter(e => ereigniswerte(e).verein), BRIEFE = BRIEFLISTE.filter(b => briefwerte(b).verein);
+const land = (w: number): Partie => neuePartie(w, profilVon('westdeutschland'), 'land');
+const stelle = (m: number): void => { p.takt = m * MONAT; };
+const verein = (art: Vereinsart, stand = 50, mehr: Partial<Vereinslauf> = {}): Vereinslauf => ({ art, seit: 6, stand, vormonat: stand, ...mehr });
+const kopie = (x: Partie): Partie => { const e = ausText(alsText(x)); if (!e.ok) throw new Error(e.grund); return e.partie; };
+/** Gewicht der Gruppen bei der Wahl */
+const ANTEIL = { arbeiter: 0.48, bauern: 0.29, unternehmer: 0.23 };
+/** Spielt nur, was Vereine, Akten und Briefe am Monatswechsel tun. Das Land steht still. Gibt zurück, was auf den Tisch kam. */
+function lauf(bis: number, antwort: { akte?: number; brief?: number } = {}, vorher?: (m: number) => void): { m: number; art: string }[] {
+  const seen: { m: number; art: string }[] = [];
+  let akte = s.ereignis, brief = s.brief;
+  for (let m = monat(p) + 1; m <= bis; m++) {
+    stelle(m); vorher?.(m); vereinMonat(p, s); ereignisMonat(p, s); briefMonat(p, s);
+    if (s.ereignis && s.ereignis !== akte) { seen.push({ m, art: s.ereignis.art }); s.geld = 5000; fuehreAus(p, 0, { art: 'entscheide', wahl: antwort.akte ?? 0 }); }
+    if (s.brief && s.brief !== brief) { seen.push({ m, art: s.brief.art }); if (antwort.brief !== undefined) { s.geld = 5000; beantworte(s, antwort.brief); } }
+    akte = s.ereignis; brief = s.brief;
+  }
+  return seen;
+}
+const vonVereinen = (x: { art: string }[]): string[] => x.map(y => y.art).filter(a => (AKTEN as string[]).includes(a) || (BRIEFE as string[]).includes(a));
+
+let p: Partie, s: Staat;
+beforeEach(() => { p = land(3); [s] = p.staaten; });
+
+describe('Acht Vereine in vier Paaren', () => {
+  it('haben je einen Gegner, einen Brief, eine eigene Akte und eine zusammen mit dem Gegner', () => {
+    expect(VEREINSLISTE).toHaveLength(8); expect(VEREINSPAARE.flatMap(x => x.arten).sort()).toEqual([...VEREINSLISTE].sort());
+    expect(BRIEFE).toHaveLength(8); expect(AKTEN).toHaveLength(12);
+    for (const v of VEREINSLISTE) { expect(gegnerVon(gegnerVon(v)), v).toBe(v); expect(briefwerte(briefVon(v)).verein).toBe(v); expect(ereigniswerte(hoehepunktVon(v)).verein).toEqual([v]); expect(buendnisVon(v)).toBe(buendnisVon(gegnerVon(v))); }
+    expect(new Set([...VEREINSLISTE.map(hoehepunktVon), ...VEREINSLISTE.map(buendnisVon)]).size).toBe(12);
+  });
+
+  it('sitzen in Städten der Karte, und dort steht auch ihre Akte', () => {
+    for (const v of VEREINSLISTE) { const { stadt } = WORTFUEHRER[v]; expect(STAEDTE.some(x => x.name === stadt), v).toBe(true); expect(ereigniswerte(hoehepunktVon(v)).wo, v).toBe(vereinsort(p, v).bezirk); expect(ereigniswerte(buendnisVon(v)).wo).toBe(-1); }
+  });
+
+  it('kommen nur über ihren Verein, und der Brief trägt die Hand des Wortführers', () => {
+    for (const e of AKTEN) expect(ereigniswerte(e), e).toMatchObject({ umfang: 'land', reift: null });
+    for (const b of BRIEFE) expect(briefwerte(b).absender?.name, b).toBe(WORTFUEHRER[briefwerte(b).verein!].name);
+  });
+
+  it('wiegen wenig: Grenzen je Antwort, gewichtet höchstens ein Punkt, die erste Antwort kostet nichts und ärgert ein wenig', () => {
+    const summe = (st: Partial<Record<(typeof GRUPPENLISTE)[number], number>> = {}): number => GRUPPENLISTE.reduce((x, g) => x + (st[g] ?? 0) * ANTEIL[g], 0);
+    for (const b of BRIEFE) for (const a of briefwerte(b).antworten) {
+      expect([WAECHST, SCHRUMPFT], `${b} ${a.name}`).toContain(a.stand); expect(Math.abs(a.geld ?? 0)).toBeLessThanOrEqual(12);
+      for (const n of Object.values(a.stimmung)) expect(Math.abs(n)).toBeLessThanOrEqual(5);
+    }
+    for (const b of BRIEFE) expect(new Set(briefwerte(b).antworten.map(a => a.stand)).size, b).toBe(2);
+    for (const e of AKTEN) ereigniswerte(e).wahlen.forEach(({ name, folgen: f }, i) => {
+      const da = `${e}: ${name}`;
+      expect(Math.abs(f.geld ?? 0), da).toBeLessThanOrEqual(20);
+      for (const n of Object.values(f.stimmung ?? {})) expect(Math.abs(n), da).toBeLessThanOrEqual(5);
+      expect(Math.abs(summe(f.stimmung)), da).toBeLessThanOrEqual(1);
+      if (f.tempo) { expect(f.tempo.monate, da).toBeLessThanOrEqual(3); expect(Math.abs(f.tempo.mehr), da).toBeLessThanOrEqual(0.02); }
+      expect(f.laufend, da).toBeUndefined();
+      if (!i) { expect(f.geld ?? 0, da).toBe(0); expect(summe(f.stimmung), da).toBeLessThan(0); }
+    });
+  });
+});
+
+describe('Wachsen', () => {
+  it('kommt aus der Lage, und wer keinen Anlass mehr hat, schrumpft', () => {
+    const null0 = Object.fromEntries(Object.keys(LAGEWERTE).map(k => [k, 0])) as Record<Lagewert, number>;
+    for (const v of VEREINSLISTE) {
+      const { stark, schwach } = VEREINE[v];
+      expect(zulauf(v, null0)).toEqual({ punkte: 0, grund: [] });
+      expect(zulauf(v, { ...null0, [stark]: 1 }).punkte, v).toBeGreaterThan(zulauf(v, { ...null0, [schwach]: 1 }).punkte);
+      expect(zulauf(v, { ...null0, [stark]: 1, [schwach]: 1 }).grund).toEqual([stark, schwach]);
+    }
+    s.vereine = [verein('apothekerin', 50)]; stelle(5); s.politik.zustimmung = 20;
+    const l = lagewerte(p, s); expect(l.zuversicht + l.frost).toBe(0);
+    vereinMonat(p, s);
+    expect(s.vereine[0]).toMatchObject({ vormonat: 50, stand: 50 + R.zuwachs.ohneAnlass });
+  });
+
+  it('geht schneller, sobald der Gegner einen vollen Saal hat', () => {
+    const um = (gegner: number): number => { s.vereine = [verein('geradelinie', 50, { brief: 7 }), verein('kreisdenker', gegner, { brief: 7 })]; stelle(8); vereinMonat(p, s); return s.vereine[0].stand - 50; };
+    expect(um(R.protest.ab) - um(R.protest.ab - 1)).toBeCloseTo(R.protest.mehr);
+  });
+
+  it('bleibt in den Grenzen, und jede Größe hat ihren Namen', () => {
+    s.vereine = [verein('geradelinie', 99, { brief: 7 }), verein('kreisdenker', R.von, { brief: 7 })]; stelle(12); s.nachspiel = [{ art: 'eisgang', ab: 13, bezirk: 1 }];
+    for (let i = 0; i < 5; i++) vereinMonat(p, s);
+    expect(s.vereine[0].stand).toBe(R.bis);
+    expect([R.von, 24, 25, 45, 60, 100].map(n => groesse(n).name)).toEqual(['ein Stammtisch', 'ein Stammtisch', 'ein voller Saal', 'eine Halle', 'ein Marktplatz', 'ein Marktplatz']);
+    expect(GROESSEN.find(g => g.unter > R.gross)!.name).toBe('ein Marktplatz');
+  });
+});
+
+describe('Fahrplan', () => {
+  it('Monat 6 der erste, Monat 12 sein Gegner, jeder mit Meldung und Eintrag in der Chronik', () => {
+    const neu: number[] = [];
+    lauf(14, {}, m => { if ((s.vereine?.length ?? 0) > neu.length) neu.push(m - 1); });
+    expect(neu).toEqual([R.erster, R.zweiter]);
+    const [a, b] = s.vereine!; expect(gegnerVon(a.art)).toBe(b.art);
+    for (const v of s.vereine!) {
+      expect(p.meldungen.some(m => m.text === VEREINE[v.art].gruendung), v.art).toBe(true); expect(hatVerein(s, v.art)).toBe(true);
+      expect(chronik(p).find(c => c.text === VEREINE[v.art].gruendung)).toMatchObject({ art: 'verein', wichtig: false, ort: expect.any(String) });
+    }
+  });
+
+  it('In einer Wahlperiode kommen höchstens zwei Briefe und eine Akte, ab Monat 27 ist Ruhe', () => {
+    for (let w = 1; w <= 40; w++) for (const brief of [undefined, 0, 1]) {
+      p = land(w); [s] = p.staaten;
+      const kam = lauf(WAHL.erste - 1, { brief }).filter(x => vonVereinen([x]).length), akten = kam.filter(x => (AKTEN as string[]).includes(x.art));
+      expect(akten.length, `${w}`).toBeLessThanOrEqual(1); expect(kam.length - akten.length).toBeLessThanOrEqual(2);
+      for (const { m, art } of kam) expect(m, art).toBeLessThan(R.ruhe);
+      expect(s.vereine!.length).toBeLessThanOrEqual(2); expect(s.vereine!.every(v => v.ende)).toBe(true);
+    }
+  });
+
+  it('Sie nehmen nur vorhandene Plätze: gleich viele Akten und Briefe wie ohne Vereine', () => {
+    const zahl = (ohne: boolean): number[] => { p = land(9); [s] = p.staaten; const seen = lauf(29, { brief: 0 }, () => { if (ohne) s.vereine = [...VEREINSLISTE.map(v => verein(v, 0, { ende: 'schlaeft' }))]; }), b = seen.filter(x => (BRIEFLISTE as string[]).includes(x.art)).length; return [seen.length - b, b]; };
+    const [akten, briefe] = zahl(false), [akten0, briefe0] = zahl(true);
+    expect(Math.abs(akten - akten0)).toBeLessThanOrEqual(1); expect(briefe).toBe(briefe0);
+  });
+
+  it('Nach einer gewonnenen Wahl kommt ein anderes Paar, gestreckt auf die längere Zeit, und vor der Wahl ist wieder Ruhe', () => {
+    lauf(29);
+    const erste = s.vereine!.map(v => v.art);
+    s.politik.letzteWahl = { ...s.politik.letzteWahl!, monat: 30 }; s.politik.wahl = 30 + WAHL.alle;
+    stelle(30); expect(fahrplan(p, s)).toEqual({ jetzt: 0, mal: WAHL.erste / WAHL.alle });
+    stelle(54); expect(fahrplan(p, s).jetzt).toBeCloseTo(15);
+    stelle(30);
+    const kam = lauf(30 + WAHL.alle - 1), [c, d] = s.vereine!.slice(2);
+    expect(s.vereine).toHaveLength(4); expect(gegnerVon(c.art)).toBe(d.art); expect(erste).not.toContain(c.art);
+    // Ist gerade niemandem zum Lachen, wird später gegründet, nie früher.
+    expect(c.seit).toBeGreaterThanOrEqual(30 + Math.ceil(R.erster / 0.625)); expect(d.seit).toBeGreaterThanOrEqual(30 + Math.ceil(R.zweiter / 0.625)); expect(d.seit).toBeLessThan(30 + R.spaetestens / 0.625);
+    for (const { m, art } of kam.filter(x => vonVereinen([x]).length)) expect(m, art).toBeLessThan(30 + R.ruhe / 0.625);
+    expect(vereinsregister(p)!.frueher).toEqual(erste.map(v => VEREINE[v].name));
+  });
+
+  it('Sind alle vier Paare durch, bleibt es dabei', () => {
+    s.vereine = VEREINSLISTE.map(v => verein(v, 40, { ende: 'schlaeft' })); lauf(20);
+    expect(s.vereine).toHaveLength(8);
+  });
+
+  it('Wer ohne Wahlen weiterregiert, hat trotzdem Perioden', () => {
+    s.politik.wahl = 30; stelle(30); expect(fahrplan(p, s).jetzt).toBe(0); stelle(29 + WAHL.alle); expect(fahrplan(p, s).jetzt).toBeCloseTo(47 * 0.625); stelle(30 + WAHL.alle); expect(fahrplan(p, s).jetzt).toBe(0);
+  });
+
+  it('Nicht jede Partie beginnt mit demselben Paar', () => {
+    const paare = new Set<string>();
+    for (let w = 1; w <= 60; w++) { p = land(w); [s] = p.staaten; stelle(R.erster); vereinMonat(p, s); const [v] = s.vereine!; paare.add([v.art, gegnerVon(v.art)].sort().join()); }
+    expect(paare.size).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('Brief, Höhepunkt und Bündnis', () => {
+  const paar = (a: number, b: number): void => { s.vereine = [verein('kreisdenker', a, { brief: 9 }), verein('geradelinie', b, { brief: 14, seit: 12 })]; s.ereignisAb = 0; };
+  const kreise = (): Vereinslauf[] => s.vereine!;
+
+  it('Der Brief sagt, wer schreibt, was er will und was aus jeder Antwort wird', () => {
+    s.vereine = [verein('kreisdenker', 45)]; s.briefAb = 0; stelle(8); briefMonat(p, s);
+    const b = leserbrief(p)!;
+    expect(b.absender).toMatchObject({ name: WORTFUEHRER.kreisdenker.name }); expect(b.absender.ort).toContain(WORTFUEHRER.kreisdenker.stadt);
+    expect(b.verein).toMatchObject({ name: 'Die Kreisdenker', groesse: 'eine Halle' });
+    expect(b.verein!.danach).toContain(ereigniswerte('wanderung').titel);
+    expect(b.antworten.map(a => a.verein)).toEqual(expect.arrayContaining(['Der Verein wächst', 'Der Verein schrumpft']));
+    s.vereine.push(verein('geradelinie', 30)); expect(leserbrief(p)!.verein!.danach).toContain(ereigniswerte('spirale').titel);
+    expect(p.meldungen.at(-1)!.text).toMatch(/^Die Kreisdenker schreiben dir\./);
+    s.brief = { ...s.brief!, art: 'moped' }; expect(leserbrief(p)!.verein).toBeNull(); expect(leserbrief(p)!.antworten.every(a => a.verein === null)).toBe(true);
+  });
+
+  it.each(VEREINSLISTE)('%s: Die Antwort lässt den Verein wachsen oder schrumpfen', v => {
+    const b = briefVon(v);
+    briefwerte(b).antworten.forEach((a, i) => {
+      s.vereine = [verein(v, 45)]; s.geld = 500; s.brief = { art: b, bezirk: 1, bis: 99, ort: 'Köln' } as never;
+      expect(fuehreAus(p, 0, { art: 'leserbrief', antwort: i })).toEqual({ ok: true });
+      expect(s.vereine[0].stand).toBe(Math.max(R.von, 45 + a.stand!));
+    });
+  });
+
+  it('Ein Marktplatz macht eine Akte im Bezirk des Vereins, der Gegner schläft ein', () => {
+    paar(70, 40); stelle(17);
+    const kam = lauf(22, { akte: 1 });
+    expect(vonVereinen(kam)).toEqual(['wanderung']);
+    expect(kreise()[0]).toMatchObject({ ende: 'gross', da: kam.find(x => x.art === 'wanderung')!.m, bezirk: vereinsort(p, 'kreisdenker').bezirk, wahl: 1 });
+    expect(kreise()[1]).toMatchObject({ ende: 'schlaeft' }); expect(kreise()[1].da).toBeUndefined();
+    expect(hatVerein(s, 'kreisdenker')).toBe(true); expect(hatVerein(s, 'geradelinie')).toBe(false);
+    const r = vereinsregister(p)!;
+    expect(r.zeilen[0].text).toContain(ereigniswerte('wanderung').titel.replace(/[„“]/g, '')); expect(r.zeilen[1].text).toBe(REGISTER.schlaeft);
+  });
+
+  it('Zwei Marktplätze machen ein Bündnis im ganzen Land', () => {
+    paar(70, 70); stelle(17);
+    expect(vonVereinen(lauf(22, { akte: 0 }))).toEqual(['spirale']);
+    for (const v of kreise()) expect(v).toMatchObject({ ende: 'buendnis', bezirk: -1, wahl: 0 });
+  });
+
+  it('Wer klein bleibt, schläft vor der Wahl ein', () => {
+    paar(R.von, R.von); stelle(20);
+    expect(vonVereinen(lauf(24))).toEqual([]);
+    expect(kreise().map(v => v.ende)).toEqual(['schlaeft', 'schlaeft']);
+  });
+
+  it('Die Akte kündigt sich an und sagt, warum sie kommt', () => {
+    paar(70, 40); stelle(18); vereinMonat(p, s); expect(s.nachspiel).toEqual([{ art: 'wanderung', ab: 19, bezirk: vereinsort(p, 'kreisdenker').bezirk }]);
+    ereignisMonat(p, s); expect(s.naht?.art).toBe('wanderung'); expect(zeitleiste(p).find(t => t.art === 'ankuendigung')!.text.length).toBeGreaterThan(20);
+    for (let m = 19; m < 22 && !s.ereignis; m++) { stelle(m); ereignisMonat(p, s); }
+    expect(entscheidungen(p)[0]).toMatchObject({ titel: ereigniswerte('wanderung').titel, ursache: 'Warum jetzt: Die Kreisdenker füllen inzwischen einen Marktplatz.' });
+    s.ereignis!.art = 'spirale'; expect(entscheidungen(p)[0].ursache).toBe('Warum jetzt: Die Kreisdenker und der Bund für die gerade Linie füllen inzwischen je einen Marktplatz und haben sich verbündet.');
+  });
+
+  it('In der Not gibt es keinen Verein, keinen Brief und keine Akte, danach geht es weiter', () => {
+    s.hunger = 0.4; stelle(5); lauf(10); expect(s.vereine).toBeUndefined();
+    paar(70, 40); kreise()[1].brief = undefined; s.briefAb = 0; stelle(17);
+    expect(vonVereinen(lauf(21))).toEqual([]); expect(s.nachspiel.some(x => x.art === 'wanderung')).toBe(false);
+    s.hunger = 0; expect((AKTEN as string[]).includes(vonVereinen(lauf(26)).at(-1)!)).toBe(true);
+  });
+
+  it('Kommt die Not nach der Ankündigung, wartet die Akte. Reicht die Zeit nicht mehr, fällt sie aus.', () => {
+    paar(70, 40); stelle(18); vereinMonat(p, s); ereignisMonat(p, s); expect(s.naht?.art).toBe('wanderung');
+    s.kaelte = 0.5; stelle(19); ereignisMonat(p, s); expect(s.naht?.art).not.toBe('wanderung'); expect(s.nachspiel.map(x => x.art)).toContain('wanderung');
+    expect(vonVereinen(lauf(27))).toEqual([]); expect(kreise().every(v => v.ende === 'schlaeft')).toBe(true); expect(s.nachspiel.some(x => x.art === 'wanderung')).toBe(false);
+  });
+
+  it('Eine laufende Schnapsidee geht vor', () => {
+    paar(70, 70); s.schnaps = [{ was: 'mond', ab: 15 } as never]; stelle(18); vereinMonat(p, s); expect(s.nachspiel).toEqual([]);
+  });
+});
+
+describe('Vereinsregister', () => {
+  it('ist vor Monat 6 nicht leer: zwei oder drei kleine Vereine und die Regierung', () => {
+    const r = vereinsregister(p)!;
+    expect(r.zeilen.map(z => `${z.name}. ${z.text}`)).toEqual(registerzeilen(p).map(a => anzeigenwerte(a).text)); expect(r.zeilen.length).toBeGreaterThanOrEqual(2);
+    expect(r.regierung).toEqual(REGISTER.regierung);
+    s.hunger = 0.4; expect(vereinsregister(p)).toBeNull();
+  });
+
+  it('nennt Größe, Richtung und Grund und verschwindet auch in der Not nicht', () => {
+    s.vereine = [verein('kreisdenker', 45, { vormonat: 40 }), verein('geradelinie', 20, { vormonat: 22 })]; stelle(13);
+    const l = lagewerte(p, s), r = vereinsregister(p)!;
+    expect(r.zeilen.map(z => [z.name, z.ort, z.groesse, Math.sign(z.trend!)])).toEqual([['Die Kreisdenker', WORTFUEHRER.kreisdenker.stadt, 'eine Halle', 1], [VEREINE.geradelinie.name, WORTFUEHRER.geradelinie.stadt, 'ein Stammtisch', -1]]);
+    const grund = zulauf('kreisdenker', l).grund; expect(grund.length).toBeGreaterThan(0); for (const g of grund) expect(r.zeilen[0].text).toContain(LAGEWERTE[g]);
+    expect(r.zeilen[1].text).toContain('Wut auf die Kreisdenker');
+    s.hunger = 0.4; const not = vereinsregister(p)!; expect(not.zeilen).toHaveLength(2); expect(not.regierung).toBeNull(); expect(not.zeilen.every(z => z.zusatz === null)).toBe(true);
+  });
+
+  it('gibt es im Testlauf Europa nicht', () => { const e = neuePartie(1, profilVon('westdeutschland')); expect(vereinsregister(e)).toBeNull(); e.takt = 10 * MONAT; vereinMonat(e, e.staaten[0]); expect(e.staaten[0].vereine).toBeUndefined(); });
+});
+
+describe('Spielstand', () => {
+  it('lädt Stände ohne Vereine und trägt sie mitten drin weiter', () => {
+    expect(s.vereine).toBeUndefined(); expect(alsText(p)).not.toContain('vereine'); kopie(p);
+    lauf(16); const q = kopie(p); expect(q.staaten[0].vereine).toEqual(s.vereine);
+    const weiter = (x: Partie): string => { p = x; [s] = p.staaten; lauf(29); return alsText(p); }, a = p;
+    expect(weiter(q)).toBe(weiter(a));
+  });
+
+  it('lehnt verbogene Stände ab', () => {
+    const heil = (v: unknown): boolean => { const x = JSON.parse(alsText(p)); (x.partie ?? x).staaten[0].vereine = v; return ausText(JSON.stringify(x)).ok; };
+    expect(heil([verein('kreisdenker'), verein('geradelinie')])).toBe(true);
+    expect(heil([verein('kreisdenker', 70, { ende: 'gross', da: 20, bezirk: 1, wahl: 0 }), verein('geradelinie', 3, { ende: 'schlaeft' }), verein('autoclub')])).toBe(true);
+    expect(heil({})).toBe(false); expect(heil([verein('kreisdenker'), verein('kreisdenker')])).toBe(false); expect(heil([verein('gibtsnicht' as never)])).toBe(false); expect(heil([verein('kreisdenker', 101)])).toBe(false); expect(heil([verein('kreisdenker', null as never)])).toBe(false);
+    expect(heil([verein('kreisdenker'), verein('autoclub')]), 'keine Gegner').toBe(false); expect(heil([verein('kreisdenker', 70, { ende: 'gross' })]), 'ohne Monat').toBe(false); expect(heil([verein('kreisdenker', 70, { ende: 'gross', da: 20, bezirk: 99 })])).toBe(false);
+    expect(heil([verein('kreisdenker', 70, { ende: 'gross', da: 20, bezirk: 1, wahl: 9 })])).toBe(false); expect(heil([verein('kreisdenker', 70, { ende: 'weg' as never })])).toBe(false);
+  });
+
+  it('gleicher Startwert, gleiche Vereine, und Nachsehen ändert nichts', () => {
+    const spiele = (nachsehen: boolean): string => { const a = neuesSpiel(4); for (let i = 0; i < 13 * MONAT; i++) { a.vergehe(0.25); if (nachsehen && i % 48 === 0) { a.vereinsregister(); a.leserbrief(); } } return a.speichern(); };
+    const a = spiele(true); expect(a).toBe(spiele(false)); expect(a).toContain('"vereine":[{');
+  }, 60_000);
+});
