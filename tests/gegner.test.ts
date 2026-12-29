@@ -928,11 +928,11 @@ describe('Spielstand', () => {
       'vier Vorwürfe': g => { g.vorwuerfe.push({ art: 'kurios', war: 18, damals: 1 }); }, 'zweimal derselbe': g => { g.vorwuerfe[2] = { ...g.vorwuerfe[1] }; }, 'keine Vorwürfe': g => { g.vorwuerfe = null as never; },
       'fremde Art': g => { g.vorwuerfe[2].art = 'wetter' as never; }, 'Steuer als Versprechen': g => { g.vorwuerfe[0].was = 'lohn'; }, 'fremde Steuer': g => { g.vorwuerfe[1].was = 'brot'; }, 'Steuer fehlt': g => { delete g.vorwuerfe[1].was; }, 'Sorge mit Zusatz': g => { g.vorwuerfe[2].was = 'lohn'; },
       'nichts war da': g => { g.vorwuerfe[2].damals = 0; }, 'ohne Tag': g => { g.vorwuerfe[2].war = null as never; }, 'erledigt ohne Monat': g => { g.vorwuerfe[2].weg = null as never; },
-      'fremdes Gesetz': g => { g.versprechen!.gesetz = 'toString' as never; }, 'fremde Stufe': g => { g.versprechen!.stufe = 9; },
+      'halbe Stufe': g => { g.versprechen!.stufe = 'length' as never; }, 'Bezirk als Wort': g => { g.reise[1].bezirk = '3' as never; }, 'fremdes Gesetz': g => { g.versprechen!.gesetz = 'toString' as never; }, 'fremde Stufe': g => { g.versprechen!.stufe = 9; },
       'Station ohne Bezirk': g => { g.reise[1].bezirk = 6; }, 'zweimal dort': g => { g.reise[1].bezirk = 0; }, 'Station ohne Monat': g => { g.reise[0].monat = null as never; }, 'keine Reise': g => { g.reise = {} as never; }, 'halb versöhnt': g => { g.versoehnt = false as never; },
       'Stimmung lückenhaft': g => { delete (g.stimmung as Partial<Gegenlauf['stimmung']> & Record<string, number>).bauern; },
       'freies Spiel': (_, p) => { p.frei = true; },
-      'Nachhall von niemandem': (_, p) => { p.staaten[0].bezirke[0].nachhall = [{ text: 'x', wert: { bauern: -2 }, gegner: 'plakat' as never }]; }, 'Nachhall über nichts': (_, p) => { p.staaten[0].bezirke[0].nachhall = [{ text: 'x', wert: { bauern: -2 }, thema: 'toString' as never }]; },
+      'Nachhall von niemandem': (_, p) => { p.staaten[0].bezirke[0].nachhall = [{ text: 'x', wert: { bauern: -2 }, gegner: 'plakat' as never }]; }, 'Nachhall ohne Zahl': (_, p) => { p.staaten[0].bezirke[0].nachhall = [{ text: 'x', wert: { bauern: 'viel' as never } }]; }, 'Nachhall über nichts': (_, p) => { p.staaten[0].bezirke[0].nachhall = [{ text: 'x', wert: { bauern: -2 }, thema: 'toString' as never }]; },
       'Anlass unbekannt': (_, p) => { p.chronik[0] = { nr: 1, monat: 0, text: 'x', art: 'wende', bezirk: -1, wichtig: true, ton: 'gut', anlass: 'toString' as never }; }, 'Wort unbekannt': (_, p) => { p.chronik[0] = { nr: 1, monat: 0, text: 'x', art: 'wende', bezirk: -1, wichtig: true, ton: 'gut', anlass: 'gebrochen', was: 'alles' as never }; },
     };
     for (const [was, aendere] of Object.entries(kaputt)) expect(laedt(aendere), was).toBe(false);
