@@ -272,7 +272,8 @@ export class Leben {
     // Das Podest steht auf Füßen: Es richtet sich nach der höchsten Ecke des Feldes, damit am Hang nichts im Boden steckt.
     if (rede) this.stuecke.podest!.netz.position.y = Math.min(this.relief.gehhoehe(rede.x, rede.y) + 0.12, Math.max(...[-0.4, 0, 0.4].flatMap(b => [-0.4, 0, 0.4].map(c => this.relief.gehhoehe(rede.x + c, rede.y + b)))));
     const lampe = (von: Vector3, [x, y, z]: readonly [number, number, number]): void => this.lampen.setze(m.compose(new Vector3(x, y, z).applyQuaternion(q).add(von), q, EINS));
-    this.schein = !dunkel ? [] : aufzuege.flatMap(a => a.form === 'menge' || !a.zahl ? [] : Array.from({ length: a.breit }, (_, i) => { const x = a.x + i - (a.breit - 1) / 2; return { x, y: this.relief.gehhoehe(x, a.y), z: a.y, staerke: a.breit > 1 ? 0.5 : 0.75 }; }));
+    // Am Podest liegt der Schein über den Köpfen, sonst verdeckt ihn die Menge.
+    this.schein = !dunkel ? [] : aufzuege.flatMap(a => a.form === 'menge' || !a.zahl ? [] : Array.from({ length: a.breit }, (_, i) => { const x = a.x + i - (a.breit - 1) / 2; const rede = a.form === 'kundgebung'; return { x, y: this.relief.gehhoehe(x, a.y) + (rede ? 0.22 : 0), z: a.y, staerke: rede ? 1.08 : a.breit > 1 ? 0.5 : 0.75 }; }));
     if (dunkel) for (const was of ['stand', 'podest'] as const) for (const l of this.stuecke[was] && (was === 'stand' || rede?.zahl) ? LAMPEN[was] : []) lampe(this.stuecke[was]!.netz.position, l);
     for (const a of aufzuege) for (let i = 0; i < a.zahl; i++) {
       gross.setScalar(a.form === 'menge' ? 1.12 : UMZUGSMASS);
