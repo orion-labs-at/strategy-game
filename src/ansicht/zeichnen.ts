@@ -1,4 +1,4 @@
-import { GELAENDE, ROHSTOFF, type GebaeudeAnsicht, type GebaeudeTyp, type Karte } from '../schnittstelle';
+import { GELAENDE, ROHSTOFF, WAREN, type GebaeudeAnsicht, type GebaeudeTyp, type Karte, type TraegerAnsicht } from '../schnittstelle';
 import { FELD_BREITE, FELD_HOEHE, zuBild } from './iso';
 
 const FARBE: Record<number, string> = {
@@ -16,6 +16,7 @@ export function zeichneKarte(
   gebaeude: readonly GebaeudeAnsicht[],
   hover: { x: number; y: number } | null,
   hoverFarbe = '#f4efe6',
+  traeger: readonly TraegerAnsicht[] = [],
 ): void {
   const felder = karte.breite * karte.breite;
   for (let summe = 0; summe <= (karte.breite - 1) * 2; summe++) {
@@ -25,7 +26,14 @@ export function zeichneKarte(
       zeichneFeld(ctx, karte, x, y, felder);
     }
   }
-  for (const g of gebaeude) zeichneGebaeude(ctx, g);
+  const figuren = [
+    ...gebaeude.map(g => ({ tiefe: g.x + g.y, art: 'bau' as const, g })),
+    ...traeger.map(t => ({ tiefe: t.x + t.y + 0.2, art: 'traeger' as const, t })),
+  ].sort((a, b) => a.tiefe - b.tiefe);
+  for (const figur of figuren) {
+    if (figur.art === 'bau') zeichneGebaeude(ctx, figur.g);
+    else zeichneTraeger(ctx, figur.t);
+  }
   if (hover) zeichneHover(ctx, hover.x, hover.y, hoverFarbe);
 }
 
@@ -81,6 +89,38 @@ function zeichneGebaeude(ctx: CanvasRenderingContext2D, g: GebaeudeAnsicht): voi
   ctx.fillStyle = '#f0e2c8';
   ctx.fillRect(sx - 3, sy - 14, 6, 10);
   ctx.globalAlpha = 1;
+  if (g.bau) fortschritt(ctx, sx, sy, g.bau.fortschritt, g.bau.material);
+}
+
+function fortschritt(ctx: CanvasRenderingContext2D, sx: number, sy: number, bau: number, material: number): void {
+  const breite = 28;
+  const x = sx - breite / 2;
+  const y = sy - 42;
+  ctx.fillStyle = 'rgba(20, 28, 24, 0.75)';
+  ctx.fillRect(x, y, breite, 7);
+  ctx.fillStyle = '#d7c4a3';
+  ctx.fillRect(x, y, breite * Math.max(0, Math.min(1, material)), 3);
+  ctx.fillStyle = '#7dba6a';
+  ctx.fillRect(x, y + 4, breite * Math.max(0, Math.min(1, bau)), 3);
+}
+
+function zeichneTraeger(ctx: CanvasRenderingContext2D, t: TraegerAnsicht): void {
+  const { sx, sy } = zuBild(t.x, t.y);
+  ctx.fillStyle = '#3a2a22';
+  ctx.beginPath();
+  ctx.ellipse(sx, sy - 2, 4, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#e7c7a1';
+  ctx.beginPath();
+  ctx.arc(sx, sy - 10, 3, 0, Math.PI * 2);
+  ctx.fill();
+  if (t.last.length) {
+    ctx.fillStyle = '#c4a15a';
+    ctx.fillRect(sx + 3, sy - 8, 6, 5);
+    ctx.fillStyle = '#1c2420';
+    ctx.font = '8px sans-serif';
+    ctx.fillText(WAREN[t.last[0].ware].name.slice(0, 1), sx + 4, sy - 4);
+  }
 }
 
 function zeichneBruecke(ctx: CanvasRenderingContext2D, sx: number, sy: number): void {
