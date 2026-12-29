@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { alsText, ausText, darfScherzen, inNot, monat, neuePartie, profilVon, type Partie, type Staat } from '../src/logik';
 import { entscheide, ereignisMonat } from '../src/logik/ereignisse';
-import { drucke } from '../src/logik/presse';
+import { drucke, druckeGesetz } from '../src/logik/presse';
 import { hatVerein } from '../src/logik/scherz';
 import { bekanntmachung, radioart, radioMonat, registerzeilen, spruch, titel, waehleAnzeige } from '../src/logik/verzierung';
 import { briefMonat } from '../src/logik/leserbriefe';
@@ -127,6 +127,12 @@ describe('Anzeigen', () => {
     // Auch die von gestern schweigt neben dem Hunger. Ist er vorbei, steht sie wieder da.
     s.hunger = 0.5; expect(satire(p).anzeigen).toEqual({}); s.hunger = 0; expect(satire(p).anzeigen[a.nr]).toEqual(t);
     s.naht = { art: ERNST[0], ab: 3, bezirk: 1, ort: 'Essen', weil: [] }; expect(satire(p).anzeigen).toEqual({});
+  });
+
+  it('gehen nicht verloren, wenn keine Zeitung erscheint: Über die neue Aufsicht berichten nur Rundfunk und Flugblatt', () => {
+    s.politik.gesetze.presse = 1; druckeGesetz(p, s, 'presse', 0, 1);
+    const a = s.politik.zeitung.at(-1)!;
+    expect(a.texte.map(x => x.blatt).sort()).toEqual(['flugblatt', 'rundfunk']); expect(a.anzeige).toBeUndefined(); expect(Object.keys(zaehler()).filter(k => /^(anzeige|welt)-/.test(k))).toEqual([]);
   });
 });
 

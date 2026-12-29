@@ -2,6 +2,7 @@ import { ANZEIGENLISTE, anzeigenwerte, type Anzeigenart } from '../werte/anzeige
 import { BEKANNTMACHUNGEN, SPRUECHE } from '../werte/fundstuecke';
 import { GRUNDPREIS } from '../werte/handel';
 import { URSACHEN, WAHL } from '../werte/politik';
+import type { Blatt } from '../werte/presse';
 import { RADIOLISTE, radiowerte, SENDUNGEN, type Radioart, type Sendung } from '../werte/radio';
 import { SCHERZ, type Moment } from '../werte/scherz';
 import { SPIELER } from '../werte/staaten';
@@ -36,6 +37,9 @@ export function registerzeilen(p: Partie): Anzeigenart[] {
   const alle = ANZEIGENLISTE.filter(a => anzeigenwerte(a).rubrik === 'verein'), wert = (a: Anzeigenart) => wuerfel(p.startwert, ANZEIGENLISTE.indexOf(a), 41);
   return alle.sort((a, b) => wert(a) - wert(b)).slice(0, wuerfel(p.startwert, 42) < 0.5 ? 2 : 3);
 }
+
+/** Anzeigen stehen in Zeitungen, nicht im Rundfunk und nicht auf dem Flugblatt. */
+export const druckt = (b: Blatt): boolean => b !== 'rundfunk' && b !== 'flugblatt';
 
 /** Sucht die Anzeige für die nächste Ausgabe und merkt sie sich. Was gerade zur Lage passt, geht vor. Ist nichts mehr übrig, bleibt die Stelle leer. */
 export function waehleAnzeige(p: Partie, s: Staat, schlecht: boolean): Anzeigenart | undefined {

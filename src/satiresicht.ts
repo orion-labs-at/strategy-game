@@ -2,7 +2,7 @@
  * Satireteil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Sätze und Titel. Alles nur Zierde.
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie oder verbraucht Zufall. Ob gerade gescherzt werden darf, sagt allein `darfScherzen`.
  */
-import { bekanntmachung, darfScherzen, imWahlkampf, inNot, monat, radioart, rauchbezirk, spruch, STAEDTE, streikbezirk, titel, waehleAus, zehntelProzent, type Ausgabe, type Partie, type Staat } from './logik';
+import { bekanntmachung, darfScherzen, druckt, imWahlkampf, inNot, monat, radioart, rauchbezirk, spruch, STAEDTE, streikbezirk, titel, waehleAus, zehntelProzent, type Ausgabe, type Partie, type Staat } from './logik';
 import { anzeigenwerte, PLAKATE, RUBRIKEN, type Rubrik } from './werte/anzeigen';
 import { TAFELN } from './werte/fundstuecke';
 import { PARTEIEN, PARTEILISTE, type Partei } from './werte/politik';
@@ -43,9 +43,9 @@ function radio(p: Partie, s: Staat, darf: boolean): Satire['radio'] {
   return { name: name ?? BLAETTER.rundfunk.name, text: fuelle(text, { n: folge + monat(p), im: bezirksworte(s.bezirke[wo]?.name).im }) };
 }
 
-/** Eine Anzeige steht in einer Zeitung, nicht im Rundfunk und nicht auf dem Flugblatt. Welche es ist, steht mit der Ausgabe fest. */
+/** In welcher Zeitung der Ausgabe sie steht, ist mit der Ausgabe entschieden. */
 function anzeige(p: Partie, a: Ausgabe): Anzeigentext | null {
-  const w = a.anzeige && anzeigenwerte(a.anzeige), blaetter: Blatt[] = a.texte.map(t => t.blatt).filter(b => b !== 'rundfunk' && b !== 'flugblatt');
+  const w = a.anzeige && anzeigenwerte(a.anzeige), blaetter: Blatt[] = a.texte.map(t => t.blatt).filter(druckt);
   return w && blaetter.length ? { rubrik: w.rubrik, kopf: w.von ?? RUBRIKEN[w.rubrik], text: w.text, blatt: w.blatt && blaetter.includes(w.blatt) ? w.blatt : waehleAus(blaetter, p.startwert, a.nr, 44) } : null;
 }
 
