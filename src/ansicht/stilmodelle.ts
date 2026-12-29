@@ -71,7 +71,7 @@ export function stadtkern(m: Modell, teile: Bauwerk['teile'], { variante, stil, 
   kirche(m, variante);
   grund(m, { offen: SAND, alt: STEIN, neu: GEHWEG }[stil], !!waechst);
   // Am ersten Tag stehen nur die Grundmauern.
-  if (waechst) for (const [x, z, w, d] of stil === 'alt' ? [[-0.362, 0.21, 0.234, 0.53]] : hoch ? [[-0.31, -0.28, 0.28, 0.27], [0, -0.34, 0.36, 0.2], [-0.14, -0.06, 0.47, 0.25]] : [[-0.17, -0.34, 0.6, 0.21], [-0.2, -0.065, 0.53, 0.25]]) mauern(m, x, z, w, d);
+  if (waechst) for (const [x, z, w, d] of stil === 'alt' ? [[-0.362, 0.18, 0.234, 0.5]] : hoch ? [[-0.31, -0.28, 0.28, 0.27], [0, -0.34, 0.36, 0.2], [-0.14, -0.06, 0.47, 0.25]] : [[-0.17, -0.34, 0.6, 0.21], [-0.2, -0.065, 0.53, 0.25]]) mauern(m, x, z, w, d);
   if (stil === 'offen') bauluecke(m); else if (stil === 'alt') altstadt(m, variante); else neustadt(m, !!hoch);
   if (waechst) baustelle(m, teile, 0.415, 0.415);
 }
@@ -100,10 +100,10 @@ function grund(m: Modell, hex: string, waechst: boolean): void {
 /** Marktplatz mit Giebelreihe, großem Brunnen, Linden und Wochenmarkt */
 function altstadt(m: Modell, variante: number): void {
   m.waechst(0.8, 0.8, 1, () => pflaster(m, 0.94, 8));
-  // Giebelreihe links am Markt, Front nach rechts. Auf der Baustelle kommt ein Haus nach dem anderen.
-  m.bei(-0.368, 0, 0.21, Math.PI / 2, () => [0, 1, 2, 3].forEach(i => {
+  // Giebelreihe links am Markt, Front nach rechts. Sie passt ganz in den Sockel des Riesenzwergs. Auf der Baustelle kommt ein Haus nach dem anderen.
+  m.bei(-0.368, 0, 0.18, Math.PI / 2, () => [0, 1, 2, 3].forEach(i => {
     const k = i + variante;
-    m.waechst(0.02 + (3 - i) * 0.17, 0.28 + (3 - i) * 0.17, 0.48, () => giebelhaus(m, -0.2 + i * 0.128, 0, 0.122, 0.2, [0.27, 0.32, 0.25, 0.3][k % 4], 0.13, BUNT[k % 6], ROT[k % 4], { schlicht: true, treppe: k % 2 === 1, fachwerk: k % 4 === 0 && variante !== 3, laden: i % 2 ? '#3f6f5f' : '#b4482f' }));
+    m.waechst(0.02 + (3 - i) * 0.17, 0.28 + (3 - i) * 0.17, 0.48, () => giebelhaus(m, -0.1755 + i * 0.117, 0, 0.112, 0.2, [0.27, 0.32, 0.25, 0.3][k % 4], 0.13, BUNT[k % 6], ROT[k % 4], { schlicht: true, treppe: k % 2 === 1, fachwerk: k % 4 === 0 && variante !== 3, laden: i % 2 ? '#3f6f5f' : '#b4482f' }));
   }));
   // Brunnen mitten auf dem Markt, mit goldener Figur
   m.waechst(0.82, 0.9, 0.26, () => m.rohr(0.02, 0.02, 0.24, 0.125, 0.125, 0.02, '#a3937a', 10).rohr(0.02, 0.04, 0.24, 0.098, 0.098, 0.035, '#b7a98f', 10, '#6fb3bb').rohr(0.02, 0.06, 0.24, 0.02, 0.014, 0.13, '#b7a98f', 6).rohr(0.02, 0.15, 0.24, 0.045, 0.036, 0.014, '#a3937a', 8, '#8cc6cc').quader(0.02, 0.19, 0.24, 0.02, 0.05, 0.02, '#e0b13a').quader(0.02, 0.24, 0.24, 0.014, 0.018, 0.014, '#f0c95a'));
