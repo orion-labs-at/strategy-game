@@ -11,7 +11,7 @@ const FILTER: readonly [Auswahl, string][] = [['alles', 'Alles'], ['wende', 'Wen
 /** So viele Zeilen zeigt die Chronik zuerst */
 const ZEILEN = 40;
 
-/** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief mit Plakatwand, Chronik, der Vergleich mit dem ersten Tag und ganz unten das Album */
+/** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief, Chronik, der Vergleich mit dem ersten Tag und im Wahlkampf die Plakatwand, ganz unten das Album */
 export class Presse implements Seite {
   /** Nummer der aufgeschlagenen Ausgabe, null = immer die neueste */
   private ausgabe: number | null = null;
@@ -24,7 +24,9 @@ export class Presse implements Seite {
   zeige(): HTMLElement {
     const { leitstand } = this.b, unten = vermischtes(leitstand);
     // „Vermischtes“ klebt sein Fundstück ins Album, noch bevor das Album gezeichnet wird.
-    return h('div', { class: 'bu-presse' }, this.kiosk(this.b.politik.zeitung), unten, h('div', { class: 'bu-eingang', 'data-merk': 'eingang' }, this.post(leitstand.spiel.leserbrief()), this.plakate(leitstand.satire.plakate)), this.chronik(), this.vergleich(), albumblatt(leitstand));
+    return h('div', { class: 'bu-presse' }, this.kiosk(this.b.politik.zeitung), unten, this.post(leitstand.spiel.leserbrief()),
+      // Neben dem Brief ist Platz: Die Plakatwand hängt unter Chronik und Vergleich, nicht unter der Post.
+      h('div', { class: 'bu-nachlesen', 'data-merk': 'nachlesen' }, this.chronik(), this.vergleich(), this.plakate(leitstand.satire.plakate)), albumblatt(leitstand));
   }
 
   /* ---------- Titelseiten ---------- */

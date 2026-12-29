@@ -67,7 +67,7 @@ export class AuskunftKasten {
       (g.bau || a.betrieb) && el('div', { class: 'balken', 'aria-hidden': 'true' }, this.balken),
       this.teile.mangel, this.teile.haus, this.teile.stadt,
       !g.bau && g.typ !== 'wohnhaus' && !this.istStadt(g) ? el('p', { class: 'beschreibung' }, a.beschreibung) : null,
-      this.teile.ruine, this.zeilen, this.teile.mensch, this.teile.tafel, this.teile.kurios, this.meldung,
+      this.teile.ruine, this.zeilen, this.teile.mensch, this.teile.kurios, this.teile.tafel, this.meldung,
       !a.fest && g.typ !== 'ruine' && el('div', { class: 'abriss' }, this.abriss, this.zurueck),
     ]));
   }
