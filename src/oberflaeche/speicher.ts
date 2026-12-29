@@ -84,6 +84,7 @@ export function freierEigener(ablage?: Ablage): Platz | 'voll' | null {
 
 /** Hebt den automatischen Stand auf einem freien eigenen Platz auf. */
 export function hebeAuf(ablage?: Ablage): void {
-  const ziel = freierEigener(ablage), ort = ablage ?? localStorage;
-  if (ziel && ziel !== 'voll') try { ort.setItem(name(ziel), ort.getItem(name('auto'))!); } catch { /* dann bleibt er eben nur auf dem automatischen Platz */ }
+  const ziel = freierEigener(ablage);
+  // Schon der Griff nach localStorage kann scheitern, wenn der Browser das Speichern verbietet. Deshalb steht er mit im try.
+  if (ziel && ziel !== 'voll') try { const ort = ablage ?? localStorage; ort.setItem(name(ziel), ort.getItem(name('auto'))!); } catch { /* dann bleibt er eben nur auf dem automatischen Platz */ }
 }

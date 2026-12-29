@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { eintrag, lade, speichere, type Ablage } from '../src/oberflaeche/speicher';
+import { eintrag, freierEigener, hebeAuf, lade, neuesterPlatz, speichere, type Ablage } from '../src/oberflaeche/speicher';
 import { neuesSpiel, type GebaeudeTyp, type Spiel, type Tempo } from '../src/schnittstelle';
 
 let spiel: Spiel;
@@ -169,4 +169,18 @@ describe('Speichern und Laden', () => {
 it('Die Schnittstelle greift nicht selbst auf den Browser zu', () => {
   const code = readFileSync('src/schnittstelle.ts', 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
   expect(code).not.toMatch(/document|window|localStorage|Math\.random|Date\b/);
+});
+
+describe('Der Browser verbietet das Speichern', () => {
+  it('eine neue Partie beginnt trotzdem', () => {
+    const vorher = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('gesperrt'); } });
+    try {
+      expect(() => hebeAuf()).not.toThrow();
+      expect(neuesterPlatz()).toBeNull();
+      expect(freierEigener()).toBeNull();
+    } finally {
+      if (vorher) Object.defineProperty(globalThis, 'localStorage', vorher); else Reflect.deleteProperty(globalThis, 'localStorage');
+    }
+  });
 });
