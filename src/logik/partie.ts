@@ -14,7 +14,7 @@ import { erzeugeKarte } from './karte';
 import { botMonat } from './bots';
 import { bestand, notiere } from './chronik';
 import { entscheide, ereignisMonat } from './ereignisse';
-import { antworte, ausgangswert, bieteVertrag, handelsmonat, kuendige, setzeRegel, weltlageMonat, weltstaaten } from './handel';
+import { antworte, ausgangswert, bieteVertrag, handelsmonat, kuendige, setzeRegel, weltstaaten } from './handel';
 import { neueSteuern, setzeSteuer } from './haushalt';
 import { tempoVon } from './kennzahlen';
 import { kernbau, kernMonat, neuerKern } from './kern';
@@ -31,6 +31,7 @@ import { heizeKraftwerke } from './strom';
 import type { Aktion, Bezirk, Ergebnis, Partie, Profil, Staat, Umfang } from './typen';
 import { monatswechsel, neuesBuch, zehre } from './volk';
 import { besuche } from './wahl';
+import { weltlageMonat } from './weltlage';
 import { weltmarktMonat } from './weltmarkt';
 import { schritteProMonat } from './zeit';
 import { ZIELREGEL } from '../werte/ziele';
@@ -159,7 +160,7 @@ function monatEnde(p: Partie): void {
     if (s.kern) kernMonat(p, s);
     regionenMonat(p, s);
   }
-  weltlageMonat(p);
+  weltlageMonat(p, welt);
   const allein = p.umfang === 'land';
   if (allein) weltmarktMonat(p); else handelsmonat(p);
   for (const s of p.staaten) politikMonat(p, s, monatswechsel(p, s));

@@ -91,6 +91,7 @@ export class Volk implements Seite {
     return h('div', { class: `bu-problem${b.problem || b.streik ? '' : ' gut'}`, 'data-merk': 'problem' },
       h('h3', {}, vonFern ? `Zuerst ${imBezirk(b.name)}` : b.problem || b.streik ? 'Das drückt am meisten' : 'Hier drückt nichts'),
       b.streik && h('p', { class: 'nein' }, h('strong', {}, b.streik.text), b.streik.in === 0 ? ` Er dauert ${nochMonate(b.streik.noch)}.` : ''),
+      b.gaerung && h('p', { class: 'nein' }, b.gaerung),
       b.problem && h('p', {}, b.problem.text), b.problem && h('p', {}, h('strong', {}, 'Was hilft: '), b.problem.hilft),
       vonFern && h('button', { class: 'bu-verweis', 'data-merk': 'hin', onclick: () => this.waehle(b.nr, null) }, `${b.name} ansehen`));
   }
@@ -107,7 +108,8 @@ export class Volk implements Seite {
   private umfrage(): HTMLElement {
     const q = this.b.politik, u = q.umfrage!, viele = q.bezirke.length > 1;
     return h('section', { class: 'bu-bogen bu-umfrage', 'aria-label': 'Umfrage', 'data-merk': 'umfrage' },
-      h('header', {}, h('h2', {}, 'Umfrage'), h('p', {}, h('b', { class: u.anteil >= u.noetig ? 'ja' : 'nein' }, `${ganzeProzent(u.anteil)} % würden dich heute wählen.`), ` ${u.anteil >= u.noetig ? 'Das reicht' : 'Das reicht nicht'}.${viele ? ` Am schwersten hast du es ${imBezirk(q.bezirke[u.schwach].name)}.` : ''}`)),
+      h('header', {}, h('h2', {}, 'Umfrage'), h('p', {}, h('b', { class: u.anteil >= u.noetig ? 'ja' : 'nein' }, `${ganzeProzent(u.anteil)} % würden dich heute wählen.`), ` ${u.anteil >= u.noetig ? 'Das reicht' : 'Das reicht nicht'}.${viele ? ` Am schwersten hast du es ${imBezirk(q.bezirke[u.schwach].name)}.` : ''}`),
+        u.beteiligung && h('p', {}, `So knapp zählt, wer hingeht: ${Math.round(u.beteiligung.anhaenger)} von 100 deiner Anhänger, ${Math.round(u.beteiligung.gegner)} von 100 deiner Gegner. Wer zufrieden ist, geht eher wählen, wer hungert, bleibt zu Hause.`)),
       h('div', { class: 'bu-stimmen' }, ...q.gruppen.map(g => h('div', { 'data-merk': g.nr }, h('h3', {}, g.name), u.gruende[g.nr].length ? h('ul', {}, ...u.gruende[g.nr].map(([t, w]) => h('li', { class: w < 0 ? 'nein' : 'ja' }, h('b', {}, mitZeichen(w)), t))) : h('p', { class: 'bu-still' }, 'Noch unentschieden')))));
   }
 

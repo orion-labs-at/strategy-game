@@ -3,12 +3,12 @@
  * Hier wird nur gelesen und übersetzt. Die Oberfläche bekommt alles über `schnittstelle.ts`.
  */
 import {
-  besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
+  besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
   gebaeudeVon, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
-import { ereigniswerte, LAGEWERTE, WELTLAGEN, type Folgen } from './werte/ereignisse';
+import { ereigniswerte, LAGEWERTE, WELTLAGEN, WELTLAUNEN, type Folgen } from './werte/ereignisse';
 import { figurwerte } from './werte/figuren';
 import type { GebaeudeTyp } from './werte/gebaeude';
 import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from './werte/handel';
@@ -247,10 +247,12 @@ export interface Handelszeile {
   verlauf: number[];
 }
 export interface Vertragszeile { nr: number; partner: number; name: string; flagge: Flagge; liefert: boolean; ware: Ware; menge: number; preis: number; markt: number; in: number; stockt: boolean }
-export interface Handelsansicht { waren: Handelszeile[]; vertraege: Vertragszeile[]; hoechstens: number; einnahmen: number; /** Was den Weltmarkt gerade durcheinanderbringt, oder null */ weltlage: Weltansicht['weltlage'] }
+export interface Handelsansicht { waren: Handelszeile[]; vertraege: Vertragszeile[]; hoechstens: number; einnahmen: number; /** Was den Weltmarkt gerade durcheinanderbringt, oder null */ weltlage: Weltansicht['weltlage']; /** Wie es der Weltwirtschaft geht, wie lange schon, und was als Nächstes angekündigt ist */ konjunktur: { name: string; text: string; seit: number; vorbote: string | null } }
 
 /** Was den Weltmarkt gerade durcheinanderbringt, oder null */
 const weltlage = (p: Partie): Weltansicht['weltlage'] => { const w = p.weltlage && monat(p) >= p.weltlage.ab && WELTLAGEN[p.weltlage.nr]; return w ? { text: w.text, ware: w.ware, teurer: w.faktor > 1, in: Math.max(0, p.weltlage!.bis - monat(p)) } : null; };
+
+const weltwirtschaft = (p: Partie): Handelsansicht['konjunktur'] => { const { laune, seit } = konjunktur(p), l = p.weltlage; return { ...WELTLAUNEN[laune], seit, vorbote: l && monat(p) < l.ab ? WELTLAGEN[l.nr].vorbote : null }; };
 
 export function handelsansicht(p: Partie, best: Vorschlag | null): Handelsansicht {
   const s = p.staaten[SPIELER], b = bilanz(p, SPIELER), rate = handelsrat(p, SPIELER, best ?? undefined), m = monat(p), land = p.umfang === 'land', v = vorschau(p, SPIELER, true, b);
@@ -264,7 +266,7 @@ export function handelsansicht(p: Partie, best: Vorschlag | null): Handelsansich
       const partner = v.von === SPIELER ? v.an : v.von, { name, flagge } = p.staaten[partner].profil;
       return { nr: v.nr, partner, name, flagge, liefert: v.von === SPIELER, ware: v.ware, menge: v.menge, preis: v.preis, markt: p.markt[v.ware].preis, in: Math.max(0, v.bis - m), stockt: v.flaute > 0 };
     }),
-    hoechstens: VERTRAG.jeStaat, einnahmen: s.vormonat.handel, weltlage: weltlage(p),
+    hoechstens: VERTRAG.jeStaat, einnahmen: s.vormonat.handel, weltlage: weltlage(p), konjunktur: weltwirtschaft(p),
   };
 }
 

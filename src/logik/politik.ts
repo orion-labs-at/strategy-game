@@ -13,8 +13,7 @@ import { melde } from './meldungen';
 import { drucke, druckeGesetz, presseMonat } from './presse';
 import { fuehle, stoss, ursachen } from './stimmung';
 import { pruefeUmsturz, wahlMonat } from './wahl';
-import { zufall } from './zufall';
-import type { Ergebnis, Grund, Partie, Politik, Staat } from './typen';
+import type { Bezirk, Ergebnis, Grund, Partie, Politik, Staat } from './typen';
 import { monatsfaktor } from './zeit';
 
 export function neuePolitik(): Politik {
@@ -285,15 +284,29 @@ function pruefeZusagen(p: Partie, s: Staat): void {
   }
 }
 
-/** Kippt die Stimmung in einem Bezirk, wird ein Streik angekündigt. Wer sie rechtzeitig hebt, wendet ihn ab. */
+/** Wer im Bezirk kurz vor einem Streik steht: welche Gruppe, was sich je Monat anstaut und wie viele Monate es noch dauert. null, solange niemand unter der Grenze liegt */
+export function streikgefahr(p: Partie, s: Staat, b: Bezirk): { gruppe: 'arbeiter' | 'bauern'; staut: number; in: number } | null {
+  const gruppe = (['arbeiter', 'bauern'] as const).find(g => b.stimmung[g] < STREIK.unter);
+  if (!gruppe || b.streik || monat(p) < b.streikAb) return null;
+  const staut = (b.stimmung[gruppe] < STREIK.tiefUnter ? STREIK.tief : 1) * (gruppe === 'arbeiter' ? 1 - wirkung(p, s, st => st.friede) : 1);
+  return { gruppe, staut, in: Math.max(1, Math.ceil((STREIK.geduld - (b.zorn ?? 0)) / staut - 1e-9)) };
+}
+
+/** Kippt die Stimmung in einem Bezirk, staut sich Ärger an, bis ein Streik angekündigt wird. Wer sie rechtzeitig hebt, wendet ihn ab. */
 function streikMonat(p: Partie, s: Staat): void {
-  const m = monat(p), friede = wirkung(p, s, st => st.friede);
+  const m = monat(p);
   s.bezirke.forEach((b, i) => {
     const wo = imBezirk(b.name);
     if (!b.streik) {
-      if (m < b.streikAb) return;
-      const gruppe = (['arbeiter', 'bauern'] as const).find(g => b.stimmung[g] < STREIK.unter);
-      if (!gruppe || zufall(p) >= STREIK.risiko * (gruppe === 'arbeiter' ? 1 - friede : 1)) return;
+      const gefahr = streikgefahr(p, s, b), vorher = b.zorn ?? 0;
+      if (!gefahr) { if (vorher) b.zorn = Math.max(0, vorher - 1); return; }
+      const { gruppe } = gefahr;
+      b.zorn = vorher + gefahr.staut;
+      if (b.zorn < STREIK.geduld - 1e-9) {
+        if (!vorher) melde(p, s.nr, `Es gärt unter den ${gruppe === 'arbeiter' ? 'Arbeitern' : 'Bauern'} ${wo}. Bleibt die Stimmung so schlecht, drohen sie bald mit Streik.`, 'warnung');
+        return;
+      }
+      b.zorn = 0;
       b.streik = { gruppe, ab: m + STREIK.vorlauf, bis: m + STREIK.vorlauf + STREIK.monate };
       melde(p, s.nr, `${gruppe === 'arbeiter' ? 'Die Arbeiter' : 'Die Bauern'} ${wo} drohen mit Streik ${in_(STREIK.vorlauf)}. Hebst du dort die Stimmung, fällt er aus.`, 'warnung');
       drucke(p, s, 'streikDroht', i);

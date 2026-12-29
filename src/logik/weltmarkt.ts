@@ -3,9 +3,10 @@ import { GRUNDPREIS, MARKT, SAISON, WELTMARKT } from '../werte/handel';
 import { SPIELER } from '../werte/staaten';
 import { WARENLISTE, type Ware } from '../werte/waren';
 import { klemme } from './felder';
-import { merkePreis, weltlageFuer } from './handel';
+import { merkePreis } from './handel';
 import { monat } from './kennzahlen';
 import type { Partie, Staat } from './typen';
+import { weltlageFuer } from './weltlage';
 import { zufall } from './zufall';
 
 /* Handel in `land`: ein namenloser Weltmarkt statt anderer Staaten. Er nimmt und gibt immer etwas, aber nie viel. */

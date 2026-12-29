@@ -153,8 +153,13 @@ export const WAHL = {
   wahlkampf: 6,
   /** So viele Gründe je Gruppe nennt die Umfrage */
   gruende: 2,
-  /** Am Wahltag weicht jeder Bezirk höchstens so weit von der Stimmung ab. */
-  streuung: 1.5,
+  /** Gewählt wird nach der Stimmung. Liegt sie näher als so viele Punkte an der Hälfte, zählt, wer hingeht. Mehr als das kann die Beteiligung nicht verschieben. */
+  knapp: 1,
+  /**
+   * Beteiligung in Prozent. Wer gegen dich ist, geht zu `grund` wählen. Deine Anhänger gehen je Punkt Stimmung über 50 in ihrer Gruppe eher hin, darunter seltener.
+   * Bei Hunger oder Kälte bleiben sie zu Hause, `not` Punkte, wenn gar nichts mehr da ist.
+   */
+  beteiligung: { grund: 78, jePunkt: 0.6, not: 40, von: 45, bis: 96 },
   umsturzUnter: 20, umsturzMonate: 5,
   /** Sitze deiner Partei nach der Wahl: Grundstock, dazu je Prozentpunkt über oder unter `beiAnteil`, in diesen Grenzen */
   sitze: { grund: 34, beiAnteil: 52, jePunkt: 0.9, von: 12, bis: 60 },
@@ -203,15 +208,15 @@ export const STIMMUNG = {
   aufbau: 0.8,
 };
 
-/** Kippt die Stimmung einer Gruppe in einem Bezirk, kündigt sie einen Streik an. Bis dahin lässt er sich abwenden. */
+/** Kippt die Stimmung einer Gruppe in einem Bezirk, staut sich Ärger an. Läuft er über, kündigt sie einen Streik an. Bis zum Beginn lässt er sich abwenden. */
 export const STREIK = {
   unter: 29,
   /** Ab dieser Stimmung fällt ein angekündigter Streik aus. */
   abgewendetAb: 34,
   /** Monate von der Ankündigung bis zum Streik und seine Dauer */
   vorlauf: 2, monate: 3,
-  /** Wahrscheinlichkeit einer Ankündigung je Monat. Mitbestimmung senkt sie. */
-  risiko: 0.4,
+  /** Jeder Monat unter der Grenze staut 1 an, weit darunter `tief`. Bei `geduld` ist es so weit. Mitbestimmung bremst das, jeder ruhige Monat baut 1 ab. */
+  geduld: 3, tief: 1.5, tiefUnter: 15,
   /** Danach ist im Bezirk so lange Ruhe. */
   pause: 6,
   /** Arbeitstempo im Bezirk, solange gestreikt wird */

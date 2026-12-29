@@ -68,7 +68,10 @@ export interface Partie {
   angebote: Angebot[];
   /** Angekündigte oder laufende Weltlage auf dem Markt, Nummer in WELTLAGEN. Sie wirkt erst ab dem Monat `ab`. */
   weltlage: { nr: number; ab: number; bis: number } | null;
+  /** Frühestens in diesem Monat beginnt die nächste. */
   weltlageAb: number;
+  /** Nummern aller bisherigen, die letzte zuletzt. Fehlt vor der ersten. */
+  weltlagenBisher?: number[];
   /** Wer etwas als Erster auf der Welt geschafft hat */
   rekorde: Partial<Record<Rekord, number>>;
 }
@@ -136,6 +139,8 @@ export interface Bezirk {
   streik: { gruppe: Gruppe; ab: number; bis: number } | null;
   /** Bis zu diesem Monat ist nach einem Streik oder einer Einigung Ruhe. */
   streikAb: number;
+  /** Angestauter Ärger. Bei `STREIK.geduld` wird ein Streik angekündigt. Fehlt, solange alles ruhig war. */
+  zorn?: number;
   /** Ab diesem Monat lohnt sich hier wieder ein Besuch. */
   besuchAb: number;
 }
@@ -281,7 +286,7 @@ export interface Politik {
 export interface Wahlergebnis {
   monat: number; anteil: number; bezirke: number[]; gewonnen: boolean;
   /** Woraus sich der Anteil zusammensetzt. Grundwert, alle Gründe, `unterwegs` und `tag` ergeben zusammen genau `anteil`. */
-  rechnung: { grundwert: number; gruende: Grund[]; /** Was sich noch nicht herumgesprochen hat oder noch nachwirkt */ unterwegs: number; /** Zufall am Wahltag */ tag: number };
+  rechnung: { grundwert: number; gruende: Grund[]; /** Was sich noch nicht herumgesprochen hat oder noch nachwirkt */ unterwegs: number; /** Was die Wahlbeteiligung verschoben hat. Nur bei knappem Stand nicht 0 */ tag: number };
   /** Was dagegen hilft, wo es am meisten gekostet hat. null, wenn nichts gekostet hat */
   lehre: string | null;
 }

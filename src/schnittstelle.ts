@@ -8,7 +8,7 @@
 import {
   abrissProblem, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
-  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, stadtlagen, stadtruinen,
+  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Staat, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
@@ -239,6 +239,8 @@ export interface BezirkAnsicht {
   problem: { text: string; hilft: string; gruppe: string } | null;
   /** `in` = Monate bis zum Beginn, 0 heißt: Es wird gestreikt. `noch` = Monate bis zum Ende */
   streik: { gruppe: string; in: number; noch: number; text: string } | null;
+  /** Hier staut sich Ärger an: wann ein Streik angekündigt wird, wenn die Stimmung so bleibt. null, wenn es ruhig ist */
+  gaerung: string | null;
   /** Warum du gerade nicht hinfahren kannst, oder null */
   besuch: string | null;
 }
@@ -275,7 +277,7 @@ export interface PolitikAnsicht {
   bezirke: BezirkAnsicht[];
   haushalt: Haushaltsansicht;
   /** Nur in den letzten Monaten vor der Wahl, sonst null. `bezirke` wie oben sortiert, `schwach` ist die Nummer des schwierigsten. */
-  umfrage: { in: number; anteil: number; noetig: number; bezirke: readonly number[]; schwach: number; /** Je Gruppe die zwei stärksten Gründe: „Bauern −6: Getreidepreis“ */ gruende: Readonly<Record<Gruppe, readonly Grund[]>> } | null;
+  umfrage: { in: number; anteil: number; noetig: number; bezirke: readonly number[]; schwach: number; /** Nur bei knappem Stand: wie viele von 100 Anhängern und Gegnern hingehen, und die Verschiebung in Punkten */ beteiligung: Readonly<{ anhaenger: number; gegner: number; punkte: number }> | null; /** Je Gruppe die zwei stärksten Gründe: „Bauern −6: Getreidepreis“ */ gruende: Readonly<Record<Gruppe, readonly Grund[]>> } | null;
   letzteWahl: { datum: string; anteil: number; gewonnen: boolean; bezirke: readonly number[] } | null;
   /** Ein Besuch hebt die Stimmung in einem Bezirk um `wirkung`. `sperre` = Monate bis zur nächsten Reise */
   besuch: { kosten: number; wirkung: number; sperre: number };
@@ -611,12 +613,13 @@ function steuerprobe(p: Partie, was: Steuer, satz: number): Steuerprobe {
 function bezirkAnsichten(p: Partie, s: Staat): BezirkAnsicht[] {
   const lagen = bezirkslage(p, SPIELER), alle = ursachen(p, s), m = monat(p);
   return s.bezirke.map((b, nr) => {
-    const problem = dringendstes(s, nr, alle), start = b.streik ? Math.max(0, b.streik.ab - m) : 0, wer = b.streik && GRUPPEN[b.streik.gruppe].name;
+    const problem = dringendstes(s, nr, alle), gefahr = streikgefahr(p, s, b), start = b.streik ? Math.max(0, b.streik.ab - m) : 0, wer = b.streik && GRUPPEN[b.streik.gruppe].name;
     return {
       nr, name: b.name, einwohner: b.einwohner, suchende: Math.floor(b.suchende), arbeitslose: Math.max(0, lagen[nr].kraefte - lagen[nr].stellen), zustimmung: b.zustimmung, trend: b.zustimmung - b.vormonat,
       gruppen: GRUPPENLISTE.map(g => ({ nr: g, name: GRUPPEN[g].name, anteil: b.anteile[g], wert: b.stimmung[g], gruende: b.gruende[g] })),
       problem: problem && { text: problem.text, hilft: problem.hilft, gruppe: GRUPPEN[problem.gruppe].name },
       streik: b.streik && { gruppe: wer!, in: start, noch: Math.max(0, b.streik.bis - m), text: start ? `${wer} drohen mit Streik ${start === 1 ? 'im nächsten Monat' : `in ${start} Monaten`}.` : `${wer} streiken.` },
+      gaerung: gefahr && `${GRUPPEN[gefahr.gruppe].name} sind so wütend, dass sie ${gefahr.in === 1 ? 'nächsten Monat' : `in ${gefahr.in} Monaten`} mit Streik drohen, wenn sich nichts ändert.`,
       besuch: besuchProblem(p, s, nr),
     };
   });

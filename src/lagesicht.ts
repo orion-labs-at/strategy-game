@@ -4,7 +4,7 @@
  */
 import {
   besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, gebaeudeVon, haltungen, istErfuellt, lage, laufendeAusgaben, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
-  ganzeProzent, kommtAn, kraftwerke, landesgruende, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlstand, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
+  ganzeProzent, kommtAn, kraftwerke, landesgruende, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
@@ -63,7 +63,7 @@ function stimmungszeilen(summe: number, r: { grundwert: number; gruende: { text:
   const oben = r.gruende.filter(x => Math.abs(x.zahl) >= LAGE.stimmungAb).slice(0, LAGE.zeilen - 3 - (r.tag === undefined ? 0 : 1)).map(x => zeile(x.text, x.zahl, 'grund', x.zahl > 0 ? null : x.hilft));
   const ende = [
     r.unterwegs > 0 ? zeile('Wirkt noch von früher nach', r.unterwegs, 'unterwegs') : zeile('Spricht sich erst noch herum', r.unterwegs, 'unterwegs', HILFT.geduld),
-    ...(r.tag === undefined ? [] : [zeile('Wetter und Zufall am Wahltag', r.tag, 'tag')]), zeile('Grundvertrauen', r.grundwert, 'vertrauen'),
+    ...(r.tag === undefined ? [] : [zeile(r.tag > 0 ? 'Deine Anhänger gingen eher wählen' : 'Viele deiner Anhänger blieben zu Hause', r.tag, 'tag')]), zeile('Grundvertrauen', r.grundwert, 'vertrauen'),
   ];
   const rest = zehntel(summe) - [...oben, ...ende].reduce((n, x) => n + x.zahl, 0);
   return [...oben, zeile('Alles Übrige zusammen', rest, 'rest'), ...ende].filter(x => x.zahl);
@@ -217,7 +217,7 @@ export function zeitleiste(p: Partie): Termin[] {
   const s = spieler(p), q = s.politik, m = monat(p), liste: Termin[] = [];
   const neu = (art: Terminart, wann: number, titel: string, text: string, mehr: Partial<Termin> = {}) => { if (wann >= m && wann <= m + LAGE.zeitleiste) liste.push({ art, in: wann - m, monat: wann, datum: datum(wann), titel, text, feld: -1, bezirk: -1, etwa: false, ...mehr }); };
   const sturz = umsturzIn(p, s);
-  if (!p.frei) neu('wahl', q.wahl, 'Wahl', `Du brauchst ${WAHL.noetig} von 100. Heute wären es ${ganzeProzent(q.zustimmung)}.`);
+  if (!p.frei) neu('wahl', q.wahl, 'Wahl', `Du brauchst ${WAHL.noetig} von 100. Heute wären es ${ganzeProzent(wahlaussicht(s).anteil)}.`);
   if (sturz !== null) neu('streik', m + sturz, 'Umsturz droht', `Nur ${ganzeProzent(q.zustimmung)} von 100 sind für dich. Ab ${WAHL.umsturzUnter} ist die Gefahr vorbei.`);
   if (q.antrag) {
     const w = gesetzwerte(q.antrag.gesetz), ja = haltungen(p, s, q.antrag.gesetz, q.antrag.stufe).reduce((n, h) => n + h.ja, 0);

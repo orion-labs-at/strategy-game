@@ -7,10 +7,10 @@ export { bezirkslage, hausstufe, lebensstandard, raumVon, type Bezirkslage } fro
 export { landflaeche } from './gebiet';
 export { stadtBei, stadtlagen, STAEDTE, type Stadtlage } from './szenario';
 export { arbeitsfaehig, gesetzfaktor, monatsfaktor, schritteProMonat, sekundenProMonat } from './zeit';
-export { haltungen, istErfuellt, noetig, politikTempo, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, type Haltung, type Wortfolgen } from './politik';
+export { haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
 export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, ursachen, type Problem, type Ursache, type Ursachen } from './stimmung';
-export { besuchProblem, besuchswirkung, ganzeProzent, hauptgruende, neuanfang, umfrage, umsturzIn, wahlstand, type Umfrage, type Wahlstand } from './wahl';
+export { besuchProblem, besuchswirkung, ganzeProzent, hauptgruende, neuanfang, umfrage, umsturzIn, wahlaussicht, wahlstand, type Umfrage, type Wahlaussicht, type Wahlstand } from './wahl';
 export {
   arbeitskraefte, arbeitstempo, baukosten, besetzungsauskunft, betriebstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, umfeld, wegauskunft, wohnraum,
   type Besetzungsauskunft, type Lage, type Umfeld, type Wegauskunft,
@@ -25,6 +25,7 @@ export { bilanz } from './bilanz';
 export { reichtText, vorratslage, vorschau, winterluecke, winterNah, type Vorratslage, type Vorschau, type Zustand } from './versorgung';
 export { beziehung, bewerteVertrag, sindNachbarn, vertragProblem, vertraegeVon, vertragsfluss, weltstaaten } from './handel';
 export { einkaufspreis, preisziel, verkaufspreis } from './weltmarkt';
+export { konjunktur, weltlageFuer, type Konjunktur } from './weltlage';
 export { rat, handelsrat, type Vorschlag } from './rat';
 export { landrat } from './landrat';
 export { punkte, rangliste, zielaussicht, zielauswahl, zielFortschritt, type Zielaussicht } from './rang';

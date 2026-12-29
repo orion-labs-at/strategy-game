@@ -532,7 +532,7 @@ Dazu kommen Steuern (Abschnitt 15), Gesetze (17) und Stromausfall (12). **Die Er
 
 Jede Ursache hat einen Namen, den der Spieler sieht. Die Kartenebene mit Taste V zeigt die Zustimmung je Bezirk mit Farbe, Muster und Prozent.
 
-**Streik:** Sinkt die Stimmung der Arbeiter oder Bauern in einem Bezirk unter 29, kündigen sie mit 40 % Wahrscheinlichkeit im Monat einen Streik an. Mitbestimmung macht das seltener. Er beginnt 2 Monate später und dauert 3 Monate. Steigt die Stimmung vorher auf 34, fällt er aus. Danach ist im Bezirk 6 Monate Ruhe. Streiken die Arbeiter, steht die Industrie, und alles außer den Höfen läuft mit 70 %. Streiken die Bauern, schaffen die Höfe noch 30 %.
+**Streik:** Sinkt die Stimmung der Arbeiter oder Bauern in einem Bezirk unter 29, staut sich Ärger an: 1 im Monat, unter 15 sogar 1,5. Bei 3 kündigen sie einen Streik an, also nach 2 bis 3 Monaten. Betriebsräte bremsen das bei den Arbeitern um 45 %, volle Mitsprache um 85 %, und jeder Monat über der Grenze baut 1 wieder ab. Gewürfelt wird nicht: Schon im ersten Monat meldet das Spiel, dass es gärt, und das Blatt „Volk“ nennt den Monat, in dem die Drohung kommt. Der Streik beginnt 2 Monate nach der Ankündigung und dauert 3 Monate. Steigt die Stimmung vorher auf 34, fällt er aus. Danach ist im Bezirk 6 Monate Ruhe. Streiken die Arbeiter, steht die Industrie, und alles außer den Höfen läuft mit 70 %. Streiken die Bauern, schaffen die Höfe noch 30 %.
 
 ## 17. Parteien und Gesetze
 
@@ -599,7 +599,8 @@ Er beginnt 6 Monate vor der Wahl.
 ### Wahltag
 
 - Die erste Wahl ist im Juli 1952, nach 30 Monaten. Danach wird alle 48 Monate gewählt
-- Jeder Bezirk stimmt nach seiner Zustimmung ab, mit höchstens 1,5 Punkten Abweichung nach oben oder unten. Gewichtet wird nach Einwohnern
+- **Gewürfelt wird nicht.** Jeder Bezirk stimmt genau nach seiner Zustimmung ab, gewichtet nach Einwohnern. Die Umfrage nennt also das Ergebnis, das heute herauskäme
+- **Nur wenn es knapp ist, zählt, wer hingeht.** Knapp heißt: Die Zustimmung im Land liegt weniger als 1 Punkt von 50 % entfernt. Von deinen Gegnern gehen 78 von 100 wählen. Von deinen Anhängern gehen mehr, wenn ihre Gruppe zufrieden ist, und weniger, wenn nicht: 0,6 je Punkt Stimmung über oder unter 50. Hunger und Kälte halten sie zu Hause, bis zu 40 von 100. Mehr als 1 Punkt verschiebt das nie. Umfrage und Beraterin zeigen es vorher an, am Wahlabend steht es als eigene Zeile da
 - **Ab 50 % hast du gewonnen.** 49,8 % sind verloren und werden nie als 50 angezeigt
 - Ein Sieg hebt die Stimmung um 3 Punkte. Der Aufbaubund bekommt 34 Sitze bei 52 %, je Punkt mehr oder weniger 0,9 Sitze, mindestens 12 und höchstens 60
 - Der Wahlabend zählt die Bezirke aus, nennt die Gründe mit Punkten, die Wendepunkte deiner Amtszeit und was am teuersten war
@@ -699,7 +700,8 @@ Du handelst mit einem namenlosen Weltmarkt. Einkaufen kostet 125 % des Weltpreis
 - **Regel je Ware:** kaufen bis zu einer Menge oder verkaufen ab einer Menge, auf Wunsch mit Preisgrenze. Gehandelt wird am Monatsende
 - **Preise:** Sie bewegen sich im Monat um 30 % auf ihr Ziel zu, dazu kommt ein Zufall von 2 %. Wer dauernd viel kauft oder verkauft, verschiebt den Preis gegen sich, höchstens um 25 %. Untergrenze ist die Hälfte, Obergrenze das 2,6-Fache des üblichen Preises
 - **Jahreszeiten:** Kohle kostet von Oktober bis Januar 35 % mehr und von Mai bis Juli 12 % weniger. Getreide ist von August bis Oktober 22 % billiger und von April bis Juni 25 % teurer. Mehl folgt schwächer. Nahrung kostet von März bis Mai 15 % mehr, Holz und Stein von April bis Juli 15 und 12 %, Güter vor Weihnachten 15 %
-- **Weltlagen:** Ab Monat 14 bewegt alle 16 bis 28 Monate eine Nachricht einen Weltpreis für 7 bis 10 Monate, zum Beispiel Öl auf das 1,7-Fache. Zwei Monate vorher stehen Anzeichen in den Meldungen, im Handel und in der Zeitleiste
+- **Weltwirtschaft:** Sie schwankt langsam zwischen Flaute und Hochbetrieb, ein ganzer Umlauf dauert 36 bis 48 Monate. Wann sie wo steht, liegt mit dem Startwert fest, so wie das Wetter. Der Stand steht über den Preisen im Handelsblatt
+- **Weltlagen:** Eine Nachricht bewegt einen Weltpreis für 7 bis 10 Monate, zum Beispiel Öl auf das 1,7-Fache. Jede hat eine Ursache, die man vorher sieht: Hochbetrieb macht Stahl, Öl oder Erz teuer, Flaute macht Güter oder Öl billig, ein trockener Sommer macht Nahrung oder Holz teuer. Die Ursache muss 3 Monate anhalten, die erste Weltlage beginnt frühestens in Monat 14, und nach jeder ist 9 Monate Ruhe. Trifft eine Ursache mehrere Waren, kommt zuerst, was am längsten nicht dran war, sonst die Ware, die du selbst am meisten kaufst (oder, wenn es billig wird, verkaufst). Zwei Monate vorher stehen Anzeichen in den Meldungen, im Handel und in der Zeitleiste
 
 **Nothilfe,** damit niemand feststeckt. Sie hat immer einen Absender:
 

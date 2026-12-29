@@ -321,6 +321,7 @@ body.karte-gross #oberflaeche > :not(.lagekarte, .kopf) { visibility: hidden; }
 body:is(.staat-offen, .welt-offen, .markt-offen) :is(.depeschen, .berater, .lagekarte, .bau, .auskunft, .titelblatt, .offene-fragen) { visibility: hidden; }
 .handel { max-width: 1180px; margin: 0 auto; }
 .handelskopf { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin: 2px 0 7px; } .handelskopf h2 { font-size: 2.1rem; line-height: 1.2; } .handelskopf .taste { flex: none; } .handelskopf p { font-size: 1.3rem; }
+.weltwirtschaft { margin: 0 0 8px; font-size: 1.3rem; }
 .warentafel { width: 100%; border-collapse: collapse; font-size: 1.35rem; font-variant-numeric: tabular-nums; } .weltfenster .warentafel { margin-bottom: 26px; }
 .warentafel thead th { padding: 0 12px 4px 0; text-align: left; color: var(--leise); font: 700 1.2rem/1.2 var(--fernschreiber); }
 .warentafel tbody tr { height: 4rem; }

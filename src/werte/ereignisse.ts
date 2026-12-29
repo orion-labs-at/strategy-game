@@ -582,14 +582,30 @@ export const EREIGNISREGEL = {
 export const ORTSWECHSEL = 0.55;
 
 /** Ereignisse, die den Weltmarkt für alle bewegen */
+/**
+ * Die Weltwirtschaft schwankt langsam zwischen Flaute und Hochbetrieb. Wann, steht wie das Wetter mit dem Startwert fest.
+ * Der Stand läuft von 0 bis 1. Ab `hoch` herrscht Hochbetrieb, bis `tief` Flaute. Ein ganzer Umlauf dauert `von` bis `bis` Monate.
+ */
+export const KONJUNKTUR = { von: 36, bis: 48, hoch: 0.8, tief: 0.2 };
+/** Was den Weltmarkt aus dem Tritt bringt. `text` steht im Handel, solange es anhält. */
+export const WELTLAUNEN = {
+  hochbetrieb: { name: 'Hochbetrieb', text: 'Überall auf der Welt wird gebaut. Stahl, Öl und Erz werden leicht knapp.' },
+  aufschwung: { name: 'Aufschwung', text: 'Im Ausland füllen sich die Auftragsbücher.' },
+  abschwung: { name: 'Abschwung', text: 'Im Ausland wird schon weniger bestellt.' },
+  flaute: { name: 'Flaute', text: 'Im Ausland stehen Fabriken still. Güter und Öl werden leicht billig.' },
+} as const;
+export type Weltlaune = keyof typeof WELTLAUNEN;
+export type Weltursache = 'hochbetrieb' | 'flaute' | 'duerre';
+
+/** Keine Weltlage ohne Ursache. Trifft eine Ursache mehrere Waren, wechseln sie sich ab. Zuerst trifft es die, an der ohnehin schon am meisten gezerrt wird. Der Spielstand merkt sich die Nummer, neue kommen deshalb ans Ende. */
 export const WELTLAGEN = [
-  { ware: 'oel', faktor: 1.7, monate: 9, vorbote: 'Die Reeder melden Ärger auf den Tankerrouten.', text: 'Tanker laufen auf Grund, Raffinerien brennen. Öl wird knapp und teuer.' },
-  { ware: 'nahrung', faktor: 1.6, monate: 8, vorbote: 'Auf drei Kontinenten hat es seit Wochen nicht geregnet.', text: 'Dürre auf drei Kontinenten. Nahrung wird teuer.' },
-  { ware: 'stahl', faktor: 1.5, monate: 10, vorbote: 'Überall werden Fabriken geplant, und jede braucht Stahl.', text: 'Alle bauen gleichzeitig. Die Welt reißt sich um Stahl.' },
-  { ware: 'gueter', faktor: 0.65, monate: 8, vorbote: 'Im Ausland bleiben die Läden auf ihrer Ware sitzen.', text: 'Volle Schaufenster, leere Taschen. Güter verkaufen sich schlecht.' },
-  { ware: 'erz', faktor: 1.5, monate: 8, vorbote: 'In den großen Gruben im Ausland gärt es.', text: 'Streik in den großen Gruben. Erz wird knapp.' },
-  { ware: 'oel', faktor: 0.65, monate: 8, vorbote: 'In der Wüste wird gebohrt, und es riecht nach Öl.', text: 'Neue Felder erschlossen. Öl ist billig wie nie.' },
-  { ware: 'holz', faktor: 1.6, monate: 7, vorbote: 'Im Norden ist der Wald trocken wie Zunder.', text: 'Waldbrände im Norden. Holz wird teuer.' },
-] as const satisfies readonly { ware: Ware; faktor: number; monate: number; /** Steht schon vorher in den Meldungen und im Handel */ vorbote: string; text: string }[];
-/** Monat der ersten Weltlage, Abstand bis zur nächsten, und so viele Monate vorher gibt es Anzeichen */
-export const WELTLAGE_REGEL = { erste: 14, von: 16, bis: 28, vorher: 2 };
+  { ware: 'oel', faktor: 1.7, monate: 9, ursache: 'hochbetrieb', vorbote: 'Alle Fabriken laufen, und jeder Tanker ist unterwegs, auch die rostigen.', text: 'Zu viel Öl auf zu alten Schiffen: Zwei Tanker sind auf Grund gelaufen. Öl wird knapp und teuer.' },
+  { ware: 'nahrung', faktor: 1.6, monate: 8, ursache: 'duerre', vorbote: 'Der Sommer ist zu trocken, und auf drei Kontinenten hat es seit Wochen nicht geregnet.', text: 'Dürre auf drei Kontinenten. Nahrung wird teuer.' },
+  { ware: 'stahl', faktor: 1.5, monate: 10, ursache: 'hochbetrieb', vorbote: 'Überall werden Fabriken geplant, und jede braucht Stahl.', text: 'Alle bauen gleichzeitig. Die Welt reißt sich um Stahl.' },
+  { ware: 'gueter', faktor: 0.65, monate: 8, ursache: 'flaute', vorbote: 'Im Ausland bleiben die Läden auf ihrer Ware sitzen.', text: 'Volle Schaufenster, leere Taschen. Güter verkaufen sich schlecht.' },
+  { ware: 'erz', faktor: 1.5, monate: 8, ursache: 'hochbetrieb', vorbote: 'Die großen Gruben im Ausland verdienen prächtig. Die Bergleute merken davon nichts.', text: 'Streik in den großen Gruben. Erz wird knapp.' },
+  { ware: 'oel', faktor: 0.65, monate: 8, ursache: 'flaute', vorbote: 'Im Ausland stehen die Fabriken still, aber gebohrt wird weiter.', text: 'Die Tanks sind voll, und keiner braucht etwas. Öl ist billig wie nie.' },
+  { ware: 'holz', faktor: 1.6, monate: 7, ursache: 'duerre', vorbote: 'Der Sommer ist zu trocken, und im Norden ist der Wald wie Zunder.', text: 'Waldbrände im Norden. Holz wird teuer.' },
+] as const satisfies readonly { ware: Ware; faktor: number; monate: number; ursache: Weltursache; /** Steht schon vorher in den Meldungen und im Handel */ vorbote: string; text: string }[];
+/** Frühester Monat der ersten Weltlage, Ruhe nach dem Ende einer Weltlage, so lange muss die Ursache schon anhalten, und so viele Monate vorher gibt es Anzeichen */
+export const WELTLAGE_REGEL = { erste: 14, ruhe: 9, anlauf: 3, vorher: 2 };

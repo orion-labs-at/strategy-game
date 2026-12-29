@@ -6,18 +6,33 @@ import { monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { drucke } from './presse';
 import { fasseZusammen, landesgruende, stoss } from './stimmung';
-import type { Ende, Ergebnis, Grund, Partie, Staat } from './typen';
-import { zufall } from './zufall';
+import type { Bezirk, Ende, Ergebnis, Grund, Partie, Staat } from './typen';
 
 const nein = (grund: string): Ergebnis => ({ ok: false, grund });
 
+/* ---------- Wer hingeht ---------- */
+
+/** So ginge die Wahl heute aus. `beteiligung` steht nur bei knappem Stand da: wie viele von 100 Anhängern und Gegnern hingehen und um wie viele Punkte das den Ausgang verschiebt. */
+export interface Wahlaussicht { anteil: number; bezirke: number[]; beteiligung: { anhaenger: number; gegner: number; punkte: number } | null }
+
+/** Kein Würfel: Das Ergebnis ist die Stimmung. Nur wenn sie fast genau an der Hälfte liegt, entscheidet, wer wählen geht. Wer zufrieden ist, geht eher hin, wer hungert oder friert, bleibt eher zu Hause. */
+export function wahlaussicht(s: Staat): Wahlaussicht {
+  const B = WAHL.beteiligung, volk = s.bezirke.reduce((n, b) => n + b.einwohner, 0) || 1, stand = s.bezirke.reduce((n, b) => n + b.einwohner * b.zustimmung, 0) / volk;
+  if (Math.abs(stand - WAHL.noetig) >= WAHL.knapp) return { anteil: stand, bezirke: s.bezirke.map(b => b.zustimmung), beteiligung: null };
+  const eifer = (b: Bezirk, g: Gruppe): number => klemme(B.grund + (b.stimmung[g] - 50) * B.jePunkt - (s.hunger + s.kaelte) * B.not, B.von, B.bis) / 100;
+  const urnen = s.bezirke.map(b => { const dafuer = GRUPPENLISTE.reduce((n, g) => n + b.anteile[g] * b.stimmung[g] / 100 * eifer(b, g), 0); return { dafuer, dagegen: (1 - b.zustimmung / 100) * B.grund / 100 }; });
+  const summe = (was: 'dafuer' | 'dagegen'): number => urnen.reduce((n, u, i) => n + u[was] * s.bezirke[i].einwohner, 0) / volk, dafuer = summe('dafuer'), dagegen = summe('dagegen');
+  const punkte = klemme(dafuer / (dafuer + dagegen) * 100 - stand, -WAHL.knapp, WAHL.knapp);
+  return { anteil: stand + punkte, bezirke: urnen.map(u => u.dafuer / (u.dafuer + u.dagegen) * 100), beteiligung: { anhaenger: dafuer / stand * 1e4, gegner: B.grund, punkte } };
+}
+
 /* ---------- Wahlkampf ---------- */
 
-export interface Umfrage { /** Monate bis zur Wahl */ in: number; anteil: number; noetig: number; bezirke: number[]; /** Nummer des Bezirks, in dem am wenigsten für dich stimmen */ schwach: number; /** Je Gruppe die zwei stärksten Gründe mit ihrer Wirkung in Punkten */ gruende: Record<Gruppe, Grund[]> }
+export interface Umfrage extends Wahlaussicht { /** Monate bis zur Wahl */ in: number; noetig: number; /** Nummer des Bezirks, in dem am wenigsten für dich stimmen */ schwach: number; /** Je Gruppe die zwei stärksten Gründe mit ihrer Wirkung in Punkten */ gruende: Record<Gruppe, Grund[]> }
 /** Umfrage je Bezirk. Es gibt sie nur im Wahlkampf, sonst null. Ohne Wahlen auch keine Umfragen. */
 export function umfrage(p: Partie, staat: number): Umfrage | null {
-  const s = p.staaten[staat], rest = s.politik.wahl - monat(p), bezirke = s.bezirke.map(b => b.zustimmung);
-  return p.frei && s.nr === 0 || rest > WAHL.wahlkampf ? null : { in: Math.max(0, rest), anteil: s.politik.zustimmung, noetig: WAHL.noetig, bezirke, schwach: bezirke.indexOf(Math.min(...bezirke)), gruende: je(GRUPPENLISTE, g => s.politik.gruende[g].slice(0, WAHL.gruende)) };
+  const s = p.staaten[staat], rest = s.politik.wahl - monat(p), heute = wahlaussicht(s);
+  return p.frei && s.nr === 0 || rest > WAHL.wahlkampf ? null : { ...heute, in: Math.max(0, rest), noetig: WAHL.noetig, schwach: heute.bezirke.indexOf(Math.min(...heute.bezirke)), gruende: je(GRUPPENLISTE, g => s.politik.gruende[g].slice(0, WAHL.gruende)) };
 }
 
 /** Warum ein Besuch gerade nicht geht, oder null */
@@ -54,19 +69,18 @@ export const hauptgruende = (p: Partie, s: Staat, wie_viele = 3): Grund[] => lan
 export const ganzeProzent = (n: number): number => n < WAHL.noetig ? Math.min(Math.round(n), WAHL.noetig - 1) : Math.round(n);
 
 /** Wo du für die nächste Wahl stehst. null, solange sie weit weg ist oder keine mehr kommt */
-export interface Wahlstand { in: number; heute: number; noetig: number; /** Punkte bis zur Hälfte, 0 = heute würde es reichen */ fehlt: number; text: string }
+export interface Wahlstand { in: number; heute: number; noetig: number; /** Punkte bis zur Hälfte, 0 = heute würde es reichen */ fehlt: number; /** So knapp, dass zählt, wer wählen geht */ knapp: boolean; text: string }
 export function wahlstand(p: Partie, s: Staat): Wahlstand | null {
-  const rest = s.politik.wahl - monat(p), heute = ganzeProzent(s.politik.zustimmung), fehlt = Math.max(0, WAHL.noetig - heute), mehr = heute - WAHL.noetig;
+  const rest = s.politik.wahl - monat(p), aussicht = wahlaussicht(s), heute = ganzeProzent(aussicht.anteil), fehlt = Math.max(0, WAHL.noetig - heute), mehr = heute - WAHL.noetig;
   if (p.frei || rest > WAHL.rueckstandAb) return null;
-  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, text: fehlt ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : mehr ? `Heute würdest du gewinnen, mit ${mehr === 1 ? 'einem Punkt' : `${mehr} Punkten`} Vorsprung.` : 'Heute würdest du gerade so gewinnen.' };
+  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, knapp: !!aussicht.beteiligung, text: (fehlt ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : mehr ? `Heute würdest du gewinnen, mit ${mehr === 1 ? 'einem Punkt' : `${mehr} Punkten`} Vorsprung.` : 'Heute würdest du gerade so gewinnen.') + (aussicht.beteiligung ? ' So knapp zählt, wer wählen geht.' : '') };
 }
 
 export function waehle(p: Partie, s: Staat): void {
-  const q = s.politik, m = monat(p), volk = s.bezirke.reduce((n, b) => n + b.einwohner, 0) || 1;
-  const bezirke = s.bezirke.map(b => klemme(b.zustimmung + (zufall(p) - 0.5) * 2 * WAHL.streuung, 1, 99)), anteil = s.bezirke.reduce((n, b, i) => n + b.einwohner * bezirke[i], 0) / volk;
+  const q = s.politik, m = monat(p), { anteil, bezirke, beteiligung } = wahlaussicht(s);
   const gewonnen = anteil >= WAHL.noetig, stark = bezirke.indexOf(Math.max(...bezirke)), schwach = bezirke.indexOf(Math.min(...bezirke)), prozent = ganzeProzent(anteil);
   const { grundwert, gruende, unterwegs } = landesgruende(p, s), schlimm = gruende.find(x => x.zahl < 0);
-  q.letzteWahl = { monat: m, anteil, bezirke, gewonnen, rechnung: { grundwert, gruende: gruende.map((x): Grund => [x.text, x.zahl]), unterwegs, tag: anteil - q.zustimmung }, lehre: schlimm ? `Am teuersten war „${schlimm.text}“. ${schlimm.hilft}` : null };
+  q.letzteWahl = { monat: m, anteil, bezirke, gewonnen, rechnung: { grundwert, gruende: gruende.map((x): Grund => [x.text, x.zahl]), unterwegs, tag: beteiligung?.punkte ?? 0 }, lehre: schlimm ? `Am teuersten war „${schlimm.text}“. ${schlimm.hilft}` : null };
   q.wahl = m + WAHL.alle;
   // Sitze: Der Aufbaubund folgt der Zustimmung, der Rest verteilt sich nach Größe und Unmut der Wähler.
   const S = WAHL.sitze, eigen = Math.round(klemme(S.grund + (anteil - S.beiAnteil) * S.jePunkt, S.von, S.bis)), andere = PARTEILISTE.filter(x => x !== 'volksbund');

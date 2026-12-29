@@ -1,5 +1,4 @@
 import { BEZIEHUNG, GRUNDPREIS, MARKT, VERTRAG, WELTMARKT } from '../werte/handel';
-import { WELTLAGEN, WELTLAGE_REGEL } from '../werte/ereignisse';
 import { WAREN, WARENLISTE, type Ware } from '../werte/waren';
 import { OFFEN } from '../werte/welt';
 import { bilanz } from './bilanz';
@@ -9,7 +8,7 @@ import { melde } from './meldungen';
 import { regionenVon } from './regionen';
 import { neben, routen } from './routen';
 import type { Ergebnis, Handelsregel, Markt, Partie, Staat, Vertrag } from './typen';
-import { zufall } from './zufall';
+import { weltlageFuer } from './weltlage';
 
 const N = OFFEN.length;
 /** Staaten der Weltkarte. Tests stellen manchmal noch einen weiteren auf die Heimatkarte. */
@@ -211,27 +210,5 @@ function haendler(p: Partie, ware: Ware, staaten: Staat[], bietet: number[], suc
     }
   });
   return { kauft, verkauft };
-}
-
-/** Die Weltlage, die den Preis dieser Ware gerade bewegt, oder null. Eine nur angekündigte zählt noch nicht. */
-export function weltlageFuer(p: Partie, w: Ware): (typeof WELTLAGEN)[number] | null {
-  const l = p.weltlage;
-  return l && monat(p) >= l.ab && WELTLAGEN[l.nr].ware === w ? WELTLAGEN[l.nr] : null;
-}
-
-/** Alle paar Jahre gerät der Weltmarkt durcheinander. Anzeichen gibt es vorher, damit man sich eindecken kann. */
-export function weltlageMonat(p: Partie): void {
-  const m = monat(p), sage = (text: string, art: 'warnung' | 'info') => { for (const s of weltstaaten(p)) melde(p, s.nr, `Weltmarkt: ${text}`, art); };
-  if (p.weltlage && m >= p.weltlage.bis) p.weltlage = null;
-  if (p.weltlage) {
-    const w = WELTLAGEN[p.weltlage.nr];
-    if (m === p.weltlage.ab) sage(w.text, w.faktor > 1 ? 'warnung' : 'info');
-    return;
-  }
-  if (m < p.weltlageAb - WELTLAGE_REGEL.vorher) return;
-  const nr = Math.floor(zufall(p) * WELTLAGEN.length), w = WELTLAGEN[nr], ab = p.weltlageAb;
-  p.weltlage = { nr, ab, bis: ab + w.monate };
-  p.weltlageAb = ab + w.monate + WELTLAGE_REGEL.von + Math.floor(zufall(p) * (WELTLAGE_REGEL.bis - WELTLAGE_REGEL.von));
-  sage(`${w.vorbote} In ${WELTLAGE_REGEL.vorher} Monaten könnte ${WAREN[w.ware].name} ${w.faktor > 1 ? 'teurer' : 'billiger'} werden.`, 'info');
 }
 

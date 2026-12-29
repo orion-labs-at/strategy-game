@@ -31,11 +31,17 @@ export class Handelsblatt {
       el('div', { class: 'handelskopf' },
         el('div', {}, el('h2', {}, partner ? 'Freier Handel' : 'Handel mit dem Weltmarkt'), el('p', { class: 'leise' }, partner ? 'Sag einmal, was du abgibst und was du brauchst. Danach handeln deine Kaufleute jeden Monat von selbst.' : 'Sag einmal, was du abgibst und was du brauchst. Deine Kaufleute handeln dann jeden Monat. Einkaufen ist teurer als selbst herstellen.')),
         el('button', { class: `taste${anders ? ' haupt' : ''}`, 'data-merk': 'alle', disabled: !anders, title: 'Stellt alle Regeln passend zu deiner Lage ein', onclick: () => { this.fenster.tue({ art: 'handelsrat' }); } }, anders ? 'Alles einstellen lassen' : 'Eingestellt wie empfohlen')),
+      this.weltwirtschaft(h),
       el('table', { class: 'warentafel' },
         el('thead', {}, el('tr', {}, ...['Ware', 'Preis', 'Lager', 'Monat', 'Deine Regel', 'Zuletzt und Rat'].map(t => el('th', { scope: 'col' }, t)))),
         el('tbody', {}, ...h.waren.map(w => this.zeile(w)))),
       this.fenster.fehler && el('p', { class: 'nein', role: 'alert' }, this.fenster.fehler),
       ...(partner ? this.vertraege(h, partner) : []));
+  }
+
+  /** Was auf dem Weltmarkt los ist, bevor sich ein Preis bewegt */
+  private weltwirtschaft({ konjunktur: k, weltlage: l }: ReturnType<Leitstand['spiel']['handel']>): HTMLElement {
+    return el('p', { class: 'weltwirtschaft' }, el('b', {}, `Weltwirtschaft: ${k.name}`), k.seit > 1 ? ` seit ${k.seit} Monaten. ` : ' seit diesem Monat. ', l?.text ?? k.vorbote ?? k.text);
   }
 
   private vertraege(h: ReturnType<Leitstand['spiel']['handel']>, partner: () => void): HTMLElement[] {
