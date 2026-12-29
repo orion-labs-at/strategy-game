@@ -936,10 +936,10 @@ Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und d
 | V1.15 | Lebendige Karte | Tag und Nacht ruhig wechseln und abschaltbar sind, Lastwagen und Züge mit der Wirtschaft mehr oder weniger werden, jedes Wohnhaus einen Bürger mit passender Meinung zeigt, derselbe Spielstand immer denselben Menschen ergibt und nichts davon den Spielstand ändert | ✓ gebaut |
 | V1.16 | Keine Würfel bei Wahl, Weltmarkt und Streik | das Wahlergebnis genau der Stimmung folgt und nur bei weniger als 1 Punkt Abstand zu 50 % die Wahlbeteiligung entscheidet, jede Krise am Weltmarkt eine sichtbare Ursache hat (Weltkonjunktur oder trockener Sommer) und ein Streik aus angestautem Ärger kommt, den man vorher wachsen sieht | ✓ gebaut |
 | V1.17 | Grafikstufen | man zwischen Automatisch, Einfach, Mittel und Schön wählen kann, das Spiel auch auf schwächeren Rechnern flüssig läuft und die Stufe nichts am Spielstand ändert | ✓ gebaut |
-| V1.18 | Schnapsideen | man im Büro zehn lustige oder verrückte Erlasse selbst auslösen kann, höchstens einer läuft, Kosten und Folgen vorher dastehen, jeder nach einigen Monaten ein Nachspiel hat und keine Reihenfolge die Wahl leichter macht | in Arbeit |
+| V1.18 | Schnapsideen | man im Büro zehn lustige oder verrückte Erlasse selbst auslösen kann, höchstens einer läuft, Kosten und Folgen vorher dastehen, jeder nach einigen Monaten ein Nachspiel hat und keine Reihenfolge die Wahl leichter macht | ✓ gebaut |
 | V1.19 | Alt oder neu aufbauen | jede Stadt ohne Trümmer einmal fragt, ob sie ihr altes Gesicht oder breite Straßen und moderne Häuser bekommt, beides sich lohnt und das Stadtbild danach für immer so bleibt | in Arbeit |
 | V1.20 | Satire | je Wahlperiode zwei verfeindete Vereine auftreten, die aus der echten Lage wachsen und mehrere Antworten mit Folgen zulassen, dazu Anzeigen, Radio und Ämter kommen, und bei Hunger, Kälte und ernsten Akten jeder Witz schweigt | in Arbeit |
-| V1.21 | Easter Eggs und Kuriositäten | 14 Fundstücke versteckt sind, das Album sagt, was daran wahr ist, und kein Fund den Spielstand ändert | in Arbeit |
+| V1.21 | Easter Eggs und Kuriositäten | 14 Fundstücke versteckt sind, das Album sagt, was daran wahr ist, und kein Fund den Spielstand ändert | ✓ gebaut |
 
 ### Gleich nach V1
 
