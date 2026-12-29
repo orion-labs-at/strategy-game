@@ -36,7 +36,7 @@ export class Presse implements Seite {
         h('header', {}, h('strong', {}, BLAETTER[t.blatt].name), h('p', {}, h('i', {}, datum(a.monat)), h('i', {}, BLAETTER[t.blatt].art))),
         h('h3', {}, t.text), t.blatt !== 'flugblatt' && t.blatt !== werbung?.blatt && n < 4 && druckbild(a.art), h('div', { class: 'bu-satzspiegel', 'aria-hidden': 'true' }),
         // Die Anzeige bezahlt den Platz, an dem sonst das Bild steht.
-        t.blatt === werbung?.blatt && h('aside', { class: `bu-anzeige r-${werbung.rubrik}`, 'aria-label': 'Anzeige' }, h('b', {}, werbung.kopf), h('p', {}, werbung.text))))));
+        t.blatt === werbung?.blatt && h('aside', { class: `bu-anzeige r-${werbung.rubrik}`, 'aria-label': 'Anzeige' }, h('b', {}, werbung.kopf), h('p', {}, werbung.text), werbung.rubrik === 'firma' && h('small', {}, 'Anzeige'))))));
   }
 
   /** Im Wahlkampf kleben alle vier Parteien ihre Plakate an die Wand. */
@@ -53,7 +53,7 @@ export class Presse implements Seite {
     return h('section', { class: 'bu-brief', 'aria-label': 'Leserbrief', 'data-merk': brief.schluessel },
       klammer(), passbild(wer.name, wer.beruf),
       h('header', {}, h('h2', {}, brief.titel), h('p', {}, `${wer.name}, ${wer.beruf}, ${wer.ort}`),
-        v && h('p', { class: 'bu-fuer' }, 'Schreibt für: ', h('strong', {}, v.name), `, zurzeit ${v.groesse}.`, v.spruch && ` ${v.spruch}`)),
+        v && h('p', { class: 'bu-fuer' }, 'Schreibt für: ', h('strong', {}, v.name), `, zurzeit genug Leute für ${v.groesse}.`, v.spruch && ` ${v.spruch}`)),
       h('p', { class: 'bu-hand' }, brief.text),
       h('div', { class: 'bu-antworten' }, ...brief.antworten.map((x, i) => h('button', { 'data-merk': `a${i}`, disabled: !!x.grund, onclick: () => b.tue(x.aktion, `Antwort ist in der Post: ${x.name}.`) }, h('strong', {}, x.name), h('span', {}, x.text), folgenzeile(x.folgen), x.verein && h('em', {}, x.verein), x.grund && h('span', { class: 'achtung' }, x.grund)))),
       v && h('p', { class: 'bu-danach' }, v.danach),

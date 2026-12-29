@@ -17,6 +17,7 @@ import { BRIEFLISTE, briefwerte } from '../src/werte/leserbriefe';
 import { GRUPPENLISTE, WAHL } from '../src/werte/politik';
 import type { Vereinsart } from '../src/werte/scherz';
 import { GROESSEN, REGISTER, SCHRUMPFT, VEREINE, VEREINSLISTE, VEREINSPAARE, VEREINSREGEL as R, WAECHST, WORTFUEHRER } from '../src/werte/vereine';
+import { setzeStimmung } from './hilfen';
 
 const MONAT = 96, AKTEN = EREIGNISLISTE.filter(e => ereigniswerte(e).verein), BRIEFE = BRIEFLISTE.filter(b => briefwerte(b).verein);
 const land = (w: number): Partie => neuePartie(w, profilVon('westdeutschland'), 'land');
@@ -176,7 +177,8 @@ describe('Brief, Höhepunkt und Bündnis', () => {
     const b = leserbrief(p)!;
     expect(b.absender).toMatchObject({ name: WORTFUEHRER.kreisdenker.name }); expect(b.absender.ort).toContain(WORTFUEHRER.kreisdenker.stadt);
     expect(b.verein).toMatchObject({ name: 'Die Kreisdenker', groesse: 'eine Halle' });
-    expect(b.verein!.danach).toContain(ereigniswerte('wanderung').titel);
+    expect(b.verein!.danach).toMatch(/^Füllt der Verein erst einen ganzen Marktplatz/); expect(b.verein!.danach).toContain(ereigniswerte('wanderung').titel);
+    s.vereine[0].stand = R.gross; expect(leserbrief(p)!.verein).toMatchObject({ groesse: 'einen Marktplatz' }); expect(leserbrief(p)!.verein!.danach).toMatch(/^Bleibt der Verein so groß/); s.vereine[0].stand = 45;
     expect(b.antworten.map(a => a.verein)).toEqual(expect.arrayContaining(['Der Verein wächst', 'Der Verein schrumpft']));
     s.vereine.push(verein('geradelinie', 30)); expect(leserbrief(p)!.verein!.danach).toContain(ereigniswerte('spirale').titel);
     expect(p.meldungen.at(-1)!.text).toMatch(/^Die Kreisdenker schreiben dir\./);
@@ -201,6 +203,17 @@ describe('Brief, Höhepunkt und Bündnis', () => {
     expect(hatVerein(s, 'kreisdenker')).toBe(true); expect(hatVerein(s, 'geradelinie')).toBe(false);
     const r = vereinsregister(p)!;
     expect(r.zeilen[0].text).toContain(ereigniswerte('wanderung').titel.replace(/[„“]/g, '')); expect(r.zeilen[1].text).toBe(REGISTER.schlaeft);
+  });
+
+  it('Über jede Akte schreibt jedes der drei Blätter seinen eigenen Satz, der Rundfunk bleibt trocken', () => {
+    const saetze = AKTEN.flatMap(e => Object.values(ereigniswerte(e).presse ?? {}));
+    expect(saetze).toHaveLength(3 * AKTEN.length); expect(new Set(saetze).size).toBe(saetze.length); for (const t of saetze) { expect(t.length, t).toBeLessThanOrEqual(95); expect(t).not.toMatch(/[{}]/); }
+    for (const art of AKTEN) for (const antwort of ereigniswerte(art).wahlen.keys()) {
+      p = land(3); [s] = p.staaten; stelle(20); s.geld = 500; s.ereignis = { art, bis: 99, bezirk: 1, ort: 'Essen', weil: [] };
+      expect(fuehreAus(p, 0, { art: 'entscheide', wahl: antwort }), art).toEqual({ ok: true });
+      const a = s.politik.zeitung.at(-1)!, { presse, wahlen } = ereigniswerte(art), von = (b: string) => a.texte.find(t => t.blatt === b)!.text;
+      expect(a.anlass).toBe(wahlen[antwort].schlagzeile); expect({ schicht: von('schicht'), feld: von('feld'), boerse: von('boerse') }).toEqual(presse); expect(von('rundfunk')).toBeTruthy();
+    }
   });
 
   it('Zwei Marktplätze machen ein Bündnis im ganzen Land', () => {
@@ -291,6 +304,12 @@ describe('Vereinsregister', () => {
     const grund = zulauf('kreisdenker', l).grund; expect(grund.length).toBeGreaterThan(0); for (const g of grund) expect(r.zeilen[0].text).toContain(LAGEWERTE[g]);
     expect(r.zeilen[1].text).toContain('Wut auf die Kreisdenker');
     s.hunger = 0.4; const not = vereinsregister(p)!; expect(not.zeilen).toHaveLength(2); expect(not.regierung).toBeNull(); expect(not.zeilen.every(z => z.zusatz === null)).toBe(true);
+  });
+
+  it('sagt nicht, die Leute seien weg, solange er noch wächst', () => {
+    stelle(15); setzeStimmung(p, 40); s.politik.zustimmung = 40; const art = VEREINSLISTE.find(v => !zulauf(v, lagewerte(p, s)).grund.length)!;
+    const text = (stand: number): string => { s.vereine = [verein(art, stand, { vormonat: 40 })]; return vereinsregister(p)!.zeilen[0].text; };
+    expect(text(45)).toBe(REGISTER.ohneAnlassNoch); expect(text(35)).toBe(REGISTER.ohneAnlass);
   });
 
   it('gibt es im Testlauf Europa nicht', () => { const e = neuePartie(1, profilVon('westdeutschland')); expect(vereinsregister(e)).toBeNull(); e.takt = 10 * MONAT; vereinMonat(e, e.staaten[0]); gruendungsMonat(e, e.staaten[0]); expect(e.staaten[0].vereine).toBeUndefined(); });

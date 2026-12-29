@@ -122,5 +122,7 @@ export const REGISTER = {
   /** Steht immer zuletzt */
   regierung: { name: 'Die Regierung.', text: '14 Mitglieder, nach eigener Zählung das ganze Land.' },
   ohneAnlass: 'Der Anlass ist weg, die Leute auch.',
+  /** Solange er trotzdem noch wächst */
+  ohneAnlassNoch: 'Einen richtigen Anlass gibt es nicht mehr. Das hat sich noch nicht herumgesprochen.',
   schlaeft: 'Eingeschlafen. Ein Antrag auf Wecken liegt nicht vor.',
 };
