@@ -59,6 +59,8 @@ export class Entscheidungskarte {
   private nimmZurueck(e: Entscheidung): void { this.spaeter.delete(e.schluessel); this.spaeter.delete(`${e.schluessel}!`); }
 
   get offen(): boolean { return !this.kasten.hidden; }
+  /** Eine Innenstadt eilt nie. Wer sie weglegt, wird nicht weiter an sie erinnert. Sie bleibt auf dem Schreibtisch und an ihrem Rathaus. */
+  readonly meldetSich = (e: Entscheidung): boolean => e.art !== 'innenstadt' || !this.spaeter.has(e.schluessel);
   private rolle(): void { zeigeRest(this.kasten.querySelector('.akte-mitte')); }
 
   /** Neue oder geladene Partie: Dieselben Schlüssel stehen dort für andere Fragen. */
@@ -93,7 +95,7 @@ export class Entscheidungskarte {
     const jetzt = performance.now();
     if (this.gestempelt) { if (jetzt < this.gestempelt.bis) return; this.gestempelt = null; this.stand = ''; }
     if (this.gedrueckt()) return;
-    const { leitstand } = this, { lage, verdeckt, bauTyp, auswahl, menue, ende, stimmung, warum } = leitstand, alle = leitstand.offeneFragen(), war = this.zeigt?.schluessel;
+    const { leitstand } = this, { lage, verdeckt, bauTyp, auswahl, menue, ende, stimmung, warum } = leitstand, alle = leitstand.offeneFragen(), laut = alle.filter(this.meldetSich), war = this.zeigt?.schluessel;
     // Gezielt aufschlagen lässt sich auch, was nicht bei den offenen Fragen steht, etwa die zweite Stadt ohne Trümmer.
     const gewaehlt = this.gewaehlt && !lage.ende && !bauTyp && !warum.wert ? leitstand.spiel.entscheidungen().find(e => e.schluessel === this.gewaehlt) : undefined;
     if (!gewaehlt) this.gewaehlt = null;
@@ -103,7 +105,7 @@ export class Entscheidungskarte {
     const vonSelbst = stoert ? null : alle.find(e => e.in !== null && (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (ruhig || e.schluessel === war)) ?? null;
     const { schautZu } = leitstand, e = schautZu ? null : gewaehlt ?? vonSelbst, eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
-    const stand = JSON.stringify([e, alle.length, alle[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis]);
+    const stand = JSON.stringify([e, laut.length, laut[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.zeigt = e;
@@ -111,10 +113,10 @@ export class Entscheidungskarte {
     this.kasten.hidden = !e;
     this.grund.hidden = !e || !verdeckt;
     // Im Büro liegen die offenen Fragen als Depeschen auf dem Tisch.
-    this.marke.hidden = !!e || !alle.length || leitstand.staat.offen || schautZu;
+    this.marke.hidden = !!e || !laut.length || leitstand.staat.offen || schautZu;
     this.marke.classList.toggle('eilig', eilig);
-    this.marke.textContent = alle.length === 1 ? `Offen: ${alle[0].titel}` : `${alle.length} offene Fragen`;
-    if (e) this.zeichne(e, alle.filter(x => x.schluessel !== e.schluessel).length);
+    this.marke.textContent = laut.length === 1 ? `Offen: ${laut[0].titel}` : `${laut.length} offene Fragen`;
+    if (e) this.zeichne(e, laut.filter(x => x.schluessel !== e.schluessel).length);
     else if (hatteFokus) this.gibFokusZurueck();
   }
 

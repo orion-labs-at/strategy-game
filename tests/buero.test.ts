@@ -7,7 +7,7 @@ import { freierEigener, hebeAuf, platzzustand, PLAETZE, rettung, speichere, type
 import { akteZu } from '../src/oberflaeche/zeitleiste';
 import { draengendster } from '../src/oberflaeche/buero/drang';
 import { vorschau } from '../src/oberflaeche/buero/folgen';
-import { auffaellig } from '../src/oberflaeche/buero/schreibtisch';
+import { auffaellig, unterlage } from '../src/oberflaeche/buero/schreibtisch';
 import { Tendenz, type Bezirksstand } from '../src/oberflaeche/buero/tendenz';
 import { neuesSpiel, type Entscheidung, type GebaeudeTyp, type Termin } from '../src/schnittstelle';
 import { BERUFE } from '../src/werte/buerger';
@@ -63,6 +63,19 @@ describe('Schreibtisch', () => {
     const z = (name: string, damals: number, heute: number): { name: string; damals: number; heute: number; besser: null } => ({ name, damals, heute, besser: null });
     const liste = auffaellig([z('Trümmerfelder', 47, 47), z('Einwohner', 506, 510), z('Kohle im Lager', 60, 5), z('Güter im Lager', 12, 40), z('Zustimmung', 51, 51)], 4);
     expect(liste.map(x => x.name)).toEqual(['Trümmerfelder', 'Kohle im Lager', 'Güter im Lager', 'Zustimmung']);
+  });
+
+  it('eine Innenstadt nimmt weder dem Leserbrief noch dem Kalender den Platz', () => {
+    const e = (art: Entscheidung['art']): Entscheidung => ({ art, schluessel: art }) as Entscheidung, sieht = (brief: boolean, ...art: Entscheidung['art'][]) => { const u = unterlage(art.map(e), brief); return [u.zeigt.map(x => x.art).join(), u.termine]; };
+    expect(sieht(false)).toEqual(['', 3]);
+    expect(sieht(true)).toEqual(['', 3]);
+    expect(sieht(false, 'innenstadt')).toEqual(['innenstadt', 2]);
+    expect(sieht(true, 'innenstadt')).toEqual(['innenstadt', 1]);
+    expect(sieht(true, 'ziel', 'innenstadt')).toEqual(['ziel,innenstadt', 0]);
+    expect(sieht(false, 'ereignis', 'ziel', 'innenstadt')).toEqual(['ereignis,ziel,innenstadt', 0]);
+    expect(sieht(true, 'ereignis', 'ziel', 'innenstadt')).toEqual(['ereignis,ziel', 0]);
+    // Wie bisher: Drei Akten mit Frist gehen dem Brief vor.
+    expect(sieht(true, 'ereignis', 'angebot', 'ziel', 'innenstadt')).toEqual(['ereignis,angebot,ziel', 0]);
   });
 
   it('nennt zuerst den Streik, dann den drohenden Streik, dann wo es gärt, dann das Problem mit der schlechtesten Stimmung', () => {

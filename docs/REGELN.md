@@ -373,6 +373,8 @@ Liegt in einer Stadt kein Trümmerfeld mehr, entscheidest du einmal, wie ihre In
 - Räumen bringt 7 Stein je Feld. Nach der Tabelle oben reicht das in jeder Stadt für das alte Stadtbild. Wie viele Felder wirklich zu Bonn und wie viele zu Köln zählen, hängt vom Startwert ab, denn sie zählen zur näheren Stadt. Köln kann sogar ohne Trümmer beginnen. Dann steht die Frage dort von Anfang an offen
 - Im Monat der Fertigstellung kommt Aufbaustimmung dazu, wie bei neuen Häusern: 1, 2 oder 3 je nach Größe, bei beiden Antworten gleich viel
 - Die Frage steht in der Kopfleiste, auf dem Schreibtisch und im Fenster des Rathauses. In der Kopfleiste steht immer nur eine Stadt, im Rathaus erreichst du jede. Von selbst geht nichts auf
+- Wer die Akte weglegt, wird oben nicht weiter an diese Stadt erinnert. Auf dem Schreibtisch bleibt sie liegen, nimmt dort aber weder dem Leserbrief noch der Vorschau auf die nächsten Termine den Platz
+- Der neue Wohnraum zählt beim Versprechen „Neue Wohnungen, Wort drauf“ und beim Ziel „Ein Schlüssel für jeden“ mit, sobald die Innenstadt fertig ist, auch noch im Monat der Abrechnung
 - Die Akte sagt, wie viele Menschen im Bezirk eine Wohnung suchen und was bis zur Wahl nicht mehr fertig wird
 - Alle zehn Städte alt kosten 200 Stein und bringen im Land 1,5 Punkte. Alle zehn neu kosten 400 Geld, bringen 0,4 Punkte und Wohnraum für 160 Menschen
 
@@ -770,7 +772,7 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
 - Hast du etwas versprochen und noch nicht gehalten, erinnert sie daran, ab 3 Monaten vor der Abrechnung dringend. Zum Wortbruch rät sie nie
-- Ob eine Stadt alt oder neu aufgebaut wird, sagt sie nicht. Wohnraum einer Innenstadt im Bau rechnet sie aber mit
+- Ob eine Stadt alt oder neu aufgebaut wird, sagt sie nicht. Wohnraum einer Innenstadt im Bau rechnet sie aber mit und sagt es dazu. Wird damit das Versprechen vom Wohnungsbau rechtzeitig wahr, drängt sie nicht mehr
 - Gehen Nahrung oder Kohle aus, kommt alles, was dagegen hilft, vor den Rest
 - „Zeig es mir“ führt zur Stelle, „So machen“ führt den Rat aus. In den Einstellungen lässt sie sich abschalten
 
