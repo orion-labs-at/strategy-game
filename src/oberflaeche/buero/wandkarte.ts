@@ -2,7 +2,7 @@ import { ton } from '../../ansicht/farben';
 import { gebieteVon, innere, schriftplaetze } from '../../ansicht/grenzen';
 import type { Punkt } from '../../ansicht/kamera';
 import { laune, LAUNEN, launenfarbe } from '../../ansicht/stimmungsbild';
-import { ganzeProzent } from '../../schnittstelle';
+import { ganzeProzent, type Gegenstation } from '../../schnittstelle';
 import type { Leitstand } from '../leitstand';
 import { h, svg } from './baustein';
 
@@ -43,6 +43,15 @@ export function wandkarte(leitstand: Leitstand, gewaehlt: number, waehle: (bezir
     ...bezirke.map((_, nr) => svg('path', { class: `bu-rand${nr === gewaehlt ? ' an' : ''}`, d: u.bezirke[nr], fill: 'none' })),
     ...u.staedte.map(s => svg('circle', { cx: s.x, cy: s.y, r: s.sitz ? 0.75 : 0.45, fill: s.sitz ? '#8f1f16' : '#3b2f1d', 'pointer-events': 'none' })),
     ...bezirke.map((b, nr) => u.orte[nr] && svg('text', { x: u.orte[nr].x.toFixed(1), y: (u.orte[nr].y + 1.2).toFixed(1), 'text-anchor': 'middle', 'pointer-events': 'none' }, String(ganzeProzent(b.zustimmung)))));
+}
+
+/** Kleine Karte der Reise. An jeder Station steht das Kürzel, gestrichelt, wo noch niemand war. Die Liste daneben sagt dasselbe in Worten. */
+export function reisekarte(leitstand: Leitstand, reise: readonly Gegenstation[], kurz: string): SVGElement {
+  const u = umriss(leitstand), halt = reise.filter(r => u.orte[r.bezirk]).map(r => ({ ...r, ...u.orte[r.bezirk] }));
+  return svg('svg', { class: 'bu-karte bu-reisekarte', viewBox: u.kasten.map(v => v.toFixed(1)).join(' '), 'aria-hidden': 'true' },
+    ...u.bezirke.map((d, nr) => svg('path', { class: `bu-rand${reise.some(r => r.bezirk === nr) ? ' an' : ''}`, d, 'fill-rule': 'evenodd' })),
+    svg('path', { class: 'weg', d: zug(halt), 'data-merk': 'weg' }),
+    ...halt.map(r => svg('g', { class: r.wie, 'data-merk': `s-${r.bezirk}` }, svg('title', {}, `${r.ort}, ${r.datum}`), svg('circle', { cx: r.x.toFixed(1), cy: r.y.toFixed(1), r: 4.2 }), svg('text', { x: r.x.toFixed(1), y: (r.y + 1.4).toFixed(1), 'text-anchor': 'middle' }, kurz))));
 }
 
 /** Farbfeld mit Muster und Wort dazu, passend zur Karte */

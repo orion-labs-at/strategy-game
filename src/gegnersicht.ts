@@ -4,7 +4,7 @@
  */
 import { geltende, satireplatz, umzug, VOR_DER_STADT } from './kuriosesicht';
 import {
-  antragProblem, besuchProblem, besuchswirkung, darfScherzen, datum, gebaeudeVon, gegenlauf, gegnerkosten, haltungen, istSorge, istStation, missstaende, missstand, monat, noetig, redengrund, spalte, stadtlagen,
+  antragProblem, besuchProblem, besuchswirkung, darfScherzen, datum, gebaeudeVon, gegenlauf, gegnerkosten, haltungen, istSorge, istStation, missstaende, missstand, monat, noetig, redengrund, spalte, stadtlagen, stichwort,
   vorratMonate, vorwurfsgrund, zeile, zeugensatz, type Partie, type Staat, type Station, type Vorwurf,
 } from './logik';
 import { figurwerte, type Figur } from './werte/figuren';
@@ -20,6 +20,8 @@ import { vorschlaege, zielVon, type Beraterziel } from './weltsicht';
 
 export interface Vorwurfsansicht {
   art: Vorwurfsart;
+  /** Worum es geht, in ein, zwei Worten, wie in jeder Rechnung */
+  stichwort: string;
   /** Was die Figur sagt. Beim Zeugen steht in `nachsatz`, woran er sich erinnert. */
   text: string; nachsatz: string | null;
   /** Was hilft. Leer, sobald er erledigt ist */
@@ -44,7 +46,7 @@ export interface Redetermin {
 }
 export interface Gegenstation { bezirk: number; ort: string; datum: string; wie: 'voll' | 'leer' | 'beantwortet' | 'kommt'; /** Ein Besuch in diesem Monat macht die Rede wirkungslos. */ offen: boolean; /** Leer, solange nicht geredet wurde */ rede: string }
 export interface Gegenkandidat {
-  partei: Oppositionspartei; ganz: string; kurz: string; von: string; steckbrief: string; spruch: string; farbe: string;
+  partei: Oppositionspartei; ganz: string; kurz: string; von: string; /** „er“ oder „sie“ */ er: string; steckbrief: string; spruch: string; farbe: string;
   laune: 'zuversichtlich' | 'geknickt';
   /** Was Vorwürfe und Reden heute im ganzen Land kosten, auf Zehntel und nie negativ. `reden` ist der Teil der Reden. */
   punkte: number; reden: number;
@@ -65,6 +67,13 @@ export interface Gegenkandidat {
 export interface Kundgebung { partei: Oppositionspartei; feld: number; bezirk: number; leer: boolean; schild: boolean }
 
 const zehntel = (n: number): number => Math.max(0, Math.round(n * 10) / 10);
+/** Rundet die Teile so auf Zehntel, dass sie zusammen genau die gerundete Summe ergeben. Sonst stünde da: 0,2 und 0,2 macht 0,3. */
+function aufgeteilt(werte: readonly number[], summe: number): number[] {
+  const teile = werte.map(n => Math.floor(Math.max(0, n) * 10 + 1e-9)), rest = (i: number): number => werte[i] * 10 - teile[i];
+  let fehlt = Math.round(zehntel(summe) * 10) - teile.reduce((n, x) => n + x, 0);
+  for (const i of teile.map((_, i) => i).sort((a, b) => rest(b) - rest(a))) if (fehlt-- > 0) teile[i]++;
+  return teile.map(n => n / 10);
+}
 const vorratText = (n: number): string => n < 1 ? 'weniger als einen Monat' : n < 2 ? 'einen Monat' : `${Math.floor(n)} Monate`;
 const schlimmster = (werte: readonly number[]): number => werte.reduce((a, n, i) => n > werte[a] ? i : a, 0);
 
@@ -84,7 +93,7 @@ function zielFuer(p: Partie, s: Staat, { art, was }: Vorwurf): Beraterziel | nul
   }
 }
 
-function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ernst: boolean): Vorwurfsansicht {
+function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ernst: boolean, punkte: number): Vorwurfsansicht {
   const { art, was, war, damals } = v, offen = v.weg === undefined, { er } = gegnerfigur(partei), texte = VORWURFTEXTE[art], ziel = Math.floor(damals * R.geloest + 1e-9), zeuge = art === 'zeuge' ? figurwerte(was as Figur) : null;
   const werte = {
     er, ziel, monat: datum(war), frist: datum(s.politik.wahl - 1), anfang: p.anfang.truemmer, kasse: Math.floor(s.geld), zeuge: zeuge?.name, im: zeuge ? imBezirk(zeuge.bezirk) : '',
@@ -93,8 +102,8 @@ function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ern
     titel: art === 'wort' ? VERSPRECHEN[was as Versprechen].titel : art === 'schnaps' ? schnapswerte(was as Schnapsidee).titel : '',
   };
   return {
-    art, text: fuelle(ernst ? texte.nuechtern : texte[partei], werte), nachsatz: zeuge && !ernst ? zeugensatz(s, v) : null, loesung: offen ? fuelle(texte.loesung, werte) : '',
-    balken: offen && istSorge(art) ? { jetzt: missstand(p, s, art), damals, ziel } : null, punkte: zehntel(gegnerkosten(s, vorwurfsgrund(s.gegner!, v))), stempel: offen ? null : T.stempel, ziel: offen ? zielFuer(p, s, v) : null,
+    art, stichwort: stichwort(v), text: fuelle(ernst ? texte.nuechtern : texte[partei], werte), nachsatz: zeuge && !ernst ? zeugensatz(s, v) : null, loesung: offen ? fuelle(texte.loesung, werte) : '',
+    balken: offen && istSorge(art) ? { jetzt: missstand(p, s, art), damals, ziel } : null, punkte, stempel: offen ? null : T.stempel, ziel: offen ? zielFuer(p, s, v) : null,
   };
 }
 
@@ -120,15 +129,16 @@ function termin(p: Partie, s: Staat, r: Station): Redetermin {
 export function gegner(p: Partie, nuechtern: boolean): Gegenkandidat | null {
   const s = p.staaten[SPIELER], g = gegenlauf(s), m = monat(p);
   if (!g) return null;
-  const { partei, vorwuerfe, reise } = g, { ganz, kurz, von, steckbrief, antritt } = gegnerfigur(partei), ernst = nuechtern || !darfScherzen(p, s), beginn = g.wahl - R.reden[0], schonzeit = m < beginn;
+  const { partei, vorwuerfe, reise } = g, { ganz, kurz, von, er, steckbrief, antritt } = gegnerfigur(partei), ernst = nuechtern || !darfScherzen(p, s), beginn = g.wahl - R.reden[0], schonzeit = m < beginn;
   const offen = vorwuerfe.filter(v => v.weg === undefined), wirksam = offen.filter(v => v.art !== 'kurios').length, kosten = gegnerkosten(s);
+  const zettel = [...offen, ...vorwuerfe.filter(v => v.weg !== undefined)], [reden, ...je] = aufgeteilt([redengrund(g), ...zettel.map(v => vorwurfsgrund(g, v))].map(x => gegnerkosten(s, x)), kosten);
   const kommt = reise.find(r => r.monat > m) ?? reise.find(r => r.monat === m && istStation(s, r.bezirk, m));
   return {
-    partei, ganz, kurz, von, farbe: PARTEIEN[partei].farbe, steckbrief: ernst ? steckbrief.slice(0, steckbrief.indexOf('.') + 1) : steckbrief, spruch: ernst ? REDE_NUECHTERN.ganz : antritt,
+    partei, ganz, kurz, von, er, farbe: PARTEIEN[partei].farbe, steckbrief: ernst ? steckbrief.slice(0, steckbrief.indexOf('.') + 1) : steckbrief, spruch: ernst ? REDE_NUECHTERN.ganz : antritt,
     laune: wirksam && offen.length * 2 > vorwuerfe.length ? 'zuversichtlich' : 'geknickt',
-    punkte: zehntel(kosten), reden: zehntel(gegnerkosten(s, redengrund(g))), gedeckelt: kosten >= R.deckel - 1e-6, schonzeit,
+    punkte: zehntel(kosten), reden, gedeckelt: kosten >= R.deckel - 1e-6, schonzeit,
     ruhe: schonzeit && wirksam ? fuelle(T.ruhe, { datum: datum(beginn), hoechstens: String(zehntel(R.staerke * R.jeMonat * R.reden[0] * wirksam)).replace('.', ',') }) : fuelle(T.deckel, { deckel: R.deckel }),
-    vorwuerfe: [...offen, ...vorwuerfe.filter(v => v.weg !== undefined)].map(v => vorwurf(p, s, v, partei, ernst)),
+    vorwuerfe: zettel.map((v, i) => vorwurf(p, s, v, partei, ernst, je[i])),
     versprechen: g.versprechen ? versprechen(p, s, partei, g.versprechen, ernst) : null,
     naechste: kommt ? termin(p, s, kommt) : null,
     reise: reise.map((r): Gegenstation => ({

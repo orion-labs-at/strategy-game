@@ -222,7 +222,7 @@ export const GEGNERRAHMEN = {
   ueberVorwuerfe: 'Was {er} dir vorwirft',
   ueberReise: 'Wo {er} spricht',
   ueberVersprechen: 'Was {er} verspricht',
-  stand: 'noch {n} von {damals}',
+  stand: 'noch {n} von {damals}', standMehr: 'jetzt {n} statt {damals}',
   schwelle: 'Ab {ziel} zieht es nicht mehr.',
   halb: 'Du hast es zugegeben. Es wirkt nur noch halb.',
   uebernommen: 'Du hast es selbst beschlossen. {Seine} Reden wirken nur noch halb.',

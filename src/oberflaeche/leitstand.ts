@@ -2,7 +2,7 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Karte, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
@@ -29,7 +29,7 @@ import { Zeigertext } from './zeigertext';
 import { Zeitleiste } from './zeitleiste';
 
 /** Blätter im Büro. Berater, Zeitleiste, Zeitung und Kopfleiste schlagen sie direkt auf. */
-export type Bueroblatt = 'schreibtisch' | 'haushalt' | 'volk' | 'gesetze' | 'presse' | 'schnapsideen';
+export type Bueroblatt = 'schreibtisch' | 'haushalt' | 'volk' | 'gesetze' | 'presse' | 'schnapsideen' | 'wahlkampf';
 export type Ziel = NonNullable<Beratung['ziel']>;
 const BLATT: Record<Extract<Ziel, { art: 'staat' }>['reiter'], Bueroblatt> = { volk: 'volk', parlament: 'gesetze', steuern: 'haushalt', bezirke: 'volk' };
 
@@ -324,10 +324,19 @@ export class Leitstand {
   }
 
   /** Führt dorthin, wovon die Beraterin spricht. Ihr Satz oder ihre Fassung liegt dort schon als Entwurf bereit. */
-  zeigeRat({ ziel, aktion: a }: Beratung): void {
+  zeigeRat({ ziel, aktion: a }: Pick<Beratung, 'ziel' | 'aktion'>): void {
     if (!ziel) return;
     if (ziel.art !== 'staat') this.staat.schalte(false);
     this.geheZu(ziel, a?.art === 'antrag' ? { stufe: a.stufe } : a?.art === 'steuer' ? { satz: a.satz } : {});
+  }
+
+  /** Fährt zur ersten Stadt eines Bezirks und wählt sie aus. Die Auskunft sagt dann, was dort fehlt, und das Baumenü liegt frei. */
+  zeigeBezirk(nr: number): void {
+    const stadt = this.karte.staedte.find(s => s.bezirk === nr);
+    this.staat.schalte(false);
+    if (!stadt) return;
+    this.zeigeFeld(stadt.feld);
+    this.waehle(this.karte.bebaut[stadt.feld]);
   }
 
   /** Der Start der Mondrakete ist gerade im Bild. So lange legt sich keine Akte darüber. */
@@ -388,6 +397,9 @@ export class Leitstand {
 
   /** Anzeigen, Radio und andere Späße, leer, wenn der Schalter aus ist. Die Oberfläche fragt nur hier. */
   get satire(): Satire { return this.einstellungen.satire ? this.spiel.satire() : OHNE_SATIRE; }
+
+  /** Wer gegen dich antritt, sonst null. Ohne den Schalter „Satire“ redet er nüchtern. Die Oberfläche fragt nur hier. */
+  get gegner(): Gegenkandidat | null { return this.spiel.gegner(!this.einstellungen.satire); }
 
   stelleEin(neu: Partial<Einstellungen>): void {
     this.einstellungen = { ...this.einstellungen, ...neu };

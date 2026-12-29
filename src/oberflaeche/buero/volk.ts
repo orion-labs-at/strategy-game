@@ -1,6 +1,7 @@
 import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
-import { ganzeProzent, imBezirk, type BezirkAnsicht, type Gruppe, type Registerzeile } from '../../schnittstelle';
-import { folgenzeile, ganz, gruendeliste, h, inMonaten, mitZeichen, nochMonate, pfeil, svg } from './baustein';
+import { fuelle, ganzeProzent, GEGNERRAHMEN, imBezirk, type BezirkAnsicht, type Gruppe, type Registerzeile } from '../../schnittstelle';
+import { gegnerbild } from '../portraet';
+import { folgenzeile, ganz, gruendeliste, h, inMonaten, mitZeichen, nochMonate, pfeil, svg, zehntel } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
 import { draengendster } from './drang';
 import { gesicht } from './zeichnung';
@@ -107,11 +108,12 @@ export class Volk implements Seite {
   /* ---------- Unten: Wahlkampf und Versprechen ---------- */
 
   private umfrage(): HTMLElement {
-    const q = this.b.politik, u = q.umfrage!, viele = q.bezirke.length > 1;
+    const q = this.b.politik, u = q.umfrage!, viele = q.bezirke.length > 1, { gegner } = this.b.leitstand;
     return h('section', { class: 'bu-bogen bu-umfrage', 'aria-label': 'Umfrage', 'data-merk': 'umfrage' },
       h('header', {}, h('h2', {}, 'Umfrage'), h('p', {}, h('b', { class: u.anteil >= u.noetig ? 'ja' : 'nein' }, `${ganzeProzent(u.anteil)} % würden dich heute wählen.`), ` ${u.anteil >= u.noetig ? 'Das reicht' : 'Das reicht nicht'}.${viele ? ` Am schwersten hast du es ${imBezirk(q.bezirke[u.schwach].name)}.` : ''}`)),
       u.beteiligung && h('p', { class: 'bu-beteiligung' }, `So knapp zählt, wer hingeht: ${Math.round(u.beteiligung.anhaenger)} von 100 deiner Anhänger, ${Math.round(u.beteiligung.gegner)} von 100 deiner Gegner. ${u.beteiligung.anhaenger < u.beteiligung.gegner ? 'Unzufriedene bleiben zu Hause.' : 'Zufriedene gehen eher.'}`),
-      h('div', { class: 'bu-stimmen' }, ...q.gruppen.map(g => h('div', { 'data-merk': g.nr }, h('h3', {}, g.name), u.gruende[g.nr].length ? h('ul', {}, ...u.gruende[g.nr].map(([t, w]) => h('li', { class: w < 0 ? 'nein' : 'ja' }, h('b', {}, mitZeichen(w)), t))) : h('p', { class: 'bu-still' }, 'Noch unentschieden')))));
+      h('div', { class: 'bu-stimmen' }, ...q.gruppen.map(g => h('div', { 'data-merk': g.nr }, h('h3', {}, g.name), u.gruende[g.nr].length ? h('ul', {}, ...u.gruende[g.nr].map(([t, w]) => h('li', { class: w < 0 ? 'nein' : 'ja' }, h('b', {}, mitZeichen(w)), t))) : h('p', { class: 'bu-still' }, 'Noch unentschieden')))),
+      gegner && gegner.punkte > 0 && h('button', { class: 'bu-gegenseite', 'data-merk': 'gegner', onclick: () => this.b.schlageAuf('wahlkampf') }, gegnerbild(gegner.partei, gegner.laune), h('span', { class: 'bu-verweis' }, fuelle(GEGNERRAHMEN.umfrage, { kurz: gegner.kurz, punkte: zehntel(gegner.punkte) }))));
   }
 
   private versprechen(): HTMLElement {

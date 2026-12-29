@@ -7,7 +7,7 @@ export { bezirkslage, hausstufe, lebensstandard, raumVon, type Bezirkslage } fro
 export { landflaeche } from './gebiet';
 export { stadtBei, stadtlagen, STAEDTE, type Stadtlage } from './szenario';
 export { arbeitsfaehig, gesetzfaktor, monatsfaktor, schritteProMonat, sekundenProMonat } from './zeit';
-export { gegenlauf, gegnerkosten, istErledigt, istSorge, istStation, missstaende, missstand, redengrund, vorratMonate, vorwurfsgrund } from './gegner';
+export { gegenlauf, gegnerkosten, istErledigt, istSorge, istStation, missstaende, missstand, redengrund, stichwort, vorratMonate, vorwurfsgrund } from './gegner';
 export { antragProblem, haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
 export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, ursachen, type Problem, type Ursache, type Ursachen } from './stimmung';
