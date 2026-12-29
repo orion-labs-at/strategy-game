@@ -83,6 +83,17 @@ describe('Reiter Wahlkampf', () => {
     expect(z.text).toMatch(/Erledigt$/);
     expect(z.alle(k => k.name === 'button')).toEqual([]);
   });
+
+  it('sagt vorher und nachher, was es bringt, das Versprechen selbst zu beschließen', () => {
+    const spiel = neuesSpiel(1227);
+    for (let i = 0; i < 96 * 23 && !spiel.gegner(false)?.versprechen; i++) spiel.vergehe(0.25);
+    const g = spiel.gegner(false)!, v = g.versprechen!, zeige = (mehr: Partial<typeof v>): Knoten => blatt(spiel, { ...g, versprechen: { ...v, problem: null, ...mehr } }).seite.merk('versprechen')[0];
+    expect(v.folge).toMatch(/^Gilt es vor der Wahl, wirken (seine|ihre) Reden nur noch halb\.$/);
+    expect(zeige({}).text).toContain(v.folge);
+    const da = zeige({ uebernommen: true, folge: 'Halb.' });
+    expect(da.text).toMatch(/Halb\. +Übernommen$/);
+    expect(da.alle(k => k.name === 'button')).toEqual([]);
+  });
 });
 
 describe('Kundgebung auf der Karte', () => {

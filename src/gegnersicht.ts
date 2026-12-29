@@ -34,7 +34,7 @@ export interface Vorwurfsansicht {
   /** Wohin „Zeigen, wo“ führt */
   ziel: Beraterziel | null;
 }
-export interface Gegenversprechen { /** Was die Figur dazu sagt */ text: string; /** Das Gesetz als Beschluss */ name: string; gesetz: Gesetz; stufe: number; /** Stimmen heute und nötige */ ja: number; noetig: number; /** Warum du es gerade nicht selbst beantragen kannst */ problem: string | null; uebernommen: boolean }
+export interface Gegenversprechen { /** Was die Figur dazu sagt */ text: string; /** Das Gesetz als Beschluss */ name: string; gesetz: Gesetz; stufe: number; /** Stimmen heute und nötige */ ja: number; noetig: number; /** Warum du es gerade nicht selbst beantragen kannst */ problem: string | null; uebernommen: boolean; /** Was es bringt, wenn du es selbst beschließt oder beschlossen hast */ folge: string }
 export interface Redetermin {
   bezirk: number; ort: string; datum: string;
   /** Monate bis dahin. 0 heißt: Diesen Monat wurde geredet, und du kannst noch hinterher. */
@@ -121,7 +121,7 @@ function versprechen(p: Partie, s: Staat, partei: Oppositionspartei, { gesetz, s
   const q = s.politik, name = gesetzwerte(gesetz).stufen[stufe].beschluss, uebernommen = q.gesetze[gesetz] === stufe, eigen = EIGENES_GESETZ[partei];
   const text = uebernommen ? UEBERNOMMENTEXTE[ernst ? 'nuechtern' : partei] : VERSPRECHENTEXTE[!ernst && eigen.gesetz === gesetz && eigen.stufe === stufe ? partei : 'sonst'];
   return {
-    text: fuelle(text, { gesetz: name }), name, gesetz, stufe, uebernommen, ja: haltungen(p, s, gesetz, stufe).reduce((n, x) => n + x.ja, 0), noetig: noetig(gesetz),
+    text: fuelle(text, { gesetz: name }), name, gesetz, stufe, uebernommen, folge: fuelle(uebernommen ? T.uebernommen : T.uebernehmenFolge, gegnerworte(partei)), ja: haltungen(p, s, gesetz, stufe).reduce((n, x) => n + x.ja, 0), noetig: noetig(gesetz),
     // Eine Abstimmung am Wahltag kommt zu spät.
     problem: uebernommen ? null : !(q.antrag?.gesetz === gesetz && q.antrag.stufe === stufe) && monat(p) + PARLAMENT.beratung >= q.wahl ? T.uebernehmenZuSpaet : antragProblem(p, s, gesetz, stufe),
   };

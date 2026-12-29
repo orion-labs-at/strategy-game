@@ -202,10 +202,10 @@ export const GEGNERPRESSE = {
   gegnerUebernommen: { alle: { rundfunk: ['Die Regierung hatte den Einfall zuerst. Sie hatte ihn nur später'], schicht: ['Abgeschrieben, aber richtig abgeschrieben'], feld: ['Gute Ideen wachsen überall. Geerntet wird im Regierungsviertel'], boerse: ['Übernahme geglückt, Kaufpreis folgt'], flugblatt: ['Gestern Unfug, heute Gesetz.'] } },
 } as const satisfies Partial<Record<Anlass, Partial<Record<Oppositionspartei | 'alle', Meldungswerte['texte']>>>>;
 
-/** Alles drumherum: Meldungen, Beraterin, der Reiter Wahlkampf, Karte und die Namen der Gründe */
 /** Titel dazu, wo der nüchterne aus ANLAESSE zu brav wäre */
 export const GEGNERTITEL: Partial<Record<Anlass, string>> = { gegnerLeer: '{kurz} spricht {im} vor vier Leuten und einem Hund', gegnerUebernommen: 'Regierung entdeckt eine Idee, die es schon gab' };
 
+/** Alles drumherum: Meldungen, Beraterin, der Reiter Wahlkampf, Karte und die Namen der Gründe */
 export const GEGNERRAHMEN = {
   /* Meldungen */
   meldungAntritt: '{ganz} {von} will dein Büro. {Er} hat schon gefragt, wo der Stift liegt.',

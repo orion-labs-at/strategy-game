@@ -40,7 +40,7 @@ const EINFUEHRUNG: Schritt[] = [
 
 /** Neues wird einmal erklärt, wenn es zum ersten Mal auftaucht. */
 const NEU: Schritt[] = [
-  { nr: 'gegner', titel: b => gegner(b.leitstand)!.karte.titel, text: b => gegner(b.leitstand)!.karte.text, dran: b => !!gegner(b.leitstand), hin: b => b.leitstand.schalteStaat(true, 'volk') },
+  { nr: 'gegner', titel: b => gegner(b.leitstand)!.karte.titel, text: b => gegner(b.leitstand)!.karte.text, dran: b => !!gegner(b.leitstand), hin: b => b.leitstand.schalteStaat(true, 'wahlkampf') },
   { nr: 'depesche', titel: 'Deine erste Depesche', text: () => 'Jemand braucht eine Entscheidung. Lies, was jede Antwort kostet und wen sie freut. Du hast ein paar Wochen Zeit, das Spiel läuft weiter.', dran: b => b.fragen.some(dringt) && !b.spiel.chronik().some(x => x.art === 'entscheidung'), hin: b => b.leitstand.zeigeEntscheidung(b.fragen.find(dringt)?.schluessel) },
   { nr: 'ziel', titel: 'Gib dem Land ein Ziel', text: () => 'Such dir aus, was zu deiner Lage passt. Schaffst du es rechtzeitig, dankt es dir das ganze Land. Verfehlst du es, nehmen sie es dir übel.', dran: b => b.fragen.some(e => e.art === 'ziel'), hin: b => b.leitstand.zeigeEntscheidung(b.fragen.find(e => e.art === 'ziel')?.schluessel) },
   { nr: 'wahlkampf', titel: 'Der Wahlkampf beginnt', text: b => `${b.lage.staat.wahlIn === 1 ? 'Nächsten Monat' : `In ${b.lage.staat.wahlIn} Monaten`} wird gewählt, du brauchst 50 von 100.${b.spiel.wahlstand() ? ` ${b.spiel.wahlstand()!.text}` : ''} Fahr in die Bezirke, die wanken, und versprich nur, was du halten kannst.`, dran: b => !b.lage.staat.frei && b.lage.staat.wahlIn <= 6 && b.lage.staat.wahlIn > 0, hin: b => b.leitstand.schalteStaat(true, 'volk') },
