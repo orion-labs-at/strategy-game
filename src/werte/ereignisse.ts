@@ -561,7 +561,7 @@ export const EREIGNISSE = {
     wahlen: [
       { name: '„Wasser ist auch gesund“', text: 'Du sagst es im Rundfunk. In den Wirtshäusern wird es sehr still.', schlagzeile: 'Regierung empfiehlt Wasser, das Wirtshaus schweigt', folgen: { stimmung: { arbeiter: -6, bauern: -2, unternehmer: 3 } } },
       { name: 'Bierprüfer schicken', text: 'Gesucht werden zwanzig Beamte. Es melden sich vierhundert.', schlagzeile: 'Bierprüfer unterwegs: Dienstbeginn um zehn, Dienstende singend', folgen: { geld: -18, stimmung: { arbeiter: 3, unternehmer: -5 } } },
-      { name: 'Draufzahlen', text: 'Der Staat bezahlt das Malz, und die Brauer geloben Besserung.', schlagzeile: 'Staat zahlt das Malz: Der Schaum steht wieder', folgen: { stimmung: { arbeiter: 2, unternehmer: 1 }, laufend: { geld: -6, monate: 5 } } },
+      { name: 'Draufzahlen', text: 'Der Staat bezahlt das Malz, und die Brauer geloben Besserung.', schlagzeile: 'Staat zahlt das Malz: Der Schaum steht wieder', folgen: { stimmung: { arbeiter: 2 }, laufend: { geld: -6, monate: 5 } } },
     ],
   },
   dreiUhr: {
@@ -590,7 +590,7 @@ export const EREIGNISSE = {
     anzeichen: 'In {stadt} hat der Verschönerungsverein sehr viel Stein bestellt und will nicht sagen, wofür.', reift: null,
     wahlen: [
       { name: 'Stehen lassen', text: 'Der Bürgermeister grüßt ihn morgens zuerst.', schlagzeile: 'Der Zwerg bleibt: Andere Städte messen schon ihre Türme', folgen: { stimmung: { bauern: -2, unternehmer: -4 }, hier: { arbeiter: 9, bauern: 7 } } },
-      { name: 'Das Rathaus aufstocken', text: 'Zwei Stockwerke mehr, dann stimmt die Ordnung wieder.', schlagzeile: 'Rathaus wächst: Der Zwerg nimmt es gelassen', folgen: { geld: -30, vorrat: { stein: -6 }, hier: { arbeiter: 8, bauern: 6, unternehmer: 8 } } },
+      { name: 'Das Rathaus aufstocken', text: 'Zwei Stockwerke mehr, dann stimmt die Ordnung wieder.', schlagzeile: 'Rathaus wächst: Der Zwerg nimmt es gelassen', folgen: { geld: -30, vorrat: { stein: -6 }, hier: { arbeiter: 7, bauern: 5, unternehmer: 6 } } },
       { name: 'Den Zwerg abtragen', text: 'Aus der Mütze wird Straßenpflaster.', schlagzeile: 'Der große Zwerg ist weg. Die Stadt trauert in Hemdsärmeln', folgen: { vorrat: { stein: 14 }, stimmung: { arbeiter: -1 }, hier: { arbeiter: -10, bauern: -8, unternehmer: -3 } } },
     ],
   },
@@ -605,7 +605,7 @@ export const EREIGNISSE = {
     ],
   },
   haushaltGefressen: {
-    umfang: 'land', titel: 'Die Ministerin hat den Haushalt gefressen', wo: -1, absender: { name: 'Konrad Federkiel', amt: 'Kanzleirat, kurz vor der Rente', ort: 'Bonn' },
+    umfang: 'land', titel: 'Die Ministerin hat den Haushalt gefressen', wo: -1, absender: { name: 'Emil Federkiel', amt: 'Aktenbote, kurz vor der Rente', ort: 'Bonn' },
     text: 'Der Entwurf lag offen auf dem Tisch, 212 Seiten mit Anlagen. Liesel kaut noch. So gründlich hat ihn bisher niemand im Haus verarbeitet.',
     anzeichen: 'Im Landwirtschaftsministerium fehlen Akten. Dafür riecht es dort nach Wiese.', reift: null,
     wahlen: [
@@ -639,7 +639,7 @@ export const EREIGNISSE = {
     text: 'Eine Klasse aus der neuen Schule hat nachgerechnet und ein Komma verschoben. Seitdem fliegt sie, und zwar nach oben. Der erste Funkspruch vom Mond lautet: Hier ist auch Montag.',
     anzeichen: 'Auf einer Wiese bei Köln zählt jemand laut rückwärts und fängt immer wieder von vorn an.', reift: null,
     wahlen: [
-      { name: 'Ein freier Tag für alle', text: 'Das ganze Land steht auf der Wiese und schaut nach oben.', schlagzeile: 'Wir sind oben! Das Land hat Genickstarre und ist glücklich', folgen: { stimmung: { arbeiter: 2, bauern: 1 }, tempo: { mehr: -0.1, monate: 1 } } },
+      { name: 'Ein freier Tag für alle', text: 'Das ganze Land steht auf der Wiese und schaut nach oben.', schlagzeile: 'Wir sind oben! Das Land hat einen steifen Nacken und ist glücklich', folgen: { stimmung: { arbeiter: 2, bauern: 1 }, tempo: { mehr: -0.1, monate: 1 } } },
       { name: 'Den Bauplan verkaufen', text: 'Er passt auf eine Papiertüte. Es ist auch eine.', schlagzeile: 'Mondplan verkauft: Käufer sucht noch, wo oben ist', folgen: { geld: 70, stimmung: { arbeiter: -3, unternehmer: 4 } } },
       { name: 'Gleich noch eine bauen', text: 'Diesmal mit Fenster.', schlagzeile: 'Zweite Rakete bestellt, diesmal mit Vorhängen', folgen: { geld: -60, vorrat: { stahl: -8 }, stimmung: { arbeiter: 3, bauern: 1, unternehmer: 3 } } },
     ],

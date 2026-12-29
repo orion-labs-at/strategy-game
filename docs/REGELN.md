@@ -764,7 +764,7 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 - Die erste geht im April 1950, also ab Monat 3
 - Es läuft immer nur eine. Sie ist vorbei, wenn ihr Nachspiel beantwortet ist. Danach ist 2 Monate Ruhe. Im Schnitt geht so etwa alle sechs Monate eine
 - Jede Idee geht nur einmal je Partie
-- Kosten, laufende Kosten, Stimmung, Tempo, Dauer und der Monat des Nachspiels stehen vorher auf der Karte. Was das Nachspiel ist, steht dort nicht
+- Kosten, laufende Kosten, Stimmung, Tempo, Dauer und wann das Nachspiel frühestens kommt, stehen vorher auf der Karte. Was das Nachspiel ist, steht dort nicht
 - Ein Nachspiel ist ein Ereignis wie jedes andere, mit drei Antworten, 3 Monaten Bedenkzeit und einem Anzeichen einen Monat vorher. Steht gerade ein anderes an, wartet es, bis wieder Platz ist
 - Ohne Antwort gilt die erste. Sie kostet nie Geld oder Ware
 - Der Name der Idee steht als Ursache in der Stimmung, dazu kommen eine Schlagzeile und ein Eintrag in der Chronik
@@ -776,8 +776,8 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 | **Amtlicher Mittagsschlaf**, lustig | Tempo −4 %, 4 Monate, Arbeiter +5, Bauern +1, Unternehmer −7 | nach 4 Monaten |
 | **Steuer auf schlechte Laune**, lustig | +7 Geld im Monat, 4 Monate lang, Arbeiter −2, Bauern −3, Unternehmer −1 | nach 4 Monaten |
 | **Gartenzwerg-Offensive**, lustig | −34 Geld, −8 Stein, +7 Geld im Monat, 6 Monate lang, ab dem nächsten Monat, Arbeiter +1, Bauern −1, Unternehmer +2 | nach 5 Monaten |
-| **Die Bratwurst wird Staatsgericht**, lustig | −20 Nahrung, −3 Vieh, Arbeiter +1, Bauern +3, Unternehmer +1 | nach 4 Monaten |
-| **Eine Kuh wird Ministerin**, lustig | −12 Geld, Arbeiter +1, Bauern +9, Unternehmer −8 | nach 4 Monaten |
+| **Die Bratwurst wird Staatsgericht**, lustig | −20 Nahrung, −3 Vieh, Arbeiter +1, Bauern +2 | nach 4 Monaten |
+| **Eine Kuh wird Ministerin**, lustig | −12 Geld, Arbeiter +1, Bauern +8, Unternehmer −8 | nach 4 Monaten |
 | **Der Montag wird abgeschafft**, verrückt | Tempo −6 %, 4 Monate, Arbeiter +8, Bauern −2, Unternehmer −11 | nach 4 Monaten |
 | **Auf zum Mond**, verrückt | −60 Geld, −8 Stahl, Arbeiter +3, Bauern −4, Unternehmer +1 | nach 5 Monaten |
 | **Tunnel nach Australien**, verrückt | −40 Geld, −12 Holz, Arbeiter +5, Bauern −2, Unternehmer −4 | nach 5 Monaten |
@@ -789,10 +789,10 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 
 | Nachspiel | Ohne Antwort gilt | Oder | Oder |
 |---|---|---|---|
-| Das Bier wird dünn | **„Wasser ist auch gesund“:** Arbeiter −6, Bauern −2, Unternehmer +3 | **Bierprüfer schicken:** −18 Geld, Arbeiter +3, Unternehmer −5 | **Draufzahlen:** −6 Geld im Monat, 5 Monate lang, Arbeiter +2, Unternehmer +1 |
+| Das Bier wird dünn | **„Wasser ist auch gesund“:** Arbeiter −6, Bauern −2, Unternehmer +3 | **Bierprüfer schicken:** −18 Geld, Arbeiter +3, Unternehmer −5 | **Draufzahlen:** −6 Geld im Monat, 5 Monate lang, Arbeiter +2 |
 | Um drei schläft das Amt noch immer | **Schlafen lassen:** +10 Geld, Tempo −3 %, 3 Monate, Unternehmer −5 | **Fünfhundert Wecker kaufen:** −16 Geld, Arbeiter −1, Unternehmer +4 | **Schluss mit dem Schlaf:** Tempo +3 %, 3 Monate, Arbeiter −7, Unternehmer +6 |
 | Das ganze Land grinst | **Weitergrinsen lassen:** Arbeiter −4, Bauern −4, Unternehmer −3 | **Die Steuer abschaffen:** −22 Geld, Arbeiter +2, Bauern +2, Unternehmer +1 | **Grinsen auch besteuern:** +7 Geld im Monat, 5 Monate lang, Arbeiter −6, Bauern −6, Unternehmer −4 |
-| Ein Zwerg, höher als das Rathaus | **Stehen lassen:** Bauern −2, Unternehmer −4, dort Arbeiter +9, Bauern +7 | **Das Rathaus aufstocken:** −30 Geld, −6 Stein, dort Arbeiter +8, Bauern +6, Unternehmer +8 | **Den Zwerg abtragen:** +14 Stein, Arbeiter −1, dort Arbeiter −10, Bauern −8, Unternehmer −3 |
+| Ein Zwerg, höher als das Rathaus | **Stehen lassen:** Bauern −2, Unternehmer −4, dort Arbeiter +9, Bauern +7 | **Das Rathaus aufstocken:** −30 Geld, −6 Stein, dort Arbeiter +7, Bauern +5, Unternehmer +6 | **Den Zwerg abtragen:** +14 Stein, Arbeiter −1, dort Arbeiter −10, Bauern −8, Unternehmer −3 |
 | Welcher Senf gehört dazu? | **Scharf:** Arbeiter +3, Bauern −6 | **Süß:** Arbeiter −4, Bauern +5 | **Beide, mit einer Kommission:** −20 Geld, Arbeiter +1, Bauern +2, Unternehmer −1 |
 | Die Ministerin hat den Haushalt gefressen | **Dann gilt der alte:** Arbeiter −1, Bauern +2, Unternehmer −5 | **Neu schreiben, auf Pappe:** −18 Geld, Bauern +1, Unternehmer +3 | **Liesel zurück auf die Weide:** Arbeiter −1, Bauern −9, Unternehmer +8 |
 | Der Dienstag ist der neue Montag | **Den Montag zurückholen:** Arbeiter −8, Unternehmer +6 | **Den Dienstag auch abschaffen:** Tempo −7 %, 4 Monate, Arbeiter +7, Bauern −2, Unternehmer −11 | **Den Sonntag verdoppeln:** −16 Nahrung, Tempo −4 %, 3 Monate, Arbeiter +4, Bauern +2, Unternehmer −5 |
@@ -816,11 +816,12 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 
 | Schnapsideen | Startwerte | Unterschied im Mittel |
 |---|---|---|
-| Zwei nützliche früh: Gartenzwerge und Kuh | 16 | +0,7 |
-| Zwei nützliche mit Blick auf die Wahl: Bierpreisbremse im Oktober 1951, Montag kurz vor der Wahl | 16 | +1,7 |
-| Fünf nützliche nacheinander | 16 | +0,5 |
+| Zwei nützliche früh: Gartenzwerge und Kuh | 16 | +0,6 |
+| Zwei nützliche mit Blick auf die Wahl: Bierpreisbremse im Oktober 1951, Montag oder Bratwurst kurz vor der Wahl | 16 | +1,5 und +1,8 |
+| Die beste gefundene Reihenfolge: Gartenzwerge im Oktober 1951, das Rathaus aufstocken, Kuh kurz vor der Wahl | 16 | +2,0 |
+| Fünf nützliche nacheinander | 16 | +0,7 |
 | Fünf nacheinander, immer mit einer schlechten Antwort | 16 | −2,6 |
 | Mond mit Schulgesetz ab November 1951, allein | 12 | +0,8 |
-| Derselbe Mond und dazu Kuh, Montag oder Bratwurst | 12 | +1,6 bis +2,0 |
+| Derselbe Mond und dazu Kuh, Montag oder Bratwurst | 12 | +1,4 bis +1,7 |
 
-Beim Mond sind das Gesetz und die 8 Stahl vorgegeben, und gebaut wird nach derselben Liste wie ohne ihn. Zwischen einzelnen Startwerten schwankt der Unterschied um etwa 3 Punkte, weil jedes Nachspiel den Platz eines anderen Ereignisses nimmt. Wer keine Schnapsidee nutzt, spielt Schritt für Schritt dieselbe Partie wie ohne sie.
+Beim Mond sind das Gesetz und die 8 Stahl vorgegeben, und gebaut wird nach derselben Liste wie ohne ihn. Zwischen einzelnen Startwerten schwankt der Unterschied meist um etwa 3 Punkte, einmal waren es 6, weil jedes Nachspiel den Platz eines anderen Ereignisses nimmt. Unter „Aufsicht des Staates“ zählt Ärger nur halb, dort bringen Bierpreisbremse und Kuh 2,3 statt 1,9 Punkte (6 Startwerte). Das Gesetz selbst kostet in derselben Messung 2 Punkte. Wer keine Schnapsidee nutzt, spielt Schritt für Schritt dieselbe Partie wie ohne sie.
