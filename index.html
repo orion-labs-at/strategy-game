@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eiserne Jahre</title>
+    <link rel="stylesheet" href="/src/ui/stil.css" />
+  </head>
+  <body>
+    <div id="spiel">
+      <canvas id="karte" aria-label="Baukarte der Heimatregion"></canvas>
+      <header class="leiste">
+        <strong>Eiserne Jahre</strong>
+        <span id="hinweis">Ziehen verschiebt, Mausrad zoomt</span>
+      </header>
+      <aside class="legende" aria-label="Legende">
+        <span><i class="f-fluss"></i>Fluss</span>
+        <span><i class="f-bruecke"></i>Brücke</span>
+        <span><i class="f-wald"></i>Wald</span>
+        <span><i class="f-gebirge"></i>Gebirge</span>
+        <span><i class="f-erz"></i>Erz</span>
+        <span><i class="f-oel"></i>Öl</span>
+      </aside>
+      <p id="feld" class="feld" hidden></p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
