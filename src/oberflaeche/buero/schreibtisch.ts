@@ -42,7 +42,7 @@ export class Schreibtisch implements Seite {
       h('div', {},
         h('h3', {}, viele ? 'Stimmung im Land' : 'Stimmung im Bezirk'),
         h('ul', {}, ...bezirke.map(x => h('li', { 'data-merk': `b-${x.nr}` }, h('button', { class: 'bu-zeile', 'data-merk': 'k', onclick: () => offen(x.nr) }, launenfeld(x.zustimmung), h('span', {}, x.name), h('b', {}, `${ganzeProzent(x.zustimmung)} %`), pfeil(x.trend))))),
-        h('p', { class: 'bu-drang', 'data-merk': 'drang' }, h('strong', {}, schlimm ? 'Am dringendsten' : 'Alles ruhig'), schlimm ? (schlimm.streik ? `${schlimm.name}: ${schlimm.streik.text}` : schlimm.problem!.text) : 'Aus keinem Bezirk kommt eine Klage.')));
+        h('p', { class: 'bu-drang', 'data-merk': 'drang' }, h('strong', {}, schlimm ? 'Am dringendsten' : 'Alles ruhig'), schlimm ? (schlimm.streik || schlimm.gaerung ? `${schlimm.name}: ${schlimm.streik?.text ?? schlimm.gaerung}` : schlimm.problem!.text) : 'Aus keinem Bezirk kommt eine Klage.')));
   }
 
   private vergleich(): HTMLElement {

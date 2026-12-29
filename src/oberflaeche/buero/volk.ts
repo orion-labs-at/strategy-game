@@ -63,7 +63,7 @@ export class Volk implements Seite {
   private tafel(): HTMLElement {
     const q = this.b.politik, viele = q.bezirke.length > 1;
     const reihe = (nr: number, name: string, zustimmung: number, gruppen: readonly { nr: Gruppe; name: string; wert: number }[], b?: BezirkAnsicht): HTMLElement => h('tr', { 'data-merk': `r${nr}`, class: this.bezirk === nr ? 'an' : '' },
-      h('th', { scope: 'row' }, name, b?.streik && b.streik.in > 0 && h('small', { class: 'nein' }, `Streik droht ${inMonaten(b.streik.in)}`)),
+      h('th', { scope: 'row' }, name, b?.streik && b.streik.in > 0 && h('small', { class: 'nein' }, `Streik droht ${inMonaten(b.streik.in)}`), b?.gaerung && h('small', { class: 'nein', title: b.gaerung }, 'Es gärt')),
       this.zelle(nr, null, zustimmung, `${name}, alle zusammen`),
       ...gruppen.map(g => this.zelle(nr, g.nr, g.wert, `${g.name}, ${name}`, b?.streik?.in === 0 && b.streik.gruppe === g.name)));
     return h('table', {},
@@ -88,8 +88,8 @@ export class Volk implements Seite {
   }
 
   private problem(b: BezirkAnsicht, vonFern = false): HTMLElement {
-    return h('div', { class: `bu-problem${b.problem || b.streik ? '' : ' gut'}`, 'data-merk': 'problem' },
-      h('h3', {}, vonFern ? `Zuerst ${imBezirk(b.name)}` : b.problem || b.streik ? 'Das drückt am meisten' : 'Hier drückt nichts'),
+    return h('div', { class: `bu-problem${b.problem || b.streik || b.gaerung ? '' : ' gut'}`, 'data-merk': 'problem' },
+      h('h3', {}, vonFern ? `Zuerst ${imBezirk(b.name)}` : b.problem || b.streik || b.gaerung ? 'Das drückt am meisten' : 'Hier drückt nichts'),
       b.streik && h('p', { class: 'nein' }, h('strong', {}, b.streik.text), b.streik.in === 0 ? ` Er dauert ${nochMonate(b.streik.noch)}.` : ''),
       b.gaerung && h('p', { class: 'nein' }, b.gaerung),
       b.problem && h('p', {}, b.problem.text), b.problem && h('p', {}, h('strong', {}, 'Was hilft: '), b.problem.hilft),
@@ -108,8 +108,8 @@ export class Volk implements Seite {
   private umfrage(): HTMLElement {
     const q = this.b.politik, u = q.umfrage!, viele = q.bezirke.length > 1;
     return h('section', { class: 'bu-bogen bu-umfrage', 'aria-label': 'Umfrage', 'data-merk': 'umfrage' },
-      h('header', {}, h('h2', {}, 'Umfrage'), h('p', {}, h('b', { class: u.anteil >= u.noetig ? 'ja' : 'nein' }, `${ganzeProzent(u.anteil)} % würden dich heute wählen.`), ` ${u.anteil >= u.noetig ? 'Das reicht' : 'Das reicht nicht'}.${viele ? ` Am schwersten hast du es ${imBezirk(q.bezirke[u.schwach].name)}.` : ''}`),
-        u.beteiligung && h('p', {}, `So knapp zählt, wer hingeht: ${Math.round(u.beteiligung.anhaenger)} von 100 deiner Anhänger, ${Math.round(u.beteiligung.gegner)} von 100 deiner Gegner. Wer zufrieden ist, geht eher wählen, wer hungert, bleibt zu Hause.`)),
+      h('header', {}, h('h2', {}, 'Umfrage'), h('p', {}, h('b', { class: u.anteil >= u.noetig ? 'ja' : 'nein' }, `${ganzeProzent(u.anteil)} % würden dich heute wählen.`), ` ${u.anteil >= u.noetig ? 'Das reicht' : 'Das reicht nicht'}.${viele ? ` Am schwersten hast du es ${imBezirk(q.bezirke[u.schwach].name)}.` : ''}`)),
+      u.beteiligung && h('p', { class: 'bu-beteiligung' }, `So knapp zählt, wer hingeht: ${Math.round(u.beteiligung.anhaenger)} von 100 deiner Anhänger, ${Math.round(u.beteiligung.gegner)} von 100 deiner Gegner. ${u.beteiligung.anhaenger < u.beteiligung.gegner ? 'Unzufriedene bleiben zu Hause.' : 'Zufriedene gehen eher.'}`),
       h('div', { class: 'bu-stimmen' }, ...q.gruppen.map(g => h('div', { 'data-merk': g.nr }, h('h3', {}, g.name), u.gruende[g.nr].length ? h('ul', {}, ...u.gruende[g.nr].map(([t, w]) => h('li', { class: w < 0 ? 'nein' : 'ja' }, h('b', {}, mitZeichen(w)), t))) : h('p', { class: 'bu-still' }, 'Noch unentschieden')))));
   }
 

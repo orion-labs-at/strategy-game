@@ -619,7 +619,7 @@ function bezirkAnsichten(p: Partie, s: Staat): BezirkAnsicht[] {
       gruppen: GRUPPENLISTE.map(g => ({ nr: g, name: GRUPPEN[g].name, anteil: b.anteile[g], wert: b.stimmung[g], gruende: b.gruende[g] })),
       problem: problem && { text: problem.text, hilft: problem.hilft, gruppe: GRUPPEN[problem.gruppe].name },
       streik: b.streik && { gruppe: wer!, in: start, noch: Math.max(0, b.streik.bis - m), text: start ? `${wer} drohen mit Streik ${start === 1 ? 'im nächsten Monat' : `in ${start} Monaten`}.` : `${wer} streiken.` },
-      gaerung: gefahr && `${GRUPPEN[gefahr.gruppe].name} sind so wütend, dass sie ${gefahr.in === 1 ? 'nächsten Monat' : `in ${gefahr.in} Monaten`} mit Streik drohen, wenn sich nichts ändert.`,
+      gaerung: gefahr && `Die ${GRUPPEN[gefahr.gruppe].name} sind so wütend, dass sie ${gefahr.in === 1 ? 'nächsten Monat' : `in ${gefahr.in} Monaten`} mit Streik drohen, wenn sich nichts ändert.`,
       besuch: besuchProblem(p, s, nr),
     };
   });

@@ -64,11 +64,13 @@ describe('Schreibtisch', () => {
     expect(liste.map(x => x.name)).toEqual(['Trümmerfelder', 'Kohle im Lager', 'Güter im Lager', 'Zustimmung']);
   });
 
-  it('nennt zuerst den Streik, dann den drohenden Streik, dann das Problem mit der schlechtesten Stimmung', () => {
+  it('nennt zuerst den Streik, dann den drohenden Streik, dann wo es gärt, dann das Problem mit der schlechtesten Stimmung', () => {
     const streik = (ab: number): never => ({ in: ab } as never), problem = { text: 'x', hilft: 'y' } as never;
-    const ruhig = { streik: null, problem: null, zustimmung: 20 }, klage = { streik: null, problem, zustimmung: 45 }, schlimmer = { streik: null, problem, zustimmung: 38 }, droht = { streik: streik(2), problem: null, zustimmung: 60 }, laeuft = { streik: streik(0), problem: null, zustimmung: 70 };
+    const ruhig = { streik: null, gaerung: null, problem: null, zustimmung: 20 }, klage = { streik: null, gaerung: null, problem, zustimmung: 45 }, schlimmer = { streik: null, gaerung: null, problem, zustimmung: 38 }, droht = { streik: streik(2), gaerung: null, problem: null, zustimmung: 60 }, laeuft = { streik: streik(0), gaerung: null, problem: null, zustimmung: 70 }, gaert = { streik: null, gaerung: 'x', problem: null, zustimmung: 55 };
     expect(draengendster([ruhig])).toBeNull();
     expect(draengendster([ruhig, klage, schlimmer])).toBe(schlimmer);
+    expect(draengendster([schlimmer, gaert])).toBe(gaert);
+    expect(draengendster([gaert, droht])).toBe(droht);
     expect(draengendster([schlimmer, droht])).toBe(droht);
     expect(draengendster([schlimmer, droht, laeuft])).toBe(laeuft);
   });

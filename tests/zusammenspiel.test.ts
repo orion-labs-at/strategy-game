@@ -11,7 +11,7 @@ import { kassiere, steuereinnahme, steuerlaune } from '../src/logik/haushalt';
 import { drucke } from '../src/logik/presse';
 import { fuehle, stoss } from '../src/logik/stimmung';
 import { waehle } from '../src/logik/wahl';
-import { ampel, wahlabend, warum, zeitleiste } from '../src/lagesicht';
+import { ampel, vergleich, wahlabend, warum, zeitleiste } from '../src/lagesicht';
 import { wasFehlt } from '../src/oberflaeche/baumenue';
 import { neuesSpiel, type Spiel } from '../src/schnittstelle';
 import { ANLAESSE, type Anlass } from '../src/werte/presse';
@@ -121,6 +121,7 @@ describe('Eine Zahl für dieselbe Sache', () => {
     expect(wahlstand(p, p.staaten[0])).toMatchObject({ in: 8, heute: 46, fehlt: 4 });
     setzeStimmung(p, 49.8);
     expect(wahlstand(p, p.staaten[0])).toMatchObject({ heute: 49, fehlt: 1, knapp: true, text: 'Dir fehlt noch ein Punkt zum Wahlsieg. So knapp zählt, wer wählen geht.' });
+    expect(vergleich(p).zeilen.find(z => z.name === 'Zustimmung')!.heute).toBe(49);
   });
 
   it('„Genug zu essen“ steht nur da, wenn auch etwas im Lager liegt', () => {

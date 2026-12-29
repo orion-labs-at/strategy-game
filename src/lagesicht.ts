@@ -328,7 +328,7 @@ export function vergleich(p: Partie): Vergleich {
       ...WOHNEN.stufen.map((w, i) => zeile(w.name, a.wohnungen[i] ?? 0, b.wohnungen[i], i ? true : summe(b.wohnungen) >= summe(a.wohnungen) && b.wohnungen[0] < (a.wohnungen[0] ?? 0) ? false : null)),
       zeile('Einwohner', a.einwohner, b.einwohner, true), zeile('Wohnungssuchende', a.suchende, b.suchende, false),
       zeile('Nahrung im Lager', a.nahrung, b.nahrung, true), zeile('Kohle im Lager', a.kohle, b.kohle, true), zeile('Güter im Lager', a.gueter, b.gueter, true),
-      zeile('Strom', a.strom, b.strom, true), zeile('Zustimmung', a.zustimmung, b.zustimmung, true),
+      zeile('Strom', a.strom, b.strom, true), zeile('Zustimmung', ganzeProzent(a.zustimmung), ganzeProzent(b.zustimmung), true),
     ],
   };
 }
