@@ -5,12 +5,13 @@ import { neuesSpiel } from '../src/schnittstelle';
 import { klangZurMeldung } from '../src/klang/lage';
 import { ereignisMonat } from '../src/logik/ereignisse';
 import { briefMonat } from '../src/logik/leserbriefe';
-import { gegnerMonat, istErledigt, missstand, vorwurfsgrund } from '../src/logik/gegner';
+import { gegnerMonat, hofbezirk, istErledigt, missstaende, missstand, vorwurfsgrund } from '../src/logik/gegner';
 import { landrat } from '../src/logik/landrat';
 import { nachspielart, schnapstermin } from '../src/logik/schnapsideen';
 import { politikMonat, wunsch } from '../src/logik/politik';
 import { drucke, druckeGegner } from '../src/logik/presse';
 import { fasseZusammen, fuehle, stoss } from '../src/logik/stimmung';
+import { reichtText, vorschau } from '../src/logik/versorgung';
 import { pruefeUmsturz, wahltag as urnen } from '../src/logik/wahl';
 import { gebaeudeWerte } from '../src/werte/gebaeude';
 import { wahlabend, zeitleiste } from '../src/lagesicht';
@@ -24,7 +25,7 @@ import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, GEGNERPRESSE, GEGNERRAHMEN,
 import { GRUPPENLISTE, WAHL, type Oppositionspartei } from '../src/werte/politik';
 import { ANLAESSE, type Anlass } from '../src/werte/presse';
 import { LANDRAT } from '../src/werte/rat';
-import { fuelle } from '../src/werte/themen';
+import { fuelle, imBezirk } from '../src/werte/themen';
 import { setzeStimmung } from './hilfen';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
@@ -183,6 +184,85 @@ describe('Vorwürfe', () => {
     }
   });
 
+  it('sofort gestrichen wird nach jedem Befehl und jede Woche, und zurück kommt genau, was er gekostet hat', () => {
+    // Dieselbe Steuersenkung, einmal mit und einmal ohne diesen Vorwurf: Danach steht beides gleich da.
+    const p = streit([{ ...STEUER }, { ...WORT }]), ohne = streit([{ ...STEUER, weg: 18 }, { ...WORT }]), [s] = p.staaten;
+    for (const x of [p, ohne]) { x.staaten[0].steuern.lohn = 45; nurGegner(x, 27); }
+    expect(s.politik.zustimmung).toBeLessThan(ohne.staaten[0].politik.zustimmung - 0.8);
+    for (const x of [p, ohne]) expect(fuehreAus(x, 0, { art: 'steuer', was: 'lohn', satz: 20 }).ok).toBe(true);
+    expect(s.gegner!.vorwuerfe.map(v => v.weg)).toEqual([27, undefined]);
+    expect(p.meldungen.at(-1)!.text).toMatch(/streicht „Lohnsteuer“ aus der Rede/);
+    expect(s.politik.zustimmung).toBeCloseTo(ohne.staaten[0].politik.zustimmung, 9);
+    // Was von selbst besser wird, fällt spätestens nach einer Woche weg.
+    const q = streit([{ art: 'truemmer', war: 18, damals: 40 }]), [u] = q.staaten;
+    nurGegner(q, 26);
+    for (const g of Object.values(q.gebaeude)) if (g.typ === 'ruine') delete q.gebaeude[g.nr];
+    for (let i = 0; i < schritteProMonat(q) / 4; i++) { expect(u.gegner!.vorwuerfe[0].weg).toBeUndefined(); schritt(q); }
+    expect(u.gegner!.vorwuerfe[0].weg).toBe(26);
+  });
+
+  it('am Wahltag zählt nur, was dann noch stimmt', () => {
+    const bis = (tu: (p: Partie, s: Staat) => void, vorwurf: Vorwurf) => {
+      const p = streit([{ ...vorwurf }]), [s] = p.staaten;
+      s.steuern.lohn = 45;
+      s.bezirke.forEach((b, i) => { b.suchende = i ? 0 : 60; });
+      nurGegner(p, 29);
+      expect(kostet(s)).toBeGreaterThan(0.2);
+      p.takt = WAHL.erste * schritteProMonat(p) - 1;
+      tu(p, s);
+      s.vorrat.nahrung = s.vorrat.kohle = 200;
+      schritt(p);
+      return -s.politik.letzteWahl!.rechnung.gruende.filter(([text]) => text.startsWith('Schürkamp: ')).reduce((n, [, zahl]) => n + zahl, 0);
+    };
+    const NOT: Vorwurf = { art: 'wohnungsnot', war: 18, damals: 60 };
+    expect(bis((_, s) => { s.steuern.lohn = 20; }, STEUER)).toBeCloseTo(0, 9);
+    expect(bis(() => {}, STEUER)).toBeCloseTo(1.5, 1);
+    // Eine Sorge, die fast vorbei ist, kostet auch am Wahltag fast nichts mehr.
+    const voll = bis(() => {}, NOT), rest = bis((_, s) => { s.bezirke[0].suchende = 24; }, NOT);
+    expect(rest).toBeGreaterThan(0);
+    expect(rest).toBeLessThan(voll / 2);
+  });
+
+  it('gegen Hunger hilft, was die Ampel gut nennt, und der Zettel sagt dasselbe wie sie', () => {
+    const p = streit([{ art: 'hunger', war: 12, damals: 1 }]), [s] = p.staaten, stand = () => gegner(p, false)!.vorwuerfe[0].loesung;
+    zumMonat(p, 25);
+    s.vorrat.nahrung = 5;
+    const { reicht } = vorschau(p, 0);
+    expect(reicht.nahrung).toBeLessThan(GEGNER.vorrat);
+    expect(stand()).toBe(`Sorg dafür, dass die Nahrung noch zwei Monate reicht. ${reichtText('Die Nahrung', reicht.nahrung)}`);
+    expect(istErledigt(p, s, s.gegner!.vorwuerfe[0])).toBe(false);
+    s.vorrat.nahrung = 500;
+    expect(istErledigt(p, s, s.gegner!.vorwuerfe[0])).toBe(true);
+    s.hunger = 0.2;
+    expect(istErledigt(p, s, s.gegner!.vorwuerfe[0])).toBe(false);
+    expect(stand()).toMatch(/ Heute hungern Menschen\.$/);
+  });
+
+  it('fehlen Höfe, führen die Beraterin und „Zeigen, wo“ in einen Bezirk, in dem wirklich einer fehlt, und dort zählt er', () => {
+    for (const startwert of [2, 7, 23]) {
+      const p = streit([{ art: 'hoefe', war: 18, damals: 9 }], 'hofbund', land(startwert)), [s] = p.staaten;
+      zumMonat(p, 20);
+      Object.assign(s.vorrat, { holz: 200, stein: 200 }); s.geld = 500;
+      for (let i = 0; i < 4; i++) {
+        const fehlt = missstaende(p, s, 'hoefe'), { ziel, loesung } = gegner(p, false)!.vorwuerfe[0];
+        if (!fehlt.some(Boolean)) break;
+        const nr = fehlt.indexOf(Math.max(...fehlt));
+        expect(loesung).toContain(imBezirk(s.bezirke[nr].name));
+        if (ziel?.art !== 'bauen') throw new Error(`${startwert}: kein Platz ${loesung}`);
+        expect([ziel.typ, p.bezirk[ziel.feld]]).toEqual(['bauernhof', nr]);
+        const rat = landrat(p).find(v => v.aktion.art === 'bauen' && ['bauernhof', 'viehhof'].includes(v.aktion.typ));
+        if (rat?.aktion.art === 'bauen') expect(p.bezirk[rat.aktion.feld]).toBe(nr);
+        expect(fuehreAus(p, 0, { art: 'bauen', typ: 'bauernhof', feld: ziel.feld }).ok).toBe(true);
+        // Was im Bau ist, zählt schon für den nächsten Platz.
+        const danach = hofbezirk(p, s);
+        if (danach >= 0) expect(fehlt[danach] - Number(danach === nr)).toBe(Math.max(...fehlt.map((n, x) => n - Number(x === nr))));
+        const neu = Object.values(p.gebaeude).at(-1)!;
+        neu.bau = null;
+        expect(missstaende(p, s, 'hoefe')[nr]).toBeLessThan(fehlt[nr]);
+      }
+    }
+  });
+
   it('eine Sorge schrumpft mit und kostet nie mehr als das Problem selbst', () => {
     const p = streit([{ art: 'wohnungsnot', war: 18, damals: 60 }]), [s] = p.staaten, text = vorwurfsgrund(s.gegner!, s.gegner!.vorwuerfe[0]), werte: number[] = [];
     for (const suchende of [600, 60, 50, 40, 30, 21]) {
@@ -319,6 +399,13 @@ describe('Reisen und Reden', () => {
       expect(kostet(s)).toBeLessThanOrEqual(GEGNER.deckel + 1e-9);
       if (m === 25) expect(kostet(s)).toBeCloseTo(GEGNER.deckel, 9);
     }
+    // Wird nicht mehr geredet, wachsen die Vorwürfe weiter. Auch dann bleibt es bei sechs, und die alten Reden geben nach.
+    const q = tour('arbeiterpartei', [{ ...WORT }, { ...ZEUGE }, { ...STEUER }]), [u] = q.staaten;
+    u.steuern.lohn = 45;
+    q.staaten[0].bezirke.forEach((b, i) => { b.einwohner = i === 1 ? 900 : 10; });
+    fasseZusammen(u);
+    for (let m = 25; m < WAHL.erste; m++) { nurGegner(q, m); expect(kostet(u), `${m}`).toBeCloseTo(GEGNER.deckel, 9); }
+    expect(kostet(u, x => x === 'Schürkamp: Reden')).toBeCloseTo(GEGNER.deckel - 4.5, 9);
   });
 
   it('warst du im Monat davor da, redet er vor leeren Bänken', () => {
@@ -346,6 +433,20 @@ describe('Reisen und Reden', () => {
     expect(s.bezirke[1].stimmung.arbeiter).toBeCloseTo(arbeiter + GEGNER.rede + 9, 9);
     s.politik.besuchAb = 0;
     expect(besuch(p, 1).ok).toBe(false);
+  });
+
+  it('hinterherzufahren macht die Rede ungeschehen, mehr nicht', () => {
+    const mit = tour(), ohne = tour();
+    ohne.staaten[0].gegner!.reise[0].leer = true;
+    for (const p of [mit, ohne]) {
+      const [s] = p.staaten;
+      zumMonat(p, 25);
+      fuehle(p, s);
+      nurGegner(p);
+      expect(besuch(p, 1).ok).toBe(true);
+      for (let i = 0; i < 4; i++) fuehle(p, s);
+    }
+    expect(mit.staaten[0].politik.zustimmung).toBeCloseTo(ohne.staaten[0].politik.zustimmung, 9);
   });
 
   it('einen Monat zu spät hilft es der Rede nicht mehr, und gesperrt bleibt gesperrt', () => {
@@ -683,7 +784,7 @@ describe('Was die Oberfläche zu sehen bekommt', () => {
 
   it('auch eine Eins steht im richtigen Satz', () => {
     const loesungen = SORGEN.map(art => gegner(streit([{ art, war: 18, damals: 4 }]), false)!.vorwuerfe[0].loesung);
-    expect(loesungen).toEqual(['Bau Wohnhäuser, bis nur noch 1 Mensch sucht.', 'Bau Betriebe, bis nur noch 1 Mensch ohne Arbeit ist.', 'Räum, bis nur noch 1 Feld übrig ist.', 'Bau Höfe, bis nur noch 1 fehlt.', 'Besorg Rohstoffe, bis nur noch 1 Betrieb steht.']);
+    expect(loesungen).toEqual(['Bau Wohnhäuser, bis nur noch 1 Mensch sucht.', 'Bau Betriebe, bis nur noch 1 Mensch ohne Arbeit ist.', 'Räum, bis nur noch 1 Feld übrig ist.', 'Bau Höfe, bis nur noch 1 fehlt. Gezählt wird je Bezirk, am meisten fehlen im Rheinland.', 'Besorg Rohstoffe, bis nur noch 1 Betrieb steht.']);
   });
 
   it('der Balken trifft genau die Schwelle, ab der ein Vorwurf erledigt ist', () => {

@@ -4,8 +4,8 @@
  */
 import { geltende, satireplatz, umzug, VOR_DER_STADT } from './kuriosesicht';
 import {
-  antragProblem, besuchProblem, besuchswirkung, darfScherzen, datum, ganzeProzent, gebaeudeVon, gegenlauf, gegnerkosten, haltungen, istSorge, istStation, missstaende, missstand, mitbringsel, monat, noetig, redengrund, spalte, stadtlagen, stichwort, streikbezirk,
-  vorratMonate, vorwurfsgrund, zehntelProzent, zeile, zeugensatz, type Grund, type Partie, type Staat, type Station, type Vorwurf,
+  antragProblem, besterPlatz, besuchProblem, besuchswirkung, darfScherzen, datum, ganzeProzent, gebaeudeVon, gegenlauf, gegnerkosten, haltungen, hofbezirk, istSorge, istStation, missstaende, missstand, mitbringsel, monat, noetig, ofenvorrat, redengrund, reichtText, spalte, stadtlagen, stichwort, streikbezirk,
+  vorschau, vorwurfsgrund, zehntelProzent, zeile, zeugensatz, type Grund, type Partie, type Staat, type Station, type Vorwurf,
 } from './logik';
 import { figurwerte, type Figur } from './werte/figuren';
 import { GEGNER as R } from './werte/gegner';
@@ -98,7 +98,6 @@ function aufgeteilt(werte: readonly number[], summe: number): number[] {
   for (const i of teile.map((_, i) => i).sort((a, b) => rest(b) - rest(a))) if (fehlt-- > 0) teile[i]++;
   return teile.map(n => n / 10);
 }
-const vorratText = (n: number): string => n < 1 ? 'weniger als einen Monat' : n < 2 ? 'einen Monat' : `${Math.floor(n)} Monate`;
 const schlimmster = (werte: readonly number[]): number => werte.reduce((a, n, i) => n > werte[a] ? i : a, 0);
 
 /** Wohin „Zeigen, wo“ führt: an den Ort, an dem es am schlimmsten ist */
@@ -112,6 +111,7 @@ function zielFuer(p: Partie, s: Staat, { art, was }: Vorwurf): Beraterziel | nul
     case 'zensur': return { art: 'staat', reiter: 'parlament', gesetz: 'presse' };
     case 'zeuge': return bezirk(s.bezirke.findIndex(b => b.name === figurwerte(was as Figur).bezirk));
     case 'truemmer': { const nr = schlimmster(missstaende(p, s, art)), g = gebaeudeVon(p, s.nr).find(x => x.typ === 'ruine' && !x.bau && p.bezirk[x.feld] === nr); return g ? { art: 'raeumen', gebaeude: g.nr, feld: g.feld } : null; }
+    case 'hoefe': { const nr = hofbezirk(p, s), feld = nr < 0 ? -1 : besterPlatz(p, s.nr, 'bauernhof', nr); return feld < 0 ? bezirk(schlimmster(missstaende(p, s, art))) : { art: 'bauen', typ: 'bauernhof', feld }; }
     case 'schnaps': case 'kurios': return null;
     default: return bezirk(schlimmster(missstaende(p, s, art)));
   }
@@ -120,8 +120,10 @@ function zielFuer(p: Partie, s: Staat, { art, was }: Vorwurf): Beraterziel | nul
 function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ernst: boolean, punkte: number): Vorwurfsansicht {
   const { art, was, war, damals } = v, offen = v.weg === undefined, { er } = gegnerfigur(partei), texte = VORWURFTEXTE[art], ziel = Math.floor(damals * R.geloest + 1e-9), zeuge = art === 'zeuge' ? figurwerte(was as Figur) : null;
   const werte = {
-    er, ziel, monat: datum(war), frist: datum(s.politik.wahl - 1), anfang: p.anfang.truemmer, kasse: Math.floor(s.geld), zeuge: zeuge?.name, im: zeuge ? imBezirk(zeuge.bezirk) : '',
-    n: art === 'hunger' || art === 'kaelte' ? vorratText(vorratMonate(p, s, art === 'hunger' ? 'nahrung' : 'kohle')) : art === 'steuer' && offen ? s.steuern[was as Steuer] : damals,
+    er, ziel, monat: datum(war), frist: datum(s.politik.wahl - 1), anfang: p.anfang.truemmer, kasse: Math.floor(s.geld), zeuge: zeuge?.name, im: imBezirk(zeuge?.bezirk ?? s.bezirke[art === 'hoefe' ? schlimmster(missstaende(p, s, art)) : 0].name),
+    n: art === 'steuer' && offen ? s.steuern[was as Steuer] : damals,
+    // Wie lange die Nahrung reicht, steht hier im selben Satz wie an der Ampel.
+    ...(art === 'hunger' && { stand: s.hunger >= 0.05 ? T.hungrig : reichtText('Die Nahrung', vorschau(p, s.nr).reicht.nahrung) }), ...(art === 'kaelte' && { soll: ofenvorrat(p, s), da: Math.floor(s.vorrat.kohle) }),
     ...(art === 'steuer' && { steuer: steuerwerte(was as Steuer).name, ueblich: steuerwerte(was as Steuer).ueblich }),
     titel: art === 'wort' ? VERSPRECHEN[was as Versprechen].titel : art === 'schnaps' ? schnapswerte(was as Schnapsidee).titel : '',
   };

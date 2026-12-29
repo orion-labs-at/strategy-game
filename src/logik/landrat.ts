@@ -18,7 +18,7 @@ import { stadtruinen, wegZumLager } from './bauen';
 import { besterPlatz, imBau } from './bauplatz';
 import { bezirkslage, bezirkVon } from './bezirke';
 import { klemme, umkreis } from './felder';
-import { gegenlauf, istSorge, istStation, stichwort } from './gegner';
+import { gegenlauf, hofbezirk, istSorge, istStation, stichwort } from './gegner';
 import { saldo, steuerfolgen, steuerProblem } from './haushalt';
 import { innenstadtBauten, innenstadtraumBis } from './innenstadt';
 import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon, wohnraum } from './kennzahlen';
@@ -242,9 +242,9 @@ const wohnungssatz = (o: Ort): string => {
 };
 
 function baue(b: Blick): void {
-  const { p, s, l, strom: jetzt } = b, tempo = tempoVon(p, SPIELER), netz = stromzustand(jetzt), brot = b.eigen.reicht.nahrung;
+  const { p, s, l, strom: jetzt } = b, wirftVor = gegenlauf(s)?.vorwuerfe.some(v => v.art === 'hoefe' && v.weg === undefined), tempo = tempoVon(p, SPIELER), netz = stromzustand(jetzt), brot = b.eigen.reicht.nahrung;
   for (const typ of TYPEN) {
-    const w = gebaeudeWerte(typ), { kosten, geld } = baukosten(p, s, typ), feld = besterPlatz(p, SPIELER, typ);
+    const w = gebaeudeWerte(typ), { kosten, geld } = baukosten(p, s, typ), feld = besterPlatz(p, SPIELER, typ, wirftVor && betriebsart(typ) === 'hof' ? hofbezirk(p, s) : -1);
     if (feld < 0) continue;
     const nr = bezirkVon(p, feld), o = b.orte[nr], aktion: Aktion = { art: 'bauen', typ, feld }, text = `${w.name} ${o.im} bauen`;
     if (typ === 'wohnhaus') {

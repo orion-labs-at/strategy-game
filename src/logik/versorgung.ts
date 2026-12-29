@@ -23,7 +23,8 @@ export interface Vorschau {
   winter: number;
 }
 
-const heizen = (p: Partie, s: Staat): number => s.einwohner * VOLK.kohle * monatsfaktor(p);
+/** Kohle, die alle Öfen des Landes in einem Wintermonat brauchen */
+export const heizen = (p: Partie, s: Staat): number => s.einwohner * VOLK.kohle * monatsfaktor(p);
 const istKalt = (m: number): boolean => WINTER.monate.includes(m % 12);
 /** Monate bis zum Ende des nächsten Winters, der laufende mitgezählt */
 const bisFruehjahr = (m: number): number => (14 - m % 12) % 12 || 12;

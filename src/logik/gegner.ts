@@ -7,17 +7,16 @@ import { schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, steuerwerte, type Steuer } from '../werte/steuern';
 import { fuelle, imBezirk, THEMEN, type Thema } from '../werte/themen';
-import { VOLK } from '../werte/wirtschaft';
-import { bezirkslage } from './bezirke';
+import { bezirkslage, bezirkVon } from './bezirke';
 import { je, klemme } from './felder';
-import { gebaeudeVon, monat } from './kennzahlen';
+import { betriebsart, gebaeudeVon, monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { wunsch } from './politik';
 import { druckeGegner } from './presse';
 import { darfScherzen } from './scherz';
-import { bedarfHoefe, blicke, fasseZusammen, kommtAn, landesanteil, setzeNachhall, type Ursachen } from './stimmung';
+import { bedarfHoefe, blicke, fasseZusammen, kommtAn, landesanteil, setzeNachhall, ursachen, type Ursachen } from './stimmung';
 import type { Chronikeintrag, Gegenlauf, Partie, Staat, Vorwurf } from './typen';
-import { monatsfaktor } from './zeit';
+import { heizen, vorschau } from './versorgung';
 
 /*
  * Vor jeder Wahl in `land` tritt jemand gegen dich an und wirft dir vor, was in deiner Amtszeit schiefging. Gewürfelt wird nicht.
@@ -41,15 +40,23 @@ export function missstaende(p: Partie, s: Staat, art: Sorge): number[] {
 /** Derselbe Missstand im ganzen Land, zum Nachzählen */
 export const missstand = (p: Partie, s: Staat, art: Sorge): number => Math.floor(missstaende(p, s, art).reduce((n, x) => n + x, 0));
 
-/** Für so viele Monate liegt Nahrung oder Kohle im Lager. */
-export const vorratMonate = (p: Partie, s: Staat, ware: 'nahrung' | 'kohle'): number => s.vorrat[ware] / Math.max(1, s.einwohner * VOLK[ware] * monatsfaktor(p));
+/** Wo der nächste Hof am meisten hilft. Was schon im Bau ist, zählt mit. -1, wenn nirgends einer fehlt */
+export function hofbezirk(p: Partie, s: Staat): number {
+  const fehlt = missstaende(p, s, 'hoefe');
+  for (const g of gebaeudeVon(p, s.nr)) if (g.bau && betriebsart(g.typ) === 'hof') fehlt[bezirkVon(p, g.feld)]--;
+  const n = Math.max(...fehlt);
+  return n > 0 ? fehlt.indexOf(n) : -1;
+}
+
+/** So viel Kohle im Lager macht die kalten Öfen vergessen. */
+export const ofenvorrat = (p: Partie, s: Staat): number => Math.ceil(heizen(p, s) * R.vorrat);
 
 /** Zieht dieser Vorwurf heute noch? Beim Zeugen hilft nur ein Besuch, siehe `hinterher`. */
 export function istErledigt(p: Partie, s: Staat, v: Vorwurf): boolean {
   switch (v.art) {
     case 'wort': return p.chronik.some(c => c.anlass === 'gehalten' && c.monat > v.war);
-    case 'hunger': return s.hunger < 0.05 && vorratMonate(p, s, 'nahrung') >= R.vorrat;
-    case 'kaelte': return s.kaelte < 0.05 && vorratMonate(p, s, 'kohle') >= R.vorrat;
+    case 'hunger': return s.hunger < 0.05 && vorschau(p, s.nr).reicht.nahrung >= R.vorrat;
+    case 'kaelte': return s.kaelte < 0.05 && s.vorrat.kohle >= ofenvorrat(p, s);
     case 'streik': return s.bezirke.every(b => !b.streik);
     case 'steuer': return s.steuern[v.was as Steuer] <= steuerwerte(v.was as Steuer).ueblich;
     case 'zensur': return !s.politik.gesetze.presse;
@@ -118,12 +125,35 @@ function belaste(s: Staat, g: Gegenlauf, v: Vorwurf, punkte: number): void {
   s.bezirke.forEach((_, i) => setzeNachhall(s, i, vorwurfsgrund(g, v), wert, { gegner: 'vorwurf', thema: themaVon(v) }, R.boden));
 }
 
+/** Was hier zurückkommt, ist keine Welle im Land. Sonst zählte `fuehle` es im nächsten Monat ein zweites Mal. */
+function ohneWelle(s: Staat, tu: () => void): void {
+  const { politik: q } = s, vorher = q.zustimmung;
+  tu();
+  fasseZusammen(s);
+  if (q.verlauf.length) q.verlauf[q.verlauf.length - 1] += q.zustimmung - vorher;
+}
+
 /** Ein Vorwurf ist vom Tisch. Was er gekostet hat, bekommst du zurück. */
 function erledige(p: Partie, s: Staat, g: Gegenlauf, v: Vorwurf): void {
   const punkte = Math.max(0, gegnerkosten(s, vorwurfsgrund(g, v))).toFixed(1).replace('.', ','), m = v.weg = monat(p);
   belaste(s, g, v, 0);
   const satz = punkte !== '0,0' ? GEGNERRAHMEN.meldungErledigt : m > g.wahl - R.reden[0] ? GEGNERRAHMEN.meldungErledigtOhne : GEGNERRAHMEN.meldungErledigtFrueh;
   melde(p, s.nr, fuelle(satz, { ...gegnerworte(g.partei), stichwort: stichwort(v).replace(/[„“]/g, ''), punkte }), 'gut');
+}
+
+/** Was du behoben hast, verschwindet sofort aus der Rede: nach jedem Befehl, jede Woche und vor dem Auszählen. Teurer wird ein Vorwurf nur am Monatswechsel. */
+export function streiche(p: Partie, s: Staat): void {
+  const g = mitGegner(p, s) ? gegenlauf(s) : null, weg = g?.vorwuerfe.filter(v => v.weg === undefined && istErledigt(p, s, v));
+  if (g && weg?.length) ohneWelle(s, () => { for (const v of weg) erledige(p, s, g, v); });
+}
+
+/** Der letzte Blick vor dem Auszählen. Was gestrichen ist, zählt nicht mehr, und eine Sorge kostet nur noch, was von ihr übrig ist. */
+export function vorDemAuszaehlen(p: Partie, s: Staat): void {
+  streiche(p, s);
+  const g = mitGegner(p, s) ? gegenlauf(s) : null, sorgen = g?.vorwuerfe.filter(v => v.weg === undefined && istSorge(v.art));
+  if (!g || !sorgen?.length) return;
+  const alle = ursachen(p, s);
+  ohneWelle(s, () => { for (const v of sorgen) belaste(s, g, v, Math.min(gegnerkosten(s, vorwurfsgrund(g, v)), gewicht(p, s, v, alle, 1))); });
 }
 
 /* ---------- Reisen und Reden ---------- */
@@ -140,12 +170,18 @@ function naechsteStation(s: Staat, g: Gegenlauf): number {
 /** Hast du beschlossen, was die Gegenseite versprochen hat? Ein Antrag allein zählt nicht. */
 export const uebernommen = (s: Staat, { versprechen: v }: Gegenlauf): boolean => !!v && s.politik.gesetze[v.gesetz] === v.stufe;
 
-/** Eine Rede vor vollem Platz. Sie verklingt wie jeder Ärger, und mehr als `deckel` kosten alle Reden und Vorwürfe zusammen nicht. */
+/** Eine Rede vor vollem Platz. Sie verklingt wie jeder Ärger. */
 function rede(s: Staat, g: Gegenlauf, nr: number): void {
-  const b = s.bezirke[nr], { gruppe } = gegnerfigur(g.partei);
-  const voll = je(GRUPPENLISTE, k => Math.max(kommtAn(s, -R.staerke * R.rede * (uebernommen(s, g) ? R.uebernommen : 1) * (k === gruppe ? 1 : R.andere)), Math.min(0, R.boden - b.stimmung[k])));
-  const teil = Math.min(1, Math.max(0, R.deckel - gegnerkosten(s)) / (-imLand(s, (i, k) => i === nr ? voll[k] : 0) || 1));
-  setzeNachhall(s, nr, redengrund(g), je(GRUPPENLISTE, k => voll[k] * teil), { gegner: 'rede', thema: 'gegenseite' }, R.boden);
+  const { gruppe } = gegnerfigur(g.partei), voll = kommtAn(s, -R.staerke * R.rede * (uebernommen(s, g) ? R.uebernommen : 1));
+  setzeNachhall(s, nr, redengrund(g), je(GRUPPENLISTE, k => voll * (k === gruppe ? 1 : R.andere)), { gegner: 'rede', thema: 'gegenseite' }, R.boden);
+}
+
+/** Mehr als `deckel` kosten Reden und Vorwürfe zusammen nie. Was zu viel ist, geht von allen Reden gleich ab, auch von den alten. */
+function deckle(s: Staat, g: Gegenlauf): void {
+  const grund = redengrund(g), reden = gegnerkosten(s, grund), zuviel = gegnerkosten(s) - R.deckel;
+  if (zuviel <= 0 || reden <= 0) return;
+  const teil = Math.max(0, 1 - zuviel / reden);
+  s.bezirke.forEach((b, i) => { const n = b.nachhall.find(x => x.text === grund); if (n) setzeNachhall(s, i, grund, je(GRUPPENLISTE, k => (n.wert[k] ?? 0) * teil)); });
 }
 
 /** Redet hier diesen oder nächsten Monat jemand gegen dich, ohne dass du schon da warst? */
@@ -157,9 +193,11 @@ export function hinterher(p: Partie, s: Staat, nr: number): string | null {
   if (!g) return null;
   const davor = hier?.monat === m + 1, danach = hier?.monat === m, { meldungBesuch, meldungBesuchVorher, meldungBesuchVorherNuechtern } = GEGNERRAHMEN;
   if (davor) hier.leer = true;
-  if (danach) { hier.beantwortet = true; setzeNachhall(s, nr, redengrund(g), {}); }
-  for (const v of g.vorwuerfe) if (v.art === 'zeuge' && v.weg === undefined && figurwerte(v.was as Figur).bezirk === s.bezirke[nr].name) erledige(p, s, g, v);
-  fasseZusammen(s);
+  if (danach) hier.beantwortet = true;
+  ohneWelle(s, () => {
+    if (danach) setzeNachhall(s, nr, redengrund(g), {});
+    for (const v of g.vorwuerfe) if (v.art === 'zeuge' && v.weg === undefined && figurwerte(v.was as Figur).bezirk === s.bezirke[nr].name) erledige(p, s, g, v);
+  });
   return davor || danach ? fuelle(danach ? meldungBesuch : darfScherzen(p, s) ? meldungBesuchVorher : meldungBesuchVorherNuechtern, { ...gegnerworte(g.partei), im: imBezirk(s.bezirke[nr].name) }) : null;
 }
 
@@ -202,6 +240,7 @@ export function gegnerMonat(p: Partie, s: Staat, alle: Ursachen[], rest: number)
   }
   const heute = g.reise.find(x => x.monat === m);
   if (heute && !heute.leer) rede(s, g, heute.bezirk);
+  deckle(s, g);
   // Genau einen Monat vorher steht fest, wo es weitergeht. Danach ändert sich das nicht mehr.
   if ((R.reden as readonly number[]).includes(rest - 1) && !g.reise.some(x => x.monat === m + 1)) g.reise.push({ bezirk: naechsteStation(s, g), monat: m + 1 });
   fasseZusammen(s);

@@ -10,6 +10,7 @@ import { baue, raeumeStadt, reisseAb, setzeGebaeude } from './bauen';
 import { baustelleSchritt, betriebSchritt } from './betriebe';
 import { FELDER } from './felder';
 import { verteileGebiet } from './gebiet';
+import { streiche, vorDemAuszaehlen } from './gegner';
 import { erzeugeKarte } from './karte';
 import { botMonat } from './bots';
 import { bestand, notiere } from './chronik';
@@ -37,7 +38,7 @@ import { monatswechsel, neuesBuch, zehre } from './volk';
 import { besuche, wahltag } from './wahl';
 import { weltlageMonat } from './weltlage';
 import { weltmarktMonat } from './weltmarkt';
-import { schritteProMonat } from './zeit';
+import { monat, schritteProMonat } from './zeit';
 import { ZIELREGEL } from '../werte/ziele';
 
 export const VERSION = 10;
@@ -112,6 +113,12 @@ const NICHT_IN_LAND: Partial<Record<Aktion['art'], string>> = {
 
 /** Einziger Weg, auf dem Spieler und Bots die Partie verändern. `grund` steht als Begründung auf einem Vertragsangebot. */
 export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: string): Ergebnis {
+  const e = befolge(p, staat, aktion, grund);
+  if (e.ok) streiche(p, p.staaten[staat]);
+  return e;
+}
+
+function befolge(p: Partie, staat: number, aktion: Aktion, grund?: string): Ergebnis {
   const s = p.staaten[staat], nein = p.umfang === 'land' ? NICHT_IN_LAND[aktion.art] : undefined;
   if (nein) return { ok: false, grund: nein };
   switch (aktion.art) {
@@ -150,8 +157,8 @@ export function schritt(p: Partie): void {
     if (g.bau) baustelleSchritt(p, g); else betriebSchritt(p, g, tempo[g.staat]!(g.typ, g));
   }
   for (const t of Object.values(p.traeger)) traegerSchritt(p, t);
-  const imMonat = p.takt % schritteProMonat(p);
-  if (imMonat === 0) monatEnde(p);
+  const jeMonat = schritteProMonat(p), imMonat = p.takt % jeMonat;
+  if (imMonat === 0) monatEnde(p); else if (imMonat % (jeMonat / 4) === 0) streiche(p, p.staaten[SPIELER]);
   // Die Bots denken nacheinander nach, damit kein einzelner Schritt lange dauert.
   const denker = p.staaten[imMonat / 4];
   if (denker?.kern) botMonat(p, denker, (a, grund) => fuehreAus(p, denker.nr, a, grund));
@@ -169,7 +176,11 @@ function monatEnde(p: Partie): void {
   weltlageMonat(p, welt);
   const allein = p.umfang === 'land';
   if (allein) { innenstadtMonat(p); weltmarktMonat(p); } else handelsmonat(p);
-  for (const s of p.staaten) { const urnen = wahltag(p, s); politikMonat(p, s, monatswechsel(p, s), urnen); }
+  for (const s of p.staaten) {
+    if (monat(p) === s.politik.wahl) vorDemAuszaehlen(p, s);
+    const urnen = wahltag(p, s);
+    politikMonat(p, s, monatswechsel(p, s), urnen);
+  }
   for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); vereinMonat(p, s); ereignisMonat(p, s); gruendungsMonat(p, s); briefMonat(p, s); zielMonat(p, s); radioMonat(p, s); }
   // Allein auf der Karte gibt es niemanden zu überholen.
   if (!allein) rangMonat(p);

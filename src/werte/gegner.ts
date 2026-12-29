@@ -3,8 +3,8 @@ export const GEGNER = {
   /** 0 = aus, 0.6 = zurückhaltend, 1 = normal, 1.4 = kämpferisch. Vervielfacht jede Wirkung. Eine Oberfläche dafür kommt mit den Spieleinstellungen (Kapitel 49). */
   staerke: 1,
   geruecht: 15, antritt: 12, duell: 2,
-  /** Wer erst später dazukommt, etwa mit einem alten Spielstand, bekommt keinen Gegner mehr. */
-  spaetestens: 7,
+  /** Später tritt niemand mehr an. Ein alter Spielstand mit sieben Monaten bis zur Wahl bekommt am nächsten Monatswechsel gerade noch einen Gegner. */
+  spaetestens: 6,
   /** In diesen Monaten vor der Wahl wird geredet. */
   reden: [5, 4, 3, 1],
   /** Höchstens so viele Vorwürfe, festgelegt beim Antritt */
@@ -25,7 +25,7 @@ export const GEGNER = {
   schnapsAb: 34, schnapsKasse: 150, schnapsMonate: 12,
   /** So lange darf ein Erlebnis zurückliegen, damit jemand als Zeuge auftritt. */
   zeugeMonate: 12,
-  /** Für so viele Monate muss der Vorrat reichen, damit Hunger und Kälte erledigt sind. */
+  /** So viele Monate muss die Nahrung nach der Vorausrechnung noch reichen, damit der Hunger erledigt ist, und für so viele Wintermonate muss Kohle im Lager liegen. */
   vorrat: 2,
   /** Eine Rede vor vollem Platz: Punkte im Bezirk bei der eigenen Gruppe und Anteil bei den anderen. Tiefer als `boden` drückt sie niemanden. */
   rede: 8, andere: 0.5, boden: 35,

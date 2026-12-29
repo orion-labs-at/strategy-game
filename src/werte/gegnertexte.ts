@@ -51,14 +51,14 @@ export const VORWURFTEXTE = {
     nuechtern: 'Im {monat} wurde ein Versprechen gebrochen: „{titel}“.',
   },
   hunger: {
-    stichwort: 'der Hunger', loesung: 'Leg Nahrung für zwei Monate ins Lager. Heute reicht sie für {n}.',
+    stichwort: 'der Hunger', loesung: 'Sorg dafür, dass die Nahrung noch zwei Monate reicht. {stand}',
     arbeiterpartei: 'Im {monat} haben Menschen gehungert. Darüber mache ich keine Scherze. Ich frage nur, wer damals im Amt war.',
     wirtschaft: 'Im {monat} haben Menschen gehungert. Darüber mache ich keine Scherze. Ich frage nur, wer damals im Amt war.',
     hofbund: 'Im {monat} haben Menschen gehungert. Darüber mache ich keine Scherze. Ich frage nur, wer damals im Amt war.',
     nuechtern: 'Im {monat} haben Menschen gehungert. Ich frage, wer damals im Amt war.',
   },
   kaelte: {
-    stichwort: 'die kalten Öfen', loesung: 'Leg Kohle für zwei Monate ins Lager. Heute reicht sie für {n}.',
+    stichwort: 'die kalten Öfen', loesung: 'Leg {soll} Kohle ins Lager, so viel brauchen alle Öfen in zwei Wintermonaten. Heute liegen dort {da}.',
     arbeiterpartei: 'Im {monat} blieben Öfen kalt. Das vergisst man nicht.',
     wirtschaft: 'Im {monat} blieben Öfen kalt. Das vergisst man nicht.',
     hofbund: 'Im {monat} blieben Öfen kalt. Das vergisst man nicht.',
@@ -121,7 +121,7 @@ export const VORWURFTEXTE = {
     nuechtern: 'Von {anfang} Trümmerfeldern liegen noch {n} da.',
   },
   hoefe: {
-    stichwort: 'fehlende Höfe', loesung: 'Bau Höfe, bis nur noch {ziel} {ziel|fehlt|fehlen}.',
+    stichwort: 'fehlende Höfe', loesung: 'Bau Höfe, bis nur noch {ziel} {ziel|fehlt|fehlen}. Gezählt wird je Bezirk, am meisten fehlen {im}.',
     arbeiterpartei: 'Es fehlen {n} Höfe. Brot kommt nicht vom Bäcker, das steht sogar in unserem Protokoll.',
     wirtschaft: 'Es fehlen {n} Höfe. Selbst mir ist aufgefallen, dass Butter irgendwo herkommt.',
     hofbund: 'Es fehlen {n} Höfe. Ich habe 90 Hektar, aber alles kann ich auch nicht machen.',
@@ -236,6 +236,7 @@ export const GEGNERRAHMEN = {
   halb: 'Du hast es zugegeben. Es wirkt nur noch halb.',
   uebernommen: 'Du hast es selbst beschlossen. {Seine} Reden wirken nur noch halb.',
   studio: 'Zurück ins Studio',
+  hungrig: 'Heute hungern Menschen.',
   stempel: 'Erledigt', stempelUebernommen: 'Übernommen',
   zeigen: 'Zeigen, wo',
   ruhe: 'Bis {datum} kostet dich das nichts. Danach jeden Monat etwas mehr, am Wahltag höchstens {hoechstens} Punkte.',
