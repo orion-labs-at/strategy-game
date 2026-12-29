@@ -39,6 +39,9 @@ const vonVereinen = (x: { art: Ereignisart } | null): boolean => !!x && !!ereign
 /** Wartet schon eine Vereinsakte, kündigt sie sich an oder liegt sie auf dem Tisch? */
 const unterwegs = (s: Staat): boolean => [...s.nachspiel, s.naht, s.ereignis].some(vonVereinen);
 
+/** Füllt noch jeder, der zu dieser Akte gehört, einen Marktplatz? */
+export const grossGenug = (s: Staat, art: Ereignisart): boolean => ereigniswerte(art).verein!.every(a => laufende(s).some(v => v.art === a && v.stand >= R.gross));
+
 /* ---------- Fahrplan ---------- */
 
 /** Wo die Wahlperiode steht, umgerechnet auf die Monate der ersten, und um wie viel langsamer alles geht. Wer ohne Wahlen weiterregiert, bekommt trotzdem Perioden. */
@@ -103,7 +106,7 @@ export function vereinMonat(p: Partie, s: Staat): void {
   wachse(s, lagewerte(p, s), mal);
   if (!aktiv.length) return;
   // Eine wartende Akte fällt aus, wenn ihr Verein inzwischen geschrumpft ist oder die Zeit nicht mehr reicht. Vor der Wahl ist Ruhe.
-  s.nachspiel = s.nachspiel.filter(x => !vonVereinen(x) || jetzt < R.verfall && ereigniswerte(x.art).verein!.every(a => aktiv.some(v => v.art === a && v.stand >= R.gross)));
+  s.nachspiel = s.nachspiel.filter(x => !vonVereinen(x) || jetzt < R.verfall && grossGenug(s, x.art));
   if (jetzt < H.von || unterwegs(s)) return;
   const gross = aktiv.filter(v => v.stand >= R.gross);
   if (jetzt >= R.verfall || !gross.length && jetzt >= H.schlaf) { for (const v of aktiv) v.ende = 'schlaeft'; return; }

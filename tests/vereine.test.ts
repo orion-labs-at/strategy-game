@@ -282,6 +282,18 @@ describe('Brief, Höhepunkt und Bündnis', () => {
     kreise()[1].stand = 20; stelle(20); vereinMonat(p, s); expect(s.nachspiel).toEqual([]);
   });
 
+  it('Kostet ihn dein Brief nach der Ankündigung den Marktplatz, gibt es Entwarnung. Der Größere der beiden bekommt danach seine eigene Akte.', () => {
+    const b = briefVon('geradelinie'), schrumpft = briefwerte(b).antworten.findIndex(a => a.stand === SCHRUMPFT);
+    paar(70, 70); stelle(R.hoehepunkt.warten); s.geld = 500; s.brief = { art: b, bezirk: 1, nr: 20, bis: 99 };
+    vereinMonat(p, s); ereignisMonat(p, s); expect(s.naht?.art).toBe('spirale');
+    expect(fuehreAus(p, 0, { art: 'leserbrief', antwort: schrumpft })).toEqual({ ok: true });
+    stelle(R.hoehepunkt.warten + 1); vereinMonat(p, s); ereignisMonat(p, s);
+    expect(s.ereignis).toBeNull(); expect(p.meldungen.some(m => m.text.startsWith(`Entwarnung: „${ereigniswerte('spirale').titel}“`))).toBe(true);
+    expect(vonVereinen(lauf(R.verfall))).toEqual(['wanderung']); expect(kreise().map(v => v.ende)).toEqual(['gross', 'schlaeft']);
+    // Ohne Antwort bleibt es beim Bündnis.
+    p = land(3); [s] = p.staaten; paar(70, 70); stelle(R.hoehepunkt.warten - 1); expect(vonVereinen(lauf(R.verfall))).toEqual(['spirale']);
+  });
+
   it('Ist der Verein fertig, bevor du seinen Brief beantwortest, verspricht der Brief nichts mehr über ihn', () => {
     s.vereine = [verein('kreisdenker', 45, { brief: 20, ende: 'schlaeft' })]; s.brief = { art: briefVon('kreisdenker'), bezirk: 1, nr: 20, bis: 23 };
     const b = leserbrief(p)!;
