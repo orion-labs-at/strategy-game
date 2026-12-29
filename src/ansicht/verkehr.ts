@@ -100,8 +100,10 @@ export class Verkehr {
     schwarm.setze(M.compose(V.set(x, o.h, y), Q, G.setScalar(groesse)), farbe);
   }
 
-  zeichne(lage: Uebersicht, sekunden: number): void {
+  /** `anteil` dünnt auf schwachen Rechnern nur die Lastwagen aus. */
+  zeichne(lage: Uebersicht, sekunden: number, anteil: number): void {
     const alle = [this.laster, this.wagen, this.lok, ...this.anhaenger, ...this.kaehne], ziel = this.strassen.length ? verkehrsmenge(lage.staat) : { laster: 0, zuege: 0, kaehne: 0 };
+    ziel.laster = Math.round(ziel.laster * anteil);
     this.zeit += sekunden;
     this.dampf = [];
     for (const s of alle) s.beginne();

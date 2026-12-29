@@ -8,6 +8,7 @@ import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
 import { Kamera } from './kamera';
 import type { Bauart } from './gebaeudemodelle';
+import { dichteFuer, miss, neueMessung, STUFEN, type Grafikstufe, type Grafikwahl } from './grafikstufen';
 import { Leben } from './leben';
 import { stimmeFarbenAb, Tageslauf, type Tagesstand } from './licht';
 import { Natur } from './natur';
@@ -67,9 +68,8 @@ export class Buehne {
   });
   private gelaende: readonly number[] | null = null;
   private kartenstand = -1;
-  private dichte = Math.min(2, window.devicePixelRatio || 1);
-  private mittel = 16;
-  private bilder = 0;
+  private wahl: Grafikwahl = 'auto';
+  private messung = neueMessung();
 
   constructor(leinwand: HTMLCanvasElement, private readonly ebene: HTMLCanvasElement, karte: Karte) {
     stimmeFarbenAb();
@@ -81,8 +81,6 @@ export class Buehne {
     this.maler.shadowMap.type = PCFShadowMap;
     this.kamera = new Kamera(karte.breite);
     this.szene.background = new Color('#22312f');
-    this.sonne.castShadow = true;
-    this.sonne.shadow.mapSize.set(2048, 2048);
     this.sonne.shadow.bias = -0.0006;
     this.sonne.shadow.normalBias = 0.025;
     const tisch = new Mesh(new PlaneGeometry(600, 600), new MeshStandardMaterial({ color: '#33443f', roughness: 1 }));
@@ -112,19 +110,29 @@ export class Buehne {
   }
 
   /** Für Messungen beim Entwickeln */
-  get aufwand(): { zuege: number; dreiecke: number; dichte: number } { const { calls, triangles } = this.maler.info.render; return { zuege: calls, dreiecke: triangles, dichte: this.dichte }; }
+  get aufwand(): { zuege: number; dreiecke: number; dichte: number; stufe: Grafikstufe } { const { calls, triangles } = this.maler.info.render; return { zuege: calls, dreiecke: triangles, dichte: this.maler.getPixelRatio(), stufe: this.stufe }; }
+
+  /** Grafikstufe, die gerade gilt */
+  get stufe(): Grafikstufe { return this.wahl === 'auto' ? this.messung.stufe : this.wahl; }
+  /** Eine feste Stufe bleibt. `auto` beginnt bei Schön und geht herunter, wenn die Bilder dauerhaft zu langsam kommen. */
+  stelleGrafik(wahl: Grafikwahl): void {
+    if (wahl === this.wahl) return;
+    this.wahl = wahl;
+    this.messung = neueMessung();
+  }
 
   zeichne(a: Auftrag): void {
     const { karte, lage } = a, { nr, farbe } = lage.staat;
     if (karte.gelaende !== this.gelaende) this.baueWelt(karte, farbe);
     this.passeAn(a.sekunden);
+    const { natur, leben } = STUFEN[this.stufe];
     if (karte.stand !== this.kartenstand) {
       this.kartenstand = karte.stand;
       this.relief.setzeBruecken(karte);
-      this.natur.stelle(karte, nr);
+      this.natur.stelle(karte, nr, natur);
       this.verkehr.verlege(karte);
       this.boden.male(karte, lage.gebaeude, nr, farbe, this.verkehr.gleise);
-    }
+    } else if (natur !== this.natur.menge) this.natur.stelle(karte, nr, natur);
     // Jahreszeit: Januar ist Monat 0
     const m = (lage.zeit.monat % 12) + lage.zeit.anteil, naehe = (mitte: number, breite: number) => { const d = Math.min(Math.abs(m - mitte), 12 - Math.abs(m - mitte)); return Math.max(0, Math.min(1, (breite - d) / 1.4 + 0.5)); };
     const winter = naehe(0.4, 1.7), herbst = naehe(9.6, 1.5);
@@ -135,9 +143,9 @@ export class Buehne {
     this.boden.zeigeStimmung(stimmung, lage.staat.bezirke, this.ruhig?.matches ? 1 : a.sekunden);
     this.bauten.licht.uGross.value = 1 + 0.75 * Math.max(0, this.kamera.weite - 0.4);
     this.bauten.gleicheAb(lage, karte, a.spielsekunden, a.uhr);
-    this.verkehr.zeichne(lage, a.spielsekunden);
+    this.verkehr.zeichne(lage, a.spielsekunden, leben);
     this.leben.beobachte(lage.gebaeude);
-    this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, this.demo(lage, karte), a.uhr, tag.nacht);
+    this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, this.demo(lage, karte), a.uhr, tag.nacht, leben);
     this.leuchte(tag.nacht);
 
     const n = karte.breite, geht = !a.probe?.grund;
@@ -211,19 +219,20 @@ export class Buehne {
     if (c.right !== halb) { c.left = c.bottom = -halb; c.right = c.top = halb; c.near = 5; c.far = 130; c.updateProjectionMatrix(); }
   }
 
-  /** Fenstergröße übernehmen. Auf schwachen Rechnern sinkt die Auflösung von selbst. */
+  /** Fenstergröße und Grafikstufe übernehmen: Auflösung und Schattenbild. Das alte Schattenbild gibt die Grafikkarte frei. */
   private passeAn(sekunden: number): void {
     this.kamera.groesse(window.innerWidth, window.innerHeight);
-    if (sekunden > 0 && sekunden < 0.2) { this.mittel += (sekunden * 1000 - this.mittel) * 0.03; this.bilder++; }
-    if (this.bilder > 120 && this.mittel > 27 && this.dichte > 0.75) {
-      this.dichte = Math.max(0.75, this.dichte * 0.8);
-      if (this.dichte < 1 && this.sonne.shadow.mapSize.x > 1024) { this.sonne.shadow.mapSize.set(1024, 1024); this.sonne.shadow.map?.dispose(); this.sonne.shadow.map = null; }
-      this.bilder = 0;
-      this.mittel = 16;
+    if (this.wahl === 'auto' && !document.hidden) this.messung = miss(this.messung, sekunden);
+    const { stufe, sonne } = this, { schatten } = STUFEN[stufe], dichte = dichteFuer(stufe, window.devicePixelRatio);
+    if (sonne.castShadow !== schatten > 0 || (schatten && sonne.shadow.mapSize.x !== schatten)) {
+      sonne.castShadow = schatten > 0;
+      if (schatten) sonne.shadow.mapSize.set(schatten, schatten);
+      sonne.shadow.map?.dispose();
+      sonne.shadow.map = null;
     }
     const groesse = this.maler.getSize(GROESSE);
-    if (groesse.x !== window.innerWidth || groesse.y !== window.innerHeight || this.maler.getPixelRatio() !== this.dichte) {
-      this.maler.setPixelRatio(this.dichte);
+    if (groesse.x !== window.innerWidth || groesse.y !== window.innerHeight || this.maler.getPixelRatio() !== dichte) {
+      this.maler.setPixelRatio(dichte);
       this.maler.setSize(window.innerWidth, window.innerHeight, false);
     }
   }

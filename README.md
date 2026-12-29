@@ -42,6 +42,8 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 
 **Speichern:** Das Spiel sichert alle sechs Spielmonate, kurz vor jeder Wahl und beim Beenden von selbst. Dazu gibt es drei eigene Plätze. Alles liegt im Browser auf deinem Rechner. Stände aus älteren Fassungen lassen sich nicht laden.
 
+**Wenn es ruckelt:** In den Einstellungen gibt es die Grafikstufen Einfach, Mittel und Schön. Automatisch beginnt bei Schön und geht von selbst herunter, wenn die Bilder dauerhaft zu langsam kommen.
+
 ## Was drin ist
 
 - **Westdeutschland 1950:** eine Karte des ganzen Landes in 3D mit zehn Städten, sechs Bezirken und 47 Trümmerfeldern

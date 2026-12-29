@@ -1,4 +1,5 @@
-import { echte, el } from './dom';
+import { GRAFIKWAHL, type Grafikwahl } from '../ansicht/grafikstufen';
+import { echte, el, setze } from './dom';
 import type { Einstellungen } from './einstellungen';
 import { eintrag, freierEigener, hebeAuf, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Platz } from './speicher';
 import { zufaelligerStartwert, type Leitstand } from './leitstand';
@@ -25,6 +26,8 @@ const STEUERUNG: [string, string, ('land' | 'europa')?][] = [
   ['Rechtsklick, Esc', 'Abbrechen, dann Menü'],
 ];
 
+const GRAFIK: Record<Grafikwahl, string> = { auto: 'Automatisch', einfach: 'Einfach', mittel: 'Mittel', schoen: 'Schön' };
+
 /** Startbildschirm und Pausenmenü mit Spielständen, Einstellungen und dem Abschied für heute */
 export class Menue {
   private readonly dialog = el('dialog', { class: 'menue', 'aria-label': 'Menü' });
@@ -32,6 +35,7 @@ export class Menue {
   private seite: Seite = 'haupt';
   private readonly hinweis = el('p', { class: 'hinweis', role: 'status' });
   private readonly startwert = el('input', { type: 'text', inputmode: 'numeric', maxlength: 9, id: 'startwert', autocomplete: 'off', value: zufaelligerStartwert() });
+  private readonly grafiktext = el('span');
   /** Knopf, der auf Bestätigung wartet */
   private frage = '';
   private readonly los = el('button', { type: 'submit', class: 'taste gross haupt' }, 'Regierung übernehmen');
@@ -54,6 +58,12 @@ export class Menue {
     document.body.classList.toggle('am-start', anlass === 'start');
     this.geh('haupt');
     if (!this.dialog.open) this.dialog.showModal();
+  }
+
+  /** Solange die Einstellungen offen sind, kann „Automatisch“ die Stufe wechseln. */
+  aktualisiere(): void {
+    const { einstellungen, buehne } = this.leitstand;
+    setze(this.grafiktext, `Ruckelt das Spiel, hilft eine einfachere Stufe.${einstellungen.grafik === 'auto' ? ` Gerade gilt: ${GRAFIK[buehne.stufe]}.` : ''}`);
   }
 
   private schliesse(): void {
@@ -123,14 +133,16 @@ export class Menue {
 
   private einstellungen(): (Node | null)[] {
     const { leitstand } = this, e = leitstand.einstellungen;
-    const wahl = <K extends keyof Einstellungen>(name: string, text: string, k: K, werte: [Einstellungen[K], string][]) => el('div', { class: 'schalter' },
+    const wahl = <K extends keyof Einstellungen>(name: string, text: string | Node, k: K, werte: [Einstellungen[K], string][]) => el('div', { class: 'schalter' },
       el('div', {}, el('strong', { id: `e-${k}` }, name), el('p', { class: 'klein' }, text)),
       el('div', { class: 'reihe', role: 'group', 'aria-labelledby': `e-${k}` }, ...werte.map(([w, n]) => el('button', { class: 'taste', 'data-merk': `${k}-${w}`, 'aria-pressed': String(e[k] === w), onclick: () => { leitstand.stelleEin({ [k]: w }); this.male(); this.dialog.querySelector<HTMLElement>(`[data-merk="${k}-${w}"]`)?.focus(); } }, n))));
+    this.aktualisiere();
     const anAus: [boolean, string][] = [[true, 'An'], [false, 'Aus']];
     return [
       this.kopf('Einstellungen'),
       wahl('Tag und Nacht', 'Aus heißt: Es bleibt immer hell.', 'tagnacht', anAus),
       wahl('Schriftgröße', 'Gilt für alle Texte und Zahlen.', 'schrift', [[1, 'Normal'], [2, 'Größer'], [3, 'Groß']]),
+      wahl('Grafik', this.grafiktext, 'grafik', GRAFIKWAHL.map(w => [w, GRAFIK[w]])),
       wahl('Staatssekretärin', 'Sie führt dich ein und rät dir danach.', 'berater', anAus),
       this.anlass === 'pause' && leitstand.imLand ? el('button', { class: 'verweis', onclick: () => { leitstand.stelleEin({ berater: true }); leitstand.berater.vonVorn(); this.male(); this.hinweis.textContent = 'Die Einführung beginnt noch einmal von vorn.'; } }, 'Einführung noch einmal zeigen') : null,
       this.hinweis,

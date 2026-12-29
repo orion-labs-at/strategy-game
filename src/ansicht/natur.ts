@@ -28,6 +28,8 @@ export class Natur {
   private laubfarben: { netz: InstancedMesh; toene: number[] } | null = null;
   private herbst = -1;
   private stand = '';
+  /** Anteil der Bäume, die gerade stehen */
+  menge = 1;
 
   constructor(private readonly relief: Relief, ebene: Record<string, { value: unknown }>) {
     this.stoff.onBeforeCompile = s => {
@@ -49,13 +51,16 @@ export class Natur {
     };
   }
 
-  /** Stellt Bäume neu auf, wenn Wald gerodet oder ein Weg gebaut wurde. */
-  stelle(karte: Karte, staat: number): void {
+  /** Stellt Bäume neu auf, wenn Wald gerodet, ein Weg gebaut oder die Grafikstufe gewechselt wurde. */
+  stelle(karte: Karte, staat: number, menge: number): void {
     const n = karte.breite, land = karte.staedte.length > 0, stand = karte.gelaende.map((g, f) => g === GELAENDE.wald && !karte.weg[f] && !karte.bebaut[f] ? 1 : karte.rohstoff[f] && !karte.bebaut[f] && !karte.weg[f] ? 2 : 0).join('');
-    if (stand === this.stand) return;
+    if (stand === this.stand && menge === this.menge) return;
     this.stand = stand;
+    this.menge = menge;
     const orte: Record<keyof typeof this.formen, { m: Matrix4; ton: number; fremd: number }[]> = { nadel: [], laub: [], erz: [], kohle: [], fels: [], oel: [] };
     let fremd = false;
+    // Stehen weniger Bäume, sind sie etwas größer. So bleibt der Wald von weitem ein Wald.
+    const dick = 1 + (1 - menge) * 0.45;
     const setze = (art: keyof typeof this.formen, x: number, y: number, groesse: number, dreh: number, ton = 0, tiefer = 0.03) =>
       orte[art].push({ ton, fremd: +fremd, m: new Matrix4().compose(new Vector3(x, this.relief.hoehe(x, y) - tiefer, y), new Quaternion().setFromAxisAngle(HOCH, dreh), new Vector3(groesse, groesse * (0.9 + 0.25 * streu(x * 97, y * 89, 3)), groesse)) });
     for (let f = 0; f < n * n; f++) {
@@ -63,11 +68,11 @@ export class Natur {
       if (!frei) continue;
       fremd = land && karte.besitz[f] !== staat;
       if (karte.gelaende[f] === GELAENDE.wald) {
-        const nadel = rausch(x / 7, y / 7, 51), zahl = fremd ? 2 + Math.floor(streu(x, y, 1) * 1.6) : 4 + Math.floor(streu(x, y, 1) * 2.4);
+        const nadel = rausch(x / 7, y / 7, 51), zahl = Math.round((fremd ? 2 + Math.floor(streu(x, y, 1) * 1.6) : 4 + Math.floor(streu(x, y, 1) * 2.4)) * menge);
         for (let i = 0; i < zahl; i++) {
           const w = (i + streu(x, y, 10 + i) * 0.7) / zahl * Math.PI * 2, r = i ? 0.2 + 0.24 * streu(x, y, 20 + i) : 0.06;
           const art = streu(x, y, 30 + i) < nadel * 1.5 - 0.25 ? 'nadel' : 'laub';
-          setze(art, x + Math.cos(w) * r, y + Math.sin(w) * r, 0.78 + 0.55 * streu(x, y, 40 + i), w * 3, streu(x, y, 50 + i));
+          setze(art, x + Math.cos(w) * r, y + Math.sin(w) * r, (0.78 + 0.55 * streu(x, y, 40 + i)) * dick, w * 3, streu(x, y, 50 + i));
         }
       }
       const brocken = karte.rohstoff[f] === ROHSTOFF.erz ? 'erz' : karte.rohstoff[f] === ROHSTOFF.kohle ? 'kohle' : null;
@@ -75,7 +80,7 @@ export class Natur {
       else if (karte.rohstoff[f] === ROHSTOFF.oel) for (let i = 0; i < 2; i++) setze('oel', x + (streu(x, y, 70 + i) - 0.5) * 0.6, y + (streu(x, y, 73 + i) - 0.5) * 0.6, 0.8 + streu(x, y, 76 + i) * 0.8, i, 0, -0.012);
       else if (karte.gelaende[f] === GELAENDE.gebirge && streu(x, y, 80) < 0.45) setze('fels', x + (streu(x, y, 81) - 0.5) * 0.9, y + (streu(x, y, 82) - 0.5) * 0.9, 0.7 + streu(x, y, 83), streu(x, y, 84) * 6);
     }
-    for (const alt of [...this.gruppe.children]) { (alt as InstancedMesh).dispose(); this.gruppe.remove(alt); }
+    for (const alt of [...this.gruppe.children] as InstancedMesh[]) { alt.geometry.dispose(); alt.dispose(); this.gruppe.remove(alt); }
     for (const [art, liste] of Object.entries(orte) as [keyof typeof this.formen, { m: Matrix4; ton: number; fremd: number }[]][]) {
       if (!liste.length) continue;
       const netz = new InstancedMesh(this.formen[art], this.stoff, liste.length);
