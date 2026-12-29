@@ -375,7 +375,7 @@ Liegt in einer Stadt kein Trümmerfeld mehr, entscheidest du einmal, wie ihre In
 - Die Frage steht in der Kopfleiste, auf dem Schreibtisch und im Fenster des Rathauses. In der Kopfleiste steht immer nur eine Stadt, im Rathaus erreichst du jede. Von selbst geht nichts auf
 - Wer die Akte weglegt, wird oben nicht weiter an diese Stadt erinnert. Auf dem Schreibtisch bleibt sie liegen, nimmt dort aber weder dem Leserbrief noch der Vorschau auf die nächsten Termine den Platz
 - Der neue Wohnraum zählt beim Versprechen „Neue Wohnungen, Wort drauf“ und beim Ziel „Ein Schlüssel für jeden“ mit, sobald die Innenstadt fertig ist, auch noch im Monat der Abrechnung
-- Die Akte sagt, wie viele Menschen im Bezirk eine Wohnung suchen und was bis zur Wahl nicht mehr fertig wird
+- Die Akte sagt, wie viele Menschen im Bezirk eine Wohnung suchen, für wie viele dort schon gebaut wird und was bis zur Wahl nicht mehr fertig wird
 - Alle zehn Städte alt kosten 200 Stein und bringen im Land 1,5 Punkte. Alle zehn neu kosten 400 Geld, bringen 0,4 Punkte und Wohnraum für 160 Menschen
 
 Auf der Karte erkennst du die Antwort sofort. Alt heißt Marktplatz mit Brunnen, Giebel, rote Ziegeldächer und warmes Pflaster. Neu heißt breite Straße mit Autos, helle Häuser mit flachem Dach und graue Platten. Auch alle Wohnhäuser der Stadt wechseln ihr Gesicht, sobald die Innenstadt fertig ist, und neue entstehen gleich im Stil ihrer Stadt. Solange gebaut wird, steht am Markt ein Kran. In Bonn bleibt das Bundeshaus, nur sein Vorplatz ändert sich. Auf der Lagekarte ist eine alte Stadt ein rotes Giebelhaus und eine neue ein weißer Doppelblock.

@@ -37,4 +37,4 @@ export { bestand } from './chronik';
 export { briefProblem } from './leserbriefe';
 export { briefschreiber, buerger, type Buerger } from './buerger';
 export { waehleAus, wuerfel } from './zufall';
-export { besterPlatz } from './bauplatz';
+export { besterPlatz, imBau } from './bauplatz';

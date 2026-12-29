@@ -108,6 +108,12 @@ describe('Die Akte', () => {
     expect(sagt(0, s.politik.wahl - 6)).toBe('Im Rheinland hat jeder ein Dach über dem Kopf. Vor der Wahl wird beides nicht mehr fertig.');
     p.frei = true;
     expect(sagt(0, s.politik.wahl - 6)).toBe('Im Rheinland hat jeder ein Dach über dem Kopf.');
+    // Bonn liegt im selben Bezirk. Was dort entsteht, muss bei Köln niemand noch einmal bauen.
+    raeume(p, 'Bonn');
+    waehle(p, 'Bonn', 'neu');
+    expect(sagt(14)).toBe('Im Rheinland suchen 14 Menschen eine Wohnung. Für 8 wird dort schon gebaut.');
+    expect(sagt(8)).toBe('Im Rheinland suchen 8 Menschen eine Wohnung. Dort wird schon genug gebaut.');
+    expect(sagt(0)).toBe('Im Rheinland hat jeder ein Dach über dem Kopf.');
   });
 });
 
