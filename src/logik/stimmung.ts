@@ -67,6 +67,9 @@ export type Ursachen = Record<Gruppe, Ursache[]>;
 /** Um welchen Anteil die Wirtschaft in zwölf Monaten gewachsen ist. Im ersten Jahr null. */
 export function wachstum(s: Staat): number | null { const vor = s.verlauf[s.verlauf.length - 13]; return vor ? s.kraft / vor - 1 : null; }
 
+/** So viele Höfe erwarten die Bauern eines Bezirks. */
+export const bedarfHoefe = (b: Bezirk): number => Math.max(0.6, Math.max(1, b.einwohner) * b.anteile.bauern / URSACHEN.bauernJeHof);
+
 /** Alle Ursachen je Bezirk und Gruppe, ohne Nachhall. Reine Abfrage. */
 export function ursachen(p: Partie, s: Staat): Ursachen[] {
   const m = monat(p), q = s.politik, U = URSACHEN, lagen = bezirkslage(p, s.nr), orte = blicke(p, s), { deckung } = strom(p, s.nr), dunkel = deckung < STROM.ausfallUnter ? (1 - deckung) * U.strom : 0;
@@ -109,7 +112,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     an('arbeiter', 'arbeitslos', ohneArbeit > U.arbeitslosAb ? 'Arbeitslosigkeit' : 'Arbeit für alle', ohneArbeit > U.arbeitslosAb ? -(ohneArbeit - U.arbeitslosAb) * 100 * U.arbeitslos : U.arbeitFuerAlle, { n: Math.max(1, l.kraefte - l.stellen) });
 
     // Bauern: Höfe, Käufer und kurze Wege
-    const sollHoefe = Math.max(0.6, leute * b.anteile.bauern / U.bauernJeHof), mehrHoefe = klemme((o.hoefe / sollHoefe - 1) * U.hoefe, -U.hoefe, U.hoefeHoechstens);
+    const sollHoefe = bedarfHoefe(b), mehrHoefe = klemme((o.hoefe / sollHoefe - 1) * U.hoefe, -U.hoefe, U.hoefeHoechstens);
     an('bauern', 'hoefe', mehrHoefe < 0 ? 'Zu wenige Höfe' : 'Höfe für alle', mehrHoefe);
     if (o.getreidehoefe) {
       if (!muehlen && !verkauft('getreide')) an('bauern', 'getreide', 'Kein Käufer für das Getreide', U.keinKaeufer);
@@ -176,20 +179,22 @@ export interface Landesgrund { text: string; zahl: number; thema: Thema; hilft: 
  * Alles zusammen ergibt genau die Zustimmung. Warum-Karte, Beraterin und Wahlabend lesen hier dieselben Zahlen.
  */
 export function landesgruende(p: Partie, s: Staat, alle = ursachen(p, s)): { grundwert: number; gruende: Landesgrund[]; unterwegs: number } {
-  const leute = Math.max(1, s.bezirke.reduce((n, b) => n + b.einwohner, 0)), summe = new Map<string, Landesgrund & { je: number[] }>();
+  const leute = Math.max(1, s.bezirke.reduce((n, b) => n + b.einwohner, 0)), summe = new Map<string, Landesgrund & { je: number[]; vorwurf: boolean }>();
   s.bezirke.forEach((b, i) => {
-    const plus = (text: string, zahl: number, thema: Thema, hilft: string) => {
+    const plus = (text: string, zahl: number, thema: Thema, hilft: string, vorwurf = false) => {
       let x = summe.get(text);
-      if (!x) summe.set(text, x = { text, zahl: 0, thema, hilft, bezirk: i, je: s.bezirke.map(() => 0) });
+      if (!x) summe.set(text, x = { text, zahl: 0, thema, hilft, bezirk: i, je: s.bezirke.map(() => 0), vorwurf });
       x.zahl += zahl; x.je[i] += zahl;
     };
     for (const g of GRUPPENLISTE) {
       const teil = b.anteile[g] * b.einwohner / leute;
       for (const u of alle[i][g]) plus(u.text, u.wert * teil, u.thema, fuelle(THEMEN[u.thema].hilft, { ware: u.ware && WAREN[u.ware].name }));
-      for (const x of b.nachhall) if (x.wert[g]) { const { thema = 'ereignis' } = x; plus(x.text, x.wert[g]! * teil, thema, fuelle(THEMEN[thema].hilft, { ware: 'Rohstoffe' })); }
+      for (const x of b.nachhall) if (x.wert[g]) { const { thema = 'ereignis' } = x; plus(x.text, x.wert[g]! * teil, thema, fuelle(THEMEN[thema].hilft, { ware: 'Rohstoffe' }), x.gegner === 'vorwurf'); }
     }
   });
-  const gruende = [...summe.values()].map(({ je: teile, ...x }): Landesgrund => {
+  const gruende = [...summe.values()].map(({ je: eigen, vorwurf, ...x }): Landesgrund => {
+    // Ein Vorwurf hallt im ganzen Land nach. Zu beheben ist er dort, wo das Problem selbst am schwersten wiegt.
+    const teile = vorwurf ? [...summe.values()].filter(y => !y.vorwurf && y.thema === x.thema).sort((a, b) => a.zahl - b.zahl)[0]?.je ?? eigen : eigen;
     const bezirk = teile.reduce((a, n, i) => Math.abs(n) > Math.abs(teile[a]) ? i : a, 0);
     // „Dort Betriebe bauen“ hilft nur, wenn davor steht, wo. Gibt es nur einen Bezirk, fällt das „Dort“ weg.
     const hilft = !x.hilft.startsWith('Dort ') ? x.hilft : s.bezirke.length > 1 ? `Vor allem ${imBezirk(s.bezirke[bezirk].name)}. ${x.hilft}` : x.hilft['Dort '.length].toUpperCase() + x.hilft.slice('Dort '.length + 1);

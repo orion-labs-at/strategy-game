@@ -7,7 +7,7 @@ import { AMPEL, WEIT } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
-import { imBezirk, inMonaten, punkteText, type Thema } from '../werte/themen';
+import { imBezirk, inMonaten, punkteText, zitat, type Thema } from '../werte/themen';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
 import { HAUSHALT, WOHNEN } from '../werte/wirtschaft';
 import type { Zielart } from '../werte/ziele';
@@ -125,7 +125,7 @@ function begruende({ p, s, liste }: Blick): void {
     if (!v) continue;
     v.vorn = true;
     v.wert *= 1 - u.zahl * R.grundGewicht;
-    v.grund = `„${u.text}“ kostet dich ${punkteText(-u.zahl)} Zustimmung. ${v.grund}`;
+    v.grund = `${zitat(u.text)} kostet dich ${punkteText(-u.zahl)} Zustimmung. ${v.grund}`;
     // Steht der Umsturz vor der Tür, eilt genau das, was am meisten drückt.
     const frist = umsturzIn(p, s);
     if (frist !== null) { v.dringend = true; v.grund = `Bleibt es so, wirst du ${inMonaten(frist)} gestürzt. ${v.grund}`; }

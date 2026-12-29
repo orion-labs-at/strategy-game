@@ -6,6 +6,7 @@ import { PRESSE } from '../werte/presse';
 import { anzahlText, gross, imBezirk, inMonaten as in_ } from '../werte/themen';
 import { VOLK, WOHNEN } from '../werte/wirtschaft';
 import { je, klemme } from './felder';
+import { gegnerMonat } from './gegner';
 import { gewinnbremse, gibAus, saldo } from './haushalt';
 import { anzahl, arbeitskraefte, monat, stellen, wohnraum } from './kennzahlen';
 import { lagewerte } from './lagewerte';
@@ -343,13 +344,15 @@ function streikMonat(p: Partie, s: Staat): void {
 
 /** Politischer Teil des Monatswechsels, nach Verbrauch und Steuern. `urnen` ist am Wahltag schon vor der Abrechnung ausgezählt. */
 export function politikMonat(p: Partie, s: Staat, gueterAnteil: number, urnen: Urnen | null = null): void {
-  const q = s.politik, m = monat(p);
+  // Die Wahl setzt gleich den nächsten Termin. Die Gegenseite rechnet noch mit diesem.
+  const q = s.politik, m = monat(p), rest = q.wahl - m;
   q.gueter = q.gueter * 0.6 + gueterAnteil * 0.4;
   q.glaubwuerdig = klemme(q.glaubwuerdig + 0.015, 0, 1);
   if (q.antrag && m >= q.antrag.am) stimmeAb(p, s);
   pruefeZusagen(p, s);
   const alle = ursachen(p, s);
   fuehle(p, s, alle);
+  gegnerMonat(p, s, alle, rest);
   streikMonat(p, s);
   if (pruefeUmsturz(p, s)) return;
   presseMonat(p, s, alle);

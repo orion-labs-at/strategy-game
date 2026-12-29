@@ -52,7 +52,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 11 | Lebensstandard der Häuser | V1 |
 | 12 | Warnungen und Nothilfe | 1 |
 | 13 | Abstimmung im Parlament, danach Zusagen und Versprechen | 2 |
-| 14 | Stimmung, ab V1 je Bezirk | 2 |
+| 14 | Stimmung, ab V1 je Bezirk. In Westdeutschland danach die Gegenkandidatur: Antritt, was erledigt ist, was die Vorwürfe kosten | 2 |
 | 15 | Streiks, ab Etappe 6 alle Proteste, Angst und Untergrund | 2 |
 | 16 | Rückhalt der Machtstützen, Loyalität von Generälen (4) und Ministern (6) | noch nicht gebaut |
 | 17 | Umsturz, später auch Putsch | 2 |
@@ -238,6 +238,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Mit leerer Kasse und allen teuren Gesetzen gewinnt niemand eine Wahl
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Alt oder neu: In jeder Größe und jedem Bezirk ist das alte Stadtbild beliebter und das neue schneller. Das neue kostet immer mehr als die Notwohnungen, die es erspart. Mit beidem lässt sich die erste Wahl gewinnen
+- Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Europa und das Spiel ohne Wahlen haben nie eine
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 - Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
 - Spuren, Fundstücke, Umzüge und Easter Eggs teilen sich kein Feld und sperren keinen Bauplatz. Danach zu suchen ändert den Spielstand nicht
@@ -284,6 +285,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel, Umzüge, Spuren, Fundstücke | ja | nein |
 | Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
+| Gegenkandidatur mit Vorwürfen, drei Figuren | ja, Karte, Zeitung und Oberfläche folgen | nein |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
 | Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
 | Staatsziele | 6 | 8, mit Ansehen als Lohn |
@@ -647,6 +649,37 @@ Er beginnt 6 Monate vor der Wahl.
 - **Umfragen** zeigen jeden Bezirk und je Gruppe die zwei stärksten Gründe. Schon ab 12 Monaten vor der Wahl sagt die Anzeige, wie viele Punkte fehlen
 - **Besuch:** 25 Geld, +9 Punkte im Bezirk, bei Hunger oder Kälte nur +3. Im Wahlkampf geht das jeden Monat, sonst alle 3 Monate, im selben Bezirk erst nach 8 Monaten wieder
 - **Wahlversprechen:** Bis zu drei stehen zur Auswahl, die zur Lage passen. Du nimmst eines oder keines, spätestens 3 Monate vor der Wahl. Es bringt sofort 2 Punkte. Abgerechnet wird einen Monat vor der Wahl: gehalten +6, gebrochen −10. Nur im Wahlkampf gibt es „Neue Wohnungen, Wort drauf“ (Wohnraum für 45 Menschen mehr), „Das Brot bleibt billig“ (kein Hunger, Nahrung für 2 Monate, die Verbrauchsteuer steigt nicht) und „Keine neue Steuer“ (die drei Steuern zusammen nicht höher)
+
+### Gegenkandidatur
+
+Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/werte/gegner.ts`, die Texte in `src/werte/gegnertexte.ts`. Gewürfelt wird nichts.
+
+- **Antritt** 12 Monate vor der Wahl. Es tritt an, wessen Wähler am weitesten unter dem Üblichen liegen: Arbeiter 53, Bauern 48, Unternehmer 54. Vor der zweiten Wahl zählt statt dessen die Stimmung am letzten Wahltag, es kommt also, wer seitdem am meisten verloren hat. Ein alter Spielstand ohne Gegenseite bekommt noch eine, wenn bis zur Wahl mindestens 7 Monate bleiben
+
+| Figur | Partei | Ihre Leute |
+|---|---|---|
+| Jupp Schürkamp | Bund der Arbeit | Arbeiter |
+| Dr. Leonore Stüven | Freie Wirtschaft | Unternehmer |
+| Vitus Weidacher | Hofbund | Bauern |
+
+- **Vorwürfe:** höchstens drei, die ersten Treffer dieser Tabelle. Es zählen nur Taten seit der letzten Wahl, und nur, was beim Antritt noch offen ist
+
+| Vorwurf | Wird erhoben, wenn | Erledigt, wenn |
+|---|---|---|
+| Gebrochenes Wort | ein Versprechen gebrochen wurde | du danach eines gehalten hast |
+| Hunger, Kälte | es schwere Not gab | niemand mehr leidet und der Vorrat für 2 Monate reicht |
+| Streik | gestreikt wurde | nirgends ein Streik läuft oder droht |
+| Steuer | eine Steuer mehr als 10 Punkte über dem Üblichen liegt, die höchste | sie beim Üblichen oder darunter liegt |
+| Zensur | die Presse unter Aufsicht steht | sie frei ist |
+| Zeuge | jemand aus ihren Kreisen in den letzten 12 Monaten eine schlechte Antwort von dir bekam | du nach dem Antritt in den Bezirk des Zeugen fährst |
+| Schnapsidee | eine ab 34 Geld in den letzten 12 Monaten lief | 150 Geld in der Kasse liegen oder 12 Monate vorbei sind |
+| Wohnungsnot, Arbeitslosigkeit, Trümmer, Höfe, Werke ohne Rohstoff | es ihre Leute mindestens 1,5 Punkte kostet und die Zahl mindestens 3 ist, das Schlimmste zuerst. Trümmer nur, solange weniger als die Hälfte geräumt ist | die Zahl auf ein Drittel gefallen ist |
+| Eine Kleinigkeit | sonst nichts zu finden ist | kostet nie etwas |
+
+- **Was sie kosten:** Bis 6 Monate vor der Wahl nichts. Danach jeden Monat 0,3 Punkte im ganzen Land mehr, am Wahltag 1,5 je Vorwurf. Ihre eigenen Leute trifft es doppelt so stark wie die anderen. Unter 35 drückt ein Vorwurf keine Gruppe
+- Die Sorgen in der vorletzten Zeile schrumpfen mit der Zahl und kosten nie mehr als das Problem selbst
+- **Erledigt ist erledigt,** auch wenn das Problem wiederkommt. Die Stimmung steigt sofort um alles, was der Vorwurf gekostet hat. Geprüft wird am Monatswechsel, der Zeuge gleich beim Besuch
+- Nach der Wahl verklingt der Rest wie jeder andere Ärger
 
 ### Wahltag
 
