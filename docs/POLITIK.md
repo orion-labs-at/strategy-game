@@ -949,7 +949,7 @@ Ereignisse entstehen aus der Lage. Der Zufall wählt höchstens unter mehreren g
 
 ### Entscheidungen in V1
 
-Alle 3 bis 5 Monate liegt in Westdeutschland eine Akte auf dem Tisch, mindestens 16 verschiedene gibt es.
+Alle 2 bis 4 Monate liegt in Westdeutschland eine Akte auf dem Tisch, mindestens 16 verschiedene gibt es.
 
 - Jede hat einen Absender: eine erfundene Person mit Amt und Ort, zum Beispiel ein Zechendirektor aus dem Ruhrgebiet oder eine Bäuerin aus Bayern. Dieselben Köpfe melden sich wieder
 - Sie kommt nur, wenn der Spielstand dazu passt, und betrifft einen bestimmten Bezirk
