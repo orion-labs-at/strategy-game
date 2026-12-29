@@ -122,7 +122,7 @@ export class Leitstand {
     this.akte = new Entscheidungskarte(this);
     this.zeigertext = new Zeigertext(this);
     this.titelblatt = new Titelblatt(this);
-    this.anzeigen = [this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.titelblatt, this.warum, this.akte, this.ende];
+    this.anzeigen = [this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.titelblatt, this.warum, this.akte, this.ende, this.menue];
     this.stelleEin({});
   }
 
@@ -358,6 +358,7 @@ export class Leitstand {
     this.einstellungen = { ...this.einstellungen, ...neu };
     merkeEinstellungen(this.einstellungen);
     this.tagnacht = this.einstellungen.tagnacht;
+    this.buehne.stelleGrafik(this.einstellungen.grafik);
     document.documentElement.dataset.schrift = String(this.einstellungen.schrift);
     if (Object.keys(neu).length) this.zeigeAn();
   }

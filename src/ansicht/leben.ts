@@ -76,7 +76,7 @@ export class Leben {
   /** Höhe, in der die Füße eines Trägers stehen */
   hoehe(x: number, y: number): number { return this.relief.gehhoehe(x, y); }
 
-  zeichne(traeger: readonly TraegerAnsicht[], schlote: readonly Schlot[], sekunden: number, winter: number, demo: Demo, uhr: number, nacht: number): void {
+  zeichne(traeger: readonly TraegerAnsicht[], schlote: readonly Schlot[], sekunden: number, winter: number, demo: Demo, uhr: number, nacht: number, anteil: number): void {
     const alle = [this.koerper, this.beine, this.schilder, ...this.leute, ...Object.values(this.lasten)];
     for (const s of alle) s.beginne();
     const m = new Matrix4(), q = new Quaternion(), q2 = new Quaternion(), ort = new Vector3(), eins = new Vector3(1, 1, 1), gross = new Vector3().setScalar(1.18), ton = new Color(), da = new Set<number>();
@@ -110,7 +110,7 @@ export class Leben {
     for (const s of alle) s.beende();
     (this.rauch.netz.material as MeshBasicMaterial).color.setStyle('#d9d8d2').multiplyScalar(1 - nacht * 0.72);
     (this.staub.netz.material as MeshBasicMaterial).color.setStyle('#cdb58c').multiplyScalar(1 - nacht * 0.7);
-    this.rauche(schlote, sekunden, winter);
+    this.rauche(schlote, sekunden, winter, anteil);
   }
 
   /** Staub, wo Trümmer verschwinden oder ein Haus fertig wird */
@@ -136,11 +136,12 @@ export class Leben {
     }
   }
 
-  private rauche(schlote: readonly Schlot[], sekunden: number, winter: number): void {
+  /** `anteil` lässt nur die Öfen daheim seltener rauchen. An den Fabriken sieht man, ob sie arbeiten, dort bleibt jede Wolke. */
+  private rauche(schlote: readonly Schlot[], sekunden: number, winter: number, anteil: number): void {
     for (const s of schlote) {
       const rest = (this.naechste.get(s.nr) ?? streu(s.nr, 1) * (s.stark ? 0.5 : 1.6)) - sekunden;
       if (rest > 0) { this.naechste.set(s.nr, rest); continue; }
-      this.naechste.set(s.nr, (s.stark ? 0.32 : 1.15 - winter * 0.5) + Math.random() * 0.2);
+      this.naechste.set(s.nr, (s.stark ? 0.32 : (1.15 - winter * 0.5) / anteil) + Math.random() * 0.2);
       if (this.wolken.length < HOECHSTENS_WOLKEN) this.wolken.push({ x: s.x, y: s.y, z: s.z, alter: 0, dauer: (s.stark ? 3 : 2) + Math.random() * 1.4 + winter, drall: Math.random() * 6, mass: s.stark ? 1 : 0.55, art: 'rauch' });
     }
     const m = new Matrix4(), q = new Quaternion(), ort = new Vector3(), g = new Vector3();
