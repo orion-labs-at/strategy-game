@@ -28,6 +28,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `src/schnittstelle.ts` | Einzige Verbindung zwischen Spiel und Bildschirm | `logik/index.ts`, `werte` |
 | `src/weltsicht.ts` | Teil der Schnittstelle: Welt, Handel, Entscheidungen, Rat | `logik/index.ts`, `werte` |
 | `src/lagesicht.ts` | Teil der Schnittstelle: Ampeln, „Warum?“, Zeitleiste, Fäden, Vergleich, Wahlabend | `logik/index.ts`, `werte` |
+| `src/satiresicht.ts` | Teil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Titel | `logik/index.ts`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht` |
 | `tests` | Regeln, ganze Partien, Texte, Kamera. Helfer in `hilfen.ts` | alles |
@@ -43,6 +44,8 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `szenarien`, `westdeutschland` | Startlage der zehn Städte, Karte (erzeugt) |
 | `ereignisse`, `figuren`, `leserbriefe`, `ziele` | Geschichten, wiederkehrende Personen, Briefe, Staatsziele |
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
+| `scherz` | Wann gelacht werden darf und worauf eine Zeile wartet (`Moment`) |
+| `anzeigen`, `radio`, `fundstuecke`, `titel` | Satire am Rand: Anzeigen und Plakate, Sendungen, Tafeln, Zettel und Sätze der Beraterin, Titel am Wahlabend |
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
 | `karte` | Kartengröße, Gelände, Rohstoffe und Wegkosten für beide Partien, dazu die Form der Hauptstadtkarten |
 | `staaten`, `welt`, `europa`, `regionen`, `bots` | Testlauf Europa: Staaten, Karte (erzeugt), Ausbau, Bots. In `regionen` stehen auch die Stromwerte für beide |
@@ -60,6 +63,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `politik`, `stimmung`, `wahl` | Gesetze und Versprechen, Ursachen und Streik, Wahlkampf, Wahl und Umsturz |
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
 | `presse`, `chronik`, `meldungen`, `buerger` | Was gedruckt, gemerkt, gemeldet und gesagt wird |
+| `scherz`, `verzierung` | `darfScherzen`, der einzige Schalter für jeden Witz, und welche Anzeige, Radiozeile oder Tafel gerade dran ist |
 | `landrat` | Beraterin in Westdeutschland |
 | `weltmarkt` | Handel in Westdeutschland |
 | `weltlage` | Weltwirtschaft und was die Weltpreise durcheinanderbringt, in beiden Umfängen |
@@ -84,7 +88,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur aus `logik/zufall.ts`. Über Wahl, Streik und Weltmarktkrisen entscheidet nie ein Wurf, sondern eine Ursache, die der Spieler vorher sieht.
 - **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots nehmen dieselben Aktionen zu denselben Kosten.
-- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht` und `lagesicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht` und `satiresicht` liest nur. Tests vergleichen den Spielstand davor und danach.
 - **Zahlen gehören nach `src/werte`,** Texte ebenso. Neue Gesetze, Ereignisse, Briefe und Ziele sind nur Daten.
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.
 - **Jede Wirkung auf die Stimmung hat eine Ursache mit Namen,** die der Spieler sieht. Alle stehen in `ursachen` in `logik/stimmung.ts`.
@@ -96,6 +100,24 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Keine weiteren Bibliotheken** ohne Begründung. Bisher TypeScript, Vite, Vitest und three.js.
 - **Massenware als Instanzen.** Richtwert: unter 300 Zeichenaufrufe und unter 1 Million Dreiecke.
 - **Das Repository ist öffentlich:** keine persönlichen Daten.
+
+## Humor
+
+- **Ziel:** nach oben und zur Seite, auf Macht, Ämter, Geschäftemacher, Moden und die eigene Regierung. Nie auf Herkunft, Hautfarbe, Glauben, Geschlecht, Sexualität, Behinderung oder Armut.
+- **Alle gleich:** Politisches kommt als Paar oder komplett. Vier Parteien, vier Plakate.
+- **Not schaltet Witze ab:** Jeder Witz fragt vorher `darfScherzen`. Es gibt keine zweite Abfrage daneben.
+- **Tabu:** Kriegsopfer, Vertreibung, Verfolgung, Kolonialgewalt, Krankheiten, Impfungen, Suchmeldungen nach Menschen. Die Sperrliste im Test bleibt.
+- **Verschwörung nur als Unsinn:** Nie steckt eine Gruppe dahinter.
+- **Alles erfunden:** keine echten Personen, Parteien, Firmen, Marken, Zeitungen oder Vereine, auch nicht leicht verändert. Neue Namen vor der Veröffentlichung prüfen.
+- **Kurz:** Der Witz steht am Satzende, danach kommt keine Erklärung.
+- **Ein Witz, eine Heimat:** Andere Stellen verweisen nur darauf. Jeder Auftritt braucht einen neuen Einfall.
+- **Der beste Schluss:** Die Leute bekommen genau, was sie wollten.
+- **Regel oder Verzierung:** Ein Witz hat Folgen, die vorher dastehen, oder er steht nie im Weg. Verzierung kommt nie in den Meldungsstreifen und einmal je Partie.
+- **Kein Zufall:** `wuerfel` statt `zufall`. Witze reifen nicht und bremsen keine ernste Akte.
+- **Sparsam mit Mustern je Abschnitt:** eine Kommission, eine Warteschlange, ein Verein, der sich selbst auflöst.
+- **Probe:** Zwei Leute lesen laut vor. Wo keiner lacht, wird gestrichen.
+
+So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Was schon dran war, merkt sich `druck.zaehler` mit dem Monat. Der Schalter „Satire“ blendet nur aus, die Partie läuft gleich weiter. Er wirkt allein über `leitstand.satire`, die Oberfläche fragt nie `spiel.satire()` direkt. Vereine gibt es noch nicht: Zeilen mit `wann: { verein }` warten auf `hatVerein` in `logik/scherz.ts`.
 
 ## Fallen
 

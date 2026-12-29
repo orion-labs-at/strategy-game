@@ -62,7 +62,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 20 | Forschung und Großprojekte | 9 |
 | 21 | Geheimdienst | 8 |
 | 22 | Ereignisse, in Westdeutschland danach Leserbriefe | 3 |
-| 23 | Ziele, ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
+| 23 | Ziele, in Westdeutschland danach die Radiozeile des Monats (nur Verzierung), ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
 | | **E. Einmal für alle** | |
 | 24 | Rangliste, nur im Testlauf | 3 |
 | 25 | Nichtstaatliche Akteure, Spannungen und Weltrat | 5 |
@@ -236,6 +236,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Mit leerer Kasse und allen teuren Gesetzen gewinnt niemand eine Wahl
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
+- Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
 
 **Krieg (4)**
 - Ausbildung dauert exakt so lange wie angegeben, auch über Pausen hinweg
@@ -273,7 +274,8 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Drei Gruppen, vier Parteien, acht Gesetze, drei Steuern | ja | ja |
 | Ereignisse | 24, dazu 7 Nachgeschichten | 12 |
 | Weltlagen, die einen Weltpreis bewegen | 7 | 7 |
-| Leserbriefe | 12 | keine |
+| Leserbriefe | 13 | keine |
+| Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel | ja | nein |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
 | Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
@@ -284,7 +286,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 362 Tests in 22 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 427 Tests in 24 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
@@ -677,7 +679,18 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 
 ### Leserbriefe
 
-Es gibt 12 Briefe. Der erste kommt frühestens in Monat 5, dann folgt alle 4 bis 7 Monate einer. Jeder hat zwei Antworten mit kleiner Wirkung im Bezirk des Absenders. Manche kosten 4 bis 12 Geld. Nach 3 Monaten verfällt ein Brief. Nicht zu antworten kostet nichts.
+Es gibt 13 Briefe. Der erste kommt frühestens in Monat 5, dann folgt alle 4 bis 7 Monate einer. Jeder hat zwei Antworten mit kleiner Wirkung im Bezirk des Absenders. Manche kosten 4 bis 12 Geld. Nach 3 Monaten verfällt ein Brief. Nicht zu antworten kostet nichts. Haus Huschhusch schreibt immer aus Nürnberg und nur, solange gescherzt werden darf.
+
+### Satire am Rand
+
+Anzeigen, Radiozeilen, Wahlplakate, Tafeln, Bekanntmachungen, Sätze der Staatssekretärin und Titel sind Verzierung. Nichts davon bewegt Geld, Stimmung oder Zufall. Der Schalter „Satire“ in den Einstellungen blendet sie aus, die Partie bleibt dieselbe.
+
+- **Wann nicht gescherzt wird:** wenn mehr als 5 % hungern oder frieren, solange ein ernstes Ereignis oder der Lastenausgleich offen oder angekündigt ist, und 3 Monate nach der Antwort auf ein ernstes Ereignis. In der Not sagt das Radio nur, dass die Unterhaltung entfällt
+- **Anzeigen:** höchstens eine je Ausgabe, nie neben einer schlechten Nachricht, jede einmal je Partie. Was zur Lage passt, geht vor. „Aus aller Welt“ kommt höchstens alle 3 Monate. Zwei oder drei Vereinszeilen je Partie bleiben für das Vereinsregister aufgehoben
+- **Radio:** Eine Nachricht des Landesrundfunks aus diesem Monat geht vor. Sonst läuft die erste passende Zeile, jede einmal je Partie. Ist keine übrig, kommt noch einmal die Nachricht vom letzten Monat, sonst Tanzmusik
+- **Wahlplakate:** in den 6 Monaten vor der Wahl, immer alle vier Parteien zugleich
+- **Bekanntmachungen:** ein Zettel je Halbjahr am Regierungssitz, die ersten zwei Jahre lang
+- **Titel am Wahlabend:** höchstens zwei, ohne Vorteil und nie vorher angekündigt. Gezählt werden geräumte Trümmer, selbst beantwortete und liegen gelassene Akten, gebrochene Versprechen, ein Sieg unter 51 % und die Aufsicht über die Presse
 
 ## 20. Weltmarkt und Nothilfe
 
