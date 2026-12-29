@@ -288,15 +288,15 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 531 Tests in 27 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 536 Tests in 27 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
 | Nichts tun | 0 von 16, davon 3 schon vorher gestürzt | 19,6 % | 16,9 bis 22,6 % |
-| Der Beraterin folgen, Entscheidungen gemischt | 16 von 16 | 58,7 % | 55,8 bis 63,0 % |
-| Der Beraterin folgen, gute Entscheidungen | 16 von 16 | 65,9 % | 59,4 bis 69,8 % |
-| Der Beraterin folgen, schlechte Entscheidungen | 11 von 16 | 52,6 % | 42,3 bis 58,6 % |
-| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 16, davon einer schon vorher gestürzt | 46,1 % | 41,9 bis 49,0 % |
+| Der Beraterin folgen, Entscheidungen gemischt | 16 von 16 | 59,1 % | 54,8 bis 63,4 % |
+| Der Beraterin folgen, gute Entscheidungen | 16 von 16 | 66,1 % | 58,2 bis 69,9 % |
+| Der Beraterin folgen, schlechte Entscheidungen | 11 von 16 | 52,5 % | 41,7 bis 58,1 % |
+| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 16, davon einer schon vorher gestürzt | 46,3 % | 42,1 bis 49,8 % |
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
@@ -720,6 +720,7 @@ Acht erfundene Vereine wachsen aus der Lage im Land, immer zwei sind sich spinne
 - **In der Not** entsteht kein Verein, und Briefe und Akten warten. Nur was schon auf dem Tisch liegt, bleibt liegen. Ist die Akte in Monat 26 noch nicht angekündigt, fällt sie aus, ebenso wenn ihr Verein vorher unter 60 schrumpft. Vor ihr kommen Nachgeschichten der nächsten 4 Monate, eine laufende Schnapsidee und jedes ernste Ereignis, das reif ist und gerade kommen kann. Das gilt auch für alles, was erst dazukommt, während sie wartet
 - **Nach einer gewonnenen Wahl** beginnt der Fahrplan neu, mit einem Paar, das noch nicht dran war. Weil bis zur nächsten Wahl 48 Monate vergehen, streckt sich alles: Der erste Verein entsteht nach 10 Monaten, ab Monat 44 ist Ruhe. Jeder Verein kommt höchstens einmal je Partie
 - **Gemessen** mit 48 Startwerten bis zur ersten Wahl, der Beraterin gefolgt: Ohne Antwort auf Briefe steigt das Ergebnis im Mittel von 57,9 auf 58,2 %, mit der ersten Antwort von 57,8 auf 57,9 %, mit der letzten von 57,9 auf 58,1 %. Von etwa 5 Briefen bis zur Wahl schreiben Vereine 2, dafür fehlen so viele gewöhnliche. Von etwa 8 gewöhnlichen Akten fällt in jeder zweiten Partie eine weg. Einzeln eingesetzt bewegt jede Antwort auf eine Vereinsakte die Wahl um −0,4 bis +0,9 Punkte und jede Antwort auf einen Vereinsbrief um höchstens 0,4 (16 Startwerte)
+- **Neben Schnapsideen gemessen** mit 16 Startwerten bis zur ersten Wahl, eine Idee je Halbjahr: 43 Nachspiele, genauso viele wie ohne Vereine, im Mittel nach 4,8 statt 4,7 Monaten. Die Vereinsakte kam in 13 von 16 Partien, ohne Schnapsideen in allen 16. In den übrigen 3 kam das letzte Nachspiel erst in Monat 24 oder 25. Danach war für die Akte keine Zeit mehr, und das Paar schlief ein
 - **In der Presse** steht nach einer Vereinsakte die Schlagzeile deiner Antwort groß, und jedes der drei Blätter schreibt seinen eigenen Satz dazu
 - **Im Spielstand** bleibt, welcher Verein wann und in welchem Bezirk seinen großen Tag hatte und was du geantwortet hast. Darauf bauen später Umzüge und Spuren auf der Karte auf
 
