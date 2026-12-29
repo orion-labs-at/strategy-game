@@ -57,6 +57,8 @@ export class Ende {
     this.dialog.setAttribute('aria-label', name);
     this.dialog.replaceChildren(el('div', { class: 'inhalt' }, ...inhalt));
     this.dialog.showModal();
+    // Sonst träfe die Eingabetaste zuerst die aufklappbare Zeile der Rechnung.
+    this.dialog.querySelector<HTMLElement>('.haupt')?.focus({ preventScroll: true });
   }
 
   /* ---------- Wahlabend ---------- */

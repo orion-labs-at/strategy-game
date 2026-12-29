@@ -63,7 +63,7 @@ export class Wahlkampf implements Seite {
   private versprechen(g: Gegenkandidat, v: Gegenversprechen): HTMLElement {
     return h('section', { class: 'bu-vorhaben', 'aria-label': satz(T.ueberVersprechen, g), 'data-merk': 'versprechen' },
       h('h2', {}, satz(T.ueberVersprechen, g)),
-      h('div', { class: 'bu-vorwurf' }, h('blockquote', {}, zitat(v.text)),
+      h('div', { class: `bu-vorwurf${v.uebernommen ? ' weg' : ''}` }, h('blockquote', {}, zitat(v.text)),
         h('div', { class: 'bu-tun', 'data-merk': 'tun' },
           h('p', {}, !v.uebernommen && `${fuelle(T.uebernehmenStand, { ja: v.ja, noetig: v.noetig })} `, v.problem ? h('span', { class: 'achtung' }, v.problem) : v.folge),
           !v.uebernommen && h('button', { class: 'bu-taste klein', 'data-merk': 'gesetz', title: v.name, onclick: () => this.b.schlageAuf('gesetze', { gesetz: v.gesetz, stufe: v.stufe }) }, T.uebernehmen)),
