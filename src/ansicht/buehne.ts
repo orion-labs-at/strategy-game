@@ -113,7 +113,7 @@ export class Buehne {
     this.schnaps?.gibFrei();
     if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe]) {
       this.szene.remove(g);
-      g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); });
+      g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); if (o instanceof InstancedMesh) o.dispose(); });
     }
     this.gelaende = karte.gelaende;
     this.kartenstand = -1;
