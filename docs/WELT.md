@@ -9,7 +9,7 @@ Alle Zahlen sind ungetestete Startwerte. Die vollständige Liste der Staaten und
 ## 1. Zwei Ebenen
 
 - **Heimatkarte:** die drehbare 3D-Baukarte mit Gebäuden, Wegen und Trägern. In V1 zeigt sie ganz Westdeutschland mit sechs Bezirken und zehn Städten, sonst die Umgebung deiner Hauptstadt. Du übernimmst ein fertiges Land: Häuser und Betriebe stehen schon, je nach Szenario liegen Trümmer dazwischen
-- **Weltkarte:** alle Staaten mit Regionen, Flüssen, Handelsrouten, Bündnissen und Fronten. Hier laufen Diplomatie, Handel und Feldzüge
+- **Weltkarte:** alle Staaten mit Regionen, Flüssen, Handelsrouten, Bündnissen und Fronten. Hier laufen Diplomatie, Handel und Feldzüge. Heute ist sie flach, ab Etappe 4 bekommt sie den 3D-Stil der Heimatkarte
 
 Küsten, Flüsse und Grenzen entstehen aus den gemeinfreien Daten von Natural Earth, zurückgeführt auf den Stand von 1950.
 
@@ -163,6 +163,8 @@ Sie sind auch gefährdet: Wer nur eine Ware verkauft, leidet unter jedem Preisst
 Die ganze Welt handelt ab Etappe 5. Bis dahin gelten im Europa-Testlauf die einfachen Regeln aus `REGELN.md`, Abschnitt 10.
 
 **In V1** gibt es nur einen namenlosen Weltmarkt: Einkaufen kostet rund 25 % mehr als der Grundpreis, Verkaufen bringt rund 30 % weniger. Die Preise schwanken langsam, und je Ware und Monat ist nur eine begrenzte Menge zu haben. Er hilft über einen Engpass, ersetzt aber keine eigenen Betriebe.
+
+**Krisen am Weltmarkt haben schon in V1 eine Ursache, die du siehst:** die Weltkonjunktur oder einen trockenen Sommer. Bei Hochbetrieb werden Stahl, Erz und Öl knapp, in einer Flaute bleiben Güter und Öl liegen, nach einer Dürre fehlen Nahrung und Holz. Der Handel zeigt, wie es der Welt gerade geht, und zwei Monate vorher gibt es Anzeichen. Ab Etappe 5 entstehen solche Krisen aus dem Verhalten echter Staaten.
 
 ### Wege
 
@@ -351,9 +353,36 @@ Jeder Staat hat eine erfundene Führungsperson mit Charakter, Zielen und Gedäch
 
 Am Verhandlungstisch kommt seine Persönlichkeit dazu (`POLITIK.md`, Abschnitt 7).
 
+### Seltene Figuren (ab Etappe 5a)
+
+Manchmal betritt jemand die Bühne, der aus dem Rahmen fällt. Solche Figuren sind übertrieben, haben aber echte Stärken und Schwächen. Höchstens zwei sind zugleich aktiv, und nie zweimal in einer Partie dieselbe.
+
+**Feste Regel: Echte Personen dienen nur als Inspiration.**
+
+- Jede Figur mischt Eigenschaften mehrerer Vorbilder und verbindet sie mit Erfundenem
+- Eigener Name, eigenes Gesicht, eigene Geschichte. Keine echten Zitate, Firmen oder Marken
+- Ein Staatschef dieser Art regiert nie ein Land, das an ein Vorbild denken lässt
+- Niemand darf eindeutig erkennbar sein. Denken in der Probe zwei Leute unabhängig an dieselbe echte Person, wird die Figur geändert
+- Vorbilder stehen nirgends, auch nicht in Dateien, Namen im Code oder Bildern
+- Jede Figur stellt dich vor eine Entscheidung, die es ohne sie nicht gäbe, und tritt nur in Epochen auf, zu denen sie passt
+
+| Figur | Ab | Was sie ausmacht | Deine Entscheidung | Etappe |
+|---|---|---|---|---|
+| **Die Quizmeisterin,** Staatschefin, leitete früher eine Ratesendung im Radio | 1950 | sammelt Schmetterlinge, stellt jedem Gast drei Rätsel und gibt anderen Staatschefs Punkte. Ihr Volk hört jeden Abend zu, fremde Diplomaten verzweifeln an ihr | Vor Publikum mitraten: Ansehen und sofort ein Vertrag, aber mit einem Haken im Kleingedruckten. Oder hinter verschlossenen Türen reden: Es dauert, der Vertrag ist besser, dafür fühlt sich ihr Publikum betrogen | 5a |
+| **Der Gärtner,** Machthaber seit Menschengedenken | 1950 | züchtet Riesenkürbisse, kocht für seine Gäste selbst und wird immer einstimmig bestätigt. Seine Verträge hält er genau ein, über Wahlen spricht er nie | Zu seinem Wahlsieg gratulieren: billige Rohstoffe, aber Spott der Presse zu Hause. Oder die Wahl anzweifeln: Ansehen bei Demokratien, dafür schließt er seine Grenze | 5a |
+| **Die Rekordhalterin,** erbt das Amt von ihrer Großmutter, einer Bergsteigerin | 1950 | ruft jede Woche einen Landesrekord aus, vom längsten Tunnel bis zur größten Torte, und sperrt bei jeder Kränkung die einzige Passstraße. Ihre Ingenieure sind wirklich gut, ihre Kasse ist leer | Den Rekord mitfeiern und ihr Geld leihen: Der Pass bleibt offen, und bald braucht sie mehr. Oder nicht antworten: Deine Waren nehmen den Umweg, dafür zweifeln ihre Minister an ihr | 5a |
+| **Der Kapitän,** regiert ein Bergland von einem Seedampfer aus | 1950 | kommt zu jedem Gipfel mit eigener Kapelle und eigenem Koch, seine Reden im Weltrat dauern bis zum Abend. Kleine Staaten hören auf ihn | Ihn ausreden lassen: Du verlierst einen Monat und gewinnst die Stimmen seiner Freunde. Oder ihm das Wort entziehen lassen: Der Beschluss kommt sofort, und er stimmt jahrelang gegen dich | 5a |
+| **Der Mann mit dem Notizbuch,** Regierungschef und früherer Bahnhofsvorsteher | 1950 | kennt jede Zahl, gibt nie etwas umsonst und streitet zu Hause mit den Eisenbahnern, aus deren Reihen er kommt | Hart bleiben, bis eine Seite bricht. Oder ihm daheim helfen, mit Kohle für den Winter: Er gibt am Tisch nach, und seine Gewerkschaften nehmen es dir übel | 5a |
+| **Der Apparatebauer,** Unternehmer und Laienprediger | 1970 | zieht mit Zelt und Chor von Stadt zu Stadt und führt Haushaltsgeräte vor, nach denen niemand mehr arbeiten muss. Manche halten ein Leben lang, manche fangen Feuer. Steuern zahlt er in einem Land, das kaum jemand findet | Steuern eintreiben: Geld und Beifall der Arbeiter, vielleicht zieht das Werk weg. Oder eine Ausnahme: Arbeit und Forschung bei dir, und bald wollen alle eine Ausnahme | 7 |
+| **Die Raketengräfin,** Erbin einer Uhrenfabrik | 1960 | baut Raketen auf ihrer Burg, startet nur, wenn die Sterne günstig stehen, und spricht mit der Welt nur über ihren Butler. Ihre Starts sind billiger als deine | Ihre Satelliten mieten: Forschung 20 % schneller und billig, aber deine Armee hängt an einer Frau mit eigener Meinung. Oder selbst bauen: teuer, langsam und unabhängig | 9 |
+
+Namen und Porträts entstehen erst beim Bau und werden vorher gegen echte Namen geprüft. Stirbt oder stürzt eine solche Figur, bleibt sie in der Chronik.
+
 ### Ziele aus der Lage
 
-Zwei bis drei Ziele folgen aus Rohstoffen, Nachbarn, Geschichte und Staatsform: Rohstoffe sichern, Einfluss ausbauen, verlorenes Gebiet zurückholen, Neutralität halten, aufholen, das Volk ernähren. Sie werden alle 36 Monate neu bewertet, außerdem nach einem Führungswechsel und nach jedem Krieg.
+Zwei bis drei Ziele folgen aus Rohstoffen, Nachbarn, Geschichte und Staatsform: Rohstoffe sichern, Einfluss ausbauen, verlorenes Gebiet zurückholen, Neutralität halten, aufholen, das Volk ernähren. Sie werden alle 36 Monate neu bewertet, außerdem nach einem Führungswechsel und nach jedem Krieg. Dazwischen hält ein Staat an ihnen fest.
+
+Aus einem Ziel wird ein **Plan in mehreren Schritten,** zum Beispiel „Öl sichern“: erst ein Handelsvertrag, dann ein Stützpunkt, dann ein Bündnis. Scheitert ein Schritt, sucht der Staat einen anderen Weg zum selben Ziel.
 
 ### Vom Ziel zur Tat
 
@@ -364,6 +393,14 @@ Zwei bis drei Ziele folgen aus Rohstoffen, Nachbarn, Geschichte und Staatsform: 
 - **Auf dich reagieren:** Wer Verträge bricht, bekommt Misstrauen, wer hilft, Dankbarkeit. Beides verblasst nach den Regeln in `POLITIK.md`, Abschnitt 7
 - **Gegengewicht:** Hält ein Staat 15 % aller Weltregionen oder anderthalbmal so viel Macht wie der Zweite der Rangliste, suchen seine Nachbarn Bündnisse gegen ihn. Das trifft dich und jeden Bot
 - **Menschliche Fehler** haben immer eine Ursache: Stolz, Ideologie, Überschätzung oder schlechte Informationen. Eine Schätzung liegt höchstens 25 % daneben. Was falsch war, steht danach im Dossier
+
+### Damit sich keine Partie gleicht
+
+- **Sie stellen sich auf dich ein:** Wer dreimal mit Panzern angreift, trifft auf Panzerabwehr. Wer viel spioniert, auf eine stärkere Abwehr. Sie lernen nur aus dem, was sie gesehen haben
+- **Ein Hauptrivale:** Der Staat, dessen Ziele deinen am stärksten im Weg stehen, mischt sich öfter ein. Löst sich der Streit, kann er zum Partner werden, und ein anderer rückt nach
+- **Bluff und Täuschung:** Eine Drohung muss nicht ernst gemeint sein, und mancher versteckt seine Stärke. Fehlende Mobilmachung oder ein guter Geheimdienst verraten es
+- **Eigenleben:** Bots handeln, streiten und versöhnen sich auch ohne dich
+- **Druck von innen:** Volk, Generäle und nahende Wahlen verschieben, was eine Regierung wagt
 
 ### Wie oft sie nachdenken
 
@@ -409,7 +446,7 @@ Dazu kommen vier Regler, die du auch während der Partie ändern kannst:
 
 | Regler | Sanft | Normal | Hart |
 |---|---|---|---|
-| Klugheit der Bots | planen das nächste Vorhaben | planen zwei Schritte voraus | planen drei Schritte voraus und sprechen sich ab |
+| Klugheit der Bots | planen das nächste Vorhaben, erkennen deinen Stil nach dem fünften Mal | planen zwei Schritte voraus, erkennen ihn nach dem dritten Mal | planen drei Schritte voraus, erkennen ihn nach dem zweiten Mal und sprechen sich ab |
 | Häufigkeit von Krisen | alle 12 bis 15 Monate | alle 8 bis 14 Monate | alle 5 bis 9 Monate |
 | Geduld des Volkes | Stimmung sinkt 25 % langsamer | wie beschrieben | Stimmung sinkt 25 % schneller |
 | Hilfe der Berater | Vorschlag mit Grund | nur Warnungen | keine, bis du fragst |
@@ -496,6 +533,7 @@ Nicht nur Staaten machen Politik. Diese Akteure haben eigene Ziele, eigenes Geld
 | Geheimdienste | Macht, Geheimnisse bewahren | Aktionen auf eigene Faust, auch gegen die eigene Regierung | kontrollieren, Chef austauschen | 8 |
 | Konzerne (Öl, Rüstung, Autos) | Lizenzen, niedrige Steuern | investieren, bestechen, mit Abzug drohen | Lizenz vergeben, besteuern, verstaatlichen | 5 im Ausland, 7 bei dir |
 | Rebellen und Untergrund | Freiheit, Abspaltung oder Umsturz | Überfälle, Aufstand, Gegenregierung, ab den 1970er Jahren einzelne Terrorgruppen | verhandeln, bekämpfen, anwerben, im Ausland unterstützen | 5 in Kolonien, 8 bei dir |
+| Söldnergruppen | Geld, manche auch Macht oder Land | kämpfen im Auftrag, wechseln die Seite, besetzen Rohstoffgebiete | anheuern, abwerben, ächten (`MILITAER.md`, Abschnitt 2) | 5 |
 | Gestürzte Anführer und Exilregierungen | Rückkehr an die Macht | werben Anhänger und Geldgeber, senden, verhandeln, kämpfen | aufnehmen, fördern, ausliefern, Amnestie anbieten | 8 |
 | Weltrat | Frieden, Regeln | Verurteilung, Sanktionen, Aufträge | überzeugen, Stimmen gewinnen, missachten | 5 |
 | Militärpakte | Zusammenhalt, Vorsprung vor dem Gegner | Beistand und Stützpunkte verlangen, Abweichler unter Druck setzen | beitreten, austreten, Bedingungen stellen | 5 |
@@ -510,6 +548,14 @@ Nicht nur Staaten machen Politik. Diese Akteure haben eigene Ziele, eigenes Geld
 - Unter 10 Einfluss löst sich ein Akteur auf. Harte Unterdrückung lässt an seiner Stelle nach 12 bis 24 Monaten einen radikaleren entstehen
 - Weltrat und Weltbank bestehen am Start. Der Weltrat ist die Versammlung der Staaten nach dem Vorbild der Vereinten Nationen. Das Öl-Kartell entsteht erst, wenn drei Ölstaaten sich einigen
 - Ab Etappe 6 melden sie sich im Präsidentenbüro (siehe `STAAT.md`). Wen du warten lässt, der sucht sich andere Freunde
+
+**Rebellengruppen** entstehen nie ohne Grund: Unterdrückung, Armut, Besatzung oder eine Region, die immer leer ausgeht. Jede hat einen Anführer und ein klares Ziel.
+
+- **Stufen:** von der kleinen Zelle über Überfälle bis zu eigenem Gebiet (`MILITAER.md`, Abschnitt 13). Auf der Karte siehst du, wo deine Kontrolle bröckelt
+- **Untereinander:** Gruppen mit ähnlichem Ziel verbünden sich, andere kämpfen um dieselben Anhänger. Nach einem halben Kompromiss spaltet sich oft ein harter Kern ab
+- **Geldgeber:** Fremde Staaten können sie bezahlen. Du kannst das im Ausland auch, mit dem Risiko, dass es herauskommt
+- **Auswege:** Ursachen beheben, Amnestie, Autonomie für die Region, mit den Gemäßigten verhandeln oder kämpfen
+- **Frieden:** Ein Vertrag kann aus der Gruppe eine Partei machen, die zur Wahl antritt. Brichst du deine Zusagen, flammt der Konflikt wieder auf, und die Gemäßigten glauben dir nicht mehr
 
 ## 13. Kultur- und Sprachräume
 
@@ -750,8 +796,8 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 
 - **Etappe 3:** Europakarte, acht Staaten mit Zielen und Gründen, einfacher Weltmarkt, einfacher Staatseditor
 - **V1:** Heimatkarte von ganz Westdeutschland, elf Waren mit Ketten für Brot, Konserven und Kohle, namenloser Weltmarkt, Arbeitswege, Lebensstandard, Winter, sichtbarer Verkehr
-- **Etappe 4:** Spannungen der acht Staaten, geplante Kriege der Bots
-- **Etappe 5:** alle 80 Staaten mit Führung, Charakter und gestaffeltem Denken, Szenarien und Schwierigkeit, Bündnisse, Weltrat, Handelswege, Engstellen, Pipelines, Verträge und Sanktionen, Konvois, Kolonien, Gebietskauf, Schiedsgericht, Seegrenzen und Fischerei, Entwicklungshilfe, Regen, Sturm und Winter mit Folgen, voller Staatseditor, erste nichtstaatliche Akteure
+- **Etappe 4:** Spannungen der acht Staaten, Pläne in mehreren Schritten, geplante Kriege der Bots
+- **Etappe 5:** alle 80 Staaten mit Führung, Charakter und gestaffeltem Denken, Szenarien und Schwierigkeit, Bündnisse, Weltrat, Handelswege, Engstellen, Pipelines, Verträge und Sanktionen, Konvois, Kolonien, Gebietskauf, Schiedsgericht, Seegrenzen und Fischerei, Entwicklungshilfe, Regen, Sturm und Winter mit Folgen, voller Staatseditor, erste nichtstaatliche Akteure mit Söldnergruppen, Bots, die sich anpassen, seltene Figuren
 - **Etappe 6:** Flüchtlinge und Grenzen, Hilfsorganisationen, Unglücke in Gruben und Werken, Werte und Minderheiten als Teil der Stimmung
 - **Etappe 7:** Schmuggel, Öl-Kartell, Ernte, Trockenheit und Hochwasser, Umwelt und Naturkatastrophen, wachsende Städte und Slums
 - **Etappe 8:** Exilregierungen und Bewegungen gestürzter Anführer
@@ -761,6 +807,7 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 
 ### Was Tests prüfen
 
+- In Hunderten Partien ohne Bild geht kein Staat ohne Ursache pleite, gewinnt nicht immer derselbe, und nie geschieht lange gar nichts
 - Kein Bot beginnt einen Krieg ohne Grund, der im Dossier steht, und ohne 6 Monate Vorbereitung
 - Bots bekommen auf keiner Stufe der Schwierigkeit Waren, Truppen oder Wissen geschenkt
 - Eine gesperrte Engstelle lenkt den Handel um und hebt Preise, ohne dass Waren verloren gehen

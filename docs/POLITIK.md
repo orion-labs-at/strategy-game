@@ -119,7 +119,7 @@ Rund 20 Gesetze gibt es, sobald die Etappen 6 und 7 fertig sind. Acht davon hat 
 | Soziales | **Rente**, **Schulpflicht**, **Wohnungsbau**, Gesundheitswesen |
 | Rechte und Freiheiten | **Pressegesetz**, Demonstrationen und Parteien, Gerichte, Wahlrecht und Wahlkreise (Abschnitt 4), Amtszeit, Rechte des Parlaments, Gleichstellung |
 | Sicherheit | Polizeirechte, Überwachung, Notstand |
-| Militär | Wehrdienst (4), Rüstungsexport (7) |
+| Militär | Wehrdienst (4), Söldner (5b), Rüstungsexport (7) |
 
 Zwei Gesetze sind in V1 neu:
 
@@ -127,6 +127,8 @@ Zwei Gesetze sind in V1 neu:
 |---|---|---|---|
 | Wohnungsbau | Markt, Förderung, Bauprogramm | Wohnhäuser werden billiger, das kostet jeden Monat Geld | Arbeiter dafür, Unternehmer rechnen nach |
 | Mitbestimmung | keine, Betriebsräte, volle Mitsprache | Arbeiter streiken seltener | Arbeiter dafür, Unternehmer dagegen |
+
+**Söldner (5b)** kennt drei Stufen. Erlaubt: schnelle Truppen, laute Kritik. Reguliert: Der Staat prüft Gruppe und Vertrag, das kostet 20 % mehr und halbiert den Ärger über Verbrechen. Verboten: Es bleibt nur der heimliche Weg und damit das Risiko eines Skandals.
 
 **Neue Gesetze kommen mit der Zeit:**
 
@@ -273,7 +275,7 @@ Zu jedem Wert siehst du die Gründe mit Zahlen.
 
 ### Veteranen
 
-Nach einem Krieg entsteht ab Etappe 6 eine neunte Gruppe. Sie ist so groß wie die Zahl der Heimkehrer, höchstens 10 % des Volkes, und schrumpft über 20 Jahre. Die anderen Gruppen geben ihren Anteil im selben Verhältnis ab. Veteranen wollen Arbeit, Rente und Anerkennung. Zufriedene stützen dich in jeder Krise, vergessene folgen einem unzufriedenen General oder gehen in den Untergrund. Freigelassene Gefangene erzählen zu Hause, wie sie behandelt wurden.
+Nach einem Krieg entsteht ab Etappe 6 eine neunte Gruppe. Sie ist so groß wie die Zahl der Heimkehrer, höchstens 10 % des Volkes, und schrumpft über 20 Jahre. Die anderen Gruppen geben ihren Anteil im selben Verhältnis ab. Veteranen wollen Arbeit, Wohnung, Rente und Anerkennung. Zufriedene stützen dich in jeder Krise, vergessene folgen einem unzufriedenen General oder gehen in den Untergrund. Freigelassene Gefangene erzählen zu Hause, wie sie behandelt wurden.
 
 ### Bürger, Leserbriefe und Briefe an dich
 
@@ -321,7 +323,7 @@ Er beginnt 6 Monate vor der Wahl.
 
 Welcher Ton in einer Rede passt, steht in Abschnitt 11. Ein Versprechen hat eine Frist von 10 Monaten. Gebrochene merkt sich das Volk, und die Presse druckt sie im nächsten Wahlkampf noch einmal.
 
-Du bleibst im Amt, wenn du am Wahltag mindestens 50 % erreichst, allein oder mit Partnern. In V1 zählt dafür die Zustimmung je Bezirk, gewichtet nach Einwohnern, und der Wahlabend zeigt jeden Bezirk einzeln. Was nach einer Niederlage kommt, steht in Abschnitt 9.
+Du bleibst im Amt, wenn du am Wahltag mindestens 50 % erreichst, allein oder mit Partnern. In V1 zählt dafür die Zustimmung je Bezirk, gewichtet nach Einwohnern, und der Wahlabend zeigt jeden Bezirk einzeln. **Gewürfelt wird nicht:** Das Ergebnis ist die Stimmung. Nur wenn sie weniger als 1 Punkt von 50 % entfernt liegt, entscheidet die Wahlbeteiligung. Wer zufrieden ist, geht eher wählen, wer hungert oder friert, bleibt eher zu Hause. Was nach einer Niederlage kommt, steht in Abschnitt 9.
 
 ### Fernsehduell (Etappe 7, ab 1960)
 
@@ -356,7 +358,7 @@ Freie Presse findet Spuren ab 20, gelenkte ab 50. Fliegt es auf: Zustimmung − 
 
 ## 5. Protest und Unterdrückung (Etappe 6)
 
-Bis dahin gibt es nur den Streik unter 27 und den Umsturz unter 22, beide nach denselben Fristen wie in der Tabelle. In Westdeutschland streikt ein Bezirk, nicht das ganze Land.
+Bis dahin gibt es nur Streik und Umsturz, ihre Schwellen stehen in `REGELN.md`, Abschnitte 16 und 18. Ein Streik fällt nicht vom Himmel: Jeder Monat mit schlechter Stimmung staut Ärger an, jeder ruhige baut ihn ab. Läuft er über, wird der Streik angekündigt und lässt sich noch abwenden. In Westdeutschland streikt ein Bezirk, nicht das ganze Land.
 
 ### Proteste in Stufen
 
@@ -532,7 +534,7 @@ Der Geheimdienst kann belastendes Material über einen Staatschef finden: Korrup
 
 Du führst den Geheimdienstchef, er führt die Agenten. Es gelten die drei Befehlsebenen aus `STAAT.md`, Abschnitt 6.
 
-Jeder Agent hat **Tarnung** und **Können** (je 1 bis 5). Ausbildung und Kosten stehen in `REGELN.md`, Abschnitt 4. Vor jedem Auftrag siehst du Dauer, Erfolgschance und Risiko.
+Jeder Agent hat **Tarnung** und **Können** (je 1 bis 5) und eine Loyalität von 0 bis 100. Ausbildung und Kosten stehen in `REGELN.md`, Abschnitt 4. Vor jedem Auftrag liegt eine **Akte** auf dem Tisch: Ziel, Team, Dauer, Erfolgschance und Risiko. Du gibst sie frei, änderst den Plan oder lässt es.
 
 **Erfolgschance = 40 % + 10 % je Können − 10 % je Stufe der fremden Abwehr.** Je Monat im Einsatz steigt das Risiko, enttarnt zu werden, um 2 %, je Stufe Tarnung 0,3 % weniger.
 
@@ -547,6 +549,27 @@ Jeder Agent hat **Tarnung** und **Können** (je 1 bis 5). Ausbildung und Kosten 
 | Sabotieren | 8 Monate | ein Werk oder Projekt steht 6 Monate | Kriegsgrund für den Gegner |
 | Wahl beeinflussen | 10 Monate | bis 5 Punkte für eine Partei | Sanktionen, die Partei verliert |
 | Putsch unterstützen | 12 Monate | Rückhalt der fremden Regierung − 10 | Kriegsgrund, Urteil + 25 |
+| Gefangene Agenten befreien | 4 Monate | deine Leute sind zurück | Beziehung − 12, die übrigen sitzen länger |
+| Rebellen heimlich beliefern | läuft, bis du es beendest | Bewegung wächst schneller (`MILITAER.md`, Abschnitt 13) | Kriegsgrund, Urteil + 10 |
+| Falschgeld in Umlauf bringen | 8 Monate | Preise dort steigen ein halbes Jahr lang | Beziehung − 20, Sanktionen |
+| Sender kapern | 4 Monate | deine Botschaft erreicht das ganze Volk: Stimmung dort − 3 | Beziehung − 12, dein Rundfunk verliert Vertrauen |
+| Angriff vortäuschen | 4 Monate | Truppen ziehen an die falsche Grenze | Spannung + 8, beim nächsten Mal glaubt es niemand |
+
+### Ein Netz über Jahre
+
+- **Schläfer:** Ein Agent kann in einer Fabrik oder einem Ministerium untertauchen und nichts tun. Er kostet den halben Unterhalt und wird kaum entdeckt. Weckst du ihn nach 24 Monaten oder später, beginnt sein erster Auftrag mit 20 % mehr Erfolgschance
+- **Spuren:** Jede Aktion hinterlässt welche. Dieselbe Aktion im selben Land gelingt innerhalb von 24 Monaten jedes Mal schlechter, − 10 % je Wiederholung. Mit genug Beweisen folgen Skandal, Sanktionen oder Krieg
+- **Funksprüche:** Wer sie abfängt und entschlüsselt, liest mit, bis der Gegner den Code wechselt. Handelst du zu auffällig danach, wechselt er früher
+- **Tarnfirmen:** Eine Firma im Ausland kostet 60 Geld, bringt 4 im Monat und dazu Auskünfte über Handel und Rüstung. Fliegt sie auf, ist beides weg
+- **Befreundete Dienste:** Verbündete teilen, was sie wissen, aber nicht alles. Was sie verschweigen, erkennst du nur mit einer zweiten Quelle
+
+**Wenn eine Aktion scheitert:**
+
+| Umgang mit den Agenten | Preis | Die übrigen Agenten |
+|---|---|---|
+| Retten | ein weiterer Einsatz mit Risiko | Loyalität + 5 |
+| Austauschen | ein fremder Agent oder ein Zugeständnis | Loyalität + 2 |
+| Fallen lassen und alles abstreiten | zuerst keiner | Loyalität − 10, einer von ihnen redet vielleicht |
 
 ### Gegenspionage
 
@@ -556,6 +579,8 @@ Fremde Agenten sind auch in deinem Land. Hast du einen entdeckt, wählst du:
 - **Festnehmen:** Aussagen oder ein Austausch. Getauscht wird Agent gegen Agent, oft an einer Brücke zwischen den Blöcken. Beide Seiten holen Leute zurück, die Spannung sinkt um 3
 - **Umdrehen:** Er arbeitet für dich und meldet nach Hause, was du willst. Die Gegenseite kann das merken und dich täuschen
 - **Beobachten:** führt zu seinem Netz, bis dahin spioniert er weiter
+
+**Maulwurf im eigenen Dienst:** Scheitern Aktionen, die nur wenige kannten, sitzt vielleicht einer am Tisch. Du bekommst Hinweise, zum Beispiel wer wann wovon wusste, und grenzt die Verdächtigen ein. Beschuldigst du den Falschen, verlierst du einen treuen Mitarbeiter, und der Maulwurf macht weiter.
 
 ### Mittel der Zeit
 
@@ -641,6 +666,7 @@ Je schlechter die neue Regierung regiert, desto schneller wächst du. Gewalt geg
 | Spenden | 1 Geld im Monat je 10 Anhänger | keiner |
 | Schmuggel | 5 bis 15 im Monat | Deckung − 2 im Monat, schlechter Ruf |
 | Konzern | einmalig 50 bis 150 | Lizenz nach der Rückkehr |
+| Eigene Söldnergruppe (8) | 20 im Monat je Auftrag | Der Auftraggeber bestimmt den Gegner. Ist es der Falsche, laufen dir Anhänger davon |
 | Fremder Staat | 10 bis 40 im Monat, dazu Waffen, Berater oder ein Rückzugsraum | je Zusage eine Bedingung, zum Beispiel Stützpunkt, Ölrechte oder Bündnis. Wer sie später bricht, hat einen Feind, der alles weiß |
 
 | Stufe | Ab Anhängern | Neu möglich | Ab Etappe |
@@ -749,7 +775,7 @@ Porträts, Statuen und Städtenamen brauchen mindestens einen autoritären Staat
 
 ## 12. Ereignisse
 
-Ereignisse entstehen aus der Lage. Der Zufall wählt höchstens unter mehreren möglichen und bestimmt den Monat. Jedes hat eine Voraussetzung, Vorzeichen und mindestens zwei Auswege, deren Folgen vorher dastehen. Fest geschriebene Daten gibt es nicht. Naturkatastrophen, Unglücke in Gruben und Werken und Großprojekte folgen `PLAN.md` und `WELT.md`.
+Ereignisse entstehen aus der Lage. Der Zufall wählt höchstens unter mehreren gleich passenden und verschiebt den Monat. Wahlen, Streiks und Krisen am Weltmarkt haben immer eine Ursache, die du vorher sehen kannst. Jedes hat eine Voraussetzung, Vorzeichen und mindestens zwei Auswege, deren Folgen vorher dastehen. Fest geschriebene Daten gibt es nicht. Naturkatastrophen, Unglücke in Gruben und Werken und Großprojekte folgen `PLAN.md` und `WELT.md`.
 
 ### Entscheidungen in V1
 
@@ -769,9 +795,24 @@ Alle 3 bis 5 Monate liegt in Westdeutschland eine Akte auf dem Tisch, mindestens
 | Ölkrise | Kartell oder gesperrte Engstelle, Vorräte unter 6 Monaten | Preis steigt 3 Monate lang | sparen, teuer kaufen, verhandeln, auf Kohle umstellen | 7 |
 | Börsencrash | Kurse stiegen 24 Monate lang schneller als die Wirtschaft | die Wirtschaftszeitung warnt | Banken stützen, Börse schließen, laufen lassen | 7 |
 | Besetzte Botschaft, Geiselnahme | Beziehung unter − 40 oder ein aufgeflogener Einsatz | Demonstrationen vor dem Tor | verhandeln, Vermittler, befreien | 8 |
-| Anschlag einer Terrorgruppe, ab 1970 | Untergrund über 60 oder fremde Geldgeber | Hinweise des Geheimdienstes | ermitteln, Ursachen angehen, Sonderrechte beschließen | 8 |
+| Anschlag auf Politiker, Infrastruktur oder einen öffentlichen Ort | Untergrund über 60, eine Rebellengruppe ab der Stufe „Netz“ oder fremde Geldgeber. Terrorgruppen gibt es ab 1970 | Hinweise des Geheimdienstes | siehe unten | 8 |
 
-Terror ist im Spiel eine Bedrohung und eine Prüfung für den Rechtsstaat. Sonderrechte helfen schnell und kosten einen Säulenpunkt, wenn sie bleiben.
+### Anschläge als Krise (Etappe 8)
+
+Terror ist im Spiel eine Bedrohung und eine Prüfung für den Rechtsstaat, nie eine Belohnung.
+
+**Vorher:** Ein guter Geheimdienst warnt 1 bis 3 Monate früher. Dann greifst du sofort ein und verhinderst den Anschlag, oder du beobachtest weiter und findest vielleicht die Hintermänner. Wartest du zu lange, geschieht er.
+
+**Danach** erwartet das Volk Schutz, und Presse und Opposition fragen, was du wusstest:
+
+| Antwort | Sofort | Später |
+|---|---|---|
+| Notstand | 6 Monate Ruhe, Dekrete gelten (Abschnitt 1) | Untergrund + 10, jede Verlängerung kostet einen Säulenpunkt |
+| Mehr Überwachung | nächste Warnung kommt früher | Bürgerbewegung − 4. Bleibt sie, kostet sie einen Säulenpunkt |
+| Zugeständnisse | die Gruppe verliert Zulauf, Patrioten − 4 | andere lernen, dass Gewalt wirkt, wenn du die Ursache nicht wirklich behebst |
+| Verhandeln mit den Gemäßigten | dauert 6 Monate, das Volk murrt | die Gruppe spaltet sich, der harte Kern wird klein |
+
+Härte beruhigt schnell und bringt der Gruppe auf Dauer neue Anhänger. Wie ein solcher Konflikt endet, steht in `WELT.md`, Abschnitt 12.
 
 ### Aus dem Leben des Anführers (Etappe 6)
 
@@ -814,11 +855,11 @@ Ein Beispiel, das ohne festes Drehbuch entstehen kann. Du regierst Österreich a
 - **Etappe 3:** Startwahl Demokratie oder Diktatur, Dekrete, Machtstützen und Putschgefahr, Urteil der Geschichte und Nachfolger, Ereignisse mit Auswegen
 - **V1:** drei Gruppen und vier Parteien in beiden Spielarten, Wohnungsbau und Mitbestimmung, Stimmung je Bezirk, Entscheidungen mit Absendern und Nachspiel, ein Blatt je Gruppe, Bürger zum Anklicken, Leserbriefe, Wahlkampf mit Besuchen und Wahlabend
 - **Etappe 4:** Gesetz Wehrdienst
-- **Etappe 5:** Gipfeltreffen, Deals aus allem, Vertrauen und Gedächtnis
+- **Etappe 5:** Gipfeltreffen, Deals aus allem, Vertrauen und Gedächtnis, Gesetz über Söldner
 - **Etappe 6a:** acht Gruppen und Veteranen, Stimmung in jeder Region der Welt, Proteste in sechs Stufen mit Anführern und sechs Antworten, fünf Medien, Journalisten, Skandale, Ausschuss, Misstrauensvotum, voller Wahlkampf mit Reden, auch vom Balkon
 - **Etappe 6b:** vier Stufen der Staatsform mit Übergängen, neue Gesetze, Wahlrecht, Wahlkreise und Wahlbetrug, Gerichte, Volksabstimmungen, Geheimpolizei, Zensur und Auslandssender, Grenzanlagen, Flüchtlinge und Hilfsorganisationen, der Anführer als Person, Nachfolger aufbauen, Opposition und friedliche Bewegung nach einer Abwahl, Personenkult, Feiertage, kleine kulturelle Momente, Briefe an dich
 - **Etappe 7:** Gesetze zur Wirtschaft, Ereignisse rund um Öl und Börse, Fernsehduell ab 1960
-- **Etappe 8:** Agenten, Erpressung, geheime Verträge, Gegenspionage, Exil, Untergrund und eigene Bewegung, Einmischung von außen. Neue Mittel folgen der Technik in Etappe 9 und 13
+- **Etappe 8:** Agenten mit Netz, Schläfern und Akten, Maulwurf, Tarnfirmen, Anschläge als Krise, Erpressung, geheime Verträge, Gegenspionage, Exil, Untergrund und eigene Bewegung, Einmischung von außen. Neue Mittel folgen der Technik in Etappe 9 und 13
 - **Etappe 10:** befreite Gebiete und Bürgerkrieg, Weltgericht, voller kultureller Einfluss mit Stars, Nationalsport und Weltspielen
 
 Etappe 6 ist groß und deshalb geteilt. Was in der Testpartie keinen Spaß macht, bleibt weg.

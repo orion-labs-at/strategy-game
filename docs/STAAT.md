@@ -25,6 +25,17 @@ Das Büro steht in deiner Hauptstadt und ist mit einem Tastendruck offen.
 
 Im Europa-Testlauf ist es dasselbe Büro, dort mit nur einem Bezirk.
 
+### Der Blick aus dem Fenster (gleich nach V1)
+
+Hinter dem Schreibtisch siehst du deine Hauptstadt im selben 3D-Stil wie die Karte. Der Blick zeigt, was wirklich ist, und verändert nichts:
+
+| Ab | Was du siehst |
+|---|---|
+| nach V1 | Tag und Nacht, Trümmer und Kräne, Rauch der Betriebe, Streikposten, Feuerwerk nach einer gewonnenen Wahl |
+| 4 | verdunkelte Fenster im Krieg, Heimkehrer und Feuerwerk nach einem Sieg |
+| 6a | Proteste, Fahnen und Straßenfeste, je nach Stimmung |
+| 9 | Autos, Mode und Häuser des Jahrzehnts |
+
 ### Das volle Büro (Etappe 6a)
 
 Alle Kontakte laufen hier zusammen:
@@ -41,6 +52,26 @@ Alle Kontakte laufen hier zusammen:
 - Wen du oft empfängst, das sieht auch die Presse. Drei Termine mit demselben Konzern in einem Jahr werfen Fragen auf
 - Unwichtiges beantwortet der zuständige Minister. Du legst fest, was zu dir durchkommt
 - Ab Etappe 6b liegt alle paar Monate ein Brief aus dem Volk dabei (`POLITIK.md`, Abschnitt 3)
+
+**Besucher sind Menschen, keine Listen:**
+
+- Ihre Porträts altern mit den Jahren und zeigen ihre Laune. Jeder hat eine eigene Sprechweise
+- Sie legen eine Akte auf den Tisch oder gehen wütend und schlagen die Tür zu
+- Bleibt Arbeit liegen, stapeln sich die Akten sichtbar. In einer Krise klingelt das Telefon
+
+### Dein Stil (Etappe 6a)
+
+**Das Büro einrichten:** Der Lebensstil spricht sich herum.
+
+| Einrichtung | Beim Volk | Bei Gästen |
+|---|---|---|
+| schlicht | Zustimmung + 1, in Notzeiten + 3 | Staatschefs halten dich für sparsam oder schwach |
+| würdig | keine Wirkung | keine Wirkung |
+| protzig, 80 Geld | Zustimmung − 1, bei Hunger oder Streik − 5 | Haltung + 3 bei Besuchern, die Macht achten |
+
+**Unterwegs im Land:** Du besuchst Fabriken, Schulen und Katastrophengebiete und weihst große Bauten ein. Das bringt Volksnähe in der Region und kostet einen der drei Termine im Monat. Wer mit leeren Händen in ein Hochwassergebiet fährt, wird ausgepfiffen, und in unruhigen Regionen ist ein Besuch gefährlich.
+
+**Staatsbesuche:** Roter Teppich, Parade und Bankett heben die Beziehung, ein kühler Empfang ist eine Ansage. Lädst du jemanden ein, den dein Volk nicht mag, stehen Demonstranten am Zaun.
 
 ### Trophäenraum (Etappe 6a)
 
@@ -257,7 +288,9 @@ Auf „Automatisch“ fragt er nur, wenn
 
 ### Er lernt von dir
 
-Entscheidest du dreimal hintereinander gleich, fragt er: „Soll ich das künftig selbst so regeln?“ Ein Klick macht daraus eine Richtlinie. Sagst du Nein, fragt er frühestens nach 24 Monaten wieder. So wird die Arbeit mit den Jahren weniger, nicht mehr.
+Entscheidest du dreimal hintereinander gleich, fragt er: „Soll ich das künftig selbst so regeln?“ Ein Klick macht daraus eine Richtlinie. Sagst du Nein, fragt er frühestens nach 24 Monaten wieder. So wird die Arbeit mit den Jahren weniger, nicht mehr. Jede solche Regel steht in einer Liste und lässt sich mit einem Klick zurücknehmen.
+
+In Westdeutschland lernt das die Beraterin als Erste, aber erst nach der ersten Probe mit Neulingen (`PLAN.md`, Abschnitt 10, Paket N2). Sie fragt nur bei Alltagssachen, zum Beispiel Nahrung nachkaufen, bevor der Winter kommt. Steuern, Gesetze und Versprechen nimmt sie dir nicht ab.
 
 ### Wie gut es läuft, hängt von den Leuten ab
 
@@ -418,9 +451,10 @@ Netze baust du je Region aus, wie Straße und Bahn. Der Minister für Wirtschaft
 ## 9. Reihenfolge beim Bauen
 
 - **V1:** Büro mit Schreibtisch, Reitern und Chronik, Entscheidungskarten, drei Steuern und das Buch, beides auch im Europa-Testlauf
+- **Gleich nach V1:** Blick aus dem Bürofenster, danach die Beraterin, die aus deinen Entscheidungen lernt
 - **Etappe 4:** Generäle auf den drei Stufen, Orden für Generäle
 - **Etappe 5b:** Kredite der Weltbank, Flughäfen
-- **Etappe 6a:** volles Präsidentenbüro mit Lagebericht, Meldestufen und Trophäenraum, Minister mit Loyalität, Orden für Minister, Delegieren mit Richtlinien und Grenzen, Lernen aus deinen Entscheidungen
+- **Etappe 6a:** volles Präsidentenbüro mit Lagebericht, Meldestufen und Trophäenraum, Minister mit Loyalität, Orden für Minister, Delegieren mit Richtlinien und Grenzen, Lernen aus deinen Entscheidungen in allen Bereichen, Büro einrichten, Reisen im Land und Staatsbesuche
 - **Etappe 6b:** Präsidentengarde, Wandel der Zeit, Sammelalbum
 - **Etappe 7:** voller Haushalt mit vier Steuern, Kredite von Staaten, Konzernen und Bürgern, Geld drucken, Schwarzmarkt, Bankrott, Ämter, Provinzen mit Gouverneuren, Planwirtschaft und Marktwirtschaft. Danach einzeln die Bausteine aus Abschnitt 8
 - **Etappe 8:** Institutionen mit Ausbau, Umzug und Ausweichsitz, Geheimdienstchef, schwarze Kassen

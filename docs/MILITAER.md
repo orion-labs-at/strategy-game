@@ -53,8 +53,28 @@ Sanitäter und Nachschubkolonnen ziehen mit ihrer Armee und brauchen keine eigen
 | Agenten | 6 Monaten | aufklären, beeinflussen, sabotieren (`POLITIK.md`, Abschnitt 8) | enttarnt schaden sie den Beziehungen |
 | Spezialkommando | 2 Monaten Vorbereitung | Sabotage, Befreiung, Attentat. Aus Agenten und Fallschirmjägern, ab 1960 aus Spezialkräften | fliegt es auf, ist es ein Kriegsgrund |
 | Militärberater | 2 Monaten | bilden die Armee eines Verbündeten aus: Seine neuen Verbände beginnen mit 10 % Erfahrung. Du bist nicht offiziell im Krieg | ihre Verluste werden zu Hause zum Streit, die Taten der Schützlinge fallen zum Teil auf dich zurück (Abschnitt 5) |
-| Söldner | 1 Monat | sofort verfügbar, Angriff / Abwehr 5 / 4 | dreifacher Sold, Moral beginnt bei 40. Nach 2 Monaten ohne Sold gehen sie zum Gegner, wenn er zahlt |
+| Söldner | 1 Monat | sofort verfügbar, Angriff / Abwehr 5 / 4 | dreifacher Sold, Moral beginnt bei 40. Mehr dazu unter „Söldnergruppen“ |
 | Friedenstruppen | 3 Monaten nach Beschluss des Weltrats | trennen zwei Gegner. Solange sie dort stehen, sinkt die Spannung um 2 zusätzlich im Monat | beide Seiten müssen zustimmen. Sie greifen nicht an. Wer sie angreift, hat Urteil + 20 |
+
+### Söldnergruppen (Etappe 5)
+
+Söldner gibt es nur als Gruppe mit Namen, Ruf (0 bis 100) und Anführer. Der **Söldnermarkt** zeigt, wer gerade frei ist, was er kostet und was er kann:
+
+| Gruppe | Stark bei | Preis und Eigenheit |
+|---|---|---|
+| Veteranen | Angriff und Häuserkampf, 20 % Erfahrung | am teuersten |
+| Piloten | bringen 1 Luftverband mit | brauchen deinen Flugplatz und dein Öl |
+| Dschungelkämpfer | Wald und Guerilla | im offenen Gelände schwach |
+| Leibwächter | schützen dich vor Attentat und Putsch (6b) | taugen nicht für die Front |
+
+- **Vertrag:** Du legst Dauer, Auftrag und Sold fest. Ein guter Ruf kostet mehr und hält eher Wort
+- **Vorteil:** Sie sind sofort da, und ihre Gefallenen drücken die Stimmung zu Hause kaum
+- **Kein Sold:** Nach 1 Monat kämpfen sie nicht mehr. Nach 2 Monaten plündern sie oder gehen zum Gegner, wenn er zahlt. Auch ohne Verzug kann er sie abwerben, sobald er mehr bietet als du
+- **Zu mächtig:** Ab 5 Verbänden will ein Anführer mehr als Geld. Er verlangt ein Amt, besetzt ein Rohstoffgebiet oder greift nach der Macht. Das kündigt sich an
+- **Verantwortung:** Ihre Verbrechen zählen beim Urteil der Welt wie deine eigenen (Abschnitt 5)
+- **Heimlich:** In fremden Kriegen kannst du ihren Einsatz abstreiten, bis jemand Beweise hat. Danach folgen Skandal und ein höheres Urteil
+- **Regeln:** Ob Söldner erlaubt, reguliert oder verboten sind, sagt ein Gesetz (`POLITIK.md`, Abschnitt 2). Der Weltrat kann sie ächten, dann kostet jeder Einsatz Ansehen
+- **Andere Auftraggeber:** Bots und Konzerne heuern sie ebenfalls an, Konzerne für Minen und Ölfelder. Nach einem Sturz kannst du sie bezahlen oder selbst eine Gruppe führen (`POLITIK.md`, Abschnitt 9). Ab 1990 werden daraus Militärfirmen mit Drohnen und Fachleuten für Cyberangriffe (13)
 
 ## 3. Luftstreitkräfte
 
@@ -217,12 +237,23 @@ Solange eine Stadt mit Vierteln hält, kommt der Angreifer in ihrer Region nicht
 
 | Ort | Viertel | Kampf |
 |---|---|---|
-| Dorf, Kleinstadt | keine | schneller Kampf in der normalen Ansicht, rund 1 Monat |
+| Dorf, Kleinstadt | keine | schneller Kampf direkt auf der Karte, rund 1 Monat |
 | Wichtige Stadt | 4 | Stadtschlacht |
 | Großstadt, Hauptstadt | 6 | Stadtschlacht |
 | Hauptstadt einer Großmacht | 8 | Stadtschlacht |
 
-In der Stadtschlacht siehst du die Stadt von oben und befiehlst, welche Verbände welches Viertel angreifen, halten oder räumen. Du kannst sie auch einem General übergeben (Abschnitt 8). Bei Beginn pausiert das Spiel (abschaltbar). Die Welt läuft danach weiter.
+In der Stadtschlacht siehst du die Stadt im selben 3D-Stil wie die Karte, drehbar und zum Heranzoomen. Du befiehlst, welche Verbände welches Viertel angreifen, halten oder räumen. Du kannst sie auch einem General übergeben (Abschnitt 8) und jederzeit wieder einsteigen. Bei Beginn pausiert das Spiel (abschaltbar). Die Welt läuft danach weiter.
+
+**Klein anfangen:** Zuerst entsteht eine Teststadt mit Infanterie, Kampfpanzer und Artillerie und wenigen zerstörbaren Gebäuden. Trägt sie, folgen die großen Städte. Die Regeln laufen ohne Browser: Dieselben Befehle führen mit und ohne Bild zum selben Ausgang.
+
+### Ein Gefecht führen
+
+- **Aufstellen:** Vor dem Gefecht setzt du deine Truppen in eine Aufstellungszone. Reichweite und Deckung siehst du dabei. Verteidiger bauen vorher Barrikaden und Schützengräben und richten sich in Gebäuden ein
+- **Gruppen statt Soldaten:** Du malst Angriffspfeile auf die Karte, den Weg finden die Gruppen selbst
+- **Aktive Pause:** Auch wenn die Zeit steht, nimmt das Spiel Befehle an
+- **Das Bild sagt, was los ist:** Truppen in Deckung, brennende Häuser, Wracks und Trümmer, die Straßen sperren und Schutz geben. Wer wenig Moral hat, zögert, flieht oder hebt die Hände. Alles davon folgt aus den Regeln. In Etappe 4 reicht das Nötige, die Fülle kommt in Etappe 11
+- **Waffenruhe:** Beide Seiten können 1 Monat Ruhe vereinbaren, um Verwundete zu bergen. Das senkt die Verluste beider um ein Drittel. Wer sie bricht, hat vor allen Staaten einen Vertrag gebrochen (`POLITIK.md`, Abschnitt 7)
+- **Auswertung:** Danach zeigt ein Zeitraffer den Verlauf, und ein Bericht nennt, was den Ausschlag gab
 
 ### Phase 1: Annähern und einkesseln
 
@@ -295,6 +326,17 @@ Eine Hauptstadt ist die stärkste Verteidigung im Land: mehr Viertel, Institutio
 | Verbündete | prüfen neu, ob sich ihr Beistand lohnt: Vertrauen − 10 |
 
 Das ganze Land kapituliert nur, wenn Hauptstadt **und** Ausweichsitz verloren sind oder die Regierung selbst verhandelt.
+
+### Lange Schlachten
+
+Um Hauptstädte und wenige wichtige Städte wird lange gekämpft. Eine solche Schlacht besteht aus mehreren **Gefechten** über Monate, und jedes entscheidet nur einen Abschnitt, also ein oder zwei Viertel. Danach geht es zurück auf die große Karte, wo Nachschub, Verstärkung und Politik weiterlaufen.
+
+- **Umkämpfte Gebäude:** Fabrik, Bahnhof und andere Schlüsselpunkte wechseln mehrmals den Besitzer. Den Vorteil hat, wer sie am Monatsende hält
+- **Ruinen helfen dem Verteidiger:** Der Beschuss senkt den Wert eines Viertels nur, solange er andauert. Liegt es danach in Trümmern, zählt es für die Verteidiger 0,1 mehr als vorher
+- **Erschöpfung:** Ab dem dritten Monat im selben Viertel verliert ein Verband jeden Monat 3 Moral zusätzlich, bis du ihn ablöst
+- **Nachschub entscheidet:** Winter, Hunger und fehlende Munition brechen eher eine Armee als der nächste Sturm. Wer sich in der Stadt festbeißt, kann selbst von außen eingeschlossen werden
+- **Nur das Wichtige selbst:** Die entscheidenden Gefechte bietet dir das Spiel an, den Rest führt der General nach deinen Richtlinien
+- **Spuren:** Schäden bleiben sichtbar, bis jemand wieder aufbaut (Abschnitt 12)
 
 ### Wahrzeichen
 
@@ -404,6 +446,10 @@ Ob er sich daran hält, folgt den Regeln für alle Unterstellten (`STAAT.md`, Ab
 - **Diktatur:** Befehle gelten sofort. Generäle melden dir lieber gute Zahlen, deshalb weichen ihre Schätzungen stärker ab
 - **Loyalität** folgt denselben Regeln wie bei Ministern (`STAAT.md`, Abschnitt 5). Ein siegreicher, beliebter und übergangener General ist die häufigste Ursache eines Putsches. Das kündigt sich an
 - Verantwortung bleibt bei dir: Was dein General tut, rechnet die Welt dir zu. Du kannst ihn anklagen oder entlassen, das senkt das Urteil um 10
+
+### Verbände mit Namen (Etappe 4)
+
+Du kannst jedem Verband einen Namen und ein Wappen geben. Die Chronik hält fest, wo er gekämpft hat. Ab 20 % Erfahrung gilt er als berühmt: Löst er sich auf oder geht er unter, trauert das ganze Land. Aus seinen Reihen kommen neue Generäle, nach dem Krieg auch Minister und Gegner in der Politik (6a).
 
 ### Präsidentengarde (Etappe 6)
 
@@ -574,6 +620,37 @@ Die Karte zeigt Kontrolle und Reichweite der Stützpunkte als Zonen mit Muster u
 - **Übergeben, sprengen, erobern:** Du kannst einen Stützpunkt einem Verbündeten geben oder beim Abzug sprengen, mit Pionieren sofort, sonst in 1 Monat. Ein erobertes Depot versorgt ab dem nächsten Monat den Gegner
 - **Kein Kleinkram:** Mit der Richtlinie „Gebiet halten“ baut der General die Stützpunkte seiner Front selbst
 
+### Schwächen statt stürmen
+
+Du kannst einen Gegner besiegen, ohne ihn frontal anzugreifen. Dafür musst du wissen, wovon er lebt.
+
+**Lieferwege (4):** Sie stehen als Linien auf der Karte. Ein Klick zeigt, welche Fabriken und Fronten daran hängen. Brücken und Tunnel lassen sich zerstören, Züge und Kolonnen abfangen, ab Etappe 5 auch Konvois angreifen, Pipelines kappen und Meerengen sperren. Was du erbeutest, kannst du selbst verbrauchen, statt es zu vernichten.
+
+**Kessel (4):** Zwei Gruppen ziehen einen Bogen um den Gegner. Ist er geschlossen, steht dort, wie viele Tage die Vorräte noch reichen, beim Gegner als Schätzung.
+
+| Gegenmittel des Eingeschlossenen | Wirkung | Preis |
+|---|---|---|
+| Rationieren | Vorräte reichen um die Hälfte länger | Moral − 2 im Monat |
+| Ausbrechen | der Kessel ist offen | Angriff ohne jeden Vorteil des Geländes |
+| Luftbrücke (5) | wie bei einer belagerten Stadt (Abschnitt 6) | Transportflugzeuge und Lufthoheit |
+| Schmuggeln (7) | ein Zehntel des Bedarfs kommt durch | nur, wo Nachbarn wegsehen |
+
+**Ein ganzes Land abriegeln (5):** Häfen, Bahnlinien und Grenzübergänge gehören alle dazu, und die Nachbarn müssen mitmachen. Jede Lücke hilft dem Gegner. Hungern die Menschen, steigt das Urteil der Welt jeden Monat um 3, und andere Staaten stellen sich gegen dich.
+
+**Engpässe in der Produktion:** Aufklärung findet das eine Stahlwerk, ohne das keine Panzer mehr entstehen. Treffen kannst du es auf drei Wegen:
+
+| Weg | Schaden | Kosten und Risiko | Ab Etappe |
+|---|---|---|---|
+| Luftangriff | Werk zerstört, bis es neu gebaut ist | Flugzeuge, zivile Opfer, und jeder weiß, wer es war | 4 |
+| Kommandotrupp | Werk steht 9 Monate | 2 Monate Vorbereitung. Fliegt er auf, ist es ein Kriegsgrund | 8 |
+| Verdeckte Sabotage | Werk steht 6 Monate | 8 Monate Arbeit eines Agenten, am schwersten zu entdecken (`POLITIK.md`, Abschnitt 8) | 8 |
+
+Der Gegner lernt daraus. Er verteilt seine Betriebe, tarnt sie, verlegt sie unter die Erde oder stellt Attrappen auf. Das kostet ihn Zeit und Geld, und du musst neu aufklären.
+
+**Täuschen (8):** Attrappen, falscher Funk und Scheinangriffe locken Truppen an die falsche Stelle. Ein Gegner mit guter Aufklärung merkt es. Dasselbe kann er mit dir machen.
+
+**Von zwei Seiten (5):** Küstenlandung und Fallschirmjäger lassen sich auf denselben Monat abstimmen. Kommen beide zugleich, muss sich der Verteidiger teilen, und seine Abwehr zählt × 0,8. Kommt nur einer durch, sitzt er fest.
+
 ## 12. Besatzung
 
 Eine Besatzung beginnt mit wenig Kontrolle. Sie steigt durch Garnisonen, Verwaltung, Versorgung und faire Behandlung. Dagegen steht der **Widerstand** der Region (0 bis 100, Start 30):
@@ -633,7 +710,7 @@ Die Wehrform regelt das Gesetz Wehrdienst. Es kommt mit dem Militär in Etappe 4
 
 - **Manöver:** 1 Monat, 10 Geld und 1 Öl je Verband. Bringt 3 % Erfahrung und erhöht an einer Grenze die Spannung um 5. Andere erkennen erst nach einem Monat, ob es ein Manöver oder eine Mobilmachung ist
 - **Militärparade:** 30 Geld. Stimmung bei Soldaten und Gläubigen + 3, vor Etappe 6 Zustimmung + 1, Nachbarn sehen deine Stärke. Jede weitere im selben Jahr wirkt halb
-- **Veteranen:** Nach einem Krieg kehren Soldaten zurück und wollen Arbeit, Rente und Anerkennung. Was sie politisch bedeuten, steht in `POLITIK.md`, Abschnitt 3
+- **Veteranen:** Nach einem Krieg kehren Soldaten zurück und wollen Arbeit, Wohnung, Rente und Anerkennung. Was sie politisch bedeuten, steht in `POLITIK.md`, Abschnitt 3
 
 **Stützpunkte im Ausland** verlängern die Reichweite von Flotten und Flugzeugen und versorgen Truppen wie ein Depot:
 
@@ -661,18 +738,21 @@ Das Wetter steht vor jedem Angriff in der Vorschau. Ein guter General rechnet da
 
 Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in einer Testpartie nur Arbeit macht, wird vereinfacht oder gestrichen.
 
-- **Etappe 4:** Infanterie, Kampfpanzer, Artillerie, Erdkampfflugzeug, das einfache Urteil der Welt mit Vorschau, wer eingreift, Gesetz Wehrdienst, sichtbare Märsche. Kontrolle über Gebiet mit Feldlager, Garnison, Festung, Depot und vorgeschobenem Flugplatz. Stadtschlachten in vier Phasen in 2D, Wahrzeichen, Moral, Gefangene, Besatzung mit eigener oder örtlicher Verwaltung, Generäle auf den drei Stufen mit Richtlinien
-- **Etappe 5:** alle übrigen Einheiten, die keine Technik aus Abschnitt 9 brauchen, Schiffe, Blockaden und Minen, Marinestützpunkt und Radar, Stützpunkte im Ausland, Militärberater, Söldner und Friedenstruppen, Marionettenregierungen, Guerilla und befreite Gebiete in den Kolonien, Manöver, Jahreszeiten, Austausch von Gefangenen mitten im Krieg, volles Urteil mit Weltrat, Vorschau mit Bündnissen, Truppenabzug an Grenzen
+- **Etappe 4:** Infanterie, Kampfpanzer, Artillerie, Erdkampfflugzeug, das einfache Urteil der Welt mit Vorschau, wer eingreift, Gesetz Wehrdienst, sichtbare Märsche. Kontrolle über Gebiet mit Feldlager, Garnison, Festung, Depot und vorgeschobenem Flugplatz. Stadtschlachten in vier Phasen im 3D-Stil der Karte, zuerst in einer kleinen Teststadt, danach lange Schlachten um Hauptstädte. Lieferwege und Kessel auf der Karte, Verbände mit Namen, Wahrzeichen, Moral, Gefangene, Besatzung mit eigener oder örtlicher Verwaltung, Generäle auf den drei Stufen mit Richtlinien
+- **Etappe 5:** alle übrigen Einheiten, die keine Technik aus Abschnitt 9 brauchen, Schiffe, Blockaden und Minen, Marinestützpunkt und Radar, Stützpunkte im Ausland, Militärberater, Söldnergruppen und Friedenstruppen, ein ganzes Land abriegeln, abgestimmte Landungen, Marionettenregierungen, Guerilla und befreite Gebiete in den Kolonien, Manöver, Jahreszeiten, Austausch von Gefangenen mitten im Krieg, volles Urteil mit Weltrat, Vorschau mit Bündnissen, Truppenabzug an Grenzen
 - **Etappe 6:** Veteranen, Wehrform mit voller Wirkung auf die Volksgruppen, Grenzpolizei, Präsidentengarde
-- **Etappe 8:** Überfälle und Sabotage im eigenen Land, Spezialkommandos, Befreiung von Geiseln
+- **Etappe 8:** Überfälle und Sabotage im eigenen Land, Spezialkommandos, Täuschung, Befreiung von Geiseln
 - **Etappe 9:** Forschung und Technik der 1950er bis 1980er mit allen Einheiten, die sie brauchen, Raketen und Satelliten, Atomwaffen, Alarmstufen, rotes Telefon, Zivilschutz, Atomtests und Abrüstungsverträge
 - **Etappe 10:** befreite Gebiete im eigenen Land und offener Bürgerkrieg mit regulären Verbänden
-- **Etappe 11:** 3D-Ansicht für Stadtschlachten. Sie nutzt dieselben Regeln und ändert keine Zahl
-- **Etappe 13:** Technik ab 1990, Stück für Stück
+- **Etappe 11:** große belebte Städte und Animationen mit Aussage. Soldaten laden nach und ziehen Verwundete zurück, Panzer drehen den Turm, Flugzeuge ziehen über die Stadt, Häuser bekommen Risse und stürzen ein, nachts leuchten Brände, im Schnee bleiben Spuren, Funksprüche und Musik folgen dem Gefecht. Das ändert keine Regel und keine Zahl. Wackeln und Blitze lassen sich abschalten
+- **Etappe 13:** Technik ab 1990 und private Militärfirmen, Stück für Stück
 
 ### Was Tests prüfen
 
 - Eine eingekesselte Stadt verliert Nachschub genau nach den Werten aus `REGELN.md`
+- Jede Schlacht läuft ohne Browser durch und endet bei gleichen Befehlen immer gleich, auf jeder Grafikstufe
+- Schäden eines Gefechts sind im nächsten noch da und verschwinden erst mit dem Wiederaufbau
+- Eine Söldnergruppe ohne Sold kämpft nach 1 Monat nicht mehr
 - Eine Region ohne Präsenz neben dem Gegner verliert jeden Monat Kontrolle
 - Ein zerstörtes Depot senkt den Nachschub aller Stützpunkte und Truppen, die daran hängen
 - Mit Ausweichsitz führt der Fall der Hauptstadt nicht zur Kapitulation
