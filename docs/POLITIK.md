@@ -566,6 +566,25 @@ Verhandelt wird am Tisch, mit einem oder mehreren Staatschefs. Die Vorbereitung 
 - Er sagt dir, was ihm fehlt. Schmerzpunkte findest du durch Fragen, Fehler oder den Geheimdienst
 - Ein geplatzter Gipfel kostet beide Ansehen, ein guter hebt die Beziehung um 10
 
+**Ein Gipfel von Anfang bis Ende** (`IDEEN-2026-12-29.md`, Kapitel 57, Startwerte):
+
+| Schritt | Was du tust |
+|---|---|
+| Dossier | Persönlichkeit, ein bekanntes Ziel und die gemeinsame Geschichte lesen. Zweites Ziel und Schmerzpunkt sind verdeckt |
+| Ort | bei dir: kleiner Vorteil, der andere ist misstrauischer. Beim anderen: ein Vertrauensbeweis. Neutral: weder noch |
+| Geste, freiwillig | Geschenk oder Truppenabzug als Entgegenkommen, Truppenaufmarsch als Druck. Der Aufmarsch hebt die Spannung wie jedes Manöver |
+| Am Tisch | Angebot links, Forderung rechts, beides als Karten. Je Runde wählst du den Ton: freundlich, sachlich oder hart |
+| Unter vier Augen | einmal je Gipfel, für Punkte, die vor den Beratern unmöglich wären |
+| Abschluss | Vertrag mit Laufzeit, ein Teilabkommen über das, worin ihr euch einig seid, oder Abbruch |
+
+- **Was der Ton bewirkt,** hängt von der Persönlichkeit ab. Einen Stolzen verärgert Härte, einen Vorsichtigen kann sie bewegen. Drohungen wirken nur, wenn du sie wahr machen könntest. Ein durchschauter Bluff kostet Vertrauen
+- **Gesicht wahren:** Wer dem anderen etwas gibt, das er zu Hause vorzeigen kann, bekommt eher ein Zugeständnis
+- **Was du siehst:** die Folgen für dein Land genau, wie vor jeder Entscheidung, und ein Berater sagt, wie es zu Hause ankommt. Beim anderen siehst du Geduld, Miene, einen Satz und eine Waage, die nur ungefähr zeigt, wie nah ihr euch seid
+- **Dauer:** 2 bis 4 Minuten. Solange du am Tisch sitzt, steht die Weltzeit
+- **Alltägliche Handelsverträge** brauchen keinen Gipfel. Dafür gibt es einen Standardvertrag mit einem Klick, ab Etappe 6a schließt ihn der Außenminister
+- **Konferenzen** mit bis zu vier Teilnehmern folgen mit Etappe 5b. Dort bilden sich Lager, und du wirbst vorher um Verbündete
+- **Erster Testfall:** Westdeutschland und Frankreich verhandeln über Kohle und Stahl. Frankreich will Sicherheit, Westdeutschland Absatz und Anerkennung
+
 ### Alles ist verhandelbar
 
 Waren, Geld, Kredite, Verträge, Stützpunkte, Handelsrechte, Anerkennung, Stimmen im Weltrat, Gebiet, Gefangene, Technik, Geheimnisse und Durchfahrt. Zum Beispiel Öl gegen Waffen, Kredite gegen Stützpunkte, Anerkennung gegen Handelsrechte oder Gefangene gegen Gebiet.
@@ -605,7 +624,7 @@ Du führst den Geheimdienstchef, er führt die Agenten. Es gelten die drei Befeh
 
 Jeder Agent hat **Tarnung** und **Können** (je 1 bis 5) und eine Loyalität von 0 bis 100. Ausbildung und Kosten stehen in `REGELN.md`, Abschnitt 4. Vor jedem Auftrag liegt eine **Akte** auf dem Tisch: Ziel, Team, Dauer, Erfolgschance und Risiko. Du gibst sie frei, änderst den Plan oder lässt es.
 
-**Erfolgschance = 40 % + 10 % je Können − 10 % je Stufe der fremden Abwehr.** Je Monat im Einsatz steigt das Risiko, enttarnt zu werden, um 2 %, je Stufe Tarnung 0,3 % weniger.
+**Erfolgschance = 40 % + 10 % je Können − 10 % je Stufe der fremden Abwehr.** Dazu kommen Eigenschaft, Sprache und Vorgehen (siehe unten). Je Monat im Einsatz steigt das Risiko, enttarnt zu werden, um 2 %, je Stufe Tarnung 0,3 % weniger.
 
 | Auftrag | Dauer | Bringt | Wenn es auffliegt |
 |---|---|---|---|
@@ -623,6 +642,23 @@ Jeder Agent hat **Tarnung** und **Können** (je 1 bis 5) und eine Loyalität von
 | Falschgeld in Umlauf bringen | 8 Monate | Preise dort steigen ein halbes Jahr lang | Beziehung − 20, Sanktionen |
 | Sender kapern | 4 Monate | deine Botschaft erreicht das ganze Volk: Stimmung dort − 3 | Beziehung − 12, dein Rundfunk verliert Vertrauen |
 | Angriff vortäuschen | 4 Monate | Truppen ziehen an die falsche Grenze | Spannung + 8, beim nächsten Mal glaubt es niemand |
+| Kurzer Auftrag: „Manöver oder Angriff?“ klären oder eine Stadt vor dem Sturm schwächen | 1 bis 3 Monate | eine Antwort, oder zum Beispiel ein Lager, das einen Monat ausfällt (`MILITAER.md`, Abschnitt 11) | wie der lange Auftrag dazu |
+
+### Ein Auftrag von der Akte bis zum Bericht
+
+Aus `IDEEN-2026-12-29.md`, Kapitel 56. Neue Zahlen sind Startwerte.
+
+1. **Anlass:** Er entsteht aus der Lage, zum Beispiel weil ein Nachbar aufrüstet
+2. **Akte:** Du wählst Agent, Vorgehen und Budget. Vorsichtig dauert länger und senkt das Risiko, riskant umgekehrt. Die Akte zeigt, woraus sich die Chance zusammensetzt
+3. **Unterwegs:** höchstens ein bis zwei Zwischenfälle, jeder mit Ursache: Der Agent wird beschattet, ein Informant verlangt mehr, ein größeres Ziel bietet sich an. Du machst weiter, wartest ab, zahlst nach oder brichst ab
+4. **Ausgang:** voller Erfolg, Teilerfolg, stiller Fehlschlag oder aufgeflogen
+5. **Bericht:** was erreicht wurde und der Hauptgrund. Nach einem Fehlschlag entscheidest du über den Agenten
+
+- **Personalakte:** Porträt, Deckname, Sprachen und eine Eigenschaft wie charmant, nervenstark, leichtsinnig oder geldgierig. Sie verschiebt die Chance je nach Auftrag um bis zu 10 Punkte. Wer die Landessprache spricht, bekommt einen Bonus. Woher jemand kommt, zählt nicht
+- **Erfahrung:** Nach drei Erfolgen steigt das Können um 1. Veteranen können Ausbilder oder Geheimdienstchef werden
+- **Kaum Zufall:** Die Prozentzahl ist eine Einschätzung, denn die fremde Abwehr kennst du nicht genau. Der Ausgang folgt aus Können, Vorbereitung, der wirklichen Abwehr und deinen Entscheidungen unterwegs. Nur wenn es höchstens 5 Punkte knapp ist, entscheidet der Startwert der Partie, also nie die Uhr (Vorschlag)
+- **Nicht nerven:** Routine erledigt der Geheimdienstchef. Auf den Tisch kommt nur, was riskant ist oder große Folgen hat
+- **Erster Testauftrag:** Ein Nachbar zieht Truppen zusammen, drei Agenten stehen zur Wahl. Ist es ein Manöver oder ein Angriff? Eine Mobilmachung dauert 3 Monate, deshalb ist das ein kurzer Auftrag. Mit 4 Monaten käme die Antwort zu spät
 
 ### Ein Netz über Jahre
 
@@ -766,6 +802,26 @@ Je schlechter die neue Regierung regiert, desto schneller wächst du. Gewalt geg
 
 **Der Gegenspieler schläft nicht.** Die neue Regierung jagt dich mit Geheimpolizei, Militär und Propaganda. Ein Kopfgeld verdoppelt das Risiko von Verrat. Wird sie schwach, bietet sie Amnestie oder Verhandlungen an, und nicht jedes Angebot ist ehrlich.
 
+### Spielen als Rebell (Etappe 8, größer in 10)
+
+Füllt die vier Stufen mit Handlungen (`IDEEN-2026-12-29.md`, Kapitel 51). Werte und Schwellen bleiben wie oben. Statt im Büro sitzt du in einem Versteck mit Karte, Funkgerät und wenigen Vertrauten. Die Bewegung bekommt Namen, Fahne und Ziel.
+
+**Innerer Kreis:** drei bis fünf Vertraute mit Rolle und Loyalität: Feldkommandant, Kassenwart, Stimme der Bewegung, Kundschafter. Jeder führt im Monat eine Aktion aus. Wer dir vor dem Sturz treu war, ist eher dabei. Verrat kündigt sich an wie bei Ministern (`STAAT.md`, Abschnitt 5).
+
+| Stufe | Was du tust | Ab Etappe |
+|---|---|---|
+| Zelle | Versteck wählen und wechseln (Keller, Berghütte, Hof an der Grenze), alte Kontakte aufsuchen, werben, Geld sammeln, abtauchen und so Deckung zurückgewinnen | 8 |
+| Netz | Aufträge auf der Karte, leise oder laut, mit gewähltem Team. Chance und Risiko stehen vorher da | 8 |
+| Befreites Gebiet | Lager mit Lazarett, Werkstatt und Funkstation ausbauen, die Menschen mit Nahrung, Schule und Arzt versorgen, festlegen, wie streng deine Ordnung ist, mit anderen Gruppen verhandeln | 10 |
+| Offener Bürgerkrieg | reguläre Verbände führen, Offiziere abwerben, um Anerkennung werben. Was du zerstörst, musst du später wieder aufbauen | 10 |
+
+- **Die ersten vier Aufträge (Vorschlag):** Lieferung abfangen, Gefangene befreien, eine Leitung oder Brücke lahmlegen, Geheimsender betreiben. Posten überfallen und Informanten in Behörden gewinnen folgen
+- **Laut oder leise:** Laute Aktionen bringen Anhänger und kosten Deckung
+- **Selbst spielen:** Wichtige Aufträge gehen als kleines Gefecht mit den Regeln der Stadtschlacht. Rückzug ist ein gültiger Ausgang, und abgeben kannst du immer
+- **Der Jäger:** Ein Gegenspieler mit Namen leitet die Fahndung und lernt aus deinen Mustern. Der Fahndungsdruck je Region steht auf der Karte
+- **Angebote der Regierung** (Amnestie, Posten, geteilte Macht) können den inneren Kreis spalten
+- Aktionen gegen Unbeteiligte bietet das Spiel nicht an (Vorschlag). Trifft es trotzdem welche, gilt die Tabelle oben: Anhänger − 8
+
 ### Zurück an der Macht
 
 | Weg | Braucht | Zustimmung am Anfang | Erbe |
@@ -822,8 +878,34 @@ Du spielst einen Menschen, kein Amt. Seine Schwächen gehören dazu.
 
 - **Alter und Gesundheit:** Ein Anführer beginnt mit 50 Jahren. Ab 65 kann er krank werden und sterben. Das kündigt sich mindestens 6 Monate vorher an. Eine Krankheit kannst du offen zugeben (Zustimmung − 3, der Nachfolger rückt in den Blick) oder verbergen (Spur + 5 im Monat). Zurücktreten geht jederzeit
 - **Familie:** Partner und bis zu drei Kinder. Sie bringen Sympathie, Skandale und mögliche Nachfolger ab 25 Jahren. In der Demokratie wirkt eine Erbfolge verdächtig (Ansehen des Nachfolgers − 15), in der Diktatur ärgert sie ehrgeizige Generäle
-- **Privatvermögen (8):** Du kannst Geld auf ein Konto im Ausland bringen. Es rettet dich nach einem Sturz (Abschnitt 9). Je 50 Geld entstehen 5 Spuren, und auffliegen ist teuer: Skandal, Zustimmung − 10
+- **Privatvermögen (8):** Du hast ein eigenes Konto, getrennt von der Staatskasse, und kannst Geld ins Ausland bringen. Es rettet dich nach einem Sturz (Abschnitt 9). Je 50 Geld im Ausland entstehen 5 Spuren, und auffliegen ist teuer: Skandal, Zustimmung − 10. Einzelheiten unten
 - **Doppelgänger (8):** halbiert in autoritären Staaten die Gefahr eines Attentats. Kommt es heraus, glaubt dir bei keinem Auftritt mehr jemand
+
+### Privatvermögen, Luxus und Einfluss (Etappe 8)
+
+Aus `IDEEN-2026-12-29.md`, Kapitel 58. Sanktionen und Zölle sind ausdrücklich von Finn gewünscht. Das Privatkonto gehört der Figur, auch nach einem Sturz.
+
+| Einnahme | Tempo | Kehrseite |
+|---|---|---|
+| Gehalt, später Memoiren, Vorträge, Firmenanteile | langsam | keine |
+| Geschenke von Konzernen, Posten für Verwandte, Geschäfte mit Vorwissen | mittel | Grauzone, die Presse fragt nach |
+| Bestechung, Provisionen, Geld aus der Staatskasse | schnell | jede Zahlung hinterlässt Spuren, und wer dich bezahlt hat, will einen Gefallen |
+
+| Ausgabe | Nutzen | Kehrseite |
+|---|---|---|
+| Luxus: Auto, Villa, Yacht, Kunst, ab den 1960ern ein Privatjet | Gäste empfangen, Schutz, Fluchtweg. Besitz ist auf der Karte zu sehen | Unterhalt. Lebt das Volk in Not, schadet Prunk der Stimmung |
+| Einfluss: Abgeordnete, Richter, Generäle, eine Zeitung, der eigene Wahlkampf | bringt Stimmen, Schutz oder gute Presse | hält nur, solange du zahlst, und kann auffliegen |
+| Stiftungen und Spenden | Ansehen, ganz legal | teuer und langsam |
+
+- **Erster Schritt:** Privatkonto mit Gehalt und Bestechung, drei Luxusgüter, ein Weg zum Einfluss, Auslandskonto
+- **Der ehrliche Weg** bleibt gleichwertig. Korruption hilft kurz und schadet lange. In der Diktatur ist sie leichter, macht aber abhängig und verhasst
+- **Nach dem Sturz** wird Besitz im Inland meist beschlagnahmt. Was im Ausland liegt, bleibt eher erhalten und bezahlt Exil, Leibwächter oder deine Bewegung. Gekaufte Freunde helfen dir oder verraten dich
+
+**Persönliche Sanktionen (zweiter Schritt):**
+- Andere Staaten oder der Weltrat frieren Auslandskonten ein, beschlagnahmen Besitz im Ausland und verbieten die Einreise, auch für Familie und Vertraute
+- Sanktionen gegen das Land senken die Erträge deiner Firmen und machen fremden Luxus knapp. Zölle verteuern ihn. Wer Zölle zum eigenen Vorteil setzt, riskiert einen Skandal
+- Strohleute, Drittstaaten und Gold umgehen das. Es kostet und kann auffliegen
+- Du kannst dieselben Mittel gegen andere Staatschefs einsetzen. Getroffene Eliten drängen dann ihre eigene Regierung
 
 ### Reden
 
@@ -944,11 +1026,11 @@ Ein Beispiel, das ohne festes Drehbuch entstehen kann. Du regierst Österreich a
 - **V1:** drei Gruppen und vier Parteien in beiden Spielarten, Wohnungsbau und Mitbestimmung, Stimmung je Bezirk, Entscheidungen mit Absendern und Nachspiel, ein Blatt je Gruppe, Bürger zum Anklicken, Leserbriefe, Wahlkampf mit Besuchen und Wahlabend
 - **V1.22 bis V1.26:** Gegenkandidatur, Radioduell, Stärke der Opposition, zweite Amtszeit, kurze Opposition
 - **Etappe 4:** Gesetz Wehrdienst
-- **Etappe 5:** Gipfeltreffen, Deals aus allem, Vertrauen und Gedächtnis, Gesetz über Söldner
+- **Etappe 5:** Gipfeltreffen mit Dossier, Ton und Teilabkommen (5a), Konferenzen (5b), Deals aus allem, Vertrauen und Gedächtnis, Gesetz über Söldner
 - **Etappe 6a:** acht Gruppen und Veteranen, Stimmung in jeder Region der Welt, Proteste in sechs Stufen mit Anführern und sechs Antworten, fünf Medien, Journalisten, Skandale, Ausschuss, Misstrauensvotum, voller Wahlkampf mit Reden, auch vom Balkon
 - **Etappe 6b:** vier Stufen der Staatsform mit Übergängen, neue Gesetze, Wahlrecht, Wahlkreise und Wahlbetrug, Gerichte, Volksabstimmungen, Geheimpolizei, Zensur und Auslandssender, Grenzanlagen, Flüchtlinge und Hilfsorganisationen, der Anführer als Person, Nachfolger aufbauen, Opposition und friedliche Bewegung nach einer Abwahl, Personenkult, Feiertage, kleine kulturelle Momente, Briefe an dich
 - **Etappe 7:** Gesetze zur Wirtschaft, Ereignisse rund um Öl und Börse, Fernsehduell ab 1960
-- **Etappe 8:** Agenten mit Netz, Schläfern und Akten, Maulwurf, Tarnfirmen, Anschläge als Krise, Erpressung, geheime Verträge, Gegenspionage, Exil, Untergrund und eigene Bewegung, Einmischung von außen. Neue Mittel folgen der Technik in Etappe 9 und 13
+- **Etappe 8:** Agenten mit Netz, Schläfern und Akten, kurze Aufträge, Privatkonto mit Luxus und Einfluss, persönliche Sanktionen, Versteck und innerer Kreis, Maulwurf, Tarnfirmen, Anschläge als Krise, Erpressung, geheime Verträge, Gegenspionage, Exil, Untergrund und eigene Bewegung, Einmischung von außen. Neue Mittel folgen der Technik in Etappe 9 und 13
 - **Etappe 10:** befreite Gebiete und Bürgerkrieg, Weltgericht, voller kultureller Einfluss mit Stars, Nationalsport und Weltspielen
 
 Etappe 6 ist groß und deshalb geteilt. Was in der Testpartie keinen Spaß macht, bleibt weg.

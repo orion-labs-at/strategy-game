@@ -203,13 +203,13 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 | Notstand | 6 Monate, dann verlängern oder aufheben | 6 |
 | Volksabstimmung | 6 Monate Vorbereitung | 6 |
 | Voller Haushalt | einmal im Jahr, im Januar | 7 |
-| Auftrag für einen Agenten | 4 bis 12 Monate | 8 |
+| Auftrag für einen Agenten | 4 bis 12 Monate, kurze Aufträge 1 bis 3 | 8 |
 | Aufbau der Regierung eines neuen Staates | 3 Monate, bis dahin keine Verträge | 10 |
 
 ## 8. Regeln gegen kaputte Partien
 
 - **Kein Totalausfall:** Wer fast kein Holz oder Geld mehr hat, bekommt jeden Monat etwas Nothilfe, Bots ebenso. Was fehlt, lässt sich am Weltmarkt kaufen. Niemand bleibt endgültig stecken
-- **Kein plötzliches Aus:** Abwahl, Putsch, verlorener Krieg und Bankrott beenden ein Amt oder kosten Macht, nie die Partie. In V1 spielst du nach einer Abwahl auf Wunsch ohne Wahlen weiter (`POLITIK.md`, Abschnitt 9)
+- **Kein plötzliches Aus:** Abwahl, Putsch, verlorener Krieg und Bankrott beenden ein Amt oder kosten Macht, nie die Partie. In V1 spielst du nach einer Abwahl auf Wunsch ohne Wahlen weiter, ab V1.26 geht es auch über 12 Monate Opposition (`POLITIK.md`, Abschnitt 9)
 - **Kein unaufhaltsamer Vorsprung:** Große Reiche haben längere Wege, mehr Widerstand und mehr Gegner
 - **Kein Warten ohne Entscheidung:** Alle 1 bis 3 Minuten passiert etwas, das eine echte Wahl verlangt. In Westdeutschland kommt deshalb alle 2 bis 4 Monate ein Ereignis, dazwischen liegen Steuern, Gesetze, Warnungen und der Wahlkampf
 - **Keine Fleißarbeit:** Was sich wiederholt, lässt sich ab Etappe 6 an Minister abgeben (`STAAT.md`, Abschnitt 6)

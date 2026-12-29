@@ -42,7 +42,7 @@ Alle Kontakte laufen hier zusammen:
 
 | Weg | Wer meldet sich | Frist |
 |---|---|---|
-| Telefon | Staatschefs, Generäle, Minister in Not | sofort, sonst legen sie auf |
+| Telefon | Staatschefs, auch von sich aus: Glückwunsch, Beschwerde, Bitte. Dazu Generäle und Minister in Not | sofort, sonst legen sie auf |
 | Depesche | Botschafter, Weltrat, Verträge | 4 Monate |
 | Vorzimmer | Konzernchefs, Gewerkschafter, Geistliche, Journalisten | 2 Monate |
 | Akte (ab Etappe 8) | Geheimdienstchef | bleibt liegen, veraltet aber |
@@ -126,7 +126,7 @@ Jede Institution ist ein eigenes Gebäude auf der Karte, das sich ausbauen, verl
 
 **Ausweichsitz:** Fällt die Hauptstadt, regierst du von dort weiter. 3 Monate lang läuft alles mit halber Leistung, und jeder Verband verliert 10 Moral. Ohne Ausweichsitz musst du um Frieden bitten.
 
-**Neue Hauptstadt (Etappe 9):** Als Großprojekt lässt sich ein Regierungssitz auf freiem Land gründen. Alle Institutionen ziehen am Ende gemeinsam um, das Umland steigt schneller auf, die alte Hauptstadt fühlt sich verlassen (Stimmung dort − 10).
+**Neue Hauptstadt (Etappe 9):** Als Großprojekt lässt sich ein Regierungssitz auf freiem Land gründen. Alle Institutionen ziehen am Ende gemeinsam um, das Umland steigt schneller auf, die alte Hauptstadt fühlt sich verlassen (Stimmung dort − 10). Fehlen dort Arbeit und gute Wege, zieht kaum jemand hin, und sie bleibt eine teure Geisterstadt.
 
 ## 4. Ämter im Land (Etappe 7)
 
@@ -183,6 +183,7 @@ Untreue ist nie Zufall. Sie hat Gründe, die du nachlesen kannst.
 | Bestochen durch Konzern oder fremden Dienst | − 15 | | |
 
 - Hoher Ehrgeiz verstärkt Verluste um 10 % je Stufe über 3
+- **Privatleben:** Hochzeit, Streit zu Hause oder Krankheit können die Leistung für einige Monate ändern, höchstens ein Fall im Jahr. Du gibst frei, hilfst oder bestehst auf der Arbeit (Vorschlag aus `IDEEN-2026-12-29.md`, Kapitel 54)
 - **Übergangen** heißt: Du wirfst eine Entscheidung um, die er schon getroffen hat. Einen Vorschlag ablehnen oder ändern, eine Richtlinie setzen oder die Stufe wechseln kostet nichts. Eingreifen soll sich nie wie ein Fehler anfühlen
 
 ### Warnzeichen
@@ -432,7 +433,7 @@ Er tritt ein, wenn du 3 Monate lang Zinsen oder Löhne nicht zahlen kannst. Das 
 |---|---|---|---|---|
 | Verstaatlichen oder privatisieren | Wem gehören Kohle, Stahl, Strom und Bahn? | Staatlich: sichere Stellen, Gewinn für die Kasse, Leistung − 10 %. Privat: einmalig Geld, Leistung + 10 %, Einfluss der Konzerne | Konzerne | 7 |
 | Landwirtschaft und Hunger | Vorräte anlegen, Preise stützen, Hilfe annehmen | Dürre und Krieg führen zu Missernten. Wer anderen Nahrung schickt, kann dafür etwas verlangen | Längere Warenketten | 7 |
-| Rationierung | Lebensmittelmarken bei Mangel | Halber Verbrauch, niemand hungert. Stimmung − 4, Schwarzmarkt + 5 Punkte im Jahr | Schwarzmarkt | 7 |
+| Rationierung | Lebensmittelmarken bei Mangel | Halber Verbrauch, niemand hungert. Stimmung − 4, ab Etappe 7 auch Schwarzmarkt + 5 Punkte im Jahr | Krieg, voll mit dem Schwarzmarkt | 4 im Krieg, 7 immer |
 | Rüstungsexport | An wen lieferst du Waffen? | Geld und Einfluss. Führt der Käufer damit Krieg, trägst du mit (`MILITAER.md`, Abschnitt 5) | Waffen, Urteil der Welt | 7 |
 | Börse | Staatsfirmen verkaufen, Spekulation bremsen oder laufen lassen | Boom hebt die Steuern der Unternehmer, zu schnelle Kurse enden im Crash (`POLITIK.md`, Abschnitt 12) | Marktwirtschaft oder Mischform | 7 |
 | Tourismus | Küsten und Städte öffnen | Geld und Ansehen, bricht bei Krieg und Unruhen im selben Monat ein | Stimmung je Region, Verkehr | 7 |
@@ -446,16 +447,16 @@ Er tritt ein, wenn du 3 Monate lang Zinsen oder Löhne nicht zahlen kannst. Das 
 | Fernsehnetz, ab 1960 | Trägt Nachrichten und Propaganda bis in die Dörfer | Auch schlechte Bilder kommen überall an | 7 |
 | Internet und Mobilfunk, ab 1990 | Wachstum, neue Kontrolle | Jeder kann senden, auch Falsches und auch gegen dich | 13 |
 
-Netze baust du je Region aus, wie Straße und Bahn. Der Minister für Wirtschaft kann das übernehmen.
+Netze baust du je Region aus, wie Straße und Bahn. Autobahnen, Bahnlinien und Pipelines ziehst du ab Etappe 7 auf Wunsch selbst über die Karte. Gebaut und bezahlt wird auch dann Region für Region (Vorschlag). Der Minister für Wirtschaft kann das übernehmen.
 
 ## 9. Reihenfolge beim Bauen
 
 - **V1:** Büro mit Schreibtisch, Reitern und Chronik, Entscheidungskarten, drei Steuern und das Buch, beides auch im Europa-Testlauf
 - **Gleich nach V1:** Blick aus dem Bürofenster, danach die Beraterin, die aus deinen Entscheidungen lernt
-- **Etappe 4:** Generäle auf den drei Stufen, Orden für Generäle
+- **Etappe 4:** Generäle auf den drei Stufen, Orden für Generäle, einfache Rationierung im Krieg
 - **Etappe 5b:** Kredite der Weltbank, Flughäfen
 - **Etappe 6a:** volles Präsidentenbüro mit Lagebericht, Meldestufen und Trophäenraum, Minister mit Loyalität, Orden für Minister, Delegieren mit Richtlinien und Grenzen, Lernen aus deinen Entscheidungen in allen Bereichen, Büro einrichten, Reisen im Land und Staatsbesuche
 - **Etappe 6b:** Präsidentengarde, Wandel der Zeit, Sammelalbum
 - **Etappe 7:** voller Haushalt mit vier Steuern, Kredite von Staaten, Konzernen und Bürgern, Geld drucken, Schwarzmarkt, Bankrott, Ämter, Provinzen mit Gouverneuren, Planwirtschaft und Marktwirtschaft. Danach einzeln die Bausteine aus Abschnitt 8
-- **Etappe 8:** Institutionen mit Ausbau, Umzug und Ausweichsitz, Geheimdienstchef, schwarze Kassen
+- **Etappe 8:** Institutionen mit Ausbau, Umzug und Ausweichsitz, Geheimdienstchef, schwarze Kassen, Privatkonto (`POLITIK.md`, Abschnitt 11)
 - **Etappe 9 und später:** Universitäten, Zivilschutz und neue Hauptstadt (9), Währungsunion und Autonomie der Provinzen (10), Internet (13)

@@ -274,7 +274,7 @@ So kann daraus eine Regel werden (Vorschlag, ungetestete Startwerte):
 
 Das erste spielbare Gefecht (`IDEEN-2026-12-29.md`, Kapitel 52). Es ist ein erfundenes Manöver in Wien, direkt aus dem Menü zu starten, als Angreifer oder Verteidiger, und gehört zu keiner Partie. Österreich hat 1950 keine eigene Armee, deshalb kommt der Kampf um Wien im Testlauf so nicht vor. In einer Partie hat Wien wie jede Hauptstadt sechs Viertel, hier sind es vier. Alle Zahlen sind Startwerte.
 
-| | |
+| Teil | Startaufstellung |
 |---|---|
 | Viertel | Vorstadt, Bahnhof, Industrie, Altstadt. Eine Brücke verbindet Vorstadt und Altstadt, der Funkturm steht in der Altstadt |
 | Angreifer | 6 Verbände: 4 Infanterie, 1 Kampfpanzer, 1 Artillerie |
@@ -534,11 +534,11 @@ So greifen die Regeln dieser Datei ineinander (`IDEEN-2026-12-29.md`, Kapitel 63
 
 | Schritt | Was du tust | Was gilt |
 |---|---|---|
-| 1. Anlass und Ziel | Ein Streit aus der Lage: Gebiet, Rohstoffe, Grenzverletzung, bedrohter Verbündeter. Du wählst ein bis drei Kriegsziele | Jedes Ziel hat einen Preis am Verhandlungstisch. Vorher siehst du Dauer, Kosten und wer eingreift (Abschnitt 5) |
-| 2. Vorbereitung, 2 bis 6 Monate | Partner gewinnen, Vorräte anlegen, verlegen, aufklären, sabotieren | Offen warnt den Gegner. Heimlich ist langsamer und riskanter und geht nur mit Truppen, die schon stehen: Eine Mobilmachung dauert 3 Monate und ist immer zu sehen. Ein Ultimatum kann das Ziel ohne Krieg bringen |
+| 1. Anlass und Ziel | Ein Streit aus der Lage: Gebiet, Rohstoffe, Grenzverletzung, ab Etappe 5a auch ein bedrohter Verbündeter. Du wählst ein bis drei Kriegsziele | Jedes Ziel hat einen Preis am Verhandlungstisch. Vorher siehst du Dauer, Kosten und wer eingreift (Abschnitt 5) |
+| 2. Vorbereitung, 2 bis 6 Monate | Vorräte anlegen, verlegen, aufklären, ab 5a Partner gewinnen, ab 8 sabotieren | Offen warnt den Gegner. Heimlich ist langsamer und riskanter und geht nur mit Truppen, die schon stehen: Eine Mobilmachung dauert 3 Monate und ist immer zu sehen. Ein Ultimatum kann das Ziel ohne Krieg bringen |
 | 3. Kriegsrat | Zwei Generäle legen zwei Pläne auf die Karte, zum Beispiel schneller Stoß oder langsame Zange. Du wählst, änderst oder planst selbst | wie „Vorschlag“ in der Tabelle oben, nur mit zwei Plänen |
 | 4. Feldzug | Alle 1 bis 2 Monate eine wichtige Entscheidung: nachstoßen oder Nachschub sichern, Reserven einsetzen, auf Kriegswirtschaft umstellen, Lebensmittel rationieren | Ein Lagebild zeigt je Abschnitt Front und Nachschub und je Ziel den Fortschritt. Entscheidende Stadtschlachten führst du auf Wunsch selbst |
-| 5. Frieden | jederzeit anbieten, direkt oder über einen Vermittler | Was du fordern kannst, folgt aus gehaltenem Gebiet, Gefangenen und dem Kriegswillen beider Seiten |
+| 5. Frieden | jederzeit anbieten. In Etappe 4 ist das ein einfaches Angebot, der volle Verhandlungstisch und ein Vermittler kommen mit 5a | Was du fordern kannst, folgt aus gehaltenem Gebiet, Gefangenen und dem Kriegswillen beider Seiten |
 | 6. Danach | Bilanz lesen, demobilisieren, wieder aufbauen | Truppen ziehen sichtbar heim, die Wirtschaft stellt zurück. Der Unterlegene kann Jahre später Vergeltung suchen |
 
 - **Vier Ausgänge:** Sieg, Teilerfolg, Niederlage oder Waffenstillstand. Der Waffenstillstand ist ein Vertrag, der die Front einfriert und die Grenze offen lässt. Wer ihn bricht, bricht einen Vertrag
@@ -549,7 +549,7 @@ So greifen die Regeln dieser Datei ineinander (`IDEEN-2026-12-29.md`, Kapitel 63
 - **Umfang:** Ein begrenzter Krieg dauert etwa 6 bis 12 Monate, ein großer mehrere Jahre. Eine einzige stark verteidigte Stadt kann den kleinen schon füllen
 - **Bots** bereiten jeden Krieg weiter mindestens 6 Monate vor
 
-**Erster Testfall:** ein erfundener Grenzstreit zwischen zwei Staaten des Testlaufs um eine Region mit einer Stadt, spielbar von der Vorbereitung bis zum Frieden.
+**Erster Testfall:** ein erfundener Grenzstreit zwischen zwei Staaten des Testlaufs um eine Region mit einer Stadt, spielbar von der Vorbereitung bis zum Frieden. Welche zwei, ist noch offen (`ERWEITERUNGEN.md`, „Einzelheiten, die noch offen sind“).
 
 ### Verbände mit Namen (Etappe 4)
 
@@ -663,7 +663,7 @@ Eine Stufe gilt für die ganze Welt und ist immer sichtbar. Sie folgt der höchs
 | 4 Kriegsgefahr | ab 80 | Bomber sind in der Luft, Raketen bereit. Fehlalarme sind möglich |
 | 5 Atomkrieg | erster Einsatz | Folgen aus der Tabelle unten |
 
-- **Rotes Telefon:** Zwei Großmächte können eine direkte Leitung vereinbaren. Dafür braucht dein Büro den Ausbau „Krisentelefon“ (`STAAT.md`, Abschnitt 3). Die Leitung senkt die Spannung zwischen ihnen um 1 zusätzlich im Monat. Bei einem Alarm bleiben 60 Sekunden, um den Gegner zu erreichen. Wer die Leitung hat, erfährt dabei, was die andere Seite wirklich sieht
+- **Rotes Telefon:** Zwei Großmächte können eine direkte Leitung vereinbaren. Dafür braucht dein Büro den Ausbau „Krisentelefon“ (`STAAT.md`, Abschnitt 3). Die Leitung senkt die Spannung zwischen ihnen um 1 zusätzlich im Monat. Bei einem Alarm bleiben dir drei Entscheidungen, um den Gegner zu erreichen und einen Fehlalarm aufzuklären (Startwert). Eine Uhr läuft dabei nicht. Wer die Leitung hat, erfährt dabei, was die andere Seite wirklich sieht
 - **Zivilschutz:** Bunker (80 Geld, 20 Stein, 12 Monate je Region) halbieren die zivilen Opfer von Luftangriffen und senken die eines Atomschlags um 30 %. Eine Übung kostet 10 Geld und hält den Wert 24 Monate. Das Volk denkt dadurch öfter an Krieg (`STAAT.md`, Abschnitt 8)
 
 ### Wenn sie doch eingesetzt werden
@@ -792,6 +792,10 @@ Unter 25 bleibt es ruhig. Ab 25 gibt es Streiks, ab 50 Sabotage, ab 75 Partisane
 | Marionettenregierung | halb so viele Truppen genügen, zählt als abhängiger Staat | kann sich selbstständig machen, wenn Truppen abziehen oder ein Gegner sie umwirbt |
 | Freigeben oder als eigenen Staat anerkennen | Frieden gegen Gebiet, Urteil − 15 | das Land ist weg (`WELT.md`, Abschnitt 11) |
 | Annektieren | gehört dauerhaft dir | Urteil + 15, das nicht verblasst, solange kein Vertrag es anerkennt. Die Entscheidung triffst immer du |
+
+**Investieren oder abziehen (4):** Mit dem Ertrag des Gebiets machst du eines von beiden. Bleibt er dort, geht der Wiederaufbau schneller, und der Widerstand der Region sinkt. Ziehst du Rohstoffe ab, füllen sie dein Lager, und der Widerstand steigt (`IDEEN-2026-12-29.md`, Kapitel 62). Beides steht vorher mit Zahlen da.
+
+**Rückkehr:** Wird nicht mehr gekämpft, kommen Bewohner zurück, räumen Trümmer und öffnen Läden, bei guter Versorgung schneller. Auf der Karte siehst du es zuerst an den Fahnen.
 
 **Wiederaufbau:** Ein zerstörtes Viertel bringt nichts, bis es für 40 Geld und in 6 Monaten wieder steht. Nach schwerem Beschuss kostet es das Doppelte. Der Abriss von Trümmern bringt Stein.
 

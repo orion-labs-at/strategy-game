@@ -204,6 +204,14 @@ Jede Ware hat einen Weltpreis aus Angebot und Nachfrage. Er bewegt sich höchste
 | Embargo auf eine Ware | ihm fehlt genau diese Ware | du verlierst den Käufer oder Lieferanten |
 | Sanktionen | gar kein Handel, eingefrorene Guthaben | du verlierst ein Drittel dessen, was er verliert. Je enger der Handel war, desto mehr tut es weh |
 
+**Rohstoffe drosseln (5a):** Statt ganz zu sperren, kannst du auch nur weniger liefern. Das hebt den Preis beim anderen und lässt sich leichter zurücknehmen als ein Embargo. Er sucht sich trotzdem neue Lieferanten.
+
+**Handelskrieg und Währungskrieg (7):** Auf einen Zoll folgt oft ein Gegenzoll (`IDEEN-2026-12-29.md`, Kapitel 58 und 59).
+- Du siehst, welche Branchen in beiden Ländern leiden und wer voraussichtlich zuerst einknickt
+- Jede Stufe hat einen Ausstieg: Zoll senken, verhandeln oder den Weltrat anrufen
+- Eine abgewertete Währung macht deine Ausfuhr billiger und alles aus dem Ausland teurer. Der Nachbar kann nachziehen, dann haben beide nur die Preise gehoben
+- Eingefrorene Reserven treffen den Gegner hart und machen andere misstrauisch: Sie legen ihr Geld woanders an
+
 Einzelne Sanktionen bremsen, gemeinsame wirken: Machen Staaten mit zusammen der Hälfte seines Handels mit, halbiert sich seine Einfuhr wirklich. Weniger füllen Schmuggel und Umwege auf.
 
 ### Konvois
@@ -882,9 +890,9 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 - **Etappe 3:** Europakarte, acht Staaten mit Zielen und Gründen, einfacher Weltmarkt, einfacher Staatseditor
 - **V1:** Heimatkarte von ganz Westdeutschland, elf Waren mit Ketten für Brot, Konserven und Kohle, namenloser Weltmarkt, Arbeitswege, Lebensstandard, Winter, sichtbarer Verkehr. Mit V1.24 drei Voreinstellungen
 - **Etappe 4:** Spannungen der acht Staaten, Pläne in mehreren Schritten, geplante Kriege der Bots
-- **Etappe 5:** alle 80 Staaten mit Führung, Charakter und gestaffeltem Denken, Szenarien, Schwierigkeit mit acht Reglern, Schaltern und freiem Modus, Bündnisse, Weltrat, Handelswege, Engstellen, Pipelines, Verträge und Sanktionen, Konvois, Kolonien, Gebietskauf, Schiedsgericht, Seegrenzen und Fischerei, Entwicklungshilfe, Regen, Sturm und Winter mit Folgen, voller Staatseditor, erste nichtstaatliche Akteure mit Söldnergruppen, Bots, die sich anpassen, seltene Figuren
+- **Etappe 5:** alle 80 Staaten mit Führung, Freundschaften und Feindschaften zwischen Staatschefs, Charakter und gestaffeltem Denken, Szenarien, Schwierigkeit mit acht Reglern, Schaltern und freiem Modus, Bündnisse, Weltrat, Handelswege, Engstellen, Pipelines, Verträge und Sanktionen, Konvois, Kolonien, Gebietskauf, Schiedsgericht, Seegrenzen und Fischerei, Entwicklungshilfe, Regen, Sturm und Winter mit Folgen, voller Staatseditor, erste nichtstaatliche Akteure mit Söldnergruppen, Bots, die sich anpassen, seltene Figuren
 - **Etappe 6:** Flüchtlinge und Grenzen, Hilfsorganisationen, Unglücke in Gruben und Werken, Werte und Minderheiten als Teil der Stimmung
-- **Etappe 7:** Schmuggel, Öl-Kartell, Ernte, Trockenheit und Hochwasser, Umwelt und Naturkatastrophen, wachsende Städte und Slums
+- **Etappe 7:** Zölle, Handelskrieg und Währungskrieg, Schmuggel, Öl-Kartell, Ernte, Trockenheit und Hochwasser, Umwelt und Naturkatastrophen, wachsende Städte und Slums
 - **Etappe 8:** Exilregierungen und Bewegungen gestürzter Anführer
 - **Etappe 9:** Atomkraft als Großprojekt, Atomunfälle, Land gewinnen und Wasser lenken, Arktis und Antarktis
 - **Etappe 10:** neue Staaten auf allen Wegen, Zerfall und Bürgerkrieg, Föderationen, kultureller Einfluss
