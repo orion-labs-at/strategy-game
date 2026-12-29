@@ -187,4 +187,24 @@ describe('Ton zum Spiel', () => {
     l.welt.offen = true; expect(warte(600)).toEqual(['papier']);
     l.welt.offen = false; expect(warte(600)).toEqual(['papier']);
   });
+
+  it('geht an, sobald man ihn einstellt, aber nie vor der ersten Berührung', () => {
+    const { l, ton, anlage } = buehne();
+    vi.stubGlobal('navigator', { userActivation: { hasBeenActive: false } });
+    ton.stelle(); expect(anlage(), 'noch nichts berührt').toBeNull();
+    vi.stubGlobal('navigator', { userActivation: { hasBeenActive: true } });
+    l.einstellungen = { musik: 0, geraeusche: 0, stumm: false };
+    ton.stelle(); expect(anlage(), 'beides aus').toBeNull();
+    l.stelleEin({ musik: 3 }); expect(anlage()).not.toBeNull();
+  });
+
+  it('schaltet mit L auch im Menü und am Wahlabend, aber nicht beim Tippen', () => {
+    const { l, ton } = buehne(), eingabe = readFileSync('src/oberflaeche/eingabe.ts', 'utf8'), schalter = eingabe.indexOf('ton.schalte()');
+    expect(schalter).toBeGreaterThan(eingabe.indexOf('ziel instanceof HTMLInputElement'));
+    expect(schalter).toBeLessThan(eingabe.indexOf('if (leitstand.menue.offen || leitstand.ende.offen) return;'));
+    ton.schalte(); expect(l.einstellungen).toMatchObject({ stumm: true, musik: 2 });
+    ton.schalte(); expect(l.einstellungen).toMatchObject({ stumm: false, musik: 2 });
+    l.einstellungen = { musik: 0, geraeusche: 0, stumm: true };
+    ton.schalte(); expect(l.einstellungen).toEqual({ musik: 2, geraeusche: 2, stumm: false });
+  });
 });

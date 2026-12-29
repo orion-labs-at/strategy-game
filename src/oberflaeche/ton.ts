@@ -34,8 +34,8 @@ export class Ton {
 
   constructor(private readonly leitstand: Leitstand) {
     document.body.append(this.hinweis);
-    // Browser erlauben Ton erst nach der ersten Berührung.
-    for (const e of ['pointerdown', 'keydown'] as const) addEventListener(e, () => this.starte(), { capture: true });
+    // Browser erlauben Ton erst nach der ersten Berührung. Beim Finger zählt erst das Loslassen.
+    for (const e of ['pointerdown', 'pointerup', 'keydown'] as const) addEventListener(e, () => this.starte(), { capture: true });
     addEventListener('click', e => { const b = (e.target as Element | null)?.closest?.('button, select, input'); if (b) this.spiele('klick'); }, { capture: true });
     document.addEventListener('visibilitychange', () => { const c = this.anlage?.ctx as AudioContext | undefined; if (document.hidden) void c?.suspend(); else if (this.laut) void c?.resume(); });
     // Eigener Takt, damit ein ruckelndes Bild die Musik nicht stolpern lässt.
@@ -47,7 +47,8 @@ export class Ton {
   private get klingt(): boolean { return this.laut && this.anlage?.ctx.state === 'running'; }
 
   private starte(): void {
-    if (!this.laut) return;
+    // Esc und Umschalt gelten im Browser nicht als Berührung. Ein Versuch davor füllt nur die Konsole mit Warnungen.
+    if (!this.laut || navigator.userActivation?.hasBeenActive === false) return;
     if (!this.anlage) {
       try { this.anlage = new Anlage(new AudioContext({ latencyHint: 'balanced' })); } catch { return; }
       this.frisch = true;
@@ -57,8 +58,9 @@ export class Ton {
     if (c.state === 'suspended' && !document.hidden) void c.resume();
   }
 
-  /** Neue Lautstärke aus den Einstellungen */
+  /** Neue Lautstärke aus den Einstellungen. Wer den Ton dort erst anstellt, hört ihn sofort. */
   stelle(): void {
+    if (!this.anlage && this.laut) { this.starte(); return; }
     const { musik, geraeusche, stumm } = this.leitstand.einstellungen, c = this.anlage?.ctx as AudioContext | undefined;
     this.anlage?.stelle(stumm ? 0 : musik, stumm ? 0 : geraeusche);
     if (c && !this.laut) setTimeout(() => { if (!this.laut) void c.suspend(); }, 400); else if (c) void c.resume();
@@ -66,10 +68,12 @@ export class Ton {
 
   /** Taste L. Der Hinweis zeigt, was gilt, denn Stille allein sagt nichts. */
   schalte(): void {
-    const { einstellungen: e } = this.leitstand, stumm = this.laut;
-    this.leitstand.stelleEin(stumm || e.musik + e.geraeusche > 0 ? { stumm } : { stumm: false, musik: 2, geraeusche: 2 });
-    this.starte();
-    this.hinweis.textContent = stumm ? 'Ton aus. Mit L geht er wieder an.' : 'Ton an';
+    const { einstellungen: e, menue } = this.leitstand, stumm = this.laut, warAus = e.musik + e.geraeusche === 0;
+    this.leitstand.stelleEin(warAus ? { stumm: false, musik: 2, geraeusche: 2 } : { stumm });
+    menue.erneuere();
+    this.hinweis.textContent = stumm ? 'Ton aus. Mit L geht er wieder an.' : warAus ? 'Ton an, Musik und Geräusche auf Mittel' : 'Ton an';
+    // Ein offenes Fenster liegt über allem anderen, dann gehört der Hinweis hinein.
+    (document.querySelector('dialog[open]') ?? document.body).append(this.hinweis);
     this.hinweis.hidden = false;
     clearTimeout(this.verschwindet);
     this.verschwindet = window.setTimeout(() => { this.hinweis.hidden = true; }, 1800);
