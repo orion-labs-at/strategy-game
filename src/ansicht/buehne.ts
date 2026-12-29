@@ -2,7 +2,7 @@ import {
   AdditiveBlending, Color, CustomToneMapping, DirectionalLight, DoubleSide, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
   ShaderMaterial, SRGBColorSpace, Vector2, WebGLRenderer,
 } from 'three';
-import type { Bauprobe, GebaeudeTyp, Karte, Schauplatz, Schnapslage, Schnapsort, Uebersicht } from '../schnittstelle';
+import type { Bauprobe, GebaeudeTyp, Karte, Schauplatz, Schnapslage, Schnapsort, Uebersicht, Umzug } from '../schnittstelle';
 import { Bauten } from './bauten';
 import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
@@ -10,7 +10,7 @@ import { Kamera } from './kamera';
 import type { Bauart } from './gebaeudemodelle';
 import { dichteFuer, miss, neueMessung, STUFEN, type Grafikstufe, type Grafikwahl } from './grafikstufen';
 import { Fundstuecke, type Kuriosbild } from './kurioses';
-import { Leben } from './leben';
+import { aufzuege, Leben } from './leben';
 import { stimmeFarbenAb, Tageslauf, type Tagesstand } from './licht';
 import { Natur } from './natur';
 import { Relief } from './relief';
@@ -41,6 +41,8 @@ export interface Auftrag {
   verdeckt?: readonly Kasten[];
   /** Easter Eggs auf der Karte: Name, Feld, Haus und wie oft schon draufgeklickt wurde */
   kurioses?: readonly Kuriosbild[];
+  /** Verein, der gerade durch die Straßen zieht */
+  umzug?: Umzug | null;
   /** Schnapsideen, die auf der Karte zu sehen sind */
   schnaps?: Schnapslage;
   /** Kein Fenster liegt über dem Land. Erst dann hebt die Mondrakete ab. */
@@ -80,6 +82,7 @@ export class Buehne {
   private gelaende: readonly number[] | null = null;
   private kartenstand = -1;
   private kurioses: readonly Kuriosbild[] = KEINE;
+  private umzug: Umzug | null = null;
   /** Felder, auf denen ein Easter Egg steht. Bäume und Gleise machen dort Platz. */
   private eier: readonly number[] = [];
   private wahl: Grafikwahl = 'auto';
@@ -144,9 +147,9 @@ export class Buehne {
     if (karte.gelaende !== this.gelaende) this.baueWelt(karte, farbe);
     this.passeAn(a.sekunden);
     const { natur, leben } = STUFEN[this.stufe];
-    const kurioses = a.kurioses ?? KEINE;
-    if (kurioses !== this.kurioses) {
-      const eier = (this.kurioses = kurioses).filter(k => !k.haus).map(k => k.feld);
+    const kurioses = a.kurioses ?? KEINE, umzug = a.umzug ?? null;
+    if (kurioses !== this.kurioses || umzug !== this.umzug) {
+      const eier = [...(this.kurioses = kurioses).filter(k => !k.haus).map(k => k.feld), ...(this.umzug = umzug)?.felder ?? []];
       if (eier.join() !== this.eier.join()) { this.eier = eier; this.kartenstand = -1; }
     }
     if (karte.stand !== this.kartenstand || natur !== this.natur.menge) this.natur.stelle(karte, nr, natur, this.eier);
@@ -167,9 +170,10 @@ export class Buehne {
     this.bauten.licht.uGross.value = 1 + 0.75 * Math.max(0, this.kamera.weite - 0.4);
     this.bauten.gleicheAb(lage, karte, a.spielsekunden, a.uhr);
     this.verkehr.zeichne(lage, a.spielsekunden, leben);
-    this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1 });
+    const weicht = (f: number): boolean => a.bauTyp ? f === a.schwebt || a.plaetze.includes(f) : this.schnaps.moment && this.schnaps.auf(f) !== null;
+    this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1, weicht });
     this.leben.beobachte(lage.gebaeude);
-    this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, this.demo(lage, karte), a.uhr, tag.nacht, leben);
+    this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, aufzuege(lage, karte, umzug, leben, weicht), a.uhr, tag.nacht, leben);
     this.schnaps.zeichne({
       schnaps: a.schnaps, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
       bauplaetze: a.bauTyp ? a.plaetze : [], eier: this.eier, frei: a.freieSicht !== false && !a.bauTyp && !stimmung, zuSehen: this.imBild,
@@ -211,7 +215,7 @@ export class Buehne {
   private leuchte(nacht: number): void {
     if (this.inseln) this.inseln.visible = nacht > 0.02;
     if (nacht <= 0.02) return;
-    const orte = [...this.bauten.lichter(), ...this.schnaps.lichter()];
+    const orte = [...this.bauten.lichter(), ...this.schnaps.lichter(), ...this.fundstuecke.lichter(), ...this.leben.lichter()];
     if (!this.inseln || this.inseln.instanceMatrix.count < orte.length) {
       if (this.inseln) { this.szene.remove(this.inseln); this.inseln.dispose(); }
       this.inseln = new InstancedMesh(new PlaneGeometry(1, 1), this.inselstoff, orte.length + 64);
@@ -222,12 +226,6 @@ export class Buehne {
     orte.forEach((o, i) => this.inseln!.setMatrixAt(i, INSEL.makeScale(3.2, o.staerke, 3.2).setPosition(o.x, o.y + 0.12, o.z)));
     this.inseln.count = orte.length;
     this.inseln.instanceMatrix.needsUpdate = true;
-  }
-
-  /** Je tiefer die Zustimmung, desto mehr Leute stehen vor dem Regierungssitz. */
-  private demo(lage: Uebersicht, karte: Karte): { x: number; y: number; zahl: number; winkel: number } {
-    const sitz = lage.gebaeude.find(g => g.typ === 'sitz');
-    return sitz ? { x: sitz.x, y: sitz.y, winkel: karte.staedte.length ? 0 : Math.PI / 4, zahl: Math.round(Math.max(0, Math.min(26, (44 - lage.staat.zustimmung) * 1.3 + (lage.staat.unruhe ? 6 : 0)))) } : { x: 0, y: 0, zahl: 0, winkel: 0 };
   }
 
   private marken(a: Auftrag): Marke[] {
