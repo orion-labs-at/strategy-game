@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  alsText, ausText, fuehreAus, jahreswetter, kommtAn, laufendeAusgaben, monat, nachspielIn, neuePartie, profilVon, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, schritt, STAEDTE,
+  alsText, ausText, biergaerten, fuehreAus, jahreswetter, kommtAn, laufendeAusgaben, monat, nachspielIn, neuePartie, profilVon, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, schritt, STAEDTE,
   type Partie, type Staat,
 } from '../src/logik';
 import { faeden, warum, zeitleiste } from '../src/lagesicht';
@@ -184,6 +184,15 @@ describe('Nachspiele', () => {
     expect(rakete(mit, t)!.fliegt).toBe(true);
     fuehreAus(p, 0, { art: 'entscheide', wahl: 1 });
     expect(rakete(p, s)!.geborgen).toBe(s.schnaps![0].wahl === 1);
+    // Das Gerüst bleibt noch kurz stehen. Wer nach dem Flug noch eine bestellt, behält es.
+    expect(rakete(p, s)).toMatchObject({ geruest: true, zweite: null, ausflug: false });
+    stelle(p, monat(p) + 2);
+    expect(rakete(p, s)!.geruest).toBe(false);
+    reich(t);
+    fuehreAus(mit, 0, { art: 'entscheide', wahl: 2 });
+    const zweite = monat(mit);
+    stelle(mit, zweite + 9);
+    expect(rakete(mit, t)).toMatchObject({ geruest: true, zweite, ausflug: false });
   });
 
   it.each([['schoen', 'bilderbuchsommer'], ['trocken', 'regenmacher'], ['nass', 'suendenbock']] as const)('Wetter: Ein Sommer, der %s ist, endet als %s', (sommer, art) => {
@@ -224,6 +233,18 @@ describe('Schnapsideen auf der Karte und in den Büchern', () => {
     expect(stehen).toEqual({ ...z, rathausHoeher: false });
     expect(stock).toEqual({ ...z, rathausHoeher: true });
     expect(weg).toBeNull();
+  });
+
+  it('Biergärten stehen, solange die Bierpreisbremse läuft, und die Akte weiß, wo etwas zu sehen ist', () => {
+    reich(s);
+    erlasse(p, 'bierpreis');
+    expect(biergaerten(s).map(b => b.stadt)).toEqual(['Köln', 'München', 'Hamburg']);
+    for (const b of biergaerten(s)) expect(STAEDTE.find(c => c.name === b.stadt)!.feld).toBe(b.feld);
+    bisNachspiel(p);
+    expect(biergaerten(s)).toHaveLength(3);
+    expect(entscheidungen(p).find(e => e.art === 'ereignis')!.schauplatz).toBe('biergarten');
+    fuehreAus(p, 0, { art: 'entscheide', wahl: 0 });
+    expect(biergaerten(s)).toEqual([]);
   });
 
   it('Einnahmen aus einem Beschluss stehen bei den Einnahmen, und die Bilanz bleibt richtig', () => {
@@ -279,7 +300,7 @@ describe('Spielstand mit und ohne Schnapsideen', () => {
     for (let i = 0; i < 7 * MONAT; i++) { spiel.vergehe(0.25); still.vergehe(0.25); if (i % 24 === 0) { spiel.schnapsideen(); spiel.schnapslage(); } }
     expect(spiel.speichern()).toBe(still.speichern());
     expect(spiel.speichern()).not.toContain('schnaps');
-    expect(spiel.schnapslage()).toEqual({ laeuft: null, zwerg: null, rakete: null });
+    expect(spiel.schnapslage()).toEqual({ laeuft: null, zwerg: null, rakete: null, biergaerten: [] });
     expect(neuesSpiel(1).laden(spiel.speichern())).toEqual({ ok: true });
   });
 });

@@ -2,7 +2,7 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
@@ -182,6 +182,7 @@ export class Leitstand {
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
       ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [],
+      schnaps: this.spiel.schnapslage(), freieSicht: !this.verdeckt && !this.akte.offen && !this.menue.offen && !this.ende.offen && !this.warum.wert,
     });
     if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage, this.stimmung); }
     this.zeigertext.aktualisiere();
@@ -308,6 +309,18 @@ export class Leitstand {
     if (!ziel) return;
     if (ziel.art !== 'staat') this.staat.schalte(false);
     this.geheZu(ziel, a?.art === 'antrag' ? { stufe: a.stufe } : a?.art === 'steuer' ? { satz: a.satz } : {});
+  }
+
+  /** Der Start der Mondrakete ist gerade im Bild. So lange legt sich keine Akte darüber. */
+  get schautZu(): boolean { return !this.verdeckt && this.buehne.startLaeuft; }
+
+  /** Fährt zu einer Schnapsidee auf der Karte. Die Rakete hebt dabei noch einmal ab. */
+  zeigeSchnapsidee(was: Schauplatz): void {
+    this.schalteStaat(false); this.markt.schalte(false);
+    if (this.stimmung) this.schalteStimmung(false);
+    const b = this.buehne.schnapsblick(was);
+    if (b) this.kamera.fahreZu(b.x, b.y, b.entfernung, this.ruhig.matches);
+    if (was === 'rakete') this.buehne.zeigeStart();
   }
 
   /** Schlägt die Akte mit der offenen Entscheidung auf */

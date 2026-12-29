@@ -104,5 +104,24 @@ export const schnapswerte = (x: Schnapsidee): Schnapswerte => SCHNAPSIDEEN[x];
 /** Zu welcher Idee dieses Nachspiel gehört. null bei jedem anderen Ereignis */
 export const ideeZu = (art: Ereignisart): Schnapsidee | null => SCHNAPSLISTE.find(x => schnapswerte(x).nachspiele.includes(art)) ?? null;
 
-/** Was die Karte zeigt: wo die Rakete startet und mit welcher Antwort im Nachspiel sich etwas ändert (Nummer in `wahlen`) */
-export const SCHNAPSBILDER = { startplatz: 'Köln', zwergWeg: 2, rathausHoeher: 1, geborgen: 1 } as const;
+/** Was die Karte zeigt: wo etwas steht und mit welcher Antwort im Nachspiel sich etwas ändert (Nummer in `wahlen`) */
+export const SCHNAPSBILDER = {
+  startplatz: 'Köln', /** Solange die Bierpreisbremse läuft, steht bei diesen Städten ein Festzelt. */ biergaerten: ['Köln', 'München', 'Hamburg'],
+  zwergWeg: 2, rathausHoeher: 1, geborgen: 1, ausflug: 2, nochEine: 2,
+  /** So viele Monate nach dem Start wird das leere Gerüst abgebaut. */
+  geruestBleibt: 2,
+} as const;
+
+/** Was unter der Maus steht. Auf diesen Feldern darf gebaut werden, dann weicht das Bild aus. */
+export const SCHNAPSORTE = {
+  startplatz: { name: 'Startplatz der Mondrakete', text: 'Hier wird noch genietet. Das Feld bleibt zum Bauen frei.' },
+  rampe: { name: 'Leerer Startplatz', text: 'Es riecht noch nach Aufbruch.' },
+  zweite: { name: 'Die zweite Rakete', text: 'Mit Fenster und Vorhang. Ein Starttermin fehlt noch.' },
+  spitze: { name: 'Spitze der Mondrakete', text: 'Der Mond war es nicht, aber nass ist es auch hier.' },
+  biergarten: { name: 'Biergarten', text: 'Die Halbe für 40 Pfennig, und alle bleiben noch auf eine.' },
+  zwerg: { name: 'Der große Zwerg', text: 'Er steht neben dem Rathaus und grüßt nicht zuerst.' },
+} as const;
+export type Schnapsort = keyof typeof SCHNAPSORTE;
+export type Schauplatz = 'rakete' | 'zwerg' | 'biergarten';
+/** Nachspiele, zu denen es auf der Karte etwas zu sehen gibt */
+export const SCHAUPLATZ: Partial<Record<Ereignisart, Schauplatz>> = { rheinlandung: 'rakete', mondflug: 'rakete', riesenzwerg: 'zwerg', duennbier: 'biergarten' };

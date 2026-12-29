@@ -91,10 +91,26 @@ export interface Rakete {
   fliegt: boolean;
   /** Sie wurde aus dem Rhein geborgen und ist weg. */
   geborgen: boolean;
+  /** Rundfahrten um die Spitze im Rhein */
+  ausflug: boolean;
+  /** Das Startgerüst steht, nach dem Start noch kurze Zeit leer. */
+  geruest: boolean;
+  /** Monat, in dem du nach dem Flug noch eine bestellt hast */
+  zweite: number | null;
 }
 export function rakete(p: Partie, s: Staat): Rakete | null {
   const x = s.schnaps?.find(l => l.was === 'mond');
   if (!x) return null;
   const { name, feld } = STAEDTE.find(c => c.name === BILD.startplatz)!, fliegt = (x.nach ?? nachspielart(p, s, x)) === 'mondflug';
-  return { stadt: name, feld, seit: x.seit, start: x.da ?? schnapstermin(p, s)!, gestartet: x.da !== undefined, fliegt, geborgen: !fliegt && x.wahl === BILD.geborgen };
+  const zweite = fliegt && x.wahl === BILD.nochEine ? x.ende! : null;
+  return {
+    stadt: name, feld, seit: x.seit, start: x.da ?? schnapstermin(p, s)!, gestartet: x.da !== undefined, fliegt, geborgen: !fliegt && x.wahl === BILD.geborgen, ausflug: !fliegt && x.wahl === BILD.ausflug,
+    geruest: x.ende === undefined || zweite !== null || monat(p) < x.da! + BILD.geruestBleibt, zweite,
+  };
+}
+
+/** Städte, an denen gerade ein Festzelt steht: solange die Bierpreisbremse läuft, bis ihr Nachspiel beantwortet ist */
+export function biergaerten(s: Staat): { stadt: string; feld: number }[] {
+  const x = s.schnaps?.at(-1);
+  return x?.was === 'bierpreis' && x.ende === undefined ? BILD.biergaerten.map(name => ({ stadt: name, feld: STAEDTE.find(c => c.name === name)!.feld })) : [];
 }

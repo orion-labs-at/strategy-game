@@ -15,7 +15,7 @@ import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
 import { LANDRAT } from './werte/rat';
 import { LANDSCHAFTEN, PROJEKTE, PROJEKTREGEL, STROM, STUFEN, VERKEHR, type Projekt } from './werte/regionen';
-import { ideeZu, SCHNAPSGRUPPEN, SCHNAPSLISTE, SCHNAPSREGEL, schnapswerte, type Schnapsgruppe, type Schnapsidee } from './werte/schnapsideen';
+import { ideeZu, SCHAUPLATZ, SCHNAPSGRUPPEN, SCHNAPSLISTE, SCHNAPSREGEL, schnapswerte, type Schauplatz, type Schnapsgruppe, type Schnapsidee } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
 import type { Steuer } from './werte/steuern';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
@@ -355,6 +355,8 @@ export interface Entscheidung {
   /** Monate Bedenkzeit, null = eilt nicht */
   in: number | null;
   wahlen: { name: string; text: string; folgen: Folge[]; grund: string | null; aktion: Aktion }[];
+  /** Davon ist auf der Karte etwas zu sehen. */
+  schauplatz?: Schauplatz;
 }
 
 /** Was ein Wort bringt und kostet, in derselben Form für Wahlkampf und Büro */
@@ -371,6 +373,7 @@ export function entscheidungen(p: Partie): Entscheidung[] {
     liste.push({
       schluessel: `e-${s.ereignis.art}-${s.ereignis.bis}`, art: 'ereignis', titel: w.titel, text: vorfalltext(p, s, v, w.text), in: Math.max(0, s.ereignis.bis - m),
       absender: wer ? { name: wer.name, amt: wer.amt, ort: v.ort, figur: w.figur ?? null } : null, bezirk: s.bezirke.length > 1 ? v.bezirk : -1, erinnerung: erinnerung(s, v.art) ?? schnapserinnerung(s, v.art),
+      schauplatz: SCHAUPLATZ[v.art],
       ursache: v.weil.length ? `Warum jetzt: ${v.weil.map(x => LAGEWERTE[x]).join(' und ')}.` : null,
       wahlen: w.wahlen.map((x, i) => ({ name: x.name, text: x.text, folgen: ereignisfolgen(p, s, x.folgen, v.bezirk), grund: wahlProblem(s, x), aktion: { art: 'entscheide', wahl: i } })),
     });

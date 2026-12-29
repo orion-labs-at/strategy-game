@@ -30,7 +30,7 @@ export { rat, handelsrat, type Vorschlag } from './rat';
 export { landrat } from './landrat';
 export { punkte, rangliste, zielaussicht, zielauswahl, zielFortschritt, type Zielaussicht } from './rang';
 export { bekannte, erinnerung, gunst, reifung, stadtIn, vorfalltext, wahlProblem, wahlwert } from './ereignisse';
-export { nachspielIn, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, type Rakete, type Riesenzwerg } from './schnapsideen';
+export { biergaerten, nachspielIn, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, type Rakete, type Riesenzwerg } from './schnapsideen';
 export { jahreswetter, lagewerte, type Jahreswetter } from './lagewerte';
 export { bestand } from './chronik';
 export { briefProblem } from './leserbriefe';

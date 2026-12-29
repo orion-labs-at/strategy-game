@@ -2,7 +2,7 @@ import {
   AdditiveBlending, Color, CustomToneMapping, DirectionalLight, DoubleSide, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
   ShaderMaterial, SRGBColorSpace, Vector2, WebGLRenderer,
 } from 'three';
-import type { Bauprobe, GebaeudeTyp, Karte, Uebersicht } from '../schnittstelle';
+import type { Bauprobe, GebaeudeTyp, Karte, Schauplatz, Schnapslage, Schnapsort, Uebersicht } from '../schnittstelle';
 import { Bauten } from './bauten';
 import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
@@ -13,6 +13,7 @@ import { stimmeFarbenAb, Tageslauf, type Tagesstand } from './licht';
 import { Natur } from './natur';
 import { Relief } from './relief';
 import { Schilder, type Kasten, type Schild } from './schilder';
+import { Schnapsbilder } from './schnapsbilder';
 import { Verkehr } from './verkehr';
 
 export interface Auftrag {
@@ -36,6 +37,10 @@ export interface Auftrag {
   tagnacht?: boolean;
   /** Von Fenstern verdeckte Flächen. Die Bezirksschilder weichen ihnen aus. */
   verdeckt?: readonly Kasten[];
+  /** Schnapsideen, die auf der Karte zu sehen sind */
+  schnaps?: Schnapslage;
+  /** Kein Fenster liegt über dem Land. Erst dann hebt die Mondrakete ab. */
+  freieSicht?: boolean;
 }
 
 const HELLGRUEN = 0xb7e07a, GELB = 0xf2ca55, ROT = 0xe0533f, WEISS = 0xfff6dc, BLAU = 0x7cc0ee, BRAUN = 0xd9a35c;
@@ -55,6 +60,7 @@ export class Buehne {
   private leben!: Leben;
   private schilder!: Schilder;
   private verkehr!: Verkehr;
+  private schnaps!: Schnapsbilder;
   /** Tageszeit, für Bilder auch von außen stellbar */
   readonly tag = new Tageslauf();
   private readonly ruhig = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -95,6 +101,7 @@ export class Buehne {
   /** Neue oder geladene Partie: Landschaft von Grund auf neu bauen. */
   private baueWelt(karte: Karte, farbe: string): void {
     this.boden?.gibFrei();
+    this.schnaps?.gibFrei();
     if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe]) {
       this.szene.remove(g);
       g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); });
@@ -107,8 +114,9 @@ export class Buehne {
     this.bauten = new Bauten(this.relief, farbe);
     this.leben = new Leben(this.relief, farbe);
     this.verkehr = new Verkehr(this.relief, this.bauten.licht);
+    this.schnaps = new Schnapsbilder(this.relief, this.bauten.licht);
     this.schilder = new Schilder(this.ebene, this.kamera, this.bauten, this.leben);
-    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe);
+    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.schnaps.gruppe);
   }
 
   /** Für Messungen beim Entwickeln */
@@ -138,6 +146,10 @@ export class Buehne {
     this.verkehr.zeichne(lage, a.spielsekunden);
     this.leben.beobachte(lage.gebaeude);
     this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, this.demo(lage, karte), a.uhr, tag.nacht);
+    this.schnaps.zeichne({
+      schnaps: a.schnaps, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
+      bauplaetze: a.bauTyp ? a.plaetze : [], frei: a.freieSicht !== false && !a.bauTyp && !stimmung, zuSehen: this.imBild,
+    });
     this.leuchte(tag.nacht);
 
     const n = karte.breite, geht = !a.probe?.grund;
@@ -145,9 +157,21 @@ export class Buehne {
     this.boden.markiere(this.marken(a), !!a.bauTyp);
     this.beleuchte(tag);
     this.maler.render(this.szene, this.kamera.auge);
-    this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), { auswahl: a.auswahl, sekunden: a.sekunden, stimmung, baut: !!a.bauTyp, empfohlen: a.empfohlen, verdeckt: a.verdeckt ?? [] });
+    this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), { auswahl: a.auswahl, sekunden: a.sekunden, stimmung, baut: !!a.bauTyp, empfohlen: a.empfohlen, verdeckt: a.verdeckt ?? [], hohes: this.schnaps.hohes() });
     if (a.empfohlen >= 0) this.schilder.hierhin(a.empfohlen % n, Math.floor(a.empfohlen / n), a.uhr);
   }
+
+  /** Liegt der Ort gut im Bild und groß genug, dass sich das Hinschauen lohnt? */
+  private readonly imBild = (x: number, hoehe: number, y: number): boolean => { const k = this.kamera, p = k.aufSchirm(x, hoehe, y); return p.vorn && k.massstab > 14 && p.x > k.breite * 0.06 && p.x < k.breite * 0.94 && p.y > k.hoehe * 0.2 && p.y < k.hoehe * 0.9; };
+
+  /** Die Mondrakete startet gerade vor den Augen des Spielers. */
+  get startLaeuft(): boolean { return !!this.schnaps?.moment; }
+  /** Spielt den Start der Mondrakete von vorn */
+  zeigeStart(): void { this.schnaps?.zeigeStart(); }
+  /** Blick auf eine Schnapsidee oder null, wenn sie nicht auf der Karte steht */
+  schnapsblick(was: Schauplatz): { x: number; y: number; entfernung: number } | null { return this.schnaps?.blick(was) ?? null; }
+  /** Was von den Schnapsideen auf diesem Feld steht */
+  schnapsAuf(feld: number): Schnapsort | null { return this.schnaps?.auf(feld) ?? null; }
 
   /** Farben von Sonne, Mond und Himmel. Auch nachts bleibt alles gut zu erkennen. */
   private faerbe({ nacht, glut }: Tagesstand, winter: number, herbst: number): void {
@@ -163,7 +187,7 @@ export class Buehne {
   private leuchte(nacht: number): void {
     if (this.inseln) this.inseln.visible = nacht > 0.02;
     if (nacht <= 0.02) return;
-    const orte = this.bauten.lichter();
+    const orte = [...this.bauten.lichter(), ...this.schnaps.lichter()];
     if (!this.inseln || this.inseln.instanceMatrix.count < orte.length) {
       if (this.inseln) { this.szene.remove(this.inseln); this.inseln.dispose(); }
       this.inseln = new InstancedMesh(new PlaneGeometry(1, 1), this.inselstoff, orte.length + 64);
