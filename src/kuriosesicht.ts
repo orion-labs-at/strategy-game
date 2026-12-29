@@ -4,6 +4,7 @@
  */
 import { feldAuf, gebaeudeVon, haltungen, lage, monat, noetig, spalte, STAEDTE, umfeld, umkreis, zeile, type Gebaeude, type Partie } from './logik';
 import { ganzerText, KURIOSLISTE, KURIOSREGEL, kurioswerte, type Kuriosort, type Kuriosum, type Kurioswerte } from './werte/kuriositaeten';
+import { GELAENDE, KARTENBREITE } from './werte/karte';
 import { SPIELER } from './werte/staaten';
 
 /** Ein Text, der jetzt zu finden ist */
@@ -21,10 +22,10 @@ export interface Kuriositaet {
 }
 
 /** Nächstes Feld ohne Haus, Weg, Straße und Vorkommen, bei Gleichstand das mit der kleineren Nummer, oder -1 */
-export function freiesFeld(p: Partie, x: number, y: number, gelaende: readonly number[] | undefined, weit: number, belegt: ReadonlySet<number> = new Set()): number {
+export function freiesFeld(p: Partie, x: number, y: number, gelaende: readonly number[] | undefined, weit: number, belegt: ReadonlySet<number> = new Set(), auch: (feld: number) => boolean = () => true): number {
   let feld = -1, nah = Infinity;
   umkreis(feldAuf(x, y), weit, (f, d) => {
-    if (d < nah && d <= weit && !p.bebaut[f] && !p.weg[f] && !p.rohstoff[f] && !belegt.has(f) && (!gelaende || gelaende.includes(p.gelaende[f]))) { feld = f; nah = d; }
+    if (d < nah && d <= weit && !p.bebaut[f] && !p.weg[f] && !p.rohstoff[f] && !belegt.has(f) && (!gelaende || gelaende.includes(p.gelaende[f])) && auch(f)) { feld = f; nah = d; }
   });
   return feld;
 }
@@ -48,10 +49,15 @@ const BLATT: Partial<Record<Kuriosum, (p: Partie) => boolean>> = {
   stimme: p => { const s = p.staaten[SPIELER], a = s.politik.antrag; return !!a && knapp(haltungen(p, s, a.gesetz, a.stufe).reduce((n, x) => n + x.ja, 0), noetig(a.gesetz)); },
 };
 
+/** Die Kamera schaut nach Norden und dabei ein wenig von rechts. Ein Haus gleich südlich davon verdeckt alles, vor einem Tal auch ein Berg bis drei Felder weit. */
+const zuSehen = (p: Partie, f: number): boolean => p.bebaut[f + KARTENBREITE] === 0
+  && (p.gelaende[f] === GELAENDE.gebirge ? [KARTENBREITE] : [1, 2, 3].flatMap(n => [n * KARTENBREITE, n * KARTENBREITE + 1])).every(d => p.gelaende[f + d] !== GELAENDE.gebirge);
+
 function platz(p: Partie, { bei, gelaende, weit }: NonNullable<Kurioswerte['ort']>, belegt: ReadonlySet<number>): number {
-  if (typeof bei !== 'string') return freiesFeld(p, bei[0], bei[1], gelaende, weit, belegt);
-  const g = eigene(p).find(x => x.typ === bei);
-  return g ? freiesFeld(p, spalte(g.feld), zeile(g.feld), gelaende, weit, belegt) : -1;
+  const g = typeof bei === 'string' ? eigene(p).find(x => x.typ === bei) : null, [x, y] = typeof bei !== 'string' ? bei : g ? [spalte(g.feld), zeile(g.feld)] : [-1, -1];
+  if (x < 0) return -1;
+  const gut = freiesFeld(p, x, y, gelaende, weit, belegt, f => zuSehen(p, f));
+  return gut < 0 ? freiesFeld(p, x, y, gelaende, weit, belegt) : gut;
 }
 
 /** Alles, was in diesem Augenblick zu finden ist, in der Reihenfolge der Werte. Leer im Testlauf Europa */

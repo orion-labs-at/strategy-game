@@ -4,6 +4,8 @@ import { Modell } from './modell';
 import { rausch, streu, type Relief } from './relief';
 
 const HOCH = new Vector3(0, 1, 0);
+/** Halbmesser einer Lichtung in Feldern, zum Quadrat */
+const LICHTUNG = 1.15 ** 2;
 
 function nadelbaum(): Modell {
   return new Modell().rohr(0, 0, 0, 0.028, 0.02, 0.14, '#5b412a', 4, '')
@@ -51,9 +53,9 @@ export class Natur {
     };
   }
 
-  /** Stellt Bäume neu auf, wenn Wald gerodet, ein Weg gebaut oder die Grafikstufe gewechselt wurde. */
-  stelle(karte: Karte, staat: number, menge: number): void {
-    const n = karte.breite, land = karte.staedte.length > 0, stand = karte.gelaende.map((g, f) => g === GELAENDE.wald && !karte.weg[f] && !karte.bebaut[f] ? 1 : karte.rohstoff[f] && !karte.bebaut[f] && !karte.weg[f] ? 2 : 0).join('');
+  /** Stellt Bäume neu auf, wenn Wald gerodet, ein Weg gebaut oder die Grafikstufe gewechselt wurde. Vor den Feldern in `sicht` bleibt eine kleine Lichtung. */
+  stelle(karte: Karte, staat: number, menge: number, sicht: readonly number[] = []): void {
+    const n = karte.breite, land = karte.staedte.length > 0, stand = karte.gelaende.map((g, f) => g === GELAENDE.wald && !karte.weg[f] && !karte.bebaut[f] ? 1 : karte.rohstoff[f] && !karte.bebaut[f] && !karte.weg[f] ? 2 : 0).join('') + sicht.join();
     if (stand === this.stand && menge === this.menge) return;
     this.stand = stand;
     this.menge = menge;
@@ -63,6 +65,8 @@ export class Natur {
     const dick = 1 + (1 - menge) * 0.45;
     const setze = (art: keyof typeof this.formen, x: number, y: number, groesse: number, dreh: number, ton = 0, tiefer = 0.03) =>
       orte[art].push({ ton, fremd: +fremd, m: new Matrix4().compose(new Vector3(x, this.relief.hoehe(x, y) - tiefer, y), new Quaternion().setFromAxisAngle(HOCH, dreh), new Vector3(groesse, groesse * (0.9 + 0.25 * streu(x * 97, y * 89, 3)), groesse)) });
+    // Vorn ist Süden. Dort verdeckt ein Baum, was auf dem Feld steht, dahinter ist er ein schöner Hintergrund.
+    const lichtung = (x: number, y: number) => sicht.some(f => { const dx = x - f % n, dy = y - Math.floor(f / n); return dy > -0.24 && dx * dx + dy * dy < LICHTUNG; });
     for (let f = 0; f < n * n; f++) {
       const x = f % n, y = Math.floor(f / n), frei = !karte.bebaut[f] && !karte.weg[f];
       if (!frei) continue;
@@ -72,13 +76,13 @@ export class Natur {
         for (let i = 0; i < zahl; i++) {
           const w = (i + streu(x, y, 10 + i) * 0.7) / zahl * Math.PI * 2, r = i ? 0.2 + 0.24 * streu(x, y, 20 + i) : 0.06;
           const art = streu(x, y, 30 + i) < nadel * 1.5 - 0.25 ? 'nadel' : 'laub';
-          setze(art, x + Math.cos(w) * r, y + Math.sin(w) * r, (0.78 + 0.55 * streu(x, y, 40 + i)) * dick, w * 3, streu(x, y, 50 + i));
+          if (!lichtung(x + Math.cos(w) * r, y + Math.sin(w) * r)) setze(art, x + Math.cos(w) * r, y + Math.sin(w) * r, (0.78 + 0.55 * streu(x, y, 40 + i)) * dick, w * 3, streu(x, y, 50 + i));
         }
       }
       const brocken = karte.rohstoff[f] === ROHSTOFF.erz ? 'erz' : karte.rohstoff[f] === ROHSTOFF.kohle ? 'kohle' : null;
       if (brocken) for (let i = 0; i < 3; i++) setze(brocken, x + (streu(x, y, 60 + i) - 0.5) * 0.8, y + (streu(x, y, 63 + i) - 0.5) * 0.8, 0.8 + streu(x, y, 66 + i) * 0.7, i * 2.1);
       else if (karte.rohstoff[f] === ROHSTOFF.oel) for (let i = 0; i < 2; i++) setze('oel', x + (streu(x, y, 70 + i) - 0.5) * 0.6, y + (streu(x, y, 73 + i) - 0.5) * 0.6, 0.8 + streu(x, y, 76 + i) * 0.8, i, 0, -0.012);
-      else if (karte.gelaende[f] === GELAENDE.gebirge && streu(x, y, 80) < 0.45) setze('fels', x + (streu(x, y, 81) - 0.5) * 0.9, y + (streu(x, y, 82) - 0.5) * 0.9, 0.7 + streu(x, y, 83), streu(x, y, 84) * 6);
+      else if (karte.gelaende[f] === GELAENDE.gebirge && streu(x, y, 80) < 0.45 && !sicht.includes(f)) setze('fels', x + (streu(x, y, 81) - 0.5) * 0.9, y + (streu(x, y, 82) - 0.5) * 0.9, 0.7 + streu(x, y, 83), streu(x, y, 84) * 6);
     }
     for (const alt of [...this.gruppe.children] as InstancedMesh[]) { alt.geometry.dispose(); alt.dispose(); this.gruppe.remove(alt); }
     for (const [art, liste] of Object.entries(orte) as [keyof typeof this.formen, { m: Matrix4; ton: number; fremd: number }[]][]) {

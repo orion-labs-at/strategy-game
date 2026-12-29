@@ -82,7 +82,7 @@ export class Kurioses {
     this.male();
     return this.liste;
   }
-  private male(): void { this.bilder = this.liste.filter(k => k.feld >= 0).map(k => ({ name: k.name, feld: k.feld, haus: k.haeuser[0] ?? 0, klicks: this.klicks.get(k.name) ?? 0 })); }
+  private male(): void { this.bilder = this.liste.filter(k => k.feld >= 0).map(k => ({ name: k.name, feld: k.feld, haus: k.haeuser[0] ?? 0, klicks: this.klicks.get(k.name) ?? 0, fertig: this.klicks.has(k.name) && this.kennt(k) })); }
 
   /** Beim Bauen und in der Stimmungskarte schweigen alle. */
   private get schweigt(): boolean { return !!this.l.bauTyp || this.l.stimmung; }
@@ -107,8 +107,8 @@ export class Kurioses {
     this.feldspruch = null;
     if (!k) return;
     const { text, danach } = zeile(k), n = this.zaehle(k.name), folge = typeof text === 'string' ? { 1: text } : text, letzter = Math.max(...Object.keys(folge).map(Number));
-    this.male();
     this.feldspruch = danach && this.kennt(k) ? { feld, text: danach, zusatz: '' } : { feld, text: folge[Math.min(n, letzter)] ?? String(n), zusatz: n >= letzter ? this.finde(k) : '' };
+    this.male();
   }
 
   /** Wo etwas fehlt oder gebaut wird, steht das Haus gar nicht erst in der Liste. Dann zählt auch der Klick nicht. */
