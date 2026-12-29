@@ -46,7 +46,7 @@ export type * from './weltsicht';
 export type { Ampelwert, Chronikzeile, Kernwert, Leserbrief, Termin, Terminart, Vergleich, Vergleichszeile, Wahlabend, Wendepunkt, Warum, Warumzeile, Wertfrage, Zustand } from './lagesicht';
 export type { Buerger, Wahlstand } from './logik';
 /** Ganze Prozent, die knapp unter der Hälfte nie auf 50 gerundet werden. Bitte überall nehmen, wo Zustimmung als Zahl steht. */
-export { ganzeProzent } from './logik';
+export { ganzeProzent, zehntelProzent } from './logik';
 /** Setzt „…“ um einen Text und macht Anführungszeichen darin einfach. Bitte überall nehmen, wo ein fertiger Text zitiert wird. */
 export { zitat } from './werte/themen';
 export { staatsauswahl, staerkewirkung } from './weltsicht';
@@ -594,7 +594,7 @@ function folgen(neu: Stufe, alt: Stufe, koepfe: number): Folge[] {
   tempo(s => s.tempo?.alle, 'Arbeitstempo'); tempo(s => s.tempo?.hoefe, 'Bauernhöfe'); tempo(s => s.tempo?.industrie, 'Industrie');
   const haus = prozent((neu.wohnhaus ?? 0) - (alt.wohnhaus ?? 0)), friede = prozent((neu.friede ?? 0) - (alt.friede ?? 0));
   if (haus) f.push({ text: `Wohnhäuser ${Math.abs(haus)} % ${haus > 0 ? 'billiger' : 'teurer'}`, gut: haus > 0 });
-  if (friede) f.push({ text: friede > 0 ? 'weniger Streiks' : 'mehr Streiks', gut: friede > 0 });
+  if (friede) f.push({ text: friede > 0 ? 'Arbeiter drohen später mit Streik' : 'Arbeiter drohen eher mit Streik', gut: friede > 0 });
   const leiser = prozent((neu.daempft ?? 0) - (alt.daempft ?? 0));
   if (leiser) f.push({ text: `schlechte Nachrichten schaden ${Math.abs(leiser)} % ${leiser > 0 ? 'weniger' : 'mehr'}`, gut: leiser > 0 });
   const kosten = ((neu.kosten ?? 0) - (alt.kosten ?? 0)) * koepfe;

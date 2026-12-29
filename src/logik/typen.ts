@@ -139,8 +139,8 @@ export interface Bezirk {
   streik: { gruppe: Gruppe; ab: number; bis: number } | null;
   /** Bis zu diesem Monat ist nach einem Streik oder einer Einigung Ruhe. */
   streikAb: number;
-  /** Angestauter Ärger. Bei `STREIK.geduld` wird ein Streik angekündigt. Fehlt, solange alles ruhig war. */
-  zorn?: number;
+  /** Angestauter Ärger je Gruppe. Bei `STREIK.geduld` wird ein Streik angekündigt. Fehlt, solange alles ruhig war. */
+  zorn?: Partial<Record<Gruppe, number>>;
   /** Ab diesem Monat lohnt sich hier wieder ein Besuch. */
   besuchAb: number;
 }

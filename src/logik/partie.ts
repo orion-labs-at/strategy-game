@@ -30,7 +30,7 @@ import { ladeKarte, richteEin } from './szenario';
 import { heizeKraftwerke } from './strom';
 import type { Aktion, Bezirk, Ergebnis, Partie, Profil, Staat, Umfang } from './typen';
 import { monatswechsel, neuesBuch, zehre } from './volk';
-import { besuche } from './wahl';
+import { besuche, wahltag } from './wahl';
 import { weltlageMonat } from './weltlage';
 import { weltmarktMonat } from './weltmarkt';
 import { schritteProMonat } from './zeit';
@@ -151,7 +151,7 @@ export function schritt(p: Partie): void {
   if (denker?.kern) botMonat(p, denker, (a, grund) => fuehreAus(p, denker.nr, a, grund));
 }
 
-/** Reihenfolge aus docs/REGELN.md: Handel, Verbrauch, Steuern, Bevölkerung, Stimmung, Verträge und Gesetze, Ereignisse, Wahl */
+/** Reihenfolge aus docs/REGELN.md, Abschnitt 2 */
 function monatEnde(p: Partie): void {
   const welt = weltstaaten(p);
   for (const s of welt) {
@@ -163,7 +163,7 @@ function monatEnde(p: Partie): void {
   weltlageMonat(p, welt);
   const allein = p.umfang === 'land';
   if (allein) weltmarktMonat(p); else handelsmonat(p);
-  for (const s of p.staaten) politikMonat(p, s, monatswechsel(p, s));
+  for (const s of p.staaten) { const urnen = wahltag(p, s); politikMonat(p, s, monatswechsel(p, s), urnen); }
   for (const s of welt) { kraftMonat(s); ereignisMonat(p, s); briefMonat(p, s); zielMonat(p, s); }
   // Allein auf der Karte gibt es niemanden zu überholen.
   if (!allein) rangMonat(p);

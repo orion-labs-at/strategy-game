@@ -45,7 +45,7 @@ export interface Stufe {
   tempo?: { alle?: number; hoefe?: number; industrie?: number };
   /** Um diesen Anteil werden neue Wohnhäuser billiger. */
   wohnhaus?: number;
-  /** Um diesen Anteil werden Streiks seltener. */
+  /** Um diesen Anteil staut sich der Ärger der Arbeiter langsamer an. */
   friede?: number;
   /** Um diesen Anteil schaden schlechte Anlässe weniger, weil kaum jemand davon liest. */
   daempft?: number;

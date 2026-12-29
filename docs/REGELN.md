@@ -43,7 +43,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | | **B. Einmal für alle** | |
 | 4 | Weltlage, dann Verträge zwischen Staaten, Handel und neue Preise. In Westdeutschland nur der Weltmarkt | 3 |
 | | **C. Staat für Staat, alles nacheinander** | |
-| 5 | Hunger. In Westdeutschland ist die Nahrung schon über den Monat gegessen | 1 |
+| 5 | Am Wahltag werden die Stimmen gezählt, noch vor der Abrechnung. Dann Hunger, in Westdeutschland ist die Nahrung schon über den Monat gegessen | 1 |
 | 6 | Kälte im Winter | V1 |
 | 7 | Güterkauf, Steuern und Unterhalt | 1 |
 | 8 | Im Januar der neue Haushalt, dazu Zinsen, Inflation und Schwarzmarkt | 7 |
@@ -56,7 +56,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 15 | Streiks, ab Etappe 6 alle Proteste, Angst und Untergrund | 2 |
 | 16 | Rückhalt der Machtstützen, Loyalität von Generälen (4) und Ministern (6) | noch nicht gebaut |
 | 17 | Umsturz, später auch Putsch | 2 |
-| 18 | Presse, dann Wahlkampf und Wahl | 2 |
+| 18 | Presse, dann Wahlkampf oder das Ergebnis der Wahl | 2 |
 | | **D. Staat für Staat** | |
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
@@ -67,7 +67,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 24 | Rangliste, nur im Testlauf | 3 |
 | 25 | Nichtstaatliche Akteure, Spannungen und Weltrat | 5 |
 
-Eine Entscheidung, die am Monatswechsel neu entsteht, wirkt also erst im nächsten Monat auf Stimmung und Wahl. Bots planen über den Monat verteilt (`WELT.md`, Abschnitt 9).
+Eine Entscheidung, die am Monatswechsel neu entsteht, wirkt also erst im nächsten Monat auf Stimmung und Wahl. Gewählt wird nach der Stimmung am letzten Tag des Monats. Darum stimmt die Umfrage, die du zuletzt gesehen hast. Bots planen über den Monat verteilt (`WELT.md`, Abschnitt 9).
 
 ## 3. Bauzeiten
 
@@ -532,7 +532,7 @@ Dazu kommen Steuern (Abschnitt 15), Gesetze (17) und Stromausfall (12). **Die Er
 
 Jede Ursache hat einen Namen, den der Spieler sieht. Die Kartenebene mit Taste V zeigt die Zustimmung je Bezirk mit Farbe, Muster und Prozent.
 
-**Streik:** Sinkt die Stimmung der Arbeiter oder Bauern in einem Bezirk unter 29, staut sich Ärger an: 1 im Monat, unter 15 sogar 1,5. Bei 3 kündigen sie einen Streik an, also nach 2 bis 3 Monaten. Betriebsräte bremsen das bei den Arbeitern um 45 %, volle Mitsprache um 85 %, und jeder Monat über der Grenze baut 1 wieder ab. Gewürfelt wird nicht: Schon im ersten Monat meldet das Spiel, dass es gärt, und das Blatt „Volk“ nennt den Monat, in dem die Drohung kommt. Der Streik beginnt 2 Monate nach der Ankündigung und dauert 3 Monate. Steigt die Stimmung vorher auf 34, fällt er aus. Danach ist im Bezirk 6 Monate Ruhe. Streiken die Arbeiter, steht die Industrie, und alles außer den Höfen läuft mit 70 %. Streiken die Bauern, schaffen die Höfe noch 30 %.
+**Streik:** Sinkt die Stimmung der Arbeiter oder Bauern in einem Bezirk unter 29, staut sich Ärger an: 1 im Monat, unter 15 sogar 1,5. Bei 3 kündigen sie einen Streik an, also nach 2 bis 3 Monaten. Betriebsräte bremsen das bei den Arbeitern um 45 %, volle Mitsprache um 85 %, und jeder Monat über der Grenze baut 1 wieder ab. Arbeiter und Bauern stauen ihren Ärger getrennt an, es droht, wer zuerst so weit ist. Gewürfelt wird nicht: Schon im ersten Monat meldet das Spiel, dass es gärt, und das Blatt „Volk“ nennt den Monat, in dem die Drohung kommt. Der Streik beginnt 2 Monate nach der Ankündigung und dauert 3 Monate. Steigt die Stimmung vorher auf 34, fällt er aus. Danach ist im Bezirk 6 Monate Ruhe. Streiken die Arbeiter, steht die Industrie, und alles außer den Höfen läuft mit 70 %. Streiken die Bauern, schaffen die Höfe noch 30 %.
 
 ## 17. Parteien und Gesetze
 
@@ -556,8 +556,8 @@ Jede Ursache hat einen Namen, den der Spieler sieht. Die Kartenebene mit Taste V
 | | Förderung | 0,02 | Wohnhäuser 25 % billiger | +4 / 0 / 0 |
 | | Bauprogramm | 0,05 | Wohnhäuser 50 % billiger | +8 / −2 / −3 |
 | Mitbestimmung | keine (gilt 1950) | 0 | keine | 0 / 0 / 0 |
-| | Betriebsräte | 0 | Streiks 45 % seltener | +5 / 0 / −4 |
-| | volle Mitsprache | 0 | Streiks 85 % seltener, Industrie −4 % | +9 / 0 / −11 |
+| | Betriebsräte | 0 | der Ärger der Arbeiter staut sich 45 % langsamer an | +5 / 0 / −4 |
+| | volle Mitsprache | 0 | der Ärger der Arbeiter staut sich 85 % langsamer an, Industrie −4 % | +9 / 0 / −11 |
 | Arbeitszeit | 54 Stunden | 0 | alle Betriebe +10 % | −13 / −2 / +6 |
 | | 48 Stunden (gilt 1950) | 0 | keine | 0 / 0 / 0 |
 | | 40 Stunden | 0 | alle Betriebe −10 % | +9 / +1 / −7 |
@@ -600,8 +600,8 @@ Er beginnt 6 Monate vor der Wahl.
 
 - Die erste Wahl ist im Juli 1952, nach 30 Monaten. Danach wird alle 48 Monate gewählt
 - **Gewürfelt wird nicht.** Jeder Bezirk stimmt genau nach seiner Zustimmung ab, gewichtet nach Einwohnern. Die Umfrage nennt also das Ergebnis, das heute herauskäme
-- **Nur wenn es knapp ist, zählt, wer hingeht.** Knapp heißt: Die Zustimmung im Land liegt weniger als 1 Punkt von 50 % entfernt. Von deinen Gegnern gehen 78 von 100 wählen. Von deinen Anhängern gehen mehr, wenn ihre Gruppe zufrieden ist, und weniger, wenn nicht: 0,6 je Punkt Stimmung über oder unter 50. Hunger und Kälte halten sie zu Hause, bis zu 40 von 100. Mehr als 1 Punkt verschiebt das nie. Umfrage und Beraterin zeigen es vorher an, am Wahlabend steht es als eigene Zeile da
-- **Ab 50 % hast du gewonnen.** 49,8 % sind verloren und werden nie als 50 angezeigt
+- **Nur wenn es knapp ist, zählt, wer hingeht.** Knapp heißt: Die Zustimmung im Land liegt weniger als 1 Punkt von 50 % entfernt. Von deinen Gegnern gehen 78 von 100 wählen. Von deinen Anhängern gehen mehr, wenn ihre Gruppe zufrieden ist, und weniger, wenn nicht: 0,6 je Punkt Stimmung über oder unter 50. Hunger und Kälte halten sie zu Hause, jedes für sich bis zu 24 von 100, zusammen bis zu 48. Weniger als 45 und mehr als 96 von 100 werden es nie. Mehr als 1 Punkt verschiebt das nicht, und in jedem Bezirk gleich viel. Dreht es das Ergebnis, steht der Grund in der Leiste oben und bei der Umfrage, und am Wahlabend steht es als eigene Zeile da
+- **Ab 50 % hast du gewonnen.** 49,8 % sind verloren und werden nie als 50 angezeigt, auch 49,97 % nicht
 - Ein Sieg hebt die Stimmung um 3 Punkte. Der Aufbaubund bekommt 34 Sitze bei 52 %, je Punkt mehr oder weniger 0,9 Sitze, mindestens 12 und höchstens 60
 - Der Wahlabend zählt die Bezirke aus, nennt die Gründe mit Punkten, die Wendepunkte deiner Amtszeit und was am teuersten war
 - **Nach einer Niederlage** beginnst du neu oder spielst ohne Wahlen weiter. Dann gibt es auch keinen Umsturz mehr. Es kostet 40 % der Kasse, alte Versprechen und Zusagen sind hinfällig, und die Stimmung liegt bei jeder Gruppe wieder mindestens bei 45
@@ -698,10 +698,10 @@ Du handelst mit einem namenlosen Weltmarkt. Einkaufen kostet 125 % des Weltpreis
 | Güter | 12 | 3,20 | 4,00 | 2,24 | 10 |
 
 - **Regel je Ware:** kaufen bis zu einer Menge oder verkaufen ab einer Menge, auf Wunsch mit Preisgrenze. Gehandelt wird am Monatsende
-- **Preise:** Sie bewegen sich im Monat um 30 % auf ihr Ziel zu, dazu kommt ein Zufall von 2 %. Wer dauernd viel kauft oder verkauft, verschiebt den Preis gegen sich, höchstens um 25 %. Untergrenze ist die Hälfte, Obergrenze das 2,6-Fache des üblichen Preises
+- **Preise:** Sie bewegen sich im Monat um 30 % auf ihr Ziel zu, dazu kommt ein Zufall von 2 %, damit die Kurve lebt. Er entscheidet nichts. Wer dauernd viel kauft oder verkauft, verschiebt den Preis gegen sich, höchstens um 25 %. Untergrenze ist die Hälfte, Obergrenze das 2,6-Fache des üblichen Preises
 - **Jahreszeiten:** Kohle kostet von Oktober bis Januar 35 % mehr und von Mai bis Juli 12 % weniger. Getreide ist von August bis Oktober 22 % billiger und von April bis Juni 25 % teurer. Mehl folgt schwächer. Nahrung kostet von März bis Mai 15 % mehr, Holz und Stein von April bis Juli 15 und 12 %, Güter vor Weihnachten 15 %
-- **Weltwirtschaft:** Sie schwankt langsam zwischen Flaute und Hochbetrieb, ein ganzer Umlauf dauert 36 bis 48 Monate. Wann sie wo steht, liegt mit dem Startwert fest, so wie das Wetter. Der Stand steht über den Preisen im Handelsblatt
-- **Weltlagen:** Eine Nachricht bewegt einen Weltpreis für 7 bis 10 Monate, zum Beispiel Öl auf das 1,7-Fache. Jede hat eine Ursache, die man vorher sieht: Hochbetrieb macht Stahl, Öl oder Erz teuer, Flaute macht Güter oder Öl billig, ein trockener Sommer macht Nahrung oder Holz teuer. Die Ursache muss 3 Monate anhalten, die erste Weltlage beginnt frühestens in Monat 14, und nach jeder ist 9 Monate Ruhe. Trifft eine Ursache mehrere Waren, kommt zuerst, was am längsten nicht dran war, sonst die Ware, die du selbst am meisten kaufst (oder, wenn es billig wird, verkaufst). Zwei Monate vorher stehen Anzeichen in den Meldungen, im Handel und in der Zeitleiste
+- **Weltwirtschaft:** Sie schwankt langsam zwischen Flaute und Hochbetrieb, ein ganzer Umlauf dauert 36 bis 48 Monate. Wann sie wo steht, liegt mit dem Startwert fest, so wie das Wetter. Der Stand steht über den Preisen im Handelsblatt, darunter getrennt, was gerade einen Preis bewegt oder sich ankündigt
+- **Weltlagen:** Eine Nachricht bewegt einen Weltpreis für 7 bis 10 Monate, zum Beispiel Öl auf das 1,7-Fache. Jede hat eine Ursache, die man vorher sieht: Hochbetrieb macht Stahl, Öl oder Erz teuer, Flaute macht Güter oder Öl billig, ein trockener Sommer macht Nahrung oder Holz teuer. Bleibt der Regen aus, steht das ab April im Handelsblatt. Die Ursache muss 3 Monate anhalten, die erste Weltlage beginnt frühestens in Monat 14, und nach jeder ist 9 Monate Ruhe. Trifft eine Ursache mehrere Waren, kommt zuerst, was am längsten nicht dran war, sonst die Ware, die gerade am stärksten gefragt ist (oder, wenn es billig wird, am stärksten angeboten). In Westdeutschland bist das du allein. Zwei Monate vorher stehen Anzeichen in den Meldungen, im Handel und in der Zeitleiste
 
 **Nothilfe,** damit niemand feststeckt. Sie hat immer einen Absender:
 

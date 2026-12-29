@@ -581,7 +581,6 @@ export const EREIGNISREGEL = {
 /** Mit jeder Geschichte zählt ein Bezirk bei der Suche nach dem nächsten Ort nur noch so viel. */
 export const ORTSWECHSEL = 0.55;
 
-/** Ereignisse, die den Weltmarkt für alle bewegen */
 /**
  * Die Weltwirtschaft schwankt langsam zwischen Flaute und Hochbetrieb. Wann, steht wie das Wetter mit dem Startwert fest.
  * Der Stand läuft von 0 bis 1. Ab `hoch` herrscht Hochbetrieb, bis `tief` Flaute. Ein ganzer Umlauf dauert `von` bis `bis` Monate.
@@ -594,6 +593,8 @@ export const WELTLAUNEN = {
   abschwung: { name: 'Abschwung', text: 'Im Ausland wird schon weniger bestellt.' },
   flaute: { name: 'Flaute', text: 'Im Ausland stehen Fabriken still. Güter und Öl werden leicht billig.' },
 } as const;
+/** Steht im Handel, solange der Regen ausbleibt, noch bevor daraus eine Krise wird */
+export const TROCKEN = 'Es regnet auf der halben Welt zu wenig. Nahrung und Holz können bald teuer werden.';
 export type Weltlaune = keyof typeof WELTLAUNEN;
 export type Weltursache = 'hochbetrieb' | 'flaute' | 'duerre';
 

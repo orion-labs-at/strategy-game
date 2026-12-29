@@ -1,4 +1,4 @@
-import { datum, imBezirk, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
+import { datum, imBezirk, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
 import { laune } from '../ansicht/stimmungsbild';
 import { echte, el } from './dom';
 import type { Leitstand } from './leitstand';
@@ -8,6 +8,8 @@ import { maleWahlkarte } from './wahlkarte';
 
 type Wahl = NonNullable<PolitikAnsicht['letzteWahl']>;
 const komma = (n: number): string => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
+/** Anteil an den Stimmen. 49,97 sind noch keine 50,0. */
+const prozent = (n: number): string => `${komma(zehntelProzent(n))} %`;
 /** Pause zwischen zwei ausgezählten Bezirken in Millisekunden */
 const TAKT = 1100;
 /** Was nach der letzten Stimme oder nach dem Sturz dasteht: unter dem Ergebnis, rechts daneben und als Knöpfe am unteren Rand */
@@ -64,14 +66,14 @@ export class Ende {
     const reihen = bezirke.map(b => { const balken = el('i'), zahl = el('b', {}, '…'); return { zeile: el('li', { class: 'offen' }, el('span', {}, b.name), el('span', { class: 'messer' }, balken, el('em')), zahl), balken, zahl }; });
     const summe = el('b', { class: 'grosse-zahl' }, '…'), balken = el('i'), stand = el('p', { class: 'auszaehlung', role: 'status' }, 'Die Wahllokale haben geschlossen.'), schluss = el('div', { class: 'schluss' }), links = el('div', {}, bild), spalten = el('div', { class: 'wahlspalten' }), fuss = el('div', { class: 'reihe fuss' });
     const sofort = el('button', { class: 'verweis', onclick: () => { while (fertig.size < folge.length) zaehle(); } }, 'Gleich das Ergebnis zeigen');
-    const zeige = (anteil: number) => { summe.textContent = `${komma(anteil)} %`; balken.style.width = `${anteil}%`; balken.className = anteil >= 50 ? 'b-ja' : 'b-nein'; };
+    const zeige = (anteil: number) => { summe.textContent = prozent(anteil); balken.style.width = `${anteil}%`; balken.className = anteil >= 50 ? 'b-ja' : 'b-nein'; };
     const zaehle = () => {
       const i = folge[fertig.size];
       if (i === undefined) return;
       fertig.add(i);
       const { zeile, balken: b, zahl } = reihen[i], n = w.bezirke[i];
       zeile.className = '';
-      b.style.width = `${n}%`; b.className = ['b-nein', 'b-achtung', 'b-ja'][laune(n)]; zahl.textContent = `${komma(n)} %`;
+      b.style.width = `${n}%`; b.className = ['b-nein', 'b-achtung', 'b-ja'][laune(n)]; zahl.textContent = prozent(n);
       const da = [...fertig], leute = da.reduce((s, x) => s + bezirke[x].einwohner, 0);
       zeige(fertig.size === folge.length ? w.anteil : da.reduce((s, x) => s + bezirke[x].einwohner * w.bezirke[x], 0) / leute);
       stand.textContent = `${fertig.size} von ${folge.length} Bezirken ausgezählt`;
@@ -119,7 +121,7 @@ export class Ende {
     if (!w) return [];
     const zeile = (z: Warumzeile) => el('li', { class: z.art && z.art !== 'grund' ? 'neben' : '' }, el('span', {}, z.text), el('b', { class: z.zahl < 0 ? 'nein' : 'ja' }, z.anzeige)), punkte = (n: number) => `${n < 0 ? '−' : '+'}${komma(Math.abs(n))}`;
     return [
-      el('div', {}, el('h2', {}, 'So kam das Ergebnis zustande'), el('ul', { class: 'rechnung' }, ...w.zeilen.map(zeile), el('li', { class: 'summe' }, el('span', {}, 'Zusammen'), el('b', {}, `${komma(w.anteil)} %`)))),
+      el('div', {}, el('h2', {}, 'So kam das Ergebnis zustande'), el('ul', { class: 'rechnung' }, ...w.zeilen.map(zeile), el('li', { class: 'summe' }, el('span', {}, 'Zusammen'), el('b', {}, prozent(w.anteil))))),
       w.kurve.length > 2 ? el('div', { class: 'verlauf' }, el('h2', {}, 'Deine Zustimmung bis zur Wahl'), kurve(w), w.wendepunkte.length ? el('ol', {}, ...w.wendepunkte.map(x => el('li', {}, el('span', {}, el('time', {}, x.datum), ` ${x.text}`), el('b', { class: x.um < 0 ? 'nein' : 'ja' }, punkte(x.um))))) : null) : null,
     ];
   }
@@ -160,7 +162,7 @@ export class Ende {
 function kurve({ kurve: k, noetig, wendepunkte }: Wahlabend): Node {
   const B = 460, H = 84, werte = k.map(x => x.wert), hoch = Math.max(...werte, noetig + 4), tief = Math.min(...werte, noetig - 4), von = k[0].monat, bis = k.at(-1)!.monat;
   const x = (m: number) => 4 + (m - von) / Math.max(1, bis - von) * (B - 8), y = (n: number) => 6 + (hoch - n) / (hoch - tief) * (H - 12), s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  for (const [n, w] of [['viewBox', `0 0 ${B} ${H}`], ['class', 'wahlkurve'], ['role', 'img'], ['aria-label', `Zustimmung von ${datum(von)} bis ${datum(bis)}, zuletzt ${komma(werte.at(-1)!)} %`]]) s.setAttribute(n, w);
+  for (const [n, w] of [['viewBox', `0 0 ${B} ${H}`], ['class', 'wahlkurve'], ['role', 'img'], ['aria-label', `Zustimmung von ${datum(von)} bis ${datum(bis)}, zuletzt ${prozent(werte.at(-1)!)}`]]) s.setAttribute(n, w);
   s.innerHTML = `<path class="haelfte" d="M4 ${y(noetig).toFixed(1)}H${B - 4}"/><polyline points="${k.map(p => `${x(p.monat).toFixed(1)},${y(p.wert).toFixed(1)}`).join(' ')}"/>${wendepunkte.map(w => `<circle class="${w.um < 0 ? 'nein' : 'ja'}" cx="${x(w.monat).toFixed(1)}" cy="${y(w.wert).toFixed(1)}" r="4.5"/>`).join('')}`;
   return s;
 }

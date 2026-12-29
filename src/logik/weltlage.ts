@@ -11,7 +11,7 @@ import { wuerfel } from './zufall';
 export interface Konjunktur { laune: Weltlaune; /** Monate in Folge */ seit: number }
 
 function laune(p: Partie, m: number): Weltlaune {
-  const K = KONJUNKTUR, umlauf = K.von + Math.floor(wuerfel(p.startwert, 5) * (K.bis - K.von + 1)), lage = (m / umlauf + wuerfel(p.startwert, 6)) % 1;
+  const K = KONJUNKTUR, umlauf = K.von + Math.floor(wuerfel(p.startwert, 5) * (K.bis - K.von + 1)), lage = ((m / umlauf + wuerfel(p.startwert, 6)) % 1 + 1) % 1;
   // Hin und zurück zwischen 0 und 1, an den Enden sanft
   const weg = 1 - Math.abs(2 * lage - 1), stand = weg * weg * (3 - 2 * weg);
   return stand >= K.hoch ? 'hochbetrieb' : stand <= K.tief ? 'flaute' : lage < 0.5 ? 'aufschwung' : 'abschwung';
@@ -25,9 +25,12 @@ export function konjunktur(p: Partie, m = monat(p)): Konjunktur {
   return { laune: jetzt, seit };
 }
 
-/** Seit so vielen Monaten hält eine Ursache an, 0 = gar nicht. Ein trockener Sommer zählt ab April. */
+/** Seit so vielen Monaten bleibt der Regen aus, 0 = genug Regen. Ein trockener Sommer zählt von April bis September. */
+export const duerre = (p: Partie, m = monat(p)): number => m % 12 >= 3 && m % 12 <= 8 && jahreswetter(p, Math.floor(m / 12)).sommer === 'trocken' ? m % 12 - 2 : 0;
+
+/** Seit so vielen Monaten hält eine Ursache an, 0 = gar nicht */
 function dauer(p: Partie, ursache: Weltursache, m: number): number {
-  if (ursache === 'duerre') return m % 12 >= 3 && m % 12 <= 8 && jahreswetter(p, Math.floor(m / 12)).sommer === 'trocken' ? m % 12 - 2 : 0;
+  if (ursache === 'duerre') return duerre(p, m);
   const k = konjunktur(p, m);
   return k.laune === ursache ? k.seit : 0;
 }

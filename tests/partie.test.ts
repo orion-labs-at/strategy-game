@@ -52,8 +52,9 @@ describe('Trennung von Logik und Darstellung', () => {
 });
 
 describe('Durchlauf mit Testspieler', () => {
-  it('erreicht auf 20 Karten die ganze Warenkette bis zu den Gütern', () => {
-    for (let s = 1; s <= 20; s++) {
+  // 20 Karten, in vier Teilen, damit keiner auf einem ausgelasteten Rechner an die Zeitgrenze stößt
+  it.each([1, 6, 11, 16])('erreicht auf 20 Karten die ganze Warenkette bis zu den Gütern, fünf ab Karte %i', von => {
+    for (let s = von; s < von + 5; s++) {
       const { p, gueterAb } = testspieler(s * 101, 90);
       expect(gueterAb, `Startwert ${s * 101}`).toBeGreaterThan(0);
       expect(p.staaten[0].hunger, `Hunger bei ${s * 101}`).toBeLessThan(0.3);

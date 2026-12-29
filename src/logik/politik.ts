@@ -12,7 +12,7 @@ import { lagewerte } from './lagewerte';
 import { melde } from './meldungen';
 import { drucke, druckeGesetz, presseMonat } from './presse';
 import { fuehle, stoss, ursachen } from './stimmung';
-import { pruefeUmsturz, wahlMonat } from './wahl';
+import { pruefeUmsturz, wahlMonat, type Urnen } from './wahl';
 import type { Bezirk, Ergebnis, Grund, Partie, Politik, Staat } from './typen';
 import { monatsfaktor } from './zeit';
 
@@ -284,12 +284,20 @@ function pruefeZusagen(p: Partie, s: Staat): void {
   }
 }
 
-/** Wer im Bezirk kurz vor einem Streik steht: welche Gruppe, was sich je Monat anstaut und wie viele Monate es noch dauert. null, solange niemand unter der Grenze liegt */
-export function streikgefahr(p: Partie, s: Staat, b: Bezirk): { gruppe: 'arbeiter' | 'bauern'; staut: number; in: number } | null {
-  const gruppe = (['arbeiter', 'bauern'] as const).find(g => b.stimmung[g] < STREIK.unter);
-  if (!gruppe || b.streik || monat(p) < b.streikAb) return null;
-  const staut = (b.stimmung[gruppe] < STREIK.tiefUnter ? STREIK.tief : 1) * (gruppe === 'arbeiter' ? 1 - wirkung(p, s, st => st.friede) : 1);
-  return { gruppe, staut, in: Math.max(1, Math.ceil((STREIK.geduld - (b.zorn ?? 0)) / staut - 1e-9)) };
+/** Wer streiken kann. Jede Gruppe staut ihren eigenen Ärger an. */
+const STREIKER = ['arbeiter', 'bauern'] as const;
+type Streiker = (typeof STREIKER)[number];
+const ZORNIG: Record<Streiker, string> = { arbeiter: 'Arbeitern', bauern: 'Bauern' };
+
+/** So viel Ärger staut sich bei dieser Gruppe gerade je Monat an, 0 = keiner */
+const staut = (p: Partie, s: Staat, b: Bezirk, g: Streiker): number =>
+  b.streik || monat(p) < b.streikAb || b.stimmung[g] >= STREIK.unter ? 0 : (b.stimmung[g] < STREIK.tiefUnter ? STREIK.tief : 1) * (g === 'arbeiter' ? 1 - wirkung(p, s, st => st.friede) : 1);
+
+/** Wer im Bezirk zuerst mit Streik droht und in wie vielen Monaten, wenn alles so bleibt. null, solange niemand unter der Grenze liegt */
+export function streikgefahr(p: Partie, s: Staat, b: Bezirk): { gruppe: Streiker; staut: number; in: number } | null {
+  const [zuerst] = STREIKER.map(gruppe => ({ gruppe, staut: staut(p, s, b, gruppe) })).filter(x => x.staut > 0)
+    .map(x => ({ ...x, in: Math.max(1, Math.ceil((STREIK.geduld - (b.zorn?.[x.gruppe] ?? 0)) / x.staut - 1e-9)) })).sort((x, y) => x.in - y.in);
+  return zuerst ?? null;
 }
 
 /** Kippt die Stimmung in einem Bezirk, staut sich Ärger an, bis ein Streik angekündigt wird. Wer sie rechtzeitig hebt, wendet ihn ab. */
@@ -298,15 +306,19 @@ function streikMonat(p: Partie, s: Staat): void {
   s.bezirke.forEach((b, i) => {
     const wo = imBezirk(b.name);
     if (!b.streik) {
-      const gefahr = streikgefahr(p, s, b), vorher = b.zorn ?? 0;
-      if (!gefahr) { if (vorher) b.zorn = Math.max(0, vorher - 1); return; }
-      const { gruppe } = gefahr;
-      b.zorn = vorher + gefahr.staut;
-      if (b.zorn < STREIK.geduld - 1e-9) {
-        if (!vorher) melde(p, s.nr, `Es gärt unter den ${gruppe === 'arbeiter' ? 'Arbeitern' : 'Bauern'} ${wo}. Bleibt die Stimmung so schlecht, drohen sie bald mit Streik.`, 'warnung');
+      const alt = b.zorn ?? {}, neu: Partial<Record<Streiker, number>> = {};
+      for (const g of STREIKER) {
+        const mehr = staut(p, s, b, g), jetzt = Math.max(0, (alt[g] ?? 0) + (mehr || -1));
+        if (jetzt) neu[g] = jetzt;
+      }
+      b.zorn = neu;
+      const [gruppe] = STREIKER.filter(g => (neu[g] ?? 0) >= STREIK.geduld - 1e-9).sort((x, y) => neu[y]! - neu[x]!);
+      if (!gruppe) {
+        const frisch = STREIKER.filter(g => neu[g] && !alt[g]);
+        if (frisch.length) melde(p, s.nr, `Es gärt unter den ${frisch.map(g => ZORNIG[g]).join(' und ')} ${wo}. Bleibt die Stimmung so schlecht, drohen sie bald mit Streik.`, 'warnung');
         return;
       }
-      b.zorn = 0;
+      b.zorn = {};
       b.streik = { gruppe, ab: m + STREIK.vorlauf, bis: m + STREIK.vorlauf + STREIK.monate };
       melde(p, s.nr, `${gruppe === 'arbeiter' ? 'Die Arbeiter' : 'Die Bauern'} ${wo} drohen mit Streik ${in_(STREIK.vorlauf)}. Hebst du dort die Stimmung, fällt er aus.`, 'warnung');
       drucke(p, s, 'streikDroht', i);
@@ -329,8 +341,8 @@ function streikMonat(p: Partie, s: Staat): void {
   });
 }
 
-/** Politischer Teil des Monatswechsels, nach Verbrauch und Steuern */
-export function politikMonat(p: Partie, s: Staat, gueterAnteil: number): void {
+/** Politischer Teil des Monatswechsels, nach Verbrauch und Steuern. `urnen` ist am Wahltag schon vor der Abrechnung ausgezählt. */
+export function politikMonat(p: Partie, s: Staat, gueterAnteil: number, urnen: Urnen | null = null): void {
   const q = s.politik, m = monat(p);
   q.gueter = q.gueter * 0.6 + gueterAnteil * 0.4;
   q.glaubwuerdig = klemme(q.glaubwuerdig + 0.015, 0, 1);
@@ -341,5 +353,5 @@ export function politikMonat(p: Partie, s: Staat, gueterAnteil: number): void {
   streikMonat(p, s);
   if (pruefeUmsturz(p, s)) return;
   presseMonat(p, s, alle);
-  wahlMonat(p, s);
+  wahlMonat(p, s, urnen);
 }

@@ -39,9 +39,12 @@ export class Handelsblatt {
       ...(partner ? this.vertraege(h, partner) : []));
   }
 
-  /** Was auf dem Weltmarkt los ist, bevor sich ein Preis bewegt */
-  private weltwirtschaft({ konjunktur: k, weltlage: l }: ReturnType<Leitstand['spiel']['handel']>): HTMLElement {
-    return el('p', { class: 'weltwirtschaft' }, el('b', {}, `Weltwirtschaft: ${k.name}`), k.seit > 1 ? ` seit ${k.seit} Monaten. ` : ' seit diesem Monat. ', l?.text ?? k.vorbote ?? k.text);
+  /** Was auf dem Weltmarkt los ist: wie die Geschäfte laufen und, für sich, was gerade einen Preis bewegt oder bald bewegt */
+  private weltwirtschaft({ konjunktur: k, weltlage: l, anzeichen }: ReturnType<Leitstand['spiel']['handel']>): HTMLElement {
+    const zeile = (titel: string, text: string): HTMLElement => el('p', {}, el('b', {}, titel), ` ${text}`);
+    return el('div', { class: 'weltwirtschaft' },
+      zeile(`Weltwirtschaft: ${k.name}`, `${k.seit > 1 ? `seit ${k.seit} Monaten` : 'seit diesem Monat'}. ${k.text}`),
+      l ? zeile('Jetzt am Weltmarkt:', `${l.text} Noch etwa ${monate(l.in)}.`) : anzeichen ? zeile('Das kündigt sich an:', anzeichen) : null);
   }
 
   private vertraege(h: ReturnType<Leitstand['spiel']['handel']>, partner: () => void): HTMLElement[] {

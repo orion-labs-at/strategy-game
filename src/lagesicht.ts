@@ -4,7 +4,7 @@
  */
 import {
   besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, gebaeudeVon, haltungen, istErfuellt, lage, laufendeAusgaben, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
-  ganzeProzent, kommtAn, kraftwerke, landesgruende, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
+  ganzeProzent, kommtAn, kraftwerke, landesgruende, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
@@ -65,7 +65,7 @@ function stimmungszeilen(summe: number, r: { grundwert: number; gruende: { text:
     r.unterwegs > 0 ? zeile('Wirkt noch von früher nach', r.unterwegs, 'unterwegs') : zeile('Spricht sich erst noch herum', r.unterwegs, 'unterwegs', HILFT.geduld),
     ...(r.tag === undefined ? [] : [zeile(r.tag > 0 ? 'Deine Anhänger gingen eher wählen' : 'Viele deiner Anhänger blieben zu Hause', r.tag, 'tag')]), zeile('Grundvertrauen', r.grundwert, 'vertrauen'),
   ];
-  const rest = zehntel(summe) - [...oben, ...ende].reduce((n, x) => n + x.zahl, 0);
+  const rest = zehntelProzent(summe) - [...oben, ...ende].reduce((n, x) => n + x.zahl, 0);
   return [...oben, zeile('Alles Übrige zusammen', rest, 'rest'), ...ende].filter(x => x.zahl);
 }
 
@@ -166,7 +166,7 @@ function geldtext(p: Partie, s: Staat): Befund {
 function stimmungstext(p: Partie, s: Staat): Befund {
   const { zustimmung } = s.politik, stand = wahlstand(p, s), sturz = umsturzIn(p, s), wann = stand && (stand.in ? inMonaten(stand.in) : 'in diesem Monat');
   const zustand = zustimmung < AMPEL.stimmung.schlecht ? 'schlecht' : zustimmung < AMPEL.stimmung.achtung ? 'achtung' : 'gut';
-  const dahinter = sturz !== null ? ` ${gross(inMonaten(sturz))} droht der Umsturz.` : !stand ? '' : stand.fehlt ? ` Zur Wahl ${wann} ${stand.fehlt === 1 ? 'fehlt ein Punkt' : `fehlen ${stand.fehlt} Punkte`}.` : ` Die Wahl ist ${wann}.`;
+  const dahinter = sturz !== null ? ` ${gross(inMonaten(sturz))} droht der Umsturz.` : !stand ? '' : stand.fehlt ? ` Zur Wahl ${wann} ${stand.fehlt === 1 ? 'fehlt ein Punkt' : `fehlen ${stand.fehlt} Punkte`}${stand.warum ? `, denn ${stand.warum}` : ''}.` : ` Die Wahl ist ${wann}.${stand.warum ? ` Es reicht knapp, denn ${stand.warum}.` : ''}`;
   return { zustand, text: `${ganzeProzent(zustimmung)} von 100 sind für dich.${dahinter}` };
 }
 const versorgungstext = (p: Partie, s: Staat): Befund => { const { zustand, text } = vorratslage(p, s); return { zustand, text }; };
@@ -297,7 +297,7 @@ export interface Wahlabend {
 export function wahlabend(p: Partie): Wahlabend | null {
   const { letzteWahl: w, verlauf } = spieler(p).politik, erster = monat(p) - verlauf.length + 1;
   if (!w) return null;
-  const kurve = verlauf.map((wert, i) => ({ monat: erster + i, wert })).filter(x => x.monat <= w.monat && x.monat > w.monat - WAHL.alle), bei = (m: number): number => (kurve.find(x => x.monat === m) ?? kurve[m < w.monat ? 0 : kurve.length - 1]).wert;
+  const kurve = verlauf.map((wert, i) => ({ monat: erster + i, wert })).filter(x => x.monat <= w.monat && x.monat > w.monat - WAHL.alle).map(x => x.monat === w.monat ? { ...x, wert: w.anteil } : x), bei = (m: number): number => (kurve.find(x => x.monat === m) ?? kurve[m < w.monat ? 0 : kurve.length - 1]).wert;
   // Je Monat zählt nur das Wichtigste, das zur Richtung passt: Keine schlechte Nachricht erklärt, warum es bergauf ging. Der Wahltag selbst ist keine Wende, sondern das Ergebnis.
   const rang = { entscheidung: 2, wende: 1, schlagzeile: 0 }, je = new Map<number, (typeof p.chronik)[number]>();
   const um = (m: number): number => bei(m + 2) - bei(m - 1), passt = (x: (typeof p.chronik)[number]): boolean => x.ton === 'beides' || x.ton === (um(x.monat) > 0 ? 'gut' : 'schlecht');
