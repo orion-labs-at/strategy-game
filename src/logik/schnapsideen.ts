@@ -13,15 +13,15 @@ import { wuerfel } from './zufall';
 
 /* Schnapsideen erlässt nur der Spieler. Wer keine erlässt, spielt genau dieselbe Partie wie ohne sie. */
 
-/** Monate bis zum Nachspiel, wenn du die Idee jetzt erlässt */
-export function nachspielIn(p: Partie, was: Schnapsidee): number {
+/** Monate bis zum Nachspiel, wenn du die Idee in Monat m erlässt */
+export function nachspielIn(p: Partie, was: Schnapsidee, m = monat(p)): number {
   const { nach } = schnapswerte(was);
-  return 'im' in nach ? (nach.im - monat(p) % 12 + 12) % 12 || 12 : nach.monate;
+  return 'im' in nach ? (nach.im - m % 12 + 12) % 12 || 12 : nach.monate;
 }
 
-/** Alles, was die Idee heute bewirkt, mit ihrem Nachspiel. Wartet das auf einen bestimmten Monat, laufen auch Kosten und Haltungen bis dahin. */
-export function schnapsfolgen(p: Partie, was: Schnapsidee): Folgen {
-  const { folgen, nach, nachspiele } = schnapswerte(was), monate = nachspielIn(p, was);
+/** Alles, was die Idee ab Monat m bewirkt, mit ihrem Nachspiel. Wartet das auf einen bestimmten Monat, laufen auch Kosten und Haltungen bis dahin. */
+export function schnapsfolgen(p: Partie, was: Schnapsidee, m = monat(p)): Folgen {
+  const { folgen, nach, nachspiele } = schnapswerte(was), monate = nachspielIn(p, was, m);
   return { ...folgen, ...('im' in nach && folgen.laufend ? { laufend: { ...folgen.laufend, monate } } : {}), danach: { art: nachspiele[0], monate } };
 }
 

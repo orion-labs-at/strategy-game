@@ -35,15 +35,15 @@ export class Schnapsideen implements Seite {
       h('header', {}, h('div', {}, h('p', { class: 'bu-still' }, `Kabinett, nach Feierabend. ${gruppe}.`), h('h2', {}, k.titel), h('p', { class: 'bu-getippt' }, k.text)), schnapsbild(k.nr)),
       h('blockquote', {}, h('p', {}, zitat(k.rat)), h('footer', {}, `${BERATERIN.name}, Staatssekretärin`)),
       k.war && h('p', { class: 'bu-war', 'data-merk': 'war' }, k.war),
-      k.stand === 'offen' && folgenblock(k.folgen, b.politik.gruppen.map(x => x.name)),
+      !k.war || da && !da.wartet ? folgenblock(k.folgen, b.politik.gruppen.map(x => x.name)) : null,
       k.stand === 'vorbei' || da?.wartet ? null : h('div', { class: 'bu-nachspiel', 'data-merk': 'nachspiel' },
         h('b', {}, `Nachspiel ${da ? `etwa ${inMonaten(Math.max(1, da.nachspielIn))}` : inMonaten(k.nachspielIn)}`),
         h('p', {}, k.bedingung ? k.bedingung.text : 'Dann entscheidest du noch einmal.', k.bedingung?.heute && h('strong', {}, ` ${k.bedingung.heute}`))),
       k.stand === 'offen' && h('div', { class: 'bu-knoepfe', 'data-merk': 'knoepfe' },
-        h('button', { class: 'bu-taste haupt', 'data-merk': 'erlass', disabled: !!k.grund, onclick: () => { this.gewaehlt = k.nr; b.tue({ art: 'schnapsidee', was: k.nr }, `Erlassen: ${k.titel}. Morgen steht es in der Zeitung.`); } }, 'Erlassen'),
+        h('button', { class: 'bu-taste haupt', 'data-merk': 'erlass', disabled: !!k.grund, onclick: () => { this.gewaehlt = k.nr; b.tue({ art: 'schnapsidee', was: k.nr }, `Erlassen: ${k.titel}. Die Zeitungen schreiben schon darüber.`); } }, 'Erlassen'),
         h('p', { class: k.grund ? 'achtung' : '' }, k.grund ?? 'Gilt sofort. Jede Schnapsidee geht nur einmal.')),
       da?.wartet && h('div', { class: 'bu-knoepfe', 'data-merk': 'knoepfe' },
         h('button', { class: 'bu-taste haupt', 'data-merk': 'akte', onclick: () => b.leitstand.zeigeEntscheidung(akte) }, 'Akte aufschlagen'), h('p', {}, 'Das Nachspiel wartet auf deine Antwort.')),
-      k.stand !== 'offen' && h('i', { class: 'bu-abdruck', 'aria-hidden': 'true' }, STEMPEL[k.stand]));
+      k.stand !== 'offen' && h('i', { class: `bu-abdruck ${k.stand}`, 'aria-hidden': 'true' }, STEMPEL[k.stand]));
   }
 }

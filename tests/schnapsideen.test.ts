@@ -74,8 +74,9 @@ describe('Schnapsideen erlassen', () => {
     // Zeitung und Chronik wissen davon, die Karte zeigt jetzt, dass sie läuft.
     expect(JSON.stringify(s.politik)).toContain(schnapswerte(was).schlagzeile);
     expect(p.chronik.at(-1)!.text).toContain(schnapswerte(was).titel);
-    // Bei diesen beiden heben sich Freude und Ärger im ganzen Land fast auf, dann steht dort nichts.
-    if (was !== 'gartenzwerge' && was !== 'wetter') expect(warum(p, 'stimmung').zeilen.some(z => z.text.includes(schnapswerte(was).titel))).toBe(true);
+    // Die Stimmungsliste nennt sie bei der Gruppe, die sie am meisten bewegt.
+    const staerkste = [...GRUPPENLISTE].sort((a, b) => Math.abs(f.stimmung?.[b] ?? 0) - Math.abs(f.stimmung?.[a] ?? 0))[0];
+    expect(s.politik.gruende[staerkste].map(([t]) => t)).toContain(aktengrund(schnapswerte(was).titel));
     expect(schnapsansicht(p)!.laeuft).toMatchObject({ nr: was, wartet: false });
   });
 
@@ -115,6 +116,14 @@ describe('Schnapsideen erlassen', () => {
     // Von Idee zu Idee vergeht im Schnitt etwa ein halbes Jahr.
     const abstand = SCHNAPSLISTE.map(x => { stelle(p, 3); return nachspielIn(p, x) + 1 + R.ruhe; });
     expect(abstand.reduce((a, b) => a + b, 0) / abstand.length).toBeGreaterThan(5.9);
+  });
+
+  it('bleiben Spaß: Keine Idee und keine Antwort bringt billig viel Zustimmung', () => {
+    const GEWICHT = { arbeiter: 0.5, bauern: 0.27, unternehmer: 0.23 }, punkte = (x?: Partial<Record<(typeof GRUPPENLISTE)[number], number>>): number => GRUPPENLISTE.reduce((n, g) => n + GEWICHT[g] * (x?.[g] ?? 0), 0);
+    for (const x of SCHNAPSLISTE) {
+      expect(punkte(schnapswerte(x).folgen.stimmung), x).toBeLessThan(1.6);
+      for (const n of schnapswerte(x).nachspiele) for (const { name, folgen: f } of ereigniswerte(n).wahlen) expect(punkte(f.stimmung) + punkte(f.hier) / 6 + (f.geld ?? 0) / 50, name).toBeLessThan(1.9);
+    }
   });
 
   it('gibt es im Testlauf Europa nicht', () => {
@@ -198,6 +207,11 @@ describe('Nachspiele', () => {
 });
 
 describe('Schnapsideen auf der Karte und in den Büchern', () => {
+  it('„Warum“ nennt die Idee, wenn sie das ganze Land bewegt', () => {
+    erlasse(p, 'launesteuer');
+    expect(warum(p, 'stimmung').zeilen.find(z => z.text.includes(SCHNAPSIDEEN.launesteuer.titel))).toMatchObject({ gut: false });
+  });
+
   it('Der große Zwerg steht vom Nachspiel an in einer Stadt, bis er abgetragen wird', () => {
     reich(s);
     erlasse(p, 'gartenzwerge');

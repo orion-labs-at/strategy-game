@@ -483,11 +483,11 @@ export function schnapsansicht(p: Partie): Schnapsansicht | null {
   const s = p.staaten[SPIELER], m = monat(p), letzte = s.schnaps?.at(-1), offen = letzte && letzte.ende === undefined ? letzte : null, termin = schnapstermin(p, s), ruhe = letzte?.ende === undefined ? 0 : letzte.ende + SCHNAPSREGEL.ruhe - m;
   const laeuft = offen && { nr: offen.was, titel: schnapswerte(offen.was).titel, seit: datum(offen.seit), nachspielIn: Math.max(0, termin! - m), wartet: offen.da !== undefined };
   const karte = (nr: Schnapsidee): Schnapskarte => {
-    const { titel, text, rat, bedingung } = schnapswerte(nr), x = s.schnaps?.find(l => l.was === nr), { danach: _, ...folgen } = schnapsfolgen(p, nr);
+    const { titel, text, rat, bedingung } = schnapswerte(nr), x = s.schnaps?.find(l => l.was === nr), { danach: _, ...folgen } = schnapsfolgen(p, nr, x?.seit);
     return {
       nr, titel, text, rat, folgen: ereignisfolgen(p, s, folgen, -1), nachspielIn: nachspielIn(p, nr), stand: !x ? 'offen' : x.ende === undefined ? 'laeuft' : 'vorbei', grund: schnapsProblem(p, s, nr),
       bedingung: bedingung ? { text: bedingung, heute: nr === 'mond' ? s.politik.gesetze.schule ? 'Zurzeit gilt es.' : 'Zurzeit gilt es nicht.' : null } : null,
-      war: !x ? null : x.ende === undefined ? `Erlassen im ${datum(x.seit)}.` : `Erlassen im ${datum(x.seit)}. ${satz(ereigniswerte(x.nach!).titel)} Deine Antwort: ${zitat(ereigniswerte(x.nach!).wahlen[x.wahl!].name)}.`,
+      war: !x ? null : x.ende === undefined ? `Erlassen im ${datum(x.seit)}.` : `Erlassen im ${datum(x.seit)}. ${satz(ereigniswerte(x.nach!).titel)} Deine Antwort: ${zitat(ereigniswerte(x.nach!).wahlen[x.wahl!].name)}. Darauf die Zeitung: ${zitat(ereigniswerte(x.nach!).wahlen[x.wahl!].schlagzeile!)}`,
     };
   };
   return {
