@@ -10,6 +10,8 @@ import { richteEingabeEin } from './eingabe';
 import { Kopfleiste } from './kopfleiste';
 import { Menue } from './menue';
 import { lade, speichere, type Platz } from './speicher';
+import { Ende } from './ende';
+import { Staatsbuero } from './staatsbuero';
 import { Wegweiser } from './wegweiser';
 import { Zeigertext } from './zeigertext';
 
@@ -31,6 +33,7 @@ export class Leitstand {
   /** Gedrückte Richtungstasten */
   readonly richtung = { x: 0, y: 0 };
   readonly menue: Menue;
+  readonly staat: Staatsbuero;
 
   private letzteZeit = 0;
   private naechsteAnzeige = 0;
@@ -54,8 +57,9 @@ export class Leitstand {
     wurzel.append(flach);
     this.lagekarte = new Lagekarte(flach, this.buehne.kamera);
     this.menue = new Menue(this);
+    this.staat = new Staatsbuero(this);
     this.zeigertext = new Zeigertext(this);
-    this.anzeigen = [new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), new Wegweiser(this)];
+    this.anzeigen = [this.staat, new Ende(this), new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), new Wegweiser(this)];
   }
 
   get kamera() { return this.buehne.kamera; }
@@ -145,11 +149,17 @@ export class Leitstand {
   schalteKarte(gross = !this.lagekarte.gross): void {
     this.lagekarte.gross = gross;
     document.body.classList.toggle('karte-gross', gross);
-    if (gross) this.waehleBau(null);
+    if (gross) { this.waehleBau(null); this.staat.schalte(false); }
+  }
+
+  schalteStaat(offen = !this.staat.offen): void {
+    if (offen) { this.schalteKarte(false); this.waehleBau(null); }
+    this.staat.schalte(offen);
+    this.zeigeAn();
   }
 
   waehleBau(typ: GebaeudeTyp | null): void {
-    if (typ) this.schalteKarte(false);
+    if (typ) { this.schalteKarte(false); this.staat.schalte(false); }
     this.bauTyp = this.bauTyp === typ ? null : typ;
     this.auswahl = 0;
     this.probeFuer = '';

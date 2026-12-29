@@ -105,7 +105,7 @@ export class Buehne {
     this.natur.zeit(a.uhr, herbst, winter);
     this.sonne.color.set('#fff0d2').lerp(new Color('#dfe9f5'), winter * 0.6).lerp(new Color('#ffdcae'), herbst * 0.5);
     this.bauten.gleicheAb(lage.gebaeude, karte, a.spielsekunden, a.uhr);
-    this.leben.zeichne(lage.traeger, this.bauten.schlote(lage.gebaeude), a.spielsekunden, winter);
+    this.leben.zeichne(lage.traeger, this.bauten.schlote(lage.gebaeude), a.spielsekunden, winter, this.demo(lage), a.uhr);
 
     const n = karte.breite, geht = !a.probe?.grund;
     this.bauten.zeigeVorschau(a.bauTyp && a.schwebt >= 0 ? a.bauTyp : null, a.schwebt % n, Math.floor(a.schwebt / n), a.probe?.pfad ?? null, geht, n);
@@ -113,6 +113,12 @@ export class Buehne {
     this.beleuchte();
     this.maler.render(this.szene, this.kamera.auge);
     this.schilder.zeichne(lage, g => this.relief.hoehe(g.x, g.y), a.auswahl, a.sekunden);
+  }
+
+  /** Je tiefer die Zustimmung, desto mehr Leute stehen vor dem Regierungssitz. */
+  private demo(lage: Uebersicht): { x: number; y: number; zahl: number } {
+    const sitz = lage.gebaeude.find(g => g.typ === 'sitz');
+    return sitz ? { x: sitz.x, y: sitz.y, zahl: Math.round(Math.max(0, Math.min(26, (44 - lage.staat.zustimmung) * 1.3 + (lage.staat.unruhe ? 6 : 0)))) } : { x: 0, y: 0, zahl: 0 };
   }
 
   private marken(a: Auftrag): Marke[] {

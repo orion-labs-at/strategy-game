@@ -1,4 +1,5 @@
 import type { GebaeudeTyp } from '../werte/gebaeude';
+import type { Blatt, Gesetz, Gruppe, Partei, Versprechen } from '../werte/politik';
 import type { Mengen, Ware } from '../werte/waren';
 
 /**
@@ -29,6 +30,16 @@ export interface Partie {
   gebaeude: Record<number, Gebaeude>;
   traeger: Record<number, Traeger>;
   meldungen: Meldung[];
+  /** Gesetzt, sobald der Spieler sein Amt verloren hat. Dann steht die Zeit still. */
+  ende: Ende | null;
+  /** Freies Spiel: Wahlen und Umsturz beenden die Partie nicht mehr. */
+  frei: boolean;
+}
+
+export interface Ende {
+  art: 'abgewaehlt' | 'gestuerzt';
+  monat: number;
+  text: string;
 }
 
 export interface Staat {
@@ -43,6 +54,57 @@ export interface Staat {
   buch: Buch;
   /** Abgeschlossener letzter Monat, für die Anzeige */
   vormonat: Buch;
+  politik: Politik;
+}
+
+/** [Ursache, Wirkung auf den Zielwert] */
+export type Grund = [string, number];
+
+export interface Politik {
+  stimmung: Record<Gruppe, number>;
+  gruende: Record<Gruppe, Grund[]>;
+  /** Gewichteter Schnitt der vier Gruppen, 0 bis 100 */
+  zustimmung: number;
+  /** Zustimmung der letzten Monate, neueste zuletzt */
+  verlauf: number[];
+  /** Versorgung mit Gütern, 0 bis 1 */
+  gueter: number;
+  gesetze: Record<Gesetz, number>;
+  /** Geltende Stufe davor und Monat der Änderung, damit die Wirkung langsam anläuft */
+  wechsel: Partial<Record<Gesetz, { von: number; seit: number }>>;
+  /** Monat, bis zu dem ein Gesetz nicht erneut verhandelt wird */
+  gesperrt: Partial<Record<Gesetz, number>>;
+  sitze: Record<Partei, number>;
+  antrag: Antrag | null;
+  zusagen: { partei: Partei; gesetz: Gesetz; stufe: number; bis: number }[];
+  /** Monat, bis zu dem eine Partei wegen gebrochener Zusagen grollt */
+  groll: Partial<Record<Partei, number>>;
+  redeAb: number;
+  versprechen: { was: Versprechen; bis: number } | null;
+  /** 0 bis 1. Wer Versprechen bricht, dem glaubt man weniger. */
+  glaubwuerdig: number;
+  streik: number;
+  /** Monat der nächsten Wahl */
+  wahl: number;
+  /** Monate in Folge am Rand des Umsturzes */
+  gefahr: number;
+  zeitung: Ausgabe[];
+}
+
+export interface Antrag {
+  gesetz: Gesetz;
+  stufe: number;
+  /** Monat der Abstimmung */
+  am: number;
+  rede: boolean;
+  zusagen: Partei[];
+}
+
+export interface Ausgabe {
+  nr: number;
+  monat: number;
+  anlass: string;
+  texte: { blatt: Blatt; text: string }[];
 }
 
 export interface Buch {
@@ -121,6 +183,12 @@ export interface Meldung {
 /** Alles, was ein Staat tun kann. Spieler und Bots nutzen genau diese Aktionen. */
 export type Aktion =
   | { art: 'bauen'; typ: GebaeudeTyp; feld: number }
-  | { art: 'abreissen'; gebaeude: number };
+  | { art: 'abreissen'; gebaeude: number }
+  | { art: 'antrag'; gesetz: Gesetz; stufe: number }
+  | { art: 'zurueckziehen' }
+  /** Verspricht einer Partei für ihr Ja ein Gesetz, das sie will */
+  | { art: 'zusage'; partei: Partei }
+  | { art: 'rede' }
+  | { art: 'versprechen'; was: Versprechen };
 
 export type Ergebnis = { ok: true } | { ok: false; grund: string };

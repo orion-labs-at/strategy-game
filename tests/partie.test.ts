@@ -12,6 +12,7 @@ describe('Wiederholbarkeit', () => {
   it('gleicher Startwert und gleiche Aktionen ergeben die gleiche Partie', () => {
     const { p, protokoll } = testspieler(11, 40);
     const q = neuePartie(11);
+    q.frei = true;
     while (q.takt < p.takt) {
       for (const [takt, aktion] of protokoll) if (takt === q.takt) expect(fuehreAus(q, 0, aktion).ok).toBe(true);
       schritt(q);

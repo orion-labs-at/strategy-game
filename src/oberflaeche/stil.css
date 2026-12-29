@@ -115,6 +115,61 @@ body.karte-gross .kopf { z-index: 2; }
 .wegweiser strong { display: block; font-size: 15px; line-height: 1.3; }
 .wegweiser p { color: var(--leise); font-size: 13px; margin: 3px 0 8px; }
 
+/* ---------- Staatsbüro ---------- */
+.ja { color: var(--gruen); } .nein { color: var(--rot); } .achtung { color: var(--gelb); } .leise { color: var(--leise); }
+.kopf .taste { flex: none; }
+.kopf > .staatsknopf { display: grid; flex: none; white-space: nowrap; grid-template: 'name zahl' auto 'name2 zahl' auto / auto auto; align-content: center; align-self: stretch; column-gap: 9px; margin: 2px 0; text-align: left; line-height: 1.15; }
+.staatsknopf span { font-size: 12px; font-weight: 400; color: var(--leise); }
+.staatsknopf b { grid-area: zahl; align-self: center; font-size: 19px; font-variant-numeric: tabular-nums; min-width: 66px; }
+.staatsknopf small { grid-area: name2; font-size: 11px; }
+.staatsknopf[data-art='gut'] b { color: var(--gruen); } .staatsknopf[data-art='achtung'] b { color: var(--gelb); } .staatsknopf[data-art='schlecht'] :is(b, small) { color: var(--rot); }
+.staatsknopf[aria-expanded='true'] { border-color: var(--gelb); }
+.staatsbuero { position: absolute; left: 50%; top: 70px; bottom: 12px; transform: translateX(-50%); width: min(1080px, calc(100vw - 24px)); display: flex; flex-direction: column; background: var(--pult); border: 3px solid var(--pult-kante); border-radius: 10px; z-index: 3; box-shadow: 0 12px 40px rgba(8, 16, 16, 0.5); }
+.reiter { display: flex; gap: 2px; padding: 6px 12px 0; border-bottom: 1px solid var(--linie); }
+.reiter [role='tab'] { padding: 9px 20px 10px; background: none; border: 0; border-bottom: 3px solid transparent; font-size: 17px; font-weight: 600; color: var(--leise); }
+.reiter [role='tab']:hover { color: var(--text); }
+.reiter [aria-selected='true'] { color: var(--text); border-color: var(--gelb); }
+.blatt { flex: 1; overflow-y: auto; padding: 16px 20px 20px; }
+.blatt h3 { font-size: 16px; margin: 4px 0 6px; } .blatt p { font-size: 13px; }
+.zwei { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; }
+.zwei.parlament { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.gesamt { display: flex; align-items: center; gap: 16px; padding-bottom: 12px; }
+.gesamt > b { font-size: 42px; line-height: 1; font-variant-numeric: tabular-nums; } .gesamt strong { font-size: 16px; } .gesamt p { color: var(--leise); }
+.verlauf { margin-left: auto; }
+.gruppe { padding: 9px 0 11px; border-top: 1px solid var(--linie); }
+.gruppe header { display: flex; align-items: baseline; gap: 10px; } .gruppe header span { color: var(--leise); font-size: 12px; } .gruppe header b { margin-left: auto; font-size: 18px; font-variant-numeric: tabular-nums; } .gruppe header strong { font-size: 15px; }
+.gruppe p { color: var(--leise); }
+.messer { position: relative; height: 9px; margin: 5px 0 6px; background: var(--pult-kante); border-radius: 5px; } .messer i { display: block; height: 100%; border-radius: 5px; } .messer em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); }
+.b-ja { background: #7fae5e; } .b-achtung { background: var(--gelb); } .b-nein { background: #d5593f; }
+.gruende { display: flex; flex-wrap: wrap; gap: 2px 13px; list-style: none; font-size: 12.5px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.liste { display: grid; gap: 6px; margin: 8px 0 12px; }
+.wahl { display: grid; gap: 1px; padding: 8px 12px 9px; text-align: left; background: var(--pult-hell); border: 1px solid var(--pult-kante); border-radius: 6px; }
+.wahl:hover:not(:disabled) { background: #35504c; } .wahl:disabled { opacity: 0.55; } .wahl span { color: var(--leise); font-size: 13px; }
+.laufend, .vorlage { margin: 8px 0 14px; padding: 11px 14px; background: var(--pult-hell); border-radius: 7px; } .vorlage > strong, .laufend strong { font-size: 15px; }
+.vorlage .taste { margin: 8px 0 6px; } .vorlage .liste { margin-bottom: 0; } .vorlage .wahl { background: var(--pult); }
+.folgen { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin-top: 7px; } .folgen li { padding: 2px 8px; background: var(--pult); border-radius: 4px; font-size: 13px; }
+.halbrund svg { display: block; width: 100%; max-height: 210px; }
+.stimmen { text-align: center; min-height: 32px; } .blatt .stimmen { font-size: 15px; } .stimmen b { font-size: 24px; }
+.parteien { list-style: none; } .parteien > li { display: grid; grid-template-columns: 14px 1fr auto 74px; align-items: center; gap: 0 9px; padding: 6px 0; border-top: 1px solid var(--linie); }
+.parteien > li > :is(ul, p) { grid-column: 2 / -1; } .parteien > li > b { text-align: right; } .parteien .sitze { color: var(--leise); font-size: 13px; }
+.punkt { width: 12px; height: 12px; border-radius: 50%; background: var(--farbe); }
+.gesetze article { padding: 8px 0 10px; border-bottom: 1px solid var(--linie); } .gesetze header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .gesetze header strong { font-size: 15px; } .gesetze header span { color: var(--leise); font-size: 13px; }
+.stufen { display: flex; gap: 5px; margin-top: 5px; }
+.stufe { flex: 1; min-height: 38px; padding: 4px 8px; background: var(--pult-hell); border: 1px solid var(--pult-kante); border-radius: 5px; font-size: 13px; line-height: 1.2; } .stufe small { display: block; font-size: 11px; color: var(--gelb); }
+.stufe:hover:not(:disabled) { background: #35504c; } .stufe:disabled:not(.gilt, .entwurf) { opacity: 0.45; } .stufe.gilt { background: #3f4a2c; border-color: #6c7a45; } .stufe.entwurf { outline: 2px solid var(--gelb); }
+.leer { padding: 60px 20px; text-align: center; color: var(--leise); } .blatt .leer { font-size: 16px; }
+.titelseiten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 8px 0 22px; }
+.zeitung { padding: 12px 16px 20px; background: var(--papier); color: var(--tinte); box-shadow: 0 3px 10px rgba(6, 14, 14, 0.45); }
+.zeitung header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 5px; border-bottom: 3px double currentColor; font-size: 12px; } .zeitung header strong { font: 700 17px Georgia, 'Times New Roman', serif; }
+.zeitung h3 { margin-top: 12px; font: 700 23px/1.15 Georgia, 'Times New Roman', serif; }
+.zeitung.erste { grid-column: 1 / -1; } .zeitung.erste h3 { font-size: 31px; }
+.zeitung.rufer { background: #f4d9c9; } .zeitung.rufer h3 { font: 900 27px/1.05 Impact, 'Arial Narrow', Arial, sans-serif; color: #a3231a; } .zeitung.boerse { background: #f3dccb; } .zeitung.flugblatt { background: #d9d4c4; transform: rotate(-1deg); } .zeitung.flugblatt h3 { font: 700 21px/1.25 var(--fernschreiber); }
+.archiv { list-style: none; } .archiv li { display: grid; grid-template-columns: 120px 220px 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--linie); font-size: 13px; } .archiv time, .archiv span { color: var(--leise); }
+body.staat-offen.pausiert::after { display: none; }
+body.staat-offen :is(.depeschen, .wegweiser, .lagekarte, .bau, .auskunft) { visibility: hidden; }
+.ende { width: min(640px, calc(100vw - 32px)); } .ende .reihe { margin-top: 20px; flex-wrap: wrap; }
+.bilanz > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 6px 0; border-top: 1px solid var(--linie); } .bilanz dt { color: var(--leise); }
+
 /* ---------- Text am Mauszeiger ---------- */
 .zeigertext {
   position: fixed; left: 0; top: 0; z-index: 5; max-width: 300px; display: grid; gap: 1px; padding: 6px 10px; pointer-events: none !important;
@@ -193,6 +248,8 @@ body.karte-gross .kopf { z-index: 2; }
   .karte strong { font-size: 12px; }
   .kosten { gap: 3px; font-size: 11px; }
 }
+@media (max-width: 1460px) { .wert { min-width: 58px; padding: 0 5px; column-gap: 5px; } .wert .warenbild { zoom: 0.85; } .volk .wert { flex: none; min-width: 62px; } .kopf > .staatsknopf { padding: 0 8px; } .kopf { gap: 6px 8px; } .staat { min-width: 118px; } }
+@media (max-width: 1330px) { .kopf { flex-wrap: wrap; } .waren { flex-basis: 480px; } .depeschen, .auskunft { top: 124px; } .staatsbuero { top: 118px; } .auskunft { max-height: calc(100vh - 440px); } body.pausiert::after { top: 126px; } }
 @media (max-width: 1080px) {
   .kopf { flex-wrap: wrap; }
   .waren { flex-basis: 420px; }

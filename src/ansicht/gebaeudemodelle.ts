@@ -247,6 +247,11 @@ export function rumpf(farbe: string): Modell {
   return m;
 }
 
+/** Protestschild auf einem Stab, Hand bei 0 */
+export function protestschild(): Modell {
+  return new Modell().quader(0, 0, 0, 0.012, 0.34, 0.012, '#8a6540').quader(0, 0.24, 0.008, 0.2, 0.12, 0.01, '#f4ecd8').quader(0, 0.315, 0.014, 0.14, 0.014, 0.004, '#a3231a').quader(0, 0.28, 0.014, 0.15, 0.014, 0.004, '#a3231a');
+}
+
 /** Ein Bein, Hüfte bei 0 */
 export function bein(): Modell { return new Modell().quader(0, -0.12, 0, 0.036, 0.12, 0.042, '#3f3a33').quader(0, -0.12, 0.012, 0.038, 0.024, 0.062, '#231f1a'); }
 
