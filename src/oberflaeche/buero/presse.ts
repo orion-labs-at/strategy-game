@@ -1,4 +1,4 @@
-import { BLAETTER, datum, type Ausgabe, type Chronikzeile, type Leserbrief, type Plakat } from '../../schnittstelle';
+import { BLAETTER, datum, type Ausgabe, type Befehl, type Chronikzeile, type Leserbrief, type Plakat } from '../../schnittstelle';
 import { albumblatt } from './album';
 import { folgenzeile, ganz, h, nochMonate } from './baustein';
 import type { Buero, Seite } from './blatt';
@@ -53,17 +53,23 @@ export class Presse implements Seite {
 
   /* ---------- Post ---------- */
 
+  /** Mit der Antwort verschwindet der Knopf, und ohne ihn hätte nichts mehr den Fokus. Er geht auf den Postkorb, der jetzt an derselben Stelle steht. */
+  private antworte(aktion: Befehl, erfolg: string, knopf: HTMLElement): void {
+    const seite = knopf.closest('.bu-presse');
+    if (this.b.tue(aktion, erfolg)) seite?.querySelector<HTMLElement>('.bu-brief')?.focus({ preventScroll: true });
+  }
+
   private post(brief: Leserbrief | null): HTMLElement {
-    if (!brief) return h('section', { class: 'bu-brief bu-ohne', 'aria-label': 'Leserbriefe', 'data-merk': 'post' }, h('h2', {}, 'Post an dich'), h('p', { class: 'bu-still' }, 'Der Postkorb ist leer. Ab und zu schreibt jemand aus einem Bezirk. Antworten ist freiwillig.'));
-    const { b } = this, wer = brief.absender, v = brief.verein;
-    return h('section', { class: 'bu-brief', 'aria-label': 'Leserbrief', 'data-merk': brief.schluessel },
+    if (!brief) return h('section', { class: 'bu-brief bu-ohne', 'aria-label': 'Leserbriefe', tabindex: -1, 'data-merk': 'post' }, h('h2', {}, 'Post an dich'), h('p', { class: 'bu-still' }, 'Der Postkorb ist leer. Ab und zu schreibt jemand aus einem Bezirk. Antworten ist freiwillig.'));
+    const wer = brief.absender, v = brief.verein;
+    return h('section', { class: 'bu-brief', 'aria-label': 'Leserbrief', tabindex: -1, 'data-merk': brief.schluessel },
       klammer(), passbild(wer.name, wer.beruf),
       h('header', {}, h('h2', {}, brief.titel), h('p', {}, `${wer.name}, ${wer.beruf}, ${wer.ort}`),
         v && h('p', { class: 'bu-fuer' }, 'Schreibt für: ', h('strong', {}, v.name), `, zurzeit genug für ${v.groesse}.`, v.spruch && ` ${v.spruch}`)),
       h('p', { class: 'bu-hand' }, brief.text),
-      h('div', { class: 'bu-antworten' }, ...brief.antworten.map((x, i) => h('button', { 'data-merk': `a${i}`, disabled: !!x.grund, onclick: () => b.tue(x.aktion, `Antwort ist in der Post: ${x.name}.`) }, h('strong', {}, x.name), h('span', {}, x.text), folgenzeile(x.folgen), x.verein && h('em', {}, x.verein), x.grund && h('span', { class: 'achtung' }, x.grund)))),
+      h('div', { class: 'bu-antworten' }, ...brief.antworten.map((x, i) => h('button', { 'data-merk': `a${i}`, disabled: !!x.grund, onclick: (e: MouseEvent) => this.antworte(x.aktion, `Antwort ist in der Post: ${x.name}.`, e.currentTarget as HTMLElement) }, h('strong', {}, x.name), h('span', {}, x.text), folgenzeile(x.folgen), x.verein && h('em', {}, x.verein), x.grund && h('span', { class: 'achtung' }, x.grund)))),
       v && h('p', { class: 'bu-danach' }, v.danach),
-      h('footer', {}, h('span', {}, brief.in > 0 ? `Liegt ${nochMonate(brief.in)} hier. Keine Antwort schadet nicht.` : 'Wandert diesen Monat in die Ablage. Das schadet nicht.'), h('button', { class: 'bu-verweis', 'data-merk': 'weg', onclick: () => b.tue(brief.weglegen, 'Der Brief liegt in der Ablage.') }, 'Ablegen')));
+      h('footer', {}, h('span', {}, brief.in > 0 ? `Liegt ${nochMonate(brief.in)} hier. Keine Antwort schadet nicht.` : 'Wandert diesen Monat in die Ablage. Das schadet nicht.'), h('button', { class: 'bu-verweis', 'data-merk': 'weg', onclick: (e: MouseEvent) => this.antworte(brief.weglegen, 'Der Brief liegt in der Ablage.', e.currentTarget as HTMLElement) }, 'Ablegen')));
   }
 
   /* ---------- Nachlesen ---------- */
