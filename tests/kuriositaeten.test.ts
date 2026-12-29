@@ -6,6 +6,7 @@ import { stelleHin } from '../src/logik/bauen';
 import { zeitleiste } from '../src/lagesicht';
 import { album, Kurioses, liesFunde, type Blick } from '../src/oberflaeche/kurioses';
 import { neuesSpiel } from '../src/schnittstelle';
+import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
 import { GEBAEUDE, type GebaeudeTyp } from '../src/werte/gebaeude';
 import { GELAENDE, KARTENBREITE } from '../src/werte/karte';
 import { GESETZLISTE, gesetzwerte } from '../src/werte/politik';
@@ -388,6 +389,17 @@ describe('Kuriositäten im Büro', () => {
     expect(t.k.ausschnitte().map(a => a.zusatz)).toEqual(['', KURIOSTEXTE.erster]);
     t.k.schliesse();
     expect(t.k.ausschnitte().map(a => a.zusatz)).toEqual(['', '']);
+  });
+
+  it('Neben einer ernsten Schlagzeile und in der Not verschwinden die Ausschnitte wie jede Anzeige, danach hängen sie wieder', () => {
+    const p = stelle(land(), 4), [s] = p.staaten, da = (): string[] => geltende(p).filter(k => k.wo === 'vermischtes').map(k => k.name + k.nr), ernst = EREIGNISLISTE.find(e => ereigniswerte(e).ernst && ereigniswerte(e).umfang === 'land')!;
+    expect(da()).toEqual(['marsmensch0', 'marsmensch1']);
+    const karte = geltende(p).filter(k => k.wo === 'karte').length;
+    s.hunger = 0.2; expect(da()).toEqual([]); s.hunger = 0; expect(da()).toHaveLength(2);
+    s.ereignis = { art: ernst, bis: 9, bezirk: 1, ort: 'Essen', weil: [] }; expect(da()).toEqual([]);
+    // Was auf der Karte steht, bleibt. Es liegt neben keiner Schlagzeile.
+    expect(geltende(p).filter(k => k.wo === 'karte')).toHaveLength(karte);
+    s.ereignis = null; expect(da()).toHaveLength(2);
   });
 
   it('8: Die Quittung liegt nur im Oktober im Kassenbuch und ändert keine Zahl', () => {

@@ -50,7 +50,7 @@ export const ANZEIGEN = {
   antrag: { rubrik: 'klein', text: 'Antrag abgelehnt? Bringen Sie ihn her. Wir haben Zeit. Das Freiwillige Amt.', wann: { verein: 'freiesamt' } },
   tausch: { rubrik: 'klein', text: 'Tausche Kraftwerk vor meiner Tür gegen Kraftwerk vor Ihrer Tür.', wann: { verein: 'woanders' } },
 
-  berichtigung: { rubrik: 'presse', text: 'Berichtigung. Gestern stand hier die Wahrheit. Wir bitten um Entschuldigung.' },
+  berichtigung: { rubrik: 'presse', text: 'Gestern stand hier die Wahrheit. Wir bitten um Entschuldigung.' },
   vorhersage: { rubrik: 'presse', text: 'Der Handelsbote sucht einen Fachmann für Vorhersagen. Der letzte hat es nicht kommen sehen.', blatt: 'boerse' },
   seitedrei: { rubrik: 'presse', text: 'Das Wetter steht auf Seite drei. Seite drei ist leider nass geworden.' },
 

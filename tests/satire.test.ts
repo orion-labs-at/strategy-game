@@ -12,11 +12,13 @@ import { neuesSpiel, OHNE_SATIRE, type Spiel } from '../src/schnittstelle';
 import { ANZEIGENLISTE, anzeigenwerte, PLAKATE, type Anzeigenart } from '../src/werte/anzeigen';
 import { EREIGNISLISTE, ereigniswerte, type Ereignisart } from '../src/werte/ereignisse';
 import { BEKANNTMACHUNGEN, SPRUECHE, TAFELN } from '../src/werte/fundstuecke';
+import { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte } from '../src/werte/kuriositaeten';
 import { BRIEFLISTE } from '../src/werte/leserbriefe';
 import { PARTEILISTE, WAHL } from '../src/werte/politik';
 import { RADIO_NOT, RADIOLISTE, radiowerte, SENDUNGEN } from '../src/werte/radio';
 import { SCHERZ, type Vereinsart } from '../src/werte/scherz';
 import { TITEL, TITELREGEL } from '../src/werte/titel';
+import { VEREINE } from '../src/werte/vereine';
 import { setzeStimmung } from './hilfen';
 
 const MONAT = 96, ERNST = EREIGNISLISTE.filter(e => ereigniswerte(e).ernst && ereigniswerte(e).umfang === 'land');
@@ -280,6 +282,18 @@ describe('Titel am Wahlabend', () => {
   });
 });
 
+describe('Satire und Easter Eggs', () => {
+  it('erzählen nie denselben Witz: kein gleicher Anfang und keine gemeinsame Wendung aus vier Wörtern', () => {
+    const eier = [...KURIOSLISTE.flatMap(k => [kurioswerte(k).titel, kurioswerte(k).album, ...kurioswerte(k).texte.map(ganzerText)]), ...Object.values(KURIOSTEXTE)];
+    const scherze = [...ANZEIGENLISTE.map(a => anzeigenwerte(a).text), ...RADIOLISTE.map(r => radiowerte(r).text), RADIO_NOT, ...Object.values(PLAKATE), ...Object.values(TAFELN), ...BEKANNTMACHUNGEN.map(b => b.text), SPRUECHE.antritt, ...SPRUECHE.dazwischen, SPRUECHE.wahlkampf, ...Object.values(TITEL).flatMap(t => [t.name, t.text]), ...Object.values(VEREINE).flatMap(v => [v.name, v.gruendung, v.spruch ?? '', v.zusatz ?? ''])].filter(Boolean);
+    const anfang = (t: string): string => t.split(/[.:!?]/)[0].toLowerCase(), worte = (t: string): string[] => t.toLowerCase().match(/[a-zäöüß0-9]+/g) ?? [];
+    const wendungen = (t: string): string[] => { const w = worte(t); return w.slice(3).map((_, i) => w.slice(i, i + 4).join(' ')); };
+    expect(scherze.length).toBeGreaterThan(130);
+    const anfaenge = new Set(eier.map(anfang)), alle = new Set(eier.flatMap(wendungen));
+    expect(scherze.filter(t => anfaenge.has(anfang(t)) || wendungen(t).some(w => alle.has(w)))).toEqual([]);
+  });
+});
+
 describe('Verzierung verändert die Partie nicht', () => {
   /** Der Stand ohne alles, was nur Zierde ist */
   const kern = (text: string): unknown => {
@@ -296,7 +310,10 @@ describe('Verzierung verändert die Partie nicht', () => {
     for (const k of Object.keys(q.druck.zaehler)) if (/^(anzeige|welt|radio)-/.test(k)) delete q.druck.zaehler[k];
     for (const x of q.zeitung) delete x.anzeige;
     const b = neuesSpiel(1); expect(b.laden(JSON.stringify(roh)).ok).toBe(true); expect(a.laden(text).ok).toBe(true);
+    // Nach dem Laden steht die Zeit. Ohne diesen Befehl vergliche der Test zweimal denselben Stand.
+    const da = a.lage().zeit.monat; for (const x of [a, b]) expect(x.befehl({ art: 'pause', an: false }).ok).toBe(true);
     vergehe(a, 5); vergehe(b, 5);
+    expect(a.lage().zeit.monat).toBe(da + 5);
     expect(kern(b.speichern())).toEqual(kern(a.speichern()));
   }, 60_000);
 

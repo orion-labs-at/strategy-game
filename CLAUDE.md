@@ -115,19 +115,19 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 
 - **Ziel:** nach oben und zur Seite, auf Macht, Ämter, Geschäftemacher, Moden und die eigene Regierung. Nie auf Herkunft, Hautfarbe, Glauben, Geschlecht, Sexualität, Behinderung oder Armut.
 - **Alle gleich:** Politisches kommt als Paar oder komplett. Vier Parteien, vier Plakate.
-- **Not schaltet Witze ab:** Jeder Witz fragt vorher `darfScherzen`. Es gibt keine zweite Abfrage daneben.
+- **Not schaltet Witze ab:** Jeder Witz fragt vorher `darfScherzen`, auch die Ausschnitte der Eier unter „Vermischtes“. Es gibt keine zweite Abfrage daneben.
 - **Tabu:** Kriegsopfer, Vertreibung, Verfolgung, Kolonialgewalt, Krankheiten, Impfungen, Suchmeldungen nach Menschen. Die Sperrliste im Test bleibt.
 - **Verschwörung nur als Unsinn:** Nie steckt eine Gruppe dahinter.
 - **Alles erfunden:** keine echten Personen, Parteien, Firmen, Marken, Zeitungen oder Vereine, auch nicht leicht verändert. Neue Namen vor der Veröffentlichung prüfen.
 - **Kurz:** Der Witz steht am Satzende, danach kommt keine Erklärung.
-- **Ein Witz, eine Heimat:** Andere Stellen verweisen nur darauf. Jeder Auftritt braucht einen neuen Einfall.
+- **Ein Witz, eine Heimat:** Andere Stellen verweisen nur darauf. Jeder Auftritt braucht einen neuen Einfall. Satire und Easter Eggs beginnen nie gleich und teilen keine Wendung, ein Test vergleicht sie.
 - **Der beste Schluss:** Die Leute bekommen genau, was sie wollten.
 - **Regel oder Verzierung:** Ein Witz hat Folgen, die vorher dastehen, oder er steht nie im Weg. Verzierung kommt nie in den Meldungsstreifen und einmal je Partie.
 - **Kein Zufall:** `wuerfel` statt `zufall`. Witze reifen nicht und bremsen keine ernste Akte.
 - **Sparsam mit Mustern je Abschnitt:** eine Kommission, eine Warteschlange, ein Verein, der sich selbst auflöst.
 - **Probe:** Zwei Leute lesen laut vor. Wo keiner lacht, wird gestrichen.
 
-So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Was schon dran war, merkt sich `druck.zaehler` mit dem Monat. Der Schalter „Satire“ blendet nur aus, die Partie läuft gleich weiter. Er wirkt allein über `leitstand.satire`, die Oberfläche fragt nie `spiel.satire()` direkt. Zeilen mit `wann: { verein }` warten auf `hatVerein` in `logik/scherz.ts`.
+So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Was schon dran war, merkt sich `druck.zaehler` mit dem Monat. Der Schalter „Satire“ blendet nur aus, die Partie läuft gleich weiter. Er wirkt allein über `leitstand.satire`, die Oberfläche fragt nie `spiel.satire()` direkt. Easter Eggs und Album blendet er nicht aus, sie sind zum Suchen da. Zeilen mit `wann: { verein }` warten auf `hatVerein` in `logik/scherz.ts`.
 
 **Vereine sind Regeln, keine Verzierung.** Sie nehmen nur vorhandene Plätze ein: Ihr Brief kommt statt eines gewöhnlichen, ihre Akte über `nachspiel`. Neue Briefe und Akten gehören ans Ende ihrer Liste, weil die Stelle in `wuerfel` eingeht. Alle Monate in `VEREINSREGEL` gelten für die erste Wahlperiode, `fahrplan` rechnet spätere um. Wer die Zahlen ändert, misst nach: Alle vier Paare und alle drei Ausgänge sollen vorkommen, und das Wahlergebnis darf sich im Mittel um höchstens einen Punkt bewegen.
 

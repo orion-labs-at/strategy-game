@@ -11,7 +11,7 @@ const FILTER: readonly [Auswahl, string][] = [['alles', 'Alles'], ['wende', 'Wen
 /** So viele Zeilen zeigt die Chronik zuerst */
 const ZEILEN = 40;
 
-/** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief, Chronik, der Vergleich mit dem ersten Tag und ganz unten das Album */
+/** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief mit Plakatwand, Chronik, der Vergleich mit dem ersten Tag und ganz unten das Album */
 export class Presse implements Seite {
   /** Nummer der aufgeschlagenen Ausgabe, null = immer die neueste */
   private ausgabe: number | null = null;

@@ -2,7 +2,7 @@
  * Teil der Schnittstelle: Easter Eggs. Sagt, was gerade gilt und wo. Hier wird nur gelesen, ein Ei ändert nie den Spielstand.
  * Was davon schon gefunden ist und wie oft geklickt wurde, weiß nur die Oberfläche.
  */
-import { feldAuf, gebaeudeVon, haltungen, lage, monat, noetig, spalte, STAEDTE, umfeld, umkreis, zeile, type Gebaeude, type Partie } from './logik';
+import { darfScherzen, feldAuf, gebaeudeVon, haltungen, lage, monat, noetig, spalte, STAEDTE, umfeld, umkreis, zeile, type Gebaeude, type Partie } from './logik';
 import { ganzerText, KURIOSLISTE, KURIOSREGEL, kurioswerte, type Kuriosort, type Kuriosum, type Kurioswerte } from './werte/kuriositaeten';
 import { GELAENDE, KARTENBREITE } from './werte/karte';
 import { SPIELER } from './werte/staaten';
@@ -63,14 +63,14 @@ function platz(p: Partie, { bei, gelaende, weit }: NonNullable<Kurioswerte['ort'
   return -1;
 }
 
-/** Alles, was in diesem Augenblick zu finden ist, in der Reihenfolge der Werte. Leer im Testlauf Europa */
+/** Alles, was in diesem Augenblick zu finden ist, in der Reihenfolge der Werte. Leer im Testlauf Europa. Ausschnitte liegen neben den Schlagzeilen, deshalb fragen sie wie jede Anzeige, ob gerade gescherzt werden darf. */
 export function geltende(p: Partie): Kuriositaet[] {
   if (p.umfang !== 'land') return [];
-  const m = monat(p), belegt = new Set<number>();
+  const m = monat(p), lustig = darfScherzen(p, p.staaten[SPIELER]), belegt = new Set<number>();
   return KURIOSLISTE.flatMap(name => {
     const { ort, texte } = kurioswerte(name);
     return texte.flatMap((z, nr): Kuriositaet[] => {
-      if (m < (z.von ?? 0) || m > (z.bis ?? Infinity) || z.monate && !z.monate.includes(m % 12)) return [];
+      if (m < (z.von ?? 0) || m > (z.bis ?? Infinity) || z.monate && !z.monate.includes(m % 12) || z.wo === 'vermischtes' && !lustig) return [];
       const haeuser = z.wo === 'haus' ? HAEUSER[name]!(p) : [], feld = z.wo === 'karte' ? platz(p, ort!, belegt) : z.steht ? p.gebaeude[haeuser[0]].feld : -1;
       if (z.wo === 'karte' ? feld < 0 : z.wo === 'haus' ? !haeuser.length : BLATT[name]?.(p) === false) return [];
       if (z.wo === 'karte') belegt.add(feld);
