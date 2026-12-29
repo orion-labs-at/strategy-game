@@ -1,6 +1,6 @@
 import { EREIGNISLISTE, EREIGNISREGEL, ereigniswerte, type Ereignisart, type Folgen } from '../werte/ereignisse';
 import { GRUPPENLISTE } from '../werte/politik';
-import { SCHNAPSBILDER as BILD, SCHNAPSREGEL as R, schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
+import { SCHNAPSBILDER as BILD, SCHNAPSLISTE, SCHNAPSREGEL as R, schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
 import { inMonaten, satz, zitat } from '../werte/themen';
 import { notiere } from './chronik';
 import { laufendeIdee, stadtIn, wahlProblem, wirke } from './ereignisse';
@@ -28,7 +28,7 @@ export function schnapsfolgen(p: Partie, was: Schnapsidee, m = monat(p)): Folgen
 /** Warum diese Idee gerade nicht geht, oder null */
 export function schnapsProblem(p: Partie, s: Staat, was: Schnapsidee): string | null {
   const w = schnapswerte(was), m = monat(p), letzte = s.schnaps?.at(-1);
-  if (!w) return 'Auf diese Idee ist noch niemand gekommen.';
+  if (!SCHNAPSLISTE.includes(was)) return 'Auf diese Idee ist noch niemand gekommen.';
   if (p.umfang !== 'land') return 'Schnapsideen gibt es nur, wenn du Westdeutschland allein regierst.';
   if (s.schnaps?.some(x => x.was === was)) return letzte!.was === was && letzte!.ende === undefined ? 'Das läuft gerade.' : 'Das hatten wir schon. Jede Schnapsidee geht nur einmal.';
   if (m < R.ab) return `Das Kabinett ist noch nüchtern. Die erste Schnapsidee geht im ${datum(R.ab)}.`;

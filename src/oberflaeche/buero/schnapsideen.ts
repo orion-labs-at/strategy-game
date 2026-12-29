@@ -29,6 +29,13 @@ export class Schnapsideen implements Seite {
       schnapsbild(k.nr), h('strong', {}, k.titel), STEMPEL[k.stand] && h('em', {}, STEMPEL[k.stand]));
   }
 
+  /** Der Knopf ist danach weg. Der Fokus springt auf die Karte links, damit es mit der Tastatur dort weitergeht. */
+  private erlasse(k: Schnapskarte, knopf: HTMLElement): void {
+    const seite = knopf.closest('.bu-schnaps');
+    this.gewaehlt = k.nr;
+    if (this.b.tue({ art: 'schnapsidee', was: k.nr }, `Erlassen: ${k.titel}. Die Zeitungen schreiben schon darüber.`)) seite?.querySelector<HTMLElement>(`.bu-einfall[data-merk="${k.nr}"]`)?.focus();
+  }
+
   private vorlage(k: Schnapskarte, gruppe: string, laeuft: Schnapsansicht['laeuft']): HTMLElement {
     const { b } = this, da = k.stand === 'laeuft' ? laeuft : null, akte = da?.wartet ? b.leitstand.offeneFragen().find(f => f.art === 'ereignis')?.schluessel : undefined;
     return h('section', { class: 'bu-bogen bu-kabinett', 'aria-label': k.titel, 'data-merk': 'vorlage' },
@@ -37,10 +44,10 @@ export class Schnapsideen implements Seite {
       k.war && h('p', { class: 'bu-war', 'data-merk': 'war' }, k.war),
       !k.war || da && !da.wartet ? folgenblock(k.folgen, b.politik.gruppen.map(x => x.name)) : null,
       k.stand === 'vorbei' || da?.wartet ? null : h('div', { class: 'bu-nachspiel', 'data-merk': 'nachspiel' },
-        h('b', {}, `Nachspiel ${da ? `etwa ${inMonaten(Math.max(1, da.nachspielIn))}` : inMonaten(k.nachspielIn)}`),
+        h('b', {}, `Nachspiel ${da ? `etwa ${inMonaten(Math.max(1, da.nachspielIn))}` : `frühestens ${inMonaten(k.nachspielIn)}`}`),
         h('p', {}, k.bedingung ? k.bedingung.text : 'Dann entscheidest du noch einmal.', k.bedingung?.heute && h('strong', {}, ` ${k.bedingung.heute}`))),
       k.stand === 'offen' && h('div', { class: 'bu-knoepfe', 'data-merk': 'knoepfe' },
-        h('button', { class: 'bu-taste haupt', 'data-merk': 'erlass', disabled: !!k.grund, onclick: () => { this.gewaehlt = k.nr; b.tue({ art: 'schnapsidee', was: k.nr }, `Erlassen: ${k.titel}. Die Zeitungen schreiben schon darüber.`); } }, 'Erlassen'),
+        h('button', { class: 'bu-taste haupt', 'data-merk': 'erlass', disabled: !!k.grund, onclick: (e: MouseEvent) => this.erlasse(k, e.currentTarget as HTMLElement) }, 'Erlassen'),
         h('p', { class: k.grund ? 'achtung' : '' }, k.grund ?? 'Gilt sofort. Jede Schnapsidee geht nur einmal.')),
       da?.wartet && h('div', { class: 'bu-knoepfe', 'data-merk': 'knoepfe' },
         h('button', { class: 'bu-taste haupt', 'data-merk': 'akte', onclick: () => b.leitstand.zeigeEntscheidung(akte) }, 'Akte aufschlagen'), h('p', {}, 'Das Nachspiel wartet auf deine Antwort.')),
