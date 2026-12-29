@@ -521,6 +521,15 @@ describe('Reisen und Reden', () => {
     expect(nennt(q)).toEqual([]);
     t.gegner!.vorwuerfe[0].was = 'lohn';
     expect(nennt(q)).toEqual([expect.objectContaining({ aktion: expect.objectContaining({ was: 'lohn' }), grund: expect.stringMatching(/Lohnsteuer: Das hält dir/) })]);
+    // Geht die Lohnsteuer gerade nicht herunter, steht ihr Preis nicht als Grund an einer anderen Steuer.
+    nurGegner(q, 29);
+    t.steuerAb.lohn = 99;
+    t.steuern.verbrauch = 25;
+    t.bezirke.forEach(b => { b.einwohner = 100; b.suchende = 0; });
+    expect(landesgruende(q, t).gruende.find(x => x.text === 'Schürkamp: Lohnsteuer')!.zahl).toBeLessThan(-LANDRAT.grundAb);
+    const andere = landrat(q).find(v => v.aktion.art === 'steuer')!;
+    expect(andere.aktion).toMatchObject({ was: 'verbrauch' });
+    expect(andere.grund).not.toContain('Lohnsteuer');
   });
 
   it('einen Zeugen besucht sie, sobald der Wahlkampf läuft', () => {

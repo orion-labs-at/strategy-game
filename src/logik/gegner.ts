@@ -103,7 +103,7 @@ function sammleVorwuerfe(p: Partie, s: Staat, partei: Oppositionspartei, alle: U
 
 /* ---------- Was es kostet ---------- */
 
-const STEUERTHEMA = { lohn: 'lohnsteuer', gewinn: 'gewinnsteuer', verbrauch: 'brotpreis' } as const satisfies Record<Steuer, Thema>;
+export const STEUERTHEMA = { lohn: 'lohnsteuer', gewinn: 'gewinnsteuer', verbrauch: 'brotpreis' } as const satisfies Record<Steuer, Thema>;
 const themaVon = ({ art, was }: Vorwurf): Thema => art === 'steuer' ? STEUERTHEMA[was as Steuer] : art in THEMEN ? art as Thema : 'gegenseite';
 
 /** Worum es geht, in zwei Worten. So steht es in jeder Rechnung hinter dem Namen. */

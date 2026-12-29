@@ -180,13 +180,25 @@ function aussicht(p: Partie, s: Staat, was: Versprechen): number {
   }
 }
 
-/** Wo ein Versprechen heute steht, damit niemand blind sein Wort gibt */
+/** So viel Nahrung muss für dieses Wort im Lager liegen. 0, wenn es dabei nicht ums Essen geht */
+export function brotsoll(p: Partie, s: Staat, was: Versprechen): number {
+  const R = VERSPRECHEN_REGEL, essen = s.einwohner * VOLK.nahrung * monatsfaktor(p);
+  return was === 'brot' ? Math.max(R.nahrung, essen * R.nahrungMonate) : was === 'brotpreis' ? essen * WAHLVERSPRECHEN.nahrungMonate : 0;
+}
+
+/** Wo ein Versprechen heute steht, damit niemand blind sein Wort gibt und jeder sieht, was noch fehlt */
 export function versprechenStand(p: Partie, s: Staat, was: Versprechen): string {
-  const R = VERSPRECHEN_REGEL, W = WAHLVERSPRECHEN, essen = s.einwohner * VOLK.nahrung * monatsfaktor(p), k = Math.max(1, arbeitskraefte(p, s.nr)), da = Math.floor(s.vorrat.nahrung);
+  const R = VERSPRECHEN_REGEL, W = WAHLVERSPRECHEN, k = Math.max(1, arbeitskraefte(p, s.nr)), offen = s.politik.versprechen?.was === was ? s.politik.versprechen : null, jetzt = offen ? standFuer(p, s, was) : 0;
+  const brot = `Heute liegen ${Math.floor(s.vorrat.nahrung)} Nahrung im Lager, nötig sind ${Math.ceil(brotsoll(p, s, was))}.`;
+  if (offen) switch (was) {
+    case 'keineSteuer': return `Heute sind es zusammen ${jetzt} %, erlaubt sind ${offen.stand} %.`;
+    case 'brotpreis': if (jetzt > offen.stand) return `Die Verbrauchsteuer liegt bei ${jetzt} %, erlaubt sind ${offen.stand} %.`; break;
+    case 'truemmer': return `Bisher sind ${Math.min(R.truemmer, jetzt - offen.stand)} von ${R.truemmer} Feldern geräumt.`;
+    case 'neubau': return `Bisher ist Wohnraum für ${Math.round(klemme(jetzt - offen.stand, 0, W.wohnraum))} von ${W.wohnraum} Menschen dazugekommen.`;
+  }
   switch (was) {
     case 'keineSteuer': return `Heute sind es zusammen ${standFuer(p, s, was)} %.`;
-    case 'brotpreis': return `Heute liegen ${da} Nahrung im Lager, nötig sind ${Math.ceil(essen * W.nahrungMonate)}.`;
-    case 'brot': return `Heute liegen ${da} Nahrung im Lager, nötig sind ${Math.ceil(Math.max(R.nahrung, essen * R.nahrungMonate))}.`;
+    case 'brotpreis': case 'brot': return brot;
     case 'gueter': return `Heute gibt es ${Math.round(s.politik.gueter * 100)} von 100 gewünschten Gütern. Nötig sind ${Math.round(R.gueter * 100)}.`;
     case 'arbeit': return `Heute sind ${Math.round(Math.max(0, 1 - stellen(p, s.nr) / k) * 100)} von 100 ohne Arbeit. Erlaubt sind ${Math.round(R.ohneArbeit * 100)}.`;
     case 'truemmer': return `Heute liegen noch ${anzahlText(anzahl(p, s.nr, 'ruine'), 'Feld', 'Felder')} da.`;
@@ -236,13 +248,13 @@ export function istErfuellt(p: Partie, s: Staat, was: Versprechen): boolean {
   const R = VERSPRECHEN_REGEL, k = arbeitskraefte(p, s.nr), v = s.politik.versprechen?.was === was ? s.politik.versprechen : null;
   switch (was) {
     case 'wohnraum': return s.bezirke.reduce((n, b) => n + b.suchende, 0) <= s.einwohner * R.ohneWohnung && wohnraum(p, s.nr) - s.einwohner >= R.freiePlaetze;
-    case 'brot': return s.vorrat.nahrung >= Math.max(R.nahrung, s.einwohner * VOLK.nahrung * monatsfaktor(p) * R.nahrungMonate);
+    case 'brot': return s.vorrat.nahrung >= brotsoll(p, s, was);
     case 'gueter': return s.politik.gueter >= R.gueter;
     case 'arbeit': return k > 0 && 1 - Math.min(k, stellen(p, s.nr)) / k <= R.ohneArbeit;
     // Gezählt wird erst ab dem Versprechen.
     case 'truemmer': return !!v && s.zaehler.geraeumt - v.stand >= R.truemmer;
     case 'neubau': return !!v && wohnraum(p, s.nr) - v.stand >= WAHLVERSPRECHEN.wohnraum;
-    case 'brotpreis': return !!v && s.hunger < 0.05 && s.vorrat.nahrung >= s.einwohner * VOLK.nahrung * monatsfaktor(p) * WAHLVERSPRECHEN.nahrungMonate && s.steuern.verbrauch <= v.stand;
+    case 'brotpreis': return !!v && s.hunger < 0.05 && s.vorrat.nahrung >= brotsoll(p, s, was) && s.steuern.verbrauch <= v.stand;
     case 'keineSteuer': return !!v && standFuer(p, s, was) <= v.stand;
   }
 }

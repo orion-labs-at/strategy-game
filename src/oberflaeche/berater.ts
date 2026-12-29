@@ -50,7 +50,7 @@ const NEU: Schritt[] = [
 
 /** Wer die Einführung liegen lässt, bekommt trotzdem irgendwann alles zu sehen. */
 const EINFUEHRUNG_BIS = 6;
-/** Ab diesem Monat rät sie auch dann, wenn noch ein Schritt offen ist. */
+/** Ab diesem Monat rät sie auch dann, wenn noch ein Schritt oder eine Erklärung offen ist. */
 const RAT_NEBEN_SCHRITT = 3;
 
 /**
@@ -94,8 +94,8 @@ export class Berater {
     if (geschafft.length) { z.fertig.push(...geschafft.map(s => s.nr)); if (EINFUEHRUNG.every(s => z.fertig.includes(s.nr))) z.vorbei = true; this.sichere(); }
     if (leitstand.verdeckt) return;
     const neu = NEU.find(s => !z.fertig.includes(s.nr) && s.dran!(b)), schritt = z.vorbei ? undefined : EINFUEHRUNG.find(s => !z.fertig.includes(s.nr) && (!s.dran || s.dran(b)));
-    // In den ersten Monaten und neben einer Erklärung steht nur, was wirklich brennt. Später bleibt neben einem offenen Schritt immer Platz für einen Rat.
-    const raete = neu ? b.raete.filter(r => r.dringend && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
+    // In den ersten Monaten steht neben einer Erklärung nur, was wirklich brennt. Später bleibt daneben immer Platz für einen Rat.
+    const raete = neu ? b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
     const wahl = neu || schritt ? null : spiel.wahlstand();
     // Selten rutscht ihr etwas heraus, aber nur in der Pause und nie, wenn es brennt.
     const spruch = lage.zeit.pause && !neu && !raete.some(r => r.dringend) ? leitstand.satire.spruch : null;

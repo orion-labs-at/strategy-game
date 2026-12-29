@@ -43,6 +43,8 @@ export const LANDRAT = {
   trotzdem: 0.6,
   /** Ein offenes Versprechen: so viel wichtiger wird, was es halten hilft, und ab so vielen Monaten vor der Abrechnung eilt es */
   wortGewicht: 2, wortEilt: 3,
+  /** So viel mehr als nötig soll dann im Lager liegen. Bis zur Abrechnung wird weiter gegessen. */
+  wortPuffer: 1.1,
   /** Geht Nahrung oder Kohle zu Ende, kommt alles, was dagegen hilft, vor den Rest */
   notGewicht: { achtung: 1.5, schlecht: 3 },
   /** Besuche lohnen sich erst kurz vor der Wahl, denn die Freude verfliegt. */

@@ -335,7 +335,7 @@ export interface PolitikAnsicht {
   }[];
   antrag: (Abstimmungslage & { gesetz: Gesetz; stufe: number; text: string; in: number; rede: boolean; zusagen: readonly Partei[] }) | null;
   rede: { kosten: number; sperre: number };
-  versprechen: { laufend: { titel: string; text: string; in: number; erfuellt: boolean } | null; angebot: { nr: Versprechen; titel: string; text: string; /** Wo du heute stehst, als Satz */ stand: string; erfuellt: boolean; /** Warum es gerade nicht geht, oder null */ problem: string | null }[]; /** Was ein Wort heute bringt und kostet: sofort, gehalten, gebrochen. Gilt für alle Angebote */ folgen: Folge[]; /** Monate bis zur Abrechnung, immer vor der Wahl */ frist: number; glaubwuerdig: number };
+  versprechen: { laufend: { titel: string; text: string; in: number; /** Was da ist und was nötig ist, als Satz */ stand: string; erfuellt: boolean } | null; angebot: { nr: Versprechen; titel: string; text: string; /** Wo du heute stehst, als Satz */ stand: string; erfuellt: boolean; /** Warum es gerade nicht geht, oder null */ problem: string | null }[]; /** Was ein Wort heute bringt und kostet: sofort, gehalten, gebrochen. Gilt für alle Angebote */ folgen: Folge[]; /** Monate bis zur Abrechnung, immer vor der Wahl */ frist: number; glaubwuerdig: number };
   /** Neueste zuerst */
   zeitung: readonly Ausgabe[];
 }
@@ -729,7 +729,7 @@ function politikAnsicht(p: Partie): PolitikAnsicht {
     antrag: q.antrag && { ...abstimmungslage(p, q.antrag.gesetz, q.antrag.stufe), gesetz: q.antrag.gesetz, stufe: q.antrag.stufe, text: gesetzText(q.antrag.gesetz, q.antrag.stufe), in: Math.max(0, q.antrag.am - m), rede: q.antrag.rede, zusagen: q.antrag.zusagen },
     rede: { kosten: PARLAMENT.redeKosten, sperre: Math.max(0, q.redeAb - m) },
     versprechen: {
-      laufend: q.versprechen && { ...VERSPRECHEN[q.versprechen.was], in: Math.max(0, q.versprechen.bis - m), erfuellt: istErfuellt(p, s, q.versprechen.was) },
+      laufend: q.versprechen && { ...VERSPRECHEN[q.versprechen.was], in: Math.max(0, q.versprechen.bis - m), stand: versprechenStand(p, s, q.versprechen.was), erfuellt: istErfuellt(p, s, q.versprechen.was) },
       // Im Wahlkampf nur die drei, die zur Lage passen, davor alle gewöhnlichen.
       angebot: (!p.frei && q.wahl - m <= WAHL.wahlkampf ? wahlversprechen(p, s) : VERSPRECHENLISTE.filter(x => !WAHLVERSPRECHEN.nurHier.includes(x))).map(nr => ({ nr, ...VERSPRECHEN[nr], stand: versprechenStand(p, s, nr), erfuellt: istErfuellt(p, s, nr), problem: versprechenProblem(p, s, nr) })),
       folgen: versprechensfolgen(p, s), frist: Math.max(0, wortfolgen(p, s).in), glaubwuerdig: q.glaubwuerdig,
