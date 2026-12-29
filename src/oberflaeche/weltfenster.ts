@@ -42,7 +42,7 @@ export class Weltfenster {
     const knopf = (text: string, titel: string, f: () => void) => el('button', { class: 'taste', title: titel, 'aria-label': titel, onclick: f }, text);
     this.kartenrahmen = el('div', { class: 'kartenrahmen' }, el('div', { class: 'kartenbild' }, this.leinwand, this.tipp,
       el('div', { class: 'kartenknoepfe' }, knopf('Mein Land', 'Auf das eigene Land zoomen', () => this.zeigeLand()), knopf('Ganze Welt', 'Die ganze Welt zeigen', () => this.bild.zeigeWelt()), knopf('+', 'Näher', () => this.bild.zoome(1.4)), knopf('−', 'Weiter weg', () => this.bild.zoome(1 / 1.4))),
-      el('ul', { class: 'legende' }, ...([['strasse', 'Straße'], ['bahn', 'Bahn'], ['meinhandel', 'dein Handel'], ['handel', 'Handel anderer'], ['stufe', 'Ausbaustufe 1 bis 5'], ['rat', 'lohnt sich jetzt']] as const).map(([k, t]) => el('li', {}, el('i', { class: `z-${k}` }), t)))), this.seite);
+      el('ul', { class: 'legende' }, ...([['strasse', 'Straße'], ['bahn', 'Bahn'], ['meinhandel', 'dein Handel'], ['handel', 'Handel anderer'], ['stufe', 'Ausbaustufe 1 bis 5'], ['imbau', 'im Bau'], ['rat', 'lohnt sich jetzt']] as const).map(([k, t]) => el('li', {}, el('i', { class: `z-${k}` }), t)))), this.seite);
     this.handel = new Handelsblatt(leitstand, this);
     this.staaten = new Staatenblatt(leitstand, this);
     this.kasten.append(this.kopf, this.kartenrahmen, this.blatt);

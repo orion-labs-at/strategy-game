@@ -185,7 +185,8 @@ body:is(.staat-offen, .welt-offen) :is(.depeschen, .berater, .lagekarte, .bau, .
 .legende { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); display: flex; flex-wrap: wrap; gap: 3px 14px; padding: 6px 12px; list-style: none; background: rgba(246, 239, 220, 0.9); color: var(--tinte); border-radius: 5px; font-size: 12.5px; pointer-events: none; }
 .legende li { display: flex; align-items: center; gap: 6px; } .legende i { display: block; width: 20px; height: 0; border-top: 3px solid #7a542c; }
 .legende .z-bahn { border-top: 6px dashed #33302a; } .legende .z-meinhandel { border-top: 3px dashed #c99a14; } .legende .z-handel { border-top: 3px dashed #fff; filter: drop-shadow(0 0 1px #555); }
-.legende .z-stufe { width: 9px; height: 9px; border: 0; background: #33302a; } .legende .z-rat { width: 13px; height: 13px; border: 1px solid #33302a; border-radius: 50%; background: #ffd23f; }
+.legende .z-stufe { width: 9px; height: 9px; border: 0; background: #33302a; } .legende .z-rat { width: 15px; height: 15px; border: 1px solid #33302a; border-radius: 50%; background: #ffd23f; font: 700 11px/13px Arial, sans-serif; text-align: center; } .legende .z-rat::before { content: '!'; }
+.legende .z-imbau { width: 15px; height: 15px; border: 2px solid #33302a; border-radius: 50%; background: conic-gradient(#ffd23f 40%, #33302a 0); }
 .welttipp { position: absolute; left: 0; top: 0; padding: 5px 10px; white-space: pre-line; pointer-events: none; background: rgba(16, 25, 24, 0.94); border-radius: 5px; font-size: 13px; }
 .seite { overflow-y: auto; padding: 14px 18px 20px; border-left: 3px solid var(--pult-kante); } .seite p { font-size: 13px; margin: 5px 0 8px; } .seite h3 { font-size: 15px; margin: 14px 0 4px; } .seite h2 { font-size: 21px; line-height: 1.2; }
 .zurueck { margin-bottom: 10px; }
