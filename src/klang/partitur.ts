@@ -48,17 +48,17 @@ const teil = (akkorde: string, melodie: string): Teil => ({ akkorde: takte(akkor
 
 const AUFBAU = {
   A: teil('Fmaj7 | Dm7 | Gm7 | C7 | Am7 | D7 | Gm7 C7 | F6',
-    'A4:1.5 C5:.5 D5:1 C5:1 | F5:2.5 E5:.5 D5:1 | Bb4:1.5 D5:.5 F5:1 D5:1 | E5:3 r:1 | C5:1.5 E5:.5 G5:1 E5:1 | F#5:2 D5:1 C5:1 | Bb4:1 D5:1 G5:1 E5:1 | F5:3 r:1'),
+    'A4:1.5 C5:.5 E5:1 C5:1 | F5:2.5 E5:.5 D5:1 | Bb4:1.5 D5:.5 F5:1 D5:1 | E5:3 r:1 | C5:1.5 E5:.5 G5:1 E5:1 | F#5:2 D5:1 C5:1 | Bb4:1 D5:1 G5:1 E5:1 | F5:3 r:1'),
   E: teil('Fmaj7 | Dm7 | Gm7 | C7 | Am7 | D7 | Gm7 C7 | F6',
-    'A4:1.5 C5:.5 D5:1 C5:1 | F5:2.5 E5:.5 D5:1 | Bb4:1.5 D5:.5 F5:1 D5:1 | E5:3 r:1 | C5:1.5 E5:.5 G5:1 E5:1 | F#5:2 D5:1 C5:1 | Bb4:1 D5:1 E5:1 G4:1 | F4:3 r:1'),
+    'A4:1.5 C5:.5 E5:1 C5:1 | F5:2.5 E5:.5 D5:1 | Bb4:1.5 D5:.5 F5:1 D5:1 | E5:3 r:1 | C5:1.5 E5:.5 G5:1 E5:1 | F#5:2 D5:1 C5:1 | Bb4:1 D5:1 E5:1 G4:1 | F4:3 r:1'),
   B: teil('Bbmaj7 | Bbm6 | Am7 | D7 | G7 | G7 | Gm7 | C7',
     'D5:3 F5:1 | Db5:3 F5:1 | C5:2 E5:1 G5:1 | F#5:1.5 E5:.5 D5:2 | B4:1 D5:1 F5:1 A5:1 | G5:3 r:1 | F5:1.5 D5:.5 Bb4:1 G4:1 | Bb4:1 C5:1 D5:1 E5:1'),
 };
 const SORGE = {
   A: teil('Dm6 | Bb7 | Em7b5 | A7b9 | Dm6 | Gm7 | Em7b5 A7b9 | Dm6',
     'r:1 D5:1 F5:1 E5:1 | D5:3 r:1 | r:1 G4:1 Bb4:1 A4:1 | C#5:3 r:1 | r:1 D5:1 F5:1 A5:1 | G5:2 F5:1 D5:1 | E5:1.5 D5:.5 C#5:1 E4:1 | D5:3 r:1'),
-  B: teil('Gm7 | C7 | Fmaj7 | Bbmaj7 | Em7b5 | A7b9 | Dm6 | A7b9',
-    'Bb4:1 D5:1 F5:2 | E5:3 r:1 | A4:1 C5:1 E5:2 | D5:3 r:1 | G4:1 Bb4:1 D5:2 | C#5:3 r:1 | F5:1 E5:1 D5:1 A4:1 | C#5:2 E5:2'),
+  B: teil('Gm6 | Gm6 | Dm6 | Dm6 | Bb7 | Bb7 | Em7b5 | A7b9',
+    'D5:1.5 Bb4:.5 G4:2 | r:1 Bb4:1 D5:1 E5:1 | F5:1.5 D5:.5 A4:2 | r:1 A4:1 D5:1 F5:1 | Ab5:1.5 F5:.5 D5:2 | F5:2 D5:1 Bb4:1 | G5:1 E5:1 D5:1 Bb4:1 | C#5:3 r:1'),
 };
 const KRISE = {
   A: teil('Cm | Cm | Ab | Ab | Fm | Fm | G7b9 | G7b9',
