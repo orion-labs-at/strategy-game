@@ -551,6 +551,139 @@ export const EREIGNISSE = {
       { name: 'Zwei kleine', text: 'Für jeden etwas.', folgen: { geld: -80, stimmung: { arbeiter: 4, bauern: 4, unternehmer: 2 } } },
     ],
   },
+
+  /* ---------- Nachspiele der Schnapsideen, siehe schnapsideen.ts. Neues immer ans Ende: Die Stelle in der Liste mischt beim Zufall mit. ---------- */
+
+  duennbier: {
+    umfang: 'land', titel: 'Das Bier wird dünn', wo: -1, absender: { name: 'Xaver Niedermoser', amt: 'Obmann der Brauer', ort: 'München' },
+    text: 'Am Preis ist nichts mehr zu machen, also sparen die Brauer am Malz. Durch ein volles Glas kann man inzwischen die Zeitung lesen, auch das Kleingedruckte.',
+    anzeichen: 'Am Stammtisch hält einer sein Glas gegen das Licht und sagt lange nichts.', reift: null,
+    wahlen: [
+      { name: '„Wasser ist auch gesund“', text: 'Du sagst es im Rundfunk. In den Wirtshäusern wird es sehr still.', schlagzeile: 'Regierung empfiehlt Wasser, das Wirtshaus schweigt', folgen: { stimmung: { arbeiter: -6, bauern: -2, unternehmer: 3 } } },
+      { name: 'Bierprüfer schicken', text: 'Gesucht werden zwanzig Beamte. Es melden sich vierhundert.', schlagzeile: 'Bierprüfer unterwegs: Dienstbeginn um zehn, Dienstende singend', folgen: { geld: -18, stimmung: { arbeiter: 3, unternehmer: -5 } } },
+      { name: 'Draufzahlen', text: 'Der Staat bezahlt das Malz, und die Brauer geloben Besserung.', schlagzeile: 'Staat zahlt das Malz: Der Schaum steht wieder', folgen: { stimmung: { arbeiter: 2, bauern: 2, unternehmer: 2 }, laufend: { geld: -6, monate: 5 } } },
+    ],
+  },
+  dreiUhr: {
+    umfang: 'land', titel: 'Um drei schläft das Amt noch immer', wo: -1, absender: { name: 'Adele Kirchgessner', amt: 'Pförtnerin im Ministerium', ort: 'Bonn' },
+    text: 'Der Mittagsschlaf geht bis zwei. Es ist drei, und durch das ganze Haus zieht ein Schnarchen, am lautesten aus der Abteilung für Fleiß.',
+    anzeichen: 'Im Ministerium geht nach dem Essen niemand mehr ans Telefon.', reift: null,
+    wahlen: [
+      { name: 'Schlafen lassen', text: 'Wer schläft, gibt kein Geld aus.', schlagzeile: 'Ministerium schläft weiter, die Kasse erholt sich', folgen: { geld: 10, stimmung: { unternehmer: -5 }, tempo: { mehr: -0.03, monate: 3 } } },
+      { name: 'Fünfhundert Wecker kaufen', text: 'Alle klingeln um zwei. Einer geht vor.', schlagzeile: 'Fünfhundert Wecker um zwei: Bonn ist wach', folgen: { geld: -16, stimmung: { arbeiter: -1, unternehmer: 4 } } },
+      { name: 'Schluss mit dem Schlaf', text: 'Die Kissen werden gegen Quittung eingesammelt.', schlagzeile: 'Kissen eingesammelt: Das Land gähnt', folgen: { stimmung: { arbeiter: -7, unternehmer: 6 }, tempo: { mehr: 0.03, monate: 3 } } },
+    ],
+  },
+  dauergrinsen: {
+    umfang: 'land', titel: 'Das ganze Land grinst', wo: -1, absender: { name: 'Ottokar Finsterwald', amt: 'Oberprüfer für Mienen', ort: 'Hannover' },
+    text: 'Seit Wochen grinsen alle, sogar beim Zahnarzt. Niemand zahlt mehr, und der Oberprüfer geht abends nicht mehr gern allein nach Hause. Aus jedem Fenster lächelt jemand.',
+    anzeichen: 'In der Straßenbahn lächeln plötzlich alle, und keiner fängt mit dem Aufhören an.', reift: null,
+    wahlen: [
+      { name: 'Weitergrinsen lassen', text: 'Es sieht freundlich aus, solange man nicht zu lange hinschaut.', schlagzeile: 'Das Land grinst weiter. Uns ist nicht wohl dabei', folgen: { stimmung: { arbeiter: -4, bauern: -4, unternehmer: -3 } } },
+      { name: 'Die Steuer abschaffen', text: 'Alle dürfen wieder schauen, wie ihnen ist. Zehn Pfennig gibt es zurück.', schlagzeile: 'Schlechte Laune wieder frei: Das Land atmet auf und schimpft', folgen: { geld: -22, stimmung: { arbeiter: 3, bauern: 3, unternehmer: 1 } } },
+      { name: 'Grinsen auch besteuern', text: 'Erlaubt ist nur noch ein mittleres Gesicht.', schlagzeile: 'Grinsen kostet jetzt auch: Muster für mittlere Gesichter hängen aus', folgen: { stimmung: { arbeiter: -6, bauern: -6, unternehmer: -4 }, laufend: { geld: 7, monate: 5 } } },
+    ],
+  },
+  riesenzwerg: {
+    umfang: 'land', titel: 'Ein Zwerg, höher als das Rathaus', wo: 'platz', absender: { name: 'Balduin Henkelmann', amt: 'Vorsitzender im Verschönerungsverein' },
+    text: 'In {stadt} steht ein Gartenzwerg, der das Rathaus überragt. Der Verein wollte nur, dass man ihn vom Bahnhof aus sieht. Man sieht ihn auch vom nächsten Bahnhof aus.',
+    anzeichen: 'In {stadt} hat der Verschönerungsverein sehr viel Stein bestellt und will nicht sagen, wofür.', reift: null,
+    wahlen: [
+      { name: 'Stehen lassen', text: 'Der Bürgermeister grüßt ihn morgens zuerst.', schlagzeile: 'Der Zwerg bleibt: Andere Städte messen schon ihre Türme', folgen: { stimmung: { bauern: -2, unternehmer: -4 }, hier: { arbeiter: 9, bauern: 7 } } },
+      { name: 'Das Rathaus aufstocken', text: 'Zwei Stockwerke mehr, dann stimmt die Ordnung wieder.', schlagzeile: 'Rathaus wächst: Der Zwerg nimmt es gelassen', folgen: { geld: -26, vorrat: { stein: -6 }, hier: { arbeiter: 9, bauern: 7, unternehmer: 9 } } },
+      { name: 'Den Zwerg abtragen', text: 'Aus der Mütze wird Straßenpflaster.', schlagzeile: 'Der große Zwerg ist weg. Die Stadt trauert in Hemdsärmeln', folgen: { vorrat: { stein: 14 }, stimmung: { arbeiter: -1 }, hier: { arbeiter: -10, bauern: -8, unternehmer: -3 } } },
+    ],
+  },
+  senfstreit: {
+    umfang: 'land', titel: 'Welcher Senf gehört dazu?', wo: -1, absender: { name: 'Brunhilde Sämann', amt: 'Sprecherin der Grillmeister', ort: 'Nürnberg' },
+    text: 'Zum Staatsgericht gehört ein Staatssenf. Der Süden sagt süß, der Norden sagt scharf, und eine Familie in Hessen redet seit Sonntag nur noch schriftlich miteinander.',
+    anzeichen: 'Auf einem Marktplatz stehen zwei Senftöpfe und zwei Lager, die sich nicht grüßen.', reift: null,
+    wahlen: [
+      { name: 'Scharf', text: 'In den Städten jubeln sie mit Tränen in den Augen.', schlagzeile: 'Scharf! Das Land weint und sagt, es sei vor Freude', folgen: { stimmung: { arbeiter: 3, bauern: -6 } } },
+      { name: 'Süß', text: 'Auf den Dörfern läuten sie die Glocken.', schlagzeile: 'Süß! Der Norden tunkt aus Protest gar nicht mehr', folgen: { stimmung: { arbeiter: -4, bauern: 5 } } },
+      { name: 'Beide, mit einer Kommission', text: 'Neun Fachleute kosten sich durch das Land. Der Bericht kommt, wenn sie satt sind.', schlagzeile: 'Senfkommission eingesetzt: Neun Leute, zwei Töpfe, kein Zeitplan', folgen: { geld: -20, stimmung: { arbeiter: 1, bauern: 2, unternehmer: -1 } } },
+    ],
+  },
+  haushaltGefressen: {
+    umfang: 'land', titel: 'Die Ministerin hat den Haushalt gefressen', wo: -1, absender: { name: 'Konrad Federkiel', amt: 'Kanzleirat, kurz vor der Rente', ort: 'Bonn' },
+    text: 'Der Entwurf lag offen auf dem Tisch, 212 Seiten mit Anlagen. Liesel kaut noch. So gründlich hat ihn bisher niemand im Haus verarbeitet.',
+    anzeichen: 'Im Landwirtschaftsministerium fehlen Akten. Dafür riecht es dort nach Wiese.', reift: null,
+    wahlen: [
+      { name: 'Dann gilt der alte', text: 'Der Haushalt vom letzten Jahr, mit neuem Datum.', schlagzeile: 'Neuer Haushalt sieht dem alten verblüffend ähnlich', folgen: { stimmung: { arbeiter: -1, bauern: 2, unternehmer: -5 } } },
+      { name: 'Neu schreiben, auf Pappe', text: 'Drei Nächte Arbeit. Pappe schmeckt ihr nicht, das wurde geprüft.', schlagzeile: 'Haushalt jetzt auf Pappe: schwer zu lesen, noch schwerer zu kauen', folgen: { geld: -18, stimmung: { bauern: 1, unternehmer: 3 } } },
+      { name: 'Liesel zurück auf die Weide', text: 'Mit Urkunde, Händedruck und lebenslang Heu.', schlagzeile: 'Liesel tritt zurück: „Muh“, erklärte sie der Presse', folgen: { stimmung: { arbeiter: -1, bauern: -9, unternehmer: 6 } } },
+    ],
+  },
+  neuerMontag: {
+    umfang: 'land', titel: 'Der Dienstag ist der neue Montag', wo: -1, absender: { name: 'Siegbert Morgenroth', amt: 'Kalendermacher', ort: 'Stuttgart' },
+    text: 'Alle kommen müde, der Kaffee schmeckt nach Kanne, und jeder seufzt: typisch Dienstag. Der Kalendermacher fragt, was er für nächstes Jahr drucken soll.',
+    anzeichen: 'Am Dienstagmorgen hört man in der Straßenbahn wieder das alte Seufzen.', reift: null,
+    wahlen: [
+      { name: 'Den Montag zurückholen', text: 'Er kommt pünktlich. Niemand holt ihn ab.', schlagzeile: 'Der Montag ist wieder da und tut, als wäre nichts gewesen', folgen: { stimmung: { arbeiter: -8, unternehmer: 6 } } },
+      { name: 'Den Dienstag auch abschaffen', text: 'Der Mittwoch schaut schon nervös.', schlagzeile: 'Dienstag gestrichen, Mittwoch unter Verdacht', folgen: { stimmung: { arbeiter: 7, bauern: -2, unternehmer: -11 }, tempo: { mehr: -0.07, monate: 4 } } },
+      { name: 'Den Sonntag verdoppeln', text: 'Zweimal ausschlafen, zweimal Braten, zweimal Besuch von Tante Hedwig.', schlagzeile: 'Zwei Sonntage je Woche: Der Braten wird knapp', folgen: { vorrat: { nahrung: -16 }, stimmung: { arbeiter: 4, bauern: 2, unternehmer: -5 }, tempo: { mehr: -0.04, monate: 3 } } },
+    ],
+  },
+  rheinlandung: {
+    umfang: 'land', titel: 'Die Rakete liegt im Rhein', wo: 2, absender: { name: 'Traugott Himmelreich', amt: 'Raketenbauer, vorher Dachdecker', ort: 'Köln' },
+    text: 'Sie flog elf Sekunden, davon sieben nach oben. Jetzt schaut nur noch die Spitze aus dem Wasser, und ein Angler möchte wissen, ob er sie behalten darf.',
+    anzeichen: 'Auf einer Wiese bei Köln zählt jemand laut rückwärts und fängt immer wieder von vorn an.', reift: null,
+    wahlen: [
+      { name: '„Es war immer ein U-Boot“', text: 'Du sagst es mit fester Stimme. Hinten im Saal hustet jemand.', schlagzeile: 'Regierung stellt klar: Der Mond war nie das Ziel', folgen: { stimmung: { arbeiter: -3, bauern: -2, unternehmer: -5 } } },
+      { name: 'Bergen und einschmelzen', text: 'Zwei Kähne, ein Kran und ein sehr stiller Ingenieur.', schlagzeile: 'Rakete geborgen: Aus Zuversicht wird wieder Stahl', folgen: { geld: -10, vorrat: { stahl: 6 }, stimmung: { arbeiter: -1, bauern: -1, unternehmer: -2 } } },
+      { name: 'Ein Ausflugsziel daraus machen', text: 'Rundfahrt um die Spitze, Kaffee und Kuchen an Bord.', schlagzeile: 'Einmal um die Rakete: Ausflugsdampfer auf Wochen ausgebucht', folgen: { geld: -22, stimmung: { arbeiter: 2, unternehmer: -3 }, laufend: { geld: 6, monate: 6 } } },
+    ],
+  },
+  mondflug: {
+    umfang: 'land', titel: 'Start! Sie fliegt wirklich', wo: 2, absender: { name: 'Traugott Himmelreich', amt: 'Raketenbauer, vorher Dachdecker', ort: 'Köln' },
+    text: 'Eine Klasse aus der neuen Schule hat nachgerechnet und ein Komma verschoben. Seitdem fliegt sie, und zwar nach oben. Der erste Funkspruch vom Mond lautet: Hier ist auch Montag.',
+    anzeichen: 'Auf einer Wiese bei Köln zählt jemand laut rückwärts und fängt immer wieder von vorn an.', reift: null,
+    wahlen: [
+      { name: 'Ein freier Tag für alle', text: 'Das ganze Land steht auf der Wiese und schaut nach oben.', schlagzeile: 'Wir sind oben! Das Land hat Genickstarre und ist glücklich', folgen: { stimmung: { arbeiter: 6, bauern: 3, unternehmer: 2 }, tempo: { mehr: -0.08, monate: 1 } } },
+      { name: 'Den Bauplan verkaufen', text: 'Er passt auf eine Papiertüte. Es ist auch eine.', schlagzeile: 'Mondplan verkauft: Käufer sucht noch, wo oben ist', folgen: { geld: 70, stimmung: { arbeiter: -3, unternehmer: 4 } } },
+      { name: 'Gleich noch eine bauen', text: 'Diesmal mit Fenster.', schlagzeile: 'Zweite Rakete bestellt, diesmal mit Vorhängen', folgen: { geld: -50, vorrat: { stahl: -6 }, stimmung: { arbeiter: 7, bauern: 4, unternehmer: 6 } } },
+    ],
+  },
+  buxtehude: {
+    umfang: 'land', titel: 'Durchbruch in Buxtehude', wo: 0, absender: { name: 'Hinnerk Tiefenbacher', amt: 'Tunnelmeister', ort: 'Buxtehude' },
+    text: 'Sie sind durch. Es ist nicht Australien, sondern der Keller einer Bäckerei in Buxtehude. Unterwegs lag Kohle, und die Bäckerin fragt, wer die Wand bezahlt.',
+    anzeichen: 'In einer Bäckerei in Buxtehude klopft es seit Tagen von unten.', reift: null,
+    wahlen: [
+      { name: 'Zuschütten und schweigen', text: 'Ein paar Säcke Kohle nimmst du mit. Der Tunnel war nie da.', schlagzeile: 'Tunnel? Welcher Tunnel?', folgen: { vorrat: { kohle: 10 }, stimmung: { arbeiter: -6, unternehmer: 1 } } },
+      { name: 'Die Kohle fördern', text: 'Aus der Weltreise wird eine Zeche.', schlagzeile: 'Kohle statt Känguru: Der Tunnel lohnt sich doch', folgen: { geld: -24, vorrat: { kohle: 45 }, stimmung: { arbeiter: 1, bauern: -3 } } },
+      { name: 'Umdrehen und weitergraben', text: 'Diesmal mit Kompass.', schlagzeile: 'Zweiter Versuch: Australien soll jetzt links liegen', folgen: { geld: -30, vorrat: { holz: -10, kohle: 10 }, stimmung: { arbeiter: 5, unternehmer: -5 } } },
+    ],
+  },
+  bilderbuchsommer: {
+    umfang: 'land', titel: 'Der Wetterminister ist ein Held', wo: -1, absender: { name: 'Cornelius Sonnleitner', amt: 'Minister für schönes Wetter', ort: 'Bonn' },
+    text: 'Der Sommer war herrlich, und der Minister nimmt alle Schuld auf sich. Auf der Straße ziehen die Leute den Hut. Im Amt verlangt er ein größeres Fenster.',
+    anzeichen: 'Der Wetterminister bittet um einen Termin und bringt seine Tabellen mit.', reift: null,
+    wahlen: [
+      { name: 'Höflich danken', text: 'Ein fester Händedruck, kein größeres Fenster.', schlagzeile: 'Dank für den Sommer, das Fenster bleibt klein', folgen: { stimmung: { arbeiter: 1, bauern: 2, unternehmer: -3 } } },
+      { name: 'Einen Orden verleihen', text: 'Die Sonne am Bande, vergoldet.', schlagzeile: 'Orden für den Sommer: Minister und Sonne strahlen um die Wette', folgen: { geld: -18, stimmung: { arbeiter: 2, bauern: 5 } } },
+      { name: 'Sonne ins Ausland verkaufen', text: 'Zwei Nachbarn haben schon angezahlt. Geliefert wird im nächsten Sommer.', schlagzeile: 'Sonne im Export: Im Inland wird es wolkig', folgen: { geld: 34, stimmung: { bauern: -7, unternehmer: 3 } } },
+    ],
+  },
+  regenmacher: {
+    umfang: 'land', titel: 'Der Wetterminister macht Regen', wo: -1, absender: { name: 'Cornelius Sonnleitner', amt: 'Minister für schönes Wetter', ort: 'Bonn' },
+    text: 'So schön war das Wetter, dass seit Wochen kein Tropfen fiel. Der Minister steht jeden Abend mit Gießkanne und Leiter auf dem Dach. Die Bauern bringen ihm Wasser hinauf.',
+    anzeichen: 'Der Wetterminister bittet um einen Termin und bringt seine Tabellen mit.', reift: null,
+    wahlen: [
+      { name: 'Weitergießen lassen', text: 'Unter der Leiter wächst schon etwas.', schlagzeile: 'Regen, aber nur vor dem Ministerium', folgen: { stimmung: { arbeiter: 1, bauern: -3, unternehmer: -3 } } },
+      { name: 'Gießkannen für alle Höfe', text: 'Jede mit Wappen und Dienstnummer.', schlagzeile: 'Zehntausend Gießkannen rollen aufs Land', folgen: { geld: -24, stimmung: { arbeiter: -1, bauern: 6 } } },
+      { name: 'Das Amt umbenennen', text: 'In „Ministerium für trockenes Wetter“. Alle Ziele sind sofort erreicht.', schlagzeile: 'Neues Türschild: Ministerium meldet vollen Erfolg', folgen: { geld: 8, stimmung: { bauern: -6, unternehmer: 3 } } },
+    ],
+  },
+  suendenbock: {
+    umfang: 'land', titel: 'Der Wetterminister ist schuld', wo: -1, absender: { name: 'Cornelius Sonnleitner', amt: 'Minister für schönes Wetter', ort: 'Bonn' },
+    text: 'Es hat neun Wochen geregnet. Vor dem Ministerium stehen Bauern mit nassen Hüten, und der Minister sagt, der Antrag auf Sonne sei falsch ausgefüllt gewesen.',
+    anzeichen: 'Der Wetterminister bittet um einen Termin und bringt seine Tabellen mit.', reift: null,
+    wahlen: [
+      { name: 'Dich vor ihn stellen', text: 'Du wirst nass. Er hat den Schirm.', schlagzeile: 'Regierung steht im Regen, und zwar wörtlich', folgen: { stimmung: { arbeiter: -2, bauern: -6 } } },
+      { name: 'Den Minister entlassen', text: 'Er bekommt eine Abfindung. Beim Hinausgehen hört es auf zu regnen.', schlagzeile: 'Minister geht, Sonne kommt. Er spricht von Zufall', folgen: { geld: -16, stimmung: { arbeiter: 1, bauern: 2, unternehmer: -1 } } },
+      { name: 'Schirme für alle', text: 'Schwarz, groß und mit Bundesadler am Griff.', schlagzeile: 'Schirme vom Staat: Jetzt scheint natürlich die Sonne', folgen: { geld: -32, stimmung: { arbeiter: 3, bauern: 3, unternehmer: 1 } } },
+    ],
+  },
 } as const satisfies Record<string, Ereigniswerte>;
 export type Ereignisart = keyof typeof EREIGNISSE;
 export const EREIGNISLISTE = Object.keys(EREIGNISSE) as Ereignisart[];

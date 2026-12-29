@@ -17,6 +17,7 @@ import * as figurentexte from '../src/werte/figuren';
 import * as lagetexte from '../src/werte/lage';
 import * as brieftexte from '../src/werte/leserbriefe';
 import * as politiktexte from '../src/werte/politik';
+import * as schnapstexte from '../src/werte/schnapsideen';
 import { THEMEN } from '../src/werte/themen';
 import { WARENLISTE } from '../src/werte/waren';
 import * as zieltexte from '../src/werte/ziele';
@@ -44,7 +45,7 @@ beforeEach(() => { p = land(3); [s] = p.staaten; });
 
 describe('Texte', () => {
   const alle: string[] = [], sammle = (x: unknown): void => { if (typeof x === 'string') alle.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(sammle); };
-  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, zieltexte, THEMEN].forEach(sammle);
+  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN].forEach(sammle);
 
   it('kommen ohne Gedankenstriche und ohne Lücken aus', () => {
     expect(alle.length).toBeGreaterThan(900);
@@ -186,8 +187,10 @@ describe('Figuren und Nachgeschichten', () => {
   it('haben mindestens vier Ketten, und jede Nachgeschichte hat einen Anfang', () => {
     const ketten = LAND.flatMap(e => ereigniswerte(e).wahlen.flatMap(w => w.folgen.danach ? [w.folgen.danach.art] : []));
     expect(new Set(ketten).size).toBeGreaterThanOrEqual(4);
-    for (const e of LAND) if (!ereigniswerte(e).reift) expect(ketten, e).toContain(e);
-    for (const e of ketten) expect(EREIGNISLISTE).toContain(e);
+    // Der Anfang ist eine frühere Antwort oder eine Schnapsidee.
+    const anfang = [...ketten, ...schnapstexte.SCHNAPSLISTE.flatMap(x => schnapstexte.schnapswerte(x).nachspiele)];
+    for (const e of LAND) if (!ereigniswerte(e).reift) expect(anfang, e).toContain(e);
+    for (const e of anfang) expect(EREIGNISLISTE).toContain(e);
   });
 
   it('erinnern sich an deine Antwort und kommen darauf zurück', () => {

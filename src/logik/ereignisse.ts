@@ -3,6 +3,7 @@ import { EREIGNISLISTE, EREIGNISREGEL as R, ereigniswerte, type Ereignisart, typ
 import { FIGURENLISTE, figurwerte, type Figur } from '../werte/figuren';
 import { GRUPPENLISTE } from '../werte/politik';
 import { GRUNDPREIS } from '../werte/handel';
+import { ideeZu } from '../werte/schnapsideen';
 import { aktengrund, bezirksworte, fuelle, satz, zitat } from '../werte/themen';
 import type { Mengen, Ware } from '../werte/waren';
 import { REGIONEN } from '../werte/welt';
@@ -17,7 +18,7 @@ import { fehltDafuer, regionenVon } from './regionen';
 import { raeumeBezirk } from './bauen';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
-import type { Erlebnis, Ergebnis, Partie, Staat, Vorfall } from './typen';
+import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall } from './typen';
 import { waehleAus, wuerfel } from './zufall';
 
 /* ---------- Reifen ---------- */
@@ -73,7 +74,8 @@ export function wahlProblem(s: Staat, wahl: Wahl): string | null {
   return fehltDafuer(s, kosten, geld);
 }
 
-function wirke(p: Partie, s: Staat, f: Folgen, titel: string, bezirk: number): void {
+/** Setzt Folgen um. `titel` steht als Ursache in der Stimmung und neben jeder Rate. */
+export function wirke(p: Partie, s: Staat, f: Folgen, titel: string, bezirk: number): void {
   const m = monat(p), grund = aktengrund(titel);
   if (f.geld) gibAus(s, 'entscheidungen', -f.geld);
   for (const [w, n] of [...eintraege(f.vorrat ?? {}), ...eintraege(f.verlust ?? {}).map(([w, n]): [Ware, number] => [w, -n])]) {
@@ -102,9 +104,13 @@ export function entscheide(p: Partie, s: Staat, nr: number): Ergebnis {
   return { ok: true };
 }
 
+/** Die Schnapsidee, die noch läuft, wenn dieses Ereignis ihr Nachspiel ist */
+export const laufendeIdee = (s: Staat, art: Ereignisart): Schnapslauf | null => { const x = s.schnaps?.at(-1); return x && x.ende === undefined && x.was === ideeZu(art) ? x : null; };
+
 function beende(p: Partie, s: Staat, nr: number): void {
-  const { art, bezirk } = s.ereignis!, w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen;
+  const { art, bezirk } = s.ereignis!, w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen, idee = laufendeIdee(s, art);
   s.ereignis = null;
+  if (idee) Object.assign(idee, { ende: monat(p), wahl: nr });
   wirke(p, s, wahl.folgen, w.titel, bezirk);
   if (w.figur) {
     const merkt = s.gedaechtnis[w.figur] ??= [];
@@ -164,6 +170,8 @@ export function ereignisMonat(p: Partie, s: Staat): void {
     s.naht = null;
     s.ereignis = { ...v, bis: m + regel.bedenkzeit };
     s.ereignisAb = m + regel.von;
+    const idee = laufendeIdee(s, v.art);
+    if (idee) Object.assign(idee, { da: m, nach: v.art, bezirk: v.bezirk });
     melde(p, s.nr, `${satz(ereigniswerte(v.art).titel)} Deine Entscheidung ist gefragt.`, 'warnung');
   }
   if (!s.naht) kuendigeAn(p, s, lage);

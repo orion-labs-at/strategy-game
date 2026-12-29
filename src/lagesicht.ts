@@ -4,7 +4,7 @@
  */
 import {
   besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, gebaeudeVon, haltungen, istErfuellt, lage, laufendeAusgaben, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
-  ganzeProzent, kommtAn, kraftwerke, landesgruende, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
+  ganzeProzent, kommtAn, kraftwerke, landesgruende, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
@@ -14,6 +14,7 @@ import { AMPEL, AMPELNAMEN, HILFT, LAGE, type Kernwert, type Wertfrage } from '.
 import { briefwerte } from './werte/leserbriefe';
 import { gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEIEN, VERSPRECHEN, WAHL } from './werte/politik';
 import { STROM } from './werte/regionen';
+import { ideeZu, schnapswerte } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
 import { AUSGABEN, STEUERLISTE, steuerwerte } from './werte/steuern';
 import { anzahlText, ausBezirk, bezirksworte, fuelle, gross, imBezirk, inMonaten, satz, THEMEN, zitat } from './werte/themen';
@@ -228,6 +229,8 @@ export function zeitleiste(p: Partie): Termin[] {
   if (s.ziel) { const z = zielwerte(s.ziel.was); neu('ziel', s.ziel.bis, `Ziel: ${z.titel}`, `${Math.min(z.menge, Math.max(0, Math.floor(zielFortschritt(p, s))))} von ${z.menge} geschafft. ${z.text}.`); }
   if (s.ereignis) neu('bedenkzeit', s.ereignis.bis, `Bedenkzeit: ${ereigniswerte(s.ereignis.art).titel}`, `Danach gilt ${zitat(ereigniswerte(s.ereignis.art).wahlen[0].name)}.`, { bezirk: s.bezirke.length > 1 ? s.ereignis.bezirk : -1 });
   if (s.naht) neu('ankuendigung', s.naht.ab, 'Es liegt etwas in der Luft', vorfalltext(p, s, s.naht, ereigniswerte(s.naht.art).anzeichen), { bezirk: s.bezirke.length > 1 ? s.naht.bezirk : -1 });
+  const idee = s.schnaps?.at(-1), nachspiel = idee && idee.ende === undefined && s.nachspiel.some(x => ideeZu(x.art) === idee.was) ? schnapstermin(p, s) : null;
+  if (nachspiel !== null) neu('ankuendigung', nachspiel, `Nachspiel: ${schnapswerte(idee!.was).titel}`, 'Was daraus wird, weiß noch niemand.', { etwa: true });
   if (p.weltlage && p.weltlage.ab > m) { const w = WELTLAGEN[p.weltlage.nr], { name } = WAREN[w.ware]; neu('ankuendigung', p.weltlage.ab, `Weltmarkt: ${name} wird ${w.faktor > 1 ? 'teurer' : 'billiger'}`, `${w.vorbote} ${w.faktor > 1 ? 'Wer viel davon braucht, deckt sich vorher ein.' : 'Wer verkaufen will, tut es besser vorher.'}`); }
   for (const a of p.angebote) if (a.an === SPIELER || a.von === SPIELER) neu('bedenkzeit', a.bis, `Bedenkzeit: Vertrag über ${WAREN[a.ware].name}`, 'Danach verfällt das Angebot.');
   if (s.brief) neu('bedenkzeit', s.brief.bis, 'Leserbrief', 'Danach wandert er in die Ablage.', { bezirk: s.brief.bezirk });
@@ -246,7 +249,8 @@ export function zeitleiste(p: Partie): Termin[] {
   if (WINTER.monate.includes(kal)) neu('winter', bis(ende), 'Der Winter ist vorbei', luecke > 0 ? `Bis dahin ${luecke === 1 ? 'fehlt' : 'fehlen'} etwa ${luecke} Kohle.` : 'Die Kohle reicht bis dahin.');
   else neu('winter', bis(start), 'Der Winter beginnt', luecke > 0 ? `Für alle Öfen ${luecke === 1 ? 'fehlt' : 'fehlen'} noch etwa ${luecke} Kohle.` : 'Die Kohle reicht nach heutigem Stand.');
   for (const x of STEUERLISTE) if (s.steuerAb[x] > m) neu('steuer', s.steuerAb[x], steuerwerte(x).name, 'Ab dann lässt sie sich wieder ändern.');
-  for (const x of s.nachwirkung) if (x.geld) { if (x.ab > m) neu('raten', x.ab + 1, `Erste Rate: ${x.text}`, `Dann ${mitVorzeichen(x.geld)} Geld im Monat.`); else neu('raten', x.bis, `Letzte Rate: ${x.text}`, `Bis dahin ${mitVorzeichen(x.geld)} Geld im Monat.`); }
+  const rate = (x: { geld: number }): string => x.geld > 0 ? 'Einnahme' : 'Rate';
+  for (const x of s.nachwirkung) if (x.geld) { if (x.ab > m) neu('raten', x.ab + 1, `Erste ${rate(x)}: ${x.text}`, `Dann ${mitVorzeichen(x.geld)} Geld im Monat.`); else neu('raten', x.bis, `Letzte ${rate(x)}: ${x.text}`, `Bis dahin ${mitVorzeichen(x.geld)} Geld im Monat.`); }
   return liste.sort((a, b) => a.in - b.in);
 }
 
@@ -264,6 +268,8 @@ export function faeden(p: Partie): string[] {
   if (q.antrag) sag(80, `Das Parlament stimmt ${monate(q.antrag.am - m)} über ${gesetzwerte(q.antrag.gesetz).name} ab.`);
   s.bezirke.forEach(b => { if (b.streik) sag(88, b.streik.ab > m ? `${GRUPPEN[b.streik.gruppe].name} drohen ${imBezirk(b.name)} mit Streik.` : `${gross(imBezirk(b.name))} wird gestreikt.`); });
   if (s.ziel) { const z = zielwerte(s.ziel.was), stand = Math.min(z.menge, Math.max(0, Math.floor(zielFortschritt(p, s)))), rest = s.ziel.bis - m; sag(70, `Dein Ziel ${zitat(z.titel)}: ${stand} von ${z.menge} geschafft, ${rest <= 1 ? 'die Frist läuft ab' : `noch ${rest} Monate`}.`); }
+  const idee = s.schnaps?.at(-1);
+  if (idee && idee.ende === undefined && idee.da === undefined) sag(68, `Es läuft noch eine Schnapsidee, ${zitat(schnapswerte(idee.was).titel)}, und das Nachspiel kommt bestimmt.`);
   const [naechster] = gebaeudeVon(p, SPIELER).filter(g => g.bau).map(g => ({ g, rest: bauende(p, g) })).sort((a, b) => a.rest - b.rest);
   if (naechster) { const ort = stadtNahe(p, naechster.g.feld), { name } = gebaeudeWerte(naechster.g.typ); sag(65, `Auf der Baustelle${ort ? ` bei ${ort}` : ''} ist es bald so weit: ${name}, ${naechster.rest < 1 ? 'fast fertig' : `noch etwa ${anzahlText(Math.ceil(naechster.rest), 'Monat', 'Monate')}`}.`); }
   const [aerger] = [...GRUPPENLISTE].sort((a, b) => q.stimmung[a] - q.stimmung[b]), [klage] = q.gruende[aerger].filter(([, n]) => n < 0);
