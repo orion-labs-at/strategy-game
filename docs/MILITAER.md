@@ -125,7 +125,7 @@ Einige Großmächte besitzen schon am Start Schlachtschiffe und ältere Träger.
 - **Unterhalt:** 25 Geld und 6 Öl im Monat
 - **Trägergruppe:** Träger, mindestens 2 Zerstörer und 1 Versorgungsschiff. Fehlt der Geleitschutz, ist er leichte Beute
 - **Wirkung im Frieden:** Vor einer fremden Küste ist er eine Drohung. Er stärkt Forderungen, verschlechtert aber die Beziehungen in der ganzen Region
-- **Verlust:** ein nationales Trauma. Die Patrioten verlangen Vergeltung, die Kriegsmüdigkeit steigt stark
+- **Verlust:** ein nationales Trauma. Die Patrioten verlangen Vergeltung, der Kriegswille sinkt stark (Abschnitt 7)
 - Jeder darf Träger bauen. Für die meisten Kleinstaaten ist er unbezahlbar, sie setzen besser auf U-Boote, Schnellboote und Verbündete
 
 Seeblockaden sperren Häfen und Meerengen. Sie wirken wie Sanktionen mit Gewalt und gelten als Kriegsgrund. Wie Konvois Handelsschiffe schützen, steht in `WELT.md`, Abschnitt 6.
@@ -242,16 +242,63 @@ Solange eine Stadt mit Vierteln hält, kommt der Angreifer in ihrer Region nicht
 | Großstadt, Hauptstadt | 6 | Stadtschlacht |
 | Hauptstadt einer Großmacht | 8 | Stadtschlacht |
 
-In der Stadtschlacht siehst du die Stadt im selben 3D-Stil wie die Karte, drehbar und zum Heranzoomen. Du befiehlst, welche Verbände welches Viertel angreifen, halten oder räumen. Du kannst sie auch einem General übergeben (Abschnitt 8) und jederzeit wieder einsteigen. Bei Beginn pausiert das Spiel (abschaltbar). Die Welt läuft danach weiter.
+In der Stadtschlacht siehst du die Stadt im selben 3D-Stil wie die Karte, drehbar und zum Heranzoomen. Du befiehlst, welche Verbände welches Viertel angreifen, halten oder räumen. Du kannst sie auch einem General übergeben (Abschnitt 8) und jederzeit wieder einsteigen. Bei Beginn pausiert das Spiel (abschaltbar).
 
-**Klein anfangen:** Zuerst entsteht eine Teststadt mit Infanterie, Kampfpanzer und Artillerie und wenigen zerstörbaren Gebäuden. Trägt sie, folgen die großen Städte. Die Regeln laufen ohne Browser: Dieselben Befehle führen mit und ohne Bild zum selben Ausgang.
+**Zeit:** Führst du selbst, dauert ein Gefecht 5 bis 8 Minuten und zählt als ein Monat. Die Welt läuft in dieser Zeit weiter, nur entsprechend langsamer. Im Gefecht gibt es Pause, 1x und 2x (Startwerte). Führt der General, läuft der Monat so schnell wie immer. Das Verhältnis ist fest und hängt nie von der Uhr oder vom Rechner ab: Dieselben Befehle führen mit und ohne Bild zum selben Ausgang.
+
+**Klein anfangen:** Zuerst entsteht eine Teststadt mit wenigen zerstörbaren Gebäuden (siehe unten). Trägt sie, folgen die großen Städte und danach Schritt für Schritt mehr Tiefe.
+
+### Wie lange eine Eroberung dauert
+
+Entscheidung von Finn (`IDEEN-2026-12-29.md`, Kapitel 53):
+
+- Das Spiel soll lange spielbar sein. Eine Stadt lässt sich nicht sofort einnehmen
+- Wie lange es dauert, hängt vom **Widerstand der Stadt** ab
+- Auf offenem Land und in kleinen Orten reicht ein einfacher Angriff direkt auf der Karte
+
+So kann daraus eine Regel werden (Vorschlag, ungetestete Startwerte):
+
+| Widerstand der Stadt | Dauer | Gefechte |
+|---|---|---|
+| schwach | etwa 1 Monat | keines oder ein kurzes, oft kampflose Übergabe |
+| mittel | 2 bis 4 Monate | ein bis zwei |
+| stark | 6 Monate und mehr | einkesseln, belagern und mehrere Gefechte nacheinander. Drei bis fünf spielst du selbst, den Rest führt der General |
+
+- **Kein neuer Kampfwert:** Die Einstufung fasst zusammen, was es schon gibt: Zahl, Moral und Nachschub der Verteidiger, Befestigung, Haltung der Bewohner und Aussicht auf Entsatz. Mit dem Widerstand einer besetzten Region (Abschnitt 12) hat sie nichts zu tun
+- **Vorher zu sehen:** Vor dem Angriff steht die voraussichtliche Dauer mit ihren Gründen da. Beim Gegner ist sie eine Schätzung, mit guter Aufklärung genauer
+- **Sie ändert sich:** Gekappter Nachschub verkürzt die Schlacht, Entsatz oder ein gescheiterter Sturm verlängert sie. Du kannst den Widerstand auch gezielt senken (Abschnitt 11)
+- **Die Zeiten in den Phasen unten gelten weiter.** Sie sagen, wie lange ein Sturm auf ein einzelnes Viertel oder eine Belagerung dauert. Bei schwachem Widerstand geben die übrigen Viertel auf, sobald der Stadtkern fällt
+- Zwischen den Gefechten regierst du normal weiter. Ein Feldzug kann sich so über mehrere Abende ziehen
+
+### Die Teststadt
+
+Das erste spielbare Gefecht (`IDEEN-2026-12-29.md`, Kapitel 52). Es ist ein erfundenes Manöver in Wien, direkt aus dem Menü zu starten, als Angreifer oder Verteidiger, und gehört zu keiner Partie. Österreich hat 1950 keine eigene Armee, deshalb kommt der Kampf um Wien im Testlauf so nicht vor. In einer Partie hat Wien wie jede Hauptstadt sechs Viertel, hier sind es vier. Alle Zahlen sind Startwerte.
+
+| | |
+|---|---|
+| Viertel | Vorstadt, Bahnhof, Industrie, Altstadt. Eine Brücke verbindet Vorstadt und Altstadt, der Funkturm steht in der Altstadt |
+| Angreifer | 6 Verbände: 4 Infanterie, 1 Kampfpanzer, 1 Artillerie |
+| Verteidiger | 4 Infanterieverbände und drei Barrikaden, die sie verteilen |
+| Ziel (Vorschlag) | Die Vorstadt gehört dem Angreifer schon, er muss die Altstadt nehmen. Auch hier entscheidet ein Gefecht nur einen Abschnitt, nicht die ganze Stadt |
+| Befehle | Vorrücken, Halten, Umgehen, Unterstützen mit Artillerie, Zurückziehen |
+
+1. **Lagebesprechung, 30 Sekunden:** Ziel, bekannte Gegner, geschätzte Stärke. Ein General schlägt einen Plan vor, du übernimmst oder änderst ihn
+2. **Aufstellung** in der eigenen Zone
+3. **Gefecht:** über die Brücke, kurz und verlustreich, oder außen herum durch die Industrie, lang und sicherer. Artillerie einsetzen oder die Stadt schonen, eine Reserve zurückhalten oder alles werfen
+4. **Wendepunkt** etwa zur Hälfte, immer aus der Lage: ein Gegenangriff, eine gesprengte Brücke oder ein Angebot zum freien Abzug
+5. **Ende:** Das Ziel ist genommen, eine Seite weicht, oder die Zeit ist um. Dann zählt, wer was hält
+6. **Auswertung:** Verluste, Gefangene, Schäden und die zwei Gründe, die den Ausschlag gaben
+
+- Ein Balken je Viertel zeigt, wem es gehört. Über jedem Verband stehen Stärke und Moral
+- Gegner siehst du nur, wo eigene Truppen hinsehen. Zuletzt gesehene Stellungen bleiben blass stehen
+- Frontal ohne Plan scheitert meist. Selbst zu führen darf etwas besser sein als der General, aber nur so wenig, dass Abgeben nie dumm ist
 
 ### Ein Gefecht führen
 
 - **Aufstellen:** Vor dem Gefecht setzt du deine Truppen in eine Aufstellungszone. Reichweite und Deckung siehst du dabei. Verteidiger bauen vorher Barrikaden und Schützengräben und richten sich in Gebäuden ein
 - **Gruppen statt Soldaten:** Du malst Angriffspfeile auf die Karte, den Weg finden die Gruppen selbst
 - **Aktive Pause:** Auch wenn die Zeit steht, nimmt das Spiel Befehle an
-- **Das Bild sagt, was los ist:** Truppen in Deckung, brennende Häuser, Wracks und Trümmer, die Straßen sperren und Schutz geben. Wer wenig Moral hat, zögert, flieht oder hebt die Hände. Alles davon folgt aus den Regeln. In Etappe 4 reicht das Nötige, die Fülle kommt in Etappe 11
+- **Das Bild sagt, was los ist:** Truppen in Deckung, brennende Häuser, Wracks und Trümmer, die Straßen sperren und Schutz geben. Wer wenig Moral hat, zögert, flieht oder hebt die Hände. Alles davon folgt aus den Regeln. In Etappe 4 reicht das Nötige: Bewegung, Mündungsfeuer, Rauch, drehende Panzertürme, drei Schadensstufen je Gebäude und weiße Fahnen. Die Fülle kommt in Etappe 11
 - **Waffenruhe:** Beide Seiten können 1 Monat Ruhe vereinbaren, um Verwundete zu bergen. Das senkt die Verluste beider um ein Drittel. Wer sie bricht, hat vor allen Staaten einen Vertrag gebrochen (`POLITIK.md`, Abschnitt 7)
 - **Auswertung:** Danach zeigt ein Zeitraffer den Verlauf, und ein Bericht nennt, was den Ausschlag gab
 
@@ -329,14 +376,28 @@ Das ganze Land kapituliert nur, wenn Hauptstadt **und** Ausweichsitz verloren si
 
 ### Lange Schlachten
 
-Um Hauptstädte und wenige wichtige Städte wird lange gekämpft. Eine solche Schlacht besteht aus mehreren **Gefechten** über Monate, und jedes entscheidet nur einen Abschnitt, also ein oder zwei Viertel. Danach geht es zurück auf die große Karte, wo Nachschub, Verstärkung und Politik weiterlaufen.
+Wo der Widerstand der Stadt stark ist, wird lange gekämpft, meist um Hauptstädte und wenige wichtige Städte. Eine solche Schlacht besteht aus mehreren **Gefechten** über Monate, und jedes entscheidet nur einen Abschnitt, also ein oder zwei Viertel. Danach geht es zurück auf die große Karte, wo Nachschub, Verstärkung und Politik weiterlaufen.
 
 - **Umkämpfte Gebäude:** Fabrik, Bahnhof und andere Schlüsselpunkte wechseln mehrmals den Besitzer. Den Vorteil hat, wer sie am Monatsende hält
 - **Ruinen helfen dem Verteidiger:** Der Beschuss senkt den Wert eines Viertels nur, solange er andauert. Liegt es danach in Trümmern, zählt es für die Verteidiger 0,1 mehr als vorher
 - **Erschöpfung:** Ab dem dritten Monat im selben Viertel verliert ein Verband jeden Monat 3 Moral zusätzlich, bis du ihn ablöst
 - **Nachschub entscheidet:** Winter, Hunger und fehlende Munition brechen eher eine Armee als der nächste Sturm. Wer sich in der Stadt festbeißt, kann selbst von außen eingeschlossen werden
-- **Nur das Wichtige selbst:** Die entscheidenden Gefechte bietet dir das Spiel an, den Rest führt der General nach deinen Richtlinien
+- **Nur das Wichtige selbst:** Die drei bis fünf entscheidenden Gefechte bietet dir das Spiel an, den Rest führt der General nach deinen Richtlinien
 - **Spuren:** Schäden bleiben sichtbar, bis jemand wieder aufbaut (Abschnitt 12)
+
+### Mehr Tiefe, sobald die Teststadt trägt
+
+Aus `IDEEN-2026-12-29.md`, Kapitel 55. Die Teststadt bleibt bewusst schlank. Danach kommt eines nach dem anderen, und was in der Probe nur Arbeit macht, fällt weg.
+
+| Schritt | Was dazukommt | Grundlage |
+|---|---|---|
+| 1. Bewegung | Angriffe von der Seite oder von hinten wirken stärker. Eine Gruppe hält den Gegner in Deckung, während eine andere vorrückt | Teststadt |
+| 2. Plan | Aufklärung deckt Schwachstellen auf. Ein Ausweichplan greift von selbst: „Hält die Brücke nicht, Angriff im Norden“. Morgengrauen überrascht, nimmt aber auch dir die Sicht | Schritt 1 |
+| 3. Gegner mit Stil | Fremde Generäle haben denselben Charakter wie eigene (Abschnitt 8). Sie verlegen Truppen, wo Druck entsteht, und locken mit Scheinrückzügen, die man erkennen kann | Generäle |
+| 4. Knappes | Munition und Treibstoff kommen aus dem Vorrat an Waffen und Öl. Luftschlag und Nebelwand gehen nur wenige Male. Fällt ein Kommandeur aus, reagiert seine Gruppe langsamer, bis Ersatz da ist | Nachschub |
+| 5. Abwechslung | Andere Ziele: einen Konvoi durchbringen, eine Brücke bis zur Verstärkung halten, einen General gefangen nehmen. Zusatzziele wie „Kraftwerk unbeschädigt“ lohnen sich. Bei einem Patt ist ein Kompromiss möglich | Schritt 1 bis 4 |
+
+Höhen und Kirchtürme geben mehr Sicht und Reichweite, Hochhäuser erst in den Jahrzehnten, in denen es sie gibt. Nebel als Wetter kommt mit den Jahreszeiten in Etappe 5. Verbände, die oft zusammen gekämpft haben, bekommen einen kleinen Bonus (Abschnitt 8, „Verbände mit Namen“).
 
 ### Wahrzeichen
 
@@ -400,6 +461,26 @@ Gefangene entstehen vor allem, wenn sich Verbände ergeben. Ein Verband sind bis
 
 Härte bringt keinen militärischen Vorteil: Wer weiß, was ihn erwartet, kämpft länger. Dein Umgang spricht sich herum und wirkt auch im nächsten Krieg.
 
+### Kriegswille
+
+Moral hat ein Verband, Kriegswille hat ein Land (`IDEEN-2026-12-29.md`, Kapitel 63, Startwerte). Er läuft bei beiden Seiten von 0 bis 100. Was anderswo Kriegsmüdigkeit heißt, ist nichts Eigenes: Es ist ein sinkender Kriegswille.
+
+| Hebt ihn | Senkt ihn |
+|---|---|
+| Siege | Verluste und verlorene Städte |
+| ein gerechter Grund, vor allem Verteidigung | die Dauer des Krieges |
+| | Mangel zu Hause, ab Etappe 5a auch Sanktionen |
+
+| Kriegswille | Folge |
+|---|---|
+| ab 50 | Das Land trägt den Krieg mit |
+| unter 50 | Der Unmut wächst: bis Etappe 6 als sinkende Stimmung und Streikdrohung, danach als Protest |
+| unter 25 | Volk, Minister und Generäle drängen auf Frieden. Erzwingen können sie ihn nicht, unterschreiben musst immer du |
+
+- Zu jedem Punkt steht der Grund da. Beim Gegner siehst du eine Schätzung
+- Bots folgen denselben Zahlen. Unter 25 bietet ein Bot von sich aus Frieden an, wenn sein Charakter ihn nicht zu stolz macht
+- Ein Ereignis senkt nie zugleich Zustimmung und Kriegswille mit demselben Grund. Sonst zählt es doppelt
+
 ## 8. Befehlskette im Krieg
 
 Du bist das Oberhaupt. Unter dir stehen Verteidigungsminister, Generäle und ihre Verbände. Für jede Front, Flotte und Stadt stellst du ein, wie viel du selbst machst. Die drei Stufen sind dieselben wie in allen anderen Bereichen (`STAAT.md`, Abschnitt 6):
@@ -446,6 +527,29 @@ Ob er sich daran hält, folgt den Regeln für alle Unterstellten (`STAAT.md`, Ab
 - **Diktatur:** Befehle gelten sofort. Generäle melden dir lieber gute Zahlen, deshalb weichen ihre Schätzungen stärker ab
 - **Loyalität** folgt denselben Regeln wie bei Ministern (`STAAT.md`, Abschnitt 5). Ein siegreicher, beliebter und übergangener General ist die häufigste Ursache eines Putsches. Das kündigt sich an
 - Verantwortung bleibt bei dir: Was dein General tut, rechnet die Welt dir zu. Du kannst ihn anklagen oder entlassen, das senkt das Urteil um 10
+
+### Ein Feldzug von Anfang bis Ende (Etappe 4)
+
+So greifen die Regeln dieser Datei ineinander (`IDEEN-2026-12-29.md`, Kapitel 63). Neue Zahlen sind Startwerte.
+
+| Schritt | Was du tust | Was gilt |
+|---|---|---|
+| 1. Anlass und Ziel | Ein Streit aus der Lage: Gebiet, Rohstoffe, Grenzverletzung, bedrohter Verbündeter. Du wählst ein bis drei Kriegsziele | Jedes Ziel hat einen Preis am Verhandlungstisch. Vorher siehst du Dauer, Kosten und wer eingreift (Abschnitt 5) |
+| 2. Vorbereitung, 2 bis 6 Monate | Partner gewinnen, Vorräte anlegen, verlegen, aufklären, sabotieren | Offen warnt den Gegner. Heimlich ist langsamer und riskanter und geht nur mit Truppen, die schon stehen: Eine Mobilmachung dauert 3 Monate und ist immer zu sehen. Ein Ultimatum kann das Ziel ohne Krieg bringen |
+| 3. Kriegsrat | Zwei Generäle legen zwei Pläne auf die Karte, zum Beispiel schneller Stoß oder langsame Zange. Du wählst, änderst oder planst selbst | wie „Vorschlag“ in der Tabelle oben, nur mit zwei Plänen |
+| 4. Feldzug | Alle 1 bis 2 Monate eine wichtige Entscheidung: nachstoßen oder Nachschub sichern, Reserven einsetzen, auf Kriegswirtschaft umstellen, Lebensmittel rationieren | Ein Lagebild zeigt je Abschnitt Front und Nachschub und je Ziel den Fortschritt. Entscheidende Stadtschlachten führst du auf Wunsch selbst |
+| 5. Frieden | jederzeit anbieten, direkt oder über einen Vermittler | Was du fordern kannst, folgt aus gehaltenem Gebiet, Gefangenen und dem Kriegswillen beider Seiten |
+| 6. Danach | Bilanz lesen, demobilisieren, wieder aufbauen | Truppen ziehen sichtbar heim, die Wirtschaft stellt zurück. Der Unterlegene kann Jahre später Vergeltung suchen |
+
+- **Vier Ausgänge:** Sieg, Teilerfolg, Niederlage oder Waffenstillstand. Der Waffenstillstand ist ein Vertrag, der die Front einfriert und die Grenze offen lässt. Wer ihn bricht, bricht einen Vertrag
+- **Ziele erweitern:** Wer gut liegt, darf mehr verlangen. Das verlängert den Krieg und verschlechtert das Urteil der Welt
+- **Kriegswirtschaft:** Fabriken liefern Waffen statt Güter, die Läden werden leerer
+- **Rationierung** halbiert den Verbrauch und kostet Stimmung (`STAAT.md`, Abschnitt 8). Der Schwarzmarkt, der daraus wächst, kommt mit Etappe 7
+- **Regierung stürzen** geht als Kriegsziel nur über Hauptstadt und Friedensvertrag. Eine abhängige Regierung einsetzen kannst du ab Etappe 5
+- **Umfang:** Ein begrenzter Krieg dauert etwa 6 bis 12 Monate, ein großer mehrere Jahre. Eine einzige stark verteidigte Stadt kann den kleinen schon füllen
+- **Bots** bereiten jeden Krieg weiter mindestens 6 Monate vor
+
+**Erster Testfall:** ein erfundener Grenzstreit zwischen zwei Staaten des Testlaufs um eine Region mit einer Stadt, spielbar von der Vorbereitung bis zum Frieden.
 
 ### Verbände mit Namen (Etappe 4)
 
@@ -642,10 +746,27 @@ Du kannst einen Gegner besiegen, ohne ihn frontal anzugreifen. Dafür musst du w
 | Weg | Schaden | Kosten und Risiko | Ab Etappe |
 |---|---|---|---|
 | Luftangriff | Werk zerstört, bis es neu gebaut ist | Flugzeuge, zivile Opfer, und jeder weiß, wer es war | 4 |
-| Kommandotrupp | Werk steht 9 Monate | 2 Monate Vorbereitung. Fliegt er auf, ist es ein Kriegsgrund | 8 |
+| Kommandotrupp | Werk steht 9 Monate | 2 Monate Vorbereitung. Fliegt er auf, ist es ein Kriegsgrund | 8, einfache Trupps um eine Stadt schon 4 |
 | Verdeckte Sabotage | Werk steht 6 Monate | 8 Monate Arbeit eines Agenten, am schwersten zu entdecken (`POLITIK.md`, Abschnitt 8) | 8 |
 
 Der Gegner lernt daraus. Er verteilt seine Betriebe, tarnt sie, verlegt sie unter die Erde oder stellt Attrappen auf. Das kostet ihn Zeit und Geld, und du musst neu aufklären.
+
+**Eine Stadt vor dem Sturm schwächen (4, von Finn gewünscht):** Vor und während einer Eroberung kannst du den Widerstand der Stadt gezielt senken, statt frontal anzugreifen (`IDEEN-2026-12-29.md`, Kapitel 53, Startwerte).
+
+| Aktion | Wirkung | Wer | Ab Etappe |
+|---|---|---|---|
+| Lager oder Bahnlinie treffen | der Nachschub fällt einen Monat aus | Kommandotrupp oder Luftangriff | 4 |
+| Kraftwerk oder Funk lahmlegen | wie der Verlust des Schlüsselpunkts, einen Monat lang (Abschnitt 6) | Kommandotrupp oder Luftangriff | 4 |
+| Brücke sichern | sie wird nicht gesprengt | Kommandotrupp | 4 |
+| Stellungen auskundschaften | Dauer und Verluste lassen sich genauer schätzen, Barrikaden sind bekannt | Kommandotrupp oder Flugzeug | 4 |
+| Moral mit Flugblättern und Funk senken | Verteidiger verlieren Moral, wenn die Lage wirklich schlecht ist | Flugzeug, ab 8 auch Agenten | 4 |
+| Kommandeur bestechen oder zum Aufgeben bewegen | Übergabe wird wahrscheinlicher | Agenten | 8 |
+| Unzufriedene in der Stadt gewinnen | Bewohner helfen dir | Agenten | 8 |
+
+- Gelingt es, sinkt der Widerstand der Stadt sichtbar. Misslingt es, ist der Verteidiger gewarnt, und er steigt
+- Ob es gelingt, folgt aus Vorbereitung und Bewachung, wie bei Agenten (`POLITIK.md`, Abschnitt 8). Die Einschätzung steht vorher da
+- Der Kommandotrupp der Etappe 4 ist ein Infanterieverband mit einem Monat Vorbereitung und erreicht nur Ziele rund um die Stadt, die du angreifst. Das Spezialkommando für alles andere bleibt in Etappe 8
+- Kurze Aufträge für Agenten dauern hier 1 bis 3 Monate statt 8 und wirken entsprechend kleiner
 
 **Täuschen (8):** Attrappen, falscher Funk und Scheinangriffe locken Truppen an die falsche Stelle. Ein Gegner mit guter Aufklärung merkt es. Dasselbe kann er mit dir machen.
 
@@ -704,7 +825,7 @@ In Kolonien gibt es Überfälle und befreite Gebiete ab Etappe 5, im eigenen Lan
 | Sold | wie in `REGELN.md` | + 50 % |
 | Erfahrung neuer Verbände | keine | 10 % |
 | Reserve | jeder entlassene Verband | nur jeder zweite |
-| Stimmung | Studenten dagegen, in langen Kriegen alle Familien | Kriegsmüdigkeit wächst halb so schnell |
+| Stimmung | Studenten dagegen, in langen Kriegen alle Familien | die Dauer senkt den Kriegswillen nur halb so schnell |
 
 Die Wehrform regelt das Gesetz Wehrdienst. Es kommt mit dem Militär in Etappe 4, seine volle Wirkung auf die Volksgruppen mit Etappe 6. Der Umbau dauert 12 Monate.
 
@@ -738,13 +859,13 @@ Das Wetter steht vor jedem Angriff in der Vorschau. Ein guter General rechnet da
 
 Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in einer Testpartie nur Arbeit macht, wird vereinfacht oder gestrichen.
 
-- **Etappe 4:** Infanterie, Kampfpanzer, Artillerie, Erdkampfflugzeug, das einfache Urteil der Welt mit Vorschau, wer eingreift, Gesetz Wehrdienst, sichtbare Märsche. Kontrolle über Gebiet mit Feldlager, Garnison, Festung, Depot und vorgeschobenem Flugplatz. Stadtschlachten in vier Phasen im 3D-Stil der Karte, zuerst in einer kleinen Teststadt, danach lange Schlachten um Hauptstädte. Lieferwege und Kessel auf der Karte, Verbände mit Namen, Wahrzeichen, Moral, Gefangene, Besatzung mit eigener oder örtlicher Verwaltung, Generäle auf den drei Stufen mit Richtlinien
+- **Etappe 4:** Infanterie, Kampfpanzer, Artillerie, Erdkampfflugzeug, das einfache Urteil der Welt mit Vorschau, wer eingreift, Gesetz Wehrdienst, sichtbare Märsche. Kontrolle über Gebiet mit Feldlager, Garnison, Festung, Depot und vorgeschobenem Flugplatz. Stadtschlachten in vier Phasen im 3D-Stil der Karte, zuerst in der Teststadt mit vier Vierteln, danach mit einer Dauer, die dem Widerstand der Stadt folgt, und langen Schlachten. Einfache Kommandotrupps, die eine Stadt vor dem Sturm schwächen. Kriegswille, Kriegsrat und der ganze Feldzug vom Kriegsgrund bis zum Frieden. Zuletzt Schritt für Schritt mehr Tiefe im Gefecht. Lieferwege und Kessel auf der Karte, Verbände mit Namen, Wahrzeichen, Moral, Gefangene, Besatzung mit eigener oder örtlicher Verwaltung, Generäle auf den drei Stufen mit Richtlinien
 - **Etappe 5:** alle übrigen Einheiten, die keine Technik aus Abschnitt 9 brauchen, Schiffe, Blockaden und Minen, Marinestützpunkt und Radar, Stützpunkte im Ausland, Militärberater, Söldnergruppen und Friedenstruppen, ein ganzes Land abriegeln, abgestimmte Landungen, Marionettenregierungen, Guerilla und befreite Gebiete in den Kolonien, Manöver, Jahreszeiten, Austausch von Gefangenen mitten im Krieg, volles Urteil mit Weltrat, Vorschau mit Bündnissen, Truppenabzug an Grenzen
 - **Etappe 6:** Veteranen, Wehrform mit voller Wirkung auf die Volksgruppen, Grenzpolizei, Präsidentengarde
-- **Etappe 8:** Überfälle und Sabotage im eigenen Land, Spezialkommandos, Täuschung, Befreiung von Geiseln
+- **Etappe 8:** Überfälle und Sabotage im eigenen Land, Spezialkommandos, Agenten vor einer Stadteroberung, Täuschung, Befreiung von Geiseln
 - **Etappe 9:** Forschung und Technik der 1950er bis 1980er mit allen Einheiten, die sie brauchen, Raketen und Satelliten, Atomwaffen, Alarmstufen, rotes Telefon, Zivilschutz, Atomtests und Abrüstungsverträge
 - **Etappe 10:** befreite Gebiete im eigenen Land und offener Bürgerkrieg mit regulären Verbänden
-- **Etappe 11:** große belebte Städte und Animationen mit Aussage. Soldaten laden nach und ziehen Verwundete zurück, Panzer drehen den Turm, Flugzeuge ziehen über die Stadt, Häuser bekommen Risse und stürzen ein, nachts leuchten Brände, im Schnee bleiben Spuren, Funksprüche und Musik folgen dem Gefecht. Das ändert keine Regel und keine Zahl. Wackeln und Blitze lassen sich abschalten
+- **Etappe 11:** große belebte Städte und Animationen mit Aussage. Soldaten laden nach und ziehen Verwundete zurück, Panzer rucken beim Schuss und hinterlassen Spuren, Flugzeuge ziehen über die Stadt, Häuser bekommen Risse und stürzen ein, nachts leuchten Brände, im Schnee bleiben Spuren, Funksprüche und Musik folgen dem Gefecht. Das ändert keine Regel und keine Zahl. Wackeln und Blitze lassen sich abschalten
 - **Etappe 13:** Technik ab 1990 und private Militärfirmen, Stück für Stück
 
 ### Was Tests prüfen
@@ -752,6 +873,10 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 - Eine eingekesselte Stadt verliert Nachschub genau nach den Werten aus `REGELN.md`
 - Jede Schlacht läuft ohne Browser durch und endet bei gleichen Befehlen immer gleich, auf jeder Grafikstufe
 - Schäden eines Gefechts sind im nächsten noch da und verschwinden erst mit dem Wiederaufbau
+- Dieselbe Stadt fällt bei schwachem Widerstand nach etwa 1 Monat, bei starkem frühestens nach 6, und die Schätzung vorher stimmt mit den Regeln überein
+- Eine gelungene Aktion vor dem Sturm verkürzt die Eroberung, eine misslungene verlängert sie
+- In der Teststadt können beide Seiten gewinnen, und der General ist nicht viel schlechter als ein Mensch
+- Jede Änderung am Kriegswillen hat einen Grund, der im Lagebild steht
 - Eine Söldnergruppe ohne Sold kämpft nach 1 Monat nicht mehr
 - Eine Region ohne Präsenz neben dem Gegner verliert jeden Monat Kontrolle
 - Ein zerstörtes Depot senkt den Nachschub aller Stützpunkte und Truppen, die daran hängen

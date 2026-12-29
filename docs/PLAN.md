@@ -231,7 +231,7 @@ Mit V1 sind es elf Waren: Holz, Stein, Kohle, Erz, Öl, Stahl, Getreide, Mehl, V
 - **Ansteckung:** Gruppen ziehen sich gegenseitig nach oben oder unten
 - **Schwung:** Eine kippende Stimmung kippt weiter
 - **Gewöhnung:** Wohlstand wird nach einer Weile erwartet
-- **Schulterschluss:** Ein Angriff von außen eint das Volk, Kriegsmüdigkeit zersetzt es wieder (4)
+- **Schulterschluss:** Ein Angriff von außen eint das Volk, ein langer Krieg zersetzt es wieder. Gemessen wird das als Kriegswille (4)
 - **Glaubwürdigkeit:** Jede Kampagne wirkt schwächer als die vorige. Zu viel Propaganda macht misstrauisch
 - **Versprechen:** helfen sofort, müssen aber gehalten werden. Volk und Presse vergessen gebrochene nicht
 - **Amtsmüdigkeit:** Ab der dritten Amtszeit sinkt der Rückhalt langsam, außer es gibt sichtbare Erfolge (V1.25)
@@ -355,18 +355,20 @@ Die Mittel wachsen mit der Zeit: erst Agenten und Funker, dann Spionageflugzeuge
 
 Einzelheiten in `MILITAER.md`.
 
-- **Vor dem Krieg (4):** Kriegsgrund, Kriegsziel und Mobilmachung. Ohne anerkannten Kriegsgrund drohen Sanktionen und Unruhe zu Hause
+- **Vor dem Krieg (4):** Kriegsgrund, ein bis drei Kriegsziele mit ihrem Preis, 2 bis 6 Monate Vorbereitung und Mobilmachung. Im Kriegsrat legen zwei Generäle verschiedene Pläne vor. Ohne anerkannten Kriegsgrund drohen Sanktionen und Unruhe zu Hause
+- **Kriegswille (4):** Beide Länder haben einen, von 0 bis 100. Verluste, Dauer und Mangel senken ihn, Siege und ein gerechter Grund heben ihn. Unter 50 wächst der Unmut, unter 25 drängt das Land auf Frieden (Startwerte)
 - **Truppen:** Infanterie, Kampfpanzer, Artillerie und Erdkampfflugzeug zum Anfang (4), dann die volle Auswahl für Land, Luft und See bis zum Flugzeugträger (5), danach neue Technik (9)
 - **Nachschub und Gelände (4):** Armeen brauchen Nahrung, Öl und Waffen über Straßen und Lager. Wer den Nachschub kappt, gewinnt auch gegen Stärkere. Ab Etappe 5 bremsen auch Winter und Schlamm
 - **Gebiet halten (4):** Jede Region hat einen Kontrollwert. Ohne Truppen, Stützpunkte oder Verwaltung sinkt er neben einem Gegner jeden Monat. Depots, Lager und Garnisonen bilden ein Netz, in dem ein verlorenes Depot alle schwächt, die daran hängen
-- **Städte in Vierteln (4):** erst einkesseln, dann aushungern, stürmen oder über freien Abzug verhandeln. Große Städte nimmt man Viertel für Viertel in einer eigenen Schlacht im 3D-Stil der Karte. Du stellst Gruppen auf, malst Angriffspfeile und gibst auch in der Pause Befehle. Brücke, Kraftwerk und Funkturm bringen eigene Vorteile. Kleine Orte entscheidet ein schneller Kampf direkt auf der Karte
-- **Lange Schlachten (4):** Um Hauptstädte und wenige wichtige Städte wird in mehreren Gefechten über Monate gekämpft. Dazwischen laufen auf der großen Karte Nachschub und Ablösung weiter. Schäden bleiben sichtbar, bis jemand wieder aufbaut
-- **Schwächen statt stürmen:** Kessel zeigen, wie viele Tage die Vorräte noch reichen, Lieferwege, welche Fabriken und Fronten an ihnen hängen (4). Ein ganzes Land lässt sich ab 5b abriegeln. Engpässe trifft man aus der Luft, mit einem Kommandotrupp oder verdeckt (8)
+- **Städte in Vierteln (4):** erst einkesseln, dann aushungern, stürmen oder über freien Abzug verhandeln. Große Städte nimmt man Viertel für Viertel in einer eigenen Schlacht im 3D-Stil der Karte. Du stellst Gruppen auf, malst Angriffspfeile und gibst auch in der Pause Befehle. Brücke, Kraftwerk und Funkturm bringen eigene Vorteile
+- **Dauer nach Widerstand (4, Entscheidung von Finn):** Keine Stadt fällt sofort. Wie lange es dauert, hängt vom Widerstand der Stadt ab, von etwa 1 Monat bis zu 6 und mehr (Startwerte). Du siehst die Schätzung vorher und kannst den Widerstand gezielt senken. Auf offenem Land und in kleinen Orten reicht ein einfacher Angriff auf der Karte
+- **Lange Schlachten (4):** Wo der Widerstand stark ist, meist um Hauptstädte und wenige wichtige Städte, wird in mehreren Gefechten über Monate gekämpft. Drei bis fünf davon spielst du selbst, den Rest führt der General. Dazwischen laufen auf der großen Karte Nachschub und Ablösung weiter. Schäden bleiben sichtbar, bis jemand wieder aufbaut
+- **Schwächen statt stürmen:** Kessel zeigen, wie viele Tage die Vorräte noch reichen, Lieferwege, welche Fabriken und Fronten an ihnen hängen (4). Ein ganzes Land lässt sich ab 5b abriegeln. Engpässe trifft man aus der Luft, mit einem Kommandotrupp oder verdeckt (8). Rund um eine belagerte Stadt gehen einfache Kommandotrupps schon in 4
 - **Moral (4):** sinkt durch Verluste, Einkesselung, Hunger und fehlenden Nachschub. Bei niedriger Moral folgen Rückzug, Flucht oder Kapitulation
 - **Kriegsgefangene (4):** gut behandeln, austauschen, als Druckmittel nutzen oder hart behandeln. Das ändert dein Ansehen und die Bereitschaft anderer, sich zu ergeben
 - **Urteil der Welt:** Jeder Staat bewertet einen Angriff nach Kriegsgrund, Schaden, Beweisen und eigenen Interessen (einfach in 4, mit Weltrat in 5). Verbrechen lohnen sich nie
 - **Besatzung (4):** Erobertes Gebiet leistet Widerstand, je nach Behandlung. Du verwaltest selbst, setzt Einheimische ein, gibst frei oder annektierst. Ab Etappe 5 ist auch eine abhängige Regierung möglich. Nutzen bringt es erst nach dem Wiederaufbau
-- **Frieden (4):** wird verhandelt: Gebiet, Geld, Gefangene, Entmilitarisierung, Autonomie oder Regierungswechsel. Zu harte Bedingungen schüren den nächsten Krieg
+- **Frieden (4):** wird verhandelt: Gebiet, Geld, Gefangene, Entmilitarisierung, Autonomie oder Regierungswechsel. Möglich ist auch ein Waffenstillstand, der die Front einfriert. Zu harte Bedingungen schüren den nächsten Krieg
 
 ### 5.11 Nichtstaatliche Akteure
 
@@ -779,7 +781,7 @@ Nach jeder Etappe gibt es etwas zum Ausprobieren. Zusätzlich gilt für jede die
 | 2 | **Volk, Wahlen und erste Gesetze** (gebaut) | acht Gesetze durch das Parlament müssen und spürbar wirken, Schlagzeilen darauf reagieren und schlechte Politik zur Abwahl führt |
 | 3 | **Europa 1950 und erste Bots** (gebaut) | du eines von acht Ländern auf der echten Europakarte als Demokrat oder Diktator übernimmst, nach Abwahl oder Putsch mit einem Nachfolger weiterspielst und acht Staaten 100 Monate ohne Eingriff wachsen, handeln und nie stecken bleiben |
 | **V1** | **Erste spielbare Version: Westdeutschland 1950** (gebaut, Probe mit Neulingen offen) | siehe oben |
-| 4 | **Krieg und Stadtschlachten** | Nachschub, Gelände und Moral Schlachten entscheiden, du eine Hauptstadt Viertel für Viertel stürmen oder aushungern kannst, Gebiet ohne Truppen verloren geht, Gefangene im Frieden zählen und Bots geplant angreifen, sich verteidigen und Frieden suchen |
+| 4 | **Krieg und Stadtschlachten** | Nachschub, Gelände und Moral Schlachten entscheiden, du eine Hauptstadt Viertel für Viertel stürmen oder aushungern kannst, die Dauer dem Widerstand der Stadt folgt, ein Krieg vom Anlass bis zum Frieden durchspielbar ist, Gebiet ohne Truppen verloren geht, Gefangene im Frieden zählen und Bots geplant angreifen, sich verteidigen und Frieden suchen |
 | 5a | **Die ganze Welt: Länder und Diplomatie** | rund 80 Staaten 240 Monate flüssig laufen, selbst handeln und ihre Gründe nennen, jedes Land mit eigener Lage spielbar ist, eine gesperrte Meerenge Preise bewegt, Bots sinnvolle Gegenangebote machen und Sanktionen beiden Seiten messbar wehtun |
 | 5b | **Die ganze Welt: Meere, Kolonien und Geldgeber** | eine Flotte eine Meerenge sperren und eine andere sie öffnen kann, das Wetter Feldzüge bremst, eine Kolonie aus eigenem Antrieb unabhängig wird und Weltbank und Konzerne eigene Ziele verfolgen |
 | 6a | **Volk und Macht: Minister, Protest und Skandale** | du jeden Bereich abgeben und zurückholen kannst, ein Minister nach sichtbaren Warnzeichen aus nachvollziehbarem Grund die Seite wechselt, Protest über sechs Stufen zum Aufstand wächst und ein Skandal eine Regierung stürzen kann |
@@ -962,7 +964,7 @@ Kleine Pakete, bevor Etappe 4 beginnt. N1 ist als erstes vorgeschlagen, N2 warte
 
 ### Etappe 4: Krieg und Stadtschlachten
 
-Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 kommt vor 4.11. 4.16 bis 4.18 vertiefen, was dann schon läuft, und kommen zuletzt.
+Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 kommt vor 4.11 und 4.20 vor 4.10. 4.16 bis 4.19 und 4.22 vertiefen, was dann schon läuft. 4.21 fügt alles zusammen und ist die Abnahme der Etappe. 4.6 und 4.21 sind die größten Pakete.
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
@@ -971,19 +973,23 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 ko
 | 4.3 | Armeen auf der Weltkarte | die Weltkarte den 3D-Stil der Heimatkarte hat, eine Armee dort auf Befehl angreift, hält oder sich zurückzieht und vorher sichtbar ist, wie Gelände, Nachschub und Moral die Kampfkraft ändern |
 | 4.4 | Nachschub und Moral | eine eingekesselte Armee im Test nachweisbar schwächer wird und schließlich weicht, flieht oder sich ergibt |
 | 4.5 | Kontrolle und Stützpunkte | eine Region ohne Präsenz neben einem Gegner jeden Monat Kontrolle verliert und ein zerstörtes Depot alle Stützpunkte schwächt, die daran hängen |
-| 4.6 | Stadtschlacht in Vierteln | man zuerst eine kleine Teststadt mit drei Einheitentypen und wenigen zerstörbaren Gebäuden, dann eine Hauptstadt im 3D-Stil der Karte Viertel für Viertel nimmt, dieselben Befehle auch ohne Browser zum selben Ausgang führen und Brücke, Kraftwerk und Funkturm je einen eigenen Vorteil bringen. Das Wahrzeichen der Stadt fällt dem Sieger zu oder geht verloren, beides ändert die Stimmung im Land |
-| 4.7 | Einkesseln, belagern, stürmen, verhandeln | alle Wege im selben Testfall zum Ziel führen, Belagern mehr Monate und Stürmen mehr Leben kostet und freier Abzug die Stadt schont |
+| 4.6 | Stadtschlacht in Vierteln | man zuerst die Teststadt mit vier Vierteln und drei Einheitentypen direkt aus dem Menü spielt, als Angreifer und als Verteidiger, ein neuer Spieler sie ohne Erklärung versteht, beide Seiten gewinnen können, frontales Stürmen ohne Plan meist scheitert, selbst geführt höchstens ein Zehntel weniger Verluste bringt als mit dem General (Startwert) und das Bild auf „Einfach“ flüssig bleibt (Kapitel 52), wenn man danach eine Hauptstadt im 3D-Stil der Karte Viertel für Viertel nimmt, dieselben Befehle auch ohne Browser zum selben Ausgang führen und Brücke, Kraftwerk und Funkturm je einen eigenen Vorteil bringen. Das Wahrzeichen der Stadt fällt dem Sieger zu oder geht verloren, beides ändert die Stimmung im Land |
+| 4.7 | Einkesseln, belagern, stürmen, verhandeln | alle Wege im selben Testfall zum Ziel führen, Belagern mehr Monate und Stürmen mehr Leben kostet, freier Abzug die Stadt schont, dieselbe Stadt bei schwachem, mittlerem und starkem Widerstand verschieden lange hält, die Schätzung vorher dasteht und ein kleiner Ort weiter mit einem Angriff auf der Karte fällt (Entscheidung in Kapitel 53) |
 | 4.8 | Kriegsgefangene | Kapitulation Gefangene bringt und ihre Behandlung Ansehen und Kapitulationsbereitschaft der Gegner messbar ändert |
 | 4.9 | Generäle und Fronten delegieren | jede Front auf Selbst, Vorschlag oder Automatisch steht, der Wechsel sofort gilt, ein General ohne verletzte Richtlinie nie fragt und ein Orden seine Loyalität hebt |
-| 4.10 | Kriegsgrund, Urteil und Frieden | man vor der Kriegserklärung sieht, wer wahrscheinlich eingreift, jeder andere Staat sein Urteil mit Gründen zeigt, ein Krieg nur mit einem Vertrag endet, den man selbst annimmt, und die Truppen danach sichtbar nach Hause ziehen |
+| 4.10 | Kriegsgrund, Urteil und Frieden | man ein bis drei Kriegsziele mit ihrem Preis wählt, ein Ultimatum ein Ziel auch ohne Krieg bringen kann, man vor der Kriegserklärung sieht, wer wahrscheinlich eingreift, jeder andere Staat sein Urteil mit Gründen zeigt, ein Krieg nur mit einem Vertrag endet, den man selbst annimmt, auch ein Waffenstillstand mit eingefrorener Front einer ist, und die Truppen danach sichtbar nach Hause ziehen |
 | 4.11 | Bots im Krieg | im Testlauf über 480 Monate jeder Angriff eines Bots einen Grund, eine sichtbare Mobilmachung und einen vorbereiteten Plan hat und kein Krieg endlos läuft |
 | 4.12 | Fall der Hauptstadt und Besatzung | der Verlierer nach dem Verlust der Hauptstadt um Frieden bittet und mindestens eine Region behält, und besetztes Gebiet je nach Verwaltung und Behandlung verschieden viel Widerstand leistet |
 | 4.13 | Erster Ton | man einen Angriff und eine Depesche hört, bevor man sie sieht, Musik und Stadtgeräusche der Lage folgen und alles abschaltbar ist |
 | 4.14 | Bedienung für Befehle | ein Rechtsklick die passenden Befehle zeigt, ein Rahmen mehrere Armeen auswählt, sich in der Pause eine Reihe von Befehlen planen und ein noch nicht begonnener Bauauftrag kostenlos zurücknehmen lässt, Kontrolle und Nachschub als Kartenebene und Kontrolle und Sicherheit im Ampel-Balken stehen und die Schriftgröße wählbar ist |
 | 4.15 | Ziele, Pläne und Gedächtnis der Bots | jeder Bot ein Ziel über Jahre und einen Plan aus mehreren Schritten hat, Charakter und die Erinnerung an Hilfe und Verrat seine Wahl messbar verschieben, er nach einem gescheiterten Schritt einen anderen Weg sucht und eine Entwickleransicht zeigt, welche Möglichkeiten er abgewogen hat |
-| 4.16 | Lange Schlachten um Hauptstädte | eine Hauptstadt in mehreren Gefechten über Monate umkämpft ist, jedes nur einen Abschnitt entscheidet, dazwischen Nachschub und Ablösung auf der großen Karte weiterlaufen und Schäden bis zum Wiederaufbau sichtbar bleiben |
+| 4.16 | Lange Schlachten bei starkem Widerstand | eine stark verteidigte Stadt in mehreren Gefechten über Monate umkämpft ist, jedes nur einen Abschnitt entscheidet, dazwischen Nachschub und Ablösung auf der großen Karte weiterlaufen und Schäden bis zum Wiederaufbau sichtbar bleiben |
 | 4.17 | Lieferwege und Kessel | ein Klick auf einen Lieferweg zeigt, welche Fabriken und Fronten daran hängen, ein geschlossener Kessel die Reichweite der Vorräte in Tagen nennt und Rationieren und Ausbrechen sie messbar ändern |
 | 4.18 | Verbände mit Namen | man Verbände benennt und ihnen ein Wappen gibt, ihre Taten in der Chronik stehen, eine befristete Waffenruhe Verwundete rettet und nach jeder Schlacht eine Auswertung mit Zeitraffer sagt, was den Ausschlag gab |
+| 4.19 | Widerstand gezielt senken | man vor und während einer Eroberung mit Kommandotrupp und Flugzeug Lager, Bahn, Kraftwerk, Funk und Brücke angehen kann, jede gelungene Aktion den Widerstand der Stadt sichtbar senkt und die geschätzte Dauer verkürzt, eine misslungene den Verteidiger warnt und beides vorher als Einschätzung dasteht (Kapitel 53) |
+| 4.20 | Kriegswille | beide Seiten einen Wert von 0 bis 100 haben, jede Änderung ihren Grund nennt, darunter Briefe von Soldaten in der Zeitung, unter 50 der Unmut und unter 25 der Druck zum Frieden messbar wächst, niemand Frieden über deinen Kopf hinweg schließt und Bots nach denselben Zahlen aufgeben (Kapitel 63) |
+| 4.21 | Ein ganzer Feldzug | ein erfundener Grenzstreit um eine Region mit einer Stadt von der Vorbereitung bis zum Frieden spielbar ist, im Kriegsrat zwei Pläne zur Wahl stehen, alle 1 bis 2 Monate eine echte Entscheidung kommt, alle vier Ausgänge im Test vorkommen, ein begrenzter Krieg meist 6 bis 12 Monate dauert und danach eine Bilanz Gewinn, Verluste und Kosten nennt (Kapitel 63) |
+| 4.22 | Gefechte mit mehr Tiefe | die fünf Schritte aus `MILITAER.md`, Abschnitt 6, einzeln dazukommen, ein Angriff von der Seite im Test weniger kostet als derselbe von vorn, ein Ausweichplan von selbst greift, zwei fremde Generäle dieselbe Stadt erkennbar verschieden verteidigen und jeder Schritt einzeln wieder entfallen kann (Kapitel 55) |
 
 ### Etappe 5a: Länder und Diplomatie
 
