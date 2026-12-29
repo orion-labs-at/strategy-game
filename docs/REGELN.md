@@ -295,18 +295,18 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 701 Tests in 32 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
+`npm run pruefen` läuft ohne Fehler: 704 Tests in 32 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
 | Nichts tun | 0 von 32, davon 7 schon vorher gestürzt | 19,4 % | 16,8 bis 23,4 % | 19,5 %, 0 Siege |
-| Der Beraterin folgen, Entscheidungen gemischt | 32 von 32 | 57,7 % | 50,7 bis 68,0 % | 59,4 %, 32 Siege |
-| Der Beraterin folgen, gute Entscheidungen | 32 von 32 | 63,4 % | 54,7 bis 70,3 % | 65,7 %, 32 Siege |
-| Der Beraterin folgen, schlechte Entscheidungen | 18 von 32 | 50,3 % | 40,6 bis 57,4 % | 52,6 %, 24 Siege |
-| Der Beraterin folgen, aber nie einen Bezirk besuchen | 16 von 32 | 50,6 % | 44,2 bis 61,5 % | 54,4 %, 29 Siege |
-| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 32, davon 1 schon vorher gestürzt | 44,4 % | 39,1 bis 49,6 % | 46,2 %, 2 Siege |
+| Der Beraterin folgen, Entscheidungen gemischt | 32 von 32 | 58,4 % | 51,0 bis 69,2 % | 59,4 %, 32 Siege |
+| Der Beraterin folgen, gute Entscheidungen | 32 von 32 | 64,5 % | 54,7 bis 70,6 % | 65,7 %, 32 Siege |
+| Der Beraterin folgen, schlechte Entscheidungen | 19 von 32 | 50,7 % | 39,9 bis 57,4 % | 52,6 %, 24 Siege |
+| Der Beraterin folgen, aber nie einen Bezirk besuchen | 16 von 32 | 50,7 % | 44,3 bis 61,5 % | 54,4 %, 29 Siege |
+| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 32, davon 1 schon vorher gestürzt | 42,3 % | 35,6 bis 49,0 % | 46,2 %, 2 Siege |
 
-Beim Folgen mit gemischten Entscheidungen tritt Schürkamp 9 Mal an, Stüven 12 Mal und Weidacher 11 Mal. Am Wahltag kosten die Vorwürfe dann im Mittel 1,2 Punkte und die Reden 0,8. Wer nie hinfährt, verliert allein durch die Reden 2,4.
+Beim Folgen mit gemischten Entscheidungen tritt Schürkamp 9 Mal an, Stüven 12 Mal und Weidacher 11 Mal. Am Wahltag kosten die Vorwürfe dann im Mittel 0,6 Punkte und die Reden 0,8. Wer nie hinfährt, verliert allein durch die Reden 2,4. Die 6 Punkte, die beides zusammen höchstens kosten darf, wurden in einer einzigen Partie erreicht. Die Pause für Briefe und Akten verschiebt nur: Von 7,3 gewöhnlichen und ernsten Akten fällt keine weg, von 5,1 Leserbriefen fehlt in jeder 16. Partie einer.
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
@@ -875,11 +875,12 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Jeder Vorschlag bekommt Punkte: Nutzen geteilt durch die Wurzel des Aufwands. Ein Prozentpunkt Zustimmung im ganzen Land zählt 5
 - Sie nennt den stärksten Grund für Ärger mit Zahl und sagt, welchem Staatsziel ein Rat hilft
 - Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen. Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch 1,6-fach
+- Tritt jemand gegen dich an, erklärt sie es einmal. Danach zählt, was einen offenen Vorwurf erledigt, 1,5-fach und kommt mit auf den Tisch. Zu einem Zeugen schickt sie dich ab 6 Monaten vor der Wahl, sein Bezirk zählt 1,6-fach. Nie handelt mehr als ein Rat von der Gegenseite: Erst wird behoben, dann wird gefahren
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
 - Hast du etwas versprochen und noch nicht gehalten, erinnert sie daran, ab 3 Monaten vor der Abrechnung dringend. Zum Wortbruch rät sie nie
 - Ob eine Stadt alt oder neu aufgebaut wird, sagt sie nicht. Wohnraum einer Innenstadt im Bau rechnet sie aber mit und sagt es dazu. Wird damit das Versprechen vom Wohnungsbau rechtzeitig wahr, drängt sie nicht mehr
 - Gehen Nahrung oder Kohle aus, kommt alles, was dagegen hilft, vor den Rest
-- „Zeig es mir“ führt zur Stelle, „So machen“ führt den Rat aus. In den Einstellungen lässt sie sich abschalten
+- „Zeig es mir“ führt zur Stelle, „So machen“ führt den Rat aus. „Hinfahren“ gibt es nur dort, wo gerade die Gegenseite redet. In den Einstellungen lässt sie sich abschalten
 
 **Fünf Ampeln** stehen immer in der Kopfleiste. Ein Klick beantwortet „Warum?“ mit den Gründen und Zahlen.
 

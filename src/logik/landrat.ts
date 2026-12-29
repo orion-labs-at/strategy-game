@@ -1,7 +1,8 @@
 import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
+import { figurwerte, type Figur } from '../werte/figuren';
 import { gegnerfigur, GEGNERRAHMEN } from '../werte/gegnertexte';
 import { GRUNDPREIS, WELTMARKT } from '../werte/handel';
-import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, URSACHEN, VERSPRECHEN, WAHLVERSPRECHEN, type Stufe, type Versprechen } from '../werte/politik';
+import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, URSACHEN, VERSPRECHEN, WAHL, WAHLVERSPRECHEN, type Stufe, type Versprechen } from '../werte/politik';
 import { LANDRAT as R } from '../werte/rat';
 import { innenstadtpreis } from '../werte/innenstadt';
 import { AMPEL, WEIT } from '../werte/lage';
@@ -16,7 +17,7 @@ import { stadtruinen, wegZumLager } from './bauen';
 import { besterPlatz, imBau } from './bauplatz';
 import { bezirkslage, bezirkVon } from './bezirke';
 import { klemme, umkreis } from './felder';
-import { gegenlauf, istStation } from './gegner';
+import { gegenlauf, istSorge, istStation, stichwort } from './gegner';
 import { saldo, steuerfolgen, steuerProblem } from './haushalt';
 import { innenstadtBauten, innenstadtraumBis } from './innenstadt';
 import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon, wohnraum } from './kennzahlen';
@@ -24,7 +25,7 @@ import { haltungen, istErfuellt, noetig } from './politik';
 import { handelsrat, lagebild, type Lagebild, type Problemfeld, type Vorschlag } from './rat';
 import { landesanteil, landesgruende } from './stimmung';
 import { strom, stromzustand, type Stromlage } from './strom';
-import type { Aktion, Handelsregel, Partie, Staat } from './typen';
+import type { Aktion, Handelsregel, Partie, Staat, Vorwurf } from './typen';
 import { reichtText, vorratslage, vorschau, winterNah, type Vorratslage, type Vorschau } from './versorgung';
 import { besuchProblem, umsturzIn } from './wahl';
 import { einkaufspreis, verkaufspreis } from './weltmarkt';
@@ -62,6 +63,7 @@ export function landrat(p: Partie): Vorschlag[] {
   baue(b); raeume(b); handle(b); steuere(b); beschliesse(b); besuche(b);
   hilfDemZiel(b);
   begruende(b);
+  entkraefte(b);
   halteWort(b);
   // Hunger und Kälte gehen allem vor.
   if (b.not.zustand !== 'gut') for (const x of b.liste) if (x.dringend && x.problem === b.not.ware) x.wert *= R.notGewicht[b.not.zustand];
@@ -114,7 +116,7 @@ function hilftGegen({ aktion: a, problem }: Vorschlag, thema: Thema): boolean {
     case 'werke': return betrieb === 'industrie';
     case 'strom': return problem === 'strom';
     case 'lohnsteuer': case 'gewinnsteuer': case 'brotpreis': return a.art === 'steuer' && problem === 'steuer';
-    case 'ereignis': return a.art === 'besuch';
+    case 'ereignis': case 'gegenseite': return a.art === 'besuch';
     default: return false;
   }
 }
@@ -133,6 +135,29 @@ function begruende({ p, s, liste }: Blick): void {
     if (frist !== null) { v.dringend = true; v.grund = `Bleibt es so, wirst du ${inMonaten(frist)} gestürzt. ${v.grund}`; }
     return;
   }
+}
+
+/** Schafft dieser Vorschlag genau diesen Vorwurf aus der Welt? */
+function entkraeftet({ s }: Blick, v: Vorschlag, { art, was }: Vorwurf): boolean {
+  const { aktion: a } = v;
+  switch (art) {
+    case 'steuer': return v.problem === 'steuer' && a.art === 'steuer' && a.was === was;
+    case 'zensur': return a.art === 'antrag' && a.gesetz === 'presse' && !a.stufe;
+    case 'streik': return a.art === 'besuch' && !!s.bezirke[a.bezirk].streik;
+    case 'zeuge': return a.art === 'besuch' && figurwerte(was as Figur).bezirk === s.bezirke[a.bezirk].name;
+    default: return (istSorge(art) || art === 'hunger' || art === 'kaelte') && hilftGegen(v, art);
+  }
+}
+/** Was einen offenen Vorwurf erledigt, kommt mit auf den Tisch, aber nur, solange kein anderer Rat von der Gegenseite handelt: Erst wird behoben, vor der Wahl wird gefahren. */
+function entkraefte(b: Blick): void {
+  const { s, m, liste } = b, g = gegenlauf(s);
+  if (!g || liste.some(v => v.aktion.art === 'besuch' && (v.vorn || istStation(s, v.aktion.bezirk, m)))) return;
+  const [x] = g.vorwuerfe.filter(w => w.weg === undefined).flatMap(w => liste.filter(v => entkraeftet(b, v, w)).map(v => ({ v, w }))).sort((x, y) => y.v.wert - x.v.wert);
+  if (!x) return;
+  x.v.vorn = true;
+  x.v.wert *= R.gegnerGewicht;
+  // Beim Zeugen steht schon in `besuche`, worum es geht.
+  if (x.w.art !== 'zeuge') x.v.grund = `${fuelle(GEGNERRAHMEN.ratGrund, { stichwort: stichwort(x.w), kurz: gegnerfigur(g.partei).kurz })} ${x.v.grund}`;
 }
 
 /** Fehlt für etwas Dringendes eine Ware, die der Weltmarkt hat, steht zuerst der Einkauf an. Ein Rat, den niemand befolgen kann, hilft nicht. */
@@ -372,14 +397,14 @@ function beschliesse(b: Blick): void {
 }
 
 function besuche(b: Blick): void {
-  const { p, s, orte, wahl: rest } = b;
-  if (rest > R.besuchAb || rest < 1) return;
-  const wo = orte.map((o, i) => { const station = istStation(s, i, b.m); return { i, o, station, zaehlt: o.gewicht * (station ? R.stationGewicht : 1) }; }).filter(({ i }) => !besuchProblem(p, { ...s, geld: Math.max(s.geld, BESUCH.kosten) }, i)).sort((x, y) => y.zaehlt - x.zaehlt)[0];
+  const { p, s, orte, wahl: rest } = b, zeuge = gegenlauf(s)?.vorwuerfe.find(v => v.art === 'zeuge' && v.weg === undefined), aussage = zeuge ? figurwerte(zeuge.was as Figur) : null;
+  if (rest > (aussage ? WAHL.wahlkampf : R.besuchAb) || rest < 1) return;
+  const wo = orte.map((o, i) => { const station = istStation(s, i, b.m), hier = o.name === aussage?.bezirk; return { i, o, station, hier, zaehlt: o.gewicht * (station || hier ? R.stationGewicht : 1) }; }).filter(({ i, hier }) => (hier || rest <= R.besuchAb) && !besuchProblem(p, { ...s, geld: Math.max(s.geld, BESUCH.kosten) }, i)).sort((x, y) => y.zaehlt - x.zaehlt)[0];
   if (!wo) return;
   let grund = `${rest === 1 ? 'Nächsten Monat' : `In ${rest} Monaten`} wird gewählt. ${gross(wo.o.im)} leben ${Math.round(wo.o.gewicht * 100)} von 100 Wählern, und ein Besuch hebt dort die Stimmung.`;
   if (wo.station) {
     const { partei, reise } = gegenlauf(s)!, { kurz, er } = gegnerfigur(partei);
     grund = fuelle(reise.some(x => x.bezirk === wo.i && x.monat === b.m) ? GEGNERRAHMEN.ratBesuchDanach : GEGNERRAHMEN.ratBesuch, { kurz, er, im: wo.o.im });
-  }
+  } else if (wo.hier) grund = fuelle(GEGNERRAHMEN.ratZeuge, { zeuge: aussage!.name, im: wo.o.im });
   nimm(b, 'besuch', { art: 'besuch', bezirk: wo.i }, BESUCH.wirkung * wo.zaehlt * R.punkt * 1.6, `${gross(wo.o.im)} auftreten`, grund, rest <= 2, {}, BESUCH.kosten);
 }

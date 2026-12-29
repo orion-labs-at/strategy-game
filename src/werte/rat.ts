@@ -49,6 +49,8 @@ export const LANDRAT = {
   besuchAb: 4,
   /** Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch so viel mehr. */
   stationGewicht: 1.6,
+  /** So viel wichtiger wird, was einen offenen Vorwurf aus der Welt schafft. */
+  gegnerGewicht: 1.5,
 } as const;
 
 /** Woran `besterPlatz` ein Feld misst. Leistung und Weg gelten für alle, der Rest nur, wenn ein Land mehrere Bezirke hat. */

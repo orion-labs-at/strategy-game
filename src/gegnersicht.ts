@@ -9,7 +9,7 @@ import {
 } from './logik';
 import { figurwerte, type Figur } from './werte/figuren';
 import { GEGNER as R } from './werte/gegner';
-import { EIGENES_GESETZ, gegnerfigur, GEGNERRAHMEN as T, REDE_NUECHTERN, REDEN, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from './werte/gegnertexte';
+import { EIGENES_GESETZ, gegnerfigur, GEGNERRAHMEN as T, gegnerworte, REDE_NUECHTERN, REDEN, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from './werte/gegnertexte';
 import { GELAENDE } from './werte/karte';
 import { gesetzwerte, PARLAMENT, PARTEIEN, STIMMUNG, VERSPRECHEN, type Gesetz, type Oppositionspartei, type Versprechen } from './werte/politik';
 import { schnapswerte, type Schnapsidee } from './werte/schnapsideen';
@@ -48,6 +48,8 @@ export interface Gegenkandidat {
   laune: 'zuversichtlich' | 'geknickt';
   /** Was Vorwürfe und Reden heute im ganzen Land kosten, auf Zehntel und nie negativ. `reden` ist der Teil der Reden. */
   punkte: number; reden: number;
+  /** Karte der Beraterin beim Antritt */
+  karte: { titel: string; text: string };
   /** Greift der Höchstwert? */
   gedeckelt: boolean;
   /** Noch kostet dich nichts davon einen Punkt. */
@@ -128,6 +130,7 @@ export function gegner(p: Partie, nuechtern: boolean): Gegenkandidat | null {
     laune: wirksam && offen.length * 2 > vorwuerfe.length ? 'zuversichtlich' : 'geknickt',
     punkte: zehntel(kosten), reden: zehntel(gegnerkosten(s, redengrund(g))), gedeckelt: kosten >= R.deckel - 1e-6, schonzeit,
     ruhe: schonzeit && wirksam ? fuelle(T.ruhe, { datum: datum(beginn), hoechstens: String(zehntel(R.staerke * R.jeMonat * R.reden[0] * wirksam)).replace('.', ',') }) : fuelle(T.deckel, { deckel: R.deckel }),
+    karte: { titel: fuelle(T.ratTitel, { ganz }), text: fuelle(wirksam || vorwuerfe.length > offen.length ? T.ratText : T.ratTextLeer, { ...gegnerworte(partei), datum: datum(beginn) }) },
     vorwuerfe: [...offen, ...vorwuerfe.filter(v => v.weg !== undefined)].map(v => vorwurf(p, s, v, partei, ernst)),
     versprechen: g.versprechen ? versprechen(p, s, partei, g.versprechen, ernst) : null,
     naechste: kommt ? termin(p, s, kommt) : null,

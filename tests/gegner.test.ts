@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, ausText, fuehreAus, landesgruende, monat, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, ursachen, type Gegenlauf, type Partie, type Staat, type Vorwurf } from '../src/logik';
+import { alsText, ausText, datum, fuehreAus, landesgruende, monat, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, ursachen, type Gegenlauf, type Partie, type Staat, type Vorwurf } from '../src/logik';
 import { gegner, kundgebung } from '../src/gegnersicht';
 import { neuesSpiel } from '../src/schnittstelle';
 import { klangZurMeldung } from '../src/klang/lage';
@@ -20,6 +20,7 @@ import { GELAENDE } from '../src/werte/karte';
 import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, GEGNERPRESSE, GEGNERRAHMEN, GEGNERTITEL, REDE_NUECHTERN, REDEN, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from '../src/werte/gegnertexte';
 import { GRUPPENLISTE, WAHL, type Oppositionspartei } from '../src/werte/politik';
 import { ANLAESSE, type Anlass } from '../src/werte/presse';
+import { LANDRAT } from '../src/werte/rat';
 import { setzeStimmung } from './hilfen';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
@@ -379,6 +380,60 @@ describe('Reisen und Reden', () => {
     expect(besuch(p, 2).ok).toBe(true);
     s.politik.besuchAb = 0;
     expect(rat()).toMatchObject({ grund: expect.stringMatching(/^In 3 Monaten wird gewählt\./) });
+  });
+
+  it('ein offener Vorwurf rückt nach vorn, was ihn erledigt, und nie handelt mehr als ein Rat von der Gegenseite', () => {
+    const nennt = (p: Partie) => landrat(p).filter(v => v.grund.includes('Schürkamp') || v.grund.includes('sagt gegen dich aus'));
+    for (const [art, typ, wort] of [['wohnungsnot', 'wohnhaus', 'Wohnungsnot'], ['hoefe', null, 'Fehlende Höfe'], ['truemmer', null, 'Trümmer']] as const) {
+      const p = streit([{ art, war: 18, damals: 500 }]), [s] = p.staaten;
+      s.geld = 160;
+      for (const w of ['holz', 'stein', 'stahl'] as const) s.vorrat[w] = 200;
+      zumMonat(p, 19);
+      const [mit, zuviel] = nennt(p);
+      expect(zuviel).toBeUndefined();
+      expect(mit, art).toMatchObject({ vorn: true, grund: expect.stringContaining(`${wort}: Das hält dir Schürkamp in jeder Rede vor. `) });
+      if (typ) expect(mit.aktion).toMatchObject({ art: 'bauen', typ });
+      s.gegner!.vorwuerfe[0].weg = 19;
+      expect(nennt(p)).toEqual([]);
+      // Ohne den Vorwurf wäre der Rat weniger wert oder käme gar nicht erst auf den Tisch.
+      const ohne = landrat(p).find(v => v.text === mit.text);
+      if (ohne) expect(mit.wert / ohne.wert, art).toBeCloseTo(LANDRAT.gegnerGewicht); else expect(mit.wert, art).toBeLessThanOrEqual(LANDRAT.mindestens * LANDRAT.gegnerGewicht);
+      s.gegner!.vorwuerfe = [{ ...WORT }, { art: 'schnaps', was: 'bierpreis', war: 18, damals: 60 }, { art: 'kurios', war: 18, damals: 0 }];
+      expect(nennt(p), 'dagegen hilft kein Vorschlag').toEqual([]);
+    }
+    // Redet nächsten Monat jemand, geht das Hinfahren vor.
+    const p = streit([{ art: 'wohnungsnot', war: 18, damals: 500 }]), [s] = p.staaten;
+    s.geld = 100;
+    s.gegner!.reise = [{ bezirk: 2, monat: 27 }];
+    zumMonat(p, 26);
+    expect(nennt(p).map(v => v.aktion)).toEqual([{ art: 'besuch', bezirk: 2 }]);
+    // Bei der Steuer hilft nur, genau diese zu senken.
+    const q = streit([{ ...STEUER, was: 'gewinn' }]), [t] = q.staaten;
+    t.geld = 900;
+    t.steuern.lohn = 45;
+    zumMonat(q, 19);
+    expect(landrat(q).some(v => v.aktion.art === 'steuer' && v.aktion.was === 'lohn')).toBe(true);
+    expect(nennt(q)).toEqual([]);
+    t.gegner!.vorwuerfe[0].was = 'lohn';
+    expect(nennt(q)).toEqual([expect.objectContaining({ aktion: expect.objectContaining({ was: 'lohn' }), grund: expect.stringMatching(/Lohnsteuer: Das hält dir/) })]);
+  });
+
+  it('einen Zeugen besucht sie, sobald der Wahlkampf läuft', () => {
+    const p = streit([{ ...ZEUGE }]), [s] = p.staaten, rat = () => landrat(p).find(v => v.aktion.art === 'besuch'), daheim = s.bezirke.findIndex(b => b.name === figurwerte('gewerkschafter').bezirk);
+    s.geld = 100;
+    zumMonat(p, WAHL.erste - WAHL.wahlkampf - 1);
+    expect(rat()).toBeUndefined();
+    zumMonat(p, WAHL.erste - WAHL.wahlkampf);
+    expect(rat()).toMatchObject({ vorn: true, aktion: { bezirk: daheim }, grund: expect.stringMatching(/^Kurt Matuschek sagt gegen dich aus\. Fahr hin und hör i[nm] .+ zu, dann ist die Sache aus der Welt\.$/) });
+    expect(besuch(p, daheim).ok).toBe(true);
+    s.politik.besuchAb = 0;
+    expect([s.gegner!.vorwuerfe[0].weg, rat()]).toEqual([24, undefined]);
+  });
+
+  it('ihre Karte beim Antritt sagt, wer es ist und bis wann es nichts kostet', () => {
+    const karte = (vorwuerfe: Vorwurf[], partei: Oppositionspartei) => { const p = streit(vorwuerfe, partei); zumMonat(p, 18); return gegner(p, true)!.karte; };
+    expect(karte([{ ...WORT }], 'wirtschaft')).toEqual({ titel: 'Dr. Leonore Stüven will dein Büro', text: `Sie redet über das, was im Land fehlt. Behebst du es bis ${datum(25)}, hat sie nichts mehr zu sagen, und es kostet dich nichts.` });
+    expect(karte([{ art: 'kurios', war: 18, damals: 0 }], 'hofbund')).toEqual({ titel: 'Vitus Weidacher will dein Büro', text: 'Er sucht noch, was er dir vorwerfen könnte. Mach weiter so.' });
   });
 });
 
