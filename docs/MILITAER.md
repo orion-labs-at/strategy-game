@@ -1,51 +1,104 @@
 # Militär und Reaktion der Welt
 
-Alle Werte sind ungetestete Startwerte. Grundregeln zu Ausbildung, Nachschub und Kampf stehen in `REGELN.md`, Abschnitte 4 und 5.
+Alle Werte sind ungetestete Startwerte und gehören in `src/werte`. Grundregeln zu Ausbildung, Nachschub und Kampf stehen in `REGELN.md`, Abschnitte 4 und 5. Wie Minister und Generäle Befehle annehmen, steht in `STAAT.md`.
 
 ## 1. Grundidee
 
-Keine Waffe gewinnt allein. Jede Einheit hat eine Aufgabe, eine Schwäche und einen Preis. Du führst Verbände und Flotten mit Zielen, keine einzelnen Fahrzeuge.
+- Keine Waffe gewinnt allein. Jede Einheit hat eine Aufgabe, eine Schwäche und einen Preis
+- Du führst Verbände und Flotten mit Zielen, keine einzelnen Fahrzeuge. Auf Wunsch führt ein General für dich (Abschnitt 8)
+- Gebiet gehört dem, der dort ist. Wer nur hindurchzieht, verliert es wieder (Abschnitt 11)
+- Städte entscheiden Kriege. Man muss sie einnehmen, Viertel für Viertel (Abschnitt 6)
+- Nichts springt: Jede Bewegung ist auf der Karte zu sehen und braucht ihre Zeit (Abschnitt 2)
+- Kriege enden selten mit Vernichtung. Meist bricht vorher die Moral (Abschnitt 7)
+- Krieg ist eine Entscheidung mit Preis: Tote, Flüchtlinge, Ruf und Wähler zählen immer mit
+- Einheiten und Regeln kommen nach und nach dazu, nie alle auf einmal (Abschnitt 16)
 
 ## 2. Landstreitkräfte
 
-| Einheit | Ab | Dauer | Angriff / Abwehr | Stark | Schwach |
+**Für alle Einheiten an Land, in der Luft und auf See gilt:**
+
+- Sie brauchen Nachschub und Unterhalt. Fahrzeuge, Flugzeuge und Schiffe brauchen zusätzlich Öl
+- Sie sammeln Erfahrung (`REGELN.md`, Abschnitt 4) und haben eine Moral (Abschnitt 7)
+- Sie haben einen Kommandeur aus der Befehlskette (Abschnitt 8)
+- **Sie ziehen immer sichtbar über die Karte,** zu Fuß eine Region im Monat, mit der Bahn oder auf Fahrzeugen zwei, über See nur mit Schiffen. Das gilt auch nach einem Friedensschluss: Für den Heimweg durch fremdes Land haben sie 6 Monate freies Geleit
+- „Ab“ nennt das früheste Jahr. Steht dafür eine Technik in Abschnitt 9, muss sie erst erforscht werden
+- **Kosten:** Die vier Grundeinheiten stehen in `REGELN.md`. Richtwert für alle anderen je Ausbildungsmonat: 7 Geld bei Fußtruppen, 10 bei Geschützen und Sondertruppen, 15 bei Fahrzeugen und Flugzeugen, 30 bei Schiffen. Dazu 0,7 Waffen und bei allem aus Metall 1 Stahl
+
+| Einheit | Ab | Dauer | Angriff / Abwehr | Aufgabe und Stärke | Schwäche |
 |---|---|---|---|---|---|
-| Infanterie | 1950 | 3 Monate | 4 / 6 | Städte, Wald, Halten | offenes Gelände gegen Panzer |
-| Motorisierte Infanterie | 1955 | 4 Monate | 5 / 6 | schnell, begleitet Panzer | braucht Öl |
-| Gebirgsjäger | 1950 | 5 Monate | 5 / 7 | Gebirge ohne Abzug | teuer im Flachland |
-| Fallschirmjäger | 1950 | 7 Monate | 6 / 5 | Landung hinter der Front | ohne Nachschub nach 2 Monaten am Ende |
-| Kampfpanzer | 1950 | 6 Monate | 9 / 5 | Durchbruch im offenen Gelände | Gebirge, Städte, Ölmangel |
-| Artillerie | 1950 | 5 Monate | 7 / 2 | Festungen | Nahkampf, Luftangriffe |
-| Flugabwehr | 1950 | 4 Monate | 1 / 3, gegen Luft 8 | schützt Truppen und Industrie | Bodenangriffe |
-| Pioniere | 1950 | 4 Monate | 2 / 4 | Brücken, Flussübergang, Festungsbau | Gefecht |
+| Infanterie | 1950 | 3 Monate | 4 / 6 | hält Gebiet, stark in Städten und Wald. Ohne sie gibt es keine Eroberung | offenes Gelände gegen Panzer |
+| Mechanisierte Infanterie | 1955 | 4 Monate | 5 / 6 | doppelt so schnell, stark im offenen Gelände, begleitet Panzer | Ölmangel, in Wald und Gebirge kein Vorteil |
+| Gebirgsjäger | 1950 | 5 Monate | 5 / 7 | kämpfen in Gebirge und Winter ohne Abzug | im Flachland teuer |
+| Fallschirmjäger | 1950 | 7 Monate | 6 / 5 | landen hinter der Front, nehmen Brücken und Flugplätze | ohne Nachschub nach 2 Monaten am Ende |
+| Kampfpanzer | 1950 | 6 Monate | 9 / 5 | Durchbruch im offenen Gelände | Städte, Gebirge, Ölmangel |
+| Artillerie | 1950 | 5 Monate | 7 / 2 | knackt Festungen und Stellungen von hinten | Nahkampf, Luftangriffe |
+| Flugabwehr | 1950 | 4 Monate | 1 / 3, gegen Luft 8 | schützt Truppen, Städte und Industrie | Bodenangriffe |
+| Pioniere | 1950 | 4 Monate | 2 / 4 | bauen Brücken und Festungen, räumen Minen, sprengen | Gefecht |
+| Aufklärungstruppen | 1950 | 4 Monate | 3 / 3 | sehen zwei Regionen weit, decken Hinterhalte auf | offener Kampf |
+| Militärpolizei | 1950 | 3 Monate | 1 / 3 | hält besetzte Gebiete ruhig, senkt den Widerstand | reguläre Truppen |
+| Milizen und Partisanen | 1950 | 1 Monat | 2 / 4 | billig, kämpfen im eigenen Land und leisten Widerstand nach einer Besetzung | verlassen ihr Land nicht, schwer zu führen |
+| Sanitäter | 1950 | 3 Monate | 0 / 1 | 5 Verbände haben 15 % weniger Verluste und Moral + 1 im Monat | kämpfen nicht |
+| Nachschubkolonne | 1950 | 2 Monate | 0 / 1 | bringt Nachschub vom Depot zu 5 Verbänden, auf der Bahn zu 10 | Überfälle, Luftangriffe |
+| Grenzpolizei | 1950 | 2 Monate | 1 / 2 | fängt Schmuggel, Agenten und Waffen ab (`POLITIK.md`, Abschnitt 10) | bestechlich, kein Ersatz für Truppen |
+| Raketenwerfer | 1960 | 5 Monate | 8 / 2 | trifft ganze Stellungen auf einmal | ungenau: in Städten doppelte zivile Opfer |
+| Luftabwehrraketen | 1960 | 6 Monate | 0 / 3, gegen Luft 12 | holen auch hohe und schnelle Flugzeuge herunter | Tiefflieger, Bodenangriffe |
+| Spezialkräfte | 1960 | 9 Monate | 5 / 4 | Einsätze hinter der Front, befreien Geiseln und Gefangene | wenige, halten kein Gebiet |
+
+Sanitäter und Nachschubkolonnen ziehen mit ihrer Armee und brauchen keine eigenen Befehle. Geht eine Kolonne verloren, gilt der Nachschub ihrer Verbände als unterbrochen.
+
+### Besondere Einheiten
+
+| Einheit | Bereit nach | Aufgabe | Preis und Risiko |
+|---|---|---|---|
+| Agenten | 6 Monaten | aufklären, beeinflussen, sabotieren (`POLITIK.md`, Abschnitt 8) | enttarnt schaden sie den Beziehungen |
+| Spezialkommando | 2 Monaten Vorbereitung | Sabotage, Befreiung, Attentat. Aus Agenten und Fallschirmjägern, ab 1960 aus Spezialkräften | fliegt es auf, ist es ein Kriegsgrund |
+| Militärberater | 2 Monaten | bilden die Armee eines Verbündeten aus: Seine neuen Verbände beginnen mit 10 % Erfahrung. Du bist nicht offiziell im Krieg | ihre Verluste werden zu Hause zum Streit, die Taten der Schützlinge fallen zum Teil auf dich zurück (Abschnitt 5) |
+| Söldner | 1 Monat | sofort verfügbar, Angriff / Abwehr 5 / 4 | dreifacher Sold, Moral beginnt bei 40. Nach 2 Monaten ohne Sold gehen sie zum Gegner, wenn er zahlt |
+| Friedenstruppen | 3 Monaten nach Beschluss des Weltrats | trennen zwei Gegner. Solange sie dort stehen, sinkt die Spannung um 2 zusätzlich im Monat | beide Seiten müssen zustimmen. Sie greifen nicht an. Wer sie angreift, hat Urteil + 20 |
 
 ## 3. Luftstreitkräfte
 
-Alle brauchen einen Flugplatz oder Träger in Reichweite.
+Alle brauchen einen Flugplatz oder Träger in Reichweite. Die Reichweite zählt in Regionen.
 
-| Einheit | Ab | Dauer | Aufgabe | Schwach gegen |
-|---|---|---|---|---|
-| Jäger | 1950 | 8 Monate | Lufthoheit, Abfangen | Flugabwehr |
-| Erdkampfflugzeug | 1950 | 9 Monate | Panzer, Artillerie, Nachschub | Jäger, Flugabwehr |
-| Bomber | 1950 | 12 Monate | Industrie, Häfen, Bahnlinien | Jäger |
-| Aufklärer | 1950 | 6 Monate | macht Truppen und Mobilmachung sichtbar | Jäger |
-| Transportflugzeug | 1950 | 6 Monate | Luftbrücke, Fallschirmjäger | alles |
-| Hubschrauber | 1965 | 8 Monate | Gebirge, Rettung, schnelle Verlegung | Flugabwehr |
+| Einheit | Ab | Dauer | Reichweite | Aufgabe und Stärke | Schwach gegen |
+|---|---|---|---|---|---|
+| Jäger | 1950 | 8 Monate | 2 | Lufthoheit, Abfangen | Flugabwehr |
+| Erdkampfflugzeug | 1950 | 9 Monate | 2 | hilft an der Front gegen Panzer, Artillerie und Nachschub | Jäger, Flugabwehr |
+| Bomber | 1950 | 12 Monate | 4 | Industrie, Häfen, Bahnlinien, Depots. Angriffe auf Städte verurteilt die Welt | Jäger |
+| Strategischer Bomber | 1950 | 16 Monate | 8 | weit entfernte Ziele, trägt Atomwaffen | Jäger, Luftabwehrraketen |
+| Transportflugzeug | 1950 | 6 Monate | 5 | Luftbrücke, Fallschirmjäger | alles |
+| Aufklärer | 1950 | 6 Monate | 4 | macht Truppen, Bauten und Mobilmachung sichtbar | Jäger |
+| Seeaufklärer und U-Boot-Jäger | 1950 | 8 Monate | 5 | findet und bekämpft U-Boote, schützt Konvois | Jäger, Kreuzer |
+| Tankflugzeug | 1955 | 9 Monate | 5 | Flugzeuge in seiner Nähe fliegen anderthalbmal so weit | alles |
+| Frühwarnflugzeug | 1955 | 10 Monate | 4 | erkennt Angriffe einen Monat früher, Jäger + 10 % | Jäger |
+| Höhen-Spionageflugzeug | 1956 | 12 Monate | 8 | sieht tief ins fremde Land | Luftabwehrraketen. Ein Abschuss ist ein Zwischenfall |
+| Hubschrauber | 1965 | 8 Monate | 1 | Gebirge, Rettung, schnelle Verlegung, Suche nach Partisanen | Flugabwehr |
+| Kampfhubschrauber | 1970 | 9 Monate | 1 | stark gegen Panzer | Flugabwehr, Jäger |
+| Tarnkappenflugzeug | 1990 | 18 Monate | 6 | wird kaum entdeckt | sehr teuer, lange am Boden für die Wartung |
+| Drohne | 1990 | 4 Monate | 4 | Aufklärung und Angriff ohne Piloten | Störsender, Luftabwehr |
 
 **Lufthoheit:** Wer sie hat, bekommt 15 % mehr Kampfkraft am Boden und bremst den feindlichen Nachschub.
 
-## 4. Seestreitkräfte
+## 4. Seestreitkräfte, Raketen und Satelliten
 
-Zerstörer, U-Boote und Hilfsschiffe brauchen eine Werft, Kreuzer und Träger eine Großwerft.
+Kleine Schiffe brauchen eine Werft. Kreuzer, Schlachtschiffe, Träger und Atom-U-Boote brauchen eine Großwerft.
 
-| Einheit | Ab | Dauer | Aufgabe | Schwach gegen |
+| Einheit | Ab | Dauer | Aufgabe und Stärke | Schwach gegen |
 |---|---|---|---|---|
-| Zerstörer | 1950 | 10 Monate | Geleitschutz, U-Boot-Jagd | Kreuzer, Luftangriffe |
-| U-Boot | 1950 | 12 Monate | Handel stören, große Schiffe angreifen | Zerstörer, Aufklärer |
+| Zerstörer | 1950 | 10 Monate | Konvoischutz, U-Boot-Jagd | Kreuzer, Luftangriffe |
+| U-Boot | 1950 | 12 Monate | Handelskrieg, Seewege sperren, große Schiffe angreifen | Zerstörer, Seeaufklärer |
 | Kreuzer | 1950 | 18 Monate | Seegefecht, Küstenbeschuss | U-Boote, Luftangriffe |
+| Schlachtschiff | 1950 | 30 Monate | stärkster Küstenbeschuss | U-Boote, Luftangriffe. Gilt ab 1960 als veraltet (Abschnitt 9) |
+| **Flugzeugträger** | 1955 | 36 Monate | schwimmender Flugplatz für 3 Luftverbände, Luftmacht überall | U-Boote und Luftangriffe ohne Geleitschutz |
+| Hubschrauberträger | 1965 | 24 Monate | Platz für 2 Hubschrauberverbände, gut für Landungen | Jäger, U-Boote |
 | Landungsschiff | 1950 | 8 Monate | bringt 2 Landverbände an fremde Küsten | alles |
+| Minenleger und Minenräumer | 1950 | 6 Monate | sperrt einen Hafen oder eine Meerenge in 1 Monat, räumt Minen in 2 | alles |
+| Schnellboot | 1950 | 4 Monate | billig und gefährlich an der eigenen Küste | offenes Meer, Luftangriffe |
 | Versorgungsschiff | 1950 | 8 Monate | hält Flotten fern der Heimat einsatzfähig | alles |
-| **Flugzeugträger** | 1955 | 36 Monate | schwimmender Flugplatz für 3 Luftverbände | U-Boote und Luftangriffe ohne Geleitschutz |
+| Eisbrecher | 1950 | 14 Monate | hält nördliche Häfen und Seewege im Winter offen (Abschnitt 15) | alles |
+| Atom-U-Boot mit Raketen | 1960er | 30 Monate | bleibt monatelang unentdeckt, sichert den Gegenschlag | Preis, andere Atom-U-Boote |
+
+Einige Großmächte besitzen schon am Start Schlachtschiffe und ältere Träger. Neue Träger gibt es ab 1955.
 
 ### Flugzeugträger
 - **Kosten:** 40 Stahl, 1.200 Geld, 2 Einwohnerpunkte. Luftverbände kommen extra dazu
@@ -53,9 +106,21 @@ Zerstörer, U-Boote und Hilfsschiffe brauchen eine Werft, Kreuzer und Träger ei
 - **Trägergruppe:** Träger, mindestens 2 Zerstörer und 1 Versorgungsschiff. Fehlt der Geleitschutz, ist er leichte Beute
 - **Wirkung im Frieden:** Vor einer fremden Küste ist er eine Drohung. Er stärkt Forderungen, verschlechtert aber die Beziehungen in der ganzen Region
 - **Verlust:** ein nationales Trauma. Die Patrioten verlangen Vergeltung, die Kriegsmüdigkeit steigt stark
-- Jeder darf Träger bauen. Für die meisten Kleinstaaten ist er unbezahlbar, sie setzen besser auf U-Boote und Verbündete
+- Jeder darf Träger bauen. Für die meisten Kleinstaaten ist er unbezahlbar, sie setzen besser auf U-Boote, Schnellboote und Verbündete
 
-Seeblockaden sperren Häfen und Meerengen. Sie wirken wie Sanktionen mit Gewalt und gelten als Kriegsgrund.
+Seeblockaden sperren Häfen und Meerengen. Sie wirken wie Sanktionen mit Gewalt und gelten als Kriegsgrund. Wie Konvois Handelsschiffe schützen, steht in `WELT.md`, Abschnitt 6.
+
+### Raketen und Satelliten
+
+| Einheit | Ab | Dauer | Aufgabe und Stärke | Schwäche |
+|---|---|---|---|---|
+| Kurzstreckenrakete | 1960er | 4 Monate | trifft 3 Regionen weit, auf Fahrzeugen beweglich | ungenau, wird vor dem Start gesucht |
+| Mittelstreckenrakete | 1960er | 6 Monate | trifft 10 Regionen weit, auf Fahrzeugen beweglich | ihre Aufstellung ist eine Krise für alle in Reichweite |
+| Interkontinentalrakete | 1960er | 12 Monate | erreicht jeden Staat | feste Silos sind sichtbar und das erste Ziel |
+| Raketenabwehr | 1980er | 18 Monate | fängt 30 % der Raketen ab | viele Raketen zugleich, macht Gegner nervös |
+| Nachrichtensatellit | 1960er | 12 Monate | Befehle erreichen Truppen in aller Welt ohne Verzug | teuer, keiner allein deckt die Welt ab |
+| Spionagesatellit | 1970er | 12 Monate | macht Truppen, Bauten und Silos sichtbar | sieht nicht unter Dächer und Wolken |
+| Navigationssatellit | 1990er | 18 Monate | Kampfkraft + 5 %, Präzisionswaffen treffen besser | Störsender |
 
 ## 5. Wie die Welt über einen Angriff urteilt
 
@@ -82,7 +147,9 @@ Jeder Staat urteilt selbst. Das Ergebnis ist nachvollziehbar und wird mit Gründ
 | Verluste unter Zivilisten | + 5 bis + 30 |
 | Gewalt weit über das Kriegsziel hinaus | + 15 |
 | Dauerhafte Besetzung oder Einverleibung | + 15 |
+| Gefangene hart behandelt | + 15 |
 | Humanitäre Hilfe und offene Fluchtwege | − 10 |
+| Gefangene nach den Regeln behandelt | − 5 |
 
 **Beweislage:** Offene Angriffe zählen voll (× 1,0). Verdeckte Aktionen zählen je nach Aufklärung × 0,2 bis × 1,0. Falsche Beweise sind möglich und können auffliegen.
 
@@ -106,12 +173,35 @@ Jeder Staat urteilt selbst. Das Ergebnis ist nachvollziehbar und wird mit Gründ
 | 60 bis 79 | Sanktionen, Ausweisung von Botschaftern |
 | ab 80 | Antrag im Weltrat, Waffen für das Opfer, Handelsstopp |
 
-Truppen schickt ein Staat nur, wenn er verbündet oder selbst bedroht ist **und** Aussicht auf Erfolg sieht. Empörung allein führt nicht zum Weltkrieg.
+Truppen schickt ein Staat nur, wenn er verbündet oder selbst bedroht ist **und** Aussicht auf Erfolg sieht. Empörung allein führt nicht zum Weltkrieg. Für den Einsatz von Atomwaffen gilt Abschnitt 10.
 
-**Rechenbeispiel:** Halvaria überfällt Hestfjord ohne Kriegsgrund und bricht dabei einen Pakt: 40 + 25 + 10 = 75, offen sichtbar × 1,0.
-- Solvene ist mit Hestfjord verbündet, fühlt sich bedroht und ist friedensorientiert: 75 + 30 + 20 + 10 = 135. Es stellt den Antrag im Weltrat und stoppt den Handel
-- Tolmark verkauft Halvaria viel Kohle: 75 − 25 = 50. Es verurteilt den Angriff, verhängt aber keine Sanktionen
-- Ein Verbündeter Halvarias, der auch vom Handel lebt: 75 − 30 − 25 = 20. Er äußert nur Sorge
+**Rechenbeispiel:** Ein Staat überfällt seinen Nachbarn ohne Kriegsgrund und bricht dabei einen Pakt: 40 + 25 + 10 = 75, offen sichtbar × 1,0.
+- Ein Verbündeter des Opfers, der sich bedroht fühlt und friedensorientiert ist: 75 + 30 + 20 + 10 = 135. Er stellt den Antrag im Weltrat und stoppt den Handel
+- Ein Nachbar, der dem Angreifer viel Kohle verkauft: 75 − 25 = 50. Er verurteilt den Angriff, verhängt aber keine Sanktionen
+- Ein Verbündeter des Angreifers, der auch vom Handel lebt: 75 − 30 − 25 = 20. Er äußert nur Sorge
+
+### Mitverantwortung
+
+Wer Waffen verkauft oder Militärberater schickt, verdient Geld und gewinnt Einfluss, trägt aber mit. Führt der Empfänger damit einen Krieg, trifft dich ein Fünftel seines Urteils. Ein Lieferstopp beendet das nach 6 Monaten. Vor jedem Verkauf siehst du, gegen wen die Waffen eingesetzt werden könnten.
+
+### Vorschau: Wer greift ein?
+
+Vor jeder Kriegserklärung und jedem Ultimatum siehst du, was die anderen vermutlich tun. Niemand soll einen Krieg beginnen, ohne zu wissen, gegen wen.
+
+| Sie werden | Zum Beispiel, weil |
+|---|---|
+| an deiner Seite kämpfen | Beistandspflicht, gemeinsamer Gegner |
+| gegen dich kämpfen | Bündnis mit dem Opfer, Angst, als Nächste dran zu sein |
+| nicht kämpfen, aber schaden | Sanktionen, Waffen für das Opfer |
+| zusehen | zu weit weg, keine Aussicht auf Erfolg, abhängig von deinen Waren |
+
+- Hinter jedem Namen stehen der Grund und die Sicherheit: sicher, wahrscheinlich (ab 60 %) oder möglich (ab 25 %)
+- **Beistandspflichten sind immer vollständig zu sehen.** Alles andere ist eine Schätzung und liegt höchstens 25 % daneben, mit gutem Geheimdienst höchstens 10 %. Geheime Verträge kennt nur, wer sie aufgedeckt hat
+- Die Vorschau rechnet mit denselben Regeln, nach denen die Staaten dann wirklich entscheiden. Lag sie falsch, nennt das Dossier danach den Grund
+- Sie läuft im Krieg weiter. Ein Staat, der später eingreifen will, droht mindestens einen Monat vorher
+- Bots sehen dieselbe Vorschau und halten sich zurück, wenn sie schlecht aussieht
+
+In Etappe 4 gilt das für die acht Staaten des Testlaufs, ab Etappe 5 für alle, mit Bündnissen und Weltrat.
 
 ### Was danach passiert
 - **Zu Hause:** Das eigene Volk urteilt mit. Ein ungerechter Krieg kostet Zustimmung, ein Verteidigungskrieg eint
@@ -121,7 +211,472 @@ Truppen schickt ein Staat nur, wenn er verbündet oder selbst bedroht ist **und*
 - **Vorausdenken:** Bots schätzen das Urteil der Welt vor einem Angriff ab und rechnen mit Sanktionen. Deshalb suchen sie zuerst einen Kriegsgrund oder Fürsprecher
 - **Verbrechen lohnen sich nie:** Gewalt gegen Zivilisten bringt keinen militärischen Vorteil, nur Widerstand, Isolation und Anklage
 
-## 6. Reihenfolge beim Bauen
+## 6. Städte erobern
 
-- **Etappe 4:** Infanterie, Kampfpanzer, Artillerie, Erdkampfflugzeug und das einfache Urteil der Welt
-- **Etappe 5:** übrige Land- und Lufteinheiten, Seestreitkräfte mit Trägern, Blockaden, volles Urteil mit Weltrat
+Solange eine Stadt mit Vierteln hält, kommt der Angreifer in ihrer Region nicht über 50 % Kontrolle (Abschnitt 11). Die Region ist also erst genommen, wenn ihre Stadt gefallen ist.
+
+| Ort | Viertel | Kampf |
+|---|---|---|
+| Dorf, Kleinstadt | keine | schneller Kampf in der normalen Ansicht, rund 1 Monat |
+| Wichtige Stadt | 4 | Stadtschlacht |
+| Großstadt, Hauptstadt | 6 | Stadtschlacht |
+| Hauptstadt einer Großmacht | 8 | Stadtschlacht |
+
+In der Stadtschlacht siehst du die Stadt von oben und befiehlst, welche Verbände welches Viertel angreifen, halten oder räumen. Du kannst sie auch einem General übergeben (Abschnitt 8). Bei Beginn pausiert das Spiel (abschaltbar). Die Welt läuft danach weiter.
+
+### Phase 1: Annähern und einkesseln
+
+- Der Angreifer sperrt die Zufahrten: Straßen, Bahn, Fluss, Hafen und Flugplatz. An Land braucht er je Zufahrt einen Verband, am Hafen Schiffe oder Minen, am Flugplatz die Lufthoheit
+- Sind alle gesperrt, gilt die Stadt als **belagert**: kein Nachschub, kein Handel. Moral der Verteidiger und Stimmung der Bewohner sinken jeden Monat
+- Der Nachschub der Truppen folgt genau `REGELN.md`, Abschnitt 5: nach 2 Monaten kämpfen sie mit × 0,6, nach 4 Monaten mit × 0,3 und laufenden Verlusten
+- Die Verteidiger können ausbrechen, Entsatz von außen anfordern oder eine Luftbrücke bauen. 4 Transportflugzeuge decken den ganzen Bedarf. Wer ausbricht, greift ohne Vorteil des Viertels an und gibt die Stadt auf
+
+### Phase 2: Belagern, stürmen oder verhandeln
+
+| | Belagern | Stürmen |
+|---|---|---|
+| Bedingung | alle Zufahrten gesperrt | ein Zugang über die Vorstadt |
+| Dauer | Lebensmittel reichen 6 Monate, je Lagerhaus 2 mehr | 1 bis 2 Monate je Viertel, mehrere zugleich möglich |
+| Eigene Verluste | 2 % im Monat | 10 bis 15 % je Viertel |
+| Zivile Opfer (Urteil der Welt) | ab dem 4. Monat + 3 im Monat | + 5 je Viertel, mit Artillerie oder Bombern + 8 |
+| Stimmung der Bewohner | − 3 im Monat, bei Hunger − 6 | − 4 je Viertel |
+| Danach | Stadt fast unversehrt, Menschen geschwächt | Trümmer, Betriebe beschädigt |
+
+- **Beschuss:** Artillerie und Bomber senken den Wert eines Viertels um 0,2. Dafür zerstören sie Gebäude, töten Zivilisten und verteuern den Wiederaufbau (Abschnitt 12)
+- **Verhandeln:** Freier Abzug gegen kampflose Übergabe ist jederzeit möglich. Die Verteidiger nehmen an, wenn sie keine Aussicht auf Entsatz sehen und ihre Moral unter 40 liegt. Beide sparen Leben, das Urteil sinkt um 5
+- **Aushungern:** Sind die Lebensmittel leer, sinkt die Moral der Verteidiger um 10 im Monat. Die meisten Städte ergeben sich 2 bis 4 Monate später. Jeder Verband hat seine eigene Moral, deshalb geben zuerst nur Teile auf
+- **Mischen:** Erst einkesseln, dann nach 4 Monaten stürmen kostet am wenigsten Soldaten, aber Zeit und zivile Opfer
+- Zivile Opfer zählen zusammen höchstens + 30 (Abschnitt 5)
+
+### Phase 3: Kampf um die Viertel
+
+Der Wert des Viertels ersetzt den Geländewert aus `REGELN.md`, Abschnitt 5.
+
+| Viertel | Verteidiger | Wer es hält |
+|---|---|---|
+| Vorstadt | × 1,1 | kommt in die Stadt hinein |
+| Bahnhof | × 1,2 | bekommt vollen Nachschub in alle eigenen Viertel und Verstärkung von außen, solange die Strecke offen ist |
+| Wohnviertel | × 1,3 | trägt Verantwortung für die meisten Zivilisten |
+| Hafen | × 1,3 | kann über See versorgen und verlegen |
+| Industrie | × 1,4 | bekommt oder zerstört die Produktion |
+| Altstadt | × 1,5 | kontrolliert die Wege |
+| Regierungsviertel | × 1,6 | besitzt die Institutionen und die Akten (`STAAT.md`). Fällt es, verlieren alle Verteidiger 15 Moral |
+
+| Schlüsselpunkt | Vorteil |
+|---|---|
+| Brücke | Ohne sie greift man über den Fluss nur mit × 0,6 an. Pioniere bauen in 1 Monat Ersatz |
+| Kraftwerk | Wer es hält, schaltet der Stadt den Strom ab: Betriebe, Licht und Radar fallen aus, Moral der anderen Seite − 3 im Monat |
+| Funkturm | Wer ihn hält, steuert die Propaganda in Stadt und Umland: eigene Moral + 3, fremde − 3 im Monat |
+
+- Angreifen kann man nur aus einem Nachbarviertel oder über die Vorstadt
+- Je Seite passen höchstens 3 Verbände in ein Viertel. Masse allein gewinnt keine Stadt
+- **Häuserkampf:** Infanterie ist hier am stärksten. Panzer haben nur in der Vorstadt volle Kraft, in allen anderen Vierteln halbe
+- **Barrikaden:** Hatten die Verteidiger 2 Monate Zeit, steigt der Wert ihrer Viertel um 0,2. Pioniere räumen Barrikaden und Minen und heben das auf
+- Bei doppelter Übermacht fällt ein Viertel in 1 Monat, bei knapper Übermacht in 2. Ohne Übermacht bricht der Sturm nach 1 Monat ab
+- **Zivilisten** fliehen, verstecken sich oder helfen einer Seite. Liegt die Stimmung der Bewohner für eine Seite über 60, kämpft sie mit + 5 %. Offene Fluchtwege senken das Urteil um 10, lassen aber auch Soldaten entkommen
+
+**Rechenbeispiel:** 3 Infanterieverbände stürmen die Altstadt, 2 verteidigen. Angriff 3 × 4 = 12, Abwehr 2 × 6 × 1,5 = 18. Der Sturm scheitert. Mit Artillerie im Nachbarviertel (2 Verbände): Angriff 12 + 14 = 26, Abwehr 2 × 6 × 1,3 = 15,6. Er gelingt, aber die Welt zählt die Toten.
+
+### Phase 4: Ende der Schlacht
+
+- Die Stadt fällt, wenn der Angreifer mehr als die Hälfte der Viertel und den Stadtkern hält (Regierungsviertel, sonst Altstadt), oder wenn die Verteidiger kapitulieren
+- Wer sich ergibt, kommt in Gefangenschaft (Abschnitt 7). Andere tauchen unter: Je zerschlagenem Verband steigt der Widerstand in der Region um 5 (Abschnitt 12)
+- Danach hat der Angreifer mindestens 30 % Kontrolle in der Region, der Verteidiger höchstens 30 %. Der Rest gehört niemandem (Abschnitt 11). Dasselbe gilt für Regionen ohne große Stadt, sobald ihre Verteidiger geschlagen sind
+
+### Hauptstädte
+
+Eine Hauptstadt ist die stärkste Verteidigung im Land: mehr Viertel, Institutionen als Schlüsselpunkte, oft Bunker und Flugabwehr. Fällt sie, geschieht das:
+
+| Bereich | Folge |
+|---|---|
+| Regierung | wechselt zum Ausweichsitz und regiert weiter. Ohne Ausweichsitz muss sie um Frieden bitten |
+| Institutionen in der Stadt | gehen verloren, mit allen Folgen aus `STAAT.md`, Abschnitt 3. Was vorher in andere Städte verteilt wurde, arbeitet weiter |
+| Truppen | jeder Verband verliert 10 Moral |
+| Verbündete | prüfen neu, ob sich ihr Beistand lohnt: Vertrauen − 10 |
+
+Das ganze Land kapituliert nur, wenn Hauptstadt **und** Ausweichsitz verloren sind oder die Regierung selbst verhandelt.
+
+### Wahrzeichen
+
+Jede Hauptstadt hat ein Wahrzeichen, das im Land jeder kennt. Es steht in der Altstadt oder im Regierungsviertel und ist im Krieg mehr wert als Stein.
+
+| Was damit geschieht | Folge |
+|---|---|
+| Unversehrt erobert | Wer die Stadt nimmt, bekommt es: Zustimmung + 3, dazu ein Stück für den Trophäenraum (`STAAT.md`, Abschnitt 2). Im besiegten Land sinkt die Stimmung um 3 |
+| Zerstört, egal von wem | Schock im ganzen Land: Stimmung aller Gruppen − 8, Widerstand gegen den Eroberer + 15, für den Schuldigen Urteil + 5 |
+| Im Frieden zurückgegeben | Beziehung + 10, Urteil − 5 |
+| Wieder aufgebaut | 100 Geld, 24 Monate, Stimmung im Land + 4 |
+
+- **Zerstört wird es durch Beschuss:** Nach 2 Monaten Artillerie oder Bomben auf dasselbe Viertel fällt es. Dein General warnt vorher
+- **Schützen** kannst du es als Angreifer mit der Richtlinie „Zivilisten schonen“ und als Verteidiger, indem du die Stadt gegen freien Abzug übergibst
+- Neue Wahrzeichen baust du ab Etappe 7 selbst (`PLAN.md`, Abschnitt 5.23)
+
+## 7. Moral und Gefangene
+
+### Moral
+
+Jeder Verband hat eine Moral von 0 bis 100. Er beginnt mit 50. In die Kampfkraft geht sie mit 0,8 + 0,004 × Moral ein, also mit × 0,8 bis × 1,2.
+
+| Ursache | Wirkung |
+|---|---|
+| Gefecht gewonnen / verloren | + 10 / − 10 |
+| Viertel genommen / verloren | + 4 / − 4 |
+| Je 10 % Verluste | − 5 |
+| Belagert in einer Stadt mit Lebensmitteln | − 4 im Monat |
+| Nachschub im Feld unterbrochen | − 6 im Monat |
+| Im Feld eingekesselt | − 8 im Monat |
+| Hunger | − 10 im Monat |
+| Kampf auf eigenem Boden | + 10, solange er dauert |
+| Guter General | bis + 3 im Monat |
+| Sanitäter in der Armee | + 1 im Monat |
+| Zustimmung zu Hause unter 40 | − 2 im Monat |
+| Ruhe mit vollem Nachschub | + 4 im Monat, bis 50 erreicht ist |
+
+Von Belagerung, Nachschub, Einkesselung und Hunger zählt nur der schlimmste Wert.
+
+| Moral | Verhalten |
+|---|---|
+| ab 30 | kämpft |
+| unter 30 | weicht von selbst zurück, wenn ein Weg offen ist |
+| unter 20 | flieht, verliert ein Fünftel der Soldaten und alles schwere Gerät |
+| unter 20 und eingekesselt | ergibt sich |
+
+Zu jedem Wert siehst du die Gründe. Beim Gegner siehst du eine Schätzung, mit guter Aufklärung genauer. Ob Soldaten auf das eigene Volk schießen, hängt ebenfalls von Moral und Loyalität ab (`POLITIK.md`, Abschnitt 5).
+
+**Rechenbeispiel Belagerung:** Verteidiger auf eigenem Boden beginnen mit 60. Nach 6 Monaten mit Lebensmitteln stehen sie bei 36. Dann kommt der Hunger: 26 im siebten, 16 im achten Monat. Jetzt ergeben sie sich. Wird zugleich gekämpft, geht es schneller: Ein verlorenes Gefecht (− 10), ein verlorenes Viertel (− 4), 10 % Verluste (− 5) und ein Monat ohne Kraftwerk (− 3) bringen sie schon nach 2 Monaten auf 30.
+
+### Gefangene
+
+Gefangene entstehen vor allem, wenn sich Verbände ergeben. Ein Verband sind bis zu 10.000 Menschen, die dem Gegner danach fehlen.
+
+| Umgang | Kosten und Nutzen | Folgen |
+|---|---|---|
+| Nach den Regeln behandeln | 1 Nahrung und 1 Geld im Monat je Verband | Urteil − 5. Gegner ergeben sich schon unter 30 Moral |
+| Austauschen | eins zu eins gegen eigene Gefangene | Beziehung + 5, die Familien danken es dir |
+| Als Druckmittel behalten | zählt am Verhandlungstisch wie Gebiet oder Geld | nach Kriegsende Urteil + 1 je Monat |
+| Hart behandeln | spart die Versorgung | Urteil + 15. Gegner ergeben sich erst unter 10 Moral, eigene Gefangene werden schlechter behandelt, spätere Anklage möglich |
+
+Härte bringt keinen militärischen Vorteil: Wer weiß, was ihn erwartet, kämpft länger. Dein Umgang spricht sich herum und wirkt auch im nächsten Krieg.
+
+## 8. Befehlskette im Krieg
+
+Du bist das Oberhaupt. Unter dir stehen Verteidigungsminister, Generäle und ihre Verbände. Für jede Front, Flotte und Stadt stellst du ein, wie viel du selbst machst. Die drei Stufen sind dieselben wie in allen anderen Bereichen (`STAAT.md`, Abschnitt 6):
+
+| Stufe | Wer plant | Wer führt | Beispiel |
+|---|---|---|---|
+| **Selbst** führen | du | du | Du setzt jeden Verband in jedem Viertel |
+| **Vorschlag**, du gibst den Plan frei | General, du änderst oder genehmigst mit einem Klick | General | „Belagern, 8 Monate, 2 % Verluste im Monat, geringes Risiko“ |
+| **Automatisch**, du gibst das Ziel | General, innerhalb deiner Richtlinien | General | „Nimm diese Stadt bis zum Winter“ |
+
+Ein Wechsel wirkt sofort, auch mitten in der Schlacht. Neue Fronten beginnen auf „Vorschlag“. Wirfst du bei „Automatisch“ oft um, was er schon entschieden hat, fühlt sich ein guter General übergangen.
+
+### Richtlinien
+
+Höchstens drei je Front:
+
+| Richtlinie | Wirkung | Wer damit hadert |
+|---|---|---|
+| Zivilisten schonen | kein Beschuss, halbe zivile Opfer, je Viertel 1 Monat länger | grausame Generäle |
+| Schnell um jeden Preis | 20 % schneller, eigene Verluste + 20 %, zivile Opfer + 50 % | vorsichtige Generäle |
+| Nur belagern | stürmt nie, nimmt freien Abzug und Kapitulation an | draufgängerische Generäle |
+| Gebiet halten statt angreifen | rückt nicht vor, schließt Lücken, baut Stützpunkte (Abschnitt 11) | draufgängerische Generäle |
+| Truppen schonen | bricht Angriffe ab, bevor die Moral unter 40 sinkt | grausame Generäle |
+
+Ob er sich daran hält, folgt den Regeln für alle Unterstellten (`STAAT.md`, Abschnitt 6). Bei Generälen kommt der Charakter dazu: Wer mit einer Richtlinie hadert, legt sie schon unter 60 Loyalität zu seinen Gunsten aus, nicht erst unter 50. Du erfährst es im Bericht, in der Diktatur geschönt.
+
+**Wann er fragt:** wie jeder Unterstellte nur, wenn eine Richtlinie verletzt würde, eine deiner Grenzen überschritten ist oder etwas Unumkehrbares ansteht. Im Krieg kommt eine Grenze für Verluste dazu, am Start 20 % je Vorhaben. **Kriegserklärung, Atomwaffen und Annexion entscheidest immer du.**
+
+**Auch Frieden schließt niemand über deinen Kopf hinweg.** Ein Verbündeter kann für sich allein aufhören, aber nicht für dich. Minister, Generäle und Parlament können drängen und Bedingungen stellen, unterschreiben musst du.
+
+### Generäle
+
+**Ein General hat** Können (1 bis 5), Charakter, Loyalität (0 bis 100) und Beliebtheit bei der Truppe. Können zählt als zusätzlicher Faktor in der Kampfkraft (× 1,03 bis × 1,15) und macht seine Schätzungen genauer.
+
+| Charakter | Stärke | Schwäche |
+|---|---|---|
+| vorsichtig | 20 % weniger Verluste | braucht 30 % länger, lässt Chancen liegen |
+| draufgängerisch | 30 % schneller | 20 % mehr Verluste, überdehnt den Nachschub |
+| gründlich | beste Pläne für Belagerungen | reagiert langsam auf Überraschungen |
+| volksnah | Moral + 2 im Monat | wird schnell beliebter als du |
+| grausam | führt jeden Befehl ohne Zögern aus | doppelte zivile Opfer, Urteil der Welt, langer Widerstand danach |
+
+- **Demokratie:** Kriegserklärung und Mobilmachung brauchen das Parlament. Minister und Generäle widersprechen offen, die Presse schreibt mit
+- **Diktatur:** Befehle gelten sofort. Generäle melden dir lieber gute Zahlen, deshalb weichen ihre Schätzungen stärker ab
+- **Loyalität** folgt denselben Regeln wie bei Ministern (`STAAT.md`, Abschnitt 5). Ein siegreicher, beliebter und übergangener General ist die häufigste Ursache eines Putsches. Das kündigt sich an
+- Verantwortung bleibt bei dir: Was dein General tut, rechnet die Welt dir zu. Du kannst ihn anklagen oder entlassen, das senkt das Urteil um 10
+
+### Präsidentengarde (Etappe 6)
+
+Eine kleine Elitetruppe, die nur dir untersteht und den Regierungssitz schützt. Was sie im Machtkampf bedeutet, steht in `STAAT.md`, Abschnitt 5.
+
+| | Startwert |
+|---|---|
+| Aufbau | 6 Monate, 80 Geld und 6 Waffen je Verband, doppelter Sold |
+| Größe | höchstens 3 Verbände. In der Demokratie nur einer, und das Parlament muss zustimmen |
+| Kampf | Angriff / Abwehr 6 / 7, Moral beginnt bei 70 |
+| Bei einem Putsch | Jeder treue Verband hält zwei Verbände der Putschisten auf und verschafft dir einen Monat Zeit |
+| Preis | Die Armee fühlt sich zurückgesetzt: Loyalität jedes Generals − 3 je Verband der Garde |
+
+- **Sie kann selbst zur Gefahr werden:** Ihr Kommandeur ist ein General mit Ehrgeiz und Loyalität. Fällt sie unter 20, hält niemand mehr die Tür zu. Auch das kündigt sich an
+- Gegen das eigene Volk eingesetzt, schießt sie eher als die Armee. Das Urteil der Welt und der Untergrund wachsen trotzdem (`POLITIK.md`, Abschnitt 5)
+- An der Front ist sie die beste Infanterie, die du hast. Dann steht der Regierungssitz leer
+
+## 9. Technik über die Zeit
+
+Neue Technik muss erforscht und bezahlt werden. Es laufen höchstens zwei Vorhaben zugleich, zivile mitgezählt (`PLAN.md`, Abschnitt 5.12). Das gilt ab Etappe 9.
+
+| Zeit | Technik | Forschung | Geld | Neu daran |
+|---|---|---|---|---|
+| 1950er | Strahljäger | 18 Monate | 150 | Lufthoheit gegen Propellerflugzeuge |
+| 1950er | Atomwaffe | 60 Monate | 1.500 | Abschreckung, nur per strategischem Bomber (Abschnitt 10) |
+| 1950er | Höhen-Spionageflugzeug | 18 Monate | 250 | sieht tief ins fremde Land |
+| 1960er | Luftabwehrraketen | 18 Monate | 250 | beendet die Zeit der ungestörten Höhenflüge |
+| 1960er | Kurz- und Mittelstreckenraketen | 24 Monate | 400 | trifft Nachbarn ohne Flugzeuge |
+| 1960er | Interkontinentalrakete | 36 Monate | 900 | erreicht jeden Staat |
+| 1960er | Atom-U-Boot | 36 Monate | 900 | bleibt monatelang unentdeckt |
+| 1960er | Satelliten | 30 Monate | 600 | Wetter, Funk, erste Bilder |
+| 1970er | Kampfhubschrauber | 18 Monate | 300 | Panzerabwehr aus der Luft |
+| 1970er | Präzisionswaffen | 24 Monate | 400 | halbiert zivile Opfer aus der Luft |
+| 1970er | Spionagesatellit | 24 Monate | 500 | macht Truppen und Silos sichtbar |
+| 1980er | Marschflugkörper | 24 Monate | 500 | umgeht die Flugabwehr |
+| 1980er | Raketenabwehr | 36 Monate | 1.200 | fängt einen Teil der Raketen ab, macht andere nervös |
+| ab 1990 | Navigationssatellit | 24 Monate | 500 | jede Truppe weiß, wo sie ist |
+| ab 1990 | Drohnen | 18 Monate | 300 | Aufklärung und Angriff ohne Piloten |
+| ab 1990 | Cyberangriff | 24 Monate | 400 | legt Strom, Banken oder Funk lahm, schwer zu beweisen |
+| ab 1990 | Tarnkappenflugzeug | 36 Monate | 1.000 | kaum zu entdecken |
+| später | Drohnenschwärme | 30 Monate | 600 | überfordern jede Flugabwehr |
+
+- Die Zeit nennt das früheste Jahrzehnt. Wer Schulen und Industrie vernachlässigt, kommt später dran
+- Einheiten mit einem Jahr nach 1950, die hier nicht stehen, kommen in diesem Jahr von selbst
+- **Aufholen ist leichter als vorangehen:** Je Staat, der eine Technik hat, dauert sie 10 % kürzer, höchstens 40 %. Gestohlene Pläne sparen weitere 25 %. Ergebnisse lassen sich auch tauschen und verkaufen
+- **Raumfahrt:** beginnt mit dem Satelliten. Der Weg zum Mond ist ein Großprojekt (`PLAN.md`, Abschnitt 5.12)
+- **Veraltet:** Auch das ist ein zusätzlicher Faktor. Ein Jahrzehnt zurück heißt × 0,8 Kampfkraft, zwei Jahrzehnte × 0,6
+- **Andere reagieren:** Rivalen rüsten nach, Nachbarn suchen Schutz, Verbündete wollen teilhaben. Jede neue Angriffswaffe erhöht die Spannung mit Rivalen um 5 (`WELT.md`, Abschnitt 4)
+
+## 10. Atomwaffen
+
+Ihr Kern ist Abschreckung. Ein Einsatz ist möglich, aber die Folgen sind so hart, dass Drohen fast immer klüger ist.
+
+**Am Start:** Die USA und die Sowjetunion besitzen Atomwaffen. Großbritannien forscht, die Hälfte der Zeit ist geschafft. Ins Spiel kommen sie mit Etappe 9. Bis dahin setzt sie niemand ein.
+
+| Schritt | Regel |
+|---|---|
+| **Bauen** | 60 Monate, 1.500 Geld, dazu Uran: ein eigenes Vorkommen oder ein Vertrag mit einem Land, das eines hat |
+| **Spuren** | Das Programm hinterlässt 2 Spuren im Monat. Ab 40 weiß es die Welt, gute Geheimdienste merken es ab 15 |
+| **Reaktion** | Sanktionen, Wettrüsten der Rivalen, Angebote für einen Verzicht. Ein überlegener Gegner kann die Anlagen vorher angreifen |
+| **Abschrecken** | Direkte Angriffe auf dein Kernland lohnen sich für niemanden mehr. Streit verlagert sich in andere Länder |
+| **Drohen** | Stärkt eine Forderung, kostet Urteil + 15 und Vertrauen. Wer droht und nichts tut, verliert 20 Glaubwürdigkeit |
+| **Testen** | Zeigt, dass die Waffe wirkt, und verseucht Land (siehe unten) |
+| **Abrüsten** | Verträge sparen Geld und bringen Ansehen, wenn sich alle daran halten (siehe unten) |
+
+**Glaubwürdigkeit** (0 bis 100) entscheidet, ob Abschreckung wirkt. Sie hängt davon ab, ob du nach einem Überfall noch antworten kannst: nur Bomber 40, Raketen 60, Atom-U-Boote 90.
+
+### Atomtests
+
+Eine Waffe ohne Test zählt bei der Glaubwürdigkeit nur halb. Deshalb testen neue Atommächte fast immer, und jeder sieht es.
+
+| Test | Kosten | Bringt | Preis |
+|---|---|---|---|
+| In der Luft | 60 Geld | volle Glaubwürdigkeit, jeder weitere Test + 3, höchstens + 9 | Urteil + 10. Die Testregion ist 120 Monate lang gesperrt |
+| Unter der Erde, ab 1960 | 120 Geld | dasselbe | Urteil + 3, die Region bleibt bewohnbar |
+
+- **Wo?** In einer dünn besiedelten eigenen Region, einer Kolonie oder auf See. Wer dort lebt, muss umziehen. Wer die Menschen nicht warnt, hinterlässt 30 Spuren
+- **Der Wind** trägt die Folgen in ein bis drei Nachbarregionen: Ernte dort − 10 % für 12 Monate, bei fremdem Gebiet Beziehung − 10
+- **Zu Hause** jubeln beim ersten Mal die Patrioten (+ 4). Bei jedem weiteren Test in der Luft wächst die Friedensbewegung, Studenten − 4
+- **Rivalen** antworten mit eigenen Tests: Spannung + 8
+
+### Abrüstungsverträge
+
+| Vertrag | Was gilt | Wirkung, solange er hält |
+|---|---|---|
+| Teststopp | keine Tests in der Luft oder gar keine | Spannung − 5, Ansehen + 4 |
+| Obergrenze | keine neuen Bomber, Raketen und U-Boote über eine Zahl hinaus | Spannung − 10, das Wettrüsten kostet nichts mehr |
+| Abbau | beide verschrotten ein Viertel | Spannung − 20, Ansehen + 8, ein Viertel weniger Unterhalt |
+| Freie Zone | keine Atomwaffen in bestimmten Ländern | Spannung − 5, Nachbarn atmen auf |
+
+- **Aushandeln:** am Verhandlungstisch (`POLITIK.md`, Abschnitt 7), in der Demokratie stimmt das Parlament zu. Das Militär verliert dabei 5 Rückhalt
+- **Inspektoren** gehören dazu, wenn beide es wollen. Ohne sie ist der Vertrag schneller geschlossen und weniger wert: halbe Wirkung auf die Spannung
+- **Tricksen geht:** Versteckte Waffen hinterlassen 2 Spuren im Monat, mit Inspektoren im Land 4. Es gelten dieselben Schwellen wie beim Bau
+- **Fliegt es auf,** ist es ein Vertragsbruch vor aller Welt: Spannung + 25, Ansehen − 15. Inspektoren abzuweisen kostet 10 Spannung, auch wenn du nichts versteckst
+- **Bots** tricksen nur mit Grund, etwa wenn sie unterlegen oder misstrauisch sind. Dein Geheimdienst kann es finden. Ob du es öffentlich machst, am Tisch nutzt oder schweigst, ist deine Sache
+- **Ohne Atomwaffen** geht es schon ab Etappe 5: Zwei Nachbarn ziehen ihre Truppen von der Grenze ab, Spannung − 10
+
+### Alarmstufen
+
+Eine Stufe gilt für die ganze Welt und ist immer sichtbar. Sie folgt der höchsten Spannung zwischen zwei Atommächten (`WELT.md`, Abschnitt 4):
+
+| Stufe | Spannung | Was geschieht |
+|---|---|---|
+| 1 Frieden | unter 40 | nichts |
+| 2 Spannung | ab 40 | Manöver und Zwischenfälle, die Friedensbewegung wächst |
+| 3 Krise | ab 60 | Mobilmachung, Öl und Waffen werden teurer, das Volk hamstert |
+| 4 Kriegsgefahr | ab 80 | Bomber sind in der Luft, Raketen bereit. Fehlalarme sind möglich |
+| 5 Atomkrieg | erster Einsatz | Folgen aus der Tabelle unten |
+
+- **Rotes Telefon:** Zwei Großmächte können eine direkte Leitung vereinbaren. Dafür braucht dein Büro den Ausbau „Krisentelefon“ (`STAAT.md`, Abschnitt 3). Die Leitung senkt die Spannung zwischen ihnen um 1 zusätzlich im Monat. Bei einem Alarm bleiben 60 Sekunden, um den Gegner zu erreichen. Wer die Leitung hat, erfährt dabei, was die andere Seite wirklich sieht
+- **Zivilschutz:** Bunker (80 Geld, 20 Stein, 12 Monate je Region) halbieren die zivilen Opfer von Luftangriffen und senken die eines Atomschlags um 30 %. Eine Übung kostet 10 Geld und hält den Wert 24 Monate. Das Volk denkt dadurch öfter an Krieg (`STAAT.md`, Abschnitt 8)
+
+### Wenn sie doch eingesetzt werden
+
+| Bereich | Folge |
+|---|---|
+| Ziel | Region fällt auf Stufe 1 und ist 120 Monate lang kaum bewohnbar |
+| Gegenschlag | Hat das Opfer oder sein Verbündeter Atomwaffen, folgt er sofort |
+| Welt | Urteil + 100 bei allen, Verbündete eingeschlossen. Handelsstopp, Ausschluss aus Bündnissen |
+| Zu Hause | Zustimmung − 40, Massenproteste, Minister treten zurück |
+| Umwelt | Ernten in Nachbarregionen − 50 %, weltweit − 20 %, 24 Monate lang |
+| Geschichte | Kein Meilenstein wiegt das im Urteil der Geschichte auf |
+
+Die Partie geht danach weiter, in einer ärmeren Welt, die sich erinnert. Ein großer Schlagabtausch hat keinen Sieger.
+
+## 11. Gebiet und Stützpunkte
+
+### Kontrolle
+
+Jede Region hat für jeden Staat, der dort steht, einen Kontrollwert von 0 bis 100 %. Zusammen sind es höchstens 100, der Rest gehört niemandem. Auch eine Untergrundbewegung kann Kontrolle haben (Abschnitt 13).
+
+| Deine Kontrolle | Zustand | Folge |
+|---|---|---|
+| über 50 % | dein Besitz | Steuern und Produktion wachsen von der Hälfte bei 50 % bis voll ab 80 % |
+| 25 bis 50 % | umkämpft | keine Steuern, keine Produktion, die Menschen fliehen |
+| unter 25 % | verloren | deine Ämter schließen, deine Truppen stehen in fremdem Land |
+
+**In ruhigen Regionen steht die Kontrolle auf 100 %, und du musst dich um nichts kümmern.** Gerechnet wird sie nur bei Krieg, Besatzung, Aufstand oder Untergrund. Besitz heißt nutzen und verwalten. Anerkannt ist er erst mit einem Friedensvertrag oder einer Annexion.
+
+| Bringt Kontrolle | im Monat | Kostet Kontrolle | im Monat |
+|---|---|---|---|
+| Eigener Verband in der Region | + 5, höchstens + 15 | Keine eigenen Truppen hier oder nebenan, der Gegner grenzt an | − 10 |
+| Feldlager | + 10 | Aktive Partisanen | − 5 |
+| Garnison | + 20 | Hunger | − 5 |
+| Amt in Betrieb | + 2 je Amt | Stimmung der Region unter 27 | − 5 |
+| Stimmung der Region ab 65 | + 3 | Feindliche Propaganda | − 2 |
+| | | Gelungene Sabotage | − 5 einmalig |
+
+Was du gewinnst, geht zuerst vom freien Rest ab, dann vom Gegner. Bis Etappe 6 zählt statt der Stimmung der Region die Zustimmung im ganzen Land.
+
+**Rechenbeispiel:** Eine Stadt fällt, du hast 30 %. Zwei Verbände bringen + 10 im Monat, das Feldlager steht nach einem Monat und bringt noch einmal + 10. Nach 2 Monaten hast du 60 %, die Region gehört dir. Zieht deine Armee stattdessen zwei Regionen weiter und steht der Gegner nebenan, sind es nach einem Monat 20 %, und sie ist wieder verloren.
+
+Die Karte zeigt Kontrolle und Reichweite der Stützpunkte als Zonen mit Muster und Zahl. So siehst du sofort, wo die Front dünn ist.
+
+### Stützpunkte
+
+| Stützpunkt | Bauzeit | Kosten | Wirkung | Schwäche |
+|---|---|---|---|---|
+| Feldlager | 1 Monat | 15 Geld, 5 Holz | Kontrolle + 10 im Monat, Truppen erholen sich | ungeschützt, leicht zu überfallen |
+| Garnison | 3 Monate | 60 Geld, 10 Stein, 5 Holz | Kontrolle + 20 im Monat, ihre Militärpolizei senkt den Widerstand | bindet dauerhaft einen Verband |
+| Festung, Bunkerlinie | 8 Monate | 150 Geld, 40 Stein, 15 Stahl | Verteidigung × 1,8, sperrt den Durchmarsch | teuer, Artillerie schwächt sie |
+| Nachschubdepot | 2 Monate | 40 Geld, 10 Holz, 5 Stein | versorgt Truppen in seiner und allen Nachbarregionen voll | wichtigstes Ziel für Bomber und Partisanen |
+| Vorgeschobener Flugplatz | 4 Monate | 100 Geld, 15 Stein, 5 Stahl | Luftunterstützung und Luftbrücke in der Region | braucht Treibstoff, Ziel für Angriffe |
+| Marinestützpunkt | 6 Monate | 120 Geld, 20 Stein, 10 Stahl | versorgt Flotten, sichert Landungen | von See aus blockierbar |
+| Radar- und Funkstation | 2 Monate | 50 Geld, 5 Stahl | warnt einen Monat früher vor Angriffen, bessere Aufklärung | wird zuerst angegriffen |
+
+- **Netz:** Depots hängen über Straße oder Bahn am Hinterland und versorgen Lager, Garnisonen und Truppen. Weiter als eine Region reicht das nur mit Nachschubkolonnen (Abschnitt 2). Fällt ein Depot aus, gilt der Nachschub bei allen, die daran hängen, als unterbrochen (`REGELN.md`, Abschnitt 5)
+- **Übergeben, sprengen, erobern:** Du kannst einen Stützpunkt einem Verbündeten geben oder beim Abzug sprengen, mit Pionieren sofort, sonst in 1 Monat. Ein erobertes Depot versorgt ab dem nächsten Monat den Gegner
+- **Kein Kleinkram:** Mit der Richtlinie „Gebiet halten“ baut der General die Stützpunkte seiner Front selbst
+
+## 12. Besatzung
+
+Eine Besatzung beginnt mit wenig Kontrolle. Sie steigt durch Garnisonen, Verwaltung, Versorgung und faire Behandlung. Dagegen steht der **Widerstand** der Region (0 bis 100, Start 30):
+
+| Hebt den Widerstand | Punkte | Senkt den Widerstand | Punkte |
+|---|---|---|---|
+| Hunger | + 5 im Monat | Garnison oder Militärpolizei | − 3 im Monat |
+| Gewalt gegen Bewohner | + 10 je Fall | Menschen sind versorgt | − 2 im Monat |
+| Verwaltung in fremder Sprache | + 2 im Monat | eigene Schulen und Sprache bleiben | − 1 im Monat |
+| Propaganda und Waffen von außen | + 2 im Monat | zerstörtes Viertel wieder aufgebaut | − 5 |
+
+Unter 25 bleibt es ruhig. Ab 25 gibt es Streiks, ab 50 Sabotage, ab 75 Partisanenkrieg (Abschnitt 13).
+
+| Was du mit dem Gebiet machst | Vorteil | Nachteil |
+|---|---|---|
+| Mit eigenen Leuten verwalten | volle Kontrolle möglich | Widerstand + 3 im Monat |
+| Örtliche Verwaltung einsetzen | Widerstand − 1 im Monat | Kontrolle endet bei 75 %, Berichte sind unsicher |
+| Marionettenregierung | halb so viele Truppen genügen, zählt als abhängiger Staat | kann sich selbstständig machen, wenn Truppen abziehen oder ein Gegner sie umwirbt |
+| Freigeben oder als eigenen Staat anerkennen | Frieden gegen Gebiet, Urteil − 15 | das Land ist weg (`WELT.md`, Abschnitt 11) |
+| Annektieren | gehört dauerhaft dir | Urteil + 15, das nicht verblasst, solange kein Vertrag es anerkennt. Die Entscheidung triffst immer du |
+
+**Wiederaufbau:** Ein zerstörtes Viertel bringt nichts, bis es für 40 Geld und in 6 Monaten wieder steht. Nach schwerem Beschuss kostet es das Doppelte. Der Abriss von Trümmern bringt Stein.
+
+## 13. Guerilla und Bürgerkrieg
+
+Bewegungen im Untergrund kämpfen gegen Kolonialmächte, Besatzer oder die eigene Regierung. Wie sie entstehen, Anhänger und Geld gewinnen und wie du nach einem Sturz selbst eine führst, steht in `POLITIK.md`, Abschnitt 9. Hier steht, wie sie kämpfen. Für Spieler und Bots gelten dieselben Regeln.
+
+| Stufe | Ab Anhängern | Was sie militärisch kann |
+|---|---|---|
+| Netz | 15 in einer Region | Überfälle und Sabotage mit Partisanen, höchstens ein Verband je 15 Anhänger. Die Kontrolle der Regierung sinkt um 5 im Monat (Abschnitt 11) |
+| Befreites Gebiet | 35 in Gebirge, Wald oder an der Grenze zu einem Förderer | hält Gebiet und baut eigene Kontrolle auf. Über 50 % gehört die Region ihr, mit Verwaltung, Steuern und Ausbildung |
+| Offener Bürgerkrieg | 50 in drei Regionen, oder eine Machtstütze läuft über | reguläre Verbände, Fronten, Schlacht um Städte, Gegenregierung |
+
+In Kolonien gibt es Überfälle und befreite Gebiete ab Etappe 5, im eigenen Land erst ab Etappe 8 und 10.
+
+- **Gelände:** Partisanen halten sich in Gebirge, Wald und Grenzregionen. Dort findet man sie nur mit Aufklärungstruppen, Hubschraubern oder Hilfe der Bewohner. In der Ebene fallen sie nach einem Monat auf
+- **Überfall:** Sie wählen den Ort. Im ersten Monat zählt ihr Angriff doppelt, danach weichen sie aus. Wer sie in offener Schlacht stellt, gewinnt meist
+- **Rückzugsraum:** Hinter einer freundlichen Grenze erholen sie sich. Wer sie dorthin verfolgt, verletzt die Grenze: ein Zwischenfall mit + 8 Spannung
+- **Hilfe von außen:** 1 Waffe rüstet einen Partisanenverband aus, Berater bringen Erfahrung. Geber stellen Bedingungen und haben später etwas in der Hand
+- **Gegenmittel:** Garnisonen, geschützte Kolonnen und Aufklärung halten die Bewegung klein. Kleiner wird sie nur, wenn ihre Gründe verschwinden: durch Versorgung, Rechte, Amnestie oder Verhandlung
+- **Härte rächt sich:** Strafaktionen gegen Dörfer schwächen die Bewegung für 3 Monate und bringen ihr danach neue Kämpfer: Widerstand + 10, Anhänger + 5, das Urteil der Welt steigt
+- **Ausgang:** Sieg, Teilung, Amnestie, freie Wahlen oder eine Übergangsregierung. Verbände ergeben sich nach denselben Regeln wie im Krieg (Abschnitt 7)
+
+**Geiseln befreien:** Bei Geiselnahmen und besetzten Botschaften (`POLITIK.md`, Abschnitt 12) ist der Einsatz nur einer von mehreren Auswegen. Erfolg 40 %, mit guter Aufklärung 70 %, ohne Spezialkräfte 20 Punkte weniger. Ein Fehlschlag kostet Leben und wird zum Skandal. Wer Terrorgruppen fördert und dabei auffliegt, liefert dem Opfer einen Kriegsgrund.
+
+## 14. Wehrform, Manöver und Stützpunkte im Ausland
+
+| | Wehrpflicht | Berufsarmee |
+|---|---|---|
+| Größe | bis 20 % der Bevölkerung | bis 10 %, mehr nur mit Mobilmachung |
+| Sold | wie in `REGELN.md` | + 50 % |
+| Erfahrung neuer Verbände | keine | 10 % |
+| Reserve | jeder entlassene Verband | nur jeder zweite |
+| Stimmung | Studenten dagegen, in langen Kriegen alle Familien | Kriegsmüdigkeit wächst halb so schnell |
+
+Die Wehrform regelt das Gesetz Wehrdienst. Es kommt mit dem Militär in Etappe 4, seine volle Wirkung auf die Volksgruppen mit Etappe 6. Der Umbau dauert 12 Monate.
+
+- **Manöver:** 1 Monat, 10 Geld und 1 Öl je Verband. Bringt 3 % Erfahrung und erhöht an einer Grenze die Spannung um 5. Andere erkennen erst nach einem Monat, ob es ein Manöver oder eine Mobilmachung ist
+- **Militärparade:** 30 Geld. Stimmung bei Soldaten und Gläubigen + 3, vor Etappe 6 Zustimmung + 1, Nachbarn sehen deine Stärke. Jede weitere im selben Jahr wirkt halb
+- **Veteranen:** Nach einem Krieg kehren Soldaten zurück und wollen Arbeit, Rente und Anerkennung. Was sie politisch bedeuten, steht in `POLITIK.md`, Abschnitt 3
+
+**Stützpunkte im Ausland** verlängern die Reichweite von Flotten und Flugzeugen und versorgen Truppen wie ein Depot:
+
+| Art | Bedingung | Folgen |
+|---|---|---|
+| Gepachtet | Vertrag über 10 Jahre, Start 10 Geld im Monat, oder Schutz, Kredit, Waffen | Der Gastgeber wird sicherer und abhängiger. Teile seines Volkes protestieren |
+| Erzwungen | Friedensvertrag, Besatzung oder Druck | keine Pacht, aber Urteil + 10, Proteste und Sabotage. Der Gastgeber kündigt, sobald er kann |
+
+Kündigt ein Gastgeber, bleiben 12 Monate für den Abzug. Wer bleibt, bricht einen Vertrag.
+
+## 15. Jahreszeiten und Wetter
+
+Eine Jahreszeit dauert 3 Monate, auf der Südhalbkugel um ein halbes Jahr versetzt. Die Wirkung zählt als zusätzlicher Faktor in der Kampfkraft. Was das Wetter für Fracht, Häfen, Ernte und Strom bedeutet, steht in `WELT.md`, Abschnitt 15.
+
+| Zeit | Im Krieg |
+|---|---|
+| Frühling und Herbst, Regenzeit in den Tropen | Feldwege werden zu Schlamm: Nachschub kostet dort doppelt, Angriffe abseits der Straßen × 0,8 |
+| Sommer | freie Bewegung, beste Zeit für Angriffe |
+| Winter in kalten Ländern | Angriff × 0,8. Ohne vollen Nachschub 3 % Verluste im Monat. Gebirgsjäger sind ausgenommen |
+| Sturm auf See | Landungen und Flugzeugträger ruhen einen Monat |
+
+Das Wetter steht vor jedem Angriff in der Vorschau. Ein guter General rechnet damit, Bots auch.
+
+## 16. Reihenfolge beim Bauen
+
+Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in einer Testpartie nur Arbeit macht, wird vereinfacht oder gestrichen.
+
+- **Etappe 4:** Infanterie, Kampfpanzer, Artillerie, Erdkampfflugzeug, das einfache Urteil der Welt mit Vorschau, wer eingreift, Gesetz Wehrdienst, sichtbare Märsche. Kontrolle über Gebiet mit Feldlager, Garnison, Festung, Depot und vorgeschobenem Flugplatz. Stadtschlachten in vier Phasen in 2D, Wahrzeichen, Moral, Gefangene, Besatzung mit eigener oder örtlicher Verwaltung, Generäle auf den drei Stufen mit Richtlinien
+- **Etappe 5:** alle übrigen Einheiten, die keine Technik aus Abschnitt 9 brauchen, Schiffe, Blockaden und Minen, Marinestützpunkt und Radar, Stützpunkte im Ausland, Militärberater, Söldner und Friedenstruppen, Marionettenregierungen, Guerilla und befreite Gebiete in den Kolonien, Manöver, Jahreszeiten, Austausch von Gefangenen mitten im Krieg, volles Urteil mit Weltrat, Vorschau mit Bündnissen, Truppenabzug an Grenzen
+- **Etappe 6:** Veteranen, Wehrform mit voller Wirkung auf die Volksgruppen, Grenzpolizei, Präsidentengarde
+- **Etappe 8:** Überfälle und Sabotage im eigenen Land, Spezialkommandos, Befreiung von Geiseln
+- **Etappe 9:** Forschung und Technik der 1950er bis 1980er mit allen Einheiten, die sie brauchen, Raketen und Satelliten, Atomwaffen, Alarmstufen, rotes Telefon, Zivilschutz, Atomtests und Abrüstungsverträge
+- **Etappe 10:** befreite Gebiete im eigenen Land und offener Bürgerkrieg mit regulären Verbänden
+- **Etappe 11:** 3D-Ansicht für Stadtschlachten. Sie nutzt dieselben Regeln und ändert keine Zahl
+- **Etappe 13:** Technik ab 1990, Stück für Stück
+
+### Was Tests prüfen
+
+- Eine eingekesselte Stadt verliert Nachschub genau nach den Werten aus `REGELN.md`
+- Eine Region ohne Präsenz neben dem Gegner verliert jeden Monat Kontrolle
+- Ein zerstörtes Depot senkt den Nachschub aller Stützpunkte und Truppen, die daran hängen
+- Mit Ausweichsitz führt der Fall der Hauptstadt nicht zur Kapitulation
+- Die Rechenbeispiele aus den Abschnitten 5, 6, 7 und 11 kommen so heraus
+- Keine Armee wechselt den Ort, ohne jede Region auf dem Weg zu durchqueren, auch nicht nach einem Friedensschluss
+- Die Vorschau vor einem Krieg nennt jeden Staat mit Beistandspflicht
+- Auf „Automatisch“ fragt ein General nie ohne Richtlinie, Grenze oder unumkehrbaren Schritt
