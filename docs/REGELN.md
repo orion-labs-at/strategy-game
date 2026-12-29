@@ -284,7 +284,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 330 Tests in 20 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 331 Tests in 20 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|

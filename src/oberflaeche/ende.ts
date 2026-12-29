@@ -125,8 +125,10 @@ export class Ende {
   }
 
   private damals(): HTMLElement {
-    const v = this.leitstand.spiel.vergleich(), will = ['Trümmerfelder', 'Einwohner', 'Wohnungssuchende', 'Siedlungshaus'];
-    return el('dl', { class: 'damals' }, ...v.zeilen.filter(z => will.includes(z.name)).map(z => el('div', {}, el('dt', {}, z.name === 'Siedlungshaus' ? 'Siedlungshäuser' : z.name), el('dd', {}, `${z.damals} → `, el('b', { class: z.besser === null ? '' : z.besser ? 'ja' : 'nein' }, String(z.heute))))));
+    const { zeilen } = this.leitstand.spiel.vergleich(), zeile = (name: string) => zeilen.find(z => z.name === name)!, haeuser = ['Siedlungshaus', 'Gutes Wohnhaus'].map(zeile);
+    const besser = { name: 'Bessere Häuser', damals: haeuser.reduce((n, z) => n + z.damals, 0), heute: haeuser.reduce((n, z) => n + z.heute, 0) };
+    const alle = [zeile('Trümmerfelder'), { ...besser, besser: besser.heute === besser.damals ? null : besser.heute > besser.damals }, zeile('Einwohner'), zeile('Wohnungssuchende')];
+    return el('dl', { class: 'damals' }, ...alle.map(z => el('div', {}, el('dt', {}, z.name), el('dd', {}, `${z.damals} → `, el('b', { class: z.besser === null ? '' : z.besser ? 'ja' : 'nein' }, String(z.heute))))));
   }
 
   /* ---------- Ende der Amtszeit ---------- */

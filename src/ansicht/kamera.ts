@@ -1,7 +1,7 @@
 import { MathUtils, PerspectiveCamera, Plane, Ray, Vector3 } from 'three';
 
 /** `max` zeigt gerade ganz Westdeutschland. Weiter weg käme nur leerer Tisch ins Bild. */
-export const ENTFERNUNG = { min: 11, max: 104, start: 27 };
+export const ENTFERNUNG = { min: 11, max: 110, start: 27 };
 const BLICKWINKEL = 26;
 /** Fast genau nach Norden, ein wenig schräg, damit Häuser zwei Seiten zeigen */
 const NORDEN = 0.32;

@@ -229,7 +229,7 @@ export interface Vorfall { art: Ereignisart; bezirk: number; ort: string; weil: 
 export interface Erlebnis { art: Ereignisart; wahl: number; monat: number }
 
 /** Ein Eintrag im Geschichtsbuch der Partie. Wichtiges bleibt, wenn es voll ist. */
-export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung'; bezirk: number; wichtig: boolean }
+export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung'; bezirk: number; wichtig: boolean; /** Ob es die Stimmung hebt oder drückt. „keiner“ berichtet nur, etwa eine Umfrage. */ ton: 'gut' | 'schlecht' | 'beides' | 'keiner' }
 
 /** Zahlen eines Tages, damit sich Januar 1950 mit heute vergleichen lässt */
 export interface Bestand { monat: number; truemmer: number; /** Trümmerfelder je Stadt, wie in STAEDTE sortiert. Leer in `europa` */ ruinen: number[]; /** Wohnhäuser je Stufe */ wohnungen: number[]; einwohner: number; suchende: number; nahrung: number; kohle: number; gueter: number; strom: number; zustimmung: number }

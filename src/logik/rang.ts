@@ -120,7 +120,7 @@ export function zielMonat(p: Partie, s: Staat): void {
   if (p.umfang === 'europa') s.ansehen += fertig ? w.ansehen : ZIELREGEL.verfehlt.ansehen;
   const wort = zielwort(p);
   stoss(s, `${wort} ${fertig ? 'erreicht' : 'verfehlt'}`, fertig ? w.stimmung ?? ZIELREGEL.stimmung : ZIELREGEL.verfehlt.stimmung);
-  if (s.nr === SPIELER) notiere(p, s, `${wort} ${fertig ? 'erreicht' : 'verfehlt'}: ${w.titel}`, 'wende');
+  if (s.nr === SPIELER) notiere(p, s, `${wort} ${fertig ? 'erreicht' : 'verfehlt'}: ${w.titel}`, 'wende', -1, fertig ? 'gut' : 'schlecht');
   melde(p, s.nr, `${wort} ${fertig ? 'erreicht' : 'verfehlt'}: ${w.titel}.${fertig && p.umfang === 'europa' ? ` Ansehen +${w.ansehen}.` : ''}`, fertig ? 'gut' : 'warnung');
   s.zielZuletzt = s.ziel.was;
   s.ziel = null;

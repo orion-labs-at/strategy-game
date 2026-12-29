@@ -298,10 +298,11 @@ export function wahlabend(p: Partie): Wahlabend | null {
   const { letzteWahl: w, verlauf } = spieler(p).politik, erster = monat(p) - verlauf.length + 1;
   if (!w) return null;
   const kurve = verlauf.map((wert, i) => ({ monat: erster + i, wert })).filter(x => x.monat <= w.monat && x.monat > w.monat - WAHL.alle), bei = (m: number): number => (kurve.find(x => x.monat === m) ?? kurve[m < w.monat ? 0 : kurve.length - 1]).wert;
-  // Je Monat zählt nur das Wichtigste. Der Wahltag selbst ist keine Wende, sondern das Ergebnis.
+  // Je Monat zählt nur das Wichtigste, das zur Richtung passt: Keine schlechte Nachricht erklärt, warum es bergauf ging. Der Wahltag selbst ist keine Wende, sondern das Ergebnis.
   const rang = { entscheidung: 2, wende: 1, schlagzeile: 0 }, je = new Map<number, (typeof p.chronik)[number]>();
-  for (const x of p.chronik) if (kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && rang[x.art] >= (je.has(x.monat) ? rang[je.get(x.monat)!.art] + 1 : 0)) je.set(x.monat, x);
-  const punkte = [...je.values()].map((x): Wendepunkt => ({ monat: x.monat, datum: datum(x.monat), text: x.text, wert: bei(x.monat), um: bei(x.monat + 2) - bei(x.monat - 1) })).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => Math.abs(b.um) - Math.abs(a.um));
+  const um = (m: number): number => bei(m + 2) - bei(m - 1), passt = (x: (typeof p.chronik)[number]): boolean => x.ton === 'beides' || x.ton === (um(x.monat) > 0 ? 'gut' : 'schlecht');
+  for (const x of p.chronik) if (kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && passt(x) && rang[x.art] >= (je.has(x.monat) ? rang[je.get(x.monat)!.art] + 1 : 0)) je.set(x.monat, x);
+  const punkte = [...je.values()].map((x): Wendepunkt => ({ monat: x.monat, datum: datum(x.monat), text: x.text, wert: bei(x.monat), um: um(x.monat) })).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => Math.abs(b.um) - Math.abs(a.um));
   const wahl: Wendepunkt[] = [];
   for (const x of punkte) if (wahl.length < LAGE.wendepunkte && wahl.every(y => Math.abs(y.monat - x.monat) >= LAGE.wendeAbstand)) wahl.push(x);
   const { grundwert, gruende, unterwegs, tag } = w.rechnung;

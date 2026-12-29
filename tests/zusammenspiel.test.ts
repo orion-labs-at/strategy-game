@@ -99,6 +99,19 @@ describe('Eine Zahl für dieselbe Sache', () => {
     expect(abend.lehre).toContain(gruende.find(g => g.zahl < 0)!.text);
   });
 
+  it('am Wahlabend erklärt keine schlechte Nachricht einen Aufstieg und keine Umfrage irgendetwas', () => {
+    const p = land(), q = p.staaten[0].politik;
+    monate(p, 12, satt(p));
+    q.verlauf = Array.from({ length: 13 }, (_, i) => i < 5 ? 45 : 55);
+    q.zustimmung = 55;
+    waehle(p, p.staaten[0]);
+    const eintrag = (text: string, ton: 'gut' | 'schlecht' | 'keiner', nr: number) => ({ nr, monat: 4, text, art: 'schlagzeile' as const, bezirk: -1, wichtig: false, ton });
+    p.chronik = [eintrag('Ohne Arbeit im Rheinland', 'schlecht', 1), eintrag('Umfrage: 54 % für die Regierung', 'keiner', 2)];
+    expect(wahlabend(p)!.wendepunkte).toEqual([]);
+    p.chronik.push(eintrag('Volle Regale im Rheinland', 'gut', 3));
+    expect(wahlabend(p)!.wendepunkte).toMatchObject([{ text: 'Volle Regale im Rheinland', um: 10 }]);
+  });
+
   it('49,8 sind noch keine 50, und der Rückstand steht als Zahl da', () => {
     expect([49.4, 49.8, 50, 50.4].map(ganzeProzent)).toEqual([49, 49, 50, 50]);
     const p = land();
