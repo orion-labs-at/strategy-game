@@ -7,6 +7,7 @@ import { ereignisMonat } from '../src/logik/ereignisse';
 import { briefMonat } from '../src/logik/leserbriefe';
 import { gegnerMonat, istErledigt, missstand, vorwurfsgrund } from '../src/logik/gegner';
 import { landrat } from '../src/logik/landrat';
+import { nachspielart, schnapstermin } from '../src/logik/schnapsideen';
 import { politikMonat, wunsch } from '../src/logik/politik';
 import { drucke, druckeGegner } from '../src/logik/presse';
 import { fasseZusammen, fuehle, stoss } from '../src/logik/stimmung';
@@ -636,6 +637,13 @@ describe('Zeitung, Meldungen und Ruhe', () => {
     const [nach] = EREIGNISLISTE.filter(a => ereigniswerte(a).umfang === 'land' && !ereigniswerte(a).reift && !ereigniswerte(a).verein && !ereigniswerte(a).ernst);
     expect([26, 27, 28].map(m => akte(nach, m, true))).toEqual([nach, undefined, nach]);
     expect(s.nachspiel).toEqual([]);
+    // Auch der angekündigte Termin einer Schnapsidee rechnet mit der Pause.
+    Object.assign(s, { naht: null, schnaps: [{ was: 'bierpreis', seit: 24 }], nachspiel: [{ art: nachspielart(p, s, { was: 'bierpreis', seit: 24 }), ab: 28, bezirk: 0 }] });
+    zumMonat(p, 25);
+    expect(schnapstermin(p, s)).toBe(29);
+    s.nachspiel[0].ab = 27;
+    expect(schnapstermin(p, s)).toBe(27);
+    s.schnaps = []; s.nachspiel = [];
     delete s.gegner;
     expect(akte(im(false)[0], 27)).toBe(im(false)[0]);
   });
