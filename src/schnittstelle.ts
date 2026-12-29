@@ -8,7 +8,7 @@
 import {
   abrissProblem, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
-  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, stadtgesicht, stadtlagen, stadtruinen,
+  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
@@ -338,6 +338,8 @@ export interface Bauprobe extends Bauvorschau {
   bremst: boolean;
   /** Braucht einen besonderen Standort, `ertrag` ist also aussagekräftig */
   standort: boolean;
+  /** Stadtbild, in dem ein Wohnhaus hier entsteht. null, solange über die Stadt nicht entschieden ist */
+  stil: Stadtstil | null;
 }
 
 export interface Bauangebot {
@@ -573,7 +575,7 @@ function bauangebot(p: Partie): Bauangebot[] {
 function probe(p: Partie, typ: GebaeudeTyp, feld: number): Bauprobe {
   const v = pruefeBau(p, SPIELER, typ, feld), { gebiet, betrieb, standort } = gebaeudeWerte(typ);
   return {
-    ...v, standort: !!standort,
+    ...v, standort: !!standort, stil: typ === 'wohnhaus' ? hausstil(p, feld) : null,
     neuland: gebiet && v.pfad ? neuland(p, SPIELER, typ, feld) : null,
     bremst: !!betrieb && Object.keys(betrieb.ausgang).length > 0 && !!v.pfad && rundweg({ pfad: v.pfad }) > betrieb.dauer / Math.max(0.1, v.ertrag),
   };

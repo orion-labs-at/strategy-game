@@ -61,6 +61,12 @@ export const innenstadtBauten = (p: Partie): { stadt: string; feld: number; stil
 
 /** Das Gesicht eines Hauses. `bau`: wie weit die neue Innenstadt ist, 0 bis 1, null = nichts im Bau */
 export interface Stadtgesicht { art: 'offen' | Stadtstil; bau: number | null }
+/** Stil, in dem ein Wohnhaus auf diesem Feld steht oder entstünde, sobald die Innenstadt seiner Stadt fertig ist. Sonst null */
+export function hausstil(p: Partie, feld: number): Stadtstil | null {
+  if (p.umfang !== 'land') return null;
+  const stadt = stadtBei(p, feld), i = kernVon(p, STAEDTE.find(x => x.name === stadt)!.feld).innenstadt;
+  return i?.fertig ? i.stil : null;
+}
 /** Rathaus und Regierungssitz haben immer eines. Ein Wohnhaus folgt seiner Stadt, sobald deren Innenstadt fertig ist, auch wenn es später gebaut wird. Alles andere: null */
 export function stadtgesicht(p: Partie, g: Gebaeude): Stadtgesicht | null {
   if (p.umfang !== 'land') return null;
@@ -68,7 +74,6 @@ export function stadtgesicht(p: Partie, g: Gebaeude): Stadtgesicht | null {
     const i = g.innenstadt;
     return i ? { art: i.stil, bau: i.fertig ? null : klemme((p.takt / schritteProMonat(p) - i.seit) / (i.bis - i.seit), 0, 1) } : { art: 'offen', bau: null };
   }
-  if (g.typ !== 'wohnhaus') return null;
-  const stadt = stadtBei(p, g.feld), i = kernVon(p, STAEDTE.find(x => x.name === stadt)!.feld).innenstadt;
-  return i?.fertig ? { art: i.stil, bau: null } : null;
+  const art = g.typ === 'wohnhaus' ? hausstil(p, g.feld) : null;
+  return art && { art, bau: null };
 }

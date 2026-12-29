@@ -1,5 +1,5 @@
 import { BackSide, BufferGeometry, DoubleSide, Euler, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Material } from 'three';
-import { GELAENDE, type GebaeudeAnsicht, type GebaeudeTyp, type Karte, type Uebersicht } from '../schnittstelle';
+import { GELAENDE, type GebaeudeAnsicht, type GebaeudeTyp, type Karte, type Stadtgesicht, type Stadtstil, type Uebersicht } from '../schnittstelle';
 import { bauwerk, brueckenmodell, geruest, GRUNDART, varianten, type Bauart, type Bauwerk } from './gebaeudemodelle';
 import { baustellenschatten, leuchtstoff, wahrzeichenschatten, type Licht } from './licht';
 import { streu, type Relief } from './relief';
@@ -13,6 +13,8 @@ interface Haus {
   lauf: number;
   /** Anteil heller Fenster, folgt weich dem Ziel */
   an: number;
+  /** Wie weit die Innenstadt zuletzt gezeichnet wurde */
+  bau: number;
 }
 
 const HOCH = new Vector3(0, 1, 0), EINS = new Vector3(1, 1, 1), M = new Matrix4(), M2 = new Matrix4(), Q = new Quaternion(), V = new Vector3(), EULER = new Euler();
@@ -61,7 +63,13 @@ class Reihe {
 }
 
 /** Kerne mit eigenem Gesicht: Köln hat den Dom, München zwei Zwiebeltürme, der Norden Backstein und Kupfer. */
-export const STADTBILD: Record<string, number> = { Köln: 1, München: 2, Hamburg: 3, Bremen: 3, Hannover: 3, Nürnberg: 4, Frankfurt: 4 };
+const STADTBILD: Record<string, number> = { Köln: 1, München: 2, Hamburg: 3, Bremen: 3, Hannover: 3, Nürnberg: 4, Frankfurt: 4 };
+/** Diese Städte bauen hoch, wenn sie neu bauen. */
+const HOCHHAUS = new Set(['Hamburg', 'Essen', 'Frankfurt']);
+/** Welcher Kern zu einer Stadt gehört. Bonn hat statt Rathaus und Kirche das Bundeshaus. */
+export const kernart = (stadt: string, stil: Stadtgesicht['art'], waechst = false): Bauart => ({ stufe: 1, variante: STADTBILD[stadt] ?? (stadt === 'Bonn' ? 1 : 0), stil, hoch: stil === 'neu' && HOCHHAUS.has(stadt), waechst });
+/** Steht auf der Karte schon das neue Gesicht? Solange gebaut wird, noch nicht. */
+export const fertigerStil = (g: Pick<GebaeudeAnsicht, 'stil'>): Stadtstil | null => g.stil && g.stil.bau === null && g.stil.art !== 'offen' ? g.stil.art : null;
 
 /** Hält für jedes Gebäude der Partie ein 3D-Modell bereit. Gleiche Häuser teilen sich einen Zeichenaufruf. */
 export class Bauten {
@@ -72,6 +80,8 @@ export class Bauten {
   private readonly rohbauschatten = baustellenschatten();
   private readonly wahrzeichen = leuchtstoff(this.licht, 'wahrzeichen');
   private readonly wahrzeichenschatten = wahrzeichenschatten(this.licht);
+  private readonly kernbau = Object.assign(leuchtstoff(this.licht, 'kernbau'), { side: DoubleSide, shadowSide: BackSide });
+  private readonly kernbauschatten = baustellenschatten(this.licht);
   private readonly schein = new MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, roughness: 1 });
   private readonly formen = new Map<string, Form>();
   private readonly geruestformen = new Map<string, Form>();
@@ -82,6 +92,8 @@ export class Bauten {
   private readonly vorschau = new Mesh(undefined, this.schein);
   private kartenstand = -1;
   private bestand = '';
+  /** Uhr des letzten Bildes. Steht sie, ist wenig Bewegung erwünscht. */
+  private uhr = -1;
 
   constructor(private readonly relief: Relief, private readonly farbe: string) {
     this.vorschau.visible = false;
@@ -92,18 +104,17 @@ export class Bauten {
 
   /** Welche Fassung ein Haus der Partie bekommt. Der Platz entscheidet, damit sie nach dem Laden gleich bleibt. */
   static art(g: GebaeudeAnsicht): Bauart {
-    const stufe = g.stufe ?? 1;
-    if (g.typ === 'sitz') return { stufe, variante: g.name === 'Bonn' ? 1 : 0 };
-    if (g.typ === 'stadtkern') return { stufe, variante: STADTBILD[g.name] ?? 0 };
-    return { stufe, variante: Math.floor(streu(g.x, g.y, 90 + stufe) * varianten(g.typ)) };
+    if (g.typ === 'sitz' && !g.stil) return GRUNDART;
+    if (g.typ === 'sitz' || g.typ === 'stadtkern') return kernart(g.name, g.stil?.art ?? 'offen', (g.stil?.bau ?? null) !== null);
+    return hausart(g.typ, g.x, g.y, g.stufe ?? 1, fertigerStil(g));
   }
 
   form(typ: GebaeudeTyp, art: Bauart = GRUNDART): Form {
-    const name = `${typ}:${art.stufe}:${art.variante}`;
+    const name = formname(typ, art);
     let f = this.formen.get(name);
     if (!f) {
       const b = bauwerk(typ, this.farbe, art);
-      this.formen.set(name, f = { netz: b.modell.geometrie(), hoehe: b.modell.hoehe, rauch: b.rauch, teile: b.teile.map(t => ({ netz: t.modell.geometrie(), art: t.art, ort: t.ort })) });
+      this.formen.set(name, f = { netz: b.modell.geometrie(art.waechst), hoehe: b.modell.hoehe, rauch: b.rauch, teile: b.teile.map(t => ({ netz: t.modell.geometrie(art.waechst), art: t.art, ort: t.ort })) });
     }
     return f;
   }
@@ -147,18 +158,20 @@ export class Bauten {
     for (const g of gebaeude) {
       const h = this.haeuser.get(g.nr)!;
       if (g.bau) { h.reihe.wert(h.platz, 0, 0.03 + g.bau.fortschritt * h.form.hoehe); continue; }
-      const ziel = this.helligkeit(g, karte, staat), zug = Math.max(-sekunden * 0.6, Math.min(sekunden * 0.6, ziel - h.an));
-      if (Math.abs(zug) > 0.0005) { h.an += zug; h.reihe.wert(h.platz, h.an, 99); }
-      if (laeuft(g) || g.typ === 'flusskraftwerk') h.lauf += sekunden;
+      const bau = g.stil?.bau ?? 99, ziel = this.helligkeit(g, karte, staat), zug = Math.max(-sekunden * 0.6, Math.min(sekunden * 0.6, ziel - h.an));
+      // Der Baufortschritt ist nur eine Zahl je Haus. Neu aufgestellt wird erst wieder, wenn die Innenstadt fertig ist.
+      if (Math.abs(zug) > 0.0005 || Math.abs(bau - h.bau) > 0.002) { h.an += zug; h.reihe.wert(h.platz, h.an, h.bau = bau); }
+      if (laeuft(g) || g.typ === 'flusskraftwerk' || bau <= 1 && uhr !== this.uhr) h.lauf += sekunden;
       if (h.form.teile.length) this.bewege(h, uhr);
     }
+    this.uhr = uhr;
   }
 
   private stelleAuf(gebaeude: readonly GebaeudeAnsicht[], karte: Karte, staat: Uebersicht['staat']): void {
     const vorher = this.haeuser, gruppen = new Map<string, GebaeudeAnsicht[]>();
     this.haeuser = new Map();
     for (const g of gebaeude) {
-      const art = Bauten.art(g), name = `${g.typ}:${art.stufe}:${art.variante}${g.bau ? ':bau' : ''}`;
+      const name = formname(g.typ, Bauten.art(g)) + (g.bau ? ':bau' : '');
       const liste = gruppen.get(name);
       if (liste) liste.push(g); else gruppen.set(name, [g]);
     }
@@ -168,8 +181,8 @@ export class Bauten {
       r.beginne(liste.length);
       stangen?.beginne(liste.length);
       for (const g of liste) {
-        const alt = vorher.get(g.nr), winkel = this.winkel(g.typ, g.pfad, karte, g.x, g.y), y = this.relief.hoehe(g.x, g.y) - 0.01, an = alt?.an ?? this.helligkeit(g, karte, staat), m = aufstellen(g.x, y, g.y, winkel);
-        this.haeuser.set(g.nr, { nr: g.nr, typ: g.typ, form, reihe: r, platz: r.setze(m, an, 99), x: g.x, y, z: g.y, winkel, lauf: alt?.lauf ?? g.nr * 1.7, an });
+        const alt = vorher.get(g.nr), winkel = this.winkel(g.typ, g.pfad, karte, g.x, g.y), y = this.relief.hoehe(g.x, g.y) - 0.01, an = alt?.an ?? this.helligkeit(g, karte, staat), hoch = g.stil?.bau ?? 99, m = aufstellen(g.x, y, g.y, winkel);
+        this.haeuser.set(g.nr, { nr: g.nr, typ: g.typ, form, reihe: r, platz: r.setze(m, an, hoch), x: g.x, y, z: g.y, winkel, lauf: alt?.lauf ?? g.nr * 1.7, an, bau: hoch });
         stangen?.setze(m, 0, 99);
       }
     }
@@ -177,8 +190,10 @@ export class Bauten {
 
   private reihe(name: string, form: Form, bau: boolean): Reihe {
     let r = this.reihen.get(name);
-    const kern = /^(stadtkern|sitz):/.test(name) && !bau;
-    if (!r) this.reihen.set(name, r = new Reihe(this.gruppe, form, bau ? this.rohbau : kern ? this.wahrzeichen : this.stoff, bau ? this.rohbauschatten : kern ? this.wahrzeichenschatten : null, !bau));
+    if (!r) {
+      const [stoff, schatten] = bau ? [this.rohbau, this.rohbauschatten] : !/^(stadtkern|sitz):/.test(name) ? [this.stoff, null] : name.endsWith(WAECHST) ? [this.kernbau, this.kernbauschatten] : [this.wahrzeichen, this.wahrzeichenschatten];
+      this.reihen.set(name, r = new Reihe(this.gruppe, form, stoff, schatten, !bau));
+    }
     return r;
   }
 
@@ -192,9 +207,11 @@ export class Bauten {
       else if (t.art === 'wasserrad') x = h.lauf * 0.9;
       else if (t.art === 'fluegel') z = -h.lauf * 1.1 - h.nr;
       else if (t.art === 'saege') z = -h.lauf * 9;
+      // Der Ausleger schwenkt über dem Markt und kommt weder an die Kirche noch an den Zwerg.
+      else if (t.art === 'kran') y = -2.02 + Math.sin(h.lauf * 0.35) * 0.33;
       else { y = Math.sin(uhr * 1.7 + h.nr) * 0.28 + 0.5 - h.winkel; hoch = 1 + Math.sin(uhr * 3.1 + h.nr) * 0.05; }
       aufstellen(h.x, h.y, h.z, h.winkel);
-      const g = h.typ === 'sitz' ? this.licht.uGross.value : 1;
+      const g = h.typ === 'sitz' || h.typ === 'stadtkern' ? this.licht.uGross.value : 1;
       M2.makeRotationFromEuler(EULER.set(x, y, z)).setPosition(t.ort[0] * g, t.ort[1] * g, t.ort[2] * g);
       if (hoch !== 1) M2.scale(V.set(1, hoch, 1));
       netz.setMatrixAt(h.platz, M.multiply(M2));
@@ -215,10 +232,10 @@ export class Bauten {
   }
 
   /** Durchscheinendes Modell unter der Maus */
-  zeigeVorschau(typ: GebaeudeTyp | null, x: number, y: number, pfad: readonly number[] | null, geht: boolean, karte: Karte): void {
+  zeigeVorschau(typ: GebaeudeTyp | null, x: number, y: number, pfad: readonly number[] | null, geht: boolean, karte: Karte, stil: Stadtstil | null): void {
     this.vorschau.visible = !!typ;
     if (!typ) return;
-    this.vorschau.geometry = this.form(typ, typ === 'wohnhaus' ? { stufe: 1, variante: Math.floor(streu(x, y, 91) * varianten(typ)) } : GRUNDART).netz;
+    this.vorschau.geometry = this.form(typ, hausart(typ, x, y, 1, stil)).netz;
     this.vorschau.position.set(x, Math.max(0, this.relief.hoehe(x, y)) + 0.01, y);
     this.vorschau.rotation.y = this.winkel(typ, pfad ?? [], karte, x, y);
     this.schein.color.set(geht ? '#e9ffd9' : '#ff8d78');
@@ -236,11 +253,22 @@ export class Bauten {
     return orte;
   }
 
+  /** Neue Partie: Formen, Reihen und Stoffe braucht die Grafikkarte nicht mehr. */
+  gibFrei(): void {
+    for (const r of [...this.reihen.values(), this.bruecken]) r.raeume();
+    for (const f of [...this.formen.values(), ...this.geruestformen.values(), this.brueckenform]) for (const n of [f.netz, ...f.teile.map(t => t.netz)]) n.dispose();
+    for (const s of [this.stoff, this.rohbau, this.rohbauschatten, this.wahrzeichen, this.wahrzeichenschatten, this.kernbau, this.kernbauschatten, this.schein]) s.dispose();
+  }
+
   /** Lichtinseln auf dem Boden, damit Städte nachts von weitem leuchten */
   lichter(): { x: number; y: number; z: number; staerke: number }[] {
     return [...this.haeuser.values()].filter(h => h.an > 0.02).map(h => ({ x: h.x, y: h.y, z: h.z, staerke: h.an * (h.typ === 'stadtkern' || h.typ === 'sitz' ? 1.5 : 1) }));
   }
 }
+
+const WAECHST = ':waechst';
+const formname = (typ: GebaeudeTyp, { stufe, variante, stil, hoch, waechst }: Bauart): string => `${typ}:${stufe}:${variante}${stil ? `:${stil}` : ''}${hoch ? ':hoch' : ''}${waechst ? WAECHST : ''}`;
+const hausart = (typ: GebaeudeTyp, x: number, y: number, stufe: number, stil: Stadtstil | null): Bauart => ({ stufe, variante: Math.floor(streu(x, y, 90 + stufe) * varianten(typ, stil ?? undefined)), stil: stil ?? undefined });
 
 /** Arbeitet der Betrieb gerade wirklich? */
 const laeuft = (g: GebaeudeAnsicht): boolean => !g.bau && g.arbeit !== null && g.lage.art !== 'problem';

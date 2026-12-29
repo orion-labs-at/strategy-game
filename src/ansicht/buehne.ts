@@ -107,6 +107,7 @@ export class Buehne {
   /** Neue oder geladene Partie: Landschaft von Grund auf neu bauen. */
   private baueWelt(karte: Karte, farbe: string): void {
     this.boden?.gibFrei();
+    this.bauten?.gibFrei();
     this.fundstuecke?.gibFrei();
     this.schnaps?.gibFrei();
     if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe]) {
@@ -171,13 +172,13 @@ export class Buehne {
     this.leben.beobachte(lage.gebaeude);
     this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, this.demo(lage, karte), a.uhr, tag.nacht, leben);
     this.schnaps.zeichne({
-      schnaps: a.schnaps, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
+      schnaps: a.schnaps, zwergstadt: a.schnaps?.zwerg ? lage.gebaeude.find(g => g.feld === a.schnaps!.zwerg!.feld)?.stil : null, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
       bauplaetze: a.bauTyp ? a.plaetze : [], eier: this.eier, frei: a.freieSicht !== false && !a.bauTyp && !stimmung, zuSehen: this.imBild,
     });
     this.leuchte(tag.nacht);
 
     const n = karte.breite, geht = !a.probe?.grund;
-    this.bauten.zeigeVorschau(a.bauTyp && a.schwebt >= 0 ? a.bauTyp : null, a.schwebt % n, Math.floor(a.schwebt / n), a.probe?.pfad ?? null, geht, karte);
+    this.bauten.zeigeVorschau(a.bauTyp && a.schwebt >= 0 ? a.bauTyp : null, a.schwebt % n, Math.floor(a.schwebt / n), a.probe?.pfad ?? null, geht, karte, a.probe?.stil ?? null);
     this.boden.markiere(this.marken(a), !!a.bauTyp);
     this.beleuchte(tag);
     this.maler.render(this.szene, this.kamera.auge);

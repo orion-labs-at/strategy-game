@@ -1,31 +1,40 @@
-import type { GebaeudeTyp, Ware } from '../schnittstelle';
+import type { GebaeudeTyp, Stadtgesicht, Ware } from '../schnittstelle';
 import { BETON, brezel, DACH, ERDE, fahne, GLAS, HOLZ, HOLZ_DUNKEL, kuh, LICHT, PUTZ, RUSS, SCHIEFER, STAHL, TUER, WEISS, zaun, ZIEGEL, type P } from './bauteile';
 import { ton } from './farben';
 import { Modell } from './modell';
-import { bundeshaus, ruine, RUINEN, stadtkern, STADTKERNE, wohnhaus, WOHNHAEUSER } from './stadtmodelle';
+import { ruine, RUINEN, wohnhaus, WOHNHAEUSER } from './stadtmodelle';
+import { regierungssitz, stadtkern, STADTKERNE, stilhaus, STILHAEUSER } from './stilmodelle';
 
 export interface Bauwerk {
   modell: Modell;
   /** Teile, die sich im Betrieb bewegen */
-  teile: { modell: Modell; art: 'pumpe' | 'rad' | 'fluegel' | 'wasserrad' | 'fahne' | 'saege'; ort: P }[];
+  teile: { modell: Modell; art: 'pumpe' | 'rad' | 'fluegel' | 'wasserrad' | 'fahne' | 'saege' | 'kran'; ort: P }[];
   /** Schlote, aus denen es bei Betrieb raucht */
   rauch: P[];
 }
 
 /** Welche Fassung eines Modells: Stufe bei Wohnhäusern, Variante bei allem, was sich nicht gleichen soll */
-export interface Bauart { stufe: number; variante: number }
+export interface Bauart {
+  stufe: number; variante: number;
+  /** Altes oder neues Stadtbild. Ohne Angabe ist über die Stadt noch nicht entschieden. */
+  stil?: Stadtgesicht['art'];
+  /** Neue Innenstadt mit Hochhaus */
+  hoch?: boolean;
+  /** Die Innenstadt entsteht gerade: Das Modell wächst mit dem Baufortschritt und hat einen Kran. */
+  waechst?: boolean;
+}
 export const GRUNDART: Bauart = { stufe: 1, variante: 0 };
 /** Zahl der Varianten je Typ, 1 wenn es nur eine gibt */
-export const varianten = (typ: GebaeudeTyp): number => typ === 'wohnhaus' ? WOHNHAEUSER : typ === 'ruine' ? RUINEN : typ === 'stadtkern' ? STADTKERNE : typ === 'sitz' ? 2 : 1;
+export const varianten = (typ: GebaeudeTyp, stil?: Bauart['stil']): number => typ === 'wohnhaus' ? stil && stil !== 'offen' ? STILHAEUSER : WOHNHAEUSER : typ === 'ruine' ? RUINEN : typ === 'stadtkern' ? STADTKERNE : typ === 'sitz' ? 2 : 1;
 
 /** Eingang zeigt nach +z, dort kommt der Weg an. */
-export function bauwerk(typ: GebaeudeTyp, staatsfarbe: string, { stufe, variante }: Bauart = GRUNDART): Bauwerk {
+export function bauwerk(typ: GebaeudeTyp, staatsfarbe: string, { stufe, variante, stil = 'offen', hoch, waechst }: Bauart = GRUNDART): Bauwerk {
   const m = new Modell(), teile: Bauwerk['teile'] = [], rauch: P[] = [];
   const hof = (w: number, t: number, hex: string) => m.quader(0, -0.3, 0, w, 0.32, t, hex);
 
   switch (typ) {
     case 'sitz': {
-      if (variante) { bundeshaus(m, teile, staatsfarbe); break; }
+      if (variante) { regierungssitz(m, teile, staatsfarbe, { variante, stil, waechst }); break; }
       hof(0.98, 0.98, '#c9c0aa');
       m.quader(0, 0.02, -0.06, 0.9, 0.05, 0.72, BETON);
       m.quader(0, 0.07, -0.1, 0.84, 0.34, 0.54, PUTZ);
@@ -50,9 +59,9 @@ export function bauwerk(typ: GebaeudeTyp, staatsfarbe: string, { stufe, variante
       teile.push({ modell: fahne(staatsfarbe), art: 'fahne', ort: [0.006, 1.17, -0.1] });
       break;
     }
-    case 'stadtkern': stadtkern(m, variante); break;
+    case 'stadtkern': stadtkern(m, teile, { variante, stil, hoch, waechst }); break;
     case 'ruine': ruine(m, variante); break;
-    case 'wohnhaus': wohnhaus(m, rauch, stufe, variante); break;
+    case 'wohnhaus': if (stil === 'offen') wohnhaus(m, rauch, stufe, variante); else stilhaus(m, rauch, stil, stufe, variante); break;
     case 'muehle': {
       hof(0.94, 0.94, '#a99b6e');
       m.quader(-0.02, 0.02, 0.3, 0.2, 0.006, 0.36, '#c9b58d');

@@ -217,13 +217,14 @@ export function ausflugsboot(): Modell {
 
 /** Höhe von der Straße bis zum Zipfel. Kein Kirchturm im Spiel ist höher. */
 export const ZWERGHOEHE = 1.86;
-/** Wo er auf dem Feld des Rathauses steht: links vorn am Markt, auf einem Sockel über den alten Giebelhäusern */
+/** Wo er auf dem Feld des Rathauses steht: links vorn am Markt */
 export const ZWERGPLATZ = { x: -0.345, z: 0.215 } as const;
 
-export function riesenzwerg(): Modell {
-  const m = new Modell(), haut = '#e3ad85', blau = '#3f74ad', rot = '#cf2a1e', bart = '#f6f1e4', { x: sx, z: sz } = ZWERGPLATZ, fuss = 0.47;
-  m.quader(sx, 0.02, sz, 0.31, 0.06, 0.45, '#a59c88').quader(sx, 0.08, sz, 0.29, 0.35, 0.43, '#c9bda2').quader(sx, 0.43, sz, 0.31, 0.04, 0.45, '#ddd2b8').quader(sx, 0.2, sz + 0.217, 0.16, 0.1, 0.006, GOLD).quader(sx, 0.2, sz + 0.2205, 0.13, 0.012, 0.002, '#7a6430').quader(sx, 0.235, sz + 0.2205, 0.1, 0.012, 0.002, '#7a6430').quader(sx, 0.265, sz + 0.2205, 0.13, 0.012, 0.002, '#7a6430');
-  for (let i = 0; i < 6; i++) m.klumpen(sx - 0.125 + i * 0.05, 0.02, sz + 0.235, 0.024, 0.05, ['#c2412f', '#6f9440', GOLD][i % 3], 5);
+/** Sein Sockel steht über den alten Giebelhäusern oder über der Baulücke. In der neuen Stadt rückt er vor das Kaufhaus, mitten auf die breite Straße. */
+export function riesenzwerg(neu = false): Modell {
+  const m = new Modell(), haut = '#e3ad85', blau = '#3f74ad', rot = '#cf2a1e', bart = '#f6f1e4', { x: sx } = ZWERGPLATZ, vorn = ZWERGPLATZ.z + 0.225, tief = neu ? 0.31 : 0.45, sz = vorn - tief / 2, fuss = 0.47;
+  m.quader(sx, 0.02, sz, 0.31, 0.06, tief, '#a59c88').quader(sx, 0.08, sz, 0.29, 0.35, tief - 0.02, '#c9bda2').quader(sx, 0.43, sz, 0.31, 0.04, tief, '#ddd2b8').quader(sx, 0.2, vorn - 0.008, 0.16, 0.1, 0.006, GOLD).quader(sx, 0.2, vorn - 0.0045, 0.13, 0.012, 0.002, '#7a6430').quader(sx, 0.235, vorn - 0.0045, 0.1, 0.012, 0.002, '#7a6430').quader(sx, 0.265, vorn - 0.0045, 0.13, 0.012, 0.002, '#7a6430');
+  for (let i = 0; i < 6; i++) m.klumpen(sx - 0.125 + i * 0.05, 0.02, vorn + 0.01, 0.024, 0.05, ['#c2412f', '#6f9440', GOLD][i % 3], 5);
   m.bei(sx, fuss, sz, 0.24, () => {
     // Stiefel und Hose
     for (const s of [-1, 1]) m.quader(s * 0.068, 0, 0.028, 0.095, 0.055, 0.16, '#4a3222').klumpen(s * 0.068, 0.012, 0.09, 0.05, 0.075, '#5b3d28', 7).rohr(s * 0.066, 0.05, 0, 0.055, 0.062, 0.12, '#6f7a52', 8, '');
@@ -247,20 +248,22 @@ export function riesenzwerg(): Modell {
 
 /** Türme der Rathäuser: Mitte, Breite und Höhe, ab der die neuen Stockwerke aufsetzen. Ohne Angabe gilt Bonn mit seinem Hochbau. */
 const TURM: Record<number, { o: number; wand: string }> = { 0: { o: 0.83, wand: '#ecdcb6' }, 1: { o: 0.67, wand: '#e2d5bb' }, 2: { o: 0.85, wand: '#d8cdb8' }, 3: { o: 0.89, wand: '#b5644a' }, 4: { o: 0.77, wand: '#e8d2a6' } };
-/** Aufgestocktes Rathaus: neue Geschosse über der alten Haube, damit es wieder höher ist als der Zwerg. -1 ist Bonn. */
-export function aufstockung(variante: number): Modell {
-  const m = new Modell(), t = TURM[variante], [x, z, w, d, o] = t ? [-0.2, -0.12, 0.25, 0.25, t.o] : [-0.32, -0.24, 0.27, 0.33, 0.66], wand = ton(t?.wand ?? '#efe9da', 0.3), first = 1.62, stock = Math.max(2, Math.round((first - o) / 0.4)), h = (first - o) / stock;
+/** Aufgestocktes Rathaus: neue Geschosse über der alten Haube, damit es wieder höher ist als der Zwerg. -1 ist Bonn. In der neuen Stadt wächst das Stadthaus oder das Hochhaus, mit flachem Dach. */
+export function aufstockung(variante: number, neu: 'stadthaus' | 'hochhaus' | null = null): Modell {
+  const m = new Modell(), t = neu ? null : TURM[variante], [x, z, w, d, o] = neu === 'hochhaus' ? [-0.31, -0.28, 0.25, 0.24, 1.036] : neu ? [-0.31, -0.34, 0.27, 0.19, 0.556] : t ? [-0.2, -0.12, 0.25, 0.25, t.o] : [-0.32, -0.24, 0.27, 0.33, 0.66], wand = ton(t?.wand ?? '#efe9da', 0.3), first = neu ? 1.9 : 1.62, stock = Math.max(2, Math.round((first - o) / 0.4)), h = (first - o) / stock;
   for (let i = 0; i < stock; i++) {
     const y = o + i * h;
     m.quader(x, y, z, w, h, d, wand).quader(x, y - 0.012, z, w + 0.035, 0.026, d + 0.035, '#cbb998');
     m.bei(x, 0, z, 0, () => { for (let s = 0; s < 4; s++) { const tief = (s % 2 ? w : d) / 2, breit = (s % 2 ? d : w) / 2 - 0.055; m.fenster(s, tief, -breit, breit, 2, y + h * 0.3, 0.05, h * 0.42, LICHT, '#f4ecd8'); } });
   }
-  m.quader(x, first, z, w + 0.05, 0.03, d + 0.05, '#cbb998').helm(x, first + 0.03, z, w + 0.05, 0.3, '#b04a33', d + 0.05);
+  m.quader(x, first, z, w + 0.05, 0.03, d + 0.05, '#cbb998');
+  if (!neu) m.helm(x, first + 0.03, z, w + 0.05, 0.3, '#b04a33', d + 0.05);
   // Die Gerüststangen stehen noch.
   for (const s of [-1, 1]) m.balken([x + s * (w / 2 + 0.035), o - 0.04, z + d / 2 + 0.035], [x + s * (w / 2 + 0.035), first + 0.02, z + d / 2 + 0.035], 0.012, HOLZ);
   for (let i = 1; i <= stock; i++) m.balken([x - w / 2 - 0.05, o + i * h - 0.09, z + d / 2 + 0.035], [x + w / 2 + 0.05, o + i * h - 0.09, z + d / 2 + 0.035], 0.012, HOLZ);
-  m.rohr(x, first + 0.3, z, 0.007, 0.005, 0.24, '#d8d2c0', 5);
-  for (const s of [1, -1]) { const f = (a: number, b: number, hex: string) => s > 0 ? m.flaeche([x, a, z + 0.003], [x + 0.17, a, z + 0.003], [x + 0.17, b, z + 0.003], [x, b, z + 0.003], hex) : m.flaeche([x + 0.17, a, z - 0.003], [x, a, z - 0.003], [x, b, z - 0.003], [x + 0.17, b, z - 0.003], hex); f(first + 0.42, first + 0.47, GOLD); f(first + 0.47, first + 0.52, '#c2412f'); }
+  const mast = first + (neu ? 0.02 : 0.3);
+  m.rohr(x, mast, z, 0.007, 0.005, 0.24, '#d8d2c0', 5);
+  for (const s of [1, -1]) { const f = (a: number, b: number, hex: string) => s > 0 ? m.flaeche([x, a, z + 0.003], [x + 0.17, a, z + 0.003], [x + 0.17, b, z + 0.003], [x, b, z + 0.003], hex) : m.flaeche([x + 0.17, a, z - 0.003], [x, a, z - 0.003], [x, b, z - 0.003], [x + 0.17, b, z - 0.003], hex); f(mast + 0.12, mast + 0.17, GOLD); f(mast + 0.17, mast + 0.22, '#c2412f'); }
   return m;
 }
 

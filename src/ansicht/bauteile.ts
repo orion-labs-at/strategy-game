@@ -6,7 +6,7 @@ export type P = [number, number, number];
 
 export const ZIEGEL = '#a85a3c', PUTZ = '#e9dcc0', HOLZ = '#8a6540', HOLZ_DUNKEL = '#5f4529', BETON = '#b9b4a6';
 export const STAHL = '#5d6a70', GLAS = '#5b7f8c', LICHT = '#f2d489', TUER = '#4a3524', ERDE = '#8a7350', DACH = '#7a3f30', SCHIEFER = '#4e5960';
-export const KUPFER = '#5f9483', PFLASTER = '#bdb29a', RUSS = '#3a332c', LAUB = '#6f9440', WEISS = '#f4ecd8';
+export const KUPFER = '#5f9483', RUSS = '#3a332c', LAUB = '#6f9440', WEISS = '#f4ecd8';
 
 /** Fahne an der Spitze eines Masts, weht nach +x */
 export const fahne = (farbe: string): Modell => {

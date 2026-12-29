@@ -12,6 +12,9 @@ export class Modell {
   private lage = new Matrix4();
   /** 0 = Wand. Über 0 leuchtet die Fläche nachts, 2 glüht immer. Die Nachkommastelle entscheidet, welches Fenster zuerst angeht. */
   private schein = 0;
+  /** Nur für Baustellen: von welchem bis zu welchem Baufortschritt etwas aus dem Boden wächst, und wie hoch es wird. null steht vom ersten Tag an. */
+  private wachstum: { von: number; bis: number; hoch: number } | null = null;
+  private reife: number[] = [];
   hoehe = 0;
 
   /** Alles, was `f` zeichnet, wird um die Hochachse gedreht und verschoben. */
@@ -32,6 +35,7 @@ export class Modell {
     farbe.set(hex);
     for (const v of [a, b, c]) {
       this.pos.push(v.x, v.y, v.z); this.norm.push(ab.x, ab.y, ab.z); this.col.push(farbe.r, farbe.g, farbe.b); this.licht.push(this.schein);
+      this.reife.push(this.wachstum ? this.wachstum.von + (this.wachstum.bis - this.wachstum.von) * Math.min(1, Math.max(0, v.y / this.wachstum.hoch)) : -1);
       this.hoehe = Math.max(this.hoehe, v.y);
     }
   }
@@ -119,6 +123,9 @@ export class Modell {
   /** Alles, was `f` zeichnet, leuchtet: 2 immer wie Glut, sonst nachts wie eine Lampe. */
   leuchtend(wie: number, f: () => void): this { const vorher = this.schein; this.schein = wie; f(); this.schein = vorher; return this; }
 
+  /** Alles, was `f` zeichnet, entsteht auf einer Baustelle zwischen `von` und `bis`, von unten nach oben bis zur Höhe `hoch`. Am fertigen Modell ändert das nichts. */
+  waechst(von: number, bis: number, hoch: number, f: () => void): this { const vorher = this.wachstum; this.wachstum = { von, bis, hoch }; f(); this.wachstum = vorher; return this; }
+
   /** Reihe flacher Fenster auf einer Wand. seite: 0 vorn, 1 rechts, 2 hinten, 3 links. Ohne Rahmenfarbe nur das Glas. */
   fenster(seite: number, wand: number, von: number, bis: number, anzahl: number, y: number, w: number, h: number, hex: string, rahmen = '#efe7d3'): this {
     for (let i = 0; i < anzahl; i++) {
@@ -173,12 +180,14 @@ export class Modell {
     return this;
   }
 
-  geometrie(): BufferGeometry {
+  /** `baustelle` gibt jedem Punkt mit, ab welchem Baufortschritt er zu sehen ist. */
+  geometrie(baustelle = false): BufferGeometry {
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array(this.pos), 3));
     g.setAttribute('normal', new BufferAttribute(new Float32Array(this.norm), 3));
     g.setAttribute('color', new BufferAttribute(new Float32Array(this.col), 3));
     g.setAttribute('licht', new BufferAttribute(new Float32Array(this.licht), 1));
+    if (baustelle) g.setAttribute('reife', new BufferAttribute(new Float32Array(this.reife), 1));
     g.computeBoundingSphere();
     return g;
   }

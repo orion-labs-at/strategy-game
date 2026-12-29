@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { Mesh } from 'three';
+import { Mesh, Vector3, type BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
+import { kernart } from '../src/ansicht/bauten';
 import { istTreffbar } from '../src/ansicht/blick';
 import { ton } from '../src/ansicht/farben';
 import { lastwagen, lokomotive } from '../src/ansicht/fahrzeuge';
-import { bauwerk, geruest, varianten, warenmodell } from '../src/ansicht/gebaeudemodelle';
+import { bauwerk, geruest, varianten, warenmodell, type Bauart } from '../src/ansicht/gebaeudemodelle';
 import { AUSLAND, gebieteVon, innere, MEER, schriftplaetze } from '../src/ansicht/grenzen';
 import { ENTFERNUNG, Kamera } from '../src/ansicht/kamera';
 import { Fundstuecke, type Kuriosbild, type Kuriosblick } from '../src/ansicht/kurioses';
@@ -23,6 +24,8 @@ const kamera = (): Kamera => {
   return k;
 };
 const laufe = (k: Kamera): void => { for (let i = 0; i < 200; i++) k.aktualisiere(1 / 60, false); };
+
+const STADTNAMEN = neuesSpiel(7).karte().staedte.map(s => s.name);
 
 describe('Kamera', () => {
   it('rechnet Felder in Bildpunkte und wieder zurück', () => {
@@ -141,6 +144,50 @@ describe('Modelle', () => {
     expect([varianten('wohnhaus'), varianten('ruine'), varianten('stadtkern')]).toEqual([3, 3, 5]);
     for (const m of [lastwagen(), lokomotive()]) expect(m.geometrie().getAttribute('position').count).toBeGreaterThan(60);
     for (const w of WARENLISTE) expect(warenmodell(w).geometrie().getAttribute('position').count, w).toBeGreaterThan(10);
+  });
+
+  const masse = (typ: GebaeudeTyp, art: Bauart) => { const { modell, teile } = bauwerk(typ, '#2f6f9f', art), g = modell.geometrie(true); g.computeBoundingBox(); return { modell, teile, g, ...g.boundingBox! }; };
+  const reifen = (g: BufferGeometry): number[] => [...g.getAttribute('reife').array];
+
+  it('zeigen jede Stadt offen, alt und neu, dazu die Baustelle. Um den Markt bleibt Platz für die kleine Eisenbahn', () => {
+    for (const stadt of STADTNAMEN) for (const stil of ['offen', 'alt', 'neu'] as const) for (const waechst of stil === 'offen' ? [false] : [false, true]) {
+      const art = kernart(stadt, stil, waechst), name = `${stadt} ${stil} ${waechst}`, sitz = stadt === 'Bonn', { g, min, max, teile } = masse(sitz ? 'sitz' : 'stadtkern', art), ort = g.getAttribute('position');
+      expect(max.y, name).toBeGreaterThan(0.7);
+      expect(ort.array.every(Number.isFinite), name).toBe(true);
+      expect(ort.count / 3, name).toBeLessThan(2700);
+      for (const w of [-min.x, -min.z, max.x, max.z]) expect(w, name).toBeLessThan(0.51);
+      // Die Bodenplatte darf bis an den Rand, Dächer auch. Dazwischen, auf Höhe der kleinen Lok, bleibt das Gleis frei.
+      if (!sitz) for (let i = 0; i < ort.count; i++) if (ort.getY(i) > 0.05 && ort.getY(i) < 0.24) expect(Math.max(Math.abs(ort.getX(i)), Math.abs(ort.getZ(i))), name).toBeLessThan(0.482);
+      expect(teile.filter(t => t.art === 'kran'), name).toHaveLength(waechst ? 1 : 0);
+      // Auf der Baustelle erscheint Punkt für Punkt nach und nach, und am Ende steht alles.
+      const reif = reifen(g), da = (bau: number) => reif.filter(r => r <= bau).length;
+      expect(Math.max(...reif), name).toBeLessThanOrEqual(waechst ? 1 : 1.0001);
+      if (waechst) { expect(da(0.05), name).toBeLessThan(da(0.5)); expect(da(0.5), name).toBeLessThan(da(1)); expect(da(1), name).toBe(reif.length); }
+    }
+    // Vor der Antwort und im alten Stil steht das Rathaus, im neuen nicht mehr. Die Kirche bleibt immer.
+    expect(new Set(STADTNAMEN.map(s => kernart(s, 'alt').variante)).size).toBe(5);
+    expect(STADTNAMEN.filter(s => kernart(s, 'neu').hoch)).toEqual(['Hamburg', 'Essen', 'Frankfurt']);
+    expect(STADTNAMEN.some(s => kernart(s, 'alt').hoch)).toBe(false);
+  });
+
+  it('zeigen Wohnhäuser je Stil: Ziegeldächer in der alten, Flachdächer in der neuen Stadt', () => {
+    for (const stil of ['alt', 'neu'] as const) {
+      expect(varianten('wohnhaus', stil)).toBe(2);
+      for (const stufe of [1, 2, 3]) for (let variante = 0; variante < 2; variante++) {
+        const name = `${stil} ${stufe} ${variante}`, { g, min, max } = masse('wohnhaus', { stufe, variante, stil }), ort = g.getAttribute('position'), farbe = g.getAttribute('color');
+        expect(max.y, name).toBeGreaterThan(0.3);
+        for (const w of [-min.x, -min.z, max.x, max.z]) expect(w, name).toBeLessThan(0.5);
+        expect(ort.count / 3, name).toBeLessThan(1000);
+        // Von oben gesehen: Wie viel der Dachfläche ist ziegelrot?
+        let rot = 0, alle = 0;
+        for (let i = 0; i < ort.count; i += 3) {
+          const [u, v, w] = [0, 1, 2].map(j => new Vector3().fromBufferAttribute(ort, i + j)), von = (w.x - u.x) * (v.z - u.z) - (w.z - u.z) * (v.x - u.x);
+          if (von > 1e-6 && Math.min(u.y, v.y, w.y) > 0.2) { alle += von; if (farbe.getX(i) > 2.5 * Math.max(farbe.getY(i), farbe.getZ(i))) rot += von; }
+        }
+        if (stil === 'alt') expect(rot / alle, name).toBeGreaterThan(0.6); else expect(rot / alle, name).toBeLessThan(0.25);
+      }
+    }
+    expect(varianten('wohnhaus', 'offen')).toBe(3);
   });
 
   it('kann Farbabstufungen verketten', () => {

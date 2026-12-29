@@ -2,7 +2,8 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, ClampToEdgeWrapping, Color, DataTexture, Group, LinearFilter, Mesh, MeshStandardMaterial,
   NearestFilter, RedFormat, RGBAFormat, ShaderMaterial, SRGBColorSpace, UnsignedByteType, type WebGLRenderer,
 } from 'three';
-import { GELAENDE, ROHSTOFF, type GebaeudeAnsicht, type Karte, type Uebersicht } from '../schnittstelle';
+import { GELAENDE, ROHSTOFF, type GebaeudeAnsicht, type Karte, type Stadtstil, type Uebersicht } from '../schnittstelle';
+import { fertigerStil } from './bauten';
 import { aeussere, AUSLAND, gebieteVon, innere, zieheLinien, zieheUmriss, type Gebiete } from './grenzen';
 import type { Punkt } from './kamera';
 import { rausch, Relief, streu, WASSERSPIEGEL } from './relief';
@@ -17,6 +18,8 @@ const GROB = 16;
 /** Bildpunkte je Feld in der Stimmungsebene */
 const EBENE = 14;
 const TIEFSTER = -1.7;
+/** Farbe, Fuge und Rastermaß in Feldern */
+const PLATTEN: Record<Stadtstil, readonly [string, string, number]> = { alt: ['rgba(180, 134, 90, 0.9)', 'rgba(120, 82, 48, 0.55)', 0.16], neu: ['rgba(198, 200, 192, 0.92)', 'rgba(120, 124, 120, 0.5)', 0.33] };
 
 type RGB = [number, number, number];
 const FARBE: Record<number, RGB> = {
@@ -279,6 +282,7 @@ export class Boden {
       c.fillRect(px(g.x) - p, px(g.y) - p, 2 * p, 2 * p);
       if (g.typ === 'bauernhof' || g.typ === 'viehhof') this.maleAecker(c, karte, g, p, g.typ === 'viehhof');
     }
+    for (const stil of ['alt', 'neu'] as const) this.malePlatten(c, gebaeude.filter(g => fertigerStil(g) === stil), stil, p);
 
     // Gleise liegen unter den Wegen, so sieht jede Kreuzung wie ein Bahnübergang aus.
     const schienen = new Path2D();
@@ -309,6 +313,7 @@ export class Boden {
       }
       for (const [breite, ton] of [[0.5, 'rgba(70, 62, 50, 0.45)'], [0.4, '#a89f8c'], [0.32, '#8d8a80']] as const) { c.lineWidth = breite * p; c.strokeStyle = ton; c.stroke(strassen); }
       c.lineWidth = 0.03 * p; c.strokeStyle = 'rgba(240, 232, 208, 0.75)'; c.setLineDash([p * 0.18, p * 0.16]); c.stroke(strassen); c.setLineDash([]);
+      this.maleBreiteStrassen(c, karte, gebaeude, da, p);
     }
 
     // Grenzen: fein zwischen den Bezirken, kräftig zum Ausland
@@ -320,6 +325,45 @@ export class Boden {
     c.lineWidth = 0.05 * p; c.strokeStyle = '#f4ecd8'; c.setLineDash([p * 0.26, p * 0.3]); c.stroke(aussen); c.setLineDash([]);
     this.bild.needsUpdate = true;
     this.ebenenstand = '';
+  }
+
+  /** Boden unter den Häusern einer Stadt mit Gesicht: warmes Pflaster im alten, helle Platten im neuen Stil. Von weitem trägt er den Unterschied mit. */
+  private malePlatten(c: CanvasRenderingContext2D, haeuser: readonly GebaeudeAnsicht[], stil: Stadtstil, p: number): void {
+    if (!haeuser.length) return;
+    const flaeche = new Path2D(), [farbe, fuge, raster] = PLATTEN[stil], L = this.leinwand.width;
+    for (const g of haeuser) { const r = (g.typ === 'wohnhaus' ? 0.66 : 0.95) * p; flaeche.roundRect((g.x + 0.5) * p - r, (g.y + 0.5) * p - r, 2 * r, 2 * r, 0.22 * p); }
+    c.save();
+    c.lineJoin = 'round'; c.strokeStyle = fuge; c.lineWidth = 0.05 * p; c.stroke(flaeche);
+    c.clip(flaeche);
+    c.fillStyle = farbe; c.fillRect(0, 0, L, L);
+    // Fugen nur dort, wo Häuser stehen, sonst liefe jede Linie über die ganze Karte
+    const linien = new Path2D(), eigene = new Set<string>();
+    for (const g of haeuser) for (let i = Math.ceil((g.x - 0.45) / raster); i * raster <= g.x + 1.45; i++) for (let j = Math.ceil((g.y - 0.45) / raster); j * raster <= g.y + 1.45; j++) {
+      const name = `${i},${j}`;
+      if (eigene.has(name)) continue;
+      eigene.add(name);
+      const x = i * raster * p, y = j * raster * p, s = raster * p;
+      // Das alte Pflaster ist versetzt gelegt, die neuen Platten liegen in Reih und Glied.
+      const v = stil === 'alt' && j % 2 ? s / 2 : 0;
+      linien.moveTo(x, y); linien.lineTo(x + s, y); linien.moveTo(x + v, y); linien.lineTo(x + v, y + s);
+    }
+    c.lineWidth = 0.022 * p; c.stroke(linien);
+    c.restore();
+  }
+
+  /** Breite Straßen, neue Häuser: Rund um eine neue Innenstadt ist die Landstraße doppelt so breit und frisch geteert. */
+  private maleBreiteStrassen(c: CanvasRenderingContext2D, karte: Karte, gebaeude: readonly GebaeudeAnsicht[], da: (f: number) => boolean, p: number): void {
+    const n = karte.breite, weit = 2, zug = new Path2D(), px = (v: number) => (v + 0.5) * p;
+    let leer = true;
+    for (const g of gebaeude) if (g.typ !== 'wohnhaus' && fertigerStil(g) === 'neu') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let i = 0; i < weit && da(g.feld + (dy * n + dx) * (i + 1)); i++) {
+      zug.moveTo(px(g.x + dx * i), px(g.y + dy * i)); zug.lineTo(px(g.x + dx * (i + 1)), px(g.y + dy * (i + 1)));
+      leer = false;
+    }
+    if (leer) return;
+    c.lineCap = 'butt';
+    for (const [breite, ton] of [[0.72, 'rgba(60, 60, 58, 0.4)'], [0.66, '#d5d3c8'], [0.56, '#676c6e']] as const) { c.lineWidth = breite * p; c.strokeStyle = ton; c.stroke(zug); }
+    c.lineWidth = 0.045 * p; c.strokeStyle = '#f6f2e4'; c.setLineDash([p * 0.16, p * 0.12]); c.stroke(zug); c.setLineDash([]);
+    c.lineCap = 'round';
   }
 
   /** Blendet die Stimmung der Bezirke ein oder aus. Gemalt wird nur, wenn sich ein Wert ändert. */
