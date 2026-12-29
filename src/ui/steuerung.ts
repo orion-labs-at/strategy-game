@@ -11,8 +11,10 @@ export function bindeSteuerung(
   kamera: Kamera,
   breite: number,
   zustand: Steuerung,
+  beiKlick?: (feld: { x: number; y: number }) => void,
 ): void {
   let zieht = false;
+  let weg = 0;
   let letztX = 0;
   let letztY = 0;
 
@@ -29,6 +31,7 @@ export function bindeSteuerung(
   canvas.addEventListener('pointerdown', e => {
     if (e.button !== 0 && e.button !== 1) return;
     zieht = true;
+    weg = 0;
     letztX = e.clientX;
     letztY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
@@ -41,6 +44,7 @@ export function bindeSteuerung(
     if (!zieht) return;
     const dx = e.clientX - letztX;
     const dy = e.clientY - letztY;
+    weg += Math.hypot(dx, dy);
     kamera.x -= dx / kamera.zoom;
     kamera.y -= dy / kamera.zoom;
     letztX = e.clientX;
@@ -52,6 +56,10 @@ export function bindeSteuerung(
     zieht = false;
     canvas.classList.remove('zieht');
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    if (weg < 5 && e.button === 0 && beiKlick) {
+      const feld = feldUnter(e.clientX, e.clientY);
+      if (feld) beiKlick(feld);
+    }
   };
   canvas.addEventListener('pointerup', ende);
   canvas.addEventListener('pointercancel', ende);
