@@ -1,6 +1,7 @@
 import { Anlage } from '../klang/anlage';
 import type { Geraeusch } from '../klang/geraeusche';
 import { klangZumBefehl, klangZurMeldung, musikZu, STILL, umgebungZu, wichtigstes } from '../klang/lage';
+import { fuelleLager } from '../klang/instrumente';
 import type { Befehl, Ergebnis } from '../schnittstelle';
 import { alle, el } from './dom';
 import type { Leitstand } from './leitstand';
@@ -32,7 +33,8 @@ export class Ton {
     addEventListener('click', e => { const b = (e.target as Element | null)?.closest?.('button, select, input'); if (b) this.spiele('klick'); }, { capture: true });
     document.addEventListener('visibilitychange', () => { const c = this.anlage?.ctx as AudioContext | undefined; if (document.hidden) void c?.suspend(); else if (this.laut) void c?.resume(); });
     // Eigener Takt, damit ein ruckelndes Bild die Musik nicht stolpern lässt.
-    setInterval(() => { if (this.klingt) this.anlage!.plane(); }, 120);
+    const lager = fuelleLager();
+    setInterval(() => { if (this.laut) lager.next(); if (this.klingt) this.anlage!.plane(); }, 120);
   }
 
   private get laut(): boolean { const e = this.leitstand.einstellungen; return !e.stumm && e.musik + e.geraeusche > 0; }

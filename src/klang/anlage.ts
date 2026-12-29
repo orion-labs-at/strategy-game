@@ -1,5 +1,5 @@
 import { Geraeuschmacher, type Geraeusch } from './geraeusche';
-import { Instrumente } from './instrumente';
+import { Instrumente, SCHLEIFE } from './instrumente';
 import { STILL, type Umgebung } from './lage';
 import { Schreiber, STUECKE, takteImStueck, wuerfelAb, type Stueckname } from './partitur';
 import type { Lautstaerke } from './stufen';
@@ -7,6 +7,8 @@ import type { Lautstaerke } from './stufen';
 const PEGEL = [0, 0.3, 0.6, 1], VORAUS = 0.6;
 /** Nach einem ganzen Stück schweigt die Kapelle so viele Sekunden. Dauermusik ermüdet. */
 const PAUSE = { von: 35, bis: 70 };
+/** Diese beiden wechseln mit der Tageszeit, also alle Minuten. Das ist kein Grund, eine Pause abzubrechen. */
+const NACH_DER_UHR: readonly (Stueckname | null)[] = ['aufbau', 'nacht'];
 /** So laut ist jedes Geräusch für sich. Häufiges ist leise, Seltenes darf auffallen. */
 const LAUT: Record<Geraeusch, number> = { klick: 0.8, papier: 0.7, hammer: 0.8, fertig: 0.2, schutt: 1.4, nein: 0.7, stempel: 0.5, fernschreiber: 0.45, eilmeldung: 0.45, klopfen: 0.5, glocken: 0.22, zeitung: 0.6, streik: 0.35, sieg: 0.42, niederlage: 0.42, rakete: 0.7 };
 /** Bei diesen Klängen nimmt sich die Musik so viele Sekunden zurück. */
@@ -22,10 +24,13 @@ export class Anlage {
   private readonly macher: Geraeuschmacher;
   private readonly schichten: Record<'wind' | 'stadt' | 'werke' | 'menge', GainNode>;
   private umfeld: Umgebung = STILL;
-  private schreiber: Schreiber | null = null;
+  /** Jedes Stück behält seine Stelle. Sonst käme es über den Anfang nie hinaus, denn eine Nacht dauert nur ein paar Takte. */
+  private readonly hefte = new Map<Stueckname, { schreiber: Schreiber; nr: number }>();
+  private heft: { schreiber: Schreiber; nr: number } | null = null;
   private wunsch: Stueckname | null = null;
-  private nr = 0;
   private zeit = 0;
+  private pause = false;
+  private an = { musik: false, geraeusche: false };
   private naechstes = { voegel: 0, grillen: 0, bau: 0 };
   private readonly zuletzt = new Map<Geraeusch, number>();
   private readonly w = wuerfelAb(Math.floor(Math.random() * 2 ** 31));
@@ -40,6 +45,8 @@ export class Anlage {
     tief.type = 'highpass'; tief.frequency.value = 55; hoch.type = 'lowpass'; hoch.frequency.value = 7200; hoch.Q.value = 0.3; warm.type = 'peaking'; warm.frequency.value = 320; warm.gain.value = 1.5; warm.Q.value = 0.7;
     this.vorrang.connect(tief).connect(hoch).connect(warm).connect(this.musikregler).connect(ausgang);
     this.effektregler.connect(ausgang);
+    // Beide Regler sind zu, bis die Einstellungen da sind.
+    this.musikregler.gain.value = this.effektregler.gain.value = 0;
     this.kapelle = this.stelleAuf(this.vorrang, 2.1);
     this.geraete = this.stelleAuf(this.effektregler, 1.5);
     this.macher = new Geraeuschmacher(this.geraete);
@@ -60,16 +67,21 @@ export class Anlage {
 
   /** Vier Rauschschichten laufen immer und werden nur lauter oder leiser. */
   private legeSchichten(): Record<'wind' | 'stadt' | 'werke' | 'menge', GainNode> {
-    const { ctx } = this;
-    const schicht = (stimmen: { art: BiquadFilterType; hertz: number; q: number; laut: number; takt: number; tiefe: number; tempo?: number }[]): GainNode => {
+    const { ctx } = this, tief = ctx.createBiquadFilter();
+    // Wenig Tiefbass wie bei der Kapelle. Sonst läge bei Wind und Werken fast die halbe Kraft dort, wo kaum ein Lautsprecher etwas wiedergibt.
+    tief.type = 'highpass'; tief.frequency.value = 55; tief.connect(this.effektregler);
+    let nr = 0;
+    const schicht = (stimmen: { art: BiquadFilterType; hertz: number; q: number; laut: number; takt: number; tiefe: number }[]): GainNode => {
       const g = ctx.createGain();
-      g.gain.value = 0; g.connect(this.effektregler);
-      stimmen.forEach(({ art, hertz, q, laut, takt, tiefe, tempo = 1 }, i) => {
+      g.gain.value = 0; g.connect(tief);
+      stimmen.forEach(({ art, hertz, q, laut, takt, tiefe }, i) => {
         const r = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain(), l = ctx.createOscillator(), t = ctx.createGain(), p = ctx.createStereoPanner();
-        r.buffer = this.geraete.rauschen; r.loop = true; r.loopStart = Instrumente.SCHLEIFE; r.playbackRate.value = tempo;
+        r.buffer = this.geraete.rauschen; r.loop = true; r.loopStart = SCHLEIFE;
+        // Jede Stimme läuft etwas anders schnell, damit sich ihre Schleifen nie an derselben Stelle treffen.
+        r.playbackRate.value = 0.83 + nr++ * 0.037;
         f.type = art; f.frequency.value = hertz; f.Q.value = q; v.gain.value = laut; l.frequency.value = takt; t.gain.value = laut * tiefe; p.pan.value = stimmen.length > 1 ? (i / (stimmen.length - 1) - 0.5) * 1.2 : 0;
         l.connect(t).connect(v.gain); r.connect(f).connect(v).connect(p).connect(g);
-        r.start(0, 0.1 + i * 0.53); l.start();
+        r.start(0, 0.1 + nr * 0.53); l.start();
       });
       return g;
     };
@@ -84,6 +96,7 @@ export class Anlage {
 
   stelle(musik: Lautstaerke, geraeusche: Lautstaerke): void {
     const t = this.ctx.currentTime;
+    this.an = { musik: musik > 0, geraeusche: geraeusche > 0 };
     this.musikregler.gain.setTargetAtTime(PEGEL[musik] * 0.6, t, 0.08);
     this.effektregler.gain.setTargetAtTime(PEGEL[geraeusche] * 1.2, t, 0.08);
   }
@@ -132,26 +145,39 @@ export class Anlage {
 
   /** Der Wechsel kommt am nächsten Taktstrich. null lässt die Kapelle schweigen. */
   wuensche(stueck: Stueckname | null): void { this.wunsch = stueck; }
-  get spielt(): Stueckname | null { return this.schreiber?.name ?? null; }
+  get spielt(): Stueckname | null { return this.heft?.schreiber.name ?? null; }
+
+  private hole(name: Stueckname): { schreiber: Schreiber; nr: number } {
+    let h = this.hefte.get(name);
+    if (!h) { h = { schreiber: new Schreiber(name, wuerfelAb(Math.floor(this.w() * 2 ** 31))), nr: 0 }; this.hefte.set(name, h); }
+    return h;
+  }
+  /** Das Stück ist aus und fängt nach einer Pause von vorn an. Zwei Pausen hintereinander gibt es nicht. */
+  private ruhe(heft: { nr: number }): void { heft.nr = 0; if (!this.pause) this.zeit += PAUSE.von + this.w() * (PAUSE.bis - PAUSE.von); this.pause = true; }
 
   /** Läuft mehrmals in der Sekunde und plant Noten und kleine Geräusche ein Stück voraus. */
   plane(bis = this.ctx.currentTime + VORAUS): void {
     const jetzt = this.ctx.currentTime;
-    this.streue(bis);
+    if (this.an.geraeusche) this.streue(bis);
+    if (!this.an.musik) return;
     if (this.wunsch !== this.spielt) {
-      // Ein neues Stück beginnt nach einem Atemzug, auch wenn die Kapelle gerade Pause macht.
-      this.zeit = Math.max(jetzt + 0.1, this.schreiber ? Math.min(this.zeit, jetzt + 5) + 0.5 : 0);
-      this.schreiber = this.wunsch && new Schreiber(this.wunsch, wuerfelAb(Math.floor(this.w() * 2 ** 31)));
-      this.nr = 0;
+      // Ein neues Stück beginnt nach einem Atemzug. Eine ernste Lage wartet auch nicht, bis die Kapelle ihre Pause gemacht hat.
+      const wartet = NACH_DER_UHR.includes(this.wunsch) && NACH_DER_UHR.includes(this.spielt);
+      this.zeit = Math.max(jetzt + 0.1, this.heft ? (wartet ? this.zeit : Math.min(this.zeit, jetzt + 5)) + 0.5 : 0);
+      this.heft = this.wunsch && this.hole(this.wunsch);
+      // Weiter geht es mit dem nächsten Teil, mitten im Satz fängt niemand an. War es der letzte, gilt das Stück als gespielt.
+      if (this.heft) { const { heft } = this, weiter = Math.ceil(heft.nr / 8) * 8; if (weiter < takteImStueck(this.wunsch!)) heft.nr = weiter; else if (wartet) this.ruhe(heft); else heft.nr = 0; }
     }
-    if (!this.schreiber) return;
+    const { heft } = this;
+    if (!heft) return;
     if (this.zeit < jetzt) this.zeit = jetzt + 0.1;
-    const viertel = 60 / STUECKE[this.schreiber.name].tempo;
+    const { name } = heft.schreiber, viertel = 60 / STUECKE[name].tempo;
     while (this.zeit < bis) {
       // Menschen spielen nie ganz genau. Ein paar Tausendstel reichen.
-      for (const n of this.schreiber.takt(this.nr)) this.kapelle.spiele(n.stimme, n.ton, Math.max(jetzt, this.zeit + n.schlag * viertel + this.w() * 0.009), n.dauer * viertel, n.kraft);
+      for (const n of heft.schreiber.takt(heft.nr)) this.kapelle.spiele(n.stimme, n.ton, Math.max(jetzt, this.zeit + n.schlag * viertel + this.w() * 0.009), n.dauer * viertel, n.kraft);
       this.zeit += 4 * viertel;
-      if (++this.nr >= takteImStueck(this.schreiber.name)) { this.nr = 0; this.zeit += PAUSE.von + this.w() * (PAUSE.bis - PAUSE.von); }
+      this.pause = false;
+      if (++heft.nr >= takteImStueck(name)) this.ruhe(heft);
     }
   }
 }

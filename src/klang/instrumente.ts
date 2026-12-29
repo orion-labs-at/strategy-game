@@ -1,6 +1,8 @@
 import { frequenz, probe, RATE, stuetzton, type Probe } from './proben';
-import type { Stimme } from './partitur';
+import { Schreiber, STUECKE, takteImStueck, wuerfelAb, type Stimme, type Stueckname } from './partitur';
 
+/** Sekunden am Anfang des Rauschens, die nur für die Naht da sind. Die Schleife springt dahinter. */
+export const SCHLEIFE = 0.1;
 const PROBEN: Partial<Record<Stimme, Probe>> = { klavier: 'klavier', vibraphon: 'vibraphon', bass: 'bass', pauke: 'pauke', becken: 'becken', besen: 'besen', wisch: 'wisch', hihat: 'hihat' };
 /** Platz auf der Bühne von -1 links bis 1 rechts, Lautstärke und Hallanteil */
 const PLATZ: Record<Stimme, { seite: number; laut: number; hall: number }> = {
@@ -17,33 +19,49 @@ const GEHALTEN: Record<'trompete' | 'klarinette' | 'posaune' | 'streicher', { ob
   streicher: { obertoene: [1, 0.55, 0.42, 0.3, 0.22, 0.17, 0.12, 0.09, 0.06, 0.04], auf: 0.42, ab: 0.5, vibrato: 9, dumpf: 2100, kern: 0, luft: 0 },
 };
 
+/* ---------- Vorrat: einmal gerechnet, gilt er für Kapelle und Geräusche ---------- */
+
+const PUFFER = new Map<string, AudioBuffer>();
+function lager(name: string, rechne: () => Float32Array): AudioBuffer {
+  let p = PUFFER.get(name);
+  if (!p) { const d = rechne(); p = new AudioBuffer({ length: d.length, sampleRate: RATE }); p.copyToChannel(d as Float32Array<ArrayBuffer>, 0); PUFFER.set(name, p); }
+  return p;
+}
+const zischen = (): AudioBuffer => lager('zischen', () => Float32Array.from({ length: RATE * 2 }, () => Math.random() * 2 - 1));
+/** Rosa Rauschen aus drei trägen Mitläufern. Kürzer dürfte es nicht sein, sonst hört man im Wind die Schleife. */
+const rauschen = (): AudioBuffer => lager('rauschen', () => {
+  const d = new Float32Array(RATE * 10), naht = RATE * SCHLEIFE;
+  let a = 0, b = 0, c = 0;
+  for (let n = 0; n < d.length; n++) { const w = Math.random() * 2 - 1; a = 0.997 * a + w * 0.03; b = 0.96 * b + w * 0.08; c = 0.6 * c + w * 0.3; d[n] = (a + b + c + w * 0.1) * 0.6; }
+  // Anfang und Ende gehen ineinander über, sonst knackt die Schleife.
+  for (let n = 0; n < naht; n++) { const t = n / naht; d[d.length - naht + n] = d[d.length - naht + n] * (1 - t) + d[n] * t; }
+  return d;
+});
+const lagerprobe = (art: Probe, ton: number): AudioBuffer => lager(`${art}${ton}`, () => probe(art, ton));
+
+/** Rechnet nach und nach alles aus, was die vier Stücke brauchen, je Schritt eine Probe. Sonst stocken der erste Klick und später jeder neue Ton. */
+export function* fuelleLager(): Generator<void> {
+  zischen(); yield; rauschen(); yield;
+  for (const name of Object.keys(STUECKE) as Stueckname[]) {
+    const s = new Schreiber(name, wuerfelAb(1));
+    for (let nr = 0; nr < takteImStueck(name); nr++) for (const n of s.takt(nr)) {
+      const art = PROBEN[n.stimme], ton = art && stuetzton(art, n.ton);
+      if (art && !PUFFER.has(`${art}${ton}`)) { lagerprobe(art, ton!); yield; }
+    }
+  }
+}
+
 /** Alle Klangerzeuger einer Tonanlage. Funktioniert im laufenden Spiel und beim Rechnen in eine Datei. */
 export class Instrumente {
-  private readonly puffer = new Map<string, AudioBuffer>();
   private readonly wellen = new Map<string, PeriodicWave>();
   /** Rosa für Wind und Stadt, weiß für Anschläge und Papier */
-  readonly rauschen: AudioBuffer;
-  readonly zischen: AudioBuffer;
-  constructor(readonly ctx: BaseAudioContext, private readonly trocken: AudioNode, private readonly hall: AudioNode) {
-    this.rauschen = ctx.createBuffer(1, RATE * 3, RATE);
-    this.zischen = ctx.createBuffer(1, RATE * 2, RATE);
-    const d = this.rauschen.getChannelData(0), z = this.zischen.getChannelData(0);
-    for (let n = 0; n < z.length; n++) z[n] = Math.random() * 2 - 1;
-    // Rosa Rauschen aus drei trägen Mitläufern
-    let a = 0, b = 0, c = 0;
-    for (let n = 0; n < d.length; n++) { const w = Math.random() * 2 - 1; a = 0.997 * a + w * 0.03; b = 0.96 * b + w * 0.08; c = 0.6 * c + w * 0.3; d[n] = (a + b + c + w * 0.1) * 0.6; }
-    // Anfang und Ende gehen ineinander über, sonst knackt die Schleife.
-    const naht = RATE * 0.1;
-    for (let n = 0; n < naht; n++) { const t = n / naht; d[d.length - naht + n] = d[d.length - naht + n] * (1 - t) + d[n] * t; }
-  }
-  /** Die Schleife springt hinter die Naht. */
-  static readonly SCHLEIFE = 0.1;
+  readonly rauschen = rauschen();
+  readonly zischen = zischen();
+  constructor(readonly ctx: BaseAudioContext, private readonly trocken: AudioNode, private readonly hall: AudioNode) {}
 
-  puls(art: Probe, ton: number): { puffer: AudioBuffer; tempo: number } {
-    const s = stuetzton(art, ton), k = `${art}${s}`;
-    let p = this.puffer.get(k);
-    if (!p) { const d = probe(art, s); p = this.ctx.createBuffer(1, d.length, RATE); p.copyToChannel(d as Float32Array<ArrayBuffer>, 0); this.puffer.set(k, p); }
-    return { puffer: p, tempo: s ? 2 ** ((ton - s) / 12) : 1 };
+  private puls(art: Probe, ton: number): { puffer: AudioBuffer; tempo: number } {
+    const s = stuetzton(art, ton);
+    return { puffer: lagerprobe(art, s), tempo: s ? 2 ** ((ton - s) / 12) : 1 };
   }
 
   /** Weg eines Klangs auf die Bühne: Lautstärke, Seite, Hallanteil */
@@ -102,7 +120,7 @@ export class Instrumente {
       if (stimme !== 'streicher') { o.detune.setValueAtTime(-28, wann); o.detune.setTargetAtTime(v, wann, 0.022); } else o.detune.value = v;
       tiefe.connect(o.detune); o.connect(filter); o.start(wann); o.stop(ende);
     }
-    if (i.luft) { const r = ctx.createBufferSource(), g = ctx.createGain(); r.buffer = this.rauschen; r.loop = true; r.loopStart = Instrumente.SCHLEIFE; g.gain.value = i.luft; r.connect(g).connect(filter); r.start(wann, 0.1 + (f % 200) / 100); r.stop(ende); }
+    if (i.luft) { const r = ctx.createBufferSource(), g = ctx.createGain(); r.buffer = this.rauschen; r.loop = true; r.loopStart = SCHLEIFE; g.gain.value = i.luft; r.connect(g).connect(filter); r.start(wann, 0.1 + (f % 200) / 100); r.stop(ende); }
     if (i.kern) { const k = ctx.createBiquadFilter(); k.type = 'peaking'; k.frequency.value = i.kern; k.gain.value = 9; k.Q.value = 1.1; filter.connect(k).connect(huelle); } else filter.connect(huelle);
     huelle.connect(aus);
   }
