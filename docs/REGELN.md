@@ -147,3 +147,42 @@ Von Stufe 1 bis 5 vergehen so mindestens 12 Jahre.
 - Das Rechenbeispiel aus `MILITAER.md`, Abschnitt 5, ergibt 135, 50 und 20 Punkte
 - Eine gesperrte Route führt zu Umweg oder Warten, nie zu verschwundenen Waren
 - Ein Monatswechsel mit 24 Staaten dauert höchstens 50 Millisekunden, verteilt auf mehrere Schritte, damit das Bild nicht ruckelt
+
+## 10. Was Etappe 3 festlegt
+
+Die Zahlen stehen in `src/werte` und sind dort maßgeblich. Hier steht, wie es gedacht ist.
+
+### Regionen
+
+- Jede Region hat eine Stufe von 1 bis 5: Agrarland, Aufbau, Industrie, Wohlstand, Spitzentechnik
+- Landschaft bestimmt die Ware. Erst ab Stufe 2 kommt Industrie dazu, und die braucht Strom
+- Straße ist Voraussetzung für Stufe 2, Bahn und Schulen für Stufe 4
+- Der Aufstieg dauert je nach Stufe 10, 14, 20 oder 30 Monate. Abweichung von Abschnitt 6: So ist in 20 Minuten Spielzeit etwas zu sehen
+- Je Region läuft ein Projekt zur Zeit
+
+### Strom
+
+- Der Regierungssitz liefert 10. Kraftwerk 10, Flusskraftwerk 6, in den Regionen Kohle und Öl 14, Wasser 12
+- Reicht der Strom nicht, arbeiten Industrie und Regionen im selben Verhältnis langsamer. Unter 70 % fällt die Bahn aus, und die Stimmung leidet
+- Strom an Nachbarn verkaufen geht noch nicht
+
+### Markt und Verträge
+
+- Ein Weltpreis je Ware. Angebot und Nachfrage bewegen ihn höchstens 7 % im Monat
+- Freier Handel folgt den Regeln des Spielers: behalten, verkaufen ab einer Menge, kaufen bis zu einer Menge
+- Verträge laufen ein Jahr zu festem Preis. Der andere sagt vorher, ob er zustimmt und warum
+- Fracht hängt vom Weg ab, jeder Weg hat eine Höchstmenge
+- Zwischenhändler stehen für die 16 Staaten, die noch nicht selbst handeln
+
+### Bots
+
+- Jeden Monat bewertet ein Bot alle möglichen Vorhaben nach Nutzen, Dauer, Mangel und Charakter und beginnt höchstens zwei
+- Er zahlt dieselben Kosten und wartet dieselben Zeiten. Bonus-Rohstoffe gibt es nicht
+- Ein Test lässt acht Staaten 100 Monate allein laufen: Alle wachsen, handeln und stehen nie lange still
+
+### Gegen Langeweile
+
+- Alle 8 bis 14 Monate kommt ein Ereignis mit zwei oder drei Auswegen. Die Folgen stehen vorher da
+- Staatsziele: Der Spieler wählt eines von dreien, mit Frist und Ansehen als Lohn
+- Weltneuheiten bringen dem Ersten Ansehen, etwa die erste Bahnstrecke
+- Die Rangliste zählt Wirtschaftskraft, Ansehen, Einwohner und ausgebaute Regionen

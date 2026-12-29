@@ -75,8 +75,8 @@ export function richteEingabeEin(leitstand: Leitstand): void {
   window.addEventListener('keydown', e => {
     if (leitstand.menue.offen) return;
     const ziel = e.target as HTMLElement;
-    if (e.ctrlKey || e.metaKey || e.altKey || ziel instanceof HTMLInputElement) return;
-    if (RICHTUNG[e.code]) { gedrueckt.add(e.code); lenke(); e.preventDefault(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || ziel instanceof HTMLInputElement || ziel instanceof HTMLSelectElement) return;
+    if (RICHTUNG[e.code] && !leitstand.verdeckt) { gedrueckt.add(e.code); lenke(); e.preventDefault(); return; }
     if (e.repeat) return;
     if (e.code === 'Space') {
       // Wer mit der Tastatur auf einem Knopf steht, löst den Knopf aus.
@@ -88,12 +88,15 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       if (leitstand.bauTyp) leitstand.waehleBau(null);
       else if (leitstand.lagekarte.gross) leitstand.schalteKarte(false);
       else if (leitstand.staat.offen) leitstand.schalteStaat(false);
+      else if (leitstand.welt.offen) leitstand.schalteWelt(false);
       else if (leitstand.auswahl) leitstand.waehle(0);
       else leitstand.menue.oeffne('pause');
       e.preventDefault();
     } else if (e.key === 'h' || e.key === 'H') leitstand.zurHauptstadt();
     else if (e.key === 'm' || e.key === 'M') leitstand.schalteKarte();
     else if (e.key === 'p' || e.key === 'P') leitstand.schalteStaat();
+    else if (e.key === 'k' || e.key === 'K') leitstand.schalteReiter('karte');
+    else if (e.key === 't' || e.key === 'T') leitstand.schalteReiter('handel');
     else if (e.key === 'q' || e.key === 'Q') leitstand.kamera.drehe(-1);
     else if (e.key === 'e' || e.key === 'E') leitstand.kamera.drehe(1);
     else if (e.key === '+') leitstand.kamera.zoome(1.3);

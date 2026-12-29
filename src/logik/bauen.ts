@@ -2,7 +2,7 @@ import { BAUREGELN, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { GELAENDE, ROHSTOFF } from '../werte/karte';
 import { ABRISS } from '../werte/wirtschaft';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
-import { FELDER, klemme, umkreis } from './felder';
+import { aufKarte, feldAuf, FELDER, klemme, NACHBARN, spalte, umkreis, zeile } from './felder';
 import { verteileGebiet } from './gebiet';
 import { eintraege, gebaeudeVon } from './kennzahlen';
 import { schickeTraeger, widerrufe } from './traeger';
@@ -22,6 +22,7 @@ export function ertragAuf(p: Partie, typ: GebaeudeTyp, feld: number): number {
     const passt = standort.quelle === 'gras' ? p.gelaende[f] === GELAENDE.gras && frei
       : standort.quelle === 'wald' ? p.gelaende[f] === GELAENDE.wald && frei
       : standort.quelle === 'gebirge' ? p.gelaende[f] === GELAENDE.gebirge
+      : standort.quelle === 'fluss' ? p.gelaende[f] === GELAENDE.fluss
       : p.rohstoff[f] === ROHSTOFF[standort.quelle];
     if (passt) treffer++;
   });
@@ -42,6 +43,13 @@ function wegZumLager(p: Partie, staat: number, feld: number): number[] | null {
   });
 }
 
+const begehbar = (p: Partie, f: number): boolean => !p.bebaut[f] && p.gelaende[f] !== GELAENDE.wasser && p.gelaende[f] !== GELAENDE.gebirge;
+const nebenan = (feld: number): number[] => NACHBARN.filter(([dx, dy]) => aufKarte(spalte(feld) + dx, zeile(feld) + dy)).map(([dx, dy]) => feldAuf(spalte(feld) + dx, zeile(feld) + dy));
+
+/** Ringsum zugebaut käme niemand mehr in ein Lager hinein. */
+const versperrtLager = (p: Partie, staat: number, feld: number): boolean =>
+  nebenan(feld).some(l => istLager(p, staat, l) && !nebenan(l).some(f => f !== feld && begehbar(p, f)));
+
 /** Warum das Feld ungeeignet ist, oder null. Prüft weder Kosten noch Wegeanschluss. */
 export function standortProblem(p: Partie, staat: number, typ: GebaeudeTyp, feld: number): string | null {
   const werte = gebaeudeWerte(typ);
@@ -51,6 +59,7 @@ export function standortProblem(p: Partie, staat: number, typ: GebaeudeTyp, feld
   if (p.bebaut[feld]) return 'Hier steht schon ein Gebäude.';
   if (p.gelaende[feld] === GELAENDE.gebirge) return 'Im Gebirge kannst du nicht bauen. Nimm ein Feld daneben.';
   if (p.weg[feld]) return 'Hier verläuft ein Weg.';
+  if (versperrtLager(p, staat, feld)) return 'Das versperrt den letzten Zugang zum Lager.';
   if (werte.standort && ertragAuf(p, typ, feld) < BAUREGELN.mindestErtrag) return werte.standort.grund;
   if (werte.gebiet) {
     let zuNah = false;
@@ -110,7 +119,7 @@ export interface Neuland {
   vorkommen: { ware: 'erz' | 'oel'; erreichbar: boolean }[];
 }
 
-const FOERDERER = { erz: 'erzmine', oel: 'oelfoerderung' } as const;
+export const FOERDERER = { erz: 'erzmine', oel: 'oelfoerderung' } as const;
 
 /** Was ein Vorposten auf diesem Feld einbringen würde. Rechnet auf einer Kopie. */
 export function neuland(p: Partie, staat: number, typ: GebaeudeTyp, feld: number): Neuland {

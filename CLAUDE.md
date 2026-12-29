@@ -15,9 +15,11 @@ npm run preview    # fertige Fassung ansehen
 
 ## Stand
 
-Etappe 1 und 2 sind gebaut. Etappen kommen der Reihe nach, siehe `docs/PLAN.md`.
+Etappe 1 bis 3 sind gebaut. Etappen kommen der Reihe nach, siehe `docs/PLAN.md`. Was Etappe 3 festlegt, steht in `docs/REGELN.md`, Abschnitt 10.
 
-Noch nicht da: Weltkarte und andere Staaten, Staatsform, Zensurfolgen und Skandale (Etappe 6), Forschung, Militär, Waffen, Diplomatie, Jahresereignisse, Spielende 1990, Ton.
+Acht Staaten handeln selbst. Die übrigen 16 liegen auf der Karte und treten nur als Zwischenhändler am Weltmarkt auf (Etappe 5).
+
+Noch nicht da: Stromhandel mit Nachbarn, Staatsform, Zensurfolgen und Skandale (Etappe 6), Forschung, Militär, Waffen, Bündnisse und Verhandlungstisch, Spielende 1990, Ton.
 
 ## Aufbau
 
@@ -26,7 +28,8 @@ Noch nicht da: Weltkarte und andere Staaten, Staatsform, Zensurfolgen und Skanda
 | `src/werte` | Kosten, Zeiten, Wirkungen, Karte, Staaten. Hier wird ausbalanciert. | nichts |
 | `src/logik` | Regeln. Läuft ohne Browser. | `werte` |
 | `src/schnittstelle.ts` | Einzige Verbindung zwischen Spiel und Bildschirm. | `logik/index.ts`, `werte` |
-| `src/ansicht` | 3D-Bühne mit three.js, dazu flache Ebenen: Schilder und Lagekarte. | `schnittstelle.ts` |
+| `src/weltsicht.ts` | Teil der Schnittstelle: Welt, Handel, Dossiers, Entscheidungen und Berater, fertig für die Anzeige. | `logik/index.ts`, `werte` |
+| `src/ansicht` | 3D-Bühne mit three.js, dazu flache Ebenen: Schilder, Lagekarte, Weltkarte (`weltbild.ts`), Flaggen. | `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Menüs, Eingabe, Spielstände, Bildlauf (`leitstand.ts`). | `schnittstelle.ts`, `ansicht` |
 | `tests` | Regeln, Karten, Wiederholbarkeit, Kamera | alles |
 
@@ -42,12 +45,16 @@ Noch nicht da: Weltkarte und andere Staaten, Staatsform, Zensurfolgen und Skanda
 
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik` und `src/werte`. `tsconfig.logik.json` und ein Test prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur über `logik/zufall.ts`, sein Zustand liegt im Spielstand.
-- **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Bots nehmen später dieselben Aktionen zu denselben Kosten, ohne Bonus.
+- **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Bots nehmen dieselben Aktionen zu denselben Kosten, ohne Bonus.
 - **Fester Schritt von 0,25 Sekunden.** Das Tempo ändert nur, wie viele Schritte pro Sekunde laufen.
 - **Zahlen gehören nach `src/werte`,** nicht in die Regeln.
 - **Waren zählen erst bei Ankunft.** Nichts darf unterwegs verschwinden oder doppelt entstehen. Tests zählen nach.
 - **Kartenänderung meldet sich:** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Die Ansicht malt Boden, Wald und Brücken nur dann neu.
 - **Politik:** Gesetze, Parteien und Zahlen stehen in `werte/politik.ts`, Regeln in `logik/politik.ts`. Jede Wirkung auf die Stimmung hat eine Ursache mit Namen, die der Spieler sieht. Neue Gesetze sind nur Daten.
+- **Ein Gehirn für alle:** `logik/rat.ts` bewertet jedes Vorhaben. Bots führen das beste aus, der Berater zeigt es dem Spieler. Wer die Bewertung ändert, ändert beides. Gewichte stehen in `werte/bots.ts`.
+- **Bots haben Gründe:** Jeder Plan trägt einen Satz, der so im Dossier steht. Bots rechnen ihre Hauptstadt mit gezählten Gebäuden (`kern.ts`) statt mit einer Karte, Kosten und Zeiten sind gleich.
+- **Ereignisse und Staatsziele** sind Daten in `werte/ereignisse.ts` und `werte/ziele.ts`. Jede Wahl zeigt ihre Folgen vorher.
+- **Fragen ändert nichts:** Alles in `weltsicht.ts` liest nur. Ein Test vergleicht den Spielstand davor und danach.
 - **Balance:** `testspieler` in `tests/hilfen.ts` spielt ganze Partien. Untätigkeit verliert auf Dauer, bezahlbare Reformen gewinnen. Ein Test hält das fest.
 - **Spielstände:** Ändert sich der Aufbau von `Partie`, steigt `VERSION`. `spielstand.ts` prüft beim Laden.
 - **Jede Ablehnung nennt den Grund** in einem Satz, der sagt, was stattdessen geht.
@@ -64,6 +71,10 @@ Noch nicht da: Weltkarte und andere Staaten, Staatsform, Zensurfolgen und Skanda
 - Der Vorrat gilt für den ganzen Staat. Lagerhäuser verkürzen Wege, begrenzen aber keine Mengen.
 - Jeder Betrieb hat einen eigenen Träger, der hin- und herläuft. Weite Wege bremsen deshalb wirklich.
 - Bei fast leerem Lager oder leerer Kasse kommt monatlich eine kleine Hilfe (`NOTHILFE`), damit niemand feststeckt.
+
+- Der freie Handel läuft über Regeln je Ware (behalten, verkaufen ab, kaufen bis). Feste Mengen und Preise gibt es nur über Verträge für ein Jahr.
+- Wer eine Frage nicht beantwortet, bekommt nach Ablauf der Bedenkzeit die erste Wahl. Das Spiel hält dafür nie an.
+- Regionen liefern jeden Monat von selbst. Der Spieler entscheidet nur, was dort ausgebaut wird.
 
 ## Zusammenarbeit
 

@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { alsText, fuehreAus, gebaeudeVon, landflaeche, neuePartie, neuland, pruefeBau, umkreis, FELDER, type Partie } from '../src/logik';
+import { alsText, fuehreAus, gebaeudeVon, landflaeche, neuland, pruefeBau, umkreis, FELDER, type Partie } from '../src/logik';
 import { BAUMENUE, gebaeudeWerte } from '../src/werte/gebaeude';
 import { GELAENDE } from '../src/werte/karte';
 import { setzeGebaeude } from '../src/logik/bauen';
-import { bauplatz, baue, errichte, gesamt, nachbar, sekunden, vorpostenZumOel } from './hilfen';
+import { bauplatz, baue, errichte, gesamt, insel, nachbar, sekunden, vorpostenZumOel } from './hilfen';
 
 let p: Partie;
-beforeEach(() => { p = neuePartie(7); nachbar(p); });
+beforeEach(() => { p = insel(7); nachbar(p); });
 const suche = (f: (feld: number) => boolean) => Array.from({ length: FELDER }, (_, i) => i).find(f)!;
 const grund = (typ: Parameters<typeof pruefeBau>[2], feld: number) => pruefeBau(p, 0, typ, feld).grund;
 
 describe('Bauplatz prüfen', () => {
-  it('bietet genau die zehn Gebäude der Etappe 1 an', () => {
+  it('bietet genau zwölf Gebäude an', () => {
     expect(BAUMENUE.flatMap(g => g.typen).sort()).toEqual([
-      'bauernhof', 'erzmine', 'fabrik', 'holzfaeller', 'lagerhaus', 'oelfoerderung', 'stahlwerk', 'steinbruch', 'vorposten', 'wohnhaus',
+      'bauernhof', 'erzmine', 'fabrik', 'flusskraftwerk', 'holzfaeller', 'kraftwerk', 'lagerhaus', 'oelfoerderung', 'stahlwerk', 'steinbruch', 'vorposten', 'wohnhaus',
     ]);
   });
 
@@ -95,7 +95,7 @@ describe('Bauzeit', () => {
 
   it('dauert ab vollständigem Material genau so lange wie in den Regeln', () => {
     for (const [typ, monate] of Object.entries(MONATE) as [keyof typeof MONATE, number][]) {
-      const q = neuePartie(7), feld = q.gebaeude[q.staaten[0].sitz].feld + 4;
+      const q = insel(7), feld = q.gebaeude[q.staaten[0].sitz].feld + 4;
       const g = setzeGebaeude(q, 0, typ, feld);
       g.bau = { offen: [], geliefert: 1, gesamt: 1, warten: 0, zeit: 0 };
       let schritte = 0;
@@ -107,7 +107,7 @@ describe('Bauzeit', () => {
 
 describe('Brücken', () => {
   it('führt Wege nur dann über den Fluss, wenn es sein muss, und Träger liefern auch drüben', () => {
-    p = neuePartie(7);
+    p = insel(7);
     const istFluss = (f: number) => p.gelaende[f] === GELAENDE.fluss;
     // Das ganze Land gehört dem Spieler, damit nur das Gelände zählt.
     p.besitz = p.gelaende.map(g => g === GELAENDE.wasser ? -1 : 0);
@@ -150,6 +150,15 @@ describe('Vorposten und Lagerhaus', () => {
     expect(h.pfad.length).toBeLessThan(vorher);
     expect(h.pfad.at(-1)).toBe(lager.feld);
   });
+});
+
+it('lässt den letzten Zugang zu einem Lager frei', () => {
+  const s = p.staaten[0], sitz = p.gebaeude[s.sitz].feld;
+  s.geld = 999; s.vorrat.holz = s.vorrat.stein = 200;
+  const ergebnisse = [1, -1, 60, -60].map(d => fuehreAus(p, 0, { art: 'bauen', typ: 'wohnhaus', feld: sitz + d }));
+  expect(ergebnisse.filter(e => e.ok).length).toBeLessThan(4);
+  expect(ergebnisse.some(e => !e.ok && e.grund === 'Das versperrt den letzten Zugang zum Lager.' || !e.ok && e.grund === 'Hier verläuft ein Weg.')).toBe(true);
+  expect(fuehreAus(p, 0, { art: 'bauen', typ: 'wohnhaus', feld: bauplatz(p, 'wohnhaus') }).ok).toBe(true);
 });
 
 describe('Abriss', () => {
@@ -212,7 +221,7 @@ describe('Abriss', () => {
 
 describe('Vorschau für Vorposten', () => {
   it('sagt das neue Land richtig voraus und ändert dabei nichts', () => {
-    p = neuePartie(7);
+    p = insel(7);
     const feld = vorpostenZumOel(p), vorher = alsText(p);
     const n = neuland(p, 0, 'vorposten', feld);
     expect(alsText(p)).toBe(vorher);
@@ -225,7 +234,7 @@ describe('Vorschau für Vorposten', () => {
   });
 
   it('warnt, wenn das Öl hinter Gebirge liegt', () => {
-    p = neuePartie(7);
+    p = insel(7);
     const feld = vorpostenZumOel(p);
     // Ein Ring aus Gebirge um das Öl macht es unerreichbar, sichtbar bleibt es trotzdem.
     p.rohstoff.forEach((r, f) => { if (r === 2) umkreis(f, 3, j => { if (p.rohstoff[j] !== 2 && j !== feld && p.besitz[j] !== 0) p.gelaende[j] = GELAENDE.gebirge; }); });

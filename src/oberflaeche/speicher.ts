@@ -5,6 +5,8 @@ export type Platz = (typeof PLAETZE)[number];
 
 export interface Eintrag {
   spieldatum: string;
+  /** Fehlt bei Ständen aus Etappe 2 */
+  staat?: string;
   einwohner: number;
   startwert: number;
   /** Echte Uhrzeit des Speicherns als Zahl */
@@ -18,7 +20,7 @@ const name = (p: Platz) => `eiserne-jahre:stand:${p}`;
 
 /** Gibt einen Fehlertext zurück oder null, wenn alles geklappt hat. */
 export function speichere(platz: Platz, spiel: Spiel, ablage?: Ablage): string | null {
-  const l = spiel.lage(), kopf: Eintrag = { spieldatum: l.zeit.datum, einwohner: Math.floor(l.staat.einwohner), startwert: l.startwert, gespeichert: Date.now() };
+  const l = spiel.lage(), kopf: Eintrag = { spieldatum: l.zeit.datum, staat: l.staat.name, einwohner: Math.floor(l.staat.einwohner), startwert: l.startwert, gespeichert: Date.now() };
   try {
     (ablage ?? localStorage).setItem(name(platz), JSON.stringify({ kopf, stand: spiel.speichern() }));
     return null;

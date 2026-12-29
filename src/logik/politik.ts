@@ -2,10 +2,12 @@ import {
   BLAETTER, GESETZE, GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, STIMMUNG, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL,
   type Gesetz, type Gruppe, type Partei, type Stufe, type Versprechen,
 } from '../werte/politik';
+import { STROM } from '../werte/regionen';
 import { klemme } from './felder';
-import { arbeitskraefte, gebaeudeVon, monat, stellen, wohnraum } from './kennzahlen';
+import { anzahl, arbeitskraefte, monat, stellen, wohnraum } from './kennzahlen';
 import { landflaeche } from './gebiet';
 import { melde } from './meldungen';
+import { kohlekraftwerke, strom } from './strom';
 import { zufall } from './zufall';
 import type { Ausgabe, Ergebnis, Grund, Partie, Politik, Staat } from './typen';
 
@@ -44,18 +46,18 @@ export function politikTempo(p: Partie, s: Staat, art: 'hof' | 'industrie' | 'an
 function ursachen(p: Partie, s: Staat): Record<Gruppe, Grund[]> {
   const q = s.politik, m = monat(p), kraefte = arbeitskraefte(p, s.nr), ohne = kraefte ? 1 - Math.min(kraefte, stellen(p, s.nr)) / kraefte : 0;
   const eng = klemme((s.einwohner / Math.max(1, wohnraum(p, s.nr)) - 0.93) * 60, 0, 4), anspruch = m > STIMMUNG.gewoehnungAb ? 5 : 0;
-  const haeuser = gebaeudeVon(p, s.nr).filter(g => !g.bau), industrie = haeuser.filter(g => g.typ === 'stahlwerk' || g.typ === 'fabrik').length;
+  const industrie = anzahl(p, s.nr, 'stahlwerk') + anzahl(p, s.nr, 'fabrik'), { deckung } = strom(p, s.nr), dunkel = deckung < STROM.ausfallUnter ? (1 - deckung) * 14 : 0;
   const jahre = Math.max(0, m - STIMMUNG.erwartungAb) / 12, erwartung = Math.min(STIMMUNG.erwartungHoechstens, jahre * STIMMUNG.erwartungJeJahr);
-  const land = landflaeche(p, s.nr), rauch = Math.min(8, Math.max(0, industrie - 1) * 1.6) * (q.gesetze.auflagen ? 0.35 : 1);
+  const land = landflaeche(p, s.nr), rauch = Math.min(8, Math.max(0, industrie - 1) * 1.6 + kohlekraftwerke(p, s.nr) * 1.5) * (q.gesetze.auflagen ? 0.35 : 1);
   const gesetze = (g: Gruppe): Grund[] => GESETZLISTE.map((k): Grund => {
     const { stufen, name } = gesetzwerte(k), jetzt = stufen[q.gesetze[k]].stimmung[g] ?? 0, w = q.wechsel[k];
     const anteil = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1;
     return [`${name}: ${stufen[q.gesetze[k]].name}`, (w ? (stufen[w.von].stimmung[g] ?? 0) * (1 - anteil) : 0) + jetzt * anteil];
   });
   return {
-    arbeiter: [['Versorgung mit Nahrung', s.hunger > 0.05 ? -34 * s.hunger : 5], ['Arbeitslosigkeit', -Math.max(0, ohne - 0.2) * 16], ['Güter im Alltag', q.gueter * 14 - anspruch], ['Enge Wohnungen', -eng], ['Erwartet ein besseres Leben', -erwartung], ...gesetze('arbeiter')],
-    unternehmer: [['Kaufkraft', q.gueter * 9 - anspruch * 0.6], ['Industrie', Math.min(12, industrie * 3)], ['Erwartet Wachstum', -erwartung * 0.8], ['Leere Kasse', s.geld < 15 ? -8 : 0], ['Arbeiter fehlen', kraefte < stellen(p, s.nr) ? -4 : 0], ['Streik', q.streik ? -7 : 0], ['Hunger', -12 * s.hunger], ...gesetze('unternehmer')],
-    patrioten: [['Größe des Landes', klemme((land - 200) / 22, -2, 14)], ['Erwartet Stärke und Land', -erwartung * 0.9], ['Volle Kasse', s.geld > 400 ? 3 : 0], ['Hunger', -14 * s.hunger], ...gesetze('patrioten')],
+    arbeiter: [['Versorgung mit Nahrung', s.hunger > 0.05 ? -34 * s.hunger : 5], ['Arbeitslosigkeit', -Math.max(0, ohne - 0.2) * 16], ['Güter im Alltag', q.gueter * 14 - anspruch], ['Enge Wohnungen', -eng], ['Der Strom fällt aus', -dunkel], ['Erwartet ein besseres Leben', -erwartung], ...gesetze('arbeiter')],
+    unternehmer: [['Kaufkraft', q.gueter * 9 - anspruch * 0.6], ['Industrie', Math.min(12, industrie * 3)], ['Erwartet Wachstum', -erwartung * 0.8], ['Leere Kasse', s.geld < 15 ? -8 : 0], ['Der Strom fällt aus', -dunkel], ['Arbeiter fehlen', kraefte < stellen(p, s.nr) ? -4 : 0], ['Streik', q.streik ? -7 : 0], ['Hunger', -12 * s.hunger], ...gesetze('unternehmer')],
+    patrioten: [['Größe des Landes', klemme((land - 200) / 22, -2, 14)], ['Erwartet Stärke und Land', -erwartung * 0.9], ['Volle Kasse', s.geld > 400 ? 3 : 0], ['Ansehen in der Welt', klemme(s.ansehen / 8, -4, 6)], ['Hunger', -14 * s.hunger], ...gesetze('patrioten')],
     buerger: [['Versorgung mit Nahrung', s.hunger > 0.05 ? -20 * s.hunger : 2], ['Rauch über der Stadt', -rauch], ['Güter im Alltag', q.gueter * 5], ['Enge Wohnungen', -eng * 0.7], ['Erwartet mehr Rechte', -erwartung], ...gesetze('buerger')],
   };
 }
@@ -63,7 +65,7 @@ function ursachen(p: Partie, s: Staat): Record<Gruppe, Grund[]> {
 export const schnitt = (stimmung: Record<Gruppe, number>): number => GRUPPENLISTE.reduce((n, g) => n + GRUPPEN[g].anteil * stimmung[g], 0);
 
 /** Sofortige Wirkung auf die Stimmung, klingt von selbst wieder ab */
-function stoss(q: Politik, wert: number, gruppen: readonly Gruppe[] = GRUPPENLISTE): void {
+export function stoss(q: Politik, wert: number, gruppen: readonly Gruppe[] = GRUPPENLISTE): void {
   for (const g of gruppen) q.stimmung[g] = klemme(q.stimmung[g] + wert, 0, 100);
   q.zustimmung = schnitt(q.stimmung);
 }

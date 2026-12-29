@@ -1,18 +1,21 @@
 import { Buehne } from '../ansicht/buehne';
 import { Lagekarte } from '../ansicht/lagekarte';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Ergebnis, type GebaeudeTyp, type Karte, type Spiel, type Uebersicht,
+  AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Spiel, type Uebersicht,
 } from '../schnittstelle';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
+import { Berater } from './berater';
 import { Depeschen } from './depeschen';
+import { nimmBilderAuf } from './dom';
 import { richteEingabeEin } from './eingabe';
+import { Entscheidungskarte } from './entscheidungskarte';
 import { Kopfleiste } from './kopfleiste';
 import { Menue } from './menue';
 import { lade, speichere, type Platz } from './speicher';
 import { Ende } from './ende';
 import { Staatsbuero } from './staatsbuero';
-import { Wegweiser } from './wegweiser';
+import { Weltfenster, type Weltreiter } from './weltfenster';
 import { Zeigertext } from './zeigertext';
 
 /** Hält Spiel, Kamera und Auswahl zusammen und verteilt sie an die 3D-Bühne und die Anzeigen. */
@@ -34,6 +37,11 @@ export class Leitstand {
   readonly richtung = { x: 0, y: 0 };
   readonly menue: Menue;
   readonly staat: Staatsbuero;
+  readonly welt: Weltfenster;
+  /** Feld, das der Berater für das gewählte Gebäude empfiehlt, oder -1 */
+  empfohlen = -1;
+  /** Farbe, in der die Gebäudebilder im Menü aufgenommen sind */
+  bildfarbe = '';
 
   private letzteZeit = 0;
   private naechsteAnzeige = 0;
@@ -49,6 +57,7 @@ export class Leitstand {
     this.spiel = neuesSpiel(zufaelligerStartwert());
     this.karte = this.spiel.karte();
     this.lage = this.spiel.lage();
+    this.faerbeBilder();
     this.angebot = new Map(this.spiel.bauangebot().map(b => [b.typ, b]));
     this.buehne = new Buehne(leinwand, ebene, this.karte);
     const flach = document.createElement('canvas');
@@ -58,11 +67,14 @@ export class Leitstand {
     this.lagekarte = new Lagekarte(flach, this.buehne.kamera);
     this.menue = new Menue(this);
     this.staat = new Staatsbuero(this);
+    this.welt = new Weltfenster(this);
     this.zeigertext = new Zeigertext(this);
-    this.anzeigen = [this.staat, new Ende(this), new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), new Wegweiser(this)];
+    this.anzeigen = [this.staat, this.welt, new Ende(this), new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), new Berater(this), new Entscheidungskarte(this)];
   }
 
   get kamera() { return this.buehne.kamera; }
+  /** Ein großes Fenster oder die Lagekarte liegt über dem Land. */
+  get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.lagekarte.gross; }
 
   starte(): void {
     richteEingabeEin(this);
@@ -93,9 +105,11 @@ export class Leitstand {
     k.aktualisiere(vergangen, ruhig);
     this.sucheFeld();
     this.pruefe();
-    this.buehne.zeichne({
+    // Unter dem Weltfenster ist vom Land nichts zu sehen. Dann bekommt die Weltkarte die Rechenzeit.
+    if (this.welt.offen) this.welt.zeichne(ruhig ? 2 : t / 1000);
+    else this.buehne.zeichne({
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo : 0,
-      uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze,
+      uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
     });
     if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage); }
     this.zeigertext.aktualisiere();
@@ -149,19 +163,29 @@ export class Leitstand {
   schalteKarte(gross = !this.lagekarte.gross): void {
     this.lagekarte.gross = gross;
     document.body.classList.toggle('karte-gross', gross);
-    if (gross) { this.waehleBau(null); this.staat.schalte(false); }
+    if (gross) { this.waehleBau(null); this.staat.schalte(false); this.welt.schalte(false); }
   }
 
   schalteStaat(offen = !this.staat.offen): void {
-    if (offen) { this.schalteKarte(false); this.waehleBau(null); }
+    if (offen) { this.schalteKarte(false); this.waehleBau(null); this.welt.schalte(false); }
     this.staat.schalte(offen);
     this.zeigeAn();
   }
 
+  schalteWelt(offen = !this.welt.offen, reiter?: Weltreiter, region?: number): void {
+    if (offen) { this.schalteKarte(false); this.waehleBau(null); this.staat.schalte(false); }
+    this.welt.schalte(offen, reiter, region);
+    this.zeigeAn();
+  }
+
+  /** Taste für einen Reiter: öffnet ihn, wechselt dorthin oder schließt das Fenster wieder. */
+  schalteReiter(reiter: Weltreiter): void { this.schalteWelt(!this.welt.offen || this.welt.reiter !== reiter, reiter); }
+
   waehleBau(typ: GebaeudeTyp | null): void {
-    if (typ) { this.schalteKarte(false); this.staat.schalte(false); }
+    if (typ) { this.schalteKarte(false); this.staat.schalte(false); this.welt.schalte(false); }
     this.bauTyp = this.bauTyp === typ ? null : typ;
     this.auswahl = 0;
+    this.empfohlen = -1;
     this.probeFuer = '';
     this.leinwand.classList.toggle('baut', !!this.bauTyp);
     this.zeigeAn();
@@ -176,6 +200,7 @@ export class Leitstand {
     if (feld < 0) return;
     if (!this.bauTyp) { this.waehle(this.karte.bebaut[feld]); return; }
     const e = this.tue({ art: 'bauen', typ: this.bauTyp, feld });
+    if (e.ok) this.empfohlen = -1;
     if (!e.ok) this.zeigertext.ruettle();
     else if (!weiterbauen) this.waehleBau(null);
   }
@@ -196,19 +221,35 @@ export class Leitstand {
 
   private raeumeAuf(): void {
     this.auswahl = 0;
+    this.empfohlen = -1;
     this.bauTyp = null;
     this.probeFuer = this.plaetzeFuer = '';
     this.probe = null;
     this.plaetze = [];
     this.leinwand.classList.remove('baut');
+    this.schalteKarte(false);
+    this.staat.schalte(false);
+    this.welt.schalte(false);
+    this.welt.vergiss();
     this.karte = this.spiel.karte();
+    this.lage = this.spiel.lage();
+    this.faerbeBilder();
     this.zeigeAn();
     this.kamera.richteAus();
     this.zurHauptstadt(true);
   }
 
-  neu(startwert: number): void {
-    this.spiel = neuesSpiel(startwert);
+  /** Fahnen und Dächer im Baumenü tragen die Farbe des eigenen Staates. */
+  private faerbeBilder(): void {
+    const { farbe } = this.lage.staat;
+    if (farbe === this.bildfarbe) return;
+    this.bildfarbe = farbe;
+    nimmBilderAuf(['sitz', ...this.spiel.bauangebot().map(b => b.typ)], farbe);
+  }
+
+  /** Ohne Profil geht es mit demselben Land weiter. */
+  neu(startwert: number, profil: Profil = this.spiel.profil()): void {
+    this.spiel = neuesSpiel(startwert, profil);
     this.raeumeAuf();
   }
 

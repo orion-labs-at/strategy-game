@@ -160,7 +160,7 @@ export type Versprechen = keyof typeof VERSPRECHEN;
 export const VERSPRECHEN_REGEL = { frist: 10, sofort: 8, gehalten: 7, gebrochen: -13 };
 
 export const BLAETTER = {
-  rundfunk: { name: 'Falkenmark-Rundfunk', art: 'Staatsrundfunk' },
+  rundfunk: { name: 'Landesrundfunk', art: 'Staatssender' },
   tagblatt: { name: 'Tagblatt', art: 'Tageszeitung' },
   rufer: { name: 'Der Rufer', art: 'Boulevard' },
   boerse: { name: 'Handelsbote', art: 'Wirtschaft' },

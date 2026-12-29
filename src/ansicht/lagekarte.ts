@@ -6,7 +6,7 @@ const FARBE: Record<number, string> = {
   [GELAENDE.gras]: '#d9d3a6', [GELAENDE.wald]: '#a9b87c', [GELAENDE.gebirge]: '#b9ab93',
 };
 const ZEICHEN: Partial<Record<GebaeudeTyp, string>> = {
-  sitz: 'R', wohnhaus: 'W', bauernhof: 'B', holzfaeller: 'H', steinbruch: 'S', erzmine: 'E', oelfoerderung: 'Ö', stahlwerk: 'St', fabrik: 'F', lagerhaus: 'L', vorposten: 'V',
+  sitz: 'R', wohnhaus: 'W', bauernhof: 'B', holzfaeller: 'H', steinbruch: 'S', erzmine: 'E', oelfoerderung: 'Ö', stahlwerk: 'St', fabrik: 'F', kraftwerk: 'K', flusskraftwerk: 'Fk', lagerhaus: 'L', vorposten: 'V',
 };
 
 /**
