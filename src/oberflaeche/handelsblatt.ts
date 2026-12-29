@@ -9,13 +9,14 @@ const passt = (r: Handelsregel | null, rat: Handelsregel): boolean => !!r && r.a
 const mitZeichen = (n: number): string => Math.abs(n) < 0.05 ? '±0' : `${n > 0 ? '+' : '−'}${zahl1(Math.abs(n))}`;
 
 /** Wird Nahrung oder Kohle knapp und hilft Einkaufen: was es kostet und der Klick, der es einrichtet. Sonst null */
-export function einkaufshilfe({ spiel }: Leitstand): { lage: string; text: string; tu: () => void } | null {
+export function einkaufshilfe(leitstand: Leitstand): { lage: string; text: string; tu: () => void } | null {
+  const { spiel } = leitstand;
   const lage = spiel.ampel().find(a => a.wert === 'versorgung')!;
   if (lage.zustand === 'gut') return null;
   const noetig = spiel.handel().waren.filter(w => (w.ware === 'nahrung' || w.ware === 'kohle') && w.rat.art === 'kaufen' && !passt(w.regel, w.rat)).map(w => ({ w, menge: Math.min(w.hoechstens ?? Infinity, Math.max(1, -w.fluss, w.rat.schwelle - w.vorrat)) }));
   if (!noetig.length) return null;
   const geld = Math.ceil(noetig.reduce((n, { w, menge }) => n + menge * w.einkauf, 0));
-  return { lage: lage.text, text: `${noetig.map(({ w, menge }) => `bis zu ${Math.ceil(menge)} ${w.name}`).join(' und ')} im Monat für etwa ${geld} Geld`, tu: () => { for (const { w } of noetig) spiel.befehl({ art: 'handelsregel', ware: w.ware, regel: w.rat }); } };
+  return { lage: lage.text, text: `${noetig.map(({ w, menge }) => `bis zu ${Math.ceil(menge)} ${w.name}`).join(' und ')} im Monat für etwa ${geld} Geld`, tu: () => { for (const { w } of noetig) leitstand.befiehl({ art: 'handelsregel', ware: w.ware, regel: w.rat }); } };
 }
 
 /** Das Fenster, in dem das Blatt liegt: im Land das Marktfenster, im Testlauf das Weltfenster */

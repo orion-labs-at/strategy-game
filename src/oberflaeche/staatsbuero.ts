@@ -66,7 +66,7 @@ export class Staatsbuero implements Buero {
   neu(): void { this.zug++; this.aktualisiere(true); }
 
   tue(b: Befehl, erfolg = ''): boolean {
-    const e = this.leitstand.spiel.befehl(b), text = e.ok ? erfolg : e.grund;
+    const e = this.leitstand.befiehl(b), text = e.ok ? erfolg : e.grund;
     this.hinweis = text ? { text, schlecht: !e.ok, bis: performance.now() + HINWEIS_MS } : null;
     this.zug++;
     this.leitstand.zeigeAn();

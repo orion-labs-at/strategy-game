@@ -185,3 +185,9 @@ it('Der Klang liest das Spiel nur über die Schnittstelle, und die Logik kennt i
   for (const d of readdirSync('src/klang')) expect(readFileSync(`src/klang/${d}`, 'utf8'), d).not.toMatch(/from '\.\.\/(logik|werte|ansicht|oberflaeche)/);
   for (const ordner of ['src/logik', 'src/werte']) for (const d of readdirSync(ordner)) expect(readFileSync(`${ordner}/${d}`, 'utf8'), d).not.toMatch(/from '\.\.\/klang/);
 });
+
+it('Jeder Befehl des Spielers geht am Ton vorbei, auch aus Büro, Akte, Handel und Welt', () => {
+  const dateien = readdirSync('src/oberflaeche', { recursive: true }).filter(d => d.endsWith('.ts'));
+  const stellen = dateien.flatMap(d => readFileSync(`src/oberflaeche/${d}`, 'utf8').split('\n').filter(z => /\bspiel\.befehl\(/.test(z)).map(z => `${d}: ${z.trim()}`));
+  expect(stellen).toEqual(['leitstand.ts: const e = this.spiel.befehl(b);']);
+});

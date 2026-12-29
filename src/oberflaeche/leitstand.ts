@@ -239,16 +239,22 @@ export class Leitstand {
 
   /* ---------- Bedienen ---------- */
 
-  tue(b: Befehl): Ergebnis {
+  /** Hier geht jeder Befehl des Spielers durch, auch aus Büro, Akte, Handel und Welt. Sonst bliebe der Stempel stumm. */
+  befiehl(b: Befehl): Ergebnis {
     const e = this.spiel.befehl(b);
     this.ton.zuBefehl(b, e);
+    return e;
+  }
+
+  tue(b: Befehl): Ergebnis {
+    const e = this.befiehl(b);
     this.probeFuer = '';
     this.zeigeAn();
     return e;
   }
 
   setzeTempo(stufe: number): void {
-    this.spiel.befehl({ art: 'tempo', tempo: TEMPI[stufe] });
+    this.befiehl({ art: 'tempo', tempo: TEMPI[stufe] });
     this.tue({ art: 'pause', an: false });
   }
 
