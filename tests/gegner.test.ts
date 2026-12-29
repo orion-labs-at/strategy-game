@@ -2,20 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { alsText, ausText, fuehreAus, landesgruende, monat, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, ursachen, type Gegenlauf, type Partie, type Staat, type Vorwurf } from '../src/logik';
 import { gegner, kundgebung } from '../src/gegnersicht';
 import { neuesSpiel } from '../src/schnittstelle';
+import { klangZurMeldung } from '../src/klang/lage';
+import { ereignisMonat } from '../src/logik/ereignisse';
+import { briefMonat } from '../src/logik/leserbriefe';
 import { gegnerMonat, istErledigt, missstand, vorwurfsgrund } from '../src/logik/gegner';
 import { landrat } from '../src/logik/landrat';
 import { politikMonat, wunsch } from '../src/logik/politik';
-import { drucke } from '../src/logik/presse';
+import { drucke, druckeGegner } from '../src/logik/presse';
 import { fasseZusammen, fuehle, stoss } from '../src/logik/stimmung';
 import { gebaeudeWerte } from '../src/werte/gebaeude';
-import { wahlabend } from '../src/lagesicht';
+import { wahlabend, zeitleiste } from '../src/lagesicht';
 import { NACHNAMEN } from '../src/werte/buerger';
 import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
 import { FIGURENLISTE, figurwerte, type Figur } from '../src/werte/figuren';
 import { GEGNER, SORGEN } from '../src/werte/gegner';
 import { GELAENDE } from '../src/werte/karte';
-import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, REDE_NUECHTERN, REDEN, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, type Vorwurfsart } from '../src/werte/gegnertexte';
+import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, GEGNERPRESSE, GEGNERRAHMEN, GEGNERTITEL, REDE_NUECHTERN, REDEN, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from '../src/werte/gegnertexte';
 import { GRUPPENLISTE, WAHL, type Oppositionspartei } from '../src/werte/politik';
+import { ANLAESSE, type Anlass } from '../src/werte/presse';
 import { setzeStimmung } from './hilfen';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
@@ -375,6 +379,154 @@ describe('Reisen und Reden', () => {
     expect(besuch(p, 2).ok).toBe(true);
     s.politik.besuchAb = 0;
     expect(rat()).toMatchObject({ grund: expect.stringMatching(/^In 3 Monaten wird gewählt\./) });
+  });
+});
+
+describe('Zeitung, Meldungen und Ruhe', () => {
+  type Ausgabe = Staat['politik']['zeitung'][number];
+  const vonGegner = (a: Ausgabe): boolean => a.art.startsWith('gegner');
+  /** Nur Politik, Monat für Monat. Gibt zurück, was in jedem Monat gedruckt wurde, das Neueste zuletzt. */
+  const druck = (p: Partie, von: number, bis: number, davor: (s: Staat, m: number) => void = () => {}): Ausgabe[][] => Array.from({ length: bis - von + 1 }, (_, i) => {
+    const [s] = p.staaten, nr = p.nummer;
+    zumMonat(p, von + i);
+    davor(s, von + i);
+    politikMonat(p, s, 1);
+    return s.politik.zeitung.filter(a => a.nr > nr);
+  });
+  const texte = (x: object): string[] => Object.values(x).flatMap(y => typeof y === 'string' ? [y] : texte(y));
+  /** In jeder dieser Zeilen bekommt die Regierung etwas ab, und sei es durch zu viel Lob. */
+  const TRIFFT = [
+    'Die Regierung ist beliebt. Trotzdem', 'bevor es verboten wird', 'hält ihn für entschieden', 'die sie nicht braucht', 'hat leider keinen Stuhl frei', 'Es stand nur klein in der Zeitung', 'Ursache war eine Person', 'hat vorsorglich nicht zugehört',
+    'auch nicht auf dem Marktplatz', 'Zwischenruf kam aus dem Ministerium', 'Das Ministerium fragt', 'Die Regierung prüft, ob sie auch eins braucht', 'Der Bezirk hat bereits eine Meinung', 'und zwar von der Regierung', 'Wer hat den Kuchen bezahlt?',
+    'Sie hatte ihn nur später', 'Geerntet wird im Regierungsviertel', 'Gestern Unfug, heute Gesetz',
+  ];
+
+  it('höchstens eine Ausgabe im Monat und sechs im Ganzen, obenauf, nur nicht über der Umfrage', () => {
+    for (const sw of [1, 2, 3, 7]) {
+      const p = land(sw), monate = druck(p, 14, 29, (s, m) => { if (m === 26) s.gegner!.reise.find(x => x.monat === 26)!.leer = true; }), eigene = monate.map(x => x.filter(vonGegner));
+      expect(eigene.map(x => x.map(a => a.art))).toEqual([[], ['gegnerGeruecht'], [], [], ['gegnerAntritt'], [], [], [], [], [], [], ['gegnerRede'], ['gegnerLeer'], ['gegnerRede'], [], ['gegnerRede']]);
+      monate.forEach((x, i) => { if (eigene[i].length) expect(vonGegner(x.at(-1)!), `Monat ${i + 14}`).toBe(i !== 13); });
+      expect(monate[13].at(-1)!.art).toMatch(/^umfrage/);
+      expect(monate[10].map(a => a.art)).toContain('wahlkampf');
+      for (const [a] of eigene.slice(11).filter(x => x.length)) expect(a.bezirk).toBe(p.staaten[0].gegner!.reise.find(r => r.monat === a.monat)!.bezirk);
+      expect(p.chronik.find(c => c.anlass === 'gegnerAntritt')).toMatchObject({ art: 'wende', monat: 18 });
+    }
+    // Wer erst spät dazukommt, hat keinen Vorlauf. Wer gestürzt wird, liest nichts mehr davon.
+    const spaet = land(), gestuerzt = land();
+    expect(druck(spaet, 20, 21).flat().filter(vonGegner).map(a => [a.art, a.monat])).toEqual([['gegnerAntritt', 20]]);
+    druck(gestuerzt, 18, 24);
+    gestuerzt.staaten[0].politik.gefahr = 99;
+    setzeStimmung(gestuerzt, { arbeiter: 1, bauern: 1, unternehmer: 1 });
+    const danach = druck(gestuerzt, 25, 25).flat();
+    expect([!!gestuerzt.ende, danach.some(vonGegner)]).toEqual([true, false]);
+  });
+
+  it('in jeder Ausgabe trifft mindestens ein Blatt die Regierung, auch wenn sie die Presse beaufsichtigt', () => {
+    for (const presse of [0, 1]) for (const [art, reihen] of Object.entries(GEGNERPRESSE)) for (const reihe of Object.values(reihen) as Partial<Record<string, readonly string[]>>[]) for (let i = 0; i < 6; i++) {
+      const hier = Object.entries(reihe).filter(([b]) => presse ? b !== 'schicht' && b !== 'feld' : b !== 'flugblatt').map(([, t]) => t![i % t!.length]);
+      expect(hier.some(t => TRIFFT.some(x => t.includes(x))), `${art} ${i} Presse ${presse}: ${hier.join(' | ')}`).toBe(true);
+    }
+  });
+
+  it('alle drei Figuren haben gleich viele Sätze, zu jedem gibt es eine nüchterne Fassung, und keiner ist zu lang', () => {
+    const zahl = (x: object): number[] => Object.values(x).map(t => (t as readonly string[]).length);
+    for (const [art, x] of Object.entries(VORWURFTEXTE)) {
+      expect(Object.keys(x).sort(), art).toEqual(['stichwort', 'loesung', 'nuechtern', ...PARTEIEN].sort());
+      for (const partei of [...PARTEIEN, 'nuechtern'] as const) expect(x[partei].length, `${art} ${partei}`).toBeLessThanOrEqual(125);
+    }
+    for (const partei of PARTEIEN) {
+      expect(REDEN[partei]).toHaveLength(GEGNER.reden.length);
+      expect(zahl(GEGNERPRESSE.gegnerAntritt[partei])).toEqual(zahl(GEGNERPRESSE.gegnerAntritt.arbeiterpartei));
+    }
+    for (const art of Object.keys(GEGNERPRESSE)) expect(ANLAESSE[art as Anlass], art).toBeDefined();
+    for (const t of [GEGNERFIGUREN, VORWURFTEXTE, REDEN, REDE_NUECHTERN, VERSPRECHENTEXTE, UEBERNOMMENTEXTE, GEGNERPRESSE, GEGNERTITEL, GEGNERRAHMEN].flatMap(texte)) {
+      expect(t).not.toMatch(/[–—]|undefined|NaN| {2}/);
+      expect(t).not.toMatch(/(?<=[a-zäöüß,] )(Sie|Ihnen|Ihr(e[nmrs]?)?)\b/);
+    }
+    // Eingesetzt und gedruckt: jede Rede jeder Figur in jedem Bezirk, witzig und in der Not
+    for (const partei of PARTEIEN) for (let nr = 0; nr < 6; nr++) for (const not of [0, 0.5]) for (const art of Object.keys(GEGNERPRESSE) as (keyof typeof GEGNERPRESSE)[]) {
+      const p = land(), [s] = p.staaten;
+      s.hunger = not;
+      s.politik.druck.zaehler[art] = nr;
+      druckeGegner(p, s, art, art === 'gegnerGeruecht' ? null : partei, nr, nr % 4);
+      const a = s.politik.zeitung.at(-1)!;
+      expect(a.anlass.length, a.anlass).toBeLessThanOrEqual(78);
+      for (const t of [a.anlass, ...a.texte.map(x => x.text)]) { expect(t, art).not.toMatch(/[{}–—]|undefined|NaN| {2}/); expect(t.length, t).toBeLessThanOrEqual(95); expect(t.charAt(0)).toBe(t.charAt(0).toUpperCase()); }
+    }
+  });
+
+  it('nüchtern heißt nüchtern: In der Not steht nirgends ein Witz', () => {
+    const muster = (t: string): RegExp => new RegExp(`^${t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\w+\}/g, '.+')}$`), nuechtern = new Set(texte(Object.fromEntries(Object.entries(ANLAESSE).filter(([k]) => k.startsWith('gegner')))));
+    const witze = [...texte(GEGNERPRESSE), ...texte(GEGNERTITEL), GEGNERRAHMEN.meldungAntritt, GEGNERRAHMEN.meldungBesuchVorher].filter(t => !nuechtern.has(t)).map(muster), reden = PARTEIEN.flatMap(x => REDEN[x].map(r => r.kurz));
+    for (const not of ['hunger', 'kaelte'] as const) for (const presse of [0, 1]) {
+      const p = land(), [s] = p.staaten;
+      s.politik.gesetze.presse = presse;
+      const gelesen = druck(p, 14, 29, (t, m) => { t[not] = 0.5; if (m === 27) { t.geld = 100; t.politik.besuchAb = 0; expect(fuehreAus(p, 0, { art: 'besuch', bezirk: t.gegner!.reise.find(x => x.monat === 27)!.bezirk }).ok).toBe(true); } }).flat().filter(vonGegner).flatMap(a => [a.anlass, ...a.texte.map(x => x.text)]);
+      expect(gelesen.length).toBeGreaterThan(10);
+      for (const t of [...gelesen, ...p.meldungen.map(x => x.text)]) { expect(witze.find(w => w.test(t)), t).toBeUndefined(); expect(reden.some(r => t.includes(r)), t).toBe(false); }
+    }
+    const lustig = druck(land(), 14, 29).flat().filter(vonGegner).flatMap(a => [a.anlass, ...a.texte.map(x => x.text)]);
+    expect(lustig.filter(t => witze.some(w => w.test(t))).length).toBeGreaterThan(10);
+    expect(reden.filter(r => lustig.some(t => t.includes(r)))).toHaveLength(GEGNER.reden.length);
+  });
+
+  it('du erfährst, wer antritt, was erledigt ist und was dein Besuch bringt, und sonst nichts', () => {
+    const p = streit([{ ...WORT }, { ...ZEUGE }, { ...STEUER }]), [s] = p.staaten, neu = (f: () => void): string[] => { const nr = p.nummer; f(); return p.meldungen.filter(x => x.nr > nr).map(x => x.text); };
+    s.steuern.lohn = 45;
+    expect(neu(() => nurGegner(p, 24))).toEqual([]);
+    p.chronik.push({ nr: 1, monat: 24, text: 'x', art: 'wende', bezirk: -1, ton: 'gut', wichtig: true, anlass: 'gehalten' } as unknown as Partie['chronik'][number]);
+    expect(neu(() => nurGegner(p, 25))).toEqual(['Erledigt, bevor es jemand hören konnte: Schürkamp streicht „Gebrochenes Wort“ aus der Rede.']);
+    nurGegner(p, 26);
+    s.steuern.lohn = 20;
+    const vorher = s.politik.zustimmung, [satz] = neu(() => { s.gegner!.vorwuerfe.splice(1, 1); nurGegner(p, 27); });
+    expect(satz).toMatch(/^Das zieht nicht mehr: Schürkamp streicht „.*Lohnsteuer.*“ aus der Rede\. \+0,6 Punkte\.$/);
+    expect(s.politik.zustimmung).toBeCloseTo(vorher + 0.6);
+    s.geld = 100;
+    s.gegner!.reise = [{ bezirk: 1, monat: 27 }, { bezirk: 2, monat: 28 }];
+    const besuch = (bezirk: number) => neu(() => { s.politik.besuchAb = 0; expect(fuehreAus(p, 0, { art: 'besuch', bezirk }).ok).toBe(true); });
+    expect(besuch(1)).toEqual([expect.stringMatching(/^Du warst .+\. Danach stand Schürkamp dort vor leeren Bänken\.$/)]);
+    expect(besuch(2)).toEqual([expect.stringMatching(/^Du warst .+, einen Monat vor ihm\. Der Kuchen ist gegessen\.$/)]);
+    expect(besuch(3)).toEqual([expect.stringMatching(/und hast zugehört/)]);
+    const q = land();
+    nurGegner(q, 18);
+    expect(q.meldungen.at(-1)!.text).toBe('Jupp Schürkamp vom Bund der Arbeit will dein Büro. Er hat schon gefragt, wo der Stift liegt.');
+    expect([satz, 'Erledigt, bevor es jemand hören konnte: x', q.meldungen.at(-1)!.text].map(text => klangZurMeldung({ nr: 1, monat: 0, text, art: 'gut', staat: 0, feld: -1 }))).toEqual(['stempel', 'stempel', 'fernschreiber']);
+  });
+
+  it('die nächste Rede steht in der Zeitleiste, bis sie gehalten ist', () => {
+    const p = streit([]), [s] = p.staaten, rede = () => zeitleiste(p).filter(t => t.titel.startsWith('Rede von'));
+    s.gegner!.reise = [{ bezirk: 1, monat: 25 }];
+    zumMonat(p, 20);
+    expect(rede()).toEqual([expect.objectContaining({ art: 'ankuendigung', in: 5, bezirk: 1, titel: expect.stringMatching(/^Rede von Schürkamp i[nm] /), text: GEGNERRAHMEN.terminRedeText })]);
+    s.gegner!.reise[0].leer = true;
+    expect(rede()[0].text).toBe(GEGNERRAHMEN.schonDa);
+    zumMonat(p, 25);
+    expect(rede()).toEqual([]);
+  });
+
+  it('im Monat des Antritts und zwei Monate vor der Wahl kommt keine gewöhnliche Post, Ernstes schon', () => {
+    const p = streit([]), [s] = p.staaten;
+    for (const [m, kommt] of [[17, true], [18, false], [19, true], [27, true], [28, false], [29, true]] as const) {
+      s.brief = null; s.briefAb = 0;
+      zumMonat(p, m);
+      briefMonat(p, s);
+      expect(s.brief !== null, `Monat ${m}`).toBe(kommt);
+    }
+    // Für den Abgleich bekommt genau eine Akte volle Reife.
+    const akte = (art: (typeof EREIGNISLISTE)[number], m: number, nach = false): string | undefined => {
+      Object.assign(s, { naht: null, ereignis: null, ereignisAb: 0, nachspiel: nach ? [{ art, ab: 0, bezirk: 0 }] : [], reife: Object.fromEntries(EREIGNISLISTE.map(a => [a, a === art && !nach ? 1e5 : -99])) });
+      zumMonat(p, m);
+      ereignisMonat(p, s);
+      return (s.naht as Staat['naht'])?.art;
+    };
+    const im = (ernst: boolean) => EREIGNISLISTE.filter(a => { const w = ereigniswerte(a); return w.umfang === 'land' && w.reift && !w.reift.braucht && !w.monate && !!w.ernst === ernst && (w.vorlauf ?? 1) === 1 && (w.ab ?? 0) + (w.streut ?? 0) < 25 && !w.verein; });
+    for (const art of im(false).slice(0, 5)) expect([26, 27, 28].map(m => akte(art, m)), art).toEqual([art, undefined, art]);
+    for (const art of im(true)) expect(akte(art, 27), art).toBe(art);
+    const [nach] = EREIGNISLISTE.filter(a => ereigniswerte(a).umfang === 'land' && !ereigniswerte(a).reift && !ereigniswerte(a).verein && !ereigniswerte(a).ernst);
+    expect([26, 27, 28].map(m => akte(nach, m, true))).toEqual([nach, undefined, nach]);
+    expect(s.nachspiel).toEqual([]);
+    delete s.gegner;
+    expect(akte(im(false)[0], 27)).toBe(im(false)[0]);
   });
 });
 

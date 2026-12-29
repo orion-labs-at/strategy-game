@@ -6,7 +6,7 @@ import { PRESSE } from '../werte/presse';
 import { anzahlText, gross, imBezirk, inMonaten as in_ } from '../werte/themen';
 import { VOLK, WOHNEN } from '../werte/wirtschaft';
 import { je, klemme } from './felder';
-import { gegnerMonat } from './gegner';
+import { druckeGegnerMonat, gegnerMonat } from './gegner';
 import { gewinnbremse, gibAus, saldo } from './haushalt';
 import { anzahl, arbeitskraefte, monat, stellen, wohnraum } from './kennzahlen';
 import { lagewerte } from './lagewerte';
@@ -361,6 +361,9 @@ export function politikMonat(p: Partie, s: Staat, gueterAnteil: number, urnen: U
   gegnerMonat(p, s, alle, rest);
   streikMonat(p, s);
   if (pruefeUmsturz(p, s)) return;
+  // Obenauf liegt die Gegenseite, nur nicht über der Umfrage.
+  if (rest === 3) druckeGegnerMonat(p, s, rest);
   presseMonat(p, s, alle);
   wahlMonat(p, s, urnen);
+  if (rest !== 3) druckeGegnerMonat(p, s, rest);
 }

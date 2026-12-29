@@ -1,17 +1,20 @@
 import { ereigniswerte } from '../werte/ereignisse';
 import { figurwerte, type Figur } from '../werte/figuren';
 import { GEGNER as R, SORGEN, type Sorge } from '../werte/gegner';
-import { gegnerfigur, GEGNERRAHMEN, VORWURFTEXTE, type Vorwurfsart } from '../werte/gegnertexte';
+import { gegnerfigur, GEGNERRAHMEN, gegnerworte, VORWURFTEXTE, type Vorwurfsart } from '../werte/gegnertexte';
 import { GRUPPENLISTE, PARTEILISTE, type Gruppe, type Oppositionspartei } from '../werte/politik';
 import { schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, steuerwerte, type Steuer } from '../werte/steuern';
-import { fuelle, THEMEN, type Thema } from '../werte/themen';
+import { fuelle, imBezirk, THEMEN, type Thema } from '../werte/themen';
 import { VOLK } from '../werte/wirtschaft';
 import { bezirkslage } from './bezirke';
 import { je, klemme } from './felder';
 import { gebaeudeVon, monat } from './kennzahlen';
+import { melde } from './meldungen';
 import { wunsch } from './politik';
+import { druckeGegner } from './presse';
+import { darfScherzen } from './scherz';
 import { bedarfHoefe, blicke, fasseZusammen, kommtAn, landesanteil, setzeNachhall, type Ursachen } from './stimmung';
 import type { Chronikeintrag, Gegenlauf, Partie, Staat, Vorwurf } from './typen';
 import { monatsfaktor } from './zeit';
@@ -115,6 +118,14 @@ function belaste(s: Staat, g: Gegenlauf, v: Vorwurf, punkte: number): void {
   s.bezirke.forEach((_, i) => setzeNachhall(s, i, vorwurfsgrund(g, v), wert, { gegner: 'vorwurf', thema: themaVon(v) }, R.boden));
 }
 
+/** Ein Vorwurf ist vom Tisch. Was er gekostet hat, bekommst du zurück. */
+function erledige(p: Partie, s: Staat, g: Gegenlauf, v: Vorwurf): void {
+  const punkte = Math.max(0, gegnerkosten(s, vorwurfsgrund(g, v))).toFixed(1).replace('.', ','), m = v.weg = monat(p);
+  belaste(s, g, v, 0);
+  const satz = punkte !== '0,0' ? GEGNERRAHMEN.meldungErledigt : m > g.wahl - R.reden[0] ? GEGNERRAHMEN.meldungErledigtOhne : GEGNERRAHMEN.meldungErledigtFrueh;
+  melde(p, s.nr, fuelle(satz, { ...gegnerworte(g.partei), stichwort: stichwort(v).replace(/[„“]/g, ''), punkte }), 'gut');
+}
+
 /* ---------- Reisen und Reden ---------- */
 
 /** Unter diesem Namen stehen die Reden in jeder Rechnung. */
@@ -137,14 +148,16 @@ function rede(s: Staat, g: Gegenlauf, nr: number): void {
 /** Redet hier diesen oder nächsten Monat jemand gegen dich, ohne dass du schon da warst? */
 export const istStation = (s: Staat, nr: number, m: number): boolean => gegenlauf(s)?.reise.some(x => x.bezirk === nr && !x.leer && !x.beantwortet && (x.monat === m || x.monat === m + 1)) ?? false;
 
-/** Du bist in diesen Bezirk gefahren. Vor der Rede bleibt der Platz leer, danach ist sie vergessen. Auch wer dort gegen dich aussagt, hat nichts mehr zu klagen. */
-export function hinterher(p: Partie, s: Staat, nr: number): void {
+/** Du bist in diesen Bezirk gefahren. Vor der Rede bleibt der Platz leer, danach ist sie vergessen. Auch wer dort gegen dich aussagt, hat nichts mehr zu klagen. Gibt zurück, was das für die Rede heißt. */
+export function hinterher(p: Partie, s: Staat, nr: number): string | null {
   const g = gegenlauf(s), m = monat(p), hier = g?.reise.find(x => x.bezirk === nr && !x.leer && !x.beantwortet);
-  if (!g) return;
-  if (hier?.monat === m + 1) hier.leer = true;
-  if (hier?.monat === m) { hier.beantwortet = true; setzeNachhall(s, nr, redengrund(g), {}); }
-  for (const v of g.vorwuerfe) if (v.art === 'zeuge' && v.weg === undefined && figurwerte(v.was as Figur).bezirk === s.bezirke[nr].name) { v.weg = m; belaste(s, g, v, 0); }
+  if (!g) return null;
+  const davor = hier?.monat === m + 1, danach = hier?.monat === m, { meldungBesuch, meldungBesuchVorher, meldungBesuchVorherNuechtern } = GEGNERRAHMEN;
+  if (davor) hier.leer = true;
+  if (danach) { hier.beantwortet = true; setzeNachhall(s, nr, redengrund(g), {}); }
+  for (const v of g.vorwuerfe) if (v.art === 'zeuge' && v.weg === undefined && figurwerte(v.was as Figur).bezirk === s.bezirke[nr].name) erledige(p, s, g, v);
   fasseZusammen(s);
+  return davor || danach ? fuelle(danach ? meldungBesuch : darfScherzen(p, s) ? meldungBesuchVorher : meldungBesuchVorherNuechtern, { ...gegnerworte(g.partei), im: imBezirk(s.bezirke[nr].name) }) : null;
 }
 
 /* ---------- Monat für Monat ---------- */
@@ -159,9 +172,14 @@ function tritAn(p: Partie, s: Staat, alle: Ursachen[]): Gegenlauf {
   return { wahl: q.wahl, partei, seit: monat(p), vorwuerfe: sammleVorwuerfe(p, s, partei, alle), ...(versprechen && { versprechen }), reise: [{ bezirk: s.bezirke.findIndex(b => b.name === gegnerfigur(partei).heim), monat: q.wahl - R.reden[0] }] };
 }
 
+const mitGegner = (p: Partie, s: Staat): boolean => p.umfang === 'land' && s.nr === SPIELER && !p.frei && !!R.staerke;
+
+/** Der Antritt und das Radioduell haben den Tisch für sich: In diesem Monat kommt keine gewöhnliche Post. */
+export const gehoertGegner = (s: Staat, m: number): boolean => { const g = gegenlauf(s); return !!g && (m === g.seit || m === g.wahl - R.duell); };
+
 /** Ein Monat Wahlkampf der Gegenseite, `rest` Monate vor der Wahl. Erst wird gestrichen, was du behoben hast, dann zählt der Rest, dann wird geredet. */
 export function gegnerMonat(p: Partie, s: Staat, alle: Ursachen[], rest: number): void {
-  if (p.umfang !== 'land' || s.nr !== SPIELER || p.frei || !R.staerke) return;
+  if (!mitGegner(p, s)) return;
   const q = s.politik, m = monat(p);
   if (rest <= 0) {
     // Gewählt ist. Was bleibt, verklingt wie alles andere.
@@ -169,13 +187,15 @@ export function gegnerMonat(p: Partie, s: Staat, alle: Ursachen[], rest: number)
     if (s.gegner) s.gegner.stimmung = { ...q.stimmung };
     return;
   }
-  if (rest <= R.antritt && rest >= R.spaetestens && !gegenlauf(s)) s.gegner = tritAn(p, s, alle);
+  if (rest <= R.antritt && rest >= R.spaetestens && !gegenlauf(s)) {
+    s.gegner = tritAn(p, s, alle);
+    melde(p, s.nr, fuelle(GEGNERRAHMEN[darfScherzen(p, s) ? 'meldungAntritt' : 'meldungAntrittNuechtern'], gegnerworte(s.gegner.partei)), 'info');
+  }
   const g = gegenlauf(s);
   if (!g) return;
   for (const v of g.vorwuerfe) {
     if (v.weg !== undefined) continue;
-    if (istErledigt(p, s, v)) v.weg = m;
-    belaste(s, g, v, gewicht(p, s, v, alle, rest));
+    if (istErledigt(p, s, v)) erledige(p, s, g, v); else belaste(s, g, v, gewicht(p, s, v, alle, rest));
   }
   const heute = g.reise.find(x => x.monat === m);
   if (heute && !heute.leer) rede(s, g, heute.bezirk);
@@ -184,4 +204,13 @@ export function gegnerMonat(p: Partie, s: Staat, alle: Ursachen[], rest: number)
   fasseZusammen(s);
   // Sonst hielte `fuehle` das im nächsten Monat für eine Welle im Land und zöge die Stimmung ein zweites Mal hinunter.
   q.verlauf[q.verlauf.length - 1] = q.zustimmung;
+}
+
+/** Was in diesem Monat über die Gegenseite in der Zeitung steht, höchstens eine Ausgabe. Beim Gerücht weiß noch niemand, wer es wird. */
+export function druckeGegnerMonat(p: Partie, s: Staat, rest: number): void {
+  if (!mitGegner(p, s)) return;
+  const g = gegenlauf(s), m = monat(p), hier = g?.reise.find(x => x.monat === m);
+  if (rest === R.geruecht) druckeGegner(p, s, 'gegnerGeruecht', null);
+  else if (g?.seit === m) druckeGegner(p, s, 'gegnerAntritt', g.partei);
+  else if (g && hier) druckeGegner(p, s, hier.leer ? 'gegnerLeer' : 'gegnerRede', g.partei, hier.bezirk, (R.reden as readonly number[]).indexOf(rest));
 }

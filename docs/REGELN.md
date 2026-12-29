@@ -56,7 +56,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 15 | Streiks, ab Etappe 6 alle Proteste, Angst und Untergrund | 2 |
 | 16 | Rückhalt der Machtstützen, Loyalität von Generälen (4) und Ministern (6) | noch nicht gebaut |
 | 17 | Umsturz, später auch Putsch | 2 |
-| 18 | Presse, dann Wahlkampf oder das Ergebnis der Wahl | 2 |
+| 18 | Presse, dann Wahlkampf oder das Ergebnis der Wahl. In Westdeutschland kommt zuletzt die Ausgabe über die Gegenseite und liegt obenauf. Nur 3 Monate vor der Wahl wird sie zuerst gedruckt, dann liegt die Umfrage oben | 2 |
 | | **D. Staat für Staat** | |
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
@@ -234,11 +234,11 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Ein Betrieb bekommt Arbeiter nur aus dem eigenen Bezirk
 - Dieselbe Steuer lässt sich innerhalb von 3 Monaten nicht zweimal ändern
 - Reicht die Kohle nicht über den Winter, warnt das Spiel schon im Sommer
-- Ein Ereignis kommt nie später als vier Monate nach dem letzten, und nie ohne Anzeichen
+- Ein Ereignis kommt nie später als vier Monate nach dem letzten, zwei Monate vor der Wahl höchstens einen Monat später, und nie ohne Anzeichen
 - Mit leerer Kasse und allen teuren Gesetzen gewinnt niemand eine Wahl
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Alt oder neu: In jeder Größe und jedem Bezirk ist das alte Stadtbild beliebter und das neue schneller. Das neue kostet immer mehr als die Notwohnungen, die es erspart. Mit beidem lässt sich die erste Wahl gewinnen
-- Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Jede Station steht einen Monat vorher fest, und wer davor oder danach hinfährt, macht die Rede wirkungslos. Europa und das Spiel ohne Wahlen haben nie eine
+- Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Jede Station steht einen Monat vorher fest, und wer davor oder danach hinfährt, macht die Rede wirkungslos. Europa und das Spiel ohne Wahlen haben nie eine. In der Zeitung steht sie höchstens einmal im Monat, und in jeder Ausgabe bekommt auch die Regierung etwas ab
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 - Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
 - Spuren, Fundstücke, Umzüge und Easter Eggs teilen sich kein Feld und sperren keinen Bauplatz. Danach zu suchen ändert den Spielstand nicht
@@ -285,7 +285,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel, Umzüge, Spuren, Fundstücke | ja | nein |
 | Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
-| Gegenkandidatur mit Vorwürfen und Reden, drei Figuren | ja, Karte, Zeitung und Oberfläche folgen | nein |
+| Gegenkandidatur mit Vorwürfen, Reden und Zeitung, drei Figuren | ja, Karte und Oberfläche folgen | nein |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
 | Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
 | Staatsziele | 6 | 8, mit Ansehen als Lohn |
@@ -295,7 +295,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 694 Tests in 32 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
+`npm run pruefen` läuft ohne Fehler: 701 Tests in 32 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
@@ -687,6 +687,9 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - **Eine Rede kostet** im Bezirk 8 Punkte bei den eigenen Leuten und 4 bei den anderen, unter „Aufsicht des Staates“ die Hälfte, und drückt niemanden unter 35. Sie verklingt wie jeder Ärger
 - **Fahr hin.** Warst du im Monat vor der Rede da, redet die Figur vor leeren Bänken. Fährst du im Monat der Rede hin, ist sie vergessen. Der Besuch selbst wirkt wie immer
 - Reden und Vorwürfe zusammen kosten höchstens 6 Punkte im ganzen Land. Sonst fällt die neue Rede entsprechend kleiner aus
+- **In der Zeitung** steht 15 Monate vor der Wahl das Gerücht, dass Kandidaten gesucht werden, dann der Antritt und in jedem Redemonat die Rede oder der leere Platz. Das sind höchstens sechs Ausgaben und nie zwei im Monat. Die Rede selbst ist die Schlagzeile, auch auf dem Titelblatt. Ein Besuch danach wird nicht noch einmal gedruckt
+- **Gemeldet** werden der Antritt, jeder erledigte Vorwurf mit den Punkten, die zurückkommen, und was dein Besuch für die Rede heißt. Die nächste Rede steht in der Zeitleiste
+- **Ruhe auf dem Tisch:** Im Monat des Antritts und 2 Monate vor der Wahl kommt kein neuer Leserbrief, und 2 Monate vor der Wahl wird keine gewöhnliche Akte fällig. Alles wartet einen Monat. Ernste Ereignisse kommen immer
 
 ### Wahltag
 
@@ -714,7 +717,7 @@ Ereignisse fallen nicht vom Himmel. Jedes hat Ursachen im Land und reift, solang
 4. Dann liegt die Depesche auf dem Tisch, mit drei Antworten und ihren Folgen. Du hast 3 Monate Zeit. Ohne Antwort gilt die erste
 5. Danach ruht dasselbe Ereignis 15 Monate. Alle anderen fallen auf 35 % ihrer Reife zurück, damit nicht Schlag auf Schlag folgt
 
-Das erste Ereignis ist das Wiederaufbauprogramm, frühestens in Monat 3. Es hat mit 34 den höchsten Grundwert. In 40 Probepartien kam es immer in Monat 4 oder 5. Monat 0 ist der Januar 1950. **Danach liegen 2 bis 4 Monate zwischen zwei Ereignissen.** Ist nach 4 Monaten noch nichts reif, kommt das, was am weitesten ist.
+Das erste Ereignis ist das Wiederaufbauprogramm, frühestens in Monat 3. Es hat mit 34 den höchsten Grundwert. In 40 Probepartien kam es immer in Monat 4 oder 5. Monat 0 ist der Januar 1950. **Danach liegen 2 bis 4 Monate zwischen zwei Ereignissen.** Ist nach 4 Monaten noch nichts reif, kommt das, was am weitesten ist. Nur 2 Monate vor der Wahl wartet es noch einen Monat (Abschnitt 18, Gegenkandidatur).
 
 **Beispiel:** „Ein Winter ohne Kohle“ hat den Grundwert 2. Leere Kohlenkeller zählen bis zu 26, ein strenger Winter 14, zu wenig Strom 6. Fehlt die Kohle ganz und wird der Winter streng, wächst die Reife um 42 im Monat und ist nach gut drei Monaten voll. Wer rechtzeitig Kohle einlagert, bekommt es nie zu sehen.
 
@@ -763,6 +766,7 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 - Jede größere Entscheidung wird zur Schlagzeile. Schichtblatt (Arbeiter), Feld und Stall (Bauern) und Handelsbote (Unternehmer) bewerten sie verschieden, dazu kommt der Landesrundfunk
 - Spätestens alle 3 Monate steht in der Zeitung, was die Leute am meisten bewegt. Dasselbe Thema ruht dann 3 Lageberichte lang
 - Unter Aufsicht des Staates verschwinden kritische Stimmen. Dafür taucht ein heimliches Flugblatt auf
+- Über die Gegenkandidatur schreiben alle Blätter in eigenen Sätzen. Wird nicht gescherzt, gilt für alle drei Figuren dieselbe nüchterne Reihe
 - 48 Ausgaben bleiben zum Nachlesen. Die Chronik behält höchstens 72 Einträge, Unwichtiges fällt zuerst weg
 - Das Büro vergleicht Januar 1950 mit heute in Zahlen
 - Ein Klick auf ein Wohnhaus oder einen Betrieb zeigt einen Bürger mit Namen und Meinung. Er ergibt sich aus Startwert und Haus und bleibt immer derselbe. Seine Meinung nennt wahre Gründe

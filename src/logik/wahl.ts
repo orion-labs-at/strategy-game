@@ -56,8 +56,7 @@ export function besuche(p: Partie, s: Staat, nr: number): Ergebnis {
   s.politik.besuchAb = m + (s.politik.wahl - m <= WAHL.wahlkampf ? BESUCH.ruheWahlkampf : BESUCH.ruhe);
   b.besuchAb = m + BESUCH.ruheBezirk;
   stoss(s, 'Dein Besuch', besuchswirkung(s), [nr]);
-  hinterher(p, s, nr);
-  melde(p, s.nr, `Du warst ${imBezirk(b.name)} und hast zugehört. Die Stimmung dort steigt.`, 'gut');
+  melde(p, s.nr, hinterher(p, s, nr) ?? `Du warst ${imBezirk(b.name)} und hast zugehört. Die Stimmung dort steigt.`, 'gut');
   drucke(p, s, 'besuch', nr);
   return { ok: true };
 }

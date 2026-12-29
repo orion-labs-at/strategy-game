@@ -1,5 +1,6 @@
 import type { Ereigniswerte } from '../werte/ereignisse';
-import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe } from '../werte/politik';
+import { GEGNERPRESSE, GEGNERTITEL, gegnerworte, REDE_NUECHTERN, REDEN } from '../werte/gegnertexte';
+import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe, type Oppositionspartei } from '../werte/politik';
 import {
   anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, PRESSE, type Anlass, type Blatt,
 } from '../werte/presse';
@@ -8,6 +9,7 @@ import { WAREN } from '../werte/waren';
 import { NUR_BERICHT, WENDEPUNKTE } from '../werte/chronik';
 import { notiere } from './chronik';
 import { monat } from './kennzahlen';
+import { darfScherzen } from './scherz';
 import type { Ursache, Ursachen } from './stimmung';
 import type { Ausgabe, Chronikeintrag, Partie, Staat } from './typen';
 import { druckt, waehleAnzeige } from './verzierung';
@@ -71,6 +73,13 @@ export function druckeEntscheidung(p: Partie, s: Staat, schlagzeile: string, wir
   const vorlagen: Vorlagen = { rundfunk: ENTSCHEIDUNG_RUNDFUNK, flugblatt: ENTSCHEIDUNG_FLUGBLATT }, texte = ernst ? ENTSCHEIDUNG_ERNST : ENTSCHEIDUNG_ALLGEMEIN;
   for (const b of ['schicht', 'feld', 'boerse'] as const) vorlagen[b] = eigene ? [eigene[b]] : texte[b][urteil(b, wirkung, 2)];
   setze(p, s, { art: 'entscheidung', anlass: schlagzeile, schlecht: GRUPPENLISTE.reduce((n, g) => n + (wirkung[g] ?? 0), 0) < -4, bezirk }, vorlagen, {}, zaehle(p, s, 'entscheidung'));
+}
+
+/** Neues von der Gegenseite. Darf gescherzt werden, hat sie eigene Sätze, sonst gilt die nüchterne Reihe. `nr`: die wievielte Rede es ist */
+export function druckeGegner(p: Partie, s: Staat, art: keyof typeof GEGNERPRESSE, partei: Oppositionspartei | null, bezirk = -1, nr = -1): void {
+  const w = anlasswerte(art), witzig = darfScherzen(p, s), eigene: Partial<Record<Oppositionspartei | 'alle', Vorlagen>> = GEGNERPRESSE[art];
+  const { kurz: rede } = witzig && partei && REDEN[partei][nr] || REDE_NUECHTERN;
+  setze(p, s, { art, anlass: witzig && GEGNERTITEL[art] || w.titel, schlecht: !!w.schlecht, bezirk }, witzig ? partei && eigene[partei] || eigene.alle! : w.texte, { ...(partei && gegnerworte(partei)), rede }, zaehle(p, s, art));
 }
 
 /* ---------- Lagebericht ---------- */

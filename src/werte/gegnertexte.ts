@@ -2,6 +2,7 @@ import type { Figur } from './figuren';
 import type { Gesetz, Gruppe, Oppositionspartei } from './politik';
 import type { Anlass, Meldungswerte } from './presse';
 import type { Bezirksname } from './szenarien';
+import { gross } from './themen';
 
 /* Alles, was die Gegenkandidaten sagen und was über sie gedruckt wird. Regeln dazu stehen in `gegner`, die nüchternen Schlagzeilen in `presse`. */
 
@@ -37,6 +38,8 @@ export const GEGNERFIGUREN = {
   },
 } as const satisfies Record<Oppositionspartei, Gegnerfigur>;
 export const gegnerfigur = (p: Oppositionspartei): Gegnerfigur => GEGNERFIGUREN[p];
+/** Alle Wörter, die ein Satz über sie oder ihn braucht, {Er} und {Seine} für den Satzanfang */
+export const gegnerworte = (p: Oppositionspartei) => { const { ganz, kurz, von, er, ihn, ihm, sein, seine } = GEGNERFIGUREN[p]; return { ganz, kurz, von, er, ihn, ihm, sein, seine, Er: gross(er), Seine: gross(seine) }; };
 
 /** `stichwort` steht in jeder Rechnung hinter dem Namen. `loesung` sagt auf dem Zettel, was hilft. `nuechtern` gilt für alle drei, wenn nicht gescherzt wird. */
 export const VORWURFTEXTE = {
@@ -181,7 +184,7 @@ export const UEBERNOMMENTEXTE = {
   nuechtern: 'Das war mein Vorschlag. Gut, dass er jetzt gilt.',
 } as const;
 
-/** Schlagzeilen, solange gescherzt werden darf. Fehlt eine Partei, gilt `alle`. Titel und nüchterne Reihe stehen in ANLAESSE. In jeder Ausgabe trifft mindestens ein Blatt die Regierung, meist der Landesrundfunk mit zu viel Lob. */
+/** Schlagzeilen, solange gescherzt werden darf. Fehlt eine Partei, gilt `alle`. Die nüchterne Reihe steht in ANLAESSE. In jeder Ausgabe trifft mindestens ein Blatt die Regierung, meist der Landesrundfunk mit zu viel Lob. */
 export const GEGNERPRESSE = {
   gegnerGeruecht: { alle: { rundfunk: ['Die Regierung ist beliebt. Trotzdem soll es nächstes Jahr eine Wahl geben'], schicht: ['Bund der Arbeit setzt Ausschuss ein, der den Kandidaten sucht. Er sucht schon den Ausschuss'], feld: ['Beim Hofbund will keiner antreten. Drei haben den Anzug schon gebügelt'], boerse: ['Freie Wirtschaft sucht Spitzenkraft, Bezahlung nach Stimmen'], flugblatt: ['Bald dürft ihr wählen. Sagt es weiter, bevor es verboten wird.'] } },
   gegnerAntritt: {
@@ -200,15 +203,20 @@ export const GEGNERPRESSE = {
 } as const satisfies Partial<Record<Anlass, Partial<Record<Oppositionspartei | 'alle', Meldungswerte['texte']>>>>;
 
 /** Alles drumherum: Meldungen, Beraterin, der Reiter Wahlkampf, Karte und die Namen der Gründe */
+/** Titel dazu, wo der nüchterne aus ANLAESSE zu brav wäre */
+export const GEGNERTITEL: Partial<Record<Anlass, string>> = { gegnerLeer: '{kurz} spricht {im} vor vier Leuten und einem Hund', gegnerUebernommen: 'Regierung entdeckt eine Idee, die es schon gab' };
+
 export const GEGNERRAHMEN = {
   /* Meldungen */
   meldungAntritt: '{ganz} {von} will dein Büro. {Er} hat schon gefragt, wo der Stift liegt.',
   meldungAntrittNuechtern: '{ganz} {von} tritt bei der nächsten Wahl gegen dich an.',
   meldungErledigt: 'Das zieht nicht mehr: {kurz} streicht „{stichwort}“ aus der Rede. +{punkte} Punkte.',
+  meldungErledigtOhne: 'Das zieht nicht mehr: {kurz} streicht „{stichwort}“ aus der Rede.',
   meldungErledigtFrueh: 'Erledigt, bevor es jemand hören konnte: {kurz} streicht „{stichwort}“ aus der Rede.',
   meldungDuell: 'Nächsten Monat lädt der Landesrundfunk zum Radioduell. Gegen dich: {ganz}.',
   meldungBesuch: 'Du warst {im}. Danach stand {kurz} dort vor leeren Bänken.',
   meldungBesuchVorher: 'Du warst {im}, einen Monat vor {ihm}. Der Kuchen ist gegessen.',
+  meldungBesuchVorherNuechtern: 'Du warst {im}, einen Monat vor {ihm}. Die Rede zieht dort nicht mehr.',
   /* Beraterin */
   ratTitel: '{ganz} will dein Büro',
   ratText: '{Er} redet über das, was im Land fehlt. Behebst du es bis {datum}, hat {er} nichts mehr zu sagen, und es kostet dich nichts.',

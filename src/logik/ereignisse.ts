@@ -9,6 +9,7 @@ import type { Mengen, Ware } from '../werte/waren';
 import { REGIONEN } from '../werte/welt';
 import { notiere } from './chronik';
 import { aendereBeziehung, weltstaaten } from './handel';
+import { gehoertGegner } from './gegner';
 import { gibAus } from './haushalt';
 import { eintraege, monat } from './kennzahlen';
 import { lagewerte, ortsbezirk } from './lagewerte';
@@ -198,10 +199,12 @@ export function ereignisMonat(p: Partie, s: Staat): void {
 /** Sucht das reifste Ereignis. Ist zu lange Ruhe, muss es nicht mehr ganz reif sein, wohl aber schon wachsen. */
 function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
   const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von;
-  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da); };
+  // Was im Monat des Radioduells fällig würde, wartet. Nur Ernstes kommt immer.
+  const frei = (art: Ereignisart, da: number): boolean => !!ereigniswerte(art).ernst || !gehoertGegner(s, da);
+  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da) && frei(art, da); };
   // Eine Vereinsakte lässt den anderen den Vortritt, auch dem Ernsten, das reif ist und jetzt kommen kann.
   const spass = platzFrei(p, s) && !EREIGNISLISTE.some(art => ereigniswerte(art).ernst && (s.reife[art] ?? 0) >= R.reif && bereit(art));
-  const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (spass ? faellig[0] : undefined);
+  const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb && frei(x.art, m + 1)), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (spass ? faellig[0] : undefined);
   if (folge) { s.nachspiel = s.nachspiel.filter(x => x !== folge); sageAn(p, s, folge.art, 1, folge.bezirk, []); return; }
   let best: Ereignisart | null = null, wert = -1e9;
   for (const art of EREIGNISLISTE) {
