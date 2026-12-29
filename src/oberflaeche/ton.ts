@@ -10,6 +10,8 @@ import type { Leitstand } from './leitstand';
 const BEDENKZEIT = 6000;
 /** Kirchenglocken nur an jedem dritten Morgen, sonst nerven sie. */
 const SONNTAG = 3;
+/** Kam eine Sache gerade als Eilmeldung oder Streik, klopft es so lange nicht noch einmal dafür. */
+const EBEN = 2000;
 
 /** Hört dem Spiel zu und sagt der Tonanlage, was zu hören ist. Ändert nie etwas an der Partie. */
 export class Ton {
@@ -18,10 +20,14 @@ export class Ton {
   private fragen = -1;
   private zeitung = false;
   private buero = false;
-  private flog = false;
+  private startete = false;
   private nachts = false;
   private morgen = 0;
+  /** Seit wann die Lage so ist. 0 heißt: noch keine, die nächste gilt sofort. */
   private stimmung: { stueck: ReturnType<typeof musikZu>; seit: number } = { stueck: 'aufbau', seit: 0 };
+  private alarm = -Infinity;
+  /** Neue Partie oder frisch angeschaltet: beim nächsten Mal gleich umsehen */
+  private frisch = true;
   private readonly umsehen = alle(500);
   private readonly hinweis = el('p', { class: 'tonhinweis', role: 'status', hidden: true });
   private verschwindet = 0;
@@ -44,6 +50,7 @@ export class Ton {
     if (!this.laut) return;
     if (!this.anlage) {
       try { this.anlage = new Anlage(new AudioContext({ latencyHint: 'balanced' })); } catch { return; }
+      this.frisch = true;
       this.stelle();
     }
     const c = this.anlage.ctx as AudioContext;
@@ -73,45 +80,53 @@ export class Ton {
   zuBefehl(b: Befehl, e: Ergebnis): void { const k = klangZumBefehl(b.art, e.ok); if (k) this.spiele(k); }
 
   /** Neue oder geladene Partie: Alte Meldungen klingen nicht noch einmal. */
-  vergiss(): void { this.letzte = this.fragen = -1; this.nachts = false; this.morgen = 0; this.stimmung.seit = 0; }
+  vergiss(): void { this.letzte = this.fragen = -1; this.nachts = false; this.morgen = 0; this.stimmung.seit = 0; this.frisch = true; }
 
   aktualisiere(): void {
     this.hoereMeldungen();
     this.hoereFenster();
-    if (!this.umsehen(this.stimmung.seit === 0)) return;
+    if (!this.umsehen(this.frisch)) return;
+    this.frisch = false;
     this.hoereFragen();
     if (!this.anlage) return;
     const { leitstand } = this, { lage, kamera, buehne } = leitstand, jetzt = performance.now(), start = leitstand.menue.offen && leitstand.menue.amStart;
     const stueck = start ? 'aufbau' : musikZu(lage.staat, leitstand.spiel.ampel(), buehne.nacht);
-    if (stueck !== this.stimmung.stueck || !this.stimmung.seit) { if (!this.stimmung.seit) this.anlage.wuensche(stueck); this.stimmung = { stueck, seit: jetzt }; }
+    // Auf dem Startbildschirm zählt die Lage noch nicht. Danach gilt sie sofort und nicht erst nach der Bedenkzeit.
+    if (start) { this.anlage.wuensche(stueck); this.stimmung.seit = 0; }
+    else if (stueck !== this.stimmung.stueck || !this.stimmung.seit) { if (!this.stimmung.seit) this.anlage.wuensche(stueck); this.stimmung = { stueck, seit: jetzt }; }
     else if (jetzt - this.stimmung.seit > BEDENKZEIT) this.anlage.wuensche(stueck);
     // Im Büro bleibt das Land draußen vor dem Fenster.
-    this.anlage.umgib(leitstand.verdeckt || leitstand.menue.offen ? { ...STILL, wind: 0.12 } : umgebungZu(lage, { x: kamera.x, y: kamera.y, entfernung: kamera.entfernung, weite: kamera.weite }, buehne.nacht));
+    this.anlage.umgib(leitstand.verdeckt || leitstand.menue.offen ? { ...STILL, wind: 0.12 } : umgebungZu(lage, { x: kamera.x, y: kamera.y, entfernung: kamera.entfernung, weite: kamera.weite }, buehne.nacht, buehne.demonstranten));
     this.laeute();
   }
 
   private hoereMeldungen(): void {
-    const { meldungen } = this.leitstand.lage, bis = meldungen.at(-1)?.nr ?? 0;
-    if (this.letzte < 0 || bis < this.letzte) { this.letzte = bis; return; }
+    const { lage: { meldungen }, ende } = this.leitstand, bis = meldungen.at(-1)?.nr ?? 0;
+    // Wahlabend und Abschied haben ihre eigenen Klänge. Die Meldung wüsste das Ergebnis vor der Auszählung.
+    if (this.letzte < 0 || bis < this.letzte || ende.offen) { this.letzte = bis; return; }
     if (bis === this.letzte) return;
     const was = wichtigstes(meldungen.filter(m => m.nr > this.letzte).map(klangZurMeldung));
     this.letzte = bis;
-    if (was) this.spiele(was);
+    if (!was) return;
+    if (was === 'eilmeldung' || was === 'streik') this.alarm = performance.now();
+    this.spiele(was);
   }
 
   private hoereFragen(): void {
-    if (this.leitstand.menue.offen) return;
-    const fragen = this.leitstand.offeneFragen().length;
-    if (this.fragen >= 0 && fragen > this.fragen) this.spiele('klopfen');
+    const { leitstand } = this;
+    // Während des Raketenstarts ist auch von der Akte nichts zu sehen. Sie klopft danach.
+    if (leitstand.menue.offen || leitstand.ende.offen || leitstand.schautZu) return;
+    const fragen = leitstand.offeneFragen().length;
+    if (this.fragen >= 0 && fragen > this.fragen && performance.now() - this.alarm > EBEN) this.spiele('klopfen');
     this.fragen = fragen;
   }
 
   private hoereFenster(): void {
-    const { leitstand } = this, zeitung = !!leitstand.wurzel.querySelector('.titelblatt:not([hidden])'), buero = leitstand.staat.offen || leitstand.markt.offen, fliegt = leitstand.schautZu;
+    const { leitstand } = this, zeitung = !!leitstand.wurzel.querySelector('.titelblatt:not([hidden])'), buero = leitstand.staat.offen || leitstand.markt.offen || leitstand.welt.offen, startet = leitstand.buehne.startBeginnt;
     if (zeitung && !this.zeitung) this.spiele('zeitung');
     if (buero !== this.buero) this.spiele('papier');
-    if (fliegt && !this.flog) this.spiele('rakete');
-    this.zeitung = zeitung; this.buero = buero; this.flog = fliegt;
+    if (startet && !this.startete) this.spiele('rakete');
+    this.zeitung = zeitung; this.buero = buero; this.startete = startet;
   }
 
   /** Nach einer ruhigen Nacht läuten morgens die Glocken, wenn das Land hinter dir steht und eine Stadt in der Nähe ist. */

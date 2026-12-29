@@ -71,6 +71,8 @@ export class Buehne {
   readonly tag = new Tageslauf();
   /** Wie dunkel es gerade ist, 0 bis 1 */
   nacht = 0;
+  /** So viele Leute stehen gerade vor dem Regierungssitz, höchstens 26 */
+  demonstranten = 0;
   private readonly ruhig = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   /** Weiche Lichtkreise am Boden um helle Häuser, nur nachts */
   private inseln: InstancedMesh | null = null;
@@ -172,7 +174,9 @@ export class Buehne {
     this.verkehr.zeichne(lage, a.spielsekunden, leben);
     this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1 });
     this.leben.beobachte(lage.gebaeude);
-    this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, this.demo(lage, karte), a.uhr, tag.nacht, leben);
+    const demo = this.demo(lage, karte);
+    this.demonstranten = demo.zahl;
+    this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, demo, a.uhr, tag.nacht, leben);
     this.schnaps.zeichne({
       schnaps: a.schnaps, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
       bauplaetze: a.bauTyp ? a.plaetze : [], eier: this.eier, frei: a.freieSicht !== false && !a.bauTyp && !stimmung, zuSehen: this.imBild,
@@ -193,6 +197,8 @@ export class Buehne {
 
   /** Die Mondrakete startet gerade vor den Augen des Spielers. */
   get startLaeuft(): boolean { return !!this.schnaps?.moment; }
+  /** Nur ihre ersten Augenblicke. Wer später dazukommt oder zurückkommt, hat die Zündung verpasst. */
+  get startBeginnt(): boolean { return !!this.schnaps?.beginnt; }
   /** Spielt den Start der Mondrakete von vorn */
   zeigeStart(): void { this.schnaps?.zeigeStart(); }
   /** Blick auf eine Schnapsidee oder null, wenn sie nicht auf der Karte steht */

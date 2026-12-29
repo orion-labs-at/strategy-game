@@ -167,6 +167,15 @@ describe('Was zu hören ist', () => {
     expect(Object.keys(nah).sort()).toEqual(Object.keys(STILL).sort());
     expect(JSON.stringify(l)).toBe(vorher);
   });
+
+  it('murmelt nur dort, wo wirklich Leute stehen, und je mehr, desto lauter', () => {
+    const l = neuesSpiel(7).lage(), sitz = l.gebaeude.find(g => g.typ === 'sitz')!, weg = (g: { x: number; y: number }) => Math.hypot(g.x - sitz.x, g.y - sitz.y);
+    const fern = l.gebaeude.filter(g => g.typ === 'stadtkern').sort((a, b) => weg(b) - weg(a))[0], menge = (g: { x: number; y: number }, leute: number) => umgebungZu(l, { x: g.x, y: g.y, entfernung: 14, weite: 0.1 }, 0, leute).menge;
+    expect([menge(sitz, 0), menge(fern, 26)]).toEqual([0, 0]);
+    expect(menge(sitz, 6)).toBeGreaterThan(0.05);
+    expect(menge(sitz, 26)).toBeGreaterThan(menge(sitz, 6) * 3);
+    expect(menge(sitz, 99)).toBeLessThanOrEqual(1);
+  });
 });
 
 describe('Einstellungen zum Ton', () => {

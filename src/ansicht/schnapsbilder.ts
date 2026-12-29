@@ -142,6 +142,8 @@ export class Schnapsbilder {
 
   /** Der Start läuft vor den Augen des Spielers oder steht unmittelbar bevor. */
   moment = false;
+  /** Von der Vorfreude bis kurz nach dem Beginn, die Zündung selbst kommt erst danach */
+  get beginnt(): boolean { return this.moment && (this.flug ?? 0) < 0.5; }
 
   /** Wohin die Kamera schauen soll. Der Flug braucht Himmel, deshalb liegt der Startplatz unten im Bild. */
   blick(was: Schauplatz): { x: number; y: number; entfernung: number } | null {

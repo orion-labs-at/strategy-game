@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tageslauf } from '../src/ansicht/licht';
 import { Anlage } from '../src/klang/anlage';
 import { fuelleLager, Instrumente } from '../src/klang/instrumente';
 import { Schreiber, STUECKE, takteImStueck, wuerfelAb, type Stueckname } from '../src/klang/partitur';
+import type { Leitstand } from '../src/oberflaeche/leitstand';
+import { Ton } from '../src/oberflaeche/ton';
 
 /* ---------- Ein Browser ohne Lautsprecher ---------- */
 
@@ -89,5 +92,99 @@ describe('Kapelle', () => {
   it('beginnt mit geschlossenen Reglern, damit bei Musik aus auch der erste Ton still bleibt', () => {
     const a = new Anlage(new Stummkontext() as unknown as AudioContext) as unknown as Record<'musikregler' | 'effektregler', { gain: { value: number } }>;
     expect([a.musikregler.gain.value, a.effektregler.gain.value]).toEqual([0, 0]);
+  });
+});
+
+/* ---------- Was das Spiel zu hören gibt ---------- */
+
+const M = (nr: number, text: string, art: 'info' | 'gut' | 'warnung' = 'info') => ({ nr, monat: 0, text, art, staat: 0, feld: -1 });
+/** Der Teil des Leitstands, dem der Ton zuhört */
+function buehne() {
+  const staat = { hunger: 0, kaelte: 0, unruhe: null as string | null, zustimmung: 55, wahlIn: 20, frei: false };
+  const l = {
+    lage: { staat, meldungen: [M(1, 'Es geht los.')], gebaeude: [], zeit: { monat: 5, pause: false }, ende: null as object | null },
+    einstellungen: { musik: 2, geraeusche: 2, stumm: false }, menue: { offen: false, amStart: false, erneuere() {} }, ende: { offen: false }, staat: { offen: false }, markt: { offen: false }, welt: { offen: false },
+    kamera: { x: 0, y: 0, entfernung: 20, weite: 0.1 }, buehne: { nacht: 0, startLaeuft: false, startBeginnt: false, demonstranten: 0 }, spiel: { ampel: () => [] }, wurzel: { querySelector: () => null },
+    verdeckt: false, laeuft: true, schautZu: false, fragen: 0, gefragt: 0, offeneFragen() { l.gefragt++; return Array.from({ length: l.fragen }); },
+    stelleEin(neu: object) { Object.assign(l.einstellungen, neu); ton.stelle(); },
+  };
+  const ton: Ton = new Ton(l as unknown as Leitstand), gehoert: string[] = [], gewuenscht: string[] = [];
+  const an = () => (ton as unknown as { starte(): void }).starte(), anlage = () => (ton as unknown as { anlage: Anlage | null }).anlage;
+  vi.spyOn(Anlage.prototype, 'spiele').mockImplementation(was => { gehoert.push(was); });
+  vi.spyOn(Anlage.prototype, 'plane').mockImplementation(() => {});
+  vi.spyOn(Anlage.prototype, 'wuensche').mockImplementation(s => { if (gewuenscht.at(-1) !== s) gewuenscht.push(String(s)); });
+  /** Lässt Zeit vergehen, so wie der Leitstand alle 120 ms die Anzeigen auffrischt */
+  const warte = (ms: number) => { for (let t = 0; t < ms; t += 120) { vi.advanceTimersByTime(120); ton.aktualisiere(); } return gehoert.splice(0); };
+  return { l, ton, an, anlage, warte, gewuenscht };
+}
+
+describe('Ton zum Spiel', () => {
+  it('sieht ohne Tonanlage nicht öfter nach offenen Fragen als mit', () => {
+    const { l, warte, an } = buehne();
+    warte(6000);
+    const ohne = l.gefragt;
+    an(); l.gefragt = 0; warte(6000);
+    expect([ohne <= 13, l.gefragt <= 13], `${ohne} ohne, ${l.gefragt} mit`).toEqual([true, true]);
+  });
+
+  it('verrät das Wahlergebnis nicht, das macht der Wahlabend selbst', () => {
+    const { l, warte, an } = buehne();
+    an(); warte(600);
+    l.ende.offen = true; l.lage.meldungen.push(M(2, 'Wahl gewonnen mit 53,1 %.', 'gut'), M(3, 'Leserbrief aus Hamburg.'));
+    expect(warte(3000)).toEqual([]);
+    l.ende.offen = false;
+    expect(warte(3000), 'auch danach nicht').toEqual([]);
+    // Im Testlauf mit acht Staaten gibt es keinen Wahlabend, dort klingt die Meldung.
+    l.lage.meldungen.push(M(4, 'Wahl gewonnen mit 51,0 %.', 'gut'));
+    expect(warte(600)).toEqual(['sieg']);
+  });
+
+  it('spielt Sieg und Niederlage erst, wenn das Ergebnis dasteht, und die Niederlage auch nach einem Sturz', () => {
+    const ende = readFileSync('src/oberflaeche/ende.ts', 'utf8'), [abend, schluss] = [ende.slice(ende.indexOf('private zeigeWahl'), ende.indexOf('private ergebnis')), ende.slice(ende.indexOf('private zeigeEnde'))];
+    expect(abend.indexOf("spiele(w.gewonnen ? 'sieg' : 'niederlage')")).toBeGreaterThan(abend.indexOf('if (fertig.size < folge.length) return;'));
+    expect(schluss).toContain("spiele('niederlage')");
+  });
+
+  it('klopft nicht, wenn dieselbe Sache gerade als Eilmeldung kam', () => {
+    const { l, warte, an } = buehne();
+    an(); warte(600);
+    l.lage.meldungen.push(M(2, 'Der Winter kommt früh. Deine Entscheidung ist gefragt.', 'warnung')); l.fragen = 1;
+    expect(warte(3000)).toEqual(['eilmeldung']);
+    l.fragen = 2;
+    expect(warte(3000), 'ohne Meldung').toEqual(['klopfen']);
+  });
+
+  it('richtet sich nach dem Laden sofort nach der wirklichen Lage', () => {
+    const { l, ton, warte, an, gewuenscht } = buehne();
+    l.menue.offen = l.menue.amStart = true;
+    an(); warte(3000);
+    expect(gewuenscht).toEqual(['aufbau']);
+    ton.vergiss(); l.lage.staat.unruhe = 'streik'; ton.aktualisiere();
+    l.menue.offen = l.menue.amStart = false; warte(1000);
+    expect(gewuenscht).toEqual(['aufbau', 'krise']);
+    l.lage.staat.unruhe = null; warte(3000);
+    expect(gewuenscht, 'später gilt die Bedenkzeit').toEqual(['aufbau', 'krise']);
+    warte(6000);
+    expect(gewuenscht).toEqual(['aufbau', 'krise', 'aufbau']);
+  });
+
+  it('lässt die Rakete einmal je Start donnern und klopft erst nach der Landung', () => {
+    const { l, warte, an } = buehne();
+    an(); warte(600);
+    l.buehne.startLaeuft = l.buehne.startBeginnt = l.schautZu = true;
+    expect(warte(600)).toEqual(['rakete']);
+    // Büro auf: Das Bild darunter steht still, der Flug geht danach weiter.
+    l.buehne.startBeginnt = false; l.staat.offen = l.verdeckt = true; l.schautZu = false; warte(600);
+    l.staat.offen = l.verdeckt = false; l.schautZu = true; l.fragen = 1;
+    expect(warte(3000)).toEqual(['papier']);
+    l.buehne.startLaeuft = l.schautZu = false;
+    expect(warte(600)).toEqual(['klopfen']);
+  });
+
+  it('raschelt auch beim Weltfenster', () => {
+    const { l, warte, an } = buehne();
+    an(); warte(600);
+    l.welt.offen = true; expect(warte(600)).toEqual(['papier']);
+    l.welt.offen = false; expect(warte(600)).toEqual(['papier']);
   });
 });

@@ -22,25 +22,27 @@ export interface Umgebung { wind: number; voegel: number; grillen: number; stadt
 export const STILL: Umgebung = { wind: 0, voegel: 0, grillen: 0, stadt: 0, werke: 0, menge: 0, bau: 0 };
 
 const WERKSTAETTEN = new Set(['stahlwerk', 'fabrik', 'kraftwerk', 'flusskraftwerk', 'erzmine', 'zeche', 'oelfoerderung', 'steinbruch']);
-/** Nah dran hört man Häuser und Baustellen, von weitem nur Wind. */
-export function umgebungZu(l: Pick<Uebersicht, 'gebaeude' | 'zeit' | 'staat'>, blick: { x: number; y: number; entfernung: number; weite: number }, nacht: number): Umgebung {
+/** So viele Demonstranten passen vor den Regierungssitz. Dann ist das Stimmengewirr am lautesten. */
+const PLATZ_VOLL = 26;
+/** Nah dran hört man Häuser und Baustellen, von weitem nur Wind. `leute` sind die Demonstranten, die gerade zu sehen sind. */
+export function umgebungZu(l: Pick<Uebersicht, 'gebaeude' | 'zeit'>, blick: { x: number; y: number; entfernung: number; weite: number }, nacht: number, leute = 0): Umgebung {
   const reichweite = 4 + blick.entfernung * 0.28, nah = Math.max(0, 1 - blick.weite * 1.25), winter = [11, 0, 1].includes(l.zeit.monat % 12);
   let haeuser = 0, werke = 0, bau = 0, sitz = 0;
   for (const g of l.gebaeude) {
     const k = 1 - Math.hypot(g.x - blick.x, g.y - blick.y) / reichweite;
     if (k <= 0 || g.typ === 'ruine') continue;
     if (g.bau) { if (g.bau.fortschritt > 0) bau += k; continue; }
-    if (g.typ === 'sitz' || g.typ === 'stadtkern') sitz = Math.max(sitz, k);
+    if (g.typ === 'sitz') sitz = Math.max(sitz, k);
     if (WERKSTAETTEN.has(g.typ)) { if (!g.wartegrund) werke += k; } else haeuser += k;
   }
-  const voll = (n: number, ab: number) => 1 - Math.exp(-n / ab), leute = l.staat.unruhe === 'umsturz' ? 1 : l.staat.unruhe === 'streik' ? 0.7 : 0, still = 1 - voll(haeuser + werke * 2, 9);
+  const voll = (n: number, ab: number) => 1 - Math.exp(-n / ab), still = 1 - voll(haeuser + werke * 2, 9);
   return {
     wind: 0.25 + blick.weite * 0.6 + (winter ? 0.15 : 0),
     voegel: winter ? 0 : nah * (1 - nacht) * (0.35 + still * 0.65),
     grillen: winter ? 0 : nah * nacht * (0.3 + still * 0.7),
     stadt: nah * voll(haeuser, 6) * (1 - nacht * 0.65),
     werke: nah * voll(werke, 2.2),
-    menge: nah * leute * sitz,
+    menge: nah * sitz * Math.min(1, leute / PLATZ_VOLL),
     bau: l.zeit.pause ? 0 : nah * voll(bau, 1.6),
   };
 }
