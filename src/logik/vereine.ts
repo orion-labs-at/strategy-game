@@ -109,10 +109,10 @@ export function vereinMonat(p: Partie, s: Staat): void {
 
 /** Schreibt noch einer der beiden, oder wartet sein Brief auf eine Antwort? */
 const nochPost = (p: Partie, s: Staat, aktiv: readonly Vereinslauf[]): boolean => aktiv.some(v => v.brief === undefined) || !!s.brief && !!briefwerte(s.brief.art).verein && monat(p) < s.brief.bis;
-/** Eine Vereinsakte drängelt nicht: nicht vor eine Nachgeschichte, die bald kommt, nicht neben eine laufende Schnapsidee und nicht vor etwas Ernstes, das schon reif ist. */
-function platzFrei(p: Partie, s: Staat): boolean {
+/** Eine Vereinsakte drängelt nicht: nicht vor eine Nachgeschichte, die bald kommt, nicht neben eine laufende Schnapsidee und nicht, solange niemandem zum Lachen ist. Gefragt wird beim Einreihen und noch einmal vor der Ankündigung. */
+export function platzFrei(p: Partie, s: Staat): boolean {
   const idee = s.schnaps?.at(-1);
-  return !s.nachspiel.some(x => x.ab <= monat(p) + EREIGNISREGEL.land.bis) && !(idee && idee.ende === undefined) && darfScherzen(p, s) && !EREIGNISLISTE.some(e => ereigniswerte(e).ernst && (s.reife[e] ?? 0) >= EREIGNISREGEL.reif);
+  return !s.nachspiel.some(x => !vonVereinen(x) && x.ab <= monat(p) + EREIGNISREGEL.land.bis) && !(idee && idee.ende === undefined) && darfScherzen(p, s);
 }
 
 /** Der Brief, der auf dem nächsten freien Platz kommt, statt eines gewöhnlichen. Jeder Verein schreibt einmal. */

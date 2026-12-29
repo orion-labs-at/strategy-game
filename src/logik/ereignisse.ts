@@ -20,7 +20,7 @@ import { darfScherzen } from './scherz';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
 import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall } from './typen';
-import { grosserTag, merkeAntwort } from './vereine';
+import { grosserTag, merkeAntwort, platzFrei } from './vereine';
 import { waehleAus, wuerfel } from './zufall';
 
 /* ---------- Reifen ---------- */
@@ -194,8 +194,8 @@ export function ereignisMonat(p: Partie, s: Staat): void {
 function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
   const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von;
   const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da); };
-  // Eine Vereinsakte lässt den anderen den Vortritt. Sie wartet auch, solange niemandem zum Lachen ist oder etwas Ernstes reif ist, das jetzt kommen kann.
-  const spass = darfScherzen(p, s) && !EREIGNISLISTE.some(art => ereigniswerte(art).ernst && (s.reife[art] ?? 0) >= R.reif && bereit(art));
+  // Eine Vereinsakte lässt den anderen den Vortritt, auch dem Ernsten, das reif ist und jetzt kommen kann.
+  const spass = platzFrei(p, s) && !EREIGNISLISTE.some(art => ereigniswerte(art).ernst && (s.reife[art] ?? 0) >= R.reif && bereit(art));
   const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (spass ? faellig[0] : undefined);
   if (folge) { s.nachspiel = s.nachspiel.filter(x => x !== folge); sageAn(p, s, folge.art, 1, folge.bezirk, []); return; }
   let best: Ereignisart | null = null, wert = -1e9;

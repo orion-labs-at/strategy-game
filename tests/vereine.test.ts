@@ -267,6 +267,13 @@ describe('Brief, Höhepunkt und Bündnis', () => {
   it('Eine laufende Schnapsidee geht vor', () => {
     paar(70, 70); s.schnaps = [{ was: 'mond', ab: 15 } as never]; stelle(18); vereinMonat(p, s); expect(s.nachspiel).toEqual([]);
   });
+
+  it('Auch was erst kommt, während die Akte schon wartet, geht vor: eine neue Schnapsidee oder eine Nachgeschichte', () => {
+    const wartet = (tu: () => void): string[] => { p = land(3); [s] = p.staaten; paar(70, 70); s.ereignisAb = 19; stelle(18); vereinMonat(p, s); expect(s.nachspiel.map(x => x.art)).toEqual(['spirale']); tu(); stelle(19); vereinMonat(p, s); ereignisMonat(p, s); return [s.naht?.art === 'spirale' ? 'angekündigt' : 'wartet', ...s.nachspiel.map(x => x.art)]; };
+    expect(wartet(() => {})).toEqual(['angekündigt']);
+    expect(wartet(() => { s.schnaps = [{ was: 'mond', seit: 18 } as never]; })).toEqual(['wartet', 'spirale']);
+    expect(wartet(() => { s.nachspiel.push({ art: 'schwarzmarkt', ab: 22, bezirk: 1 }); })).toEqual(['wartet', 'spirale', 'schwarzmarkt']);
+  });
 });
 
 describe('Vereinsregister', () => {
