@@ -73,13 +73,13 @@ export class Kopfleiste {
 
   private werte(): Record<Kernwert, [string, string]> {
     const { zeit, staat: s } = this.leitstand.lage, ohne = s.bezirke.reduce((n, b) => n + Math.max(0, b.kraefte - b.stellen), 0), frei = s.bezirke.reduce((n, b) => n + Math.max(0, b.stellen - b.kraefte), 0);
-    const versorgung = this.ampel.find(a => a.wert === 'versorgung')?.zustand ?? 'gut', { erzeugt, bedarf, zustand } = s.strom;
+    const versorgung = this.ampel.find(a => a.wert === 'versorgung')?.zustand ?? 'gut', { erzeugt, bedarf, deckung, zustand } = s.strom;
     return {
       geld: [zahl(s.geld), zeit.monat ? `${vorzeichen(s.vormonat.geld)} im Monat` : 'in der Kasse'],
       stimmung: [`${ganzeProzent(s.zustimmung)} %`, s.trend >= 0.5 ? '▲ steigt' : s.trend <= -0.5 ? '▼ sinkt' : 'bleibt gleich'],
       versorgung: [s.hunger > 0.02 ? 'Hunger' : s.kaelte > 0.02 ? 'Kälte' : { gut: 'gesichert', achtung: 'wird knapp', schlecht: 'fast leer' }[versorgung], `${zahl(s.vorrat.nahrung)} Nahrung`],
       arbeit: [`${zahl(s.arbeitskraefte - ohne)} / ${zahl(s.arbeitskraefte)}`, ohne ? `${ohne} ohne Arbeit` : frei ? `${frei} ${frei === 1 ? 'Stelle' : 'Stellen'} frei` : 'alle haben Arbeit'],
-      strom: [`${eins(erzeugt)} / ${eins(bedarf)}`, { gut: 'genug da', achtung: 'reicht gerade', schlecht: 'zu wenig' }[zustand]],
+      strom: [`${eins(erzeugt)} / ${eins(bedarf)}`, { gut: 'genug da', achtung: deckung < 0.995 ? 'reicht nicht ganz' : 'reicht gerade', schlecht: 'zu wenig' }[zustand]],
     };
   }
 
