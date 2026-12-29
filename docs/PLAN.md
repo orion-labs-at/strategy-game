@@ -266,7 +266,7 @@ Nach jeder Etappe gibt es etwas zum Ausprobieren.
 
 1. **Karte und Aufbau.** Fertig, wenn man Gebäude setzen kann und Träger sichtbar Waren liefern.
 2. **Volk, Wahlen und erste Gesetze.** Fertig, wenn acht Gesetze durch das Parlament müssen und spürbar wirken, Schlagzeilen darauf reagieren und schlechte Politik zur Abwahl führt.
-3. **Weltkarte, Strom und erste Bots.** Fertig, wenn acht Staaten auf der Weltkarte 20 Minuten ohne Eingriff wachsen, handeln und keiner stecken bleibt. Dazu ein einfacher Staatseditor: Name, Flagge, Stärken.
+3. **Weltkarte, Strom und erste Bots.** Fertig, wenn acht Staaten auf der Weltkarte 20 Minuten ohne Eingriff wachsen, handeln und keiner stecken bleibt. Dazu ein einfacher Staatseditor: Name, Flagge, Stärken. *Gebaut, Einzelheiten in `REGELN.md`, Abschnitt 10.*
 4. **Militär und Krieg mit vier Einheiten.** Fertig, wenn Nachschub und Gelände Schlachten entscheiden und Bots geplant angreifen, sich verteidigen und Frieden suchen.
 5. **Ganze Welt, alle Einheiten, Handelsrouten und Verhandlungstisch.** Fertig, wenn eine Trägergruppe eine Meerenge sperren kann, Staaten einen Angriff begründet verurteilen, alle 24 Staaten flüssig laufen, gesperrte Flüsse und Meerengen Preise bewegen, Bots sinnvolle Gegenangebote machen, Sanktionen wehtun und Friedensverträge verhandelt werden.
 6. **Staatsform, Presse und Geheimdienst.** Fertig, wenn ein Skandal alle Stufen durchlaufen und eine Regierung stürzen kann und sich eine Partie als Demokrat und als Diktator deutlich anders anfühlt.

@@ -58,12 +58,11 @@ describe('Handel', () => {
   });
 
   it('die Vorhersage zu einem Vertrag stimmt mit der Antwort überein', () => {
-    const s = monate(neuesSpiel(7), 14, folge), stand = s.speichern(), antworten = new Set<boolean>();
+    const s = monate(neuesSpiel(7), 14, folge), stand = s.speichern(), kopie = neuesSpiel(1), antworten = new Set<boolean>();
     for (const { nr, eigen } of s.welt().staaten) {
       if (eigen) continue;
       for (const ware of WARENLISTE) for (const richtung of ['kaufen', 'verkaufen'] as const) {
         const v = { mit: nr, richtung, ware, menge: 1, preis: s.handel().waren.find(w => w.ware === ware)!.preis }, vorhersage = s.pruefeVertrag(v);
-        const kopie = neuesSpiel(1);
         kopie.laden(stand);
         expect(kopie.befehl({ art: 'vertrag', ...v }).ok, `${richtung} ${ware} mit ${nr}`).toBe(vorhersage.ja);
         antworten.add(vorhersage.ja);

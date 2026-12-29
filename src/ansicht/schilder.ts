@@ -46,6 +46,18 @@ export class Schilder {
     this.steige(sekunden);
   }
 
+  /** Pfeil über dem empfohlenen Bauplatz. Er bleibt auch über dichtem Wald sichtbar. */
+  hierhin(x: number, y: number, uhr: number): void {
+    const p = this.kamera.aufSchirm(x, this.leben.hoehe(x, y) + 0.9, y), c = this.c;
+    if (!p.vorn) return;
+    c.save();
+    c.translate(p.x, p.y - 4 - 4 * Math.sin(uhr * 4));
+    c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = 'rgba(16, 25, 24, 0.9)'; c.fillStyle = '#e6b93a';
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(-15, -17); c.lineTo(-6, -17); c.lineTo(-6, -36); c.lineTo(6, -36); c.lineTo(6, -17); c.lineTo(15, -17); c.closePath();
+    c.stroke(); c.fill();
+    c.restore();
+  }
+
   private marke(x: number, y: number, r: number, farbe: string, f: () => void): void {
     const c = this.c;
     c.save();

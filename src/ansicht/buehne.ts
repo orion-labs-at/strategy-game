@@ -115,6 +115,7 @@ export class Buehne {
     this.beleuchte();
     this.maler.render(this.szene, this.kamera.auge);
     this.schilder.zeichne(lage, g => this.relief.hoehe(g.x, g.y), a.auswahl, a.sekunden);
+    if (a.empfohlen >= 0) this.schilder.hierhin(a.empfohlen % n, Math.floor(a.empfohlen / n), a.uhr);
   }
 
   /** Je tiefer die Zustimmung, desto mehr Leute stehen vor dem Regierungssitz. */

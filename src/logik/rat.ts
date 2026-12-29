@@ -117,7 +117,7 @@ function heimat(p: Partie, s: Staat, l: Lagebild, c: Charakter, moeglich: (t: Ge
       const mangel = jetzt < bedarf || reicht < 12;
       wert *= frei >= w.arbeiter ? 1 : mangel ? 0.5 : 0.06;
       if (frei >= w.arbeiter) wert += w.arbeiter * HAUSHALT.jeArbeiter * satz * 0.7;
-      if (ware === 'nahrung' && reicht < RAT.notMonate) { dringend = true; wert *= 4; grund = `Die Nahrung reicht nur noch ${Math.floor(reicht)} Monate.`; }
+      if (ware === 'nahrung' && reicht < RAT.notMonate) { dringend = true; wert *= 4; grund = reicht < 1 ? 'Die Nahrung geht noch in diesem Monat aus.' : reicht < 2 ? 'Die Nahrung reicht nur noch einen Monat.' : `Die Nahrung reicht nur noch ${Math.floor(reicht)} Monate.`; }
       else if (ware === 'oel' && s.brennstoff < 0.95) { dringend = true; wert *= 4; grund = 'Den Kraftwerken fehlt Öl, deshalb fällt der Strom aus.'; }
       else if (bauware && jetzt < bedarf && s.vorrat[ware] < bauware) { dringend = ware !== 'stahl' && s.vorrat[ware] < 14; wert *= 2.6; grund = `${WAREN[ware].name} fehlt auf den Baustellen.`; }
       else if (jetzt < 0) { wert *= 1.3; grund = `Das Land verbraucht ${zahl(-jetzt)} ${WAREN[ware].name} im Monat mehr, als es erzeugt.`; }
