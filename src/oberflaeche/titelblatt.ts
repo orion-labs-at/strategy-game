@@ -3,6 +3,9 @@ import { alle, el } from './dom';
 import type { Leitstand } from './leitstand';
 
 const DAUER = 11_000;
+const vonGegner = ({ art }: { art: string }): boolean => art.startsWith('gegner');
+/** Was als Nächstes an den Rand kommt: zuerst, was über die Gegenseite noch niemand gesehen hat, sonst die jüngste Ausgabe. Das Neueste steht in `zeitung` vorn. */
+export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt); return neu.find(a => vonGegner(a) && monat - a.monat <= 1) ?? neu[0]; };
 
 /** Neue Ausgabe: Ein kleines Titelblatt rutscht für ein paar Sekunden an den Rand. Das Spiel läuft weiter. */
 export class Titelblatt {
@@ -11,6 +14,8 @@ export class Titelblatt {
   private startwert = -1;
   private bis = 0;
   private haelt = false;
+  /** Es liegt eine Ausgabe über die Gegenseite da. Die nächste wartet, bis ihre Zeit um ist. */
+  private gegner = false;
   private readonly neu = alle(400);
 
   constructor(private readonly leitstand: Leitstand) {
@@ -25,18 +30,21 @@ export class Titelblatt {
   aktualisiere(): void {
     const { leitstand } = this, { lage } = leitstand, jetzt = performance.now();
     if (!this.kasten.hidden && !this.haelt && (jetzt > this.bis || leitstand.verdeckt)) this.lege();
-    // Erst die Ansichtskarte, dann die Zeitung. Beide liegen am selben Platz.
-    if (leitstand.post.liegt) { this.bis = Math.max(this.bis, jetzt + DAUER / 2); return; }
+    // Erst die Ansichtskarte oder die Akte, dann die Zeitung. Sie liegen am selben Platz oder darüber.
+    if (leitstand.post.liegt || leitstand.akte.offen) { this.bis = Math.max(this.bis, jetzt + DAUER / 2); return; }
     if (leitstand.menue.offen || leitstand.ende.offen || !this.neu(lage.startwert !== this.startwert)) return;
-    const { zeitung } = leitstand.spiel.politik(), [a] = zeitung, nr = a?.nr ?? 0;
+    const { zeitung } = leitstand.spiel.politik(), nr = zeitung[0]?.nr ?? 0;
     // Nach dem Laden oder in einer neuen Partie sind alte Ausgaben keine Neuigkeit.
     if (lage.startwert !== this.startwert || nr < this.gezeigt) { this.startwert = lage.startwert; this.gezeigt = nr; this.lege(); return; }
-    if (nr === this.gezeigt) return;
-    this.gezeigt = nr;
+    const a = naechsteAusgabe(zeitung, this.gezeigt, lage.zeit.monat);
+    // Im Büro liegt die Presse schon aus. Nur was über die Gegenseite darin steht, kommt danach noch an den Rand.
+    if (!a || !this.kasten.hidden && this.gegner || leitstand.verdeckt && vonGegner(a)) return;
+    this.gezeigt = a.nr;
     if (leitstand.verdeckt) return;
+    this.gegner = vonGegner(a);
     const [{ blatt, text }] = [...a.texte].sort((x, y) => Number(x.blatt === 'rundfunk') - Number(y.blatt === 'rundfunk'));
     // Bei einer Entscheidung und bei der Gegenseite ist der Anlass selbst die Nachricht. Was die Blätter davon halten, steht im Büro.
-    const zeile = a.art === 'entscheidung' || a.art.startsWith('gegner') ? a.anlass : text;
+    const zeile = a.art === 'entscheidung' || this.gegner ? a.anlass : text;
     this.kasten.replaceChildren(
       el('button', { class: `blattkopf ${blatt}`, title: 'Presse im Büro öffnen', onclick: () => { this.lege(); leitstand.schalteStaat(true, 'presse'); } },
         el('span', { class: 'kopf-zeile' }, el('b', {}, BLAETTER[blatt].name), el('time', {}, datum(a.monat))), el('strong', {}, zeile), el('span', { class: 'spalten-grau', 'aria-hidden': 'true' })),

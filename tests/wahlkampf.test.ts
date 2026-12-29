@@ -9,7 +9,9 @@ import { geltende, kuriosstand, umzug } from '../src/kuriosesicht';
 import { fuehreAus, hoehepunktVon, neuePartie, profilVon, schritteProMonat, vereinsort, type Partie } from '../src/logik';
 import type { Buero } from '../src/oberflaeche/buero/blatt';
 import { Wahlkampf } from '../src/oberflaeche/buero/wahlkampf';
+import { fasseZusammen } from '../src/oberflaeche/depeschen';
 import { gegnerbild } from '../src/oberflaeche/portraet';
+import { naechsteAusgabe } from '../src/oberflaeche/titelblatt';
 import { neuesSpiel, type Gegenkandidat, type Kundgebung, type Spiel } from '../src/schnittstelle';
 import { GEGNERRAHMEN } from '../src/werte/gegnertexte';
 import { VEREINSLISTE } from '../src/werte/vereine';
@@ -93,6 +95,19 @@ describe('Reiter Wahlkampf', () => {
     const da = zeige({ uebernommen: true, folge: 'Halb.' });
     expect(da.text).toMatch(/Halb\. +Übernommen$/);
     expect(da.alle(k => k.name === 'button')).toEqual([]);
+  });
+});
+
+describe('Zeitung und Meldungen am Rand', () => {
+  it('eine ungelesene Ausgabe über die Gegenseite kommt vor allem anderen, aber nicht Monate später', () => {
+    const alle = [{ nr: 9, monat: 20, art: 'entscheidung' }, { nr: 7, monat: 20, art: 'gegnerAntritt' }, { nr: 5, monat: 19, art: 'besuch' }], nr = (gezeigt: number, monat = 20): number | undefined => naechsteAusgabe(alle, gezeigt, monat)?.nr;
+    expect([nr(5), nr(7), nr(9), nr(5, 21), nr(5, 22)]).toEqual([7, 9, undefined, 7, 9]);
+  });
+
+  it('gleiche Meldungen mit Ort sind ein Streifen, alles andere bleibt einzeln', () => {
+    const m = (text: string, feld = -1): { text: string; feld: number } => ({ text, feld });
+    expect(fasseZusammen([m('Wohnhaus fertig.', 3), m('Beschlossen: Filterpflicht.'), m('Wohnhaus fertig.', 8), m('Du warst da.'), m('Du warst da.'), m('Wohnhaus fertig.', 5)]).map(x => [x.text, x.feld, x.mal]))
+      .toEqual([['Beschlossen: Filterpflicht.', -1, 1], ['Du warst da.', -1, 1], ['Du warst da.', -1, 1], ['Wohnhaus fertig.', 5, 3]]);
   });
 });
 
