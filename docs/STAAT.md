@@ -98,8 +98,8 @@ Dass nur Dringendes das Spiel anhält, gilt ab V1. Lagebericht, Kabinett und die
 | Aufmerksamkeit | Depesche, Warnzeichen, ein Vorrat reicht nur noch 3 Monate | Zeichen am Rand, die Frist läuft, das Spiel auch |
 | Dringend | Kriegserklärung, Ultimatum, Wahl, Putsch in Vorbereitung | Das Spiel hält an (abschaltbar) |
 
-- **Lagebericht:** jeden Monat 3 bis 5 Punkte, nach Wichtigkeit sortiert. Er liegt still auf dem Schreibtisch, der nächste ersetzt ihn
-- **Kabinettssitzung:** nur vor großen Fragen wie Krieg, Haushalt oder Notstand, höchstens alle 6 Monate. Zwei bis vier Minister vertreten verschiedene Meinungen mit Gründen. Wem du folgst, der merkt es sich, wem du nicht folgst, auch
+- **Lagebericht:** jeden Monat 3 bis 5 Punkte, nach Wichtigkeit sortiert. Er liegt still auf dem Schreibtisch, der nächste ersetzt ihn. Jeder dritte liegt auf dem Kabinettstisch und hebt die drei wichtigsten Punkte des Quartals hervor
+- **Kabinettssitzung:** vor großen Fragen und in Krisen, von selbst höchstens alle 6 Monate. Wie sie abläuft, steht in Abschnitt 5
 - **Ein Klick genügt:** Jede Meldung führt zur Stelle auf der Karte oder zum zuständigen Minister. Dort übernimmst du, änderst oder gibst zurück
 - Je Bereich stellst du ein, ab welcher Stufe du etwas sehen willst. Dringendes lässt sich nicht ausblenden, nur das Anhalten
 
@@ -169,6 +169,43 @@ Sechs Ämter: **Wirtschaft, Finanzen, Äußeres, Verteidigung, Inneres, Medien.*
 | Werte | zwei von sechs | zum Beispiel Ordnung, Freiheit, Sparsamkeit, Gleichheit, Tradition, Fortschritt |
 | Loyalität | 0 bis 100, Start 60 | siehe unten |
 
+### Ein Amt besetzen (Etappe 6a)
+
+So wird aus den Regeln ein Kabinett mit Gesichtern (`IDEEN-2026-12-29.md`, Kapitel 64, alle Zahlen sind Startwerte). Für jedes Amt stehen **drei Bewerber** bereit, mit Porträt, Lebenslauf und einer Bedingung. Meist wägst du ab:
+
+| Bewerber | Spricht für ihn | Spricht gegen ihn | Bedingung, zum Beispiel |
+|---|---|---|---|
+| der fähige Ehrgeizling | hohe Fähigkeit | will bald mehr | freie Hand in seinem Bereich |
+| der treue Durchschnitt | Loyalität beginnt höher (70 statt 60, Vorschlag) | macht mehr Fehler | keine Schelte vor der Presse |
+| der Vertreter eines Lagers | bringt Stimmen mit | verfolgt fremde Ziele mit | ein Gesetz oder mehr Geld für sein Lager |
+
+- **Woher sie kommen:** aus deiner Partie, also Generäle, frühere Gegenkandidaten und bekannte Köpfe aus Entscheidungen, darunter Bürgermeister, dazu ab Etappe 6b Familienmitglieder (`POLITIK.md`, Abschnitt 11). Reicht das nicht für drei, kommen neue erfundene Personen aus den Parteien dazu
+- **In der Koalition** stellt der Partner alle drei Bewerber für das Amt, das ihm zusteht (Vorschlag). Auch dann hast du die Wahl
+- **Eine Besonderheit bleibt verborgen:** Neben den fünf Eigenschaften hat jeder etwas, das du erst nach 6 Monaten im Amt erfährst, etwa Bestechlichkeit oder ein besonderes Talent. Sie steht fest, sobald der Bewerber auftaucht. Beim Ernennen steht dabei, dass du sie noch nicht kennst, und der Lebenslauf enthält einen Hinweis (Vorschlag)
+- **Einarbeitung:** Nach jedem Wechsel leistet der Bereich 2 Monate lang nur 90 %, egal wer kommt
+- Bots besetzen ihre Ämter nach denselben Regeln. Kleinstaaten rechnen mit Durchschnittswerten statt mit einzelnen Ministern (Vorschlag)
+
+### Der Kabinettstisch (Etappe 6a)
+
+Eine Ansicht im Präsidentenbüro mit allen sechs am Tisch. Porträt und Haltung zeigen ihre Stimmung, und ein Klick öffnet Bereich, Richtlinien, laufenden Auftrag und letzte Entscheidungen. In der Diktatur sitzen alle gerade, solange kein Geheimdienst etwas anderes meldet (siehe „Warnzeichen“).
+
+**Die Kabinettssitzung** dauert 1 bis 2 Minuten, und das Spiel hält so lange an.
+
+- Sie tagt von selbst vor großen Fragen wie Krieg, Haushalt oder Notstand und in Krisen, höchstens alle 6 Monate. Einberufen kannst du sie jederzeit, dann kostet sie einen der drei Termine im Monat (Vorschlag)
+- Zwei oder drei Minister vertreten gegensätzliche Lösungen, jede mit Gründen, Kosten und Folgen. Dabei steht auch, wen du damit enttäuschst. Die Entscheidung triffst du
+- Wem du folgst, dessen Loyalität steigt um 3. Einmal zu unterliegen kostet nichts. Erst ab der dritten Niederlage in Folge sinkt sie um 4 je Sitzung (Vorschlag)
+
+**Freunde und Rivalen** entstehen aus den Werten. Jeder Wert hat ein Gegenstück: Ordnung und Freiheit, Sparsamkeit und Gleichheit, Tradition und Fortschritt (Vorschlag).
+
+| Verhältnis | Entsteht durch | Vorteil | Nachteil |
+|---|---|---|---|
+| Freunde | mindestens ein gemeinsamer Wert, kein Gegensatz | beide Bereiche + 3 % | Sinkt einer unter 35 Loyalität, verliert der andere 5. Unzufriedene Freunde stellen eine gemeinsame Forderung |
+| Rivalen | mindestens ein Gegensatz, kein gemeinsamer Wert | Sie belauern sich: Du erfährst das erste Warnzeichen des anderen, auch in der Diktatur | beide Bereiche − 3 % |
+
+**Ansehen:** Erfolge machen auch einen Minister bekannt. Es ist derselbe Wert von 20 bis 100 wie bei einem Nachfolger (`POLITIK.md`, Abschnitt 9). Ab 60 fragt die Presse, ob er es nicht besser könnte als du. Dann baust du ihn als Nachfolger auf (ab 6b), versetzt ihn oder lebst mit einem Herausforderer. Zum Rivalen wird er nur, wenn auch seine Loyalität sinkt.
+
+**Erster Testfall:** drei Ämter (Wirtschaft, Finanzen, Inneres), je drei Bewerber und eine Kabinettssitzung über einen Streik.
+
 ### Loyalität
 
 Untreue ist nie Zufall. Sie hat Gründe, die du nachlesen kannst.
@@ -212,8 +249,19 @@ Ein guter Geheimdienst meldet jede Stufe früher und nennt den Grund. In der Dik
 | Aussprache | klärt, was ihn stört | braucht einen Termin und meist ein Zugeständnis |
 | Kaltstellen | verliert Akten, Personal und Mitsprache, sein Bereich steht fest auf „Selbst“ | Loyalität − 10, der Bereich arbeitet langsamer. Anders als ein bloßer Stufenwechsel sieht das jeder |
 | Überwachen | du siehst seine Pläne | fliegt es auf: Loyalität − 20, Skandal |
-| Entlassen | Gefahr im Amt ist vorbei | sein Lager grollt, in der Koalition droht der Bruch. Mit hohem Ehrgeiz wird er zum Gegner |
+| Versetzen | neues Amt, neuer Anfang. Ein größeres zählt als Beförderung | 2 Monate Einarbeitung in beiden Bereichen. Ein kleineres kränkt: Loyalität − 10 (Vorschlag) |
+| Entlassen | Gefahr im Amt ist vorbei | sein Lager grollt, in der Koalition droht der Bruch. Was aus ihm wird, steht unten |
 | Anklagen | nur mit Beweisen glaubwürdig | ohne Beweise ein Skandal, in der Diktatur Angst bei allen anderen |
+
+**Entlassene verschwinden nicht** (Etappe 6a, Zuordnung als Vorschlag). Was kommt, steht vor der Entlassung da:
+
+| Wer geht | Was er tut |
+|---|---|
+| Ehrgeiz ab 4 | geht in die Opposition und kann bei der nächsten Wahl gegen dich antreten |
+| Loyalität unter 35 | schreibt nach 12 Monaten seine Memoiren. Darin steht nur, was in deiner Partie wirklich geschehen ist, auch das Peinliche |
+| alle anderen | gehen in die Wirtschaft und melden sich später als Vertreter eines Konzerns |
+
+Trifft beides zu, zählt der Ehrgeiz. Deine eigenen Memoiren sind eine andere, noch offene Idee (`ERWEITERUNGEN.md`, Nr. 15).
 
 ### Orden
 
@@ -276,6 +324,15 @@ Eine Richtlinie sagt, was wichtiger ist oder was nie geschehen darf. Du wählst 
 | Geheimdienst | „keine Aktionen bei Verbündeten“ |
 
 Ob er sich daran hält, hängt von Loyalität und Charakter ab: Ab 50 Loyalität gilt sie. Darunter legt er sie in jedem fünften Fall zugunsten seines Lagers aus. Unter 35 bricht er sie, wenn es ihm nützt, und schönt den Bericht.
+
+### Aufträge mit Ziel (Etappe 6a)
+
+Ein Auftrag ist die Ebene „Ziel geben“ mit Zahl und Frist, etwa „10.000 Wohnungen in zwei Jahren“ (`IDEEN-2026-12-29.md`, Kapitel 64). Gezählt wird, was das Spiel ohnehin zählt, also zum Beispiel Wohnraum für so viele Menschen.
+
+- Vor dem Klick schätzt der Minister, was es kostet und ob die Zeit reicht. Danach ist der Fortschritt am Kabinettstisch zu sehen
+- Jeder hat höchstens einen Auftrag zugleich (Vorschlag)
+- **Geschafft:** Loyalität + 6 wie bei jedem Erfolg, den du ihm lässt, dazu Ansehen + 5 (Vorschlag). Nach drei guten Jahren steigt seine Fähigkeit um 1, höchstens auf 5. Ein gutes Jahr heißt: ein Auftrag geschafft oder im Plan, keiner verfehlt und keine Richtlinie gebrochen
+- **Verfehlt:** Ansehen − 5, und das gute Jahr zählt nicht. Hast du ihm das Geld gestrichen, trifft es dich und nicht ihn (Vorschlag)
 
 ### Wann er dich fragt
 
@@ -421,7 +478,7 @@ Er tritt ein, wenn du 3 Monate lang Zinsen oder Löhne nicht zahlen kannst. Das 
 |---|---|---|---|---|
 | Wandel der Zeit: Frauenrechte, Jugendkultur, Bürgerrechte | Vorangehen, abwarten oder bremsen | Jedes Jahrzehnt bringt neue Forderungen. Wer vorangeht, verärgert Gläubige, wer bremst, bekommt Proteste | Gesetze, acht Gruppen | 6 |
 | Gesundheit | Krankenhäuser und Impfungen aus dem Topf Soziales | Seuchen dauern halb so lang, 2 % mehr Arbeitskräfte je Ausbaustufe, die Menschen werden älter | Haushalt | 7 |
-| Bevölkerung und Rente | Rentenalter, Beiträge, Kindergeld | Der Babyboom bringt nach 15 Jahren Arbeitskräfte und nach 60 Jahren Rentner. Zahlen müssen immer die, die gerade arbeiten | Haushalt | 7 |
+| Bevölkerung und Rente | Rentenalter, Beiträge, Kindergeld | Der Babyboom bringt nach 15 Jahren Arbeitskräfte und nach 60 Jahren Rentner, also ab etwa 2010. Zahlen müssen immer die, die gerade arbeiten | Haushalt | 7 |
 | Einwanderung | Gastarbeiter anwerben, Auswanderung erlauben oder verbieten | Füllt freie Stellen nach 3 Monaten. Ohne Wohnraum und Schulen wachsen Spannungen | Arbeitswege, Ämter | 7 |
 | Kriminalität und Mafia | Bekämpfen, dulden oder heimlich nutzen | Wächst ab 30 % Schwarzmarkt, zieht Geld ab und besticht Polizei und Minister. Wer sie nutzt, ist erpressbar | Schwarzmarkt, Geheimdienst | 8 |
 | Bildung und Universitäten | Schulen für alle oder Spitze für wenige | Schulen wirken nach etwa 10 Jahren voll, Universitäten beschleunigen Forschung um 10 %. Gebildete Bürger verlangen mehr Mitsprache | Forschung | 9 |
@@ -449,14 +506,26 @@ Er tritt ein, wenn du 3 Monate lang Zinsen oder Löhne nicht zahlen kannst. Das 
 
 Netze baust du je Region aus, wie Straße und Bahn. Autobahnen, Bahnlinien und Pipelines ziehst du ab Etappe 7 auf Wunsch selbst über die Karte. Gebaut und bezahlt wird auch dann Region für Region (Vorschlag). Der Minister für Wirtschaft kann das übernehmen.
 
+### Grundsatzfragen ab 1990 (Etappe 13)
+
+Jede neue Epoche stellt eine Frage, die lange nachwirkt (`IDEEN-2026-12-29.md`, Kapitel 67, Einzelheiten sind Vorschläge). Beantwortet wird sie mit einem Gesetz oder einer Volksabstimmung (`POLITIK.md`, Abschnitt 2).
+
+| Ab | Frage | Der eine Weg | Der andere Weg |
+|---|---|---|---|
+| 1990 | Alte Industrie halten oder umschulen? | **Halten:** Zuschüsse jedes Jahr, die Stellen bleiben, solange du zahlst | **Umschulen:** fünf teure und unbeliebte Jahre, danach neue Arbeit und mehr Steuern |
+| 2010 | Offenes oder kontrolliertes Netz? | **Offen:** mehr Wachstum, aber auch fremde Falschmeldungen erreichen dein Volk | **Kontrolliert:** ruhiger, dafür sinkt die Säule Presse um einen Punkt, und Fachkräfte wandern ab |
+| 2030 | Automatisierung bremsen oder Grundeinkommen? | **Bremsen:** Stellen bleiben, deine Waren werden im Ausland zu teuer | **Grundeinkommen:** niemand fällt ins Leere, aber der Haushalt muss es jedes Jahr tragen |
+
+Wer nichts entscheidet, bekommt die Folgen trotzdem: Zechen schließen, das Netz bleibt offen, Maschinen ersetzen Stellen. Was sonst zu den Jahren nach 1990 gehört, steht in `WELT.md`, Abschnitt 17.
+
 ## 9. Reihenfolge beim Bauen
 
 - **V1:** Büro mit Schreibtisch, Reitern und Chronik, Entscheidungskarten, drei Steuern und das Buch, beides auch im Europa-Testlauf
 - **Gleich nach V1:** Blick aus dem Bürofenster, danach die Beraterin, die aus deinen Entscheidungen lernt
 - **Etappe 4:** Generäle auf den drei Stufen, Orden für Generäle, einfache Rationierung im Krieg
 - **Etappe 5b:** Kredite der Weltbank, Flughäfen
-- **Etappe 6a:** volles Präsidentenbüro mit Lagebericht, Meldestufen und Trophäenraum, Minister mit Loyalität, Orden für Minister, Delegieren mit Richtlinien und Grenzen, Lernen aus deinen Entscheidungen in allen Bereichen, Büro einrichten, Reisen im Land und Staatsbesuche
+- **Etappe 6a:** volles Präsidentenbüro mit Lagebericht, Meldestufen und Trophäenraum, Minister mit drei Bewerbern je Amt und Loyalität, Aufträge mit Ziel, Kabinettstisch mit Sitzung, Freunden und Rivalen, Orden für Minister, Delegieren mit Richtlinien und Grenzen, Lernen aus deinen Entscheidungen in allen Bereichen, Büro einrichten, Reisen im Land und Staatsbesuche
 - **Etappe 6b:** Präsidentengarde, Wandel der Zeit, Sammelalbum
 - **Etappe 7:** voller Haushalt mit vier Steuern, Kredite von Staaten, Konzernen und Bürgern, Geld drucken, Schwarzmarkt, Bankrott, Ämter, Provinzen mit Gouverneuren, Planwirtschaft und Marktwirtschaft. Danach einzeln die Bausteine aus Abschnitt 8
 - **Etappe 8:** Institutionen mit Ausbau, Umzug und Ausweichsitz, Geheimdienstchef, schwarze Kassen, Privatkonto (`POLITIK.md`, Abschnitt 11)
-- **Etappe 9 und später:** Universitäten, Zivilschutz und neue Hauptstadt (9), Währungsunion und Autonomie der Provinzen (10), Internet (13)
+- **Etappe 9 und später:** Universitäten, Zivilschutz und neue Hauptstadt (9), Währungsunion und Autonomie der Provinzen (10), Internet und Grundsatzfragen ab 1990 (13)
