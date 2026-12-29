@@ -731,7 +731,7 @@ Anzeigen, Radiozeilen, Wahlplakate, Tafeln, Bekanntmachungen, Sätze der Staatss
 - **Radio:** Meldet der Landesrundfunk in diesem Monat etwas Schlechtes, ein Gesetz oder eine Entscheidung, geht das vor. Sonst läuft die erste passende Zeile, jede einmal je Partie. Unter Zeilen ohne Anlass entscheidet der Startwert. Die Kurzwelle bringt höchstens alle 7 Monate einen Verein aus aller Welt. Ist keine Zeile übrig, kommt die Nachricht aus diesem oder dem letzten Monat, sonst Tanzmusik. Gemessen mit 16 Startwerten: etwa 12 Witze im Radio und 24 Anzeigen bis zur Wahl
 - **Wahlplakate:** in den 6 Monaten vor der Wahl, immer alle vier Parteien zugleich
 - **Bekanntmachungen:** ein Zettel je Halbjahr am Regierungssitz, die ersten zwei Jahre lang
-- **Titel am Wahlabend:** höchstens zwei, ohne Vorteil und nie vorher angekündigt. Gezählt werden geräumte Trümmer, selbst beantwortete und liegen gelassene Akten, gebrochene Versprechen, ein Sieg unter 51 % und die Aufsicht über die Presse
+- **Titel am Wahlabend:** höchstens zwei, ohne Vorteil und nie vorher angekündigt. Gezählt werden geräumte Trümmer, selbst beantwortete und liegen gelassene Akten, gebrochene Versprechen, ein Sieg unter 51 % und die Aufsicht über die Presse. Trifft nichts davon zu, verleiht der Verein einen Titel, dessen Akte in dieser Wahlperiode auf dem Tisch lag
 
 ## 20. Weltmarkt und Nothilfe
 

@@ -15,7 +15,7 @@ import { BEKANNTMACHUNGEN, SPRUECHE, TAFELN } from '../src/werte/fundstuecke';
 import { BRIEFLISTE } from '../src/werte/leserbriefe';
 import { PARTEILISTE, WAHL } from '../src/werte/politik';
 import { RADIO_NOT, RADIOLISTE, radiowerte, SENDUNGEN } from '../src/werte/radio';
-import { SCHERZ } from '../src/werte/scherz';
+import { SCHERZ, type Vereinsart } from '../src/werte/scherz';
 import { TITEL, TITELREGEL } from '../src/werte/titel';
 import { setzeStimmung } from './hilfen';
 
@@ -256,6 +256,21 @@ describe('Titel am Wahlabend', () => {
     w.anteil = 50.34; expect(satire(p).titel).toEqual([{ name: TITEL.erdrutsch.name, text: 'Gewonnen mit 50,3 Prozent. Du sprichst von einem klaren Auftrag.' }]);
     w.anteil = 49.9; w.gewonnen = false; expect(titel(p, s)).toEqual([]);
     w.anteil = 51; w.gewonnen = true; expect(titel(p, s)).toEqual([]);
+  });
+
+  it('verleiht sonst der Verein, der in dieser Wahlperiode seinen großen Tag hatte', () => {
+    const akten = EREIGNISLISTE.filter(e => ereigniswerte(e).verein), v = (art: Vereinsart, mehr: object) => ({ art, seit: 6, stand: 70, vormonat: 70, brief: 9, ...mehr });
+    s.zaehler.geraeumt = 3; waehlen(60);
+    expect(titel(p, s)).toEqual([]);
+    for (const art of akten) {
+      const { verein } = ereigniswerte(art), zuZweit = verein!.length > 1;
+      s.vereine = verein!.map(x => v(x, { ende: zuZweit ? 'buendnis' : 'gross', da: 20, bezirk: 1, wahl: 0 }));
+      expect(titel(p, s), art).toEqual([art]); expect(satire(p).titel[0].text.length).toBeLessThanOrEqual(85);
+    }
+    s.politik.gesetze.presse = 1; expect(titel(p, s)).toEqual(['chefredakteur']); s.politik.gesetze.presse = 0;
+    s.vereine = [v('kreisdenker', { ende: 'schlaeft' })]; expect(titel(p, s)).toEqual([]);
+    // Vier Jahre später zählt nur, was seit der letzten Wahl war.
+    s.vereine = [v('kreisdenker', { ende: 'gross', da: 20, bezirk: 1, wahl: 0 })]; stelle(WAHL.erste + WAHL.alle); s.politik.letzteWahl!.monat = WAHL.erste + WAHL.alle; expect(titel(p, s)).toEqual([]);
   });
 
   it('zählt, was du selbst entschieden und was du liegen gelassen hast', () => {

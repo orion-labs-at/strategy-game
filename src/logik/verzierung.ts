@@ -15,6 +15,7 @@ import { darfScherzen, hatVerein } from './scherz';
 import { streikt, wachstum } from './stimmung';
 import { stadtlagen } from './szenario';
 import type { Partie, Staat } from './typen';
+import { vereinsakteSeit } from './vereine';
 import { waehleAus, wuerfel } from './zufall';
 
 /* Reine Verzierung: Anzeigen, Radiozeilen, Zettel, Sätze und Titel. Nichts davon wirkt auf die Partie, sie merkt sich nur in `druck.zaehler`, in welchem Monat welche Zeile dran war. Deshalb nie `zufall` und nie `p.nummer`. */
@@ -105,9 +106,10 @@ export function spruch(p: Partie, s: Staat): string | null {
 export function titel(p: Partie, s: Staat): Titelart[] {
   const { letzteWahl: w, druck: { zaehler }, gesetze } = s.politik;
   if (!w || w.monat !== monat(p)) return [];
-  const verdient: Record<Titelart, boolean> = {
+  const verdient: Partial<Record<Titelart, boolean>> = {
     denkmalpfleger: s.zaehler.geraeumt === 0, unsichtbar: !zaehler.selbst && (zaehler.versaeumt ?? 0) >= TITELREGEL.versaeumt, ehrenwort: (zaehler.gebrochen ?? 0) >= TITELREGEL.gebrochen,
     erdrutsch: w.gewonnen && w.anteil < TITELREGEL.knapp, chefredakteur: gesetze.presse > 0,
   };
-  return TITELLISTE.filter(t => verdient[t]).slice(0, TITELREGEL.hoechstens);
+  const liste = TITELLISTE.filter(t => verdient[t]).slice(0, TITELREGEL.hoechstens), akte = vereinsakteSeit(s, w.monat - WAHL.alle);
+  return liste.length ? liste : TITELLISTE.filter(t => t === akte);
 }

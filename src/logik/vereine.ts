@@ -24,6 +24,11 @@ export const gegnerVon = (v: Vereinsart): Vereinsart => { const [a, b] = VEREINS
 /** Die Akte, die er allein auslöst, und die, zu der sich beide zusammentun */
 export const hoehepunktVon = (v: Vereinsart): Ereignisart => EREIGNISLISTE.find(e => { const w = ereigniswerte(e).verein; return w?.length === 1 && w[0] === v; })!;
 export const buendnisVon = (v: Vereinsart): Ereignisart => EREIGNISLISTE.find(e => { const w = ereigniswerte(e).verein; return w?.length === 2 && w.includes(v); })!;
+/** Die Vereinsakte, die seit diesem Monat beantwortet oder liegen gelassen wurde, null = keiner hatte seinen großen Tag */
+export function vereinsakteSeit(s: Staat, seit: number): Ereignisart | null {
+  const v = s.vereine?.find(x => x.wahl !== undefined && x.da! >= seit);
+  return v ? v.ende === 'buendnis' ? buendnisVon(v.art) : hoehepunktVon(v.art) : null;
+}
 export const briefVon = (v: Vereinsart): Briefart => BRIEFLISTE.find(b => briefwerte(b).verein === v)!;
 export const vereinsort = (p: Partie, v: Vereinsart): { feld: number; bezirk: number } => { const { feld } = STAEDTE.find(x => x.name === WORTFUEHRER[v].stadt)!; return { feld, bezirk: bezirkVon(p, feld) }; };
 export const groesse = (stand: number): (typeof GROESSEN)[number] => GROESSEN.find(x => stand < x.unter)!;
