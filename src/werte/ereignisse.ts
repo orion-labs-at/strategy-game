@@ -699,7 +699,7 @@ export const EREIGNISSE = {
     umfang: 'land', titel: 'Die große Wanderung nach Bonn', wo: 1, absender: spricht('kreisdenker'), verein: ['kreisdenker'],
     text: 'Die Kreisdenker sind in Essen nach Bonn aufgebrochen, mit Proviant für drei Wochen. Nach drei Wochen sind sie am Ziel und fallen sich in die Arme. Es ist Essen.',
     anzeichen: 'In Essen sind belegte Brote ausverkauft. Die Kreisdenker wollen zu Fuß nach Bonn.', reift: null,
-    presse: { schicht: 'Drei Wochen unterwegs und wieder in Essen. Die Nachtschicht kennt das Gefühl', feld: 'Unser Ochse am Göpel geht auch im Kreis. Er behauptet aber nicht, es sei Bonn', boerse: 'Essener Schuster melden das beste Quartal seit der Gründung' },
+    presse: { schicht: 'Drei Wochen unterwegs und wieder in Essen. Die Nachtschicht kennt das Gefühl', feld: 'Unser Ochse geht auch im Kreis. Er behauptet nur nicht, es sei Bonn', boerse: 'Essener Schuster melden das beste Quartal seit der Gründung' },
     wahlen: [
       { name: 'Feiern lassen', text: 'Sie jubeln über den Einzug in Bonn. Essen jubelt mit, es gibt Bier.', schlagzeile: 'Wanderung nach Bonn erreicht nach drei Wochen ihr Ziel: Essen', folgen: { stimmung: { arbeiter: 1, bauern: -2, unternehmer: -3 } } },
       { name: 'Einen Wegweiser aufstellen', text: 'Er zeigt nach Bonn. Sie haben ihn als Beweisstück mitgenommen.', schlagzeile: 'Wegweiser nach Bonn verschwunden. Kreisdenker sprechen von einem Beweis', folgen: { geld: -15, stimmung: { arbeiter: 1, bauern: 2, unternehmer: -1 } } },
@@ -721,7 +721,7 @@ export const EREIGNISSE = {
     umfang: 'land', titel: 'Alle sind Chef', wo: 5, absender: spricht('millionaere'), verein: ['millionaere'],
     text: 'Am Montag haben alle Mitglieder gekündigt und eine Firma gegründet. Ein ganzer Marktplatz voller Direktoren sucht jetzt einen Angestellten. Er heißt Piepenbrink und lässt sich bitten.',
     anzeichen: 'In München kündigt ein ganzer Saal auf einmal. Die Stimmung ist glänzend.', reift: null,
-    presse: { schicht: 'Alle sind Chef. Gegen wen streiken wir jetzt?', feld: 'Es gibt mehr Direktoren als Kühe. Die Kühe arbeiten weiter', boerse: 'Angestellter gesucht. Bezahlt wird jeder Preis, sobald einer Geld hat' },
+    presse: { schicht: 'Alle sind Chef. Gegen wen streiken wir jetzt?', feld: 'Es gibt mehr Direktoren als Kühe. Die Kühe arbeiten weiter', boerse: 'Angestellter gesucht. Geboten wird alles, sobald jemand etwas hat' },
     wahlen: [
       { name: 'Laufen lassen', text: 'Piepenbrink hat drei Dienstwagen angeboten bekommen. Fahren müsste er selbst.', schlagzeile: 'Neuer Mittelstand, noch ohne Mittel', folgen: { stimmung: { arbeiter: -1, unternehmer: 2 }, tempo: { mehr: -0.02, monate: 3 } } },
       { name: 'Einen Gründerpreis verleihen', text: 'Alle halten eine Dankesrede. Geklatscht hat Piepenbrink.', schlagzeile: 'Gründerpreis an alle verliehen, Beifall von Piepenbrink', folgen: { geld: -12, stimmung: { arbeiter: -1, unternehmer: 5 } } },
@@ -732,7 +732,7 @@ export const EREIGNISSE = {
     umfang: 'land', titel: 'Ein Krümel bleibt übrig', wo: 0, absender: spricht('gleicheteile'), verein: ['gleicheteile'],
     text: 'Das Komitee hat alles geteilt, was da war. Am Ende blieb ein Krümel übrig, und der lässt sich nicht teilen. Für ihn verlangt es eine Kommission mit eigenem Gebäude.',
     anzeichen: 'In Bremen wird ein Krümel bewacht. Von zwei Mann, in gleichen Schichten.', reift: null,
-    presse: { schicht: 'Vom Kuchen war nie die Rede. Wir fragen trotzdem, wer ihn hatte', feld: 'Bei uns heißt das Hühnerfutter, und die Sache ist in zwei Sekunden geklärt', boerse: 'Zwei Mann Wache für einen Krümel: So billig war Politik lange nicht' },
+    presse: { schicht: 'Vom Kuchen war nie die Rede. Wir fragen trotzdem, wer ihn hatte', feld: 'Bei uns heißt das Hühnerfutter und ist in zwei Sekunden geklärt', boerse: 'Zwei Mann Wache für einen Krümel: So billig war Politik lange nicht' },
     wahlen: [
       { name: 'Beraten lassen', text: 'Das Komitee teilt sich die Arbeit. Jeder macht gleich wenig.', schlagzeile: 'Krümel liegt weiter. Zwei Mann halten Wache', folgen: { stimmung: { arbeiter: -1, unternehmer: -2 } } },
       { name: 'Die Kommission einsetzen', text: 'Am Ende haben alle gleich viel. Nur die Kommission hatte Kuchen.', schlagzeile: 'Krümelkommission nimmt die Arbeit auf und bittet um Kaffee', folgen: { geld: -20, stimmung: { arbeiter: 3, unternehmer: -2 } } },
@@ -743,7 +743,7 @@ export const EREIGNISSE = {
     umfang: 'land', titel: 'Hollerstett geht in die Politik', wo: 4, absender: spricht('apothekerin'), verein: ['apothekerin'],
     text: 'Oberförster Hollerstett liegt in der Umfrage vor zwei Ministern. Es gibt ihn nicht, aber er hat noch nie ein Versprechen gebrochen. Nur das eine, an die Apothekerin. Seine Freunde bitten um Sendezeit.',
     anzeichen: 'Eine Umfrage sieht einen Oberförster vor zwei Ministern. Er kommt aus dem Radio.', reift: null,
-    presse: { schicht: 'Abstimmung in der Kantine: 186 für die Apothekerin, einer für Erbsensuppe', feld: 'Endlich ein Politiker, der den Wald vor lauter Bäumen sieht', boerse: 'Kein Gehalt, keine Spesen: Wirtschaft will mehr Posten mit Leuten besetzen, die es nicht gibt' },
+    presse: { schicht: 'Abstimmung in der Kantine: 186 für die Apothekerin, einer für Erbsensuppe', feld: 'Endlich ein Politiker, der den Wald vor lauter Bäumen sieht', boerse: 'Kein Gehalt, keine Spesen: Mehr Posten für Leute, die es nicht gibt' },
     wahlen: [
       { name: 'Ihn reden lassen', text: 'Seine Rede war kurz und verständlich. Die Parteien prüfen, ob das erlaubt ist.', schlagzeile: 'Oberförster redet vier Minuten und sagt etwas. Parteien beraten', folgen: { stimmung: { arbeiter: -1, bauern: -1 } } },
       { name: 'Ihm einen Posten anbieten', text: 'Er sagt zu, in Folge 230. Bis dahin leitet sein Dackel das Amt.', schlagzeile: 'Dackel übernimmt Amt. Erste Akten sind schon vergraben', folgen: { geld: -12, stimmung: { arbeiter: 2, bauern: 1, unternehmer: -3 } } },
@@ -754,7 +754,7 @@ export const EREIGNISSE = {
     umfang: 'land', titel: 'Schon erledigt', wo: 0, absender: spricht('freiesamt'), verein: ['freiesamt'],
     text: 'Das Freiwillige Amt hat den Staatshaushalt genehmigt, zwei Wochen vor dem Parlament. In der Umfrage liegt es vor der Regierung. Zur Wahl tritt es nicht an. Es hat zu tun.',
     anzeichen: 'In Hannover brennt nachts Licht in einer Behörde, die es nicht gibt.', reift: null,
-    presse: { schicht: 'Vierzig Leute arbeiten ohne Lohn und freuen sich. Hoffentlich liest das kein Chef', feld: 'Am Montag Regen beantragt, am Dienstag war er da. Uns ist das unheimlich', boerse: 'Unternehmer sucht Betrieb, der so läuft wie dieses Amt. Zuschriften bisher keine' },
+    presse: { schicht: 'Vierzig Leute arbeiten ohne Lohn und freuen sich. Hoffentlich liest das kein Chef', feld: 'Am Montag Regen beantragt, am Dienstag war er da. Unheimlich', boerse: 'Unternehmer sucht Betrieb, der so läuft wie dieses Amt. Vergeblich' },
     wahlen: [
       { name: 'Zur Kenntnis nehmen', text: 'Mehr hätte das Parlament auch nicht getan.', schlagzeile: 'Haushalt genehmigt. Das Parlament wird noch gefragt', folgen: { stimmung: { arbeiter: -1, bauern: -1 } } },
       { name: 'Unterschreiben', text: 'Der Haushalt geht auf. Das Finanzministerium sucht den Fehler.', schlagzeile: 'Haushalt geht auf. Ministerium sucht den Fehler', folgen: { stimmung: { arbeiter: 1, bauern: -1, unternehmer: -2 }, tempo: { mehr: 0.02, monate: 3 } } },
@@ -765,7 +765,7 @@ export const EREIGNISSE = {
     umfang: 'land', titel: 'Der erste Ferienstau', wo: 5, absender: spricht('autoclub'), verein: ['autoclub'],
     text: 'Zum Ferienanfang steht bei Nürnberg der erste große Stau: neun Kilometer, alle zu Fuß. Nach einem Auffahrunfall mit zwei Hüten ist die Strecke gesperrt.',
     anzeichen: 'Bei Nürnberg stehen seit heute früh Leute hintereinander. Einer hupt.', reift: null,
-    presse: { schicht: 'Jahrelang geträumt, jetzt stehen wir drin: der erste eigene Stau', feld: 'Neun Kilometer Städter am Zaun. Die Kühe kamen extra zum Gucken heraus', boerse: 'Dreimal so viele Hupen verkauft. Das Auto dazu folgt, sobald es eins gibt' },
+    presse: { schicht: 'Jahrelang geträumt, jetzt stehen wir drin: der erste eigene Stau', feld: 'Neun Kilometer Städter am Zaun. Die Kühe kommen zum Gucken', boerse: 'Hupen ausverkauft. Das Auto dazu folgt, sobald es eins gibt' },
     wahlen: [
       { name: 'Abwarten', text: 'Am Abend löst er sich auf. Einer hat das Licht angelassen.', schlagzeile: 'Neun Kilometer Stau bei Nürnberg. Autos waren nicht beteiligt', folgen: { stimmung: { arbeiter: -1, bauern: -1 } } },
       { name: 'Eine Umleitung ausschildern', text: 'Sie führt durch drei Höfe und einen Stall. Die Kühe haben Vorfahrt.', schlagzeile: 'Umleitung führt durch drei Höfe. Kuh Liesel regelt den Verkehr', folgen: { geld: -15, stimmung: { arbeiter: 2, bauern: -3, unternehmer: 3 } } },
@@ -797,7 +797,7 @@ export const EREIGNISSE = {
     umfang: 'land', titel: 'Millionär, zu gleichen Teilen', wo: -1, absender: { name: 'Der Einigungsausschuss', amt: 'zur Hälfte mit Zigarre', ort: 'München' }, verein: ['millionaere', 'gleicheteile'],
     text: 'Jeder Bürger soll ab sofort zu gleichen Teilen künftiger Millionär sein. Das Gesetz kostet nichts, bis jemand fragt, wann.',
     anzeichen: 'Künftige Millionäre und Gleiche Teile haben sich auf einen Satz geeinigt. Er wird noch gerecht vorgelesen.', reift: null,
-    presse: { schicht: 'Alle Millionär? Hatten wir 1923 schon. Ein Brot kostete zwei Millionen', feld: 'Künftig Millionär, gegenwärtig Stall ausmisten: Der Bauer bleibt gelassen', boerse: 'Zigarrenhandel jubelt über Millionen Kunden. Geliefert wird ebenfalls künftig' },
+    presse: { schicht: 'Alle Millionär? Hatten wir 1923 schon. Ein Brot kostete zwei Millionen', feld: 'Künftig Millionär, gegenwärtig im Stall: Der Bauer bleibt gelassen', boerse: 'Zigarrenhandel jubelt. Gezahlt wird ebenfalls künftig' },
     wahlen: [
       { name: 'Nicht nachfragen', text: 'Es fragt auch sonst keiner. Das hält am längsten.', schlagzeile: 'Alle bald Millionäre. Termin folgt', folgen: { stimmung: { arbeiter: -1, unternehmer: -1 } } },
       { name: 'Unterschreiben', text: 'Im Rathaus hängt eine Liste, wer wann dran ist. Du stehst auf Platz eins, aus Versehen.', schlagzeile: 'Liste der Millionäre hängt aus. Die Höfe stehen auf der Rückseite', folgen: { stimmung: { arbeiter: 2, bauern: -3, unternehmer: 1 } } },
@@ -807,7 +807,7 @@ export const EREIGNISSE = {
     umfang: 'land', titel: 'Ein Formfehler', wo: -1, absender: { ...spricht('freiesamt'), amt: 'Amtsvorsteherin nach Dienstalter' }, verein: ['apothekerin', 'freiesamt'],
     text: 'Das Freiwillige Amt hat die Ehe des Oberförsters geprüft und einen Formfehler gefunden: Das Brautpaar gibt es nicht. Die Ehe ist damit ungültig. Beide Vereine liegen sich in den Armen und bitten dich dazu.',
     anzeichen: 'Das Freiwillige Amt hat sich die Akte Hollerstett kommen lassen. Seitdem ist es dort sehr still.', reift: null,
-    presse: { schicht: 'Ungültig, weil es ihn nicht gibt: So hat man uns auch den Urlaub erklärt', feld: 'Auf dem Dorf hieß es gleich: Das hält nicht', boerse: 'Kaufhäuser nehmen die Hochzeitsgeschenke zurück, sobald jemand das Paar findet' },
+    presse: { schicht: 'Ungültig, weil es ihn nicht gibt: So hat man uns auch den Urlaub erklärt', feld: 'Auf dem Dorf hieß es gleich: Das hält nicht', boerse: 'Geschenke gehen zurück, sobald jemand das Brautpaar findet' },
     wahlen: [
       { name: 'Ein Telegramm schicken', text: 'Es wird dreimal verlesen und dann abgeheftet.', schlagzeile: 'Försterehe ungültig: Das Land atmet auf, die Regierung telegrafiert', folgen: { stimmung: { arbeiter: -1, unternehmer: -1 } } },
       { name: 'Einen Staatsakt geben', text: 'Mit Kapelle und rotem Teppich, für einen Förster, den es nicht gibt.', schlagzeile: 'Staatsakt für Oberförster. Er ließ sich entschuldigen', folgen: { geld: -10, stimmung: { arbeiter: 2, bauern: 1, unternehmer: -2 } } },

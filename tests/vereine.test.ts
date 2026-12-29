@@ -180,7 +180,9 @@ describe('Brief, Höhepunkt und Bündnis', () => {
     expect(b.verein!.danach).toMatch(/^Füllt der Verein erst einen ganzen Marktplatz/); expect(b.verein!.danach).toContain(ereigniswerte('wanderung').titel);
     s.vereine[0].stand = R.gross; expect(leserbrief(p)!.verein).toMatchObject({ groesse: 'einen Marktplatz' }); expect(leserbrief(p)!.verein!.danach).toMatch(/^Bleibt der Verein so groß/); s.vereine[0].stand = 45;
     expect(b.antworten.map(a => a.verein)).toEqual(expect.arrayContaining(['Der Verein wächst', 'Der Verein schrumpft']));
-    s.vereine.push(verein('geradelinie', 30)); expect(leserbrief(p)!.verein!.danach).toContain(ereigniswerte('spirale').titel);
+    s.vereine.push(verein('geradelinie', 30)); expect(leserbrief(p)!.verein!.danach).toMatch(/^Füllt der Verein.*„Die große Wanderung nach Bonn“\. Wird auch der Gegner so groß.*„Die Spirale“\.$/);
+    s.vereine[1].stand = R.gross; expect(leserbrief(p)!.verein!.danach).toMatch(/^Der Gegner füllt schon.*„Die Spirale“\. Sonst kommt: „Ein zweiter Rhein“\.$/);
+    s.vereine[0].stand = R.gross; expect(leserbrief(p)!.verein!.danach).toMatch(/^Beide Gegner füllen schon.*„Die Spirale“\.$/); s.vereine[0].stand = 45; s.vereine[1].stand = 30;
     expect(p.meldungen.at(-1)!.text).toMatch(/^Die Kreisdenker schreiben dir\./);
     s.brief = { ...s.brief!, art: 'moped' }; expect(leserbrief(p)!.verein).toBeNull(); expect(leserbrief(p)!.antworten.every(a => a.verein === null)).toBe(true);
   });
@@ -206,7 +208,9 @@ describe('Brief, Höhepunkt und Bündnis', () => {
   });
 
   it('Über jede Akte schreibt jedes der drei Blätter seinen eigenen Satz, der Rundfunk bleibt trocken', () => {
-    const saetze = AKTEN.flatMap(e => Object.values(ereigniswerte(e).presse ?? {}));
+    // Auf der Titelseite im Büro haben die beiden Meldungen unten nur zwei Zeilen.
+    const saetze = AKTEN.flatMap(e => Object.values(ereigniswerte(e).presse ?? {})), kurz = AKTEN.flatMap(e => { const { feld = '', boerse = '' } = ereigniswerte(e).presse ?? {}; return [feld, boerse]; });
+    for (const t of kurz) expect(t.length, t).toBeLessThanOrEqual(70);
     expect(saetze).toHaveLength(3 * AKTEN.length); expect(new Set(saetze).size).toBe(saetze.length); for (const t of saetze) { expect(t.length, t).toBeLessThanOrEqual(95); expect(t).not.toMatch(/[{}]/); }
     for (const art of AKTEN) for (const antwort of ereigniswerte(art).wahlen.keys()) {
       p = land(3); [s] = p.staaten; stelle(20); s.geld = 500; s.ereignis = { art, bis: 99, bezirk: 1, ort: 'Essen', weil: [] };

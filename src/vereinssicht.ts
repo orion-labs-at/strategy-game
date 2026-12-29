@@ -53,8 +53,11 @@ export interface Vereinspost { name: string; /** „einen vollen Saal“, so vie
 export function vereinspost(s: Staat, brief: Briefart): Vereinspost | null {
   const art = briefwerte(brief).verein, v = art && laufende(s).find(x => x.art === art);
   if (!art || !v) return null;
-  const { name, spruch = null } = VEREINE[art], zuZweit = laufende(s).length > 1;
-  return { name, groesse: groesse(v.stand).wen, spruch, danach: `${v.stand >= VEREINSREGEL.gross ? 'Bleibt der Verein so groß' : 'Füllt der Verein erst einen ganzen Marktplatz'}, landet eine Akte auf deinem Tisch: ${zitat(ereigniswerte(hoehepunktVon(art)).titel)}.${zuZweit ? ` Wird auch der Gegner so groß, verbünden sich beide: ${zitat(ereigniswerte(buendnisVon(art)).titel)}.` : ''}` };
+  const { name, spruch = null } = VEREINE[art], gegner = laufende(s).find(x => x !== v), titel = (e: Ereignisart): string => `${zitat(ereigniswerte(e).titel)}.`, zusammen = titel(buendnisVon(art));
+  const voll = (x: Vereinslauf | undefined): boolean => !!x && x.stand >= VEREINSREGEL.gross;
+  const danach = voll(gegner) ? voll(v) ? `Beide Gegner füllen schon einen Marktplatz. Bleibt es dabei, verbünden sie sich: ${zusammen}` : `Der Gegner füllt schon einen Marktplatz. Schafft das auch dieser Verein, verbünden sich beide: ${zusammen} Sonst kommt: ${titel(hoehepunktVon(gegner!.art))}`
+    : `${voll(v) ? 'Bleibt der Verein so groß' : 'Füllt der Verein erst einen ganzen Marktplatz'}, landet eine Akte auf deinem Tisch: ${titel(hoehepunktVon(art))}${gegner ? ` Wird auch der Gegner so groß, verbünden sich beide: ${zusammen}` : ''}`;
+  return { name, groesse: groesse(v.stand).wen, spruch, danach };
 }
 
 /** Warum eine Vereinsakte gerade jetzt kommt, sonst null */

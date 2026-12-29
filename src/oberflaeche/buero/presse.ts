@@ -53,7 +53,7 @@ export class Presse implements Seite {
     return h('section', { class: 'bu-brief', 'aria-label': 'Leserbrief', 'data-merk': brief.schluessel },
       klammer(), passbild(wer.name, wer.beruf),
       h('header', {}, h('h2', {}, brief.titel), h('p', {}, `${wer.name}, ${wer.beruf}, ${wer.ort}`),
-        v && h('p', { class: 'bu-fuer' }, 'Schreibt für: ', h('strong', {}, v.name), `, zurzeit genug Leute für ${v.groesse}.`, v.spruch && ` ${v.spruch}`)),
+        v && h('p', { class: 'bu-fuer' }, 'Schreibt für: ', h('strong', {}, v.name), `, zurzeit genug für ${v.groesse}.`, v.spruch && ` ${v.spruch}`)),
       h('p', { class: 'bu-hand' }, brief.text),
       h('div', { class: 'bu-antworten' }, ...brief.antworten.map((x, i) => h('button', { 'data-merk': `a${i}`, disabled: !!x.grund, onclick: () => b.tue(x.aktion, `Antwort ist in der Post: ${x.name}.`) }, h('strong', {}, x.name), h('span', {}, x.text), folgenzeile(x.folgen), x.verein && h('em', {}, x.verein), x.grund && h('span', { class: 'achtung' }, x.grund)))),
       v && h('p', { class: 'bu-danach' }, v.danach),
