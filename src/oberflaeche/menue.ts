@@ -11,7 +11,7 @@ type Seite = 'haupt' | 'europa' | 'einstellungen' | 'steuerung' | 'beenden';
 const STEUERUNG: [string, string, ('land' | 'europa')?][] = [
   ['Karte ziehen, WASD, Pfeile', 'Karte verschieben'],
   ['Mausrad, + und −', 'Zoomen'],
-  ['Q und E', 'Karte drehen'],
+  ['Rechte Maustaste ziehen, Q und E', 'Karte drehen'],
   ['H', 'Zur Hauptstadt'],
   ['R', 'Nächste Ruine zeigen', 'land'],
   ['P', 'Büro'],

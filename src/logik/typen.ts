@@ -66,8 +66,8 @@ export interface Partie {
   vertraege: Vertrag[];
   /** Angebote der Bots an den Spieler */
   angebote: Angebot[];
-  /** Laufende Weltlage auf dem Markt, Nummer in WELTLAGEN */
-  weltlage: { nr: number; bis: number } | null;
+  /** Angekündigte oder laufende Weltlage auf dem Markt, Nummer in WELTLAGEN. Sie wirkt erst ab dem Monat `ab`. */
+  weltlage: { nr: number; ab: number; bis: number } | null;
   weltlageAb: number;
   /** Wer etwas als Erster auf der Welt geschafft hat */
   rekorde: Partial<Record<Rekord, number>>;

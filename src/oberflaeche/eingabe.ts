@@ -6,6 +6,8 @@ const RICHTUNG: Record<string, ['x' | 'y', number]> = {
 };
 /** Ab so vielen Bildpunkten ist es ein Ziehen und kein Klick mehr. */
 const ZIEHEN_AB = 5;
+/** Drehung je Bildpunkt beim Ziehen mit der rechten Maustaste: Eine halbe Fensterbreite dreht etwa halb herum. */
+const DREHEN_JE_PUNKT = 0.005;
 
 export function richteEingabeEin(leitstand: Leitstand): void {
   const l = leitstand.leinwand;
@@ -26,7 +28,8 @@ export function richteEingabeEin(leitstand: Leitstand): void {
         l.classList.add('zieht');
       }
       if (griff.zieht) {
-        leitstand.kamera.ziehe(griff, { x: e.clientX, y: e.clientY });
+        if (griff.taste === 2) leitstand.kamera.dreheUm((e.clientX - griff.x) * DREHEN_JE_PUNKT);
+        else leitstand.kamera.ziehe(griff, { x: e.clientX, y: e.clientY });
         griff.x = e.clientX;
         griff.y = e.clientY;
       }

@@ -17,11 +17,15 @@ const RUHE_MS = 1500;
  * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen. Das Spiel läuft weiter.
  * Von selbst erscheint nur, was eine Frist hat, und nur über dem freien Land. Alles andere wartet als Knopf oben und als Depesche auf dem Schreibtisch.
  */
+/** Der letzte Monat der Bedenkzeit läuft. */
+const draengt = (e: Entscheidung): boolean => e.in !== null && e.in <= 1;
+const merkschluessel = (e: Entscheidung): string => draengt(e) ? `${e.schluessel}!` : e.schluessel;
+
 export class Entscheidungskarte {
   private readonly kasten = h('section', { class: 'akte', role: 'dialog', 'aria-label': 'Entscheidung', tabindex: -1, hidden: true });
   private readonly grund = h('div', { class: 'akte-grund', hidden: true, onclick: () => this.verschiebe() });
   private readonly marke = h('button', { class: 'offene-fragen', hidden: true, onclick: () => this.oeffne() });
-  /** Auf später verschobene Fragen */
+  /** Auf später verschobene Fragen. Im letzten Monat der Bedenkzeit zählt ein eigener Schlüssel, damit sich jede Frage noch einmal meldet. */
   private readonly spaeter = new Set<string>();
   /** Gezielt aufgeschlagen, bleibt auch über Büro und Weltkarte liegen */
   private gewaehlt: string | null = null;
@@ -45,6 +49,8 @@ export class Entscheidungskarte {
     this.kasten.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.verschiebe(); } });
   }
 
+  private nimmZurueck(e: Entscheidung): void { this.spaeter.delete(e.schluessel); this.spaeter.delete(`${e.schluessel}!`); }
+
   get offen(): boolean { return !this.kasten.hidden; }
   private rolle(): void { zeigeRest(this.kasten.querySelector('.akte-mitte')); }
 
@@ -67,7 +73,7 @@ export class Entscheidungskarte {
     this.leitstand.waehle(0);
     this.leitstand.schalteKarte(false);
     this.leitstand.warum.zeige(null);
-    this.spaeter.delete(e.schluessel);
+    this.nimmZurueck(e);
     this.gewaehlt = e.schluessel;
     this.fehler = '';
     this.gestempelt = null;
@@ -82,9 +88,10 @@ export class Entscheidungskarte {
     const { leitstand } = this, { lage, verdeckt, bauTyp, auswahl, menue, ende, stimmung, warum } = leitstand, alle = leitstand.offeneFragen(), war = this.zeigt?.schluessel;
     if (this.gewaehlt && (bauTyp || warum.wert || !alle.some(e => e.schluessel === this.gewaehlt))) this.gewaehlt = null;
     // Wer gerade baut, ein Gebäude ansieht oder in einem Fenster liest, wird nicht unterbrochen. Dann wartet die Frage oben als Knopf.
-    const stoert = verdeckt || bauTyp || auswahl || menue.offen || ende.offen || stimmung || warum.wert, ruhig = lage.zeit.monat >= this.ruheBis && jetzt - leitstand.zuletztGeklickt > RUHE_MS;
-    const vonSelbst = stoert ? null : alle.find(e => e.in !== null && !this.spaeter.has(e.schluessel) && (ruhig || e.schluessel === war)) ?? null;
-    const e = alle.find(x => x.schluessel === this.gewaehlt) ?? vonSelbst, eilig = alle.some(x => x.in !== null && x.in <= 1);
+    // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
+    const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, ruhig = lage.zeit.monat >= this.ruheBis && jetzt - leitstand.zuletztGeklickt > RUHE_MS;
+    const vonSelbst = stoert ? null : alle.find(e => e.in !== null && (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (ruhig || e.schluessel === war)) ?? null;
+    const e = alle.find(x => x.schluessel === this.gewaehlt) ?? vonSelbst, eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
     const stand = JSON.stringify([e, alle.length, eilig, this.fehler, verdeckt, leitstand.staat.offen, this.vorgemerkt, jetzt < this.frischBis]);
     if (stand === this.stand) return;
@@ -109,7 +116,7 @@ export class Entscheidungskarte {
   }
 
   private zeichne(e: Entscheidung, weitere: number): void {
-    const gruppen = this.leitstand.spiel.politik().gruppen.map(g => g.name), knapp = e.in !== null && e.in <= 1, a = e.absender, s = this.gestempelt;
+    const gruppen = this.leitstand.spiel.politik().gruppen.map(g => g.name), knapp = draengt(e), a = e.absender, s = this.gestempelt;
     gleiche(this.kasten, h('section', { class: `akte${s ? ' entschieden' : ''}${performance.now() < this.frischBis ? ' frisch' : ''}`, role: 'dialog', 'aria-label': `Entscheidung: ${e.titel}`, tabindex: -1, 'data-art': e.art, 'data-antworten': e.wahlen.length },
       h('div', { class: 'akte-blatt', 'data-merk': e.schluessel },
         h('div', { class: 'akte-lasche', 'data-merk': 'lasche' }, h('span', {}, `${VORGANG[e.art]}, ${this.leitstand.lage.zeit.datum}`), h('b', { class: knapp ? 'knapp' : '' }, e.in === null ? 'Eilt nicht' : knapp ? `Eilt, ${nochMonate(e.in)}` : `Antwort: ${nochMonate(e.in)}`)),
@@ -129,7 +136,7 @@ export class Entscheidungskarte {
   /** Legt die Akte weg. Sie wartet dann als Depesche und als Knopf oben. */
   verschiebe(): void {
     if (this.gestempelt || !this.zeigt) return;
-    this.spaeter.add(this.zeigt.schluessel);
+    this.spaeter.add(merkschluessel(this.zeigt));
     this.ruheBis = this.leitstand.lage.zeit.monat + 1;
     this.gewaehlt = null;
     this.fehler = '';
@@ -143,7 +150,7 @@ export class Entscheidungskarte {
     const r = this.leitstand.spiel.befehl(e.wahlen[i].aktion);
     this.fehler = r.ok ? '' : r.grund;
     if (r.ok) {
-      this.spaeter.delete(e.schluessel);
+      this.nimmZurueck(e);
       this.gewaehlt = null;
       this.gestempelt = { wahl: i, bis: performance.now() + STEMPEL_MS };
       // Gesperrte Knöpfe verlieren den Fokus, deshalb nimmt ihn die Akte.

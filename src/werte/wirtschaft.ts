@@ -67,17 +67,21 @@ export const ARBEITSWEG = { voll: 4, jeFeld: 0.1, mindestens: 0.5 };
 /**
  * Lebensstandard: Aus Notwohnungen werden Siedlungshäuser und gute Wohnhäuser, wenn die Versorgung eine Weile stimmt.
  * `gueter` kauft ein Bewohner im Monat, `einkauf` gibt er im Laden aus, darauf zahlt er Verbrauchsteuer. `strom` braucht das ganze Haus.
+ * `gueterAb` ist der Anteil der gewünschten Güter, der im Laden liegen muss, damit ein Haus auf diese Stufe steigt.
+ * Bessere Häuser kaufen mehr. So bremst sich der Aufstieg selbst, bis neue Fabriken liefern.
  */
 export const WOHNEN = {
   stufen: [
-    { name: 'Notwohnung', wohnraum: 14, gueter: 0.04, einkauf: 1, strom: 0 },
-    { name: 'Siedlungshaus', wohnraum: 17, gueter: 0.06, einkauf: 1.4, strom: 0 },
-    { name: 'Gutes Wohnhaus', wohnraum: 20, gueter: 0.09, einkauf: 1.8, strom: 0.5 },
+    { name: 'Notwohnung', wohnraum: 14, gueter: 0.04, einkauf: 1, strom: 0, gueterAb: 0 },
+    { name: 'Siedlungshaus', wohnraum: 17, gueter: 0.06, einkauf: 1.4, strom: 0, gueterAb: 0.45 },
+    { name: 'Gutes Wohnhaus', wohnraum: 20, gueter: 0.09, einkauf: 1.8, strom: 0.5, gueterAb: 0.5 },
   ],
   /** So viele gute Monate braucht der Aufstieg, so viele schlechte der Abstieg */
   aufstiegNach: 4, abstiegNach: 5,
-  /** Anteil der gewünschten Güter: darüber geht es aufwärts, darunter abwärts */
-  gueterAb: 0.6, gueterMangel: 0.25,
+  /** So viele Häuser werden in `land` im Monat höchstens besser oder schlechter. So sieht man das Land Haus für Haus wachsen. */
+  imMonat: 2,
+  /** Liegt weniger als dieser Anteil der gewünschten Güter im Laden, verfallen die besseren Häuser. */
+  gueterMangel: 0.25,
   /** Stromdeckung für die dritte Stufe */
   stromAb: 0.9,
 } as const;

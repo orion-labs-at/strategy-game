@@ -112,10 +112,10 @@ export class Volk implements Seite {
   }
 
   private versprechen(): HTMLElement {
-    const { versprechen: v, umfrage } = this.b.politik, l = v.laufend, schwach = v.glaubwuerdig < 0.6;
+    const { versprechen: v, umfrage } = this.b.politik, l = v.laufend, schwach = v.glaubwuerdig < 0.6, zuSpaet = !!umfrage && v.angebot.every(a => a.problem);
     return h('section', { class: 'bu-bogen bu-versprechen', 'aria-label': 'Versprechen', 'data-merk': 'versprechen' },
-      h('header', {}, h('h2', {}, l ? 'Dein Versprechen' : umfrage ? 'Womit gehst du in die Wahl?' : 'Dem Volk etwas versprechen'),
-        l ? null : h('p', {}, `Ein Wort wirkt sofort. Abgerechnet wird ${inMonaten(v.frist)}${umfrage ? ', noch vor der Wahl' : ''}.`), !l && folgenzeile(v.folgen)),
+      h('header', {}, h('h2', {}, l ? 'Dein Versprechen' : zuSpaet ? 'Für Versprechen ist es zu spät' : umfrage ? 'Womit gehst du in die Wahl?' : 'Dem Volk etwas versprechen'),
+        l ? null : zuSpaet ? h('p', {}, 'Jetzt zählt, was du getan hast. Ein Besuch im Bezirk hilft noch.') : h('p', {}, `Ein Wort wirkt sofort. Abgerechnet wird ${inMonaten(v.frist)}${umfrage ? ', noch vor der Wahl' : ''}.`), !l && !zuSpaet && folgenzeile(v.folgen)),
       l ? h('div', { class: 'bu-laufend' }, h('strong', {}, l.titel), h('p', {}, l.text), h('p', { class: l.erfuellt ? 'ja' : 'achtung' }, `${l.erfuellt ? '✓ Stand heute hältst du es.' : 'Noch nicht erfüllt.'} Abgerechnet wird ${inMonaten(l.in)}.`))
         : h('div', { class: 'bu-angebot' }, ...v.angebot.map(a => h('button', { class: 'bu-zusage', 'data-merk': a.nr, disabled: !!a.problem, onclick: () => this.b.tue({ art: 'versprechen', was: a.nr }, `Versprochen: ${a.titel}. Das Land schaut auf dich.`) }, h('strong', {}, a.titel), h('span', {}, a.problem ?? a.text), !a.problem && h('small', { class: a.erfuellt ? 'ja' : '' }, a.stand)))),
       schwach && h('p', { class: 'achtung' }, `Man glaubt dir nur noch zu ${Math.round(v.glaubwuerdig * 100)} %. Gebrochene Worte wirken nach.`));

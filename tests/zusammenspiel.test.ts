@@ -6,15 +6,16 @@ import {
 import { stelleHin } from '../src/logik/bauen';
 import { zaehleVolk } from '../src/logik/bezirke';
 import { entscheide, ereignisMonat } from '../src/logik/ereignisse';
+import { weltlageFuer } from '../src/logik/handel';
 import { kassiere, steuereinnahme, steuerlaune } from '../src/logik/haushalt';
 import { drucke } from '../src/logik/presse';
 import { fuehle, stoss } from '../src/logik/stimmung';
 import { waehle } from '../src/logik/wahl';
-import { ampel, wahlabend, warum } from '../src/lagesicht';
+import { ampel, wahlabend, warum, zeitleiste } from '../src/lagesicht';
 import { wasFehlt } from '../src/oberflaeche/baumenue';
 import { neuesSpiel, type Spiel } from '../src/schnittstelle';
 import { ANLAESSE, type Anlass } from '../src/werte/presse';
-import { EREIGNISSE, EREIGNISREGEL, ereigniswerte } from '../src/werte/ereignisse';
+import { EREIGNISSE, EREIGNISREGEL, ereigniswerte, WELTLAGE_REGEL, WELTLAGEN } from '../src/werte/ereignisse';
 import { gebaeudeWerte } from '../src/werte/gebaeude';
 import { WELTMARKT } from '../src/werte/handel';
 import { GESETZE, GRUPPEN, GRUPPENLISTE, PARLAMENT, STIMMUNG, VERSPRECHEN_REGEL, WAHL, WAHLVERSPRECHEN } from '../src/werte/politik';
@@ -488,6 +489,24 @@ describe('Ereignisse', () => {
       expect(entscheide(p, s, nr).ok).toBe(true);
       expect(zahl(), `${art} ${nr}`).toBe(vorher - n);
     });
+  });
+
+  it('eine Weltlage kündigt sich zwei Monate vorher an und bewegt den Preis erst danach', () => {
+    const p = land(3);
+    let vorboten = 0;
+    monate(p, WELTLAGE_REGEL.erste, () => {
+      const l = p.weltlage;
+      if (!l || monat(p) >= l.ab) return;
+      vorboten++;
+      const w = WELTLAGEN[l.nr], name = WAREN[w.ware].name;
+      expect(weltlageFuer(p, w.ware)).toBeNull();
+      expect(p.meldungen.some(m => m.text.includes(w.vorbote))).toBe(true);
+      expect(zeitleiste(p).some(t => t.titel === `Weltmarkt: ${name} wird ${w.faktor > 1 ? 'teurer' : 'billiger'}` && t.monat === l.ab)).toBe(true);
+    });
+    expect(vorboten).toBeGreaterThan(0);
+    const l = p.weltlage!;
+    expect(monat(p)).toBe(l.ab);
+    expect(weltlageFuer(p, WELTLAGEN[l.nr].ware)).toBe(WELTLAGEN[l.nr]);
   });
 
   it('ein angekündigtes Ereignis fällt aus, wenn sein Grund verschwindet', () => {

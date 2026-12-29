@@ -143,8 +143,8 @@ function wohne(p: Partie, s: Staat): void {
     if (g.guete >= WOHNEN.aufstiegNach && (g.stufe ?? 1) < (auf[b]?.stufe ?? 9)) auf[b] = g;
     if (g.guete <= -WOHNEN.abstiegNach && (g.stufe ?? 1) > (ab[b]?.stufe ?? 0)) ab[b] = g;
   }
-  for (const [liste, um] of [[auf, 1], [ab, -1]] as const) liste.forEach((g, b) => {
-    if (!g) return;
+  for (const [liste, um] of [[auf, 1], [ab, -1]] as const) for (const g of reihe(p, liste, um)) {
+    const b = bezirkVon(p, g.feld);
     g.stufe = (g.stufe ?? 1) + um;
     g.guete = 0;
     const wo = s.bezirke.length > 1 ? ` ${imBezirk(s.bezirke[b].name)}` : '';
@@ -155,7 +155,15 @@ function wohne(p: Partie, s: Staat): void {
       if (!gleiche.some(x => bezirkVon(p, x.feld) === b)) melde(p, s.nr, `${ort} wird ${g.stufe === 2 ? 'aus einer Notwohnung ein Siedlungshaus' : 'aus einem Siedlungshaus ein gutes Wohnhaus'}. Das erste${wo}, und es passen mehr Menschen hinein.`, 'gut', g.feld);
       if (!gleiche.length) drucke(p, s, g.stufe === 2 ? 'stufe2' : 'stufe3', b);
     } else if (ruhig(p, s, 'gueter', 6)) melde(p, s.nr, `${ort} verfällt ein Haus und ist nur noch ${g.stufe === 1 ? 'eine' : 'ein'} ${name}. Es ${wohnmangel(s, deckung, g.stufe + 1, true) ?? 'fehlt an der Versorgung'}.`, 'warnung', g.feld);
-  });
+  }
+}
+
+/** Welche Häuser jetzt an der Reihe sind. In `land` nur wenige im Monat: beim Ausbau zuerst dort, wo die meisten in Notwohnungen leben. */
+function reihe(p: Partie, liste: readonly (Gebaeude | undefined)[], um: number): Gebaeude[] {
+  const da = liste.filter(g => g !== undefined);
+  if (p.umfang !== 'land') return da;
+  const einfach = (g: Gebaeude): number => Object.values(p.gebaeude).filter(x => x.typ === 'wohnhaus' && !x.bau && (x.stufe ?? 1) === 1 && bezirkVon(p, x.feld) === bezirkVon(p, g.feld)).length;
+  return da.sort((x, y) => um * ((x.stufe ?? 1) - (y.stufe ?? 1)) || einfach(y) - einfach(x) || x.nr - y.nr).slice(0, WOHNEN.imMonat);
 }
 
 /* ---------- Warnungen, solange noch Zeit ist ---------- */

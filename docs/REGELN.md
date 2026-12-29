@@ -284,7 +284,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 324 Tests in 20 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 326 Tests in 20 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
@@ -294,7 +294,6 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
-- Die Karte lässt sich nur mit den Tasten Q und E drehen, nicht mit der Maus
 
 ### Was im Testlauf Europa anders ist
 
@@ -455,10 +454,10 @@ Jeder Einwohner isst 0,2 Nahrung im Monat, über den ganzen Monat verteilt. Fehl
 | 2 Siedlungshaus | 17 | 0,12 | 2,8 Geld | |
 | 3 Gutes Wohnhaus | 20 | 0,18 | 3,6 Geld | 0,5 |
 
-- **Aufstieg** nach 4 guten Monaten: Niemand hungert oder friert, und mindestens 60 % der gewünschten Güter sind da. Für Stufe 3 muss dazu der Strom zu 90 % reichen
+- **Aufstieg** nach 4 guten Monaten: Niemand hungert oder friert, und im Laden liegt ein Teil der gewünschten Güter, 45 % für Stufe 2 und 50 % für Stufe 3. Für Stufe 3 muss dazu der Strom zu 90 % reichen
 - **Verfall** nach 5 schlechten Monaten: Hunger, Kälte, weniger als 25 % der Güter oder bei Stufe 3 zu wenig Strom
-- Je Bezirk ändert sich im Monat höchstens ein Haus. Zuerst werden die einfachsten Häuser besser, zuerst verfallen die besten
-- Bessere Häuser nehmen mehr Menschen auf, kaufen mehr ein und bringen damit mehr Steuern
+- Im ganzen Land ändern sich im Monat höchstens 2 Häuser, je Bezirk höchstens eines. Ausgebaut wird zuerst dort, wo die meisten in Notwohnungen leben. Zuerst verfallen die besten Häuser
+- Bessere Häuser nehmen mehr Menschen auf, kaufen mehr ein und bringen damit mehr Steuern. Weil sie mehr kaufen, bremst sich der Aufstieg selbst, bis neue Fabriken liefern
 
 ## 15. Geld und Steuern
 
@@ -698,7 +697,7 @@ Du handelst mit einem namenlosen Weltmarkt. Einkaufen kostet 125 % des Weltpreis
 - **Regel je Ware:** kaufen bis zu einer Menge oder verkaufen ab einer Menge, auf Wunsch mit Preisgrenze. Gehandelt wird am Monatsende
 - **Preise:** Sie bewegen sich im Monat um 30 % auf ihr Ziel zu, dazu kommt ein Zufall von 2 %. Wer dauernd viel kauft oder verkauft, verschiebt den Preis gegen sich, höchstens um 25 %. Untergrenze ist die Hälfte, Obergrenze das 2,6-Fache des üblichen Preises
 - **Jahreszeiten:** Kohle kostet von Oktober bis Januar 35 % mehr und von Mai bis Juli 12 % weniger. Getreide ist von August bis Oktober 22 % billiger und von April bis Juni 25 % teurer. Mehl folgt schwächer. Nahrung kostet von März bis Mai 15 % mehr, Holz und Stein von April bis Juli 15 und 12 %, Güter vor Weihnachten 15 %
-- **Weltlagen:** Ab Monat 14 bewegt alle 16 bis 28 Monate eine Nachricht einen Weltpreis für 7 bis 10 Monate, zum Beispiel Öl auf das 1,7-Fache. Sie kommt ohne Anzeichen
+- **Weltlagen:** Ab Monat 14 bewegt alle 16 bis 28 Monate eine Nachricht einen Weltpreis für 7 bis 10 Monate, zum Beispiel Öl auf das 1,7-Fache. Zwei Monate vorher stehen Anzeichen in den Meldungen, im Handel und in der Zeitleiste
 
 **Nothilfe,** damit niemand feststeckt. Sie hat immer einen Absender:
 

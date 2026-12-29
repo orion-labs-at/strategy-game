@@ -105,6 +105,9 @@ export class Kamera {
   /** Dreht in Achtelschritten, 1 nach rechts, -1 nach links. */
   drehe(schritte: number): void { this.ziel.drehung = this.grund + (Math.round((this.ziel.drehung - this.grund) / (Math.PI / 4)) + schritte) * Math.PI / 4; this.anker = null; }
 
+  /** Dreht frei, etwa mit gedrückter rechter Maustaste */
+  dreheUm(winkel: number): void { this.ziel.drehung += winkel; this.anker = null; }
+
   /** Langsame Kreisfahrt hinter dem Startbildschirm */
   kreise(sekunden: number): void { this.drehung = this.ziel.drehung = this.drehung + sekunden * 0.035; this.stelle(); }
 

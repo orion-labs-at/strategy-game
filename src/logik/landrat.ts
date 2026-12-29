@@ -161,8 +161,15 @@ function bedarf(b: Blick, w: Ware): Bedarf {
     case 'oel': return nichts;
   }
 }
+/** So voll müssen die Läden für die beste Wohnstufe sein. */
+const LADENZIEL = Math.max(...WOHNEN.stufen.map(x => x.gueterAb));
 /** Warum Güter zählen: Ohne sie wird aus keiner Notwohnung ein Siedlungshaus. */
-const laden = (s: Staat): string => `Die Läden bekommen nur ${Math.round(s.politik.gueter * 100)} % der Güter, die das Volk kaufen will. Ab ${Math.round(WOHNEN.gueterAb * 100)} % werden aus Notwohnungen Siedlungshäuser.`;
+const laden = (s: Staat): string => {
+  const da = `Die Läden bekommen nur ${Math.floor(s.politik.gueter * 100)} % der Güter, die das Volk kaufen will.`, naechste = WOHNEN.stufen.findIndex(x => x.gueterAb > s.politik.gueter);
+  if (naechste < 1) return da;
+  const ab = `Ab ${Math.round(WOHNEN.stufen[naechste].gueterAb * 100)} %`;
+  return `${da} ${naechste === 1 ? `${ab} werden aus Notwohnungen Siedlungshäuser.` : `${ab} werden aus Siedlungshäusern gute Wohnhäuser.`}`;
+};
 
 function baue(b: Blick): void {
   const { p, s, l, strom: jetzt } = b, tempo = tempoVon(p, SPIELER), netz = stromzustand(jetzt), brot = b.eigen.reicht.nahrung;
@@ -238,7 +245,7 @@ function handle(b: Blick): void {
     // Kraftwerke brauchen Stahl. Den verbauen sonst die Fabriken, bevor er für eine Baustelle reicht.
     const fuerStrom = w === 'stahl' && l.stromluecke > 0 && s.vorrat.stahl < gebaeudeWerte('kraftwerk').kosten.stahl!;
     // Ohne Güter wird kein Haus besser. Wer es sich leisten kann, kauft sie, bis die eigenen Fabriken genug liefern.
-    const fuerLaeden = w === 'gueter' && m >= R.gueterAb && s.politik.gueter < WOHNEN.gueterAb && l.leistung(w) < 0 && s.geld > R.reich * 0.6;
+    const fuerLaeden = w === 'gueter' && m >= R.gueterAb && s.politik.gueter < LADENZIEL && l.leistung(w) < 0 && s.geld > R.reich * 0.6;
     if (alt?.art !== 'kaufen' && (r.art === 'kaufen' || fuerStrom || fuerLaeden || eilt)) {
       const noetig = eilt || fuerStrom || fuerLaeden || (w === 'holz' || w === 'stein') && s.vorrat[w] < 4 && l.fluss(w) < 2;
       if (!noetig || s.geld <= 15) continue;

@@ -82,6 +82,7 @@ export class Zeitleiste {
       case 'ziel': return knopf('Zum Schreibtisch', () => { if (l.imLand) l.schalteStaat(true, 'schreibtisch'); else l.schalteWelt(true, 'ziele'); });
       case 'steuer': case 'raten': return knopf('Zum Haushalt', () => l.schalteStaat(true, 'haushalt'));
       case 'winter': return knopf('Kohle prüfen', () => l.schalteHandel(true, 'kohle'));
+      case 'ankuendigung': return t.titel.startsWith('Weltmarkt') ? knopf('Zum Handel', () => l.schalteHandel(true)) : null;
       default: return null;
     }
   }

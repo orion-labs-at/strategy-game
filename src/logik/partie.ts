@@ -35,7 +35,7 @@ import { weltmarktMonat } from './weltmarkt';
 import { schritteProMonat } from './zeit';
 import { ZIELREGEL } from '../werte/ziele';
 
-export const VERSION = 9;
+export const VERSION = 10;
 
 /** Unverändertes Profil eines Staates, wie es in der Weltliste steht */
 export function profilVon(land: Offen): Profil {

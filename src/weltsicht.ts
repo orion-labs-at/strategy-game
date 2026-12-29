@@ -250,7 +250,7 @@ export interface Vertragszeile { nr: number; partner: number; name: string; flag
 export interface Handelsansicht { waren: Handelszeile[]; vertraege: Vertragszeile[]; hoechstens: number; einnahmen: number; /** Was den Weltmarkt gerade durcheinanderbringt, oder null */ weltlage: Weltansicht['weltlage'] }
 
 /** Was den Weltmarkt gerade durcheinanderbringt, oder null */
-const weltlage = (p: Partie): Weltansicht['weltlage'] => { const w = p.weltlage && WELTLAGEN[p.weltlage.nr]; return w && { text: w.text, ware: w.ware, teurer: w.faktor > 1, in: Math.max(0, p.weltlage!.bis - monat(p)) }; };
+const weltlage = (p: Partie): Weltansicht['weltlage'] => { const w = p.weltlage && monat(p) >= p.weltlage.ab && WELTLAGEN[p.weltlage.nr]; return w ? { text: w.text, ware: w.ware, teurer: w.faktor > 1, in: Math.max(0, p.weltlage!.bis - monat(p)) } : null; };
 
 export function handelsansicht(p: Partie, best: Vorschlag | null): Handelsansicht {
   const s = p.staaten[SPIELER], b = bilanz(p, SPIELER), rate = handelsrat(p, SPIELER, best ?? undefined), m = monat(p), land = p.umfang === 'land', v = vorschau(p, SPIELER, true, b);

@@ -3,7 +3,7 @@ import { GRUNDPREIS, MARKT, SAISON, WELTMARKT } from '../werte/handel';
 import { SPIELER } from '../werte/staaten';
 import { WARENLISTE, type Ware } from '../werte/waren';
 import { klemme } from './felder';
-import { merkePreis } from './handel';
+import { merkePreis, weltlageFuer } from './handel';
 import { monat } from './kennzahlen';
 import type { Partie, Staat } from './typen';
 import { zufall } from './zufall';
@@ -15,10 +15,10 @@ export const verkaufspreis = (p: Partie, w: Ware): number => p.markt[w].preis * 
 
 /** Wohin der Preis gerade strebt und warum. Ohne besonderen Anlass ist es der übliche Preis. */
 export function preisziel(p: Partie, w: Ware): { preis: number; grund: string | null } {
-  const m = monat(p) % 12, saison = SAISON[w]?.find(x => x.monate.includes(m)), lage = p.weltlage && WELTLAGEN[p.weltlage.nr].ware === w ? WELTLAGEN[p.weltlage.nr] : null;
+  const m = monat(p) % 12, saison = SAISON[w]?.find(x => x.monate.includes(m)), lage = weltlageFuer(p, w), naht = p.weltlage && monat(p) < p.weltlage.ab && WELTLAGEN[p.weltlage.nr].ware === w ? WELTLAGEN[p.weltlage.nr].vorbote : null;
   const markt = p.markt[w], druck = (markt.nachfrage - markt.angebot) / WELTMARKT.hoechstens[w] * WELTMARKT.druck;
   const eigen = druck > 0.1 ? 'Du kaufst viel.' : druck < -0.1 ? 'Du verkaufst viel.' : null;
-  return { preis: GRUNDPREIS[w] * (saison?.faktor ?? 1) * (lage?.faktor ?? 1) * (1 + klemme(druck, -WELTMARKT.druck, WELTMARKT.druck)), grund: lage?.text ?? eigen ?? saison?.text ?? null };
+  return { preis: GRUNDPREIS[w] * (saison?.faktor ?? 1) * (lage?.faktor ?? 1) * (1 + klemme(druck, -WELTMARKT.druck, WELTMARKT.druck)), grund: lage?.text ?? naht ?? eigen ?? saison?.text ?? null };
 }
 
 /** Was eine Regel beim heutigen Preis am Monatsende kauft (über 0) oder verkauft (unter 0), wenn dann `da` im Lager liegen */

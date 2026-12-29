@@ -113,7 +113,7 @@ describe('Lebensstandard', () => {
     const [g] = haus();
     monate(14, () => { versorge(); s().vorrat.gueter = 0; });
     expect(g.stufe).toBe(1);
-    expect(lage(p, g).text).toBe('Notwohnung: Für ein besseres Haus fehlen Güter');
+    expect(lage(p, g).text).toBe(`Notwohnung: Für ein besseres Haus fehlen Güter. 0 von 100 gewünschten sind da, nötig sind ${WOHNEN.stufen[1].gueterAb * 100}`);
   });
 
   it('fällt nach langem Mangel zurück, aber nicht nach einem schlechten Monat', () => {
@@ -126,6 +126,20 @@ describe('Lebensstandard', () => {
     monate(18, () => { versorge(); s().vorrat.gueter = 0; });
     expect(g.stufe).toBeLessThan(3);
     expect(p.meldungen.some(m => m.art === 'warnung' && /verfällt ein Haus und ist nur noch ein.*Es fehlen Güter/.test(m.text))).toBe(true);
+  });
+
+  it('baut in Westdeutschland höchstens zwei Häuser im Monat aus, und zwar schon im ersten Jahr', () => {
+    p = neuePartie(7, profilVon('westdeutschland'), 'land');
+    const bessere = (): number => Object.values(p.gebaeude).filter(g => g.typ === 'wohnhaus' && (g.stufe ?? 1) > 1).length, anfang = bessere();
+    let vorher = anfang;
+    for (let i = 0; i < 12 * schritteProMonat(p); i++) {
+      Object.assign(p.staaten[0].vorrat, { nahrung: 500, kohle: 500, gueter: 200 });
+      schritt(p);
+      if ((i + 1) % schritteProMonat(p)) continue;
+      expect(bessere() - vorher).toBeLessThanOrEqual(WOHNEN.imMonat);
+      vorher = bessere();
+    }
+    expect(bessere()).toBeGreaterThan(anfang + 8);
   });
 
   it('hebt je Bezirk höchstens ein Haus im Monat', () => {

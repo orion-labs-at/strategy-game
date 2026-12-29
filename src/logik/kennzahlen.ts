@@ -149,7 +149,8 @@ function wohnlage(s: Staat, g: Gebaeude, deckung: number): Lage {
   const verfall = (g.guete ?? 0) < 0 && wohnmangel(s, deckung, stufe, true);
   if (verfall) return { text: `${name}: Es ${verfall}, das Haus verfällt`, art: 'warten' };
   if (stufe === WOHNEN.stufen.length) return { text: `${name}: Besser wohnt niemand`, art: 'gut' };
-  const fehlt = wohnmangel(s, deckung, stufe + 1);
+  const fehlt = wohnmangel(s, deckung, stufe + 1), prozent = (n: number): number => Math.floor(n * 100), ab = WOHNEN.stufen[stufe].gueterAb;
+  if (fehlt && s.politik.gueter < ab) return { text: `${name}: Für ein besseres Haus fehlen Güter. ${prozent(s.politik.gueter)} von 100 gewünschten sind da, nötig sind ${prozent(ab)}`, art: 'gut' };
   return { text: fehlt ? `${name}: Für ein besseres Haus ${fehlt}` : `${name}: Wird bald ausgebaut`, art: 'gut' };
 }
 
@@ -157,7 +158,7 @@ function wohnlage(s: Staat, g: Gebaeude, deckung: number): Lage {
 export function wohnmangel(s: Staat, deckung: number, stufe: number, halten = false): string | null {
   if (s.hunger > 0) return 'fehlt Nahrung';
   if (s.kaelte > 0) return 'fehlt Kohle';
-  if (stufe >= 2 && s.politik.gueter < (halten ? WOHNEN.gueterMangel : WOHNEN.gueterAb)) return 'fehlen Güter';
+  if (stufe >= 2 && s.politik.gueter < (halten ? WOHNEN.gueterMangel : WOHNEN.stufen[stufe - 1].gueterAb)) return 'fehlen Güter';
   return stufe >= 3 && deckung < WOHNEN.stromAb ? 'fehlt Strom' : null;
 }
 

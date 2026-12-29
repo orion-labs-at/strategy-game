@@ -7,7 +7,7 @@ import {
   ganzeProzent, kommtAn, kraftwerke, landesgruende, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlstand, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
-import { ereigniswerte } from './werte/ereignisse';
+import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
 import { gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { GRUNDPREIS } from './werte/handel';
 import { AMPEL, AMPELNAMEN, HILFT, LAGE, type Kernwert, type Wertfrage } from './werte/lage';
@@ -228,6 +228,7 @@ export function zeitleiste(p: Partie): Termin[] {
   if (s.ziel) { const z = zielwerte(s.ziel.was); neu('ziel', s.ziel.bis, `Ziel: ${z.titel}`, `${Math.min(z.menge, Math.max(0, Math.floor(zielFortschritt(p, s))))} von ${z.menge} geschafft. ${z.text}.`); }
   if (s.ereignis) neu('bedenkzeit', s.ereignis.bis, `Bedenkzeit: ${ereigniswerte(s.ereignis.art).titel}`, `Danach gilt ${zitat(ereigniswerte(s.ereignis.art).wahlen[0].name)}.`, { bezirk: s.bezirke.length > 1 ? s.ereignis.bezirk : -1 });
   if (s.naht) neu('ankuendigung', s.naht.ab, 'Es liegt etwas in der Luft', vorfalltext(p, s, s.naht, ereigniswerte(s.naht.art).anzeichen), { bezirk: s.bezirke.length > 1 ? s.naht.bezirk : -1 });
+  if (p.weltlage && p.weltlage.ab > m) { const w = WELTLAGEN[p.weltlage.nr], { name } = WAREN[w.ware]; neu('ankuendigung', p.weltlage.ab, `Weltmarkt: ${name} wird ${w.faktor > 1 ? 'teurer' : 'billiger'}`, `${w.vorbote} ${w.faktor > 1 ? 'Wer viel davon braucht, deckt sich vorher ein.' : 'Wer verkaufen will, tut es besser vorher.'}`); }
   for (const a of p.angebote) if (a.an === SPIELER || a.von === SPIELER) neu('bedenkzeit', a.bis, `Bedenkzeit: Vertrag über ${WAREN[a.ware].name}`, 'Danach verfällt das Angebot.');
   if (s.brief) neu('bedenkzeit', s.brief.bis, 'Leserbrief', 'Danach wandert er in die Ablage.', { bezirk: s.brief.bezirk });
   s.bezirke.forEach((b, bezirk) => { if (b.streik) neu('streik', b.streik.ab > m ? b.streik.ab : b.streik.bis, b.streik.ab > m ? `Streik droht ${imBezirk(b.name)}` : `Streik ${imBezirk(b.name)} endet`, b.streik.ab > m ? 'Hebst du dort vorher die Stimmung, fällt er aus.' : 'Dann wird wieder gearbeitet.', { bezirk }); });

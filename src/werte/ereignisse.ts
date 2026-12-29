@@ -583,12 +583,13 @@ export const ORTSWECHSEL = 0.55;
 
 /** Ereignisse, die den Weltmarkt für alle bewegen */
 export const WELTLAGEN = [
-  { ware: 'oel', faktor: 1.7, monate: 9, text: 'Tanker laufen auf Grund, Raffinerien brennen. Öl wird knapp und teuer.' },
-  { ware: 'nahrung', faktor: 1.6, monate: 8, text: 'Dürre auf drei Kontinenten. Nahrung wird teuer.' },
-  { ware: 'stahl', faktor: 1.5, monate: 10, text: 'Alle bauen gleichzeitig. Die Welt reißt sich um Stahl.' },
-  { ware: 'gueter', faktor: 0.65, monate: 8, text: 'Volle Schaufenster, leere Taschen. Güter verkaufen sich schlecht.' },
-  { ware: 'erz', faktor: 1.5, monate: 8, text: 'Streik in den großen Gruben. Erz wird knapp.' },
-  { ware: 'oel', faktor: 0.65, monate: 8, text: 'Neue Felder erschlossen. Öl ist billig wie nie.' },
-  { ware: 'holz', faktor: 1.6, monate: 7, text: 'Waldbrände im Norden. Holz wird teuer.' },
-] as const satisfies readonly { ware: Ware; faktor: number; monate: number; text: string }[];
-export const WELTLAGE_REGEL = { erste: 14, von: 16, bis: 28 };
+  { ware: 'oel', faktor: 1.7, monate: 9, vorbote: 'Die Reeder melden Ärger auf den Tankerrouten.', text: 'Tanker laufen auf Grund, Raffinerien brennen. Öl wird knapp und teuer.' },
+  { ware: 'nahrung', faktor: 1.6, monate: 8, vorbote: 'Auf drei Kontinenten hat es seit Wochen nicht geregnet.', text: 'Dürre auf drei Kontinenten. Nahrung wird teuer.' },
+  { ware: 'stahl', faktor: 1.5, monate: 10, vorbote: 'Überall werden Fabriken geplant, und jede braucht Stahl.', text: 'Alle bauen gleichzeitig. Die Welt reißt sich um Stahl.' },
+  { ware: 'gueter', faktor: 0.65, monate: 8, vorbote: 'Im Ausland bleiben die Läden auf ihrer Ware sitzen.', text: 'Volle Schaufenster, leere Taschen. Güter verkaufen sich schlecht.' },
+  { ware: 'erz', faktor: 1.5, monate: 8, vorbote: 'In den großen Gruben im Ausland gärt es.', text: 'Streik in den großen Gruben. Erz wird knapp.' },
+  { ware: 'oel', faktor: 0.65, monate: 8, vorbote: 'In der Wüste wird gebohrt, und es riecht nach Öl.', text: 'Neue Felder erschlossen. Öl ist billig wie nie.' },
+  { ware: 'holz', faktor: 1.6, monate: 7, vorbote: 'Im Norden ist der Wald trocken wie Zunder.', text: 'Waldbrände im Norden. Holz wird teuer.' },
+] as const satisfies readonly { ware: Ware; faktor: number; monate: number; /** Steht schon vorher in den Meldungen und im Handel */ vorbote: string; text: string }[];
+/** Monat der ersten Weltlage, Abstand bis zur nächsten, und so viele Monate vorher gibt es Anzeichen */
+export const WELTLAGE_REGEL = { erste: 14, von: 16, bis: 28, vorher: 2 };

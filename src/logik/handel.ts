@@ -185,7 +185,7 @@ function markte(p: Partie, ware: Ware, staaten: Staat[], wege: ReturnType<typeof
   }
   const { kauft, verkauft } = haendler(p, ware, staaten, bietet, sucht);
   const rauf = markt.nachfrage + kauft, runter = markt.angebot * MARKT.angebotZaehlt + verkauft, druck = (rauf - runter) / Math.max(4, rauf + runter);
-  const lage = p.weltlage && WELTLAGEN[p.weltlage.nr].ware === ware ? WELTLAGEN[p.weltlage.nr].faktor : 1, ziel = ueblich * lage;
+  const lage = weltlageFuer(p, ware)?.faktor ?? 1, ziel = ueblich * lage;
   markt.vorher = preis;
   markt.preis = klemme(preis * (1 + MARKT.schritt * druck) + (ziel - preis) * (lage === 1 ? MARKT.rueckkehr : 0.18), ueblich * MARKT.tiefst, ueblich * MARKT.hoechst);
   merkePreis(markt);
@@ -213,14 +213,25 @@ function haendler(p: Partie, ware: Ware, staaten: Staat[], bietet: number[], suc
   return { kauft, verkauft };
 }
 
-/** Alle paar Jahre gerät der Weltmarkt durcheinander. */
+/** Die Weltlage, die den Preis dieser Ware gerade bewegt, oder null. Eine nur angekündigte zählt noch nicht. */
+export function weltlageFuer(p: Partie, w: Ware): (typeof WELTLAGEN)[number] | null {
+  const l = p.weltlage;
+  return l && monat(p) >= l.ab && WELTLAGEN[l.nr].ware === w ? WELTLAGEN[l.nr] : null;
+}
+
+/** Alle paar Jahre gerät der Weltmarkt durcheinander. Anzeichen gibt es vorher, damit man sich eindecken kann. */
 export function weltlageMonat(p: Partie): void {
-  const m = monat(p);
+  const m = monat(p), sage = (text: string, art: 'warnung' | 'info') => { for (const s of weltstaaten(p)) melde(p, s.nr, `Weltmarkt: ${text}`, art); };
   if (p.weltlage && m >= p.weltlage.bis) p.weltlage = null;
-  if (p.weltlage || m < p.weltlageAb) return;
-  const nr = Math.floor(zufall(p) * WELTLAGEN.length), w = WELTLAGEN[nr];
-  p.weltlage = { nr, bis: m + w.monate };
-  p.weltlageAb = m + w.monate + WELTLAGE_REGEL.von + Math.floor(zufall(p) * (WELTLAGE_REGEL.bis - WELTLAGE_REGEL.von));
-  for (const s of weltstaaten(p)) melde(p, s.nr, `Weltmarkt: ${w.text}`, w.faktor > 1 ? 'warnung' : 'info');
+  if (p.weltlage) {
+    const w = WELTLAGEN[p.weltlage.nr];
+    if (m === p.weltlage.ab) sage(w.text, w.faktor > 1 ? 'warnung' : 'info');
+    return;
+  }
+  if (m < p.weltlageAb - WELTLAGE_REGEL.vorher) return;
+  const nr = Math.floor(zufall(p) * WELTLAGEN.length), w = WELTLAGEN[nr], ab = p.weltlageAb;
+  p.weltlage = { nr, ab, bis: ab + w.monate };
+  p.weltlageAb = ab + w.monate + WELTLAGE_REGEL.von + Math.floor(zufall(p) * (WELTLAGE_REGEL.bis - WELTLAGE_REGEL.von));
+  sage(`${w.vorbote} In ${WELTLAGE_REGEL.vorher} Monaten könnte ${WAREN[w.ware].name} ${w.faktor > 1 ? 'teurer' : 'billiger'} werden.`, 'info');
 }
 

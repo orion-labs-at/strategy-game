@@ -23,7 +23,7 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große K
 | --- | --- |
 | Karte ziehen, WASD, Pfeile | Karte verschieben |
 | Mausrad, Plus und Minus | Zoomen |
-| Q und E | Karte drehen |
+| Rechte Maustaste ziehen, Q und E | Karte drehen |
 | H | Zur Hauptstadt |
 | R | Nächste Ruine zeigen (Westdeutschland) |
 | P | Büro: Gesetze, Steuern, Volk, Presse |
@@ -36,7 +36,7 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große K
 | Umschalttaste beim Bauen | Mehrere hintereinander bauen |
 | Rechtsklick, Esc | Abbrechen, dann Menü |
 
-Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleiste. Drehen geht nur mit den Tasten Q und E. Bauen und Entscheiden geht auch in der Pause.
+Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleiste. Alles geht auch nur mit der Maus. Bauen und Entscheiden geht auch in der Pause.
 
 **Wenn du nicht weiterweißt:** Die Staatssekretärin unten links nennt die nützlichsten nächsten Schritte und warum. Ein Klick auf eine der fünf Ampeln oben beantwortet, warum es dort gut oder schlecht steht.
 
