@@ -21,6 +21,7 @@ import { Ende } from './ende';
 import { Staatsbuero } from './staatsbuero';
 import { Titelblatt } from './titelblatt';
 import { Warumfenster } from './warum';
+import { Ton } from './ton';
 import { Weltfenster, type Weltreiter } from './weltfenster';
 import { Zeigertext } from './zeigertext';
 import { Zeitleiste } from './zeitleiste';
@@ -71,6 +72,7 @@ export class Leitstand {
   readonly akte: Entscheidungskarte;
   /** Easter Eggs: was gerade zu finden ist und was schon im Album klebt */
   readonly kurioses = new Kurioses(this);
+  readonly ton: Ton;
   /** Kartenebene Stimmung und der Wechsel von Tag und Nacht. Beides ist nur Anzeige. */
   stimmung = false;
   tagnacht = true;
@@ -125,7 +127,8 @@ export class Leitstand {
     this.akte = new Entscheidungskarte(this);
     this.zeigertext = new Zeigertext(this);
     this.titelblatt = new Titelblatt(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.titelblatt, this.warum, this.akte, this.ende, this.menue];
+    this.ton = new Ton(this);
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
 
@@ -236,15 +239,22 @@ export class Leitstand {
 
   /* ---------- Bedienen ---------- */
 
-  tue(b: Befehl): Ergebnis {
+  /** Hier geht jeder Befehl des Spielers durch, auch aus Büro, Akte, Handel und Welt. Sonst bliebe der Stempel stumm. */
+  befiehl(b: Befehl): Ergebnis {
     const e = this.spiel.befehl(b);
+    this.ton.zuBefehl(b, e);
+    return e;
+  }
+
+  tue(b: Befehl): Ergebnis {
+    const e = this.befiehl(b);
     this.probeFuer = '';
     this.zeigeAn();
     return e;
   }
 
   setzeTempo(stufe: number): void {
-    this.spiel.befehl({ art: 'tempo', tempo: TEMPI[stufe] });
+    this.befiehl({ art: 'tempo', tempo: TEMPI[stufe] });
     this.tue({ art: 'pause', an: false });
   }
 
@@ -376,6 +386,7 @@ export class Leitstand {
     this.tagnacht = this.einstellungen.tagnacht;
     this.buehne.stelleGrafik(this.einstellungen.grafik);
     document.documentElement.dataset.schrift = String(this.einstellungen.schrift);
+    this.ton.stelle();
     if (Object.keys(neu).length) this.zeigeAn();
   }
 
@@ -484,6 +495,7 @@ export class Leitstand {
     this.akte.vergiss();
     this.staat.vergiss();
     this.ende.vergiss();
+    this.ton.vergiss();
     this.zeigeAn();
     this.ersterBlick();
   }

@@ -419,3 +419,5 @@ body:is(.staat-offen, .welt-offen, .markt-offen) :is(.depeschen, .berater, .lage
 }
 @media (max-height: 800px) and (max-width: 1259px) { .auskunft { max-height: calc(100vh - var(--kopf) - var(--leiste) - 192px); } }
 @media (prefers-reduced-motion: reduce) { .depeschen .neu button, .titelblatt, .stempel { animation: none; } .titelblatt { transform: rotate(-1.2deg); } .stempel { transform: rotate(-3deg); } .messer.dick i, .auszaehlen .messer i { transition: none; } }
+
+.tonhinweis { position: fixed; z-index: 60; left: 50%; bottom: 40%; transform: translateX(-50%); margin: 0; padding: 10px 18px; border-radius: 6px; background: rgba(20, 32, 30, 0.94); color: #f4ecd8; font-weight: 700; pointer-events: none; }

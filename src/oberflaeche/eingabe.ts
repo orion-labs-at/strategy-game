@@ -76,9 +76,11 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     for (const t of gedrueckt) leitstand.richtung[RICHTUNG[t][0]] += RICHTUNG[t][1];
   };
   window.addEventListener('keydown', e => {
-    if (leitstand.menue.offen || leitstand.ende.offen) return;
     const ziel = e.target as HTMLElement;
     if (e.ctrlKey || e.metaKey || e.altKey || ziel instanceof HTMLInputElement || ziel instanceof HTMLSelectElement) return;
+    // Der Ton klingt auch im Menü und am Wahlabend, also muss er sich dort abschalten lassen.
+    if ((e.key === 'l' || e.key === 'L') && !e.repeat) { leitstand.ton.schalte(); return; }
+    if (leitstand.menue.offen || leitstand.ende.offen) return;
     if (RICHTUNG[e.code] && !leitstand.verdeckt) { gedrueckt.add(e.code); lenke(); e.preventDefault(); return; }
     if (e.repeat) return;
     if (e.code === 'Space') {

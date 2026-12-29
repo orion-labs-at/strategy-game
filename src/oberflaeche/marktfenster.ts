@@ -33,7 +33,7 @@ export class Marktfenster implements Handelsrahmen {
   }
 
   tue(b: Befehl): boolean {
-    const e = this.leitstand.spiel.befehl(b);
+    const e = this.leitstand.befiehl(b);
     this.fehler = e.ok ? '' : e.grund;
     this.leitstand.zeigeAn();
     this.male(true);

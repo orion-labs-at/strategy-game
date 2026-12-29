@@ -73,7 +73,7 @@ export class Weltfenster {
   }
 
   tue(b: Befehl): boolean {
-    const e = this.leitstand.spiel.befehl(b);
+    const e = this.leitstand.befiehl(b);
     this.fehler = e.ok ? '' : e.grund;
     this.stand = this.seitenstand = '';
     this.leitstand.zeigeAn();

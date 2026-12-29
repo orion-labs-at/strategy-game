@@ -30,7 +30,8 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `src/lagesicht.ts` | Teil der Schnittstelle: Ampeln, „Warum?“, Zeitleiste, Fäden, Vergleich, Wahlabend | `logik/index.ts`, `werte` |
 | `src/kuriosesicht.ts` | Teil der Schnittstelle: Easter Eggs, was gerade wo zu finden ist | `logik/index.ts`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
-| `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht` |
+| `src/klang` | Musik und Geräusche, ganz im Code erzeugt | Typen aus `schnittstelle.ts` |
+| `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht`, `klang` |
 | `tests` | Regeln, ganze Partien, Texte, Kamera. Helfer in `hilfen.ts` | alles |
 | `werkzeug` | Skripte, die die beiden Karten erzeugen | |
 
@@ -85,6 +86,14 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
 - **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`
 
+### `src/klang`
+
+- **`partitur`** schreibt Noten: ausgeschriebene Themen, dazu Begleitung und Soli, die Takt für Takt entstehen. Läuft ohne Browser
+- **`proben`** rechnet Klavier, Vibraphon, Bass, Pauke und Besen als Zahlenreihen aus, `instrumente` spielt sie und dazu Bläser und Streicher. Jede Probe gibt es einmal, `fuelleLager` rechnet sie nach und nach voraus
+- **`geraeusche`** baut jedes Geräusch aus Rauschen und Tönen, `anlage` ist das Mischpult: Lautstärken, Vorrang, Umgebung, Takt der Musik. Jedes Stück behält seine Stelle, denn Tag und Nacht wechseln alle Minuten
+- **`lage`** entscheidet, welches Stück und welches Geräusch passt. Reine Funktionen, dort wird abgestimmt
+- **`oberflaeche/ton.ts`** hört dem Spiel zu. Nur dort hängt der Klang am Spiel. Sieg und Niederlage spielt `ende` selbst, sobald das Ergebnis dasteht
+
 ## Regeln
 
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
@@ -99,6 +108,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Jede Wahl zeigt ihre Folgen vorher.** Wer nicht antwortet, bekommt nach der Bedenkzeit die erste Antwort.
 - **Texte im Spiel:** deutsch, geduzt, kurz, ohne Gedankenstriche, passend zu 1950. Bezeichner deutsch und ohne Umlaute.
 - **Echt und erfunden:** Länder und Städte sind echt, Personen, Parteien und Zeitungen erfunden. Keine Namen, Bilder oder Töne aus anderen Spielen. Alle Bilder entstehen im Code.
+- **Ton allein trägt nie eine Aussage.** Jedes Geräusch steht für etwas, das auch zu sehen ist. Telefon und Sirene bei Angriffen bleiben für Staatschefs und Krieg frei.
 - **Farbe allein trägt nie eine Aussage.** Dazu gehört ein Zeichen, Muster oder Text. `prefers-reduced-motion` gilt.
 - **Keine weiteren Bibliotheken** ohne Begründung. Bisher TypeScript, Vite, Vitest und three.js.
 - **Massenware als Instanzen.** Richtwert: unter 300 Zeichenaufrufe und unter 1 Million Dreiecke.
@@ -113,6 +123,8 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **`zufall` oder `wuerfel`.** `zufall(p)` verändert den Spielstand und darf nur in Regeln stehen. In Abfragen gehört `wuerfel` oder `waehleAus`, sonst ändert das Hinsehen die Partie.
 - **Spielstand geändert?** Dann `VERSION` in `logik/partie.ts` erhöhen (jetzt 10). Ältere Stände werden abgelehnt, umgerechnet wird nicht. `spielstand.ts` vergleicht mit einer frischen Partie, neue Felder brauchen deshalb schon beim Start einen Wert. Ausnahme ist ein freiwilliges Feld wie `Staat.schnaps`: Es fehlt, bis es gebraucht wird, und `spielstand.ts` prüft es eigens. Dann bleibt die Nummer.
 - **Neues Ereignis?** Immer ans Ende von `EREIGNISSE`. Die Stelle in der Liste geht in den Zufall ein, ein Einschub ändert alle Partien.
+- **Meldung umformuliert?** `klang/lage.ts` erkennt Bauende, Streik, Wahl und Abstimmung am Anfang des Satzes. Ein Test vergleicht die Sätze.
+- **Neuer Knopf mit einem Befehl?** In der Oberfläche immer `leitstand.befiehl` oder `tue`, nie `spiel.befehl`. Sonst bleiben Stempel, Hammer und Ablehnung stumm. Ein Test sucht danach.
 - **Karte geändert?** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Sonst malt die Ansicht nichts neu, und gemerkte Arbeitswege bleiben alt.
 - **`europa.ts` und `westdeutschland.ts` sind erzeugt.** Nie von Hand ändern, sondern über `werkzeug/`.
 - **Reihenfolge am Monatsende** steht in `partie.ts` (`monatEnde`) und in `docs/REGELN.md`, Abschnitt 2. Beides gemeinsam ändern.

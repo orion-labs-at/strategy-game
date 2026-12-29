@@ -156,7 +156,7 @@ export class Entscheidungskarte {
   private waehle(e: Entscheidung, i: number): void {
     if (performance.now() < this.frischBis) return;
     if (e.art === 'ziel' && this.vorgemerkt !== i) { this.vorgemerkt = i; this.frischBis = performance.now() + SCHONFRIST_MS / 2; this.aktualisiere(); return; }
-    const r = this.leitstand.spiel.befehl(e.wahlen[i].aktion);
+    const r = this.leitstand.befiehl(e.wahlen[i].aktion);
     this.fehler = r.ok ? '' : r.grund;
     if (r.ok) {
       this.nimmZurueck(e);

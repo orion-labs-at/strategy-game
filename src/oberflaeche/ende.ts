@@ -80,6 +80,7 @@ export class Ende {
       maleWahlkarte(bild, karte, lage.staat, w.bezirke, fertig);
       if (fertig.size < folge.length) return;
       clearInterval(this.uhr);
+      this.leitstand.ton.spiele(w.gewonnen ? 'sieg' : 'niederlage');
       sofort.remove();
       const { mitte, rechts, fuss: knoepfe } = this.ergebnis(w);
       schluss.replaceChildren(...echte(mitte));
@@ -155,6 +156,7 @@ export class Ende {
     const dauer = [jahre ? jahre === 1 ? '1 Jahr' : `${jahre} Jahre` : '', rest ? rest === 1 ? '1 Monat' : `${rest} Monate` : ''].filter(Boolean).join(' und ') || 'keinen ganzen Monat';
     this.oeffne('Ende der Amtszeit', el('header', {}, el('h1', {}, ende!.art === 'abgewaehlt' ? 'Abgewählt' : 'Gestürzt'), el('p', { class: 'unterzeile' }, `${lage.zeit.datum}. Du warst ${dauer} im Amt.${staat.von > 1 ? ` Platz ${staat.platz} von ${staat.von} in der Welt.` : ''}`)),
       el('div', { class: 'wahlspalten ohne-karte' }, el('div', { class: 'schluss' }, ...echte(a.mitte), this.leitstand.imLand ? this.damals() : null), el('div', { class: 'schluss' }, ...echte(a.rechts))), el('div', { class: 'reihe fuss' }, ...echte(a.fuss)));
+    this.leitstand.ton.spiele('niederlage');
   }
 }
 
