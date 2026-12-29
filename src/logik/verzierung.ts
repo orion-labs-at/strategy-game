@@ -1,4 +1,5 @@
 import { ANZEIGENLISTE, anzeigenwerte, type Anzeigenart } from '../werte/anzeigen';
+import { WENDEPUNKTE } from '../werte/chronik';
 import { BEKANNTMACHUNGEN, SPRUECHE } from '../werte/fundstuecke';
 import { GRUNDPREIS } from '../werte/handel';
 import { URSACHEN, WAHL } from '../werte/politik';
@@ -60,8 +61,8 @@ export function waehleAnzeige(p: Partie, s: Staat, schlecht: boolean): Anzeigena
 
 /* ---------- Radio ---------- */
 
-/** Hat der Rundfunk in diesem Monat etwas Schlechtes, ein Gesetz oder eine Entscheidung zu melden? Dann entfällt die Unterhaltung. Alles andere steht ohnehin in der Zeitung daneben. */
-export const nachrichtGehtVor = (p: Partie, s: Staat): boolean => s.politik.zeitung.some(a => a.monat === monat(p) && (a.schlecht || a.art === 'gesetz' || a.art === 'entscheidung') && a.texte.some(t => t.blatt === 'rundfunk'));
+/** Hat der Rundfunk in diesem Monat etwas Schlechtes, einen Wendepunkt, ein Gesetz oder eine Entscheidung zu melden? Dann entfällt die Unterhaltung. Alles andere steht ohnehin in der Zeitung daneben. */
+export const nachrichtGehtVor = (p: Partie, s: Staat): boolean => s.politik.zeitung.some(a => a.monat === monat(p) && (a.schlecht || a.art === 'gesetz' || a.art === 'entscheidung' || WENDEPUNKTE.includes(a.art)) && a.texte.some(t => t.blatt === 'rundfunk'));
 
 /** Einmal im Monat gewinnt die erste Zeile, die passt. Hat sie keinen Anlass, entscheidet das Los unter ihresgleichen. Geht eine Nachricht vor, bleibt sie für später aufgehoben. */
 export function radioMonat(p: Partie, s: Staat): void {

@@ -169,6 +169,7 @@ describe('Radio und Plakate', () => {
   });
 
   it('heben die Zeile auf, wenn der Rundfunk etwas Schlechtes oder eine Entscheidung meldet, sonst nicht', () => {
+    stelle(0); drucke(p, s, 'wahlGewonnen', -1, { p: 61 }); radioMonat(p, s); expect(satire(p).radio).toBeNull();
     stelle(1); drucke(p, s, 'streik', 1, {}); radioMonat(p, s);
     expect(radioart(p, s)).toBeNull(); expect(satire(p).radio).toBeNull();
     stelle(2); drucke(p, s, 'wahlkampf', -1, { p: 50 }); radioMonat(p, s);
