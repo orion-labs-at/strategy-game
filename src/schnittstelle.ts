@@ -22,7 +22,6 @@ import { AUSGABEN, AUSGABENLISTE, STEUERLISTE, STEUERREGEL, steuerwerte, type St
 import { STROM } from './werte/regionen';
 import type { Schnapsidee } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
-import { anzahlText } from './werte/themen';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
 import { WESTDEUTSCHLAND } from './werte/westdeutschland';
 import { BETRIEB, NOTHILFE, TRAEGER, type Hilfsart } from './werte/wirtschaft';
@@ -561,7 +560,7 @@ const stadtstaende = (p: Partie): Stadtstand[] => stadtlagen(p, SPIELER).map(x =
   const geraeumt = Math.max(0, x.damals - x.ruinen);
   const i = p.gebaeude[p.bebaut[x.feld]].innenstadt, name = i ? STADTSTILE[i.stil].name : '';
   const innenstadt: Innenstadtstand = i ? { stand: i.fertig ? 'fertig' : 'bau', stil: i.stil, text: i.fertig ? `${name}. Das bleibt so.` : `${name}, fertig im ${datum(i.bis)}.`, post: i.fertig ? stadtpost(p, x.name, x.bezirk, i.stil) : null }
-    : { stand: x.ruinen ? 'truemmer' : 'offen', stil: null, text: x.ruinen ? `Noch ${anzahlText(x.ruinen, 'Trümmerfeld', 'Trümmerfelder')}, dann entscheidest du: alt oder neu?` : 'Alle Trümmer sind weg. Wie baust du auf?', post: null };
+    : { stand: x.ruinen ? 'truemmer' : 'offen', stil: null, text: x.ruinen ? `Noch ${x.ruinen === 1 ? 'ein Trümmerfeld' : `${x.ruinen} Trümmerfelder`}, dann entscheidest du: alt oder neu?` : 'Alle Trümmer sind weg. Wie baust du auf?', post: null };
   return { ...x, geraeumt, innenstadt, text: !x.damals ? 'Hier lag nichts in Trümmern.' : x.ruinen ? `${geraeumt} von ${x.damals} Trümmerfeldern geräumt` : 'Alle Trümmer sind weg.' };
 });
 

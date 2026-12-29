@@ -5,6 +5,8 @@ import type { Leitstand } from './leitstand';
 
 /** So lange bleibt die Karte liegen, wenn niemand sie anfasst */
 const DAUER_MS = 16_000;
+/** Wer hinfährt, sieht erst die Stadt. Dann kommt die nächste Karte. */
+const SCHAUEN_MS = 6_000;
 const FOTO = { breite: 640, hoehe: 340 };
 
 /**
@@ -19,6 +21,8 @@ export class Ansichtskarte {
   private zeigt: Stadtstand | null = null;
   private monat = -1;
   private bis = 0;
+  private zuletzt = 0;
+  private frueh = 0;
   private haelt = false;
 
   constructor(private readonly leitstand: Leitstand) {
@@ -36,13 +40,16 @@ export class Ansichtskarte {
   aktualisiere(): void {
     const { leitstand } = this, { monat } = leitstand.lage.zeit, jetzt = performance.now();
     if (!this.kennt || monat !== this.monat) this.siehNach(monat);
+    // War die Seite im Hintergrund, hat niemand gelesen.
+    if (jetzt - this.zuletzt > 1000) this.bis += jetzt - this.zuletzt;
+    this.zuletzt = jetzt;
     const warten = leitstand.verdeckt || leitstand.menue.offen || leitstand.ende.offen || leitstand.akte.offen;
     if (this.zeigt) {
       // Neben einer offenen Auskunft fehlt auf kleinen Schirmen der Platz. Auch dann läuft die Zeit nicht ab.
       if (warten || this.haelt || getComputedStyle(this.kasten).visibility === 'hidden') this.bis = Math.max(this.bis, jetzt + DAUER_MS / 3);
       else if (jetzt > this.bis) this.lege();
     }
-    if (!this.zeigt && !warten && this.stapel.length) this.zeige(this.stapel.shift()!);
+    if (!this.zeigt && !warten && jetzt > this.frueh && this.stapel.length) this.zeige(this.stapel.shift()!);
     this.kasten.hidden = !this.zeigt || warten;
   }
 
@@ -62,7 +69,7 @@ export class Ansichtskarte {
     bild.setAttribute('aria-label', stil === 'alt' ? 'Marktplatz mit Brunnen und Giebelhäusern' : 'Breite Straße mit Autos und hellen Häusern');
     this.kasten.dataset.stil = stil;
     this.kasten.replaceChildren(
-      el('button', { class: 'postkarte', title: 'Auf der Karte ansehen', onclick: () => { this.lege(); this.leitstand.feiere(stadt.feld); } },
+      el('button', { class: 'postkarte', title: 'Auf der Karte ansehen', onclick: () => { this.lege(); this.frueh = performance.now() + SCHAUEN_MS; this.leitstand.feiere(stadt.feld); } },
         el('span', { class: 'post-bild' }, bild, gruss), el('span', { class: 'post-text' }, post.text), el('span', { class: 'post-von' }, post.von), el('span', { class: 'post-bringt' }, ...post.bringt.map(x => el('b', {}, x)))),
       el('button', { class: 'zu', title: 'Weglegen', 'aria-label': 'Ansichtskarte weglegen', onclick: () => this.lege() }, '×'));
     this.zeigt = stadt;
