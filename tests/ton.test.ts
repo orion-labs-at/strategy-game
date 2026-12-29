@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tageslauf } from '../src/ansicht/licht';
 import { Anlage } from '../src/klang/anlage';
 import { fuelleLager, Instrumente } from '../src/klang/instrumente';
+import type { Umgebung } from '../src/klang/lage';
 import { Schreiber, STUECKE, takteImStueck, wuerfelAb, type Stueckname } from '../src/klang/partitur';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
 import { Ton } from '../src/oberflaeche/ton';
@@ -104,18 +105,19 @@ function buehne() {
   const l = {
     lage: { staat, meldungen: [M(1, 'Es geht los.')], gebaeude: [], zeit: { monat: 5, pause: false }, ende: null as object | null },
     einstellungen: { musik: 2, geraeusche: 2, stumm: false }, menue: { offen: false, amStart: false, erneuere() {} }, ende: { offen: false }, staat: { offen: false }, markt: { offen: false }, welt: { offen: false },
-    kamera: { x: 0, y: 0, entfernung: 20, weite: 0.1 }, buehne: { nacht: 0, startLaeuft: false, startBeginnt: false, demonstranten: 0 }, spiel: { ampel: () => [] }, wurzel: { querySelector: () => null },
-    verdeckt: false, laeuft: true, schautZu: false, fragen: 0, gefragt: 0, offeneFragen() { l.gefragt++; return Array.from({ length: l.fragen }); },
+    kamera: { x: 0, y: 0, entfernung: 20, weite: 0.1 }, buehne: { nacht: 0, startLaeuft: false, startBeginnt: false, demonstranten: 0 }, spiel: { ampel: () => [] }, wurzel: { querySelector: (): object | null => l.zeitung ? {} : null },
+    verdeckt: false, laeuft: true, schautZu: false, fragen: 0, gefragt: 0, zeitung: false, offeneFragen() { l.gefragt++; return Array.from({ length: l.fragen }); },
     stelleEin(neu: object) { Object.assign(l.einstellungen, neu); ton.stelle(); },
   };
-  const ton: Ton = new Ton(l as unknown as Leitstand), gehoert: string[] = [], gewuenscht: string[] = [];
+  const ton: Ton = new Ton(l as unknown as Leitstand), gehoert: string[] = [], gewuenscht: string[] = [], umgebung: Umgebung[] = [];
   const an = () => (ton as unknown as { starte(): void }).starte(), anlage = () => (ton as unknown as { anlage: Anlage | null }).anlage;
   vi.spyOn(Anlage.prototype, 'spiele').mockImplementation(was => { gehoert.push(was); });
   vi.spyOn(Anlage.prototype, 'plane').mockImplementation(() => {});
   vi.spyOn(Anlage.prototype, 'wuensche').mockImplementation(s => { if (gewuenscht.at(-1) !== s) gewuenscht.push(String(s)); });
+  vi.spyOn(Anlage.prototype, 'umgib').mockImplementation(u => { umgebung.push(u); });
   /** Lässt Zeit vergehen, so wie der Leitstand alle 120 ms die Anzeigen auffrischt */
   const warte = (ms: number) => { for (let t = 0; t < ms; t += 120) { vi.advanceTimersByTime(120); ton.aktualisiere(); } return gehoert.splice(0); };
-  return { l, ton, an, anlage, warte, gewuenscht };
+  return { l, ton, an, anlage, warte, gewuenscht, umgebung };
 }
 
 describe('Ton zum Spiel', () => {
@@ -145,6 +147,22 @@ describe('Ton zum Spiel', () => {
     expect(schluss).toContain("spiele('niederlage')");
   });
 
+  it('lässt am Wahlabend die Musik stehen, das Land draußen und die Zeitung liegen', () => {
+    const { l, warte, an, gewuenscht, umgebung } = buehne();
+    Object.assign(l.lage.staat, { wahlIn: 1, zustimmung: 44 });
+    an(); warte(3000);
+    expect(umgebung.at(-1)!.voegel).toBeGreaterThan(0);
+    // Die Wahl ist vorbei, die nächste kommt erst in vier Jahren. Die Zeitung ist schon gedruckt.
+    l.ende.offen = l.zeitung = true; l.lage.staat.wahlIn = 48;
+    expect(warte(20000)).toEqual([]);
+    expect(gewuenscht, 'kein Umschlag mitten in der Auszählung').toEqual(['sorge']);
+    expect(umgebung.at(-1)).toMatchObject({ voegel: 0, stadt: 0, werke: 0, menge: 0 });
+    l.ende.offen = false;
+    expect(warte(600)).toEqual(['zeitung']);
+    warte(9000);
+    expect(gewuenscht).toEqual(['sorge', 'aufbau']);
+  });
+
   it('klopft nicht, wenn dieselbe Sache gerade als Eilmeldung kam', () => {
     const { l, warte, an } = buehne();
     an(); warte(600);
@@ -166,6 +184,9 @@ describe('Ton zum Spiel', () => {
     expect(gewuenscht, 'später gilt die Bedenkzeit').toEqual(['aufbau', 'krise']);
     warte(6000);
     expect(gewuenscht).toEqual(['aufbau', 'krise', 'aufbau']);
+    // Auch wer mitten im Spiel einen anderen Stand lädt, wartet nicht.
+    ton.vergiss(); l.lage.staat.unruhe = 'streik'; warte(600);
+    expect(gewuenscht).toEqual(['aufbau', 'krise', 'aufbau', 'krise']);
   });
 
   it('lässt die Rakete einmal je Start donnern und klopft erst nach der Landung', () => {

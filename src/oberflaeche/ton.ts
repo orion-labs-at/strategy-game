@@ -97,10 +97,12 @@ export class Ton {
     const stueck = start ? 'aufbau' : musikZu(lage.staat, leitstand.spiel.ampel(), buehne.nacht);
     // Auf dem Startbildschirm zählt die Lage noch nicht. Danach gilt sie sofort und nicht erst nach der Bedenkzeit.
     if (start) { this.anlage.wuensche(stueck); this.stimmung.seit = 0; }
+    // Nach der Wahl liegt die nächste weit weg. Ohne diese Zeile schlüge die Musik mitten in der Auszählung ins Heitere um, auch bei einer Abwahl.
+    else if (leitstand.ende.offen && this.stimmung.seit) { /* bleibt, wie sie war, bis das Fenster zugeht */ }
     else if (stueck !== this.stimmung.stueck || !this.stimmung.seit) { if (!this.stimmung.seit) this.anlage.wuensche(stueck); this.stimmung = { stueck, seit: jetzt }; }
     else if (jetzt - this.stimmung.seit > BEDENKZEIT) this.anlage.wuensche(stueck);
-    // Im Büro bleibt das Land draußen vor dem Fenster.
-    this.anlage.umgib(leitstand.verdeckt || leitstand.menue.offen ? { ...STILL, wind: 0.12 } : umgebungZu(lage, { x: kamera.x, y: kamera.y, entfernung: kamera.entfernung, weite: kamera.weite }, buehne.nacht, buehne.demonstranten));
+    // Im Büro und am Wahlabend bleibt das Land draußen vor dem Fenster.
+    this.anlage.umgib(leitstand.verdeckt || leitstand.menue.offen || leitstand.ende.offen ? { ...STILL, wind: 0.12 } : umgebungZu(lage, { x: kamera.x, y: kamera.y, entfernung: kamera.entfernung, weite: kamera.weite }, buehne.nacht, buehne.demonstranten));
     this.laeute();
   }
 
@@ -126,7 +128,8 @@ export class Ton {
   }
 
   private hoereFenster(): void {
-    const { leitstand } = this, zeitung = !!leitstand.wurzel.querySelector('.titelblatt:not([hidden])'), buero = leitstand.staat.offen || leitstand.markt.offen || leitstand.welt.offen, startet = leitstand.buehne.startBeginnt;
+    // Am Wahlabend liegt die Zeitung unsichtbar hinter dem Fenster. Sie raschelt erst, wenn sie danach noch daliegt.
+    const { leitstand } = this, zeitung = !leitstand.ende.offen && !!leitstand.wurzel.querySelector('.titelblatt:not([hidden])'), buero = leitstand.staat.offen || leitstand.markt.offen || leitstand.welt.offen, startet = leitstand.buehne.startBeginnt;
     if (zeitung && !this.zeitung) this.spiele('zeitung');
     if (buero !== this.buero) this.spiele('papier');
     if (startet && !this.startete) this.spiele('rakete');
