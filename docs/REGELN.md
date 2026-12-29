@@ -702,7 +702,7 @@ Acht erfundene Vereine wachsen aus der Lage im Land, immer zwei sind sich spinne
 | Monat | Was geschieht |
 |---|---|
 | 0 bis 5 | Im Register stehen zwei oder drei kleine Vereine, die in dieser Partie nicht als Anzeige erscheinen |
-| 6 | Der erste Verein entsteht. Es gewinnt das Paar, das im Vergleich zu einer üblichen Partie am besten zur Lage passt. Der Startwert gibt jedem Paar bis zu 0,6 dazu, sonst käme fast immer dasselbe |
+| 6 | Der erste Verein entsteht. Es gewinnt das Paar, das im Vergleich zu einer üblichen Partie am besten zur Lage passt. Der Startwert gibt jedem Paar bis zu 0,6 dazu, sonst käme fast immer dasselbe. Kündigt sich im selben Monat etwas Ernstes an, wird später gegründet |
 | 12 | Sein Gegner entsteht |
 | nächste zwei Briefplätze | Jeder schreibt dir einmal. Unter jeder Antwort steht, ob der Verein wächst oder schrumpft, und welche Akte droht |
 | 18 bis 25 | Wer einen Marktplatz füllt, bekommt seine Akte. Füllen beide einen, kommt stattdessen das Bündnis. Bis Monat 22 wartet sie, falls noch ein Brief aussteht |
@@ -716,7 +716,7 @@ Acht erfundene Vereine wachsen aus der Lage im Land, immer zwei sind sich spinne
 **Was daraus folgt:** Wer beide Briefe liegen lässt, bekommt fast immer das Bündnis. Wer einen Verein füttert und den anderen bremst, bekommt meist die eigene Akte des gefütterten. Wer beide bremst, hat meist Ruhe.
 
 - **Wirkung:** Ein Brief bewegt höchstens 5 je Gruppe im Bezirk und kostet höchstens 12 Geld. Eine Akte bewegt höchstens 5 je Gruppe und kostet höchstens 20 Geld. Nach Wählern gewichtet bleibt jede Antwort unter 1 Punkt. Die erste Antwort kostet nie Geld und ärgert ein wenig, weil sie nach Ablauf der Frist gilt
-- **In der Not** entsteht kein Verein, und Briefe und Akten warten. Ist die Akte in Monat 26 noch nicht angekündigt, fällt sie aus. Vor ihr kommen Nachgeschichten der nächsten 4 Monate, eine laufende Schnapsidee und jedes ernste Ereignis, das schon reif ist
+- **In der Not** entsteht kein Verein, und Briefe und Akten warten. Nur was schon auf dem Tisch liegt, bleibt liegen. Ist die Akte in Monat 26 noch nicht angekündigt, fällt sie aus, ebenso wenn ihr Verein vorher unter 60 schrumpft. Vor ihr kommen Nachgeschichten der nächsten 4 Monate, eine laufende Schnapsidee und jedes ernste Ereignis, das schon reif ist, auch wenn es erst reift, während sie wartet
 - **Nach einer gewonnenen Wahl** beginnt der Fahrplan neu, mit einem Paar, das noch nicht dran war. Weil bis zur nächsten Wahl 48 Monate vergehen, streckt sich alles: Der erste Verein entsteht nach 10 Monaten, ab Monat 44 ist Ruhe. Jeder Verein kommt höchstens einmal je Partie
 - **Gemessen** mit 48 Startwerten bis zur ersten Wahl, der Beraterin gefolgt: Ohne Antwort auf Briefe steigt das Ergebnis im Mittel von 57,9 auf 58,5 %, mit der ersten Antwort von 57,8 auf 58,2 %, mit der letzten von 57,9 auf 58,1 %. Einzeln eingesetzt bewegt jede Antwort auf eine Vereinsakte die Wahl um −0,4 bis +0,9 Punkte und jede Antwort auf einen Vereinsbrief um höchstens 0,4 (16 Startwerte)
 - **Im Spielstand** bleibt, welcher Verein wann und in welchem Bezirk seinen großen Tag hatte und was du geantwortet hast. Darauf bauen später Umzüge und Spuren auf der Karte auf
@@ -725,7 +725,7 @@ Acht erfundene Vereine wachsen aus der Lage im Land, immer zwei sind sich spinne
 
 Anzeigen, Radiozeilen, Wahlplakate, Tafeln, Bekanntmachungen, Sätze der Staatssekretärin und Titel sind Verzierung. Nichts davon bewegt Geld, Stimmung oder Zufall. Der Schalter „Satire“ in den Einstellungen blendet sie aus, die Partie bleibt dieselbe.
 
-- **Wann nicht gescherzt wird:** wenn mehr als 5 % hungern oder frieren, solange ein ernstes Ereignis oder der Lastenausgleich offen oder angekündigt ist, und 3 Monate nach der Antwort auf ein ernstes Ereignis. In der Not sagt das Radio nur, dass die Unterhaltung entfällt
+- **Wann nicht gescherzt wird:** wenn mehr als 5 % hungern oder frieren, solange ein ernstes Ereignis oder der Lastenausgleich offen oder angekündigt ist, und 3 Monate nach der Antwort auf ein ernstes Ereignis. In der Not sagt das Radio nur, dass die Unterhaltung entfällt. Auch schon gedruckte Anzeigen verschwinden so lange aus dem Kiosk
 - **Anzeigen:** höchstens eine je Ausgabe, nie neben einer schlechten Nachricht, jede einmal je Partie. Was zur Lage passt, geht vor. „Aus aller Welt“ kommt höchstens alle 3 Monate. Zwei oder drei Vereinszeilen je Partie bleiben für das Vereinsregister aufgehoben
 - **Radio:** Eine Nachricht des Landesrundfunks aus diesem Monat geht vor. Sonst läuft die erste passende Zeile, jede einmal je Partie. Ist keine übrig, kommt noch einmal die Nachricht vom letzten Monat, sonst Tanzmusik
 - **Wahlplakate:** in den 6 Monaten vor der Wahl, immer alle vier Parteien zugleich

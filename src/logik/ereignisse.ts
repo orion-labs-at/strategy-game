@@ -193,13 +193,15 @@ export function ereignisMonat(p: Partie, s: Staat): void {
 /** Sucht das reifste Ereignis. Ist zu lange Ruhe, muss es nicht mehr ganz reif sein, wohl aber schon wachsen. */
 function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
   const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von;
-  // Eine Vereinsakte lässt den anderen den Vortritt und wartet, solange niemandem zum Lachen ist.
-  const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (darfScherzen(p, s) ? faellig[0] : undefined);
+  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da); };
+  // Eine Vereinsakte lässt den anderen den Vortritt. Sie wartet auch, solange niemandem zum Lachen ist oder etwas Ernstes reif ist, das jetzt kommen kann.
+  const spass = darfScherzen(p, s) && !EREIGNISLISTE.some(art => ereigniswerte(art).ernst && (s.reife[art] ?? 0) >= R.reif && bereit(art));
+  const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (spass ? faellig[0] : undefined);
   if (folge) { s.nachspiel = s.nachspiel.filter(x => x !== folge); sageAn(p, s, folge.art, 1, folge.bezirk, []); return; }
   let best: Ereignisart | null = null, wert = -1e9;
   for (const art of EREIGNISLISTE) {
     const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1), reife = s.reife[art] ?? 0;
-    if (!w.reift || reife <= 0 || da < s.ereignisAb || !passt(p, art, da)) continue;
+    if (!bereit(art)) continue;
     if (reife < R.reif && (m + 1 < spaetestens || da > m + 1)) continue;
     // Was erst nach der Frist da wäre, kommt nur, wenn sonst gar nichts ansteht.
     const n = reife + wuerfel(p.startwert, EREIGNISLISTE.indexOf(art), s.nr, Math.floor(m / 12)) * R.gleichstand - (da > spaetestens ? 1e6 : 0);

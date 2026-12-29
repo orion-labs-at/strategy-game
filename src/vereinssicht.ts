@@ -48,10 +48,10 @@ export function vereinsregister(p: Partie): Vereinsregister | null {
   return { erklaert: REGISTER.erklaert, zeilen: [...jetzt.map(v => zeile(s, v, lage, darf)), ...klein], frueher: alle.filter(v => !jetzt.includes(v)).map(v => VEREINE[v.art].name), regierung: darf ? REGISTER.regierung : null };
 }
 
-/** Wer hinter einem Vereinsbrief steht und was aus deiner Antwort werden kann */
+/** Wer hinter einem Vereinsbrief steht und was aus deiner Antwort werden kann. null auch, wenn der Verein inzwischen fertig ist: Dann ändert deine Antwort an ihm nichts mehr. */
 export interface Vereinspost { name: string; groesse: string; spruch: string | null; danach: string }
 export function vereinspost(s: Staat, brief: Briefart): Vereinspost | null {
-  const art = briefwerte(brief).verein, v = art && s.vereine?.find(x => x.art === art);
+  const art = briefwerte(brief).verein, v = art && laufende(s).find(x => x.art === art);
   if (!art || !v) return null;
   const { name, spruch = null } = VEREINE[art], titel = (e: Ereignisart): string => satz(ereigniswerte(e).titel), zuZweit = laufende(s).length > 1;
   return { name, groesse: groesse(v.stand).name, spruch, danach: `Füllt der Verein einen Marktplatz, kommt: ${titel(hoehepunktVon(art))}${zuZweit ? ` Schafft es auch der Gegner, kommt: ${titel(buendnisVon(art))}` : ''}` };

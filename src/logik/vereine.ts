@@ -79,20 +79,26 @@ function gruende(p: Partie, s: Staat, art: Vereinsart, stand: number): void {
 
 /* ---------- Monatswechsel ---------- */
 
+const hier = (p: Partie, s: Staat): boolean => p.umfang === 'land' && s.nr === SPIELER;
+
+/** Nach den Ereignissen: Kündigt sich heute etwas Ernstes an, gründet heute niemand einen Verein. */
+export function gruendungsMonat(p: Partie, s: Staat): void {
+  if (!hier(p, s)) return;
+  const { jetzt } = fahrplan(p, s), aktiv = laufende(s);
+  if (jetzt < R.erster || jetzt >= R.spaetestens || !darfScherzen(p, s)) return;
+  const erster = aktiv.length ? null : passendesPaar(p, s, lagewerte(p, s));
+  if (erster) gruende(p, s, erster, R.start[0]);
+  else if (aktiv.length === 1 && jetzt >= R.zweiter) gruende(p, s, gegnerVon(aktiv[0].art), R.start[1]);
+}
+
 /** Vor den Ereignissen: Was heute eingereiht wird, kann sich noch heute ankündigen. */
 export function vereinMonat(p: Partie, s: Staat): void {
-  if (p.umfang !== 'land' || s.nr !== SPIELER) return;
-  const { jetzt, mal } = fahrplan(p, s), lage = lagewerte(p, s), { hoehepunkt: H } = R;
-  wachse(s, lage, mal);
-  const aktiv = laufende(s);
-  if (jetzt >= R.erster && jetzt < R.spaetestens && darfScherzen(p, s)) {
-    const erster = aktiv.length ? null : passendesPaar(p, s, lage);
-    if (erster) gruende(p, s, erster, R.start[0]);
-    else if (aktiv.length === 1 && jetzt >= R.zweiter) gruende(p, s, gegnerVon(aktiv[0].art), R.start[1]);
-  }
+  if (!hier(p, s)) return;
+  const { jetzt, mal } = fahrplan(p, s), { hoehepunkt: H } = R, aktiv = laufende(s);
+  wachse(s, lagewerte(p, s), mal);
   if (!aktiv.length) return;
-  // Nicht mehr rechtzeitig angekündigt: Dann eben nicht. Vor der Wahl ist Ruhe.
-  if (jetzt >= R.verfall) s.nachspiel = s.nachspiel.filter(x => !vonVereinen(x));
+  // Eine wartende Akte fällt aus, wenn ihr Verein inzwischen geschrumpft ist oder die Zeit nicht mehr reicht. Vor der Wahl ist Ruhe.
+  s.nachspiel = s.nachspiel.filter(x => !vonVereinen(x) || jetzt < R.verfall && ereigniswerte(x.art).verein!.every(a => aktiv.some(v => v.art === a && v.stand >= R.gross)));
   if (jetzt < H.von || unterwegs(s)) return;
   const gross = aktiv.filter(v => v.stand >= R.gross);
   if (jetzt >= R.verfall || !gross.length && jetzt >= H.schlaf) { for (const v of aktiv) v.ende = 'schlaeft'; return; }
@@ -111,7 +117,7 @@ function platzFrei(p: Partie, s: Staat): boolean {
 
 /** Der Brief, der auf dem nächsten freien Platz kommt, statt eines gewöhnlichen. Jeder Verein schreibt einmal. */
 export function vereinsbrief(p: Partie, s: Staat): Briefart | null {
-  if (p.umfang !== 'land' || s.nr !== SPIELER || unterwegs(s) || fahrplan(p, s).jetzt >= R.ruhe || !darfScherzen(p, s)) return null;
+  if (!hier(p, s) || unterwegs(s) || fahrplan(p, s).jetzt >= R.ruhe || !darfScherzen(p, s)) return null;
   const v = laufende(s).find(x => x.brief === undefined && monat(p) > x.seit);
   if (!v) return null;
   v.brief = monat(p);

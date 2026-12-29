@@ -6,7 +6,7 @@ import { chronik, leserbrief, zeitleiste } from '../src/lagesicht';
 import { ereignisMonat } from '../src/logik/ereignisse';
 import { beantworte, briefMonat } from '../src/logik/leserbriefe';
 import { hatVerein } from '../src/logik/scherz';
-import { vereinMonat } from '../src/logik/vereine';
+import { gruendungsMonat, vereinMonat } from '../src/logik/vereine';
 import { registerzeilen } from '../src/logik/verzierung';
 import { neuesSpiel } from '../src/schnittstelle';
 import { vereinsregister } from '../src/vereinssicht';
@@ -30,7 +30,7 @@ function lauf(bis: number, antwort: { akte?: number; brief?: number } = {}, vorh
   const seen: { m: number; art: string }[] = [];
   let akte = s.ereignis, brief = s.brief;
   for (let m = monat(p) + 1; m <= bis; m++) {
-    stelle(m); vorher?.(m); vereinMonat(p, s); ereignisMonat(p, s); briefMonat(p, s);
+    stelle(m); vorher?.(m); vereinMonat(p, s); ereignisMonat(p, s); gruendungsMonat(p, s); briefMonat(p, s);
     if (s.ereignis && s.ereignis !== akte) { seen.push({ m, art: s.ereignis.art }); s.geld = 5000; fuehreAus(p, 0, { art: 'entscheide', wahl: antwort.akte ?? 0 }); }
     if (s.brief && s.brief !== brief) { seen.push({ m, art: s.brief.art }); if (antwort.brief !== undefined) { s.geld = 5000; beantworte(s, antwort.brief); } }
     akte = s.ereignis; brief = s.brief;
@@ -110,6 +110,7 @@ describe('Wachsen', () => {
 describe('Fahrplan', () => {
   it('Monat 6 der erste, Monat 12 sein Gegner, jeder mit Meldung und Eintrag in der Chronik', () => {
     const neu: number[] = [];
+    s.ereignisAb = 99;
     lauf(14, {}, m => { if ((s.vereine?.length ?? 0) > neu.length) neu.push(m - 1); });
     expect(neu).toEqual([R.erster, R.zweiter]);
     const [a, b] = s.vereine!; expect(gegnerVon(a.art)).toBe(b.art);
@@ -161,7 +162,7 @@ describe('Fahrplan', () => {
 
   it('Nicht jede Partie beginnt mit demselben Paar', () => {
     const paare = new Set<string>();
-    for (let w = 1; w <= 60; w++) { p = land(w); [s] = p.staaten; stelle(R.erster); vereinMonat(p, s); const [v] = s.vereine!; paare.add([v.art, gegnerVon(v.art)].sort().join()); }
+    for (let w = 1; w <= 60; w++) { p = land(w); [s] = p.staaten; stelle(R.erster); gruendungsMonat(p, s); const [v] = s.vereine!; paare.add([v.art, gegnerVon(v.art)].sort().join()); }
     expect(paare.size).toBeGreaterThanOrEqual(2);
   });
 });
@@ -235,6 +236,34 @@ describe('Brief, Höhepunkt und Bündnis', () => {
     expect(vonVereinen(lauf(27))).toEqual([]); expect(kreise().every(v => v.ende === 'schlaeft')).toBe(true); expect(s.nachspiel.some(x => x.art === 'wanderung')).toBe(false);
   });
 
+  it('Kündigt sich im selben Monat etwas Ernstes an, gründet niemand einen Verein', () => {
+    // Der Weizen steht im Monat 6 schlecht. Bis die Akte beantwortet ist, und drei Monate danach, bleibt es still.
+    s.reife = { ernteausfall: 1000 }; s.ereignisAb = 0; stelle(5);
+    lauf(6); expect(s.naht?.art).toBe('ernteausfall'); expect(s.vereine).toBeUndefined();
+    s.naht = null; lauf(7); expect(s.vereine).toHaveLength(1);
+  });
+
+  it('Etwas Ernstes, das reif ist und jetzt kommen kann, geht vor. Danach ist der Verein dran.', () => {
+    const steht = (monat_: number): void => { p = land(3); [s] = p.staaten; paar(70, 40); s.nachspiel = [{ art: 'wanderung', ab: 18, bezirk: 1 }]; s.reife = { hochwasser: 1000 }; stelle(monat_); ereignisMonat(p, s); };
+    const { monate } = ereigniswerte('hochwasser'), da = [...Array(12).keys()].map(i => 17 + i), jetzt = da.find(m => monate!.includes((m + 1) % 12))!, spaeter = da.find(m => !monate!.includes((m + 1) % 12))!;
+    steht(jetzt); expect(s.naht?.art).toBe('hochwasser'); expect(s.nachspiel.map(x => x.art)).toEqual(['wanderung']);
+    // Außer der Zeit kann es noch gar nicht kommen, dann blockiert es auch nichts.
+    steht(spaeter); expect(s.naht?.art).toBe('wanderung');
+  });
+
+  it('Schrumpft der Verein, bevor sich seine Akte ankündigt, fällt sie aus. Aus dem Bündnis wird die Akte des Größeren.', () => {
+    paar(70, 70); s.ereignisAb = 99; stelle(18); vereinMonat(p, s); expect(s.nachspiel.map(x => x.art)).toEqual(['spirale']);
+    kreise()[0].stand = 20; stelle(19); vereinMonat(p, s); expect(s.nachspiel.map(x => x.art)).toEqual([hoehepunktVon('geradelinie')]);
+    kreise()[1].stand = 20; stelle(20); vereinMonat(p, s); expect(s.nachspiel).toEqual([]);
+  });
+
+  it('Ist der Verein fertig, bevor du seinen Brief beantwortest, verspricht der Brief nichts mehr über ihn', () => {
+    s.vereine = [verein('kreisdenker', 45, { brief: 20, ende: 'schlaeft' })]; s.brief = { art: briefVon('kreisdenker'), bezirk: 1, nr: 20, bis: 23 };
+    const b = leserbrief(p)!;
+    expect(b.verein).toBeNull(); expect(b.antworten.every(a => a.verein === null)).toBe(true); expect(b.antworten.some(a => a.folgen.length > 0)).toBe(true);
+    s.geld = 500; expect(beantworte(s, 0).ok).toBe(true); expect(kreise()[0].stand).toBe(45);
+  });
+
   it('Eine laufende Schnapsidee geht vor', () => {
     paar(70, 70); s.schnaps = [{ was: 'mond', ab: 15 } as never]; stelle(18); vereinMonat(p, s); expect(s.nachspiel).toEqual([]);
   });
@@ -257,7 +286,7 @@ describe('Vereinsregister', () => {
     s.hunger = 0.4; const not = vereinsregister(p)!; expect(not.zeilen).toHaveLength(2); expect(not.regierung).toBeNull(); expect(not.zeilen.every(z => z.zusatz === null)).toBe(true);
   });
 
-  it('gibt es im Testlauf Europa nicht', () => { const e = neuePartie(1, profilVon('westdeutschland')); expect(vereinsregister(e)).toBeNull(); e.takt = 10 * MONAT; vereinMonat(e, e.staaten[0]); expect(e.staaten[0].vereine).toBeUndefined(); });
+  it('gibt es im Testlauf Europa nicht', () => { const e = neuePartie(1, profilVon('westdeutschland')); expect(vereinsregister(e)).toBeNull(); e.takt = 10 * MONAT; vereinMonat(e, e.staaten[0]); gruendungsMonat(e, e.staaten[0]); expect(e.staaten[0].vereine).toBeUndefined(); });
 });
 
 describe('Spielstand', () => {
@@ -272,9 +301,20 @@ describe('Spielstand', () => {
     const heil = (v: unknown): boolean => { const x = JSON.parse(alsText(p)); (x.partie ?? x).staaten[0].vereine = v; return ausText(JSON.stringify(x)).ok; };
     expect(heil([verein('kreisdenker'), verein('geradelinie')])).toBe(true);
     expect(heil([verein('kreisdenker', 70, { ende: 'gross', da: 20, bezirk: 1, wahl: 0 }), verein('geradelinie', 3, { ende: 'schlaeft' }), verein('autoclub')])).toBe(true);
-    expect(heil({})).toBe(false); expect(heil([verein('kreisdenker'), verein('kreisdenker')])).toBe(false); expect(heil([verein('gibtsnicht' as never)])).toBe(false); expect(heil([verein('kreisdenker', 101)])).toBe(false); expect(heil([verein('kreisdenker', null as never)])).toBe(false);
+    expect(heil({})).toBe(false); expect(heil([verein('kreisdenker'), verein('kreisdenker')])).toBe(false); for (const art of ['gibtsnicht', 'toString', 'constructor', '__proto__']) expect(heil([verein(art as never, 5, { ende: 'schlaeft' })]), art).toBe(false); expect(heil([verein('kreisdenker', 101)])).toBe(false); expect(heil([verein('kreisdenker', null as never)])).toBe(false);
     expect(heil([verein('kreisdenker'), verein('autoclub')]), 'keine Gegner').toBe(false); expect(heil([verein('kreisdenker', 70, { ende: 'gross' })]), 'ohne Monat').toBe(false); expect(heil([verein('kreisdenker', 70, { ende: 'gross', da: 20, bezirk: 99 })])).toBe(false);
     expect(heil([verein('kreisdenker', 70, { ende: 'gross', da: 20, bezirk: 1, wahl: 9 })])).toBe(false); expect(heil([verein('kreisdenker', 70, { ende: 'weg' as never })])).toBe(false);
+  });
+
+  it('lehnt halbe Angaben ab, die später Unsinn anzeigen würden', () => {
+    const laedt = (tu: (x: Staat) => void): boolean => { const x = JSON.parse(alsText(p)) as Partie; tu(x.staaten[0]); return ausText(JSON.stringify(x)).ok; };
+    const gross = (mehr: object) => (x: Staat): void => { x.vereine = [verein('kreisdenker', 70, { ende: 'gross', da: 20, bezirk: 1, ...mehr })]; };
+    expect(laedt(gross({}))).toBe(true); expect(laedt(gross({ da: -1 }))).toBe(false); expect(laedt(gross({ da: 1.5 }))).toBe(false); expect(laedt(gross({ seit: 6.5 }))).toBe(false);
+    expect(laedt(x => { x.vereine = [verein('kreisdenker', 70, { bezirk: 1 })]; }), 'Ort ohne großen Tag').toBe(false);
+    const brief = (mehr: object) => (x: Staat): void => { x.brief = { art: 'moped', bezirk: 1, nr: 3, bis: 6, ...mehr }; };
+    expect(laedt(brief({}))).toBe(true); for (const mehr of [{ art: 'toString' }, { bezirk: 'constructor' }, { bezirk: 99 }]) expect(laedt(brief(mehr)), JSON.stringify(mehr)).toBe(false);
+    const wartet = (mehr: object) => (x: Staat): void => { x.nachspiel = [{ art: 'spirale', ab: 20, bezirk: -1, ...mehr }]; };
+    expect(laedt(wartet({}))).toBe(true); for (const mehr of [{ art: 'toString' }, { bezirk: null }]) expect(laedt(wartet(mehr as object)), JSON.stringify(mehr)).toBe(false);
   });
 
   it('gleicher Startwert, gleiche Vereine, und Nachsehen ändert nichts', () => {

@@ -359,14 +359,14 @@ export interface Leserbrief {
 export function leserbrief(p: Partie): Leserbrief | null {
   const s = spieler(p), { brief } = s;
   if (!brief) return null;
-  const w = briefwerte(brief.art), { name: bezirk } = s.bezirke[brief.bezirk], [stadt] = STAEDTE.filter(x => p.bezirk[x.feld] === brief.bezirk);
+  const w = briefwerte(brief.art), { name: bezirk } = s.bezirke[brief.bezirk], [stadt] = STAEDTE.filter(x => p.bezirk[x.feld] === brief.bezirk), verein = vereinspost(s, brief.art);
   return {
     schluessel: `l-${brief.art}-${brief.nr}`, titel: w.titel, text: fuelle(w.text, { ...bezirksworte(bezirk), stadt: stadt.name }),
     absender: { ...briefschreiber(p, brief), ort: w.absender?.stadt ?? bezirk }, bezirk: brief.bezirk, in: Math.max(0, brief.bis - monat(p)),
     antworten: w.antworten.map((a, i) => ({
-      name: a.name, text: a.text, grund: briefProblem(s, i), aktion: { art: 'leserbrief', antwort: i }, verein: a.stand ? `Der Verein ${a.stand > 0 ? 'wächst' : 'schrumpft'}` : null,
+      name: a.name, text: a.text, grund: briefProblem(s, i), aktion: { art: 'leserbrief', antwort: i }, verein: verein && a.stand ? `Der Verein ${a.stand > 0 ? 'wächst' : 'schrumpft'}` : null,
       folgen: [...(a.geld ? [{ text: `−${-a.geld} Geld`, gut: false }] : []), ...GRUPPENLISTE.flatMap(g => { const n = kommtAn(s, a.stimmung[g] ?? 0); return n ? [{ text: `${GRUPPEN[g].name} ${imBezirk(bezirk)} ${mitVorzeichen(n)}`, gut: n > 0 }] : []; })],
     })),
-    verein: vereinspost(s, brief.art), weglegen: { art: 'leserbrief', antwort: null },
+    verein, weglegen: { art: 'leserbrief', antwort: null },
   };
 }
