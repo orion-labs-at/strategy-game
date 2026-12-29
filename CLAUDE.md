@@ -30,6 +30,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `src/lagesicht.ts` | Teil der Schnittstelle: Ampeln, „Warum?“, Zeitleiste, Fäden, Vergleich, Wahlabend | `logik/index.ts`, `werte` |
 | `src/satiresicht.ts` | Teil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Titel | `logik/index.ts`, `werte` |
 | `src/vereinssicht.ts` | Teil der Schnittstelle: Vereinsregister, wer hinter einem Vereinsbrief steht, „Warum jetzt“ bei Vereinsakten | `logik/index.ts`, `werte` |
+| `src/kuriosesicht.ts` | Teil der Schnittstelle: Easter Eggs, was gerade wo zu finden ist | `logik/index.ts`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht` |
 | `tests` | Regeln, ganze Partien, Texte, Kamera. Helfer in `hilfen.ts` | alles |
@@ -44,10 +45,12 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `politik`, `steuern` | Gruppen, Parteien, Gesetze, Ursachen der Stimmung, Wahl, Streik, Versprechen, Steuern |
 | `szenarien`, `westdeutschland` | Startlage der zehn Städte, Karte (erzeugt) |
 | `ereignisse`, `figuren`, `leserbriefe`, `ziele` | Geschichten, wiederkehrende Personen, Briefe, Staatsziele |
+| `schnapsideen` | Zehn Einfälle, die der Spieler selbst erlässt. Ihre Nachspiele stehen in `ereignisse` vor den Vereinsakten |
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
 | `scherz` | Wann gelacht werden darf und worauf eine Zeile wartet (`Moment`) |
 | `vereine` | Acht Vereine in vier Paaren: Wortführer, woraus sie wachsen, Fahrplan, Größen. Ihre Briefe stehen in `leserbriefe`, ihre Akten in `ereignisse`, jeweils mit dem Feld `verein` |
 | `anzeigen`, `radio`, `fundstuecke`, `titel` | Satire am Rand: Anzeigen und Plakate, Sendungen, Tafeln, Zettel und Sätze der Beraterin, Titel am Wahlabend |
+| `kuriositaeten` | Easter Eggs: wann, wo, welcher Text und was daran stimmt. Quellen als Kommentar |
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
 | `karte` | Kartengröße, Gelände, Rohstoffe und Wegkosten für beide Partien, dazu die Form der Hauptstadtkarten |
 | `staaten`, `welt`, `europa`, `regionen`, `bots` | Testlauf Europa: Staaten, Karte (erzeugt), Ausbau, Bots. In `regionen` stehen auch die Stromwerte für beide |
@@ -64,6 +67,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `volk`, `haushalt`, `nothilfe` | Essen, Heizen, Zuzug, Wohnstufen, Steuern und Ausgaben, Hilfe |
 | `politik`, `stimmung`, `wahl` | Gesetze und Versprechen, Ursachen und Streik, Wahlkampf, Wahl und Umsturz |
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
+| `schnapsideen` | Erlassen, Ruhezeit, welches Nachspiel kommt, dazu Zwerg, Rakete und Biergärten für die Karte |
 | `presse`, `chronik`, `meldungen`, `buerger` | Was gedruckt, gemerkt, gemeldet und gesagt wird |
 | `scherz`, `verzierung` | `darfScherzen`, der einzige Schalter für jeden Witz, und welche Anzeige, Radiozeile oder Tafel gerade dran ist |
 | `vereine` | Gründung, Wachsen, Brief, Höhepunkt oder Bündnis der Vereine, nur in Westdeutschland und nur für den Spieler |
@@ -79,11 +83,13 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Szene:** `buehne` baut auf und zeichnet. `kamera`, `blick` (Mausklick trifft Feld), `licht` (Tag und Nacht), `grafikstufen` (was Einfach und Mittel weglassen, wann Automatisch heruntergeht), `relief`, `boden`, `natur`, `grenzen`
 - **Häuser:** `modell` und `bauteile` sind der Baukasten, `gebaeudemodelle` und `stadtmodelle` die Modelle, `bauten` stellt sie auf
 - **Bewegung:** `leben` (Träger, Rauch), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
+- **Easter Eggs:** `kuriosmodelle` sind die Modelle, `ansicht/kurioses` stellt sie auf die Karte und bewegt sie, `oberflaeche/kurioses` ist der Wächter: Klicks, Funde, was gerade zu lesen ist
+- **Schnapsideen:** `schnapsbilder` stellt Mondrakete, Riesenzwerg und Festzelte auf, die Modelle liegen in `schnapsmodelle`. `raketenflug` ist der Start als reine Funktion der Zeit
 - **Flach:** `schilder`, `stimmungsbild`, `lagekarte`, `weltbild`, `warenbilder`, `flagge`, `farben`
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`
 - **Fenster:** `entscheidungskarte`, `titelblatt`, `ende`, `wahlkarte`, `menue`, `einstellungen`, `speicher`, `marktfenster` und `handelsblatt` (Handel), `weltfenster`, `staatenblatt`, `staatseditor` (Europa)
-- **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`
+- **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
 - **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`
 
 ## Regeln
@@ -91,7 +97,8 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur aus `logik/zufall.ts`. Über Wahl, Streik und Weltmarktkrisen entscheidet nie ein Wurf, sondern eine Ursache, die der Spieler vorher sieht.
 - **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots nehmen dieselben Aktionen zu denselben Kosten.
-- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht` und `vereinssicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht` und `kuriosesicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Eier ändern nie den Spielstand,** auch nicht die Regeln oder die Balance. Was gefunden ist, merkt sich nur der Browser, Klicks nur die laufende Sitzung. Nie `drucke`, `melde` oder ein neues Feld in der Partie.
 - **Zahlen gehören nach `src/werte`,** Texte ebenso. Neue Gesetze, Ereignisse, Briefe und Ziele sind nur Daten.
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.
 - **Jede Wirkung auf die Stimmung hat eine Ursache mit Namen,** die der Spieler sieht. Alle stehen in `ursachen` in `logik/stimmung.ts`.
@@ -131,13 +138,23 @@ So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Wa
 - **Eine Vorausrechnung.** Wie lange Vorrat und Kasse reichen, sagt nur `logik/versorgung.ts`. Ampel, Warnung, Handel und Beraterin lesen dort. Wer woanders nachrechnet, erzeugt Widersprüche auf dem Bildschirm.
 - **Zwei Ratgeber.** `logik/landrat.ts` berät in Westdeutschland, `logik/rat.ts` in Europa und steuert dort zugleich die Bots.
 - **`zufall` oder `wuerfel`.** `zufall(p)` verändert den Spielstand und darf nur in Regeln stehen. In Abfragen gehört `wuerfel` oder `waehleAus`, sonst ändert das Hinsehen die Partie.
-- **Spielstand geändert?** Dann `VERSION` in `logik/partie.ts` erhöhen (jetzt 10). Ältere Stände werden abgelehnt, umgerechnet wird nicht. `spielstand.ts` vergleicht mit einer frischen Partie, neue Felder brauchen deshalb schon beim Start einen Wert.
+- **Spielstand geändert?** Dann `VERSION` in `logik/partie.ts` erhöhen (jetzt 10). Ältere Stände werden abgelehnt, umgerechnet wird nicht. `spielstand.ts` vergleicht mit einer frischen Partie, neue Felder brauchen deshalb schon beim Start einen Wert. Ausnahme ist ein freiwilliges Feld wie `Staat.schnaps`: Es fehlt, bis es gebraucht wird, und `spielstand.ts` prüft es eigens. Dann bleibt die Nummer.
+- **Neues Ereignis?** Immer ans Ende von `EREIGNISSE`. Die Stelle in der Liste geht in den Zufall ein, ein Einschub ändert alle Partien.
 - **Karte geändert?** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Sonst malt die Ansicht nichts neu, und gemerkte Arbeitswege bleiben alt.
 - **`europa.ts` und `westdeutschland.ts` sind erzeugt.** Nie von Hand ändern, sondern über `werkzeug/`.
 - **Reihenfolge am Monatsende** steht in `partie.ts` (`monatEnde`) und in `docs/REGELN.md`, Abschnitt 2. Beides gemeinsam ändern.
 - **Balance ist ein Test.** Wer nichts tut, verliert. Wer der Beraterin folgt, gewinnt knapp. Wer die Steuern überzieht, verliert. Die Spielweisen stehen in `tests/hilfen.ts` und `tests/zusammenspiel.test.ts`. Nach jeder Zahl, die Geld, Stimmung oder Versorgung bewegt, laufen lassen.
 - **Zahl geändert?** Dann auch `docs/REGELN.md` ändern. Einige Zahlen wiederholen die Tests mit Absicht.
 - **Das Büro zeichnet sich ständig neu.** `buero/baustein.ts` gleicht nur Unterschiede ab, damit Fokus und Bildlauf bleiben. Kein `innerHTML` darüber schreiben.
+
+## Ein neues Easter Egg
+
+1. Eintrag in `KURIOSITAETEN` in `werte/kuriositaeten.ts`: Titel, Art, Stempel „Wahr“ oder „Erfunden“, Texte mit Zeitraum, Albumtext. Spieltexte bis 180 Zeichen, Albumtexte bis 240. Wahr ist nur, was eine Quelle hat, und die steht als Kommentar darüber. Keine echten Personen, Firmen und Filmtitel.
+2. `wo` sagt, wer antwortet: `karte` (ein freies Feld, dazu `ort`), `haus` (dazu eine Zeile in `HAEUSER` in `kuriosesicht.ts`), `haushalt` und `gesetze` (Zettel auf dem Blatt) oder `vermischtes` (Ausschnitt in der Presse, höchstens zwei zugleich).
+3. Steht etwas auf der Karte, kommt das Modell in `ansicht/kuriosmodelle.ts` und eine Zeile in `AUFBAU` in `ansicht/kurioses.ts`. Dort ist nur `Kuriosbild` bekannt: Name, Feld, Haus, Klicks und ob das Ei schon alles gezeigt hat. Alle Eier zusammen höchstens sechs Zeichenaufrufe, ohne Schatten. Bewegt wird nur, was im Bild ist, und nichts bei `prefers-reduced-motion`. Bäume und Gleise machen von selbst Platz.
+4. Texte eines Eis nie umstellen, nur anhängen: Der Browser merkt sich ihre Nummer.
+5. Es darf nie nerven: kein Ton, kein Fenster, keine Depesche. Beim Bauen, in der Stimmungskarte und in Häusern in Not schweigen alle.
+6. Test in `tests/kuriositaeten.test.ts`: Zeitraum, Ort und was der Klick bringt. Im README steht nichts davon.
 
 ## Festlegungen
 

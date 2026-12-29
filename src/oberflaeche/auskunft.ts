@@ -18,8 +18,8 @@ export class AuskunftKasten {
   private readonly lage = el('p', { class: 'lage' });
   private readonly zeilen = el('dl');
   private readonly balken = el('i');
-  /** Je nach Gebäude: was fehlt, die Wohnstufe, die Stadt, die Trümmer oder ein Mensch */
-  private readonly teile = { mangel: el('div', { class: 'mangel' }), haus: el('div', { class: 'wohnstufe' }), stadt: el('div', { class: 'stadtlage' }), tafel: el('div', { class: 'tafeln' }), ruine: el('div', { class: 'raeumung' }), mensch: el('div', { class: 'mensch' }) };
+  /** Je nach Gebäude: was fehlt, die Wohnstufe, die Stadt mit ihren Tafeln, die Trümmer, ein Mensch oder etwas Kurioses */
+  private readonly teile = { mangel: el('div', { class: 'mangel' }), haus: el('div', { class: 'wohnstufe' }), stadt: el('div', { class: 'stadtlage' }), tafel: el('div', { class: 'tafeln' }), ruine: el('div', { class: 'raeumung' }), mensch: el('div', { class: 'mensch' }), kurios: el('p', { class: 'kurios' }) };
   private readonly stand = new Map<HTMLElement, string>();
   private readonly abriss: HTMLButtonElement;
   private readonly zurueck = el('small');
@@ -67,7 +67,7 @@ export class AuskunftKasten {
       (g.bau || a.betrieb) && el('div', { class: 'balken', 'aria-hidden': 'true' }, this.balken),
       this.teile.mangel, this.teile.haus, this.teile.stadt,
       !g.bau && g.typ !== 'wohnhaus' && !this.istStadt(g) ? el('p', { class: 'beschreibung' }, a.beschreibung) : null,
-      this.teile.ruine, this.zeilen, this.teile.mensch, this.teile.tafel, this.meldung,
+      this.teile.ruine, this.zeilen, this.teile.mensch, this.teile.tafel, this.teile.kurios, this.meldung,
       !a.fest && g.typ !== 'ruine' && el('div', { class: 'abriss' }, this.abriss, this.zurueck),
     ]));
   }
@@ -118,6 +118,10 @@ export class AuskunftKasten {
     this.teil(this.teile.mensch, m && [m.name, m.meinung, m.gut, m.grund], () => [
       buergerbild(m!.gruppe, m!.beruf), el('div', {}, el('strong', {}, `${m!.name}, ${m!.alter}`), el('p', { class: 'leise' }, `${m!.beruf}. ${m!.familie}.`)),
       el('blockquote', {}, zitat(m!.meinung)), m!.grund ? el('p', { class: `grund ${m!.gut ? 'ja' : 'nein'}` }, `${m!.gut ? 'Freut sich über' : 'Ärgert sich über'}: ${m!.grund.text}`) : null]);
+
+    // Wo gebaut wird oder etwas fehlt, ist niemandem nach Scherzen.
+    const k = g.bau || g.lage.art === 'problem' ? null : leitstand.kurioses.imHaus(g.nr);
+    this.teil(this.teile.kurios, k && [k.text, k.zusatz], () => [el('span', {}, k!.text), k!.zusatz ? el('small', {}, k!.zusatz) : null]);
   }
 
   private angaben(a: Auskunft): [string, string | Node][] {

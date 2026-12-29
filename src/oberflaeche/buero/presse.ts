@@ -1,6 +1,8 @@
 import { BLAETTER, datum, type Ausgabe, type Chronikzeile, type Leserbrief, type Plakat } from '../../schnittstelle';
+import { albumblatt } from './album';
 import { folgenzeile, ganz, h, nochMonate } from './baustein';
 import type { Buero, Seite } from './blatt';
+import { vermischtes } from './vermischtes';
 import { druckbild, klammer, passbild } from './zeichnung';
 
 const ARTEN: Record<Chronikzeile['art'], string> = { schlagzeile: 'Schlagzeile', wende: 'Wendepunkt', entscheidung: 'Deine Entscheidung', verein: 'Verein' };
@@ -9,7 +11,7 @@ const FILTER: readonly [Auswahl, string][] = [['alles', 'Alles'], ['wende', 'Wen
 /** So viele Zeilen zeigt die Chronik zuerst */
 const ZEILEN = 40;
 
-/** Oben die Titelseiten nebeneinander, darunter Leserbrief, Chronik und der Vergleich mit dem ersten Tag */
+/** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief, Chronik, der Vergleich mit dem ersten Tag und ganz unten das Album */
 export class Presse implements Seite {
   /** Nummer der aufgeschlagenen Ausgabe, null = immer die neueste */
   private ausgabe: number | null = null;
@@ -20,7 +22,9 @@ export class Presse implements Seite {
   vergiss(): void { this.ausgabe = null; this.filter = 'alles'; this.alle = false; }
 
   zeige(): HTMLElement {
-    return h('div', { class: 'bu-presse' }, this.kiosk(this.b.politik.zeitung), h('div', { class: 'bu-eingang', 'data-merk': 'eingang' }, this.post(this.b.leitstand.spiel.leserbrief()), this.plakate(this.b.leitstand.satire.plakate)), this.chronik(), this.vergleich());
+    const { leitstand } = this.b, unten = vermischtes(leitstand);
+    // „Vermischtes“ klebt sein Fundstück ins Album, noch bevor das Album gezeichnet wird.
+    return h('div', { class: 'bu-presse' }, this.kiosk(this.b.politik.zeitung), unten, h('div', { class: 'bu-eingang', 'data-merk': 'eingang' }, this.post(leitstand.spiel.leserbrief()), this.plakate(leitstand.satire.plakate)), this.chronik(), this.vergleich(), albumblatt(leitstand));
   }
 
   /* ---------- Titelseiten ---------- */

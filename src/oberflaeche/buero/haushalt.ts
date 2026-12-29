@@ -1,4 +1,5 @@
 import type { Haushaltsansicht, Steuer, SteuerAnsicht } from '../../schnittstelle';
+import { zettelchen } from './album';
 import { ganz, gruendeliste, h, mitZeichen, nochMonate, zehntel } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
 import { folgenblock } from './folgenblock';
@@ -71,7 +72,8 @@ export class Haushalt implements Seite {
       voll && h('div', { class: 'bu-waage', 'aria-hidden': 'true' }, ...([['Rein', ein, 'ein'], ['Raus', aus, 'aus']] as const).map(([name, geld, art]) => h('p', {}, h('span', {}, name), h('i', {}, h('u', { class: art, style: `width:${geld / Math.max(ein, aus, 1) * 100}%` })), h('b', {}, zehntel(geld))))),
       voll ? h('div', { class: 'bu-konto' }, spalte('Einnahmen', einnahmen, 'ein'), spalte('Ausgaben', ausgaben, 'aus')) : h('p', { class: 'bu-still' }, 'Der erste Monat läuft noch. Danach steht hier jede Einnahme und jede Ausgabe.'),
       h('p', { class: `bu-saldo ${saldo < 0 ? 'nein' : 'ja'}` }, h('span', {}, saldo < 0 ? 'Fehlt jeden Monat' : 'Bleibt jeden Monat'), h('b', {}, `${saldo < 0 ? '−' : '+'}${zehntel(saldo)} Geld`)),
-      einmalig.length > 0 && h('p', { class: 'bu-einmalig' }, h('strong', {}, 'Einmalig, zählt nicht mit: '), einmalig.map(z => `${z.name} ${mitZeichen(-z.geld)}`).join(', ')));
+      einmalig.length > 0 && h('p', { class: 'bu-einmalig' }, h('strong', {}, 'Einmalig, zählt nicht mit: '), einmalig.map(z => `${z.name} ${mitZeichen(-z.geld)}`).join(', ')),
+      zettelchen(this.b.leitstand.kurioses.aufBlatt('haushalt')));
   }
 
   private warum(): HTMLElement {

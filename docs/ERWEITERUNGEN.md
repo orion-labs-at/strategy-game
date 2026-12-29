@@ -6,7 +6,7 @@ Hier stehen nur Ideen, die zum Plan passen, aber noch **nicht entschieden** sind
 
 ## Übersicht
 
-Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 8 bis 15 sind neue Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden.
+Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 9 bis 15 sind neue Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Nr. 8 (Alt oder neu aufbauen) ist beschlossen und steht jetzt als V1.19 in `PLAN.md`.
 
 | Nr. | Baustein | Nach Etappe | Aufwand | Gewinn |
 |---|---|---|---|---|
@@ -17,7 +17,6 @@ Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe.
 | 5 | Doktrinen und gemeinsame Forschung | 9 | klein | mittel |
 | 6 | Kulturaustausch | 10 | klein | mittel |
 | 7 | Mehrspieler | 12 | sehr groß | offen |
-| 8 | Alt oder neu aufbauen | V1 | klein bis mittel | hoch |
 | 9 | Die Gegenkandidatin | V1 | klein | hoch |
 | 10 | Noch einmal ab hier | V1 | klein bis mittel | hoch |
 | 11 | Bürgermeister mit eigenem Kopf | 6a | mittel | hoch |
@@ -53,12 +52,6 @@ Waffen, Geld und Berater für fremde Bewegungen und heimlich eingesetzte Söldne
 
 ## 7. Mehrspieler
 Fest steht: Das Spiel ist für einen Spieler gegen Bots gebaut. Mehrspieler ist nur eine Möglichkeit für ganz spät. Offen ist, ob es ihn überhaupt gibt und ob man gleichzeitig oder abwechselnd spielt.
-
-## 8. Alt oder neu aufbauen
-Für jede zerstörte Innenstadt entscheidest du einmal, und das Stadtbild bleibt für immer so:
-- **Wie früher:** teuer und langsam, dafür Stolz in der ganzen Stadt, später Besucher und ein Wahrzeichen
-- **Modern:** schnell und mit vielen Wohnungen, dafür trauern manche dem alten Bild noch Jahre nach
-- Verbindet Wiederaufbau, Wohnungsnot, Stimmung je Bezirk und später den Tourismus. Schon in Westdeutschland möglich
 
 ## 9. Die Gegenkandidatin
 - Die Opposition bekommt ein Gesicht: eine erfundene Politikerin, die sich deine Fehler merkt und dich im Wahlkampf genau dort angreift. Wer sein Versprechen vom Wohnungsbau bricht, hört davon in jeder Stadt

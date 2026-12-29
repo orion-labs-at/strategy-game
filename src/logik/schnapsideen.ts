@@ -1,6 +1,6 @@
 import { EREIGNISLISTE, EREIGNISREGEL, ereigniswerte, type Ereignisart, type Folgen } from '../werte/ereignisse';
 import { GRUPPENLISTE } from '../werte/politik';
-import { SCHNAPSBILDER as BILD, SCHNAPSREGEL as R, schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
+import { SCHNAPSBILDER as BILD, SCHNAPSLISTE, SCHNAPSREGEL as R, schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
 import { inMonaten, satz, zitat } from '../werte/themen';
 import { notiere } from './chronik';
 import { laufendeIdee, stadtIn, wahlProblem, wirke } from './ereignisse';
@@ -13,22 +13,22 @@ import { wuerfel } from './zufall';
 
 /* Schnapsideen erlässt nur der Spieler. Wer keine erlässt, spielt genau dieselbe Partie wie ohne sie. */
 
-/** Monate bis zum Nachspiel, wenn du die Idee jetzt erlässt */
-export function nachspielIn(p: Partie, was: Schnapsidee): number {
+/** Monate bis zum Nachspiel, wenn du die Idee in Monat m erlässt */
+export function nachspielIn(p: Partie, was: Schnapsidee, m = monat(p)): number {
   const { nach } = schnapswerte(was);
-  return 'im' in nach ? (nach.im - monat(p) % 12 + 12) % 12 || 12 : nach.monate;
+  return 'im' in nach ? (nach.im - m % 12 + 12) % 12 || 12 : nach.monate;
 }
 
-/** Alles, was die Idee heute bewirkt, mit ihrem Nachspiel. Wartet das auf einen bestimmten Monat, laufen auch Kosten und Haltungen bis dahin. */
-export function schnapsfolgen(p: Partie, was: Schnapsidee): Folgen {
-  const { folgen, nach, nachspiele } = schnapswerte(was), monate = nachspielIn(p, was);
+/** Alles, was die Idee ab Monat m bewirkt, mit ihrem Nachspiel. Wartet das auf einen bestimmten Monat, laufen auch Kosten und Haltungen bis dahin. */
+export function schnapsfolgen(p: Partie, was: Schnapsidee, m = monat(p)): Folgen {
+  const { folgen, nach, nachspiele } = schnapswerte(was), monate = nachspielIn(p, was, m);
   return { ...folgen, ...('im' in nach && folgen.laufend ? { laufend: { ...folgen.laufend, monate } } : {}), danach: { art: nachspiele[0], monate } };
 }
 
 /** Warum diese Idee gerade nicht geht, oder null */
 export function schnapsProblem(p: Partie, s: Staat, was: Schnapsidee): string | null {
   const w = schnapswerte(was), m = monat(p), letzte = s.schnaps?.at(-1);
-  if (!w) return 'Auf diese Idee ist noch niemand gekommen.';
+  if (!SCHNAPSLISTE.includes(was)) return 'Auf diese Idee ist noch niemand gekommen.';
   if (p.umfang !== 'land') return 'Schnapsideen gibt es nur, wenn du Westdeutschland allein regierst.';
   if (s.schnaps?.some(x => x.was === was)) return letzte!.was === was && letzte!.ende === undefined ? 'Das läuft gerade.' : 'Das hatten wir schon. Jede Schnapsidee geht nur einmal.';
   if (m < R.ab) return `Das Kabinett ist noch nüchtern. Die erste Schnapsidee geht im ${datum(R.ab)}.`;
@@ -91,10 +91,26 @@ export interface Rakete {
   fliegt: boolean;
   /** Sie wurde aus dem Rhein geborgen und ist weg. */
   geborgen: boolean;
+  /** Rundfahrten um die Spitze im Rhein */
+  ausflug: boolean;
+  /** Das Startgerüst steht, nach dem Start noch kurze Zeit leer. */
+  geruest: boolean;
+  /** Monat, in dem du nach dem Flug noch eine bestellt hast */
+  zweite: number | null;
 }
 export function rakete(p: Partie, s: Staat): Rakete | null {
   const x = s.schnaps?.find(l => l.was === 'mond');
   if (!x) return null;
   const { name, feld } = STAEDTE.find(c => c.name === BILD.startplatz)!, fliegt = (x.nach ?? nachspielart(p, s, x)) === 'mondflug';
-  return { stadt: name, feld, seit: x.seit, start: x.da ?? schnapstermin(p, s)!, gestartet: x.da !== undefined, fliegt, geborgen: !fliegt && x.wahl === BILD.geborgen };
+  const zweite = fliegt && x.wahl === BILD.nochEine ? x.ende! : null;
+  return {
+    stadt: name, feld, seit: x.seit, start: x.da ?? schnapstermin(p, s)!, gestartet: x.da !== undefined, fliegt, geborgen: !fliegt && x.wahl === BILD.geborgen, ausflug: !fliegt && x.wahl === BILD.ausflug,
+    geruest: x.ende === undefined || zweite !== null || monat(p) < x.da! + BILD.geruestBleibt, zweite,
+  };
+}
+
+/** Städte, an denen gerade ein Festzelt steht: solange die Bierpreisbremse läuft, bis ihr Nachspiel beantwortet ist */
+export function biergaerten(s: Staat): { stadt: string; feld: number }[] {
+  const x = s.schnaps?.at(-1);
+  return x?.was === 'bierpreis' && x.ende === undefined ? BILD.biergaerten.map(name => ({ stadt: name, feld: STAEDTE.find(c => c.name === name)!.feld })) : [];
 }

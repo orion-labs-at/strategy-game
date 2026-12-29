@@ -591,6 +591,8 @@ Der Stil der Oberfläche folgt der Epoche (Abschnitt 5.17). Kleine Bewegungen un
 
 **Easter Eggs:** nur eigene Anspielungen und Parodien, keine geschützten Namen, Logos oder echten Personen. Sie geben keinen Vorteil, und niemand muss sie finden. Die Einzelheiten stehen in `IDEEN-2026-12-29.md`, Kapitel 35.
 
+In Westdeutschland 1950 sind schon 14 versteckt, neun mit wahrem Kern und fünf nach Filmen. Welche, wird hier nicht verraten. Wer eines findet, liest im Album „Kuriositäten“ (Büro, Blatt Presse), was daran stimmt. Alle späteren kommen in dasselbe Album.
+
 | Etappe | Easter Egg |
 |---|---|
 | 5a | ein Komet am Himmel und eine winzige Stadt, die angeblich unbesiegbar ist |
@@ -599,6 +601,30 @@ Der Stil der Oberfläche folgt der Epoche (Abschnitt 5.17). Kleine Bewegungen un
 | 7 | eine erfundene Firma, deren Produkte man kaufen kann |
 | 8 | ein geheimer Code, den ein sterbender früherer Geheimdienstchef verrät |
 | 9 | ein friedliebender Minister mit heimlicher Vorliebe für Atomwaffen |
+
+**Aus der Geschichte und aus Filmen.** Je Etappe höchstens vier davon bauen und den wahren Kern vorher noch einmal nachschlagen. Die Pointe ist nie ein Land, sondern immer ein Amt, ein Tier oder ein Gegenstand.
+
+| Etappe | Easter Egg | Auslöser | Text | Art |
+|---|---|---|---|---|
+| 5a | Landeverbot für Untertassen | Südfrankreich, ab Oktober 1954 | „Ein Weinort an der Rhône verbietet fliegende Untertassen. Bisher hat keine dagegen verstoßen. Das Verbot wirkt.“ | wahr |
+| 5a | Spaghettiernte | Tessin, April 1957 | „Im Tessin läuft die Spaghettiernte. Der Winter war mild, die Bäume hängen voll.“ | wahr |
+| 5a | Der leiseste Krieg | Ort bei Granada, bis November 1981 | „Dieser Ort liegt seit 1809 mit Dänemark im Krieg. Gefallen ist noch nichts, nicht einmal ein Schuss.“ | wahr |
+| 5a | Auswärtsspiel nebenan | Stuttgart Oktober 1953, Saarbrücken März 1954 | „Länderspiel in Stuttgart: 3:0 gegen das Saarland. Die Gäste hatten es nicht weit.“ | wahr |
+| 5a | Süßes ist frei | Großbritannien, Februar 1953 | „Süßigkeiten sind wieder frei. Die Schlange reicht bis zur Schule. Die Schule ist leer.“ | wahr |
+| 5a | Die Emus sind noch da | Australien, Akteneintrag | „Aktenvermerk: 1932 zog hier das Militär gegen Emus aus. Die Emus sind noch da.“ | wahr |
+| 5b | Eingebürgerte Butter | August 1963, oder wenn eine Grenze per Vertrag wandert | „Im Dorf parken Lastwagen bis in die Vorgärten. Um Mitternacht zieht die Grenze um. Am Morgen ist die Butter eingebürgert.“ | wahr |
+| 5b | Zwei Kreise | Rhein zwischen Bonn und Frankfurt | „Hier wurden 1919 mit dem Zirkel zwei Kreise gezogen. Sie berühren sich nicht. Dazwischen lag jahrelang ein eigener Freistaat.“ | wahr |
+| 5b | Berghotel im Winter | Alpen, Dezember bis Februar | „Berghotel, im Winter geschlossen. Der Hausmeister schreibt einen Roman. Bisher hat er einen Satz, den aber sehr oft.“ | Film |
+| 6a | Abgeordneter, den es nicht gibt | Parlament ab 1980, ein Wahlergebnis passt zur Stahlmenge | „Der Abgeordnete Nirgendorf hat das Ergebnis genau vorhergesagt. Er rechnet nur mit Stahl. Gesehen hat ihn noch niemand.“ | wahr |
+| 6b | Gut gekühlter Streit | kleine Arktisinsel, 1984 bis 2022 | „Unter der Flagge steht eine Flasche Schnaps. Nächstes Jahr steht hier eine andere Flagge und ein Whisky. Der Streit gilt als gut gekühlt.“ | wahr |
+| 6b | Der Pinguin schreitet die Front ab | Edinburgh, nach einem Vertrag mit Norwegen | „Der Pinguin wurde befördert. Er schreitet die Front selbst ab.“ | wahr |
+| 7 | Einundvierzig Nachbarn | Hamburg, Dezember 1952 bis Februar 1953, mit dem Fernsehnetz | „Im dritten Stock steht ein Fernseher. Davor sitzen 41 Nachbarn. Vier davon kennt die Familie.“ | wahr |
+| 7 | Hoher Besuch im Rhein | Bonn, Mai und Juni 1966 | „Ein weißer Wal schwimmt am Regierungssitz vorbei. Die Pressekonferenz ist unterbrochen. Der Minister hat auch hingesehen.“ | wahr |
+| 7 | Zehn Minuten Schweden | 3. September 1967 | „Zehn Minuten lang steht ganz Schweden. Dann fahren alle rechts. Ein Elch hat nichts bemerkt.“ | wahr |
+| 7 | Höflicher Springbrunnen | erstes Gutes Wohnhaus, wenn Stufe 3 regelmäßig erreicht wird | „Der Springbrunnen geht nur an, wenn Besuch kommt. Du giltst gerade noch als Besuch.“ | Film |
+| 9 | Drei, zwei, eins | erster Raketenstart | „Drei, zwei, eins. Das Rückwärtszählen stammt aus einem Stummfilm von 1929. Die Techniker fanden es überzeugend.“ | wahr und Film |
+| 9 | Mann am Zeiger | Rathausuhr, Frühjahr 1980 | „Es gibt wieder Sommerzeit. Der Uhrmacher hängt am großen Zeiger und bittet um etwas Geduld.“ | wahr und Film |
+| 10 | Dieselbe Stimme aus allen Fenstern | Juli 1954, mit dem Sportsystem, statt des heutigen Endspiels | „Es regnet, und niemand ist unterwegs. Aus allen Fenstern kommt dieselbe Stimme. Es scheint um Fußball zu gehen.“ | wahr |
 
 ### 5.24 Lebendige Welt
 
@@ -881,7 +907,7 @@ Das größte Risiko sind die Bots. Deshalb bleibt der Europa-Testlauf erhalten, 
 
 ## 9. Erweiterungen
 
-Zusatzideen ohne feste Zusage stehen in `ERWEITERUNGEN.md`, zum Beispiel zerstörte Innenstädte alt oder neu aufbauen, eine Gegenkandidatin mit gutem Gedächtnis und Mehrspieler. Sie kommen einzeln dazu, nie mehrere auf einmal, und nur, wenn sie die Leitlinie aus Abschnitt 0 erfüllen.
+Zusatzideen ohne feste Zusage stehen in `ERWEITERUNGEN.md`, zum Beispiel eine Gegenkandidatin mit gutem Gedächtnis, Bürgermeister mit eigenem Kopf und Mehrspieler. Sie kommen einzeln dazu, nie mehrere auf einmal, und nur, wenn sie die Leitlinie aus Abschnitt 0 erfüllen.
 
 ## 10. Arbeitspakete
 
@@ -910,6 +936,10 @@ Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und d
 | V1.15 | Lebendige Karte | Tag und Nacht ruhig wechseln und abschaltbar sind, Lastwagen und Züge mit der Wirtschaft mehr oder weniger werden, jedes Wohnhaus einen Bürger mit passender Meinung zeigt, derselbe Spielstand immer denselben Menschen ergibt und nichts davon den Spielstand ändert | ✓ gebaut |
 | V1.16 | Keine Würfel bei Wahl, Weltmarkt und Streik | das Wahlergebnis genau der Stimmung folgt und nur bei weniger als 1 Punkt Abstand zu 50 % die Wahlbeteiligung entscheidet, jede Krise am Weltmarkt eine sichtbare Ursache hat (Weltkonjunktur oder trockener Sommer) und ein Streik aus angestautem Ärger kommt, den man vorher wachsen sieht | ✓ gebaut |
 | V1.17 | Grafikstufen | man zwischen Automatisch, Einfach, Mittel und Schön wählen kann, das Spiel auch auf schwächeren Rechnern flüssig läuft und die Stufe nichts am Spielstand ändert | ✓ gebaut |
+| V1.18 | Schnapsideen | man im Büro zehn lustige oder verrückte Erlasse selbst auslösen kann, höchstens einer läuft, Kosten und Folgen vorher dastehen, jeder nach einigen Monaten ein Nachspiel hat und keine Reihenfolge die Wahl leichter macht | ✓ gebaut |
+| V1.19 | Alt oder neu aufbauen | jede Stadt ohne Trümmer einmal fragt, ob sie ihr altes Gesicht oder breite Straßen und moderne Häuser bekommt, beides sich lohnt und das Stadtbild danach für immer so bleibt | in Arbeit |
+| V1.20 | Satire | je Wahlperiode zwei verfeindete Vereine auftreten, die aus der echten Lage wachsen und mehrere Antworten mit Folgen zulassen, dazu Anzeigen, Radio und Ämter kommen, und bei Hunger, Kälte und ernsten Akten jeder Witz schweigt | in Arbeit |
+| V1.21 | Easter Eggs und Kuriositäten | 14 Fundstücke versteckt sind, das Album sagt, was daran wahr ist, und kein Fund den Spielstand ändert | ✓ gebaut |
 
 ### Gleich nach V1
 
@@ -965,6 +995,7 @@ Spielbare Zwischenstände: nach 5a.5 (alle Länder), nach 5a.9 (Diplomatie und H
 | 5a.11 | Meilensteine, Ziele und Rangliste der Welt | jeder Meilenstein der Etappe erreichbar ist und gemeldet wird, das Spiel passende Ziele vorschlägt, eigene Vorhaben möglich sind und die Partie danach weiterläuft |
 | 5a.12 | Bots, die sich anpassen | ein Bot auf dein wiederholtes Vorgehen mit dem passenden Gegenmittel antwortet, ein Hauptrivale aus dem stärksten Zielkonflikt entsteht, eine Drohung auch ein Bluff sein kann, den ein genauer Blick entlarvt, und Hunderte Testpartien weder grundlose Pleiten noch immer denselben Sieger zeigen |
 | 5a.13 | Seltene Figuren | die Figuren aus `WELT.md`, Abschnitt 9, nur in ihrer Epoche und höchstens zu zweit auftreten, jede dich vor ihre eigene Entscheidung mit Folgen auf beiden Seiten stellt und niemand in ihnen eine echte Person eindeutig erkennt. Figuren, die Technik oder Konzerne brauchen, folgen in 7 und 9 |
+| 5a.14 | Seltsame Vereine | die ersten vier Vereine aus `WELT.md` in ihrem Land entstehen, einer davon mit Anzeichen über eine Grenze springt und sich dabei verändert, jeder dich vor eine Entscheidung mit Folgen auf beiden Seiten stellt und in Ländern mit Krieg oder Hunger kein Witz erscheint |
 
 ### Etappe 5b: Meere, Kolonien und Geldgeber
 

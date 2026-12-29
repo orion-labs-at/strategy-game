@@ -51,13 +51,13 @@ export class Verkehr {
   /** Mittellinien der Gleise, zum Malen auf den Boden */
   get gleise(): Punkt[][] { return this.linien.map(l => l.punkte); }
 
-  /** Sucht die Strecken neu, wenn sich die Karte geändert hat. Vor dem Bemalen des Bodens aufrufen. */
-  verlege(karte: Karte): void {
-    if (karte.stand === this.stand || !karte.staedte.length) return;
+  /** Sucht die Strecken neu. Nur nötig, wenn sich die Karte oder die Felder in `belegt` geändert haben, und immer vor dem Bemalen des Bodens. */
+  verlege(karte: Karte, belegt: readonly number[] = []): void {
+    if (!karte.staedte.length) return;
     if (this.stand < 0) { const f = schiffsweg(karte); this.fluss = f && { ...f, h: new Float32Array(f.punkte.length) }; }
     this.stand = karte.stand;
     this.strassen = strassen(karte).map(s => ({ ...s, h: Float32Array.from(s.punkte, p => this.relief.gehhoehe(p.x, p.y) + 0.012) }));
-    this.netz = gleisnetz(karte, this.netz);
+    this.netz = gleisnetz(karte, this.netz, belegt);
     this.linien = this.netz.linien.map(s => ({ ...s, h: this.schienenhoehe(s, karte) }));
     this.baueBruecken();
   }

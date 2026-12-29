@@ -378,6 +378,73 @@ Manchmal betritt jemand die Bühne, der aus dem Rahmen fällt. Solche Figuren si
 
 Namen und Porträts entstehen erst beim Bau und werden vorher gegen echte Namen geprüft. Stirbt oder stürzt eine solche Figur, bleibt sie in der Chronik.
 
+### Seltsame Vereine (ab Etappe 5a)
+
+Manchmal hat ein ganzer Verein eine Idee, und die Idee ist größer als der Verein. Solche Bewegungen sind übertrieben, aber nie dumm: Jede hat einen echten Grund, eine Forderung und einen Höhepunkt, an dem sie bekommt, was sie will. Genau daran geht sie dann zugrunde.
+
+**Feste Regel: Gelacht wird über die Idee und den Eifer, nie über Herkunft, Glauben, Körper oder Armut.**
+
+- Kein Verein gleicht einer echten Bewegung, Partei, Firma oder Glaubensgemeinschaft. Denken in der Probe zwei Leute unabhängig an dieselbe, wird er geändert
+- Verschwörungen gibt es nur als erfundenen Unsinn. Nie steckt eine Gruppe von Menschen dahinter, und nie geht es um Krankheiten
+- Jeder Verein stellt dich vor eine Entscheidung mit Folgen auf beiden Seiten. Was er bewirkt, steht vorher da
+- Weltweit sind höchstens sechs zugleich aktiv, je Land einer, und jeder kommt einmal je Partie. Sie zählen nicht zu den 24 Akteuren aus Abschnitt 12
+- Bots antworten nach ihrem Charakter und zahlen dieselben Kosten
+- Herrscht in einem Land Krieg, Hunger oder Bürgerkrieg, schweigt dort jeder Verein
+
+| Verein | Ab | Was ihn ausmacht | Deine Entscheidung | Etappe |
+|---|---|---|---|---|
+| **Die Kapelle ohne Armee,** Costa Rica | 1950 | marschiert über die Grenze, spielt zwei Walzer und zieht wieder ab. Am Ende verlangt das Nachbarland eine Zugabe und unterschreibt einen Vertrag im Dreivierteltakt | Mittanzen: Arbeiter und Bauern freuen sich, die Unternehmer rechnen den Arbeitstag aus. Oder sie abweisen: Sie ziehen ab, in Moll, und die Welt hört es | 5a |
+| **Die Übererfüller,** Sowjetunion | 1951 | Ein Plan ist erst erfüllt, wenn keiner mehr weiß, wohin damit. In Hamburg legt ein Frachter voller linker Handschuhe an. Der Steuermann winkt mit links | Einlagern: kostet Platz, und ein Jahr später kommen die rechten. Oder sofort verkaufen: ein wenig Geld, und du hast den halben Handschuhmarkt gegen dich | 5a |
+| **Der Freundeskreis des dreizehnten Monats,** Äthiopien | 1955 | kennt einen Monat, den andere vergessen haben, und empfiehlt ihn der Welt: ohne Miete, ohne Steuern, ohne Sitzungen | Einführen: Die Arbeiter jubeln, die Kasse verliert jedes Jahr Geld, und dein Minister fragt zweimal, ob damit auch die Wahl wegfällt. Oder nur für das Parlament: Niemand bemerkt es, auch das Parlament nicht | 5a |
+| **Die Kaffeekonferenz,** Jugoslawien, Griechenland, Türkei und zwei Nachbarn | 1960 | verhandelt seit Jahren, wem der Kaffee gehört, und trinkt dabei sehr viel davon. Ruht, sobald zwischen den Teilnehmern Spannung herrscht | Einen Namen auf die Karte schreiben: ein Freund und vier Protestnoten mit Kaffeeflecken. Oder „Kaffee, heiß“ schreiben: Alle fünf sind gleich beleidigt, und zum ersten Mal sind sie sich einig | 5a |
+| **Der Heimatverein der fremden Schiffe,** Liberia | 1970 | backt jeden Sonntag Kuchen für Schiffe, die hier gemeldet sind und noch nie da waren. Eines Tages kommen alle | Deine Reeder dorthin ziehen lassen: billige Fracht, weniger Steuern. Oder sie zurückholen: Steuern und Ärger im Hafen, und der Verein schreibt deinen Schiffen Postkarten | 5b |
+| **Der Bund für Umtausch,** USA | 1960 | gibt alles zurück: Hüte, Haarschnitte, zuletzt die Regierung. An der Kasse bekommt das Volk einen Gutschein, gültig nur für dieselbe Regierung | Umtausch erlauben: Gehaltene Versprechen zählen mehr, gebrochene doppelt. Oder ein Schild aufhängen, „Vom Umtausch ausgeschlossen“: Ruhe im Amt, Spott in jedem Laden | 6b |
+| **Der Freundeskreis der letzten Unterschrift,** Ägypten | 1974 | hat entdeckt, dass die Pyramiden nie abgenommen wurden. Der Zuständige ist seit viereinhalbtausend Jahren zu Tisch, und es fehlt ein Geländer | Alte Bauten nachträglich prüfen: sicherere Häuser, langsameres Bauen. Oder alles für abgenommen erklären: Tempo, und die Haftung liegt ab heute bei dir | 7 |
+| **Das Orchester der Notaggregate,** Nigeria | 1983 | macht Musik mit Generatoren, das Elektrizitätswerk liefert die Pausen. Beim großen Konzert kommt im Finale der Strom zurück und wird ausgebuht | Das Orchester fördern: Ansehen und gute Laune, das Netz bleibt, wie es ist. Oder das Netz reparieren: teuer, endlich Licht, und dir fehlt ein Kulturminister | 7 |
+| **Die Republik Marmelade,** Antarktis | 1961 | Neunzehn Forscher aus neun Ländern haben einen Staat gegründet, mit einem Glas als Staatsschatz. Im Weltrat stimmen beide Blöcke zum ersten Mal gleich. Mit Nein | Marmelade schicken: Du wirst Ehrenglas, und beide Blöcke fragen nach. Oder deine Flagge hissen: ein Anspruch auf Eis und ein Protest auf der Rückseite einer Wetterkarte | 9 |
+| **Die Freunde der letzten Sekunde,** Japan | 1972 | messen alles auf die Sekunde und trauern um jede, die fehlt. Ihr Vorbild ist ein Zug, der so pünktlich ist, dass er nicht mehr losfährt | Ihre Uhren übernehmen: Betriebe schneller, Arbeiter gereizt. Oder jedem Bahnhof fünf Minuten schenken: gute Laune, und keiner weiß mehr, wie spät es ist | 9 |
+| **Der Verband der Nationaltrainer,** Brasilien | 1954 | Alle sind Trainer, es fehlt nur jemand, der spielt. Beim Endspiel sitzt auch die Mannschaft auf der Tribüne und weiß es besser | Einen Trainer bestimmen: Einer jubelt, alle anderen schreiben dir. Oder alle aufstellen: schöne Reden, frühes Aus, und niemand war schuld | 10 |
+| **Die Freunde des frühen Tanzes,** China | 2005 | tanzen um halb sechs auf jedem Platz, mit Lautsprecher. Ein fremder Satellit meldet eine unbekannte Einheit. Sie übt Walzer | Plätze freigeben: gesunde, frohe Alte und müde Nachbarn. Oder Kopfhörer vorschreiben: Es ist jetzt lautlos und dadurch viel unheimlicher | 13 |
+| **Der Bund der Regierungslosen,** Belgien oder jede Demokratie, die ein Jahr lang keine Regierung findet | 2011 | stellt fest, dass es auch so geht. Er gewinnt die Wahl und löst sich auf, aus Überzeugung | Einen regierungsfreien Monat erlauben: gute Stimmung, weniger Tempo, und alle Fristen laufen weiter. Oder ablehnen mit den Worten „Wer soll denn sonst regieren?“. Es bleibt lange still | 13 |
+| **Die Frühaufsteher,** USA | 2015 | stehen um fünf auf, dann um vier, dann um drei. Der Gründer steht inzwischen am Vortag auf. Beim Jahrestreffen schlafen alle | Die Arbeitszeit anpassen: Unternehmer begeistert, Arbeiter nicht ansprechbar. Oder Ausschlafen zum Recht erklären: Die Arbeiter lieben dich, und ein Kurs dagegen kostet dreihundert | 13 |
+| **Die Kleingedruckten,** Irland | 2016 | lesen als Einzige, was alle unterschreiben. In Absatz 4012 steht, dass Irland seit drei Jahren einem Toaster gehört. Er regiert mild | Jeden Vertrag prüfen lassen: ein Monat länger, keine Fallen mehr. Oder weiter einfach unterschreiben: schnell, und im Vermerk „Gelesen und verstanden“ stimmt das Und | 13 |
+
+**So springen sie über Grenzen**
+
+Ein Verein braucht zwei Dinge: einen **Weg** und einen **Nährboden.** Der Weg bringt ihn hin, der Nährboden lässt ihn wachsen. Beides steht im Dossier des Landes, und vor jedem Sprung gibt es ein Anzeichen. Gewürfelt wird nicht.
+
+| Weg | Tempo | Besonderheit |
+|---|---|---|
+| Handel und Häfen | mittel | kommt mit der Ware und bleibt, solange der Vertrag läuft |
+| Radio, Film und Mode | schnell | nur in ähnliche Kulturräume, dafür schnell vergessen |
+| Auswanderer | langsam | hält am längsten und kommt nach zehn Jahren als ausländische Neuheit zurück |
+| Sport, Kapellen, Staatsbesuche | sofort, einmalig | nur bei Ländern, die sich leiden können |
+| Netz, ab 1995 | sofort überall | nach drei Monaten erinnert sich keiner |
+
+- **Stille Post:** An jeder Grenze ändert sich genau eine Sache. So werden die Kreisdenker unterwegs:
+  - USA: Wer zwei Neue mitbringt, darf innen laufen
+  - Frankreich: Der Kreis hat sich gespalten. Beide Hälften nennen sich der ganze
+  - Österreich: Im Kreis ist jeder Vorsitzender. Es gibt ja keinen Anfang
+  - Schweiz: Der Kreis wurde abgelehnt. Er ist zu einseitig
+  - Großbritannien: Sie laufen andersherum. Falsch laufen die anderen
+  - Diktatur: Der Kreis ist Pflicht. In der Mitte steht einer und winkt
+- **Lebenslauf:** Mode, Verein, Geschäft, Höhepunkt, Erinnerung. Das dauert etwa vier Jahre (Startwert)
+- **Verbieten hilft nicht:** Verboten wächst ein Verein heimlich weiter. Eine Bewegung stirbt nie am Verbot. Sie stirbt an der Vereinszeitung
+
+**Der Weltverband der Ausnahmen** entsteht, sobald fünf Vereine in drei Ländern bestehen (Etappe 6a). In einem Punkt sind sich alle einig: Mit den anderen haben sie nichts zu tun. Alle 24 Monate stellt er im Weltrat einen Sammelantrag. Er wird einstimmig angenommen, gelesen hatte ihn nur Irland. Die Folge ist klein und steht vorher da. Der Verband zerbricht, als ein Mitglied zugibt, die anderen seien eigentlich ganz nett.
+
+**Ämter der Welt** (Verzierung, eine Zeile an jeder Hauptstadt):
+
+| Land | Tafel |
+|---|---|
+| Sowjetunion | Komitee für Übererfüllung. Hat 104 Prozent erreicht. Wovon, klärt der nächste Plan |
+| Polen | Amt für Einspruch. Beschließt nur einstimmig. Dagegen liegt ein Einspruch vor |
+| Schweden | Amt für Einigkeit. Sucht jemanden, der dagegen ist, der Form halber |
+| Frankreich | Regierungspalast. Die Regierung wechselt so oft, dass nur der Pförtner weiß, wo das Licht angeht |
+| Großbritannien | Königlicher Wetterdienst, Abteilung gestern. Trefferquote hundert Prozent |
+| Österreich | Gipfelamt. Ein Berg ohne Gasthaus gilt als Rohbau |
+| Australien | Amt für Entfernungen. Hält ein Loch frei, falls der Tunnel aus Hamburg kommt |
+
 ### Ziele aus der Lage
 
 Zwei bis drei Ziele folgen aus Rohstoffen, Nachbarn, Geschichte und Staatsform: Rohstoffe sichern, Einfluss ausbauen, verlorenes Gebiet zurückholen, Neutralität halten, aufholen, das Volk ernähren. Sie werden alle 36 Monate neu bewertet, außerdem nach einem Führungswechsel und nach jedem Krieg. Dazwischen hält ein Staat an ihnen fest.

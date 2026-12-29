@@ -8,7 +8,7 @@
 import {
   abrissProblem, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
-  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, rakete, riesenzwerg, stadtlagen, stadtruinen,
+  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
@@ -30,6 +30,7 @@ import {
   type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
+import { geltende, type Kuriositaet } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
 
 export type { Ausgabe, Ende, Gesetz, Grund, Gruppe, Haltung, Partei, Steuer, Versprechen };
@@ -60,7 +61,9 @@ export { VERTRAG } from './werte/handel';
 /** Name und Amt der Beraterin in `land` */
 export { BERATERIN } from './werte/rat';
 export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
-export type { Schnapsgruppe, Schnapsidee } from './werte/schnapsideen';
+export { SCHNAPSORTE, type Schauplatz, type Schnapsgruppe, type Schnapsidee, type Schnapsort } from './werte/schnapsideen';
+export type { Kuriositaet } from './kuriosesicht';
+export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';
 
 export type Tempo = (typeof TEMPI)[number];
@@ -80,6 +83,8 @@ export interface Schnapslage {
   zwerg: Riesenzwerg | null;
   /** Von der Unterschrift an. `feld` ist das Rathaus der Stadt, bei der sie gebaut wird. */
   rakete: Rakete | null;
+  /** Städte mit Festzelt, solange die Bierpreisbremse läuft. `feld` ist das Rathaus. */
+  biergaerten: { stadt: string; feld: number }[];
 }
 
 /** Felder liegen zeilenweise: Feld = y * breite + x. */
@@ -406,6 +411,8 @@ export interface Spiel {
   schnapsideen(): Schnapsansicht | null;
   /** Dasselbe für die Karte: was läuft, wo der große Zwerg steht, wann die Rakete startet */
   schnapslage(): Schnapslage;
+  /** Easter Eggs, die gerade zu finden sind: Name, Text, Feld und Häuser. Leer im Testlauf Europa. Rechnet jedes Mal neu, also nicht in jedem Bild fragen. */
+  kuriositaeten(): Kuriositaet[];
   /** Der offene Leserbrief, oder null. Er eilt nicht und gehört nicht zu `entscheidungen()`. */
   leserbrief(): Leserbrief | null;
   /** Welche Vereine es gibt, wie groß sie sind und warum. Gehört zu den Regeln, nicht zum Schalter „Satire“. null, wenn es nichts zu zeigen gibt */
@@ -497,7 +504,8 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     vereinsregister: () => vereinsregister(p),
     satire: () => satire(p),
     schnapsideen: () => schnapsansicht(p),
-    schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s) }; },
+    schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },
+    kuriositaeten: () => geltende(p),
     heimat: () => heimat(p),
     profil: () => p.staaten[SPIELER].profil,
     pruefeAntrag: (gesetz, stufe) => abstimmungslage(p, gesetz, stufe),

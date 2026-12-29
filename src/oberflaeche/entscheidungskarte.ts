@@ -91,9 +91,9 @@ export class Entscheidungskarte {
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
     const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, ruhig = lage.zeit.monat >= this.ruheBis && jetzt - leitstand.zuletztGeklickt > RUHE_MS;
     const vonSelbst = stoert ? null : alle.find(e => e.in !== null && (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (ruhig || e.schluessel === war)) ?? null;
-    const e = alle.find(x => x.schluessel === this.gewaehlt) ?? vonSelbst, eilig = alle.some(draengt);
+    const { schautZu } = leitstand, e = schautZu ? null : alle.find(x => x.schluessel === this.gewaehlt) ?? vonSelbst, eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
-    const stand = JSON.stringify([e, alle.length, eilig, this.fehler, verdeckt, leitstand.staat.offen, this.vorgemerkt, jetzt < this.frischBis]);
+    const stand = JSON.stringify([e, alle.length, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.zeigt = e;
@@ -101,7 +101,7 @@ export class Entscheidungskarte {
     this.kasten.hidden = !e;
     this.grund.hidden = !e || !verdeckt;
     // Im Büro liegen die offenen Fragen als Depeschen auf dem Tisch.
-    this.marke.hidden = !!e || !alle.length || leitstand.staat.offen;
+    this.marke.hidden = !!e || !alle.length || leitstand.staat.offen || schautZu;
     this.marke.classList.toggle('eilig', eilig);
     this.marke.textContent = alle.length === 1 ? `Offen: ${alle[0].titel}` : `${alle.length} offene Fragen`;
     if (e) this.zeichne(e, alle.length - 1);
@@ -129,8 +129,17 @@ export class Entscheidungskarte {
         h('div', { class: 'akte-antworten', 'data-merk': 'antworten' }, ...e.wahlen.map((w, i) => h('button', { 'data-merk': `w${i}`, class: s?.wahl === i ? 'gewaehlt' : this.vorgemerkt === i ? 'vorgemerkt' : '', disabled: !!w.grund || !!s, onclick: () => this.waehle(e, i) },
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
+          e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),
           h('span', {}, s ? '' : `${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
     this.rolle();
+  }
+
+  /** Führt dorthin, wo es passiert ist. Nach dem Raketenstart kommt die Akte von selbst zurück, sonst wartet sie oben als Knopf. */
+  private zeige(e: Entscheidung): void {
+    if (e.schauplatz !== 'rakete') this.verschiebe();
+    this.leitstand.zeigeSchnapsidee(e.schauplatz!);
+    if (e.schauplatz === 'rakete') this.gewaehlt = e.schluessel;
+    this.leitstand.zeigeAn();
   }
 
   /** Legt die Akte weg. Sie wartet dann als Depesche und als Knopf oben. */

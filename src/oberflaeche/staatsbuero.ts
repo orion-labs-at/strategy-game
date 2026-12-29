@@ -49,6 +49,7 @@ export class Staatsbuero implements Buero {
     this.offen = offen;
     this.kasten.hidden = !offen;
     this.hinweis = null;
+    this.leitstand.kurioses.schliesse();
     this.stand = '';
     document.body.classList.toggle('staat-offen', offen);
     if (!offen) return;
@@ -96,6 +97,7 @@ export class Staatsbuero implements Buero {
     if (blatt === this.blatt) return;
     this.blatt = blatt;
     this.hinweis = null;
+    this.leitstand.kurioses.schliesse();
   }
 
   private reiter(fragen: number): HTMLElement {

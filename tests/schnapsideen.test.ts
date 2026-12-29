@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  alsText, ausText, fuehreAus, jahreswetter, kommtAn, laufendeAusgaben, monat, nachspielIn, neuePartie, profilVon, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, schritt, STAEDTE,
+  alsText, ausText, biergaerten, fuehreAus, jahreswetter, kommtAn, landesanteil, laufendeAusgaben, monat, nachspielIn, neuePartie, profilVon, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, schritt, STAEDTE,
   type Partie, type Staat,
 } from '../src/logik';
 import { faeden, warum, zeitleiste } from '../src/lagesicht';
 import { neuesSpiel, type Spiel } from '../src/schnittstelle';
 import { entscheidungen, schnapsansicht } from '../src/weltsicht';
 import { ereigniswerte } from '../src/werte/ereignisse';
-import { GRUPPENLISTE } from '../src/werte/politik';
+import { GRUPPENLISTE, STIMMUNG } from '../src/werte/politik';
 import { ideeZu, SCHNAPSIDEEN, SCHNAPSLISTE, SCHNAPSREGEL as R, schnapswerte, type Schnapsidee } from '../src/werte/schnapsideen';
 import { AUSGABEN } from '../src/werte/steuern';
 import { aktengrund } from '../src/werte/themen';
@@ -74,8 +74,9 @@ describe('Schnapsideen erlassen', () => {
     // Zeitung und Chronik wissen davon, die Karte zeigt jetzt, dass sie läuft.
     expect(JSON.stringify(s.politik)).toContain(schnapswerte(was).schlagzeile);
     expect(p.chronik.at(-1)!.text).toContain(schnapswerte(was).titel);
-    // Bei diesen beiden heben sich Freude und Ärger im ganzen Land fast auf, dann steht dort nichts.
-    if (was !== 'gartenzwerge' && was !== 'wetter') expect(warum(p, 'stimmung').zeilen.some(z => z.text.includes(schnapswerte(was).titel))).toBe(true);
+    // Die Stimmungsliste nennt sie bei der Gruppe, die sie am meisten bewegt.
+    const staerkste = [...GRUPPENLISTE].sort((a, b) => Math.abs(f.stimmung?.[b] ?? 0) - Math.abs(f.stimmung?.[a] ?? 0))[0];
+    expect(s.politik.gruende[staerkste].map(([t]) => t)).toContain(aktengrund(schnapswerte(was).titel));
     expect(schnapsansicht(p)!.laeuft).toMatchObject({ nr: was, wartet: false });
   });
 
@@ -115,6 +116,28 @@ describe('Schnapsideen erlassen', () => {
     // Von Idee zu Idee vergeht im Schnitt etwa ein halbes Jahr.
     const abstand = SCHNAPSLISTE.map(x => { stelle(p, 3); return nachspielIn(p, x) + 1 + R.ruhe; });
     expect(abstand.reduce((a, b) => a + b, 0) / abstand.length).toBeGreaterThan(5.9);
+  });
+
+  it('bleiben Spaß: Auch die zwei nützlichsten bringen vor der Wahl höchstens etwa zwei Punkte', () => {
+    type Laune = Partial<Record<(typeof GRUPPENLISTE)[number], number>>;
+    const anteil = GRUPPENLISTE.map(g => landesanteil(s, g));
+    /** Punkte Zustimmung im Land, nachdem es so viele Monate verblasst ist */
+    const punkte = (x: Laune = {}, monate = 0): number => GRUPPENLISTE.reduce((n, g, i) => n + anteil[i] * (x[g] ?? 0) * ((x[g] ?? 0) > 0 ? STIMMUNG.antwortGut : STIMMUNG.antwortSchlecht) ** monate, 0);
+    const ideen = SCHNAPSLISTE.map(was => ({ was, sofort: schnapswerte(was).folgen.stimmung, antworten: schnapswerte(was).nachspiele.flatMap(n => ereigniswerte(n).wahlen) }));
+    for (const x of ideen) {
+      expect(punkte(x.sofort), x.was).toBeLessThan(1.2);
+      for (const { name, folgen: f } of x.antworten) expect(punkte(f.stimmung) + punkte(f.hier) / 6 + (f.geld ?? 0) / 50, name).toBeLessThan(1.9);
+    }
+    // Die beste Reihenfolge: Eine Idee geht kurz vor der Wahl, zwei Monate nach dem Nachspiel einer anderen. Der Mond kostet dafür 120 Geld, 16 Stahl und das Schulgesetz und ist einzeln gemessen. Über ganze Partien gemessen bleiben von 2,4 hier etwa 1,9.
+    for (const a of ideen) for (const b of ideen) if (a !== b && a.was !== 'mond') for (const { name, folgen: f } of a.antworten) {
+      const seither = a.was === 'wetter' ? 9 : 2; // Sein Nachspiel kommt immer im September, gewählt wird im Juli.
+      expect(punkte(a.sofort, seither + 4) + punkte(f.stimmung, seither) + punkte(f.hier, seither) / 6 + punkte(b.sofort), `${a.was}, ${name}, dann ${b.was}`).toBeLessThan(2.5);
+    }
+  });
+
+  it('lehnen Unbekanntes ab, auch wenn jedes Objekt den Namen kennt', () => {
+    for (const was of ['', 'freibier', 'toString', 'constructor']) expect(grund(reich(s) && p, was as Schnapsidee), was).toBe('Auf diese Idee ist noch niemand gekommen.');
+    expect(s.schnaps).toBeUndefined();
   });
 
   it('gibt es im Testlauf Europa nicht', () => {
@@ -175,6 +198,15 @@ describe('Nachspiele', () => {
     expect(rakete(mit, t)!.fliegt).toBe(true);
     fuehreAus(p, 0, { art: 'entscheide', wahl: 1 });
     expect(rakete(p, s)!.geborgen).toBe(s.schnaps![0].wahl === 1);
+    // Das Gerüst bleibt noch kurz stehen. Wer nach dem Flug noch eine bestellt, behält es.
+    expect(rakete(p, s)).toMatchObject({ geruest: true, zweite: null, ausflug: false });
+    stelle(p, monat(p) + 2);
+    expect(rakete(p, s)!.geruest).toBe(false);
+    reich(t);
+    fuehreAus(mit, 0, { art: 'entscheide', wahl: 2 });
+    const zweite = monat(mit);
+    stelle(mit, zweite + 9);
+    expect(rakete(mit, t)).toMatchObject({ geruest: true, zweite, ausflug: false });
   });
 
   it.each([['schoen', 'bilderbuchsommer'], ['trocken', 'regenmacher'], ['nass', 'suendenbock']] as const)('Wetter: Ein Sommer, der %s ist, endet als %s', (sommer, art) => {
@@ -198,6 +230,11 @@ describe('Nachspiele', () => {
 });
 
 describe('Schnapsideen auf der Karte und in den Büchern', () => {
+  it('„Warum“ nennt die Idee, wenn sie das ganze Land bewegt', () => {
+    erlasse(p, 'launesteuer');
+    expect(warum(p, 'stimmung').zeilen.find(z => z.text.includes(SCHNAPSIDEEN.launesteuer.titel))).toMatchObject({ gut: false });
+  });
+
   it('Der große Zwerg steht vom Nachspiel an in einer Stadt, bis er abgetragen wird', () => {
     reich(s);
     erlasse(p, 'gartenzwerge');
@@ -210,6 +247,18 @@ describe('Schnapsideen auf der Karte und in den Büchern', () => {
     expect(stehen).toEqual({ ...z, rathausHoeher: false });
     expect(stock).toEqual({ ...z, rathausHoeher: true });
     expect(weg).toBeNull();
+  });
+
+  it('Biergärten stehen, solange die Bierpreisbremse läuft, und die Akte weiß, wo etwas zu sehen ist', () => {
+    reich(s);
+    erlasse(p, 'bierpreis');
+    expect(biergaerten(s).map(b => b.stadt)).toEqual(['Köln', 'München', 'Hamburg']);
+    for (const b of biergaerten(s)) expect(STAEDTE.find(c => c.name === b.stadt)!.feld).toBe(b.feld);
+    bisNachspiel(p);
+    expect(biergaerten(s)).toHaveLength(3);
+    expect(entscheidungen(p).find(e => e.art === 'ereignis')!.schauplatz).toBe('biergarten');
+    fuehreAus(p, 0, { art: 'entscheide', wahl: 0 });
+    expect(biergaerten(s)).toEqual([]);
   });
 
   it('Einnahmen aus einem Beschluss stehen bei den Einnahmen, und die Bilanz bleibt richtig', () => {
@@ -265,7 +314,7 @@ describe('Spielstand mit und ohne Schnapsideen', () => {
     for (let i = 0; i < 7 * MONAT; i++) { spiel.vergehe(0.25); still.vergehe(0.25); if (i % 24 === 0) { spiel.schnapsideen(); spiel.schnapslage(); } }
     expect(spiel.speichern()).toBe(still.speichern());
     expect(spiel.speichern()).not.toContain('schnaps');
-    expect(spiel.schnapslage()).toEqual({ laeuft: null, zwerg: null, rakete: null });
+    expect(spiel.schnapslage()).toEqual({ laeuft: null, zwerg: null, rakete: null, biergaerten: [] });
     expect(neuesSpiel(1).laden(spiel.speichern())).toEqual({ ok: true });
   });
 });

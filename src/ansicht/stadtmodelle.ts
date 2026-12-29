@@ -6,7 +6,7 @@ import type { Modell } from './modell';
 /* Alles, was zu einer Stadt gehört: Regierungssitz, Rathaus und Kirche, Trümmer und Wohnhäuser. Eingang zeigt nach +z. */
 
 type Teile = Bauwerk['teile'];
-const mensch = (m: Modell, x: number, z: number, farbe: string): void => { m.quader(x, 0.02, z, 0.026, 0.062, 0.02, farbe).quader(x, 0.082, z, 0.018, 0.02, 0.018, '#dfae86').quader(x, 0.1, z, 0.024, 0.006, 0.024, '#4a4338'); };
+export const mensch = (m: Modell, x: number, z: number, farbe: string): void => { m.quader(x, 0.02, z, 0.026, 0.062, 0.02, farbe).quader(x, 0.082, z, 0.018, 0.02, 0.018, '#dfae86').quader(x, 0.1, z, 0.024, 0.006, 0.024, '#4a4338'); };
 
 /** Bonn, Regierungssitz: weißer Bau der neuen Zeit am Rhein, mit Plenarsaal aus Glas */
 export function bundeshaus(m: Modell, teile: Teile, farbe: string): void {

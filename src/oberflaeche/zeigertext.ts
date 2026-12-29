@@ -1,4 +1,4 @@
-import { ROHSTOFF, WAREN } from '../schnittstelle';
+import { ROHSTOFF, SCHNAPSORTE, WAREN } from '../schnittstelle';
 import { el } from './dom';
 import type { Leitstand } from './leitstand';
 
@@ -14,7 +14,7 @@ export class Zeigertext {
   }
 
   aktualisiere(): void {
-    const { bauTyp, probe, karte, schwebt, menue, maus } = this.leitstand, zeilen: [string, string][] = [];
+    const { bauTyp, probe, karte, schwebt, menue, maus, kurioses } = this.leitstand, zeilen: [string, string][] = [], spruch = kurioses.amZeiger();
     if (menue.offen || this.leitstand.lagekarte.gross) { /* nichts */ }
     else if (schwebt >= 0 && bauTyp && probe) {
       if (probe.grund) zeilen.push(['nein', probe.grund]);
@@ -32,11 +32,16 @@ export class Zeigertext {
         for (const s of probe.schadet) zeilen.push(['achtung', `${this.leitstand.name(s.gebaeude)} fällt von ${Math.round(s.vorher * 100)} auf ${Math.round(s.nachher * 100)} %`]);
       }
     } else if (bauTyp && maus && schwebt < 0) zeilen.push(['nein', 'Hier endet die Karte.']);
+    else if (spruch) zeilen.push(['', spruch.text], ...spruch.zusatz ? [['leise', spruch.zusatz] as [string, string]] : []);
     else if (schwebt >= 0 && karte.bebaut[schwebt]) {
       const g = this.leitstand.lage.gebaeude.find(x => x.nr === karte.bebaut[schwebt]);
       // Über das gewählte Gebäude steht schon alles in der Auskunft.
       if (g && g.nr !== this.leitstand.auswahl) zeilen.push(['', g.name], [g.lage.art === 'problem' ? 'nein' : g.lage.art === 'warten' ? 'achtung' : 'ja', g.stufe && !g.bau ? g.lage.text.replace(/^[^:]+: /, '') : g.lage.text]);
     } else if (schwebt >= 0 && karte.rohstoff[schwebt]) zeilen.push(['', karte.rohstoff[schwebt] === ROHSTOFF.erz ? 'Erzvorkommen' : karte.rohstoff[schwebt] === ROHSTOFF.kohle ? 'Kohlevorkommen' : 'Ölfeld']);
+    if (schwebt >= 0 && !bauTyp && !menue.offen) {
+      const was = this.leitstand.buehne.schnapsAuf(schwebt);
+      if (was) zeilen.push(['', SCHNAPSORTE[was].name], ['', SCHNAPSORTE[was].text]);
+    }
 
     const neu = JSON.stringify(zeilen);
     if (neu !== this.inhalt) {

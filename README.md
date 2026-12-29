@@ -26,7 +26,7 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große K
 | Rechte Maustaste ziehen, Q und E | Karte drehen |
 | H | Zur Hauptstadt |
 | R | Nächste Ruine zeigen (Westdeutschland) |
-| P | Büro: Gesetze, Steuern, Volk, Presse |
+| P | Büro: Gesetze, Steuern, Volk, Presse, Schnapsideen |
 | T | Handel |
 | V | Stimmungskarte (Westdeutschland) |
 | M | Flache Lagekarte |
