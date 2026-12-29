@@ -1,8 +1,18 @@
+import { InstancedMesh, Matrix4, Mesh, Vector3 } from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { STUFEN } from '../src/ansicht/grafikstufen';
+import { aufzuege, Leben, redegroesse, type Aufzug } from '../src/ansicht/leben';
+import { Relief } from '../src/ansicht/relief';
+import { PODEST, podest } from '../src/ansicht/satiremodelle';
+import { kundgebung } from '../src/gegnersicht';
+import { geltende, kuriosstand, umzug } from '../src/kuriosesicht';
+import { fuehreAus, hoehepunktVon, neuePartie, profilVon, schritteProMonat, vereinsort, type Partie } from '../src/logik';
 import type { Buero } from '../src/oberflaeche/buero/blatt';
 import { Wahlkampf } from '../src/oberflaeche/buero/wahlkampf';
 import { gegnerbild } from '../src/oberflaeche/portraet';
-import { neuesSpiel, type Gegenkandidat, type Spiel } from '../src/schnittstelle';
+import { neuesSpiel, type Gegenkandidat, type Kundgebung, type Spiel } from '../src/schnittstelle';
+import { GEGNERRAHMEN } from '../src/werte/gegnertexte';
+import { VEREINSLISTE } from '../src/werte/vereine';
 
 /** Gerade so viel Seite, dass sich die Bauteile zusammensetzen und lesen lassen */
 class Knoten {
@@ -72,5 +82,121 @@ describe('Reiter Wahlkampf', () => {
     expect(z.merkmale.class).toBe('bu-vorwurf weg');
     expect(z.text).toMatch(/Erledigt$/);
     expect(z.alle(k => k.name === 'button')).toEqual([]);
+  });
+});
+
+describe('Kundgebung auf der Karte', () => {
+  const karte = neuesSpiel(7).karte(), relief = new Relief(karte), n = karte.breite, feld = 40 * n + 30, frei = (): boolean => false;
+  const lage = (zustimmung: number): Parameters<typeof aufzuege>[0] => ({ gebaeude: [{ typ: 'sitz', x: 16, y: 33 }], staat: { zustimmung, unruhe: false } }) as never;
+  const rede = (mehr: Partial<Kundgebung> = {}): Kundgebung => ({ partei: 'arbeiterpartei', feld, bezirk: 1, leer: false, schild: false, aufschrift: '', blase: '', fahnen: true, hund: false, ...mehr });
+  const KOMMT = rede({ schild: true }), VOLL = rede(), LEER = rede({ leer: true, hund: true });
+  const zuege = (r: Kundgebung | null, leben = 1, zustimmung = 80, weicht: (f: number) => boolean = frei): Aufzug[] => aufzuege(lage(zustimmung), karte, null, leben, weicht, r);
+  /** Zeichnet und gibt die Orte aller Figuren zurück */
+  const zeichne = (l: Leben, a: readonly Aufzug[], uhr = 2, nacht = 0): string[] => {
+    l.zeichne([], [], 0, 0, a, uhr, nacht, 1);
+    const m = new Matrix4(), v = new Vector3();
+    return l.gruppe.children.flatMap(o => o instanceof InstancedMesh ? Array.from({ length: o.count }, (_, i) => { o.getMatrixAt(i, m); return v.setFromMatrixPosition(m).toArray().map(x => x.toFixed(4)).join(); }) : []);
+  };
+  const stuecke = (l: Leben): Mesh[] => l.gruppe.children.filter((o): o is Mesh => o instanceof Mesh && !(o instanceof InstancedMesh));
+
+  it('erst ein leeres Podest, dann ein voller Platz, oder vier Leute', () => {
+    expect([KOMMT, VOLL, LEER].map(r => zuege(r)[0].zahl)).toEqual([0, 19, 4]);
+    expect(redegroesse(VOLL)).toBeGreaterThanOrEqual(14);
+    expect(redegroesse(VOLL)).toBeLessThanOrEqual(20);
+    for (const { leben } of Object.values(STUFEN)) { expect(zuege(VOLL, leben)[0].zahl).toBe(Math.round(19 * leben)); expect(zuege(LEER, leben)[0].zahl).toBe(4); }
+    expect(zuege(null)).toEqual([]);
+  });
+
+  it('nicht neben echten Demonstranten und nicht, wo gerade gebaut werden kann', () => {
+    const nah = rede({ feld: 32 * n + 13 });
+    expect(zuege(nah).map(a => a.form)).toEqual(['kundgebung']);
+    expect(zuege(nah, 1, 30).map(a => a.form)).toEqual(['menge']);
+    expect(zuege(VOLL, 1, 30).map(a => a.form)).toEqual(['menge', 'kundgebung']);
+    expect(zuege(VOLL, 1, 80, f => f === feld)).toEqual([]);
+  });
+
+  it('alle bleiben auf ihrem Feld, und steht die Uhr, steht jeder still', () => {
+    for (const r of [KOMMT, VOLL, LEER]) {
+      const l = new Leben(relief, '#c0392b'), a = zuege(r), erst = zeichne(l, a);
+      for (const ort of erst) { const [x, , y] = ort.split(',').map(Number); expect(Math.abs(x - 30)).toBeLessThan(0.5); expect(Math.abs(y - 40)).toBeLessThan(0.5); }
+      expect(erst.length).toBe(a[0].zahl * 3);
+      expect(zeichne(l, a)).toEqual(erst);
+      if (r === VOLL) expect(zeichne(l, a, 3.1)).not.toEqual(erst);
+      // Nachts brennt am Podest Licht, aber erst, wenn jemand redet.
+      const lampen = zeichne(l, a, 2, 1).length - erst.length;
+      expect([lampen, l.lichter().length]).toEqual(r === KOMMT ? [0, 0] : [2, 1]);
+    }
+  });
+
+  it('jedes Podest ist ein kleines Modell auf seinem Feld, und in der Not hängen keine Fahnen', () => {
+    const bilder = new Set<string>();
+    for (const partei of PARTEIEN) for (const r of [KOMMT, VOLL, LEER]) {
+      const g = podest({ ...r, partei }).geometrie(), ernst = podest({ ...r, partei, fahnen: false, hund: false }).geometrie();
+      for (const x of [g, ernst]) x.computeBoundingBox();
+      const { min, max } = g.boundingBox!;
+      for (const x of [min.x, max.x, min.z, max.z]) expect(Math.abs(x), partei).toBeLessThan(0.5);
+      expect(g.attributes.position.count / 3).toBeLessThan(2600);
+      expect(max.y).toBeGreaterThan(PODEST.fahne.ab + PODEST.fahne.hoch);
+      expect(ernst.boundingBox!.max.y).toBeLessThan(PODEST.fahne.ab);
+      bilder.add([...g.attributes.color.array].map(x => x.toFixed(2)).join());
+    }
+    expect(bilder.size).toBe(9);
+    expect(podest(LEER).geometrie().attributes.position.count).toBeGreaterThan(podest({ ...LEER, hund: false }).geometrie().attributes.position.count);
+  });
+
+  it('das Podest ist ein Einzelstück und gibt seinen Speicher frei, wenn sich etwas ändert oder es verschwindet', () => {
+    const l = new Leben(relief, '#c0392b'), weg = vi.fn();
+    zeichne(l, zuege(KOMMT));
+    const [erstes] = stuecke(l);
+    erstes.geometry.addEventListener('dispose', weg);
+    zeichne(l, zuege(KOMMT), 3);
+    expect([stuecke(l), weg.mock.calls.length]).toEqual([[erstes], 0]);
+    zeichne(l, zuege(VOLL));
+    expect([stuecke(l).length, stuecke(l)[0] === erstes, weg.mock.calls.length]).toEqual([1, false, 1]);
+    stuecke(l)[0].geometry.addEventListener('dispose', weg);
+    zeichne(l, []);
+    expect([stuecke(l).length, weg.mock.calls.length]).toEqual([0, 2]);
+  });
+
+  /** Eine Partie, in der die Gegenseite in diesem Monat in diesem Bezirk redet */
+  function partie(bezirk: number, monat = 26, vorher = 0): Partie {
+    const p = neuePartie(7, profilVon('westdeutschland'), 'land');
+    p.staaten[0].gegner = { wahl: 30, partei: 'hofbund', seit: 18, vorwuerfe: [], reise: [{ bezirk, monat }] };
+    p.takt = (monat - vorher) * schritteProMonat(p);
+    return p;
+  }
+
+  it('teilt sich kein Feld mit Umzügen, Spuren, Fundstücken und Easter Eggs', () => {
+    let geprueft = 0;
+    for (const verein of VEREINSLISTE) {
+      const p = partie(0), [s] = p.staaten, { bezirk } = vereinsort(p, verein);
+      s.gegner!.reise[0].bezirk = bezirk;
+      s.vereine = [{ art: verein, seit: 6, stand: 80, vormonat: 78, ende: 'gross', da: 26, bezirk }];
+      s.ereignis = { art: hoehepunktVon(verein), bis: 999, bezirk, ort: 'Essen', weil: [] };
+      const u = umzug(p), k = kundgebung(p)!;
+      expect([...u?.felder ?? [], ...geltende(p).map(x => x.feld)], verein).not.toContain(k.feld);
+      geprueft += +!!u;
+    }
+    expect(geprueft).toBeGreaterThan(5);
+  });
+
+  it('die Blase sagt, was los ist, und ohne Scherze steht dort nichts zum Lachen', () => {
+    const p = partie(1), [s] = p.staaten;
+    expect(kundgebung(p)).toMatchObject({ blase: 'Weidacher spricht. Man hört ihn auch so.', fahnen: true, hund: false });
+    expect(kundgebung(p, true)).toMatchObject({ blase: 'Weidacher spricht im Ruhrgebiet.', fahnen: true });
+    s.gegner!.reise[0].leer = true;
+    expect(kundgebung(p)).toMatchObject({ blase: GEGNERRAHMEN.blaseLeer, hund: true });
+    expect(kundgebung(p, true)).toMatchObject({ blase: 'Weidacher spricht im Ruhrgebiet.', hund: false });
+    s.hunger = 0.5;
+    expect(kundgebung(p)).toMatchObject({ blase: 'Weidacher spricht im Ruhrgebiet.', hund: false, fahnen: false });
+    expect(kundgebung(partie(1, 26, 1))).toMatchObject({ schild: true, aufschrift: 'Nächsten Monat: Weidacher', blase: 'Rede von Weidacher im Ruhrgebiet. Bist du im Monat davor oder danach dort, zieht sie nicht.' });
+  });
+
+  it('nach einem Besuch sucht die Oberfläche neu, denn der Platz ist jetzt leer', () => {
+    const p = partie(1, 26, 1), vorher = kuriosstand(p);
+    p.staaten[0].geld = 100;
+    expect(fuehreAus(p, 0, { art: 'besuch', bezirk: 1 }).ok).toBe(true);
+    expect(kuriosstand(p)).not.toBe(vorher);
+    expect(kundgebung(p)).toMatchObject({ leer: true, blase: GEGNERRAHMEN.schonDa });
   });
 });

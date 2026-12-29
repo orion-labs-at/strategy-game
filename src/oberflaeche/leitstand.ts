@@ -2,7 +2,7 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Karte, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Karte, type Kundgebung, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
@@ -76,6 +76,9 @@ export class Leitstand {
   readonly akte: Entscheidungskarte;
   /** Easter Eggs: was gerade zu finden ist und was schon im Album klebt */
   readonly kurioses = new Kurioses(this);
+  /** Podest der Gegenseite auf der Karte. Dasselbe Objekt, solange sich nichts ändert */
+  kundgebung: Kundgebung | null = null;
+  private podestFuer = '';
   readonly ton: Ton;
   /** Kartenebene Stimmung und der Wechsel von Tag und Nacht. Beides ist nur Anzeige. */
   stimmung = false;
@@ -194,7 +197,7 @@ export class Leitstand {
     else if (!this.staat.offen) this.buehne.zeichne({
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
-      ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [], kurioses: this.kurioses.bilder, umzug: this.kurioses.umzug,
+      ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [], kurioses: this.kurioses.bilder, umzug: this.kurioses.umzug, kundgebung: this.kundgebung,
       schnaps: this.spiel.schnapslage(), freieSicht: !this.verdeckt && !this.akte.offen && !this.menue.offen && !this.ende.offen && !this.warum.wert,
     });
     if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage, this.stimmung); }
@@ -205,13 +208,14 @@ export class Leitstand {
   /** In jedem Bild neu, denn auch die Karte kann sich unter der Maus bewegen. */
   sucheFeld(): void {
     this.schwebt = this.maus && !this.lagekarte.gross ? this.buehne.feldUnter(this.maus.x, this.maus.y, this.lage, !!this.bauTyp) : -1;
-    this.leinwand.classList.toggle('schild', !!this.maus && !this.bauTyp && (this.kurioses.istHier(this.schwebt) || !!this.buehne.schildUnter(this.maus.x, this.maus.y)));
+    this.leinwand.classList.toggle('schild', !!this.maus && !this.bauTyp && (this.kurioses.istHier(this.schwebt) || !this.stimmung && this.buehne.redetAuf(this.schwebt) || !!this.buehne.schildUnter(this.maus.x, this.maus.y)));
   }
 
   /** Texte und Zahlen brauchen keine 60 Bilder pro Sekunde. */
   zeigeAn(t = performance.now()): void {
     this.naechsteAnzeige = t + 120;
     this.lage = this.spiel.lage();
+    this.suchePodest();
     if (this.auswahl && !this.lage.gebaeude.some(g => g.nr === this.auswahl)) this.auswahl = 0;
     this.holeAngebot();
     const zu = this.staat.offen || this.welt.offen;
@@ -424,16 +428,23 @@ export class Leitstand {
     this.zeigeAn();
   }
 
+  /** Das Podest sucht sich seinen Platz neu, sobald sich Monat, Karte oder Lage ändern, nicht in jedem Bild. */
+  private suchePodest(): void {
+    const { satire } = this.einstellungen, fuer = `${this.lage.startwert}/${this.lage.zeit.monat}/${this.karte.stand}/${this.spiel.kuriosstand()}/${satire}`;
+    if (fuer !== this.podestFuer) { this.podestFuer = fuer; this.kundgebung = this.spiel.kundgebung(!satire); }
+  }
+
   waehle(nr: number): void {
     this.auswahl = nr;
     this.zeigeAn();
   }
 
-  /** Klick auf die Karte. Ein Ortsschild gilt als Klick auf die Stadt, ein Bezirksschild schlägt den Bezirk im Büro auf. */
+  /** Klick auf die Karte. Ein Ortsschild gilt als Klick auf die Stadt, ein Bezirksschild schlägt den Bezirk im Büro auf, das Podest und sein Schild den Wahlkampf. */
   klickeAuf(x: number, y: number, weiterbauen: boolean): void {
     this.zuletztGeklickt = performance.now();
     const s = this.bauTyp ? null : this.buehne.schildUnter(x, y);
     if (s?.art === 'bezirk') { this.nachgefragt = true; this.staat.schlageAuf('volk', { bezirk: s.nr }); return; }
+    if (s?.art === 'gegner' || !s && !this.bauTyp && !this.stimmung && this.buehne.redetAuf(this.schwebt)) { this.staat.schlageAuf('wahlkampf'); return; }
     this.klick(s ? s.feld : this.schwebt, weiterbauen);
   }
 
@@ -518,6 +529,7 @@ export class Leitstand {
     this.lage = this.spiel.lage();
     this.faerbeBilder();
     this.kurioses.vergiss();
+    this.podestFuer = '';
     this.lagekarte.vergiss();
     this.post.vergiss();
     this.titelblatt.vergiss();

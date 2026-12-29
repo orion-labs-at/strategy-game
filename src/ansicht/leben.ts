@@ -1,9 +1,10 @@
 import { Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, SphereGeometry, Vector3, type Material } from 'three';
-import { WARENLISTE, type GebaeudeAnsicht, type Karte, type TraegerAnsicht, type Uebersicht, type Umzug, type Vereinsart, type Ware } from '../schnittstelle';
+import { WARENLISTE, type GebaeudeAnsicht, type Karte, type Kundgebung, type TraegerAnsicht, type Uebersicht, type Umzug, type Vereinsart, type Ware } from '../schnittstelle';
 import { fertigerStil } from './bauten';
 import { bein, protestschild, rumpf, warenmodell } from './gebaeudemodelle';
 import { streu, type Relief } from './relief';
-import { infostand, lenkrad, rundschild } from './satiremodelle';
+import type { Modell } from './modell';
+import { infostand, lenkrad, PODEST, podest, rundschild } from './satiremodelle';
 
 const EINS = new Vector3(1, 1, 1), HOCH = new Vector3(0, 1, 0), QUER = new Vector3(1, 0, 0);
 const MAENTEL = ['#ffffff', '#d9c9a8', '#a8bccb', '#c9a28c', '#b6c79c'];
@@ -43,12 +44,13 @@ export class Schwarm {
   }
 }
 
-/** Leute, die zusammenstehen: die Menge vor dem Regierungssitz oder der Umzug eines Vereins */
+/** Leute, die zusammenstehen: die Menge vor dem Regierungssitz, der Umzug eines Vereins oder die Kundgebung der Gegenseite */
 export type Aufzug = { x: number; y: number; zahl: number } & (
   | { form: 'menge'; /** Richtung, aus der die Menge auf den Eingang blickt */ winkel: number }
-  | { form: Umzug['form']; verein: Vereinsart; /** So viele Felder nebeneinander hat der Umzug */ breit: number });
+  | { form: Umzug['form']; verein: Vereinsart; /** So viele Felder nebeneinander hat der Umzug */ breit: number }
+  | { form: 'kundgebung'; rede: Kundgebung; breit: 1 });
 /** Wo jemand steht, wohin er schaut, wie weit er die Beine setzt und was er trägt */
-interface Figur { x: number; y: number; blick: number; hopp?: number; schritt?: number; traegt?: 'schild' | 'rundschild' | 'lenkrad' }
+interface Figur { x: number; y: number; blick: number; hopp?: number; schritt?: number; /** Auf einer Bank, so hoch über der Feldmitte */ sitzt?: number; traegt?: 'schild' | 'rundschild' | 'lenkrad' }
 interface Schlot { nr: number; x: number; y: number; z: number; /** Fabriken und Loks qualmen, Öfen daheim rauchen dünn. */ stark: boolean }
 interface Wolke { x: number; y: number; z: number; alter: number; dauer: number; drall: number; mass: number; art: 'rauch' | 'staub' }
 const HOECHSTENS_WOLKEN = 700;
@@ -66,7 +68,7 @@ const REIHEN = [[0.32, 6], [0.48, 8]] as const, GASSE = [-0.12, 0.72] as const;
 const KREISE = [13, 5] as const;
 
 /** Was nachts leuchtet: Der Automobilclub fährt auch zu Fuß mit Abblendlicht, die Kreisdenker tragen eine Laterne über dem Schild, und am Stand hängt eine unter dem Schirm. */
-const LAMPEN = { lenkrad: [[-0.034, 0.13, 0.05], [0.034, 0.13, 0.05]], rundschild: [[0.07, 0.62, 0.03]], stand: [[0.1, 0.4, 0.12]] } as const;
+const LAMPEN = { lenkrad: [[-0.034, 0.13, 0.05], [0.034, 0.13, 0.05]], rundschild: [[0.07, 0.62, 0.03]], stand: [[0.1, 0.4, 0.12]], podest: [[-0.2, 0.16, -0.14], [0.2, 0.16, -0.14]] } as const;
 /** Ab dieser Dunkelheit gehen die Laternen an. */
 const LAMPENZEIT = 0.35;
 
@@ -75,15 +77,25 @@ export function umzugsgroesse(form: Umzug['form'], breit: number): number {
   return form === 'kreis' ? KREISE[0] + KREISE[1] : form === 'schlange' ? Math.min(24, breit > 1 ? Math.round(breit * 4.8) : 12) : 1 + REIHEN[0][1] + REIHEN[1][1];
 }
 
+/** Zuhörer im Halbkreis vor dem Podest: Abstand und wie viele hineinpassen. Kommt fast niemand, sitzen vier weit auseinander auf den Bänken. */
+const REDEREIHEN = [[0.33, 5], [0.47, 6], [0.61, 8]] as const, BANKPLAETZE = [[0.36, 0], [-0.37, 2], [0.13, 1], [0.37, 2]] as const;
+/** Wie viele zur Kundgebung kommen, wenn die Grafikstufe es erlaubt. Im Monat davor steht nur das Podest. */
+export const redegroesse = ({ schild, leer }: Pick<Kundgebung, 'schild' | 'leer'>): number => schild ? 0 : leer ? BANKPLAETZE.length : REDEREIHEN.reduce((n, [, voll]) => n + voll, 0);
+
 /** So viele Felder um echte Demonstranten herum bleibt es ernst. */
 const ABSTAND_ZUM_ERNST = 8;
-/** Je tiefer die Zustimmung, desto mehr Leute stehen vor dem Regierungssitz. Zieht gerade ein Verein durch seine Stadt, kommt er dazu, aber nie dorthin, wo es jemand ernst meint oder wo gerade gebaut werden kann. */
-export function aufzuege({ gebaeude, staat }: Pick<Uebersicht, 'gebaeude' | 'staat'>, { breite, staedte }: Pick<Karte, 'breite' | 'staedte'>, umzug: Umzug | null, leben: number, weicht: (feld: number) => boolean): Aufzug[] {
+/** Je tiefer die Zustimmung, desto mehr Leute stehen vor dem Regierungssitz. Zieht gerade ein Verein durch seine Stadt oder redet die Gegenseite, kommen sie dazu, aber nie dorthin, wo es jemand ernst meint oder wo gerade gebaut werden kann. */
+export function aufzuege({ gebaeude, staat }: Pick<Uebersicht, 'gebaeude' | 'staat'>, { breite, staedte }: Pick<Karte, 'breite' | 'staedte'>, umzug: Umzug | null, leben: number, weicht: (feld: number) => boolean, rede: Kundgebung | null = null): Aufzug[] {
   const sitz = gebaeude.find(g => g.typ === 'sitz'), zahl = Math.round(Math.max(0, Math.min(26, (44 - staat.zustimmung) * 1.3 + (staat.unruhe ? 6 : 0)))), alle: Aufzug[] = [];
   if (sitz && zahl) alle.push({ form: 'menge', x: sitz.x, y: sitz.y, winkel: staedte.length ? 0 : Math.PI / 4, zahl });
+  const [ernst] = alle, heiter = (x: number, y: number): boolean => !ernst || Math.hypot(ernst.x - x, ernst.y - y) >= ABSTAND_ZUM_ERNST;
+  if (rede && !weicht(rede.feld)) {
+    const x = rede.feld % breite, y = Math.floor(rede.feld / breite);
+    if (heiter(x, y)) alle.push({ form: 'kundgebung', rede, x, y, breit: 1, zahl: rede.leer ? redegroesse(rede) : Math.round(redegroesse(rede) * leben) });
+  }
   if (!umzug || umzug.felder.some(weicht)) return alle;
   const { verein, form, felder } = umzug, breit = felder.length, x = felder.reduce((s, f) => s + f % breite, 0) / breit, y = Math.floor(felder[0] / breite);
-  if (!alle.some(d => Math.hypot(d.x - x, d.y - y) < ABSTAND_ZUM_ERNST)) alle.push({ form, verein, x, y, breit, zahl: Math.round(umzugsgroesse(form, breit) * leben) });
+  if (heiter(x, y)) alle.push({ form, verein, x, y, breit, zahl: Math.round(umzugsgroesse(form, breit) * leben) });
   return alle;
 }
 
@@ -115,6 +127,14 @@ const AUFSTELLUNG: { [F in Aufzug['form']]: (a: Aufzug, i: number, uhr: number) 
     if (w > links) w += rechts - links;
     return { x: a.x + Math.sin(w) * r * 0.93, y: a.y - STANDTIEFE + Math.cos(w) * r, blick: w + Math.PI + (streu(i, 7) - 0.5) * 0.5, hopp: Math.max(0, Math.sin(uhr * 2.3 + i * 1.7) - 0.7) * 0.05 };
   },
+  /** Vor dem Podest. Ist der Platz voll, steht man in drei Reihen und wippt, sonst sitzt man und zählt mit. */
+  kundgebung(a, i, uhr) {
+    if (a.form === 'kundgebung' && a.rede.leer) { const [x, reihe] = BANKPLAETZE[i]; return { x: a.x + x, y: a.y + PODEST.reihen[reihe], blick: Math.PI + (streu(i, 7) - 0.5) * 0.9, sitzt: PODEST.bank }; }
+    let reihe = 0, nr = i;
+    while (nr >= REDEREIHEN[reihe][1]) nr -= REDEREIHEN[reihe++][1];
+    const [r, voll] = REDEREIHEN[reihe], w = ((nr + 0.5) / voll - 0.5) * 1.9 + (streu(i, 3) - 0.5) * 0.08;
+    return { x: a.x + Math.sin(w) * r * 0.93, y: a.y - PODEST.tiefe + Math.cos(w) * r, blick: w + Math.PI + (streu(i, 7) - 0.5) * 0.4, hopp: Math.max(0, Math.sin(uhr * 2.6 + i * 1.7) - 0.6) * 0.05 };
+  },
 };
 
 /** Alles, was sich bewegt: Träger mit ihrer Last, Rauch aus den Schloten und Staub auf Baustellen */
@@ -129,9 +149,12 @@ export class Leben {
   private readonly lenkraeder: Schwarm;
   private readonly lampen: Schwarm;
   private schein: { x: number; y: number; z: number; staerke: number }[] = [];
-  /** Tisch und Schirm des Vereins, der gerade einen Stand hat */
-  private stand: { netz: Mesh; verein: Vereinsart } | null = null;
+  /** Einzelstücke: Tisch und Schirm des Vereins mit Stand und das Podest der Gegenseite */
+  private readonly stuecke: { stand?: { netz: Mesh; fuer: unknown }; podest?: { netz: Mesh; fuer: unknown } } = {};
   private readonly stoff: MeshStandardMaterial;
+  /** Derselbe Stoff, nur dass über dem Podest die Fahnen wehen */
+  private readonly tuch: MeshStandardMaterial;
+  private readonly wind = { value: 0 };
   private readonly rauch: Schwarm;
   private readonly staub: Schwarm;
   private readonly papier: Schwarm;
@@ -142,7 +165,13 @@ export class Leben {
   private readonly gang = new Map<number, { x: number; y: number; weg: number; blick: number }>();
 
   constructor(private readonly relief: Relief, farbe: string) {
-    const stoff = this.stoff = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+    const stoff = this.stoff = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), { ab, masten } = PODEST.fahne;
+    this.tuch = stoff.clone();
+    this.tuch.onBeforeCompile = s => {
+      s.uniforms.uUhr = this.wind;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uUhr;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        if (transformed.y > ${ab - 0.01}) { float weg = max(0.0, transformed.x - (transformed.x < 0.0 ? ${masten[0].toFixed(3)} : ${masten[1].toFixed(3)}) - 0.015); transformed.z += sin(weg * 15.0 - uUhr * 3.2) * weg * 0.15; }`);
+    };
     this.koerper = new Schwarm(this.gruppe, rumpf(farbe).geometrie(), stoff);
     this.beine = new Schwarm(this.gruppe, bein().geometrie(), stoff, 64);
     this.lasten = Object.fromEntries(WARENLISTE.map(w => [w, new Schwarm(this.gruppe, warenmodell(w).geometrie(), stoff)])) as Record<Ware, Schwarm>;
@@ -235,29 +264,35 @@ export class Leben {
 
   /** Alle Aufzüge des Bildes. Steht die Uhr, steht jeder still. */
   private demonstriere(aufzuege: readonly Aufzug[], uhr: number, dunkel: boolean): void {
-    const m = new Matrix4(), q = new Quaternion(), q2 = new Quaternion(), ort = new Vector3(), gross = new Vector3(), ton = new Color(), stand = aufzuege.find(a => a.form === 'stand');
-    this.stelleStand(stand?.form === 'stand' ? stand : null);
+    const m = new Matrix4(), q = new Quaternion(), q2 = new Quaternion(), ort = new Vector3(), gross = new Vector3(), ton = new Color(), stand = aufzuege.find(a => a.form === 'stand'), rede = aufzuege.find(a => a.form === 'kundgebung');
+    const verein = stand?.form === 'stand' ? stand.verein : null;
+    this.wind.value = uhr;
+    this.stelle('stand', verein, () => infostand(verein!), stand?.x, stand && stand.y - STANDTIEFE);
+    this.stelle('podest', rede?.rede, () => podest(rede!.rede), rede?.x, rede?.y);
+    // Das Podest steht auf Füßen: Es richtet sich nach der höchsten Ecke des Feldes, damit am Hang nichts im Boden steckt.
+    if (rede) this.stuecke.podest!.netz.position.y = Math.min(this.relief.gehhoehe(rede.x, rede.y) + 0.12, Math.max(...[-0.4, 0, 0.4].flatMap(b => [-0.4, 0, 0.4].map(c => this.relief.gehhoehe(rede.x + c, rede.y + b)))));
     const lampe = (von: Vector3, [x, y, z]: readonly [number, number, number]): void => this.lampen.setze(m.compose(new Vector3(x, y, z).applyQuaternion(q).add(von), q, EINS));
-    this.schein = !dunkel ? [] : aufzuege.flatMap(a => a.form === 'menge' ? [] : Array.from({ length: a.breit }, (_, i) => { const x = a.x + i - (a.breit - 1) / 2; return { x, y: this.relief.gehhoehe(x, a.y), z: a.y, staerke: a.breit > 1 ? 0.5 : 0.75 }; }));
-    if (dunkel && this.stand) for (const l of LAMPEN.stand) lampe(this.stand.netz.position, l);
+    this.schein = !dunkel ? [] : aufzuege.flatMap(a => a.form === 'menge' || !a.zahl ? [] : Array.from({ length: a.breit }, (_, i) => { const x = a.x + i - (a.breit - 1) / 2; return { x, y: this.relief.gehhoehe(x, a.y), z: a.y, staerke: a.breit > 1 ? 0.5 : 0.75 }; }));
+    if (dunkel) for (const was of ['stand', 'podest'] as const) for (const l of this.stuecke[was] && (was === 'stand' || rede?.zahl) ? LAMPEN[was] : []) lampe(this.stuecke[was]!.netz.position, l);
     for (const a of aufzuege) for (let i = 0; i < a.zahl; i++) {
       gross.setScalar(a.form === 'menge' ? 1.12 : UMZUGSMASS);
-      const { x, y, blick, hopp = 0, schritt = 0, traegt } = AUFSTELLUNG[a.form](a, i, uhr);
+      const { x, y, blick, hopp = 0, schritt = 0, sitzt, traegt } = AUFSTELLUNG[a.form](a, i, uhr);
       q.setFromAxisAngle(HOCH, blick);
-      ort.set(x, this.relief.gehhoehe(x, y) + 0.01 + hopp, y);
+      ort.set(x, sitzt === undefined ? this.relief.gehhoehe(x, y) + 0.01 + hopp : this.stuecke.podest!.netz.position.y + sitzt - 0.1 * UMZUGSMASS, y);
       this.leute[i % this.leute.length].setze(m.compose(ort, q, gross), ton.set(MAENTEL[(i + 1) % MAENTEL.length]));
-      for (const s of [-1, 1]) this.beine.setze(m.compose(new Vector3(s * 0.026, 0.13, 0).multiply(gross).applyQuaternion(q).add(ort), q2.setFromAxisAngle(QUER, schritt * s * 0.6).premultiply(q), gross));
+      for (const s of [-1, 1]) this.beine.setze(m.compose(new Vector3(s * 0.026, 0.13, 0).multiply(gross).applyQuaternion(q).add(ort), q2.setFromAxisAngle(QUER, sitzt === undefined ? schritt * s * 0.6 : -1.35).premultiply(q), gross));
       if (traegt) { const [schwarm, hx, hy, hz] = traegt === 'lenkrad' ? [this.lenkraeder, 0, 0.2, 0.095] as const : [traegt === 'schild' ? this.schilder : this.rundschilder, 0.07, 0.2, 0.03] as const; schwarm.setze(m.compose(new Vector3(hx, hy, hz).multiply(traegt === 'schild' ? EINS : gross).applyQuaternion(q).add(ort), q, gross)); }
       if (dunkel && traegt && traegt !== 'schild') for (const l of LAMPEN[traegt]) lampe(ort, l);
     }
   }
 
-  /** Der Stand ist ein Einzelstück und wird erst gebaut, wenn ihn ein Verein braucht. */
-  private stelleStand(a: { verein: Vereinsart; x: number; y: number } | null): void {
-    if (this.stand && this.stand.verein !== a?.verein) { this.gruppe.remove(this.stand.netz); this.stand.netz.geometry.dispose(); this.stand = null; }
-    if (!a) return;
-    if (!this.stand) { const netz = new Mesh(infostand(a.verein).geometrie(), this.stoff); netz.castShadow = netz.receiveShadow = true; this.gruppe.add(netz); this.stand = { netz, verein: a.verein }; }
-    this.stand.netz.position.set(a.x, this.relief.gehhoehe(a.x, a.y - STANDTIEFE), a.y - STANDTIEFE);
+  /** Ein Einzelstück wird erst gebaut, wenn es jemand braucht, und gibt seinen Speicher frei, sobald es ein anderer braucht oder niemand mehr. */
+  private stelle(was: 'stand' | 'podest', fuer: unknown, modell: () => Modell, x = 0, y = 0): void {
+    const alt = this.stuecke[was];
+    if (alt && alt.fuer !== fuer) { this.gruppe.remove(alt.netz); alt.netz.geometry.dispose(); delete this.stuecke[was]; }
+    if (!fuer) return;
+    if (!this.stuecke[was]) { const netz = new Mesh(modell().geometrie(), was === 'podest' ? this.tuch : this.stoff); netz.castShadow = netz.receiveShadow = true; this.gruppe.add(netz); this.stuecke[was] = { netz, fuer }; }
+    this.stuecke[was]!.netz.position.set(x, this.relief.gehhoehe(x, y), y);
   }
 
   /** `anteil` lässt nur die Öfen daheim seltener rauchen. An den Fabriken sieht man, ob sie arbeiten, dort bleibt jede Wolke. */
