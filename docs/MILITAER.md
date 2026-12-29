@@ -595,11 +595,14 @@ Neue Technik muss erforscht und bezahlt werden. Es laufen höchstens zwei Vorhab
 | ab 1990 | Drohnen | 18 Monate | 300 | Aufklärung und Angriff ohne Piloten |
 | ab 1990 | Cyberangriff | 24 Monate | 400 | legt Strom, Banken oder Funk lahm, schwer zu beweisen |
 | ab 1990 | Tarnkappenflugzeug | 36 Monate | 1.000 | kaum zu entdecken |
-| später | Drohnenschwärme | 30 Monate | 600 | überfordern jede Flugabwehr |
+| ab 2010 | Drohnenschwärme | 30 Monate | 600 | überfordern jede Flugabwehr |
+| ab 2010 | Stärkere Störsender und Drohnenabwehr | 24 Monate | 400 | halbiert die Wirkung von Drohnen und Schwärmen (Vorschlag) |
+| ab 2030 | Selbstfahrende Verbände | 36 Monate | 900 | weniger eigene Verluste, aber leichter zu stören (Vorschlag) |
 
 - Die Zeit nennt das früheste Jahrzehnt. Wer Schulen und Industrie vernachlässigt, kommt später dran
 - Einheiten mit einem Jahr nach 1950, die hier nicht stehen, kommen in diesem Jahr von selbst
 - **Aufholen ist leichter als vorangehen:** Je Staat, der eine Technik hat, dauert sie 10 % kürzer, höchstens 40 %. Gestohlene Pläne sparen weitere 25 %. Ergebnisse lassen sich auch tauschen und verkaufen
+- **Nach 1990** (`IDEEN-2026-12-29.md`, Kapitel 67): Drohnen und Satelliten machen Verstecken schwer. Störsender, Täuschung und Abwehr zählen dafür mehr. Ein Cyberangriff ist eine Aktion mit Ziel, Dauer und Risiko: Strom, Banken oder Funk fallen für 1 bis 3 Monate aus (Vorschlag). Wie er gemacht wird, zeigt das Spiel nicht
 - **Raumfahrt:** beginnt mit dem Satelliten. Der Weg zum Mond ist ein Großprojekt (`PLAN.md`, Abschnitt 5.12)
 - **Veraltet:** Auch das ist ein zusätzlicher Faktor. Ein Jahrzehnt zurück heißt × 0,8 Kampfkraft, zwei Jahrzehnte × 0,6
 - **Andere reagieren:** Rivalen rüsten nach, Nachbarn suchen Schutz, Verbündete wollen teilhaben. Jede neue Angriffswaffe erhöht die Spannung mit Rivalen um 5 (`WELT.md`, Abschnitt 4)
@@ -664,8 +667,61 @@ Eine Stufe gilt für die ganze Welt und ist immer sichtbar. Sie folgt der höchs
 | 4 Kriegsgefahr | ab 80 | Bomber sind in der Luft, Raketen bereit. Fehlalarme sind möglich |
 | 5 Atomkrieg | erster Einsatz | Folgen aus der Tabelle unten |
 
-- **Rotes Telefon:** Zwei Großmächte können eine direkte Leitung vereinbaren. Dafür braucht dein Büro den Ausbau „Krisentelefon“ (`STAAT.md`, Abschnitt 3). Die Leitung senkt die Spannung zwischen ihnen um 1 zusätzlich im Monat. Bei einem Alarm bleiben dir drei Entscheidungen, um den Gegner zu erreichen und einen Fehlalarm aufzuklären (Startwert). Eine Uhr läuft dabei nicht. Wer die Leitung hat, erfährt dabei, was die andere Seite wirklich sieht
+- **Rotes Telefon:** Zwei Großmächte können eine direkte Leitung vereinbaren. Dafür braucht dein Büro den Ausbau „Krisentelefon“ (`STAAT.md`, Abschnitt 3). Die Leitung senkt die Spannung zwischen ihnen um 1 zusätzlich im Monat. Bei einem Alarm bleiben dir drei Entscheidungen, um den Gegner zu erreichen und einen Fehlalarm aufzuklären (Startwert). Eine Uhr läuft dabei nicht. Wer die Leitung hat, erfährt dabei, was die andere Seite wirklich sieht. Wie ein Alarm abläuft, steht im nächsten Abschnitt
 - **Zivilschutz:** Bunker (80 Geld, 20 Stein, 12 Monate je Region) halbieren die zivilen Opfer von Luftangriffen und senken die eines Atomschlags um 30 %. Eine Übung kostet 10 Geld und hält den Wert 24 Monate. Das Volk denkt dadurch öfter an Krieg (`STAAT.md`, Abschnitt 8)
+
+### Die Atomkrise am heißen Draht (Etappe 9)
+
+Ein diplomatisches Duell um Nerven und Vertrauen (`IDEEN-2026-12-29.md`, Kapitel 66, alle neuen Zahlen sind Startwerte). Alarmstufen, Glaubwürdigkeit, Verträge und Folgen bleiben wie in diesem Abschnitt beschrieben.
+
+**Wann sie kommt**
+
+- Frühestens ab Alarmstufe 3 und nur mit einem Streitpunkt aus deiner Partie: ein Stützpunkt in einem Drittland, eine geteilte Stadt, ein umkämpfter Verbündeter oder ein gebrochener Vertrag
+- Ein Lagebericht kündigt sie mindestens einen Monat vorher an, mit Streitpunkt und Gegner (Vorschlag)
+- Sie soll selten bleiben, etwa ein- bis zweimal in zehn Jahren. Das ist ein Ziel für die Tests und kein Würfelwurf: Kommt sie öfter, wachsen die Spannungen zu schnell. Um denselben Streitpunkt gibt es frühestens nach 24 Monaten eine neue (Vorschlag)
+- Sind Atomwaffen abgeschaltet (`WELT.md`, Abschnitt 10), gibt es sie nicht
+
+**Sieben Krisentage.** Die Weltzeit steht, und du wechselst in den Lageraum. Jeder Tag bringt eine Lage und eine Entscheidung, alles zusammen dauert etwa 5 bis 8 Minuten. Es wartet auf dich, solange du willst.
+
+Zwei Werte von 0 bis 100 bestimmen alles: die **Spannung** zwischen euch und dein **Stand zu Hause**, also dein Ansehen bei Militär und Volk. Die Spannung ist derselbe Wert wie auf der Weltkarte. Der Stand beginnt bei deiner Zustimmung, in einer Diktatur beim Rückhalt (Vorschlag).
+
+| Zug | Spannung | Stand zu Hause | Dazu |
+|---|---|---|---|
+| Druck erhöhen | + 8 | + 5 | wirkt nur, wenn deine Drohung glaubwürdig ist |
+| Abwarten | + 2 | − 2 | du erfährst mehr über den Gegner |
+| Öffentlich ein Angebot machen | − 6 | − 6 | Die Welt sieht zu. Lehnt er ab, verliert er Ansehen |
+| Heimlich über einen Mittelsmann verhandeln | − 5 | keine | Zweimal geht gut. Beim dritten Mal in derselben Krise fliegt es auf: Stand − 10 |
+| Verbündete einbinden | − 2 | + 2 | Sie stellen eine Bedingung |
+
+Jeden Tag stehen drei bis vier dieser fünf Züge zur Wahl, nämlich die, die zur Lage passen. Alle Wirkungen siehst du vorher. Nur wie der Gegner antwortet, ist eine Schätzung, und das steht dabei (Zahlen sind Vorschläge).
+
+**Der Gegner** hat ein Ziel, eine rote Linie und eine Grenze, ab der er einlenkt. Alle drei folgen aus seinem Charakter und seiner Lage und stehen am ersten Tag fest. Du kennst zunächst nur Vermutungen. Geheimdienst, Botschafter und frühere Treffen decken mehr auf, wer vorher in Beziehungen und Agenten investiert hat, ist also im Vorteil. Bots entscheiden mit denselben Zügen und demselben Wissen. Damit ein Atomschlag so selten bleibt wie in `PLAN.md`, Abschnitt 8, lenken sie fast immer vorher ein.
+
+**Der Lageraum:** Ein harter General, ein vorsichtiger Außenminister und der Geheimdienstchef streiten vor dir. Jeder rät nach seinem Charakter. Es gelten die Regeln der Kabinettssitzung (`STAAT.md`, Abschnitt 5): Jeder Krisentag zählt wie eine Sitzung (Vorschlag), und wer ab dem dritten Mal in Folge unterliegt, verliert Loyalität.
+
+**Zwischenfälle** entstehen aus der Lage. Stehen Truppen dicht beieinander und liegt die Spannung ab 75, knallt es an der Grenze: Spannung + 8. Hast du vorher Abstand befohlen, bleibt das aus. Der General nennt die Gefahr einen Tag vorher (Vorschlag).
+
+**Der Alarm** kommt nur ab Alarmstufe 4 und höchstens einmal je Krise. Er hat immer einen Anlass, den der Lageraum schon gemeldet hat, etwa ein Manöver oder einen Raketentest der anderen Seite (Vorschlag). Deine Technik meldet anfliegende Raketen. Ob das stimmt, folgt aus der Lage und nie aus einem Wurf: Der Gegner schießt nur, wenn die Spannung 100 erreicht und seine rote Linie überschritten ist, und davor warnt der Lageraum mindestens einen Tag vorher. In jedem anderen Fall ist es ein Fehlalarm (Vorschlag).
+
+- **Drei Entscheidungen, keine Uhr:** Du fragst nach, versetzt Truppen in Bereitschaft oder wartest ab. Eine tickende Uhr hörst du, sie zählt aber nichts herunter
+- **Mit rotem Telefon** fragst du die andere Seite direkt und weißt nach der ersten Entscheidung, was sie sieht
+- **Ohne Leitung** schließt du aus zwei oder drei Meldungen, die sich widersprechen, was stimmt. Mindestens eine enthält immer den entscheidenden Hinweis, zum Beispiel eine einzelne Rakete, wo ein Angriff Hunderte hätte
+- **Schießen ist nie die Vorgabe:** Ein Einsatz braucht eine zweite Bestätigung und bleibt immer deine Entscheidung. Wer nichts tut, schießt nicht
+
+| Ausgang | Wann | Folge |
+|---|---|---|
+| Gesichtswahrender Kompromiss | Beide geben etwas ab, ein Teil bleibt geheim | Der beste und schwerste Ausgang: Spannung − 30, Ansehen für beide. Der geheime Teil kann später herauskommen |
+| Einer gibt nach | Eine Seite erreicht ihre Grenze | Der Sieger bekommt den Streitpunkt. Der Verlierer verliert Stand und 20 Glaubwürdigkeit und sinnt auf Revanche |
+| Vertagt | Nach dem letzten Tag ist nichts entschieden | Spannung − 10, der Streitpunkt bleibt und kann zurückkommen |
+| Katastrophe | Jemand setzt sie ein | Es gelten die Folgen unten. Einen Sieger gibt es nicht |
+
+Dein Stand am Ende verändert die Zustimmung, in einer Diktatur den Rückhalt, um höchstens 10 Punkte (Vorschlag). Nach einer knapp überstandenen Krise sind beide Seiten 24 Monate lang offener für Abrüstungsverträge und ein rotes Telefon.
+
+**Ohne eigene Atomwaffen** sitzt du trotzdem mit am Tisch. Als Verbündeter beziehst du Stellung, verweigerst deine Stützpunkte, drückst auf deinen Partner oder hältst dich heraus. Neutrale Staaten können vermitteln und dabei viel Ansehen gewinnen.
+
+**Zu sehen und zu hören:** gedämpftes Licht, Funkrauschen, Sondersendungen. Auf der Karte bewegen sich Flotten und Flugzeuge, in den Städten stehen Schlangen vor den Läden. Eine Rückschau zeigt am Ende, was der Gegner an jedem Tag wirklich dachte.
+
+**Erster Testfall:** ein Streit um einen Stützpunkt in einem Drittland, kürzer als die volle Krise: fünf Krisentage, ein Gegner, zwei Berater, ein Fehlalarm.
 
 ### Wenn sie doch eingesetzt werden
 
@@ -869,10 +925,10 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 - **Etappe 5:** alle übrigen Einheiten, die keine Technik aus Abschnitt 9 brauchen, Schiffe, Blockaden und Minen, Marinestützpunkt und Radar, Stützpunkte im Ausland, Militärberater, Söldnergruppen und Friedenstruppen, ein ganzes Land abriegeln, abgestimmte Landungen, Marionettenregierungen, Guerilla und befreite Gebiete in den Kolonien, Manöver, Jahreszeiten, Austausch von Gefangenen mitten im Krieg, volles Urteil mit Weltrat, Vorschau mit Bündnissen, Truppenabzug an Grenzen
 - **Etappe 6:** Veteranen, Wehrform mit voller Wirkung auf die Volksgruppen, Grenzpolizei, Präsidentengarde
 - **Etappe 8:** Überfälle und Sabotage im eigenen Land, Spezialkommandos, Agenten vor einer Stadteroberung, Täuschung, Befreiung von Geiseln
-- **Etappe 9:** Forschung und Technik der 1950er bis 1980er mit allen Einheiten, die sie brauchen, Raketen und Satelliten, Atomwaffen, Alarmstufen, rotes Telefon, Zivilschutz, Atomtests und Abrüstungsverträge
+- **Etappe 9:** Forschung und Technik der 1950er bis 1980er mit allen Einheiten, die sie brauchen, Raketen und Satelliten, Atomwaffen, Alarmstufen, rotes Telefon, Atomkrise am heißen Draht, Zivilschutz, Atomtests und Abrüstungsverträge
 - **Etappe 10:** befreite Gebiete im eigenen Land und offener Bürgerkrieg mit regulären Verbänden
 - **Etappe 11:** große belebte Städte und Animationen mit Aussage. Soldaten laden nach und ziehen Verwundete zurück, Panzer rucken beim Schuss und hinterlassen Spuren, Flugzeuge ziehen über die Stadt, Häuser bekommen Risse und stürzen ein, nachts leuchten Brände, im Schnee bleiben Spuren, Funksprüche und Musik folgen dem Gefecht. Das ändert keine Regel und keine Zahl. Wackeln und Blitze lassen sich abschalten
-- **Etappe 13:** Technik ab 1990 und private Militärfirmen, Stück für Stück
+- **Etappe 13:** Technik ab 1990, 2010 und 2030 und private Militärfirmen, Epoche für Epoche
 
 ### Was Tests prüfen
 
@@ -890,4 +946,6 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 - Die Rechenbeispiele aus den Abschnitten 5, 6, 7 und 11 kommen so heraus
 - Keine Armee wechselt den Ort, ohne jede Region auf dem Weg zu durchqueren, auch nicht nach einem Friedensschluss
 - Die Vorschau vor einem Krieg nennt jeden Staat mit Beistandspflicht
+- Eine Atomkrise hat immer einen Streitpunkt aus der Partie, und in Testpartien liegen im Mittel höchstens zwei in zehn Jahren
+- Jeder Fehlalarm ist an mindestens einer Meldung zu erkennen, und ohne zweite Bestätigung wird keine Atomwaffe eingesetzt
 - Auf „Automatisch“ fragt ein General nie ohne Richtlinie, Grenze oder unumkehrbaren Schritt

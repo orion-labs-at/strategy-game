@@ -73,7 +73,9 @@ Nach dem Start gibt es keinen Knopf „Diktator werden“. Die Staatsform ergibt
 - Vor jeder Entscheidung steht, ob sie eine Säule verändert und ob du damit eine Stufe wechselst. Niemand rutscht aus Versehen in die Diktatur
 - Abbauen wirkt sofort. Wieder aufbauen dauert 6 Monate je Punkt, denn man muss dir erst glauben
 
-Weitere Formen wie Monarchie mit Parlament, Militärjunta oder Einparteienstaat kommen später nur dazu, wenn sie sich spürbar anders spielen.
+Eine Anzeige mit fünf Säulen zeigt im Büro jederzeit, wie frei dein Staat ist.
+
+Weitere Formen wie Monarchie mit Parlament, Militärjunta oder Einparteienstaat kommen später nur dazu, wenn sie sich spürbar anders spielen, also mehr ändern als der Stil einer Diktatur (siehe „Nach der Machtübernahme“).
 
 ### Übergänge haben Auslöser
 
@@ -81,6 +83,7 @@ Weitere Formen wie Monarchie mit Parlament, Militärjunta oder Einparteienstaat 
 |---|---|---|
 | Notstand | Krieg, Aufstand, Katastrophe oder Bankrott. In der Demokratie muss das Parlament zustimmen | 6 Monate lang gelten Dekrete. Aufheben bringt + 5 Zustimmung, jede Verlängerung kostet einen Säulenpunkt |
 | Putsch | Rückhalt oder Loyalität zu lange zu tief | Diktatur unter dem, der geputscht hat |
+| Selbstputsch | Du regierst mit einem Parlament, und der Rückhalt des Militärs liegt bei mindestens 50 (Vorschlag) | Parlament und Wahlen fallen zugleich auf 0, die anderen drei Säulen je nachdem, wie du in der entscheidenden Nacht handelst (Vorschlag). Scheitert er, verlierst du das Amt |
 | Revolution | Aufstand in der Hauptstadt oder in drei Regionen (Abschnitt 5) | Die stärkste Bewegung entscheidet: freie Wahlen in 6 Monaten oder ein autoritärer Staat |
 | Wahlsieg einer radikalen Partei | Ihre wichtigste Wählergruppe lag 12 Monate lang unter 25 | Eine Partei wird radikal und will an zwei Säulen, als Partner ebenso wie als Sieger |
 | Druck von außen | Niederlage, Besatzung, Auflagen für Kredite, Sanktionen | je nach Geber freie Wahlen oder eine gefügige Regierung |
@@ -90,7 +93,86 @@ Jeder Übergang ändert vier Dinge zugleich:
 - **Parlament:** wird neu gewählt, entmachtet oder aufgelöst
 - **Presse:** Blätter schließen oder tauchen wieder auf
 - **Bündnisse:** Partner prüfen 3 Monate lang, ob du noch zu ihnen passt
-- **Anerkennung:** Nach Putsch und Revolution entscheidet jeder Staat neu, ob er mit der Regierung verhandelt (`WELT.md`, Abschnitt 11)
+- **Anerkennung:** Nach Putsch, Selbstputsch und Revolution entscheidet jeder Staat neu, ob er mit der Regierung verhandelt (`WELT.md`, Abschnitt 11)
+
+### Vom Demokraten zum Diktator (Etappe 6b)
+
+So spielen sich Säulen und Auslöser (`IDEEN-2026-12-29.md`, Kapitel 65, alle neuen Zahlen sind Startwerte).
+
+**Die Versuchung:** Am Anfang steht ein echtes Problem: Das Parlament blockiert ein wichtiges Gesetz, eine Krise verlangt schnelles Handeln oder die Umfragen sagen eine Niederlage voraus. Ein Berater oder General bietet eine **Abkürzung** an.
+
+- Sie löst das Problem sofort und kostet einen Säulenpunkt. Welche Säule das ist und ob du damit eine Stufe wechselst, steht vorher da
+- Der ehrliche Weg steht daneben, mit Preis und Dauer. Ablehnen kostet nichts und ist die erste Antwort, die gilt, wenn du nicht reagierst
+- Es kommt höchstens ein Angebot je Problem (Vorschlag)
+
+**Drei Wege:**
+
+| Weg | So geht er | Tempo | Widerstand |
+|---|---|---|---|
+| Schleichend | Säule für Säule, mit Mehrheiten, Volksabstimmungen und Abkürzungen. Einen Auslöser braucht er nicht | Jahre | gering, jeder Schritt wirkt klein |
+| Über den Notstand | Eine Krise nutzen und den Notstand immer weiter verlängern. Das Ausrufen kostet noch keinen Punkt, jede Verlängerung einen | höchstens ein Punkt im halben Jahr | wächst mit jeder Verlängerung |
+| Selbstputsch | Mit dem Militär das Parlament in einer Nacht entmachten | eine Nacht | am stärksten, im Land und im Ausland |
+
+Solange ein Land keine eigene Armee hat, wie Westdeutschland am Start, ist kein Selbstputsch möglich. Der Schalter „Putsche“ (`WELT.md`, Abschnitt 10) nimmt ihn ebenfalls heraus (Vorschlag).
+
+**Gegenspieler mit Gesicht:** Vier Figuren stellen sich dir entgegen. Die meisten kennst du schon, denn sie kommen aus deiner Partie. Jede hat einen Ruf von 0 bis 100 wie die Anführer von Protesten (Abschnitt 5):
+
+| Figur | Woher sie kommt | Was sie kann |
+|---|---|---|
+| Verfassungsrichterin | aus den Gerichten (Abschnitt 2) | hebt eine Abkürzung auf, solange die Gerichte unabhängig sind |
+| Chefredakteur | aus den Journalisten (Abschnitt 6) | macht jeden Säulenpunkt öffentlich |
+| Oppositionsführerin | die Spitzenfigur der stärksten Partei gegen dich (Abschnitt 4) | führt Proteste an und sammelt Stimmen |
+| Verfassungstreuer General | aus deinen Generälen (`MILITAER.md`, Abschnitt 8). Wer es ist, steht seit seiner Ernennung im Dossier (Vorschlag) | seine Truppe verweigert Befehle gegen das Parlament |
+
+| Umgang | Wirkung | Risiko |
+|---|---|---|
+| Verhandeln | hält still, solange dein Angebot gilt | kostet dich ein Zugeständnis |
+| Einbinden, zum Beispiel mit einem Amt | verliert Glaubwürdigkeit bei den eigenen Leuten | sitzt nun an deinem Tisch und redet mit |
+| Absetzen | ist weg | Ab 60 Ruf wird die Figur zum Symbol: Funke und Untergrund + 10 (Vorschlag) |
+| Gewähren lassen | kostet dich nichts, auch keinen Säulenpunkt | arbeitet weiter gegen dich |
+
+Was eine Figur auf deinen nächsten Schritt hin tun wird, steht vor der Entscheidung dabei. Auch im eigenen Kabinett gehen Leute: Ein Minister mit dem Wert Freiheit tritt zurück, sobald eine Säule auf 0 fällt (Vorschlag).
+
+**Die entscheidende Nacht** ist der letzte Schritt zur Diktatur, bei einem Selbstputsch und immer dann, wenn du die Schwelle zu 0 oder 1 Punkt selbst überschreitest. Drei bis vier Entscheidungen folgen aufeinander, eine Uhr läuft nicht:
+
+| Frage | Woran es hängt |
+|---|---|
+| Wer spricht im Rundfunk? | Säule Presse und Loyalität des Medienministers |
+| Folgt die Armee? | Moral ab 40 und Loyalität der Generäle ab 35, wie bei jedem Befehl gegen das eigene Volk (Abschnitt 5). Der verfassungstreue General folgt mit seinen Verbänden nie. Es genügt, wenn mehr als die Hälfte aller Verbände folgt (Vorschlag) |
+| Was geschieht mit der Opposition? | verhandeln, Hausarrest oder Verhaften. Je härter, desto größer der Untergrund danach |
+| Wie sprichst du zum Volk? | Ton aus Abschnitt 11, passend zur Lage |
+
+- **Gewürfelt wird nicht.** Der Ausgang folgt aus dem **Rückhalt** von Militär, Wirtschaft und Volk, den du vorher aufgebaut hast. Damit du ihn kennst, zeigt die Säulenanzeige diese drei Werte ab der ersten Versuchung auch in der Demokratie (Vorschlag)
+- **Es gelingt,** wenn die Mehrheit der Armee folgt und der Rückhalt mindestens 40 beträgt. Deine Entscheidungen in der Nacht verschieben ihn um höchstens 10 (Vorschlag). Die Schätzung steht vor dem ersten Schritt da, und bis dahin kannst du umkehren
+- **Es scheitert:** Du verlierst das Amt, nicht die Partie (Abschnitt 9). Die Säulen bleiben, wie sie waren
+
+**Sichtbar und hörbar:** Mit jeder Stufe ändern sich Zeitungen, Plakate, Straßenbild, Büro und Musik. Aus Kritik werden Jubelmeldungen, auf den Straßen gehen Soldaten Streife. Das zeigt nur, was ist, und ändert keinen Wert.
+
+**Gegenrichtung:** Dieselben Kräfte treffen dich auch, wenn du die Demokratie behalten willst. Dann planen Generäle oder eine radikale Partei den Umsturz, du siehst ihre Vorbereitung und hast dieselben vier Entscheidungen auf der anderen Seite: Rundfunk halten, treue Truppen rufen, mit den anderen Parteien zusammenstehen, zum Volk sprechen. Bots gehen beide Wege nach denselben Regeln.
+
+**Erster Testfall:** ein Notstand nach einer Krise, mit zwei Gegenspielern und dem Weg über eine Stufe.
+
+### Nach der Machtübernahme (Etappe 6b)
+
+Die ersten 24 Monate sind unsicher:
+
+- **Der Schwung:** Am Tag danach steigt der Rückhalt um 10. Dieser Zuschlag schmilzt in den 24 Monaten auf null (Vorschlag)
+- **Helfer wollen Lohn:** Wer dir in der Nacht geholfen hat, fordert ein Amt, Geld oder ein Gesetz. Lehnst du ab, sinkt seine Stütze um 8 (Vorschlag)
+- **Das Ausland** reagiert: Nach einem Selbstputsch entscheidet jeder Staat neu über deine Anerkennung (`WELT.md`, Abschnitt 11). Auf den beiden anderen Wegen kühlen die Beziehungen zu Demokratien ab, wie bei jedem Wechsel der Stufe
+- **Die Machtstützen** zählen jetzt voll. Du musst sie gewinnen, solange der Schwung noch trägt
+
+**Dein Stil** verschiebt nur die Gewichte der drei Machtstützen. Die Staatsform und alle Schwellen bleiben gleich (Gewichte sind Vorschläge):
+
+| Stil | Militär | Wirtschaft | Volk | Es zählt mehr |
+|---|---|---|---|---|
+| Ohne besonderen Stil, auch am Start | 50 % | 30 % | 20 % | wie in der Tabelle der Machtstützen |
+| Militärherrscher | 60 % | 25 % | 15 % | Sold, Waffen und Ansehen der Armee |
+| Parteiführer | 35 % | 25 % | 40 % | Volk und Parteiapparat |
+| Alleinherrscher | 35 % | 45 % | 20 % | Wirtschaft und persönliche Günstlinge |
+
+Du wählst ihn einmal nach der Machtübernahme. Wechseln kannst du ihn höchstens alle 60 Monate (Vorschlag). Wie sich die Gewichte ändern und wo der Rückhalt danach steht, siehst du vorher.
+
+**Wer als Diktator stürzt,** dem droht ein Prozess (Abschnitt 2, Gerichte). Ab Etappe 8 droht auch die Beschlagnahme des Besitzes im Inland (Abschnitt 11).
 
 ### Der Weg zurück
 
@@ -548,7 +630,7 @@ Journalisten sind Figuren mit Namen, Haltung und Gedächtnis.
 | ab 1960 | Fernsehen | bis 85 % |
 | ab 1990 | Internet | bis 95 %, aber auch jeder andere kann senden |
 
-Ab den 2000er Jahren kommen soziale Medien dazu: Falschmeldungen, eigene wie fremde, laufen dann schneller als jede Richtigstellung.
+Ab 2010 kommen soziale Medien dazu (13): Falschmeldungen, eigene wie fremde, laufen dann schneller als jede Richtigstellung. Was das mit dem Land macht, steht in `WELT.md`, Abschnitt 17.
 
 Eine Kampagne kostet 50 Geld und hebt die Stimmung einer Gruppe um 6. Jede weitere innerhalb von 12 Monaten wirkt 40 % schwächer. Ab der vierten im Jahr kippt es: Das Volk wird misstrauisch, das Vertrauen in alle Sender sinkt um 5. Propaganda gegen das, was jeder sieht, wirkt von Anfang an umgekehrt.
 
@@ -726,7 +808,7 @@ Du wählst direkt nach dem Urteil. Wer das Land behält, spielt wie bisher weite
 
 Die Zustimmung beginnt bei 50. Ab Etappe 6 kannst du jemanden aufbauen, und davon hängt der Start ab:
 
-- **Aufbau:** Du förderst jemanden aus Partei, Kabinett oder Familie mit Posten, Auftritten und Erfolgen. Sein Ansehen wächst dadurch von 20 bis höchstens 100
+- **Aufbau:** Du förderst jemanden aus Partei, Kabinett oder Familie mit Posten, Auftritten und Erfolgen. Sein Ansehen wächst dadurch von 20 bis höchstens 100. Ein Minister bringt das Ansehen mit, das er im Amt gesammelt hat (`STAAT.md`, Abschnitt 5)
 - **Übergabe:** Ein gut vorbereiteter Nachfolger beginnt mit 60 Zustimmung, ein unbekannter mit 40
 - **Demokratie:** Die Partei stellt ihn auf, die nächste Wahl bestätigt ihn oder nicht
 - **Diktatur:** Du bestimmst ihn selbst. Ab 60 Ansehen wird er ungeduldig, wenn seine Loyalität sinkt (`STAAT.md`, Abschnitt 5). Fehlt ein Nachfolger, streiten die Machtstützen, und der Rückhalt beginnt 15 Punkte tiefer
@@ -1033,9 +1115,10 @@ Ein Beispiel, das ohne festes Drehbuch entstehen kann. Du regierst Österreich a
 - **Etappe 4:** Gesetz Wehrdienst
 - **Etappe 5:** Gipfeltreffen mit Dossier, Ton und Teilabkommen (5a), Konferenzen (5b), Deals aus allem, Vertrauen und Gedächtnis, Gesetz über Söldner
 - **Etappe 6a:** acht Gruppen und Veteranen, Stimmung in jeder Region der Welt, Proteste in sechs Stufen mit Anführern und sechs Antworten, fünf Medien, Journalisten, Skandale, Ausschuss, Misstrauensvotum, voller Wahlkampf mit Reden, auch vom Balkon
-- **Etappe 6b:** vier Stufen der Staatsform mit Übergängen, neue Gesetze, Wahlrecht, Wahlkreise und Wahlbetrug, Gerichte, Volksabstimmungen, Geheimpolizei, Zensur und Auslandssender, Grenzanlagen, Flüchtlinge und Hilfsorganisationen, der Anführer als Person, Nachfolger aufbauen, Opposition und friedliche Bewegung nach einer Abwahl, Personenkult, Feiertage, kleine kulturelle Momente, Briefe an dich
+- **Etappe 6b:** vier Stufen der Staatsform mit Übergängen, Versuchung, Gegenspielern und Säulenanzeige, Selbstputsch, entscheidende Nacht und Stil der Diktatur, neue Gesetze, Wahlrecht, Wahlkreise und Wahlbetrug, Gerichte, Volksabstimmungen, Geheimpolizei, Zensur und Auslandssender, Grenzanlagen, Flüchtlinge und Hilfsorganisationen, der Anführer als Person, Nachfolger aufbauen, Opposition und friedliche Bewegung nach einer Abwahl, Personenkult, Feiertage, kleine kulturelle Momente, Briefe an dich
 - **Etappe 7:** Gesetze zur Wirtschaft, Ereignisse rund um Öl und Börse, Fernsehduell ab 1960
 - **Etappe 8:** Agenten mit Netz, Schläfern und Akten, kurze Aufträge, Privatkonto mit Luxus und Einfluss, persönliche Sanktionen, Versteck und innerer Kreis, Maulwurf, Tarnfirmen, Anschläge als Krise, Erpressung, geheime Verträge, Gegenspionage, Exil, Untergrund und eigene Bewegung, Einmischung von außen. Neue Mittel folgen der Technik in Etappe 9 und 13
 - **Etappe 10:** befreite Gebiete und Bürgerkrieg, Weltgericht, voller kultureller Einfluss mit Stars, Nationalsport und Weltspielen
+- **Etappe 13:** soziale Medien ab 2010 und neue Wünsche der Generationen (`WELT.md`, Abschnitt 17)
 
 Etappe 6 ist groß und deshalb geteilt. Was in der Testpartie keinen Spaß macht, bleibt weg.

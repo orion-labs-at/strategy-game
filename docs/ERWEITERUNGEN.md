@@ -6,12 +6,11 @@ Hier stehen nur Ideen, die zum Plan passen, aber noch **nicht entschieden** sind
 
 ## Übersicht
 
-Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 10 bis 15 sind Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Nr. 16 bis 19 hat Finn in den Kapiteln 59 bis 62 der `IDEEN-2026-12-29.md` gewünscht. Drei Nummern fehlen, weil sie eingeplant sind und jetzt in `PLAN.md` stehen: Nr. 1 (Regelschalter) in Paket 5b.10, Nr. 8 (Alt oder neu aufbauen) als V1.19 und Nr. 9 (die Gegenkandidatin) als V1.22.
+Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 10 bis 15 sind Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Nr. 16 bis 19 hat Finn in den Kapiteln 59 bis 62 der `IDEEN-2026-12-29.md` gewünscht. Vier Nummern fehlen, weil sie eingeplant sind und jetzt in `PLAN.md` stehen: Nr. 1 (Regelschalter) in Paket 5b.10, Nr. 3 (Finanzkrisen, die überspringen) in Paket 13.1, Nr. 8 (Alt oder neu aufbauen) als V1.19 und Nr. 9 (die Gegenkandidatin) als V1.22.
 
 | Nr. | Baustein | Nach Etappe | Aufwand | Gewinn |
 |---|---|---|---|---|
 | 2 | Zuschauermodus | 5a | klein | mittel |
-| 3 | Finanzkrisen, die überspringen | 7 | klein | hoch |
 | 4 | Leugnen in Stellvertreterkriegen | 8 | klein | hoch |
 | 5 | Doktrinen und gemeinsame Forschung | 9 | klein | mittel |
 | 6 | Kulturaustausch | 10 | klein | mittel |
@@ -31,10 +30,6 @@ Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe.
 - Der Welt ohne eigenen Staat zusehen, mit Dossiers und Gründen aller Regierungen
 - Du kannst jederzeit ein Land übernehmen
 - Hilft auch beim Testen der Bots
-
-## 3. Finanzkrisen, die überspringen
-- Ein Bankrott oder Börsencrash trifft auch Handelspartner und Geldgeber
-- Du kannst helfen, abwarten oder günstig einkaufen. Jeder Weg wird dir gedankt oder nachgetragen
 
 ## 4. Leugnen in Stellvertreterkriegen
 Waffen, Geld und Berater für fremde Bewegungen und heimlich eingesetzte Söldner gehören schon zum Plan (`MILITAER.md`, Abschnitte 2 und 13). Offen ist, ob es dazu einen eigenen Wert gibt:
@@ -62,6 +57,7 @@ Fest steht: Das Spiel ist für einen Spieler gegen Bots gebaut. Mehrspieler ist 
 - In jeder großen Stadt sitzt jemand im Rathaus, der eigene Pläne hat: ein Schwimmbad, eine Brücke, ein Stadion. Alle wollen dasselbe Geld
 - Du bezahlst, vertröstest oder lässt zwei Städte um einen Zuschuss wetteifern. Wer Erfolg hat, wird bekannt, später Minister oder dein Gegner
 - Verbindet Haushalt, Stimmung je Region und Minister. Offen ist, wie er sich von den Gouverneuren aus Etappe 7 unterscheidet, damit nicht zwei Figuren dasselbe tun
+- Schon ohne diesen Baustein kann ein Bürgermeister, den du aus Entscheidungen kennst, sich mit Paket 6a.2 um ein Ministeramt bewerben. Offen sind hier nur seine eigenen Pläne für die Stadt
 
 ## 12. Erfinder in der Garage
 - Eine Bürgerin zeigt dir eine seltsame Erfindung. Du förderst sie, schickst sie weg oder gibst sie dem Militär
@@ -81,6 +77,7 @@ Fest steht: Das Spiel ist für einen Spieler gegen Bots gebaut. Mehrspieler ist 
 ## 15. Memoiren
 - Nach dem Ende einer Amtszeit schreibst du ein Buch. Zu drei heiklen Punkten deiner Chronik entscheidest du: zugeben, beschönigen oder verschweigen
 - Das prägt den Ruf deines Nachfolgers. Wer verschweigt, gibt ihm einen besseren Start, bis geöffnete Archive oder alte Weggefährten widersprechen
+- Die Memoiren entlassener Minister sind schon eingeplant (6a.2). Hier geht es nur um deine eigenen
 - Verbindet Chronik, Nachfolge und Geheimarchive
 
 ## 16. Steueroasen
@@ -125,4 +122,5 @@ Der Baustein steht im Plan, nur diese Frage ist noch frei:
 | Wie lang ist ein Monat, wenn die ganze Welt offen ist: 12 Sekunden wie im Europa-Testlauf (Startwert) oder 24 wie in Westdeutschland? | 5a |
 | Kommen Ordnungsliga und Bürgerkreis mit den acht Gruppen zurück, oder bleibt es bei vier Parteien? | 6a |
 | Welches Geheimnis hat die kleine Stadt: eine Glocke, ein Labor oder einen Gedenkstein? | 5b |
-| Welche Staatsformen kommen nach Demokratie und Diktatur dazu (`PLAN.md`, Abschnitt 8, „Später, ohne feste Etappe“)? | nach 6b |
+| Welche Staatsformen kommen nach Demokratie und Diktatur dazu (`PLAN.md`, Abschnitt 8, „Später, ohne feste Etappe“)? Eine Militärjunta oder ein Einparteienstaat muss sich dann deutlich vom Stil „Militärherrscher“ und „Parteiführer“ aus Kapitel 65 unterscheiden | nach 6b |
+| Woher kommt die Welt für einen Start 1990 oder 2020 (Kapitel 67)? Vorschlag: aus einer Partie, die Bots vorher nach denselben Regeln gespielt haben und die von Hand geprüft ist. Die wirkliche Lage von 1990 oder 2020 nachzubauen, wäre viel Arbeit und würde lebende Personen und laufende Kriege berühren | 13.5 |
