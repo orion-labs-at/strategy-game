@@ -8,8 +8,8 @@
 import {
   abrissProblem, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
-  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, stadtlagen, stadtruinen,
-  type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Staat, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
+  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, rakete, riesenzwerg, stadtlagen, stadtruinen,
+  type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { KARTENBREITE } from './werte/karte';
@@ -19,14 +19,15 @@ import {
 } from './werte/politik';
 import { AUSGABEN, AUSGABENLISTE, STEUERLISTE, STEUERREGEL, steuerwerte, type Steuer } from './werte/steuern';
 import { STROM } from './werte/regionen';
+import type { Schnapsidee } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
 import { WESTDEUTSCHLAND } from './werte/westdeutschland';
 import { BETRIEB, NOTHILFE, TRAEGER, type Hilfsart } from './werte/wirtschaft';
 import { AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, TEMPI } from './werte/zeit';
 import {
-  beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
-  type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
+  beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
+  type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
@@ -54,7 +55,8 @@ export { FLAGGENFARBEN, MUSTER, STAERKEN, STAERKENLISTE, STAERKEREGEL, ZEICHEN, 
 export { VERTRAG } from './werte/handel';
 /** Name und Amt der Beraterin in `land` */
 export { BERATERIN } from './werte/rat';
-export type { Handelsregel, Profil } from './logik';
+export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
+export type { Schnapsgruppe, Schnapsidee } from './werte/schnapsideen';
 export { profilProblem as pruefeProfil } from './logik';
 
 export type Tempo = (typeof TEMPI)[number];
@@ -65,6 +67,16 @@ export interface Stadt { name: string; feld: number; x: number; y: number; /** N
 
 /** Der Wiederaufbau einer Stadt gegenüber dem ersten Tag */
 export interface Stadtstand { name: string; feld: number; bezirk: number; /** Trümmerfelder am ersten Tag, heute und dazwischen geräumt */ damals: number; ruinen: number; geraeumt: number; haeuser: number; /** Siedlungshäuser und besser */ besser: number; /** „3 von 8 Trümmerfeldern geräumt“ */ text: string }
+
+/** Was von den Schnapsideen auf der Karte zu sehen ist. Billig genug, um es in jedem Bild zu fragen */
+export interface Schnapslage {
+  /** Die Idee, die gerade läuft, bis ihr Nachspiel beantwortet ist, und der Monat, in dem du sie erlassen hast */
+  laeuft: { was: Schnapsidee; seit: number } | null;
+  /** Der Gartenzwerg, der höher ist als das Rathaus. `feld` ist das Rathaus der Stadt. null, solange er nicht steht oder wenn er abgetragen ist */
+  zwerg: Riesenzwerg | null;
+  /** Von der Unterschrift an. `feld` ist das Rathaus der Stadt, bei der sie gebaut wird. */
+  rakete: Rakete | null;
+}
 
 /** Felder liegen zeilenweise: Feld = y * breite + x. */
 export interface Karte {
@@ -386,6 +398,10 @@ export interface Spiel {
   chronik(): Chronikzeile[];
   /** Ein Mensch aus diesem Haus, oder null, wenn dort niemand lebt oder arbeitet */
   buerger(gebaeude: number): Buerger | null;
+  /** Die Schublade mit den Schnapsideen: Folgen, Stand und warum etwas nicht geht. null im Testlauf Europa */
+  schnapsideen(): Schnapsansicht | null;
+  /** Dasselbe für die Karte: was läuft, wo der große Zwerg steht, wann die Rakete startet */
+  schnapslage(): Schnapslage;
   /** Der offene Leserbrief, oder null. Er eilt nicht und gehört nicht zu `entscheidungen()`. */
   leserbrief(): Leserbrief | null;
   /** Region der eigenen Hauptstadt */
@@ -470,6 +486,8 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     chronik: () => chronik(p),
     buerger: nr => buerger(p, nr),
     leserbrief: () => leserbrief(p),
+    schnapsideen: () => schnapsansicht(p),
+    schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s) }; },
     heimat: () => heimat(p),
     profil: () => p.staaten[SPIELER].profil,
     pruefeAntrag: (gesetz, stufe) => abstimmungslage(p, gesetz, stufe),
@@ -628,11 +646,12 @@ function bezirkAnsichten(p: Partie, s: Staat): BezirkAnsicht[] {
 function haushaltsansicht(p: Partie, s: Staat): Haushaltsansicht {
   const b = s.vormonat, m = monat(p), zeilen = (liste: [string, number][]) => liste.filter(([, geld]) => Math.abs(geld) >= 0.05).map(([name, geld]) => ({ name, geld }));
   const ausgaben = (laufend: boolean) => AUSGABENLISTE.filter(x => AUSGABEN[x].laufend === laufend).map((x): [string, number] => [AUSGABEN[x].name, b.ausgaben[x]]);
-  const handel: [string, number] = ['Handel', b.handel];
+  // Bringen Beschlüsse unterm Strich Geld, gehören sie zu den Einnahmen.
+  const handel: [string, number] = ['Handel', b.handel], raten = b.ausgaben.raten < 0;
   return {
     steuern: STEUERLISTE.map(nr => { const { name, zahlt, ueblich, min, max } = steuerwerte(nr); return { nr, name, zahlt, satz: s.steuern[nr], ueblich, min, max, schritt: STEUERREGEL.schritt, ruhe: Math.max(0, s.steuerAb[nr] - m), einnahme: steuereinnahme(p, s, nr) }; }),
-    einnahmen: zeilen([...STEUERLISTE.map((x): [string, number] => [steuerwerte(x).name, b.steuern[x]]), ['Verkauf im Land', b.verkauf], ['Regionen', b.regionen], ...(b.handel > 0 ? [handel] : [])]),
-    ausgaben: zeilen([...ausgaben(true), ...(b.handel < 0 ? [['Handel', -b.handel] as [string, number]] : [])]),
+    einnahmen: zeilen([...STEUERLISTE.map((x): [string, number] => [steuerwerte(x).name, b.steuern[x]]), ['Verkauf im Land', b.verkauf], ['Regionen', b.regionen], ...(b.handel > 0 ? [handel] : []), ...(raten ? [['Aus Beschlüssen', -b.ausgaben.raten] as [string, number]] : [])]),
+    ausgaben: zeilen([...ausgaben(true).filter(([name]) => !raten || name !== AUSGABEN.raten.name), ...(b.handel < 0 ? [['Handel', -b.handel] as [string, number]] : [])]),
     einmalig: zeilen(ausgaben(false)), saldo: saldo(b),
   };
 }

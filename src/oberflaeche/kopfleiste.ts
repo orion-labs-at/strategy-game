@@ -38,7 +38,7 @@ export class Kopfleiste {
     const knopf = (name: string, bild: Zeichen, titel: string, f: () => void) => el('button', { class: 'taste mit-bild', title: titel, onclick: f }, zeichen(bild, 18), el('span', {}, name));
     this.pause = el('button', { class: 'taste', title: 'Pause (Leertaste)', 'aria-label': 'Pause', onclick: () => leitstand.schaltePause() }, el('i', { class: 'z-pause' }));
     this.tempo = TEMPI.map((t, i) => el('button', { class: 'taste', title: `Geschwindigkeit ${t}-fach (Taste ${i + 1})`, 'aria-label': `Geschwindigkeit ${t}-fach`, onclick: () => leitstand.setzeTempo(i) }, `${t}×`));
-    this.buero = el('button', { class: 'taste bueroknopf', title: 'Dein Büro: Entscheidungen, Haushalt, Volk, Gesetze und Presse (P)', onclick: () => leitstand.schalteStaat(undefined, this.offen.hidden ? undefined : 'schreibtisch') }, zeichen('buero', 24), el('span', {}, 'Büro'), this.wahl, this.offen);
+    this.buero = el('button', { class: 'taste bueroknopf', title: 'Dein Büro: Entscheidungen, Haushalt, Volk, Gesetze, Presse und Schnapsideen (P)', onclick: () => leitstand.schalteStaat(undefined, this.offen.hidden ? undefined : 'schreibtisch') }, zeichen('buero', 24), el('span', {}, 'Büro'), this.wahl, this.offen);
     this.handel = knopf('Handel', 'handel', 'Kaufen und verkaufen (T)', () => leitstand.schalteHandel());
     this.stimmung = knopf('Stimmung', 'ebene', 'Färbt die Bezirke nach ihrer Stimmung (V)', () => leitstand.schalteStimmung());
     this.karte = knopf('Karte', 'karte', 'Lagekarte (M)', () => leitstand.schalteKarte());

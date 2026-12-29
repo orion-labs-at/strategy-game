@@ -5,22 +5,23 @@
 import {
   besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, nachspielIn, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
-import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Folgen } from './werte/ereignisse';
+import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
 import { figurwerte } from './werte/figuren';
 import type { GebaeudeTyp } from './werte/gebaeude';
 import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from './werte/handel';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
 import { LANDRAT } from './werte/rat';
 import { LANDSCHAFTEN, PROJEKTE, PROJEKTREGEL, STROM, STUFEN, VERKEHR, type Projekt } from './werte/regionen';
+import { ideeZu, SCHNAPSGRUPPEN, SCHNAPSLISTE, SCHNAPSREGEL, schnapswerte, type Schnapsgruppe, type Schnapsidee } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
 import type { Steuer } from './werte/steuern';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
 import { EUROPA } from './werte/europa';
 import { GROESSEN, landwerte, MEERE, OFFEN, REGIONEN, STAERKEN, STAERKENLISTE, STAERKEREGEL, type Flagge, type Landschaft, type Offen, type Staerke } from './werte/welt';
-import { anzahlText, gross, imBezirk, inMonaten } from './werte/themen';
+import { anzahlText, gross, imBezirk, inMonaten, satz, zitat } from './werte/themen';
 import { ZIELREGEL, zielwerte } from './werte/ziele';
 
 export interface Punkt { x: number; y: number }
@@ -375,7 +376,7 @@ export function entscheidungen(p: Partie): Entscheidung[] {
     const v = s.ereignis, w = ereigniswerte(v.art), wer = w.figur ? figurwerte(w.figur) : w.absender;
     liste.push({
       schluessel: `e-${s.ereignis.art}-${s.ereignis.bis}`, art: 'ereignis', titel: w.titel, text: vorfalltext(p, s, v, w.text), in: Math.max(0, s.ereignis.bis - m),
-      absender: wer ? { name: wer.name, amt: wer.amt, ort: v.ort, figur: w.figur ?? null } : null, bezirk: s.bezirke.length > 1 ? v.bezirk : -1, erinnerung: erinnerung(s, v.art),
+      absender: wer ? { name: wer.name, amt: wer.amt, ort: v.ort, figur: w.figur ?? null } : null, bezirk: s.bezirke.length > 1 ? v.bezirk : -1, erinnerung: erinnerung(s, v.art) ?? schnapserinnerung(s, v.art),
       ursache: v.weil.length ? `Warum jetzt: ${v.weil.map(x => LAGEWERTE[x]).join(' und ')}.` : null,
       wahlen: w.wahlen.map((x, i) => ({ name: x.name, text: x.text, folgen: ereignisfolgen(p, s, x.folgen, v.bezirk), grund: wahlProblem(s, x), aktion: { art: 'entscheide', wahl: i } })),
     });
@@ -446,6 +447,62 @@ function ereignisfolgen(p: Partie, s: Staat, f: Folgen, bezirk: number): Folge[]
   }
   if (f.danach) sag(`das hat etwa ${inMonaten(f.danach.monate)} ein Nachspiel`, false);
   return liste.length ? liste : [{ text: 'keine Folgen', gut: true }];
+}
+
+/* ---------- Schnapsideen ---------- */
+
+export interface Schnapskarte {
+  nr: Schnapsidee;
+  titel: string; text: string;
+  /** Was die Beraterin dazu sagt */
+  rat: string;
+  folgen: Folge[];
+  /** Monate bis zum Nachspiel, wenn du heute unterschreibst. Was es ist, verrät niemand. */
+  nachspielIn: number;
+  /** Wovon das Nachspiel abhängt, und wie es heute darum steht */
+  bedingung: { text: string; heute: string | null } | null;
+  stand: 'offen' | 'laeuft' | 'vorbei';
+  /** Warum es gerade nicht geht, oder null */
+  grund: string | null;
+  /** Was daraus wurde, sobald es sie gab */
+  war: string | null;
+}
+export interface Schnapsansicht {
+  gruppen: { nr: Schnapsgruppe; name: string; karten: Schnapskarte[] }[];
+  /** Ein Satz, wie es um die Schublade steht */
+  lage: string;
+  /** Es darf wieder eine erlassen werden. Kosten sind nicht geprüft. */
+  frei: boolean;
+  /** `wartet`: Das Nachspiel liegt auf dem Tisch. `nachspielIn` ist geschätzt, solange noch etwas anderes ansteht. */
+  laeuft: { nr: Schnapsidee; titel: string; seit: string; nachspielIn: number; wartet: boolean } | null;
+}
+
+/** Woran ein Nachspiel erinnert */
+function schnapserinnerung(s: Staat, art: Ereignisart): string | null {
+  const nr = ideeZu(art), x = nr && s.schnaps?.find(l => l.was === nr);
+  return x ? `${datum(x.seit)}, deine Schnapsidee: ${satz(schnapswerte(x.was).titel)}` : null;
+}
+
+/** Alle Schnapsideen mit Folgen und Stand. null im Testlauf Europa */
+export function schnapsansicht(p: Partie): Schnapsansicht | null {
+  if (p.umfang !== 'land') return null;
+  const s = p.staaten[SPIELER], m = monat(p), letzte = s.schnaps?.at(-1), offen = letzte && letzte.ende === undefined ? letzte : null, termin = schnapstermin(p, s), ruhe = letzte?.ende === undefined ? 0 : letzte.ende + SCHNAPSREGEL.ruhe - m;
+  const laeuft = offen && { nr: offen.was, titel: schnapswerte(offen.was).titel, seit: datum(offen.seit), nachspielIn: Math.max(0, termin! - m), wartet: offen.da !== undefined };
+  const karte = (nr: Schnapsidee): Schnapskarte => {
+    const { titel, text, rat, bedingung } = schnapswerte(nr), x = s.schnaps?.find(l => l.was === nr), { danach: _, ...folgen } = schnapsfolgen(p, nr);
+    return {
+      nr, titel, text, rat, folgen: ereignisfolgen(p, s, folgen, -1), nachspielIn: nachspielIn(p, nr), stand: !x ? 'offen' : x.ende === undefined ? 'laeuft' : 'vorbei', grund: schnapsProblem(p, s, nr),
+      bedingung: bedingung ? { text: bedingung, heute: nr === 'mond' ? s.politik.gesetze.schule ? 'Zurzeit gilt es.' : 'Zurzeit gilt es nicht.' : null } : null,
+      war: !x ? null : x.ende === undefined ? `Erlassen im ${datum(x.seit)}.` : `Erlassen im ${datum(x.seit)}. ${satz(ereigniswerte(x.nach!).titel)} Deine Antwort: ${zitat(ereigniswerte(x.nach!).wahlen[x.wahl!].name)}.`,
+    };
+  };
+  return {
+    gruppen: (Object.keys(SCHNAPSGRUPPEN) as Schnapsgruppe[]).map(nr => ({ nr, name: SCHNAPSGRUPPEN[nr], karten: SCHNAPSLISTE.filter(x => schnapswerte(x).gruppe === nr).map(karte) })),
+    lage: laeuft ? laeuft.wartet ? `Das Nachspiel von ${zitat(laeuft.titel)} wartet auf deine Antwort.` : `Es läuft: ${zitat(laeuft.titel)}. Das Nachspiel kommt etwa ${inMonaten(Math.max(1, laeuft.nachspielIn))}.`
+      : m < SCHNAPSREGEL.ab ? `Das Kabinett ist noch nüchtern. Ab ${datum(SCHNAPSREGEL.ab)} geht hier etwas.` : ruhe > 0 ? `Das Kabinett muss erst wieder nüchtern werden. Weiter geht es ${inMonaten(ruhe)}.`
+        : s.schnaps?.length === SCHNAPSLISTE.length ? 'Die Schublade ist leer. Mehr Ideen hat niemand.' : 'Eine darf es sein. Danach braucht das Kabinett Ruhe.',
+    frei: !laeuft && m >= SCHNAPSREGEL.ab && ruhe <= 0, laeuft,
+  };
 }
 
 export interface Zielstand { titel: string; text: string; stand: number; menge: number; in: number; /** Monat der Abrechnung */ bis: string; /** Nur in `europa` */ ansehen: number; /** Zustimmung bei allen, wenn es gelingt */ stimmung: number }

@@ -25,7 +25,7 @@ import { Zeigertext } from './zeigertext';
 import { Zeitleiste } from './zeitleiste';
 
 /** Blätter im Büro. Berater, Zeitleiste, Zeitung und Kopfleiste schlagen sie direkt auf. */
-export type Bueroblatt = 'schreibtisch' | 'haushalt' | 'volk' | 'gesetze' | 'presse';
+export type Bueroblatt = 'schreibtisch' | 'haushalt' | 'volk' | 'gesetze' | 'presse' | 'schnapsideen';
 export type Ziel = NonNullable<Beratung['ziel']>;
 const BLATT: Record<Extract<Ziel, { art: 'staat' }>['reiter'], Bueroblatt> = { volk: 'volk', parlament: 'gesetze', steuern: 'haushalt', bezirke: 'volk' };
 
