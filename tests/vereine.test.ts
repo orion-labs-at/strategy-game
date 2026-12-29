@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  alsText, ausText, briefVon, buendnisVon, fahrplan, fuehreAus, gegnerVon, groesse, hoehepunktVon, lagewerte, monat, neuePartie, profilVon, STAEDTE, vereinsort, zulauf, type Partie, type Staat, type Vereinslauf,
+  alsText, ausText, briefVon, buendnisVon, fahrplan, fuehreAus, gegnerVon, groesse, hoehepunktVon, lagewerte, monat, neuePartie, profilVon, STAEDTE, vereinsort, zulauf, type Partie, type Schnapslauf, type Staat, type Vereinslauf,
 } from '../src/logik';
 import { chronik, leserbrief, zeitleiste } from '../src/lagesicht';
 import { ereignisMonat } from '../src/logik/ereignisse';
 import { beantworte, briefMonat } from '../src/logik/leserbriefe';
+import { druckeEntscheidung } from '../src/logik/presse';
 import { hatVerein } from '../src/logik/scherz';
 import { gruendungsMonat, vereinMonat } from '../src/logik/vereine';
 import { registerzeilen } from '../src/logik/verzierung';
@@ -49,6 +50,13 @@ describe('Acht Vereine in vier Paaren', () => {
     expect(BRIEFE).toHaveLength(8); expect(AKTEN).toHaveLength(12);
     for (const v of VEREINSLISTE) { expect(gegnerVon(gegnerVon(v)), v).toBe(v); expect(briefwerte(briefVon(v)).verein).toBe(v); expect(ereigniswerte(hoehepunktVon(v)).verein).toEqual([v]); expect(buendnisVon(v)).toBe(buendnisVon(gegnerVon(v))); }
     expect(new Set([...VEREINSLISTE.map(hoehepunktVon), ...VEREINSLISTE.map(buendnisVon)]).size).toBe(12);
+  });
+
+  it('stehen am Ende ihrer Listen, hinter den Schnapsideen und den gewöhnlichen Briefen. Die Stelle geht in den Würfel ein.', () => {
+    expect(EREIGNISLISTE.slice(-AKTEN.length)).toEqual(AKTEN); expect(BRIEFLISTE.slice(-BRIEFE.length)).toEqual(BRIEFE);
+    // Diese Stellen galten schon ohne Vereine. Rutscht eine, spielt jeder alte Startwert eine andere Partie.
+    expect(EREIGNISLISTE.indexOf('suendenbock')).toBe(EREIGNISLISTE.length - AKTEN.length - 1); expect(EREIGNISLISTE.length - AKTEN.length).toBe(56);
+    expect(BRIEFLISTE.indexOf('hauswand')).toBe(12); expect(BRIEFLISTE.length - BRIEFE.length).toBe(13);
   });
 
   it('sitzen in Städten der Karte, und dort steht auch ihre Akte', () => {
@@ -291,6 +299,22 @@ describe('Brief, Höhepunkt und Bündnis', () => {
     expect(wartet(() => { s.schnaps = [{ was: 'mond', seit: 18 } as never]; })).toEqual(['wartet', 'spirale']);
     expect(wartet(() => { s.nachspiel.push({ art: 'schwarzmarkt', ab: 22, bezirk: 1 }); })).toEqual(['wartet', 'spirale', 'schwarzmarkt']);
   });
+
+  it('Vereinsakte und Nachspiel einer Schnapsidee kommen beide, egal was zuerst da war', () => {
+    const spiele = (wann: (m: number) => boolean): { kam: string[]; idee: Schnapslauf } => {
+      p = land(3); [s] = p.staaten; paar(70, 70); stelle(12); s.geld = 5000; let da = false;
+      const kam = lauf(29, {}, m => { if (!da && wann(m)) { expect(fuehreAus(p, 0, { art: 'schnapsidee', was: 'mittagsschlaf' })).toEqual({ ok: true }); da = true; } }).map(x => x.art);
+      return { kam: kam.filter(a => a === 'dreiUhr' || (AKTEN as string[]).includes(a)), idee: s.schnaps![0] };
+    };
+    // Die Idee läuft schon, wenn der Verein groß genug ist, oder sie kommt, während seine Akte wartet: Er lässt ihr den Vortritt.
+    const vorher = spiele(m => m === 14), wartend = spiele(m => { if (m === 18) { s.naht = null; s.ereignisAb = 20; } return s.nachspiel.some(x => x.art === 'spirale'); });
+    for (const { kam } of [vorher, wartend]) expect(kam).toEqual(['dreiUhr', 'spirale']);
+    // Ist seine Akte schon angekündigt, bleibt sie, und das Nachspiel kommt danach.
+    const danach = spiele(() => s.naht?.art === 'spirale');
+    expect(danach.kam).toEqual(['spirale', 'dreiUhr']);
+    for (const { idee } of [vorher, wartend, danach]) { expect(idee.nach).toBe('dreiUhr'); expect(idee.ende).toBeDefined(); }
+    expect(s.vereine!.map(v => v.ende)).toEqual(['buendnis', 'buendnis']);
+  });
 });
 
 describe('Vereinsregister', () => {
@@ -345,6 +369,14 @@ describe('Spielstand', () => {
     expect(laedt(brief({}))).toBe(true); for (const mehr of [{ art: 'toString' }, { bezirk: 'constructor' }, { bezirk: 99 }]) expect(laedt(brief(mehr)), JSON.stringify(mehr)).toBe(false);
     const wartet = (mehr: object) => (x: Staat): void => { x.nachspiel = [{ art: 'spirale', ab: 20, bezirk: -1, ...mehr }]; };
     expect(laedt(wartet({}))).toBe(true); for (const mehr of [{ art: 'toString' }, { bezirk: null }]) expect(laedt(wartet(mehr as object)), JSON.stringify(mehr)).toBe(false);
+  });
+
+  it('Was schon gedruckt ist, bleibt stehen: Auch ein Name, den es inzwischen nicht mehr gibt, stört beim Laden nicht', () => {
+    lauf(14); druckeEntscheidung(p, s, 'Freibier', {});
+    const x = JSON.parse(alsText(p)) as Partie, satz = 'Zechendirektor Niemand war da.', q = x.staaten[0];
+    x.meldungen.at(-1)!.text = satz; q.politik.zeitung.at(-1)!.texte[0].text = satz; x.chronik.at(-1)!.text = satz;
+    const e = ausText(JSON.stringify(x)); expect(e.ok).toBe(true);
+    expect(alsText((e as { partie: Partie }).partie).split(satz)).toHaveLength(4);
   });
 
   it('gleicher Startwert, gleiche Vereine, und Nachsehen ändert nichts', () => {
