@@ -1,7 +1,7 @@
 import { zeichneKarte } from './ansicht/zeichnen';
 import { zuBild } from './ansicht/iso';
 import type { Kamera } from './ansicht/kamera';
-import { neuesSpiel, WAREN, WARENLISTE, type GebaeudeTyp } from './schnittstelle';
+import { hole, neuesSpiel, sichere, TEMPI, WAREN, WARENLISTE, type GebaeudeTyp, type Tempo } from './schnittstelle';
 import { zeigeBaumenue } from './ui/baumenue';
 import { bindeSteuerung, type Steuerung } from './ui/steuerung';
 
@@ -10,12 +10,24 @@ const feldAnzeige = document.querySelector<HTMLParagraphElement>('#feld');
 const menue = document.querySelector<HTMLElement>('#baumenue');
 const grundAnzeige = document.querySelector<HTMLParagraphElement>('#baugrund');
 const vorratAnzeige = document.querySelector<HTMLElement>('#vorrat');
-if (!gefunden || !feldAnzeige || !menue || !grundAnzeige || !vorratAnzeige) throw new Error('Die Seite ist unvollständig.');
+const datumAnzeige = document.querySelector<HTMLElement>('#datum');
+const pauseKnopf = document.querySelector<HTMLButtonElement>('#pause');
+const speichernKnopf = document.querySelector<HTMLButtonElement>('#speichern');
+const ladenKnopf = document.querySelector<HTMLButtonElement>('#laden');
+const speicherAnzeige = document.querySelector<HTMLParagraphElement>('#speicherhinweis');
+if (!gefunden || !feldAnzeige || !menue || !grundAnzeige || !vorratAnzeige || !datumAnzeige || !pauseKnopf || !speichernKnopf || !ladenKnopf || !speicherAnzeige) {
+  throw new Error('Die Seite ist unvollständig.');
+}
 const canvas = gefunden;
 const feldText = feldAnzeige;
 const baugrund = grundAnzeige;
 const vorrat = vorratAnzeige;
 const baumenue = menue;
+const datum = datumAnzeige;
+const pauseTaste = pauseKnopf;
+const speichernTaste = speichernKnopf;
+const ladenTaste = ladenKnopf;
+const speicherhinweis = speicherAnzeige;
 
 const spiel = neuesSpiel(1);
 const start = spiel.lage().gebaeude.find(g => g.typ === 'sitz') ?? spiel.lage().gebaeude[0];
@@ -53,7 +65,35 @@ bindeSteuerung(canvas, kamera, spiel.karte().breite, steuerung, feld => {
 
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') waehle(null);
+  if (e.key === ' ') {
+    e.preventDefault();
+    spiel.befehl({ art: 'pause', an: !spiel.lage().zeit.pause });
+  }
 });
+
+pauseTaste.addEventListener('click', () => {
+  spiel.befehl({ art: 'pause', an: !spiel.lage().zeit.pause });
+});
+for (const knopf of document.querySelectorAll<HTMLButtonElement>('[data-tempo]')) {
+  knopf.addEventListener('click', () => {
+    const tempo = Number(knopf.dataset.tempo) as Tempo;
+    if (TEMPI.includes(tempo)) spiel.befehl({ art: 'tempo', tempo });
+  });
+}
+speichernTaste.addEventListener('click', () => zeigeSpeicher(sichere(spiel, localStorage), 'Gespeichert.'));
+ladenTaste.addEventListener('click', () => {
+  const ergebnis = hole(spiel, localStorage);
+  if (ergebnis.ok) {
+    waehle(null);
+    kartenstand = -1;
+  }
+  zeigeSpeicher(ergebnis, 'Geladen. Das Spiel ist pausiert.');
+});
+
+function zeigeSpeicher(ergebnis: { ok: true } | { ok: false; grund: string }, gut: string): void {
+  speicherhinweis.hidden = false;
+  speicherhinweis.textContent = ergebnis.ok ? gut : ergebnis.grund;
+}
 
 zeichneMenue();
 
@@ -86,6 +126,7 @@ function bild(jetzt: number): void {
     steuerung.verschmutzt = true;
   }
   zeigeVorrat();
+  zeigeZeit();
   const lage = spiel.lage();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -137,6 +178,16 @@ function gebaeudeHinweis(gebaeude: readonly { x: number; y: number; name: string
     return `${g.name}: Bau ${bau} %, Material ${material} %${g.wartegrund ? `. ${g.wartegrund}` : ''}`;
   }
   return g.wartegrund ? `${g.name}: ${g.wartegrund}` : g.name;
+}
+
+function zeigeZeit(): void {
+  const zeit = spiel.lage().zeit;
+  datum.textContent = zeit.pause ? `${zeit.datum} · Pause` : `${zeit.datum} · ${zeit.tempo}x`;
+  pauseTaste.textContent = zeit.pause ? 'Weiter' : 'Pause';
+  pauseTaste.classList.toggle('aktiv', zeit.pause);
+  for (const knopf of document.querySelectorAll<HTMLButtonElement>('[data-tempo]')) {
+    knopf.classList.toggle('aktiv', Number(knopf.dataset.tempo) === zeit.tempo);
+  }
 }
 
 function zeigeVorrat(): void {
