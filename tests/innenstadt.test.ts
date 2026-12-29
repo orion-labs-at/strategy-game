@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  alsText, ausText, baukosten, datum, einkaufspreis, eintraege, fuehreAus, gebaeudeVon, innenstadtProblem, landesgruende, monat, neuePartie, offeneStaedte, profilVon, raumVon, schritt, schritteProMonat, STAEDTE, stadtBei, stadtgesicht, stadtlagen, ursachen,
+  alsText, ausText, baukosten, datum, einkaufspreis, eintraege, fuehreAus, gebaeudeVon, innenstadtProblem, landesgruende, landrat, monat, neuePartie, offeneStaedte, profilVon, raumVon, schritt, schritteProMonat, STAEDTE, stadtBei, stadtgesicht, stadtlagen, ursachen, wohnraum,
   type Aktion, type Gebaeude, type Partie, type Staat,
 } from '../src/logik';
 import { raeumeBezirk } from '../src/logik/bauen';
@@ -260,6 +260,50 @@ describe('Spielstand', () => {
     let q = lade(alsText(p));
     for (let m = 0; m < 8; m++) { monate(p, 1); monate(q, 1); q = lade(alsText(q)); expect(alsText(q)).toBe(alsText(p)); }
     expect(['Bonn', 'Bremen', 'München'].map(x => kern(q, x).innenstadt?.fertig)).toEqual([true, true, true]);
+  });
+});
+
+describe('Die Beraterin rechnet die neue Innenstadt mit', () => {
+  const haus = (bezirk: number) => landrat(p).find(v => v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus' && p.bezirk[v.aktion.feld] === bezirk);
+  /** Nur in diesem Bezirk sucht jemand, also will sie auch nur dort Häuser */
+  const suchen = (bezirk: number, n: number): void => s.bezirke.forEach((b, i) => { b.suchende = i === bezirk ? n : 0; });
+  const wort = (bis: number): void => { s.politik.versprechen = { was: 'neubau', bis, stand: wohnraum(p, 0), wahl: true }; };
+
+  it('und sagt es dazu, sonst widerspräche ihre Zahl dem Bezirk', () => {
+    raeume(p, 'Köln');
+    const { bezirk: wo } = p, b = wo[stadt('Köln').feld];
+    suchen(b, 40);
+    expect(haus(b)?.grund).toMatch(/suchen 40 Menschen eine Wohnung\./);
+    waehle(p, 'Köln', 'neu');
+    p.kartenstand++;
+    expect(haus(b)?.grund).toMatch(/bleiben 16 Menschen ohne Wohnung, auch wenn die neue Innenstadt fertig ist\./);
+    // Das alte Stadtbild bringt keinen Wohnraum, da ändert sich auch kein Satz.
+    kern(p, 'Köln').innenstadt!.stil = 'alt';
+    expect(haus(b)?.grund).toMatch(/suchen 40 Menschen eine Wohnung\./);
+  });
+
+  it('und drängt nicht mehr, wenn das Versprechen vom Wohnungsbau damit rechtzeitig hält', () => {
+    const draengt = (): boolean => landrat(p).some(v => v.grund.includes('hast du versprochen'));
+    for (const name of ['Köln', 'Hamburg']) raeume(p, name);
+    wort(12);
+    expect(draengt()).toBe(true);
+    waehle(p, 'Köln', 'neu');
+    expect(draengt()).toBe(true);
+    waehle(p, 'Hamburg', 'neu');
+    expect(draengt()).toBe(false);
+    // Einen Monat zu spät zählt nicht, im selben Monat schon.
+    s.politik.versprechen!.bis = 8;
+    expect(draengt()).toBe(true);
+    s.politik.versprechen!.bis = 9;
+    expect(draengt()).toBe(false);
+  });
+
+  it('und behält damit recht: Im Monat der Abrechnung fertig heißt gehalten', () => {
+    for (const name of ['Köln', 'Hamburg']) { raeume(p, name); waehle(p, name, 'neu'); }
+    wort(9);
+    for (let m = 0; m < 9; m++) { expect(s.politik.versprechen).not.toBeNull(); reich(s); monate(p, 1); }
+    expect(s.politik.versprechen).toBeNull();
+    expect(p.meldungen.map(x => x.text).join(' ')).toMatch(/Versprechen gehalten/);
   });
 });
 

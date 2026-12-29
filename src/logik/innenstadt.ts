@@ -59,6 +59,9 @@ export function innenstadtMonat(p: Partie): void {
 export const innenstadtBauten = (p: Partie): { stadt: string; feld: number; stil: Stadtstil; bis: number }[] => p.umfang !== 'land' ? [] : STAEDTE
   .flatMap(({ name, feld }) => { const i = kernVon(p, feld).innenstadt; return i && !i.fertig ? [{ stadt: name, feld, stil: i.stil, bis: i.bis }] : []; }).sort((a, b) => a.bis - b.bis);
 
+/** Wohnraum, den neue Innenstädte bis zu diesem Monat noch bringen. Was im Monat der Abrechnung fertig wird, zählt schon mit. */
+export const innenstadtraumBis = (p: Partie, wann: number): number => innenstadtBauten(p).reduce((n, x) => n + (x.bis <= wann ? innenstadtpreis(x.stadt, x.stil).wohnraum : 0), 0);
+
 /** Das Gesicht eines Hauses. `bau`: wie weit die neue Innenstadt ist, 0 bis 1, null = nichts im Bau */
 export interface Stadtgesicht { art: 'offen' | Stadtstil; bau: number | null }
 /** Stil, in dem ein Wohnhaus auf diesem Feld steht oder entstünde, sobald die Innenstadt seiner Stadt fertig ist. Sonst null */

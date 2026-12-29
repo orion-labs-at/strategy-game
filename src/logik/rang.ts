@@ -93,7 +93,7 @@ export function zielaussicht(p: Partie, s: Staat, was: Zielart): Zielaussicht {
   const { menge } = ZIELE[was], bis = zielende(p, s, was), rest = bis - monat(p), heute = Math.floor(messe(p, s, was));
   const satz: Partial<Record<Zielart, () => string>> = {
     raeumen: () => `Das kostet zusammen ${menge * gebaeudeWerte('ruine').raeumen!.geld} Geld.`,
-    wohnungen: () => `Das sind etwa ${Math.ceil(menge / WOHNEN.stufen[0].wohnraum)} neue Wohnhäuser. Auch bessere Häuser zählen, dort passen mehr Menschen hinein.`,
+    wohnungen: () => `Das sind etwa ${Math.ceil(menge / WOHNEN.stufen[0].wohnraum)} neue Wohnhäuser. Auch bessere Häuser und neue Innenstädte zählen, dort passen mehr Menschen hinein.`,
     guteHaeuser: () => `Heute ${heute === 1 ? 'ist es eines' : `sind es ${heute || 'keine'}`}. Dafür müssen Nahrung, Kohle und Güter reichen.`,
     landgueter: () => `Nötig sind ${Math.ceil(menge / rest)} im Monat, zuletzt waren es ${Math.round(eigenes(s.vormonat, 'gueter'))}.`,
     landstrom: () => `Das sind etwa ${Math.ceil(menge / (STROM.erzeugung.kraftwerk! * 0.9))} Kohlekraftwerke mit genug Kohle und Arbeitern.`,
