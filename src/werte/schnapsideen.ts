@@ -62,18 +62,18 @@ export const SCHNAPSIDEEN = {
     gruppe: 'lustig', titel: 'Die Bratwurst wird Staatsgericht', text: 'Bei jedem Staatsempfang gibt es ab sofort Bratwurst. Zur Einführung grillt die Regierung auf allen Marktplätzen.',
     schlagzeile: 'Es geht um die Wurst, und zwar amtlich',
     rat: 'Der Botschafter hat nach Besteck gefragt. Ich habe ihm eine Serviette gegeben.',
-    folgen: { vorrat: { nahrung: -20, vieh: -3 }, stimmung: { arbeiter: 1, bauern: 3, unternehmer: 1 } }, nach: { monate: 4 }, nachspiele: ['senfstreit'],
+    folgen: { vorrat: { nahrung: -20, vieh: -3 }, stimmung: { arbeiter: 1, bauern: 2 } }, nach: { monate: 4 }, nachspiele: ['senfstreit'],
   },
   kuh: {
     gruppe: 'lustig', titel: 'Eine Kuh wird Ministerin', text: 'Kuh Liesel übernimmt das Landwirtschaftsministerium. Sie kennt das Fach von Grund auf und nimmt keine Geschenke an, außer Heu.',
     schlagzeile: 'Liesel vereidigt: Die Formel sprach sie laut und deutlich',
     rat: 'Sie ist die Erste im Kabinett, die mich ausreden lässt.',
-    folgen: { geld: -12, stimmung: { arbeiter: 1, bauern: 9, unternehmer: -8 } }, nach: { monate: 4 }, nachspiele: ['haushaltGefressen'],
+    folgen: { geld: -12, stimmung: { arbeiter: 1, bauern: 8, unternehmer: -8 } }, nach: { monate: 4 }, nachspiele: ['haushaltGefressen'],
   },
   montag: {
     gruppe: 'verrueckt', titel: 'Der Montag wird abgeschafft', text: 'Auf Sonntag folgt ab sofort Dienstag. Die Kalender werden von Hand berichtigt.',
     schlagzeile: 'Nie wieder Montag!',
-    rat: 'Montags kommt die Post. Das muss dann bitte jemand anders dem Briefträger sagen.',
+    rat: 'Das Kabinett tagt immer montags. So schnell war es sich noch nie einig.',
     folgen: { stimmung: { arbeiter: 8, bauern: -2, unternehmer: -11 }, tempo: { mehr: -0.06, monate: 4 } }, nach: { monate: 4 }, nachspiele: ['neuerMontag'],
   },
   mond: {
