@@ -11,6 +11,7 @@ import { nachspielart, schnapstermin } from '../src/logik/schnapsideen';
 import { politikMonat, wunsch } from '../src/logik/politik';
 import { drucke, druckeGegner } from '../src/logik/presse';
 import { fasseZusammen, fuehle, stoss } from '../src/logik/stimmung';
+import { pruefeUmsturz, wahltag as urnen } from '../src/logik/wahl';
 import { gebaeudeWerte } from '../src/werte/gebaeude';
 import { wahlabend, zeitleiste } from '../src/lagesicht';
 import { NACHNAMEN } from '../src/werte/buerger';
@@ -18,10 +19,12 @@ import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
 import { FIGURENLISTE, figurwerte, type Figur } from '../src/werte/figuren';
 import { GEGNER, SORGEN } from '../src/werte/gegner';
 import { GELAENDE } from '../src/werte/karte';
-import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, GEGNERPRESSE, GEGNERRAHMEN, GEGNERTITEL, REDE_NUECHTERN, REDEN, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from '../src/werte/gegnertexte';
+import { LAGE } from '../src/werte/lage';
+import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, GEGNERPRESSE, GEGNERRAHMEN, GEGNERTITEL, NACHSPIEL, REDE_NUECHTERN, REDEN, UEBERNAHME, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from '../src/werte/gegnertexte';
 import { GRUPPENLISTE, WAHL, type Oppositionspartei } from '../src/werte/politik';
 import { ANLAESSE, type Anlass } from '../src/werte/presse';
 import { LANDRAT } from '../src/werte/rat';
+import { fuelle } from '../src/werte/themen';
 import { setzeStimmung } from './hilfen';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
@@ -787,6 +790,123 @@ describe('Was die Oberfläche zu sehen bekommt', () => {
   });
 });
 
+describe('Wahlabend', () => {
+  /** Ein ganzer Monat am Wahltag. `stand` ist die Stimmung aller Gruppen am Morgen, `mehr` richtet alles andere ein. */
+  function wahltag(stand: number, partei: Oppositionspartei = 'wirtschaft', mehr: (p: Partie, s: Staat) => void = () => {}): { p: Partie; s: Staat } {
+    const p = streit([{ ...STEUER }, { ...WORT }, { art: 'kurios', war: 18, damals: 1 }], partei), [s] = p.staaten;
+    setzeStimmung(p, { arbeiter: stand, bauern: stand, unternehmer: stand });
+    for (const b of s.bezirke) b.nachhall.push({ text: `${gegnerfigur(partei).kurz}: Lohnsteuer`, wert: { arbeiter: -3, bauern: -1, unternehmer: -1 }, gegner: 'vorwurf', thema: 'lohnsteuer' });
+    s.bezirke[1].nachhall.push({ text: `${gegnerfigur(partei).kurz}: Reden`, wert: { arbeiter: -2, bauern: -4 }, gegner: 'rede', thema: 'gegenseite' });
+    fasseZusammen(s);
+    zumMonat(p, WAHL.erste);
+    mehr(p, s);
+    politikMonat(p, s, 1, urnen(p, s));
+    return { p, s };
+  }
+  const GESETZ = { gesetz: 'arbeitszeit', stufe: 0 } as const, mitGesetz = (_: Partie, s: Staat): void => { s.gegner!.versprechen = { ...GESETZ }; };
+
+  it('eine Zeile für alles von der Gegenseite, aufgeklappt geht sie auf, und zusammen ergibt alles den Anteil', () => {
+    for (const partei of PARTEIEN) for (const stand of [40, 49.6, 50.4, 62]) {
+      const { p, s } = wahltag(stand, partei), w = wahlabend(p)!, { kurz } = gegnerfigur(partei), hat = s.politik.letzteWahl!.rechnung.gruende.filter(([text]) => text.startsWith(`${kurz}: `));
+      expect(hat.length).toBe(2);
+      expect(w.zeilen.reduce((n, z) => n + z.zahl, 0)).toBeCloseTo(w.anteil, 0);
+      const [eine, ...sonst] = w.zeilen.filter(z => z.text.startsWith(kurz));
+      expect(sonst).toEqual([]);
+      expect(eine).toMatchObject({ text: kurz, gut: false });
+      expect(eine.posten!.map(x => x.text)).toEqual(expect.arrayContaining(['Lohnsteuer', 'Reden']));
+      expect(eine.posten!.reduce((n, x) => n + x.zahl, 0)).toBeCloseTo(eine.zahl, 6);
+      expect(eine.zahl).toBeCloseTo(hat.reduce((n, [, x]) => n + x, 0), 0);
+      expect(w.zeilen.filter(z => z !== eine).every(z => !z.posten)).toBe(true);
+      expect(w.zeilen.length).toBeLessThanOrEqual(LAGE.zeilen + 1);
+    }
+  });
+
+  it('nach dem Sieg ein Glückwunsch, nach der Abwahl das Gesetz, und beim Auszählen verrät niemand etwas', () => {
+    for (const partei of PARTEIEN) {
+      const sieg = wahlabend(wahltag(62, partei, mitGesetz).p)!, aus = wahlabend(wahltag(40, partei, mitGesetz).p)!, ohne = wahlabend(wahltag(40, partei).p)!;
+      expect([sieg.gewonnen, aus.gewonnen]).toEqual([true, false]);
+      expect(sieg.gegner!.wartet).toBe(aus.gegner!.wartet);
+      expect(sieg.gegner).toMatchObject({ partei, saetze: [NACHSPIEL[partei].zusatz], weiter: null });
+      expect(sieg.gegner!.sagt).toBe(fuelle(NACHSPIEL[partei].gratuliert, { p: Math.round(sieg.anteil) }));
+      expect(aus.gegner!.sagt).toBeNull();
+      expect(aus.gegner!.saetze[0]).toMatch(/54 Stunden/);
+      expect(aus.gegner!.weiter).toBe('„54 Stunden Arbeit in der Woche“ gilt dann bereits. Im Parlament kannst du es wieder ändern.');
+      expect(ohne.gegner).toMatchObject({ saetze: [`${gegnerfigur(partei).ganz} übernimmt dein Büro.`], weiter: null });
+      for (const g of [sieg, aus, ohne]) expect(JSON.stringify(g)).not.toMatch(/undefined|NaN|[–—]|\{\w+\}|\bSie (haben|sind|können)\b/);
+    }
+  });
+
+  it('ein Antritt erklärt am Wahlabend keinen Aufstieg, steht aber im Geschichtsbuch', () => {
+    const p = streit([{ ...STEUER }]);
+    druckeGegner(p, p.staaten[0], 'gegnerAntritt', 'arbeiterpartei');
+    expect(p.chronik.at(-1)).toMatchObject({ text: 'Jupp Schürkamp tritt an', art: 'wende', ton: 'keiner' });
+  });
+
+  it('gefehlt hat es an der Gegenseite nur, wenn sie wirklich so viel gekostet hat', () => {
+    const satz = (stand: number): string | undefined => wahlabend(wahltag(stand).p)!.gegner!.saetze.find(x => x.startsWith('Gefehlt haben'));
+    expect(satz(40)).toBeUndefined();
+    const knapp = wahltag(48.5), w = wahlabend(knapp.p)!, eine = w.zeilen.find(z => z.posten)!, zahl = (n: number): string => n.toFixed(1).replace('.', ',');
+    expect(w.gewonnen).toBe(false);
+    expect(-eine.zahl).toBeGreaterThanOrEqual(50 - w.anteil);
+    expect(satz(48.5)).toBe(`Gefehlt haben ${zahl(50 - Math.round(w.anteil * 10) / 10)} Punkte. Dr. Stüven hat dir ${zahl(-eine.zahl)} genommen.`);
+  });
+
+  it('in der Not und ohne Satire bleibt alles nüchtern, die Zahlen bleiben gleich', () => {
+    const witze = [...PARTEIEN.flatMap(x => Object.values(NACHSPIEL[x])), ...Object.entries(UEBERNAHME).filter(([k]) => k !== 'nuechtern' && k !== 'ohne').map(([, x]) => x)].map(x => x.split(/[.{}]/).filter(y => y.length > 8).at(-1)!);
+    for (const partei of PARTEIEN) for (const stand of [40, 62]) {
+      const { p, s } = wahltag(stand, partei, mitGesetz), lustig = wahlabend(p)!, brav = wahlabend(p, true)!;
+      s.hunger = 0.5;
+      expect(wahlabend(p)).toEqual(brav);
+      expect(brav.zeilen).toEqual(lustig.zeilen);
+      expect(brav.gegner).not.toEqual(lustig.gegner);
+      expect(brav.gegner!.wartet).toBe(`${gegnerfigur(partei).ganz} wartet nebenan auf das Ergebnis.`);
+      for (const w of witze) expect(JSON.stringify(brav.gegner)).not.toContain(w);
+    }
+  });
+
+  it('wer gewinnt, wird mit der grollenden Partei wieder gut, mit den anderen nicht', () => {
+    const grollt = (_: Partie, s: Staat): void => { s.politik.groll = { wirtschaft: 40, hofbund: 40 }; };
+    const { p, s } = wahltag(62, 'wirtschaft', grollt);
+    expect(s.politik.groll).toEqual({ hofbund: 40 });
+    expect(wahlabend(p, true)!.gegner!.saetze).toEqual(['Weil du fair geblieben bist, ist der alte Groll von der Freien Wirtschaft vergessen.']);
+    const e = ausText(alsText(p));
+    expect(e.ok && wahlabend(e.partie)!.gegner).toEqual(wahlabend(p)!.gegner);
+    expect(wahltag(40, 'wirtschaft', grollt).s.politik.groll).toEqual({ wirtschaft: 40, hofbund: 40 });
+    // Was längst verjährt ist, muss auch niemand verzeihen.
+    expect(wahltag(62, 'wirtschaft', (_, x) => { x.politik.groll = { wirtschaft: WAHL.erste }; }).s.gegner).not.toHaveProperty('versoehnt');
+  });
+
+  it('wer weiterspielt, findet das Gesetz in Kraft und kann es gleich wieder ändern', () => {
+    const { p, s } = wahltag(40, 'wirtschaft', (x, y) => { mitGesetz(x, y); y.politik.gesperrt.arbeitszeit = 99; y.politik.antrag = { gesetz: 'arbeitszeit', stufe: 2, am: 32, zusagen: [], rede: false }; }), q = s.politik;
+    expect(q.gesetze.arbeitszeit).toBe(1);
+    expect(neuanfang(p).ok).toBe(true);
+    expect(q.gesetze.arbeitszeit).toBe(0);
+    expect(q.wechsel.arbeitszeit).toEqual({ von: 1, seit: WAHL.erste });
+    expect(q.antrag).toBeNull();
+    expect(p.meldungen.at(-1)!.text).toMatch(/ Das Gesetz von Dr\. Stüven bleibt: 54 Stunden Arbeit in der Woche\. Dr\. Stüven hat dir den Schlüssel zurückgegeben\./);
+    expect(fuehreAus(p, 0, { art: 'antrag', gesetz: 'arbeitszeit', stufe: 1 })).toMatchObject({ ok: true });
+    expect(ausText(alsText(p)).ok).toBe(true);
+  });
+
+  it('kein Gesetz, wenn es schon galt oder du gestürzt wurdest', () => {
+    const schon = wahltag(40, 'wirtschaft', (x, y) => { mitGesetz(x, y); y.politik.gesetze.arbeitszeit = 0; });
+    expect(wahlabend(schon.p)!.gegner!.weiter).toBeNull();
+    neuanfang(schon.p);
+    expect(schon.s.politik.wechsel.arbeitszeit).toBeUndefined();
+    const p = streit([{ ...STEUER }], 'hofbund'), [s] = p.staaten;
+    mitGesetz(p, s);
+    zumMonat(p, 27);
+    s.politik.gefahr = WAHL.umsturzMonate - 1;
+    s.politik.zustimmung = 10;
+    expect(pruefeUmsturz(p, s)).toBe(true);
+    expect([gegner(p, false)!.nachSturz, gegner(p, true)!.nachSturz]).toEqual(['Vitus Weidacher hat es aus dem Radio erfahren.', null]);
+    expect(wahlabend(p)).toBeNull();
+    neuanfang(p);
+    expect(s.politik.gesetze.arbeitszeit).toBe(1);
+    expect(p.meldungen.at(-1)!.text).toMatch(/Gewählt wird nicht mehr\.$/);
+  });
+});
+
 describe('Spielstand', () => {
   const lauf = (): Gegenlauf => ({
     wahl: 30, partei: 'wirtschaft', seit: 18, versprechen: { gesetz: 'arbeitszeit', stufe: 0 }, stimmung: { arbeiter: 50, bauern: 48, unternehmer: 44 },
@@ -809,7 +929,7 @@ describe('Spielstand', () => {
       'fremde Art': g => { g.vorwuerfe[2].art = 'wetter' as never; }, 'Steuer als Versprechen': g => { g.vorwuerfe[0].was = 'lohn'; }, 'fremde Steuer': g => { g.vorwuerfe[1].was = 'brot'; }, 'Steuer fehlt': g => { delete g.vorwuerfe[1].was; }, 'Sorge mit Zusatz': g => { g.vorwuerfe[2].was = 'lohn'; },
       'nichts war da': g => { g.vorwuerfe[2].damals = 0; }, 'ohne Tag': g => { g.vorwuerfe[2].war = null as never; }, 'erledigt ohne Monat': g => { g.vorwuerfe[2].weg = null as never; },
       'fremdes Gesetz': g => { g.versprechen!.gesetz = 'toString' as never; }, 'fremde Stufe': g => { g.versprechen!.stufe = 9; },
-      'Station ohne Bezirk': g => { g.reise[1].bezirk = 6; }, 'zweimal dort': g => { g.reise[1].bezirk = 0; }, 'Station ohne Monat': g => { g.reise[0].monat = null as never; }, 'keine Reise': g => { g.reise = {} as never; },
+      'Station ohne Bezirk': g => { g.reise[1].bezirk = 6; }, 'zweimal dort': g => { g.reise[1].bezirk = 0; }, 'Station ohne Monat': g => { g.reise[0].monat = null as never; }, 'keine Reise': g => { g.reise = {} as never; }, 'halb versöhnt': g => { g.versoehnt = false as never; },
       'Stimmung lückenhaft': g => { delete (g.stimmung as Partial<Gegenlauf['stimmung']> & Record<string, number>).bauern; },
       'freies Spiel': (_, p) => { p.frei = true; },
       'Nachhall von niemandem': (_, p) => { p.staaten[0].bezirke[0].nachhall = [{ text: 'x', wert: { bauern: -2 }, gegner: 'plakat' as never }]; }, 'Nachhall über nichts': (_, p) => { p.staaten[0].bezirke[0].nachhall = [{ text: 'x', wert: { bauern: -2 }, thema: 'toString' as never }]; },
@@ -839,6 +959,7 @@ describe('Alte Spielstände und andere Partien', () => {
       expect(s.politik.letzteWahl, `Monat ${m}`).not.toBeNull();
       expect(s.gegner?.seit ?? null).toBe(ab);
       const abend = wahlabend(e.partie)!;
+      expect(!!abend.gegner, 'niemand tritt an, niemand wartet').toBe(ab !== null);
       expect(abend.zeilen.reduce((n, z) => n + z.zahl, 0)).toBeCloseTo(abend.anteil, 0);
       expect(ausText(alsText(e.partie)).ok).toBe(true);
     }

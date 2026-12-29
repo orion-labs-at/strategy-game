@@ -3,6 +3,7 @@ import { laune } from '../ansicht/stimmungsbild';
 import { echte, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { zufaelligerStartwert } from './leitstand';
+import { gegnerbild } from './portraet';
 import { PLATZNAME, rettung } from './speicher';
 import { maleWahlkarte } from './wahlkarte';
 
@@ -31,6 +32,7 @@ export class Ende {
   }
 
   get offen(): boolean { return this.dialog.open; }
+  private get abend(): Wahlabend | null { return this.leitstand.spiel.wahlabend(!this.leitstand.einstellungen.satire); }
 
   /** Neue oder geladene Partie */
   vergiss(): void {
@@ -64,7 +66,7 @@ export class Ende {
     // Kleine Bezirke sind zuerst ausgezählt, wie an jedem Wahlabend.
     const folge = bezirke.map((_, i) => i).sort((a, b) => bezirke[a].einwohner - bezirke[b].einwohner), fertig = new Set<number>();
     const reihen = bezirke.map(b => { const balken = el('i'), zahl = el('b', {}, '…'); return { zeile: el('li', { class: 'offen' }, el('span', {}, b.name), el('span', { class: 'messer' }, balken, el('em')), zahl), balken, zahl }; });
-    const summe = el('b', { class: 'grosse-zahl' }, '…'), balken = el('i'), stand = el('p', { class: 'auszaehlung', role: 'status' }, 'Die Wahllokale haben geschlossen.'), schluss = el('div', { class: 'schluss' }), links = el('div', {}, bild), spalten = el('div', { class: 'wahlspalten' }), fuss = el('div', { class: 'reihe fuss' });
+    const summe = el('b', { class: 'grosse-zahl' }, '…'), balken = el('i'), stand = el('p', { class: 'auszaehlung', role: 'status' }, 'Die Wahllokale haben geschlossen.'), schluss = el('div', { class: 'schluss' }, ...echte([this.gegenseite(false)])), links = el('div', {}, bild), spalten = el('div', { class: 'wahlspalten' }), fuss = el('div', { class: 'reihe fuss' });
     const sofort = el('button', { class: 'verweis', onclick: () => { while (fertig.size < folge.length) zaehle(); } }, 'Gleich das Ergebnis zeigen');
     const zeige = (anteil: number) => { summe.textContent = prozent(anteil); balken.style.width = `${anteil}%`; balken.className = anteil >= 50 ? 'b-ja' : 'b-nein'; };
     const zaehle = () => {
@@ -105,14 +107,22 @@ export class Ende {
     if (!w.gewonnen) { const a = this.abschied(); return { ...a, mitte: [el('p', { class: 'stempel verloren' }, 'Abgewählt'), ...a.mitte] }; }
     const sitze = this.leitstand.spiel.politik().parteien.find(p => p.nr === 'volksbund')!.sitze;
     return {
-      mitte: [el('p', { class: 'stempel' }, 'Gewählt'), el('p', {}, `Das Land gibt dir vier weitere Jahre. Der Aufbaubund hat jetzt ${sitze} von 100 Sitzen. Am stärksten warst du ${wo(stark)}, am schwächsten ${wo(schwach)}.`), this.lehre(), this.titel()],
+      mitte: [el('p', { class: 'stempel' }, 'Gewählt'), el('p', {}, `Das Land gibt dir vier weitere Jahre. Der Aufbaubund hat jetzt ${sitze} von 100 Sitzen. Am stärksten warst du ${wo(stark)}, am schwächsten ${wo(schwach)}.`), this.gegenseite(), this.lehre(), this.titel()],
       rechts: this.rechnung(),
       fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren'), el('button', { class: 'taste', onclick: () => { this.dialog.close(); this.leitstand.schalteStaat(true, 'presse'); } }, 'Was die Zeitungen schreiben')],
     };
   }
 
+  /** Wer gegen dich angetreten ist. Solange ausgezählt wird, steht da nur, dass jemand wartet. */
+  private gegenseite(fertig = true): HTMLElement | null {
+    const w = this.abend, g = w?.gegner;
+    if (!g) return null;
+    return el('div', { class: 'gegenseite' }, gegnerbild(g.partei, fertig && w.gewonnen ? 'geknickt' : 'zuversichtlich', g.ganz),
+      el('div', {}, ...fertig ? [g.sagt && el('blockquote', {}, `„${g.sagt}“`), ...g.saetze.map(x => el('p', {}, x))] : [el('p', {}, g.wartet)]));
+  }
+
   private lehre(): HTMLElement | null {
-    const w = this.leitstand.spiel.wahlabend();
+    const w = this.abend;
     return w?.lehre ? el('p', { class: 'lehre' }, el('strong', {}, w.gewonnen ? 'Fürs nächste Mal: ' : 'Für die nächste Partie: '), w.lehre) : null;
   }
 
@@ -124,9 +134,10 @@ export class Ende {
 
   /** Woraus sich das Ergebnis zusammensetzt und wann es gekippt ist. Alle Zeilen ergeben zusammen genau den Anteil. */
   private rechnung(): (Node | null)[] {
-    const w = this.leitstand.spiel.wahlabend();
+    const w = this.abend;
     if (!w) return [];
-    const zeile = (z: Warumzeile) => el('li', { class: z.art && z.art !== 'grund' ? 'neben' : '' }, el('span', {}, z.text), el('b', { class: z.zahl < 0 ? 'nein' : 'ja' }, z.anzeige)), punkte = (n: number) => `${n < 0 ? '−' : '+'}${komma(Math.abs(n))}`;
+    const inhalt = (z: Warumzeile) => [el('span', {}, z.text), el('b', { class: z.zahl < 0 ? 'nein' : 'ja' }, z.anzeige)];
+    const zeile = (z: Warumzeile): HTMLElement => z.posten ? el('li', { class: 'auf' }, el('details', {}, el('summary', {}, ...inhalt(z)), el('ul', {}, ...z.posten.map(zeile)))) : el('li', { class: z.art && z.art !== 'grund' ? 'neben' : '' }, ...inhalt(z)), punkte = (n: number) => `${n < 0 ? '−' : '+'}${komma(Math.abs(n))}`;
     return [
       el('div', {}, el('h2', {}, 'So kam das Ergebnis zustande'), el('ul', { class: 'rechnung' }, ...w.zeilen.map(zeile), el('li', { class: 'summe' }, el('span', {}, 'Zusammen'), el('b', {}, prozent(w.anteil))))),
       w.kurve.length > 2 ? el('div', { class: 'verlauf' }, el('h2', {}, 'Deine Zustimmung bis zur Wahl'), kurve(w), w.wendepunkte.length ? el('ol', {}, ...w.wendepunkte.map(x => el('li', {}, el('span', {}, el('time', {}, x.datum), ` ${x.text}`), el('b', { class: x.um < 0 ? 'nein' : 'ja' }, punkte(x.um))))) : null) : null,
@@ -145,14 +156,14 @@ export class Ende {
   private abschied(): Abschluss {
     const { leitstand } = this, ende = leitstand.lage.ende;
     if (!ende) return { mitte: [el('p', {}, 'Im freien Spiel bleibst du trotzdem im Amt.'), this.titel()], rechts: this.rechnung(), fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren')] };
-    const groesste = Math.max(1, ...ende.gruende.map(([, n]) => Math.abs(n))), abgewaehlt = ende.art === 'abgewaehlt', zurueck = rettung(leitstand.lage.startwert, ende.monat), fehler = el('p', { class: 'nein', role: 'alert' });
+    const groesste = Math.max(1, ...ende.gruende.map(([, n]) => Math.abs(n))), abgewaehlt = ende.art === 'abgewaehlt', zurueck = rettung(leitstand.lage.startwert, ende.monat), weiter = abgewaehlt && this.abend?.gegner?.weiter, sturz = leitstand.gegner?.nachSturz, fehler = el('p', { class: 'nein', role: 'alert' });
     return {
-      mitte: [el('p', {}, ende.text), abgewaehlt ? this.lehre() : null, this.titel(), fehler],
+      mitte: [el('p', {}, ende.text), ...abgewaehlt ? [this.gegenseite(), this.lehre()] : [sturz ? el('p', {}, sturz) : null], this.titel(), fehler],
       rechts: abgewaehlt ? this.rechnung() : [ende.gruende.length ? el('ul', { class: 'schuld' }, ...ende.gruende.map(([text, n]) => el('li', {}, el('span', {}, text), el('span', { class: 'messer' }, el('i', { class: 'b-nein', style: `width:${Math.abs(n) / groesste * 100}%` })), el('b', { class: 'nein' }, `−${komma(Math.abs(n))}`)))) : null],
       fuss: [
         zurueck ? el('button', { class: 'taste haupt', title: `Lädt den Stand „${PLATZNAME[zurueck.platz]}“`, onclick: () => { fehler.textContent = leitstand.ladePlatz(zurueck.platz) ?? ''; } }, `Zurück zum ${zurueck.eintrag.spieldatum}`) : null,
         el('button', { class: `taste${zurueck ? '' : ' haupt'}`, onclick: () => { this.dialog.close(); leitstand.neu(zufaelligerStartwert()); leitstand.tue({ art: 'pause', an: false }); } }, 'Neue Partie'),
-        el('button', { class: 'taste', onclick: () => { leitstand.tue({ art: 'weiterspielen' }); this.dialog.close(); } }, 'Ohne Wahlen weiterspielen'),
+        el('button', { class: 'taste', onclick: () => { leitstand.tue({ art: 'weiterspielen' }); this.dialog.close(); } }, 'Ohne Wahlen weiterspielen', weiter && el('small', {}, weiter)),
         el('button', { class: 'taste', onclick: () => { this.dialog.close(); leitstand.menue.oeffne('start'); } }, 'Spielstand laden')],
     };
   }

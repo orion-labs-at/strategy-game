@@ -1,7 +1,7 @@
 import { BESUCH, GRUPPEN, GRUPPENLISTE, NEUANFANG, PARTEIEN, PARTEILISTE, STIMMUNG, STREIK, WAHL, type Gruppe } from '../werte/politik';
 import { imBezirk, inMonaten as in_, zitat } from '../werte/themen';
 import { je, klemme } from './felder';
-import { hinterher, istStation } from './gegner';
+import { hinterher, istStation, uebernimm, versoehne } from './gegner';
 import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
@@ -112,6 +112,7 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
   melde(p, s.nr, `Wahl gewonnen mit ${komma(anteil)} %. Der Aufbaubund hat jetzt ${eigen} Sitze.${mehr}`, 'gut');
   drucke(p, s, 'wahlGewonnen', stark, { p: prozent });
   stoss(s, 'Wahlsieg', WAHL.sieg);
+  versoehne(s, m);
   // Mit dem neuen Auftrag fragt das Land bald nach dem Programm.
   if (!s.ziel) s.zielAb = m + 1;
 }
@@ -128,11 +129,12 @@ export function verliere(p: Partie, s: Staat, art: Ende['art'], text: string, gr
 
 /**
  * Nach dem Ende im freien Spiel: Eine neue Regierung fängt mit frischem Vertrauen an, und Wahlen gibt es nicht mehr.
- * Umsonst ist das nicht. Alte Versprechen sind hinfällig, und ein Teil der Kasse ist weg.
+ * Umsonst ist das nicht. Alte Versprechen sind hinfällig, ein Teil der Kasse ist weg, und wer dich abgewählt hat, hat sein Gesetz schon eingeführt.
  */
 export function neuanfang(p: Partie): Ergebnis {
   const s = p.staaten[0], q = s.politik, m = monat(p), kostet = Math.floor(Math.max(0, s.geld) * NEUANFANG.kasse);
   if (!p.ende) return nein('Deine Amtszeit läuft noch.');
+  const erbe = p.ende.art === 'abgewaehlt' ? uebernimm(p, s, p.ende.monat) : '';
   p.ende = null;
   p.frei = true;
   delete s.gegner;
@@ -142,7 +144,7 @@ export function neuanfang(p: Partie): Ergebnis {
   q.zusagen = [];
   if (kostet) gibAus(s, 'entscheidungen', kostet);
   fasseZusammen(s);
-  melde(p, s.nr, `Neue Regierung, zweite Chance. Das Vertrauen ist wieder da, deine alten Versprechen gelten nicht mehr.${kostet ? ` ${kostet} Geld gehen für die Schulden der alten Regierung drauf.` : ''} Gewählt wird nicht mehr.`, 'info');
+  melde(p, s.nr, `Neue Regierung, zweite Chance. Das Vertrauen ist wieder da, deine alten Versprechen gelten nicht mehr.${kostet ? ` ${kostet} Geld gehen für die Schulden der alten Regierung drauf.` : ''} Gewählt wird nicht mehr.${erbe}`, 'info');
   drucke(p, s, 'neuanfang');
   return { ok: true };
 }

@@ -289,12 +289,16 @@ export const UEBERNAHME = {
   'hoefe/1': '{ganz} verteilt Saatgut und Maschinen. Der erste Traktor steht vor dem Ministerium und hat einen Parkausweis.',
   sonst: '{ganz} hält Wort: {gesetz}. Der Stift lag in der zweiten Schublade.',
   nuechtern: '{ganz} übernimmt dein Büro. Als Erstes kommt: {gesetz}.',
+  /** Kein Gesetz im Gepäck, oder du warst schneller */
+  ohne: '{ganz} übernimmt dein Büro.',
 } as const;
 /** Folgen am Wahlabend */
 export const ABENDTEXTE = {
   /** Nur wenn {punkte} mindestens so groß ist wie das, was gefehlt hat */
   gefehlt: 'Gefehlt haben {luecke} Punkte. {kurz} hat dir {punkte} genommen.',
-  weiter: '{gesetz} gilt dann bereits. Im Parlament kannst du es wieder ändern.',
+  weiter: '„{gesetz}“ gilt dann bereits. Im Parlament kannst du es wieder ändern.',
+  /** In der Meldung nach dem Weiterspielen, `schluessel` nur, wenn gescherzt werden darf */
+  bleibt: 'Das Gesetz von {kurz} bleibt: {gesetz}.',
   schluessel: '{kurz} hat dir den Schlüssel zurückgegeben. Das Amt sei nicht so ruhig wie gedacht.',
   sturz: '{ganz} hat es aus dem Radio erfahren.',
   gratulation: 'Weil du fair geblieben bist, ist der alte Groll {von} vergessen.',

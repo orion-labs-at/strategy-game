@@ -299,6 +299,8 @@ export interface Gegenlauf {
   reise: Station[];
   /** Stimmung der drei Gruppen am Wahltag, der Maßstab für den nächsten Antritt */
   stimmung?: Record<Gruppe, number>;
+  /** Mit deinem Sieg endete der Groll ihrer Partei */
+  versoehnt?: true;
 }
 
 /** Ein Eintrag im Geschichtsbuch der Partie. Wichtiges bleibt, wenn es voll ist. */

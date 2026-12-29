@@ -23,6 +23,7 @@ import { anzahlText, ausBezirk, bezirksworte, fuelle, gross, imBezirk, inMonaten
 import { WAREN, WARENLISTE, type Ware } from './werte/waren';
 import { TRAEGER, WINTER, WOHNEN } from './werte/wirtschaft';
 import { zielwerte } from './werte/ziele';
+import { fasseGegenseite, nachspiel, type Nachspiel } from './gegnersicht';
 import { vereinspost, type Vereinspost } from './vereinssicht';
 
 export type { Kernwert, Wertfrage, Zustand };
@@ -44,6 +45,8 @@ export interface Warumzeile {
   hilft: string | null;
   /** Nur bei der Stimmung: gewöhnlicher Grund oder eine der Zeilen am Ende, die zur Summe gehören und keine Ursache nennen */
   art?: 'grund' | 'rest' | 'unterwegs' | 'vertrauen' | 'tag';
+  /** Nur am Wahlabend: woraus sich die Zeile der Gegenseite zusammensetzt */
+  posten?: Warumzeile[];
 }
 export interface Warum { wert: Wertfrage; titel: string; /** Der Stand in einem Satz */ stand: string; /** Stärkste Wirkung zuerst. Bei der Stimmung ergeben alle Zeilen zusammen genau die Zustimmung. */ zeilen: Warumzeile[] }
 
@@ -62,9 +65,11 @@ const zehntel = (n: number): number => Math.round(n * 10) / 10;
  * Aus Gründen werden Zeilen, die sich auch gerundet genau zu `summe` addieren: das Stärkste zuerst, dann der Rest, was noch unterwegs ist und das Grundvertrauen.
  * Warum-Karte und Wahlabend zeigen dieselbe Rechnung.
  */
-function stimmungszeilen(summe: number, r: { grundwert: number; gruende: { text: string; zahl: number; hilft: string | null }[]; unterwegs: number; tag?: number }): Warumzeile[] {
+function stimmungszeilen(summe: number, r: { grundwert: number; gruende: { text: string; zahl: number; hilft?: string; posten?: { text: string; zahl: number }[] }[]; unterwegs: number; tag?: number }): Warumzeile[] {
   const zeile = (text: string, zahl: number, art: Warumzeile['art'], hilft: string | null = null): Warumzeile => ({ text, zahl: zehntel(zahl), anzeige: mitVorzeichen(zahl), gut: zahl > 0, hilft, art });
-  const oben = r.gruende.filter(x => Math.abs(x.zahl) >= LAGE.stimmungAb).slice(0, LAGE.zeilen - 3 - (r.tag === undefined ? 0 : 1)).map(x => zeile(x.text, x.zahl, 'grund', x.zahl > 0 ? null : x.hilft));
+  const wichtig = r.gruende.filter(x => Math.abs(x.zahl) >= LAGE.stimmungAb), platz = LAGE.zeilen - 3 - (r.tag === undefined ? 0 : 1), spaet = wichtig.slice(platz).some(x => x.posten);
+  // Die Zeile der Gegenseite steht immer da, notfalls statt der letzten, die noch Platz hätte.
+  const oben = wichtig.filter((x, i) => x.posten || i < platz - +spaet).map(x => ({ ...zeile(x.text, x.zahl, 'grund', x.zahl > 0 ? null : x.hilft), ...(x.posten && { posten: x.posten.map(y => zeile(y.text, y.zahl, 'grund')) }) }));
   const ende = [
     r.unterwegs > 0 ? zeile('Wirkt noch von früher nach', r.unterwegs, 'unterwegs') : zeile('Spricht sich erst noch herum', r.unterwegs, 'unterwegs', HILFT.geduld),
     ...(r.tag === undefined ? [] : [zeile(r.tag > 0 ? 'Deine Anhänger gingen eher wählen' : 'Viele deiner Anhänger blieben zu Hause', r.tag, 'tag')]), zeile('Grundvertrauen', r.grundwert, 'vertrauen'),
@@ -307,8 +312,11 @@ export interface Wahlabend {
   wendepunkte: Wendepunkt[];
   /** Ein Satz für die nächste Partie: was am meisten gekostet hat und was dagegen hilft. null, wenn nichts gekostet hat */
   lehre: string | null;
+  /** Wer gegen dich angetreten ist, sonst null */
+  gegner: Nachspiel | null;
 }
-export function wahlabend(p: Partie): Wahlabend | null {
+/** `nuechtern` heißt: Der Schalter „Satire“ ist aus. */
+export function wahlabend(p: Partie, nuechtern = false): Wahlabend | null {
   const { letzteWahl: w, verlauf } = spieler(p).politik, erster = monat(p) - verlauf.length + 1;
   if (!w) return null;
   const kurve = verlauf.map((wert, i) => ({ monat: erster + i, wert })).filter(x => x.monat <= w.monat && x.monat > w.monat - WAHL.alle).map(x => x.monat === w.monat ? { ...x, wert: w.anteil } : x), bei = (m: number): number => (kurve.find(x => x.monat === m) ?? kurve[m < w.monat ? 0 : kurve.length - 1]).wert;
@@ -321,8 +329,8 @@ export function wahlabend(p: Partie): Wahlabend | null {
   for (const x of punkte) if (wahl.length < LAGE.wendepunkte && wahl.every(y => Math.abs(y.monat - x.monat) >= LAGE.wendeAbstand)) wahl.push(x);
   const { grundwert, gruende, unterwegs, tag } = w.rechnung;
   return {
-    datum: datum(w.monat), anteil: w.anteil, noetig: WAHL.noetig, gewonnen: w.gewonnen, kurve, wendepunkte: wahl.sort((a, b) => a.monat - b.monat), lehre: w.lehre,
-    zeilen: stimmungszeilen(w.anteil, { grundwert, gruende: gruende.map(([text, zahl]) => ({ text, zahl, hilft: null })), unterwegs, tag }),
+    datum: datum(w.monat), anteil: w.anteil, noetig: WAHL.noetig, gewonnen: w.gewonnen, kurve, wendepunkte: wahl.sort((a, b) => a.monat - b.monat), lehre: w.lehre, gegner: nachspiel(p, w, nuechtern),
+    zeilen: stimmungszeilen(w.anteil, { grundwert, gruende: fasseGegenseite(p, w.monat, gruende), unterwegs, tag }),
   };
 }
 

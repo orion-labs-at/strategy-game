@@ -1,8 +1,8 @@
 import { ereigniswerte } from '../werte/ereignisse';
 import { figurwerte, type Figur } from '../werte/figuren';
 import { GEGNER as R, SORGEN, type Sorge } from '../werte/gegner';
-import { gegnerfigur, GEGNERRAHMEN, gegnerworte, VORWURFTEXTE, type Vorwurfsart } from '../werte/gegnertexte';
-import { GRUPPENLISTE, PARTEILISTE, type Gruppe, type Oppositionspartei } from '../werte/politik';
+import { ABENDTEXTE, gegnerfigur, GEGNERRAHMEN, gegnerworte, VORWURFTEXTE, type Vorwurfsart } from '../werte/gegnertexte';
+import { gesetzwerte, GRUPPENLISTE, PARTEILISTE, type Gruppe, type Oppositionspartei } from '../werte/politik';
 import { schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, steuerwerte, type Steuer } from '../werte/steuern';
@@ -207,6 +207,32 @@ export function gegnerMonat(p: Partie, s: Staat, alle: Ursachen[], rest: number)
   fasseZusammen(s);
   // Sonst hielte `fuehle` das im nächsten Monat für eine Welle im Land und zöge die Stimmung ein zweites Mal hinunter.
   q.verlauf[q.verlauf.length - 1] = q.zustimmung;
+}
+
+/* ---------- Nach der Wahl ---------- */
+
+/** Du hast gewonnen und bist fair geblieben. Grollt dir ihre Partei noch wegen einer gebrochenen Zusage, ist das jetzt vorbei. */
+export function versoehne(s: Staat, m: number): void {
+  const g = s.gegner, { groll } = s.politik;
+  if (!g || g.wahl !== m || (groll[g.partei] ?? -1) <= m) return;
+  delete groll[g.partei];
+  g.versoehnt = true;
+}
+
+/** Das Gesetz, das die Gegenseite nach ihrem Sieg im Monat `wahl` einführt. null, wenn sie keins hat oder es schon gilt */
+export const mitbringsel = (s: Staat, wahl: number): NonNullable<Gegenlauf['versprechen']> | null => { const g = s.gegner; return g?.wahl === wahl && g.versprechen && !uebernommen(s, g) ? g.versprechen : null; };
+
+/** Du regierst nach der Abwahl weiter und findest ihr Gesetz in Kraft. Gibt zurück, was in der Meldung dazu steht. */
+export function uebernimm(p: Partie, s: Staat, wahl: number): string {
+  const neu = mitbringsel(s, wahl), q = s.politik;
+  if (!neu) return '';
+  const { gesetz, stufe } = neu, { bleibt, schluessel } = ABENDTEXTE, worte = { ...gegnerworte(s.gegner!.partei), gesetz: gesetzwerte(gesetz).stufen[stufe].beschluss };
+  q.wechsel[gesetz] = { von: q.gesetze[gesetz], seit: monat(p) };
+  q.gesetze[gesetz] = stufe;
+  // Du sollst es gleich wieder ändern können, und dein alter Antrag dazu ist überholt.
+  delete q.gesperrt[gesetz];
+  if (q.antrag?.gesetz === gesetz) q.antrag = null;
+  return ` ${fuelle(darfScherzen(p, s) ? `${bleibt} ${schluessel}` : bleibt, worte)}`;
 }
 
 /** Was in diesem Monat über die Gegenseite in der Zeitung steht, höchstens eine Ausgabe. Beim Gerücht weiß noch niemand, wer es wird. */

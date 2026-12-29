@@ -67,7 +67,7 @@ export type { Stadtgesicht, Stadtstil };
 export { STILLISTE };
 export { SCHNAPSORTE, type Schauplatz, type Schnapsgruppe, type Schnapsidee, type Schnapsort } from './werte/schnapsideen';
 export type { Kuriositaet, Umzug } from './kuriosesicht';
-export type { Gegenkandidat, Gegenstation, Gegenversprechen, Kundgebung, Redetermin, Vorwurfsansicht } from './gegnersicht';
+export type { Gegenkandidat, Gegenstation, Gegenversprechen, Kundgebung, Nachspiel, Redetermin, Vorwurfsansicht } from './gegnersicht';
 /** Feste Worte rund um die Gegenkandidatur: Überschriften, Knöpfe, Stempel. Platzhalter füllt `fuelle`. */
 export { GEGNERRAHMEN, type Vorwurfsart } from './werte/gegnertexte';
 export type { Vereinsart } from './werte/scherz';
@@ -393,8 +393,8 @@ export interface Spiel {
   politik(): PolitikAnsicht;
   /** Wo du für die nächste Wahl stehst, mit fertigem Satz („Dir fehlen noch 4 Punkte zum Wahlsieg.“). null, solange sie mehr als ein Jahr weg ist, und im freien Spiel */
   wahlstand(): Wahlstand | null;
-  /** Das Ergebnis der letzten Wahl zum Nachrechnen: Zeilen, die sich genau zum Anteil summieren, Kurve mit Wendepunkten und ein Satz für das nächste Mal. null vor der ersten Wahl */
-  wahlabend(): Wahlabend | null;
+  /** Das Ergebnis der letzten Wahl zum Nachrechnen: Zeilen, die sich genau zum Anteil summieren, Kurve mit Wendepunkten und ein Satz für das nächste Mal. null vor der ersten Wahl. `nuechtern` heißt: Der Schalter „Satire“ ist aus. */
+  wahlabend(nuechtern: boolean): Wahlabend | null;
   /** Wie weit der Wiederaufbau in jeder der zehn Städte ist. Leer in `europa` */
   staedte(): Stadtstand[];
   /** Gestalt der Welt. Ändert sich nie. */
@@ -507,7 +507,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     bestesFeld: typ => besterPlatz(p, SPIELER, typ),
     politik: () => politikAnsicht(p),
     wahlstand: () => wahlstand(p, p.staaten[SPIELER]),
-    wahlabend: () => wahlabend(p),
+    wahlabend: nuechtern => wahlabend(p, nuechtern),
     staedte: () => stadtstaende(p),
     weltkarte,
     welt: () => weltansicht(p),

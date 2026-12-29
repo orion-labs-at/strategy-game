@@ -4,14 +4,14 @@
  */
 import { geltende, satireplatz, umzug, VOR_DER_STADT } from './kuriosesicht';
 import {
-  antragProblem, besuchProblem, besuchswirkung, darfScherzen, datum, gebaeudeVon, gegenlauf, gegnerkosten, haltungen, istSorge, istStation, missstaende, missstand, monat, noetig, redengrund, spalte, stadtlagen, stichwort, streikbezirk,
-  vorratMonate, vorwurfsgrund, zeile, zeugensatz, type Partie, type Staat, type Station, type Vorwurf,
+  antragProblem, besuchProblem, besuchswirkung, darfScherzen, datum, ganzeProzent, gebaeudeVon, gegenlauf, gegnerkosten, haltungen, istSorge, istStation, missstaende, missstand, mitbringsel, monat, noetig, redengrund, spalte, stadtlagen, stichwort, streikbezirk,
+  vorratMonate, vorwurfsgrund, zehntelProzent, zeile, zeugensatz, type Grund, type Partie, type Staat, type Station, type Vorwurf,
 } from './logik';
 import { figurwerte, type Figur } from './werte/figuren';
 import { GEGNER as R } from './werte/gegner';
-import { EIGENES_GESETZ, gegnerfigur, GEGNERRAHMEN as T, gegnerworte, REDE_NUECHTERN, REDEN, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from './werte/gegnertexte';
+import { ABENDTEXTE, EIGENES_GESETZ, gegnerfigur, GEGNERRAHMEN as T, gegnerworte, NACHSPIEL, REDE_NUECHTERN, REDEN, UEBERNAHME, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from './werte/gegnertexte';
 import { GELAENDE, KARTENBREITE } from './werte/karte';
-import { gesetzwerte, PARLAMENT, PARTEIEN, STIMMUNG, VERSPRECHEN, type Gesetz, type Oppositionspartei, type Versprechen } from './werte/politik';
+import { gesetzwerte, PARLAMENT, PARTEIEN, STIMMUNG, VERSPRECHEN, WAHL, type Gesetz, type Oppositionspartei, type Versprechen } from './werte/politik';
 import { schnapswerte, type Schnapsidee } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
 import { steuerwerte, type Steuer } from './werte/steuern';
@@ -64,6 +64,20 @@ export interface Gegenkandidat {
   naechste: Redetermin | null;
   /** Alle Stationen, die schon feststehen, in der Reihenfolge der Reden */
   reise: Gegenstation[];
+  /** Was zu sagen bleibt, wenn du vor der Wahl gestürzt wurdest. Nur wenn gescherzt werden darf */
+  nachSturz: string | null;
+}
+/** Die Gegenseite am Wahlabend */
+export interface Nachspiel {
+  partei: Oppositionspartei; ganz: string;
+  /** Solange noch ausgezählt wird. Verrät nichts. */
+  wartet: string;
+  /** Der Glückwunsch in ihren Worten, null nach ihrem Sieg */
+  sagt: string | null;
+  /** Was danach geschieht */
+  saetze: string[];
+  /** Was schon gilt, wenn du nach der Abwahl weiterspielst, sonst null */
+  weiter: string | null;
 }
 /** Podest auf der Karte. `schild`: Die Rede kommt erst nächsten Monat. `leer`: Du warst da, es hört kaum jemand zu. */
 export interface Kundgebung {
@@ -156,7 +170,37 @@ export function gegner(p: Partie, nuechtern: boolean): Gegenkandidat | null {
       bezirk: r.bezirk, ort: s.bezirke[r.bezirk].name, datum: datum(r.monat), wie: r.leer ? 'leer' : r.beantwortet ? 'beantwortet' : r.monat > m ? 'kommt' : 'voll', offen: istStation(s, r.bezirk, m),
       rede: r.monat > m ? '' : ernst ? REDE_NUECHTERN.ganz : REDEN[partei][(R.reden as readonly number[]).indexOf(g.wahl - r.monat)]?.ganz ?? REDE_NUECHTERN.ganz,
     })),
+    nachSturz: p.ende?.art === 'gestuerzt' && !ernst ? fuelle(ABENDTEXTE.sturz, { ganz }) : null,
   };
+}
+
+/* ---------- Wahlabend ---------- */
+
+/** Zu welchem Gesetz es nach der Abwahl einen eigenen Satz gibt */
+const eigenerSatz = (k: string): k is keyof typeof UEBERNAHME => Object.hasOwn(UEBERNAHME, k);
+
+/** Wie der Wahlabend für die Gegenseite ausging. null, wenn bei dieser Wahl niemand gegen dich antrat */
+export function nachspiel(p: Partie, { monat: wann, anteil, gewonnen, rechnung }: NonNullable<Staat['politik']['letzteWahl']>, nuechtern: boolean): Nachspiel | null {
+  const s = p.staaten[SPIELER], g = s.gegner;
+  if (g?.wahl !== wann) return null;
+  const { partei } = g, worte = gegnerworte(partei), ernst = nuechtern || !darfScherzen(p, s), texte = NACHSPIEL[ernst ? 'nuechtern' : partei], neu = mitbringsel(s, wann), wer = { partei, ganz: worte.ganz, wartet: fuelle(texte.wartet, worte) };
+  if (gewonnen) return { ...wer, sagt: fuelle(texte.gratuliert, { p: ganzeProzent(anteil) }), saetze: [g.versoehnt ? fuelle(ABENDTEXTE.gratulation, worte) : '', texte.zusatz].filter(Boolean), weiter: null };
+  const gesetz = neu ? gesetzwerte(neu.gesetz).stufen[neu.stufe].beschluss : '', eigen = neu ? `${neu.gesetz}/${neu.stufe}` : '';
+  // Verglichen wird, was auf dem Schirm steht. Sonst wäre der Satz manchmal eine Ausrede.
+  const luecke = zehntel(WAHL.noetig - zehntelProzent(anteil)), punkte = zehntel(-rechnung.gruende.reduce((n, [text, zahl]) => n + (istVon(partei, text) ? zahl : 0), 0)), zahl = (n: number): string => n.toFixed(1).replace('.', ',');
+  return {
+    ...wer, sagt: null, weiter: neu && fuelle(ABENDTEXTE.weiter, { gesetz }),
+    saetze: [fuelle(UEBERNAHME[!neu ? 'ohne' : ernst ? 'nuechtern' : eigenerSatz(eigen) ? eigen : 'sonst'], { ...worte, gesetz }), punkte >= luecke ? fuelle(ABENDTEXTE.gefehlt, { luecke: zahl(luecke), punkte: zahl(punkte), kurz: worte.kurz }) : ''].filter(Boolean),
+  };
+}
+
+const istVon = (partei: Oppositionspartei, text: string): boolean => text.startsWith(`${gegnerfigur(partei).kurz}: `);
+/** Fasst am Wahlabend alles, was die Gegenseite gekostet hat, in einer Zeile zusammen. Die Einzelposten ergeben auch gerundet genau diese Zeile. */
+export function fasseGegenseite(p: Partie, wahl: number, gruende: readonly Grund[]): { text: string; zahl: number; posten?: { text: string; zahl: number }[] }[] {
+  const g = p.staaten[SPIELER].gegner, alle = gruende.map(([text, zahl]) => ({ text, zahl })), ihre = g?.wahl === wahl ? alle.filter(x => istVon(g.partei, x.text)) : [];
+  if (!g || !ihre.length) return alle;
+  const { kurz } = gegnerfigur(g.partei), zahl = ihre.reduce((n, x) => n + x.zahl, 0), teile = aufgeteilt(ihre.map(x => -x.zahl), -zahl);
+  return [...alle.filter(x => !ihre.includes(x)), { text: kurz, zahl, posten: ihre.map((x, i) => ({ text: x.text.slice(kurz.length + 2), zahl: -teile[i] })).filter(x => x.zahl) }].sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl));
 }
 
 /** Wo gerade ein Podest steht: diesen Monat, sonst schon für den nächsten. Sucht jedes Mal neu, also nicht in jedem Bild fragen. null, wenn niemand redet oder kein Platz ist */
