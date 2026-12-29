@@ -250,7 +250,7 @@ describe('Verkehr', () => {
 describe('Easter Eggs auf der Karte', () => {
   const karte = neuesSpiel(7).karte(), relief = new Relief(karte), n = karte.breite, k = kamera();
   const ei = (name: Kuriosum, feld: number, mehr: Partial<Kuriosbild> = {}): Kuriosbild => ({ name, feld, haus: 0, klicks: 0, fertig: false, ...mehr });
-  const blick = (mehr: Partial<Kuriosblick> = {}): Kuriosblick => ({ kamera: k, uhr: 2, sekunden: 0.05, ruhig: false, frei: -1, ...mehr });
+  const blick = (mehr: Partial<Kuriosblick> = {}): Kuriosblick => ({ kamera: k, uhr: 2, sekunden: 0.05, ruhig: false, frei: -1, weicht: () => false, ...mehr });
   const mitte = 30 * n + 30, neu = (): Fundstuecke => new Fundstuecke(relief, n, { uNacht: { value: 0 }, uGross: { value: 1 } });
   const netze = (f: Fundstuecke): Mesh[] => { const r: Mesh[] = []; f.gruppe.traverse(o => { if (o instanceof Mesh) r.push(o); }); return r; };
 

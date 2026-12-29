@@ -16,6 +16,7 @@ import { CHRONIK } from '../src/werte/chronik';
 import * as ereignistexte from '../src/werte/ereignisse';
 import * as figurentexte from '../src/werte/figuren';
 import * as fundtexte from '../src/werte/fundstuecke';
+import { KURIOSLISTE, kurioswerte } from '../src/werte/kuriositaeten';
 import * as lagetexte from '../src/werte/lage';
 import * as brieftexte from '../src/werte/leserbriefe';
 import * as politiktexte from '../src/werte/politik';
@@ -63,7 +64,7 @@ describe('Texte', () => {
 
   it('lassen Not, Krieg und Glaubenskämpfe von heute aus dem Spaß', () => {
     const spass: string[] = [], nimm = (x: unknown): void => { if (typeof x === 'string') spass.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(nimm); };
-    [anzeigentexte, radiotexte, fundtexte, titeltexte, vereinstexte, brieftexte.BRIEFE.hauswand, ...brieftexte.BRIEFLISTE.map(b => briefwerte(b)).filter(b => b.verein), ...LAND.map(e => ereigniswerte(e)).filter(e => e.verein)].forEach(nimm);
+    [anzeigentexte, radiotexte, fundtexte, titeltexte, vereinstexte, brieftexte.BRIEFE.hauswand, ...brieftexte.BRIEFLISTE.map(b => briefwerte(b)).filter(b => b.verein), ...LAND.map(e => ereigniswerte(e)).filter(e => e.verein), ...KURIOSLISTE.map(k => kurioswerte(k)).filter(k => k.art === 'satire').map(({ titel, album, texte }) => [titel, album, texte])].forEach(nimm);
     expect(spass.length).toBeGreaterThan(150);
     for (const t of spass) expect(t).not.toMatch(/Impf|Virus|Vermisst|Vertrieben|\bGefallen|Grünspan|Leugner|Marsch auf|Kapitul|Lindner|Brunnen/i);
   });
