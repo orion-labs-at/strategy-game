@@ -1,5 +1,5 @@
 import './buero.css';
-import { GEGNERRAHMEN, type Befehl, type PolitikAnsicht } from '../schnittstelle';
+import { GEGNERRAHMEN, imBezirk, type Befehl, type PolitikAnsicht } from '../schnittstelle';
 import { gleiche, h } from './buero/baustein';
 import type { Buero, Seite, Ziel } from './buero/blatt';
 import { Gesetze } from './buero/gesetze';
@@ -74,6 +74,11 @@ export class Staatsbuero implements Buero {
     return e.ok;
   }
 
+  /** Kuchen gibt es nur, wenn gescherzt werden darf. */
+  besuche(bezirk: number, ort: string): void {
+    this.tue({ art: 'besuch', bezirk }, `Du warst ${imBezirk(ort)}${this.politik.besuch.kuchen && this.leitstand.einstellungen.satire ? '. Man hat dir Kuchen gegeben.' : ' und hast zugehört.'}`);
+  }
+
   aktualisiere(sofort = false): void {
     const { lage, spiel } = this.leitstand, partie = `${lage.startwert}/${lage.umfang}`;
     if (partie !== this.partie) { this.partie = partie; this.blatt = 'schreibtisch'; for (const s of Object.values(this.seiten)) s.vergiss?.(); }
@@ -87,10 +92,13 @@ export class Staatsbuero implements Buero {
     if (stand === this.stand) return;
     this.stand = stand;
     this.politik = spiel.politik();
+    const hier = document.activeElement;
     gleiche(this.kasten, h('section', { class: 'buero', 'aria-label': 'Büro', tabindex: -1, 'data-blatt': this.blatt },
       this.reiter(laut),
       h('div', { class: 'bu-blatt', role: 'tabpanel', 'aria-label': REITER.find(([b]) => b === this.blatt)![1], 'data-merk': this.blatt }, this.seiten[this.blatt].zeige()),
       h('p', { class: `bu-hinweis${this.hinweis?.schlecht ? ' schlecht' : ''}`, role: this.hinweis?.schlecht ? 'alert' : 'status', 'data-merk': 'hinweis', hidden: !this.hinweis }, this.hinweis?.text)));
+    // Ist der gedrückte Knopf jetzt weg oder gesperrt, bleibt die Tastatur in der Nähe: auf dem Reiter des neuen Blatts oder dem Kasten um den Knopf.
+    if (hier && hier !== document.body && (!hier.isConnected || hier.matches(':disabled'))) (hier.isConnected ? hier.closest<HTMLElement>('[tabindex="-1"]') : this.kasten.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]'))?.focus({ preventScroll: true });
     this.rolle();
   }
 

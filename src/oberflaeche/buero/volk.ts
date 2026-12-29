@@ -100,8 +100,8 @@ export class Volk implements Seite {
 
   private besuch(b: BezirkAnsicht): HTMLElement {
     const { besuch } = this.b.politik;
-    return h('div', { class: 'bu-besuch', 'data-merk': 'besuch' },
-      h('button', { class: 'bu-taste haupt', 'data-merk': 'fahrt', disabled: !!b.besuch, onclick: () => this.b.tue({ art: 'besuch', bezirk: b.nr }, `Du warst ${imBezirk(b.name)}. Man hat dir Kuchen gegeben.`) }, 'Hinfahren und zuhören'),
+    return h('div', { class: 'bu-besuch', tabindex: -1, 'data-merk': 'besuch' },
+      h('button', { class: 'bu-taste haupt', 'data-merk': 'fahrt', disabled: !!b.besuch, onclick: () => this.b.besuche(b.nr, b.name) }, 'Hinfahren und zuhören'),
       h('p', {}, b.besuch ?? `Kostet ${besuch.kosten} Geld, hebt hier die Stimmung um ${besuch.wirkung}.`));
   }
 

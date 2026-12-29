@@ -76,6 +76,15 @@ const kosten = (s: Staat, alle: Ursachen[], thema: Thema, gruppen: readonly Grup
 /** Was Vorwürfe und Reden zusammen heute kosten, in Punkten des ganzen Landes. Mit `text` nur, was unter diesem Namen läuft */
 export const gegnerkosten = (s: Staat, text?: string): number => -imLand(s, (i, g) => s.bezirke[i].nachhall.reduce((n, x) => x.gegner && (text === undefined || x.text === text) ? n + (x.wert[g] ?? 0) : n, 0));
 
+interface Posten { text: string; zahl: number; hilft?: string }
+/** Läuft dieser Grund unter dem Namen dieser Figur? */
+export const istVon = (partei: Oppositionspartei, text: string): boolean => text.startsWith(`${gegnerfigur(partei).kurz}: `);
+/** Am Wahlabend zählt die Gegenseite als ein Posten, im Text wie in der Tabelle, samt dem, was darin steckt. Das Größte zuerst */
+export function buendle(partei: Oppositionspartei | undefined, gruende: readonly Posten[]): (Posten & { ihre?: Posten[] })[] {
+  const ihre = partei ? gruende.filter(x => istVon(partei, x.text)) : [];
+  return ihre.length ? [...gruende.filter(x => !ihre.includes(x)), { text: gegnerfigur(partei!).kurz, zahl: ihre.reduce((n, x) => n + x.zahl, 0), hilft: THEMEN.gegenseite.hilft, ihre }].sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl)) : [...gruende];
+}
+
 /** Was es heute vorzuwerfen gibt, das Wichtigste zuerst: nur Taten seit der letzten Wahl, und nur, was noch offen ist. */
 function sammleVorwuerfe(p: Partie, s: Staat, partei: Oppositionspartei, alle: Ursachen[]): Vorwurf[] {
   const m = monat(p), ab = s.politik.letzteWahl?.monat ?? 0, { gruppe, zeugen } = gegnerfigur(partei), liste: Vorwurf[] = [];

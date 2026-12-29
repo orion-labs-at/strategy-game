@@ -45,7 +45,7 @@ describe('Reiter Wahlkampf', () => {
   function blatt(spiel: Spiel, g: Gegenkandidat): { seite: Knoten; wege: unknown[][]; neu(): Knoten } {
     const wege: unknown[][] = [], merke = (was: string) => (...a: unknown[]): boolean => { wege.push([was, ...a]); return true; };
     const leitstand = { gegner: g, karte: spiel.karte(), lage: spiel.lage(), zeigeBezirk: merke('bezirk'), zeigeRat: merke('rat') };
-    const w = new Wahlkampf({ leitstand, politik: spiel.politik(), tue: merke('tue'), schlageAuf: merke('blatt'), neu: merke('neu') } as unknown as Buero);
+    const w = new Wahlkampf({ leitstand, politik: spiel.politik(), tue: merke('tue'), besuche: merke('besuche'), schlageAuf: merke('blatt'), neu: merke('neu') } as unknown as Buero);
     const zeige = (): Knoten => w.zeige() as unknown as Knoten;
     return { seite: zeige(), wege, neu: zeige };
   }
@@ -84,6 +84,18 @@ describe('Reiter Wahlkampf', () => {
     expect(z.merkmale.class).toBe('bu-vorwurf weg');
     expect(z.text).toMatch(/Erledigt$/);
     expect(z.alle(k => k.name === 'button')).toEqual([]);
+  });
+
+  it('hat Schürkamp gerade geredet, führt der Knopf dorthin, und die nächste Rede steht darunter', () => {
+    const spiel = neuesSpiel(1227);
+    for (let i = 0; i < 96 * 19; i++) spiel.vergehe(0.25);
+    const g = spiel.gegner(false)!, termin = { bezirk: 0, ort: 'Rheinland', datum: 'März 1952', in: 0, danach: 'Danach: Bayern, April 1952', heute: 9, spaeter: 5, problem: null };
+    const { seite, wege } = blatt(spiel, { ...g, naechste: termin }), [karte] = seite.merk('naechste'), [knopf] = karte.merk('fahrt');
+    expect(karte.text).toMatch(/^Rede von Schürkamp im Rheinland, März 1952 +Fahr noch diesen Monat hin, .+ Danach: Bayern, April 1952$/);
+    expect(knopf.text).toBe('Hinfahren: Rheinland (25 Geld)');
+    knopf.onclick!();
+    expect(wege).toEqual([['besuche', 0, 'Rheinland']]);
+    expect(blatt(spiel, { ...g, naechste: { ...termin, in: 1, danach: null } }).seite.merk('naechste')[0].text).toMatch(/^Nächste Rede: Rheinland, März 1952 +Bist du im Monat davor oder danach dort/);
   });
 
   it('sagt vorher und nachher, was es bringt, das Versprechen selbst zu beschließen', () => {

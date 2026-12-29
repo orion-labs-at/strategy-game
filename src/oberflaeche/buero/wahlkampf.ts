@@ -1,4 +1,4 @@
-import { fuelle, GEGNERRAHMEN as T, imBezirk, PARTEIEN, zitat, type Gegenkandidat, type Gegenversprechen, type Vorwurfsansicht } from '../../schnittstelle';
+import { fuelle, GEGNERRAHMEN as T, gegnerworte, imBezirk, PARTEIEN, zitat, type Gegenkandidat, type Gegenversprechen, type Vorwurfsansicht } from '../../schnittstelle';
 import { gegnerbild } from '../portraet';
 import { h, zehntel } from './baustein';
 import type { Buero, Seite } from './blatt';
@@ -6,7 +6,7 @@ import { reisekarte } from './wandkarte';
 import { reisszwecke } from './zeichnung';
 
 const minus = (n: number): string => `−${zehntel(n)}`;
-const satz = (text: string, { kurz, er }: Gegenkandidat): string => fuelle(text, { kurz, er });
+const satz = (text: string, { partei }: Gegenkandidat): string => fuelle(text, gegnerworte(partei));
 
 /** Links das Plakat, in der Mitte, was die Figur dir vorwirft und verspricht, rechts, wo sie spricht. */
 export class Wahlkampf implements Seite {
@@ -76,11 +76,12 @@ export class Wahlkampf implements Seite {
     const n = g.naechste, { kosten } = this.b.politik.besuch;
     return h('section', { class: 'bu-bogen bu-reise', 'aria-label': satz(T.ueberReise, g) },
       h('h2', {}, satz(T.ueberReise, g)),
-      n && h('div', { class: 'bu-naechste', 'data-merk': 'naechste' },
+      n && h('div', { class: 'bu-naechste', tabindex: -1, 'data-merk': 'naechste' },
         h('strong', {}, n.in > 0 ? fuelle(T.naechste, { ort: n.ort, datum: n.datum }) : `${fuelle(T.terminRede, { kurz: g.kurz, im: imBezirk(n.ort) })}, ${n.datum}`),
-        h('p', {}, T.regel),
-        h('button', { class: 'bu-taste haupt', 'data-merk': 'fahrt', disabled: !!n.problem, onclick: () => this.b.tue({ art: 'besuch', bezirk: n.bezirk }, `Du warst ${imBezirk(n.ort)}. Man hat dir Kuchen gegeben.`) }, fuelle(T.hinfahren, { kosten })),
-        h('p', { class: n.problem ? 'achtung' : 'ja' }, n.problem ?? fuelle(T.hinfahrenFolge, { heute: n.heute, spaeter: n.spaeter }))),
+        h('p', {}, n.in > 0 ? T.regel : T.regelJetzt),
+        h('button', { class: 'bu-taste haupt', 'data-merk': 'fahrt', disabled: !!n.problem, onclick: () => this.b.besuche(n.bezirk, n.ort) }, fuelle(T.hinfahren, { ort: n.ort, kosten })),
+        h('p', { class: n.problem ? 'achtung' : 'ja' }, n.problem ?? fuelle(T.hinfahrenFolge, { heute: n.heute, spaeter: n.spaeter })),
+        n.danach && h('p', { class: 'bu-leise', 'data-merk': 'danach' }, n.danach)),
       h('div', { class: 'bu-route', 'data-merk': 'route' }, reisekarte(this.b.leitstand, g.reise, PARTEIEN[g.partei].kurz),
         h('ol', {}, ...g.reise.map(r => h('li', { class: r.wie, 'data-merk': `${r.bezirk}/${r.datum}`, title: r.rede ? zitat(r.rede) : r.datum }, h('b', {}, r.ort), h('span', {}, T[r.wie]))))),
       g.punkte > 0 && this.rechnung(g));

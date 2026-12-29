@@ -6,7 +6,7 @@
  * Änderungen an dieser Datei brauchen die Zustimmung von Claude und Grok.
  */
 import {
-  abrissProblem, alsText, arbeitskraefte, ausText, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
+  abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
   ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
@@ -68,8 +68,8 @@ export { STILLISTE };
 export { SCHNAPSORTE, type Schauplatz, type Schnapsgruppe, type Schnapsidee, type Schnapsort } from './werte/schnapsideen';
 export type { Kuriositaet, Umzug } from './kuriosesicht';
 export type { Gegenkandidat, Gegenstation, Gegenversprechen, Kundgebung, Nachspiel, Redetermin, Vorwurfsansicht } from './gegnersicht';
-/** Feste Worte rund um die Gegenkandidatur: Überschriften, Knöpfe, Stempel. Platzhalter füllt `fuelle`. */
-export { GEGNERRAHMEN, type Vorwurfsart } from './werte/gegnertexte';
+/** Feste Worte rund um die Gegenkandidatur: Überschriften, Knöpfe, Stempel. Platzhalter füllt `fuelle`, oft mit `gegnerworte`. */
+export { GEGNERRAHMEN, gegnerworte, type Vorwurfsart } from './werte/gegnertexte';
 export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';
@@ -316,7 +316,7 @@ export interface PolitikAnsicht {
   umfrage: { in: number; anteil: number; noetig: number; bezirke: readonly number[]; schwach: number; /** Nur bei knappem Stand: wie viele von 100 Anhängern und Gegnern hingehen, und die Verschiebung in Punkten */ beteiligung: Readonly<{ anhaenger: number; gegner: number; punkte: number }> | null; /** Je Gruppe die zwei stärksten Gründe: „Bauern −6: Getreidepreis“ */ gruende: Readonly<Record<Gruppe, readonly Grund[]>> } | null;
   letzteWahl: { datum: string; anteil: number; gewonnen: boolean; bezirke: readonly number[] } | null;
   /** Ein Besuch hebt die Stimmung in einem Bezirk um `wirkung`. `sperre` = Monate bis zur nächsten Reise */
-  besuch: { kosten: number; wirkung: number; sperre: number };
+  besuch: { kosten: number; wirkung: number; sperre: number; /** Darf gerade gescherzt werden? Dann gibt es dort Kuchen. */ kuchen: boolean };
   parteien: {
     nr: Partei; name: string; kurz: string; farbe: string; sitze: number;
     /** Gesetz, für das sich die Partei kaufen lässt */
@@ -714,7 +714,7 @@ function politikAnsicht(p: Partie): PolitikAnsicht {
     gruppen: GRUPPENLISTE.map(nr => ({ nr, name: GRUPPEN[nr].name, anteil: landesanteil(s, nr), will: GRUPPEN[nr].will, wert: q.stimmung[nr], gruende: q.gruende[nr] })),
     bezirke: bezirkAnsichten(p, s), haushalt: haushaltsansicht(p, s), umfrage: umfrage(p, SPIELER),
     letzteWahl: q.letzteWahl && { datum: datum(q.letzteWahl.monat), anteil: q.letzteWahl.anteil, gewonnen: q.letzteWahl.gewonnen, bezirke: q.letzteWahl.bezirke },
-    besuch: { kosten: BESUCH.kosten, wirkung: besuchswirkung(s), sperre: Math.max(0, q.besuchAb - m) },
+    besuch: { kosten: BESUCH.kosten, wirkung: besuchswirkung(s), sperre: Math.max(0, q.besuchAb - m), kuchen: darfScherzen(p, s) },
     parteien: PARTEILISTE.map(nr => {
       const { name, kurz, farbe } = PARTEIEN[nr], w = nr === 'volksbund' ? null : wunsch(s, nr), z = q.zusagen.find(x => x.partei === nr);
       return { nr, name, kurz, farbe, sitze: q.sitze[nr], wunsch: w && gesetzText(w.gesetz, w.stufe), schuld: z ? { text: gesetzText(z.gesetz, z.stufe), in: Math.max(0, z.bis - m) } : null, grollt: (q.groll[nr] ?? -1) > m };

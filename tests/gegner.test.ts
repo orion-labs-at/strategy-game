@@ -21,7 +21,7 @@ import { FIGURENLISTE, figurwerte, type Figur } from '../src/werte/figuren';
 import { GEGNER, SORGEN } from '../src/werte/gegner';
 import { GELAENDE } from '../src/werte/karte';
 import { LAGE } from '../src/werte/lage';
-import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, GEGNERPRESSE, GEGNERRAHMEN, GEGNERTITEL, NACHSPIEL, REDE_NUECHTERN, REDEN, UEBERNAHME, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from '../src/werte/gegnertexte';
+import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, GEGNERPRESSE, GEGNERRAHMEN, GEGNERTITEL, NACHSPIEL, REDEN, REDEN_NUECHTERN, SPRUCH_NUECHTERN, UEBERNAHME, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from '../src/werte/gegnertexte';
 import { GRUPPENLISTE, WAHL, type Oppositionspartei } from '../src/werte/politik';
 import { ANLAESSE, type Anlass } from '../src/werte/presse';
 import { LANDRAT } from '../src/werte/rat';
@@ -593,8 +593,8 @@ describe('Reisen und Reden', () => {
 
   it('ihre Karte beim Antritt sagt, wer es ist und bis wann es nichts kostet', () => {
     const karte = (vorwuerfe: Vorwurf[], partei: Oppositionspartei) => { const p = streit(vorwuerfe, partei); zumMonat(p, 18); return gegner(p, true)!.karte; };
-    expect(karte([{ ...WORT }], 'wirtschaft')).toEqual({ titel: 'Dr. Leonore Stüven will dein Büro', text: `Sie redet über das, was im Land fehlt. Behebst du es bis ${datum(25)}, hat sie nichts mehr zu sagen, und es kostet dich nichts.` });
-    expect(karte([{ art: 'kurios', war: 18, damals: 0 }], 'hofbund')).toEqual({ titel: 'Vitus Weidacher will dein Büro', text: 'Er sucht noch, was er dir vorwerfen könnte. Mach weiter so.' });
+    expect(karte([{ ...WORT }], 'wirtschaft')).toEqual({ titel: 'Dr. Leonore Stüven will dein Büro', text: `Sie redet über das, was im Land fehlt. Behebst du es bis ${datum(25)}, kosten dich die Vorwürfe nichts. Reden hält sie trotzdem. Fahr hin, dann ziehen sie nicht.` });
+    expect(karte([{ art: 'kurios', war: 18, damals: 0 }], 'hofbund')).toEqual({ titel: 'Vitus Weidacher will dein Büro', text: 'Er hat nichts gefunden, was bei seinen Leuten zieht. Reden hält er trotzdem. Fahr hin, dann ziehen sie nicht.' });
   });
 });
 
@@ -615,6 +615,7 @@ describe('Zeitung, Meldungen und Ruhe', () => {
     'Die Regierung ist beliebt. Trotzdem', 'bevor es verboten wird', 'hält ihn für entschieden', 'die sie nicht braucht', 'hat leider keinen Stuhl frei', 'Es stand nur klein in der Zeitung', 'Ursache war eine Person', 'hat vorsorglich nicht zugehört',
     'auch nicht auf dem Marktplatz', 'Zwischenruf kam aus dem Ministerium', 'Das Ministerium fragt', 'Die Regierung prüft, ob sie auch eins braucht', 'Der Bezirk hat bereits eine Meinung', 'und zwar von der Regierung', 'Wer hat den Kuchen bezahlt?',
     'Sie hatte ihn nur später', 'Geerntet wird im Regierungsviertel', 'Gestern Unfug, heute Gesetz',
+    'aber nicht zugehört', 'auch die ungestellten', 'Die Regierung dankt für die Ruhe', 'Seitdem hört dort niemand mehr zu',
   ];
 
   it('höchstens eine Ausgabe im Monat und sechs im Ganzen, obenauf, nur nicht über der Umfrage', () => {
@@ -653,6 +654,16 @@ describe('Zeitung, Meldungen und Ruhe', () => {
     }
   });
 
+  it('in einem Wahlkampf steht keine Schlagzeile zweimal, ob du hinfährst oder nicht, witzig wie nüchtern', () => {
+    for (const leer of [false, true]) for (const not of [0, 0.5]) {
+      const p = land(), alle = druck(p, 18, 29, (s, m) => { s.hunger = not; const r = s.gegner?.reise.find(x => x.monat === m); if (r && leer) r.leer = true; }).flat().filter(a => a.art === (leer ? 'gegnerLeer' : 'gegnerRede'));
+      expect(alle).toHaveLength(GEGNER.reden.length);
+      const ohneOrt = (t: string, a: Ausgabe): string => t.replace(new RegExp(imBezirk(p.staaten[0].bezirke[a.bezirk].name), 'i'), '');
+      if (!leer || !not) expect(new Set(alle.map(a => ohneOrt(a.anlass, a))).size).toBe(alle.length);
+      if (!not) expect(new Set(alle.flatMap(a => a.texte.map(x => ohneOrt(x.text, a)))).size).toBe(alle.length * alle[0].texte.length);
+    }
+  });
+
   it('alle drei Figuren haben gleich viele Sätze, zu jedem gibt es eine nüchterne Fassung, und keiner ist zu lang', () => {
     const zahl = (x: object): number[] => Object.values(x).map(t => (t as readonly string[]).length);
     for (const [art, x] of Object.entries(VORWURFTEXTE)) {
@@ -664,7 +675,7 @@ describe('Zeitung, Meldungen und Ruhe', () => {
       expect(zahl(GEGNERPRESSE.gegnerAntritt[partei])).toEqual(zahl(GEGNERPRESSE.gegnerAntritt.arbeiterpartei));
     }
     for (const art of Object.keys(GEGNERPRESSE)) expect(ANLAESSE[art as Anlass], art).toBeDefined();
-    for (const t of [GEGNERFIGUREN, VORWURFTEXTE, REDEN, REDE_NUECHTERN, VERSPRECHENTEXTE, UEBERNOMMENTEXTE, GEGNERPRESSE, GEGNERTITEL, GEGNERRAHMEN].flatMap(texte)) {
+    for (const t of [GEGNERFIGUREN, VORWURFTEXTE, REDEN, REDEN_NUECHTERN, { SPRUCH_NUECHTERN }, VERSPRECHENTEXTE, UEBERNOMMENTEXTE, GEGNERPRESSE, GEGNERTITEL, GEGNERRAHMEN].flatMap(texte)) {
       expect(t).not.toMatch(/[–—]|undefined|NaN| {2}/);
       expect(t).not.toMatch(/(?<=[a-zäöüß,] )(Sie|Ihnen|Ihr(e[nmrs]?)?)\b/);
     }
@@ -820,6 +831,33 @@ describe('Was die Oberfläche zu sehen bekommt', () => {
     expect(gegner(p, false)!.laune).toBe('geknickt');
   });
 
+  it('geknickt ist nur, wem du etwas weggenommen hast, und in der Not lacht niemand vom Plakat', () => {
+    const p = streit([{ art: 'kurios', war: 18, damals: 1 }]), [s] = p.staaten;
+    expect(gegner(p, false)).toMatchObject({ laune: 'zuversichtlich', vorwuerfe: [{ loesung: 'Das kostet dich nichts.' }] });
+    expect(gegner(p, true)!.steckbrief).toBe('Kommt aus dem Ruhrgebiet und spricht für die Arbeiter.');
+    s.hunger = 0.5;
+    expect(gegner(p, false)).toMatchObject({ laune: 'geknickt', spruch: SPRUCH_NUECHTERN, steckbrief: 'Kommt aus dem Ruhrgebiet und spricht für die Arbeiter. Die Lage ist ernst. Darum fasst er sich gerade kurz.' });
+  });
+
+  it('unter dem Stempel steht, warum eine Schnapsidee vergessen ist', () => {
+    const idee = { art: 'schnaps', was: 'gartenzwerge', damals: 34 } as unknown as Vorwurf, satz = (war: number, weg: number): string => gegner(streit([{ ...idee, war, weg }]), false)!.vorwuerfe[0].loesung;
+    expect(satz(8, 20)).toBe('Das ist ein Jahr her. Darüber redet niemand mehr.');
+    expect(satz(12, 20)).toBe('Die Kasse ist wieder voll genug. Danach fragt niemand mehr.');
+  });
+
+  it('eine Rede von diesem Monat geht vor, denn nächsten Monat ist sie nicht mehr zu beantworten', () => {
+    const p = streit([]), [s] = p.staaten;
+    s.geld = 100;
+    s.gegner!.reise = [{ bezirk: 1, monat: 26 }];
+    zumMonat(p, 25);
+    nurGegner(p, 26);
+    expect(s.gegner!.reise).toHaveLength(2);
+    const ort = s.bezirke[s.gegner!.reise[1].bezirk].name;
+    expect(gegner(p, false)!.naechste).toMatchObject({ bezirk: 1, in: 0, danach: `Danach: ${ort}, ${datum(27)}`, problem: null });
+    expect(fuehreAus(p, 0, { art: 'besuch', bezirk: 1 }).ok).toBe(true);
+    expect(gegner(p, false)!.naechste).toMatchObject({ ort, in: 1, danach: null });
+  });
+
   it('die Reise sagt, wo ein Besuch jetzt hilft und was davon am Wahltag bleibt', () => {
     const p = streit([]), [s] = p.staaten;
     s.geld = 100;
@@ -833,7 +871,7 @@ describe('Was die Oberfläche zu sehen bekommt', () => {
     expect(gegner(q, false)).toMatchObject({ naechste: { problem: 'Du warst schon da. Dort bleibt der Platz leer.' }, reise: [{ wie: 'leer', offen: false }] });
     nurGegner(p, 25);
     expect(gegner(p, false)!.reise).toMatchObject([{ wie: 'voll', offen: true, rede: REDEN.arbeiterpartei[0].ganz }, { wie: 'kommt', offen: true }]);
-    expect(gegner(p, true)!.reise[0].rede).toBe(REDE_NUECHTERN.ganz);
+    expect(gegner(p, true)!.reise[0].rede).toBe(REDEN_NUECHTERN[0].ganz);
     expect(fuehreAus(p, 0, { art: 'besuch', bezirk: 1 }).ok).toBe(true);
     expect(gegner(p, false)!.reise[0]).toMatchObject({ wie: 'beantwortet', offen: false });
     // Einen Monat vor der Wahl bleibt nur noch, der letzten Rede hinterherzufahren.
@@ -855,6 +893,12 @@ describe('Was die Oberfläche zu sehen bekommt', () => {
       expect(gegner(p, false)!.versprechen!.problem).toMatch(/reicht das nicht mehr/);
       zumMonat(p, 26);
       expect(fuehreAus(p, 0, { art: 'antrag', gesetz: v!.gesetz, stufe: v!.stufe }).ok).toBe(true);
+      // Dein eigener Antrag ist kein Hindernis, ein anderer schon.
+      expect(gegner(p, false)!.versprechen).toMatchObject({ problem: null, folge: expect.stringMatching(new RegExp(`^Dein Antrag läuft, abgestimmt wird im ${datum(29)}\\. Kommt er durch, verliert .+ (sein|ihr) Versprechen\\.$`)) });
+      s.politik.antrag!.am = WAHL.erste;
+      expect(gegner(p, false)!.versprechen!.problem).toMatch(/reicht das nicht mehr/);
+      zumMonat(p, 24);
+      s.politik.antrag = { gesetz: 'rente', stufe: 1, am: 27, rede: false, zusagen: [] };
       expect(gegner(p, false)!.versprechen!.problem).toMatch(/berät schon/);
       s.politik.gesetze[v!.gesetz] = v!.stufe as never;
       expect(gegner(p, false)!.versprechen).toMatchObject({ uebernommen: true, problem: null, text: UEBERNOMMENTEXTE[partei] });
@@ -961,12 +1005,32 @@ describe('Wahlabend', () => {
     expect(satz(48.5)).toBe(`Gefehlt haben ${zahl(50 - Math.round(w.anteil * 10) / 10)} Punkte. Dr. Stüven hat dir ${zahl(-eine.zahl)} genommen.`);
   });
 
+  it('der Text nennt dieselben Posten wie die Tabelle, und gegen die teuerste Gegenseite hilft das Hinfahren', () => {
+    const mehr = (_: Partie, s: Staat): void => { for (const b of s.bezirke) b.nachhall.push({ text: 'Dr. Stüven: Zensur', wert: { arbeiter: -3, bauern: -3, unternehmer: -3 }, gegner: 'vorwurf', thema: 'gegenseite' }); fasseZusammen(s); };
+    const { p, s } = wahltag(40, 'wirtschaft', mehr), w = wahlabend(p)!, schlimm = w.zeilen.filter(z => z.art === 'grund' && z.zahl < 0);
+    expect(schlimm[0].text).toBe('Dr. Stüven');
+    expect(p.ende!.gruende.map(([t]) => t)).toEqual(schlimm.slice(0, 3).map(z => z.text));
+    expect(p.ende!.text).toMatch(/Am meisten geschadet (hat|haben) dir „Dr\. Stüven“/);
+    expect(p.ende!.text).not.toMatch(/Stüven: /);
+    expect(w.lehre).toBe('Am teuersten war „Dr. Stüven“. Fahr hin, wo geredet wird, oder behebe, was dir vorgeworfen wird.');
+    // Die Rechnung im Spielstand behält jeden Posten einzeln. Keiner davon wäre allein der teuerste.
+    const [[erster], ...rest] = s.politik.letzteWahl!.rechnung.gruende.filter(([, n]) => n < 0);
+    expect(erster).not.toMatch(/Stüven/);
+    expect(rest.map(([t]) => t)).toEqual(expect.arrayContaining(['Dr. Stüven: Lohnsteuer', 'Dr. Stüven: Reden', 'Dr. Stüven: Zensur']));
+  });
+
+  it('wer der Gegenseite alles genommen hat, liest das am Wahlabend auch', () => {
+    const ohne = (_: Partie, s: Staat): void => { s.gegner!.vorwuerfe = [{ art: 'kurios', war: 18, damals: 1 }]; for (const b of s.bezirke) b.nachhall = []; fasseZusammen(s); };
+    for (const stand of [62, 40]) expect(wahlabend(wahltag(stand, 'hofbund', ohne).p)!.gegner!.saetze).toContain('Weidacher hat dich am Wahltag keinen Punkt gekostet.');
+    expect(JSON.stringify(wahlabend(wahltag(62).p)!.gegner)).not.toContain('keinen Punkt gekostet');
+  });
+
   it('in der Not und ohne Satire bleibt alles nüchtern, die Zahlen bleiben gleich', () => {
     const witze = [...PARTEIEN.flatMap(x => Object.values(NACHSPIEL[x])), ...Object.entries(UEBERNAHME).filter(([k]) => k !== 'nuechtern' && k !== 'ohne').map(([, x]) => x)].map(x => x.split(/[.{}]/).filter(y => y.length > 8).at(-1)!);
     for (const partei of PARTEIEN) for (const stand of [40, 62]) {
       const { p, s } = wahltag(stand, partei, mitGesetz), lustig = wahlabend(p)!, brav = wahlabend(p, true)!;
       s.hunger = 0.5;
-      expect(wahlabend(p)).toEqual(brav);
+      expect(wahlabend(p)).toEqual({ ...brav, gegner: { ...brav.gegner, ruhig: true } });
       expect(brav.zeilen).toEqual(lustig.zeilen);
       expect(brav.gegner).not.toEqual(lustig.gegner);
       expect(brav.gegner!.wartet).toBe(`${gegnerfigur(partei).ganz} wartet nebenan auf das Ergebnis.`);

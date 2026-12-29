@@ -174,7 +174,7 @@ it('Die Schnittstelle zeigt Bezirke fertig zum Lesen', () => {
   expect(bezirke[1].gruppen.reduce((n, g) => n + g.anteil, 0)).toBeCloseTo(1);
   expect(gruppen.reduce((n, g) => n + g.anteil, 0)).toBeCloseTo(1);
   expect(u).toMatchObject({ in: 4, noetig: 50 });
-  expect(besuch).toEqual({ kosten: BESUCH.kosten, wirkung: BESUCH.wirkung, sperre: 0 });
+  expect(besuch).toEqual({ kosten: BESUCH.kosten, wirkung: BESUCH.wirkung, sperre: 0, kuchen: true });
   expect(letzteWahl).toBeNull();
   expect(spiel.lage().staat.unruhe).toBe('streikDroht');
   expect(spiel.befehl({ art: 'besuch', bezirk: 1 })).toEqual({ ok: true });

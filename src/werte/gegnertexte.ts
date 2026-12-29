@@ -21,19 +21,19 @@ export const GEGNERFIGUREN = {
   arbeiterpartei: {
     ganz: 'Jupp Schürkamp', kurz: 'Schürkamp', von: 'vom Bund der Arbeit', er: 'er', ihn: 'ihn', ihm: 'ihm', sein: 'sein', seine: 'seine',
     heim: 'Ruhrgebiet', gruppe: 'arbeiter', andere: 'unternehmer', ueblich: 53, zeugen: ['gewerkschafter', 'buergermeisterin', 'reporterin'],
-    steckbrief: 'Elf Jahre unter Tage, zwanzig Jahre im Ausschuss. Stellt für alles einen Antrag, auch beim Bäcker.',
+    steckbrief: 'Kommt aus dem Ruhrgebiet und spricht für die Arbeiter. Stellt für alles einen Antrag, auch beim Bäcker.',
     antritt: 'Ich bin der Jupp. Elf Jahre unter Tage, zwanzig Jahre im Ausschuss. Im Ausschuss war es dunkler.',
   },
   wirtschaft: {
     ganz: 'Dr. Leonore Stüven', kurz: 'Dr. Stüven', von: 'von der Freien Wirtschaft', er: 'sie', ihn: 'sie', ihm: 'ihr', sein: 'ihr', seine: 'ihre',
     heim: 'Norddeutschland', gruppe: 'unternehmer', andere: 'bauern', ueblich: 54, zeugen: ['unternehmer', 'direktor', 'reporterin'],
-    steckbrief: 'Vier Fabriken in Hamburg. Schlagfertig, pünktlich, unbeeindruckt. Ihr Fahrer Herr Pahl hält die Tür.',
+    steckbrief: 'Kommt aus Hamburg und spricht für die Unternehmer. Schlagfertig, pünktlich, unbeeindruckt. Ihr Fahrer Herr Pahl hält die Tür.',
     antritt: 'Mein Name ist Stüven, der Doktor steht davor. Vier Fabriken habe ich geführt. Ein Land ist die fünfte, nur ohne Pförtner.',
   },
   hofbund: {
     ganz: 'Vitus Weidacher', kurz: 'Weidacher', von: 'vom Hofbund', er: 'er', ihn: 'ihn', ihm: 'ihm', sein: 'sein', seine: 'seine',
     heim: 'Bayern', gruppe: 'bauern', andere: 'unternehmer', ueblich: 48, zeugen: ['baeuerin', 'reporterin'],
-    steckbrief: '90 Hektar bei München, drei Ehrenämter, ein Dienstwagen. Redet nicht viel. Das dauert eine Stunde.',
+    steckbrief: 'Kommt aus Bayern und spricht für die Bauern. Seine Kühe kennen die Rede schon auswendig.',
     antritt: 'Ich bin der Vitus. Ich rede nicht viel. Das wird jetzt eine Stunde dauern.',
   },
 } as const satisfies Record<Oppositionspartei, Gegnerfigur>;
@@ -97,7 +97,7 @@ export const VORWURFTEXTE = {
     arbeiterpartei: 'Ich muss heute gar nichts sagen. Das übernimmt {zeuge}.',
     wirtschaft: 'Ich habe jemanden mitgebracht, der die Regierung persönlich kennt: {zeuge}.',
     hofbund: 'Heute redet {zeuge}. Ich halte so lange den Hut.',
-    nuechtern: 'Neben mir steht {zeuge}. Die Regierung hat dort nicht zugehört.',
+    nuechtern: 'Neben mir steht {zeuge}. Die Regierung hat nicht zugehört.',
   },
   wohnungsnot: {
     stichwort: 'Wohnungsnot', loesung: 'Bau Wohnhäuser, bis nur noch {ziel} {ziel|Mensch sucht|Menschen suchen}.',
@@ -135,7 +135,7 @@ export const VORWURFTEXTE = {
     nuechtern: '{n} Betriebe stehen still, weil Rohstoffe fehlen.',
   },
   kurios: {
-    stichwort: 'eine Kleinigkeit', loesung: 'Mehr hat {er} nicht gefunden. Das kostet dich nichts.',
+    stichwort: 'eine Kleinigkeit', loesung: 'Das kostet dich nichts.',
     arbeiterpartei: 'In der Kantine gab es dreimal Linsen. Ich habe einen Antrag gestellt. Es gab Linsen.',
     wirtschaft: 'Das Regierungsviertel benutzt Büroklammern in zwei Größen. Ich frage nur, wer das genehmigt hat.',
     hofbund: 'Der Teppich im Ministerium ist zu weich. Da hört man ja nicht, wenn das Volk kommt.',
@@ -165,7 +165,14 @@ export const REDEN = {
     { kurz: 'Wählt mich oder nicht, aber wählt mich', ganz: 'Wählt mich oder wählt mich nicht. Aber wählt mich.' },
   ],
 } as const;
-export const REDE_NUECHTERN = { kurz: 'Rede zur Lage im Land', ganz: 'Es gibt viel zu tun. Ich möchte es anders machen als die Regierung.' } as const;
+/** Wird nicht gescherzt, sagen alle drei dasselbe: ein Satz fürs Plakat und vier Reden in derselben Reihenfolge. */
+export const SPRUCH_NUECHTERN = 'Es gibt viel zu tun. Ich möchte es anders machen als die Regierung.';
+export const REDEN_NUECHTERN = [
+  { kurz: 'Rede zur Lage im Land', ganz: 'Das Land braucht Wohnungen, Arbeit und Brot. Daran messe ich die Regierung.' },
+  { kurz: 'Rede zu den Sorgen der Menschen', ganz: 'Viele von euch haben es schwer. Das darf nicht so bleiben.' },
+  { kurz: 'Rede zur Arbeit der Regierung', ganz: 'Die Regierung hatte Zeit. Fragt euch, was davon bei euch angekommen ist.' },
+  { kurz: 'Aufruf zur Wahl', ganz: 'Nächsten Monat wird gewählt. Geht hin und entscheidet selbst.' },
+] as const;
 
 /** Zu diesem Gesetz hat jede Figur ihren eigenen Satz. */
 export const EIGENES_GESETZ = { arbeiterpartei: { gesetz: 'arbeitszeit', stufe: 2 }, wirtschaft: { gesetz: 'arbeitszeit', stufe: 0 }, hofbund: { gesetz: 'hoefe', stufe: 1 } } as const satisfies Record<Oppositionspartei, { gesetz: Gesetz; stufe: number }>;
@@ -193,17 +200,25 @@ export const GEGNERPRESSE = {
     hofbund: { rundfunk: ['Regierung begrüßt den Bewerber und hat leider keinen Stuhl frei'], schicht: ['Weidacher tritt an. Den Dienstwagen hat er schon'], feld: ['Unser Vitus macht es. Er hat sich lange selbst darum gebeten'], boerse: ['Weidacher will das Land führen wie seinen Hof. Der Hof bekommt Zuschüsse'], flugblatt: ['Weidacher tritt an. Es stand nur klein in der Zeitung.'] },
   },
   gegnerRede: { alle: {
-    rundfunk: ['Verkehrsbehinderung {im}. Ursache war eine Person', 'Es wurde {im} geredet. Die Regierung hat vorsorglich nicht zugehört', 'Wetter {im}: heiter. Sonst keine Vorkommnisse, auch nicht auf dem Marktplatz'],
-    schicht: ['Voller Platz {im}. Drei Mützen flogen, zwei kamen zurück', 'Eine Stunde Rede {im}, fünf Minuten Neues. Mehr als sonst', 'Viel Beifall {im}. Ein Zwischenruf kam aus dem Ministerium, per Telegramm'],
-    feld: ['Rede {im}: laut, lang, und hinterher war der Rasen hin', '{kurz} schüttelt {im} alle Hände. Manche zweimal', '{im} wurde viel versprochen. Geregnet hat es trotzdem'],
-    boerse: ['Umsatz an der Wurstbude {im} verdoppelt. Politik lohnt sich also doch', '{kurz} nennt {im} Zahlen. Das Ministerium fragt, woher {er} die hat', 'Rednerpult {im} gemietet. Die Regierung prüft, ob sie auch eins braucht'],
+    rundfunk: ['Verkehrsbehinderung {im}. Ursache war eine Person', 'Es wurde {im} geredet. Die Regierung hat vorsorglich nicht zugehört', 'Wetter {im}: heiter. Sonst keine Vorkommnisse, auch nicht auf dem Marktplatz', 'Es war laut {im}. Die Regierung hat nachgemessen, aber nicht zugehört'],
+    schicht: ['Voller Platz {im}. Drei Mützen flogen, zwei kamen zurück', 'Eine Stunde Rede {im}, fünf Minuten Neues. Mehr als sonst', 'Viel Beifall {im}. Ein Zwischenruf kam aus dem Ministerium, per Telegramm', '{kurz} sprach {im} frei. Den Zettel hatte der Wind'],
+    feld: ['Rede {im}: laut, lang, und hinterher war der Rasen hin', '{kurz} schüttelt {im} alle Hände. Manche zweimal', '{im} wurde viel versprochen. Geregnet hat es trotzdem', 'Rede {im} beendet. Die Kühe haben sich wieder beruhigt'],
+    boerse: ['Umsatz an der Wurstbude {im} verdoppelt. Politik lohnt sich also doch', '{kurz} nennt {im} Zahlen. Das Ministerium fragt, woher {er} die hat', 'Rednerpult {im} gemietet. Die Regierung prüft, ob sie auch eins braucht', 'Versprechen {im} stark gestiegen. Gedeckt sind sie noch nicht'],
     flugblatt: ['Geht hin. Hört zu. Redet drüber.'] } },
-  gegnerLeer: { alle: { rundfunk: ['Der Bezirk hat bereits eine Meinung und bedankt sich'], schicht: ['Die Halle war schon warm, nur nicht von {ihm}'], feld: ['Der Kuchen war schon gegessen, und zwar von der Regierung'], boerse: ['Nachfrage nach Reden {im} vollständig gesättigt'], flugblatt: ['Leere Bänke, voller Bauch. Wer hat den Kuchen bezahlt?'] } },
+  gegnerLeer: { alle: {
+    rundfunk: ['Der Bezirk hat bereits eine Meinung und bedankt sich', 'Die Regierung war schon da. Alle Fragen sind beantwortet, auch die ungestellten', '{im} war alles ruhig. Die Regierung dankt für die Ruhe', 'Die Regierung hat {im} zugehört. Seitdem hört dort niemand mehr zu'],
+    schicht: ['Die Halle war schon warm, nur nicht von {ihm}', 'Vier Zuhörer {im}. Drei warteten auf den Bus', '{kurz} redet {im} gegen leere Bänke. Die Bänke blieben sachlich', 'Volle Stimme, leerer Platz. Das Echo gab {ihm} in allem recht'],
+    feld: ['Der Kuchen war schon gegessen, und zwar von der Regierung', 'Der Hund {im} hat bis zum Schluss zugehört. Er war angebunden', 'Erst kam die Regierung, dann {kurz}, dann der Regen', '{im} blieb der Platz leer. Es wurde gerade gemolken'],
+    boerse: ['Nachfrage nach Reden {im} vollständig gesättigt', 'Rednerpult {im} günstig abzugeben, kaum benutzt', 'Kuchen der Regierung wirkt {im} nach. Rendite ungewöhnlich hoch', '{kurz} senkt {im} die Erwartungen. Sie waren schon unten'],
+    flugblatt: ['Leere Bänke, voller Bauch. Wer hat den Kuchen bezahlt?', 'Die Regierung war hier. Fragt sie, warum erst jetzt.'] } },
   gegnerUebernommen: { alle: { rundfunk: ['Die Regierung hatte den Einfall zuerst. Sie hatte ihn nur später'], schicht: ['Abgeschrieben, aber richtig abgeschrieben'], feld: ['Gute Ideen wachsen überall. Geerntet wird im Regierungsviertel'], boerse: ['Übernahme geglückt, Kaufpreis folgt'], flugblatt: ['Gestern Unfug, heute Gesetz.'] } },
 } as const satisfies Partial<Record<Anlass, Partial<Record<Oppositionspartei | 'alle', Meldungswerte['texte']>>>>;
 
 /** Titel dazu, wo der nüchterne aus ANLAESSE zu brav wäre */
-export const GEGNERTITEL: Partial<Record<Anlass, string>> = { gegnerLeer: '{kurz} spricht {im} vor vier Leuten und einem Hund', gegnerUebernommen: 'Regierung entdeckt eine Idee, die es schon gab' };
+export const GEGNERTITEL: Partial<Record<Anlass, readonly string[]>> = {
+  gegnerLeer: ['{kurz} spricht {im} vor vier Leuten und einem Hund', '{kurz} kommt {im} einen Monat zu spät', 'Leere Bänke {im}: {kurz} redet trotzdem', '{kurz} {im}: Den Beifall konnte man einzeln begrüßen'],
+  gegnerUebernommen: ['Regierung entdeckt eine Idee, die es schon gab'],
+};
 
 /** Alles drumherum: Meldungen, Beraterin, der Reiter Wahlkampf, Karte und die Namen der Gründe */
 export const GEGNERRAHMEN = {
@@ -219,8 +234,8 @@ export const GEGNERRAHMEN = {
   meldungBesuchVorherNuechtern: 'Du warst {im}, einen Monat vor {ihm}. Die Rede zieht dort nicht mehr.',
   /* Beraterin */
   ratTitel: '{ganz} will dein Büro',
-  ratText: '{Er} redet über das, was im Land fehlt. Behebst du es bis {datum}, hat {er} nichts mehr zu sagen, und es kostet dich nichts.',
-  ratTextLeer: '{Er} sucht noch, was {er} dir vorwerfen könnte. Mach weiter so.',
+  ratText: '{Er} redet über das, was im Land fehlt. Behebst du es bis {datum}, kosten dich die Vorwürfe nichts. Reden hält {er} trotzdem. Fahr hin, dann ziehen sie nicht.',
+  ratTextLeer: '{Er} hat nichts gefunden, was bei {seine}n Leuten zieht. Reden hält {er} trotzdem. Fahr hin, dann ziehen sie nicht.',
   ratGrund: '{stichwort}: Das hält dir {kurz} in jeder Rede vor.',
   ratZeuge: '{zeuge} sagt gegen dich aus. Fahr hin und hör {im} zu, dann ist die Sache aus der Welt.',
   ratBesuch: '{kurz} spricht nächsten Monat {im}. Bist du vorher da, redet {er} vor leeren Bänken.',
@@ -238,16 +253,20 @@ export const GEGNERRAHMEN = {
   studio: 'Zurück ins Studio',
   hungrig: 'Heute hungern Menschen.',
   stempel: 'Erledigt', stempelUebernommen: 'Übernommen',
+  /* Warum eine Schnapsidee vergessen ist */
+  verjaehrt: 'Das ist ein Jahr her. Darüber redet niemand mehr.', kasseVoll: 'Die Kasse ist wieder voll genug. Danach fragt niemand mehr.',
   zeigen: 'Zeigen, wo',
   ruhe: 'Bis {datum} kostet dich das nichts. Danach jeden Monat etwas mehr, am Wahltag höchstens {hoechstens} Punkte.',
-  keineVorwuerfe: '{kurz} hat bei dir nichts gefunden. Das ist auch ein Ergebnis.',
-  naechste: 'Nächste Rede: {ort}, {datum}',
-  regel: 'Bist du im Monat davor oder danach dort, zieht die Rede nicht.',
+  keineVorwuerfe: '{kurz} hat nichts gefunden, was bei {seine}n Leuten zieht. Was im Land noch fehlt, nehmen sie dir kaum übel.',
+  nuechtern: 'Die Lage ist ernst. Darum fasst {er} sich gerade kurz.',
+  naechste: 'Nächste Rede: {ort}, {datum}', danach: 'Danach: {ort}, {datum}',
+  regel: 'Bist du im Monat davor oder danach dort, zieht die Rede nicht.', regelJetzt: 'Fahr noch diesen Monat hin, dann ist die Rede vergessen.',
   zuFrueh: 'Noch zu früh. Vor der Rede zählt ein Besuch erst ab {datum}.', schonDa: 'Du warst schon da. Dort bleibt der Platz leer.',
-  hinfahren: 'Hinfahren ({kosten} Geld)', hinfahrenFolge: '+{heute} heute, am Wahltag noch +{spaeter}',
+  hinfahren: 'Hinfahren: {ort} ({kosten} Geld)', hinfahrenFolge: '+{heute} heute, am Wahltag noch +{spaeter}',
   voll: 'voller Platz', leer: 'leere Bänke', beantwortet: 'du warst danach da', kommt: 'kommt noch',
-  uebernehmen: 'Im Parlament ansehen', uebernehmenStand: 'Heute {ja} von {noetig} Stimmen.',
+  uebernehmen: 'Im Parlament ansehen', uebernehmenStand: 'Heute {ja} {ja|Stimme|Stimmen}, nötig sind {noetig}.',
   uebernehmenFolge: 'Gilt es vor der Wahl, wirken {seine} Reden nur noch halb.',
+  uebernehmenLaeuft: 'Dein Antrag läuft, abgestimmt wird im {datum}. Kommt er durch, verliert {kurz} {sein} Versprechen.',
   uebernehmenZuSpaet: 'Das Parlament berät drei Monate. Bis zur Wahl reicht das nicht mehr.',
   zusammen: 'Zusammen: {punkte} Punkte', deckel: 'Mehr als {deckel} Punkte können dich Reden und Vorwürfe nicht kosten.',
   /* Umfrage, Kalender, Zeitleiste, Karte */
@@ -297,6 +316,8 @@ export const UEBERNAHME = {
 export const ABENDTEXTE = {
   /** Nur wenn {punkte} mindestens so groß ist wie das, was gefehlt hat */
   gefehlt: 'Gefehlt haben {luecke} Punkte. {kurz} hat dir {punkte} genommen.',
+  /** Wenn am Wahltag nichts von ihr oder ihm übrig war */
+  nichts: '{kurz} hat dich am Wahltag keinen Punkt gekostet.',
   weiter: '„{gesetz}“ gilt dann bereits. Im Parlament kannst du es wieder ändern.',
   /** In der Meldung nach dem Weiterspielen, `schluessel` nur, wenn gescherzt werden darf */
   bleibt: 'Das Gesetz von {kurz} bleibt: {gesetz}.',

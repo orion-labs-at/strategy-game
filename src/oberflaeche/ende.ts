@@ -109,7 +109,7 @@ export class Ende {
     if (!w.gewonnen) { const a = this.abschied(); return { ...a, mitte: [el('p', { class: 'stempel verloren' }, 'Abgewählt'), ...a.mitte] }; }
     const sitze = this.leitstand.spiel.politik().parteien.find(p => p.nr === 'volksbund')!.sitze;
     return {
-      mitte: [el('p', { class: 'stempel' }, 'Gewählt'), el('p', {}, `Das Land gibt dir vier weitere Jahre. Der Aufbaubund hat jetzt ${sitze} von 100 Sitzen. Am stärksten warst du ${wo(stark)}, am schwächsten ${wo(schwach)}.`), this.gegenseite(), this.lehre(), this.titel()],
+      mitte: [el('p', { class: 'stempel' }, 'Gewählt'), el('p', {}, `Das Land gibt dir vier weitere Jahre. Deine Partei, der Aufbaubund, hat jetzt ${sitze} von 100 Sitzen.${sitze > 50 ? '' : ' Für Gesetze brauchst du auch andere Parteien.'} Am stärksten warst du ${wo(stark)}, am schwächsten ${wo(schwach)}.`), this.gegenseite(), this.lehre(), this.titel()],
       rechts: this.rechnung(),
       fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren'), el('button', { class: 'taste', onclick: () => { this.dialog.close(); this.leitstand.schalteStaat(true, 'presse'); } }, 'Was die Zeitungen schreiben')],
     };
@@ -119,7 +119,7 @@ export class Ende {
   private gegenseite(fertig = true): HTMLElement | null {
     const w = this.abend, g = w?.gegner;
     if (!g) return null;
-    return el('div', { class: 'gegenseite' }, gegnerbild(g.partei, fertig && w.gewonnen ? 'geknickt' : 'zuversichtlich', g.ganz),
+    return el('div', { class: 'gegenseite' }, gegnerbild(g.partei, g.ruhig || fertig && w.gewonnen ? 'geknickt' : 'zuversichtlich', g.ganz),
       el('div', {}, ...fertig ? [g.sagt && el('blockquote', {}, `„${g.sagt}“`), ...g.saetze.map(x => el('p', {}, x))] : [el('p', {}, g.wartet)]));
   }
 

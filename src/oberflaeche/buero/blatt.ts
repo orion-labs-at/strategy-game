@@ -13,6 +13,8 @@ export interface Buero {
   readonly politik: PolitikAnsicht;
   /** Führt aus und meldet unten, was geschah oder warum es nicht ging */
   tue(b: Befehl, erfolg?: string): boolean;
+  /** Fährt in einen Bezirk und erzählt danach, wie es war */
+  besuche(bezirk: number, ort: string): void;
   /** Zeichnet sofort neu, etwa nach einer Auswahl */
   neu(): void;
   schlageAuf(blatt: Bueroblatt, ziel?: Ziel): void;
