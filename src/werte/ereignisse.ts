@@ -561,7 +561,7 @@ export const EREIGNISSE = {
     wahlen: [
       { name: '„Wasser ist auch gesund“', text: 'Du sagst es im Rundfunk. In den Wirtshäusern wird es sehr still.', schlagzeile: 'Regierung empfiehlt Wasser, das Wirtshaus schweigt', folgen: { stimmung: { arbeiter: -6, bauern: -2, unternehmer: 3 } } },
       { name: 'Bierprüfer schicken', text: 'Gesucht werden zwanzig Beamte. Es melden sich vierhundert.', schlagzeile: 'Bierprüfer unterwegs: Dienstbeginn um zehn, Dienstende singend', folgen: { geld: -18, stimmung: { arbeiter: 3, unternehmer: -5 } } },
-      { name: 'Draufzahlen', text: 'Der Staat bezahlt das Malz, und die Brauer geloben Besserung.', schlagzeile: 'Staat zahlt das Malz: Der Schaum steht wieder', folgen: { stimmung: { arbeiter: 2, bauern: 2, unternehmer: 2 }, laufend: { geld: -6, monate: 5 } } },
+      { name: 'Draufzahlen', text: 'Der Staat bezahlt das Malz, und die Brauer geloben Besserung.', schlagzeile: 'Staat zahlt das Malz: Der Schaum steht wieder', folgen: { stimmung: { arbeiter: 2, unternehmer: 1 }, laufend: { geld: -6, monate: 5 } } },
     ],
   },
   dreiUhr: {
@@ -580,7 +580,7 @@ export const EREIGNISSE = {
     anzeichen: 'In der Straßenbahn lächeln plötzlich alle, und keiner fängt mit dem Aufhören an.', reift: null,
     wahlen: [
       { name: 'Weitergrinsen lassen', text: 'Es sieht freundlich aus, solange man nicht zu lange hinschaut.', schlagzeile: 'Das Land grinst weiter. Uns ist nicht wohl dabei', folgen: { stimmung: { arbeiter: -4, bauern: -4, unternehmer: -3 } } },
-      { name: 'Die Steuer abschaffen', text: 'Alle dürfen wieder schauen, wie ihnen ist. Zehn Pfennig gibt es zurück.', schlagzeile: 'Schlechte Laune wieder frei: Das Land atmet auf und schimpft', folgen: { geld: -22, stimmung: { arbeiter: 3, bauern: 3, unternehmer: 1 } } },
+      { name: 'Die Steuer abschaffen', text: 'Alle dürfen wieder schauen, wie ihnen ist. Zehn Pfennig gibt es zurück.', schlagzeile: 'Schlechte Laune wieder frei: Das Land atmet auf und schimpft', folgen: { geld: -22, stimmung: { arbeiter: 2, bauern: 2, unternehmer: 1 } } },
       { name: 'Grinsen auch besteuern', text: 'Erlaubt ist nur noch ein mittleres Gesicht.', schlagzeile: 'Grinsen kostet jetzt auch: Muster für mittlere Gesichter hängen aus', folgen: { stimmung: { arbeiter: -6, bauern: -6, unternehmer: -4 }, laufend: { geld: 7, monate: 5 } } },
     ],
   },
@@ -590,7 +590,7 @@ export const EREIGNISSE = {
     anzeichen: 'In {stadt} hat der Verschönerungsverein sehr viel Stein bestellt und will nicht sagen, wofür.', reift: null,
     wahlen: [
       { name: 'Stehen lassen', text: 'Der Bürgermeister grüßt ihn morgens zuerst.', schlagzeile: 'Der Zwerg bleibt: Andere Städte messen schon ihre Türme', folgen: { stimmung: { bauern: -2, unternehmer: -4 }, hier: { arbeiter: 9, bauern: 7 } } },
-      { name: 'Das Rathaus aufstocken', text: 'Zwei Stockwerke mehr, dann stimmt die Ordnung wieder.', schlagzeile: 'Rathaus wächst: Der Zwerg nimmt es gelassen', folgen: { geld: -26, vorrat: { stein: -6 }, hier: { arbeiter: 9, bauern: 7, unternehmer: 9 } } },
+      { name: 'Das Rathaus aufstocken', text: 'Zwei Stockwerke mehr, dann stimmt die Ordnung wieder.', schlagzeile: 'Rathaus wächst: Der Zwerg nimmt es gelassen', folgen: { geld: -30, vorrat: { stein: -6 }, hier: { arbeiter: 8, bauern: 6, unternehmer: 8 } } },
       { name: 'Den Zwerg abtragen', text: 'Aus der Mütze wird Straßenpflaster.', schlagzeile: 'Der große Zwerg ist weg. Die Stadt trauert in Hemdsärmeln', folgen: { vorrat: { stein: 14 }, stimmung: { arbeiter: -1 }, hier: { arbeiter: -10, bauern: -8, unternehmer: -3 } } },
     ],
   },
@@ -611,7 +611,7 @@ export const EREIGNISSE = {
     wahlen: [
       { name: 'Dann gilt der alte', text: 'Der Haushalt vom letzten Jahr, mit neuem Datum.', schlagzeile: 'Neuer Haushalt sieht dem alten verblüffend ähnlich', folgen: { stimmung: { arbeiter: -1, bauern: 2, unternehmer: -5 } } },
       { name: 'Neu schreiben, auf Pappe', text: 'Drei Nächte Arbeit. Pappe schmeckt ihr nicht, das wurde geprüft.', schlagzeile: 'Haushalt jetzt auf Pappe: schwer zu lesen, noch schwerer zu kauen', folgen: { geld: -18, stimmung: { bauern: 1, unternehmer: 3 } } },
-      { name: 'Liesel zurück auf die Weide', text: 'Mit Urkunde, Händedruck und lebenslang Heu.', schlagzeile: 'Liesel tritt zurück: „Muh“, erklärte sie der Presse', folgen: { stimmung: { arbeiter: -1, bauern: -9, unternehmer: 6 } } },
+      { name: 'Liesel zurück auf die Weide', text: 'Mit Urkunde, Händedruck und lebenslang Heu.', schlagzeile: 'Liesel tritt zurück: „Muh“, erklärte sie der Presse', folgen: { stimmung: { arbeiter: -1, bauern: -9, unternehmer: 8 } } },
     ],
   },
   neuerMontag: {
@@ -639,9 +639,9 @@ export const EREIGNISSE = {
     text: 'Eine Klasse aus der neuen Schule hat nachgerechnet und ein Komma verschoben. Seitdem fliegt sie, und zwar nach oben. Der erste Funkspruch vom Mond lautet: Hier ist auch Montag.',
     anzeichen: 'Auf einer Wiese bei Köln zählt jemand laut rückwärts und fängt immer wieder von vorn an.', reift: null,
     wahlen: [
-      { name: 'Ein freier Tag für alle', text: 'Das ganze Land steht auf der Wiese und schaut nach oben.', schlagzeile: 'Wir sind oben! Das Land hat Genickstarre und ist glücklich', folgen: { stimmung: { arbeiter: 6, bauern: 3, unternehmer: 2 }, tempo: { mehr: -0.08, monate: 1 } } },
+      { name: 'Ein freier Tag für alle', text: 'Das ganze Land steht auf der Wiese und schaut nach oben.', schlagzeile: 'Wir sind oben! Das Land hat Genickstarre und ist glücklich', folgen: { stimmung: { arbeiter: 2, bauern: 1 }, tempo: { mehr: -0.1, monate: 1 } } },
       { name: 'Den Bauplan verkaufen', text: 'Er passt auf eine Papiertüte. Es ist auch eine.', schlagzeile: 'Mondplan verkauft: Käufer sucht noch, wo oben ist', folgen: { geld: 70, stimmung: { arbeiter: -3, unternehmer: 4 } } },
-      { name: 'Gleich noch eine bauen', text: 'Diesmal mit Fenster.', schlagzeile: 'Zweite Rakete bestellt, diesmal mit Vorhängen', folgen: { geld: -50, vorrat: { stahl: -6 }, stimmung: { arbeiter: 7, bauern: 4, unternehmer: 6 } } },
+      { name: 'Gleich noch eine bauen', text: 'Diesmal mit Fenster.', schlagzeile: 'Zweite Rakete bestellt, diesmal mit Vorhängen', folgen: { geld: -60, vorrat: { stahl: -8 }, stimmung: { arbeiter: 3, bauern: 1, unternehmer: 3 } } },
     ],
   },
   buxtehude: {
@@ -660,7 +660,7 @@ export const EREIGNISSE = {
     anzeichen: 'Der Wetterminister bittet um einen Termin und bringt seine Tabellen mit.', reift: null,
     wahlen: [
       { name: 'Höflich danken', text: 'Ein fester Händedruck, kein größeres Fenster.', schlagzeile: 'Dank für den Sommer, das Fenster bleibt klein', folgen: { stimmung: { arbeiter: 1, bauern: 2, unternehmer: -3 } } },
-      { name: 'Einen Orden verleihen', text: 'Die Sonne am Bande, vergoldet.', schlagzeile: 'Orden für den Sommer: Minister und Sonne strahlen um die Wette', folgen: { geld: -18, stimmung: { arbeiter: 2, bauern: 5 } } },
+      { name: 'Einen Orden verleihen', text: 'Die Sonne am Bande, vergoldet.', schlagzeile: 'Orden für den Sommer: Minister und Sonne strahlen um die Wette', folgen: { geld: -18, stimmung: { arbeiter: 1, bauern: 4 } } },
       { name: 'Sonne ins Ausland verkaufen', text: 'Zwei Nachbarn haben schon angezahlt. Geliefert wird im nächsten Sommer.', schlagzeile: 'Sonne im Export: Im Inland wird es wolkig', folgen: { geld: 34, stimmung: { bauern: -7, unternehmer: 3 } } },
     ],
   },
@@ -681,7 +681,7 @@ export const EREIGNISSE = {
     wahlen: [
       { name: 'Dich vor ihn stellen', text: 'Du wirst nass. Er hat den Schirm.', schlagzeile: 'Regierung steht im Regen, und zwar wörtlich', folgen: { stimmung: { arbeiter: -2, bauern: -6 } } },
       { name: 'Den Minister entlassen', text: 'Er bekommt eine Abfindung. Beim Hinausgehen hört es auf zu regnen.', schlagzeile: 'Minister geht, Sonne kommt. Er spricht von Zufall', folgen: { geld: -16, stimmung: { arbeiter: 1, bauern: 2, unternehmer: -1 } } },
-      { name: 'Schirme für alle', text: 'Schwarz, groß und mit Bundesadler am Griff.', schlagzeile: 'Schirme vom Staat: Jetzt scheint natürlich die Sonne', folgen: { geld: -32, stimmung: { arbeiter: 3, bauern: 3, unternehmer: 1 } } },
+      { name: 'Schirme für alle', text: 'Schwarz, groß und mit Bundesadler am Griff.', schlagzeile: 'Schirme vom Staat: Jetzt scheint natürlich die Sonne', folgen: { geld: -30, stimmung: { arbeiter: 2, bauern: 2, unternehmer: 1 } } },
     ],
   },
 } as const satisfies Record<string, Ereigniswerte>;

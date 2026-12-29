@@ -61,7 +61,7 @@ class Reihe {
 }
 
 /** Kerne mit eigenem Gesicht: Köln hat den Dom, München zwei Zwiebeltürme, der Norden Backstein und Kupfer. */
-const STADTBILD: Record<string, number> = { Köln: 1, München: 2, Hamburg: 3, Bremen: 3, Hannover: 3, Nürnberg: 4, Frankfurt: 4 };
+export const STADTBILD: Record<string, number> = { Köln: 1, München: 2, Hamburg: 3, Bremen: 3, Hannover: 3, Nürnberg: 4, Frankfurt: 4 };
 
 /** Hält für jedes Gebäude der Partie ein 3D-Modell bereit. Gleiche Häuser teilen sich einen Zeichenaufruf. */
 export class Bauten {

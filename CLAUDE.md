@@ -43,6 +43,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `politik`, `steuern` | Gruppen, Parteien, Gesetze, Ursachen der Stimmung, Wahl, Streik, Versprechen, Steuern |
 | `szenarien`, `westdeutschland` | Startlage der zehn Städte, Karte (erzeugt) |
 | `ereignisse`, `figuren`, `leserbriefe`, `ziele` | Geschichten, wiederkehrende Personen, Briefe, Staatsziele |
+| `schnapsideen` | Zehn Einfälle, die der Spieler selbst erlässt. Ihre Nachspiele stehen am Ende von `ereignisse` |
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
 | `kuriositaeten` | Easter Eggs: wann, wo, welcher Text und was daran stimmt. Quellen als Kommentar |
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
@@ -61,6 +62,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `volk`, `haushalt`, `nothilfe` | Essen, Heizen, Zuzug, Wohnstufen, Steuern und Ausgaben, Hilfe |
 | `politik`, `stimmung`, `wahl` | Gesetze und Versprechen, Ursachen und Streik, Wahlkampf, Wahl und Umsturz |
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
+| `schnapsideen` | Erlassen, Ruhezeit, welches Nachspiel kommt, dazu Zwerg, Rakete und Biergärten für die Karte |
 | `presse`, `chronik`, `meldungen`, `buerger` | Was gedruckt, gemerkt, gemeldet und gesagt wird |
 | `landrat` | Beraterin in Westdeutschland |
 | `weltmarkt` | Handel in Westdeutschland |
@@ -75,11 +77,12 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Häuser:** `modell` und `bauteile` sind der Baukasten, `gebaeudemodelle` und `stadtmodelle` die Modelle, `bauten` stellt sie auf
 - **Bewegung:** `leben` (Träger, Rauch), `strecken`, `verkehr` und `fahrzeuge` (Lastwagen, Züge, Kähne)
 - **Easter Eggs:** `kuriosmodelle` sind die Modelle, `ansicht/kurioses` stellt sie auf die Karte und bewegt sie, `oberflaeche/kurioses` ist der Wächter: Klicks, Funde, was gerade zu lesen ist
+- **Schnapsideen:** `schnapsbilder` stellt Mondrakete, Riesenzwerg und Festzelte auf, die Modelle liegen in `schnapsmodelle`. `raketenflug` ist der Start als reine Funktion der Zeit
 - **Flach:** `schilder`, `stimmungsbild`, `lagekarte`, `weltbild`, `warenbilder`, `flagge`, `farben`
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`
 - **Fenster:** `entscheidungskarte`, `titelblatt`, `ende`, `wahlkarte`, `menue`, `einstellungen`, `speicher`, `marktfenster` und `handelsblatt` (Handel), `weltfenster`, `staatenblatt`, `staatseditor` (Europa)
-- **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
+- **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
 - **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`
 
 ## Regeln
@@ -108,7 +111,8 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Eine Vorausrechnung.** Wie lange Vorrat und Kasse reichen, sagt nur `logik/versorgung.ts`. Ampel, Warnung, Handel und Beraterin lesen dort. Wer woanders nachrechnet, erzeugt Widersprüche auf dem Bildschirm.
 - **Zwei Ratgeber.** `logik/landrat.ts` berät in Westdeutschland, `logik/rat.ts` in Europa und steuert dort zugleich die Bots.
 - **`zufall` oder `wuerfel`.** `zufall(p)` verändert den Spielstand und darf nur in Regeln stehen. In Abfragen gehört `wuerfel` oder `waehleAus`, sonst ändert das Hinsehen die Partie.
-- **Spielstand geändert?** Dann `VERSION` in `logik/partie.ts` erhöhen (jetzt 10). Ältere Stände werden abgelehnt, umgerechnet wird nicht. `spielstand.ts` vergleicht mit einer frischen Partie, neue Felder brauchen deshalb schon beim Start einen Wert.
+- **Spielstand geändert?** Dann `VERSION` in `logik/partie.ts` erhöhen (jetzt 10). Ältere Stände werden abgelehnt, umgerechnet wird nicht. `spielstand.ts` vergleicht mit einer frischen Partie, neue Felder brauchen deshalb schon beim Start einen Wert. Ausnahme ist ein freiwilliges Feld wie `Staat.schnaps`: Es fehlt, bis es gebraucht wird, und `spielstand.ts` prüft es eigens. Dann bleibt die Nummer.
+- **Neues Ereignis?** Immer ans Ende von `EREIGNISSE`. Die Stelle in der Liste geht in den Zufall ein, ein Einschub ändert alle Partien.
 - **Karte geändert?** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Sonst malt die Ansicht nichts neu, und gemerkte Arbeitswege bleiben alt.
 - **`europa.ts` und `westdeutschland.ts` sind erzeugt.** Nie von Hand ändern, sondern über `werkzeug/`.
 - **Reihenfolge am Monatsende** steht in `partie.ts` (`monatEnde`) und in `docs/REGELN.md`, Abschnitt 2. Beides gemeinsam ändern.

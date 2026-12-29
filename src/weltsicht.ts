@@ -15,7 +15,7 @@ import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
 import { LANDRAT } from './werte/rat';
 import { LANDSCHAFTEN, PROJEKTE, PROJEKTREGEL, STROM, STUFEN, VERKEHR, type Projekt } from './werte/regionen';
-import { ideeZu, SCHNAPSGRUPPEN, SCHNAPSLISTE, SCHNAPSREGEL, schnapswerte, type Schnapsgruppe, type Schnapsidee } from './werte/schnapsideen';
+import { ideeZu, SCHAUPLATZ, SCHNAPSGRUPPEN, SCHNAPSLISTE, SCHNAPSREGEL, schnapswerte, type Schauplatz, type Schnapsgruppe, type Schnapsidee } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
 import type { Steuer } from './werte/steuern';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
@@ -361,6 +361,8 @@ export interface Entscheidung {
   /** Monate Bedenkzeit, null = eilt nicht */
   in: number | null;
   wahlen: { name: string; text: string; folgen: Folge[]; grund: string | null; aktion: Aktion }[];
+  /** Davon ist auf der Karte etwas zu sehen. */
+  schauplatz?: Schauplatz;
 }
 
 /** Was ein Wort bringt und kostet, in derselben Form für Wahlkampf und Büro */
@@ -377,6 +379,7 @@ export function entscheidungen(p: Partie): Entscheidung[] {
     liste.push({
       schluessel: `e-${s.ereignis.art}-${s.ereignis.bis}`, art: 'ereignis', titel: w.titel, text: vorfalltext(p, s, v, w.text), in: Math.max(0, s.ereignis.bis - m),
       absender: wer ? { name: wer.name, amt: wer.amt, ort: v.ort, figur: w.figur ?? null } : null, bezirk: s.bezirke.length > 1 ? v.bezirk : -1, erinnerung: erinnerung(s, v.art) ?? schnapserinnerung(s, v.art),
+      schauplatz: SCHAUPLATZ[v.art],
       ursache: v.weil.length ? `Warum jetzt: ${v.weil.map(x => LAGEWERTE[x]).join(' und ')}.` : null,
       wahlen: w.wahlen.map((x, i) => ({ name: x.name, text: x.text, folgen: ereignisfolgen(p, s, x.folgen, v.bezirk), grund: wahlProblem(s, x), aktion: { art: 'entscheide', wahl: i } })),
     });
@@ -489,11 +492,11 @@ export function schnapsansicht(p: Partie): Schnapsansicht | null {
   const s = p.staaten[SPIELER], m = monat(p), letzte = s.schnaps?.at(-1), offen = letzte && letzte.ende === undefined ? letzte : null, termin = schnapstermin(p, s), ruhe = letzte?.ende === undefined ? 0 : letzte.ende + SCHNAPSREGEL.ruhe - m;
   const laeuft = offen && { nr: offen.was, titel: schnapswerte(offen.was).titel, seit: datum(offen.seit), nachspielIn: Math.max(0, termin! - m), wartet: offen.da !== undefined };
   const karte = (nr: Schnapsidee): Schnapskarte => {
-    const { titel, text, rat, bedingung } = schnapswerte(nr), x = s.schnaps?.find(l => l.was === nr), { danach: _, ...folgen } = schnapsfolgen(p, nr);
+    const { titel, text, rat, bedingung } = schnapswerte(nr), x = s.schnaps?.find(l => l.was === nr), { danach: _, ...folgen } = schnapsfolgen(p, nr, x?.seit);
     return {
       nr, titel, text, rat, folgen: ereignisfolgen(p, s, folgen, -1), nachspielIn: nachspielIn(p, nr), stand: !x ? 'offen' : x.ende === undefined ? 'laeuft' : 'vorbei', grund: schnapsProblem(p, s, nr),
       bedingung: bedingung ? { text: bedingung, heute: nr === 'mond' ? s.politik.gesetze.schule ? 'Zurzeit gilt es.' : 'Zurzeit gilt es nicht.' : null } : null,
-      war: !x ? null : x.ende === undefined ? `Erlassen im ${datum(x.seit)}.` : `Erlassen im ${datum(x.seit)}. ${satz(ereigniswerte(x.nach!).titel)} Deine Antwort: ${zitat(ereigniswerte(x.nach!).wahlen[x.wahl!].name)}.`,
+      war: !x ? null : x.ende === undefined ? `Erlassen im ${datum(x.seit)}.` : `Erlassen im ${datum(x.seit)}. ${satz(ereigniswerte(x.nach!).titel)} Deine Antwort: ${zitat(ereigniswerte(x.nach!).wahlen[x.wahl!].name)}. Darauf die Zeitung: ${zitat(ereigniswerte(x.nach!).wahlen[x.wahl!].schlagzeile!)}`,
     };
   };
   return {

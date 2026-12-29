@@ -18,6 +18,8 @@ export interface Sicht {
   baut: boolean; empfohlen: number;
   /** Flächen, die von Fenstern der Oberfläche verdeckt sind */
   verdeckt: readonly Kasten[];
+  /** Hohes neben den Häusern, etwa der große Zwerg. Ortsschilder decken es nicht zu. */
+  hohes?: readonly { x: number; y: number; fuss: number; hoehe: number; breite: number }[];
 }
 const SCHRIFT = 'Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif', DUNKEL = 'rgba(16, 25, 24, 0.9)';
 
@@ -75,7 +77,7 @@ export class Schilder {
   /** Das Schild an dieser Stelle oder null */
   unter(sx: number, sy: number): Schild | null { return this.schilder.find(s => Math.abs(sx - s.x) <= s.w / 2 && Math.abs(sy - s.y) <= s.h / 2) ?? null; }
 
-  zeichne(lage: Uebersicht, karte: Karte, hoehen: (g: GebaeudeAnsicht) => number, { auswahl, sekunden, stimmung, baut, empfohlen, verdeckt }: Sicht): void {
+  zeichne(lage: Uebersicht, karte: Karte, hoehen: (g: GebaeudeAnsicht) => number, { auswahl, sekunden, stimmung, baut, empfohlen, verdeckt, hohes = [] }: Sicht): void {
     this.schilder = [];
     const { c, kamera: k, leinwand: l } = this, dichte = Math.min(2, window.devicePixelRatio || 1);
     if (l.width !== Math.round(k.breite * dichte) || l.height !== Math.round(k.hoehe * dichte)) { l.width = Math.round(k.breite * dichte); l.height = Math.round(k.hoehe * dichte); }
@@ -113,6 +115,7 @@ export class Schilder {
       // In der Stimmungsebene zählen die Bezirke. Ihre Schilder suchen zuerst einen Platz, und keins steckt hinter einem Fenster.
       if (stimmung) this.bezirke(lage, karte, true, belegt, verdeckt);
       c.globalAlpha = baut ? 0.5 : 1;
+      for (const o of hohes) { const u = k.aufSchirm(o.x, o.fuss, o.y), p = k.aufSchirm(o.x, o.fuss + o.hoehe, o.y); if (u.vorn) belegt.push({ x: u.x, y: (u.y + p.y) / 2, w: o.breite * mass, h: u.y - p.y }); }
       this.staedte(karte, mass, belegt);
       c.globalAlpha = 1;
       if (!stimmung && k.weite > 0.6) this.bezirke(lage, karte, false, belegt, verdeckt);

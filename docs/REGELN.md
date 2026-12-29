@@ -7,7 +7,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 | 1 bis 3, 6 bis 9 | Zeit, Reihenfolge, Bauzeiten, Transport, Fristen, Grundsätze und Tests, für alle Etappen |
 | 4 und 5 | Ausbildung und Kampf. **Noch nicht gebaut** |
 | 10 | Stand der Umsetzung, gemessene Ergebnisse und was im Testlauf Europa anders ist |
-| 11 bis 22 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
+| 11 bis 23 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
 
 ## 1. Zeit
 
@@ -61,7 +61,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
 | 21 | Geheimdienst | 8 |
-| 22 | Ereignisse, in Westdeutschland danach Leserbriefe | 3 |
+| 22 | Ereignisse, in Westdeutschland danach Leserbriefe. Läuft eine Schnapsidee, steht vorher fest, welches Nachspiel es wird | 3 |
 | 23 | Ziele, ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
 | | **E. Einmal für alle** | |
 | 24 | Rangliste, nur im Testlauf | 3 |
@@ -274,6 +274,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Ereignisse | 24, dazu 7 Nachgeschichten | 12 |
 | Weltlagen, die einen Weltpreis bewegen | 7 | 7 |
 | Leserbriefe | 12 | keine |
+| Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
 | Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
@@ -284,7 +285,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 362 Tests in 22 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 452 Tests in 25 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
@@ -755,3 +756,71 @@ Ab Monat 2 stehen drei Ziele zur Wahl. Gezählt wird ab dem Tag, an dem du eines
 
 - Ein verfehltes Ziel kostet 3 Punkte. Danach sind 3 Monate Pause
 - Jedes Ziel endet spätestens einen Monat vor der Wahl. Angeboten wird nur, was bis dahin noch mindestens 60 % seiner Frist hat
+
+## 23. Schnapsideen
+
+Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro, Blatt „Schnapsideen“, nur in Westdeutschland. Zehn Ideen liegen in der Schublade, sechs lustige und vier verrückte. Werte und Texte stehen in `src/werte/schnapsideen.ts`, die Nachspiele am Ende von `src/werte/ereignisse.ts`.
+
+- Die erste geht im April 1950, also ab Monat 3
+- Es läuft immer nur eine. Sie ist vorbei, wenn ihr Nachspiel beantwortet ist. Danach ist 2 Monate Ruhe. Im Schnitt geht so etwa alle sechs Monate eine
+- Jede Idee geht nur einmal je Partie
+- Kosten, laufende Kosten, Stimmung, Tempo, Dauer und der Monat des Nachspiels stehen vorher auf der Karte. Was das Nachspiel ist, steht dort nicht
+- Ein Nachspiel ist ein Ereignis wie jedes andere, mit drei Antworten, 3 Monaten Bedenkzeit und einem Anzeichen einen Monat vorher. Steht gerade ein anderes an, wartet es, bis wieder Platz ist
+- Ohne Antwort gilt die erste. Sie kostet nie Geld oder Ware
+- Der Name der Idee steht als Ursache in der Stimmung, dazu kommen eine Schlagzeile und ein Eintrag in der Chronik
+- Bringen laufende Beschlüsse unterm Strich Geld, stehen sie im Haushalt bei den Einnahmen
+
+| Idee | Sofort und laufend | Nachspiel |
+|---|---|---|
+| **Bierpreisbremse**, lustig | −8 Getreide, −5 Geld im Monat, 5 Monate lang, Arbeiter +6, Bauern −1, Unternehmer −7 | nach 5 Monaten |
+| **Amtlicher Mittagsschlaf**, lustig | Tempo −4 %, 4 Monate, Arbeiter +5, Bauern +1, Unternehmer −7 | nach 4 Monaten |
+| **Steuer auf schlechte Laune**, lustig | +7 Geld im Monat, 4 Monate lang, Arbeiter −2, Bauern −3, Unternehmer −1 | nach 4 Monaten |
+| **Gartenzwerg-Offensive**, lustig | −34 Geld, −8 Stein, +7 Geld im Monat, 6 Monate lang, ab dem nächsten Monat, Arbeiter +1, Bauern −1, Unternehmer +2 | nach 5 Monaten |
+| **Die Bratwurst wird Staatsgericht**, lustig | −20 Nahrung, −3 Vieh, Arbeiter +1, Bauern +3, Unternehmer +1 | nach 4 Monaten |
+| **Eine Kuh wird Ministerin**, lustig | −12 Geld, Arbeiter +1, Bauern +9, Unternehmer −8 | nach 4 Monaten |
+| **Der Montag wird abgeschafft**, verrückt | Tempo −6 %, 4 Monate, Arbeiter +8, Bauern −2, Unternehmer −11 | nach 4 Monaten |
+| **Auf zum Mond**, verrückt | −60 Geld, −8 Stahl, Arbeiter +3, Bauern −4, Unternehmer +1 | nach 5 Monaten |
+| **Tunnel nach Australien**, verrückt | −40 Geld, −12 Holz, Arbeiter +5, Bauern −2, Unternehmer −4 | nach 5 Monaten |
+| **Ministerium für schönes Wetter**, verrückt | −4 Geld im Monat, bis September, Arbeiter −1, Bauern +6, Unternehmer −3 | im September |
+
+**Kein Würfel.** Zwei Nachspiele hängen von etwas ab, und das steht vorher auf der Karte:
+- **Mond:** Gilt beim Start das Gesetz „neue Schulen für alle“, fliegt die Rakete wirklich. Sonst landet sie im Rhein. Es zählt der Tag des Starts, nicht der Tag der Unterschrift
+- **Wetter:** Es zählt der Sommer des Jahres. Schön macht den Minister zum Helden, trocken zum Regenmacher, nass zum Sündenbock. Das Ministerium lässt sich nur von Januar bis Mai gründen und wird bis September bezahlt
+
+| Nachspiel | Ohne Antwort gilt | Oder | Oder |
+|---|---|---|---|
+| Das Bier wird dünn | **„Wasser ist auch gesund“:** Arbeiter −6, Bauern −2, Unternehmer +3 | **Bierprüfer schicken:** −18 Geld, Arbeiter +3, Unternehmer −5 | **Draufzahlen:** −6 Geld im Monat, 5 Monate lang, Arbeiter +2, Unternehmer +1 |
+| Um drei schläft das Amt noch immer | **Schlafen lassen:** +10 Geld, Tempo −3 %, 3 Monate, Unternehmer −5 | **Fünfhundert Wecker kaufen:** −16 Geld, Arbeiter −1, Unternehmer +4 | **Schluss mit dem Schlaf:** Tempo +3 %, 3 Monate, Arbeiter −7, Unternehmer +6 |
+| Das ganze Land grinst | **Weitergrinsen lassen:** Arbeiter −4, Bauern −4, Unternehmer −3 | **Die Steuer abschaffen:** −22 Geld, Arbeiter +2, Bauern +2, Unternehmer +1 | **Grinsen auch besteuern:** +7 Geld im Monat, 5 Monate lang, Arbeiter −6, Bauern −6, Unternehmer −4 |
+| Ein Zwerg, höher als das Rathaus | **Stehen lassen:** Bauern −2, Unternehmer −4, dort Arbeiter +9, Bauern +7 | **Das Rathaus aufstocken:** −30 Geld, −6 Stein, dort Arbeiter +8, Bauern +6, Unternehmer +8 | **Den Zwerg abtragen:** +14 Stein, Arbeiter −1, dort Arbeiter −10, Bauern −8, Unternehmer −3 |
+| Welcher Senf gehört dazu? | **Scharf:** Arbeiter +3, Bauern −6 | **Süß:** Arbeiter −4, Bauern +5 | **Beide, mit einer Kommission:** −20 Geld, Arbeiter +1, Bauern +2, Unternehmer −1 |
+| Die Ministerin hat den Haushalt gefressen | **Dann gilt der alte:** Arbeiter −1, Bauern +2, Unternehmer −5 | **Neu schreiben, auf Pappe:** −18 Geld, Bauern +1, Unternehmer +3 | **Liesel zurück auf die Weide:** Arbeiter −1, Bauern −9, Unternehmer +8 |
+| Der Dienstag ist der neue Montag | **Den Montag zurückholen:** Arbeiter −8, Unternehmer +6 | **Den Dienstag auch abschaffen:** Tempo −7 %, 4 Monate, Arbeiter +7, Bauern −2, Unternehmer −11 | **Den Sonntag verdoppeln:** −16 Nahrung, Tempo −4 %, 3 Monate, Arbeiter +4, Bauern +2, Unternehmer −5 |
+| Die Rakete liegt im Rhein | **„Es war immer ein U-Boot“:** Arbeiter −3, Bauern −2, Unternehmer −5 | **Bergen und einschmelzen:** −10 Geld, +6 Stahl, Arbeiter −1, Bauern −1, Unternehmer −2 | **Ein Ausflugsziel daraus machen:** −22 Geld, +6 Geld im Monat, 6 Monate lang, Arbeiter +2, Unternehmer −3 |
+| Start! Sie fliegt wirklich | **Ein freier Tag für alle:** Tempo −10 %, 1 Monat, Arbeiter +2, Bauern +1 | **Den Bauplan verkaufen:** +70 Geld, Arbeiter −3, Unternehmer +4 | **Gleich noch eine bauen:** −60 Geld, −8 Stahl, Arbeiter +3, Bauern +1, Unternehmer +3 |
+| Durchbruch in Buxtehude | **Zuschütten und schweigen:** +10 Kohle, Arbeiter −6, Unternehmer +1 | **Die Kohle fördern:** −24 Geld, +45 Kohle, Arbeiter +1, Bauern −3 | **Umdrehen und weitergraben:** −30 Geld, −10 Holz, +10 Kohle, Arbeiter +5, Unternehmer −5 |
+| Der Wetterminister ist ein Held | **Höflich danken:** Arbeiter +1, Bauern +2, Unternehmer −3 | **Einen Orden verleihen:** −18 Geld, Arbeiter +1, Bauern +4 | **Sonne ins Ausland verkaufen:** +34 Geld, Bauern −7, Unternehmer +3 |
+| Der Wetterminister macht Regen | **Weitergießen lassen:** Arbeiter +1, Bauern −3, Unternehmer −3 | **Gießkannen für alle Höfe:** −24 Geld, Arbeiter −1, Bauern +6 | **Das Amt umbenennen:** +8 Geld, Bauern −6, Unternehmer +3 |
+| Der Wetterminister ist schuld | **Dich vor ihn stellen:** Arbeiter −2, Bauern −6 | **Den Minister entlassen:** −16 Geld, Arbeiter +1, Bauern +2, Unternehmer −1 | **Schirme für alle:** −30 Geld, Arbeiter +2, Bauern +2, Unternehmer +1 |
+
+„Dort“ ist der Bezirk der Stadt, in der der Zwerg steht. Es ist der Bezirk mit dem meisten freien Wohnraum, die Stadt steht mit dem Startwert fest.
+
+**Auf der Karte** ist zu sehen, was du angestellt hast. Das ist nur Bild: Kein Feld ist belegt, kein Klick bleibt hängen, und wo du baust, weicht es aus.
+- **Bierpreisbremse:** Solange sie läuft, steht bei Köln, München und Hamburg ein Festzelt auf einer freien Wiese
+- **Auf zum Mond:** Bei Köln wächst neben einem Gerüst die Rakete. Kommt das Nachspiel, hebt sie ab, sobald der Startplatz frei im Bild liegt, spätestens nach 14 Sekunden freier Sicht. Der Flug dauert 8 bis 10 Sekunden, auch in der Pause. So lange wartet die Akte. „Den Start ansehen“ in der Akte fährt hin und zeigt ihn noch einmal
+- **Im Rhein** schaut danach die Spitze heraus, bis du sie bergen lässt. Als Ausflugsziel bekommt sie ein Boot. Das leere Gerüst verschwindet 2 Monate nach dem Start. Wer nach dem Flug noch eine bestellt, sieht sie dort wachsen
+- **Gartenzwerge:** Der große Zwerg steht vom Nachspiel an neben dem Rathaus, bis du ihn abtragen lässt. Ein aufgestocktes Rathaus ist wieder höher als er
+- Wer im System wenig Bewegung eingestellt hat, sieht statt des Flugs 5 Sekunden lang ein stehendes Bild und dann das Ergebnis
+
+**Gemessen** über die Schnittstelle, Punkte beim Ergebnis der ersten Wahl gegenüber derselben Spielweise ohne Schnapsideen. Alle folgen der Beraterin und antworten gemischt:
+
+| Schnapsideen | Startwerte | Unterschied im Mittel |
+|---|---|---|
+| Zwei nützliche früh: Gartenzwerge und Kuh | 16 | +0,7 |
+| Zwei nützliche mit Blick auf die Wahl: Bierpreisbremse im Oktober 1951, Montag kurz vor der Wahl | 16 | +1,7 |
+| Fünf nützliche nacheinander | 16 | +0,5 |
+| Fünf nacheinander, immer mit einer schlechten Antwort | 16 | −2,6 |
+| Mond mit Schulgesetz ab November 1951, allein | 12 | +0,8 |
+| Derselbe Mond und dazu Kuh, Montag oder Bratwurst | 12 | +1,6 bis +2,0 |
+
+Beim Mond sind das Gesetz und die 8 Stahl vorgegeben, und gebaut wird nach derselben Liste wie ohne ihn. Zwischen einzelnen Startwerten schwankt der Unterschied um etwa 3 Punkte, weil jedes Nachspiel den Platz eines anderen Ereignisses nimmt. Wer keine Schnapsidee nutzt, spielt Schritt für Schritt dieselbe Partie wie ohne sie.
