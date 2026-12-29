@@ -284,15 +284,15 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 331 Tests in 20 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 362 Tests in 22 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
-| Nichts tun | 0 von 16, davon 5 schon vorher gestürzt | 19,2 % | 15,8 bis 23,0 % |
-| Der Beraterin folgen, Entscheidungen gemischt | 16 von 16 | 57,5 % | 53,2 bis 64,0 % |
-| Der Beraterin folgen, gute Entscheidungen | 16 von 16 | 65,1 % | 58,1 bis 68,4 % |
-| Der Beraterin folgen, schlechte Entscheidungen | 11 von 16 | 52,3 % | 42,3 bis 57,6 % |
-| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 16, davon 2 schon vorher gestürzt | 44,2 % | 39,9 bis 49,3 % |
+| Nichts tun | 0 von 16, davon 3 schon vorher gestürzt | 19,6 % | 16,9 bis 22,6 % |
+| Der Beraterin folgen, Entscheidungen gemischt | 16 von 16 | 58,7 % | 55,8 bis 63,0 % |
+| Der Beraterin folgen, gute Entscheidungen | 16 von 16 | 65,9 % | 59,4 bis 69,8 % |
+| Der Beraterin folgen, schlechte Entscheidungen | 11 von 16 | 52,6 % | 42,3 bis 58,6 % |
+| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 16, davon einer schon vorher gestürzt | 46,1 % | 41,9 bis 49,0 % |
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
