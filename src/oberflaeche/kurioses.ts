@@ -144,8 +144,11 @@ export class Kurioses {
   /** Merkt sich den Fund. Zurück kommt der Zusatz, wenn es der allererste ist. */
   private finde(k: Kuriositaet): string {
     if (this.kennt(k)) return '';
-    const erster = !Object.keys(this.funde).length;
-    this.funde = { ...this.funde, [k.name]: (this.funde[k.name] ?? 0) | 1 << k.nr };
+    // Ein zweites Fenster kann inzwischen mehr gefunden haben. Nichts davon geht verloren.
+    const da = liesFunde(liesZettel<unknown>(ZETTEL, null));
+    for (const n of Object.keys(this.funde) as Kuriosum[]) da[n] = (da[n] ?? 0) | this.funde[n]!;
+    const erster = !Object.keys(da).length;
+    this.funde = { ...da, [k.name]: (da[k.name] ?? 0) | 1 << k.nr };
     schreibZettel(ZETTEL, this.funde);
     return erster ? KURIOSTEXTE.erster : '';
   }

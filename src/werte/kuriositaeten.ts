@@ -121,11 +121,11 @@ export const KURIOSITAETEN = {
     ],
     album: '1951 feierte Lübeck 700 Jahre alte Wandbilder in der Marienkirche, sogar mit Briefmarken. 1952 zeigte sich der Maler selbst an: Etliche Figuren waren von ihm.',
   },
-  // bundestag.de, Textarchiv zum 15. September 1949
+  // bundestag.de, Textarchiv zum 15. September 1949. Wer es war, sagt das Album nicht.
   stimme: {
     titel: 'Die eigene Stimme', art: 'geschichte', wahr: true,
     texte: [{ wo: 'gesetze', solange: true, text: 'Es reicht, aber nur knapp. Eine der Stimmen ist deine eigene.' }],
-    album: 'Im September 1949 brauchte der erste Kanzler 202 Stimmen und bekam genau 202. Er habe sich natürlich selbst gewählt, sagte er später.',
+    album: 'Im September 1949 brauchte ein Kandidat für das Kanzleramt 202 Stimmen und bekam genau 202. Seine eigene war natürlich dabei, sagte er später.',
   },
   // Ohne Beleg, deshalb behauptet das Album nichts über den Dreh.
   schiff: {

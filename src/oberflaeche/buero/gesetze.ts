@@ -51,8 +51,7 @@ export class Gesetze implements Seite {
     return h('div', { class: `bu-ergebnis${lage ? lage.ja >= lage.noetig ? ' ja' : ' nein' : ''}`, 'data-merk': 'ergebnis' },
       h('p', {}, h('b', {}, lage ? String(lage.ja) : '100'), h('span', {}, lage ? `von ${lage.noetig} nötigen Stimmen` : 'Sitze im Parlament')),
       lage && h('div', { class: 'bu-mehrheit', 'aria-hidden': 'true' }, h('u', { style: `width:${lage.ja}%` }), h('i', { style: `left:${lage.noetig}%` })),
-      lage && h('p', {}, h('strong', {}, lage.ja >= lage.noetig ? 'Es käme durch' : `Es fehlen ${lage.noetig - lage.ja}`)),
-      zettelchen(this.b.leitstand.kurioses.aufBlatt('gesetze')));
+      lage && h('p', {}, h('strong', {}, lage.ja >= lage.noetig ? 'Es käme durch' : `Es fehlen ${lage.noetig - lage.ja}`)));
   }
 
   private vorlage(g: Gesetzansicht, stufe: number): HTMLElement {
@@ -60,7 +59,9 @@ export class Gesetze implements Seite {
     return h('div', { class: 'bu-vorlage', 'data-merk': 'vorlage' },
       h('h3', {}, titel), a ? h('p', { class: 'achtung' }, `Abstimmung ${inMonaten(a.in)}. Bis dahin kannst du Stimmen gewinnen.`) : null,
       folgenblock(g.stufen[stufe].folgen, b.politik.gruppen.map(x => x.name)),
-      !a && h('div', { class: 'bu-knoepfe' }, h('button', { class: 'bu-taste haupt', 'data-merk': 'antrag', onclick: () => b.tue({ art: 'antrag', gesetz: g.nr, stufe }, `Eingebracht: ${titel}. In drei Monaten wird abgestimmt.`) }, 'Antrag einbringen'), h('p', {}, 'Abgestimmt wird nach 3 Monaten.')));
+      !a && h('div', { class: 'bu-knoepfe' }, h('button', { class: 'bu-taste haupt', 'data-merk': 'antrag', onclick: () => b.tue({ art: 'antrag', gesetz: g.nr, stufe }, `Eingebracht: ${titel}. In drei Monaten wird abgestimmt.`) }, 'Antrag einbringen'), h('p', {}, 'Abgestimmt wird nach 3 Monaten.')),
+      // Neben dem Ergebnis ist Platz. Darunter schöbe der Zettel mitten im Werben um Stimmen alle Knöpfe weg.
+      zettelchen(b.leitstand.kurioses.aufBlatt('gesetze')));
   }
 
   private werkzeug(a: NonNullable<PolitikAnsicht['antrag']>): HTMLElement {

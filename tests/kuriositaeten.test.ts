@@ -150,6 +150,22 @@ describe('Kuriositäten: Funde und Album', () => {
     expect(t.k.funde).toEqual({ tuer: 1 });
   });
 
+  it('zwei offene Fenster nehmen einander nichts weg, und ein voller Speicher auch nicht', () => {
+    const a = tisch(land()), b = tisch(stelle(land(), 7));
+    a.klick(feldVon(a.p, 'tuer'));
+    b.klick(feldVon(b.p, 'elefant'));
+    // Im zweiten Fenster ist es nicht mehr der allererste Fund.
+    expect(b.k.amZeiger()!.zusatz).toBe('');
+    expect(JSON.parse(zettel[ZETTEL])).toEqual({ tuer: 1, elefant: 1 });
+    vi.stubGlobal('localStorage', { getItem: (n: string) => zettel[n] ?? null, setItem: () => { throw new Error('voll'); } });
+    b.haus(b.p.staaten[0].sitz);
+    expect(b.k.funde).toEqual({ tuer: 1, elefant: 1, hymne: 1 });
+    // Sobald wieder Platz ist, kommt das Fehlende mit hinein.
+    vi.stubGlobal('localStorage', { getItem: (n: string) => zettel[n] ?? null, setItem: (n: string, w: string) => { zettel[n] = w; } });
+    b.k.ausschnitte();
+    expect(JSON.parse(zettel[ZETTEL])).toEqual({ tuer: 1, elefant: 1, hymne: 1, marsmensch: 3 });
+  });
+
   it('nur der allererste Fund sagt, wo er landet', () => {
     const t = tisch(land());
     t.klick(feldVon(t.p, 'tuer'));
