@@ -152,7 +152,7 @@ describe('Anzeigen passen zum Spiel', () => {
       expect(istFrau(frau), frau).toBe(true);
       expect(istFrau(mann), mann).toBe(false);
     }
-    for (const { von } of Object.values(INNENSTAEDTE)) if (typeof von !== 'string') expect(istFrau(von.amt), von.name).toBe(['Adelheid', 'Meta'].includes(von.name.split(' ')[0]));
+    for (const { von } of Object.values(INNENSTAEDTE)) if (typeof von !== 'string') expect(istFrau(von.amt), von.name).toBe(['Apollonia', 'Gesine'].includes(von.name.split(' ')[0]));
   });
 
   it('Ketten sprechen von Nahrung wie der Rest des Spiels', () => {

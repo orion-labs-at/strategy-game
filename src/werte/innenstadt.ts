@@ -65,24 +65,24 @@ export interface Innenstadtwerte {
 /** Alle Menschen hier sind erfunden. */
 export const INNENSTAEDTE: Record<Innenstadt, Innenstadtwerte> = {
   Bonn: {
-    groesse: 'klein', von: { name: 'Adelheid Pützfeld', amt: 'Zimmervermittlerin' }, titel: 'Bonn braucht Betten',
+    groesse: 'klein', von: { name: 'Apollonia Pützfeld', amt: 'Zimmervermittlerin' }, titel: 'Bonn braucht Betten',
     text: 'Ein Abgeordneter wohnt noch neben der Waschküche. Das Bundeshaus bleibt, wie es ist. Es war teuer genug.',
     alt: 'Enge Gassen, schiefe Giebel. Staatsgäste gehen hintereinander.', neu: 'Breite Zufahrten für schwarze Limousinen. Bisher gibt es davon vier.',
   },
   Hamburg: {
-    groesse: 'gross', von: { name: 'Hinrich Wulffsen', amt: 'Hafenmeister' }, titel: 'Hamburg misst nach',
+    groesse: 'gross', von: { name: 'Broder Wulffsen', amt: 'Hafenmeister' }, titel: 'Hamburg misst nach',
     text: 'Durch die alten Gassen passte genau ein Lastwagen. Am Wochenende haben es zwei versucht.',
     alt: 'Wieder Backstein, wieder schmale Kontorhäuser. Der Wind kennt die Ecken noch.', neu: 'Straßen, auf denen sich zwei Lastwagen grüßen können. Der Wind freut sich auch.',
   },
   Bremen: {
-    groesse: 'klein', von: { name: 'Meta Lürssum', amt: 'Marktfrau' }, titel: 'Bremen sucht seinen Markt',
-    text: 'Meta steht mit ihren Heringen mitten im Nichts. Sie braucht einen Marktplatz. Oder einen Parkplatz, dann aber mit Dach.',
-    alt: 'Jeder Giebel kommt zurück, und der Markt dazwischen.', neu: 'Neue Häuser, neue Nachbarn. Der Hering bleibt derselbe.',
+    groesse: 'klein', von: { name: 'Gesine Brünjes', amt: 'Marktfrau' }, titel: 'Bremen sucht seinen Markt',
+    text: 'Gesine steht mit ihrem Käse mitten im Nichts. Sie braucht einen Marktplatz. Oder einen Parkplatz, dann aber mit Dach.',
+    alt: 'Jeder Giebel kommt zurück, und der Markt dazwischen.', neu: 'Neue Häuser, neue Nachbarn. Der Käse bleibt derselbe.',
   },
   Hannover: {
-    groesse: 'mittel', von: { name: 'Ewald Tünnermann', amt: 'Stadtbaurat' }, titel: 'Hannover hat Pläne',
-    text: 'Seine Pläne sind breit wie ein Flugplatz. Daneben hängt ein Foto von früher. Vor dem Foto bleiben mehr Leute stehen.',
-    alt: 'Fachwerk und krumme Gassen. Der Zirkel bleibt im Etui.', neu: 'Kreisel, Ring und Schnellstraße. Wer aussteigen will, sagt vorher Bescheid.',
+    groesse: 'mittel', von: { name: 'Ewald Tünnermann', amt: 'Bote im Bauamt' }, titel: 'Hannover hat Pläne',
+    text: 'Er trägt Pläne herum, breit wie ein Flugplatz. Im Bauamt hängt daneben ein Foto von früher. Vor dem Foto bleiben mehr Leute stehen.',
+    alt: 'Fachwerk und krumme Gassen. Der Zirkel bleibt im Etui.', neu: 'Breite Straßen und lange Kurven. Wer aussteigen will, sagt vorher Bescheid.',
   },
   Essen: {
     groesse: 'gross', von: 'direktor', titel: 'Essen will einkaufen',
@@ -110,7 +110,7 @@ export const INNENSTAEDTE: Record<Innenstadt, Innenstadtwerte> = {
     alt: 'Sandstein, steile Dächer, Gassen nach altem Plan. Der Lebkuchen passt wieder zum Haus.', neu: 'Gerade Straßen und helle Läden. Lebkuchen schmeckt auch unter Neonlicht.',
   },
   München: {
-    groesse: 'klein', von: { name: 'Korbinian Obermeier', amt: 'Wirt' }, titel: 'München hat Durst',
+    groesse: 'klein', von: { name: 'Korbinian Stadlhuber', amt: 'Wirt' }, titel: 'München hat Durst',
     text: 'Er will seine Wirtschaft genau so wieder, wie sie war. Nur das Klo darf moderner werden.',
     alt: 'Alles wie früher, nur die Dächer sind diesmal dicht.', neu: 'Breite Straßen und große Fenster. Der Biergarten bleibt, darüber wurde nicht abgestimmt.',
   },
