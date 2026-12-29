@@ -3,13 +3,14 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie oder verbraucht Zufall.
  */
 import {
-  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, gebaeudeVon, gegenlauf, haltungen, innenstadtBauten, istErfuellt, lage, laufendeAusgaben, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
+  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, faelltAus, gebaeudeVon, gegenlauf, haltungen, innenstadtBauten, istErfuellt, lage, laufendeAusgaben, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
   ganzeProzent, kommtAn, kraftwerke, landesgruende, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
 import { gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
-import { gegnerfigur, GEGNERRAHMEN } from './werte/gegnertexte';
+import { GEGNER } from './werte/gegner';
+import { gegnerfigur, GEGNERRAHMEN, gegnerworte } from './werte/gegnertexte';
 import { GRUNDPREIS } from './werte/handel';
 import { STADTSTILE } from './werte/innenstadt';
 import { AMPEL, AMPELNAMEN, HILFT, LAGE, type Kernwert, type Wertfrage } from './werte/lage';
@@ -237,7 +238,9 @@ export function zeitleiste(p: Partie): Termin[] {
   if (s.ziel) { const z = zielwerte(s.ziel.was); neu('ziel', s.ziel.bis, `Ziel: ${z.titel}`, `${Math.min(z.menge, Math.max(0, Math.floor(zielFortschritt(p, s))))} von ${z.menge} geschafft. ${z.text}.`); }
   if (s.ereignis) neu('bedenkzeit', s.ereignis.bis, `Bedenkzeit: ${ereigniswerte(s.ereignis.art).titel}`, `Danach gilt ${zitat(ereigniswerte(s.ereignis.art).wahlen[0].name)}.`, { bezirk: s.bezirke.length > 1 ? s.ereignis.bezirk : -1 });
   if (s.naht) neu('ankuendigung', s.naht.ab, 'Es liegt etwas in der Luft', vorfalltext(p, s, s.naht, ereigniswerte(s.naht.art).anzeichen), { bezirk: s.bezirke.length > 1 ? s.naht.bezirk : -1 });
-  const gegen = gegenlauf(s), rede = gegen?.reise.find(x => x.monat > m);
+  const gegen = gegenlauf(s), rede = gegen?.reise.find(x => x.monat > m && !faelltAus(gegen, x.monat)), duell = gegen ? gegen.wahl - GEGNER.duell : 0;
+  // Ab der Ankündigung, und bis der letzte Satz gesagt ist
+  if (gegen && m >= duell - 1 && !gegen.duell?.vertreten && (!gegen.duell || gegen.duell.antworten.length < gegen.duell.fragen.length)) neu('ankuendigung', duell, fuelle(GEGNERRAHMEN.terminDuell, gegnerworte(gegen.partei)), GEGNERRAHMEN.terminDuellText);
   if (rede) neu('ankuendigung', rede.monat, fuelle(GEGNERRAHMEN.terminRede, { kurz: gegnerfigur(gegen!.partei).kurz, im: imBezirk(s.bezirke[rede.bezirk].name) }), rede.leer ? GEGNERRAHMEN.schonDa : GEGNERRAHMEN.terminRedeText, { bezirk: rede.bezirk });
   const idee = s.schnaps?.at(-1), nachspiel = idee && idee.ende === undefined && s.nachspiel.some(x => ideeZu(x.art) === idee.was) ? schnapstermin(p, s) : null;
   if (nachspiel !== null) neu('ankuendigung', nachspiel, `Nachspiel: ${schnapswerte(idee!.was).titel}`, 'Was daraus wird, weiß noch niemand.', { etwa: true });

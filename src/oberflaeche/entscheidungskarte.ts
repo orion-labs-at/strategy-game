@@ -6,7 +6,7 @@ import { klammer, passbild } from './buero/zeichnung';
 import { druckwaechter, zeigeRest } from './dom';
 import type { Leitstand } from './leitstand';
 
-const VORGANG: Record<Entscheidung['art'], string> = { ereignis: 'Vorgang', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf', innenstadt: 'Stadtbild' };
+const VORGANG: Record<Entscheidung['art'], string> = { ereignis: 'Vorgang', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf', innenstadt: 'Stadtbild', duell: 'Einladung' };
 /** So lange liegt die Akte nach dem Stempel noch da */
 const STEMPEL_MS = 950;
 /** Eine frisch aufgegangene Akte nimmt so lange keine Antwort an. Sonst trifft der zweite Klick eines Doppelklicks eine Entscheidung. */

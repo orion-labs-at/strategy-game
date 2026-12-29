@@ -5,12 +5,14 @@
 import {
   besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, imBau, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
 import { figurwerte } from './werte/figuren';
 import type { GebaeudeTyp } from './werte/gebaeude';
+import { GEGNER } from './werte/gegner';
+import { DUELLRAHMEN, gegnerworte } from './werte/gegnertexte';
 import { INNENSTAEDTE, innenstadtpreis, STADTSTILE, STILLISTE, type Innenstadt, type Innenstadtwerte, type Stadtstil } from './werte/innenstadt';
 import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from './werte/handel';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
@@ -22,7 +24,7 @@ import type { Steuer } from './werte/steuern';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
 import { EUROPA } from './werte/europa';
 import { GROESSEN, landwerte, MEERE, OFFEN, REGIONEN, STAERKEN, STAERKENLISTE, STAERKEREGEL, type Flagge, type Landschaft, type Offen, type Staerke } from './werte/welt';
-import { anzahlText, gross, imBezirk, inMonaten, satz, zitat } from './werte/themen';
+import { anzahlText, fuelle, gross, imBezirk, inMonaten, satz, zitat } from './werte/themen';
 import { ZIELREGEL, zielwerte } from './werte/ziele';
 import { vereinsursache } from './vereinssicht';
 
@@ -350,7 +352,7 @@ export function dossier(p: Partie, nr: number): Dossier {
 export interface Entscheidung {
   /** Bleibt gleich, solange dieselbe Frage offen ist */
   schluessel: string;
-  art: 'ereignis' | 'angebot' | 'ziel' | 'versprechen' | 'innenstadt';
+  art: 'ereignis' | 'angebot' | 'ziel' | 'versprechen' | 'innenstadt' | 'duell';
   titel: string; text: string;
   /** Wer dir schreibt. `figur` ist gesetzt, wenn du ihn wiedertriffst. */
   absender: { name: string; amt: string; ort: string; figur: string | null } | null;
@@ -410,6 +412,17 @@ export function entscheidungen(p: Partie): Entscheidung[] {
           name: VERSPRECHEN[was].titel, text: `${VERSPRECHEN[was].text} ${versprechenStand(p, s, was)}`, grund: null, aktion: { art: 'versprechen' as const, was },
           folgen: versprechensfolgen(p, s),
         })),
+      ],
+    });
+  }
+  const gegen = gegenlauf(s);
+  if (gegen && !gegen.duell && m === gegen.wahl - GEGNER.duell) {
+    const T = DUELLRAHMEN.einladung, [wer] = [...GRUPPENLISTE].sort((a, b) => s.politik.stimmung[a] - s.politik.stimmung[b]);
+    liste.push({
+      schluessel: `d-${gegen.wahl}`, art: 'duell', titel: T.titel, text: fuelle(T.text, gegnerworte(gegen.partei)), in: 1, ...ohne, ursache: fuelle(T.ursache, { gruppe: GRUPPEN[wer].name, n: ganzeProzent(s.politik.stimmung[wer]) }),
+      wahlen: [
+        { name: T.weg, text: T.wegText, folgen: [{ text: 'keine Folgen', gut: true }], grund: null, aktion: { art: 'duell', runde: 0, antwort: 0 } },
+        { name: T.hin, text: T.hinText, folgen: [{ text: T.hinFolge, gut: true }, { text: T.hinRisiko, gut: false }], grund: null, aktion: { art: 'duell', runde: 0, antwort: 1 } },
       ],
     });
   }

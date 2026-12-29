@@ -8,7 +8,7 @@ import { launenfeld, wandkarte } from './wandkarte';
 
 /** So viele Depeschen liegen einzeln da, der Rest steht als Zahl darunter. */
 const DEPESCHEN = 3;
-const HERKUNFT: Record<Entscheidung['art'], string> = { ereignis: 'Depesche', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf', innenstadt: 'Stadtbild' };
+const HERKUNFT: Record<Entscheidung['art'], string> = { ereignis: 'Depesche', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf', innenstadt: 'Stadtbild', duell: 'Rundfunk' };
 /** Was auf die Unterlage passt. Eine Innenstadt eilt nie: Sie macht dem Leserbrief Platz und verdeckt nicht, was als Nächstes ansteht. */
 export function unterlage(fragen: readonly Entscheidung[], brief: boolean): { zeigt: readonly Entscheidung[]; termine: number } {
   const andere = fragen.filter(e => e.art !== 'innenstadt'), stadt = fragen.length > andere.length;

@@ -47,7 +47,7 @@ export class Wahlkampf implements Seite {
       x && h('div', { class: 'bu-rest', 'data-merk': 'rest' },
         h('i', { 'aria-hidden': 'true', title: fuelle(T.schwelle, { ziel: x.ziel }) }, h('u', { style: `width:${Math.min(100, x.jetzt / x.damals * 100)}%` }), h('b', { style: `left:${x.ziel / x.damals * 100}%` })),
         h('strong', {}, fuelle(x.jetzt > x.damals ? T.standMehr : T.stand, { n: x.jetzt, damals: x.damals })), wo),
-      v.loesung && h('div', { class: 'bu-tun', 'data-merk': 'tun' }, h('p', {}, v.loesung), !x && wo,
+      v.loesung && h('div', { class: 'bu-tun', 'data-merk': 'tun' }, h('p', {}, v.zugegeben && `${v.zugegeben} `, v.loesung), !x && wo,
         v.punkte > 0 && h('b', { class: 'nein', 'data-merk': 'punkte' }, minus(v.punkte))),
       v.stempel && h('i', { class: 'bu-abdruck' }, v.stempel));
   }
