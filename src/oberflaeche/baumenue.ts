@@ -6,6 +6,7 @@ import type { Leitstand } from './leitstand';
 export class Baumenue {
   private karten = new Map<GebaeudeTyp, { knopf: HTMLButtonElement; kosten: { feld: HTMLElement; reicht: () => boolean }[] }>();
   private hinweis = el('p', { class: 'bauhinweis' });
+  private bildfarbe = '';
 
   constructor(private leitstand: Leitstand) {
     const gruppen = new Map<string, Bauangebot[]>();
@@ -30,6 +31,10 @@ export class Baumenue {
 
   aktualisiere(): void {
     const typ = this.leitstand.bauTyp;
+    if (this.bildfarbe !== this.leitstand.bildfarbe) {
+      if (this.bildfarbe) for (const [t, { knopf }] of this.karten) knopf.querySelector('.gebaeudebild')!.replaceWith(gebaeudebild(t));
+      this.bildfarbe = this.leitstand.bildfarbe;
+    }
     for (const [t, { knopf, kosten }] of this.karten) {
       knopf.setAttribute('aria-pressed', String(t === typ));
       let alle = true;

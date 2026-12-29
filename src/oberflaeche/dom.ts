@@ -1,6 +1,7 @@
 import { fotografiere } from '../ansicht/buehne';
+import { zeichneFlagge } from '../ansicht/flagge';
 import { zeichneWare } from '../ansicht/warenbilder';
-import type { GebaeudeTyp, Ware } from '../schnittstelle';
+import { WAREN, type Flagge, type Folge, type GebaeudeTyp, type Mengen, type Ware } from '../schnittstelle';
 
 type Kind = Node | string | null | undefined | false;
 
@@ -42,6 +43,23 @@ export const warenbild = (ware: Ware, groesse = 24): HTMLCanvasElement => leinwa
   c.scale(groesse / 17, groesse / 17);
   zeichneWare(c, ware);
 });
+
+export const flaggenbild = (flagge: Flagge, breite = 36): HTMLCanvasElement => leinwand(breite, Math.round(breite * 0.64), 'flagge', c => zeichneFlagge(c, flagge, 0, 0, breite, Math.round(breite * 0.64)));
+
+/** Waren und Geld als kleine Bilder. Mit `vorhanden` wird rot, was fehlt. */
+export const kostenzeile = (mengen: Mengen, geld: number, vorhanden?: { vorrat: Readonly<Record<Ware, number>>; geld: number }): HTMLElement => el('span', { class: 'kosten' },
+  ...(Object.entries(mengen) as [Ware, number][]).map(([w, n]) => el('span', { title: WAREN[w].name, class: vorhanden && vorhanden.vorrat[w] < n ? 'fehlt' : '' }, warenbild(w, 15), String(n))),
+  !!geld && el('span', { title: 'Geld', class: vorhanden && vorhanden.geld < geld ? 'fehlt' : '' }, el('i', { class: 'muenze' }), String(geld)));
+
+export const folgenliste = (folgen: readonly Folge[]): HTMLElement => el('ul', { class: 'folgen' }, ...folgen.map(f => el('li', { class: f.gut ? 'ja' : 'nein' }, f.text)));
+
+/** Solange eine Maustaste gedrückt ist, darf ein Fenster nicht neu entstehen. Sonst ginge der Klick ins Leere. */
+export function druckwaechter(kasten: HTMLElement): () => boolean {
+  let gedrueckt = false;
+  kasten.addEventListener('pointerdown', () => { gedrueckt = true; });
+  for (const e of ['pointerup', 'pointercancel'] as const) window.addEventListener(e, () => setTimeout(() => { gedrueckt = false; }));
+  return () => gedrueckt;
+}
 
 const BILD = { breite: 168, hoehe: 136 };
 let bilder: Map<GebaeudeTyp, HTMLCanvasElement> | null = null;

@@ -19,3 +19,4 @@ export { beziehung, bewerteVertrag, sindNachbarn, vertragProblem, vertraegeVon, 
 export { rat, handelsrat, type Vorschlag } from './rat';
 export { punkte, rangliste, zielauswahl, zielFortschritt } from './rang';
 export { wahlProblem } from './ereignisse';
+export { besterPlatz } from './bauplatz';

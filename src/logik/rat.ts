@@ -180,7 +180,8 @@ export function handelsrat(p: Partie, nr: number, vorhaben: Pick<Vorschlag, 'kos
     else if ((w === 'erz' || w === 'oel' || w === 'stahl') && fluss < 0 && da < b.ab[w] * 1.5 && s.geld > 20) kaufe(b.ab[w] * 2, Math.min(c.schmerz, 1.5));
     else if (w === 'gueter' && fluss < 0 && frei > 40 && s.politik.zustimmung < 52) kaufe(b.ab[w], 1.4);
     else if (da < lager && fluss < 0.8 && frei > 60) kaufe(Math.min(lager, da + 6), 1.15);
-    else regeln[w] = { art: 'verkaufen', schwelle: Math.ceil(lager * 1.3 + 4), preis: da > lager * 2.5 ? 0.3 : 0.7 };
+    // Schwindet die Nahrung, bleibt mehr davon im Lager.
+    else regeln[w] = { art: 'verkaufen', schwelle: Math.ceil(lager * 1.3 + 4 + (w === 'nahrung' ? Math.max(0, -fluss) * 5 : 0)), preis: da > lager * 2.5 ? 0.3 : 0.7 };
   }
   return regeln;
 }

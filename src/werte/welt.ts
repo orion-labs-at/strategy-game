@@ -38,7 +38,7 @@ export const STAERKEREGEL = {
 
 export type Kontinent = 'arvenn' | 'dorsk' | 'lumeo' | 'sahmara' | 'ondara';
 export const KONTINENTE: Record<Kontinent, { name: string; x: number; y: number }> = {
-  arvenn: { name: 'ARVENN', x: 80, y: 1.5 }, dorsk: { name: 'DORSK', x: 150, y: 3 }, lumeo: { name: 'LUMEO', x: 14, y: 73 }, sahmara: { name: 'SAHMARA', x: 88, y: 94 }, ondara: { name: 'ONDARA', x: 157, y: 93 },
+  arvenn: { name: 'ARVENN', x: 45, y: 7 }, dorsk: { name: 'DORSK', x: 150, y: 3 }, lumeo: { name: 'LUMEO', x: 14, y: 73 }, sahmara: { name: 'SAHMARA', x: 88, y: 94 }, ondara: { name: 'ONDARA', x: 157, y: 93 },
 };
 export const GROESSEN = {
   gross: { name: 'Großmacht', rat: 'Viele Regionen, viel zu entscheiden' },

@@ -22,6 +22,7 @@ export class Ende {
       el('p', { class: 'unterzeile' }, `${zeit.datum}. ${lage.ende.text}`),
       el('dl', { class: 'bilanz' },
         zeile('Im Amt', jahre < 1 ? `${lage.ende.monat} Monate` : jahre === 1 ? '1 Jahr' : `${jahre} Jahre`),
+        zeile('In der Welt', `Platz ${staat.platz} von ${staat.von}`),
         zeile('Einwohner', String(Math.floor(staat.einwohner))),
         zeile('Gebäude', String(gebaeude.filter(g => !g.bau).length)),
         ...q.gruppen.map(g => zeile(g.name, `${Math.round(g.wert)} % zufrieden${g.gruende.find(([, w]) => w < 0) ? `. Größter Ärger: ${g.gruende.find(([, w]) => w < 0)![0]}` : ''}`))),

@@ -8,6 +8,8 @@ export const RAT = {
   baubedarf: { holz: 1.6, stein: 1.8, stahl: 0.6 } as Partial<Record<string, number>>,
   /** Ein Vorhaben, das fast so gut ist wie das beste, wird vorgezogen, wenn es bezahlbar ist. */
   fastSoGut: 0.55,
+  /** So viel Geld soll übrig bleiben, bevor der Berater auch Nebensachen vorschlägt */
+  polster: 120,
   /** Was weniger als so viel Gewinn je 100 Geld im Monat bringt, wird gar nicht erst vorgeschlagen. */
   mindestens: 0.5,
   /** So viele Vorhaben startet ein Bot höchstens in einem Monat */

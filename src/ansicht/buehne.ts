@@ -24,6 +24,8 @@ export interface Auftrag {
   bauTyp: GebaeudeTyp | null;
   probe: Bauprobe | null;
   plaetze: readonly number[];
+  /** Vom Berater empfohlenes Feld oder -1 */
+  empfohlen: number;
 }
 
 const HELLGRUEN = 0xb7e07a, GELB = 0xf2ca55, ROT = 0xe0533f, WEISS = 0xfff6dc, BLAU = 0x7cc0ee, BRAUN = 0xd9a35c;
@@ -125,6 +127,7 @@ export class Buehne {
     const marken = new Map<number, Marke>(), setze = (feld: number, farbe: number, staerke: number) => marken.set(feld, { feld, farbe, staerke });
     if (a.bauTyp) {
       for (const f of a.plaetze) setze(f, HELLGRUEN, 0.42);
+      if (a.empfohlen >= 0) setze(a.empfohlen, GELB, 0.65 + 0.3 * Math.sin(a.uhr * 4));
       if (a.probe) {
         for (const f of a.probe.neuland?.felder ?? []) setze(f, BLAU, 0.55);
         for (const f of a.probe.pfad?.slice(1, -1) ?? []) setze(f, BRAUN, 0.85);
