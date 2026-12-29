@@ -6,9 +6,9 @@ import { reisszwecke } from './zeichnung';
 /** Das Album „Kuriositäten“: je Fund ein eingeklebter Ausschnitt, ein Stempel und was daran stimmt. Es liegt erst da, wenn etwas drin ist. */
 export function albumblatt(l: Leitstand): HTMLElement | null {
   const a = album(l.kurioses.funde);
-  // Mit der Tabulatortaste erreichbar, dann rollen es auch die Pfeiltasten.
-  return a && h('section', { class: 'bu-bogen bu-album', 'aria-label': 'Album Kuriositäten', 'data-merk': 'album', tabindex: 0 },
-    h('header', {}, h('h2', {}, 'Kuriositäten'), h('p', {}, 'Gilt für alle deine Partien in diesem Browser.')),
+  return a && h('section', { class: 'bu-bogen bu-album', 'aria-label': 'Album Kuriositäten', 'data-merk': 'album' },
+    // Die Überschrift ist mit der Tabulatortaste erreichbar. Von dort rollen die Pfeiltasten weiter.
+    h('header', { tabindex: 0 }, h('h2', {}, 'Kuriositäten'), h('p', {}, 'Gilt für alle deine Partien in diesem Browser.')),
     h('div', { class: 'bu-albumseiten' }, ...a.seiten.map(s => h('article', { 'data-merk': s.name },
       h('h3', {}, s.titel),
       ...s.texte.map((t, i) => h('p', { class: 'bu-ausschnitt', 'data-merk': `t${i}` }, t)),
