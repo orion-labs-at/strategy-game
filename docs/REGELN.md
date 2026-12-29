@@ -61,7 +61,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
 | 21 | Geheimdienst | 8 |
-| 22 | Ereignisse, in Westdeutschland danach Leserbriefe | 3 |
+| 22 | Ereignisse, in Westdeutschland davor die Vereine und danach Leserbriefe | 3 |
 | 23 | Ziele, in Westdeutschland danach die Radiozeile des Monats (nur Verzierung), ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
 | | **E. Einmal für alle** | |
 | 24 | Rangliste, nur im Testlauf | 3 |
@@ -272,9 +272,10 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Trümmer und Wohnungssuchende | ja | nein |
 | Drei Wohnstufen und Winter | ja | ja |
 | Drei Gruppen, vier Parteien, acht Gesetze, drei Steuern | ja | ja |
-| Ereignisse | 24, dazu 7 Nachgeschichten | 12 |
+| Ereignisse | 24, dazu 7 Nachgeschichten und 12 Vereinsakten | 12 |
 | Weltlagen, die einen Weltpreis bewegen | 7 | 7 |
-| Leserbriefe | 13 | keine |
+| Leserbriefe | 13, dazu 8 von Vereinen | keine |
+| Seltsame Vereine | 8 in vier Paaren | nein |
 | Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel | ja | nein |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
@@ -286,7 +287,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 427 Tests in 24 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 463 Tests in 25 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
@@ -679,7 +680,46 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 
 ### Leserbriefe
 
-Es gibt 13 Briefe. Der erste kommt frühestens in Monat 5, dann folgt alle 4 bis 7 Monate einer. Jeder hat zwei Antworten mit kleiner Wirkung im Bezirk des Absenders. Manche kosten 4 bis 12 Geld. Nach 3 Monaten verfällt ein Brief. Nicht zu antworten kostet nichts. Haus Huschhusch schreibt immer aus Nürnberg und nur, solange gescherzt werden darf.
+Es gibt 13 Briefe. Der erste kommt frühestens in Monat 5, dann folgt alle 4 bis 7 Monate einer. Jeder hat zwei Antworten mit kleiner Wirkung im Bezirk des Absenders. Manche kosten 4 bis 12 Geld. Nach 3 Monaten verfällt ein Brief. Nicht zu antworten kostet nichts. Haus Huschhusch schreibt immer aus Nürnberg und nur, solange gescherzt werden darf. Auf manchen Plätzen kommt statt eines gewöhnlichen Briefs die Forderung eines Vereins.
+
+### Vereine
+
+Acht erfundene Vereine wachsen aus der Lage im Land, immer zwei sind sich spinnefeind. Sie nehmen nur vorhandene Plätze ein: einen Brief statt eines gewöhnlichen, eine Akte statt eines gewöhnlichen Ereignisses. Wer sie sind, wie groß und warum, steht im Büro unter Volk, ganz unten im Vereinsregister. Vereine gehören zu den Regeln, der Schalter „Satire“ blendet sie nicht aus.
+
+| Verein | Stadt | Wächst durch (3 Punkte / 2 Punkte) | Eigene Akte | Mit dem Gegner zusammen |
+|---|---|---|---|---|
+| Die Kreisdenker | Essen | Ärger im Land / Trümmer | Die große Wanderung nach Bonn | Die Spirale |
+| Bund für die gerade Linie | Köln | Trümmer / Aufbau | Ein zweiter Rhein | Die Spirale |
+| Bund der künftigen Millionäre | München | Zuversicht / Werke | Alle sind Chef | Millionär, zu gleichen Teilen |
+| Komitee Gleiche Teile | Bremen | leere Läden / Ärger der Arbeiter | Ein Krümel bleibt übrig | Millionär, zu gleichen Teilen |
+| Die Freunde der Apothekerin | Stuttgart | Zuversicht / Frost | Hollerstett geht in die Politik | Ein Formfehler |
+| Das Freiwillige Amt | Hannover | leere Kasse / Arbeitslose | Schon erledigt | Ein Formfehler |
+| Automobilclub ohne Automobil | Nürnberg | Werke / Zuversicht | Der erste Ferienstau | Die Umgehungsstraße |
+| Bürgerverein Woanders | Frankfurt | Aufbau / Schlote | Alles nach Woanders | Die Umgehungsstraße |
+
+**Fahrplan der ersten Wahlperiode:**
+
+| Monat | Was geschieht |
+|---|---|
+| 0 bis 5 | Im Register stehen zwei oder drei kleine Vereine, die in dieser Partie nicht als Anzeige erscheinen |
+| 6 | Der erste Verein entsteht. Es gewinnt das Paar, das im Vergleich zu einer üblichen Partie am besten zur Lage passt. Der Startwert gibt jedem Paar bis zu 0,6 dazu, sonst käme fast immer dasselbe |
+| 12 | Sein Gegner entsteht |
+| nächste zwei Briefplätze | Jeder schreibt dir einmal. Unter jeder Antwort steht, ob der Verein wächst oder schrumpft, und welche Akte droht |
+| 18 bis 25 | Wer einen Marktplatz füllt, bekommt seine Akte. Füllen beide einen, kommt stattdessen das Bündnis. Bis Monat 22 wartet sie, falls noch ein Brief aussteht |
+| 23 | War keiner groß genug, schläft das Paar ein |
+| ab 27 | Ruhe bis zur Wahl |
+
+**Größe:** von −30 bis 100. Unter 25 ist er ein Stammtisch, unter 45 ein voller Saal, unter 60 eine Halle, ab 60 füllt er einen Marktplatz. Der erste beginnt bei 20, der Gegner bei 30.
+
+**Zuwachs im Monat:** 2, dazu 2,5 bei üblicher Lage, höchstens das 1,6-Fache davon. Fehlt der Anlass ganz, sind es −3. Hat der Gegner mindestens 40, kommen 2 aus Protest dazu. Eine Antwort bringt +20 oder −50.
+
+**Was daraus folgt:** Wer beide Briefe liegen lässt, bekommt fast immer das Bündnis. Wer einen Verein füttert und den anderen bremst, bekommt meist die eigene Akte des gefütterten. Wer beide bremst, hat meist Ruhe.
+
+- **Wirkung:** Ein Brief bewegt höchstens 5 je Gruppe im Bezirk und kostet höchstens 12 Geld. Eine Akte bewegt höchstens 5 je Gruppe und kostet höchstens 20 Geld. Nach Wählern gewichtet bleibt jede Antwort unter 1 Punkt. Die erste Antwort kostet nie Geld und ärgert ein wenig, weil sie nach Ablauf der Frist gilt
+- **In der Not** entsteht kein Verein, und Briefe und Akten warten. Ist die Akte in Monat 26 noch nicht angekündigt, fällt sie aus. Vor ihr kommen Nachgeschichten der nächsten 4 Monate, eine laufende Schnapsidee und jedes ernste Ereignis, das schon reif ist
+- **Nach einer gewonnenen Wahl** beginnt der Fahrplan neu, mit einem Paar, das noch nicht dran war. Weil bis zur nächsten Wahl 48 Monate vergehen, streckt sich alles: Der erste Verein entsteht nach 10 Monaten, ab Monat 44 ist Ruhe. Jeder Verein kommt höchstens einmal je Partie
+- **Gemessen** mit 48 Startwerten bis zur ersten Wahl, der Beraterin gefolgt: Ohne Antwort auf Briefe steigt das Ergebnis im Mittel von 57,9 auf 58,5 %, mit der ersten Antwort von 57,8 auf 58,2 %, mit der letzten von 57,9 auf 58,1 %. Einzeln eingesetzt bewegt jede Antwort auf eine Vereinsakte die Wahl um −0,4 bis +0,9 Punkte und jede Antwort auf einen Vereinsbrief um höchstens 0,4 (16 Startwerte)
+- **Im Spielstand** bleibt, welcher Verein wann und in welchem Bezirk seinen großen Tag hatte und was du geantwortet hast. Darauf bauen später Umzüge und Spuren auf der Karte auf
 
 ### Satire am Rand
 

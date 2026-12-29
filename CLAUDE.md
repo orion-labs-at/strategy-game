@@ -29,6 +29,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `src/weltsicht.ts` | Teil der Schnittstelle: Welt, Handel, Entscheidungen, Rat | `logik/index.ts`, `werte` |
 | `src/lagesicht.ts` | Teil der Schnittstelle: Ampeln, „Warum?“, Zeitleiste, Fäden, Vergleich, Wahlabend | `logik/index.ts`, `werte` |
 | `src/satiresicht.ts` | Teil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Titel | `logik/index.ts`, `werte` |
+| `src/vereinssicht.ts` | Teil der Schnittstelle: Vereinsregister, wer hinter einem Vereinsbrief steht, „Warum jetzt“ bei Vereinsakten | `logik/index.ts`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht` |
 | `tests` | Regeln, ganze Partien, Texte, Kamera. Helfer in `hilfen.ts` | alles |
@@ -45,6 +46,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `ereignisse`, `figuren`, `leserbriefe`, `ziele` | Geschichten, wiederkehrende Personen, Briefe, Staatsziele |
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
 | `scherz` | Wann gelacht werden darf und worauf eine Zeile wartet (`Moment`) |
+| `vereine` | Acht Vereine in vier Paaren: Wortführer, woraus sie wachsen, Fahrplan, Größen. Ihre Briefe stehen in `leserbriefe`, ihre Akten in `ereignisse`, jeweils mit dem Feld `verein` |
 | `anzeigen`, `radio`, `fundstuecke`, `titel` | Satire am Rand: Anzeigen und Plakate, Sendungen, Tafeln, Zettel und Sätze der Beraterin, Titel am Wahlabend |
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
 | `karte` | Kartengröße, Gelände, Rohstoffe und Wegkosten für beide Partien, dazu die Form der Hauptstadtkarten |
@@ -64,6 +66,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
 | `presse`, `chronik`, `meldungen`, `buerger` | Was gedruckt, gemerkt, gemeldet und gesagt wird |
 | `scherz`, `verzierung` | `darfScherzen`, der einzige Schalter für jeden Witz, und welche Anzeige, Radiozeile oder Tafel gerade dran ist |
+| `vereine` | Gründung, Wachsen, Brief, Höhepunkt oder Bündnis der Vereine, nur in Westdeutschland und nur für den Spieler |
 | `landrat` | Beraterin in Westdeutschland |
 | `weltmarkt` | Handel in Westdeutschland |
 | `weltlage` | Weltwirtschaft und was die Weltpreise durcheinanderbringt, in beiden Umfängen |
@@ -88,7 +91,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur aus `logik/zufall.ts`. Über Wahl, Streik und Weltmarktkrisen entscheidet nie ein Wurf, sondern eine Ursache, die der Spieler vorher sieht.
 - **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots nehmen dieselben Aktionen zu denselben Kosten.
-- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht` und `satiresicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht` und `vereinssicht` liest nur. Tests vergleichen den Spielstand davor und danach.
 - **Zahlen gehören nach `src/werte`,** Texte ebenso. Neue Gesetze, Ereignisse, Briefe und Ziele sind nur Daten.
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.
 - **Jede Wirkung auf die Stimmung hat eine Ursache mit Namen,** die der Spieler sieht. Alle stehen in `ursachen` in `logik/stimmung.ts`.
@@ -117,7 +120,9 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Sparsam mit Mustern je Abschnitt:** eine Kommission, eine Warteschlange, ein Verein, der sich selbst auflöst.
 - **Probe:** Zwei Leute lesen laut vor. Wo keiner lacht, wird gestrichen.
 
-So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Was schon dran war, merkt sich `druck.zaehler` mit dem Monat. Der Schalter „Satire“ blendet nur aus, die Partie läuft gleich weiter. Er wirkt allein über `leitstand.satire`, die Oberfläche fragt nie `spiel.satire()` direkt. Vereine gibt es noch nicht: Zeilen mit `wann: { verein }` warten auf `hatVerein` in `logik/scherz.ts`.
+So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Was schon dran war, merkt sich `druck.zaehler` mit dem Monat. Der Schalter „Satire“ blendet nur aus, die Partie läuft gleich weiter. Er wirkt allein über `leitstand.satire`, die Oberfläche fragt nie `spiel.satire()` direkt. Zeilen mit `wann: { verein }` warten auf `hatVerein` in `logik/scherz.ts`.
+
+**Vereine sind Regeln, keine Verzierung.** Sie nehmen nur vorhandene Plätze ein: Ihr Brief kommt statt eines gewöhnlichen, ihre Akte über `nachspiel`. Neue Briefe und Akten gehören ans Ende ihrer Liste, weil die Stelle in `wuerfel` eingeht. Alle Monate in `VEREINSREGEL` gelten für die erste Wahlperiode, `fahrplan` rechnet spätere um. Wer die Zahlen ändert, misst nach: Alle vier Paare und alle drei Ausgänge sollen vorkommen, und das Wahlergebnis darf sich im Mittel um höchstens einen Punkt bewegen.
 
 ## Fallen
 

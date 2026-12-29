@@ -32,10 +32,10 @@ const wort = (k: Lagewert): string => LAGEWERTE[k];
 
 function zeile(s: Staat, v: Vereinslauf, lage: Record<Lagewert, number>, darf: boolean): Registerzeile {
   const { name, zusatz } = VEREINE[v.art], { grund } = zulauf(v.art, lage), wach = v.ende === undefined, streit = imStreit(s, v) ? `Wut auf ${VEREINE[gegnerVon(v.art)].wen}` : null;
-  const zulauftext = grund.length ? `Zulauf durch: ${[...grund.map(wort), ...(streit ? [streit] : [])].join(', ')}.` : streit ? `Zulauf nur noch durch ${streit}.` : REGISTER.ohneAnlass;
+  const zulauftext = grund.length ? `Grund: ${[...grund.map(wort), ...(streit ? [streit] : [])].join(', ')}.` : streit ? `Einziger Grund: ${streit}.` : REGISTER.ohneAnlass;
   return {
     art: v.art, name, ort: WORTFUEHRER[v.art].stadt, wach, groesse: wach ? groesse(v.stand).name : null, trend: wach && v.stand !== v.vormonat ? v.stand - v.vormonat : null, zusatz: darf && wach && zusatz || null,
-    text: v.ende === 'schlaeft' ? REGISTER.schlaeft : v.ende === 'gross' ? `Hatte seinen großen Tag: ${akte(hoehepunktVon(v.art), v.da!)}.` : v.ende ? `Hat sich mit dem Gegner geeinigt: ${akte(buendnisVon(v.art), v.da!)}.` : zulauftext,
+    text: v.ende === 'schlaeft' ? REGISTER.schlaeft : v.ende === 'gross' ? `Der große Tag: ${akte(hoehepunktVon(v.art), v.da!)}.` : v.ende ? `Einig mit dem Gegner: ${akte(buendnisVon(v.art), v.da!)}.` : zulauftext,
   };
 }
 
@@ -54,7 +54,7 @@ export function vereinspost(s: Staat, brief: Briefart): Vereinspost | null {
   const art = briefwerte(brief).verein, v = art && s.vereine?.find(x => x.art === art);
   if (!art || !v) return null;
   const { name, spruch = null } = VEREINE[art], titel = (e: Ereignisart): string => satz(ereigniswerte(e).titel), zuZweit = laufende(s).length > 1;
-  return { name, groesse: groesse(v.stand).name, spruch, danach: `Wird er ein Marktplatz, kommt: ${titel(hoehepunktVon(art))}${zuZweit ? ` Werden es beide, kommt: ${titel(buendnisVon(art))}` : ''}` };
+  return { name, groesse: groesse(v.stand).name, spruch, danach: `Füllt der Verein einen Marktplatz, kommt: ${titel(hoehepunktVon(art))}${zuZweit ? ` Schafft es auch der Gegner, kommt: ${titel(buendnisVon(art))}` : ''}` };
 }
 
 /** Warum eine Vereinsakte gerade jetzt kommt, sonst null */

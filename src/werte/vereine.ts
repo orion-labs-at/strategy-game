@@ -118,7 +118,7 @@ export const VEREINSREGEL = {
 export const WAECHST = 20, SCHRUMPFT = -50;
 
 export const REGISTER = {
-  erklaert: 'Vereine wachsen aus der Lage im Land. Füllt einer einen Marktplatz, hast du bald eine Akte von ihm auf dem Tisch.',
+  erklaert: 'Vereine wachsen aus der Lage im Land. Füllt einer auf Dauer einen Marktplatz, liegt irgendwann eine Akte von ihm auf deinem Tisch.',
   /** Steht immer zuletzt */
   regierung: { name: 'Die Regierung.', text: '14 Mitglieder, nach eigener Zählung das ganze Land.' },
   ohneAnlass: 'Der Anlass ist weg, die Leute auch.',
