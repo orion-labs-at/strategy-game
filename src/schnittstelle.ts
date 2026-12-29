@@ -30,6 +30,7 @@ import {
   type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
+import { geltende, type Kuriositaet } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
 
 export type { Ausgabe, Ende, Gesetz, Grund, Gruppe, Haltung, Partei, Steuer, Versprechen };
@@ -57,6 +58,8 @@ export { VERTRAG } from './werte/handel';
 export { BERATERIN } from './werte/rat';
 export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
 export type { Schnapsgruppe, Schnapsidee } from './werte/schnapsideen';
+export type { Kuriositaet } from './kuriosesicht';
+export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';
 
 export type Tempo = (typeof TEMPI)[number];
@@ -402,6 +405,8 @@ export interface Spiel {
   schnapsideen(): Schnapsansicht | null;
   /** Dasselbe für die Karte: was läuft, wo der große Zwerg steht, wann die Rakete startet */
   schnapslage(): Schnapslage;
+  /** Easter Eggs, die gerade zu finden sind: Name, Text, Feld und Häuser. Leer im Testlauf Europa. Rechnet jedes Mal neu, also nicht in jedem Bild fragen. */
+  kuriositaeten(): Kuriositaet[];
   /** Der offene Leserbrief, oder null. Er eilt nicht und gehört nicht zu `entscheidungen()`. */
   leserbrief(): Leserbrief | null;
   /** Region der eigenen Hauptstadt */
@@ -488,6 +493,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     leserbrief: () => leserbrief(p),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s) }; },
+    kuriositaeten: () => geltende(p),
     heimat: () => heimat(p),
     profil: () => p.staaten[SPIELER].profil,
     pruefeAntrag: (gesetz, stufe) => abstimmungslage(p, gesetz, stufe),

@@ -9,6 +9,7 @@ import { Boden, type Marke } from './boden';
 import { Kamera } from './kamera';
 import type { Bauart } from './gebaeudemodelle';
 import { dichteFuer, miss, neueMessung, STUFEN, type Grafikstufe, type Grafikwahl } from './grafikstufen';
+import { Fundstuecke, type Kuriosbild } from './kurioses';
 import { Leben } from './leben';
 import { stimmeFarbenAb, Tageslauf, type Tagesstand } from './licht';
 import { Natur } from './natur';
@@ -37,6 +38,8 @@ export interface Auftrag {
   tagnacht?: boolean;
   /** Von Fenstern verdeckte Flächen. Die Bezirksschilder weichen ihnen aus. */
   verdeckt?: readonly Kasten[];
+  /** Easter Eggs auf der Karte: Name, Feld, Haus und wie oft schon draufgeklickt wurde */
+  kurioses?: readonly Kuriosbild[];
 }
 
 const HELLGRUEN = 0xb7e07a, GELB = 0xf2ca55, ROT = 0xe0533f, WEISS = 0xfff6dc, BLAU = 0x7cc0ee, BRAUN = 0xd9a35c;
@@ -56,6 +59,7 @@ export class Buehne {
   private leben!: Leben;
   private schilder!: Schilder;
   private verkehr!: Verkehr;
+  private fundstuecke!: Fundstuecke;
   /** Tageszeit, für Bilder auch von außen stellbar */
   readonly tag = new Tageslauf();
   private readonly ruhig = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -93,7 +97,7 @@ export class Buehne {
   /** Neue oder geladene Partie: Landschaft von Grund auf neu bauen. */
   private baueWelt(karte: Karte, farbe: string): void {
     this.boden?.gibFrei();
-    if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe]) {
+    if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe]) {
       this.szene.remove(g);
       g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); });
     }
@@ -105,8 +109,9 @@ export class Buehne {
     this.bauten = new Bauten(this.relief, farbe);
     this.leben = new Leben(this.relief, farbe);
     this.verkehr = new Verkehr(this.relief, this.bauten.licht);
+    this.fundstuecke = new Fundstuecke(this.relief, karte.breite);
     this.schilder = new Schilder(this.ebene, this.kamera, this.bauten, this.leben);
-    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe);
+    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe);
   }
 
   /** Für Messungen beim Entwickeln */
@@ -144,6 +149,7 @@ export class Buehne {
     this.bauten.licht.uGross.value = 1 + 0.75 * Math.max(0, this.kamera.weite - 0.4);
     this.bauten.gleicheAb(lage, karte, a.spielsekunden, a.uhr);
     this.verkehr.zeichne(lage, a.spielsekunden, leben);
+    this.fundstuecke.zeichne(a.kurioses ?? []);
     this.leben.beobachte(lage.gebaeude);
     this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, this.demo(lage, karte), a.uhr, tag.nacht, leben);
     this.leuchte(tag.nacht);

@@ -14,7 +14,7 @@ export class Zeigertext {
   }
 
   aktualisiere(): void {
-    const { bauTyp, probe, karte, schwebt, menue, maus } = this.leitstand, zeilen: [string, string][] = [];
+    const { bauTyp, probe, karte, schwebt, menue, maus, kurioses } = this.leitstand, zeilen: [string, string][] = [], spruch = kurioses.amZeiger();
     if (menue.offen || this.leitstand.lagekarte.gross) { /* nichts */ }
     else if (schwebt >= 0 && bauTyp && probe) {
       if (probe.grund) zeilen.push(['nein', probe.grund]);
@@ -32,6 +32,7 @@ export class Zeigertext {
         for (const s of probe.schadet) zeilen.push(['achtung', `${this.leitstand.name(s.gebaeude)} fällt von ${Math.round(s.vorher * 100)} auf ${Math.round(s.nachher * 100)} %`]);
       }
     } else if (bauTyp && maus && schwebt < 0) zeilen.push(['nein', 'Hier endet die Karte.']);
+    else if (spruch) zeilen.push(['', spruch.text], ...spruch.zusatz ? [['leise', spruch.zusatz] as [string, string]] : []);
     else if (schwebt >= 0 && karte.bebaut[schwebt]) {
       const g = this.leitstand.lage.gebaeude.find(x => x.nr === karte.bebaut[schwebt]);
       // Über das gewählte Gebäude steht schon alles in der Auskunft.

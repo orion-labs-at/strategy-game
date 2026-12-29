@@ -13,6 +13,7 @@ import { ladeEinstellungen, merkeEinstellungen, type Einstellungen } from './ein
 import { richteEingabeEin } from './eingabe';
 import { Entscheidungskarte } from './entscheidungskarte';
 import { Kopfleiste } from './kopfleiste';
+import { Kurioses } from './kurioses';
 import { Marktfenster } from './marktfenster';
 import { Menue } from './menue';
 import { lade, speichere, type Platz } from './speicher';
@@ -68,6 +69,8 @@ export class Leitstand {
   readonly berater: Berater;
   /** Akte mit der offenen Entscheidung. Der Schreibtisch schlägt sie gezielt auf. */
   readonly akte: Entscheidungskarte;
+  /** Easter Eggs: was gerade zu finden ist und was schon im Album klebt */
+  readonly kurioses = new Kurioses(this);
   /** Kartenebene Stimmung und der Wechsel von Tag und Nacht. Beides ist nur Anzeige. */
   stimmung = false;
   tagnacht = true;
@@ -122,7 +125,7 @@ export class Leitstand {
     this.akte = new Entscheidungskarte(this);
     this.zeigertext = new Zeigertext(this);
     this.titelblatt = new Titelblatt(this);
-    this.anzeigen = [this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.titelblatt, this.warum, this.akte, this.ende, this.menue];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.titelblatt, this.warum, this.akte, this.ende, this.menue];
     this.stelleEin({});
   }
 
@@ -181,7 +184,7 @@ export class Leitstand {
     else if (!this.staat.offen) this.buehne.zeichne({
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
-      ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [],
+      ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [], kurioses: this.kurioses.bilder,
     });
     if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage, this.stimmung); }
     this.zeigertext.aktualisiere();
@@ -191,7 +194,7 @@ export class Leitstand {
   /** In jedem Bild neu, denn auch die Karte kann sich unter der Maus bewegen. */
   sucheFeld(): void {
     this.schwebt = this.maus && !this.lagekarte.gross ? this.buehne.feldUnter(this.maus.x, this.maus.y, this.lage, !!this.bauTyp) : -1;
-    this.leinwand.classList.toggle('schild', !!this.maus && !this.bauTyp && !!this.buehne.schildUnter(this.maus.x, this.maus.y));
+    this.leinwand.classList.toggle('schild', !!this.maus && !this.bauTyp && (this.kurioses.istHier(this.schwebt) || !!this.buehne.schildUnter(this.maus.x, this.maus.y)));
   }
 
   /** Texte und Zahlen brauchen keine 60 Bilder pro Sekunde. */
@@ -394,6 +397,7 @@ export class Leitstand {
     if (!this.bauTyp) {
       const nr = this.karte.bebaut[feld], typ = this.lage.gebaeude.find(g => g.nr === nr)?.typ;
       if (this.imLand && (typ === 'sitz' || typ === 'stadtkern')) this.nachgefragt = true;
+      this.kurioses.klicke(feld, nr);
       this.waehle(nr);
       return;
     }
@@ -461,6 +465,7 @@ export class Leitstand {
     this.karte = this.spiel.karte();
     this.lage = this.spiel.lage();
     this.faerbeBilder();
+    this.kurioses.vergiss();
     this.lagekarte.vergiss();
     this.titelblatt.vergiss();
     this.akte.vergiss();

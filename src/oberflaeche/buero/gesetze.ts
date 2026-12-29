@@ -1,4 +1,5 @@
 import type { Gesetz, Haltung, Partei, PolitikAnsicht } from '../../schnittstelle';
+import { zettelchen } from './album';
 import { h, inMonaten, mitZeichen, nochMonate, svg } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
 import { folgenblock } from './folgenblock';
@@ -50,7 +51,8 @@ export class Gesetze implements Seite {
     return h('div', { class: `bu-ergebnis${lage ? lage.ja >= lage.noetig ? ' ja' : ' nein' : ''}`, 'data-merk': 'ergebnis' },
       h('p', {}, h('b', {}, lage ? String(lage.ja) : '100'), h('span', {}, lage ? `von ${lage.noetig} nötigen Stimmen` : 'Sitze im Parlament')),
       lage && h('div', { class: 'bu-mehrheit', 'aria-hidden': 'true' }, h('u', { style: `width:${lage.ja}%` }), h('i', { style: `left:${lage.noetig}%` })),
-      lage && h('p', {}, h('strong', {}, lage.ja >= lage.noetig ? 'Es käme durch' : `Es fehlen ${lage.noetig - lage.ja}`)));
+      lage && h('p', {}, h('strong', {}, lage.ja >= lage.noetig ? 'Es käme durch' : `Es fehlen ${lage.noetig - lage.ja}`)),
+      zettelchen(this.b.leitstand.kurioses.aufBlatt('gesetze')));
   }
 
   private vorlage(g: Gesetzansicht, stufe: number): HTMLElement {
