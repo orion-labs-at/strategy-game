@@ -75,16 +75,16 @@ export const LINIEN = [
 /** Gleisnetz: Abschnitte zum Malen und ganze Linien für die Züge */
 export interface Gleisnetz { abschnitte: Map<string, { felder: number[]; bebaut: number }>; linien: Strecke[] }
 
-/** Legt die Gleise um Häuser herum. Abschnitte von `alt` bleiben liegen, solange niemand auf ihnen gebaut hat. */
-export function gleisnetz(karte: Karte, alt?: Gleisnetz): Gleisnetz {
-  const n = karte.breite, bebaut = (felder: readonly number[]) => felder.reduce((s, f) => s + (karte.bebaut[f] ? 1 : 0), 0), liegt = new Set<number>(), stehen = new Set(karte.strasse);
+/** Legt die Gleise um Häuser und um die Felder in `belegt` herum. Abschnitte von `alt` bleiben liegen, solange ihnen dort nichts Neues im Weg steht. */
+export function gleisnetz(karte: Karte, alt?: Gleisnetz, belegt: readonly number[] = []): Gleisnetz {
+  const n = karte.breite, voll = (f: number) => !!karte.bebaut[f] || belegt.includes(f), bebaut = (felder: readonly number[]) => felder.reduce((s, f) => s + (voll(f) ? 1 : 0), 0), liegt = new Set<number>(), stehen = new Set(karte.strasse);
   const abschnitte: Gleisnetz['abschnitte'] = new Map();
   // Der Bahnhof liegt am Stadtrand auf dem nächsten freien Feld.
   const bahnhof = new Map(karte.staedte.map(s => {
     let best = s.feld, wert = Infinity;
     for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) {
       const x = s.x + dx, y = s.y + dy, f = y * n + x;
-      if (x < 0 || y < 0 || x >= n || y >= n || karte.bebaut[f] || karte.weg[f] || karte.gelaende[f] === GELAENDE.wasser || karte.gelaende[f] === GELAENDE.fluss || karte.gelaende[f] === GELAENDE.gebirge) continue;
+      if (x < 0 || y < 0 || x >= n || y >= n || voll(f) || karte.weg[f] || karte.gelaende[f] === GELAENDE.wasser || karte.gelaende[f] === GELAENDE.fluss || karte.gelaende[f] === GELAENDE.gebirge) continue;
       const w = Math.hypot(dx, dy) + (dy < 0 ? 0.4 : 0) + (dx < 0 ? 0.1 : 0);
       if (w < wert) { wert = w; best = f; }
     }
@@ -93,7 +93,7 @@ export function gleisnetz(karte: Karte, alt?: Gleisnetz): Gleisnetz {
   const kosten = (f: number): number => {
     const g = karte.gelaende[f];
     if (g === GELAENDE.wasser) return Infinity;
-    return (liegt.has(f) ? 0.45 : 1) * ((g === GELAENDE.gebirge ? 14 : g === GELAENDE.fluss ? 7 : g === GELAENDE.wald ? 1.5 : 1) + (karte.bebaut[f] ? 40 : 0) + (stehen.has(f) ? 2 : karte.weg[f] ? 1.2 : 0) + (karte.rohstoff[f] ? 1 : 0) + (karte.bezirk[f] < 0 ? 3 : 0));
+    return (liegt.has(f) ? 0.45 : 1) * ((g === GELAENDE.gebirge ? 14 : g === GELAENDE.fluss ? 7 : g === GELAENDE.wald ? 1.5 : 1) + (voll(f) ? 40 : 0) + (stehen.has(f) ? 2 : karte.weg[f] ? 1.2 : 0) + (karte.rohstoff[f] ? 1 : 0) + (karte.bezirk[f] < 0 ? 3 : 0));
   };
   const linien = LINIEN.map(linie => {
     const felder: number[] = [];

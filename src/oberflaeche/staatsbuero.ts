@@ -5,17 +5,18 @@ import type { Buero, Seite, Ziel } from './buero/blatt';
 import { Gesetze } from './buero/gesetze';
 import { Haushalt } from './buero/haushalt';
 import { Presse } from './buero/presse';
+import { Schnapsideen } from './buero/schnapsideen';
 import { Schreibtisch } from './buero/schreibtisch';
 import { Tendenz } from './buero/tendenz';
 import { Volk } from './buero/volk';
 import { druckwaechter, zeigeRest } from './dom';
 import type { Bueroblatt, Leitstand } from './leitstand';
 
-const REITER: readonly [Bueroblatt, string][] = [['schreibtisch', 'Schreibtisch'], ['haushalt', 'Haushalt'], ['volk', 'Volk'], ['gesetze', 'Gesetze'], ['presse', 'Presse']];
+const REITER: readonly [Bueroblatt, string][] = [['schreibtisch', 'Schreibtisch'], ['haushalt', 'Haushalt'], ['volk', 'Volk'], ['gesetze', 'Gesetze'], ['presse', 'Presse'], ['schnapsideen', 'Schnapsideen']];
 /** So lange bleibt eine Rückmeldung stehen */
 const HINWEIS_MS = 5000;
 
-/** Das Büro: ein Schreibtisch und vier Akten. Es füllt alles unter der Kopfleiste, das Spiel läuft weiter. */
+/** Das Büro: ein Schreibtisch, vier Akten und eine Schublade. Es füllt alles unter der Kopfleiste, das Spiel läuft weiter. */
 export class Staatsbuero implements Buero {
   offen = false;
   politik!: PolitikAnsicht;
@@ -31,7 +32,7 @@ export class Staatsbuero implements Buero {
   private readonly gedrueckt = druckwaechter(this.kasten);
 
   constructor(readonly leitstand: Leitstand) {
-    this.seiten = { schreibtisch: new Schreibtisch(this), haushalt: new Haushalt(this), volk: new Volk(this), gesetze: new Gesetze(this), presse: new Presse(this) };
+    this.seiten = { schreibtisch: new Schreibtisch(this), haushalt: new Haushalt(this), volk: new Volk(this), gesetze: new Gesetze(this), presse: new Presse(this), schnapsideen: new Schnapsideen(this) };
     this.kasten.addEventListener('scroll', () => this.rolle(), true);
     new ResizeObserver(() => this.rolle()).observe(this.kasten);
     leitstand.wurzel.append(this.kasten);
@@ -48,6 +49,7 @@ export class Staatsbuero implements Buero {
     this.offen = offen;
     this.kasten.hidden = !offen;
     this.hinweis = null;
+    this.leitstand.kurioses.schliesse();
     this.stand = '';
     document.body.classList.toggle('staat-offen', offen);
     if (!offen) return;
@@ -74,6 +76,7 @@ export class Staatsbuero implements Buero {
   aktualisiere(sofort = false): void {
     const { lage, spiel } = this.leitstand, partie = `${lage.startwert}/${lage.umfang}`;
     if (partie !== this.partie) { this.partie = partie; this.blatt = 'schreibtisch'; for (const s of Object.values(this.seiten)) s.vergiss?.(); }
+    if (this.blatt === 'schnapsideen' && lage.umfang !== 'land') this.blatt = 'schreibtisch';
     this.tendenz.merke(partie, lage.zeit.monat, lage.staat.bezirke);
     if (!this.offen || !sofort && this.gedrueckt()) return;
     if (this.hinweis && performance.now() > this.hinweis.bis) this.hinweis = null;
@@ -94,19 +97,20 @@ export class Staatsbuero implements Buero {
     if (blatt === this.blatt) return;
     this.blatt = blatt;
     this.hinweis = null;
+    this.leitstand.kurioses.schliesse();
   }
 
   private reiter(fragen: number): HTMLElement {
-    const wechsle = (b: Bueroblatt): void => { this.blaettere(b); this.neu(); };
+    const wechsle = (b: Bueroblatt): void => { this.blaettere(b); this.neu(); }, alle = REITER.filter(([b]) => b !== 'schnapsideen' || this.leitstand.lage.umfang === 'land');
     return h('nav', { class: 'bu-reiter', 'data-merk': 'reiter' },
-      h('div', { role: 'tablist', 'aria-label': 'Blätter im Büro' }, ...REITER.map(([b, name], i) => h('button', {
+      h('div', { role: 'tablist', 'aria-label': 'Blätter im Büro' }, ...alle.map(([b, name], i) => h('button', {
         role: 'tab', 'data-merk': `r-${b}`, 'aria-selected': String(b === this.blatt), tabindex: b === this.blatt ? 0 : -1, onclick: () => wechsle(b),
         onkeydown: (e: KeyboardEvent) => {
-          const n = REITER.length, ziel = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+          const n = alle.length, ziel = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
           if (ziel === undefined) return;
           e.preventDefault();
-          wechsle(REITER[ziel][0]);
-          this.kasten.querySelector<HTMLElement>(`[data-merk="r-${REITER[ziel][0]}"]`)?.focus();
+          wechsle(alle[ziel][0]);
+          this.kasten.querySelector<HTMLElement>(`[data-merk="r-${alle[ziel][0]}"]`)?.focus();
         },
       }, name, b === 'schreibtisch' && fragen > 0 && h('b', { class: 'bu-zahl', title: 'Offene Entscheidungen' }, String(fragen), h('span', { class: 'bu-nur-vorlesen' }, ' offen'))))),
       h('button', { class: 'bu-zu', title: 'Zurück zum Land (Esc)', onclick: () => this.leitstand.schalteStaat(false) }, 'Büro verlassen'));

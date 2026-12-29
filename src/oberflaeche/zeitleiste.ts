@@ -58,7 +58,7 @@ export class Zeitleiste {
     const kopf = el('span', { class: 'wann' }, i ? m % 12 ? name.slice(0, 3) : String(jahr) : 'Heute');
     if (!erster) return el('li', { class: klasse }, el('div', { title: `${name} ${jahr}` }, kopf));
     return el('li', { class: klasse }, el('button', { 'data-merk': `m${m}`, 'aria-expanded': String(this.auf === m), title: `${name} ${jahr}\n${hier.map(t => t.titel).join('\n')}`, onclick: () => this.schlage(m) },
-      kopf, el('span', { class: 'was' }, ...hier.slice(0, 3).map(t => zeichen(BILD[t.art], 15))), el('span', { class: 'titel' }, hier.length > 1 ? `${hier.length} Termine` : erster.titel.replace(/^(Abstimmung|Versprechen|Ziel|Bedenkzeit|Erste Rate|Letzte Rate): |^(Der|Die|Das) /, ''))));
+      kopf, el('span', { class: 'was' }, ...hier.slice(0, 3).map(t => zeichen(BILD[t.art], 15))), el('span', { class: 'titel' }, hier.length > 1 ? `${hier.length} Termine` : erster.titel.replace(/^(Abstimmung|Versprechen|Ziel|Bedenkzeit|Erste Rate|Letzte Rate|Erste Einnahme|Letzte Einnahme|Nachspiel): |^(Der|Die|Das) /, ''))));
   }
 
   private maleZettel(): void {
@@ -82,7 +82,7 @@ export class Zeitleiste {
       case 'ziel': return knopf('Zum Schreibtisch', () => { if (l.imLand) l.schalteStaat(true, 'schreibtisch'); else l.schalteWelt(true, 'ziele'); });
       case 'steuer': case 'raten': return knopf('Zum Haushalt', () => l.schalteStaat(true, 'haushalt'));
       case 'winter': return knopf('Kohle prüfen', () => l.schalteHandel(true, 'kohle'));
-      case 'ankuendigung': return t.titel.startsWith('Weltmarkt') ? knopf('Zum Handel', () => l.schalteHandel(true)) : null;
+      case 'ankuendigung': return t.titel.startsWith('Weltmarkt') ? knopf('Zum Handel', () => l.schalteHandel(true)) : t.titel.startsWith('Nachspiel') ? knopf('Zu den Schnapsideen', () => l.schalteStaat(true, 'schnapsideen')) : null;
       default: return null;
     }
   }

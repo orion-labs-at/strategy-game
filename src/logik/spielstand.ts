@@ -4,6 +4,7 @@ import { ZIELE } from '../werte/ziele';
 import { EREIGNISSE, ereigniswerte, WELTLAGEN } from '../werte/ereignisse';
 import { FIGUREN } from '../werte/figuren';
 import { BRIEFE } from '../werte/leserbriefe';
+import { SCHNAPSIDEEN, schnapswerte } from '../werte/schnapsideen';
 import { OFFEN, REGIONEN } from '../werte/welt';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEILISTE, STREIK } from '../werte/politik';
 import { AUSGABENLISTE, STEUERLISTE, steuerwerte } from '../werte/steuern';
@@ -61,8 +62,16 @@ function istHeil(p: Partie): boolean {
     && b.nachhall.every(x => typeof x.text === 'string' && !!x.wert) && (!b.streik || (b.streik.gruppe in GRUPPEN && zahl(b.streik.ab) && zahl(b.streik.bis)));
   const steuerHeil = (s: Staat) => STEUERLISTE.every(x => { const w = steuerwerte(x), satz = s.steuern[x]; return zahl(satz) && satz >= w.min && satz <= w.max && zahl(s.steuerAb[x]); });
   const buchHeil = (b: Buch) => WARENLISTE.every(w => [b.zu, b.ab, b.einfuhr, b.ausfuhr, b.fremd].every(x => zahl(x[w]))) && STEUERLISTE.every(x => zahl(b.steuern[x])) && AUSGABENLISTE.every(x => zahl(b.ausgaben[x])) && [b.verkauf, b.regionen, b.handel].every(zahl);
+  // Schnapsideen fehlen, bis die erste erlassen ist. Nur die letzte darf noch laufen, und dann muss ihr Nachspiel irgendwo warten.
+  const schnapsHeil = (s: Staat) => s.schnaps === undefined || (Array.isArray(s.schnaps) && new Set(s.schnaps.map(x => x.was)).size === s.schnaps.length && s.schnaps.every((x, i, alle) => {
+    if (!(x.was in SCHNAPSIDEEN) || !zahl(x.seit)) return false;
+    const w = schnapswerte(x.was), da = x.da !== undefined, meins = (y: { art: Staat['nachspiel'][number]['art'] } | null) => !!y && w.nachspiele.includes(y.art);
+    if (da !== (x.nach !== undefined) || da && !(zahl(x.da) && (x.bezirk === -1 || !!s.bezirke[x.bezirk!]) && w.nachspiele.includes(x.nach!))) return false;
+    if (x.ende !== undefined) return da && zahl(x.ende) && !!ereigniswerte(x.nach!).wahlen[x.wahl!];
+    return i === alle.length - 1 && (da ? meins(s.ereignis) : s.nachspiel.some(meins) || meins(s.naht));
+  }));
   const geschichteHeil = (s: Staat) => Object.entries(s.reife).every(([a, n]) => a in EREIGNISSE && zahl(n)) && s.nachspiel.every(x => x.art in EREIGNISSE && zahl(x.ab)) && s.nachwirkung.every(x => [x.ab, x.bis, x.geld].every(zahl) && !!x.stimmung)
-    && Object.entries(s.gedaechtnis).every(([f, liste]) => f in FIGUREN && liste.every(e => !!ereigniswerte(e.art)?.wahlen[e.wahl])) && (!s.brief || (s.brief.art in BRIEFE && !!s.bezirke[s.brief.bezirk] && zahl(s.brief.bis))) && zahl(s.briefAb);
+    && Object.entries(s.gedaechtnis).every(([f, liste]) => f in FIGUREN && liste.every(e => !!ereigniswerte(e.art)?.wahlen[e.wahl])) && (!s.brief || (s.brief.art in BRIEFE && !!s.bezirke[s.brief.bezirk] && zahl(s.brief.bis))) && zahl(s.briefAb) && schnapsHeil(s);
   const staatHeil = (s: Staat, i: number) => (i === 0 ? s.kern === null : !!s.kern && Object.keys(GEBAEUDE).every(t => zahl(s.kern!.haeuser[t as keyof typeof GEBAEUDE])) && s.kern.bau.every(b => b.typ in GEBAEUDE && zahl(b.fertig)) && zahl(s.kern.guete) && s.kern.stufe >= 1 && s.kern.stufe <= WOHNEN.stufen.length)
     && s.bezirke.length > 0 && s.bezirke.every(bezirkHeil) && steuerHeil(s) && [s.kaelte, s.schon.nahrung, s.schon.kohle].every(zahl) && !!s.gewarnt
     && [s.ansehen, s.kraft, s.zielAb, s.ereignisAb, s.brennstoff, s.angebotAb, s.zaehler.ausfuhr, s.zaehler.gueter, s.zaehler.stufen, s.zaehler.geraeumt].every(zahl) && s.verlauf.every(zahl)

@@ -25,6 +25,7 @@ import { halteRede, neuePolitik, politikMonat, sageZu, stelleAntrag, versprich, 
 import { kraftMonat, rangMonat, waehleZiel, zielMonat } from './rang';
 import { hauptstadt, neueRegion, projekteMonat, regionenMonat, starteProjekt } from './regionen';
 import { routen } from './routen';
+import { erlasse, schnapsMonat } from './schnapsideen';
 import { neuerBezirk } from './stimmung';
 import { ladeKarte, richteEin } from './szenario';
 import { heizeKraftwerke } from './strom';
@@ -130,6 +131,7 @@ export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: stri
     case 'staatsziel': return waehleZiel(p, s, aktion.was);
     case 'entscheide': return entscheide(p, s, aktion.wahl);
     case 'leserbrief': return beantworte(s, aktion.antwort);
+    case 'schnapsidee': return erlasse(p, s, aktion.was);
   }
 }
 
@@ -164,7 +166,7 @@ function monatEnde(p: Partie): void {
   const allein = p.umfang === 'land';
   if (allein) weltmarktMonat(p); else handelsmonat(p);
   for (const s of p.staaten) { const urnen = wahltag(p, s); politikMonat(p, s, monatswechsel(p, s), urnen); }
-  for (const s of welt) { kraftMonat(s); ereignisMonat(p, s); briefMonat(p, s); zielMonat(p, s); }
+  for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); ereignisMonat(p, s); briefMonat(p, s); zielMonat(p, s); }
   // Allein auf der Karte gibt es niemanden zu überholen.
   if (!allein) rangMonat(p);
 }

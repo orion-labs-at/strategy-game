@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { istTreffbar } from '../src/ansicht/blick';
 import { ton } from '../src/ansicht/farben';
@@ -6,12 +7,14 @@ import { lastwagen, lokomotive } from '../src/ansicht/fahrzeuge';
 import { bauwerk, geruest, varianten, warenmodell } from '../src/ansicht/gebaeudemodelle';
 import { AUSLAND, gebieteVon, innere, MEER, schriftplaetze } from '../src/ansicht/grenzen';
 import { ENTFERNUNG, Kamera } from '../src/ansicht/kamera';
+import { Fundstuecke, type Kuriosbild, type Kuriosblick } from '../src/ansicht/kurioses';
+import { aufGleis, dampferberg, drehort, elefant, fassbock, gleisring, holzfass, ortsschild, RUNDE, spielzeuglok, spielzeugwagen, tuer } from '../src/ansicht/kuriosmodelle';
 import { Tageslauf, tagesstand } from '../src/ansicht/licht';
 import { BRUECKENHOEHE, Relief } from '../src/ansicht/relief';
 import { buendle, freierPlatz, type Kasten } from '../src/ansicht/schilder';
 import { laune, launenfarbe } from '../src/ansicht/stimmungsbild';
 import { gleisnetz, schiffsweg, SCHRITT, strassen, verkehrsmenge } from '../src/ansicht/strecken';
-import { GELAENDE, neuesSpiel, WARENLISTE, type GebaeudeTyp } from '../src/schnittstelle';
+import { GELAENDE, neuesSpiel, WARENLISTE, type GebaeudeTyp, type Kuriosum } from '../src/schnittstelle';
 
 const kamera = (): Kamera => {
   const k = new Kamera(60);
@@ -223,6 +226,13 @@ describe('Verkehr', () => {
     expect(gleisnetz(karte, netz).linien.map(l => l.felder)).toEqual(netz.linien.map(l => l.felder));
   });
 
+  it('Gleise machen einem Easter Egg Platz und bleiben danach liegen', () => {
+    const netz = gleisnetz(karte), l = netz.linien[0].felder, feld = l.slice(20, -20).find(f => !karte.bebaut[f] && !karte.strasse.includes(f) && karte.gelaende[f] === GELAENDE.gras)!, neu = gleisnetz(karte, netz, [feld]);
+    expect(neu.linien).toHaveLength(3);
+    for (const x of neu.linien) expect(x.felder).not.toContain(feld);
+    expect(gleisnetz(karte, neu).linien.map(x => x.felder)).toEqual(neu.linien.map(x => x.felder));
+  });
+
   it('wächst mit Arbeit und Warenbewegung und bleibt begrenzt', () => {
     const { staat } = spiel.lage(), wenig = verkehrsmenge({ ...staat, stellen: 0 }), mehr = verkehrsmenge({ ...staat, stellen: 600, besetzung: 1 }), voll = verkehrsmenge({ ...staat, stellen: 1e6, besetzung: 1 });
     expect(mehr.laster).toBeGreaterThan(wenig.laster);
@@ -234,6 +244,69 @@ describe('Verkehr', () => {
     const alt = neuesSpiel(7, undefined, 'europa').karte();
     expect([strassen(alt).length, gleisnetz(alt).linien.length, schiffsweg(alt)]).toEqual([0, 0, null]);
     expect(n).toBe(60);
+  });
+});
+
+describe('Easter Eggs auf der Karte', () => {
+  const karte = neuesSpiel(7).karte(), relief = new Relief(karte), n = karte.breite, k = kamera();
+  const ei = (name: Kuriosum, feld: number, mehr: Partial<Kuriosbild> = {}): Kuriosbild => ({ name, feld, haus: 0, klicks: 0, fertig: false, ...mehr });
+  const blick = (mehr: Partial<Kuriosblick> = {}): Kuriosblick => ({ kamera: k, uhr: 2, sekunden: 0.05, ruhig: false, frei: -1, ...mehr });
+  const mitte = 30 * n + 30, neu = (): Fundstuecke => new Fundstuecke(relief, n, { uNacht: { value: 0 }, uGross: { value: 1 } });
+  const netze = (f: Fundstuecke): Mesh[] => { const r: Mesh[] = []; f.gruppe.traverse(o => { if (o instanceof Mesh) r.push(o); }); return r; };
+
+  it('jedes Modell bleibt klein und auf seinem Feld', () => {
+    const eben = () => 0, alle = { schild: ortsschild(eben), tuer: tuer(eben), elefant: elefant(eben), bock: fassbock(eben, false), laeuft: fassbock(eben, true), fass: holzfass(), drehort: drehort(eben), dampfer: dampferberg(eben), gleis: gleisring(), lok: spielzeuglok(), wagen: spielzeugwagen() };
+    for (const [name, m] of Object.entries(alle)) {
+      const g = m.geometrie(), { min, max } = (g.computeBoundingBox(), g.boundingBox!);
+      expect(Math.max(-min.x, max.x, -min.z, max.z), name).toBeLessThan(0.6);
+      expect(max.y, name).toBeLessThan(0.75);
+      expect(g.attributes.position.count / 3, name).toBeLessThan(2000);
+    }
+  });
+
+  it('die Bahn fährt im Kreis, ohne Sprung und immer am Rand des Felds', () => {
+    let alt = aufGleis(0);
+    for (let s = 0.01; s <= RUNDE + 0.01; s += 0.01) { const p = aufGleis(s); expect(Math.hypot(p.x - alt.x, p.z - alt.z)).toBeLessThan(0.011); expect(Math.max(Math.abs(p.x), Math.abs(p.z))).toBeGreaterThan(0.45); alt = p; }
+    expect(aufGleis(RUNDE).x).toBeCloseTo(aufGleis(0).x);
+    expect(aufGleis(-0.1).z).toBeCloseTo(aufGleis(RUNDE - 0.1).z);
+  });
+
+  it('nichts bleibt liegen, wenn ein Ei verschwindet oder die Partie wechselt', () => {
+    const f = neu(), weg = new Set<string>();
+    f.zeichne([ei('fass', mitte), ei('bahn', mitte + 3, { haus: 9 }), ei('tuer', mitte + 6)], blick());
+    const alle = netze(f);
+    expect(alle).toHaveLength(6);
+    for (const m of alle) m.geometry.addEventListener('dispose', () => weg.add(m.uuid));
+    f.zeichne([ei('tuer', mitte + 6)], blick());
+    expect([netze(f).length, weg.size]).toEqual([1, 5]);
+    f.gibFrei();
+    expect([f.gruppe.children.length, weg.size]).toEqual([0, 6]);
+  });
+
+  it('das Fass wackelt nur nach einem Schlag, wird wieder still und bleibt bei weniger Bewegung stehen', () => {
+    for (const ruhig of [false, true]) {
+      const f = neu(), schlag = [ei('fass', mitte, { klicks: 1 })];
+      f.zeichne([ei('fass', mitte)], blick({ ruhig }));
+      const fass = netze(f)[1];
+      expect(fass.rotation.z).toBe(0);
+      let weit = 0;
+      for (let i = 0; i < 40; i++) { f.zeichne(schlag, blick({ ruhig })); weit = Math.max(weit, Math.abs(fass.rotation.z)); }
+      expect(weit > 0.05, `ruhig ${ruhig}`).toBe(!ruhig);
+      expect(Math.abs(fass.rotation.z)).toBe(0);
+    }
+  });
+
+  it('außer Sicht steht die Bahn, und beim Bauen macht ein Ei unter der Maus Platz', () => {
+    const f = neu(), fern = 2 * n + 2, liste = [ei('bahn', fern, { haus: 9 }), ei('elefant', mitte)];
+    f.zeichne(liste, blick());
+    const lok = netze(f)[1], ort = lok.position.clone();
+    f.zeichne(liste, blick({ uhr: 9, frei: mitte }));
+    expect(lok.position.equals(ort)).toBe(true);
+    expect(f.gruppe.children[1].visible).toBe(false);
+    f.zeichne([ei('bahn', mitte, { haus: 9 }), ei('elefant', mitte + 3)], blick({ uhr: 9 }));
+    const nah = netze(f)[1], hier = nah.position.clone();
+    f.zeichne([ei('bahn', mitte, { haus: 9 }), ei('elefant', mitte + 3)], blick({ uhr: 12 }));
+    expect(nah.position.distanceTo(hier)).toBeGreaterThan(0.1);
   });
 });
 

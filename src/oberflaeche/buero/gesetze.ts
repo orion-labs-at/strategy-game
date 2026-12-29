@@ -1,4 +1,5 @@
 import type { Gesetz, Haltung, Partei, PolitikAnsicht } from '../../schnittstelle';
+import { zettelchen } from './album';
 import { h, inMonaten, mitZeichen, nochMonate, svg } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
 import { folgenblock } from './folgenblock';
@@ -58,7 +59,9 @@ export class Gesetze implements Seite {
     return h('div', { class: 'bu-vorlage', 'data-merk': 'vorlage' },
       h('h3', {}, titel), a ? h('p', { class: 'achtung' }, `Abstimmung ${inMonaten(a.in)}. Bis dahin kannst du Stimmen gewinnen.`) : null,
       folgenblock(g.stufen[stufe].folgen, b.politik.gruppen.map(x => x.name)),
-      !a && h('div', { class: 'bu-knoepfe' }, h('button', { class: 'bu-taste haupt', 'data-merk': 'antrag', onclick: () => b.tue({ art: 'antrag', gesetz: g.nr, stufe }, `Eingebracht: ${titel}. In drei Monaten wird abgestimmt.`) }, 'Antrag einbringen'), h('p', {}, 'Abgestimmt wird nach 3 Monaten.')));
+      !a && h('div', { class: 'bu-knoepfe' }, h('button', { class: 'bu-taste haupt', 'data-merk': 'antrag', onclick: () => b.tue({ art: 'antrag', gesetz: g.nr, stufe }, `Eingebracht: ${titel}. In drei Monaten wird abgestimmt.`) }, 'Antrag einbringen'), h('p', {}, 'Abgestimmt wird nach 3 Monaten.')),
+      // Neben dem Ergebnis ist Platz. Darunter schöbe der Zettel mitten im Werben um Stimmen alle Knöpfe weg.
+      zettelchen(b.leitstand.kurioses.aufBlatt('gesetze')));
   }
 
   private werkzeug(a: NonNullable<PolitikAnsicht['antrag']>): HTMLElement {

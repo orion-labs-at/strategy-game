@@ -5,6 +5,7 @@ import type { Ausgabenart, Steuer } from '../werte/steuern';
 import type { Rekord } from '../werte/bots';
 import type { Ereignisart, Lagewert } from '../werte/ereignisse';
 import type { Figur } from '../werte/figuren';
+import type { Schnapsidee } from '../werte/schnapsideen';
 import type { Briefart } from '../werte/leserbriefe';
 import type { Kraftwerksart, Projekt } from '../werte/regionen';
 import type { Mengen, Ware } from '../werte/waren';
@@ -212,6 +213,8 @@ export interface Staat {
   nachspiel: { art: Ereignisart; ab: number; bezirk: number }[];
   /** Was über Monate weiterwirkt: Raten, Zuschüsse und Haltungen. Gilt von `ab` bis vor `bis`. */
   nachwirkung: { text: string; ab: number; bis: number; geld: number; stimmung: Partial<Record<Gruppe, number>> }[];
+  /** Schnapsideen in der Reihenfolge, in der du sie erlassen hast. Nur die letzte kann noch laufen. Fehlt vor der ersten. */
+  schnaps?: Schnapslauf[];
   /** Was sich die Figuren gemerkt haben, das Älteste zuerst */
   gedaechtnis: Partial<Record<Figur, Erlebnis[]>>;
   /** Leserbrief, der auf eine Antwort wartet, und der Monat, ab dem der nächste kommt */
@@ -231,6 +234,18 @@ export interface Staat {
 
 /** Ein Ereignis an einem Ort. `bezirk` -1 = das ganze Land, `ort` steht beim Absender, `weil` nennt die stärksten Gründe. */
 export interface Vorfall { art: Ereignisart; bezirk: number; ort: string; weil: Lagewert[] }
+/** Eine erlassene Schnapsidee. Sie läuft, bis ihr Nachspiel beantwortet ist. */
+export interface Schnapslauf {
+  was: Schnapsidee;
+  seit: number;
+  /** Monat, in dem das Nachspiel auf dem Tisch lag, welches es wurde und in welchem Bezirk, -1 = im ganzen Land */
+  da?: number;
+  nach?: Ereignisart;
+  bezirk?: number;
+  /** Monat und Nummer deiner Antwort darauf */
+  ende?: number;
+  wahl?: number;
+}
 export interface Erlebnis { art: Ereignisart; wahl: number; monat: number }
 
 /** Ein Eintrag im Geschichtsbuch der Partie. Wichtiges bleibt, wenn es voll ist. */
@@ -431,6 +446,8 @@ export type Aktion =
   | { art: 'staatsziel'; was: Zielart }
   | { art: 'entscheide'; wahl: number }
   /** Antwortet auf den offenen Leserbrief. null legt ihn weg. */
-  | { art: 'leserbrief'; antwort: number | null };
+  | { art: 'leserbrief'; antwort: number | null }
+  /** Erlässt eine Schnapsidee. Nur in `land` */
+  | { art: 'schnapsidee'; was: Schnapsidee };
 
 export type Ergebnis = { ok: true } | { ok: false; grund: string };
