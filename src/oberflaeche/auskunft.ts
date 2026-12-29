@@ -1,16 +1,13 @@
-import { arbeitstempo, eintraege, gebaeudeVon, ladungText, lage, landflaeche, rundweg, type Gebaeude } from '../logik';
-import { BETRIEB } from '../werte/wirtschaft';
-import { gebaeudeWerte } from '../werte/gebaeude';
-import { SPIELER, STAATEN } from '../werte/staaten';
-import { WAREN, type Mengen } from '../werte/waren';
+import { WAREN, type Auskunft, type GebaeudeAnsicht, type Ladung } from '../schnittstelle';
 import { echte, el, gebaeudebild, setze, warenbild } from './dom';
-import type { Spiel } from './spiel';
+import type { Leitstand } from './leitstand';
 import { felder } from './zeigertext';
 
 const sek = (n: number): string => `${Math.round(n)} s`;
+const ladungText = (last: readonly Ladung[]): string => last.map(l => `${l.menge} ${WAREN[l.ware].name}`).join(' und ');
 
 /** Seitenfenster mit allem, was über das gewählte Gebäude zu sagen ist */
-export class Auskunft {
+export class AuskunftKasten {
   private kasten = el('aside', { class: 'auskunft', 'aria-label': 'Auskunft', hidden: true });
   private fuer = '';
   private lage = el('p', { class: 'lage' });
@@ -20,70 +17,60 @@ export class Auskunft {
   private meldung = el('p', { class: 'nein', role: 'alert' });
   private sicher = false;
 
-  constructor(private spiel: Spiel) {
+  constructor(private leitstand: Leitstand) {
     this.abriss = el('button', { class: 'taste gefahr', onclick: () => this.reisseAb() }, 'Abreißen');
-    spiel.wurzel.append(this.kasten);
+    leitstand.wurzel.append(this.kasten);
   }
 
   aktualisiere(): void {
-    const { partie: p, auswahl } = this.spiel, g = p.gebaeude[auswahl];
-    const fuer = g ? `${g.nr}:${!!g.bau}:${p.startwert}` : '';
+    const { lage, auswahl, spiel } = this.leitstand, g = lage.gebaeude.find(x => x.nr === auswahl), a = g && spiel.auskunft(g.nr);
+    const fuer = g ? `${g.nr}:${!!g.bau}:${lage.startwert}` : '';
     if (fuer !== this.fuer) {
       this.fuer = fuer;
       this.sicher = false;
       this.meldung.textContent = '';
-      if (g) this.baueAuf(g);
+      if (g && a) this.baueAuf(g, a);
       this.kasten.hidden = !g;
     }
-    if (!g) return;
-    const eigen = g.staat === SPIELER, l = lage(p, g);
-    setze(this.lage, eigen ? l.text : `Gehört zu ${STAATEN[g.staat].name}, geführt von ${STAATEN[g.staat].fuehrung}.`);
-    this.lage.dataset.art = eigen ? l.art : '';
-    this.fuelleZeilen(eigen ? this.angaben(g) : [['Verhalten', 'Dieser Staat handelt ab Etappe 3.']]);
-    const betrieb = gebaeudeWerte(g.typ).betrieb;
-    const anteil = g.bau ? g.bau.zeit / gebaeudeWerte(g.typ).bauzeit : betrieb && g.imGang ? g.arbeit / betrieb.dauer : 0;
-    this.balken.style.transform = `scaleX(${anteil})`;
+    if (!g || !a) return;
+    setze(this.lage, g.lage.text);
+    this.lage.dataset.art = g.lage.art;
+    this.fuelleZeilen(this.angaben(a));
+    this.balken.style.transform = `scaleX(${g.bau ? g.bau.fortschritt : g.arbeit ?? 0})`;
     setze(this.abriss, this.sicher ? 'Wirklich abreißen?' : g.bau ? 'Bau abbrechen' : 'Abreißen');
   }
 
-  private baueAuf(g: Gebaeude): void {
-    const w = gebaeudeWerte(g.typ), eigen = g.staat === SPIELER, hatBalken = eigen && (g.bau || w.betrieb);
+  private baueAuf(g: GebaeudeAnsicht, a: Auskunft): void {
     this.zeilen.replaceChildren();
     this.kasten.replaceChildren(...echte([
-      el('button', { class: 'zu', title: 'Schließen (Esc)', 'aria-label': 'Schließen', onclick: () => this.spiel.waehle(0) }, '×'),
-      el('div', { class: 'titel' }, gebaeudebild(g.typ, 84, 70), el('div', {}, el('h2', {}, w.name), this.lage)),
-      hatBalken && el('div', { class: 'balken', 'aria-hidden': 'true' }, this.balken),
-      el('p', { class: 'beschreibung' }, w.beschreibung),
+      el('button', { class: 'zu', title: 'Schließen (Esc)', 'aria-label': 'Schließen', onclick: () => this.leitstand.waehle(0) }, '×'),
+      el('div', { class: 'titel' }, gebaeudebild(g.typ, 'gross'), el('div', {}, el('h2', {}, g.name), this.lage)),
+      (g.bau || a.betrieb) && el('div', { class: 'balken', 'aria-hidden': 'true' }, this.balken),
+      el('p', { class: 'beschreibung' }, a.beschreibung),
       this.zeilen,
       this.meldung,
-      eigen && !w.fest && this.abriss,
+      !a.fest && this.abriss,
     ]));
   }
 
-  private angaben(g: Gebaeude): [string, string | Node][] {
-    const p = this.spiel.partie, w = gebaeudeWerte(g.typ), z: [string, string | Node][] = [];
-    if (g.bau) {
-      z.push(['Material', `${g.bau.geliefert} von ${g.bau.gesamt} angekommen`]);
-      z.push(['Weg vom Lager', felder(g.pfad.length - 1)]);
-      return z;
+  private angaben(a: Auskunft): [string, string | Node][] {
+    const z: [string, string | Node][] = [];
+    if (a.material) return [['Material', `${a.material.da} von ${a.material.gesamt} angekommen`], ['Weg vom Lager', felder(a.weg)]];
+    if (a.betrieb) {
+      const b = a.betrieb;
+      if (b.ertrag !== null) z.push(['Ertrag', `${Math.round(b.ertrag * 100)} %`]);
+      if (b.eingang.length) z.push(['Rohstoffe', vorratsliste(b.eingang)]);
+      z.push(['Fertig', vorratsliste(b.ausgang)]);
+      z.push(['Arbeitsgang', b.dauer === null ? 'steht still' : `${ladungText(b.ausgang)} in ${sek(b.dauer)}`]);
+      z.push(['Träger', `${felder(a.weg)}, hin und zurück ${sek(b.rundweg)}`]);
+      if (b.dauer !== null && b.rundweg > b.dauer) z.push(['Tipp', `Der Weg bremst: nur alle ${sek(b.rundweg)} eine Lieferung. Ein Lagerhaus in der Nähe hilft.`]);
+      z.push(['Unterwegs', !a.traeger ? 'Träger wartet im Haus' : `${a.traeger.last.length ? ladungText(a.traeger.last) : 'ohne Last'}, ${a.traeger.zumLager ? 'zum Lager' : 'zurück'}`]);
+      z.push(['Arbeiter', String(a.arbeiter)]);
     }
-    if (w.betrieb) {
-      const b = w.betrieb, tempo = arbeitstempo(p, g.staat) * g.ertrag, runde = rundweg(g);
-      const takt = tempo > 0 ? Math.max(b.dauer / tempo, runde) : Infinity;
-      if (w.standort) z.push(['Ertrag', `${Math.round(g.ertrag * 100)} %`]);
-      if (b.eingang) z.push(['Rohstoffe', vorratsliste(b.eingang, g.eingang, BETRIEB.eingangGaenge)]);
-      z.push(['Fertig', vorratsliste(b.ausgang, g.ausgang, BETRIEB.ausgangGaenge)]);
-      z.push(['Arbeitsgang', tempo > 0 ? `${ladungText(eintraege(b.ausgang).map(([ware, menge]) => ({ ware, menge })))} in ${sek(b.dauer / tempo)}` : 'steht still']);
-      z.push(['Träger', `${felder(g.pfad.length - 1)}, hin und zurück ${sek(runde)}`]);
-      if (runde > b.dauer / tempo) z.push(['Tipp', `Der Weg bremst: nur alle ${sek(takt)} eine Lieferung. Ein Lagerhaus in der Nähe hilft.`]);
-      const t = p.traeger[g.traeger];
-      z.push(['Unterwegs', !t ? 'Träger wartet im Haus' : `${t.last.length ? ladungText(t.last) : 'ohne Last'}, ${t.zumLager ? 'zum Lager' : 'zurück'}`]);
-      z.push(['Arbeiter', String(w.arbeiter)]);
-    }
-    if (w.wohnraum) z.push(['Wohnraum', `${w.wohnraum} Einwohner`]);
-    if (w.gebiet) z.push(['Gebiet', `${felder(w.gebiet)} in jede Richtung`]);
-    if (w.lager) z.push(['Beliefert von', kunden(gebaeudeVon(p, g.staat).filter(x => x.pfad[x.pfad.length - 1] === g.feld && gebaeudeWerte(x.typ).betrieb).length)]);
-    if (w.fest) z.push(['Dein Land', felder(landflaeche(p, g.staat))]);
+    if (a.wohnraum) z.push(['Wohnraum', `${a.wohnraum} Einwohner`]);
+    if (a.gebiet) z.push(['Gebiet', `${felder(a.gebiet)} in jede Richtung`]);
+    if (a.kunden !== null) z.push(['Beliefert von', a.kunden === 1 ? '1 Betrieb' : `${a.kunden} Betrieben`]);
+    if (a.land !== null) z.push(['Dein Land', felder(a.land)]);
     return z;
   }
 
@@ -99,7 +86,7 @@ export class Auskunft {
   }
 
   private reisseAb(): void {
-    const g = this.spiel.partie.gebaeude[this.spiel.auswahl];
+    const g = this.leitstand.lage.gebaeude.find(x => x.nr === this.leitstand.auswahl);
     if (!g) return;
     if (!this.sicher && !g.bau) {
       this.sicher = true;
@@ -107,14 +94,12 @@ export class Auskunft {
       this.aktualisiere();
       return;
     }
-    const e = this.spiel.tue({ art: 'abreissen', gebaeude: g.nr });
+    const e = this.leitstand.tue({ art: 'abreissen', gebaeude: g.nr });
     this.sicher = false;
     if (!e.ok) this.meldung.textContent = e.grund;
   }
 }
 
-const kunden = (n: number): string => n === 1 ? '1 Betrieb' : `${n} Betrieben`;
-
-function vorratsliste(soll: Mengen, ist: Mengen, gaenge: number): HTMLElement {
-  return el('span', { class: 'vorrat' }, ...eintraege(soll).map(([w, n]) => el('span', { title: WAREN[w].name }, warenbild(w, 17), ` ${ist[w] ?? 0} / ${n * gaenge} `)));
+function vorratsliste(liste: NonNullable<Auskunft['betrieb']>['ausgang']): HTMLElement {
+  return el('span', { class: 'vorrat' }, ...liste.map(e => el('span', { title: WAREN[e.ware].name }, warenbild(e.ware, 17), ` ${e.da} / ${e.platz} `)));
 }

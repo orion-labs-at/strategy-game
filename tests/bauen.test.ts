@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { alsText, feldAuf, fuehreAus, gebaeudeVon, landflaeche, neuePartie, neuland, pruefeBau, umkreis, FELDER, type Partie } from '../src/logik';
+import { alsText, fuehreAus, gebaeudeVon, landflaeche, neuePartie, neuland, pruefeBau, umkreis, FELDER, type Partie } from '../src/logik';
 import { BAUMENUE, gebaeudeWerte } from '../src/werte/gebaeude';
 import { GELAENDE } from '../src/werte/karte';
-import { bauplatz, baue, errichte, gesamt, sekunden, vorpostenZumOel } from './hilfen';
+import { setzeGebaeude } from '../src/logik/bauen';
+import { bauplatz, baue, errichte, gesamt, nachbar, sekunden, vorpostenZumOel } from './hilfen';
 
 let p: Partie;
-beforeEach(() => { p = neuePartie(7); });
+beforeEach(() => { p = neuePartie(7); nachbar(p); });
 const suche = (f: (feld: number) => boolean) => Array.from({ length: FELDER }, (_, i) => i).find(f)!;
 const grund = (typ: Parameters<typeof pruefeBau>[2], feld: number) => pruefeBau(p, 0, typ, feld).grund;
 
@@ -19,6 +20,9 @@ describe('Bauplatz prüfen', () => {
   it('nennt zu jedem ungültigen Feld den passenden Grund', () => {
     expect(grund('wohnhaus', suche(f => p.gelaende[f] === GELAENDE.wasser))).toMatch(/Wasser/);
     expect(grund('wohnhaus', suche(f => p.besitz[f] === 0 && p.gelaende[f] === GELAENDE.gebirge))).toMatch(/Gebirge/);
+    const fluss = suche(f => p.gelaende[f] === GELAENDE.fluss);
+    p.besitz[fluss] = 0;
+    expect(grund('wohnhaus', fluss)).toMatch(/Fluss/);
     expect(grund('wohnhaus', suche(f => p.besitz[f] === -1 && p.gelaende[f] === GELAENDE.gras))).toMatch(/gehört dir nicht/);
     expect(grund('wohnhaus', suche(f => p.besitz[f] === 1 && !p.bebaut[f] && p.gelaende[f] === GELAENDE.gras))).toMatch(/gehört dir nicht/);
     expect(grund('wohnhaus', p.gebaeude[p.staaten[0].sitz].feld)).toMatch(/schon ein Gebäude/);
@@ -79,6 +83,44 @@ describe('Baustelle', () => {
     expect(g.bau!.zeit).toBe(0);
     expect(Object.values(p.traeger).filter(t => t.heim === g.nr).length).toBeGreaterThan(0);
     sekunden(p, 60);
+    expect(g.bau).toBeNull();
+  });
+});
+
+describe('Bauzeit', () => {
+  // Aus docs/REGELN.md, Abschnitt 3. Bewusst hier wiederholt, damit eine Abweichung auffällt.
+  const MONATE = {
+    wohnhaus: 1, bauernhof: 1, holzfaeller: 1, steinbruch: 2, lagerhaus: 2, vorposten: 2, erzmine: 3, oelfoerderung: 3, stahlwerk: 4, fabrik: 4,
+  } as const;
+
+  it('dauert ab vollständigem Material genau so lange wie in den Regeln', () => {
+    for (const [typ, monate] of Object.entries(MONATE) as [keyof typeof MONATE, number][]) {
+      const q = neuePartie(7), feld = q.gebaeude[q.staaten[0].sitz].feld + 4;
+      const g = setzeGebaeude(q, 0, typ, feld);
+      g.bau = { offen: [], geliefert: 1, gesamt: 1, warten: 0, zeit: 0 };
+      let schritte = 0;
+      while (g.bau) { sekunden(q, 0.25); schritte++; }
+      expect(schritte / 4 / 12, typ).toBe(monate);
+    }
+  });
+});
+
+describe('Brücken', () => {
+  it('führt Wege nur dann über den Fluss, wenn es sein muss, und Träger liefern auch drüben', () => {
+    p = neuePartie(7);
+    const istFluss = (f: number) => p.gelaende[f] === GELAENDE.fluss;
+    // Das ganze Land gehört dem Spieler, damit nur das Gelände zählt.
+    p.besitz = p.gelaende.map(g => g === GELAENDE.wasser ? -1 : 0);
+    const drueben = suche(f => {
+      const pfad = pruefeBau(p, 0, 'wohnhaus', f).pfad;
+      return !!pfad && pfad.some(istFluss);
+    });
+    const nah = p.gebaeude[p.staaten[0].sitz].feld + 5;
+    expect(pruefeBau(p, 0, 'wohnhaus', nah).pfad!.some(istFluss)).toBe(false);
+    expect(fuehreAus(p, 0, { art: 'bauen', typ: 'wohnhaus', feld: drueben }).ok).toBe(true);
+    const g = p.gebaeude[p.bebaut[drueben]];
+    expect(g.pfad.filter(istFluss).every(f => p.weg[f] === 1)).toBe(true);
+    for (let i = 0; g.bau && i < 200; i++) sekunden(p, 1);
     expect(g.bau).toBeNull();
   });
 });
@@ -170,6 +212,7 @@ describe('Abriss', () => {
 
 describe('Vorschau für Vorposten', () => {
   it('sagt das neue Land richtig voraus und ändert dabei nichts', () => {
+    p = neuePartie(7);
     const feld = vorpostenZumOel(p), vorher = alsText(p);
     const n = neuland(p, 0, 'vorposten', feld);
     expect(alsText(p)).toBe(vorher);
@@ -182,6 +225,11 @@ describe('Vorschau für Vorposten', () => {
   });
 
   it('warnt, wenn das Öl hinter Gebirge liegt', () => {
-    expect(neuland(neuePartie(101), 0, 'vorposten', feldAuf(42, 37)).vorkommen).toContainEqual({ ware: 'oel', erreichbar: false });
+    p = neuePartie(7);
+    const feld = vorpostenZumOel(p);
+    // Ein Ring aus Gebirge um das Öl macht es unerreichbar, sichtbar bleibt es trotzdem.
+    p.rohstoff.forEach((r, f) => { if (r === 2) umkreis(f, 3, j => { if (p.rohstoff[j] !== 2 && j !== feld && p.besitz[j] !== 0) p.gelaende[j] = GELAENDE.gebirge; }); });
+    p.rohstoff.forEach((r, f) => { if (r === 2) p.gelaende[f] = GELAENDE.gebirge; });
+    expect(neuland(p, 0, 'vorposten', feld).vorkommen).toContainEqual({ ware: 'oel', erreichbar: false });
   });
 });

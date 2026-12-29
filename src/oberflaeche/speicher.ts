@@ -1,5 +1,4 @@
-import { alsText, ausText, datum, monat, type Ladeergebnis, type Partie } from '../logik';
-import { SPIELER } from '../werte/staaten';
+import type { Ergebnis, Spiel } from '../schnittstelle';
 
 export const PLAETZE = ['auto', '1', '2', '3'] as const;
 export type Platz = (typeof PLAETZE)[number];
@@ -12,36 +11,42 @@ export interface Eintrag {
   gespeichert: number;
 }
 
+/** Passt auf `window.localStorage`. Tests reichen eine eigene Ablage herein. */
+export type Ablage = Pick<Storage, 'getItem' | 'setItem'>;
+
 const name = (p: Platz) => `eiserne-jahre:stand:${p}`;
 
 /** Gibt einen Fehlertext zurück oder null, wenn alles geklappt hat. */
-export function speichere(platz: Platz, p: Partie): string | null {
-  const kopf: Eintrag = { spieldatum: datum(monat(p)), einwohner: Math.floor(p.staaten[SPIELER].einwohner), startwert: p.startwert, gespeichert: Date.now() };
+export function speichere(platz: Platz, spiel: Spiel, ablage?: Ablage): string | null {
+  const l = spiel.lage(), kopf: Eintrag = { spieldatum: l.zeit.datum, einwohner: Math.floor(l.staat.einwohner), startwert: l.startwert, gespeichert: Date.now() };
   try {
-    localStorage.setItem(name(platz), JSON.stringify({ kopf, stand: alsText(p) }));
+    (ablage ?? localStorage).setItem(name(platz), JSON.stringify({ kopf, stand: spiel.speichern() }));
     return null;
   } catch {
     return 'Speichern hat nicht geklappt. Der Browser erlaubt es nicht oder sein Speicher ist voll.';
   }
 }
 
-export function eintrag(platz: Platz): Eintrag | null {
+export function eintrag(platz: Platz, ablage?: Ablage): Eintrag | null {
   try {
-    const kopf = JSON.parse(localStorage.getItem(name(platz)) ?? 'null')?.kopf;
+    const kopf = JSON.parse((ablage ?? localStorage).getItem(name(platz)) ?? 'null')?.kopf;
     return kopf && typeof kopf.gespeichert === 'number' ? kopf : null;
   } catch {
     return null;
   }
 }
 
-export function lade(platz: Platz): Ladeergebnis {
+/** Lädt in das laufende Spiel. Schlägt es fehl, läuft die bisherige Partie weiter. */
+export function lade(platz: Platz, spiel: Spiel, ablage?: Ablage): Ergebnis {
+  let stand: string;
   try {
-    const roh = localStorage.getItem(name(platz));
+    const roh = (ablage ?? localStorage).getItem(name(platz));
     if (!roh) return { ok: false, grund: 'Dieser Speicherplatz ist leer.' };
-    return ausText(JSON.parse(roh).stand);
+    stand = JSON.parse(roh).stand;
   } catch {
     return { ok: false, grund: 'Der Spielstand ist beschädigt und lässt sich nicht lesen.' };
   }
+  return spiel.laden(stand);
 }
 
 export const neuesterPlatz = (): Platz | null =>

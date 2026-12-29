@@ -1,96 +1,95 @@
-import { ton } from './farben';
-import { streu } from './muster';
+import { Color, Group, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3, type BufferGeometry } from 'three';
+import { GELAENDE, ROHSTOFF, type Karte } from '../schnittstelle';
+import { Modell } from './modell';
+import { rausch, streu, type Relief } from './relief';
 
-/** Ein Waldfeld: mehrere Bäume, von hinten nach vorn. Mitte des Feldes ist (0,0). */
-export function zeichneWald(c: CanvasRenderingContext2D, variante: number): void {
-  const z = (i: number, k: number) => streu(variante, i, k + 40);
-  const baeume = Array.from({ length: 5 }, (_, i) => {
-    const winkel = (i / 5) * Math.PI * 2 + z(i, 1) * 1.1, r = 0.16 + z(i, 2) * 0.2;
-    const u = Math.cos(winkel) * r, v = Math.sin(winkel) * r;
-    return { x: (u - v) * 32, y: (u + v) * 16, tanne: z(i, 3) < (variante % 3 === 0 ? 0.3 : 0.75), g: 0.8 + z(i, 4) * 0.45, f: z(i, 5) };
-  }).sort((a, b) => a.y - b.y);
-  for (const b of baeume) (b.tanne ? tanne : laubbaum)(c, b.x, b.y, b.g, b.f);
+const HOCH = new Vector3(0, 1, 0);
+
+function nadelbaum(): Modell {
+  return new Modell().rohr(0, 0, 0, 0.028, 0.02, 0.14, '#5b412a', 4, '')
+    .rohr(0, 0.1, 0, 0.17, 0.05, 0.24, '#2f5a38', 6, '').rohr(0, 0.27, 0, 0.135, 0.035, 0.22, '#376641', 6, '').rohr(0, 0.43, 0, 0.095, 0, 0.23, '#42734a', 6);
+}
+function laubbaum(): Modell {
+  return new Modell().rohr(0, 0, 0, 0.03, 0.022, 0.2, '#6a4c30', 4, '').klumpen(0, 0.15, 0, 0.17, 0.32, '#ffffff', 6).klumpen(0.08, 0.2, 0.05, 0.12, 0.23, '#f0f0f0', 5);
 }
 
-function stamm(c: CanvasRenderingContext2D, x: number, y: number, h: number, g: number): void {
-  c.fillStyle = 'rgba(28,34,22,0.25)';
-  c.beginPath();
-  c.ellipse(x + 4 * g, y - 0.5, 8 * g, 3.4 * g, 0, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = '#5d4630';
-  c.fillRect(x - 1.1 * g, y - h, 2.2 * g, h);
-}
-
-function tanne(c: CanvasRenderingContext2D, x: number, y: number, g: number, f: number): void {
-  const farbe = f < 0.5 ? '#3d5f3c' : '#476a40';
-  stamm(c, x, y, 5 * g, g);
-  for (let i = 0; i < 3; i++) {
-    const unten = y - (4 + i * 6) * g, b = (8 - i * 1.9) * g, spitze = unten - 11 * g;
-    c.fillStyle = ton(farbe, 0.08 + i * 0.05);
-    c.beginPath(); c.moveTo(x, spitze); c.lineTo(x - b, unten); c.quadraticCurveTo(x, unten + 2.6 * g, x, unten + 2 * g); c.closePath(); c.fill();
-    c.fillStyle = ton(farbe, -0.2);
-    c.beginPath(); c.moveTo(x, spitze); c.lineTo(x + b, unten); c.quadraticCurveTo(x, unten + 2.6 * g, x, unten + 2 * g); c.closePath(); c.fill();
-  }
-}
-
-function laubbaum(c: CanvasRenderingContext2D, x: number, y: number, g: number, f: number): void {
-  const farbe = f < 0.4 ? '#6b8640' : f < 0.8 ? '#5b7b3d' : '#8a8f45';
-  stamm(c, x, y, 8 * g, g);
-  const ball = (dx: number, dy: number, r: number, t: number) => {
-    c.fillStyle = ton(farbe, t);
-    c.beginPath(); c.arc(x + dx * g, y + dy * g, r * g, 0, Math.PI * 2); c.fill();
+/** Wald, Erzbrocken und Ölquellen. Gezeichnet in wenigen Zügen, auch bei Tausenden Bäumen. */
+export class Natur {
+  readonly gruppe = new Group();
+  private readonly stoff = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+  private readonly formen: Record<'nadel' | 'laub' | 'erz' | 'fels' | 'oel', BufferGeometry> = {
+    nadel: nadelbaum().geometrie(), laub: laubbaum().geometrie(),
+    erz: new Modell().klumpen(0, 0, 0, 0.13, 0.2, '#a9552f', 6).klumpen(0.12, 0, 0.05, 0.08, 0.12, '#cf8550', 5).geometrie(),
+    fels: new Modell().klumpen(0, 0, 0, 0.12, 0.16, '#9d968a', 6).geometrie(),
+    oel: new Modell().rohr(0, 0, 0, 0.16, 0.15, 0.012, '#191716', 12, '#2a2726').rohr(0.03, 0.01, 0.02, 0.05, 0.02, 0.03, '#3b3634', 8).geometrie(),
   };
-  ball(2.2, -11, 6.6, -0.28);
-  ball(-2.6, -11.5, 6.2, -0.1);
-  ball(0.4, -15, 6, 0.02);
-  ball(-2, -15.8, 3.8, 0.2);
-}
+  private readonly uhr = { value: 0 };
+  private laubfarben: { netz: InstancedMesh; toene: number[] } | null = null;
+  private herbst = -1;
+  private stand = '';
 
-/** Ein Gebirgsfeld. `stufe` 0 bis 2: je tiefer im Gebirge, desto höher. */
-export function zeichneFels(c: CanvasRenderingContext2D, variante: number, stufe: number, erz: boolean): void {
-  const z = (i: number, k: number) => streu(variante, i, k + 90);
-  const hoch = [13, 24, 36][stufe], gipfel = stufe === 0 ? 3 : 2 + (variante % 2);
-  const spitzen = Array.from({ length: gipfel }, (_, i) => {
-    const winkel = (i / gipfel) * Math.PI * 2 + z(i, 1) * 1.6, r = stufe === 0 ? 0.24 : 0.17;
-    const u = Math.cos(winkel) * r, v = Math.sin(winkel) * r;
-    return { x: (u - v) * 32, y: (u + v) * 16 + 3, h: hoch * (0.65 + z(i, 2) * 0.45), b: 13 + stufe * 4 + z(i, 3) * 5 };
-  }).sort((a, b) => a.y - b.y);
-  const farbe = ['#a0988a', '#968e80', '#a59c8b'][variante % 3];
-
-  for (const [i, s] of spitzen.entries()) {
-    const knick = (z(i, 4) - 0.5) * 5, sx = s.x + knick, sy = s.y - s.h;
-    const links: [number, number][] = [[sx, sy], [s.x - s.b * 0.42, s.y - s.h * 0.5], [s.x - s.b, s.y + 1], [s.x - s.b * 0.2, s.y + 6], [s.x + 1, s.y - s.h * 0.38]];
-    const rechts: [number, number][] = [[sx, sy], [s.x + 1, s.y - s.h * 0.38], [s.x - s.b * 0.2, s.y + 6], [s.x + s.b * 0.55, s.y + 5], [s.x + s.b, s.y + 0.5], [s.x + s.b * 0.5, s.y - s.h * 0.45]];
-    vieleck(c, links, ton(farbe, 0.13));
-    vieleck(c, rechts, ton(farbe, -0.24));
-    vieleck(c, [[sx, sy], [s.x - s.b * 0.42, s.y - s.h * 0.5], [s.x - s.b * 0.12, s.y - s.h * 0.46]], ton(farbe, 0.32));
-    vieleck(c, [[s.x + 1, s.y - s.h * 0.38], [s.x + s.b * 0.55, s.y + 5], [s.x - s.b * 0.2, s.y + 6]], ton(farbe, -0.36));
-    if (stufe === 2) vieleck(c, [[sx, sy], [sx - s.b * 0.17, sy + s.h * 0.17], [sx - 1, sy + s.h * 0.13], [sx + s.b * 0.16, sy + s.h * 0.2]], '#eceade');
-    if (erz) for (let k = 0; k < 3; k++) {
-      // Rostrote Adern machen Erz auch von Weitem erkennbar.
-      const ax = s.x + (z(i, 6 + k) - 0.6) * s.b * 1.1, ay = s.y - s.h * (0.08 + z(i, 9 + k) * 0.4), g = 2.6 + z(i, 12 + k) * 2;
-      vieleck(c, [[ax - g, ay], [ax - g * 0.2, ay - g * 1.1], [ax + g, ay - g * 0.2], [ax + g * 0.3, ay + g * 0.7]], '#c2632f');
-      vieleck(c, [[ax - g * 0.5, ay - g * 0.1], [ax - g * 0.1, ay - g * 0.8], [ax + g * 0.4, ay - g * 0.3]], '#e59a55');
-    }
+  constructor(private readonly relief: Relief) {
+    this.stoff.onBeforeCompile = s => {
+      s.uniforms.uUhr = this.uhr;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uUhr;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          float wind = sin(uUhr * 1.4 + instanceMatrix[3].x * 0.9 + instanceMatrix[3].z * 0.6) * 0.022 * transformed.y;
+          transformed.x += wind; transformed.z += wind * 0.6;
+        #endif`);
+    };
   }
-}
 
-function vieleck(c: CanvasRenderingContext2D, punkte: [number, number][], farbe: string): void {
-  c.beginPath();
-  punkte.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
-  c.closePath();
-  c.fillStyle = farbe;
-  c.fill();
-}
+  /** Stellt Bäume neu auf, wenn Wald gerodet oder ein Weg gebaut wurde. */
+  stelle(karte: Karte): void {
+    const n = karte.breite, stand = karte.gelaende.map((g, f) => g === GELAENDE.wald && !karte.weg[f] && !karte.bebaut[f] ? 1 : karte.rohstoff[f] && !karte.bebaut[f] && !karte.weg[f] ? 2 : 0).join('');
+    if (stand === this.stand) return;
+    this.stand = stand;
+    const orte: Record<keyof typeof this.formen, { m: Matrix4; ton: number }[]> = { nadel: [], laub: [], erz: [], fels: [], oel: [] };
+    const setze = (art: keyof typeof this.formen, x: number, y: number, groesse: number, dreh: number, ton = 0, tiefer = 0.03) =>
+      orte[art].push({ ton, m: new Matrix4().compose(new Vector3(x, this.relief.hoehe(x, y) - tiefer, y), new Quaternion().setFromAxisAngle(HOCH, dreh), new Vector3(groesse, groesse * (0.9 + 0.25 * streu(x * 97, y * 89, 3)), groesse)) });
+    for (let f = 0; f < n * n; f++) {
+      const x = f % n, y = Math.floor(f / n), frei = !karte.bebaut[f] && !karte.weg[f];
+      if (!frei) continue;
+      if (karte.gelaende[f] === GELAENDE.wald) {
+        const nadel = rausch(x / 7, y / 7, 51), zahl = 4 + Math.floor(streu(x, y, 1) * 2.4);
+        for (let i = 0; i < zahl; i++) {
+          const w = (i + streu(x, y, 10 + i) * 0.7) / zahl * Math.PI * 2, r = i ? 0.2 + 0.24 * streu(x, y, 20 + i) : 0.06;
+          const art = streu(x, y, 30 + i) < nadel * 1.5 - 0.25 ? 'nadel' : 'laub';
+          setze(art, x + Math.cos(w) * r, y + Math.sin(w) * r, 0.78 + 0.55 * streu(x, y, 40 + i), w * 3, streu(x, y, 50 + i));
+        }
+      }
+      if (karte.rohstoff[f] === ROHSTOFF.erz) for (let i = 0; i < 3; i++) setze('erz', x + (streu(x, y, 60 + i) - 0.5) * 0.8, y + (streu(x, y, 63 + i) - 0.5) * 0.8, 0.8 + streu(x, y, 66 + i) * 0.7, i * 2.1);
+      else if (karte.rohstoff[f] === ROHSTOFF.oel) for (let i = 0; i < 2; i++) setze('oel', x + (streu(x, y, 70 + i) - 0.5) * 0.6, y + (streu(x, y, 73 + i) - 0.5) * 0.6, 0.8 + streu(x, y, 76 + i) * 0.8, i, 0, -0.012);
+      else if (karte.gelaende[f] === GELAENDE.gebirge && streu(x, y, 80) < 0.45) setze('fels', x + (streu(x, y, 81) - 0.5) * 0.9, y + (streu(x, y, 82) - 0.5) * 0.9, 0.7 + streu(x, y, 83), streu(x, y, 84) * 6);
+    }
+    for (const alt of [...this.gruppe.children]) { (alt as InstancedMesh).dispose(); this.gruppe.remove(alt); }
+    for (const [art, liste] of Object.entries(orte) as [keyof typeof this.formen, { m: Matrix4; ton: number }[]][]) {
+      if (!liste.length) continue;
+      const netz = new InstancedMesh(this.formen[art], this.stoff, liste.length);
+      liste.forEach((o, i) => netz.setMatrixAt(i, o.m));
+      netz.castShadow = art !== 'oel';
+      netz.receiveShadow = true;
+      netz.frustumCulled = false;
+      if (art === 'laub') this.laubfarben = { netz, toene: liste.map(o => o.ton) };
+      if (art === 'nadel') liste.forEach((o, i) => netz.setColorAt(i, new Color().setScalar(0.85 + o.ton * 0.4)));
+      this.gruppe.add(netz);
+    }
+    this.herbst = -1;
+  }
 
-/** Ölfeld: glänzende Lachen mit Schlieren */
-export function zeichneOel(c: CanvasRenderingContext2D, variante: number): void {
-  for (let i = 0; i < 3; i++) {
-    const x = (streu(variante, i, 1) - 0.5) * 30, y = (streu(variante, i, 2) - 0.5) * 13, r = 6 + streu(variante, i, 3) * 5;
-    c.fillStyle = '#1d1a17';
-    c.beginPath(); c.ellipse(x, y, r, r * 0.46, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = ['#7d6fa8', '#5f9aa0', '#b08a4e'][i];
-    c.lineWidth = 1;
-    c.beginPath(); c.ellipse(x - r * 0.15, y - r * 0.08, r * 0.55, r * 0.2, -0.2, Math.PI * 0.9, Math.PI * 1.9); c.stroke();
+  /** Laub färbt sich im Herbst und wird im Winter kahl grau. */
+  zeit(uhr: number, herbst: number, winter: number): void {
+    this.uhr.value = uhr;
+    const jetzt = Math.round(herbst * 24) + Math.round(winter * 24) * 100;
+    if (jetzt === this.herbst || !this.laubfarben) return;
+    this.herbst = jetzt;
+    const gruen = new Color(), bunt = new Color(), kahl = new Color('#8b7c66');
+    this.laubfarben.toene.forEach((t, i) => {
+      gruen.set('#6d9440').lerp(bunt.set('#4f7d3a'), t);
+      bunt.set(t < 0.4 ? '#c9782e' : t < 0.75 ? '#d6a53a' : '#a94f2b');
+      this.laubfarben!.netz.setColorAt(i, gruen.lerp(bunt, Math.min(1, herbst * (0.6 + t))).lerp(kahl, winter * 0.75));
+    });
+    this.laubfarben.netz.instanceColor!.needsUpdate = true;
   }
 }

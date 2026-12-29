@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { neuePartie, standortProblem, FELDER } from '../src/logik';
-import { wegDurchsGelaende } from '../src/logik/wegsuche';
+import { abstand, neuePartie, standortProblem, FELDER } from '../src/logik';
+import { suche, wegDurchsGelaende } from '../src/logik/wegsuche';
 import { GELAENDE, ROHSTOFF } from '../src/werte/karte';
 import type { GebaeudeTyp } from '../src/werte/gebaeude';
 import { vorpostenZumOel } from './hilfen';
@@ -11,17 +11,37 @@ describe('Karte', () => {
   it('enthält Wasser, Wald, Gebirge, Erz und Öl', () => {
     for (const s of STARTWERTE) {
       const p = neuePartie(s);
-      for (const g of [GELAENDE.wasser, GELAENDE.gras, GELAENDE.wald, GELAENDE.gebirge]) expect(p.gelaende).toContain(g);
+      for (const g of [GELAENDE.wasser, GELAENDE.gras, GELAENDE.wald, GELAENDE.gebirge, GELAENDE.fluss]) expect(p.gelaende).toContain(g);
       expect(p.rohstoff).toContain(ROHSTOFF.erz);
       expect(p.rohstoff).toContain(ROHSTOFF.oel);
     }
   });
 
-  it('verbindet alle fünf Hauptstädte auf dem Landweg', () => {
+  it('zeigt nur die Heimatregion mit einem Staat', () => {
+    const p = neuePartie(1);
+    expect(p.staaten).toHaveLength(1);
+    expect(new Set(p.besitz)).toEqual(new Set([-1, 0]));
+  });
+
+  it('hat einen lückenlosen Fluss vom Kartenrand bis ins Meer', () => {
     for (const s of STARTWERTE) {
-      const p = neuePartie(s), [start, ...andere] = p.staaten.map(x => p.gebaeude[x.sitz].feld);
-      expect(andere).toHaveLength(4);
-      for (const ziel of andere) expect(wegDurchsGelaende(p, start, f => f === ziel), `Startwert ${s}`).not.toBeNull();
+      const p = neuePartie(s), fluss = p.gelaende.flatMap((g, f) => g === GELAENDE.fluss ? [f] : []);
+      const rand = fluss.filter(f => f < 60 || f % 60 === 0);
+      expect(rand.length, `Quelle bei ${s}`).toBeGreaterThan(0);
+      const nass = (f: number) => p.gelaende[f] === GELAENDE.fluss || p.gelaende[f] === GELAENDE.wasser;
+      const weg = suche(rand[0], { istZiel: f => p.gelaende[f] === GELAENDE.wasser && f % 60 + Math.floor(f / 60) > 88, frei: nass, kosten: () => 1 });
+      expect(weg, `Mündung bei ${s}`).not.toBeNull();
+      expect(fluss.some(f => p.bebaut[f] || p.rohstoff[f])).toBe(false);
+    }
+  });
+
+  it('hat weiter draußen mehr Erz und Öl, zu Fuß erreichbar', () => {
+    for (const s of STARTWERTE) {
+      const p = neuePartie(s), sitz = p.gebaeude[p.staaten[0].sitz].feld;
+      for (const rohstoff of [ROHSTOFF.erz, ROHSTOFF.oel]) {
+        const drueben = (f: number) => p.rohstoff[f] === rohstoff && abstand(f, sitz) > 14;
+        expect(wegDurchsGelaende(p, sitz, drueben), `Startwert ${s}`).not.toBeNull();
+      }
     }
   });
 

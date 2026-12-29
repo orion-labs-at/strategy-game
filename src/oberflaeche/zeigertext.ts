@@ -1,8 +1,6 @@
-import { gebaeudeWerte } from '../werte/gebaeude';
-import { WAREN } from '../werte/waren';
-import { rundweg } from '../logik';
+import { ROHSTOFF, WAREN } from '../schnittstelle';
 import { el } from './dom';
-import type { Spiel } from './spiel';
+import type { Leitstand } from './leitstand';
 
 /** Kurzer Text am Mauszeiger: Beim Bauen steht hier, warum ein Feld nicht geht oder was es bringt. */
 export class Zeigertext {
@@ -10,33 +8,34 @@ export class Zeigertext {
   private maus = { x: 0, y: 0 };
   private inhalt = '';
 
-  constructor(private spiel: Spiel) {
-    spiel.wurzel.append(this.kasten);
+  constructor(private leitstand: Leitstand) {
+    leitstand.wurzel.append(this.kasten);
     window.addEventListener('pointermove', e => { this.maus = { x: e.clientX, y: e.clientY }; });
   }
 
   aktualisiere(): void {
-    const { bauTyp, vorschau, partie, schwebt, menue, maus, neuland } = this.spiel;
-    const zeilen: [string, string][] = [];
-    if (!menue.offen && schwebt >= 0 && bauTyp && vorschau) {
-      if (vorschau.grund) zeilen.push(['nein', vorschau.grund]);
+    const { bauTyp, probe, karte, schwebt, menue, maus } = this.leitstand, zeilen: [string, string][] = [];
+    if (menue.offen || this.leitstand.lagekarte.gross) { /* nichts */ }
+    else if (schwebt >= 0 && bauTyp && probe) {
+      if (probe.grund) zeilen.push(['nein', probe.grund]);
       else {
-        const werte = gebaeudeWerte(bauTyp);
-        if (werte.standort) zeilen.push(['ja', `Ertrag ${Math.round(vorschau.ertrag * 100)} %`]);
-        if (neuland) {
-          zeilen.push(neuland.felder.length ? ['ja', `Neues Land: ${felder(neuland.felder.length)}`] : ['achtung', 'Bringt kein neues Land.']);
-          for (const v of neuland.vorkommen) {
+        if (probe.standort) zeilen.push(['ja', `Ertrag ${Math.round(probe.ertrag * 100)} %`]);
+        if (probe.neuland) {
+          zeilen.push(probe.neuland.felder.length ? ['ja', `Neues Land: ${felder(probe.neuland.felder.length)}`] : ['achtung', 'Bringt kein neues Land.']);
+          for (const v of probe.neuland.vorkommen) {
             const name = WAREN[v.ware].name;
             zeilen.push(v.erreichbar ? ['ja', `${name} wird erreichbar`] : ['achtung', `${name} liegt dort hinter Gebirge oder Wasser`]);
           }
         }
-        if (vorschau.pfad) zeilen.push(['', `Weg zum Lager: ${felder(vorschau.pfad.length - 1)}`]);
-        const zuWeit = werte.betrieb && rundweg({ pfad: vorschau.pfad ?? [] } as never) > werte.betrieb.dauer / Math.max(0.1, vorschau.ertrag);
-        if (zuWeit) zeilen.push(['achtung', 'Weiter Weg: Der Träger wird die Arbeit bremsen.']);
-        for (const s of vorschau.schadet) zeilen.push(['achtung', `${this.spiel.name(s.gebaeude)} fällt von ${Math.round(s.vorher * 100)} auf ${Math.round(s.nachher * 100)} %`]);
+        if (probe.pfad) zeilen.push(['', `Weg zum Lager: ${felder(probe.pfad.length - 1)}`]);
+        if (probe.bremst) zeilen.push(['achtung', 'Weiter Weg: Der Träger wird die Arbeit bremsen.']);
+        for (const s of probe.schadet) zeilen.push(['achtung', `${this.leitstand.name(s.gebaeude)} fällt von ${Math.round(s.vorher * 100)} auf ${Math.round(s.nachher * 100)} %`]);
       }
-    } else if (!menue.offen && bauTyp && maus && schwebt < 0) zeilen.push(['nein', 'Hier endet die Karte.']);
-    else if (!menue.offen && schwebt >= 0 && partie.bebaut[schwebt]) zeilen.push(['', this.spiel.name(partie.bebaut[schwebt])]);
+    } else if (bauTyp && maus && schwebt < 0) zeilen.push(['nein', 'Hier endet die Karte.']);
+    else if (schwebt >= 0 && karte.bebaut[schwebt]) {
+      const g = this.leitstand.lage.gebaeude.find(x => x.nr === karte.bebaut[schwebt]);
+      if (g) zeilen.push(['', g.name], [g.lage.art === 'problem' ? 'nein' : g.lage.art === 'warten' ? 'achtung' : 'ja', g.lage.text]);
+    } else if (schwebt >= 0 && karte.rohstoff[schwebt]) zeilen.push(['', karte.rohstoff[schwebt] === ROHSTOFF.erz ? 'Erzvorkommen' : 'Ölfeld']);
 
     const neu = JSON.stringify(zeilen);
     if (neu !== this.inhalt) {

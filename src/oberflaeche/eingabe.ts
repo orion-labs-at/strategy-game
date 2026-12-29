@@ -1,4 +1,4 @@
-import type { Spiel } from './spiel';
+import type { Leitstand } from './leitstand';
 
 const RICHTUNG: Record<string, ['x' | 'y', number]> = {
   KeyW: ['y', -1], ArrowUp: ['y', -1], KeyS: ['y', 1], ArrowDown: ['y', 1],
@@ -7,11 +7,11 @@ const RICHTUNG: Record<string, ['x' | 'y', number]> = {
 /** Ab so vielen Bildpunkten ist es ein Ziehen und kein Klick mehr. */
 const ZIEHEN_AB = 5;
 
-export function richteEingabeEin(spiel: Spiel): void {
-  const l = spiel.leinwand;
+export function richteEingabeEin(leitstand: Leitstand): void {
+  const l = leitstand.leinwand;
   let griff: { x: number; y: number; zieht: boolean; taste: number } | null = null;
 
-  const merke = (e: PointerEvent) => { spiel.maus = { x: e.clientX, y: e.clientY }; };
+  const merke = (e: PointerEvent) => { leitstand.maus = { x: e.clientX, y: e.clientY }; };
 
   l.addEventListener('pointerdown', e => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -26,7 +26,7 @@ export function richteEingabeEin(spiel: Spiel): void {
         l.classList.add('zieht');
       }
       if (griff.zieht) {
-        spiel.kamera.verschiebe(dx, dy);
+        leitstand.kamera.ziehe(griff, { x: e.clientX, y: e.clientY });
         griff.x = e.clientX;
         griff.y = e.clientY;
       }
@@ -40,28 +40,40 @@ export function richteEingabeEin(spiel: Spiel): void {
     l.classList.remove('zieht');
     if (zieht || !zaehlt) return;
     merke(e);
-    spiel.sucheFeld();
-    if (taste === 0) spiel.klick(spiel.schwebt, e.shiftKey);
-    if (taste === 2) { if (spiel.bauTyp) spiel.waehleBau(null); else spiel.waehle(0); }
+    leitstand.sucheFeld();
+    if (taste === 0) leitstand.klick(leitstand.schwebt, e.shiftKey);
+    if (taste === 2) { if (leitstand.bauTyp) leitstand.waehleBau(null); else leitstand.waehle(0); }
   };
   l.addEventListener('pointerup', e => lass(e, true));
   l.addEventListener('pointercancel', e => lass(e, false));
-  l.addEventListener('pointerleave', () => { if (!griff) spiel.maus = null; });
+  l.addEventListener('pointerleave', () => { if (!griff) leitstand.maus = null; });
   l.addEventListener('contextmenu', e => e.preventDefault());
   l.addEventListener('wheel', e => {
     e.preventDefault();
     // Mausräder melden Zeilen oder Punkte, je nach Browser.
     const weg = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
-    spiel.kamera.zoome(Math.exp(-Math.max(-150, Math.min(150, weg)) * 0.0022), e.clientX, e.clientY);
+    leitstand.kamera.zoome(Math.exp(-Math.max(-150, Math.min(150, weg)) * 0.0022), e.clientX, e.clientY);
   }, { passive: false });
+
+  // Lagekarte: klein springt die Kamera sofort, groß schließt sich die Karte dabei.
+  const flach = leitstand.lagekarte.leinwand;
+  let fuehrt = false;
+  const springe = (e: PointerEvent) => { const p = leitstand.lagekarte.feldBei(e.clientX, e.clientY, leitstand.karte.breite); leitstand.kamera.springeZu(p.x, p.y, true); };
+  flach.addEventListener('pointerdown', e => {
+    springe(e);
+    if (leitstand.lagekarte.gross) leitstand.schalteKarte(false);
+    else { fuehrt = true; flach.setPointerCapture(e.pointerId); }
+  });
+  flach.addEventListener('pointermove', e => { if (fuehrt) springe(e); });
+  for (const ende of ['pointerup', 'pointercancel'] as const) flach.addEventListener(ende, () => { fuehrt = false; });
 
   const gedrueckt = new Set<string>();
   const lenke = () => {
-    spiel.richtung.x = spiel.richtung.y = 0;
-    for (const t of gedrueckt) spiel.richtung[RICHTUNG[t][0]] += RICHTUNG[t][1];
+    leitstand.richtung.x = leitstand.richtung.y = 0;
+    for (const t of gedrueckt) leitstand.richtung[RICHTUNG[t][0]] += RICHTUNG[t][1];
   };
   window.addEventListener('keydown', e => {
-    if (spiel.menue.offen) return;
+    if (leitstand.menue.offen) return;
     const ziel = e.target as HTMLElement;
     if (e.ctrlKey || e.metaKey || e.altKey || ziel instanceof HTMLInputElement) return;
     if (RICHTUNG[e.code]) { gedrueckt.add(e.code); lenke(); e.preventDefault(); return; }
@@ -70,22 +82,26 @@ export function richteEingabeEin(spiel: Spiel): void {
       // Wer mit der Tastatur auf einem Knopf steht, löst den Knopf aus.
       if (ziel instanceof HTMLButtonElement) return;
       e.preventDefault();
-      spiel.schaltePause();
-    } else if (['1', '2', '3'].includes(e.key)) spiel.setzeTempo(Number(e.key) - 1);
+      leitstand.schaltePause();
+    } else if (['1', '2', '3'].includes(e.key)) leitstand.setzeTempo(Number(e.key) - 1);
     else if (e.key === 'Escape') {
-      if (spiel.bauTyp) spiel.waehleBau(null);
-      else if (spiel.auswahl) spiel.waehle(0);
-      else spiel.menue.oeffne('pause');
+      if (leitstand.bauTyp) leitstand.waehleBau(null);
+      else if (leitstand.lagekarte.gross) leitstand.schalteKarte(false);
+      else if (leitstand.auswahl) leitstand.waehle(0);
+      else leitstand.menue.oeffne('pause');
       e.preventDefault();
-    } else if (e.key === 'h' || e.key === 'H') spiel.zurHauptstadt();
-    else if (e.key === '+') spiel.kamera.zoome(1.3);
-    else if (e.key === '-') spiel.kamera.zoome(1 / 1.3);
+    } else if (e.key === 'h' || e.key === 'H') leitstand.zurHauptstadt();
+    else if (e.key === 'm' || e.key === 'M') leitstand.schalteKarte();
+    else if (e.key === 'q' || e.key === 'Q') leitstand.kamera.drehe(-1);
+    else if (e.key === 'e' || e.key === 'E') leitstand.kamera.drehe(1);
+    else if (e.key === '+') leitstand.kamera.zoome(1.3);
+    else if (e.key === '-') leitstand.kamera.zoome(1 / 1.3);
   });
   window.addEventListener('keyup', e => { if (gedrueckt.delete(e.code)) lenke(); });
   window.addEventListener('blur', () => { gedrueckt.clear(); lenke(); });
 
   // Nach einem Mausklick auf einen Knopf gehört die Leertaste wieder der Pause.
-  spiel.wurzel.addEventListener('click', e => {
-    if (e.detail > 0 && !spiel.menue.offen) (e.target as HTMLElement).closest('button')?.blur();
+  leitstand.wurzel.addEventListener('click', e => {
+    if (e.detail > 0 && !leitstand.menue.offen) (e.target as HTMLElement).closest('button')?.blur();
   });
 }

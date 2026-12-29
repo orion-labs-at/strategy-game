@@ -27,6 +27,8 @@ button:disabled { cursor: default; }
 #karte { position: fixed; inset: 0; width: 100vw; height: 100vh; cursor: default; touch-action: none; outline: none; }
 #karte.baut { cursor: crosshair; }
 #karte.zieht { cursor: grabbing; }
+#schilder { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+#fehler { position: fixed; inset: 0; display: grid; place-content: center; padding: 40px; font-size: 18px; text-align: center; background: var(--pult); }
 /* Die Oberfläche liegt über der Karte und lässt Klicks daneben durch. */
 #oberflaeche { position: fixed; inset: 0; pointer-events: none; }
 #oberflaeche > * { pointer-events: auto; }
@@ -101,6 +103,18 @@ body.pausiert::after {
 .muenze { width: 10px; height: 10px; margin-right: 2px; border-radius: 50%; background: var(--gelb); box-shadow: inset -2px -2px 0 #a57f1a; }
 .bauhinweis { padding: 6px 13px; border-bottom: 1px solid var(--linie); font-size: 13px; }
 
+/* ---------- Bilder, Lagekarte, Wegweiser ---------- */
+.gebaeudebild { width: 78px; height: 63px; }
+.gebaeudebild.gross { width: 104px; height: 84px; }
+.lagekarte { position: absolute; right: 10px; bottom: 156px; border: 3px solid var(--pult-kante); border-radius: 9px; cursor: pointer; touch-action: none; }
+body.karte-gross .lagekarte { inset: 0; right: 0; bottom: 0; border: 0; border-radius: 0; }
+body.karte-gross #oberflaeche > :not(.lagekarte, .kopf) { visibility: hidden; }
+body.karte-gross .kopf { z-index: 2; }
+.wegweiser { position: absolute; left: 10px; bottom: 156px; width: 232px; padding: 9px 13px 12px; background: var(--pult); border: 3px solid var(--pult-kante); border-radius: 9px; }
+.wegweiser .kopfzeile { display: flex; justify-content: space-between; color: var(--gelb); font-size: 12px; margin-bottom: 3px; padding-right: 22px; }
+.wegweiser strong { display: block; font-size: 15px; line-height: 1.3; }
+.wegweiser p { color: var(--leise); font-size: 13px; margin: 3px 0 8px; }
+
 /* ---------- Text am Mauszeiger ---------- */
 .zeigertext {
   position: fixed; left: 0; top: 0; z-index: 5; max-width: 300px; display: grid; gap: 1px; padding: 6px 10px; pointer-events: none !important;
@@ -111,7 +125,7 @@ body.pausiert::after {
 .zeigertext .achtung { color: var(--gelb); }
 
 /* ---------- Auskunft ---------- */
-.auskunft { position: absolute; right: 10px; top: 72px; width: 292px; max-height: calc(100vh - 230px); overflow-y: auto; padding: 12px 14px 14px; background: var(--pult); border: 3px solid var(--pult-kante); border-radius: 9px; }
+.auskunft { position: absolute; right: 10px; top: 72px; width: 292px; max-height: calc(100vh - 390px); overflow-y: auto; padding: 12px 14px 14px; background: var(--pult); border: 3px solid var(--pult-kante); border-radius: 9px; }
 .auskunft .titel { display: flex; gap: 10px; align-items: center; margin-right: 18px; }
 .auskunft .titel canvas { flex: none; }
 .auskunft h2 { font-size: 18px; line-height: 1.2; }
@@ -169,6 +183,7 @@ body.pausiert::after {
 .steuerung dl > div { padding: 4px 0; font-size: 13px; border-top: 1px solid var(--linie); }
 .steuerung dt { color: var(--leise); font-size: 12px; }
 
+@media (min-width: 1560px) { .lagekarte, .wegweiser { bottom: 10px; } }
 @media (max-width: 1240px) {
   .kopf { gap: 6px 8px; }
   .wert { padding: 0 5px; min-width: 62px; column-gap: 5px; }

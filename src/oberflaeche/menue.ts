@@ -1,12 +1,14 @@
 import { el } from './dom';
 import { eintrag, neuesterPlatz, PLAETZE, speichere, type Platz } from './speicher';
-import { zufaelligerStartwert, type Spiel } from './spiel';
+import { zufaelligerStartwert, type Leitstand } from './leitstand';
 
 type Anlass = 'start' | 'pause';
 
 const STEUERUNG: [string, string][] = [
   ['Karte ziehen, WASD oder Pfeile', 'Karte verschieben'],
   ['Mausrad, + und −', 'Zoomen'],
+  ['Q und E', 'Karte drehen'],
+  ['M', 'Lagekarte'],
   ['Leertaste', 'Pause'],
   ['1, 2, 3', 'Geschwindigkeit'],
   ['Umschalttaste beim Bauen', 'mehrere hintereinander'],
@@ -23,7 +25,7 @@ export class Menue {
   /** Knopf, der auf Bestätigung wartet */
   private frage = '';
 
-  constructor(private spiel: Spiel) {
+  constructor(private leitstand: Leitstand) {
     // Der Startbildschirm lässt sich nicht wegdrücken, das Pausenmenü schon.
     this.dialog.addEventListener('cancel', e => { if (this.anlass === 'start') e.preventDefault(); });
     this.dialog.addEventListener('click', e => { if (e.target === this.dialog && this.anlass === 'pause') this.dialog.close(); });
@@ -31,6 +33,7 @@ export class Menue {
   }
 
   get offen(): boolean { return this.dialog.open; }
+  get amStart(): boolean { return this.anlass === 'start'; }
 
   oeffne(anlass: Anlass): void {
     this.anlass = anlass;
@@ -54,7 +57,7 @@ export class Menue {
               el('label', { for: 'startwert' }, 'Startwert der Karte'),
               el('div', { class: 'reihe' }, this.startwert, el('button', { type: 'button', class: 'taste', onclick: () => { this.startwert.value = String(zufaelligerStartwert()); } }, 'Würfeln')),
               el('button', { type: 'submit', class: `taste gross ${start && !e ? 'haupt' : ''}` }, this.frage === 'neu' ? 'Laufende Partie aufgeben?' : 'Neue Partie'),
-              el('p', { class: 'klein' }, start ? 'Gleicher Startwert, gleiche Karte.' : `Gleicher Startwert, gleiche Karte. Diese hier: ${this.spiel.partie.startwert}`)),
+              el('p', { class: 'klein' }, start ? 'Gleicher Startwert, gleiche Karte.' : `Gleicher Startwert, gleiche Karte. Diese hier: ${this.leitstand.lage.startwert}`)),
           ),
           el('section', {},
             el('h2', {}, 'Spielstände'),
@@ -84,20 +87,20 @@ export class Menue {
       return;
     }
     if (this.anlass === 'pause' && this.frage !== 'neu') { this.frage = 'neu'; this.male(); return; }
-    this.spiel.neu(wert);
+    this.leitstand.neu(wert);
     this.dialog.close();
   }
 
   private speichere(p: Platz): void {
     if (eintrag(p) && this.frage !== p) { this.frage = p; this.male(); return; }
     this.frage = '';
-    const fehler = speichere(p, this.spiel.partie);
+    const fehler = speichere(p, this.leitstand.spiel);
     this.male();
     this.hinweis.textContent = fehler ?? `Auf Platz ${p} gespeichert.`;
   }
 
   private lade(p: Platz): void {
-    const fehler = this.spiel.ladePlatz(p);
+    const fehler = this.leitstand.ladePlatz(p);
     if (fehler) { this.hinweis.textContent = fehler; return; }
     this.dialog.close();
   }

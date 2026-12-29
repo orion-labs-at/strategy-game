@@ -1,5 +1,4 @@
-import type { Ware } from '../werte/waren';
-import { ton } from './farben';
+import type { Ware } from '../schnittstelle';
 
 /** Ware als kleines Bild, Mitte bei (0,0), etwa 14 Punkte groß. Für Träger und Anzeige dieselbe Zeichnung. */
 export function zeichneWare(c: CanvasRenderingContext2D, ware: Ware): void {
@@ -61,30 +60,3 @@ export function zeichneWare(c: CanvasRenderingContext2D, ware: Ware): void {
   }
 }
 
-/** Träger, Füße bei (0,0). `gang` zählt gelaufene Felder, `blick` ist 1 nach rechts und -1 nach links. */
-export function zeichneTraeger(c: CanvasRenderingContext2D, farbe: string, gang: number, blick: number, ware: Ware | null, nr: number): void {
-  const s = Math.sin(gang * 11), hub = Math.abs(Math.cos(gang * 11)) * 0.8;
-  c.fillStyle = 'rgba(25,28,18,0.3)';
-  c.beginPath(); c.ellipse(1.5, 0, 4.6, 1.9, 0, 0, Math.PI * 2); c.fill();
-  c.save();
-  c.scale(blick, 1);
-  c.lineCap = 'round';
-  c.strokeStyle = '#3a332b'; c.lineWidth = 2;
-  c.beginPath(); c.moveTo(0, -5 - hub); c.lineTo(s * 2.4, -0.2); c.moveTo(0, -5 - hub); c.lineTo(-s * 2.4, -0.2); c.stroke();
-  c.translate(0, -hub);
-  if (ware) {
-    c.save(); c.translate(-3.6, -10); c.scale(0.62, 0.62); zeichneWare(c, ware); c.restore();
-  }
-  c.fillStyle = farbe;
-  c.beginPath(); c.roundRect(-2.4, -11, 4.8, 6.6, 1.6); c.fill();
-  c.fillStyle = ton(farbe, -0.3);
-  c.fillRect(-2.4, -5.8, 4.8, 1.2);
-  c.strokeStyle = ton(farbe, 0.15); c.lineWidth = 1.6;
-  c.beginPath(); c.moveTo(0.6, -9.6); c.lineTo(ware ? -1.6 : 0.6 - s * 2, ware ? -7.6 : -5.4); c.stroke();
-  c.fillStyle = ['#e2b48c', '#c98f63', '#f0c9a4'][nr % 3];
-  c.beginPath(); c.arc(0.4, -13, 2.3, 0, Math.PI * 2); c.fill();
-  // Schiebermütze
-  c.fillStyle = ['#4a4338', '#6b5a41', '#3d4a4c'][nr % 3];
-  c.beginPath(); c.ellipse(0.4, -14.2, 2.7, 1.5, 0, Math.PI, 0); c.lineTo(3.9, -13.7); c.lineTo(-2.3, -13.7); c.closePath(); c.fill();
-  c.restore();
-}

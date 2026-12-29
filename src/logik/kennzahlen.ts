@@ -31,7 +31,7 @@ export const arbeitstempo = (p: Partie, staat: number): number =>
   besetzung(p, staat) * (1 - VOLK.hungerBremse * p.staaten[staat].hunger);
 
 /** Sekunden, die der Träger eines Betriebs für Hin- und Rückweg braucht */
-export const rundweg = (g: Gebaeude): number => (2 * Math.max(0, g.pfad.length - 1)) / TRAEGER.tempo;
+export const rundweg = (g: Pick<Gebaeude, 'pfad'>): number => (2 * Math.max(0, g.pfad.length - 1)) / TRAEGER.tempo;
 
 export const passtInAusgang = (g: Gebaeude): boolean => {
   const b = gebaeudeWerte(g.typ).betrieb;

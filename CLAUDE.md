@@ -1,7 +1,7 @@
 # Eiserne Jahre: Arbeitsregeln
 
-Aufbau- und Strategiespiel im Browser, Einzelspieler gegen vier Bots, Echtzeit, 1950 bis 1990.
-`PLAN.md` ist maßgeblich. `docs/spiellogik-entwurf.js` ist ein Rohentwurf: nützlich als Ideengeber, nicht blind übernehmen.
+Aufbau- und Strategiespiel im Browser, Einzelspieler in einer Welt aus Bot-Staaten, Echtzeit, 1950 bis 1990.
+`docs/PLAN.md` und `docs/REGELN.md` sind maßgeblich. `docs/spiellogik-entwurf.js` ist ein Rohentwurf: nützlich als Ideengeber, nicht blind übernehmen.
 
 ## Befehle
 
@@ -15,9 +15,9 @@ npm run preview    # fertige Fassung ansehen
 
 ## Stand
 
-Etappe 1 ist gebaut. Es wird immer nur eine Etappe gebaut, danach kommt Feedback.
+Etappe 1 ist gebaut. Etappen kommen der Reihe nach, siehe `docs/PLAN.md`.
 
-Noch nicht da: Handeln der anderen vier Staaten (`ruht: true`), Stimmung, Parteien, Wahlen, Politik, Forschung, Militär, Waffen, Diplomatie, Jahresereignisse, Spielende 1990, Ton.
+Noch nicht da: Weltkarte und andere Staaten, Stimmung, Parteien, Wahlen, Politik, Forschung, Militär, Waffen, Diplomatie, Jahresereignisse, Spielende 1990, Ton.
 
 ## Aufbau
 
@@ -25,9 +25,18 @@ Noch nicht da: Handeln der anderen vier Staaten (`ruht: true`), Stimmung, Partei
 | --- | --- | --- |
 | `src/werte` | Kosten, Zeiten, Wirkungen, Karte, Staaten. Hier wird ausbalanciert. | nichts |
 | `src/logik` | Regeln. Läuft ohne Browser. | `werte` |
-| `src/ansicht` | Zeichnet die Karte auf Canvas. Liest den Spielstand nur. | `logik/index.ts`, `werte` |
-| `src/oberflaeche` | Leisten, Menüs, Eingabe, Spielstände, Spielschleife (`spiel.ts`). | alles |
+| `src/schnittstelle.ts` | Einzige Verbindung zwischen Spiel und Bildschirm. | `logik/index.ts`, `werte` |
+| `src/ansicht` | 3D-Bühne mit three.js, dazu flache Ebenen: Schilder und Lagekarte. | `schnittstelle.ts` |
+| `src/oberflaeche` | Leisten, Menüs, Eingabe, Spielstände, Bildlauf (`leitstand.ts`). | `schnittstelle.ts`, `ansicht` |
 | `tests` | Regeln, Karten, Wiederholbarkeit, Kamera | alles |
+
+## 2D und 3D
+
+- **3D ist, was Form hat:** Gelände, Wasser, Bäume, Gebäude, Träger, Rauch. Modelle entstehen in `gebaeudemodelle.ts` aus einfachen Körpern, ein Feld ist 1 breit.
+- **2D ist, was man liest:** Leisten, Schilder über den Häusern (`schilder.ts`), Lagekarte (`lagekarte.ts`).
+- **Dazwischen liegt der Boden:** Wege, Äcker und Grenzen malt `boden.ts` flach auf das Relief. Feldfärbungen laufen über `markiere()`.
+- Die Bilder im Baumenü sind Aufnahmen der 3D-Modelle, sie passen also immer.
+- Bäume, Träger und Rauch sind Instanzen. Neue Massenware bitte genauso bauen. Richtwert: unter 300 Zeichenaufrufe und unter 1 Million Dreiecke.
 
 ## Regeln
 
@@ -37,13 +46,13 @@ Noch nicht da: Handeln der anderen vier Staaten (`ruht: true`), Stimmung, Partei
 - **Fester Schritt von 0,25 Sekunden.** Das Tempo ändert nur, wie viele Schritte pro Sekunde laufen.
 - **Zahlen gehören nach `src/werte`,** nicht in die Regeln.
 - **Waren zählen erst bei Ankunft.** Nichts darf unterwegs verschwinden oder doppelt entstehen. Tests zählen nach.
-- **Kartenänderung meldet sich:** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Die Ansicht zeichnet Boden, Wege und Grenzen nur dann neu.
+- **Kartenänderung meldet sich:** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Die Ansicht malt Boden, Wald und Brücken nur dann neu.
 - **Spielstände:** Ändert sich der Aufbau von `Partie`, steigt `VERSION`. `spielstand.ts` prüft beim Laden.
 - **Jede Ablehnung nennt den Grund** in einem Satz, der sagt, was stattdessen geht.
 - Alle Texte im Spiel sind deutsch, geduzt, kurz und passen in die Jahre 1950 bis 1990.
 - Bezeichner deutsch und ohne Umlaute (`gebaeude`, `traeger`).
 - Staaten und Personen sind erfunden. Keine Namen, Grafiken oder Töne aus anderen Spielen. Alle Bilder entstehen im Code.
-- Keine weiteren Bibliotheken ohne Begründung. Bisher nur TypeScript, Vite und Vitest.
+- Keine weiteren Bibliotheken ohne Begründung. Bisher TypeScript, Vite, Vitest und three.js für die 3D-Darstellung.
 - Farbe allein trägt nie eine Aussage, dazu gehört Text oder ein Zeichen. `prefers-reduced-motion` gilt.
 - Das Repository ist öffentlich: keine persönlichen Daten.
 
@@ -54,7 +63,11 @@ Noch nicht da: Handeln der anderen vier Staaten (`ruht: true`), Stimmung, Partei
 - Jeder Betrieb hat einen eigenen Träger, der hin- und herläuft. Weite Wege bremsen deshalb wirklich.
 - Bei fast leerem Lager oder leerer Kasse kommt monatlich eine kleine Hilfe (`NOTHILFE`), damit niemand feststeckt.
 
+## Zusammenarbeit
+
+Zwei KIs arbeiten hier, siehe README. Nie direkt nach `main` schreiben, vorher offene Pull Requests lesen.
+
 ## Prüfen im Browser
 
 Vor jeder Fertigmeldung das Spiel selbst bedienen: bauen, ungültige Felder, Pause, Tempo, Speichern, Neuladen, Fenster von 1024 bis 1920 Pixeln.
-Im Entwicklungsmodus liegt das laufende Spiel als `spiel` auf `window`.
+Im Entwicklungsmodus liegt das laufende Spiel als `leitstand` auf `window`.

@@ -1,8 +1,6 @@
-import type { Ware } from '../werte/waren';
-import type { GebaeudeTyp } from '../werte/gebaeude';
-import { zeichneWare } from '../ansicht/figuren';
-import { BILDHOEHE, zeichneGebaeude } from '../ansicht/gebaeudebilder';
-import { SPIELER, STAATEN } from '../werte/staaten';
+import { fotografiere } from '../ansicht/buehne';
+import { zeichneWare } from '../ansicht/warenbilder';
+import type { GebaeudeTyp, Ware } from '../schnittstelle';
 
 type Kind = Node | string | null | undefined | false;
 
@@ -45,9 +43,14 @@ export const warenbild = (ware: Ware, groesse = 24): HTMLCanvasElement => leinwa
   zeichneWare(c, ware);
 });
 
-export const gebaeudebild = (typ: GebaeudeTyp, breite = 76, hoehe = 62): HTMLCanvasElement => leinwand(breite, hoehe, 'gebaeudebild', c => {
-  const m = Math.min((breite - 2) / 62, (hoehe - 2) / (BILDHOEHE[typ] + 17));
-  c.translate(breite / 2, hoehe - 16 * m - 1);
-  c.scale(m, m);
-  zeichneGebaeude(c, typ, STAATEN[SPIELER].farbe);
-});
+const BILD = { breite: 168, hoehe: 136 };
+let bilder: Map<GebaeudeTyp, HTMLCanvasElement> | null = null;
+
+/** Nimmt einmal alle 3D-Modelle für Menü und Auskunft auf. */
+export function nimmBilderAuf(typen: readonly GebaeudeTyp[], farbe: string): void { bilder = fotografiere(typen, farbe, BILD.breite, BILD.hoehe); }
+
+export const gebaeudebild = (typ: GebaeudeTyp, groesse: 'klein' | 'gross' = 'klein'): HTMLCanvasElement => {
+  const l = el('canvas', { width: BILD.breite, height: BILD.hoehe, class: `gebaeudebild ${groesse}`, 'aria-hidden': 'true' }), b = bilder?.get(typ);
+  if (b) l.getContext('2d')!.drawImage(b, 0, 0);
+  return l;
+};

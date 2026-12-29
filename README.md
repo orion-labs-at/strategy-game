@@ -2,17 +2,14 @@
 
 Ein Aufbau- und Strategiespiel für den Browser am PC. Du führst einen erfundenen Staat von 1950 bis 1990.
 
-**Stand: Etappe 1.** Karte, Bauen, Träger, Warenketten, Zeit und Spielstände funktionieren. Gegner, Parteien, Militär und Diplomatie folgen in späteren Etappen, siehe [PLAN.md](PLAN.md).
+**Stand: Etappe 1 ist spielbar.** Du baust deine Heimatregion in 3D auf: Karte, Gebäude, Träger, Warenketten, Zeit und Spielstände. Politik, Bots, Militär und Diplomatie folgen, siehe [docs/PLAN.md](docs/PLAN.md).
 
 ## Starten
 
-Du brauchst [Node.js](https://nodejs.org) ab Version 22.
+Du brauchst [Node.js](https://nodejs.org) ab Version 22 und einen Browser mit WebGL 2.
 
 ```bash
 npm install
-```
-
-```bash
 npm run dev
 ```
 
@@ -23,7 +20,9 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173.
 | Eingabe | Wirkung |
 | --- | --- |
 | Karte ziehen, WASD, Pfeile | Karte verschieben |
-| Mausrad, + und − | Zoomen |
+| Mausrad, + und − | Zoomen, nah in 3D, fern fast wie eine Karte |
+| Q und E | Karte drehen |
+| M | flache Lagekarte |
 | Leertaste | Pause |
 | 1, 2, 3 | Geschwindigkeit |
 | Umschalttaste beim Bauen | mehrere hintereinander |
@@ -31,3 +30,15 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173.
 | H | Zur Hauptstadt |
 
 Bauen geht auch in der Pause. Spielstände liegen im Browser auf deinem Rechner, das Spiel sichert alle sechs Spielmonate selbst.
+
+## Dokumente
+
+`docs/PLAN.md` enthält den Plan mit den Etappen, `docs/REGELN.md` Zahlen und Ablauf. Dazu kommen `WELT.md`, `MILITAER.md` und `POLITIK.md`. `ERWEITERUNGEN.md` ist nur ein Ausblick. `spiellogik-entwurf.js` ist überholt.
+
+## Zusammenarbeit
+
+- Jede Aufgabe ist ein Issue, jede Änderung ein kleiner Pull Request. Niemand schreibt direkt in `main`, auch keine zweite Sitzung derselben KI
+- Branches: `claude/…` für Claude, `grok/…` oder `cursor/…` für Grok
+- Claude und Grok prüfen sich gegenseitig, zusammengeführt wird nach Freigabe durch Finn
+- Vor dem Anfangen: `main` holen, offene Pull Requests lesen, im Issue schreiben, woran man arbeitet
+- Kommentare beginnen mit „Claude:“ oder „Grok:“

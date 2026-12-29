@@ -1,36 +1,35 @@
-import { eintraege } from '../logik';
-import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
-import { SPIELER } from '../werte/staaten';
-import { WAREN } from '../werte/waren';
+import { WAREN, type Bauangebot, type GebaeudeTyp, type Ware } from '../schnittstelle';
 import { el, gebaeudebild, setze, warenbild } from './dom';
-import type { Spiel } from './spiel';
+import type { Leitstand } from './leitstand';
 
 /** Karten mit allen Gebäuden, unten in der Mitte */
 export class Baumenue {
   private karten = new Map<GebaeudeTyp, { knopf: HTMLButtonElement; kosten: { feld: HTMLElement; reicht: () => boolean }[] }>();
   private hinweis = el('p', { class: 'bauhinweis' });
 
-  constructor(private spiel: Spiel) {
-    spiel.wurzel.append(el('nav', { class: 'bau', 'aria-label': 'Bauen' },
+  constructor(private leitstand: Leitstand) {
+    const gruppen = new Map<string, Bauangebot[]>();
+    for (const b of leitstand.angebot.values()) gruppen.set(b.gruppe, [...gruppen.get(b.gruppe) ?? [], b]);
+    leitstand.wurzel.append(el('nav', { class: 'bau', 'aria-label': 'Bauen' },
       this.hinweis,
-      el('div', { class: 'gruppen' }, ...BAUMENUE.map(g => el('section', {}, el('h2', {}, g.titel), el('div', { class: 'karten' }, ...g.typen.map(t => this.karte(t)))))),
+      el('div', { class: 'gruppen' }, ...[...gruppen].map(([titel, liste]) => el('section', {}, el('h2', {}, titel), el('div', { class: 'karten' }, ...liste.map(b => this.karte(b)))))),
     ));
   }
 
-  private karte(typ: GebaeudeTyp): HTMLElement {
-    const w = gebaeudeWerte(typ), staat = () => this.spiel.partie.staaten[SPIELER];
+  private karte(w: Bauangebot): HTMLElement {
+    const typ = w.typ, staat = () => this.leitstand.lage.staat;
     const kosten = [
-      ...eintraege(w.kosten).map(([ware, n]) => ({ feld: el('span', { title: WAREN[ware].name }, warenbild(ware, 15), String(n)), reicht: () => staat().vorrat[ware] >= n })),
+      ...(Object.entries(w.kosten) as [Ware, number][]).map(([ware, n]) => ({ feld: el('span', { title: WAREN[ware].name }, warenbild(ware, 15), String(n)), reicht: () => staat().vorrat[ware] >= n })),
       { feld: el('span', { title: 'Geld' }, el('i', { class: 'muenze' }), String(w.geld)), reicht: () => staat().geld >= w.geld },
     ];
-    const knopf = el('button', { class: 'karte', title: w.beschreibung, onclick: () => this.spiel.waehleBau(typ) },
+    const knopf = el('button', { class: 'karte', title: `${w.beschreibung}\nBauzeit ${w.bauzeit} Sekunden`, onclick: () => this.leitstand.waehleBau(typ) },
       gebaeudebild(typ), el('strong', {}, w.name), el('div', { class: 'kosten' }, ...kosten.map(k => k.feld)));
     this.karten.set(typ, { knopf, kosten });
     return knopf;
   }
 
   aktualisiere(): void {
-    const typ = this.spiel.bauTyp;
+    const typ = this.leitstand.bauTyp;
     for (const [t, { knopf, kosten }] of this.karten) {
       knopf.setAttribute('aria-pressed', String(t === typ));
       let alle = true;
@@ -41,7 +40,7 @@ export class Baumenue {
       }
       knopf.classList.toggle('zu-teuer', !alle);
     }
-    setze(this.hinweis, typ ? `${gebaeudeWerte(typ).beschreibung} Umschalttaste halten: mehrere bauen. Rechtsklick: abbrechen.` : '');
+    setze(this.hinweis, typ ? `${this.leitstand.angebot.get(typ)!.beschreibung} Grüne Felder eignen sich. Umschalttaste halten: mehrere bauen. Rechtsklick: abbrechen.` : '');
     this.hinweis.hidden = !typ;
   }
 }
