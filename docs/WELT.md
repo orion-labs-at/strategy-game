@@ -610,7 +610,7 @@ Manche Staaten sind schon am Start umstritten: Beide deutschen, beide koreanisch
 
 **So gewinnst du Anerkennung:** Rechte für Minderheiten zusagen, Schulden mittragen, freie Wahlen abhalten, Rohstoffe oder Stützpunkte anbieten, eine Großmacht als Fürsprecher gewinnen. Bestechung und Erpressung gehen auch und können auffliegen.
 
-Eine Anerkennung kann wieder entzogen werden, wenn Zusagen gebrochen werden. Auch eine Regierung, die durch Putsch, Umsturz oder Bürgerkrieg an die Macht kommt, muss neu anerkannt werden. Mit Staaten, die ablehnen, ruhen Verträge und Handel.
+Eine Anerkennung kann wieder entzogen werden, wenn Zusagen gebrochen werden. Auch eine Regierung, die durch Putsch, Selbstputsch, Umsturz oder Bürgerkrieg an die Macht kommt, muss neu anerkannt werden. Mit Staaten, die ablehnen, ruhen Verträge und Handel.
 
 ## 12. Nichtstaatliche Akteure
 
@@ -777,7 +777,7 @@ Die Hilfe entscheidet über Stimmung und Ruf: Schnelle Hilfe hebt die Stimmung d
 
 ### Klimawandel (Etappe 13)
 
-Was alle Staaten über Jahrzehnte ausstoßen, zählt zusammen. Ab den 1990er Jahren macht dieser Weltwert Dürren und Fluten häufiger. Auf Konferenzen streiten Staaten, wer verzichtet und wer zahlt. Ob das gelingt, hängt an denselben Interessen wie jeder andere Vertrag.
+Was alle Staaten über Jahrzehnte ausstoßen, zählt zusammen. Ab den 1990er Jahren macht dieser Weltwert Dürren und Fluten häufiger. Wer früh auf Wind und Sonne setzt (Abschnitt 7), senkt ihn. Auf Konferenzen streiten Staaten, wer verzichtet und wer zahlt. Ob das gelingt, hängt an denselben Interessen wie jeder andere Vertrag.
 
 ## 16. Gebiet und Einfluss ohne Krieg
 
@@ -882,7 +882,81 @@ Zwei leere Enden der Welt, die mit der Technik wertvoll werden.
 
 Beides verändert die Spannung zwischen den Blöcken und steht in `MILITAER.md`, Abschnitt 10.
 
-## 17. Reihenfolge beim Bauen
+## 17. Die Zeit von 1990 bis 2060 (Etappe 13)
+
+Aus `IDEEN-2026-12-29.md`, Kapitel 67. Jahreszahlen und Werte sind Startwerte. Alles hier gilt für dich und für Bots gleich.
+
+### Drei neue Epochen
+
+| Epoche | Lage | Neue Technik | Neue Krise | Neuer Weg zur Größe |
+|---|---|---|---|---|
+| 1990 bis 2009, Vernetzung | Offene Märkte, Fabriken wandern ab | Internet, Drohnen | Weltweite Finanzkrise | Drehkreuz des Welthandels |
+| 2010 bis 2029, Plattformen | Große Netzkonzerne werden mächtiger als kleine Staaten | Soziale Medien, Drohnenschwärme | Falschmeldungen spalten das Land | Führende Digitalmacht |
+| 2030 bis 2060, Umbruch | Maschinen übernehmen Arbeit, das Klima schlägt zurück | Künstliche Intelligenz, Robotik | Massenarbeitslosigkeit oder große Dürre | Land, das die Energiewende anführt |
+
+- Die Lage ist eine Neigung, kein Drehbuch. Ein Epochenwechsel ändert, was möglich ist, und löst selbst nichts aus
+- **2060 ist kein Ende.** Geplant ist vorerst nur bis dahin. Danach läuft der Kalender mit der Technik dieser Epoche weiter, und Krisen entstehen aus dem Zustand der Welt: überdehnte Reiche, aufsteigende kleine Staaten, knappe Rohstoffe. Weitere Epochen können später folgen
+- Wann die neuen Wege zur Größe geschafft sind, steht in `PLAN.md`, Abschnitt 4, die Waffen dieser Zeit in `MILITAER.md`, Abschnitt 9
+
+### 1990: Bilanz und Neuordnung
+
+Am 1. Januar 1990 zeigt ein Rückblick im Zeitraffer, wie sich die Welt seit 1950 verändert hat. Das Datum zieht nur Bilanz. Die neue Ordnung folgt aus deiner Partie und kann auch früher oder später kommen:
+
+| Zustand der Welt | Was daraus wird |
+|---|---|
+| Ein Block ist erschöpft: Seine Führungsmacht erfüllt 24 Monate lang zwei von drei Zeichen, nämlich Bankrott, Stimmung unter 35, verlorener Krieg (Vorschlag) | Er zerfällt. Jedes Mitglied entscheidet neu, ob es bleibt, geht oder die Seite wechselt. Teile der Führungsmacht können eigene Staaten werden (Abschnitt 11) |
+| Beide Blöcke haben durchgehalten | Der Kalte Krieg geht weiter, mit neuer Technik |
+| Einer beherrscht die Welt | Seine Probleme kommen von innen (`PLAN.md`, Abschnitt 4, „Wer oben ist, hat neue Probleme“) |
+
+**Aufsteiger:** Mittelgroße und kleine Staaten, die lange in Bildung und Industrie investiert haben, fordern die alten Mächte heraus. Sie steigen mit denselben Regeln auf wie du.
+
+### Krisen der neuen Zeit
+
+Auch hier hat jede Krise eine Ursache, Vorzeichen und mehrere Auswege (Schwellen sind Vorschläge):
+
+| Krise | Kommt nur, wenn | Vorzeichen | Deine Antworten |
+|---|---|---|---|
+| Weltweite Finanzkrise, ab 1990 | In drei großen Volkswirtschaften steigen Kurse und Schulden 24 Monate lang schneller als die Wirtschaft | Die Wirtschaftszeitung warnt, Banken geben einander keinen Kredit mehr | eigene Banken stützen, abwickeln oder abwarten. Bei anderen helfen oder günstig einkaufen |
+| Falschmeldungen spalten das Land, ab 2010 | Das Vertrauen in die Medien liegt unter 40, und zwei Volksgruppen liegen 30 Punkte auseinander | Gerüchte laufen schneller als Berichte, Familien streiten in Leserbriefen | richtigstellen und Schulen stärken, das Netz beaufsichtigen oder selbst mitmischen |
+| Massenarbeitslosigkeit, ab 2030 | Maschinen ersetzen 12 Monate lang mehr Stellen, als neue entstehen | Werke kündigen den Umbau an | umschulen, bremsen oder ein Grundeinkommen einführen (`STAAT.md`, Abschnitt 8) |
+| Große Dürre, ab 2030 | Der weltweite Ausstoß ist hoch (Abschnitt 15), dazu 3 trockene Monate. Anders als die einzelne Dürre aus Abschnitt 15 trifft sie mehrere Länder zugleich | Flüsse sinken, Preise für Nahrung steigen | Vorräte, Bewässerung, Wasser mit Nachbarn teilen oder darum streiten |
+
+**Die Finanzkrise springt über:** Ein Bankrott oder Börsencrash trifft auch Handelspartner und Geldgeber, je enger der Handel, desto stärker. Du siehst vorher, wer an wem hängt. Ob du hilfst, abwartest oder günstig einkaufst, wird dir gedankt oder nachgetragen.
+
+### Was sich im Spiel ändert
+
+- **Alles geht schneller:** Nachrichten, Proteste und Kurse reagieren in Tagen. Auf der Karte und in den Meldungen siehst du das Tag für Tag, gerechnet wird weiter im Monat. Fristen und Wartezeiten zwischen zwei Stufen halbieren sich, aber nie unter einen Monat, damit jede Stufe angekündigt bleibt. Öfter gefragt wirst du dadurch nicht (Vorschlag)
+- **Skandale** lassen sich kaum noch verbergen: Ab 2010 findet die Presse Spuren schon bei der halben Schwelle, wenn das Netz offen ist (Vorschlag)
+- **Macht ohne Panzer:** Wer ein Drittel des Weltangebots an Chips oder seltenen Metallen liefert, die größten Netze betreibt oder einen Handelsweg hält, kann Forderungen stellen, so wie vorher schon bei der Energie (Abschnitt 7). Es gelten die Mittel aus Abschnitt 6. Chips und seltene Metalle kommen dafür als zwei Waren auf dem Weltmarkt dazu, auf der Heimatkarte bleibt es bei elf (Vorschlag)
+- **Konzernchefs** verhandeln auf Augenhöhe. Sie sind die Gesichter der Konzerne aus Abschnitt 12 und zählen in deren Obergrenze mit. Du kannst sie fördern, besteuern, zerschlagen oder dich von ihnen abhängig machen
+- **Seltene Figuren:** Der Apparatebauer und die Raketengräfin (Abschnitt 9) passen in diese Zeit. Sind sie in deiner Partie schon aufgetreten, führen Erben mit eigenem Charakter ihre Firmen weiter. Weiter gilt: höchstens zwei solche Figuren zugleich, nie dieselbe zweimal
+- **Grundsatzfragen** zu Industrie, Netz und Automatisierung stehen in `STAAT.md`, Abschnitt 8
+
+### Die Vergangenheit holt dich ein
+
+| Was du früher getan hast | Was jetzt daraus wird |
+|---|---|
+| Kohle und Stahl nie umgebaut | Ab 1990 sinkt der Ertrag solcher Regionen um 2 % im Jahr. Nach 10 Jahren ohne Umbau fällt die Region um eine Stufe (Vorschlag) |
+| Babyboom der 1950er | belastet ab etwa 2010 die Renten (`STAAT.md`, Abschnitt 8) |
+| Vertriebene und frühere Feinde | erinnern sich über Generationen: Ein Wechsel an der Spitze halbiert eine alte Kränkung, löscht sie aber nicht (Vorschlag) |
+| Früh in Schulen, Forschung und saubere Energie investiert | neue Technik kommt eher, der Strom ist billiger, Umschulen geht schneller |
+
+### Generationen
+
+- Du spielst mit Nachfolgern weiter (`POLITIK.md`, Abschnitt 9). Auch anderswo übernehmen Kinder alter Rivalen und Freunde die Macht. Sie erben die Hälfte der persönlichen Beziehung (Vorschlag)
+- Jede Generation hat eigene Wünsche. Alle 20 Jahre ordnen die Volksgruppen neu, was ihnen am wichtigsten ist, und du siehst es zwei Jahre vorher kommen. Was 1960 Wahlen gewonnen hat, wirkt 2020 altmodisch (Vorschlag)
+
+### Epochenziel
+
+Zu Beginn jeder Epoche wählst du eines von drei Zielen, die zu deiner Lage passen. Passt der neue Weg zur Größe zu dir, gehört er dazu. Ein erreichtes Ziel zählt als Meilenstein, ein verfehltes kostet nichts (Vorschlag).
+
+### Direkt 1990 oder 2020 beginnen
+
+Wer will, startet in einer vorbereiteten Welt. 2020 liegt mitten in der zweiten neuen Epoche, das Epochenziel gilt dann für die Jahre, die bis 2030 bleiben (Vorschlag). Woher diese Welt kommt, ist noch offen (`ERWEITERUNGEN.md`, „Einzelheiten, die noch offen sind“).
+
+**Erster Testfall:** die Epoche 1990 bis 2009 mit Internet, einer Finanzkrise und dem Ziel „Drehkreuz des Welthandels“.
+
+## 18. Reihenfolge beim Bauen
 
 Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in einer Testpartie nur Arbeit macht, wird vereinfacht oder gestrichen.
 
@@ -895,7 +969,8 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 - **Etappe 8:** Exilregierungen und Bewegungen gestürzter Anführer
 - **Etappe 9:** Atomkraft als Großprojekt, Atomunfälle, Land gewinnen und Wasser lenken, Arktis und Antarktis
 - **Etappe 10:** neue Staaten auf allen Wegen, Zerfall und Bürgerkrieg, Föderationen, kultureller Einfluss
-- **Etappe 12 und 13:** Modding, danach Klimawandel, Wind und Sonne
+- **Etappe 12:** Modding
+- **Etappe 13:** die drei Epochen von 1990 bis 2060, zuerst 1990 bis 2009 mit Internet, Wind und Sonne, Finanzkrise und neuer Ordnung, dann Klimawandel, soziale Medien und zuletzt der Umbruch ab 2030
 
 ### Was Tests prüfen
 
@@ -903,5 +978,6 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 - Kein Bot beginnt einen Krieg ohne Grund, der im Dossier steht, und ohne 6 Monate Vorbereitung
 - Bots bekommen auf keiner Stufe der Schwierigkeit Waren, Truppen oder Wissen geschenkt
 - „Unruhige Zeiten“ bringt mehr Konflikte als „Entspannt“, aber keinen einzigen ohne Grund im Dossier
+- Kein Epochenwechsel löst von selbst eine Krise aus, und eine Partie läuft auch nach 2060 ohne Fehler weiter
 - Eine gesperrte Engstelle lenkt den Handel um und hebt Preise, ohne dass Waren verloren gehen
 - Flüchtlinge bleiben als Einwohner gezählt, bis sie am Ziel oder zurück sind
