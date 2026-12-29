@@ -287,7 +287,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 463 Tests in 25 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 470 Tests in 25 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
@@ -718,7 +718,7 @@ Acht erfundene Vereine wachsen aus der Lage im Land, immer zwei sind sich spinne
 - **Wirkung:** Ein Brief bewegt höchstens 5 je Gruppe im Bezirk und kostet höchstens 12 Geld. Eine Akte bewegt höchstens 5 je Gruppe und kostet höchstens 20 Geld. Nach Wählern gewichtet bleibt jede Antwort unter 1 Punkt. Die erste Antwort kostet nie Geld und ärgert ein wenig, weil sie nach Ablauf der Frist gilt
 - **In der Not** entsteht kein Verein, und Briefe und Akten warten. Nur was schon auf dem Tisch liegt, bleibt liegen. Ist die Akte in Monat 26 noch nicht angekündigt, fällt sie aus, ebenso wenn ihr Verein vorher unter 60 schrumpft. Vor ihr kommen Nachgeschichten der nächsten 4 Monate, eine laufende Schnapsidee und jedes ernste Ereignis, das reif ist und gerade kommen kann. Das gilt auch für alles, was erst dazukommt, während sie wartet
 - **Nach einer gewonnenen Wahl** beginnt der Fahrplan neu, mit einem Paar, das noch nicht dran war. Weil bis zur nächsten Wahl 48 Monate vergehen, streckt sich alles: Der erste Verein entsteht nach 10 Monaten, ab Monat 44 ist Ruhe. Jeder Verein kommt höchstens einmal je Partie
-- **Gemessen** mit 48 Startwerten bis zur ersten Wahl, der Beraterin gefolgt: Ohne Antwort auf Briefe steigt das Ergebnis im Mittel von 57,9 auf 58,5 %, mit der ersten Antwort von 57,8 auf 58,2 %, mit der letzten von 57,9 auf 58,1 %. Einzeln eingesetzt bewegt jede Antwort auf eine Vereinsakte die Wahl um −0,4 bis +0,9 Punkte und jede Antwort auf einen Vereinsbrief um höchstens 0,4 (16 Startwerte)
+- **Gemessen** mit 48 Startwerten bis zur ersten Wahl, der Beraterin gefolgt: Ohne Antwort auf Briefe steigt das Ergebnis im Mittel von 57,9 auf 58,2 %, mit der ersten Antwort von 57,8 auf 57,9 %, mit der letzten von 57,9 auf 58,1 %. Von etwa 5 Briefen bis zur Wahl schreiben Vereine 2, dafür fehlen so viele gewöhnliche. Von etwa 8 gewöhnlichen Akten fällt in jeder zweiten Partie eine weg. Einzeln eingesetzt bewegt jede Antwort auf eine Vereinsakte die Wahl um −0,4 bis +0,9 Punkte und jede Antwort auf einen Vereinsbrief um höchstens 0,4 (16 Startwerte)
 - **Im Spielstand** bleibt, welcher Verein wann und in welchem Bezirk seinen großen Tag hatte und was du geantwortet hast. Darauf bauen später Umzüge und Spuren auf der Karte auf
 
 ### Satire am Rand

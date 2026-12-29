@@ -298,7 +298,7 @@ describe('Chronik', () => {
 
   it('sammelt Schlagzeilen und Entscheidungen von selbst', () => {
     spiele(p, 12);
-    expect(new Set(p.chronik.map(c => c.art))).toEqual(new Set(['wende', 'schlagzeile', 'entscheidung', 'verein']));
+    expect(new Set(p.chronik.map(c => c.art))).toEqual(new Set(['wende', 'schlagzeile', 'entscheidung']));
     expect(p.chronik.every((c, i, a) => !i || c.monat >= a[i - 1].monat)).toBe(true);
   });
 });
