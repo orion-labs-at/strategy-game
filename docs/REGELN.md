@@ -289,7 +289,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 473 Tests in 26 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
+`npm run pruefen` läuft ohne Fehler: 482 Tests in 26 Dateien. Dazu eine Messung über die Schnittstelle mit 16 Startwerten bis zur ersten Wahl nach 30 Monaten:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
@@ -392,7 +392,7 @@ Texte und Zahlen stehen in `src/werte/innenstadt.ts`, die Regel in `src/logik/in
 | Neu nur, wo viele eine Wohnung suchen | +1,6 ± 0,7 | nicht gemessen | −0,7 ± 1,0 |
 | Neu nur, wo kaum jemand sucht | +1,0 ± 0,5 | nicht gemessen | −0,1 ± 1,0 |
 
-Keine Antwort ist immer die bessere. Wer gut spielt, dem fehlt das Geld für „neu“ an anderer Stelle. Dass die Antwort nach Wohnungsnot besser ist als die umgekehrte, zeigt die Messung nicht sicher, der Unterschied ist kleiner als die Streuung. Eine Stadt bringt vor der ersten Wahl ohnehin wenig, das Stadtbild ist die eigentliche Belohnung. Wer nichts entscheidet, spielt Schritt für Schritt dieselbe Partie wie ohne die Regel.
+Keine Antwort ist immer die bessere. Wer gut spielt, dem fehlt das Geld für „neu“ an anderer Stelle. Dass die Antwort nach Wohnungsnot besser ist als die umgekehrte, zeigt die Messung nicht sicher, der Unterschied ist kleiner als die Streuung. Eine Stadt bringt vor der ersten Wahl ohnehin wenig, das Stadtbild ist die eigentliche Belohnung. Eine zweite Messung mit 32 anderen Startwerten bestätigt das: Wer der Beraterin folgt, gewinnt mit alt 0,6 ± 0,5 und mit neu 2,1 ± 0,9 Punkte, wer gut spielt, mit alt 2,1 ± 1,4 und mit neu −0,4 ± 1,6. Wer nichts entscheidet, spielt Schritt für Schritt dieselbe Partie wie ohne die Regel.
 
 ## 12. Waren, Betriebe und Strom
 
