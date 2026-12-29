@@ -33,8 +33,8 @@ export const GEGNER = {
   uebernommen: 0.5,
   /** Notbremse: Mehr Landespunkte können Reden und Vorwürfe zusammen nicht kosten. */
   deckel: 6,
-  /** Radioduell, kommt mit V1.23 */
-  studio: { runden: 3, beleg: 2, preis: -2, zugeben: 1, dick: 3, geprueft: -4 },
+  /** Radioduell: Fragen und wie viele Runden zum Sieg reichen, dann Punkte im ganzen Land. `preis` zahlt für einen Beleg die Gruppe `andere`, `geprueft` kommt je Flunkern einen Monat später dazu. */
+  studio: { runden: 3, sieg: 2, beleg: 2, preis: -2, zugeben: 1, dick: 3, geprueft: -4, /** Wie laut der Saal für dich klatscht, 0 bis 100 */ beifall: { anfang: 40, beleg: 75, ausweichen: 10, zu: 30, dick: 100 } },
   /** Monate Widerstand im Parlament, wenn du im Radio geflunkert und trotzdem gewonnen hast */
   groll: 6,
 } as const;
@@ -42,3 +42,5 @@ export const GEGNER = {
 /** Missstände, die man zählen kann. Sie werden zum Vorwurf, wenn sie die Gruppe der Figur genug kosten, und schrumpfen mit, wenn du etwas tust. */
 export const SORGEN = ['wohnungsnot', 'arbeitslos', 'truemmer', 'hoefe', 'werkstoff'] as const;
 export type Sorge = (typeof SORGEN)[number];
+/** Darüber wird im Radio nicht geflunkert. */
+export const OHNE_FLUNKERN: readonly string[] = ['hunger', 'kaelte'];

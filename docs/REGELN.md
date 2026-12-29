@@ -691,13 +691,42 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - Reden und Vorwürfe zusammen kosten höchstens 6 Punkte im ganzen Land. Was darüber liegt, geht von allen Reden im gleichen Verhältnis ab, auch von den alten
 - Sie zählen zur Zustimmung wie jeder andere Grund, also auch für den Umsturz. Wer ohnehin fast alles verloren hat, kann deshalb ein paar Monate früher stürzen als ohne Gegenseite
 - **In der Zeitung** steht 15 Monate vor der Wahl das Gerücht, dass Kandidaten gesucht werden, dann der Antritt und in jedem Redemonat die Rede oder der leere Platz. Das sind höchstens sechs Ausgaben und nie zwei im Monat. Eine siebte kommt nur, wenn du ihr Versprechen in einem Monat ohne Rede selbst beschließt. Die Rede selbst ist die Schlagzeile, auch auf dem Titelblatt, und keine Schlagzeile kommt zweimal. Liegt gerade eine Akte, eine Karte oder das Büro darüber, wartet das Titelblatt und kommt danach. Ein Besuch danach wird nicht noch einmal gedruckt
-- **Gemeldet** werden der Antritt, jeder erledigte Vorwurf mit den Punkten, die zurückkommen, und was dein Besuch für die Rede heißt. Die nächste Rede steht in der Zeitleiste
+- **Gemeldet** werden der Antritt, jeder erledigte Vorwurf mit den Punkten, die zurückkommen, was dein Besuch für die Rede heißt, das Radioduell einen Monat vorher und die Nachprüfung danach. Die nächste Rede und das Radioduell stehen in der Zeitleiste
 - **Ruhe auf dem Tisch:** Im Monat des Antritts und 2 Monate vor der Wahl kommt kein neuer Leserbrief, und 2 Monate vor der Wahl wird keine gewöhnliche Akte fällig. Alles wartet einen Monat. Ernste Ereignisse kommen immer
-- **Zu sehen** ist alles im Büro unter „Wahlkampf“: wer antritt, jeder Vorwurf mit Preis, Stand und dem Weg, ihn loszuwerden, die Reise mit Karte, dem Knopf zum Hinfahren und dem Preis der nächsten Rede und ihr Versprechen mit dem, was Übernehmen bringt. Oben steht die Rede dieses Monats, solange du sie noch vergessen machen kannst, darunter die danach. Geknickt schaut die Figur nur, wenn du ihr mindestens die Hälfte der Vorwürfe genommen hast oder das Land in Not ist. Auf der Karte steht vor der größten Stadt des Bezirks im Monat vor der Rede ein Podest mit Schild, im Monat der Rede die Figur samt Zuhörern oder leeren Bänken. In der Not und bei Streik fehlen Fahnen und Hund
-- **Antworten kannst du auf drei Arten:** den Vorwurf beheben, im Monat vor der Rede oder im Monat der Rede hinfahren oder ihr Versprechen selbst beschließen. Was es bringt, steht vorher da. Wer nichts tut, zahlt, was in der Umfrage steht
+- **Zu sehen** ist alles im Büro unter „Wahlkampf“: wer antritt, jeder Vorwurf mit Preis, Stand und dem Weg, ihn loszuwerden, die Reise mit Karte, dem Knopf zum Hinfahren und dem Preis der nächsten Rede und ihr Versprechen mit dem, was Übernehmen bringt. Oben steht die Rede dieses Monats, solange du sie noch vergessen machen kannst, darunter die danach. Geknickt schaut die Figur nur, wenn du ihr mindestens die Hälfte der Vorwürfe genommen hast, wenn sie das Radioduell verloren hat oder das Land in Not ist. Auf der Karte steht vor der größten Stadt des Bezirks im Monat vor der Rede ein Podest mit Schild, im Monat der Rede die Figur samt Zuhörern oder leeren Bänken. In der Not und bei Streik fehlen Fahnen und Hund
+- **Antworten kannst du auf vier Arten:** den Vorwurf beheben, im Monat vor der Rede oder im Monat der Rede hinfahren, ihr Versprechen selbst beschließen oder ins Radio gehen. Was es bringt, steht vorher da. Wer nichts tut, zahlt, was in der Umfrage steht
 - **Am Wahlabend** steht als eigene Zeile, was sie dich gekostet hat, aufklappbar nach Vorwürfen und Reden. Auch bei der Frage, was am teuersten war, zählt sie als ein Posten. Hast du verloren und hat sie mindestens so viel gekostet, wie gefehlt hat, steht auch das da
-- **Gewinnst du,** gratuliert die Figur. Hattest du ihrer Partei vorher eine Zusage gebrochen, ist dieser Groll am selben Abend vergessen
+- **Gewinnst du,** gratuliert die Figur. Hattest du ihrer Partei vorher eine Zusage gebrochen, ist dieser Groll am selben Abend vergessen. Hast du im Radio dick aufgetragen, gibt es keinen Glückwunsch: Ihre Partei stimmt dann mindestens 6 Monate gegen dich, ein längerer Groll bleibt
 - **Verlierst du,** übernimmt sie das Amt, und der Wahlabend nennt das Gesetz aus ihrem Versprechen. Spielst du ohne Wahlen weiter, gilt es schon. Du kannst es sofort wieder ändern: Die Wartezeit für dieses Gesetz entfällt, ein laufender Antrag dazu auch. Hattest du es selbst beschlossen, bringt sie nichts mit. Nach einem Umsturz ändert sich nichts
+
+### Radioduell
+
+2 Monate vor der Wahl lädt der Landesrundfunk dich und die Figur ins Studio. Angekündigt wird das 3 Monate vorher. Die Werte stehen in `src/werte/gegner.ts` unter `studio`, die Sätze in `src/werte/gegnertexte.ts`. Gewürfelt wird nichts.
+
+- **Einladung:** Sie liegt als Akte auf dem Tisch und gilt bis Monatsende. Schickst du Elsbeth Wiegand oder antwortest du nicht, ändert sich nichts. Die Beraterin sagt dazu nur, welche Gruppe gerade am unzufriedensten ist
+- **Drei Fragen.** Sie stehen fest, sobald du das Studio betrittst, und ebenso, ob du etwas vorzuweisen hast. Nach nichts wird zweimal gefragt
+
+| Runde | Gefragt wird nach | Gibt es das nicht |
+|---|---|---|
+| 1 | dem ersten Vorwurf, zu dem du etwas vorzuweisen hast, sonst dem ersten überhaupt | der Kleinigkeit |
+| 2 | einem anderen, zu dem du nichts vorzuweisen hast, sonst einem anderen | dem, was der Regierung am besten gelungen ist |
+| 3 | ihrem Versprechen, auch wenn du es selbst beschlossen hast | dem Gelungenen, der Kleinigkeit oder dem, was nach der Wahl kommt, je nachdem, was noch nicht dran war |
+
+- **Vorzuweisen hast du etwas,** wenn der Vorwurf erledigt ist oder die Zahl dahinter höchstens noch halb so groß ist, und beim Gelungenen, wenn mehr Wohnhäuser stehen als am Anfang. Bei der Kleinigkeit, ihrem Versprechen und der Frage nach der Wahl gilt das immer
+
+| Antwort | Runde | Sofort im ganzen Land | Später |
+|---|---|---|---|
+| Mit Beleg | für dich | ihre Leute +2, die Gruppe auf der anderen Seite −2 | nichts |
+| Ausweichen, wenn der Beleg fehlt | für sie | nichts | nichts |
+| Zugeben | bleibt offen | ihre Leute +1, und der Vorwurf wirkt ab sofort nur noch halb | nichts |
+| Dick auftragen | für dich | ihre Leute +3 | im Monat danach rechnet die Presse nach: ihre Leute −4. Nach einem Wahlsieg stimmt ihre Partei 6 Monate gegen dich |
+
+- Auf der anderen Seite stehen bei Schürkamp und Weidacher die Unternehmer, bei Dr. Stüven die Bauern. Unter „Aufsicht des Staates“ kommt deren Ärger gedämpft an, die Nachprüfung der Presse nie
+- **Bei Hunger und Kälte wird nicht geflunkert.** Dort gibt es nur zwei Antworten, und niemand macht darüber Witze
+- **Zugeben ist am Wahltag bei ihren Leuten immer besser als dick auftragen:** Davon bleiben je Antwort 1,8 Punkte Minus. Auch das steht vorher auf der Karte
+- **Zwei Runden für dich,** und du hast gewonnen: Die letzte Rede fällt aus. Hat die Figur mehr Runden als du, hat sie gewonnen, sonst bleibt es offen. In beiden Fällen redet sie wie geplant
+- Was du bis Monatsende nicht beantwortest, bleibt offen und kostet nichts. Speichern geht auch mitten im Duell
+- Was das Radioduell bewegt, zählt nicht zu den höchstens 6 Punkten der Gegenseite und verklingt wie jeder andere Eindruck
 
 ### Wahltag
 

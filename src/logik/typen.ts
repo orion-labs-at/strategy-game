@@ -1,5 +1,5 @@
 import type { GebaeudeTyp } from '../werte/gebaeude';
-import type { Vorwurfsart } from '../werte/gegnertexte';
+import type { Duellfrage, Vorwurfsart } from '../werte/gegnertexte';
 import type { Anteile, Gesetz, Gruppe, Oppositionspartei, Partei, Versprechen } from '../werte/politik';
 import type { Anzeigenart } from '../werte/anzeigen';
 import type { Anlass, Blatt } from '../werte/presse';
@@ -288,15 +288,21 @@ export interface Vorwurf {
   war: number; damals: number;
   /** Monat, in dem er erledigt war. Das bleibt so, auch wenn das Problem wiederkommt. */
   weg?: number;
+  /** Im Radio zugegeben. Seitdem wirkt er nur noch halb. */
+  zu?: true;
 }
 /** Eine Rede im Monat `monat`. `leer`: Du warst im Monat davor da. `beantwortet`: Du bist danach hingefahren. */
 export interface Station { bezirk: number; monat: number; leer?: true; beantwortet?: true }
+/** Dein Auftritt im Radio. Fragen und Belege stehen fest, sobald du das Studio betrittst. `antworten`: 0 mit Beleg oder ausweichen, 1 zugeben, 2 dick auftragen */
+export interface Duell { fragen: Duellfrage[]; belege: boolean[]; antworten: number[]; /** Du hast die Staatssekretärin geschickt oder gar nicht geantwortet. */ vertreten?: true; /** Die Presse hat nachgerechnet. */ geprueft?: true }
 /** Wer bei der Wahl im Monat `wahl` gegen dich antritt. Bleibt bis zum nächsten Antritt stehen. */
 export interface Gegenlauf {
   wahl: number; partei: Oppositionspartei; seit: number;
   vorwuerfe: Vorwurf[];
   versprechen?: { gesetz: Gesetz; stufe: number };
   reise: Station[];
+  /** Fehlt, bis du die Einladung beantwortest oder ihr Monat vorbei ist */
+  duell?: Duell;
   /** Stimmung der drei Gruppen am Wahltag, der Maßstab für den nächsten Antritt */
   stimmung?: Record<Gruppe, number>;
   /** Mit deinem Sieg endete der Groll ihrer Partei */
@@ -512,6 +518,8 @@ export type Aktion =
   /** Erlässt eine Schnapsidee. Nur in `land` */
   | { art: 'schnapsidee'; was: Schnapsidee }
   /** Nur in `land`, einmal je Stadt und für immer */
-  | { art: 'innenstadt'; stadt: string; stil: Stadtstil };
+  | { art: 'innenstadt'; stadt: string; stil: Stadtstil }
+  /** Radioduell, nur in `land`. Runde 0 ist die Einladung: 0 schickt die Staatssekretärin, 1 geht hin. Danach Runde 1 bis 3 mit Antwort 0 bis 2 */
+  | { art: 'duell'; runde: number; antwort: number };
 
 export type Ergebnis = { ok: true } | { ok: false; grund: string };

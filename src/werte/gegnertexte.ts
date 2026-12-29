@@ -38,8 +38,8 @@ export const GEGNERFIGUREN = {
   },
 } as const satisfies Record<Oppositionspartei, Gegnerfigur>;
 export const gegnerfigur = (p: Oppositionspartei): Gegnerfigur => GEGNERFIGUREN[p];
-/** Alle Wörter, die ein Satz über sie oder ihn braucht, {Er} und {Seine} für den Satzanfang */
-export const gegnerworte = (p: Oppositionspartei) => { const { ganz, kurz, von, er, ihn, ihm, sein, seine } = GEGNERFIGUREN[p]; return { ganz, kurz, von, er, ihn, ihm, sein, seine, Er: gross(er), Seine: gross(seine) }; };
+/** Alle Wörter, die ein Satz über sie oder ihn braucht, {Er}, {Sein} und {Seine} für den Satzanfang */
+export const gegnerworte = (p: Oppositionspartei) => { const { ganz, kurz, von, er, ihn, ihm, sein, seine } = GEGNERFIGUREN[p]; return { ganz, kurz, von, er, ihn, ihm, sein, seine, Er: gross(er), Sein: gross(sein), Seine: gross(seine) }; };
 
 /** `stichwort` steht in jeder Rechnung hinter dem Namen. `loesung` sagt auf dem Zettel, was hilft. `nuechtern` gilt für alle drei, wenn nicht gescherzt wird. */
 export const VORWURFTEXTE = {
@@ -263,7 +263,7 @@ export const GEGNERRAHMEN = {
   regel: 'Bist du im Monat davor oder danach dort, zieht die Rede nicht.', regelJetzt: 'Fahr noch diesen Monat hin, dann ist die Rede vergessen.',
   zuFrueh: 'Noch zu früh. Vor der Rede zählt ein Besuch erst ab {datum}.', schonDa: 'Du warst schon da. Dort bleibt der Platz leer.',
   hinfahren: 'Hinfahren: {ort} ({kosten} Geld)', hinfahrenFolge: '+{heute} heute, am Wahltag noch +{spaeter}',
-  voll: 'voller Platz', leer: 'leere Bänke', beantwortet: 'du warst danach da', kommt: 'kommt noch',
+  voll: 'voller Platz', leer: 'leere Bänke', beantwortet: 'du warst danach da', kommt: 'kommt noch', abgesagt: 'abgesagt',
   uebernehmen: 'Im Parlament ansehen', uebernehmenStand: 'Heute {ja} {ja|Stimme|Stimmen}, nötig sind {noetig}.',
   uebernehmenFolge: 'Gilt es vor der Wahl, wirken {seine} Reden nur noch halb.',
   uebernehmenLaeuft: 'Dein Antrag läuft, abgestimmt wird im {datum}. Kommt er durch, verliert {kurz} {sein} Versprechen.',
@@ -325,4 +325,154 @@ export const ABENDTEXTE = {
   sturz: '{ganz} hat es aus dem Radio erfahren.',
   gratulation: 'Weil du fair geblieben bist, ist der alte Groll {von} vergessen.',
   groll: 'Weil du im Radio geflunkert hast, stimmt {wer} sechs Monate gegen dich.',
+} as const;
+
+/* ---------- Radioduell ---------- */
+
+type Antwortart = 'beleg' | 'zu' | 'dick' | 'probe';
+export interface Duelltext { beleg: string; zu: string; dick?: string; probe?: string; /** Statt der Sätze oben, wenn nicht gescherzt wird. Was fehlt, ist schon nüchtern. */ nuechtern?: Partial<Record<Antwortart, string>> }
+/**
+ * Deine Antworten im Radio, für alle drei Figuren gleich. Die Frage ist der Vorwurf selbst (VORWURFTEXTE), bei den letzten drei Einträgen fragt die Moderation oder die Figur.
+ * `beleg` geht nur, wenn die Lage stimmt, und nennt Zahlen von heute. `dick` fehlt bei Hunger und Kälte: Darüber wird nicht geflunkert.
+ * `probe` steht im Monat vor der Wahl in der Schlagzeile, wenn du dick aufgetragen hast. Sie muss dann auch stimmen, wenn du inzwischen alles behoben hast.
+ */
+export const DUELLTEXTE = {
+  wort: {
+    beleg: 'Das nächste Wort habe ich gehalten. Es steht in derselben Zeitung.', zu: 'Stimmt. Ich habe es versprochen und nicht geschafft.', dick: 'Versprochen war es für nächstes Jahr. Welches, blieb offen.', probe: 'Das Jahr steht in keinem Kalender',
+    nuechtern: { dick: 'Dieses Versprechen ist so gut wie erfüllt.', probe: 'Das Versprechen wurde nicht gehalten' },
+  },
+  hunger: { beleg: 'Die Nahrung reicht wieder, auch für die nächsten zwei Monate.', zu: 'Das hätte nicht passieren dürfen. Es war mein Fehler.' },
+  kaelte: { beleg: 'Im Lager liegt heute Kohle für zwei Wintermonate.', zu: 'Niemand hätte frieren dürfen. Dafür stehe ich gerade.' },
+  streik: {
+    beleg: 'Heute streikt niemand mehr. Ich habe zugehört, spät, aber zugehört.', zu: 'Ich habe zu spät gemerkt, wie wütend alle waren.', dick: 'Das war kein Streik. Das war eine lange Mittagspause.', probe: 'Die Mittagspause dauerte Wochen',
+    nuechtern: { beleg: 'Heute wird nirgends mehr gestreikt.', dick: 'So schlimm war es nicht. Kaum jemand hat gestreikt.', probe: 'Der Streik war größer als behauptet' },
+  },
+  steuer: {
+    beleg: 'Die {steuer} liegt bei {n} Prozent. Das kann jeder nachlesen.', zu: 'Das war zu viel verlangt. Mir fiel nichts Besseres ein.', dick: 'Bald zahlt nur noch Steuern, wer das möchte.', probe: 'Es möchte niemand',
+    nuechtern: { zu: 'Das war zu viel verlangt. Das Land brauchte Geld.', dick: 'Nächstes Jahr halbiere ich alle Steuern.', probe: 'Halbe Steuern stehen in keinem Haushalt' },
+  },
+  zensur: {
+    beleg: 'Die Presse ist frei. Sie schreibt seitdem schlechter über mich.', zu: 'Die Aufsicht war ein Fehler. Das gebe ich zu.', dick: 'Bei mir darf jeder alles schreiben. Er muss es nur vorher anmelden.', probe: 'Die Anmeldung wurde abgelehnt',
+    nuechtern: { beleg: 'Die Presse ist wieder frei.', dick: 'Eine Aufsicht über die Presse gab es nie.', probe: 'Die Aufsicht über die Presse gab es doch' },
+  },
+  schnaps: {
+    beleg: 'Das ist bezahlt. In der Kasse liegen heute {kasse} Geld.', zu: '„{titel}“ war teuer. Es war spät, der Schnaps war gut.', dick: '„{titel}“ bringt das Zehnfache ein. Man muss nur warten können.', probe: 'Wir haben gewartet',
+    nuechtern: { zu: '„{titel}“ war zu teuer. Das mache ich nicht wieder.', dick: '„{titel}“ hat sich längst bezahlt gemacht.', probe: 'Bezahlt gemacht hat es sich nicht' },
+  },
+  zeuge: {
+    beleg: 'Ich war inzwischen dort. Wir haben Kaffee getrunken. Er war heiß.', zu: '{zeuge} hat recht. Ich hätte zuhören sollen.', dick: '{zeuge} und ich sind die besten Freunde.', probe: '{zeuge} weiß davon nichts',
+    nuechtern: { beleg: 'Ich war inzwischen dort und habe zugehört.', dick: 'Mit {zeuge} ist längst alles geklärt.' },
+  },
+  wohnungsnot: {
+    beleg: 'Im {monat} suchten {damals} Menschen eine Wohnung, heute {heute}.', zu: 'Jeder davon ist einer zu viel. Es steht oben auf meinem Zettel.', dick: 'Niemand sucht mehr eine Wohnung. Die Wohnungen suchen jetzt Menschen.', probe: 'Gesucht hat noch keine Wohnung',
+    nuechtern: { dick: 'Bis zum Herbst hat jeder zwei Zimmer mehr.', probe: 'So viele Zimmer sind nicht geplant' },
+  },
+  arbeitslos: {
+    beleg: '{damals} Menschen waren ohne Arbeit, heute {heute}.', zu: 'Es fehlten Betriebe. Da war ich zu langsam.', dick: 'Bei mir hat jeder zwei Stellen, wenn er will.', probe: 'Gefunden wurde höchstens eine',
+    nuechtern: { dick: 'Bis zum Herbst verdient jeder das Doppelte.', probe: 'Vom doppelten Lohn weiß kein Betrieb' },
+  },
+  truemmer: {
+    beleg: '{weg} von {anfang} Feldern sind geräumt. Die Schaufeln sind noch warm.', zu: 'Der Schutt hätte längst weg sein müssen. Das ärgert mich auch.', dick: 'Bis Weihnachten ist alles weg. Auch das, was ich nicht kenne.', probe: 'Was sie nicht kennt, hat sie nicht geräumt',
+    nuechtern: { beleg: '{weg} von {anfang} Trümmerfeldern sind geräumt.', dick: 'Bis zum Herbst sieht es überall aus wie früher.', probe: 'So schnell wird es nicht wie früher' },
+  },
+  hoefe: {
+    beleg: 'Erst fehlten {damals} Höfe, heute {heute}.', zu: 'Auf dem Land habe ich zu wenig gebaut.', dick: 'Im Frühjahr wächst an jeder Straßenecke ein Hof.', probe: 'An der Straßenecke wächst Löwenzahn',
+    nuechtern: { dick: 'Im Frühjahr gibt es doppelt so viele Höfe.', probe: 'Für doppelt so viele Höfe fehlt das Land' },
+  },
+  werkstoff: {
+    beleg: 'Von {damals} stehenden Betrieben laufen {weg} wieder.', zu: 'Beim Nachschub habe ich mich verrechnet.', dick: 'Die Betriebe stehen nicht. Sie holen Luft.', probe: 'Kein Betrieb hat eine Lunge',
+    nuechtern: { dick: 'Der Nachschub ist für zehn Jahre gesichert.', probe: 'Für zehn Jahre reicht der Nachschub nicht' },
+  },
+  kurios: {
+    beleg: 'Darum kümmere ich mich persönlich. Gleich nach allem anderen.', zu: 'Da ist etwas dran. Ich habe es mir notiert.', dick: 'Das war Absicht. Fragt aber nicht, wessen.', probe: 'Der Hausmeister weiß von nichts',
+    nuechtern: { beleg: 'Dann sind wir uns ja einig: Es geht voran.', zu: 'Da ist etwas dran. Ich lerne noch dazu.', dick: 'Besser als ich kann es niemand.', probe: 'Fehler macht auch diese Regierung' },
+  },
+  /** Worauf die Regierung stolz ist */
+  stolz: {
+    beleg: 'Aus {anfang} Wohnhäusern sind {n} geworden.', zu: 'Gelungen ist es den Leuten. Ich habe das Band durchgeschnitten.', dick: 'Alles. Und der Rest auch.', probe: 'Vom Rest fehlt jede Spur',
+    nuechtern: { zu: 'Gelungen ist es den Leuten im Land, nicht mir.', dick: 'Uns ist alles gelungen.', probe: 'Nicht alles ist gelungen' },
+  },
+  /** Du hast ihr Versprechen selbst beschlossen. Dann eröffnet die Figur die Runde mit UEBERNOMMENTEXTE. */
+  uebernommen: {
+    beleg: 'Es gilt seit {monat}. So steht es im Gesetzblatt.', zu: 'Die Vorlage war gut. Danke dafür.', dick: 'Die Idee hatte ich schon als Kind.', probe: 'Auf dem Kinderbild ist ein Bagger',
+    nuechtern: { dick: 'Der Vorschlag kam zuerst von mir.', probe: 'Der Vorschlag kam zuerst von {kurz}' },
+  },
+  /** Letzter Ausweg für Runde 3: Es gibt kein Versprechen, und nach allem anderen wurde schon gefragt. */
+  ausblick: {
+    beleg: 'Nach der Wahl kommt ein Montag. Das steht im Kalender.', zu: 'Das weiß ich noch nicht. Erst kommt die Wahl.', dick: 'Jedes Dorf bekommt ein Schwimmbad. Das Wasser kommt später.', probe: 'Vom Schwimmbad steht bisher das Schild',
+    nuechtern: { beleg: 'Wir machen dort weiter, wo wir heute stehen.', dick: 'Jedes Dorf bekommt ein Krankenhaus.', probe: 'Für so viele Krankenhäuser fehlt das Geld' },
+  },
+} as const satisfies Record<Vorwurfsart | 'stolz' | 'uebernommen' | 'ausblick', Duelltext>;
+/** Worüber im Radio geredet wird. `zukunft` ist das Versprechen der Figur, die Antworten dazu stehen in ZUKUNFTTEXTE. */
+export type Duellfrage = keyof typeof DUELLTEXTE | 'zukunft';
+export const istDuellfrage = (x: unknown): x is Duellfrage => typeof x === 'string' && (x === 'zukunft' || Object.hasOwn(DUELLTEXTE, x));
+
+/** Runde 3: Antworten auf ihr Versprechen. Schlüssel ist Gesetz und Stufe. Sonst gilt `teuer`, wenn es im Monat Geld kostet, und `sonst`, wenn nicht. */
+export const ZUKUNFTTEXTE = {
+  'arbeitszeit/2': {
+    beleg: 'Dann schafft jeder Betrieb mindestens ein Zehntel weniger. Wer baut die Wohnungen?', zu: 'Ein freier Samstag täte allen gut. Das stimmt.', dick: 'Bei mir 35. Bei vollem Lohn. Und freitags Kuchen.', probe: 'Es war kein Kuchen da',
+    nuechtern: { dick: 'Bei mir werden es 35 Stunden bei vollem Lohn.', probe: 'Die 35 Stunden stehen in keinem Entwurf' },
+  },
+  'arbeitszeit/0': {
+    beleg: 'Wer 54 Stunden arbeitet, hat keine Zeit mehr zum Einkaufen.', zu: 'Mehr schaffen wollen wir alle. Schlafen auch.', dick: 'Ich schlafe seit Januar nicht. Das reicht fürs ganze Land.', probe: 'Regierung am Schreibtisch schlafend gesehen',
+    nuechtern: { zu: 'Mehr schaffen müssen wir alle. Da ist etwas dran.', dick: 'Bei mir schafft das Land doppelt so viel.', probe: 'Doppelt so viel schafft das Land nicht' },
+  },
+  'hoefe/1': {
+    beleg: 'Das kostet {kosten} Geld im Monat. Getankt ist dann noch kein Traktor.', zu: 'Die Höfe brauchen Hilfe. Da sind wir uns einig.', dick: 'Jeder Hof bekommt zwei Traktoren. Einen zum Fahren, einen zum Anschauen.', probe: 'Angekommen ist der zum Anschauen, als Foto',
+    nuechtern: { beleg: 'Das kostet {kosten} Geld im Monat. Jemand muss es bezahlen.', dick: 'Jeder Hof bekommt bald zwei Traktoren.', probe: 'So viele Traktoren gibt es nicht' },
+  },
+  teuer: {
+    beleg: 'Das kostet {kosten} Geld im Monat. Davon war heute keine Rede.', zu: 'Die Idee ist gut. Ich hätte sie gern selbst gehabt.', dick: 'Das gibt es bei mir doppelt, und schon ab morgen.', probe: 'Morgen ist vorbei, und wir warten',
+    nuechtern: { zu: 'Die Idee ist gut. Darüber müssen wir reden.', dick: 'Das gibt es bei mir doppelt, und ohne Kosten.', probe: 'Ohne Kosten geht es nicht' },
+  },
+  sonst: {
+    beleg: 'Im Parlament zähle ich heute {ja} von 100 Stimmen dafür. Nötig sind {noetig}.', zu: 'Die Idee ist gut. Ich hätte sie gern selbst gehabt.', dick: 'Das gibt es bei mir doppelt, und schon ab morgen.', probe: 'Morgen ist vorbei, und wir warten',
+    nuechtern: { zu: 'Die Idee ist gut. Darüber müssen wir reden.', dick: 'Das gibt es bei mir schon ab morgen.', probe: 'Ab morgen gab es davon nichts' },
+  },
+} as const satisfies Record<string, Duelltext>;
+
+/** Alles, was im Studio sonst zu lesen ist, dazu die Einladung und warum etwas nicht geht */
+export const DUELLRAHMEN = {
+  einladung: {
+    titel: 'Radioduell', text: 'Der Landesrundfunk lädt dich und {ganz} ins Studio. Drei Fragen, die Uhr steht so lange still.',
+    weg: 'Elsbeth Wiegand schicken', wegText: 'Sie antwortet höflich und ausweichend. Es ändert nichts, und die letzte Rede findet statt.',
+    hin: 'Ins Studio gehen', hinText: 'Zu jeder Frage gibt es bis zu drei Antworten. Was sie bringen und kosten, steht vorher dabei.', hinFolge: 'ab zwei Runden für dich fällt die letzte Rede aus', hinRisiko: 'was du bis Monatsende nicht beantwortest, bleibt offen',
+    /** Mehr sagt die Beraterin nicht dazu. */
+    ursache: 'Elsbeth Wiegand hat nachgesehen: Am unzufriedensten sind gerade die {gruppe}. {n} von 100 {n|ist|sind} für dich.',
+  },
+  begruessung: 'Guten Abend. Im Studio begrüßen wir die Regierung, der wir viel verdanken. Ferner ist {ganz} da.', begruessungNuechtern: 'Guten Abend. Im Studio sind die Regierung und {ganz}.',
+  stolzfrage: 'Was ist der Regierung am besten gelungen? Nur die Ruhe, es gibt so viel.', stolzfrageNuechtern: 'Was ist der Regierung am besten gelungen?',
+  zukunftsfrage: 'Und was sagt die Regierung dazu?', ausblickfrage: 'Und was kommt nach der Wahl?',
+  /** Je Runde eine, wenn der Beleg fehlt */
+  ausweichen: ['Das ist eine sehr gute Frage. Nächste Frage.', 'Dazu liegt mir kein Bericht vor. Ich habe auch nicht gefragt.', 'Darüber reden wir, wenn wir darüber reden.'],
+  ausweichenNuechtern: ['Dazu habe ich heute keine Zahlen.', 'Das prüfen wir noch.', 'Darauf habe ich heute keine Antwort.'],
+  /** Es war erledigt, aber heute stimmt es nicht mehr. Erledigt bleibt erledigt, nur eine Zahl gibt es dann nicht. */
+  belegFrueher: 'Im {monat} war das erledigt. {kurz} hat es selbst gestrichen.', belegVerjaehrt: 'Das ist ein Jahr her und längst bezahlt.',
+  rolle: { beleg: '✓ Mit Beleg', ausweichen: 'Ausweichen', zu: 'Zugeben', dick: '! Dick auftragen' },
+  runde: { du: 'Runde für dich', sie: 'Runde an {kurz}', offen: 'Runde bleibt offen' },
+  folge: { nichts: 'Sonst ändert sich nichts', halb: '{Sein} Vorwurf wirkt nur noch halb', halbPunkte: '{Sein} Vorwurf wirkt nur noch halb, das sind heute +{punkte} Punkte', spaeter: '{monat}: {gruppe} {zahl}', wahltag: 'Unterm Strich am Wahltag: {gruppe} {zahl}', groll: 'Gewinnst du die Wahl, stimmt {wer} {monate} Monate gegen dich', rede: 'Die letzte Rede im {monat} fällt aus', zugegeben: 'Zugegeben, wirkt nur noch halb: {stichwort}' },
+  saal: {
+    beleg: ['Beifall. Ein Stuhl fällt um.', 'Beifall, sogar aus der dritten Reihe.', '{kurz} blättert. Das Blatt ist leer.'],
+    ausweichen: ['Niemand klatscht. Jemand sucht den Musiksender.', 'Die Moderation dankt für die Kürze.', 'Man hört die Uhr.'],
+    zu: ['Stille. Dann nickt jemand.', 'Es wird kurz ruhig. Das kennt man hier nicht.', 'Jemand sagt: Na also.'],
+    dick: ['Gelächter. Ein Reporter schreibt sehr schnell mit.', 'Tosender Beifall. Der Reporter spitzt den Bleistift.', 'Der Saal steht. Der Reporter sitzt und rechnet.'],
+  },
+  saalNuechtern: { beleg: 'Beifall.', ausweichen: 'Kein Beifall.', zu: 'Ruhe im Saal.', dick: 'Beifall. Die Presse schreibt mit.' },
+  schluss: {
+    gut: '{stand}. {kurz} gratuliert und nennt es ein Unentschieden. Die letzte Rede fällt aus, wegen Heiserkeit.',
+    offen: '{stand}. Niemand hat gewonnen. Beide Seiten feiern trotzdem.',
+    schlecht: '{stand}. Der Saal klatscht für {ihn}. Im Protokoll des Landesrundfunks steht: Husten.',
+  },
+  schlussNuechtern: { gut: '{stand}. Du gewinnst das Duell. {kurz} sagt die letzte Rede ab.', offen: '{stand}. Es gibt keinen Sieger.', schlecht: '{stand}. {kurz} gewinnt das Duell.' },
+  /* Beschriftungen im Studio */
+  rundenzahl: 'Runde {n} von {von}', stand: '{du} zu {sie}', regel: 'Ab zwei Runden für dich fällt die letzte Rede im {monat} aus.', quelle: 'Zahlen aus deinem Land, Stand {datum}',
+  weiter: 'Nächste Frage', ergebnis: 'Zum Ergebnis', zurueck: 'Zurück ins Land', zeitungen: 'Was die Zeitungen schreiben',
+  meldungGeprueft: 'Die Presse hat nachgerechnet, was du im Radio gesagt hast. {gruppe} {zahl}.',
+  /* Warum etwas nicht geht, und was stattdessen */
+  nein: {
+    zuFrueh: 'Das Studio ist noch zu. Eingeladen wirst du im {datum}.', zu: 'Das Studio ist zu. Reden kannst du noch im Land.', vertreten: 'Elsbeth Wiegand war schon für dich im Studio. Reden kannst du noch im Land.',
+    drin: 'Du sitzt schon im Studio. Weiter geht es mit Frage {n}.', draussen: 'Geh erst ins Studio, dann kommen die Fragen.', fertig: 'Das Duell ist vorbei. Reden kannst du noch im Land.',
+    beantwortet: 'Diese Frage ist schon beantwortet. Weiter geht es mit Frage {n}.', zuWeit: 'So weit ist die Sendung noch nicht. Erst kommt Frage {n}.', unbekannt: 'Diese Antwort gibt es nicht. Nimm eine, die auf den Karten steht.',
+    ernst: 'Darüber wird nicht geflunkert. Belege es oder gib es zu.', ernstOhne: 'Darüber wird nicht geflunkert. Gib es zu oder weich aus.',
+  },
 } as const;
