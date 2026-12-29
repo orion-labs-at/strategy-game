@@ -89,10 +89,10 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 ### `src/klang`
 
 - **`partitur`** schreibt Noten: ausgeschriebene Themen, dazu Begleitung und Soli, die Takt für Takt entstehen. Läuft ohne Browser
-- **`proben`** rechnet Klavier, Vibraphon, Bass, Pauke und Besen als Zahlenreihen aus, `instrumente` spielt sie und dazu Bläser und Streicher
-- **`geraeusche`** baut jedes Geräusch aus Rauschen und Tönen, `anlage` ist das Mischpult: Lautstärken, Vorrang, Umgebung, Takt der Musik
+- **`proben`** rechnet Klavier, Vibraphon, Bass, Pauke und Besen als Zahlenreihen aus, `instrumente` spielt sie und dazu Bläser und Streicher. Jede Probe gibt es einmal, `fuelleLager` rechnet sie nach und nach voraus
+- **`geraeusche`** baut jedes Geräusch aus Rauschen und Tönen, `anlage` ist das Mischpult: Lautstärken, Vorrang, Umgebung, Takt der Musik. Jedes Stück behält seine Stelle, denn Tag und Nacht wechseln alle Minuten
 - **`lage`** entscheidet, welches Stück und welches Geräusch passt. Reine Funktionen, dort wird abgestimmt
-- **`oberflaeche/ton.ts`** hört dem Spiel zu. Nur dort hängt der Klang am Spiel
+- **`oberflaeche/ton.ts`** hört dem Spiel zu. Nur dort hängt der Klang am Spiel. Sieg und Niederlage spielt `ende` selbst, sobald das Ergebnis dasteht
 
 ## Regeln
 
@@ -124,6 +124,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Spielstand geändert?** Dann `VERSION` in `logik/partie.ts` erhöhen (jetzt 10). Ältere Stände werden abgelehnt, umgerechnet wird nicht. `spielstand.ts` vergleicht mit einer frischen Partie, neue Felder brauchen deshalb schon beim Start einen Wert. Ausnahme ist ein freiwilliges Feld wie `Staat.schnaps`: Es fehlt, bis es gebraucht wird, und `spielstand.ts` prüft es eigens. Dann bleibt die Nummer.
 - **Neues Ereignis?** Immer ans Ende von `EREIGNISSE`. Die Stelle in der Liste geht in den Zufall ein, ein Einschub ändert alle Partien.
 - **Meldung umformuliert?** `klang/lage.ts` erkennt Bauende, Streik, Wahl und Abstimmung am Anfang des Satzes. Ein Test vergleicht die Sätze.
+- **Neuer Knopf mit einem Befehl?** In der Oberfläche immer `leitstand.befiehl` oder `tue`, nie `spiel.befehl`. Sonst bleiben Stempel, Hammer und Ablehnung stumm. Ein Test sucht danach.
 - **Karte geändert?** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Sonst malt die Ansicht nichts neu, und gemerkte Arbeitswege bleiben alt.
 - **`europa.ts` und `westdeutschland.ts` sind erzeugt.** Nie von Hand ändern, sondern über `werkzeug/`.
 - **Reihenfolge am Monatsende** steht in `partie.ts` (`monatEnde`) und in `docs/REGELN.md`, Abschnitt 2. Beides gemeinsam ändern.
