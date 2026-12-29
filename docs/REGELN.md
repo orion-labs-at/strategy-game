@@ -43,7 +43,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | | **B. Einmal für alle** | |
 | 4 | Weltlage, dann Verträge zwischen Staaten, Handel und neue Preise. In Westdeutschland nur der Weltmarkt, und vorher werden Innenstädte fertig | 3 |
 | | **C. Staat für Staat, alles nacheinander** | |
-| 5 | Am Wahltag werden die Stimmen gezählt, noch vor der Abrechnung. Dann Hunger, in Westdeutschland ist die Nahrung schon über den Monat gegessen | 1 |
+| 5 | Am Wahltag werden die Stimmen gezählt, noch vor der Abrechnung. Unmittelbar vorher wird bei der Gegenseite gestrichen, was du behoben hast, und ihre Sorgen kosten nur noch, was von ihnen übrig ist. Dann Hunger, in Westdeutschland ist die Nahrung schon über den Monat gegessen | 1 |
 | 6 | Kälte im Winter | V1 |
 | 7 | Güterkauf, Steuern und Unterhalt | 1 |
 | 8 | Im Januar der neue Haushalt, dazu Zinsen, Inflation und Schwarzmarkt | 7 |
@@ -295,18 +295,18 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 727 Tests in 33 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
+`npm run pruefen` läuft ohne Fehler: 743 Tests in 33 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
-| Nichts tun | 0 von 32, davon 7 schon vorher gestürzt | 19,4 % | 16,8 bis 23,4 % | 19,5 %, 0 Siege |
-| Der Beraterin folgen, Entscheidungen gemischt | 32 von 32 | 58,3 % | 51,0 bis 69,2 % | 59,4 %, 32 Siege |
-| Der Beraterin folgen, gute Entscheidungen | 32 von 32 | 64,6 % | 54,7 bis 71,1 % | 65,7 %, 32 Siege |
-| Der Beraterin folgen, schlechte Entscheidungen | 19 von 32 | 50,7 % | 39,9 bis 57,5 % | 52,6 %, 24 Siege |
-| Der Beraterin folgen, aber nie einen Bezirk besuchen | 16 von 32 | 50,8 % | 44,3 bis 61,5 % | 54,4 %, 29 Siege |
-| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 32, davon 1 schon vorher gestürzt | 42,3 % | 35,6 bis 49,0 % | 46,2 %, 2 Siege |
+| Nichts tun | 0 von 32, davon 7 schon vorher gestürzt | 19,5 % | 16,9 bis 23,7 % | 19,5 %, 0 Siege |
+| Der Beraterin folgen, Entscheidungen gemischt | 32 von 32 | 58,3 % | 52,7 bis 69,1 % | 59,4 %, 32 Siege |
+| Der Beraterin folgen, gute Entscheidungen | 32 von 32 | 64,8 % | 54,7 bis 70,7 % | 65,7 %, 32 Siege |
+| Der Beraterin folgen, schlechte Entscheidungen | 19 von 32 | 50,4 % | 40,2 bis 57,4 % | 52,6 %, 24 Siege |
+| Der Beraterin folgen, aber nie einen Bezirk besuchen | 16 von 32 | 50,9 % | 44,3 bis 61,5 % | 54,4 %, 29 Siege |
+| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 32, davon 1 schon vorher gestürzt | 42,2 % | 35,5 bis 48,7 % | 46,2 %, 2 Siege |
 
-Beim Folgen mit gemischten Entscheidungen tritt Schürkamp 9 Mal an, Stüven 12 Mal und Weidacher 11 Mal. Am Wahltag kosten die Vorwürfe dann im Mittel 0,6 Punkte und die Reden 0,8. Wer nie hinfährt, verliert allein durch die Reden 2,3. Ihr Versprechen beschließt beim Folgen in 4 Partien die Regierung selbst, mit guten Entscheidungen in 9. Die 6 Punkte, die beides zusammen höchstens kosten darf, wurden in einer einzigen Partie erreicht. Die Pause für Briefe und Akten verschiebt nur: Von 7,3 gewöhnlichen und ernsten Akten fällt keine weg, von 5,1 Leserbriefen fehlt in jeder 16. Partie einer.
+Beim Folgen mit gemischten Entscheidungen tritt Schürkamp 9 Mal an, Stüven 12 Mal und Weidacher 11 Mal. Am Wahltag kosten die Vorwürfe dann im Mittel 0,5 Punkte und die Reden 0,8. Wer nie hinfährt, verliert allein durch die Reden 2,4. Ihr Versprechen beschließt beim Folgen in 3 Partien die Regierung selbst, mit guten Entscheidungen in 9. Die 6 Punkte, die beides zusammen höchstens kosten darf, wurden in einer einzigen Partie erreicht. Die Pause für Briefe und Akten verschiebt nur: Von 7,3 gewöhnlichen und ernsten Akten fällt keine weg, von 5,1 Leserbriefen fehlt in jeder 16. Partie einer.
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
@@ -585,7 +585,7 @@ Drei Gruppen wollen Verschiedenes: Arbeiter eine Wohnung, Arbeit und billiges Br
 | Wachstum der Wirtschaft in zwölf Monaten, zufrieden ab 3 % | | | −5 bis +5 |
 | Streik im Bezirk | | | −8 |
 
-Dazu kommen Steuern (Abschnitt 15), Gesetze (17), Stromausfall (12) und im Wahlkampf die Vorwürfe und Reden der Gegenseite (18). Diese drücken keine Gruppe unter 35, können also allein keinen Streik auslösen. **Die Erwartung steigt:** Nach dem ersten Jahr wollen alle bessere Wohnungen, jedes Jahr 0,3 Stufen mehr, höchstens 1,7 mehr als eine Notwohnung.
+Dazu kommen Steuern (Abschnitt 15), Gesetze (17), Stromausfall (12) und im Wahlkampf die Vorwürfe und Reden der Gegenseite (18). Vorwürfe und Reden drücken in dem Moment, in dem sie wirken, keine Gruppe unter 35. Sinkt die Stimmung danach aus anderen Gründen, liegt sie samt der Gegenseite auch einmal darunter. Für einen Streik müssten es drei Monate unter 29 sein. In 192 gemessenen Partien lagen Arbeiter oder Bauern nur viermal durch die Gegenseite unter 29, jedes Mal einen Monat lang und ohne Streik. **Die Erwartung steigt:** Nach dem ersten Jahr wollen alle bessere Wohnungen, jedes Jahr 0,3 Stufen mehr, höchstens 1,7 mehr als eine Notwohnung.
 
 Jede Ursache hat einen Namen, den der Spieler sieht. Die Kartenebene mit Taste V zeigt die Zustimmung je Bezirk mit Farbe, Muster und Prozent.
 
@@ -670,30 +670,32 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 | Vorwurf | Wird erhoben, wenn | Erledigt, wenn |
 |---|---|---|
 | Gebrochenes Wort | ein Versprechen gebrochen wurde | du danach eines gehalten hast |
-| Hunger, Kälte | es schwere Not gab | niemand mehr leidet und der Vorrat für 2 Monate reicht |
+| Hunger | es schwere Not gab | niemand mehr hungert und die Nahrung nach der Vorausrechnung noch 2 Monate reicht, dieselbe Zahl wie in der Ampel |
+| Kälte | es schwere Not gab | niemand mehr friert und Kohle für 2 Wintermonate im Lager liegt, auch im Sommer |
 | Streik | gestreikt wurde | nirgends ein Streik läuft oder droht |
 | Steuer | eine Steuer mehr als 10 Punkte über dem Üblichen liegt, die höchste | sie beim Üblichen oder darunter liegt |
 | Zensur | die Presse unter Aufsicht steht | sie frei ist |
 | Zeuge | jemand aus ihren Kreisen in den letzten 12 Monaten eine schlechte Antwort von dir bekam | du nach dem Antritt in den Bezirk des Zeugen fährst |
-| Schnapsidee | eine ab 34 Geld in den letzten 12 Monaten lief | 150 Geld in der Kasse liegen oder 12 Monate vorbei sind |
+| Schnapsidee | eine ab 34 Geld in den letzten 12 Monaten lief | 150 Geld in der Kasse liegen oder 12 Monate vorbei sind. Der Stempel sagt, was von beidem es war |
 | Wohnungsnot, Arbeitslosigkeit, Trümmer, Höfe, Werke ohne Rohstoff | es ihre Leute mindestens 1,5 Punkte kostet und die Zahl mindestens 3 ist, das Schlimmste zuerst. Trümmer nur, solange weniger als die Hälfte geräumt ist | die Zahl auf ein Drittel gefallen ist |
-| Eine Kleinigkeit | sonst nichts zu finden ist | kostet nie etwas |
+| Eine Kleinigkeit | sonst nichts zu finden ist, das ihre Leute genug kostet. Probleme anderer Gruppen kann es trotzdem geben, und das steht auch so da | kostet nie etwas |
 
-- **Was sie kosten:** Bis 6 Monate vor der Wahl nichts. Danach jeden Monat 0,3 Punkte im ganzen Land mehr, am Wahltag 1,5 je Vorwurf. Ihre eigenen Leute trifft es doppelt so stark wie die anderen. Unter 35 drückt ein Vorwurf keine Gruppe
-- Die Sorgen in der vorletzten Zeile schrumpfen mit der Zahl und kosten nie mehr als das Problem selbst
-- **Erledigt ist erledigt,** auch wenn das Problem wiederkommt. Die Stimmung steigt sofort um alles, was der Vorwurf gekostet hat. Geprüft wird am Monatswechsel, der Zeuge gleich beim Besuch
+- **Was sie kosten:** Bis 6 Monate vor der Wahl nichts. Danach jeden Monat 0,3 Punkte im ganzen Land mehr, am Wahltag 1,5 je Vorwurf. Ihre eigenen Leute trifft es doppelt so stark wie die anderen. Unter 35 drückt ein Vorwurf keine Gruppe, wenn er teurer wird
+- Die Sorgen in der vorletzten Zeile schrumpfen mit der Zahl und kosten nie mehr als das Problem selbst. Höfe werden je Bezirk gezählt, deshalb nennt der Reiter den Bezirk, in dem am meisten fehlen, und „Zeigen, wo“ führt dorthin
+- **Erledigt ist erledigt,** auch wenn das Problem wiederkommt. Die Stimmung steigt sofort um alles, was der Vorwurf gekostet hat, und dieser Sprung zieht keine Welle nach sich. Geprüft wird nach jedem Befehl, jede Woche und noch einmal vor dem Auszählen. Teurer wird ein Vorwurf nur am Monatswechsel
 - Nach der Wahl verklingt der Rest wie jeder andere Ärger
 - **Vier Reden,** 5, 4, 3 Monate und 1 Monat vor der Wahl. Die erste hält jeder daheim: Schürkamp im Ruhrgebiet, Dr. Stüven in Norddeutschland, Weidacher in Bayern. Danach geht es dorthin, wo die meisten unzufriedenen eigenen Leute wohnen (Einwohner mal Anteil der Gruppe mal fehlende Punkte bis 100). Jeder Bezirk kommt höchstens einmal dran. Die erste Station steht beim Antritt fest, jede weitere genau einen Monat vorher
 - **Eine Rede kostet** im Bezirk 8 Punkte bei den eigenen Leuten und 4 bei den anderen, unter „Aufsicht des Staates“ die Hälfte, und drückt niemanden unter 35. Sie verklingt wie jeder Ärger
 - **Fahr hin.** Warst du im Monat vor der Rede da, redet die Figur vor leeren Bänken. Fährst du im Monat der Rede hin, ist sie vergessen. Der Besuch selbst wirkt wie immer
 - **Ihr Versprechen:** Beim Antritt sagt die Figur ein Gesetz zu, und zwar das, was ihre Partei im Parlament am liebsten hätte. Beschließt du es selbst auf genau dieser Stufe, kostet jede Rede ab dann nur noch die Hälfte. Der Antrag allein zählt nicht. Schaffst du das Gesetz wieder ab, zählen die Reden wieder ganz
-- Reden und Vorwürfe zusammen kosten höchstens 6 Punkte im ganzen Land. Sonst fällt die neue Rede entsprechend kleiner aus
-- **In der Zeitung** steht 15 Monate vor der Wahl das Gerücht, dass Kandidaten gesucht werden, dann der Antritt und in jedem Redemonat die Rede oder der leere Platz. Das sind höchstens sechs Ausgaben und nie zwei im Monat. Eine siebte kommt nur, wenn du ihr Versprechen in einem Monat ohne Rede selbst beschließt. Die Rede selbst ist die Schlagzeile, auch auf dem Titelblatt. Ein Besuch danach wird nicht noch einmal gedruckt
+- Reden und Vorwürfe zusammen kosten höchstens 6 Punkte im ganzen Land. Was darüber liegt, geht von allen Reden im gleichen Verhältnis ab, auch von den alten
+- Sie zählen zur Zustimmung wie jeder andere Grund, also auch für den Umsturz. Wer ohnehin fast alles verloren hat, kann deshalb ein paar Monate früher stürzen als ohne Gegenseite
+- **In der Zeitung** steht 15 Monate vor der Wahl das Gerücht, dass Kandidaten gesucht werden, dann der Antritt und in jedem Redemonat die Rede oder der leere Platz. Das sind höchstens sechs Ausgaben und nie zwei im Monat. Eine siebte kommt nur, wenn du ihr Versprechen in einem Monat ohne Rede selbst beschließt. Die Rede selbst ist die Schlagzeile, auch auf dem Titelblatt, und keine Schlagzeile kommt zweimal. Liegt gerade eine Akte, eine Karte oder das Büro darüber, wartet das Titelblatt und kommt danach. Ein Besuch danach wird nicht noch einmal gedruckt
 - **Gemeldet** werden der Antritt, jeder erledigte Vorwurf mit den Punkten, die zurückkommen, und was dein Besuch für die Rede heißt. Die nächste Rede steht in der Zeitleiste
 - **Ruhe auf dem Tisch:** Im Monat des Antritts und 2 Monate vor der Wahl kommt kein neuer Leserbrief, und 2 Monate vor der Wahl wird keine gewöhnliche Akte fällig. Alles wartet einen Monat. Ernste Ereignisse kommen immer
-- **Zu sehen** ist alles im Büro unter „Wahlkampf“: wer antritt, jeder Vorwurf mit Preis, Stand und dem Weg, ihn loszuwerden, die Reise mit Karte, dem Knopf zum Hinfahren und dem Preis der nächsten Rede und ihr Versprechen mit dem, was Übernehmen bringt. Auf der Karte steht vor der größten Stadt des Bezirks im Monat vor der Rede ein Podest mit Schild, im Monat der Rede die Figur samt Zuhörern oder leeren Bänken. In der Not und bei Streik fehlen Fahnen und Hund
+- **Zu sehen** ist alles im Büro unter „Wahlkampf“: wer antritt, jeder Vorwurf mit Preis, Stand und dem Weg, ihn loszuwerden, die Reise mit Karte, dem Knopf zum Hinfahren und dem Preis der nächsten Rede und ihr Versprechen mit dem, was Übernehmen bringt. Oben steht die Rede dieses Monats, solange du sie noch vergessen machen kannst, darunter die danach. Geknickt schaut die Figur nur, wenn du ihr mindestens die Hälfte der Vorwürfe genommen hast oder das Land in Not ist. Auf der Karte steht vor der größten Stadt des Bezirks im Monat vor der Rede ein Podest mit Schild, im Monat der Rede die Figur samt Zuhörern oder leeren Bänken. In der Not und bei Streik fehlen Fahnen und Hund
 - **Antworten kannst du auf drei Arten:** den Vorwurf beheben, im Monat vor der Rede oder im Monat der Rede hinfahren oder ihr Versprechen selbst beschließen. Was es bringt, steht vorher da. Wer nichts tut, zahlt, was in der Umfrage steht
-- **Am Wahlabend** steht als eigene Zeile, was sie dich gekostet hat, aufklappbar nach Vorwürfen und Reden. Hast du verloren und hat sie mindestens so viel gekostet, wie gefehlt hat, steht auch das da
+- **Am Wahlabend** steht als eigene Zeile, was sie dich gekostet hat, aufklappbar nach Vorwürfen und Reden. Auch bei der Frage, was am teuersten war, zählt sie als ein Posten. Hast du verloren und hat sie mindestens so viel gekostet, wie gefehlt hat, steht auch das da
 - **Gewinnst du,** gratuliert die Figur. Hattest du ihrer Partei vorher eine Zusage gebrochen, ist dieser Groll am selben Abend vergessen
 - **Verlierst du,** übernimmt sie das Amt, und der Wahlabend nennt das Gesetz aus ihrem Versprechen. Spielst du ohne Wahlen weiter, gilt es schon. Du kannst es sofort wieder ändern: Die Wartezeit für dieses Gesetz entfällt, ein laufender Antrag dazu auch. Hattest du es selbst beschlossen, bringt sie nichts mit. Nach einem Umsturz ändert sich nichts
 
@@ -772,8 +774,8 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 - Jede größere Entscheidung wird zur Schlagzeile. Schichtblatt (Arbeiter), Feld und Stall (Bauern) und Handelsbote (Unternehmer) bewerten sie verschieden, dazu kommt der Landesrundfunk
 - Spätestens alle 3 Monate steht in der Zeitung, was die Leute am meisten bewegt. Dasselbe Thema ruht dann 3 Lageberichte lang
 - Unter Aufsicht des Staates verschwinden kritische Stimmen. Dafür taucht ein heimliches Flugblatt auf
-- Über die Gegenkandidatur schreiben alle Blätter in eigenen Sätzen. Wird nicht gescherzt, gilt für alle drei Figuren dieselbe nüchterne Reihe
-- 48 Ausgaben bleiben zum Nachlesen. Die Chronik behält höchstens 72 Einträge, Unwichtiges fällt zuerst weg
+- Über die Gegenkandidatur schreiben alle Blätter in eigenen Sätzen. Wird nicht gescherzt, gilt für alle drei Figuren dieselbe nüchterne Reihe, für jede der vier Reden ein eigener Satz
+- 48 Ausgaben bleiben zum Nachlesen. Die Chronik behält höchstens 72 Einträge, Unwichtiges fällt zuerst weg. Jeder Streik ist ein Wendepunkt, auch bei den Bauern. Jeder Eintrag merkt sich seit V1.22 seinen Anlass, auch in Europa. Am Verlauf einer Partie dort ändert das nichts
 - Das Büro vergleicht Januar 1950 mit heute in Zahlen
 - Ein Klick auf ein Wohnhaus oder einen Betrieb zeigt einen Bürger mit Namen und Meinung. Er ergibt sich aus Startwert und Haus und bleibt immer derselbe. Seine Meinung nennt wahre Gründe
 
@@ -881,9 +883,9 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Jeder Vorschlag bekommt Punkte: Nutzen geteilt durch die Wurzel des Aufwands. Ein Prozentpunkt Zustimmung im ganzen Land zählt 5
 - Sie nennt den stärksten Grund für Ärger mit Zahl und sagt, welchem Staatsziel ein Rat hilft
 - Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen. Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch 1,6-fach
-- Tritt jemand gegen dich an, erklärt sie es einmal. Danach zählt, was einen offenen Vorwurf erledigt, 1,5-fach und kommt mit auf den Tisch. Zu einem Zeugen schickt sie dich ab 6 Monaten vor der Wahl, sein Bezirk zählt 1,6-fach. Auch das Versprechen der Gegenseite selbst zu beschließen rät sie, wenn die Mehrheit sicher ist, das Geld reicht und noch vor der Wahl abgestimmt wird, also bis 4 Monate vorher. Jede Rede, die danach noch kommt, zählt dabei 0,3 Punkte. Nie handelt mehr als ein Rat von der Gegenseite: Erst wird behoben, dann wird gefahren
+- Tritt jemand gegen dich an, erklärt sie es einmal. Danach zählt, was einen offenen Vorwurf erledigt, 1,5-fach und kommt mit auf den Tisch. Zu einem Zeugen schickt sie dich ab 6 Monaten vor der Wahl, sein Bezirk zählt 1,6-fach. Auch das Versprechen der Gegenseite selbst zu beschließen rät sie, wenn die Mehrheit sicher ist, das Geld reicht und noch vor der Wahl abgestimmt wird, also bis 4 Monate vorher. Jede Rede, die danach noch kommt, zählt dabei 0,3 Punkte. Nie handelt mehr als ein Rat von der Gegenseite, und das Hinfahren geht vor: Wartet eine Rede auf dich, bekommt das Beheben solange keinen Vorrang. Wirft sie dir eine Steuer vor, kommt genau diese Steuer zuerst dran
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
-- Hast du etwas versprochen und noch nicht gehalten, erinnert sie daran, ab 3 Monaten vor der Abrechnung dringend. Zum Wortbruch rät sie nie
+- Hast du etwas versprochen und noch nicht gehalten, erinnert sie daran, ab 3 Monaten vor der Abrechnung dringend. Geht es um Nahrung im Lager, warnt sie auch, wenn es nur knapp reicht, und rät rechtzeitig zum Einkauf von einem Zehntel mehr als nötig. Verkaufen lässt sie dann keine. Unter dem Versprechen im Büro steht, was da ist und was nötig ist. Zum Wortbruch rät sie nie
 - Ob eine Stadt alt oder neu aufgebaut wird, sagt sie nicht. Wohnraum einer Innenstadt im Bau rechnet sie aber mit und sagt es dazu. Wird damit das Versprechen vom Wohnungsbau rechtzeitig wahr, drängt sie nicht mehr
 - Gehen Nahrung oder Kohle aus, kommt alles, was dagegen hilft, vor den Rest
 - „Zeig es mir“ führt zur Stelle, „So machen“ führt den Rat aus. „Hinfahren“ gibt es nur dort, wo gerade die Gegenseite redet. In den Einstellungen lässt sie sich abschalten
