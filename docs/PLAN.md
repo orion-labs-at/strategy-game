@@ -15,7 +15,7 @@ Stand: 29.12.2026
 | `ERWEITERUNGEN.md` | Zusatzideen, die noch nicht entschieden sind |
 | `IDEEN-2026-12-29.md` | Entscheidungen von Finn, auf denen alle Dateien beruhen |
 
-Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Was dort Entscheidung oder Wunsch von Finn ist, steht hier im Plan. Nur vier gewünschte Bausteine warten noch in `ERWEITERUNGEN.md` (Nr. 16 bis 19), weil ihr Umfang offen ist. Vorschläge zur Umsetzung und Zahlen aus den Kapiteln 48 bis 63 sind ungetestet und nur Startwerte. Überall, wo dort noch „2D“ steht (Kapitel 6, 29, 39 und die Folgen am Ende), gilt deshalb der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
+Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Was dort Entscheidung oder Wunsch von Finn ist, steht hier im Plan. Nur vier gewünschte Bausteine warten noch in `ERWEITERUNGEN.md` (Nr. 16 bis 19), weil ihr Umfang offen ist. Vorschläge zur Umsetzung und Zahlen aus den Kapiteln 48 bis 67 sind ungetestet und nur Startwerte. Überall, wo dort noch „2D“ steht (Kapitel 6, 29, 39 und die Folgen am Ende), gilt deshalb der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
 
 ## 0. Leitlinie: Spielspaß und Sinn zuerst
 
@@ -100,11 +100,13 @@ Die Partie beginnt 1950. Jede Epoche bringt neue Technik, ein neues Leitmedium u
 | 1960er, Wettlauf | Industrie, Blöcke, Unabhängigkeit der Kolonien | Fernsehen | Raketen aller Reichweiten, Atom-U-Boote, Satelliten, Raumfahrt |
 | 1970er, Krise | Öl wird knapp, Proteste, Embargos | Fernsehen | Kampfhubschrauber, Präzisionswaffen, Spionagesatelliten |
 | 1980er, Umbruch | Hochrüstung oder Entspannung | Fernsehen über Grenzen hinweg | Marschflugkörper, Raketenabwehr |
-| ab 1990 | neue Mächte, neue Krisen | Internet | Drohnen, Cyberangriffe, Tarnkappenflugzeuge, später Drohnenschwärme |
+| 1990 bis 2009, Vernetzung | offene Märkte, Fabriken wandern ab, neue Mächte | Internet | Internet, Drohnen, Cyberangriffe, Tarnkappenflugzeuge |
+| 2010 bis 2029, Plattformen | große Netzkonzerne, gespaltene Gesellschaften | soziale Medien | soziale Medien, Drohnenschwärme |
+| 2030 bis 2060, Umbruch | Maschinen übernehmen Arbeit, das Klima schlägt zurück | Netz überall | künstliche Intelligenz, Robotik |
 
 Die Lage einer Epoche ist eine Neigung, kein Drehbuch. Eine Ölkrise kommt nur, wenn Öl wirklich knapp wird.
 
-Zuerst wird 1950 bis 1990 vollständig gebaut, spätere Epochen kommen Stück für Stück dazu. Der Kalender hält trotzdem nie an: Bis dahin läuft die Partie nach 1990 mit der Technik der 1980er weiter.
+Zuerst wird 1950 bis 1990 vollständig gebaut, spätere Epochen kommen Stück für Stück dazu. Der Kalender hält trotzdem nie an: Bis dahin läuft die Partie nach 1990 mit der Technik der 1980er weiter. Geplant ist vorerst bis 2060 (Etappe 13, `WELT.md`, Abschnitt 17). Danach läuft sie mit der Technik der letzten Epoche weiter. Im Takt des Testlaufs sind es von 1950 bis 2060 rund viereinhalb Stunden bei Normaltempo.
 
 ## 4. Spielablauf
 
@@ -145,6 +147,9 @@ Ein Meilenstein bringt eine Meldung, Ansehen und einen Eintrag im Geschichtsbuch
 | Rückkehr | nach einem Sturz aus Untergrund oder Exil wieder an der Macht | 8 |
 | Wettlauf | Erster auf dem Mond, zwei Großprojekte als Erster vollendet | 9 |
 | Kulturelle Strahlkraft | 24 Monate lang das beliebteste Land der Welt, durch Film, Sport und Raumfahrt | 10 |
+| Drehkreuz des Welthandels, ab 1990 | 24 Monate lang läuft mehr Handel durch dein Land als durch jedes andere | 13 |
+| Führende Digitalmacht, ab 2010 | 24 Monate lang nutzt ein Drittel der Welt Netze aus deinem Land | 13 |
+| Anführer der Energiewende, ab 2030 | Mindestens die Hälfte deines Stroms kommt aus Wind und Sonne, und drei Staaten übernehmen deine Technik | 13 |
 
 Bots erreichen dieselben Meilensteine. Was es nur einmal gibt, bekommt der Erste. Eine **Rangliste der Welt** zeigt laufend, wer am mächtigsten, reichsten und beliebtesten ist.
 
@@ -265,7 +270,9 @@ In der Demokratie stimmen vier erfundene Parteien ab: Aufbaubund (deine Partei),
 
 - Beim Start wählst du eine der beiden Formen (3). Beide müssen gleich spannend und auf Dauer spielbar sein
 - **Vier Stufen (6):** Demokratie → gelenkte Demokratie → autoritärer Staat → Diktatur. Es gibt keinen Knopf „Diktator werden“, die Stufe ergibt sich aus den Gesetzen zu Wahlen, Parlament, Presse, Gerichten und Parteien
-- **Auslöser für den Wechsel (6):** Notstand nach einer Krise, Putsch, Revolution, Wahlsieg einer radikalen Partei oder Druck von außen. Jeder Wechsel verändert Parlament, Presse, Bündnisse und Anerkennung
+- **Sechs Auslöser für den Wechsel (6):** Notstand nach einer Krise, Putsch, Selbstputsch, Revolution, Wahlsieg einer radikalen Partei oder Druck von außen. Jeder Wechsel verändert Parlament, Presse, Bündnisse und Anerkennung
+- **Versuchung (6b):** Am Anfang stehen ein echtes Problem und eine Abkürzung, die einen Säulenpunkt kostet. Es geht schleichend, über den Notstand oder in einer Nacht. Gegenspieler mit Gesicht halten dagegen, und auch als Demokrat verteidigst du die Demokratie gegen dieselben Kräfte
+- **Stil der Diktatur (6b):** Militärherrscher, Parteiführer oder Alleinherrscher. Die Staatsform bleibt dieselbe, nur die Gewichte der drei Machtstützen verschieben sich
 - **Weg zurück (6):** Freie Wahlen lassen sich wieder einführen, Beobachter aus dem Ausland prüfen die erste. Das bringt Ansehen, ist aber riskant, solange alte Taten nicht aufgearbeitet sind
 - **Notstand (6):** löst eine echte Krise schnell. Du entscheidest, ob du ihn danach wieder aufhebst
 - **Geheimpolizei (6):** Angst macht es nach außen ruhig, im Untergrund wächst der Widerstand. Unterdrückung verschafft nie einen dauerhaften Vorteil
@@ -286,7 +293,8 @@ Alles Weitere steht in `STAAT.md`.
 
 Alles in Etappe 6, Einzelheiten in `STAAT.md`.
 
-- **Sechs Ämter:** Wirtschaft, Finanzen, Äußeres, Verteidigung, Inneres, Medien. Koalitionspartner verlangen Posten
+- **Sechs Ämter:** Wirtschaft, Finanzen, Äußeres, Verteidigung, Inneres, Medien. Koalitionspartner verlangen Posten. Für jedes Amt gibt es drei Bewerber mit Gesicht, Lebenslauf und einer Bedingung
+- **Kabinettstisch:** Alle sitzen sichtbar am Tisch, sind Freunde oder Rivalen und streiten in der Sitzung über große Fragen. Aufträge haben ein Ziel mit Zahl und Frist. Wer zu beliebt wird, kann Nachfolger oder Herausforderer werden
 - **Untreue ist nie Zufall.** Jeder Minister hat Fähigkeit, Ehrgeiz, Lager, Werte und Loyalität. Sie sinkt, wenn du ihn übergehst, seine Werte verletzt, schwach dastehst oder ihn jemand besticht. Sie steigt durch Erfolge, Beförderung, gemeinsame Werte und Gefallen
 - **Warnzeichen:** Er widerspricht öfter, trifft die Opposition, gibt Wissen an die Presse, sein Bereich arbeitet schlechter
 - **Verrat passt zur Rolle:** Verteidigung plant den Putsch, Finanzen verschiebt Geld, Äußeres verhandelt heimlich mit dem Ausland
@@ -393,6 +401,7 @@ Sie haben eigene Ziele und eigenes Geld, handeln selbst und melden sich ab Etapp
 
 - **Forschung (9):** Neue Technik muss erforscht und bezahlt werden, in vier Richtungen: Industrie, Militär, Gesellschaft und Raumfahrt. Höchstens zwei Vorhaben laufen gleichzeitig. Andere Staaten reagieren darauf
 - **Atomwaffen (9):** Kern ist die Abschreckung. Der Bau dauert Jahre, lässt sich kaum geheim halten und löst Sanktionen, Wettrüsten und vielleicht Präventivschläge aus. Ein Einsatz ist möglich, aber die Folgen für Ruf, eigenes Volk, Umwelt und der Gegenschlag sind so hart, dass Drohen fast immer klüger ist. Die Partie geht auch danach weiter
+- **Atomkrise am heißen Draht (9):** Ein Streit zwischen Atommächten wird zu sieben Krisentagen im Lageraum, ein Duell um Nerven und Vertrauen ohne laufende Uhr (`MILITAER.md`, Abschnitt 10)
 - **Großprojekte:** dauern mindestens 40 Monate und kosten enorm viel. Wer zuerst fertig ist, bekommt den großen Bonus, der Zweite ein Viertel davon, alle weiteren nur den praktischen Nutzen (Startwerte). Andere Staaten versuchen dich zu überholen oder zu sabotieren
 
 | Großprojekt | Wirkung | Etappe |
@@ -405,7 +414,7 @@ Sie haben eigene Ziele und eigenes Geld, handeln selbst und melden sich ab Etapp
 | Land und Wasser umgestalten | Land am Meer gewinnen, Wüsten bewässern, Flüsse umleiten. Bringt Ackerland, flussabwärts entsteht Streit um Wasser | 9 |
 | Weltausstellung | Ansehen, Handel und Besucher für den Gastgeber | 10 |
 | Weltspiele | Stolz und Ansehen. Andere können sie boykottieren | 10 |
-| Raumstation, Mondbasis, später Mars | neue Wettläufe im Endlosspiel | 13 |
+| Raumstation, Mondbasis | neue Wettläufe im Endlosspiel | 13 |
 
 ### 5.13 Kulturen, Föderationen und neue Staaten
 
@@ -461,10 +470,10 @@ Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etap
 | | 1950er und 1960er | 1970er und 1980er | ab 1990 |
 |---|---|---|---|
 | Farben | warm, leicht verblasst wie alte Fotos | knalliger | modern und kühler |
-| Menüs | Schreibmaschine und Akten | Röhrenbildschirm | Computer |
-| Schreibtisch | Telefon, Akten, Weltkarte an der Wand, Radio | dazu ein Fernseher | dazu ein Computer |
+| Menüs | Schreibmaschine und Akten | Röhrenbildschirm | Flachbildschirm, ab 2030 Projektion |
+| Schreibtisch | Telefon, Akten, Weltkarte an der Wand, Radio | dazu ein Fernseher | dazu ein Computer, später fast leer |
 | Nachrichten | Titelseiten und Wochenschau | Fernsehnachrichten | Netz |
-| Musik | Swing und Jazz, dann Rock | Rock, dann Synthesizer | elektronisch (Startwert) |
+| Musik | Swing und Jazz, dann Rock | Rock, dann Synthesizer | Techno und Pop, später futuristische Klänge |
 
 - **Modern und ruhig:** fließende Kamerafahrten und eine aufgeräumte Oberfläche. Die Epoche klingt nur an
 - **Musik folgt der Lage:** ruhig im Frieden, angespannt in Krisen, dramatisch im Krieg
@@ -479,7 +488,7 @@ Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etap
 | 6 | Büro als volles Hauptmenü, klingelndes Telefon (6a), Wochenschau (6b) |
 | 7 | Fernseher auf dem Schreibtisch und Fernsehnachrichten, sobald das Fernsehnetz steht |
 | 9 | Farben, Menüs und Musik je Jahrzehnt, Radio im Büro mit Musik und Nachrichten aus deinem Land |
-| 13 | Computer auf dem Schreibtisch, Nachrichten im Netz |
+| 13 | Computer auf dem Schreibtisch, Nachrichten im Netz, Bildschirme und Musik je Epoche bis 2060 |
 
 ### 5.18 Grenzen und Flüchtlinge
 
@@ -645,10 +654,11 @@ Alles Sichtbare spiegelt echte Werte, nichts ist bloße Deko. Die Anzeige änder
 | 5a | Schiffe und Züge auf den echten Handelswegen, in den Häfen wird entladen. Fremde Städte wachsen oder verfallen sichtbar. Der Auslandsfunk bringt Weltnachrichten |
 | 5b | Schnee im Winter, Ernte im Herbst, Regen und Sturm mit Folgen |
 | 6a | Stimmung im Straßenbild: Fahnen und Straßenfeste oder Graffiti, Streikposten und leere Läden. Menschenmengen bei Protesten, Bittsteller im Vorzimmer |
-| 6b | Feiertage einführen oder abschaffen, die man auf der Karte sieht. Nach einem Machtwechsel liegen gestürzte Denkmäler auf den Plätzen. Drei Familien begleiten dich mit Briefen über Generationen (Abschnitt 5.2) |
+| 6b | Feiertage einführen oder abschaffen, die man auf der Karte sieht. Nach einem Machtwechsel liegen gestürzte Denkmäler auf den Plätzen. Drei Familien begleiten dich mit Briefen über Generationen (Abschnitt 5.2). Mit jeder Stufe der Staatsform ändern sich Plakate, Zeitungen und Straßenbild, bis Soldaten Streife gehen |
 | 7 | Staus im Boom, Dürre und Hochwasser. Touristen, Gastarbeiter und Auswanderer ziehen sichtbar über die Grenzen |
-| 9 | Mode, Autos, Musik und Bauweise wechseln mit den Jahrzehnten |
+| 9 | Mode, Autos, Musik und Bauweise wechseln mit den Jahrzehnten. In einer Atomkrise ziehen Flotten und Flugzeuge über die Karte, vor den Läden stehen Schlangen |
 | 10 | Eigene Stars aus Sport, Musik und Film, die du fördern, nutzen oder verbieten kannst. Nationalsport mit Ligen und großen Turnieren, Siege heben die Stimmung im ganzen Land |
+| 13 | Hochhäuser aus Glas, Windräder und Solarfelder, ab 2030 Lieferdrohnen. Alte Reviere verfallen oder werden umgebaut |
 
 ## 6. Kluge Bots
 
@@ -784,15 +794,15 @@ Nach jeder Etappe gibt es etwas zum Ausprobieren. Zusätzlich gilt für jede die
 | 4 | **Krieg und Stadtschlachten** | Nachschub, Gelände und Moral Schlachten entscheiden, du eine Hauptstadt Viertel für Viertel stürmen oder aushungern kannst, die Dauer dem Widerstand der Stadt folgt, ein Krieg vom Anlass bis zum Frieden durchspielbar ist, Gebiet ohne Truppen verloren geht, Gefangene im Frieden zählen und Bots geplant angreifen, sich verteidigen und Frieden suchen |
 | 5a | **Die ganze Welt: Länder und Diplomatie** | rund 80 Staaten 240 Monate flüssig laufen, selbst handeln und ihre Gründe nennen, jedes Land mit eigener Lage spielbar ist, eine gesperrte Meerenge Preise bewegt, Bots sinnvolle Gegenangebote machen und Sanktionen beiden Seiten messbar wehtun |
 | 5b | **Die ganze Welt: Meere, Kolonien und Geldgeber** | eine Flotte eine Meerenge sperren und eine andere sie öffnen kann, das Wetter Feldzüge bremst, eine Kolonie aus eigenem Antrieb unabhängig wird und Weltbank und Konzerne eigene Ziele verfolgen |
-| 6a | **Volk und Macht: Minister, Protest und Skandale** | du jeden Bereich abgeben und zurückholen kannst, ein Minister nach sichtbaren Warnzeichen aus nachvollziehbarem Grund die Seite wechselt, Protest über sechs Stufen zum Aufstand wächst und ein Skandal eine Regierung stürzen kann |
-| 6b | **Volk und Macht: Staatsform, Grenzen und der Anführer als Mensch** | eine Demokratie in derselben Partie zur Diktatur und wieder zurück werden kann, Gerichte und Volksabstimmungen auch gegen dich entscheiden, jede Grenzstufe Folgen hat und du nach einer Abwahl mit deiner Figur und einer eigenen Bewegung zurückkommen kannst |
+| 6a | **Volk und Macht: Minister, Protest und Skandale** | du jeden Bereich abgeben und zurückholen kannst, ein Minister nach sichtbaren Warnzeichen aus nachvollziehbarem Grund die Seite wechselt, das Kabinett vor dir über eine große Frage streitet, Protest über sechs Stufen zum Aufstand wächst und ein Skandal eine Regierung stürzen kann |
+| 6b | **Volk und Macht: Staatsform, Grenzen und der Anführer als Mensch** | eine Demokratie in derselben Partie schleichend, über den Notstand oder durch einen Selbstputsch zur Diktatur und wieder zurück werden kann, Gerichte und Volksabstimmungen auch gegen dich entscheiden, jede Grenzstufe Folgen hat und du nach einer Abwahl mit deiner Figur und einer eigenen Bewegung zurückkommen kannst |
 | 7 | **Geld und Wirtschaft** | Minister und Parteien um den Haushalt streiten, gedrucktes Geld die Preise treibt, ein Staatsbankrott überstanden werden kann, eine Missernte ohne Vorsorge zum Hunger führt und Planwirtschaft und Marktwirtschaft sich deutlich anders spielen |
 | 8 | **Geheimdienst, Untergrund und Rückkehr** | du einen Staatschef erpressen und selbst erpresst werden kannst, Rebellen ohne Drehbuch entstehen, du nach einem Putsch aus dem Untergrund zurück an die Macht kommen kannst und dein Staat den Verlust der Hauptstadt mit Ausweichsitz übersteht |
-| 9 | **Technik, Wettlauf und Abschreckung** | jedes Jahrzehnt von 1950 bis 1990 neue Technik und ein eigenes Aussehen bringt, ein Staat als Erster auf dem Mond landet und in 50 Bot-Partien höchstens zwei einen Atomschlag erleben (Startwert) |
+| 9 | **Technik, Wettlauf und Abschreckung** | jedes Jahrzehnt von 1950 bis 1990 neue Technik und ein eigenes Aussehen bringt, ein Staat als Erster auf dem Mond landet, eine Atomkrise mit Fehlalarm ohne Krieg zu lösen ist und in 50 Bot-Partien höchstens zwei einen Atomschlag erleben (Startwert) |
 | 10 | **Kulturen, Föderationen und Bürgerkrieg** | eine abgespaltene Region den Weg vom Ausrufen bis in den Weltrat schafft, eine Bewegung einen Bürgerkrieg gewinnen kann, Bots eine Föderation gründen und verlassen und ein Reich mit 40 % der Welt sichtbar gegen Probleme von innen kämpft |
 | 11 | **Große belebte Städte und Animationen mit Aussage** | eine Hauptstadt beim Heranzoomen Verkehr, Menschen und die Stimmung ihrer Viertel zeigt, man einer Schlacht ansieht, wer in Deckung geht, zögert oder aufgibt, sich dadurch kein Regelwert ändert und das Bild auf einem normalen PC flüssig bleibt |
 | 12 | **Balance und Feinschliff** | in 50 Bot-Partien kein Weg zur Größe und keine Staatsform klar überwiegt und eine Partie über 1990 hinaus spannend bleibt |
-| 13 | **Epochen nach 1990** | jede neue Epoche mindestens eine neue Technik, eine neue Krise und einen neuen Weg zur Größe bringt |
+| 13 | **Epochen nach 1990** | jede der drei Epochen bis 2060 mindestens eine neue Technik, eine neue Krise und einen neuen Weg zur Größe bringt und eine Partie auch nach 2060 weiterläuft |
 
 ### Weitere Systeme und ihre Etappe
 
@@ -862,6 +872,7 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 9 | Wettlauf um Talente | Forscher, Ingenieure und Ärzte gehen dorthin, wo es besser ist. Bleiben sie, forscht man schneller (Kapitel 60) | Forschung, Zuwanderung |
 | 9 | Geheime Forschungsprojekte | Überschallflugzeug, Superschiff oder Regierungsbunker. Manche gelingen, manche verschlingen nur Geld, und Warnzeichen gibt es vorher (Kapitel 61) | Forschung, Haushalt |
 | 9 | Alarmstufen | von Frieden bis Atomkrieg, weltweit sichtbar | Atomwaffen |
+| 9 | Atomkrise am heißen Draht | sieben Krisentage im Lageraum um einen Streitpunkt aus der Partie, auch für Staaten ohne Atomwaffen (Kapitel 66) | Alarmstufen, Kabinett, Geheimdienst |
 | 9 | Atomtests | Ansehen und Abschreckung, dafür Proteste und verseuchte Gebiete | Atomwaffen |
 | 9 | Abrüstungsverträge | Inspektoren prüfen, Tricksen ist möglich und kann auffliegen | Atomwaffen, Verhandlungstisch |
 | 9 | Zivilschutz | Bunker und Übungen: weniger Opfer, mehr Angst | Atomwaffen |
@@ -881,8 +892,13 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 12 | Museum des Vermächtnisses | ein Rundgang durch die größten Erfolge und Fehler nach der Amtszeit, gefüllt aus Chronik und Urteil (Kapitel 62) | Trophäenraum, Geschichtsbuch |
 | 12 | Was-wäre-wenn-Szenarien | kurze Herausforderungen mit klarem Ziel, etwa die Teilung Deutschlands verhindern (Kapitel 60) | Staatseditor, Ruhmeshalle |
 | 12 | Modding | eigene Szenarien, Einheiten und Länder als Datei, zum Schluss der Etappe | Staatseditor |
-| 13 | Raumstation, Mondbasis, später Mars | siehe Abschnitt 5.12. Allein oder gemeinsam mit anderen Staaten (Kapitel 61) | Mondlandung |
+| 13 | Raumstation, Mondbasis | siehe Abschnitt 5.12. Allein oder gemeinsam mit anderen Staaten (Kapitel 61) | Mondlandung |
 | 13 | Private Militärfirmen | Söldner mit Drohnen und Fachleuten für Cyberangriffe | Söldnergruppen |
+| 13 | Neue Ordnung nach 1990 | Blöcke zerfallen, halten durch oder kämpfen mit Problemen von innen, je nach Partie (Kapitel 67) | Blöcke, neue Staaten |
+| 13 | Weltweite Finanzkrise | springt über Handel und Kredite von Land zu Land. Helfen, abwarten oder günstig einkaufen (Kapitel 67) | Börse, Staatsbankrott |
+| 13 | Grundsatzfragen | Industrie halten oder umschulen, offenes oder kontrolliertes Netz, Automatisierung bremsen oder Grundeinkommen (Kapitel 67) | Gesetze, Haushalt |
+| 13 | Epochenziel und Generationen | drei Ziele zur Wahl je Epoche, Erben alter Freunde und Rivalen, neue Wünsche der Volksgruppen (Kapitel 67) | Nachfolger, Meilensteine |
+| 13 | Start 1990 oder 2020 | in einer vorbereiteten Welt beginnen (Kapitel 67) | alle drei Epochen |
 | 13 | Klimawandel | Fluten, Dürre, Streit um die Verantwortung | Verschmutzung |
 | 13 | Internet und Mobilfunk | neue Propaganda und neue Kontrolle | Fernsehnetz |
 | 13 | Soziale Medien und Falschmeldungen | jeder kann senden, Gerüchte laufen schneller als Berichte | Internet |
@@ -890,11 +906,13 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 Auch die geteilten Etappen und Etappe 7 bleiben voll. Überall steht zuerst der Kern (Arbeitspakete in Abschnitt 10), die kleinen Systeme folgen danach einzeln.
 
 **Später, ohne feste Etappe**
-- Monarchie mit Parlament, Militärjunta und Einparteienstaat als eigene Staatsformen. Nur, wenn sie sich spürbar anders spielen
+- Monarchie mit Parlament, Militärjunta und Einparteienstaat als eigene Staatsformen. Nur, wenn sie sich spürbar anders spielen und mehr sind als der Stil einer Diktatur aus Paket 6b.12
+- Der Flug zum Mars. Finn hat ihn hinter Raumstation und Mondbasis auf später verschoben (Kapitel 67)
+- Weitere Epochen nach 2060 (Kapitel 67)
 - Besonders wichtige Geheimaktionen der eigenen Agenten als kleine Missionen zum Selberspielen. Für Rebellen sind sie mit 8.16 eingeplant
 - Ein Szenario, in dem man direkt als Rebell beginnt, ohne vorher regiert zu haben (Kapitel 51)
 
-### Wo die Ideen aus den Kapiteln 48 bis 63 stehen
+### Wo die Ideen aus den Kapiteln 48 bis 67 stehen
 
 | Kapitel | Thema | Platz | Regeln |
 |---|---|---|---|
@@ -909,6 +927,10 @@ Auch die geteilten Etappen und Etappe 7 bleiben voll. Überall steht zuerst der 
 | 57 | Gipfeltreffen | 5a.6, Konferenzen in 5b | `POLITIK.md`, Abschnitt 7 |
 | 58 | Privatvermögen, Sanktionen und Zölle | 8.17, 8.18, 7.16 | `POLITIK.md`, Abschnitt 11, `WELT.md`, Abschnitt 6 |
 | 63 | Ein ganzer Feldzug | 4.10, 4.20, 4.21 | `MILITAER.md`, Abschnitte 7 und 8 |
+| 64 | Das Kabinett | 6a.2, 6a.3, 6a.12, Nachfolger in 6b.7 | `STAAT.md`, Abschnitte 5 und 6 |
+| 65 | Vom Demokraten zum Diktator | 6b.1, 6b.12, Prozess in 6b.2, Beschlagnahme in 8.17 | `POLITIK.md`, Abschnitt 1 |
+| 66 | Atomkrise am heißen Draht | 9.1, 9.2 | `MILITAER.md`, Abschnitt 10 |
+| 67 | 1990 bis 2060 | 13.1 bis 13.5, Mars auf später verschoben | `WELT.md`, Abschnitt 17, `STAAT.md`, Abschnitt 8, `MILITAER.md`, Abschnitt 9 |
 
 Die Kapitel 54, 59, 60, 61 und 62 sind Sammlungen. Jede Idee hat genau einen Platz. Klein heißt: ein paar Regeln an etwas, das dann schon läuft. Groß heißt: ein eigenes Paket mit viel Bild oder neuer Bedienung. E steht für `ERWEITERUNGEN.md`: gewünscht, aber Umfang und Zeitpunkt sind noch offen.
 
@@ -916,11 +938,11 @@ Die Kapitel 54, 59, 60, 61 und 62 sind Sammlungen. Jede Idee hat genau einen Pla
 |---|---|---|---|---|
 | 54 Lebendige Welt | Klick auf ein Gebäude (V1.15) | Bewohner kehren zurück (4.12), Soldatenbriefe (4.20), Kerzen bei Stromausfall (N3), Läden und Reklame (N3), blühende Felder und kürzere Sicht (5b.4), Anrufe von Staatschefs (6a.1), Privatleben der Minister (6a.2), Trecks und Kolonnen (6b.6), Veteranentreffen (6b.10) | wandernde Gerüchte (6a.7), Wälder und Flüsse (7.9) | Tagesablauf (Etappe 11) |
 | 59 Geld und Macht | Konzerne als Gegenspieler (7.6) | Rohstoffe drosseln (5a.9), Schuldenfalle (7.2), am Schwarzmarkt mitverdienen (7.5), Enthüllungen (8.6) | reiche Förderer (7.6), Handelskrieg (7.16), Währungskrieg (7.16), Dynastie (8.18), Steueroasen (E 16) | |
-| 60 Krisen und Szenarien | heißer Draht (Etappe 9), Friedensmissionen (5a.7), geplante Hauptstadt (Etappe 9), Wahrheit oder Vertuschung (Etappe 9), eigenwillige Marionetten (Etappe 5, `MILITAER.md`, Abschnitt 12) | Chronik als Film (Etappe 12) | geteilte Stadt (6b.5), Seuchen (7.9), Talente (Etappe 9), Gastgeber der Weltspiele (Etappe 10), Was-wäre-wenn-Szenarien (Etappe 12), Geheimbünde (E 17) | |
+| 60 Krisen und Szenarien | heißer Draht (9.1), Friedensmissionen (5a.7), geplante Hauptstadt (Etappe 9), Wahrheit oder Vertuschung (Etappe 9), eigenwillige Marionetten (Etappe 5, `MILITAER.md`, Abschnitt 12) | Chronik als Film (Etappe 12) | geteilte Stadt (6b.5), Seuchen (7.9), Talente (Etappe 9), Gastgeber der Weltspiele (Etappe 10), Was-wäre-wenn-Szenarien (Etappe 12), Geheimbünde (E 17) | |
 | 61 Gesellschaft und Zukunft | Waffenhandel (7.13), Volksabstimmungen (6b.3), Koalitionen (6a.2), Religionsgemeinschaften (6a.9), Jugendbewegungen (6b.10) | Hymne bei Siegen (6b.10), Überläufer mit Jet (8.10), Album zum Fotomodus (Etappe 12) | Piraten (5b.3), Ölpest und Seen (7.9), geheime Forschungsprojekte (Etappe 9) | gemeinsame Raumstation (Etappe 13) |
 | 62 Militär und Vermächtnis | Kriegsmüdigkeit (4.20), Tourismus (7.12), Altersaufbau (7.10) | investieren oder abziehen (4.12), Rivalität (5a.3), Manöver mit Folgen (5b.5), Skandal im Kabinett (6a.7), Museum (Etappe 12) | eigene Weltmarke (7.6), Militärakademie (E 19) | Bahn und Autobahn selbst ziehen (7.12), eigene Fahrzeuge (E 18) |
 
-Ehrlich gerechnet wächst Etappe 4 dadurch um vier Pakete, Etappe 7 um eines und Etappe 8 um drei. Wird es zu viel, rücken zuerst 4.22 und 8.18 nach hinten, denn auf ihnen baut nichts auf (Vorschlag). Ganz wegfallen können sie nur mit Finns Zustimmung, beide hat er sich gewünscht.
+Ehrlich gerechnet wächst Etappe 4 dadurch um vier Pakete, die Etappen 6a, 6b und 7 um je eines und Etappe 8 um drei. Für die Etappen 9 und 13 stehen erst die Pakete aus den Kapiteln 66 und 67 fest. Wird es zu viel, rücken zuerst 4.22, 8.18 und 13.5 nach hinten, denn auf ihnen baut nichts auf (Vorschlag). Ganz wegfallen können sie nur mit Finns Zustimmung, alle drei hat er sich gewünscht.
 
 ### Warum diese Reihenfolge
 
@@ -1070,13 +1092,13 @@ Spielbare Zwischenstände: nach 5b.4 (Flotten und Luftwaffe), nach 5b.7 (Kolonie
 
 ### Etappe 6a: Minister, Protest und Skandale
 
-Spielbare Zwischenstände: nach 6a.3 (Büro und Minister), nach 6a.6 (Volk und Protest).
+Spielbare Zwischenstände: nach 6a.3 und 6a.12 (Büro, Minister und Kabinett), nach 6a.6 (Volk und Protest). 6a.12 kommt direkt nach 6a.3.
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
 | 6a.1 | Volles Präsidentenbüro | das Büro das Hauptmenü ist, Anrufe, Depeschen und Besucher dort warten, es Folgen hat, wen man empfängt und wen nicht, der Trophäenraum die Stücke früherer Jahre mit ihrer Geschichte zeigt, der Meldungsfilter greift, Verlaufsgraphen Geld, Stimmung und Versorgung über Jahre zeigen, Porträts altern und ihre Laune zeigen und liegen gebliebene Akten sich stapeln. Staatschefs rufen auch von sich aus an, mit Glückwunsch, Beschwerde oder Bitte (Kapitel 54) |
-| 6a.2 | Minister mit Loyalität | ein Minister seinen Bereich allein führt, jede Änderung seiner Loyalität mit Grund nachlesbar ist und Orden bei zu häufiger Vergabe kaum noch wirken. Ereignisse im Privatleben ändern seine Arbeit eine Zeit lang, Koalitionspartner verlangen Posten, und auch die Gegenkandidatur aus V1.22 kann ins Kabinett kommen (Kapitel 48, 54 und 61) |
-| 6a.3 | Delegieren in drei Stufen | jeder Bereich abgegeben und zurückgeholt werden kann, der Lagebericht höchstens 5 Punkte hat und die vier unumkehrbaren Entscheidungen immer beim Spieler landen |
+| 6a.2 | Minister mit Loyalität | ein Minister seinen Bereich allein führt, jede Änderung seiner Loyalität mit Grund nachlesbar ist und Orden bei zu häufiger Vergabe kaum noch wirken. Ereignisse im Privatleben ändern seine Arbeit eine Zeit lang, Koalitionspartner verlangen Posten, und auch die Gegenkandidatur aus V1.22 kann ins Kabinett kommen (Kapitel 48, 54 und 61). Für jedes der sechs Ämter stehen drei Bewerber mit Porträt, Lebenslauf und Bedingung zur Wahl, eine Besonderheit zeigt sich erst nach 6 Monaten, Versetzen kostet 2 Monate Einarbeitung, und Entlassene tauchen als Gegner, mit Memoiren oder in der Wirtschaft wieder auf (Kapitel 64, `STAAT.md`, Abschnitt 5) |
+| 6a.3 | Delegieren in drei Stufen | jeder Bereich abgegeben und zurückgeholt werden kann, der Lagebericht höchstens 5 Punkte hat und die vier unumkehrbaren Entscheidungen immer beim Spieler landen. Ein Auftrag mit Zahl und Frist zeigt seinen Fortschritt, und nach drei guten Jahren steigt die Fähigkeit um 1 (Kapitel 64, `STAAT.md`, Abschnitt 6) |
 | 6a.4 | Acht Gruppen, Veteranen und Stimmung je Region | alle Gruppen eigene Wünsche und Ängste haben, kein Gesetz allen gefällt, jede Region in jedem Land ihre eigene Stimmung mit Gründen zeigt und man sie auch am Straßenbild erkennt |
 | 6a.5 | Protest in sechs Stufen | Unmut sichtbar über kleine Gruppen, Demonstrationen, Streiks, Barrikaden und Generalstreik bis zum Aufstand wachsen kann, jede Stufe sich ankündigt, Nachbarregionen angesteckt werden und ein Funke ohne vorherigen Unmut nichts auslöst |
 | 6a.6 | Anführer und Antworten | jede größere Bewegung eine Anführerfigur hat, alle sechs Antworten vom Zuhören bis zum Militär anders wirken und Soldaten mit schlechter Moral überlaufen können. Was Notstand und Militär an der Staatsform ändern, kommt mit 6b.1 |
@@ -1085,24 +1107,26 @@ Spielbare Zwischenstände: nach 6a.3 (Büro und Minister), nach 6a.6 (Volk und P
 | 6a.9 | Gewerkschaften, Kirchen und Bewegungen | jeder dieser Akteure ein eigenes Ziel verfolgt, einen Termin im Büro verlangen kann und ein Grubenunglück nur nach langer Überlastung und einer Warnung der Gewerkschaft geschieht |
 | 6a.10 | Figuren und Spannungsregler | ein Gefallen oder eine Kränkung Jahre später zurückkommt, der Regler in Testläufen lange Ruhe und lange Hektik messbar verkürzt und nie ein Ereignis ohne Ursache entsteht |
 | 6a.11 | Eigener Stil, Reisen und Staatsbesuche | das Volk auf ein schlichtes oder protziges Büro anders reagiert, ein Besuch vor Ort Volksnähe bringt und auch schiefgehen kann, der Empfang eines Staatsgasts die Beziehung ändert und Fotos aus einem Krieg die Meinung zu Hause bewegen |
+| 6a.12 | Kabinettstisch, Sitzung und Beziehungen | alle Minister am Tisch sitzen und ihre Haltung die Stimmung zeigt, in einer Sitzung über einen Streik mindestens zwei gegensätzliche Lösungen mit Folgen zur Wahl stehen, ein Unterlegener erst nach der dritten Niederlage in Folge Loyalität verliert, Freunde und Rivalen aus den Werten entstehen und messbar anders zusammenarbeiten und ein Minister ab 60 Ansehen zum möglichen Herausforderer wird. Erster Testfall sind Wirtschaft, Finanzen und Inneres mit je drei Bewerbern (Kapitel 64, `STAAT.md`, Abschnitt 5) |
 
 ### Etappe 6b: Staatsform, Grenzen und der Anführer als Mensch
 
-Spielbare Zwischenstände: nach 6b.4 (Wechsel der Staatsform), nach 6b.9 (Person und Rückkehr). Was ab 6b.10 in der Testpartie keinen Spaß bringt, wird gekürzt oder fällt weg.
+Spielbare Zwischenstände: nach 6b.4 und 6b.12 (Wechsel der Staatsform), nach 6b.9 (Person und Rückkehr). 6b.12 kommt direkt nach 6b.4. Was in 6b.10 und 6b.11 in der Testpartie keinen Spaß bringt, wird gekürzt oder fällt weg.
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
-| 6b.1 | Gesetze und Wechsel der Staatsform | alle Gesetze zu Rechten, Sicherheit und Militär wirken, auch ein neues Wahlrecht, und man in einer Partie über alle vier Stufen, auch durch Wahlbetrug oder Notstand, von der Demokratie in die Diktatur und zurück kommt |
-| 6b.2 | Gerichte | unabhängige Gerichte ein Gesetz oder eine Verhaftung aufheben können, gehorsame Ansehen kosten und Begnadigung, Amnestie und Prozesse gegen eigene Täter verschieden wirken |
+| 6b.1 | Gesetze und Wechsel der Staatsform | alle Gesetze zu Rechten, Sicherheit und Militär wirken, auch ein neues Wahlrecht, und man in einer Partie über alle vier Stufen, auch durch Wahlbetrug oder Notstand, von der Demokratie in die Diktatur und zurück kommt. Eine Anzeige mit fünf Säulen zeigt den Zustand, jede Abkürzung nennt vorher Säule und Stufe, und der Testfall „Notstand nach einer Krise“ ist mit zwei Gegenspielern und einem Wechsel um eine Stufe spielbar, auch ohne dass man der Versuchung nachgibt (Kapitel 65, `POLITIK.md`, Abschnitt 1) |
+| 6b.2 | Gerichte | unabhängige Gerichte ein Gesetz oder eine Verhaftung aufheben können, gehorsame Ansehen kosten und Begnadigung, Amnestie und Prozesse gegen eigene Täter verschieden wirken. Einem gestürzten Diktator droht ein Prozess (Kapitel 65) |
 | 6b.3 | Volksabstimmung | eine große Frage mit Vorbereitung und Kampagne vor das Volk kommt, das Ergebnis eine Mehrheit im Parlament ersetzt und eine Niederlage Folgen hat |
 | 6b.4 | Geheimpolizei, Angst und Präsidentengarde | Angst Proteste dämpft, die angezeigte Stimmung schönt und den Untergrund wachsen lässt und die Garde einen Putsch erschwert, unter einem untreuen Kommandeur aber selbst putscht |
 | 6b.5 | Grenzen in fünf Stufen | jede Stufe von der offenen Grenze bis zum Todesstreifen messbar mehr abhält, mehr kostet und schlechter bewertet wird, Lücken entstehen und der Fall einer Mauer ein Weltereignis ist. Eine geteilte Stadt mit Kontrollpunkten, Tunneln und Fluchtversuchen ist der Härtefall (Kapitel 60) |
 | 6b.6 | Flüchtlinge und Integration | ein Krieg nebenan eine sichtbare Flüchtlingswelle auslöst, alle fünf Antworten verschiedene Folgen haben, gelungene Integration Arbeitskraft bringt und Hilfsorganisationen Not lindern und Missstände öffentlich machen. Trecks und Militärkolonnen teilen sich dieselben Straßen und bremsen sich (Kapitel 54) |
-| 6b.7 | Der Anführer als Person | er altert, krank werden kann, Familie hat und man nach Tod oder Rücktritt mit einem vorher aufgebauten Nachfolger weiterspielt |
+| 6b.7 | Der Anführer als Person | er altert, krank werden kann, Familie hat und man nach Tod oder Rücktritt mit einem vorher aufgebauten Nachfolger weiterspielt, auch mit einem Minister, der im Amt Ansehen gesammelt hat (Kapitel 64) |
 | 6b.8 | Volle Opposition | man nach einer Abwahl in jedem Land mit der eigenen Figur bis zur nächsten regulären Wahl weiterspielt, im Parlament fragen und Regionen gewinnen kann und diese Wahl gewinnen oder verlieren kann. Sie löst die kurze Opposition aus V1.26 ab |
 | 6b.9 | Eigene Bewegung | man außerhalb der Regierung eine friedliche Bewegung gründet, ihr Zulauf aus den unzufriedenen Gruppen kommt, sie die Regierung zu Zugeständnissen zwingen kann und Bots dasselbe bei dir versuchen |
 | 6b.10 | Wandel der Zeit und Zeichen des Staates | jedes Jahrzehnt neue Forderungen bringt, Vorangehen und Bremsen verschiedene Gruppen verärgern, Personenkult nach einem Sturz als Erstes fällt, ein eingeführter Feiertag auf der Karte zu sehen ist, eine Gedenkstätte die Beziehung zweier Staaten über Jahrzehnte prägt und Briefmarken, Münzen und Geldscheine den Wandel im Sammelalbum festhalten. Veteranen treffen sich Jahre später in der Stadt ihrer Schlacht, und die Hymne erklingt bei Siegen und Staatsbesuchen (Kapitel 54 und 61) |
 | 6b.11 | Briefe, Tagebuch und Wochenschau | die Briefe der drei Familien den echten Zahlen folgen, Zensur sie schwärzt und das Tagebuch jede große Entscheidung von selbst festhält |
+| 6b.12 | Selbstputsch, entscheidende Nacht und Stil | ein Selbstputsch als sechster Auslöser mehrere Säulen zugleich kippt, die Nacht aus drei bis vier Entscheidungen ohne Uhr besteht und bei gleichem Rückhalt und gleichen Entscheidungen immer gleich ausgeht, ein Scheitern das Amt kostet und nicht die Partie, alle vier Gegenspieler auf vier Arten verschieden reagieren, die drei Stile nur die Gewichte der Machtstützen ändern und in 24 unsicheren Monaten Helfer ihren Lohn fordern. Dieselbe Nacht lässt sich auch als Verteidiger der Demokratie gewinnen (Kapitel 65, `POLITIK.md`, Abschnitt 1) |
 
 ### Etappe 7: Geld und Wirtschaft
 
@@ -1149,5 +1173,26 @@ Spielbare Zwischenstände: nach 8.3 (Agenten und Erpressung), nach 8.9 (Sturz un
 | 8.14 | Netz, Schläfer und Akten | ein Agentennetz über Jahre wächst, jede Aktion als Akte mit Ziel, Team, Erfolgschance und Risiko freigegeben wird, man gescheiterte Agenten rettet, tauscht oder fallen lässt und wiederholte Aktionen riskanter werden |
 | 8.15 | Maulwurf, Codes und Tarnfirmen | man einen Maulwurf an Hinweisen erkennt und eine falsche Beschuldigung einen treuen Mitarbeiter kostet, abgefangene Funksprüche bis zum nächsten Codewechsel lesbar sind und Tarnfirmen Geld und Auskünfte bringen |
 | 8.16 | Spielen als Rebell | man nach einem Sturz ein Versteck wählt und wechselt, drei bis fünf Vertraute mit Rolle und Loyalität je Monat eine Aktion ausführen, vier verschiedene Aufträge leise oder laut möglich sind, einer davon als kleines Gefecht selbst spielbar ist, Rückzug als Ausgang zählt und der Jäger erkennbar auf wiederholte Muster reagiert (Kapitel 51, `POLITIK.md`, Abschnitt 9). Lager und Bürgerkrieg folgen in Etappe 10 |
-| 8.17 | Privatkonto, Luxus und Einfluss | das Konto getrennt von der Staatskasse ist und einen Sturz übersteht, man legal und illegal verdienen kann, drei Luxusgüter je einen Nutzen und einen Preis haben, ein gekaufter Einfluss nur hält, solange man zahlt, und ein ehrlicher Weg im Test gleich gut abschneidet (Kapitel 58, `POLITIK.md`, Abschnitt 11) |
+| 8.17 | Privatkonto, Luxus und Einfluss | das Konto getrennt von der Staatskasse ist und einen Sturz übersteht, man legal und illegal verdienen kann, drei Luxusgüter je einen Nutzen und einen Preis haben, ein gekaufter Einfluss nur hält, solange man zahlt, und ein ehrlicher Weg im Test gleich gut abschneidet. Nach dem Sturz eines Diktators wird der Besitz im Inland beschlagnahmt (Kapitel 58 und 65, `POLITIK.md`, Abschnitt 11) |
 | 8.18 | Persönliche Sanktionen und Erbe | andere Staaten Konten und Besitz im Ausland einfrieren können, du dasselbe gegen ihre Führung einsetzt, Umgehen etwas kostet und auffliegen kann und Kinder Vermögen, Firmen, Kontakte und alte Feinde erben (Kapitel 58 und 59) |
+
+### Etappe 9: Technik, Wettlauf und Abschreckung
+
+Hier stehen bisher nur die Pakete aus Kapitel 66. Alles andere dieser Etappe wird in Pakete geteilt, wenn Etappe 8 fertig ist. Forschung, Atomwaffen, Alarmstufen und rotes Telefon kommen vor 9.1, auch wenn ihre Nummern später vergeben werden.
+
+| Nr. | Paket | Fertig, wenn ... |
+|---|---|---|
+| 9.1 | Atomkrise, erster Testfall | ein Streit um einen Stützpunkt in einem Drittland über fünf Krisentage spielbar ist, bei stehender Weltzeit und ohne laufende Uhr, jeder Tag drei bis vier Züge mit Folgen zeigt, zwei Berater verschieden raten, der Fehlalarm mit und ohne rotes Telefon in höchstens drei Entscheidungen an den Meldungen zu erkennen ist und ein Einsatz eine zweite Bestätigung braucht (Kapitel 66, `MILITAER.md`, Abschnitt 10) |
+| 9.2 | Volle Atomkrise | aus jedem der vier Streitpunkte eine Krise über sieben Tage entstehen kann, alle vier Ausgänge erreichbar sind, Wissen aus Geheimdienst und früheren Treffen die rote Linie des Gegners aufdeckt, Staaten ohne Atomwaffen als Verbündete oder Vermittler mitspielen, die Rückschau die wahren Gründe des Gegners zeigt, Bots dieselben Züge benutzen und in 50 Bot-Partien im Mittel höchstens zwei Krisen in zehn Jahren kommen (Kapitel 66) |
+
+### Etappe 13: Epochen nach 1990
+
+Jede Epoche ist für sich spielbar. Bis die nächste fertig ist, läuft der Kalender mit der letzten weiter. Klimawandel, Raumstation, Mondbasis und private Militärfirmen aus der Tabelle in Abschnitt 8 kommen einzeln dazu.
+
+| Nr. | Paket | Fertig, wenn ... |
+|---|---|---|
+| 13.1 | 1990 bis 2009, Vernetzung | Internet und Drohnen erforscht werden können, eine Finanzkrise nur nach 24 Monaten mit Vorzeichen kommt und auf Handelspartner überspringt, drei Epochenziele zur Wahl stehen und „Drehkreuz des Welthandels“ für ein großes und ein kleines Land erreichbar ist (erster Testfall, Kapitel 67, `WELT.md`, Abschnitt 17) |
+| 13.2 | Bilanz und neue Ordnung | der Rückblick auf 1990 die echte Partie zeigt, in Testpartien ein Block zerfallen, der Kalte Krieg weitergehen oder ein Reich an inneren Problemen leiden kann, je nach Zustand und nie allein wegen des Datums, und alte Kohle- und Stahlregionen ohne Umbau messbar zurückfallen (Kapitel 67) |
+| 13.3 | 2010 bis 2029, Plattformen | soziale Medien Falschmeldungen verbreiten und ein Land spalten können, jede Antwort darauf einen anderen Preis hat, Konzernchefs verhandeln, sich besteuern oder zerschlagen lassen, wer Chips, seltene Metalle oder Netze kontrolliert, Forderungen stellen kann und „Führende Digitalmacht“ erreichbar ist (Kapitel 67) |
+| 13.4 | 2030 bis 2060, Umbruch | künstliche Intelligenz und Robotik Stellen ersetzen, Bremsen und Grundeinkommen beide spielbar sind, eine große Dürre nur bei hohem weltweitem Ausstoß kommt, „Anführer der Energiewende“ erreichbar ist und eine Bot-Partie bis 2080 ohne Fehler läuft (Kapitel 67) |
+| 13.5 | Generationen und später Start | Erben die Hälfte der alten Beziehung übernehmen, die Wünsche der Volksgruppen sich alle 20 Jahre mit Ankündigung ändern und man 1990 oder 2020 in einer vorbereiteten Welt beginnt, die denselben Prüfungen standhält wie eine gespielte (Kapitel 67) |
