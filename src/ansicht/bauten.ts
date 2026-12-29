@@ -71,6 +71,9 @@ export const kernart = (stadt: string, stil: Stadtgesicht['art'], waechst = fals
 /** Steht auf der Karte schon das neue Gesicht? Solange gebaut wird, noch nicht. */
 export const fertigerStil = (g: Pick<GebaeudeAnsicht, 'stil'>): Stadtstil | null => g.stil && g.stil.bau === null && g.stil.art !== 'offen' ? g.stil.art : null;
 
+/** Rand eines Grundstücks und wie weit ein Haus am Hang höchstens angehoben wird */
+const RAND = 0.44, HANG = 0.14;
+
 /** Hält für jedes Gebäude der Partie ein 3D-Modell bereit. Gleiche Häuser teilen sich einen Zeichenaufruf. */
 export class Bauten {
   readonly gruppe = new Group();
@@ -181,11 +184,20 @@ export class Bauten {
       r.beginne(liste.length);
       stangen?.beginne(liste.length);
       for (const g of liste) {
-        const alt = vorher.get(g.nr), winkel = this.winkel(g.typ, g.pfad, karte, g.x, g.y), y = this.relief.hoehe(g.x, g.y) - 0.01, an = alt?.an ?? this.helligkeit(g, karte, staat), hoch = g.stil?.bau ?? 99, m = aufstellen(g.x, y, g.y, winkel);
+        const alt = vorher.get(g.nr), winkel = this.winkel(g.typ, g.pfad, karte, g.x, g.y), y = this.boden(g) - 0.01, an = alt?.an ?? this.helligkeit(g, karte, staat), hoch = g.stil?.bau ?? 99, m = aufstellen(g.x, y, g.y, winkel);
         this.haeuser.set(g.nr, { nr: g.nr, typ: g.typ, form, reihe: r, platz: r.setze(m, an, hoch), x: g.x, y, z: g.y, winkel, lauf: alt?.lauf ?? g.nr * 1.7, an, bau: hoch });
         stangen?.setze(m, 0, 99);
       }
     }
+  }
+
+  /** Wohnhäuser stehen auf dem höchsten Punkt ihres Grundstücks, sonst stecken am Hang Autos und Vorgärten im Boden. Dicht an einem Berg zählt nur, was sich mit dem Sockel ausgleichen lässt. */
+  private boden(g: GebaeudeAnsicht): number {
+    const mitte = this.relief.hoehe(g.x, g.y);
+    if (g.typ !== 'wohnhaus') return mitte;
+    let hoch = mitte;
+    for (let dx = -RAND; dx <= RAND; dx += RAND / 2) for (let dy = -RAND; dy <= RAND; dy += RAND / 2) hoch = Math.max(hoch, this.relief.hoehe(g.x + dx, g.y + dy));
+    return Math.min(hoch, mitte + HANG);
   }
 
   private reihe(name: string, form: Form, bau: boolean): Reihe {
