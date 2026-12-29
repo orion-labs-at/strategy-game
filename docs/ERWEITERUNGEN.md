@@ -1,105 +1,96 @@
-# Erweiterungen: mehr Freiheit, mehr Wirklichkeit
+# Erweiterungen: Zusatzideen
 
-Diese Bausteine kommen einzeln dazu, wenn die genannte Etappe spielbar ist. Keiner ist für Etappe 1 nötig. Alle Werte sind Startwerte.
+Hier stehen Ideen, die zum Plan passen, aber noch **nicht entschieden** sind. Was fest ist, steht in `PLAN.md`. Jeder Baustein kommt einzeln dazu, frühestens nach der genannten Etappe. Alle Werte sind Startwerte.
 
-**Aufnahmeregel:** Ein Baustein kommt nur ins Spiel, wenn er dem Spieler eine neue Entscheidung gibt und mindestens zwei vorhandene Systeme verbindet.
+**Aufnahmeregel:** Ein Baustein kommt nur ins Spiel, wenn er Spaß macht, dir eine neue Entscheidung gibt und mindestens zwei vorhandene Systeme verbindet. Was nur Verwaltung bringt, bleibt draußen.
 
 ## Übersicht
 
 | Nr. | Baustein | Nach Etappe | Aufwand | Gewinn |
 |---|---|---|---|---|
-| 1 | Minister und Kabinett | 2 | klein | sehr hoch |
-| 2 | Briefe der drei Bürger | 2 | klein | hoch |
-| 3 | Eigene Ziele und freies Spiel | 3 | klein | hoch |
-| 4 | Staatsfinanzen und Krisen | 5 | mittel | hoch |
-| 5 | Generäle und Militärplanung | 4 | mittel | hoch |
-| 6 | Forschung und Doktrinen | 5 | mittel | mittel |
-| 7 | Atomwaffen und Abschreckung | 6 | mittel | hoch |
-| 8 | Bürgerkrieg und Exil | 7 | groß | sehr hoch |
-| 9 | Umwelt und Katastrophen | 5 | mittel | mittel |
-| 10 | Migration und Bildung | 7 | mittel | mittel |
-| 11 | Weltgericht und Verantwortung | 7 | mittel | mittel |
-| 12 | Weltspiele und Kulturdiplomatie | 7 | klein | mittel |
+| 1 | Eigene Vorhaben und Regelschalter | 5 | klein | mittel |
+| 2 | Zuschauermodus | 5 | klein | mittel |
+| 3 | Briefe der drei Bürger | 6 | klein | hoch |
+| 4 | Zeit in der Opposition | 6 | mittel | hoch |
+| 5 | Veteranen | 6 | klein | mittel |
+| 6 | Finanzkrisen, die überspringen | 7 | klein | hoch |
+| 7 | Umwelt und Katastrophen | 7 | mittel | mittel |
+| 8 | Stellvertreterkriege | 8 | mittel | hoch |
+| 9 | Doktrinen und gemeinsame Forschung | 9 | klein | mittel |
+| 10 | Exilregierung | 10 | groß | sehr hoch |
+| 11 | Migration und Bildung | 10 | mittel | mittel |
+| 12 | Weltgericht | 10 | mittel | mittel |
+| 13 | Weltspiele und Kulturaustausch | 10 | klein | mittel |
 
-## 1. Minister und Kabinett
-- Sechs Ämter: Wirtschaft, Finanzen, Äußeres, Verteidigung, Inneres, Medien
-- Jeder Minister hat Können, Treue, Ehrgeiz und eine Partei. Koalitionspartner verlangen Ämter
-- Minister erledigen Routine nach deinen Vorgaben und machen Vorschläge. Du legst fest, was sie allein entscheiden dürfen
-- Ein fähiger, ehrgeiziger Minister hilft dir heute und fordert dich morgen heraus
+## 1. Eigene Vorhaben und Regelschalter
+- Zu den Szenariozielen wählst du bis zu drei eigene Vorhaben, zum Beispiel „nie einen Krieg beginnen“ oder „reichster Kleinstaat der Welt“
+- Einzelne Regeln lassen sich vor dem Start abschalten, zum Beispiel Startprobleme, Katastrophen oder Atomwaffen
 
-## 2. Briefe der drei Bürger
-- Eine Arbeiterin, ein Händler und ein Soldat schreiben alle paar Monate
+## 2. Zuschauermodus
+- Der Welt ohne eigenen Staat zusehen, mit Dossiers und Gründen aller Regierungen
+- Du kannst jederzeit ein Land übernehmen
+- Hilft auch beim Testen der Bots
+
+## 3. Briefe der drei Bürger
+- Eine Arbeiterin, ein Händler und ein Soldat schreiben alle paar Monate ins Präsidentenbüro
 - Ihr Leben folgt den echten Zahlen: Lohn, Preise, Front, Zensur
 - Bei Zensur werden Stellen geschwärzt. Dann fehlt auch dir die Warnung
-- Sie altern über 40 Jahre, Kinder führen die Briefe weiter
+- Sie altern mit der Partie, Kinder führen die Briefe weiter
 
-## 3. Eigene Ziele und freies Spiel
-- Statt eines Siegwegs wählst du drei Vorhaben selbst, zum Beispiel „nie einen Krieg beginnen“, „ein Volk vereinen“ oder „reichster Kleinstaat“
-- Freies Spiel ohne Ende und ohne Sieger
-- Amtsübergabe: Nach einer verlorenen Wahl kannst du als Opposition weiterspielen und zurückkommen
-- Staatswechsel: Mit einer Region, die sich löst, weiterspielen
-- Einzelne Regeln abschaltbar, zum Beispiel Wahlen, Katastrophen oder Atomwaffen
+## 4. Zeit in der Opposition
+- Nach einer Abwahl kannst du den Verlierer statt des Nachfolgers weiterspielen und auf die Rückkehr hinarbeiten
+- Du regierst nicht, sondern fragst im Parlament, wirbst um Regionen und nutzt Fehler der neuen Regierung
+- Das dauert höchstens eine Wahlperiode. Danach entscheidet die Wahl
 
-## 4. Staatsfinanzen und Krisen
-- Haushalt mit sechs Töpfen: Soziales, Bildung, Militär, Infrastruktur, Geheimdienst, Verwaltung
-- Eigene Währung. Geld drucken hilft sofort und treibt nach 6 Monaten die Preise
-- Kredite von Banken, Staaten oder dem Weltrat. Jeder Geldgeber stellt andere Bedingungen
-- Zahlungsausfall: Schulden sinken, dafür gibt es 5 Jahre lang kaum Kredit
-- Krisen springen über Handelspartner von Land zu Land
-- Schwarzmarkt entsteht bei Preisdeckel, Sanktionen und Mangel
+## 5. Veteranen
+- Nach einem Krieg kehren Soldaten zurück und wollen Arbeit, Rente und Anerkennung
+- Wer sie vergisst, treibt sie zu einem unzufriedenen General oder in den Untergrund
+- Freigelassene Gefangene erzählen zu Hause, wie sie behandelt wurden
 
-## 5. Generäle und Militärplanung
-- Armeen brauchen einen General. Können verbessert Angriff, Abwehr oder Nachschub
-- Du zeichnest Fronten und Ziele, der General schlägt einen Plan mit Risiko vor
-- Kriegshelden werden beliebt. Unzufriedene, beliebte Generäle sind die häufigste Ursache eines Putsches
-- Nach dem Krieg kehren Veteranen zurück und wollen Arbeit und Anerkennung
+## 6. Finanzkrisen, die überspringen
+- Ein Bankrott trifft auch Handelspartner und Geldgeber
+- Du kannst helfen, abwarten oder günstig einkaufen. Jeder Weg wird dir gedankt oder nachgetragen
 
-## 6. Forschung und Doktrinen
-- Vier Richtungen: Industrie, Militär, Gesellschaft, Raumfahrt
-- Immer nur zwei Vorhaben gleichzeitig, mit 12 bis 36 Monaten Dauer
-- Ergebnisse lassen sich tauschen, verkaufen, stehlen oder gemeinsam erforschen
-- Doktrinen legen einen Stil fest: Massenheer oder Berufsarmee, Verteidigung oder schneller Vorstoß
-
-## 7. Atomwaffen und Abschreckung
-- Entwicklung dauert mindestens 60 Monate und lässt sich kaum geheim halten
-- Besitz verhindert direkte Angriffe, fördert aber Stellvertreterkriege und Wettrüsten
-- Ein Einsatz führt zum Gegenschlag und beendet die Partie für alle als Niederlage
-- Krisentelefon: 60 Sekunden, um den Gegner umzustimmen. Fehlalarme sind möglich
-- Abrüstungsverträge bringen Ansehen und sparen Geld, müssen aber überprüft werden
-
-## 8. Bürgerkrieg und Exil
-- Entsteht, wenn eine Machtstütze und mindestens zwei Regionen gegen dich stehen
-- Armee, Minister, Presse und Regionen wählen eine Seite, je nach Treue und Kultur
-- Andere Staaten vermitteln, liefern Waffen oder erkennen die Gegenseite an
-- Wer verliert, kann aus dem Exil weiterspielen: Unterstützer sammeln, senden, verhandeln, zurückkehren
-- Danach entscheidest du über Amnestie, Prozesse oder Teilung
-
-## 9. Umwelt und Katastrophen
+## 7. Umwelt und Katastrophen
 - Kohle und Industrie verschmutzen Luft und Flüsse, auch über Grenzen hinweg
-- Dürre, Flut, Erdbeben und Seuche. Die Folgen hängen von deiner Vorsorge ab, nicht nur vom Zufall
-- Hilfe annehmen oder ablehnen ist auch eine politische Entscheidung
+- Dürre, Flut, Erdbeben und Seuche treffen nur Gegenden, zu denen sie passen. Die Folgen hängen von deiner Vorsorge ab, nicht nur vom Zufall
+- Hilfe anzunehmen oder abzulehnen ist auch eine politische Entscheidung
 
-## 10. Migration und Bildung
+## 8. Stellvertreterkriege
+- Zwei Mächte unterstützen verschiedene Seiten im selben Land mit Geld, Waffen und Beratern
+- Je mehr du lieferst, desto schwerer lässt es sich leugnen und desto näher rückt der offene Krieg
+- Rebellen vergessen nicht, wer ihnen geholfen und wer sie fallen gelassen hat
+
+## 9. Doktrinen und gemeinsame Forschung
+- Eine Doktrin legt den Stil der Armee fest: Massenheer oder Berufsarmee, Verteidigung oder schneller Vorstoß. Ein Wechsel dauert Jahre
+- Verbündete können zusammen forschen. Das geht schneller, aber jeder kennt danach die Pläne des anderen
+
+## 10. Exilregierung
+- Verlierst du dein ganzes Land im Krieg oder in einem Bürgerkrieg, spielst du aus dem Ausland weiter. Ohne diesen Baustein behält jeder Verlierer mindestens eine Region (`PLAN.md`, Abschnitt 4)
+- Unterstützer sammeln, senden, verhandeln, zurückkehren
+- Andere Staaten vermitteln, liefern Waffen oder erkennen die Gegenseite an
+- Nach der Rückkehr entscheidest du über Amnestie, Prozesse oder Teilung
+
+## 11. Migration und Bildung
 - Menschen ziehen dorthin, wo Arbeit, Frieden und Rechte sind
 - Fachkräfte wandern aus Diktaturen und armen Ländern ab und bringen anderswo Wachstum
-- Schulen wirken erst nach etwa 10 Jahren, dann aber dauerhaft
-- Gebildete Bürger bringen mehr Industrie und verlangen mehr Mitsprache
+- Schulen wirken erst nach etwa 10 Jahren voll, dann aber dauerhaft. Gebildete Bürger verlangen mehr Mitsprache
 
-## 11. Weltgericht und Verantwortung
+## 12. Weltgericht
 - Staaten können Grenzen, Schulden und Verbrechen vor Gericht bringen
 - Urteile binden nur so stark, wie andere sie durchsetzen
 - Frühere Machthaber können angeklagt werden. Deshalb klammern sich manche an ihr Amt
 
-## 12. Weltspiele und Kulturdiplomatie
+## 13. Weltspiele und Kulturaustausch
 - Alle 4 Jahre Weltspiele. Ausrichten kostet viel und bringt Ansehen
 - Boykott ist ein sanftes Druckmittel, Proteste vor Ort sind möglich
-- Austausch von Studenten, Film und Musik senkt langsam die Feindschaft zwischen Völkern
+- Austausch von Studenten, Film und Musik senkt langsam die Feindschaft zwischen Ländern
 
 ## Mehr Wirklichkeit ohne mehr Bedienung
 
-- **Unsicheres Wissen:** Berichte haben eine Verlässlichkeit. Zwei Quellen können sich widersprechen
+Kleine Regeln, die sich an vorhandene Bausteine anhängen lassen:
+
+- **Widersprüchliche Berichte:** Jede Auskunft hat eine Verlässlichkeit. Zwei Quellen können sich widersprechen
 - **Verzögerung:** Schulen, Straßen und Vertrauen wirken langsam, Angst und Gerüchte schnell
-- **Nebenfolgen:** Vor jeder Entscheidung zeigt das Spiel sichere Folgen, wahrscheinliche Folgen und offene Risiken
-- **Gedächtnis:** Völker erinnern sich über Jahrzehnte an Hilfe und Verrat
-- **Eigene Zwänge der Bots:** Auch fremde Präsidenten haben Parlament, Presse und Wahlen. Manchmal wollen sie einen Deal und dürfen nicht
-- **Weltchronik:** Alle wichtigen Ereignisse werden mit Ursache festgehalten und am Ende als Geschichte deiner Welt erzählt
+- **Nebenfolgen:** Vor jeder großen Entscheidung stehen sichere Folgen, wahrscheinliche Folgen und offene Risiken getrennt da
+- **Zwänge der anderen:** Auch fremde Regierungen haben Parlament, Presse und Wahlen. Manchmal wollen sie einen Deal und dürfen nicht
