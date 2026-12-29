@@ -16,7 +16,8 @@ import {
   GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL,
   type Gesetz, type Gruppe, type Partei, type Stufe, type Versprechen,
 } from './werte/politik';
-import { SPIELER, STAATEN } from './werte/staaten';
+import { STROM } from './werte/regionen';
+import { SPIELER } from './werte/staaten';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
 import { BETRIEB, TRAEGER } from './werte/wirtschaft';
 import { AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, SEKUNDEN_PRO_MONAT, TEMPI } from './werte/zeit';
@@ -127,6 +128,8 @@ export interface Auskunft {
   fest: boolean;
   arbeiter: number;
   wohnraum: number;
+  /** Über 0: liefert so viel Strom. Unter 0: braucht so viel. */
+  strom: number;
   /** Radius des Gebiets in Feldern, 0 = keines */
   gebiet: number;
   /** Zahl der Betriebe, die hierher liefern. null, wenn es kein Lager ist. */
@@ -312,6 +315,7 @@ function auskunft(p: Partie, g: Gebaeude): Auskunft {
   const liste = (soll: Mengen, ist: Mengen, gaenge: number) => eintraege(soll).map(([ware, menge]) => ({ ware, menge, da: ist[ware] ?? 0, platz: menge * gaenge }));
   return {
     beschreibung: w.beschreibung, fest: !!w.fest, arbeiter: w.arbeiter, wohnraum: w.wohnraum ?? 0, gebiet: w.gebiet ?? 0,
+    strom: g.bau ? 0 : (STROM.erzeugung[g.typ] ?? (g.typ === 'sitz' ? STROM.sitz : 0)) - (STROM.verbrauch[g.typ] ?? 0),
     kunden: w.lager ? gebaeudeVon(p, g.staat).filter(x => x.pfad[x.pfad.length - 1] === g.feld && gebaeudeWerte(x.typ).betrieb).length : null,
     land: w.fest ? landflaeche(p, g.staat) : null,
     weg: Math.max(0, g.pfad.length - 1),
@@ -330,7 +334,7 @@ function uebersicht(p: Partie, uhr: { pause: boolean; tempo: Tempo; rest: number
     startwert: p.startwert,
     zeit: { monat: m, anteil: (p.takt * SCHRITT_SEKUNDEN + uhr.rest) / SEKUNDEN_PRO_MONAT - m, datum: datum(m), pause: uhr.pause, tempo: uhr.tempo },
     staat: {
-      nr: SPIELER, name: STAATEN[SPIELER].name, farbe: STAATEN[SPIELER].farbe, geld: s.geld, vorrat: { ...s.vorrat },
+      nr: SPIELER, name: s.profil.name, farbe: s.profil.farbe, geld: s.geld, vorrat: { ...s.vorrat },
       einwohner: s.einwohner, wohnraum: wohnraum(p, SPIELER), arbeitskraefte: arbeitskraefte(p, SPIELER), stellen: stellen(p, SPIELER),
       zustimmung: s.politik.zustimmung, trend: s.politik.verlauf.length > 1 ? s.politik.zustimmung - s.politik.verlauf[s.politik.verlauf.length - 2] : 0,
       wahlIn: Math.max(0, s.politik.wahl - m), unruhe: s.politik.gefahr ? 'umsturz' : s.politik.streik ? 'streik' : null,

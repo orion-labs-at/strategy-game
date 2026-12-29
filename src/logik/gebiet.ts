@@ -1,5 +1,6 @@
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { GELAENDE } from '../werte/karte';
+import { KERN } from '../werte/regionen';
 import { FELDER, umkreis } from './felder';
 import type { Partie } from './typen';
 
@@ -31,4 +32,5 @@ export function verteileGebiet(p: Partie): void {
   p.kartenstand++;
 }
 
-export const landflaeche = (p: Partie, staat: number): number => p.besitz.reduce((n, b) => n + (b === staat ? 1 : 0), 0);
+/** Felder eines Staates auf der Heimatkarte. Bots ohne Karte rechnen mit dem Durchschnitt. */
+export const landflaeche = (p: Partie, staat: number): number => p.staaten[staat].kern ? KERN.land + p.staaten[staat].kern!.haeuser.vorposten * KERN.landJeVorposten : p.besitz.reduce((n, b) => n + (b === staat ? 1 : 0), 0);

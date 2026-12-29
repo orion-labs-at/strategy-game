@@ -1,6 +1,11 @@
 import type { GebaeudeTyp } from '../werte/gebaeude';
 import type { Blatt, Gesetz, Gruppe, Partei, Versprechen } from '../werte/politik';
+import type { Rekord } from '../werte/bots';
+import type { Ereignisart } from '../werte/ereignisse';
+import type { Kraftwerksart, Projekt } from '../werte/regionen';
 import type { Mengen, Ware } from '../werte/waren';
+import type { Flagge, Offen, Staerken } from '../werte/welt';
+import type { Zielart } from '../werte/ziele';
 
 /**
  * Der ganze Spielstand ist reines JSON: keine Klassen, keine Funktionen, keine Verweise.
@@ -34,7 +39,57 @@ export interface Partie {
   ende: Ende | null;
   /** Freies Spiel: Wahlen und Umsturz beenden die Partie nicht mehr. */
   frei: boolean;
+  /** Eine Region je Eintrag in REGIONEN */
+  regionen: Region[];
+  markt: Record<Ware, { preis: number; vorher: number; angebot: number; nachfrage: number }>;
+  /** Alles, was im letzten Monat über Grenzen ging */
+  stroeme: Warenstrom[];
+  /** Beziehung je Staatenpaar, zeilenweise, -100 bis 100 */
+  beziehungen: number[];
+  vertraege: Vertrag[];
+  /** Angebote der Bots an den Spieler */
+  angebote: Angebot[];
+  /** Laufende Weltlage auf dem Markt, Nummer in WELTLAGEN */
+  weltlage: { nr: number; bis: number } | null;
+  weltlageAb: number;
+  /** Wer etwas als Erster auf der Welt geschafft hat */
+  rekorde: Partial<Record<Rekord, number>>;
 }
+
+export interface Region {
+  /** -1 = Grenzen geschlossen */
+  staat: number;
+  /** Entwicklungsstufe 1 bis 5. Die Hauptstadtregion bleibt auf 1, sie wächst Haus für Haus. */
+  stufe: number;
+  /** 0 = Feldweg, 1 = Straße, 2 = Bahn */
+  verkehr: number;
+  hafen: boolean;
+  schule: boolean;
+  kraftwerke: Kraftwerksart[];
+  bau: { was: Projekt; seit: number; fertig: number } | null;
+}
+
+/** Ein Partner von -1 steht für Zwischenhändler aus den übrigen Staaten. */
+export interface Warenstrom { von: number; an: number; ware: Ware; menge: number; preis: number }
+
+/** `von` liefert, `an` zahlt Preis und Fracht. */
+export interface Vertrag {
+  nr: number; von: number; an: number; ware: Ware; menge: number; preis: number; bis: number;
+  /** Monate in Folge, in denen weniger als die Hälfte ankam */
+  flaute: number;
+}
+export interface Angebot { nr: number; von: number; an: number; ware: Ware; menge: number; preis: number; bis: number; grund: string }
+
+/** kaufen: füllt das Lager bis zur Schwelle. verkaufen: gibt ab, was darüber liegt. `preis` ist die Schmerzgrenze als Vielfaches des üblichen Preises. */
+export interface Handelsregel { art: 'kaufen' | 'verkaufen'; schwelle: number; preis: number }
+
+export interface Profil { land: Offen; name: string; farbe: string; flagge: Flagge; fuehrung: string; staerken: Staerken }
+
+/** Heimatregion eines Bots: gezählte Gebäude statt einer Karte */
+export interface Kern { haeuser: Record<GebaeudeTyp, number>; bau: { typ: GebaeudeTyp; fertig: number }[] }
+
+/** Was ein Bot vorhat und warum. Steht so auch im Dossier. */
+export interface Plan { text: string; grund: string; seit: number }
 
 export interface Ende {
   art: 'abgewaehlt' | 'gestuerzt';
@@ -55,6 +110,33 @@ export interface Staat {
   /** Abgeschlossener letzter Monat, für die Anzeige */
   vormonat: Buch;
   politik: Politik;
+  profil: Profil;
+  /** null: Die Heimatregion steht Haus für Haus auf der Karte. */
+  kern: Kern | null;
+  regeln: Partial<Record<Ware, Handelsregel>>;
+  ansehen: number;
+  /** Geglättete Wirtschaftskraft und ihr Verlauf je Monat */
+  kraft: number;
+  verlauf: number[];
+  /** Gemeldeter Platz in der Rangliste */
+  rang: number;
+  ziel: { was: Zielart; seit: number; bis: number; stand: number } | null;
+  /** Ab diesem Monat darf ein neues Ziel gewählt werden */
+  zielAb: number;
+  /** Zählt über die ganze Partie, damit sich Ziele messen lassen */
+  zaehler: { ausfuhr: number; gueter: number; stufen: number };
+  ereignis: { art: Ereignisart; bis: number } | null;
+  ereignisAb: number;
+  /** Letzte Ereignisse, damit sich nichts zu schnell wiederholt */
+  erlebt: Ereignisart[];
+  /** Befristete Änderungen am Arbeitstempo */
+  sonder: { mehr: number; bis: number; text: string }[];
+  /** Anteil des Öls, den die Kraftwerke außerhalb der Karte zuletzt bekommen haben */
+  brennstoff: number;
+  plan: Plan | null;
+  taten: { monat: number; text: string }[];
+  /** Ab diesem Monat schlägt der Bot dem Spieler wieder einen Vertrag vor */
+  angebotAb: number;
 }
 
 /** [Ursache, Wirkung auf den Zielwert] */
@@ -113,6 +195,12 @@ export interface Buch {
   steuern: number;
   verkauf: number;
   unterhalt: number;
+  /** Abgaben der Regionen */
+  regionen: number;
+  /** Einnahmen aus Ausfuhr minus Kosten der Einfuhr */
+  handel: number;
+  einfuhr: Record<Ware, number>;
+  ausfuhr: Record<Ware, number>;
 }
 
 export interface Gebaeude {
@@ -189,6 +277,17 @@ export type Aktion =
   /** Verspricht einer Partei für ihr Ja ein Gesetz, das sie will */
   | { art: 'zusage'; partei: Partei }
   | { art: 'rede' }
-  | { art: 'versprechen'; was: Versprechen };
+  | { art: 'versprechen'; was: Versprechen }
+  /** Baut in der Heimatregion eines Staates ohne Karte */
+  | { art: 'kernbau'; typ: GebaeudeTyp }
+  | { art: 'projekt'; region: number; was: Projekt }
+  /** null schaltet den Handel mit dieser Ware ab */
+  | { art: 'handelsregel'; ware: Ware; regel: Handelsregel | null }
+  /** Bietet einem Staat einen Liefervertrag an */
+  | { art: 'vertrag'; mit: number; richtung: 'kaufen' | 'verkaufen'; ware: Ware; menge: number; preis: number }
+  | { art: 'antworte'; angebot: number; ja: boolean }
+  | { art: 'kuendige'; vertrag: number }
+  | { art: 'staatsziel'; was: Zielart }
+  | { art: 'entscheide'; wahl: number };
 
 export type Ergebnis = { ok: true } | { ok: false; grund: string };

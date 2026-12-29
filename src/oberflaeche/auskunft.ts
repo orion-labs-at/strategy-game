@@ -60,13 +60,16 @@ export class AuskunftKasten {
       const b = a.betrieb;
       if (b.ertrag !== null) z.push(['Ertrag', `${Math.round(b.ertrag * 100)} %`]);
       if (b.eingang.length) z.push(['Rohstoffe', vorratsliste(b.eingang)]);
-      z.push(['Fertig', vorratsliste(b.ausgang)]);
-      z.push(['Arbeitsgang', b.dauer === null ? 'steht still' : `${ladungText(b.ausgang)} in ${sek(b.dauer)}`]);
+      if (b.ausgang.length) {
+        z.push(['Fertig', vorratsliste(b.ausgang)]);
+        z.push(['Arbeitsgang', b.dauer === null ? 'steht still' : `${ladungText(b.ausgang)} in ${sek(b.dauer)}`]);
+      } else z.push(['Verbraucht', b.dauer === null ? 'steht still' : `${ladungText(b.eingang)} alle ${sek(b.dauer)}`]);
       z.push(['Träger', `${felder(a.weg)}, hin und zurück ${sek(b.rundweg)}`]);
-      if (b.dauer !== null && b.rundweg > b.dauer) z.push(['Tipp', `Der Weg bremst: nur alle ${sek(b.rundweg)} eine Lieferung. Ein Lagerhaus in der Nähe hilft.`]);
+      if (b.dauer !== null && b.ausgang.length && b.rundweg > b.dauer) z.push(['Tipp', `Der Weg bremst: nur alle ${sek(b.rundweg)} eine Lieferung. Ein Lagerhaus in der Nähe hilft.`]);
       z.push(['Unterwegs', !a.traeger ? 'Träger wartet im Haus' : `${a.traeger.last.length ? ladungText(a.traeger.last) : 'ohne Last'}, ${a.traeger.zumLager ? 'zum Lager' : 'zurück'}`]);
       z.push(['Arbeiter', String(a.arbeiter)]);
     }
+    if (a.strom) z.push(['Strom', a.strom > 0 ? `liefert ${a.strom}` : `braucht ${-a.strom}`]);
     if (a.wohnraum) z.push(['Wohnraum', `${a.wohnraum} Einwohner`]);
     if (a.gebiet) z.push(['Gebiet', `${felder(a.gebiet)} in jede Richtung`]);
     if (a.kunden !== null) z.push(['Beliefert von', a.kunden === 1 ? '1 Betrieb' : `${a.kunden} Betrieben`]);

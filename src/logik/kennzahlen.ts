@@ -1,9 +1,12 @@
 import { BETRIEB, TRAEGER, VOLK } from '../werte/wirtschaft';
-import { gebaeudeWerte } from '../werte/gebaeude';
+import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
+import { STROM } from '../werte/regionen';
+import { STAERKEREGEL, type Staerke } from '../werte/welt';
 import { SEKUNDEN_PRO_MONAT, SCHRITT_SEKUNDEN, STARTJAHR } from '../werte/zeit';
 import { WAREN, type Mengen, type Ware } from '../werte/waren';
 import { politikTempo, wirkung } from './politik';
-import type { Gebaeude, Partie } from './typen';
+import { strom } from './strom';
+import type { Gebaeude, Partie, Staat } from './typen';
 
 /* Reine Abfragen: Nichts hier verändert den Spielstand. */
 
@@ -15,10 +18,23 @@ export const datum = (m: number): string => `${MONATE[m % 12]} ${STARTJAHR + Mat
 export const eintraege = (m: Mengen): [Ware, number][] => Object.entries(m) as [Ware, number][];
 export const gebaeudeVon = (p: Partie, staat: number): Gebaeude[] => Object.values(p.gebaeude).filter(g => g.staat === staat);
 
-const summe = (p: Partie, staat: number, f: (g: Gebaeude) => number): number =>
-  gebaeudeVon(p, staat).reduce((n, g) => n + (g.bau ? 0 : f(g)), 0);
-export const wohnraum = (p: Partie, staat: number): number => summe(p, staat, g => gebaeudeWerte(g.typ).wohnraum ?? 0);
-export const stellen = (p: Partie, staat: number): number => summe(p, staat, g => gebaeudeWerte(g.typ).arbeiter);
+const TYPEN = Object.keys(GEBAEUDE) as GebaeudeTyp[];
+/** Fertige Gebäude eines Typs, gezählt auf der Karte oder im Kern eines Bots */
+export function anzahl(p: Partie, staat: number, typ: GebaeudeTyp): number {
+  const { kern } = p.staaten[staat];
+  return kern ? kern.haeuser[typ] : gebaeudeVon(p, staat).reduce((n, g) => n + (g.typ === typ && !g.bau ? 1 : 0), 0);
+}
+/** Alle Gebäude, Baustellen mitgezählt */
+export function hauszahl(p: Partie, staat: number): number {
+  const { kern } = p.staaten[staat];
+  return kern ? TYPEN.reduce((n, t) => n + kern.haeuser[t], kern.bau.length) : gebaeudeVon(p, staat).length;
+}
+function summe(p: Partie, staat: number, f: (typ: GebaeudeTyp) => number): number {
+  const { kern } = p.staaten[staat];
+  return kern ? TYPEN.reduce((n, t) => n + kern.haeuser[t] * f(t), 0) : gebaeudeVon(p, staat).reduce((n, g) => n + (g.bau ? 0 : f(g.typ)), 0);
+}
+export const wohnraum = (p: Partie, staat: number): number => summe(p, staat, t => gebaeudeWerte(t).wohnraum ?? 0);
+export const stellen = (p: Partie, staat: number): number => summe(p, staat, t => gebaeudeWerte(t).arbeiter);
 export const arbeitskraefte = (p: Partie, staat: number): number => 
   Math.floor(p.staaten[staat].einwohner * VOLK.arbeitsfaehig * (1 - wirkung(p, p.staaten[staat], st => st.dienst)));
 
@@ -36,9 +52,23 @@ export const arbeitstempo = (p: Partie, staat: number): number =>
 export const betriebsart = (typ: Gebaeude['typ']): 'hof' | 'industrie' | 'andere' =>
   typ === 'bauernhof' ? 'hof' : typ === 'stahlwerk' || typ === 'fabrik' ? 'industrie' : 'andere';
 
-/** Tatsächliches Tempo eines Betriebs mit Personal, Gesetzen, Streik und Standort */
-export const betriebstempo = (p: Partie, g: Gebaeude): number =>
-  arbeitstempo(p, g.staat) * politikTempo(p, p.staaten[g.staat], betriebsart(g.typ)) * g.ertrag;
+/** Faktor aus den Stärken eines Staates. Stufe 2 ist der Durchschnitt. */
+export const staerke = (s: Staat, was: Staerke): number => 1 + (s.profil.staerken[was] - STAERKEREGEL.mittel) * STAERKEREGEL.jeStufe;
+export const staerkeFuer = (ware: Ware): Staerke => ware === 'nahrung' ? 'landwirtschaft' : ware === 'stahl' || ware === 'gueter' ? 'industrie' : 'rohstoffe';
+
+/** Arbeitstempo je Gebäudetyp: Personal, Hunger, Gesetze, Streik, Stärken, Strom und befristete Folgen von Ereignissen */
+export function tempoVon(p: Partie, staat: number): (typ: GebaeudeTyp) => number {
+  const s = p.staaten[staat], m = monat(p), sonder = s.sonder.reduce((n, x) => n + (x.bis > m ? x.mehr : 0), 1);
+  const grund = arbeitstempo(p, staat) * Math.max(0.2, sonder), { deckung } = strom(p, staat);
+  const je = { hof: politikTempo(p, s, 'hof'), industrie: politikTempo(p, s, 'industrie'), andere: politikTempo(p, s, 'andere') };
+  return typ => {
+    const ausgang = gebaeudeWerte(typ).betrieb?.ausgang, ware = ausgang && (Object.keys(ausgang)[0] as Ware | undefined);
+    return grund * je[betriebsart(typ)] * (ware ? staerke(s, staerkeFuer(ware)) : 1) * (STROM.verbrauch[typ] ? deckung : 1);
+  };
+}
+
+/** Tatsächliches Tempo eines Betriebs samt Standort */
+export const betriebstempo = (p: Partie, g: Gebaeude): number => tempoVon(p, g.staat)(g.typ) * g.ertrag;
 
 /** Sekunden, die der Träger eines Betriebs für Hin- und Rückweg braucht */
 export const rundweg = (g: Pick<Gebaeude, 'pfad'>): number => (2 * Math.max(0, g.pfad.length - 1)) / TRAEGER.tempo;

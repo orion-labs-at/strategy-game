@@ -7,7 +7,7 @@ type P = [number, number, number];
 export interface Bauwerk {
   modell: Modell;
   /** Teile, die sich im Betrieb bewegen */
-  teile: { modell: Modell; art: 'pumpe' | 'rad' | 'fahne' | 'saege'; ort: P }[];
+  teile: { modell: Modell; art: 'pumpe' | 'rad' | 'wasserrad' | 'fahne' | 'saege'; ort: P }[];
   /** Schlote, aus denen es bei Betrieb raucht */
   rauch: P[];
 }
@@ -173,6 +173,46 @@ export function bauwerk(typ: GebaeudeTyp, staatsfarbe: string): Bauwerk {
       m.quader(0.3, 0.02, -0.34, 0.14, 0.1, 0.14, '#8f4430').rohr(0.3, 0.12, -0.34, 0.055, 0.04, 0.84, ZIEGEL, 12).rohr(0.3, 0.84, -0.34, 0.046, 0.045, 0.05, '#efe6d0', 12);
       rauch.push([0.3, 0.98, -0.34]);
       for (const [x, y, z] of [[0.26, 0, 0.34], [0.38, 0, 0.32], [0.31, 0.09, 0.33], [0.36, 0, 0.42]]) m.quader(x, 0.02 + y, z, 0.1, 0.09, 0.09, '#c98a55', '#dda873');
+      break;
+    }
+    case 'kraftwerk': {
+      hof(0.98, 0.98, '#8f897c');
+      // Maschinenhaus mit hohen Fenstern, dahinter das Kesselhaus
+      m.quader(-0.12, 0.02, 0.08, 0.62, 0.3, 0.34, '#a9573c').quader(-0.12, 0.32, 0.08, 0.66, 0.035, 0.38, '#d8cdb2').quader(-0.12, 0.355, 0.08, 0.4, 0.05, 0.16, '#b7d2d4');
+      m.quader(-0.12, 0.02, -0.24, 0.62, 0.46, 0.32, '#8c4631').quader(-0.12, 0.48, -0.24, 0.66, 0.03, 0.36, '#4e5960');
+      m.fenster(0, 0.252, -0.37, -0.22, 2, 0.08, 0.075, 0.19, LICHT).fenster(0, 0.252, -0.02, 0.13, 2, 0.08, 0.075, 0.19, LICHT).fenster(3, 0.432, -0.34, 0.18, 5, 0.1, 0.06, 0.17, LICHT).fenster(2, 0.402, -0.12, 0.36, 5, 0.26, 0.06, 0.13, GLAS);
+      m.quader(-0.12, 0.02, 0.254, 0.09, 0.19, 0.012, '#3c5a55');
+      for (const [x, h] of [[-0.3, 1.16], [-0.06, 1.16]]) { m.rohr(x, 0.51, -0.26, 0.068, 0.044, h - 0.51, ZIEGEL, 12).rohr(x, h - 0.2, -0.26, 0.053, 0.05, 0.05, '#efe6d0', 12).rohr(x, h - 0.08, -0.26, 0.048, 0.046, 0.05, '#efe6d0', 12); rauch.push([x, h + 0.02, -0.26]); }
+      // Öltank und Umspannfeld
+      m.rohr(0.34, 0.02, -0.3, 0.13, 0.13, 0.26, '#c9c5b7', 14, '#a7a394').balken([0.34, 0.07, -0.18], [0.18, 0.07, -0.14], 0.026, STAHL);
+      m.quader(0.34, 0.02, 0.22, 0.24, 0.02, 0.36, BETON);
+      for (const z of [0.12, 0.3]) { m.quader(0.34, 0.04, z, 0.13, 0.12, 0.1, '#5d7468'); for (const x of [0.3, 0.34, 0.38]) m.rohr(x, 0.16, z, 0.012, 0.008, 0.06, '#e9dcc0', 6); }
+      for (const x of [0.25, 0.43]) m.quader(x, 0.02, 0.21, 0.018, 0.44, 0.018, STAHL);
+      m.quader(0.34, 0.44, 0.21, 0.22, 0.018, 0.018, STAHL);
+      for (const x of [0.3, 0.34, 0.38]) m.balken([x, 0.44, 0.21], [x, 0.22, 0.3], 0.005, '#26282a');
+      break;
+    }
+    case 'flusskraftwerk': {
+      hof(0.96, 0.96, '#9aa06a');
+      // Mühlgraben neben dem Haus
+      m.quader(0.31, 0.02, 0, 0.3, 0.05, 0.94, BETON).quader(0.31, 0.06, 0, 0.22, 0.014, 0.95, '#6fa6b4');
+      m.quader(0.31, 0.02, -0.38, 0.34, 0.24, 0.05, BETON);
+      for (const x of [0.24, 0.31, 0.38]) m.quader(x, 0.1, -0.35, 0.05, 0.13, 0.012, HOLZ_DUNKEL);
+      m.quader(-0.15, 0.02, -0.02, 0.5, 0.34, 0.6, '#b8b1a0').quader(-0.15, 0.02, -0.02, 0.53, 0.07, 0.63, '#8f897b');
+      m.satteldach(-0.15, 0.36, -0.02, 0.5, 0.2, 0.6, SCHIEFER, '#b8b1a0', 0.04);
+      m.fenster(0, 0.282, -0.32, -0.32, 1, 0.13, 0.08, 0.14, LICHT).fenster(0, 0.282, 0.02, 0.02, 1, 0.13, 0.08, 0.14, LICHT).fenster(3, 0.402, -0.2, 0.16, 3, 0.13, 0.08, 0.14, LICHT).quader(-0.15, 0.02, 0.284, 0.11, 0.21, 0.012, '#3c5a55');
+      const rad = new Modell(), n = 12, r = 0.2;
+      for (let i = 0; i < n; i++) {
+        const p = i / n * Math.PI * 2, q = (i + 1) / n * Math.PI * 2;
+        for (const x of [-0.07, 0.07]) { rad.balken([x, Math.sin(p) * r, Math.cos(p) * r], [x, Math.sin(q) * r, Math.cos(q) * r], 0.022, HOLZ_DUNKEL); if (i % 2) rad.balken([x, 0, 0], [x, Math.sin(p) * r, Math.cos(p) * r], 0.014, HOLZ); }
+        rad.balken([-0.075, Math.sin(p) * r, Math.cos(p) * r], [0.075, Math.sin(p) * r, Math.cos(p) * r], 0.03, HOLZ);
+      }
+      teile.push({ modell: rad, art: 'wasserrad', ort: [0.31, 0.25, 0.04] });
+      m.balken([0.1, 0.25, 0.04], [0.42, 0.25, 0.04], 0.028, STAHL).quader(0.435, 0.02, 0.04, 0.04, 0.25, 0.08, BETON);
+      // Strommast
+      m.balken([-0.4, 0.02, 0.38], [-0.4, 0.62, 0.38], 0.026, HOLZ_DUNKEL).balken([-0.47, 0.56, 0.38], [-0.33, 0.56, 0.38], 0.018, HOLZ_DUNKEL);
+      for (const x of [-0.46, -0.34]) { m.rohr(x, 0.57, 0.38, 0.01, 0.008, 0.035, '#e9dcc0', 6); m.balken([x, 0.6, 0.38], [-0.3, 0.44, 0.27], 0.005, '#26282a'); }
+      m.klumpen(-0.42, 0.02, -0.4, 0.07, 0.16, '#6f9440', 6);
       break;
     }
     case 'lagerhaus': {

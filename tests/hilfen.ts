@@ -1,18 +1,27 @@
 import {
-  abstand, fuehreAus, gebaeudeVon, neuePartie, pruefeBau, schritt, standortProblem, FELDER, type Aktion, type Gebaeude, type Partie,
+  abstand, fuehreAus, gebaeudeVon, handelsrat, hauptstadt, neuePartie, pruefeBau, rat, schritt, standortProblem, FELDER, type Aktion, type Gebaeude, type Partie,
 } from '../src/logik';
 import { setzeGebaeude } from '../src/logik/bauen';
+import { besterPlatz } from '../src/logik/bauplatz';
 import { verteileGebiet } from '../src/logik/gebiet';
 import { gebaeudeWerte, type GebaeudeTyp } from '../src/werte/gebaeude';
 import { WARENLISTE, type Ware } from '../src/werte/waren';
 
 export const sekunden = (p: Partie, s: number): void => { for (let i = 0; i < s * 4; i++) schritt(p); };
 
+/** Partie, in der dem Spieler nur die Hauptstadt gehört. Ohne Regionen und Ereignisse zählt nur, was auf der Karte passiert. */
+export function insel(startwert: number): Partie {
+  const p = neuePartie(startwert), haupt = hauptstadt(p.staaten[0]);
+  p.regionen.forEach((r, i) => { if (r.staat === 0 && i !== haupt) r.staat = 1; });
+  for (const s of p.staaten) s.ereignisAb = 1e9;
+  return p;
+}
+
 /** Bester Bauplatz: hoher Ertrag, kurzer Weg. */
 export function bauplatz(p: Partie, typ: GebaeudeTyp, wertung?: (feld: number) => number): number {
   let best = -1, wert = -Infinity;
   for (let f = 0; f < FELDER; f++) {
-    if (standortProblem(p, 0, typ, f)) continue;
+    if (p.besitz[f] !== 0 || standortProblem(p, 0, typ, f)) continue;
     const { pfad, ertrag } = pruefeBau(p, 0, typ, f);
     if (!pfad) continue;
     const w = wertung ? wertung(f) : ertrag * 10 - pfad.length;
@@ -69,14 +78,15 @@ export function vorpostenZumOel(p: Partie): number {
   return -1;
 }
 
-/** Stellt einen zweiten Staat auf die Karte, für Regeln zwischen Staaten. */
-export function nachbar(p: Partie): void {
+/** Stellt einen weiteren Staat auf die Heimatkarte, für Regeln zwischen Staaten. Gibt seine Nummer zurück. */
+export function nachbar(p: Partie): number {
   const nr = p.staaten.length, sitz = p.gebaeude[p.staaten[0].sitz].feld;
   let feld = 0;
   while (p.besitz[feld] !== -1 || p.gelaende[feld] !== 1 || abstand(feld, sitz) < 15 || abstand(feld, sitz) > 17) feld++;
   const s = JSON.parse(JSON.stringify(p.staaten[0]));
-  p.staaten.push({ ...s, nr, sitz: setzeGebaeude(p, nr, 'sitz', feld).nr });
+  p.staaten.push({ ...s, nr, kern: null, sitz: setzeGebaeude(p, nr, 'sitz', feld).nr });
   verteileGebiet(p);
+  return nr;
 }
 
 /** Einfacher Testspieler. Er arbeitet eine Liste ab und nutzt nur die Aktionen, die auch der Mensch hat. */
@@ -109,4 +119,18 @@ export function testspieler(startwert: number, monate: number, regiere?: (p: Par
     if (gueterAb < 0 && p.staaten[0].buch.zu.gueter > 0) gueterAb = p.takt / 48;
   }
   return { p, protokoll, gueterAb };
+}
+
+/** Spielt nur nach dem Rat des Beraters. So lässt sich messen, ob der Rat etwas taugt und ob die Bots mithalten. */
+export function beraterspieler(startwert: number, monate: number): Partie {
+  const p = neuePartie(startwert);
+  p.frei = true;
+  for (let i = 0; i < monate * 48; i++) {
+    schritt(p);
+    if (i % 12) continue;
+    const v = rat(p, 0, t => besterPlatz(p, 0, t) >= 0)[0];
+    const e = v && fuehreAus(p, 0, v.aktion.art === 'kernbau' ? { art: 'bauen', typ: v.aktion.typ, feld: besterPlatz(p, 0, v.aktion.typ) } : v.aktion);
+    if (i % 48 === 36) for (const [ware, regel] of Object.entries(handelsrat(p, 0, e?.ok ? undefined : v))) fuehreAus(p, 0, { art: 'handelsregel', ware: ware as Ware, regel });
+  }
+  return p;
 }

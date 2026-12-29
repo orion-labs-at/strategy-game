@@ -1,13 +1,13 @@
 import { HAUSHALT, NOTHILFE, VOLK } from '../werte/wirtschaft';
 import { WARENLISTE, type Ware } from '../werte/waren';
 import { klemme } from './felder';
-import { arbeitskraefte, gebaeudeVon, stellen, wohnraum } from './kennzahlen';
+import { arbeitskraefte, hauszahl, stellen, wohnraum } from './kennzahlen';
 import { melde } from './meldungen';
 import { wirkung } from './politik';
 import type { Buch, Partie, Staat } from './typen';
 
-const leer = (): Record<Ware, number> => Object.fromEntries(WARENLISTE.map(w => [w, 0])) as Record<Ware, number>;
-export const neuesBuch = (): Buch => ({ zu: leer(), ab: leer(), steuern: 0, verkauf: 0, unterhalt: 0 });
+export const leer = (): Record<Ware, number> => Object.fromEntries(WARENLISTE.map(w => [w, 0])) as Record<Ware, number>;
+export const neuesBuch = (): Buch => ({ zu: leer(), ab: leer(), steuern: 0, verkauf: 0, unterhalt: 0, regionen: 0, handel: 0, einfuhr: leer(), ausfuhr: leer() });
 
 /** Monatswechsel: essen, einkaufen, Steuern zahlen, zu- oder wegziehen. Gibt zurück, welcher Anteil der gewünschten Güter da war. */
 export function monatswechsel(p: Partie, s: Staat): number {
@@ -29,7 +29,7 @@ function ernaehre(p: Partie, s: Staat): void {
   s.vorrat.nahrung -= da;
   s.buch.ab.nahrung += da;
   s.hunger = da >= bedarf ? Math.max(0, s.hunger - 0.34) : klemme(s.hunger + 0.4 * (1 - da / bedarf) + 0.1, 0, 1);
-  if (!vorher && s.hunger) melde(p, s.nr, 'Die Nahrung geht aus. Dein Volk hungert und arbeitet langsamer.', 'warnung', p.gebaeude[s.sitz].feld);
+  if (!vorher && s.hunger) melde(p, s.nr, 'Die Nahrung geht aus. Dein Volk hungert und arbeitet langsamer.', 'warnung', p.gebaeude[s.sitz]?.feld ?? -1);
   if (vorher && !s.hunger) melde(p, s.nr, 'Alle sind wieder satt.', 'gut');
 }
 
@@ -40,7 +40,7 @@ function kassiere(p: Partie, s: Staat): number {
   const beschaeftigt = Math.min(arbeitskraefte(p, s.nr), stellen(p, s.nr));
   s.buch.verkauf = gekauft * VOLK.gueterPreis;
   s.buch.steuern = (beschaeftigt * HAUSHALT.jeArbeiter + s.einwohner * HAUSHALT.jeEinwohner) * wirkung(p, s, st => st.steuersatz);
-  s.buch.unterhalt = s.einwohner * (HAUSHALT.unterhaltEinwohner + wirkung(p, s, st => st.kosten)) + gebaeudeVon(p, s.nr).length * HAUSHALT.unterhaltGebaeude;
+  s.buch.unterhalt = s.einwohner * (HAUSHALT.unterhaltEinwohner + wirkung(p, s, st => st.kosten)) + hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude;
   s.geld = Math.max(0, s.geld + s.buch.verkauf + s.buch.steuern - s.buch.unterhalt);
   return gekauft / gewuenscht;
 }

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { besetzung, lage, neuePartie, pruefeBau, schritt, wohnraum, type Partie } from '../src/logik';
-import { bauplatz, baue, errichte, gesamt, sekunden } from './hilfen';
+import { bauplatz, baue, errichte, gesamt, insel, sekunden } from './hilfen';
 
 let p: Partie;
-beforeEach(() => { p = neuePartie(7); });
+beforeEach(() => { p = insel(7); });
 const fern = (typ: Parameters<typeof pruefeBau>[2]) => (f: number) => pruefeBau(p, 0, typ, f).pfad!.length;
 
 describe('Träger', () => {

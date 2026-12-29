@@ -17,9 +17,9 @@ describe('Karte', () => {
     }
   });
 
-  it('zeigt nur die Heimatregion mit einem Staat', () => {
+  it('zeigt nur die Heimatregion, die Bots stehen auf der Weltkarte', () => {
     const p = neuePartie(1);
-    expect(p.staaten).toHaveLength(1);
+    expect(p.staaten.filter(s => !s.kern)).toHaveLength(1);
     expect(new Set(p.besitz)).toEqual(new Set([-1, 0]));
   });
 

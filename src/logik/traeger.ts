@@ -29,7 +29,9 @@ function amLager(p: Partie, t: Traeger): void {
   const s = p.staaten[t.staat], heim = p.gebaeude[t.heim];
   for (const l of t.last) {
     s.vorrat[l.ware] += l.menge;
-    if (t.zweck === 'betrieb') s.buch.zu[l.ware] += l.menge;
+    if (t.zweck !== 'betrieb') continue;
+    s.buch.zu[l.ware] += l.menge;
+    if (l.ware === 'gueter') s.zaehler.gueter += l.menge;
   }
   t.last = [];
   if (t.zweck !== 'betrieb' || !heim) {

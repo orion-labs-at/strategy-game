@@ -96,7 +96,7 @@ export class Bauten {
         const fuss = h.gruppe.position.y;
         h.bau.schnitt.constant = fuss + 0.02 + g.bau!.fortschritt * this.hoehe(g.typ);
       }
-      if (g.arbeit !== null) h.lauf += sekunden;
+      if (g.arbeit !== null || g.typ === 'flusskraftwerk') h.lauf += sekunden;
       this.bewege(h, uhr);
     }
     for (const [nr, h] of this.haeuser) if (!da.has(nr)) this.raeumeAb(nr, h);
@@ -113,6 +113,7 @@ export class Bauten {
       if (!m) return;
       if (t.art === 'pumpe') m.rotation.x = Math.sin(h.lauf * 2.2) * 0.32;
       else if (t.art === 'rad') m.rotation.x = Math.sin(h.lauf * 0.5) * 9;
+      else if (t.art === 'wasserrad') m.rotation.x = h.lauf * 0.9;
       else if (t.art === 'saege') m.rotation.z = -h.lauf * 9;
       else { m.rotation.y = Math.sin(uhr * 1.7 + h.lauf) * 0.28 + 0.5 - h.gruppe.rotation.y; m.scale.y = 1 + Math.sin(uhr * 3.1 + h.lauf) * 0.05; }
     });

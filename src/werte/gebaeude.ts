@@ -2,7 +2,7 @@ import type { Mengen } from './waren';
 
 /** Was ein Betrieb in seiner Umgebung braucht. `voll` Felder ergeben 100 % Ertrag. */
 export interface Standort {
-  quelle: 'gras' | 'wald' | 'gebirge' | 'erz' | 'oel';
+  quelle: 'gras' | 'wald' | 'gebirge' | 'erz' | 'oel' | 'fluss';
   voll: number;
   grund: string;
 }
@@ -86,6 +86,18 @@ export const GEBAEUDE = {
     kosten: { holz: 8, stein: 10 }, geld: 50, bauzeit: 48, arbeiter: 5,
     betrieb: { dauer: 15, eingang: { stahl: 1, holz: 1 }, ausgang: { gueter: 3 } },
   },
+  kraftwerk: {
+    name: 'Kraftwerk',
+    beschreibung: 'Liefert 10 Strom und verbrennt dafür Öl. Ohne Strom laufen Gruben und Werke langsamer.',
+    kosten: { holz: 4, stein: 14, stahl: 4 }, geld: 50, bauzeit: 84, arbeiter: 3,
+    betrieb: { dauer: 15, eingang: { oel: 1 }, ausgang: {} },
+  },
+  flusskraftwerk: {
+    name: 'Flusskraftwerk',
+    beschreibung: 'Liefert 6 Strom ganz ohne Brennstoff. Muss am Fluss stehen und dauert lange.',
+    kosten: { holz: 6, stein: 22, stahl: 5 }, geld: 70, bauzeit: 144, arbeiter: 1,
+    standort: { quelle: 'fluss', voll: 2, grund: 'Zu weit weg vom Fluss.' },
+  },
   lagerhaus: {
     name: 'Lagerhaus',
     beschreibung: 'Verkürzt die Wege. Betriebe in der Nähe liefern hierher statt zum Regierungssitz.',
@@ -106,6 +118,7 @@ export const gebaeudeWerte = (typ: GebaeudeTyp): GebaeudeWerte => GEBAEUDE[typ];
 export const BAUMENUE: { titel: string; typen: GebaeudeTyp[] }[] = [
   { titel: 'Versorgung', typen: ['wohnhaus', 'bauernhof', 'holzfaeller', 'steinbruch'] },
   { titel: 'Industrie', typen: ['erzmine', 'oelfoerderung', 'stahlwerk', 'fabrik'] },
+  { titel: 'Strom', typen: ['kraftwerk', 'flusskraftwerk'] },
   { titel: 'Ausbau', typen: ['lagerhaus', 'vorposten'] },
 ];
 
