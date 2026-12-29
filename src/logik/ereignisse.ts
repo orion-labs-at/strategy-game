@@ -220,6 +220,9 @@ function sageAn(p: Partie, s: Staat, art: Ereignisart, vorlauf: number, bezirk: 
   melde(p, s.nr, vorfalltext(p, s, v, ereigniswerte(art).anzeichen), 'info');
 }
 
+/** Kam dieses einmalige Ereignis schon, und ist es erledigt? Bei der Ankündigung fällt seine Reife ins Bodenlose, danach wartet nichts mehr. */
+export const vorbei = (s: Staat, art: Ereignisart): boolean => (s.reife[art] ?? 0) < -R.reif * 1e3 && s.naht?.art !== art && s.ereignis?.art !== art;
+
 /** Wie gut eine Wahl für einen Bot aussieht. Leere Kassen und schlechte Stimmung verschieben das Gewicht. */
 export function wahlwert(s: Staat, wahl: Wahl, reserve: number): number {
   const f = wahl.folgen, knapp = s.geld < reserve * A.kasseLeerUnter ? A.geldKnapp : A.geldSonst, unmut = s.politik.zustimmung < A.unmutUnter ? A.laune : A.launeSonst, l = f.laufend;
