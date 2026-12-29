@@ -15,7 +15,7 @@ Stand: 29.12.2026
 | `ERWEITERUNGEN.md` | Zusatzideen, die noch nicht entschieden sind |
 | `IDEEN-2026-12-29.md` | Entscheidungen von Finn, auf denen alle Dateien beruhen |
 
-Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Der Bauvorschlag „2D“ in den Kapiteln 6 und 39 ist deshalb überholt, es gilt der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
+Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Überall, wo dort noch „2D“ steht (Kapitel 6, 29, 39 und die Folgen am Ende), gilt deshalb der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
 
 ## 0. Leitlinie: Spielspaß und Sinn zuerst
 
@@ -35,7 +35,7 @@ Dieser Satz von Finn steht über allen anderen Regeln. Das folgt daraus:
 | Erst die Grundlage | Ein System kommt erst, wenn das steht, worauf es aufbaut |
 | Im Zweifel streichen | Was Tiefe bringt, aber keinen Spaß macht, wird vereinfacht oder weggelassen |
 
-**Prüfung am Ende jeder Etappe (Startwerte):** eine Testpartie von 60 Minuten bei Normaltempo. Zwischen zwei echten Entscheidungen liegen nie mehr als 3 Minuten, und keinen Handgriff muss man mehr als dreimal hintereinander machen, ohne ihn abgeben zu können. Sonst ist die Etappe nicht fertig. V1 wird mit drei vollen Durchgängen vom Start bis zur Wahl geprüft. Dort gilt die erste Hälfte, denn abgeben kannst du Arbeit erst ab Etappe 4.
+**Prüfung am Ende jeder Etappe (Startwerte):** eine Testpartie von 60 Minuten bei Normaltempo. Zwischen zwei echten Entscheidungen liegen nie mehr als 3 Minuten, und keinen Handgriff muss man mehr als dreimal hintereinander machen, ohne ihn abgeben zu können. Sonst ist die Etappe nicht fertig. V1 wird mit drei vollen Durchgängen vom Start bis zur Wahl geprüft. Dort gilt die erste Hälfte, denn abgeben kannst du Arbeit erst danach (Paket N2, dann Etappe 4).
 
 ## 1. Das Spiel in vier Sätzen
 
@@ -358,7 +358,7 @@ Einzelheiten in `MILITAER.md`.
 - **Truppen:** Infanterie, Kampfpanzer, Artillerie und Erdkampfflugzeug zum Anfang (4), dann die volle Auswahl für Land, Luft und See bis zum Flugzeugträger (5), danach neue Technik (9)
 - **Nachschub und Gelände (4):** Armeen brauchen Nahrung, Öl und Waffen über Straßen und Lager. Wer den Nachschub kappt, gewinnt auch gegen Stärkere. Ab Etappe 5 bremsen auch Winter und Schlamm
 - **Gebiet halten (4):** Jede Region hat einen Kontrollwert. Ohne Truppen, Stützpunkte oder Verwaltung sinkt er neben einem Gegner jeden Monat. Depots, Lager und Garnisonen bilden ein Netz, in dem ein verlorenes Depot alle schwächt, die daran hängen
-- **Städte in Vierteln (4):** erst einkesseln, dann aushungern, stürmen oder über freien Abzug verhandeln. Große Städte nimmt man Viertel für Viertel in einer eigenen Schlacht im 3D-Stil der Karte. Du stellst Gruppen auf, malst Angriffspfeile und gibst auch in der Pause Befehle. Brücke, Kraftwerk und Funkturm bringen eigene Vorteile. Kleine Orte entscheidet ein schneller Kampf in der normalen Ansicht
+- **Städte in Vierteln (4):** erst einkesseln, dann aushungern, stürmen oder über freien Abzug verhandeln. Große Städte nimmt man Viertel für Viertel in einer eigenen Schlacht im 3D-Stil der Karte. Du stellst Gruppen auf, malst Angriffspfeile und gibst auch in der Pause Befehle. Brücke, Kraftwerk und Funkturm bringen eigene Vorteile. Kleine Orte entscheidet ein schneller Kampf direkt auf der Karte
 - **Lange Schlachten (4):** Um Hauptstädte und wenige wichtige Städte wird in mehreren Gefechten über Monate gekämpft. Dazwischen laufen auf der großen Karte Nachschub und Ablösung weiter. Schäden bleiben sichtbar, bis jemand wieder aufbaut
 - **Schwächen statt stürmen:** Kessel zeigen, wie viele Tage die Vorräte noch reichen, Lieferwege, welche Fabriken und Fronten an ihnen hängen (4). Ein ganzes Land lässt sich ab 5b abriegeln. Engpässe trifft man aus der Luft, mit einem Kommandotrupp oder verdeckt (8)
 - **Moral (4):** sinkt durch Verluste, Einkesselung, Hunger und fehlenden Nachschub. Bei niedriger Moral folgen Rückzug, Flucht oder Kapitulation
@@ -442,7 +442,7 @@ Realistisch sind Ursache und Wirkung, nicht jede Einzelheit:
 
 ### 5.16 Ereignisse
 
-Ein Ereignis entsteht aus dem Zustand der Welt. Der Zufall verschiebt höchstens den Zeitpunkt. Über Wahlen, Streiks und Krisen am Weltmarkt entscheidet er nie, sie haben immer eine Ursache, die du vorher sehen kannst. Jede Wahl zeigt ihre Folgen vorher.
+Ein Ereignis entsteht aus dem Zustand der Welt. Der Zufall wählt höchstens unter mehreren gleich passenden und verschiebt den Monat. Über Wahlen, Streiks und Krisen am Weltmarkt entscheidet er nie, sie haben immer eine Ursache, die du vorher sehen kannst. Jede Wahl zeigt ihre Folgen vorher.
 
 | Art | Beispiele | Regel | Etappe |
 |---|---|---|---|
@@ -463,7 +463,7 @@ Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etap
 | Nachrichten | Titelseiten und Wochenschau | Fernsehnachrichten | Netz |
 | Musik | Swing und Jazz, dann Rock | Rock, dann Synthesizer | elektronisch (Startwert) |
 
-- **Ein Stil für alles:** Karte, Städte und Schlachten sehen aus wie aus einem Guss, mit weichem Licht und fließenden Kamerafahrten. Die Oberfläche bleibt modern und aufgeräumt, die Epoche klingt nur an
+- **Modern und ruhig:** fließende Kamerafahrten und eine aufgeräumte Oberfläche. Die Epoche klingt nur an
 - **Musik folgt der Lage:** ruhig im Frieden, angespannt in Krisen, dramatisch im Krieg
 - **Geräusche mit Bedeutung:** Das Telefon klingelt, wenn ein Staatschef anruft, der Fernschreiber rattert bei Depeschen, Sirenen melden Angriffe. Wichtiges hörst du, bevor du es siehst. Jedes Geräusch hat auch ein sichtbares Zeichen, damit niemand den Ton braucht
 - **Leben auf der Karte:** siehe Abschnitt 5.24
@@ -671,13 +671,13 @@ Der Krieg steht vor der vollen Diplomatie, weil er mit acht Staaten leichter zu 
 ## 7. Technik
 
 - TypeScript, Vite und Vitest. Oberfläche in HTML und CSS
-- **Eine einheitliche 3D-Ansicht schräg von oben:** Karte, Städte und Schlachten entstehen mit three.js, lassen sich drehen und zoomen und teilen sich Modelle, Farben und Licht. Die Modelle werden im Code gebaut. Nur Übersichten wie Weltkarte und Lagekarte sind flach
+- **Eine einheitliche 3D-Ansicht schräg von oben:** Karte, Städte und Schlachten entstehen mit three.js, lassen sich drehen und zoomen und teilen sich Modelle, Farben und Licht. Die Modelle werden im Code gebaut. Flach bleibt nur die kleine Lagekarte. Die Weltkarte ist es heute auch noch und bekommt den 3D-Stil mit Etappe 4, wenn dort Armeen ziehen und kämpfen (Paket 4.3)
 - **Schlachten ohne Bild testbar:** Die Regeln laufen ohne Browser. Das Bild zeigt nur, was sie ausgerechnet haben. Dieselben Befehle führen mit und ohne Bild zum selben Ausgang
-- **Flüssig geht vor Effekten:** Vier Grafikstufen (Automatisch, Einfach, Mittel, Schön) ändern Schatten, Schärfe und Menge der Einzelheiten, nie die Regeln. Was ruckelt, wird vereinfacht
+- **Flüssig geht vor Effekten:** Drei Grafikstufen (Einfach, Mittel, Schön) ändern Schatten, Schärfe und Menge der Einzelheiten, nie die Regeln. „Automatisch“ sucht die passende aus. Was ruckelt, wird vereinfacht
 - **Große Städte (11):** Hauptstädte und wichtige Städte bekommen beim Heranzoomen große, belebte Bilder mit Verkehr, Rauch und Menschen
 - **Weltkarte:** erzeugt aus gemeinfreien Daten von Natural Earth, mit Grenzen von 1950. Das Ergebnis liegt als Datei im Projekt, das Spiel lädt nichts aus dem Netz nach
 - Spiellogik strikt getrennt von der Darstellung, ohne Browserzugriff. Sie liefert zu jedem wichtigen Wert auch die Ursachen
-- Zufall über einen Startwert, damit sich Partien wiederholen lassen. Er verteilt die Ausgangslage und das Wetter, entscheidet aber nie über Wahl, Streik oder Weltmarktkrise
+- Zufall über einen Startwert, damit sich Partien wiederholen lassen. Er legt Ausgangslage, Wetter und den Gang der Weltwirtschaft fest. Wahl, Streik und Weltmarktkrise werden nie gewürfelt
 - **Viele Staaten:** Das Denken der Bots verteilt sich über die Schritte eines Monats, damit rund 80 Staaten das Bild nicht ruckeln lassen (Richtwerte in `REGELN.md` und `WELT.md`)
 - **Endlose Partien:** Alte Meldungen, Verträge und Statistiken werden zusammengefasst, damit Spielstände nicht unbegrenzt wachsen
 - Spielstand als JSON, gespeichert im Browser
@@ -778,11 +778,11 @@ Neben den Bausteinen aus Abschnitt 5 sind viele kleinere Systeme gewünscht. Jed
 | 5b | Entwicklungshilfe | Geld und Fachleute für ärmere Staaten bringen Einfluss. Andere Geber bieten mit | Weltbank, Verhandlungstisch |
 | 5b | Flughäfen und Pipelines | neue Handelswege, neue Ziele für Angriffe | Handelswege |
 | 6a | Wehrpflicht oder Berufsarmee | viele Soldaten mit wenig Erfahrung oder wenige teure Profis | Gesetz Wehrdienst (4), acht Gruppen |
-| 6a | Veteranen | wollen Arbeit, Rente und Anerkennung. Vergessene folgen einem unzufriedenen General | Krieg |
+| 6a | Veteranen | wollen Arbeit, Wohnung, Rente und Anerkennung. Vergessene folgen einem unzufriedenen General | Krieg |
 | 6a | Unglücke in Gruben und Werken | treffen nur Betriebe, die zu lange voll ausgelastet waren. Die Gewerkschaft warnt vorher (`WELT.md`, Abschnitt 15) | acht Gruppen, Presse |
 | 6a | Unterwegs im Land | Besuche in Fabriken, Schulen und Katastrophengebieten bringen Volksnähe, kosten Zeit und können schiefgehen. Große Bauten weihst du selbst ein | Büro, Stimmung je Region |
 | 6a | Staatsbesuche | roter Teppich, Parade und Bankett oder ein kühler Empfang: Jeder Gast versteht das Zeichen, das Volk auch | Büro, Verhandlungstisch |
-| 6a | Kriegsberichterstatter | Ihre Fotos können die Meinung zu Hause kippen. Du begleitest sie, lässt sie frei arbeiten oder sperrst sie aus | Krieg, Presse |
+| 6a | Kriegsberichterstatter | Ihre Fotos können die Meinung zu Hause kippen. Du lässt sie frei arbeiten, gibst ihnen Aufpasser mit oder sperrst sie aus | Krieg, Presse |
 | 6a | Reden vom Balkon | Die Menge jubelt oder pfeift, je nachdem, ob Ton und Lage zusammenpassen | Wahlkampf |
 | 6a | Gefälschte Statistiken | Minister schönen Zahlen, du merkst es erst, wenn es kracht | Minister |
 | 6b | Gesellschaftlicher Wandel | Frauenrechte, Jugendkultur und Bürgerrechte wachsen mit den Jahrzehnten | Gesetze, acht Gruppen |
@@ -917,7 +917,7 @@ Kleine Pakete, bevor Etappe 4 beginnt. N1 ist als erstes vorgeschlagen, N2 warte
 
 | Nr. | Paket | Fertig, wenn ... | Stand |
 |---|---|---|---|
-| N1 | Blick aus dem Bürofenster | man vom Schreibtisch aus Bonn im 3D-Stil der Karte sieht, Tageszeit, Wiederaufbau und Stimmung dort stimmen und eine gewonnene Wahl mit Feuerwerk gefeiert wird | vorgeschlagen |
+| N1 | Blick aus dem Bürofenster | man durch das Fenster Bonn im 3D-Stil der Karte sieht, Tageszeit, Wiederaufbau und Stimmung dort stimmen und eine gewonnene Wahl mit Feuerwerk gefeiert wird | vorgeschlagen |
 | N2 | „Soll ich das künftig selbst so regeln?“ | die Beraterin nach drei gleichen Entscheidungen hintereinander fragt, ein Klick daraus eine Regel macht, jede Regel sichtbar ist und sich jederzeit zurücknehmen lässt (`STAAT.md`, Abschnitt 6) | offen |
 | N3 | Kleine Zeichen auf der Karte | Kräne, Boote, Tiere, Wahlplakate und zuwachsende Betriebe zu sehen sind, jedes davon einem echten Wert folgt und die Karte auf der Stufe „Einfach“ flüssig bleibt | vorgeschlagen |
 
@@ -929,10 +929,10 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 ko
 |---|---|---|
 | 4.1 | Gesetz Wehrdienst | das Parlament oder ein Dekret über den Wehrdienst entscheidet, die drei Gruppen verschieden darauf reagieren und er bestimmt, wie viele Einwohner Soldaten werden können |
 | 4.2 | Waffen, Kaserne und vier Einheiten | Waffen hergestellt werden und ein Verband genau nach der Zeit aus `REGELN.md` bereitsteht |
-| 4.3 | Armeen auf der Weltkarte | eine Armee auf Befehl angreift, hält oder sich zurückzieht und vorher sichtbar ist, wie Gelände, Nachschub und Moral die Kampfkraft ändern |
+| 4.3 | Armeen auf der Weltkarte | die Weltkarte den 3D-Stil der Heimatkarte hat, eine Armee dort auf Befehl angreift, hält oder sich zurückzieht und vorher sichtbar ist, wie Gelände, Nachschub und Moral die Kampfkraft ändern |
 | 4.4 | Nachschub und Moral | eine eingekesselte Armee im Test nachweisbar schwächer wird und schließlich weicht, flieht oder sich ergibt |
 | 4.5 | Kontrolle und Stützpunkte | eine Region ohne Präsenz neben einem Gegner jeden Monat Kontrolle verliert und ein zerstörtes Depot alle Stützpunkte schwächt, die daran hängen |
-| 4.6 | Stadtschlacht in Vierteln | man zuerst eine kleine Teststadt mit drei Einheitentypen und wenigen zerstörbaren Gebäuden, dann eine Hauptstadt im 3D-Stil der Karte Viertel für Viertel nimmt, jede Schlacht im Test ohne Browser denselben Ausgang hat und Brücke, Kraftwerk und Funkturm je einen eigenen Vorteil bringen. Das Wahrzeichen der Stadt fällt dem Sieger zu oder geht verloren, beides ändert die Stimmung im Land |
+| 4.6 | Stadtschlacht in Vierteln | man zuerst eine kleine Teststadt mit drei Einheitentypen und wenigen zerstörbaren Gebäuden, dann eine Hauptstadt im 3D-Stil der Karte Viertel für Viertel nimmt, dieselben Befehle auch ohne Browser zum selben Ausgang führen und Brücke, Kraftwerk und Funkturm je einen eigenen Vorteil bringen. Das Wahrzeichen der Stadt fällt dem Sieger zu oder geht verloren, beides ändert die Stimmung im Land |
 | 4.7 | Einkesseln, belagern, stürmen, verhandeln | alle Wege im selben Testfall zum Ziel führen, Belagern mehr Monate und Stürmen mehr Leben kostet und freier Abzug die Stadt schont |
 | 4.8 | Kriegsgefangene | Kapitulation Gefangene bringt und ihre Behandlung Ansehen und Kapitulationsbereitschaft der Gegner messbar ändert |
 | 4.9 | Generäle und Fronten delegieren | jede Front auf Selbst, Vorschlag oder Automatisch steht, der Wechsel sofort gilt, ein General ohne verletzte Richtlinie nie fragt und ein Orden seine Loyalität hebt |
@@ -941,7 +941,7 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 ko
 | 4.12 | Fall der Hauptstadt und Besatzung | der Verlierer nach dem Verlust der Hauptstadt um Frieden bittet und mindestens eine Region behält, und besetztes Gebiet je nach Verwaltung und Behandlung verschieden viel Widerstand leistet |
 | 4.13 | Erster Ton | man einen Angriff und eine Depesche hört, bevor man sie sieht, Musik und Stadtgeräusche der Lage folgen und alles abschaltbar ist |
 | 4.14 | Bedienung für Befehle | ein Rechtsklick die passenden Befehle zeigt, ein Rahmen mehrere Armeen auswählt, sich in der Pause eine Reihe von Befehlen planen und ein noch nicht begonnener Bauauftrag kostenlos zurücknehmen lässt, Kontrolle und Nachschub als Kartenebene und Kontrolle und Sicherheit im Ampel-Balken stehen und die Schriftgröße wählbar ist |
-| 4.15 | Ziele und Pläne der Bots | jeder Bot ein Ziel über Jahre und einen Plan aus mehreren Schritten hat, nach einem gescheiterten Schritt einen anderen Weg sucht und eine Entwickleransicht zeigt, welche Möglichkeiten er abgewogen hat |
+| 4.15 | Ziele, Pläne und Gedächtnis der Bots | jeder Bot ein Ziel über Jahre und einen Plan aus mehreren Schritten hat, Charakter und die Erinnerung an Hilfe und Verrat seine Wahl messbar verschieben, er nach einem gescheiterten Schritt einen anderen Weg sucht und eine Entwickleransicht zeigt, welche Möglichkeiten er abgewogen hat |
 | 4.16 | Lange Schlachten um Hauptstädte | eine Hauptstadt in mehreren Gefechten über Monate umkämpft ist, jedes nur einen Abschnitt entscheidet, dazwischen Nachschub und Ablösung auf der großen Karte weiterlaufen und Schäden bis zum Wiederaufbau sichtbar bleiben |
 | 4.17 | Lieferwege und Kessel | ein Klick auf einen Lieferweg zeigt, welche Fabriken und Fronten daran hängen, ein geschlossener Kessel die Reichweite der Vorräte in Tagen nennt und Rationieren und Ausbrechen sie messbar ändern |
 | 4.18 | Verbände mit Namen | man Verbände benennt und ihnen ein Wappen gibt, ihre Taten in der Chronik stehen, eine befristete Waffenruhe Verwundete rettet und nach jeder Schlacht eine Auswertung mit Zeitraffer sagt, was den Ausschlag gab |
@@ -954,14 +954,14 @@ Spielbare Zwischenstände: nach 5a.5 (alle Länder), nach 5a.9 (Diplomatie und H
 |---|---|---|
 | 5a.1 | Alle Länder öffnen | rund 80 Staaten von 1950 mit Grenzen, Regionen und erfundener Regierung auf der Weltkarte stehen und jeder wählbar ist |
 | 5a.2 | Gestaffelt rechnen | rund 80 Staaten 240 Monate ohne Eingriff nach dem Takt aus Abschnitt 6 handeln, keiner stecken bleibt und die Richtwerte für die Rechenzeit eingehalten sind |
-| 5a.3 | Führungspersonen | ein Regierungswechsel das Verhalten eines Staates messbar ändert, jede große Entscheidung mit Grund, Ziel und Charakter erklärt wird und ein Staatschef sich Jahre später an deine Taten erinnert |
+| 5a.3 | Führungspersonen | ein Regierungswechsel das Verhalten eines Staates messbar ändert, jede große Entscheidung mit Grund, Ziel und Charakter erklärt wird, das Porträt eines Staatschefs altert und seine Laune zeigt und er sich Jahre später an deine Taten erinnert |
 | 5a.4 | Szenario-Baukasten | jedes Land beim Start seine Lage, drei eigene Ziele und höchstens zwei begründete Startprobleme zeigt (Startwerte) und sich mit Wüste, Gebirge oder Küste spürbar anders spielt |
 | 5a.5 | Spannungen von 1950 | Korea, Suez und die Kolonien als Ansprüche und Beziehungen angelegt sind und sich in zehn Testläufen unterschiedlich entwickeln |
 | 5a.6 | Verhandlungstisch | ein Bot auf ein schlechtes Angebot mit einem brauchbaren Gegenangebot antwortet und seinen Grund nennt |
 | 5a.7 | Bündnisse, Sanktionen und Weltrat | der Weltrat nach einem Angriff abstimmt, beschlossene Sanktionen den Handel des Angreifers messbar senken und man vor jedem Krieg sieht, welche Verbündeten beider Seiten wahrscheinlich eingreifen |
 | 5a.8 | Handelswege und Meerengen | eine gesperrte Meerenge den Handel sichtbar umleitet und die Preise hebt und keine Ware spurlos verschwindet |
 | 5a.9 | Handelsverträge und Embargos | Quoten, Freihandel und Embargos wirken und ein Embargo beiden Seiten messbar schadet |
-| 5a.10 | Eine Welt, die lebt | man ohne Ladebildschirm von der Weltkarte bis zur Stadt zoomt, Handel, Strom und Bündnisse als Kartenebene zeigt, Schiffe und Züge den echten Handelsmengen folgen, fremde Städte sichtbar wachsen oder verfallen und der Auslandsfunk Weltnachrichten bringt |
+| 5a.10 | Eine Welt, die lebt | man ohne Ladebildschirm von der Weltkarte bis zur Stadt zoomt, Handel, Strom und Bündnisse als Kartenebene zeigt, Schiffe und Züge den echten Handelsmengen folgen, fremde Städte sichtbar wachsen oder verfallen, der Auslandsfunk Weltnachrichten bringt und die Kamera auf Wunsch zu großen Ereignissen springt |
 | 5a.11 | Meilensteine, Ziele und Rangliste der Welt | jeder Meilenstein der Etappe erreichbar ist und gemeldet wird, das Spiel passende Ziele vorschlägt, eigene Vorhaben möglich sind und die Partie danach weiterläuft |
 | 5a.12 | Bots, die sich anpassen | ein Bot auf dein wiederholtes Vorgehen mit dem passenden Gegenmittel antwortet, ein Hauptrivale aus dem stärksten Zielkonflikt entsteht, eine Drohung auch ein Bluff sein kann, den ein genauer Blick entlarvt, und Hunderte Testpartien weder grundlose Pleiten noch immer denselben Sieger zeigen |
 | 5a.13 | Seltene Figuren | die Figuren aus `WELT.md`, Abschnitt 9, nur in ihrer Epoche und höchstens zu zweit auftreten, jede dich vor ihre eigene Entscheidung mit Folgen auf beiden Seiten stellt und niemand in ihnen eine echte Person eindeutig erkennt. Figuren, die Technik oder Konzerne brauchen, folgen in 7 und 9 |
@@ -973,7 +973,7 @@ Spielbare Zwischenstände: nach 5b.4 (Flotten und Luftwaffe), nach 5b.7 (Kolonie
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
 | 5b.1 | Flotten und Flugzeugträger | eine Trägergruppe eine Meerenge sperren und ein Gegner sie mit passenden Einheiten wieder öffnen kann |
-| 5b.2 | Luftwaffe und übrige Landeinheiten | jede Einheit aus `MILITAER.md`, die keine neue Technik braucht, einen klaren Nutzen und einen klaren Gegner hat und Bots sie sinnvoll mischen |
+| 5b.2 | Luftwaffe und übrige Landeinheiten | jede Einheit aus `MILITAER.md`, die keine neue Technik braucht, einen klaren Nutzen und einen klaren Gegner hat, sich Küstenlandung und Fallschirmjäger auf denselben Monat abstimmen lassen und Bots alles sinnvoll mischen |
 | 5b.3 | Konvois und Seegrenzen | Geleitschutz Verluste senkt, eine Pipeline eine Engstelle umgehen kann und ein Fischereistreit ohne Krieg gelöst oder verloren werden kann |
 | 5b.4 | Jahreszeiten und Wetter | Schnee, Ernte und Regen auf der Karte zu sehen sind und Winter und Schlamm einen Angriff schon in der Vorschau schwächen |
 | 5b.5 | Manöver, Paraden und Stützpunkte im Ausland | ein Manöver die Spannung hebt, eine Parade zu Hause Stolz bringt und ein gepachteter Stützpunkt die Reichweite einer Flotte vergrößert |

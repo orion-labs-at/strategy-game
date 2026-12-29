@@ -237,7 +237,7 @@ Solange eine Stadt mit Vierteln hält, kommt der Angreifer in ihrer Region nicht
 
 | Ort | Viertel | Kampf |
 |---|---|---|
-| Dorf, Kleinstadt | keine | schneller Kampf in der normalen Ansicht, rund 1 Monat |
+| Dorf, Kleinstadt | keine | schneller Kampf direkt auf der Karte, rund 1 Monat |
 | Wichtige Stadt | 4 | Stadtschlacht |
 | Großstadt, Hauptstadt | 6 | Stadtschlacht |
 | Hauptstadt einer Großmacht | 8 | Stadtschlacht |
@@ -624,7 +624,7 @@ Die Karte zeigt Kontrolle und Reichweite der Stützpunkte als Zonen mit Muster u
 
 Du kannst einen Gegner besiegen, ohne ihn frontal anzugreifen. Dafür musst du wissen, wovon er lebt.
 
-**Lieferwege (4):** Sie stehen als Linien auf der Karte. Ein Klick zeigt, welche Fabriken und Fronten daran hängen. Brücken und Tunnel lassen sich zerstören, Züge und Konvois abfangen, ab Etappe 5 auch Pipelines kappen und Meerengen sperren. Was du erbeutest, kannst du selbst verbrauchen, statt es zu vernichten.
+**Lieferwege (4):** Sie stehen als Linien auf der Karte. Ein Klick zeigt, welche Fabriken und Fronten daran hängen. Brücken und Tunnel lassen sich zerstören, Züge und Kolonnen abfangen, ab Etappe 5 auch Konvois angreifen, Pipelines kappen und Meerengen sperren. Was du erbeutest, kannst du selbst verbrauchen, statt es zu vernichten.
 
 **Kessel (4):** Zwei Gruppen ziehen einen Bogen um den Gegner. Ist er geschlossen, steht dort, wie viele Tage die Vorräte noch reichen, beim Gegner als Schätzung.
 
@@ -710,7 +710,7 @@ Die Wehrform regelt das Gesetz Wehrdienst. Es kommt mit dem Militär in Etappe 4
 
 - **Manöver:** 1 Monat, 10 Geld und 1 Öl je Verband. Bringt 3 % Erfahrung und erhöht an einer Grenze die Spannung um 5. Andere erkennen erst nach einem Monat, ob es ein Manöver oder eine Mobilmachung ist
 - **Militärparade:** 30 Geld. Stimmung bei Soldaten und Gläubigen + 3, vor Etappe 6 Zustimmung + 1, Nachbarn sehen deine Stärke. Jede weitere im selben Jahr wirkt halb
-- **Veteranen:** Nach einem Krieg kehren Soldaten zurück und wollen Arbeit, Rente und Anerkennung. Was sie politisch bedeuten, steht in `POLITIK.md`, Abschnitt 3
+- **Veteranen:** Nach einem Krieg kehren Soldaten zurück und wollen Arbeit, Wohnung, Rente und Anerkennung. Was sie politisch bedeuten, steht in `POLITIK.md`, Abschnitt 3
 
 **Stützpunkte im Ausland** verlängern die Reichweite von Flotten und Flugzeugen und versorgen Truppen wie ein Depot:
 
@@ -744,7 +744,7 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 - **Etappe 8:** Überfälle und Sabotage im eigenen Land, Spezialkommandos, Täuschung, Befreiung von Geiseln
 - **Etappe 9:** Forschung und Technik der 1950er bis 1980er mit allen Einheiten, die sie brauchen, Raketen und Satelliten, Atomwaffen, Alarmstufen, rotes Telefon, Zivilschutz, Atomtests und Abrüstungsverträge
 - **Etappe 10:** befreite Gebiete im eigenen Land und offener Bürgerkrieg mit regulären Verbänden
-- **Etappe 11:** große belebte Städte und Animationen mit Aussage. Soldaten laden nach und ziehen Verwundete zurück, Panzer drehen den Turm, Häuser bekommen Risse und stürzen ein, nachts leuchten Brände, im Schnee bleiben Spuren, Funksprüche und Musik folgen dem Gefecht. Das ändert keine Regel und keine Zahl. Wackeln und Blitze lassen sich abschalten
+- **Etappe 11:** große belebte Städte und Animationen mit Aussage. Soldaten laden nach und ziehen Verwundete zurück, Panzer drehen den Turm, Flugzeuge ziehen über die Stadt, Häuser bekommen Risse und stürzen ein, nachts leuchten Brände, im Schnee bleiben Spuren, Funksprüche und Musik folgen dem Gefecht. Das ändert keine Regel und keine Zahl. Wackeln und Blitze lassen sich abschalten
 - **Etappe 13:** Technik ab 1990 und private Militärfirmen, Stück für Stück
 
 ### Was Tests prüfen

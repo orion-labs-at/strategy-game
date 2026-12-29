@@ -6,7 +6,7 @@ Hier stehen nur Ideen, die zum Plan passen, aber noch **nicht entschieden** sind
 
 ## Übersicht
 
-Jeder Baustein kommt einzeln dazu, frühestens nach der genannten Etappe.
+Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 8 bis 15 sind neue Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden.
 
 | Nr. | Baustein | Nach Etappe | Aufwand | Gewinn |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ Für jede zerstörte Innenstadt entscheidest du einmal, und das Stadtbild bleibt
 
 ## 9. Die Gegenkandidatin
 - Die Opposition bekommt ein Gesicht: eine erfundene Politikerin, die sich deine Fehler merkt und dich im Wahlkampf genau dort angreift. Wer sein Versprechen vom Wohnungsbau bricht, hört davon in jeder Stadt
-- Nach der Wahl kannst du sie ins Kabinett holen. Das bringt ihre Wähler und einen Rivalen am eigenen Tisch. Oder du lässt sie draußen, dann sammelt sie weiter
+- Nach der Wahl kannst du sie ins Kabinett holen. Das bringt ihre Wähler und eine Rivalin am eigenen Tisch. Oder du lässt sie draußen, dann sammelt sie weiter
 - Verbindet Wahlkampf, Versprechen, Presse und ab Etappe 6a die Minister. In Westdeutschland geht es zuerst ohne Kabinett
 
 ## 10. Noch einmal ab hier

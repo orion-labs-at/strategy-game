@@ -290,7 +290,7 @@ Auf „Automatisch“ fragt er nur, wenn
 
 Entscheidest du dreimal hintereinander gleich, fragt er: „Soll ich das künftig selbst so regeln?“ Ein Klick macht daraus eine Richtlinie. Sagst du Nein, fragt er frühestens nach 24 Monaten wieder. So wird die Arbeit mit den Jahren weniger, nicht mehr. Jede solche Regel steht in einer Liste und lässt sich mit einem Klick zurücknehmen.
 
-In Westdeutschland lernt das die Beraterin als Erste, aber erst nach der ersten Probe mit Neulingen (`PLAN.md`, Abschnitt 10, Paket N2). Sie fragt nur bei Alltagssachen, zum Beispiel Nahrung nachkaufen, bevor der Winter kommt. Steuern, Gesetze und Versprechen bleiben immer bei dir.
+In Westdeutschland lernt das die Beraterin als Erste, aber erst nach der ersten Probe mit Neulingen (`PLAN.md`, Abschnitt 10, Paket N2). Sie fragt nur bei Alltagssachen, zum Beispiel Nahrung nachkaufen, bevor der Winter kommt. Steuern, Gesetze und Versprechen nimmt sie dir nicht ab.
 
 ### Wie gut es läuft, hängt von den Leuten ab
 
