@@ -18,6 +18,8 @@ export class Modell {
   bei(x: number, y: number, z: number, winkel: number, f: () => void): this { return this.in(new Matrix4().makeRotationY(winkel).setPosition(x, y, z), f); }
   /** Alles, was `f` zeichnet, steht schief: erst um die x-Achse nach vorn gekippt, dann um die z-Achse gerollt. */
   schief(x: number, y: number, z: number, vor: number, rolle: number, f: () => void): this { return this.in(new Matrix4().makeRotationZ(rolle).multiply(new Matrix4().makeRotationX(vor)).setPosition(x, y, z), f); }
+  /** Alles, was `f` zeichnet, wird so viel größer oder kleiner. */
+  mal(faktor: number, f: () => void): this { return this.in(new Matrix4().makeScale(faktor, faktor, faktor), f); }
   private in(m: Matrix4, f: () => void): this {
     const vorher = this.lage.clone();
     this.lage.multiply(m);
