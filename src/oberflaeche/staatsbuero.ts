@@ -81,7 +81,7 @@ export class Staatsbuero implements Buero {
     if (this.hinweis && performance.now() > this.hinweis.bis) this.hinweis = null;
     const fragen = this.leitstand.offeneFragen();
     // Neu gezeichnet wird achtmal im Monat und immer, wenn etwas geschieht. Was gleich bleibt, fasst `gleiche` nicht an.
-    const stand = JSON.stringify([this.blatt, this.zug, !!this.hinweis, lage.zeit.monat, Math.floor(lage.zeit.anteil * 8), Math.floor(lage.staat.geld / 5), lage.meldungen.at(-1)?.nr, fragen.map(f => f.schluessel), spiel.leserbrief()?.schluessel, !!lage.ende]);
+    const stand = JSON.stringify([this.blatt, this.zug, !!this.hinweis, lage.zeit.monat, Math.floor(lage.zeit.anteil * 8), Math.floor(lage.staat.geld / 5), lage.meldungen.at(-1)?.nr, fragen.map(f => f.schluessel), spiel.leserbrief()?.schluessel, !!lage.ende, this.leitstand.einstellungen.satire]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.politik = spiel.politik();

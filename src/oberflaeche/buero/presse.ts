@@ -1,4 +1,4 @@
-import { BLAETTER, datum, type Ausgabe, type Chronikzeile, type Leserbrief } from '../../schnittstelle';
+import { BLAETTER, datum, type Ausgabe, type Chronikzeile, type Leserbrief, type Plakat } from '../../schnittstelle';
 import { folgenzeile, ganz, h, nochMonate } from './baustein';
 import type { Buero, Seite } from './blatt';
 import { druckbild, klammer, passbild } from './zeichnung';
@@ -20,7 +20,7 @@ export class Presse implements Seite {
   vergiss(): void { this.ausgabe = null; this.filter = 'alles'; this.alle = false; }
 
   zeige(): HTMLElement {
-    return h('div', { class: 'bu-presse' }, this.kiosk(this.b.politik.zeitung), this.post(this.b.leitstand.spiel.leserbrief()), this.chronik(), this.vergleich());
+    return h('div', { class: 'bu-presse' }, this.kiosk(this.b.politik.zeitung), h('div', { class: 'bu-eingang', 'data-merk': 'eingang' }, this.post(this.b.leitstand.spiel.leserbrief()), this.plakate(this.b.leitstand.satire.plakate)), this.chronik(), this.vergleich());
   }
 
   /* ---------- Titelseiten ---------- */
@@ -28,13 +28,21 @@ export class Presse implements Seite {
   private kiosk(zeitung: readonly Ausgabe[]): HTMLElement {
     if (!zeitung.length) return h('section', { class: 'bu-kiosk', 'aria-label': 'Titelseiten', 'data-merk': 'kiosk' },
       h('div', { class: 'bu-blaetter' }, ...(['schicht', 'feld', 'boerse'] as const).map(b => h('article', { class: `bu-zeitung ${b} bu-ohne`, 'data-merk': b }, h('header', {}, h('strong', {}, BLAETTER[b].name), h('p', {}, h('i', {}, this.b.leitstand.lage.zeit.datum), h('i', {}, BLAETTER[b].art))), h('h3', {}, 'Noch im Druck'), h('p', {}, 'Die Setzer warten. Sobald im Land etwas geschieht, steht es hier.')))));
-    const i = Math.max(0, this.ausgabe === null ? 0 : zeitung.findIndex(a => a.nr === this.ausgabe)), a = zeitung[i];
+    const i = Math.max(0, this.ausgabe === null ? 0 : zeitung.findIndex(a => a.nr === this.ausgabe)), a = zeitung[i], werbung = this.b.leitstand.satire.anzeigen[a.nr];
     const blaettere = (um: number): void => { this.ausgabe = i + um <= 0 ? null : zeitung[i + um].nr; this.b.neu(); };
     return h('section', { class: 'bu-kiosk', 'aria-label': 'Titelseiten', 'data-merk': 'kiosk' },
       h('header', {}, h('button', { class: 'bu-taste klein', 'data-merk': 'alt', disabled: i >= zeitung.length - 1, onclick: () => blaettere(1) }, '‹ Ältere'), h('h2', {}, h('span', {}, datum(a.monat)), a.anlass), h('button', { class: 'bu-taste klein', 'data-merk': 'neu', disabled: i === 0, onclick: () => blaettere(-1) }, 'Neuere ›')),
       h('div', { class: 'bu-blaetter', 'data-merk': String(a.nr) }, ...a.texte.map((t, n) => h('article', { class: `bu-zeitung ${t.blatt}`, 'data-merk': t.blatt },
         h('header', {}, h('strong', {}, BLAETTER[t.blatt].name), h('p', {}, h('i', {}, datum(a.monat)), h('i', {}, BLAETTER[t.blatt].art))),
-        h('h3', {}, t.text), t.blatt !== 'flugblatt' && n < 4 && druckbild(a.art), h('div', { class: 'bu-satzspiegel', 'aria-hidden': 'true' })))));
+        h('h3', {}, t.text), t.blatt !== 'flugblatt' && t.blatt !== werbung?.blatt && n < 4 && druckbild(a.art), h('div', { class: 'bu-satzspiegel', 'aria-hidden': 'true' }),
+        // Die Anzeige bezahlt den Platz, an dem sonst das Bild steht.
+        t.blatt === werbung?.blatt && h('aside', { class: `bu-anzeige r-${werbung.rubrik}`, 'aria-label': 'Anzeige' }, h('b', {}, werbung.kopf), h('p', {}, werbung.text))))));
+  }
+
+  /** Im Wahlkampf kleben alle vier Parteien ihre Plakate an die Wand. */
+  private plakate(liste: readonly Plakat[]): HTMLElement | false {
+    return !!liste.length && h('section', { class: 'bu-plakate', 'aria-label': 'Wahlplakate', 'data-merk': 'plakate' }, h('h2', {}, 'An der Plakatwand'),
+      h('ul', {}, ...liste.map(x => h('li', { 'data-merk': x.partei, style: `--partei:${x.farbe}` }, h('strong', {}, x.text), h('span', {}, x.name)))));
   }
 
   /* ---------- Post ---------- */

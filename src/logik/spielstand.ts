@@ -1,3 +1,4 @@
+import { ANZEIGEN } from '../werte/anzeigen';
 import { GEBAEUDE } from '../werte/gebaeude';
 import { STUFEN, VERKEHR } from '../werte/regionen';
 import { ZIELE } from '../werte/ziele';
@@ -56,7 +57,7 @@ function istHeil(p: Partie): boolean {
   const karte = (a: unknown) => Array.isArray(a) && a.length === FELDER && a.every(zahl);
   const feld = (f: unknown) => zahl(f) && Number.isInteger(f) && f >= 0 && f < FELDER;
   const politikHeil = (q: Politik) => GRUPPENLISTE.every(g => zahl(q.stimmung[g]) && Array.isArray(q.gruende[g])) && PARTEILISTE.every(x => zahl(q.sitze[x]))
-    && GESETZLISTE.every(g => !!gesetzwerte(g).stufen[q.gesetze[g]]) && [q.zustimmung, q.wahl, q.bezahlt, q.glaubwuerdig, q.besuchAb, q.gefahr, q.redeAb].every(zahl) && Array.isArray(q.zeitung) && q.zeitung.every(a => Array.isArray(a.texte) && zahl(a.bezirk)) && Array.isArray(q.zusagen) && q.verlauf.every(zahl)
+    && GESETZLISTE.every(g => !!gesetzwerte(g).stufen[q.gesetze[g]]) && [q.zustimmung, q.wahl, q.bezahlt, q.glaubwuerdig, q.besuchAb, q.gefahr, q.redeAb].every(zahl) && Array.isArray(q.zeitung) && q.zeitung.every(a => Array.isArray(a.texte) && zahl(a.bezirk) && (a.anzeige === undefined || a.anzeige in ANZEIGEN)) && Array.isArray(q.zusagen) && q.verlauf.every(zahl)
     && zahl(q.druck.naechste) && Array.isArray(q.druck.themen) && !!q.druck.zaehler && (!q.versprechen || zahl(q.versprechen.stand)) && zahl(q.wahlrede) && (!q.letzteWahl || (zahl(q.letzteWahl.anteil) && q.letzteWahl.bezirke.every(zahl) && [q.letzteWahl.rechnung.grundwert, q.letzteWahl.rechnung.unterwegs, q.letzteWahl.rechnung.tag].every(zahl) && q.letzteWahl.rechnung.gruende.every(([text, n]) => typeof text === 'string' && zahl(n))));
   const bezirkHeil = (b: Bezirk) => typeof b.name === 'string' && [b.einwohner, b.suchende, b.zustimmung, b.aufbau, b.streikAb, b.besuchAb].every(zahl) && (b.zorn === undefined || !!b.zorn && typeof b.zorn === 'object' && Object.entries(b.zorn).every(([g, n]) => g in GRUPPEN && zahl(n) && n >= 0 && n <= STREIK.geduld)) && GRUPPENLISTE.every(g => zahl(b.anteile[g]) && zahl(b.stimmung[g]) && Array.isArray(b.gruende[g]))
     && b.nachhall.every(x => typeof x.text === 'string' && !!x.wert) && (!b.streik || (b.streik.gruppe in GRUPPEN && zahl(b.streik.ab) && zahl(b.streik.bis)));

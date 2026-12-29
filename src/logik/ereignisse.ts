@@ -94,12 +94,16 @@ export function wirke(p: Partie, s: Staat, f: Folgen, titel: string, bezirk: num
   if (f.beziehung) for (const x of weltstaaten(p)) aendereBeziehung(p, s.nr, x.nr, f.beziehung);
 }
 
+/** Wie oft du selbst entschieden oder die Frist verpasst hast. Nur für die Titel am Wahlabend, Bots bekommen keine. */
+const zaehle = (s: Staat, was: 'selbst' | 'versaeumt'): void => { const { zaehler } = s.politik.druck; if (!s.kern) zaehler[was] = (zaehler[was] ?? 0) + 1; };
+
 export function entscheide(p: Partie, s: Staat, nr: number): Ergebnis {
   if (!s.ereignis) return { ok: false, grund: 'Es gibt nichts zu entscheiden.' };
   const wahl = ereigniswerte(s.ereignis.art).wahlen[nr];
   if (!wahl) return { ok: false, grund: 'Diese Möglichkeit gibt es nicht.' };
   const problem = wahlProblem(s, wahl);
   if (problem) return { ok: false, grund: problem };
+  zaehle(s, 'selbst');
   beende(p, s, nr);
   return { ok: true };
 }
@@ -117,6 +121,8 @@ function beende(p: Partie, s: Staat, nr: number): void {
     merkt.push({ art, wahl: nr, monat: monat(p) });
     if (merkt.length > R.gedaechtnis) merkt.shift();
   }
+  // Vor dem Druck: Schon die Ausgabe über ein Unglück kommt ohne Anzeige.
+  if (w.ernst && !s.kern) s.politik.druck.zaehler.ernst = monat(p);
   druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst);
   notiere(p, s, `${satz(w.titel)} Deine Antwort: ${zitat(wahl.name)}.`, 'entscheidung', bezirk);
 }
@@ -158,6 +164,7 @@ export function ereignisMonat(p: Partie, s: Staat): void {
   if (s.ereignis && m >= s.ereignis.bis) {
     const w = ereigniswerte(s.ereignis.art);
     melde(p, s.nr, `${satz(w.titel)} Du hast nicht entschieden. Es gilt ${zitat(w.wahlen[0].name)}.`, 'warnung');
+    zaehle(s, 'versaeumt');
     beende(p, s, 0);
   }
   if (s.naht && m >= s.naht.ab && entwarnt(s.naht, lage)) {

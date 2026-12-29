@@ -30,6 +30,7 @@ import { neuerBezirk } from './stimmung';
 import { ladeKarte, richteEin } from './szenario';
 import { heizeKraftwerke } from './strom';
 import type { Aktion, Bezirk, Ergebnis, Partie, Profil, Staat, Umfang } from './typen';
+import { radioMonat } from './verzierung';
 import { monatswechsel, neuesBuch, zehre } from './volk';
 import { besuche, wahltag } from './wahl';
 import { weltlageMonat } from './weltlage';
@@ -166,7 +167,7 @@ function monatEnde(p: Partie): void {
   const allein = p.umfang === 'land';
   if (allein) weltmarktMonat(p); else handelsmonat(p);
   for (const s of p.staaten) { const urnen = wahltag(p, s); politikMonat(p, s, monatswechsel(p, s), urnen); }
-  for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); ereignisMonat(p, s); briefMonat(p, s); zielMonat(p, s); }
+  for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); ereignisMonat(p, s); briefMonat(p, s); zielMonat(p, s); radioMonat(p, s); }
   // Allein auf der Karte gibt es niemanden zu überholen.
   if (!allein) rangMonat(p);
 }

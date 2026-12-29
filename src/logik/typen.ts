@@ -1,5 +1,6 @@
 import type { GebaeudeTyp } from '../werte/gebaeude';
 import type { Anteile, Gesetz, Gruppe, Partei, Versprechen } from '../werte/politik';
+import type { Anzeigenart } from '../werte/anzeigen';
 import type { Anlass, Blatt } from '../werte/presse';
 import type { Ausgabenart, Steuer } from '../werte/steuern';
 import type { Rekord } from '../werte/bots';
@@ -293,7 +294,10 @@ export interface Politik {
   /** Monate in Folge am Rand des Umsturzes */
   gefahr: number;
   zeitung: Ausgabe[];
-  /** Nächster Lagebericht, zuletzt behandelte Themen und wie oft jeder Anlass schon gedruckt wurde */
+  /**
+   * Nächster Lagebericht, zuletzt behandelte Themen und wie oft jeder Anlass schon gedruckt wurde. In `zaehler` stehen außerdem `brief-…` (wie oft), `anzeige-…`, `welt-…` und `radio-…` (Monat, in dem die Zeile dran war),
+   * `ernst` (Monat der letzten Antwort auf ein ernstes Ereignis), `selbst` und `versaeumt` (Akten, die du beantwortet oder liegen gelassen hast).
+   */
   druck: { naechste: number; themen: Anlass[]; zaehler: Partial<Record<string, number>> };
 }
 
@@ -325,6 +329,8 @@ export interface Ausgabe {
   /** Bezirk, um den es geht, -1 = das ganze Land */
   bezirk: number;
   texte: { blatt: Blatt; text: string }[];
+  /** Anzeige neben den Nachrichten, reine Verzierung. Fehlt in älteren Ständen und wo nichts zu lachen ist. */
+  anzeige?: Anzeigenart;
 }
 
 export interface Buch {

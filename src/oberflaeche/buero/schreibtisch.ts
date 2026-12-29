@@ -74,9 +74,10 @@ export class Schreibtisch implements Seite {
   /* ---------- Auf dem Tisch ---------- */
 
   private radio(): HTMLElement {
-    const a = this.b.politik.zeitung.find(x => x.texte.some(t => t.blatt === 'rundfunk')), t = a?.texte.find(x => x.blatt === 'rundfunk')?.text;
+    // Nachrichten aus diesem Monat gehen vor, dann kommt die Unterhaltung, dann die Nachrichten vom letzten Monat, sonst Tanzmusik.
+    const { monat } = this.b.leitstand.lage.zeit, a = this.b.politik.zeitung.find(x => x.monat >= monat - 1 && x.texte.some(t => t.blatt === 'rundfunk')), spass = a?.monat === monat ? null : this.b.leitstand.satire.radio, t = spass ? undefined : a?.texte.find(x => x.blatt === 'rundfunk')?.text;
     return h('button', { class: 'bu-ding bu-radio', 'data-merk': 'radio', onclick: () => this.b.schlageAuf('presse') }, radio(),
-      h('span', { class: 'bu-durchsage' }, h('b', {}, BLAETTER.rundfunk.name), t ? zitat(t) : 'Im Radio läuft Tanzmusik. Nachrichten gibt es, sobald etwas geschieht.'));
+      h('span', { class: 'bu-durchsage' }, h('b', {}, spass?.name ?? BLAETTER.rundfunk.name), t ? zitat(t) : spass ? spass.text : 'Im Radio läuft Tanzmusik. Nachrichten gibt es, sobald etwas geschieht.'));
   }
 
   private zeitung(): HTMLElement {

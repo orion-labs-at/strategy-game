@@ -10,6 +10,7 @@ import { zielMonat } from '../src/logik/rang';
 import { ampel, chronik, faeden, leserbrief, vergleich, warum, zeitleiste } from '../src/lagesicht';
 import { neuesSpiel } from '../src/schnittstelle';
 import { entscheidungen } from '../src/weltsicht';
+import * as anzeigentexte from '../src/werte/anzeigen';
 import * as buergertexte from '../src/werte/buerger';
 import { CHRONIK } from '../src/werte/chronik';
 import * as ereignistexte from '../src/werte/ereignisse';
@@ -17,6 +18,7 @@ import * as figurentexte from '../src/werte/figuren';
 import * as lagetexte from '../src/werte/lage';
 import * as brieftexte from '../src/werte/leserbriefe';
 import * as politiktexte from '../src/werte/politik';
+import * as radiotexte from '../src/werte/radio';
 import * as schnapstexte from '../src/werte/schnapsideen';
 import { THEMEN } from '../src/werte/themen';
 import { WARENLISTE } from '../src/werte/waren';
@@ -45,7 +47,7 @@ beforeEach(() => { p = land(3); [s] = p.staaten; });
 
 describe('Texte', () => {
   const alle: string[] = [], sammle = (x: unknown): void => { if (typeof x === 'string') alle.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(sammle); };
-  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN].forEach(sammle);
+  [buergertexte, ereignistexte, figurentexte, lagetexte, brieftexte, politiktexte, schnapstexte, zieltexte, THEMEN, anzeigentexte, radiotexte].forEach(sammle);
 
   it('kommen ohne Gedankenstriche und ohne Lücken aus', () => {
     expect(alle.length).toBeGreaterThan(900);
@@ -54,6 +56,13 @@ describe('Texte', () => {
 
   it('nennen keine echten Personen oder Parteien', () => {
     for (const t of alle) expect(t).not.toMatch(/\b(Adenauer|Erhard|Heuss|Schumacher|Ollenhauer|Reuter|Böckler|McCloy|Marshall|Ulbricht|Stalin|Truman|Eisenhower|Herberger|Rahn|Hitler|Lübke|Blücher|CDU|CSU|SPD|FDP|KPD|SED|NSDAP)/);
+  });
+
+  it('lassen Not, Krieg und Glaubenskämpfe von heute aus dem Spaß', () => {
+    const spass: string[] = [], nimm = (x: unknown): void => { if (typeof x === 'string') spass.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(nimm); };
+    [anzeigentexte, radiotexte].forEach(nimm);
+    expect(spass.length).toBeGreaterThan(150);
+    for (const t of spass) expect(t).not.toMatch(/Impf|Virus|Vermisst|Vertrieben|Gefallen|Grünspan|Leugner|Marsch auf|Kapitul|Lindner|Brunnen/i);
   });
 
   it('nutzen nur Platzhalter, die gefüllt werden', () => {

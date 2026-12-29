@@ -9,6 +9,7 @@ import { notiere } from './chronik';
 import { monat } from './kennzahlen';
 import type { Ursache, Ursachen } from './stimmung';
 import type { Ausgabe, Partie, Staat } from './typen';
+import { waehleAnzeige } from './verzierung';
 
 /* Dieselbe Nachricht, drei Sichtweisen. Texte stehen in werte/presse.ts, hier steht, wann was gedruckt wird. */
 
@@ -26,10 +27,10 @@ function zaehle(p: Partie, s: Staat, art: string): number {
 function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schlecht' | 'bezirk'>, vorlagen: Vorlagen, werte: Fuellung, nr: number): void {
   if (s.kern) return;
   const alles = { ...bezirksworte(s.bezirke[kopf.bezirk]?.name), chef: s.profil.fuehrung, ...werte };
-  const aufsicht = s.politik.gesetze.presse > 0, erlaubt = (b: Blatt) => b === 'flugblatt' ? aufsicht : !aufsicht || b === 'rundfunk' || (b === 'boerse' && !kopf.schlecht);
+  const aufsicht = s.politik.gesetze.presse > 0, erlaubt = (b: Blatt) => b === 'flugblatt' ? aufsicht : !aufsicht || b === 'rundfunk' || (b === 'boerse' && !kopf.schlecht), anzeige = waehleAnzeige(p, s, kopf.schlecht);
   s.politik.zeitung.push({
     nr: ++p.nummer, monat: monat(p), ...kopf, anlass: fuelle(kopf.anlass, alles),
-    texte: BLATTLISTE.filter(b => vorlagen[b]?.length && erlaubt(b)).map(blatt => ({ blatt, text: fuelle(vorlagen[blatt]![nr % vorlagen[blatt]!.length], alles) })),
+    texte: BLATTLISTE.filter(b => vorlagen[b]?.length && erlaubt(b)).map(blatt => ({ blatt, text: fuelle(vorlagen[blatt]![nr % vorlagen[blatt]!.length], alles) })), ...(anzeige && { anzeige }),
   });
   if (s.politik.zeitung.length > PRESSE.archiv) s.politik.zeitung.shift();
   // Entscheidungen schreibt ereignisse.ts selbst in die Chronik, dort steht auch die Antwort.

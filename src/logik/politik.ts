@@ -137,7 +137,7 @@ export function halteRede(p: Partie, s: Staat): Ergebnis {
 
 /** Bis wann ein heute gegebenes Wort gehalten sein muss. Vor einer Wahl wird immer abgerechnet. */
 const fristEnde = (p: Partie, s: Staat): number => { const m = monat(p), bis = m + VERSPRECHEN_REGEL.frist; return p.frei ? bis : Math.min(bis, s.politik.wahl - 1); };
-const imWahlkampf = (p: Partie, s: Staat): boolean => !p.frei && s.politik.wahl - monat(p) <= WAHL.wahlkampf;
+export const imWahlkampf = (p: Partie, s: Staat): boolean => !p.frei && s.politik.wahl - monat(p) <= WAHL.wahlkampf;
 
 export interface Wortfolgen { /** Sofort bei allen, dann beim Halten oder Brechen */ sofort: number; gehalten: number; gebrochen: number; /** Monate bis zur Abrechnung */ in: number }
 /** Was es bringt und kostet, heute sein Wort zu geben. Reine Abfrage. */

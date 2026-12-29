@@ -7,7 +7,7 @@ export { bezirkslage, hausstufe, lebensstandard, raumVon, type Bezirkslage } fro
 export { landflaeche } from './gebiet';
 export { stadtBei, stadtlagen, STAEDTE, type Stadtlage } from './szenario';
 export { arbeitsfaehig, gesetzfaktor, monatsfaktor, schritteProMonat, sekundenProMonat } from './zeit';
-export { haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, type Haltung, type Wortfolgen } from './politik';
+export { haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
 export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, ursachen, type Problem, type Ursache, type Ursachen } from './stimmung';
 export { besuchProblem, besuchswirkung, ganzeProzent, hauptgruende, neuanfang, umfrage, umsturzIn, wahlaussicht, wahlstand, zehntelProzent, type Umfrage, type Wahlaussicht, type Wahlstand } from './wahl';
@@ -37,3 +37,5 @@ export { briefProblem } from './leserbriefe';
 export { briefschreiber, buerger, type Buerger } from './buerger';
 export { waehleAus, wuerfel } from './zufall';
 export { besterPlatz } from './bauplatz';
+export { darfScherzen, inNot } from './scherz';
+export { radioart, rauchbezirk, registerzeilen, streikbezirk } from './verzierung';

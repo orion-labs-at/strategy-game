@@ -2,7 +2,7 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Karte, type Profil, type Satire, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
@@ -353,6 +353,9 @@ export class Leitstand {
     this.waehle(ziel.nr);
     return true;
   }
+
+  /** Anzeigen, Radio und andere Späße, leer, wenn der Schalter aus ist. Die Oberfläche fragt nur hier. */
+  get satire(): Satire { return this.einstellungen.satire ? this.spiel.satire() : OHNE_SATIRE; }
 
   stelleEin(neu: Partial<Einstellungen>): void {
     this.einstellungen = { ...this.einstellungen, ...neu };
