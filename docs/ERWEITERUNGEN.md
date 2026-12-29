@@ -6,27 +6,22 @@ Hier stehen nur Ideen, die zum Plan passen, aber noch **nicht entschieden** sind
 
 ## Übersicht
 
-Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 9 bis 15 sind neue Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Nr. 8 (Alt oder neu aufbauen) ist beschlossen und steht jetzt als V1.19 in `PLAN.md`.
+Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 10 bis 15 sind neue Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Drei Nummern fehlen, weil sie eingeplant sind und jetzt in `PLAN.md` stehen: Nr. 1 (Regelschalter) in Paket 5b.10, Nr. 8 (Alt oder neu aufbauen) als V1.19 und Nr. 9 (die Gegenkandidatin) als V1.22.
 
 | Nr. | Baustein | Nach Etappe | Aufwand | Gewinn |
 |---|---|---|---|---|
-| 1 | Regelschalter | 5b | klein | mittel |
 | 2 | Zuschauermodus | 5a | klein | mittel |
 | 3 | Finanzkrisen, die überspringen | 7 | klein | hoch |
 | 4 | Leugnen in Stellvertreterkriegen | 8 | klein | hoch |
 | 5 | Doktrinen und gemeinsame Forschung | 9 | klein | mittel |
 | 6 | Kulturaustausch | 10 | klein | mittel |
 | 7 | Mehrspieler | 12 | sehr groß | offen |
-| 9 | Die Gegenkandidatin | V1 | klein | hoch |
 | 10 | Noch einmal ab hier | V1 | klein bis mittel | hoch |
 | 11 | Bürgermeister mit eigenem Kopf | 6a | mittel | hoch |
 | 12 | Erfinder in der Garage | 4 | klein | mittel bis hoch |
 | 13 | Karikatur des Monats | 6a | klein | mittel |
 | 14 | Brief an dich selbst | V1 | klein | mittel |
 | 15 | Memoiren | 6b | klein | mittel |
-
-## 1. Regelschalter
-Einzelne Regeln vor dem Start abschalten, zum Beispiel Startprobleme, Katastrophen oder Atomwaffen. Das ergänzt die vier Einstellungen zur Schwierigkeit (`WELT.md`, Abschnitt 10).
 
 ## 2. Zuschauermodus
 - Der Welt ohne eigenen Staat zusehen, mit Dossiers und Gründen aller Regierungen
@@ -52,11 +47,6 @@ Waffen, Geld und Berater für fremde Bewegungen und heimlich eingesetzte Söldne
 
 ## 7. Mehrspieler
 Fest steht: Das Spiel ist für einen Spieler gegen Bots gebaut. Mehrspieler ist nur eine Möglichkeit für ganz spät. Offen ist, ob es ihn überhaupt gibt und ob man gleichzeitig oder abwechselnd spielt.
-
-## 9. Die Gegenkandidatin
-- Die Opposition bekommt ein Gesicht: eine erfundene Politikerin, die sich deine Fehler merkt und dich im Wahlkampf genau dort angreift. Wer sein Versprechen vom Wohnungsbau bricht, hört davon in jeder Stadt
-- Nach der Wahl kannst du sie ins Kabinett holen. Das bringt ihre Wähler und eine Rivalin am eigenen Tisch. Oder du lässt sie draußen, dann sammelt sie weiter
-- Verbindet Wahlkampf, Versprechen, Presse und ab Etappe 6a die Minister. In Westdeutschland geht es zuerst ohne Kabinett
 
 ## 10. Noch einmal ab hier
 - Von jedem Wendepunkt der Chronik kannst du eine zweite Partie abzweigen und anders entscheiden. Die erste bleibt erhalten

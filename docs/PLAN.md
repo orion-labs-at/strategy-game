@@ -15,7 +15,7 @@ Stand: 29.12.2026
 | `ERWEITERUNGEN.md` | Zusatzideen, die noch nicht entschieden sind |
 | `IDEEN-2026-12-29.md` | Entscheidungen von Finn, auf denen alle Dateien beruhen |
 
-Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Überall, wo dort noch „2D“ steht (Kapitel 6, 29, 39 und die Folgen am Ende), gilt deshalb der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
+Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Was dort Entscheidung oder Wunsch von Finn ist, steht hier im Plan. Vorschläge zur Umsetzung und Zahlen aus den Kapiteln 48 bis 63 sind ungetestet und nur Startwerte. Überall, wo dort noch „2D“ steht (Kapitel 6, 29, 39 und die Folgen am Ende), gilt deshalb der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
 
 ## 0. Leitlinie: Spielspaß und Sinn zuerst
 
@@ -152,7 +152,7 @@ Bots erreichen dieselben Meilensteine. Was es nur einmal gibt, bekommt der Erste
 
 | Was passiert | Wie es weitergeht | Ab Etappe |
 |---|---|---|
-| Abwahl | In V1 beginnst du neu oder spielst ohne Wahlen weiter. Sonst folgt das Urteil der Geschichte, und ein Nachfolger übernimmt Land, Schulden und Verträge. Ab Etappe 6b kannst du stattdessen in die Opposition gehen | V1 und 3 |
+| Abwahl | In V1 beginnst du neu oder spielst ohne Wahlen weiter. Mit V1.26 kommt ein dritter Weg dazu: 12 Monate Opposition, dann eine Neuwahl. Im Testlauf folgt das Urteil der Geschichte, und ein Nachfolger übernimmt Land, Schulden und Verträge. Ab Etappe 6b gibt es die volle Opposition | V1 und 3 |
 | Putsch oder Umsturz | Urteil und Nachfolger wie oben. Ab Etappe 8 kannst du stattdessen als Gestürzter weiterspielen | 3 |
 | Hauptstadt erobert | Du musst um Frieden bitten, verhandelst die Bedingungen selbst und regierst unter Auflagen weiter. Mit Ausweichsitz (ab Etappe 8) kämpfst du von dort weiter | 4 |
 | Kapitulation | Bis Etappe 8 behält jeder Verlierer mindestens eine Region, auch Bots. Danach kann ein Land ganz besetzt werden, und seine Regierung geht ins Exil (Startwert) | 4 |
@@ -167,7 +167,7 @@ Bots erreichen dieselben Meilensteine. Was es nur einmal gibt, bekommt der Erste
 
 Wer die Macht verliert, kann bei seiner Figur bleiben und aus dem Nichts wieder aufsteigen. Einzelheiten stehen in `POLITIK.md`, Abschnitt 9.
 
-- **Opposition (6b):** Nach einer Abwahl fragst du im Parlament, wirbst um Regionen und nutzt Fehler der neuen Regierung. Dazu kannst du eine friedliche Bewegung gründen, die mit Kundgebungen und Unterschriften Druck macht. Die nächste Wahl entscheidet, danach wählst du neu, ob du dranbleibst
+- **Opposition (kurz in V1.26, voll in 6b):** In Westdeutschland regiert zuerst nur 12 Monate lang die Gegenseite, und du hast jeden Monat eine Aktion. Ab 6b fragst du nach einer Abwahl im Parlament, wirbst um Regionen und nutzt Fehler der neuen Regierung. Dazu kannst du eine friedliche Bewegung gründen, die mit Kundgebungen und Unterschriften Druck macht. Die nächste Wahl entscheidet, danach wählst du neu, ob du dranbleibst
 - **Nach Putsch, Revolution oder verlorenem Krieg (8):** Du fliehst ins Exil, tauchst im eigenen Land unter oder landest im Gefängnis, aus dem du nach spätestens 12 Monaten herauskommst
 - **Bewegung im Untergrund (8):** Rebellen, Untergrundpartei oder Exilregierung. Du beginnst mit wenigen Treuen und kaum Geld. Zulauf kommt aus den Gruppen, die unter der neuen Regierung leiden
 - **Rückkehr (8):** durch Wahlsieg, Verhandlung, Volksaufstand, Putsch mit Teilen der Armee oder, ab Etappe 10, Sieg im Bürgerkrieg. Helfer aus dem Ausland stellen Bedingungen und können dich später erpressen. Danach entscheidest du über Amnestie, Prozesse oder Teilung
@@ -234,13 +234,14 @@ Mit V1 sind es elf Waren: Holz, Stein, Kohle, Erz, Öl, Stahl, Getreide, Mehl, V
 - **Schulterschluss:** Ein Angriff von außen eint das Volk, Kriegsmüdigkeit zersetzt es wieder (4)
 - **Glaubwürdigkeit:** Jede Kampagne wirkt schwächer als die vorige. Zu viel Propaganda macht misstrauisch
 - **Versprechen:** helfen sofort, müssen aber gehalten werden. Volk und Presse vergessen gebrochene nicht
+- **Amtsmüdigkeit:** Ab der dritten Amtszeit sinkt der Rückhalt langsam, außer es gibt sichtbare Erfolge (V1.25)
 
 Zu jedem Stimmungswert zeigt das Spiel die Gründe mit Zahlen. Raten musst du nie.
 
 **So wächst das System**
 - **Stimmung vor Ort:** jubelnde Hauptstadt, streikendes Industriegebiet, unzufriedene Grenzregion, auf der Karte als Farbe und Zeichen sichtbar. In V1 je Bezirk, ab Etappe 6a in jeder Region jedes Landes
 - **Presse:** Jede Gruppe liest ihr eigenes Blatt, dazu kommt der Rundfunk. Schlagzeilen reagieren auf deine Politik (V1). Ab Etappe 6a kannst du Journalisten umwerben, bestechen, verklagen oder Blätter verbieten, alles mit Folgen
-- **Wahlkampf:** Umfrage und Besuche in den Bezirken (V1), dann Reden, bei denen du Ton und Botschaft wählst, Versprechen und Wahlgeschenke (6a)
+- **Wahlkampf:** Umfrage und Besuche in den Bezirken (V1), eine Gegenkandidatur, die deine Fehler kennt (V1.22), ein Radioduell (V1.23), dann Reden, bei denen du Ton und Botschaft wählst, Versprechen und Wahlgeschenke (6a)
 - **Wahlbetrug (6):** Stimmen fälschen oder die Opposition verbieten. Beides kann auffliegen und führt zu Protesten, Sanktionen und in Richtung Diktatur
 - **Skandale (6)** laufen vom Gerücht bis zu den Folgen über mehrere Stufen. Früh zugeben kostet am wenigsten
 - **Proteste in sechs Stufen (6):** kleine Gruppen → Demonstrationen → Streiks → Barrikaden → Generalstreik → Aufstand. Am Ende droht die Revolution. So siehst du sie auf der Karte wachsen und Nachbarregionen anstecken, Schwellen und Wirkungen stehen in `POLITIK.md`, Abschnitt 5. Ein Funke wie ein Preissprung oder ein Toter zündet nur, wenn der Unmut vorher schon groß war
@@ -503,8 +504,9 @@ Einzelheiten in `WELT.md`.
 ### 5.20 Einführung, Schwierigkeit und Staatseditor
 
 - **Einführung (V1):** kein langes Lernkapitel. Ein Berater führt durch die ersten Minuten in Westdeutschland und erklärt nur, was gerade gebraucht wird. Jedes neue System wird beim ersten Auftauchen kurz erklärt und lässt sich danach im Präsidentenbüro nachschlagen. Tipps sind abschaltbar
-- **Schwierigkeit (5):** kommt aus Land und Szenario und aus vier Einstellungen: Klugheit der Bots, Häufigkeit von Krisen, Geduld des Volkes, Hilfe der Berater. Bots schummeln auf keiner Stufe
-- **Eisenmodus (5):** auf Wunsch nur ein Spielstand, jede Entscheidung ist endgültig
+- **Drei Voreinstellungen (V1.24):** Entspannt, Ausgewogen oder Unruhige Zeiten, dazu ein Regler für die Stärke der Opposition, auf Wunsch aus
+- **Schwierigkeit (5):** kommt aus Land und Szenario und aus acht Reglern: Klugheit der Bots, Häufigkeit von Krisen, Geduld des Volkes, Hilfe der Berater, Konflikte in der Welt, Unruhe im Inneren, Stärke der Opposition und Schonfrist. Die drei Voreinstellungen stellen alle auf einmal. Atomwaffen, Naturkatastrophen, Putsche und Schnapsideen lassen sich abschalten, und ein freier Modus kennt keine Abwahl. Jeder Konflikt braucht auf jeder Stufe einen Grund, und Bots schummeln auf keiner (`WELT.md`, Abschnitt 10)
+- **Eisenmodus (5):** auf Wunsch nur ein Spielstand, jede Entscheidung und jede Einstellung ist endgültig
 - **Staatseditor:** Name, Flagge und Stärken vor dem Start (3). Der Rest folgt mit der ganzen Welt (5): Staatsform, Führung, Werte der Regionen, Schwächen, Startszenario, die Bot-Staaten und eigene Staaten auf der echten Karte. Auch die brauchen im Spiel Anerkennung. Eigene Szenarien lassen sich speichern und teilen
 
 ### 5.21 Bedienung und Oberfläche
@@ -744,8 +746,10 @@ Der Krieg steht vor der vollen Diplomatie, weil er mit acht Staaten leichter zu 
 - **Tempo:** Ein Monat dauert 24 Sekunden, 30 Monate laufen bei Normaltempo also in rund 12 Minuten durch. Mit Planen in der Pause soll ein Durchgang höchstens 20 Minuten dauern
 - **Entscheidungen:** alle 3 bis 5 Monate eine, also alle 1 bis 2 Minuten, dazu Bau, Gesetze, Warnungen und Wahlkampf. Mindestens 16 verschiedene Anlässe, einige mit einem Nachspiel 6 Monate später
 - **Nie eine Sackgasse:** Was fehlt, verkauft ein namenloser Weltmarkt teurer. Selbst herstellen lohnt sich immer mehr
-- **Nach der Wahl:** Gewinnst du, geht es weiter. Verlierst du, nennt das Spiel die wahren Gründe, und du beginnst eine neue Partie oder spielst ohne Wahlen weiter. Der volle Weg nach dem Sturz kommt später (Abschnitt 4)
+- **Nach der Wahl:** Gewinnst du, geht es weiter, mit V1.25 in eine zweite Amtszeit mit eigenen Themen. Verlierst du, nennt das Spiel die wahren Gründe, und du beginnst eine neue Partie, spielst ohne Wahlen weiter oder gehst ab V1.26 für 12 Monate in die Opposition. Der volle Weg nach dem Sturz kommt später (Abschnitt 4)
 - Der Startwert verteilt Trümmer, Häuser und Ereignisse jedes Mal etwas anders, die Karte bleibt gleich
+
+**So wird V1 danach vertieft** (`IDEEN-2026-12-29.md`, Kapitel 48 bis 50, Pakete V1.22 bis V1.26): Zuerst bekommt die Opposition ein Gesicht, dann folgt das Radioduell. Danach kommen die Voreinstellungen, die zweite Amtszeit und die kurze Opposition. Jedes Paket ist für sich spielbar, und alte Spielstände laden weiter. Verschiebt eines die Wahl, wird neu gemessen, ob das Fertig-Kriterium oben noch stimmt.
 
 ### Zwei Spielarten
 
@@ -907,7 +911,7 @@ Das größte Risiko sind die Bots. Deshalb bleibt der Europa-Testlauf erhalten, 
 
 ## 9. Erweiterungen
 
-Zusatzideen ohne feste Zusage stehen in `ERWEITERUNGEN.md`, zum Beispiel eine Gegenkandidatin mit gutem Gedächtnis, Bürgermeister mit eigenem Kopf und Mehrspieler. Sie kommen einzeln dazu, nie mehrere auf einmal, und nur, wenn sie die Leitlinie aus Abschnitt 0 erfüllen.
+Zusatzideen ohne feste Zusage stehen in `ERWEITERUNGEN.md`, zum Beispiel Bürgermeister mit eigenem Kopf, Erfinder in der Garage und Mehrspieler. Sie kommen einzeln dazu, nie mehrere auf einmal, und nur, wenn sie die Leitlinie aus Abschnitt 0 erfüllen.
 
 ## 10. Arbeitspakete
 
@@ -915,7 +919,7 @@ Die nächsten konkreten Pakete, in empfohlener Reihenfolge. Jede Zeile kann ein 
 
 ### Erste spielbare Version: Westdeutschland 1950
 
-Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und die Bots benutzen sie mit. Spielbare Zwischenstände: nach V1.5 (Aufbau), nach V1.8 (Volk und Geld). V1.12 ist die Abnahme und kommt zuletzt, nach V1.13 bis V1.17.
+Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und die Bots benutzen sie mit. Spielbare Zwischenstände: nach V1.5 (Aufbau), nach V1.8 (Volk und Geld). V1.12 ist die Abnahme und kommt zuletzt, nach V1.13 bis V1.17. V1.18 bis V1.26 vertiefen V1. V1.23 und V1.26 bauen auf V1.22 auf, V1.24 braucht sie für den Regler der Opposition.
 
 | Nr. | Paket | Fertig, wenn ... | Stand |
 |---|---|---|---|
@@ -940,6 +944,11 @@ Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und d
 | V1.19 | Alt oder neu aufbauen | jede Stadt ohne Trümmer einmal fragt, ob sie ihr altes Gesicht oder breite Straßen und moderne Häuser bekommt, beides sich lohnt und das Stadtbild danach für immer so bleibt | in Arbeit |
 | V1.20 | Satire | je Wahlperiode zwei verfeindete Vereine auftreten, die aus der echten Lage wachsen und mehrere Antworten mit Folgen zulassen, dazu Anzeigen, Radio und Ämter kommen, und bei Hunger, Kälte und ernsten Akten jeder Witz schweigt | in Arbeit |
 | V1.21 | Easter Eggs und Kuriositäten | 14 Fundstücke versteckt sind, das Album sagt, was daran wahr ist, und kein Fund den Spielstand ändert | ✓ gebaut |
+| V1.22 | Gegenkandidatur | 12 Monate vor der Wahl eine von drei Figuren antritt, nämlich die der unzufriedensten Gruppe, und die Presse das 3 Monate vorher ankündigt, sie höchstens drei Vorwürfe erhebt, die alle in dieser Partie wirklich geschehen sind, ihre nächste Reise einen Monat vorher in der Zeitung steht, sie ein eigenes Versprechen gibt, du auf fünf Arten antworten kannst und jede Folge vorher dasteht, jeder ihrer höchstens 6 Punkte mit Grund in der Umfrage steht, und wer der Beraterin folgt, weiter knapp bis gut gewinnt, aber knapper als bisher, während durchweg schlechte Antworten meist verlieren (Kapitel 48, `POLITIK.md`, Abschnitt 4) | in Arbeit |
+| V1.23 | Radioduell | 2 Monate vor der Wahl drei Fragen aus deiner echten Amtszeit kommen, vor jeder Antwort dasteht, welche Gruppe sie gewinnt, welche sie kostet und ob sie belegt ist, ein belegter Erfolg die Runde gewinnt und ein Bluff danach in der Zeitung auffliegt, Duell und Gegenkandidatur zusammen nie mehr als 6 Punkte verschieben und dieselben Antworten immer dasselbe Ergebnis bringen (Kapitel 48) | geplant |
+| V1.24 | Voreinstellungen und Stärke der Opposition | man vor dem Start Entspannt, Ausgewogen oder Unruhige Zeiten wählt, Ausgewogen Schritt für Schritt das heutige Spiel ist, ein Regler die Opposition sanft, normal, hart oder aus stellt, beides sich mitten in der Partie ändern lässt, ein alter Spielstand als Ausgewogen weiterläuft, jede Krise auf jeder Stufe ihren sichtbaren Grund behält und der Testspieler auf den drei Stufen messbar verschieden abschneidet (Kapitel 49, `WELT.md`, Abschnitt 10) | geplant |
+| V1.25 | Zweite Amtszeit | nach einem Sieg 48 Monate lang höchstens 4 Monate zwischen zwei Entscheidungen liegen, die Ansprüche sichtbar steigen und jeder an einem Wert hängt, den es schon gibt, Zuzug, Aufschwung und eigene Armee in einer Reihenfolge kommen, die aus der Lage folgt, eines von drei Großprojekten rund 40 Monate wächst und danach auf der Karte steht, die Versprechen aus dem Wahlkampf eingefordert werden und die Beraterin im Test auch die zweite Wahl gewinnen kann (Kapitel 50) | geplant |
+| V1.26 | Kurze Opposition | man nach einer verlorenen Wahl neben neuer Partie und freiem Spiel 12 Monate Opposition wählen kann, die Siegerin oder der Sieger nach Programm und nach denselben Regeln regiert, man jeden Monat genau eine von vier Aktionen hat, deren Folgen vorher dastehen, eine schlechte Regierung im Test deine Rückkehr leichter macht als eine gute und man das Land genau so übernimmt, wie es dann dasteht (Kapitel 50, `POLITIK.md`, Abschnitt 9) | geplant |
 
 ### Gleich nach V1
 
@@ -1012,7 +1021,7 @@ Spielbare Zwischenstände: nach 5b.4 (Flotten und Luftwaffe), nach 5b.7 (Kolonie
 | 5b.7 | Weltbank, Konzerne und Entwicklungshilfe | Weltbank und Konzerne nach eigenen Zielen handeln, man ihre Angebote annehmen, verhandeln oder ablehnen kann und Hilfe an ein armes Land Einfluss bringt, um den andere Geber mitbieten |
 | 5b.8 | Gebiet ohne Krieg | Gebiet, Pacht und Stützpunkte am Verhandlungstisch zu haben sind und ein Grenzstreit vor das Schiedsgericht kommen kann |
 | 5b.9 | Bodenschätze | ein Geologe neue Vorkommen findet, die auch kleiner als erwartet sein können |
-| 5b.10 | Schwierigkeit und Staatseditor | vier Einstellungen die Partie spürbar ändern, ohne dass Bots andere Kosten haben, der Eisenmodus funktioniert und ein eigenes Szenario als Datei gespeichert und auf einem anderen Rechner geladen werden kann |
+| 5b.10 | Schwierigkeit und Staatseditor | acht Regler und die drei Voreinstellungen aus V1.24 die Partie spürbar ändern, ohne dass Bots andere Kosten haben, „Unruhige Zeiten“ im Testlauf mehr Konflikte bringt als „Entspannt“, aber keinen ohne Grund, abgeschaltete Atomwaffen, Naturkatastrophen, Putsche und Schnapsideen in der ganzen Partie nicht vorkommen, der freie Modus ohne Abwahl und der Eisenmodus funktionieren und ein eigenes Szenario als Datei gespeichert und auf einem anderen Rechner geladen werden kann (Kapitel 49) |
 | 5b.11 | Söldnergruppen | ein Söldnermarkt Gruppen mit Namen, Ruf, Anführer, Können und Preis zeigt, ein Vertrag Dauer, Auftrag und Sold festlegt, eine unbezahlte Gruppe erst streikt und dann plündert oder überläuft und ihre Verbrechen auf dich zurückfallen |
 | 5b.12 | Ein Land abriegeln | man Häfen, Bahnlinien und Grenzen eines Landes zugleich sperren kann, Nachbarn mitmachen oder Lücken lassen, sich der Gegner mit Rationieren, Schmuggel, Ausbruch oder Luftbrücke wehrt und langes Aushungern andere Staaten gegen dich aufbringt |
 

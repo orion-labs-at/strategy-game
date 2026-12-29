@@ -318,16 +318,85 @@ Er beginnt 6 Monate vor der Wahl.
 | Besuch in einer Region | 15 Geld | + 5 in dieser Region, 3 Monate lang |
 | Versprechen | keine | + 8 sofort, gehalten + 7, gebrochen − 13 |
 | Wahlgeschenk | 60 Geld | + 6 bei einer Gruppe, jedes weitere wirkt halb |
-| Angriff auf den Gegner | 20 Geld | − 4 beim Gegner, ohne Beleg − 6 bei dir |
+| Angriff auf die Gegenkandidatur | 20 Geld | − 4 beim Gegner, ohne Beleg − 6 bei dir |
 | Fernsehduell (7) | keine | einmal je Wahlkampf, siehe unten |
 
 Welcher Ton in einer Rede passt, steht in Abschnitt 11. Ein Versprechen hat eine Frist von 10 Monaten. Gebrochene merkt sich das Volk, und die Presse druckt sie im nächsten Wahlkampf noch einmal.
 
 Du bleibst im Amt, wenn du am Wahltag mindestens 50 % erreichst, allein oder mit Partnern. In V1 zählt dafür die Zustimmung je Bezirk, gewichtet nach Einwohnern, und der Wahlabend zeigt jeden Bezirk einzeln. **Gewürfelt wird nicht:** Das Ergebnis ist die Stimmung. Nur wenn sie weniger als 1 Punkt von 50 % entfernt liegt, entscheidet die Wahlbeteiligung. Wer zufrieden ist, geht eher wählen, wer hungert oder friert, bleibt eher zu Hause. Was nach einer Niederlage kommt, steht in Abschnitt 9.
 
+### Die Gegenkandidatur (V1.22)
+
+Die Opposition bekommt ein Gesicht (`IDEEN-2026-12-29.md`, Kapitel 48, alle Zahlen sind Startwerte). Jede der drei anderen Parteien hat eine erfundene Spitzenfigur:
+
+| Partei | Figur | Stark | Schwach |
+|---|---|---|---|
+| Bund der Arbeit | ein früherer Bergmann aus Essen | laut und nahbar | bei Zahlen |
+| Freie Wirtschaft | eine Unternehmerin aus Hamburg | kühl und schlagfertig | wirkt abgehoben |
+| Hofbund | ein Bauer aus Bayern | bodenständig und stur | in Großstädten fremd |
+
+Kapitel 48 schlägt Namen vor. Wie alle Namen werden sie vor der Veröffentlichung gegen echte Personen geprüft. Der Nachname des Bergmanns klingt nach echten Personen jener Zeit und sollte ersetzt werden (offen).
+
+| Vor der Wahl | Erste Wahl | Was geschieht |
+|---|---|---|
+| 15 Monate | Monat 15 | Die Presse kündigt an, wer gegen dich antreten könnte und warum |
+| 12 Monate | Monat 18 | Die Figur tritt an, deren Gruppe am unzufriedensten ist |
+| 6 Monate | Monat 24 | Jeden Monat reist sie in den Bezirk, in dem sie am meisten holen kann. Die nächste Station steht einen Monat vorher in der Zeitung |
+| 2 Monate | Monat 28 | Radioduell (V1.23) |
+
+Die Abstände gelten auch vor jeder weiteren Wahl. Wer ohne Wahlen spielt, hat keine Gegenkandidatur.
+
+- **Vorwürfe:** bis zu drei, und nur, was in dieser Partie wirklich geschehen ist: gebrochene Versprechen, Hunger oder Kälte, Steuererhöhungen, teure Schnapsideen. Festgehalten wird das in dem Monat, in dem es geschieht, denn die Chronik lässt alte Einträge fallen
+- **Eigenes Versprechen:** Es passt zum Programm ihrer Partei
+- **Grenze:** Zusammen mit dem Duell verschiebt sie höchstens etwa 6 Punkte. Jeder Punkt steht mit Grund in der Umfrage. Gewürfelt wird nicht
+
+| Deine Antwort | Preis | Wirkung |
+|---|---|---|
+| Hinterherreisen | dein Besuch in diesem Monat | Du antwortest vor Ort. Das geht auch, wenn du in diesem Bezirk vor weniger als 8 Monaten warst (Vorschlag) |
+| Das Problem lösen | was die Lösung kostet | Der Vorwurf verliert seine Wirkung, sobald der Wert stimmt |
+| Ihr Versprechen übernehmen | Geld, und eine andere Gruppe ärgert sich | Es zieht nicht mehr. Dafür zählt es als dein Wahlversprechen (Vorschlag) |
+| Ihre Schwäche angreifen | kann als unfair gelten | wirkt nur einmal. Es geht um Programm und Auftreten, nie um Herkunft oder Geschlecht |
+| Nicht antworten | nichts | Ihre Punkte bleiben, du holst deine woanders |
+
+**Zu sehen und zu hören:** Plakate in der Farbe der Partei und kleine Kundgebungen im besuchten Bezirk, Schlagzeilen, ihr Porträt in der Umfrage.
+
+**Nach der Wahl:** Gewinnst du, gratuliert sie oder kündigt Widerstand an. Ab Etappe 6a kannst du sie ins Kabinett holen: Das bringt ihre Wähler und eine Rivalin oder einen Rivalen am eigenen Tisch. Verlierst du, übernimmt sie das Amt und setzt ihr Versprechen um (Abschnitt 9).
+
+### Radioduell (V1.23)
+
+- Drei Fragen aus deiner wirklichen Amtszeit. Jede Antwort spricht eine Gruppe an und kostet bei einer anderen, beides steht vorher da
+- Wer einen Erfolg nennt, den die Zahlen belegen, gewinnt die Runde. Bei einer Antwort ohne Beleg steht dabei, dass die Presse sie prüft und was das kostet
+- Applaus und Buhrufe folgen dem Ausgang der Runde. Lautsprecher aus heißt: Dasselbe steht als Text da
+- Es ist der Vorläufer des Fernsehduells. Beide benutzen dieselben Bausteine
+
+### Zweite Amtszeit (V1.25)
+
+Nach dem Wiederaufbau kommt der Wohlstand (`IDEEN-2026-12-29.md`, Kapitel 50). Die zweite Amtszeit dauert wie bisher 48 Monate. Alle Einzelheiten sind Vorschläge.
+
+**Die Ansprüche steigen.** Was 1951 reichte, gilt 1954 als wenig. Neue Werte braucht es dafür nicht, und nichts zählt doppelt: Die steigende Erwartung aus `REGELN.md`, Abschnitt 16, wird fortgeführt, nicht ergänzt.
+
+| Anspruch | Hängt an |
+|---|---|
+| eine eigene Wohnung | Wohnstufe und freie Plätze |
+| ein Kühlschrank | Güter in den Läden |
+| Freizeit | Gesetz zur Arbeitszeit |
+
+**Drei große Themen,** die Lage bestimmt die Reihenfolge:
+
+| Thema | Kommt früh, wenn | Worum es geht |
+|---|---|---|
+| Zuzug | Arbeitskräfte fehlen | Menschen kommen, Wohnungen und Schulen werden knapp. Der volle Umgang mit Zuwanderung folgt in Etappe 7 |
+| Wer bekommt den Aufschwung? | Wirtschaft und Kasse wachsen | höhere Löhne, niedrigere Steuern oder Straßen und Bahn |
+| Eine eigene Armee? | die beiden anderen entschieden sind | Ja, später oder nein. Das ändert nur Haushalt, Stimmung und Arbeitskräfte. Ein Ja braucht die Zustimmung der Westmächte (`WELT.md`, Abschnitt 3). Verbände gibt es dadurch noch nicht. Mit dem Militär wird daraus das Gesetz Wehrdienst |
+
+- **Großprojekt:** Autobahn, Fernsehturm oder Messegelände, eines von dreien, rund 40 der 48 Monate. Es ist ein Vorhaben im eigenen Land, kein Wettlauf wie die Großprojekte der Etappe 9. Gerechnet wird in Monaten, weil ein Monat hier 24 Sekunden dauert. Der Fernsehturm zählt ab Etappe 7 als Wahrzeichen
+- **Versprechen einlösen:** Ein Wahlversprechen wird wie bisher einen Monat vor der Wahl geprüft und 12 Monate nach der Wahl noch einmal (Vorschlag). Wer es nur bis zum Wahltag gehalten hat, hat es gebrochen
+- **Die Gegenseite lernt:** Sie bereitet sich auf die Themen vor, bei denen sie beim letzten Mal schwach war
+- **Amtsmüdigkeit:** Ab der dritten Amtszeit sinkt der Grundwert der Stimmung langsam und steht als eigener Grund in der Umfrage. Sichtbare Erfolge halten das auf. Unter eine feste Grenze sinkt er nie, damit das Spiel endlos bleibt (Vorschlag)
+
 ### Fernsehduell (Etappe 7, ab 1960)
 
-Es braucht das Fernsehnetz. Du trittst gegen die Spitze der stärksten Oppositionspartei an.
+Es braucht das Fernsehnetz und löst das Radioduell ab. Du trittst gegen die Figur an, die zur Wahl steht (siehe „Die Gegenkandidatur“).
 
 - Drei Fragen kommen, immer zu den drei größten Sorgen im Land. Du antwortest mit einem Ton aus Abschnitt 11 und kannst dich auf das berufen, was du wirklich erreicht hast
 - Gewonnen + 4, verloren − 4 bei allen Gruppen, mal dem Anteil des Volkes, der einen Fernseher hat (Abschnitt 6, Propaganda). Wer mit leeren Regalen von Wohlstand spricht, verliert sicher
@@ -593,7 +662,7 @@ Fremde Agenten sind auch in deinem Land. Hast du einen entdeckt, wählst du:
 
 ## 9. Nach dem Amt
 
-**In V1** ist es noch einfach: Nach einer verlorenen Wahl siehst du die wahren Gründe und beginnst eine neue Partie oder spielst ohne Wahlen weiter. Alles Folgende kommt später, die Etappen stehen dabei.
+**In V1** ist es noch einfach: Nach einer verlorenen Wahl siehst du die wahren Gründe und beginnst eine neue Partie oder spielst ohne Wahlen weiter. Mit V1.26 kommt die kurze Opposition als dritter Weg dazu. Alles andere folgt später, die Etappen stehen dabei.
 
 Kein Sturz beendet die Partie. Abwahl, Putsch, Umsturz, ein verlorener Krieg, Rücktritt oder Tod beenden nur eine Amtszeit.
 
@@ -609,7 +678,7 @@ Am Ende jeder Amtszeit steht ein Urteil, zum Beispiel Reformer, Baumeister, Befr
 | Du behältst | Land, Schulden, Verträge | Anhänger, Privatvermögen, Freunde und Feinde |
 | Dein Land | regierst du | regiert ein Bot nach denselben Regeln |
 | Möglich nach | jedem Ende einer Amtszeit | Abwahl, Putsch, Umsturz oder einer Niederlage, nach der der Sieger eine andere Regierung einsetzt |
-| Ab Etappe | 3 | 6 in der Opposition, 8 in Untergrund und Exil |
+| Ab Etappe | 3 | V1.26 in der kurzen Opposition, 6 in der vollen, 8 in Untergrund und Exil |
 
 Du wählst direkt nach dem Urteil. Wer das Land behält, spielt wie bisher weiter. Wer der Person folgt, fängt klein an.
 
@@ -633,6 +702,25 @@ Die Zustimmung beginnt bei 50. Ab Etappe 6 kannst du jemanden aufbauen, und davo
 
 - Im Gefängnis kommt alle 3 Monate eine Gelegenheit: Ausbruch mit Helfern, Austausch, Amnestie oder ein Angebot der Regierung. Nach höchstens 12 Monaten bist du frei, im Exil oder begnadigt. Zuschauen soll niemand
 - Ein Sturz kündigt sich an. Wer vorher ein Konto im Ausland, einen Fluchtweg und Freunde hat, landet weicher (Abschnitt 11)
+
+### Kurze Opposition (V1.26)
+
+Eine einfache Vorstufe zur vollen Opposition (`IDEEN-2026-12-29.md`, Kapitel 50). Sie dauert 12 Monate und endet mit einer Neuwahl, bewusst kürzer als eine volle Amtszeit. Danach gilt wieder der normale Abstand von 48 Monaten.
+
+- Die Figur, die dich geschlagen hat, regiert nach ihrem Programm und nach denselben Regeln wie du. Du kannst nicht bauen und keine Steuern ändern
+- Jeden Monat hast du eine Aktion. Was sie bringt und kostet, steht vorher da
+
+| Aktion | Wirkt am besten, wenn |
+|---|---|
+| Einen Fehler der Regierung anprangern | es wirklich einer ist. Ohne Beleg glaubt dir niemand |
+| Einen Bezirk besuchen | dort eine Gruppe unter der neuen Politik leidet |
+| Ein neues Programm vorstellen | es die Gruppen anspricht, die du verloren hast |
+| Spenden sammeln | die nächste Aktion Geld braucht |
+
+- Zurück gewinnst du vor allem Gruppen, denen es unter der neuen Regierung schlechter geht. Regiert sie gut, wird es schwer
+- **Rückkehr:** Du übernimmst das Land so, wie es dann dasteht. Der Abzug aus der Kasse, den das Spiel ohne Wahlen kostet, gilt hier nicht
+- **Scheitert sie,** bleiben die neue Partie und das Spiel ohne Wahlen
+- Ab Etappe 6b dauert die Opposition bis zur nächsten regulären Wahl, mit Fragen im Parlament und eigener Bewegung
 
 ### Eine Bewegung aufbauen (friedlich ab Etappe 6, im Untergrund ab 8)
 
@@ -854,6 +942,7 @@ Ein Beispiel, das ohne festes Drehbuch entstehen kann. Du regierst Österreich a
 - **Etappe 2:** Parteien, Abstimmungen, Koalition, Wahlen, einfache Schlagzeilen
 - **Etappe 3:** Startwahl Demokratie oder Diktatur, Dekrete, Machtstützen und Putschgefahr, Urteil der Geschichte und Nachfolger, Ereignisse mit Auswegen
 - **V1:** drei Gruppen und vier Parteien in beiden Spielarten, Wohnungsbau und Mitbestimmung, Stimmung je Bezirk, Entscheidungen mit Absendern und Nachspiel, ein Blatt je Gruppe, Bürger zum Anklicken, Leserbriefe, Wahlkampf mit Besuchen und Wahlabend
+- **V1.22 bis V1.26:** Gegenkandidatur, Radioduell, Stärke der Opposition, zweite Amtszeit, kurze Opposition
 - **Etappe 4:** Gesetz Wehrdienst
 - **Etappe 5:** Gipfeltreffen, Deals aus allem, Vertrauen und Gedächtnis, Gesetz über Söldner
 - **Etappe 6a:** acht Gruppen und Veteranen, Stimmung in jeder Region der Welt, Proteste in sechs Stufen mit Anführern und sechs Antworten, fünf Medien, Journalisten, Skandale, Ausschuss, Misstrauensvotum, voller Wahlkampf mit Reden, auch vom Balkon

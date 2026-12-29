@@ -509,7 +509,15 @@ Wie schwer eine Partie wird, entscheidet zuerst **die Wahl von Land und Szenario
 | schwer | Polen, Jugoslawien, Indien | Schäden oder Hunger, mächtige Nachbarn |
 | sehr schwer | Haiti, Äthiopien, Südkorea | arm, bedroht oder ohne Verwaltung |
 
-Dazu kommen vier Regler, die du auch während der Partie ändern kannst:
+Dazu kommen drei **Voreinstellungen** (`IDEEN-2026-12-29.md`, Kapitel 49). Eine davon wählst du vor dem Start:
+
+| Voreinstellung | Was dich erwartet |
+|---|---|
+| **Entspannt** | ruhiger Aufbau, seltene Krisen, friedliche Nachbarn, viel Hilfe der Berater |
+| **Ausgewogen** | das normale Spiel |
+| **Unruhige Zeiten** | häufige Krisen, Streiks und Kriege, angriffslustige Bots |
+
+Jede stellt nur die Regler darunter. Du kannst jeden einzeln ändern, auch während der Partie, nur im Eisenmodus nicht (Startwerte):
 
 | Regler | Sanft | Normal | Hart |
 |---|---|---|---|
@@ -517,11 +525,21 @@ Dazu kommen vier Regler, die du auch während der Partie ändern kannst:
 | Häufigkeit von Krisen | alle 12 bis 15 Monate | alle 8 bis 14 Monate | alle 5 bis 9 Monate |
 | Geduld des Volkes | Stimmung sinkt 25 % langsamer | wie beschrieben | Stimmung sinkt 25 % schneller |
 | Hilfe der Berater | Vorschlag mit Grund | nur Warnungen | keine, bis du fragst |
+| Konflikte in der Welt | Spannungen wachsen langsamer, Bots greifen spät zum harten Mittel | wie beschrieben | Spannungen wachsen schneller, Bots greifen früh dazu |
+| Unruhe im Inneren | Streiks, Proteste und Aufstände reifen langsamer | wie beschrieben | sie reifen schneller |
+| Stärke der Opposition | die Gegenkandidatur greift selten an, oder sie ist aus | wie beschrieben (`POLITIK.md`, Abschnitt 4) | sie nutzt jeden Fehler |
+| Schonfrist | 5 Jahre ohne Angriff oder Ultimatum von außen | 1 Jahr | keine |
 
-- **In V1** gilt ein eigener Takt für Entscheidungen, alle 3 bis 5 Monate. Den Regler für Krisen gibt es dort noch nicht
+**Schalter:** Atomwaffen, Naturkatastrophen, Putsche und Schnapsideen lassen sich einzeln abschalten, dazu die Startprobleme (Vorschlag). Der **freie Modus** kennt keine Abwahl, für reinen Aufbau. Ohne Wahlen weiterspielen konntest du bisher nur nach einer Niederlage.
+
+- **Jeder Konflikt braucht auf jeder Stufe einen Grund.** Eine Einstellung ändert nur, wie schnell Spannungen wachsen und wie früh Bots zum harten Mittel greifen. Vorwarnzeiten bleiben gleich, auch die 6 Monate, die ein Bot für einen Krieg braucht
+- **Die Schonfrist** hält nur Angriffe von außen fern. Wahlen, Wirtschaft und Ereignisse laufen weiter, sonst gäbe es nichts zu entscheiden
+- **Gleicher Startwert, gleiche Partie:** Eine geänderte Einstellung ist ein Befehl wie jeder andere und steht im Spielstand
+
+- **In V1** gilt ein eigener Takt für Entscheidungen, alle 2 bis 4 Monate. Mit V1.24 kommen dort die drei Voreinstellungen und der Regler für die Opposition. Sie ändern den Takt, die Geduld des Volkes und die Gegenseite. Die Beraterin hilft in allen dreien wie bisher und bleibt abschaltbar. Kriege und Nachbarn, die handeln, gibt es dort erst mit Etappe 5a. Ein alter Spielstand läuft als „Ausgewogen“ weiter
 - **Erklärt wird beim ersten Mal:** Die erste Wahl, der erste Skandal und der erste Krieg bekommen eine kurze Erklärung, auf jeder Stufe. Danach steht sie im Präsidentenbüro zum Nachschlagen
 - **Bots schummeln nie,** auch nicht auf „Hart“. Sie bekommen keine Waren, keine Truppen und kein Wissen geschenkt
-- **Eisenmodus:** ein einziger Spielstand, der jeden Monat überschrieben wird. Keine Entscheidung lässt sich zurücknehmen. Die Wahl gilt für die ganze Partie
+- **Eisenmodus:** ein einziger Spielstand, der jeden Monat überschrieben wird. Keine Entscheidung lässt sich zurücknehmen. Die Wahl gilt für die ganze Partie, und auch die Regler stehen dann fest
 
 ### Staatseditor
 
@@ -862,9 +880,9 @@ Beides verändert die Spannung zwischen den Blöcken und steht in `MILITAER.md`,
 Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in einer Testpartie nur Arbeit macht, wird vereinfacht oder gestrichen.
 
 - **Etappe 3:** Europakarte, acht Staaten mit Zielen und Gründen, einfacher Weltmarkt, einfacher Staatseditor
-- **V1:** Heimatkarte von ganz Westdeutschland, elf Waren mit Ketten für Brot, Konserven und Kohle, namenloser Weltmarkt, Arbeitswege, Lebensstandard, Winter, sichtbarer Verkehr
+- **V1:** Heimatkarte von ganz Westdeutschland, elf Waren mit Ketten für Brot, Konserven und Kohle, namenloser Weltmarkt, Arbeitswege, Lebensstandard, Winter, sichtbarer Verkehr. Mit V1.24 drei Voreinstellungen
 - **Etappe 4:** Spannungen der acht Staaten, Pläne in mehreren Schritten, geplante Kriege der Bots
-- **Etappe 5:** alle 80 Staaten mit Führung, Charakter und gestaffeltem Denken, Szenarien und Schwierigkeit, Bündnisse, Weltrat, Handelswege, Engstellen, Pipelines, Verträge und Sanktionen, Konvois, Kolonien, Gebietskauf, Schiedsgericht, Seegrenzen und Fischerei, Entwicklungshilfe, Regen, Sturm und Winter mit Folgen, voller Staatseditor, erste nichtstaatliche Akteure mit Söldnergruppen, Bots, die sich anpassen, seltene Figuren
+- **Etappe 5:** alle 80 Staaten mit Führung, Charakter und gestaffeltem Denken, Szenarien, Schwierigkeit mit acht Reglern, Schaltern und freiem Modus, Bündnisse, Weltrat, Handelswege, Engstellen, Pipelines, Verträge und Sanktionen, Konvois, Kolonien, Gebietskauf, Schiedsgericht, Seegrenzen und Fischerei, Entwicklungshilfe, Regen, Sturm und Winter mit Folgen, voller Staatseditor, erste nichtstaatliche Akteure mit Söldnergruppen, Bots, die sich anpassen, seltene Figuren
 - **Etappe 6:** Flüchtlinge und Grenzen, Hilfsorganisationen, Unglücke in Gruben und Werken, Werte und Minderheiten als Teil der Stimmung
 - **Etappe 7:** Schmuggel, Öl-Kartell, Ernte, Trockenheit und Hochwasser, Umwelt und Naturkatastrophen, wachsende Städte und Slums
 - **Etappe 8:** Exilregierungen und Bewegungen gestürzter Anführer
@@ -877,5 +895,6 @@ Ein System kommt erst, wenn seine Grundlage steht und es Spaß bringt. Was in ei
 - In Hunderten Partien ohne Bild geht kein Staat ohne Ursache pleite, gewinnt nicht immer derselbe, und nie geschieht lange gar nichts
 - Kein Bot beginnt einen Krieg ohne Grund, der im Dossier steht, und ohne 6 Monate Vorbereitung
 - Bots bekommen auf keiner Stufe der Schwierigkeit Waren, Truppen oder Wissen geschenkt
+- „Unruhige Zeiten“ bringt mehr Konflikte als „Entspannt“, aber keinen einzigen ohne Grund im Dossier
 - Eine gesperrte Engstelle lenkt den Handel um und hebt Preise, ohne dass Waren verloren gehen
 - Flüchtlinge bleiben als Einwohner gezählt, bis sie am Ziel oder zurück sind
