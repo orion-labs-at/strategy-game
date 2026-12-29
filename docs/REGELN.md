@@ -238,7 +238,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Mit leerer Kasse und allen teuren Gesetzen gewinnt niemand eine Wahl
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Alt oder neu: In jeder Größe und jedem Bezirk ist das alte Stadtbild beliebter und das neue schneller. Das neue kostet immer mehr als die Notwohnungen, die es erspart. Mit beidem lässt sich die erste Wahl gewinnen
-- Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Jede Station steht einen Monat vorher fest, und wer davor oder danach hinfährt, macht die Rede wirkungslos. Europa und das Spiel ohne Wahlen haben nie eine. In der Zeitung steht sie höchstens einmal im Monat, und in jeder Ausgabe bekommt auch die Regierung etwas ab
+- Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Jede Station steht einen Monat vorher fest, und wer davor oder danach hinfährt, macht die Rede wirkungslos. Ihr Versprechen selbst zu beschließen halbiert die Reden, der Antrag allein nicht. Europa und das Spiel ohne Wahlen haben nie eine. In der Zeitung steht sie höchstens einmal im Monat, und in jeder Ausgabe bekommt auch die Regierung etwas ab
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 - Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
 - Spuren, Fundstücke, Umzüge und Easter Eggs teilen sich kein Feld und sperren keinen Bauplatz. Danach zu suchen ändert den Spielstand nicht
@@ -295,18 +295,18 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 704 Tests in 32 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
+`npm run pruefen` läuft ohne Fehler: 706 Tests in 32 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
 | Nichts tun | 0 von 32, davon 7 schon vorher gestürzt | 19,4 % | 16,8 bis 23,4 % | 19,5 %, 0 Siege |
-| Der Beraterin folgen, Entscheidungen gemischt | 32 von 32 | 58,4 % | 51,0 bis 69,2 % | 59,4 %, 32 Siege |
-| Der Beraterin folgen, gute Entscheidungen | 32 von 32 | 64,5 % | 54,7 bis 70,6 % | 65,7 %, 32 Siege |
-| Der Beraterin folgen, schlechte Entscheidungen | 19 von 32 | 50,7 % | 39,9 bis 57,4 % | 52,6 %, 24 Siege |
-| Der Beraterin folgen, aber nie einen Bezirk besuchen | 16 von 32 | 50,7 % | 44,3 bis 61,5 % | 54,4 %, 29 Siege |
+| Der Beraterin folgen, Entscheidungen gemischt | 32 von 32 | 58,3 % | 51,0 bis 69,2 % | 59,4 %, 32 Siege |
+| Der Beraterin folgen, gute Entscheidungen | 32 von 32 | 64,6 % | 54,7 bis 71,1 % | 65,7 %, 32 Siege |
+| Der Beraterin folgen, schlechte Entscheidungen | 19 von 32 | 50,7 % | 39,9 bis 57,5 % | 52,6 %, 24 Siege |
+| Der Beraterin folgen, aber nie einen Bezirk besuchen | 16 von 32 | 50,8 % | 44,3 bis 61,5 % | 54,4 %, 29 Siege |
 | Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 32, davon 1 schon vorher gestürzt | 42,3 % | 35,6 bis 49,0 % | 46,2 %, 2 Siege |
 
-Beim Folgen mit gemischten Entscheidungen tritt Schürkamp 9 Mal an, Stüven 12 Mal und Weidacher 11 Mal. Am Wahltag kosten die Vorwürfe dann im Mittel 0,6 Punkte und die Reden 0,8. Wer nie hinfährt, verliert allein durch die Reden 2,4. Die 6 Punkte, die beides zusammen höchstens kosten darf, wurden in einer einzigen Partie erreicht. Die Pause für Briefe und Akten verschiebt nur: Von 7,3 gewöhnlichen und ernsten Akten fällt keine weg, von 5,1 Leserbriefen fehlt in jeder 16. Partie einer.
+Beim Folgen mit gemischten Entscheidungen tritt Schürkamp 9 Mal an, Stüven 12 Mal und Weidacher 11 Mal. Am Wahltag kosten die Vorwürfe dann im Mittel 0,6 Punkte und die Reden 0,8. Wer nie hinfährt, verliert allein durch die Reden 2,3. Ihr Versprechen beschließt beim Folgen in 4 Partien die Regierung selbst, mit guten Entscheidungen in 9. Die 6 Punkte, die beides zusammen höchstens kosten darf, wurden in einer einzigen Partie erreicht. Die Pause für Briefe und Akten verschiebt nur: Von 7,3 gewöhnlichen und ernsten Akten fällt keine weg, von 5,1 Leserbriefen fehlt in jeder 16. Partie einer.
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
@@ -686,8 +686,9 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - **Vier Reden,** 5, 4, 3 Monate und 1 Monat vor der Wahl. Die erste hält jeder daheim: Schürkamp im Ruhrgebiet, Dr. Stüven in Norddeutschland, Weidacher in Bayern. Danach geht es dorthin, wo die meisten unzufriedenen eigenen Leute wohnen (Einwohner mal Anteil der Gruppe mal fehlende Punkte bis 100). Jeder Bezirk kommt höchstens einmal dran. Die erste Station steht beim Antritt fest, jede weitere genau einen Monat vorher
 - **Eine Rede kostet** im Bezirk 8 Punkte bei den eigenen Leuten und 4 bei den anderen, unter „Aufsicht des Staates“ die Hälfte, und drückt niemanden unter 35. Sie verklingt wie jeder Ärger
 - **Fahr hin.** Warst du im Monat vor der Rede da, redet die Figur vor leeren Bänken. Fährst du im Monat der Rede hin, ist sie vergessen. Der Besuch selbst wirkt wie immer
+- **Ihr Versprechen:** Beim Antritt sagt die Figur ein Gesetz zu, und zwar das, was ihre Partei im Parlament am liebsten hätte. Beschließt du es selbst auf genau dieser Stufe, kostet jede Rede ab dann nur noch die Hälfte. Der Antrag allein zählt nicht. Schaffst du das Gesetz wieder ab, zählen die Reden wieder ganz
 - Reden und Vorwürfe zusammen kosten höchstens 6 Punkte im ganzen Land. Sonst fällt die neue Rede entsprechend kleiner aus
-- **In der Zeitung** steht 15 Monate vor der Wahl das Gerücht, dass Kandidaten gesucht werden, dann der Antritt und in jedem Redemonat die Rede oder der leere Platz. Das sind höchstens sechs Ausgaben und nie zwei im Monat. Die Rede selbst ist die Schlagzeile, auch auf dem Titelblatt. Ein Besuch danach wird nicht noch einmal gedruckt
+- **In der Zeitung** steht 15 Monate vor der Wahl das Gerücht, dass Kandidaten gesucht werden, dann der Antritt und in jedem Redemonat die Rede oder der leere Platz. Das sind höchstens sechs Ausgaben und nie zwei im Monat. Eine siebte kommt nur, wenn du ihr Versprechen in einem Monat ohne Rede selbst beschließt. Die Rede selbst ist die Schlagzeile, auch auf dem Titelblatt. Ein Besuch danach wird nicht noch einmal gedruckt
 - **Gemeldet** werden der Antritt, jeder erledigte Vorwurf mit den Punkten, die zurückkommen, und was dein Besuch für die Rede heißt. Die nächste Rede steht in der Zeitleiste
 - **Ruhe auf dem Tisch:** Im Monat des Antritts und 2 Monate vor der Wahl kommt kein neuer Leserbrief, und 2 Monate vor der Wahl wird keine gewöhnliche Akte fällig. Alles wartet einen Monat. Ernste Ereignisse kommen immer
 
@@ -875,7 +876,7 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Jeder Vorschlag bekommt Punkte: Nutzen geteilt durch die Wurzel des Aufwands. Ein Prozentpunkt Zustimmung im ganzen Land zählt 5
 - Sie nennt den stärksten Grund für Ärger mit Zahl und sagt, welchem Staatsziel ein Rat hilft
 - Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen. Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch 1,6-fach
-- Tritt jemand gegen dich an, erklärt sie es einmal. Danach zählt, was einen offenen Vorwurf erledigt, 1,5-fach und kommt mit auf den Tisch. Zu einem Zeugen schickt sie dich ab 6 Monaten vor der Wahl, sein Bezirk zählt 1,6-fach. Nie handelt mehr als ein Rat von der Gegenseite: Erst wird behoben, dann wird gefahren
+- Tritt jemand gegen dich an, erklärt sie es einmal. Danach zählt, was einen offenen Vorwurf erledigt, 1,5-fach und kommt mit auf den Tisch. Zu einem Zeugen schickt sie dich ab 6 Monaten vor der Wahl, sein Bezirk zählt 1,6-fach. Auch das Versprechen der Gegenseite selbst zu beschließen rät sie, wenn die Mehrheit sicher ist, das Geld reicht und noch vor der Wahl abgestimmt wird, also bis 4 Monate vorher. Jede Rede, die danach noch kommt, zählt dabei 0,3 Punkte. Nie handelt mehr als ein Rat von der Gegenseite: Erst wird behoben, dann wird gefahren
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
 - Hast du etwas versprochen und noch nicht gehalten, erinnert sie daran, ab 3 Monaten vor der Abrechnung dringend. Zum Wortbruch rät sie nie
 - Ob eine Stadt alt oder neu aufgebaut wird, sagt sie nicht. Wohnraum einer Innenstadt im Bau rechnet sie aber mit und sagt es dazu. Wird damit das Versprechen vom Wohnungsbau rechtzeitig wahr, drängt sie nicht mehr

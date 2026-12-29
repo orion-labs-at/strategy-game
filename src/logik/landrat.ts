@@ -1,8 +1,9 @@
 import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { figurwerte, type Figur } from '../werte/figuren';
+import { GEGNER } from '../werte/gegner';
 import { gegnerfigur, GEGNERRAHMEN } from '../werte/gegnertexte';
 import { GRUNDPREIS, WELTMARKT } from '../werte/handel';
-import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, URSACHEN, VERSPRECHEN, WAHL, WAHLVERSPRECHEN, type Stufe, type Versprechen } from '../werte/politik';
+import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, URSACHEN, VERSPRECHEN, WAHL, WAHLVERSPRECHEN, type Gesetz, type Stufe, type Versprechen } from '../werte/politik';
 import { LANDRAT as R } from '../werte/rat';
 import { innenstadtpreis } from '../werte/innenstadt';
 import { AMPEL, WEIT } from '../werte/lage';
@@ -148,16 +149,26 @@ function entkraeftet({ s }: Blick, v: Vorschlag, { art, was }: Vorwurf): boolean
     default: return (istSorge(art) || art === 'hunger' || art === 'kaelte') && hilftGegen(v, art);
   }
 }
-/** Was einen offenen Vorwurf erledigt, kommt mit auf den Tisch, aber nur, solange kein anderer Rat von der Gegenseite handelt: Erst wird behoben, vor der Wahl wird gefahren. */
+/** Ist das genau das Gesetz, das die Gegenseite verspricht? */
+const uebernimmt = (s: Staat, gesetz: Gesetz, stufe: number): boolean => { const v = gegenlauf(s)?.versprechen; return v?.gesetz === gesetz && v.stufe === stufe; };
+const MEHRHEIT = 'Im Parlament reicht es für eine Mehrheit.';
+
+/**
+ * Was einen offenen Vorwurf erledigt oder der Gegenseite ihr Versprechen nimmt: Das Lohnendste davon kommt mit auf den Tisch.
+ * Mehr als ein Rat handelt nie von der Gegenseite, und das Hinfahren geht vor.
+ */
 function entkraefte(b: Blick): void {
   const { s, m, liste } = b, g = gegenlauf(s);
   if (!g || liste.some(v => v.aktion.art === 'besuch' && (v.vorn || istStation(s, v.aktion.bezirk, m)))) return;
-  const [x] = g.vorwuerfe.filter(w => w.weg === undefined).flatMap(w => liste.filter(v => entkraeftet(b, v, w)).map(v => ({ v, w }))).sort((x, y) => y.v.wert - x.v.wert);
+  const offen = g.vorwuerfe.filter(w => w.weg === undefined), { kurz, sein } = gegnerfigur(g.partei);
+  const [x] = liste.map(v => ({ v, w: offen.find(w => entkraeftet(b, v, w)) })).filter(({ v: { aktion: a }, w }) => w || a.art === 'antrag' && uebernimmt(s, a.gesetz, a.stufe)).sort((x, y) => y.v.wert - x.v.wert);
   if (!x) return;
-  x.v.vorn = true;
-  x.v.wert *= R.gegnerGewicht;
+  const { v, w } = x, { versprechen } = g;
+  v.vorn = true;
+  if (w) v.wert *= R.gegnerGewicht;
   // Beim Zeugen steht schon in `besuche`, worum es geht.
-  if (x.w.art !== 'zeuge') x.v.grund = `${fuelle(GEGNERRAHMEN.ratGrund, { stichwort: stichwort(x.w), kurz: gegnerfigur(g.partei).kurz })} ${x.v.grund}`;
+  if (w && w.art !== 'zeuge') v.grund = `${fuelle(GEGNERRAHMEN.ratGrund, { stichwort: stichwort(w), kurz })} ${v.grund}`;
+  else if (!w && versprechen) v.grund = v.grund.replace(MEHRHEIT, fuelle(GEGNERRAHMEN.ratUebernehmen, { gesetz: `„${gesetzwerte(versprechen.gesetz).stufen[versprechen.stufe].beschluss}“`, kurz, sein }));
 }
 
 /** Fehlt für etwas Dringendes eine Ware, die der Weltmarkt hat, steht zuerst der Einkauf an. Ein Rat, den niemand befolgen kann, hilft nicht. */
@@ -369,17 +380,19 @@ const tempowert = ({ tempo: t }: Stufe): number => (t?.alle ?? 0) * 30 + (t?.ind
 
 function beschliesse(b: Blick): void {
   const { p, s, m } = b, q = s.politik;
-  // Ein Gesetz wirkt erst Monate nach der Abstimmung. Kurz vor der Wahl kostet es nur noch.
-  if (q.antrag || m < 2 || s.geld < R.arm || b.wahl < R.steuerruhe) return;
+  if (q.antrag || m < 2 || s.geld < R.arm || b.wahl <= PARLAMENT.beratung) return;
+  // Ein Gesetz wirkt erst Monate nach der Abstimmung. Kurz vor der Wahl kostet es nur noch, außer es nimmt der Gegenseite die letzten Reden.
+  const zuSpaet = b.wahl < R.steuerruhe, reden = GEGNER.reden.filter(r => r <= b.wahl - PARLAMENT.beratung).length;
   const uebrig = dauersaldo(b) + polster(b), mal = gesetzfaktor(p) * s.einwohner;
   let best: { wert: number; gesetz: (typeof GESETZLISTE)[number]; stufe: number; kosten: number } | null = null;
   for (const gesetz of GESETZLISTE) {
     const { stufen } = gesetzwerte(gesetz), jetzt = stufen[q.gesetze[gesetz]];
     if ((q.gesperrt[gesetz] ?? 0) > m) continue;
     stufen.forEach((st, stufe) => {
-      if (stufe === q.gesetze[gesetz]) return;
+      const ihres = uebernimmt(s, gesetz, stufe);
+      if (stufe === q.gesetze[gesetz] || zuSpaet && !ihres) return;
       const kosten = ((st.kosten ?? 0) - (jetzt.kosten ?? 0)) * mal, um = punkte(s, st.stimmung) - punkte(s, jetzt.stimmung), tempo = tempowert(st) - tempowert(jetzt);
-      const nutzen = (um + tempo + ((st.wohnhaus ?? 0) - (jetzt.wohnhaus ?? 0)) * 3) * R.punkt;
+      const nutzen = (um + tempo + ((st.wohnhaus ?? 0) - (jetzt.wohnhaus ?? 0)) * 3 + (ihres ? reden * R.uebernahme : 0)) * R.punkt;
       if (nutzen <= 0 || kosten > 0 && uebrig - kosten < R.baugeld) return;
       if (haltungen(p, s, gesetz, stufe).reduce((n, h) => n + h.ja, 0) < noetig(gesetz)) return;
       const wert = nutzen / Math.sqrt(Math.max(0, kosten) * 5 + 40);
@@ -391,7 +404,7 @@ function beschliesse(b: Blick): void {
   const { name, stufen } = gesetzwerte(x.gesetz), st = stufen[x.stufe], froh = GRUPPENLISTE.filter(g => (st.stimmung[g] ?? 0) > (stufen[q.gesetze[x.gesetz]].stimmung[g] ?? 0)).map(g => ({ arbeiter: 'die Arbeiter', bauern: 'die Bauern', unternehmer: 'die Unternehmer' })[g]);
   b.liste.push({
     aktion: { art: 'antrag', gesetz: x.gesetz, stufe: x.stufe }, wert: x.wert, problem: 'gesetz', text: `Gesetz einbringen: ${name}, ${st.name}`,
-    grund: `Im Parlament reicht es für eine Mehrheit. Das freut vor allem ${froh.length > 1 ? `${froh.slice(0, -1).join(', ')} und ${froh.at(-1)}` : froh[0] ?? 'das ganze Land'}${x.kosten > 1 ? ` und kostet ${Math.round(x.kosten)} Geld im Monat` : ''}.`,
+    grund: `${MEHRHEIT} Das freut vor allem ${froh.length > 1 ? `${froh.slice(0, -1).join(', ')} und ${froh.at(-1)}` : froh[0] ?? 'das ganze Land'}${x.kosten > 1 ? ` und kostet ${Math.round(x.kosten)} Geld im Monat` : ''}.`,
     dringend: false, kosten: {}, geld: 0,
   });
 }

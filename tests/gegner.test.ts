@@ -430,6 +430,53 @@ describe('Reisen und Reden', () => {
     expect([s.gegner!.vorwuerfe[0].weg, rat()]).toEqual([24, undefined]);
   });
 
+  it('was die Gegenseite verspricht, kannst du selbst beschließen: Erst der Beschluss halbiert die Reden, nicht der Antrag', () => {
+    /** Was eine Rede in Bezirk 1 dort die eigene Gruppe kostet, wenn `vorher` geschehen ist */
+    const kosten = (vorher: (p: Partie, s: Staat) => void): number => {
+      const p = streit([]), [s] = p.staaten;
+      Object.assign(s.gegner!, { versprechen: { gesetz: 'arbeitszeit', stufe: 2 }, reise: [{ bezirk: 1, monat: 27 }] });
+      setzeStimmung(p, { arbeiter: 60, bauern: 60, unternehmer: 60 });
+      vorher(p, s);
+      nurGegner(p, 27);
+      return s.bezirke[1].nachhall.find(x => x.gegner === 'rede')!.wert.arbeiter!;
+    };
+    const voll = kosten(() => {}), antrag = kosten((p, s) => { zumMonat(p, 24); s.geld = 500; expect(fuehreAus(p, 0, { art: 'antrag', gesetz: 'arbeitszeit', stufe: 2 }).ok).toBe(true); expect(s.politik.antrag).toMatchObject({ gesetz: 'arbeitszeit', stufe: 2 }); });
+    expect(voll).toBeCloseTo(-GEGNER.rede);
+    expect(antrag).toBe(voll);
+    expect(kosten((_, s) => { s.politik.gesetze.arbeitszeit = 2; })).toBeCloseTo(voll * GEGNER.uebernommen);
+    expect(kosten((_, s) => { s.politik.gesetze.arbeitszeit = 0; }), 'eine andere Stufe ist nicht ihr Versprechen').toBe(voll);
+    // Über den Monatswechsel: Angenommen wird im selben Monat, in dem geredet wird, und schon diese Rede ist nur noch halb so laut.
+    const p = streit([]), [s] = p.staaten;
+    Object.assign(s.gegner!, { versprechen: { gesetz: 'arbeitszeit', stufe: 2 }, reise: [{ bezirk: 1, monat: 27 }] });
+    s.politik.antrag = { gesetz: 'arbeitszeit', stufe: 2, am: 27, zusagen: [], rede: 0 } as unknown as Staat['politik']['antrag'];
+    s.politik.sitze = { ...s.politik.sitze, volksbund: 0, arbeiterpartei: 100, wirtschaft: 0, hofbund: 0 };
+    setzeStimmung(p, { arbeiter: 60, bauern: 60, unternehmer: 60 });
+    zumMonat(p, 27);
+    politikMonat(p, s, 1);
+    expect([s.politik.gesetze.arbeitszeit, s.politik.antrag]).toEqual([2, null]);
+    expect(s.bezirke[1].nachhall.find(x => x.gegner === 'rede')!.wert.arbeiter).toBeCloseTo(voll * GEGNER.uebernommen);
+  });
+
+  it('zum Übernehmen rät sie nur mit Mehrheit, mit Geld und solange die Wahl weit genug weg ist', () => {
+    const p = streit([]), [s] = p.staaten, rat = () => landrat(p).find(v => v.grund.includes('verliert Schürkamp sein Versprechen'));
+    const { gesetz, stufe } = s.gegner!.versprechen = wunsch(s, 'arbeiterpartei')!;
+    s.politik.sitze = { ...s.politik.sitze, volksbund: 0, arbeiterpartei: 100, wirtschaft: 0, hofbund: 0 };
+    s.geld = 400;
+    zumMonat(p, WAHL.erste - 4);
+    expect(rat()).toMatchObject({ vorn: true, aktion: { art: 'antrag', gesetz, stufe }, grund: expect.stringMatching(/^„.+“ hätte eine Mehrheit\. Beschließt du es selbst, verliert Schürkamp sein Versprechen\. Das freut /) });
+    expect(landrat(p).filter(v => v.aktion.art === 'antrag')).toHaveLength(1);
+    zumMonat(p, WAHL.erste - 3);
+    expect(rat(), 'abgestimmt würde erst am Wahltag').toBeUndefined();
+    zumMonat(p, WAHL.erste - 4);
+    s.geld = LANDRAT.arm - 1;
+    expect(rat()).toBeUndefined();
+    s.geld = 400;
+    s.politik.sitze = { ...s.politik.sitze, volksbund: 0, arbeiterpartei: 0, wirtschaft: 100 };
+    expect(rat()).toBeUndefined();
+    delete s.gegner!.versprechen;
+    expect(landrat(p).some(v => v.aktion.art === 'antrag'), 'andere Gesetze kommen jetzt zu spät').toBe(false);
+  });
+
   it('ihre Karte beim Antritt sagt, wer es ist und bis wann es nichts kostet', () => {
     const karte = (vorwuerfe: Vorwurf[], partei: Oppositionspartei) => { const p = streit(vorwuerfe, partei); zumMonat(p, 18); return gegner(p, true)!.karte; };
     expect(karte([{ ...WORT }], 'wirtschaft')).toEqual({ titel: 'Dr. Leonore Stüven will dein Büro', text: `Sie redet über das, was im Land fehlt. Behebst du es bis ${datum(25)}, hat sie nichts mehr zu sagen, und es kostet dich nichts.` });
@@ -465,6 +512,15 @@ describe('Zeitung, Meldungen und Ruhe', () => {
       expect(monate[10].map(a => a.art)).toContain('wahlkampf');
       for (const [a] of eigene.slice(11).filter(x => x.length)) expect(a.bezirk).toBe(p.staaten[0].gegner!.reise.find(r => r.monat === a.monat)!.bezirk);
       expect(p.chronik.find(c => c.anlass === 'gegnerAntritt')).toMatchObject({ art: 'wende', monat: 18 });
+    }
+    // Beschließt du ihr Versprechen, steht das einmal in der Zeitung, aber nur, wenn in diesem Monat nicht geredet wird.
+    for (const [m, art] of [[22, 'gegnerUebernommen'], [25, 'gegnerRede']] as const) {
+      const p = land();
+      druck(p, 18, m - 1);
+      const [s] = p.staaten, { gesetz, stufe } = s.gegner!.versprechen!;
+      s.politik.sitze = { ...s.politik.sitze, volksbund: 100, arbeiterpartei: 0, wirtschaft: 0, hofbund: 0 };
+      s.politik.gesetze[gesetz] = stufe; s.politik.wechsel[gesetz] = { von: 0, seit: m };
+      expect(druck(p, m, m + 1).map(x => x.filter(vonGegner).map(a => a.art))).toEqual([[art], m === 22 ? [] : ['gegnerRede']]);
     }
     // Wer erst spät dazukommt, hat keinen Vorlauf. Wer gestürzt wird, liest nichts mehr davon.
     const spaet = land(), gestuerzt = land();

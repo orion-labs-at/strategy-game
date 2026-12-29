@@ -137,10 +137,13 @@ function naechsteStation(s: Staat, g: Gegenlauf): number {
   return s.bezirke.reduce((a, _, i) => wert(i) > wert(a) + 1e-9 ? i : a, 0);
 }
 
+/** Hast du beschlossen, was die Gegenseite versprochen hat? Ein Antrag allein zählt nicht. */
+export const uebernommen = (s: Staat, { versprechen: v }: Gegenlauf): boolean => !!v && s.politik.gesetze[v.gesetz] === v.stufe;
+
 /** Eine Rede vor vollem Platz. Sie verklingt wie jeder Ärger, und mehr als `deckel` kosten alle Reden und Vorwürfe zusammen nicht. */
 function rede(s: Staat, g: Gegenlauf, nr: number): void {
   const b = s.bezirke[nr], { gruppe } = gegnerfigur(g.partei);
-  const voll = je(GRUPPENLISTE, k => Math.max(kommtAn(s, -R.staerke * R.rede * (k === gruppe ? 1 : R.andere)), Math.min(0, R.boden - b.stimmung[k])));
+  const voll = je(GRUPPENLISTE, k => Math.max(kommtAn(s, -R.staerke * R.rede * (uebernommen(s, g) ? R.uebernommen : 1) * (k === gruppe ? 1 : R.andere)), Math.min(0, R.boden - b.stimmung[k])));
   const teil = Math.min(1, Math.max(0, R.deckel - gegnerkosten(s)) / (-imLand(s, (i, k) => i === nr ? voll[k] : 0) || 1));
   setzeNachhall(s, nr, redengrund(g), je(GRUPPENLISTE, k => voll[k] * teil), { gegner: 'rede', thema: 'gegenseite' }, R.boden);
 }
@@ -213,4 +216,5 @@ export function druckeGegnerMonat(p: Partie, s: Staat, rest: number): void {
   if (rest === R.geruecht) druckeGegner(p, s, 'gegnerGeruecht', null);
   else if (g?.seit === m) druckeGegner(p, s, 'gegnerAntritt', g.partei);
   else if (g && hier) druckeGegner(p, s, hier.leer ? 'gegnerLeer' : 'gegnerRede', g.partei, hier.bezirk, (R.reden as readonly number[]).indexOf(rest));
+  else if (g?.versprechen && uebernommen(s, g) && s.politik.wechsel[g.versprechen.gesetz]?.seit === m) druckeGegner(p, s, 'gegnerUebernommen', g.partei);
 }

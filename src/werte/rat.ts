@@ -51,6 +51,8 @@ export const LANDRAT = {
   stationGewicht: 1.6,
   /** So viel wichtiger wird, was einen offenen Vorwurf aus der Welt schafft. */
   gegnerGewicht: 1.5,
+  /** Beschließt du das Versprechen der Gegenseite selbst, bringt das für jede Rede, die noch kommt, so viele Punkte Zustimmung im ganzen Land. */
+  uebernahme: 0.3,
 } as const;
 
 /** Woran `besterPlatz` ein Feld misst. Leistung und Weg gelten für alle, der Rest nur, wenn ein Land mehrere Bezirke hat. */
