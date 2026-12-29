@@ -126,7 +126,7 @@ function beende(p: Partie, s: Staat, nr: number): void {
   }
   // Vor dem Druck: Schon die Ausgabe über ein Unglück kommt ohne Anzeige.
   if (w.ernst && !s.kern) s.politik.druck.zaehler.ernst = monat(p);
-  druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst);
+  druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst, w.presse);
   notiere(p, s, `${satz(w.titel)} Deine Antwort: ${zitat(wahl.name)}.`, 'entscheidung', bezirk);
 }
 

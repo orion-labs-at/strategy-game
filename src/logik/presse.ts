@@ -1,3 +1,4 @@
+import type { Ereigniswerte } from '../werte/ereignisse';
 import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe } from '../werte/politik';
 import {
   anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, PRESSE, type Anlass, type Blatt,
@@ -61,11 +62,11 @@ export function druckeGesetz(p: Partie, s: Staat, gesetz: Gesetz, von: number, s
   setze(p, s, { art: 'gesetz', anlass: `Beschlossen: ${titel}`, schlecht: false, bezirk: -1 }, vorlagen, { titel }, 0);
 }
 
-/** Der Spieler hat entschieden, und jedes Blatt fragt: Was heißt das für unsere Leser? Nach einem Unglück schreiben alle nüchtern. */
-export function druckeEntscheidung(p: Partie, s: Staat, schlagzeile: string, wirkung: Partial<Record<Gruppe, number>>, bezirk = -1, ernst = false): void {
+/** Der Spieler hat entschieden, und jedes Blatt fragt: Was heißt das für unsere Leser? Nach einem Unglück schreiben alle nüchtern, und zu manchen Akten hat jedes seinen eigenen Satz. */
+export function druckeEntscheidung(p: Partie, s: Staat, schlagzeile: string, wirkung: Partial<Record<Gruppe, number>>, bezirk = -1, ernst = false, eigene?: Ereigniswerte['presse']): void {
   if (s.kern) return;
   const vorlagen: Vorlagen = { rundfunk: ENTSCHEIDUNG_RUNDFUNK, flugblatt: ENTSCHEIDUNG_FLUGBLATT }, texte = ernst ? ENTSCHEIDUNG_ERNST : ENTSCHEIDUNG_ALLGEMEIN;
-  for (const b of ['schicht', 'feld', 'boerse'] as const) vorlagen[b] = texte[b][urteil(b, wirkung, 2)];
+  for (const b of ['schicht', 'feld', 'boerse'] as const) vorlagen[b] = eigene ? [eigene[b]] : texte[b][urteil(b, wirkung, 2)];
   setze(p, s, { art: 'entscheidung', anlass: schlagzeile, schlecht: GRUPPENLISTE.reduce((n, g) => n + (wirkung[g] ?? 0), 0) < -4, bezirk }, vorlagen, {}, zaehle(p, s, 'entscheidung'));
 }
 
