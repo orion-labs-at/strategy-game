@@ -47,6 +47,8 @@ export const LANDRAT = {
   notGewicht: { achtung: 1.5, schlecht: 3 },
   /** Besuche lohnen sich erst kurz vor der Wahl, denn die Freude verfliegt. */
   besuchAb: 4,
+  /** Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch so viel mehr. */
+  stationGewicht: 1.6,
 } as const;
 
 /** Woran `besterPlatz` ein Feld misst. Leistung und Weg gelten für alle, der Rest nur, wenn ein Land mehrere Bezirke hat. */

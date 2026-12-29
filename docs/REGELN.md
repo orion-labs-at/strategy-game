@@ -52,7 +52,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 11 | Lebensstandard der Häuser | V1 |
 | 12 | Warnungen und Nothilfe | 1 |
 | 13 | Abstimmung im Parlament, danach Zusagen und Versprechen | 2 |
-| 14 | Stimmung, ab V1 je Bezirk. In Westdeutschland danach die Gegenkandidatur: Antritt, was erledigt ist, was die Vorwürfe kosten | 2 |
+| 14 | Stimmung, ab V1 je Bezirk. In Westdeutschland danach die Gegenkandidatur: Antritt, was erledigt ist, was die Vorwürfe kosten, die Rede dieses Monats, dann die nächste Station | 2 |
 | 15 | Streiks, ab Etappe 6 alle Proteste, Angst und Untergrund | 2 |
 | 16 | Rückhalt der Machtstützen, Loyalität von Generälen (4) und Ministern (6) | noch nicht gebaut |
 | 17 | Umsturz, später auch Putsch | 2 |
@@ -238,7 +238,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Mit leerer Kasse und allen teuren Gesetzen gewinnt niemand eine Wahl
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Alt oder neu: In jeder Größe und jedem Bezirk ist das alte Stadtbild beliebter und das neue schneller. Das neue kostet immer mehr als die Notwohnungen, die es erspart. Mit beidem lässt sich die erste Wahl gewinnen
-- Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Europa und das Spiel ohne Wahlen haben nie eine
+- Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Jede Station steht einen Monat vorher fest, und wer davor oder danach hinfährt, macht die Rede wirkungslos. Europa und das Spiel ohne Wahlen haben nie eine
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 - Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
 - Spuren, Fundstücke, Umzüge und Easter Eggs teilen sich kein Feld und sperren keinen Bauplatz. Danach zu suchen ändert den Spielstand nicht
@@ -285,7 +285,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel, Umzüge, Spuren, Fundstücke | ja | nein |
 | Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
-| Gegenkandidatur mit Vorwürfen, drei Figuren | ja, Karte, Zeitung und Oberfläche folgen | nein |
+| Gegenkandidatur mit Vorwürfen und Reden, drei Figuren | ja, Karte, Zeitung und Oberfläche folgen | nein |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
 | Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
 | Staatsziele | 6 | 8, mit Ansehen als Lohn |
@@ -647,7 +647,7 @@ Wer sein Wort bricht, dem glauben die Leute beim nächsten Mal weniger. Dann ist
 Er beginnt 6 Monate vor der Wahl.
 
 - **Umfragen** zeigen jeden Bezirk und je Gruppe die zwei stärksten Gründe. Schon ab 12 Monaten vor der Wahl sagt die Anzeige, wie viele Punkte fehlen
-- **Besuch:** 25 Geld, +9 Punkte im Bezirk, bei Hunger oder Kälte nur +3. Im Wahlkampf geht das jeden Monat, sonst alle 3 Monate, im selben Bezirk erst nach 8 Monaten wieder
+- **Besuch:** 25 Geld, +9 Punkte im Bezirk, bei Hunger oder Kälte nur +3. Im Wahlkampf geht das jeden Monat, sonst alle 3 Monate, im selben Bezirk erst nach 8 Monaten wieder. Wo die Gegenseite redet, gilt diese Sperre nicht
 - **Wahlversprechen:** Bis zu drei stehen zur Auswahl, die zur Lage passen. Du nimmst eines oder keines, spätestens 3 Monate vor der Wahl. Es bringt sofort 2 Punkte. Abgerechnet wird einen Monat vor der Wahl: gehalten +6, gebrochen −10. Nur im Wahlkampf gibt es „Neue Wohnungen, Wort drauf“ (Wohnraum für 45 Menschen mehr), „Das Brot bleibt billig“ (kein Hunger, Nahrung für 2 Monate, die Verbrauchsteuer steigt nicht) und „Keine neue Steuer“ (die drei Steuern zusammen nicht höher)
 
 ### Gegenkandidatur
@@ -680,6 +680,10 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - Die Sorgen in der vorletzten Zeile schrumpfen mit der Zahl und kosten nie mehr als das Problem selbst
 - **Erledigt ist erledigt,** auch wenn das Problem wiederkommt. Die Stimmung steigt sofort um alles, was der Vorwurf gekostet hat. Geprüft wird am Monatswechsel, der Zeuge gleich beim Besuch
 - Nach der Wahl verklingt der Rest wie jeder andere Ärger
+- **Vier Reden,** 5, 4, 3 Monate und 1 Monat vor der Wahl. Die erste hält jeder daheim: Schürkamp im Ruhrgebiet, Dr. Stüven in Norddeutschland, Weidacher in Bayern. Danach geht es dorthin, wo die meisten unzufriedenen eigenen Leute wohnen (Einwohner mal Anteil der Gruppe mal fehlende Punkte bis 100). Jeder Bezirk kommt höchstens einmal dran. Die erste Station steht beim Antritt fest, jede weitere genau einen Monat vorher
+- **Eine Rede kostet** im Bezirk 8 Punkte bei den eigenen Leuten und 4 bei den anderen, unter „Aufsicht des Staates“ die Hälfte, und drückt niemanden unter 35. Sie verklingt wie jeder Ärger
+- **Fahr hin.** Warst du im Monat vor der Rede da, redet die Figur vor leeren Bänken. Fährst du im Monat der Rede hin, ist sie vergessen. Der Besuch selbst wirkt wie immer
+- Reden und Vorwürfe zusammen kosten höchstens 6 Punkte im ganzen Land. Sonst fällt die neue Rede entsprechend kleiner aus
 
 ### Wahltag
 
@@ -863,7 +867,7 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Höchstens 3 Vorschläge liegen auf dem Tisch, nie zwei zum selben Problem. Dringendes steht oben
 - Jeder Vorschlag bekommt Punkte: Nutzen geteilt durch die Wurzel des Aufwands. Ein Prozentpunkt Zustimmung im ganzen Land zählt 5
 - Sie nennt den stärksten Grund für Ärger mit Zahl und sagt, welchem Staatsziel ein Rat hilft
-- Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen
+- Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen. Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch 1,6-fach
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
 - Hast du etwas versprochen und noch nicht gehalten, erinnert sie daran, ab 3 Monaten vor der Abrechnung dringend. Zum Wortbruch rät sie nie
 - Ob eine Stadt alt oder neu aufgebaut wird, sagt sie nicht. Wohnraum einer Innenstadt im Bau rechnet sie aber mit und sagt es dazu. Wird damit das Versprechen vom Wohnungsbau rechtzeitig wahr, drängt sie nicht mehr

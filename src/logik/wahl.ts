@@ -1,7 +1,7 @@
 import { BESUCH, GRUPPEN, GRUPPENLISTE, NEUANFANG, PARTEIEN, PARTEILISTE, STIMMUNG, STREIK, WAHL, type Gruppe } from '../werte/politik';
 import { imBezirk, inMonaten as in_, zitat } from '../werte/themen';
 import { je, klemme } from './felder';
-import { hinterher } from './gegner';
+import { hinterher, istStation } from './gegner';
 import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
@@ -42,7 +42,8 @@ export function besuchProblem(p: Partie, s: Staat, nr: number): string | null {
   const b = s.bezirke[nr], m = monat(p);
   if (!b) return 'Diesen Bezirk gibt es nicht.';
   if (s.politik.besuchAb > m) return `Du bist gerade erst zurück. Nächster Besuch ${in_(s.politik.besuchAb - m)}.`;
-  if (b.besuchAb > m) return `Du warst erst vor Kurzem ${imBezirk(b.name)}. Wieder sinnvoll ${in_(b.besuchAb - m)}.`;
+  // Wo jemand gegen dich redet, darfst du immer hin.
+  if (b.besuchAb > m && !istStation(s, nr, m)) return `Du warst erst vor Kurzem ${imBezirk(b.name)}. Wieder sinnvoll ${in_(b.besuchAb - m)}.`;
   return s.geld < BESUCH.kosten ? `Ein Besuch kostet ${BESUCH.kosten} Geld. Es fehlt: ${Math.ceil(BESUCH.kosten - s.geld)} Geld.` : null;
 }
 /** So viel hebt ein Besuch jetzt die Stimmung im Bezirk. */

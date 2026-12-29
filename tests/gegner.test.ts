@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { alsText, ausText, fuehreAus, landesgruende, monat, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, ursachen, type Gegenlauf, type Partie, type Staat, type Vorwurf } from '../src/logik';
 import { gegnerMonat, missstand, vorwurfsgrund } from '../src/logik/gegner';
+import { landrat } from '../src/logik/landrat';
 import { politikMonat } from '../src/logik/politik';
 import { drucke } from '../src/logik/presse';
 import { fasseZusammen, fuehle, stoss } from '../src/logik/stimmung';
@@ -20,8 +21,10 @@ const PARTEIEN = Object.keys(GEGNERFIGUREN) as Oppositionspartei[];
 const zumMonat = (p: Partie, m: number): void => { p.takt = m * schritteProMonat(p); };
 /** Nur die Gegenseite rechnet ab, sonst bewegt sich nichts. */
 const nurGegner = (p: Partie, m = monat(p)): void => { zumMonat(p, m); const [s] = p.staaten; gegnerMonat(p, s, ursachen(p, s), s.politik.wahl - m); };
+/** Überall leere Bänke, damit in den Zahlen nur Vorwürfe stehen */
+const STUMM: Gegenlauf['reise'] = GEGNER.reden.map((r, bezirk) => ({ bezirk, monat: WAHL.erste - r, leer: true }));
 /** Eine Partie, in der genau diese Vorwürfe auf dem Tisch liegen */
-function streit(vorwuerfe: Vorwurf[], partei: Oppositionspartei = 'arbeiterpartei', p = land()): Partie { p.staaten[0].gegner = { wahl: WAHL.erste, partei, seit: 18, vorwuerfe, reise: [] }; return p; }
+function streit(vorwuerfe: Vorwurf[], partei: Oppositionspartei = 'arbeiterpartei', p = land()): Partie { p.staaten[0].gegner = { wahl: WAHL.erste, partei, seit: 18, vorwuerfe, reise: structuredClone(STUMM) }; return p; }
 /** Was Einträge der Gegenseite im ganzen Land kosten */
 const kostet = (s: Staat, passt: (text: string) => boolean = () => true): number => {
   const leute = s.bezirke.reduce((n, b) => n + b.einwohner, 0);
@@ -90,6 +93,7 @@ describe('Vorwürfe', () => {
     expect(v, JSON.stringify(s.gegner!.vorwuerfe)).toBeDefined();
     // Allein auf dem Tisch, damit die Zahl unten nur von ihm kommt.
     s.gegner!.vorwuerfe = [v];
+    s.gegner!.reise = structuredClone(STUMM);
     nurGegner(p, 27);
     const teuer = kostet(s);
     expect(teuer).toBeGreaterThan(0.1);
@@ -181,6 +185,12 @@ describe('Vorwürfe', () => {
     expect([...werte].sort((a, b) => b - a)).toEqual(werte);
     expect(werte.at(-1)).toBeGreaterThan(0);
     expect(werte.at(-1)).toBeLessThan(0.2);
+    // Läuft es anderswo gut, macht das die Lücke nicht kleiner. So steht es auch in den Gründen.
+    const q = streit([{ art: 'hoefe', war: 18, damals: 3 }], 'hofbund'), [t] = q.staaten;
+    for (const g of Object.values(q.gebaeude)) if (g.typ === 'bauernhof' && q.bezirk[g.feld] === 5) delete q.gebaeude[g.nr];
+    nurGegner(q, 29);
+    expect(kostet(t)).toBeGreaterThan(0);
+    expect(kostet(t)).toBeLessThanOrEqual(-landesgruende(q, t).gruende.find(x => x.text === 'Zu wenige Höfe')!.zahl + 1e-9);
   });
 
   it('jeder Punkt hat einen Namen, auch wenn eine Gruppe schon am Boden liegt', () => {
@@ -213,6 +223,155 @@ describe('Vorwürfe', () => {
       expect(e.length).toBeGreaterThan(0);
       expect(e.some(c => c.was === 'schwer')).toBe(schwer);
     }
+  });
+});
+
+describe('Reisen und Reden', () => {
+  /** Eine Partie im Wahlkampf. Die Vorwürfe sind leer, damit nur Reden zählen. */
+  const tour = (partei: Oppositionspartei = 'arbeiterpartei', vorwuerfe: Vorwurf[] = []): Partie => { const p = streit(vorwuerfe, partei); p.staaten[0].geld = 1000; p.staaten[0].gegner!.reise = [{ bezirk: p.staaten[0].bezirke.findIndex(b => b.name === gegnerfigur(partei).heim), monat: 25 }]; return p; };
+  const besuch = (p: Partie, bezirk: number) => fuehreAus(p, 0, { art: 'besuch', bezirk });
+  const reden = (s: Staat, nr: number) => s.bezirke[nr].nachhall.find(x => x.gegner === 'rede');
+
+  it('die erste Rede hält jeder daheim, jede Station steht genau einen Monat vorher fest', () => {
+    for (const partei of PARTEIEN) {
+      const p = land(), [s] = p.staaten, { gruppe, heim } = gegnerfigur(partei);
+      setzeStimmung(p, Object.fromEntries(GRUPPENLISTE.map(g => [g, g === gruppe ? 45 : 60])));
+      let vorher: Gegenlauf['reise'] = [];
+      for (let m = 18; m < WAHL.erste; m++) {
+        // Die Lage ändert sich ständig, eine festgelegte Station nie.
+        s.bezirke.forEach((b, i) => { b.stimmung[gruppe] = 45 + (i * 7 + m * 5) % 13; });
+        const leute = (i: number) => s.bezirke[i].einwohner * s.bezirke[i].anteile[gruppe] * (100 - s.bezirke[i].stimmung[gruppe]);
+        nurGegner(p, m);
+        s.gegner!.vorwuerfe = [];
+        const { reise } = s.gegner!, rest = WAHL.erste - m;
+        expect(reise.slice(0, vorher.length)).toEqual(vorher);
+        expect(reise.map(r => r.monat)).toEqual(GEGNER.reden.filter((r, i) => i === 0 || r >= rest - 1).map(r => WAHL.erste - r));
+        expect(s.bezirke[reise[0].bezirk].name).toBe(heim);
+        if (reise.length > vorher.length && vorher.length) { const neu = reise.at(-1)!.bezirk; s.bezirke.forEach((_, i) => { if (!vorher.some(r => r.bezirk === i) && !reden(s, i)) expect(leute(neu)).toBeGreaterThanOrEqual(leute(i) - 1e-6); }); }
+        vorher = structuredClone(reise);
+      }
+      expect(new Set(vorher.map(r => r.bezirk)).size).toBe(GEGNER.reden.length);
+      for (const r of vorher) expect(reden(s, r.bezirk)?.wert).toMatchObject({ [gruppe]: -GEGNER.rede });
+    }
+  });
+
+  it('eine Rede trifft die eigenen Leute mit acht, die anderen mit vier Punkten und niemanden unter 35', () => {
+    const p = tour(), [s] = p.staaten;
+    setzeStimmung(p, { arbeiter: 60, bauern: 37, unternehmer: 30 });
+    const vorher = kopie(s.bezirke as never) as unknown as Staat['bezirke'];
+    nurGegner(p, 25);
+    expect(s.bezirke[1].stimmung).toEqual({ arbeiter: 52, bauern: 35, unternehmer: 30 });
+    expect(reden(s, 1)).toEqual({ text: 'Schürkamp: Reden', wert: { arbeiter: -8, bauern: -2 }, gegner: 'rede', thema: 'gegenseite' });
+    s.bezirke.forEach((b, i) => { if (i !== 1) expect(b.stimmung).toEqual(vorher[i].stimmung); });
+    // Unter Aufsicht steht weniger davon in der Zeitung.
+    const q = tour(), [t] = q.staaten;
+    setzeStimmung(q, { arbeiter: 60, bauern: 60, unternehmer: 60 });
+    t.politik.gesetze.presse = 1;
+    nurGegner(q, 25);
+    expect(t.bezirke[1].stimmung.arbeiter).toBeGreaterThan(52);
+    expect(t.bezirke[1].stimmung.arbeiter).toBeLessThan(60);
+  });
+
+  it('sie verklingt wie jeder Ärger und löst keine Welle aus', () => {
+    const mit = tour(), ohne = tour();
+    ohne.staaten[0].gegner!.reise[0].leer = true;
+    for (const p of [mit, ohne]) nurGegner(p, 25);
+    // Ohne den Nachhall bleibt die Grundstimmung. Die Gruppen gleichen sich untereinander an, im Mittel eines Bezirks ändert das nichts.
+    const grund = (s: Staat) => s.bezirke.map(b => GRUPPENLISTE.reduce((n, g) => n + b.anteile[g] * (b.stimmung[g] - b.nachhall.reduce((k, x) => k + (x.wert[g] ?? 0), 0)), 0));
+    for (let i = 0; i < 4; i++) {
+      grund(mit.staaten[0]).forEach((x, nr) => expect(x).toBeCloseTo(grund(ohne.staaten[0])[nr], 6));
+      const alt = Math.abs(reden(mit.staaten[0], 1)!.wert.arbeiter!);
+      for (const p of [mit, ohne]) fuehle(p, p.staaten[0]);
+      expect(Math.abs(reden(mit.staaten[0], 1)!.wert.arbeiter!)).toBeLessThan(alt);
+      // Ab dem zweiten Monat trägt sich die Erholung selbst ein Stück weiter, das ist die Regel für jeden Anlass.
+      if (i === 0) for (const p of [mit, ohne]) p.staaten[0].politik.verlauf.push(p.staaten[0].politik.zustimmung);
+      if (i === 0) break;
+    }
+    grund(mit.staaten[0]).forEach((x, nr) => expect(x).toBeCloseTo(grund(ohne.staaten[0])[nr], 6));
+  });
+
+  it('mehr als sechs Punkte kosten Reden und Vorwürfe zusammen nie, und jeder Punkt hat einen Namen', () => {
+    const p = tour('arbeiterpartei', [{ ...WORT }, { ...ZEUGE }, { ...STEUER }]), [s] = p.staaten;
+    s.steuern.lohn = 45;
+    // Fast alle wohnen dort, wo geredet wird.
+    s.bezirke.forEach((b, i) => { b.einwohner = i === 1 ? 900 : 10; });
+    fasseZusammen(s);
+    for (let m = 25; m < WAHL.erste; m++) {
+      if (m > 25) s.gegner!.reise = [{ bezirk: 1, monat: m }];
+      zumMonat(p, m);
+      const vorher = landesgruende(p, s);
+      nurGegner(p);
+      const { grundwert, gruende, unterwegs } = landesgruende(p, s);
+      expect(unterwegs).toBeCloseTo(vorher.unterwegs, 9);
+      expect(grundwert + unterwegs + gruende.reduce((n, x) => n + x.zahl, 0)).toBeCloseTo(s.politik.zustimmung, 9);
+      expect(kostet(s)).toBeLessThanOrEqual(GEGNER.deckel + 1e-9);
+      if (m === 25) expect(kostet(s)).toBeCloseTo(GEGNER.deckel, 9);
+    }
+  });
+
+  it('warst du im Monat davor da, redet er vor leeren Bänken', () => {
+    const p = tour(), [s] = p.staaten;
+    zumMonat(p, 24);
+    expect(besuch(p, 1).ok).toBe(true);
+    expect(s.gegner!.reise[0]).toEqual({ bezirk: 1, monat: 25, leer: true });
+    nurGegner(p, 25);
+    expect(reden(s, 1)).toBeUndefined();
+    expect(kostet(s)).toBe(0);
+    // Einmal reicht. Danach gilt wieder die Sperre des Bezirks.
+    expect(besuch(p, 1)).toMatchObject({ ok: false, grund: expect.stringContaining('erst vor Kurzem') });
+  });
+
+  it('fährst du im selben Monat hinterher, ist die Rede vergessen, und zweimal geht das nicht', () => {
+    const p = tour(), [s] = p.staaten;
+    nurGegner(p, 25);
+    const { arbeiter } = s.bezirke[1].stimmung;
+    // Eben erst dort gewesen: Hinter einer Rede her darfst du trotzdem.
+    s.bezirke[1].besuchAb = 30; s.bezirke[2].besuchAb = 30;
+    expect(besuch(p, 2)).toMatchObject({ ok: false, grund: expect.stringContaining('erst vor Kurzem') });
+    expect(besuch(p, 1).ok).toBe(true);
+    expect(s.gegner!.reise[0]).toEqual({ bezirk: 1, monat: 25, beantwortet: true });
+    expect(reden(s, 1)).toBeUndefined();
+    expect(s.bezirke[1].stimmung.arbeiter).toBeCloseTo(arbeiter + GEGNER.rede + 9, 9);
+    s.politik.besuchAb = 0;
+    expect(besuch(p, 1).ok).toBe(false);
+  });
+
+  it('einen Monat zu spät hilft es der Rede nicht mehr, und gesperrt bleibt gesperrt', () => {
+    const p = tour(), [s] = p.staaten;
+    nurGegner(p, 25);
+    s.bezirke[1].besuchAb = 30;
+    zumMonat(p, 26);
+    expect(besuch(p, 1).ok).toBe(false);
+    s.bezirke[1].besuchAb = 0;
+    expect(besuch(p, 1).ok).toBe(true);
+    expect(reden(s, 1)).toBeDefined();
+    expect(s.gegner!.reise[0]).toEqual({ bezirk: 1, monat: 25 });
+    // Zwei Monate vor der Rede ist zu früh, die anderen Gründe gelten auch für eine Station.
+    const q = tour(), [t] = q.staaten;
+    zumMonat(q, 23);
+    t.bezirke[1].besuchAb = 26;
+    expect(besuch(q, 1).ok).toBe(false);
+    zumMonat(q, 24);
+    t.geld = 5;
+    expect(besuch(q, 1)).toMatchObject({ ok: false, grund: expect.stringContaining('Geld') });
+    t.geld = 100;
+    t.politik.besuchAb = 25;
+    expect(besuch(q, 1).ok).toBe(false);
+    t.politik.besuchAb = 24;
+    expect(besuch(q, 1).ok).toBe(true);
+  });
+
+  it('die Beraterin schickt dich dorthin, wo geredet wird, und sagt, warum', () => {
+    const p = tour(), [s] = p.staaten, rat = () => landrat(p).find(v => v.aktion.art === 'besuch')!;
+    s.bezirke.forEach(b => { b.einwohner = 50; });
+    s.gegner!.reise = [{ bezirk: 2, monat: 27 }];
+    zumMonat(p, 26);
+    expect(rat()).toMatchObject({ aktion: { bezirk: 2 }, grund: expect.stringMatching(/^Schürkamp spricht nächsten Monat .+\. Bist du vorher da, redet er vor leeren Bänken\.$/) });
+    zumMonat(p, 27);
+    expect(rat()).toMatchObject({ aktion: { bezirk: 2 }, grund: expect.stringMatching(/^Schürkamp war gerade .+\. Fahr hin, dann ist die Rede vergessen\.$/) });
+    expect(besuch(p, 2).ok).toBe(true);
+    s.politik.besuchAb = 0;
+    expect(rat()).toMatchObject({ grund: expect.stringMatching(/^In 3 Monaten wird gewählt\./) });
   });
 });
 

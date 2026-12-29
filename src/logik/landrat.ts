@@ -1,4 +1,5 @@
 import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
+import { gegnerfigur, GEGNERRAHMEN } from '../werte/gegnertexte';
 import { GRUNDPREIS, WELTMARKT } from '../werte/handel';
 import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, URSACHEN, VERSPRECHEN, WAHLVERSPRECHEN, type Stufe, type Versprechen } from '../werte/politik';
 import { LANDRAT as R } from '../werte/rat';
@@ -7,7 +8,7 @@ import { AMPEL, WEIT } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
-import { imBezirk, inMonaten, punkteText, zitat, type Thema } from '../werte/themen';
+import { fuelle, imBezirk, inMonaten, punkteText, zitat, type Thema } from '../werte/themen';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
 import { HAUSHALT, WOHNEN } from '../werte/wirtschaft';
 import type { Zielart } from '../werte/ziele';
@@ -15,6 +16,7 @@ import { stadtruinen, wegZumLager } from './bauen';
 import { besterPlatz, imBau } from './bauplatz';
 import { bezirkslage, bezirkVon } from './bezirke';
 import { klemme, umkreis } from './felder';
+import { gegenlauf, istStation } from './gegner';
 import { saldo, steuerfolgen, steuerProblem } from './haushalt';
 import { innenstadtBauten, innenstadtraumBis } from './innenstadt';
 import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon, wohnraum } from './kennzahlen';
@@ -372,7 +374,12 @@ function beschliesse(b: Blick): void {
 function besuche(b: Blick): void {
   const { p, s, orte, wahl: rest } = b;
   if (rest > R.besuchAb || rest < 1) return;
-  const wo = orte.map((o, i) => ({ i, o })).filter(({ i }) => !besuchProblem(p, { ...s, geld: Math.max(s.geld, BESUCH.kosten) }, i)).sort((x, y) => y.o.gewicht - x.o.gewicht)[0];
+  const wo = orte.map((o, i) => { const station = istStation(s, i, b.m); return { i, o, station, zaehlt: o.gewicht * (station ? R.stationGewicht : 1) }; }).filter(({ i }) => !besuchProblem(p, { ...s, geld: Math.max(s.geld, BESUCH.kosten) }, i)).sort((x, y) => y.zaehlt - x.zaehlt)[0];
   if (!wo) return;
-  nimm(b, 'besuch', { art: 'besuch', bezirk: wo.i }, BESUCH.wirkung * wo.o.gewicht * R.punkt * 1.6, `${gross(wo.o.im)} auftreten`, `${rest === 1 ? 'Nächsten Monat' : `In ${rest} Monaten`} wird gewählt. ${gross(wo.o.im)} leben ${Math.round(wo.o.gewicht * 100)} von 100 Wählern, und ein Besuch hebt dort die Stimmung.`, rest <= 2, {}, BESUCH.kosten);
+  let grund = `${rest === 1 ? 'Nächsten Monat' : `In ${rest} Monaten`} wird gewählt. ${gross(wo.o.im)} leben ${Math.round(wo.o.gewicht * 100)} von 100 Wählern, und ein Besuch hebt dort die Stimmung.`;
+  if (wo.station) {
+    const { partei, reise } = gegenlauf(s)!, { kurz, er } = gegnerfigur(partei);
+    grund = fuelle(reise.some(x => x.bezirk === wo.i && x.monat === b.m) ? GEGNERRAHMEN.ratBesuchDanach : GEGNERRAHMEN.ratBesuch, { kurz, er, im: wo.o.im });
+  }
+  nimm(b, 'besuch', { art: 'besuch', bezirk: wo.i }, BESUCH.wirkung * wo.zaehlt * R.punkt * 1.6, `${gross(wo.o.im)} auftreten`, grund, rest <= 2, {}, BESUCH.kosten);
 }
