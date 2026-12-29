@@ -14,6 +14,7 @@ import {
 } from '../src/logik';
 import { album, Kurioses, type Blick } from '../src/oberflaeche/kurioses';
 import { gleisnetz } from '../src/ansicht/strecken';
+import { ereignisMonat } from '../src/logik/ereignisse';
 import { satire } from '../src/satiresicht';
 import { neuesSpiel, type Schnapslage, type Umzug } from '../src/schnittstelle';
 import { ANZEIGENLISTE, anzeigenwerte, RUBRIKEN } from '../src/werte/anzeigen';
@@ -74,9 +75,10 @@ describe('Spuren der Vereine', () => {
   });
 
   it('Nichtstun hinterlässt dieselbe Spur, ein Bündnis und ein eingeschlafener Verein keine', () => {
-    stelle(20); s.vereine = [lauf('kreisdenker', { ende: 'gross', da: 20, bezirk: 1 })];
-    expect(eins('kreisverkehr')).toBeUndefined();
-    s.vereine[0].wahl = 2; expect(eins('kreisverkehr')).toBeDefined();
+    stelle(20); grosserTag('kreisdenker'); expect(eins('kreisverkehr')).toBeUndefined();
+    // Die Bedenkzeit ist um.
+    s.ereignis!.bis = 0; ereignisMonat(p, s);
+    expect([s.ereignis, umzug(p)]).toEqual([null, null]); expect(eins('kreisverkehr')).toBeDefined();
     s.vereine = [lauf('kreisdenker', { ende: 'buendnis', da: 20, wahl: 0 }), lauf('geradelinie', { ende: 'buendnis', da: 20, wahl: 0 }), lauf('autoclub', { ende: 'schlaeft' })];
     expect(da().filter(k => kurioswerte(k.name).verein)).toEqual([]);
   });
