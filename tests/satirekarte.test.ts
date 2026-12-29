@@ -226,6 +226,14 @@ describe('Schalter, Not und Baumodus', () => {
     blick.einstellungen.satire = true; k.aktualisiere(); expect(k.umzug).not.toBeNull(); expect(k.istHier(f)).toBe(true);
   });
 
+  it('Kippt die Laune der Bauern oder endet das Wählen mitten im Monat, folgt die Karte sofort', () => {
+    stelle(s.politik.wahl - 1); setzeStimmung(p, { bauern: 70 });
+    const { k } = waechter(), steht = (name: Kuriosum): boolean => { k.aktualisiere(); return k.bilder.some(b => b.name === name); };
+    expect([steht('sockel'), steht('kuhtermin')]).toEqual([true, false]);
+    setzeStimmung(p, { bauern: 10 }); expect(steht('kuhtermin')).toBe(true); setzeStimmung(p, { bauern: 70 }); expect(steht('kuhtermin')).toBe(false);
+    p.frei = true; expect(steht('sockel')).toBe(false);
+  });
+
   it('in der Not bleibt alles stehen und schweigt, und niemand zieht umher', () => {
     stelle(20); setzeStimmung(p, { bauern: 10 }); grosserTag('autoclub'); s.vereine!.push(spurVon('freiesamt'));
     const vorher = da().filter(k => k.name !== 'kuhtermin'); expect(eins('kuhtermin')).toBeDefined(); expect(umzug(p)).not.toBeNull();

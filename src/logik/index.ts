@@ -31,7 +31,7 @@ export { landrat } from './landrat';
 export { punkte, rangliste, zielaussicht, zielauswahl, zielFortschritt, type Zielaussicht } from './rang';
 export { bekannte, erinnerung, gunst, reifung, stadtIn, vorbei, vorfalltext, wahlProblem, wahlwert } from './ereignisse';
 export { biergaerten, nachspielIn, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, type Rakete, type Riesenzwerg } from './schnapsideen';
-export { jahreswetter, lagewerte, type Jahreswetter } from './lagewerte';
+export { aerger, jahreswetter, lagewerte, type Jahreswetter } from './lagewerte';
 export { bestand } from './chronik';
 export { briefProblem } from './leserbriefe';
 export { briefschreiber, buerger, type Buerger } from './buerger';

@@ -3,7 +3,7 @@
  * Was schon gefunden ist und wie oft geklickt wurde, weiß nur die Oberfläche.
  */
 import {
-  darfScherzen, feldAuf, gebaeudeVon, haltungen, hatVerein, lage, lagewerte, monat, noetig, spalte, STAEDTE, streikbezirk, umfeld, umkreis, vereinsort, vorbei, zeile, type Gebaeude, type Partie, type Staat,
+  aerger, darfScherzen, feldAuf, gebaeudeVon, haltungen, hatVerein, lage, monat, noetig, spalte, STAEDTE, streikbezirk, umfeld, umkreis, vereinsort, vorbei, zeile, type Gebaeude, type Partie, type Staat,
 } from './logik';
 import { satire } from './satiresicht';
 import { ereigniswerte } from './werte/ereignisse';
@@ -96,12 +96,14 @@ function satireplatz(p: Partie, [x, y]: readonly [number, number], gelaende: num
   return feld;
 }
 
+/** Die Kuh hat nur einen Termin, solange sich die Bauern ärgern. Das kann mitten im Monat kippen, etwa mit einer Antwort auf einen Brief. */
+const kuhWartet = (p: Partie, s: Staat): boolean => darfScherzen(p, s) && aerger(s.politik.stimmung.bauern) >= SCHERZ.lage;
 /** Fundstücke, bei denen es nicht nur auf den Monat ankommt */
 const WANN: Partial<Record<Kuriosum, (p: Partie, s: Staat) => boolean>> = {
   denkmal: (_, s) => !!s.politik.letzteWahl?.gewonnen,
   // Wer schon ein Denkmal hat, braucht keinen zweiten Sockel. Im freien Spiel wird nicht mehr gewählt.
   sockel: (p, s) => { const bis = s.politik.wahl - monat(p); return !p.frei && !s.politik.letzteWahl?.gewonnen && bis > 0 && bis <= KURIOSREGEL.sockel; },
-  kuhtermin: (p, s) => darfScherzen(p, s) && lagewerte(p, s).aergerBauern >= SCHERZ.lage,
+  kuhtermin: kuhWartet,
   wegweiser: (_, s) => hatVerein(s, 'kreisdenker'),
   waschmaschine: (_, s) => vorbei(s, 'tueftler'),
   raststaette: (_, s) => vorbei(s, 'autobahn'),
@@ -151,7 +153,7 @@ export function umzug(p: Partie): Umzug | null {
 /** Ändert sich, sobald sich ohne neuen Monat und ohne neues Haus etwas an Fundstücken, Spuren oder Umzug ändern kann. Billig genug für jede Anzeige. */
 export function kuriosstand(p: Partie): string {
   const s = p.staaten[SPIELER];
-  return `${s.ereignis?.art ?? ''}/${s.vereine?.map(v => `${v.art}${v.wahl ?? ''}`).join() ?? ''}/${+darfScherzen(p, s)}${+(streikbezirk(p, s) >= 0)}/${s.politik.letzteWahl?.monat ?? ''}`;
+  return `${s.ereignis?.art ?? ''}/${s.vereine?.map(v => `${v.art}${v.wahl ?? ''}`).join() ?? ''}/${+darfScherzen(p, s)}${+(streikbezirk(p, s) >= 0)}${+kuhWartet(p, s)}${+!!p.frei}/${s.politik.letzteWahl?.monat ?? ''}`;
 }
 
 /** Alles, was in diesem Augenblick zu finden ist, in der Reihenfolge der Werte. Leer im Testlauf Europa. Ausschnitte liegen neben den Schlagzeilen, deshalb fragen sie wie jede Anzeige, ob gerade gescherzt werden darf. Fundstücke und Spuren bleiben in der Not stehen und schweigen. */
