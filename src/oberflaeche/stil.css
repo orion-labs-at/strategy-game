@@ -418,6 +418,7 @@ body:is(.staat-offen, .welt-offen, .markt-offen) :is(.depeschen, .berater, .lage
   .warum { padding-top: 9px; } .warum h2 span { display: inline; margin-right: 8px; } .warum .stand { margin: 1px 0 5px; } .warum li { padding: 4px 0; } .warum .neben { padding: 1px 0; }
   .auskunft { max-height: calc(100vh - var(--kopf) - var(--leiste) - 22px); } body.auskunft-offen :is(.lagekarte, .titelblatt) { visibility: hidden; }
   .menue .inhalt { padding: 18px 26px 20px; } .menue h1 { font-size: 3rem; } .abend header { margin-bottom: 8px; } .abend .inhalt { padding-bottom: 0; } .wahlkarte { width: 238px; height: 320px; }
+  .auszaehlen li { padding: 1px 0; } .messer.dick { margin: 7px 0 8px; } .schluss > :not(:first-child) { margin-top: 7px; } .rechnung li { padding: 1px 0; } .abend .fuss { margin-top: 6px; padding-block: 8px 10px; }
 }
 @media (max-height: 800px) and (max-width: 1259px) { .auskunft { max-height: calc(100vh - var(--kopf) - var(--leiste) - 192px); } }
 @media (prefers-reduced-motion: reduce) { .depeschen .neu button, .titelblatt, .stempel { animation: none; } .titelblatt { transform: rotate(-1.2deg); } .stempel { transform: rotate(-3deg); } .messer.dick i, .auszaehlen .messer i { transition: none; } }
