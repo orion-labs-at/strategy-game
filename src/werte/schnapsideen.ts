@@ -80,7 +80,7 @@ export const SCHNAPSIDEEN = {
     gruppe: 'verrueckt', titel: 'Auf zum Mond', text: 'Eine Rakete aus Schrott, vier Blechtonnen und sehr viel Zuversicht. Gebaut wird auf einer Wiese bei Köln.',
     schlagzeile: 'Zum Mond und zurück, am besten in dieser Reihenfolge',
     rat: 'Ich habe nach dem Rückflug gefragt. Der Ingenieur hat Kaffee geholt.',
-    folgen: { geld: -60, vorrat: { stahl: -8 }, stimmung: { arbeiter: 3, bauern: -4, unternehmer: 2 } }, nach: { monate: 5 }, nachspiele: ['rheinlandung', 'mondflug'],
+    folgen: { geld: -60, vorrat: { stahl: -8 }, stimmung: { arbeiter: 3, bauern: -4, unternehmer: 1 } }, nach: { monate: 5 }, nachspiele: ['rheinlandung', 'mondflug'],
     bedingung: 'Gilt beim Start das Gesetz „neue Schulen für alle“, fliegt sie wirklich. Sonst landet sie im Rhein.',
   },
   tunnel: {

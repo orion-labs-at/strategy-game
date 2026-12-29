@@ -779,7 +779,7 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 | **Die Bratwurst wird Staatsgericht**, lustig | −20 Nahrung, −3 Vieh, Arbeiter +1, Bauern +3, Unternehmer +1 | nach 4 Monaten |
 | **Eine Kuh wird Ministerin**, lustig | −12 Geld, Arbeiter +1, Bauern +9, Unternehmer −8 | nach 4 Monaten |
 | **Der Montag wird abgeschafft**, verrückt | Tempo −6 %, 4 Monate, Arbeiter +8, Bauern −2, Unternehmer −11 | nach 4 Monaten |
-| **Auf zum Mond**, verrückt | −60 Geld, −8 Stahl, Arbeiter +3, Bauern −4, Unternehmer +2 | nach 5 Monaten |
+| **Auf zum Mond**, verrückt | −60 Geld, −8 Stahl, Arbeiter +3, Bauern −4, Unternehmer +1 | nach 5 Monaten |
 | **Tunnel nach Australien**, verrückt | −40 Geld, −12 Holz, Arbeiter +5, Bauern −2, Unternehmer −4 | nach 5 Monaten |
 | **Ministerium für schönes Wetter**, verrückt | −4 Geld im Monat, bis September, Arbeiter −1, Bauern +6, Unternehmer −3 | im September |
 
@@ -797,7 +797,7 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 | Die Ministerin hat den Haushalt gefressen | **Dann gilt der alte:** Arbeiter −1, Bauern +2, Unternehmer −5 | **Neu schreiben, auf Pappe:** −18 Geld, Bauern +1, Unternehmer +3 | **Liesel zurück auf die Weide:** Arbeiter −1, Bauern −9, Unternehmer +8 |
 | Der Dienstag ist der neue Montag | **Den Montag zurückholen:** Arbeiter −8, Unternehmer +6 | **Den Dienstag auch abschaffen:** Tempo −7 %, 4 Monate, Arbeiter +7, Bauern −2, Unternehmer −11 | **Den Sonntag verdoppeln:** −16 Nahrung, Tempo −4 %, 3 Monate, Arbeiter +4, Bauern +2, Unternehmer −5 |
 | Die Rakete liegt im Rhein | **„Es war immer ein U-Boot“:** Arbeiter −3, Bauern −2, Unternehmer −5 | **Bergen und einschmelzen:** −10 Geld, +6 Stahl, Arbeiter −1, Bauern −1, Unternehmer −2 | **Ein Ausflugsziel daraus machen:** −22 Geld, +6 Geld im Monat, 6 Monate lang, Arbeiter +2, Unternehmer −3 |
-| Start! Sie fliegt wirklich | **Ein freier Tag für alle:** Tempo −10 %, 1 Monat, Arbeiter +3, Bauern +1 | **Den Bauplan verkaufen:** +70 Geld, Arbeiter −3, Unternehmer +4 | **Gleich noch eine bauen:** −60 Geld, −8 Stahl, Arbeiter +4, Bauern +1, Unternehmer +3 |
+| Start! Sie fliegt wirklich | **Ein freier Tag für alle:** Tempo −10 %, 1 Monat, Arbeiter +2, Bauern +1 | **Den Bauplan verkaufen:** +70 Geld, Arbeiter −3, Unternehmer +4 | **Gleich noch eine bauen:** −60 Geld, −8 Stahl, Arbeiter +3, Bauern +1, Unternehmer +3 |
 | Durchbruch in Buxtehude | **Zuschütten und schweigen:** +10 Kohle, Arbeiter −6, Unternehmer +1 | **Die Kohle fördern:** −24 Geld, +45 Kohle, Arbeiter +1, Bauern −3 | **Umdrehen und weitergraben:** −30 Geld, −10 Holz, +10 Kohle, Arbeiter +5, Unternehmer −5 |
 | Der Wetterminister ist ein Held | **Höflich danken:** Arbeiter +1, Bauern +2, Unternehmer −3 | **Einen Orden verleihen:** −18 Geld, Arbeiter +1, Bauern +4 | **Sonne ins Ausland verkaufen:** +34 Geld, Bauern −7, Unternehmer +3 |
 | Der Wetterminister macht Regen | **Weitergießen lassen:** Arbeiter +1, Bauern −3, Unternehmer −3 | **Gießkannen für alle Höfe:** −24 Geld, Arbeiter −1, Bauern +6 | **Das Amt umbenennen:** +8 Geld, Bauern −6, Unternehmer +3 |
@@ -812,6 +812,8 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 | Zwei nützliche früh: Gartenzwerge und Kuh | 16 | +0,7 |
 | Zwei nützliche mit Blick auf die Wahl: Bierpreisbremse im Oktober 1951, Montag kurz vor der Wahl | 16 | +1,7 |
 | Fünf nützliche nacheinander | 16 | +0,5 |
-| Fünf nacheinander, immer mit einer schlechten Antwort | 16 | −2,5 |
+| Fünf nacheinander, immer mit einer schlechten Antwort | 16 | −2,6 |
+| Mond mit Schulgesetz ab November 1951, allein | 12 | +0,8 |
+| Derselbe Mond und dazu Kuh, Montag oder Bratwurst | 12 | +1,6 bis +2,0 |
 
-Zwischen einzelnen Startwerten schwankt der Unterschied um etwa 3 Punkte, weil jedes Nachspiel den Platz eines anderen Ereignisses nimmt. Wer keine Schnapsidee nutzt, spielt Schritt für Schritt dieselbe Partie wie ohne sie.
+Beim Mond sind das Gesetz und die 8 Stahl vorgegeben, und gebaut wird nach derselben Liste wie ohne ihn. Zwischen einzelnen Startwerten schwankt der Unterschied um etwa 3 Punkte, weil jedes Nachspiel den Platz eines anderen Ereignisses nimmt. Wer keine Schnapsidee nutzt, spielt Schritt für Schritt dieselbe Partie wie ohne sie.

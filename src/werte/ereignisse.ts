@@ -639,9 +639,9 @@ export const EREIGNISSE = {
     text: 'Eine Klasse aus der neuen Schule hat nachgerechnet und ein Komma verschoben. Seitdem fliegt sie, und zwar nach oben. Der erste Funkspruch vom Mond lautet: Hier ist auch Montag.',
     anzeichen: 'Auf einer Wiese bei Köln zählt jemand laut rückwärts und fängt immer wieder von vorn an.', reift: null,
     wahlen: [
-      { name: 'Ein freier Tag für alle', text: 'Das ganze Land steht auf der Wiese und schaut nach oben.', schlagzeile: 'Wir sind oben! Das Land hat Genickstarre und ist glücklich', folgen: { stimmung: { arbeiter: 3, bauern: 1 }, tempo: { mehr: -0.1, monate: 1 } } },
+      { name: 'Ein freier Tag für alle', text: 'Das ganze Land steht auf der Wiese und schaut nach oben.', schlagzeile: 'Wir sind oben! Das Land hat Genickstarre und ist glücklich', folgen: { stimmung: { arbeiter: 2, bauern: 1 }, tempo: { mehr: -0.1, monate: 1 } } },
       { name: 'Den Bauplan verkaufen', text: 'Er passt auf eine Papiertüte. Es ist auch eine.', schlagzeile: 'Mondplan verkauft: Käufer sucht noch, wo oben ist', folgen: { geld: 70, stimmung: { arbeiter: -3, unternehmer: 4 } } },
-      { name: 'Gleich noch eine bauen', text: 'Diesmal mit Fenster.', schlagzeile: 'Zweite Rakete bestellt, diesmal mit Vorhängen', folgen: { geld: -60, vorrat: { stahl: -8 }, stimmung: { arbeiter: 4, bauern: 1, unternehmer: 3 } } },
+      { name: 'Gleich noch eine bauen', text: 'Diesmal mit Fenster.', schlagzeile: 'Zweite Rakete bestellt, diesmal mit Vorhängen', folgen: { geld: -60, vorrat: { stahl: -8 }, stimmung: { arbeiter: 3, bauern: 1, unternehmer: 3 } } },
     ],
   },
   buxtehude: {
