@@ -187,9 +187,9 @@ So wird aus den Regeln ein Kabinett mit Gesichtern (`IDEEN-2026-12-29.md`, Kapit
 
 ### Der Kabinettstisch (Etappe 6a)
 
-Eine Ansicht im Präsidentenbüro mit allen sechs am Tisch. Porträt und Haltung zeigen ihre Stimmung, und ein Klick öffnet Bereich, Richtlinien, laufenden Auftrag und letzte Entscheidungen. In der Diktatur sitzen alle gerade, solange kein Geheimdienst etwas anderes meldet (siehe „Warnzeichen“).
+Eine Ansicht im Präsidentenbüro mit allen sechs am Tisch. Porträt und Haltung zeigen ihre Stimmung, und ein Klick öffnet Bereich, Richtlinien, laufenden Auftrag und letzte Entscheidungen. In der Diktatur sitzen alle gerade, bis der Geheimdienst oder ein Rivale etwas anderes meldet (siehe „Warnzeichen“).
 
-**Die Kabinettssitzung** dauert 1 bis 2 Minuten, und das Spiel hält so lange an.
+**Die Kabinettssitzung** dauert 1 bis 2 Minuten. Die Einladung ist eine Meldung der Stufe „Aufmerksamkeit“ (Abschnitt 2). Erst wenn du dich an den Tisch setzt, hält das Spiel an. Kommst du nicht, bleibt alles, wie es ist, und niemand verliert Loyalität (Vorschlag).
 
 - Sie tagt von selbst vor großen Fragen wie Krieg, Haushalt oder Notstand und in Krisen, höchstens alle 6 Monate. Einberufen kannst du sie jederzeit, dann kostet sie einen der drei Termine im Monat (Vorschlag)
 - Zwei oder drei Minister vertreten gegensätzliche Lösungen, jede mit Gründen, Kosten und Folgen. Dabei steht auch, wen du damit enttäuschst. Die Entscheidung triffst du
@@ -231,7 +231,7 @@ Untreue ist nie Zufall. Sie hat Gründe, die du nachlesen kannst.
 | unter 35 | trifft sich mit der Opposition, Interna stehen in der Zeitung |
 | unter 20 | bereitet Verrat vor, frühestens nach 3 Monaten |
 
-Ein guter Geheimdienst meldet jede Stufe früher und nennt den Grund. In der Diktatur fehlt der offene Widerspruch. Dort siehst du die erste Stufe nur, wenn der Geheimdienst sie meldet.
+Ein guter Geheimdienst meldet jede Stufe früher und nennt den Grund. In der Diktatur fehlt der offene Widerspruch. Dort siehst du die erste Stufe nur, wenn der Geheimdienst oder ein Rivale im Kabinett sie meldet.
 
 | Amt | So sieht Verrat aus |
 |---|---|

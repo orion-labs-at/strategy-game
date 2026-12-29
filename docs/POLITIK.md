@@ -138,12 +138,12 @@ Was eine Figur auf deinen nächsten Schritt hin tun wird, steht vor der Entschei
 | Frage | Woran es hängt |
 |---|---|
 | Wer spricht im Rundfunk? | Säule Presse und Loyalität des Medienministers |
-| Folgt die Armee? | Moral ab 40 und Loyalität der Generäle ab 35, wie bei jedem Befehl gegen das eigene Volk (Abschnitt 5). Der verfassungstreue General folgt nie |
+| Folgt die Armee? | Moral ab 40 und Loyalität der Generäle ab 35, wie bei jedem Befehl gegen das eigene Volk (Abschnitt 5). Der verfassungstreue General folgt mit seinen Verbänden nie. Es genügt, wenn mehr als die Hälfte aller Verbände folgt (Vorschlag) |
 | Was geschieht mit der Opposition? | verhandeln, Hausarrest oder Verhaften. Je härter, desto größer der Untergrund danach |
 | Wie sprichst du zum Volk? | Ton aus Abschnitt 11, passend zur Lage |
 
 - **Gewürfelt wird nicht.** Der Ausgang folgt aus dem **Rückhalt** von Militär, Wirtschaft und Volk, den du vorher aufgebaut hast. Damit du ihn kennst, zeigt die Säulenanzeige diese drei Werte ab der ersten Versuchung auch in der Demokratie (Vorschlag)
-- **Es gelingt,** wenn die Armee folgt und der Rückhalt mindestens 40 beträgt. Deine Entscheidungen in der Nacht verschieben ihn um höchstens 10 (Vorschlag). Die Schätzung steht vor dem ersten Schritt da, und bis dahin kannst du umkehren
+- **Es gelingt,** wenn die Mehrheit der Armee folgt und der Rückhalt mindestens 40 beträgt. Deine Entscheidungen in der Nacht verschieben ihn um höchstens 10 (Vorschlag). Die Schätzung steht vor dem ersten Schritt da, und bis dahin kannst du umkehren
 - **Es scheitert:** Du verlierst das Amt, nicht die Partie (Abschnitt 9). Die Säulen bleiben, wie sie waren
 
 **Sichtbar und hörbar:** Mit jeder Stufe ändern sich Zeitungen, Plakate, Straßenbild, Büro und Musik. Aus Kritik werden Jubelmeldungen, auf den Straßen gehen Soldaten Streife. Das zeigt nur, was ist, und ändert keinen Wert.
@@ -158,7 +158,7 @@ Die ersten 24 Monate sind unsicher:
 
 - **Der Schwung:** Am Tag danach steigt der Rückhalt um 10. Dieser Zuschlag schmilzt in den 24 Monaten auf null (Vorschlag)
 - **Helfer wollen Lohn:** Wer dir in der Nacht geholfen hat, fordert ein Amt, Geld oder ein Gesetz. Lehnst du ab, sinkt seine Stütze um 8 (Vorschlag)
-- **Das Ausland** entscheidet neu über deine Anerkennung (`WELT.md`, Abschnitt 11)
+- **Das Ausland** reagiert: Nach einem Selbstputsch entscheidet jeder Staat neu über deine Anerkennung (`WELT.md`, Abschnitt 11). Auf den beiden anderen Wegen kühlen die Beziehungen zu Demokratien ab, wie bei jedem Wechsel der Stufe
 - **Die Machtstützen** zählen jetzt voll. Du musst sie gewinnen, solange der Schwung noch trägt
 
 **Dein Stil** verschiebt nur die Gewichte der drei Machtstützen. Die Staatsform und alle Schwellen bleiben gleich (Gewichte sind Vorschläge):
@@ -172,7 +172,7 @@ Die ersten 24 Monate sind unsicher:
 
 Du wählst ihn einmal nach der Machtübernahme. Wechseln kannst du ihn höchstens alle 60 Monate (Vorschlag). Wie sich die Gewichte ändern und wo der Rückhalt danach steht, siehst du vorher.
 
-**Wer als Diktator stürzt,** dem droht ein Prozess (Abschnitt 2, Gerichte). Ab Etappe 8 wird auch der Besitz im Inland beschlagnahmt (Abschnitt 11).
+**Wer als Diktator stürzt,** dem droht ein Prozess (Abschnitt 2, Gerichte). Ab Etappe 8 droht auch die Beschlagnahme des Besitzes im Inland (Abschnitt 11).
 
 ### Der Weg zurück
 
@@ -1119,5 +1119,6 @@ Ein Beispiel, das ohne festes Drehbuch entstehen kann. Du regierst Österreich a
 - **Etappe 7:** Gesetze zur Wirtschaft, Ereignisse rund um Öl und Börse, Fernsehduell ab 1960
 - **Etappe 8:** Agenten mit Netz, Schläfern und Akten, kurze Aufträge, Privatkonto mit Luxus und Einfluss, persönliche Sanktionen, Versteck und innerer Kreis, Maulwurf, Tarnfirmen, Anschläge als Krise, Erpressung, geheime Verträge, Gegenspionage, Exil, Untergrund und eigene Bewegung, Einmischung von außen. Neue Mittel folgen der Technik in Etappe 9 und 13
 - **Etappe 10:** befreite Gebiete und Bürgerkrieg, Weltgericht, voller kultureller Einfluss mit Stars, Nationalsport und Weltspielen
+- **Etappe 13:** soziale Medien ab 2010 und neue Wünsche der Generationen (`WELT.md`, Abschnitt 17)
 
 Etappe 6 ist groß und deshalb geteilt. Was in der Testpartie keinen Spaß macht, bleibt weg.

@@ -596,7 +596,7 @@ Neue Technik muss erforscht und bezahlt werden. Es laufen höchstens zwei Vorhab
 | ab 1990 | Cyberangriff | 24 Monate | 400 | legt Strom, Banken oder Funk lahm, schwer zu beweisen |
 | ab 1990 | Tarnkappenflugzeug | 36 Monate | 1.000 | kaum zu entdecken |
 | ab 2010 | Drohnenschwärme | 30 Monate | 600 | überfordern jede Flugabwehr |
-| ab 2010 | Störsender und Drohnenabwehr | 24 Monate | 400 | halbiert die Wirkung von Drohnen und Schwärmen (Vorschlag) |
+| ab 2010 | Stärkere Störsender und Drohnenabwehr | 24 Monate | 400 | halbiert die Wirkung von Drohnen und Schwärmen (Vorschlag) |
 | ab 2030 | Selbstfahrende Verbände | 36 Monate | 900 | weniger eigene Verluste, aber leichter zu stören (Vorschlag) |
 
 - Die Zeit nennt das früheste Jahrzehnt. Wer Schulen und Industrie vernachlässigt, kommt später dran
@@ -683,7 +683,7 @@ Ein diplomatisches Duell um Nerven und Vertrauen (`IDEEN-2026-12-29.md`, Kapitel
 
 **Sieben Krisentage.** Die Weltzeit steht, und du wechselst in den Lageraum. Jeder Tag bringt eine Lage und eine Entscheidung, alles zusammen dauert etwa 5 bis 8 Minuten. Es wartet auf dich, solange du willst.
 
-Zwei Werte von 0 bis 100 bestimmen alles: die **Spannung** zwischen euch und dein **Stand zu Hause**. Die Spannung ist derselbe Wert wie auf der Weltkarte. Der Stand beginnt bei deiner Zustimmung (Vorschlag).
+Zwei Werte von 0 bis 100 bestimmen alles: die **Spannung** zwischen euch und dein **Stand zu Hause**, also dein Ansehen bei Militär und Volk. Die Spannung ist derselbe Wert wie auf der Weltkarte. Der Stand beginnt bei deiner Zustimmung, in einer Diktatur beim Rückhalt (Vorschlag).
 
 | Zug | Spannung | Stand zu Hause | Dazu |
 |---|---|---|---|
@@ -697,11 +697,11 @@ Jeden Tag stehen drei bis vier dieser fünf Züge zur Wahl, nämlich die, die zu
 
 **Der Gegner** hat ein Ziel, eine rote Linie und eine Grenze, ab der er einlenkt. Alle drei folgen aus seinem Charakter und seiner Lage und stehen am ersten Tag fest. Du kennst zunächst nur Vermutungen. Geheimdienst, Botschafter und frühere Treffen decken mehr auf, wer vorher in Beziehungen und Agenten investiert hat, ist also im Vorteil. Bots entscheiden mit denselben Zügen und demselben Wissen. Damit ein Atomschlag so selten bleibt wie in `PLAN.md`, Abschnitt 8, lenken sie fast immer vorher ein.
 
-**Der Lageraum:** Ein harter General, ein vorsichtiger Außenminister und der Geheimdienstchef streiten vor dir. Jeder rät nach seinem Charakter. Es gelten die Regeln der Kabinettssitzung (`STAAT.md`, Abschnitt 5): Wer dreimal in Folge unterliegt, verliert Loyalität.
+**Der Lageraum:** Ein harter General, ein vorsichtiger Außenminister und der Geheimdienstchef streiten vor dir. Jeder rät nach seinem Charakter. Es gelten die Regeln der Kabinettssitzung (`STAAT.md`, Abschnitt 5): Jeder Krisentag zählt wie eine Sitzung (Vorschlag), und wer ab dem dritten Mal in Folge unterliegt, verliert Loyalität.
 
 **Zwischenfälle** entstehen aus der Lage. Stehen Truppen dicht beieinander und liegt die Spannung ab 75, knallt es an der Grenze: Spannung + 8. Hast du vorher Abstand befohlen, bleibt das aus. Der General nennt die Gefahr einen Tag vorher (Vorschlag).
 
-**Der Alarm** kommt nur ab Alarmstufe 4 und höchstens einmal je Krise. Deine Technik meldet anfliegende Raketen. Ob das stimmt, folgt aus der Lage und nie aus einem Wurf: Der Gegner schießt nur, wenn die Spannung 100 erreicht und seine rote Linie überschritten ist, und davor warnt der Lageraum mindestens einen Tag vorher. In jedem anderen Fall ist es ein Fehlalarm (Vorschlag).
+**Der Alarm** kommt nur ab Alarmstufe 4 und höchstens einmal je Krise. Er hat immer einen Anlass, den der Lageraum schon gemeldet hat, etwa ein Manöver oder einen Raketentest der anderen Seite (Vorschlag). Deine Technik meldet anfliegende Raketen. Ob das stimmt, folgt aus der Lage und nie aus einem Wurf: Der Gegner schießt nur, wenn die Spannung 100 erreicht und seine rote Linie überschritten ist, und davor warnt der Lageraum mindestens einen Tag vorher. In jedem anderen Fall ist es ein Fehlalarm (Vorschlag).
 
 - **Drei Entscheidungen, keine Uhr:** Du fragst nach, versetzt Truppen in Bereitschaft oder wartest ab. Eine tickende Uhr hörst du, sie zählt aber nichts herunter
 - **Mit rotem Telefon** fragst du die andere Seite direkt und weißt nach der ersten Entscheidung, was sie sieht
@@ -715,7 +715,7 @@ Jeden Tag stehen drei bis vier dieser fünf Züge zur Wahl, nämlich die, die zu
 | Vertagt | Nach dem letzten Tag ist nichts entschieden | Spannung − 10, der Streitpunkt bleibt und kann zurückkommen |
 | Katastrophe | Jemand setzt sie ein | Es gelten die Folgen unten. Einen Sieger gibt es nicht |
 
-Dein Stand am Ende verändert die Zustimmung um höchstens 10 Punkte (Vorschlag). Nach einer knapp überstandenen Krise sind beide Seiten 24 Monate lang offener für Abrüstungsverträge und ein rotes Telefon.
+Dein Stand am Ende verändert die Zustimmung, in einer Diktatur den Rückhalt, um höchstens 10 Punkte (Vorschlag). Nach einer knapp überstandenen Krise sind beide Seiten 24 Monate lang offener für Abrüstungsverträge und ein rotes Telefon.
 
 **Ohne eigene Atomwaffen** sitzt du trotzdem mit am Tisch. Als Verbündeter beziehst du Stellung, verweigerst deine Stützpunkte, drückst auf deinen Partner oder hältst dich heraus. Neutrale Staaten können vermitteln und dabei viel Ansehen gewinnen.
 
