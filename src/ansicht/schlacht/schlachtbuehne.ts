@@ -57,6 +57,7 @@ export class Schlachtbuehne {
   private zustand: Stadtzustand; private verbaende: Verbandsansicht[] = []; private takt = -1; private sichtUm = -1; private letzte: { sekunden: number; uhr: number } | null = null;
   private braende: Brand[] = []; private wolken: { x: number; z: number; ab: number; gross: number }[] = []; private trichter: { x: number; z: number; ab: number; nr: number; nass: boolean }[] = []; private salven: Salve[] = []; private zugAb: number | null = null; private nummer = 0;
 
+  /** `tagnacht` ist für später verabredet: Das Gefecht spielt immer am Tag. `schrift` ist ein Faktor um 1. */
   constructor(wurzel: HTMLElement, k: Schlacht, private readonly wir: Seite, wahl: { grafik: Grafikstufe; tagnacht?: boolean; schrift: number }) {
     stimmeFarbenAb();
     const S = STUFEN[this.grafik = wahl.grafik], stadt = this.stadt = stadtansicht(k), bild = this.bild = STADTBILDER[k.stadt] ?? Object.values(STADTBILDER)[0], ids = stadt.viertel.map(v => Object.keys(bild.viertel).find(id => id === v.name.toLowerCase()) ?? Object.keys(bild.viertel)[0]);
@@ -97,7 +98,7 @@ export class Schlachtbuehne {
     const zuAnfang = (): void => { kamera.richteAus(true); if (!wir) kamera.drehung += Math.PI; kamera.dreheUm(wir ? 0 : Math.PI); this.springe(mitte, true, SCHLACHTBILD.start); };
     this.blick = {
       schiebe: (dx, dy) => kamera.schiebe(dx, dy), drehe: dx => kamera.dreheUm(dx * 0.006), zoome: (schritte, x, y) => kamera.zoome(1.16 ** schritte, x, y),
-      fahreZu: (ort, sofort = false) => this.springe(ort, sofort, Math.min(kamera.entfernung, 30)), zuAnfang, ausschnitt: () => kamera.ausschnitt().map(({ x, y }): Punkt => g.feld(x, y)),
+      fahreZu: (ort, sofort = false) => this.springe(ort, sofort, Math.min(kamera.entfernung, SCHLACHTBILD.start)), zuAnfang, ausschnitt: () => kamera.ausschnitt().map(({ x, y }): Punkt => g.feld(x, y)),
     };
     this.groesse(); zuAnfang(); kamera.aktualisiere(1, true);
   }
@@ -197,7 +198,7 @@ export class Schlachtbuehne {
     const stehen = new Set(this.zustand.barrikaden.map(s => s.stelle));
     return {
       verbaende: this.verbaende, viertel: viertelstaende(k, this.wir).map(v => ({ ...v, mitte: this.stadt.viertel[v.nr].mitte })), auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, pfeil: a.pfeil ?? null, rahmen: a.rahmen ?? null, zieht: a.zieht ?? null,
-      reichweite: zeigt === 'reichweite' && rohr ? { ort: rohr.lage, weit: REICHWEITE[rohr.art], name: rohr.name } : null,
+      reichweite: rohr && (zeigt === 'reichweite' || zeigt === 'aufstellung' && rohr.art === 'artillerie') ? { ort: a.zieht?.nr === rohr.nr ? [a.zieht.feld % b, Math.floor(a.zieht.feld / b)] : rohr.lage, weit: REICHWEITE[rohr.art], name: rohr.name } : null,
       schilde: (zeigt === 'deckung' || a.zieht) && fokus >= 0 ? this.schilde(k, fokus) : [],
       stellen: zeigt === 'aufstellung' && this.wir === 1 ? this.stadt.stellen.map(s => ({ ort: s.felder[Math.floor(s.felder.length / 2)], name: s.name, steht: stehen.has(s.nr), hell: a.zeiger?.stelle === s.nr })) : [], grenze: zeigt === 'aufstellung' ? this.grenze : null,
     };

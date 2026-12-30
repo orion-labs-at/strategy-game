@@ -31,7 +31,7 @@ export class Sichtschleier {
 
 const FRAGMENT = `
   { float s = mix(1.0, texture2D(uSicht, vOrt / uStadt).r, uSchleier); float g = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-    diffuseColor.rgb = mix(mix(vec3(g), diffuseColor.rgb, 0.82) * vec3(0.81, 0.85, 0.91), diffuseColor.rgb * vec3(1.05, 1.03, 0.99), s); }`;
+    diffuseColor.rgb = mix(mix(vec3(g), diffuseColor.rgb, 0.84) * vec3(0.82, 0.87, 0.94), diffuseColor.rgb * vec3(1.13, 1.09, 1.0), s); }`;
 /** `boden` ist ein Bild, `stadt` das gebackene Stadtnetz, `teil` alles Übrige aus `Modell`. Alle liegen unter demselben Sichtschleier. */
 export function stadtstoff(schleier: Sichtschleier, art: 'boden' | 'stadt' | 'teil'): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ vertexColors: art !== 'boden', roughness: art === 'boden' ? 0.96 : 0.88, metalness: art === 'boden' ? 0 : 0.02 }), marken = art !== 'boden';

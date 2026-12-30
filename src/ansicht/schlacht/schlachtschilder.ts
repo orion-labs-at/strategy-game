@@ -63,6 +63,8 @@ export class Schlachtschilder {
     this.verbaende(l, belegt);
     for (const s of l.stellen) this.stelle(s, belegt);
     for (const s of l.schilde) this.schild(s, belegt);
+    // Ein Ortsschild deckt keine Truppe zu, es weicht auch den Figuren aus.
+    const r = this.kamera.massstab * 1.1; for (const v of l.verbaende) { const q = this.p(v.lage); belegt.push({ x: q.x, y: q.y, w: r, h: r * 0.8 }); }
     this.viertel(l.viertel, belegt);
     if (l.rahmen) { const [x, y, w, t] = l.rahmen; c.strokeStyle = GELB; c.lineWidth = 2; c.fillStyle = 'rgba(255,216,74,0.12)'; c.fillRect(x, y, w, t); c.strokeRect(x, y, w, t); }
   }
