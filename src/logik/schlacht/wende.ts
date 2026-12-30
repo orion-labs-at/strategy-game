@@ -8,6 +8,7 @@ import { aufBruecke, feldVon, karteVon, ort, punkt, umkreis, viertelNr, weitZu }
 import { beende, buche, melde, treffe, verliereMut } from './kampf';
 import { andere, imGefecht, infanterie, steht, takte, uhr } from './lage';
 import { neuerVerband } from './start';
+import { platz } from './stellung';
 import type { Schlacht, Wendeart } from './typen';
 
 export function wende(k: Schlacht): void {
@@ -32,7 +33,9 @@ function suche(k: Schlacht): void {
   else if (k.bruecke && m.plan.bruecke && nachkommende(k) > 0 && (!k.generaele[1].an || willSprengen(k))) beginne('sprengung', 1, 'frage');
   else if (t >= W.halb && k.besitzer[gleis] === 1) {
     beginne('entsatz', 1, 'fertig');
-    const [x, y] = punkt(k, ort(k, m.plan.gleis.ort)), v = neuerVerband(k.verbaende.length, 1, { art: 'infanterie', name: m.plan.gleis.truppe, x, y, staerke: W.staerke });
+    const gleisort = ort(k, m.plan.gleis.ort), [x, y] = punkt(k, gleisort), v = neuerVerband(k.verbaende.length, 1, { art: 'infanterie', name: m.plan.gleis.truppe, x, y, staerke: W.staerke });
+    /* Sitzt am Bahnhof schon jemand, steigen sie daneben aus. */
+    [v.x, v.y] = punkt(k, platz(k, v, gleisort)); v.vor = [v.x, v.y];
     v.entsatz = true; k.verbaende.push(v); k.generaele[1].trupps.at(-1)!.verbaende.push(v.nr); melde(k, 2, 'entsatz', v);
   } else if (t >= W.halb) { beginne('keinZug', 1, 'fertig'); for (const v of wehr) verliereMut(v, W.keinZug); melde(k, 2, 'keinZug'); }
 }

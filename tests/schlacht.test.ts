@@ -5,7 +5,7 @@ import {
 } from '../src/schlachtsicht';
 import { plane } from '../src/logik/schlacht/befehle';
 import { feldVon, karteVon, ort, punkt, viertelNr, viertelVon, weit, weitZu } from '../src/logik/schlacht/feld';
-import { istSichtbar, kaempft, sekunde, takte } from '../src/logik/schlacht/lage';
+import { imGefecht, istSichtbar, kaempft, sekunde, takte } from '../src/logik/schlacht/lage';
 import { darfSchutt, offen } from '../src/logik/schlacht/wege';
 import { ARTILLERIE, SCHLACHT, UEBLICH, WENDE } from '../src/werte/schlacht';
 import { WIEN } from '../src/werte/schlachtstadt';
@@ -85,6 +85,15 @@ describe('Stadtschlacht: Befehle', () => {
     expect(befiehl(k, 0, { art: 'zurueck', verbaende: [LERCHE] }).ok).toBe(true);
     expect(k.besitzer[viertelVon(k, k.verbaende[LERCHE].ziel)]).toBe(0);
   });
+  it('Eigene Verbände stehen nicht ineinander und laufen nicht lange durcheinander hindurch', () => {
+    let steht = 0, geht = 0, zeit = 0;
+    for (const a of ['general', 'skizzeAussen']) for (let n = 1; n <= 4; n++) spiele(n, { a, zeige: k => {
+      const da = k.verbaende.filter(imGefecht); zeit++;
+      for (const v of da) for (const x of da) if (v.nr < x.nr && v.seite === x.seite && weit(v, x) < 1) if (v.steht >= 0 && x.steht >= 0) steht++; else if (v.steht < 0 && x.steht < 0) geht++;
+    } });
+    expect(steht / zeit).toBeLessThan(0.02);
+    expect(geht / zeit).toBeLessThan(0.15);
+  }, 60_000);
   it('Aufgestellt wird nur in der eigenen Zone, Barrikaden höchstens drei an markierten Stellen', () => {
     const k = neueSchlacht({ startwert: 5, selbst: 1 });
     expect(grund(k, 1, { art: 'aufstellen', verband: V1, ziel: F(20, 6) })).toContain('Zone');

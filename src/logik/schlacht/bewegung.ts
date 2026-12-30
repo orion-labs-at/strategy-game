@@ -5,8 +5,12 @@ import { rueckweg, wegNach } from './befehle';
 import { aufBruecke, feldVon, freieSicht, istRad, karteVon, punkt, weit, weitZu } from './feld';
 import { melde, nimmHeraus } from './kampf';
 import { imGefecht, kaempft, sieht, takte } from './lage';
+import { platz } from './stellung';
 import type { Schlacht, Sichtung, Verband } from './typen';
 import { feldpreis, kostenfeld, suche } from './wege';
+
+/** So viele Felder liegen zwischen zwei Verbänden, die stehen */
+const ABSTAND = 2;
 
 export function sehe(k: Schlacht): void {
   const m = karteVon(k);
@@ -27,11 +31,23 @@ export function sehe(k: Schlacht): void {
   }
 }
 
+/** Wo eigene Leute stehen oder gleich stehen: Wer selbst gerade ausweicht, hält seinen neuen Platz schon frei. */
+const plaetze = (k: Schlacht, v: Verband): number[] => k.verbaende.filter(x => x !== v && x.seite === v.seite && imGefecht(x) && (x.steht >= 0 || x.eng && x.weg.length)).map(x => x.steht >= 0 ? feldVon(k, x) : x.weg.at(-1)!);
+const freiFuer = (k: Schlacht, f: number, belegt: readonly number[]): boolean => { const [x, y] = punkt(k, f); return belegt.every(b => weitZu(k, { x, y }, b) >= ABSTAND); };
 /** Ein freier Platz mit Sicht auf denselben Gegner */
 function nebenan(k: Schlacht, v: Verband, z: Verband): number[] | null {
-  const b = feldVon(k, z), freunde = k.verbaende.filter(x => x !== v && x.seite === v.seite && x.steht >= 0 && imGefecht(x));
-  return suche(k, feldVon(k, v), kostenfeld(k, istRad(v), v.seite), f => weitZu(k, z, f) <= KAMPF.nah && weitZu(k, z, f) >= 1.5 && freieSicht(k, f, b) && freunde.every(x => weitZu(k, x, f) >= 2));
+  const b = feldVon(k, z), belegt = plaetze(k, v);
+  return suche(k, feldVon(k, v), kostenfeld(k, istRad(v), v.seite), f => weitZu(k, z, f) <= KAMPF.nah && weitZu(k, z, f) >= 1.5 && freieSicht(k, f, b) && freiFuer(k, f, belegt));
 }
+/** Geht jemand von den eigenen Leuten dicht vor ihm her, in dieselbe Richtung? Dann bleibt er dahinter, statt durch ihn hindurchzulaufen. */
+const laeuftAuf = (k: Schlacht, v: Verband): boolean => {
+  const [zx, zy] = punkt(k, v.weg[0]), hx = zx - v.x, hy = zy - v.y;
+  return k.verbaende.some(x => {
+    if (x === v || x.seite !== v.seite || x.steht >= 0 || !imGefecht(x) || weit(x, v) >= SCHLACHT.kolonne) return false;
+    const voraus = (x.x - v.x) * hx + (x.y - v.y) * hy;
+    return (x.x - x.vor[0]) * hx + (x.y - x.vor[1]) * hy > 0 && (voraus > 0.01 || voraus > -0.01 && x.nr < v.nr);
+  });
+};
 export function bewege(k: Schlacht, v: Verband): void {
   v.vor = [v.x, v.y];
   if (v.art === 'artillerie' && v.befehl === 'unterstuetzen') { if (kaempft(v)) lade(k, v); return; }
@@ -40,13 +56,13 @@ export function bewege(k: Schlacht, v: Verband): void {
   if (stuermt && gegner && weit(v, gegner) <= KAMPF.nah) {
     /* Am Gegner: stehen bleiben und kämpfen, aber nicht auf den Füßen des Nachbarn. */
     if (v.steht < 0) {
-      if (!k.verbaende.some(x => x !== v && x.seite === v.seite && x.steht >= 0 && imGefecht(x) && weit(x, v) < 2)) v.steht = k.takt;
+      if (!k.verbaende.some(x => x !== v && x.seite === v.seite && x.steht >= 0 && imGefecht(x) && weit(x, v) < ABSTAND)) v.steht = k.takt;
       else if (!v.eng) { v.eng = true; v.weg = nebenan(k, v, gegner) ?? v.weg; }
     }
     if (v.steht >= 0) return;
   } else delete v.eng;
   v.steht = -1;
-  let schaffe = TRUPPEN[v.art].tempo * SCHLACHT.schritt * (stuermt && gegner ? 0.6 : v.zustand === 'flieht' ? 1.3 : 1);
+  let schaffe = TRUPPEN[v.art].tempo * SCHLACHT.schritt * (stuermt && gegner ? 0.6 : v.zustand === 'flieht' ? 1.3 : kaempft(v) && laeuftAuf(k, v) ? 0.4 : 1);
   while (schaffe > 0 && v.weg.length) {
     const f = v.weg[0], preis = feldpreis(k, f, istRad(v));
     if (!preis) {
@@ -62,6 +78,11 @@ export function bewege(k: Schlacht, v: Verband): void {
   if (v.feuert < 0) { const [x, y] = v.vor, d = weit(v, { x, y }); if (d > 0) v.blick = [(v.x - x) / d, (v.y - y) / d]; }
   if (aufBruecke(k, feldVon(k, v)) && k.takt - v.getroffen < takte(1) && !k.meldungen.some(e => e.was === 'aufBruecke' && e.an === v.seite)) melde(k, v.seite, 'aufBruecke', v);
   if (v.weg.length) return;
+  /* Steht dort inzwischen ein anderer, sucht er sich den nächsten freien Platz. */
+  if (kaempft(v) && !freiFuer(k, feldVon(k, v), plaetze(k, v))) {
+    const f = platz(k, v, feldVon(k, v)), weg = freiFuer(k, f, plaetze(k, v)) ? wegNach(k, v, f) : null;
+    if (weg?.length) { v.weg = weg; v.ziel = f; return; }
+  }
   v.steht = k.takt;
   if (v.zustand === 'flieht') nimmHeraus(k, v, 'geflohen', 'geflohen');
   else if (v.befehl !== 'unterstuetzen') v.befehl = 'halten';
