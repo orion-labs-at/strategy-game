@@ -7,7 +7,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 | 1 bis 3, 6 bis 9 | Zeit, Reihenfolge, Bauzeiten, Transport, Fristen, Grundsätze und Tests, für alle Etappen |
 | 4 und 5 | Ausbildung und Kampf. **Noch nicht gebaut** |
 | 10 | Stand der Umsetzung, gemessene Ergebnisse und was im Testlauf Europa anders ist |
-| 11 bis 23 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
+| 11 bis 24 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
 
 ## 1. Zeit
 
@@ -30,7 +30,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 
 Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Partien. Es gilt, was der Code macht (`src/logik/partie.ts`, `monatEnde`), diese Liste folgt ihm. Was eine spätere Etappe bringt, rückt genau an die genannte Stelle und verschiebt nichts anderes.
 
-**Jeder Schritt:** Befehle ausführen → in Westdeutschland essen und heizen → Baustellen, Betriebe und Ausbildung (4) → Träger → Armeen (4) → Kämpfe (4) → am letzten Schritt eines Monats der Monatswechsel → im Testlauf ein Bot, einer nach dem anderen
+**Jeder Schritt:** Befehle ausführen → in Westdeutschland essen und heizen → Baustellen, Betriebe und Ausbildung (4) → Träger → Armeen (4) → Kämpfe (4) → am letzten Schritt eines Monats der Monatswechsel → in Westdeutschland viermal im Monat ein Minister, je einen Schritt nach dem Viertel (Abschnitt 24) → im Testlauf ein Bot, einer nach dem anderen
 
 **Jeder Monatswechsel:**
 
@@ -54,15 +54,15 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 13 | Abstimmung im Parlament, danach Zusagen und Versprechen | 2 |
 | 14 | Stimmung, ab V1 je Bezirk. In Westdeutschland danach die Gegenkandidatur: Antritt, was erledigt ist, was die Vorwürfe kosten, die Rede dieses Monats, dann die nächste Station | 2 |
 | 15 | Streiks, ab Etappe 6 alle Proteste, Angst und Untergrund | 2 |
-| 16 | Rückhalt der Machtstützen, Loyalität von Generälen (4) und Ministern (6) | noch nicht gebaut |
+| 16 | In Westdeutschland das Kabinett: Bedingungen, Treue, Geheimnisse, Vertrauliches, zuletzt wer hinwirft. Später der Rückhalt der Machtstützen und die Loyalität von Generälen (4) | V1 |
 | 17 | Umsturz, später auch Putsch | 2 |
 | 18 | Presse, dann Wahlkampf oder das Ergebnis der Wahl. In Westdeutschland kommt zuletzt die Ausgabe über die Gegenseite und liegt obenauf. Nur 3 Monate vor der Wahl wird sie zuerst gedruckt, dann liegt die Umfrage oben. Nach einem Sieg ist hier auch ihr Groll wegen einer gebrochenen Zusage vorbei | 2 |
 | | **D. Staat für Staat** | |
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
 | 21 | Geheimdienst | 8 |
-| 22 | Ereignisse, in Westdeutschland davor die Vereine und danach Leserbriefe. Läuft eine Schnapsidee, steht vorher fest, welches Nachspiel es wird | 3 |
-| 23 | Ziele, in Westdeutschland danach die Radiozeile des Monats (nur Verzierung), ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
+| 22 | Ereignisse, in Westdeutschland davor die Vereine und danach Leserbriefe. Mit Kabinett gilt unmittelbar davor bei „Wenig“ für abgelaufene Akten der Rat des Ministers, und unmittelbar danach beantworten Minister, was ihnen gehört, und das Angekündigte wird verteilt. Läuft eine Schnapsidee, steht vorher fest, welches Nachspiel es wird | 3 |
+| 23 | Ziele, in Westdeutschland danach die Aufgaben der Minister und die Radiozeile des Monats (nur Verzierung), ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
 | | **E. Einmal für alle** | |
 | 24 | Rangliste, nur im Testlauf | 3 |
 | 25 | Nichtstaatliche Akteure, Spannungen und Weltrat | 5 |
@@ -240,6 +240,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Alt oder neu: In jeder Größe und jedem Bezirk ist das alte Stadtbild beliebter und das neue schneller. Das neue kostet immer mehr als die Notwohnungen, die es erspart. Mit beidem lässt sich die erste Wahl gewinnen
 - Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Jede Station steht einen Monat vorher fest, und wer davor oder danach hinfährt, macht die Rede wirkungslos. Ihr Versprechen selbst zu beschließen halbiert die Reden, der Antrag allein nicht. Europa und das Spiel ohne Wahlen haben nie eine. In der Zeitung steht sie höchstens einmal im Monat, und in jeder Ausgabe bekommt auch die Regierung etwas ab. Am Wahlabend ergeben die Zeilen zusammen genau den Anteil, und in der Not spricht die Gegenseite nüchtern. Ihr Gesetz gilt nur, wenn du nach einer Abwahl weiterspielst, nie nach einem Umsturz, und es lässt sich sofort wieder ändern
 - Radioduell: Dieselben Antworten bringen immer dasselbe, auch wenn zwischen den Runden gespeichert und geladen wird. Jede Karte sagt vorher genau, was danach geschieht. Bei ihren Leuten ist dick auftragen am Wahltag nie besser als zugeben. Bei Hunger und Kälte lässt sich nicht flunkern. Wer Elsbeth Wiegand schickt oder nicht antwortet, verliert nichts. Solange das Studio offen ist, steht die Uhr
+- Kabinett: Ohne Minister läuft genau dieselbe Partie. Ein Minister bezahlt, was du bezahlst, bleibt bei seinem Amt, hält Richtlinien und Rücklage und schafft nie mehr, als sein Können hergibt. Mit „Frag mich“ geschieht nichts ohne dein Ja. Bei „Normal“ liegen in einer Wahlperiode höchstens fünf Akten bei dir, dazwischen vier Monate, und genau eine Sitzung. Die Treue ändert sich nur aus den genannten Gründen, und vor dem dritten Monat wirft niemand hin. Wer ständig nachfragt, ändert nichts
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 - Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
 - Spuren, Fundstücke, Umzüge und Easter Eggs teilen sich kein Feld und sperren keinen Bauplatz. Danach zu suchen ändert den Spielstand nicht
@@ -287,12 +288,13 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
 | Gegenkandidatur: drei Figuren, Vorwürfe, Reden, Reiter „Wahlkampf“, Podest auf der Karte, Radioduell, Zeitung, Nachspiel | ja | nein |
+| Kabinett: drei Stühle, neun Personen, elf Aufgaben, sechs Richtlinien, Treue, Akten nach Zuständigkeit, eine Sitzung | ja | nein |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
 | Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
 | Staatsziele | 6 | 8, mit Ansehen als Lohn |
 | Einführung und Beraterin | ja | nur ein Berater |
 
-**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Militär und Krieg (4), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
+**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Militär und Krieg (4), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
 
 **Was gemessen ist**
 
@@ -1032,3 +1034,173 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 | Derselbe Mond und dazu Kuh, Montag oder Bratwurst | 12 | +1,4 bis +1,7 |
 
 Beim Mond sind das Gesetz und die 8 Stahl vorgegeben, und gebaut wird nach derselben Liste wie ohne ihn. Zwischen einzelnen Startwerten schwankt der Unterschied meist um etwa 3 Punkte, einmal waren es 6, weil jedes Nachspiel den Platz eines anderen Ereignisses nimmt. Unter „Aufsicht des Staates“ zählt Ärger nur halb, dort bringen Bierpreisbremse und Kuh 2,3 statt 1,9 Punkte (6 Startwerte). Das Gesetz selbst kostet in derselben Messung 2 Punkte. Wer keine Schnapsidee nutzt, spielt Schritt für Schritt dieselbe Partie wie ohne sie.
+
+
+## 24. Kabinett
+
+Nur in Westdeutschland. Drei Stühle, neun Bewerber: Du stellst Minister ein, gibst ihnen Aufgaben und Richtlinien und bekommst nur noch die großen Fragen auf den Tisch. Zahlen, Personen und Aufgaben stehen in `src/werte/kabinett.ts`, Lebensläufe und Sprüche in `kabinetttexte.ts`. Ein leerer Stuhl heißt: Das machst du selbst. Wer nie jemanden einstellt, spielt Schritt für Schritt dieselbe Partie wie ohne Kabinett.
+
+### Die Personen
+
+| Amt | Wer | Können | Ehrgeiz | Werte | Lager | Bedingung |
+|---|---|---|---|---|---|---|
+| Wirtschaft und Aufbau | Cordula Vahrenkamp | 5 | 5 | Fortschritt, Ordnung | keines | 6 Monate lang wirfst du nichts um, was sie entschieden hat |
+| | **Leopold Brosig** | 3 | 1 | Ordnung, Gleichheit | keines | Du nimmst ihm keine Aufgabe weg |
+| | Franziska Rieblinger | 4 | 3 | Freiheit, Sparsamkeit | Unternehmer | Die Gewinnsteuer steigt nicht |
+| Finanzen | Dr. Raimund Oelkers | 5 | 4 | Sparsamkeit, Fortschritt | keines | Immer mindestens 60 Geld in der Kasse, außer bei Hunger oder Kälte |
+| | **Luise Klinkhammer** | 3 | 1 | Sparsamkeit, Ordnung | keines | Keine Schnapsideen |
+| | Emmerich Hüsgen | 4 | 3 | Gleichheit, Fortschritt | Arbeiter | Die Volksrente in 12 Monaten |
+| Inneres | Dr. Hedda Reuschling | 5 | 4 | Freiheit, Fortschritt | keines | Die Presse bleibt frei |
+| | **Momme Lüttjohann** | 3 | 1 | Ordnung, Tradition | keines | Alle 6 Monate ein Besuch von dir |
+| | Gudula Wershoven | 4 | 2 | Tradition, Gleichheit | Bauern | „Saatgut und Maschinen“ in 12 Monaten |
+
+Fett ist, wen die Beraterin vorschlägt. Diese drei fangen mit 70 Treue an, alle anderen mit 60. Ordnung und Freiheit, Sparsamkeit und Gleichheit, Tradition und Fortschritt sind Gegensätze.
+
+**Verborgene Eigenschaften** wirken vom ersten Tag an. Nach 6 Monaten im Amt kommen sie heraus, bei Finanzen nach 7, bei Inneres nach 8.
+
+| Wer | Was dahintersteckt |
+|---|---|
+| Vahrenkamp | Jedes dritte Wohnhaus kommt nach Norddeutschland, solange dort jemand sucht |
+| Brosig | Jedes vierte Vorhaben für eine Aufgabe geht daran vorbei |
+| Rieblinger | Fabriken zählen bei ihr 1,2-fach. Kommt es heraus, kostet es bei den Arbeitern 3 Punkte |
+| Oelkers | Vertrauliches steht schon unter 50 Treue in der Zeitung, bei anderen erst unter 35 |
+| Klinkhammer | Legt bei mehr als 60 Geld in der Kasse 2 im Monat zurück, höchstens 40. Unter 15 oder wenn sie geht, liegt alles wieder in der Kasse |
+| Hüsgen | Gibt für eine Akte nie mehr als 40 Geld aus, solange es eine andere Antwort gibt |
+| Reuschling | Eine schlechte Umfrage kostet bei ihr keine Treue |
+| Lüttjohann | Meldet Ärger im Lagebericht erst, wenn schon gestreikt wird oder der Streik im nächsten Monat kommt |
+| Wershoven | Tritt Vitus Weidacher gegen dich an, kostet das einmal 10 Treue |
+
+### Wie Minister arbeiten
+
+- **Derselbe Befehl, derselbe Preis:** Minister bauen, räumen, handeln, ändern Steuern, stellen Anträge und fahren hinaus, genau wie du. Rabatte gibt es keine. Ein Wort geben, reden, Schnapsideen erlassen und die Presse anfassen dürfen sie nie
+- **Wer was macht:** Verkaufen und Steuern gehören zu Finanzen, Gesetze und Besuche zu Inneres, alles andere zu Wirtschaft und Aufbau
+- **Tempo:** Jede Woche kommt so viel Kraft dazu, wie jemand Können hat, höchstens bis 36. Ein Vorhaben kostet 30. Können 3 schafft also alle zweieinhalb Monate eines, Können 5 alle anderthalb. Wer am ersten Tag dabei ist, fängt mit 30 an, wer später kommt, mit 0
+- **Wochen:** Erste und dritte Woche Aufbau, zweite Finanzen, vierte Inneres. So denkt nie mehr als einer in einem Schritt
+- **Was zuerst kommt:** Alle lesen denselben Rat wie die Beraterin. Dringendes geht vor, dann kommt jedes zweite Vorhaben der Aufgabe zugute, dann zählt der Nutzen. Werte und Lager ändern ihn um höchstens ein Viertel nach oben und ein Fünftel nach unten, bei Gesetzen zählt das Programm der eigenen Partei 1,3-fach und das Gegenteil halb. Fehlt für die Aufgabe ein Rat, sucht sich jemand die Arbeit selbst
+- **Rücklage:** Unter 25 Geld geht niemand, außer es drängt. Mit Klinkhammer sind es 50, mit Oelkers 60, solange du ihm nicht das Wort gebrochen hast, mit Hüsgen 15, mit der Richtlinie 100, mit der Aufgabe „Leg etwas zurück“ so viel, wie gespart werden soll
+- **Weitblick:** Finanzminister schauen je Punkt Können 2 Monate voraus, ob die Kasse reicht. Neue Gesetze und niedrigere Steuern gibt es nur, wenn danach noch 55 Geld im Monat übrig bleiben
+- **Deine Hand geht vor:** Steuern und Handelsregeln, die du selbst gestellt hast, fasst 6 Monate lang niemand an, außer es drängt. Weggeräumt werden nur Trümmer, nie ein Haus
+- **Ohne Kraft oder Geld** bleibt ein Vorhaben liegen. Dann, und nur wenn es drängt, meldet sich die Beraterin wieder bei dir
+
+**Drei Stufen je Stuhl:** „Mach du“ handelt ohne zu fragen. „Frag mich“ legt jedes Vorhaben erst vor. Ohne Antwort verfällt die Frage nach einem Monat, ein Nein gilt 6 Monate lang für dieselbe Sache, und beides kostet nur 8 Kraft und keine Treue. „Das mache ich selbst“ hält still.
+
+**Richtlinien,** höchstens drei je Stuhl: Wohnraum hat Vorrang (jedes zweite Vorhaben) · Nichts über 60 Geld ohne dich · Steuern bleiben, wie sie sind · Immer 100 Geld in der Kasse · Kein Gesetz ohne dich · Keine Polizei gegen die eigenen Leute (gilt für alle, die Akten beantworten).
+
+### Aufgaben
+
+Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 3 und bringt 6 Treue. Das zählt wie eine gute Antwort auch am Wahltag noch, im Monat bleiben 90 % davon. Verfehlt kostet nichts. Danach ist einen Monat Pause, dieselbe Aufgabe gibt es erst nach 12 Monaten wieder. Zurücknehmen kostet nichts, nur Brosig nimmt es übel. Jede Frist endet spätestens einen Monat vor der Wahl, und angeboten wird nur, was bis dahin noch 60 % seiner Frist hat.
+
+| Aufgabe | Amt | Was zu tun ist | Monate |
+|---|---|---|---|
+| Räum die Trümmer weg | Aufbau | 10 Trümmerfelder räumen | 14 |
+| Ein Dach für alle | Aufbau | Wohnraum für 40 Menschen mehr | 14 |
+| Bessere Häuser | Aufbau | 8 Häuser mehr, die besser sind als Notwohnungen | 16 |
+| Volle Schaufenster | Aufbau | 180 Güter herstellen | 14 |
+| Licht für alle | Aufbau | 10 Strom mehr als heute | 14 |
+| Volle Teller | Aufbau | 50 Nahrung mehr im Lager als heute | 14 |
+| Warme Stuben | Aufbau, nur April bis Juli | 40 Kohle mehr im Lager als heute | 9 |
+| Runter mit den Steuern | Finanzen | alle Sätze zusammen um 10 Punkte senken | 12 |
+| Leg etwas zurück | Finanzen | 80 Geld mehr in der Kasse als heute. So lange sparen alle Ämter | 9 |
+| Kein Streik | Inneres, nur wo es gärt | bis zum letzten Tag kein Streik im Bezirk | 12 |
+| Gewinn sie zurück | Inneres | 5 Punkte mehr Zustimmung im Bezirk | 12 |
+
+**Die Schätzung** steht vor dem Klick und rechnet mit dem, was da ist: wie viele Vorhaben es braucht, wie viele der Minister schafft, was von selbst dazukommt und ob erst Stahl gekauft werden muss. Baustellen und Werke laufen erst an, deshalb rechnet sie bei Trümmern, Häusern, Gütern, Strom und Nahrung mit mindestens 10 Monaten. „Das reicht“ heißt: in höchstens 80 % der Frist. „Das wird knapp“: bis 120 %. Darüber steht da, dass du helfen musst. Was du selbst baust, zählt mit.
+
+- **Gewinn sie zurück:** Ein Besuch bringt die Punkte. Gerechnet wird also bis zum nächsten möglichen, und „Das reicht“ steht dort nie, weil Stimmung an vielem hängt
+- **Leg etwas zurück:** Im ersten halben Jahr reicht es, da wächst die Kasse immer. Danach heißt es höchstens „knapp“, denn was im Monat übrig bleibt, schwankt mit der Jahreszeit
+- **Kein Streik** wird erst am letzten Tag abgerechnet
+- Reicht die Kasse mit niedrigeren Steuern nicht bis zur Wahl, steht das dabei
+- Die Treue ändert die Schätzung nicht: Gelogen wird nicht
+
+### Akten
+
+Sobald sich eine Akte ankündigt, steht fest, wem sie gehört, also mindestens einen Monat vorher. Du kannst jede Akte an dich ziehen und jede abgeben, für die jemand da ist. Das kostet nichts und ändert keine Treue. Minister antworten sofort, mit denselben Folgen wie du, und es steht mit Namen in Meldung, Chronik und Buch.
+
+| Art | Beispiele | Wem sie gehört |
+|---|---|---|
+| Ernst oder für immer | Hochwasser, Schlagwetter, Lastenausgleich, Lohnstreit | Dir. Sind deine Plätze voll, entscheidet der Minister, und der Lagebericht sagt es zuerst |
+| Eine Figur will es von dir hören | Brotpreis, Autobahn, Reportage, Mitbestimmung | Dir, wenn noch zwei Plätze frei sind und der Abstand stimmt, sonst dem Minister |
+| Alltag und Vereine | Schwarzmarkt, Messe, Eisgang | Dem Minister |
+| Schnapsideen | Nachspiele | Immer dir |
+
+| Regler | Akten in 30 Monaten | Abstand | Figuren | Neue Minister |
+|---|---|---|---|---|
+| Wenig | höchstens 3 | 8 Monate | gehen an den Minister. Nach der Bedenkzeit gilt sein Rat | Mach du |
+| Normal | höchstens 5 | 4 Monate | kommen zu dir | Mach du |
+| Viel | jede | keiner | kommen zu dir | Frag mich |
+
+- Ernstes wartet höchstens 3 Monate, um Abstand zu halten, und darf ihn dann unterschreiten
+- Der Regler wirkt nur auf besetzte Stühle mit „Mach du“. Was du ohnehin selbst machst oder an dich ziehst, zählt nicht auf die Obergrenze
+- Wer antwortet, rechnet wie der Rat zu einer Akte. Dazu kommen Punkte, wenn die Antwort zu den eigenen Werten passt: 8 bei Können 3, 5 bei 4, 2 bei 5. Sparsame nehmen Geld 1,6-fach, das eigene Lager zählt 1,2-fach. Ab Können 4 zählen auch Nachspiele
+
+**Die Sitzung:** Einmal in jeder Wahlperiode, frühestens in Monat 10, kommt der Lohnstreit im Ruhrgebiet an den Tisch, sobald zwei Stühle besetzt sind. Jeder vertritt eine Antwort, zuerst Inneres, dann Finanzen, dann Aufbau. Ist sie vergeben, nimmt er seine zweite, und sind beide vergeben, schließt er sich an. Folgst du jemandem, bringt das 3 Treue. Wer dreimal hintereinander verliert, verliert 4.
+
+### Alt oder neu
+
+Sitzt jemand am Aufbau, kommt statt einer Akte je Stadt eine einzige Grundsatzfrage: überall alt, überall neu, „Mach, wie du meinst“ oder „Jede Stadt frage ich selbst“. Ohne Antwort wartet der Aufbau 3 Monate, dann gilt der eigene Stil: neu bei Fortschritt, sonst alt. Der Minister baut höchstens eine Stadt im Monat, zahlt wie du, lässt 40 Geld mehr als die Rücklage und 20 Stein liegen, und es kostet ihn keine Kraft. Einzelne Städte kannst du dir vorbehalten.
+
+### Treue
+
+| Grund | Treue |
+|---|---|
+| Aufgabe geschafft | +6 |
+| Deine Antwort oder dein Gesetz passt zu den eigenen Werten | +4 |
+| Du bist dem Rat in der Sitzung gefolgt | +3 |
+| Deine Antwort oder dein Gesetz widerspricht den Werten, einmal im Monat | −6 |
+| Bedingung gebrochen, einmal | −15 |
+| Ab dem vierten Mal in 12 Monaten: Du wirfst um, was jemand in den letzten 6 Monaten entschieden hat | −4 |
+| Drei Monate lang kein Geld für die Arbeit | −5 |
+| Deine Zustimmung liegt unter 35 %, jeden Monat | −2 |
+| Ohne Aufgabe, nur ab Ehrgeiz 4 | −4 nach 6 Monaten, −8 nach 12, −12 nach 18 |
+| Dreimal hintereinander in der Sitzung verloren | −4 |
+
+- Je Punkt Ehrgeiz über 3 wiegt jeder Verlust ein Zehntel mehr. Beim Porträt stehen die letzten sechs Gründe mit Monat und Zahl. Andere gibt es nicht
+- **Unter 50** geht jedes fünfte Vorhaben an Aufgabe und Richtlinien vorbei ans eigene Lager, und es steht dabei. **Unter 35** steht höchstens alle 6 Monate Vertrauliches in der Zeitung, −2 Punkte. **Unter 20** wirft jemand hin, frühestens nach 3 Monaten, −3 Punkte
+- **Entlassen** kostet 1 Punkt, in den ersten 6 Monaten 2, bei Ehrgeiz ab 4 noch einen mehr. Das steht vorher da. Wer geht, kommt vor der nächsten Wahl nicht wieder. Niemand rückt von selbst nach
+- Nach einer verlorenen Wahl sind alle Stühle leer, und jeder darf sich wieder bewerben
+
+### Lagebericht und Beraterin
+
+- **Lagebericht:** alle 3 Monate höchstens drei Zeilen. Erst kommt jeder Minister einmal zu Wort, das Schwerste steht oben
+- **Die Beraterin** legt dir nur noch vor, wofür kein Minister da ist, und Dringendes, für das einem Kraft oder Geld fehlt. Nach einem Staatsziel fragt niemand mehr, solange ein Stuhl besetzt ist, dafür gibt es die Aufgaben. Ein laufendes Ziel läuft weiter
+- **Alte Spielstände** haben keine Minister und laufen weiter wie bisher. Mit der ersten Ernennung gilt „Normal“, und eine Meldung sagt es
+
+### Gemessen
+
+32 Startwerte bis zur ersten Wahl nach 30 Monaten, alle über dieselben Befehle wie im Spiel. Der Spieler baut nicht selbst, außer wo es dasteht. Akten beantwortet er nach dem Rat des zuständigen Ministers. „Sinnvolle Aufgaben“ heißt: beim Aufbau Trümmer, Nahrung und bessere Häuser, bei den Finanzen Steuern und bei weniger als 130 Geld oder für Ehrgeizige Sparen, bei Inneres der Bezirk, dem es am schlechtesten geht, sonst kein Streik. Aufgetragen wird nur, was laut Schätzung reicht oder knapp wird und bis zur Wahl bezahlbar ist.
+
+| Spielweise, Regler „Normal“ | Gewonnen | Ergebnis im Mittel | Von bis |
+|---|---|---|---|
+| Nichts tun, kein Kabinett | 0 von 32, davon 7 schon vorher gestürzt | 18,6 % | 15 bis 23 % |
+| Vorschlag der Beraterin einstellen, sonst gar nichts, auch keine Akte beantworten | 0 von 32 | 42,4 % | 37 bis 49 % |
+| Dazu Akten beantworten und den Städten „Mach, wie du meinst“, keine Aufgaben | 8 von 32 | 48,3 % | 43 bis 54 % |
+| **Dazu sinnvolle Aufgaben** | 16 von 32 | 50,2 % | 43 bis 57 % |
+| Stattdessen nur Aufgaben, die laut Schätzung nicht zu schaffen oder zu teuer sind | 7 von 32 | 46,7 % | 39 bis 51 % |
+| Sinnvolle Aufgaben und im Monat ein Rat der Beraterin selbst ausgeführt | 32 von 32 | 65,3 % | 51 bis 75 % |
+| Vahrenkamp, Oelkers, Reuschling mit sinnvollen Aufgaben, Städte alt | 27 von 32 | 56,1 % | 46 bis 70 % |
+| Dieselben drei, Städte neu | 13 von 32 | 48,7 % | 37 bis 57 % |
+| Rieblinger, Hüsgen, Wershoven, ihre beiden Gesetze selbst eingebracht | 20 von 32 | 51,1 % | 40 bis 60 % |
+
+| Regler, sonst wie „sinnvoll“ | Gewonnen | Im Mittel | Akten bei dir |
+|---|---|---|---|
+| Wenig, Grundsatzfrage zu den Städten nicht beantwortet | 23 von 32 | 51,7 % | 2,5, höchstens 3 |
+| Normal | 16 von 32 | 50,2 % | 4,3, höchstens 5 |
+| Viel, jede Frage der Minister bejaht, Innenstädte nie beantwortet | 11 von 32 | 48,9 % | 9,6, höchstens 12 |
+
+Ganz ohne Kabinett sind es in einer Partie ohne Zutun 7,9 Akten. In 12 Partien je Reihe gab es immer genau eine Sitzung, fast immer in Monat 10. Mit dem Vorschlag der Beraterin gelingen je Partie 2,9 Aufgaben und 1,7 nicht, und niemand geht. Von den drei Fähigen wirft in etwa jeder zehnten Partie jemand hin, mit Städten in neuem Stil in jeder fünften.
+
+**Stimmt die Schätzung?** Jede Aufgabe wurde einzeln immer wieder gestellt, sobald sie zu haben war, mit 8 Startwerten, einmal mit dem Vorschlag der Beraterin und einmal mit den drei Fähigen, ohne Hilfe des Spielers:
+
+| Was dasteht | Geschafft |
+|---|---|
+| Das reicht | 88 von 90 |
+| Das wird knapp | 92 von 114 |
+| Allein nicht zu schaffen | 5 von 23 |
+
+Unter „knapp“ steckt Verschiedenes: „Räum die Trümmer weg“ gelingt Brosig nur 2 von 8 Mal und „Volle Teller“ 3 von 8 Mal, „Gewinn sie zurück“ und „Volle Schaufenster“ dagegen fast immer. Die Monate sind gerundet: Güter und bessere Häuser brauchen bei Vahrenkamp 11 bis 12 statt 10. Für Rieblinger, Hüsgen und Wershoven ist die Schätzung nicht nachgezählt.
+
+**Was offen ist:**
+- „Überall neu“ kostet mit dem fähigen Kabinett 7 Punkte. Wer Vahrenkamp holt und „Mach, wie du meinst“ sagt, bekommt genau das
+- Bei „Viel“ hat niemand die Fragen zu den Innenstädten beantwortet. Mit Antworten dürfte die Reihe besser aussehen, gemessen ist es nicht
+- Ein Schritt, in dem ein Minister nachdenkt, rechnet so lange wie eine Frage an die Beraterin: im Mittel 4 ms, höchstens 16 ms, viermal im Monat. Über alle Schritte sind es 0,25 ms statt 0,06 ms ohne Kabinett. Das Ziel war höchstens das Doppelte und ist damit verfehlt
+- Alle Spielweisen sind Automaten. Ob es sich nach Regieren anfühlt und ob die Aufgaben verstanden werden, zeigt erst eine Probe mit Menschen
