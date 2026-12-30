@@ -121,13 +121,13 @@ const dauer = (n: number): string => n <= 1 ? 'einen Monat' : n === 2 ? 'zwei Mo
 /** Ohne Schmeichelei: So lange dauert es wohl, so viel Zeit ist, so viel kostet es. */
 function urteilssatz(s: Staat, e: Schaetzung, x: Minister, was: Aufgabe): string {
   const { frist, geld, imMonat, vorhaben, monate, teilt } = e, w = aufgabenwerte(was), wie = urteil(e, was), { er } = ministerworte(x.wer), noch = frist === 1 ? 'einen Monat' : `${frist} Monate`;
-  const kosten = imMonat > 0 ? ` Das kostet rund ${imMonat} Geld im Monat.` : geld ? ` Das kostet rund ${geld} Geld.` : was === 'kasse' ? ' So lange sparen alle Ämter.' : '', zeit = `Es dauert wohl ${dauer(monate)}, Zeit hat ${er} ${noch}.`;
+  const kosten = imMonat > 0 ? ` Kostet rund ${imMonat} Geld im Monat.` : geld ? ` Kostet rund ${geld} Geld.` : was === 'kasse' ? ' So lange sparen alle Ämter.' : '', zeit = `Dauert wohl ${dauer(monate)}, Zeit hat ${er} ${noch}.`;
   if (!vorhaben) return `Das kommt fast von selbst.${kosten}`;
   if (wie === 'nicht') return `Allein nicht zu schaffen. ${x.abgabe === 'ichSelbst' ? `Lass ${ministerworte(x.wer).ihn} mitentscheiden, oder mach es selbst.` : monate > frist ? `${zeit} Hilf mit.` : 'Hilf mit.'}${kosten}`;
-  if (wie === 'teuer') return `Zu schaffen, aber dann reicht das Geld nicht bis zur Wahl.${kosten}`;
-  if (w.stichtag) return `${wie === 'knapp' ? 'Das wird knapp' : 'Das reicht'}. Abgerechnet wird erst am letzten Tag, in ${frist === 1 ? 'einem Monat' : `${frist} Monaten`}.${kosten}`;
+  if (wie === 'teuer') return `Dann reicht das Geld nicht bis zur Wahl.${kosten}`;
+  if (w.stichtag) return `Abgerechnet wird erst am letzten Tag, in ${frist === 1 ? 'einem Monat' : `${frist} Monaten`}.${kosten}`;
   if (wie === 'unsicher') return `Die Zeit reicht, aber ${w.schwankt}.${kosten}`;
-  return `${wie === 'reicht' ? 'Das reicht' : 'Das wird knapp'}: ${zeit}${teilt ? ` ${nameVon(ministerVon(s, teilt)!)} braucht dasselbe Geld.` : ''}${kosten}`;
+  return `${zeit}${teilt ? ` ${nameVon(ministerVon(s, teilt)!)} braucht dasselbe Geld.` : ''}${kosten}`;
 }
 /** Warum es nicht vorangeht. Wer das weiß, kann etwas dagegen tun. */
 function hindernis(x: Minister, a: NonNullable<Minister['aufgabe']>): string | null {

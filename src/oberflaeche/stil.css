@@ -169,7 +169,7 @@ body.pausiert::after {
   content: 'Pause. Weiter mit der Leertaste'; position: fixed; top: calc(var(--kopf) + 13px); left: 50%; transform: translateX(-50%); pointer-events: none;
   background: var(--gelb); color: #241d08; padding: 5px 14px; border-radius: 4px; font-weight: 600;
 }
-body:is(.staat-offen, .welt-offen, .markt-offen, .am-start).pausiert::after, body.pausiert:is(.karte-gross, :has(:is(.akte, .warum):not([hidden])))::after { display: none; }
+body:is(.staat-offen, .welt-offen, .markt-offen, .am-start).pausiert::after, body.pausiert:is(.karte-gross, :has(:is(.akte, .warum, .kl-karte):not([hidden])))::after { display: none; }
 body.pausiert:has(.offene-fragen:not([hidden]))::after { top: calc(var(--kopf) + 50px); }
 
 /* ---------- Warum? ---------- */

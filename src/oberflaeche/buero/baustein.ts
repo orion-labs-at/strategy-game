@@ -3,7 +3,7 @@ import type { Folge, Grund } from '../../schnittstelle';
 type Wert = string | number | boolean | ((e: never) => void) | null | undefined;
 export type Kind = Node | string | null | undefined | false;
 /** Ereignisse, die ein Bauteil haben darf. Sie liegen als Eigenschaft am Element, damit `gleiche` sie übertragen kann. */
-const HOERER = ['onclick', 'onkeydown', 'onpointerenter', 'onpointerleave', 'onfocus', 'onblur'] as const;
+const HOERER = ['onclick', 'onkeydown', 'onpointerenter', 'onpointermove', 'onpointerleave', 'onfocus', 'onblur'] as const;
 const SVG = 'http://www.w3.org/2000/svg';
 
 function baue<T extends Element>(e: T, eig: Record<string, Wert>, kinder: Kind[]): T {

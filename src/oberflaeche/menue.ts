@@ -49,7 +49,7 @@ export class Menue {
     // Der Startbildschirm lässt sich nicht wegdrücken, das Pausenmenü schon. Von einer Unterseite führt Esc erst zurück.
     this.dialog.addEventListener('cancel', e => { if (this.seite !== 'haupt') { e.preventDefault(); this.geh('haupt'); } else if (this.anlass === 'start') e.preventDefault(); });
     // Der Browser gibt den Fokus an den Menüknopf zurück. Dort würde die Leertaste das Menü wieder öffnen, statt weiterzuspielen.
-    this.dialog.addEventListener('close', () => { if (this.anlass === 'start') this.dialog.showModal(); else (document.activeElement as HTMLElement | null)?.blur(); });
+    this.dialog.addEventListener('close', () => { if (this.anlass === 'start') this.dialog.showModal(); else if (!this.leitstand.staat.offen) (document.activeElement as HTMLElement | null)?.blur(); });
     this.dialog.addEventListener('click', e => { if (e.target === this.dialog && this.anlass === 'pause') this.schliesse(); });
     document.body.append(this.dialog);
   }
