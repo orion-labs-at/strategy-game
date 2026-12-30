@@ -1047,7 +1047,7 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 
 Beim Mond sind das Gesetz und die 8 Stahl vorgegeben, und gebaut wird nach derselben Liste wie ohne ihn. Zwischen einzelnen Startwerten schwankt der Unterschied meist um etwa 3 Punkte, einmal waren es 6, weil jedes Nachspiel den Platz eines anderen Ereignisses nimmt. Unter „Aufsicht des Staates“ zählt Ärger nur halb, dort bringen Bierpreisbremse und Kuh 2,3 statt 1,9 Punkte (6 Startwerte). Das Gesetz selbst kostet in derselben Messung 2 Punkte. Wer keine Schnapsidee nutzt, spielt Schritt für Schritt dieselbe Partie wie ohne sie.
 
-## 24. Stadtschlacht
+## 25. Stadtschlacht
 
 Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ändert nichts an einer laufenden Partie. Eine Seite greift von Norden an, die andere hält die Stadt jenseits des Flusses. Es ist ein Manöver ohne echte Heere und Länder. Du kannst beide Seiten spielen. Zahlen stehen in `src/werte/schlacht.ts`, die Stadt in `schlachtstadt.ts`, die Texte in `schlachttexte.ts`, die Regeln in `src/logik/schlacht/`.
 
