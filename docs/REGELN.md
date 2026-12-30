@@ -305,7 +305,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 808 Tests in 35 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
+`npm run pruefen` läuft ohne Fehler: 923 Tests in 39 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
@@ -1119,5 +1119,7 @@ Der gute Plan ist also nicht immer gut: Wer ihn erwartet, hält ihn auf, und dan
 - **Verluste in gewonnenen Gefechten:** Der General verliert 213 Punkte Stärke von 600, der gute Plan 161
 - **Verhalten des Generals je Gefecht und Seite:** Es läuft höchstens 0,7-mal jemand weit weg und wieder zurück, 1,1-mal ändert einer in 20 Sekunden viermal sein Ziel, 0,7-mal sieht einer 40 Sekunden lang zu, während nebenan gekämpft wird, 0,2-mal stürmt einer allein gegen mehrere. Untätig im Feuer steht niemand
 - **Rechenzeit:** rund 0,1 Tausendstelsekunden je Schritt
+- **Bild:** Je Bild zeichnet das Gefecht auf „Einfach“ höchstens 43 Mal und 162 000 Dreiecke, auf „Mittel“ 43 und 192 000, auf „Schön“ 61 und 211 000. Eine Partie braucht rund 60, 120 und 120 Mal und 310 000, 575 000 und 610 000 Dreiecke. Ein Bild ist im Gefecht auf jeder Stufe schneller fertig. Gemessen ohne Grafikkarte, auf einer echten fehlt die Probe noch
+- **Start und Ende:** Nach zehnmal Starten und Verlassen ist die Partie dahinter Zeichen für Zeichen dieselbe, und nach dreißigmal wächst der Speicher nicht mehr
 
 `tests/schlachtwerte.test.ts` hält diese Werte in Grenzen fest.
