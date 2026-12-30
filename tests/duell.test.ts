@@ -5,7 +5,8 @@ import { klangZurMeldung } from '../src/klang/lage';
 import { wahlabend, zeitleiste } from '../src/lagesicht';
 import { gegnerMonat, istStation, radiofragen, vorwurfsgrund } from '../src/logik/gegner';
 import { politikMonat } from '../src/logik/politik';
-import { wahltag as urnen } from '../src/logik/wahl';
+import { drucke } from '../src/logik/presse';
+import { waehle, wahltag as urnen } from '../src/logik/wahl';
 import { neuesSpiel } from '../src/schnittstelle';
 import { entscheidungen } from '../src/weltsicht';
 import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
@@ -302,17 +303,27 @@ describe('In der Zeitung', () => {
   const danach = (p: Partie, m = SENDUNG + 1): Partie => { zumMonat(p, m); politikMonat(p, p.staaten[0], 1); return p; };
 
   it('nach der dritten Antwort steht einmal da, wie es ausging, und das bleibt in der Chronik', () => {
-    for (const [antworten, art, titel, ton] of [[[0, 1, 0], 'duellGut', 'Radioduell: Die Regierung gewinnt', 'gut'], [[1, 1, 1], 'duellOffen', 'Radioduell ohne Sieger', 'keiner'], [[1, 0, 1], 'duellSchlecht', 'Radioduell: Schürkamp gewinnt', 'schlecht']] as const) {
+    for (const [antworten, art, titel] of [[[0, 1, 0], 'duellGut', 'Radioduell: Die Regierung gewinnt'], [[1, 1, 1], 'duellOffen', 'Radioduell ohne Sieger'], [[1, 0, 1], 'duellSchlecht', 'Radioduell: Schürkamp gewinnt']] as const) {
       const p = studio(sendung([WEG, WORT]), ...antworten.slice(0, 2));
       expect(ausgaben(p), 'die Sendung läuft noch').toEqual([]);
       const q = kopie(p);
       for (const x of [p, q]) expect(duell(x, 3, antworten[2])).toEqual(FERTIG);
       expect(q, 'nach dem Laden dieselbe Ausgabe').toEqual(p);
       expect(ausgaben(p)).toEqual([expect.objectContaining({ art, anlass: titel, monat: SENDUNG, bezirk: -1, schlecht: art === 'duellSchlecht' })]);
-      expect(p.chronik.at(-1)).toMatchObject({ anlass: art, art: 'wende', wichtig: true, ton, text: titel });
+      expect(p.chronik.at(-1)).toMatchObject({ anlass: art, art: 'wende', wichtig: true, ton: 'keiner', text: titel });
       expect(duell(p, 4, 0).ok).toBe(false);
       expect(ausgaben(p)).toHaveLength(1);
     }
+  });
+
+  it('am Wahlabend bekommt das Duell nicht die Schuld am gebrochenen Wahlversprechen einen Monat später', () => {
+    const p = danach(studio(sendung([WEG, WORT]), 1, 0, 1)), [s] = p.staaten, q = s.politik;
+    drucke(p, s, 'gebrochen', -1, { titel: 'Volle Regale' }, 'gueter');
+    zumMonat(p, WAHL.erste);
+    q.verlauf = [...Array.from({ length: 28 }, () => 61), 49, 45];
+    q.zustimmung = 45;
+    waehle(p, s);
+    expect(wahlabend(p)!.wendepunkte.map(x => x.text)).toEqual(['Versprechen gebrochen']);
   });
 
   it('wer vertreten ließ, nicht antwortet oder nicht fertig wird, steht nicht darin', () => {
