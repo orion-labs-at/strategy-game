@@ -145,6 +145,23 @@ describe('Bedingungen', () => {
     expect(p.meldungen.filter(m => m.text.includes('Oelkers hatte dein Wort'))).toHaveLength(1);
   });
 
+  it('wer einen Besuch von dir verlangt hat, erinnert zwei Monate vorher, und der Knopf fährt gleich hin', () => {
+    const { p, s, x } = allein('luettjohann'), stand = () => kabinett(p)!.stuehle[2].bedingung!;
+    s.politik.zustimmung = 60; s.geld = 500;
+    expect(stand()).toMatchObject({ stand: 'offen', nochMonate: 5 });
+    spaeter(p, 2);
+    expect(kabinett(p)!.blase?.text ?? '').not.toContain('halben Jahr');
+    spaeter(p, 1);
+    const b = kabinett(p)!.blase!;
+    expect(b.amt).toBe('inneres');
+    expect(b.text).toMatch(/“ Dafür bleiben noch 2 Monate\.$/);
+    expect(b.knoepfe[0]).toMatchObject({ text: expect.stringMatching(/^Hinfahren: .+ \(25 Geld\)$/), aktion: { art: 'besuch' } });
+    expect(fuehreAus(p, 0, b.knoepfe[0].aktion as Aktion).ok).toBe(true);
+    expect(stand().nochMonate).toBe(6);
+    spaeter(p, 5);
+    expect(x.bedingung).toBeUndefined();
+  });
+
   it('kein Minister bricht hinter deinem Rücken, was mit einem anderen abgemacht ist', () => {
     const p = land(), [s] = p.staaten;
     mach(p, { art: 'ernenne', amt: 'wirtschaft', wer: 'rieblinger' });

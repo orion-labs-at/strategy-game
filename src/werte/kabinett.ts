@@ -175,9 +175,11 @@ export interface Aufgabenwerte {
   mindestens?: number;
   /** Nur in diesen Monaten im Angebot, 0 = Januar */
   nur?: readonly number[];
+  /** So viele Monate Pause bis zur selben Aufgabe, sonst gilt `AUFGABENREGEL.sperre` */
+  sperre?: number;
 }
 export const AUFGABEN = {
-  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 10, monate: 14, jeVorhaben: 5, mindestens: 10 },
+  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 8, monate: 14, jeVorhaben: 3, mindestens: 10 },
   wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 40, monate: 14, jeVorhaben: 11 },
   guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03, mindestens: 10 },
   gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 14, jeVorhaben: 90, mindestens: 10 },
@@ -186,8 +188,8 @@ export const AUFGABEN = {
   kohle: { amt: 'wirtschaft', titel: 'Warme Stuben', text: '{n} Kohle mehr im Lager als heute', einheit: 'Kohle', menge: 40, monate: 9, jeVorhaben: 40, nur: [3, 4, 5, 6] },
   steuernRunter: { amt: 'finanzen', titel: 'Runter mit den Steuern', text: 'Alle Steuersätze zusammen um {n} Punkte senken', einheit: 'Punkte', menge: 10, monate: 12, jeVorhaben: 5 },
   kasse: { amt: 'finanzen', titel: 'Leg etwas zurück', text: '{n} Geld mehr in der Kasse als heute', einheit: 'Geld', menge: 80, monate: 9, jeVorhaben: 30 },
-  keinStreik: { amt: 'inneres', titel: 'Kein Streik {im}', text: 'Bis zum Stichtag wird {im} nicht gestreikt', einheit: 'Monate', menge: 1, monate: 12, stichtag: true, jeVorhaben: 1 },
-  bezirk: { amt: 'inneres', titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 12, jeVorhaben: 5 },
+  keinStreik: { amt: 'inneres', titel: 'Kein Streik {im}', text: 'Bis zum Stichtag wird {im} nicht gestreikt', einheit: 'Monate', menge: 1, monate: 12, stichtag: true, jeVorhaben: 1, sperre: 3 },
+  bezirk: { amt: 'inneres', titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 12, jeVorhaben: 5, sperre: 3 },
 } as const satisfies Record<string, Aufgabenwerte>;
 export type Aufgabe = keyof typeof AUFGABEN;
 export const AUFGABENLISTE = Object.keys(AUFGABEN) as Aufgabe[];
@@ -198,6 +200,8 @@ export const AUFGABENREGEL = {
   /** Geschafft hebt es die Stimmung im ganzen Land. Verfehlt kostet nichts. */
   stimmung: 3,
   pause: 1, sperre: 12,
+  /** Angeboten wird, was bis zur Wahl noch so viel von seiner Frist hat. */
+  mindestfrist: 0.4,
   /** Jedes zweite Vorhaben geht in die Aufgabe. */
   anteil: 2,
   /** `keinStreik` gibt es nur, wo es gärt oder die Arbeiter darunter liegen. */
@@ -273,7 +277,7 @@ export const STILFRAGE = {
   titel: 'Wie bauen wir die Städte wieder auf?', text: 'Die erste Innenstadt ist frei von Trümmern, und die anderen folgen. Sag einmal, wie es aussehen soll, dann kümmere ich mich um den Rest.', kurz: 'Die erste Innenstadt ist frei. Alt oder neu?',
   wahlen: [
     { stil: 'alt', name: 'Überall alt', text: 'Giebel, Gassen, Marktplatz. Weniger Platz, mehr Heimat.' }, { stil: 'neu', name: 'Überall neu', text: 'Breite Straßen, viel Licht, viel Wohnraum.' },
-    { stil: 'frei', name: 'Mach, wie du meinst', text: 'Dann entscheidet der eigene Geschmack.' }, { stil: 'selbst', name: 'Jede Stadt frage ich selbst', text: 'Dann liegt jede Stadt einzeln bei dir.' },
+    { stil: 'frei', name: 'Mach, wie du meinst', text: 'Dann entscheidet der eigene Geschmack.' }, { stil: 'selbst', name: 'Frag mich bei jeder Stadt', text: 'Dann liegt jede Stadt einzeln bei dir.' },
   ],
 } as const;
 
@@ -333,6 +337,6 @@ export const TREUE = {
 /** Alle drei Monate höchstens drei Punkte. Die Zahlen sind Gewichte: Das Schwerste steht zuerst. */
 export const BERICHT = {
   alle: 3, punkte: 3, buch: 40,
-  gewicht: { sechste: 110, not: 100, achtung: 80, gaert: 90, aufgabe: 85, treue: 80, knapp: 70, akte: 65, geheimnis: 60, alltag: 45, ohneAuftrag: 40, vorhaben: 30 },
+  gewicht: { sechste: 110, not: 100, achtung: 80, gaert: 90, aufgabe: 85, treue: 80, knapp: 70, akte: 65, geheimnis: 88, alltag: 45, ohneAuftrag: 40, vorhaben: 30 },
   ohneAuftrag: 6,
 };

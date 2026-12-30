@@ -119,6 +119,15 @@ describe('Aufgaben und Fragen', () => {
     expect(p.da()).toBe(true);
   });
 
+  it('„Nächste Aufgabe“ klappt gleich den richtigen Kopf auf', () => {
+    const p = leiste(mit({ amt: 'inneres', text: 'Geschafft: Gewinn sie zurück. Was kommt als Nächstes?', knoepfe: [{ text: 'Nächste Aufgabe', aktion: 'aufgabe' }, { text: 'Später', aktion: 'weg' }] }));
+    expect(p.da()).toBe(true);
+    p.blase().alle('button')[0].onclick!();
+    expect(p.x.offen).toBe('inneres');
+    expect(p.befehle).toEqual([]);
+    expect(p.da()).toBe(false);
+  });
+
   it('„Alt oder neu?“ wartet die Einführung ab, ein drohender Rücktritt nicht', () => {
     const k = besetzt(), wahlen = k.staedte.wahlen.map(w => ({ text: w.name, aktion: w.aktion }));
     expect(leiste({ ...k, staedte: { ...k.staedte, offen: true }, blase: { amt: 'wirtschaft', text: 'Alt oder neu?', knoepfe: wahlen } }, true).da()).toBe(false);

@@ -37,7 +37,7 @@ export const angebote = (s: Stuhlansicht, tue: Tue, spruch = '', mehr?: () => vo
     h('strong', {}, a.titel, h('em', { class: URTEIL[a.urteil] }, AUFGABE.urteil[a.urteil])),
     h('small', {}, `${a.text}. `, h('span', {}, a.satz)))),
   !!mehr && s.angebote.length > DREI && h('button', { type: 'button', class: 'kb-verweis', 'data-merk': 'mehr', onclick: mehr }, fuelle(AUFGABE.mehr, { n: s.angebote.length - DREI })),
-  !s.angebote.length && h('p', { class: 'kb-still' }, fuelle(AUFGABE.nichts, ministerworte(s.person!))),
+  !s.angebote.length && h('p', { class: 'kb-still' }, fuelle(AUFGABE.still[s.still ?? 'nichts'], ministerworte(s.person!))),
   !!spruch && !!s.angebote.length && h('p', { class: 'kb-spruch' }, `„${spruch}“`));
 
 /** Nur bei „Frag mich“: Der Minister hat etwas vor und wartet auf ein Ja oder Nein. */

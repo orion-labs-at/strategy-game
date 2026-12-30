@@ -107,11 +107,16 @@ export const treuewort = (n: number): string => TREUEWORTE.find(([ab]) => n >= a
 export const AKTE = { kommt: 'Demnächst: {titel}.', liegt: 'Auf dem Tisch: {titel}.', dir: 'Das kommt zu dir.', ihm: 'Darum kümmert sich {name}.', nimm: 'Das entscheide ich selbst', gib: 'Das soll ein Minister entscheiden', du: 'Entscheide du, {name}', rat: '{name} rät: {antwort}. {weil}' } as const;
 
 export const AUFGABE = {
-  frage: 'Womit soll {er} anfangen?', weiter: 'Was soll {er} als Nächstes schaffen?', kosten: 'etwa {kosten} Geld', andere: 'Andere Aufgabe', keine: 'Aufgabe zurücknehmen', bleibt: 'Bleib dabei', mehr: 'Noch {n} andere', ruht: 'läuft', frei: 'frei',
+  frage: 'Womit soll {er} anfangen?', weiter: 'Was soll {er} als Nächstes schaffen?', kosten: 'etwa {kosten} Geld', andere: 'Andere Aufgabe', keine: 'Aufgabe zurücknehmen', bleibt: 'Bleib dabei', mehr: 'Noch {n} andere', ruht: 'arbeitet', frei: 'frei',
   /** Kurz in der Leiste, dort trägt sonst nur die Farbe des Balkens das Urteil. */
   urteil: { reicht: 'reicht', knapp: 'wird knapp', nicht: 'reicht nicht' },
-  nichts: 'Gerade fehlt nichts, was {er} schaffen könnte.', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',
+  /** Warum gerade nichts im Angebot ist */
+  still: { pause: '{name} atmet einmal durch. Nächsten Monat kann {er} etwas Neues anfangen.', wahl: 'Bis zur Wahl wird nichts Neues mehr fertig. {name} arbeitet weiter wie bisher.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte. {name} arbeitet weiter wie bisher.' },
+  geschafft: 'Geschafft: {titel}. Was kommt als Nächstes?', naechste: 'Nächste Aufgabe', spaeter: 'Später', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',
 } as const;
+
+/** Der eine Besuch, den jemand bei der Einstellung verlangt hat */
+export const VERSPROCHEN = { rest: '„{text}“ Dafür {n|bleibt|bleiben} noch {n} {n|Monat|Monate}.', heute: '„{text}“ Das muss diesen Monat sein.', hin: 'Hinfahren: {ort} ({kosten} Geld)' } as const;
 
 export const BERICHT = { titel: 'Lagebericht', nachlesen: 'Alles nachlesen', schliessen: 'Schließen' } as const;
 

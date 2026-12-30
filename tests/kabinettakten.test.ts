@@ -134,6 +134,8 @@ describe('Die Sitzung zum Lohnstreit', () => {
     expect(new Set(liste.map(v => v.wahl)).size).toBe(liste.length);
     expect(liste.flatMap(v => [v.amt, ...v.auch]).sort()).toEqual([...AMTLISTE].sort());
     expect(frage.sitzung).toBe(true);
+    // Wer fordert, steht dabei: „sagt er“ braucht einen Namen.
+    expect(sicht.von).toMatch(/^\S.+, .+$/);
     expect(frage.rat).toBeUndefined();
     expect(sicht.loesungen.length + sicht.offen.length).toBe(frage.wahlen.length);
     const [folge, ...andere] = liste, treue = (amt: Amt) => ministerVon(s, amt)!.gruende.filter(g => g.art === 'gefolgt').length;

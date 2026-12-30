@@ -195,6 +195,42 @@ describe('Aufgaben', () => {
     expect(grund(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' })).toBe('Das hat Vahrenkamp gerade erst gemacht.');
   });
 
+  it('das nächste Vorhaben nach dem Auftrag gehört immer der Aufgabe, egal wann du sie gibst', () => {
+    for (const schon of [0, 1, 2, 7]) {
+      const p = mit(), [s] = p.staaten, x = ministerVon(s, 'wirtschaft')!;
+      x.getan = schon;
+      mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
+      expect(x.aufgabe!.getan).toBe(schon);
+      for (let i = 0; i < 3 * schritteProMonat(p) && x.getan === schon; i++) schritt(p);
+      expect(s.kabinett!.buch.find(e => e.art === 'vorhaben')!.text, `nach ${schon} Vorhaben`).toMatch(/^Trümmer/);
+    }
+    // Ein Zähler, den es nicht geben kann, lädt nicht.
+    const p = mit();
+    mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
+    ministerVon(p.staaten[0], 'wirtschaft')!.aufgabe!.getan = -1;
+    expect(ausText(alsText(p)).ok).toBe(false);
+  });
+
+  it('wer etwas geschafft hat, meldet sich und fragt nach dem Nächsten, und wer nichts anbietet, sagt warum', () => {
+    const p = mit({ wirtschaft: 'vahrenkamp' }), x = ministerVon(p.staaten[0], 'wirtschaft')!, stuhl = () => kabinett(p)!.stuehle[0];
+    mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
+    expect(stuhl().still).toBeNull();
+    for (let i = 0; i < 13 && x.aufgabe; i++) laufe(p, 1);
+    expect(stuhl()).toMatchObject({ angebote: [], still: 'pause' });
+    expect(kabinett(p)!.blase?.text ?? '').not.toMatch(/^Geschafft/);
+    laufe(p, AUFGABENREGEL.pause);
+    expect(stuhl().still).toBeNull();
+    // Die Frage nach Alt oder neu geht vor.
+    p.staaten[0].kabinett!.staedte.stil = 'frei';
+    expect(kabinett(p)!.blase).toMatchObject({ amt: 'wirtschaft', text: 'Geschafft: Räum die Trümmer weg. Was kommt als Nächstes?', knoepfe: [{ text: 'Nächste Aufgabe', aktion: 'aufgabe' }, { aktion: 'weg' }] });
+    mach(p, { art: 'auftrag', amt: 'wirtschaft', was: stuhl().angebote[0].was, ...('bezirk' in stuhl().angebote[0].aktion && { bezirk: (stuhl().angebote[0].aktion as { bezirk: number }).bezirk }) });
+    expect(kabinett(p)!.blase?.text ?? '').not.toMatch(/^Geschafft/);
+    // Kurz vor der Wahl wird nichts Neues mehr fertig.
+    const spaet = mit();
+    spaet.takt = 29 * schritteProMonat(spaet);
+    expect(kabinett(spaet)!.stuehle[2]).toMatchObject({ angebote: [], still: 'wahl' });
+  });
+
   it('verfehlt kostet nichts, und ein Streik beendet „Kein Streik“ sofort', () => {
     const p = mit({ inneres: 'reuschling' }), [s] = p.staaten, x = ministerVon(s, 'inneres')!;
     laufe(p, 1);
@@ -291,7 +327,7 @@ describe('Alt oder neu, die Beraterin und der Regler', () => {
     expect(entscheidungen(p).filter(e => e.art === 'innenstadt').map(e => e.schluessel)).toEqual([`i-${staedte[0]}`]);
   });
 
-  it('mit „Jede Stadt frage ich selbst“, bei Viel und ohne Minister kommt jede Stadt einzeln', () => {
+  it('mit „Frag mich bei jeder Stadt“, bei Viel und ohne Minister kommt jede Stadt einzeln', () => {
     for (const wie of ['selbst', 'viel', 'leer'] as const) {
       const p = wie === 'leer' ? mit({ finanzen: 'oelkers' }) : mit({ wirtschaft: 'brosig' });
       laufe(p, 1);
@@ -358,7 +394,8 @@ describe('Die Ansicht', () => {
       nummern.push(b.nr);
       expect(b.zeilen.length).toBeGreaterThan(0);
       expect(b.zeilen.length).toBeLessThanOrEqual(3);
-      for (const z of b.zeilen) { expect(z.text).toMatch(/[.!?“]$/); expect(z.text).not.toMatch(/[–—{}]/); }
+      // Der Name steht schon davor, und nach dem Doppelpunkt kommt kein zweiter.
+      for (const z of b.zeilen) { expect(z.text).toMatch(/[.!?“]$/); expect(z.text).not.toMatch(/[–—{}]|^(Brosig|Klinkhammer|Lüttjohann)|^(Geschafft|Räum[^“]*):/); }
     }
     expect(nummern).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 4]);
   });

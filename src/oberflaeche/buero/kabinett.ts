@@ -153,7 +153,7 @@ export class Kabinett implements Seite {
     const { k } = this, gruppen = this.b.politik.gruppen.map(g => g.name);
     return h('div', { class: 'kb waehlt tagt' },
       h('div', { class: 'kb-szene', 'data-merk': 'szene' }, tischbild(k.stuehle.map(s => ({ name: s.name, wer: s.person, laune: s.laune })), -1, true, `${SITZUNG.titel}.`)),
-      h('header', { class: 'kb-titel', 'data-merk': 'titel' }, h('h2', { tabindex: -1, 'data-kopf': true }, SITZUNG.titel), h('p', {}, k.sitzung!.text)),
+      h('header', { class: 'kb-titel', 'data-merk': 'titel' }, h('h2', { tabindex: -1, 'data-kopf': true }, SITZUNG.titel), h('p', {}, k.sitzung!.von && h('b', {}, `${k.sitzung!.von}: `), k.sitzung!.text)),
       h('div', { class: 'kb-spalten', 'data-merk': 'sitzung' }, ...this.antworten().map((a, i) => {
         const wer = a.dafuer ? k.stuehle[nr(a.amt)].person : null, auch = a.auch.map(x => k.stuehle[nr(x)].person).filter(x => !!x);
         return h('section', { class: 'kb-karte', 'data-merk': `antwort-${i}`, 'aria-label': a.wahl.name }, h('div', { class: 'kb-innen' },

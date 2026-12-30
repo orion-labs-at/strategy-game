@@ -1,10 +1,10 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { innenstadtpreis, STILLISTE, type Stadtstil } from '../werte/innenstadt';
-import { ABGABEN, ABWEG, AEMTER, AMTLISTE, AUFGABEN, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
+import { ABGABEN, AEMTER, AMTLISTE, AUFGABEN, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
 import { BESUCH, gesetzwerte, type Gruppe, type Partei } from '../werte/politik';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
 import { gross, imBezirk } from '../werte/themen';
-import { hilftAufgabe, spielraum } from './auftraege';
+import { hilftAufgabe, istDran, spielraum } from './auftraege';
 import { besterPlatz } from './bauplatz';
 import { bezirkVon } from './bezirke';
 import { notiere } from './chronik';
@@ -160,8 +160,7 @@ export interface Vorhaben { v: Vorschlag; /** Teurer oder heikler, als die Richt
 /** Was dieser Minister heute am liebsten täte, das Erste zuerst. Reine Abfrage. `alle`: der Rat der Beraterin, er kennt Not, Wahlkampf, Vorwürfe und dein Wort schon */
 export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[]): Vorhaben[] {
   const x = ministerVon(s, amt)!, m = monat(p), a = x.aufgabe, fremd = gehtFremd(x), hat = (r: Richtlinie) => !fremd && x.richtlinien.includes(r);
-  // Jedes zweite Vorhaben gehört der Aufgabe. Wer gern Neues anfängt, lässt davon jedes vierte liegen.
-  const dran = !!a && !fremd && !(x.getan % AUFGABENREGEL.anteil) && !(ministerwerte(x.wer).geheimnis.art === 'jasager' && x.getan / AUFGABENREGEL.anteil % ABWEG.jasager === ABWEG.jasager - 1);
+  const dran = !!a && !fremd && istDran(x, a.getan);
   const gewinn = besetzte(s).find(b => ministerwerte(b.x.wer).bedingung.art === 'gewinnsteuer' && !b.x.bedingung)?.x.satz ?? Infinity;
   const liste = alle.filter(({ aktion: y, dringend }) => {
     if (amtVon(y) !== amt || y.art === 'antrag' && y.gesetz === 'presse') return false;

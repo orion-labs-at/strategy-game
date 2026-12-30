@@ -116,6 +116,8 @@ export function brich(p: Partie, s: Staat, amt: Amt, x: Minister): void {
   trageEin(p, s, amt, { art: 'treue', text: `Versprochen und gebrochen: ${was}`, gut: false });
   melde(p, s.nr, `${kurz} hatte dein Wort: ${zitat(was)} Das war abgemacht.`, 'warnung');
 }
+/** Wann du zuletzt selbst in einem Bezirk warst. Gezählt wird, seit der Minister im Amt ist. */
+export const letzterBesuch = (s: Staat, x: Minister): number => Math.max(x.seit, handVon(s, 'besuch')?.monat ?? 0);
 function pruefeBedingung(p: Partie, s: Staat, amt: Amt, x: Minister): void {
   if (x.bedingung) return;
   const { bedingung: b } = ministerwerte(x.wer), m = monat(p), halte = () => { x.bedingung = 'gehalten'; };
@@ -126,7 +128,7 @@ function pruefeBedingung(p: Partie, s: Staat, amt: Amt, x: Minister): void {
     case 'kasse': if (s.geld < b.mindestens && !s.hunger && !s.kaelte) brich(p, s, amt, x); break;
     case 'gesetz': if (s.politik.gesetze[b.gesetz] >= b.stufe) halte(); else if (m - x.seit >= b.monate) brich(p, s, amt, x); break;
     case 'pressefrei': if (s.politik.gesetze.presse) brich(p, s, amt, x); break;
-    case 'besuch': { const h = handVon(s, 'besuch'); if (m - Math.max(x.seit, h?.monat ?? 0) > b.alle) brich(p, s, amt, x); break; }
+    case 'besuch': if (m - letzterBesuch(s, x) > b.alle) brich(p, s, amt, x); break;
     default: break;
   }
 }
