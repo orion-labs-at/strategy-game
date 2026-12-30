@@ -1,0 +1,123 @@
+import type { Stadtplan } from './schlacht';
+
+/*
+ * Städte für Gefechte, als reine Daten. Eine andere Stadt ist ein zweiter Eintrag in dieser Form, die Regeln ändern sich nicht.
+ * Zeichen: `.` Straße, `:` Hof, Park oder Wiese, `+` Gleise, `~` Wasser, `=` Brücke, `h` und `a` Mietshaus, `b` Bahnhof, `f` Fabrik und Speicher,
+ * `k` Dom, Kirche oder Palast, `t` Funkturm, `r` Riesenrad. Norden ist oben, ein Feld ist rund 15 Meter breit.
+ */
+export const WIEN: Stadtplan = {
+  name: 'Wien',
+  zeilen: [
+    '::::::::::..................................................',
+    '::::::::::..hhhhhh....hhhhhh..hhhhhh..hhhhhh...hhhhh..hhhhh.',
+    '::::::::::..h::::h....h::::h..h::::h..h::::h...h:::h..h:::h.',
+    '::rrrr::::..h::::h....h::::h..h::::h..h::::h...h:::h..h:::h.',
+    '::rrrr::::..hh.hhh....hhhhhh..hhhhhh..hh.hhh...hhhhh..hhhhh.',
+    '::rrrr::::..................................................',
+    '::::::::::..................................................',
+    '::::::::::..hhhhhh....hhh.hh..hhhhhh..hhhhhh...hh.hh..hhhhh.',
+    '::::::::::..h::::h....h::::h..h::::h..h::::h...h:::h..h:::h.',
+    '::::::::::..h::::h....h::::h..h::::h..h::::h...h:::h..h:::h.',
+    '::::::::::..hhhhhh....hhhhhh..hh.hhh..hhhhhh...hhhhh..hhhhh.',
+    '............................................................',
+    '............................................................',
+    '......................................~~~~~~~..ffff...ffff..',
+    '~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~..ffff...ffff..',
+    '~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~..ffff...ffff..',
+    '~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~.........ffff..',
+    '~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~...............',
+    '......................................~~~~~~~...............',
+    '.aaaa.aaaaa.aaaaaa....aaaa.aaa.aaa............ffffff........',
+    '.aaaa.aa:aa.aa::aa....aaaa.aaa.aaa.....fffff..f..fff..fffff.',
+    '.aaaa.aaaaa.aaaaaa....aaaa.aaa.aaa.....fffff..ffffff..fffff.',
+    '.......................................fffff..ffffff..f:::f.',
+    '.aaaa.aaaaa..kkkk.....aaaa.....aaa.....fffff..........fffff.',
+    '.aaaa.aaaaa..kkkk.....aaaa..t..aaa....................fffff.',
+    '.aaaa.aaaaa..kkkk.....aaaa.....aaa...........ffffff.........',
+    '.......................................ffff..ffffff.........',
+    '.akkkkkkkka.aaaaaa....aaaa.aaa.aaa.....ffff..ffffff..fffff..',
+    '.akk::::kka.aa::aa....:::a.aaa.aaa.....ffff..ffffff..fffff..',
+    '.akk::::kka.aa::aa....:::a.aaa.aaa.....ffff..ffffff..fffff..',
+    '.akkkkkkkka.aaaaaa....aaaa.aaa.aaa.....ffff..........fffff..',
+    '.....................................................fffff..',
+    '............................................................',
+    '............................................................',
+    '.hhhhhh................................ffffff...........hhh.',
+    '.h::::h..hhh..bbbbbbbbbbbbbb..hhhhhh...ffffff...hhhhhh..hhh.',
+    '.h::::h..hhh..bbbbbbbbbbbbbb..h::::h...ffffff...h::::h..hhh.',
+    '.hhhhhh..hhh..bbbbbbbbbbbbbb..h::::h............h::::h..hhh.',
+    '..............................hhhhhh............hhhhhh..hhh.',
+    '......++++++++++++++++++++++++++++++++++++++++..............',
+    '................................................::::::::::::',
+    '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++',
+    '............................................................',
+    ':::::::::::::...............................................',
+  ],
+  viertel: [
+    { id: 'vorstadt', name: 'Vorstadt', wert: 1.1, offen: true, dichte: 1, flaechen: [[0, 0, 59, 13]] },
+    { id: 'industrie', name: 'Industrie', wert: 1.4, dichte: 0.4, flaechen: [[36, 18, 59, 33], [44, 13, 59, 18]] },
+    { id: 'altstadt', name: 'Altstadt', wert: 1.5, dichte: 1.4, flaechen: [[0, 18, 35, 32]] },
+    { id: 'bahnhof', name: 'Bahnhof', wert: 1.2, dichte: 0.8, flaechen: [[0, 33, 46, 43], [47, 34, 59, 43]] },
+  ],
+  orte: {
+    nordufer: [19, 12], brueckenkopf: [19, 20], dom: [19, 25], domost: [24, 24], burg: [9, 26], tor: [32, 24], suedtor: [19, 31],
+    hafen: [52, 15], werk: [45, 24], suedwerk: [51, 31], halle: [21, 35], gueterhof: [41, 38], ring: [35, 31], funk: [28, 25],
+    prater: [10, 11], anger: [36, 11], kai: [28, 12], osttor: [52, 6],
+  },
+  stellen: [
+    { name: 'Brückenkopf', felder: [[19, 18], [20, 18]] },
+    { name: 'Werkstraße', felder: [[44, 21], [45, 21]] },
+    { name: 'Hafengasse', felder: [[52, 21], [53, 21]] },
+    { name: 'Rosengasse', felder: [[33, 22]] },
+    { name: 'Fleischgasse', felder: [[33, 26]] },
+    { name: 'Südtor', felder: [[18, 30], [19, 30], [20, 30], [21, 30]] },
+    { name: 'Kaistraße', felder: [[33, 18]] },
+  ],
+  ziel: 'altstadt', kern: 'dom', funkturm: 'altstadt', bruecke: { ufer: 'nordufer', kopf: 'brueckenkopf' }, gleis: { viertel: 'bahnhof', ort: 'halle', truppe: 'Esche' },
+  seiten: [
+    { zone: ['vorstadt'], haelt: ['vorstadt'], rand: 'nord', nachschub: 'vorstadt', barrikaden: 0, geschuetz: ['anger', 'kai', 'nordufer', 'hafen'], truppen: [
+      { art: 'infanterie', name: 'Lerche', x: 20, y: 9 }, { art: 'infanterie', name: 'Dachs', x: 17, y: 8 }, { art: 'infanterie', name: 'Hecht', x: 36, y: 9 }, { art: 'infanterie', name: 'Specht', x: 45, y: 9 },
+      { art: 'panzer', name: 'Wisent', x: 28, y: 11 }, { art: 'artillerie', name: 'Uhu', x: 28, y: 6 }] },
+    { zone: ['altstadt', 'industrie', 'bahnhof'], haelt: ['altstadt', 'industrie', 'bahnhof'], rand: 'sued', nachschub: 'bahnhof', barrikaden: 3, truppen: [
+      { art: 'infanterie', name: 'Birke', x: 19, y: 20 }, { art: 'infanterie', name: 'Eiche', x: 45, y: 22 }, { art: 'infanterie', name: 'Tanne', x: 19, y: 27 }, { art: 'infanterie', name: 'Linde', x: 21, y: 35 }] },
+  ],
+  plaene: {
+    bruecke: { seite: 0, name: 'Über die Brücke', schritte: [
+      ['Uhu nimmt den Brückenkopf unter Feuer.', 'So lange, bis drüben keiner mehr den Kopf hebt.'],
+      ['Einer lenkt ab.', 'Über den Hafen, damit der Gegner nicht alles an die Brücke stellt.'],
+      ['Dann alle hinüber, schnell.', 'Kurz, aber teuer.']],
+    trupps: [{ etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 3, panzer: 1, bruecke: true }, { etappen: ['hafen', 'werk', 'tor'], infanterie: 1 }] },
+    aussen: { seite: 0, name: 'Außen herum', schritte: [
+      ['Alle über den Hafen.', 'Der lange Weg ist der sichere.'],
+      ['Uhu räumt vor.', 'Erst das Werk, dann das Tor zur Altstadt.'],
+      ['Von der Seite in die Altstadt.', 'Die Brücke lassen wir links liegen.']],
+    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 4, panzer: 1, abstecher: true }] },
+    zange: { seite: 0, name: 'In die Zange', schritte: [
+      ['Uhu schießt zuerst.', 'Artillerie dorthin, wo sich der Gegner eingerichtet hat.'],
+      ['Zwei Verbände und Wisent gehen außen herum.', 'Über Hafen und Industrie. Das dauert, aber dort steht kaum jemand.'],
+      ['Dann erst die Brücke.', 'Die anderen zwei stoßen hinüber, wenn der Gegner nach hinten schaut.']],
+    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 2, panzer: 1 }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 2, wartet: 2, bruecke: true }] },
+    riegel: { seite: 1, name: 'Riegel mit Reserve', schritte: [
+      ['Einer an der Brücke, einer in der Industrie.', 'Das sind die zwei Wege, die er hat.'],
+      ['Einer am Bahnhof.', 'Hältst du ihn, kommt ein Zug mit Verstärkung.'],
+      ['Einer bleibt am Dom.', 'Er geht dorthin, wo es brennt.']],
+    trupps: [
+      { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true }, { etappen: ['werk', 'tor', 'domost'], infanterie: 1, halten: true },
+      { etappen: ['dom'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 1, 3] },
+    kern: { seite: 1, name: 'Altstadt halten', schritte: [
+      ['Drei in die Altstadt.', 'Enge Straßen, dicke Mauern.'],
+      ['Einer am Bahnhof.', 'Dort kommt die Verstärkung an.'],
+      ['Die Industrie geben wir auf.', 'Sie kostet ihn Zeit, nicht uns Leute.']],
+    trupps: [
+      { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true }, { etappen: ['domost', 'dom'], infanterie: 1, halten: true },
+      { etappen: ['dom'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 3, 4] },
+    vorn: { seite: 1, name: 'Vorn abfangen', schritte: [
+      ['Zwei in die Industrie.', 'Wer außen herum will, läuft in sie hinein.'],
+      ['Einer an der Brücke.', 'Mit Barrikade davor.'],
+      ['Einer wartet am Südtor.', 'Für den Notfall.']],
+    trupps: [
+      { etappen: ['werk', 'tor', 'domost'], infanterie: 2, halten: true }, { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true },
+      { etappen: ['suedtor'], infanterie: 1, reserve: true, halten: true }], barrikaden: [0, 1, 2] },
+  },
+};
+export const STAEDTE: Record<string, Stadtplan> = { wien: WIEN };
