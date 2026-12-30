@@ -69,7 +69,7 @@ export class Leisten {
       h('div', { class: 'titel' }, h('b', {}, this.titel), h('small', {}, KOPF[phase](wir))),
       h('div', { class: 'gviertel' }, ...viertelstaende(k, wir).map(v => {
         const [art, zeichen, wort] = v.umkaempft ? ['offen', '✕', BESITZ.offen] : v.deins ? ['wir', '■', BESITZ.wir] : ['die', '◆', BESITZ.die], p = Math.round(v.deinAnteil);
-        return h('button', { class: `vt ${art}${v.ziel ? ' ziel' : ''}`, 'data-merk': `vt-${v.nr}`, title: v.ziel ? BESITZ.darum : '', onclick: () => g.fahreZu(lauf.stadt.viertel[v.nr].mitte) },
+        return h('button', { class: `vt ${art}${v.ziel ? ' ziel' : ''}${v.wankt ? ' wankt' : ''}`, 'data-merk': `vt-${v.nr}`, title: v.ziel ? BESITZ.darum : '', onclick: () => g.fahreZu(lauf.stadt.viertel[v.nr].mitte) },
           h('span', {}, h('b', {}, v.name, v.ziel && h('i', { class: 'zielwort' }, BESITZ.ziel)), h('small', {}, h('u', {}, zeichen), ` ${wort}`)),
           h('span', { class: 'stand', role: 'meter', 'aria-label': `${v.name}, dein Anteil`, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': p }, h('i', { style: `width:${p}%` }), h('u', { style: `left:${p}%` })));
       })),
@@ -104,7 +104,7 @@ export class Leisten {
   private maleFunk(): HTMLElement {
     const { zettel } = this.g.funk;
     return h('aside', { class: 'gfunk', 'aria-label': 'Funk', 'aria-live': 'polite' }, ...zettel.map((z, i) => {
-      const { wo, sekunde, text } = z.spruch, eig = { class: `papier${i === zettel.length - 1 ? ' neu' : ''}`, 'data-merk': `z-${z.nr}` }, inhalt = [h('small', {}, uhrzeit(sekunde)), text];
+      const { wo, sekunde, text } = z.spruch, eig = { class: `papier${i === zettel.length - 1 ? ' neu' : ''}${z.spruch.schwer ? ' schwer' : ''}`, 'data-merk': `z-${z.nr}` }, inhalt = [h('small', {}, uhrzeit(sekunde)), text];
       return wo ? h('button', { ...eig, title: 'Dorthin schauen', onclick: () => this.g.fahreZu(wo) }, ...inhalt) : h('p', eig, ...inhalt);
     }));
   }

@@ -84,6 +84,8 @@ export const SCHLACHT = {
   sicht: 11, sichtDeckung: 4, verraten: 3,
   /** So viele Sekunden bleibt eine Stellung blass stehen, nachdem sie zuletzt gesehen wurde */
   erinnerung: 60,
+  /** So viele Sekunden lang meldet niemand noch einmal Gegner im selben Viertel */
+  erinnert: 90,
   /** So viele Felder Umweg ist der eigene Boden wert, wenn sich jemand zurückzieht */
   rueckzug: 20,
   /** Wer so dicht hinter eigenen Leuten hergeht, wird langsamer, damit niemand durch den anderen läuft */

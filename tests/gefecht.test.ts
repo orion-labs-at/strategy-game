@@ -14,7 +14,7 @@ const im = (wir: Seite, startwert = 7): Gefechtslauf => { const l = new Gefechts
 const nr = (l: Gefechtslauf, name: string): number => l.eigene().find(v => v.name === name)!.nr;
 /** Spielt zu Ende. Fragen beantwortet der Spieler mit Nein. */
 const zuEnde = (l: Gefechtslauf): void => { for (let i = 0; i < DAUER * 8 && l.phase !== 'ende'; i++) { if (l.frage) l.antworte(false); l.vergehe(0.25); } };
-const spruch = (text: string, rang: number): Funkspruch => ({ takt: 0, sekunde: 0, text, art: 'x', rang, wo: null });
+const spruch = (text: string, rang: number): Funkspruch => ({ takt: 0, sekunde: 0, text, art: 'x', rang, schwer: false, wo: null });
 
 describe('Ablauf des Gefechts', () => {
   it('führt von der Besprechung über die Aufstellung ins Gefecht und zum Bericht', () => {

@@ -1,5 +1,5 @@
 /* Sehen und Gehen. */
-import { KAMPF, SCHLACHT, TRUPPEN } from '../../werte/schlacht';
+import { KAMPF, SCHLACHT, TRUPPEN, type Seite } from '../../werte/schlacht';
 import { lade } from './artillerie';
 import { rueckweg, wegNach } from './befehle';
 import { aufBruecke, feldVon, freieSicht, istRad, karteVon, punkt, weit, weitZu } from './feld';
@@ -12,6 +12,8 @@ import { feldpreis, kostenfeld, suche } from './wege';
 /** So viele Felder liegen zwischen zwei Verbänden, die stehen */
 const ABSTAND = 2;
 
+/** Dass in einem Viertel Gegner sind, sagt der Funk nicht dauernd. */
+const neuHier = (k: Schlacht, s: Seite, viertel: number): boolean => !k.meldungen.some(e => e.was === 'gesehen' && e.an === s && e.viertel === viertel && k.takt - e.takt < takte(SCHLACHT.erinnert));
 export function sehe(k: Schlacht): void {
   const m = karteVon(k);
   for (const s of [0, 1] as const) {
@@ -20,7 +22,7 @@ export function sehe(k: Schlacht): void {
       const wer = eigene.find(a => sieht(k, a, b));
       if (!wer) continue;
       const alt = liste.find(e => e.nr === b.nr), neu: Sichtung = { nr: b.nr, art: b.art, x: b.x, y: b.y, staerke: b.staerke, takt: k.takt };
-      if (alt) Object.assign(alt, neu); else { liste.push(neu); if (k.phase === 'gefecht') melde(k, s, 'gesehen', wer, m.viertel[feldVon(k, b)]); }
+      if (alt) Object.assign(alt, neu); else { liste.push(neu); if (k.phase === 'gefecht' && neuHier(k, s, m.viertel[feldVon(k, b)])) melde(k, s, 'gesehen', wer, m.viertel[feldVon(k, b)]); }
     }
     /* Zu alt, oder man sieht, dass dort niemand mehr steht: Dann ist die Erinnerung erledigt. */
     k.gesehen[s] = liste.filter(e => e.takt === k.takt || k.takt - e.takt <= takte(SCHLACHT.erinnerung) && !eigene.some(a => weit(a, e) <= SCHLACHT.sichtDeckung && freieSicht(k, feldVon(k, a), feldVon(k, e))));

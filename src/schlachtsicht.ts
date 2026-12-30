@@ -58,10 +58,11 @@ export const stadtzustand = (k: Schlacht, wir: Seite): Stadtzustand => ({
   haeuser: k.haeuser.map(stufe), schutt: k.schutt, bruecke: !k.bruecke ? 'weg' : k.wende?.bis !== undefined ? 'geladen' : 'heil',
   barrikaden: k.barrikaden.filter(b => wir === 1 || b.bekannt).map(b => ({ stelle: b.stelle, heil: b.heil })),
 });
-export interface Viertelstand { nr: number; name: string; /** 0 bis 100 */ deinAnteil: number; deins: boolean; umkaempft: boolean; /** Um dieses Viertel geht es */ ziel: boolean }
+export interface Viertelstand { nr: number; name: string; /** 0 bis 100 */ deinAnteil: number; deins: boolean; umkaempft: boolean; /** Der Gegner nimmt es gerade, seit ein paar Sekunden */ wankt: boolean; /** Um dieses Viertel geht es */ ziel: boolean }
+/** Wie es um ein Viertel steht, wissen beide Seiten immer: Die Anwohner melden es. Wer dort gerade steht, wissen sie nicht. */
 export const viertelstaende = (k: Schlacht, wir: Seite): Viertelstand[] => karteVon(k).plan.viertel.map((v, nr) => {
   const da = (s: Seite): boolean => k.verbaende.some(x => x.seite === s && x.art === 'infanterie' && kaempft(x) && viertelVon(k, feldVon(k, x)) === nr && (s === wir || istSichtbar(k, wir, x.nr)));
-  return { nr, name: v.name, deinAnteil: wir ? 100 - k.anteil[nr] : k.anteil[nr], deins: k.besitzer[nr] === wir, umkaempft: da(0) && da(1), ziel: v.id === karteVon(k).plan.ziel };
+  return { nr, name: v.name, deinAnteil: wir ? 100 - k.anteil[nr] : k.anteil[nr], deins: k.besitzer[nr] === wir, umkaempft: da(0) && da(1), wankt: k.meldungen.some(e => e.was === 'gewinnt' && e.viertel === nr && e.an === wir && k.takt - e.takt < takte(KAMPF_MELDUNG)), ziel: v.id === karteVon(k).plan.ziel };
 });
 
 /** Was von der eigenen Infanterie noch da ist, in Prozent, und unter welcher Marke die Seite weicht */
@@ -149,7 +150,11 @@ export function ereignisse(k: Schlacht, wir: Seite): Ereignis[] {
 
 /* ---------- Funk und Zeitleiste ---------- */
 
-export interface Funkspruch { takt: number; sekunde: number; text: string; art: string; /** 0 ist am wichtigsten */ rang: number; /** Wohin ein Klick führt */ wo: Punkt | null }
+export interface Funkspruch { takt: number; sekunde: number; text: string; art: string; /** Ein Verlust oder eine Gefahr für dich. Das soll auffallen. */ schwer: boolean; /** 0 ist am wichtigsten */ rang: number; /** Wohin ein Klick führt */ wo: Punkt | null }
+/** So viele Sekunden blinkt ein Viertel, das der Gegner gerade nimmt */
+const KAMPF_MELDUNG = 8;
+const VERLUSTE = ['ergeben', 'aufgerieben', 'geflohen', 'flieht', 'schwach'], GENOMMEN = ['genommen', 'zurueckerobert', 'gewinnt'];
+const istSchwer = (was: string, unser: boolean, wir: Seite): boolean => VERLUSTE.includes(was) ? unser || was === 'schwach' : GENOMMEN.includes(was) ? !unser : was === (wir ? 'keinZug' : 'entsatz') || was === 'kabel' && !wir;
 const RANG = [...Object.keys(LAGEFUNK), ...Object.keys(FUNK)];
 /** Funksprüche seit einem Takt, in zeitlicher Folge */
 export function funk(k: Schlacht, wir: Seite, abTakt = 0): Funkspruch[] {
@@ -158,7 +163,7 @@ export function funk(k: Schlacht, wir: Seite, abTakt = 0): Funkspruch[] {
     const v = e.verband === undefined ? undefined : k.verbaende[e.verband], text = e.was in LAGEFUNK ? LAGEFUNK[e.was as keyof typeof LAGEFUNK][wir] : FUNK[e.was as keyof typeof FUNK][(e.wer ?? v?.seite) === wir ? 0 : 1];
     if (!text) continue;
     const mitte = e.viertel !== undefined && e.viertel >= 0 && !v ? Object.values(m.plan.orte).find(([x, y]) => m.viertel[y * m.breite + x] === e.viertel) : undefined;
-    liste.push({ takt: e.takt, sekunde: e.takt * SCHRITT, art: e.was, rang: RANG.indexOf(e.was), text: fuelle(text, { v: v?.name, o: m.plan.viertel[e.viertel ?? -1]?.name ?? m.plan.name, zug: m.plan.gleis.truppe }), wo: v && (v.seite === wir || istSichtbar(k, wir, v.nr)) ? [v.x, v.y] : mitte ?? null });
+    liste.push({ takt: e.takt, sekunde: e.takt * SCHRITT, art: e.was, rang: RANG.indexOf(e.was), schwer: istSchwer(e.was, (e.wer ?? v?.seite) === wir, wir), text: fuelle(text, { v: v?.name, o: m.plan.viertel[e.viertel ?? -1]?.name ?? m.plan.name, zug: m.plan.gleis.truppe }), wo: v && (v.seite === wir || istSichtbar(k, wir, v.nr)) ? [v.x, v.y] : mitte ?? null });
   }
   return liste;
 }

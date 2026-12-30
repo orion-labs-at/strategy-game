@@ -48,7 +48,13 @@ export function viertel(k: Schlacht): void {
     if (a + b === 0) return;
     k.anteil[nr] = Math.max(0, Math.min(100, k.anteil[nr] + (a - b) * (a && b ? Math.abs(a - b) / (a + b) : 1) * V.tempo));
     const neu: Seite = k.besitzer[nr] ? k.anteil[nr] >= V.wechsel ? 0 : 1 : k.anteil[nr] <= 100 - V.wechsel ? 1 : 0;
-    if (neu === k.besitzer[nr]) return;
+    /* Die Anwohner melden es dem Besitzer einmal, sobald sein Viertel ins Wanken kommt. */
+    const wer = andere(k.besitzer[nr]), gewonnen = wer ? 100 - k.anteil[nr] : k.anteil[nr];
+    if (neu === k.besitzer[nr]) {
+      const letzte = k.meldungen.filter(e => e.viertel === nr && (e.was === 'gewinnt' || e.was === 'genommen' || e.was === 'zurueckerobert')).at(-1);
+      if (gewonnen >= V.gewinnt && letzte?.was !== 'gewinnt') melde(k, k.besitzer[nr], 'gewinnt', undefined, nr, wer);
+      return;
+    }
     const wieder = k.meldungen.some(e => (e.was === 'genommen' || e.was === 'zurueckerobert') && e.viertel === nr);
     k.besitzer[nr] = neu; melde(k, 2, wieder ? 'zurueckerobert' : 'genommen', undefined, nr, neu);
     const mut = MORAL.viertel + (plan.viertel[nr].id === plan.funkturm ? MORAL.funkturm : 0);

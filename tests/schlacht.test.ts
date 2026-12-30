@@ -95,6 +95,18 @@ describe('Stadtschlacht: Befehle', () => {
     }
     expect(weicht).toBeGreaterThan(2); expect(zeit).toBeGreaterThan(0);
   }, 60_000);
+  it('Verliert man ein Viertel, haben es die Anwohner vorher gemeldet, und Gegner in Sicht hört man höchstens alle anderthalb Minuten je Viertel', () => {
+    let verloren = 0, meldungen = 0, dauer = 0;
+    for (let n = 1; n <= 8; n++) {
+      const k = spiele(n); dauer += sekunde(k) / 60;
+      k.meldungen.forEach((e, i) => { if (e.was === 'genommen' || e.was === 'zurueckerobert') { verloren++; expect(k.meldungen.slice(0, i).filter(x => x.viertel === e.viertel && x.was !== 'gesehen' && x.was !== 'barrikade').at(-1)?.was, `${n} ${e.takt}`).toBe('gewinnt'); } });
+      for (const s of [0, 1] as const) {
+        const gesehen = k.meldungen.filter(e => e.was === 'gesehen' && e.an === s); meldungen += gesehen.length;
+        for (const e of gesehen) expect(gesehen.filter(x => x.viertel === e.viertel && x.takt > e.takt && x.takt - e.takt < takte(90))).toEqual([]);
+      }
+    }
+    expect(verloren).toBeGreaterThan(5); expect(meldungen / 2 / dauer).toBeLessThan(1.5);
+  }, 60_000);
   it('Eigene Verbände stehen nicht ineinander und laufen nicht lange durcheinander hindurch', () => {
     let steht = 0, geht = 0, zeit = 0;
     for (const a of ['general', 'skizzeAussen']) for (let n = 1; n <= 4; n++) spiele(n, { a, zeige: k => {

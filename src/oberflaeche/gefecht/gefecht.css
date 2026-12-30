@@ -15,6 +15,7 @@
 .vt { min-width: 0; padding: 0.4rem 0.8rem 0.6rem; text-align: left; background: #16211f; border: 1px solid #0f1716; border-radius: 5px; } .vt:hover { background: #1e2d2a; }
 .vt > span:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; font-size: 1.4rem; line-height: 1.25; white-space: nowrap; } .vt b { overflow: hidden; text-overflow: ellipsis; } .vt small { flex: none; color: var(--leise); font-size: 1.2rem; } .vt small u { text-decoration: none; }
 .vt.wir small u { color: var(--wir-hell); } .vt.die small u { color: var(--die-hell); } .vt.offen { border-color: var(--gelb); } .vt.offen small { color: var(--text); }
+.vt.wankt { border-color: var(--rot); outline: 2px solid var(--rot); animation: wankt 0.5s 6 alternate ease-in-out; } .vt.wankt small::before { content: '! '; color: var(--rot); font-weight: 700; } @keyframes wankt { from { background: #16211f; } to { background: #55281f; } }
 .vt .zielwort { margin-left: 0.6rem; padding: 0 0.5rem; border: 1px solid var(--gelb); border-radius: 3px; color: var(--gelb); font: 600 1.1rem var(--schrift); }
 .vt .stand { position: relative; display: block; height: 0.9rem; margin-top: 0.3rem; border-radius: 2px; overflow: hidden; background: repeating-linear-gradient(135deg, #d27a2c 0 5px, #b9651f 5px 8px); }
 .vt .stand i { position: absolute; inset: 0 auto 0 0; background: #4f8fca; transition: width 0.3s; } .vt .stand u { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #fff8e6; transition: left 0.3s; }
@@ -43,6 +44,7 @@ button.verband:hover { background: #2a3f3d; } .verband.an { outline: 2px solid v
 /* ---------- Funk ---------- */
 .gfunk { position: absolute; right: 1.2rem; top: calc(64px + 1.2rem); width: 27rem; display: grid; gap: 0.6rem; pointer-events: none; } .gfunk > * { pointer-events: auto; }
 .gfunk .papier { padding: 0.7rem 1rem; border: 0; border-left: 5px solid #6d9c8a; font: 600 1.3rem/1.35 var(--fernschreiber); text-align: left; } .gfunk .papier.neu { border-left-color: #c79a1f; animation: gherein 0.25s ease-out; } .gfunk small { display: block; font-weight: 400; } .gfunk button:hover { filter: brightness(1.06); }
+.gfunk .papier.schwer { border-left: 9px solid #a5291b; background-color: #f3dccf; } .gfunk .papier.schwer small::before { content: '! '; color: #a5291b; font-weight: 700; }
 @keyframes gherein { from { transform: translateX(2rem); opacity: 0; } }
 
 /* ---------- Unten ---------- */
@@ -87,4 +89,4 @@ body.im-gefecht :is(#karte, #schilder, #oberflaeche) { visibility: hidden; } bod
   .gblatt { gap: 1.8rem; padding: 1.8rem; font-size: 1.4rem; }
 }
 @media (max-height: 700px) { .gblatt { padding: 1.6rem 2rem; font-size: 1.4rem; line-height: 1.36; } .gblatt h1 { font-size: 2.6rem; } .gblatt .unten { margin-top: 1.2rem; } .gblatt h2 { margin-top: 1rem; } .verband { min-height: 3.6rem; } }
-@media (prefers-reduced-motion: reduce) { .gefecht :is(i, u, .papier), .gschalter::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .gefecht :is(i, u, .papier, .vt), .gschalter::after { animation: none !important; transition: none !important; } }

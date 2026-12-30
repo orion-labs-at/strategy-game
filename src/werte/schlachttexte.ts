@@ -34,6 +34,7 @@ export const LAGEFUNK = {
 export const FUNK = {
   genommen: ['{o} gehört uns.', '{o} ist verloren.'],
   zurueckerobert: ['{o} ist wieder unser.', 'Der Gegner hat {o} zurück.'],
+  gewinnt: [null, 'Anwohner melden aus dem Viertel {o}: Der Gegner nimmt uns Straße um Straße ab.'],
   ergeben: ['{v} ist umstellt und gibt auf.', '{v} legt die Waffen nieder.'],
   aufgerieben: ['{v} meldet sich nicht mehr.', '{v} gibt es nicht mehr.'],
   geflohen: ['{v} hat das Gefecht verlassen.', '{v} ist abgezogen.'],
@@ -43,7 +44,7 @@ export const FUNK = {
   barrikade: ['{v}: Vor uns steht eine Barrikade.', null],
   gesehen: ['{v}: Gegner in Sicht, {o}.', null],
   wieder: ['{v}: Wir sind wieder da.', null],
-} as const satisfies Readonly<Record<string, readonly [string, string | null]>>;
+} as const satisfies Readonly<Record<string, readonly [string | null, string | null]>>;
 /** Kurz für die Zeitleiste */
 export const MARKEN = { beginn: 'Beginn', ende: 'Ende', genommen: '{o}', zurueckerobert: '{o}', entsatz: 'Zug', keinZug: 'Zug kehrt um', kabel: 'Kabel an der Brücke', gesprengt: 'Brücke gesprengt', angebot: 'Freier Abzug?', abzugNein: 'Abgelehnt' } as const;
 
