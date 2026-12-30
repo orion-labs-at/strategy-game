@@ -476,7 +476,8 @@ Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etap
 | Musik | Swing und Jazz, dann Rock | Rock, dann Synthesizer | Techno und Pop, später futuristische Klänge |
 
 - **Modern und ruhig:** fließende Kamerafahrten und eine aufgeräumte Oberfläche. Die Epoche klingt nur an
-- **Musik folgt der Lage:** ruhig im Frieden, angespannt in Krisen, dramatisch im Krieg
+- **Musik folgt der Lage:** ruhig im Frieden, angespannt in Krisen, treibend im Gefecht, leise und ernst danach. Keine Märsche
+- **Musik ist die Ausnahme:** Zwischen zwei Stücken liegen 40 bis 120 Sekunden Stille, und dieselbe Melodie kommt frühestens nach einer Viertelstunde wieder. Wer mehr oder weniger will, stellt „Musik spielt“ um. Im Gefecht sind die Pausen kürzer, und seine beiden Stücke wechseln sich ab
 - **Geräusche mit Bedeutung:** Das Telefon klingelt, wenn ein Staatschef anruft, der Fernschreiber rattert bei Depeschen, Sirenen melden Angriffe. Wichtiges hörst du, bevor du es siehst. Jedes Geräusch hat auch ein sichtbares Zeichen, damit niemand den Ton braucht
 - **Leben auf der Karte:** siehe Abschnitt 5.24
 - Musik und Geräusche sind selbst gemacht oder frei nutzbar, nie aus anderen Spielen oder von bekannten Aufnahmen
@@ -484,7 +485,7 @@ Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etap
 | Etappe | Was dazukommt |
 |---|---|
 | V1 | Schreibtisch im Stil der fünfziger Jahre, politisch gefärbte Titelseiten |
-| 4 | Sirenen bei Angriffen und dramatische Musik im Krieg. Fernschreiber, Stempel, Stadtgeräusche und Musik nach Lage sind schon gebaut |
+| 4 | Sirenen bei Angriffen. Fernschreiber, Stempel, Stadtgeräusche und Musik nach Lage sind schon gebaut, dazu Stücke und Geräusche für das Gefecht (`gefecht` in `oberflaeche/ton.ts`), die der Krieg nur noch rufen muss |
 | 6 | Büro als volles Hauptmenü, klingelndes Telefon (6a), Wochenschau (6b) |
 | 7 | Fernseher auf dem Schreibtisch und Fernsehnachrichten, sobald das Fernsehnetz steht |
 | 9 | Farben, Menüs und Musik je Jahrzehnt, Radio im Büro mit Musik und Nachrichten aus deinem Land |
@@ -1039,7 +1040,7 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 ko
 | 4.10 | Kriegsgrund, Urteil und Frieden | man ein bis drei Kriegsziele mit ihrem Preis wählt, ein Ultimatum ein Ziel auch ohne Krieg bringen kann, man vor der Kriegserklärung sieht, wer wahrscheinlich eingreift, jeder andere Staat sein Urteil mit Gründen zeigt, ein Krieg nur mit einem Vertrag endet, den man selbst annimmt, auch ein Waffenstillstand mit eingefrorener Front einer ist, und die Truppen danach sichtbar nach Hause ziehen |
 | 4.11 | Bots im Krieg | im Testlauf über 480 Monate jeder Angriff eines Bots einen Grund, eine sichtbare Mobilmachung und einen vorbereiteten Plan hat und kein Krieg endlos läuft |
 | 4.12 | Fall der Hauptstadt und Besatzung | der Verlierer nach dem Verlust der Hauptstadt um Frieden bittet und mindestens eine Region behält, und besetztes Gebiet je nach Verwaltung und Behandlung verschieden viel Widerstand leistet. Bewohner kehren sichtbar zurück und öffnen Läden, und man wählt zwischen Investieren und Rohstoffe abziehen (Kapitel 54 und 62) |
-| 4.13 | Erster Ton | man einen Angriff und eine Depesche hört, bevor man sie sieht, Musik und Stadtgeräusche der Lage folgen und alles abschaltbar ist. Vorgezogen und gebaut: alles bis auf Angriffe und Kriegsmusik |
+| 4.13 | Erster Ton | man einen Angriff und eine Depesche hört, bevor man sie sieht, Musik und Stadtgeräusche der Lage folgen und alles abschaltbar ist. Vorgezogen und gebaut: alles bis auf die Angriffe selbst. Musik und Geräusche für das Gefecht liegen bereit |
 | 4.14 | Bedienung für Befehle | ein Rechtsklick die passenden Befehle zeigt, ein Rahmen mehrere Armeen auswählt, sich in der Pause eine Reihe von Befehlen planen und ein noch nicht begonnener Bauauftrag kostenlos zurücknehmen lässt, Kontrolle und Nachschub als Kartenebene und Kontrolle und Sicherheit im Ampel-Balken stehen und die Schriftgröße wählbar ist |
 | 4.15 | Ziele, Pläne und Gedächtnis der Bots | jeder Bot ein Ziel über Jahre und einen Plan aus mehreren Schritten hat, Charakter und die Erinnerung an Hilfe und Verrat seine Wahl messbar verschieben, er nach einem gescheiterten Schritt einen anderen Weg sucht und eine Entwickleransicht zeigt, welche Möglichkeiten er abgewogen hat |
 | 4.16 | Lange Schlachten bei starkem Widerstand | eine stark verteidigte Stadt in mehreren Gefechten über Monate umkämpft ist, jedes nur einen Abschnitt entscheidet, dazwischen Nachschub und Ablösung auf der großen Karte weiterlaufen und Schäden bis zum Wiederaufbau sichtbar bleiben |
