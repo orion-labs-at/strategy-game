@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { alsText, amtVon, angebote, ausText, besterPlatz, fuehreAus, landrat, ministerVon, monat, neuePartie, nochDeine, offeneStaedte, profilVon, ruecklage, schaetze, schritt, schritteProMonat, vorhaben, type Aktion, type Partie, type Vorschlag } from '../src/logik';
 import { aufgabenMonat } from '../src/logik/auftraege';
 import { mitAnschluss, wegZumLager } from '../src/logik/bauen';
+import { notiere } from '../src/logik/chronik';
 import { kabinettWoche } from '../src/logik/kabinett';
+import { waehle } from '../src/logik/wahl';
 import { kabinett } from '../src/kabinettsicht';
+import { wahlabend } from '../src/lagesicht';
 import { neuesSpiel } from '../src/schnittstelle';
 import { entscheidungen } from '../src/weltsicht';
 import { ABWEG, AMTLISTE, AUFGABEN, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIENREGEL, RUHE, STILFRAGE, TREUE, VORSCHLAG, type Amt, type Aufgabe, type MinisterNr } from '../src/werte/kabinett';
+import { WAHL } from '../src/werte/politik';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
 const mach = (p: Partie, a: Aktion): void => { const e = fuehreAus(p, 0, a); if (!e.ok) throw new Error(`${a.art}: ${e.grund}`); };
@@ -246,6 +250,21 @@ describe('Aufgaben', () => {
     s.hunger = 0.1;
     expect(kauft()).toBe(true);
     expect(x.kraft).toBeLessThan(KRAFT.brief);
+  });
+
+  it('am Wahlabend bekommt kein Minister die Schuld an deinem gebrochenen Versprechen', () => {
+    const wende = (wer?: MinisterNr): string[] => {
+      const p = mit(), [s] = p.staaten, q = s.politik;
+      p.takt = 28 * schritteProMonat(p);
+      notiere(p, s, 'Versprechen gebrochen', 'wende', -1, 'schlecht');
+      notiere(p, s, 'Schwarzmarkt: Razzia', 'entscheidung', -1, 'schlecht', wer && { wer });
+      p.takt = WAHL.erste * schritteProMonat(p);
+      q.verlauf = [...Array.from({ length: 28 }, () => 61), 49, 45]; q.zustimmung = 45;
+      waehle(p, s);
+      return wahlabend(p)!.wendepunkte.map(x => x.text);
+    };
+    expect(wende()).toEqual(['Schwarzmarkt: Razzia']);
+    expect(wende('luettjohann')).toEqual(['Versprechen gebrochen']);
   });
 
   it('wer verärgert ist und für die eigenen Leute nichts findet, arbeitet weiter statt stehen zu bleiben', () => {
