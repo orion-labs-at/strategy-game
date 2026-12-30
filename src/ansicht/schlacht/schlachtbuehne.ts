@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, CustomToneMapping, DirectionalLight, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Material, type Object3D, type Texture } from 'three';
-import { deckung, granaten, REICHWEITE, SCHLACHTBILD, sichtfeld, STADTBILDER, stadtansicht, stadtzustand, verbandsansichten, viertelstaende, zeitleiste, zone, type Ereignis, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Stadtbild, type Stadtzustand, type Verbandsansicht } from '../../schlachtsicht';
+import { deckung, granaten, REICHWEITE, SCHLACHTBILD, sichtfeld, STADTBILDER, stadtansicht, stadtzustand, verbandsansichten, viertelstaende, VORRAT, zeitleiste, zone, type Ereignis, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Stadtbild, type Stadtzustand, type Verbandsansicht } from '../../schlachtsicht';
 import { gueterwagen, lokomotive, personenwagen } from '../fahrzeuge';
 import { dichteFuer, STUFEN, type Grafikstufe } from '../grafikstufen';
 import { Kamera } from '../kamera';
@@ -90,7 +90,7 @@ export class Schlachtbuehne {
     this.zug.geometry.dispose(); this.zug.geometry = zugform(); this.zug.material = teil; this.zug.castShadow = wirft; this.zug.receiveShadow = true; this.zug.visible = false; szene.add(this.zug);
 
     this.wirkung = new Wirkung(S.leben); this.heer = new Heer(g, teil, wirft, this.wirkung); szene.add(this.wirkung.gruppe, this.heer.gruppe);
-    this.schutt = new Reihe(szene, haufen().geometrie(), 220, teil, wirft); this.sperren = new Reihe(szene, barrikade().geometrie(), 12, teil, wirft);
+    this.schutt = new Reihe(szene, haufen().geometrie(), VORRAT.schutt, teil, wirft); this.sperren = new Reihe(szene, barrikade().geometrie(), 12, teil, wirft);
     this.schilder = new Schlachtschilder(this.flach, this.kamera, g, wahl.schrift || 1);
 
     const kamera = this.kamera, mitte = this.anfang(k);
@@ -237,7 +237,7 @@ export class Schlachtbuehne {
   weg(): void {
     const formen = new Set<BufferGeometry>(), stoffe = new Set<Material>(), bilder = new Set<Texture>();
     this.szene.traverse((o: Object3D) => { const m = o as Mesh; if (m.geometry) formen.add(m.geometry); for (const s of [m.material ?? []].flat()) { stoffe.add(s); const b = (s as MeshStandardMaterial).map; if (b) bilder.add(b); } if (o instanceof InstancedMesh) o.dispose(); });
-    for (const x of [...formen, ...stoffe, ...bilder]) x.dispose(); this.netz.weg(); this.schleier.weg(); this.sonne.dispose(); this.szene.clear(); this.maler.renderLists.dispose(); this.maler.dispose(); this.leinwand.remove(); this.flach.remove();
+    for (const x of [...formen, ...stoffe, ...bilder]) x.dispose(); this.netz.weg(); this.schleier.weg(); this.sonne.dispose(); this.szene.clear(); this.maler.renderLists.dispose(); this.maler.dispose(); this.maler.forceContextLoss(); this.leinwand.remove(); this.flach.remove();
   }
 }
 

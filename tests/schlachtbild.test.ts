@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { STUFEN } from '../src/ansicht/grafikstufen';
+import { hausmodell, hausschatten, type Stufe } from '../src/ansicht/schlacht/haeuser';
+import { stuecke } from '../src/ansicht/schlacht/stadtaufbau';
+import { begehbar, Grundriss, stadtteile, type Haustyp } from '../src/ansicht/schlacht/stadtbild';
+import { Stadtnetz } from '../src/ansicht/schlacht/stadtnetz';
+import { barrikade, beinchen, gefangener, haufen, kaempfer, lafette, rohr, stange, tuch, turm, wanne } from '../src/ansicht/schlacht/truppen';
+import { gondel, riesenrad } from '../src/ansicht/schlacht/wahrzeichen';
+import { befiehl, neueSchlacht, OBERGRENZEN, SCHLACHTBILD, schritt, STADTBILDER, stadtansicht, stadtzustand, verbandsansichten, VORRAT, type Seite } from '../src/schlachtsicht';
+
+const k = neueSchlacht({ startwert: 1 }), stadt = stadtansicht(k), bild = STADTBILDER.wien, ids = stadt.viertel.map(v => v.name.toLowerCase()), g = new Grundriss(stadt, bild.krumm);
+const teile = (natur: number): ReturnType<typeof stadtteile> => stadtteile(g, bild, ids, natur), dreiecke = (n: Stadtnetz): number => n.formen.reduce((s, f) => s + f.drawRange.count / 3, 0);
+
+describe('Bild der Stadt im Gefecht', () => {
+  it('Jedes Viertel der Regeln hat ein Aussehen', () => { expect(ids.filter(id => !bild.viertel[id])).toEqual([]); });
+
+  it('Feld und Bild finden zueinander zurück, für jedes Feld', () => {
+    let weit = 0;
+    for (let y = 0; y < stadt.hoehe; y++) for (let x = 0; x < stadt.breite; x++) { const [u, v] = g.feld(...g.lege(x, y)); weit = Math.max(weit, Math.hypot(u - x, v - y)); expect(g.nummer(...g.feld(...g.lege(x, y)))).toBe(y * stadt.breite + x); }
+    expect(weit).toBeLessThan(0.05);
+  });
+
+  it('Jedes Hausfeld ist bebaut, genau einmal, und nichts steht auf Straße, Gleis oder Wasser', () => {
+    const t = teile(1), belegt = new Map<number, number>(); for (const h of [...t.haeuser, ...t.bauten]) for (const f of h.felder) { belegt.set(f, (belegt.get(f) ?? 0) + 1); expect(stadt.haeuser[h.haus].felder).toContain(f); }
+    const soll = stadt.haeuser.flatMap(h => h.felder);
+    expect(soll.filter(f => belegt.get(f) !== 1)).toEqual([]); expect(belegt.size).toBe(soll.length);
+    for (const b of t.baeume) expect('~=').not.toContain(g.zeichen(Math.round(b.x), Math.round(b.y)));
+  });
+
+  it('Gleicher Plan gibt gleiche Stadt', () => { expect(teile(1)).toEqual(teile(1)); });
+
+  it('Figuren gehen durch Straßen und Trümmer, nicht durch heile Häuser', () => {
+    const heil = begehbar(g, new Array<Stufe>(stadt.haeuser.length).fill(0), true), weg = begehbar(g, new Array<Stufe>(stadt.haeuser.length).fill(2), false);
+    for (const h of stadt.haeuser) for (const f of h.felder) expect(heil[f]).toBe(0);
+    for (const f of stadt.bruecke) { expect(heil[f]).toBe(1); expect(weg[f]).toBe(0); }
+  });
+
+  it('Jede Form hat Farbe, Richtung und keine kaputten Punkte', () => {
+    const typen: Haustyp[] = ['erker', 'laden', 'schlicht', 'ecke', 'eckturm', 'hinter'], formen = typen.flatMap(t => ([0, 1, 2] as const).flatMap(s => [hausmodell(t, 1, s), hausschatten(t, 1, s)]));
+    for (const m of [...formen, kaempfer(false), kaempfer(true), gefangener(), beinchen(), wanne(), turm(), lafette(), rohr(), stange(), tuch(0), tuch(1), tuch(2), barrikade(), haufen(), riesenrad(), gondel()]) {
+      const f = m.geometrie(), p = f.attributes.position; expect(p.count).toBeGreaterThan(0); expect(p.count % 3).toBe(0);
+      for (const n of ['position', 'normal', 'color'] as const) { expect(f.attributes[n].count).toBe(p.count); expect((f.attributes[n].array as Float32Array).every(Number.isFinite)).toBe(true); }
+    }
+  });
+
+  it('Die Stadt bleibt unter der Grenze, heil und ganz in Trümmern', () => {
+    for (const s of ['schoen', 'mittel', 'einfach'] as const) {
+      const liste = stuecke(g, teile(STUFEN[s].natur), bild.gerade), alle = (stufe: Stufe): Stufe[] => stadt.haeuser.map(() => stufe), schatten = (n: Stadtnetz): number => STUFEN[s].schatten ? n.schatten.attributes.position.count / 3 : 0;
+      const heil = new Stadtnetz(g, liste, alle(0)); expect(heil.formen.length).toBeLessThanOrEqual(6); expect(dreiecke(heil) + schatten(heil)).toBeLessThan(OBERGRENZEN[s].dreiecke / 2);
+      // In einem Gefecht fallen vierzig bis fünfzig Häuser. Hier fällt jedes dritte.
+      for (let nr = 0; nr < stadt.haeuser.length; nr += 3) heil.setze(nr, 2);
+      expect(dreiecke(heil) + schatten(heil)).toBeLessThan(OBERGRENZEN[s].dreiecke * 0.75);
+      for (const f of heil.formen) { const p = f.attributes.position; expect(f.drawRange.count).toBeLessThanOrEqual(p.count); expect((p.array as Float32Array).every(Number.isFinite)).toBe(true); }
+    }
+  });
+
+  it('Ein Haus, das fällt, lässt alle anderen stehen', () => {
+    const liste = stuecke(g, teile(1), bild.gerade), a = new Stadtnetz(g, liste, []), b = new Stadtnetz(g, liste, []), flaeche = (n: Stadtnetz): number => n.formen.reduce((s, f) => { const p = f.attributes.position.array, ende = f.drawRange.count * 3; for (let i = 0; i < ende; i += 9) { const u = [p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]], v = [p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2]]; s += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); } return s; }, 0);
+    const vorher = flaeche(a); for (const nr of [3, 40, 41, 90]) { a.setze(nr, 1); a.setze(nr, 2); a.setze(nr, 0); } expect(flaeche(a)).toBeCloseTo(vorher, 1);
+    for (let nr = 0; nr < 60; nr++) b.setze(nr, 2); const c = new Stadtnetz(g, liste, stadt.haeuser.map((_, nr): Stufe => nr < 60 ? 2 : 0)); expect(flaeche(b)).toBeCloseTo(flaeche(c), 0);
+  });
+
+  it('Die Vorräte reichen für das größte Gefecht', () => {
+    for (const wir of [0, 1] as Seite[]) {
+      const s = neueSchlacht({ startwert: 8 }); befiehl(s, 0, { art: 'los' }); let meiste = 0;
+      while (s.phase === 'gefecht') { schritt(s); if (s.takt % 8 === 0) meiste = Math.max(meiste, verbandsansichten(s, wir).length); }
+      expect(meiste).toBeLessThanOrEqual(SCHLACHTBILD.verbaende); expect(stadtzustand(s, wir).schutt.length).toBeLessThanOrEqual(VORRAT.schutt); expect(stadtzustand(s, wir).barrikaden.length).toBeLessThanOrEqual(stadt.stellen.length);
+    }
+  });
+});

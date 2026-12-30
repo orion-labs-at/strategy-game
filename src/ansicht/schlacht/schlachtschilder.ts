@@ -172,6 +172,6 @@ export class Schlachtschilder {
     const { c } = this; c.fillStyle = was === 'fahne' ? '#f7f3e8' : was === 'ab' ? ROT : GELB; c.strokeStyle = TINTE; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); c.stroke(); c.fillStyle = TINTE; c.beginPath();
     if (was === 'fahne') { c.moveTo(x - 4, y + 6); c.lineTo(x - 4, y - 5); c.lineTo(x + 5, y - 5); c.lineTo(x + 5, y + 1); c.lineTo(x - 4, y + 1); c.stroke(); }
     else if (was === 'ab') { c.moveTo(x, y + 5); c.lineTo(x - 5, y - 1); c.lineTo(x + 5, y - 1); c.closePath(); c.fill(); c.fillRect(x - 1.6, y - 6, 3.2, 6); }
-    else { c.arc(x, y, 4.6, 0.5, 5.6); c.stroke(); c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); }
+    else { c.moveTo(x - 6.5, y); c.lineTo(x - 3, y); c.moveTo(x + 3, y); c.lineTo(x + 6.5, y); c.moveTo(x - 2, y + 5); c.lineTo(x + 2, y - 5); c.stroke(); } // Leitung mit Schnitt: abgeschnitten
   }
 }

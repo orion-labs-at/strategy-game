@@ -66,7 +66,7 @@ export const STADTBILDER: Readonly<Record<string, Stadtbild>> = {
 };
 
 /** Vorrat an Bildteilen für Wirkungen auf „Schön“. Tiefere Stufen nehmen ihren Anteil. Wer keinen Platz mehr findet, fällt weg, statt das Bild langsam zu machen. */
-export const VORRAT = { rauch: 620, feuer: 120, brocken: 160, blitz: 60, spur: 80, glanz: 60, fleck: 260 };
+export const VORRAT = { rauch: 620, feuer: 120, brocken: 160, blitz: 60, spur: 80, glanz: 60, fleck: 260, schutt: 220 };
 /** Obergrenzen, die ein Test prüft: Zeichenaufrufe und Dreiecke je Bild samt Schatten */
 export const OBERGRENZEN = { schoen: { aufrufe: 120, dreiecke: 600_000 }, mittel: { aufrufe: 80, dreiecke: 350_000 }, einfach: { aufrufe: 70, dreiecke: 300_000 } } as const;
 export const SCHLACHTBILD = {
