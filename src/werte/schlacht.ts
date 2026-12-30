@@ -109,7 +109,7 @@ export const BODEN: Readonly<Record<string, { fuss: number; rad: number; haus?: 
 export const SCHADEN = { beschaedigt: 50, ruine: 100, wahrzeichen: 90, schuttpreis: 2, /** So nah an der Brücke liegt nie Schutt */ bruecke: 4, /** Opfer je Feld eines zerstörten Hauses, mal Dichte des Viertels */ bewohner: 3 };
 export const KAMPF = {
   /** Verlust je Sekunde bei gleicher Kraft und voller Stärke, in Prozent des Verbands. `streuung` ist der einzige Zufall beim Schießen. */
-  feuer: 0.7, streuung: 0.2,
+  feuer: 0.6, streuung: 0.2,
   /** Bis `nah` volle Wirkung, danach fällt sie bis zur Reichweite auf `fernanteil` */
   nah: 3, fernanteil: 0.5, imLauf: 0.6, bruecke: 0.7, panzerInStadt: 0.5,
   /** Sekunden, bis eine Stellung zählt, und was Deckung bringt: im fremden Viertel, Schutt und Barrikade zusätzlich */
@@ -118,7 +118,7 @@ export const KAMPF = {
 };
 export const ARTILLERIE = {
   weit: 22, nah: 5, pause: 5, granaten: 3, flug: 1.5, bereit: 6, /** Streuung in Feldern, mit und ohne Beobachter */ streu: 1.6, blind: 3,
-  wirkung: 0.6, gebaeude: 22, /** Senkt den Wert der Stellung, solange der Beschuss dauert */ druck: 0.2, druckDauer: 7, moral: 0.4,
+  wirkung: 0.75, gebaeude: 22, /** Senkt den Wert der Stellung, solange der Beschuss dauert */ druck: 0.2, druckDauer: 7, moral: 0.4,
   /** Näher als so viele Felder an eigene Leute wird nicht geschossen */ schutz: 3.5,
 };
 export const MORAL = {
@@ -130,18 +130,18 @@ export const VIERTELKAMPF = { tempo: 1.6, hoechstens: 3, wechsel: 60, /** Unter 
 export const BARRIKADE = { kosten: 5, raeumen: 10, treffer: 50 };
 export const WENDE = {
   /** Anteile der Gesamtdauer, in denen ein Wendepunkt entstehen kann */
-  frueh: 0.3, ab: 0.4, halb: 0.5, bis: 0.7,
-  /** Unter dieser mittleren Moral der Verteidiger kommt der freie Abzug ins Gespräch */
-  moral: 40, staerke: 80, keinZug: 5,
+  frueh: 0.3, ab: 0.6, halb: 0.6, bis: 0.75,
+  /** Unter dieser mittleren Moral der Verteidiger kommt der freie Abzug ins Gespräch, wenn das Gleis oder so viel Prozent der Altstadt verloren sind */
+  moral: 48, fuss: 10, staerke: 80, keinZug: 5,
   /** Sekunden, nach denen ein General antwortet, und Vorwarnung vor der Sprengung */
-  bedenkzeit: 3, vorlauf: 9, sprengverlust: 25, nachkommen: 2,
+  bedenkzeit: 3, vorlauf: 9, sprengverlust: 25, nachkommen: 1,
 };
 /** Schwellen des Generals. Er stürmt, wenn seine Kraft vor Ort die des Gegners mal `mut` übersteigt. */
 export const GENERAL = {
-  pause: 2, mut: 2, /** So viel wagt der Angreifer am Ende mehr */ eile: 0.35, mutAbwehr: 1.1, umkreis: 9, druck: 1.7, matt: 42, mattWehr: 36, erholt: 48, letzte: 70, stoss: 2.2, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
+  pause: 2, mut: 1.8, /** So viel wagt der Angreifer am Ende mehr */ eile: 0.35, mutAbwehr: 1.1, umkreis: 9, druck: 1.7, matt: 42, mattWehr: 36, erholt: 48, letzte: 70, stoss: 2.2, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
   /** Ab so viel Prozent der Altstadt beim Gegner kommen alle zurück */ rettung: 25,
   /** So lange wartet ein Trupp höchstens auf den anderen, als Anteil der Gesamtdauer */ wartet: 0.35, /** So viele Sekunden bleibt er mindestens bei einer Entscheidung */ treue: 45, /** So weit vom Posten wird im Sturm noch verfolgt, in Feldern */ verfolgt: 6, /** Sekunden, die er mindestens bei einem Sturm und die Geschütze bei einem Ziel bleiben */ beharrt: 12, /** Sekunden, in denen er einen laufenden Marsch nicht umlenkt */ bleibt: 6,
-  geduld: 75, vorbereitung: 22, abbruch: 0.6, stau: 110,
+  geduld: 75, vorbereitung: 22, /** Nach langem Warten genügt dieser Anteil von `mut`, und unter `abbruch` bricht er ab */ ungeduld: 0.75, abbruch: 0.6, stau: 110,
 };
 export type Posten = 'stellung' | 'barrikade' | 'artillerie' | 'ueberzahl' | 'bruecke' | 'entsatz' | 'moral' | 'gefangene';
 /**

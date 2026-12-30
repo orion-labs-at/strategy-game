@@ -27,7 +27,7 @@ function suche(k: Schlacht): void {
   if (t < W.frueh || t > W.bis) return;
   const wehr = k.verbaende.filter(v => v.seite === 1 && steht(v)), mut = wehr.reduce((n, v) => n + v.moral, 0) / (wehr.length || 1);
   const beginne = (art: Wendeart, an: Seite, stand: 'frage' | 'fertig'): void => { k.wende = { art, takt: k.takt, stand, an, seit: k.takt }; };
-  if (t >= W.ab && mut < W.moral && k.besitzer[gleis] === 0) beginne('abzug', 0, 'frage');
+  if (t >= W.ab && mut < W.moral && (k.besitzer[gleis] === 0 || k.anteil[viertelNr(k, m.plan.ziel)] >= W.fuss)) beginne('abzug', 0, 'frage');
   /* Gefragt wird nur, wenn es etwas bringt: Einige sind herüben, andere kommen nach. */
   else if (k.bruecke && m.plan.bruecke && nachkommende(k) > 0 && (!k.generaele[1].an || willSprengen(k))) beginne('sprengung', 1, 'frage');
   else if (t >= W.halb && k.besitzer[gleis] === 1) {

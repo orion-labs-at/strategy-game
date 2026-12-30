@@ -2,7 +2,7 @@
 import { ARTILLERIE as A, GENERAL as G, TRUPPEN, WENDE, type Seite } from '../../werte/schlacht';
 import { schweigt } from './artillerie';
 import { befiehl } from './befehle';
-import { deckt, feldVon, karteVon, ort, punkt, viertelNr, viertelVon, weit, weitZu } from './feld';
+import { aufBruecke, deckt, feldVon, karteVon, ort, punkt, viertelNr, viertelVon, weit, weitZu } from './feld';
 import { andere, kaempft, kraft, moralfaktor, ortswert, steht, takte, uhr } from './lage';
 import { planVon, uebernimm } from './plan';
 import type { Schlacht, Sichtung, Trupp, Verband } from './typen';
@@ -36,6 +36,13 @@ export function denke(k: Schlacht, s: Seite): void {
     if (v.moral < (s ? G.mattWehr : G.matt) && k.takt - v.getroffen < takte(3) && v.befehl !== 'zurueck' && !(s === 1 && k.anteil[kern] > G.letzte)) befiehl(k, s, { art: 'zurueck', verbaende: [v.nr] }, true);
     if (v.befehl === 'zurueck' && v.moral < G.erholt || !v.weg.length && v.moral < G.erholt && !v.kessel && k.takt - v.getroffen > takte(3)) ruht.add(v.nr);
   }
+  /* Liegen Kabel an der Brücke, geht niemand mehr hinauf, und wer darauf steht, läuft zum näheren Ufer. */
+  if (k.bruecke && k.wende?.bis !== undefined) for (const v of meine(k, s)) if (frei(v)) {
+    const { ufer, kopf: drueben } = stadt.bruecke!, [a, b] = [ort(k, ufer), ort(k, drueben)], darauf = aufBruecke(k, feldVon(k, v));
+    if (!darauf && !v.weg.some(f => aufBruecke(k, f)) && weitZu(k, v, a) > G.umkreis) continue;
+    ruht.add(v.nr);
+    if (darauf) schicke(k, s, v, 'vorruecken', weitZu(k, v, a) < weitZu(k, v, b) ? a : b); else if (v.weg.some(f => aufBruecke(k, f))) befiehl(k, s, { art: 'halten', verbaende: [v.nr] }, true);
+  }
   const truppen = kopf.trupps.map(tr => tr.verbaende.map(nr => k.verbaende[nr]).filter(v => frei(v) && !ruht.has(v.nr)));
   const not = kopf.trupps.map((_, i) => plan.trupps[i].reserve ? 0 : druck(posten(i)) - truppen[i].reduce((n, v) => n + hier(k, v), 0) * 0.5);
   const inNot = not.reduce((b, n, i) => n > 0 && n > (b < 0 ? 0 : not[b]) ? i : b, -1), imKern = feinde.filter(e => viertelVon(k, feldVon(k, e)) === kern).length;
@@ -47,8 +54,8 @@ export function denke(k: Schlacht, s: Seite): void {
     let o = posten(i);
     /* Wer einmal losgeschickt ist, geht auch hin. Zurück kommt er erst, wenn dort Ruhe ist. */
     const treu = k.takt - tr.seit < takte(G.treue), hilf = (n: number): void => { tr.hilft = n; tr.seit = k.takt; };
-    if (tr.hilft !== undefined && !treu && !druck(posten(tr.hilft))) delete tr.hilft;
-    if (p.reserve) { if (inNot >= 0 && tr.hilft === undefined) hilf(inNot); if (tr.hilft !== undefined) o = posten(tr.hilft); }
+    if (tr.hilft !== undefined && !treu && !feinde.some(e => weitZu(k, e, posten(tr.hilft!)) <= 2 * G.umkreis)) delete tr.hilft;
+    if (p.reserve) { if (inNot >= 0 && inNot !== tr.hilft && (tr.hilft === undefined || !treu && !druck(posten(tr.hilft)))) hilf(inNot); if (tr.hilft !== undefined) o = posten(tr.hilft); }
     /* Wer im Sturm schon weit genug zurückgeworfen ist, wird nicht verfolgt. */
     const da = feinde.filter(e => weitZu(k, e, o) <= (tr.sturm && !p.halten ? G.verfolgt : G.umkreis) + (e.nr === tr.gegen ? 3 : 0)), naechster = (v: Verband): Sichtung => [...da].sort((a, b) => weit(v, a) - weit(v, b) || a.nr - b.nr)[0];
     const feind = druck(o), beide = meine(k, s).filter(v => kaempft(v) && !ruht.has(v.nr) && v.art !== 'artillerie' && weitZu(k, v, o) <= 13), unsere = beide.reduce((n, v) => n + imSturm(v), 0);
@@ -66,7 +73,7 @@ export function denke(k: Schlacht, s: Seite): void {
         const n = kopf.trupps.findIndex((_, n) => n !== i && !plan.trupps[n].reserve && feinde.filter(e => weitZu(k, e, posten(n)) <= G.umkreis).length >= G.ballung);
         if (n >= 0) hilf(n);
       }
-      const heim = tr.sturm ? ort(k, stadt.kern) : tr.hilft !== undefined ? posten(tr.hilft) : o, stoss = da.some(e => viertelVon(k, feldVon(k, e)) >= 0) && unsere > feind * (k.besitzer[viertelVon(k, o)] === s ? G.stoss : mut);
+      const heim = tr.sturm ? ort(k, stadt.kern) : tr.hilft !== undefined ? posten(tr.hilft) : o, stoss = beide.length > 1 && da.some(e => viertelVon(k, feldVon(k, e)) >= 0) && unsere > feind * (k.besitzer[viertelVon(k, o)] === s ? G.stoss : mut);
       for (const v of leute) if (stoss && !(tr.sturm && viertelVon(k, feldVon(k, v)) !== kern)) schicke(k, s, v, 'vorruecken', feldVon(k, naechster(v))); else if (v.feuert < 0 && weitZu(k, v, heim) > 4) schicke(k, s, v, 'umgehen', heim);
       return;
     }
@@ -81,10 +88,10 @@ export function denke(k: Schlacht, s: Seite): void {
     if (!da.length && nah >= leute.length * 0.6 && tr.etappe < letzte && !wartet) { wechsle(tr.etappe + 1); o = posten(i); }
     if (!da.length || wartet) { tr.sturm = false; delete tr.gegen; for (const v of leute) if (weitZu(k, v, o) > 4) schicke(k, s, v, 'vorruecken', o); return; }
     /* Sammeln, die Artillerie wirken lassen, dann alle zugleich auf den nächsten Gegner. */
-    const opfer = da.find(e => e.nr === tr.gegen) ?? naechster(leute[0]), stark = meine(k, s).filter(v => kaempft(v) && !ruht.has(v.nr) && v.art !== 'artillerie' && weit(v, opfer) <= 14).reduce((n, v) => n + imSturm(v), 0), vorn = leute.filter(v => weit(v, opfer) <= 13).length >= leute.length * 0.7, gewartet = k.takt - tr.seit, geschuetz = meine(k, s).find(v => v.befehl === 'unterstuetzen' && weitZu(k, opfer, v.ziel) <= 3);
+    const opfer = da.find(e => e.nr === tr.gegen) ?? naechster(leute[0]), mit = meine(k, s).filter(v => kaempft(v) && !ruht.has(v.nr) && v.art !== 'artillerie' && weit(v, opfer) <= 14), stark = mit.reduce((n, v) => n + imSturm(v), 0), vorn = leute.filter(v => weit(v, opfer) <= 13).length >= leute.length * 0.7, gewartet = k.takt - tr.seit, geschuetz = meine(k, s).find(v => v.befehl === 'unterstuetzen' && weitZu(k, opfer, v.ziel) <= 3);
     tr.gegen = opfer.nr;
     const reif = geschuetz ? k.takt - geschuetz.seit > takte(G.vorbereitung) : !meine(k, s).some(v => v.art === 'artillerie');
-    if (!tr.sturm && vorn && (reif && stark > feind * mut || gewartet > takte(G.geduld))) { tr.sturm = true; tr.seit = k.takt; }
+    if (!tr.sturm && vorn && mit.length >= da.length && (reif && stark > feind * mut || gewartet > takte(G.geduld) && stark > feind * mut * G.ungeduld)) { tr.sturm = true; tr.seit = k.takt; }
     if (tr.sturm && stark < feind * mut * G.abbruch && k.takt - tr.seit > takte(G.beharrt)) { tr.sturm = false; tr.seit = k.takt; }
     for (const v of leute) {
       const d = weit(v, opfer);
