@@ -81,6 +81,11 @@ export const WIEN: Stadtplan = {
     { zone: ['altstadt', 'industrie', 'bahnhof'], haelt: ['altstadt', 'industrie', 'bahnhof'], rand: 'sued', nachschub: 'bahnhof', barrikaden: 3, truppen: [
       { art: 'infanterie', name: 'Birke', x: 19, y: 20 }, { art: 'infanterie', name: 'Eiche', x: 45, y: 22 }, { art: 'infanterie', name: 'Tanne', x: 19, y: 27 }, { art: 'infanterie', name: 'Linde', x: 21, y: 35 }] },
   ],
+  /** {eigene}, {gegner}, {barrikaden} und {minuten} kommen als Zahlwort. */
+  besprechung: [
+    { titel: 'Nimm die Altstadt', text: 'Du hast {eigene} Verbände und {minuten} Minuten. Der Gegner hält das andere Ufer mit {gegner} Verbänden und {barrikaden} Barrikaden.', merke: 'Wer allein über die Brücke stürmt, kommt selten an.', kurz: 'Ein Fluss, eine Brücke, {eigene} Verbände. Nimm die Altstadt.' },
+    { titel: 'Halte die Altstadt', text: 'Du hast {eigene} Verbände, {barrikaden} Barrikaden und {minuten} Minuten. Der Gegner kommt mit {gegner} Verbänden, Panzern und Artillerie.', merke: 'Im Haus trifft es deine Leute seltener als auf der Straße.', kurz: '{eigene} Verbände, {barrikaden} Barrikaden. Halte die Altstadt {minuten} Minuten.' },
+  ],
   plaene: {
     bruecke: { seite: 0, name: 'Über die Brücke', schritte: [
       ['Uhu nimmt den Brückenkopf unter Feuer.', 'So lange, bis drüben keiner mehr den Kopf hebt.'],

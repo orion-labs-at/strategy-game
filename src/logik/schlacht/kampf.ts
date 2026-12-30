@@ -6,11 +6,16 @@ import { andere, imGefecht, istSichtbar, kaempft, kraft, moralfaktor } from './l
 import type { Ausgang, Meldungsart, Schlacht, Verband } from './typen';
 
 export const buche = (k: Schlacht, s: Seite, p: Posten, wert: number): void => { k.buch[s][p] = (k.buch[s][p] ?? 0) + wert; };
-export const melde = (k: Schlacht, an: Seite | 2, was: Meldungsart, v?: Verband, viertel?: number): void => { k.meldungen.push({ takt: k.takt, an, was, ...v && { verband: v.nr }, ...viertel !== undefined && { viertel } }); };
+export const melde = (k: Schlacht, an: Seite | 2, was: Meldungsart, v?: Verband, viertel?: number, wer?: Seite): void => { k.meldungen.push({ takt: k.takt, an, was, ...v && { verband: v.nr }, ...viertel !== undefined && { viertel }, ...wer !== undefined && { wer } }); };
 /** Die eigene Seite erfährt es immer, die andere nur, wenn sie es sieht. */
 export const meldeVon = (k: Schlacht, was: Meldungsart, v: Verband): void => melde(k, istSichtbar(k, andere(v.seite), v.nr) ? 2 : v.seite, was, v);
-/** Ein Verband verlässt das Gefecht. */
-export function nimmHeraus(v: Verband, zustand: Verband['zustand']): void { v.zustand = zustand; v.weg = []; v.feuert = -1; }
+/** Ein Verband verlässt das Gefecht. Wer es sieht, vergisst seine alte Stellung. */
+export function nimmHeraus(k: Schlacht, v: Verband, zustand: Verband['zustand'], was?: Meldungsart): void {
+  if (was) meldeVon(k, was, v);
+  const s = andere(v.seite);
+  if (istSichtbar(k, s, v.nr)) k.gesehen[s] = k.gesehen[s].filter(e => e.nr !== v.nr);
+  v.zustand = zustand; v.weg = []; v.feuert = -1;
+}
 export function beende(k: Schlacht, sieger: Seite, durch: Ausgang['durch']): void {
   if (k.phase === 'ende') return;
   k.phase = 'ende'; k.ausgang = { sieger, durch };
@@ -46,7 +51,7 @@ export function treffe(k: Schlacht, v: Verband, wieviel: number): void {
   const w = Math.min(wieviel, v.staerke);
   v.staerke -= w; v.getroffen = k.takt;
   verliereMut(v, w * MORAL.jePunkt);
-  if (v.staerke <= KAMPF.aufgerieben) { nimmHeraus(v, 'aufgerieben'); meldeVon(k, 'aufgerieben', v); erschuettere(k, v); }
+  if (v.staerke <= KAMPF.aufgerieben) { nimmHeraus(k, v, 'aufgerieben', 'aufgerieben'); erschuettere(k, v); }
 }
 /** Wer sieht, wie der Nachbar zerbricht, verliert selbst Mut. */
 export function erschuettere(k: Schlacht, v: Verband): void { for (const x of k.verbaende) if (x !== v && x.seite === v.seite && imGefecht(x) && weit(x, v) <= 10) verliereMut(x, MORAL.nachbar); }

@@ -3,7 +3,7 @@ import { KAMPF, SCHLACHT, TRUPPEN } from '../../werte/schlacht';
 import { lade } from './artillerie';
 import { rueckweg, wegNach } from './befehle';
 import { aufBruecke, feldVon, freieSicht, istRad, karteVon, punkt, weit, weitZu } from './feld';
-import { melde, meldeVon } from './kampf';
+import { melde, nimmHeraus } from './kampf';
 import { imGefecht, kaempft, sieht, takte } from './lage';
 import type { Schlacht, Sichtung, Verband } from './typen';
 import { feldpreis, kostenfeld, suche } from './wege';
@@ -63,6 +63,6 @@ export function bewege(k: Schlacht, v: Verband): void {
   if (aufBruecke(k, feldVon(k, v)) && k.takt - v.getroffen < takte(1) && !k.meldungen.some(e => e.was === 'aufBruecke' && e.an === v.seite)) melde(k, v.seite, 'aufBruecke', v);
   if (v.weg.length) return;
   v.steht = k.takt;
-  if (v.zustand === 'flieht') { v.zustand = 'geflohen'; v.feuert = -1; meldeVon(k, 'geflohen', v); }
+  if (v.zustand === 'flieht') nimmHeraus(k, v, 'geflohen', 'geflohen');
   else if (v.befehl !== 'unterstuetzen') v.befehl = 'halten';
 }

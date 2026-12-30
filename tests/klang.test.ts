@@ -200,7 +200,7 @@ describe('Einstellungen zum Ton', () => {
 
 it('Der Klang liest das Spiel nur über die Schnittstelle, und die Logik kennt ihn nicht', () => {
   for (const d of readdirSync('src/klang')) expect(readFileSync(`src/klang/${d}`, 'utf8'), d).not.toMatch(/from '\.\.\/(logik|werte|ansicht|oberflaeche)/);
-  for (const ordner of ['src/logik', 'src/werte']) for (const d of readdirSync(ordner)) expect(readFileSync(`${ordner}/${d}`, 'utf8'), d).not.toMatch(/from '\.\.\/klang/);
+  for (const ordner of ['src/logik', 'src/werte']) for (const d of readdirSync(ordner, { recursive: true }).filter(n => n.endsWith('.ts'))) expect(readFileSync(`${ordner}/${d}`, 'utf8'), d).not.toMatch(/from '(\.\.\/)+klang/);
 });
 
 it('Jeder Befehl des Spielers kommt beim Ton an, auch aus Büro, Akte, Handel und Welt', () => {

@@ -32,10 +32,10 @@ export function fuehle(k: Schlacht): void {
 /** Unter 20 Moral: Flucht zum Kartenrand, abgeschnitten die weiße Fahne. Schweres Gerät bleibt liegen. */
 function laufeWeg(k: Schlacht, v: Verband): void {
   const weg = v.kessel ? null : fluchtweg(k, v);
-  if (!weg) { nimmHeraus(v, 'ergeben'); buche(k, andere(v.seite), 'gefangene', v.staerke); meldeVon(k, 'ergeben', v); erschuettere(k, v); return; }
+  if (!weg) { nimmHeraus(k, v, 'ergeben', 'ergeben'); buche(k, andere(v.seite), 'gefangene', v.staerke); erschuettere(k, v); return; }
   meldeVon(k, 'flieht', v); erschuettere(k, v);
   v.staerke *= 1 - MORAL.fluchtverlust;
-  if (istRad(v)) { nimmHeraus(v, 'aufgerieben'); return; }
+  if (istRad(v)) { nimmHeraus(k, v, 'aufgerieben'); return; }
   v.zustand = 'flieht'; v.weg = weg; v.ziel = weg.at(-1) ?? feldVon(k, v); v.steht = -1; v.feuert = -1;
 }
 
@@ -50,7 +50,7 @@ export function viertel(k: Schlacht): void {
     const neu: Seite = k.besitzer[nr] ? k.anteil[nr] >= V.wechsel ? 0 : 1 : k.anteil[nr] <= 100 - V.wechsel ? 1 : 0;
     if (neu === k.besitzer[nr]) return;
     const wieder = k.meldungen.some(e => (e.was === 'genommen' || e.was === 'zurueckerobert') && e.viertel === nr);
-    k.besitzer[nr] = neu; melde(k, 2, wieder ? 'zurueckerobert' : 'genommen', undefined, nr);
+    k.besitzer[nr] = neu; melde(k, 2, wieder ? 'zurueckerobert' : 'genommen', undefined, nr, neu);
     const mut = MORAL.viertel + (plan.viertel[nr].id === plan.funkturm ? MORAL.funkturm : 0);
     for (const v of k.verbaende) if (imGefecht(v)) v.moral = Math.max(0, Math.min(100, v.moral + (v.seite === neu ? mut : -mut)));
   });

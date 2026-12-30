@@ -61,6 +61,8 @@ export interface Schlachtplan {
   /** Nummern der Stellen, an denen Barrikaden stehen */
   barrikaden?: readonly number[];
 }
+/** Lagebesprechung für eine Seite. `kurz` steht auf dem Knopf, mit dem man die Seite wählt. */
+export interface Besprechung { titel: string; text: string; merke: string; kurz: string }
 export interface Stadtplan {
   name: string; zeilen: readonly string[]; viertel: readonly Viertel[]; orte: Readonly<Record<string, Punkt>>; stellen: readonly Stelle[];
   /** Viertel, das der Angreifer nehmen muss, und der Ort in seiner Mitte */
@@ -68,7 +70,7 @@ export interface Stadtplan {
   funkturm: string; bruecke?: { ufer: string; kopf: string };
   /** Wo der Zug mit Verstärkung hält und wer damit kommt */
   gleis: { viertel: string; ort: string; truppe: string };
-  seiten: readonly [Seitenplan, Seitenplan]; plaene: Readonly<Record<string, Schlachtplan>>;
+  seiten: readonly [Seitenplan, Seitenplan]; besprechung: readonly [Besprechung, Besprechung]; plaene: Readonly<Record<string, Schlachtplan>>;
 }
 
 /* ---------- Zahlen ---------- */
@@ -84,6 +86,8 @@ export const SCHLACHT = {
   erinnerung: 60,
   /** So viele Sekunden bleiben Einschläge und Einstürze für das Bild in der Liste */
   spuren: 4,
+  /** Sekunden zwischen zwei Salven eines Verbands, nur für Bild und Ton. Gerechnet wird in jedem Schritt. */
+  salve: { infanterie: 1.5, panzer: 4, artillerie: 5 },
 };
 /** Angriff und Abwehr aus REGELN.md 4. Tempo in Feldern je Sekunde, Reichweite in Feldern, Leute je Punkt Stärke. */
 export const TRUPPEN: Readonly<Record<Truppenart, { angriff: number; abwehr: number; tempo: number; weit: number; leute: number }>> = {
