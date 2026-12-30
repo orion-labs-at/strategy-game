@@ -297,7 +297,7 @@ describe('Zugeben und Flunkern', () => {
     expect(q.staaten[0].gegner!.vorwuerfe[0].zu).toBeUndefined();
   });
 
-  it('Flunkern ist am Wahltag bei der betroffenen Gruppe immer schlechter als Zugeben und als Belegen, mit und ohne Presseaufsicht', () => {
+  it('wer immer flunkert, steht am Wahltag bei der betroffenen Gruppe schlechter da als mit Zugeben oder Belegen, mit und ohne Presseaufsicht', () => {
     for (const partei of PARTEIEN) for (const presse of [0, 1]) for (const vorwurf of [WORT, WEG, KURIOS]) for (const runden of [1, 2, 3]) {
       const { gruppe } = gegnerfigur(partei);
       const uebrig = (antwort: number): number => {
@@ -316,6 +316,15 @@ describe('Zugeben und Flunkern', () => {
     }
     expect(amWahltag(1, 3)).toBeCloseTo(3 * STIMMUNG.nachhallGut - 4);
     expect(amWahltag(0, 1, -2), 'Ärger verklingt langsamer').toBeCloseTo(STIMMUNG.nachhallGut - 2 * STIMMUNG.nachhallSchlecht);
+  });
+
+  it('eine geflunkerte zweite Runde lohnt sich fürs Land, bei ihren Leuten bleibt auch dann ein Minus. Ohne sie lohnt es sich nirgends', () => {
+    const rest = (gruppe: 'arbeiter' | 'bauern', ...antworten: number[]): number => { const p = sendung([HALB], 'arbeiterpartei', g => { g.reise.forEach(r => { r.leer = true; }); }), [s] = p.staaten; studio(p, ...antworten); zumMonat(p, SENDUNG + 1); politikMonat(p, s, 1); return [GEGNERRAHMEN.duell, GEGNERRAHMEN.zugehoert, GEGNERRAHMEN.geprueft].reduce((n, x) => n + nachhall(s, x, gruppe), 0); };
+    expect(rest('bauern', 0, 2, 1)).toBeCloseTo(amWahltag(0, GEGNER.studio.land));
+    expect(rest('bauern', 0, 1, 1)).toBe(0);
+    expect(rest('arbeiter', 0, 2, 1)).toBeLessThan(rest('arbeiter', 0, 1, 1));
+    expect(amWahltag(1, GEGNER.studio.dick, GEGNER.studio.land)).toBeLessThan(0);
+    expect([rest('bauern', 1, 2, 1), rest('arbeiter', 1, 2, 1) < rest('arbeiter', 1, 1, 1)]).toEqual([0, true]);
   });
 
   it('geprüft wird einmal, einen Monat später, im ganzen Land und mit Ansage', () => {
@@ -353,7 +362,7 @@ describe('Am Wahlabend', () => {
   const punkte = (n: number): number => Math.round(n * 10), summe = (liste: readonly { zahl: number }[]): number => liste.reduce((n, x) => n + punkte(x.zahl), 0);
 
   it('steht immer eine Zeile da, wie das Duell ausging und was davon übrig war, und sie geht auf', () => {
-    for (const [stand, posten, ...antworten] of [['2 zu 0', ['Das Land hat zugehört', 'Radioduell'], 1, 0, 1, 0], ['3 zu 0', ['Radioduell', 'Die Presse rechnet nach', 'Das Land hat zugehört'], 1, 2, 2, 2], ['0 zu 0', [], 1], ['1 zu 0', [], 1, 0], ['1 zu 0', ['Radioduell', 'Die Presse rechnet nach'], 1, 2]] as [string, string[], ...number[]][]) for (const nuechtern of [true, false]) {
+    for (const [stand, posten, ...antworten] of [['2 zu 0', ['Das Land hat zugehört', 'Deine Antworten'], 1, 0, 1, 0], ['3 zu 0', ['Deine Antworten', 'Die Presse rechnet nach', 'Das Land hat zugehört'], 1, 2, 2, 2], ['0 zu 0', [], 1], ['1 zu 0', [], 1, 0], ['1 zu 0', ['Deine Antworten', 'Die Presse rechnet nach'], 1, 2]] as [string, string[], ...number[]][]) for (const nuechtern of [true, false]) {
       const { zeilen, anteil, gegner: g } = abend(nuechtern, [HALB, WORT], ...antworten), [zeile, ...mehr] = zeilen.filter(z => /Radioduell|zugehört|rechnet nach/.test(z.text));
       expect([zeile.text, mehr]).toEqual([`Radioduell: ${stand}`, []]);
       expect(zeile.posten!.map(x => x.text).sort()).toEqual([...posten].sort());

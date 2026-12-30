@@ -371,7 +371,7 @@ export function fasseGegenseite(p: Partie, wahl: number, gruende: readonly Grund
   if (d && !zeilen.some(x => x.text === T.duell)) zeilen.push({ text: T.duell, zahl: 0, ihre: [] });
   return zeilen.map(({ text, zahl, ihre }) => {
     if (!ihre) return { text, zahl };
-    const vz = zahl < 0 ? -1 : 1, teile = aufgeteilt(ihre.map(x => vz * x.zahl)), funk = text === T.duell, posten = ihre.map((x, i) => ({ text: funk ? x.text : x.text.slice(text.length + 2), zahl: vz * teile[i] })).filter(x => x.zahl);
+    const vz = zahl < 0 ? -1 : 1, teile = aufgeteilt(ihre.map(x => vz * x.zahl)), funk = text === T.duell, posten = ihre.map((x, i) => ({ text: !funk ? x.text.slice(text.length + 2) : x.text === text ? ABENDTEXTE.duellAntworten : x.text, zahl: vz * teile[i] })).filter(x => x.zahl);
     // Ein einziger Posten aus dem Radio wäre dieselbe Zeile noch einmal.
     return funk ? { text: d ? fuelle(ABENDTEXTE.duellZeile, { stand: fuelle(D.stand, duellstand(d)) }) : text, zahl, immer: !!d, posten: posten.length > 1 ? posten : [] } : { text, zahl, posten };
   });

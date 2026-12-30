@@ -337,7 +337,7 @@ export const ABENDTEXTE = {
   groll: 'Weil du im Radio geflunkert hast, grollt dir {wer} sechs Monate im Parlament.',
   /** Wie das Radioduell ausging. Was am Wahltag davon übrig war, steht daneben in der Rechnung. */
   duell: { gut: 'Das Radioduell hast du {stand} gewonnen, {seine} letzte Rede fiel aus.', offen: 'Das Radioduell endete {stand}, ohne Sieger.', schlecht: 'Das Radioduell ging {stand} verloren.' },
-  duellVertreten: 'Beim Radioduell warst du nicht im Studio. Es hat nichts verschoben.', duellZeile: 'Radioduell: {stand}',
+  duellVertreten: 'Beim Radioduell warst du nicht im Studio. Es hat nichts verschoben.', duellZeile: 'Radioduell: {stand}', duellAntworten: 'Deine Antworten',
 } as const;
 
 /** In der Zeitung nach deinem Sieg. Den Satz druckt das Blatt ihrer Leute. */
