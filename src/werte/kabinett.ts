@@ -143,9 +143,9 @@ export const VORSCHLAG = { wirtschaft: 'brosig', finanzen: 'klinkhammer', innere
 export const MINISTERBEFEHLE = ['bauen', 'abreissen', 'raeumeStadt', 'handelsregel', 'steuer', 'antrag', 'besuch', 'innenstadt'] as const;
 export const KRAFT = {
   /** Jede Woche kommt so viel dazu, wie jemand kann. Ein Vorhaben kostet `vorhaben`, eine abgelehnte oder vergessene Frage `frage`. */
-  vorhaben: 24, frage: 8, speicher: 36,
+  vorhaben: 26, frage: 8, speicher: 36,
   /** Wer am ersten Tag der Partie da ist, kann gleich loslegen. */
-  ersterTag: 24,
+  ersterTag: 26,
 };
 /** So viel Geld bleibt in der Kasse, außer es drängt. Wer Geld über alles stellt, spart mehr. Beim Aufbau einer Innenstadt bleiben `stadt` Geld und `stein` Stein mehr liegen. */
 export const RUECKLAGE = { sonst: 25, sparsamkeit: 50, gleichheit: 15, richtlinie: 100, aufgabe: 150, stadt: 40, stein: 20 };
@@ -169,19 +169,19 @@ export interface Aufgabenwerte {
   menge: number; monate: number;
   /** Abgerechnet wird erst am letzten Tag */
   stichtag?: true;
-  /** So viel bringt ein Vorhaben im Schnitt. Nur für die Schätzung */
+  /** So viel bringt ein Vorhaben im Schnitt. Nur für die Schätzung, bei `guteHaeuser` der Anteil voller Läden */
   jeVorhaben: number;
   /** Nur in diesen Monaten im Angebot, 0 = Januar */
   nur?: readonly number[];
 }
 export const AUFGABEN = {
-  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 12, monate: 12, jeVorhaben: 3.5 },
+  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 12, monate: 12, jeVorhaben: 4 },
   wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 60, monate: 14, jeVorhaben: 14 },
-  guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 1.5 },
-  gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 12, jeVorhaben: 30 },
+  guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03 },
+  gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 12, jeVorhaben: 90 },
   strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10 },
-  brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 12, jeVorhaben: 15 },
-  kohle: { amt: 'wirtschaft', titel: 'Warme Stuben', text: '{n} Kohle mehr im Lager als heute', einheit: 'Kohle', menge: 40, monate: 9, jeVorhaben: 15, nur: [3, 4, 5, 6, 7, 8, 9] },
+  brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 12, jeVorhaben: 28 },
+  kohle: { amt: 'wirtschaft', titel: 'Warme Stuben', text: '{n} Kohle mehr im Lager als heute', einheit: 'Kohle', menge: 40, monate: 9, jeVorhaben: 40, nur: [3, 4, 5, 6] },
   steuernRunter: { amt: 'finanzen', titel: 'Runter mit den Steuern', text: 'Alle Steuersätze zusammen um {n} Punkte senken', einheit: 'Punkte', menge: 10, monate: 12, jeVorhaben: 5 },
   kasse: { amt: 'finanzen', titel: 'Leg etwas zurück', text: '{n} Geld in der Kasse', einheit: 'Geld', menge: 150, monate: 9, stichtag: true, jeVorhaben: 30 },
   keinStreik: { amt: 'inneres', titel: 'Kein Streik {im}', text: 'Bis zum Stichtag wird {im} nicht gestreikt', einheit: 'Monate', menge: 1, monate: 12, stichtag: true, jeVorhaben: 1 },
@@ -202,6 +202,10 @@ export const AUFGABENREGEL = {
   kasseUnter: 130, aergerUnter: 38,
   /** Teil der Frist: Bis dahin reicht es, bis dahin wird es knapp. */
   reicht: 0.8, knapp: 1.1,
+  /** Auf mindestens so viele Monate wird die Kasse verteilt, wenn es um dauerhaft niedrigere Steuern geht. */
+  kassensturz: 6,
+  /** So voll sind die Läden im ersten halben Jahr mindestens gerechnet, denn die Werke laufen erst an. */
+  anlauf: { bis: 6, laden: 0.4 },
 };
 
 /* ---------- Richtlinien ---------- */
@@ -297,7 +301,7 @@ export const TREUEGRUENDE = {
   uebergangen: { wert: -4, text: 'Schon wieder umgeworfen, was entschieden war' },
   geldFehlt: { wert: -5, text: 'Drei Monate lang kein Geld für die Arbeit' },
   umfrage: { wert: -2, text: 'Deine Zustimmung liegt unter 35 %' },
-  stillstand: { wert: -4, text: 'Sechs Monate ohne geschaffte Aufgabe' },
+  stillstand: { wert: -4, text: '{n} Monate ohne Aufgabe' },
   niederlage: { wert: -4, text: 'Dreimal hintereinander in der Sitzung verloren' },
   bedingung: { wert: -15, text: 'Versprochen und gebrochen: {was}' },
   jagdfreund: { wert: -10, text: 'Der alte Jagdfreund tritt gegen dich an' },

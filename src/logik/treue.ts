@@ -167,7 +167,7 @@ export function treueMonat(p: Partie, s: Staat): void {
     if (s.politik.zustimmung < TREUE.umfrageUnter && !hat(x, 'standhaft')) aendereTreue(p, x, 'umfrage');
     // Wer eine Aufgabe hat, wartet nicht. Sonst wächst der Ärger mit jedem halben Jahr.
     if (x.aufgabe) x.erfolg = Math.min(m, x.erfolg + 1);
-    else if (ehrgeiz >= TREUE.ehrgeizAb && m > x.erfolg && !((m - x.erfolg) % TREUE.stillstand)) aendereTreue(p, x, 'stillstand', {}, (m - x.erfolg) / TREUE.stillstand);
+    else if (ehrgeiz >= TREUE.ehrgeizAb && m > x.erfolg && !((m - x.erfolg) % TREUE.stillstand)) aendereTreue(p, x, 'stillstand', { n: m - x.erfolg }, (m - x.erfolg) / TREUE.stillstand);
     if (x.klamm >= je) { x.klamm = -3 * je; aendereTreue(p, x, 'geldFehlt'); }
     if (hat(x, 'stammtisch') && s.gegner?.partei === 'hofbund' && s.gegner.seit === m) aendereTreue(p, x, 'jagdfreund');
     if (x.dose !== undefined) spare(s, x);
