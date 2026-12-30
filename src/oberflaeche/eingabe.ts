@@ -90,7 +90,8 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       if (ziel instanceof HTMLButtonElement) { if (ziel.matches(':focus-visible')) return; ziel.blur(); }
       e.preventDefault();
       leitstand.schaltePause();
-    } else if (['1', '2', '3'].includes(e.key)) leitstand.setzeTempo(Number(e.key) - 1);
+    } else if (['1', '2', '3'].includes(e.key) && leitstand.staat.tagt) leitstand.staat.folge(Number(e.key) - 1);
+    else if (['1', '2', '3'].includes(e.key)) leitstand.setzeTempo(Number(e.key) - 1);
     else if (e.key === 'Escape') {
       if (leitstand.bauTyp) leitstand.waehleBau(null);
       else if (leitstand.warum.wert) leitstand.warum.zeige(null);

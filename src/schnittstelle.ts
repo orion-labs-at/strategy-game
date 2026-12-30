@@ -76,7 +76,7 @@ export { ALTNEU, AUFGABE, BERICHT, BEWERBER, ENTLASSEN, LEISTE, ministerworte, R
 export type { Duellausgang } from './logik';
 export type { Angebot, Blase, Kabinettsansicht, Lagebericht, Laune, Sitzungsansicht, Stuhlansicht, Urteil } from './kabinettsicht';
 /** Personen, Ämter und Regler in Zahlen und Namen. Lebensläufe und Sprüche stehen in `werte/kabinetttexte.ts`. */
-export { AEMTER, AMTLISTE, MITREDENLISTE, MINISTER, MINISTERLISTE, ministerwerte, WERTNAMEN, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Ministerwerte, type Mitreden, type Richtlinie, type Wert as Ministerwert } from './werte/kabinett';
+export { AEMTER, AMTLISTE, MITREDENLISTE, MINISTER, MINISTERLISTE, ministerwerte, TREUEGRUENDE, WERTNAMEN, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Ministerwerte, type Mitreden, type Richtlinie, type Wert as Ministerwert } from './werte/kabinett';
 export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';

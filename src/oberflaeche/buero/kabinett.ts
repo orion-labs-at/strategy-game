@@ -1,9 +1,12 @@
-import { AEMTER, AMTLISTE, AUFGABE, BERATERIN, BEWERBER, datum, ENTLASSEN, fuelle, MINISTER, MINISTERLISTE, ministerworte, TISCH, treuewort, WERTNAMEN, ZUSTAENDIG, type Amt, type Befehl, type Bewerber, type Kabinettsansicht, type MinisterNr, type Stuhlansicht } from '../../schnittstelle';
+import { AEMTER, AMTLISTE, AUFGABE, BERATERIN, BEWERBER, datum, ENTLASSEN, fuelle, MINISTER, MINISTERLISTE, ministerworte, SITZUNG, TISCH, TREUEGRUENDE, treuewort, WERTNAMEN, ZUSTAENDIG, type Amt, type Befehl, type Bewerber, type Entscheidung, type Kabinettsansicht, type MinisterNr, type Stuhlansicht } from '../../schnittstelle';
 import { ministerbild } from '../minister';
 import { h, mitZeichen, nochMonate } from './baustein';
 import type { Buero, Seite } from './blatt';
+import { folgenblock } from './folgenblock';
 import { angebote, fortschritt, ministerfrage, stufen, treuezeile } from './ministerteile';
 import { BREITE, PLATZ, tischbild } from './tischbild';
+
+type Wahl = Entscheidung['wahlen'][number];
 
 /** Nach „Einstellen“ liegen an derselben Stelle neue Knöpfe. So lange zählt ein Klick nicht, sonst stellt ein Doppelklick gleich den Nächsten mit ein. */
 const SCHONFRIST_MS = 700;
@@ -31,9 +34,11 @@ export class Kabinett implements Seite {
   /** Unten spricht Elsbeth. Zeigt die Maus auf einen Bewerber, sagt sie etwas über ihn. */
   private ueber: MinisterNr | null = null;
   private satz = '';
+  /** Noch einmal darüber schlafen: Die Sitzung ist vertagt, der Tisch sieht aus wie immer. */
+  private vertagt = false;
 
   constructor(private readonly b: Buero) {}
-  vergiss(): void { this.stuhl = this.akte = this.aendert = this.entlaesst = this.antritt = this.ueber = null; this.neu.clear(); this.satz = ''; }
+  vergiss(): void { this.stuhl = this.akte = this.aendert = this.entlaesst = this.antritt = this.ueber = null; this.neu.clear(); this.satz = ''; this.vertagt = false; }
   /** Beim ersten Auftritt liegt das Licht auf dem ersten Stuhl. */
   tritt(): void { this.vergiss(); this.stuhl = AMTLISTE[0]; this.satz = TISCH.einladung; }
   private get k(): Kabinettsansicht { return this.b.leitstand.kabinett!; }
@@ -76,20 +81,40 @@ export class Kabinett implements Seite {
     this.entlaesst = null;
     this.b.neu();
   }
+  /** Solange beraten wird, steht die Uhr. */
+  get tagt(): boolean { return !!this.b.leitstand.kabinett?.sitzung && !this.vertagt && !this.b.leitstand.staat.auftritt; }
+  /** Die Antworten in der Reihenfolge der Stühle. Wofür niemand spricht, das liegt auf dem freien Platz. */
+  private antworten(): { amt: Amt; satz: string; auch: Amt[]; wahl: Wahl; dafuer: boolean }[] {
+    const { loesungen, offen } = this.k.sitzung!, frei = AMTLISTE.filter(a => !loesungen.some(l => l.amt === a));
+    return [...loesungen.map(l => ({ ...l, dafuer: true })), ...offen.map((wahl, i) => ({ amt: frei[i] ?? AMTLISTE[2], satz: '', auch: [], wahl, dafuer: false }))].sort((a, b) => nr(a.amt) - nr(b.amt));
+  }
+  /** Mit den Tasten 1 bis 3 oder einem Klick. Danach klappen alle die Mappen zu. */
+  folge(i: number): void {
+    const a = this.tagt ? this.antworten()[i] : undefined, wer = a?.dafuer ? this.k.stuehle[nr(a.amt)].person : null;
+    if (!a || a.wahl.grund || performance.now() < this.frischBis || !this.b.tue(a.wahl.aktion)) return;
+    this.satz = wer ? fuelle(SITZUNG.danach, { name: MINISTER[wer].kurz }) : '';
+    this.frischBis = performance.now() + SCHONFRIST_MS;
+    this.b.neu();
+  }
+
   /** Esc klappt zuerst zu, was offen ist. */
   zurueck(): boolean {
+    if (this.tagt) { this.vertagt = true; this.b.neu(); return true; }
     if (this.b.leitstand.staat.auftritt || !this.akte && !this.stuhl) return false;
     this.akte = this.stuhl = this.entlaesst = null;
     this.b.neu();
     return true;
   }
   /** Schlägt die Akte eines Amts auf oder zeigt, wer sich darum bewirbt */
+  /** Wer an den Tisch kommt, setzt sich dazu: Eine vertagte Sitzung geht weiter. */
+  betritt(): void { this.vergiss(); this.frischBis = performance.now() + SCHONFRIST_MS; }
   zeigeAmt(amt: Amt): void { const s = this.k.stuehle[nr(amt)]; this.vergiss(); if (s.person) this.akte = amt; else this.stuhl = amt; }
 
   /* ---------- Bild ---------- */
 
   zeige(): HTMLElement {
     const { k } = this, { lage, staat } = this.b.leitstand, wahl = this.stuhl && (staat.auftritt || !k.stuehle[nr(this.stuhl)].person) ? k.stuehle[nr(this.stuhl)] : null;
+    if (this.tagt) return this.sitzung();
     if (this.antritt && performance.now() > this.antritt.bis) this.antritt = null;
     const wort = (s: Stuhlansicht): string => s.person ? `${MINISTER[s.person].kurz} ${treuewort(s.treue)}` : `${s.name} ${TISCH.frei}`, licht = wahl ? nr(wahl.amt) : -1;
     const bild = tischbild(k.stuehle.map(s => ({ name: s.name, wer: s.person, laune: s.laune, setzt: this.neu.get(s.amt), brief: !s.person && ging(s, lage.zeit.monat) })), licht, false, `${TISCH.bild}: ${k.stuehle.map(wort).join(', ')}.`);
@@ -98,6 +123,23 @@ export class Kabinett implements Seite {
       ...wahl ? this.bewerbung(wahl) : [h('div', { class: 'kb-spalten', 'data-merk': 'betrieb' }, ...k.stuehle.map(s => s.person ? this.karte(s, s.person) : this.leer(s)))],
       wahl ? null : k.stuehle.map(s => this.akte === s.amt && s.person ? this.mappe(s, s.person) : null).find(x => x),
       this.fuss(wahl));
+  }
+
+  /** Die Lampe hängt tiefer, jeder vertritt eine Lösung. */
+  private sitzung(): HTMLElement {
+    const { k } = this, gruppen = this.b.politik.gruppen.map(g => g.name);
+    return h('div', { class: 'kb waehlt tagt' },
+      h('div', { class: 'kb-szene', 'data-merk': 'szene' }, tischbild(k.stuehle.map(s => ({ name: s.name, wer: s.person, laune: s.laune })), -1, true, `${SITZUNG.titel}.`)),
+      h('header', { class: 'kb-titel', 'data-merk': 'titel' }, h('h2', { tabindex: -1, 'data-kopf': true }, SITZUNG.titel), h('p', {}, k.sitzung!.text)),
+      h('div', { class: 'kb-spalten', 'data-merk': 'sitzung' }, ...this.antworten().map((a, i) => {
+        const wer = a.dafuer ? k.stuehle[nr(a.amt)].person : null, auch = a.auch.map(x => k.stuehle[nr(x)].person).filter(x => !!x);
+        return h('section', { class: 'kb-karte', 'data-merk': `antwort-${i}`, 'aria-label': a.wahl.name }, h('div', { class: 'kb-innen' },
+          h('small', { class: 'kb-still' }, wer ? fuelle(SITZUNG.rat, { name: MINISTER[wer].ganz }) : SITZUNG.keiner), h('h3', {}, a.wahl.name), a.satz ? h('p', { class: 'kb-spruch' }, `„${a.satz}“`) : h('p', {}, a.wahl.text), ...auch.map(x => h('p', { class: 'kb-still' }, fuelle(SITZUNG.auch, { name: MINISTER[x].kurz }))),
+          folgenblock(a.wahl.folgen, gruppen, 'Ohne Folgen.'), wer && h('p', { class: 'gut' }, [wer, ...auch].map(x => fuelle(SITZUNG.dank, { name: MINISTER[x].kurz, n: TREUEGRUENDE.gefolgt.wert })).join(', '))),
+        a.wahl.grund && h('p', { class: 'kb-achtung' }, a.wahl.grund),
+        h('div', { class: 'unten' }, h('button', { class: `kb-taste breit${wer ? ' haupt' : ''}`, 'data-merk': 'folge', disabled: !!a.wahl.grund, onclick: () => this.folge(i) }, h('kbd', {}, String(i + 1)), wer ? fuelle(SITZUNG.folge, { ihm: MINISTER[wer].frau ? 'ihr' : 'ihm' }) : SITZUNG.selbst)));
+      })),
+      h('footer', { class: 'kb-fuss', 'data-merk': 'fuss' }, h('p', {}, SITZUNG.uhr), h('button', { class: 'kb-verweis', 'data-merk': 'schlafen', onclick: () => this.zurueck() }, SITZUNG.verlassen)));
   }
 
   /** Höchstens eine Sprechblase im Raum: wer etwas zu melden hat, sonst wer sich gerade gesetzt hat. */
@@ -173,10 +215,11 @@ export class Kabinett implements Seite {
 
   private fuss(wahl: Stuhlansicht | null): HTMLElement {
     const { k } = this, { leitstand } = this.b, { auftritt } = leitstand.staat, da = k.stuehle.filter(s => s.person), leer = k.vorschlag.length, frei = da.filter(s => !s.aufgabe && s.angebote.length).length;
-    const lage = [leer && fuelle(TISCH.stuhlFrei, { n: leer }), frei && fuelle(TISCH.aufgabeFrei, { n: frei })].filter(x => !!x).join(' ') || TISCH.allesLaeuft, elsbeth = wahl && this.ueber ? BEWERBER[this.ueber].elsbeth : auftritt || wahl ? this.satz || TISCH.einladung : '';
+    const lage = [this.satz && !wahl && this.satz, leer && fuelle(TISCH.stuhlFrei, { n: leer }), frei && fuelle(TISCH.aufgabeFrei, { n: frei })].filter(x => !!x).join(' ') || TISCH.allesLaeuft, elsbeth = wahl && this.ueber ? BEWERBER[this.ueber].elsbeth : auftritt || wahl ? this.satz || TISCH.einladung : '';
     const geh = (haupt: boolean, text: string): HTMLElement => h('button', { class: haupt ? 'kb-taste gelb' : 'kb-verweis', 'data-merk': 'geh', onclick: this.bald(() => leitstand.schalteStaat(false)) }, text);
     return h('footer', { class: 'kb-fuss', 'data-merk': 'fuss' }, elsbeth ? h('p', { class: 'kb-elsbeth', role: 'status' }, `„${elsbeth}“ `, h('small', {}, BERATERIN.name)) : h('p', { 'data-kopf': true, tabindex: -1 }, lage),
       wahl ? auftritt ? geh(false, da.length ? TISCH.zurueck : TISCH.allein) : h('button', { class: 'kb-verweis', 'data-merk': 'zum-tisch', onclick: () => { this.stuhl = null; this.b.neu(); } }, TISCH.antisch) : geh(auftritt, TISCH.zurueck),
+      !wahl && !!k.sitzung && h('button', { class: 'kb-taste gelb', 'data-merk': 'sitzung', onclick: () => { this.vertagt = false; this.frischBis = performance.now() + SCHONFRIST_MS; this.b.neu(); } }, SITZUNG.titel),
       leer > 0 && (auftritt || wahl) && h('button', { class: 'kb-taste gelb', 'data-merk': 'alle', onclick: this.bald(() => this.alle()) }, da.length ? TISCH.rest : TISCH.alle));
   }
 }

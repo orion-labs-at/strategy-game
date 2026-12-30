@@ -11,7 +11,7 @@
 .kb-polster { fill: #6e2c25; transition: fill 240ms ease; } .kb-stuhl.an .kb-polster { fill: #8f3a2f; } .kb-glanz { opacity: 0; } .kb-schild.an .kb-glanz { opacity: 0.85; } .kb-schild.aus { opacity: 0.6; }
 .kb-mensch.setzt { animation: kb-setzt 420ms cubic-bezier(0.2, 0.9, 0.3, 1.12) both; } .kb-mensch.n1 { animation-delay: 120ms; } .kb-mensch.n2 { animation-delay: 240ms; }
 @keyframes kb-setzt { from { transform: translateY(150px); opacity: 0; } 30% { opacity: 1; } }
-.kb-lampe { transform: translateY(-34px); transition: transform 420ms ease-out; } .sitzung .kb-lampe { transform: translateY(24px); } .sitzung .kb-schein { opacity: 1.1; }
+.kb-lampe { transform: translateY(-34px); transition: transform 420ms ease-out; } .sitzung .kb-lampe { transform: translateY(6px); } .sitzung .kb-schein { opacity: 1.1; }
 .buero .kb-platz { --m: min(100cqw / 1400, 100cqh / 312); position: absolute; bottom: 0; left: calc(50cqw + (var(--x) - 125) * var(--m)); width: calc(250 * var(--m)); height: calc(270 * var(--m)); border-radius: 8px; cursor: pointer; }
 .kb-platz:hover { background: radial-gradient(ellipse at 50% 60%, rgba(255, 231, 168, 0.2), transparent 70%); } .buero .kb-platz:focus-visible { outline: 3px solid var(--gelb); outline-offset: -4px; }
 .kb-blase { --m: min(100cqw / 1400, 100cqh / 312); position: absolute; left: calc(50cqw + (var(--x) + 96) * var(--m)); top: 0.8em; max-width: clamp(11.5em, calc(290 * var(--m)), 19em); padding: 0.5em 0.85em 0.55em; background: #fbf4df; border-radius: 0.7em; font: 1.02em/1.32 var(--buch); box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.4); animation: kb-blase 200ms ease-out both; pointer-events: none; }
@@ -38,6 +38,7 @@
 .kb-verweis, .buero .kb-verweis { padding: 0.3em; border: 0; background: none; color: var(--blass); text-decoration: underline; text-underline-offset: 0.2em; } .kb-verweis:hover { color: var(--tinte); }
 .kb-fuss { display: flex; align-items: center; gap: 0.9em; padding: 0.4em 0.9em 0.75em; color: #f6ecd2; } .kb-fuss p { flex: 1; font: 1.06em/1.3 var(--buch); outline-offset: 3px; } .kb-fuss p small { opacity: 0.8; white-space: nowrap; } .buero .kb-fuss .kb-verweis { color: #e2d3ab; } .buero .kb-fuss .kb-verweis:hover { color: #fff; } .buero .kb-fuss :focus-visible, .buero .kb-titel :focus-visible { outline-color: var(--gelb); }
 
+.kb kbd { display: inline-block; min-width: 1.5em; margin-right: 0.6em; padding: 0 0.3em; border: 1px solid currentColor; border-radius: 3px; font: 700 0.86em/1.35 var(--fernschreiber); opacity: 0.85; }
 .kb-ueber { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6em; } .kb-treue { white-space: nowrap; color: var(--blass); font-size: 0.94em; } .kb-treue b { color: var(--tinte); font-variant-numeric: tabular-nums; } .kb-treue i { font-style: normal; font-size: 0.86em; }
 :is(.kb, .kl, .kl-karte) .gut { color: var(--gruenspan, #2f5d1f); } :is(.kb, .kl, .kl-karte) .knapp { color: #7a4d00; } :is(.kb, .kl, .kl-karte) .schlecht { color: var(--siegel, #9c2a1c); }
 .kb-zeile { display: flex; justify-content: space-between; gap: 0.6em; } .kb-zeile b { font-variant-numeric: tabular-nums; white-space: nowrap; } .kb-aufgabe { display: grid; gap: 0.3em; }

@@ -67,6 +67,7 @@ export class Staatsbuero implements Buero {
 
   schlageAuf(blatt: Bueroblatt, ziel?: Ziel): void {
     if (ziel) this.seiten[blatt].ziele?.(ziel);
+    if (blatt === 'kabinett') this.seiten.kabinett.betritt();
     this.blaettere(blatt);
     if (this.offen) this.neu(); else this.leitstand.schalteStaat(true);
   }
@@ -77,8 +78,9 @@ export class Staatsbuero implements Buero {
     this.anfang = this.leitstand.spiel.speichern();
     this.befohlen = [];
     this.auftritt = true;
-    this.seiten.kabinett.tritt();
     this.schlageAuf('kabinett');
+    this.seiten.kabinett.tritt();
+    this.neu();
   }
   merkeBefehl(b: Befehl): void { if (this.auftritt) this.befohlen.push(b); }
   /** Solange noch kein Tag vergangen ist, fängt die Partie für einen anderen Bewerber einfach noch einmal an. Alles, was nicht dieses Amt betrifft, gilt weiter. */
@@ -89,6 +91,9 @@ export class Staatsbuero implements Buero {
     for (const b of [{ art: 'pause', an: false } as const, ...bleibt]) this.leitstand.befiehl(b);
   }
   zeigeAmt(amt: Amt): void { this.schlageAuf('kabinett'); this.seiten.kabinett.zeigeAmt(amt); this.neu(); }
+  /** Am Kabinettstisch wird beraten. */
+  get tagt(): boolean { return this.offen && this.blatt === 'kabinett' && this.seiten.kabinett.tagt; }
+  folge(i: number): void { this.seiten.kabinett.folge(i); }
   /** Esc schließt zuerst, was auf dem Blatt aufgeklappt ist. */
   zurueck(): boolean { return this.blatt === 'kabinett' && this.seiten.kabinett.zurueck(); }
 
