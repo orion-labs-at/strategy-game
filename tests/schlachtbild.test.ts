@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STUFEN } from '../src/ansicht/grafikstufen';
 import { hausmodell, hausschatten, type Stufe } from '../src/ansicht/schlacht/haeuser';
 import { stuecke } from '../src/ansicht/schlacht/stadtaufbau';
+import { schildplatz } from '../src/ansicht/schlacht/schlachtschilder';
 import { begehbar, Grundriss, stadtteile, type Haustyp } from '../src/ansicht/schlacht/stadtbild';
 import { Stadtnetz } from '../src/ansicht/schlacht/stadtnetz';
 import { barrikade, beinchen, gefangener, haufen, kaempfer, lafette, rohr, stange, tuch, turm, wanne } from '../src/ansicht/schlacht/truppen';
@@ -67,4 +68,23 @@ describe('Bild der Stadt im Gefecht', () => {
       expect(meiste).toBeLessThanOrEqual(SCHLACHTBILD.verbaende); expect(stadtzustand(s, wir).schutt.length).toBeLessThanOrEqual(VORRAT.schutt); expect(stadtzustand(s, wir).barrikaden.length).toBeLessThanOrEqual(stadt.stellen.length);
     }
   });
+});
+
+describe('Schilder der Verbände im Bild', () => {
+  const W = 90, H = 35, q = { x: 600, y: 400 }, feld = (o: { x: number; y: number }) => ({ x: q.x + o.x, y: q.y - H / 2 - 6 + o.y, w: W, h: H }), deckt = (a: { x: number; y: number; w: number; h: number }, b: typeof a): boolean => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
+  it('Wer Platz hat, trägt sein Schild gleich über sich', () => { expect(schildplatz(q, W, H, 1440, [], [])).toEqual({ x: 0, y: 0 }); });
+
+  it('Kein Schild liegt auf der Bedienung, auf Figuren oder auf einem anderen Schild', () => {
+    const leiste = { x: 600, y: 330, w: 260, h: 90 }, leute = [{ x: 600, y: 400, w: 84, h: 54 }, { x: 660, y: 420, w: 84, h: 54 }], belegt = [leiste];
+    for (let i = 0; i < 6; i++) { const k = feld(schildplatz(q, W, H, 1440, belegt, leute)); expect([...belegt, ...leute].filter(b => deckt(k, b))).toEqual([]); belegt.push(k); }
+  });
+
+  it('Es zittert nicht: Ein ausgewichenes Schild bleibt, bis etwas viel Besseres frei ist', () => {
+    const im = [{ x: 600, y: 376, w: 100, h: 40 }], weg = schildplatz(q, W, H, 1440, im, []);
+    expect(schildplatz(q, W, H, 1440, im, [], weg)).toBe(weg);
+    expect(schildplatz(q, W, H, 1440, [], [], weg, false)).toBe(weg);
+    expect(schildplatz(q, W, H, 1440, [], [], weg, true)).toEqual({ x: 0, y: 0 });
+  });
+
+  it('Am Rand bleibt es ganz im Bild', () => { const o = schildplatz({ x: 20, y: 400 }, W, H, 1440, [], []); expect(20 + o.x - W / 2).toBeGreaterThan(0); });
 });

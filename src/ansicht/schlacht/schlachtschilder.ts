@@ -20,6 +20,17 @@ type Ort2 = { x: number; y: number };
 const umweg = (o: Ort2): number => Math.hypot(o.x, o.y * (o.y > 0 ? 1.7 : 1.1));
 const AUSWEGE: readonly Ort2[] = Array.from({ length: 17 * 18 }, (_, i) => ({ x: (i % 17 - 8) * 22, y: (Math.floor(i / 17) - 12) * 14 })).sort((a, b) => umweg(a) - umweg(b));
 const trifft = (a: Kasten, b: Kasten): boolean => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
+/**
+ * Ein freier Platz für ein Verbandsschild über `q`, als Versatz. Es bleibt bei `bisher`, solange dort Platz ist, und zieht nur um, wenn bei `suche` etwas viel Besseres frei wird.
+ * Reicht der Platz nicht für alles, deckt es lieber Figuren zu als ein anderes Schild oder die Bedienung.
+ */
+export function schildplatz(q: Ort2, w: number, h: number, breite: number, belegt: readonly Kasten[], leute: readonly Kasten[], bisher?: Ort2, suche = true): Ort2 {
+  const amRand = q.x < 0 || q.x > breite, frei = (o: Ort2, mit: boolean): boolean => { const k = { x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h }; return (amRand || k.x - w / 2 > 2 && k.x + w / 2 < breite - 2) && !belegt.some(b => trifft(k, b)) && !(mit && leute.some(b => trifft(k, b))); };
+  const bleibt = !!bisher && frei(bisher, true);
+  if (bleibt && (!suche || umweg(bisher) <= 30)) return bisher;
+  const best = AUSWEGE.find(o => frei(o, true)) ?? (bisher && frei(bisher, false) ? bisher : AUSWEGE.find(o => frei(o, false))) ?? AUSWEGE[0];
+  return bleibt && umweg(best) >= umweg(bisher) - 24 ? bisher : best;
+}
 
 export type Pfeil = {
   art: Befehlsart;
@@ -160,14 +171,8 @@ export class Schlachtschilder {
     }
   }
 
-  /** Ein freier Platz für ein Verbandsschild. Es bleibt, wo es ist, solange dort Platz ist und nichts viel Besseres frei wird, und rückt sonst weich weiter. */
   private weiche(nr: number, q: Ort2, w: number, h: number, belegt: Kasten[], leute: readonly Kasten[], eile: number): Kasten {
-    const s = this.versatz.get(nr), an = (o: Ort2): Kasten => ({ x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h }), rand = (k: Kasten): boolean => q.x < 0 || q.x > this.breite || k.x - w / 2 > 2 && k.x + w / 2 < this.breite - 2, frei = (o: Ort2, mit: boolean): boolean => { const k = an(o); return rand(k) && !belegt.some(b => trifft(k, b)) && !(mit && leute.some(b => trifft(k, b))); };
-    let soll = s?.soll;
-    if (!soll || !frei(soll, true) || umweg(soll) > 30 && (this.bild + nr * 5) % 20 === 0) {
-      const best = AUSWEGE.find(o => frei(o, true)) ?? (soll && frei(soll, false) ? soll : AUSWEGE.find(o => frei(o, false))) ?? AUSWEGE[0];
-      if (!soll || !frei(soll, true) || umweg(best) < umweg(soll) - 24) soll = best;
-    }
+    const s = this.versatz.get(nr), soll = schildplatz(q, w, h, this.breite, belegt, leute, s?.soll, (this.bild + nr * 5) % 20 === 0), an = (o: Ort2): Kasten => ({ x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h });
     const ist = s ? { x: s.ist.x + (soll.x - s.ist.x) * eile, y: s.ist.y + (soll.y - s.ist.y) * eile } : soll; this.versatz.set(nr, { soll, ist }); belegt.push(an(soll));
     return an(ist);
   }
