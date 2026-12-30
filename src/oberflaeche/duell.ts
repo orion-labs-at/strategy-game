@@ -6,7 +6,8 @@ import { buergerbild, studiobild } from './portraet';
 /** Eine neue Frage nimmt so lange keine Antwort an. Sonst gibt der zweite Klick eines Doppelklicks sie gleich mit. */
 const SCHONFRIST_MS = 700;
 const ZEICHEN = { du: '✓', sie: '✗', offen: '=' } as const;
-const ERGEBNIS = { gut: ['du', 'Gewonnen'], offen: ['offen', 'Unentschieden'], schlecht: ['sie', 'Verloren'] } as const;
+/** Gewonnen ist erst mit zwei Runden. Auch ein 1 zu 0 bleibt deshalb offen. */
+const ERGEBNIS = { gut: ['du', 'Gewonnen'], offen: ['offen', 'Bleibt offen'], schlecht: ['sie', 'Verloren'] } as const;
 /** Die Zahl rutscht nie allein in die nächste Zeile. */
 const zusammen = (text: string): string => text.replace(/ (?=[+−]\d\S*$)/, '\u00a0');
 /** Wo nichts geschieht, gibt es auch kein Zeichen. */
