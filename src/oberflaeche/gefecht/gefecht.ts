@@ -110,12 +110,12 @@ export class Gefecht {
     if (this.anzeigen()) this.leisten.zeige();
     if (leitstand.einstellungen.grafik === 'auto' && !this.gesperrt) { const m = miss(this.messung, vergangen), tiefer = m.stufe !== this.messung.stufe; this.messung = m; if (tiefer) this.baueNeu(); }
   }
-  /** Frage am Wendepunkt und Manöverbericht. Der Bericht wartet einen Augenblick, bis der letzte Schuss verhallt ist. */
+  /** Frage am Wendepunkt und Manöverbericht. Bei der Frage zeigt das Bild, worum es geht, und der Zettel liegt darunter. Der Bericht wartet einen Augenblick, bis der letzte Schuss verhallt ist. */
   private pruefePhase(vergangen: number): void {
     const { lauf } = this;
     if (lauf.phase === 'ende') { this.nachhall += vergangen; if (this.nachhall < NACHHALL) return; this.zieht = this.rahmen = null; this.leisten.zeige(); this.schlussklang(); this.blatt.zeigeAuswertung(); return; }
     const f = lauf.frage;
-    if (f) { this.zieht = this.rahmen = null; lauf.brichAb(); this.leisten.zeige(); this.leitstand.ton.spiele('pfiff'); this.blatt.zeigeFrage(f); }
+    if (f) { this.zieht = this.rahmen = null; lauf.brichAb(); this.leisten.zeige(); this.fahreZu(lauf.stadt.orte[f.art === 'sprengen' ? 'brueckenkopf' : 'dom']); this.leitstand.ton.spiele('pfiff'); this.blatt.zeigeFrage(f); }
   }
   private auftrag(ruhig: boolean): Schlachtauftrag {
     const { lauf, maus, zieht, platz } = this, { phase } = lauf, t = maus && !this.gesperrt ? this.buehne.treffer(maus.x, maus.y) : null, stellt = phase === 'aufstellung' && (zieht === 'verband' || zieht === 'barrikade' || lauf.marke >= 0);
