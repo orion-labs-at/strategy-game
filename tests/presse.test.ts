@@ -38,7 +38,7 @@ describe('Texte', () => {
     teile(p, 20, 20);
     p.staaten[0].bezirke[1].name = 'Ruhrgebiet';
     for (const art of Object.keys(ANLAESSE) as Anlass[]) for (let i = 0; i < 9; i++) {
-      drucke(p, p.staaten[0], art, i % 2 ? 1 : -1, { n: 12, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'der Hofbund', pwen: 'den Hofbund', pwem: 'dem Hofbund', ganz: 'Vitus Weidacher', kurz: 'Weidacher', von: 'vom Hofbund', rede: 'Damit wäre alles gesagt' });
+      drucke(p, p.staaten[0], art, i % 2 ? 1 : -1, { n: 12, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'der Hofbund', pwen: 'den Hofbund', pwem: 'dem Hofbund', ganz: 'Vitus Weidacher', kurz: 'Weidacher', von: 'vom Hofbund', rede: 'Damit wäre alles gesagt', probe: 'Es möchte niemand' });
       for (const { text } of [...zeitung().at(-1)!.texte, { text: zeitung().at(-1)!.anlass }]) { expect(text, art).not.toMatch(/[{}]|undefined|NaN| {2}/); expect(text.charAt(0), text).toBe(text.charAt(0).toUpperCase()); }
     }
   });

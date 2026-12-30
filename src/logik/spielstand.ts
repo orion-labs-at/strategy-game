@@ -4,8 +4,8 @@ import { STUFEN, VERKEHR } from '../werte/regionen';
 import { ZIELE } from '../werte/ziele';
 import { EREIGNISSE, ereigniswerte, WELTLAGEN } from '../werte/ereignisse';
 import { FIGUREN } from '../werte/figuren';
-import { GEGNER } from '../werte/gegner';
-import { GEGNERFIGUREN, VORWURFTEXTE } from '../werte/gegnertexte';
+import { GEGNER, OHNE_FLUNKERN } from '../werte/gegner';
+import { GEGNERFIGUREN, istDuellfrage, VORWURFTEXTE } from '../werte/gegnertexte';
 import { LAENGSTE_BAUZEIT, STILLISTE } from '../werte/innenstadt';
 import { BRIEFE } from '../werte/leserbriefe';
 import { SCHNAPSIDEEN, schnapswerte } from '../werte/schnapsideen';
@@ -20,7 +20,7 @@ import { WOHNEN } from '../werte/wirtschaft';
 import { FELDER } from './felder';
 import { neuePartie, profilProblem, VERSION } from './partie';
 import { STAEDTE } from './szenario';
-import type { Bezirk, Buch, Gebaeude, Partie, Politik, Staat, Umfang } from './typen';
+import type { Bezirk, Buch, Gebaeude, Gegenlauf, Partie, Politik, Staat, Umfang } from './typen';
 import { buendnisVon, gegnerVon, hoehepunktVon } from './vereine';
 import { monat } from './zeit';
 
@@ -89,13 +89,22 @@ function istHeil(p: Partie): boolean {
       : (v.ende === 'gross' || v.ende === 'buendnis') && datum(v.da) && (v.bezirk === -1 || !!s.bezirke[v.bezirk!]) && (v.wahl === undefined || !!ereigniswerte(v.ende === 'gross' ? hoehepunktVon(v.art) : buendnisVon(v.art)).wahlen[v.wahl])))
       && (wach.length < 2 || wach.length === 2 && gegnerVon(wach[0].art) === wach[1].art);
   };
+  // Im Radio wird nur gefragt, was auch auf dem Tisch liegt. Zugegeben ist ein Vorwurf nur dort, und wer dick aufgetragen hat, ist genau ab dem Monat danach geprüft.
+  const duellHeil = ({ duell: d, wahl, vorwuerfe, versprechen }: Gegenlauf) => {
+    const zugegeben = vorwuerfe.filter(v => v.zu !== undefined);
+    if (d === undefined) return !zugegeben.length;
+    if (!d || monat(p) < wahl - GEGNER.duell || ![d.fragen, d.belege, d.antworten].every(Array.isArray) || ![d.vertreten, d.geprueft].every(x => x === undefined || x === true) || (d.vertreten ? d.vorher !== undefined : !zahl(d.vorher))) return false;
+    const { fragen, belege, antworten } = d, passt = (f: unknown) => istDuellfrage(f) && (f === 'zukunft' || f === 'uebernommen' ? !!versprechen : f === 'kurios' || f === 'stolz' || f === 'ausblick' || vorwuerfe.some(v => v.art === f));
+    return fragen.length === (d.vertreten ? 0 : GEGNER.studio.runden) && new Set(fragen).size === fragen.length && fragen.every(passt) && belege.length === fragen.length && belege.every(x => typeof x === 'boolean')
+      && antworten.length <= fragen.length && antworten.every((a, i) => a === 0 || a === 1 || a === 2 && !OHNE_FLUNKERN.includes(fragen[i])) && !!d.geprueft === (antworten.includes(2) && monat(p) > wahl - GEGNER.duell) && zugegeben.every(v => v.zu === true && antworten[fragen.indexOf(v.art)] === 1);
+  };
   // Eine Gegenkandidatur gibt es nur in `land` und nur, solange gewählt wird. `was` nennt, worum es beim Vorwurf geht, und nicht jeder braucht das.
   const gegnerHeil = ({ gegner: g, bezirke }: Staat) => {
     if (g === undefined) return true;
     if (!g || p.umfang !== 'land' || p.frei || !Object.hasOwn(GEGNERFIGUREN, g.partei) || ![g.wahl, g.seit].every(zahl) || !Array.isArray(g.vorwuerfe) || !Array.isArray(g.reise)) return false;
     const worum: Partial<Record<string, object>> = { wort: VERSPRECHEN, steuer: STEUERN, zeuge: FIGUREN, schnaps: SCHNAPSIDEEN }, einmalig = (liste: unknown[]) => new Set(liste).size === liste.length;
     return g.vorwuerfe.length <= GEGNER.vorwuerfe && einmalig(g.vorwuerfe.map(v => v.art)) && g.vorwuerfe.every(v => Object.hasOwn(VORWURFTEXTE, v.art) && (worum[v.art] ? v.was !== undefined && Object.hasOwn(worum[v.art]!, v.was) : v.was === undefined) && zahl(v.war) && zahl(v.damals) && v.damals > 0 && (v.weg === undefined || zahl(v.weg)))
-      && (g.versprechen === undefined || Object.hasOwn(GESETZE, g.versprechen.gesetz) && Number.isInteger(g.versprechen.stufe) && !!gesetzwerte(g.versprechen.gesetz).stufen[g.versprechen.stufe]) && einmalig(g.reise.map(r => r.bezirk)) && g.reise.every(r => zahl(r.monat) && Number.isInteger(r.bezirk) && !!bezirke[r.bezirk]) && (g.stimmung === undefined || GRUPPENLISTE.every(x => zahl(g.stimmung![x]))) && (g.versoehnt === undefined || g.versoehnt === true);
+      && (g.versprechen === undefined || Object.hasOwn(GESETZE, g.versprechen.gesetz) && Number.isInteger(g.versprechen.stufe) && !!gesetzwerte(g.versprechen.gesetz).stufen[g.versprechen.stufe]) && einmalig(g.reise.map(r => r.bezirk)) && g.reise.every(r => zahl(r.monat) && Number.isInteger(r.bezirk) && !!bezirke[r.bezirk]) && (g.stimmung === undefined || GRUPPENLISTE.every(x => zahl(g.stimmung![x]))) && (g.versoehnt === undefined || g.versoehnt === true) && duellHeil(g);
   };
   const geschichteHeil = (s: Staat) => Object.entries(s.reife).every(([a, n]) => a in EREIGNISSE && zahl(n)) && s.nachspiel.every(x => Object.hasOwn(EREIGNISSE, x.art) && zahl(x.ab) && zahl(x.bezirk)) && s.nachwirkung.every(x => [x.ab, x.bis, x.geld].every(zahl) && !!x.stimmung)
     && Object.entries(s.gedaechtnis).every(([f, liste]) => f in FIGUREN && liste.every(e => !!ereigniswerte(e.art)?.wahlen[e.wahl] && (e.verpasst === undefined || e.verpasst === true))) && (!s.brief || (Object.hasOwn(BRIEFE, s.brief.art) && zahl(s.brief.bezirk) && !!s.bezirke[s.brief.bezirk] && zahl(s.brief.bis))) && zahl(s.briefAb) && schnapsHeil(s) && vereineHeil(s) && gegnerHeil(s);

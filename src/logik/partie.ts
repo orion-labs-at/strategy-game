@@ -10,7 +10,7 @@ import { baue, raeumeStadt, reisseAb, setzeGebaeude } from './bauen';
 import { baustelleSchritt, betriebSchritt } from './betriebe';
 import { FELDER } from './felder';
 import { verteileGebiet } from './gebiet';
-import { streiche, vorDemAuszaehlen } from './gegner';
+import { duelliere, streiche, vorDemAuszaehlen } from './gegner';
 import { erzeugeKarte } from './karte';
 import { botMonat } from './bots';
 import { bestand, notiere } from './chronik';
@@ -143,6 +143,7 @@ function befolge(p: Partie, staat: number, aktion: Aktion, grund?: string): Erge
     case 'leserbrief': return beantworte(s, aktion.antwort);
     case 'schnapsidee': return erlasse(p, s, aktion.was);
     case 'innenstadt': return baueInnenstadt(p, s, aktion.stadt, aktion.stil);
+    case 'duell': return duelliere(p, s, aktion.runde, aktion.antwort);
   }
 }
 

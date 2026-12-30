@@ -129,3 +129,30 @@ export function gegnerbild(partei: Gegenkandidat['partei'], laune: Laune, name?:
   s.setAttribute('data-fest', `gegner-${partei}-${laune}`);
   return s;
 }
+
+/* ---------- Radiostudio ---------- */
+
+/** Tischmikrofon des Landesrundfunks. Es steht zwischen den beiden, damit es kein Gesicht verdeckt. */
+const mikrofon = (x: number): string => `<g transform="translate(${x} 0)">
+<ellipse cx="0" cy="87.3" rx="11" ry="2.7" fill="#1a0e06" opacity=".55"/><path d="M-9 86.5C-9 83-5 82 0 82s9 1 9 4.5C9 88.6-9 88.6-9 86.5Z" fill="#3c4244"/><path d="M-7 84.6c2-1.3 9-1.9 13-.6" fill="none" stroke="#aeb8b6" stroke-width=".8" stroke-linecap="round"/>
+<path d="M-1.3 62h2.6v21h-2.6Z" fill="#747d7e"/><path d="M-.9 62h.8v21h-.8Z" fill="#d5dcd8"/><path d="M-9.5 47v7c0 6 4 9.5 9.5 9.5S9.5 60 9.5 54v-7" fill="none" stroke="#59615f" stroke-width="1.7"/>
+<rect x="-7.5" y="33" width="15" height="28" rx="7.5" fill="#8d9796"/><path d="M-7.5 41v12c0 5 3 8 7.5 8-3-2-4.2-5-4.2-9V42c0-4 1.2-7 4.2-9-4.5 0-7.5 3-7.5 8Z" fill="#e8eeea" opacity=".75"/><path d="M4 34.5c2.2 1.4 3.5 3.7 3.5 6.5v12c0 3-1.3 5.3-3.5 6.7Z" fill="#4b5352" opacity=".7"/>
+<path d="M-6.5 38.5h13M-7.2 41.5H7.2M-7.5 44.5h15M-7.5 52.5h15M-7.2 55.5H7.2M-6.3 58.5H6.3" stroke="#2c3232" stroke-width="1.2"/><rect x="-8.3" y="46.4" width="16.6" height="4.3" rx="1" fill="#8f2b20"/><path d="M-6 48.5H6" stroke="#f6e7bd" stroke-width="1.1" stroke-dasharray="1.7 .8"/><circle cx="-9.5" cy="47" r="1.5" fill="#c9d1cd"/><circle cx="9.5" cy="47" r="1.5" fill="#c9d1cd"/></g>`;
+
+/** Du, von hinten gesehen: So sitzt du selbst am Tisch, und niemand muss wissen, wie du aussiehst. */
+const VON_HINTEN = `
+<path d="M0 88c.5-16 8-23.5 24-27l12 3 12-3c16 3.5 23.5 11 24 27Z" fill="#27363c"/><path d="M8 88c0-5 .5-9 2-13M64 88c0-5-.5-9-2-13M36 66v22" fill="none" stroke="#172226" stroke-width="1"/>
+<path d="M28.5 48h15v14c-3.5 3.5-11.5 3.5-15 0Z" fill="#c08a67"/><path d="M28.5 48h15v5c-4 4-11 4-15 0Z" fill="#8f5d42" opacity=".6"/><path d="M25.5 60.5c6 4 15 4 21 0l2 4.5c-7 4.5-18 4.5-25 0Z" fill="#f2ecd9"/><path d="M25.5 63.5c6.5 4 14.5 4 21 0" fill="none" stroke="#c9bd97" stroke-width=".7"/>
+<ellipse cx="19.8" cy="37" rx="2.8" ry="4.4" fill="#c98f6b"/><ellipse cx="52.2" cy="37" rx="2.8" ry="4.4" fill="#e0a982"/>
+<path d="M20 33c0-13 6-20 16-20s16 7 16 20c0 8-2.5 14-6 17.5-1.5 2.5-3 5.5-5 6-2.5-1-7.5-1-10 0-2-.5-3.5-3.5-5-6C22.5 47 20 41 20 33Z" fill="#4a372c"/><path d="M52 33c0 8-2.5 14-6 17.5-1.5 2.5-3 5.5-5 6-2.5-1-7.5-1-10 0-2-.5-3.5-3.5-5-6C23.5 48 21.5 44 20.700 39.5 25 47 30 49.5 37 49.5S49.5 43 52 33Z" fill="#33251d"/>
+<path d="M34.5 22c3-2 6.5-.5 6.5 2.5M31 25c-1-5 4-8.5 9-7 4.5 1.5 6.5 6 5 10.5M27.5 27c-1.5-7 3.5-13 11-12.5M36 27c1.5 4 1 9-1 13M41.5 29c.5 4-.5 8-2.5 11.5M30 30c.5 3.5 0 7-1.5 10" fill="none" stroke="#6a5041" stroke-width=".9" stroke-linecap="round"/>
+<path d="M18.5 35C15.5 17 23 8.5 36 8.5S56.5 17 53.5 35" fill="none" stroke="#1b1f20" stroke-width="3"/><path d="M20.5 25C23 14.5 28 10.2 36 10.2" fill="none" stroke="#6f7a7b" stroke-width=".8" stroke-linecap="round"/><rect x="14.5" y="29" width="6.5" height="15" rx="3" fill="#1b1f20"/><rect x="51" y="29" width="6.5" height="15" rx="3" fill="#1b1f20"/>
+<path d="M57.5 32v9" stroke="#ffd58a" stroke-width="1.2" stroke-linecap="round"/><path d="M52 20c1.5 2.5 2 5.5 2 8.5M50.5 46c-1 3-2.5 5.5-4.5 7.3M49 62c13 3.5 19.5 9.5 21.5 20" fill="none" stroke="#ffd58a" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>`;
+
+/** Wer im Studio am Tisch sitzt, mit Mikrofon davor. Der Tisch gehört zum Studio, dort hört die Figur auf. */
+export function studiobild(wer: Gegenkandidat['partei'] | 'du', laune: Laune = 'zuversichtlich'): SVGSVGElement {
+  const du = wer === 'du', s = bild(98, 88, 'studiobild', `<svg x="${du ? 0 : 26}" width="72" height="81" viewBox="0 0 72 81">${du ? VON_HINTEN : FIGUR[wer](laune === 'zuversichtlich')}</svg>${mikrofon(du ? 85 : 13)}`);
+  s.setAttribute('preserveAspectRatio', `${du ? 'xMinYMax' : 'xMaxYMax'} meet`);
+  s.setAttribute('data-fest', `studio-${wer}-${laune}`);
+  return s;
+}

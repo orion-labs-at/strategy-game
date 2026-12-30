@@ -1,21 +1,23 @@
 import { ereigniswerte } from '../werte/ereignisse';
 import { figurwerte, type Figur } from '../werte/figuren';
-import { GEGNER as R, SORGEN, type Sorge } from '../werte/gegner';
-import { ABENDTEXTE, gegnerfigur, GEGNERRAHMEN, gegnerworte, VORWURFTEXTE, type Vorwurfsart } from '../werte/gegnertexte';
-import { gesetzwerte, GRUPPENLISTE, PARTEILISTE, type Gruppe, type Oppositionspartei } from '../werte/politik';
+import { GEGNER as R, OHNE_FLUNKERN, SORGEN, type Sorge } from '../werte/gegner';
+import { ABENDTEXTE, DUELLRAHMEN, DUELLTEXTE, gegnerfigur, GEGNERRAHMEN, gegnerworte, VORWURFTEXTE, WAHLBLATT, ZUKUNFTTEXTE, type Duellfrage, type Duelltext, type Vorwurfsart } from '../werte/gegnertexte';
+import { gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEILISTE, STIMMUNG, type Gruppe, type Oppositionspartei } from '../werte/politik';
+import { BLAETTER, BLATTLISTE } from '../werte/presse';
 import { schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, steuerwerte, type Steuer } from '../werte/steuern';
 import { fuelle, imBezirk, THEMEN, type Thema } from '../werte/themen';
 import { bezirkslage, bezirkVon } from './bezirke';
 import { je, klemme } from './felder';
-import { betriebsart, gebaeudeVon, monat } from './kennzahlen';
+import { bestand } from './chronik';
+import { betriebsart, datum, gebaeudeVon, monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { wunsch } from './politik';
-import { druckeGegner } from './presse';
+import { drucke, druckeGegner } from './presse';
 import { darfScherzen } from './scherz';
-import { bedarfHoefe, blicke, fasseZusammen, kommtAn, landesanteil, setzeNachhall, ursachen, type Ursachen } from './stimmung';
-import type { Chronikeintrag, Gegenlauf, Partie, Staat, Vorwurf } from './typen';
+import { bedarfHoefe, blicke, fasseZusammen, kommtAn, landesanteil, setzeNachhall, stoss, ursachen, type Ursachen } from './stimmung';
+import type { Chronikeintrag, Duell, Ergebnis, Gegenlauf, Partie, Staat, Vorwurf } from './typen';
 import { heizen, vorschau } from './versorgung';
 
 /*
@@ -79,10 +81,13 @@ export const gegnerkosten = (s: Staat, text?: string): number => -imLand(s, (i, 
 interface Posten { text: string; zahl: number; hilft?: string }
 /** Läuft dieser Grund unter dem Namen dieser Figur? */
 export const istVon = (partei: Oppositionspartei, text: string): boolean => text.startsWith(`${gegnerfigur(partei).kurz}: `);
-/** Am Wahlabend zählt die Gegenseite als ein Posten, im Text wie in der Tabelle, samt dem, was darin steckt. Das Größte zuerst */
+const FUNK: readonly string[] = [GEGNERRAHMEN.duell, GEGNERRAHMEN.zugehoert, GEGNERRAHMEN.geprueft];
+/** Am Wahlabend zählt die Gegenseite als ein Posten und das Radioduell als einer, im Text wie in der Tabelle, samt dem, was darin steckt. Das Größte zuerst */
 export function buendle(partei: Oppositionspartei | undefined, gruende: readonly Posten[]): (Posten & { ihre?: Posten[] })[] {
-  const ihre = partei ? gruende.filter(x => istVon(partei, x.text)) : [];
-  return ihre.length ? [...gruende.filter(x => !ihre.includes(x)), { text: gegnerfigur(partei!).kurz, zahl: ihre.reduce((n, x) => n + x.zahl, 0), hilft: THEMEN.gegenseite.hilft, ihre }].sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl)) : [...gruende];
+  if (!partei) return [...gruende];
+  const ihre = gruende.filter(x => istVon(partei, x.text)), funk = gruende.filter(x => FUNK.includes(x.text)), summe = (liste: Posten[]) => liste.reduce((n, x) => n + x.zahl, 0);
+  const pakete = [{ text: gegnerfigur(partei).kurz, zahl: summe(ihre), hilft: THEMEN.gegenseite.hilft, ihre }, { text: GEGNERRAHMEN.duell, zahl: summe(funk), hilft: funk[0]?.hilft, ihre: funk }].filter(x => x.ihre.length);
+  return [...gruende.filter(x => !ihre.includes(x) && !funk.includes(x)), ...pakete].sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl));
 }
 
 /** Was es heute vorzuwerfen gibt, das Wichtigste zuerst: nur Taten seit der letzten Wahl, und nur, was noch offen ist. */
@@ -120,12 +125,12 @@ export const stichwort = ({ art, was }: Vorwurf): string => fuelle(VORWURFTEXTE[
 /** Unter diesem Namen steht ein Vorwurf in jeder Rechnung. */
 export const vorwurfsgrund = (g: Gegenlauf, v: Vorwurf): string => fuelle(GEGNERRAHMEN.vorwurf, { kurz: gegnerfigur(g.partei).kurz, stichwort: stichwort(v) });
 
-/** Was ein Vorwurf in diesem Monat kosten soll, in Punkten des ganzen Landes. Eine Sorge schrumpft mit und kostet nie mehr als das Problem selbst. */
+/** Was ein Vorwurf in diesem Monat kosten soll, in Punkten des ganzen Landes. Eine Sorge schrumpft mit und kostet nie mehr als das Problem selbst. Zugegeben zählt die Hälfte. */
 function gewicht(p: Partie, s: Staat, v: Vorwurf, alle: Ursachen[], rest: number): number {
   if (v.weg !== undefined || v.art === 'kurios' || rest > R.reden[0]) return 0;
-  const voll = R.staerke * R.jeMonat * (R.reden[0] + 1 - rest);
-  if (!istSorge(v.art)) return voll;
-  return klemme(kosten(s, alle, v.art, GRUPPENLISTE, false), 0, voll * klemme((missstand(p, s, v.art) / v.damals - R.geloest) / (1 - R.geloest), 0, 1));
+  const halb = v.zu ? R.zugegeben : 1, voll = R.staerke * R.jeMonat * (R.reden[0] + 1 - rest);
+  if (!istSorge(v.art)) return voll * halb;
+  return halb * klemme(kosten(s, alle, v.art, GRUPPENLISTE, false), 0, voll * klemme((missstand(p, s, v.art) / v.damals - R.geloest) / (1 - R.geloest), 0, 1));
 }
 
 /** Setzt einen Vorwurf in allen Bezirken auf so viele Landespunkte. Die eigene Gruppe trifft es stärker, die Summe stimmt trotzdem. */
@@ -140,6 +145,11 @@ function ohneWelle(s: Staat, tu: () => void): void {
   tu();
   fasseZusammen(s);
   if (q.verlauf.length) q.verlauf[q.verlauf.length - 1] += q.zustimmung - vorher;
+}
+
+/** Kürzt, was unter diesem Namen läuft, in jedem Bezirk und bei jeder Gruppe um denselben Teil. Wo die Untergrenze griff, war es weniger, und dann ist auch die Hälfte weniger. */
+function kuerze(s: Staat, grund: string, teil: number): void {
+  s.bezirke.forEach((b, i) => { const n = b.nachhall.find(x => x.text === grund); if (n) setzeNachhall(s, i, grund, je(GRUPPENLISTE, k => (n.wert[k] ?? 0) * teil)); });
 }
 
 /** Ein Vorwurf ist vom Tisch. Was er gekostet hat, bekommst du zurück. */
@@ -188,17 +198,19 @@ function rede(s: Staat, g: Gegenlauf, nr: number): void {
 /** Mehr als `deckel` kosten Reden und Vorwürfe zusammen nie. Was zu viel ist, geht von allen Reden gleich ab, auch von den alten. */
 function deckle(s: Staat, g: Gegenlauf): void {
   const grund = redengrund(g), reden = gegnerkosten(s, grund), zuviel = gegnerkosten(s) - R.deckel;
-  if (zuviel <= 0 || reden <= 0) return;
-  const teil = Math.max(0, 1 - zuviel / reden);
-  s.bezirke.forEach((b, i) => { const n = b.nachhall.find(x => x.text === grund); if (n) setzeNachhall(s, i, grund, je(GRUPPENLISTE, k => (n.wert[k] ?? 0) * teil)); });
+  if (zuviel > 0 && reden > 0) kuerze(s, grund, Math.max(0, 1 - zuviel / reden));
 }
 
+const LETZTE_REDE = Math.min(...R.reden);
+/** Gewinnst du das Radioduell, sagt die Gegenseite ihre letzte Rede ab. */
+export const faelltAus = (g: Gegenlauf, m: number): boolean => !!g.duell && m === g.wahl - LETZTE_REDE && duellstand(g.duell).ausgang === 'gut';
+
 /** Redet hier diesen oder nächsten Monat jemand gegen dich, ohne dass du schon da warst? */
-export const istStation = (s: Staat, nr: number, m: number): boolean => gegenlauf(s)?.reise.some(x => x.bezirk === nr && !x.leer && !x.beantwortet && (x.monat === m || x.monat === m + 1)) ?? false;
+export const istStation = (s: Staat, nr: number, m: number): boolean => { const g = gegenlauf(s); return !!g?.reise.some(x => x.bezirk === nr && !x.leer && !x.beantwortet && (x.monat === m || x.monat === m + 1) && !faelltAus(g, x.monat)); };
 
 /** Du bist in diesen Bezirk gefahren. Vor der Rede bleibt der Platz leer, danach ist sie vergessen. Auch wer dort gegen dich aussagt, hat nichts mehr zu klagen. Gibt zurück, was das für die Rede heißt. */
 export function hinterher(p: Partie, s: Staat, nr: number): string | null {
-  const g = gegenlauf(s), m = monat(p), hier = g?.reise.find(x => x.bezirk === nr && !x.leer && !x.beantwortet);
+  const g = gegenlauf(s), m = monat(p), hier = g?.reise.find(x => x.bezirk === nr && !x.leer && !x.beantwortet && !faelltAus(g, x.monat));
   if (!g) return null;
   const davor = hier?.monat === m + 1, danach = hier?.monat === m, { meldungBesuch, meldungBesuchVorher, meldungBesuchVorherNuechtern } = GEGNERRAHMEN;
   if (davor) hier.leer = true;
@@ -208,6 +220,103 @@ export function hinterher(p: Partie, s: Staat, nr: number): string | null {
     for (const v of g.vorwuerfe) if (v.art === 'zeuge' && v.weg === undefined && figurwerte(v.was as Figur).bezirk === s.bezirke[nr].name) erledige(p, s, g, v);
   });
   return davor || danach ? fuelle(danach ? meldungBesuch : darfScherzen(p, s) ? meldungBesuchVorher : meldungBesuchVorherNuechtern, { ...gegnerworte(g.partei), im: imBezirk(s.bezirke[nr].name) }) : null;
+}
+
+/* ---------- Radioduell ---------- */
+
+export type Duellausgang = 'gut' | 'offen' | 'schlecht';
+/** Wem eine Runde gehört. Was noch nicht beantwortet ist, bleibt offen. */
+export const duellrunde = ({ belege, antworten }: Duell, i: number): 'du' | 'sie' | 'offen' => antworten[i] === 2 || antworten[i] === 0 && belege[i] ? 'du' : antworten[i] === 0 ? 'sie' : 'offen';
+/** Die Runden für dich und für die Gegenseite, und wie es ausgeht, wenn nichts mehr kommt */
+export function duellstand(d: Duell): { du: number; sie: number; ausgang: Duellausgang } {
+  const zaehle = (wer: 'du' | 'sie') => d.fragen.filter((_, i) => duellrunde(d, i) === wer).length, du = zaehle('du'), sie = zaehle('sie');
+  return { du, sie, ausgang: du >= R.studio.sieg ? 'gut' : sie >= R.studio.sieg ? 'schlecht' : 'offen' };
+}
+/** Was der Ausgang bis jetzt im ganzen Land bei allen bewegt. Zwei Runden schafft nur eine Seite, also ändert sich das höchstens einmal. */
+export const landesecho = (d: Duell): number => R.staerke * R.studio.land * { gut: 1, offen: 0, schlecht: -1 }[duellstand(d).ausgang];
+/** Wie oft du dick aufgetragen hast */
+export const geflunkert = (g: Gegenlauf): number => g.duell?.antworten.filter(a => a === 2).length ?? 0;
+
+/** Steht das Radioduell noch an? Von der Ankündigung an, bis der letzte Satz gesagt ist */
+export const duellSteht = ({ wahl, duell: d }: Gegenlauf, m: number): boolean => m >= wahl - R.duell - 1 && m <= wahl - R.duell && !d?.vertreten && (!d || d.antworten.length < d.fragen.length);
+
+/** Hast du dazu im Radio etwas vorzuweisen? Bei den Fragen der Moderation fast immer. */
+export function istBelegt(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): boolean {
+  if (frage === 'stolz') { const haeuser = (n: readonly number[]) => n.reduce((a, b) => a + b, 0); return haeuser(bestand(p, s).wohnungen) > haeuser(p.anfang.wohnungen); }
+  const v = g.vorwuerfe.find(x => x.art === frage);
+  return !v || v.art === 'kurios' || istVomTisch(p, s, v) || istSorge(v.art) && missstand(p, s, v.art) <= v.damals * R.beleg;
+}
+/** Gestrichen, oder so gut wie: Gestrichen wird erst am Monatsende. */
+export const istVomTisch = (p: Partie, s: Staat, v: Vorwurf): boolean => v.weg !== undefined || istErledigt(p, s, v);
+/**
+ * Drei Fragen: ein offener Vorwurf, am liebsten einer, bei dem du etwas vorzuweisen hast, noch einer, bei dem es wehtut, und ihr Versprechen. Was es davon nicht gibt, ersetzt die Moderation, und nach nichts wird zweimal gefragt.
+ * Was erledigt ist, kommt nur dran, wenn sonst nichts da ist. Hättest du zu allen dreien einen Beleg, geht es zuletzt um das, was noch kommt, und das belegt niemand.
+ */
+export function radiofragen(p: Partie, s: Staat, g: Gegenlauf): Pick<Duell, 'fragen' | 'belege'> {
+  const arten = g.vorwuerfe.map(v => v.art), offen = g.vorwuerfe.filter(v => v.art !== 'kurios' && !istVomTisch(p, s, v)).map(v => v.art), belegt = (x: Duellfrage) => istBelegt(p, s, g, x), eigen = !!g.versprechen && uebernommen(s, g);
+  const eins: Duellfrage = offen.find(belegt) ?? offen[0] ?? (arten.includes('kurios') ? 'kurios' : arten[0]) ?? 'kurios', andere = offen.filter(x => x !== eins), zwei: Duellfrage = andere.find(x => !belegt(x)) ?? andere[0] ?? 'stolz';
+  const drei: Duellfrage = eigen ? 'uebernommen' : g.versprechen ? 'zukunft' : (['stolz', 'kurios', 'ausblick'] as const).find(x => x !== eins && x !== zwei)!, fragen = [eins, zwei, drei];
+  return fragen.every(belegt) ? { fragen: [eins, zwei, drei === 'zukunft' ? drei : 'ausblick'], belege: [true, true, false] } : { fragen, belege: fragen.map(belegt) };
+}
+
+/** Was eine Antwort im ganzen Land sofort bewegt. Bei Ärger zählt noch, was davon ankommt. */
+export function duellwirkung({ partei }: Gegenlauf, belegt: boolean, antwort: number): Partial<Record<Gruppe, number>> {
+  const { gruppe, andere } = gegnerfigur(partei), { beleg, preis, ausweichen, zugeben, dick } = R.studio, x = R.staerke;
+  return antwort === 0 ? belegt ? { [gruppe]: x * beleg, [andere]: x * preis } : { [andere]: x * ausweichen } : { [gruppe]: x * (antwort === 1 ? zugeben : dick) };
+}
+/** Was am Wahltag von diesen Eindrücken übrig ist, wenn so oft geflunkert wurde. Sie verklingen, die Nachprüfung kommt erst kurz davor. */
+export const amWahltag = (gelogen: number, ...eindruecke: readonly number[]): number => eindruecke.reduce((n, x) => n + x * STIMMUNG[x > 0 ? 'nachhallGut' : 'nachhallSchlecht'] ** (R.duell - 1), gelogen * R.staerke * R.studio.geprueft);
+
+/** Die Sätze zu einer Frage. Bei ihrem Versprechen hängen sie am Gesetz. */
+export function duelltexte({ versprechen: v }: Gegenlauf, frage: Duellfrage, ernst: boolean): Omit<Duelltext, 'nuechtern'> {
+  const gesetz = v ? `${v.gesetz}/${v.stufe}` : '', eigen = (k: string): k is keyof typeof ZUKUNFTTEXTE => Object.hasOwn(ZUKUNFTTEXTE, k);
+  const { nuechtern, ...witzig }: Duelltext = frage !== 'zukunft' ? DUELLTEXTE[frage] : ZUKUNFTTEXTE[eigen(gesetz) ? gesetz : v && gesetzwerte(v.gesetz).stufen[v.stufe].kosten ? 'teuer' : 'sonst'];
+  return ernst ? { ...witzig, ...nuechtern } : witzig;
+}
+/** Was die Presse beim ersten Mal Flunkern herausgefunden hat, für die Schlagzeile. null, wenn du bei der Wahrheit geblieben bist */
+export function duellprobe(g: Gegenlauf, ernst: boolean): string | null {
+  const frage = g.duell?.fragen[g.duell.antworten.indexOf(2)], zeuge = g.vorwuerfe.find(v => v.art === 'zeuge');
+  return frage ? fuelle(duelltexte(g, frage, ernst).probe ?? '', { kurz: gegnerfigur(g.partei).kurz, zeuge: zeuge ? figurwerte(zeuge.was as Figur).name : '' }) : null;
+}
+
+/** Der Vorwurf hinter einer Frage, solange er noch etwas kosten kann. Zugeben halbiert ihn. */
+export const zuHalbieren = (g: Gegenlauf, frage: Duellfrage): Vorwurf | undefined => g.vorwuerfe.find(v => v.art === frage && v.art !== 'kurios' && v.weg === undefined && !v.zu);
+
+const DUELLBLATT = { gut: 'duellGut', offen: 'duellOffen', schlecht: 'duellSchlecht' } as const satisfies Record<Duellausgang, string>;
+/** Einladung annehmen oder ablehnen (Runde 0) oder eine Frage beantworten. Jede Antwort gilt sofort, dazwischen darf gespeichert werden. Nach der letzten steht es in der Zeitung. */
+export function duelliere(p: Partie, s: Staat, nr: number, antwort: number): Ergebnis {
+  const g = mitGegner(p, s) ? gegenlauf(s) : null, d = g?.duell, T = DUELLRAHMEN.nein, nein = (text: string, n = 0): Ergebnis => ({ ok: false, grund: fuelle(text, { n, datum: g ? datum(g.wahl - R.duell) : '' }) });
+  if (!g || monat(p) !== g.wahl - R.duell) return nein(g && monat(p) < g.wahl - R.duell ? T.zuFrueh : T.zu);
+  if (d?.vertreten) return nein(T.vertreten);
+  const n = (d?.antworten.length ?? 0) + 1;
+  if (d && n > d.fragen.length) return nein(T.fertig);
+  if (nr === 0) {
+    if (d) return nein(T.drin, n);
+    if (antwort !== 0 && antwort !== 1) return nein(T.unbekannt);
+    g.duell = antwort ? { ...radiofragen(p, s, g), antworten: [], vorher: s.politik.zustimmung } : { fragen: [], belege: [], antworten: [], vertreten: true };
+    return { ok: true };
+  }
+  if (!d) return nein(T.draussen);
+  if (nr !== n) return nein(nr < n ? T.beantwortet : T.zuWeit, n);
+  const frage = d.fragen[n - 1], belegt = d.belege[n - 1];
+  if (![0, 1, 2].includes(antwort)) return nein(T.unbekannt);
+  if (antwort === 2 && OHNE_FLUNKERN.includes(frage)) return nein(belegt ? T.ernst : T.ernstOhne);
+  const v = antwort === 1 ? zuHalbieren(g, frage) : undefined, echo = landesecho(d);
+  d.antworten.push(antwort);
+  stoss(s, GEGNERRAHMEN.duell, duellwirkung(g, belegt, antwort));
+  stoss(s, GEGNERRAHMEN.zugehoert, landesecho(d) - echo);
+  if (v) { v.zu = true; ohneWelle(s, () => kuerze(s, vorwurfsgrund(g, v), R.zugegeben)); }
+  if (n === d.fragen.length) druckeGegner(p, s, DUELLBLATT[duellstand(d).ausgang], g.partei);
+  return { ok: true };
+}
+
+/** Der Monat danach. Wer die Einladung liegen ließ, war vertreten. Wer geflunkert hat, wird geprüft, und das dämpft auch keine Presseaufsicht. */
+function nachDemDuell(p: Partie, s: Staat, g: Gegenlauf): void {
+  const d = g.duell ??= { fragen: [], belege: [], antworten: [], vertreten: true }, n = geflunkert(g), { gruppe } = gegnerfigur(g.partei), punkte = n * R.staerke * R.studio.geprueft;
+  if (!n || d.geprueft) return;
+  d.geprueft = true;
+  s.bezirke.forEach((_, i) => setzeNachhall(s, i, GEGNERRAHMEN.geprueft, { [gruppe]: punkte }));
+  melde(p, s.nr, fuelle(DUELLRAHMEN.meldungGeprueft, { gruppe: GRUPPEN[gruppe].name, zahl: `−${String(-punkte).replace('.', ',')}` }), 'warnung');
 }
 
 /* ---------- Monat für Monat ---------- */
@@ -248,8 +357,10 @@ export function gegnerMonat(p: Partie, s: Staat, alle: Ursachen[], rest: number)
     if (istErledigt(p, s, v)) erledige(p, s, g, v); else belaste(s, g, v, gewicht(p, s, v, alle, rest));
   }
   const heute = g.reise.find(x => x.monat === m);
-  if (heute && !heute.leer) rede(s, g, heute.bezirk);
+  if (heute && !heute.leer && !faelltAus(g, m)) rede(s, g, heute.bezirk);
   deckle(s, g);
+  if (rest === R.duell + 1) melde(p, s.nr, fuelle(GEGNERRAHMEN.meldungDuell, gegnerworte(g.partei)), 'info');
+  if (rest < R.duell) nachDemDuell(p, s, g);
   // Genau einen Monat vorher steht fest, wo es weitergeht. Danach ändert sich das nicht mehr.
   if ((R.reden as readonly number[]).includes(rest - 1) && !g.reise.some(x => x.monat === m + 1)) g.reise.push({ bezirk: naechsteStation(s, g), monat: m + 1 });
   fasseZusammen(s);
@@ -259,12 +370,21 @@ export function gegnerMonat(p: Partie, s: Staat, alle: Ursachen[], rest: number)
 
 /* ---------- Nach der Wahl ---------- */
 
-/** Du hast gewonnen und bist fair geblieben. Grollt dir ihre Partei noch wegen einer gebrochenen Zusage, ist das jetzt vorbei. */
-export function versoehne(s: Staat, m: number): void {
+/** Du hast gewonnen. Bist du fair geblieben, endet der Groll ihrer Partei wegen einer gebrochenen Zusage. Hast du im Radio geflunkert, stimmt sie eine Weile gegen dich. */
+export function nachDemSieg(s: Staat, m: number): void {
   const g = s.gegner, { groll } = s.politik;
-  if (!g || g.wahl !== m || (groll[g.partei] ?? -1) <= m) return;
+  if (!g || g.wahl !== m) return;
+  const bis = groll[g.partei] ?? -1;
+  if (geflunkert(g)) { groll[g.partei] = Math.max(bis, m + R.groll); return; }
+  if (bis <= m) return;
   delete groll[g.partei];
   g.versoehnt = true;
+}
+
+/** Die Zeitung nach deinem Sieg. Das Blatt ihrer Leute sagt auch, wer verloren hat. Unter Aufsicht fehlt es meist, dann steht es im Flugblatt. */
+export function druckeSieg(p: Partie, s: Staat, bezirk: number, prozent: number): void {
+  const g = s.gegner?.wahl === monat(p) ? s.gegner : null, blatt = g && BLATTLISTE.find(b => BLAETTER[b].gruppe === gegnerfigur(g.partei).gruppe);
+  drucke(p, s, 'wahlGewonnen', bezirk, { p: prozent, ...(g && gegnerworte(g.partei)) }, undefined, blatt ? { [blatt]: [WAHLBLATT[darfScherzen(p, s) ? g.partei : 'nuechtern']], flugblatt: [WAHLBLATT.flugblatt] } : {});
 }
 
 /** Das Gesetz, das die Gegenseite nach ihrem Sieg im Monat `wahl` einführt. null, wenn sie keins hat oder es schon gilt */
@@ -283,12 +403,13 @@ export function uebernimm(p: Partie, s: Staat, wahl: number): string {
   return ` ${fuelle(darfScherzen(p, s) ? `${bleibt} ${schluessel}` : bleibt, worte)}`;
 }
 
-/** Was in diesem Monat über die Gegenseite in der Zeitung steht, höchstens eine Ausgabe. Beim Gerücht weiß noch niemand, wer es wird. */
+/** Was in diesem Monat über die Gegenseite in der Zeitung steht, höchstens eine Ausgabe. Beim Gerücht weiß noch niemand, wer es wird. Der Monat des Radioduells gehört der Sendung, siehe `duelliere`. */
 export function druckeGegnerMonat(p: Partie, s: Staat, rest: number): void {
   if (!mitGegner(p, s)) return;
-  const g = gegenlauf(s), m = monat(p), hier = g?.reise.find(x => x.monat === m);
+  const g = gegenlauf(s), m = monat(p), hier = g?.reise.find(x => x.monat === m), probe = g && rest < R.duell ? duellprobe(g, !darfScherzen(p, s)) : null;
   if (rest === R.geruecht) druckeGegner(p, s, 'gegnerGeruecht', null);
   else if (g?.seit === m) druckeGegner(p, s, 'gegnerAntritt', g.partei);
-  else if (g && hier) druckeGegner(p, s, hier.leer ? 'gegnerLeer' : 'gegnerRede', g.partei, hier.bezirk, (R.reden as readonly number[]).indexOf(rest));
-  else if (g?.versprechen && uebernommen(s, g) && s.politik.wechsel[g.versprechen.gesetz]?.seit === m) druckeGegner(p, s, 'gegnerUebernommen', g.partei);
+  else if (g && probe !== null) druckeGegner(p, s, 'duellGeprueft', g.partei, -1, -1, probe);
+  else if (g && hier) druckeGegner(p, s, faelltAus(g, m) ? 'duellAbsage' : hier.leer ? 'gegnerLeer' : 'gegnerRede', g.partei, hier.bezirk, (R.reden as readonly number[]).indexOf(rest));
+  else if (rest !== R.duell && g?.versprechen && uebernommen(s, g) && s.politik.wechsel[g.versprechen.gesetz]?.seit === m) druckeGegner(p, s, 'gegnerUebernommen', g.partei);
 }

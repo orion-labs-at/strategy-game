@@ -1,12 +1,13 @@
 import { fotografiereStadt } from '../ansicht/stadtfoto';
-import { zitat, type Entscheidung, type Stadtstil } from '../schnittstelle';
+import { GEGNERRAHMEN, zitat, type Entscheidung, type Stadtstil } from '../schnittstelle';
 import { gleiche, h, nochMonate } from './buero/baustein';
+import { draengt, nachEile, vonSelbst } from './buero/drang';
 import { folgenblock } from './buero/folgenblock';
 import { klammer, passbild } from './buero/zeichnung';
 import { druckwaechter, zeigeRest } from './dom';
 import type { Leitstand } from './leitstand';
 
-const VORGANG: Record<Entscheidung['art'], string> = { ereignis: 'Vorgang', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf', innenstadt: 'Stadtbild' };
+const VORGANG: Record<Entscheidung['art'], string> = { ereignis: 'Vorgang', angebot: 'Angebot', ziel: 'Ziel', versprechen: 'Wahlkampf', innenstadt: 'Stadtbild', duell: 'Einladung' };
 /** So lange liegt die Akte nach dem Stempel noch da */
 const STEMPEL_MS = 950;
 /** Eine frisch aufgegangene Akte nimmt so lange keine Antwort an. Sonst trifft der zweite Klick eines Doppelklicks eine Entscheidung. */
@@ -17,18 +18,16 @@ const RUHE_MS = 1500;
 const FOTO = { breite: 840, hoehe: 330 }, FOTO_MS = 60;
 const FOTOTEXT: Record<Stadtstil, string> = { alt: 'So sieht die Stadt danach aus: Marktplatz mit Brunnen, Giebelhäuser mit roten Ziegeldächern', neu: 'So sieht die Stadt danach aus: breite Straße mit Autos, helle Häuser mit flachen Dächern' };
 
-/**
- * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen, Innenstädte. Das Spiel läuft weiter.
- * Von selbst erscheint nur, was eine Frist hat, und nur über dem freien Land. Alles andere wartet als Knopf oben und als Depesche auf dem Schreibtisch.
- */
-/** Der letzte Monat der Bedenkzeit läuft. */
-const draengt = (e: Entscheidung): boolean => e.in !== null && e.in <= 1;
 const merkschluessel = (e: Entscheidung): string => draengt(e) ? `${e.schluessel}!` : e.schluessel;
 
+/**
+ * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen, Innenstädte. Das Spiel läuft weiter, nur bei der Einladung ins Radio nicht.
+ * Von selbst erscheint nur, was eine Frist hat, und nur über dem freien Land. Alles andere wartet als Knopf oben und als Depesche auf dem Schreibtisch.
+ */
 export class Entscheidungskarte {
   private readonly kasten = h('section', { class: 'akte', role: 'dialog', 'aria-label': 'Entscheidung', tabindex: -1, hidden: true });
   private readonly grund = h('div', { class: 'akte-grund', hidden: true, onclick: () => this.verschiebe() });
-  private readonly marke = h('button', { class: 'offene-fragen', hidden: true, onclick: () => this.oeffne() });
+  private readonly marke = h('button', { class: 'offene-fragen', hidden: true, onclick: () => { const { duell } = this.leitstand; if (duell.wartet) duell.oeffne(); else this.oeffne(); } });
   /** Auf später verschobene Fragen. Im letzten Monat der Bedenkzeit zählt ein eigener Schlüssel, damit sich jede Frage noch einmal meldet. */
   private readonly spaeter = new Set<string>();
   /** Gezielt aufgeschlagen, bleibt auch über Büro und Weltkarte liegen */
@@ -38,7 +37,7 @@ export class Entscheidungskarte {
   /** Ein Ziel gilt erst beim zweiten Klick, denn es lässt sich nicht zurücknehmen. */
   private vorgemerkt = -1;
   private frischBis = 0;
-  /** Nach „Später“ schiebt sich bis zu diesem Monat keine andere Akte nach. */
+  /** Nach „Später“ schiebt sich bis zu diesem Monat keine andere Akte nach, außer sie drängt. */
   private ruheBis = 0;
   /** Wer die Akte geholt hat, bekommt danach den Fokus zurück. */
   private rufer: Element | null = null;
@@ -59,6 +58,8 @@ export class Entscheidungskarte {
   private nimmZurueck(e: Entscheidung): void { this.spaeter.delete(e.schluessel); this.spaeter.delete(`${e.schluessel}!`); }
 
   get offen(): boolean { return !this.kasten.hidden; }
+  /** Das Studio wartet nur diesen einen Monat. Solange die Einladung vor dir liegt, steht deshalb die Uhr, bis du antwortest oder sie weglegst. */
+  get haeltUhrAn(): boolean { return this.offen && this.zeigt?.art === 'duell' && !this.gestempelt; }
   /** Eine Innenstadt eilt nie. Wer sie weglegt, wird nicht weiter an sie erinnert. Sie bleibt auf dem Schreibtisch und an ihrem Rathaus. */
   readonly meldetSich = (e: Entscheidung): boolean => e.art !== 'innenstadt' || !this.spaeter.has(e.schluessel);
   private rolle(): void { zeigeRest(this.kasten.querySelector('.akte-mitte')); }
@@ -76,7 +77,7 @@ export class Entscheidungskarte {
 
   /** Schlägt eine offene Entscheidung auf, ohne Angabe die eiligste */
   oeffne(schluessel?: string): void {
-    const e = this.leitstand.spiel.entscheidungen().find(x => x.schluessel === schluessel) ?? this.leitstand.offeneFragen()[0];
+    const e = this.leitstand.spiel.entscheidungen().find(x => x.schluessel === schluessel) ?? nachEile(this.leitstand.offeneFragen())[0];
     if (!e) return;
     if (!this.kasten.contains(document.activeElement)) this.rufer = document.activeElement;
     this.leitstand.waehleBau(null);
@@ -101,21 +102,21 @@ export class Entscheidungskarte {
     if (!gewaehlt) this.gewaehlt = null;
     // Wer gerade baut, ein Gebäude ansieht oder in einem Fenster liest, wird nicht unterbrochen. Dann wartet die Frage oben als Knopf.
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
-    const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, ruhig = lage.zeit.monat >= this.ruheBis && jetzt - leitstand.zuletztGeklickt > RUHE_MS;
-    const vonSelbst = stoert ? null : alle.find(e => e.in !== null && (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (ruhig || e.schluessel === war)) ?? null;
-    const { schautZu } = leitstand, e = schautZu ? null : gewaehlt ?? vonSelbst, eilig = alle.some(draengt);
+    const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, geklickt = jetzt - leitstand.zuletztGeklickt <= RUHE_MS;
+    const selbst = stoert ? null : vonSelbst(alle, war, lage.zeit.monat < this.ruheBis, e => (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (!geklickt || e.schluessel === war));
+    const { schautZu } = leitstand, studio = leitstand.duell.wartet, e = schautZu ? null : gewaehlt ?? selbst, eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
-    const stand = JSON.stringify([e, laut.length, laut[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis]);
+    const stand = JSON.stringify([e, laut.length, laut[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis, studio]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.zeigt = e;
     const hatteFokus = this.kasten.contains(document.activeElement);
     this.kasten.hidden = !e;
     this.grund.hidden = !e || !verdeckt;
-    // Im Büro liegen die offenen Fragen als Depeschen auf dem Tisch.
-    this.marke.hidden = !!e || !laut.length || leitstand.staat.offen || schautZu;
-    this.marke.classList.toggle('eilig', eilig);
-    this.marke.textContent = laut.length === 1 ? `Offen: ${laut[0].titel}` : `${laut.length} offene Fragen`;
+    // Im Büro liegen die offenen Fragen als Depeschen auf dem Tisch. Wer mitten in der Sendung gegangen ist, findet hier zurück.
+    this.marke.hidden = !!e || !laut.length && !studio || leitstand.staat.offen || schautZu;
+    this.marke.classList.toggle('eilig', eilig || studio);
+    this.marke.textContent = studio ? GEGNERRAHMEN.studio : laut.length === 1 ? `Offen: ${laut[0].titel}` : `${laut.length} offene Fragen`;
     if (e) this.zeichne(e, laut.filter(x => x.schluessel !== e.schluessel).length);
     else if (hatteFokus) this.gibFokusZurueck();
   }
@@ -124,7 +125,7 @@ export class Entscheidungskarte {
     const ziel = this.rufer;
     this.rufer = null;
     if (ziel instanceof HTMLElement && ziel.isConnected && ziel.offsetParent) ziel.focus({ preventScroll: true });
-    else this.leitstand.wurzel.querySelector<HTMLElement>('.buero:not([hidden])')?.focus({ preventScroll: true });
+    else this.leitstand.fangeFokus();
   }
 
   private zeichne(e: Entscheidung, weitere: number): void {
@@ -144,7 +145,7 @@ export class Entscheidungskarte {
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
           e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),
-          h('span', {}, s ? '' : `${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
+          h('span', {}, s ? '' : `${e.art === 'duell' ? 'Die Uhr steht so lange. ' : ''}${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
     this.malFotos();
     this.rolle();
   }
@@ -192,7 +193,7 @@ export class Entscheidungskarte {
   private waehle(e: Entscheidung, i: number): void {
     if (performance.now() < this.frischBis) return;
     if (e.art === 'ziel' && this.vorgemerkt !== i) { this.vorgemerkt = i; this.frischBis = performance.now() + SCHONFRIST_MS / 2; this.aktualisiere(); return; }
-    const r = this.leitstand.befiehl(e.wahlen[i].aktion);
+    const a = e.wahlen[i].aktion, r = this.leitstand.befiehl(a);
     this.fehler = r.ok ? '' : r.grund;
     if (r.ok) {
       this.nimmZurueck(e);
@@ -203,5 +204,6 @@ export class Entscheidungskarte {
       this.zeichne(e, 0);
     }
     this.leitstand.zeigeAn();
+    if (a.art === 'duell' && a.antwort) this.leitstand.duell.oeffne();
   }
 }

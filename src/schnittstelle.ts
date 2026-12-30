@@ -67,9 +67,10 @@ export type { Stadtgesicht, Stadtstil };
 export { STILLISTE };
 export { SCHNAPSORTE, type Schauplatz, type Schnapsgruppe, type Schnapsidee, type Schnapsort } from './werte/schnapsideen';
 export type { Kuriositaet, Umzug } from './kuriosesicht';
-export type { Gegenkandidat, Gegenstation, Gegenversprechen, Kundgebung, Nachspiel, Redetermin, Vorwurfsansicht } from './gegnersicht';
+export type { Duellansicht, Duellantwort, Gegenkandidat, Gegenstation, Gegenversprechen, Kundgebung, Nachspiel, Redetermin, Vorwurfsansicht } from './gegnersicht';
 /** Feste Worte rund um die Gegenkandidatur: Überschriften, Knöpfe, Stempel. Platzhalter füllt `fuelle`, oft mit `gegnerworte`. */
-export { GEGNERRAHMEN, gegnerworte, type Vorwurfsart } from './werte/gegnertexte';
+export { DUELLRAHMEN, GEGNERRAHMEN, gegnerworte, type Duellfrage, type Vorwurfsart } from './werte/gegnertexte';
+export type { Duellausgang } from './logik';
 export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';

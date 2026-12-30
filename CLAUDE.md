@@ -32,7 +32,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `src/satiresicht.ts` | Teil der Schnittstelle: Anzeigen, Radio, Plakate, Tafeln, Zettel, Titel | `logik/index.ts`, `werte` |
 | `src/vereinssicht.ts` | Teil der Schnittstelle: Vereinsregister, wer hinter einem Vereinsbrief steht, „Warum jetzt“ bei Vereinsakten | `logik/index.ts`, `werte` |
 | `src/kuriosesicht.ts` | Teil der Schnittstelle: Easter Eggs, Spuren, Fundstücke und Umzüge, was gerade wo ist | `logik/index.ts`, `werte` |
-| `src/gegnersicht.ts` | Teil der Schnittstelle: wer vor der Wahl gegen dich antritt, seine Vorwürfe, Reisen, das Podest auf der Karte und was er am Wahlabend sagt | `logik/index.ts`, `werte` |
+| `src/gegnersicht.ts` | Teil der Schnittstelle: wer vor der Wahl gegen dich antritt, seine Vorwürfe, Reisen, das Radioduell mit allen Karten, das Podest auf der Karte und was er am Wahlabend sagt | `logik/index.ts`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/klang` | Musik und Geräusche, ganz im Code erzeugt | Typen aus `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht`, `klang` |
@@ -53,7 +53,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
 | `scherz` | Wann gelacht werden darf und worauf eine Zeile wartet (`Moment`) |
 | `vereine` | Acht Vereine in vier Paaren: Wortführer, woraus sie wachsen, Fahrplan, Größen. Ihre Briefe stehen in `leserbriefe`, ihre Akten in `ereignisse`, jeweils mit dem Feld `verein` |
-| `gegner`, `gegnertexte` | Gegenkandidatur vor der Wahl: Zeitplan und Wirkung, die drei Figuren und alles, was sie sagen. Ihre nüchternen Schlagzeilen stehen in `presse` |
+| `gegner`, `gegnertexte` | Gegenkandidatur und Radioduell vor der Wahl: Zeitplan und Wirkung, die drei Figuren, alles, was sie sagen, und deine Antworten. Ihre nüchternen Schlagzeilen stehen in `presse` |
 | `anzeigen`, `radio`, `fundstuecke`, `titel` | Satire am Rand: Anzeigen und Plakate, Sendungen, Tafeln, Zettel und Sätze der Beraterin, Titel am Wahlabend |
 | `kuriositaeten` | Easter Eggs, Spuren der Vereine und Fundstücke: wann, wo, welcher Text und was daran stimmt. Quellen als Kommentar |
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
@@ -71,7 +71,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `bezirke`, `kennzahlen`, `bilanz`, `versorgung` | Menschen und Arbeit je Bezirk, Abfragen, Warenbilanz, Vorausrechnung |
 | `volk`, `haushalt`, `nothilfe` | Essen, Heizen, Zuzug, Wohnstufen, Steuern und Ausgaben, Hilfe |
 | `politik`, `stimmung`, `wahl` | Gesetze und Versprechen, Ursachen und Streik, Wahlkampf, Wahl und Umsturz |
-| `gegner` | Gegenkandidatur: wer antritt, was er dir vorwirft, was es kostet, wann es erledigt ist und was nach der Wahl davon bleibt |
+| `gegner` | Gegenkandidatur: wer antritt, was er dir vorwirft, was es kostet, wann es erledigt ist und was nach der Wahl davon bleibt. Radioduell: welche Fragen kommen, was eine Antwort bewegt und wie es ausgeht |
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
 | `innenstadt` | Alt oder neu: welche Stadt offen ist, Bezahlen, Fertigstellung, `stadtgesicht` für die Karte |
 | `schnapsideen` | Erlassen, Ruhezeit, welches Nachspiel kommt, dazu Zwerg, Rakete und Biergärten für die Karte |
@@ -97,7 +97,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 - **Flach:** `schilder`, `stimmungsbild`, `lagekarte`, `weltbild`, `warenbilder`, `flagge`, `farben`
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`
-- **Fenster:** `entscheidungskarte`, `titelblatt`, `ansichtskarte` (Gruß aus einer fertigen Stadt), `ende`, `wahlkarte`, `menue`, `einstellungen`, `speicher`, `marktfenster` und `handelsblatt` (Handel), `weltfenster`, `staatenblatt`, `staatseditor` (Europa)
+- **Fenster:** `entscheidungskarte`, `titelblatt`, `ansichtskarte` (Gruß aus einer fertigen Stadt), `duell` (Radiostudio vor der Wahl, die Uhr steht so lange), `ende`, `wahlkarte`, `menue`, `einstellungen`, `speicher`, `marktfenster` und `handelsblatt` (Handel), `weltfenster`, `staatenblatt`, `staatseditor` (Europa)
 - **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `wahlkampf`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
 - **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`
 

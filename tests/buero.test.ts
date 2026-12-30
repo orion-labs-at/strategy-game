@@ -6,7 +6,7 @@ import { istFrau } from '../src/oberflaeche/portraet';
 import { freierEigener, hebeAuf, platzzustand, PLAETZE, rettung, speichere, type Ablage } from '../src/oberflaeche/speicher';
 import { akteZu } from '../src/oberflaeche/zeitleiste';
 import type { Buero } from '../src/oberflaeche/buero/blatt';
-import { draengendster, wartend } from '../src/oberflaeche/buero/drang';
+import { draengendster, nachEile, vonSelbst, wartend } from '../src/oberflaeche/buero/drang';
 import { vorschau } from '../src/oberflaeche/buero/folgen';
 import { Presse } from '../src/oberflaeche/buero/presse';
 import { auffaellig, unterlage } from '../src/oberflaeche/buero/schreibtisch';
@@ -184,6 +184,19 @@ describe('Anzeigen passen zum Spiel', () => {
     weg.add('i-Bremen');
     expect(zeigt()).toBe('e,z,i-Köln');
     expect(zeigt(true)).toBe('e');
+  });
+
+  it('von selbst kommt zuerst, was diesen Monat verfällt, auch gleich nach „Später“', () => {
+    const e = (schluessel: string, frist: number | null): Entscheidung => ({ art: 'ereignis', schluessel, in: frist }) as Entscheidung, alle = [e('ziel', null), e('zeche', 3), e('radio', 1)];
+    const weg = new Set<string>(), auf = (war?: string, ruhe = false, liste = alle): string | undefined => vonSelbst(liste, war, ruhe, x => !weg.has(x.schluessel))?.schluessel;
+    expect(auf()).toBe('radio');
+    expect(auf('zeche'), 'wer gerade liest, wird nicht unterbrochen').toBe('zeche');
+    weg.add('zeche');
+    expect(auf('zeche', true), 'die Einladung ins Radio wartet nicht bis zum nächsten Monat').toBe('radio');
+    weg.clear();
+    weg.add('radio');
+    expect([auf('radio', true), auf('radio')], 'was Zeit hat, wartet die Ruhe ab').toEqual([undefined, 'zeche']);
+    expect(nachEile(alle).map(x => x.schluessel)).toEqual(['radio', 'ziel', 'zeche']);
   });
 
   it('Passbilder passen zum Beruf', () => {

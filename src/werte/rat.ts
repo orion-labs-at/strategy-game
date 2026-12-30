@@ -47,8 +47,8 @@ export const LANDRAT = {
   wortPuffer: 1.1,
   /** Geht Nahrung oder Kohle zu Ende, kommt alles, was dagegen hilft, vor den Rest */
   notGewicht: { achtung: 1.5, schlecht: 3 },
-  /** Besuche lohnen sich erst kurz vor der Wahl, denn die Freude verfliegt. */
-  besuchAb: 4,
+  /** Besuche lohnen sich erst kurz vor der Wahl, denn die Freude verfliegt. Fünf Monate vorher ist die erste Rede der Gegenseite. */
+  besuchAb: 5,
   /** Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch so viel mehr. */
   stationGewicht: 1.6,
   /** So viel wichtiger wird, was einen offenen Vorwurf aus der Welt schafft. */

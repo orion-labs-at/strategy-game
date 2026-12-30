@@ -9,6 +9,7 @@ import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
 import { Berater } from './berater';
 import { Depeschen } from './depeschen';
+import { Duell } from './duell';
 import { wartend } from './buero/drang';
 import { nimmBilderAuf } from './dom';
 import { ladeEinstellungen, merkeEinstellungen, type Einstellungen } from './einstellungen';
@@ -71,6 +72,8 @@ export class Leitstand {
   readonly markt: Marktfenster;
   readonly warum: Warumfenster;
   readonly ende: Ende;
+  /** Das Radiostudio vor der Wahl */
+  readonly duell: Duell;
   readonly berater: Berater;
   /** Akte mit der offenen Entscheidung. Der Schreibtisch schlägt sie gezielt auf. */
   readonly akte: Entscheidungskarte;
@@ -132,6 +135,7 @@ export class Leitstand {
     this.markt = new Marktfenster(this);
     this.warum = new Warumfenster(this);
     this.ende = new Ende(this);
+    this.duell = new Duell(this);
     this.berater = new Berater(this);
     this.akte = new Entscheidungskarte(this);
     this.zeigertext = new Zeigertext(this);
@@ -145,7 +149,7 @@ export class Leitstand {
   get kamera() { return this.buehne.kamera; }
   get imLand(): boolean { return this.lage.umfang === 'land'; }
   /** Ein großes Fenster oder die Lagekarte liegt über dem Land. */
-  get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.lagekarte.gross; }
+  get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.duell.offen || this.lagekarte.gross; }
 
   starte(): void {
     richteEingabeEin(this);
@@ -158,7 +162,7 @@ export class Leitstand {
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.akte.haeltUhrAn; }
 
   /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {
@@ -192,9 +196,9 @@ export class Leitstand {
     k.aktualisiere(vergangen, ruhig);
     this.sucheFeld();
     this.pruefe();
-    // Unter Weltfenster und Büro ist vom Land nichts zu sehen. Dann bekommen sie die Rechenzeit.
+    // Unter Weltfenster, Büro und Studio ist vom Land nichts zu sehen. Dann bekommen sie die Rechenzeit.
     if (this.welt.offen) this.welt.zeichne(ruhig ? 2 : t / 1000);
-    else if (!this.staat.offen) this.buehne.zeichne({
+    else if (!this.staat.offen && !this.duell.offen) this.buehne.zeichne({
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
       ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [], kurioses: this.kurioses.bilder, umzug: this.kurioses.umzug, kundgebung: this.kundgebung,
@@ -262,6 +266,11 @@ export class Leitstand {
     this.probeFuer = '';
     this.zeigeAn();
     return e;
+  }
+
+  /** Der Knopf, auf dem der Fokus lag, ist weg. Weiter geht es im Büro, bei der offenen Akte, beim Knopf darüber oder beim Knopf „Büro“. */
+  fangeFokus(): void {
+    ['.buero:not([hidden])', '.akte:not([hidden])', '.offene-fragen:not([hidden])', '.bueroknopf'].map(x => this.wurzel.querySelector<HTMLElement>(x)).find(x => x)?.focus({ preventScroll: true });
   }
 
   setzeTempo(stufe: number): void {
@@ -536,6 +545,7 @@ export class Leitstand {
     this.akte.vergiss();
     this.staat.vergiss();
     this.ende.vergiss();
+    this.duell.vergiss();
     this.ton.vergiss();
     this.zeigeAn();
     this.ersterBlick();

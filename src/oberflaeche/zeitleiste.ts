@@ -75,6 +75,8 @@ export class Zeitleiste {
   private weg(t: Termin, n: number): HTMLElement | null {
     const l = this.leitstand, knopf = (name: string, f: () => void) => el('button', { class: 'verweis', 'data-merk': `t${n}`, onclick: () => { this.auf = -1; this.stand = ''; f(); } }, name);
     if (t.feld >= 0) return knopf('Auf der Karte zeigen', () => { l.staat.schalte(false); l.markt.schalte(false); l.zeigeFeld(t.feld); l.waehle(l.karte.bebaut[t.feld]); });
+    const einladung = t.titel.startsWith('Radioduell') && !t.in ? l.spiel.entscheidungen().find(e => e.art === 'duell') : undefined;
+    if (einladung) return knopf('Akte öffnen', () => l.zeigeEntscheidung(einladung.schluessel));
     switch (t.art) {
       case 'wahl': case 'streik': return knopf('Gruppen und Bezirke', () => l.schalteStaat(true, 'volk'));
       case 'abstimmung': case 'versprechen': return knopf('Zum Parlament', () => l.schalteStaat(true, 'gesetze'));
@@ -82,7 +84,7 @@ export class Zeitleiste {
       case 'ziel': return knopf('Zum Schreibtisch', () => { if (l.imLand) l.schalteStaat(true, 'schreibtisch'); else l.schalteWelt(true, 'ziele'); });
       case 'steuer': case 'raten': return knopf('Zum Haushalt', () => l.schalteStaat(true, 'haushalt'));
       case 'winter': return knopf('Kohle prüfen', () => l.schalteHandel(true, 'kohle'));
-      case 'ankuendigung': return t.titel.startsWith('Weltmarkt') ? knopf('Zum Handel', () => l.schalteHandel(true)) : t.titel.startsWith('Nachspiel') ? knopf('Zu den Schnapsideen', () => l.schalteStaat(true, 'schnapsideen')) : t.titel.startsWith('Rede von') ? knopf('Zum Bezirk', () => l.staat.schlageAuf('volk', { bezirk: t.bezirk })) : null;
+      case 'ankuendigung': return t.titel.startsWith('Weltmarkt') ? knopf('Zum Handel', () => l.schalteHandel(true)) : t.titel.startsWith('Nachspiel') ? knopf('Zu den Schnapsideen', () => l.schalteStaat(true, 'schnapsideen')) : t.titel.startsWith('Radioduell') ? knopf('Zum Wahlkampf', () => l.schalteStaat(true, 'wahlkampf')) : t.titel.startsWith('Rede von') ? knopf('Zum Bezirk', () => l.staat.schlageAuf('volk', { bezirk: t.bezirk })) : null;
       default: return null;
     }
   }

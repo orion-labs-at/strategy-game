@@ -5,12 +5,14 @@
 import {
   besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, imBau, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
 import { figurwerte } from './werte/figuren';
 import type { GebaeudeTyp } from './werte/gebaeude';
+import { GEGNER } from './werte/gegner';
+import { DUELLRAHMEN, gegnerworte } from './werte/gegnertexte';
 import { INNENSTAEDTE, innenstadtpreis, STADTSTILE, STILLISTE, type Innenstadt, type Innenstadtwerte, type Stadtstil } from './werte/innenstadt';
 import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from './werte/handel';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
@@ -22,7 +24,7 @@ import type { Steuer } from './werte/steuern';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
 import { EUROPA } from './werte/europa';
 import { GROESSEN, landwerte, MEERE, OFFEN, REGIONEN, STAERKEN, STAERKENLISTE, STAERKEREGEL, type Flagge, type Landschaft, type Offen, type Staerke } from './werte/welt';
-import { anzahlText, gross, imBezirk, inMonaten, satz, zitat } from './werte/themen';
+import { anzahlText, fuelle, gross, imBezirk, inMonaten, satz, zitat } from './werte/themen';
 import { ZIELREGEL, zielwerte } from './werte/ziele';
 import { vereinsursache } from './vereinssicht';
 
@@ -350,7 +352,7 @@ export function dossier(p: Partie, nr: number): Dossier {
 export interface Entscheidung {
   /** Bleibt gleich, solange dieselbe Frage offen ist */
   schluessel: string;
-  art: 'ereignis' | 'angebot' | 'ziel' | 'versprechen' | 'innenstadt';
+  art: 'ereignis' | 'angebot' | 'ziel' | 'versprechen' | 'innenstadt' | 'duell';
   titel: string; text: string;
   /** Wer dir schreibt. `figur` ist gesetzt, wenn du ihn wiedertriffst. */
   absender: { name: string; amt: string; ort: string; figur: string | null } | null;
@@ -371,6 +373,13 @@ export interface Entscheidung {
 export function versprechensfolgen(p: Partie, s: Staat): Folge[] {
   const { sofort, gehalten, gebrochen } = wortfolgen(p, s);
   return [{ text: `sofort +${rund(sofort)} bei allen`, gut: true }, { text: `gehalten +${rund(gehalten)} bei allen`, gut: true }, { text: `gebrochen −${rund(kommtAn(s, gebrochen))} bei allen`, gut: false }];
+}
+
+/** Was im Radioduell auf dem Spiel steht, so wie es heute ankäme, für die Einladung und fürs Studio */
+export function duelleinsatz(s: Staat, g: Gegenlauf) {
+  const T = DUELLRAHMEN.einladung, letzte = g.reise.find(r => r.monat === g.wahl - 1), punkte = GEGNER.staerke * GEGNER.studio.land;
+  const worte = { ...gegnerworte(g.partei), plus: `+${rund(punkte)}`, minus: `−${rund(kommtAn(s, -punkte))}`, im: letzte ? imBezirk(s.bezirke[letzte.bezirk].name) : '' };
+  return { worte, leer: letzte?.leer, einsatz: fuelle(T.einsatz, { ...worte, rede: letzte && !letzte.leer ? fuelle(T.rede, worte) : '' }) };
 }
 
 export function entscheidungen(p: Partie): Entscheidung[] {
@@ -410,6 +419,17 @@ export function entscheidungen(p: Partie): Entscheidung[] {
           name: VERSPRECHEN[was].titel, text: `${VERSPRECHEN[was].text} ${versprechenStand(p, s, was)}`, grund: null, aktion: { art: 'versprechen' as const, was },
           folgen: versprechensfolgen(p, s),
         })),
+      ],
+    });
+  }
+  const gegen = gegenlauf(s);
+  if (gegen && !gegen.duell && m === gegen.wahl - GEGNER.duell) {
+    const T = DUELLRAHMEN.einladung, [wer] = [...GRUPPENLISTE].sort((a, b) => s.politik.stimmung[a] - s.politik.stimmung[b]), { worte, leer, einsatz } = duelleinsatz(s, gegen);
+    liste.push({
+      schluessel: `d-${gegen.wahl}`, art: 'duell', titel: T.titel, text: fuelle(`${T.text} ${einsatz}${leer ? ` ${T.redeLeer}` : ''}`, worte), in: 1, ...ohne, ursache: fuelle(T.ursache, { gruppe: GRUPPEN[wer].name, n: ganzeProzent(s.politik.stimmung[wer]) }),
+      wahlen: [
+        { name: T.weg, text: T.wegText, folgen: [{ text: 'keine Folgen', gut: true }], grund: null, aktion: { art: 'duell', runde: 0, antwort: 0 } },
+        { name: T.hin, text: T.hinText, folgen: [{ text: `gewonnen ${worte.plus} bei allen`, gut: true }, { text: `verloren ${worte.minus} bei allen`, gut: false }], grund: null, aktion: { art: 'duell', runde: 0, antwort: 1 } },
       ],
     });
   }

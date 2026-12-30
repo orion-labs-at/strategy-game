@@ -46,11 +46,11 @@ function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schl
   else notiere(p, s, text, WENDEPUNKTE.includes(art) ? 'wende' : 'schlagzeile', kopf.bezirk, NUR_BERICHT.includes(art) ? 'keiner' : kopf.schlecht ? 'schlecht' : 'gut', { anlass: art, ...(was && { was }) });
 }
 
-/** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. `was` merkt sich nur die Chronik. */
-export function drucke(p: Partie, s: Staat, art: Anlass, bezirk = -1, werte: Fuellung = {}, was?: Chronikeintrag['was']): void {
+/** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. `was` merkt sich nur die Chronik. `eigene` ersetzt die Sätze einzelner Blätter. */
+export function drucke(p: Partie, s: Staat, art: Anlass, bezirk = -1, werte: Fuellung = {}, was?: Chronikeintrag['was'], eigene: Vorlagen = {}): void {
   if (s.kern) return;
   const w = anlasswerte(art);
-  setze(p, s, { art, anlass: w.titel, schlecht: !!w.schlecht, bezirk }, w.texte, werte, zaehle(p, s, art), was);
+  setze(p, s, { art, anlass: w.titel, schlecht: !!w.schlecht, bezirk }, { ...w.texte, ...eigene }, werte, zaehle(p, s, art), was);
   if (art in THEMEN || Object.values(LAGE).includes(art)) merke(s, art);
 }
 
@@ -75,11 +75,11 @@ export function druckeEntscheidung(p: Partie, s: Staat, schlagzeile: string, wir
   setze(p, s, { art: 'entscheidung', anlass: schlagzeile, schlecht: GRUPPENLISTE.reduce((n, g) => n + (wirkung[g] ?? 0), 0) < -4, bezirk }, vorlagen, {}, zaehle(p, s, 'entscheidung'));
 }
 
-/** Neues von der Gegenseite. Darf gescherzt werden, hat sie eigene Sätze, sonst gilt die nüchterne Reihe. `nr`: die wievielte Rede es ist */
-export function druckeGegner(p: Partie, s: Staat, art: keyof typeof GEGNERPRESSE, partei: Oppositionspartei | null, bezirk = -1, nr = -1): void {
+/** Neues von der Gegenseite. Darf gescherzt werden, hat sie eigene Sätze, sonst gilt die nüchterne Reihe. `nr`: die wievielte Rede es ist. `probe`: was die Presse nachgerechnet hat */
+export function druckeGegner(p: Partie, s: Staat, art: keyof typeof GEGNERPRESSE, partei: Oppositionspartei | null, bezirk = -1, nr = -1, probe = ''): void {
   const w = anlasswerte(art), witzig = darfScherzen(p, s), eigene: Partial<Record<Oppositionspartei | 'alle', Vorlagen>> = GEGNERPRESSE[art], n = zaehle(p, s, art), titel = witzig && GEGNERTITEL[art];
   const rede = ((witzig && partei ? REDEN[partei] : REDEN_NUECHTERN)[nr] ?? REDEN_NUECHTERN[0]).kurz;
-  setze(p, s, { art, anlass: titel ? titel[n % titel.length] : w.titel, schlecht: !!w.schlecht, bezirk }, witzig ? partei && eigene[partei] || eigene.alle! : w.texte, { ...(partei && gegnerworte(partei)), rede }, n);
+  setze(p, s, { art, anlass: titel ? titel[n % titel.length] : w.titel, schlecht: !!w.schlecht, bezirk }, witzig ? partei && eigene[partei] || eigene.alle! : w.texte, { ...(partei && gegnerworte(partei)), rede, probe }, n);
 }
 
 /* ---------- Lagebericht ---------- */

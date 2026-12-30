@@ -11,7 +11,7 @@ import type { Buero } from '../src/oberflaeche/buero/blatt';
 import { Wahlkampf } from '../src/oberflaeche/buero/wahlkampf';
 import { fasseZusammen } from '../src/oberflaeche/depeschen';
 import { gegnerbild } from '../src/oberflaeche/portraet';
-import { naechsteAusgabe } from '../src/oberflaeche/titelblatt';
+import { istNachricht, naechsteAusgabe } from '../src/oberflaeche/titelblatt';
 import { neuesSpiel, type Gegenkandidat, type Kundgebung, type Spiel } from '../src/schnittstelle';
 import { GEGNERRAHMEN } from '../src/werte/gegnertexte';
 import { VEREINSLISTE } from '../src/werte/vereine';
@@ -114,6 +114,8 @@ describe('Zeitung und Meldungen am Rand', () => {
   it('eine ungelesene Ausgabe über die Gegenseite kommt vor allem anderen, aber nicht Monate später', () => {
     const alle = [{ nr: 9, monat: 20, art: 'entscheidung' }, { nr: 7, monat: 20, art: 'gegnerAntritt' }, { nr: 5, monat: 19, art: 'besuch' }], nr = (gezeigt: number, monat = 20): number | undefined => naechsteAusgabe(alle, gezeigt, monat)?.nr;
     expect([nr(5), nr(7), nr(9), nr(5, 21), nr(5, 22)]).toEqual([7, 9, undefined, 7, 9]);
+    expect(naechsteAusgabe([{ nr: 9, monat: 28, art: 'steuerGut' }, { nr: 8, monat: 28, art: 'duellGut' }], 5, 28)?.nr, 'das Radioduell auch').toBe(8);
+    expect(['entscheidung', 'gegnerRede', 'duellGeprueft', 'besuch'].map(art => istNachricht({ art }))).toEqual([true, true, true, false]);
   });
 
   it('gleiche Meldungen mit Ort sind ein Streifen, alles andere bleibt einzeln', () => {

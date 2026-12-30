@@ -98,12 +98,13 @@ const MOTIV: Record<string, string> = {
   menge: `${[[14, 30], [32, 24], [52, 28], [72, 23], [92, 29], [108, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y + 12}" r="6"/><path d="M${x - 9} 66V${y + 28}Q${x - 9} ${y + 19} ${x} ${y + 19}T${x + 9} ${y + 28}V66Z"/>`).join('')}<path d="M22 6H64V22H22ZM42 22H45V44H42Z"/><path class="s" d="M28 11H58M28 16H50"/>`,
   urne: '<path d="M30 34H90V64H30Z"/><path d="M26 28H94V34H26Z"/><path class="w" d="M46 30H74V32H46Z"/><path d="M50 8H74V28H50Z"/><path class="s" d="M56 14L60 20L68 10"/>',
   parlament: '<path d="M10 64V56H110V64ZM18 56V34H102V56ZM14 34L60 14L106 34Z"/><path class="w" d="M24 38H29V56H24ZM37 38H42V56H37ZM50 38H55V56H50ZM65 38H70V56H65ZM78 38H83V56H78ZM91 38H96V56H91Z"/><path d="M59 14V2H61V14ZM61 3H72V9H61Z"/>',
+  mikro: '<path d="M45 15Q45 4 60 4T75 15V30Q75 42 60 42T45 30ZM57 42H63V58H57ZM42 64Q44 56 60 56T78 64Z"/><path class="w" d="M50 13H70V16H50ZM50 20H70V23H50ZM50 27H70V30H50Z"/><path class="r" d="M36 12Q28 23 36 34M27 6Q15 23 27 40M84 12Q92 23 84 34M93 6Q105 23 93 40"/>',
 };
 const ZU: Record<string, readonly string[]> = {
   haus: ['wohnungsnot', 'enge', 'wohnen', 'wohnenGut', 'aufbau', 'stufe2', 'stufe3'], truemmer: ['truemmer', 'geraeumt'], brot: ['hunger', 'brotpreis', 'sattGut'], ofen: ['kaelte', 'strom'],
   fabrik: ['arbeitslos', 'leute', 'werke', 'werkstoff', 'rauch', 'wachstum', 'werkeGut', 'wachstumGut'], hof: ['hoefe', 'getreide', 'vieh', 'hofwege', 'hoefeGut', 'streikBauern'], laden: ['gueter', 'gueterGut'],
   geld: ['lohnsteuer', 'gewinnsteuer', 'steuerGut', 'lohnHoch', 'lohnTief', 'gewinnHoch', 'gewinnTief', 'verbrauchHoch', 'verbrauchTief'], menge: ['streik', 'streikDroht', 'streikAbgewendet', 'besuch', 'versprochen', 'gehalten', 'gebrochen', 'entscheidung', 'gegnerRede', 'gegnerLeer'],
-  urne: ['wahlkampf', 'umfrageGut', 'umfrageSchlecht', 'wahlGewonnen', 'wahlVerloren', 'gegnerGeruecht', 'gegnerAntritt'],
+  urne: ['wahlkampf', 'umfrageGut', 'umfrageSchlecht', 'wahlGewonnen', 'wahlVerloren', 'gegnerGeruecht', 'gegnerAntritt'], mikro: ['duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'duellGeprueft'],
 };
 /** Rasterbild zum Anlass der Ausgabe */
 export function druckbild(anlass: string): SVGElement {
