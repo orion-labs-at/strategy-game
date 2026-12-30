@@ -2,7 +2,7 @@ import './gefecht.css';
 import { miss, neueMessung, type Grafikstufe } from '../../ansicht/grafikstufen';
 import { Schlachtbuehne, type Schlachtauftrag } from '../../ansicht/schlacht/schlachtbuehne';
 import type { Geraeusch } from '../../klang/geraeusche';
-import { anlaesse, schlussbericht, verbandsansichten, type Befehlsart, type Ereignis, type Punkt, type Seite } from '../../schlachtsicht';
+import { anlaesse, besprechung, schlussbericht, verbandsansichten, type Befehlsart, type Ereignis, type Punkt, type Seite } from '../../schlachtsicht';
 import { h } from '../buero/baustein';
 import { alle } from '../dom';
 import type { Leitstand } from '../leitstand';
@@ -127,10 +127,12 @@ export class Gefecht {
     return {
       schlacht: lauf.k, wir: lauf.wir, rest: lauf.rest, sekunden: lauf.sekunden, uhr: ruhig ? 2 : this.uhr, auswahl: lauf.auswahl, ruhig, rahmen: this.rahmen, belegt: this.leisten.belegt,
       zeiger: t || stelle >= 0 ? { verband: stellt ? undefined : t?.verband ?? undefined, stelle: phase === 'aufstellung' && lauf.wir && stelle >= 0 ? stelle : undefined, feld: t?.feld ?? undefined } : null,
-      pfeil: this.probe?.pfeil ?? null, zeigt: phase === 'aufstellung' ? 'aufstellung' : phase !== 'gefecht' || !lauf.befehl && zieht !== 'pfeil' ? null : lauf.befehl === 'unterstuetzen' || !lauf.befehl && lauf.hatRohre() ? 'reichweite' : 'deckung',
+      pfeil: this.probe?.pfeil ?? null, vorhaben: phase === 'aufstellung' ? this.planpfeile() : this.probe ? [] : [lauf.planpfeil()], zeigt: phase === 'aufstellung' ? 'aufstellung' : phase !== 'gefecht' || !lauf.befehl && zieht !== 'pfeil' ? null : lauf.befehl === 'unterstuetzen' || !lauf.befehl && lauf.hatRohre() ? 'reichweite' : 'deckung',
       zieht: stellt && platz && lauf.auswahl.length === 1 ? { nr: lauf.auswahl[0], feld: platz.feld, geht: platz.geht } : null,
     };
   }
+  /** In der Aufstellung stehen die Wege aus der Besprechung blass in der Stadt. Wer hält, hat keine. */
+  private planpfeile(): Punkt[][] { return besprechung(this.lauf.k, this.lauf.wir).plan.pfeile.filter(p => !p.haelt).map(p => p.punkte); }
   /** Pfeil und Einrasten nur dann neu rechnen, wenn sich Ziel, Auswahl oder Lage geändert haben */
   private zieleNeu(): void {
     const { lauf, maus, zieht } = this, frei = !this.gesperrt, unter = maus && frei && (zieht || lauf.befehl) ? this.zielfeld(this.buehne.treffer(maus.x, maus.y)) : null;
@@ -209,7 +211,7 @@ export class Gefecht {
       case 'general': if (kaempft) { lauf.setzeGeneral(!lauf.general); if (lauf.general) lauf.waehle([]); this.griff = -Infinity; this.leitstand.ton.spiele('funk'); } break;
       case 'anlass': { const a = anlaesse(lauf.k, lauf.wir)[0], v = a && lauf.eigene().find(x => x.nr === a.nr); if (v) { lauf.waehle([v.nr]); this.fahreZu(v.lage, true); } break; }
       case 'beginne': if (lauf.phase === 'aufstellung') this.beginne(); break;
-      case 'plan': if (lauf.phase === 'aufstellung') { lauf.nimmPlan(); this.leitstand.ton.spiele('papier'); } break;
+      case 'plan': if (lauf.phase === 'aufstellung') { lauf.nimmPlan(); this.leitstand.ton.spiele('papier'); } else if (kaempft) this.sage(lauf.nachPlan()); break;
       case 'bestaetige': if (lauf.marke >= 0) this.sage(lauf.bestaetige(), kaempft ? 'funk' : 'papier'); break;
       case 'zurueck': if (lauf.befehl || lauf.marke >= 0) lauf.brichAb(); else if (lauf.auswahl.length || lauf.barrikade >= 0) lauf.waehle([]); else this.oeffneMenue(); break;
       case 'drehe': case 'zoome': break;

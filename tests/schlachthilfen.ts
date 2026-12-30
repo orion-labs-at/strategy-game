@@ -1,5 +1,5 @@
 /* Spielweisen und Messungen für die Stadtschlacht. Die Skripte geben nur Befehle, wie ein Mensch es täte. */
-import { befiehl, neueSchlacht, schritt, type Befehl, type Gefechtsauftrag, type Schlacht, type Verband } from '../src/logik/schlacht';
+import { befiehl, naechsterSchritt, neueSchlacht, schritt, type Befehl, type Gefechtsauftrag, type Schlacht, type Verband } from '../src/logik/schlacht';
 import { feldVon, ort, weit, weitZu } from '../src/logik/schlacht/feld';
 import { imGefecht, kaempft, sekunde, takte } from '../src/logik/schlacht/lage';
 import { ARTILLERIE, type Seite } from '../src/werte/schlacht';
@@ -89,6 +89,15 @@ export const SPIELWEISEN: Readonly<Record<string, Skript | null>> = {
   mitte: planmaessig(['nordufer', 'brueckenkopf', 'dom']),
   /** Den vorgeschlagenen Plan nachgespielt */
   skizzeAussen: skizze(['hafen', 'werk', 'halle', 'dom'], ['anger', 'kai']),
+  /** Nur der Knopf „Nach Plan“. Wer drückt, braucht dafür zwei bis zwölf Sekunden, bei jedem Startwert und jedem Schritt andere. */
+  knopf: (k, s, m) => {
+    if (k.takt % takte(1)) return;
+    const p = naechsterSchritt(k, s);
+    if (!p?.befehle.length) { delete m.feuer; return; }
+    m.feuer ??= k.takt + takte(2 + (k.startwert * 7 + m.etappe * 5) % 11);
+    if (k.takt < m.feuer) return;
+    delete m.feuer; m.etappe++; for (const b of p.befehle) gib(k, s, b);
+  },
   /** Den Plan über die Brücke genauso nachgespielt */
   skizzeBruecke: skizze(['nordufer', 'brueckenkopf', 'dom'], ['kai']),
   /** Verteidiger: alle vier in die Altstadt und nie wieder hinaus */

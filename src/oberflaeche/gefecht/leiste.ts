@@ -4,7 +4,7 @@ import { tasteZu } from './eingabe';
 import type { Gefecht } from './gefecht';
 import { generalname, lagewort, leitzeile, setzeEin, zeichenZu, zeitmarken } from './rat';
 import { blickVon, maleStadt } from './skizze';
-import { AUFSTELLUNG, BESITZ, DECKUNG, GENERAL, HINSEHEN, KOPF, LISTE, NIEMAND, PAUSE, type Zeile } from './texte';
+import { AUFSTELLUNG, BESITZ, DECKUNG, GENERAL, HINSEHEN, KOPF, LISTE, NACH_PLAN, NIEMAND, PAUSE, type Zeile } from './texte';
 import { artbild, befehlsbild, FARBE } from './zeichen';
 
 const BEFEHLE = Object.keys(BEFEHLSTEXTE) as Befehlsart[];
@@ -119,7 +119,7 @@ export class Leisten {
     return h('footer', { class: 'gfuss' },
       phase === 'aufstellung' ? h('div', { class: 'befehle stellt', 'data-merk': 'stellt' }, h('p', { class: 'grat', role: 'status' }, rat && satz(rat.zeile), h('small', {}, AUFSTELLUNG.karte)), h('button', { class: 'taste', title: 'Taste P', onclick: () => g.tue({ art: 'plan' }) }, AUFSTELLUNG.plan), h('button', { class: 'taste haupt gross', title: 'Taste B', onclick: () => g.tue({ art: 'beginne' }) }, AUFSTELLUNG.los))
       : phase === 'gefecht' && h('div', { class: 'gleiste', 'data-merk': 'gleiste' },
-        (vorsicht || rat) && h('p', { class: `grat${rat?.eilt ? ' eilt' : ''}`, role: 'status', 'data-merk': 'grat' }, rat?.eilt || !vorsicht ? satz(rat!.zeile) : satz([vorsicht, '']), wer && !vorsicht && h('button', { class: 'taste', title: 'Taste N', onclick: () => g.tue({ art: 'anlass' }) }, HINSEHEN)),
+        (vorsicht || rat) && h('p', { class: `grat${rat?.eilt ? ' eilt' : ''}`, role: 'status', 'data-merk': 'grat' }, rat?.eilt || !vorsicht ? satz(rat!.zeile) : satz([vorsicht, '']), wer && !vorsicht && h('button', { class: 'taste', title: 'Taste N', onclick: () => g.tue({ art: 'anlass' }) }, HINSEHEN), rat?.plan && !vorsicht && h('button', { class: 'taste', title: 'Taste P', onclick: () => g.tue({ art: 'plan' }) }, NACH_PLAN)),
         h('div', { class: 'befehle' }, this.wer(), ...BEFEHLE.map(b => this.befehl(b)))),
       this.zeitleiste());
   }

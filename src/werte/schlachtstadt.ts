@@ -64,6 +64,10 @@ export const WIEN: Stadtplan = {
     hafen: [52, 15], werk: [45, 24], suedwerk: [51, 31], halle: [21, 35], gueterhof: [41, 38], ring: [35, 31], funk: [28, 25],
     prater: [10, 11], anger: [36, 11], kai: [28, 12], osttor: [52, 6],
   },
+  wohin: {
+    nordufer: ['ans Ufer vor der Brücke', 'das Ufer'], brueckenkopf: ['über die Brücke', 'den Brückenkopf'], dom: ['zum Dom', 'den Dom'],
+    hafen: ['zum Hafen', 'den Hafen'], werk: ['zum Werk', 'das Werk'], halle: ['zum Bahnhof', 'den Bahnhof'],
+  },
   stellen: [
     { name: 'Brückenkopf', felder: [[19, 18], [20, 18]] },
     { name: 'Werkstraße', felder: [[44, 21], [45, 21]] },
@@ -90,7 +94,7 @@ export const WIEN: Stadtplan = {
     bruecke: { seite: 0, name: 'Über die Brücke', schritte: [
       ['Uhu nimmt den Brückenkopf unter Feuer.', 'So lange, bis drüben keiner mehr den Kopf hebt.'],
       ['Dann alle hinüber, schnell.', 'Auf der Brücke gibt es keine Deckung.'],
-      ['Von dort zum Dom.', 'Kurz, aber teuer.']],
+      ['Von dort zum Dom.', 'Der Weg ist kurz. Wer Uhu nicht lange genug schießen lässt, zahlt teuer.']],
     trupps: [{ etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 4, panzer: 1, bruecke: true }] },
     aussen: { seite: 0, name: 'Außen herum', vorschlag: true, schritte: [
       ['Alle über den Hafen.', 'Der lange Weg ist der sichere.'],
@@ -99,7 +103,7 @@ export const WIEN: Stadtplan = {
     trupps: [{ etappen: ['hafen', 'werk', 'halle', 'dom'], infanterie: 4, panzer: 1 }] },
     zange: { seite: 0, name: 'In die Zange', schritte: [
       ['Uhu schießt zuerst.', 'Artillerie dorthin, wo sich der Gegner eingerichtet hat.'],
-      ['Zwei Verbände und Wisent gehen außen herum.', 'Über Hafen, Werk und Bahnhof. Das dauert, aber es zieht ihn von der Brücke weg.'],
+      ['Zwei Verbände und Wisent gehen außen herum.', 'Über Hafen, Werk und Bahnhof. Schwer zu führen, denn ab da kämpfst du an zwei Stellen.'],
       ['Dann erst die Brücke.', 'Die anderen zwei stoßen hinüber, wenn der Gegner nach hinten schaut.']],
     trupps: [{ etappen: ['hafen', 'werk', 'halle', 'dom'], infanterie: 2, panzer: 1 }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 2, wartet: 1, bruecke: true }] },
     riegel: { seite: 1, name: 'Riegel mit Reserve', schritte: [

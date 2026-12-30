@@ -4,7 +4,7 @@ import { schweigt } from './artillerie';
 import { befiehl, plane } from './befehle';
 import { aufBruecke, deckt, feldVon, freieSicht, istRad, karteVon, ort, punkt, umkreis, viertelNr, viertelVon, weit, weitZu } from './feld';
 import { andere, istSichtbar, kaempft, kraft, moralfaktor, ortswert, steht, takte, uhr } from './lage';
-import { planVon, uebernimm } from './plan';
+import { planVon, rohrplatz, uebernimm } from './plan';
 import { besetzt } from './stellung';
 import type { Schlacht, Sichtung, Trupp, Verband } from './typen';
 import { kostenfeld } from './wege';
@@ -137,12 +137,12 @@ function schicke(k: Schlacht, s: Seite, v: Verband, art: 'vorruecken' | 'umgehen
 /** Die Geschütze nehmen den Gegner, an dem die meisten eigenen Leute stehen, und bleiben eine Weile dabei. Unterwegs fahren sie erst zu Ende. */
 function richte(k: Schlacht, s: Seite, g: Verband, truppen: Verband[][], trupps: Trupp[]): void {
   if (g.weg.length && g.befehl === 'vorruecken' || g.befehl === 'unterstuetzen' && k.takt - g.seit < takte(G.beharrt) && !schweigt(k, g)) return;
-  const stadt = karteVon(k).plan, leute = truppen.flat(), wert = (e: Sichtung): number => leute.reduce((n, x) => { const d = weit(x, e); return d < A.schutz ? n - 9 : d < 13 ? n + 1 + (trupps[0].verbaende.includes(x.nr) ? 1 : 0) : n; }, 0);
+  const leute = truppen.flat(), wert = (e: Sichtung): number => leute.reduce((n, x) => { const d = weit(x, e); return d < A.schutz ? n - 9 : d < 13 ? n + 1 + (trupps[0].verbaende.includes(x.nr) ? 1 : 0) : n; }, 0);
   const ziele = k.gesehen[s].filter(e => e.art !== 'artillerie' && k.takt - e.takt < takte(60)).map(e => ({ e, w: wert(e) + (weitZu(k, e, g.ziel) <= 2.5 ? 1.5 : 0) })).filter(z => z.w > 0).sort((a, b) => b.w - a.w || a.e.nr - b.e.nr);
   /* Auf dem Marsch schießt er schon dorthin, wo der Gegner vermutlich sitzt. Ist dort niemand, hört er auf und schont die Häuser. */
   const erster = planVon(k, k.generaele[s].plan).trupps[0], marsch = trupps[0].etappe === 0 && !erster.halten, e = ziele[0]?.e, ziel = e ? feldVon(k, e) : marsch ? ort(k, erster.etappen[1]) : -1;
   if (ziel < 0) { if (g.befehl === 'unterstuetzen') befiehl(k, s, { art: 'halten', verbaende: [g.nr] }, true); return; }
   if (weitZu(k, g, ziel) <= A.weit) { if (g.befehl !== 'unterstuetzen' || weitZu(k, { x: punkt(k, g.ziel)[0], y: punkt(k, g.ziel)[1] }, ziel) > 2.5) befiehl(k, s, { art: 'unterstuetzen', verbaende: [g.nr], ziel }, true); return; }
-  const [zx, zy] = punkt(k, ziel), platz = (stadt.seiten[s].geschuetz ?? []).map(o => ort(k, o)).filter(f => weitZu(k, { x: zx, y: zy }, f) <= A.weit - 1).sort((a, b) => weitZu(k, g, a) - weitZu(k, g, b) || a - b)[0];
+  const platz = rohrplatz(k, s, g, ziel);
   if (platz !== undefined) befiehl(k, s, { art: 'vorruecken', verbaende: [g.nr], ziel: platz }, true);
 }

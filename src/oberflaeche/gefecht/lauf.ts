@@ -1,8 +1,8 @@
 import {
-  aufstellungsgrund, BEFEHLSTEXTE, befiehl, ereignisse, frage, neueSchlacht, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
-  type Befehlsart, type Ereignis, type Ergebnis, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Truppenbefehl, type Verbandsansicht,
+  aufstellungsgrund, BEFEHLSTEXTE, befiehl, ereignisse, frage, neueSchlacht, planschritt, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
+  type Befehlsart, type Ereignis, type Ergebnis, type Planzeile, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Truppenbefehl, type Verbandsansicht,
 } from '../../schlachtsicht';
-import { AUSSICHT, BLEIBT, SCHON_SICHER } from './texte';
+import { AUSSICHT, BLEIBT, KEIN_SCHRITT, SCHON_SICHER } from './texte';
 import type { Pfeil } from '../../ansicht/schlacht/schlachtbuehne';
 
 export type Phase = 'besprechung' | 'aufstellung' | 'gefecht' | 'ende';
@@ -156,6 +156,23 @@ export class Gefechtslauf {
     if (!antworten.some(x => x.e.ok)) return antworten[0].e;
     this.befohlen = true;
     return nicht && !nicht.e.ok ? { ok: true, bleibt: this.bleibt(nicht.b, nicht.e.grund) } : FERTIG;
+  }
+  /** Was der Plan aus der Besprechung als Nächstes vorsieht, zweimal je Sekunde nachgesehen. Führt der General, denkt er selbst daran. */
+  private planTakt = -1; private planzeile: Planzeile | null = null; private planweg: { fuer: string; punkte: Punkt[] } = { fuer: '', punkte: [] };
+  naechstes(): Planzeile | null {
+    if (this.phase !== 'gefecht' || this.general) return null;
+    const { takt } = this.k; if (takt >> 1 !== this.planTakt) { this.planTakt = takt >> 1; this.planzeile = planschritt(this.k, this.wir); }
+    return this.planzeile;
+  }
+  /** Der Weg dazu, für den blassen Pfeil in der Stadt */
+  planpfeil(): Punkt[] {
+    const p = this.naechstes(), fuer = p ? `${p.leute}:${p.ziel}` : '';
+    if (fuer !== this.planweg.fuer) { const v = p && vorschau(this.k, this.wir, { art: 'vorruecken', verbaende: p.leute.slice(0, 1), ziel: p.ziel }), von = p && this.eigene().find(x => x.nr === p.leute[0])?.lage; this.planweg = { fuer, punkte: v?.ok && von ? [von, ...v.wege[0].weg] : [] }; }
+    return this.planweg.punkte;
+  }
+  nachPlan(): Antwort {
+    this.planTakt = -1; const p = this.naechstes(); this.planTakt = -1;
+    return p?.befehle.length ? this.fuehreAus(p.befehle) : { ok: false, grund: p?.text ?? KEIN_SCHRITT };
   }
   setzeGeneral(an: boolean): void { befiehl(this.k, this.wir, { art: 'general', an }); this.brichAb(); }
   antworte(ja: boolean): Ergebnis { return befiehl(this.k, this.wir, { art: 'antwort', ja }); }

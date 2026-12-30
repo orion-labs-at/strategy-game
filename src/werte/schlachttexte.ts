@@ -113,6 +113,10 @@ export const PREIS = {
   haeuser: '{ruinen} {ruinen|Haus|Häuser} zerstört, {beschaedigt} beschädigt.', opfer: '{opfer} Menschen aus der Stadt kamen ums Leben.', einer: 'Ein Mensch aus der Stadt kam ums Leben.', keiner: 'Aus der Stadt kam niemand ums Leben.', heil: 'Kein Haus wurde zerstört.',
 };
 /** Wo gerade etwas zu entscheiden ist, für die Liste der Verbände */
+/** Der nächste Schritt aus der Lagebesprechung, für den, der selbst führt */
+export const SCHRITTE = {
+  vor: 'Als Nächstes {v} {b}.', feuer: 'Lass erst {u} auf {b} schießen.', rohre: '{u} muss näher heran, bevor es {b} geht.', warte: '{u} schießt noch {n} Sekunden auf {b}, dann geht es weiter.', faehrt: '{u} fährt in Stellung, dann geht es weiter.', alle: 'alle',
+} as const;
 export const ANLAESSE = {
   matt: '{v} hält das nicht mehr lange durch. Zurückziehen?', offen: '{v} verliert gegen {g}: Der sitzt im Haus, deine Leute stehen offen. Lass erst die Artillerie schießen, dann alle zugleich.', ruht: '{v} ist wieder bei Kräften und wartet auf einen Befehl.', rohre: '{v} schießt gerade nicht. Gib ein Ziel.', eigeneNah: '{v} schweigt, weil eigene Leute im Ziel stehen.',
   frei: '{v} steht ohne Gegner da.', steckt: '{v} kommt an der Barrikade nicht vorbei.', umgangen: '{v} ist abgeschnitten.',

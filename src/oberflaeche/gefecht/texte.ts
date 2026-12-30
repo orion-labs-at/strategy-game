@@ -19,11 +19,13 @@ export const RAT = {
   zieheBarrikade: ['Zieh die Barrikade auf eine markierte Straße.', 'Panzer kommen nicht vorbei, Infanterie muss sie erst räumen.'],
   sprengung: ['Die Brücke fliegt in {n} Sekunden in die Luft.', 'Weg von dort!'], zielen: ['{b}: Klick auf das Ziel.', 'Esc bricht ab.'], tasten: ['Die Eingabetaste bestätigt.', 'Esc bricht ab.'],
   general: ['{g} führt.', 'Du kannst jederzeit eingreifen.'],
-  waehle: ['Klick auf einen Verband.', 'Mehrere wählst du mit einem Rahmen.'], warte: ['Deine Leute stehen bereit.', 'Schau, wo der Gegner kommt, und schick dort Hilfe hin.'],
+  plan: ['Der Plan:', '{b}'], waehle: ['Klick auf einen Verband.', 'Mehrere wählst du mit einem Rahmen.'], warte: ['Deine Leute stehen bereit.', 'Schau, wo der Gegner kommt, und schick dort Hilfe hin.'],
   zug: ['Zieh von {v} zum Ziel.', 'Oder drück Vorrücken und klick dann hin.'], zugRohre: ['Zieh von {v} auf ein Ziel.', 'Dorthin schießt dann die Artillerie.'],
 } as const satisfies Readonly<Record<string, Zeile>>;
 export const NIEMAND: Zeile = ['Niemand gewählt', 'Klick auf einen Verband'];
-export const HINSEHEN = 'Hinsehen';
+export const HINSEHEN = 'Hinsehen', NACH_PLAN = 'Nach Plan';
+/** Taste P, wenn der Plan gerade nichts will */
+export const KEIN_SCHRITT = 'Im Plan ist gerade nichts zu tun. Deine Leute sind unterwegs, kämpfen oder halten.';
 
 /** Hinter dem Namen des Befehls, wenn am Ziel ein Gegner bekannt ist */
 export const AUSSICHT = { gut: 'gute Aussicht', eng: 'das wird eng', schlecht: 'er ist stärker' } as const;

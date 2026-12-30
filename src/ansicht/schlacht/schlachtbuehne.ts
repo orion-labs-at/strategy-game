@@ -29,6 +29,8 @@ export interface Schlachtauftrag {
   /** Verband, Barrikadenstelle oder Feld unter dem Zeiger, für Hervorhebung */
   zeiger?: { verband?: number; stelle?: number; feld?: number } | null;
   pfeil?: Pfeil | null;
+  /** Wege, die der Plan vorsieht, in Feldern. Sie liegen blass unter allem anderen. */
+  vorhaben?: readonly (readonly Punkt[])[];
   /** Rahmen in Bildpunkten der Leinwand (CSS-Pixel): x, y, breit, hoch */
   rahmen?: readonly [number, number, number, number] | null;
   zeigt?: 'aufstellung' | 'deckung' | 'reichweite' | null;
@@ -205,7 +207,7 @@ export class Schlachtbuehne {
     const stehen = new Set(this.zustand.barrikaden.map(s => s.stelle));
     return {
       // Zwischen zwei Schritten der Regeln wandern die Schilder so weich wie die Figuren.
-      verbaende: this.verbaende.map(v => ({ ...v, lage: [v.vorher[0] + (v.lage[0] - v.vorher[0]) * a.rest, v.vorher[1] + (v.lage[1] - v.vorher[1]) * a.rest] })), belegt: a.belegt, eile, vergangen, viertel: viertelstaende(k, this.wir).map(v => ({ ...v, mitte: this.stadt.viertel[v.nr].mitte })), auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, pfeil: a.pfeil ?? null, rahmen: a.rahmen ?? null, zieht: a.zieht ?? null,
+      verbaende: this.verbaende.map(v => ({ ...v, lage: [v.vorher[0] + (v.lage[0] - v.vorher[0]) * a.rest, v.vorher[1] + (v.lage[1] - v.vorher[1]) * a.rest] })), belegt: a.belegt, eile, vergangen, viertel: viertelstaende(k, this.wir).map(v => ({ ...v, mitte: this.stadt.viertel[v.nr].mitte })), auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, pfeil: a.pfeil ?? null, vorhaben: a.vorhaben ?? [], rahmen: a.rahmen ?? null, zieht: a.zieht ?? null,
       reichweite: rohr && (zeigt === 'reichweite' || zeigt === 'aufstellung' && rohr.art === 'artillerie') ? { ort: a.zieht?.nr === rohr.nr ? [a.zieht.feld % b, Math.floor(a.zieht.feld / b)] : rohr.lage, weit: REICHWEITE[rohr.art], name: rohr.name } : null,
       schilde: (zeigt === 'deckung' || a.zieht) && fokus >= 0 ? this.schilde(k, fokus) : [],
       stellen: zeigt === 'aufstellung' && this.wir === 1 ? this.stadt.stellen.map(s => ({ nr: s.nr, ort: s.felder[Math.floor(s.felder.length / 2)], name: s.name, steht: stehen.has(s.nr), hell: a.zeiger?.stelle === s.nr })) : [], grenze: zeigt === 'aufstellung' ? this.grenze : null,

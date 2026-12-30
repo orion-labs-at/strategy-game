@@ -38,6 +38,13 @@ describe('Stadtschlacht: Messwerte an 40 Startwerten', () => {
     expect(besprechung(neueSchlacht({ startwert: 1, selbst: 0 }), 0).plan.id).toBe('aussen');
     expect(WIEN.plaene.aussen.trupps[0].etappen).toEqual(['hafen', 'werk', 'halle', 'dom']);
   }, 120_000);
+  it('Wer immer nur „Nach Plan“ drückt, gewinnt den vorgeschlagenen Plan etwa jedes zweite Mal', () => {
+    const l = reihe(N, { a: 'knopf', plaene: ['aussen', undefined] });
+    expect(siegquote(l)).toBeGreaterThanOrEqual(40);
+    expect(siegquote(l)).toBeLessThanOrEqual(75);
+    /* Der Knopf ist kein Freifahrtschein: Über die Brücke scheitert er an einem, der sich in der Altstadt eingräbt. */
+    expect(siegquote(reihe(20, { a: 'knopf', b: 'igel', plaene: ['bruecke', undefined] }))).toBeLessThan(30);
+  }, 120_000);
   it('Wer nichts tut, verliert, auf beiden Seiten', () => {
     expect(quote('nichts')).toBe(0);
     expect(quote('general', 'nichts')).toBeGreaterThanOrEqual(60);

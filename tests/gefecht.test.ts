@@ -191,7 +191,7 @@ describe('Die Zeile, die sagt, was zu tun ist', () => {
     const l = new Gefechtslauf(7, 0); expect(leitzeile(l)).toBeNull();
     l.stelleAuf(); expect(leitzeile(l)!.zeile[0]).toBe('Alles steht nach Plan.');
     l.waehle([nr(l, 'Uhu')]); expect(leitzeile(l)!.zeile.join(' ')).toMatch(/Uhu.*Artillerie/);
-    l.waehle([]); l.beginne(); expect(leitzeile(l)!.zeile).toEqual(texte.RAT.waehle);
+    l.waehle([]); l.beginne(); expect(leitzeile(l)).toMatchObject({ zeile: ['Der Plan:', 'Als Nächstes alle zum Hafen.'], plan: true });
     l.waehle([nr(l, 'Lerche')]); expect(leitzeile(l)!.zeile[0]).toBe('Zieh von Lerche zum Ziel.');
     l.druecke('vorruecken'); expect(leitzeile(l)!.zeile[0]).toBe('Vorrücken: Klick auf das Ziel.');
     l.schicke(l.feld(l.stadt.orte.kai)); expect(leitzeile(l)?.zeile[0] ?? '').not.toMatch(/^Zieh/);
@@ -204,10 +204,24 @@ describe('Die Zeile, die sagt, was zu tun ist', () => {
     expect(gekaempft).toBeGreaterThan(50);
   });
 
-  it('zeigt danach, wo jemand gebraucht wird', () => {
-    const l = im(0); l.waehle([0]); l.druecke('halten'); l.waehle([]);
-    for (let i = 0; i < 160; i++) l.vergehe(0.25);
-    const r = leitzeile(l)!; expect(r.anlass).toBeDefined(); expect(l.eigene().some(v => v.nr === r.anlass!.nr)).toBe(true);
+  it('führt mit „Nach Plan“ Schritt für Schritt durch den Plan und lässt Wartende in Ruhe', () => {
+    const l = im(0, 3), gesagt: string[] = []; let gedrueckt = 0, gebraucht = 0;
+    for (let i = 0; i < DAUER * 4 && l.phase === 'gefecht'; i++) {
+      if (l.frage) l.antworte(false);
+      const vorher = alsText(l.k), r = leitzeile(l); expect(alsText(l.k)).toBe(vorher);
+      if (r?.plan !== undefined && gesagt.at(-1) !== r.zeile[1].replace(/\d+/, 'n')) gesagt.push(r.zeile[1].replace(/\d+/, 'n'));
+      if (r?.anlass) { gebraucht++; expect(l.eigene().some(v => v.nr === r.anlass!.nr)).toBe(true); }
+      if (r?.plan) { const e = l.nachPlan(); expect(e, r.zeile[1]).toEqual({ ok: true }); gedrueckt++; } l.vergehe(0.25);
+    }
+    expect(gesagt[0]).toBe('Als Nächstes alle zum Hafen.'); expect(gesagt.some(t => /^Als Nächstes .* zum Werk\.$/.test(t))).toBe(true); expect(gesagt.some(t => t === 'Lass erst Uhu auf das Werk schießen.')).toBe(true);
+    expect(gedrueckt).toBeGreaterThan(3); expect(gedrueckt).toBeLessThan(25);
+    expect(gebraucht, 'wer in Not ist, geht vor').toBeGreaterThan(10);
+    expect(l.nachPlan().ok, 'am Ende gibt es nichts mehr zu tun').toBe(false);
+  });
+
+  it('der Plan schweigt für den, der hält oder den General führen lässt', () => {
+    const l = im(1); expect([l.naechstes(), l.planpfeil()]).toEqual([null, []]);
+    const m = im(0); expect(m.planpfeil().length).toBeGreaterThan(5); m.setzeGeneral(true); expect([m.naechstes(), m.planpfeil()]).toEqual([null, []]);
   });
 
   it('warnt vor allem anderen, wenn die Brücke gleich fliegt', () => {

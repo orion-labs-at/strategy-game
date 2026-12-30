@@ -6,11 +6,11 @@
  * Dazwischen zeichnet das Bild zwischen `vorher` und `lage` weich weiter. Bei einer offenen Frage steht `schritt` von selbst still.
  */
 import {
-  aufstellungProblem, aussicht, feldVon, gefahren, gefragt, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, offen, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
+  aufstellungProblem, aussicht, feldVon, gefahren, gefragt, haltNachPlan, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, naechsterSchritt, offen, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
   type Haus, type Schlacht, type Truppenbefehl, type Verband, type Zustand,
 } from './logik/schlacht';
 import { ARTILLERIE, GENERAL, KAMPF, SCHLACHT, TRUPPEN, VIERTELKAMPF, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
-import { ANLAESSE, ENDEN, FRAGEN, FUNK, GEFECHT, GENERALNAME, GRUENDE, HINWEISE, KNAPP, LAGEFUNK, MARKEN, PREIS, ZAHLWORT } from './werte/schlachttexte';
+import { ANLAESSE, ENDEN, FRAGEN, FUNK, GEFECHT, GENERALNAME, GRUENDE, HINWEISE, KNAPP, LAGEFUNK, MARKEN, PREIS, SCHRITTE, ZAHLWORT } from './werte/schlachttexte';
 import { fuelle } from './werte/themen';
 
 export { alsText, ausText, befiehl, gefragt, neueSchlacht, schritt, sichtfeld, stadtstand } from './logik/schlacht';
@@ -216,11 +216,20 @@ function verliert(k: Schlacht, v: Verband): boolean {
   const g = k.verbaende[v.feuert], ort = feldVon(k, g);
   return k.takt - v.getroffen < takte(2) && k.takt - v.seit > takte(10) && k.takt - g.beschossen > takte(10) && deckung(k, g.seite, ort) > Math.max(1, deckung(k, v.seite, feldVon(k, v))) && wieEsSteht(k, v.seite, [v], ort) !== 'gut';
 }
+export interface Planzeile { text: string; /** Leer, solange nur zu warten ist */ befehle: Truppenbefehl[]; /** Wer als Nächstes wohin geht */ leute: number[]; ziel: number }
+/** Was der Plan aus der Besprechung als Nächstes vorsieht. null, solange die Leute laufen oder kämpfen, und für den, der hält */
+export function planschritt(k: Schlacht, wir: Seite): Planzeile | null {
+  const p = naechsterSchritt(k, wir);
+  if (!p) return null;
+  const alle = k.verbaende.filter(v => v.seite === wir && v.art !== 'artillerie' && kaempft(v)), namen = p.leute.map(nr => k.verbaende[nr].name), [wohin, worauf] = karteVon(k).plan.wohin[p.ort];
+  const art = p.art === 'warte' && !p.noch ? 'faehrt' : p.art, v = namen.length === alle.length && namen.length > 1 ? SCHRITTE.alle : namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : namen[0];
+  return { text: fuelle(SCHRITTE[art], { v, u: p.geschuetz === undefined ? undefined : k.verbaende[p.geschuetz].name, n: Math.ceil(p.noch), b: art === 'vor' || art === 'rohre' ? wohin : worauf }), befehle: p.befehle, leute: p.leute, ziel: p.ziel };
+}
 export interface Anlass { nr: number; art: keyof typeof ANLAESSE; text: string }
 /** Eigene Verbände, für die gerade etwas zu entscheiden ist, das Dringendste zuerst */
 export function anlaesse(k: Schlacht, wir: Seite): Anlass[] {
   if (k.phase !== 'gefecht') return [];
-  const liste: Anlass[] = [], feinde = k.gesehen[wir].filter(e => e.art !== 'artillerie'), dazu = (v: Verband, art: Anlass['art'], g?: Verband): void => { liste.push({ nr: v.nr, art, text: fuelle(ANLAESSE[art], { v: v.name, g: g?.name }) }); };
+  const liste: Anlass[] = [], halt = wir === 0 ? haltNachPlan(k, wir) : [], feinde = k.gesehen[wir].filter(e => e.art !== 'artillerie'), dazu = (v: Verband, art: Anlass['art'], g?: Verband): void => { liste.push({ nr: v.nr, art, text: fuelle(ANLAESSE[art], { v: v.name, g: g?.name }) }); };
   for (const v of k.verbaende) if (v.seite === wir && kaempft(v)) {
     const ruhig = k.takt - Math.max(v.getroffen, v.beschossen) > takte(8), still = !v.weg.length && v.feuert < 0 && k.takt - v.seit > takte(15);
     if (v.kessel) dazu(v, 'umgangen');
@@ -228,7 +237,7 @@ export function anlaesse(k: Schlacht, wir: Seite): Anlass[] {
     else if (wir === 0 && v.art !== 'artillerie' && v.feuert >= 0 && !v.weg.length && verliert(k, v)) dazu(v, 'offen', k.verbaende[v.feuert]);
     else if (v.art === 'artillerie') { if (v.befehl === 'unterstuetzen' ? schweigt(k, v) === 'eigene' : still && feinde.some(e => weitZu(k, v, feldVon(k, e)) <= ARTILLERIE.weit)) dazu(v, v.befehl === 'unterstuetzen' ? 'eigeneNah' : 'rohre'); }
     else if (istRad(v) && still && k.barrikaden.some(b => b.bekannt && karteVon(k).stellen[b.stelle].some(f => weitZu(k, v, f) < 4))) dazu(v, 'steckt');
-    else if (still && ruhig && wir === 0 && !feinde.some(e => weitZu(k, v, feldVon(k, e)) < 12)) dazu(v, v.staerke < 85 && v.moral < 55 && v.befehl === 'halten' && v.getroffen > 0 ? 'ruht' : 'frei');
+    else if (still && ruhig && wir === 0 && !halt.includes(v.nr) && !feinde.some(e => weitZu(k, v, feldVon(k, e)) < 12)) dazu(v, v.staerke < 85 && v.moral < 55 && v.befehl === 'halten' && v.getroffen > 0 ? 'ruht' : 'frei');
   }
   const rang = Object.keys(ANLAESSE);
   return liste.sort((a, b) => rang.indexOf(a.art) - rang.indexOf(b.art) || a.nr - b.nr);

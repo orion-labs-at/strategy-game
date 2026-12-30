@@ -65,6 +65,8 @@ export interface Schlachtplan {
 export interface Besprechung { titel: string; text: string; merke: string; kurz: string }
 export interface Stadtplan {
   name: string; zeilen: readonly string[]; viertel: readonly Viertel[]; orte: Readonly<Record<string, Punkt>>; stellen: readonly Stelle[];
+  /** Orte auf den Wegen der Angriffspläne in Worten: wohin es geht und worauf geschossen wird */
+  wohin: Readonly<Record<string, readonly [string, string]>>;
   /** Viertel, das der Angreifer nehmen muss, und der Ort in seiner Mitte */
   ziel: string; kern: string;
   funkturm: string; bruecke?: { ufer: string; kopf: string };
@@ -141,6 +143,11 @@ export const WENDE = {
   moral: 48, fuss: 10, staerke: 80, keinZug: 5,
   /** Sekunden, nach denen ein General antwortet, und Vorwarnung vor der Sprengung */
   bedenkzeit: 3, vorlauf: 9, sprengverlust: 25, nachkommen: 1,
+};
+/** Der Plan für den, der selbst führt: So lange schießt die Artillerie vor jedem Schritt, und so nah an einem Ort sind die Leute angekommen. */
+export const NACHPLAN = {
+  feuer: 40, da: 8, /** Wer so matt ist, geht nicht mit */ moral: 30, /** Sekunden ohne Treffer, bevor es weitergeht */ ruhe: 6, /** Nach so vielen Sekunden geht es weiter, auch wenn noch jemand schießt */ lange: 80,
+  /** So weit um den nächsten Ort zählen bekannte Gegner als Ziel */ umfeld: 13,
 };
 /** Schwellen des Generals. Er stürmt, wenn seine Kraft vor Ort die des Gegners mal `mut` übersteigt. */
 export const GENERAL = {

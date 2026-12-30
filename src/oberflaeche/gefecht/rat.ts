@@ -9,7 +9,9 @@ export const generalname = (l: Gefechtslauf): string => besprechung(l.k, l.wir).
 /** So viele Sekunden lang geht es vor allem um den ersten Befehl. Danach zählt, wo jemand gebraucht wird. */
 const ERSTE_SCHRITTE = 45;
 
-export interface Leitzeile { zeile: Zeile; /** Dorthin führt der Knopf daneben */ anlass?: Anlass; eilt?: boolean }
+export interface Leitzeile { zeile: Zeile; /** Dorthin führt der Knopf daneben */ anlass?: Anlass; eilt?: boolean; /** Der Knopf daneben führt den nächsten Schritt des Plans aus */ plan?: boolean }
+/** Hier läuft etwas schief, das geht vor den Plan. */
+const DRINGEND: readonly Anlass['art'][] = ['umgangen', 'matt', 'offen', 'steckt'];
 /** Die eine Zeile, die sagt, was als Nächstes zu tun ist. null, wenn es gerade nichts zu sagen gibt */
 export function leitzeile(l: Gefechtslauf): Leitzeile | null {
   const leute = l.gewaehlte(), eins = leute.length === 1 ? leute[0] : null, v = eins?.name ?? 'ihnen';
@@ -19,14 +21,15 @@ export function leitzeile(l: Gefechtslauf): Leitzeile | null {
   const n = sprengungIn(l.k), g = generalname(l);
   if (n !== null) return { zeile: setzeEin(RAT.sprengung, { n: Math.ceil(n) }), eilt: true };
   if (l.befehl) return { zeile: l.marke >= 0 ? RAT.tasten : setzeEin(RAT.zielen, { b: BEFEHLSTEXTE[l.befehl][0] }) };
-  const anlass = anlaesse(l.k, l.wir)[0], neu = l.sekunden < ERSTE_SCHRITTE;
+  const anlass = anlaesse(l.k, l.wir)[0], neu = l.sekunden < ERSTE_SCHRITTE, schritt = l.naechstes(), plan: Leitzeile | null = schritt && { zeile: setzeEin(RAT.plan, { b: schritt.text }), plan: schritt.befehle.length > 0 };
   if (!l.befohlen && !l.general && (neu || !anlass)) {
     if (leute.length) return { zeile: setzeEin(leute.every(x => x.art === 'artillerie') ? RAT.zugRohre : RAT.zug, { v }) };
-    if (!l.wir) return { zeile: RAT.waehle };
+    if (!l.wir) return plan ?? { zeile: RAT.waehle };
     // Bereit stehen sie nur, solange noch keiner kämpft.
     if (!anlass && l.eigene().every(x => !x.feuertAuf && (x.haltung === 'steht' || x.haltung === 'kniet'))) return { zeile: RAT.warte };
   }
   if (l.general) return leute.length ? null : { zeile: setzeEin(RAT.general, { g }) };
+  if (plan && !(anlass && DRINGEND.includes(anlass.art))) return plan;
   return anlass ? { zeile: [anlass.text, ''], anlass } : null;
 }
 
