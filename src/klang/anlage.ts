@@ -170,7 +170,7 @@ export class Anlage {
   /** null lässt die Kapelle schweigen. Was gespielt wird, entscheidet das Programm. */
   wuensche(lage: Lage | null): void { this.wunsch = lage; }
   /** Eine andere Partie: Was zu ernst für sie ist, blendet aus, statt den Teil zu Ende zu spielen. */
-  fangNeuAn(lage: Lage): void { this.wunsch = lage; if (this.heft && ernster(lage, this.heft.lage)) this.blendeAus(this.heft, this.ctx.currentTime); }
+  fangNeuAn(lage: Lage): void { this.wunsch = lage; if (this.heft && ernster(lage, this.heft.lage) && !passt(this.heft.schreiber.name, lage)) this.blendeAus(this.heft, this.ctx.currentTime); }
   get spielt(): Stueckname | null { return this.heft?.schreiber.name ?? null; }
 
   /** Läuft mehrmals in der Sekunde und plant Noten und kleine Geräusche ein Stück voraus. */

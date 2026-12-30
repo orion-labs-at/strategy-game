@@ -477,7 +477,7 @@ Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etap
 
 - **Modern und ruhig:** fließende Kamerafahrten und eine aufgeräumte Oberfläche. Die Epoche klingt nur an
 - **Musik folgt der Lage:** ruhig im Frieden, angespannt in Krisen, treibend im Gefecht, leise und ernst danach. Keine Märsche
-- **Musik ist die Ausnahme:** Zwischen zwei Stücken liegen 40 bis 120 Sekunden Stille, und dieselbe Melodie kommt frühestens nach einer Viertelstunde wieder. Wer mehr oder weniger will, stellt „Musik spielt“ um. Im Gefecht sind die Pausen kürzer, und seine beiden Stücke wechseln sich ab
+- **Musik ist die Ausnahme:** Zwischen zwei Stücken liegen anderthalb bis drei Minuten Stille, in ruhiger Zeit läuft also höchstens etwa die Hälfte der Zeit Musik. Dieselbe Melodie kommt frühestens nach einer Viertelstunde wieder und erst, wenn alle anderen dran waren. Nur eine Krise oder ein Gefecht unterbricht die Stille, eine Sorge wartet. Wer mehr oder weniger will, stellt „Musik spielt“ um. Im Gefecht sind die Pausen kürzer, und seine beiden Stücke wechseln sich ab
 - **Geräusche mit Bedeutung:** Das Telefon klingelt, wenn ein Staatschef anruft, der Fernschreiber rattert bei Depeschen, Sirenen melden Angriffe. Wichtiges hörst du, bevor du es siehst. Jedes Geräusch hat auch ein sichtbares Zeichen, damit niemand den Ton braucht
 - **Leben auf der Karte:** siehe Abschnitt 5.24
 - Musik und Geräusche sind selbst gemacht oder frei nutzbar, nie aus anderen Spielen oder von bekannten Aufnahmen

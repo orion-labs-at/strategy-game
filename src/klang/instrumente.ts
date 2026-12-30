@@ -8,7 +8,7 @@ const PROBEN: Partial<Record<Stimme, Probe>> = { klavier: 'klavier', vibraphon: 
 const VORRAT: readonly (readonly [Probe, number, number])[] = [['klavier', 36, 87], ['bass', 27, 48], ['gitarre', 48, 78], ['vibraphon', 60, 87], ['pauke', 36, 51], ['besen', 0, 0], ['wisch', 0, 0]];
 /** Platz auf der Bühne von -1 links bis 1 rechts, Lautstärke und Hallanteil */
 const PLATZ: Record<Stimme, { seite: number; laut: number; hall: number }> = {
-  klavier: { seite: -0.28, laut: 0.4, hall: 0.24 }, vibraphon: { seite: 0.3, laut: 0.34, hall: 0.36 }, gitarre: { seite: 0.24, laut: 0.36, hall: 0.22 }, bass: { seite: 0.04, laut: 0.56, hall: 0.05 },
+  klavier: { seite: -0.28, laut: 0.4, hall: 0.24 }, vibraphon: { seite: 0.3, laut: 0.4, hall: 0.36 }, gitarre: { seite: 0.24, laut: 0.36, hall: 0.22 }, bass: { seite: 0.04, laut: 0.56, hall: 0.05 },
   fluegelhorn: { seite: -0.12, laut: 0.2, hall: 0.4 }, klarinette: { seite: 0.16, laut: 0.22, hall: 0.38 }, posaune: { seite: -0.2, laut: 0.2, hall: 0.4 }, cello: { seite: -0.16, laut: 0.24, hall: 0.36 },
   geigen: { seite: 0.08, laut: 0.13, hall: 0.5 }, streicher: { seite: 0, laut: 0.075, hall: 0.5 }, striche: { seite: -0.06, laut: 0.24, hall: 0.24 },
   besen: { seite: 0.2, laut: 0.4, hall: 0.14 }, wisch: { seite: 0.2, laut: 0.22, hall: 0.1 }, becken: { seite: 0.4, laut: 0.16, hall: 0.16 }, pauke: { seite: -0.08, laut: 0.5, hall: 0.4 },

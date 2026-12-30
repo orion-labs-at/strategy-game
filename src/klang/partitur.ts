@@ -158,8 +158,8 @@ export class Schreiber {
       if (wurf < 0.22 && erste.lang >= 1.5) { erste.ab += 0.5; erste.lang -= 0.5; }
       else if (wurf < 0.4 && noten.length > 2 && letzte.lang <= 0.5) { noten.at(-2)!.lang += letzte.lang; noten.pop(); }
     }
-    // Über vier Takte ein Bogen: leise herein, in der Mitte etwas mehr, leise hinaus.
-    const bogen = [0.9, 1, 1, 0.92][p.i % 4];
+    // Über vier Takte ein Bogen: leise herein, in der Mitte etwas mehr, leise hinaus. Die Gitarre zupft kräftiger, sonst geht sie unter.
+    const bogen = [0.9, 1, 1, 0.92][p.i % 4] * (stimme === 'gitarre' ? 1.25 : 1);
     for (const n of noten) setze(stimme, n.ab, n.lang * 0.96, n.ton, (n.ab % 2 ? 0.58 : 0.66) * bogen);
   }
 
@@ -195,11 +195,11 @@ export class Schreiber {
   }
   /** Klavier: kurze Griffe zwischen den Schlägen */
   private griffe({ griffe, breite, schlaege, setze }: Lauf): void {
-    if (breite < 4) { griffe.forEach((g, k) => { for (const t of g) setze('klavier', k * breite + (schlaege === 3 ? 1 : 0), 1.2, t, 0.26); }); return; }
+    if (breite < 4) { griffe.forEach((g, k) => { for (const t of g) setze('klavier', k * breite + (schlaege === 3 ? 1 : 0), 1.2, t, 0.21); }); return; }
     let r = Math.floor(this.w() * RHYTHMEN.length);
     if (r === this.rhythmus) r = (r + 1) % RHYTHMEN.length;
     this.rhythmus = r;
-    for (const [schlag, dauer] of RHYTHMEN[r]) for (const t of griffe[0]) setze('klavier', schlag, dauer, t, 0.27);
+    for (const [schlag, dauer] of RHYTHMEN[r]) for (const t of griffe[0]) setze('klavier', schlag, dauer, t, 0.21);
   }
   /** Ein gerollter Akkord, der liegen bleibt. Führt das Klavier selbst, bleibt er unter der Melodie. */
   private rollen({ griffe, akkorde, breite, fuehrt, setze }: Lauf): void {
@@ -215,7 +215,7 @@ export class Schreiber {
   }
   /** Gitarre: im Vierer jeder Schlag, im Dreier nur zwei und drei */
   private schrumm({ griffe, breite, schlaege, setze }: Lauf): void {
-    for (let s = schlaege === 3 ? 1 : 0; s < schlaege; s++) griffe[Math.floor(s / breite)].slice(0, 3).forEach((t, n) => setze('gitarre', s + n * 0.02, schlaege === 3 ? 0.8 : 0.6, t, s % 2 ? 0.27 : 0.22));
+    for (let s = schlaege === 3 ? 1 : 0; s < schlaege; s++) griffe[Math.floor(s / breite)].slice(0, 3).forEach((t, n) => setze('gitarre', s + n * 0.02, schlaege === 3 ? 0.8 : 0.6, t, s % 2 ? 0.22 : 0.18));
   }
   /** Gitarre gezupft, Ton für Ton */
   private zupf({ griffe, breite, setze }: Lauf): void {
@@ -232,10 +232,10 @@ export class Schreiber {
     akkorde.forEach((a, k) => { this.linie = naheBei(reihe(a.grund, [a.akkordtoene[1], a.akkordtoene.at(-1)!], 47, 64), this.linie + (this.w() < 0.5 ? 1 : -1)); setze('cello', k * breite, breite * 0.97, this.linie, 0.34); });
   }
   /** Jeden zweiten Takt ein einzelner Ton im Vibraphon */
-  private schimmer({ griffe, schlaege, i, setze }: Lauf): void { if (i % 2) setze('vibraphon', schlaege - 1.5, 1.4, griffe.at(-1)!.at(-1)! + 12, 0.2); }
+  private schimmer({ griffe, schlaege, i, setze }: Lauf): void { if (i % 2) setze('vibraphon', schlaege - 1.5, 1.4, griffe.at(-1)!.at(-1)! + 12, 0.17); }
   private feger({ schlaege, setze }: Lauf): void {
-    this.klopfe('wisch', schlaege === 3 ? [0] : [0, 2], 0.9, 0.24, setze);
-    this.klopfe('besen', schlaege === 3 ? [1, 2] : [1, 3], 0.2, 0.15, setze);
+    this.klopfe('wisch', schlaege === 3 ? [0] : [0, 2], 0.9, 0.18, setze);
+    this.klopfe('besen', schlaege === 3 ? [1, 2] : [1, 3], 0.2, 0.12, setze);
   }
   /** Ein Besen, der nur über das Fell streicht */
   private kreisen({ schlaege, setze }: Lauf): void { this.klopfe('wisch', schlaege === 3 ? [0] : [0, 2], 0.9, 0.2, setze); }
@@ -282,7 +282,7 @@ export class Schreiber {
       else if (w() < 0.15 && rhythmus[k + 1]) ton = Math.max(von, ton - 1);
       if (ton === this.solo && k && schlag % 1) ton = naheBei(stufen.filter(t => t !== ton), ton + (w() < 0.5 ? 1 : -1));
       this.solo = ton;
-      setze(stimme, schlag, dauer * 0.95, ton, schlag % 1 ? 0.5 : 0.54);
+      setze(stimme, schlag, dauer * 0.95, ton, schlag % 1 ? 0.64 : 0.7);
     });
   }
 }
