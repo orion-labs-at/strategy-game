@@ -45,7 +45,7 @@ export interface Schilderlage {
   pfeil: Pfeil | null; rahmen: readonly [number, number, number, number] | null; zieht: { nr: number; feld: number; geht: boolean } | null;
   /** Kreis in Feldern um einen Verband */
   reichweite: { ort: Punkt; weit: number; name: string } | null;
-  schilde: readonly { ort: Punkt; wert: number }[]; stellen: readonly { ort: Punkt; name: string; steht: boolean; hell: boolean }[];
+  schilde: readonly { ort: Punkt; wert: number }[]; stellen: readonly { nr: number; ort: Punkt; name: string; steht: boolean; hell: boolean }[];
   /** Orte am Rand der eigenen Aufstellung */
   grenze: readonly Punkt[] | null;
   /** Felder der Bedienung in Bildpunkten, x und y sind die Mitte. Kein Schild verschwindet dahinter. */
@@ -59,6 +59,7 @@ export class Schlachtschilder {
   private readonly c: CanvasRenderingContext2D; private readonly pfade: Record<Truppenart, Path2D>; private readonly wahl = new Map<string, number>();
   /** Schilder der Verbände im letzten Bild, das oberste zuletzt */
   private treffer: { nr: number; x: number; y: number; w: number; h: number }[] = [];
+  private stellen: { nr: number; x: number; y: number }[] = [];
   /** Versatz je Verbandsschild: wohin es soll und wo es gerade ist */
   private readonly versatz = new Map<number, { soll: Ort2; ist: Ort2 }>(); private bild = 0;
   private breite = 1; private hoehe = 1;
@@ -66,6 +67,8 @@ export class Schlachtschilder {
     this.c = leinwand.getContext('2d')!; this.pfade = { infanterie: new Path2D(WAFFEN.infanterie), panzer: new Path2D(WAFFEN.panzer), artillerie: new Path2D(WAFFEN.artillerie) };
   }
   groesse(b: number, h: number, dichte: number): void { this.breite = b; this.hoehe = h; this.leinwand.width = Math.round(b * dichte); this.leinwand.height = Math.round(h * dichte); this.c.setTransform(dichte, 0, 0, dichte, 0, 0); }
+  /** Das Zeichen einer Barrikade geht vor den Leuten, die daneben stehen. */
+  stelleUnter(x: number, y: number): number | null { return this.stellen.find(s => Math.abs(s.x - x) < 17 && Math.abs(s.y - y) < 13)?.nr ?? null; }
   verbandUnter(x: number, y: number): number | null { for (let i = this.treffer.length - 1; i >= 0; i--) { const t = this.treffer[i]; if (x >= t.x && y >= t.y && x <= t.x + t.w && y <= t.y + t.h) return t.nr; } return null; }
   schildVon(nr: number): Ort2 | null { const t = this.treffer.find(t => t.nr === nr); return t ? { x: t.x + t.w / 2, y: t.y + t.h / 2 } : null; }
 
@@ -76,13 +79,13 @@ export class Schlachtschilder {
 
   zeichne(l: Schilderlage): void {
     const { c, breite: b, hoehe: h } = this, belegt: Kasten[] = [{ x: b / 2, y: KOPF / 2, w: b, h: KOPF }, ...l.belegt ?? [{ x: b / 2, y: h - FUSS / 2, w: b, h: FUSS }]]; this.bild++;
-    c.clearRect(0, 0, b, h); c.lineJoin = c.lineCap = 'round'; c.globalAlpha = 1; this.treffer = [];
+    c.clearRect(0, 0, b, h); c.lineJoin = c.lineCap = 'round'; c.globalAlpha = 1; this.treffer = []; this.stellen = [];
     if (l.reichweite) this.reichweite(l.reichweite, belegt);
     for (const v of l.verbaende) if (l.auswahl.includes(v.nr) && !l.pfeil?.wege.some(w => w.nr === v.nr)) this.laufend(v);
     if (l.pfeil) this.befehl(l.pfeil, belegt);
     if (l.zieht) this.griff(l.zieht);
-    this.verbaende(l, belegt);
     for (const s of l.stellen) this.stelle(s, belegt);
+    this.verbaende(l, belegt);
     for (const s of l.schilde) this.schild(s, belegt);
     if (l.grenze?.length) this.grenze(l.grenze, belegt);
     // Ein Ortsschild deckt keine Truppe zu, es weicht auch den Figuren aus.
@@ -150,9 +153,9 @@ export class Schlachtschilder {
     c.save(); c.translate(k.x, k.y); c.fillStyle = KASTEN; c.strokeStyle = TEXT; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-10, -11); c.lineTo(10, -11); c.lineTo(10, 1); c.quadraticCurveTo(9, 9, 0, 13); c.quadraticCurveTo(-9, 9, -10, 1); c.closePath(); c.fill(); c.stroke(); for (let i = 0; i < 3; i++) { c.fillStyle = i < wert ? TEXT : 'rgba(240,234,217,0.25)'; c.fillRect(-5.5, 4 - i * 5, 11, 3); } c.restore();
   }
   /** Straßenstelle für eine Barrikade: gestrichelt, solange dort keine steht */
-  private stelle({ ort, name, steht, hell }: Schilderlage['stellen'][number], belegt: Kasten[]): void {
+  private stelle({ nr, ort, name, steht, hell }: Schilderlage['stellen'][number], belegt: Kasten[]): void {
     const { c } = this, q = this.p(ort, 0.1); if (!q.vorn || q.y < KOPF || q.y > this.hoehe - FUSS) return;
-    c.lineWidth = hell ? 3 : 2; c.strokeStyle = hell ? GELB : TEXT; c.fillStyle = steht ? KASTEN : 'rgba(16,25,24,0.55)'; c.setLineDash(steht ? [] : [4, 4]); c.beginPath(); c.roundRect(q.x - 15, q.y - 11, 30, 22, 4); c.fill(); c.stroke(); c.setLineDash([]); c.lineWidth = 2.5; c.beginPath(); c.moveTo(q.x - 9, q.y + 5); c.lineTo(q.x + 9, q.y + 5); c.moveTo(q.x - 7, q.y + 5); c.lineTo(q.x + 1, q.y - 6); c.moveTo(q.x - 1, q.y + 5); c.lineTo(q.x + 7, q.y - 6); c.stroke(); belegt.push({ x: q.x, y: q.y, w: 34, h: 26 });
+    c.lineWidth = hell ? 3 : 2; c.strokeStyle = hell ? GELB : TEXT; c.fillStyle = steht ? KASTEN : 'rgba(16,25,24,0.55)'; c.setLineDash(steht ? [] : [4, 4]); c.beginPath(); c.roundRect(q.x - 15, q.y - 11, 30, 22, 4); c.fill(); c.stroke(); c.setLineDash([]); c.lineWidth = 2.5; c.beginPath(); c.moveTo(q.x - 9, q.y + 5); c.lineTo(q.x + 9, q.y + 5); c.moveTo(q.x - 7, q.y + 5); c.lineTo(q.x + 1, q.y - 6); c.moveTo(q.x - 1, q.y + 5); c.lineTo(q.x + 7, q.y - 6); c.stroke(); belegt.push({ x: q.x, y: q.y, w: 34, h: 26 }); this.stellen.push({ nr, x: q.x, y: q.y });
     if (hell) this.zettel(name, [{ x: q.x, y: q.y - 26 }, { x: q.x, y: q.y + 26 }], TEXT, belegt, 'stelle');
   }
 

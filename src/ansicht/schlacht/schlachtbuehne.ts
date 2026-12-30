@@ -122,9 +122,9 @@ export class Schlachtbuehne {
   /* ---------- Zeiger ---------- */
 
   treffer(x: number, y: number): { feld: number | null; ort: Punkt | null; verband: number | null; stelle: number | null } {
-    const ort = this.boden(x, y), nr = ort ? this.g.nummer(...ort) : -1, innen = !!ort && nr >= 0; let verband = this.schilder.verbandUnter(x, y);
-    if (verband === null) { let best = Math.max(26, this.kamera.massstab * 0.75); for (const v of this.verbaende) { const q = this.schirm(v.lage), d = Math.hypot(q.x - x, (q.y - y) * 1.25); if (q.vorn && d < best) { best = d; verband = v.nr; } } }
-    const stelle = innen ? this.stadt.stellen.find(s => s.felder.some(f => Math.hypot(f[0] - ort[0], f[1] - ort[1]) < 0.85)) : undefined;
+    const ort = this.boden(x, y), nr = ort ? this.g.nummer(...ort) : -1, innen = !!ort && nr >= 0; const zeichen = this.schilder.stelleUnter(x, y); let verband = zeichen === null ? this.schilder.verbandUnter(x, y) : null;
+    if (verband === null && zeichen === null) { let best = Math.max(26, this.kamera.massstab * 0.75); for (const v of this.verbaende) { const q = this.schirm(v.lage), d = Math.hypot(q.x - x, (q.y - y) * 1.25); if (q.vorn && d < best) { best = d; verband = v.nr; } } }
+    const stelle = zeichen !== null ? this.stadt.stellen.find(s => s.nr === zeichen) : innen ? this.stadt.stellen.find(s => s.felder.some(f => Math.hypot(f[0] - ort[0], f[1] - ort[1]) < 0.85)) : undefined;
     return { feld: innen ? nr : null, ort: innen ? ort : null, verband, stelle: stelle?.nr ?? null };
   }
   /** Ort am Boden unter einem Bildpunkt. Die Greifebene der Kamera liegt für die Hügel der Landkarte höher, das wäre hier ein halbes Feld daneben. */
@@ -208,7 +208,7 @@ export class Schlachtbuehne {
       verbaende: this.verbaende.map(v => ({ ...v, lage: [v.vorher[0] + (v.lage[0] - v.vorher[0]) * a.rest, v.vorher[1] + (v.lage[1] - v.vorher[1]) * a.rest] })), belegt: a.belegt, eile, viertel: viertelstaende(k, this.wir).map(v => ({ ...v, mitte: this.stadt.viertel[v.nr].mitte })), auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, pfeil: a.pfeil ?? null, rahmen: a.rahmen ?? null, zieht: a.zieht ?? null,
       reichweite: rohr && (zeigt === 'reichweite' || zeigt === 'aufstellung' && rohr.art === 'artillerie') ? { ort: a.zieht?.nr === rohr.nr ? [a.zieht.feld % b, Math.floor(a.zieht.feld / b)] : rohr.lage, weit: REICHWEITE[rohr.art], name: rohr.name } : null,
       schilde: (zeigt === 'deckung' || a.zieht) && fokus >= 0 ? this.schilde(k, fokus) : [],
-      stellen: zeigt === 'aufstellung' && this.wir === 1 ? this.stadt.stellen.map(s => ({ ort: s.felder[Math.floor(s.felder.length / 2)], name: s.name, steht: stehen.has(s.nr), hell: a.zeiger?.stelle === s.nr })) : [], grenze: zeigt === 'aufstellung' ? this.grenze : null,
+      stellen: zeigt === 'aufstellung' && this.wir === 1 ? this.stadt.stellen.map(s => ({ nr: s.nr, ort: s.felder[Math.floor(s.felder.length / 2)], name: s.name, steht: stehen.has(s.nr), hell: a.zeiger?.stelle === s.nr })) : [], grenze: zeigt === 'aufstellung' ? this.grenze : null,
     };
   }
   /** Die besten Orte im Umkreis, je Haus einer */
