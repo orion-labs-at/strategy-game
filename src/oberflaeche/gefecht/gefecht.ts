@@ -209,7 +209,7 @@ export class Gefecht {
       case 'general': if (kaempft) { lauf.setzeGeneral(!lauf.general); if (lauf.general) lauf.waehle([]); this.griff = -Infinity; this.leitstand.ton.spiele('funk'); } break;
       case 'anlass': { const a = anlaesse(lauf.k, lauf.wir)[0], v = a && lauf.eigene().find(x => x.nr === a.nr); if (v) { lauf.waehle([v.nr]); this.fahreZu(v.lage, true); } break; }
       case 'beginne': if (lauf.phase === 'aufstellung') this.beginne(); break;
-      case 'plan': if (lauf.phase === 'aufstellung') { lauf.nimmPlan(); this.leitstand.ton.spiele('papier'); } else if (kaempft) this.sage(lauf.nachPlan()); break;
+      case 'plan': if (lauf.phase === 'aufstellung') { lauf.nimmPlan(); this.leitstand.ton.spiele('papier'); } else if (kaempft) { const wo = lauf.planmitte(); if (this.sage(lauf.nachPlan()) && wo && weit(wo, this.mitte()) > REGIE.weit) this.fahreZu(wo); } break;
       case 'bestaetige': if (lauf.marke >= 0) this.sage(lauf.bestaetige(), kaempft ? 'funk' : 'papier'); break;
       case 'zurueck': if (lauf.befehl || lauf.marke >= 0) lauf.brichAb(); else if (lauf.auswahl.length || lauf.barrikade >= 0) lauf.waehle([]); else this.oeffneMenue(); break;
       case 'drehe': case 'zoome': break;

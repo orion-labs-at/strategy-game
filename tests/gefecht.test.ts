@@ -221,7 +221,7 @@ describe('Die Zeile, die sagt, was zu tun ist', () => {
 
   it('der Plan schweigt für den, der hält oder den General führen lässt', () => {
     const l = im(1); expect([l.naechstes(), l.planpfeil()]).toEqual([null, []]);
-    const m = im(0); expect(m.planpfeil().length).toBeGreaterThan(5); m.setzeGeneral(true); expect([m.naechstes(), m.planpfeil()]).toEqual([null, []]);
+    const m = im(0), [mx, my] = m.planmitte()!; expect(mx).toBeGreaterThan(30); expect(my).toBeLessThan(16); expect(m.planpfeil().length).toBeGreaterThan(5); m.setzeGeneral(true); expect([m.naechstes(), m.planpfeil(), m.planmitte()]).toEqual([null, [], null]);
   });
 
   it('warnt vor allem anderen, wenn die Brücke gleich fliegt', () => {

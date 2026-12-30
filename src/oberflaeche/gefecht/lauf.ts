@@ -188,6 +188,11 @@ export class Gefechtslauf {
     if (fuer !== this.planstand.fuer) this.planstand = { fuer, wege: planwege(this.k, this.wir) };
     return this.planstand.wege;
   }
+  /** Zwischen den Leuten und ihrem nächsten Ort, dorthin schaut, wer den Schritt befiehlt */
+  planmitte(): Punkt | null {
+    const p = this.naechstes(), da = p ? this.eigene().filter(v => p.leute.includes(v.nr)) : [], z = p && this.punkt(p.ziel);
+    return z && da.length ? [0, 1].map(i => (da.reduce((s, v) => s + v.lage[i], 0) / da.length + z[i]) / 2) as unknown as Punkt : null;
+  }
   nachPlan(): Antwort {
     this.planTakt = -1; const p = this.naechstes(); this.planTakt = -1;
     return p?.befehle.length ? this.fuehreAus(p.befehle) : { ok: false, grund: p?.text ?? KEIN_SCHRITT };
