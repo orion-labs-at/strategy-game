@@ -689,8 +689,9 @@ describe('Zeitung, Meldungen und Ruhe', () => {
       expect(t).not.toMatch(/(?<=[a-zäöüß,] )(Sie|Ihnen|Ihr(e[nmrs]?)?)\b/);
     }
     // Eingesetzt und gedruckt: jede Rede jeder Figur in jedem Bezirk, witzig und in der Not
+    const frisch = land();
     for (const partei of PARTEIEN) for (let nr = 0; nr < 6; nr++) for (const not of [0, 0.5]) for (const art of Object.keys(GEGNERPRESSE) as (keyof typeof GEGNERPRESSE)[]) {
-      const p = land(), [s] = p.staaten;
+      const p = kopie(frisch), [s] = p.staaten;
       s.hunger = not;
       s.politik.druck.zaehler[art] = nr;
       druckeGegner(p, s, art, art === 'gegnerGeruecht' ? null : partei, nr, nr % 4, 'So lang wie der längste Befund der ganzen Presse');
