@@ -1,4 +1,4 @@
-import { anlaesse, BEFEHLSTEXTE, besprechung, DAUER, sprengungIn, zeitleiste, type Anlass, type Marke, type Verbandsansicht } from '../../schlachtsicht';
+import { anlaesse, BEFEHLSTEXTE, besprechung, DAUER, sprengungIn, zeitleiste, type Anlass, type Marke, type Punkt, type Verbandsansicht } from '../../schlachtsicht';
 import type { Gefechtslauf } from './lauf';
 import { DECKUNG, HALTUNG, LISTE, RAT, TUT, type Zeile } from './texte';
 
@@ -33,6 +33,18 @@ export function leitzeile(l: Gefechtslauf): Leitzeile | null {
   return anlass ? { zeile: [anlass.text, ''], anlass } : null;
 }
 
+/** So viele Felder um einen Verband gehören noch zum selben Kampf. */
+const UMKREIS = 7;
+/**
+ * Wohin schaut, wer nur zuschaut: dorthin, wo die meisten kämpfen, sonst dorthin, wo die meisten marschieren. Von zwei gleichen zählt der nähere.
+ * Die Artillerie steht weit hinten. Sie allein ist kein Kampf, dann zählt ihr Ziel.
+ */
+export function brennpunkt(alle: readonly Verbandsansicht[], mitte: Punkt): Punkt | null {
+  const weit = (a: Punkt, b: Punkt): number => Math.hypot(a[0] - b[0], a[1] - b[1]), da = alle.filter(v => !v.gesehenVor && v.art !== 'artillerie' && v.haltung !== 'ergeben'), kampf = da.filter(v => v.feuertAuf || v.unterBeschuss), rohre = alle.find(v => v.deiner && v.art === 'artillerie' && v.feuertAuf);
+  const dabei = kampf.some(v => v.deiner) ? kampf : rohre ? [] : da.filter(v => v.deiner && v.weg.length);
+  const orte = dabei.filter(v => v.deiner).map(v => { const um = dabei.filter(x => weit(x.lage, v.lage) <= UMKREIS); return { wo: [0, 1].map(i => um.reduce((s, x) => s + x.lage[i], 0) / um.length) as unknown as Punkt, wert: um.length - weit(v.lage, mitte) / 40 }; });
+  return orte.length ? orte.reduce((a, b) => b.wert > a.wert ? b : a).wo : rohre?.feuertAuf ?? null;
+}
 /** Zweite Zeile in der Liste der Verbände */
 export function lagewort(v: Verbandsansicht, stellt = false): string {
   if (stellt) return DECKUNG[v.deckung];

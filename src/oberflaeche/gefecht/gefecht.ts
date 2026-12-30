@@ -12,7 +12,7 @@ import { Funktisch } from './funk';
 import { funkklang, jubelt, Klangwahl } from './geraeusch';
 import { Gefechtslauf, type Antwort, type Zielprobe } from './lauf';
 import { Leisten } from './leiste';
-import { setzeEin } from './rat';
+import { brennpunkt, setzeEin } from './rat';
 import { RAT } from './texte';
 
 type Treffer = ReturnType<Schlachtbuehne['treffer']>;
@@ -156,11 +156,11 @@ export class Gefecht {
   fahreZu(ort: Punkt, nah = false): void { this.gelenkt(); this.buehne.blick.fahreZu(ort, this.ruhig, nah); }
   /** Wandert die Marke aus dem Bild, kommt die Kamera nach. */
   folgeMarke(): void { if (this.lauf.marke >= 0) { const p = this.lauf.punkt(this.lauf.marke); if (weit(p, this.mitte()) > REGIE.weit) this.fahreZu(p); } }
-  /** Wer dem General zuschaut, sieht von selbst, wo etwas geschieht. Ohne neuen Funk zählt, wo gerade geschossen wird. */
+  /** Wer dem General zuschaut, sieht von selbst, wo etwas geschieht. Ohne neuen Funk zählt, wo die meisten kämpfen. */
   private schaueZu(wo?: Punkt): void {
     const { lauf } = this;
     if (!lauf.general || lauf.auswahl.length || this.ruhig || this.uhr - this.griff < REGIE.nachGriff || this.uhr - this.regie < REGIE.abstand) return;
-    const im = verbandsansichten(lauf.k, lauf.wir).filter(v => v.deiner && (v.feuertAuf || v.unterBeschuss)), ziel = wo ?? (im.length ? im.reduce((a, b) => weit(b.lage, this.mitte()) < weit(a.lage, this.mitte()) ? b : a).lage : null);
+    const ziel = wo ?? brennpunkt(verbandsansichten(lauf.k, lauf.wir), this.mitte());
     if (ziel && weit(ziel, this.mitte()) > REGIE.weit) { this.regie = this.uhr; this.buehne.blick.fahreZu(ziel, false, true); }
   }
 

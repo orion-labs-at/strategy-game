@@ -5,9 +5,9 @@ import { FUNKREGEL, Funktisch } from '../src/oberflaeche/gefecht/funk';
 import type { Gefecht } from '../src/oberflaeche/gefecht/gefecht';
 import { funkklang, jubelt, KLANGREGEL, Klangwahl } from '../src/oberflaeche/gefecht/geraeusch';
 import { Gefechtslauf, ortInRichtung } from '../src/oberflaeche/gefecht/lauf';
-import { lagewort, leitzeile, zeitmarken } from '../src/oberflaeche/gefecht/rat';
+import { brennpunkt, lagewort, leitzeile, zeitmarken } from '../src/oberflaeche/gefecht/rat';
 import * as texte from '../src/oberflaeche/gefecht/texte';
-import { alsText, BEFEHLSTEXTE, befiehl, DAUER, schlussbericht, SCHRITT, sprengungIn, type Befehlsart, type Ereignis, type Funkspruch, type Punkt, type Seite } from '../src/schlachtsicht';
+import { alsText, BEFEHLSTEXTE, befiehl, DAUER, schlussbericht, SCHRITT, sprengungIn, type Befehlsart, type Ereignis, type Funkspruch, type Punkt, type Seite, verbandsansichten } from '../src/schlachtsicht';
 
 const SEITEN: readonly Seite[] = [0, 1];
 const im = (wir: Seite, startwert = 7): Gefechtslauf => { const l = new Gefechtslauf(startwert, wir); l.beginne(); return l; };
@@ -371,6 +371,19 @@ describe('Texte und Grenzen', () => {
     expect(gesagt.slice(0, 2)).toEqual(['Rettensteiner führt. Du kannst jederzeit eingreifen.', wir ? 'Rettensteiner: Alle bleiben auf ihren Posten.' : 'Rettensteiner: Alle zum Hafen.']);
     expect(gesagt.length).toBeGreaterThan(4); expect(da / n, 'die Zeile steht nicht das ganze Gefecht').toBeLessThan(0.4);
     expect(gesagt.join()).not.toMatch(/undefined|\{/); expect(l.gefuehrt).toBeCloseTo(l.sekunden, 0);
+  });
+  it('wer zuschaut, sieht den Kampf und nicht die Artillerie weit dahinter', () => {
+    const l = im(0, 3), d = (a: Punkt, b: Punkt): number => Math.hypot(a[0] - b[0], a[1] - b[1]); l.setzeGeneral(true); let mitte: Punkt = [28, 12], kampf = 0, dabei = 0;
+    for (let i = 0; l.phase === 'gefecht'; i++) {
+      if (l.frage) l.antworte(false);
+      if (i % 28 === 0) {
+        const alle = verbandsansichten(l.k, 0), wo = brennpunkt(alle, mitte), eigene = alle.filter(v => v.deiner && v.art !== 'artillerie' && (v.feuertAuf || v.unterBeschuss));
+        if (wo) mitte = wo;
+        if (eigene.length) { kampf++; if (eigene.filter(v => d(v.lage, mitte) <= 9).length * 2 >= eigene.length) dabei++; }
+      }
+      l.vergehe(0.25);
+    }
+    expect(kampf).toBeGreaterThan(15); expect(dabei / kampf).toBeGreaterThan(0.85);
   });
   it('ein aufgegebenes Gefecht endet sofort und ohne Gründe', () => { const l = im(0); befiehl(l.k, 0, { art: 'aufgeben' }); expect([l.phase, schlussbericht(l.k, 0)!.gruende]).toEqual(['ende', []]); });
 });
