@@ -56,6 +56,8 @@ export function denke(k: Schlacht, s: Seite): void {
     if (!leute.length) return;
     const wechsle = (n: number): void => { tr.etappe = n; tr.seit = k.takt; tr.sturm = false; };
     let o = posten(i);
+    /* Läuft die Zeit davon, geht es ohne weitere Umwege in die Altstadt. */
+    if (!p.halten && t > G.eilig && tr.etappe < letzte && !tr.sturm) { wechsle(letzte); o = posten(i); }
     /* Wer einmal losgeschickt ist, geht auch hin. Zurück kommt er erst, wenn dort Ruhe ist. */
     const treu = k.takt - tr.seit < takte(G.treue), hilf = (n: number): void => { tr.hilft = n; tr.seit = k.takt; };
     if (tr.hilft !== undefined && tr.hilft !== ballt && !treu && !feinde.some(e => weitZu(k, e, posten(tr.hilft!)) <= 2 * G.umkreis)) delete tr.hilft;
