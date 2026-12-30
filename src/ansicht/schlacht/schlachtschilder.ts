@@ -66,7 +66,6 @@ export class Schlachtschilder {
   zeichne(l: Schilderlage): void {
     const { c, breite: b, hoehe: h } = this, belegt: Kasten[] = [{ x: b / 2, y: KOPF / 2, w: b, h: KOPF }, ...l.belegt ?? [{ x: b / 2, y: h - FUSS / 2, w: b, h: FUSS }]]; this.bild++;
     c.clearRect(0, 0, b, h); c.lineJoin = c.lineCap = 'round'; c.globalAlpha = 1; this.treffer = [];
-    if (l.grenze?.length) this.grenze(l.grenze, belegt);
     if (l.reichweite) this.reichweite(l.reichweite, belegt);
     for (const v of l.verbaende) if (l.auswahl.includes(v.nr) && !l.pfeil?.wege.some(w => w.nr === v.nr)) this.laufend(v);
     if (l.pfeil) this.befehl(l.pfeil, belegt);
@@ -74,6 +73,7 @@ export class Schlachtschilder {
     this.verbaende(l, belegt);
     for (const s of l.stellen) this.stelle(s, belegt);
     for (const s of l.schilde) this.schild(s, belegt);
+    if (l.grenze?.length) this.grenze(l.grenze, belegt);
     // Ein Ortsschild deckt keine Truppe zu, es weicht auch den Figuren aus.
     const r = this.kamera.massstab * 1.1; for (const v of l.verbaende) { const q = this.p(v.lage); belegt.push({ x: q.x, y: q.y, w: r, h: r * 0.8 }); }
     this.viertel(l.viertel, belegt);
@@ -162,7 +162,7 @@ export class Schlachtschilder {
 
   /** Ein freier Platz für ein Verbandsschild. Es bleibt, wo es ist, solange dort Platz ist und nichts viel Besseres frei wird, und rückt sonst weich weiter. */
   private weiche(nr: number, q: Ort2, w: number, h: number, belegt: Kasten[], leute: readonly Kasten[], eile: number): Kasten {
-    const s = this.versatz.get(nr), an = (o: Ort2): Kasten => ({ x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h }), frei = (o: Ort2, mit: boolean): boolean => { const k = an(o); return !belegt.some(b => trifft(k, b)) && !(mit && leute.some(b => trifft(k, b))); };
+    const s = this.versatz.get(nr), an = (o: Ort2): Kasten => ({ x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h }), rand = (k: Kasten): boolean => q.x < 0 || q.x > this.breite || k.x - w / 2 > 2 && k.x + w / 2 < this.breite - 2, frei = (o: Ort2, mit: boolean): boolean => { const k = an(o); return rand(k) && !belegt.some(b => trifft(k, b)) && !(mit && leute.some(b => trifft(k, b))); };
     let soll = s?.soll;
     if (!soll || !frei(soll, true) || umweg(soll) > 30 && (this.bild + nr * 5) % 20 === 0) {
       const best = AUSWEGE.find(o => frei(o, true)) ?? (soll && frei(soll, false) ? soll : AUSWEGE.find(o => frei(o, false))) ?? AUSWEGE[0];

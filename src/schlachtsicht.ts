@@ -207,7 +207,7 @@ export function anlaesse(k: Schlacht, wir: Seite): Anlass[] {
     else if (istMatt(v) && !ruhig && v.befehl !== 'zurueck') dazu(v, 'matt');
     else if (v.art === 'artillerie') { if (v.befehl === 'unterstuetzen' ? schweigt(k, v) === 'eigene' : still && feinde.some(e => weitZu(k, v, feldVon(k, e)) <= ARTILLERIE.weit)) dazu(v, v.befehl === 'unterstuetzen' ? 'eigeneNah' : 'rohre'); }
     else if (istRad(v) && still && k.barrikaden.some(b => b.bekannt && karteVon(k).stellen[b.stelle].some(f => weitZu(k, v, f) < 4))) dazu(v, 'steckt');
-    else if (still && ruhig && wir === 0 && !feinde.some(e => weitZu(k, v, feldVon(k, e)) < 12)) dazu(v, v.moral < 55 && v.befehl === 'halten' && v.getroffen > 0 ? 'ruht' : 'frei');
+    else if (still && ruhig && wir === 0 && !feinde.some(e => weitZu(k, v, feldVon(k, e)) < 12)) dazu(v, v.staerke < 85 && v.moral < 55 && v.befehl === 'halten' && v.getroffen > 0 ? 'ruht' : 'frei');
   }
   const rang = Object.keys(ANLAESSE);
   return liste.sort((a, b) => rang.indexOf(a.art) - rang.indexOf(b.art) || a.nr - b.nr);
