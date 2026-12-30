@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import { befiehl, neueSchlacht, schritt, type Schlacht } from '../src/logik/schlacht';
+import { sekunde } from '../src/logik/schlacht/lage';
+import type { Seite } from '../src/werte/schlacht';
+import { WIEN } from '../src/werte/schlachtstadt';
+import { beobachte, reihe, siegquote, verluste, type Auffaellig } from './schlachthilfen';
+
+/* Gemessen wird immer an festen Startwerten. Wer Werte oder den General ändert, sieht hier, was es am Spiel ändert. */
+const N = 40, mittel = (l: readonly number[]): number => l.reduce((n, x) => n + x, 0) / (l.length || 1);
+const gemerkt = new Map<string, Schlacht[]>();
+const messe = (a: string, b = 'general', n = N): Schlacht[] => { const name = `${a}:${b}`; if (!gemerkt.has(name)) gemerkt.set(name, reihe(n, { a, b })); return gemerkt.get(name)!; };
+const quote = (a: string, b = 'general', n = N): number => siegquote(messe(a, b, n));
+
+describe('Stadtschlacht: Messwerte an 40 Startwerten', () => {
+  it('General gegen General ist offen und dauert fünf bis acht Minuten', () => {
+    const l = messe('general'), dauer = l.map(sekunde);
+    expect(siegquote(l)).toBeGreaterThanOrEqual(40);
+    expect(siegquote(l)).toBeLessThanOrEqual(60);
+    expect(mittel(dauer)).toBeGreaterThan(330);
+    expect(Math.max(...dauer)).toBeLessThanOrEqual(480);
+    expect(Math.min(...dauer)).toBeGreaterThan(200);
+    /* Es endet nicht immer gleich. */
+    expect(new Set(l.map(k => `${k.ausgang!.sieger} ${k.ausgang!.durch}`)).size).toBeGreaterThanOrEqual(3);
+    expect(new Set(l.map(k => k.wende?.art)).size).toBeGreaterThanOrEqual(3);
+  }, 120_000);
+  it('Ein guter Plan gewinnt klar, frontal über die Brücke ohne Artillerie fast nie', () => {
+    expect(quote('aussen')).toBeGreaterThanOrEqual(65);
+    expect(quote('frontal')).toBeLessThanOrEqual(25);
+    expect(quote('blind')).toBeLessThanOrEqual(25);
+    expect(quote('beschuss')).toBeLessThanOrEqual(25);
+  }, 180_000);
+  it('Wer nichts tut, verliert, auf beiden Seiten', () => {
+    expect(quote('nichts')).toBe(0);
+    expect(quote('general', 'nichts')).toBeGreaterThanOrEqual(60);
+  }, 120_000);
+  it('Keine Taktik ist immer die beste: Gegen jede gibt es eine Antwort', () => {
+    /* Der gute Plan scheitert, wenn drüben jemand genau darauf wartet, und dann ist die Brücke frei. */
+    expect(quote('aussen', 'sperre', 20)).toBeLessThan(40);
+    expect(quote('mitte', 'sperre', 20)).toBeGreaterThan(70);
+    expect(quote('mitte')).toBeLessThan(40);
+    expect(quote('aussen', 'igel', 20)).toBeLessThan(50);
+    /* Kein Plan des Generals steht für sich allein, weder zu gut noch zu schlecht. */
+    const plaene = (s: Seite): string[] => Object.keys(WIEN.plaene).filter(p => WIEN.plaene[p].seite === s);
+    for (const a of plaene(0)) { const q = mittel(plaene(1).map(b => siegquote(reihe(8, { plaene: [a, b] })))); expect(q, a).toBeGreaterThan(25); expect(q, a).toBeLessThan(80); }
+  }, 240_000);
+  it('Ein Rechenschritt dauert im Mittel unter einer Tausendstelsekunde', () => {
+    const k = neueSchlacht({ startwert: 9 }); befiehl(k, 0, { art: 'los' });
+    const los = performance.now(); let n = 0;
+    while (k.phase === 'gefecht') { schritt(k); n++; }
+    expect(n).toBeGreaterThan(800);
+    expect((performance.now() - los) / n).toBeLessThan(1);
+  });
+});
+
+describe('Stadtschlacht: Der General wirkt nicht dumm', () => {
+  const zaehle = (s: Seite): { je: Record<string, number>; alle: Auffaellig[]; entscheidungen: number } => {
+    const alle: Auffaellig[] = []; let n = 0, zeit = 0;
+    for (let i = 1; i <= 24; i++) { const b = beobachte(i, s); alle.push(...b.auffaellig); n += b.entscheidungen.length; zeit += sekunde(b.k); }
+    const je: Record<string, number> = {};
+    for (const a of alle) je[a.was] = (je[a.was] ?? 0) + 1 / 24;
+    return { je, alle, entscheidungen: n / (zeit / 30) };
+  };
+  /* Grenzen je Gefecht für alle Verbände einer Seite zusammen, also für etwa fünf Verbände in sieben Minuten */
+  for (const s of [0, 1] as const) it(`${s ? 'Verteidiger' : 'Angreifer'}: läuft kaum hin und her, steht nicht untätig im Feuer, stürmt nicht allein, sieht selten zu`, () => {
+    const { je, alle, entscheidungen } = zaehle(s), liste = alle.map(a => `${a.startwert} ${a.sekunde} s ${a.verband} ${a.was}: ${a.mehr}`).join('\n');
+    expect(je.untaetig ?? 0, liste).toBeLessThan(0.2);
+    expect(je.allein ?? 0, liste).toBeLessThan(0.5);
+    expect(je.pendelt ?? 0, liste).toBeLessThan(1.5);
+    expect(je.zappelt ?? 0, liste).toBeLessThan(2);
+    expect(je['schaut zu'] ?? 0, liste).toBeLessThan(1);
+    /* Etwa jede halbe Minute gibt es für den Einzelnen etwas zu entscheiden, für die ganze Seite also mehrfach. */
+    expect(entscheidungen).toBeGreaterThan(1);
+    expect(entscheidungen).toBeLessThan(12);
+  }, 120_000);
+  it('Selbst führen lohnt sich, aber der General verheizt niemanden', () => {
+    const siege = (l: Schlacht[]): number => mittel(l.filter(k => k.ausgang!.sieger === 0).map(k => verluste(k, 0)));
+    expect(siege(messe('general')) / siege(messe('aussen'))).toBeLessThan(1.5);
+  }, 120_000);
+});

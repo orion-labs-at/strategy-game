@@ -12,11 +12,12 @@ const ziele = (k: Schlacht, v: Verband, o: string): boolean => kaempft(v) && v.b
 const fuss = (k: Schlacht): Verband[] => k.verbaende.filter(v => v.seite === 0 && v.art !== 'artillerie' && kaempft(v));
 const rohre = (k: Schlacht): Verband => k.verbaende.find(v => v.art === 'artillerie')!;
 
-/** Der gute Plan: alle auf einem Weg, vor jedem Haus kurz sammeln, die Artillerie wirken lassen, dann zusammen vor. Wer wankt, geht zurück. */
+/** Der gute Plan: alle auf einem Weg, vor jedem Haus kurz sammeln, die Artillerie wirken lassen, dann zusammen vor. Wer wankt, geht zurück. Läuft die Zeit davon, geradewegs zum Dom. */
 const planmaessig = (weg: readonly string[]): Skript => (k, s, m) => {
   if (k.takt % takte(2)) return;
   const alle = fuss(k), uhu = rohre(k);
   if (!alle.length) return;
+  if (sekunde(k) > 270 && !m.sturm) m.etappe = weg.length - 1;
   const o = ort(k, weg[m.etappe]), feinde = k.gesehen[s].filter(f => f.art !== 'artillerie' && alle.some(v => weit(v, f) < 13) && (weitZu(k, f, o) < 10 || k.takt - f.takt < takte(5) && alle.some(v => weit(v, f) < 7)));
   const ziel = feinde.find(f => alle.every(v => weit(v, f) >= ARTILLERIE.schutz)), feld = ziel ? feldVon(k, ziel) : !feinde.length && !m.etappe ? ort(k, weg[1]) : -1;
   if (kaempft(uhu) && feld >= 0) {

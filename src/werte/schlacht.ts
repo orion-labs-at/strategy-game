@@ -138,7 +138,7 @@ export const WENDE = {
 };
 /** Schwellen des Generals. Er stürmt, wenn seine Kraft vor Ort die des Gegners mal `mut` übersteigt. */
 export const GENERAL = {
-  pause: 2, /** Anteil des Trupps, der am Ort sein muss, bevor es weitergeht */ beisammen: 0.6, mit: 0.6, mut: 2.2, /** So viel wagt der Angreifer am Ende mehr */ eile: 1.6, mutAbwehr: 2, umkreis: 9, druck: 1.4, matt: 46, mattWehr: 36, erholt: 50, letzte: 70, stoss: 3, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
+  pause: 2, /** Anteil des Trupps, der am Ort sein muss, bevor es weitergeht */ beisammen: 0.6, mit: 0.6, mut: 2.2, /** So viel wagt der Angreifer am Ende mehr */ eile: 1.3, mutAbwehr: 2, umkreis: 9, druck: 1.4, matt: 46, mattWehr: 36, erholt: 50, letzte: 70, stoss: 3, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
   /** Ab so viel Prozent der Altstadt beim Gegner kommen alle zurück */ rettung: 25,
   /** So lange wartet ein Trupp höchstens auf den anderen, als Anteil der Gesamtdauer */ wartet: 0.35, /** So viele Sekunden bleibt er mindestens bei einer Entscheidung */ treue: 45, /** So weit vom Posten wird im Sturm noch verfolgt, in Feldern */ verfolgt: 6, /** Sekunden, die er mindestens bei einem Sturm und die Geschütze bei einem Ziel bleiben */ beharrt: 20, /** Sekunden, in denen er einen laufenden Marsch nicht umlenkt */ bleibt: 6,
   /** Ab diesem Anteil der Gesamtdauer geht der Angreifer geradewegs auf das Ziel los */ eilig: 0.6, geduld: 75, vorbereitung: 22, /** Nach langem Warten genügt dieser Anteil von `mut`, und unter `abbruch` bricht er ab */ ungeduld: 0.65, abbruch: 0.6, /** So viel länger als der gerade Weg darf der eines Panzers sein */ umweg: 2.5, stau: 110,
@@ -149,7 +149,7 @@ export type Posten = 'stellung' | 'barrikade' | 'artillerie' | 'ueberzahl' | 'br
  * Den Ausschlag gibt, was davon am weitesten abweicht.
  */
 export const UEBLICH: Readonly<Record<Posten, readonly [number, number]>> = {
-  stellung: [7, 77], barrikade: [0, 0], artillerie: [105, 0], ueberzahl: [59, 35], bruecke: [0, 3], entsatz: [0, 18], moral: [4, 6], gefangene: [27, 0],
+  stellung: [3, 62], barrikade: [0, 0], artillerie: [146, 0], ueberzahl: [51, 45], bruecke: [0, 6], entsatz: [0, 16], moral: [2, 14], gefangene: [20, 0],
 };
 /** Gewicht der Gründe, die nicht im Buch stehen, in denselben Punkten. War am Ende niemand in der Altstadt, wiegt die Zeit `nieDort`-mal so viel. */
 export const ANLASS = { zeit: 40, nieDort: 3, gesprengt: 45, keinZug: 35 };

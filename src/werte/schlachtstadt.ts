@@ -99,16 +99,16 @@ export const WIEN: Stadtplan = {
     trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 4, panzer: 1, abstecher: true }] },
     zange: { seite: 0, name: 'In die Zange', schritte: [
       ['Uhu schießt zuerst.', 'Artillerie dorthin, wo sich der Gegner eingerichtet hat.'],
-      ['Drei Verbände und Wisent gehen außen herum.', 'Über Hafen und Industrie. Das dauert, aber es zieht ihn von der Brücke weg.'],
-      ['Dann erst die Brücke.', 'Der vierte stößt hinüber, wenn der Gegner nach hinten schaut.']],
-    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 3, panzer: 1 }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 1, wartet: 2, bruecke: true }] },
+      ['Zwei Verbände und Wisent gehen außen herum.', 'Über Hafen und Industrie. Das dauert, aber es zieht ihn von der Brücke weg.'],
+      ['Dann erst die Brücke.', 'Die anderen zwei stoßen hinüber, wenn der Gegner nach hinten schaut.']],
+    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 2, panzer: 1 }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 2, wartet: 1, bruecke: true }] },
     riegel: { seite: 1, name: 'Riegel mit Reserve', schritte: [
       ['Einer an der Brücke, einer in der Industrie.', 'Das sind die zwei Wege, die er hat.'],
       ['Einer am Bahnhof.', 'Hältst du ihn, kommt ein Zug mit Verstärkung.'],
-      ['Einer bleibt am Dom.', 'Er geht dorthin, wo es brennt.']],
+      ['Einer wartet am Tor zur Altstadt.', 'Er geht dorthin, wo es brennt.']],
     trupps: [
       { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true }, { etappen: ['werk', 'tor', 'domost'], infanterie: 1, halten: true },
-      { etappen: ['dom'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 1, 3] },
+      { etappen: ['tor'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 1, 3] },
     kern: { seite: 1, name: 'Altstadt halten', schritte: [
       ['Drei in die Altstadt.', 'Einer an der Brücke, einer am Tor, einer am Dom. Dicke Mauern, enge Straßen.'],
       ['Einer am Bahnhof.', 'Dort kommt die Verstärkung an.'],
