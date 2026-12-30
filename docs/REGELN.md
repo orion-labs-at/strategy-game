@@ -1042,7 +1042,7 @@ Beim Mond sind das Gesetz und die 8 Stahl vorgegeben, und gebaut wird nach derse
 
 ## 24. Stadtschlacht
 
-Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ändert nichts an einer laufenden Partie. Blau greift von Norden an, Rot hält die andere Seite des Flusses, ohne echte Heere und Länder. Du kannst beide Seiten spielen. Zahlen stehen in `src/werte/schlacht.ts`, die Stadt in `schlachtstadt.ts`, die Texte in `schlachttexte.ts`, die Regeln in `src/logik/schlacht/`.
+Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ändert nichts an einer laufenden Partie. Eine Seite greift von Norden an, die andere hält die Stadt jenseits des Flusses. Es ist ein Manöver ohne echte Heere und Länder. Du kannst beide Seiten spielen. Zahlen stehen in `src/werte/schlacht.ts`, die Stadt in `schlachtstadt.ts`, die Texte in `schlachttexte.ts`, die Regeln in `src/logik/schlacht/`.
 
 **Ziel und Ende.** Ein Gefecht dauert höchstens 8 Minuten.
 - Der Angreifer gewinnt sofort, wenn die Altstadt ganz ihm gehört, oder wenn er nach 8 Minuten ihr Besitzer ist. Sonst gewinnt der Verteidiger
