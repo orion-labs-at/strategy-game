@@ -22,7 +22,9 @@ export function leitzeile(l: Gefechtslauf): Leitzeile | null {
   const anlass = anlaesse(l.k, l.wir)[0], neu = l.sekunden < ERSTE_SCHRITTE;
   if (!l.befohlen && !l.general && (neu || !anlass)) {
     if (leute.length) return { zeile: setzeEin(leute.every(x => x.art === 'artillerie') ? RAT.zugRohre : RAT.zug, { v }) };
-    if (!l.wir || !anlass) return { zeile: l.wir ? RAT.warte : RAT.waehle };
+    if (!l.wir) return { zeile: RAT.waehle };
+    // Bereit stehen sie nur, solange noch keiner kämpft.
+    if (!anlass && l.eigene().every(x => !x.feuertAuf && (x.haltung === 'steht' || x.haltung === 'kniet'))) return { zeile: RAT.warte };
   }
   if (l.general) return leute.length ? null : { zeile: setzeEin(RAT.general, { g }) };
   return anlass ? { zeile: [anlass.text, ''], anlass } : null;

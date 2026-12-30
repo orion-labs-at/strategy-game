@@ -183,6 +183,12 @@ describe('Die Zeile, die sagt, was zu tun ist', () => {
     l.waehle([]); l.setzeGeneral(true); expect(leitzeile(l)!.zeile[0]).toBe('Rettensteiner führt.');
   });
 
+  it('sagt dem Verteidiger nur so lange, dass seine Leute bereitstehen, bis der erste kämpft', () => {
+    const l = im(1); expect(leitzeile(l)!.zeile).toEqual(texte.RAT.warte); let gekaempft = 0;
+    for (let i = 0; i < 960 && l.phase === 'gefecht'; i++) { if (l.frage) l.antworte(false); l.vergehe(0.25); if (l.phase !== 'gefecht' || !l.eigene().some(v => v.feuertAuf)) continue; gekaempft++; expect(leitzeile(l)?.zeile).not.toEqual(texte.RAT.warte); }
+    expect(gekaempft).toBeGreaterThan(50);
+  });
+
   it('zeigt danach, wo jemand gebraucht wird', () => {
     const l = im(0); l.waehle([0]); l.druecke('halten'); l.waehle([]);
     for (let i = 0; i < 160; i++) l.vergehe(0.25);
