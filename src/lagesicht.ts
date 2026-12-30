@@ -30,7 +30,7 @@ import { vereinspost, type Vereinspost } from './vereinssicht';
 export type { Kernwert, Wertfrage, Zustand };
 
 const eins = (n: number): string => (Math.round(Math.abs(n) * 10) / 10).toString().replace('.', ',');
-const mitVorzeichen = (n: number): string => `${n < 0 ? '−' : '+'}${eins(n)}`;
+const mitVorzeichen = (n: number): string => `${eins(n) === '0' ? '±' : n < 0 ? '−' : '+'}${eins(n)}`;
 const monate = (n: number): string => n <= 0 ? 'in diesem Monat' : n === 1 ? 'im nächsten Monat' : `in ${n} Monaten`;
 const spieler = (p: Partie): Staat => p.staaten[SPIELER];
 
@@ -66,17 +66,17 @@ const zehntel = (n: number): number => Math.round(n * 10) / 10;
  * Aus Gründen werden Zeilen, die sich auch gerundet genau zu `summe` addieren: das Stärkste zuerst, dann der Rest, was noch unterwegs ist und das Grundvertrauen.
  * Warum-Karte und Wahlabend zeigen dieselbe Rechnung.
  */
-function stimmungszeilen(summe: number, r: { grundwert: number; gruende: { text: string; zahl: number; hilft?: string; posten?: { text: string; zahl: number }[] }[]; unterwegs: number; tag?: number }): Warumzeile[] {
+function stimmungszeilen(summe: number, r: { grundwert: number; gruende: { text: string; zahl: number; hilft?: string; immer?: boolean; posten?: { text: string; zahl: number }[] }[]; unterwegs: number; tag?: number }): Warumzeile[] {
   const zeile = (text: string, zahl: number, art: Warumzeile['art'], hilft: string | null = null): Warumzeile => ({ text, zahl: zehntel(zahl), anzeige: mitVorzeichen(zahl), gut: zahl > 0, hilft, art });
-  const wichtig = r.gruende.filter(x => Math.abs(x.zahl) >= LAGE.stimmungAb), platz = LAGE.zeilen - 3 - (r.tag === undefined ? 0 : 1), spaet = wichtig.slice(platz).some(x => x.posten);
-  // Die Zeile der Gegenseite steht immer da, notfalls statt der letzten, die noch Platz hätte.
-  const oben = wichtig.filter((x, i) => x.posten || i < platz - +spaet).map(x => ({ ...zeile(x.text, x.zahl, 'grund', x.zahl > 0 ? null : x.hilft), ...(x.posten && { posten: x.posten.map(y => zeile(y.text, y.zahl, 'grund')) }) }));
+  const wichtig = r.gruende.filter(x => x.immer || Math.abs(x.zahl) >= LAGE.stimmungAb), fest = wichtig.filter(x => x.posten), platz = LAGE.zeilen - 3 - (r.tag === undefined ? 0 : 1) - fest.length, frei = wichtig.filter(x => !x.posten).slice(0, platz);
+  // Die Zeilen der Gegenseite stehen immer da, notfalls statt der letzten, die noch Platz hätte.
+  const oben = wichtig.filter(x => fest.includes(x) || frei.includes(x)).map(x => ({ ...zeile(x.text, x.zahl, 'grund', x.zahl > 0 ? null : x.hilft), ...(x.posten && { posten: x.posten.map(y => zeile(y.text, y.zahl, 'grund')) }) }));
   const ende = [
     r.unterwegs > 0 ? zeile('Wirkt noch von früher nach', r.unterwegs, 'unterwegs') : zeile('Spricht sich erst noch herum', r.unterwegs, 'unterwegs', HILFT.geduld),
     ...(r.tag === undefined ? [] : [zeile(r.tag > 0 ? 'Deine Anhänger gingen eher wählen' : 'Viele deiner Anhänger blieben zu Hause', r.tag, 'tag')]), zeile('Grundvertrauen', r.grundwert, 'vertrauen'),
   ];
   const rest = zehntelProzent(summe) - [...oben, ...ende].reduce((n, x) => n + x.zahl, 0);
-  return [...oben, zeile('Alles Übrige zusammen', rest, 'rest'), ...ende].filter(x => x.zahl);
+  return [...oben, ...[zeile('Alles Übrige zusammen', rest, 'rest'), ...ende].filter(x => x.zahl)];
 }
 
 /** Dieselben Ursachen, aus denen die Stimmung entsteht, gewichtet nach Gruppen und Bezirken */

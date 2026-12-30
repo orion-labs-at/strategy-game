@@ -162,7 +162,7 @@ export class Leitstand {
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.akte.haeltUhrAn; }
 
   /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {

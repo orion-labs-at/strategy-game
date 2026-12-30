@@ -186,11 +186,9 @@ function naechsteStation(s: Staat, g: Gegenlauf): number {
 /** Hast du beschlossen, was die Gegenseite versprochen hat? Ein Antrag allein zählt nicht. */
 export const uebernommen = (s: Staat, { versprechen: v }: Gegenlauf): boolean => !!v && s.politik.gesetze[v.gesetz] === v.stufe;
 
-/** Was eine Rede heute in ihrem Bezirk bei den eigenen Leuten bewegt */
-export const redewirkung = (s: Staat, g: Gegenlauf): number => kommtAn(s, -R.staerke * R.rede * (uebernommen(s, g) ? R.uebernommen : 1));
 /** Eine Rede vor vollem Platz. Sie verklingt wie jeder Ärger. */
 function rede(s: Staat, g: Gegenlauf, nr: number): void {
-  const { gruppe } = gegnerfigur(g.partei), voll = redewirkung(s, g);
+  const { gruppe } = gegnerfigur(g.partei), voll = kommtAn(s, -R.staerke * R.rede * (uebernommen(s, g) ? R.uebernommen : 1));
   setzeNachhall(s, nr, redengrund(g), je(GRUPPENLISTE, k => voll * (k === gruppe ? 1 : R.andere)), { gegner: 'rede', thema: 'gegenseite' }, R.boden);
 }
 
@@ -229,8 +227,10 @@ export const duellrunde = ({ belege, antworten }: Duell, i: number): 'du' | 'sie
 /** Die Runden für dich und für die Gegenseite, und wie es ausgeht, wenn nichts mehr kommt */
 export function duellstand(d: Duell): { du: number; sie: number; ausgang: Duellausgang } {
   const zaehle = (wer: 'du' | 'sie') => d.fragen.filter((_, i) => duellrunde(d, i) === wer).length, du = zaehle('du'), sie = zaehle('sie');
-  return { du, sie, ausgang: du >= R.studio.sieg ? 'gut' : sie > du ? 'schlecht' : 'offen' };
+  return { du, sie, ausgang: du >= R.studio.sieg ? 'gut' : sie >= R.studio.sieg ? 'schlecht' : 'offen' };
 }
+/** Was der Ausgang bis jetzt im ganzen Land bei allen bewegt. Zwei Runden schafft nur eine Seite, also ändert sich das höchstens einmal. */
+export const landesecho = (d: Duell): number => R.staerke * R.studio.land * { gut: 1, offen: 0, schlecht: -1 }[duellstand(d).ausgang];
 /** Wie oft du dick aufgetragen hast */
 export const geflunkert = (g: Gegenlauf): number => g.duell?.antworten.filter(a => a === 2).length ?? 0;
 
@@ -241,25 +241,28 @@ export const duellSteht = ({ wahl, duell: d }: Gegenlauf, m: number): boolean =>
 export function istBelegt(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): boolean {
   if (frage === 'stolz') { const haeuser = (n: readonly number[]) => n.reduce((a, b) => a + b, 0); return haeuser(bestand(p, s).wohnungen) > haeuser(p.anfang.wohnungen); }
   const v = g.vorwuerfe.find(x => x.art === frage);
-  return !v || v.art === 'kurios' || v.weg !== undefined || istErledigt(p, s, v) || istSorge(v.art) && missstand(p, s, v.art) <= v.damals * R.beleg;
+  return !v || v.art === 'kurios' || istVomTisch(p, s, v) || istSorge(v.art) && missstand(p, s, v.art) <= v.damals * R.beleg;
 }
-/** Drei Fragen: eine, bei der du etwas vorzuweisen hast, eine, bei der es wehtut, und ihr Versprechen. Was es davon nicht gibt, ersetzt die Moderation, und nach nichts wird zweimal gefragt. */
-export function radiofragen(p: Partie, s: Staat, g: Gegenlauf): Duellfrage[] {
-  const ernst = g.vorwuerfe.map(v => v.art).filter(x => x !== 'kurios'), belegt = (x: Duellfrage) => istBelegt(p, s, g, x);
-  const eins: Duellfrage = ernst.find(belegt) ?? ernst[0] ?? 'kurios', andere = ernst.filter(x => x !== eins), zwei: Duellfrage = andere.find(x => !belegt(x)) ?? andere[0] ?? 'stolz';
-  const fragen: Duellfrage[] = [eins, zwei], ersatz = (['stolz', 'kurios', 'ausblick'] as const).find(x => !fragen.includes(x))!;
-  return [...fragen, !g.versprechen ? ersatz : uebernommen(s, g) ? 'uebernommen' : 'zukunft'];
+/** Gestrichen, oder so gut wie: Gestrichen wird erst am Monatsende. */
+export const istVomTisch = (p: Partie, s: Staat, v: Vorwurf): boolean => v.weg !== undefined || istErledigt(p, s, v);
+/**
+ * Drei Fragen: ein offener Vorwurf, am liebsten einer, bei dem du etwas vorzuweisen hast, noch einer, bei dem es wehtut, und ihr Versprechen. Was es davon nicht gibt, ersetzt die Moderation, und nach nichts wird zweimal gefragt.
+ * Was erledigt ist, kommt nur dran, wenn sonst nichts da ist. Hättest du zu allen dreien einen Beleg, geht es zuletzt um das, was noch kommt, und das belegt niemand.
+ */
+export function radiofragen(p: Partie, s: Staat, g: Gegenlauf): Pick<Duell, 'fragen' | 'belege'> {
+  const arten = g.vorwuerfe.map(v => v.art), offen = g.vorwuerfe.filter(v => v.art !== 'kurios' && !istVomTisch(p, s, v)).map(v => v.art), belegt = (x: Duellfrage) => istBelegt(p, s, g, x), eigen = !!g.versprechen && uebernommen(s, g);
+  const eins: Duellfrage = offen.find(belegt) ?? offen[0] ?? (arten.includes('kurios') ? 'kurios' : arten[0]) ?? 'kurios', andere = offen.filter(x => x !== eins), zwei: Duellfrage = andere.find(x => !belegt(x)) ?? andere[0] ?? 'stolz';
+  const drei: Duellfrage = eigen ? 'uebernommen' : g.versprechen ? 'zukunft' : (['stolz', 'kurios', 'ausblick'] as const).find(x => x !== eins && x !== zwei)!, fragen = [eins, zwei, drei];
+  return fragen.every(belegt) ? { fragen: [eins, zwei, drei === 'zukunft' ? drei : 'ausblick'], belege: [true, true, false] } : { fragen, belege: fragen.map(belegt) };
 }
 
 /** Was eine Antwort im ganzen Land sofort bewegt. Bei Ärger zählt noch, was davon ankommt. */
 export function duellwirkung({ partei }: Gegenlauf, belegt: boolean, antwort: number): Partial<Record<Gruppe, number>> {
-  const { gruppe, andere } = gegnerfigur(partei), { beleg, preis, zugeben, dick } = R.studio, x = R.staerke;
-  return antwort === 0 ? belegt ? { [gruppe]: x * beleg, [andere]: x * preis } : {} : { [gruppe]: x * (antwort === 1 ? zugeben : dick) };
+  const { gruppe, andere } = gegnerfigur(partei), { beleg, preis, ausweichen, zugeben, dick } = R.studio, x = R.staerke;
+  return antwort === 0 ? belegt ? { [gruppe]: x * beleg, [andere]: x * preis } : { [andere]: x * ausweichen } : { [gruppe]: x * (antwort === 1 ? zugeben : dick) };
 }
-/** Was am Wahltag von so viel Beifall übrig ist, wenn so oft geflunkert wurde. Der Beifall verklingt, die Nachprüfung kommt erst kurz davor. */
-export const amWahltag = (beifall: number, gelogen: number): number => beifall * STIMMUNG.nachhallGut ** (R.duell - 1) + gelogen * R.staerke * R.studio.geprueft;
-/** Was einmal Flunkern am Wahltag unter dem Strich kostet */
-export const flunkerpreis = (): number => amWahltag(R.staerke * R.studio.dick, 1);
+/** Was am Wahltag von diesen Eindrücken übrig ist, wenn so oft geflunkert wurde. Sie verklingen, die Nachprüfung kommt erst kurz davor. */
+export const amWahltag = (gelogen: number, ...eindruecke: readonly number[]): number => eindruecke.reduce((n, x) => n + x * STIMMUNG[x > 0 ? 'nachhallGut' : 'nachhallSchlecht'] ** (R.duell - 1), gelogen * R.staerke * R.studio.geprueft);
 
 /** Die Sätze zu einer Frage. Bei ihrem Versprechen hängen sie am Gesetz. */
 export function duelltexte({ versprechen: v }: Gegenlauf, frage: Duellfrage, ernst: boolean): Omit<Duelltext, 'nuechtern'> {
@@ -287,8 +290,7 @@ export function duelliere(p: Partie, s: Staat, nr: number, antwort: number): Erg
   if (nr === 0) {
     if (d) return nein(T.drin, n);
     if (antwort !== 0 && antwort !== 1) return nein(T.unbekannt);
-    const fragen = antwort ? radiofragen(p, s, g) : [];
-    g.duell = { fragen, belege: fragen.map(x => istBelegt(p, s, g, x)), antworten: [], ...(!antwort && { vertreten: true as const }) };
+    g.duell = antwort ? { ...radiofragen(p, s, g), antworten: [], vorher: s.politik.zustimmung } : { fragen: [], belege: [], antworten: [], vertreten: true };
     return { ok: true };
   }
   if (!d) return nein(T.draussen);
@@ -296,9 +298,10 @@ export function duelliere(p: Partie, s: Staat, nr: number, antwort: number): Erg
   const frage = d.fragen[n - 1], belegt = d.belege[n - 1];
   if (![0, 1, 2].includes(antwort)) return nein(T.unbekannt);
   if (antwort === 2 && OHNE_FLUNKERN.includes(frage)) return nein(belegt ? T.ernst : T.ernstOhne);
-  const v = antwort === 1 ? zuHalbieren(g, frage) : undefined;
+  const v = antwort === 1 ? zuHalbieren(g, frage) : undefined, echo = landesecho(d);
   d.antworten.push(antwort);
   stoss(s, GEGNERRAHMEN.duell, duellwirkung(g, belegt, antwort));
+  stoss(s, GEGNERRAHMEN.zugehoert, landesecho(d) - echo);
   if (v) { v.zu = true; ohneWelle(s, () => kuerze(s, vorwurfsgrund(g, v), R.zugegeben)); }
   if (n === d.fragen.length) druckeGegner(p, s, DUELLBLATT[duellstand(d).ausgang], g.partei);
   return { ok: true };

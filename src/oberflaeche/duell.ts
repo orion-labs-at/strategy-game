@@ -12,7 +12,7 @@ const ERGEBNIS = { gut: ['du', 'Gewonnen'], offen: ['offen', 'Bleibt offen'], sc
 const zusammen = (text: string): string => text.replace(/ (?=[+−]\d\S*$)/, '\u00a0');
 /** Wo nichts geschieht, gibt es auch kein Zeichen. */
 const NICHTS: Folge = { text: 'Nichts', gut: true };
-const art = (f: Folge): string => f === NICHTS || f.text === T.folge.nichts ? '' : f.gut ? 'ja' : 'nein';
+const art = (f: Folge): string => f === NICHTS ? '' : f.gut ? 'ja' : 'nein';
 const folgenliste = (liste: readonly Folge[]) => h('ul', {}, ...(liste.length ? liste : [NICHTS]).map(f => h('li', { class: art(f) }, zusammen(f.text))));
 
 /** Das Radiostudio vor der Wahl: drei Fragen, je zwei oder drei Antworten. Solange es offen ist, steht die Zeit. */
@@ -117,7 +117,8 @@ export class Duell {
 
   private schluss(d: Duellansicht): HTMLElement {
     const [wer, wort] = ERGEBNIS[d.ausgang!];
-    return h('div', { class: 'duell-schluss', 'data-merk': 'schluss' }, this.stempel(wer, wort), h('p', { role: 'status' }, d.schluss));
+    return h('div', { class: 'duell-schluss', 'data-merk': 'schluss' }, this.stempel(wer, wort), h('p', { role: 'status' }, d.schluss),
+      d.land && h('p', { class: 'duell-land', 'data-merk': 'land' }, `${T.land}: ${T.vorher} `, h('b', {}, d.land.vorher), `, ${T.jetzt} `, h('b', { class: d.land.gut === null ? '' : d.land.gut ? 'ja' : 'nein' }, d.land.jetzt)));
   }
 
   private stempel(wer: keyof typeof ZEICHEN, text: string): HTMLElement { return h('p', { class: `stempel ${wer}` }, `${ZEICHEN[wer]} ${text}`); }

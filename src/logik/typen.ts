@@ -294,7 +294,7 @@ export interface Vorwurf {
 /** Eine Rede im Monat `monat`. `leer`: Du warst im Monat davor da. `beantwortet`: Du bist danach hingefahren. */
 export interface Station { bezirk: number; monat: number; leer?: true; beantwortet?: true }
 /** Dein Auftritt im Radio. Fragen und Belege stehen fest, sobald du das Studio betrittst. `antworten`: 0 mit Beleg oder ausweichen, 1 zugeben, 2 dick auftragen */
-export interface Duell { fragen: Duellfrage[]; belege: boolean[]; antworten: number[]; /** Du hast die Staatssekretärin geschickt oder gar nicht geantwortet. */ vertreten?: true; /** Die Presse hat nachgerechnet. */ geprueft?: true }
+export interface Duell { fragen: Duellfrage[]; belege: boolean[]; antworten: number[]; /** Zustimmung, als du das Studio betreten hast */ vorher?: number; /** Du hast die Staatssekretärin geschickt oder gar nicht geantwortet. */ vertreten?: true; /** Die Presse hat nachgerechnet. */ geprueft?: true }
 /** Wer bei der Wahl im Monat `wahl` gegen dich antritt. Bleibt bis zum nächsten Antritt stehen. */
 export interface Gegenlauf {
   wahl: number; partei: Oppositionspartei; seit: number;
