@@ -115,7 +115,7 @@ export const PREIS = {
 /** Wo gerade etwas zu entscheiden ist, für die Liste der Verbände */
 /** Der nächste Schritt aus der Lagebesprechung, für den, der selbst führt */
 export const SCHRITTE = {
-  vor: 'Als Nächstes {v} {b}.', feuer: 'Lass erst {u} auf {b} schießen.', rohre: '{u} muss näher heran, bevor es {b} geht.', warte: '{u} schießt noch {n} Sekunden auf {b}, dann geht es weiter.', faehrt: '{u} fährt in Stellung, dann geht es weiter.', alle: 'alle',
+  vor: 'Als Nächstes {v} {b}.', feuer: 'Lass erst {u} auf {b} schießen.', rohre: '{u} muss näher heran, bevor es {b} geht.', warte: '{u} schießt noch höchstens {n} Sekunden auf {b}, dann geht es weiter.', faehrt: '{u} fährt in Stellung, dann geht es weiter.', alle: 'alle',
 } as const;
 /** Was der General über seinen eigenen Plan sagt, wenn er führt */
 export const ANSAGEN = {

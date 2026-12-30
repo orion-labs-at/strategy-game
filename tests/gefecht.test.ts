@@ -204,6 +204,14 @@ describe('Die Zeile, die sagt, was zu tun ist', () => {
     expect(gekaempft).toBeGreaterThan(50);
   });
 
+  it('sagt beim Warten auf die Artillerie nicht jede Sekunde etwas Neues', () => {
+    const zeilen: string[] = [];
+    for (const start of [8, 11, 13]) {
+      const l = im(0, start);
+      for (let i = 0; i < DAUER * 4 && l.phase === 'gefecht'; i++) { if (l.frage) l.antworte(false); if (i % 20 === 0) l.nachPlan(); const r = leitzeile(l), z = r?.plan === undefined ? '' : r.zeile[1]; if (/Sekunden/.test(z) && zeilen.at(-1) !== z) zeilen.push(z); l.vergehe(0.25); }
+    }
+    expect(zeilen.length).toBeGreaterThan(5); expect(zeilen.length).toBeLessThan(20); for (const z of zeilen) expect(z).toMatch(/[1-9]0 Sekunden/);
+  });
   it('führt mit „Nach Plan“ Schritt für Schritt durch den Plan und lässt Wartende in Ruhe', () => {
     const l = im(0, 3), gesagt: string[] = []; let gedrueckt = 0, gebraucht = 0;
     for (let i = 0; i < DAUER * 4 && l.phase === 'gefecht'; i++) {

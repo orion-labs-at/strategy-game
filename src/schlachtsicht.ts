@@ -235,8 +235,9 @@ export function planschritt(k: Schlacht, wir: Seite): Planzeile | null {
   const p = naechsterSchritt(k, wir);
   if (!p) return null;
   const alle = k.verbaende.filter(v => v.seite === wir && v.art !== 'artillerie' && kaempft(v)), namen = p.leute.map(nr => k.verbaende[nr].name), [wohin, worauf] = karteVon(k).plan.wohin[p.ort];
+  /* In Zehnerschritten: Die Zeile wird vorgelesen, und jede Sekunde ein neuer Satz lenkt nur ab */
   const art = p.art === 'warte' && !p.noch ? 'faehrt' : p.art, v = namen.length === alle.length && namen.length > 1 ? SCHRITTE.alle : reihum(namen);
-  return { text: fuelle(SCHRITTE[art], { v, u: p.geschuetz === undefined ? undefined : k.verbaende[p.geschuetz].name, n: Math.ceil(p.noch), b: art === 'vor' || art === 'rohre' ? wohin : worauf }), befehle: p.befehle, leute: p.leute, ziel: p.ziel };
+  return { text: fuelle(SCHRITTE[art], { v, u: p.geschuetz === undefined ? undefined : k.verbaende[p.geschuetz].name, n: Math.ceil(p.noch / 10) * 10, b: art === 'vor' || art === 'rohre' ? wohin : worauf }), befehle: p.befehle, leute: p.leute, ziel: p.ziel };
 }
 export interface Anlass { nr: number; art: keyof typeof ANLAESSE; text: string }
 /** Eigene Verbände, für die gerade etwas zu entscheiden ist, das Dringendste zuerst */
