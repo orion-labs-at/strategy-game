@@ -89,9 +89,9 @@ export const WIEN: Stadtplan = {
   plaene: {
     bruecke: { seite: 0, name: 'Über die Brücke', schritte: [
       ['Uhu nimmt den Brückenkopf unter Feuer.', 'So lange, bis drüben keiner mehr den Kopf hebt.'],
-      ['Einer lenkt ab.', 'Über den Hafen, damit der Gegner nicht alles an die Brücke stellt.'],
-      ['Dann alle hinüber, schnell.', 'Kurz, aber teuer.']],
-    trupps: [{ etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 3, panzer: 1, bruecke: true }, { etappen: ['hafen', 'werk', 'tor'], infanterie: 1 }] },
+      ['Dann alle hinüber, schnell.', 'Auf der Brücke gibt es keine Deckung.'],
+      ['Von dort zum Dom.', 'Kurz, aber teuer.']],
+    trupps: [{ etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 4, panzer: 1, bruecke: true }] },
     aussen: { seite: 0, name: 'Außen herum', schritte: [
       ['Alle über den Hafen.', 'Der lange Weg ist der sichere.'],
       ['Uhu räumt vor.', 'Erst das Werk, dann das Tor zur Altstadt.'],
@@ -99,9 +99,9 @@ export const WIEN: Stadtplan = {
     trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 4, panzer: 1, abstecher: true }] },
     zange: { seite: 0, name: 'In die Zange', schritte: [
       ['Uhu schießt zuerst.', 'Artillerie dorthin, wo sich der Gegner eingerichtet hat.'],
-      ['Zwei Verbände und Wisent gehen außen herum.', 'Über Hafen und Industrie. Das dauert, aber dort steht kaum jemand.'],
-      ['Dann erst die Brücke.', 'Die anderen zwei stoßen hinüber, wenn der Gegner nach hinten schaut.']],
-    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 2, panzer: 1 }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 2, wartet: 2, bruecke: true }] },
+      ['Drei Verbände und Wisent gehen außen herum.', 'Über Hafen und Industrie. Das dauert, aber es zieht ihn von der Brücke weg.'],
+      ['Dann erst die Brücke.', 'Der vierte stößt hinüber, wenn der Gegner nach hinten schaut.']],
+    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 3, panzer: 1 }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 1, wartet: 2, bruecke: true }] },
     riegel: { seite: 1, name: 'Riegel mit Reserve', schritte: [
       ['Einer an der Brücke, einer in der Industrie.', 'Das sind die zwei Wege, die er hat.'],
       ['Einer am Bahnhof.', 'Hältst du ihn, kommt ein Zug mit Verstärkung.'],
@@ -110,19 +110,19 @@ export const WIEN: Stadtplan = {
       { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true }, { etappen: ['werk', 'tor', 'domost'], infanterie: 1, halten: true },
       { etappen: ['dom'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 1, 3] },
     kern: { seite: 1, name: 'Altstadt halten', schritte: [
-      ['Drei in die Altstadt.', 'Enge Straßen, dicke Mauern.'],
+      ['Drei in die Altstadt.', 'Einer an der Brücke, einer am Tor, einer am Dom. Dicke Mauern, enge Straßen.'],
       ['Einer am Bahnhof.', 'Dort kommt die Verstärkung an.'],
       ['Die Industrie geben wir auf.', 'Sie kostet ihn Zeit, nicht uns Leute.']],
     trupps: [
-      { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true }, { etappen: ['domost', 'dom'], infanterie: 1, halten: true },
+      { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true }, { etappen: ['tor', 'domost', 'dom'], infanterie: 1, halten: true },
       { etappen: ['dom'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 3, 4] },
     vorn: { seite: 1, name: 'Vorn abfangen', schritte: [
       ['Zwei in die Industrie.', 'Wer außen herum will, läuft in sie hinein.'],
-      ['Einer an der Brücke.', 'Mit Barrikade davor.'],
-      ['Einer wartet am Südtor.', 'Für den Notfall.']],
+      ['Nur einer an der Brücke.', 'Ohne Barrikade. Das ist das Wagnis dabei.'],
+      ['Einer wartet am Tor zur Altstadt.', 'Er geht dorthin, wo es brennt.']],
     trupps: [
       { etappen: ['werk', 'tor', 'domost'], infanterie: 2, halten: true }, { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true },
-      { etappen: ['suedtor'], infanterie: 1, reserve: true, halten: true }], barrikaden: [0, 1, 2] },
+      { etappen: ['tor'], infanterie: 1, reserve: true, halten: true }], barrikaden: [1, 2, 3] },
   },
 };
 export const STAEDTE: Record<string, Stadtplan> = { wien: WIEN };

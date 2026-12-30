@@ -111,14 +111,14 @@ export const KAMPF = {
   /** Verlust je Sekunde bei gleicher Kraft und voller Stärke, in Prozent des Verbands. `streuung` ist der einzige Zufall beim Schießen. */
   feuer: 0.7, streuung: 0.2,
   /** Bis `nah` volle Wirkung, danach fällt sie bis zur Reichweite auf `fernanteil` */
-  nah: 3, fernanteil: 0.5, imLauf: 0.6, bruecke: 0.6, panzerInStadt: 0.5,
+  nah: 3, fernanteil: 0.5, imLauf: 0.6, bruecke: 0.7, panzerInStadt: 0.5,
   /** Sekunden, bis eine Stellung zählt, und was Deckung bringt: im fremden Viertel, Schutt und Barrikade zusätzlich */
   stellungNach: 3, fremd: 0.15, schutt: 0.1, barrikade: 0.2,
   aufgerieben: 5, gedraenge: 1.25, /** Umkreis, in dem ein Verband niemanden vorbeilässt */ sperre: 3,
 };
 export const ARTILLERIE = {
   weit: 22, nah: 5, pause: 5, granaten: 3, flug: 1.5, bereit: 6, /** Streuung in Feldern, mit und ohne Beobachter */ streu: 1.6, blind: 3,
-  wirkung: 0.75, gebaeude: 22, /** Senkt den Wert der Stellung, solange der Beschuss dauert */ druck: 0.2, druckDauer: 7, moral: 0.4,
+  wirkung: 0.6, gebaeude: 22, /** Senkt den Wert der Stellung, solange der Beschuss dauert */ druck: 0.2, druckDauer: 7, moral: 0.4,
   /** Näher als so viele Felder an eigene Leute wird nicht geschossen */ schutz: 3.5,
 };
 export const MORAL = {
@@ -138,7 +138,9 @@ export const WENDE = {
 };
 /** Schwellen des Generals. Er stürmt, wenn seine Kraft vor Ort die des Gegners mal `mut` übersteigt. */
 export const GENERAL = {
-  pause: 2, mut: 2, /** So viel wagt der Angreifer am Ende mehr */ eile: 0.35, mutAbwehr: 1.1, umkreis: 9, druck: 1.7, matt: 42, mattWehr: 36, erholt: 48, letzte: 70, stoss: 2.2,
+  pause: 2, mut: 2, /** So viel wagt der Angreifer am Ende mehr */ eile: 0.35, mutAbwehr: 1.1, umkreis: 9, druck: 1.7, matt: 42, mattWehr: 36, erholt: 48, letzte: 70, stoss: 2.2, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
+  /** Ab so viel Prozent der Altstadt beim Gegner kommen alle zurück */ rettung: 25,
+  /** So lange wartet ein Trupp höchstens auf den anderen, als Anteil der Gesamtdauer */ wartet: 0.35,
   geduld: 75, vorbereitung: 22, abbruch: 0.6, stau: 110,
 };
 export type Posten = 'stellung' | 'barrikade' | 'artillerie' | 'ueberzahl' | 'bruecke' | 'entsatz' | 'moral' | 'gefangene';

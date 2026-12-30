@@ -35,7 +35,8 @@ export interface Barrikade { stelle: number; heil: number; bekannt: boolean }
 export interface Granate { feld: number; takt: number; von: number; fertig?: boolean }
 /** Haus, Barrikade oder Brücke, die gerade gefallen ist. Nur für Bild und Ton */
 export interface Einsturz { was: 'haus' | 'barrikade' | 'bruecke'; nr: number; feld: number; takt: number }
-export interface Trupp { verbaende: number[]; etappe: number; seit: number; sturm: boolean }
+/** `hilft`: Nummer des Trupps, dem er gerade zu Hilfe kommt */
+export interface Trupp { verbaende: number[]; etappe: number; seit: number; sturm: boolean; hilft?: number }
 /** `neu`: Er übernimmt gerade und liest beim nächsten Gedanken die Lage neu. */
 export interface General { an: boolean; plan: string; trupps: Trupp[]; gewechselt: boolean; neu: boolean }
 export type Wendeart = 'abzug' | 'sprengung' | 'entsatz' | 'keinZug';
