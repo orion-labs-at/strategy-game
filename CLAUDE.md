@@ -101,8 +101,9 @@ Alle Tests zusammen dauern zwei bis drei Minuten, weil sie ganze Partien durchsp
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`
 - **Fenster:** `entscheidungskarte`, `titelblatt`, `ansichtskarte` (Gruß aus einer fertigen Stadt), `duell` (Radiostudio vor der Wahl, die Uhr steht so lange), `ende`, `wahlkarte`, `menue`, `einstellungen`, `speicher`, `marktfenster` und `handelsblatt` (Handel), `weltfenster`, `staatenblatt`, `staatseditor` (Europa)
+- **Stadtschlacht:** `gefecht/` ist die ganze Bedienung und liest nur `schlachtsicht.ts`. `tor` hängt am Leitstand als `leitstand.gefecht` und lädt den Rest erst, wenn es losgeht. So lange steht die Partie, zeichnet nicht und hört keine Taste. `lauf` (Ablauf, Auswahl, Befehle), `rat` (was als Nächstes zu tun ist), `funk` (höchstens zwei Zettel) und `geraeusch` (Obergrenzen gegen Geknatter) laufen ohne Browser. `gefecht` verbindet sie mit Bild, Ton, `eingabe`, `leiste`, `blatt` und `skizze`. Welche Bühne zeichnet, steht allein in `gefecht/buehne.ts`, bis das Bild fertig ist der flache `platzhalter`
 - **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `wahlkampf`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
-- **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`
+- **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`, `gefecht/gefecht.css`
 
 ### `src/klang`
 

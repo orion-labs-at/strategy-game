@@ -156,9 +156,8 @@ export class Gefecht {
   private schaueZu(wo?: Punkt): void {
     const { lauf } = this;
     if (!lauf.general || lauf.auswahl.length || this.ruhig || this.uhr - this.griff < REGIE.nachGriff || this.uhr - this.regie < REGIE.abstand) return;
-    this.regie = this.uhr;
     const im = verbandsansichten(lauf.k, lauf.wir).filter(v => v.deiner && (v.feuertAuf || v.unterBeschuss)), ziel = wo ?? (im.length ? im.reduce((a, b) => weit(b.lage, this.mitte()) < weit(a.lage, this.mitte()) ? b : a).lage : null);
-    if (ziel && weit(ziel, this.mitte()) > REGIE.weit) this.buehne.blick.fahreZu(ziel);
+    if (ziel && weit(ziel, this.mitte()) > REGIE.weit) { this.regie = this.uhr; this.buehne.blick.fahreZu(ziel); }
   }
 
   /* ---------- Ton ---------- */

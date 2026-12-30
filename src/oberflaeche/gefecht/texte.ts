@@ -31,7 +31,7 @@ export const HALTUNG: Readonly<Partial<Record<Haltung, string>>> = { weicht: 'We
 export const TUT: Readonly<Record<Befehlsart, string>> = { vorruecken: 'Rückt vor', halten: 'Hält', umgehen: 'Umgeht', unterstuetzen: 'Schießt', zurueck: 'Geht zurück' };
 export const LISTE = { titel: 'Deine Verbände', kaempft: 'Kämpft', bereit: 'Macht sich bereit', abgeschnitten: 'Abgeschnitten', duckt: 'Liegt unter Beschuss', weg: 'Nicht mehr dabei', duFuehrst: 'von dir geführt' };
 /** Wem ein Viertel gehört */
-export const BESITZ = { wir: 'Deins', die: 'Gegner', offen: 'Umkämpft', ziel: 'Ziel' };
+export const BESITZ = { wir: 'Deins', die: 'Gegner', offen: 'Umkämpft', ziel: 'Ziel', darum: 'Um dieses Viertel geht es.' };
 
 export const SCHLUSS = {
   akte: 'Manöverbericht, {m} Minuten {s}', warum: 'Warum es so kam', du: '■ Du', gegner: '◆ Gegner', ausgefallen: 'Ausgefallen', gefangen: 'Gefangen', gewichen: 'Verbände, die gewichen sind', von: '{n} von {alle}', preis: 'Der Preis:',

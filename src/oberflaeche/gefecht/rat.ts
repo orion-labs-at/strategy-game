@@ -6,6 +6,9 @@ import { DECKUNG, HALTUNG, LISTE, RAT, TUT, type Zeile } from './texte';
 export const setzeEin = (z: Zeile, werte: Record<string, string | number>): Zeile => z.map(t => t.replace(/\{(\w+)\}/g, (_, k: string) => String(werte[k] ?? ''))) as unknown as Zeile;
 export const generalname = (l: Gefechtslauf): string => besprechung(l.k, l.wir).general;
 
+/** So viele Sekunden lang geht es vor allem um den ersten Befehl. Danach zählt, wo jemand gebraucht wird. */
+const ERSTE_SCHRITTE = 45;
+
 export interface Leitzeile { zeile: Zeile; /** Dorthin führt der Knopf daneben */ anlass?: Anlass; eilt?: boolean }
 /** Die eine Zeile, die sagt, was als Nächstes zu tun ist. null, wenn es gerade nichts zu sagen gibt */
 export function leitzeile(l: Gefechtslauf): Leitzeile | null {
@@ -15,13 +18,12 @@ export function leitzeile(l: Gefechtslauf): Leitzeile | null {
   const n = sprengungIn(l.k), g = generalname(l);
   if (n !== null) return { zeile: setzeEin(RAT.sprengung, { n: Math.ceil(n) }), eilt: true };
   if (l.befehl) return { zeile: setzeEin(RAT.zielen, { b: BEFEHLSTEXTE[l.befehl][0] }) };
-  if (!l.befohlen && !l.general) {
+  const anlass = anlaesse(l.k, l.wir)[0], neu = l.sekunden < ERSTE_SCHRITTE;
+  if (!l.befohlen && !l.general && (neu || !anlass)) {
     if (leute.length) return { zeile: setzeEin(leute.every(x => x.art === 'artillerie') ? RAT.zugRohre : RAT.zug, { v }) };
-    const erster = anlaesse(l.k, l.wir)[0];
-    if (l.wir === 0 || !erster) return { zeile: l.wir ? RAT.warte : RAT.waehle };
+    if (!l.wir || !anlass) return { zeile: l.wir ? RAT.warte : RAT.waehle };
   }
   if (l.general) return leute.length ? null : { zeile: setzeEin(RAT.general, { g }) };
-  const anlass = anlaesse(l.k, l.wir)[0];
   return anlass ? { zeile: [anlass.text, ''], anlass } : null;
 }
 

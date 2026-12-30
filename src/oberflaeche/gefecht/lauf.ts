@@ -151,7 +151,7 @@ export class Gefechtslauf {
   /** Ein anderer Plan stellt alle neu auf. Ohne Angabe gilt der bisherige. */
   nimmPlan(plan?: string): void { befiehl(this.k, this.wir, { art: 'plan', plan }); this.marke = -1; }
   stelleAuf(): void { this.besprochen = true; }
-  beginne(): void { this.besprochen = true; if (befiehl(this.k, this.wir, { art: 'los' }).ok) { this.barrikade = this.marke = -1; this.befehl = null; } }
+  beginne(): void { this.besprochen = true; if (befiehl(this.k, this.wir, { art: 'los' }).ok) this.waehle([]); }
 
   punkt(feld: number): Punkt { return [feld % this.stadt.breite, Math.floor(feld / this.stadt.breite)]; }
   feld([x, y]: Punkt): number { const grenze = (n: number, bis: number): number => Math.max(0, Math.min(bis - 1, Math.round(n))); return grenze(y, this.stadt.hoehe) * this.stadt.breite + grenze(x, this.stadt.breite); }
