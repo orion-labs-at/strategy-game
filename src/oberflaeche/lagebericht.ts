@@ -46,8 +46,8 @@ export class Lagebericht {
     const { leitstand } = this, leute = leitstand.kabinett!.stuehle, von = this.offenSeit ?? b.von;
     this.kasten.replaceChildren(
       el('header', {}, el('b', {}, BERICHT.titel), el('time', {}, von === b.bis ? b.bis : `${von} bis ${b.bis}`)),
-      el('ul', {}, ...b.zeilen.slice(0, 3).map(z => { const wer = leute.find(s => s.amt === z.amt)?.person; return el('li', {}, ...wer ? [ministerbild(wer, leute.find(s => s.amt === z.amt)!.laune) as unknown as HTMLElement] : [], el('p', {}, el('b', {}, `${wer ? MINISTER[wer].kurz : AEMTER[z.amt].kurz}: `), z.text)); })),
-      el('button', { class: 'verweis', onclick: () => { this.lege(); leitstand.staat.schlageAuf('kabinett'); } }, BERICHT.nachlesen),
+      el('ul', {}, ...b.zeilen.slice(0, 3).map(z => { const wer = leute.find(s => s.amt === z.amt)?.person; return el('li', {}, ...wer ? [ministerbild(wer, leute.find(s => s.amt === z.amt)!.gesicht) as unknown as HTMLElement] : [], el('p', {}, el('b', {}, `${wer ? MINISTER[wer].kurz : AEMTER[z.amt].kurz}: `), z.text)); })),
+      el('button', { class: 'verweis', onclick: () => { this.lege(); leitstand.staat.zeigeBericht(); } }, BERICHT.nachlesen),
       el('button', { class: 'zu', 'aria-label': BERICHT.schliessen, title: BERICHT.schliessen, onclick: () => this.lege() }, '×'));
     this.kasten.hidden = false;
     this.haelt = false;

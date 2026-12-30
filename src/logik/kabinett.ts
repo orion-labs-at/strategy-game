@@ -1,6 +1,6 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { innenstadtpreis, STILLISTE, type Stadtstil } from '../werte/innenstadt';
-import { ABGABEN, AEMTER, AMTLISTE, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
+import { ABGABEN, AEMTER, AMTLISTE, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, STILFRAGE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
 import { BESUCH, gesetzwerte, type Gruppe, type Partei } from '../werte/politik';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
 import { gross, imBezirk } from '../werte/themen';
@@ -50,7 +50,7 @@ export function ernenne(p: Partie, s: Staat, amt: Amt, wer: MinisterNr): Ergebni
   };
   // Was schon angekündigt ist, bleibt deine Sache.
   if (s.naht && !k.akte) k.akte = { art: s.naht.art, an: 'dir', selbst: true };
-  trageEin(p, s, amt, { art: 'person', text: `${w.ganz} übernimmt: ${AEMTER[amt].name}.` });
+  trageEin(p, s, amt, { art: 'person', text: `${w.ganz} übernimmt ${AEMTER[amt].name}.` });
   notiere(p, s, `${w.ganz} übernimmt im Kabinett ${AEMTER[amt].name}.`, 'wende');
   // Ein alter Stand lief bis hierher ohne Regler. Ab jetzt gilt „Normal“, und das soll niemanden überraschen.
   if (erster && p.takt) melde(p, s.nr, 'Ab jetzt landen nur noch die großen Fragen bei dir. Wie viele es sind, stellst du in den Einstellungen ein.', 'info');
@@ -222,7 +222,7 @@ function erledige(p: Partie, s: Staat, amt: Amt, { aktion, text, grund, geld, hi
   trageEin(p, s, amt, { art, text: vollendet(text), grund, feld: aktion.art === 'bauen' ? aktion.feld : aktion.art === 'innenstadt' ? STAEDTE.find(y => y.name === aktion.stadt)!.feld : abriss, geld });
   return e;
 }
-const VOLLENDET: [RegExp, string][] = [[/ bauen$/, ' gebaut'], [/ räumen$/, ' geräumt'], [/ einkaufen$/, ' eingekauft'], [/ verkaufen$/, ' verkauft'], [/ senken$/, ' gesenkt'], [/ heben$/, ' gehoben'], [/ auftreten$/, ' aufgetreten'], [/^Gesetz einbringen/, 'Gesetz eingebracht'], [/ aufbauen$/, ' aufgebaut']];
+const VOLLENDET: [RegExp, string][] = [[/ bauen$/, ' gebaut'], [/ räumen$/, ' geräumt'], [/ einkaufen$/, ' eingekauft'], [/ beenden$/, ' beendet'], [/ verkaufen$/, ' verkauft'], [/ senken$/, ' gesenkt'], [/ heben$/, ' gehoben'], [/ auftreten$/, ' aufgetreten'], [/^Gesetz einbringen/, 'Gesetz eingebracht'], [/ aufbauen$/, ' aufgebaut']];
 /** Aus „Wohnhaus in Hessen bauen“ wird „Wohnhaus in Hessen gebaut“. */
 const vollendet = (text: string): string => VOLLENDET.reduce((t, [von, zu]) => t.replace(von, zu), text);
 
@@ -249,15 +249,20 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
 
 /** Ohne Antwort auf die Grundsatzfrage wartet der Aufbau drei Monate, dann gilt der eigene Stil. */
 const EIGENER_STIL = 3;
+/** So baut, wer nach dem eigenen Geschmack gehen darf */
+export const eigenerStil = (x: Minister): Stadtstil => ministerwerte(x.wer).werte.includes('fortschritt') ? 'neu' : 'alt';
 /** Alt oder neu kostet keine Kraft, denn es ist höchstens eine Stadt im Monat und für immer. */
 function baueStaedte(p: Partie, s: Staat, tue: Tue): void {
   const x = ministerVon(s, 'wirtschaft'), k = s.kabinett!, { staedte } = k;
   if (!staedteBeimMinister(s)) return;
   const frei = offeneStaedte(p).filter(y => !staedte.behalten.includes(y.name));
   if (!frei.length) return;
-  staedte.seit ??= monat(p);
-  if (staedte.stil === null && k.mitreden !== 'wenig' && monat(p) < staedte.seit + EIGENER_STIL) return;
-  const stil: Stadtstil = staedte.stil === 'alt' || staedte.stil === 'neu' ? staedte.stil : ministerwerte(x!.wer).werte.includes('fortschritt') ? 'neu' : 'alt';
+  if (staedte.stil === null && k.mitreden !== 'wenig') {
+    if (monat(p) < STILFRAGE.ab) return;
+    staedte.seit ??= monat(p);
+    if (monat(p) < staedte.seit + EIGENER_STIL) return;
+  }
+  const stil: Stadtstil = staedte.stil === 'alt' || staedte.stil === 'neu' ? staedte.stil : eigenerStil(x!);
   for (const { name } of frei) {
     const { geld, stein } = innenstadtpreis(name, stil);
     if (s.geld - geld < ruecklage(s) + R.stadt || s.vorrat.stein - stein < R.stein) continue;
@@ -267,7 +272,7 @@ function baueStaedte(p: Partie, s: Staat, tue: Tue): void {
 /** Kümmert sich ein Minister um die Innenstädte, oder ist jede Stadt deine Sache? */
 export const staedteBeimMinister = (s: Staat): boolean => { const k = kabinettVon(s); return ministerVon(s, 'wirtschaft')?.abgabe === 'machDu' && k.staedte.stil !== 'selbst' && (k.mitreden !== 'viel' || k.staedte.stil !== null); };
 /** Wartet die Grundsatzfrage auf eine Antwort? */
-export const stilfrageOffen = (p: Partie, s: Staat): boolean => { const k = kabinettVon(s); return staedteBeimMinister(s) && k.mitreden !== 'wenig' && k.staedte.stil === null && offeneStaedte(p).length > 0; };
+export const stilfrageOffen = (p: Partie, s: Staat): boolean => { const k = kabinettVon(s); return monat(p) >= STILFRAGE.ab && staedteBeimMinister(s) && k.mitreden !== 'wenig' && k.staedte.stil === null && offeneStaedte(p).length > 0; };
 
 export function beantworteMinister(p: Partie, s: Staat, amt: Amt, ja: boolean, tue: Tue): Ergebnis {
   const x = ministerVon(s, amt), f = x?.frage;

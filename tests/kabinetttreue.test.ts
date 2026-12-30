@@ -207,15 +207,15 @@ describe('Bedingungen', () => {
 });
 
 describe('Verborgene Eigenschaften', () => {
-  it('kommen nach einem halben Jahr heraus, je Amt einen Monat später, mit Meldung und Eintrag', () => {
+  it('kommen nach einem halben Jahr heraus, je Amt ein Vierteljahr später, mit Meldung und Eintrag', () => {
     const p = land(), [s] = p.staaten;
     for (const [amt, wer] of [['wirtschaft', 'rieblinger'], ['finanzen', 'klinkhammer'], ['inneres', 'wershoven']] as const) mach(p, { art: 'ernenne', amt, wer });
     const bekannt = () => AMTLISTE.map(a => !!ministerVon(s, a)!.bekannt);
     s.politik.zustimmung = 60;
     spaeter(p, TREUE.geheimnis - 1); expect(bekannt()).toEqual([false, false, false]);
     spaeter(p); expect(bekannt()).toEqual([true, false, false]);
-    spaeter(p); expect(bekannt()).toEqual([true, true, false]);
-    spaeter(p); expect(bekannt()).toEqual([true, true, true]);
+    spaeter(p, TREUE.geheimnisAbstand); expect(bekannt()).toEqual([true, true, false]);
+    spaeter(p, TREUE.geheimnisAbstand); expect(bekannt()).toEqual([true, true, true]);
     expect(kabinett(p)!.stuehle.every(x => x.geheimnis)).toBe(true);
     expect(p.meldungen.filter(m => m.text.startsWith('Der Schwager webt.'))).toHaveLength(1);
   });

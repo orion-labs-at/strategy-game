@@ -120,7 +120,7 @@ describe('Aufgaben und Fragen', () => {
     return { x, l, befehle, monat, blase, da: () => { x.aktualisiere(); return x.spricht; } };
   };
   const mit = (blase: Blase | null): Kabinettsansicht => ({ ...besetzt(), blase });
-  const hinweis: Blase = { amt: 'finanzen', text: 'Klinkhammer wartet seit 6 Monaten auf eine Aufgabe.', knoepfe: [{ text: 'Zum Tisch', aktion: 'tisch' }, { text: 'Später', aktion: 'weg' }] };
+  const hinweis: Blase = { amt: 'finanzen', schluessel: 'wartet:finanzen', text: 'Ich habe seit 6 Monaten keine Aufgabe.', knoepfe: [{ text: 'Zum Tisch', aktion: 'tisch' }, { text: 'Später', aktion: 'weg' }] };
 
   it('ein weggeklickter Hinweis ruht ein halbes Jahr, auch wenn sich darin die Zahl ändert', () => {
     const p = leiste(mit(hinweis));
@@ -128,14 +128,14 @@ describe('Aufgaben und Fragen', () => {
     p.blase().alle('button')[1].onclick!();
     expect(p.da()).toBe(false);
     p.monat.monat = 3;
-    p.l.kabinett = mit({ ...hinweis, text: 'Klinkhammer wartet seit 9 Monaten auf eine Aufgabe.' });
+    p.l.kabinett = mit({ ...hinweis, text: 'Ich habe seit 9 Monaten keine Aufgabe.' });
     expect(p.da()).toBe(false);
     p.monat.monat = 6;
     expect(p.da()).toBe(true);
   });
 
   it('„Nächste Aufgabe“ klappt gleich den richtigen Kopf auf', () => {
-    const p = leiste(mit({ amt: 'inneres', text: 'Geschafft: Gewinn sie zurück. Was kommt als Nächstes?', knoepfe: [{ text: 'Nächste Aufgabe', aktion: 'aufgabe' }, { text: 'Später', aktion: 'weg' }] }));
+    const p = leiste(mit({ amt: 'inneres', schluessel: 'fertig', text: 'Der Fall ist abgeschlossen. Geschafft: Gewinn sie zurück.', knoepfe: [{ text: 'Nächste Aufgabe', aktion: 'aufgabe' }, { text: 'Später', aktion: 'weg' }] }));
     expect(p.da()).toBe(true);
     p.blase().alle('button')[0].onclick!();
     expect(p.x.offen).toBe('inneres');
@@ -144,21 +144,21 @@ describe('Aufgaben und Fragen', () => {
   });
 
   it('eine Frist mit Gesetz führt gleich zu den Gesetzen', () => {
-    const p = leiste(mit({ amt: 'finanzen', text: '„In zwölf Monaten gibt es die Volksrente.“ Dafür bleiben noch 3 Monate.', knoepfe: [{ text: 'Zu den Gesetzen', aktion: 'gesetze' }, { text: 'Später', aktion: 'weg' }] })), auf: string[] = [];
-    Object.assign(p.l, { staat: { schlageAuf: (r: string) => { auf.push(r); } } });
+    const p = leiste(mit({ amt: 'finanzen', schluessel: 'abgemacht', text: '„In zwölf Monaten gibt es die Volksrente.“ Dafür bleiben noch 3 Monate.', ziel: { gesetz: 'rente', stufe: 1 }, knoepfe: [{ text: 'Zu den Gesetzen', aktion: 'gesetze' }, { text: 'Später', aktion: 'weg' }] })), auf: unknown[] = [];
+    Object.assign(p.l, { staat: { schlageAuf: (...r: unknown[]) => { auf.push(...r); } } });
     expect(p.da()).toBe(true);
     p.blase().alle('button')[0].onclick!();
-    expect(auf).toEqual(['gesetze']);
+    expect(auf).toEqual(['gesetze', { gesetz: 'rente', stufe: 1 }]);
   });
 
   it('„Alt oder neu?“ wartet die Einführung ab, ein drohender Rücktritt nicht', () => {
     const k = besetzt(), wahlen = k.staedte.wahlen.map(w => ({ text: w.name, aktion: w.aktion }));
-    expect(leiste({ ...k, staedte: { ...k.staedte, offen: true }, blase: { amt: 'wirtschaft', text: 'Alt oder neu?', knoepfe: wahlen } }, true).da()).toBe(false);
+    expect(leiste({ ...k, staedte: { ...k.staedte, offen: true }, blase: { amt: 'wirtschaft', schluessel: 'stadt', text: 'Alt oder neu?', knoepfe: wahlen } }, true).da()).toBe(false);
     expect(leiste(mit(hinweis), true).da()).toBe(true);
   });
 
   it('dieselbe Frage steht nie zweimal da', () => {
-    const p = leiste(mit({ amt: 'finanzen', text: 'Stein verkaufen?', knoepfe: [{ text: 'Mach das', aktion: { art: 'ministerfrage', amt: 'finanzen', ja: true } }] }));
+    const p = leiste(mit({ amt: 'finanzen', schluessel: 'Stein verkaufen', text: 'Stein verkaufen?', knoepfe: [{ text: 'Mach das', aktion: { art: 'ministerfrage', amt: 'finanzen', ja: true } }] }));
     expect(p.da()).toBe(true);
     p.x.offen = 'finanzen';
     expect(p.da()).toBe(false);
@@ -172,7 +172,7 @@ describe('Aufgaben und Fragen', () => {
 /** Brief auf dem Stuhl und Zeile am Wahlabend hängen an diesen Worten im Buch und in der Chronik. */
 it('Rücktritt und geschaffte Aufgabe heißen so, wie die Oberfläche sie sucht', () => {
   expect(lies('logik/kabinett.ts') + lies('logik/treue.ts')).toContain(' wirft hin.`');
-  expect(lies('oberflaeche/buero/kabinett.ts')).toContain("endsWith('wirft hin.')");
+  expect(lies('kabinettsicht.ts')).toContain('wirft hin.');
   expect(lies('logik/auftraege.ts')).toContain(' hat es geschafft: ');
   expect(lies('oberflaeche/ende.ts')).toContain("' hat es geschafft: '");
 });

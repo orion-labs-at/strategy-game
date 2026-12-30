@@ -1,8 +1,8 @@
 import './kabinett.css';
-import { AEMTER, AUFGABE, fuelle, LEISTE, MINISTER, ministerworte, SITZUNG, STUFEN, TISCH, ZUSTAENDIG, type Amt, type Blase, type Stuhlansicht } from '../schnittstelle';
+import { AEMTER, AUFGABE, fuelle, LEISTE, MINISTER, SITZUNG, STUFEN, TISCH, ZUSTAENDIG, type Amt, type Blase, type Stuhlansicht } from '../schnittstelle';
 import { gleiche, h } from './buero/baustein';
 import { draengt } from './buero/drang';
-import { angebote, fortschritt, ministerfrage, stufen, treuezeile, URTEIL, type Tue } from './buero/ministerteile';
+import { angebote, fortschritt, frage, ministerfrage, stufen, treuezeile, URTEIL, zusagen, type Tue } from './buero/ministerteile';
 import { druckwaechter, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { ministerbild } from './minister';
@@ -13,6 +13,8 @@ const SATZ_MS = 12_000;
 const RUHT_MONATE = 6;
 /** So lange hebt sich das Gesicht hervor, das gerade eine Aufgabe bekommen hat */
 const NEU_MS = 1600;
+/** So lange zählt nach dem Vergeben kein zweiter Klick */
+const SCHONFRIST_MS = 500;
 
 /**
  * Dein Kabinett neben der Karte: drei Gesichter, was sie gerade schaffen sollen, und höchstens ein Satz darüber.
@@ -32,6 +34,7 @@ export class Kabinettsleiste {
   /** Auch die Aufgaben nach den ersten drei */
   private alle = false;
   private neu: { amt: Amt; bis: number } | null = null;
+  private frischBis = 0;
   /** Die Blase, die dasteht, und bis wann. Was weggeklickt oder ausgelesen ist, ruht seit diesem Monat. */
   private zeigt = '';
   private bis = 0;
@@ -57,7 +60,8 @@ export class Kabinettsleiste {
 
   private readonly tue: Tue = b => {
     const amt = this.offen;
-    if (!this.leitstand.tue(b).ok) return;
+    if (performance.now() < this.frischBis || !this.leitstand.tue(b).ok) return;
+    if (b.art === 'auftrag') this.frischBis = performance.now() + SCHONFRIST_MS;
     // Die Aufgabe ist vergeben. Die Karte geht zu, das Gesicht zeigt, dass es angekommen ist.
     if (b.art === 'auftrag' && b.was && amt) { this.neu = { amt, bis: performance.now() + NEU_MS }; this.oeffne(null); }
     this.stand = '';
@@ -86,7 +90,7 @@ export class Kabinettsleiste {
     // Steht die Karte desselben Ministers offen, liegt die Frage schon dort.
     const doppelt = !!blase && blase.amt === this.offen && !k.sitzung;
     this.satz.hidden = !blase || doppelt;
-    if (blase && !doppelt) { const s = k.stuehle.find(x => x.amt === blase.amt)!; gleiche(this.satz, h('div', { class: 'kl-blase', role: 'status', style: `--spalte:${k.stuehle.indexOf(s)}` }, s.person && h('strong', {}, MINISTER[s.person].ganz), h('p', {}, blase.text), this.knoepfe(blase))); }
+    if (blase && !doppelt) { const s = k.stuehle.find(x => x.amt === blase.amt)!; gleiche(this.satz, h('div', { class: 'kl-blase', role: 'status', style: `--spalte:${k.stuehle.indexOf(s)}` }, h('strong', {}, s.person ? MINISTER[s.person].ganz : s.name), h('p', {}, blase.text), this.knoepfe(blase))); }
     const s = k.stuehle.find(x => x.amt === this.offen);
     this.karte.hidden = !s?.person;
     if (s?.person) gleiche(this.karte, this.ministerkarte(s));
@@ -94,25 +98,27 @@ export class Kabinettsleiste {
 
   private gesicht(s: Stuhlansicht): HTMLElement {
     const { kurz, name } = AEMTER[s.amt], a = s.aufgabe, an = this.offen === s.amt;
-    if (!s.person) return h('button', { class: 'kl-kopf frei', 'data-merk': `leer-${s.amt}`, disabled: !s.bewerber.length, 'aria-label': `${name}: ${LEISTE.frei}`, title: LEISTE.frei, onclick: () => this.antisch(s.amt) }, h('span', { class: 'stuhl', 'aria-hidden': 'true' }), h('small', {}, kurz), h('em', {}, AUFGABE.frei));
+    if (!s.person) return h('button', { class: 'kl-kopf frei', 'data-merk': `leer-${s.amt}`, disabled: !s.bewerber.length, 'aria-label': `${name}: ${LEISTE.frei}`, title: LEISTE.frei, onclick: () => this.antisch(s.amt) }, h('span', { class: 'stuhl', 'aria-hidden': 'true' }), h('small', {}, kurz), h('em', {}, LEISTE.frei));
     const stufe = s.abgabe === 'machDu' ? '' : `, ${STUFEN[s.abgabe].name}`, wort = a ? `${a.titel}, ${Math.floor(Math.max(0, a.ist))} von ${a.soll}, ${AUFGABE.urteil[a.urteil]}` : AUFGABE.ohne;
     return h('button', { class: `kl-kopf${an ? ' an zuletzt' : ''}${this.neu?.amt === s.amt ? ' neu' : ''}`, 'data-merk': s.amt, 'aria-expanded': String(an), 'aria-label': `${MINISTER[s.person].ganz}, ${name}: ${wort}${stufe}`, title: `${MINISTER[s.person].ganz}: ${wort}`, onclick: () => this.oeffne(an ? null : s.amt) },
-      ministerbild(s.person, s.laune), h('small', {}, kurz), a ? h('span', { class: 'kb-balken', 'data-merk': 'balken' }, h('i', { class: URTEIL[a.urteil], style: `width:${a.soll > 0 ? Math.round(100 * Math.min(1, Math.max(0, a.ist / a.soll))) : 0}%` })) : h('em', { 'data-merk': 'frei', class: s.angebote.length ? '' : 'ruht' }, s.angebote.length ? AUFGABE.frei : AUFGABE.ruht),
+      ministerbild(s.person, s.gesicht), h('small', {}, kurz), a ? h('span', { class: 'kb-balken', 'data-merk': 'balken' }, h('i', { class: URTEIL[a.urteil], style: `width:${a.soll > 0 ? Math.round(100 * Math.min(1, Math.max(0, a.ist / a.soll))) : 0}%` })) : s.angebote.length ? h('em', { 'data-merk': 'frei' }, AUFGABE.frei) : null,
       s.frage && h('b', { class: 'kl-ruf', 'aria-label': AUFGABE.fragt }, '?'));
   }
 
   private ministerkarte(s: Stuhlansicht): HTMLElement {
-    const wer = s.person!, worte = ministerworte(wer), waehlt = !s.aufgabe || this.aendert;
+    const wer = s.person!, waehlt = !s.aufgabe || this.aendert;
     return h('section', { class: 'kl-karte', 'data-merk': s.amt, 'aria-label': `${MINISTER[wer].ganz}, ${s.name}` },
       h('button', { class: 'zu', 'data-merk': 'zu', 'aria-label': LEISTE.zu, title: `${LEISTE.zu} (Esc)`, onclick: () => this.oeffne(null) }, '×'),
       h('h2', { tabindex: -1 }, MINISTER[wer].ganz), h('p', { class: 'kl-amt', title: ZUSTAENDIG[s.amt] }, `${s.name}, `, treuezeile(s)),
-      ministerfrage(s, this.tue),
-      // Erst die Antwort, dann die nächste Aufgabe.
-      s.aufgabe && !waehlt ? fortschritt(s) : s.frage || !s.aufgabe && !s.angebote.length ? null : h('strong', { 'data-merk': 'womit' }, fuelle(AUFGABE.weiter, worte)),
-      waehlt && s.aufgabe?.uebel ? h('p', { class: 'kb-achtung' }, s.aufgabe.uebel) : null,
-      waehlt && !s.frage ? angebote(s, this.tue, '', this.alle ? undefined : () => { this.alle = true; this.zeichne(); this.karte.querySelectorAll<HTMLElement>('.kb-aufgaben button')[3]?.focus(); }) : null,
-      stufen(s, this.tue),
-      h('div', { class: 'kl-unten' }, s.aufgabe && h('button', { class: 'kb-taste', 'data-merk': 'andere', onclick: () => { this.aendert = !this.aendert; this.zeichne(); } }, waehlt ? AUFGABE.bleibt : AUFGABE.andere), h('button', { class: 'kb-verweis', 'data-merk': 'tisch', onclick: () => this.antisch() }, LEISTE.antisch)));
+      h('div', { class: 'kl-innen', 'data-merk': 'innen' },
+        ministerfrage(s, this.tue),
+        // Erst die Antwort, dann die nächste Aufgabe.
+        s.aufgabe && !waehlt ? fortschritt(s) : s.frage || !s.aufgabe && !s.angebote.length ? null : h('strong', { 'data-merk': 'womit' }, frage(s)),
+        waehlt && s.aufgabe?.uebel ? h('p', { class: 'kb-achtung' }, s.aufgabe.uebel) : null,
+        waehlt && !s.frage ? angebote(s, this.tue, '', this.alle ? undefined : () => { const n = this.karte.querySelectorAll('.kb-aufgaben button').length - 1; this.alle = true; this.zeichne(); this.karte.querySelectorAll<HTMLElement>('.kb-aufgaben button')[n]?.focus(); }) : null,
+        zusagen(s)),
+      h('div', { class: 'kl-unten', 'data-merk': 'unten' }, stufen(s, this.tue),
+        s.aufgabe && h('button', { class: 'kb-taste', 'data-merk': 'andere', onclick: () => { this.aendert = !this.aendert; this.zeichne(); } }, waehlt ? AUFGABE.bleibt : AUFGABE.andere), h('button', { class: 'kb-verweis', 'data-merk': 'tisch', onclick: () => this.antisch() }, LEISTE.antisch)));
   }
 
   /* ---------- Was einer zu sagen hat ---------- */
@@ -123,13 +129,14 @@ export class Kabinettsleiste {
   /** Die Einladung zur Sitzung geht vor. Alles kommt durch die Schlange und bleibt weg, wenn es einmal weg ist. */
   private sucheBlase(jetzt: number): Blase | null {
     const { leitstand } = this, { kabinett, schlange, lage: { zeit } } = leitstand, k = kabinett!;
-    const b: Blase | null = k.sitzung ? { amt: k.sitzung.loesungen.find(l => l.amt === 'inneres')?.amt ?? k.sitzung.loesungen[0].amt, text: SITZUNG.einladung, knoepfe: [{ text: SITZUNG.hin, aktion: 'tisch' }, { text: SITZUNG.spaeter, aktion: 'weg' }] } : k.blase;
-    // Eine Frage mit Antworten ist jedes Mal eine neue. Ein Hinweis bleibt derselbe, auch wenn sich darin die Monate ändern. Im letzten Monat klopft die Sitzung noch einmal.
-    const eilt = !!k.sitzung && leitstand.spiel.entscheidungen().some(e => e.art === 'ereignis' && draengt(e)), fest = b?.knoepfe.every(x => typeof x.aktion === 'string');
-    const nr = b ? `${b.amt}:${fest ? b.text.slice(0, 18) : b.text}${eilt ? '!' : ''}` : '', wartet = !!b?.knoepfe.some(x => x.aktion !== 'weg');
-    // In den ersten Schritten redet nur eine. Alt oder neu läuft nicht weg, ein Rücktritt schon.
-    if (!b || k.staedte.offen && !k.sitzung && !fest && b.knoepfe.length > 2 && leitstand.berater.fuehrtEin || zeit.monat - (this.gelesen.get(nr) ?? -RUHT_MONATE) < RUHT_MONATE) { this.zeigt = ''; return null; }
-    if (leitstand.verdeckt || leitstand.akte.offen || leitstand.menue.offen) { this.bis = Math.max(this.bis, jetzt + SATZ_MS / 3); return this.zeigt === nr ? b : null; }
+    const b: Blase | null = k.sitzung ? { amt: k.sitzung.loesungen.find(l => l.amt === 'inneres')?.amt ?? k.sitzung.loesungen[0].amt, schluessel: 'sitzung', text: SITZUNG.einladung, knoepfe: [{ text: SITZUNG.hin, aktion: 'tisch' }, { text: SITZUNG.spaeter, aktion: 'weg' }] } : k.blase;
+    // Im letzten Monat klopft die Sitzung noch einmal.
+    const eilt = !!k.sitzung && leitstand.spiel.entscheidungen().some(e => e.art === 'ereignis' && draengt(e));
+    const nr = b ? `${b.schluessel}${eilt ? '!' : ''}` : '', wartet = !!b?.knoepfe.some(x => x.aktion !== 'weg');
+    // In den ersten Schritten redet nur eine, und neben einer offenen Karte wird nichts Neues gefragt. Alt oder neu läuft nicht weg, ein Rücktritt schon.
+    if (!b || b.schluessel === 'stadt' && (leitstand.berater.fuehrtEin || this.offen) || zeit.monat - (this.gelesen.get(nr) ?? -RUHT_MONATE) < RUHT_MONATE) { this.zeigt = ''; return null; }
+    // Neben einer offenen Akte spricht niemand dazwischen. Danach steht der Satz wieder da.
+    if (leitstand.verdeckt || leitstand.akte.offen || leitstand.menue.offen) { this.bis = Math.max(this.bis, jetzt + SATZ_MS / 3); return this.zeigt === nr && !leitstand.akte.offen ? b : null; }
     if (this.zeigt !== nr) {
       const darf = schlange.bitte(k.sitzung ? 'sitzung' : 'blase', nr, zeit.monat);
       if (darf === 'vorbei') this.gelesen.set(nr, zeit.monat);
@@ -142,7 +149,7 @@ export class Kabinettsleiste {
   }
   private knoepfe(b: Blase): HTMLElement {
     const weg = (): void => { this.gelesen.set(this.zeigt, this.leitstand.lage.zeit.monat); this.stand = ''; this.zeichne(); };
-    const tu = (a: Blase['knoepfe'][number]['aktion']): void => { if (a === 'weg') weg(); else if (a === 'tisch') { weg(); this.antisch(); } else if (a === 'aufgabe') { weg(); this.oeffne(b.amt); } else if (a === 'gesetze') { weg(); this.leitstand.staat.schlageAuf('gesetze'); } else { this.leitstand.tue(a); this.stand = ''; this.zeichne(); } };
+    const tu = (a: Blase['knoepfe'][number]['aktion']): void => { if (a === 'weg') weg(); else if (a === 'tisch') { weg(); this.antisch(); } else if (a === 'aufgabe') { weg(); this.oeffne(b.amt); } else if (a === 'stuhl') { weg(); this.antisch(b.amt); } else if (a === 'gesetze' || a === 'haushalt') { weg(); this.leitstand.staat.schlageAuf(a, b.ziel); } else { this.leitstand.tue(a); this.stand = ''; this.zeichne(); } };
     return h('div', { class: 'kb-reihe' }, ...b.knoepfe.length ? b.knoepfe.map((x, i) => h('button', { class: i > 1 || x.aktion === 'weg' ? 'kb-verweis' : `kb-taste${i ? '' : ' haupt'}`, 'data-merk': `k${i}`, onclick: () => tu(x.aktion) }, x.text)) : [h('button', { class: 'zu', 'data-merk': 'weg', 'aria-label': LEISTE.zu, onclick: weg }, '×')]);
   }
 }

@@ -349,7 +349,7 @@ function handle(b: Blick): void {
       nimm(b, w === 'stahl' ? 'strom' : KETTENGLIED[w] ?? w, { art: 'handelsregel', ware: w, regel }, fuerStrom ? 12 : 7, `${name} einkaufen`, grund, eilt, {}, 12);
     } else if (alt?.art === 'kaufen' && rein > 0.5 && !fuerStrom && !fuerLaeden && !eilt && !(w === 'nahrung' && wort.nahrung) && (w === 'nahrung' ? eigen.reicht.nahrung > 2 * R.brotSorge : w === 'kohle' ? eigen.winter < -10 : r.art === 'verkaufen' || s.geld < R.arm)) {
       const kostet = rein * einkaufspreis(p, w);
-      nimm(b, `handel ${w}`, { art: 'handelsregel', ware: w, regel: null }, kostet / 4 + 1, `${name} nicht mehr einkaufen`, `Der Einkauf kostet ${Math.round(kostet)} Geld im Monat, und ${s.geld < R.arm ? 'die Kasse ist leer' : 'du hast jetzt selbst genug'}.`, false);
+      nimm(b, `handel ${w}`, { art: 'handelsregel', ware: w, regel: null }, kostet / 4 + 1, `Einkauf von ${name} beenden`, `Der Einkauf kostet ${Math.round(kostet)} Geld im Monat, und ${s.geld < R.arm ? 'die Kasse ist leer' : 'du hast jetzt selbst genug'}.`, false);
     } else if (r.art === 'verkaufen' && !(w === 'nahrung' && wort.nahrung) && alt?.art !== 'verkaufen' && alt?.art !== 'kaufen' && !(w === 'kohle' && winterNah(p) && eigen.winter > -10) && (nurAusfuhr ? s.vorrat[w] > 2 : s.vorrat[w] > r.schwelle + 12 && l.leistung(w) > 1)) {
       // Liegt Ernte herum, ärgert das auch die Bauern.
       const aerger = w === 'getreide' || w === 'vieh' ? 3 : 0;

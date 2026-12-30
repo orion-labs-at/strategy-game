@@ -5,7 +5,7 @@
 import {
   aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
@@ -473,7 +473,7 @@ function stadtfragen(p: Partie, s: Staat): Entscheidung[] {
   const bald = imBau(p, s.nr), x = ministerVon(s, 'wirtschaft'), abgegeben = staedteBeimMinister(s);
   const grundsatz: Entscheidung[] = stilfrageOffen(p, s) ? [{
     schluessel: 'i-stil', art: 'innenstadt', titel: STILFRAGE.titel, text: STILFRAGE.text, in: null, bezirk: -1, erinnerung: null, ursache: null, absender: { name: ministerwerte(x!.wer).ganz, amt: AEMTER.wirtschaft.name, ort: 'dein Land', figur: null },
-    wahlen: STILFRAGE.wahlen.map(({ stil, name, text }) => ({ name, text, folgen: [], grund: null, aktion: { art: 'stadtfrage', stil } })),
+    wahlen: STILFRAGE.wahlen.map(({ stil, name, text }) => ({ name, text: fuelle(text, { stil: eigenerStil(x!) }), folgen: [], grund: null, aktion: { art: 'stadtfrage', stil } })),
   }] : [];
   return [...grundsatz, ...offeneStaedte(p).filter(y => !abgegeben || s.kabinett!.staedte.behalten.includes(y.name)).map(({ name: stadt, bezirk }): Entscheidung => {
     const { von, titel, text, alt, neu } = INNENSTAEDTE[stadt as Innenstadt], wo = imBezirk(s.bezirke[bezirk].name), ohne = Math.floor(s.bezirke[bezirk].suchende), entsteht = Math.floor(bald[bezirk].wohnraum), wer = schreiber(von);

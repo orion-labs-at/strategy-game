@@ -6,7 +6,7 @@ import { kabinettWoche } from '../src/logik/kabinett';
 import { kabinett } from '../src/kabinettsicht';
 import { neuesSpiel } from '../src/schnittstelle';
 import { entscheidungen } from '../src/weltsicht';
-import { ABWEG, AMTLISTE, AUFGABEN, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIENREGEL, RUHE, VORSCHLAG, type Amt, type Aufgabe, type MinisterNr } from '../src/werte/kabinett';
+import { ABWEG, AMTLISTE, AUFGABEN, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIENREGEL, RUHE, STILFRAGE, TREUE, VORSCHLAG, type Amt, type Aufgabe, type MinisterNr } from '../src/werte/kabinett';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
 const mach = (p: Partie, a: Aktion): void => { const e = fuehreAus(p, 0, a); if (!e.ok) throw new Error(`${a.art}: ${e.grund}`); };
@@ -298,9 +298,9 @@ describe('Aufgaben', () => {
     expect(stuhl().still).toBeNull();
     // Die Frage nach Alt oder neu geht vor.
     p.staaten[0].kabinett!.staedte.stil = 'frei';
-    expect(kabinett(p)!.blase).toMatchObject({ amt: 'wirtschaft', text: 'Geschafft: Räum die Trümmer weg. Was kommt als Nächstes?', knoepfe: [{ text: 'Nächste Aufgabe', aktion: 'aufgabe' }, { aktion: 'weg' }] });
+    expect(kabinett(p)!.blase).toMatchObject({ amt: 'wirtschaft', text: expect.stringContaining('Räum die Trümmer weg'), knoepfe: [{ text: 'Nächste Aufgabe', aktion: 'aufgabe' }, { aktion: 'weg' }] });
     mach(p, { art: 'auftrag', amt: 'wirtschaft', was: stuhl().angebote[0].was, ...('bezirk' in stuhl().angebote[0].aktion && { bezirk: (stuhl().angebote[0].aktion as { bezirk: number }).bezirk }) });
-    expect(kabinett(p)!.blase?.text ?? '').not.toMatch(/^Geschafft/);
+    expect(kabinett(p)!.blase?.text ?? '').not.toContain('Räum die Trümmer weg');
     // Kurz vor der Wahl wird nichts Neues mehr fertig.
     const spaet = mit();
     spaet.takt = 29 * schritteProMonat(spaet);
@@ -349,7 +349,7 @@ describe('Aufgaben', () => {
     }
   });
 
-  it('die Schätzung hält, was sie sagt: „Das reicht“ gelingt, „Allein nicht zu schaffen“ nicht', () => {
+  it('die Schätzung hält, was sie sagt: „Das reicht“ gelingt, und wo nichts gelingt, steht es nicht da', () => {
     const versuch = (wirtschaft: MinisterNr, amt: Amt, was: Aufgabe) => {
       const p = mit({ ...VORSCHLAG, wirtschaft }), { urteil, bis } = angebote(p, p.staaten[0], amt).find(a => a.was === was)!;
       mach(p, { art: 'auftrag', amt, was });
@@ -358,7 +358,7 @@ describe('Aufgaben', () => {
     };
     expect(versuch('brosig', 'finanzen', 'kasse')).toBe('kasse reicht: geschafft');
     expect(versuch('vahrenkamp', 'wirtschaft', 'gueter')).toBe('gueter reicht: geschafft');
-    expect(versuch('brosig', 'wirtschaft', 'wohnungen')).toBe('wohnungen nicht: verfehlt');
+    expect(versuch('brosig', 'wirtschaft', 'wohnungen')).toBe('wohnungen knapp: verfehlt');
   });
 
   it('Sparen ist geschafft, sobald das Geld da ist, und nach dem ersten halben Jahr verspricht niemand mehr „Das reicht“', () => {
@@ -384,8 +384,11 @@ describe('Alt oder neu, die Beraterin und der Regler', () => {
 
   it('eine Grundsatzfrage statt einer Akte je Stadt, vier Antworten, und danach baut der Minister', () => {
     const p = mit({ wirtschaft: 'brosig' }), [s] = p.staaten;
-    laufe(p, 1);
     frei(p);
+    laufe(p, 1);
+    // In den ersten Monaten redet niemand über Fassaden.
+    expect(entscheidungen(p).filter(e => e.art === 'innenstadt')).toEqual([]);
+    laufe(p, STILFRAGE.ab - 1);
     const staedte = offeneStaedte(p).map(x => x.name), fragen = entscheidungen(p).filter(e => e.art === 'innenstadt');
     expect(staedte.length).toBeGreaterThan(1);
     expect(fragen.map(e => e.schluessel)).toEqual(['i-stil']);
@@ -469,6 +472,9 @@ describe('Die Ansicht', () => {
       const b = kabinett(p)!.bericht!;
       nummern.push(b.nr);
       expect(b.zeilen.length).toBeGreaterThan(0);
+      // Jeder kommt einmal vor, nie zweimal.
+      expect(new Set(b.zeilen.map(z => z.amt)).size).toBe(b.zeilen.length);
+      expect(b.alles.reduce((n, x) => n + x.punkte.length, 0)).toBeGreaterThanOrEqual(b.zeilen.length);
       expect(b.zeilen.length).toBeLessThanOrEqual(3);
       // Der Name steht schon davor, und nach dem Doppelpunkt kommt kein zweiter.
       for (const z of b.zeilen) { expect(z.text).toMatch(/[.!?“]$/); expect(z.text).not.toMatch(/[–—{}]|^(Brosig|Klinkhammer|Lüttjohann)|^(Geschafft|Räum[^“]*):/); }
@@ -483,7 +489,7 @@ describe('Die Ansicht', () => {
       expect(sicht().bedingung!.text, wer).toBeTruthy();
       expect(sicht().beimEntlassen.length, wer).toBeGreaterThan(1);
       const x = ministerVon(p.staaten[0], amt)!;
-      x.seit = -9;
+      x.seit = -TREUE.geheimnis - 2 * TREUE.geheimnisAbstand;
       laufe(p, 1);
       expect(sicht().geheimnis!.text, wer).not.toMatch(/[{}]/);
     }

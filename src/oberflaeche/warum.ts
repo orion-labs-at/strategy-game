@@ -68,6 +68,6 @@ export class Warumfenster {
     const balken = el('i');
     balken.style.width = `${Math.max(3, Math.abs(z.zahl) / groesste * 100)}%`;
     // Was die Rechnung nur voll macht, steht klein darunter. Seine Länge würde die Gründe erdrücken.
-    return el('li', { class: `${z.gut ? 'gut' : 'schlecht'}${istGrund(z) ? '' : ' neben'}` }, el('span', { class: 'text' }, z.text), el('b', {}, z.anzeige), istGrund(z) ? el('span', { class: 'strich', 'aria-hidden': 'true' }, balken) : null, z.hilft ? el('span', { class: 'hilft' }, z.hilft) : null);
+    return el('li', { class: `${z.gut ? 'gut' : 'schlecht'}${istGrund(z) ? '' : ' neben'}` }, el('span', { class: 'text' }, z.text), el('b', {}, z.anzeige), istGrund(z) ? el('span', { class: 'strich', 'aria-hidden': 'true' }, balken) : null, z.hilft ? el('span', { class: 'hilft' }, z.hilft) : z.posten ? el('span', { class: 'hilft' }, `Darin: ${z.posten.map(x => `${x.text} ${x.anzeige}`).join(', ')}.`) : null);
   }
 }

@@ -34,4 +34,4 @@ export class Element extends Knoten {
   showModal(): void { this.open = true; }
   close(): void { this.open = false; this.melde('close'); }
 }
-export const seite = { body: new Element('body'), activeElement: null as Element | null, createElement: (n: string) => new Element(n), createElementNS: (_: string, n: string) => new Element(n) };
+export const seite = { documentElement: { dataset: {} as Record<string, string> }, body: new Element('body'), activeElement: null as Element | null, createElement: (n: string) => new Element(n), createElementNS: (_: string, n: string) => new Element(n) };

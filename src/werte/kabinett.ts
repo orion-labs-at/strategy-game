@@ -1,5 +1,5 @@
 import type { Ereignisart } from './ereignisse';
-import { PARLAMENT, type Gesetz, type Gruppe } from './politik';
+import { PARLAMENT, type Gesetz, type Gruppe, type Versprechen } from './politik';
 import { ideeZu } from './schnapsideen';
 import type { Thema } from './themen';
 import { WOHNEN } from './wirtschaft';
@@ -111,7 +111,7 @@ export const MINISTER = {
     amt: 'finanzen', ganz: 'Emmerich Hüsgen', kurz: 'Hüsgen', frau: false, koennen: 4, ehrgeiz: 3, treue: 60, werte: ['gleichheit', 'fortschritt'], lager: 'arbeiter',
     bedingung: { art: 'gesetz', gesetz: 'rente', stufe: 1, monate: 12 }, bedingungText: 'In zwölf Monaten gibt es die Volksrente.',
     geheimnis: { art: 'igel', titel: 'Ein Igel in der Tasche', text: 'Hüsgen will für alle viel und gibt für jeden wenig. Was mehr als 40 Geld kostet, lehnt er ab.' },
-    einhandeln: 'Gut für die Arbeiter. Die Rente musst du selbst durchbringen.',
+    einhandeln: 'Gut für die Arbeiter. Auf die Rente wartet er ein Jahr, länger nicht.',
   },
   reuschling: {
     amt: 'inneres', ganz: 'Dr. Hedda Reuschling', kurz: 'Reuschling', frau: true, koennen: 5, ehrgeiz: 4, treue: 60, werte: ['freiheit', 'fortschritt'], lager: null,
@@ -129,7 +129,7 @@ export const MINISTER = {
     amt: 'inneres', ganz: 'Gudula Wershoven', kurz: 'Wershoven', frau: true, koennen: 4, ehrgeiz: 2, treue: 60, werte: ['tradition', 'gleichheit'], lager: 'bauern',
     bedingung: { art: 'gesetz', gesetz: 'hoefe', stufe: 1, monate: 12 }, bedingungText: 'In zwölf Monaten bekommen die Höfe Saatgut und Maschinen.',
     geheimnis: { art: 'stammtisch', titel: 'Der alte Jagdfreund', text: 'Wershoven und Vitus Weidacher duzen sich seit zwanzig Jahren. Tritt er gegen dich an, wird es für sie eng.' },
-    einhandeln: 'Die Bauern hören auf sie. Das Gesetz für die Höfe musst du liefern.',
+    einhandeln: 'Die Bauern hören auf sie. Das Gesetz für die Höfe will sie im ersten Jahr.',
   },
 } as const satisfies Record<string, Ministerwerte>;
 export type MinisterNr = keyof typeof MINISTER;
@@ -150,7 +150,7 @@ export const KRAFT = {
   ersterTag: 30,
 };
 /** So viel Geld bleibt in der Kasse, außer es drängt. Wer Geld über alles stellt, spart mehr. Läuft `kasse`, bleibt liegen, was gespart werden soll. Beim Aufbau einer Innenstadt bleiben `stadt` Geld und `stein` Stein mehr liegen. */
-export const RUECKLAGE = { sonst: 25, sparsamkeit: 50, gleichheit: 15, richtlinie: 100, stadt: 40, stein: 20 };
+export const RUECKLAGE = { sonst: 25, sparsamkeit: 50, gleichheit: 15, richtlinie: 100, stadt: 40, stein: 20, /** Über dem, was fest abgemacht ist, bleibt noch das liegen. */ puffer: 20 };
 /** So weit schauen Minister in die Kasse: der Finanzminister je Punkt Können so viele Monate voraus. Neue Gesetze und niedrigere Steuern gibt es nur, wenn danach im Monat noch so viel übrig bleibt. */
 export const WEITBLICK = { jeKoennen: 2, baugeld: 55, /** So viele Monate nach der Ernennung bringt Inneres selbst ein, was jemandem am Tisch versprochen ist, wenn du es bis dahin nicht getan hast. */ wortgesetz: 5 };
 /** Womit ein Vorschlag malgenommen wird, wenn er zu Werten oder Lager passt. Alles zusammen bleibt zwischen `unten` und `oben`: Werte entscheiden zwischen zwei ähnlich guten Dingen und nicht gegen das Land. */
@@ -177,6 +177,8 @@ export interface Aufgabenwerte {
   mindestens?: number;
   /** Und so lange nach dem letzten Vorhaben noch: Ein Kraftwerk will gebaut sein, ein Haus wird erst nach Monaten besser. Nur für die Schätzung */
   danach?: number;
+  /** Im ersten halben Jahr fehlt überall Holz und Stein. So viele Monate dauert es dann länger. */
+  anlauf?: number;
   /** Punkte Stimmung im ganzen Land, wenn es geschafft ist, sonst gilt `AUFGABENREGEL.stimmung` */
   stimmung?: number;
   /** Braucht laufend Geld und bindet es für die anderen */
@@ -193,7 +195,7 @@ export interface Aufgabenwerte {
 export const AUFGABEN = {
   raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 8, monate: 14, jeVorhaben: 3, mindestens: 10, rest: '{n} {n|Trümmerfeld liegt|Trümmerfelder liegen} noch.' },
   arbeit: { amt: 'wirtschaft', titel: 'Arbeit schaffen', text: 'Arbeit für {n} Menschen mehr', einheit: 'Stellen', menge: 12, monate: 14, jeVorhaben: 3, mindestens: 6, danach: 2, rest: '{n} {n|Mensch sucht|Menschen suchen} noch Arbeit.' },
-  wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 40, monate: 14, jeVorhaben: 11, rest: '{n} {n|Mensch sucht|Menschen suchen} noch eine Wohnung.' },
+  wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 40, monate: 14, jeVorhaben: 14, anlauf: 3, rest: '{n} {n|Mensch sucht|Menschen suchen} noch eine Wohnung.' },
   guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03, mindestens: 10, danach: WOHNEN.aufstiegNach },
   gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 14, jeVorhaben: 90, mindestens: 10 },
   strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10, mindestens: 10, danach: 4 },
@@ -215,6 +217,8 @@ export const aufgabenwerte = (a: Aufgabe): Aufgabenwerte => AUFGABEN[a];
 export const AUFGABE_GEGEN: Partial<Record<Thema, Aufgabe>> = {
   hunger: 'brot', kaelte: 'kohle', wohnungsnot: 'wohnungen', enge: 'wohnungen', leute: 'wohnungen', wohnen: 'guteHaeuser', gueter: 'gueter', truemmer: 'raeumen', strom: 'strom', arbeitslos: 'arbeit', lohnsteuer: 'steuernRunter', gewinnsteuer: 'steuernRunter', brotpreis: 'steuernRunter',
 };
+/** Wer sich um dein Versprechen kümmert */
+export const WORT_AMT: Record<Versprechen, Amt> = { wohnraum: 'wirtschaft', neubau: 'wirtschaft', truemmer: 'wirtschaft', arbeit: 'wirtschaft', gueter: 'wirtschaft', brot: 'wirtschaft', brotpreis: 'finanzen', keineSteuer: 'finanzen' };
 /** Aufgaben mit einem Ort */
 export const MIT_BEZIRK: readonly Aufgabe[] = ['keinStreik', 'bezirk'];
 export const AUFGABENREGEL = {
@@ -230,11 +234,13 @@ export const AUFGABENREGEL = {
   /** `keinStreik` gibt es nur, wo es gärt oder die Arbeiter darunter liegen. */
   aergerUnter: 38,
   /** Teil der Frist: Bis dahin reicht es, bis dahin wird es knapp. */
-  reicht: 0.8, knapp: 1.2,
+  reicht: 0.8, knapp: 1.4,
   /** Nach dem ersten halben Jahr reicht der letzte Monat als Maß fürs Sparen nicht weit: Winter, Gesetze und Akten zehren mit. Bis zu diesem Teil der Frist ist es noch knapp. */
   sparen: 0.4,
   /** Auf mindestens so viele Monate wird die Kasse verteilt, wenn es um dauerhaft niedrigere Steuern geht. */
   kassensturz: 6,
+  /** Was gerade drückt, steht in der Auswahl vorn: eine Not, ein Engpass, und jeder Grund, der dich so viele Punkte Stimmung kostet. */
+  drang: { not: 20, achtung: 6, ab: 1 },
   /** Im ersten halben Jahr laufen Werke und Einnahmen erst an. So voll sind die Läden dann mindestens gerechnet, und so viel bleibt im Monat mindestens übrig. */
   anlauf: { bis: 6, laden: 0.37, saldo: 30 },
 };
@@ -299,10 +305,10 @@ export const BLICK = {
 
 /** Alt oder neu, einmal für alle Städte. `selbst`: Jede Stadt bleibt eine eigene Frage. */
 export const STILFRAGE = {
-  titel: 'Wie bauen wir die Städte wieder auf?', text: 'Die erste Innenstadt ist frei von Trümmern, und die anderen folgen. Sag einmal, wie es aussehen soll, dann kümmere ich mich um den Rest.', kurz: 'Die erste Innenstadt ist frei. Alt oder neu?',
+  titel: 'Wie bauen wir die Städte wieder auf?', text: 'Die erste Innenstadt ist frei von Trümmern, und die anderen folgen. Sag einmal, wie es aussehen soll, dann kümmere ich mich um den Rest.', kurz: 'Die erste Innenstadt ist frei. Alt gibt mehr Heimat, neu gibt mehr Wohnraum. Wie sollen sie aussehen?', /** Vorher fragt niemand. Es gibt am Anfang genug zu lernen. */ ab: 3,
   wahlen: [
     { stil: 'alt', name: 'Überall alt', text: 'Giebel, Gassen, Marktplatz. Weniger Platz, mehr Heimat.' }, { stil: 'neu', name: 'Überall neu', text: 'Breite Straßen, viel Licht, viel Wohnraum.' },
-    { stil: 'frei', name: 'Mach, wie du meinst', text: 'Dann entscheidet der eigene Geschmack.' }, { stil: 'selbst', name: 'Frag mich bei jeder Stadt', text: 'Dann liegt jede Stadt einzeln bei dir.' },
+    { stil: 'frei', name: 'Mach, wie du meinst', text: 'Dann entscheidet mein Geschmack: überall {stil}.' }, { stil: 'selbst', name: 'Frag mich bei jeder Stadt', text: 'Dann liegt jede Stadt einzeln bei dir.' },
   ],
 } as const;
 
@@ -350,8 +356,8 @@ export const TREUE = {
   umwerfen: 3, gehoert: 6, umfrageUnter: 35, geldMonate: 3,
   /** Vorher tritt niemand zurück. Wer früher geht als nach `kurz` Monaten, dessen Entlassung kostet doppelt. */
   fruehestens: 3, kurz: 6,
-  /** Nach so vielen Monaten kommt das Geheimnis heraus, je Amt einen Monat später, damit nicht drei auf einmal reden. */
-  geheimnis: 6,
+  /** Nach so vielen Monaten kommt das Geheimnis heraus, und bei jedem weiteren Amt so viel später, damit in keinem Lagebericht drei auf einmal stehen. */
+  geheimnis: 6, geheimnisAbstand: 3,
   stimmung: { interna: -2, ruecktritt: -3, entlassung: -1, entlassungKurz: -2, /** Wer ehrgeizig ist und gehen muss, redet woanders weiter. */ gegenseite: -1, /** Was der Schwager bei den Arbeitern kostet */ schwager: -3 },
   /** Je Monat so viel, aber nur, wenn mehr als `ab` in der Kasse liegt. Fällt sie unter `unter`, kommt alles zurück. */
   notgroschen: { monat: 2, hoechstens: 40, ab: 60, unter: 15 },

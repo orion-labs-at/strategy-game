@@ -280,10 +280,11 @@ export class Leitstand {
 
   /** Hier geht jeder Befehl des Spielers durch, auch aus Büro, Akte, Handel und Welt. Sonst bliebe der Stempel stumm. */
   befiehl(b: Befehl): Ergebnis {
-    const e = this.spiel.befehl(b);
+    const schutt = b.art === 'raeumeStadt' || b.art === 'abreissen' && this.lage.gebaeude.some(g => g.nr === b.gebaeude && g.typ === 'ruine'), e = this.spiel.befehl(b);
     this.ton.zuBefehl(b, e);
     this.kabinettFuer = '';
     if (e.ok) this.staat.merkeBefehl(b);
+    if (e.ok && schutt) this.berater.geraeumt();
     if (e.ok && (b.art === 'entscheide' || b.art === 'schnapsidee')) this.selbst.monate.add(this.lage.zeit.monat);
     if (e.ok && b.art === 'innenstadt') this.selbst.staedte.add(b.stadt);
     return e;
@@ -331,6 +332,8 @@ export class Leitstand {
     if (offen) { this.schalteKarte(false); this.waehleBau(null); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null); }
     this.staat.schalte(offen, blatt);
     this.zeigeAn();
+    // Neben der Karte steht sonst noch einen Augenblick, was vor dem Büro dort stand.
+    if (!offen) this.berater.erneuere();
   }
 
   /** Nur im Testlauf mit acht Staaten. In `land` gibt es keine Weltkarte. */

@@ -44,7 +44,8 @@ const EINFUEHRUNG: Schritt[] = [
 const KURZ: Schritt[] = [
   { nr: 'stuehle', ...SCHRITTE_NEU.stuehle, text: () => SCHRITTE_NEU.stuehle.text, geschafft: b => !!b.leitstand.kabinett?.stuehle.every(s => s.person || !s.bewerber.length), hin: b => b.leitstand.staat.schlageAuf('kabinett') },
   { nr: 'aufgabe', ...SCHRITTE_NEU.aufgabe, text: () => SCHRITTE_NEU.aufgabe.text, geschafft: b => !!b.leitstand.kabinett?.stuehle.some(s => s.aufgabe), hin: b => b.leitstand.leiste.oeffne(b.leitstand.kabinett?.stuehle.find(s => s.person)?.amt ?? null) },
-  { ...EINFUEHRUNG[0], ...SCHRITTE_NEU.bauen, text: () => SCHRITTE_NEU.bauen.text },
+  // Hier zählt nur, was du selbst räumst. Deine Leute räumen auch.
+  { ...EINFUEHRUNG[0], ...SCHRITTE_NEU.bauen, text: () => SCHRITTE_NEU.bauen.text, geschafft: b => !zaehle(b.lage, 'ruine') },
 ];
 /** Darum kümmert sich in diesem Amt niemand: Der Stuhl ist leer, oder du machst es selbst. */
 export const deins = (k: Kabinettsansicht | null, amt: Amt): boolean => { const s = k?.stuehle.find(x => x.amt === amt); return !s?.person || s.abgabe === 'ichSelbst'; };
@@ -103,6 +104,9 @@ export class Berater {
   vonVorn(): void { const { lage } = this.leitstand; this.zettel = { startwert: lage.startwert, anfang: bestand(lage), fertig: [], vorbei: lage.umfang !== 'land' }; this.zu = false; this.stand = ''; this.sichere(); }
 
   aktualisiere(): void { if (!this.gedrueckt()) this.male(); }
+  erneuere(): void { this.stand = ''; this.male(true); }
+  /** Du hast selbst ein Trümmerfeld geräumt. */
+  geraeumt(): void { const { fertig, vorbei } = this.hole(this.leitstand.lage); if (!vorbei && !fertig.includes('truemmer')) this.hake('truemmer'); }
 
   private male(sofort = false): void {
     const { leitstand } = this, { lage, spiel } = leitstand;

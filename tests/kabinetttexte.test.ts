@@ -20,7 +20,7 @@ describe('Texte am Kabinettstisch', () => {
       const w = K.ministerworte(nr);
       for (const t of flach(rahmen)) expect(fuelle(t.replace(/\{(?!name|er\}|ihn\}|ihm\}|sein)\w+(\|[^}]*)?\}/g, 'X'), w), t).not.toMatch(/^\s|\s\s|\s[.,:?]|[{}]/);
     }
-    expect(fuelle(K.STUFEN.machDu.text, K.ministerworte('klinkhammer'))).toMatch(/^Sie entscheidet/);
+    expect(fuelle(K.STUFEN.machDu.text, K.ministerworte('klinkhammer'))).toMatch(/entscheidet sie allein/);
   });
 
   it('nennen Treue an jeder Grenze beim richtigen Wort', () => { expect([100, 65, 64, 50, 49, 35, 34, 0].map(K.treuewort)).toEqual(['zufrieden', 'zufrieden', 'ruhig', 'ruhig', 'verärgert', 'verärgert', 'auf dem Sprung', 'auf dem Sprung']); });

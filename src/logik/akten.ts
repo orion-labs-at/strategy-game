@@ -28,7 +28,7 @@ export function reihung(s: Staat, art: Ereignisart, amt: Amt): { nr: number; wer
   const bleibt = Math.max(ruecklage(s, true), hat('ruecklage') ? RUECKLAGE.richtlinie : 0);
   return sieb(bezahlbar, y => geld(y) >= 0 || s.geld + geld(y) >= bleibt).map(({ nr, wahl, t }) => {
     const passt = !!t && w.werte.includes(t);
-    return { nr, wert: wahlwert(s, wahl, 2, blick) + (passt ? BLICK.haltung[w.koennen] : 0), weil: passt ? `Das passt zu ${WERTNAMEN[t]}.` : (wahl.folgen.geld ?? 0) < 0 ? 'Das ist das Geld wert.' : 'Unterm Strich das Beste für das Land.' };
+    return { nr, wert: wahlwert(s, wahl, 2, blick) + (passt ? BLICK.haltung[w.koennen] : 0), weil: passt ? `Das passt zu ${WERTNAMEN[t]}.` : (wahl.folgen.geld ?? 0) < 0 ? 'Das ist das Geld wert.' : wahl.folgen.geld ? 'Das bringt Geld in die Kasse.' : 'Das kostet kein Geld.' };
   }).sort((a, b) => b.wert - a.wert || a.nr - b.nr);
 }
 
@@ -51,7 +51,7 @@ function beantworte(p: Partie, s: Staat, amt: Amt, sechste = false): Ergebnis {
   const e = entscheide(p, s, erste.nr, amt);
   if (!e.ok) return e;
   const antwort = zitat(w.wahlen[erste.nr].name);
-  trageEin(p, s, amt, { art: 'akte', text: `${satz(w.titel)} ${antwort}.`, grund: erste.weil, akte: { art, wahl: erste.nr, ...(sechste && { sechste }) } });
+  trageEin(p, s, amt, { art: 'akte', text: `Bei ${zitat(w.titel)} entschieden: ${antwort}.`, grund: erste.weil, akte: { art, wahl: erste.nr, ...(sechste && { sechste }) } });
   melde(p, s.nr, `${satz(w.titel)} ${nameVon(ministerVon(s, amt)!)} hat entschieden: ${antwort}.`, 'info');
   return e;
 }

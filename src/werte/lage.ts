@@ -40,7 +40,7 @@ export const LAGE = {
   /** So viele Monate blickt die Zeitleiste voraus */
   zeitleiste: 12,
   /** So viele Zeilen nennt eine Warum-Frage höchstens, und ab dieser Wirkung in Punkten zählt eine Ursache */
-  zeilen: 9, stimmungAb: 0.3,
+  zeilen: 9, stimmungAb: 0.3, /** So viele Gründe aus „Alles Übrige“ stehen einzeln darin. */ uebrige: 4,
   /** Wahlabend: höchstens so viele Wendepunkte, mindestens so viele Monate auseinander, und so viele Punkte muss sich danach etwas bewegt haben */
   wendepunkte: 4, wendeAbstand: 3, wendeAb: 1,
   /** Fäden beim Beenden */

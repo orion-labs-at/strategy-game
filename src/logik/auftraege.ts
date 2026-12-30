@@ -1,4 +1,4 @@
-import { AUFGABEN, AUFGABENLISTE, AUFGABENREGEL as R, AEMTER, ABWEG, aufgabenwerte, KRAFT, ministerwerte, MIT_BEZIRK, TREUE, WEITBLICK, WOCHEN, type Amt, type Aufgabe } from '../werte/kabinett';
+import { AUFGABE_GEGEN, AUFGABEN, AUFGABENLISTE, AUFGABENREGEL as R, AEMTER, ABWEG, aufgabenwerte, KRAFT, ministerwerte, MIT_BEZIRK, TREUE, WEITBLICK, WOCHEN, type Amt, type Aufgabe } from '../werte/kabinett';
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { BESUCH, GESETZLISTE } from '../werte/politik';
 import { STROM } from '../werte/regionen';
@@ -16,9 +16,10 @@ import { melde } from './meldungen';
 import { streikgefahr } from './politik';
 import { messe } from './rang';
 import type { Vorschlag } from './rat';
-import { stoss } from './stimmung';
+import { landesgruende, stoss } from './stimmung';
 import { aendereTreue, besetzte, brich, ministerVon, nameVon, ruecklage, trageEin } from './treue';
 import type { Auftrag, Ergebnis, Minister, Partie, Staat } from './typen';
+import { vorratslage } from './versorgung';
 import { verkaufspreis } from './weltmarkt';
 
 /* Aufgaben für Minister: was gerade geht, wie weit jemand ist, wie ehrlich die Schätzung ist und was am Ende gilt. */
@@ -114,7 +115,7 @@ export function schaetze(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bezirk?: n
   // Volle Läden kosten viel. Braucht nebenher noch jemand Geld, dauert es länger.
   const teilt = was === 'guteHaeuser' && n > 0 ? besetzte(s).find(b => b.amt !== amt && (b.x.aufgabe && aufgabenwerte(b.x.aufgabe.was).bindet || b.x.richtlinien.includes('ruecklage')))?.amt ?? null : null;
   const wo = bezirk ?? a?.bezirk, sonst = (): number => {
-    const arbeit = bisFertig(x, a, vorhaben) * (teilt ? R.teilt : 1) + Math.min(w.danach ?? 0, a ? frist : Infinity) + (was === 'bezirk' ? bisBesuch(p, s, wo) : 0);
+    const arbeit = bisFertig(x, a, vorhaben) * (teilt ? R.teilt : 1) + (n > 0 && m < R.anlauf.bis ? w.anlauf ?? 0 : 0) + Math.min(w.danach ?? 0, a ? frist : Infinity) + (was === 'bezirk' ? bisBesuch(p, s, wo) : 0);
     return Math.ceil(Math.max(arbeit, was === 'besuche' && n ? bisBesuche(p, s, n) : 0, rest > 0 ? (w.mindestens ?? 0) - (a ? m - a.seit : 0) : 0));
   };
   // Wer nichts anfassen darf, schafft nur, was von selbst kommt.
@@ -172,6 +173,16 @@ function sparurteil(p: Partie, s: Staat, frist: number, rest: number): Zeiturtei
 function streikurteil(p: Partie, s: Staat, frist: number, bezirk?: number): Zeiturteil {
   const b = s.bezirke[bezirk ?? Math.max(0, schlimmsterBezirk(p, s, 'keinStreik'))], eilt = streikgefahr(p, s, b)?.in ?? 99;
   return { monate: frist, urteil: b.streik ? 'nicht' : eilt <= 2 ? 'knapp' : 'reicht' };
+}
+
+/** Welche Aufgaben gegen das helfen, was dich gerade am meisten kostet, das Schwerste zuerst: Vorräte, die Kasse, ein Streik und die Gründe hinter der Stimmung. Reine Abfrage */
+export function dringlich(p: Partie, s: Staat): Aufgabe[] {
+  const wie = new Map<Aufgabe, number>(), zaehl = (was: Aufgabe, n: number): void => { wie.set(was, (wie.get(was) ?? 0) + n); }, { zustand, ware } = vorratslage(p, s);
+  if (ware) zaehl(ware === 'kohle' ? 'kohle' : 'brot', zustand === 'schlecht' ? R.drang.not : R.drang.achtung);
+  if (monat(p) >= R.anlauf.bis && dauersaldo({ p, s }) < 0) zaehl('polster', R.drang.achtung);
+  if (s.bezirke.some(b => b.streik || streikgefahr(p, s, b))) zaehl('keinStreik', R.drang.achtung);
+  for (const { thema, zahl } of landesgruende(p, s).gruende) { const was = thema && AUFGABE_GEGEN[thema]; if (was && zahl <= -R.drang.ab) zaehl(was, -zahl); }
+  return [...wie].sort((a, b) => b[1] - a[1]).map(([was]) => was);
 }
 
 export interface Auftragsangebot extends Schaetzung { was: Aufgabe; bezirk?: number }

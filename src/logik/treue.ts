@@ -160,7 +160,7 @@ function pruefeBedingung(p: Partie, s: Staat, amt: Amt, x: Minister): void {
 
 /** So viel Geld muss danach noch in der Kasse liegen. Für Dringendes zählt nur, was fest abgemacht ist: Oelkers’ Bedingung und die Aufgabe, die Kasse sicher zu halten. Fehlte zuletzt Geld im Monat, liegt es obendrauf, sonst reißt der nächste Monat das Versprechen. */
 export function ruecklage(s: Staat, dringend = false): number {
-  const f = ministerVon(s, 'finanzen'), w = f && ministerwerte(f.wer), auf = f?.aufgabe?.was, fehlt = Math.max(0, -saldo(s.vormonat)), sicher = (n: number): number => n && Math.ceil(n + fehlt);
+  const f = ministerVon(s, 'finanzen'), w = f && ministerwerte(f.wer), auf = f?.aufgabe?.was, fehlt = Math.max(0, -saldo(s.vormonat)), sicher = (n: number): number => n && Math.ceil(n + R.puffer + fehlt);
   const wort = s.hunger || s.kaelte ? 0 : Math.max(w?.bedingung.art === 'kasse' && !f!.bedingung ? w.bedingung.mindestens : 0, auf === 'polster' ? AUFGABEN.polster.menge : 0);
   if (dringend) return sicher(wort);
   const eigen = !w ? R.sonst : w.werte.includes('sparsamkeit') ? R.sparsamkeit : w.werte.includes('gleichheit') ? R.gleichheit : R.sonst;
@@ -205,10 +205,10 @@ export function treueMonat(p: Partie, s: Staat): void {
     if (x.klamm >= je) { x.klamm = -3 * je; aendereTreue(p, x, 'geldFehlt'); }
     if (hat(x, 'stammtisch') && s.gegner?.partei === 'hofbund' && s.gegner.seit === m) aendereTreue(p, x, 'jagdfreund');
     if (x.dose !== undefined) spare(s, x);
-    if (!x.bekannt && m - x.seit >= TREUE.geheimnis + AMTLISTE.indexOf(amt)) {
+    if (!x.bekannt && m - x.seit >= TREUE.geheimnis + TREUE.geheimnisAbstand * AMTLISTE.indexOf(amt)) {
       x.bekannt = true;
       const text = fuelle(geheimnis.text, { n: Math.round(x.dose ?? 0) });
-      trageEin(p, s, amt, { art: 'treue', text: `${geheimnis.titel}: ${text}` });
+      trageEin(p, s, amt, { art: 'treue', text });
       melde(p, s.nr, `${geheimnis.titel}. ${text}`, 'info');
       if (geheimnis.art === 'schwager') stoss(s, 'Neue Vorhänge vom Schwager', { arbeiter: TREUE.stimmung.schwager });
     }

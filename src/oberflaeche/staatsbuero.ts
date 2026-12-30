@@ -81,6 +81,8 @@ export class Staatsbuero implements Buero {
     this.schlageAuf('kabinett');
     this.seiten.kabinett.tritt();
     this.neu();
+    // Ein Vorleser soll gleich sagen, wo man ist.
+    this.kasten.querySelector<HTMLElement>('[data-kopf]')?.focus({ preventScroll: true });
   }
   merkeBefehl(b: Befehl): void { if (this.auftritt) this.befohlen.push(b); }
   /** Solange noch kein Tag vergangen ist, fängt die Partie für einen anderen Bewerber einfach noch einmal an. Alles, was nicht dieses Amt betrifft, gilt weiter. */
@@ -91,6 +93,7 @@ export class Staatsbuero implements Buero {
     for (const b of [{ art: 'pause', an: false } as const, ...bleibt]) this.leitstand.befiehl(b);
   }
   zeigeAmt(amt: Amt): void { this.schlageAuf('kabinett'); this.seiten.kabinett.zeigeAmt(amt); this.neu(); }
+  zeigeBericht(): void { this.schlageAuf('kabinett'); this.seiten.kabinett.lies(); this.neu(); }
   /** Am Kabinettstisch wird beraten. */
   get tagt(): boolean { return this.offen && this.blatt === 'kabinett' && this.seiten.kabinett.tagt; }
   folge(i: number): void { this.seiten.kabinett.folge(i); }

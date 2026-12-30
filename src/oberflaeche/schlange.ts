@@ -7,8 +7,8 @@ export const RUHE_MS = 6000;
 const BEDENKEN_MS = 450;
 /** Wer so lange nicht mehr gefragt hat, will nicht mehr herein. */
 const WEG_MS = 1500;
-/** Nach so vielen Monaten ist es keine Neuigkeit mehr. */
-const GEDULD = 2;
+/** Nach so vielen Monaten ist es keine Neuigkeit mehr. Eine Schlagzeile ist es schon nach einem nicht mehr. */
+const GEDULD = 2, ZEITUNG_GEDULD = 1;
 /** Eine Frage mit Frist und eine Notlage verfallen nicht. */
 const BLEIBT: readonly Einblendung[] = ['dringend', 'akte', 'sitzung'];
 
@@ -31,7 +31,7 @@ export class Schlange {
     const t = this.uhr(), alt = this.warten.get(art), w = alt?.was === was ? alt : { was, seit: monat, ab: t, zuletzt: t };
     w.zuletzt = t;
     this.warten.set(art, w);
-    if (jetzt - w.seit > GEDULD && !BLEIBT.includes(art)) { this.warten.delete(art); return 'vorbei'; }
+    if (jetzt - w.seit > (art === 'zeitung' ? ZEITUNG_GEDULD : GEDULD) && !BLEIBT.includes(art)) { this.warten.delete(art); return 'vorbei'; }
     for (const [a, x] of this.warten) if (t - x.zuletzt > WEG_MS) this.warten.delete(a);
     if (t < this.freiAb || t - w.ab < BEDENKEN_MS || this.belegt() || RANG.slice(0, RANG.indexOf(art)).some(a => this.warten.has(a))) return 'warte';
     this.warten.delete(art);

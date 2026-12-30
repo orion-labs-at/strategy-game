@@ -3,6 +3,7 @@ import { AKTE, fuelle, GEGNERRAHMEN, zitat, type Befehl, type Entscheidung, type
 import { gleiche, h, nochMonate } from './buero/baustein';
 import { draengt, nachEile, vonSelbst } from './buero/drang';
 import { folgenblock } from './buero/folgenblock';
+import { treuefolgen } from './buero/ministerteile';
 import { klammer, passbild } from './buero/zeichnung';
 import { druckwaechter, zeigeRest } from './dom';
 import type { Leitstand } from './leitstand';
@@ -156,7 +157,7 @@ export class Entscheidungskarte {
         e.art === 'innenstadt' && !grundsatz(e) && h('p', { class: 'akte-ewig' }, h('strong', {}, `Wie soll ${a!.ort} aussehen?`), ' Das bleibt so. Für immer.'),
         h('div', { class: 'akte-antworten', 'data-merk': 'antworten' }, ...e.wahlen.map((w, i) => h('button', { 'data-merk': `w${i}`, class: s?.wahl === i ? 'gewaehlt' : this.vorgemerkt === i ? 'vorgemerkt' : '', disabled: !!w.grund || !!s, onclick: () => this.waehle(e, i) },
           w.aktion.art === 'innenstadt' && h('canvas', { class: 'akte-foto', width: FOTO.breite, height: FOTO.hoehe, role: 'img', 'aria-label': FOTOTEXT[w.aktion.stil], 'data-fest': `${w.aktion.stadt}:${w.aktion.stil}` }),
-          h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
+          h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), e.art === 'ereignis' && treuefolgen(this.leitstand.kabinett?.aktentreue[i] ?? [], this.leitstand.kabinett?.stuehle ?? []), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
           minister && h('button', { class: 'bu-verweis', 'data-merk': 'gib', onclick: () => this.gib(minister.aktion) }, fuelle(AKTE.du, { name: minister.rat.name })),
           e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),

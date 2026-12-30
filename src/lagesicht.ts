@@ -76,7 +76,10 @@ function stimmungszeilen(summe: number, r: { grundwert: number; gruende: { text:
     ...(r.tag === undefined ? [] : [zeile(r.tag > 0 ? 'Deine Anhänger gingen eher wählen' : 'Viele deiner Anhänger blieben zu Hause', r.tag, 'tag')]), zeile('Grundvertrauen', r.grundwert, 'vertrauen'),
   ];
   const rest = zehntelProzent(summe) - [...oben, ...ende].reduce((n, x) => n + x.zahl, 0);
-  return [...oben, ...[zeile('Alles Übrige zusammen', rest, 'rest'), ...ende].filter(x => x.zahl)];
+  // Auch der Rest lässt sich nachlesen: die stärksten Gründe einzeln, der Bruchteil danach in einer Zeile.
+  const klein = r.gruende.filter(x => !oben.some(y => y.text === x.text) && Math.abs(x.zahl) >= 0.05).sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl)).slice(0, LAGE.uebrige).map(x => zeile(x.text, x.zahl, 'grund')), bleibt = rest - klein.reduce((n, x) => n + x.zahl, 0);
+  const uebrig: Warumzeile = { ...zeile('Alles Übrige zusammen', rest, 'rest'), ...(klein.length > 1 && { posten: [...klein, ...Math.abs(bleibt) >= 0.05 ? [zeile('Kleinigkeiten', bleibt, 'rest')] : []] }) };
+  return [...oben, ...[uebrig, ...ende].filter(x => x.zahl)];
 }
 
 /** Dieselben Ursachen, aus denen die Stimmung entsteht, gewichtet nach Gruppen und Bezirken */
@@ -323,9 +326,10 @@ export function wahlabend(p: Partie, nuechtern = false): Wahlabend | null {
   if (!w) return null;
   const kurve = verlauf.map((wert, i) => ({ monat: erster + i, wert })).filter(x => x.monat <= w.monat && x.monat > w.monat - WAHL.alle).map(x => x.monat === w.monat ? { ...x, wert: w.anteil } : x), bei = (m: number): number => (kurve.find(x => x.monat === m) ?? kurve[m < w.monat ? 0 : kurve.length - 1]).wert;
   // Je Monat zählt nur das Wichtigste, das zur Richtung passt: Keine schlechte Nachricht erklärt, warum es bergauf ging. Der Wahltag selbst ist keine Wende, sondern das Ergebnis.
-  const rang = { entscheidung: 2, wende: 1, schlagzeile: 0, verein: 0 }, je = new Map<number, (typeof p.chronik)[number]>();
+  // Was ein Minister entschieden hat, steht nur da, wenn sonst nichts war. Sonst bekäme er die Schuld an deinem gebrochenen Versprechen.
+  const RANG = { entscheidung: 3, wende: 2, schlagzeile: 0, verein: 0 }, rang = (x: (typeof p.chronik)[number]): number => x.wer ? 1 : RANG[x.art], je = new Map<number, (typeof p.chronik)[number]>();
   const um = (m: number): number => bei(m + 2) - bei(m - 1), passt = (x: (typeof p.chronik)[number]): boolean => x.ton === 'beides' || x.ton === (um(x.monat) > 0 ? 'gut' : 'schlecht');
-  for (const x of p.chronik) if (kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && passt(x) && rang[x.art] >= (je.has(x.monat) ? rang[je.get(x.monat)!.art] + 1 : 0)) je.set(x.monat, x);
+  for (const x of p.chronik) if (kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && passt(x) && rang(x) > (je.has(x.monat) ? rang(je.get(x.monat)!) : -1)) je.set(x.monat, x);
   const punkte = [...je.values()].map((x): Wendepunkt => ({ monat: x.monat, datum: datum(x.monat), text: x.text, wert: bei(x.monat), um: um(x.monat) })).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => Math.abs(b.um) - Math.abs(a.um));
   const wahl: Wendepunkt[] = [];
   for (const x of punkte) if (wahl.length < LAGE.wendepunkte && wahl.every(y => Math.abs(y.monat - x.monat) >= LAGE.wendeAbstand)) wahl.push(x);
@@ -359,9 +363,9 @@ export function vergleich(p: Partie): Vergleich {
 
 /* ---------- Chronik und Leserbriefe ---------- */
 
-export interface Chronikzeile { nr: number; monat: number; datum: string; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; /** -1 = das ganze Land */ bezirk: number; ort: string | null; wichtig: boolean }
+export interface Chronikzeile { nr: number; monat: number; datum: string; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; /** -1 = das ganze Land */ bezirk: number; ort: string | null; wichtig: boolean; /** Ein Minister hat entschieden, nicht du. */ vomKabinett: boolean }
 /** Geschichte der Partie, das Neueste zuerst */
-export const chronik = (p: Partie): Chronikzeile[] => p.chronik.map(x => ({ ...x, datum: datum(x.monat), ort: spieler(p).bezirke.length > 1 ? spieler(p).bezirke[x.bezirk]?.name ?? null : null })).reverse();
+export const chronik = (p: Partie): Chronikzeile[] => p.chronik.map(({ wer, ...x }) => ({ ...x, vomKabinett: !!wer, datum: datum(x.monat), ort: spieler(p).bezirke.length > 1 ? spieler(p).bezirke[x.bezirk]?.name ?? null : null })).reverse();
 
 export interface Leserbrief {
   schluessel: string; titel: string; text: string;
