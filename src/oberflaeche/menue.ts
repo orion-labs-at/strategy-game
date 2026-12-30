@@ -97,7 +97,7 @@ export class Menue {
     this.dialog.className = `menue ${start && this.seite !== 'europa' ? 'start' : ''} s-${this.seite}`;
     if (this.seite === 'europa') { this.maleEuropa(); return; }
     this.dialog.replaceChildren(el('div', { class: 'inhalt' }, ...echte({ haupt: () => start ? this.startseite() : this.anlass === 'gefecht' ? this.gefechtsseite() : this.pausenseite(), gefecht: () => this.seitenwahl(), einstellungen: () => this.einstellungen(), steuerung: () => this.steuerung(), beenden: () => this.abschied() }[this.seite]())));
-    this.dialog.querySelector<HTMLElement>('.haupt')?.focus({ preventScroll: true });
+    (this.dialog.querySelector<HTMLElement>('.haupt') ?? this.dialog.querySelector<HTMLElement>('.auftrag'))?.focus({ preventScroll: true });
   }
 
   private kopf = (titel: string): HTMLElement => el('header', { class: 'mit-zurueck' }, el('button', { class: 'taste', onclick: () => this.geh('haupt') }, '‹ Zurück'), el('h1', {}, titel));

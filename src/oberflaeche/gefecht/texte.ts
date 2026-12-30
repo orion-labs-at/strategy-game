@@ -34,7 +34,7 @@ export const LISTE = { titel: 'Deine Verbände', kaempft: 'Kämpft', bereit: 'Ma
 export const BESITZ = { wir: 'Deins', die: 'Gegner', offen: 'Umkämpft', ziel: 'Ziel', darum: 'Um dieses Viertel geht es.' };
 
 export const SCHLUSS = {
-  akte: 'Manöverbericht, {m} Minuten {s}', warum: 'Warum es so kam', du: '■ Du', gegner: '◆ Gegner', ausgefallen: 'Ausgefallen', gefangen: 'Gefangen', gewichen: 'Verbände, die gewichen sind', von: '{n} von {alle}', preis: 'Der Preis:',
+  akte: 'Manöverbericht nach {m}:{s} Minuten', warum: 'Warum es so kam', du: '■ Du', gegner: '◆ Gegner', ausgefallen: 'Ausgefallen', gefangen: 'Gefangen', gewichen: 'Verbände, die gewichen sind', von: '{n} von {alle}', preis: 'Der Preis:',
   nochmal: 'Noch einmal, gleiche Lage', tauschen: 'Seite tauschen', menue: 'Zum Startmenü',
 };
 export const MENUE = { titel: 'Gefecht angehalten', weiter: 'Weiter', vorn: 'Noch einmal von vorn', aufgeben: 'Gefecht aufgeben', sicher: { aufgeben: 'Wirklich aufgeben?', vorn: 'Wirklich von vorn?' } as Readonly<Record<string, string>>, folge: 'Das Gefecht ist dann verloren.', menue: 'Zum Startmenü' };

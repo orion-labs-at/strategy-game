@@ -187,9 +187,9 @@ export class Gefechtslauf {
       this.marke = this.feld([x + Math.round(richtung[0] / n), y + Math.round(richtung[1] / n)]);
       return;
     }
-    const stellen = this.stadt.stellen.map(s => s.felder[Math.floor(s.felder.length / 2)]), leute = this.gewaehlte();
-    const orte = this.barrikade >= 0 ? stellen : [...Object.values(this.stadt.orte), ...verbandsansichten(this.k, this.wir).filter(v => !v.deiner && v.haltung !== 'ergeben').map(v => this.punkt(this.feld(v.lage)))];
-    const mitte: Punkt = this.barrikade >= 0 ? stellen[this.barrikaden()[this.barrikade].stelle] : [leute.reduce((n, v) => n + v.lage[0], 0) / leute.length, leute.reduce((n, v) => n + v.lage[1], 0) / leute.length];
+    const mitten = this.stadt.stellen.map(s => s.felder[Math.floor(s.felder.length / 2)]), leute = this.gewaehlte(), belegt = this.barrikaden().map(b => b.stelle);
+    const orte = this.barrikade >= 0 ? mitten.filter((_, i) => !belegt.includes(i)) : [...Object.values(this.stadt.orte), ...verbandsansichten(this.k, this.wir).filter(v => !v.deiner && v.haltung !== 'ergeben').map(v => this.punkt(this.feld(v.lage)))];
+    const mitte: Punkt = this.barrikade >= 0 ? mitten[belegt[this.barrikade]] : [leute.reduce((n, v) => n + v.lage[0], 0) / leute.length, leute.reduce((n, v) => n + v.lage[1], 0) / leute.length];
     const i = ortInRichtung(orte, this.marke >= 0 ? this.punkt(this.marke) : mitte, richtung);
     if (i >= 0) this.marke = this.feld(orte[i]);
   }
