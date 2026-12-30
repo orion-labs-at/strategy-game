@@ -23,6 +23,8 @@ export const HINWEISE = {
 export const LAGEFUNK = {
   gesprengt: ['Die Brücke ist weg. Jetzt geht es nur noch außen herum.', 'Die Brücke ist weg. Hier kommt keiner mehr herüber.'],
   kabel: ['Drüben legt jemand Kabel an die Brücke. Gleich fliegt sie in die Luft!', 'Die Ladung liegt. Weg von der Brücke!'],
+  schwach: ['Die Hälfte deiner Infanterie ist weg. Bleibt nur ein Drittel, musst du weichen.', 'Die Hälfte deiner Infanterie ist weg. Bleibt nur ein Drittel, musst du weichen.'],
+  schluss: ['Noch eine Minute. Wem dann die Altstadt gehört, der hat gewonnen.', 'Noch eine Minute. Wem dann die Altstadt gehört, der hat gewonnen.'],
   entsatz: ['Ein Zug rollt in den Bahnhof. Der Gegner bekommt Verstärkung.', 'Ein Zug! {zug} steigt am Bahnhof aus.'],
   keinZug: ['Der Zug des Gegners kehrt um. Der Bahnhof gehört uns.', 'Unser Zug kehrt um. Der Bahnhof ist verloren.'],
   angebot: ['Wir bieten dem Gegner freien Abzug an.', 'Der Gegner bietet uns freien Abzug an.'],

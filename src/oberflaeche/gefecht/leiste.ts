@@ -1,4 +1,4 @@
-import { BEFEHLSTEXTE, DAUER, menuetexte, stadtzustand, viertelstaende, verbandsansichten, type Befehlsart, type Punkt, type Truppenart, type Verbandsansicht } from '../../schlachtsicht';
+import { BEFEHLSTEXTE, DAUER, kraftstand, letzteMinute, menuetexte, stadtzustand, viertelstaende, verbandsansichten, type Befehlsart, type Punkt, type Truppenart, type Verbandsansicht } from '../../schlachtsicht';
 import { gleiche, h } from '../buero/baustein';
 import { tasteZu } from './eingabe';
 import type { Gefecht } from './gefecht';
@@ -73,7 +73,7 @@ export class Leisten {
           h('span', {}, h('b', {}, v.name, v.ziel && h('i', { class: 'zielwort' }, BESITZ.ziel)), h('small', {}, h('u', {}, zeichen), ` ${wort}`)),
           h('span', { class: 'stand', role: 'meter', 'aria-label': `${v.name}, dein Anteil`, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': p }, h('i', { style: `width:${p}%` }), h('u', { style: `left:${p}%` })));
       })),
-      h('div', { class: 'guhr' }, h('small', {}, 'Noch'), h('b', {}, uhrzeit(Math.ceil(Math.max(0, DAUER - lauf.sekunden))))),
+      h('div', { class: `guhr${letzteMinute(k) ? ' eilt' : ''}` }, h('small', {}, 'Noch'), h('b', {}, uhrzeit(Math.ceil(Math.max(0, DAUER - lauf.sekunden))))),
       kaempft && h('div', { class: 'gtempo' }, h('button', { class: 'taste', 'aria-pressed': String(lauf.pause), 'aria-label': 'Pause', title: 'Pause (Leertaste)', onclick: () => g.tue({ art: 'pause' }) }, h('i', { class: 'z-pause' })), tempo(1), tempo(2)),
       h('button', { class: 'taste gmenue', 'data-merk': 'menue', 'aria-label': 'Menü', title: 'Menü (Esc)', onclick: () => g.oeffneMenue() }, '☰'),
       kaempft && lauf.pause && h('p', { class: 'gpause', role: 'status', 'data-merk': 'pause' }, PAUSE));
@@ -84,8 +84,9 @@ export class Leisten {
   private maleListe(): HTMLElement {
     const { g } = this, { lauf } = g, da = new Map(verbandsansichten(lauf.k, lauf.wir).filter(v => v.deiner).map(v => [v.nr, v]));
     for (const v of da.values()) this.gekannt.set(v.nr, v);
-    const an = lauf.general;
+    const an = lauf.general, { kraft, weicht, knapp } = kraftstand(lauf.k, lauf.wir), n = Math.ceil(kraft);
     return h('aside', { class: 'verbaende', 'aria-label': LISTE.titel }, h('h2', {}, LISTE.titel),
+      lauf.phase === 'gefecht' && h('p', { class: `gkraft${knapp ? ' knapp' : ''}`, 'data-merk': 'kraft', title: LISTE.weicht }, h('small', {}, LISTE.kraft), h('span', { role: 'meter', 'aria-label': LISTE.kraft, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': n }, h('i', { style: `width:${n}%` }), h('u', { style: `left:${Math.round(weicht)}%` })), h('b', {}, String(n))),
       ...[...this.gekannt].map(([nr, wer]) => { const v = da.get(nr); return v && v.haltung !== 'ergeben' ? this.zeile(v) : h('p', { class: 'verband weg', 'data-merk': `v-${nr}` }, artbild(wer.art), h('span', { class: 'was' }, h('b', {}, wer.name), h('small', {}, v ? lagewort(v) : LISTE.weg))); }),
       ...lauf.barrikaden().map(b => h('button', { class: `verband sperre${lauf.barrikade === b.nr ? ' an' : ''}`, 'data-merk': `b-${b.nr}`, 'aria-pressed': String(lauf.barrikade === b.nr), onclick: (e: MouseEvent) => { lauf.waehleBarrikade(b.nr); if (e.detail === 2) g.fahreZu(lauf.stadt.stellen[b.stelle].felder[0]); g.zeigeAn(); } }, artbild('barrikade'), h('span', { class: 'was' }, h('b', {}, AUFSTELLUNG.stehen), h('small', {}, lauf.stadt.stellen[b.stelle].name)))),
       lauf.phase === 'gefecht' && h('button', { class: `general${an ? ' an' : ''}`, 'data-merk': 'general', role: 'switch', 'aria-checked': String(an), title: 'Taste G', onclick: () => g.tue({ art: 'general' }) }, h('span', { class: 'gschalter' }), h('span', {}, h('b', {}, GENERAL.name, h('kbd', {}, 'G')), h('small', {}, setzeEin([GENERAL.hilfe, ''], { g: generalname(lauf) })[0]))));

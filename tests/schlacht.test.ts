@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  alsText, anlaesse, ausText, befiehl, besprechung, ereignisse, frage, funk, gefragt, granaten, menuetexte, neueSchlacht, schlussbericht, schritt, SCHRITT, sprengungIn, stadtansicht, stadtstand, stadtzustand, verbandsansichten, viertelstaende, vorschau, zeitleiste, zone,
+  alsText, anlaesse, ausText, befiehl, besprechung, ereignisse, frage, funk, gefragt, granaten, kraftstand, menuetexte, neueSchlacht, schlussbericht, schritt, SCHRITT, sprengungIn, stadtansicht, stadtstand, stadtzustand, verbandsansichten, viertelstaende, vorschau, zeitleiste, zone,
   type Befehl, type Schlacht, type Seite,
 } from '../src/schlachtsicht';
 import { plane } from '../src/logik/schlacht/befehle';
@@ -85,6 +85,16 @@ describe('Stadtschlacht: Befehle', () => {
     expect(befiehl(k, 0, { art: 'zurueck', verbaende: [LERCHE] }).ok).toBe(true);
     expect(k.besitzer[viertelVon(k, k.verbaende[LERCHE].ziel)]).toBe(0);
   });
+  it('Niemand verliert aus heiterem Himmel: Wer weichen muss, wurde vorher gewarnt, und die letzte Minute wird angesagt', () => {
+    let weicht = 0, zeit = 0;
+    for (let n = 1; n <= 10; n++) {
+      const k = spiele(n, { a: n % 2 ? 'frontal' : 'general' }), a = k.ausgang!, hier = (was: string, s: Seite): number => k.meldungen.find(e => e.was === was && (e.an === s || e.an === 2))?.takt ?? Infinity;
+      if (a.durch === 'weicht') { weicht++; const s = a.sieger ? 0 : 1; expect(k.takt - hier('schwach', s), `${n}`).toBeGreaterThan(takte(5)); expect(kraftstand(k, s).kraft).toBeLessThan(kraftstand(k, s).weicht); }
+      if (a.durch === 'zeit') { zeit++; expect(k.takt - hier('schluss', 0)).toBe(takte(60)); }
+      for (const s of [0, 1] as const) expect(funk(k, s).filter(f => f.art === 'schwach').length).toBeLessThanOrEqual(1);
+    }
+    expect(weicht).toBeGreaterThan(2); expect(zeit).toBeGreaterThan(0);
+  }, 60_000);
   it('Eigene Verbände stehen nicht ineinander und laufen nicht lange durcheinander hindurch', () => {
     let steht = 0, geht = 0, zeit = 0;
     for (const a of ['general', 'skizzeAussen']) for (let n = 1; n <= 4; n++) spiele(n, { a, zeige: k => {

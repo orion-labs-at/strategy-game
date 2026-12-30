@@ -129,7 +129,7 @@ export const MORAL = {
   start: 50, /** Verteidiger auf eigenem Boden */ boden: 30, jePunkt: 0.5, viertel: 4, nachbar: 4, funkturm: 3, kessel: 0.2, ruhe: 0.4, ruheNach: 8, ruheBis: 50,
   weicht: 30, flieht: 20, wieder: 42, fluchtverlust: 0.2, /** Darunter gilt ein Verband als angeschlagen */ matt: 40,
 };
-export const VIERTELKAMPF = { tempo: 1.6, hoechstens: 3, wechsel: 60, /** Unter diesem Anteil seiner Infanterie weicht eine Seite */ weicht: 0.33 };
+export const VIERTELKAMPF = { tempo: 1.6, hoechstens: 3, wechsel: 60, /** Unter diesem Anteil seiner Infanterie weicht eine Seite */ weicht: 0.33, /** Ab hier warnt der Funk davor */ warnt: 0.5, /** Sekunden vor Schluss, in denen er sagt, worauf es ankommt */ schluss: 60, /** So viel Prozent eines Viertels muss jemand gewonnen haben, bevor die Anwohner es melden */ gewinnt: 15 };
 /** `raeumen`: Sekunden, die Infanterie daneben braucht. `treffer`: was eine Granate wegnimmt, von 100 */
 export const BARRIKADE = { kosten: 5, raeumen: 10, treffer: 50 };
 export const WENDE = {

@@ -6,10 +6,10 @@
  * Dazwischen zeichnet das Bild zwischen `vorher` und `lage` weich weiter. Bei einer offenen Frage steht `schritt` von selbst still.
  */
 import {
-  aufstellungProblem, feldVon, gefahren, gefragt, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, karteVon, offen, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
+  aufstellungProblem, feldVon, gefahren, gefragt, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, offen, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
   type Haus, type Schlacht, type Truppenbefehl, type Verband, type Zustand,
 } from './logik/schlacht';
-import { ARTILLERIE, KAMPF, SCHLACHT, TRUPPEN, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
+import { ARTILLERIE, KAMPF, SCHLACHT, TRUPPEN, VIERTELKAMPF, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
 import { ANLAESSE, ENDEN, FRAGEN, FUNK, GEFECHT, GENERALNAME, GRUENDE, HINWEISE, KNAPP, LAGEFUNK, MARKEN, PREIS, ZAHLWORT } from './werte/schlachttexte';
 import { fuelle } from './werte/themen';
 
@@ -63,6 +63,11 @@ export const viertelstaende = (k: Schlacht, wir: Seite): Viertelstand[] => karte
   const da = (s: Seite): boolean => k.verbaende.some(x => x.seite === s && x.art === 'infanterie' && kaempft(x) && viertelVon(k, feldVon(k, x)) === nr && (s === wir || istSichtbar(k, wir, x.nr)));
   return { nr, name: v.name, deinAnteil: wir ? 100 - k.anteil[nr] : k.anteil[nr], deins: k.besitzer[nr] === wir, umkaempft: da(0) && da(1), ziel: v.id === karteVon(k).plan.ziel };
 });
+
+/** Was von der eigenen Infanterie noch da ist, in Prozent, und unter welcher Marke die Seite weicht */
+export const kraftstand = (k: Schlacht, wir: Seite): { kraft: number; weicht: number; knapp: boolean } => { const kraft = kampfkraft(k, wir); return { kraft: Math.min(100, kraft * 100), weicht: VIERTELKAMPF.weicht * 100, knapp: kraft < VIERTELKAMPF.warnt }; };
+/** In dieser letzten Minute entscheidet nur noch, wem die Altstadt gehört. */
+export const letzteMinute = (k: Schlacht): boolean => k.phase === 'gefecht' && sekunde(k) >= DAUER - VIERTELKAMPF.schluss;
 
 /* ---------- Die Verbände ---------- */
 

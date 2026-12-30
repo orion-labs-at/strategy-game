@@ -49,7 +49,7 @@ export type Ende = 'ziel' | 'weicht' | 'zeit' | 'abzug' | 'aufgabe';
 export interface Ausgang { sieger: Seite; durch: Ende }
 export type Meldungsart =
   | 'genommen' | 'zurueckerobert' | 'aufgerieben' | 'ergeben' | 'geflohen' | 'flieht' | 'weicht' | 'wieder' | 'gesehen' | 'aufBruecke' | 'barrikade'
-  | 'entsatz' | 'keinZug' | 'kabel' | 'gesprengt' | 'angebot' | 'abzugNein';
+  | 'schwach' | 'schluss' | 'gewinnt' | 'entsatz' | 'keinZug' | 'kabel' | 'gesprengt' | 'angebot' | 'abzugNein';
 /** `an` 2 heißt: an beide. `wer`: Seite, die das Viertel genommen hat */
 export interface Meldung { takt: number; an: Seite | 2; was: Meldungsart; verband?: number; viertel?: number; wer?: Seite }
 /** Was ein Gefecht in der Stadt hinterlässt. Das nächste kann damit beginnen. */
