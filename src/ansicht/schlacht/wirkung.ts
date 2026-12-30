@@ -70,7 +70,7 @@ export class Wirkung {
     if (a < 0 || a > 1) return;
     if (ruhig) { this.glanz.setze(x, 0.03, z, gross * 0.8, 1, gross * 0.8, '#a87a3a'); return; }
     q.setFromAxisAngle(HOCH, w).multiply(q2.setFromAxisAngle(QUER, Math.PI / 2 - steil)); const k = gross * (0.7 + 0.5 * Math.sin(a * Math.PI));
-    this.blitz.setze(x, y, z, k, k * 1.25, k, '#ffffff', 1, q); if (gross > 0.8) this.glanz.setze(x + Math.sin(w) * 0.3, 0.03, z + Math.cos(w) * 0.3, gross * 1.1, 1, gross * 1.1, '#ffc26a');
+    this.blitz.setze(x, y, z, k, k * 1.25, k, '#ffffff', 1, q); this.glanz.setze(x + Math.sin(w) * 0.3, 0.03, z + Math.cos(w) * 0.3, gross * 1.1, 1, gross * 1.1, gross > 0.8 ? '#ffc26a' : '#7d5620');
   }
   /** Leuchtspur von p nach z, a von 0 bis 1 */
   leuchtspur(p: readonly [number, number, number], z: readonly [number, number, number], a: number, hex: string, dick = 0.022): void {
@@ -93,5 +93,13 @@ export class Wirkung {
   }
   /** Staub hinter Fahrzeugen und laufenden Leuten */
   staub(x: number, z: number, w: number, t: number, kraft: number): void { const n = Math.round(7 * kraft * this.anteil + 1); for (let i = 0; i < n; i++) { const a = (t * 0.7 + i / n) % 1, d = 0.2 + a * kraft, k = (0.05 + a * 0.2) * kraft; this.rauch.setze(x - Math.sin(w) * d + (streu(i, 1, 1) - 0.5) * 0.16, 0.05 + a * 0.18, z - Math.cos(w) * d + (streu(i, 2, 1) - 0.5) * 0.16, k, k * 0.7, k, '#c9b894', (1 - a) * 0.5); } }
+  /** Eine Kugel schlägt in Wand oder Pflaster: ein Funke, dann Putz oder Staub */
+  streifschuss(x: number, y: number, z: number, s: number, nr: number, wand: boolean): void {
+    if (s < 0 || s > 0.75) return;
+    const a = s / 0.75, k = (0.05 + a * 0.17) * (wand ? 1 : 0.8), w = streu(nr, 4, 2) * 6.3;
+    if (s < 0.06) this.blitz.setze(x, y, z, 0.26, 0.2, 0.26, '#ffffff', 1, q.setFromAxisAngle(QUER, streu(nr, 5, 2) * 3));
+    this.rauch.setze(x + Math.cos(w) * a * 0.1, y + a * (wand ? 0.05 : 0.22), z + Math.sin(w) * a * 0.1, k, k * (wand ? 0.9 : 1.3), k, wand ? '#dccfb6' : '#b7a88c', (1 - a) * 0.8);
+    if (s < 0.5) this.brocken.setze(x + Math.cos(w) * s * 0.7, Math.max(0.03, y + s * 0.9 - 3.2 * s * s), z + Math.sin(w) * s * 0.7, 0.028, 0.028, 0.028, wand ? '#c9b99c' : '#7d7060');
+  }
   pulverrauch(x: number, y: number, z: number, w: number, s: number, gross: number): void { if (s < 0 || s > 2.2) return; const a = s / 2.2, n = gross > 0.8 ? 5 : 2; for (let i = 0; i < n; i++) { const d = (0.1 + i * 0.09) * gross * (1 + a * 1.4), k = gross * (0.07 + 0.2 * a) * (1 - i * 0.1); this.rauch.setze(x + Math.sin(w) * d + a * 0.4, y + a * 0.4 + streu(i, 3, 3) * 0.06, z + Math.cos(w) * d, k, k * 0.85, k, '#dcd8cf', (1 - a) * 0.55); } }
 }

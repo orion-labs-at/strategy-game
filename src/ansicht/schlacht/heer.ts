@@ -102,12 +102,21 @@ export class Heer {
     if (v.haltung !== 'ergeben') (v.deiner ? r.ringBlau : r.ringOrange).setze(X, 0.03, Z, v.deiner || l.ruhig ? 0 : l.sekunden * 0.12, 1, blass ? '#8f8f88' : '#ffffff');
     if (l.auswahl.includes(v.nr)) r.ringWahl.setze(X, 0.034, Z, 0, 1, '#ffd84a'); else if (l.zeiger === v.nr) r.ringWahl.setze(X, 0.034, Z, 0, 1, '#fff6dc');
     if (v.art === 'infanterie') this.infanterie(v, s, l, f, neige, hin, geht, blass); else if (v.art === 'panzer') this.panzer(v, s, l, f, neige, hin, geht, blass); else this.artillerie(v, s, l, f, neige, geht, blass);
+    if (v.unterBeschuss && !blass && !l.ruhig) this.kugeln(v, x, y, l);
     // Die Fahne weht über den Dächern und sagt, wem der Verband gehört. Wer nur zuletzt gesehen wurde, trägt keine.
     if (v.haltung === 'ergeben' || blass) return;
     const [zx, zy] = rueckeFrei(g.stadt.breite, l.frei, x - Math.cos(s.w) * 0.8 - Math.sin(s.w) * 0.5, y + Math.sin(s.w) * 0.8 - Math.cos(s.w) * 0.5, 0.1), [FX, FZ] = g.lege(...this.fahne(s, zx, zy, l)), weht = l.ruhig ? 0 : Math.sin(l.sekunden * 2.3 + v.nr) * 0.16;
     r.stange.setze(FX, 0, FZ, 0, 1.15); (v.deiner ? r.blau : r.orange).setze(FX, 0.77, FZ, 0.35 + weht, 1.15); wirkung.schatten(FX, FZ, 0.16);
   }
 
+  /** Wer beschossen wird, um den spritzen Putz und Staub. So sieht man es auch ohne das Schild. */
+  private kugeln(v: Verbandsansicht, x: number, y: number, l: Heereslage): void {
+    for (let i = 0; i < 7; i++) {
+      const takt = 0.55 + streu(i, v.nr, 21) * 0.5, uhr = l.sekunden / takt + streu(i, v.nr, 22), nr = Math.floor(uhr) * 7 + i, w = streu(nr, v.nr, 23) * 6.3, weit = 0.35 + streu(nr, v.nr, 24) * 0.95, zx = x + Math.cos(w) * weit, zy = y + Math.sin(w) * weit;
+      const [a, b] = rueckeFrei(this.g.stadt.breite, l.frei, zx, zy, 0.02), haus = Math.hypot(a - zx, b - zy) > 0.01, wand = haus && !'~='.includes(this.g.zeichen(Math.round(zx), Math.round(zy)) || '~'), [X, Z] = this.g.lege(a, b);
+      if (!haus || wand) this.wirkung.streifschuss(X, wand ? 0.14 + streu(nr, v.nr, 25) * 0.5 : 0.03, Z, (uhr % 1) * takt, nr, wand);
+    }
+  }
   /** An einer Hausecke liegt der nächste freie Platz plötzlich auf der anderen Seite. Die Fahne geht dorthin, statt zu springen. */
   private fahne(s: Stand, x: number, y: number, l: Heereslage): Punkt {
     const [a, b] = s.fahne, d = Math.hypot(x - a, y - b);
@@ -123,17 +132,20 @@ export class Heer {
       const zufall = (k: number): number => streu(i, v.nr, k) - 0.5; let ziel: Punkt;
       if (geht) { const breit = flieht ? 1.5 : 0.62, [a, b] = this.zurueck(s, Math.floor(i / 2) * (flieht ? 0.75 : 0.58) + zufall(1) * (flieht ? 0.6 : 0.16)), q = ((i % 2) - 0.5) * breit + zufall(2) * (flieht ? 0.9 : 0.14); ziel = [a + cos * q, b - sin * q]; }
       else { const eng = v.haltung === 'duckt' ? 1.25 : 1, a = ((i % 4) - 1.5) * 0.44 * eng + zufall(1) * 0.16, b = (0.5 - Math.floor(i / 4)) * 0.58 * eng + zufall(2) * 0.2, [px, py] = s.spur[0]; ziel = [px + cos * a + sin * b, py - sin * a + cos * b]; }
-      const feuert = !!hin && !geht && !ergeben, blick = feuert ? Math.atan2(hin[0] - mx, hin[1] - my) + zufall(3) * 0.2 : s.w + zufall(4) * (ergeben ? 1.2 : 0.4), m = this.gehe(s.leute, i, ziel, blick, l, flieht ? 4.2 : 3, 0.2);
+      const zielt = !!hin && !ergeben && !flieht && (!geht || i % 3 === 0), feuert = zielt && !geht, blick = feuert ? Math.atan2(hin[0] - mx, hin[1] - my) + zufall(3) * 0.2 : s.w + zufall(4) * (ergeben ? 1.2 : 0.4), m = this.gehe(s.leute, i, ziel, blick, l, flieht ? 4.2 : 3, 0.2);
       m.da = klemme(m.da + (i < voll ? 1 : -1) * l.vergangen / 0.5, 0, 1); if (!m.da) { delete s.leute[i]; continue; }
-      const [X, Z] = g.lege(m.x, m.y), w = m.w + neige, unterwegs = m.tempo > 0.3 && !blass, weg = m.weg * 7.2; if (unterwegs) laeuft++;
-      const kniet = !unterwegs && !ergeben && (v.haltung === 'duckt' || i < 4 && (v.haltung === 'kniet' || feuert)), hoch = (kniet ? v.haltung === 'duckt' ? 0.062 : 0.075 : 0.128) * GROSS - (1 - m.da) * 0.32, vor = unterwegs ? flieht ? 0.36 : 0.16 : kniet ? v.haltung === 'duckt' ? 0.62 : 0.1 : 0, F = m.da < 1 ? FARBE.blass : f, hell = v.deiner || blass || m.da < 1;
+      const [X, Z] = g.lege(m.x, m.y), unterwegs = m.tempo > 0.3 && !blass, w = (zielt && unterwegs ? Math.atan2(hin[0] - m.x, hin[1] - m.y) : m.w) + neige, weg = m.weg * 7.2; if (unterwegs) laeuft++;
+      const kniet = !unterwegs && !ergeben && (v.haltung === 'duckt' || v.unterBeschuss || i < 4 && (v.haltung === 'kniet' || feuert)), hoch = (kniet ? v.haltung === 'duckt' ? 0.062 : 0.075 : 0.128) * GROSS - (1 - m.da) * 0.32, vor = unterwegs ? flieht || v.unterBeschuss ? 0.36 : 0.16 : kniet ? v.haltung === 'duckt' ? 0.62 : v.unterBeschuss ? 0.3 : 0.1 : 0, F = m.da < 1 ? FARBE.blass : f, hell = v.deiner || blass || m.da < 1;
       const koerper = ergeben ? r.gefangen : v.deiner || blass ? r.mann : r.gegner; koerper.setze(X, hoch + (unterwegs && !l.ruhig ? Math.abs(Math.sin(weg)) * 0.014 : 0), Z, w, GROSS, hell || ergeben ? F : '#ffffff', vor);
       for (const b of [-1, 1]) { const a = unterwegs ? Math.sin(weg) * (flieht ? 0.85 : 0.6) * b : kniet ? (b > 0 ? -1.35 : 0.9) : 0.06 * b; B.makeRotationX(a).setPosition(b * 0.028, 0, kniet ? b * 0.015 : 0); r.bein.setze(X, hoch, Z, w, GROSS, hell || ergeben ? F : '#6f605a', 0, B); }
       wirkung.schatten(X, Z, 0.24 * m.da);
-      if (!feuert || unterwegs || m.da < 1) continue;
+      if (!zielt || m.da < 1) continue;
+      // Kurze Feuerstöße aus drei Schüssen
       const takt = 1.15 + streu(i, v.nr, 6) * 0.7, seit = (l.sekunden + streu(i, v.nr, 5) * takt) % takt, hoehe = kniet ? 0.21 : 0.275, ax = X + Math.sin(w) * 0.3, az = Z + Math.cos(w) * 0.3, [zx, zz] = g.lege(...hin);
-      wirkung.muendung(ax, hoehe, az, w, seit / 0.13, 0.5, 0, l.ruhig);
-      if (i % 2 === 0) wirkung.leuchtspur([ax, hoehe, az], [zx + (streu(i, v.nr, 8) - 0.5) * 0.5, 0.2, zz + (streu(i, v.nr, 9) - 0.5) * 0.4], seit / (Math.hypot(zx - X, zz - Z) / 11), v.deiner ? '#5fb0ff' : '#ff9238');
+      for (let j = 0; j < (l.ruhig ? 1 : 3); j++) {
+        const s = seit - j * 0.14; wirkung.muendung(ax, hoehe, az, w, s / 0.09, 0.62, 0, l.ruhig);
+        if (j !== 1 && (i + j) % 2 === 0) wirkung.leuchtspur([ax, hoehe, az], [zx + (streu(i, v.nr, 8 + j) - 0.5) * 0.6, 0.2 + j * 0.06, zz + (streu(i, v.nr, 9 + j) - 0.5) * 0.5], s / (Math.hypot(zx - X, zz - Z) / 11), v.deiner ? '#5fb0ff' : '#ff9238');
+      }
       wirkung.pulverrauch(ax, hoehe, az, w, seit - 0.05, 0.34);
     }
     const [X, Z] = g.lege(mx, my); if (laeuft > 3) this.staub.push([X, Z, s.w + neige, l.sekunden, flieht ? 1 : 0.7]);
