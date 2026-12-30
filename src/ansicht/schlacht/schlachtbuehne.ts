@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, CustomToneMapping, DirectionalLight, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Material, type Object3D, type Texture } from 'three';
+import { BufferAttribute, BufferGeometry, Color, CustomToneMapping, DirectionalLight, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, Plane, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Material, type Object3D, type Texture } from 'three';
 import { deckung, granaten, REICHWEITE, SCHLACHTBILD, sichtfeld, STADTBILDER, stadtansicht, stadtzustand, verbandsansichten, viertelstaende, VORRAT, zeitleiste, zone, type Ereignis, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Stadtbild, type Stadtzustand, type Verbandsansicht } from '../../schlachtsicht';
 import { gueterwagen, lokomotive, personenwagen } from '../fahrzeuge';
 import { dichteFuer, STUFEN, type Grafikstufe } from '../grafikstufen';
@@ -38,7 +38,7 @@ export interface Schlachtauftrag {
 }
 /** `raucht` heißt: keine Flammen, nur eine Säule, etwa über dem rußigen Dom oder der gesprengten Brücke */
 interface Brand { haus: number; x: number; y: number; z: number; ab: number; dauer: number; kraft: number; raucht: boolean }
-const HOCH = new Vector3(0, 1, 0), EINS = new Vector3(1, 1, 1), M = new Matrix4();
+const HOCH = new Vector3(0, 1, 0), EINS = new Vector3(1, 1, 1), BODEN = new Plane(HOCH, 0), M = new Matrix4();
 
 /** Die Stadt im Gefecht als Modell auf dem Kartentisch. Liest nur `schlachtsicht.ts`, entscheidet nichts und zeigt nie mehr, als die eigene Seite weiß. */
 export class Schlachtbuehne {
@@ -98,7 +98,7 @@ export class Schlachtbuehne {
     const zuAnfang = (): void => { kamera.richteAus(true); if (!wir) kamera.drehung += Math.PI; kamera.dreheUm(wir ? 0 : Math.PI); this.springe(mitte, true, SCHLACHTBILD.start); };
     this.blick = {
       schiebe: (dx, dy) => kamera.schiebe(dx, dy), drehe: dx => kamera.dreheUm(dx * 0.006), zoome: (schritte, x, y) => kamera.zoome(1.16 ** schritte, x, y),
-      fahreZu: (ort, sofort = false) => this.springe(ort, sofort, Math.min(kamera.entfernung, SCHLACHTBILD.start)), zuAnfang, ausschnitt: () => kamera.ausschnitt().map(({ x, y }): Punkt => g.feld(x, y)),
+      fahreZu: (ort, sofort = false) => this.springe(ort, sofort, Math.min(kamera.entfernung, SCHLACHTBILD.start)), zuAnfang, ausschnitt: () => { const { clientWidth: b, clientHeight: h } = this.leinwand; return [[0, 0], [b, 0], [b, h], [0, h]].map(([x, y]) => this.boden(x, y)).filter(p => p !== null); },
     };
     this.groesse(); zuAnfang(); kamera.aktualisiere(1, true);
   }
@@ -119,11 +119,13 @@ export class Schlachtbuehne {
   /* ---------- Zeiger ---------- */
 
   treffer(x: number, y: number): { feld: number | null; ort: Punkt | null; verband: number | null; stelle: number | null } {
-    const { x: X, y: Z } = this.kamera.feldUnter(x, y), ort: Punkt = this.g.feld(X, Z), nr = this.g.nummer(...ort), innen = nr >= 0; let verband = this.schilder.verbandUnter(x, y);
+    const ort = this.boden(x, y), nr = ort ? this.g.nummer(...ort) : -1, innen = !!ort && nr >= 0; let verband = this.schilder.verbandUnter(x, y);
     if (verband === null) { let best = Math.max(26, this.kamera.massstab * 0.75); for (const v of this.verbaende) { const q = this.schirm(v.lage), d = Math.hypot(q.x - x, (q.y - y) * 1.25); if (q.vorn && d < best) { best = d; verband = v.nr; } } }
     const stelle = innen ? this.stadt.stellen.find(s => s.felder.some(f => Math.hypot(f[0] - ort[0], f[1] - ort[1]) < 0.85)) : undefined;
     return { feld: innen ? nr : null, ort: innen ? ort : null, verband, stelle: stelle?.nr ?? null };
   }
+  /** Ort am Boden unter einem Bildpunkt. Die Greifebene der Kamera liegt für die Hügel der Landkarte höher, das wäre hier ein halbes Feld daneben. */
+  private boden(x: number, y: number): Punkt | null { const p = this.kamera.strahl(x, y).intersectPlane(BODEN, new Vector3()); return p && this.g.feld(p.x, p.z); }
   private schirm(o: Punkt, hoch = 0.2): { x: number; y: number; vorn: boolean } { const [x, z] = this.g.lege(...o); return this.kamera.aufSchirm(x, hoch, z); }
   imRahmen([x, y, w, h]: readonly [number, number, number, number]): number[] {
     const l = Math.min(x, x + w), r = Math.max(x, x + w), o = Math.min(y, y + h), u = Math.max(y, y + h), drin = (q: { x: number; y: number } | null): boolean => !!q && q.x >= l && q.x <= r && q.y >= o && q.y <= u;
