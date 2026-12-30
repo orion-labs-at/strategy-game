@@ -18,7 +18,7 @@ npm run preview    # fertige Fassung ansehen
 npm run datei      # alles in einer Seite: dist/eiserne-jahre.html, läuft per Doppelklick
 ```
 
-Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspielen.
+Alle Tests zusammen dauern zwei bis drei Minuten, weil sie ganze Partien durchspielen.
 
 ## Aufbau
 
