@@ -18,6 +18,7 @@ import type { Thema } from '../werte/themen';
 import type { Hilfsart } from '../werte/wirtschaft';
 import type { Flagge, Offen, Staerken } from '../werte/welt';
 import type { Zielart } from '../werte/ziele';
+import type { Krieg, Kriegsbefehl } from './krieg';
 
 /**
  * Der ganze Spielstand ist reines JSON: keine Klassen, keine Funktionen, keine Verweise.
@@ -81,6 +82,8 @@ export interface Partie {
   weltlagenBisher?: number[];
   /** Wer etwas als Erster auf der Welt geschafft hat */
   rekorde: Partial<Record<Rekord, number>>;
+  /** Der Krieg auf der Karte, nur in `land`. Fehlt, solange nichts war */
+  krieg?: Krieg;
 }
 
 export interface Region {
@@ -552,6 +555,8 @@ export interface Meldung {
 
 /** Alles, was ein Staat tun kann. Spieler und Bots nutzen genau diese Aktionen. */
 export type Aktion =
+  /** Alles rund um den Krieg auf der Karte, nur in `land` */
+  | { art: 'krieg'; befehl: Kriegsbefehl }
   | { art: 'bauen'; typ: GebaeudeTyp; feld: number }
   | { art: 'abreissen'; gebaeude: number }
   /** Räumt alle Trümmer der Stadt, zu der dieses Trümmerfeld gehört, soweit das Geld reicht */

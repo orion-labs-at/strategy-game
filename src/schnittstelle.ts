@@ -32,6 +32,7 @@ import {
 } from './weltsicht';
 
 import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegnersicht';
+import { kriegssicht, type Kriegssicht } from './feldzugsicht';
 import { kabinett, type Kabinettsansicht } from './kabinettsicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
@@ -453,6 +454,8 @@ export interface Spiel {
   kundgebung(nuechtern?: boolean): Kundgebung | null;
   /** Deine Minister, ihre Aufgaben, Fragen und der Lagebericht. null im Testlauf Europa. Rechnet jedes Mal neu, also nicht in jedem Bild fragen. */
   kabinett(): Kabinettsansicht | null;
+  /** Der Krieg auf der Karte, für Bild und Bedienung. Typen stehen in `feldzugsicht.ts` */
+  readonly krieg: Kriegssicht;
   /** Region der eigenen Hauptstadt */
   heimat(): number;
   profil(): Profil;
@@ -540,6 +543,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     gegner: nuechtern => gegner(p, nuechtern),
     kundgebung: nuechtern => kundgebung(p, nuechtern),
     kabinett: () => kabinett(p),
+    krieg: kriegssicht(() => p),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },
     kuriositaeten: () => geltende(p),

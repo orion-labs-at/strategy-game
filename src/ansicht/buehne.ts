@@ -6,8 +6,10 @@ import { PARTEIEN, STILLISTE, type Bauprobe, type GebaeudeTyp, type Karte, type 
 import { Bauten } from './bauten';
 import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
+import type { Kriegsauftrag } from '../feldzugsicht';
 import { Kamera } from './kamera';
 import type { Bauart } from './gebaeudemodelle';
+import type { Kriegsbild } from './krieg/kriegsbild';
 import { dichteFuer, miss, neueMessung, STUFEN, type Grafikstufe, type Grafikwahl } from './grafikstufen';
 import { Fundstuecke, type Kuriosbild } from './kurioses';
 import { aufzuege, Leben } from './leben';
@@ -50,6 +52,8 @@ export interface Auftrag {
   schnaps?: Schnapslage;
   /** Kein Fenster liegt über dem Land. Erst dann hebt die Mondrakete ab. */
   freieSicht?: boolean;
+  /** Der Krieg auf der Karte. Fehlt oder null, solange nichts war */
+  krieg?: Kriegsauftrag | null;
 }
 
 const KEINE: readonly Kuriosbild[] = [];
@@ -72,6 +76,8 @@ export class Buehne {
   private verkehr!: Verkehr;
   private fundstuecke!: Fundstuecke;
   private schnaps!: Schnapsbilder;
+  /** Entsteht mit dem ersten Auftrag, der `krieg` mitbringt */
+  private readonly kriegsbild: Kriegsbild | null = null;
   /** Tageszeit, für Bilder auch von außen stellbar */
   readonly tag = new Tageslauf();
   /** Wie dunkel es gerade ist, 0 bis 1 */
@@ -324,6 +330,8 @@ export class Buehne {
 
   /** Schild unter der Maus */
   schildUnter(sx: number, sy: number): Schild | null { return this.schilder?.unter(sx, sy) ?? null; }
+  /** Ort oder Gruppe des Kriegs unter der Maus */
+  kriegUnter(x: number, y: number): { ort: number; gruppe: number | null } | null { return this.kriegsbild?.treffer(x, y) ?? null; }
 
   /** Lässt sich dieses Feld anklicken, wenn die Kamera aus dieser Entfernung darauf schaut? */
   treffbar(feld: number, entfernung: number): boolean {

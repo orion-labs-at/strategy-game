@@ -2,6 +2,7 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagebericht } from './lagebericht';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
+import type { Kriegsauftrag } from '../feldzugsicht';
 import {
   AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
@@ -232,11 +233,15 @@ export class Leitstand {
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
       ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [], kurioses: this.kurioses.bilder, umzug: this.kurioses.umzug, kundgebung: this.kundgebung,
       schnaps: this.spiel.schnapslage(), freieSicht: !this.verdeckt && !this.akte.offen && !this.menue.offen && !this.ende.offen && !this.warum.wert,
+      krieg: this.kriegsauftrag(ruhig),
     });
     if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage, this.stimmung); }
     this.zeigertext.aktualisiere();
     if (t >= this.naechsteAnzeige) this.zeigeAn(t);
   }
+
+  /** Was das Bild vom Krieg zeigt. Auswahl und gezeigter Plan kommen mit der Bedienung dazu. */
+  private kriegsauftrag(ruhig: boolean): Kriegsauftrag | null { const lage = this.spiel.krieg.bild(); return lage && { lage, schwebt: this.schwebt < 0 ? -1 : this.spiel.krieg.ortBei(this.schwebt), wahl: -1, verbaende: [], ruhig }; }
 
   /** In jedem Bild neu, denn auch die Karte kann sich unter der Maus bewegen. */
   sucheFeld(): void {

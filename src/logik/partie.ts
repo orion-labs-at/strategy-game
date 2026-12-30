@@ -23,6 +23,7 @@ import { beantworteMinister, behalteStadt, entlasse, ernenne, kabinettWoche, red
 import { merkeBefehl, wegVon } from './treue';
 import { tempoVon } from './kennzahlen';
 import { kernbau, kernMonat, neuerKern } from './kern';
+import { fuehreKrieg } from './krieg';
 import { baueInnenstadt, innenstadtMonat } from './innenstadt';
 import { beantworte, briefMonat } from './leserbriefe';
 import { melde } from './meldungen';
@@ -116,7 +117,7 @@ const NICHT_IN_LAND: Partial<Record<Aktion['art'], string>> = {
 };
 
 const NUR_ALLEIN = 'Ein Kabinett gibt es nur, wenn du Westdeutschland allein regierst.';
-const NICHT_IN_EUROPA: Partial<Record<Aktion['art'], string>> = { ernenne: NUR_ALLEIN, entlasse: NUR_ALLEIN, abgabe: NUR_ALLEIN, richtlinie: NUR_ALLEIN, auftrag: NUR_ALLEIN, ministerfrage: NUR_ALLEIN, akte: NUR_ALLEIN, stadtfrage: NUR_ALLEIN, stadtvorbehalt: NUR_ALLEIN, mitreden: NUR_ALLEIN };
+const NICHT_IN_EUROPA: Partial<Record<Aktion['art'], string>> = { ernenne: NUR_ALLEIN, entlasse: NUR_ALLEIN, abgabe: NUR_ALLEIN, richtlinie: NUR_ALLEIN, auftrag: NUR_ALLEIN, ministerfrage: NUR_ALLEIN, akte: NUR_ALLEIN, stadtfrage: NUR_ALLEIN, stadtvorbehalt: NUR_ALLEIN, mitreden: NUR_ALLEIN, krieg: 'Diesen Krieg gibt es nur, wenn du Westdeutschland allein regierst.' };
 
 /** Einziger Weg, auf dem Spieler und Bots die Partie verändern. `grund` steht als Begründung auf einem Vertragsangebot. */
 export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: string): Ergebnis {
@@ -166,6 +167,7 @@ function befolge(p: Partie, staat: number, aktion: Aktion, grund?: string): Erge
     case 'stadtfrage': return regleStaedte(s, aktion.stil);
     case 'stadtvorbehalt': return behalteStadt(s, aktion.stadt, aktion.an);
     case 'mitreden': return redeMit(s, aktion.wie);
+    case 'krieg': return fuehreKrieg(p, aktion.befehl);
   }
 }
 
