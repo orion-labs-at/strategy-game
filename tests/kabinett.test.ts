@@ -72,6 +72,15 @@ describe('Einstellen und entlassen', () => {
     expect(p.chronik.at(-1)!.text).toBe('Leopold Brosig übernimmt im Kabinett Wirtschaft und Aufbau.');
   });
 
+  it('ein Amt, das es nicht gibt, wird abgelehnt und ändert nichts, auch wenn es wie ein geerbtes Feld heißt', () => {
+    const p = land();
+    mach(p, { art: 'ernenne', amt: 'wirtschaft', wer: 'brosig' });
+    const vorher = alsText(p);
+    for (const amt of ['__proto__', 'constructor', 'toString'] as unknown as Amt[]) for (const a of [{ art: 'abgabe', amt, wie: 'ichSelbst' }, { art: 'auftrag', amt, was: 'brot' }, { art: 'entlasse', amt }, { art: 'richtlinie', amt, was: 'kleinbau', an: true }, { art: 'ministerfrage', amt, ja: true }] as Aktion[]) expect(fuehreAus(p, 0, a).ok, `${amt} ${a.art}`).toBe(false);
+    expect(alsText(p)).toBe(vorher);
+    expect('abgabe' in {}).toBe(false);
+  });
+
   it('Entlassen kostet genau, was vorher dasteht, und wer geht, kommt vor der nächsten Wahl nicht wieder', () => {
     for (const [wer, seit, punkte] of [['brosig', 0, -2], ['brosig', 6, -1], ['vahrenkamp', 6, -2], ['vahrenkamp', 0, -3]] as const) {
       const p = mit({ wirtschaft: wer }), [s] = p.staaten;

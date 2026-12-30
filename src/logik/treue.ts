@@ -18,7 +18,7 @@ export const kabinettVon = (s: Staat): Kabinett => s.kabinett ?? leer('viel');
 /** Das Kabinett zum Schreiben. Es entsteht mit dem ersten Befehl dazu. */
 export const kabinettAnlegen = (s: Staat): Kabinett => s.kabinett ??= leer('normal');
 
-export const ministerVon = (s: Staat, amt: Amt): Minister | null => s.kabinett?.stuehle[amt] ?? null;
+export const ministerVon = (s: Staat, amt: Amt): Minister | null => (AMTLISTE.includes(amt) && s.kabinett?.stuehle[amt]) || null;
 /** Besetzte Stühle in fester Reihenfolge */
 export const besetzte = (s: Staat): { amt: Amt; x: Minister }[] => AMTLISTE.flatMap(amt => { const x = ministerVon(s, amt); return x ? [{ amt, x }] : []; });
 export const nameVon = (x: Minister): string => MINISTER[x.wer].kurz;

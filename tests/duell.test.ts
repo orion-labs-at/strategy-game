@@ -728,11 +728,22 @@ describe('Speichern und Fragen', () => {
     expect(spiel.gegner(true)!.duell).toMatchObject({ laeuft: false, stand: '0 zu 0', ausgang: 'offen' });
   });
 
+  it('ein älterer Stand ohne die Stimmung davor lädt mitten im Duell, danach und nach der Wahl, nur der Vergleich fehlt', () => {
+    for (const wann of [SENDUNG, SENDUNG + 1, WAHL.erste]) {
+      const alt = studio(sendung([WORT, HALB]), 0, 0, 0);
+      if (wann > SENDUNG) zumMonat(alt, wann);
+      delete alt.staaten[0].gegner!.duell!.vorher;
+      const e = ausText(alsText(alt));
+      expect(e.ok, `${wann}`).toBe(true);
+      if (e.ok && wann === SENDUNG) expect(ansicht(e.partie)).toMatchObject({ laeuft: false, land: null });
+    }
+  });
+
   it('ein kaputtes Duell lädt nicht', () => {
     const laedt = (aendere: (g: Gegenlauf, p: Partie) => void): boolean => { const p = studio(sendung([WORT, HALB, KURIOS]), 2, 1); aendere(p.staaten[0].gegner!, p); return ausText(alsText(p)).ok; };
     expect(laedt(() => {})).toBe(true);
     expect(laedt(g => { g.duell = { fragen: [], belege: [], antworten: [], vertreten: true }; delete g.vorwuerfe[0].zu; }), 'vertreten').toBe(true);
-    expect(laedt(g => { delete g.duell!.vorher; }), 'ohne die Stimmung davor').toBe(false);
+    expect(laedt(g => { g.duell!.vorher = '60' as never; }), 'Stimmung als Wort').toBe(false);
     expect(laedt((g, p) => { g.duell!.geprueft = true; zumMonat(p, SENDUNG + 1); })).toBe(true);
     const kaputt: Record<string, (g: Gegenlauf, p: Partie) => void> = {
       'null': g => { g.duell = null as never; }, 'ein Wort': g => { g.duell = 'ja' as never; }, 'keine Liste': g => { g.duell!.fragen = 'wort' as never; }, 'Belege fehlen': g => { delete (g.duell as Partial<Gegenlauf['duell']> & object as Record<string, unknown>).belege; }, 'Antworten fehlen': g => { g.duell!.antworten = {} as never; },

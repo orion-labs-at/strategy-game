@@ -158,6 +158,20 @@ describe('Die Sitzung zum Lohnstreit', () => {
     }
   });
 
+  it('wer sie abgibt, hat sie hinter sich: Der Lohnstreit kommt in dieser Wahlperiode nicht wieder', () => {
+    for (const offen of [false, true]) {
+      const p = mit(), [s] = p.staaten;
+      let n = 0, alt: Staat['ereignis'] = null;
+      monate(p, 29, () => {
+        if (s.ereignis?.art === 'ruhrlohn' && s.ereignis !== alt) n++;
+        alt = s.ereignis;
+        if (offen ? istSitzung(s) : s.naht?.art === 'ruhrlohn' && s.kabinett!.akte?.an === 'dir') mach(p, { art: 'akte', an: 'minister' });
+      });
+      expect(n + s.kabinett!.buch.filter(e => e.akte?.art === 'ruhrlohn').length, `${offen}`).toBe(offen ? 2 : 1);
+      expect(s.kabinett!.sitzung).toBeDefined();
+    }
+  });
+
   it('kommt nicht, wenn nur ein Stuhl besetzt ist', () => {
     const p = mit({ finanzen: 'klinkhammer' }), [s] = p.staaten;
     monate(p, 17, () => { expect(istSitzung(s)).toBe(false); });

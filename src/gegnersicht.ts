@@ -281,14 +281,14 @@ function duellansicht(p: Partie, s: Staat, g: Gegenlauf, ernst: boolean, not: bo
   const letzte = (i: number): NonNullable<Duellansicht['letzte']> => { const art = rolleVon(d, i, antworten[i]); return { runde: i + 1, art, rolle: D.rolle[art], wer: duellrunde(d, i), saal: fuelle((ernst || ohneWitz(i) ? D.saalNuechtern : D.saal)[art][i], worte) }; };
   // Gewonnen ist gewonnen, auch wenn du danach gehst.
   const ende = ausgang === 'gut' ? geflunkert(g) ? 'dick' : 'gut' : nr < fragen.length ? 'weg' : ausgang, { worte: zahlen, einsatz } = duelleinsatz(s, g), reicht = (n: number) => n + fragen.length - nr >= R.studio.sieg;
-  const vorher = zehntelProzent(d.vorher!), jetzt = zehntelProzent(s.politik.zustimmung), prozent = (n: number): string => `${n.toFixed(1).replace('.', ',')} %`, regel = ausgang !== 'offen' ? D.regel[ausgang] : reicht(du) ? einsatz : reicht(sie) ? D.regel.knapp : D.regel.niemand;
+  const vorher = zehntelProzent(d.vorher ?? 0), jetzt = zehntelProzent(s.politik.zustimmung), prozent = (n: number): string => `${n.toFixed(1).replace('.', ',')} %`, regel = ausgang !== 'offen' ? D.regel[ausgang] : reicht(du) ? einsatz : reicht(sie) ? D.regel.knapp : D.regel.niemand;
   return {
     laeuft, still: not || laeuft && ohneWitz(nr), runde: Math.min(nr + 1, fragen.length), runden: fragen.length, rundenzahl: fuelle(D.rundenzahl, { n: Math.min(nr + 1, fragen.length), von: fragen.length }), stand, verlauf: fragen.map((_, i) => i < nr ? duellrunde(d, i) : null),
     beifall: nr ? R.studio.beifall[rolleVon(d, nr - 1, antworten[nr - 1])] : R.studio.beifall.anfang, begruessung: fuelle(ernst ? D.begruessungNuechtern : D.begruessung, worte),
     frage: laeuft ? stelle() : null, antworten: laeuft ? [0, 1, ...(OHNE_FLUNKERN.includes(frage) ? [] : [2])].map(karte) : [], letzte: nr ? letzte(nr - 1) : null,
     regel: fuelle(regel, zahlen), quelle: fuelle(D.quelle, { datum: datum(m) }),
     ausgang: laeuft ? null : ausgang, schluss: laeuft ? null : fuelle((ernst ? D.schlussNuechtern : D.schluss)[ende], { ...worte, stand }), bilanz: duellbilanz(s, g, belege),
-    land: laeuft || m > g.wahl - R.duell ? null : { vorher: prozent(vorher), jetzt: prozent(jetzt), gut: jetzt === vorher ? null : jetzt > vorher },
+    land: laeuft || d.vorher === undefined || m > g.wahl - R.duell ? null : { vorher: prozent(vorher), jetzt: prozent(jetzt), gut: jetzt === vorher ? null : jetzt > vorher },
   };
 }
 

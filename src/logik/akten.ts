@@ -79,9 +79,10 @@ export function aktenMonat(p: Partie, s: Staat): void {
   k.akten = k.akten.filter(x => m - x < AKTENREGEL.fenster);
   if (e && e.bis === m + EREIGNISREGEL.land.bedenkzeit) {
     const akte = k.akte?.art === e.art ? k.akte : null, amt = amtFuer(e.art), x = amt && ministerVon(s, amt);
+    // Den Lohnstreit gibt es einmal, auch wenn du ihn abgegeben hast.
+    if (e.art === 'ruhrlohn' && sitzungOffen(s)) k.sitzung = m;
     if (akte && akte.an !== 'dir' && ministerVon(s, akte.an)) beantworte(p, s, akte.an, !akte.selbst && aktenamt(e.art)?.klasse === 'A');
     if (s.ereignis) {
-      if (e.art === 'ruhrlohn' && sitzungOffen(s)) k.sitzung = m;
       // Was du ohnehin selbst machst oder an dich gezogen hast, zählt nicht auf die Obergrenze, hält aber Abstand zur nächsten.
       if (k.sitzung === m || !akte?.selbst && x?.abgabe === 'machDu' && k.mitreden !== 'viel') k.akten.push(m);
       k.letzte = m;
