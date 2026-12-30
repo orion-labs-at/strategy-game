@@ -29,7 +29,7 @@ export const DECKUNG = ['ohne Deckung', 'etwas Deckung', 'gute Deckung', 'beste 
 /** Zweite Zeile in der Liste, wenn die Haltung mehr sagt als der Befehl */
 export const HALTUNG: Readonly<Partial<Record<Haltung, string>>> = { weicht: 'Weicht zurück', flieht: 'Läuft davon', ergeben: 'Hat aufgegeben' };
 export const TUT: Readonly<Record<Befehlsart, string>> = { vorruecken: 'Rückt vor', halten: 'Hält', umgehen: 'Umgeht', unterstuetzen: 'Schießt', zurueck: 'Geht zurück' };
-export const LISTE = { titel: 'Deine Verbände', kaempft: 'Kämpft', bereit: 'Macht sich bereit', abgeschnitten: 'Abgeschnitten', duckt: 'Unter Feuer', weg: 'Nicht mehr dabei', duFuehrst: 'von dir geführt' };
+export const LISTE = { titel: 'Deine Verbände', kaempft: 'Kämpft', bereit: 'Macht sich bereit', abgeschnitten: 'Abgeschnitten', duckt: 'Unter Feuer', weg: 'Nicht mehr dabei', duFuehrst: 'du führst' };
 /** Wem ein Viertel gehört */
 export const BESITZ = { wir: 'Deins', die: 'Gegner', offen: 'Umkämpft', ziel: 'Ziel', darum: 'Um dieses Viertel geht es.' };
 

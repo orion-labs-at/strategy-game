@@ -105,7 +105,7 @@ describe('Befehle des Spielers', () => {
 
   it('wer trotz General selbst befiehlt, führt diesen Verband', () => {
     const l = im(0); l.setzeGeneral(true); l.waehle([nr(l, 'Dachs')]); l.schicke(l.feld(l.stadt.orte.kai));
-    const v = l.gewaehlte()[0]; expect([l.general, v.vonDir]).toEqual([true, true]); expect(lagewort(v)).toMatch(/von dir geführt$/);
+    const v = l.gewaehlte()[0]; expect([l.general, v.vonDir]).toEqual([true, true]); expect(lagewort(v)).toMatch(/du führst$/);
   });
 
   it('wer nicht mehr dabei ist, fällt aus der Auswahl', () => {
