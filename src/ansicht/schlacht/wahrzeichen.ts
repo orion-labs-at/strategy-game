@@ -89,7 +89,9 @@ function hochbahn(m: Modell): void {
   for (let i = 0; i < k; i++) { const p = bahn(i), q = bahn(i + 1); m.balken(p, q, 0.05, i % 2 ? '#8a6540' : '#94704a').quader(p[0], 0, p[2], 0.026, p[1], 0.026, '#7a5838'); if (i % 2) m.balken([p[0], 0, p[2]], q, 0.016, '#6b4a30'); }
   for (let i = 0; i < 3; i++) { const p = bahn(5 + i * 1.1); m.quader(p[0], p[1] + 0.02, p[2], 0.1, 0.07, 0.1, ROT); }
 }
+/** Hafenkran auf seinem eigenen Pfeiler im Wasser, damit am Ufer niemand durch ihn hindurchläuft */
 function kran(m: Modell): void {
+  m.quader(0, -0.6, 0, 0.58, 0.61, 0.54, '#a4967c', '#cfc4ac');
   for (const x of [-0.16, 0.16]) for (const z of [-0.14, 0.14]) m.balken([x * 1.2, 0, z * 1.2], [x, 0.42, z], 0.045, STAHL);
   m.quader(0, 0.4, 0, 0.42, 0.06, 0.36, STAHL).quader(0, 0.46, 0, 0.34, 0.26, 0.32, '#b5503a').quader(0, 0.72, 0, 0.38, 0.03, 0.36, '#7a3a2c').fenster(1, 0.17, -0.08, 0.08, 2, 0.54, 0.08, 0.1, GLAS, '');
   m.balken([0.1, 0.62, 0], [1.0, 1.32, 0], 0.05, STAHL).balken([0, 0.76, 0], [1.0, 1.32, 0], 0.02, STAHL).balken([1.0, 1.32, 0], [1.0, 0.5, 0], 0.012, RUSS).quader(1.0, 0.44, 0, 0.05, 0.06, 0.05, RUSS);

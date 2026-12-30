@@ -29,6 +29,8 @@ describe('Bild der Stadt im Gefecht', () => {
     const soll = stadt.haeuser.flatMap(h => h.felder);
     expect(soll.filter(f => belegt.get(f) !== 1)).toEqual([]); expect(belegt.size).toBe(soll.length);
     for (const b of t.baeume) expect('~=').not.toContain(g.zeichen(Math.round(b.x), Math.round(b.y)));
+    // Die Kräne stehen im Wasser. Am Ufer liefen die Leute mitten durch sie hindurch.
+    for (const [art, x, y] of bild.schmuck) if (art === 'kran' || art === 'kahn') expect(g.zeichen(Math.round(x), Math.round(y)), `${art} ${x} ${y}`).toBe('~');
   });
 
   it('Gleicher Plan gibt gleiche Stadt', () => { expect(teile(1)).toEqual(teile(1)); });
