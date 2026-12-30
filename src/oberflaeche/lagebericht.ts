@@ -28,7 +28,7 @@ export class Lagebericht {
   vergiss(): void { this.startwert = -1; this.zuletzt = -Infinity; this.offenSeit = null; this.lege(); }
 
   aktualisiere(): void {
-    const { leitstand } = this, { kabinett, lage } = leitstand, bericht = kabinett?.bericht ?? null, nr = bericht ? `${bericht.von}:${bericht.bis}` : '', jetzt = performance.now();
+    const { leitstand } = this, { kabinett, lage } = leitstand, bericht = kabinett?.bericht ?? null, nr = bericht ? String(bericht.nr) : '', jetzt = performance.now();
     if (this.liegt && (leitstand.ende.offen || lage.ende)) this.lege();
     if (this.liegt) { if (this.haelt || leitstand.verdeckt || leitstand.menue.offen || leitstand.akte.offen) this.bis = Math.max(this.bis, jetzt + DAUER_MS / 3); else if (jetzt > this.bis) this.lege(); }
     // Was beim Laden schon dasteht, ist keine Neuigkeit.

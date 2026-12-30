@@ -107,7 +107,7 @@ export const treuewort = (n: number): string => TREUEWORTE.find(([ab]) => n >= a
 export const AKTE = { kommt: 'Demnächst: {titel}.', liegt: 'Auf dem Tisch: {titel}.', dir: 'Das kommt zu dir.', ihm: 'Darum kümmert sich {name}.', nimm: 'Das entscheide ich selbst', gib: 'Das soll ein Minister entscheiden', du: 'Entscheide du, {name}', rat: '{name} rät: {antwort}. {weil}' } as const;
 
 export const AUFGABE = {
-  frage: 'Womit soll {er} anfangen?', weiter: 'Was soll {er} als Nächstes schaffen?', laeuft: 'Aufgabe', bis: 'bis {frist}', kosten: 'etwa {kosten} Geld', umsonst: 'kostet nichts', andere: 'Andere Aufgabe', keine: 'Aufgabe zurücknehmen', bleibt: 'Bleib dabei', frei: 'frei', noch: 'noch {n} {n|Monat|Monate}',
+  frage: 'Womit soll {er} anfangen?', weiter: 'Was soll {er} als Nächstes schaffen?', laeuft: 'Aufgabe', kosten: 'etwa {kosten} Geld', andere: 'Andere Aufgabe', keine: 'Aufgabe zurücknehmen', bleibt: 'Bleib dabei', ruht: 'alles gut', frei: 'frei', noch: 'noch {n} {n|Monat|Monate}',
   /** Kurz in der Leiste, dort trägt sonst nur die Farbe des Balkens das Urteil. */
   urteil: { reicht: 'reicht', knapp: 'wird knapp', nicht: 'reicht nicht' },
   wegnehmen: 'Das wollte {er} fertig machen. {er} nimmt es dir übel.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte.', selbst: 'Selbst bauen zählt mit.', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',
