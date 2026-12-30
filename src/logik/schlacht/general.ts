@@ -1,7 +1,7 @@
 /* Der General. Eine Denkweise für beide Seiten. Er weiß nur, was seine Leute sehen oder gesehen haben, und gibt dieselben Befehle wie der Spieler. */
 import { ARTILLERIE as A, GENERAL as G, TRUPPEN, WENDE, type Seite } from '../../werte/schlacht';
 import { schweigt } from './artillerie';
-import { befiehl } from './befehle';
+import { befiehl, plane } from './befehle';
 import { aufBruecke, deckt, feldVon, karteVon, ort, punkt, viertelNr, viertelVon, weit, weitZu } from './feld';
 import { andere, kaempft, kraft, moralfaktor, ortswert, steht, takte, uhr } from './lage';
 import { planVon, uebernimm } from './plan';
@@ -45,7 +45,9 @@ export function denke(k: Schlacht, s: Seite): void {
   }
   const truppen = kopf.trupps.map(tr => tr.verbaende.map(nr => k.verbaende[nr]).filter(v => frei(v) && !ruht.has(v.nr)));
   const not = kopf.trupps.map((_, i) => plan.trupps[i].reserve ? 0 : druck(posten(i)) - truppen[i].reduce((n, v) => n + hier(k, v), 0) * 0.5);
-  const inNot = not.reduce((b, n, i) => n > 0 && n > (b < 0 ? 0 : not[b]) ? i : b, -1), imKern = feinde.filter(e => viertelVon(k, feldVon(k, e)) === kern).length;
+  /* Die Reserve bleibt für den Posten, vor dem sich die meisten ballen, auch wenn sie noch drüben am Ufer stehen. Ein einzelner Gegner lockt sie nicht weg. */
+  const ballt = plan.trupps.findIndex((p, i) => !p.reserve && k.gesehen[s].filter(e => e.art !== 'artillerie' && k.takt - e.takt < takte(20) && weitZu(k, e, posten(i)) <= 1.5 * G.umkreis).length >= G.ballung);
+  const inNot = ballt >= 0 ? ballt : not.reduce((b, n, i) => n > 0 && n > (b < 0 ? 0 : not[b]) ? i : b, -1), imKern = feinde.filter(e => viertelVon(k, feldVon(k, e)) === kern).length;
 
   kopf.trupps.forEach((tr, i) => {
     const p = plan.trupps[i], leute = truppen[i], letzte = p.etappen.length - 1;
@@ -91,7 +93,7 @@ export function denke(k: Schlacht, s: Seite): void {
     const opfer = da.find(e => e.nr === tr.gegen) ?? naechster(leute[0]), mit = meine(k, s).filter(v => kaempft(v) && !ruht.has(v.nr) && v.art !== 'artillerie' && weit(v, opfer) <= 14), stark = mit.reduce((n, v) => n + imSturm(v), 0), vorn = leute.filter(v => weit(v, opfer) <= 13).length >= leute.length * 0.7, gewartet = k.takt - tr.seit, geschuetz = meine(k, s).find(v => v.befehl === 'unterstuetzen' && weitZu(k, opfer, v.ziel) <= 3);
     tr.gegen = opfer.nr;
     const reif = geschuetz ? k.takt - geschuetz.seit > takte(G.vorbereitung) : !meine(k, s).some(v => v.art === 'artillerie');
-    if (!tr.sturm && vorn && mit.length >= da.length && (reif && stark > feind * mut || gewartet > takte(G.geduld) && stark > feind * mut * G.ungeduld)) { tr.sturm = true; tr.seit = k.takt; }
+    if (!tr.sturm && vorn && gewartet > takte(G.beharrt) && mit.length >= da.length && (reif && stark > feind * mut || gewartet > takte(G.geduld) && stark > feind * mut * G.ungeduld)) { tr.sturm = true; tr.seit = k.takt; }
     if (tr.sturm && stark < feind * mut * G.abbruch && k.takt - tr.seit > takte(G.beharrt)) { tr.sturm = false; tr.seit = k.takt; }
     for (const v of leute) {
       const d = weit(v, opfer);
@@ -109,18 +111,19 @@ export function denke(k: Schlacht, s: Seite): void {
 /** Denselben Befehl gibt er nicht zweimal, sonst sucht jeder Verband ständig neue Wege. */
 function schicke(k: Schlacht, s: Seite, v: Verband, art: 'vorruecken' | 'umgehen' | 'zurueck', ziel: number): void {
   if (v.befehl === art && v.weg.length) { const [x, y] = punkt(k, v.ziel); if (weitZu(k, { x, y }, ziel) <= 4 || k.takt - v.seit < takte(G.bleibt)) return; }
+  /* Panzer warten, bis die Infanterie die Straße frei hat, statt allein außen herum zu fahren. */
+  if (v.art === 'panzer' && art === 'vorruecken') { const p = plane(k, s, { art, verbaende: [v.nr], ziel }); if (p.ok && p.wege[0].weg.length > G.umweg * weitZu(k, v, ziel) + 8) return; }
   befiehl(k, s, { art, verbaende: [v.nr], ziel }, true);
 }
-/** Die Geschütze nehmen den Gegner, an dem die meisten eigenen Leute stehen, und bleiben eine Weile dabei. */
+/** Die Geschütze nehmen den Gegner, an dem die meisten eigenen Leute stehen, und bleiben eine Weile dabei. Unterwegs fahren sie erst zu Ende. */
 function richte(k: Schlacht, s: Seite, g: Verband, truppen: Verband[][], trupps: Trupp[]): void {
-  if (g.befehl === 'unterstuetzen' && k.takt - g.seit < takte(G.beharrt) && !schweigt(k, g)) return;
+  if (g.weg.length && g.befehl === 'vorruecken' || g.befehl === 'unterstuetzen' && k.takt - g.seit < takte(G.beharrt) && !schweigt(k, g)) return;
   const stadt = karteVon(k).plan, leute = truppen.flat(), wert = (e: Sichtung): number => leute.reduce((n, x) => { const d = weit(x, e); return d < A.schutz ? n - 9 : d < 13 ? n + 1 + (trupps[0].verbaende.includes(x.nr) ? 1 : 0) : n; }, 0);
   const ziele = k.gesehen[s].filter(e => e.art !== 'artillerie' && k.takt - e.takt < takte(60)).map(e => ({ e, w: wert(e) + (weitZu(k, e, g.ziel) <= 2.5 ? 1.5 : 0) })).filter(z => z.w > 0).sort((a, b) => b.w - a.w || a.e.nr - b.e.nr);
   /* Auf dem Marsch schießt er schon dorthin, wo der Gegner vermutlich sitzt. Ist dort niemand, hört er auf und schont die Häuser. */
   const erster = planVon(k, k.generaele[s].plan).trupps[0], marsch = trupps[0].etappe === 0 && !erster.halten, e = ziele[0]?.e, ziel = e ? feldVon(k, e) : marsch ? ort(k, erster.etappen[1]) : -1;
   if (ziel < 0) { if (g.befehl === 'unterstuetzen') befiehl(k, s, { art: 'halten', verbaende: [g.nr] }, true); return; }
   if (weitZu(k, g, ziel) <= A.weit) { if (g.befehl !== 'unterstuetzen' || weitZu(k, { x: punkt(k, g.ziel)[0], y: punkt(k, g.ziel)[1] }, ziel) > 2.5) befiehl(k, s, { art: 'unterstuetzen', verbaende: [g.nr], ziel }, true); return; }
-  if (g.weg.length) return;
   const [zx, zy] = punkt(k, ziel), platz = (stadt.seiten[s].geschuetz ?? []).map(o => ort(k, o)).filter(f => weitZu(k, { x: zx, y: zy }, f) <= A.weit - 1).sort((a, b) => weitZu(k, g, a) - weitZu(k, g, b) || a - b)[0];
   if (platz !== undefined) befiehl(k, s, { art: 'vorruecken', verbaende: [g.nr], ziel: platz }, true);
 }

@@ -25,7 +25,7 @@ const planmaessig = (weg: readonly string[]): Skript => (k, s, m) => {
   } else if (kaempft(uhu) && !feinde.length && uhu.befehl === 'unterstuetzen') befiehl(k, s, { art: 'halten', verbaende: [uhu.nr] });
   if (!feinde.length) {
     m.seit = k.takt; m.sturm = false;
-    if (m.etappe < weg.length - 1 && alle.filter(v => weitZu(k, v, o) < 7).length >= alle.length * 0.6) m.etappe++;
+    if (m.etappe < weg.length - 1 && alle.filter(v => weitZu(k, v, o) < 7).length >= alle.length * 0.8) m.etappe++;
     /* Am Ende sucht er in der ganzen Altstadt, wer noch da ist. */
     alle.forEach((v, i) => { const hin = ort(k, m.etappe < weg.length - 1 ? weg[m.etappe] : ['dom', 'brueckenkopf', 'suedtor', 'burg', 'dom'][i]); if (weitZu(k, v, hin) > 4 && !v.weg.length) befiehl(k, s, { art: 'vorruecken', verbaende: [v.nr], ziel: hin }); });
     return;
@@ -40,6 +40,7 @@ const planmaessig = (weg: readonly string[]): Skript => (k, s, m) => {
   }
 };
 const schickeHin = (k: Schlacht, s: Seite, o: string): void => { const los = fuss(k).filter(v => ziele(k, v, o)); if (los.length) befiehl(k, s, { art: 'vorruecken', verbaende: los.map(v => v.nr), ziel: ort(k, o) }); };
+const verteile = (k: Schlacht, s: Seite, orte: readonly string[]): void => { if (k.takt % takte(5) === 0) orte.forEach((o, i) => { if (ziele(k, k.verbaende[6 + i], o)) befiehl(k, s, { art: 'umgehen', verbaende: [6 + i], ziel: ort(k, o) }); }); };
 export const SPIELWEISEN: Readonly<Record<string, Skript | null>> = {
   general: null,
   nichts: () => {},
@@ -57,7 +58,9 @@ export const SPIELWEISEN: Readonly<Record<string, Skript | null>> = {
   aussen: planmaessig(['hafen', 'werk', 'tor', 'dom']),
   mitte: planmaessig(['nordufer', 'brueckenkopf', 'dom']),
   /** Verteidiger: alle vier in die Altstadt und nie wieder hinaus */
-  igel: (k, s) => { if (k.takt % takte(5) === 0) ['dom', 'domost', 'suedtor', 'brueckenkopf'].forEach((o, i) => { if (ziele(k, k.verbaende[6 + i], o)) befiehl(k, s, { art: 'umgehen', verbaende: [6 + i], ziel: ort(k, o) }); }); },
+  igel: (k, s) => verteile(k, s, ['dom', 'domost', 'suedtor', 'brueckenkopf']),
+  /** Verteidiger: alle vier zwischen Industrie und Tor. Wer außen herum kommt, läuft hinein, die Brücke steht offen. */
+  sperre: (k, s) => verteile(k, s, ['werk', 'werk', 'tor', 'tor']),
 };
 export interface Partie { a?: string; b?: string; plaene?: Gefechtsauftrag['plaene']; zeige?: (k: Schlacht) => void }
 /** Spielt ein Gefecht zu Ende. `a` greift an, `b` verteidigt. Wer nichts Eigenes hat, wird vom General geführt. */
