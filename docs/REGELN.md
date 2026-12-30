@@ -253,6 +253,13 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Eine Region ohne Präsenz neben dem Gegner verliert jeden Monat Kontrolle
 - Ein zerstörtes Depot senkt den Nachschub aller Stützpunkte, die von ihm abhängen
 
+**Stadtschlacht (24)**
+- Mittendrin gespeichert und geladen geht das Gefecht genauso weiter, und Abfragen ändern nichts
+- Niemand schießt auf einen Gegner, den seine Seite nicht sieht, und keine Abfrage verrät ihn
+- Schutt sperrt nie die Brücke und nie den letzten Weg, auch wenn alles in Trümmern liegt
+- General gegen General ist offen, ein guter Plan gewinnt klar, frontal ohne Artillerie fast nie, wer nichts tut, verliert, und gegen jede Taktik gibt es eine Antwort
+- Der General lässt niemanden untätig im Feuer stehen, kaum jemanden hin und her laufen und fast nie einen allein stürmen
+
 **Welt (5)**
 - Bei Gründung, Zusammenschluss und Untergang eines Staates bleiben Einwohner, Waren, Truppen, Schulden und Verträge vollständig zugeordnet
 - Eine gesperrte Route führt zu Umweg oder Warten, nie zu verschwundenen Waren
@@ -1032,3 +1039,75 @@ Alles andere Lustige kommt mit der Post. Schnapsideen erlässt du selbst: Büro,
 | Derselbe Mond und dazu Kuh, Montag oder Bratwurst | 12 | +1,4 bis +1,7 |
 
 Beim Mond sind das Gesetz und die 8 Stahl vorgegeben, und gebaut wird nach derselben Liste wie ohne ihn. Zwischen einzelnen Startwerten schwankt der Unterschied meist um etwa 3 Punkte, einmal waren es 6, weil jedes Nachspiel den Platz eines anderen Ereignisses nimmt. Unter „Aufsicht des Staates“ zählt Ärger nur halb, dort bringen Bierpreisbremse und Kuh 2,3 statt 1,9 Punkte (6 Startwerte). Das Gesetz selbst kostet in derselben Messung 2 Punkte. Wer keine Schnapsidee nutzt, spielt Schritt für Schritt dieselbe Partie wie ohne sie.
+
+## 24. Stadtschlacht
+
+Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ändert nichts an einer laufenden Partie. Blau greift von Norden an, Rot hält die andere Seite des Flusses, ohne echte Heere und Länder. Du kannst beide Seiten spielen. Zahlen stehen in `src/werte/schlacht.ts`, die Stadt in `schlachtstadt.ts`, die Texte in `schlachttexte.ts`, die Regeln in `src/logik/schlacht/`.
+
+**Ziel und Ende.** Ein Gefecht dauert höchstens 8 Minuten.
+- Der Angreifer gewinnt sofort, wenn die Altstadt ganz ihm gehört, oder wenn er nach 8 Minuten ihr Besitzer ist. Sonst gewinnt der Verteidiger
+- Hat eine Seite nur noch ein Drittel ihrer Infanterie, verliert sie sofort
+- Dazu kommen Aufgeben und der freie Abzug (siehe Wendepunkt)
+
+**Truppen.** Angreifer: viermal Infanterie, ein Panzerverband, eine Artillerie. Verteidiger: viermal Infanterie und drei Barrikaden. Jeder Verband hat Stärke 0 bis 100 und Moral 0 bis 100.
+
+| Art | Angriff | Abwehr | Felder je Sekunde | Reichweite | Leute je Punkt Stärke |
+|---|---|---|---|---|---|
+| Infanterie | 4 | 6 | 0,6 | 6 | 6 |
+| Panzer | 9 (in engen Straßen die Hälfte) | 5 | 0,85 | 7 | 2 |
+| Artillerie | 7 | 2 | 0,45 | 5 bis 22 | 2 |
+
+**Befehle.** Vorrücken, halten, umgehen (Bogen um bekannte Gegner, ohne zu schießen), unterstützen (nur Artillerie) und zurück. Vor jedem Befehl zeigt die Vorschau Weg, Zeit und Deckung. Geht etwas nicht, steht der Grund dabei. „General übernimmt“ gibt alles ab. Wem du danach selbst einen Befehl gibst, der folgt dir, bis der General wieder übernimmt.
+
+**Sicht.** Du siehst nur, was deine Leute sehen: 11 Felder weit, jemanden in Deckung nur 4 Felder. Wer schießt, verrät sich 3 Sekunden lang. Alte Stellungen bleiben 60 Sekunden blass stehen. Der gegnerische General weiß und darf nicht mehr als du.
+
+**Schießen.** Verlust je Sekunde = 0,6 × eigene Kraft ÷ Kraft des Ziels × eigene Stärke, mit 20 % Streuung. Kraft = Angriff oder Abwehr × Ort × Moral.
+- Abwehr zählt, wer im eigenen Viertel seit 3 Sekunden steht. Im Haus, im Schutt oder hinter einer Barrikade kommt der Wert des Viertels dazu: Vorstadt 1,1, Bahnhof 1,2, Industrie 1,4, Altstadt 1,5. Im fremden Viertel bringt ein Haus nur 0,15
+- Bis 3 Felder volle Wirkung, an der Grenze der Reichweite die Hälfte. Im Gehen 0,6. Auf der Brücke 0,7 und keine Deckung. Dicht gedrängt kostet es ein Viertel mehr
+
+**Artillerie.** 6 Sekunden Aufbau, dann alle 5 Sekunden drei Granaten. Sieht jemand das Ziel, streuen sie 1,6 Felder, sonst 3. Näher als 3,5 Felder an eigene Leute schießt sie nicht. Beschuss nimmt einer Stellung 7 Sekunden lang bis zu 0,5 von ihrem Wert. Darum gilt: erst beschießen, dann stürmen.
+
+**Schaden.** Jedes Haus hat seinen eigenen Schaden: ab 50 beschädigt, ab 100 Ruine. Dom, Kirchen und Palast bleiben stehen. Der Schutt eines Hauses fällt auf eine Straße daneben und sperrt sie für Panzer und Geschütze. Nie gesperrt werden die Zufahrt zur Brücke, die wichtigen Plätze und der letzte Weg. Opfer unter den Bewohnern werden gezählt und am Ende ernst genannt.
+
+**Barrikaden.** Höchstens drei, nur an sieben markierten Stellen. Sie geben 0,2 Deckung nach vorn und halten auf, bis Infanterie sie in 10 Sekunden geräumt hat oder zwei Granaten sie treffen.
+
+**Moral.** Alle beginnen mit 50, der Verteidiger auf eigenem Boden mit 80. Jeder Punkt Verlust kostet 0,5. Ein gewonnenes Viertel bringt 4 und kostet den anderen 4, die Altstadt mit dem Funkturm 7. Nach 8 Sekunden Ruhe steigt sie wieder bis 50. Unter 30 weicht ein Verband von selbst, unter 20 läuft er davon, und wer dann eingekesselt ist, ergibt sich.
+
+**Viertel.** Nur Infanterie nimmt ein Viertel, je Seite zählen höchstens drei Verbände. Es wechselt bei 60 %.
+
+**Wendepunkt.** Einer je Gefecht, immer aus der Lage:
+- **Sprengung:** Sind Angreifer drüben und andere kommen noch nach, darf der Verteidiger die Brücke sprengen. Alle sehen die Kabel 9 Sekunden vorher
+- **Zug:** Gehört der Bahnhof nach 60 % der Zeit noch dem Verteidiger, kommt ein Verband mit Stärke 80. Gehört er ihm nicht mehr, verlieren seine Leute 5 Moral
+- **Freier Abzug:** Ist der Verteidiger mürbe und in Bedrängnis, darf der Angreifer ihm den Abzug anbieten. Nimmt er an, endet es ohne weiteren Kampf
+
+Eine Frage an dich hält das Gefecht an. Führt der General, antwortet er nach 3 Sekunden selbst.
+
+**Der General** denkt alle 2 Sekunden, für beide Seiten gleich. Der Angreifer wählt mit dem Startwert Brücke, außen herum oder Zange, der Verteidiger Riegel, Altstadt oder vorn. Er sammelt, lässt beschießen und stürmt dann mit allen zugleich, zieht Müde heraus, bleibt eine Weile bei seinen Entscheidungen und geht nach 60 % der Zeit geradewegs auf die Altstadt.
+
+**Auswertung.** Das Gefecht führt Buch, was Stellung, Barrikaden, Artillerie, Überzahl, Brücke, Verstärkung, Moral und Gefangene gebracht haben. Genannt werden die zwei Gründe, die am weitesten vom durchschnittlichen Gefecht abweichen (`UEBLICH`). „Ausgefallen“ umfasst alle Verluste, gefeiert wird nichts.
+
+**Gemessen** an je 40 festen Startwerten, mit Skripten in `tests/schlachthilfen.ts`. Prozent sind Siege des Angreifers:
+
+| Angreifer | Verteidiger | Siege | Dauer im Mittel |
+|---|---|---|---|
+| General | General | 55 % (an 120 anderen Startwerten 53 %) | 7:13 |
+| Guter Plan: gemeinsam außen herum, erst beschießen, dann stürmen | General | 80 % (an 120 anderen 85 %) | 6:00 |
+| Derselbe Plan über die Brücke | General | 13 % | 5:12 |
+| Frontal über die Brücke ohne Artillerie | General | 0 % | 2:19 |
+| Außen herum ohne Artillerie und ohne Sammeln | General | 0 % | 5:09 |
+| Fünf Minuten beschießen, dann frontal | General | 0 % | 7:49 |
+| Tut nichts | General | 0 % | 8:00 |
+| General | Tut nach der Aufstellung nichts | 70 % (an 120 anderen 69 %) | 6:12 |
+| General | Alle in der Altstadt | 80 % | 5:46 |
+| General | Alle zwischen Industrie und Tor | 55 % | 6:46 |
+| Guter Plan außen herum | Alle in der Altstadt | 13 % | 7:37 |
+| Guter Plan außen herum | Alle zwischen Industrie und Tor | 8 % | 6:33 |
+| Guter Plan über die Brücke | Alle zwischen Industrie und Tor | 100 % | 4:54 |
+
+Der gute Plan ist also nicht immer gut: Wer ihn erwartet, hält ihn auf, und dann steht die Brücke offen. Unter den neun Paaren der Generalspläne liegt der Angreifer zwischen 40 % und 83 %.
+
+- **Verluste in gewonnenen Gefechten:** Der General verliert 213 Punkte Stärke von 600, der gute Plan 161
+- **Verhalten des Generals je Gefecht und Seite:** Es läuft höchstens 0,7-mal jemand weit weg und wieder zurück, 1,1-mal ändert einer in 20 Sekunden viermal sein Ziel, 0,7-mal sieht einer 40 Sekunden lang zu, während nebenan gekämpft wird, 0,2-mal stürmt einer allein gegen mehrere. Untätig im Feuer steht niemand
+- **Rechenzeit:** rund 0,1 Tausendstelsekunden je Schritt
+
+`tests/schlachtwerte.test.ts` hält diese Werte in Grenzen fest.
