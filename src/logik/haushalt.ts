@@ -12,6 +12,7 @@ import { gesetzkosten } from './politik';
 import { drucke } from './presse';
 import { stoss } from './stimmung';
 import type { Buch, Ergebnis, Partie, Staat } from './typen';
+import { wehrkosten } from './wehr';
 import { gesetzfaktor, monatsfaktor, verwaltung } from './zeit';
 
 /* ---------- Buch ---------- */
@@ -33,7 +34,7 @@ export const giltJetzt = (x: { ab: number; bis: number }, m: number): boolean =>
 /** Laufende Ausgaben eines Monats beim jetzigen Stand */
 export function laufendeAusgaben(p: Partie, s: Staat): Record<'verwaltung' | 'gebaeude' | 'gesetze' | 'raten', number> {
   const mal = monatsfaktor(p), m = monat(p);
-  return { verwaltung: s.einwohner * verwaltung(p) * mal, gebaeude: hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude * mal, gesetze: s.einwohner * gesetzkosten(p, s) * gesetzfaktor(p), raten: s.nachwirkung.reduce((n, x) => n - (giltJetzt(x, m) ? x.geld : 0), 0) };
+  return { verwaltung: s.einwohner * verwaltung(p) * mal, gebaeude: hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude * mal, gesetze: s.einwohner * gesetzkosten(p, s) * gesetzfaktor(p), raten: wehrkosten(s) + s.nachwirkung.reduce((n, x) => n - (giltJetzt(x, m) ? x.geld : 0), 0) };
 }
 
 /* ---------- Steuern ---------- */

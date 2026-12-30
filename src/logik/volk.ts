@@ -1,10 +1,11 @@
+import { ZUZUG } from '../werte/amtszeit';
 import { SPIELER } from '../werte/staaten';
 import { AUSGABENLISTE, STEUERLISTE } from '../werte/steuern';
 import { GESETZLISTE, gesetzwerte } from '../werte/politik';
 import { HAUSHALT, NOT, NOT_LAND, VOLK, WINTER, WOHNEN } from '../werte/wirtschaft';
 import { imBezirk } from '../werte/themen';
 import { WARENLISTE, type Ware } from '../werte/waren';
-import { bezirkslage, bezirkVon, hausstufe, jeWohnung, setzeStufe, zaehleVolk } from './bezirke';
+import { bezirkslage, bezirkVon, hausstufe, jeWohnung, setzeStufe, zaehleVolk, type Bezirkslage } from './bezirke';
 import { je, klemme } from './felder';
 import { kasseReicht, kassiere, kauflaune } from './haushalt';
 import { monat, wohnmangel } from './kennzahlen';
@@ -105,11 +106,17 @@ function kaufe(p: Partie, s: Staat): number {
   return Math.min(1, anteil);
 }
 
+/** Nach dem ersten Wahlsieg spricht sich herum, wo es Arbeit gibt: So viele kommen im Monat je Einwohner dazu. */
+export function zuzug(p: Partie, { amtszeit: a }: Staat, { stellen, kraefte }: Bezirkslage): number {
+  return a ? ZUZUG.anteil * klemme((monat(p) - a.erste - ZUZUG.nach) / ZUZUG.anlauf, 0, 1) * klemme((stellen / Math.max(1, kraefte) - ZUZUG.ab) / ZUZUG.spanne, 0, 1) : 0;
+}
+
 function bevoelkere(p: Partie, s: Staat): void {
   const lage = bezirkslage(p, s.nr), mindestens = VOLK.mindestens / s.bezirke.length;
   s.bezirke.forEach((b, i) => {
     const platz = lage[i].wohnraum;
     if (p.umfang === 'land') b.suchende += VOLK.suchendeFest + b.einwohner * VOLK.suchendeAnteil;
+    if (s.amtszeit) b.suchende += b.einwohner * zuzug(p, s, lage[i]);
     if (s.hunger > VOLK.hungerSchwelle) b.einwohner -= b.einwohner * VOLK.abwanderung * s.hunger;
     else if (b.einwohner < platz) {
       // Wer im Bezirk eine Wohnung sucht, zieht sofort ein. Danach füllt sich der Rest langsam durch Zuzug.

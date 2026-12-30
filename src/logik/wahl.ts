@@ -2,6 +2,7 @@ import { BESUCH, GRUPPEN, GRUPPENLISTE, NEUANFANG, PARTEIEN, PARTEILISTE, STIMMU
 import { AUFGABE_GEGEN, aufgabenwerte } from '../werte/kabinett';
 import { WAHLABEND } from '../werte/kabinetttexte';
 import { imBezirk, inMonaten as in_, zitat } from '../werte/themen';
+import { antreten, raeumeAmt } from './amtszeit';
 import { je, klemme } from './felder';
 import { buendle, druckeSieg, gegenlauf, hinterher, istStation, nachDemSieg, uebernimm } from './gegner';
 import { gibAus } from './haushalt';
@@ -10,6 +11,8 @@ import { raeumeStuehle } from './treue';
 import { melde } from './meldungen';
 import { drucke } from './presse';
 import { fasseZusammen, landesgruende, stoss } from './stimmung';
+import { schreibeUrteil } from './urteil';
+import { wahlerinnerung } from './wort';
 import type { Bezirk, Ende, Ergebnis, Grund, Partie, Staat } from './typen';
 
 const nein = (grund: string): Ergebnis => ({ ok: false, grund });
@@ -111,6 +114,9 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
     verliere(p, s, 'abgewaehlt', `Nur ${komma(anteil)} % haben für dich gestimmt. Nötig waren ${WAHL.noetig} %.`, schlimm);
     return;
   }
+  // Gemerkt wird, was der Wahlkampf versprach und offen ließ. Gleich danach ist es vergessen.
+  const merkt = wahlerinnerung(p, s);
+  schreibeUrteil(p, s, 'sieg');
   const mehr = s.bezirke.length > 1 ? ` Am stärksten warst du ${imBezirk(s.bezirke[stark].name)}, am schwächsten ${imBezirk(s.bezirke[schwach].name)}.` : '';
   melde(p, s.nr, `Wahl gewonnen mit ${komma(anteil)} %. Der Aufbaubund hat jetzt ${eigen} Sitze.${mehr}`, 'gut');
   druckeSieg(p, s, stark, prozent);
@@ -118,12 +124,13 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
   nachDemSieg(s, m);
   // Mit dem neuen Auftrag fragt das Land bald nach dem Programm.
   if (!s.ziel) s.zielAb = m + 1;
+  antreten(p, s, merkt);
 }
 
 export function verliere(p: Partie, s: Staat, art: Ende['art'], text: string, schlimm = schlimmste(s, landesgruende(p, s).gruende)): void {
   const namen = schlimm.map(x => zitat(x.text)), warum = namen.length ? ` Am meisten geschadet ${namen.length > 1 ? 'haben' : 'hat'} dir ${namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : namen[0]}.` : '';
   melde(p, s.nr, art === 'abgewaehlt' ? `Wahl verloren. ${text}` : text, 'warnung');
-  if (s.nr === 0) { p.ende = { art, monat: monat(p), text: text + warum, gruende: schlimm.map((x): Grund => [x.text, x.zahl]) }; return; }
+  if (s.nr === 0) { schreibeUrteil(p, s, art === 'abgewaehlt' ? 'abwahl' : 'sturz'); p.ende = { art, monat: monat(p), text: text + warum, gruende: schlimm.map((x): Grund => [x.text, x.zahl]) }; return; }
   // Ohne Ende der Amtszeit beginnt eine neue Regierung mit frischem Vertrauen.
   for (const b of s.bezirke) { b.stimmung = je(GRUPPENLISTE, g => Math.max(b.stimmung[g], STIMMUNG.start)); b.nachhall = []; b.streik = null; }
   s.politik.gefahr = 0;
@@ -142,6 +149,7 @@ export function neuanfang(p: Partie): Ergebnis {
   p.frei = true;
   delete s.gegner;
   raeumeStuehle(s);
+  raeumeAmt(p, s);
   for (const b of s.bezirke) { b.stimmung = je(GRUPPENLISTE, g => Math.max(b.stimmung[g], NEUANFANG.vertrauen)); b.nachhall = []; b.streik = null; b.streikAb = m + STREIK.pause; }
   q.gefahr = 0;
   q.versprechen = null;

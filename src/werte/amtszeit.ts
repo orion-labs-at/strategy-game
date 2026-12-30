@@ -1,0 +1,152 @@
+import type { Amt, Aufgabe, MinisterNr } from './kabinett';
+import type { Gruppe } from './politik';
+import type { Thema } from './themen';
+
+/* Alles, was erst nach dem ersten Wahlsieg gilt: Wünsche, das große Werk, die Armee. Nur in `land`. */
+
+export const AMTSTHEMEN = ['zuzug', 'aufschwung', 'armee'] as const;
+export type Amtsthema = typeof AMTSTHEMEN[number];
+export const WEHRFORMEN = ['freiwillige', 'pflicht'] as const;
+export type Wehrform = typeof WEHRFORMEN[number];
+export type Redner = 'ich' | 'minister' | 'baustelle';
+export const REDNERLISTE: readonly Redner[] = ['ich', 'minister', 'baustelle'];
+
+export const ANTRITT = {
+  /** So viele Monate kommt nach dem Wahltag keine Akte */
+  ruhe: 3,
+  ueberschrift: 'Vier weitere Jahre', bildunterschrift: 'Die Vereidigung. Das Foto hast du gemacht, es war sonst keiner da.',
+  leer: 'Der Stuhl {seite} ist frei.', leerWitz: 'Er hat am wenigsten geredet und liegt in Umfragen vorn.', keiner: 'Der Stuhl ist frei.',
+  ziel: 'Bis zur Wahl im {monat} leben die Leute besser als heute. Und eines steht, das bleibt.',
+  wuensche: 'Was die Leute jetzt wollen', beraterin: 'Vier Jahre. Diesmal wissen wir, wo die Stifte liegen.',
+  /** Wer dir weniger Treue schuldet, schwört anders. */
+  treueUnter: 35, untreu: 'Ich schwöre. Fragen Sie mich in einem Jahr noch einmal.',
+};
+/** Was sie zur Vereidigung sagen */
+export const EID: Record<MinisterNr, string> = {
+  vahrenkamp: 'Ich schwöre. Können wir jetzt anfangen?',
+  brosig: 'Schaffen wir. Was genau war es noch?',
+  rieblinger: 'Ich schwöre, mich herauszuhalten. So oft es geht.',
+  oelkers: 'Ich schwöre. Die Kosten der Feier trage ich nach.',
+  klinkhammer: 'Ich habe den Eid gegengelesen. Er geht auf.',
+  huesgen: 'Für alle! Im Rahmen der Mittel.',
+  reuschling: 'Ich schwöre. Satz zwei hätte ich anders geschrieben.',
+  luettjohann: 'Jo.',
+  wershoven: 'So wahr mir das Wetter helfe.',
+};
+
+/* ---------- Das große Werk ---------- */
+
+export const WERKREGEL = {
+  /** Monatsraten und Baustufen */
+  monate: 40, stufen: 5,
+  /** Gezahlt wird nur, wenn danach noch so viel Geld in der Kasse ist. */
+  reserve: 20,
+  /** Zustimmung in Punkten für jede Stufe und für das fertige Werk */
+  stufe: 1.5, fertig: 5,
+  /** Ab dieser Stufe gibt es den halben Vorteil. */
+  halbAb: 3,
+  /** Bei „Wenig“ beginnt der Minister für Wirtschaft nach so vielen Monaten selbst. */
+  wenigAb: 6,
+  /** So viele Monate Stillstand fallen der Gegenseite auf. */
+  warnAb: 6,
+  /** So weit vom Stadtkern wird ein Platz gesucht, in Feldern */
+  umkreis: 8,
+  /** Wer das Band durchschneidet: Punkte im Bezirk. Ohne Antwort gilt nach `einweihen` Monaten die Baustelle. */
+  einweihen: 2, ich: 2, baustelle: { arbeiter: 3 } as Partial<Record<Gruppe, number>>,
+  /** Höchstens so viele stehen auf der Karte */
+  hoechstens: 3,
+  /** Ein Vorteil ohne Ende gilt bis zu diesem Monat. */
+  immer: 1e6,
+};
+export interface Werkwerte {
+  /** {stadt} ist der Ort, an dem es steht. */
+  titel: string;
+  /** Städte, an denen gesucht wird, die beste zuerst. Bei der Autobahn die beiden Enden */
+  staedte: readonly string[];
+  /** Felder je Seite. 0 = nimmt keinen Platz weg */
+  seite: 0 | 1 | 2;
+  rate: number;
+  /** Zu Beginn jeder Stufe */
+  material: { stein: number; stahl: number };
+  /** Was während des Baus gilt, und was das Werk danach bringt */
+  bau: Partial<Record<Gruppe, number>>;
+  vorteil: { tempo?: number; geld?: number; stimmung?: Partial<Record<Gruppe, number>> };
+  stufen: readonly [string, string, string, string, string];
+  satz: string; bringt: string; kostet: string;
+  stimmen: Record<Amt, string>;
+  schlagzeile: string;
+}
+export const WERKE = {
+  autobahn: {
+    titel: 'Autobahn Hannover Frankfurt', staedte: ['Hannover', 'Frankfurt'], seite: 0, rate: 9, material: { stein: 8, stahl: 3 },
+    bau: { bauern: -2, unternehmer: 1 }, vorteil: { tempo: 0.05 },
+    stufen: ['Der erste Abschnitt', 'Der zweite Abschnitt', 'Der dritte Abschnitt', 'Der vierte Abschnitt', 'Der letzte Abschnitt'],
+    satz: 'Eine Straße ohne Kreuzung. Links ist zum Überholen, rechts zum Ärgern.', bringt: 'Alle Betriebe arbeiten 5 % schneller.', kostet: 'Die Bauern geben Land her und murren.',
+    stimmen: { wirtschaft: 'Lang ist gut.', finanzen: 'Beton hält. Schulden auch.', inneres: 'Dann stehen sie im Stau wenigstens geordnet.' },
+    schlagzeile: 'Autobahn eröffnet: In einem Zug von Hannover nach Frankfurt',
+  },
+  fernsehturm: {
+    titel: 'Fernsehturm {stadt}', staedte: ['Stuttgart', 'Frankfurt'], seite: 1, rate: 7, material: { stein: 5, stahl: 4 },
+    bau: {}, vorteil: { stimmung: { arbeiter: 2, bauern: 2, unternehmer: 1 } },
+    stufen: ['Das Fundament', 'Der Schaft', 'Der Korb', 'Der Mast', 'Die erste Sendung'],
+    satz: 'Oben gibt es Kaffee, unten gibt es Leute, die das unnötig finden.', bringt: 'Alle Gruppen sind zufriedener.', kostet: 'Sonst nichts.',
+    stimmen: { wirtschaft: 'Hoch ist auch gut.', finanzen: 'Man kann Eintritt nehmen.', inneres: 'Von oben sieht man die Falschparker.' },
+    schlagzeile: 'Der Turm steht. {stadt} schaut nach oben',
+  },
+  messe: {
+    titel: 'Messe {stadt}', staedte: ['Hannover', 'Frankfurt'], seite: 2, rate: 8, material: { stein: 6, stahl: 4 },
+    bau: { bauern: -1, unternehmer: 2 }, vorteil: { geld: 10 },
+    stufen: ['Das Tor', 'Halle eins', 'Halle zwei', 'Halle drei', 'Der Vorplatz'],
+    satz: 'Die ganze Welt kommt, um zu gucken. Einige kaufen auch.', bringt: '10 Geld im Monat.', kostet: 'Die Bauern geben Land her und murren.',
+    stimmen: { wirtschaft: 'Da kann man Sachen zeigen!', finanzen: 'Fremdes Geld ist mir am liebsten.', inneres: 'Zehn Eingänge. Zehn Schlösser.' },
+    schlagzeile: 'Messe {stadt} eröffnet. Gäste aus vierzehn Ländern',
+  },
+} as const satisfies Record<string, Werkwerte>;
+export type Werk = keyof typeof WERKE;
+export const WERKLISTE = Object.keys(WERKE) as Werk[];
+export const werkwerte = (w: Werk): Werkwerte => WERKE[w];
+export const WERKTEXTE = {
+  ueberschrift: 'Seite {n} ist noch leer. Was baust du?', fuss: 'Fehlt Geld, steht der Kran still. Kaputt geht nichts.', bauen: '{titel} bauen', spaeter: 'Später entscheiden',
+  offen: 'Seite {n} ist noch leer. Du kannst ein großes Werk beginnen.', rat: 'Rat des Kabinetts', ratAllein: 'Rat der Beraterin', zuSpaet: 'Bis zur Wahl wird das nicht mehr fertig.',
+  nuechtern: '{werk} ist fertig', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.',
+};
+
+/* ---------- Was die Leute wollen ---------- */
+
+/** Anspruch auf 0 bis 1 gemessen: `ist` minus `soll`, geteilt durch die Spanne. Gilt ab so vielen Monaten nach dem ersten Sieg und wächst in `WUNSCHREGEL.anlauf` Monaten auf voll. */
+export const WUNSCH = {
+  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.65, spanne: 0.35, wert: { arbeiter: 22, bauern: 9.5, unternehmer: 15.4 }, amt: 'wirtschaft', aufgabe: 'gueter',
+    spaeter: '65 von 100 Wünschen im Laden', offen: 'Vor dem Schaufenster ist es voll. Im Schaufenster nicht.', steht: 'Das Licht im Kühlschrank geht an. Alle haben nachgesehen.', hilft: 'Werke bauen, Güter einführen, Verbrauchsteuer senken.' },
+  wohnung: { titel: 'Ein Bad in der Wohnung', grund: 'Wunsch: ein Bad', thema: 'wohnen', name: 'ein Bad', ab: 14, soll: 0.75, spanne: 0.6, wert: { arbeiter: 4, bauern: 2.4, unternehmer: 0 }, amt: 'wirtschaft', aufgabe: 'guteHaeuser',
+    spaeter: '75 von 100 Häusern besser als Notwohnungen', offen: 'Es regnet noch herein. Nicht überall, aber bei Leuten, die es erzählen.', steht: 'Der Eimer im Flur ist jetzt ein Blumentopf.', hilft: 'Häuser verbessern.' },
+  freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 15, bauern: 3, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
+    spaeter: '40 Stunden Arbeit in der Woche', offen: 'Samstags gehört Papa dem Betrieb.', steht: 'Samstags gehört Papa sich selbst. Er sucht noch, wo er anfängt.', hilft: 'Das Gesetz zur Arbeitszeit ändern.' },
+} as const satisfies Record<string, { titel: string; grund: string; /** Thema und Wort für die Sätze in THEMEN und in der Zeitung */ thema: Thema; name: string; ab: number; soll: number; spanne: number; wert: Record<Gruppe, number>; amt: Amt; aufgabe: Aufgabe; spaeter: string; offen: string; steht: string; hilft: string }>;
+export type Wunsch = keyof typeof WUNSCH;
+export const WUNSCHLISTE = Object.keys(WUNSCH) as Wunsch[];
+export const WUNSCHREGEL = {
+  anlauf: 6,
+  /** Mehr als erfüllt freut noch ein wenig. */
+  hoechstens: 0.25,
+  /** Erfüllung bei 54, 48 und 40 Stunden, in der Reihenfolge der Gesetzesstufen, und die Stunden dazu */
+  arbeitszeit: [-1, -0.55, 0.25], stunden: [54, 48, 40],
+};
+/** Was es lange gibt, ist normal: Die Freude über ein Gesetz sinkt nach `nach` Monaten in `ueber` Monaten auf `rest`. Ärger bleibt ganz. */
+export const DANK = { nach: 24, ueber: 12, rest: 0.2, titel: 'Das ist doch normal', bald: '{gesetz}: seit {n} Monaten, dafür bedankt sich bald keiner mehr', offen: 'Für {gesetz} bedankt sich keiner mehr.', hilft: 'Etwas Neues beschließen.' };
+/** Wer Arbeit hat, zieht Leute an: neue Suchende im Monat je Einwohner, wenn auf eine Arbeitskraft mehr als `ab` Stellen kommen, voll ab `ab` + `spanne` */
+export const ZUZUG = { anteil: 0.006, ab: 0.6, spanne: 0.3, nach: 6, anlauf: 6 };
+/** Ab der dritten Amtszeit: Punkte je Monat bei allen Gruppen. Jeder sichtbare Erfolg nimmt einen zurück. */
+export const MUEDE = { abNr: 3, imMonat: 0.1, hoechstens: 4, grund: 'Zeit für etwas Neues' };
+
+/* ---------- Die eigene Armee ---------- */
+
+export const WEHR = {
+  /** Divisionen am Ende des Aufbaus, eine alle `alle` Monate. Jede kostet Geld und Stahl und bindet Arbeitskräfte. */
+  soll: 3, alle: 6, geld: 15, stahl: 3, kraefte: 6,
+  /** Im Monat je Division: Sold, mit Freiwilligen `freiwillige` mal so viel, und Aufträge aus dem Westen */
+  sold: 1.5, freiwillige: 1.5, auftraege: 3,
+  /** Zustimmung der Westmächte, die ein Ja braucht */
+  noetig: 60,
+  /** Nach einem Nein geht ein Ja erst nach so vielen Monaten und kostet so viele Punkte. */
+  umfallenAb: 12, umfallen: -3,
+};

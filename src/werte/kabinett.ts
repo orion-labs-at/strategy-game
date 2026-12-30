@@ -344,6 +344,7 @@ export const TREUEGRUENDE = {
   niederlage: { wert: -4, text: 'Dreimal hintereinander in der Sitzung verloren' },
   bedingung: { wert: -15, text: 'Versprochen und gebrochen: {was}' },
   jagdfreund: { wert: -10, text: 'Der alte Jagdfreund tritt gegen dich an' },
+  einweihung: { wert: 5, text: 'Durfte das Band durchschneiden: {was}' },
 } as const satisfies Record<string, { wert: number; text: string }>;
 export type Treuegrund = keyof typeof TREUEGRUENDE;
 export const TREUE = {
