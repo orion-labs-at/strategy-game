@@ -81,10 +81,10 @@ export const verluste = (k: Schlacht, s: Seite): number => k.verbaende.filter(v 
 
 /* ---------- Wirkt der General dumm? ---------- */
 
-export interface Auffaellig { startwert: number; sekunde: number; verband: string; was: 'pendelt' | 'zappelt' | 'untaetig' | 'allein'; mehr: string }
+export interface Auffaellig { startwert: number; sekunde: number; verband: string; was: 'pendelt' | 'zappelt' | 'untaetig' | 'allein' | 'schaut zu'; mehr: string }
 /** Beobachtet ein Gefecht Schritt für Schritt: Wer läuft hin und her, wer steht untätig im Feuer, wer stürmt allein gegen mehrere? */
 export function beobachte(startwert: number, seite: Seite, partie: Partie = {}): { k: Schlacht; auffaellig: Auffaellig[]; entscheidungen: number[] } {
-  const auffaellig: Auffaellig[] = [], entscheidungen: number[] = [], spur = new Map<number, { x: number; y: number; muss: boolean }[]>(), still = new Map<number, number>(), allein = new Map<number, number>(), zuletzt = new Map<number, string>(), wechsel = new Map<number, { takt: number; befehl: string; x: number; y: number }[]>();
+  const auffaellig: Auffaellig[] = [], entscheidungen: number[] = [], spur = new Map<number, { x: number; y: number; muss: boolean }[]>(), still = new Map<number, number>(), zusehen = new Map<number, number>(), allein = new Map<number, number>(), zuletzt = new Map<number, string>(), wechsel = new Map<number, { takt: number; befehl: string; x: number; y: number }[]>();
   const k = spiele(startwert, { ...partie, zeige: k => {
     for (const v of k.verbaende) if (v.seite === seite && imGefecht(v)) {
       const sage = (was: Auffaellig['was'], mehr: string): void => { auffaellig.push({ startwert, sekunde: sekunde(k), verband: v.name, was, mehr }); };
@@ -102,6 +102,10 @@ export function beobachte(startwert: number, seite: Seite, partie: Partie = {}):
       const imFeuer = k.takt - Math.max(v.getroffen, v.beschossen) < takte(2), tut = v.feuert >= 0 || v.weg.length > 0 || !kaempft(v) || v.art === 'artillerie' && v.befehl === 'unterstuetzen', n = imFeuer && !tut ? (still.get(v.nr) ?? 0) + 1 : 0;
       still.set(v.nr, n);
       if (n === takte(12)) sage('untaetig', `steht seit 12 s im Feuer, Moral ${Math.round(v.moral)}`);
+      /* Schaut zu: steht seit 40 Sekunden frisch und ohne Schuss, während keine 16 Felder weiter eigene Leute getroffen werden */
+      const nebenan = v.art !== 'artillerie' && !tut && !imFeuer && v.staerke > 50 && v.moral >= 48 && k.verbaende.some(e => e !== v && e.seite === seite && kaempft(e) && weit(e, v) < 16 && k.takt - e.getroffen < takte(4)), z = nebenan ? (zusehen.get(v.nr) ?? 0) + 1 : 0;
+      zusehen.set(v.nr, z);
+      if (z === takte(40)) sage('schaut zu', `steht 40 s in (${Math.round(v.x)}, ${Math.round(v.y)}), Stärke ${Math.round(v.staerke)}`);
       /* Allein: greift an, wo mindestens zwei Gegner in Reichweite stehen und kein Freund näher als zehn Felder ist */
       const feinde = k.verbaende.filter(e => e.seite !== seite && kaempft(e) && e.feuert === v.nr).length, freunde = k.verbaende.filter(e => e !== v && e.seite === seite && imGefecht(e) && e.art !== 'artillerie' && weit(e, v) < 10).length;
       const a = v.befehl === 'vorruecken' && kaempft(v) && feinde > 1 && !freunde ? (allein.get(v.nr) ?? 0) + 1 : 0;
