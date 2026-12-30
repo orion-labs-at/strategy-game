@@ -2,7 +2,7 @@ import { GRAFIKWAHL, type Grafikwahl } from '../ansicht/grafikstufen';
 import type { Lautstaerke } from '../klang/stufen';
 import { echte, el, setze } from './dom';
 import type { Einstellungen } from './einstellungen';
-import { MITREDEN, REGLER } from '../schnittstelle';
+import { MITREDENLISTE, REGLERTEXT } from '../schnittstelle';
 import { eintrag, freierEigener, hebeAuf, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Platz } from './speicher';
 import { zufaelligerStartwert, type Leitstand } from './leitstand';
 import { Staatseditor } from './staatseditor';
@@ -141,9 +141,9 @@ export class Menue {
   /** Wie viel zu dir kommt. Vor dem Start gilt es für die neue Partie, in der Pause sofort für die laufende. */
   private regler(): HTMLElement {
     const { leitstand } = this, gilt = this.anlass === 'pause' ? leitstand.mitreden : leitstand.einstellungen.mitreden;
-    return el('section', { class: 'mitreden' }, el('h2', { id: 'e-mitreden' }, REGLER.titel),
-      el('div', { class: 'stufen', role: 'group', 'aria-labelledby': 'e-mitreden' }, ...MITREDEN.map(w => el('button', { type: 'button', class: 'stufe', 'data-merk': `mitreden-${w}`, 'aria-pressed': String(gilt === w), onclick: () => { leitstand.stelleMitreden(w, this.anlass === 'pause'); this.maleNeu(`mitreden-${w}`); } }, REGLER[w].name))),
-      el('p', { class: 'klein', role: 'status' }, REGLER[gilt].text));
+    return el('section', { class: 'mitreden' }, el('h2', { id: 'e-mitreden' }, REGLERTEXT.titel),
+      el('div', { class: 'stufen', role: 'group', 'aria-labelledby': 'e-mitreden' }, ...MITREDENLISTE.map(w => el('button', { type: 'button', class: 'stufe', 'data-merk': `mitreden-${w}`, 'aria-pressed': String(gilt === w), onclick: () => { leitstand.stelleMitreden(w, this.anlass === 'pause'); this.maleNeu(`mitreden-${w}`); } }, REGLERTEXT[w].name))),
+      el('p', { class: 'klein', role: 'status' }, REGLERTEXT[gilt].text));
   }
 
   /* ---------- Unterseiten ---------- */
@@ -157,7 +157,7 @@ export class Menue {
     const anAus: [boolean, string][] = [[true, 'An'], [false, 'Aus']], LAUT: [Lautstaerke, string][] = [[0, 'Aus'], [1, 'Leise'], [2, 'Mittel'], [3, 'Laut']], tontext = (sonst: string) => e.stumm ? 'Der Ton ist mit L ausgeschaltet.' : sonst;
     return [
       this.kopf('Einstellungen'),
-      ...this.anlass === 'start' || leitstand.imLand ? [this.regler(), wahl(REGLER.halt.titel, (this.anlass === 'pause' ? leitstand.mitreden : e.mitreden) === 'viel' ? REGLER.halt.nie : REGLER.halt.text, 'anhalten', anAus)] : [],
+      ...this.anlass === 'start' || leitstand.imLand ? [this.regler(), wahl(REGLERTEXT.halt.titel, (this.anlass === 'pause' ? leitstand.mitreden : e.mitreden) === 'viel' ? REGLERTEXT.halt.nie : REGLERTEXT.halt.text, 'anhalten', anAus)] : [],
       wahl('Tag und Nacht', 'Aus heißt: Es bleibt immer hell.', 'tagnacht', anAus),
       wahl('Schriftgröße', 'Gilt für alle Texte und Zahlen.', 'schrift', [[1, 'Normal'], [2, 'Größer'], [3, 'Groß']]),
       wahl('Grafik', this.grafiktext, 'grafik', GRAFIKWAHL.map(w => [w, GRAFIK[w]])),

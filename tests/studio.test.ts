@@ -60,7 +60,7 @@ function land(partei: Gegenlauf['partei'] = 'arbeiterpartei', drin = true, hunge
 /** Der Teil des Leitstands, den das Studio braucht. Uhr und Befehle sind die echten. */
 function studio(spiel = land(), satire = true) {
   const wege: unknown[][] = [], l: Leitstand = Object.create(Leitstand.prototype), wurzel = new Element('main');
-  Object.assign(l, { spiel, wurzel, einstellungen: { satire }, menue: { offen: false }, ende: { offen: false }, staat: { offen: false }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
+  Object.assign(l, { spiel, wurzel, einstellungen: { satire }, menue: { offen: false }, ende: { offen: false }, akte: { offen: false, haelt: false }, staat: { offen: false }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
   l.zeigeAn();
   const duell = new Duell(l), dialog = seite.body.childNodes.at(-1) as Element;
   Object.assign(l, { duell });

@@ -10,7 +10,7 @@ export const istNachricht = (a: { art: string }): boolean => a.art === 'entschei
 export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt); return neu.find(a => vonGegner(a) && monat - a.monat <= 1) ?? neu[0]; };
 
 /** Was in einer ruhigen Partie noch an den Rand darf. `SOFORT` wartet nicht auf den Abstand, und bei „Wenig“ kommt nur noch das. Eine Entscheidung zählt, wenn sie von dir ist. */
-const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ruecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'entlassen', 'interna'];
+const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna'];
 const ABSTAND = 3;
 /** `zuletzt`: Monat der letzten großen Zeitung */
 export function grosseAusgabe<T extends { nr: number; monat: number; art: string }>(neu: readonly T[], wie: Exclude<Mitreden, 'viel'>, monat: number, zuletzt: number, eigen: (a: T) => boolean): T | undefined {
@@ -53,7 +53,7 @@ export class Titelblatt {
     const { mitreden } = leitstand, { monat } = lage.zeit, a = mitreden === 'viel' ? naechsteAusgabe(zeitung, this.gezeigt, monat) : grosseAusgabe(zeitung.filter(x => x.nr > this.gezeigt), mitreden, monat, this.zuletzt, x => leitstand.selbst.monate.has(x.monat));
     if (mitreden !== 'viel') {
       if (!a || leitstand.verdeckt && !SOFORT.includes(a.art)) { this.gezeigt = nr; return; }
-      const darf = leitstand.verdeckt ? 'warte' : leitstand.schlange.bitte((a.art as string) === 'ruecktritt' ? 'ruecktritt' : 'zeitung', String(a.nr), a.monat, monat);
+      const darf = leitstand.verdeckt ? 'warte' : leitstand.schlange.bitte(a.art === 'ministerRuecktritt' ? 'ruecktritt' : 'zeitung', String(a.nr), a.monat, monat);
       if (darf !== 'ja') { if (darf === 'vorbei') this.gezeigt = nr; return; }
       this.zuletzt = monat;
     }

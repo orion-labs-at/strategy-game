@@ -2,7 +2,7 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
@@ -53,6 +53,9 @@ export class Leitstand {
   spiel: Spiel;
   karte: Karte;
   lage: Uebersicht;
+  /** Dein Kabinett, frisch nach jedem Befehl und jede Woche. null im Testlauf Europa */
+  kabinett: Kabinettsansicht | null = null;
+  private kabinettFuer = '';
   /** Entsteht neu, wenn eine Partie mit anderem Umfang beginnt. */
   angebot: Map<GebaeudeTyp, Bauangebot>;
   bauTyp: GebaeudeTyp | null = null;
@@ -156,9 +159,9 @@ export class Leitstand {
   get kamera() { return this.buehne.kamera; }
   get imLand(): boolean { return this.lage.umfang === 'land'; }
   /** Wie viel zu dir kommt. Der Testlauf Europa ist immer das volle Spiel. */
-  get mitreden(): Mitreden { return this.imLand ? this.einstellungen.mitreden : 'viel'; }
+  get mitreden(): Mitreden { return this.kabinett?.mitreden ?? 'viel'; }
   /** Es sitzt jemand am Tisch, der dir Arbeit abnimmt. */
-  get entlastet(): boolean { return false; }
+  get entlastet(): boolean { return !!this.kabinett?.stuehle.some(s => s.person); }
   /** Eins nach dem anderen, und nur Großes an den Rand */
   get gedaempft(): boolean { return this.mitreden !== 'viel'; }
   get haeltAn(): boolean { return this.gedaempft && this.einstellungen.anhalten; }
@@ -233,6 +236,7 @@ export class Leitstand {
   zeigeAn(t = performance.now()): void {
     this.naechsteAnzeige = t + 120;
     this.lage = this.spiel.lage();
+    this.holeKabinett();
     this.suchePodest();
     if (this.auswahl && !this.lage.gebaeude.some(g => g.nr === this.auswahl)) this.auswahl = 0;
     this.holeAngebot();
@@ -271,6 +275,7 @@ export class Leitstand {
   /** Hier geht jeder Befehl des Spielers durch, auch aus Büro, Akte, Handel und Welt. Sonst bliebe der Stempel stumm. */
   befiehl(b: Befehl): Ergebnis {
     const e = this.spiel.befehl(b);
+    this.kabinettFuer = '';
     this.ton.zuBefehl(b, e);
     if (e.ok && (b.art === 'entscheide' || b.art === 'schnapsidee')) this.selbst.monate.add(this.lage.zeit.monat);
     if (e.ok && b.art === 'innenstadt') this.selbst.staedte.add(b.stadt);
@@ -284,8 +289,15 @@ export class Leitstand {
     return e;
   }
 
-  /** Der Browser merkt sich den Wert als Vorschlag für die nächste Partie. */
-  stelleMitreden(wie: Mitreden, _hier: boolean): void { this.stelleEin({ mitreden: wie }); }
+  /** Der Browser merkt sich den Wert als Vorschlag. `hier`: Er gilt auch gleich in der laufenden Partie. */
+  stelleMitreden(wie: Mitreden, hier: boolean): void { this.stelleEin({ mitreden: wie }); if (hier) this.tue({ art: 'mitreden', wie }); }
+
+  private holeKabinett(): void {
+    const { monat, anteil } = this.lage.zeit, fuer = `${this.lage.startwert}:${monat}:${Math.floor(anteil * 4)}`;
+    if (this.kabinettFuer === fuer) return;
+    this.kabinettFuer = fuer;
+    this.kabinett = this.spiel.kabinett();
+  }
 
   setzeTempo(stufe: number): void {
     this.befiehl({ art: 'tempo', tempo: TEMPI[stufe] });
@@ -547,6 +559,7 @@ export class Leitstand {
     this.welt.schalte(false);
     this.markt.schalte(false);
     this.warum.zeige(null);
+    this.kabinettFuer = '';
     this.schlange.vergiss();
     this.selbst.monate.clear();
     this.selbst.staedte.clear();
@@ -580,6 +593,7 @@ export class Leitstand {
   /** Ohne Angaben geht es mit demselben Land und demselben Umfang weiter. */
   neu(startwert: number, umfang: Umfang = this.lage.umfang, profil: Profil | undefined = umfang === this.lage.umfang ? this.spiel.profil() : undefined): void {
     this.spiel = neuesSpiel(startwert, profil, umfang);
+    if (umfang === 'land') this.befiehl({ art: 'mitreden', wie: this.einstellungen.mitreden });
     this.raeumeAuf();
   }
 
