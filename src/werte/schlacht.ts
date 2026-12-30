@@ -118,7 +118,7 @@ export const KAMPF = {
 };
 export const ARTILLERIE = {
   weit: 22, nah: 5, pause: 5, granaten: 3, flug: 1.5, bereit: 6, /** Streuung in Feldern, mit und ohne Beobachter */ streu: 1.6, blind: 3,
-  wirkung: 0.8, gebaeude: 22, /** Senkt den Wert der Stellung, solange der Beschuss dauert */ druck: 0.2, druckDauer: 7, moral: 0.4,
+  wirkung: 0.9, gebaeude: 22, /** Senkt den Wert der Stellung, solange der Beschuss dauert */ druck: 0.2, druckDauer: 7, moral: 0.4,
   /** Näher als so viele Felder an eigene Leute wird nicht geschossen */ schutz: 3.5,
 };
 export const MORAL = {
@@ -138,7 +138,7 @@ export const WENDE = {
 };
 /** Schwellen des Generals. Er stürmt, wenn seine Kraft vor Ort die des Gegners mal `mut` übersteigt. */
 export const GENERAL = {
-  pause: 2, /** Anteil des Trupps, der am Ort sein muss, bevor es weitergeht */ beisammen: 0.6, mut: 2, /** So viel wagt der Angreifer am Ende mehr */ eile: 1.2, mutAbwehr: 1.1, umkreis: 9, druck: 1.7, matt: 40, mattWehr: 36, erholt: 46, letzte: 70, stoss: 2.2, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
+  pause: 2, /** Anteil des Trupps, der am Ort sein muss, bevor es weitergeht */ beisammen: 0.6, mit: 0.6, mut: 1.6, /** So viel wagt der Angreifer am Ende mehr */ eile: 0.8, mutAbwehr: 1.1, umkreis: 9, druck: 1.4, matt: 45, mattWehr: 36, erholt: 49, letzte: 70, stoss: 2.2, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
   /** Ab so viel Prozent der Altstadt beim Gegner kommen alle zurück */ rettung: 25,
   /** So lange wartet ein Trupp höchstens auf den anderen, als Anteil der Gesamtdauer */ wartet: 0.35, /** So viele Sekunden bleibt er mindestens bei einer Entscheidung */ treue: 45, /** So weit vom Posten wird im Sturm noch verfolgt, in Feldern */ verfolgt: 6, /** Sekunden, die er mindestens bei einem Sturm und die Geschütze bei einem Ziel bleiben */ beharrt: 12, /** Sekunden, in denen er einen laufenden Marsch nicht umlenkt */ bleibt: 6,
   geduld: 75, vorbereitung: 22, /** Nach langem Warten genügt dieser Anteil von `mut`, und unter `abbruch` bricht er ab */ ungeduld: 0.65, abbruch: 0.6, /** So viel länger als der gerade Weg darf der eines Panzers sein */ umweg: 2.5, stau: 110,

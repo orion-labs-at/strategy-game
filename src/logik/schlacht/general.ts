@@ -2,10 +2,12 @@
 import { ARTILLERIE as A, GENERAL as G, TRUPPEN, WENDE, type Seite } from '../../werte/schlacht';
 import { schweigt } from './artillerie';
 import { befiehl, plane } from './befehle';
-import { aufBruecke, deckt, feldVon, karteVon, ort, punkt, viertelNr, viertelVon, weit, weitZu } from './feld';
+import { aufBruecke, deckt, feldVon, freieSicht, istRad, karteVon, ort, punkt, umkreis, viertelNr, viertelVon, weit, weitZu } from './feld';
 import { andere, kaempft, kraft, moralfaktor, ortswert, steht, takte, uhr } from './lage';
 import { planVon, uebernimm } from './plan';
+import { besetzt } from './stellung';
 import type { Schlacht, Sichtung, Trupp, Verband } from './typen';
+import { kostenfeld } from './wege';
 
 const meine = (k: Schlacht, s: Seite): Verband[] => k.verbaende.filter(v => v.seite === s && steht(v));
 
@@ -93,7 +95,7 @@ export function denke(k: Schlacht, s: Seite): void {
     const opfer = da.find(e => e.nr === tr.gegen) ?? naechster(leute[0]), mit = meine(k, s).filter(v => kaempft(v) && !ruht.has(v.nr) && v.art !== 'artillerie' && weit(v, opfer) <= 14), stark = mit.reduce((n, v) => n + imSturm(v), 0), vorn = leute.filter(v => weit(v, opfer) <= 13).length >= leute.length * 0.7, gewartet = k.takt - tr.seit, geschuetz = meine(k, s).find(v => v.befehl === 'unterstuetzen' && weitZu(k, opfer, v.ziel) <= 3);
     tr.gegen = opfer.nr;
     const reif = geschuetz ? k.takt - geschuetz.seit > takte(G.vorbereitung) : !meine(k, s).some(v => v.art === 'artillerie');
-    /* Steht schon einer im Feuer, gehen alle mit, statt zuzusehen. */
+    /* Steht schon einer im Feuer, gehen die anderen dorthin, wo auch sie schießen können, statt zuzusehen. */
     const kontakt = leute.some(v => k.takt - v.getroffen < takte(4));
     if (!tr.sturm && vorn && gewartet > takte(G.beharrt) && (mit.length > 1 || da.length < 2) && stark > feind * mut * (reif ? 1 : G.ungeduld) && (reif || kontakt || gewartet > takte(G.geduld))) { tr.sturm = true; tr.seit = k.takt; }
     if (tr.sturm && stark < feind * mut * G.abbruch && k.takt - tr.seit > takte(G.beharrt)) { tr.sturm = false; tr.seit = k.takt; }
@@ -101,6 +103,8 @@ export function denke(k: Schlacht, s: Seite): void {
       const d = weit(v, opfer);
       if (tr.sturm) schicke(k, s, v, 'vorruecken', feldVon(k, opfer));
       else if (d > (v.befehl === 'halten' ? 15 : 13)) schicke(k, s, v, 'vorruecken', o);
+      else if (kontakt && v.feuert < 0 && !v.weg.length && stark > feind * G.mit) { const f = schussplatz(k, v, opfer); if (f >= 0) schicke(k, s, v, 'vorruecken', f); }
+      else if (kontakt && v.befehl === 'vorruecken' && v.weg.length && da.some(e => trifft(k, v, v.ziel, e))) continue;
       else if (d <= 11 && v.weg.length && v.befehl !== 'zurueck') befiehl(k, s, { art: 'halten', verbaende: [v.nr] }, true);
     }
   });
@@ -109,6 +113,14 @@ export function denke(k: Schlacht, s: Seite): void {
   /* Kommt der wichtigste Trupp nicht voran, gilt einmal der andere Plan. */
   const erster = kopf.trupps[0];
   if (!plan.trupps[0].halten && !kopf.gewechselt && k.takt - erster.seit > takte(G.stau) && t < 0.6 && erster.etappe < plan.trupps[0].etappen.length - 1) { uebernimm(k, s, { ohne: kopf.plan }); kopf.gewechselt = true; }
+}
+const trifft = (k: Schlacht, v: Verband, f: number, e: Sichtung): boolean => weitZu(k, e, f) <= TRUPPEN[v.art].weit && freieSicht(k, f, feldVon(k, e));
+/** Der nächste freie Platz mit Schussfeld, für Infanterie ein Haus. -1, wenn es keinen gibt oder der Weg weit ist oder über die Brücke führt */
+function schussplatz(k: Schlacht, v: Verband, e: Sichtung): number {
+  const frei = kostenfeld(k, istRad(v), v.seite), belegt = besetzt(k, v).map(f => { const [x, y] = punkt(k, f); return { x, y }; });
+  const f = umkreis(k, feldVon(k, e), TRUPPEN[v.art].weit).filter(f => frei[f] && (istRad(v) || deckt(k, f)) && !aufBruecke(k, f) && trifft(k, v, f, e) && belegt.every(b => weitZu(k, b, f) >= 2)).sort((a, b) => weitZu(k, v, a) - weitZu(k, v, b) || a - b)[0] ?? -1;
+  const p = f < 0 ? undefined : plane(k, v.seite, { art: 'vorruecken', verbaende: [v.nr], ziel: f });
+  return p?.ok && p.wege[0].weg.length <= G.umkreis && !p.wege[0].weg.some(x => aufBruecke(k, x)) ? f : -1;
 }
 /** Denselben Befehl gibt er nicht zweimal, sonst sucht jeder Verband ständig neue Wege. */
 function schicke(k: Schlacht, s: Seite, v: Verband, art: 'vorruecken' | 'umgehen' | 'zurueck', ziel: number): void {
