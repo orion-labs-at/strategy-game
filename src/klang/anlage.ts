@@ -12,7 +12,7 @@ const BLENDE = 5, UEBERLAPPT = 2.4;
 /** Findet sich gerade kein Stück, fragt die Kapelle nach so vielen Sekunden wieder nach. */
 const NACHFRAGE = 10;
 /** So laut ist jedes Geräusch für sich. Häufiges ist leise, Seltenes darf auffallen. */
-const LAUT: Record<Geraeusch, number> = { klick: 0.55, papier: 0.6, hammer: 0.55, fertig: 0.1, schutt: 0.8, nein: 0.55, stempel: 0.32, fernschreiber: 0.32, eilmeldung: 0.42, klopfen: 0.36, glocken: 0.16, zeitung: 0.6, streik: 0.26, sieg: 0.22, niederlage: 0.24, rakete: 0.6, gewehr: 0.35, geschuetz: 0.45, einschlag: 0.45, funk: 0.95, flugzeug: 0.35, pfiff: 0.4, jubel: 0.75 };
+const LAUT: Record<Geraeusch, number> = { klick: 0.55, papier: 0.6, hammer: 0.55, fertig: 0.1, schutt: 0.8, nein: 0.55, stempel: 0.32, fernschreiber: 0.32, eilmeldung: 0.42, klopfen: 0.36, glocken: 0.16, zeitung: 0.6, streik: 0.26, sieg: 0.22, niederlage: 0.24, rakete: 0.6, gewehr: 0.35, geschuetz: 0.45, einschlag: 0.45, funk: 0.8, flugzeug: 0.35, pfiff: 0.4, jubel: 0.75 };
 /** Bei diesen Klängen nimmt sich die Musik so viele Sekunden zurück. */
 const VORRANG: Partial<Record<Geraeusch, number>> = { sieg: 5.5, niederlage: 7, streik: 4.5, eilmeldung: 2, rakete: 7 };
 /** So viele Sekunden liegen mindestens zwischen zwei gleichen Geräuschen, sonst 0,25 */

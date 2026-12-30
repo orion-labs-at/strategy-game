@@ -35,7 +35,7 @@ function fertig(a: Float32Array, auf = 0.002): Float32Array {
 
 /** Filzige Hämmer: wenig Obertöne, weicher Anschlag, langer Ausklang */
 function klavier(ton: number): Float32Array {
-  const f = frequenz(ton), lang = Math.min(4.4, 1.4 + (96 - ton) * 0.055), hell = Math.max(0.3, 0.95 - ton / 120), saiten: Parameters<typeof teiltoene>[1] = [];
+  const f = frequenz(ton), lang = Math.min(5.5, 1.9 + (96 - ton) * 0.068), hell = Math.max(0.3, 0.95 - ton / 120), saiten: Parameters<typeof teiltoene>[1] = [];
   // Zwei leicht verstimmte Saiten, steife Saiten machen hohe Teiltöne etwas zu hoch.
   for (let n = 1; n <= 9; n++) for (const v of [-0.35, 0.45]) saiten.push({ f: f * n * Math.sqrt(1 + 0.00035 * n * n) * 2 ** (v / 1200), laut: Math.sin(Math.PI * n * 0.12) * Math.exp(-n * 0.34 / hell) / n ** 0.4, klingt: lang * 0.5 / (1 + 0.34 * (n - 1)) });
   return fertig(mische(teiltoene(lang, saiten), rauschen(0.05, ton, t => Math.exp(-t * 130), 0.12, 0.02), 0.16), 0.007);
