@@ -114,10 +114,10 @@ export class Ton {
     const { leitstand } = this, { lage, kamera, buehne } = leitstand, jetzt = performance.now(), start = leitstand.menue.offen && leitstand.menue.amStart;
     const stueck = start ? 'aufbau' : musikZu(lage.staat, leitstand.spiel.ampel(), buehne.nacht);
     // Auf dem Startbildschirm zählt die Lage noch nicht. Danach gilt sie sofort und nicht erst nach der Bedenkzeit.
-    if (start) { this.anlage.wuensche(stueck); this.stimmung.seit = 0; }
+    if (start) { this.anlage.fangNeuAn(stueck); this.stimmung.seit = 0; }
     // Nach der Wahl liegt die nächste weit weg. Ohne diese Zeile schlüge die Musik mitten in der Auszählung ins Heitere um, auch bei einer Abwahl.
     else if (leitstand.ende.offen && this.stimmung.seit) { /* bleibt, wie sie war, bis das Fenster zugeht */ }
-    else if (stueck !== this.stimmung.stueck || !this.stimmung.seit) { if (!this.stimmung.seit) this.anlage.wuensche(stueck); this.stimmung = { stueck, seit: jetzt }; }
+    else if (stueck !== this.stimmung.stueck || !this.stimmung.seit) { if (!this.stimmung.seit) this.anlage.fangNeuAn(stueck); this.stimmung = { stueck, seit: jetzt }; }
     else if (jetzt - this.stimmung.seit > BEDENKZEIT) this.anlage.wuensche(stueck);
     // Im Büro und am Wahlabend bleibt das Land draußen vor dem Fenster.
     this.anlage.umgib(leitstand.verdeckt || leitstand.menue.offen || leitstand.ende.offen ? { ...STILL, wind: 0.12 } : umgebungZu(lage, { x: kamera.x, y: kamera.y, entfernung: kamera.entfernung, weite: kamera.weite }, buehne.nacht, buehne.demonstranten));

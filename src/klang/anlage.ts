@@ -2,7 +2,7 @@ import { Geraeuschmacher, type Geraeusch } from './geraeusche';
 import { Instrumente, SCHLEIFE } from './instrumente';
 import { STILL, type Umgebung } from './lage';
 import { Schreiber, wuerfelAb } from './partitur';
-import { eilt, ernster, passt, Programm } from './programm';
+import { eilt, ernster, passt, Programm, weckt } from './programm';
 import type { Lautstaerke, Spielweise } from './stufen';
 import { stueck, type Lage, type Stueckname } from './stuecke';
 
@@ -20,7 +20,7 @@ const ABSTAND: Partial<Record<Geraeusch, number>> = { klick: 0.08, fertig: 6, fe
 /** Ein Geräusch, das oft kommt, wird jedes Mal leiser. Nach dieser Zeit in Sekunden ist die Gewöhnung auf ein Drittel gefallen. */
 const GEWOEHNUNG = 25;
 
-/** Ein Musiker-Podium. Es gibt zwei, damit ein Stück ausblenden kann, während das nächste schon beginnt. */
+/** Ein Musiker-Podium. Ein Stück kann ausblenden, während das nächste schon beginnt. Das dritte Podium lässt auch dann alles ausklingen, wenn es gleich noch einmal ernster wird. */
 interface Podium { blende: GainNode; hall: GainNode; kapelle: Instrumente }
 /** Ein Stück, das gerade läuft: wer es schreibt, der nächste Takt und wann er kommt */
 interface Heft { schreiber: Schreiber; nr: number; zeit: number; lage: Lage; podium: Podium }
@@ -31,6 +31,7 @@ export class Anlage {
   private readonly vorrang: GainNode;
   private readonly effektregler: GainNode;
   private readonly podien: readonly Podium[];
+  private platz = 0;
   private readonly geraete: Instrumente;
   private readonly macher: Geraeuschmacher;
   private readonly schichten: Record<Schicht, GainNode>;
@@ -63,7 +64,7 @@ export class Anlage {
     // Beide Regler sind zu, bis die Einstellungen da sind.
     this.musikregler.gain.value = this.effektregler.gain.value = 0;
     const saal = this.raum(this.vorrang, 2.1);
-    this.podien = [0, 1].map(() => { const blende = ctx.createGain(), hall = ctx.createGain(); blende.gain.value = hall.gain.value = 0; blende.connect(this.vorrang); hall.connect(saal); return { blende, hall, kapelle: new Instrumente(ctx, blende, hall) }; });
+    this.podien = [0, 1, 2].map(() => { const blende = ctx.createGain(), hall = ctx.createGain(); blende.gain.value = hall.gain.value = 0; blende.connect(this.vorrang); hall.connect(saal); return { blende, hall, kapelle: new Instrumente(ctx, blende, hall) }; });
     this.geraete = new Instrumente(ctx, this.effektregler, this.raum(this.effektregler, 1.5));
     this.macher = new Geraeuschmacher(this.geraete, this.w);
     this.schichten = this.legeSchichten();
@@ -168,6 +169,8 @@ export class Anlage {
 
   /** null lässt die Kapelle schweigen. Was gespielt wird, entscheidet das Programm. */
   wuensche(lage: Lage | null): void { this.wunsch = lage; }
+  /** Eine andere Partie: Was zu ernst für sie ist, blendet aus, statt den Teil zu Ende zu spielen. */
+  fangNeuAn(lage: Lage): void { this.wunsch = lage; if (this.heft && ernster(lage, this.heft.lage)) this.blendeAus(this.heft, this.ctx.currentTime); }
   get spielt(): Stueckname | null { return this.heft?.schreiber.name ?? null; }
 
   /** Läuft mehrmals in der Sekunde und plant Noten und kleine Geräusche ein Stück voraus. */
@@ -177,8 +180,7 @@ export class Anlage {
     if (!this.an.musik) return;
     if (heft && wunsch && passt(heft.schreiber.name, wunsch)) heft.lage = wunsch;
     else if (heft && (!wunsch || eilt(heft.lage, wunsch))) this.blendeAus(heft, jetzt);
-    // Eine ernste Lage wartet auch nicht, bis die Kapelle ihre Pause gemacht hat.
-    else if (!heft && wunsch && this.stand && eilt(this.stand, wunsch) && !ernster(wunsch, this.stand)) this.frei = Math.min(this.frei, jetzt + 2);
+    else if (!heft && wunsch && this.stand && weckt(this.stand, wunsch)) this.frei = Math.min(this.frei, jetzt + 2);
     this.stand = wunsch ?? this.stand;
     if (this.alt) { this.schreibe(this.alt.heft, Math.min(bis, this.alt.bis), jetzt); if (jetzt > this.alt.bis) this.alt = null; }
     if (this.heft) this.schreibe(this.heft, bis, jetzt);
@@ -188,7 +190,7 @@ export class Anlage {
   private beginne(lage: Lage, wann: number): void {
     const name = this.programm.waehle(lage, wann, this.weise);
     if (!name) { this.frei = wann + NACHFRAGE; return; }
-    const podium = this.podien.find(p => p !== this.alt?.heft.podium)!;
+    const podium = this.podien[this.platz = (this.platz + 1) % this.podien.length];
     for (const g of [podium.blende.gain, podium.hall.gain]) { g.cancelScheduledValues(wann - 0.1); g.setTargetAtTime(stueck(name).laut, wann - 0.1, 0.03); }
     this.heft = { schreiber: new Schreiber(name, wuerfelAb(Math.floor(this.w() * 2 ** 31))), nr: 0, zeit: wann, lage, podium };
   }

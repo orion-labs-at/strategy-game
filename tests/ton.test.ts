@@ -6,6 +6,7 @@ import { Geraeuschmacher } from '../src/klang/geraeusche';
 import { fuelleLager, Instrumente } from '../src/klang/instrumente';
 import type { Umgebung } from '../src/klang/lage';
 import { Schreiber, wuerfelAb } from '../src/klang/partitur';
+import { STILLE } from '../src/klang/programm';
 import { NAMEN, stueck, type Lage, type Stueckname } from '../src/klang/stuecke';
 import type { Spielweise } from '../src/klang/stufen';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
@@ -63,7 +64,7 @@ describe('Kapelle', () => {
     stuecke.slice(0, -1).forEach((n, i) => { const w = noten.filter((x, k) => x.stueck === n && folge(noten.slice(0, k + 1)).length === i + 1).map(x => x.wann); expect(w.at(-1)! - w[0], `${n} bis zum Schluss`).toBeGreaterThan(dauer(n) - 12); });
     expect(pausen(noten).length).toBe(stuecke.length - 1);
     // Der letzte Takt hat hier nur eine Note auf der Eins, deshalb zählt er zur Pause.
-    for (const p of pausen(noten)) { expect(p).toBeGreaterThan(40); expect(p).toBeLessThan(132); }
+    for (const p of pausen(noten)) { expect(p).toBeGreaterThan(STILLE.normal.von); expect(p).toBeLessThan(STILLE.normal.bis + 12); }
   });
 
   it('spielt auf Wunsch seltener oder durchgehend', () => {
@@ -75,7 +76,7 @@ describe('Kapelle', () => {
     for (const p of selten) expect(p).toBeGreaterThan(240);
   });
 
-  it('wartet mit einer ernsten Lage weder auf das Ende des Stücks noch auf das der Pause', () => {
+  it('wartet mit einer ernsten Lage nicht auf das Ende des Stücks, und eine Krise auch nicht auf das der Pause', () => {
     const mitten = spiele(60, s => s < 30 ? 'aufbau' : 'krise'), erste = mitten.find(n => stueck(n.stueck).lagen.includes('krise'))!;
     expect(erste.wann).toBeGreaterThan(30);
     expect(erste.wann).toBeLessThan(34);
@@ -83,9 +84,10 @@ describe('Kapelle', () => {
     vi.restoreAllMocks();
     const ruhig = spiele(330, () => 'aufbau'), ende = ruhig.find((n, i) => ruhig[i + 1]?.wann - n.wann > 20)!.wann;
     vi.restoreAllMocks();
-    const pause = spiele(ende + 40, s => s < ende + 15 ? 'aufbau' : 'sorge').find(n => stueck(n.stueck).lagen.includes('sorge'))!;
-    expect(pause.wann).toBeGreaterThan(ende + 15);
-    expect(pause.wann).toBeLessThan(ende + 19);
+    const pause = (lage: Lage) => { const n = spiele(ende + 200, s => s < ende + 15 ? 'aufbau' : lage).find(x => stueck(x.stueck).lagen.includes(lage))!; vi.restoreAllMocks(); return n.wann - ende; };
+    expect(pause('krise')).toBeGreaterThan(15);
+    expect(pause('krise')).toBeLessThan(19);
+    expect(pause('sorge'), 'eine Sorge weckt niemanden').toBeGreaterThan(STILLE.normal.von);
   });
 
   it('bricht nicht mitten im Satz ab, wenn es besser wird, und schweigt dann erst einmal', () => {
@@ -96,10 +98,43 @@ describe('Kapelle', () => {
   });
 
   it('geht sofort ins Gefecht, danach sofort in die Stille nach dem Gefecht und erst nach einer Pause zurück', () => {
-    const noten = spiele(400, s => s < 20 ? 'aufbau' : s < 200 ? 'gefecht' : s < 240 ? 'nachdemgefecht' : 'aufbau'), erste = (l: Lage, ab = 0) => noten.find(n => n.wann > ab && stueck(n.stueck).lagen.includes(l))!.wann;
+    const noten = spiele(480, s => s < 20 ? 'aufbau' : s < 200 ? 'gefecht' : s < 240 ? 'nachdemgefecht' : 'aufbau'), erste = (l: Lage, ab = 0) => noten.find(n => n.wann > ab && stueck(n.stueck).lagen.includes(l))!.wann;
     expect(erste('gefecht')).toBeLessThan(24);
     expect(erste('nachdemgefecht')).toBeLessThan(204);
     expect(erste('aufbau', 246)).toBeGreaterThan(280);
+  });
+
+  it('lässt jedes Stück auf seinem Podium ausklingen, auch wenn es zweimal kurz hintereinander ernster wird', () => {
+    const frei: number[] = [], auf = new Map<unknown, number>();
+    for (const ab of [20, 26, 32]) {
+      const ctx = new Stummkontext(), a = new Anlage(ctx as unknown as AudioContext), podium = () => (a as unknown as { heft: { podium: unknown } | null }).heft?.podium ?? null;
+      let vorher: unknown = null;
+      auf.clear(); a.stelle(1, 0);
+      for (; ctx.currentTime < 60; ctx.currentTime += 0.12) {
+        a.wuensche(ctx.currentTime < ab ? 'aufbau' : ctx.currentTime < ab + 6 ? 'sorge' : ctx.currentTime < ab + 12 ? 'krise' : 'gefecht'); a.plane();
+        const jetzt = podium();
+        if (jetzt === vorher) continue;
+        if (vorher) auf.set(vorher, ctx.currentTime);
+        if (jetzt && auf.has(jetzt)) frei.push(ctx.currentTime - auf.get(jetzt)!);
+        vorher = jetzt;
+      }
+    }
+    expect(frei.length).toBeGreaterThan(0);
+    // Ein langer Takt und sein Nachklang dauern zusammen keine zehn Sekunden.
+    expect(Math.min(...frei)).toBeGreaterThan(10);
+  });
+
+  it('nimmt in eine neue Partie nichts Ernstes mit', () => {
+    const lauf = (neu: boolean) => {
+      const ctx = new Stummkontext(), a = new Anlage(ctx as unknown as AudioContext);
+      a.stelle(1, 0);
+      for (; ctx.currentTime < 12; ctx.currentTime += 0.12) { a.wuensche('krise'); a.plane(); }
+      if (neu) a.fangNeuAn('aufbau');
+      a.wuensche('aufbau'); a.plane();
+      return a.spielt;
+    };
+    expect(lauf(true), 'blendet gleich aus').toBeNull();
+    expect(lauf(false), 'sonst spielt die Kapelle den Teil zu Ende').not.toBeNull();
   });
 
   it('schreibt keine Noten, solange die Musik aus ist', () => {
@@ -163,7 +198,7 @@ function buehne() {
   const an = () => (ton as unknown as { starte(): void }).starte(), anlage = () => (ton as unknown as { anlage: Anlage | null }).anlage;
   vi.spyOn(Anlage.prototype, 'spiele').mockImplementation(was => { gehoert.push(was); });
   vi.spyOn(Anlage.prototype, 'plane').mockImplementation(() => {});
-  vi.spyOn(Anlage.prototype, 'wuensche').mockImplementation(s => { if (gewuenscht.at(-1) !== s) gewuenscht.push(String(s)); });
+  for (const wunsch of ['wuensche', 'fangNeuAn'] as const) vi.spyOn(Anlage.prototype, wunsch).mockImplementation((s: Lage | null) => { if (gewuenscht.at(-1) !== s) gewuenscht.push(String(s)); });
   vi.spyOn(Anlage.prototype, 'umgib').mockImplementation(u => { umgebung.push(u); });
   /** Lässt Zeit vergehen, so wie der Leitstand alle 120 ms die Anzeigen auffrischt */
   const warte = (ms: number) => { for (let t = 0; t < ms; t += 120) { vi.advanceTimersByTime(120); ton.aktualisiere(); } return gehoert.splice(0); };
