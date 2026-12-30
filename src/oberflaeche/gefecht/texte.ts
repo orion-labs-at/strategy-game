@@ -25,6 +25,13 @@ export const RAT = {
 export const NIEMAND: Zeile = ['Niemand gewählt', 'Klick auf einen Verband'];
 export const HINSEHEN = 'Hinsehen';
 
+/** Hinter dem Namen des Befehls, wenn am Ziel ein Gegner bekannt ist */
+export const AUSSICHT = { gut: 'gute Aussicht', eng: 'das wird eng', schlecht: 'er ist stärker' } as const;
+/** Ein Teil der Gewählten kann den Befehl nicht ausführen */
+export const BLEIBT = '{v} bleibt hier. {b}';
+/** Zurückziehen führt nirgendwohin */
+export const SCHON_SICHER = 'schon am sichersten Platz';
+
 export const DECKUNG = ['ohne Deckung', 'etwas Deckung', 'gute Deckung', 'beste Deckung'] as const;
 /** Zweite Zeile in der Liste, wenn die Haltung mehr sagt als der Befehl */
 export const HALTUNG: Readonly<Partial<Record<Haltung, string>>> = { weicht: 'Weicht zurück', flieht: 'Läuft davon', ergeben: 'Hat aufgegeben' };

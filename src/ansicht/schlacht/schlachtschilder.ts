@@ -149,8 +149,11 @@ export class Schlachtschilder {
 
   /** Deckung an einem Ort: ein Schild mit ein bis drei Balken */
   private schild({ ort, wert }: { ort: Punkt; wert: number }, belegt: Kasten[]): void {
-    const { c } = this, q = this.p(ort, 0.5), k = [0, -30, 30].map(y => ({ x: q.x, y: q.y + y, w: 26, h: 30 })).find(k => !belegt.some(b => trifft(k, b))); if (!q.vorn || !k) return; belegt.push(k);
-    c.save(); c.translate(k.x, k.y); c.fillStyle = KASTEN; c.strokeStyle = TEXT; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-10, -11); c.lineTo(10, -11); c.lineTo(10, 1); c.quadraticCurveTo(9, 9, 0, 13); c.quadraticCurveTo(-9, 9, -10, 1); c.closePath(); c.fill(); c.stroke(); for (let i = 0; i < 3; i++) { c.fillStyle = i < wert ? TEXT : 'rgba(240,234,217,0.25)'; c.fillRect(-5.5, 4 - i * 5, 11, 3); } c.restore();
+    const q = this.p(ort, 0.5), k = [0, -30, 30].map(y => ({ x: q.x, y: q.y + y, w: 26, h: 30 })).find(k => !belegt.some(b => trifft(k, b))); if (!q.vorn || !k) return; belegt.push(k);
+    this.balken(k.x, k.y, wert);
+  }
+  private balken(x: number, y: number, wert: number, gross = 1): void {
+    const { c } = this; c.save(); c.translate(x, y); c.scale(gross, gross); c.fillStyle = KASTEN; c.strokeStyle = TEXT; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-10, -11); c.lineTo(10, -11); c.lineTo(10, 1); c.quadraticCurveTo(9, 9, 0, 13); c.quadraticCurveTo(-9, 9, -10, 1); c.closePath(); c.fill(); c.stroke(); for (let i = 0; i < 3; i++) { c.fillStyle = i < wert ? TEXT : 'rgba(240,234,217,0.25)'; c.fillRect(-5.5, 4 - i * 5, 11, 3); } c.restore();
   }
   /** Straßenstelle für eine Barrikade: gestrichelt, solange dort keine steht */
   private stelle({ nr, ort, name, steht, hell }: Schilderlage['stellen'][number], belegt: Kasten[]): void {
@@ -196,7 +199,7 @@ export class Schlachtschilder {
       const x = k.x - B / 2, y = k.y - H / 2; this.treffer.push({ nr: v.nr, x, y, w: B, h: H });
       const schnur = [{ x: klemme(q.x, x + 6, x + B - 6), y: klemme(q.y + 4, y + 4, y + H - 2) }, { x: q.x, y: Math.max(q.y + 6, q.y) }]; c.globalAlpha = blass ? 0.74 : 1; this.zug(schnur, 4.5, 'rgba(16,25,24,0.8)'); this.zug(schnur, 1.8, blass ? AUS : HELL[wer]);
       c.fillStyle = KASTEN; c.strokeStyle = wahl ? GELB : blass ? AUS : l.zeiger === v.nr ? '#fff6dc' : FARBE[wer]; c.lineWidth = wahl ? 2.6 : 2; if (blass) c.setLineDash([4, 3]); c.beginPath(); c.roundRect(x, y, B, H, v.deiner ? 4 : 10); c.fill(); c.stroke(); c.setLineDash([]);
-      c.save(); c.translate(x, y + (offen ? 7 * G : 0)); c.scale(G, G); c.fillStyle = blass ? '#7d8783' : FARBE[wer]; c.beginPath(); if (v.deiner) c.roundRect(3, 3, 24, 24, 2); else { c.moveTo(15, 1.5); c.lineTo(29, 15); c.lineTo(15, 28.5); c.lineTo(1, 15); c.closePath(); } c.fill(); c.translate(v.deiner ? 4.4 : 5.4, 7.2); c.scale(0.84, 0.84); c.fillStyle = '#fff8e6'; c.fill(this.pfade[v.art], 'evenodd'); c.restore();
+      c.save(); c.translate(x, y + (offen ? 7 * G : 0)); c.scale(G, G); c.fillStyle = blass ? '#7d8783' : FARBE[wer]; c.beginPath(); if (v.deiner) c.roundRect(3, 3, 24, 24, 2); else { c.moveTo(15, 1.5); c.lineTo(29, 15); c.lineTo(15, 28.5); c.lineTo(1, 15); c.closePath(); } c.fill(); c.translate(v.deiner ? 4.4 : 5.4, 7.2); c.scale(0.84, 0.84); c.fillStyle = v.deiner ? '#fff8e6' : TINTE; c.fill(this.pfade[v.art], 'evenodd'); c.restore();
       const bx = x + K + 6, bb = B - K - 13; c.textAlign = 'left'; c.textBaseline = 'middle';
       if (offen) { this.schriftzug(13, 700); c.fillStyle = TEXT; c.fillText(text, bx, y + 12 * G); }
       const oy = y + (offen ? 21 : 6) * G;
@@ -204,6 +207,8 @@ export class Schlachtschilder {
       // Stärke: ein Balken. Moral: fünf Kästchen, bricht sie, werden sie rot und ein Pfeil zeigt nach unten.
       c.fillStyle = 'rgba(240,234,217,0.2)'; c.fillRect(bx, oy, bb, 8 * G); c.fillStyle = TEXT; c.fillRect(bx, oy, bb * v.staerke / 100, 8 * G);
       const moral = v.moral ?? 0, n = Math.ceil(moral / 20), wankt = v.haltung === 'flieht' || v.haltung === 'weicht' || moral < 30, kb = (bb - 8) / 5; for (let i = 0; i < 5; i++) { c.fillStyle = i < n ? (wankt ? ROT : '#e6b93a') : 'rgba(240,234,217,0.2)'; c.fillRect(bx + i * (kb + 2), oy + 12 * G, kb, 6 * G); }
+      // Wie gut der Gegner gedeckt ist, steht an seinem Schild. Bei den eigenen Leuten steht es in der Leiste.
+      if (!v.deiner && v.deckung && !ergibt) this.balken(x + 1, y + 2, v.deckung, 0.72 * G);
       if (ergibt || wankt) this.marke(x + B - 2, y - 1, ergibt ? 'fahne' : 'ab'); else if (v.abgeschnitten) this.marke(x + B - 2, y - 1, 'kessel');
     }
     c.globalAlpha = 1;

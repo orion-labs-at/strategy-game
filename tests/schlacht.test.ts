@@ -108,6 +108,36 @@ describe('Stadtschlacht: Befehle', () => {
     }
     expect(verloren).toBeGreaterThan(5); expect(meldungen / 2 / dauer).toBeLessThan(1.5);
   }, 60_000);
+  it('Die Aussicht vor dem Klick stimmt: Gute Aussicht heißt meist gewonnen, stärker heißt verloren', () => {
+    const wie: Record<string, boolean[]> = { gut: [], eng: [], schlecht: [] };
+    for (const [ziel, gegner] of [['werk', 1], ['werk', 2], ['halle', 1], ['halle', 2]] as const) for (let n = 1; n <= 5; n++) for (const uhu of [false, true]) {
+      const k = still(); k.barrikaden = [];
+      const f = ort(k, ziel), [x, y] = [f % 60, Math.floor(f / 60)], leute = [0, 1, 2, 3, 4].slice(0, n), wehr = [V1, V1 + 1].slice(0, gegner);
+      k.verbaende.forEach((_, i) => {
+        if (leute.includes(i)) setzeHin(k, i, x + 6 + i % 3 * 2, y - 6 + Math.floor(i / 3) * 2);
+        else if (wehr.includes(i)) setzeHin(k, i, x + (i - V1) * 2, y);
+        else setzeHin(k, i, i === UHU ? 52 : 2 + i * 2, i === UHU ? 12 : i < V1 ? 1 : 42);
+      });
+      laufe(k, 1);
+      if (uhu) { if (!befiehl(k, 0, { art: 'unterstuetzen', verbaende: [UHU], ziel: f }).ok) continue; laufe(k, 45); }
+      /* Alle wissen, wer dort sitzt. */
+      for (const nr of wehr) { const g = k.verbaende[nr]; k.gesehen[0] = [...k.gesehen[0].filter(e => e.nr !== nr), { nr, art: g.art, x: g.x, y: g.y, staerke: g.staerke, takt: k.takt }]; }
+      const b: Befehl = { art: 'vorruecken', verbaende: leute, ziel: f }, p = vorschau(k, 0, b);
+      if (!p.ok || !p.aussicht) throw new Error('keine Aussicht');
+      befiehl(k, 0, b); laufe(k, 240);
+      /* Gewonnen heißt: Dort ist kaum noch jemand übrig. */
+      wie[p.aussicht].push(wehr.every(nr => k.verbaende[nr].staerke < 25));
+    }
+    const quote = (l: boolean[]): number => l.filter(x => x).length / l.length;
+    expect(wie.gut.length).toBeGreaterThan(5); expect(quote(wie.gut)).toBeGreaterThan(0.85);
+    expect(wie.schlecht.length).toBeGreaterThan(5); expect(quote(wie.schlecht)).toBeLessThan(0.15);
+  }, 60_000);
+  it('Wer beim Vorrücken ankommt und den Gegner nicht sieht, geht bis zu einem Platz mit Sicht auf ihn', () => {
+    const k = still(); k.barrikaden = []; const f = ort(k, 'halle'), [x, y] = [f % 60, Math.floor(f / 60)], vier = [0, 1, 2, 3];
+    k.verbaende.forEach((_, i) => setzeHin(k, i, i < 4 ? x + 6 + i % 3 * 2 : i === V1 ? x : 2 + i * 2, i < 4 ? y - 6 + Math.floor(i / 3) * 2 : i === V1 ? y : i < V1 ? 1 : 42));
+    befiehl(k, 0, { art: 'vorruecken', verbaende: vier, ziel: f }); laufe(k, 45);
+    expect(vier.filter(nr => k.verbaende[nr].feuert === V1)).toHaveLength(4);
+  });
   it('Eigene Verbände stehen nicht ineinander und laufen nicht lange durcheinander hindurch', () => {
     let steht = 0, geht = 0, zeit = 0;
     for (const a of ['general', 'skizzeAussen']) for (let n = 1; n <= 4; n++) spiele(n, { a, zeige: k => {

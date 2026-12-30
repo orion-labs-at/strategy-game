@@ -17,6 +17,7 @@ export const BEFEHLSTEXTE: Readonly<Record<Befehlsart, readonly [string, string]
 /** Hinweise zu einem Befehl, der geht, aber einen Haken hat */
 export const HINWEISE = {
   eigene: 'Eigene Leute sind zu nah. Das Feuer schweigt, bis sie weg sind.', blind: 'Niemand sieht das Ziel. Die Granaten streuen weit.', offen: 'Dort gibt es keine Deckung.', feuer: 'Der Weg liegt im Feuer des Gegners.', barrikade: 'Unterwegs steht eine Barrikade. Räumen kostet Zeit.',
+  schlecht: 'Der Gegner ist dort stärker. Lass erst die Artillerie schießen und nimm alle mit.', eng: 'Das wird eng. Erst die Artillerie, dann alle zugleich.', schlechtWehr: 'Der Gegner ist dort stärker. Bleib lieber in Deckung.', engWehr: 'Das wird eng. Aus dem Haus heraus stehst du besser.',
 };
 
 /** Funk zur ganzen Lage: was der Angreifer und was der Verteidiger liest. Die Reihenfolge hier und in FUNK ist der Rang, Wichtiges zuerst. */
@@ -113,7 +114,7 @@ export const PREIS = {
 };
 /** Wo gerade etwas zu entscheiden ist, für die Liste der Verbände */
 export const ANLAESSE = {
-  matt: '{v} hält das nicht mehr lange durch. Zurückziehen?', ruht: '{v} ist wieder bei Kräften und wartet auf einen Befehl.', rohre: '{v} schießt gerade nicht. Gib ein Ziel.', eigeneNah: '{v} schweigt, weil eigene Leute im Ziel stehen.',
+  matt: '{v} hält das nicht mehr lange durch. Zurückziehen?', offen: '{v} verliert gegen {g}: Der sitzt im Haus, deine Leute stehen offen. Lass erst die Artillerie schießen, dann alle zugleich.', ruht: '{v} ist wieder bei Kräften und wartet auf einen Befehl.', rohre: '{v} schießt gerade nicht. Gib ein Ziel.', eigeneNah: '{v} schweigt, weil eigene Leute im Ziel stehen.',
   frei: '{v} steht ohne Gegner da.', steckt: '{v} kommt an der Barrikade nicht vorbei.', umgangen: '{v} ist abgeschnitten.',
 } as const;
 /** Zahlwörter für die Lagebesprechung */

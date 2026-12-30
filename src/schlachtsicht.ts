@@ -6,10 +6,10 @@
  * Dazwischen zeichnet das Bild zwischen `vorher` und `lage` weich weiter. Bei einer offenen Frage steht `schritt` von selbst still.
  */
 import {
-  aufstellungProblem, feldVon, gefahren, gefragt, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, offen, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
+  aufstellungProblem, aussicht, feldVon, gefahren, gefragt, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, offen, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
   type Haus, type Schlacht, type Truppenbefehl, type Verband, type Zustand,
 } from './logik/schlacht';
-import { ARTILLERIE, KAMPF, SCHLACHT, TRUPPEN, VIERTELKAMPF, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
+import { ARTILLERIE, GENERAL, KAMPF, SCHLACHT, TRUPPEN, VIERTELKAMPF, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
 import { ANLAESSE, ENDEN, FRAGEN, FUNK, GEFECHT, GENERALNAME, GRUENDE, HINWEISE, KNAPP, LAGEFUNK, MARKEN, PREIS, ZAHLWORT } from './werte/schlachttexte';
 import { fuelle } from './werte/themen';
 
@@ -182,7 +182,10 @@ export function zeitleiste(k: Schlacht, wir: Seite): Marke[] {
 
 export interface Marschvorschau { nr: number; weg: Punkt[]; sekunden: number; /** Deckung am Ziel */ deckung: 0 | 1 | 2 | 3 }
 /** `sekunden`: bis der Letzte da ist oder die Geschütze bereit sind. `hinweise`: was daran heikel ist */
-export type Vorschau = { ok: true; wege: Marschvorschau[]; sekunden: number; hinweise: string[] } | { ok: false; grund: string };
+/** Wie ein Sturm dort vermutlich ausgeht, gemessen an dem, was man vom Gegner weiß. null, wenn dort niemand bekannt ist */
+export type Aussicht = 'gut' | 'eng' | 'schlecht' | null;
+export type Vorschau = { ok: true; wege: Marschvorschau[]; sekunden: number; hinweise: string[]; aussicht: Aussicht } | { ok: false; grund: string };
+const wieEsSteht = (k: Schlacht, wir: Seite, leute: readonly Verband[], ziel: number): Aussicht => { const n = aussicht(k, wir, leute, ziel); return n === null ? null : n >= GENERAL.gut ? 'gut' : n >= GENERAL.eng ? 'eng' : 'schlecht'; };
 /** Was ein Befehl auslösen würde, für den Pfeil vor dem Loslassen */
 export function vorschau(k: Schlacht, wir: Seite, b: Truppenbefehl): Vorschau {
   const plan = plane(k, wir, b);
@@ -191,13 +194,15 @@ export function vorschau(k: Schlacht, wir: Seite, b: Truppenbefehl): Vorschau {
   if (b.art === 'unterstuetzen') {
     if (plan.wege.some(w => schweigt(k, w.v, w.ziel) === 'eigene')) hinweise.push(HINWEISE.eigene);
     else if (!plan.wege.some(w => hatBeobachter(k, w.v, w.ziel))) hinweise.push(HINWEISE.blind);
-    return { ok: true, wege, sekunden: Math.max(...plan.wege.map(({ v }) => ARTILLERIE.bereit - (v.steht < 0 ? 0 : Math.min(ARTILLERIE.bereit, (k.takt - v.steht) * SCHRITT)))), hinweise };
+    return { ok: true, wege, sekunden: Math.max(...plan.wege.map(({ v }) => ARTILLERIE.bereit - (v.steht < 0 ? 0 : Math.min(ARTILLERIE.bereit, (k.takt - v.steht) * SCHRITT)))), hinweise, aussicht: null };
   }
   const gefahr = gefahren(k, wir), sperren = new Set(k.barrikaden.filter(x => x.bekannt && wir === 0).flatMap(x => karteVon(k).stellen[x.stelle]));
   if (plan.wege.some(w => w.weg.some(f => sperren.has(f)))) hinweise.push(HINWEISE.barrikade);
   if (plan.wege.some(w => w.weg.filter(f => gefahr[f]).length > KAMPF.nah)) hinweise.push(HINWEISE.feuer);
+  const steht = b.art === 'vorruecken' && b.ziel !== undefined ? wieEsSteht(k, wir, plan.wege.map(w => w.v), b.ziel) : null;
+  if (steht === 'schlecht' || steht === 'eng') hinweise.unshift(HINWEISE[wir ? steht === 'eng' ? 'engWehr' : 'schlechtWehr' : steht]);
   if (wege.every(w => !w.deckung)) hinweise.push(HINWEISE.offen);
-  return { ok: true, wege, sekunden: Math.max(...wege.map(w => w.sekunden)), hinweise };
+  return { ok: true, wege, sekunden: Math.max(...wege.map(w => w.sekunden)), hinweise, aussicht: steht };
 }
 /** Darf ein Verband hier aufgestellt werden? null heißt ja, sonst steht hier, warum nicht. */
 export const aufstellungsgrund = (k: Schlacht, wir: Seite, nr: number, feld: number): string | null => aufstellungProblem(k, wir, nr, feld);
@@ -206,15 +211,21 @@ export function zone(k: Schlacht, wir: Seite): Uint8Array {
   const m = karteVon(k), erlaubt = m.plan.seiten[wir].zone, zuFuss = offen(k, false);
   return Uint8Array.from(m.viertel, (v, f) => v >= 0 && erlaubt.includes(m.plan.viertel[v].id) && zuFuss[f] ? 1 : 0);
 }
+/** Ein Verband im Schusswechsel mit jemandem, der besser gedeckt ist, ohne Übermacht und ohne dass die Artillerie hilft */
+function verliert(k: Schlacht, v: Verband): boolean {
+  const g = k.verbaende[v.feuert], ort = feldVon(k, g);
+  return k.takt - v.getroffen < takte(2) && k.takt - v.seit > takte(10) && k.takt - g.beschossen > takte(10) && deckung(k, g.seite, ort) > Math.max(1, deckung(k, v.seite, feldVon(k, v))) && wieEsSteht(k, v.seite, [v], ort) !== 'gut';
+}
 export interface Anlass { nr: number; art: keyof typeof ANLAESSE; text: string }
 /** Eigene Verbände, für die gerade etwas zu entscheiden ist, das Dringendste zuerst */
 export function anlaesse(k: Schlacht, wir: Seite): Anlass[] {
   if (k.phase !== 'gefecht') return [];
-  const liste: Anlass[] = [], feinde = k.gesehen[wir].filter(e => e.art !== 'artillerie'), dazu = (v: Verband, art: Anlass['art']): void => { liste.push({ nr: v.nr, art, text: fuelle(ANLAESSE[art], { v: v.name }) }); };
+  const liste: Anlass[] = [], feinde = k.gesehen[wir].filter(e => e.art !== 'artillerie'), dazu = (v: Verband, art: Anlass['art'], g?: Verband): void => { liste.push({ nr: v.nr, art, text: fuelle(ANLAESSE[art], { v: v.name, g: g?.name }) }); };
   for (const v of k.verbaende) if (v.seite === wir && kaempft(v)) {
     const ruhig = k.takt - Math.max(v.getroffen, v.beschossen) > takte(8), still = !v.weg.length && v.feuert < 0 && k.takt - v.seit > takte(15);
     if (v.kessel) dazu(v, 'umgangen');
     else if (istMatt(v) && !ruhig && v.befehl !== 'zurueck') dazu(v, 'matt');
+    else if (wir === 0 && v.art !== 'artillerie' && v.feuert >= 0 && !v.weg.length && verliert(k, v)) dazu(v, 'offen', k.verbaende[v.feuert]);
     else if (v.art === 'artillerie') { if (v.befehl === 'unterstuetzen' ? schweigt(k, v) === 'eigene' : still && feinde.some(e => weitZu(k, v, feldVon(k, e)) <= ARTILLERIE.weit)) dazu(v, v.befehl === 'unterstuetzen' ? 'eigeneNah' : 'rohre'); }
     else if (istRad(v) && still && k.barrikaden.some(b => b.bekannt && karteVon(k).stellen[b.stelle].some(f => weitZu(k, v, f) < 4))) dazu(v, 'steckt');
     else if (still && ruhig && wir === 0 && !feinde.some(e => weitZu(k, v, feldVon(k, e)) < 12)) dazu(v, v.staerke < 85 && v.moral < 55 && v.befehl === 'halten' && v.getroffen > 0 ? 'ruht' : 'frei');

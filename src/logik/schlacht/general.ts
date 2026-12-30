@@ -3,7 +3,7 @@ import { ARTILLERIE as A, GENERAL as G, TRUPPEN, WENDE, type Seite } from '../..
 import { schweigt } from './artillerie';
 import { befiehl, plane } from './befehle';
 import { aufBruecke, deckt, feldVon, freieSicht, istRad, karteVon, ort, punkt, umkreis, viertelNr, viertelVon, weit, weitZu } from './feld';
-import { andere, kaempft, kraft, moralfaktor, ortswert, steht, takte, uhr } from './lage';
+import { andere, istSichtbar, kaempft, kraft, moralfaktor, ortswert, steht, takte, uhr } from './lage';
 import { planVon, uebernimm } from './plan';
 import { besetzt } from './stellung';
 import type { Schlacht, Sichtung, Trupp, Verband } from './typen';
@@ -20,6 +20,14 @@ function schaetze(k: Schlacht, s: Seite, e: Sichtung): number {
 /** Was der eigene Verband aufbringt, wo er steht, und was, wenn er losstürmt */
 const hier = (k: Schlacht, v: Verband): number => kraft(k, v).gesamt * v.staerke / 100;
 const imSturm = (v: Verband): number => TRUPPEN[v.art].angriff * (v.art === 'panzer' ? 0.5 : 1) * moralfaktor(v) * v.staerke / 100;
+
+/** Wie ein Angriff auf diesen Ort vermutlich steht: eigene Kraft im Sturm geteilt durch das, was man vom Gegner dort weiß. null, wenn man dort niemanden kennt */
+export function aussicht(k: Schlacht, s: Seite, leute: readonly Verband[], ziel: number): number | null {
+  const da = k.gesehen[s].filter(e => e.art !== 'artillerie' && weitZu(k, e, ziel) <= G.nachbarn);
+  if (!da.length) return null;
+  const mit = meine(k, s).filter(v => kaempft(v) && v.art !== 'artillerie' && (leute.includes(v) || weitZu(k, v, ziel) <= G.umkreis));
+  return mit.reduce((n, v) => n + imSturm(v), 0) / da.reduce((n, e) => n + schaetze(k, s, e) * (istSichtbar(k, s, e.nr) && k.takt - k.verbaende[e.nr].beschossen < takte(A.druckDauer) ? G.unterFeuer : 1), 0);
+}
 
 export function denke(k: Schlacht, s: Seite): void {
   const kopf = k.generaele[s], stadt = karteVon(k).plan;
