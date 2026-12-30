@@ -86,14 +86,14 @@ describe('Figuren im Bild', () => {
     expect(nachher[0] - vorher[0]).toBeGreaterThan(1.2); expect(Math.hypot(nachher[0] - a - 2, nachher[1] - b)).toBeLessThan(1.2);
   });
   it('Die Fahne springt nicht um Hausecken', () => {
-    const heer = new Heer(g, new MeshBasicMaterial(), false, wirkung), p = neueSchlacht({ startwert: 1 }); befiehl(p, 0, { art: 'los' }); befiehl(p, 0, { art: 'vorruecken', verbaende: [0], ziel: stadt.orte.brueckenkopf[1] * stadt.breite + stadt.orte.brueckenkopf[0] });
-    let weiteste = 0, alt: [number, number] | null = null;
-    for (let i = 0; i < 1200; i++) {
-      if (i % 15 === 0) schritt(p);
-      heer.zeichne(verbandsansichten(p, 0), [], lage({ rest: i % 15 / 15, sekunden: i / 60, vergangen: 1 / 60 }));
-      const f = (heer as unknown as Innen).staende.get(0)!.fahne; if (alt) weiteste = Math.max(weiteste, Math.hypot(f[0] - alt[0], f[1] - alt[1])); alt = [f[0], f[1]];
+    const heer = new Heer(g, new MeshBasicMaterial(), false, wirkung), p = neueSchlacht({ startwert: 1 }), alt = new Map<number, [number, number]>(); for (const s of [0, 1] as const) befiehl(p, s, { art: 'general', an: true }); befiehl(p, 0, { art: 'los' });
+    let weiteste = 0;
+    for (let i = 0; i < 6000; i++) {
+      if (i % 5 === 0) schritt(p);
+      heer.zeichne(verbandsansichten(p, 0), [], lage({ rest: i % 5 / 5, sekunden: i / 20, vergangen: 1 / 20 }));
+      for (const [nr, { fahne: [x, y], leute }] of (heer as unknown as Innen).staende) { const [a, b] = alt.get(nr) ?? [x, y]; if (leute.length && p.verbaende[nr].seite === 0) weiteste = Math.max(weiteste, Math.hypot(x - a, y - b)); alt.set(nr, [x, y]); }
     }
-    expect(weiteste).toBeLessThan(0.1);
+    expect(weiteste).toBeLessThan(0.3);
   });
 });
 
