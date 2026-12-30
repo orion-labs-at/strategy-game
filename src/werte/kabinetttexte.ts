@@ -103,6 +103,9 @@ export const STUFEN = {
 export const TREUEWORTE = [[65, 'zufrieden'], [50, 'ruhig'], [35, 'verärgert'], [0, 'auf dem Sprung']] as const;
 export const treuewort = (n: number): string => TREUEWORTE.find(([ab]) => n >= ab)![1];
 
+/** Akten, die schon angekündigt sind oder daliegen: wem sie gehören und wie sie den Besitzer wechseln */
+export const AKTE = { kommt: 'Demnächst: {titel}.', liegt: 'Auf dem Tisch: {titel}.', dir: 'Das kommt zu dir.', ihm: 'Darum kümmert sich {name}.', nimm: 'Das entscheide ich selbst', gib: 'Das soll ein Minister entscheiden', du: 'Entscheide du, {name}', rat: '{name} rät: {antwort}. {weil}' } as const;
+
 export const AUFGABE = {
   frage: 'Womit soll {er} anfangen?', weiter: 'Was soll {er} als Nächstes schaffen?', laeuft: 'Aufgabe', bis: 'bis {frist}', kosten: 'etwa {kosten} Geld', umsonst: 'kostet nichts', andere: 'Andere Aufgabe', keine: 'Aufgabe zurücknehmen', bleibt: 'Bleib dabei', frei: 'frei', noch: 'noch {n} {n|Monat|Monate}',
   /** Kurz in der Leiste, dort trägt sonst nur die Farbe des Balkens das Urteil. */
@@ -134,17 +137,14 @@ export const BERICHTSZEILEN = {
 /** Eine Zeile je erledigter Akte: Name, Entscheidung, Grund. */
 export const ERLEDIGT = { zeile: '{name}: {titel}. {antwort}.', weil: 'Weil {er} für {wert} steht.', anders: 'Du hättest anders entschieden? Schreib {ihm} die Aufgabe um oder stell auf „Frag mich“.' } as const;
 
-export const ALTNEU = {
-  frage: 'Die erste Stadt ist frei. Wie soll ich es halten?', alt: { name: 'Wie früher', text: 'Alte Plätze, alte Giebel. Kostet Steine und Zeit.' }, neu: { name: 'Ganz neu', text: 'Breite Straßen, mehr Wohnungen. Kostet Geld.' }, jede: { name: 'Frag mich bei jeder Stadt', text: 'Zehn Städte, zehn Fragen.' },
-  an: '{stadt} mache ich selbst', bericht: '{stadt}: {stil}, wie besprochen.',
-} as const;
+export const ALTNEU = { titel: 'Alt oder neu', behalten: '{stadt} mache ich selbst', abgeben: '{stadt} dem Aufbau überlassen' } as const;
 
 export const TREUE = {
   widerspruch: ['Ich mache es. Aber ich halte es für falsch.', 'Schreib bitte dazu, dass das nicht meine Idee war.', 'Du hast mich eingestellt, damit ich Nein sage. Also: Nein.'],
   warnung: 'Noch so ein Vierteljahr, und ich räume den Schreibtisch.',
 } as const;
 
-export const WAHLABEND = '{gegeben} {gegeben|Aufgabe|Aufgaben}, {geschafft} geschafft.';
+export const WAHLABEND = { titel: 'Dein Kabinett: ', text: '{n} {n|Aufgabe|Aufgaben} geschafft.', ohne: 'Keine Aufgabe geschafft.' } as const;
 
 export const REGLERTEXT = {
   titel: 'Wie viel willst du selbst entscheiden?',
