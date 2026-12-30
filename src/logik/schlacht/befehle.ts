@@ -1,6 +1,6 @@
 /* Der einzige Weg ins Gefecht, für Mensch und General. Ungültige Befehle nennen den Grund. `plane` sagt vorher, was ein Befehl auslöst. */
 import { ARTILLERIE, SCHLACHT, type Seite } from '../../werte/schlacht';
-import { deckt, feldVon, istRad, karteVon, punkt, viertelVon, weitZu } from './feld';
+import { deckt, feldVon, istRad, karteVon, punkt, umkreis, viertelVon, weitZu } from './feld';
 import { gefahren, imGefecht, kaempft } from './lage';
 import { plaeneFuer, uebernimm } from './plan';
 import { besetzt, platz, stelleBarrikade, stelleHin } from './stellung';
@@ -23,7 +23,8 @@ export function befiehl(k: Schlacht, s: Seite, b: Befehl, vomGeneral = false): E
     case 'los': if (k.phase !== 'aufstellung') return nein('Das Gefecht läuft schon.'); k.phase = 'gefecht'; return geht;
     case 'general': {
       const kopf = k.generaele[s];
-      kopf.neu = b.an && k.phase === 'gefecht'; kopf.an = b.an;
+      /* Ist noch niemand unterwegs, gilt der Plan aus der Lagebesprechung. Sonst liest er die Lage neu. */
+      kopf.neu = b.an && k.phase === 'gefecht' && k.verbaende.some(v => v.seite === s && v.seit > 0); kopf.an = b.an;
       for (const v of k.verbaende) if (v.seite === s) v.eigen = false;
       return geht;
     }
@@ -79,21 +80,21 @@ export function setze(k: Schlacht, v: Verband, befehl: Verband['befehl'], ziel: 
   v.befehl = weg.length || befehl === 'unterstuetzen' ? befehl : 'halten'; v.ziel = ziel; v.weg = weg;
   if (weg.length) v.steht = -1; else if (v.steht < 0) v.steht = k.takt;
 }
-export const wegNach = (k: Schlacht, v: Verband, ziel: number, vorsichtig = false): number[] | null =>
-  suche(k, feldVon(k, v), kostenfeld(k, istRad(v), v.seite, vorsichtig ? gefahren(k, v.seite) : undefined), f => f === ziel);
+export function wegNach(k: Schlacht, v: Verband, ziel: number, vorsichtig = false): number[] | null {
+  /* Um eigene Leute, die irgendwo stehen, geht man herum, wenn daneben Platz ist. */
+  const dazu = vorsichtig ? gefahren(k, v.seite) : new Float32Array(karteVon(k).felder);
+  for (const x of k.verbaende) if (x !== v && x.seite === v.seite && x.steht >= 0 && imGefecht(x)) for (const f of umkreis(k, feldVon(k, x), 1.5)) dazu[f] += 1.5;
+  return suche(k, feldVon(k, v), kostenfeld(k, istRad(v), v.seite, dazu), f => f === ziel);
+}
 /**
- * Zurück heißt nach hinten: in ein Haus im eigenen Viertel, das kein bekannter Gegner sieht und dem keiner nahe ist, und nicht weiter weg vom eigenen Rand.
- * Sonst tut es jedes eigene Viertel. Ist auch das zu weit, etwa ohne Brücke, bleibt das nächste sichere Haus, nur nie tiefer in fremdem Gebiet.
+ * Zurück heißt nach hinten: in ein Haus, das kein bekannter Gegner sieht und dem keiner nahe ist, nie weiter weg vom eigenen Rand und am liebsten im eigenen Viertel.
+ * Der eigene Boden darf Umweg kosten, aber nicht beliebig viel, etwa über eine Brücke im Feuer. Tiefer geht es nur, wenn dort eigener Boden ist und sonst nichts bleibt.
  */
 export function rueckweg(k: Schlacht, v: Verband, belegt: readonly number[] = besetzt(k, v)): number[] | null {
   const gefahr = gefahren(k, v.seite), feinde = k.gesehen[v.seite], freunde = belegt.map(f => { const [x, y] = punkt(k, f); return { x, y }; }), kosten = kostenfeld(k, istRad(v), v.seite, gefahr), von = feldVon(k, v);
-  const vor = karteVon(k).plan.seiten[v.seite].rand === 'nord' ? 1 : -1, nichtTiefer = (f: number): boolean => (punkt(k, f)[1] - punkt(k, von)[1]) * vor <= 2, meins = (f: number): boolean => k.besitzer[viertelVon(k, f)] === v.seite;
+  const vor = karteVon(k).plan.seiten[v.seite].rand === 'nord' ? 1 : -1, tiefer = (f: number): boolean => (punkt(k, f)[1] - punkt(k, von)[1]) * vor > 2, meins = (f: number): boolean => k.besitzer[viertelVon(k, f)] === v.seite;
   const sicher = (f: number): boolean => !gefahr[f] && viertelVon(k, f) >= 0 && (istRad(v) || deckt(k, f)) && feinde.every(e => weitZu(k, e, f) > 8) && freunde.every(x => weitZu(k, x, f) >= 2);
-  let kurz: number[] | null = null;
-  for (const passt of [(f: number) => meins(f) && nichtTiefer(f), meins, nichtTiefer]) {
-    const weg = suche(k, von, kosten, f => passt(f) && sicher(f));
-    if (weg && weg.length <= SCHLACHT.rueckzug) return weg;
-    if (weg && !(kurz && kurz.length <= weg.length)) kurz = weg;
-  }
-  return kurz;
+  const such = (passt: (f: number) => boolean): number[] | null => suche(k, von, kosten, f => passt(f) && sicher(f)), preis = (weg: number[] | null): number => weg ? weg.reduce((s, f) => s + kosten[f], 0) : Infinity;
+  const heim = such(f => meins(f) && !tiefer(f)), nah = such(f => !tiefer(f));
+  return (preis(heim) <= preis(nah) + SCHLACHT.rueckzug ? heim : nah) ?? such(meins);
 }

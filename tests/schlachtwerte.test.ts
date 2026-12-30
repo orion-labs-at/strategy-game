@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { befiehl, neueSchlacht, schritt, type Schlacht } from '../src/logik/schlacht';
+import { besprechung } from '../src/schlachtsicht';
 import { sekunde } from '../src/logik/schlacht/lage';
 import type { Seite } from '../src/werte/schlacht';
 import { WIEN } from '../src/werte/schlachtstadt';
-import { beobachte, reihe, siegquote, verluste, type Auffaellig } from './schlachthilfen';
+import { befehle, beobachte, reihe, siegquote, verluste, type Auffaellig } from './schlachthilfen';
 
 /* Gemessen wird immer an festen Startwerten. Wer Werte oder den General ändert, sieht hier, was es am Spiel ändert. */
 const N = 40, mittel = (l: readonly number[]): number => l.reduce((n, x) => n + x, 0) / (l.length || 1);
@@ -29,6 +30,14 @@ describe('Stadtschlacht: Messwerte an 40 Startwerten', () => {
     expect(quote('blind')).toBeLessThanOrEqual(25);
     expect(quote('beschuss')).toBeLessThanOrEqual(25);
   }, 180_000);
+  it('Wer den vorgeschlagenen Plan mit rund zehn Befehlen nachspielt, hat eine gute Aussicht', () => {
+    const l = messe('skizzeAussen');
+    expect(siegquote(l)).toBeGreaterThanOrEqual(40);
+    expect(siegquote(l)).toBeLessThanOrEqual(75);
+    expect(mittel(l.map(k => befehle.get(k)!))).toBeLessThan(12);
+    expect(besprechung(neueSchlacht({ startwert: 1, selbst: 0 }), 0).plan.id).toBe('aussen');
+    expect(WIEN.plaene.aussen.trupps[0].etappen).toEqual(['hafen', 'werk', 'halle', 'dom']);
+  }, 120_000);
   it('Wer nichts tut, verliert, auf beiden Seiten', () => {
     expect(quote('nichts')).toBe(0);
     expect(quote('general', 'nichts')).toBeGreaterThanOrEqual(60);
@@ -38,7 +47,9 @@ describe('Stadtschlacht: Messwerte an 40 Startwerten', () => {
     expect(quote('aussen', 'sperre', 20)).toBeLessThan(40);
     expect(quote('mitte', 'sperre', 20)).toBeGreaterThan(70);
     expect(quote('mitte')).toBeLessThan(40);
-    expect(quote('aussen', 'igel', 20)).toBeLessThan(50);
+    /* Alle vier in der Altstadt halten Brücke und Tor, aber nicht den Weg über den Bahnhof. */
+    expect(quote('tor', 'igel', 20)).toBeLessThan(50);
+    expect(quote('aussen', 'igel', 20)).toBeGreaterThan(70);
     /* Kein Plan des Generals steht für sich allein, weder zu gut noch zu schlecht. */
     const plaene = (s: Seite): string[] => Object.keys(WIEN.plaene).filter(p => WIEN.plaene[p].seite === s);
     for (const a of plaene(0)) { const q = mittel(plaene(1).map(b => siegquote(reihe(8, { plaene: [a, b] })))); expect(q, a).toBeGreaterThan(25); expect(q, a).toBeLessThan(80); }

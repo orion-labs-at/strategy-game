@@ -24,7 +24,7 @@ const imSturm = (v: Verband): number => TRUPPEN[v.art].angriff * (v.art === 'pan
 export function denke(k: Schlacht, s: Seite): void {
   const kopf = k.generaele[s], stadt = karteVon(k).plan;
   if (kopf.neu || !k.bruecke && planVon(k, kopf.plan).trupps.some((t, i) => t.bruecke && kopf.trupps[i].verbaende.length)) uebernimm(k, s);
-  const plan = planVon(k, kopf.plan), boden = stadt.seiten[andere(s)].haelt.map(v => viertelNr(k, v)), t = uhr(k), kern = viertelNr(k, stadt.ziel), gleis = viertelNr(k, stadt.gleis.viertel), halle = ort(k, stadt.gleis.ort);
+  const plan = planVon(k, kopf.plan), boden = stadt.seiten[andere(s)].haelt.map(v => viertelNr(k, v)), t = uhr(k), kern = viertelNr(k, stadt.ziel);
   /* Wer hält, kümmert sich nicht um Gegner, die noch auf ihrem eigenen Boden stehen. */
   const feinde = k.gesehen[s].filter(e => e.art !== 'artillerie' && !(plan.trupps[0].halten && boden.includes(viertelVon(k, feldVon(k, e)))));
   const frei = (v: Verband): boolean => kaempft(v) && !v.eigen, posten = (i: number): number => ort(k, plan.trupps[i].etappen[kopf.trupps[i].etappe]);
@@ -83,11 +83,6 @@ export function denke(k: Schlacht, s: Seite): void {
       for (const v of leute) if (stoss && !(tr.sturm && viertelVon(k, feldVon(k, v)) !== kern)) schicke(k, s, v, 'vorruecken', feldVon(k, naechster(v))); else if (v.feuert < 0 && weitZu(k, v, heim) > 4) schicke(k, s, v, 'umgehen', heim);
       return;
     }
-    /* Ist der Bahnhof frei, soweit man weiß, holt ihn der Nächste. Dann kommt kein Zug mehr, und in der Altstadt geht der Mut aus. */
-    if (p.abstecher && tr.holt === undefined && leute.length > 1 && k.besitzer[gleis] !== s && tr.etappe >= letzte - 1) tr.holt = leute.filter(v => v.art === 'infanterie').sort((a, b) => weitZu(k, a, halle) - weitZu(k, b, halle) || a.nr - b.nr)[0]?.nr;
-    if (tr.holt !== undefined && feinde.some(e => weitZu(k, e, halle) <= G.umkreis)) tr.holt = -1;
-    const holt = leute.findIndex(v => v.nr === tr.holt);
-    if (holt >= 0) { const [v] = leute.splice(holt, 1); if (weitZu(k, v, halle) > 4) schicke(k, s, v, 'umgehen', halle); if (!leute.length) return; }
     const nah = leute.filter(v => weitZu(k, v, o) <= (tr.sturm ? 10 : 5)).length, wartet = p.wartet !== undefined && tr.etappe === 0 && t < G.wartet && kopf.trupps[0].etappe < p.wartet && truppen[0].length > 0 && feinde.filter(e => weitZu(k, e, posten(0)) <= G.umkreis).length < G.ballung;
     /* Ein begonnener Sturm wird zu Ende gegangen, auch wenn der Gegner gerade nicht zu sehen ist. */
     if (!da.length && tr.sturm && leute.some(v => v.weg.length && v.befehl === 'vorruecken' && weitZu(k, { x: punkt(k, v.ziel)[0], y: punkt(k, v.ziel)[1] }, o) <= 4)) return;

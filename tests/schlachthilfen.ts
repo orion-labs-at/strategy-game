@@ -1,12 +1,15 @@
 /* Spielweisen und Messungen für die Stadtschlacht. Die Skripte geben nur Befehle, wie ein Mensch es täte. */
-import { befiehl, neueSchlacht, schritt, type Gefechtsauftrag, type Schlacht, type Verband } from '../src/logik/schlacht';
+import { befiehl, neueSchlacht, schritt, type Befehl, type Gefechtsauftrag, type Schlacht, type Verband } from '../src/logik/schlacht';
 import { feldVon, ort, weit, weitZu } from '../src/logik/schlacht/feld';
 import { imGefecht, kaempft, sekunde, takte } from '../src/logik/schlacht/lage';
 import { ARTILLERIE, type Seite } from '../src/werte/schlacht';
 
 /** Wird vor jedem Schritt gerufen. Das Gedächtnis `m` gehört dem Skript. */
 type Skript = (k: Schlacht, s: Seite, m: Merker) => void;
-interface Merker { etappe: number; seit: number; sturm: boolean }
+interface Merker { etappe: number; seit: number; sturm: boolean; feuer?: number; ziel?: number }
+/** Wie viele Befehle der Angreifer in diesem Gefecht gab */
+export const befehle = new WeakMap<Schlacht, number>();
+const gib = (k: Schlacht, s: Seite, b: Befehl): boolean => { if (s === 0) befehle.set(k, (befehle.get(k) ?? 0) + 1); return befiehl(k, s, b).ok; };
 
 const ziele = (k: Schlacht, v: Verband, o: string): boolean => kaempft(v) && v.befehl === 'halten' && !v.weg.length && v.feuert < 0 && weitZu(k, v, ort(k, o)) > 4;
 const fuss = (k: Schlacht): Verband[] => k.verbaende.filter(v => v.seite === 0 && v.art !== 'artillerie' && kaempft(v));
@@ -21,43 +24,73 @@ const planmaessig = (weg: readonly string[]): Skript => (k, s, m) => {
   const o = ort(k, weg[m.etappe]), feinde = k.gesehen[s].filter(f => f.art !== 'artillerie' && alle.some(v => weit(v, f) < 13) && (weitZu(k, f, o) < 10 || k.takt - f.takt < takte(5) && alle.some(v => weit(v, f) < 7)));
   const ziel = feinde.find(f => alle.every(v => weit(v, f) >= ARTILLERIE.schutz)), feld = ziel ? feldVon(k, ziel) : !feinde.length && !m.etappe ? ort(k, weg[1]) : -1;
   if (kaempft(uhu) && feld >= 0) {
-    if (weitZu(k, uhu, feld) > ARTILLERIE.weit) { if (!uhu.weg.length) befiehl(k, s, { art: 'vorruecken', verbaende: [uhu.nr], ziel: ort(k, uhu.y < 9 ? 'anger' : 'kai') }); }
-    else if (uhu.befehl !== 'unterstuetzen' || weitZu(k, { x: feld % 60, y: Math.floor(feld / 60) }, uhu.ziel) > 3) befiehl(k, s, { art: 'unterstuetzen', verbaende: [uhu.nr], ziel: feld });
-  } else if (kaempft(uhu) && !feinde.length && uhu.befehl === 'unterstuetzen') befiehl(k, s, { art: 'halten', verbaende: [uhu.nr] });
+    if (weitZu(k, uhu, feld) > ARTILLERIE.weit) { if (!uhu.weg.length) gib(k, s, { art: 'vorruecken', verbaende: [uhu.nr], ziel: ort(k, uhu.y < 9 ? 'anger' : 'kai') }); }
+    else if (uhu.befehl !== 'unterstuetzen' || weitZu(k, { x: feld % 60, y: Math.floor(feld / 60) }, uhu.ziel) > 3) gib(k, s, { art: 'unterstuetzen', verbaende: [uhu.nr], ziel: feld });
+  } else if (kaempft(uhu) && !feinde.length && uhu.befehl === 'unterstuetzen') gib(k, s, { art: 'halten', verbaende: [uhu.nr] });
   if (!feinde.length) {
     m.seit = k.takt; m.sturm = false;
     if (m.etappe < weg.length - 1 && alle.filter(v => weitZu(k, v, o) < 7).length >= alle.length * 0.8) m.etappe++;
     /* Am Ende sucht er in der ganzen Altstadt, wer noch da ist. */
-    alle.forEach((v, i) => { const hin = ort(k, m.etappe < weg.length - 1 ? weg[m.etappe] : ['dom', 'brueckenkopf', 'suedtor', 'burg', 'dom'][i]); if (weitZu(k, v, hin) > 4 && !v.weg.length) befiehl(k, s, { art: 'vorruecken', verbaende: [v.nr], ziel: hin }); });
+    alle.forEach((v, i) => { const hin = ort(k, m.etappe < weg.length - 1 ? weg[m.etappe] : ['dom', 'brueckenkopf', 'suedtor', 'burg', 'dom'][i]); if (weitZu(k, v, hin) > 4 && !v.weg.length) gib(k, s, { art: 'vorruecken', verbaende: [v.nr], ziel: hin }); });
     return;
   }
   const frisch = alle.filter(v => v.moral > 44).reduce((n, v) => n + v.staerke, 0), dort = feinde.reduce((n, f) => n + f.staerke, 0), warte = k.takt - m.seit, z = [...feinde].sort((a, b) => weit(alle[0], a) - weit(alle[0], b))[0];
   if (!m.sturm && (warte > takte(10) && frisch > 2.4 * dort || warte > takte(45))) { m.sturm = true; m.seit = k.takt; }
   if (m.sturm && frisch < dort) { m.sturm = false; m.seit = k.takt; }
   for (const v of alle) {
-    if (v.moral < 40 && k.takt - v.getroffen < 12) befiehl(k, s, { art: 'zurueck', verbaende: [v.nr] });
-    else if (m.sturm) { if (v.befehl !== 'vorruecken' && v.feuert < 0 && v.moral > 46) befiehl(k, s, { art: 'vorruecken', verbaende: [v.nr], ziel: feldVon(k, z) }); }
-    else if (v.befehl === 'vorruecken' && weit(v, z) < 9) befiehl(k, s, { art: 'halten', verbaende: [v.nr] });
+    if (v.moral < 40 && k.takt - v.getroffen < 12) gib(k, s, { art: 'zurueck', verbaende: [v.nr] });
+    else if (m.sturm) { if (v.befehl !== 'vorruecken' && v.feuert < 0 && v.moral > 46) gib(k, s, { art: 'vorruecken', verbaende: [v.nr], ziel: feldVon(k, z) }); }
+    else if (v.befehl === 'vorruecken' && weit(v, z) < 9) gib(k, s, { art: 'halten', verbaende: [v.nr] });
   }
 };
-const schickeHin = (k: Schlacht, s: Seite, o: string): void => { const los = fuss(k).filter(v => ziele(k, v, o)); if (los.length) befiehl(k, s, { art: 'vorruecken', verbaende: los.map(v => v.nr), ziel: ort(k, o) }); };
-const verteile = (k: Schlacht, s: Seite, orte: readonly string[]): void => { if (k.takt % takte(5) === 0) orte.forEach((o, i) => { if (ziele(k, k.verbaende[6 + i], o)) befiehl(k, s, { art: 'umgehen', verbaende: [6 + i], ziel: ort(k, o) }); }); };
+/**
+ * Wie ein Mensch, der den Plan aus der Lagebesprechung nachspielt: alle zusammen zum nächsten Ort, sammeln, die Artillerie dorthin schießen lassen, wohin es weitergeht, nach 40 Sekunden alle los.
+ * Er schaut einmal je Sekunde hin, rettet niemanden einzeln und kommt mit rund zehn Befehlen aus.
+ */
+const skizze = (weg: readonly string[], rohrplaetze: readonly string[]): Skript => (k, s, m) => {
+  if (k.takt % takte(1)) return;
+  const alle = fuss(k), uhu = rohre(k), t = sekunde(k), hin = (o: string): void => { gib(k, s, { art: 'vorruecken', verbaende: alle.filter(v => v.moral >= 30).map(v => v.nr), ziel: ort(k, o) }); m.seit = k.takt; };
+  const schiess = (feld: number): void => {
+    if (!kaempft(uhu) || gib(k, s, { art: 'unterstuetzen', verbaende: [uhu.nr], ziel: feld })) return;
+    const [x, y] = [feld % 60, Math.floor(feld / 60)], platz = rohrplaetze.map(o => ort(k, o)).find(f => weitZu(k, { x, y }, f) <= ARTILLERIE.weit);
+    if (platz !== undefined) { gib(k, s, { art: 'vorruecken', verbaende: [uhu.nr], ziel: platz }); m.ziel = feld; }
+  };
+  if (!alle.length) return;
+  if (m.ziel !== undefined && uhu.befehl === 'halten' && !uhu.weg.length) { const feld = m.ziel; delete m.ziel; schiess(feld); }
+  if (!m.seit) { if (t < 3) return; hin(weg[0]); schiess(ort(k, weg[1])); return; }
+  const letzte = m.etappe >= weg.length - 1, o = ort(k, weg[m.etappe]);
+  if (letzte) { if (k.takt - m.seit > takte(60) && alle.some(v => !v.weg.length && v.feuert < 0 && weitZu(k, v, o) > 5)) hin(weg[m.etappe]); return; }
+  if (m.feuer === undefined) {
+    const da = alle.filter(v => !v.weg.length && weitZu(k, v, o) < 8).length >= alle.length * 0.7, wartet = k.takt - m.seit;
+    if (!(da && (wartet > takte(40) || !alle.some(v => v.feuert >= 0))) && wartet < takte(110)) return;
+    const n = ort(k, weg[m.etappe + 1]), z = k.gesehen[s].filter(e => e.art !== 'artillerie' && k.takt - e.takt < takte(20) && weitZu(k, e, n) < 13).sort((a, b) => weitZu(k, a, n) - weitZu(k, b, n))[0];
+    m.feuer = k.takt; schiess(z ? feldVon(k, z) : n);
+  } else if (k.takt - m.feuer >= takte(40)) { delete m.feuer; m.etappe++; hin(weg[m.etappe]); }
+};
+const schickeHin = (k: Schlacht, s: Seite, o: string): void => { const los = fuss(k).filter(v => ziele(k, v, o)); if (los.length) gib(k, s, { art: 'vorruecken', verbaende: los.map(v => v.nr), ziel: ort(k, o) }); };
+const verteile = (k: Schlacht, s: Seite, orte: readonly string[]): void => { if (k.takt % takte(5) === 0) orte.forEach((o, i) => { if (ziele(k, k.verbaende[6 + i], o)) gib(k, s, { art: 'umgehen', verbaende: [6 + i], ziel: ort(k, o) }); }); };
 export const SPIELWEISEN: Readonly<Record<string, Skript | null>> = {
   general: null,
   nichts: () => {},
   /** Alle fünf ohne Pause über die Brücke zum Dom, ohne Artillerie */
   frontal: (k, s) => { if (k.takt % takte(5) === 0) schickeHin(k, s, 'dom'); },
   /** Dasselbe außen herum: ohne Artillerie, ohne zu sammeln */
-  blind: (k, s, m) => { if (k.takt % takte(5)) return; const weg = ['hafen', 'werk', 'tor', 'dom'], alle = fuss(k); if (m.etappe < 3 && alle.some(v => weitZu(k, v, ort(k, weg[m.etappe])) < 5)) m.etappe++; schickeHin(k, s, weg[m.etappe]); },
+  blind: (k, s, m) => { if (k.takt % takte(5)) return; const weg = ['hafen', 'werk', 'halle', 'dom'], alle = fuss(k); if (m.etappe < 3 && alle.some(v => weitZu(k, v, ort(k, weg[m.etappe])) < 5)) m.etappe++; schickeHin(k, s, weg[m.etappe]); },
   /** Schießen lassen bis zur fünften Minute, dann alle hinüber */
   beschuss: (k, s, m) => {
     if (k.takt % takte(5)) return;
     const uhu = rohre(k), z = k.gesehen[s].find(e => e.art !== 'artillerie'), feld = z ? feldVon(k, z) : ort(k, 'brueckenkopf');
-    if (kaempft(uhu) && uhu.ziel !== feld && !uhu.weg.length) befiehl(k, s, weitZu(k, uhu, feld) > ARTILLERIE.weit ? { art: 'vorruecken', verbaende: [uhu.nr], ziel: ort(k, 'kai') } : { art: 'unterstuetzen', verbaende: [uhu.nr], ziel: feld });
+    if (kaempft(uhu) && uhu.ziel !== feld && !uhu.weg.length) gib(k, s, weitZu(k, uhu, feld) > ARTILLERIE.weit ? { art: 'vorruecken', verbaende: [uhu.nr], ziel: ort(k, 'kai') } : { art: 'unterstuetzen', verbaende: [uhu.nr], ziel: feld });
     if (sekunde(k) > 300) SPIELWEISEN.frontal!(k, s, m);
   },
-  aussen: planmaessig(['hafen', 'werk', 'tor', 'dom']),
+  aussen: planmaessig(['hafen', 'werk', 'halle', 'dom']),
+  /** Derselbe gute Plan, aber durch das Tor statt über den Bahnhof */
+  tor: planmaessig(['hafen', 'werk', 'tor', 'dom']),
   mitte: planmaessig(['nordufer', 'brueckenkopf', 'dom']),
+  /** Den vorgeschlagenen Plan nachgespielt */
+  skizzeAussen: skizze(['hafen', 'werk', 'halle', 'dom'], ['anger', 'kai']),
+  /** Den Plan über die Brücke genauso nachgespielt */
+  skizzeBruecke: skizze(['nordufer', 'brueckenkopf', 'dom'], ['kai']),
   /** Verteidiger: alle vier in die Altstadt und nie wieder hinaus */
   igel: (k, s) => verteile(k, s, ['dom', 'domost', 'suedtor', 'brueckenkopf']),
   /** Verteidiger: alle vier zwischen Industrie und Tor. Wer außen herum kommt, läuft hinein, die Brücke steht offen. */

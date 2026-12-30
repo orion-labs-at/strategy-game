@@ -92,23 +92,23 @@ export const WIEN: Stadtplan = {
       ['Dann alle hinüber, schnell.', 'Auf der Brücke gibt es keine Deckung.'],
       ['Von dort zum Dom.', 'Kurz, aber teuer.']],
     trupps: [{ etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 4, panzer: 1, bruecke: true }] },
-    aussen: { seite: 0, name: 'Außen herum', schritte: [
+    aussen: { seite: 0, name: 'Außen herum', vorschlag: true, schritte: [
       ['Alle über den Hafen.', 'Der lange Weg ist der sichere.'],
-      ['Uhu räumt vor.', 'Erst das Werk, dann das Tor zur Altstadt.'],
-      ['Von der Seite in die Altstadt.', 'Die Brücke lassen wir links liegen.']],
-    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 4, panzer: 1, abstecher: true }] },
+      ['Uhu räumt vor.', 'Erst das Werk, dann den Bahnhof. Fällt der, kommt kein Zug mehr.'],
+      ['Von hinten in die Altstadt.', 'Dort rechnet er nicht mit uns. Die Brücke lassen wir links liegen.']],
+    trupps: [{ etappen: ['hafen', 'werk', 'halle', 'dom'], infanterie: 4, panzer: 1 }] },
     zange: { seite: 0, name: 'In die Zange', schritte: [
       ['Uhu schießt zuerst.', 'Artillerie dorthin, wo sich der Gegner eingerichtet hat.'],
-      ['Zwei Verbände und Wisent gehen außen herum.', 'Über Hafen und Industrie. Das dauert, aber es zieht ihn von der Brücke weg.'],
+      ['Zwei Verbände und Wisent gehen außen herum.', 'Über Hafen, Werk und Bahnhof. Das dauert, aber es zieht ihn von der Brücke weg.'],
       ['Dann erst die Brücke.', 'Die anderen zwei stoßen hinüber, wenn der Gegner nach hinten schaut.']],
-    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 2, panzer: 1 }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 2, wartet: 1, bruecke: true }] },
+    trupps: [{ etappen: ['hafen', 'werk', 'halle', 'dom'], infanterie: 2, panzer: 1 }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 2, wartet: 1, bruecke: true }] },
     riegel: { seite: 1, name: 'Riegel mit Reserve', schritte: [
       ['Einer an der Brücke, einer in der Industrie.', 'Das sind die zwei Wege, die er hat.'],
       ['Einer am Bahnhof.', 'Hältst du ihn, kommt ein Zug mit Verstärkung.'],
       ['Einer wartet am Tor zur Altstadt.', 'Er geht dorthin, wo es brennt.']],
     trupps: [
-      { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true }, { etappen: ['werk', 'tor', 'domost'], infanterie: 1, halten: true },
-      { etappen: ['tor'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 1, 3] },
+      { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true }, { etappen: ['werk', 'suedtor', 'domost'], infanterie: 1, halten: true },
+      { etappen: ['tor'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 1, 5] },
     kern: { seite: 1, name: 'Altstadt halten', schritte: [
       ['Drei in die Altstadt.', 'Einer an der Brücke, einer am Tor, einer am Dom. Dicke Mauern, enge Straßen.'],
       ['Einer am Bahnhof.', 'Dort kommt die Verstärkung an.'],

@@ -3,7 +3,7 @@ import { MORAL, type Seite, type Truppe } from '../../werte/schlacht';
 import { zufall } from '../zufall';
 import { sehe } from './bewegung';
 import { karteVon, viertelNr } from './feld';
-import { neuerGeneral, plaeneFuer, uebernimm } from './plan';
+import { neuerGeneral, plaeneFuer, planVon, uebernimm } from './plan';
 import type { Gefechtsauftrag, Schlacht, Stadtstand, Verband } from './typen';
 
 /** Nummer der Form. Ältere gespeicherte Gefechte werden abgelehnt. */
@@ -29,7 +29,7 @@ export function neueSchlacht(a: Gefechtsauftrag): Schlacht {
   for (const s of [0, 1] as const) for (const t of a.truppen?.[s] ?? m.plan.seiten[s].truppen) k.verbaende.push(neuerVerband(k.verbaende.length, s, t));
   for (const s of [0, 1] as const) {
     const wurf = zufall(k);
-    if (plaeneFuer(k, s).length) uebernimm(k, s, { wurf, fest: a.plaene?.[s] });
+    if (plaeneFuer(k, s).length) uebernimm(k, s, { wurf, fest: a.plaene?.[s] ?? (s === a.selbst ? plaeneFuer(k, s).find(n => planVon(k, n).vorschlag) : undefined) });
     k.generaele[s].an = s !== a.selbst;
   }
   sehe(k);
