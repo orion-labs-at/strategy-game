@@ -6,11 +6,11 @@
  * Dazwischen zeichnet das Bild zwischen `vorher` und `lage` weich weiter. Bei einer offenen Frage steht `schritt` von selbst still.
  */
 import {
-  aufstellungProblem, aussicht, feldVon, gefahren, gefragt, haltNachPlan, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, naechsterSchritt, offen, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
+  aufstellungProblem, aussicht, feldVon, gefahren, gefragt, haltNachPlan, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, naechsterSchritt, offen, ort, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
   type Haus, type Schlacht, type Truppenbefehl, type Verband, type Zustand,
 } from './logik/schlacht';
 import { ARTILLERIE, GENERAL, KAMPF, SCHLACHT, TRUPPEN, VIERTELKAMPF, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
-import { ANLAESSE, ENDEN, FRAGEN, FUNK, GEFECHT, GENERALNAME, GRUENDE, HINWEISE, KNAPP, LAGEFUNK, MARKEN, PREIS, SCHRITTE, ZAHLWORT } from './werte/schlachttexte';
+import { ANLAESSE, ANSAGEN, ENDEN, FRAGEN, FUNK, GEFECHT, GENERALNAME, GRUENDE, HINWEISE, KNAPP, LAGEFUNK, MARKEN, PREIS, SCHRITTE, ZAHLWORT } from './werte/schlachttexte';
 import { fuelle } from './werte/themen';
 
 export { alsText, ausText, befiehl, gefragt, neueSchlacht, schritt, sichtfeld, stadtstand } from './logik/schlacht';
@@ -216,13 +216,26 @@ function verliert(k: Schlacht, v: Verband): boolean {
   const g = k.verbaende[v.feuert], ort = feldVon(k, g);
   return k.takt - v.getroffen < takte(2) && k.takt - v.seit > takte(10) && k.takt - g.beschossen > takte(10) && deckung(k, g.seite, ort) > Math.max(1, deckung(k, v.seite, feldVon(k, v))) && wieEsSteht(k, v.seite, [v], ort) !== 'gut';
 }
+const reihum = (namen: readonly string[]): string => namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : namen[0];
+/** Was der General mit den eigenen Leuten gerade vorhat, in einem Satz. null, wenn er nicht führt */
+export function ansage(k: Schlacht, wir: Seite): string | null {
+  const kopf = k.generaele[wir], plan = planVon(k, kopf.plan), stadt = karteVon(k).plan;
+  if (!kopf.an || k.phase !== 'gefecht') return null;
+  const da = kopf.trupps.map((tr, i) => ({ tr, t: plan.trupps[i], namen: tr.verbaende.map(nr => k.verbaende[nr]).filter(kaempft).map(v => v.name) })).filter(x => x.namen.length), anzahl = da.reduce((n, x) => n + x.namen.length, 0), wer = (namen: readonly string[]): string => namen.length > 1 && namen.length === anzahl ? ANSAGEN.alle : reihum(namen);
+  if (!da.length) return null;
+  const sturm = da.filter(x => x.tr.sturm), hilft = da.find(x => x.tr.hilft !== undefined), uhu = k.verbaende.find(v => v.seite === wir && v.art === 'artillerie' && kaempft(v) && v.befehl === 'unterstuetzen');
+  if (da[0].t.halten) return sturm.length ? fuelle(ANSAGEN.kern, { v: wer(sturm.flatMap(x => x.namen)) }) : hilft ? fuelle(ANSAGEN.hilfe, { v: wer(hilft.namen), b: stadt.viertel[viertelVon(k, ort(k, plan.trupps[hilft.tr.hilft!].etappen[0]))]?.name }) : ANSAGEN.posten;
+  const { tr, t, namen } = sturm[0] ?? da[0], steht = tr.verbaende.map(nr => k.verbaende[nr]).filter(kaempft).every(v => !v.weg.length);
+  if (tr.sturm && tr.gegen !== undefined) return fuelle(ANSAGEN.sturm, { v: wer(namen), g: k.verbaende[tr.gegen].name });
+  return tr.gegen !== undefined && steht && uhu ? fuelle(ANSAGEN.feuer, { u: uhu.name }) : fuelle(ANSAGEN.marsch, { v: wer(namen), b: stadt.wohin[t.etappen[tr.etappe]][0] });
+}
 export interface Planzeile { text: string; /** Leer, solange nur zu warten ist */ befehle: Truppenbefehl[]; /** Wer als Nächstes wohin geht */ leute: number[]; ziel: number }
 /** Was der Plan aus der Besprechung als Nächstes vorsieht. null, solange die Leute laufen oder kämpfen, und für den, der hält */
 export function planschritt(k: Schlacht, wir: Seite): Planzeile | null {
   const p = naechsterSchritt(k, wir);
   if (!p) return null;
   const alle = k.verbaende.filter(v => v.seite === wir && v.art !== 'artillerie' && kaempft(v)), namen = p.leute.map(nr => k.verbaende[nr].name), [wohin, worauf] = karteVon(k).plan.wohin[p.ort];
-  const art = p.art === 'warte' && !p.noch ? 'faehrt' : p.art, v = namen.length === alle.length && namen.length > 1 ? SCHRITTE.alle : namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : namen[0];
+  const art = p.art === 'warte' && !p.noch ? 'faehrt' : p.art, v = namen.length === alle.length && namen.length > 1 ? SCHRITTE.alle : reihum(namen);
   return { text: fuelle(SCHRITTE[art], { v, u: p.geschuetz === undefined ? undefined : k.verbaende[p.geschuetz].name, n: Math.ceil(p.noch), b: art === 'vor' || art === 'rohre' ? wohin : worauf }), befehle: p.befehle, leute: p.leute, ziel: p.ziel };
 }
 export interface Anlass { nr: number; art: keyof typeof ANLAESSE; text: string }

@@ -1,6 +1,7 @@
 import { besprechung, schlussbericht, stadtzustand, type Frage } from '../../schlachtsicht';
 import { h, type Kind } from '../buero/baustein';
 import type { Gefecht } from './gefecht';
+import { generalname } from './rat';
 import { malePlan } from './skizze';
 import { BESPRECHUNG, SCHLUSS } from './texte';
 
@@ -57,8 +58,10 @@ export class Blatt {
     const { g } = this, b = schlussbericht(g.lauf.k, g.lauf.wir);
     if (!b) return;
     const zeile = (name: string, [du, er]: readonly Kind[]) => h('tr', {}, h('th', { scope: 'row' }, name), h('td', {}, du), h('td', {}, er)), von = (i: 0 | 1): string => fuelle(SCHLUSS.von, { n: b.gewichen[i], alle: b.verbaende[i] });
+    /* Wer den General hat machen lassen, soll seinen Sieg nicht für den eigenen halten. */
+    const anteil = g.lauf.gefuehrt / (b.sekunden || 1), fuehrte = anteil < 0.1 ? null : fuelle(anteil > 0.9 ? SCHLUSS.general : SCHLUSS.beide, { g: generalname(g.lauf), m: Math.max(1, Math.round(g.lauf.gefuehrt / 60)), alle: Math.round(b.sekunden / 60) });
     this.lege(b.titel, h('section', { class: 'papier gblatt schmal' },
-      h('small', { class: 'kopfzeile' }, fuelle(SCHLUSS.akte, { m: Math.floor(b.sekunden / 60), s: String(b.sekunden % 60).padStart(2, '0') })), h('h1', { tabindex: -1 }, b.titel), h('p', {}, b.satz),
+      h('small', { class: 'kopfzeile' }, fuelle(SCHLUSS.akte, { m: Math.floor(b.sekunden / 60), s: String(b.sekunden % 60).padStart(2, '0') })), h('h1', { tabindex: -1 }, b.titel), h('p', {}, b.satz), fuehrte && h('p', {}, fuehrte),
       b.gruende.length ? h('h2', {}, SCHLUSS.warum) : null, b.gruende.length ? h('ol', { class: 'gruende' }, ...b.gruende.map(x => h('li', {}, h('b', {}, x.titel), ` ${x.satz}`))) : null,
       h('table', {}, h('thead', {}, h('tr', {}, h('td', {}), h('th', { scope: 'col' }, SCHLUSS.du), h('th', { scope: 'col' }, SCHLUSS.gegner))), h('tbody', {}, zeile(SCHLUSS.ausgefallen, b.ausgefallen.map(String)), zeile(SCHLUSS.gefangen, b.gefangen.map(String)), zeile(SCHLUSS.gewichen, [von(0), von(1)]))),
       h('p', { class: 'ernst' }, h('b', {}, SCHLUSS.preis), ` ${b.preis.saetze.join(' ')}`),

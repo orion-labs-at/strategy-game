@@ -28,7 +28,7 @@ export function leitzeile(l: Gefechtslauf): Leitzeile | null {
     // Bereit stehen sie nur, solange noch keiner kämpft.
     if (!anlass && l.eigene().every(x => !x.feuertAuf && (x.haltung === 'steht' || x.haltung === 'kniet'))) return { zeile: RAT.warte };
   }
-  if (l.general) return leute.length ? null : { zeile: setzeEin(RAT.general, { g }) };
+  if (l.general) return leute.length || l.ansage === null ? null : { zeile: l.ansage ? setzeEin(RAT.ansage, { g, b: l.ansage }) : setzeEin(RAT.general, { g }) };
   if (plan && !(anlass && DRINGEND.includes(anlass.art))) return plan;
   return anlass ? { zeile: [anlass.text, ''], anlass } : null;
 }

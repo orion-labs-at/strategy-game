@@ -1,5 +1,5 @@
 import {
-  aufstellungsgrund, BEFEHLSTEXTE, befiehl, ereignisse, frage, neueSchlacht, planschritt, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
+  ansage, aufstellungsgrund, BEFEHLSTEXTE, befiehl, ereignisse, frage, neueSchlacht, planschritt, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
   type Befehlsart, type Ereignis, type Ergebnis, type Planzeile, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Truppenbefehl, type Verbandsansicht,
 } from '../../schlachtsicht';
 import { AUSSICHT, BLEIBT, KEIN_SCHRITT, SCHON_SICHER } from './texte';
@@ -18,6 +18,8 @@ const FERTIG: Ergebnis = { ok: true };
 const SOFORT: readonly Befehlsart[] = ['halten', 'zurueck'];
 /** Beim Aufstellen rastet ein Verband auf dem nächsten erlaubten Feld ein, höchstens so weit weg. */
 const RASTET = 2.6;
+/** So viele Sekunden bleibt eine Ansage des Generals stehen. */
+const SPRICHT = 6;
 const weit = (a: Punkt, b: Punkt): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const RUNDUM: readonly Punkt[] = Array.from({ length: 25 }, (_, i): Punkt => [i % 5 - 2, Math.floor(i / 5) - 2]).filter(p => weit(p, [0, 0]) <= RASTET).sort((a, b) => weit(a, [0, 0]) - weit(b, [0, 0]));
 
@@ -48,6 +50,10 @@ export class Gefechtslauf {
   pause = false;
   /** Hat der Spieler schon einmal selbst befohlen? */
   befohlen = false;
+  /** So viele Sekunden dieses Gefechts hat der General geführt. */
+  gefuehrt = 0;
+  /** Seine letzte Ansage und seit wann sie da steht. Er redet nicht dazwischen: Jede steht erst eine Weile. */
+  private wort = { text: '', ab: -Infinity };
   private besprochen = false;
   /** Anteil des laufenden Schritts, 1 heißt: Alle stehen, wo die Regeln sie sehen */
   rest = 1;
@@ -69,9 +75,13 @@ export class Gefechtslauf {
     /* Bei einer Frage und am Schluss geht der letzte Schritt noch weich zu Ende. */
     if (this.steht) { if (!this.pause && this.phase !== 'aufstellung') this.rest = Math.min(1, this.rest + sekunden * this.tempo / SCHRITT); return; }
     this.rest += sekunden * this.tempo / SCHRITT;
-    while (this.rest >= 1 && !this.steht) { this.rest--; schritt(this.k); jeSchritt(ereignisse(this.k, this.wir)); }
+    while (this.rest >= 1 && !this.steht) { this.rest--; schritt(this.k); if (this.general) this.gefuehrt += SCHRITT; jeSchritt(ereignisse(this.k, this.wir)); }
     this.siebe();
+    const neu = ansage(this.k, this.wir);
+    if (neu && neu !== this.wort.text && this.sekunden - this.wort.ab >= SPRICHT) this.wort = { text: neu, ab: this.sekunden };
   }
+  /** Was der General gerade ansagt. Leer, wenn er eben erst übernommen hat, null, wenn er schweigt */
+  get ansage(): string | null { return this.general && this.sekunden - this.wort.ab < SPRICHT ? this.wort.text : null; }
 
   /* ---------- Auswahl ---------- */
 
@@ -174,7 +184,7 @@ export class Gefechtslauf {
     this.planTakt = -1; const p = this.naechstes(); this.planTakt = -1;
     return p?.befehle.length ? this.fuehreAus(p.befehle) : { ok: false, grund: p?.text ?? KEIN_SCHRITT };
   }
-  setzeGeneral(an: boolean): void { befiehl(this.k, this.wir, { art: 'general', an }); this.brichAb(); }
+  setzeGeneral(an: boolean): void { befiehl(this.k, this.wir, { art: 'general', an }); this.wort = { text: '', ab: this.sekunden }; this.brichAb(); }
   antworte(ja: boolean): Ergebnis { return befiehl(this.k, this.wir, { art: 'antwort', ja }); }
   gibAuf(): void { befiehl(this.k, this.wir, { art: 'aufgeben' }); }
 

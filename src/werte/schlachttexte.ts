@@ -117,6 +117,10 @@ export const PREIS = {
 export const SCHRITTE = {
   vor: 'Als Nächstes {v} {b}.', feuer: 'Lass erst {u} auf {b} schießen.', rohre: '{u} muss näher heran, bevor es {b} geht.', warte: '{u} schießt noch {n} Sekunden auf {b}, dann geht es weiter.', faehrt: '{u} fährt in Stellung, dann geht es weiter.', alle: 'alle',
 } as const;
+/** Was der General über seinen eigenen Plan sagt, wenn er führt */
+export const ANSAGEN = {
+  marsch: '{v} {b}.', sturm: 'Sturm auf {g}! {v} los!', feuer: 'Noch nicht. Erst soll {u} wirken.', posten: 'Alle bleiben auf ihren Posten.', hilfe: '{v} geht zu Hilfe, dorthin, wo es brennt: {b}.', kern: '{v} zurück in die Altstadt, sofort!', alle: 'Alle',
+} as const;
 export const ANLAESSE = {
   matt: '{v} hält das nicht mehr lange durch. Zurückziehen?', offen: '{v} verliert gegen {g}: Der sitzt im Haus, deine Leute stehen offen. Lass erst die Artillerie schießen, dann alle zugleich.', ruht: '{v} ist wieder bei Kräften und wartet auf einen Befehl.', rohre: '{v} schießt gerade nicht. Gib ein Ziel.', eigeneNah: '{v} schweigt, weil eigene Leute im Ziel stehen.',
   frei: '{v} steht ohne Gegner da.', steckt: '{v} kommt an der Barrikade nicht vorbei.', umgangen: '{v} ist abgeschnitten.',

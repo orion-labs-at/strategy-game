@@ -19,7 +19,7 @@ export const RAT = {
   zieheBarrikade: ['Zieh die Barrikade auf eine markierte Straße.', 'Panzer kommen nicht vorbei, Infanterie muss sie erst räumen.'],
   sprengung: ['Die Brücke fliegt in {n} Sekunden in die Luft.', 'Weg von dort!'], zielen: ['{b}: Klick auf das Ziel.', 'Esc bricht ab.'], tasten: ['Die Eingabetaste bestätigt.', 'Esc bricht ab.'],
   general: ['{g} führt.', 'Du kannst jederzeit eingreifen.'],
-  plan: ['Der Plan:', '{b}'], waehle: ['Klick auf einen Verband.', 'Mehrere wählst du mit einem Rahmen.'], warte: ['Deine Leute stehen bereit.', 'Schau, wo der Gegner kommt, und schick dort Hilfe hin.'],
+  ansage: ['{g}:', '{b}'], plan: ['Der Plan:', '{b}'], waehle: ['Klick auf einen Verband.', 'Mehrere wählst du mit einem Rahmen.'], warte: ['Deine Leute stehen bereit.', 'Schau, wo der Gegner kommt, und schick dort Hilfe hin.'],
   zug: ['Zieh von {v} zum Ziel.', 'Oder drück Vorrücken und klick dann hin.'], zugRohre: ['Zieh von {v} auf ein Ziel.', 'Dorthin schießt dann die Artillerie.'],
 } as const satisfies Readonly<Record<string, Zeile>>;
 export const NIEMAND: Zeile = ['Niemand gewählt', 'Klick auf einen Verband'];
@@ -44,6 +44,7 @@ export const BESITZ = { wir: 'Deins', die: 'Gegner', offen: 'Umkämpft', ziel: '
 
 export const SCHLUSS = {
   akte: 'Manöverbericht nach {m}:{s} Minuten', warum: 'Warum es so kam', du: '■ Du', gegner: '◆ Gegner', ausgefallen: 'Ausgefallen', gefangen: 'Gefangen', gewichen: 'Verlorene Verbände', von: '{n} von {alle}', preis: 'Der Preis:',
+  general: 'Geführt hat {g}.', beide: '{g} hat {m} von {alle} Minuten geführt, den Rest du.',
   nochmal: 'Noch einmal, gleiche Lage', tauschen: 'Seite tauschen', menue: 'Zum Startmenü',
 };
 export const MENUE = { titel: 'Gefecht angehalten', weiter: 'Weiter', vorn: 'Noch einmal von vorn', aufgeben: 'Gefecht aufgeben', sicher: { aufgeben: 'Wirklich aufgeben?', vorn: 'Wirklich von vorn?' } as Readonly<Record<string, string>>, folge: 'Das Gefecht ist dann verloren.', menue: 'Zum Startmenü' };
@@ -58,7 +59,8 @@ export const STEUERUNG: readonly (readonly [string, string])[] = [
   ['Tab, Strg und A', 'Nächster Verband, alle'],
   ['N', 'Dorthin, wo du gebraucht wirst'],
   ['G', 'General übernimmt, an und aus'],
-  ['B, P', 'Gefecht beginnen, Plan des Generals'],
+  ['B', 'Gefecht beginnen'],
+  ['P', 'Aufstellen nach Plan, im Gefecht der nächste Schritt'],
   ['Rechte Maustaste ziehen, WASD', 'Karte schieben'],
   ['Klick auf die kleine Karte', 'Dorthin springen'],
   ['Q und E', 'Karte drehen'],

@@ -361,5 +361,16 @@ describe('Texte und Grenzen', () => {
     for (const d of ['leitstand.ts', 'menue.ts', 'eingabe.ts', 'gefecht/tor.ts']) expect(readFileSync(`src/oberflaeche/${d}`, 'utf8').replace(/import type .*/g, ''), d).not.toMatch(/from '[./]*(gefecht\/|\w+\/schlacht\/)?(gefecht|leiste|blatt|schlachtbuehne)'/);
     expect(readFileSync('src/oberflaeche/gefecht/tor.ts', 'utf8')).toContain("await import('./gefecht')");
   });
+  it.each([0, 1] as const)('der General sagt kurz an, was er vorhat, und schweigt dazwischen (Seite %i)', wir => {
+    const l = im(wir, 3), gesagt: string[] = []; l.setzeGeneral(true); let da = 0, n = 0;
+    for (; l.phase === 'gefecht'; n++) {
+      if (l.frage) l.antworte(false);
+      const r = leitzeile(l); if (r && !r.eilt) { da++; if (gesagt.at(-1) !== r.zeile.join(' ')) gesagt.push(r.zeile.join(' ')); }
+      l.vergehe(0.25);
+    }
+    expect(gesagt.slice(0, 2)).toEqual(['Rettensteiner führt. Du kannst jederzeit eingreifen.', wir ? 'Rettensteiner: Alle bleiben auf ihren Posten.' : 'Rettensteiner: Alle zum Hafen.']);
+    expect(gesagt.length).toBeGreaterThan(4); expect(da / n, 'die Zeile steht nicht das ganze Gefecht').toBeLessThan(0.4);
+    expect(gesagt.join()).not.toMatch(/undefined|\{/); expect(l.gefuehrt).toBeCloseTo(l.sekunden, 0);
+  });
   it('ein aufgegebenes Gefecht endet sofort und ohne Gründe', () => { const l = im(0); befiehl(l.k, 0, { art: 'aufgeben' }); expect([l.phase, schlussbericht(l.k, 0)!.gruende]).toEqual(['ende', []]); });
 });

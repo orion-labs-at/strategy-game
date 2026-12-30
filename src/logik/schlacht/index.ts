@@ -3,7 +3,7 @@ export * from './typen';
 export { hatBeobachter, schweigt } from './artillerie';
 export { werteAus, type Auswertung, type Grund } from './auswertung';
 export { befiehl, plane } from './befehle';
-export { feldVon, istRad, karteVon, punkt, viertelVon, weit, weitZu, type Haus, type Karte } from './feld';
+export { feldVon, istRad, karteVon, ort, punkt, viertelVon, weit, weitZu, type Haus, type Karte } from './feld';
 export { gefahren, gefragt, imGefecht, istMatt, istSichtbar, kaempft, ortswert, sekunde, sichtfeld, steht, stufe, takte } from './lage';
 export { haltNachPlan, naechsterSchritt, planVon, plaeneFuer } from './plan';
 export { aussicht } from './general';
