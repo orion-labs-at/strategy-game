@@ -107,8 +107,9 @@ export class Berater {
   private male(sofort = false): void {
     const { leitstand } = this, { lage, spiel } = leitstand;
     // Am Wahlabend und nach dem Ende einer Amtszeit hat sie nichts mehr zu raten.
-    this.kasten.hidden = !leitstand.einstellungen.berater || leitstand.ende.offen || !!lage.ende;
-    if (this.kasten.hidden || leitstand.menue.offen || !this.neu(sofort || !this.stand)) return;
+    const weg = !leitstand.einstellungen.berater || leitstand.ende.offen || !!lage.ende;
+    if (weg) this.kasten.hidden = true;
+    if (weg || leitstand.menue.offen || !this.neu(sofort || !this.stand)) return;
     const z = this.hole(lage), b: Blick = { lage, spiel, leitstand, anfang: z.anfang, raete: spiel.berater(), fragen: leitstand.offeneFragen() };
     const { kurz } = this, { kabinett, mitreden } = leitstand, liste = kurz ? [...KURZ, ...EINFUEHRUNG.filter(s => s.amt && deins(kabinett, s.amt))] : EINFUEHRUNG;
     const geschafft = z.vorbei ? [] : liste.filter(s => !z.fertig.includes(s.nr) && s.geschafft!(b));
@@ -123,6 +124,7 @@ export class Berater {
     const spruch = lage.zeit.pause && !neu && !raete.some(r => r.dringend) ? leitstand.satire.spruch : null;
     // Hat sie nichts zu sagen, gehört der Platz der Karte.
     if (kurz && !neu && !schritt && !raete.length && !wahl) { this.kasten.hidden = true; this.stand = ''; return; }
+    this.kasten.hidden = false;
     const stand = JSON.stringify([lage.startwert, spruch, this.zu, neu && [neu.nr, neu.text(b)], wahl?.in, wahl?.text, schritt && [schritt.nr, schritt.text(b), z.fertig.length], raete.map(r => [r.text, r.grund, r.fehlt])]);
     if (stand === this.stand) return;
     this.stand = stand;

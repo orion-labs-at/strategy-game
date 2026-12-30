@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { angebote, ministerfrage } from '../src/oberflaeche/buero/ministerteile';
-import { deins, ratsamt } from '../src/oberflaeche/berater';
+import { Berater, deins, ratsamt } from '../src/oberflaeche/berater';
 import { Kabinettsleiste } from '../src/oberflaeche/leiste';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
 import { arme, koerper, ministerbild } from '../src/oberflaeche/minister';
@@ -65,6 +65,21 @@ describe('Elsbeth schweigt, wo jemand sitzt', () => {
     expect(ratsamt({ ziel: { art: 'bauen', typ: 'wohnhaus', feld: 3 }, aktion: null } as never)).toBe('wirtschaft');
     expect(ratsamt({ ziel: null, aktion: { art: 'steuer' } } as never)).toBe('finanzen');
     expect(ratsamt({ ziel: { art: 'staat', reiter: 'parlament' }, aktion: null } as never)).toBe('inneres');
+  });
+
+  it('taucht unter dem Pausenmenü nicht mit etwas wieder auf, das schon erledigt ist', () => {
+    const spiel = neu();
+    for (const v of spiel.kabinett()!.vorschlag) spiel.befehl(v.aktion);
+    spiel.vergehe(0.1);
+    const l = { lage: spiel.lage(), spiel, kabinett: spiel.kabinett(), mitreden: 'normal', entlastet: true, gedaempft: true, einstellungen: { berater: true }, ende: { offen: false }, menue: { offen: false }, verdeckt: false, satire: { spruch: null }, schlange: { bitte: () => 'ja' }, offeneFragen: () => [] };
+    const b = new Berater(l as unknown as Leitstand), kasten = b.kasten as unknown as Element;
+    b.aktualisiere();
+    expect([kasten.hidden, kasten.text.includes('Einführung beenden')]).toEqual([false, true]);
+    kasten.alle('schluss')[0].melde('click');
+    expect(kasten.hidden).toBe(true);
+    l.menue.offen = true;
+    b.aktualisiere();
+    expect(kasten.hidden).toBe(true);
   });
 
   it('spricht für leere Stühle und für „Ich selbst“', () => {

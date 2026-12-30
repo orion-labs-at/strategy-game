@@ -20,6 +20,7 @@ export class Element extends Knoten {
   toggleAttribute(k: string, an: boolean): void { if (an) this.setAttribute(k, ''); else this.removeAttribute(k); }
   readonly classList = { toggle: (): void => {} };
   append(...neue: (Knoten | string)[]): void { for (const k of neue) this.insertBefore(typeof k === 'string' ? Object.assign(new Knoten('#text', 3), { nodeValue: k }) : k, null); }
+  replaceChildren(...neue: (Knoten | string)[]): void { for (const k of [...this.childNodes]) k.remove(); this.append(...neue); }
   insertBefore(k: Knoten, vor: Knoten | null): void { k.remove(); k.parentNode = this; this.childNodes.splice(vor ? this.childNodes.indexOf(vor) : this.childNodes.length, 0, k); }
   cloneNode(): Element { const k = new Element(this.nodeName); for (const a of this.attributes) k.setAttribute(a.name, a.value); k.innerHTML = this.innerHTML; return k; }
   contains(k: Knoten | null): boolean { return !!k && (k === this || this.contains(k.parentNode)); }
