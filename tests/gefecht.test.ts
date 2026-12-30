@@ -148,7 +148,7 @@ describe('Alles nur mit der Tastatur', () => {
 
   it('gibt einen ganzen Befehl: Verband, Befehl, Ziel, Eingabe', () => {
     const l = im(0); l.naechster(1); expect(l.auswahl).toEqual([l.eigene()[0].nr]); expect(l.zielt).toBe(false);
-    l.druecke('vorruecken'); expect(l.zielt).toBe(true); l.ruecke([0, 1]); expect(l.marke).toBeGreaterThanOrEqual(0);
+    l.druecke('vorruecken'); expect(l.zielt).toBe(true); l.ruecke([0, 1]); expect(l.marke).toBeGreaterThanOrEqual(0); expect(leitzeile(l)!.zeile).toEqual(texte.RAT.tasten);
     const { marke } = l; expect(l.bestaetige().ok).toBe(true); expect([l.marke, l.befehl]).toEqual([-1, null]);
     const { ziel } = l.gewaehlte()[0]; expect(Math.hypot(ziel![0] - l.punkt(marke)[0], ziel![1] - l.punkt(marke)[1])).toBeLessThan(6);
   });

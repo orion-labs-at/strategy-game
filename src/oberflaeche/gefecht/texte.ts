@@ -17,7 +17,7 @@ export type Zeile = readonly [string, string];
 export const RAT = {
   planmaessig: ['Alles steht nach Plan.', 'Zieh Verbände, wenn du es anders willst.'], ziehe: ['Zieh {v}, wohin du willst.', 'Die Schilde zeigen Deckung.'], zieheRohre: ['Zieh {v}, wohin du willst.', 'Der Kreis zeigt, wie weit die Artillerie reicht.'],
   zieheBarrikade: ['Zieh die Barrikade auf eine markierte Straße.', 'Panzer kommen nicht vorbei, Infanterie muss sie erst räumen.'],
-  sprengung: ['Die Brücke fliegt in {n} Sekunden in die Luft.', 'Weg von dort!'], zielen: ['{b}: Klick auf das Ziel.', 'Esc bricht ab.'],
+  sprengung: ['Die Brücke fliegt in {n} Sekunden in die Luft.', 'Weg von dort!'], zielen: ['{b}: Klick auf das Ziel.', 'Esc bricht ab.'], tasten: ['Die Eingabetaste bestätigt.', 'Esc bricht ab.'],
   general: ['{g} führt.', 'Du kannst jederzeit eingreifen.'],
   waehle: ['Klick auf einen Verband.', 'Mehrere wählst du mit einem Rahmen.'], warte: ['Deine Leute stehen bereit.', 'Schau, wo der Gegner kommt, und schick dort Hilfe hin.'],
   zug: ['Zieh von {v} zum Ziel.', 'Oder drück Vorrücken und klick dann hin.'], zugRohre: ['Zieh von {v} auf ein Ziel.', 'Dorthin schießt dann die Artillerie.'],
@@ -29,7 +29,7 @@ export const DECKUNG = ['ohne Deckung', 'etwas Deckung', 'gute Deckung', 'beste 
 /** Zweite Zeile in der Liste, wenn die Haltung mehr sagt als der Befehl */
 export const HALTUNG: Readonly<Partial<Record<Haltung, string>>> = { weicht: 'Weicht zurück', flieht: 'Läuft davon', ergeben: 'Hat aufgegeben' };
 export const TUT: Readonly<Record<Befehlsart, string>> = { vorruecken: 'Rückt vor', halten: 'Hält', umgehen: 'Umgeht', unterstuetzen: 'Schießt', zurueck: 'Geht zurück' };
-export const LISTE = { titel: 'Deine Verbände', kaempft: 'Kämpft', bereit: 'Macht sich bereit', abgeschnitten: 'Abgeschnitten', duckt: 'Liegt unter Beschuss', weg: 'Nicht mehr dabei', duFuehrst: 'von dir geführt' };
+export const LISTE = { titel: 'Deine Verbände', kaempft: 'Kämpft', bereit: 'Macht sich bereit', abgeschnitten: 'Abgeschnitten', duckt: 'Unter Feuer', weg: 'Nicht mehr dabei', duFuehrst: 'von dir geführt' };
 /** Wem ein Viertel gehört */
 export const BESITZ = { wir: 'Deins', die: 'Gegner', offen: 'Umkämpft', ziel: 'Ziel', darum: 'Um dieses Viertel geht es.' };
 
