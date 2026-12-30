@@ -291,7 +291,7 @@ Alles Weitere steht in `STAAT.md`.
 
 ### 5.5 Minister und Loyalität
 
-Alles in Etappe 6, Einzelheiten in `STAAT.md`.
+Drei Ämter mit Bewerbern, Aufgaben, Treue und einer Sitzung sind mit V1.27 in Westdeutschland gebaut (`REGELN.md`, Abschnitt 24). Der Rest kommt in Etappe 6, Einzelheiten in `STAAT.md`.
 
 - **Sechs Ämter:** Wirtschaft, Finanzen, Äußeres, Verteidigung, Inneres, Medien. Koalitionspartner verlangen Posten. Für jedes Amt gibt es drei Bewerber mit Gesicht, Lebenslauf und einer Bedingung
 - **Kabinettstisch:** Alle sitzen sichtbar am Tisch, sind Freunde oder Rivalen und streiten in der Sitzung über große Fragen. Aufträge haben ein Ziel mit Zahl und Frist. Wer zu beliebt wird, kann Nachfolger oder Herausforderer werden
@@ -587,7 +587,7 @@ Der Stil der Oberfläche folgt der Epoche (Abschnitt 5.17). Kleine Bewegungen un
 | Armeen springen nach dem Krieg nach Hause | Truppen ziehen immer sichtbar über die Karte | 4 |
 | Vor einem Krieg weiß niemand, wer mitmacht | Du siehst vorher, wer wahrscheinlich eingreift und warum | 4, mit Bündnissen 5a |
 | Alle Länder fühlen sich gleich an | Wüste, Gebirge und Küste ändern Wirtschaft und Krieg spürbar, jedes Land hat sein Szenario | 5a |
-| Große Länder machen nur Arbeit | Minister übernehmen (Abschnitt 5.5) | 6a |
+| Große Länder machen nur Arbeit | Minister übernehmen (Abschnitt 5.5) | V1.27 in Westdeutschland, sonst 6a |
 
 ### 5.23 Trophäen, Wahrzeichen und Easter Eggs
 
@@ -745,7 +745,7 @@ Der Krieg steht vor der vollen Diplomatie, weil er mit acht Staaten leichter zu 
 | Was fesselt | versetzte Bögen, Figuren mit Gedächtnis, sichtbarer Wiederaufbau, Zusammenfassung beim Beenden (5.22) |
 | Lebendige Karte | Tag und Nacht, Lastwagen und Züge, anklickbare Bürger (5.24) |
 
-**Noch nicht enthalten:** Krieg, andere Staaten als Akteure, Diktatur, Minister, Spionage, Stadtschlachten und große Städte zum Heranzoomen.
+**Noch nicht enthalten:** Krieg, andere Staaten als Akteure, Diktatur, Spionage, Stadtschlachten und große Städte zum Heranzoomen.
 
 **Fertig, wenn**
 - du Westdeutschland 1950 starten kannst, Gebäude setzt und Träger Waren liefern siehst
@@ -762,7 +762,7 @@ Der Krieg steht vor der vollen Diplomatie, weil er mit acht Staaten leichter zu 
 - **Nach der Wahl:** Gewinnst du, geht es weiter, mit V1.25 in eine zweite Amtszeit mit eigenen Themen. Verlierst du, nennt das Spiel die wahren Gründe, und du beginnst eine neue Partie, spielst ohne Wahlen weiter oder gehst ab V1.26 für 12 Monate in die Opposition. Der volle Weg nach dem Sturz kommt später (Abschnitt 4)
 - Der Startwert verteilt Trümmer, Häuser und Ereignisse jedes Mal etwas anders, die Karte bleibt gleich
 
-**So wird V1 danach vertieft** (`IDEEN-2026-12-29.md`, Kapitel 48 bis 50, Pakete V1.22 bis V1.26): Zuerst bekommt die Opposition ein Gesicht, dann folgt das Radioduell. Danach kommen die Voreinstellungen, die zweite Amtszeit und die kurze Opposition. Jedes Paket ist für sich spielbar, und alte Spielstände laden weiter. Verschiebt eines die Wahl, wird neu gemessen, ob das Fertig-Kriterium oben noch stimmt.
+**So wird V1 danach vertieft** (`IDEEN-2026-12-29.md`, Kapitel 48 bis 50, Pakete V1.22 bis V1.26): Zuerst bekommt die Opposition ein Gesicht, dann folgt das Radioduell. Das Kabinett ist als V1.27 vorgezogen, weil bis dahin zu viele Entscheidungen beim Spieler landeten. Danach kommen die Voreinstellungen, die zweite Amtszeit und die kurze Opposition. Jedes Paket ist für sich spielbar, und alte Spielstände laden weiter. Verschiebt eines die Wahl, wird neu gemessen, ob das Fertig-Kriterium oben noch stimmt.
 
 ### Zwei Spielarten
 
@@ -928,7 +928,7 @@ Auch die geteilten Etappen und Etappe 7 bleiben voll. Überall steht zuerst der 
 | 57 | Gipfeltreffen | 5a.6, Konferenzen in 5b | `POLITIK.md`, Abschnitt 7 |
 | 58 | Privatvermögen, Sanktionen und Zölle | 8.17, 8.18, 7.16 | `POLITIK.md`, Abschnitt 11, `WELT.md`, Abschnitt 6 |
 | 63 | Ein ganzer Feldzug | 4.10, 4.20, 4.21 | `MILITAER.md`, Abschnitte 7 und 8 |
-| 64 | Das Kabinett | 6a.2, 6a.3, 6a.12, Nachfolger in 6b.7 | `STAAT.md`, Abschnitte 5 und 6 |
+| 64 | Das Kabinett | V1.27, dann 6a.2, 6a.3, 6a.12, Nachfolger in 6b.7 | `STAAT.md`, Abschnitte 5 und 6 |
 | 65 | Vom Demokraten zum Diktator | 6b.1, 6b.12, Prozess in 6b.2, Beschlagnahme in 8.17 | `POLITIK.md`, Abschnitt 1 |
 | 66 | Atomkrise am heißen Draht | 9.1, 9.2 | `MILITAER.md`, Abschnitt 10 |
 | 67 | 1990 bis 2060 | 13.1 bis 13.5, Mars auf später verschoben | `WELT.md`, Abschnitt 17, `STAAT.md`, Abschnitt 8, `MILITAER.md`, Abschnitt 9 |
@@ -981,7 +981,7 @@ Die nächsten konkreten Pakete, in empfohlener Reihenfolge. Jede Zeile kann ein 
 
 ### Erste spielbare Version: Westdeutschland 1950
 
-Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und die Bots benutzen sie mit. Spielbare Zwischenstände: nach V1.5 (Aufbau), nach V1.8 (Volk und Geld). V1.12 ist die Abnahme und kommt zuletzt, nach V1.13 bis V1.17. V1.18 bis V1.26 vertiefen V1. V1.23 und V1.26 bauen auf V1.22 auf, V1.24 braucht sie für den Regler der Opposition.
+Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und die Bots benutzen sie mit. Spielbare Zwischenstände: nach V1.5 (Aufbau), nach V1.8 (Volk und Geld). V1.12 ist die Abnahme und kommt zuletzt, nach V1.13 bis V1.17. V1.18 bis V1.27 vertiefen V1. V1.23 und V1.26 bauen auf V1.22 auf, V1.24 braucht sie für den Regler der Opposition.
 
 | Nr. | Paket | Fertig, wenn ... | Stand |
 |---|---|---|---|
@@ -1011,6 +1011,7 @@ Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und d
 | V1.24 | Voreinstellungen und Stärke der Opposition | man vor dem Start Entspannt, Ausgewogen oder Unruhige Zeiten wählt, Ausgewogen Schritt für Schritt das heutige Spiel ist, ein Regler die Opposition sanft, normal, hart oder aus stellt, beides sich mitten in der Partie ändern lässt, ein alter Spielstand als Ausgewogen weiterläuft, jede Krise auf jeder Stufe ihren sichtbaren Grund behält und der Testspieler auf den drei Stufen messbar verschieden abschneidet (Kapitel 49, `WELT.md`, Abschnitt 10) | geplant |
 | V1.25 | Zweite Amtszeit | nach einem Sieg 48 Monate lang höchstens 4 Monate zwischen zwei Entscheidungen liegen, die Ansprüche sichtbar steigen und jeder an einem Wert hängt, den es schon gibt, Zuzug, Aufschwung und eigene Armee in einer Reihenfolge kommen, die aus der Lage folgt, eines von drei Großprojekten rund 40 Monate wächst und danach auf der Karte steht, die Versprechen aus dem Wahlkampf eingefordert werden und die Beraterin im Test auch die zweite Wahl gewinnen kann (Kapitel 50) | geplant |
 | V1.26 | Kurze Opposition | man nach einer verlorenen Wahl neben neuer Partie und freiem Spiel 12 Monate Opposition wählen kann, die Siegerin oder der Sieger nach Programm und nach denselben Regeln regiert, man jeden Monat genau eine von vier Aktionen hat, deren Folgen vorher dastehen, eine schlechte Regierung im Test deine Rückkehr leichter macht als eine gute und man das Land genau so übernimmt, wie es dann dasteht (Kapitel 50, `POLITIK.md`, Abschnitt 9) | geplant |
+| V1.27 | Kabinett für Westdeutschland | man drei Stühle (Aufbau, Finanzen, Inneres) mit je einem von drei Bewerbern besetzt oder die Beraterin wählen lässt, Minister mit denselben Befehlen und Kosten arbeiten wie du, eine Aufgabe eine Zahl, eine Frist und vorher eine ehrliche Schätzung hat, jede Änderung der Treue mit Grund nachlesbar ist, Vernachlässigte zurücktreten, eine Sitzung je Wahlperiode drei Antworten auf einen Streik zur Wahl stellt, ein Regler einstellt, wie viel du selbst entscheidest, bei „Normal“ höchstens 5 Akten bis zur Wahl zu dir kommen und eine Partie ohne Kabinett Schritt für Schritt die alte bleibt | ✓ gebaut |
 
 ### Gleich nach V1
 
@@ -1093,7 +1094,7 @@ Spielbare Zwischenstände: nach 5b.4 (Flotten und Luftwaffe), nach 5b.7 (Kolonie
 
 ### Etappe 6a: Minister, Protest und Skandale
 
-Spielbare Zwischenstände: nach 6a.3 und 6a.12 (Büro, Minister und Kabinett), nach 6a.6 (Volk und Protest). 6a.12 kommt direkt nach 6a.3.
+Spielbare Zwischenstände: nach 6a.3 und 6a.12 (Büro, Minister und Kabinett), nach 6a.6 (Volk und Protest). 6a.12 kommt direkt nach 6a.3. Den Anfang von 6a.2, 6a.3 und 6a.12 gibt es seit V1.27 in Westdeutschland: drei Ämter, neun Bewerber, Aufgaben, drei Stufen, Lagebericht und eine Sitzung. Es fehlen die übrigen Ämter, Orden, Freunde und Rivalen, Ansehen, Versetzen und das Privatleben.
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|

@@ -147,4 +147,3 @@ describe('Speichern und Laden', () => {
     expect(ausText(alsText(europa)).ok).toBe(false);
   });
 });
-
