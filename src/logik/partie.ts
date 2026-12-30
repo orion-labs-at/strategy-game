@@ -17,7 +17,10 @@ import { bestand, notiere } from './chronik';
 import { entscheide, ereignisMonat } from './ereignisse';
 import { antworte, ausgangswert, bieteVertrag, handelsmonat, kuendige, setzeRegel, weltstaaten } from './handel';
 import { neueSteuern, setzeSteuer } from './haushalt';
-import { behalteStadt, beantworteMinister, entlasse, ernenne, gibAuftrag, redeMit, regleStaedte, setzeAbgabe, setzeRichtlinie, verteileAkte } from './kabinett';
+import { aktenMonat, fristMonat, verteileAkte } from './akten';
+import { aufgabenMonat, gibAuftrag } from './auftraege';
+import { beantworteMinister, behalteStadt, entlasse, ernenne, kabinettWoche, redeMit, regleStaedte, setzeAbgabe, setzeRichtlinie } from './kabinett';
+import { merkeBefehl, vertretungen } from './treue';
 import { tempoVon } from './kennzahlen';
 import { kernbau, kernMonat, neuerKern } from './kern';
 import { baueInnenstadt, innenstadtMonat } from './innenstadt';
@@ -117,10 +120,15 @@ const NICHT_IN_EUROPA: Partial<Record<Aktion['art'], string>> = { ernenne: NUR_A
 
 /** Einziger Weg, auf dem Spieler und Bots die Partie verändern. `grund` steht als Begründung auf einem Vertragsangebot. */
 export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: string): Ergebnis {
-  const e = befolge(p, staat, aktion, grund);
-  if (e.ok) streiche(p, p.staaten[staat]);
+  const s = p.staaten[staat], akte = s.ereignis, antrag = s.politik.antrag?.gesetz, sitzung = s.kabinett ? vertretungen(s) : [], e = befolge(p, staat, aktion, grund);
+  if (e.ok) {
+    if (s.kabinett) merkeBefehl(p, s, aktion, akte, sitzung, antrag);
+    streiche(p, s);
+  }
   return e;
 }
+/** So arbeitet ein Minister: dieselben Befehle, Kosten und Ablehnungen, nur merkt sich niemand, dass du es warst. */
+const fuerMinister = (p: Partie, staat: number) => (a: Aktion): Ergebnis => { const e = befolge(p, staat, a); if (e.ok) streiche(p, p.staaten[staat]); return e; };
 
 function befolge(p: Partie, staat: number, aktion: Aktion, grund?: string): Ergebnis {
   const s = p.staaten[staat], nein = (p.umfang === 'land' ? NICHT_IN_LAND : NICHT_IN_EUROPA)[aktion.art];
@@ -153,7 +161,7 @@ function befolge(p: Partie, staat: number, aktion: Aktion, grund?: string): Erge
     case 'abgabe': return setzeAbgabe(s, aktion.amt, aktion.wie);
     case 'richtlinie': return setzeRichtlinie(s, aktion.amt, aktion.was, aktion.an);
     case 'auftrag': return gibAuftrag(p, s, aktion.amt, aktion.was, aktion.bezirk);
-    case 'ministerfrage': return beantworteMinister(p, s, aktion.amt, aktion.ja, a => befolge(p, staat, a));
+    case 'ministerfrage': return beantworteMinister(p, s, aktion.amt, aktion.ja, fuerMinister(p, staat));
     case 'akte': return verteileAkte(p, s, aktion.an);
     case 'stadtfrage': return regleStaedte(s, aktion.stil);
     case 'stadtvorbehalt': return behalteStadt(s, aktion.stadt, aktion.an);
@@ -174,6 +182,8 @@ export function schritt(p: Partie): void {
   for (const t of Object.values(p.traeger)) traegerSchritt(p, t);
   const jeMonat = schritteProMonat(p), imMonat = p.takt % jeMonat;
   if (imMonat === 0) monatEnde(p); else if (imMonat % (jeMonat / 4) === 0) streiche(p, p.staaten[SPIELER]);
+  // Einen Schritt nach dem Viertel, damit das Nachdenken nie auf den Monatswechsel fällt.
+  if (p.umfang === 'land' && p.staaten[SPIELER].kabinett && imMonat % (jeMonat / 4) === 1) kabinettWoche(p, p.staaten[SPIELER], Math.floor(imMonat / (jeMonat / 4)), fuerMinister(p, SPIELER));
   // Die Bots denken nacheinander nach, damit kein einzelner Schritt lange dauert.
   const denker = p.staaten[imMonat / 4];
   if (denker?.kern) botMonat(p, denker, (a, grund) => fuehreAus(p, denker.nr, a, grund));
@@ -196,7 +206,7 @@ function monatEnde(p: Partie): void {
     const urnen = wahltag(p, s);
     politikMonat(p, s, monatswechsel(p, s), urnen);
   }
-  for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); vereinMonat(p, s); ereignisMonat(p, s); gruendungsMonat(p, s); briefMonat(p, s); zielMonat(p, s); radioMonat(p, s); }
+  for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); vereinMonat(p, s); fristMonat(p, s); ereignisMonat(p, s); aktenMonat(p, s); gruendungsMonat(p, s); briefMonat(p, s); zielMonat(p, s); aufgabenMonat(p, s); radioMonat(p, s); }
   // Allein auf der Karte gibt es niemanden zu überholen.
   if (!allein) rangMonat(p);
 }

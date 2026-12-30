@@ -1,10 +1,16 @@
-import { AMTLISTE, BERICHT, MINISTER, ministerwerte, TREUE, TREUEGRUENDE, type Amt, type Mitreden, type Treuegrund } from '../werte/kabinett';
-import { fuelle } from '../werte/themen';
+import { ABWEG, aktenamt, AMTLISTE, BERICHT, GEGENTEIL, GESETZHALTUNG, MINISTER, ministerwerte, RUHE, SITZUNG, STREIKHALTUNG, TREUE, TREUEGRUENDE, WERTNAMEN, WOCHEN, type Amt, type Aufgabe, type Mitreden, type Treuegrund, type Wert } from '../werte/kabinett';
+import { EREIGNISREGEL, ereigniswerte, type Ereignisart } from '../werte/ereignisse';
+import { gesetzwerte, type Gesetz } from '../werte/politik';
+import { fuelle, zitat } from '../werte/themen';
 import { klemme } from './felder';
+import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
-import type { Bucheintrag, Kabinett, Minister, Partie, Staat } from './typen';
+import { melde } from './meldungen';
+import { drucke } from './presse';
+import { stoss } from './stimmung';
+import type { Aktion, Bucheintrag, Kabinett, Minister, Partie, Staat, Vorfall } from './typen';
 
-/* Was sich das Kabinett merkt: wer sitzt, was im Buch steht und wie treu jemand ist. Alles, was die Partie sonst tut, steht in kabinett.ts. */
+/* Wer im Kabinett sitzt, was im Buch steht, wie treu jemand ist und wer geht. Was die Minister tun, steht in kabinett.ts und akten.ts. */
 
 const leer = (mitreden: Mitreden): Kabinett => ({ mitreden, stuehle: {}, akten: [], letzte: -99, akte: null, staedte: { stil: null, behalten: [] }, buch: [], bericht: 0, fort: [], hand: [] });
 /** Das Kabinett zum Lesen. Fehlt es, sind alle Stühle leer, und alles läuft wie ohne. */
@@ -16,14 +22,17 @@ export const ministerVon = (s: Staat, amt: Amt): Minister | null => s.kabinett?.
 /** Besetzte Stühle in fester Reihenfolge */
 export const besetzte = (s: Staat): { amt: Amt; x: Minister }[] => AMTLISTE.flatMap(amt => { const x = ministerVon(s, amt); return x ? [{ amt, x }] : []; });
 export const nameVon = (x: Minister): string => MINISTER[x.wer].kurz;
+const hat = (x: Minister, geheimnis: string): boolean => ministerwerte(x.wer).geheimnis.art === geheimnis;
 
 /** Schreibt ins Buch, was im Büro nachzulesen ist. */
-export function trageEin(p: Partie, s: Staat, amt: Amt, e: Omit<Bucheintrag, 'monat' | 'amt' | 'wer' | 'feld'> & { feld?: number }, wer = ministerVon(s, amt)?.wer): void {
-  const k = s.kabinett;
-  if (!k || !wer) return;
-  k.buch.unshift({ monat: monat(p), amt, wer, feld: -1, ...e });
+export function trageEin(p: Partie, s: Staat, amt: Amt, e: Omit<Bucheintrag, 'monat' | 'amt' | 'wer' | 'feld'> & { feld?: number }): void {
+  const k = s.kabinett, x = ministerVon(s, amt);
+  if (!k || !x) return;
+  k.buch.unshift({ monat: monat(p), amt, wer: x.wer, feld: -1, ...e });
   if (k.buch.length > BERICHT.buch) k.buch.pop();
 }
+
+/* ---------- Treue ---------- */
 
 /** So viel Treue kostet oder bringt ein Grund bei dieser Person. Ehrgeizige tragen mehr nach. Gerundet wird von der Null weg. */
 export function treuewert(x: Minister, art: Treuegrund, mal = 1): number {
@@ -39,7 +48,182 @@ export function aendereTreue(p: Partie, x: Minister, art: Treuegrund, werte: Par
   if (x.gruende.length > TREUE.gruende) x.gruende.pop();
 }
 
+/** Wie jemand zu einer Haltung steht: passt, passt nicht oder egal */
+export const passtZu = (x: Minister, wert: Wert | null | undefined): -1 | 0 | 1 => { const { werte } = ministerwerte(x.wer); return !wert ? 0 : werte.includes(wert) ? 1 : werte.includes(GEGENTEIL[wert]) ? -1 : 0; };
+/** Du hast entschieden, und alle am Tisch haben eine Meinung dazu. `was` ist deine Antwort oder das Gesetz. Dagegen zählt höchstens einmal im Monat. */
+export function merkeHaltung(p: Partie, s: Staat, wert: Wert | null | undefined, was: string): void {
+  const m = monat(p);
+  if (wert) for (const { x } of besetzte(s)) {
+    const wie = passtZu(x, wert);
+    if (wie > 0) aendereTreue(p, x, 'nachWerten', { was, wert: WERTNAMEN[wert] });
+    else if (wie < 0 && !x.gruende.some(g => g.art === 'gegenWerte' && g.monat === m)) aendereTreue(p, x, 'gegenWerte', { was, wert: WERTNAMEN[GEGENTEIL[wert]] });
+  }
+}
+
+/** Woran man wiedererkennt, was jemand gebaut, gesetzt oder beantragt hat */
+export function handzeichen(p: Partie, a: Aktion): string | null {
+  switch (a.art) {
+    case 'bauen': return `haus:${p.bebaut[a.feld]}`;
+    case 'abreissen': return `haus:${a.gebaeude}`;
+    case 'steuer': return `steuer:${a.was}`;
+    case 'handelsregel': return `handel:${a.ware}`;
+    case 'antrag': return `gesetz:${a.gesetz}`;
+    case 'besuch': return 'besuch';
+    default: return null;
+  }
+}
+/** Wer das zuletzt angefasst hat, solange es noch nachwirkt */
+export const handVon = (s: Staat, was: string | null): Kabinett['hand'][number] | undefined => s.kabinett?.hand.find(h => h.was === was);
+export function merkeHand(p: Partie, s: Staat, was: string, wer: 'dir' | Amt): void {
+  const k = s.kabinett!;
+  k.hand = [...k.hand.filter(h => h.was !== was), { was, wer, monat: monat(p) }];
+}
+
+/** Was sich das Kabinett zu einem Befehl von dir merkt. `akte` ist die Akte, die davor offen lag, `antrag` das Gesetz im Parlament. */
+export function merkeBefehl(p: Partie, s: Staat, a: Aktion, akte: Vorfall | null, sitzung: Vertretung[], antrag: Gesetz | undefined): void {
+  const m = monat(p);
+  if (a.art === 'entscheide' && akte) {
+    merkeHaltung(p, s, aktenamt(akte.art)?.haltung[a.wahl], zitat(ereigniswerte(akte.art).wahlen[a.wahl].name));
+    for (const v of sitzung) for (const amt of [v.amt, ...v.auch]) {
+      const x = ministerVon(s, amt)!;
+      if (v.wahl === a.wahl) { x.niederlagen = 0; aendereTreue(p, x, 'gefolgt'); } else if (++x.niederlagen >= SITZUNG.niederlagen) { x.niederlagen = 0; aendereTreue(p, x, 'niederlage'); }
+    }
+    return;
+  }
+  if (a.art === 'schnapsidee') for (const { amt, x } of besetzte(s)) if (ministerwerte(x.wer).bedingung.art === 'keineSchnapsidee') brich(p, s, amt, x);
+  const was = a.art === 'zurueckziehen' ? antrag && `gesetz:${antrag}` : handzeichen(p, a);
+  if (!was) return;
+  const h = handVon(s, was), x = h && h.wer !== 'dir' ? ministerVon(s, h.wer) : null;
+  if (h && x && h.monat >= x.seit && m - h.monat < TREUE.gehoert) {
+    x.umgeworfen = [...x.umgeworfen.filter(n => m - n < 12), m];
+    if (ministerwerte(x.wer).bedingung.art === 'freieHand') brich(p, s, h.wer as Amt, x);
+    if (x.umgeworfen.length > TREUE.umwerfen) aendereTreue(p, x, 'uebergangen');
+  }
+  if (a.art === 'abreissen') s.kabinett!.hand = s.kabinett!.hand.filter(y => y.was !== was); else merkeHand(p, s, was, 'dir');
+}
+/** Ein Gesetz kam durch. Es zählt nur, was du selbst eingebracht hast. */
+export function merkeGesetz(p: Partie, s: Staat, gesetz: Gesetz, stufe: number): void {
+  if (s.kabinett && handVon(s, `gesetz:${gesetz}`)?.wer === 'dir') merkeHaltung(p, s, GESETZHALTUNG[gesetz][stufe], zitat(gesetzwerte(gesetz).stufen[stufe].beschluss));
+}
+
+/* ---------- Bedingungen ---------- */
+
+export function brich(p: Partie, s: Staat, amt: Amt, x: Minister): void {
+  if (x.bedingung) return;
+  const { bedingungText: was, kurz } = ministerwerte(x.wer);
+  x.bedingung = 'gebrochen';
+  aendereTreue(p, x, 'bedingung', { was });
+  trageEin(p, s, amt, { art: 'treue', text: `Versprochen und gebrochen: ${was}`, gut: false });
+  melde(p, s.nr, `${kurz} hatte dein Wort: ${zitat(was)} Das war abgemacht.`, 'warnung');
+}
+function pruefeBedingung(p: Partie, s: Staat, amt: Amt, x: Minister): void {
+  if (x.bedingung) return;
+  const { bedingung: b } = ministerwerte(x.wer), m = monat(p), halte = () => { x.bedingung = 'gehalten'; };
+  switch (b.art) {
+    case 'freieHand': if (m - x.seit >= b.monate) halte(); break;
+    case 'gewinnsteuer': if (s.steuern.gewinn > x.satz!) brich(p, s, amt, x); break;
+    // Wo gehungert oder gefroren wird, fragt niemand nach der Reserve.
+    case 'kasse': if (s.geld < b.mindestens && !s.hunger && !s.kaelte) brich(p, s, amt, x); break;
+    case 'gesetz': if (s.politik.gesetze[b.gesetz] >= b.stufe) halte(); else if (m - x.seit >= b.monate) brich(p, s, amt, x); break;
+    case 'pressefrei': if (s.politik.gesetze.presse) brich(p, s, amt, x); break;
+    case 'besuch': { const h = handVon(s, 'besuch'); if (m - Math.max(x.seit, h?.monat ?? 0) > b.alle) brich(p, s, amt, x); break; }
+    default: break;
+  }
+}
+
+/* ---------- Wer geht ---------- */
+
+export interface Entlassungsfolgen { /** Punkte im ganzen Land */ stimmung: number; /** Dazu, weil jemand Ehrgeiziges woanders weiterredet */ gegenseite: number; aufgabe: Aufgabe | null }
+/** Was eine Entlassung heute kostet. Dieselbe Rechnung steht vor dem Klick da. */
+export function entlassungsfolgen(p: Partie, s: Staat, amt: Amt): Entlassungsfolgen | null {
+  const x = ministerVon(s, amt), { stimmung } = TREUE;
+  return x && { stimmung: monat(p) - x.seit < TREUE.kurz ? stimmung.entlassungKurz : stimmung.entlassung, gegenseite: ministerwerte(x.wer).ehrgeiz >= TREUE.ehrgeizAb ? stimmung.gegenseite : 0, aufgabe: x.aufgabe?.was ?? null };
+}
+/** Der Stuhl wird leer. Was in der Dose lag, gehört wieder allen, und eine angekündigte Akte landet bei dir. */
+export function verlasse(p: Partie, s: Staat, amt: Amt, warum: 'entlassen' | 'ruecktritt'): void {
+  const k = s.kabinett!, x = k.stuehle[amt]!, { ganz, kurz } = ministerwerte(x.wer);
+  if (x.dose) gibAus(s, 'entscheidungen', -x.dose);
+  trageEin(p, s, amt, { art: 'person', text: warum === 'entlassen' ? `${kurz} ist entlassen.` : `${kurz} wirft hin.`, gut: false });
+  delete k.stuehle[amt];
+  if (k.akte?.an === amt) k.akte.an = 'dir';
+  k.fort.push({ wer: x.wer, amt, monat: monat(p), warum });
+  drucke(p, s, warum === 'entlassen' ? 'ministerEntlassen' : 'ministerRuecktritt', -1, { ganz, kurz });
+}
 /** Nach einer Niederlage kommt eine neue Regierung. Alle Stühle sind leer, und jeder darf sich wieder bewerben. */
 export function raeumeStuehle(s: Staat): void {
   if (s.kabinett) Object.assign(s.kabinett, { stuehle: {}, akte: null, fort: [], hand: [] });
 }
+
+/* ---------- Monatswechsel ---------- */
+
+/** Bedingungen, Umfrage, Stillstand, Geldnot, Geheimnisse, Vertrauliches und zuletzt, wer hinwirft */
+export function treueMonat(p: Partie, s: Staat): void {
+  const k = s.kabinett, m = monat(p);
+  if (!k) return;
+  k.hand = k.hand.filter(h => h.was === 'besuch' || m - h.monat < (h.wer === 'dir' && h.was.startsWith('haus') ? RUHE.haus : RUHE.satz));
+  for (const { amt, x } of besetzte(s)) {
+    const { ehrgeiz, kurz, geheimnis } = ministerwerte(x.wer), je = WOCHEN.filter(w => w === amt).length * TREUE.geldMonate;
+    pruefeBedingung(p, s, amt, x);
+    if (s.politik.zustimmung < TREUE.umfrageUnter && !hat(x, 'standhaft')) aendereTreue(p, x, 'umfrage');
+    // Wer eine Aufgabe hat, wartet nicht. Sonst wächst der Ärger mit jedem halben Jahr.
+    if (x.aufgabe) x.erfolg = Math.min(m, x.erfolg + 1);
+    else if (ehrgeiz >= TREUE.ehrgeizAb && m > x.erfolg && !((m - x.erfolg) % TREUE.stillstand)) aendereTreue(p, x, 'stillstand', {}, (m - x.erfolg) / TREUE.stillstand);
+    if (x.klamm >= je) { x.klamm = -3 * je; aendereTreue(p, x, 'geldFehlt'); }
+    if (hat(x, 'stammtisch') && s.gegner?.partei === 'hofbund' && s.gegner.seit === m) aendereTreue(p, x, 'jagdfreund');
+    if (x.dose !== undefined) spare(s, x);
+    if (!x.bekannt && m - x.seit >= TREUE.geheimnis + AMTLISTE.indexOf(amt)) {
+      x.bekannt = true;
+      const text = fuelle(geheimnis.text, { n: Math.round(x.dose ?? 0) });
+      trageEin(p, s, amt, { art: 'treue', text: `${geheimnis.titel}: ${text}` });
+      melde(p, s.nr, `${geheimnis.titel}. ${text}`, 'info');
+      if (geheimnis.art === 'schwager') stoss(s, 'Neue Vorhänge vom Schwager', { arbeiter: TREUE.stimmung.schwager });
+    }
+    if (x.treue < TREUE.ruecktritt && m - x.seit >= TREUE.fruehestens) {
+      stoss(s, 'Rücktritt im Kabinett', TREUE.stimmung.ruecktritt);
+      melde(p, s.nr, `${kurz} wirft hin. Der Stuhl ist leer, bis du jemanden holst.`, 'warnung');
+      verlasse(p, s, amt, 'ruecktritt');
+    } else if (x.treue < (hat(x, 'plaudertasche') ? TREUE.widerspruch : TREUE.interna) && m - (x.interna ?? -99) >= TREUE.internaAlle) {
+      x.interna = m;
+      stoss(s, 'Interna aus dem Kabinett', TREUE.stimmung.interna);
+      trageEin(p, s, amt, { art: 'treue', text: `Vertrauliches steht in der Zeitung. Es kam von ${kurz}.`, gut: false });
+      drucke(p, s, 'interna', -1, { kurz });
+    }
+  }
+}
+/** Der Notgroschen: Er wächst, wenn genug da ist, und liegt wieder in der Kasse, wenn sie leer wird. */
+function spare(s: Staat, x: Minister): void {
+  const { monat: je, hoechstens, ab, unter } = TREUE.notgroschen;
+  if (s.geld < unter && x.dose) { gibAus(s, 'entscheidungen', -x.dose); x.dose = 0; } else if (s.geld > ab && x.dose! < hoechstens) { gibAus(s, 'entscheidungen', je); x.dose! += je; }
+}
+/** Geht dieses Vorhaben an Aufgabe und Richtlinien vorbei, weil jemand nicht mehr auf dich hört? */
+export const gehtFremd = (x: Minister): boolean => x.treue < TREUE.widerspruch && x.getan % ABWEG.widerspruch === ABWEG.widerspruch - 1;
+
+/* ---------- Sitzung ---------- */
+
+/** Steht die eine Sitzung dieser Wahlperiode noch aus? */
+export const sitzungOffen = (s: Staat): boolean => besetzte(s).length >= SITZUNG.stuehle && (s.kabinett!.sitzung ?? -1) < (s.politik.letzteWahl?.monat ?? 0);
+/** Monat, in dem der Lohnstreit auf den Tisch kommt, wenn er heute angekündigt wird, oder null. Vor der Wahl fängt niemand mehr damit an. */
+export function sitzungstermin(p: Partie, s: Staat, abstand: number): number | null {
+  const m = monat(p), seit = s.politik.letzteWahl?.monat ?? 0;
+  if (!sitzungOffen(s) || s.ereignis?.art === SITZUNG.art || m < seit + SITZUNG.ab - SITZUNG.vorlauf) return null;
+  const ab = Math.max(seit + SITZUNG.ab, s.kabinett!.letzte + abstand, m + SITZUNG.vorlauf);
+  return p.frei || ab + EREIGNISREGEL.land.bedenkzeit < s.politik.wahl ? ab : null;
+}
+/** Ist die Akte, die gerade offen liegt, die Sitzung? */
+export const istSitzung = (s: Staat): boolean => !!s.ereignis && s.ereignis.art === SITZUNG.art && besetzte(s).length >= SITZUNG.stuehle && s.kabinett!.sitzung === s.ereignis.bis - EREIGNISREGEL.land.bedenkzeit;
+export interface Vertretung { amt: Amt; wahl: number; satz: string; auch: Amt[] }
+/** Wer in der Sitzung welche Antwort vertritt. Reine Abfrage, leer ohne Sitzung */
+export function vertretungen(s: Staat): Vertretung[] {
+  const liste: Vertretung[] = [];
+  if (istSitzung(s)) for (const amt of ['inneres', 'finanzen', 'wirtschaft'] as const) {
+    const x = ministerVon(s, amt);
+    if (!x) continue;
+    const frei = STREIKHALTUNG[x.wer].find(([wahl]) => !liste.some(v => v.wahl === wahl));
+    // Sind beide Meinungen vergeben, schließt er sich seiner ersten an.
+    if (frei) liste.push({ amt, wahl: frei[0], satz: frei[1], auch: [] }); else liste.find(v => v.wahl === STREIKHALTUNG[x.wer][0][0])!.auch.push(amt);
+  }
+  return liste;
+}
+
+/** Bekommt ein Minister die Akte, die gleich eintrifft? Dann braucht niemand nach dir zu rufen. */
+export const gehoertMinister = (s: Staat, art: Ereignisart): boolean => { const a = s.kabinett?.akte; return !!a && a.art === art && a.an !== 'dir' && !!ministerVon(s, a.an); };
