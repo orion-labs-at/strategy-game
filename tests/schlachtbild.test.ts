@@ -1,5 +1,7 @@
+import { MeshBasicMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { STUFEN } from '../src/ansicht/grafikstufen';
+import { Heer, type Heereslage } from '../src/ansicht/schlacht/heer';
 import { hausmodell, hausschatten, type Stufe } from '../src/ansicht/schlacht/haeuser';
 import { stuecke } from '../src/ansicht/schlacht/stadtaufbau';
 import { schildplatz } from '../src/ansicht/schlacht/schlachtschilder';
@@ -7,6 +9,7 @@ import { begehbar, Grundriss, stadtteile, type Haustyp } from '../src/ansicht/sc
 import { Stadtnetz } from '../src/ansicht/schlacht/stadtnetz';
 import { barrikade, beinchen, gefangener, haufen, kaempfer, lafette, rohr, stange, tuch, turm, wanne } from '../src/ansicht/schlacht/truppen';
 import { gondel, riesenrad } from '../src/ansicht/schlacht/wahrzeichen';
+import type { Wirkung } from '../src/ansicht/schlacht/wirkung';
 import { befiehl, neueSchlacht, OBERGRENZEN, SCHLACHTBILD, schritt, STADTBILDER, stadtansicht, stadtzustand, verbandsansichten, VORRAT, type Seite } from '../src/schlachtsicht';
 
 const k = neueSchlacht({ startwert: 1 }), stadt = stadtansicht(k), bild = STADTBILDER.wien, ids = stadt.viertel.map(v => v.name.toLowerCase()), g = new Grundriss(stadt, bild.krumm);
@@ -67,6 +70,30 @@ describe('Bild der Stadt im Gefecht', () => {
       while (s.phase === 'gefecht') { schritt(s); if (s.takt % 8 === 0) meiste = Math.max(meiste, verbandsansichten(s, wir).length); }
       expect(meiste).toBeLessThanOrEqual(SCHLACHTBILD.verbaende); expect(stadtzustand(s, wir).schutt.length).toBeLessThanOrEqual(VORRAT.schutt); expect(stadtzustand(s, wir).barrikaden.length).toBeLessThanOrEqual(stadt.stellen.length);
     }
+  });
+});
+
+describe('Figuren im Bild', () => {
+  const wirkung = new Proxy({}, { get: () => () => undefined }) as unknown as Wirkung;
+  const lage = (mehr: Partial<Heereslage>): Heereslage => ({ rest: 1, sekunden: 0, vergangen: 0, ruhig: false, frei: begehbar(g, stadt.haeuser.map(() => 0), true), auswahl: [], zeiger: -1, ...mehr });
+  interface Innen { staende: Map<number, { fahne: [number, number]; leute: { x: number; y: number }[] }> }
+  const mitte = (h: Heer, nr: number): number[] => { const { leute } = (h as unknown as Innen).staende.get(nr)!; return [leute.reduce((s, f) => s + f.x, 0) / leute.length, leute.reduce((s, f) => s + f.y, 0) / leute.length]; };
+
+  it('Wer vor dem Gefecht zwei Felder weiter gestellt wird, steht sofort dort', () => {
+    const heer = new Heer(g, new MeshBasicMaterial(), false, wirkung), p = neueSchlacht({ startwert: 1 }), v = p.verbaende[0], [a, b] = stadt.orte.nordufer;
+    const zeige = (x: number, y: number): number[] => { v.x = x; v.y = y; v.vor = [x, y]; heer.zeichne(verbandsansichten(p, 0), [], lage({ stellt: true })); return mitte(heer, v.nr); };
+    const vorher = zeige(a, b), nachher = zeige(a + 2, b);
+    expect(nachher[0] - vorher[0]).toBeGreaterThan(1.2); expect(Math.hypot(nachher[0] - a - 2, nachher[1] - b)).toBeLessThan(1.2);
+  });
+  it('Die Fahne springt nicht um Hausecken', () => {
+    const heer = new Heer(g, new MeshBasicMaterial(), false, wirkung), p = neueSchlacht({ startwert: 1 }); befiehl(p, 0, { art: 'los' }); befiehl(p, 0, { art: 'vorruecken', verbaende: [0], ziel: stadt.orte.brueckenkopf[1] * stadt.breite + stadt.orte.brueckenkopf[0] });
+    let weiteste = 0, alt: [number, number] | null = null;
+    for (let i = 0; i < 1200; i++) {
+      if (i % 15 === 0) schritt(p);
+      heer.zeichne(verbandsansichten(p, 0), [], lage({ rest: i % 15 / 15, sekunden: i / 60, vergangen: 1 / 60 }));
+      const f = (heer as unknown as Innen).staende.get(0)!.fahne; if (alt) weiteste = Math.max(weiteste, Math.hypot(f[0] - alt[0], f[1] - alt[1])); alt = [f[0], f[1]];
+    }
+    expect(weiteste).toBeLessThan(0.1);
   });
 });
 

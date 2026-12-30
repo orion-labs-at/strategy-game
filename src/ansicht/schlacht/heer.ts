@@ -31,9 +31,9 @@ export class Reihe {
 
 /** Ein Mann, ein Panzer oder ein Geschütz: Ort in Feldern, Blick, zurückgelegter Weg, Tempo in Feldern je Sekunde und wie sehr es noch da ist */
 interface Figur { x: number; y: number; w: number; weg: number; tempo: number; da: number; turm: number }
-interface Stand { w: number; spur: Punkt[]; leute: Figur[]; wagen: Figur[]; rohre: Figur[]; laster: Figur[]; salve: number; auf: Punkt }
+interface Stand { w: number; fahne: Punkt; spur: Punkt[]; leute: Figur[]; wagen: Figur[]; rohre: Figur[]; laster: Figur[]; salve: number; auf: Punkt }
 export interface Salve { womit: Truppenart; wo: Punkt; auf: Punkt | null; sekunde: number }
-export interface Heereslage { rest: number; sekunden: number; vergangen: number; ruhig: boolean; frei: Uint8Array; auswahl: readonly number[]; zeiger: number; zieht?: { nr: number; feld: number } | null }
+export interface Heereslage { rest: number; sekunden: number; vergangen: number; ruhig: boolean; frei: Uint8Array; auswahl: readonly number[]; zeiger: number; zieht?: { nr: number; feld: number } | null; /** Vor dem Gefecht steht die Zeit. Wer umgestellt wird, steht sofort dort. */ stellt?: boolean }
 
 const klemme = (w: number, a: number, b: number): number => Math.min(b, Math.max(a, w));
 const naeher = (von: number, nach: number, hoechstens: number): number => { const d = Math.atan2(Math.sin(nach - von), Math.cos(nach - von)); return von + klemme(d, -hoechstens, hoechstens); };
@@ -67,7 +67,7 @@ export class Heer {
 
   private stand(v: Verbandsansicht, x: number, y: number, w: number): Stand {
     let s = this.staende.get(v.nr);
-    if (!s) this.staende.set(v.nr, s = { w, spur: [[x, y]], leute: [], wagen: [], rohre: [], laster: [], salve: -99, auf: [x, y] });
+    if (!s) this.staende.set(v.nr, s = { w, fahne: [NaN, NaN], spur: [[x, y]], leute: [], wagen: [], rohre: [], laster: [], salve: -99, auf: [x, y] });
     return s;
   }
   /** Punkt auf dem Weg hinter dem Verband, so viele Felder zurück */
@@ -92,7 +92,7 @@ export class Heer {
     const { g, r, wirkung } = this, zieht = l.zieht?.nr === v.nr ? l.zieht : null, n = Math.min(1, Math.max(0, l.rest));
     const x = zieht ? zieht.feld % g.stadt.breite : v.vorher[0] + (v.lage[0] - v.vorher[0]) * n, y = zieht ? Math.floor(zieht.feld / g.stadt.breite) : v.vorher[1] + (v.lage[1] - v.vorher[1]) * n;
     const blass = v.gesehenVor > 0, w0 = Math.atan2(v.blick[0], v.blick[1]), s = this.stand(v, x, y, w0), geht = ['geht', 'weicht', 'flieht'].includes(v.haltung) && !blass;
-    if (Math.hypot(s.spur[0][0] - x, s.spur[0][1] - y) > 4) { s.spur = [[x, y]]; s.w = w0; s.leute.length = s.wagen.length = s.rohre.length = s.laster.length = 0; }
+    if (Math.hypot(s.spur[0][0] - x, s.spur[0][1] - y) > (l.stellt ? 0.3 : 4)) { s.fahne = [NaN, NaN]; s.spur = [[x, y]]; s.w = w0; s.leute.length = s.wagen.length = s.rohre.length = s.laster.length = 0; }
     if (Math.hypot(s.spur[0][0] - x, s.spur[0][1] - y) > 0.12) { s.spur.unshift([x, y]); if (s.spur.length > 60) s.spur.length = 60; }
     for (const e of salven) if (e.womit === v.art && Math.hypot(e.wo[0] - v.lage[0], e.wo[1] - v.lage[1]) < 0.01 && e.sekunde > s.salve) { s.salve = e.sekunde; if (e.auf) s.auf = e.auf; }
     const hin = v.feuertAuf && !blass ? v.feuertAuf : null, wohin = hin && !geht ? Math.atan2(hin[0] - x, hin[1] - y) : w0;
@@ -104,8 +104,15 @@ export class Heer {
     if (v.art === 'infanterie') this.infanterie(v, s, l, f, neige, hin, geht, blass); else if (v.art === 'panzer') this.panzer(v, s, l, f, neige, hin, geht, blass); else this.artillerie(v, s, l, f, neige, geht, blass);
     // Die Fahne weht über den Dächern und sagt, wem der Verband gehört. Wer nur zuletzt gesehen wurde, trägt keine.
     if (v.haltung === 'ergeben' || blass) return;
-    const [fx, fy] = rueckeFrei(g.stadt.breite, l.frei, x - Math.cos(s.w) * 0.8 - Math.sin(s.w) * 0.5, y + Math.sin(s.w) * 0.8 - Math.cos(s.w) * 0.5, 0.1), [FX, FZ] = g.lege(fx, fy), weht = l.ruhig ? 0 : Math.sin(l.sekunden * 2.3 + v.nr) * 0.16;
+    const [zx, zy] = rueckeFrei(g.stadt.breite, l.frei, x - Math.cos(s.w) * 0.8 - Math.sin(s.w) * 0.5, y + Math.sin(s.w) * 0.8 - Math.cos(s.w) * 0.5, 0.1), [FX, FZ] = g.lege(...this.fahne(s, zx, zy, l)), weht = l.ruhig ? 0 : Math.sin(l.sekunden * 2.3 + v.nr) * 0.16;
     r.stange.setze(FX, 0, FZ, 0, 1.15); (v.deiner ? r.blau : r.orange).setze(FX, 0.77, FZ, 0.35 + weht, 1.15); wirkung.schatten(FX, FZ, 0.16);
+  }
+
+  /** An einer Hausecke liegt der nächste freie Platz plötzlich auf der anderen Seite. Die Fahne geht dorthin, statt zu springen. */
+  private fahne(s: Stand, x: number, y: number, l: Heereslage): Punkt {
+    const [a, b] = s.fahne, d = Math.hypot(x - a, y - b);
+    if (!(d < 5)) return s.fahne = [x, y];
+    const n = d ? Math.min(1, 4.5 * l.vergangen / d, 1 - Math.exp(-l.vergangen * 6)) : 0; return s.fahne = [a + (x - a) * n, b + (y - b) * n];
   }
 
   private infanterie(v: Verbandsansicht, s: Stand, l: Heereslage, f: string, neige: number, hin: Punkt | null, geht: boolean, blass: boolean): void {

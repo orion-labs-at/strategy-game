@@ -192,7 +192,7 @@ export class Schlachtbuehne {
     for (const b of this.zustand.barrikaden) for (const o of barrikadenplatz(g, this.stadt.stellen[b.stelle].felder)) { const [X, Z] = g.lege(o.x, o.y); this.sperren.setze(X, 0, Z, (o.quer ? 0 : Math.PI / 2) + g.dreh(o.x, o.y), 0.95, '#ffffff', 0, undefined, 0.45 + 0.6 * b.heil / 100); } this.sperren.fertig();
     // Wo eigene Granaten gleich fallen, zieht sich ein Kreis zusammen. Fremde sagt niemand an.
     for (const f of granaten(k, this.wir)) { const noch = f.in - a.rest * 0.25; if (noch > 0 && noch <= 1.5) heer.ziel([f.feld % this.stadt.breite, Math.floor(f.feld / this.stadt.breite)], noch / 1.5); }
-    heer.zeichne(this.verbaende, this.salven, { rest: a.rest, sekunden: t, vergangen, ruhig, frei: this.frei, auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, zieht: a.zieht }); this.salven = this.salven.filter(s => t - s.sekunde < 1);
+    heer.zeichne(this.verbaende, this.salven, { rest: a.rest, sekunden: t, vergangen, ruhig, frei: this.frei, auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, zieht: a.zieht, stellt: ordnet }); this.salven = this.salven.filter(s => t - s.sekunde < 1);
     wirkung.ende();
     this.zeigeZone(k, a.zeigt === 'aufstellung');
 
