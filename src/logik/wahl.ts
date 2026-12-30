@@ -1,7 +1,7 @@
 import { BESUCH, GRUPPEN, GRUPPENLISTE, NEUANFANG, PARTEIEN, PARTEILISTE, STIMMUNG, STREIK, WAHL, type Gruppe } from '../werte/politik';
 import { imBezirk, inMonaten as in_, zitat } from '../werte/themen';
 import { je, klemme } from './felder';
-import { buendle, gegenlauf, hinterher, istStation, nachDemSieg, uebernimm } from './gegner';
+import { buendle, druckeSieg, gegenlauf, hinterher, istStation, nachDemSieg, uebernimm } from './gegner';
 import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
@@ -109,7 +109,7 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
   }
   const mehr = s.bezirke.length > 1 ? ` Am stärksten warst du ${imBezirk(s.bezirke[stark].name)}, am schwächsten ${imBezirk(s.bezirke[schwach].name)}.` : '';
   melde(p, s.nr, `Wahl gewonnen mit ${komma(anteil)} %. Der Aufbaubund hat jetzt ${eigen} Sitze.${mehr}`, 'gut');
-  drucke(p, s, 'wahlGewonnen', stark, { p: prozent });
+  druckeSieg(p, s, stark, prozent);
   stoss(s, 'Wahlsieg', WAHL.sieg);
   nachDemSieg(s, m);
   // Mit dem neuen Auftrag fragt das Land bald nach dem Programm.

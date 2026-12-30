@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { alsText, ausText, baukosten, betriebstempo, fuehreAus, haltungen, istErfuellt, neuePartie, schritt, versprechenProblem, type Aktion, type Partie } from '../src/logik';
+import { alsText, ausText, baukosten, betriebstempo, fuehreAus, gebaeudeVon, haltungen, istErfuellt, neuePartie, schritt, versprechenProblem, versprechenStand, type Aktion, type Partie } from '../src/logik';
 import { setzeGebaeude } from '../src/logik/bauen';
 import { ANTEILE, GESETZE, GESETZLISTE, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, VERSPRECHEN_REGEL, WAHL, type Gesetz } from '../src/werte/politik';
 import { GEBAEUDE } from '../src/werte/gebaeude';
@@ -229,6 +229,23 @@ describe('Presse und Versprechen', () => {
     expect(istErfuellt(p, s, 'truemmer')).toBe(true);
     monate(VERSPRECHEN_REGEL.frist);
     expect(p.meldungen.some(m => /Versprechen gehalten/.test(m.text))).toBe(true);
+  });
+
+  it('dasselbe Wort noch einmal kostet wieder fünf neue Felder, und das steht vorher da', () => {
+    const s = p.staaten[0], T = VERSPRECHEN_REGEL.truemmer;
+    s.geld = 900;
+    for (let n = 0; n < 2 * T; n++) setzeGebaeude(p, 0, 'ruine', bauplatz(p, 'wohnhaus'));
+    const raeume = (n: number): void => { for (const g of gebaeudeVon(p, 0).filter(g => g.typ === 'ruine').slice(0, n)) expect(tue({ art: 'abreissen', gebaeude: g.nr }).ok).toBe(true); };
+    expect(versprechenStand(p, s, 'truemmer')).toBe(`Heute liegen noch ${2 * T} Felder da.`);
+    expect(tue({ art: 'versprechen', was: 'truemmer' }).ok).toBe(true);
+    raeume(T);
+    q().versprechen = null;
+    expect(versprechenStand(p, s, 'truemmer')).toBe(`Heute liegen noch ${T} Felder da. Gezählt wird erst ab heute.`);
+    expect(tue({ art: 'versprechen', was: 'truemmer' }).ok).toBe(true);
+    expect(istErfuellt(p, s, 'truemmer')).toBe(false);
+    expect(versprechenStand(p, s, 'truemmer')).toBe(`Bisher sind 0 von ${T} Feldern geräumt.`);
+    raeume(T);
+    expect(istErfuellt(p, s, 'truemmer')).toBe(true);
   });
 });
 

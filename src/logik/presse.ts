@@ -46,11 +46,11 @@ function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schl
   else notiere(p, s, text, WENDEPUNKTE.includes(art) ? 'wende' : 'schlagzeile', kopf.bezirk, NUR_BERICHT.includes(art) ? 'keiner' : kopf.schlecht ? 'schlecht' : 'gut', { anlass: art, ...(was && { was }) });
 }
 
-/** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. `was` merkt sich nur die Chronik. */
-export function drucke(p: Partie, s: Staat, art: Anlass, bezirk = -1, werte: Fuellung = {}, was?: Chronikeintrag['was']): void {
+/** Schlagzeile zu einem Anlass. `bezirk` -1 meint das ganze Land. `was` merkt sich nur die Chronik. `eigene` ersetzt die Sätze einzelner Blätter. */
+export function drucke(p: Partie, s: Staat, art: Anlass, bezirk = -1, werte: Fuellung = {}, was?: Chronikeintrag['was'], eigene: Vorlagen = {}): void {
   if (s.kern) return;
   const w = anlasswerte(art);
-  setze(p, s, { art, anlass: w.titel, schlecht: !!w.schlecht, bezirk }, w.texte, werte, zaehle(p, s, art), was);
+  setze(p, s, { art, anlass: w.titel, schlecht: !!w.schlecht, bezirk }, { ...w.texte, ...eigene }, werte, zaehle(p, s, art), was);
   if (art in THEMEN || Object.values(LAGE).includes(art)) merke(s, art);
 }
 

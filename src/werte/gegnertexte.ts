@@ -332,6 +332,15 @@ export const ABENDTEXTE = {
   groll: 'Weil du im Radio geflunkert hast, stimmt {wer} sechs Monate gegen dich.',
 } as const;
 
+/** In der Zeitung nach deinem Sieg. Den Satz druckt das Blatt ihrer Leute. */
+export const WAHLBLATT = {
+  arbeiterpartei: '{kurz} verliert und dankt den Wahlhelfern. Er kennt alle mit Namen',
+  wirtschaft: '{kurz} verliert. Herr Pahl hat das Ergebnis schon abgeheftet',
+  hofbund: '{kurz} verliert. Zur Ernte ist er rechtzeitig wieder daheim',
+  nuechtern: '{kurz} hat die Wahl verloren',
+  flugblatt: 'Viele haben {kurz} gewählt. Im Radio sagt das niemand.',
+} as const;
+
 /* ---------- Radioduell ---------- */
 
 type Antwortart = 'beleg' | 'zu' | 'dick' | 'probe';

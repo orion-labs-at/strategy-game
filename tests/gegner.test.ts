@@ -21,7 +21,7 @@ import { FIGURENLISTE, figurwerte, type Figur } from '../src/werte/figuren';
 import { GEGNER, SORGEN } from '../src/werte/gegner';
 import { GELAENDE } from '../src/werte/karte';
 import { LAGE } from '../src/werte/lage';
-import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, GEGNERPRESSE, GEGNERRAHMEN, GEGNERTITEL, NACHSPIEL, REDEN, REDEN_NUECHTERN, SPRUCH_NUECHTERN, UEBERNAHME, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Vorwurfsart } from '../src/werte/gegnertexte';
+import { EIGENES_GESETZ, gegnerfigur, GEGNERFIGUREN, GEGNERPRESSE, GEGNERRAHMEN, GEGNERTITEL, NACHSPIEL, REDEN, REDEN_NUECHTERN, SPRUCH_NUECHTERN, UEBERNAHME, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, WAHLBLATT, type Vorwurfsart } from '../src/werte/gegnertexte';
 import { GRUPPENLISTE, WAHL, type Oppositionspartei } from '../src/werte/politik';
 import { ANLAESSE, type Anlass } from '../src/werte/presse';
 import { LANDRAT } from '../src/werte/rat';
@@ -676,7 +676,7 @@ describe('Zeitung, Meldungen und Ruhe', () => {
       expect(zahl(GEGNERPRESSE.gegnerAntritt[partei])).toEqual(zahl(GEGNERPRESSE.gegnerAntritt.arbeiterpartei));
     }
     for (const art of Object.keys(GEGNERPRESSE)) expect(ANLAESSE[art as Anlass], art).toBeDefined();
-    for (const t of [GEGNERFIGUREN, VORWURFTEXTE, REDEN, REDEN_NUECHTERN, { SPRUCH_NUECHTERN }, VERSPRECHENTEXTE, UEBERNOMMENTEXTE, GEGNERPRESSE, GEGNERTITEL, GEGNERRAHMEN].flatMap(texte)) {
+    for (const t of [GEGNERFIGUREN, VORWURFTEXTE, REDEN, REDEN_NUECHTERN, { SPRUCH_NUECHTERN }, VERSPRECHENTEXTE, UEBERNOMMENTEXTE, GEGNERPRESSE, GEGNERTITEL, GEGNERRAHMEN, WAHLBLATT].flatMap(texte)) {
       expect(t).not.toMatch(/[–—]|undefined|NaN| {2}/);
       expect(t).not.toMatch(/(?<=[a-zäöüß,] )(Sie|Ihnen|Ihr(e[nmrs]?)?)\b/);
     }
@@ -989,6 +989,20 @@ describe('Wahlabend', () => {
       expect(ohne.gegner).toMatchObject({ saetze: [`${gegnerfigur(partei).ganz} übernimmt dein Büro.`], weiter: null });
       for (const g of [sieg, aus, ohne]) expect(JSON.stringify(g)).not.toMatch(/undefined|NaN|[–—]|\{\w+\}|\bSie (haben|sind|können)\b/);
     }
+  });
+
+  it('nach dem Sieg sagt das Blatt ihrer Leute, wer verloren hat, unter Aufsicht das Flugblatt, nach der Abwahl keines', () => {
+    const zeitung = (stand: number, partei: Oppositionspartei, mehr: (s: Staat) => void = () => {}) => wahltag(stand, partei, (_, s) => mehr(s)).s.politik.zeitung.findLast(a => a.art === (stand > 50 ? 'wahlGewonnen' : 'wahlVerloren'))!.texte;
+    for (const [partei, blatt] of [['arbeiterpartei', 'schicht'], ['wirtschaft', 'boerse'], ['hofbund', 'feld']] as const) {
+      const { kurz } = gegnerfigur(partei), mit = (texte: { blatt: string; text: string }[]) => texte.filter(t => t.text.includes(kurz));
+      expect(mit(zeitung(62, partei))).toEqual([{ blatt, text: fuelle(WAHLBLATT[partei], { kurz }) }]);
+      expect(mit(zeitung(62, partei, s => { s.hunger = 0.5; }))).toEqual([{ blatt, text: `${kurz} hat die Wahl verloren` }]);
+      expect(mit(zeitung(62, partei, s => { s.politik.gesetze.presse = 1; })).map(t => t.blatt)).toEqual(partei === 'wirtschaft' ? ['boerse', 'flugblatt'] : ['flugblatt']);
+      expect(mit(zeitung(40, partei))).toEqual([]);
+      expect(fuelle(WAHLBLATT[partei], { kurz }).length).toBeLessThanOrEqual(95);
+    }
+    const allein = wahltag(62, 'hofbund', (_, s) => { delete s.gegner; }).s.politik.zeitung.findLast(a => a.art === 'wahlGewonnen')!;
+    expect(allein.texte.map(t => t.text)).toContain(ANLAESSE.wahlGewonnen.texte.feld[0]);
   });
 
   it('ein Antritt erklärt am Wahlabend keinen Aufstieg, steht aber im Geschichtsbuch', () => {

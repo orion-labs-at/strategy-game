@@ -1,8 +1,9 @@
 import { ereigniswerte } from '../werte/ereignisse';
 import { figurwerte, type Figur } from '../werte/figuren';
 import { GEGNER as R, OHNE_FLUNKERN, SORGEN, type Sorge } from '../werte/gegner';
-import { ABENDTEXTE, DUELLRAHMEN, DUELLTEXTE, gegnerfigur, GEGNERRAHMEN, gegnerworte, VORWURFTEXTE, ZUKUNFTTEXTE, type Duellfrage, type Duelltext, type Vorwurfsart } from '../werte/gegnertexte';
+import { ABENDTEXTE, DUELLRAHMEN, DUELLTEXTE, gegnerfigur, GEGNERRAHMEN, gegnerworte, VORWURFTEXTE, WAHLBLATT, ZUKUNFTTEXTE, type Duellfrage, type Duelltext, type Vorwurfsart } from '../werte/gegnertexte';
 import { gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEILISTE, STIMMUNG, type Gruppe, type Oppositionspartei } from '../werte/politik';
+import { BLAETTER, BLATTLISTE } from '../werte/presse';
 import { schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, steuerwerte, type Steuer } from '../werte/steuern';
@@ -13,7 +14,7 @@ import { bestand } from './chronik';
 import { betriebsart, datum, gebaeudeVon, monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { wunsch } from './politik';
-import { druckeGegner } from './presse';
+import { drucke, druckeGegner } from './presse';
 import { darfScherzen } from './scherz';
 import { bedarfHoefe, blicke, fasseZusammen, kommtAn, landesanteil, setzeNachhall, stoss, ursachen, type Ursachen } from './stimmung';
 import type { Chronikeintrag, Duell, Ergebnis, Gegenlauf, Partie, Staat, Vorwurf } from './typen';
@@ -365,6 +366,12 @@ export function nachDemSieg(s: Staat, m: number): void {
   if (bis <= m) return;
   delete groll[g.partei];
   g.versoehnt = true;
+}
+
+/** Die Zeitung nach deinem Sieg. Das Blatt ihrer Leute sagt auch, wer verloren hat. Unter Aufsicht fehlt es meist, dann steht es im Flugblatt. */
+export function druckeSieg(p: Partie, s: Staat, bezirk: number, prozent: number): void {
+  const g = s.gegner?.wahl === monat(p) ? s.gegner : null, blatt = g && BLATTLISTE.find(b => BLAETTER[b].gruppe === gegnerfigur(g.partei).gruppe);
+  drucke(p, s, 'wahlGewonnen', bezirk, { p: prozent, ...(g && gegnerworte(g.partei)) }, undefined, blatt ? { [blatt]: [WAHLBLATT[darfScherzen(p, s) ? g.partei : 'nuechtern']], flugblatt: [WAHLBLATT.flugblatt] } : {});
 }
 
 /** Das Gesetz, das die Gegenseite nach ihrem Sieg im Monat `wahl` einführt. null, wenn sie keins hat oder es schon gilt */
