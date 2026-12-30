@@ -280,7 +280,8 @@ export class Leitstand {
 
   /** Hier geht jeder Befehl des Spielers durch, auch aus Büro, Akte, Handel und Welt. Sonst bliebe der Stempel stumm. */
   befiehl(b: Befehl): Ergebnis {
-    const schutt = b.art === 'raeumeStadt' || b.art === 'abreissen' && this.lage.gebaeude.some(g => g.nr === b.gebaeude && g.typ === 'ruine'), e = this.spiel.befehl(b);
+    const schutt = b.art === 'raeumeStadt' || b.art === 'abreissen' && this.lage.gebaeude.some(g => g.nr === b.gebaeude && g.typ === 'ruine');
+    const e = this.spiel.befehl(b);
     this.ton.zuBefehl(b, e);
     this.kabinettFuer = '';
     if (e.ok) this.staat.merkeBefehl(b);

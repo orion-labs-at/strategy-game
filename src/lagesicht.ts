@@ -46,7 +46,7 @@ export interface Warumzeile {
   hilft: string | null;
   /** Nur bei der Stimmung: gewöhnlicher Grund oder eine der Zeilen am Ende, die zur Summe gehören und keine Ursache nennen */
   art?: 'grund' | 'rest' | 'unterwegs' | 'vertrauen' | 'tag';
-  /** Nur am Wahlabend: woraus sich die Zeile der Gegenseite zusammensetzt */
+  /** Zum Aufklappen: woraus sich „Alles Übrige“ und am Wahlabend die Zeile der Gegenseite zusammensetzen */
   posten?: Warumzeile[];
 }
 export interface Warum { wert: Wertfrage; titel: string; /** Der Stand in einem Satz */ stand: string; /** Stärkste Wirkung zuerst. Bei der Stimmung ergeben alle Zeilen zusammen genau die Zustimmung. */ zeilen: Warumzeile[] }
