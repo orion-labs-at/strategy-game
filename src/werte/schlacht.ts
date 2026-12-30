@@ -140,7 +140,7 @@ export const WENDE = {
 export const GENERAL = {
   pause: 2, mut: 2, /** So viel wagt der Angreifer am Ende mehr */ eile: 0.35, mutAbwehr: 1.1, umkreis: 9, druck: 1.7, matt: 42, mattWehr: 36, erholt: 48, letzte: 70, stoss: 2.2, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
   /** Ab so viel Prozent der Altstadt beim Gegner kommen alle zurück */ rettung: 25,
-  /** So lange wartet ein Trupp höchstens auf den anderen, als Anteil der Gesamtdauer */ wartet: 0.35,
+  /** So lange wartet ein Trupp höchstens auf den anderen, als Anteil der Gesamtdauer */ wartet: 0.35, /** So viele Sekunden bleibt er mindestens bei einer Entscheidung */ treue: 45, /** So weit vom Posten wird im Sturm noch verfolgt, in Feldern */ verfolgt: 6, /** Sekunden, die er mindestens bei einem Sturm und die Geschütze bei einem Ziel bleiben */ beharrt: 12, /** Sekunden, in denen er einen laufenden Marsch nicht umlenkt */ bleibt: 6,
   geduld: 75, vorbereitung: 22, abbruch: 0.6, stau: 110,
 };
 export type Posten = 'stellung' | 'barrikade' | 'artillerie' | 'ueberzahl' | 'bruecke' | 'entsatz' | 'moral' | 'gefangene';

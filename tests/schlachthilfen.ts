@@ -84,16 +84,22 @@ export const verluste = (k: Schlacht, s: Seite): number => k.verbaende.filter(v 
 
 /* ---------- Wirkt der General dumm? ---------- */
 
-export interface Auffaellig { startwert: number; sekunde: number; verband: string; was: 'pendelt' | 'untaetig' | 'allein'; mehr: string }
+export interface Auffaellig { startwert: number; sekunde: number; verband: string; was: 'pendelt' | 'zappelt' | 'untaetig' | 'allein'; mehr: string }
 /** Beobachtet ein Gefecht Schritt für Schritt: Wer läuft hin und her, wer steht untätig im Feuer, wer stürmt allein gegen mehrere? */
 export function beobachte(startwert: number, seite: Seite, partie: Partie = {}): { k: Schlacht; auffaellig: Auffaellig[]; entscheidungen: number[] } {
-  const auffaellig: Auffaellig[] = [], entscheidungen: number[] = [], spur = new Map<number, { x: number; y: number; muss: boolean }[]>(), still = new Map<number, number>(), allein = new Map<number, number>(), zuletzt = new Map<number, string>();
+  const auffaellig: Auffaellig[] = [], entscheidungen: number[] = [], spur = new Map<number, { x: number; y: number; muss: boolean }[]>(), still = new Map<number, number>(), allein = new Map<number, number>(), zuletzt = new Map<number, string>(), wechsel = new Map<number, { takt: number; befehl: string; x: number; y: number }[]>();
   const k = spiele(startwert, { ...partie, zeige: k => {
     for (const v of k.verbaende) if (v.seite === seite && imGefecht(v)) {
       const sage = (was: Auffaellig['was'], mehr: string): void => { auffaellig.push({ startwert, sekunde: sekunde(k), verband: v.name, was, mehr }); };
       /* Neuer Befehl mit anderem Ziel: Hier wurde etwas entschieden. */
       const befehl = `${v.befehl}:${v.ziel}`;
       if (kaempft(v) && v.seit === k.takt && befehl !== zuletzt.get(v.nr) && (v.weg.length > 3 || v.befehl === 'unterstuetzen' || v.befehl === 'halten')) entscheidungen.push(sekunde(k));
+      /* Zappeln: viermal in 20 Sekunden etwas anderes tun oder an einen anderen Ort sollen */
+      const w = wechsel.get(v.nr) ?? [], neu = { takt: k.takt, befehl: v.befehl, x: v.ziel % 60, y: Math.floor(v.ziel / 60) }, alt = w.at(-1);
+      if (kaempft(v) && (v.weg.length || v.befehl === 'unterstuetzen') && (!alt || alt.befehl !== v.befehl || weit(alt, neu) > 4)) w.push(neu);
+      while (w.length > 4 || w.length > 1 && k.takt - w[0].takt > takte(20)) w.shift();
+      if (w.length === 4) { sage('zappelt', w.map(e => `${e.befehl} ${e.x},${e.y}`).join(' | ')); w.splice(0, 3); }
+      wechsel.set(v.nr, w);
       zuletzt.set(v.nr, befehl);
       /* Untätig: seit 15 Sekunden getroffen, ohne zu schießen, zu gehen oder Deckung zu haben */
       const imFeuer = k.takt - Math.max(v.getroffen, v.beschossen) < takte(2), tut = v.feuert >= 0 || v.weg.length > 0 || !kaempft(v) || v.art === 'artillerie' && v.befehl === 'unterstuetzen', n = imFeuer && !tut ? (still.get(v.nr) ?? 0) + 1 : 0;
