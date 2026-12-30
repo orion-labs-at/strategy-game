@@ -1,4 +1,4 @@
-import { fuelle, GEGNERRAHMEN as T, gegnerworte, imBezirk, PARTEIEN, zitat, type Gegenkandidat, type Gegenversprechen, type Vorwurfsansicht } from '../../schnittstelle';
+import { DUELLRAHMEN, fuelle, GEGNERRAHMEN as T, gegnerworte, imBezirk, PARTEIEN, zitat, type Gegenkandidat, type Gegenversprechen, type Vorwurfsansicht } from '../../schnittstelle';
 import { gegnerbild } from '../portraet';
 import { h, zehntel } from './baustein';
 import type { Buero, Seite } from './blatt';
@@ -73,9 +73,13 @@ export class Wahlkampf implements Seite {
   /* ---------- Rechts ---------- */
 
   private reise(g: Gegenkandidat): HTMLElement {
-    const n = g.naechste, { kosten } = this.b.politik.besuch;
+    const { naechste: n, duell: d } = g, { kosten } = this.b.politik.besuch;
     return h('section', { class: 'bu-bogen bu-reise', 'aria-label': satz(T.ueberReise, g) },
       h('h2', {}, satz(T.ueberReise, g)),
+      d && h('div', { class: 'bu-naechste', 'data-merk': 'studio' },
+        h('strong', {}, `${DUELLRAHMEN.einladung.titel}${d.laeuft ? `: ${d.rundenzahl}` : ''}`),
+        !d.laeuft && h('p', {}, d.schluss),
+        d.laeuft && h('button', { class: 'bu-taste haupt', 'data-merk': 'zurueck', onclick: () => this.b.leitstand.duell.oeffne() }, T.studio)),
       n && h('div', { class: 'bu-naechste', tabindex: -1, 'data-merk': 'naechste' },
         h('strong', {}, n.in > 0 ? fuelle(T.naechste, { ort: n.ort, datum: n.datum }) : `${fuelle(T.terminRede, { kurz: g.kurz, im: imBezirk(n.ort) })}, ${n.datum}`),
         h('p', {}, n.in > 0 ? T.regel : T.regelJetzt),

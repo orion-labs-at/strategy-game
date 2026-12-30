@@ -737,6 +737,7 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - **Bei Hunger und Kälte wird nicht geflunkert.** Dort gibt es nur zwei Antworten, und niemand macht darüber Witze
 - **Zugeben ist am Wahltag bei ihren Leuten immer besser als dick auftragen:** Davon bleiben je Antwort 1,8 Punkte Minus. Auch das steht vorher auf der Karte
 - **Zwei Runden für dich,** und du hast gewonnen: Die letzte Rede fällt aus. Hat die Figur mehr Runden als du, hat sie gewonnen, sonst bleibt es offen. In beiden Fällen redet sie wie geplant
+- Solange das Studio offen ist, steht die Zeit. Gehst du zwischendurch hinaus, hält das Spiel an, und „Zurück ins Studio“ auf der Karte oder im Büro unter „Wahlkampf“ führt zur selben Frage
 - Was du bis Monatsende nicht beantwortest, bleibt offen und kostet nichts. Speichern geht auch mitten im Duell
 - **In der Zeitung** steht nach der dritten Antwort, wie es ausging, und in der Chronik als Wendepunkt. Warst du vertreten oder bist du nicht fertig geworden, steht nichts darin. Hast du dick aufgetragen, steht einen Monat später da, was die Presse gefunden hat, und sonst, dass die letzte Rede ausfällt. Schon ab der Ankündigung steht das Radioduell im Kalender auf dem Schreibtisch
 - Was das Radioduell bewegt, zählt nicht zu den höchstens 6 Punkten der Gegenseite und verklingt wie jeder andere Eindruck

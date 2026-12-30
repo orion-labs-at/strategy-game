@@ -81,6 +81,8 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     // Der Ton klingt auch im Menü und am Wahlabend, also muss er sich dort abschalten lassen.
     if ((e.key === 'l' || e.key === 'L') && !e.repeat) { leitstand.ton.schalte(); return; }
     if (leitstand.menue.offen || leitstand.ende.offen) return;
+    // Im Studio sind 1 bis 3 die Antworten.
+    if (leitstand.duell.offen) return;
     if (RICHTUNG[e.code] && !leitstand.verdeckt) { gedrueckt.add(e.code); lenke(); e.preventDefault(); return; }
     if (e.repeat) return;
     if (e.code === 'Space') {
