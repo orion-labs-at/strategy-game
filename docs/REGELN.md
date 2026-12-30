@@ -1086,7 +1086,7 @@ Fett ist, wen die Beraterin vorschlägt. Diese drei fangen mit 70 Treue an, alle
 - **Was zuerst kommt:** Jeder liest vom Rat der Beraterin den Teil, der zu seinem Amt gehört. Dringendes geht vor, aber die Aufgabe liegt nie mehr als ein Vorhaben zurück. Nur Hunger und Kälte warten nicht. Reichen Nahrung oder Kohle keine 2 Monate mehr, geht zuerst der Einkauf im Ausland hinaus, und bei Hunger oder Kälte reichen dafür schon 12 Kraft. Das erste Vorhaben nach einem neuen Auftrag gehört immer der Aufgabe, danach jedes zweite, Briefe zählen dabei nicht mit. Sonst zählt der Nutzen. Werte und Lager ändern ihn um höchstens ein Viertel nach oben und ein Fünftel nach unten, bei Gesetzen zählt das Programm der eigenen Partei 1,3-fach und das Gegenteil halb. Fehlt für die Aufgabe ein Rat, sucht sich jemand die Arbeit selbst. Gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, auch wenn sie nicht an der Reihe ist
 - **Rücklage:** Unter 25 Geld geht niemand, außer es drängt. Mit Klinkhammer sind es 50, mit Hüsgen 15, mit der Aufgabe „Leg etwas zurück“ so viel, wie gespart werden soll. Bei Oelkers sind es 60, solange du ihm nicht das Wort gebrochen hast, bei „Halt die Kasse sicher“ 40 und mit der Richtlinie 100. Auf diese drei kommen 20 obendrauf und dazu, was zuletzt im Monat gefehlt hat. Die ersten beiden gelten auch, wenn es drängt, nur nicht bei Hunger oder Kälte
 - **Weitblick:** Finanzminister schauen je Punkt Können 2 Monate voraus, ob die Kasse reicht. Neue Gesetze und niedrigere Steuern gibt es nur, wenn danach noch 55 Geld im Monat übrig bleiben
-- **Zugesagte Gesetze:** Wartet jemand am Tisch auf ein versprochenes Gesetz, bringt Inneres es mit „Mach du“ 5 Monate nach der Einstellung selbst ein, wenn du es bis dahin nicht getan hast. Vorher kommt kein anderes dazwischen
+- **Zugesagte Gesetze:** Wartet jemand am Tisch auf ein versprochenes Gesetz, bringt Inneres es mit „Mach du“ 5 Monate nach der Einstellung selbst ein, wenn du es bis dahin nicht getan hast. Vorher kommt kein anderes dazwischen, und niemand senkt von sich aus Steuern, denn das Land braucht das Geld dafür. Wer Inneres „Bring ein Gesetz durch“ aufträgt, bekommt zuerst das versprochene
 - **Du kannst widersprechen:** Bringt jemand ein Gesetz ein, meldet er sich mit den Kosten. Zurückziehen geht, solange es beraten wird
 - **Deine Hand geht vor:** Steuern und Handelsregeln, die du selbst gestellt hast, fasst 6 Monate lang niemand an, außer es drängt. Weggeräumt werden nur Trümmer, nie ein Haus
 - **Ohne Kraft oder Geld** bleibt ein Vorhaben liegen. Dann, und nur wenn es drängt, meldet sich die Beraterin wieder bei dir
@@ -1105,7 +1105,7 @@ Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 2,5 und bring
 |---|---|---|---|
 | Räum die Trümmer weg | Aufbau | 8 Trümmerfelder räumen | 14 |
 | Arbeit schaffen | Aufbau | Arbeit für 12 Menschen mehr | 14 |
-| Ein Dach für alle | Aufbau | Wohnraum für 40 Menschen mehr | 14 |
+| Ein Dach für alle | Aufbau | Wohnraum für 40 Menschen mehr. Gebaut werden Häuser und, bis die Läden die Hälfte der Güter haben, auch Werke, denn mit vollen Läden werden Häuser größer | 14 |
 | Bessere Häuser | Aufbau | 8 Häuser mehr, die besser sind als Notwohnungen | 16 |
 | Volle Schaufenster | Aufbau | 180 Güter herstellen | 14 |
 | Licht für alle | Aufbau | 10 Strom mehr als heute | 14 |
@@ -1187,43 +1187,45 @@ Sitzt jemand am Aufbau, kommt statt einer Akte je Stadt eine einzige Grundsatzfr
 
 ### Gemessen
 
-32 Startwerte bis zur ersten Wahl nach 30 Monaten, alle über dieselben Befehle wie im Spiel. Der Spieler baut nicht selbst, außer wo es dasteht. Akten beantwortet er nach dem Rat des zuständigen Ministers. „Sinnvolle Aufgaben“ heißt: beim Aufbau Trümmer, Nahrung und bessere Häuser, bei den Finanzen Steuern und bei weniger als 130 Geld oder für Ehrgeizige Sparen, bei Inneres der Bezirk, dem es am schlechtesten geht, sonst kein Streik. Aufgetragen wird nur, was laut Schätzung reicht oder knapp wird und bis zur Wahl bezahlbar ist.
+48 Startwerte in drei Reihen bis zur ersten Wahl nach 30 Monaten, alle über dieselben Befehle wie im Spiel. Der Spieler baut nicht selbst, außer wo es dasteht. Akten beantwortet er nach dem Rat des zuständigen Ministers. „Feste Reihenfolge“ heißt: beim Aufbau Trümmer, Nahrung, bessere Häuser und Güter, bei den Finanzen Steuern, Sparen, Ausfuhr und sichere Kasse, bei Inneres der Bezirk, dem es am schlechtesten geht, kein Streik, Besuche und Gesetz. „Die oberste“ nimmt immer die Aufgabe, die in der Auswahl vorn steht, meist also die mit „Jetzt wichtig“. Aufgetragen wird nur, was laut Schätzung nicht „reicht nicht“ oder „teuer“ ist.
 
 | Spielweise, Regler „Normal“ | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
-| Nichts tun, kein Kabinett | 0 von 32, davon 7 schon vorher gestürzt | 18,6 % | 15 bis 23 % |
-| Vorschlag der Beraterin einstellen, sonst gar nichts, auch keine Akte beantworten | 0 von 32 | 42,3 % | 37 bis 49 % |
-| Dazu Akten beantworten und den Städten „Mach, wie du meinst“, keine Aufgaben | 8 von 32 | 48,4 % | 42 bis 54 % |
-| **Dazu sinnvolle Aufgaben** | 20 von 32 | 51,5 % | 46 bis 59 % |
-| Stattdessen nur Aufgaben, die laut Schätzung nicht zu schaffen oder zu teuer sind | 12 von 32 | 49,4 % | 43 bis 57 % |
-| Sinnvolle Aufgaben und im Monat ein Rat der Beraterin selbst ausgeführt | 32 von 32 | 72,2 % | 61 bis 82 % |
-| Vahrenkamp, Oelkers, Reuschling mit sinnvollen Aufgaben, Städte alt | 31 von 32 | 58,5 % | 49 bis 71 % |
-| Dieselben drei, Städte neu | 18 von 32 | 50,4 % | 42 bis 59 % |
-| Rieblinger, Hüsgen, Wershoven, ihre beiden Gesetze selbst eingebracht | 24 von 32 | 54,5 % | 45 bis 68 % |
+| Nichts tun, kein Kabinett | 0 von 48 | 18,8 % | 15 bis 24 % |
+| Vorschlag der Beraterin einstellen, sonst gar nichts, auch keine Akte beantworten | 2 von 48 | 44,4 % | 35 bis 51 % |
+| Dazu Akten beantworten und den Städten „Mach, wie du meinst“, keine Aufgaben | 16 von 48 | 49,0 % | 43 bis 57 % |
+| **Dazu Aufgaben in fester Reihenfolge** | 30 von 48 | 50,8 % | 43 bis 59 % |
+| **Dazu immer die oberste Aufgabe** | 29 von 48 | 51,0 % | 42 bis 61 % |
+| Feste Reihenfolge und im Monat ein Rat der Beraterin selbst ausgeführt | 47 von 48 | 67,4 % | 49 bis 78 % |
+| Vahrenkamp, Oelkers, Reuschling ohne Aufgaben, Städte alt | 25 von 48 | 50,3 % | 39 bis 60 % |
+| Dieselben drei mit Aufgaben in fester Reihenfolge, Städte alt | 40 von 48 | 56,8 % | 44 bis 71 % |
+| Dieselben, immer die oberste Aufgabe | 39 von 48 | 54,8 % | 45 bis 69 % |
+| Dieselben, feste Reihenfolge, „Mach, wie du meinst“, also neu | 30 von 48 | 51,2 % | 40 bis 63 % |
+| Rieblinger, Hüsgen, Wershoven ohne Aufgaben | 37 von 48 | 53,6 % | 47 bis 62 % |
+| Dieselben, immer die oberste Aufgabe | 44 von 48 | 55,9 % | 47 bis 67 % |
+| Dieselben, feste Reihenfolge, ihre beiden Gesetze früh selbst eingebracht | 31 von 48 | 51,8 % | 44 bis 63 % |
 
-| Regler, sonst wie „sinnvoll“ | Gewonnen | Im Mittel | Akten bei dir |
+| Regler, sonst wie „feste Reihenfolge“ | Gewonnen | Im Mittel | Akten bei dir |
 |---|---|---|---|
-| Wenig, Grundsatzfrage zu den Städten nicht beantwortet | 26 von 32 | 53,5 % | 2,7, höchstens 3 |
-| Normal | 20 von 32 | 51,5 % | 4,3, höchstens 5 |
-| Viel, jede Frage der Minister bejaht, Innenstädte nie beantwortet | 18 von 32 | 51,4 % | 9,6, höchstens 12 |
+| Wenig, Grundsatzfrage zu den Städten nicht beantwortet | 35 von 48 | 53,4 % | 2,5, höchstens 3 |
+| Normal | 30 von 48 | 50,8 % | 4,4, höchstens 5 |
+| Viel, jede Frage der Minister bejaht, Innenstädte nie beantwortet | 30 von 48 | 50,7 % | 9,5, höchstens 11 |
 
-Ganz ohne Kabinett sind es in einer Partie ohne Zutun 7,9 Akten. In 36 Partien mit drei verschiedenen Kabinetten gab es immer genau eine Sitzung, immer in Monat 10. Nur sie kommt manchmal zwei statt vier Monate nach der letzten Akte. Mit dem Vorschlag der Beraterin gelingen je Partie 5,3 Aufgaben und 1,4 nicht, und niemand geht. Von den drei Fähigen wirft in etwa jeder fünften Partie jemand hin, mit Städten in neuem Stil in jeder dritten.
+Aufgaben bringen mit dem Vorschlag der Beraterin also rund 2 Punkte, mit den Fähigen 4 bis 6. Bei den dreien mit den versprochenen Gesetzen sind es 2, wenn man nimmt, was oben steht. Wer dort nach fester Reihenfolge aufträgt und die teuren Gesetze gleich zu Beginn selbst einbringt, steht 2 Punkte schlechter da als ohne Aufgaben. Das liegt am Geld, das dann für den Aufbau fehlt. Ganz ohne Kabinett sind es in einer Partie ohne Zutun 8 Akten. In allen Reihen mit Kabinett gab es genau eine Sitzung. Nur sie, selten auch ein Hochwasser oder der Brotpreis, kommt manchmal früher als vier Monate nach der letzten Akte. Je Partie gelingen 7 bis 9 Aufgaben und 1 bis 3 nicht, und niemand geht. Bekommen die drei Ehrgeizigen nie eine Aufgabe, gibt es in 48 Partien 37 Rücktritte.
 
-**Wie oft klappt etwas auf?** Im Browser, zwölf Monate bei Tempo 4 und „Normal“, mit dem Vorschlag der Beraterin: 9 bis 12 Einblendungen in sechs Läufen mit drei Startwerten. Das Ziel war höchstens 14, früher waren es rund 35. Dichter als 6 Sekunden kommt nur, was du selbst öffnest, etwa die Sitzung nach „An den Tisch“.
+**Wort halten:** Mit Wershoven und Hüsgen kommen beide versprochenen Gesetze in 16 von 16 Partien rechtzeitig, auch wenn du nichts tust. Die Zusage an Oelkers brach in 30 Monaten in 4 von 24 Partien, weil ein teurer Monat die Kasse unter 60 drückte.
 
-**Stimmt die Schätzung?** Jede Aufgabe wurde einzeln immer wieder gestellt, sobald sie zu haben war, mit 8 Startwerten, bei allen neun Personen, ab Monat 0, 5 und 10, ohne Hilfe des Spielers:
+**Hunger:** In 36 Partien mit dem Vorschlag der Beraterin gab es in 1080 Monaten einen mit Hunger. Vorher waren es dreizehn, bei 250 bis 700 Geld in der Kasse, weil vor dem Einkauf immer noch ein Hof gebaut wurde.
 
-| Was dasteht | Geschafft, Startwerte beim Einstellen | Geschafft, 8 neue Startwerte |
-|---|---|---|
-| Das reicht | 401 von 420 | 385 von 398 |
-| Das wird knapp | 310 von 446 | 281 von 437 |
+**Wie oft klappt etwas auf?** Im Browser gezählt, 12 Monate bei Tempo 4 mit „Normal“ und dem Vorschlag der Beraterin: je 11 Einblendungen in zwei Läufen, das Ziel waren höchstens 14. Vor dem Kabinett waren es rund 35. Die Schlange lässt zwischen zwei Nachrichten 6 Sekunden. Schneller kommt nur, was man selbst auslöst, etwa der nächste Schritt der Einführung oder die Sitzung nach „An den Tisch“
 
-Unter „knapp“ steckt Verschiedenes: Mit den neuen Startwerten gelingt „Räum die Trümmer weg“ 29 von 37 Mal, „Volle Teller“ 35 von 76, bessere Häuser 12 von 29, Strom nur 5 von 18. „Gewinn sie zurück“ gelingt im ersten Jahr fast immer (138 von 141), spät vergeben nur noch 29 von 86 Mal. „Allein nicht zu schaffen“ stimmt nicht immer: Beim Sparen nach dem ersten halben Jahr klappte es trotzdem 25 von 94 Mal, „knapp“ 29 von 48 Mal. Für die übrigen Aufgaben ist es nicht neu gezählt.
+**Stimmt die Schätzung?** Jede Aufgabe einzeln vergeben, 3 Kabinette, 5 Zeitpunkte, je 8 Startwerte, zusammen 1601 Aufgaben ohne Hilfe des Spielers. Bei „reicht“ klappten 682 von 697 (98 %), bei „knapp“ 614 von 836 (73 %), bei „reicht nicht“ 19 von 68 (28 %). „Knapp“ ist dabei weit gefasst: beim Bezirk und bei den Steuern klappt es fast immer, bei Strom, Gütern und dem Zurücklegen nur in vier von zehn Fällen
 
 **Was offen ist:**
-- „Überall neu“ kostet mit dem fähigen Kabinett 8 Punkte. Wer Vahrenkamp holt und „Mach, wie du meinst“ sagt, bekommt genau das
-- Wohnhäuser baut von selbst fast niemand, weil anderes mehr bringt. Die Zahl der Wohnungssuchenden steigt deshalb bis zur Wahl von 94 auf 160 bis 240. Gezwungen, jedes dritte bis sechste Vorhaben dafür herzugeben, verloren die Fähigen in 16 Partien 1,5 bis 4,5 Punkte. Wer es anders will, gibt „Ein Dach für alle“ oder baut selbst
+- „Überall neu“ kostet mit dem fähigen Kabinett 6 Punkte. Wer Vahrenkamp holt und „Mach, wie du meinst“ sagt, bekommt genau das
+- Wohnhäuser baut von selbst fast niemand, weil anderes mehr bringt. Die Zahl der Wohnungssuchenden steigt deshalb bis zur Wahl. Wer es anders will, gibt „Ein Dach für alle“ oder die Richtlinie „Wohnraum hat Vorrang“ oder baut selbst
+- Selbst anpacken geht schneller als jeder Minister, denn du hast keine Kraft, die ausgeht. Das ist gewollt: Eine Aufgabe soll dir Arbeit abnehmen, und was du dazu beiträgst, zählt mit
+- Die Marke „Jetzt wichtig“ richtet sich nach dem, was am meisten Stimmen kostet, nicht danach, wie viel eine Aufgabe davon wegnimmt. Mit den Fähigen ist die feste Reihenfolge deshalb noch 2 Punkte besser als die oberste Aufgabe
 - Bei „Viel“ hat niemand die Fragen zu den Innenstädten beantwortet. Mit Antworten dürfte die Reihe besser aussehen, gemessen ist es nicht
-- Rechenzeit: Über alle Schritte sind es mit Kabinett 0,15 ms statt 0,07 ms ohne, in sechs Läufen das 1,8- bis 2,2-Fache, meist etwas über dem Doppelten. Das Ziel „höchstens doppelt“ ist damit knapp verfehlt. Fast alles davon kommt vom Nachdenken. Der längste einzelne Schritt dauert 15 bis 20 ms, viermal im Monat denkt jemand nach
-- „Gewinn sie zurück“ und Strom heißen spät in der Partie „knapp“, gelingen dann aber meistens nicht. Da ist die Schätzung zu freundlich
+- Rechenzeit: Über alle Schritte sind es mit Kabinett 0,15 ms statt 0,07 ms ohne, das 2,2-Fache. Das Ziel „höchstens doppelt“ ist damit knapp verfehlt. Der größte Teil kommt vom Nachdenken. Der längste einzelne Schritt dauert 15 bis 24 ms, viermal im Monat denkt jemand nach
 - Alle Spielweisen sind Automaten. Ob es sich nach Regieren anfühlt und ob die Aufgaben verstanden werden, zeigt erst eine Probe mit Menschen
