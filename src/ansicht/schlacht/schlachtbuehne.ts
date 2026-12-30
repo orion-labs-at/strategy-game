@@ -138,7 +138,9 @@ export class Schlachtbuehne {
     for (const e of liste) {
       if (e.art === 'salve') { if (e.womit !== 'infanterie') this.salven.push({ womit: e.womit, wo: e.wo, auf: e.auf, sekunde: sekunden }); }
       else if (e.art === 'abschuss') { if (e.wo) this.salven.push({ womit: 'artillerie', wo: e.wo, auf: null, sekunde: sekunden }); }
-      else if (e.art === 'einschlag') { const nr = ++this.nummer, [x, z] = this.g.lege(e.wo[0] + (streu(nr, 1, 5) - 0.5) * 0.5, e.wo[1] + (streu(nr, 2, 5) - 0.5) * 0.5); this.trichter.push({ x, z, ab: sekunden, nr, nass: '~='.includes(this.g.zeichen(...e.wo) || '-') }); }
+      else if (e.art === 'einschlag') { const nr = ++this.nummer, [x, z] = this.g.lege(e.wo[0] + (streu(nr, 1, 5) - 0.5) * 0.5, e.wo[1] + (streu(nr, 2, 5) - 0.5) * 0.5);
+        this.trichter = this.trichter.filter(t => sekunden - t.ab < 8 || Math.hypot(t.x - x, t.z - z) > 0.42); // Ein neuer Trichter ersetzt den alten an dieser Stelle, sonst wird der Platz schwarz
+        this.trichter.push({ x, z, ab: sekunden, nr, nass: '~='.includes(this.g.zeichen(...e.wo) || '-') }); }
       else if (e.art === 'einsturz' && e.was !== 'haus') { // Häuser meldet der Stand der Stadt, das trifft auch die nur beschädigten
         const orte = e.was === 'barrikade' ? this.stadt.stellen[e.nr].felder : this.stadt.bruecke.map((f): Punkt => [f % this.stadt.breite, Math.floor(f / this.stadt.breite)]);
         orte.forEach((o, i) => { const [x, z] = this.g.lege(...o); this.wolken.push({ x, z, ab: sekunden + i * 0.04, gross: 0.7 }); if (e.was === 'bruecke' && i % 2 === 0) this.trichter.push({ x, z, ab: sekunden + i * 0.09, nr: ++this.nummer, nass: true }); });
