@@ -151,6 +151,7 @@ export class Menue {
       wahl('Schriftgröße', 'Gilt für alle Texte und Zahlen.', 'schrift', [[1, 'Normal'], [2, 'Größer'], [3, 'Groß']]),
       wahl('Grafik', this.grafiktext, 'grafik', GRAFIKWAHL.map(w => [w, GRAFIK[w]])),
       wahl('Musik', tontext('Sie folgt der Lage im Land.'), 'musik', LAUT),
+      wahl('Musik spielt', 'Dazwischen hörst du nur das Land.', 'spielweise', [['selten', 'Selten'], ['normal', 'Normal'], ['durchgehend', 'Durchgehend']]),
       wahl('Geräusche', tontext('Jedes hat auch ein Zeichen auf dem Bildschirm.'), 'geraeusche', LAUT),
       wahl('Staatssekretärin', 'Sie führt dich ein und rät dir danach.', 'berater', anAus),
       wahl('Satire', 'Nur Späße am Rand, die Partie bleibt gleich.', 'satire', anAus),
