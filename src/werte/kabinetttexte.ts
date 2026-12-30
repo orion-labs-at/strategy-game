@@ -1,7 +1,8 @@
 /* Alles, was die Minister sagen und was am Kabinettstisch steht. Zahlen und Regeln stehen in `kabinett`. Platzhalter wie in `fuelle`: {name} kurzer Name, {er}, {ihn}, {ihm}, {ihr} aus `ministerworte`. */
 export type Amt = 'wirtschaft' | 'finanzen' | 'inneres';
 export type Abgabe = 'machDu' | 'fragMich' | 'ichSelbst';
-export type Mitreden = 'wenig' | 'normal' | 'viel';
+export const MITREDEN = ['wenig', 'normal', 'viel'] as const;
+export type Mitreden = (typeof MITREDEN)[number];
 export type Wert = 'ordnung' | 'freiheit' | 'sparsamkeit' | 'gleichheit' | 'tradition' | 'fortschritt';
 export type MinisterNr = 'vahrenkamp' | 'brosig' | 'rieblinger' | 'oelkers' | 'klinkhammer' | 'huesgen' | 'reuschling' | 'luettjohann' | 'wershoven';
 /** Miene und Haltung am Tisch */
@@ -221,8 +222,8 @@ export const REGLER = {
   wenig: { name: 'Wenig', text: 'Nur das Allergrößte kommt zu dir. Gut zum Bauen und Zuschauen.' },
   normal: { name: 'Normal', text: 'Große Fragen kommen zu dir, der Rest wird erledigt und kurz berichtet.' },
   viel: { name: 'Viel', text: 'Jede Akte, jede Zeitung, jede Stadt. So voll ist ein Schreibtisch wirklich.' },
-  halt: { titel: 'Bei großen Fragen anhalten', text: 'Liegt eine große Frage auf dem Tisch oder brennt es irgendwo, bleibt die Zeit stehen.' },
-} as const satisfies Record<Mitreden, { name: string; text: string }> & Record<'titel', string> & Record<'halt', { titel: string; text: string }>;
+  halt: { titel: 'Bei großen Fragen anhalten', text: 'Liegt eine große Frage auf dem Tisch oder brennt es irgendwo, bleibt die Zeit stehen.', nie: 'Bei „Viel“ läuft die Zeit immer weiter.' },
+} as const satisfies Record<Mitreden, { name: string; text: string }> & Record<'titel', string> & Record<'halt', { titel: string; text: string; nie: string }>;
 
 /** Die Einführung mit Kabinett: drei Schritte statt acht. */
 export const SCHRITTE_NEU = {

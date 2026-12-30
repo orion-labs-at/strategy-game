@@ -2,6 +2,7 @@ import { datum } from '../schnittstelle';
 import { alle, druckwaechter, el } from './dom';
 import { einkaufshilfe } from './handelsblatt';
 import type { Leitstand } from './leitstand';
+import { notlagen, type Notlage } from './notlage';
 
 const ZEIGE = 3, /** So viele werden zusammengefasst */ GRUPPIERT = 20;
 /** Nach so vielen Monaten räumt sich eine Meldung selbst weg. Wichtiges steht in der Chronik. */
@@ -20,10 +21,14 @@ export class Depeschen {
   private platz = '';
   private weg = new Set<string>();
   private kauf: ReturnType<typeof einkaufshilfe> = null;
+  /** Notlagen, die schon hereingekommen sind, mit dem Monat dazu */
+  private readonly gemeldet = new Map<string, number>();
   private readonly prueft = alle(900);
   private readonly gedrueckt = druckwaechter(this.liste);
 
   constructor(private leitstand: Leitstand) { leitstand.wurzel.append(this.liste); }
+
+  vergiss(): void { this.gemeldet.clear(); this.letzte = ''; }
 
   aktualisiere(): void {
     this.fuelle();
@@ -41,16 +46,32 @@ export class Depeschen {
   }
 
   private fuelle(): void {
-    const { leitstand } = this, { lage } = leitstand, name = (nr: number) => `${lage.startwert}/${nr}`, neu = fasseZusammen(lage.meldungen.slice(-GRUPPIERT).filter(m => lage.zeit.monat - m.monat <= BLEIBT)).slice(-ZEIGE).filter(m => !this.weg.has(name(m.nr)));
+    const { leitstand } = this, { lage } = leitstand, name = (nr: number) => `${lage.startwert}/${nr}`, neu = leitstand.entlastet ? [] : fasseZusammen(lage.meldungen.slice(-GRUPPIERT).filter(m => lage.zeit.monat - m.monat <= BLEIBT)).slice(-ZEIGE).filter(m => !this.weg.has(name(m.nr)));
     // Wer ohne die Staatssekretärin spielt, bekommt die Hilfe hier. Mit ihr stünde sie doppelt da.
     if (this.prueft(this.letzte === '')) this.kauf = leitstand.imLand && !leitstand.einstellungen.berater && !lage.ende ? einkaufshilfe(leitstand) : null;
-    const stand = `${lage.startwert}:${neu.map(m => m.nr)}:${this.kauf?.text ?? ''}|${neu.map(m => m.mal)}`;
+    const not = this.not();
+    const stand = `${lage.startwert}:${neu.map(m => m.nr)}:${this.kauf?.text ?? ''}:${not.map(x => x.nr)}|${neu.map(m => m.mal)}`;
     if (stand === this.letzte || this.gedrueckt()) return;
     const bekannt = new Set(this.letzte.split('|')[0].split(/[:,]/).slice(1));
     this.letzte = stand;
-    this.liste.replaceChildren(...neu.map(m => el('li', { class: `${m.art}${bekannt.has(String(m.nr)) ? '' : ' neu'}` },
+    this.liste.replaceChildren(...not.map(x => this.notruf(x)), ...neu.map(m => el('li', { class: `${m.art}${bekannt.has(String(m.nr)) ? '' : ' neu'}` },
       el('button', { title: m.feld >= 0 ? 'Zum Ort springen' : 'Weglegen', onclick: () => { if (m.feld >= 0) leitstand.zeigeFeld(m.feld); else { this.weg.add(name(m.nr)); this.aktualisiere(); } } },
         el('time', {}, datum(m.monat)), m.mal > 1 ? `${m.mal} mal ${m.text}` : m.text))), ...this.kauf ? [this.hilfe(this.kauf)] : []);
+  }
+
+  /** In einer ruhigen Partie steht hier sonst nichts. Dafür bleibt bei einer Not die Uhr stehen, bis du sie wieder anstößt. */
+  private not(): Notlage[] {
+    const { leitstand } = this, { lage, schlange } = leitstand, { monat } = lage.zeit;
+    if (!leitstand.gedaempft || lage.ende || leitstand.menue.offen || leitstand.ende.offen) return [];
+    const alle = notlagen(lage, this.gemeldet);
+    for (const nr of this.gemeldet.keys()) if (!alle.some(x => x.nr === nr)) this.gemeldet.delete(nr);
+    for (const x of alle) if (!this.gemeldet.has(x.nr) && !leitstand.verdeckt && schlange.bitte('dringend', x.nr, monat) === 'ja') { this.gemeldet.set(x.nr, monat); if (leitstand.haeltAn) leitstand.befiehl({ art: 'pause', an: true }); }
+    return alle.filter(x => monat - (this.gemeldet.get(x.nr) ?? -99) <= BLEIBT);
+  }
+
+  private notruf(x: Notlage): HTMLElement {
+    const { warum, lage } = this.leitstand;
+    return el('li', { class: 'warnung not', role: 'alert' }, el('button', { title: 'Woran es liegt', onclick: () => warum.zeige(x.wert, document.querySelector<HTMLElement>(`[data-kern="${x.wert}"]`)) }, el('time', {}, datum(this.gemeldet.get(x.nr) ?? lage.zeit.monat)), x.text, el('b', {}, 'Woran liegt es?')));
   }
 
   private hilfe({ lage, text, tu }: NonNullable<ReturnType<typeof einkaufshilfe>>): HTMLElement {

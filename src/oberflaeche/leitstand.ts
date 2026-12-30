@@ -2,7 +2,7 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Karte, type Kundgebung, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
@@ -21,6 +21,7 @@ import { Marktfenster } from './marktfenster';
 import { Menue } from './menue';
 import { lade, speichere, type Platz } from './speicher';
 import { Ende } from './ende';
+import { Schlange } from './schlange';
 import { Staatsbuero } from './staatsbuero';
 import { Titelblatt } from './titelblatt';
 import { Warumfenster } from './warum';
@@ -83,6 +84,10 @@ export class Leitstand {
   kundgebung: Kundgebung | null = null;
   private podestFuer = '';
   readonly ton: Ton;
+  /** Durch diese Tür kommt alles, was sich von selbst zeigt. */
+  readonly schlange = new Schlange(() => this.gedaempft, () => this.akte.offen || this.duell.offen);
+  /** Was in dieser Sitzung von dir selbst kam: Monate mit eigener Antwort und Städte mit eigenem Stadtbild */
+  readonly selbst = { monate: new Set<number>(), staedte: new Set<string>() };
   /** Kartenebene Stimmung und der Wechsel von Tag und Nacht. Beides ist nur Anzeige. */
   stimmung = false;
   tagnacht = true;
@@ -110,6 +115,7 @@ export class Leitstand {
   /** Gruß aus einer Stadt, die gerade fertig geworden ist */
   readonly post: Ansichtskarte;
   private readonly titelblatt: Titelblatt;
+  private readonly depeschen: Depeschen;
   /** Was gerade scheitert. Gemeldet wird nur das erste Mal, sonst liefe die Konsole voll. */
   private readonly gestolpert = new Set<object>();
   /** Blick vor der Stimmungskarte. Dorthin geht es danach zurück. */
@@ -138,16 +144,24 @@ export class Leitstand {
     this.duell = new Duell(this);
     this.berater = new Berater(this);
     this.akte = new Entscheidungskarte(this);
+    this.depeschen = new Depeschen(this);
     this.zeigertext = new Zeigertext(this);
     this.post = new Ansichtskarte(this);
     this.titelblatt = new Titelblatt(this);
     this.ton = new Ton(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), this.depeschen, this.berater, new Zeitleiste(this), this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
 
   get kamera() { return this.buehne.kamera; }
   get imLand(): boolean { return this.lage.umfang === 'land'; }
+  /** Wie viel zu dir kommt. Der Testlauf Europa ist immer das volle Spiel. */
+  get mitreden(): Mitreden { return this.imLand ? this.einstellungen.mitreden : 'viel'; }
+  /** Es sitzt jemand am Tisch, der dir Arbeit abnimmt. */
+  get entlastet(): boolean { return false; }
+  /** Eins nach dem anderen, und nur Großes an den Rand */
+  get gedaempft(): boolean { return this.mitreden !== 'viel'; }
+  get haeltAn(): boolean { return this.gedaempft && this.einstellungen.anhalten; }
   /** Ein großes Fenster oder die Lagekarte liegt über dem Land. */
   get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.duell.offen || this.lagekarte.gross; }
 
@@ -162,7 +176,7 @@ export class Leitstand {
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.akte.haelt; }
 
   /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {
@@ -258,6 +272,8 @@ export class Leitstand {
   befiehl(b: Befehl): Ergebnis {
     const e = this.spiel.befehl(b);
     this.ton.zuBefehl(b, e);
+    if (e.ok && (b.art === 'entscheide' || b.art === 'schnapsidee')) this.selbst.monate.add(this.lage.zeit.monat);
+    if (e.ok && b.art === 'innenstadt') this.selbst.staedte.add(b.stadt);
     return e;
   }
 
@@ -267,6 +283,9 @@ export class Leitstand {
     this.zeigeAn();
     return e;
   }
+
+  /** Der Browser merkt sich den Wert als Vorschlag für die nächste Partie. */
+  stelleMitreden(wie: Mitreden, _hier: boolean): void { this.stelleEin({ mitreden: wie }); }
 
   setzeTempo(stufe: number): void {
     this.befiehl({ art: 'tempo', tempo: TEMPI[stufe] });
@@ -528,6 +547,10 @@ export class Leitstand {
     this.welt.schalte(false);
     this.markt.schalte(false);
     this.warum.zeige(null);
+    this.schlange.vergiss();
+    this.selbst.monate.clear();
+    this.selbst.staedte.clear();
+    this.depeschen.vergiss();
     this.welt.vergiss();
     this.karte = this.spiel.karte();
     this.lage = this.spiel.lage();

@@ -1,4 +1,4 @@
-import { BLAETTER, datum } from '../schnittstelle';
+import { BLAETTER, datum, type Mitreden } from '../schnittstelle';
 import { alle, el } from './dom';
 import type { Leitstand } from './leitstand';
 
@@ -9,6 +9,16 @@ export const istNachricht = (a: { art: string }): boolean => a.art === 'entschei
 /** Was als Nächstes an den Rand kommt: zuerst, was über die Gegenseite noch niemand gesehen hat, sonst die jüngste Ausgabe. Das Neueste steht in `zeitung` vorn. */
 export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt); return neu.find(a => vonGegner(a) && monat - a.monat <= 1) ?? neu[0]; };
 
+/** Was in einer ruhigen Partie noch an den Rand darf. `SOFORT` wartet nicht auf den Abstand, und bei „Wenig“ kommt nur noch das. Eine Entscheidung zählt, wenn sie von dir ist. */
+const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ruecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'entlassen', 'interna'];
+const ABSTAND = 3;
+/** `zuletzt`: Monat der letzten großen Zeitung */
+export function grosseAusgabe<T extends { nr: number; monat: number; art: string }>(neu: readonly T[], wie: Exclude<Mitreden, 'viel'>, monat: number, zuletzt: number, eigen: (a: T) => boolean): T | undefined {
+  const sofort = neu.find(a => SOFORT.includes(a.art));
+  if (sofort || wie === 'wenig') return sofort;
+  return neu.find(a => NOT.includes(a.art)) ?? (monat - zuletzt < ABSTAND ? undefined : neu.find(a => a.art === 'entscheidung' ? eigen(a) : GROSS.includes(a.art)));
+}
+
 /** Neue Ausgabe: Ein kleines Titelblatt rutscht für ein paar Sekunden an den Rand. Das Spiel läuft weiter. */
 export class Titelblatt {
   private readonly kasten = el('div', { class: 'titelblatt', role: 'status', hidden: true });
@@ -18,6 +28,8 @@ export class Titelblatt {
   private haelt = false;
   /** Es liegt eine Ausgabe über die Gegenseite da. Die nächste wartet, bis ihre Zeit um ist. */
   private gegner = false;
+  /** Monat der letzten großen Zeitung */
+  private zuletzt = -99;
   private readonly neu = alle(400);
 
   constructor(private readonly leitstand: Leitstand) {
@@ -27,7 +39,7 @@ export class Titelblatt {
   }
 
   /** Neue oder geladene Partie: Was schon gedruckt ist, ist keine Neuigkeit mehr. */
-  vergiss(): void { this.startwert = -1; this.lege(); }
+  vergiss(): void { this.startwert = -1; this.zuletzt = -99; this.lege(); }
 
   aktualisiere(): void {
     const { leitstand } = this, { lage } = leitstand, jetzt = performance.now();
@@ -38,10 +50,16 @@ export class Titelblatt {
     const { zeitung } = leitstand.spiel.politik(), nr = zeitung[0]?.nr ?? 0;
     // Nach dem Laden oder in einer neuen Partie sind alte Ausgaben keine Neuigkeit.
     if (lage.startwert !== this.startwert || nr < this.gezeigt) { this.startwert = lage.startwert; this.gezeigt = nr; this.lege(); return; }
-    const a = naechsteAusgabe(zeitung, this.gezeigt, lage.zeit.monat);
+    const { mitreden } = leitstand, { monat } = lage.zeit, a = mitreden === 'viel' ? naechsteAusgabe(zeitung, this.gezeigt, monat) : grosseAusgabe(zeitung.filter(x => x.nr > this.gezeigt), mitreden, monat, this.zuletzt, x => leitstand.selbst.monate.has(x.monat));
+    if (mitreden !== 'viel') {
+      if (!a || leitstand.verdeckt && !SOFORT.includes(a.art)) { this.gezeigt = nr; return; }
+      const darf = leitstand.verdeckt ? 'warte' : leitstand.schlange.bitte((a.art as string) === 'ruecktritt' ? 'ruecktritt' : 'zeitung', String(a.nr), a.monat, monat);
+      if (darf !== 'ja') { if (darf === 'vorbei') this.gezeigt = nr; return; }
+      this.zuletzt = monat;
+    }
     // Im Büro liegt die Presse schon aus. Nur was über die Gegenseite darin steht, kommt danach noch an den Rand.
     if (!a || !this.kasten.hidden && this.gegner || leitstand.verdeckt && vonGegner(a)) return;
-    this.gezeigt = a.nr;
+    this.gezeigt = mitreden === 'viel' ? a.nr : nr;
     if (leitstand.verdeckt) return;
     this.gegner = vonGegner(a);
     const [{ blatt, text }] = [...a.texte].sort((x, y) => Number(x.blatt === 'rundfunk') - Number(y.blatt === 'rundfunk'));

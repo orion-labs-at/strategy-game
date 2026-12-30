@@ -18,6 +18,9 @@ const RUHE_MS = 1500;
 const FOTO = { breite: 840, hoehe: 330 }, FOTO_MS = 60;
 const FOTOTEXT: Record<Stadtstil, string> = { alt: 'So sieht die Stadt danach aus: Marktplatz mit Brunnen, Giebelhäuser mit roten Ziegeldächern', neu: 'So sieht die Stadt danach aus: breite Straße mit Autos, helle Häuser mit flachen Dächern' };
 
+/** Bei diesen Fragen steht die Uhr, solange sie offen daliegen. Stadtbild und Angebote eilen nie. */
+const GROSS: readonly Entscheidung['art'][] = ['ereignis', 'versprechen', 'duell'];
+
 const merkschluessel = (e: Entscheidung): string => draengt(e) ? `${e.schluessel}!` : e.schluessel;
 
 /**
@@ -58,6 +61,8 @@ export class Entscheidungskarte {
   private nimmZurueck(e: Entscheidung): void { this.spaeter.delete(e.schluessel); this.spaeter.delete(`${e.schluessel}!`); }
 
   get offen(): boolean { return !this.kasten.hidden; }
+  /** Eine große Frage liegt offen da. Dann wartet das Land, bis geantwortet oder „Später“ gewählt ist. */
+  get haelt(): boolean { return !!this.zeigt && this.offen && this.leitstand.haeltAn && GROSS.includes(this.zeigt.art); }
   /** Eine Innenstadt eilt nie. Wer sie weglegt, wird nicht weiter an sie erinnert. Sie bleibt auf dem Schreibtisch und an ihrem Rathaus. */
   readonly meldetSich = (e: Entscheidung): boolean => e.art !== 'innenstadt' || !this.spaeter.has(e.schluessel);
   private rolle(): void { zeigeRest(this.kasten.querySelector('.akte-mitte')); }
@@ -102,11 +107,13 @@ export class Entscheidungskarte {
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
     const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, geklickt = jetzt - leitstand.zuletztGeklickt <= RUHE_MS;
     const selbst = stoert ? null : vonSelbst(alle, war, lage.zeit.monat < this.ruheBis, e => (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (!geklickt || e.schluessel === war));
-    const { schautZu } = leitstand, studio = leitstand.duell.wartet, e = schautZu ? null : gewaehlt ?? selbst, eilig = alle.some(draengt);
+    const { schautZu } = leitstand, studio = leitstand.duell.wartet, darf = !!selbst && (selbst.schluessel === war || !schautZu && !gewaehlt && leitstand.schlange.bitte('akte', merkschluessel(selbst), lage.zeit.monat) === 'ja'), e = schautZu ? null : gewaehlt ?? (darf ? selbst : null), eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
     const stand = JSON.stringify([e, laut.length, laut[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis, studio]);
     if (stand === this.stand) return;
     this.stand = stand;
+    // Wer gerade geantwortet hat, soll nicht sofort das Nächste lesen müssen.
+    if (this.zeigt && this.zeigt.schluessel !== e?.schluessel) leitstand.schlange.ruhe();
     this.zeigt = e;
     const hatteFokus = this.kasten.contains(document.activeElement);
     this.kasten.hidden = !e;
@@ -143,7 +150,7 @@ export class Entscheidungskarte {
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
           e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),
-          h('span', {}, s ? '' : `${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
+          h('span', {}, s ? '' : `${this.leitstand.haeltAn && GROSS.includes(e.art) ? 'Solange steht die Uhr. ' : ''}${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
     this.malFotos();
     this.rolle();
   }

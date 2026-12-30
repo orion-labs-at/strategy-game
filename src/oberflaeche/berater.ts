@@ -64,6 +64,8 @@ export class Berater {
   private stand = '';
   private zu = false;
   private zettel: Merkzettel | null = null;
+  /** Räte und Erklärungen, die gerade dastehen. Der nächste kommt durch die Schlange, sonst lösen sie sich ab, bevor sie jemand gelesen hat. */
+  private drin: string[] = [];
   private readonly gedrueckt = druckwaechter(this.kasten);
   private readonly neu = alle(350);
 
@@ -93,9 +95,10 @@ export class Berater {
     const geschafft = z.vorbei ? [] : EINFUEHRUNG.filter(s => !z.fertig.includes(s.nr) && s.geschafft!(b));
     if (geschafft.length) { z.fertig.push(...geschafft.map(s => s.nr)); if (EINFUEHRUNG.every(s => z.fertig.includes(s.nr))) z.vorbei = true; this.sichere(); }
     if (leitstand.verdeckt) return;
-    const neu = NEU.find(s => !z.fertig.includes(s.nr) && s.dran!(b)), schritt = z.vorbei ? undefined : EINFUEHRUNG.find(s => !z.fertig.includes(s.nr) && (!s.dran || s.dran(b)));
+    const naechstes = NEU.find(s => !z.fertig.includes(s.nr) && s.dran!(b)), neu = naechstes && this.herein([naechstes.nr])[0] ? naechstes : undefined, schritt = z.vorbei ? undefined : EINFUEHRUNG.find(s => !z.fertig.includes(s.nr) && (!s.dran || s.dran(b)));
     // In den ersten Monaten steht neben einer Erklärung nur, was wirklich brennt. Später bleibt daneben immer Platz für einen Rat.
-    const raete = neu ? b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2);
+    const rat = neu ? b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, 2), da = this.herein(rat.map(r => r.text)), raete = rat.filter((_, i) => da[i]);
+    this.drin = [...neu ? [neu.nr] : [], ...raete.map(r => r.text)];
     const wahl = neu || schritt ? null : spiel.wahlstand();
     // Selten rutscht ihr etwas heraus, aber nur in der Pause und nie, wenn es brennt.
     const spruch = lage.zeit.pause && !neu && !raete.some(r => r.dringend) ? leitstand.satire.spruch : null;
@@ -116,6 +119,12 @@ export class Berater {
     ]));
     this.kasten.replaceChildren(el('header', {}, this.bild, el('div', {}, el('strong', {}, BERATERIN.name), el('span', {}, BERATERIN.amt)), el('button', { class: 'zu', 'data-merk': 'zu', 'aria-label': 'Rat einklappen', title: 'Rat einklappen', onclick: () => this.klappe(true) }, '×')), this.inhalt);
     if (merk) this.kasten.querySelector<HTMLElement>(`[data-merk="${merk}"]`)?.focus({ preventScroll: true });
+  }
+
+  /** Was davon dastehen darf: was schon da ist und höchstens eines mehr */
+  private herein(was: string[]): boolean[] {
+    const { gedaempft, schlange, lage: { zeit } } = this.leitstand, neu = gedaempft ? was.find(x => !this.drin.includes(x)) : undefined, darf = !!neu && schlange.bitte('rat', neu, zeit.monat) === 'ja';
+    return was.map(x => !gedaempft || this.drin.includes(x) || darf && x === neu);
   }
 
   private klappe(zu: boolean): void { this.zu = zu; this.stand = ''; this.male(true); }

@@ -2,6 +2,7 @@ import { GRAFIKWAHL, type Grafikwahl } from '../ansicht/grafikstufen';
 import type { Lautstaerke } from '../klang/stufen';
 import { echte, el, setze } from './dom';
 import type { Einstellungen } from './einstellungen';
+import { MITREDEN, REGLER } from '../schnittstelle';
 import { eintrag, freierEigener, hebeAuf, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Platz } from './speicher';
 import { zufaelligerStartwert, type Leitstand } from './leitstand';
 import { Staatseditor } from './staatseditor';
@@ -104,6 +105,7 @@ export class Menue {
       el('header', {}, el('p', { class: 'aktenzeichen' }, 'Akte 1950'), el('h1', {}, 'Eiserne Jahre')),
       e ? el('button', { class: 'taste gross haupt', onclick: () => this.lade(neuester!) }, 'Weiterspielen', el('small', {}, `${e.staat ? `${e.staat}, ` : ''}${e.spieldatum}`)) : null,
       el('button', { class: `taste gross auftrag${e ? '' : ' haupt'}${sicher ? ' gefahr' : ''}`, onclick: () => this.beginne() }, sicher ? 'Trotzdem neu anfangen?' : 'Westdeutschland 1950', el('small', {}, sicher ? 'Alle drei Plätze sind belegt. Die neue Partie überschreibt mit der Zeit deinen automatischen Stand.' : 'Die Städte liegen in Trümmern, viele Menschen haben keine Wohnung. In zweieinhalb Jahren wird gewählt.')),
+      this.regler(),
       staende.length ? el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...staende.map(p => this.platz(p)))) : null,
       this.hinweis,
       el('footer', {}, el('button', { class: 'verweis', onclick: () => this.geh('einstellungen') }, 'Einstellungen'), el('button', { class: 'verweis', onclick: () => this.geh('steuerung') }, 'Steuerung'), el('button', { class: 'verweis', onclick: () => this.geh('europa') }, 'Testlauf Europa mit acht Staaten')),
@@ -136,6 +138,14 @@ export class Menue {
         zustand === 'gut' && el('button', { class: `taste${fragt ? ' gefahr' : ''}`, 'data-merk': `lade-${p}`, 'aria-label': `${name}: ${fragt ? 'wirklich laden' : 'laden'}`, onclick: () => this.lade(p) }, fragt ? 'Wirklich laden?' : 'Laden')));
   }
 
+  /** Wie viel zu dir kommt. Vor dem Start gilt es für die neue Partie, in der Pause sofort für die laufende. */
+  private regler(): HTMLElement {
+    const { leitstand } = this, gilt = this.anlass === 'pause' ? leitstand.mitreden : leitstand.einstellungen.mitreden;
+    return el('section', { class: 'mitreden' }, el('h2', { id: 'e-mitreden' }, REGLER.titel),
+      el('div', { class: 'stufen', role: 'group', 'aria-labelledby': 'e-mitreden' }, ...MITREDEN.map(w => el('button', { type: 'button', class: 'stufe', 'data-merk': `mitreden-${w}`, 'aria-pressed': String(gilt === w), onclick: () => { leitstand.stelleMitreden(w, this.anlass === 'pause'); this.maleNeu(`mitreden-${w}`); } }, REGLER[w].name))),
+      el('p', { class: 'klein', role: 'status' }, REGLER[gilt].text));
+  }
+
   /* ---------- Unterseiten ---------- */
 
   private einstellungen(): (Node | null)[] {
@@ -147,6 +157,7 @@ export class Menue {
     const anAus: [boolean, string][] = [[true, 'An'], [false, 'Aus']], LAUT: [Lautstaerke, string][] = [[0, 'Aus'], [1, 'Leise'], [2, 'Mittel'], [3, 'Laut']], tontext = (sonst: string) => e.stumm ? 'Der Ton ist mit L ausgeschaltet.' : sonst;
     return [
       this.kopf('Einstellungen'),
+      ...this.anlass === 'start' || leitstand.imLand ? [this.regler(), wahl(REGLER.halt.titel, (this.anlass === 'pause' ? leitstand.mitreden : e.mitreden) === 'viel' ? REGLER.halt.nie : REGLER.halt.text, 'anhalten', anAus)] : [],
       wahl('Tag und Nacht', 'Aus heißt: Es bleibt immer hell.', 'tagnacht', anAus),
       wahl('Schriftgröße', 'Gilt für alle Texte und Zahlen.', 'schrift', [[1, 'Normal'], [2, 'Größer'], [3, 'Groß']]),
       wahl('Grafik', this.grafiktext, 'grafik', GRAFIKWAHL.map(w => [w, GRAFIK[w]])),

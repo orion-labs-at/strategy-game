@@ -71,7 +71,7 @@ export type { Duellansicht, Duellantwort, Gegenkandidat, Gegenstation, Gegenvers
 /** Feste Worte rund um die Gegenkandidatur: Überschriften, Knöpfe, Stempel. Platzhalter füllt `fuelle`, oft mit `gegnerworte`. */
 export { DUELLRAHMEN, GEGNERRAHMEN, gegnerworte, type Duellfrage, type Vorwurfsart } from './werte/gegnertexte';
 /** Feste Worte rund um den Kabinettstisch. Fürwörter für `fuelle` gibt `ministerworte`. */
-export { ABGABEN, AEMTER, AMTSLISTE, AUFGABE, BERICHT, BEWERBER, ENTLASSEN, LEISTE, ministerworte, REGLER, RICHTLINIEN, SCHRITTE_NEU, SITZUNG, TISCH, treuewort, VORSCHLAG, WAHLABEND, type Miene, type MinisterNr } from './werte/kabinetttexte';
+export { ABGABEN, AEMTER, AMTSLISTE, AUFGABE, BERICHT, BEWERBER, ENTLASSEN, LEISTE, ministerworte, MITREDEN, REGLER, RICHTLINIEN, SCHRITTE_NEU, SITZUNG, TISCH, treuewort, VORSCHLAG, WAHLABEND, type Miene, type MinisterNr, type Mitreden } from './werte/kabinetttexte';
 export type { Duellausgang } from './logik';
 export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
