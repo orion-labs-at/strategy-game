@@ -9,4 +9,4 @@ export { planVon, plaeneFuer } from './plan';
 export { schritt } from './schlacht';
 export { alsText, ausText, neueSchlacht, SCHLACHTVERSION, stadtstand } from './start';
 export { aufstellungProblem } from './stellung';
-export { barrikadeAuf, wegzeit } from './wege';
+export { offen, wegzeit } from './wege';

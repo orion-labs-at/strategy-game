@@ -6,7 +6,7 @@
  * Dazwischen zeichnet das Bild zwischen `vorher` und `lage` weich weiter. Bei einer offenen Frage steht `schritt` von selbst still.
  */
 import {
-  aufstellungProblem, barrikadeAuf, feldVon, gefahren, gefragt, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, karteVon, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
+  aufstellungProblem, feldVon, gefahren, gefragt, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, karteVon, offen, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
   type Haus, type Schlacht, type Truppenbefehl, type Verband, type Zustand,
 } from './logik/schlacht';
 import { ARTILLERIE, KAMPF, SCHLACHT, TRUPPEN, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
@@ -135,7 +135,7 @@ export function ereignisse(k: Schlacht, wir: Seite): Ereignis[] {
     if (v.art === 'artillerie' && v.befehl === 'unterstuetzen' && v.schuss === k.takt) liste.push({ art: 'abschuss', wo: da ? wo : null, deine });
   }
   for (const g of k.granaten) if (g.fertig && g.takt === k.takt) liste.push({ art: 'einschlag', wo: punkt(k, g.feld) });
-  for (const e of k.einstuerze) if (e.takt === k.takt && (e.was !== 'barrikade' || wir === 1 || !barrikadeAuf(k, e.feld))) liste.push({ art: 'einsturz', was: e.was, nr: e.nr, wo: punkt(k, e.feld) });
+  for (const e of k.einstuerze) if (e.takt === k.takt) liste.push({ art: 'einsturz', was: e.was, nr: e.nr, wo: punkt(k, e.feld) });
   for (const meldung of funk(k, wir, k.takt)) liste.push({ art: 'funk', meldung });
   return liste;
 }
@@ -169,7 +169,7 @@ export function zeitleiste(k: Schlacht, wir: Seite): Marke[] {
 /* ---------- Befehle ---------- */
 
 export interface Marschvorschau { nr: number; weg: Punkt[]; sekunden: number; /** Deckung am Ziel */ deckung: 0 | 1 | 2 | 3 }
-/** `sekunden`: bis der Letzte da ist. `hinweise`: was daran heikel ist */
+/** `sekunden`: bis der Letzte da ist oder die Geschütze bereit sind. `hinweise`: was daran heikel ist */
 export type Vorschau = { ok: true; wege: Marschvorschau[]; sekunden: number; hinweise: string[] } | { ok: false; grund: string };
 /** Was ein Befehl auslösen würde, für den Pfeil vor dem Loslassen */
 export function vorschau(k: Schlacht, wir: Seite, b: Truppenbefehl): Vorschau {
@@ -179,7 +179,7 @@ export function vorschau(k: Schlacht, wir: Seite, b: Truppenbefehl): Vorschau {
   if (b.art === 'unterstuetzen') {
     if (plan.wege.some(w => schweigt(k, w.v, w.ziel) === 'eigene')) hinweise.push(HINWEISE.eigene);
     else if (!plan.wege.some(w => hatBeobachter(k, w.v, w.ziel))) hinweise.push(HINWEISE.blind);
-    return { ok: true, wege, sekunden: ARTILLERIE.bereit, hinweise };
+    return { ok: true, wege, sekunden: Math.max(...plan.wege.map(({ v }) => ARTILLERIE.bereit - (v.steht < 0 ? 0 : Math.min(ARTILLERIE.bereit, (k.takt - v.steht) * SCHRITT)))), hinweise };
   }
   const gefahr = gefahren(k, wir), sperren = new Set(k.barrikaden.filter(x => x.bekannt && wir === 0).flatMap(x => karteVon(k).stellen[x.stelle]));
   if (plan.wege.some(w => w.weg.some(f => sperren.has(f)))) hinweise.push(HINWEISE.barrikade);
@@ -191,8 +191,8 @@ export function vorschau(k: Schlacht, wir: Seite, b: Truppenbefehl): Vorschau {
 export const aufstellungsgrund = (k: Schlacht, wir: Seite, nr: number, feld: number): string | null => aufstellungProblem(k, wir, nr, feld);
 /** Felder der eigenen Aufstellungszone */
 export function zone(k: Schlacht, wir: Seite): Uint8Array {
-  const m = karteVon(k), erlaubt = m.plan.seiten[wir].zone;
-  return Uint8Array.from(m.viertel, (v, f) => v >= 0 && erlaubt.includes(m.plan.viertel[v].id) && m.fuss[f] ? 1 : 0);
+  const m = karteVon(k), erlaubt = m.plan.seiten[wir].zone, zuFuss = offen(k, false);
+  return Uint8Array.from(m.viertel, (v, f) => v >= 0 && erlaubt.includes(m.plan.viertel[v].id) && zuFuss[f] ? 1 : 0);
 }
 export interface Anlass { nr: number; art: keyof typeof ANLAESSE; text: string }
 /** Eigene Verbände, für die gerade etwas zu entscheiden ist, das Dringendste zuerst */

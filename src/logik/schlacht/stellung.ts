@@ -3,7 +3,7 @@ import { type Seite } from '../../werte/schlacht';
 import { aufBruecke, deckt, feldVon, istRad, karteVon, punkt, umkreis, viertelVon, weitZu } from './feld';
 import { imGefecht } from './lage';
 import type { Ergebnis, Schlacht, Verband } from './typen';
-import { kostenfeld } from './wege';
+import { kostenfeld, offen } from './wege';
 
 const nein = (grund: string): Ergebnis => ({ ok: false, grund });
 const geht: Ergebnis = { ok: true };
@@ -32,7 +32,7 @@ export function aufstellungProblem(k: Schlacht, s: Seite, nr: number, ziel: numb
   if (k.phase !== 'aufstellung') return 'Aufstellen geht nur vor dem Gefecht.';
   if (v?.seite !== s) return 'Das ist nicht dein Verband.';
   if (!m.plan.seiten[s].zone.includes(m.plan.viertel[viertelVon(k, ziel)]?.id)) return 'Das liegt außerhalb deiner Zone.';
-  if (!kostenfeld(k, istRad(v), s)[ziel]) return istRad(v) ? 'Dort kommen nur Leute zu Fuß hin.' : 'Dort kann niemand stehen.';
+  if (!kostenfeld(k, istRad(v), s)[ziel] || !offen(k, istRad(v))[ziel]) return istRad(v) ? 'Dort kommen nur Leute zu Fuß hin.' : 'Dort kann niemand stehen.';
   if (k.verbaende.some(x => x !== v && x.seite === s && weitZu(k, x, ziel) < 2)) return 'Dort steht schon ein Verband.';
   return null;
 }

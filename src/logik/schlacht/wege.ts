@@ -66,18 +66,24 @@ export function flute(k: Pick<Schlacht, 'stadt'>, von: readonly number[], frei: 
   return nass;
 }
 
-/** Schutt darf jede Straße sperren, nur nie die Zufahrt zur Brücke, und danach kommen Räder immer noch überall hin. */
+/** Felder, von denen man in die Mitte der Stadt kommt. In zugemauerte Höfe stellt sich niemand. */
+export const offen = (k: Schlacht, rad: boolean): Uint8Array => flute(k, [ort(k, karteVon(k).plan.kern)], Uint8Array.from(kostenfeld(k, rad, 1, undefined, true), n => n ? 1 : 0));
+
+/** Schutt darf jede Straße sperren, nur nie die Zufahrt zur Brücke und die Plätze aus dem Stadtplan, und danach kommen Räder immer noch überall hin. */
 export function darfSchutt(k: Schlacht, f: number): boolean {
   const m = karteVon(k);
   if (m.zeichen[f] !== '.' || m.zufahrt[f] || k.schutt.includes(f) || barrikadeAuf(k, f) || k.verbaende.some(v => feldVon(k, v) === f)) return false;
   const kosten = kostenfeld({ ...k, bruecke: true }, true, 1, undefined, true), frei = Uint8Array.from(kosten, (p, n) => p && n !== f ? 1 : 0);
-  const orte = [...Object.keys(m.plan.orte).map(o => ort(k, o)), ...k.verbaende.filter(istRad).map(v => feldVon(k, v))].filter(n => frei[n]), nass = flute(k, orte.slice(0, 1), frei);
+  const plaetze = Object.keys(m.plan.orte).map(o => ort(k, o));
+  if (plaetze.includes(f)) return false;
+  const orte = [...plaetze, ...k.verbaende.filter(istRad).map(v => feldVon(k, v))].filter(n => frei[n]), nass = flute(k, orte.slice(0, 1), frei);
   return orte.every(n => nass[n]);
 }
-/** Sekunden, die ein Verband für diesen Weg braucht, wenn ihn niemand aufhält */
-export function wegzeit(k: MitSperren, v: Pick<Verband, 'art' | 'x' | 'y'>, weg: readonly number[]): number {
+/** Sekunden, die ein Verband für diesen Weg braucht, wenn ihn niemand aufhält. Barrikaden zählen nur, wenn seine Seite sie kennt. */
+export function wegzeit(k: MitSperren, v: Pick<Verband, 'seite' | 'art' | 'x' | 'y'>, weg: readonly number[]): number {
   let { x, y } = v, summe = 0;
-  for (const f of weg) { const [nx, ny] = punkt(k, f); summe += Math.sqrt((nx - x) * (nx - x) + (ny - y) * (ny - y)) * (feldpreis(k, f, istRad(v)) || 1); x = nx; y = ny; }
+  const bekannt = { stadt: k.stadt, haeuser: k.haeuser, schutt: k.schutt, bruecke: k.bruecke, barrikaden: k.barrikaden.filter(b => b.bekannt || v.seite === 1) };
+  for (const f of weg) { const [nx, ny] = punkt(k, f); summe += Math.sqrt((nx - x) * (nx - x) + (ny - y) * (ny - y)) * (feldpreis(bekannt, f, istRad(v)) || 1); x = nx; y = ny; }
   return summe / TRUPPEN[v.art].tempo;
 }
 /** Felder am Kartenrand einer Seite */
