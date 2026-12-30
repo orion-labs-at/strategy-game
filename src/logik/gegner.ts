@@ -144,6 +144,11 @@ function ohneWelle(s: Staat, tu: () => void): void {
   if (q.verlauf.length) q.verlauf[q.verlauf.length - 1] += q.zustimmung - vorher;
 }
 
+/** Kürzt, was unter diesem Namen läuft, in jedem Bezirk und bei jeder Gruppe um denselben Teil. Wo die Untergrenze griff, war es weniger, und dann ist auch die Hälfte weniger. */
+function kuerze(s: Staat, grund: string, teil: number): void {
+  s.bezirke.forEach((b, i) => { const n = b.nachhall.find(x => x.text === grund); if (n) setzeNachhall(s, i, grund, je(GRUPPENLISTE, k => (n.wert[k] ?? 0) * teil)); });
+}
+
 /** Ein Vorwurf ist vom Tisch. Was er gekostet hat, bekommst du zurück. */
 function erledige(p: Partie, s: Staat, g: Gegenlauf, v: Vorwurf): void {
   const punkte = Math.max(0, gegnerkosten(s, vorwurfsgrund(g, v))).toFixed(1).replace('.', ','), m = v.weg = monat(p);
@@ -190,9 +195,7 @@ function rede(s: Staat, g: Gegenlauf, nr: number): void {
 /** Mehr als `deckel` kosten Reden und Vorwürfe zusammen nie. Was zu viel ist, geht von allen Reden gleich ab, auch von den alten. */
 function deckle(s: Staat, g: Gegenlauf): void {
   const grund = redengrund(g), reden = gegnerkosten(s, grund), zuviel = gegnerkosten(s) - R.deckel;
-  if (zuviel <= 0 || reden <= 0) return;
-  const teil = Math.max(0, 1 - zuviel / reden);
-  s.bezirke.forEach((b, i) => { const n = b.nachhall.find(x => x.text === grund); if (n) setzeNachhall(s, i, grund, je(GRUPPENLISTE, k => (n.wert[k] ?? 0) * teil)); });
+  if (zuviel > 0 && reden > 0) kuerze(s, grund, Math.max(0, 1 - zuviel / reden));
 }
 
 const LETZTE_REDE = Math.min(...R.reden);
@@ -292,7 +295,7 @@ export function duelliere(p: Partie, s: Staat, nr: number, antwort: number): Erg
   const v = antwort === 1 ? zuHalbieren(g, frage) : undefined;
   d.antworten.push(antwort);
   stoss(s, GEGNERRAHMEN.duell, duellwirkung(g, belegt, antwort));
-  if (v) { v.zu = true; ohneWelle(s, () => belaste(s, g, v, gegnerkosten(s, vorwurfsgrund(g, v)) * R.zugegeben)); }
+  if (v) { v.zu = true; ohneWelle(s, () => kuerze(s, vorwurfsgrund(g, v), R.zugegeben)); }
   if (n === d.fragen.length) druckeGegner(p, s, DUELLBLATT[duellstand(d).ausgang], g.partei);
   return { ok: true };
 }

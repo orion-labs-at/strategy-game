@@ -238,6 +238,17 @@ describe('Zugeben und Flunkern', () => {
   });
   const studio2 = (p: Partie, antwort: number): void => expect(duell(p, p.staaten[0].gegner!.duell!.antworten.length + 1, antwort)).toEqual(FERTIG);
 
+  it('auch wo der Vorwurf an der Untergrenze ungleich trifft, bekommt jede Gruppe in jedem Bezirk genau die Hälfte zurück', () => {
+    const p = sendung([WORT], 'arbeiterpartei', (_, p) => { p.staaten[0].bezirke.forEach((b, i) => GRUPPENLISTE.forEach((g, j) => { b.stimmung[g] = GEGNER.boden + (i + j) * 0.4; })); nurGegner(p, SENDUNG); }), [s] = p.staaten, grund = vorwurfsgrund(s.gegner!, WORT);
+    const je = () => s.bezirke.map(b => GRUPPENLISTE.map(g => b.nachhall.find(x => x.text === grund)?.wert[g] ?? 0)), stimmung = () => s.bezirke.map(b => ({ ...b.stimmung }));
+    studio(p);
+    const vorher = je(), damals = stimmung();
+    expect(new Set(vorher.flat().map(x => x.toFixed(3))).size, 'die Untergrenze greift').toBeGreaterThan(2);
+    studio2(p, 1);
+    je().forEach((z, i) => z.forEach((x, j) => expect(x, `Bezirk ${i} ${GRUPPENLISTE[j]}`).toBeCloseTo(vorher[i][j] * GEGNER.zugegeben)));
+    stimmung().forEach((b, i) => GRUPPENLISTE.forEach(g => expect(b[g]).toBeGreaterThanOrEqual(damals[i][g])));
+  });
+
   it('auch eine Sorge wirkt danach nur halb, und erledigt bleibt erledigt', () => {
     const lauf = (zu: boolean) => { const p = land(), [s] = p.staaten; s.bezirke.forEach((b, i) => { b.suchende = i ? 0 : 60; }); s.gegner = { wahl: WAHL.erste, partei: 'arbeiterpartei', seit: 18, vorwuerfe: [{ art: 'wohnungsnot', war: 18, damals: 40, ...(zu && { zu }) }], reise: [] }; nurGegner(p, SENDUNG + 1); return -nachhall(s, vorwurfsgrund(s.gegner, s.gegner.vorwuerfe[0]), 'arbeiter'); };
     expect(lauf(true)).toBeCloseTo(lauf(false) * GEGNER.zugegeben);
