@@ -55,7 +55,7 @@ export const STUECKE = {
 
   /** Klavier allein, ruhig gebrochene Akkorde */
   fensterplatz: {
-    lagen: ['aufbau'], tempo: 72, schlaege: 4, swing: 0.5, laut: 1.75,
+    lagen: ['aufbau'], tempo: 72, schlaege: 4, swing: 0.5, laut: 1.6,
     teile: {
       A: teil('Dmaj7 | Bm7 | Gmaj7 | A7 | F#m7 | Bm7 | Em7 A7 | D6',
         'r:1 F#5:1 E5:1 D5:1 | D5:2 B4:2 | r:1 D5:1 C#5:1 B4:1 | A4:3 r:1 | r:1 C#5:1 B4:1 A4:1 | F#4:2 B4:2 | r:1 B4:1 C#5:1 E5:1 | D5:3 r:1'),
@@ -66,7 +66,7 @@ export const STUECKE = {
   },
   /** Langsamer Walzer mit Klarinette und Geigen */
   tanztee: {
-    lagen: ['aufbau'], tempo: 92, schlaege: 3, swing: 0.5, laut: 1.1,
+    lagen: ['aufbau'], tempo: 92, schlaege: 3, swing: 0.5, laut: 1.17,
     teile: {
       A: WALZER,
       E: endet(WALZER, 'F7 | Bb7 | Eb6 | Eb6', 'A4:1 C5:1 F5:1 | G5:1 F5:1 D5:1 | Eb5:3 | r:3'),
@@ -88,7 +88,7 @@ export const STUECKE = {
   },
   /** Leiser Swing im kleinen Kreis */
   feierabend: {
-    lagen: ['aufbau'], tempo: 110, schlaege: 4, swing: 0.62, laut: 0.85,
+    lagen: ['aufbau'], tempo: 110, schlaege: 4, swing: 0.62, laut: 1.07,
     teile: {
       A: teil('G6 | E7 | Am7 | D7 | Bm7 | E7 | Am7 D7 | G6',
         'r:.5 D5:.5 B4:1 r:2 | r:.5 D5:.5 G#4:1 B4:2 | r:.5 E5:.5 C5:1 r:2 | r:.5 C5:.5 F#4:1 A4:2 | D5:1 F#5:1 r:.5 D5:.5 B4:1 | G#4:1.5 B4:.5 D5:2 | C5:1 E5:1 F#5:.5 E5:.5 C5:1 | B4:1.5 G4:.5 r:2'),
@@ -110,7 +110,7 @@ export const STUECKE = {
   },
   /** Streicher mit Cello, dazu nur eine gezupfte Gitarre */
   allee: {
-    lagen: ['aufbau'], tempo: 60, schlaege: 4, swing: 0.5, laut: 1.5,
+    lagen: ['aufbau'], tempo: 60, schlaege: 4, swing: 0.5, laut: 1.37,
     teile: {
       A: ALLEE,
       E: endet(ALLEE, 'G7 | C', 'B4:2 D5:1 B4:1 | C5:3 r:1'),
@@ -121,7 +121,7 @@ export const STUECKE = {
   },
   /** Gitarre vorn, alles gerade und leicht */
   sonntag: {
-    lagen: ['aufbau'], tempo: 88, schlaege: 4, swing: 0.5, laut: 1.3,
+    lagen: ['aufbau'], tempo: 88, schlaege: 4, swing: 0.5, laut: 0.98,
     teile: {
       A: teil('Amaj7 | A6 | Bm7 | E7 | Bm7 | E7 | Amaj7 | A6',
         'A4:1 C#5:.5 B4:.5 F#4:2 | A4:1 C#5:.5 B4:.5 E5:2 | D5:1 C#5:.5 B4:.5 F#4:2 | G#4:1 B4:.5 D5:.5 C#5:2 | r:1 F#4:1 B4:1.5 D5:.5 | E5:2 D5:1 B4:1 | C#5:1.5 B4:.5 G#4:1 B4:1 | A4:3 r:1'),
@@ -132,7 +132,7 @@ export const STUECKE = {
   },
   /** Leichter Dreiertakt wie eine Spieldose */
   karussell: {
-    lagen: ['aufbau'], tempo: 124, schlaege: 3, swing: 0.5, laut: 0.95,
+    lagen: ['aufbau'], tempo: 124, schlaege: 3, swing: 0.5, laut: 0.87,
     teile: {
       A: teil('F6 | F6 | Gm7 | Gm7 | C7 | C7 | F6 | F6 | F7 | F7 | Bb6 | Bdim7 | F6 | C7 | F6 | F6',
         'F5:2 C5:1 | A4:1 C5:2 | D5:2 Bb4:1 | G4:1 Bb4:2 | C5:2 E5:1 | G5:1 E5:2 | D5:2 C5:1 | A4:3 | C5:2 Eb5:1 | G5:1 F5:2 | D5:2 F5:1 | Ab5:1 F5:2 | C5:1 F5:1 A5:1 | G5:2 E5:1 | F5:3 | r:3'),
@@ -146,7 +146,7 @@ export const STUECKE = {
 
   /** Klavier über leisen Streichern */
   laterne: {
-    lagen: ['nacht'], tempo: 54, schlaege: 4, swing: 0.5, laut: 1.5,
+    lagen: ['nacht'], tempo: 54, schlaege: 4, swing: 0.5, laut: 1.42,
     teile: {
       A: teil('Dbmaj7 | Gbmaj7 | Dbmaj7 | Ab7 | Bbm7 | Gbmaj7 | Ebm7 Ab7 | Db6',
         'F5:3 Ab4:1 | Bb4:2 Db5:2 | C5:3 Ab4:1 | Gb4:1 Bb4:1 Eb5:2 | Db5:3 F5:1 | Bb4:1 Db5:1 Gb5:2 | F5:1 Eb5:1 C5:1 Gb4:1 | F4:3 r:1'),
@@ -157,7 +157,7 @@ export const STUECKE = {
   },
   /** Cello und gezupfte Gitarre im langsamen Dreier */
   kahnfahrt: {
-    lagen: ['nacht'], tempo: 66, schlaege: 3, swing: 0.5, laut: 1.2,
+    lagen: ['nacht'], tempo: 66, schlaege: 3, swing: 0.5, laut: 1.12,
     teile: {
       A: KAHN,
       E: endet(KAHN, 'Am7 | D7 | Cmaj7 | Cm6 | G6 | G6', 'C5:1 E5:2 | D5:2 A4:1 | E5:1 G5:2 | Eb5:2 C5:1 | B4:1 D5:2 | G4:3'),
@@ -168,7 +168,7 @@ export const STUECKE = {
   },
   /** Nach der letzten Vorstellung: Vibraphon, Bass, ein Besen */
   spaetvorstellung: {
-    lagen: ['nacht'], tempo: 56, schlaege: 4, swing: 0.62, laut: 1.1,
+    lagen: ['nacht'], tempo: 56, schlaege: 4, swing: 0.62, laut: 1.18,
     teile: {
       A: teil('Emaj7 | Am6 | Emaj7 | Am6 | C#m7 | F#7 | Am6 | E6',
         'G#4:2 B4:1 D#5:1 | C5:3 B4:1 | G#4:1 B4:3 | r:1 E5:1 F#5:1 E5:1 | G#5:2.5 E5:.5 C#5:1 | A#4:2 C#5:2 | C5:2 A4:1 F#4:1 | G#4:3 r:1'),
@@ -182,7 +182,7 @@ export const STUECKE = {
 
   /** Zwielichtiger Swing in Moll */
   zwielicht: {
-    lagen: ['sorge'], tempo: 72, schlaege: 4, swing: 0.6, laut: 1,
+    lagen: ['sorge'], tempo: 72, schlaege: 4, swing: 0.6, laut: 1.04,
     teile: {
       A: teil('Dm6 | Bb7 | Em7b5 | A7b9 | Dm6 | Gm7 | Em7b5 A7b9 | Dm6',
         'r:1 D5:1 F5:1 E5:1 | D5:3 r:1 | r:1 G4:1 Bb4:1 A4:1 | C#5:3 r:1 | r:1 D5:1 F5:1 A5:1 | G5:2 F5:1 D5:1 | E5:1.5 D5:.5 C#5:1 E5:1 | D5:3 r:1'),
@@ -193,7 +193,7 @@ export const STUECKE = {
   },
   /** Gezupft und nüchtern, wie spät am Schreibtisch */
   aktenberg: {
-    lagen: ['sorge'], tempo: 76, schlaege: 4, swing: 0.5, laut: 1.3,
+    lagen: ['sorge'], tempo: 76, schlaege: 4, swing: 0.5, laut: 1.2,
     teile: {
       A: AKTENBERG,
       E: endet(AKTENBERG, 'Cm6 | D7b9 | Gm | Gm', 'Eb5:1.5 D5:.5 C5:2 | A4:1 C5:1 F#4:2 | G4:4 | r:4'),
@@ -229,7 +229,7 @@ export const STUECKE = {
   },
   /** Cello allein über einer Fläche */
   winterstrasse: {
-    lagen: ['krise'], tempo: 50, schlaege: 4, swing: 0.5, laut: 1.25,
+    lagen: ['krise'], tempo: 50, schlaege: 4, swing: 0.5, laut: 1.3,
     teile: {
       A: teil('Fm | Db | Bbm | C7b9 | Fm | Db | Gm7b5 C7b9 | Fm',
         'C5:3 Db5:1 | F5:2 Ab4:2 | Db5:3 Bb4:1 | G4:2 E5:2 | F5:3 Eb5:1 | Db5:2 Ab4:2 | Bb4:1 Db5:1 C5:1 E4:1 | F4:3 r:1'),
@@ -240,7 +240,7 @@ export const STUECKE = {
   },
   /** Ein Klavier, das kaum noch spielt. Passt auch, wenn es erst noch schlimm wird. */
   stillstand: {
-    lagen: ['krise', 'sorge'], tempo: 50, schlaege: 4, swing: 0.5, laut: 1.65,
+    lagen: ['krise', 'sorge'], tempo: 50, schlaege: 4, swing: 0.5, laut: 1.7,
     teile: {
       A: teil('Am | Am | F | F | Dm6 | Dm6 | E7b9 | Am',
         'E5:4 | r:2 C5:2 | A4:4 | r:2 C5:1 B4:1 | D5:4 | r:2 F5:1 D5:1 | G#4:2 B4:2 | A4:4'),
