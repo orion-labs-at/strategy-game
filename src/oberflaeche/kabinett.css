@@ -1,0 +1,63 @@
+/* Der Kabinettstisch im Büro und die drei Gesichter auf der Karte. Farben, Papier und Schriften kommen aus stil.css und buero.css. */
+
+/* ---------- Der Tisch ---------- */
+.kb { position: relative; display: grid; grid-template-rows: minmax(8.5em, 1fr) auto auto; height: 100%; overflow: hidden; background: linear-gradient(#6a4022, #4a2a14); color: var(--tinte); }
+.kb.waehlt { grid-template-rows: minmax(8.5em, 1fr) auto auto auto; }
+.kb button { color: inherit; } .kb :is(h4, h3, p) { margin: 0; }
+/* Ein Maß für alles im Raum: So groß ist eine Einheit der Zeichnung gerade. */
+.kb-szene { position: relative; container-type: size; overflow: hidden; background: #2b4540; }
+.kb-bild { display: block; width: 100%; height: 100%; overflow: visible; }
+.kb-schein, .kb-glanz, .kb-schild { transition: opacity var(--licht, 240ms) ease; } .kb-schein { opacity: 0.7; } .kb-schein.an { opacity: 1.5; } .kb-schein.aus { opacity: 0.12; }
+.kb-polster { fill: #6e2c25; transition: fill 240ms ease; } .kb-stuhl.an .kb-polster { fill: #8f3a2f; } .kb-glanz { opacity: 0; } .kb-schild.an .kb-glanz { opacity: 0.85; } .kb-schild.aus { opacity: 0.6; }
+.kb-mensch.setzt { animation: kb-setzt 420ms cubic-bezier(0.2, 0.9, 0.3, 1.12) both; } .kb-mensch.n1 { animation-delay: 120ms; } .kb-mensch.n2 { animation-delay: 240ms; }
+@keyframes kb-setzt { from { transform: translateY(150px); opacity: 0; } 30% { opacity: 1; } }
+.kb-lampe { transform: translateY(-34px); transition: transform 420ms ease-out; } .sitzung .kb-lampe { transform: translateY(24px); } .sitzung .kb-schein { opacity: 1.1; }
+.buero .kb-platz { --m: min(100cqw / 1400, 100cqh / 312); position: absolute; bottom: 0; left: calc(50cqw + (var(--x) - 125) * var(--m)); width: calc(250 * var(--m)); height: calc(270 * var(--m)); border-radius: 8px; cursor: pointer; }
+.kb-platz:hover { background: radial-gradient(ellipse at 50% 60%, rgba(255, 231, 168, 0.2), transparent 70%); } .buero .kb-platz:focus-visible { outline: 3px solid var(--gelb); outline-offset: -4px; }
+.kb-blase { --m: min(100cqw / 1400, 100cqh / 312); position: absolute; left: calc(50cqw + (var(--x) + 96) * var(--m)); top: 0.8em; max-width: 17em; padding: 0.5em 0.85em 0.55em; background: #fbf4df; border-radius: 0.7em; font: 1.02em/1.32 var(--buch); box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.4); animation: kb-blase 200ms ease-out both; pointer-events: none; }
+.kb-blase.links { left: auto; right: calc(50cqw - (var(--x) - 96) * var(--m)); }
+.kb-blase::after { content: ''; position: absolute; left: 1em; bottom: -0.62em; border: 0.35em solid transparent; border-top-color: #fbf4df; } .kb-blase.links::after { left: auto; right: 1em; }
+@keyframes kb-blase { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- Karten ---------- */
+.kb-titel { display: flex; align-items: baseline; gap: 0.9em; padding: 0.7em 1.1em 0; color: #f6ecd2; } .kb-titel h2 { font-size: 1.5em; line-height: 1.1; outline-offset: 4px; } .kb-titel p { flex: 1; } .kb-titel small { color: #e2d3ab; font-size: 0.95em; }
+.kb-spalten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8em; padding: 0.8em 0.9em 0.4em; align-items: stretch; min-height: 0; }
+.kb-karte { position: relative; display: flex; flex-direction: column; gap: 0.45em; min-width: 0; padding: 0.75em 0.95em 0.8em; background: var(--faser), #f3ead2; color: var(--tinte); box-shadow: 0 3px 4px rgba(20, 8, 0, 0.35), 0 8px 20px rgba(20, 8, 0, 0.35); line-height: 1.32; }
+.waehlt .kb-karte { min-height: 21.2em; }
+.kb-karte h3, .kb-mappe h3 { font: 700 1.3em/1.1 var(--buch); } .kb-karte.sitzt { box-shadow: 0 0 0 3px var(--messing), 0 8px 20px rgba(20, 8, 0, 0.35); }
+.kb-kopf { display: flex; gap: 0.8em; } .ministerbild { flex: none; display: block; } .kb-kopf .ministerbild { width: 4.4em; height: 5.4em; border: 0.22em solid #fffaf0; box-shadow: 0 1px 4px rgba(40, 20, 0, 0.45); transform: rotate(-1.5deg); } .kb-kopf small { display: block; margin-top: 0.15em; color: var(--blass); font-size: 0.94em; }
+.kb-zahlen { display: flex; flex-wrap: wrap; gap: 0 1.2em; margin-top: 0.45em; font-size: 0.94em; } .kb-punkte { white-space: nowrap; } .kb-punkte b { letter-spacing: 0.08em; color: #24544a; } .kb-punkte i { font-style: normal; letter-spacing: 0.08em; color: #c9b98d; }
+.kb-will, .kb-still { color: var(--blass); } .kb-will { font-size: 0.97em; } .kb-will b { color: var(--tinte); }
+.kb-bedingung { padding: 0.35em 0.6em; border-left: 0.25em solid var(--siegel); background: #ebdfbd; font-size: 0.97em; } .kb-bedingung b { color: var(--siegel); } .kb-bedingung em { font-style: normal; color: var(--blass); white-space: nowrap; } .kb-bedingung.gehalten { border-color: var(--gruenspan); } .kb-bedingung.gehalten b { color: var(--gruenspan); }
+.kb-karte .unten { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; margin-top: auto; padding-top: 0.15em; }
+.kb-taste, .buero .kb-taste { padding: 0.4em 0.95em; min-height: 32px; border: 1px solid #6f6242; border-bottom-width: 3px; border-radius: 4px; background: #e5d8b2; color: var(--tinte); font-weight: 600; text-align: center; } .kb-taste:hover:not(:disabled) { background: #f7eccb; border-color: var(--tinte); } .kb-taste:active:not(:disabled) { transform: translateY(1px); border-bottom-width: 2px; }
+.kb-taste.haupt, .buero .kb-taste.haupt { background: #24544a; border-color: #10302a; color: #fbf4de; } .kb-taste.haupt:hover:not(:disabled), .buero .kb-taste.haupt:hover:not(:disabled) { background: #2f6b5e; } .kb-taste.breit { flex: 1; } .buero .kb-taste.haupt:disabled { background: #d8cba4; border-color: #b9ab84; color: #5b5645; }
+.buero .kb-taste.gelb { min-height: 38px; background: #e6b93a; border-color: #7a5b10; color: #241a05; font-size: 1.06em; } .buero .kb-taste.gelb:hover { background: #f3cb55; } .buero .kb-taste.gefahr { background: #9c2a1c; border-color: #5c140b; color: #fff4e2; } .buero .kb-taste.gefahr:hover { background: #b8372d; }
+.kb-verweis, .buero .kb-verweis { padding: 0.3em; border: 0; background: none; color: var(--blass); text-decoration: underline; text-underline-offset: 0.2em; } .kb-verweis:hover { color: var(--tinte); }
+.kb-fuss { display: flex; align-items: center; gap: 0.9em; padding: 0.4em 0.9em 0.75em; color: #f6ecd2; } .kb-fuss p { flex: 1; font: 1.06em/1.3 var(--buch); outline-offset: 3px; } .kb-fuss p small { opacity: 0.8; white-space: nowrap; } .buero .kb-fuss .kb-verweis { color: #e2d3ab; } .buero .kb-fuss .kb-verweis:hover { color: #fff; } .buero .kb-fuss :focus-visible, .buero .kb-titel :focus-visible { outline-color: var(--gelb); }
+
+.kb-ueber { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6em; } .kb-treue { white-space: nowrap; color: var(--blass); font-size: 0.94em; } .kb-treue b { color: var(--tinte); font-variant-numeric: tabular-nums; } .kb-treue i { font-style: normal; font-size: 0.86em; }
+:is(.kb, .kl) .gut { color: var(--gruenspan, #2f5d1f); } :is(.kb, .kl) .knapp { color: #7a4d00; } :is(.kb, .kl) .schlecht { color: var(--siegel, #9c2a1c); }
+.kb-zeile { display: flex; justify-content: space-between; gap: 0.6em; } .kb-zeile b { font-variant-numeric: tabular-nums; white-space: nowrap; } .kb-aufgabe { display: grid; gap: 0.3em; }
+.kb-balken { height: 0.62em; border-radius: 0.3em; background: #d8c9a0; overflow: hidden; } .kb-balken i { display: block; height: 100%; min-width: 2px; background: #4d7d35; transition: width 420ms ease-out; } :is(.kb, .kl) .kb-balken .knapp { background: #c98a1d; } :is(.kb, .kl) .kb-balken .schlecht { background: #b8372d; }
+.kb-aufgaben { display: grid; gap: 0.4em; } .kb-aufgaben button, .buero .kb-aufgaben button { padding: 0.38em 0.7em; border: 1px solid #a8955f; border-bottom-width: 3px; border-radius: 4px; background: #fffaea; color: var(--tinte); text-align: left; line-height: 1.28; } .kb-aufgaben button:hover, .buero .kb-aufgaben button:hover { background: #fff; border-color: var(--tinte); }
+.kb-aufgaben strong { display: flex; justify-content: space-between; gap: 0.6em; } .kb-aufgaben em { font-style: normal; font-weight: 600; white-space: nowrap; } .kb-aufgaben small { display: block; color: var(--blass); font-size: 0.94em; } .kb-spruch { font: italic 1em/1.3 var(--buch); } .kb-achtung { color: var(--siegel, #9c2a1c); font-size: 0.97em; }
+.kb-frage { display: grid; gap: 0.35em; padding: 0.5em 0.7em 0.6em; border: 2px solid var(--messing); background: #fff8df; } .kb-frage small { color: var(--blass); } .kb-reihe { display: flex; flex-wrap: wrap; gap: 0.5em; }
+.kb-stufen { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #a8955f; border-radius: 4px; overflow: hidden; } .kb-stufen button, .buero .kb-stufen button { min-height: 30px; padding: 0.32em 0.2em; border: 0; background: #e9ddb9; color: var(--tinte); text-align: center; } .kb-stufen button + button, .buero .kb-stufen button + button { border-left: 1px solid #a8955f; } .kb-stufen button:hover, .buero .kb-stufen button:hover { background: #f7eccb; } .kb-stufen [aria-checked='true'], .buero .kb-stufen [aria-checked='true'] { background: #24544a; color: #fbf4de; font-weight: 700; } .kb-stufen button:focus-visible { outline-offset: -3px; }
+.kb-bericht { display: grid; gap: 0.15em; padding-top: 0.4em; border-top: 1px dotted #a8955f; color: var(--blass); font-size: 0.96em; }
+/* Unter 1200 px verdeckt die Blase den Nachbarn. Dann steht der Satz auf der Karte. */
+.kb-rede { display: none; font: 1em/1.3 var(--buch); }
+
+/* ---------- Die Akte ---------- */
+.kb-mappe { position: absolute; top: 0.6em; bottom: 3.6em; left: calc(0.9em + var(--spalte) * (100% - 1em) / 3); width: calc((100% - 3.4em) / 3); display: flex; flex-direction: column; background: var(--faser), #f7efd9; box-shadow: 0 0 0 1px #a8955f, 0 12px 34px rgba(10, 4, 0, 0.7); line-height: 1.34; animation: kb-blase 200ms ease-out both; }
+.kb-mappe header { display: flex; align-items: center; gap: 0.7em; padding: 0.7em 2.6em 0.6em 0.95em; border-bottom: 3px double var(--tinte); } .kb-mappe header .ministerbild { width: 2.9em; height: 3.5em; border: 2px solid #fffaf0; box-shadow: 0 1px 3px rgba(40, 20, 0, 0.45); } .kb-mappe header small { display: block; color: var(--blass); font-size: 0.94em; }
+.buero .kb-zu { position: absolute; right: 0.4em; top: 0.4em; width: 32px; height: 32px; font: 400 20px/30px Arial, sans-serif; text-align: center; border-radius: 4px; } .buero .kb-zu:hover { background: #e5d8b2; }
+.kb-seiten { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 0.5em; padding: 0.7em 0.95em 0.8em; } .kb-seiten h4 { margin-top: 0.35em; font: 700 1.08em/1.2 var(--buch); }
+.kb-geheimnis { padding: 0.4em 0.65em; border: 1px dashed #a08d5c; background: #fffaea; } .kb-gruende { display: grid; gap: 0.2em; } .kb-gruende li { display: flex; justify-content: space-between; gap: 0.8em; } .kb-gruende small, .kb-bericht small { color: var(--blass); } .kb-gruende b { font-variant-numeric: tabular-nums; }
+.kb-richtlinien { display: grid; gap: 0.4em; } .buero .kb-richtlinien button { display: grid; grid-template-columns: 1.5em 1fr; gap: 0.6em; align-items: start; padding: 0.35em 0.6em; border: 1px solid #a8955f; border-radius: 4px; background: #fffaea; } .buero .kb-richtlinien button:hover { background: #fff; border-color: var(--tinte); } .kb-richtlinien i { width: 1.4em; height: 1.4em; margin-top: 0.1em; border: 2px solid #6f6242; border-radius: 3px; background: #fff; font: 700 1em/1.15em Arial, sans-serif; text-align: center; color: #fbf4de; } .kb-richtlinien [aria-checked='true'] i { background: #24544a; border-color: #24544a; } .kb-richtlinien small { display: block; color: var(--blass); font-size: 0.94em; }
+.kb-abschied { margin-top: auto; padding-top: 0.6em; border-top: 1px dotted #a8955f; } .kb-abschied ul { display: grid; gap: 0.2em; margin: 0.3em 0 0.6em; padding-left: 1.1em; } .buero .kb-abschied ul { list-style: disc; }
+
+@media (max-width: 1199px) { .kb-szene .kb-blase { display: none; } .kb-rede { display: block; } }
+@container (max-width: 939px) { .kb-spalten { grid-template-columns: 1fr; } }
+@media (max-width: 939px) { .kb { height: auto; min-height: 100%; } .kb-szene { height: 30vh; } .kb-fuss { position: sticky; bottom: 0; flex-wrap: wrap; background: #4a2a14; } .kb-mappe { position: fixed; inset: auto 0 0; width: auto; top: 20vh; z-index: 3; } }
+@media (prefers-reduced-motion: reduce) { .kb-mensch.setzt, .kb-blase, .kb-mappe { animation: none; } .kb :is(.kb-schein, .kb-glanz, .kb-schild, .kb-polster, .kb-lampe, .kb-balken i) { transition: none; } }

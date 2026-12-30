@@ -21,6 +21,7 @@ const STEUERUNG: [string, string, ('land' | 'europa')?][] = [
   ['T', 'Handel'],
   ['V', 'Stimmungskarte', 'land'],
   ['M', 'Lagekarte'],
+  ['K', 'Kabinettstisch', 'land'],
   ['K', 'Weltkarte und Regionen', 'europa'],
   ['L', 'Ton aus und an'],
   ['Leertaste', 'Pause'],
@@ -219,6 +220,7 @@ export class Menue {
     hebeAuf();
     this.leitstand.neu(zufaelligerStartwert(), 'land');
     this.schliesse();
+    this.leitstand.staat.zeigeAuftritt();
   }
 
   private neuEuropa(): void {

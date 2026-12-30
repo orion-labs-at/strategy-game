@@ -1,9 +1,10 @@
 import './buero.css';
-import { GEGNERRAHMEN, imBezirk, type Befehl, type PolitikAnsicht } from '../schnittstelle';
+import { GEGNERRAHMEN, imBezirk, TISCH, type Amt, type Befehl, type PolitikAnsicht } from '../schnittstelle';
 import { gleiche, h } from './buero/baustein';
 import type { Buero, Seite, Ziel } from './buero/blatt';
 import { Gesetze } from './buero/gesetze';
 import { Haushalt } from './buero/haushalt';
+import { Kabinett } from './buero/kabinett';
 import { Presse } from './buero/presse';
 import { Schnapsideen } from './buero/schnapsideen';
 import { Schreibtisch } from './buero/schreibtisch';
@@ -13,17 +14,22 @@ import { Wahlkampf } from './buero/wahlkampf';
 import { druckwaechter, zeigeRest } from './dom';
 import type { Bueroblatt, Leitstand } from './leitstand';
 
-const REITER: readonly [Bueroblatt, string][] = [['schreibtisch', 'Schreibtisch'], ['haushalt', 'Haushalt'], ['volk', 'Volk'], ['gesetze', 'Gesetze'], ['presse', 'Presse'], ['schnapsideen', 'Schnapsideen'], ['wahlkampf', GEGNERRAHMEN.reiter]];
+const REITER: readonly [Bueroblatt, string][] = [['schreibtisch', 'Schreibtisch'], ['kabinett', TISCH.titel], ['haushalt', 'Haushalt'], ['volk', 'Volk'], ['gesetze', 'Gesetze'], ['presse', 'Presse'], ['schnapsideen', 'Schnapsideen'], ['wahlkampf', GEGNERRAHMEN.reiter]];
 /** So lange bleibt eine Rückmeldung stehen */
 const HINWEIS_MS = 5000;
 
 /** Das Büro: ein Schreibtisch, vier Akten, eine Schublade und vor der Wahl die Gegenseite. Es füllt alles unter der Kopfleiste, das Spiel läuft weiter. */
 export class Staatsbuero implements Buero {
   offen = false;
+  /** Der erste Auftritt am Kabinettstisch, bevor es losgeht. Die Uhr steht, und es gibt nur dieses eine Blatt. */
+  auftritt = false;
+  /** Was seit dem Öffnen des ersten Auftritts befohlen wurde, und der Stand davor */
+  private anfang = '';
+  private befohlen: Befehl[] = [];
   politik!: PolitikAnsicht;
   readonly tendenz = new Tendenz();
   private blatt: Bueroblatt = 'schreibtisch';
-  private readonly seiten: Record<Bueroblatt, Seite>;
+  private readonly seiten: Record<Bueroblatt, Seite> & { kabinett: Kabinett };
   private hinweis: { text: string; schlecht: boolean; bis: number } | null = null;
   private partie = '';
   private stand = '';
@@ -33,7 +39,7 @@ export class Staatsbuero implements Buero {
   private readonly gedrueckt = druckwaechter(this.kasten);
 
   constructor(readonly leitstand: Leitstand) {
-    this.seiten = { schreibtisch: new Schreibtisch(this), haushalt: new Haushalt(this), volk: new Volk(this), gesetze: new Gesetze(this), presse: new Presse(this), schnapsideen: new Schnapsideen(this), wahlkampf: new Wahlkampf(this) };
+    this.seiten = { schreibtisch: new Schreibtisch(this), kabinett: new Kabinett(this), haushalt: new Haushalt(this), volk: new Volk(this), gesetze: new Gesetze(this), presse: new Presse(this), schnapsideen: new Schnapsideen(this), wahlkampf: new Wahlkampf(this) };
     this.kasten.addEventListener('scroll', () => this.rolle(), true);
     new ResizeObserver(() => this.rolle()).observe(this.kasten);
     leitstand.wurzel.append(this.kasten);
@@ -48,6 +54,7 @@ export class Staatsbuero implements Buero {
     if (offen && blatt) this.blaettere(blatt);
     if (this.offen === offen) return;
     this.offen = offen;
+    if (!offen) this.auftritt = false;
     this.kasten.hidden = !offen;
     this.hinweis = null;
     this.leitstand.kurioses.schliesse();
@@ -63,6 +70,30 @@ export class Staatsbuero implements Buero {
     this.blaettere(blatt);
     if (this.offen) this.neu(); else this.leitstand.schalteStaat(true);
   }
+
+  /** Beim Start einer Partie: drei freie Stühle, neun Bewerber */
+  zeigeAuftritt(): void {
+    this.leitstand.zeigeAn();
+    this.anfang = this.leitstand.spiel.speichern();
+    this.befohlen = [];
+    this.auftritt = true;
+    this.seiten.kabinett.tritt();
+    this.schlageAuf('kabinett');
+  }
+  merkeBefehl(b: Befehl): void { if (this.auftritt) this.befohlen.push(b); }
+  /** Solange noch kein Tag vergangen ist, fängt die Partie für einen anderen Bewerber einfach noch einmal an. Alles, was nicht dieses Amt betrifft, gilt weiter. */
+  nimmZurueck(amt: Amt): void {
+    const bleibt = this.befohlen.filter(b => !('amt' in b) || b.amt !== amt);
+    this.befohlen = [];
+    this.leitstand.spiel.laden(this.anfang);
+    for (const b of [{ art: 'pause', an: false } as const, ...bleibt]) this.leitstand.befiehl(b);
+  }
+  zeigeAmt(amt: Amt): void { this.schlageAuf('kabinett'); this.seiten.kabinett.zeigeAmt(amt); this.neu(); }
+  /** Esc schließt zuerst, was auf dem Blatt aufgeklappt ist. */
+  zurueck(): boolean { return this.blatt === 'kabinett' && this.seiten.kabinett.zurueck(); }
+
+  /** Taste für ein Blatt: schlägt es auf oder verlässt von dort das Büro */
+  schalteBlatt(blatt: Bueroblatt): void { if (this.offen && this.blatt === blatt) this.leitstand.schalteStaat(false); else this.schlageAuf(blatt); }
 
   neu(): void { this.zug++; this.aktualisiere(true); }
 
@@ -88,7 +119,7 @@ export class Staatsbuero implements Buero {
     if (this.hinweis && performance.now() > this.hinweis.bis) this.hinweis = null;
     const fragen = this.leitstand.offeneFragen(), laut = fragen.filter(this.leitstand.akte.meldetSich).length;
     // Neu gezeichnet wird achtmal im Monat und immer, wenn etwas geschieht. Was gleich bleibt, fasst `gleiche` nicht an.
-    const stand = JSON.stringify([this.blatt, this.zug, !!this.hinweis, lage.zeit.monat, Math.floor(lage.zeit.anteil * 8), Math.floor(lage.staat.geld / 5), lage.meldungen.at(-1)?.nr, fragen.map(f => f.schluessel), laut, spiel.leserbrief()?.schluessel, !!lage.ende, this.leitstand.einstellungen.satire, this.leitstand.gegner]);
+    const stand = JSON.stringify([this.blatt, this.zug, !!this.hinweis, lage.zeit.monat, Math.floor(lage.zeit.anteil * 8), Math.floor(lage.staat.geld / 5), lage.meldungen.at(-1)?.nr, this.auftritt, fragen.map(f => f.schluessel), laut, spiel.leserbrief()?.schluessel, !!lage.ende, this.leitstand.einstellungen.satire, this.leitstand.gegner]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.politik = spiel.politik();
@@ -103,7 +134,7 @@ export class Staatsbuero implements Buero {
   }
 
   /** Schnapsideen gibt es nur in `land`, die Gegenseite nur, solange jemand gegen dich antritt. */
-  private gibtEs(blatt: Bueroblatt): boolean { return blatt === 'schnapsideen' ? this.leitstand.imLand : blatt !== 'wahlkampf' || !!this.leitstand.gegner; }
+  private gibtEs(blatt: Bueroblatt): boolean { return blatt === 'schnapsideen' || blatt === 'kabinett' ? this.leitstand.imLand : blatt !== 'wahlkampf' || !!this.leitstand.gegner; }
 
   private blaettere(blatt: Bueroblatt): void {
     if (blatt === this.blatt) return;
@@ -113,7 +144,7 @@ export class Staatsbuero implements Buero {
   }
 
   private reiter(fragen: number): HTMLElement {
-    const wechsle = (b: Bueroblatt): void => { this.blaettere(b); this.neu(); }, alle = REITER.filter(([b]) => this.gibtEs(b));
+    const wechsle = (b: Bueroblatt): void => { this.blaettere(b); this.neu(); }, alle = REITER.filter(([b]) => this.auftritt ? b === 'kabinett' : this.gibtEs(b));
     return h('nav', { class: 'bu-reiter', 'data-merk': 'reiter' },
       h('div', { role: 'tablist', 'aria-label': 'Blätter im Büro' }, ...alle.map(([b, name], i) => h('button', {
         role: 'tab', 'data-merk': `r-${b}`, 'aria-selected': String(b === this.blatt), tabindex: b === this.blatt ? 0 : -1, onclick: () => wechsle(b),
@@ -125,6 +156,6 @@ export class Staatsbuero implements Buero {
           this.kasten.querySelector<HTMLElement>(`[data-merk="r-${alle[ziel][0]}"]`)?.focus();
         },
       }, name, b === 'schreibtisch' && fragen > 0 && h('b', { class: 'bu-zahl', title: 'Offene Entscheidungen' }, String(fragen), h('span', { class: 'bu-nur-vorlesen' }, ' offen'))))),
-      h('button', { class: 'bu-zu', title: 'Zurück zum Land (Esc)', onclick: () => this.leitstand.schalteStaat(false) }, 'Büro verlassen'));
+      !this.auftritt && h('button', { class: 'bu-zu', title: 'Zurück zum Land (Esc)', onclick: () => this.leitstand.schalteStaat(false) }, 'Büro verlassen'));
   }
 }

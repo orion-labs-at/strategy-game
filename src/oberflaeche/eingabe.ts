@@ -97,7 +97,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       else if (leitstand.akte.offen) leitstand.akte.verschiebe();
       else if (leitstand.markt.offen) leitstand.schalteHandel(false);
       else if (leitstand.lagekarte.gross) leitstand.schalteKarte(false);
-      else if (leitstand.staat.offen) leitstand.schalteStaat(false);
+      else if (leitstand.staat.offen) { if (!leitstand.staat.zurueck()) leitstand.schalteStaat(false); }
       else if (leitstand.welt.offen) leitstand.schalteWelt(false);
       else if (leitstand.auswahl) leitstand.waehle(0);
       else if (leitstand.stimmung) leitstand.schalteStimmung(false);
@@ -106,7 +106,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     } else if (e.key === 'h' || e.key === 'H') leitstand.zurHauptstadt();
     else if (e.key === 'm' || e.key === 'M') leitstand.schalteKarte();
     else if (e.key === 'p' || e.key === 'P') leitstand.schalteStaat();
-    else if (e.key === 'k' || e.key === 'K') leitstand.schalteReiter('karte');
+    else if (e.key === 'k' || e.key === 'K') { if (leitstand.imLand) leitstand.staat.schalteBlatt('kabinett'); else leitstand.schalteReiter('karte'); }
     else if (e.key === 't' || e.key === 'T') leitstand.schalteHandel();
     else if ((e.key === 'v' || e.key === 'V') && leitstand.imLand) leitstand.schalteStimmung();
     else if ((e.key === 'r' || e.key === 'R') && leitstand.imLand) leitstand.naechsteRuine();

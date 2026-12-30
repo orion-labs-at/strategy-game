@@ -84,11 +84,11 @@ export const TISCH = {
   titel: 'Kabinett', bild: 'Der Kabinettstisch', stuhl: 'Stuhl {n} von 3', frei: 'frei', steht: 'Steht für', und: 'und', koennen: 'Können', ehrgeiz: 'Ehrgeiz', bedingung: 'Bedingung:', unbekannt: 'Etwas weißt du noch nicht. Nach einem halben Jahr schon.',
   einladung: 'Drei Stühle, neun Bewerber. Such dir Leute aus. Oder ich tue es, dann geht es gleich los.',
   weiter: '{name} sitzt. Fehlt noch {amt}.',
-  einstellen: 'Einstellen', alle: 'Such du alle drei aus', rest: 'Besetz du den Rest', allein: 'Erst mal allein regieren', zurueck: 'Zurück zur Karte',
+  einstellen: 'Einstellen', sitzt: 'Sitzt schon', antisch: 'Zurück zum Tisch', alle: 'Such du alle drei aus', rest: 'Besetz du den Rest', allein: 'Erst mal allein regieren', zurueck: 'Zurück zur Karte',
   gewaehlt: 'Brosig baut, Klinkhammer rechnet, Lüttjohann passt auf. Auf die drei ist Verlass.', komplett: 'Drei Stühle, drei Köpfe. Jetzt gib ihnen etwas zu tun.',
   leer: 'Der Stuhl ist frei. Bis dahin machst du es selbst.', besetzen: 'Bewerber ansehen', niemand: 'Für dieses Amt klopft niemand mehr an. Du machst es selbst.',
   allesLaeuft: 'Alles läuft. Du kannst bauen, was dir Freude macht.', aufgabeFrei: 'Noch {n} {n|Aufgabe|Aufgaben} frei.', stuhlFrei: '{n} {n|Stuhl ist|Stühle sind} frei.',
-  akte: 'Akte', aktezu: 'Akte zuklappen', gruende: 'Warum {er} so denkt', keineGruende: 'Noch ist nichts vorgefallen.', erledigt: 'Zuletzt erledigt', nichts: 'Noch nichts erledigt.', richtlinien: 'Daran hält {er} sich', stufen: 'Wer entscheidet?', treue: 'Treue',
+  akte: 'Akte', aktezu: 'Akte zuklappen', gruende: 'Warum {er} so denkt', keineGruende: 'Noch ist nichts vorgefallen.', erledigt: 'Zuletzt erledigt', nichts: 'Noch nichts erledigt.', richtlinien: 'Daran hält {er} sich', stufen: 'Wer entscheidet?', treue: 'Treue', stand: { offen: 'gilt', gehalten: 'gehalten', gebrochen: 'gebrochen' },
   brief: 'Auf dem Tisch liegt ein Brief.', normal: 'Ab jetzt kommen nur noch die großen Fragen zu dir. Den Rest machen deine Leute. Im Menü stellst du das um.',
 } as const;
 
@@ -107,7 +107,7 @@ export const AUFGABE = {
   frage: 'Womit soll {er} anfangen?', weiter: 'Was soll {er} als Nächstes schaffen?', laeuft: 'Aufgabe', bis: 'bis {frist}', kosten: 'etwa {kosten} Geld', umsonst: 'kostet nichts', andere: 'Andere Aufgabe', keine: 'Aufgabe zurücknehmen', bleibt: 'Bleib dabei', frei: 'frei', noch: 'noch {n} {n|Monat|Monate}',
   /** Kurz in der Leiste, dort trägt sonst nur die Farbe des Balkens das Urteil. */
   urteil: { reicht: 'reicht', knapp: 'wird knapp', nicht: 'reicht nicht' },
-  wegnehmen: 'Das wollte {er} fertig machen. {er} nimmt es dir übel.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte.', selbst: 'Selbst bauen zählt mit.',
+  wegnehmen: 'Das wollte {er} fertig machen. {er} nimmt es dir übel.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte.', selbst: 'Selbst bauen zählt mit.', ja: 'Ja, mach das', nein: 'Nein',
 } as const;
 
 export const BERICHT = { titel: 'Lagebericht', nachlesen: 'Alles nachlesen', schliessen: 'Schließen' } as const;

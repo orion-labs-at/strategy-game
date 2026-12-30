@@ -1,0 +1,185 @@
+import '../kabinett.css';
+import { AEMTER, AMTLISTE, AUFGABE, BERATERIN, BEWERBER, datum, ENTLASSEN, fuelle, MINISTER, MINISTERLISTE, ministerworte, TISCH, treuewort, WERTNAMEN, ZUSTAENDIG, type Amt, type Befehl, type Bewerber, type Kabinettsansicht, type MinisterNr, type Stuhlansicht } from '../../schnittstelle';
+import { ministerbild } from '../minister';
+import { h, mitZeichen, nochMonate } from './baustein';
+import type { Buero, Seite } from './blatt';
+import { angebote, fortschritt, ministerfrage, stufen, treuezeile } from './ministerteile';
+import { BREITE, PLATZ, tischbild } from './tischbild';
+
+/** Nach „Einstellen“ liegen an derselben Stelle neue Knöpfe. So lange zählt ein Klick nicht, sonst stellt ein Doppelklick gleich den Nächsten mit ein. */
+const SCHONFRIST_MS = 700;
+/** So lange sagt jemand etwas, der sich gerade gesetzt hat */
+const ANTRITT_MS = 6000;
+/** Seit dem Rücktritt so viele Monate liegt der Brief auf dem Tisch. */
+const BRIEF_MONATE = 3;
+
+const nr = (amt: Amt): number => AMTLISTE.indexOf(amt);
+const punkte = (name: string, n: number): HTMLElement => h('span', { class: 'kb-punkte' }, `${name} `, h('span', { role: 'img', 'aria-label': `${n} von 5` }, h('b', {}, '●'.repeat(n)), h('i', {}, '●'.repeat(5 - n))));
+
+/** Der Kabinettstisch: beim Start drei freie Stühle mit Bewerbern, danach je Amt eine Karte. Der erste Auftritt ist dieselbe Ansicht. */
+export class Kabinett implements Seite {
+  /** Für diesen Stuhl liegen gerade die Bewerbungen auf dem Tisch. */
+  private stuhl: Amt | null = null;
+  private akte: Amt | null = null;
+  /** Hier soll es eine andere Aufgabe werden. */
+  private aendert: Amt | null = null;
+  /** Hier ist „Entlassen“ einmal gedrückt. */
+  private entlaesst: Amt | null = null;
+  private frischBis = 0;
+  /** Wer sich gerade hingesetzt hat, als wievielter, und was er dabei sagt */
+  private neu = new Map<Amt, number>();
+  private antritt: { amt: Amt; bis: number } | null = null;
+  /** Unten spricht Elsbeth. Zeigt die Maus auf einen Bewerber, sagt sie etwas über ihn. */
+  private ueber: MinisterNr | null = null;
+  private satz = '';
+
+  constructor(private readonly b: Buero) {}
+  vergiss(): void { this.stuhl = this.akte = this.aendert = this.entlaesst = this.antritt = this.ueber = null; this.neu.clear(); this.satz = ''; }
+  /** Beim ersten Auftritt liegt das Licht auf dem ersten Stuhl. */
+  tritt(): void { this.vergiss(); this.stuhl = AMTLISTE[0]; this.satz = TISCH.einladung; }
+  private get k(): Kabinettsansicht { return this.b.leitstand.kabinett!; }
+
+  /* ---------- Tun ---------- */
+
+  private readonly tue = (b: Befehl): void => { this.aendert = null; this.b.tue(b); };
+  private bald(tu: () => void): () => void { return () => { if (performance.now() >= this.frischBis) tu(); }; }
+
+  private stelleEin(s: Stuhlansicht, wer: MinisterNr): void {
+    const { b } = this, { staat } = b.leitstand;
+    // Beim ersten Auftritt kostet Umbesetzen nichts: Es ist noch kein Tag vergangen.
+    if (s.person) staat.nimmZurueck(s.amt);
+    if (!b.tue({ art: 'ernenne', amt: s.amt, wer })) return;
+    this.setze([s.amt]);
+    this.antritt = { amt: s.amt, bis: performance.now() + ANTRITT_MS };
+    const leer = this.k.stuehle.find(x => !x.person && x.bewerber.length);
+    this.stuhl = leer && staat.auftritt ? leer.amt : null;
+    this.satz = this.stuhl ? fuelle(TISCH.weiter, { name: MINISTER[wer].kurz, amt: AEMTER[this.stuhl].name }) : TISCH.komplett;
+    this.zeigeNeu();
+  }
+
+  private alle(): void {
+    const { b } = this, wen = this.k.vorschlag;
+    for (const v of wen) b.leitstand.befiehl(v.aktion);
+    this.setze(wen.map(v => v.amt));
+    this.antritt = null;
+    this.stuhl = null;
+    this.satz = wen.length === AMTLISTE.length ? TISCH.gewaehlt : TISCH.komplett;
+    b.leitstand.zeigeAn();
+    this.zeigeNeu();
+  }
+  private setze(wo: Amt[]): void { this.neu = new Map(wo.map((amt, i) => [amt, i])); this.frischBis = performance.now() + SCHONFRIST_MS; }
+  /** Danach steht der Fokus auf der Überschrift, nicht auf dem nächsten Bewerber. */
+  private zeigeNeu(): void { this.b.neu(); document.querySelector<HTMLElement>('.kb [data-kopf]')?.focus({ preventScroll: true }); }
+
+  /** Klick auf einen Stuhl: Bewerber, wenn er frei ist, sonst die Akte. Beim ersten Auftritt immer die Bewerber. */
+  private waehle(s: Stuhlansicht): void {
+    if (!s.person || this.b.leitstand.staat.auftritt) { this.stuhl = s.amt; this.akte = null; } else { this.stuhl = null; this.akte = this.akte === s.amt ? null : s.amt; }
+    this.entlaesst = null;
+    this.b.neu();
+  }
+  /** Esc klappt zuerst zu, was offen ist. */
+  zurueck(): boolean {
+    if (this.b.leitstand.staat.auftritt || !this.akte && !this.stuhl) return false;
+    this.akte = this.stuhl = this.entlaesst = null;
+    this.b.neu();
+    return true;
+  }
+  /** Schlägt die Akte eines Amts auf oder zeigt, wer sich darum bewirbt */
+  zeigeAmt(amt: Amt): void { const s = this.k.stuehle[nr(amt)]; this.vergiss(); if (s.person) this.akte = amt; else this.stuhl = amt; }
+
+  /* ---------- Bild ---------- */
+
+  zeige(): HTMLElement {
+    const { k } = this, { lage, staat } = this.b.leitstand, wahl = this.stuhl && (staat.auftritt || !k.stuehle[nr(this.stuhl)].person) ? k.stuehle[nr(this.stuhl)] : null;
+    if (this.antritt && performance.now() > this.antritt.bis) this.antritt = null;
+    const wort = (s: Stuhlansicht): string => s.person ? `${MINISTER[s.person].kurz} ${treuewort(s.treue)}` : `${s.name} ${TISCH.frei}`, licht = wahl ? nr(wahl.amt) : -1;
+    const bild = tischbild(k.stuehle.map(s => ({ name: s.name, wer: s.person, laune: s.laune, setzt: this.neu.get(s.amt), brief: !s.person && ging(s, lage.zeit.monat) })), licht, false, `${TISCH.bild}: ${k.stuehle.map(wort).join(', ')}.`);
+    return h('div', { class: `kb${wahl ? ' waehlt' : ''}` },
+      h('div', { class: 'kb-szene', 'data-merk': 'szene' }, bild, ...k.stuehle.map((s, i) => h('button', { class: 'kb-platz', 'data-merk': `platz-${s.amt}`, style: `--x:${PLATZ[i] - BREITE / 2}`, 'aria-pressed': String(this.stuhl === s.amt || this.akte === s.amt), 'aria-label': `${s.name}: ${s.person ? MINISTER[s.person].ganz : TISCH.frei}`, onclick: this.bald(() => this.waehle(s)) })), this.blase()),
+      ...wahl ? this.bewerbung(wahl) : [h('div', { class: 'kb-spalten', 'data-merk': 'betrieb' }, ...k.stuehle.map(s => s.person ? this.karte(s, s.person) : this.leer(s)))],
+      wahl ? null : k.stuehle.map(s => this.akte === s.amt && s.person ? this.mappe(s, s.person) : null).find(x => x),
+      this.fuss(wahl));
+  }
+
+  /** Höchstens eine Sprechblase im Raum: wer etwas zu melden hat, sonst wer sich gerade gesetzt hat. */
+  private blase(): HTMLElement | null {
+    const { k } = this, a = this.antritt, wer = a && k.stuehle[nr(a.amt)].person, b = k.blase ? { amt: k.blase.amt, text: k.blase.text } : a && wer ? { amt: a.amt, text: BEWERBER[wer].antritt } : null;
+    return b && h('p', { class: `kb-blase${nr(b.amt) === 2 ? ' links' : ''}`, role: 'status', 'data-merk': `blase-${b.amt}`, style: `--x:${PLATZ[nr(b.amt)] - BREITE / 2}` }, b.text);
+  }
+
+  private bewerbung(s: Stuhlansicht): HTMLElement[] {
+    const { auftritt } = this.b.leitstand.staat, alle = auftritt ? MINISTERLISTE.filter(w => MINISTER[w].amt === s.amt) : s.bewerber.map(x => x.wer);
+    return [h('header', { class: 'kb-titel', 'data-merk': 'titel' }, h('h2', { tabindex: -1, 'data-kopf': true }, s.name), h('p', {}, ZUSTAENDIG[s.amt]), h('small', {}, fuelle(TISCH.stuhl, { n: nr(s.amt) + 1 }))),
+      h('div', { class: 'kb-spalten', 'data-merk': `wahl-${s.amt}` }, ...alle.map(w => this.bewerber(s, w)), !alle.length && h('section', { class: 'kb-karte' }, h('p', {}, TISCH.niemand)))];
+  }
+  private bewerber(s: Stuhlansicht, wer: MinisterNr): HTMLElement {
+    const m = MINISTER[wer], b: Bewerber = BEWERBER[wer], sitzt = s.person === wer, zeig = (w: MinisterNr | null) => () => { if (this.ueber !== w) { this.ueber = w; this.b.neu(); } };
+    return h('section', { class: `kb-karte${sitzt ? ' sitzt' : ''}`, 'data-merk': wer, 'aria-label': m.ganz, onpointerenter: zeig(wer), onpointerleave: zeig(null) },
+      h('div', { class: 'kb-kopf' }, ministerbild(wer), h('div', {}, h('h3', {}, m.ganz), h('small', {}, b.wer), h('div', { class: 'kb-zahlen' }, punkte(TISCH.koennen, m.koennen), punkte(TISCH.ehrgeiz, m.ehrgeiz)))),
+      h('p', {}, b.lebenslauf), h('p', { class: 'kb-will' }, `${TISCH.steht} `, h('b', {}, m.werte.map(w => WERTNAMEN[w]).join(` ${TISCH.und} `)), '. ', m.einhandeln),
+      h('p', { class: 'kb-bedingung' }, h('b', {}, TISCH.bedingung), ` ${m.bedingungText}`),
+      h('div', { class: 'unten' }, h('button', { class: 'kb-taste haupt breit', 'data-merk': 'nimm', disabled: sitzt, 'aria-label': `${m.ganz}: ${sitzt ? TISCH.sitzt : TISCH.einstellen}`, onclick: this.bald(() => this.stelleEin(s, wer)) }, sitzt ? TISCH.sitzt : TISCH.einstellen)));
+  }
+
+  private leer(s: Stuhlansicht): HTMLElement {
+    return h('section', { class: 'kb-karte frei', 'data-merk': s.amt, 'aria-label': s.name }, h('h3', {}, s.name), h('p', {}, TISCH.leer), h('p', { class: 'kb-still' }, ZUSTAENDIG[s.amt]),
+      h('div', { class: 'unten' }, s.bewerber.length ? h('button', { class: 'kb-taste haupt', 'data-merk': 'besetzen', onclick: this.bald(() => this.waehle(s)) }, TISCH.besetzen) : h('p', {}, TISCH.niemand)));
+  }
+
+  private karte(s: Stuhlansicht, wer: MinisterNr): HTMLElement {
+    const worte = ministerworte(wer), waehlt = !s.aufgabe || this.aendert === s.amt, spruch = (BEWERBER[wer] as Bewerber).spruch, { blase } = this.k;
+    const zuletzt = s.erledigt.slice(0, 2);
+    return h('section', { class: 'kb-karte', 'data-merk': s.amt, 'aria-label': `${s.name}: ${MINISTER[wer].ganz}` },
+      h('div', { class: 'kb-ueber' }, h('h3', {}, MINISTER[wer].ganz), treuezeile(s)),
+      blase?.amt === s.amt && h('p', { class: 'kb-rede' }, `„${blase.text}“`),
+      ministerfrage(s, this.tue),
+      s.aufgabe && !waehlt ? fortschritt(s) : h('strong', { 'data-merk': 'womit' }, fuelle(s.erledigt.length > 1 ? AUFGABE.weiter : AUFGABE.frage, worte)),
+      waehlt && this.aendert === s.amt && s.aufgabe?.uebel ? h('p', { class: 'kb-achtung' }, s.aufgabe.uebel) : null,
+      waehlt ? angebote(s, this.tue, spruch) : null,
+      stufen(s, this.tue),
+      !waehlt && zuletzt.length > 0 && h('ul', { class: 'kb-bericht' }, ...zuletzt.map(e => h('li', {}, `${datum(e.monat)}: ${e.text}`))),
+      h('div', { class: 'unten' },
+        ...!s.aufgabe ? [] : waehlt
+          ? [h('button', { class: 'kb-taste', 'data-merk': 'bleib', onclick: () => { this.aendert = null; this.b.neu(); } }, AUFGABE.bleibt), h('button', { class: 'kb-verweis', 'data-merk': 'keine', onclick: () => this.tue(s.aufgabe!.zurueck) }, AUFGABE.keine)]
+          : [h('button', { class: 'kb-taste', 'data-merk': 'andere', onclick: () => { this.aendert = s.amt; this.b.neu(); } }, AUFGABE.andere)],
+        h('button', { class: 'kb-taste', 'data-merk': 'akte', 'aria-expanded': String(this.akte === s.amt), onclick: () => { this.akte = this.akte === s.amt ? null : s.amt; this.entlaesst = null; this.b.neu(); } }, TISCH.akte)));
+  }
+
+  /** Die Akte klappt über derselben Spalte auf: wer das ist, was versprochen wurde und warum er so denkt. */
+  private mappe(s: Stuhlansicht, wer: MinisterNr): HTMLElement {
+    const m = MINISTER[wer], b: Bewerber = BEWERBER[wer], worte = ministerworte(wer), zu = (): void => { this.akte = this.entlaesst = null; this.b.neu(); }, geht = this.entlaesst === s.amt;
+    const { bedingung: v, geheimnis: g } = s;
+    return h('section', { class: 'kb-mappe', 'data-merk': `mappe-${s.amt}`, style: `--spalte:${nr(s.amt)}`, 'aria-label': `${TISCH.akte}: ${m.ganz}` },
+      h('header', {}, ministerbild(wer, s.laune), h('div', {}, h('h3', {}, m.ganz), h('small', {}, b.wer), treuezeile(s)), h('button', { class: 'kb-zu', 'data-merk': 'zu', 'aria-label': TISCH.aktezu, title: `${TISCH.aktezu} (Esc)`, onclick: zu }, '×')),
+      h('div', { class: 'kb-seiten' },
+        h('p', {}, b.lebenslauf), h('p', { class: 'kb-will' }, `${TISCH.steht} `, h('b', {}, m.werte.map(w => WERTNAMEN[w]).join(` ${TISCH.und} `)), '.'),
+        v && h('p', { class: `kb-bedingung ${v.stand}` }, h('b', {}, TISCH.bedingung), ` ${v.text} `, h('em', {}, v.stand !== 'offen' ? TISCH.stand[v.stand] : v.nochMonate !== null ? nochMonate(v.nochMonate) : TISCH.stand.offen)),
+        g ? h('p', { class: 'kb-geheimnis' }, h('b', {}, `${g.titel}. `), g.text) : h('p', { class: 'kb-still' }, TISCH.unbekannt),
+        h('h4', {}, fuelle(TISCH.gruende, worte)), s.gruende.length ? h('ul', { class: 'kb-gruende' }, ...s.gruende.map(x => h('li', {}, h('span', {}, x.text, h('small', {}, ` ${datum(x.monat)}`)), h('b', { class: x.wert < 0 ? 'schlecht' : 'gut' }, mitZeichen(x.wert))))) : h('p', { class: 'kb-still' }, TISCH.keineGruende),
+        h('h4', {}, fuelle(TISCH.richtlinien, worte)), h('div', { class: 'kb-richtlinien' }, ...s.richtlinien.map(r => h('button', { type: 'button', role: 'switch', 'data-merk': r.was, 'aria-checked': String(r.an), onclick: () => this.b.tue(r.aktion) }, h('i', { 'aria-hidden': 'true' }, r.an ? '✓' : ''), h('span', {}, h('b', {}, r.name), h('small', {}, r.text))))),
+        h('h4', {}, TISCH.erledigt), s.erledigt.length ? h('ul', { class: 'kb-bericht' }, ...s.erledigt.slice(0, 12).map(e => h('li', {}, `${datum(e.monat)}: ${e.text}`, e.grund && h('small', {}, ` ${e.grund}`)))) : h('p', { class: 'kb-still' }, TISCH.nichts),
+        h('div', { class: 'kb-abschied', 'data-merk': 'abschied' }, ...geht
+          ? [h('strong', {}, fuelle(ENTLASSEN.frage, worte)), h('ul', {}, ...s.beimEntlassen.map(x => h('li', {}, x))), h('div', { class: 'kb-reihe' }, h('button', { class: 'kb-taste', 'data-merk': 'dochnicht', onclick: () => { this.entlaesst = null; this.b.neu(); } }, ENTLASSEN.nein), h('button', { class: 'kb-taste gefahr', 'data-merk': 'ja', onclick: this.bald(() => this.entlasse(s, wer)) }, ENTLASSEN.ja))]
+          : [h('button', { class: 'kb-verweis', 'data-merk': 'geh', onclick: () => { this.entlaesst = s.amt; this.frischBis = performance.now() + SCHONFRIST_MS; this.b.neu(); document.querySelector('.kb-abschied')?.scrollIntoView({ block: 'nearest' }); } }, ENTLASSEN.knopf)])));
+  }
+  private entlasse(s: Stuhlansicht, wer: MinisterNr): void {
+    if (!s.entlassen || !this.b.tue(s.entlassen, `${MINISTER[wer].kurz}: „${BEWERBER[wer].abschied}“`)) return;
+    this.akte = this.entlaesst = null;
+    this.stuhl = s.amt;
+    this.frischBis = performance.now() + SCHONFRIST_MS;
+    this.satz = '';
+    this.zeigeNeu();
+  }
+
+  private fuss(wahl: Stuhlansicht | null): HTMLElement {
+    const { k } = this, { leitstand } = this.b, { auftritt } = leitstand.staat, da = k.stuehle.filter(s => s.person), leer = k.vorschlag.length, frei = da.filter(s => !s.aufgabe && s.angebote.length).length;
+    const lage = [leer && fuelle(TISCH.stuhlFrei, { n: leer }), frei && fuelle(TISCH.aufgabeFrei, { n: frei })].filter(x => !!x).join(' ') || TISCH.allesLaeuft, elsbeth = wahl && this.ueber ? BEWERBER[this.ueber].elsbeth : auftritt || wahl ? this.satz || TISCH.einladung : '';
+    const geh = (haupt: boolean, text: string): HTMLElement => h('button', { class: haupt ? 'kb-taste gelb' : 'kb-verweis', 'data-merk': 'geh', onclick: this.bald(() => leitstand.schalteStaat(false)) }, text);
+    return h('footer', { class: 'kb-fuss', 'data-merk': 'fuss' }, elsbeth ? h('p', { class: 'kb-elsbeth', role: 'status' }, `„${elsbeth}“ `, h('small', {}, BERATERIN.name)) : h('p', { 'data-kopf': true, tabindex: -1 }, lage),
+      wahl ? auftritt ? geh(false, da.length ? TISCH.zurueck : TISCH.allein) : h('button', { class: 'kb-verweis', 'data-merk': 'zum-tisch', onclick: () => { this.stuhl = null; this.b.neu(); } }, TISCH.antisch) : geh(auftritt, TISCH.zurueck),
+      leer > 0 && (auftritt || wahl) && h('button', { class: 'kb-taste gelb', 'data-merk': 'alle', onclick: this.bald(() => this.alle()) }, da.length ? TISCH.rest : TISCH.alle));
+  }
+}
+
+/** Im Buch steht zuletzt der Rücktritt, und er ist noch nicht lange her. */
+const ging = (s: Stuhlansicht, monat: number): boolean => { const e = s.erledigt[0]; return !!e && monat - e.monat <= BRIEF_MONATE && e.text.endsWith('wirft hin.'); };

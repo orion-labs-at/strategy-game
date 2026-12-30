@@ -31,7 +31,7 @@ import { Zeigertext } from './zeigertext';
 import { Zeitleiste } from './zeitleiste';
 
 /** Blätter im Büro. Berater, Zeitleiste, Zeitung und Kopfleiste schlagen sie direkt auf. */
-export type Bueroblatt = 'schreibtisch' | 'haushalt' | 'volk' | 'gesetze' | 'presse' | 'schnapsideen' | 'wahlkampf';
+export type Bueroblatt = 'schreibtisch' | 'kabinett' | 'haushalt' | 'volk' | 'gesetze' | 'presse' | 'schnapsideen' | 'wahlkampf';
 export type Ziel = NonNullable<Beratung['ziel']>;
 const BLATT: Record<Extract<Ziel, { art: 'staat' }>['reiter'], Bueroblatt> = { volk: 'volk', parlament: 'gesetze', steuern: 'haushalt', bezirke: 'volk' };
 
@@ -179,7 +179,7 @@ export class Leitstand {
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.akte.haelt; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.akte.haelt && !this.staat.auftritt; }
 
   /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {
@@ -277,6 +277,7 @@ export class Leitstand {
     const e = this.spiel.befehl(b);
     this.kabinettFuer = '';
     this.ton.zuBefehl(b, e);
+    if (e.ok) this.staat.merkeBefehl(b);
     if (e.ok && (b.art === 'entscheide' || b.art === 'schnapsidee')) this.selbst.monate.add(this.lage.zeit.monat);
     if (e.ok && b.art === 'innenstadt') this.selbst.staedte.add(b.stadt);
     return e;
