@@ -285,7 +285,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Satire am Rand: Anzeigen, Radio, Plakate, Tafeln, Titel, Umzüge, Spuren, Fundstücke | ja | nein |
 | Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
-| Gegenkandidatur: drei Figuren, Vorwürfe, Reden, Reiter „Wahlkampf“, Podest auf der Karte, Zeitung, Nachspiel | ja | nein |
+| Gegenkandidatur: drei Figuren, Vorwürfe, Reden, Reiter „Wahlkampf“, Podest auf der Karte, Radioduell, Zeitung, Nachspiel | ja | nein |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
 | Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
 | Staatsziele | 6 | 8, mit Ansehen als Lohn |
@@ -295,18 +295,30 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 744 Tests in 33 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort:
+`npm run pruefen` läuft ohne Fehler: 780 Tests in 34 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
 | Nichts tun | 0 von 32, davon 7 schon vorher gestürzt | 19,5 % | 16,9 bis 23,7 % | 19,5 %, 0 Siege |
-| Der Beraterin folgen, Entscheidungen gemischt | 32 von 32 | 58,3 % | 52,7 bis 69,1 % | 59,4 %, 32 Siege |
-| Der Beraterin folgen, gute Entscheidungen | 32 von 32 | 64,8 % | 54,7 bis 70,7 % | 65,7 %, 32 Siege |
-| Der Beraterin folgen, schlechte Entscheidungen | 19 von 32 | 50,4 % | 40,2 bis 57,4 % | 52,6 %, 24 Siege |
-| Der Beraterin folgen, aber nie einen Bezirk besuchen | 16 von 32 | 50,9 % | 44,3 bis 61,5 % | 54,4 %, 29 Siege |
-| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 0 von 32, davon 1 schon vorher gestürzt | 42,2 % | 35,5 bis 48,7 % | 46,2 %, 2 Siege |
+| Der Beraterin folgen, Entscheidungen gemischt | 32 von 32 | 59,0 % | 52,9 bis 69,4 % | 59,4 %, 32 Siege |
+| Der Beraterin folgen, gute Entscheidungen | 32 von 32 | 65,5 % | 55,9 bis 71,6 % | 65,7 %, 32 Siege |
+| Der Beraterin folgen, schlechte Entscheidungen | 16 von 32 | 49,1 % | 37,1 bis 57,3 % | 52,5 %, 24 Siege |
+| Der Beraterin folgen, aber nie einen Bezirk besuchen | 17 von 32 | 51,0 % | 44,3 bis 61,5 % | 54,4 %, 29 Siege |
+| Alle drei Steuern erhöhen, sobald es geht, sonst der Beraterin folgen | 1 von 32, 1 schon vorher gestürzt | 44,0 % | 36,4 bis 50,6 % | 46,3 %, 2 Siege |
 
-Beim Folgen mit gemischten Entscheidungen tritt Schürkamp 9 Mal an, Stüven 12 Mal und Weidacher 11 Mal. Am Wahltag kosten die Vorwürfe dann im Mittel 0,5 Punkte und die Reden 0,8. Wer nie hinfährt, verliert allein durch die Reden 2,4. Ihr Versprechen beschließt beim Folgen in 3 Partien die Regierung selbst, mit guten Entscheidungen in 9. Die 6 Punkte, die beides zusammen höchstens kosten darf, wurden in einer einzigen Partie erreicht. Die Pause für Briefe und Akten verschiebt nur: Von 7,3 gewöhnlichen und ernsten Akten fällt keine weg, von 5,1 Leserbriefen fehlt in jeder 16. Partie einer.
+Beim Folgen mit gemischten Entscheidungen tritt Schürkamp 9 Mal an, Stüven 12 Mal und Weidacher 11 Mal. Am Wahltag kosten die Vorwürfe dann im Mittel 0,3 Punkte und die Reden 0,3, das Radioduell bringt 0,2. Wer nie hinfährt, verliert allein durch die Reden 2,4. Ihr Versprechen beschließt beim Folgen in 3 Partien die Regierung selbst, mit guten Entscheidungen in 8. Die 6 Punkte, die beides zusammen höchstens kosten darf, wurden in einer einzigen Partie erreicht. Die Pause für Briefe und Akten verschiebt nur: Von 8,3 Akten fällt beim Folgen keine weg, von 5,1 Leserbriefen fehlt in jeder 16. Partie einer.
+
+Was das Radioduell am Ergebnis ändert, dieselben 32 Partien mit gemischten Entscheidungen und jedes Mal anderen Antworten:
+
+| Im Studio | Ergebnis im Mittel | Das Duell allein |
+|---|---|---|
+| Immer schicken | 58,4 % | 0 |
+| Beleg, sonst zugeben | 59,0 % | +0,2 |
+| Beleg, sonst ausweichen | 58,6 % | +0,1 |
+| Immer zugeben | 59,5 % | +0,7 |
+| Immer dick auftragen | 57,4 % | −1,8 |
+
+Gewonnen wird in allen fünf Reihen jede Partie. Flunkern lohnt sich bei ihren Leuten nie: 64 Partien wurden vom Monat des Radioduells an mit allen 27 Antwortfolgen bis zum Wahltag gespielt. In allen 3456 Vergleichen stand die Gruppe schlechter da als mit einer anderen Antwort auf dieselbe Frage, im Mittel um 2,2 Punkte.
 
 **Noch offen:**
 - Die Probe mit Menschen, die das Spiel nicht kennen. Ob die Einführung ohne Hilfe bis zur Wahl trägt, zeigt kein automatischer Test
@@ -912,7 +924,7 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Höchstens 3 Vorschläge liegen auf dem Tisch, nie zwei zum selben Problem. Dringendes steht oben
 - Jeder Vorschlag bekommt Punkte: Nutzen geteilt durch die Wurzel des Aufwands. Ein Prozentpunkt Zustimmung im ganzen Land zählt 5
 - Sie nennt den stärksten Grund für Ärger mit Zahl und sagt, welchem Staatsziel ein Rat hilft
-- Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 4 Monaten vorher zu Besuchen. Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch 1,6-fach
+- Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 5 Monaten vorher zu Besuchen, also von der ersten Rede an. Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch 1,6-fach
 - Tritt jemand gegen dich an, erklärt sie es einmal. Danach zählt, was einen offenen Vorwurf erledigt, 1,5-fach und kommt mit auf den Tisch. Zu einem Zeugen schickt sie dich ab 6 Monaten vor der Wahl, sein Bezirk zählt 1,6-fach. Auch das Versprechen der Gegenseite selbst zu beschließen rät sie, wenn die Mehrheit sicher ist, das Geld reicht und noch vor der Wahl abgestimmt wird, also bis 4 Monate vorher. Jede Rede, die danach noch kommt, zählt dabei 0,3 Punkte. Nie handelt mehr als ein Rat von der Gegenseite, und das Hinfahren geht vor: Wartet eine Rede auf dich, bekommt das Beheben solange keinen Vorrang. Wirft sie dir eine Steuer vor, kommt genau diese Steuer zuerst dran
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
 - Hast du etwas versprochen und noch nicht gehalten, erinnert sie daran, ab 3 Monaten vor der Abrechnung dringend. Geht es um Nahrung im Lager, warnt sie auch, wenn es nur knapp reicht, und rät rechtzeitig zum Einkauf von einem Zehntel mehr als nötig. Verkaufen lässt sie dann keine. Unter dem Versprechen im Büro steht, was da ist und was nötig ist. Zum Wortbruch rät sie nie

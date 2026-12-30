@@ -477,6 +477,11 @@ describe('Reisen und Reden', () => {
   it('die Beraterin schickt dich dorthin, wo geredet wird, und sagt, warum', () => {
     const p = tour(), [s] = p.staaten, rat = () => landrat(p).find(v => v.aktion.art === 'besuch')!;
     s.bezirke.forEach(b => { b.einwohner = 50; });
+    // Schon zur ersten Rede, fünf Monate vor der Wahl, und keinen Monat früher
+    zumMonat(p, 24);
+    expect(rat()).toBeUndefined();
+    zumMonat(p, 25);
+    expect(rat()).toMatchObject({ aktion: { bezirk: 1 }, grund: expect.stringMatching(/^Schürkamp war gerade /) });
     s.gegner!.reise = [{ bezirk: 2, monat: 27 }];
     zumMonat(p, 26);
     expect(rat()).toMatchObject({ aktion: { bezirk: 2 }, grund: expect.stringMatching(/^Schürkamp spricht nächsten Monat .+\. Bist du vorher da, redet er vor leeren Bänken\.$/) });
