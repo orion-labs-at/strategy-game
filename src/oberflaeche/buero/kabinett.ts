@@ -115,9 +115,9 @@ export class Kabinett implements Seite {
   private bewerber(s: Stuhlansicht, wer: MinisterNr): HTMLElement {
     const m = MINISTER[wer], b: Bewerber = BEWERBER[wer], sitzt = s.person === wer, zeig = (w: MinisterNr | null) => () => { if (this.ueber !== w) { this.ueber = w; this.b.neu(); } };
     return h('section', { class: `kb-karte${sitzt ? ' sitzt' : ''}`, 'data-merk': wer, 'aria-label': m.ganz, onpointerenter: zeig(wer), onpointerleave: zeig(null) },
-      h('div', { class: 'kb-kopf' }, ministerbild(wer), h('div', {}, h('h3', {}, m.ganz), h('small', {}, b.wer), h('div', { class: 'kb-zahlen' }, punkte(TISCH.koennen, m.koennen), punkte(TISCH.ehrgeiz, m.ehrgeiz)))),
+      h('div', { class: 'kb-innen' }, h('div', { class: 'kb-kopf' }, ministerbild(wer), h('div', {}, h('h3', {}, m.ganz), h('small', {}, b.wer), h('div', { class: 'kb-zahlen' }, punkte(TISCH.koennen, m.koennen), punkte(TISCH.ehrgeiz, m.ehrgeiz)))),
       h('p', {}, b.lebenslauf), h('p', { class: 'kb-will' }, `${TISCH.steht} `, h('b', {}, m.werte.map(w => WERTNAMEN[w]).join(` ${TISCH.und} `)), '. ', m.einhandeln),
-      h('p', { class: 'kb-bedingung' }, h('b', {}, TISCH.bedingung), ` ${m.bedingungText}`),
+      h('p', { class: 'kb-bedingung' }, h('b', {}, TISCH.bedingung), ` ${m.bedingungText}`)),
       h('div', { class: 'unten' }, h('button', { class: 'kb-taste haupt breit', 'data-merk': 'nimm', disabled: sitzt, 'aria-label': `${m.ganz}: ${sitzt ? TISCH.sitzt : TISCH.einstellen}`, onclick: this.bald(() => this.stelleEin(s, wer)) }, sitzt ? TISCH.sitzt : TISCH.einstellen)));
   }
 
@@ -131,13 +131,14 @@ export class Kabinett implements Seite {
     const zuletzt = s.erledigt.slice(0, 2);
     return h('section', { class: 'kb-karte', 'data-merk': s.amt, 'aria-label': `${s.name}: ${MINISTER[wer].ganz}` },
       h('div', { class: 'kb-ueber' }, h('h3', {}, MINISTER[wer].ganz), treuezeile(s)),
-      blase?.amt === s.amt && h('p', { class: 'kb-rede' }, `„${blase.text}“`),
+      h('div', { class: 'kb-innen', 'data-merk': 'innen' },
+        blase?.amt === s.amt && h('p', { class: 'kb-rede' }, `„${blase.text}“`),
       ministerfrage(s, this.tue),
       s.aufgabe && !waehlt ? fortschritt(s) : h('strong', { 'data-merk': 'womit' }, fuelle(s.erledigt.length > 1 ? AUFGABE.weiter : AUFGABE.frage, worte)),
       waehlt && this.aendert === s.amt && s.aufgabe?.uebel ? h('p', { class: 'kb-achtung' }, s.aufgabe.uebel) : null,
       waehlt ? angebote(s, this.tue, spruch) : null,
       stufen(s, this.tue),
-      !waehlt && zuletzt.length > 0 && h('ul', { class: 'kb-bericht' }, ...zuletzt.map(e => h('li', {}, `${datum(e.monat)}: ${e.text}`))),
+      !waehlt && zuletzt.length > 0 && h('ul', { class: 'kb-bericht' }, ...zuletzt.map(e => h('li', {}, `${datum(e.monat)}: ${e.text}`)))),
       h('div', { class: 'unten' },
         ...!s.aufgabe ? [] : waehlt
           ? [h('button', { class: 'kb-taste', 'data-merk': 'bleib', onclick: () => { this.aendert = null; this.b.neu(); } }, AUFGABE.bleibt), h('button', { class: 'kb-verweis', 'data-merk': 'keine', onclick: () => this.tue(s.aufgabe!.zurueck) }, AUFGABE.keine)]

@@ -1,8 +1,8 @@
 /* Der Kabinettstisch im Büro und die drei Gesichter auf der Karte. Farben, Papier und Schriften kommen aus stil.css und buero.css. */
 
 /* ---------- Der Tisch ---------- */
-.kb { position: relative; display: grid; grid-template-rows: minmax(8.5em, 1fr) auto auto; height: 100%; overflow: hidden; background: linear-gradient(#6a4022, #4a2a14); color: var(--tinte); }
-.kb.waehlt { grid-template-rows: minmax(8.5em, 1fr) auto auto auto; }
+.kb { position: relative; display: grid; grid-template-rows: minmax(8.5em, 1fr) minmax(0, max-content) auto; height: 100%; overflow: hidden; background: linear-gradient(#6a4022, #4a2a14); color: var(--tinte); }
+.kb.waehlt { grid-template-rows: minmax(8.5em, 1fr) auto minmax(0, max-content) auto; }
 .kb button { color: inherit; } .kb :is(h4, h3, p) { margin: 0; }
 /* Ein Maß für alles im Raum: So groß ist eine Einheit der Zeichnung gerade. */
 .kb-szene { position: relative; container-type: size; overflow: hidden; background: #2b4540; }
@@ -14,16 +14,18 @@
 .kb-lampe { transform: translateY(-34px); transition: transform 420ms ease-out; } .sitzung .kb-lampe { transform: translateY(24px); } .sitzung .kb-schein { opacity: 1.1; }
 .buero .kb-platz { --m: min(100cqw / 1400, 100cqh / 312); position: absolute; bottom: 0; left: calc(50cqw + (var(--x) - 125) * var(--m)); width: calc(250 * var(--m)); height: calc(270 * var(--m)); border-radius: 8px; cursor: pointer; }
 .kb-platz:hover { background: radial-gradient(ellipse at 50% 60%, rgba(255, 231, 168, 0.2), transparent 70%); } .buero .kb-platz:focus-visible { outline: 3px solid var(--gelb); outline-offset: -4px; }
-.kb-blase { --m: min(100cqw / 1400, 100cqh / 312); position: absolute; left: calc(50cqw + (var(--x) + 96) * var(--m)); top: 0.8em; max-width: 17em; padding: 0.5em 0.85em 0.55em; background: #fbf4df; border-radius: 0.7em; font: 1.02em/1.32 var(--buch); box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.4); animation: kb-blase 200ms ease-out both; pointer-events: none; }
+.kb-blase { --m: min(100cqw / 1400, 100cqh / 312); position: absolute; left: calc(50cqw + (var(--x) + 96) * var(--m)); top: 0.8em; max-width: clamp(11.5em, calc(290 * var(--m)), 19em); padding: 0.5em 0.85em 0.55em; background: #fbf4df; border-radius: 0.7em; font: 1.02em/1.32 var(--buch); box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.4); animation: kb-blase 200ms ease-out both; pointer-events: none; }
 .kb-blase.links { left: auto; right: calc(50cqw - (var(--x) - 96) * var(--m)); }
 .kb-blase::after { content: ''; position: absolute; left: 1em; bottom: -0.62em; border: 0.35em solid transparent; border-top-color: #fbf4df; } .kb-blase.links::after { left: auto; right: 1em; }
 @keyframes kb-blase { from { opacity: 0; transform: translateY(6px); } }
 
 /* ---------- Karten ---------- */
 .kb-titel { display: flex; align-items: baseline; gap: 0.9em; padding: 0.7em 1.1em 0; color: #f6ecd2; } .kb-titel h2 { font-size: 1.5em; line-height: 1.1; outline-offset: 4px; } .kb-titel p { flex: 1; } .kb-titel small { color: #e2d3ab; font-size: 0.95em; }
-.kb-spalten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8em; padding: 0.8em 0.9em 0.4em; align-items: stretch; min-height: 0; }
+.kb-spalten { display: grid; grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr)); gap: 0.8em; padding: 0.8em 0.9em 0.4em; min-height: 0; }
 .kb-karte { position: relative; display: flex; flex-direction: column; gap: 0.45em; min-width: 0; padding: 0.75em 0.95em 0.8em; background: var(--faser), #f3ead2; color: var(--tinte); box-shadow: 0 3px 4px rgba(20, 8, 0, 0.35), 0 8px 20px rgba(20, 8, 0, 0.35); line-height: 1.32; }
-.waehlt .kb-karte { min-height: 21.2em; }
+/* Zwischen den Stühlen soll der Raum nicht hüpfen. Reicht die Höhe nicht, rollt die Karte, und der Knopf bleibt stehen. */
+@media (min-width: 1200px) { .waehlt .kb-spalten { min-height: min(22.4em, 58cqh); } }
+.kb-innen { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.45em; margin: 0 -0.95em; padding: 0 0.95em; overflow: hidden auto; scrollbar-width: thin; } .kb-innen > * { flex: none; }
 .kb-karte h3, .kb-mappe h3 { font: 700 1.3em/1.1 var(--buch); } .kb-karte.sitzt { box-shadow: 0 0 0 3px var(--messing), 0 8px 20px rgba(20, 8, 0, 0.35); }
 .kb-kopf { display: flex; gap: 0.8em; } .ministerbild { flex: none; display: block; } .kb-kopf .ministerbild { width: 4.4em; height: 5.4em; border: 0.22em solid #fffaf0; box-shadow: 0 1px 4px rgba(40, 20, 0, 0.45); transform: rotate(-1.5deg); } .kb-kopf small { display: block; margin-top: 0.15em; color: var(--blass); font-size: 0.94em; }
 .kb-zahlen { display: flex; flex-wrap: wrap; gap: 0 1.2em; margin-top: 0.45em; font-size: 0.94em; } .kb-punkte { white-space: nowrap; } .kb-punkte b { letter-spacing: 0.08em; color: #24544a; } .kb-punkte i { font-style: normal; letter-spacing: 0.08em; color: #c9b98d; }
@@ -57,7 +59,8 @@
 .kb-richtlinien { display: grid; gap: 0.4em; } .buero .kb-richtlinien button { display: grid; grid-template-columns: 1.5em 1fr; gap: 0.6em; align-items: start; padding: 0.35em 0.6em; border: 1px solid #a8955f; border-radius: 4px; background: #fffaea; } .buero .kb-richtlinien button:hover { background: #fff; border-color: var(--tinte); } .kb-richtlinien i { width: 1.4em; height: 1.4em; margin-top: 0.1em; border: 2px solid #6f6242; border-radius: 3px; background: #fff; font: 700 1em/1.15em Arial, sans-serif; text-align: center; color: #fbf4de; } .kb-richtlinien [aria-checked='true'] i { background: #24544a; border-color: #24544a; } .kb-richtlinien small { display: block; color: var(--blass); font-size: 0.94em; }
 .kb-abschied { margin-top: auto; padding-top: 0.6em; border-top: 1px dotted #a8955f; } .kb-abschied ul { display: grid; gap: 0.2em; margin: 0.3em 0 0.6em; padding-left: 1.1em; } .buero .kb-abschied ul { list-style: disc; }
 
+@media (max-width: 1199px), (max-height: 920px) { :root[data-schrift='3'] .kb.waehlt { font-size: 0.92em; grid-template-rows: minmax(6.6em, 1fr) auto minmax(0, max-content) auto; } :root[data-schrift='3'] .waehlt .kb-blase { top: 0.2em; font-size: 0.9em; } }
 @media (max-width: 1199px) { .kb-szene .kb-blase { display: none; } .kb-rede { display: block; } }
-@container (max-width: 939px) { .kb-spalten { grid-template-columns: 1fr; } }
+@container (max-width: 939px) { .kb-spalten { grid-template: auto / 1fr; } }
 @media (max-width: 939px) { .kb { height: auto; min-height: 100%; } .kb-szene { height: 30vh; } .kb-fuss { position: sticky; bottom: 0; flex-wrap: wrap; background: #4a2a14; } .kb-mappe { position: fixed; inset: auto 0 0; width: auto; top: 20vh; z-index: 3; } }
 @media (prefers-reduced-motion: reduce) { .kb-mensch.setzt, .kb-blase, .kb-mappe { animation: none; } .kb :is(.kb-schein, .kb-glanz, .kb-schild, .kb-polster, .kb-lampe, .kb-balken i) { transition: none; } }

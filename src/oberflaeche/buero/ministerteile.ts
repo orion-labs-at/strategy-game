@@ -34,7 +34,7 @@ export function fortschritt(s: Stuhlansicht): HTMLElement | null {
 export const angebote = (s: Stuhlansicht, tue: Tue, spruch = ''): HTMLElement => h('div', { class: 'kb-aufgaben', role: 'group', 'aria-label': fuelle(AUFGABE.frage, ministerworte(s.person!)), 'data-merk': 'angebote' },
   ...s.angebote.map(a => h('button', { type: 'button', 'data-merk': a.was, onclick: () => tue(a.aktion) },
     h('strong', {}, a.titel, h('em', { class: URTEIL[a.urteil] }, AUFGABE.urteil[a.urteil])),
-    h('small', {}, `${a.text}, ${fuelle(AUFGABE.bis, { frist: a.bis })}, ${a.kosten > 0 ? fuelle(AUFGABE.kosten, { kosten: a.kosten }) : AUFGABE.umsonst}. `, h('span', {}, a.satz)))),
+    h('small', {}, `${a.text}. ${fuelle(AUFGABE.bis, { frist: a.bis })}, ${a.kosten > 0 ? fuelle(AUFGABE.kosten, { kosten: a.kosten }) : AUFGABE.umsonst}. `, h('span', {}, a.satz)))),
   !s.angebote.length && h('p', { class: 'kb-still' }, fuelle(AUFGABE.nichts, ministerworte(s.person!))),
   !!spruch && !!s.angebote.length && h('p', { class: 'kb-spruch' }, `„${spruch}“`));
 
