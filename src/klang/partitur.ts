@@ -66,7 +66,7 @@ const naheBei = (liste: readonly number[], ziel: number): number => liste.reduce
 /* ---------- Besetzung ---------- */
 
 /** So weit reicht jedes Instrument, wenn es eine Melodie führt. Oben bleibt Luft, dort wird es schrill. */
-export const UMFANG: Partial<Record<Stimme, readonly [number, number]>> = { klavier: [58, 84], vibraphon: [60, 84], gitarre: [50, 76], klarinette: [54, 82], fluegelhorn: [54, 79], posaune: [41, 66], cello: [43, 69], geigen: [58, 82] };
+export const UMFANG: Partial<Record<Stimme, readonly [number, number]>> = { klavier: [58, 84], vibraphon: [60, 84], gitarre: [50, 78], klarinette: [54, 82], fluegelhorn: [54, 79], posaune: [41, 66], cello: [43, 69], geigen: [58, 82] };
 /** Um wie viele Halbtöne ein Stück höher oder tiefer gespielt wird */
 const VERSATZ = [-2, -1, 0, 1, 2];
 const VORSPIEL = 2;

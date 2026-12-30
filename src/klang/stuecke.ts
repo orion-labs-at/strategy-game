@@ -40,13 +40,15 @@ const teil = (akkorde: string, melodie: string): Teil => ({ akkorde: takte(akkor
 const endet = (t: Teil, akkorde: string, melodie: string): Teil => { const neu = teil(akkorde, melodie), n = t.akkorde.length - neu.akkorde.length; return { akkorde: [...t.akkorde.slice(0, n), ...neu.akkorde], melodie: [...t.melodie.slice(0, n), ...neu.melodie] }; };
 
 const WALZER = teil('Ebmaj7 | Cm7 | Fm7 | Bb7 | Ebmaj7 | Gm7 | C7 | C7 | Fm7 | Abm6 | Gm7 | C7 | F7 | Bb7 | Eb6 | Eb6',
-  'r:1 G5:1 F5:1 | Eb5:2 C5:1 | r:1 C5:1 Bb4:1 | Ab4:2 F4:1 | r:1 G4:1 Bb4:1 | D5:2 F5:1 | E5:3 | r:1 Bb4:1 C5:1 | Ab4:2 C5:1 | F5:2 Eb5:1 | D5:1 Bb4:1 G4:1 | E4:2 G4:1 | A4:1 C5:1 Eb5:1 | D5:2 Ab4:1 | G4:3 | r:3');
+  'Bb4:2 B4:1 | C5:2 G5:1 | F5:1 Eb5:1 C5:1 | D5:3 | Eb5:2 D5:1 | F5:2 D5:1 | Bb4:1 C5:1 E5:1 | G5:3 | Ab5:2 F5:1 | Eb5:2 B4:1 | Bb4:2 D5:1 | C5:1 Bb4:1 G4:1 | A4:1 C5:1 Eb5:1 | D5:2 C5:1 | Bb4:3 | r:3');
 const ALLEE = teil('Cmaj7 | Em7 | Fmaj7 | C | Am7 | Dm7 | G7 | C',
-  'E5:3 D5:1 | B4:4 | A4:1 C5:1 F5:2 | E5:3 r:1 | G5:3 E5:1 | F5:2 D5:1 A4:1 | B4:2 D5:1 F5:1 | E5:3 r:1');
+  'G4:2 E5:2 | D5:3 B4:1 | A4:2 F5:2 | E5:3 r:1 | G5:3 E5:1 | F5:2 D5:1 A4:1 | B4:2 D5:1 F5:1 | E5:3 r:1');
 const KAHN = teil('Gmaj7 | Em7 | Cmaj7 | D7 | Bm7 | Em7 | Am7 | D7',
   'B4:1 D5:2 | E5:3 | E5:1 G5:2 | D5:3 | D5:1 F#5:2 | B4:2 G4:1 | A4:1 C5:1 E5:1 | D5:3');
 const AKTENBERG = teil('Gm | Gm | Ebmaj7 | D7b9 | Cm6 | Gm | A7 | D7b9',
-  'D5:1 Bb4:1 G4:2 | r:1 A4:1 Bb4:1 D5:1 | Bb4:1 G4:1 Eb5:2 | D5:1 C5:1 F#4:2 | Eb5:1.5 D5:.5 C5:1 A4:1 | Bb4:3 G4:1 | C#5:2 E5:1 G5:1 | F#5:1 D5:3');
+  'D5:1 Bb4:1 G4:2 | r:1 A4:1 Bb4:1 D5:1 | Bb4:1 G4:1 Eb5:2 | D5:1 C5:1 F#4:2 | Eb5:1.5 D5:.5 C5:1 A4:1 | Bb4:3 D5:1 | C#5:2 E5:1 G5:1 | F#5:1 D5:3');
+const SCHWERE = teil('Cm | Cm | Ab | Ab | Fm | Fm | G7b9 | G7b9',
+  'C4:3 Eb4:1 | D4:4 | Eb4:3 C4:1 | Ab3:4 | F4:3 Ab4:1 | G4:4 | F4:2 D4:2 | B3:4');
 
 export const STUECKE = {
   /* ---------- Alltag ---------- */
@@ -56,7 +58,7 @@ export const STUECKE = {
     lagen: ['aufbau'], tempo: 72, schlaege: 4, swing: 0.5, laut: 1.75,
     teile: {
       A: teil('Dmaj7 | Bm7 | Gmaj7 | A7 | F#m7 | Bm7 | Em7 A7 | D6',
-        'r:1 F#5:1 E5:1 D5:1 | D5:2 B4:2 | r:1 D5:1 C#5:1 B4:1 | A4:3 r:1 | r:1 C#5:1 B4:1 A4:1 | F#4:2 B4:2 | r:1 G4:1 C#5:1 E5:1 | D5:3 r:1'),
+        'r:1 F#5:1 E5:1 D5:1 | D5:2 B4:2 | r:1 D5:1 C#5:1 B4:1 | A4:3 r:1 | r:1 C#5:1 B4:1 A4:1 | F#4:2 B4:2 | r:1 B4:1 C#5:1 E5:1 | D5:3 r:1'),
       B: teil('Gmaj7 | Gm6 | F#m7 | B7 | Em7 | E7 | A7 | A7',
         'B4:1.5 D5:.5 G5:2 | Bb4:1.5 D5:.5 G5:2 | F#5:3 E5:1 | D#5:2 B4:2 | G4:1.5 B4:.5 E5:2 | G#4:1.5 B4:.5 D5:2 | C#5:1 E5:1 G5:2 | E5:1 C#5:1 A4:2'),
     },
@@ -69,7 +71,7 @@ export const STUECKE = {
       A: WALZER,
       E: endet(WALZER, 'F7 | Bb7 | Eb6 | Eb6', 'A4:1 C5:1 F5:1 | G5:1 F5:1 D5:1 | Eb5:3 | r:3'),
       B: teil('Abmaj7 | Abmaj7 | Bb7 | Bb7 | Gm7 | Cm7 | F7 | F7 | Abmaj7 | Abm6 | Gm7 | C7 | F7 | F7 | Fm7 | Bb7',
-        'C5:1.5 Bb4:.5 C5:1 | Eb5:3 | D5:1.5 C5:.5 D5:1 | F5:3 | D5:2 G5:1 | Eb5:2 D5:1 | C5:3 | r:1 A4:1 C5:1 | Eb5:2 C5:1 | B4:2 Ab4:1 | Bb4:2 D5:1 | E5:3 | Eb5:1.5 C5:.5 A4:1 | C5:3 | Ab4:1 C5:1 F5:1 | D5:2 r:1'),
+        'C5:1.5 Eb5:.5 G5:1 | F5:3 | D5:1.5 F5:.5 Ab5:1 | G5:3 | D5:2 G5:1 | Eb5:2 D5:1 | C5:3 | r:1 A4:1 C5:1 | Eb5:2 C5:1 | B4:2 Ab4:1 | Bb4:2 D5:1 | E5:3 | Eb5:1.5 C5:.5 A4:1 | C5:3 | Ab4:1 C5:1 F5:1 | D5:2 r:1'),
     },
     runden: [{ teile: 'A', fuehrt: 'klarinette | klavier', satz: 'zwei schrumm' }, { teile: 'B', fuehrt: 'geigen', satz: 'zwei schrumm | zwei griffe' }, { teile: 'E', fuehrt: 'klarinette | geigen', satz: 'zwei schrumm gegen' }],
   },
@@ -78,7 +80,7 @@ export const STUECKE = {
     lagen: ['aufbau', 'nacht'], tempo: 58, schlaege: 4, swing: 0.6, laut: 1,
     teile: {
       A: teil('Abmaj7 | Fm7 | Bbm7 | Eb7 | Cm7 | F7b9 | Bbm7 Eb7 | Ab6',
-        'C5:3 Bb4:1 | Ab4:1 C5:1 Eb5:2 | Db5:3 C5:1 | Bb4:1 G4:3 | G5:3 F5:1 | Eb5:1 C5:1 A4:2 | Db5:1 F5:1 Eb5:1 G4:1 | Ab4:3 r:1'),
+        'G5:3 Eb5:1 | C5:1 Ab4:1 Eb5:2 | Db5:3 C5:1 | Bb4:1 G4:3 | G5:3 F5:1 | Eb5:1 C5:1 A4:2 | Db5:1 F5:1 Eb5:1 G4:1 | Ab4:3 r:1'),
       B: teil('Dbmaj7 | Dbm6 | Cm7 | F7b9 | Bbm7 | Bb7 | Eb7 | Eb7',
         'F5:2 Ab5:2 | E5:2.5 Db5:.5 Bb4:1 | Eb5:3 C5:1 | A4:1 C5:1 Eb5:1 Gb5:1 | F5:2.5 Eb5:.5 Db5:1 | D5:3 C5:1 | Bb4:1.5 G4:.5 Bb4:1 Db5:1 | Eb5:3 r:1'),
     },
@@ -122,7 +124,7 @@ export const STUECKE = {
     lagen: ['aufbau'], tempo: 88, schlaege: 4, swing: 0.5, laut: 1.3,
     teile: {
       A: teil('Amaj7 | A6 | Bm7 | E7 | Bm7 | E7 | Amaj7 | A6',
-        'r:1 E5:1 C#5:1.5 B4:.5 | A4:2 F#4:2 | r:1 D5:1 B4:1.5 A4:.5 | G#4:3 r:1 | r:1 F#4:1 B4:1.5 D5:.5 | E5:2 D5:1 B4:1 | C#5:1.5 B4:.5 G#4:1 B4:1 | A4:3 r:1'),
+        'A4:1 C#5:.5 B4:.5 F#4:2 | A4:1 C#5:.5 B4:.5 E5:2 | D5:1 C#5:.5 B4:.5 F#4:2 | G#4:1 B4:.5 D5:.5 C#5:2 | r:1 F#4:1 B4:1.5 D5:.5 | E5:2 D5:1 B4:1 | C#5:1.5 B4:.5 G#4:1 B4:1 | A4:3 r:1'),
       B: teil('Dmaj7 | Dm6 | C#m7 | F#7b9 | Bm7 | B7 | E7 | E7',
         'F#5:2 D5:1 A4:1 | F5:2 D5:1 B4:1 | E5:2 C#5:1 G#4:1 | A#4:1 C#5:1 E5:2 | D5:1.5 C#5:.5 B4:2 | A4:1 B4:1 D#5:2 | D5:1.5 B4:.5 G#4:2 | E5:2 D5:1 B4:1'),
     },
@@ -133,9 +135,9 @@ export const STUECKE = {
     lagen: ['aufbau'], tempo: 124, schlaege: 3, swing: 0.5, laut: 0.95,
     teile: {
       A: teil('F6 | F6 | Gm7 | Gm7 | C7 | C7 | F6 | F6 | F7 | F7 | Bb6 | Bdim7 | F6 | C7 | F6 | F6',
-        'C5:1 A4:.5 C5:.5 F5:1 | D5:2 C5:1 | Bb4:1 G4:.5 Bb4:.5 D5:1 | F5:3 | E5:1 C5:.5 E5:.5 G5:1 | Bb4:2 C5:1 | A4:3 | r:3 | Eb5:1 C5:.5 Eb5:.5 F5:1 | A4:2 C5:1 | D5:1 Bb4:.5 D5:.5 G5:1 | F5:2 D5:1 | C5:1 F5:1 A5:1 | G5:2 E5:1 | F5:3 | r:3'),
+        'F5:2 C5:1 | A4:1 C5:2 | D5:2 Bb4:1 | G4:1 Bb4:2 | C5:2 E5:1 | G5:1 E5:2 | D5:2 C5:1 | A4:3 | C5:2 Eb5:1 | G5:1 F5:2 | D5:2 F5:1 | Ab5:1 F5:2 | C5:1 F5:1 A5:1 | G5:2 E5:1 | F5:3 | r:3'),
       B: teil('Dm7 | Dm7 | Am7 | Am7 | Bbmaj7 | G7 | C7 | C7',
-        'A4:1 D5:1 F5:1 | E5:2 D5:1 | C5:1 E5:1 G5:1 | E5:3 | D5:1 F5:1 A5:1 | G5:2 F5:1 | E5:1 D5:1 Bb4:1 | C5:3'),
+        'F5:1 E5:1 D5:1 | A4:3 | E5:1 D5:1 C5:1 | G4:3 | D5:1 E5:1 F5:1 | G5:3 | E5:1 D5:1 Bb4:1 | C5:3'),
     },
     runden: [{ teile: 'A', fuehrt: 'vibraphon', satz: 'zwei | zwei zupf' }, { teile: 'B', fuehrt: 'klavier', satz: 'zwei schrumm' }, { teile: 'A', fuehrt: 'klarinette | klavier', satz: 'zwei schrumm' }, { teile: 'B', fuehrt: 'geigen | klarinette', satz: 'zwei zupf' }, { teile: 'A', fuehrt: 'vibraphon', satz: 'zwei schrumm' }],
   },
@@ -158,7 +160,7 @@ export const STUECKE = {
     lagen: ['nacht'], tempo: 66, schlaege: 3, swing: 0.5, laut: 1.2,
     teile: {
       A: KAHN,
-      E: endet(KAHN, 'Am7 | D7 | Cmaj7 | Cm6 | G6 | G6', 'C5:1 E5:2 | F#4:3 | E5:1 G5:2 | Eb5:2 C5:1 | B4:1 D5:2 | G4:3'),
+      E: endet(KAHN, 'Am7 | D7 | Cmaj7 | Cm6 | G6 | G6', 'C5:1 E5:2 | D5:2 A4:1 | E5:1 G5:2 | Eb5:2 C5:1 | B4:1 D5:2 | G4:3'),
       B: teil('Cmaj7 | Bm7 | Am7 | G6 | Cmaj7 | Bm7 | Am7 | D7',
         'E5:1 G5:2 | D5:1 F#5:2 | C5:1 E5:2 | B4:3 | E5:1 C5:1 G4:1 | F#4:1 B4:1 D5:1 | C5:1 A4:1 E4:1 | A4:3'),
     },
@@ -183,7 +185,7 @@ export const STUECKE = {
     lagen: ['sorge'], tempo: 72, schlaege: 4, swing: 0.6, laut: 1,
     teile: {
       A: teil('Dm6 | Bb7 | Em7b5 | A7b9 | Dm6 | Gm7 | Em7b5 A7b9 | Dm6',
-        'r:1 D5:1 F5:1 E5:1 | D5:3 r:1 | r:1 G4:1 Bb4:1 A4:1 | C#5:3 r:1 | r:1 D5:1 F5:1 A5:1 | G5:2 F5:1 D5:1 | E5:1.5 D5:.5 C#5:1 E4:1 | D5:3 r:1'),
+        'r:1 D5:1 F5:1 E5:1 | D5:3 r:1 | r:1 G4:1 Bb4:1 A4:1 | C#5:3 r:1 | r:1 D5:1 F5:1 A5:1 | G5:2 F5:1 D5:1 | E5:1.5 D5:.5 C#5:1 E5:1 | D5:3 r:1'),
       B: teil('Gm6 | Gm6 | Dm6 | Dm6 | Bb7 | Bb7 | Em7b5 | A7b9',
         'D5:1.5 Bb4:.5 G4:2 | r:1 Bb4:1 D5:1 E5:1 | F5:1.5 D5:.5 A4:2 | r:1 A4:1 D5:1 F5:1 | Ab5:1.5 F5:.5 D5:2 | F5:2 D5:1 Bb4:1 | G5:1 E5:1 D5:1 Bb4:1 | C#5:3 r:1'),
     },
@@ -218,12 +220,12 @@ export const STUECKE = {
   schwere: {
     lagen: ['krise'], tempo: 54, schlaege: 4, swing: 0.5, laut: 1.25,
     teile: {
-      A: teil('Cm | Cm | Ab | Ab | Fm | Fm | G7b9 | G7b9',
-        'C4:3 Eb4:1 | D4:4 | Eb4:3 C4:1 | Ab3:4 | F4:3 Ab4:1 | G4:4 | F4:2 D4:2 | B3:4'),
+      A: SCHWERE,
+      E: endet(SCHWERE, 'G7b9 | Cm', 'F4:2 D4:1 B3:1 | C4:4'),
       B: teil('Ab | Ab | Bb7 | Bb7 | Cm | Cm | G7b9 | G7b9',
         'Eb4:3 Ab4:1 | G4:2 Eb4:2 | F4:3 Bb4:1 | Ab4:2 F4:2 | G4:3 C5:1 | Bb4:2 G4:2 | Ab4:2 F4:2 | G4:4'),
     },
-    runden: [{ teile: 'A', fuehrt: 'cello | posaune', satz: 'flaeche lang grollen' }, { teile: 'B', fuehrt: 'klarinette | geigen', satz: 'flaeche tief' }, { teile: 'A', fuehrt: 'cello', satz: 'flaeche lang grollen' }],
+    runden: [{ teile: 'A', fuehrt: 'cello | posaune', satz: 'flaeche lang grollen' }, { teile: 'B', fuehrt: 'klarinette | geigen', satz: 'flaeche tief' }, { teile: 'E', fuehrt: 'cello', satz: 'flaeche lang grollen' }],
   },
   /** Cello allein über einer Fläche */
   winterstrasse: {
@@ -232,7 +234,7 @@ export const STUECKE = {
       A: teil('Fm | Db | Bbm | C7b9 | Fm | Db | Gm7b5 C7b9 | Fm',
         'C5:3 Db5:1 | F5:2 Ab4:2 | Db5:3 Bb4:1 | G4:2 E5:2 | F5:3 Eb5:1 | Db5:2 Ab4:2 | Bb4:1 Db5:1 C5:1 E4:1 | F4:3 r:1'),
       B: teil('Bbm | Eb7 | Abmaj7 | Dbmaj7 | Gm7b5 | Gm7b5 | C7b9 | C7b9',
-        'F5:3 Db5:1 | G5:3 Eb5:1 | C5:4 | F4:2 Ab4:2 | Bb4:2 G4:2 | Db5:2 F5:2 | E5:3 G4:1 | C5:3 r:1'),
+        'F5:3 Eb5:1 | G5:3 Eb5:1 | C5:4 | F4:2 Ab4:2 | Bb4:2 G4:2 | Db5:2 F5:2 | E5:3 G4:1 | C5:3 r:1'),
     },
     runden: [{ teile: 'A', fuehrt: 'cello', satz: 'tief | flaeche' }, { teile: 'B', fuehrt: 'geigen | klarinette', satz: 'flaeche tief' }, { teile: 'A', fuehrt: 'cello', satz: 'flaeche | tief rollen' }],
   },

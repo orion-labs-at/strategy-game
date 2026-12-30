@@ -4,7 +4,7 @@ import { GERAEUSCHE } from '../src/klang/geraeusche';
 import { klangZumBefehl, klangZurMeldung, musikZu, STILL, umgebungZu, WICHTIG, wichtigstes } from '../src/klang/lage';
 import { akkord, griffZu, Schreiber, tonhoehe, UMFANG, wuerfelAb, type Note } from '../src/klang/partitur';
 import { Programm, SPERRE, STILLE } from '../src/klang/programm';
-import { NAMEN, stueck, type Lage, type Stimme, type Stueckname } from '../src/klang/stuecke';
+import { NAMEN, stueck, type Lage, type Stimme, type Stueck, type Stueckname } from '../src/klang/stuecke';
 import { SPIELWEISEN, type Spielweise } from '../src/klang/stufen';
 import { frequenz, probe, RATE, stuetzton, type Probe } from '../src/klang/proben';
 import { ladeEinstellungen, merkeEinstellungen } from '../src/oberflaeche/einstellungen';
@@ -69,6 +69,12 @@ describe('Partitur', () => {
   it('hat in jedem Stück eine eigene Melodie', () => {
     const schritte = (n: Stueckname) => Object.values(stueck(n).teile).map(t => t.melodie.flatMap(toene).map(x => x.ton)).map(t => t.slice(1).map((x, i) => x - t[i]));
     for (const a of NAMEN) for (const b of NAMEN) if (a < b) for (const x of schritte(a)) for (const y of schritte(b)) for (let i = 0; i + 8 <= x.length; i++) for (let j = 0; j + 8 <= y.length; j++) expect(x.slice(i, i + 8).join() === y.slice(j, j + 8).join(), `${a} und ${b}`).toBe(false);
+  });
+
+  it('fängt in ruhiger Lage jedes Stück anders an: andere Stufen, anderer Rhythmus', () => {
+    const ruhig = NAMEN.filter(n => stueck(n).lagen.includes('aufbau')).map(n => stueck(n)), stufen = (s: Stueck) => s.teile.A.melodie.flatMap(toene).slice(0, 3).map(x => (x.ton - akkord(s.teile.A.akkorde[0][0]).grund + 12) % 12).join();
+    expect(new Set(ruhig.map(stufen)).size).toBe(ruhig.length);
+    expect(new Set(ruhig.map(s => s.teile.A.melodie.slice(0, 2).flatMap(t => t.map(x => (x[0] === 'r' ? 'r' : '') + x.split(':')[1])).join())).size).toBe(ruhig.length);
   });
 
   it('klingt mit gleichem Würfel gleich und mit anderem anders', () => {
@@ -168,14 +174,16 @@ describe('Programm', () => {
         zuletzt.set(x.name, x.ab);
       });
       expect(new Set(l.map(x => x.name)).size, 'in drei Stunden kommt alles dran').toBeGreaterThanOrEqual(weise === 'selten' ? 7 : 9);
+      const oft = [...zuletzt.keys()].filter(n => stueck(n).lagen.join() === 'aufbau').map(n => l.filter(x => x.name === n).length);
+      expect(Math.max(...oft) - Math.min(...oft), 'keine Melodie viel öfter als die anderen').toBeLessThanOrEqual(1);
     }
   });
 
-  it('macht zwischen den Stücken 40 bis 120 Sekunden Pause, wenn nichts anderes eingestellt ist', () => {
-    for (let start = 1; start <= 12; start++) { const l = abend(() => 'aufbau', 'normal', start), pausen = l.slice(1).map((x, i) => x.ab - l[i].bis); for (const p of pausen) { expect(p).toBeGreaterThanOrEqual(40); expect(p).toBeLessThanOrEqual(120); } expect(Math.max(...pausen) - Math.min(...pausen), 'nicht immer gleich lang').toBeGreaterThan(20); }
+  it('macht zwischen den Stücken anderthalb bis drei Minuten Pause, wenn nichts anderes eingestellt ist', () => {
+    for (let start = 1; start <= 12; start++) { const l = abend(() => 'aufbau', 'normal', start), pausen = l.slice(1).map((x, i) => x.ab - l[i].bis); for (const p of pausen) { expect(p).toBeGreaterThanOrEqual(90); expect(p).toBeLessThanOrEqual(180); } expect(Math.max(...pausen) - Math.min(...pausen), 'nicht immer gleich lang').toBeGreaterThan(20); }
     const anteil = (w: Spielweise) => { const l = abend(tagUndNacht, w, 4); return l.length * 120 / (180 * 60); };
     expect(anteil('selten')).toBeLessThan(0.35);
-    expect(anteil('normal')).toBeLessThan(0.65);
+    expect(anteil('normal'), 'höchstens die Hälfte der Zeit Musik').toBeLessThan(0.52);
     expect(anteil('durchgehend')).toBeGreaterThan(0.9);
     expect(STILLE.selten.von).toBeGreaterThan(STILLE.normal.bis);
   });
