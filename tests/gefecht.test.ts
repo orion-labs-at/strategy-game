@@ -239,9 +239,19 @@ describe('Die Zeile, die sagt, was zu tun ist', () => {
     for (const wir of SEITEN) for (const breite of [1024, 1440]) {
       const l = im(wir, 2); l.setzeGeneral(true); zuEnde(l);
       const m = zeitmarken(l, breite, 8); expect(m.length).toBeGreaterThan(0);
-      let bis = 8 * 8; for (const x of m) if (!x.knapp) { expect(x.bei * breite).toBeGreaterThanOrEqual(bis); bis = x.bei * breite + (x.text.length + 4) * 8; }
-      expect(bis).toBeLessThanOrEqual(breite);
+      const von = (x: typeof m[number]): number => x.bei * breite - (x.links ? (x.text.length + 4) * 8 : 0), bis = (x: typeof m[number]): number => x.bei * breite + (x.links || x.knapp ? 16 : (x.text.length + 4) * 8), da = m.filter(x => !x.knapp).sort((a, b) => von(a) - von(b));
+      da.forEach((x, i) => { expect(von(x)).toBeGreaterThanOrEqual(i ? bis(da[i - 1]) - 16 : 0); expect(x.links ? x.bei * breite : bis(x)).toBeLessThanOrEqual(breite); });
+      expect(m.filter(x => ['genommen', 'gesprengt'].includes(x.art) && x.knapp).length).toBeLessThanOrEqual(1);
     }
+  });
+  it('was einmal auf der Zeitleiste steht, verschwindet nicht, nur weil die Uhr weiterläuft', () => {
+    const l = im(0, 3); l.setzeGeneral(true); let vorher: string[] = [], weg = 0;
+    for (let i = 0; l.phase === 'gefecht'; i++) {
+      if (l.frage) l.antworte(false);
+      const m = zeitmarken(l, 1440, 8), jetzt = m.filter(x => !x.knapp).map(x => x.sekunde + x.text);
+      weg += vorher.filter(x => !jetzt.includes(x)).length; vorher = jetzt; l.vergehe(0.25);
+    }
+    expect(vorher.length).toBeGreaterThan(2); expect(weg).toBeLessThanOrEqual(2);
   });
 });
 

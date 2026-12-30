@@ -53,16 +53,20 @@ export function lagewort(v: Verbandsansicht, stellt = false): string {
   return v.vonDir ? `${wort}, ${LISTE.duFuehrst}` : wort;
 }
 
-export interface Zeitmarke extends Marke { /** Anteil der ganzen Dauer */ bei: number; /** Zu eng für die Schrift: nur das Zeichen, der Text kommt beim Darüberfahren */ knapp: boolean }
+export interface Zeitmarke extends Marke { /** Anteil der ganzen Dauer */ bei: number; /** Der Text steht links vom Zeichen */ links: boolean; /** Zu eng für die Schrift: nur das Zeichen, der Text kommt beim Darüberfahren */ knapp: boolean }
 export const zeichenZu = (m: Pick<Marke, 'gut'>): string => m.gut === null ? '●' : m.gut ? '■' : '◆';
-/** Marken der Zeitleiste ohne Beginn und Ende. `je`: Breite eines Buchstabens in Bildpunkten. Wer vor der nächsten Marke, der laufenden Uhr oder dem Ende keinen Platz hat, zeigt nur sein Zeichen. */
+/** Gegen Ende räumt „Ende 8:00“ den Platz für die laufende Uhr. */
+export const zeigtEnde = (l: Gefechtslauf): boolean => l.phase === 'ende' ? l.sekunden < DAUER - 45 : DAUER - l.sekunden > 45;
+/** Das gehört auf jeden Fall beschriftet: Viertel, Brücke und Zug. Der Rest nimmt, was frei bleibt. */
+const WICHTIG: readonly string[] = ['genommen', 'zurueckerobert', 'gesprengt', 'entsatz'];
+/** Marken der Zeitleiste ohne Beginn und Ende. `je`: Breite eines Buchstabens in Bildpunkten. Der Text steht rechts vom Zeichen, ist dort kein Platz, dann links, sonst fehlt er. */
 export function zeitmarken(l: Gefechtslauf, breite: number, je: number): Zeitmarke[] {
-  const liste = zeitleiste(l.k, l.wir).filter(m => m.art !== 'beginn' && m.art !== 'ende'), x = (s: number): number => s / DAUER * breite, jetzt = x(l.sekunden), schluss = breite - 9 * je;
-  let frei = 8 * je;
-  return liste.map((m, i) => {
-    const von = x(m.sekunde), bis = von + (m.text.length + 4) * je, naechste = liste[i + 1] ? x(liste[i + 1].sekunde) : Infinity;
-    const knapp = von < frei || bis > naechste || bis > schluss || von < jetzt && bis > jetzt && jetzt - von > 2 * je;
-    frei = von + (knapp ? 2 * je : bis - von);
-    return { ...m, bei: m.sekunde / DAUER, knapp };
-  });
+  const liste = zeitleiste(l.k, l.wir).filter(m => m.art !== 'beginn' && m.art !== 'ende'), x = (m: Marke): number => m.sekunde / DAUER * breite, zeichen = 2 * je;
+  const voll: [number, number][] = [[0, 8 * je], [zeigtEnde(l) ? breite - 9 * je : breite, Infinity], ...liste.map((m): [number, number] => [x(m), x(m) + zeichen])], frei = (von: number, bis: number): boolean => von >= 0 && voll.every(([a, b]) => bis <= a || von >= b);
+  const aus = liste.map((m): Zeitmarke => ({ ...m, bei: m.sekunde / DAUER, links: false, knapp: true }));
+  for (const m of [...aus.filter(m => WICHTIG.includes(m.art)), ...aus.filter(m => !WICHTIG.includes(m.art))]) {
+    const von = x(m), L = (m.text.length + 4) * je, rechts: [number, number] = [von + zeichen, von + L], links: [number, number] = [von - L, von], platz = frei(...rechts) ? rechts : frei(...links) ? links : null;
+    if (platz) { voll.push(platz); m.knapp = false; m.links = platz === links; }
+  }
+  return aus;
 }

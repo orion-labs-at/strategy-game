@@ -2,7 +2,7 @@ import { BEFEHLSTEXTE, DAUER, kraftstand, letzteMinute, menuetexte, stadtzustand
 import { gleiche, h } from '../buero/baustein';
 import { tasteZu } from './eingabe';
 import type { Gefecht } from './gefecht';
-import { generalname, lagewort, leitzeile, setzeEin, zeichenZu, zeitmarken } from './rat';
+import { generalname, lagewort, leitzeile, setzeEin, zeichenZu, zeigtEnde, zeitmarken } from './rat';
 import { blickVon, maleStadt } from './skizze';
 import { AUFSTELLUNG, BESITZ, DECKUNG, GENERAL, HINSEHEN, KOPF, LISTE, NACH_PLAN, NIEMAND, PAUSE, type Zeile } from './texte';
 import { artbild, befehlsbild, FARBE } from './zeichen';
@@ -135,8 +135,8 @@ export class Leisten {
   private zeitleiste(): HTMLElement {
     const { lauf } = this.g, je = 0.75 * parseFloat(getComputedStyle(document.documentElement).fontSize), p = (n: number): string => `${(n * 100).toFixed(2)}%`;
     return h('div', { class: 'gzeit', 'data-merk': 'zeit' }, h('i', { class: 'lauf', style: `width:${p(lauf.sekunden / DAUER)}` }), lauf.sekunden > 0 && lauf.sekunden < 30 ? null : h('span', { class: 'anfang' }, 'Beginn'), // Sonst läuft der Strich durch das Wort
-      ...zeitmarken(lauf, innerWidth, je).map(m => h('span', { class: `marke ${m.gut === null ? '' : m.gut ? 'wir' : 'die'}${m.knapp ? ' knapp' : ''}`, style: `left:${p(m.bei)}`, title: `${uhrzeit(m.sekunde)} ${m.text}` }, zeichenZu(m), h('em', {}, ` ${m.text}`))),
-      h('span', { class: 'ende' }, `Ende ${uhrzeit(DAUER)}`));
+      ...zeitmarken(lauf, innerWidth, je).map(m => h('span', { class: `marke ${m.gut === null ? '' : m.gut ? 'wir' : 'die'}${m.knapp ? ' knapp' : ''}${m.links ? ' links' : ''}`, style: `left:${p(m.bei)}`, title: `${uhrzeit(m.sekunde)} ${m.text}` }, m.links && h('em', {}, `${m.text} `), zeichenZu(m), !m.links && h('em', {}, ` ${m.text}`))),
+      zeigtEnde(lauf) && h('span', { class: 'ende' }, `Ende ${uhrzeit(DAUER)}`));
   }
 
   /* ---------- Kleine Lagekarte ---------- */
