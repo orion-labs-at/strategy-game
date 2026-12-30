@@ -1,0 +1,79 @@
+import type { Druckgrund, Richtlinie, Willegrund } from './feldzug';
+import type { Generalsname, Streckenart, Waffe } from './feldzugkarte';
+
+/*
+ * Alles, was im Feldzug jemand sagt oder liest. {o} ist ein Ort, {v} ein Verband, {n} eine Zahl, {ziele} eine Liste. Gefüllt wird mit `fuelle` aus themen.ts.
+ * Der Streit, das Zwischenland und alle Leute sind erfunden, kein Heer und kein Abzeichen ist echt. Alle duzen, nur Halmstätt siezt.
+ */
+export const VERBANDSNAMEN: readonly [readonly string[], readonly string[]] = [
+  ['Ahorn', 'Birke', 'Buche', 'Eiche', 'Erle', 'Esche', 'Fichte', 'Kiefer', 'Linde', 'Pappel', 'Tanne', 'Ulme', 'Weide', 'Hasel', 'Holunder', 'Lärche', 'Wacholder', 'Eibe'],
+  ['Granit', 'Basalt', 'Schiefer', 'Quarz', 'Marmor', 'Sandstein', 'Feldspat', 'Porphyr', 'Gneis', 'Kalk', 'Tuff', 'Kreide', 'Glimmer', 'Achat', 'Jaspis', 'Kiesel'],
+];
+export const GENERALSNAMEN: Readonly<Record<Generalsname, string>> = { rettensteiner: 'Aurel Rettensteiner', vollrath: 'Kasimir Vollrath', halmstaett: 'Severin Halmstätt' };
+export const nachname = (id: Generalsname): string => GENERALSNAMEN[id].split(' ')[1];
+/** Nur die eigenen Pläne haben einen Namen. Seine erfährt niemand. */
+export const PLANTEXTE: Readonly<Record<string, { name: string; satz: string; folge: string }>> = {
+  zange: { name: 'Die Zange', satz: 'Links über Zollhaus, rechts über Fuchsgrund. Dann sitzt Rauhenfels im Sack.', folge: 'Langsamer, gründlich, weniger Verluste.' },
+  keil: { name: 'Der Keil', satz: 'Mit allem nach Dreiwasser. Dort liegt sein Lager, danach hat er nichts mehr.', folge: 'Schnell, teuer, hängt an der Straße.' },
+};
+export const ZIELNAMEN: Readonly<Record<string, string>> = {
+  frei: 'Straßen, Schienen und Strom sind frei', dreiwasser: 'Dreiwasser kommt zurück', sperre: 'Die Talsperre kommt zurück', aufloesung: 'Das Zwischenland wird aufgelöst',
+  zollrecht: 'Der Zoll bleibt', landau: 'Landau und das Isartal', straubing: 'Straubing mit der Donaubrücke', schwandorf: 'Schwandorf mit dem Bahnhof',
+};
+export const RICHTLINIENTEXTE: Readonly<Record<Richtlinie, string>> = { zivilisten: 'Zivilisten schonen', truppen: 'Truppen schonen', schnell: 'Schnell' };
+
+/** Was der General gerade sagt */
+export const LAGESAETZE = { haelt: 'Die Linie steht.', angriff: 'Wir gehen auf {o}.', kampf: 'In {o} wird gekämpft.', weicht: 'Wir müssen zurück.', kessel: 'Bei {o} kommt nichts mehr durch.', ruhig: 'Hier ist es ruhig.', schwach: 'Er ist stärker. Ich halte und warte auf eine Lücke.', matt: 'Deine Truppen greifen nicht mehr an. Sie wollen nach Hause.' };
+export const AUFTRAGSAETZE: Readonly<Record<'rettensteiner' | 'vollrath', string>> = { rettensteiner: '{o}. Gut. Ich brauche etwa {n} Wochen.', vollrath: '{o}? Bin unterwegs.' };
+export const AUFTRAG = { zuSchwach: 'Wenn du darauf bestehst. Ich warte, bis es reicht.', laeuft: 'Wir sind dran. {o} wackelt.', fertig: '{o} ist unser. Wohin jetzt?', verbaut: 'An {o} komme ich gerade nicht heran.' };
+
+/** Fragen, die der Krieg stellt. Je Antwort Name und Folge */
+export const FRAGENTEXTE = {
+  kriegsrat: { kopf: 'Kriegsrat', text: 'Zwei Generäle, zwei Pläne. Welchen nehmen wir?', ziele: 'Wer weniger verlangt, bekommt es eher ganz.' },
+  stadt: { kopf: 'Vor der Stadt', text: 'Wir stehen vor {o}.' },
+  nachstoss: { kopf: 'Durchbruch', text: '{o} ist genommen. Er läuft.' },
+  reserven: { kopf: 'Reserven', text: 'Er stellt mehr auf als wir.' },
+  frieden: { kopf: 'Am Tisch', text: { sieg: 'Er will reden. Es gäbe alles, was du verlangt hast.', teilerfolg: 'Er will reden. Alles gibt er nicht her.', niederlage: 'Er bietet dir einen Frieden an. Zu seinen Bedingungen.', waffenstillstand: 'Beide können nicht mehr.' } },
+};
+export const ANTWORTTEXTE: Readonly<Record<string, readonly [string, string]>> = {
+  sturm: ['Stürmen', 'Schnell. Viele Tote in der Stadt.'], langsam: ['Haus für Haus', 'Dauert länger, schont die Leute.'], abzug: ['Freier Abzug', 'Stadt heil, seine Truppen auch.'],
+  nach: ['Nachsetzen', 'Er kann sich nicht eingraben. Der Nachschub hinkt.'], sichern: ['Sichern', 'Zwei Wochen Ruhe, dann stehen Lager und Gleise.'],
+  alles: ['Alles für die Front', 'Kriegskasse auf Alles. Das Land murrt.'], lassen: ['Alles lassen', 'Das Land lebt weiter.'],
+  unterschreiben: ['Unterschreiben', ''], weiter: ['Weiter', 'Der Krieg geht weiter.'],
+};
+export const LINIE_BLEIBT = 'Die Linie bleibt, wo sie ist.';
+
+/** Ab diesem Kriegswillen gilt der Satz */
+export const WILLEWORTE: readonly (readonly [number, string])[] = [[75, 'Das Land steht hinter dir.'], [50, 'Das Land trägt mit.'], [25, 'Vor den Werken wird geredet.'], [10, 'Das Land will Frieden. Bald.'], [-1, 'Deine Truppen greifen nicht mehr an. Sie wollen nach Hause.']];
+/** Mehr als seine Laune kennt man drüben nicht */
+export const SEIN_WILLE: readonly (readonly [number, string])[] = [[50, 'Er wirkt entschlossen.'], [25, 'Seine Leute werden müde.'], [-1, 'Drüben will keiner mehr.']];
+export const WILLEGRUENDE: Readonly<Record<Willegrund, string>> = { dauer: 'Der Krieg dauert', verluste: 'Verluste', gefangene: 'Gefangene', orte: 'Verlorene Orte', hauptort: 'Der Hauptort ist verloren', genommen: 'Genommene Orte', gescheitert: 'Gescheiterte Angriffe', ruestung: 'Alles für die Front' };
+export const DRUCKGRUENDE: Readonly<Record<Druckgrund, string>> = { land: 'Land in deiner Hand', seinland: 'Land in seiner Hand', gefangene: 'Gefangene', wille: 'Wer müder ist', hauptort: 'Sein Hauptort' };
+
+/** Faktoren der Vorschau */
+export const FAKTOREN = { zange: 'Von zwei Seiten', fluss: 'Über den Fluss', gebirge: 'Er steht im Gebirge', stadt: 'Er steht in der Stadt', wald: 'Er steht im Wald', graben: 'Er ist eingegraben', artillerie: 'Deine Artillerie', mangel: 'Deinen Leuten fehlt Nachschub', panzer: 'Panzer kommen dort schlecht voran', zahl: 'Mehr Leute', wenig: 'Weniger Leute' };
+export const RATSAETZE = { kessel: 'Erst den Nachschub frei machen.', mangel: 'Warte zwei Wochen, dann ist die Munition da.', dazu: 'Von {o} aus dazu, dann reicht es.', spaeher: 'Schick erst Späher. {n} Geld.', halt: 'Halt lieber. Hier gewinnst du nichts.' };
+export const GEHT_NICHT = { eigen: 'Der Ort gehört dir schon.', weit: 'Dafür muss jemand direkt daneben stehen.', niemand: 'Dafür ist gerade niemand frei.', matt: LAGESAETZE.matt };
+
+/** Funk: eigener Vorteil und eigener Schaden. `{v}` nur für eigene Verbände */
+export const KRIEGSFUNK = { genommen: '{o} genommen.', verloren: '{o} verloren.', gehalten: 'Angriff auf {o} abgewehrt.', gescheitert: 'Unser Angriff auf {o} ist gescheitert.', kessel: 'Verband {v} ist eingekesselt.', seinKessel: 'Bei {o} sitzt er in der Falle.', zerschlagen: 'Verband {v} gibt es nicht mehr.', seinZerschlagen: 'Bei {o} hat er einen Verband verloren.', ergeben: 'Verband {v} hat sich ergeben.', seinErgeben: 'Bei {o} hat sich ein Verband ergeben.' };
+/** Bei Wenig entscheidet der General. Dann steht im Funk, was er getan hat. */
+export const RATFUNK: Readonly<Record<string, string>> = { sturm: '{g} stürmt {o}.', langsam: '{g} nimmt {o} Haus für Haus.', abzug: '{g} lässt sie aus {o} abziehen.', nach: '{g} setzt nach.', sichern: '{g} sichert {o}.', alles: '{g} hat alles für die Front verlangt.', lassen: '{g} kommt ohne Reserven aus.' };
+
+/** Halmstätt am Tisch. Er siezt. */
+export const TISCH = {
+  offen: 'Setzen Sie sich. Es ist spät genug.', gibtNach: 'Gut. Schreiben wir es auf, ehe einer es sich anders überlegt.', stur: 'So reden Sie mit jemandem, der verloren hat. Das habe ich nicht.', matt: 'Meine Leute wollen heim. Ihre auch.',
+  zuWenig: 'Dafür reicht es nicht.', koennte: 'Das könnte gehen.', seins: 'Er bekommt, was er will.',
+};
+export const BILANZ = {
+  frei: ['Der Krieg ist vorbei.', 'Das Zwischenland gibt es nicht mehr. Die Schranken sind offen.'], sieg: ['Der Krieg ist vorbei.', 'Halmstätt hat alles unterschrieben: {ziele}.'], teilerfolg: ['Der Krieg ist vorbei.', 'Nicht alles, aber das hier steht im Vertrag: {ziele}.'],
+  waffenstillstand: ['Die Waffen schweigen.', 'Die Linie bleibt, wo sie ist. Ein Vertrag ist das nicht.'], niederlage: ['Du hast den Krieg verloren.', 'Halmstätt bekommt: {ziele}.'],
+  uebergabe: ['Halmstätt hat die Schlüssel auf den Tisch gelegt.', 'Das Waldland kommt zurück. Kein Schuss ist gefallen.'], zollvertrag: ['Es bleibt beim Zoll.', 'Du zahlst, und es bleibt ruhig.'],
+} as const;
+export const ABSCHIED = { rettensteiner: 'Ich habe jeder Familie geschrieben. Mehr kann ich heute nicht sagen.', vollrathTeuer: 'Ich war zu schnell. Das sage ich dir lieber selbst.', vollrath: 'Ich fahre heim. Das Tuch gebe ich ab.' };
+/** Gründe für den Groll, nur im Vorlauf */
+export const GROLLGRUENDE: Readonly<Record<string, string>> = { kurs: 'Dein Kurs', division: 'Neue Divisionen', zwischenfall: 'Zwischenfälle', uebermacht: 'Du bist klar stärker' };
+export const STREITSAETZE = { ruhe: 'Die Schranke steht. Mehr nicht.', spannung: 'Am Zollhaus stehen mehr Laster als sonst.', mobil: 'Er macht mobil.', ultimatum: 'Er wartet auf deine Antwort.' };
+export const STRECKENNAMEN: Readonly<Record<Streckenart, string>> = { schiene: 'Bahn', strasse: 'Straße', weg: 'Waldweg' };
+export const WAFFENNAMEN: Readonly<Record<Waffe, string>> = { infanterie: 'Infanterie', artillerie: 'Artillerie', panzer: 'Panzer' };
+export const ERFUNDEN = 'Erfundener Streit. In keinem Geschichtsbuch zu finden.';
