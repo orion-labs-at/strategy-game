@@ -1,5 +1,5 @@
 import type { Geraeusch } from '../../klang/geraeusche';
-import type { Ereignis, Punkt } from '../../schlachtsicht';
+import type { Ereignis, Punkt, Schlussbericht } from '../../schlachtsicht';
 
 /** Sekunden, die zwischen zwei gleichen Geräuschen mindestens liegen, und wie viele zusammen höchstens in eine Sekunde passen. Sonst wird aus einem Gefecht ein Geknatter. */
 export const KLANGREGEL = { abstand: { gewehr: 0.45, geschuetz: 0.8, einschlag: 0.5, schutt: 1.5 } as Partial<Record<Geraeusch, number>>, jeSekunde: 4 };
@@ -31,5 +31,7 @@ export class Klangwahl {
     });
   }
 }
-/** Zug und Sprengung pfeifen, alles andere knackt im Funk. */
+/** Jubel nur, wenn in der Stadt niemand umkam. Neben der Zeile mit den Opfern bleibt es sonst still. */
+export const jubelt = (b: Pick<Schlussbericht, 'gewonnen' | 'preis'> | null): boolean => !!b && b.gewonnen && !b.preis.opfer;
+/** Nur der Zug pfeift, alles andere knackt im Funk. */
 export const funkklang = (art: string): Geraeusch => art === 'entsatz' || art === 'keinZug' ? 'pfiff' : 'funk';

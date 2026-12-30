@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handlungZu, richteEingabeEin, tasteZu } from '../src/oberflaeche/gefecht/eingabe';
 import { FUNKREGEL, Funktisch } from '../src/oberflaeche/gefecht/funk';
 import type { Gefecht } from '../src/oberflaeche/gefecht/gefecht';
-import { funkklang, KLANGREGEL, Klangwahl } from '../src/oberflaeche/gefecht/geraeusch';
+import { funkklang, jubelt, KLANGREGEL, Klangwahl } from '../src/oberflaeche/gefecht/geraeusch';
 import { Gefechtslauf, ortInRichtung } from '../src/oberflaeche/gefecht/lauf';
 import { lagewort, leitzeile, zeitmarken } from '../src/oberflaeche/gefecht/rat';
 import * as texte from '../src/oberflaeche/gefecht/texte';
@@ -233,6 +233,10 @@ describe('Geräusche', () => {
   it('verraten nicht, woher ungesehene Geschütze feuern', () => {
     const [k] = new Klangwahl().waehle([{ art: 'abschuss', wo: null, deine: false }], 0, () => { throw new Error('nach dem Ort gefragt'); });
     expect(k).toMatchObject({ was: 'geschuetz', seite: 0, fern: 1 });
+  });
+  it('Jubel gibt es nur nach einem Sieg, bei dem in der Stadt niemand umkam', () => {
+    const bei = (gewonnen: boolean, opfer: number): boolean => jubelt({ gewonnen, preis: { ruinen: 0, beschaedigt: 0, opfer, saetze: ['', ''] } });
+    expect([bei(true, 0), bei(true, 1), bei(true, 80), bei(false, 0), jubelt(null)]).toEqual([true, false, false, false, false]);
   });
   it('nur der Zug pfeift', () => { expect(['entsatz', 'keinZug', 'genommen', 'gesehen'].map(funkklang)).toEqual(['pfiff', 'pfiff', 'funk', 'funk']); });
 });

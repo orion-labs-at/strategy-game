@@ -9,7 +9,7 @@ import type { Leitstand } from '../leitstand';
 import { Blatt } from './blatt';
 import { richteEingabeEin, type Handlung } from './eingabe';
 import { Funktisch } from './funk';
-import { funkklang, Klangwahl } from './geraeusch';
+import { funkklang, jubelt, Klangwahl } from './geraeusch';
 import { Gefechtslauf, type Zielprobe } from './lauf';
 import { Leisten } from './leiste';
 import { setzeEin } from './rat';
@@ -173,8 +173,7 @@ export class Gefecht {
   }
   /** Wie laut die Ketten sind: nur Panzer, von denen man weiß, fahrend und in der Nähe am lautesten */
   private kettenlaerm(): number { return Math.max(0, ...verbandsansichten(this.lauf.k, this.lauf.wir).filter(v => v.art === 'panzer' && !v.gesehenVor && v.haltung !== 'ergeben').map(v => (v.haltung === 'steht' || v.haltung === 'kniet' ? 0.25 : 0.7) * (1 - this.hoere(v.lage).fern))); }
-  /** Jubel nur, wenn in der Stadt niemand umkam. Neben der Zeile mit den Opfern bleibt es sonst still. */
-  private schlussklang(): void { const b = schlussbericht(this.lauf.k, this.lauf.wir); if (b?.gewonnen && !b.preis.opfer) this.leitstand.ton.spiele('jubel'); }
+  private schlussklang(): void { if (jubelt(schlussbericht(this.lauf.k, this.lauf.wir))) this.leitstand.ton.spiele('jubel'); }
   private sage(e: Ergebnis, gut: Geraeusch = 'funk'): boolean {
     this.leitstand.ton.spiele(e.ok ? gut : 'nein');
     this.leisten.sage(e.ok ? '' : e.grund);
