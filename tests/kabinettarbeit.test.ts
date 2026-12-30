@@ -9,7 +9,7 @@ import { kabinett } from '../src/kabinettsicht';
 import { wahlabend } from '../src/lagesicht';
 import { neuesSpiel } from '../src/schnittstelle';
 import { entscheidungen } from '../src/weltsicht';
-import { ABWEG, AMTLISTE, AUFGABEN, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIENREGEL, RUHE, STILFRAGE, TREUE, VORSCHLAG, type Amt, type Aufgabe, type MinisterNr } from '../src/werte/kabinett';
+import { ABWEG, AMTLISTE, AUFGABEN, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIENREGEL, RUHE, STILFRAGE, TREUE, VORSCHLAG, WEITBLICK, type Amt, type Aufgabe, type MinisterNr } from '../src/werte/kabinett';
 import { WAHL } from '../src/werte/politik';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
@@ -265,6 +265,20 @@ describe('Aufgaben', () => {
     };
     expect(wende()).toEqual(['Schwarzmarkt: Razzia']);
     expect(wende('luettjohann')).toEqual(['Versprechen gebrochen']);
+  });
+
+  it('zwei Gesetze am Tisch versprochen: Vorher kommt kein anderes dazwischen, beide kommen rechtzeitig, und wer ein Gesetz bestellt, bekommt zuerst das versprochene', () => {
+    const p = mit({ wirtschaft: 'brosig', finanzen: 'huesgen', inneres: 'wershoven' }), [s] = p.staaten, eingebracht: string[] = [];
+    laufe(p, WEITBLICK.wortgesetz - 1);
+    const q = kopie(p);
+    let alt = s.politik.antrag;
+    laufe(p, 14 - WEITBLICK.wortgesetz, () => { if (s.politik.antrag && s.politik.antrag !== alt) eingebracht.push(s.politik.antrag.gesetz); alt = s.politik.antrag; });
+    expect(eingebracht).toEqual(['rente', 'hoefe']);
+    expect((['finanzen', 'inneres'] as const).map(a => ministerVon(s, a)!.bedingung)).toEqual(['gehalten', 'gehalten']);
+    q.staaten[0].geld = 3000; q.staaten[0].vormonat.steuern.lohn += 200;
+    mach(q, { art: 'auftrag', amt: 'inneres', was: 'gesetz' });
+    laufe(q, 1.5);
+    expect(q.staaten[0].politik.antrag?.gesetz).toBe('rente');
   });
 
   it('wer verärgert ist und für die eigenen Leute nichts findet, arbeitet weiter statt stehen zu bleiben', () => {

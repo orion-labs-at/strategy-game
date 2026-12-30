@@ -172,10 +172,10 @@ export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd
     // Was abgemacht ist, bricht niemand hinter deinem Rücken. Wer sparen soll, senkt keine Steuern, wer sie senken soll, hebt keine.
     return y.art !== 'steuer' || !hat('steuernFest') && (y.satz < s.steuern[y.was] ? dringend || a?.was !== 'kasse' : a?.was !== 'steuernRunter' && !(y.was === 'gewinn' && y.satz > gewinn));
   });
-  // Was jemandem am Tisch versprochen ist, geht vor. Reicht es dafür noch nicht, bleibt das Parlament frei, damit du es versuchen kannst.
-  const zugesagt = amt === 'inneres' ? besetzte(s).flatMap(({ x: y }) => { const { bedingung: b, kurz } = ministerwerte(y.wer); return b.art === 'gesetz' && !y.bedingung && s.politik.gesetze[b.gesetz] < b.stufe && m - y.seit >= WEITBLICK.wortgesetz ? [{ ...b, kurz }] : []; }) : [];
+  // Was jemandem am Tisch versprochen ist, geht vor. Bis es so weit ist, bleibt das Parlament frei, damit du es selbst einbringen kannst.
+  const zugesagt = amt === 'inneres' ? besetzte(s).flatMap(({ x: y }) => { const { bedingung: b, kurz } = ministerwerte(y.wer); return b.art === 'gesetz' && !y.bedingung && s.politik.gesetze[b.gesetz] < b.stufe ? [{ ...b, kurz, seit: y.seit }] : []; }) : [];
   if (zugesagt.length) {
-    const antraege = zugesagt.flatMap(b => { const rat = pruefeAntrag(p, s, b.gesetz, b.stufe); return rat ? [{ ...antragsvorschlag(s, rat), wort: true as const, grund: `Das ist ${b.kurz} versprochen.` }] : []; });
+    const antraege = zugesagt.flatMap(b => { const rat = m - b.seit >= WEITBLICK.wortgesetz || a?.was === 'gesetz' ? pruefeAntrag(p, s, b.gesetz, b.stufe) : null; return rat ? [{ ...antragsvorschlag(s, rat), wort: true as const, grund: `Das ist ${b.kurz} versprochen.` }] : []; });
     liste = [...liste.filter(v => v.aktion.art !== 'antrag'), ...antraege.filter(v => !x.nein.some(n => n.was === sache(p, v.aktion) && n.bis > m)).slice(0, 1)];
   }
   const kann = (v: Vorschlag) => !fehltDafuer(s, v.kosten, v.geld), passt = (v: Vorschlag) => !!a && hilftAufgabe(a, v);
