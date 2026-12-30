@@ -84,8 +84,9 @@ export class Kabinettsleiste {
     gleiche(this.reihe, h('nav', { class: `kl${da ? '' : ' leer'}`, 'aria-label': LEISTE.name, hidden: !da && !frei },
       ...da ? k.stuehle.map(s => this.gesicht(s)) : [h('button', { class: 'verweis', 'data-merk': 'frei', onclick: () => this.antisch() }, fuelle(TISCH.stuhlFrei, { n: frei }))]));
     // Steht die Karte desselben Ministers offen, liegt die Frage schon dort.
-    this.satz.hidden = !blase || blase.amt === this.offen && !k.sitzung;
-    if (blase) { const s = k.stuehle.find(x => x.amt === blase.amt)!; gleiche(this.satz, h('div', { class: 'kl-blase', role: 'status', style: `--spalte:${k.stuehle.indexOf(s)}` }, s.person && h('strong', {}, MINISTER[s.person].ganz), h('p', {}, blase.text), this.knoepfe(blase))); }
+    const doppelt = !!blase && blase.amt === this.offen && !k.sitzung;
+    this.satz.hidden = !blase || doppelt;
+    if (blase && !doppelt) { const s = k.stuehle.find(x => x.amt === blase.amt)!; gleiche(this.satz, h('div', { class: 'kl-blase', role: 'status', style: `--spalte:${k.stuehle.indexOf(s)}` }, s.person && h('strong', {}, MINISTER[s.person].ganz), h('p', {}, blase.text), this.knoepfe(blase))); }
     const s = k.stuehle.find(x => x.amt === this.offen);
     this.karte.hidden = !s?.person;
     if (s?.person) gleiche(this.karte, this.ministerkarte(s));

@@ -20,6 +20,7 @@
 .bu-reiter { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; height: 42px; padding: 0 14px; background: linear-gradient(#142220, #1f312e); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55); position: relative; z-index: 2; }
 .bu-reiter [role='tablist'] { display: flex; align-items: flex-end; gap: 3px; }
 .bu-reiter [role='tab'] { position: relative; height: 33px; padding: 0 20px; border-radius: 7px 7px 0 0; background: #b7a479; color: #3a3425; font-size: 1.5rem; font-weight: 600; box-shadow: inset 0 -5px 6px -4px rgba(40, 26, 8, 0.45); }
+.bu-reiter .bu-zu { flex: none; white-space: nowrap; } @media (max-width: 1100px) { .bu-reiter:has([data-merk='r-wahlkampf']) { gap: 6px; padding: 0 8px; } .bu-reiter:has([data-merk='r-wahlkampf']) [role='tab'] { padding: 0 0.62em; } }
 .bu-reiter [role='tab']:hover { background: #cdbb8e; }
 .bu-reiter [aria-selected='true'] { height: 38px; background: #e9dcb7; color: var(--tinte); box-shadow: inset 0 3px 0 var(--siegel); }
 .bu-reiter [aria-selected='true']:hover { background: #e9dcb7; }
