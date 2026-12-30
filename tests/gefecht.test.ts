@@ -319,7 +319,7 @@ describe('Texte und Grenzen', () => {
     }
   });
   it('das Gefecht lädt erst, wenn es beginnt', () => {
-    for (const d of ['leitstand.ts', 'menue.ts', 'eingabe.ts', 'gefecht/tor.ts']) expect(readFileSync(`src/oberflaeche/${d}`, 'utf8').replace(/import type .*/g, ''), d).not.toMatch(/from '[./]*(gefecht\/)?(gefecht|leiste|blatt|buehne|platzhalter)'/);
+    for (const d of ['leitstand.ts', 'menue.ts', 'eingabe.ts', 'gefecht/tor.ts']) expect(readFileSync(`src/oberflaeche/${d}`, 'utf8').replace(/import type .*/g, ''), d).not.toMatch(/from '[./]*(gefecht\/|\w+\/schlacht\/)?(gefecht|leiste|blatt|schlachtbuehne)'/);
     expect(readFileSync('src/oberflaeche/gefecht/tor.ts', 'utf8')).toContain("await import('./gefecht')");
   });
   it('ein aufgegebenes Gefecht endet sofort und ohne Gründe', () => { const l = im(0); befiehl(l.k, 0, { art: 'aufgeben' }); expect([l.phase, schlussbericht(l.k, 0)!.gruende]).toEqual(['ende', []]); });

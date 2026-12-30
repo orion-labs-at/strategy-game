@@ -2,7 +2,7 @@ import {
   aufstellungsgrund, BEFEHLSTEXTE, befiehl, ereignisse, frage, neueSchlacht, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
   type Befehlsart, type Ereignis, type Ergebnis, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Truppenbefehl, type Verbandsansicht,
 } from '../../schlachtsicht';
-import type { Pfeil } from './buehne';
+import type { Pfeil } from '../../ansicht/schlacht/schlachtbuehne';
 
 export type Phase = 'besprechung' | 'aufstellung' | 'gefecht' | 'ende';
 /** Was ein Befehl auf dieses Ziel täte. `hinweis` sagt, was daran heikel ist. */

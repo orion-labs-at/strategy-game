@@ -1,12 +1,12 @@
 import './gefecht.css';
 import { miss, neueMessung, type Grafikstufe } from '../../ansicht/grafikstufen';
+import { Schlachtbuehne, type Schlachtauftrag } from '../../ansicht/schlacht/schlachtbuehne';
 import type { Geraeusch } from '../../klang/geraeusche';
 import { anlaesse, schlussbericht, verbandsansichten, type Befehlsart, type Ereignis, type Ergebnis, type Punkt, type Seite } from '../../schlachtsicht';
 import { h } from '../buero/baustein';
 import { alle } from '../dom';
 import type { Leitstand } from '../leitstand';
 import { Blatt } from './blatt';
-import { Schlachtbuehne, type Schlachtauftrag } from './buehne';
 import { richteEingabeEin, type Handlung } from './eingabe';
 import { Funktisch } from './funk';
 import { funkklang, Klangwahl } from './geraeusch';

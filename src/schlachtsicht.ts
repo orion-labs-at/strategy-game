@@ -16,6 +16,8 @@ import { fuelle } from './werte/themen';
 export { alsText, ausText, befiehl, gefragt, neueSchlacht, schritt, sichtfeld, stadtstand } from './logik/schlacht';
 export type { Befehl, Ergebnis, Gefechtsauftrag, Haus, Schlacht, Stadtstand, Truppenbefehl, Zustand } from './logik/schlacht';
 export { BEFEHLSTEXTE } from './werte/schlachttexte';
+export { OBERGRENZEN, SCHLACHTBILD, STADTBILDER, VORRAT } from './werte/schlachtbild';
+export type { Hausart, Schmuckart, Stadtbild } from './werte/schlachtbild';
 export type { Befehlsart, Punkt, Seite, Truppenart } from './werte/schlacht';
 /** Ein Rechenschritt und die längste Dauer eines Gefechts in Sekunden, Reichweiten in Feldern */
 export const SCHRITT = SCHLACHT.schritt, DAUER = SCHLACHT.dauer, REICHWEITE: Readonly<Record<Truppenart, number>> = { infanterie: TRUPPEN.infanterie.weit, panzer: TRUPPEN.panzer.weit, artillerie: ARTILLERIE.weit };
