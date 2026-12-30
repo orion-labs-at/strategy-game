@@ -72,6 +72,7 @@ Militär und Krieg, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur u
 | `docs/WELT.md`, `STAATEN.md`, `MILITAER.md`, `POLITIK.md`, `STAAT.md` | Entwürfe für spätere Etappen |
 | `docs/ERWEITERUNGEN.md` | Ausblick ohne feste Zusage |
 | `docs/IDEEN-2026-12-29.md` | Ideensammlung, bleibt unverändert |
+| `docs/IDEENSTAND.md` | Abgleich dieser Sammlung mit dem Spiel: gebaut, geplant, fehlt |
 | `docs/spiellogik-entwurf.js` | Überholter Rohentwurf |
 | [CLAUDE.md](CLAUDE.md) | Aufbau des Codes und Regeln für alle, die mitarbeiten |
 

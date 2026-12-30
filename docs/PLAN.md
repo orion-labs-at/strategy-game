@@ -1,7 +1,7 @@
 # Spielplan: Aufbau, Staat und Weltpolitik
 
 Arbeitstitel: **Eiserne Jahre**
-Stand: 29.12.2026
+Stand: 30.12.2026
 
 **Das nächste Ziel ist die erste spielbare Version, „Westdeutschland 1950“ (kurz V1).** Umfang und Fertig-Kriterium stehen am Anfang von Abschnitt 8, die Arbeitspakete am Anfang von Abschnitt 10. Alles andere wartet, bis V1 fertig ist.
 
@@ -14,8 +14,9 @@ Stand: 29.12.2026
 | `MILITAER.md` | Einheiten, Stadtschlachten, Moral, Gefangene, Technik, Urteil der Welt |
 | `ERWEITERUNGEN.md` | Zusatzideen, die noch nicht entschieden sind |
 | `IDEEN-2026-12-29.md` | Entscheidungen von Finn, auf denen alle Dateien beruhen |
+| `IDEENSTAND.md` | Abgleich: Welche Idee ist gebaut, welche kommt wann, welche fehlte im Plan |
 
-Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Was dort Entscheidung oder Wunsch von Finn ist, steht hier im Plan. Nur vier gewünschte Bausteine warten noch in `ERWEITERUNGEN.md` (Nr. 16 bis 19), weil ihr Umfang offen ist. Vorschläge zur Umsetzung und Zahlen aus den Kapiteln 48 bis 67 sind ungetestet und nur Startwerte. Überall, wo dort noch „2D“ steht (Kapitel 6, 29, 39 und die Folgen am Ende), gilt deshalb der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
+Dieser Plan sagt, was gebaut wird und in welcher Reihenfolge. Zahlen und Einzelheiten stehen in den anderen Dateien. Nennt eine davon für einen Baustein eine andere Etappe, gilt dieser Plan. In `IDEEN-2026-12-29.md` gehen jüngere Kapitel den älteren vor. Was dort Entscheidung oder Wunsch von Finn ist, steht hier im Plan. Die vier Bausteine aus `ERWEITERUNGEN.md` (Nr. 16 bis 19) haben jetzt die Pakete 7.17, 8.19, 9.3 und 4.23, ihr Umfang dort ist ein Vorschlag. Vorschläge zur Umsetzung und Zahlen aus den Kapiteln 48 bis 67 sind ungetestet und nur Startwerte. Überall, wo dort noch „2D“ steht (Kapitel 6, 29, 39 und die Folgen am Ende), gilt deshalb der 3D-Stil aus Kapitel 47. Werte mit dem Vermerk „Startwert“ sind Vorschläge und noch nicht im Spiel getestet.
 
 ## 0. Leitlinie: Spielspaß und Sinn zuerst
 
@@ -25,7 +26,7 @@ Dieser Satz von Finn steht über allen anderen Regeln. Das folgt daraus:
 
 | Grundsatz | Was er im Spiel heißt |
 |---|---|
-| Immer eine sinnvolle Entscheidung | Alle 1 bis 3 Minuten steht eine echte Wahl an. Niemand schaut nur zu |
+| Immer etwas Sinnvolles zu tun | Du kannst jederzeit selbst etwas anpacken: bauen, reisen, Gesetze, Aufgaben für Minister. Das Spiel fragt dich nur, wenn es wirklich wichtig ist. Nach der ersten Partie war die alte Vorgabe, alle 1 bis 3 Minuten eine Wahl zu stellen, zu viel |
 | Keine Fleißarbeit | Was sich wiederholt, gibst du an Minister, Generäle und Ämter ab |
 | Herausforderung wächst mit | Je mächtiger du wirst, desto größer und anders werden die Probleme |
 | Überraschungen mit Logik | Verrat und Krisen kommen unerwartet, sind im Rückblick aber erklärbar. Nie reiner Zufall |
@@ -124,7 +125,8 @@ In V1 entfallen die ersten beiden Schritte: Du bist gewählter Kanzler von Westd
 | Zeitraum | Was du tust |
 |---|---|
 | Jede Minute | Gebäude setzen, Engpässe lösen, Wege und Vorräte im Blick behalten |
-| Alle 1 bis 3 Minuten | Eine echte Wahl treffen: Depesche, Ereignis, Angebot, Gesetz, Befehl |
+| Wann du willst | Selbst eingreifen: Gesetz, Reise, Angebot, Aufgabe für einen Minister, Befehl |
+| Alle paar Monate | Eine große Frage, die auf deinen Tisch gehört. Den Alltag erledigen deine Minister, und wie oft sie fragen, stellst du ein |
 | Einmal im Spieljahr | Rangliste und Ziele prüfen, ab Etappe 7 den Haushalt verteilen |
 | Alle paar Jahre | Wahl oder Machtprobe, Krieg und Frieden, Großprojekt |
 | Über Jahrzehnte | Nachfolger aufbauen, neue Epoche, Vermächtnis |
@@ -157,8 +159,8 @@ Bots erreichen dieselben Meilensteine. Was es nur einmal gibt, bekommt der Erste
 
 | Was passiert | Wie es weitergeht | Ab Etappe |
 |---|---|---|
-| Abwahl | In V1 beginnst du neu oder spielst ohne Wahlen weiter. Mit V1.26 kommt ein dritter Weg dazu: 12 Monate Opposition, dann eine Neuwahl. Im Testlauf folgt das Urteil der Geschichte, und ein Nachfolger übernimmt Land, Schulden und Verträge. Ab Etappe 6b gibt es die volle Opposition | V1 und 3 |
-| Putsch oder Umsturz | Urteil und Nachfolger wie oben. Ab Etappe 8 kannst du stattdessen als Gestürzter weiterspielen | 3 |
+| Abwahl | In V1 beginnst du neu oder spielst ohne Wahlen weiter. Mit V1.26 kommt ein dritter Weg dazu: 12 Monate Opposition, dann eine Neuwahl. Später folgt das Urteil der Geschichte (N4), und ein Nachfolger übernimmt Land, Schulden und Verträge (6b.7). Beides ist noch nicht gebaut. Ab Etappe 6b gibt es die volle Opposition | V1 und 3 |
+| Umsturz, später auch Putsch | Heute beginnst du neu oder spielst ohne Wahlen weiter. Urteil und Nachfolger kommen wie oben, ab Etappe 8 kannst du stattdessen als Gestürzter weiterspielen | V1, dann 6b und 8 |
 | Hauptstadt erobert | Du musst um Frieden bitten, verhandelst die Bedingungen selbst und regierst unter Auflagen weiter. Mit Ausweichsitz (ab Etappe 8) kämpfst du von dort weiter | 4 |
 | Kapitulation | Bis Etappe 8 behält jeder Verlierer mindestens eine Region, auch Bots. Danach kann ein Land ganz besetzt werden, und seine Regierung geht ins Exil (Startwert) | 4 |
 | Tod oder Rücktritt | Der Nachfolger, den du aufgebaut hast, übernimmt | 6 |
@@ -770,7 +772,7 @@ Es gibt zwei Partien nebeneinander mit **einem Regelsatz**. Waren, Betriebe, Arb
 | | Westdeutschland 1950 | Europa-Testlauf |
 |---|---|---|
 | Zweck | erste spielbare Version, der große Knopf beim Start | Bots mit wenigen Staaten prüfen |
-| Du spielst | Westdeutschland als Demokrat | eines von acht Ländern, als Demokrat oder Diktator |
+| Du spielst | Westdeutschland als Demokrat | eines von acht Ländern als Demokrat, als eingesetzter Machthaber erst mit 6b.13 |
 | Heimatkarte | ganz Westdeutschland, sechs Bezirke, zehn Städte | Umland deiner Hauptstadt, ein Bezirk |
 | Andere Staaten | keiner handelt | acht handeln selbst. Die übrigen sind sichtbar, ihre Grenzen bleiben bis Etappe 5a geschlossen, Zwischenhändler handeln für sie |
 | Ein Monat | 24 Sekunden | 12 Sekunden |
@@ -789,7 +791,7 @@ Nach jeder Etappe gibt es etwas zum Ausprobieren. Zusätzlich gilt für jede die
 |---|---|---|
 | 1 | **Karte und Aufbau** (gebaut) | man Gebäude setzen kann und Träger sichtbar Waren liefern |
 | 2 | **Volk, Wahlen und erste Gesetze** (gebaut) | acht Gesetze durch das Parlament müssen und spürbar wirken, Schlagzeilen darauf reagieren und schlechte Politik zur Abwahl führt |
-| 3 | **Europa 1950 und erste Bots** (gebaut) | du eines von acht Ländern auf der echten Europakarte als Demokrat oder Diktator übernimmst, nach Abwahl oder Putsch mit einem Nachfolger weiterspielst und acht Staaten 100 Monate ohne Eingriff wachsen, handeln und nie stecken bleiben |
+| 3 | **Europa 1950 und erste Bots** (gebaut) | du eines von acht Ländern auf der echten Europakarte als Demokrat übernimmst, nach einer Abwahl neu beginnst oder ohne Wahlen weiterspielst und acht Staaten 100 Monate ohne Eingriff wachsen, handeln und nie stecken bleiben |
 | **V1** | **Erste spielbare Version: Westdeutschland 1950** (gebaut, Probe mit Neulingen offen) | siehe oben |
 | 4 | **Krieg und Stadtschlachten** | Nachschub, Gelände und Moral Schlachten entscheiden, du eine Hauptstadt Viertel für Viertel stürmen oder aushungern kannst, die Dauer dem Widerstand der Stadt folgt, ein Krieg vom Anlass bis zum Frieden durchspielbar ist, Gebiet ohne Truppen verloren geht, Gefangene im Frieden zählen und Bots geplant angreifen, sich verteidigen und Frieden suchen |
 | 5a | **Die ganze Welt: Länder und Diplomatie** | rund 80 Staaten 240 Monate flüssig laufen, selbst handeln und ihre Gründe nennen, jedes Land mit eigener Lage spielbar ist, eine gesperrte Meerenge Preise bewegt, Bots sinnvolle Gegenangebote machen und Sanktionen beiden Seiten messbar wehtun |
@@ -1010,6 +1012,7 @@ Die Regeln aus V1.2 bis V1.8 und V1.10 gelten zugleich im Europa-Testlauf, und d
 | V1.24 | Voreinstellungen und Stärke der Opposition | man vor dem Start Entspannt, Ausgewogen oder Unruhige Zeiten wählt, Ausgewogen Schritt für Schritt das heutige Spiel ist, ein Regler die Opposition sanft, normal, hart oder aus stellt, beides sich mitten in der Partie ändern lässt, ein alter Spielstand als Ausgewogen weiterläuft, jede Krise auf jeder Stufe ihren sichtbaren Grund behält und der Testspieler auf den drei Stufen messbar verschieden abschneidet (Kapitel 49, `WELT.md`, Abschnitt 10) | geplant |
 | V1.25 | Zweite Amtszeit | nach einem Sieg 48 Monate lang höchstens 4 Monate zwischen zwei Entscheidungen liegen, die Ansprüche sichtbar steigen und jeder an einem Wert hängt, den es schon gibt, Zuzug, Aufschwung und eigene Armee in einer Reihenfolge kommen, die aus der Lage folgt, eines von drei Großprojekten rund 40 Monate wächst und danach auf der Karte steht, die Versprechen aus dem Wahlkampf eingefordert werden und die Beraterin im Test auch die zweite Wahl gewinnen kann (Kapitel 50) | geplant |
 | V1.26 | Kurze Opposition | man nach einer verlorenen Wahl neben neuer Partie und freiem Spiel 12 Monate Opposition wählen kann, die Siegerin oder der Sieger nach Programm und nach denselben Regeln regiert, man jeden Monat genau eine von vier Aktionen hat, deren Folgen vorher dastehen, eine schlechte Regierung im Test deine Rückkehr leichter macht als eine gute und man das Land genau so übernimmt, wie es dann dasteht (Kapitel 50, `POLITIK.md`, Abschnitt 9) | geplant |
+| V1.27 | Krieg in der Westdeutschland-Partie | nach der ersten Wahl die Frage nach einer eigenen Armee kommt, ein Ja mit Zustimmung der Westmächte Soldaten, Kosten und Streit im Land bringt, ein begrenzter, erfundener Grenzstreit mit sichtbarem Grund zum Feldzug werden kann, der dieselben Regeln wie im Testlauf Europa nutzt, das Land währenddessen weiterläuft und man den Krieg auch vermeiden kann. Braucht 4.1 bis 4.4, 4.10, 4.21 und V1.25 | geplant |
 
 ### Gleich nach V1
 
@@ -1020,6 +1023,7 @@ Kleine Pakete, bevor Etappe 4 beginnt. N1 ist als erstes vorgeschlagen, N2 warte
 | N1 | Blick aus dem Bürofenster | man durch das Fenster Bonn im 3D-Stil der Karte sieht, Tageszeit, Wiederaufbau und Stimmung dort stimmen und eine gewonnene Wahl mit Feuerwerk gefeiert wird | vorgeschlagen |
 | N2 | „Soll ich das künftig selbst so regeln?“ | die Beraterin nach drei gleichen Entscheidungen hintereinander fragt, ein Klick daraus eine Regel macht, jede Regel sichtbar ist und sich jederzeit zurücknehmen lässt (`STAAT.md`, Abschnitt 6) | offen |
 | N3 | Kleine Zeichen auf der Karte | Kräne, Boote, Tiere, Wahlplakate und zuwachsende Betriebe zu sehen sind, jedes davon einem echten Wert folgt und die Karte auf der Stufe „Einfach“ flüssig bleibt. Dazu gehören Kerzen in den Fenstern bei Stromausfall und neue Läden, Reklame und Autos bei wachsendem Wohlstand (Kapitel 54) | vorgeschlagen |
+| N4 | Urteil der Geschichte | am Ende jeder Amtszeit, bei Abwahl und bei Sturz ein Urteil wie „Reformer“ dasteht, das mindestens zwei echte Gründe aus der Chronik nennt und im Geschichtsbuch bleibt, in beiden Partien (Kapitel 12). Der Nachfolger kommt mit 6b.7 | offen |
 
 ### Etappe 4: Krieg und Stadtschlachten
 
@@ -1047,8 +1051,9 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 ko
 | 4.18 | Verbände mit Namen | man Verbände benennt und ihnen ein Wappen gibt, ihre Taten in der Chronik stehen, eine befristete Waffenruhe Verwundete rettet und nach jeder Schlacht eine Auswertung mit Zeitraffer sagt, was den Ausschlag gab |
 | 4.19 | Widerstand gezielt senken | man vor und während einer Eroberung mit Kommandotrupp und Flugzeug Lager, Bahn, Kraftwerk, Funk und Brücke angehen kann, jede gelungene Aktion den Widerstand der Stadt sichtbar senkt und die geschätzte Dauer verkürzt, eine misslungene den Verteidiger warnt und beides vorher als Einschätzung dasteht (Kapitel 53) |
 | 4.20 | Kriegswille | beide Seiten einen Wert von 0 bis 100 haben, jede Änderung ihren Grund nennt, darunter Briefe von Soldaten in der Zeitung, unter 50 der Unmut und unter 25 der Druck zum Frieden messbar wächst, niemand Frieden über deinen Kopf hinweg schließt und Bots nach denselben Zahlen aufgeben (Kapitel 63) |
-| 4.21 | Ein ganzer Feldzug | ein erfundener Grenzstreit um eine Region mit einer Stadt von der Vorbereitung bis zum Frieden spielbar ist, im Kriegsrat zwei Pläne zur Wahl stehen, alle 1 bis 2 Monate eine echte Entscheidung kommt, dazwischen aber wie überall 1 bis 3 Minuten liegen, alle vier Ausgänge im Test vorkommen, ein begrenzter Krieg meist 6 bis 12 Monate dauert und danach eine Bilanz Gewinn, Verluste und Kosten nennt (Kapitel 63) |
+| 4.21 | Ein ganzer Feldzug | ein erfundener Grenzstreit um eine Region mit einer Stadt von der Vorbereitung bis zum Frieden spielbar ist, im Kriegsrat zwei Pläne zur Wahl stehen, alle 1 bis 2 Monate eine echte Entscheidung kommt, dazwischen aber genug Ruhe zum Zuschauen und Planen bleibt, alle vier Ausgänge im Test vorkommen, ein begrenzter Krieg meist 6 bis 12 Monate dauert und danach eine Bilanz Gewinn, Verluste und Kosten nennt (Kapitel 63) |
 | 4.22 | Gefechte mit mehr Tiefe | die fünf Schritte aus `MILITAER.md`, Abschnitt 6, einzeln dazukommen, ein Angriff von der Seite im Test weniger kostet als derselbe von vorn, ein Ausweichplan von selbst greift, zwei fremde Generäle dieselbe Stadt erkennbar verschieden verteidigen und jeder Schritt einzeln wieder entfallen kann (Kapitel 55) |
+| 4.23 | Militärakademie | man einen Schwerpunkt wählt (Angriff, Verteidigung, Täuschung), neue Generäle ihn mitbringen, ein Wechsel Jahre dauert und jeder Schwerpunkt in Testgefechten gegen einen anderen verliert (Kapitel 62) |
 
 ### Etappe 5a: Länder und Diplomatie
 
@@ -1106,7 +1111,7 @@ Spielbare Zwischenstände: nach 6a.3 und 6a.12 (Büro, Minister und Kabinett), n
 | 6a.8 | Wahlkampf, Reden und Versprechen | Reden im Radio und vom Balkon einzelne Gruppen und Regionen bewegen und ein gebrochenes Versprechen bei der nächsten Wahl Stimmen kostet |
 | 6a.9 | Gewerkschaften, Kirchen und Bewegungen | jeder dieser Akteure ein eigenes Ziel verfolgt, einen Termin im Büro verlangen kann und ein Grubenunglück nur nach langer Überlastung und einer Warnung der Gewerkschaft geschieht |
 | 6a.10 | Figuren und Spannungsregler | ein Gefallen oder eine Kränkung Jahre später zurückkommt, der Regler in Testläufen lange Ruhe und lange Hektik messbar verkürzt und nie ein Ereignis ohne Ursache entsteht |
-| 6a.11 | Eigener Stil, Reisen und Staatsbesuche | das Volk auf ein schlichtes oder protziges Büro anders reagiert, ein Besuch vor Ort Volksnähe bringt und auch schiefgehen kann, der Empfang eines Staatsgasts die Beziehung ändert und Fotos aus einem Krieg die Meinung zu Hause bewegen |
+| 6a.11 | Eigener Stil, Reisen und Staatsbesuche | das Volk auf ein schlichtes oder protziges Büro anders reagiert, ein Besuch vor Ort Volksnähe bringt und auch schiefgehen kann, der Empfang eines Staatsgasts die Beziehung ändert und Fotos aus einem Krieg die Meinung zu Hause bewegen. Ein großer Bau wird mit einer kleinen Szene eingeweiht, du bestimmst Redner und Ort, und die Stimmung dort steigt (Kapitel 44) |
 | 6a.12 | Kabinettstisch, Sitzung und Beziehungen | alle Minister am Tisch sitzen und ihre Haltung die Stimmung zeigt, in einer Sitzung über einen Streik mindestens zwei gegensätzliche Lösungen mit Folgen zur Wahl stehen, ein Unterlegener erst nach der dritten Niederlage in Folge Loyalität verliert, Freunde und Rivalen aus den Werten entstehen und messbar anders zusammenarbeiten und ein Minister ab 60 Ansehen zum möglichen Herausforderer wird. Jeder dritte Lagebericht liegt auf dem Tisch und hebt die drei wichtigsten Punkte des Quartals hervor. Erster Testfall sind Wirtschaft, Finanzen und Inneres mit je drei Bewerbern (Kapitel 64, `STAAT.md`, Abschnitt 5) |
 
 ### Etappe 6b: Staatsform, Grenzen und der Anführer als Mensch
@@ -1127,6 +1132,7 @@ Spielbare Zwischenstände: nach 6b.4 und 6b.12 (Wechsel der Staatsform), nach 6b
 | 6b.10 | Wandel der Zeit und Zeichen des Staates | jedes Jahrzehnt neue Forderungen bringt, Vorangehen und Bremsen verschiedene Gruppen verärgern, Personenkult nach einem Sturz als Erstes fällt, ein eingeführter Feiertag auf der Karte zu sehen ist, eine Gedenkstätte die Beziehung zweier Staaten über Jahrzehnte prägt und Briefmarken, Münzen und Geldscheine den Wandel im Sammelalbum festhalten. Veteranen treffen sich Jahre später in der Stadt ihrer Schlacht, und die Hymne erklingt bei Siegen und Staatsbesuchen (Kapitel 54 und 61) |
 | 6b.11 | Briefe, Tagebuch und Wochenschau | die Briefe der drei Familien den echten Zahlen folgen, Zensur sie schwärzt und das Tagebuch jede große Entscheidung von selbst festhält |
 | 6b.12 | Selbstputsch, entscheidende Nacht und Stil | ein Selbstputsch als sechster Auslöser mehrere Säulen zugleich kippt, die Nacht aus drei bis vier Entscheidungen ohne Uhr besteht und bei gleichem Rückhalt und gleichen Entscheidungen immer gleich ausgeht, ein Scheitern das Amt kostet und nicht die Partie, alle vier Gegenspieler auf vier Arten verschieden reagieren, die drei Stile nur die Gewichte der Machtstützen ändern und in 24 unsicheren Monaten Helfer ihren Lohn fordern. Minister mit dem Wert Freiheit treten aus Protest zurück, sobald eine Säule auf 0 fällt. Dieselbe Nacht lässt sich auch als Verteidiger der Demokratie gewinnen (Kapitel 65, `POLITIK.md`, Abschnitt 1) |
+| 6b.13 | Start als eingesetzter Machthaber | man im Testlauf Europa ein Land mit Diktatur übernimmt, dort ohne Wahl, aber mit den Stützen Militär, Partei und Volk regiert, ein Putsch sich ankündigt und beide Wege in Testpartien etwa gleich lange halten (Kapitel 3). Braucht 6b.1 und 6b.4 |
 
 ### Etappe 7: Geld und Wirtschaft
 
@@ -1150,6 +1156,7 @@ Spielbare Zwischenstände: nach 7.4 (Staatsfinanzen), nach 7.7 (Geld und Gegensp
 | 7.14 | Provinzen und Gouverneure | man Regionen zu Provinzen zusammenfasst, ein loyaler, ein korrupter und ein ehrgeiziger Gouverneur messbar verschiedene Ergebnisse bringen und jede Untreue vorher Zeichen zeigt |
 | 7.15 | Wahrzeichen | ein selbst gebautes Wahrzeichen Stolz, Ansehen und Besucher bringt und sein Verlust die Stimmung im ganzen Land trifft |
 | 7.16 | Handelskrieg und Währungskrieg | auf einen Zoll ein Gegenzoll folgen kann, vorher dasteht, welche Branchen in beiden Ländern leiden und wer wohl zuerst einknickt, jede Stufe einen Ausstieg hat und Abwerten oder Reserven einfrieren beiden Seiten messbar etwas kostet (Kapitel 58 und 59, `WELT.md`, Abschnitt 6) |
+| 7.17 | Steueroasen | ein kleiner Staat messbar Geld aus großen anzieht und man es dulden, bekämpfen oder selbst nutzen kann, jeder Weg mit Preis (Kapitel 59) |
 
 ### Etappe 8: Geheimdienst, Untergrund und Rückkehr
 
@@ -1175,6 +1182,7 @@ Spielbare Zwischenstände: nach 8.3 (Agenten und Erpressung), nach 8.9 (Sturz un
 | 8.16 | Spielen als Rebell | man nach einem Sturz ein Versteck wählt und wechselt, drei bis fünf Vertraute mit Rolle und Loyalität je Monat eine Aktion ausführen, vier verschiedene Aufträge leise oder laut möglich sind, einer davon als kleines Gefecht selbst spielbar ist, Rückzug als Ausgang zählt und der Jäger erkennbar auf wiederholte Muster reagiert (Kapitel 51, `POLITIK.md`, Abschnitt 9). Lager und Bürgerkrieg folgen in Etappe 10 |
 | 8.17 | Privatkonto, Luxus und Einfluss | das Konto getrennt von der Staatskasse ist und einen Sturz übersteht, man legal und illegal verdienen kann, drei Luxusgüter je einen Nutzen und einen Preis haben, ein gekaufter Einfluss nur hält, solange man zahlt, und ein ehrlicher Weg im Test gleich gut abschneidet. Nach dem Sturz eines Diktators droht die Beschlagnahme des Besitzes im Inland (Kapitel 58 und 65, `POLITIK.md`, Abschnitt 11) |
 | 8.18 | Persönliche Sanktionen und Erbe | andere Staaten Konten und Besitz im Ausland einfrieren können, du dasselbe gegen ihre Führung einsetzt, Umgehen etwas kostet und auffliegen kann und Kinder Vermögen, Firmen, Kontakte und alte Feinde erben (Kapitel 58 und 59) |
+| 8.19 | Geheimbünde | ein erfundener Bund an mindestens drei Hinweisen zu erkennen ist, man ihn beobachten, benutzen, ihm beitreten oder ihn zerschlagen kann und keiner mehr Einfluss hat als andere Akteure (Kapitel 60) |
 
 ### Etappe 9: Technik, Wettlauf und Abschreckung
 
@@ -1184,6 +1192,7 @@ Hier stehen bisher nur die Pakete aus Kapitel 66. Alles andere dieser Etappe wir
 |---|---|---|
 | 9.1 | Atomkrise, erster Testfall | ein Streit um einen Stützpunkt in einem Drittland über fünf Krisentage spielbar ist, bei stehender Weltzeit und ohne laufende Uhr, jeder Tag drei bis vier Züge mit Folgen zeigt, zwei Berater verschieden raten, der Fehlalarm mit und ohne rotes Telefon in höchstens drei Entscheidungen an den Meldungen zu erkennen ist und ein Einsatz eine zweite Bestätigung braucht (Kapitel 66, `MILITAER.md`, Abschnitt 10) |
 | 9.2 | Volle Atomkrise | aus jedem der vier Streitpunkte eine Krise über sieben Tage entstehen kann, alle vier Ausgänge erreichbar sind, Wissen aus Geheimdienst und früheren Treffen die rote Linie des Gegners aufdeckt, Staaten ohne Atomwaffen als Verbündete oder Vermittler mitspielen, die Rückschau die wahren Gründe des Gegners zeigt, Bots dieselben Züge benutzen und in 50 Bot-Partien im Mittel höchstens zwei Krisen in zehn Jahren kommen (Kapitel 66) |
+| 9.3 | Eigene Fahrzeuge entwerfen | man je Fahrzeug einen von drei Schwerpunkten wählt (Schutz, Tempo, Kosten), jeder Entwurf im Test ein Gegenmittel hat und Bots dasselbe dürfen (Kapitel 62) |
 
 ### Etappe 13: Epochen nach 1990
 
