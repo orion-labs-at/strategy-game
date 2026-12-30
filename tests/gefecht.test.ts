@@ -395,5 +395,14 @@ describe('Texte und Grenzen', () => {
     }
     expect(kampf).toBeGreaterThan(15); expect(dabei / kampf).toBeGreaterThan(0.85);
   });
+  it('zeigt in der Aufstellung die Wege des Plans über Straßen und Brücke, nicht quer durch Fluss und Häuser', () => {
+    const l = new Gefechtslauf(3, 0), { orte } = l.stadt;
+    for (const [plan, ueber, n] of [['aussen', ['hafen', 'werk', 'halle', 'dom'], 1], ['bruecke', ['brueckenkopf', 'dom'], 1], ['zange', ['hafen', 'dom'], 2]] as const) {
+      l.nimmPlan(plan); const wege = l.planwege(); expect(wege).toHaveLength(n);
+      for (const o of ueber) expect(wege[0].some(p => p[0] === orte[o][0] && p[1] === orte[o][1]), `${plan} über ${o}`).toBe(true);
+      for (const w of wege) w.forEach((p, i) => { expect(l.stadt.zeilen[p[1]][p[0]]).not.toBe('~'); if (i) expect(Math.max(Math.abs(p[0] - w[i - 1][0]), Math.abs(p[1] - w[i - 1][1]))).toBe(1); });
+    }
+    expect(new Gefechtslauf(3, 1).planwege()).toEqual([]);
+  });
   it('ein aufgegebenes Gefecht endet sofort und ohne Gründe', () => { const l = im(0); befiehl(l.k, 0, { art: 'aufgeben' }); expect([l.phase, schlussbericht(l.k, 0)!.gruende]).toEqual(['ende', []]); });
 });

@@ -6,7 +6,7 @@
  * Dazwischen zeichnet das Bild zwischen `vorher` und `lage` weich weiter. Bei einer offenen Frage steht `schritt` von selbst still.
  */
 import {
-  aufstellungProblem, aussicht, feldVon, gefahren, gefragt, haltNachPlan, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, naechsterSchritt, offen, ort, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, takte, viertelVon, weitZu, wegzeit, werteAus,
+  aufstellungProblem, aussicht, feldVon, gefahren, gefragt, haltNachPlan, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, kostenfeld, naechsterSchritt, offen, ort, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, suche, takte, viertelVon, weitZu, wegzeit, werteAus,
   type Haus, type Schlacht, type Truppenbefehl, type Verband, type Zustand,
 } from './logik/schlacht';
 import { ARTILLERIE, GENERAL, KAMPF, SCHLACHT, TRUPPEN, VIERTELKAMPF, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
@@ -270,6 +270,17 @@ export function besprechung(k: Schlacht, wir: Seite): Besprechungsansicht {
       return { punkte: [[leute.reduce((x, v) => x + v.x, 0) / n, leute.reduce((y, v) => y + v.y, 0) / n] as Punkt, ...t.etappen.map(o => stadt.orte[o])], verbaende: leute.map(v => v.name), haelt: !!t.halten };
     }) },
   };
+}
+/** Die Wege des Plans auf den Straßen der Stadt, je Trupp einer, vom vordersten Verband an. Wer hält, hat keinen. */
+export function planwege(k: Schlacht, wir: Seite): Punkt[][] {
+  const kopf = k.generaele[wir], frei = kostenfeld(k, false, wir, undefined, true);
+  return planVon(k, kopf.plan).trupps.flatMap((t, i) => {
+    const orte = t.etappen.map(o => ort(k, o)), erster = kopf.trupps[i].verbaende.map(nr => k.verbaende[nr]).sort((a, b) => weitZu(k, a, orte[0]) - weitZu(k, b, orte[0]))[0];
+    if (t.halten || !erster) return [];
+    const felder = [feldVon(k, erster)];
+    for (const o of orte) felder.push(...suche(k, felder.at(-1)!, frei, f => f === o) ?? []);
+    return [felder.map(f => punkt(k, f))];
+  });
 }
 const wort = (n: number): string => ZAHLWORT[n] ?? String(n);
 const zahlen = (k: Schlacht, wir: Seite): Record<string, string> => { const n = (s: Seite): string => wort(k.verbaende.filter(v => v.seite === s).length); return { eigene: n(wir), gegner: n(wir ? 0 : 1), barrikaden: wort(karteVon(k).plan.seiten[1].barrikaden), minuten: wort(DAUER / 60), stadt: karteVon(k).plan.name }; };

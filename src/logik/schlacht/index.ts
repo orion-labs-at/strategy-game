@@ -10,4 +10,4 @@ export { aussicht } from './general';
 export { kampfkraft, schritt } from './schlacht';
 export { alsText, ausText, neueSchlacht, SCHLACHTVERSION, stadtstand } from './start';
 export { aufstellungProblem } from './stellung';
-export { offen, wegzeit } from './wege';
+export { kostenfeld, offen, suche, wegzeit } from './wege';

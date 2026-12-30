@@ -1,5 +1,5 @@
 import {
-  ansage, aufstellungsgrund, BEFEHLSTEXTE, befiehl, ereignisse, frage, neueSchlacht, planschritt, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
+  ansage, aufstellungsgrund, BEFEHLSTEXTE, befiehl, ereignisse, frage, neueSchlacht, planschritt, planwege, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
   type Befehlsart, type Ereignis, type Ergebnis, type Planzeile, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Truppenbefehl, type Verbandsansicht,
 } from '../../schlachtsicht';
 import { AUSSICHT, BLEIBT, KEIN_SCHRITT, SCHON_SICHER } from './texte';
@@ -170,7 +170,7 @@ export class Gefechtslauf {
     return nicht && !nicht.e.ok ? { ok: true, bleibt: this.bleibt(nicht.b, nicht.e.grund) } : FERTIG;
   }
   /** Was der Plan aus der Besprechung als Nächstes vorsieht, zweimal je Sekunde nachgesehen. Führt der General, denkt er selbst daran. */
-  private planTakt = -1; private planzeile: Planzeile | null = null; private planweg: { fuer: string; punkte: Punkt[] } = { fuer: '', punkte: [] };
+  private planTakt = -1; private planzeile: Planzeile | null = null; private planweg: { fuer: string; punkte: Punkt[] } = { fuer: '', punkte: [] }; private planstand: { fuer: string; wege: Punkt[][] } = { fuer: '', wege: [] };
   naechstes(): Planzeile | null {
     if (this.phase !== 'gefecht' || this.general) return null;
     const { takt } = this.k; if (takt >> 1 !== this.planTakt) { this.planTakt = takt >> 1; this.planzeile = planschritt(this.k, this.wir); }
@@ -181,6 +181,12 @@ export class Gefechtslauf {
     const p = this.naechstes(), fuer = p ? `${p.leute}:${p.ziel}` : '';
     if (fuer !== this.planweg.fuer) { const v = p && vorschau(this.k, this.wir, { art: 'vorruecken', verbaende: p.leute.slice(0, 1), ziel: p.ziel }), von = p && this.eigene().find(x => x.nr === p.leute[0])?.lage; this.planweg = { fuer, punkte: v?.ok && von ? [von, ...v.wege[0].weg] : [] }; }
     return this.planweg.punkte;
+  }
+  /** In der Aufstellung stehen die Wege des Plans blass in der Stadt. */
+  planwege(): Punkt[][] {
+    const fuer = `${this.k.generaele[this.wir].plan}:${this.eigene().map(v => v.lage)}`;
+    if (fuer !== this.planstand.fuer) this.planstand = { fuer, wege: planwege(this.k, this.wir) };
+    return this.planstand.wege;
   }
   nachPlan(): Antwort {
     this.planTakt = -1; const p = this.naechstes(); this.planTakt = -1;

@@ -132,7 +132,7 @@ export class Schlachtschilder {
     for (const [w, h] of [[5, 'rgba(16,25,24,0.7)'], [2.4, f]] as const) { c.strokeStyle = h; c.lineWidth = w * k; c.beginPath(); c.ellipse(z.x, z.y, 25, 17, 0, 0, 7); c.moveTo(z.x - 33, z.y); c.lineTo(z.x - 14, z.y); c.moveTo(z.x + 14, z.y); c.lineTo(z.x + 33, z.y); c.moveTo(z.x, z.y - 25); c.lineTo(z.x, z.y - 10); c.moveTo(z.x, z.y + 10); c.lineTo(z.x, z.y + 25); c.stroke(); }
   }
   /** Was der Plan vorsieht: hell, breit und durchsichtig, wie mit Kreide auf der Karte. Niemand hat es befohlen. */
-  private vorhaben(w: readonly Punkt[]): void { const { c } = this, o = this.weich(this.ecken(w)); c.globalAlpha = 0.5; this.zug(o, 7, 'rgba(16,25,24,0.55)', [16, 13]); this.zug(o.slice(0, -1), 4, TEXT, [16, 13]); this.spitze(o, TEXT, 0.95); c.globalAlpha = 1; }
+  private vorhaben(w: readonly Punkt[]): void { const { c } = this, o = this.weich(this.ecken(w)); c.globalAlpha = 0.72; this.zug(o, 7, 'rgba(16,25,24,0.55)', [16, 13]); this.zug(o.slice(0, -1), 4, TEXT, [16, 13]); this.spitze(o, TEXT, 0.95); c.globalAlpha = 1; }
   /** Was ein gewählter Verband gerade tut, schmaler als ein neuer Befehl */
   private laufend(v: Verbandsansicht): void {
     if (!v.ziel) return;
