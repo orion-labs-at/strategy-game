@@ -507,6 +507,35 @@ export const ANLAESSE = {
     },
   },
 
+  /* ---------- Das Kabinett ---------- */
+  ministerRuecktritt: {
+    titel: '{kurz} wirft hin', schlecht: true, texte: {
+      rundfunk: ['Ein Stuhl im Kabinett ist frei. Die Regierung dankt für die Arbeit'],
+      schicht: ['{ganz} geht im Streit. Wer macht jetzt die Arbeit?'],
+      feld: ['{kurz} spannt aus. Der Karren steht noch auf dem Acker'],
+      boerse: ['Rücktritt am langen Tisch: {ganz} räumt den Schreibtisch'],
+      flugblatt: ['Selbst {kurz} hält es dort nicht mehr aus.'],
+    },
+  },
+  ministerEntlassen: {
+    titel: '{kurz} muss gehen', schlecht: true, texte: {
+      rundfunk: ['Die Regierung ordnet ihre Reihen neu'],
+      schicht: ['{ganz} entlassen: Hoffentlich weiß jemand, wo die Akten liegen'],
+      feld: ['{kurz} vom Hof geschickt. Mitten in der Saat'],
+      boerse: ['Entlassung im Kabinett: {ganz} bekommt Blumen und eine Kiste'],
+      flugblatt: ['Wer widerspricht, der fliegt. Fragt {kurz}.'],
+    },
+  },
+  interna: {
+    titel: 'Interna aus dem Kabinett', schlecht: true, texte: {
+      rundfunk: ['Berichte über Streit in der Regierung sind übertrieben'],
+      schicht: ['Aus dem Kabinett: „So schlecht war die Laune noch nie“', 'Oben wird gestritten, unten wird geschuftet'],
+      feld: ['Am langen Tisch wird geplaudert: Entschieden wird oben, erklärt wird unten', 'Im Kabinett kräht jeder Hahn für sich'],
+      boerse: ['Vertraulich, also in allen Blättern: Der Streit am langen Tisch', '{kurz} soll die Tür geworfen haben, hört man aus dem Flur'],
+      flugblatt: ['Sie sind sich nicht einig. Wir schon.'],
+    },
+  },
+
   /* ---------- Die Gegenseite ---------- */
   // Diese nüchterne Reihe steht nur in der Zeitung, wenn `darfScherzen` nein sagt, sonst GEGNERPRESSE und GEGNERTITEL.
   gegnerGeruecht: { titel: 'Drei Parteien suchen ein Gesicht', texte: { rundfunk: ['Die Parteien beraten, wer nächstes Jahr zur Wahl antritt'], schicht: ['Der Bund der Arbeit sucht einen Kandidaten'], feld: ['Der Hofbund sucht einen Kandidaten'], boerse: ['Die Freie Wirtschaft sucht einen Kandidaten'], flugblatt: ['Bald dürft ihr wählen. Redet darüber.'] } },

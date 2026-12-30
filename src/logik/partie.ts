@@ -17,6 +17,7 @@ import { bestand, notiere } from './chronik';
 import { entscheide, ereignisMonat } from './ereignisse';
 import { antworte, ausgangswert, bieteVertrag, handelsmonat, kuendige, setzeRegel, weltstaaten } from './handel';
 import { neueSteuern, setzeSteuer } from './haushalt';
+import { behalteStadt, beantworteMinister, entlasse, ernenne, gibAuftrag, redeMit, regleStaedte, setzeAbgabe, setzeRichtlinie, verteileAkte } from './kabinett';
 import { tempoVon } from './kennzahlen';
 import { kernbau, kernMonat, neuerKern } from './kern';
 import { baueInnenstadt, innenstadtMonat } from './innenstadt';
@@ -111,6 +112,9 @@ const NICHT_IN_LAND: Partial<Record<Aktion['art'], string>> = {
   vertrag: NUR_WELTMARKT, antworte: NUR_WELTMARKT, kuendige: NUR_WELTMARKT, projekt: 'Hier baust du selbst auf der Karte.', kernbau: 'Hier baust du selbst auf der Karte.',
 };
 
+const NUR_ALLEIN = 'Ein Kabinett gibt es nur, wenn du Westdeutschland allein regierst.';
+const NICHT_IN_EUROPA: Partial<Record<Aktion['art'], string>> = { ernenne: NUR_ALLEIN, entlasse: NUR_ALLEIN, abgabe: NUR_ALLEIN, richtlinie: NUR_ALLEIN, auftrag: NUR_ALLEIN, ministerfrage: NUR_ALLEIN, akte: NUR_ALLEIN, stadtfrage: NUR_ALLEIN, stadtvorbehalt: NUR_ALLEIN, mitreden: NUR_ALLEIN };
+
 /** Einziger Weg, auf dem Spieler und Bots die Partie verändern. `grund` steht als Begründung auf einem Vertragsangebot. */
 export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: string): Ergebnis {
   const e = befolge(p, staat, aktion, grund);
@@ -119,7 +123,7 @@ export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: stri
 }
 
 function befolge(p: Partie, staat: number, aktion: Aktion, grund?: string): Ergebnis {
-  const s = p.staaten[staat], nein = p.umfang === 'land' ? NICHT_IN_LAND[aktion.art] : undefined;
+  const s = p.staaten[staat], nein = (p.umfang === 'land' ? NICHT_IN_LAND : NICHT_IN_EUROPA)[aktion.art];
   if (nein) return { ok: false, grund: nein };
   switch (aktion.art) {
     case 'bauen': return baue(p, staat, aktion.typ, aktion.feld);
@@ -144,6 +148,16 @@ function befolge(p: Partie, staat: number, aktion: Aktion, grund?: string): Erge
     case 'schnapsidee': return erlasse(p, s, aktion.was);
     case 'innenstadt': return baueInnenstadt(p, s, aktion.stadt, aktion.stil);
     case 'duell': return duelliere(p, s, aktion.runde, aktion.antwort);
+    case 'ernenne': return ernenne(p, s, aktion.amt, aktion.wer);
+    case 'entlasse': return entlasse(p, s, aktion.amt);
+    case 'abgabe': return setzeAbgabe(s, aktion.amt, aktion.wie);
+    case 'richtlinie': return setzeRichtlinie(s, aktion.amt, aktion.was, aktion.an);
+    case 'auftrag': return gibAuftrag(p, s, aktion.amt, aktion.was, aktion.bezirk);
+    case 'ministerfrage': return beantworteMinister(p, s, aktion.amt, aktion.ja, a => befolge(p, staat, a));
+    case 'akte': return verteileAkte(p, s, aktion.an);
+    case 'stadtfrage': return regleStaedte(s, aktion.stil);
+    case 'stadtvorbehalt': return behalteStadt(s, aktion.stadt, aktion.an);
+    case 'mitreden': return redeMit(s, aktion.wie);
   }
 }
 

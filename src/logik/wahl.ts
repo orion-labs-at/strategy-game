@@ -4,6 +4,7 @@ import { je, klemme } from './felder';
 import { buendle, druckeSieg, gegenlauf, hinterher, istStation, nachDemSieg, uebernimm } from './gegner';
 import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
+import { raeumeStuehle } from './treue';
 import { melde } from './meldungen';
 import { drucke } from './presse';
 import { fasseZusammen, landesgruende, stoss } from './stimmung';
@@ -137,6 +138,7 @@ export function neuanfang(p: Partie): Ergebnis {
   p.ende = null;
   p.frei = true;
   delete s.gegner;
+  raeumeStuehle(s);
   for (const b of s.bezirke) { b.stimmung = je(GRUPPENLISTE, g => Math.max(b.stimmung[g], NEUANFANG.vertrauen)); b.nachhall = []; b.streik = null; b.streikAb = m + STREIK.pause; }
   q.gefahr = 0;
   q.versprechen = null;

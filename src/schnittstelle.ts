@@ -32,6 +32,7 @@ import {
 } from './weltsicht';
 
 import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegnersicht';
+import { kabinett, type Kabinettsansicht } from './kabinettsicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
 
@@ -71,6 +72,9 @@ export type { Duellansicht, Duellantwort, Gegenkandidat, Gegenstation, Gegenvers
 /** Feste Worte rund um die Gegenkandidatur: Überschriften, Knöpfe, Stempel. Platzhalter füllt `fuelle`, oft mit `gegnerworte`. */
 export { DUELLRAHMEN, GEGNERRAHMEN, gegnerworte, type Duellfrage, type Vorwurfsart } from './werte/gegnertexte';
 export type { Duellausgang } from './logik';
+export type { Angebot, Blase, Kabinettsansicht, Lagebericht, Laune, Sitzungsansicht, Stuhlansicht, Urteil } from './kabinettsicht';
+/** Personen, Ämter und Regler in Zahlen und Namen. Lebensläufe und Sprüche stehen in `werte/kabinetttexte.ts`. */
+export { AEMTER, AMTLISTE, MINISTER, MINISTERLISTE, ministerwerte, WERTNAMEN, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Ministerwerte, type Mitreden, type Richtlinie, type Wert as Ministerwert } from './werte/kabinett';
 export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';
@@ -445,6 +449,8 @@ export interface Spiel {
   gegner(nuechtern: boolean): Gegenkandidat | null;
   /** Wo gerade das Podest der Gegenseite steht, oder null. Rechnet jedes Mal neu. */
   kundgebung(nuechtern?: boolean): Kundgebung | null;
+  /** Deine Minister, ihre Aufgaben, Fragen und der Lagebericht. null im Testlauf Europa. Rechnet jedes Mal neu, also nicht in jedem Bild fragen. */
+  kabinett(): Kabinettsansicht | null;
   /** Region der eigenen Hauptstadt */
   heimat(): number;
   profil(): Profil;
@@ -531,6 +537,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     satire: () => satire(p),
     gegner: nuechtern => gegner(p, nuechtern),
     kundgebung: nuechtern => kundgebung(p, nuechtern),
+    kabinett: () => kabinett(p),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },
     kuriositaeten: () => geltende(p),
