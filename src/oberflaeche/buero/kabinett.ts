@@ -84,6 +84,16 @@ export class Kabinett implements Seite {
     this.entlaesst = null;
     this.b.neu();
   }
+  /** Pfeil links und rechts: zum Stuhl daneben */
+  private taste(e: KeyboardEvent): void {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], auf = this.stuhl ?? this.akte;
+    if (!d) return;
+    const s = this.k.stuehle[auf ? (nr(auf) + d + 3) % 3 : d > 0 ? 0 : 2];
+    e.preventDefault();
+    e.stopPropagation();
+    this.waehle(s);
+    document.querySelector<HTMLElement>(`.kb [data-merk="platz-${s.amt}"]`)?.focus({ preventScroll: true });
+  }
   /** Solange beraten wird, steht die Uhr. */
   get tagt(): boolean { return !!this.b.leitstand.kabinett?.sitzung && !this.vertagt && !this.b.leitstand.staat.auftritt; }
   /** Die Antworten in der Reihenfolge der Stühle. Wofür niemand spricht, das liegt auf dem freien Platz. */
@@ -123,7 +133,7 @@ export class Kabinett implements Seite {
     if (this.antritt && performance.now() > this.antritt.bis) this.antritt = null;
     const wort = (s: Stuhlansicht): string => s.person ? `${MINISTER[s.person].kurz} ${treuewort(s.treue)}` : `${s.name} ${TISCH.frei}`, licht = wahl ? nr(wahl.amt) : -1;
     const bild = tischbild(k.stuehle.map(s => ({ name: s.name, wer: s.person, laune: s.laune, setzt: this.neu.get(s.amt), brief: !s.person && ging(s, lage.zeit.monat) })), licht, false, `${TISCH.bild}: ${k.stuehle.map(wort).join(', ')}.`);
-    return h('div', { class: `kb${wahl ? ' waehlt' : ''}` },
+    return h('div', { class: `kb${wahl ? ' waehlt' : ''}`, onkeydown: (e: KeyboardEvent) => this.taste(e) },
       h('div', { class: 'kb-szene', 'data-merk': 'szene' }, bild, ...k.stuehle.map((s, i) => h('button', { class: 'kb-platz', 'data-merk': `platz-${s.amt}`, style: `--x:${PLATZ[i] - BREITE / 2}`, 'aria-pressed': String(this.stuhl === s.amt || this.akte === s.amt), 'aria-label': `${s.name}: ${s.person ? MINISTER[s.person].ganz : TISCH.frei}`, onclick: this.bald(() => this.waehle(s)) })), this.blase()),
       ...wahl ? this.bewerbung(wahl) : [h('div', { class: 'kb-spalten', 'data-merk': 'betrieb' }, ...k.stuehle.map(s => s.person ? this.karte(s, s.person) : this.leer(s)))],
       wahl ? null : k.stuehle.map(s => this.akte === s.amt && s.person ? this.mappe(s, s.person) : null).find(x => x),

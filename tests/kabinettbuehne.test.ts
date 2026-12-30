@@ -1,12 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { angebote, ministerfrage } from '../src/oberflaeche/buero/ministerteile';
 import { deins, ratsamt } from '../src/oberflaeche/berater';
+import { Kabinettsleiste } from '../src/oberflaeche/leiste';
+import type { Leitstand } from '../src/oberflaeche/leitstand';
 import { arme, koerper, ministerbild } from '../src/oberflaeche/minister';
 import { PLATZ, tischbild } from '../src/oberflaeche/buero/tischbild';
-import { AEMTER, AMTLISTE, BEWERBER, MINISTER, MINISTERLISTE, neuesSpiel, type Befehl, type Spiel } from '../src/schnittstelle';
+import { AEMTER, AMTLISTE, BEWERBER, MINISTER, MINISTERLISTE, neuesSpiel, type Befehl, type Blase, type Kabinettsansicht, type Spiel } from '../src/schnittstelle';
 import { Element, seite } from './seite';
 
-beforeEach(() => { vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); });
+beforeEach(() => { vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.stubGlobal('window', { addEventListener: () => {} }); });
 const neu = (): Spiel => { const s = neuesSpiel(7); s.befehl({ art: 'mitreden', wie: 'normal' }); return s; };
 const lies = (datei: string): string => readFileSync(new URL(`../src/${datei}`, import.meta.url), 'utf8');
 
@@ -71,6 +74,66 @@ describe('Elsbeth schweigt, wo jemand sitzt', () => {
     expect(deins(s.kabinett(), 'finanzen')).toBe(false);
     s.befehl({ art: 'abgabe', amt: 'finanzen', wie: 'ichSelbst' });
     expect(deins(s.kabinett(), 'finanzen')).toBe(true);
+  });
+});
+
+describe('Aufgaben und Fragen', () => {
+  const besetzt = (): Kabinettsansicht => { const s = neu(); for (const v of s.kabinett()!.vorschlag) s.befehl(v.aktion); return s.kabinett()!; };
+
+  it('zeigt drei Aufgaben und den Rest auf Wunsch, jede mit Urteil und einem Klick', () => {
+    const s = besetzt().stuehle[0], getan: Befehl[] = [], mehr = vi.fn();
+    expect(s.angebote.length).toBeGreaterThan(3);
+    const kurz = angebote(s, b => { getan.push(b); }, '', mehr) as unknown as Element, alle = angebote(s, () => {}) as unknown as Element;
+    expect(kurz.alle('button')).toHaveLength(4);
+    expect(alle.alle('button')).toHaveLength(s.angebote.length);
+    kurz.alle('button')[0].onclick!();
+    kurz.alle('button')[3].onclick!();
+    expect(getan).toEqual([s.angebote[0].aktion]);
+    expect(mehr).toHaveBeenCalledOnce();
+  });
+
+  it('fragt mit Fragezeichen, was, warum und was es kostet', () => {
+    const s = { ...besetzt().stuehle[1], frage: { text: 'Stein verkaufen', grund: 'Das Lager ist voll.', geld: 12, ja: { art: 'ministerfrage', amt: 'finanzen', ja: true }, nein: { art: 'ministerfrage', amt: 'finanzen', ja: false } } as const };
+    expect((ministerfrage(s, () => {}) as unknown as Element).text).toMatch(/Stein verkaufen\? .*Das Lager ist voll\..*etwa 12 Geld/i);
+  });
+
+  /** Gerade so viel Leitstand, dass die Leiste daneben stehen kann */
+  const leiste = (k: Kabinettsansicht, fuehrtEin = false) => {
+    const wurzel = new Element('div'), befehle: Befehl[] = [], monat = { monat: 0 };
+    const l = { wurzel, kabinett: k, lage: { startwert: 1, ende: null, zeit: monat }, berater: { kasten: new Element('aside'), fuehrtEin }, ende: { offen: false }, akte: { offen: false }, menue: { offen: false }, verdeckt: false, auswahl: 0, bauTyp: null, schlange: { bitte: () => 'ja' }, waehle: () => {}, tue: (b: Befehl) => { befehle.push(b); return { ok: true }; }, staat: { schlageAuf: vi.fn(), zeigeAmt: vi.fn() }, spiel: { entscheidungen: () => [] } };
+    const x = new Kabinettsleiste(l as unknown as Leitstand), blase = (): Element => wurzel.alle('kl-blase')[0];
+    return { x, l, befehle, monat, blase, da: () => { x.aktualisiere(); return x.spricht; } };
+  };
+  const mit = (blase: Blase | null): Kabinettsansicht => ({ ...besetzt(), blase });
+  const hinweis: Blase = { amt: 'finanzen', text: 'Klinkhammer wartet seit 6 Monaten auf eine Aufgabe.', knoepfe: [{ text: 'Zum Tisch', aktion: 'tisch' }, { text: 'Später', aktion: 'weg' }] };
+
+  it('ein weggeklickter Hinweis ruht ein halbes Jahr, auch wenn sich darin die Zahl ändert', () => {
+    const p = leiste(mit(hinweis));
+    expect(p.da()).toBe(true);
+    p.blase().alle('button')[1].onclick!();
+    expect(p.da()).toBe(false);
+    p.monat.monat = 3;
+    p.l.kabinett = mit({ ...hinweis, text: 'Klinkhammer wartet seit 9 Monaten auf eine Aufgabe.' });
+    expect(p.da()).toBe(false);
+    p.monat.monat = 6;
+    expect(p.da()).toBe(true);
+  });
+
+  it('„Alt oder neu?“ wartet die Einführung ab, ein drohender Rücktritt nicht', () => {
+    const k = besetzt(), wahlen = k.staedte.wahlen.map(w => ({ text: w.name, aktion: w.aktion }));
+    expect(leiste({ ...k, staedte: { ...k.staedte, offen: true }, blase: { amt: 'wirtschaft', text: 'Alt oder neu?', knoepfe: wahlen } }, true).da()).toBe(false);
+    expect(leiste(mit(hinweis), true).da()).toBe(true);
+  });
+
+  it('dieselbe Frage steht nie zweimal da', () => {
+    const p = leiste(mit({ amt: 'finanzen', text: 'Stein verkaufen?', knoepfe: [{ text: 'Mach das', aktion: { art: 'ministerfrage', amt: 'finanzen', ja: true } }] }));
+    expect(p.da()).toBe(true);
+    p.x.offen = 'finanzen';
+    expect(p.da()).toBe(false);
+    p.x.offen = 'inneres';
+    expect(p.da()).toBe(true);
+    p.blase().alle('button')[0].onclick!();
+    expect(p.befehle).toEqual([{ art: 'ministerfrage', amt: 'finanzen', ja: true }]);
   });
 });
 
