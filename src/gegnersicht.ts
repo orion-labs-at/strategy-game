@@ -362,20 +362,19 @@ export function nachspiel(p: Partie, { monat: wann, anteil, gewonnen, rechnung }
   };
 }
 
-const FUNK: readonly string[] = [T.duell, T.zugehoert, T.geprueft];
 /**
  * Fasst am Wahlabend alles, was die Gegenseite gekostet hat, in einer Zeile zusammen, und alles aus dem Radioduell in einer zweiten. Die Einzelposten ergeben auch gerundet genau ihre Zeile.
  * Warst du im Studio, steht die zweite immer da, auch wenn davon kaum etwas übrig ist.
  */
 export function fasseGegenseite(p: Partie, wahl: number, gruende: readonly Grund[]): { text: string; zahl: number; immer?: boolean; posten?: { text: string; zahl: number }[] }[] {
-  const g = p.staaten[SPIELER].gegner, d = g?.wahl === wahl && !g.duell?.vertreten ? g.duell : undefined, funk = gruende.filter(([text]) => d && FUNK.includes(text)), punkte = funk.map(([, zahl]) => zahl), teile = aufgeteilt(punkte);
-  const zeilen: ReturnType<typeof fasseGegenseite> = buendle(g?.wahl === wahl ? g.partei : undefined, gruende.filter(x => !funk.includes(x)).map(([text, zahl]) => ({ text, zahl }))).map(({ text, zahl, ihre }) => {
+  const g = p.staaten[SPIELER].gegner, da = g?.wahl === wahl ? g : undefined, d = da?.duell?.vertreten ? undefined : da?.duell, zeilen = buendle(da?.partei, gruende.map(([text, zahl]) => ({ text, zahl })));
+  if (d && !zeilen.some(x => x.text === T.duell)) zeilen.push({ text: T.duell, zahl: 0, ihre: [] });
+  return zeilen.map(({ text, zahl, ihre }) => {
     if (!ihre) return { text, zahl };
-    const kosten = aufgeteilt(ihre.map(x => -x.zahl));
-    return { text, zahl, posten: ihre.map((x, i) => ({ text: x.text.slice(text.length + 2), zahl: -kosten[i] })).filter(x => x.zahl) };
+    const vz = zahl < 0 ? -1 : 1, teile = aufgeteilt(ihre.map(x => vz * x.zahl)), funk = text === T.duell, posten = ihre.map((x, i) => ({ text: funk ? x.text : x.text.slice(text.length + 2), zahl: vz * teile[i] })).filter(x => x.zahl);
+    // Ein einziger Posten aus dem Radio wäre dieselbe Zeile noch einmal.
+    return funk ? { text: d ? fuelle(ABENDTEXTE.duellZeile, { stand: fuelle(D.stand, duellstand(d)) }) : text, zahl, immer: !!d, posten: posten.length > 1 ? posten : [] } : { text, zahl, posten };
   });
-  if (d) zeilen.push({ text: fuelle(ABENDTEXTE.duellZeile, { stand: fuelle(D.stand, duellstand(d)) }), zahl: punkte.reduce((n, x) => n + x, 0), immer: true, posten: funk.map(([text], i) => ({ text, zahl: teile[i] })).filter(x => x.zahl) });
-  return zeilen.sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl));
 }
 
 /** Wo gerade ein Podest steht: diesen Monat, sonst schon für den nächsten. Sucht jedes Mal neu, also nicht in jedem Bild fragen. null, wenn niemand redet oder kein Platz ist */

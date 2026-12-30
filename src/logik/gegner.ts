@@ -81,10 +81,13 @@ export const gegnerkosten = (s: Staat, text?: string): number => -imLand(s, (i, 
 interface Posten { text: string; zahl: number; hilft?: string }
 /** Läuft dieser Grund unter dem Namen dieser Figur? */
 export const istVon = (partei: Oppositionspartei, text: string): boolean => text.startsWith(`${gegnerfigur(partei).kurz}: `);
-/** Am Wahlabend zählt die Gegenseite als ein Posten, im Text wie in der Tabelle, samt dem, was darin steckt. Das Größte zuerst */
+const FUNK: readonly string[] = [GEGNERRAHMEN.duell, GEGNERRAHMEN.zugehoert, GEGNERRAHMEN.geprueft];
+/** Am Wahlabend zählt die Gegenseite als ein Posten und das Radioduell als einer, im Text wie in der Tabelle, samt dem, was darin steckt. Das Größte zuerst */
 export function buendle(partei: Oppositionspartei | undefined, gruende: readonly Posten[]): (Posten & { ihre?: Posten[] })[] {
-  const ihre = partei ? gruende.filter(x => istVon(partei, x.text)) : [];
-  return ihre.length ? [...gruende.filter(x => !ihre.includes(x)), { text: gegnerfigur(partei!).kurz, zahl: ihre.reduce((n, x) => n + x.zahl, 0), hilft: THEMEN.gegenseite.hilft, ihre }].sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl)) : [...gruende];
+  if (!partei) return [...gruende];
+  const ihre = gruende.filter(x => istVon(partei, x.text)), funk = gruende.filter(x => FUNK.includes(x.text)), summe = (liste: Posten[]) => liste.reduce((n, x) => n + x.zahl, 0);
+  const pakete = [{ text: gegnerfigur(partei).kurz, zahl: summe(ihre), hilft: THEMEN.gegenseite.hilft, ihre }, { text: GEGNERRAHMEN.duell, zahl: summe(funk), hilft: funk[0]?.hilft, ihre: funk }].filter(x => x.ihre.length);
+  return [...gruende.filter(x => !ihre.includes(x) && !funk.includes(x)), ...pakete].sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl));
 }
 
 /** Was es heute vorzuwerfen gibt, das Wichtigste zuerst: nur Taten seit der letzten Wahl, und nur, was noch offen ist. */

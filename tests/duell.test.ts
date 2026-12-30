@@ -353,17 +353,28 @@ describe('Am Wahlabend', () => {
   const punkte = (n: number): number => Math.round(n * 10), summe = (liste: readonly { zahl: number }[]): number => liste.reduce((n, x) => n + punkte(x.zahl), 0);
 
   it('steht immer eine Zeile da, wie das Duell ausging und was davon übrig war, und sie geht auf', () => {
-    for (const [stand, posten, ...antworten] of [['2 zu 0', ['Das Land hat zugehört', 'Radioduell'], 1, 0, 1, 0], ['3 zu 0', ['Radioduell', 'Die Presse rechnet nach', 'Das Land hat zugehört'], 1, 2, 2, 2], ['0 zu 0', [], 1], ['1 zu 0', ['Radioduell', 'Die Presse rechnet nach'], 1, 2]] as [string, string[], ...number[]][]) for (const nuechtern of [true, false]) {
+    for (const [stand, posten, ...antworten] of [['2 zu 0', ['Das Land hat zugehört', 'Radioduell'], 1, 0, 1, 0], ['3 zu 0', ['Radioduell', 'Die Presse rechnet nach', 'Das Land hat zugehört'], 1, 2, 2, 2], ['0 zu 0', [], 1], ['1 zu 0', [], 1, 0], ['1 zu 0', ['Radioduell', 'Die Presse rechnet nach'], 1, 2]] as [string, string[], ...number[]][]) for (const nuechtern of [true, false]) {
       const { zeilen, anteil, gegner: g } = abend(nuechtern, [HALB, WORT], ...antworten), [zeile, ...mehr] = zeilen.filter(z => /Radioduell|zugehört|rechnet nach/.test(z.text));
       expect([zeile.text, mehr]).toEqual([`Radioduell: ${stand}`, []]);
       expect(zeile.posten!.map(x => x.text).sort()).toEqual([...posten].sort());
-      expect(summe(zeile.posten!)).toBe(punkte(zeile.zahl) || 0);
-      expect(zeile.anzeige).toMatch(posten.length ? /^[+−]\d/ : /^±0$/);
+      if (posten.length) expect(summe(zeile.posten!)).toBe(punkte(zeile.zahl));
+      expect(zeile.anzeige).toMatch(stand === '0 zu 0' ? /^±0$/ : /^[+−]\d/);
       expect(summe(zeilen), 'mit dieser Zeile stimmt die Rechnung immer noch').toBe(punkte(zehntelProzent(anteil)));
       expect(g!.saetze.filter(t => t.includes('Radioduell'))).toHaveLength(1);
     }
     const verloren = abend(true, [WORT], 1, 0, 0, 1).zeilen.find(z => z.text === 'Radioduell: 0 zu 2')!;
     expect([verloren.zahl < 0, verloren.posten!.find(x => x.text === 'Das Land hat zugehört')!.zahl < 0]).toEqual([true, true]);
+  });
+
+  it('auch im Text ist das Radioduell ein Posten: Beifall und Nachprüfung stehen nie einzeln da', () => {
+    const p = sendung([WORT, HALB]), [s] = p.staaten;
+    studio(p, 2, 2, 2);
+    setzeStimmung(p, 40);
+    for (const m of [SENDUNG + 1, WAHL.erste]) { zumMonat(p, m); politikMonat(p, s, 1, urnen(p, s)); }
+    const w = wahlabend(p)!, schlimm = w.zeilen.filter(z => z.art === 'grund' && z.zahl < 0).map(z => z.text.split(': ')[0]);
+    expect(p.ende!.gruende.map(([t]) => t)).toEqual(schlimm.slice(0, 3));
+    expect(p.ende!.text).toContain('„Radioduell“');
+    expect(p.ende!.text).not.toMatch(/rechnet nach|zugehört/);
   });
 
   it('wer nicht im Studio war, liest das in einem Satz', () => {
