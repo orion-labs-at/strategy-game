@@ -62,7 +62,10 @@ export function ruinenwand(m: Modell, p: P, q: P, hoch: readonly number[], { dic
     male(() => {
       for (let e = 0; e < voll; e++) {
         const u = y(e), o = y(e + 1), s = u + (e ? 0.05 : 0.035), t = o - 0.034, f = e % 2 ? dunkel : hell;
-        m.quader(x + a * 0.15, u, 0, a * 0.3, o - u, dick, f).quader(x + a * 0.85, u, 0, a * 0.3, o - u, dick, f).quader(x + a / 2, u, 0, a * 0.4, s - u, dick, f).quader(x + a / 2, t, 0, a * 0.4, o - t, dick, f);
+        // Ein Rahmen um das leere Fenster, vorn und hinten, dazu die Laibung. Volle Quader hätten doppelt so viele Flächen, die nie jemand sieht.
+        const l0 = x + a * 0.3, r0 = x + a * 0.7, rahmen: [number, number, number, number][] = [[x, u, l0, o], [r0, u, x + a, o], [l0, u, r0, s], [l0, t, r0, o]];
+        for (const [i0, j0, i1, j1] of rahmen) m.flaeche([i0, j0, d], [i1, j0, d], [i1, j1, d], [i0, j1, d], f).flaeche([i1, j0, -d], [i0, j0, -d], [i0, j1, -d], [i1, j1, -d], f);
+        m.flaeche([l0, s, d], [l0, s, -d], [l0, t, -d], [l0, t, d], dunkel).flaeche([r0, s, -d], [r0, s, d], [r0, t, d], [r0, t, -d], dunkel).flaeche([l0, s, d], [r0, s, d], [r0, s, -d], [l0, s, -d], hell);
       }
       // Bruchkante: schräg zu den Nachbarn, oben sieht man den Ziegel
       const u = y(voll), A: P = [x, u, d], B: P = [x + a, u, d], C: P = [x + a, re, d], D: P = [x, li, d], M: P = [x + a * 0.55, Math.max(u, y(g)), d], h = (v: P): P => [v[0], v[1], -d];
@@ -84,11 +87,15 @@ export function hausmodell(typ: Haustyp, breit: 1 | 2, stufe: Stufe): Modell {
     if (ecke) m.bei(0, 0, 0, Math.PI / 2, () => front(m, 0, TIEF, 0, n, 2, -1, stufe));
     else for (let k = 0; k < n - 1; k++) m.fenster(2, TIEF, -r + 0.13, -l - 0.13, achsen, EG + 0.036 + ETAGE * k, 0.08, 0.09, GLAS, '');
     if (ecke) {
-      const zelt = (g: number): void => { dach(m, () => m.walmdach(-TIEF / 2, h, -TIEF / 2, TIEF, 0.23 * g, TIEF, '#ffffff', 0.035)); };
-      if (!stufe) zelt(1); else { // Eine Ecke des Dachs fehlt, darunter sieht man Ruß und Balken
+      if (!stufe) dach(m, () => { // Walm nach außen, zu den Nachbarn läuft der First weiter. Ein Zeltdach ließe deren Giebel stehen.
+        const u = 0.055, k = h + 0.004, F = h + 0.24, w = -TIEF, H = -TIEF / 2, S: P = [H, F, H], A: P = [w, F, H], B: P = [H, F, w];
+        m.flaeche([w, k, u], [u, k, u], S, A, '#ffffff').flaeche([u, k, u], [u, k, w], B, S, '#ffffff'); m.dreieck([w - u, k, w - u], A, S, '#ffffff'); m.dreieck([w - u, k, w - u], S, B, '#ffffff');
+        for (const [a, b] of [[[w, k, u], [u, k, u]], [[u, k, u], [u, k, w]]] as [P, P][]) m.flaeche([a[0], h - 0.02, a[2]], [b[0], h - 0.02, b[2]], b, a, '#b9b0a4');
+      }); else { // Eine Ecke des Dachs fehlt, darunter sieht man Ruß und Balken
         dach(m, () => { m.dreieck([l, h + 0.02, -TIEF], [l, h + 0.02, 0.03], [-TIEF / 2, h + 0.24, -TIEF / 2], '#ffffff'); m.dreieck([0.03, h + 0.02, -TIEF], [l, h + 0.02, -TIEF], [-TIEF / 2, h + 0.24, -TIEF / 2], '#ffffff'); m.quader(-TIEF / 2, h, -TIEF / 2, TIEF + 0.05, 0.022, TIEF + 0.05, '#d8d2c6'); });
         m.quader(-TIEF / 2, h + 0.022, -TIEF / 2, TIEF * 0.94, 0.006, TIEF * 0.94, RUSS); for (const [x, z] of [[0, 0], [-0.3, 0.02], [0.02, -0.3]]) m.balken([x, h + 0.03, z], [-TIEF / 2, h + 0.24, -TIEF / 2], 0.022, HOLZ);
       }
+      if (!stufe) putz(m, () => { const F = h + 0.235, w = -TIEF, H = -TIEF / 2; m.dreieck([w, h, w], [w, h, 0], [w, F, H], '#efe6d6'); m.dreieck([0, h, w], [w, h, w], [H, F, w], '#efe6d6'); });
       if (turm) { putz(m, () => m.rohr(-0.03, EG, -0.03, 0.1, 0.1, h - EG + 0.09, '#fffaf0', 8, '')); if (!stufe) m.rohr(-0.03, h + 0.09, -0.03, 0.12, 0.075, 0.07, KUPFER, 8, '').rohr(-0.03, h + 0.16, -0.03, 0.075, 0, 0.13, KUPFER, 8); else m.rohr(-0.03, h + 0.09, -0.03, 0.1, 0.06, 0.04, RUSS, 8); }
     } else sattel(m, l, r, h, typ === 'schlicht' ? 0.19 : 0.23, stufe === 1);
     if (typ === 'erker' && !stufe) for (const x of breit > 1 ? [-0.28, 0.28] : [0]) {

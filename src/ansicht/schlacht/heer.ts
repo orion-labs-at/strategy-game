@@ -49,12 +49,12 @@ export class Heer {
     const teil = (f: { geometrie(): BufferGeometry }, n: number, durch = ''): Reihe => new Reihe(G, f.geometrie(), n, stoff, wirft, durch), ring = (f: { geometrie(): BufferGeometry }, n: number): Reihe => { const r = new Reihe(G, f.geometrie(), n, flach, false); r.netz.receiveShadow = false; return r; };
     this.r = {
       mann: teil(kaempfer(false), V * 8, HELL), gegner: teil(kaempfer(true), V * 8, '#ff9a30'), gefangen: teil(gefangener(), V * 4), bein: teil(beinchen(), V * 20), wanne: teil(wanne(), V, HELL), turm: teil(turm(), V, HELL), lafette: teil(lafette(), V, HELL), rohr: teil(rohr(), V), laster: teil(lastwagen(), V),
-      stange: teil(stange(), V * 3), blau: teil(tuch(0), V), orange: teil(tuch(1), V), weiss: teil(tuch(2), V * 2), ringBlau: ring(kreis(1, 0.6, 0.665, '#4f93d2', 0), V), ringOrange: ring(kreis(12, 0.59, 0.675, '#ff9a30', 0.4), V), ringWahl: ring(kreis(1, 0.69, 0.75, '#ffffff', 0), V), ringZiel: ring(kreis(4, 0.86, 1, '#ffffff', 0.3), V * 2),
+      stange: teil(stange(), V * 3), blau: teil(tuch(0), V), orange: teil(tuch(1), V), weiss: teil(tuch(2), V * 2), ringBlau: ring(kreis(1, 0.6, 0.665, '#4f93d2', 0), V), ringOrange: ring(kreis(12, 0.59, 0.675, '#ff9a30', 0.4), V), ringWahl: ring(kreis(1, 0.69, 0.75, '#ffffff', 0), V), ringZiel: ring(kreis(4, 0.9, 1, '#ffffff', 0.34), V * 2),
     };
   }
 
-  /** Ein Ring am Boden, der sich um das Ziel eigener Granaten zusammenzieht */
-  ziel(feld: Punkt, noch: number): void { const [x, z] = this.g.lege(...feld); this.r.ringZiel.setze(x, 0.04, z, 0.4, 0.35 + noch * 0.75, '#ffd84a'); }
+  /** Ein Ring am Boden, der sich um das Ziel eigener Granaten zusammenzieht. `noch` läuft von 1 bis 0. */
+  ziel(feld: Punkt, noch: number): void { const [x, z] = this.g.lege(...feld); this.r.ringZiel.setze(x, 0.04, z, 0.4, 0.32 + noch * 0.42, '#ffd84a'); }
 
   zeichne(liste: readonly Verbandsansicht[], salven: readonly Salve[], l: Heereslage): void {
     const da = new Set<number>(); this.staub.length = 0;
@@ -102,10 +102,10 @@ export class Heer {
     if (v.haltung !== 'ergeben') (v.deiner ? r.ringBlau : r.ringOrange).setze(X, 0.03, Z, v.deiner || l.ruhig ? 0 : l.sekunden * 0.12, 1, blass ? '#8f8f88' : '#ffffff');
     if (l.auswahl.includes(v.nr)) r.ringWahl.setze(X, 0.034, Z, 0, 1, '#ffd84a'); else if (l.zeiger === v.nr) r.ringWahl.setze(X, 0.034, Z, 0, 1, '#fff6dc');
     if (v.art === 'infanterie') this.infanterie(v, s, l, f, neige, hin, geht, blass); else if (v.art === 'panzer') this.panzer(v, s, l, f, neige, hin, geht, blass); else this.artillerie(v, s, l, f, neige, geht, blass);
-    // Die Fahne weht über den Dächern und sagt, wem der Verband gehört.
-    if (v.haltung === 'ergeben') return;
+    // Die Fahne weht über den Dächern und sagt, wem der Verband gehört. Wer nur zuletzt gesehen wurde, trägt keine.
+    if (v.haltung === 'ergeben' || blass) return;
     const [fx, fy] = rueckeFrei(g.stadt.breite, l.frei, x - Math.cos(s.w) * 0.8 - Math.sin(s.w) * 0.5, y + Math.sin(s.w) * 0.8 - Math.cos(s.w) * 0.5, 0.1), [FX, FZ] = g.lege(fx, fy), weht = l.ruhig ? 0 : Math.sin(l.sekunden * 2.3 + v.nr) * 0.16;
-    r.stange.setze(FX, 0, FZ, 0, 1.15); (v.deiner ? r.blau : r.orange).setze(FX, 0.77, FZ, 0.35 + weht, 1.15, blass ? '#a8a49a' : '#ffffff'); wirkung.schatten(FX, FZ, 0.16);
+    r.stange.setze(FX, 0, FZ, 0, 1.15); (v.deiner ? r.blau : r.orange).setze(FX, 0.77, FZ, 0.35 + weht, 1.15); wirkung.schatten(FX, FZ, 0.16);
   }
 
   private infanterie(v: Verbandsansicht, s: Stand, l: Heereslage, f: string, neige: number, hin: Punkt | null, geht: boolean, blass: boolean): void {
@@ -120,7 +120,7 @@ export class Heer {
       m.da = klemme(m.da + (i < voll ? 1 : -1) * l.vergangen / 0.5, 0, 1); if (!m.da) { delete s.leute[i]; continue; }
       const [X, Z] = g.lege(m.x, m.y), w = m.w + neige, unterwegs = m.tempo > 0.3 && !blass, weg = m.weg * 7.2; if (unterwegs) laeuft++;
       const kniet = !unterwegs && !ergeben && (v.haltung === 'duckt' || i < 4 && (v.haltung === 'kniet' || feuert)), hoch = (kniet ? v.haltung === 'duckt' ? 0.062 : 0.075 : 0.128) * GROSS - (1 - m.da) * 0.32, vor = unterwegs ? flieht ? 0.36 : 0.16 : kniet ? v.haltung === 'duckt' ? 0.62 : 0.1 : 0, F = m.da < 1 ? FARBE.blass : f, hell = v.deiner || blass || m.da < 1;
-      const koerper = ergeben ? r.gefangen : v.deiner ? r.mann : r.gegner; koerper.setze(X, hoch + (unterwegs && !l.ruhig ? Math.abs(Math.sin(weg)) * 0.014 : 0), Z, w, GROSS, hell || ergeben ? F : '#ffffff', vor);
+      const koerper = ergeben ? r.gefangen : v.deiner || blass ? r.mann : r.gegner; koerper.setze(X, hoch + (unterwegs && !l.ruhig ? Math.abs(Math.sin(weg)) * 0.014 : 0), Z, w, GROSS, hell || ergeben ? F : '#ffffff', vor);
       for (const b of [-1, 1]) { const a = unterwegs ? Math.sin(weg) * (flieht ? 0.85 : 0.6) * b : kniet ? (b > 0 ? -1.35 : 0.9) : 0.06 * b; B.makeRotationX(a).setPosition(b * 0.028, 0, kniet ? b * 0.015 : 0); r.bein.setze(X, hoch, Z, w, GROSS, hell || ergeben ? F : '#6f605a', 0, B); }
       wirkung.schatten(X, Z, 0.24 * m.da);
       if (!feuert || unterwegs || m.da < 1) continue;
@@ -163,7 +163,7 @@ export class Heer {
       r.laster.setze(LX, 0, LZ, wagen.w + neige, 1.45, blass ? FARBE.blass : '#ffffff'); wirkung.schatten(LX, LZ, 0.36, 0.7, wagen.w + neige); if (wagen.tempo > 0.4 && !blass) this.staub.push([LX, LZ, wagen.w + neige, l.sekunden + i, 1]);
       if (angehaengt) continue;
       // Zwei Mann je Geschütz: einer kniet am Rohr, einer reicht an
-      for (const [a, b, steht] of [[-0.24, -0.16, 0], [0.24, -0.2, 1]] as const) { const kx = X + a * Math.cos(w) + b * Math.sin(w), kz = Z - a * Math.sin(w) + b * Math.cos(w), duckt = v.haltung === 'duckt' || !steht, hoch = (duckt ? 0.075 : 0.128) * GROSS - unten; (v.deiner ? r.mann : r.gegner).setze(kx, hoch, kz, w + (steht ? -0.5 : 0.4), GROSS, v.deiner || blass ? F : '#ffffff', duckt ? 0.2 : 0); for (const c of [-1, 1]) { B.makeRotationX(duckt ? (c > 0 ? -1.35 : 0.9) : 0.06 * c).setPosition(c * 0.028, 0, 0); r.bein.setze(kx, hoch, kz, w, GROSS, v.deiner || blass ? F : '#6f605a', 0, B); } wirkung.schatten(kx, kz, 0.24); }
+      for (const [a, b, steht] of [[-0.24, -0.16, 0], [0.24, -0.2, 1]] as const) { const kx = X + a * Math.cos(w) + b * Math.sin(w), kz = Z - a * Math.sin(w) + b * Math.cos(w), duckt = v.haltung === 'duckt' || !steht, hoch = (duckt ? 0.075 : 0.128) * GROSS - unten; (v.deiner || blass ? r.mann : r.gegner).setze(kx, hoch, kz, w + (steht ? -0.5 : 0.4), GROSS, v.deiner || blass ? F : '#ffffff', duckt ? 0.2 : 0); for (const c of [-1, 1]) { B.makeRotationX(duckt ? (c > 0 ? -1.35 : 0.9) : 0.06 * c).setPosition(c * 0.028, 0, 0); r.bein.setze(kx, hoch, kz, w, GROSS, v.deiner || blass ? F : '#6f605a', 0, B); } wirkung.schatten(kx, kz, 0.24); }
       if (seit < 0 || seit > 4 || blass) continue;
       const hx = X + Math.sin(w) * 0.46, hz = Z + Math.cos(w) * 0.46; wirkung.muendung(hx, 0.5, hz, w, seit / 0.16, 1.5, steil, l.ruhig); wirkung.pulverrauch(hx, 0.5, hz, w, seit, 1.7);
     }

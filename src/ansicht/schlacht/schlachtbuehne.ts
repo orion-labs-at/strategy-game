@@ -36,7 +36,8 @@ export interface Schlachtauftrag {
   /** `prefers-reduced-motion` oder Einstellung */
   ruhig: boolean;
 }
-interface Brand { haus: number; x: number; y: number; z: number; ab: number; dauer: number; kraft: number }
+/** `raucht` heißt: keine Flammen, nur eine Säule, etwa über dem rußigen Dom oder der gesprengten Brücke */
+interface Brand { haus: number; x: number; y: number; z: number; ab: number; dauer: number; kraft: number; raucht: boolean }
 const HOCH = new Vector3(0, 1, 0), EINS = new Vector3(1, 1, 1), M = new Matrix4();
 
 /** Die Stadt im Gefecht als Modell auf dem Kartentisch. Liest nur `schlachtsicht.ts`, entscheidet nichts und zeigt nie mehr, als die eigene Seite weiß. */
@@ -52,7 +53,7 @@ export class Schlachtbuehne {
   private readonly grafik: Grafikstufe; private dichte = 1;
 
   /** Stand im Bild, dahinter der Stand der Regeln: Ein Haus wechselt erst, wenn die Staubwolke es verdeckt. */
-  private readonly gezeigt: Stufe[]; private readonly faellig = new Map<number, { stufe: Stufe; um: number }>(); private frei: Uint8Array;
+  private readonly gezeigt: Stufe[]; private readonly fest: ReadonlySet<number>; private readonly faellig = new Map<number, { stufe: Stufe; um: number }>(); private frei: Uint8Array;
   private zustand: Stadtzustand; private verbaende: Verbandsansicht[] = []; private takt = -1; private sichtUm = -1; private letzte: { sekunden: number; uhr: number } | null = null;
   private braende: Brand[] = []; private wolken: { x: number; z: number; ab: number; gross: number }[] = []; private trichter: { x: number; z: number; ab: number; nr: number; nass: boolean }[] = []; private salven: Salve[] = []; private zugAb: number | null = null; private nummer = 0;
 
@@ -74,7 +75,7 @@ export class Schlachtbuehne {
     // Stadt
     this.schleier = new Sichtschleier(stadt.breite, stadt.hoehe, FELD); this.zustand = stadtzustand(k, wir); this.gezeigt = [...this.zustand.haeuser, this.brueckenstufe()]; this.frei = begehbar(g, this.zustand.haeuser, this.zustand.bruecke !== 'weg');
     const teil = stadtstoff(this.schleier, 'teil'), mauer = stadtstoff(this.schleier, 'stadt'), netzliste = stuecke(g, stadtteile(g, bild, ids, S.natur), bild.gerade);
-    this.netz = new Stadtnetz(g, netzliste, this.gezeigt);
+    this.fest = new Set(netzliste.filter(s => s.russig).map(s => s.haus)); this.netz = new Stadtnetz(g, netzliste, this.gezeigt);
     for (const f of this.netz.formen) { const m = new Mesh(f, mauer); m.receiveShadow = true; szene.add(m); }
     if (S.schatten) { // Nur für das Schattenbild: Im eigentlichen Bild wird diese Form übersprungen.
       const f = this.netz.schatten, m = new Mesh(f, new MeshBasicMaterial()); m.castShadow = true; m.frustumCulled = false; f.setDrawRange(0, -1); m.onBeforeShadow = () => f.setDrawRange(0, Infinity); m.onAfterShadow = () => f.setDrawRange(0, -1); szene.add(m);
@@ -138,7 +139,7 @@ export class Schlachtbuehne {
       else if (e.art === 'einsturz' && e.was !== 'haus') { // Häuser meldet der Stand der Stadt, das trifft auch die nur beschädigten
         const orte = e.was === 'barrikade' ? this.stadt.stellen[e.nr].felder : this.stadt.bruecke.map((f): Punkt => [f % this.stadt.breite, Math.floor(f / this.stadt.breite)]);
         orte.forEach((o, i) => { const [x, z] = this.g.lege(...o); this.wolken.push({ x, z, ab: sekunden + i * 0.04, gross: 0.7 }); if (e.was === 'bruecke' && i % 2 === 0) this.trichter.push({ x, z, ab: sekunden + i * 0.09, nr: ++this.nummer, nass: true }); });
-        if (e.was === 'bruecke') { const b = brueckenlage(this.g), [x, z] = this.g.biege(b.u * FELD, b.v * FELD); this.wolken.push({ x, z, ab: sekunden, gross: 2.1 }); this.braende.push({ haus: -1, x, y: 0.05, z, ab: sekunden, dauer: 40, kraft: 0.9 }); }
+        if (e.was === 'bruecke') { const b = brueckenlage(this.g), [x, z] = this.g.biege(b.u * FELD, b.v * FELD); this.wolken.push({ x, z, ab: sekunden, gross: 2.1 }); this.braende.push({ haus: -1, x, y: 0, z, ab: sekunden, dauer: 40, kraft: 0.6, raucht: true }); }
       } else if (e.art === 'funk' && e.meldung.art === 'entsatz') this.zugAb = sekunden;
     }
   }
@@ -151,7 +152,7 @@ export class Schlachtbuehne {
       if (sofort || stufe < alt || nr === brueckennummer(this.g) && stufe === 1) { this.faellig.delete(nr); this.gezeigt[nr] = stufe; this.netz.setze(nr, stufe); neu = true; return; }
       this.faellig.set(nr, { stufe, um: sekunden + SCHLACHTBILD.tausch }); const h = this.stadt.haeuser[nr]; if (!h) return;
       const [x, z] = this.g.lege(h.x + h.breit / 2 - 0.5, h.y + h.tief / 2 - 0.5), gross = 0.55 + 0.32 * Math.sqrt(h.felder.length); this.wolken.push({ x, z, ab: sekunden, gross: gross * (stufe === 2 ? 1.5 : 0.95) });
-      this.braende = this.braende.filter(b => b.haus !== nr); this.braende.push({ haus: nr, x: x + (streu(nr, 4, 1) - 0.5) * 0.3, y: stufe === 2 ? 0.12 : 0.62, z: z + (streu(nr, 5, 1) - 0.5) * 0.3, ab: sekunden + 0.5, dauer: SCHLACHTBILD.brand[0] + streu(nr, 6, 2) * (SCHLACHTBILD.brand[1] - SCHLACHTBILD.brand[0]), kraft: Math.min(1, (stufe === 2 ? 0.55 : 0.4) + 0.06 * h.felder.length) });
+      const fest = this.fest.has(nr); this.braende = this.braende.filter(b => b.haus !== nr); this.braende.push({ haus: nr, raucht: fest, x: x + (streu(nr, 4, 1) - 0.5) * 0.3, y: fest ? 0.8 : stufe === 2 ? 0.12 : 0.62, z: z + (streu(nr, 5, 1) - 0.5) * 0.3, ab: sekunden + 0.5, dauer: SCHLACHTBILD.brand[0] + streu(nr, 6, 2) * (SCHLACHTBILD.brand[1] - SCHLACHTBILD.brand[0]), kraft: Math.min(1, (stufe === 2 ? 0.55 : 0.4) + 0.06 * h.felder.length) });
       if (this.braende.length > SCHLACHTBILD.braende) this.braende.shift();
     });
     for (const [nr, f] of this.faellig) if (sekunden >= f.um || sofort) { this.faellig.delete(nr); this.gezeigt[nr] = f.stufe; this.netz.setze(nr, f.stufe); neu = true; }
@@ -173,7 +174,7 @@ export class Schlachtbuehne {
     // Reihenfolge ist Rang: Ist der Vorrat voll, fehlt zuerst Staub, nie eine Rauchsäule.
     const still = (n: number): number => ruhig ? n : t + n;
     this.braende = this.braende.filter(b => t < b.ab + b.dauer + 30);
-    for (const b of this.braende) { const s = t - b.ab; if (s < 0) continue; const kraft = b.kraft * Math.min(1, 0.35 + s / 4); if (s < b.dauer) wirkung.brand(b.x, b.y, b.z, still(b.x), kraft * Math.min(1, (b.dauer - s) / 12 + 0.3), ruhig); else wirkung.saeule(b.x, b.y, b.z, still(b.x), kraft * 0.5 * (1 - (s - b.dauer) / 30), 0.35, 2.6); }
+    for (const b of this.braende) { const s = t - b.ab; if (s < 0) continue; const kraft = b.kraft * Math.min(1, 0.35 + s / 4); if (s < b.dauer && b.raucht) wirkung.saeule(b.x, b.y, b.z, still(b.x), kraft, 0.75); else if (s < b.dauer) wirkung.brand(b.x, b.y, b.z, still(b.x), kraft * Math.min(1, (b.dauer - s) / 12 + 0.3), ruhig); else wirkung.saeule(b.x, b.y, b.z, still(b.x), kraft * 0.5 * (1 - (s - b.dauer) / 30), 0.35, 2.6); }
     this.wolken = this.wolken.filter(w => t < w.ab + 6); for (const w of this.wolken) if (t >= w.ab) wirkung.wolke(w.x, w.z, t - w.ab, w.gross, Math.floor(w.x * 31), ['#a59682', '#cdbd9f'], 3.4);
     if (this.trichter.length > 90) this.trichter.splice(0, this.trichter.length - 90);
     this.trichter.forEach((e, i) => { const s = t - e.ab; if (s < 0) return; if (!e.nass) wirkung.trichter(e.x, e.z, 0.24 + 0.14 * streu(e.nr, 3, 5), i); wirkung.einschlag(e.x, e.z, s, 0.75 + 0.3 * streu(e.nr, 4, 5), e.nr, ruhig, e.nass); });
@@ -181,7 +182,8 @@ export class Schlachtbuehne {
 
     for (const f of this.zustand.schutt) { const x = f % this.stadt.breite, y = Math.floor(f / this.stadt.breite), [X, Z] = g.lege(x + (streu(f, 1, 9) - 0.5) * 0.3, y + (streu(f, 2, 9) - 0.5) * 0.3); this.schutt.setze(X, 0, Z, f * 1.7, 0.9 + 0.35 * streu(f, 3, 9)); } this.schutt.fertig();
     for (const b of this.zustand.barrikaden) for (const o of barrikadenplatz(g, this.stadt.stellen[b.stelle].felder)) { const [X, Z] = g.lege(o.x, o.y); this.sperren.setze(X, 0, Z, (o.quer ? 0 : Math.PI / 2) + g.dreh(o.x, o.y), 0.95, '#ffffff', 0, undefined, 0.45 + 0.6 * b.heil / 100); } this.sperren.fertig();
-    for (const f of granaten(k, this.wir)) if (f.in > 0) heer.ziel([f.feld % this.stadt.breite, Math.floor(f.feld / this.stadt.breite)], Math.max(0, f.in - a.rest * 0.25));
+    // Wo eigene Granaten gleich fallen, zieht sich ein Kreis zusammen. Fremde sagt niemand an.
+    for (const f of granaten(k, this.wir)) { const noch = f.in - a.rest * 0.25; if (noch > 0 && noch <= 1.5) heer.ziel([f.feld % this.stadt.breite, Math.floor(f.feld / this.stadt.breite)], noch / 1.5); }
     heer.zeichne(this.verbaende, this.salven, { rest: a.rest, sekunden: t, vergangen, ruhig, frei: this.frei, auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, zieht: a.zieht }); this.salven = this.salven.filter(s => t - s.sekunde < 1);
     wirkung.ende();
     this.zeigeZone(k, a.zeigt === 'aufstellung');

@@ -14,8 +14,9 @@ const zeichne = (rest = 1): void => buehne.zeichne({ schlacht: k, wir, rest, sek
 const los = (): void => { if (k.phase === 'aufstellung') befiehl(k, 0, { art: 'los' }); };
 /** Rechnet bis zu dieser Sekunde. Die letzten Sekunden werden mitgezeichnet, damit Figuren, Türme und Brände stimmen. */
 function bis(t: number, vorlauf = 12): void {
-  los();
+  los(); const maler = (buehne as unknown as { maler: { render: unknown } }).maler, echt = maler.render; maler.render = () => {};
   while (k.phase === 'gefecht' && k.takt * SCHRITT < t) { schritt(k); sekunden = k.takt * SCHRITT; uhr += SCHRITT; buehne.ereignisse(ereignisse(k, wir), sekunden); if (t - sekunden < vorlauf || k.takt % 8 === 0) for (const r of t - sekunden < 3 ? [0.33, 0.66, 1] : [1]) zeichne(r); }
+  maler.render = echt;
 }
 const stand = (): unknown => ({ sekunden, phase: k.phase, verbaende: verbandsansichten(k, wir).map(v => [v.nr, v.deiner ? 'wir' : 'er', v.art, v.haltung, Math.round(v.staerke), v.lage.map(Math.round).join(':'), v.gesehenVor ? `vor ${v.gesehenVor}` : v.feuertAuf ? 'feuert' : ''].join(' ')), haeuser: k.haeuser.filter(h => h > 0).length, bruecke: k.bruecke, zaehler: { ...buehne.zaehler } });
 Object.assign(window, { buehne, k, bis, zeichne, stand, setze: (z: Partial<Schlachtauftrag>) => { zusatz = z; zeichne(); }, speicher: () => { const m = (buehne as unknown as { maler: { info: { memory: object; programs: unknown[] | null } } }).maler; return { ...m.info.memory, programme: m.info.programs?.length ?? 0 }; } });
