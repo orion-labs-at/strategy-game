@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ausText, alsText, fuehreAus, ministerVon, monat, neuePartie, profilVon, schritt, schritteProMonat, treuewert, vorhaben, landrat, type Aktion, type Minister, type Partie, type Staat } from '../src/logik';
+import { aufgabenMonat } from '../src/logik/auftraege';
 import { aendereTreue, gehtFremd, merkeBefehl, treueMonat } from '../src/logik/treue';
 import { waehle } from '../src/logik/wahl';
 import { kabinett } from '../src/kabinettsicht';
@@ -15,7 +16,8 @@ const allein = (wer: MinisterNr): { p: Partie; s: Staat; x: Minister; amt: Amt }
   return { p, s, x: ministerVon(s, amt)!, amt };
 };
 /** Stellt die Uhr weiter, ohne dass das Land weiterläuft, und macht nur den Monatswechsel des Kabinetts */
-const spaeter = (p: Partie, n = 1): void => { for (let i = 0; i < n; i++) { p.takt += schritteProMonat(p); treueMonat(p, p.staaten[0]); } };
+const spaeter = (p: Partie, n = 1): void => { for (let i = 0; i < n; i++) { p.takt += schritteProMonat(p); treueMonat(p, p.staaten[0]); aufgabenMonat(p, p.staaten[0]); } };
+const NIEMAND = { tagt: false, liste: [] };
 const zaehle = (x: Minister, art: Treuegrund): number => x.gruende.filter(g => g.art === art).reduce((n, g) => n + g.wert, 0);
 
 describe('Wahlabend', () => {
@@ -57,7 +59,8 @@ describe('Treue', () => {
   });
 
   it('deine Antworten zählen: Was zu den Werten passt, bringt Treue, das Gegenteil kostet, und beim Rest zuckt jeder die Schultern', () => {
-    for (const [wer, wahl, grund] of [['luettjohann', 1, 'nachWerten'], ['reuschling', 1, 'gegenWerte'], ['wershoven', 1, null]] as const) {
+    // Reuschling hat hier selbst zur zweiten Antwort geraten. Den eigenen Rat nimmt niemand übel, auch wenn er gegen seine Werte geht.
+    for (const [wer, wahl, grund] of [['luettjohann', 1, 'nachWerten'], ['reuschling', 1, null], ['luettjohann', 0, 'gegenWerte'], ['wershoven', 1, null]] as const) {
       const { p, s, x } = allein(wer), { treue } = x;
       s.ereignis = { art: 'schwarzmarkt', bezirk: 0, ort: 'Köln', weil: [], bis: monat(p) + 2 };
       mach(p, { art: 'entscheide', wahl });
@@ -66,12 +69,26 @@ describe('Treue', () => {
     }
   });
 
+  it('Umwerfen heißt zurückdrehen: Wer weitergeht, wohin der Minister wollte, wirft nichts um', () => {
+    const senke = (von: number, nach: number) => {
+      const { p, s, x } = allein('klinkhammer');
+      s.steuern.lohn = von;
+      s.kabinett!.hand = [{ was: 'steuer:lohn', wer: 'finanzen', monat: monat(p), von: 20, nach: 15 }];
+      mach(p, { art: 'steuer', was: 'lohn', satz: nach });
+      expect(s.kabinett!.hand).toEqual([{ was: 'steuer:lohn', wer: 'dir', monat: monat(p), von, nach }]);
+      expect(ausText(alsText(p)).ok).toBe(true);
+      return x.umgeworfen.length;
+    };
+    expect(senke(15, 10)).toBe(0);
+    expect(senke(15, 20)).toBe(1);
+  });
+
   it('Umwerfen kostet erst beim vierten Mal in zwölf Monaten', () => {
     const { p, s, x } = allein('klinkhammer');
     for (let i = 0; i < 4; i++) {
       s.kabinett!.hand = [{ was: 'steuer:lohn', wer: 'finanzen', monat: monat(p) }];
       expect(zaehle(x, 'uebergangen')).toBe(0);
-      merkeBefehl(p, s, { art: 'steuer', was: 'lohn', satz: 10 }, null, [], undefined);
+      merkeBefehl(p, s, { art: 'steuer', was: 'lohn', satz: 10 }, null, NIEMAND, undefined);
     }
     expect(zaehle(x, 'uebergangen')).toBe(TREUEGRUENDE.uebergangen.wert);
   });
@@ -85,7 +102,7 @@ describe('Treue', () => {
     }
     const { p, s, x } = allein('oelkers');
     s.geld = 900;
-    x.aufgabe = { was: 'kasse', seit: 1, bis: 25, stand: 0 };
+    x.aufgabe = { was: 'steuernRunter', seit: 1, bis: 25, stand: 0 };
     spaeter(p, 20);
     expect(zaehle(x, 'stillstand')).toBe(0);
   });
@@ -136,7 +153,7 @@ describe('Bedingungen', () => {
   it('jede lässt sich halten und brechen, und Brechen kostet einmal', () => {
     const nichts = () => {};
     expect(stand('vahrenkamp', nichts, 5)).toBe('gehalten');
-    expect(stand('vahrenkamp', (p, s) => { s.kabinett!.hand = [{ was: 'steuer:lohn', wer: 'wirtschaft', monat: 1 }]; merkeBefehl(p, s, { art: 'steuer', was: 'lohn', satz: 10 }, null, [], undefined); })).toBe('gebrochen');
+    expect(stand('vahrenkamp', (p, s) => { s.kabinett!.hand = [{ was: 'steuer:lohn', wer: 'wirtschaft', monat: 1 }]; merkeBefehl(p, s, { art: 'steuer', was: 'lohn', satz: 10 }, null, NIEMAND, undefined); })).toBe('gebrochen');
     expect(stand('rieblinger', nichts, 9)).toBe('offen');
     expect(stand('rieblinger', (_, s) => { s.steuern.gewinn += 5; })).toBe('gebrochen');
     expect(stand('oelkers', (_, s) => { s.geld = 60; })).toBe('offen');
@@ -144,7 +161,7 @@ describe('Bedingungen', () => {
     // Wo gehungert wird, fragt niemand nach der Reserve.
     expect(stand('oelkers', (_, s) => { s.geld = 0; s.hunger = 0.1; })).toBe('offen');
     expect(stand('klinkhammer', nichts, 9)).toBe('offen');
-    expect(stand('klinkhammer', (p, s) => { merkeBefehl(p, s, { art: 'schnapsidee', was: 'bierpreis' } as never, null, [], undefined); })).toBe('gebrochen');
+    expect(stand('klinkhammer', (p, s) => { merkeBefehl(p, s, { art: 'schnapsidee', was: 'bierpreis' } as never, null, NIEMAND, undefined); })).toBe('gebrochen');
     expect(stand('huesgen', (_, s) => { s.politik.gesetze.rente = 1; })).toBe('gehalten');
     expect(stand('huesgen', nichts, 10)).toBe('offen');
     expect(stand('huesgen', nichts, 11)).toBe('gebrochen');

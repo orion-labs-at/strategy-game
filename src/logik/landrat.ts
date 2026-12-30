@@ -24,7 +24,7 @@ import { gegenlauf, hofbezirk, istSorge, istStation, STEUERTHEMA, stichwort } fr
 import { saldo, steuerfolgen, steuerProblem } from './haushalt';
 import { innenstadtBauten, innenstadtraumBis } from './innenstadt';
 import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon, wohnraum } from './kennzahlen';
-import { brotsoll, haltungen, istErfuellt, noetig } from './politik';
+import { antragProblem, brotsoll, haltungen, istErfuellt, noetig } from './politik';
 import { handelsrat, lagebild, type Lagebild, type Problemfeld, type Vorschlag } from './rat';
 import { landesanteil, landesgruende } from './stimmung';
 import { strom, stromzustand, type Stromlage } from './strom';
@@ -113,7 +113,7 @@ function halteWort({ p, s, m, liste, wort }: Blick): void {
   if (w.was === 'neubau' && wohnraum(p, SPIELER) + innenstadtraumBis(p, w.bis) - w.stand >= WAHLVERSPRECHEN.wohnraum) return;
   const [v] = liste.filter(passt).sort((x, y) => Number(y.dringend) - Number(x.dringend) || y.wert - x.wert), rest = w.bis - m;
   if (!v) return;
-  v.vorn = true;
+  v.vorn = v.wort = true;
   v.wert *= R.wortGewicht;
   if (rest <= R.wortEilt) v.dringend = true;
   v.grund = `„${VERSPRECHEN[w.was].titel}“ hast du versprochen, und ${rest > 0 ? inMonaten(rest) : 'diesen Monat'} wird abgerechnet. ${v.grund}`;
@@ -364,7 +364,7 @@ function handle(b: Blick): void {
 const punkte = (s: Staat, wert: Partial<Record<(typeof GRUPPENLISTE)[number], number>>): number => GRUPPENLISTE.reduce((n, g) => n + (wert[g] ?? 0) * landesanteil(s, g), 0);
 
 /** Was auf der hohen Kante liegt, auf die Monate bis zur Wahl verteilt. Geld in der Kasse wählt niemand. */
-const polster = ({ s, wahl }: Blick): number => Math.max(0, s.geld - R.reich) / Math.min(R.polster, Math.max(R.steuerruhe, wahl));
+const polster = ({ s, wahl }: Pick<Blick, 's' | 'wahl'>): number => Math.max(0, s.geld - R.reich) / Math.min(R.polster, Math.max(R.steuerruhe, wahl));
 
 /** Was im Monat übrig bleibt, wenn alle beschlossenen Gesetze voll bezahlt werden. Sie laufen erst über Monate an. */
 export function dauersaldo({ p, s }: Pick<Blick, 'p' | 's'>): number {
@@ -405,13 +405,15 @@ function steuere(b: Blick): void {
 /** Was ein schnelleres oder langsameres Land wert ist, in Punkten Zustimmung */
 const tempowert = ({ tempo: t }: Stufe): number => (t?.alle ?? 0) * 30 + (t?.industrie ?? 0) * 14 + (t?.hoefe ?? 0) * 8;
 
-function beschliesse(b: Blick): void {
-  const { p, s, m } = b, q = s.politik;
-  if (q.antrag || m < 2 || s.geld < R.arm || b.wahl <= PARLAMENT.beratung) return;
+export interface Antragsrat { wert: number; gesetz: Gesetz; stufe: number; kosten: number }
+/** Das Gesetz, das am meisten nützt, eine Mehrheit hat und bezahlbar ist, oder null. Reine Abfrage */
+export function besterAntrag(p: Partie, s: Staat, baugeld: number, wahl = p.frei ? 99 : s.politik.wahl - monat(p)): Antragsrat | null {
+  const m = monat(p), q = s.politik;
+  if (q.antrag || m < 2 || s.geld < R.arm || wahl <= PARLAMENT.beratung) return null;
   // Ein Gesetz wirkt erst Monate nach der Abstimmung. Kurz vor der Wahl kostet es nur noch, außer es nimmt der Gegenseite die letzten Reden.
-  const zuSpaet = b.wahl < R.steuerruhe, reden = GEGNER.reden.filter(r => r <= b.wahl - PARLAMENT.beratung).length;
-  const uebrig = dauersaldo(b) + polster(b), mal = gesetzfaktor(p) * s.einwohner;
-  let best: { wert: number; gesetz: (typeof GESETZLISTE)[number]; stufe: number; kosten: number } | null = null;
+  const zuSpaet = wahl < R.steuerruhe, reden = GEGNER.reden.filter(r => r <= wahl - PARLAMENT.beratung).length;
+  const uebrig = dauersaldo({ p, s }) + polster({ s, wahl }), mal = gesetzfaktor(p) * s.einwohner;
+  let best: Antragsrat | null = null;
   for (const gesetz of GESETZLISTE) {
     const { stufen } = gesetzwerte(gesetz), jetzt = stufen[q.gesetze[gesetz]];
     if ((q.gesperrt[gesetz] ?? 0) > m) continue;
@@ -420,20 +422,31 @@ function beschliesse(b: Blick): void {
       if (stufe === q.gesetze[gesetz] || zuSpaet && !ihres) return;
       const kosten = ((st.kosten ?? 0) - (jetzt.kosten ?? 0)) * mal, um = punkte(s, st.stimmung) - punkte(s, jetzt.stimmung), tempo = tempowert(st) - tempowert(jetzt);
       const nutzen = (um + tempo + ((st.wohnhaus ?? 0) - (jetzt.wohnhaus ?? 0)) * 3 + (ihres ? reden * R.uebernahme : 0)) * R.punkt;
-      if (nutzen <= 0 || kosten > 0 && uebrig - kosten < b.sicht.baugeld) return;
-      if (haltungen(p, s, gesetz, stufe).reduce((n, h) => n + h.ja, 0) < noetig(gesetz)) return;
+      if (nutzen <= 0 || kosten > 0 && uebrig - kosten < baugeld || !hatMehrheit(p, s, gesetz, stufe)) return;
       const wert = nutzen / Math.sqrt(Math.max(0, kosten) * 5 + 40);
       if (!best || wert > best.wert) best = { wert, gesetz, stufe, kosten };
     });
   }
-  const x = best as { wert: number; gesetz: (typeof GESETZLISTE)[number]; stufe: number; kosten: number } | null;
-  if (!x) return;
-  const { name, stufen } = gesetzwerte(x.gesetz), st = stufen[x.stufe], froh = GRUPPENLISTE.filter(g => (st.stimmung[g] ?? 0) > (stufen[q.gesetze[x.gesetz]].stimmung[g] ?? 0)).map(g => ({ arbeiter: 'die Arbeiter', bauern: 'die Bauern', unternehmer: 'die Unternehmer' })[g]);
-  b.liste.push({
-    aktion: { art: 'antrag', gesetz: x.gesetz, stufe: x.stufe }, wert: x.wert, problem: 'gesetz', text: `Gesetz einbringen: ${name}, ${st.name}`,
-    grund: `${MEHRHEIT} Das freut vor allem ${froh.length > 1 ? `${froh.slice(0, -1).join(', ')} und ${froh.at(-1)}` : froh[0] ?? 'das ganze Land'}${x.kosten > 1 ? ` und kostet ${Math.round(x.kosten)} Geld im Monat` : ''}.`,
+  return best;
+}
+const hatMehrheit = (p: Partie, s: Staat, gesetz: Gesetz, stufe: number): boolean => haltungen(p, s, gesetz, stufe).reduce((n, h) => n + h.ja, 0) >= noetig(gesetz);
+/** Genau dieses Gesetz, wenn es sich einbringen lässt und durchkäme */
+export function pruefeAntrag(p: Partie, s: Staat, gesetz: Gesetz, stufe: number): Antragsrat | null {
+  const { stufen } = gesetzwerte(gesetz), kosten = ((stufen[stufe].kosten ?? 0) - (stufen[s.politik.gesetze[gesetz]].kosten ?? 0)) * gesetzfaktor(p) * s.einwohner;
+  return antragProblem(p, s, gesetz, stufe) || !hatMehrheit(p, s, gesetz, stufe) ? null : { wert: 0, gesetz, stufe, kosten };
+}
+/** Ein Antrag als Vorschlag, mit dem Grund daneben */
+export function antragsvorschlag(s: Staat, { gesetz, stufe, wert, kosten }: Antragsrat): Vorschlag {
+  const { name, stufen } = gesetzwerte(gesetz), st = stufen[stufe], froh = GRUPPENLISTE.filter(g => (st.stimmung[g] ?? 0) > (stufen[s.politik.gesetze[gesetz]].stimmung[g] ?? 0)).map(g => ({ arbeiter: 'die Arbeiter', bauern: 'die Bauern', unternehmer: 'die Unternehmer' })[g]);
+  return {
+    aktion: { art: 'antrag', gesetz, stufe }, wert, problem: 'gesetz', text: `Gesetz einbringen: ${name}, ${st.name}`,
+    grund: `${MEHRHEIT} Das freut vor allem ${froh.length > 1 ? `${froh.slice(0, -1).join(', ')} und ${froh.at(-1)}` : froh[0] ?? 'das ganze Land'}${kosten > 1 ? ` und kostet ${Math.round(kosten)} Geld im Monat` : ''}.`,
     dringend: false, kosten: {}, geld: 0,
-  });
+  };
+}
+function beschliesse({ p, s, sicht, wahl, liste }: Blick): void {
+  const x = besterAntrag(p, s, sicht.baugeld, wahl);
+  if (x) liste.push(antragsvorschlag(s, x));
 }
 
 function besuche(b: Blick): void {

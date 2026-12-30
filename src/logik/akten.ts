@@ -1,10 +1,10 @@
 import { EREIGNISREGEL, ereigniswerte, type Ereignisart } from '../werte/ereignisse';
-import { AKTENREGEL, aktenamt, BLICK, ministerwerte, REGLER, WERTNAMEN, type Amt } from '../werte/kabinett';
+import { AKTENREGEL, aktenamt, BLICK, ministerwerte, REGLER, RUECKLAGE, WERTNAMEN, type Amt, type Richtlinie } from '../werte/kabinett';
 import { satz, zitat } from '../werte/themen';
 import { entscheide, wahlProblem, wahlwert } from './ereignisse';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
-import { besetzte, istSitzung, ministerVon, nameVon, sitzungOffen, trageEin } from './treue';
+import { besetzte, istSitzung, ministerVon, nameVon, ruecklage, sitzungOffen, trageEin, vertretungen, type Fuersprache } from './treue';
 import type { Ergebnis, Partie, Staat } from './typen';
 
 /* Welche Akte dir gehört und welche ein Minister beantwortet. Beantwortet wird sie mit derselben Regel und denselben Folgen wie von dir. */
@@ -22,8 +22,11 @@ export function reihung(s: Staat, art: Ereignisart, amt: Amt): { nr: number; wer
   const alle = ereigniswerte(art).wahlen.map((wahl, nr) => ({ nr, wahl, t: haltung[nr] ?? null })).filter(y => !wahlProblem(s, y.wahl));
   // Harte Hand und tiefe Taschen fallen weg, solange es etwas anderes gibt.
   const sieb = (liste: typeof alle, geht: (y: (typeof alle)[number]) => boolean) => { const rest = liste.filter(geht); return rest.length ? rest : liste; };
-  const ohnePolizei = besetzte(s).some(b => b.x.richtlinien.includes('ohnePolizei')) ? sieb(alle, y => y.t !== 'ordnung') : alle;
-  return (w.geheimnis.art === 'igel' ? sieb(ohnePolizei, y => (y.wahl.folgen.geld ?? 0) >= -BLICK.igel) : ohnePolizei).map(({ nr, wahl, t }) => {
+  const da = besetzte(s), hat = (r: Richtlinie) => da.some(b => b.x.richtlinien.includes(r)), geld = (y: (typeof alle)[number]) => y.wahl.folgen.geld ?? 0;
+  const ohnePolizei = hat('ohnePolizei') ? sieb(alle, y => y.t !== 'ordnung') : alle, bezahlbar = w.geheimnis.art === 'igel' ? sieb(ohnePolizei, y => geld(y) >= -BLICK.igel) : ohnePolizei;
+  // Was in der Kasse bleiben soll, gibt auch hier niemand aus.
+  const bleibt = Math.max(ruecklage(s, true), hat('ruecklage') ? RUECKLAGE.richtlinie : 0);
+  return sieb(bezahlbar, y => geld(y) >= 0 || s.geld + geld(y) >= bleibt).map(({ nr, wahl, t }) => {
     const passt = !!t && w.werte.includes(t);
     return { nr, wert: wahlwert(s, wahl, 2, blick) + (passt ? BLICK.haltung[w.koennen] : 0), weil: passt ? `Das passt zu ${WERTNAMEN[t]}.` : (wahl.folgen.geld ?? 0) < 0 ? 'Das ist das Geld wert.' : 'Unterm Strich das Beste für das Land.' };
   }).sort((a, b) => b.wert - a.wert || a.nr - b.nr);
@@ -33,6 +36,12 @@ export function reihung(s: Staat, art: Ereignisart, amt: Amt): { nr: number; wer
 export function aktenrat(s: Staat): { amt: Amt; wahl: number; weil: string } | null {
   const art = s.ereignis?.art, amt = art && !istSitzung(s) ? amtFuer(art) : null, [erste] = amt && ministerVon(s, amt) ? reihung(s, art!, amt) : [];
   return erste ? { amt: amt!, wahl: erste.nr, weil: erste.weil } : null;
+}
+
+/** Wer zur offenen Akte was geraten hat: in der Sitzung jeder am Tisch, sonst der zuständige Minister. Reine Abfrage */
+export function fuersprache(s: Staat): Fuersprache {
+  const rat = aktenrat(s);
+  return istSitzung(s) ? { tagt: true, liste: vertretungen(s) } : { tagt: false, liste: rat ? [{ amt: rat.amt, wahl: rat.wahl, auch: [] }] : [] };
 }
 
 /** Der Minister beantwortet die offene Akte. `sechste`: Eigentlich hätte sie zu dir gehört, aber deine Plätze waren voll. */

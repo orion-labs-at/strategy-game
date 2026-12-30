@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, aufgabentext, besetzte, besuchProblem, bewerber, datum, entlassungsfolgen, geschafft, istSitzung, kabinettVon, letzterBesuch, ministerVon, monat, nameVon, sitzungstreue, offeneStaedte, schaetze, stilfrageOffen, streikgefahr, vertretungen, vorratslage,
+  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, datum, entlassungsfolgen, fuersprache, geschafft, istSitzung, kabinettVon, letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, schaetze, stilfrageOffen, streikgefahr, vertretungen, vorratslage,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
 import { ereigniswerte } from './werte/ereignisse';
@@ -30,7 +30,7 @@ export interface Stuhlansicht {
   treue: number; trend: -1 | 0 | 1; laune: Laune;
   gruende: { text: string; wert: number; monat: number }[];
   aufgabe: { was: Aufgabe; titel: string; text: string; ist: number; soll: number; einheit: string; nochMonate: number; urteil: Urteil; satz: string; /** Nimmt sie zurück. `uebel`: Das nimmt er übel. */ zurueck: Aktion; uebel: string | null } | null;
-  /** Leer, solange eine Aufgabe läuft. Das Dringendste zuerst */
+  /** Was er übernehmen könnte, auch statt der laufenden Aufgabe. Das Dringendste zuerst */
   angebote: Angebot[];
   /** Warum es gerade nichts zu vergeben gibt: Er macht Pause, die Wahl ist zu nah, oder es fehlt nichts */
   still: 'pause' | 'wahl' | 'nichts' | null;
@@ -75,7 +75,7 @@ const WAHLNAH = 9;
 const laune = (treue: number): Laune => treue >= 65 ? 'gut' : treue >= TREUE.widerspruch ? 'ruhig' : treue >= TREUE.interna ? 'schlecht' : 'offen';
 
 function stuhl(p: Partie, s: Staat, amt: Amt): Stuhlansicht {
-  const x = ministerVon(s, amt), k = kabinettVon(s), wer = x?.wer ?? null, frei = x && !x.aufgabe ? angebote(p, s, amt) : [];
+  const x = ministerVon(s, amt), k = kabinettVon(s), wer = x?.wer ?? null, frei = x ? angebote(p, s, amt) : [];
   return {
     amt, name: AEMTER[amt].name, person: wer, bewerber: bewerber(s, amt).map(b => ({ wer: b, aktion: x ? null : { art: 'ernenne', amt, wer: b } })),
     abgabe: x?.abgabe ?? 'ichSelbst', stufen: x ? ABGABEN.map(wie => ({ wie, an: x.abgabe === wie, aktion: { art: 'abgabe', amt, wie } })) : [],
@@ -180,7 +180,7 @@ function blase(p: Partie, s: Staat): Blase | null {
 
 function sitzung(p: Partie, s: Staat): Sitzungsansicht | null {
   if (!istSitzung(s)) return null;
-  const e = entscheidungen(p).find(x => x.art === 'ereignis')!, liste = vertretungen(s), treue = (wahl: number) => sitzungstreue(p, s, liste, wahl);
+  const e = entscheidungen(p).find(x => x.art === 'ereignis')!, liste = vertretungen(s), fuer = fuersprache(s), treue = (wahl: number) => antworttreue(p, s, 'ruhrlohn', fuer, wahl).filter(t => t.wert).map(({ amt, wert }) => ({ amt, wert }));
   return { von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
 }
 /** Wem die angekündigte Akte gehört, sonst wem die offene gehören könnte */

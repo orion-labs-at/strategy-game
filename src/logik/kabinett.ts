@@ -1,10 +1,10 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { innenstadtpreis, STILLISTE, type Stadtstil } from '../werte/innenstadt';
-import { ABGABEN, AEMTER, AMTLISTE, AUFGABEN, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
+import { ABGABEN, AEMTER, AMTLISTE, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
 import { BESUCH, gesetzwerte, type Gruppe, type Partei } from '../werte/politik';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
 import { gross, imBezirk } from '../werte/themen';
-import { hilftAufgabe, istDran, spielraum } from './auftraege';
+import { anteilBisher, BAUT, hilftAufgabe, rueckstand, spielraum } from './auftraege';
 import { besterPlatz } from './bauplatz';
 import { bezirkVon } from './bezirke';
 import { notiere } from './chronik';
@@ -12,13 +12,13 @@ import { klemme } from './felder';
 import { steuerfolgen, steuerProblem } from './haushalt';
 import { offeneStaedte } from './innenstadt';
 import { baukosten, monat } from './kennzahlen';
-import { erstEinkaufen, landrat } from './landrat';
+import { antragsvorschlag, besterAntrag, erstEinkaufen, landrat, pruefeAntrag } from './landrat';
 import { melde } from './meldungen';
 import type { Vorschlag } from './rat';
 import { fehltDafuer } from './regionen';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
-import { besetzte, entlassungsfolgen, gehtFremd, handVon, handzeichen, kabinettAnlegen, kabinettVon, merkeHand, ministerVon, trageEin, verlasse } from './treue';
+import { besetzte, entlassungsfolgen, gehtFremd, handVon, handzeichen, kabinettAnlegen, kabinettVon, merkeHand, ministerVon, ruecklage, trageEin, verlasse, wegVon } from './treue';
 import type { Aktion, Auftrag, Ergebnis, Minister, Partie, Staat } from './typen';
 import { besuchProblem } from './wahl';
 
@@ -112,15 +112,6 @@ const PARTEI: Record<Gruppe, Partei> = { arbeiter: 'arbeiterpartei', bauern: 'ho
 /** Wer für einen Befehl zuständig ist. null: Das macht nur der Spieler. */
 export const amtVon = (a: Aktion): Amt | null => a.art === 'steuer' || a.art === 'handelsregel' && a.regel?.art === 'verkaufen' ? 'finanzen' : a.art === 'antrag' || a.art === 'besuch' ? 'inneres' : (MINISTERBEFEHLE as readonly string[]).includes(a.art) ? 'wirtschaft' : null;
 
-/** So viel Geld muss danach noch in der Kasse liegen. Für Dringendes zählt nur, was mit Oelkers abgemacht ist. */
-export function ruecklage(s: Staat, dringend = false): number {
-  const da = besetzte(s), f = ministerVon(s, 'finanzen'), w = f && ministerwerte(f.wer);
-  const wort = w?.bedingung.art === 'kasse' && !f!.bedingung && !s.hunger && !s.kaelte ? w.bedingung.mindestens : 0;
-  if (dringend) return wort;
-  const eigen = !w ? R.sonst : w.werte.includes('sparsamkeit') ? R.sparsamkeit : w.werte.includes('gleichheit') ? R.gleichheit : R.sonst;
-  return Math.max(eigen, wort, da.some(b => b.x.richtlinien.includes('ruecklage')) ? R.richtlinie : 0, f?.aufgabe?.was === 'kasse' ? f.aufgabe.stand + AUFGABEN.kasse.menge : 0);
-}
-
 /** Wie gern jemand etwas tut. Werte und Lager geben zwischen zwei ähnlich guten Dingen den Ausschlag, mehr nicht. `fremd`: Er hört nicht mehr auf dich. */
 function neigung({ aktion: a, geld }: Vorschlag, x: Minister, fremd: boolean): number {
   const { werte, lager, bedingung: b, geheimnis } = ministerwerte(x.wer), hat = (w: Wert) => werte.includes(w);
@@ -141,11 +132,17 @@ function neigung({ aktion: a, geld }: Vorschlag, x: Minister, fremd: boolean): n
 
 /** Fehlt im Rat, was die Aufgabe braucht, sucht sich jemand die Arbeit selbst: ein Wohnhaus, ein Kraftwerk, einen Besuch oder eine Steuer, die das Land entbehren kann. */
 function ersatz(p: Partie, s: Staat, { was, bezirk }: Auftrag): Vorschlag | null {
-  const ohne = { wert: 0, dringend: false, kosten: {}, grund: 'Das gehört zu deiner Aufgabe.' }, typ = was === 'wohnungen' ? 'wohnhaus' : was === 'strom' ? 'kraftwerk' : null;
+  const ohne = { wert: 0, dringend: false, kosten: {}, grund: 'Das gehört zu deiner Aufgabe.' }, typ = BAUT[was];
   if (typ) {
     const feld = besterPlatz(p, s.nr, typ), { geld, kosten } = baukosten(p, s, typ);
     return feld < 0 ? null : erstEinkaufen({ s }, { ...ohne, vorn: true, aktion: { art: 'bauen', typ, feld }, text: `${gebaeudeWerte(typ).name} ${imBezirk(s.bezirke[bezirkVon(p, feld)].name)} bauen`, kosten, geld });
   }
+  // Zuhören soll man zuerst dort, wo am wenigsten zu dir halten.
+  if (was === 'besuche') {
+    const [wo] = s.bezirke.map((b, bezirk) => ({ b, bezirk })).filter(x => !besuchProblem(p, { ...s, geld: Math.max(s.geld, BESUCH.kosten) }, x.bezirk)).sort((x, y) => x.b.zustimmung - y.b.zustimmung);
+    return wo ? { ...ohne, aktion: { art: 'besuch', bezirk: wo.bezirk }, text: `${gross(imBezirk(wo.b.name))} auftreten`, geld: BESUCH.kosten } : null;
+  }
+  if (was === 'gesetz') { const x = besterAntrag(p, s, WEITBLICK.baugeld); return x && { ...antragsvorschlag(s, x), wert: 0 }; }
   if (bezirk !== undefined) return besuchProblem(p, { ...s, geld: Math.max(s.geld, BESUCH.kosten) }, bezirk) ? null : { ...ohne, aktion: { art: 'besuch', bezirk }, text: `${gross(imBezirk(s.bezirke[bezirk].name))} auftreten`, geld: BESUCH.kosten };
   if (was !== 'steuernRunter') return null;
   const kann = spielraum(p, s);
@@ -158,10 +155,10 @@ function ersatz(p: Partie, s: Staat, { was, bezirk }: Auftrag): Vorschlag | null
 
 export interface Vorhaben { v: Vorschlag; /** Teurer oder heikler, als die Richtlinien erlauben: Das kommt als Frage. */ frag: boolean; fuer: 'aufgabe' | 'land' | 'eigen' }
 /** Was dieser Minister heute am liebsten täte, das Erste zuerst. Reine Abfrage. `alle`: der Rat der Beraterin, er kennt Not, Wahlkampf, Vorwürfe und dein Wort schon */
-export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[]): Vorhaben[] {
-  const x = ministerVon(s, amt)!, m = monat(p), a = x.aufgabe, fremd = gehtFremd(x), hat = (r: Richtlinie) => !fremd && x.richtlinien.includes(r);
+export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd = gehtFremd(ministerVon(s, amt)!)): Vorhaben[] {
+  const x = ministerVon(s, amt)!, m = monat(p), a = x.aufgabe, hat = (r: Richtlinie) => !fremd && x.richtlinien.includes(r);
   const gewinn = besetzte(s).find(b => ministerwerte(b.x.wer).bedingung.art === 'gewinnsteuer' && !b.x.bedingung)?.x.satz ?? Infinity;
-  const liste = alle.filter(({ aktion: y, dringend }) => {
+  let liste = alle.filter(({ aktion: y, dringend }) => {
     if (amtVon(y) !== amt || y.art === 'antrag' && y.gesetz === 'presse') return false;
     if (x.nein.some(n => n.was === sache(p, y) && n.bis > m)) return false;
     if (y.art !== 'steuer' && y.art !== 'handelsregel') return true;
@@ -170,15 +167,24 @@ export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[]): Vorh
     // Was abgemacht ist, bricht niemand hinter deinem Rücken. Wer sparen soll, senkt keine Steuern, wer sie senken soll, hebt keine.
     return y.art !== 'steuer' || !hat('steuernFest') && (y.satz < s.steuern[y.was] ? dringend || a?.was !== 'kasse' : a?.was !== 'steuernRunter' && !(y.was === 'gewinn' && y.satz > gewinn));
   });
+  // Was jemandem am Tisch versprochen ist, geht vor. Reicht es dafür noch nicht, bleibt das Parlament frei, damit du es versuchen kannst.
+  const zugesagt = amt === 'inneres' ? besetzte(s).flatMap(({ x: y }) => { const { bedingung: b, kurz } = ministerwerte(y.wer); return b.art === 'gesetz' && !y.bedingung && s.politik.gesetze[b.gesetz] < b.stufe && m - y.seit >= WEITBLICK.wortgesetz ? [{ ...b, kurz }] : []; }) : [];
+  if (zugesagt.length) {
+    const antraege = zugesagt.flatMap(b => { const rat = pruefeAntrag(p, s, b.gesetz, b.stufe); return rat ? [{ ...antragsvorschlag(s, rat), wort: true as const, grund: `Das ist ${b.kurz} versprochen.` }] : []; });
+    liste = [...liste.filter(v => v.aktion.art !== 'antrag'), ...antraege.filter(v => !x.nein.some(n => n.was === sache(p, v.aktion) && n.bis > m)).slice(0, 1)];
+  }
   const kann = (v: Vorschlag) => !fehltDafuer(s, v.kosten, v.geld), passt = (v: Vorschlag) => !!a && hilftAufgabe(a, v);
+  // Gibt es für die eigenen Leute nichts zu tun, arbeitet auch ein Verärgerter weiter wie sonst.
+  if (fremd && !liste.some(kann)) return vorhaben(p, s, amt, alle, false);
   // Gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, auch wenn sie nicht an der Reihe ist.
-  const dran = !!a && !fremd && (istDran(x, a.getan) || !liste.some(kann)), eigenes = dran && !liste.some(v => passt(v) && kann(v)) ? ersatz(p, s, a!) : null;
+  const offen = a && !fremd ? rueckstand(x, a) : 0, dran = !!a && !fremd && (offen > 0 || !liste.some(kann)), eigenes = dran && !liste.some(v => passt(v) && kann(v)) ? ersatz(p, s, a!) : null;
   if (eigenes) liste.push(eigenes);
   const wohnen = hat('wohnraum') && x.getan % 2 === 1;
   return liste.map(v => {
-    const dient = dran && passt(v) || v === eigenes, vor = dient || wohnen && v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus';
-    return { v, vor, wert: v.wert * neigung(v, x, fremd), frag: hat('kleinbau') && v.geld > RICHTLINIENREGEL.kleinAb || hat('keinGesetz') && v.aktion.art === 'antrag', fuer: fremd && neigung(v, x, true) > 1 ? 'eigen' as const : dient ? 'aufgabe' as const : 'land' as const };
-  }).sort((y, z) => Number(z.v.dringend) - Number(y.v.dringend) || Number(z.vor) - Number(y.vor) || z.wert - y.wert).map(({ v, frag, fuer }) => ({ v: zuhause(p, s, x, v), frag, fuer }));
+    // Was dein Wort einlöst, kommt gleich nach der Aufgabe. Liegt sie schon zurück, wartet auch Dringendes, nur Hunger und Kälte nicht.
+    const dient = dran && passt(v) || v === eigenes, vor = dient ? 2 : v.wort || wohnen && v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus' ? 1 : 0, eilt = dient && offen > AUFGABENREGEL.rueckstand && !s.hunger && !s.kaelte ? 2 : Number(v.dringend);
+    return { v, vor, eilt, wert: v.wert * neigung(v, x, fremd), frag: hat('kleinbau') && v.geld > RICHTLINIENREGEL.kleinAb || hat('keinGesetz') && v.aktion.art === 'antrag', fuer: fremd && neigung(v, x, true) > 1 ? 'eigen' as const : dient ? 'aufgabe' as const : 'land' as const };
+  }).sort((y, z) => z.eilt - y.eilt || z.vor - y.vor || z.wert - y.wert).map(({ v, frag, fuer }) => ({ v: zuhause(p, s, x, v), frag, fuer }));
 }
 /** Freitags in Hannover: Jedes dritte Wohnhaus kommt in die Heimat, solange dort jemand sucht. */
 function zuhause(p: Partie, s: Staat, x: Minister, v: Vorschlag): Vorschlag {
@@ -190,23 +196,29 @@ function zuhause(p: Partie, s: Staat, x: Minister, v: Vorschlag): Vorschlag {
 /** Worum es geht. Ein Nein gilt der Sache und nicht nur diesem einen Feld. */
 const sache = (p: Partie, a: Aktion): string => a.art === 'bauen' ? `bauen:${a.typ}` : a.art === 'abreissen' || a.art === 'raeumeStadt' ? 'raeumen' : handzeichen(p, a) ?? a.art;
 
-/** Was die Beraterin dir noch vorlegt: alles, wofür kein Minister da ist, und Dringendes, für das ihm Kraft oder Geld fehlt. */
+/** Was die Beraterin dir noch vorlegt: alles, wofür kein Minister da ist, was dein Wort einlöst, und Dringendes, für das ihm Kraft oder Geld fehlt. */
 export function nochDeine(s: Staat, liste: Vorschlag[]): Vorschlag[] {
   if (!s.kabinett) return liste;
   return liste.filter(v => {
     const amt = amtVon(v.aktion), x = amt && ministerVon(s, amt);
-    return !x || x.abgabe === 'ichSelbst' || v.dringend && !x.frage && (x.kraft < KRAFT.vorhaben - ministerwerte(x.wer).koennen || !!fehltDafuer(s, v.kosten, v.geld));
+    return !x || x.abgabe === 'ichSelbst' || v.wort || v.dringend && !x.frage && (x.kraft < KRAFT.vorhaben - ministerwerte(x.wer).koennen || !!fehltDafuer(s, v.kosten, v.geld));
   });
 }
 
 type Tue = (a: Aktion) => Ergebnis;
 /** Führt ein Vorhaben mit demselben Befehl und denselben Kosten aus, die auch du hast, und schreibt es ins Buch. */
-function erledige(p: Partie, s: Staat, amt: Amt, { aktion, text, grund, geld }: Pick<Vorschlag, 'aktion' | 'text' | 'grund' | 'geld'>, tue: Tue, art: 'vorhaben' | 'stadt' = 'vorhaben'): Ergebnis {
-  const abriss = aktion.art === 'abreissen' || aktion.art === 'raeumeStadt' ? p.gebaeude[aktion.gebaeude]?.feld ?? -1 : -1, e = tue(aktion);
+function erledige(p: Partie, s: Staat, amt: Amt, { aktion, text, grund, geld, hilft }: Pick<Vorschlag, 'aktion' | 'text' | 'grund' | 'geld'> & { hilft?: boolean }, tue: Tue, art: 'vorhaben' | 'stadt' = 'vorhaben'): Ergebnis {
+  const weg = wegVon(s, aktion), abriss = aktion.art === 'abreissen' || aktion.art === 'raeumeStadt' ? p.gebaeude[aktion.gebaeude]?.feld ?? -1 : -1, e = tue(aktion);
   if (!e.ok) return e;
   const x = ministerVon(s, amt)!, was = aktion.art === 'besuch' || aktion.art === 'abreissen' ? null : handzeichen(p, aktion);
-  if (was) merkeHand(p, s, was, amt);
-  if (art === 'vorhaben') { x.kraft -= KRAFT.vorhaben; x.getan++; x.klamm = Math.min(0, x.klamm); }
+  if (was) merkeHand(p, s, was, amt, weg);
+  if (art === 'vorhaben') {
+    const brief = aktion.art === 'handelsregel';
+    x.kraft -= brief ? KRAFT.brief : KRAFT.vorhaben;
+    x.klamm = Math.min(0, x.klamm);
+    if (x.aufgabe && hilft) x.aufgabe.fuer = anteilBisher(x, x.aufgabe) + 1;
+    if (hilft || !brief) x.getan++;
+  }
   trageEin(p, s, amt, { art, text: vollendet(text), grund, feld: aktion.art === 'bauen' ? aktion.feld : aktion.art === 'innenstadt' ? STAEDTE.find(y => y.name === aktion.stadt)!.feld : abriss, geld });
   return e;
 }
@@ -227,8 +239,10 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
   for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld }, amt))) {
     if (v.geld && s.geld - v.geld < ruecklage(s, v.dringend)) { klamm ||= s.geld - v.geld < R.sonst; continue; }
     if (fehltDafuer(s, v.kosten, v.geld)) continue;
-    if (frag || x.abgabe === 'fragMich') { x.frage = { aktion: v.aktion, text: v.text, grund: v.grund, geld: v.geld, bis: m + RUHE.frageFrist }; return; }
-    if (erledige(p, s, amt, { ...v, grund: fuer === 'eigen' ? 'Das war für die eigenen Leute.' : v.grund }, tue).ok) return;
+    const hilft = !!x.aufgabe && hilftAufgabe(x.aufgabe, v);
+    // Was nur übrig im Lager liegt, verkauft jeder, ohne zu fragen.
+    if (frag || x.abgabe === 'fragMich' && !(v.aktion.art === 'handelsregel' && v.aktion.regel?.art === 'verkaufen')) { x.frage = { aktion: v.aktion, text: v.text, grund: v.grund, geld: v.geld, bis: m + RUHE.frageFrist, ...(hilft && { hilft }) }; return; }
+    if (erledige(p, s, amt, { ...v, hilft, grund: fuer === 'eigen' ? 'Das war für die eigenen Leute.' : v.grund }, tue).ok) return;
   }
   if (klamm) x.klamm++;
 }

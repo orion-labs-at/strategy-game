@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { alsText, amtVon, angebote, ausText, besterPlatz, fuehreAus, landrat, ministerVon, monat, neuePartie, nochDeine, offeneStaedte, profilVon, ruecklage, schaetze, schritt, schritteProMonat, vorhaben, type Aktion, type Partie, type Vorschlag } from '../src/logik';
+import { aufgabenMonat } from '../src/logik/auftraege';
 import { mitAnschluss, wegZumLager } from '../src/logik/bauen';
 import { kabinettWoche } from '../src/logik/kabinett';
 import { kabinett } from '../src/kabinettsicht';
 import { neuesSpiel } from '../src/schnittstelle';
 import { entscheidungen } from '../src/weltsicht';
-import { AMTLISTE, AUFGABEN, AUFGABENREGEL, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIENREGEL, RUHE, VORSCHLAG, type Amt, type Aufgabe, type MinisterNr } from '../src/werte/kabinett';
+import { ABWEG, AMTLISTE, AUFGABEN, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIENREGEL, RUHE, VORSCHLAG, type Amt, type Aufgabe, type MinisterNr } from '../src/werte/kabinett';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
 const mach = (p: Partie, a: Aktion): void => { const e = fuehreAus(p, 0, a); if (!e.ok) throw new Error(`${a.art}: ${e.grund}`); };
@@ -173,7 +174,8 @@ describe('Aufgaben', () => {
     expect(grund(p, { art: 'auftrag', amt: 'wirtschaft', was: 'kohle' })).toBe('Dafür ist gerade nicht die richtige Jahreszeit.');
     expect(grund(p, { art: 'auftrag', amt: 'wirtschaft', was: null })).toBe('Es läuft gerade keine Aufgabe.');
     mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
-    expect(grund(p, { art: 'auftrag', amt: 'wirtschaft', was: 'brot' })).toBe('Vahrenkamp arbeitet schon an etwas. Nimm es erst zurück.');
+    expect(grund(p, { art: 'auftrag', amt: 'wirtschaft', was: 'brot' })).toBe('geht');
+    expect(grund(p, { art: 'auftrag', amt: 'wirtschaft', was: 'brot' })).toBe('Daran arbeitet Vahrenkamp schon.');
     mach(p, { art: 'auftrag', amt: 'wirtschaft', was: null });
     p.takt = 25 * schritteProMonat(p);
     expect(grund(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' })).toBe('Bis zur Wahl ist das nicht mehr zu schaffen.');
@@ -191,7 +193,6 @@ describe('Aufgaben', () => {
     expect(x.gruende.some(g => g.art === 'geschafft')).toBe(true);
     expect(s.politik.zustimmung).toBeGreaterThan(vorher);
     expect(p.chronik.some(c => c.text.includes(titel))).toBe(true);
-    laufe(p, AUFGABENREGEL.pause);
     expect(grund(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' })).toBe('Das hat Vahrenkamp gerade erst gemacht.');
   });
 
@@ -211,6 +212,68 @@ describe('Aufgaben', () => {
     expect(ausText(alsText(p)).ok).toBe(false);
   });
 
+  it('auch wer langsam ist und dauernd Dringendes auf dem Tisch hat, wird mit den Trümmern fertig', () => {
+    const fertig = [1, 2, 3, 614, 900001].filter(sw => {
+      const p = mit(VORSCHLAG, land(sw)), [s] = p.staaten;
+      mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
+      laufe(p, AUFGABEN.raeumen.monate + 0.1);
+      return s.kabinett!.buch.some(e => e.art === 'aufgabe' && e.amt === 'wirtschaft' && e.gut);
+    });
+    expect(fertig.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('liegt die Aufgabe zurück, wartet auch Dringendes, nur Hunger und Kälte nicht', () => {
+    const p = mit(), [s] = p.staaten, x = ministerVon(s, 'wirtschaft')!;
+    const rat = (aktion: Aktion, dringend: boolean): Vorschlag => ({ aktion, wert: 5, text: '', grund: '', dringend, kosten: {}, geld: 0 });
+    mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
+    const ruine = +Object.keys(p.gebaeude).find(nr => p.gebaeude[+nr].typ === 'ruine')!, liste = [rat({ art: 'handelsregel', ware: 'stein', regel: { art: 'kaufen', schwelle: 9, preis: 0 } }, true), { ...rat({ art: 'abreissen', gebaeude: ruine }, false), problem: 'truemmer' as const }];
+    const erstes = () => vorhaben(p, s, 'wirtschaft', liste)[0].fuer;
+    expect(erstes()).toBe('land');
+    // Einmal hat das Dringende den Platz der Aufgabe genommen. Beim nächsten Mal nicht mehr.
+    x.getan = x.aufgabe!.getan! + 2;
+    expect(erstes()).toBe('aufgabe');
+    s.hunger = 0.1;
+    expect(erstes()).toBe('land');
+  });
+
+  it('wer verärgert ist und für die eigenen Leute nichts findet, arbeitet weiter statt stehen zu bleiben', () => {
+    const p = mit(), [s] = p.staaten, x = ministerVon(s, 'inneres')!;
+    s.geld = 900;
+    mach(p, { art: 'auftrag', amt: 'inneres', was: 'besuche' });
+    x.treue = 40;
+    x.getan = ABWEG.widerspruch - 1;
+    x.aufgabe!.getan = 0; x.aufgabe!.fuer = 0;
+    expect(vorhaben(p, s, 'inneres', []).map(y => [y.fuer, y.v.aktion.art])).toEqual([['aufgabe', 'besuch']]);
+  });
+
+  it('eine laufende Aufgabe lässt sich tauschen, und die anderen stehen auch währenddessen da', () => {
+    const p = mit({ wirtschaft: 'vahrenkamp' }), x = ministerVon(p.staaten[0], 'wirtschaft')!, { treue } = x, stuhl = () => kabinett(p)!.stuehle[0];
+    mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
+    const { angebote } = stuhl();
+    expect(angebote.length).toBeGreaterThan(1);
+    expect(angebote.map(a => a.was)).not.toContain('raeumen');
+    mach(p, angebote[0].aktion);
+    expect(x.aufgabe).toMatchObject({ was: angebote[0].was, seit: monat(p) });
+    expect(x.treue).toBe(treue);
+  });
+
+  it('wer alles selbst macht, bekommt keine Schätzung versprochen', () => {
+    const p = mit({ wirtschaft: 'vahrenkamp' });
+    mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
+    expect(schaetze(p, p.staaten[0], 'wirtschaft', 'raeumen').urteil).toBe('reicht');
+    mach(p, { art: 'abgabe', amt: 'wirtschaft', wie: 'ichSelbst' });
+    expect(schaetze(p, p.staaten[0], 'wirtschaft', 'raeumen').urteil).toBe('nicht');
+  });
+
+  it('niemand wird ungeduldig, solange es nichts gäbe, was zu schaffen wäre', () => {
+    const p = mit({ finanzen: 'oelkers' }), [s] = p.staaten, x = ministerVon(s, 'finanzen')!;
+    p.takt = 27 * schritteProMonat(p);
+    x.erfolg = 21;
+    expect(angebote(p, s, 'finanzen')).toEqual([]);
+    aufgabenMonat(p, s);
+    expect(x).toMatchObject({ erfolg: 22, gruende: [] });
+  });
+
   it('gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, und wer sparen soll, senkt keine Steuern', () => {
     const p = mit(), [s] = p.staaten, x = ministerVon(s, 'finanzen')!;
     const rat = (aktion: Aktion, dringend = false): Vorschlag => ({ aktion, wert: 5, text: '', grund: '', dringend, kosten: {}, geld: 0 });
@@ -218,6 +281,7 @@ describe('Aufgaben', () => {
     s.geld = 900;
     mach(p, { art: 'auftrag', amt: 'finanzen', was: 'steuernRunter' });
     x.getan = (x.aufgabe!.getan ?? 0) + 1;
+    x.aufgabe!.fuer = 1;
     expect(vorhaben(p, s, 'finanzen', [verkauf]).map(y => y.fuer)).toEqual(['land']);
     expect(vorhaben(p, s, 'finanzen', []).map(y => [y.fuer, y.v.aktion.art])).toEqual([['aufgabe', 'steuer']]);
     x.aufgabe = null;
@@ -231,9 +295,6 @@ describe('Aufgaben', () => {
     mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
     expect(stuhl().still).toBeNull();
     for (let i = 0; i < 13 && x.aufgabe; i++) laufe(p, 1);
-    expect(stuhl()).toMatchObject({ angebote: [], still: 'pause' });
-    expect(kabinett(p)!.blase?.text ?? '').not.toMatch(/^Geschafft/);
-    laufe(p, AUFGABENREGEL.pause);
     expect(stuhl().still).toBeNull();
     // Die Frage nach Alt oder neu geht vor.
     p.staaten[0].kabinett!.staedte.stil = 'frei';

@@ -1,5 +1,5 @@
 import type { Ereignisart } from './ereignisse';
-import type { Gesetz, Gruppe } from './politik';
+import { PARLAMENT, type Gesetz, type Gruppe } from './politik';
 import { ideeZu } from './schnapsideen';
 import type { Thema } from './themen';
 import { WOHNEN } from './wirtschaft';
@@ -145,14 +145,14 @@ export const VORSCHLAG = { wirtschaft: 'brosig', finanzen: 'klinkhammer', innere
 export const MINISTERBEFEHLE = ['bauen', 'abreissen', 'raeumeStadt', 'handelsregel', 'steuer', 'antrag', 'besuch', 'innenstadt'] as const;
 export const KRAFT = {
   /** Jede Woche kommt so viel dazu, wie jemand kann. Ein Vorhaben kostet `vorhaben`, eine abgelehnte oder vergessene Frage `frage`. */
-  vorhaben: 30, frage: 8, speicher: 36,
+  vorhaben: 30, frage: 8, speicher: 36, /** Eine Handelsregel ist nur ein Brief. Sie nimmt der Aufgabe auch keinen Platz weg. */ brief: 12,
   /** Wer am ersten Tag der Partie da ist, kann gleich loslegen. */
   ersterTag: 30,
 };
 /** So viel Geld bleibt in der Kasse, außer es drängt. Wer Geld über alles stellt, spart mehr. Läuft `kasse`, bleibt liegen, was gespart werden soll. Beim Aufbau einer Innenstadt bleiben `stadt` Geld und `stein` Stein mehr liegen. */
 export const RUECKLAGE = { sonst: 25, sparsamkeit: 50, gleichheit: 15, richtlinie: 100, stadt: 40, stein: 20 };
 /** So weit schauen Minister in die Kasse: der Finanzminister je Punkt Können so viele Monate voraus. Neue Gesetze und niedrigere Steuern gibt es nur, wenn danach im Monat noch so viel übrig bleibt. */
-export const WEITBLICK = { jeKoennen: 2, baugeld: 55 };
+export const WEITBLICK = { jeKoennen: 2, baugeld: 55, /** So viele Monate nach der Ernennung bringt Inneres selbst ein, was jemandem am Tisch versprochen ist, wenn du es bis dahin nicht getan hast. */ wortgesetz: 5 };
 /** Womit ein Vorschlag malgenommen wird, wenn er zu Werten oder Lager passt. Alles zusammen bleibt zwischen `unten` und `oben`: Werte entscheiden zwischen zwei ähnlich guten Dingen und nicht gegen das Land. */
 export const NEIGUNG = { werte: 1.2, lager: 1.1, billig: 1.05, teuer: 0.8, teuerAb: 60, oben: 1.25, unten: 0.8, programm: 1.3, gegenProgramm: 0.5, bedingung: 2, verbietet: 0.8, /** Rieblingers Schwager webt: So viel lieber baut sie Fabriken. */ schwager: 1.2 };
 /** Steuern und Handelsregeln, die du selbst gestellt hast, fasst so viele Monate lang niemand an. Nach einem Nein fragt so lange niemand nach derselben Sache, und eine Frage gilt so viele Monate. */
@@ -177,43 +177,56 @@ export interface Aufgabenwerte {
   mindestens?: number;
   /** Und so lange nach dem letzten Vorhaben noch: Ein Kraftwerk will gebaut sein, ein Haus wird erst nach Monaten besser. Nur für die Schätzung */
   danach?: number;
+  /** Punkte Stimmung im ganzen Land, wenn es geschafft ist, sonst gilt `AUFGABENREGEL.stimmung` */
+  stimmung?: number;
+  /** Braucht laufend Geld und bindet es für die anderen */
+  bindet?: true;
   /** Hängt an Ernte oder Stimmung: Sicher ist es nie, auch wenn die Zeit reicht. */
   schwankt?: string;
   /** Nur in diesen Monaten im Angebot, 0 = Januar */
   nur?: readonly number[];
   /** So viele Monate Pause bis zur selben Aufgabe, sonst gilt `AUFGABENREGEL.sperre` */
   sperre?: number;
+  /** Was danach noch zu tun bleibt. Sonst klingt „geschafft“ nach „erledigt“. */
+  rest?: string;
 }
 export const AUFGABEN = {
-  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 8, monate: 14, jeVorhaben: 3, mindestens: 10 },
-  wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 40, monate: 14, jeVorhaben: 11 },
+  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 8, monate: 14, jeVorhaben: 3, mindestens: 10, rest: '{n} {n|Trümmerfeld liegt|Trümmerfelder liegen} noch.' },
+  arbeit: { amt: 'wirtschaft', titel: 'Arbeit schaffen', text: 'Arbeit für {n} Menschen mehr', einheit: 'Stellen', menge: 12, monate: 14, jeVorhaben: 3, mindestens: 6, danach: 2, rest: '{n} {n|Mensch sucht|Menschen suchen} noch Arbeit.' },
+  wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 40, monate: 14, jeVorhaben: 11, rest: '{n} {n|Mensch sucht|Menschen suchen} noch eine Wohnung.' },
   guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03, mindestens: 10, danach: WOHNEN.aufstiegNach },
   gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 14, jeVorhaben: 90, mindestens: 10 },
   strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10, mindestens: 10, danach: 4 },
   brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 14, jeVorhaben: 28, mindestens: 10, schwankt: 'die Ernte schwankt' },
   kohle: { amt: 'wirtschaft', titel: 'Warme Stuben', text: '{n} Kohle mehr im Lager als heute', einheit: 'Kohle', menge: 40, monate: 9, jeVorhaben: 40, nur: [3, 4, 5, 6] },
-  steuernRunter: { amt: 'finanzen', titel: 'Runter mit den Steuern', text: 'Alle Steuersätze zusammen um {n} Punkte senken', einheit: 'Punkte', menge: 10, monate: 12, jeVorhaben: 5 },
-  kasse: { amt: 'finanzen', titel: 'Leg etwas zurück', text: '{n} Geld mehr in der Kasse als heute', einheit: 'Geld', menge: 80, monate: 9, jeVorhaben: 30, schwankt: 'die Einnahmen schwanken' },
-  keinStreik: { amt: 'inneres', titel: 'Kein Streik {im}', text: 'Bis zum Stichtag wird {im} nicht gestreikt', einheit: 'Monate', menge: 1, monate: 12, stichtag: true, jeVorhaben: 1, sperre: 3 },
-  bezirk: { amt: 'inneres', titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 12, jeVorhaben: 5, sperre: 3, schwankt: 'Stimmung hängt an vielem' },
+  steuernRunter: { amt: 'finanzen', bindet: true, titel: 'Runter mit den Steuern', text: 'Alle Steuersätze zusammen um {n} Punkte senken', einheit: 'Punkte', menge: 10, monate: 12, jeVorhaben: 5 },
+  kasse: { amt: 'finanzen', bindet: true, titel: 'Leg etwas zurück', stimmung: 1, text: '{n} Geld mehr in der Kasse als heute', einheit: 'Geld', menge: 80, monate: 9, jeVorhaben: 30, schwankt: 'die Einnahmen schwanken' },
+  ausfuhr: { amt: 'finanzen', titel: 'Verkauf ins Ausland', stimmung: 1, text: '{n} Geld mit Waren verdienen, die hier übrig sind', einheit: 'Geld', menge: 120, monate: 12, jeVorhaben: 40, schwankt: 'die Preise schwanken' },
+  polster: { amt: 'finanzen', bindet: true, titel: 'Halt die Kasse sicher', stimmung: 1, text: 'An jedem Monatsende liegen mindestens {n} Geld in der Kasse', einheit: 'Geld', menge: 40, monate: 9, stichtag: true, jeVorhaben: 1 },
+  gesetz: { amt: 'inneres', titel: 'Bring ein Gesetz durch', stimmung: 1, text: 'Ein neues Gesetz, das den Leuten gefällt', einheit: 'Gesetz', menge: 1, monate: 12, jeVorhaben: 1, danach: PARLAMENT.beratung + 1 },
+  besuche: { amt: 'inneres', bindet: true, titel: 'Hör den Leuten zu', stimmung: 1, text: 'In {n} Bezirken auftreten', einheit: 'Bezirke', menge: 3, monate: 12, jeVorhaben: 1, sperre: 6 },
+  keinStreik: { amt: 'inneres', bindet: true, titel: 'Kein Streik {im}', text: 'Bis zum Stichtag wird {im} nicht gestreikt', einheit: 'Monate', menge: 1, monate: 12, stichtag: true, jeVorhaben: 1, sperre: 3 },
+  bezirk: { amt: 'inneres', bindet: true, titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 12, jeVorhaben: 5, sperre: 3, schwankt: 'Stimmung hängt an vielem' },
 } as const satisfies Record<string, Aufgabenwerte>;
 export type Aufgabe = keyof typeof AUFGABEN;
 export const AUFGABENLISTE = Object.keys(AUFGABEN) as Aufgabe[];
 export const aufgabenwerte = (a: Aufgabe): Aufgabenwerte => AUFGABEN[a];
 /** Mit welcher Aufgabe ein Minister dir das abnimmt, was dich Stimmen kostet */
 export const AUFGABE_GEGEN: Partial<Record<Thema, Aufgabe>> = {
-  hunger: 'brot', kaelte: 'kohle', wohnungsnot: 'wohnungen', enge: 'wohnungen', leute: 'wohnungen', wohnen: 'guteHaeuser', gueter: 'gueter', truemmer: 'raeumen', strom: 'strom', lohnsteuer: 'steuernRunter', gewinnsteuer: 'steuernRunter', brotpreis: 'steuernRunter',
+  hunger: 'brot', kaelte: 'kohle', wohnungsnot: 'wohnungen', enge: 'wohnungen', leute: 'wohnungen', wohnen: 'guteHaeuser', gueter: 'gueter', truemmer: 'raeumen', strom: 'strom', arbeitslos: 'arbeit', lohnsteuer: 'steuernRunter', gewinnsteuer: 'steuernRunter', brotpreis: 'steuernRunter',
 };
 /** Aufgaben mit einem Ort */
 export const MIT_BEZIRK: readonly Aufgabe[] = ['keinStreik', 'bezirk'];
 export const AUFGABENREGEL = {
-  /** Geschafft hebt es die Stimmung im ganzen Land. Verfehlt kostet nichts. */
-  stimmung: 3,
-  pause: 1, sperre: 12,
+  /** Geschafft hebt es die Stimmung im ganzen Land. Verfehlt kostet nichts. Aufgaben, die von allein schon Stimmung bringen oder nur Geld hüten, sind weniger wert. */
+  stimmung: 2,
+  sperre: 12,
   /** Angeboten wird, was bis zur Wahl noch so viel von seiner Frist hat. */
   mindestfrist: 0.4,
-  /** Jedes zweite Vorhaben geht in die Aufgabe. */
-  anteil: 2,
+  /** Jedes zweite Vorhaben geht in die Aufgabe. Dringendes geht vor, aber nie so lange, dass sie mehr als `rueckstand` Vorhaben zurückliegt. Nur Hunger und Kälte warten nicht. */
+  anteil: 2, rueckstand: 1,
+  /** So viel länger dauert es, wenn ein anderer Minister dasselbe Geld braucht. */
+  teilt: 1.5,
   /** `keinStreik` gibt es nur, wo es gärt oder die Arbeiter darunter liegen. */
   aergerUnter: 38,
   /** Teil der Frist: Bis dahin reicht es, bis dahin wird es knapp. */

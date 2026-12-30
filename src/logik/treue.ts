@@ -1,9 +1,9 @@
-import { ABWEG, aktenamt, AMTLISTE, BERICHT, GEGENTEIL, GESETZHALTUNG, MINISTER, ministerwerte, RUHE, SITZUNG, STREIKHALTUNG, TREUE, TREUEGRUENDE, WERTNAMEN, WOCHEN, type Amt, type Aufgabe, type Mitreden, type Treuegrund, type Wert } from '../werte/kabinett';
+import { ABWEG, aktenamt, AMTLISTE, AUFGABEN, BERICHT, GEGENTEIL, GESETZHALTUNG, MINISTER, ministerwerte, RUECKLAGE as R, RUHE, SITZUNG, STREIKHALTUNG, TREUE, TREUEGRUENDE, WERTNAMEN, WOCHEN, type Amt, type Aufgabe, type Mitreden, type Treuegrund, type Wert } from '../werte/kabinett';
 import { EREIGNISREGEL, ereigniswerte, type Ereignisart } from '../werte/ereignisse';
 import { gesetzwerte, type Gesetz } from '../werte/politik';
 import { fuelle, zitat } from '../werte/themen';
 import { klemme } from './felder';
-import { gibAus } from './haushalt';
+import { gibAus, saldo } from './haushalt';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { drucke } from './presse';
@@ -74,28 +74,44 @@ export function handzeichen(p: Partie, a: Aktion): string | null {
 }
 /** Wer das zuletzt angefasst hat, solange es noch nachwirkt */
 export const handVon = (s: Staat, was: string | null): Kabinett['hand'][number] | undefined => s.kabinett?.hand.find(h => h.was === was);
-export function merkeHand(p: Partie, s: Staat, was: string, wer: 'dir' | Amt): void {
+export function merkeHand(p: Partie, s: Staat, was: string, wer: 'dir' | Amt, weg?: { von: number; nach: number }): void {
   const k = s.kabinett!;
-  k.hand = [...k.hand.filter(h => h.was !== was), { was, wer, monat: monat(p) }];
+  k.hand = [...k.hand.filter(h => h.was !== was), { was, wer, monat: monat(p), ...weg }];
 }
+const RICHTUNG = { kaufen: 1, verkaufen: -1 };
+/** Der Stand vor und nach einem Befehl als Zahl, bei Steuern, Handelsregeln und Gesetzen. Sonst undefined */
+export function wegVon(s: Staat, a: Aktion): { von: number; nach: number } | undefined {
+  switch (a.art) {
+    case 'steuer': return { von: s.steuern[a.was], nach: a.satz };
+    case 'handelsregel': { const alt = s.regeln[a.ware]; return { von: alt ? RICHTUNG[alt.art] : 0, nach: a.regel ? RICHTUNG[a.regel.art] : 0 }; }
+    case 'antrag': return { von: s.politik.gesetze[a.gesetz], nach: a.stufe };
+    default: return undefined;
+  }
+}
+/** Dreht `nach` zurück, was da entschieden war? Wer in dieselbe Richtung weitergeht, wirft nichts um. */
+const wirftUm = (h: Kabinett['hand'][number], nach: number | undefined): boolean => nach === undefined || h.von === undefined || h.nach === undefined || (nach - h.nach) * (h.von - h.nach) > 0;
 
-/** So ändert eine Antwort in der Sitzung die Treue am Tisch: Haltung und wem du folgst zusammen. Reine Abfrage, gebucht wird in `merkeBefehl`. */
-export function sitzungstreue(p: Partie, s: Staat, liste: Vertretung[], wahl: number): { amt: Amt; wert: number }[] {
-  const haltung = aktenamt(s.ereignis!.art)?.haltung[wahl];
+/** Wer zu welcher Antwort geraten hat. `tagt`: in der Sitzung, dort zählt auch, wem du folgst */
+export interface Fuersprache { tagt: boolean; liste: Pick<Vertretung, 'amt' | 'wahl' | 'auch'>[] }
+/** So ändert eine Antwort die Treue am Tisch. Wer dazu geraten hat, nimmt sie dir nie übel. Wen du in der Sitzung überstimmst, der freut sich nicht, auch wenn sie zu seinen Werten passt. Reine Abfrage, gebucht wird in `merkeBefehl`. */
+export function antworttreue(p: Partie, s: Staat, art: Ereignisart, { tagt, liste }: Fuersprache, wahl: number): { amt: Amt; x: Minister; gruende: Treuegrund[]; wert: number }[] {
+  const haltung = aktenamt(art)?.haltung[wahl];
   return besetzte(s).map(({ amt, x }) => {
-    const wie = passtZu(x, haltung), fuer = liste.find(v => v.amt === amt || v.auch.includes(amt)), schon = x.gruende.some(g => g.art === 'gegenWerte' && g.monat === monat(p));
-    const folge = !fuer ? null : fuer.wahl === wahl ? 'gefolgt' : x.niederlagen + 1 >= SITZUNG.niederlagen ? 'niederlage' : null;
-    return { amt, wert: (wie > 0 ? treuewert(x, 'nachWerten') : wie < 0 && !schon ? treuewert(x, 'gegenWerte') : 0) + (folge ? treuewert(x, folge) : 0) };
-  }).filter(t => t.wert);
+    const wie = passtZu(x, haltung), fuer = liste.find(v => v.amt === amt || v.auch.includes(amt)), dafuer = fuer?.wahl === wahl, gruende: Treuegrund[] = [];
+    if (wie > 0 && (dafuer || !tagt || !fuer)) gruende.push('nachWerten');
+    if (wie < 0 && !dafuer && !x.gruende.some(g => g.art === 'gegenWerte' && g.monat === monat(p))) gruende.push('gegenWerte');
+    if (tagt && fuer) { if (dafuer) gruende.push('gefolgt'); else if (x.niederlagen + 1 >= SITZUNG.niederlagen) gruende.push('niederlage'); }
+    return { amt, x, gruende, wert: gruende.reduce((n, g) => n + treuewert(x, g), 0) };
+  });
 }
 /** Was sich das Kabinett zu einem Befehl von dir merkt. `akte` ist die Akte, die davor offen lag, `antrag` das Gesetz im Parlament. */
-export function merkeBefehl(p: Partie, s: Staat, a: Aktion, akte: Vorfall | null, sitzung: Vertretung[], antrag: Gesetz | undefined): void {
+export function merkeBefehl(p: Partie, s: Staat, a: Aktion, akte: Vorfall | null, fuer: Fuersprache, antrag: Gesetz | undefined, weg = wegVon(s, a)): void {
   const m = monat(p);
   if (a.art === 'entscheide' && akte) {
-    merkeHaltung(p, s, aktenamt(akte.art)?.haltung[a.wahl], zitat(ereigniswerte(akte.art).wahlen[a.wahl].name));
-    for (const v of sitzung) for (const amt of [v.amt, ...v.auch]) {
-      const x = ministerVon(s, amt)!;
-      if (v.wahl === a.wahl) { x.niederlagen = 0; aendereTreue(p, x, 'gefolgt'); } else if (++x.niederlagen >= SITZUNG.niederlagen) { x.niederlagen = 0; aendereTreue(p, x, 'niederlage'); }
+    const was = zitat(ereigniswerte(akte.art).wahlen[a.wahl].name), haltung = aktenamt(akte.art)?.haltung[a.wahl];
+    for (const { amt, x, gruende } of antworttreue(p, s, akte.art, fuer, a.wahl)) {
+      for (const g of gruende) aendereTreue(p, x, g, { was, wert: haltung ? WERTNAMEN[g === 'gegenWerte' ? GEGENTEIL[haltung] : haltung] : '' });
+      if (fuer.tagt && fuer.liste.some(v => v.amt === amt || v.auch.includes(amt))) x.niederlagen = gruende.includes('gefolgt') || gruende.includes('niederlage') ? 0 : x.niederlagen + 1;
     }
     return;
   }
@@ -103,12 +119,12 @@ export function merkeBefehl(p: Partie, s: Staat, a: Aktion, akte: Vorfall | null
   const was = a.art === 'zurueckziehen' ? antrag && `gesetz:${antrag}` : handzeichen(p, a);
   if (!was) return;
   const h = handVon(s, was), x = h && h.wer !== 'dir' ? ministerVon(s, h.wer) : null;
-  if (h && x && h.monat >= x.seit && m - h.monat < TREUE.gehoert) {
+  if (h && x && h.monat >= x.seit && m - h.monat < TREUE.gehoert && wirftUm(h, weg?.nach)) {
     x.umgeworfen = [...x.umgeworfen.filter(n => m - n < 12), m];
     if (ministerwerte(x.wer).bedingung.art === 'freieHand') brich(p, s, h.wer as Amt, x);
     if (x.umgeworfen.length > TREUE.umwerfen) aendereTreue(p, x, 'uebergangen');
   }
-  if (a.art === 'abreissen') s.kabinett!.hand = s.kabinett!.hand.filter(y => y.was !== was); else merkeHand(p, s, was, 'dir');
+  if (a.art === 'abreissen') s.kabinett!.hand = s.kabinett!.hand.filter(y => y.was !== was); else merkeHand(p, s, was, 'dir', weg);
 }
 /** Ein Gesetz kam durch. Es zählt nur, was du selbst eingebracht hast. */
 export function merkeGesetz(p: Partie, s: Staat, gesetz: Gesetz, stufe: number): void {
@@ -142,6 +158,15 @@ function pruefeBedingung(p: Partie, s: Staat, amt: Amt, x: Minister): void {
   }
 }
 
+/** So viel Geld muss danach noch in der Kasse liegen. Für Dringendes zählt nur, was fest abgemacht ist: Oelkers’ Bedingung und die Aufgabe, die Kasse sicher zu halten. Fehlte zuletzt Geld im Monat, liegt es obendrauf, sonst reißt der nächste Monat das Versprechen. */
+export function ruecklage(s: Staat, dringend = false): number {
+  const f = ministerVon(s, 'finanzen'), w = f && ministerwerte(f.wer), auf = f?.aufgabe?.was, fehlt = Math.max(0, -saldo(s.vormonat)), sicher = (n: number): number => n && Math.ceil(n + fehlt);
+  const wort = s.hunger || s.kaelte ? 0 : Math.max(w?.bedingung.art === 'kasse' && !f!.bedingung ? w.bedingung.mindestens : 0, auf === 'polster' ? AUFGABEN.polster.menge : 0);
+  if (dringend) return sicher(wort);
+  const eigen = !w ? R.sonst : w.werte.includes('sparsamkeit') ? R.sparsamkeit : w.werte.includes('gleichheit') ? R.gleichheit : R.sonst;
+  return Math.max(eigen, sicher(wort), besetzte(s).some(b => b.x.richtlinien.includes('ruecklage')) ? sicher(R.richtlinie) : 0, auf === 'kasse' ? f!.aufgabe!.stand + AUFGABEN.kasse.menge : 0);
+}
+
 /* ---------- Wer geht ---------- */
 
 export interface Entlassungsfolgen { /** Punkte im ganzen Land */ stimmung: number; /** Dazu, weil jemand Ehrgeiziges woanders weiterredet */ gegenseite: number; aufgabe: Aufgabe | null }
@@ -168,18 +193,15 @@ export function raeumeStuehle(s: Staat): void {
 
 /* ---------- Monatswechsel ---------- */
 
-/** Bedingungen, Umfrage, Stillstand, Geldnot, Geheimnisse, Vertrauliches und zuletzt, wer hinwirft */
+/** Bedingungen, Umfrage, Geldnot, Geheimnisse, Vertrauliches und zuletzt, wer hinwirft */
 export function treueMonat(p: Partie, s: Staat): void {
   const k = s.kabinett, m = monat(p);
   if (!k) return;
   k.hand = k.hand.filter(h => h.was === 'besuch' || m - h.monat < RUHE.satz);
   for (const { amt, x } of besetzte(s)) {
-    const { ehrgeiz, kurz, geheimnis } = ministerwerte(x.wer), je = WOCHEN.filter(w => w === amt).length * TREUE.geldMonate;
+    const { kurz, geheimnis } = ministerwerte(x.wer), je = WOCHEN.filter(w => w === amt).length * TREUE.geldMonate;
     pruefeBedingung(p, s, amt, x);
     if (s.politik.zustimmung < TREUE.umfrageUnter && !hat(x, 'standhaft')) aendereTreue(p, x, 'umfrage');
-    // Wer eine Aufgabe hat, wartet nicht. Sonst wächst der Ärger mit jedem halben Jahr.
-    if (x.aufgabe) x.erfolg = Math.min(m, x.erfolg + 1);
-    else if (ehrgeiz >= TREUE.ehrgeizAb && m > x.erfolg && !((m - x.erfolg) % TREUE.stillstand)) aendereTreue(p, x, 'stillstand', { n: m - x.erfolg }, (m - x.erfolg) / TREUE.stillstand);
     if (x.klamm >= je) { x.klamm = -3 * je; aendereTreue(p, x, 'geldFehlt'); }
     if (hat(x, 'stammtisch') && s.gegner?.partei === 'hofbund' && s.gegner.seit === m) aendereTreue(p, x, 'jagdfreund');
     if (x.dose !== undefined) spare(s, x);

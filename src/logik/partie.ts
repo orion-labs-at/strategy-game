@@ -17,10 +17,10 @@ import { bestand, notiere } from './chronik';
 import { entscheide, ereignisMonat } from './ereignisse';
 import { antworte, ausgangswert, bieteVertrag, handelsmonat, kuendige, setzeRegel, weltstaaten } from './handel';
 import { neueSteuern, setzeSteuer } from './haushalt';
-import { aktenMonat, fristMonat, verteileAkte } from './akten';
+import { aktenMonat, fristMonat, fuersprache, verteileAkte } from './akten';
 import { aufgabenMonat, gibAuftrag } from './auftraege';
 import { beantworteMinister, behalteStadt, entlasse, ernenne, kabinettWoche, redeMit, regleStaedte, setzeAbgabe, setzeRichtlinie } from './kabinett';
-import { merkeBefehl, vertretungen } from './treue';
+import { merkeBefehl, wegVon } from './treue';
 import { tempoVon } from './kennzahlen';
 import { kernbau, kernMonat, neuerKern } from './kern';
 import { baueInnenstadt, innenstadtMonat } from './innenstadt';
@@ -120,9 +120,9 @@ const NICHT_IN_EUROPA: Partial<Record<Aktion['art'], string>> = { ernenne: NUR_A
 
 /** Einziger Weg, auf dem Spieler und Bots die Partie verändern. `grund` steht als Begründung auf einem Vertragsangebot. */
 export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: string): Ergebnis {
-  const s = p.staaten[staat], akte = s.ereignis, antrag = s.politik.antrag?.gesetz, sitzung = s.kabinett ? vertretungen(s) : [], e = befolge(p, staat, aktion, grund);
+  const s = p.staaten[staat], akte = s.ereignis, antrag = s.politik.antrag?.gesetz, fuer = s.kabinett && akte ? fuersprache(s) : { tagt: false, liste: [] }, weg = s.kabinett && wegVon(s, aktion), e = befolge(p, staat, aktion, grund);
   if (e.ok) {
-    if (s.kabinett) merkeBefehl(p, s, aktion, akte, sitzung, antrag);
+    if (s.kabinett) merkeBefehl(p, s, aktion, akte, fuer, antrag, weg);
     streiche(p, s);
   }
   return e;

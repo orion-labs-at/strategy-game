@@ -332,9 +332,9 @@ export interface Kabinett {
   /** Wer schon einmal hier saß. Er kommt vor der nächsten Wahl nicht wieder. */
   fort: { wer: MinisterNr; amt: Amt; monat: number; warum: 'entlassen' | 'ruecktritt' }[];
   /** Wer zuletzt was gebaut, gesetzt oder beschlossen hat, höchstens zwölf Monate zurück: `haus:12`, `steuer:lohn`, `handel:kohle`, `gesetz:rente`, `besuch` */
-  hand: { was: string; wer: 'dir' | Amt; monat: number }[];
+  hand: { was: string; wer: 'dir' | Amt; monat: number; /** Bei Steuern, Handelsregeln und Gesetzen: der Stand davor und danach. Nur was dahin zurückführt, wirft es um. */ von?: number; nach?: number }[];
 }
-export interface Auftrag { was: Aufgabe; seit: number; bis: number; /** Messwert am ersten Tag */ stand: number; /** So viele Vorhaben waren da schon getan. Von hier an gehört jedes zweite der Aufgabe. */ getan?: number; bezirk?: number }
+export interface Auftrag { was: Aufgabe; seit: number; bis: number; /** Messwert am ersten Tag */ stand: number; /** So viele Vorhaben waren da schon getan. Von hier an gehört jedes zweite der Aufgabe. */ getan?: number; /** So viele davon haben ihr schon geholfen */ fuer?: number; bezirk?: number }
 export interface Minister {
   wer: MinisterNr; seit: number; abgabe: Abgabe;
   /** 0 bis 100 */
@@ -348,7 +348,7 @@ export interface Minister {
   /** Ab wann die nächste Aufgabe geht und wann jede zuletzt zu Ende war */
   aufgabeAb: number; fertig: Partial<Record<Aufgabe, number>>;
   /** Nur bei „Frag mich“: was er vorhat, und bis wann er wartet */
-  frage: { aktion: Aktion; text: string; grund: string; geld: number; bis: number } | null;
+  frage: { aktion: Aktion; text: string; grund: string; geld: number; bis: number; /** Bringt die Aufgabe voran */ hilft?: true } | null;
   /** Was du abgelehnt hast, und bis wann er nicht wieder fragt */
   nein: { was: string; bis: number }[];
   /** Monat des letzten Erfolgs, am Anfang der Tag der Ernennung */
