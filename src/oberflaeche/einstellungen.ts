@@ -2,8 +2,8 @@ import { GRAFIKWAHL, type Grafikwahl } from '../ansicht/grafikstufen';
 import { LAUTSTAERKEN, SPIELWEISEN, type Lautstaerke, type Spielweise } from '../klang/stufen';
 
 /** Was sich der Browser unabhängig vom Spielstand merkt */
-export interface Einstellungen { tagnacht: boolean; schrift: 1 | 2 | 3; grafik: Grafikwahl; berater: boolean; /** Anzeigen, Radiowitze und andere Späße. Die Partie bleibt dieselbe. */ satire: boolean; musik: Lautstaerke; geraeusche: Lautstaerke; /** Wie oft die Kapelle spielt */ spielweise: Spielweise; /** Taste L. Die gewählten Lautstärken bleiben dabei erhalten. */ stumm: boolean }
-const NAME = 'eiserne-jahre:einstellungen', NORMAL: Einstellungen = { tagnacht: true, schrift: 1, grafik: 'auto', berater: true, satire: true, musik: 1, geraeusche: 2, spielweise: 'normal', stumm: false };
+export interface Einstellungen { tagnacht: boolean; schrift: 1 | 2 | 3; grafik: Grafikwahl; berater: boolean; /** Anzeigen, Radiowitze und andere Späße. Die Partie bleibt dieselbe. */ satire: boolean; /** Im Gefecht: Blitze gedämpft, keine Kamerafahrt von selbst */ ruhig: boolean; musik: Lautstaerke; geraeusche: Lautstaerke; /** Wie oft die Kapelle spielt */ spielweise: Spielweise; /** Taste L. Die gewählten Lautstärken bleiben dabei erhalten. */ stumm: boolean }
+const NAME = 'eiserne-jahre:einstellungen', NORMAL: Einstellungen = { tagnacht: true, schrift: 1, grafik: 'auto', berater: true, satire: true, ruhig: false, musik: 1, geraeusche: 2, spielweise: 'normal', stumm: false };
 const stufe = (roh: unknown, sonst: Lautstaerke): Lautstaerke => LAUTSTAERKEN.includes(roh as Lautstaerke) ? roh as Lautstaerke : sonst;
 /** Vor der Zeile „Musik spielt“ stand die Musik von selbst auf Mittel. Wer sie nie angefasst hat, bekommt den leiseren Anfang. */
 const musikstufe = (roh: Partial<Einstellungen>): Lautstaerke => roh.spielweise === undefined && roh.musik === 2 ? NORMAL.musik : stufe(roh.musik, NORMAL.musik);
@@ -11,7 +11,7 @@ const musikstufe = (roh: Partial<Einstellungen>): Lautstaerke => roh.spielweise 
 export function ladeEinstellungen(): Einstellungen {
   try {
     const roh = JSON.parse(localStorage.getItem(NAME) ?? '{}') as Partial<Einstellungen>;
-    return { tagnacht: roh.tagnacht !== false, schrift: roh.schrift === 2 || roh.schrift === 3 ? roh.schrift : 1, grafik: GRAFIKWAHL.includes(roh.grafik!) ? roh.grafik! : 'auto', berater: roh.berater !== false, satire: roh.satire !== false, musik: musikstufe(roh), geraeusche: stufe(roh.geraeusche, NORMAL.geraeusche), spielweise: SPIELWEISEN.includes(roh.spielweise!) ? roh.spielweise! : NORMAL.spielweise, stumm: roh.stumm === true };
+    return { tagnacht: roh.tagnacht !== false, schrift: roh.schrift === 2 || roh.schrift === 3 ? roh.schrift : 1, grafik: GRAFIKWAHL.includes(roh.grafik!) ? roh.grafik! : 'auto', berater: roh.berater !== false, satire: roh.satire !== false, ruhig: roh.ruhig === true, musik: musikstufe(roh), geraeusche: stufe(roh.geraeusche, NORMAL.geraeusche), spielweise: SPIELWEISEN.includes(roh.spielweise!) ? roh.spielweise! : NORMAL.spielweise, stumm: roh.stumm === true };
   } catch { return { ...NORMAL }; }
 }
 

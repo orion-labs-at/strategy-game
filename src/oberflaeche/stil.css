@@ -57,6 +57,11 @@ button:disabled { cursor: default; }
 #oberflaeche { position: fixed; inset: 0; pointer-events: none; }
 #oberflaeche > * { pointer-events: auto; }
 body.am-start #oberflaeche > * { visibility: hidden; }
+/* Vorhang, bis die Stadtschlacht geladen ist. Alles Weitere bringt sie in gefecht/gefecht.css mit. */
+.gefechtsvorhang { position: fixed; inset: 0; z-index: 6; display: grid; place-content: center; background: linear-gradient(#22332f, var(--pult) 30%); font: 700 2.4rem var(--serifen); }
+.gefechtsvorhang::after { content: ''; width: 18rem; height: 3px; margin: 1.6rem auto 0; background: linear-gradient(90deg, transparent, var(--messing), transparent) 0 0 / 60% 100% no-repeat var(--pult-kante); animation: gefechtsvorhang 1.1s ease-in-out infinite alternate; }
+@keyframes gefechtsvorhang { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+@media (prefers-reduced-motion: reduce) { .gefechtsvorhang::after { animation: none; } }
 
 /* ---------- Papier ---------- */
 /* Tauscht alle Farben auf einmal, damit Tasten, Balken und Meldungen darauf lesbar bleiben. */
