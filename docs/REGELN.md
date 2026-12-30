@@ -253,7 +253,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Eine Region ohne Präsenz neben dem Gegner verliert jeden Monat Kontrolle
 - Ein zerstörtes Depot senkt den Nachschub aller Stützpunkte, die von ihm abhängen
 
-**Stadtschlacht (24)**
+**Stadtschlacht (25)**
 - Mittendrin gespeichert und geladen geht das Gefecht genauso weiter, und Abfragen ändern nichts
 - Niemand schießt auf einen Gegner, den seine Seite nicht sieht, und keine Abfrage verrät ihn
 - Schutt sperrt nie die Brücke und nie den letzten Weg, auch wenn alles in Trümmern liegt
