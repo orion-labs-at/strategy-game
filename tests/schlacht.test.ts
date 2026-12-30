@@ -3,6 +3,7 @@ import {
   alsText, anlaesse, ausText, befiehl, besprechung, ereignisse, frage, funk, gefragt, granaten, kraftstand, menuetexte, neueSchlacht, schlussbericht, schritt, SCHRITT, sprengungIn, stadtansicht, stadtstand, stadtzustand, verbandsansichten, viertelstaende, vorschau, zeitleiste, zone,
   type Befehl, type Schlacht, type Seite,
 } from '../src/schlachtsicht';
+import { werteAus } from '../src/logik/schlacht/auswertung';
 import { plane } from '../src/logik/schlacht/befehle';
 import { feldVon, karteVon, ort, punkt, viertelNr, viertelVon, weit, weitZu } from '../src/logik/schlacht/feld';
 import { imGefecht, istSichtbar, kaempft, sekunde, takte } from '../src/logik/schlacht/lage';
@@ -315,6 +316,14 @@ describe('Stadtschlacht: Texte', () => {
     for (const startwert of [1, 2, 3, 4, 5, 6]) { const k = spiele(startwert); for (const s of [0, 1] as const) expect(JSON.stringify([besprechung(k, s), funk(k, s), zeitleiste(k, s), schlussbericht(k, s), menuetexte(k)])).not.toMatch(/\{\w+[|}]|undefined|NaN/); }
   });
   it('Zu jedem Posten im Buch gibt es einen Satz, und jeder Schluss nennt zwei verschiedene Gründe', () => {
+    /* Die Gründe behaupten nichts, was nicht war: „zu spät“ heißt es nur, wenn er früher nicht drin war, „kaum zum Schuss“ nur, wenn sie kaum schoss. */
+    let zeit = 0;
+    for (let n = 1; n <= 12; n++) for (const a of ['general', 'beschuss']) {
+      const k = spiele(n, { a }), ids = werteAus(k)!.gruende.map(g => g.id), drin = k.meldungen.some(e => e.was === 'gewinnt' && e.wer === 0 && e.viertel === viertelNr(k, WIEN.ziel) && e.takt < takte(360));
+      if (k.ausgang!.durch === 'zeit') { zeit++; expect(ids).not.toContain(drin ? 'zeit' : 'drin'); }
+      if (ids.includes('ohne artillerie')) expect(k.verbaende[UHU].salven ?? 0).toBeLessThan(20);
+    }
+    expect(zeit).toBeGreaterThan(2);
     for (const p of Object.keys(UEBLICH)) expect(TEXTE.GRUENDE[0][p] ?? TEXTE.GRUENDE[1][p], p).toBeDefined();
     for (const startwert of [1, 2, 3, 4, 5, 6]) for (const a of ['general', 'frontal']) { const b = schlussbericht(spiele(startwert, { a }), 0)!; expect(b.gruende).toHaveLength(2); expect(b.gruende[0].titel).not.toBe(b.gruende[1].titel); }
   });

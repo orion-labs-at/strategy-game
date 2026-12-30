@@ -24,7 +24,7 @@ export function lade(k: Schlacht, v: Verband): void {
     const x = Math.round(zx + (zufall(k) * 2 - 1) * streu), y = Math.round(zy + (zufall(k) * 2 - 1) * streu);
     if (x >= 0 && x < m.breite && y >= 0 && y < m.hoehe) k.granaten.push({ feld: y * m.breite + x, takt: k.takt + takte(A.flug) + i * 2, von: v.nr });
   }
-  schaueNach(v, { x: zx, y: zy }); v.schuss = k.takt;
+  schaueNach(v, { x: zx, y: zy }); v.schuss = k.takt; v.salven = (v.salven ?? 0) + 1;
 }
 export function lande(k: Schlacht): void {
   for (const e of k.granaten) if (!e.fertig && e.takt <= k.takt) {

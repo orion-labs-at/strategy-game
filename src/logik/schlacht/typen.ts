@@ -18,6 +18,8 @@ export interface Verband {
   feuert: number;
   /** Letzter Takt mit eigenem Schuss, mit erlittenem Verlust, mit Einschlag in der Nähe */
   schuss: number; getroffen: number; beschossen: number;
+  /** So viele Salven hat die Artillerie geschossen. Fehlt vor der ersten */
+  salven?: number;
   /** Abgeschnitten vom eigenen Kartenrand oder vom Nachschub */
   kessel: boolean;
   /** Sucht am Gegner gerade einen Platz neben den eigenen Leuten */

@@ -100,8 +100,10 @@ export const GRUENDE: Readonly<Record<Seite, Readonly<Record<string, readonly [S
     moral: [['Er hat zuerst gewankt.', 'Deine Leute waren frisch, seine erschöpft.'], ['Deine Leute waren erschöpft.', 'Zieh sie das nächste Mal früher zurück.']],
     gefangene: [['Umstellt.', 'Wer nicht mehr zurückkonnte, gab auf.'], ['Umstellt.', 'Deine Leute kamen nicht mehr zurück und gaben auf.']],
     'ohne artillerie': [['Seine Artillerie traf kaum.', 'Er lief los, bevor sie gewirkt hatte.'], ['{uhu} kam kaum zum Schuss.', 'Wo keine Granaten fallen, kostet jeder Schritt doppelt.']],
+    vorbei: [['Seine Artillerie traf wenig.', 'Er schoss viel, aber deine Leute standen woanders oder in guter Deckung.'], ['{uhu} schoss viel und traf wenig.', 'Ziel auf Gegner, die jemand von dir gerade sieht. Dann streut es kaum.']],
     'ohne ueberzahl': [['Er kam einzeln.', 'So warst du jedes Mal stark genug.'], ['Einer nach dem anderen.', 'Deine Verbände kamen einzeln an statt zusammen.']],
     zeit: [['Die Uhr war auf deiner Seite.', 'Er kam zu spät in die Altstadt.'], ['Die Zeit lief dir davon.', 'Du kamst zu spät in die Altstadt.']],
+    drin: [['Die Altstadt hielt.', 'Er kam hinein, konnte sie aber nicht nehmen.'], ['Die Altstadt hielt.', 'Du kamst hinein, konntest sie aber nicht nehmen.']],
     gesprengt: [['Die Brücke war weg.', 'Damit war sein Angriff geteilt.'], ['Die Brücke war weg.', 'Damit war dein Angriff geteilt.']],
   },
 };
