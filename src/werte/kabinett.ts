@@ -223,7 +223,7 @@ export const WORT_AMT: Record<Versprechen, Amt> = { wohnraum: 'wirtschaft', neub
 export const MIT_BEZIRK: readonly Aufgabe[] = ['keinStreik', 'bezirk'];
 export const AUFGABENREGEL = {
   /** Geschafft hebt es die Stimmung im ganzen Land. Verfehlt kostet nichts. Aufgaben, die von allein schon Stimmung bringen oder nur Geld hüten, sind weniger wert. */
-  stimmung: 2,
+  stimmung: 2.5,
   sperre: 12,
   /** Angeboten wird, was bis zur Wahl noch so viel von seiner Frist hat. */
   mindestfrist: 0.4,
@@ -235,12 +235,14 @@ export const AUFGABENREGEL = {
   aergerUnter: 38,
   /** Teil der Frist: Bis dahin reicht es, bis dahin wird es knapp. */
   reicht: 0.8, knapp: 1.4,
-  /** Nach dem ersten halben Jahr reicht der letzte Monat als Maß fürs Sparen nicht weit: Winter, Gesetze und Akten zehren mit. Bis zu diesem Teil der Frist ist es noch knapp. */
-  sparen: 0.4,
+  /** Solange gespart wird, bleibt etwa so viel Geld im Monat mehr übrig als zuletzt. Nur für die Schätzung */
+  sparen: 25,
   /** Auf mindestens so viele Monate wird die Kasse verteilt, wenn es um dauerhaft niedrigere Steuern geht. */
   kassensturz: 6,
   /** Was gerade drückt, steht in der Auswahl vorn: eine Not, ein Engpass, und jeder Grund, der dich so viele Punkte Stimmung kostet. */
   drang: { not: 20, achtung: 6, ab: 1 },
+  /** Ab so viel Geld in der Kasse sagt jemand, dass es dort niemandem hilft. */
+  voll: 400,
   /** Im ersten halben Jahr laufen Werke und Einnahmen erst an. So voll sind die Läden dann mindestens gerechnet, und so viel bleibt im Monat mindestens übrig. */
   anlauf: { bis: 6, laden: 0.37, saldo: 30 },
 };
@@ -365,9 +367,9 @@ export const TREUE = {
 
 /* ---------- Lagebericht ---------- */
 
-/** Alle drei Monate höchstens drei Punkte. Die Zahlen sind Gewichte: Das Schwerste steht zuerst. */
+/** Alle drei Monate je Minister eine Zeile. Die Zahlen sind Gewichte: Das Schwerste steht zuerst. */
 export const BERICHT = {
-  alle: 3, punkte: 3, buch: 40,
-  gewicht: { sechste: 110, not: 100, achtung: 80, gaert: 90, aufgabe: 85, treue: 80, knapp: 70, akte: 65, geheimnis: 88, alltag: 45, ohneAuftrag: 40, vorhaben: 30 },
+  alle: 3, buch: 40,
+  gewicht: { sechste: 110, not: 100, achtung: 80, gaert: 90, aufgabe: 85, treue: 80, knapp: 70, akte: 65, geheimnis: 88, alltag: 45, voll: 42, ohneAuftrag: 40, vorhaben: 30 },
   ohneAuftrag: 6,
 };

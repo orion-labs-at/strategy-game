@@ -165,10 +165,10 @@ function ohnehin(p: Partie, s: Staat, was: Aufgabe, frist: number): number {
   }
 }
 type Zeiturteil = Pick<Schaetzung, 'monate' | 'urteil'>;
-/** Was im Monat übrig bleibt, schwankt mit der Jahreszeit. Sicher ist Sparen nur im ersten halben Jahr, da wächst die Kasse in jeder Partie. */
+/** Was im Monat übrig bleibt, schwankt mit der Jahreszeit, und solange die Aufgabe läuft, geben alle weniger aus. Sicher ist Sparen nur im ersten halben Jahr, da wächst die Kasse in jeder Partie. */
 function sparurteil(p: Partie, s: Staat, frist: number, rest: number): Zeiturteil {
-  const anlauf = monat(p) < R.anlauf.bis, uebrig = Math.max(anlauf ? R.anlauf.saldo : 0, saldo(s.vormonat)), monate = rest <= 0 ? 0 : uebrig > 0 ? Math.ceil(rest / uebrig) : Infinity;
-  return monate > frist * (anlauf ? 1 : R.sparen) ? { monate: Math.min(monate, frist), urteil: 'nicht' } : { monate, urteil: anlauf ? 'reicht' : 'knapp' };
+  const anlauf = monat(p) < R.anlauf.bis, uebrig = anlauf ? Math.max(R.anlauf.saldo, saldo(s.vormonat)) : saldo(s.vormonat) + R.sparen, monate = rest <= 0 ? 0 : uebrig > 0 ? Math.ceil(rest / uebrig) : Infinity;
+  return monate > frist ? { monate: Math.min(monate, frist), urteil: 'nicht' } : { monate, urteil: anlauf ? 'reicht' : 'knapp' };
 }
 function streikurteil(p: Partie, s: Staat, frist: number, bezirk?: number): Zeiturteil {
   const b = s.bezirke[bezirk ?? Math.max(0, schlimmsterBezirk(p, s, 'keinStreik'))], eilt = streikgefahr(p, s, b)?.in ?? 99;
@@ -180,6 +180,8 @@ export function dringlich(p: Partie, s: Staat): Aufgabe[] {
   const wie = new Map<Aufgabe, number>(), zaehl = (was: Aufgabe, n: number): void => { wie.set(was, (wie.get(was) ?? 0) + n); }, { zustand, ware } = vorratslage(p, s);
   if (ware) zaehl(ware === 'kohle' ? 'kohle' : 'brot', zustand === 'schlecht' ? R.drang.not : R.drang.achtung);
   if (monat(p) >= R.anlauf.bis && dauersaldo({ p, s }) < 0) zaehl('polster', R.drang.achtung);
+  // Eine volle Kasse hilft niemandem. Aber nur, wenn das Geld auch bis zur Wahl reicht.
+  if (s.geld >= R.voll && ministerVon(s, 'finanzen') && !schaetze(p, s, 'finanzen', 'steuernRunter').zuTeuer) zaehl('steuernRunter', R.drang.achtung);
   if (s.bezirke.some(b => b.streik || streikgefahr(p, s, b))) zaehl('keinStreik', R.drang.achtung);
   for (const { thema, zahl } of landesgruende(p, s).gruende) { const was = thema && AUFGABE_GEGEN[thema]; if (was && zahl <= -R.drang.ab) zaehl(was, -zahl); }
   return [...wie].sort((a, b) => b[1] - a[1]).map(([was]) => was);

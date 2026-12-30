@@ -1063,7 +1063,7 @@ Nur in Westdeutschland. Drei Stühle, neun Bewerber: Du stellst Minister ein, gi
 
 Fett ist, wen die Beraterin vorschlägt. Diese drei fangen mit 70 Treue an, alle anderen mit 60. Ordnung und Freiheit, Sparsamkeit und Gleichheit, Tradition und Fortschritt sind Gegensätze.
 
-**Verborgene Eigenschaften** wirken vom ersten Tag an. Nach 6 Monaten im Amt kommen sie heraus, bei Finanzen nach 7, bei Inneres nach 8.
+**Verborgene Eigenschaften** wirken vom ersten Tag an. Nach 6 Monaten im Amt kommen sie heraus, bei Finanzen nach 9, bei Inneres nach 12. So steht in jedem Lagebericht höchstens eine.
 
 | Wer | Was dahintersteckt |
 |---|---|
@@ -1081,11 +1081,13 @@ Fett ist, wen die Beraterin vorschlägt. Diese drei fangen mit 70 Treue an, alle
 
 - **Derselbe Befehl, derselbe Preis:** Minister bauen, räumen, handeln, ändern Steuern, stellen Anträge und fahren hinaus, genau wie du. Rabatte gibt es keine. Ein Wort geben, reden, Schnapsideen erlassen und die Presse anfassen dürfen sie nie
 - **Wer was macht:** Verkaufen und Steuern gehören zu Finanzen, Gesetze und Besuche zu Inneres, alles andere zu Wirtschaft und Aufbau
-- **Tempo:** Jede Woche kommt so viel Kraft dazu, wie jemand Können hat, höchstens bis 36. Ein Vorhaben kostet 30. Können 3 schafft also alle zweieinhalb Monate eines, Können 5 alle anderthalb. Wer am ersten Tag dabei ist, fängt mit 30 an, wer später kommt, mit 0
+- **Tempo:** Jede Woche kommt so viel Kraft dazu, wie jemand Können hat, höchstens bis 36. Ein Vorhaben kostet 30, eine Handelsregel nur 12, denn sie ist bloß ein Brief. Können 3 schafft also alle zweieinhalb Monate eines, Können 5 alle anderthalb. Wer am ersten Tag dabei ist, fängt mit 30 an, wer später kommt, mit 0
 - **Wochen:** Erste und dritte Woche Aufbau, zweite Finanzen, vierte Inneres. So denkt nie mehr als einer in einem Schritt
-- **Was zuerst kommt:** Jeder liest vom Rat der Beraterin den Teil, der zu seinem Amt gehört. Dringendes geht vor. Das erste Vorhaben nach einem neuen Auftrag gehört immer der Aufgabe, danach jedes zweite. Sonst zählt der Nutzen. Werte und Lager ändern ihn um höchstens ein Viertel nach oben und ein Fünftel nach unten, bei Gesetzen zählt das Programm der eigenen Partei 1,3-fach und das Gegenteil halb. Fehlt für die Aufgabe ein Rat, sucht sich jemand die Arbeit selbst. Gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, auch wenn sie nicht an der Reihe ist
-- **Rücklage:** Unter 25 Geld geht niemand, außer es drängt. Mit Klinkhammer sind es 50, mit Oelkers 60, solange du ihm nicht das Wort gebrochen hast, mit Hüsgen 15, mit der Richtlinie 100, mit der Aufgabe „Leg etwas zurück“ so viel, wie gespart werden soll
+- **Was zuerst kommt:** Jeder liest vom Rat der Beraterin den Teil, der zu seinem Amt gehört. Dringendes geht vor, aber die Aufgabe liegt nie mehr als ein Vorhaben zurück. Nur Hunger und Kälte warten nicht. Das erste Vorhaben nach einem neuen Auftrag gehört immer der Aufgabe, danach jedes zweite, Briefe zählen dabei nicht mit. Sonst zählt der Nutzen. Werte und Lager ändern ihn um höchstens ein Viertel nach oben und ein Fünftel nach unten, bei Gesetzen zählt das Programm der eigenen Partei 1,3-fach und das Gegenteil halb. Fehlt für die Aufgabe ein Rat, sucht sich jemand die Arbeit selbst. Gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, auch wenn sie nicht an der Reihe ist
+- **Rücklage:** Unter 25 Geld geht niemand, außer es drängt. Mit Klinkhammer sind es 50, mit Hüsgen 15, mit der Aufgabe „Leg etwas zurück“ so viel, wie gespart werden soll. Bei Oelkers sind es 60, solange du ihm nicht das Wort gebrochen hast, bei „Halt die Kasse sicher“ 40 und mit der Richtlinie 100. Auf diese drei kommen 20 obendrauf und dazu, was zuletzt im Monat gefehlt hat. Die ersten beiden gelten auch, wenn es drängt, nur nicht bei Hunger oder Kälte
 - **Weitblick:** Finanzminister schauen je Punkt Können 2 Monate voraus, ob die Kasse reicht. Neue Gesetze und niedrigere Steuern gibt es nur, wenn danach noch 55 Geld im Monat übrig bleiben
+- **Zugesagte Gesetze:** Wartet jemand am Tisch auf ein versprochenes Gesetz, bringt Inneres es mit „Mach du“ 5 Monate nach der Einstellung selbst ein, wenn du es bis dahin nicht getan hast. Vorher kommt kein anderes dazwischen
+- **Du kannst widersprechen:** Bringt jemand ein Gesetz ein, meldet er sich mit den Kosten. Zurückziehen geht, solange es beraten wird
 - **Deine Hand geht vor:** Steuern und Handelsregeln, die du selbst gestellt hast, fasst 6 Monate lang niemand an, außer es drängt. Weggeräumt werden nur Trümmer, nie ein Haus
 - **Ohne Kraft oder Geld** bleibt ein Vorhaben liegen. Dann, und nur wenn es drängt, meldet sich die Beraterin wieder bei dir
 
@@ -1095,11 +1097,14 @@ Fett ist, wen die Beraterin vorschlägt. Diese drei fangen mit 70 Treue an, alle
 
 ### Aufgaben
 
-Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 3 und bringt 6 Treue. Das zählt wie eine gute Antwort auch am Wahltag noch, im Monat bleiben 90 % davon. Verfehlt kostet nichts. Danach ist einen Monat Pause, dieselbe Aufgabe gibt es erst nach 12 Monaten wieder, „Gewinn sie zurück“ und „Kein Streik“ schon nach 3. Zurücknehmen kostet nichts, nur Brosig nimmt es übel. Jede Frist endet spätestens einen Monat vor der Wahl, und angeboten wird nur, was bis dahin noch 40 % seiner Frist hat. Gibt es gerade nichts, steht der Grund da: eine kurze Pause, zu nah an der Wahl, oder es fehlt nichts.
+Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 2,5 und bringt 6 Treue, bei Sparen, Ausfuhr, sicherer Kasse, Gesetz und Besuchen um 1. Was es bringt, steht auf jedem Knopf. Das zählt wie eine gute Antwort auch am Wahltag noch, im Monat bleiben 90 % davon. Verfehlt kostet nichts. Die nächste kannst du sofort geben und jede laufende direkt gegen eine andere tauschen. Dieselbe gibt es erst nach 12 Monaten wieder, „Hör den Leuten zu“ nach 6, „Gewinn sie zurück“ und „Kein Streik“ schon nach 3. Zurücknehmen kostet nichts, nur Brosig nimmt es übel. Jede Frist endet spätestens einen Monat vor der Wahl, und angeboten wird nur, was bis dahin noch 40 % seiner Frist hat. Gibt es gerade nichts, steht der Grund da: zu nah an der Wahl, oder es fehlt nichts.
+
+**„Jetzt wichtig“** steht an den Aufgaben, die gegen das helfen, was gerade am meisten drückt, und sie stehen vorn: Hunger und leere Lager, eine schrumpfende Kasse, ein Streik, jeder Grund, der dich mindestens 1 Punkt Stimmung kostet, und ab 400 Geld in der Kasse niedrigere Steuern, wenn sie bis zur Wahl bezahlbar sind. Kommt jemand nicht voran, steht auf der Karte, warum: kein Geld, eine offene Frage an dich, etwas Dringenderes oder „Ich selbst“.
 
 | Aufgabe | Amt | Was zu tun ist | Monate |
 |---|---|---|---|
 | Räum die Trümmer weg | Aufbau | 8 Trümmerfelder räumen | 14 |
+| Arbeit schaffen | Aufbau | Arbeit für 12 Menschen mehr | 14 |
 | Ein Dach für alle | Aufbau | Wohnraum für 40 Menschen mehr | 14 |
 | Bessere Häuser | Aufbau | 8 Häuser mehr, die besser sind als Notwohnungen | 16 |
 | Volle Schaufenster | Aufbau | 180 Güter herstellen | 14 |
@@ -1108,21 +1113,24 @@ Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 3 und bringt 
 | Warme Stuben | Aufbau, nur April bis Juli | 40 Kohle mehr im Lager als heute | 9 |
 | Runter mit den Steuern | Finanzen | alle Sätze zusammen um 10 Punkte senken | 12 |
 | Leg etwas zurück | Finanzen | 80 Geld mehr in der Kasse als heute. So lange sparen alle Ämter | 9 |
+| Verkauf ins Ausland | Finanzen | 120 Geld mit Waren verdienen, die hier übrig sind | 12 |
+| Halt die Kasse sicher | Finanzen | an jedem Monatsende mindestens 40 Geld in der Kasse | 9 |
+| Bring ein Gesetz durch | Inneres | ein neues Gesetz, das den Leuten gefällt | 12 |
+| Hör den Leuten zu | Inneres | in 3 verschiedenen Bezirken auftreten | 12 |
 | Kein Streik | Inneres, nur wo es gärt | bis zum letzten Tag kein Streik im Bezirk | 12 |
 | Gewinn sie zurück | Inneres | 5 Punkte mehr Zustimmung im Bezirk | 12 |
 
-**Die Schätzung** steht vor dem Klick und rechnet mit dem, was da ist: wie viele Vorhaben es braucht, wie viele der Minister mit seiner Kraft schafft, was von selbst dazukommt und ob erst Stahl gekauft werden muss. Baustellen und Werke laufen erst an, deshalb rechnet sie bei Trümmern, besseren Häusern, Gütern, Strom und Nahrung mit mindestens 10 Monaten. Bei Strom und besseren Häusern kommen nach dem letzten Vorhaben noch 4 dazu, bis das Kraftwerk steht oder das Haus besser wird. „Das reicht“ heißt: in höchstens 80 % der Frist. „Das wird knapp“: bis 120 %. Darüber steht da, dass du helfen musst. Was du selbst baust, zählt mit.
+**Die Schätzung** steht vor dem Klick und rechnet mit dem, was da ist: wie viele Vorhaben es braucht, wie viele der Minister mit seiner Kraft schafft, was von selbst dazukommt und ob erst Stahl gekauft werden muss. Baustellen und Werke laufen erst an, deshalb rechnet sie bei Trümmern, besseren Häusern, Gütern, Strom und Nahrung mit mindestens 10 Monaten. Bei Strom und besseren Häusern kommen nach dem letzten Vorhaben noch 4 dazu, bis das Kraftwerk steht oder das Haus besser wird. Im ersten halben Jahr fehlen Holz und Stein, deshalb dauern Wohnungen dort 3 Monate länger. „Reicht“ heißt: in höchstens 80 % der Frist. „Wird knapp“: bis 140 %. Darüber steht „reicht nicht“ und dass du helfen musst. „Unsicher“ heißt: Die Zeit reicht, aber es hängt an Ernte, Preisen, Einnahmen oder Stimmung. „Teuer“: Danach reicht das Geld nicht bis zur Wahl. Volle Läden kosten viel. Braucht nebenher noch jemand Geld, rechnet die Schätzung bei besseren Häusern mit der Hälfte mehr Zeit und nennt ihn. Was du selbst baust, zählt mit.
 
-- **Gewinn sie zurück:** Ein Besuch bringt die Punkte. Gerechnet wird also bis zum nächsten möglichen, und „Das reicht“ steht dort nie, weil Stimmung an vielem hängt
-- **Volle Teller:** „Das reicht“ steht auch hier nie, weil die Ernte schwankt
-- **Leg etwas zurück:** Im ersten halben Jahr reicht es, da wächst die Kasse immer. Danach heißt es höchstens „knapp“, und auch das nur, wenn der letzte Überschuss in 40 % der Frist ausreichen würde. Winter, Gesetze und Akten zehren mit. Solange gespart wird, senkt niemand Steuern
-- **Kein Streik** wird erst am letzten Tag abgerechnet
-- Reicht die Kasse mit niedrigeren Steuern nicht bis zur Wahl, steht das dabei
+- **Gewinn sie zurück:** Ein Besuch bringt die Punkte. Gerechnet wird also bis zum nächsten möglichen, und „reicht“ steht dort nie, weil Stimmung an vielem hängt
+- **Volle Teller, Verkauf ins Ausland:** „Reicht“ steht auch hier nie, weil Ernte und Preise schwanken
+- **Leg etwas zurück:** Im ersten halben Jahr reicht es, da wächst die Kasse immer. Danach heißt es höchstens „unsicher“ oder „wird knapp“. Gerechnet wird mit dem letzten Überschuss und 25 Geld im Monat dazu, weil alle Ämter so lange sparen. Winter, Gesetze und Akten zehren mit. Solange gespart wird, senkt niemand Steuern
+- **Kein Streik** und **Halt die Kasse sicher** werden erst am letzten Tag abgerechnet
 - Die Treue ändert die Schätzung nicht: Gelogen wird nicht
 
 ### Akten
 
-Sobald sich eine Akte ankündigt, steht fest, wem sie gehört, also mindestens einen Monat vorher. Du kannst jede Akte an dich ziehen und jede abgeben, für die jemand da ist. Das kostet nichts und ändert keine Treue. Minister antworten sofort, mit denselben Folgen wie du, und es steht mit Namen in Meldung, Chronik und Buch.
+Sobald sich eine Akte ankündigt, steht fest, wem sie gehört, also mindestens einen Monat vorher. Du kannst jede Akte an dich ziehen und jede abgeben, für die jemand da ist. Das kostet nichts und ändert keine Treue. Unter jeder Antwort steht vorher auch, wessen Treue sie hebt oder senkt. Minister antworten sofort, mit denselben Folgen wie du, und es steht mit Namen in Meldung, Chronik und Buch.
 
 | Art | Beispiele | Wem sie gehört |
 |---|---|---|
@@ -1138,14 +1146,14 @@ Sobald sich eine Akte ankündigt, steht fest, wem sie gehört, also mindestens e
 | Viel | jede | keiner | kommen zu dir | Frag mich |
 
 - Ernstes wartet höchstens 3 Monate, um Abstand zu halten, und darf ihn dann unterschreiten
-- Der Regler wirkt nur auf besetzte Stühle mit „Mach du“. Was du ohnehin selbst machst oder an dich ziehst, zählt nicht auf die Obergrenze
+- Der Regler wirkt nur auf besetzte Stühle mit „Mach du“. Was du ohnehin selbst machst oder an dich ziehst, zählt nicht auf die Obergrenze. Nach einer verlorenen Wahl sind die Stühle kurz leer. Was in dieser Lücke angekündigt wird, zählt deshalb auch nicht, dann können es einmal 6 Akten in 30 Monaten sein
 - Wer antwortet, rechnet wie der Rat zu einer Akte. Dazu kommen Punkte, wenn die Antwort zu den eigenen Werten passt: 8 bei Können 3, 5 bei 4, 2 bei 5. Sparsame nehmen Geld 1,6-fach, das eigene Lager zählt 1,2-fach. Ab Können 4 zählen auch Nachspiele
 
-**Die Sitzung:** Einmal in jeder Wahlperiode, frühestens in Monat 10, kommt der Lohnstreit im Ruhrgebiet an den Tisch, sobald zwei Stühle besetzt sind. Jeder vertritt eine Antwort, zuerst Inneres, dann Finanzen, dann Aufbau. Ist sie vergeben, nimmt er seine zweite, und sind beide vergeben, schließt er sich an. Folgst du jemandem, bringt das 3 Treue. Wer dreimal hintereinander verliert, verliert 4. Unter jeder Antwort steht vorher, wessen Treue sie bringt und kostet.
+**Die Sitzung:** Einmal in jeder Wahlperiode, frühestens in Monat 10 und spätestens in Monat 16, kommt der Lohnstreit im Ruhrgebiet an den Tisch, sobald zwei Stühle besetzt sind. Jeder vertritt eine Antwort, zuerst Inneres, dann Finanzen, dann Aufbau. Ist sie vergeben, nimmt er seine zweite, und sind beide vergeben, schließt er sich an. Folgst du jemandem, bringt das 3 Treue. Wer dreimal hintereinander verliert, verliert 4. Unter jeder Antwort steht vorher, wessen Treue sie bringt und kostet. Wer die Sitzung abgibt, hat sie hinter sich, der Lohnstreit kommt in dieser Wahlperiode nicht wieder.
 
 ### Alt oder neu
 
-Sitzt jemand am Aufbau, kommt statt einer Akte je Stadt eine einzige Grundsatzfrage: überall alt, überall neu, „Mach, wie du meinst“ oder „Frag mich bei jeder Stadt“. Ohne Antwort wartet der Aufbau 3 Monate, dann gilt der eigene Stil: neu bei Fortschritt, sonst alt. Der Minister baut höchstens eine Stadt im Monat, zahlt wie du, lässt 40 Geld mehr als die Rücklage und 20 Stein liegen, und es kostet ihn keine Kraft. Einzelne Städte kannst du dir vorbehalten.
+Sitzt jemand am Aufbau, kommt statt einer Akte je Stadt eine einzige Grundsatzfrage: überall alt, überall neu, „Mach, wie du meinst“ oder „Frag mich bei jeder Stadt“. Sie kommt frühestens in Monat 3. Ohne Antwort wartet der Aufbau 3 Monate, dann gilt der eigene Stil: neu bei Fortschritt, sonst alt. Der Minister baut höchstens eine Stadt im Monat, zahlt wie du, lässt 40 Geld mehr als die Rücklage und 20 Stein liegen, und es kostet ihn keine Kraft. Einzelne Städte kannst du dir vorbehalten.
 
 ### Treue
 
@@ -1169,11 +1177,12 @@ Sitzt jemand am Aufbau, kommt statt einer Akte je Stadt eine einzige Grundsatzfr
 
 ### Lagebericht und Beraterin
 
-- **Sprechblasen:** Über den drei Gesichtern steht höchstens eine. Jemand fragt dich, eine Aufgabe ist geschafft, jemand wartet seit Monaten auf eine, seine Bedingung läuft in 2 Monaten ab, oder er denkt ans Aufhören. Der Knopf führt gleich dorthin, wo es zu lösen ist: zur Aufgabenwahl, zu den Gesetzen, zum Besuch oder an den Tisch
-- **Eine nach der anderen:** Akten, Blasen, Berichte, Zeitung, Post und Rat stehen in einer Schlange mit 6 Sekunden Abstand. Was eilt, geht vor. Solange du einen Minister ansiehst, warten gewöhnliche Akten
+- **Sprechblasen:** Über den drei Gesichtern steht höchstens eine. Es redet immer der Minister selbst, das Eiligste zuerst: Er fragt dich, er ist gegangen oder denkt ans Aufhören, etwas Abgemachtes läuft ab (ein Besuch in 2, ein Gesetz in 7 Monaten), die Kasse reicht keine 3 Monate mehr, er hat ein Gesetz eingebracht, dein Wort an das Land läuft in 5 Monaten ab, eine Aufgabe ist geschafft oder verfehlt, er wartet seit Monaten auf eine. Der Knopf führt gleich dorthin, wo es zu lösen ist: zur Aufgabenwahl, zu den Gesetzen, zum Besuch oder an den Tisch
+- **Eine nach der anderen:** Akten, Blasen, Berichte, Zeitung, Post und Rat stehen in einer Schlange mit 6 Sekunden Abstand. Was eilt, geht vor. Solange du einen Minister ansiehst, warten gewöhnliche Akten. Solange eine Akte offen ist, schweigen die Minister. Eine Schlagzeile ist nach einem Monat alt und kommt nicht mehr
 - **Wahlabend:** Er zählt die geschafften Aufgaben und nennt zum teuersten Ärger auch die Aufgabe, die dagegen hilft
-- **Lagebericht:** alle 3 Monate höchstens drei Zeilen. Erst kommt jeder Minister einmal zu Wort, das Schwerste steht oben
-- **Die Beraterin** legt dir nur noch vor, wofür kein Minister da ist, und Dringendes, für das einem Kraft oder Geld fehlt. Nach einem Staatsziel fragt niemand mehr, solange ein Stuhl besetzt ist, dafür gibt es die Aufgaben. Ein laufendes Ziel läuft weiter
+- **Abgemacht:** Was du bei der Einstellung zugesagt hast und was du dem Land versprochen hast, steht mit Stand und Rest der Zeit auf der Karte des Ministers, der es halten kann
+- **Lagebericht:** alle 3 Monate, je Minister eine Zeile, das Schwerste oben. „Alles nachlesen“ schlägt am Tisch den ganzen Bericht auf. Ab 400 Geld in der Kasse sagt Finanzen, wofür du es ausgeben kannst
+- **Die Beraterin** legt dir nur noch vor, wofür kein Minister da ist, Dringendes, für das einem Kraft oder Geld fehlt, und alles, was dein Wort an das Land einlöst. Nach einem Staatsziel fragt niemand mehr, solange ein Stuhl besetzt ist, dafür gibt es die Aufgaben. Ein laufendes Ziel läuft weiter
 - **Alte Spielstände** haben keine Minister und laufen weiter wie bisher. Mit der ersten Ernennung gilt „Normal“, und eine Meldung sagt es
 
 ### Gemessen

@@ -101,7 +101,7 @@ function stuhl(p: Partie, s: Staat, amt: Amt, drang: Aufgabe[]): Stuhlansicht {
     abgabe: x?.abgabe ?? 'ichSelbst', stufen: x ? ABGABEN.map(wie => ({ wie, an: x.abgabe === wie, aktion: { art: 'abgabe', amt, wie } })) : [],
     treue: Math.round(x?.treue ?? 0), trend: x ? richtung(p, x) : 0, laune: wie, gesicht: verlor && (wie === 'gut' || wie === 'ruhig') ? 'schlecht' : wie, gruende: x?.gruende.map(({ text, wert, monat }) => ({ text, wert, monat })) ?? [],
     brief: !x && !!buch[0] && buch[0].art === 'person' && buch[0].text.endsWith('wirft hin.') && m - buch[0].monat <= NEULICH, aufgabe: x && aufgabe(p, s, amt, x),
-    angebote: x ? frei.map(a => ({ was: a.was, ...aufgabentext(s, a), bis: datum(a.bis), kosten: a.geld, urteil: urteil(a, a.was), satz: urteilssatz(s, a, x, a.was), bringt: fuelle(AUFGABE.bringt, { stimmung: bringt(a.was), treue: TREUEGRUENDE.geschafft.wert }), wichtig: a.was === vorn, aktion: { art: 'auftrag', amt, was: a.was, ...(a.bezirk !== undefined && { bezirk: a.bezirk }) } })) : [],
+    angebote: x ? frei.map(a => ({ was: a.was, ...aufgabentext(s, a), bis: datum(a.bis), kosten: a.geld, urteil: urteil(a, a.was), satz: urteilssatz(s, a, x, a.was), bringt: fuelle(AUFGABE.bringt, { stimmung: String(bringt(a.was)).replace('.', ','), treue: TREUEGRUENDE.geschafft.wert }), wichtig: a.was === vorn, aktion: { art: 'auftrag', amt, was: a.was, ...(a.bezirk !== undefined && { bezirk: a.bezirk }) } })) : [],
     still: !x || frei.length ? null : !p.frei && s.politik.wahl - m <= WAHLNAH ? 'wahl' : 'nichts', anfang: !!x && !x.aufgabe && !buch.some(e => e.wer === wer && e.art === 'aufgabe'), wort: x ? wort(p, s, amt) : null,
     richtlinien: x ? RICHTLINIENLISTE.filter(r => RICHTLINIEN[r].amt === amt).map(was => { const an = x.richtlinien.includes(was); return { was, name: RICHTLINIEN[was].name, text: RICHTLINIEN[was].text, an, aktion: { art: 'richtlinie', amt, was, an: !an } }; }) : [],
     frage: x?.frage ? { text: x.frage.text, grund: x.frage.grund, geld: x.frage.geld, ja: { art: 'ministerfrage', amt, ja: true }, nein: { art: 'ministerfrage', amt, ja: false } } : null,
@@ -168,6 +168,7 @@ function lagebericht(p: Partie, s: Staat): Lagebericht | null {
   // Lüttjohann meldet Sturm, wenn das Dach schon fehlt.
   const spaet = !!inneres && ministerwerte(inneres.wer).geheimnis.art === 'spaetmelder';
   if (inneres) for (const b of s.bezirke) if (b.streik ? !spaet || b.streik.ab - monat(p) < 2 : !spaet && (streikgefahr(p, s, b)?.in ?? 9) < 2) sag('inneres', G.gaert, b.streik ? `${imBezirk(b.name).replace(/^i/, 'I')} ${b.streik.ab > monat(p) ? `drohen die ${GRUPPE[b.streik.gruppe]} mit Streik` : `streiken die ${GRUPPE[b.streik.gruppe]}`}.` : `${imBezirk(b.name).replace(/^i/, 'I')} gärt es. Bald drohen sie mit Streik.`);
+  if (ministerVon(s, 'finanzen') && s.geld >= AUFGABENREGEL.voll) sag('finanzen', G.voll, fuelle(MELDUNG.voll, { n: Math.round(s.geld) }));
   for (const { amt, x } of da) {
     const a = x.aufgabe, getan = war.filter(e => e.amt === amt && e.wer === x.wer && e.art === 'vorhaben'), geld = getan.reduce((n, e) => n + (e.geld ?? 0), 0);
     if (a) { const e = schaetze(p, s, amt, a.was, a.bezirk, a); if (e.urteil !== 'reicht') sag(amt, G.knapp, `${zitat(aufgabentext(s, a).titel)} ${e.urteil === 'knapp' ? 'wird knapp' : 'ist allein nicht zu schaffen'}.`); }

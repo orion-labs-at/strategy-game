@@ -495,6 +495,64 @@ describe('Die Ansicht', () => {
     }
   });
 
+  it('was gerade drückt, steht vorn und heißt auch so: Hunger, volle Kasse, dein Wort', () => {
+    const p = mit(), [s] = p.staaten, stuhl = (amt: Amt) => kabinett(p)!.stuehle.find(x => x.amt === amt)!, wichtig = (amt: Amt) => stuhl(amt).angebote.filter(a => a.wichtig).map(a => a.was);
+    laufe(p, 7);
+    s.geld = 60; s.hunger = 0.1;
+    expect(stuhl('wirtschaft').angebote[0]).toMatchObject({ was: 'brot', wichtig: true });
+    expect(wichtig('finanzen')).not.toContain('steuernRunter');
+    s.hunger = 0; s.geld = 3000;
+    expect(wichtig('finanzen')).toContain('steuernRunter');
+    // Jede Aufgabe sagt vorher, was sie bringt.
+    for (const x of kabinett(p)!.stuehle) for (const a of x.angebote) expect(a.bringt, a.was).toMatch(/Stimmung \+\d(,\d)? im.*Treue \+\d/);
+  });
+
+  it('dein Wort steht auf der Karte dessen, der es halten kann, und fünf Monate vor Schluss erinnert er daran', () => {
+    const p = mit({ wirtschaft: 'brosig', finanzen: 'oelkers' }), [s] = p.staaten, stuhl = () => kabinett(p)!.stuehle[0];
+    s.politik.versprechen = { was: 'truemmer', bis: 12, stand: 0, wahl: false };
+    expect(stuhl().wort).toMatchObject({ nochMonate: 12, erfuellt: false });
+    expect(kabinett(p)!.stuehle[1].wort).toBeNull();
+    expect(kabinett(p)!.blase?.schluessel ?? '').not.toMatch(/^wort/);
+    s.kabinett!.staedte.stil = 'frei';
+    p.takt = 8 * schritteProMonat(p);
+    expect(kabinett(p)!.blase).toMatchObject({ amt: 'wirtschaft', schluessel: expect.stringMatching(/^wort/), text: expect.stringContaining('noch 4 Monate') });
+  });
+
+  it('geht die Kasse zur Neige, sagt es, wer sie hat, und unten am Tisch steht dann nicht, alles laufe', () => {
+    const p = mit({ wirtschaft: 'brosig', finanzen: 'klinkhammer' }), [s] = p.staaten;
+    laufe(p, 4);
+    s.kabinett!.staedte.stil = 'frei';
+    expect(kabinett(p)!.blase?.schluessel).not.toBe('kasse');
+    s.geld = 20;
+    for (const n of ['nahrung', 'kohle'] as const) s.vorrat[n] = 900;
+    s.vormonat.ausgaben.gesetze = 400;
+    const k = kabinett(p)!;
+    expect(k.blase).toMatchObject({ amt: 'finanzen', schluessel: 'kasse', knoepfe: [{ aktion: 'haushalt' }, { aktion: 'weg' }] });
+    expect(k.drueckt).toMatch(/Kasse/);
+  });
+
+  it('bringt ein Minister ein Gesetz ein, steht da, was es kostet, und ein Klick zieht es zurück', () => {
+    const p = mit({ ...VORSCHLAG, inneres: 'reuschling' }), [s] = p.staaten;
+    s.kabinett!.staedte.stil = 'frei';
+    for (let i = 0; i < 20 && !s.politik.antrag; i++) laufe(p, 1);
+    expect(s.politik.antrag).toBeTruthy();
+    const { blase } = kabinett(p)!;
+    expect(blase).toMatchObject({ amt: 'inneres', schluessel: expect.stringMatching(/^gesetz/), text: expect.stringContaining('Gesetz eingebracht'), knoepfe: [{ aktion: 'weg' }, { aktion: { art: 'zurueckziehen' } }] });
+    mach(p, blase!.knoepfe[1].aktion as Aktion);
+    expect(s.politik.antrag).toBeNull();
+  });
+
+  it('wer gerade nicht weiterkommt, sagt warum', () => {
+    const p = mit(), x = ministerVon(p.staaten[0], 'wirtschaft')!, warum = () => kabinett(p)!.stuehle[0].aufgabe!.hindernis;
+    mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
+    expect(warum()).toBeNull();
+    x.klamm = 1;
+    expect(warum()).toMatch(/Geld/);
+    x.klamm = 0;
+    mach(p, { art: 'abgabe', amt: 'wirtschaft', wie: 'ichSelbst' });
+    expect(warum()).toBeTruthy();
+  });
+
   it('über die Schnittstelle geht alles ohne Umweg', () => {
     const spiel = neuesSpiel(7);
     for (const v of spiel.kabinett()!.vorschlag) expect(spiel.befehl(v.aktion).ok).toBe(true);

@@ -33,6 +33,13 @@ describe('Die Schlange', () => {
     expect(herein.map(x => x[0])).toEqual(['hunger', 'frage']);
   });
 
+  it('eine Schlagzeile ist nach zwei Monaten alt, ein Bericht noch nicht', () => {
+    const s = new Schlange(() => true, () => true, () => 0);
+    expect(s.bitte('zeitung', 'z', 3, 4)).toBe('warte');
+    expect(s.bitte('zeitung', 'z', 3, 5)).toBe('vorbei');
+    expect(s.bitte('bericht', 'b', 3, 5)).toBe('warte');
+  });
+
   it('wartet nicht auf jemanden, der nicht mehr hereinwill', () => {
     let t = 0;
     const s = new Schlange(() => true, () => false, () => t);
