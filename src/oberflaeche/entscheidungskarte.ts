@@ -21,6 +21,8 @@ const FOTOTEXT: Record<Stadtstil, string> = { alt: 'So sieht die Stadt danach au
 /** Bei diesen Fragen steht die Uhr, solange sie offen daliegen. Stadtbild und Angebote eilen nie. */
 const GROSS: readonly Entscheidung['art'][] = ['ereignis', 'versprechen', 'duell'];
 
+/** „Alt oder neu?“ für alle Städte fragt der Minister selbst, als Blase neben seinem Gesicht. Hier wartet sie still. */
+const grundsatz = (e: Entscheidung): boolean => e.wahlen[0]?.aktion.art === 'stadtfrage';
 const merkschluessel = (e: Entscheidung): string => draengt(e) ? `${e.schluessel}!` : e.schluessel;
 
 /**
@@ -64,7 +66,7 @@ export class Entscheidungskarte {
   /** Eine große Frage liegt offen da. Dann wartet das Land, bis geantwortet oder „Später“ gewählt ist. */
   get haelt(): boolean { return !!this.zeigt && this.offen && this.leitstand.haeltAn && GROSS.includes(this.zeigt.art); }
   /** Eine Innenstadt eilt nie. Wer sie weglegt, wird nicht weiter an sie erinnert. Sie bleibt auf dem Schreibtisch und an ihrem Rathaus. */
-  readonly meldetSich = (e: Entscheidung): boolean => e.art !== 'innenstadt' || !this.spaeter.has(e.schluessel);
+  readonly meldetSich = (e: Entscheidung): boolean => e.art !== 'innenstadt' || !this.spaeter.has(e.schluessel) && !grundsatz(e);
   private rolle(): void { zeigeRest(this.kasten.querySelector('.akte-mitte')); }
 
   /** Neue oder geladene Partie: Dieselben Schlüssel stehen dort für andere Fragen. */
@@ -103,7 +105,7 @@ export class Entscheidungskarte {
     const jetzt = performance.now();
     if (this.gestempelt) { if (jetzt < this.gestempelt.bis) return; this.gestempelt = null; this.stand = ''; }
     if (this.gedrueckt()) return;
-    const { leitstand } = this, { lage, verdeckt, bauTyp, auswahl, menue, ende, stimmung, warum } = leitstand, alle = leitstand.offeneFragen(), laut = alle.filter(this.meldetSich), war = this.zeigt?.schluessel;
+    const { leitstand } = this, { lage, verdeckt, bauTyp, auswahl, menue, ende, stimmung, warum } = leitstand, alle = leitstand.offeneFragen(), laut = alle.filter(x => this.meldetSich(x) && !(this.amTisch(x) && leitstand.leiste.spricht)), war = this.zeigt?.schluessel;
     // Gezielt aufschlagen lässt sich auch, was nicht bei den offenen Fragen steht, etwa die zweite Stadt ohne Trümmer.
     const gewaehlt = this.gewaehlt && !lage.ende && !bauTyp && !warum.wert ? leitstand.spiel.entscheidungen().find(e => e.schluessel === this.gewaehlt) : undefined;
     if (!gewaehlt) this.gewaehlt = null;
@@ -150,7 +152,7 @@ export class Entscheidungskarte {
         minister && h('p', { class: 'akte-notiz' }, fuelle(AKTE.rat, { name: minister.rat.name, antwort: zitat(e.wahlen[minister.rat.wahl].name), weil: minister.rat.weil })),
         e.erinnerung && h('p', { class: 'akte-notiz frueher' }, h('strong', {}, 'Aus der Akte: '), e.erinnerung),
         this.fehler && h('p', { class: 'nein', role: 'alert' }, this.fehler),
-        e.art === 'innenstadt' && h('p', { class: 'akte-ewig' }, h('strong', {}, `Wie soll ${a!.ort} aussehen?`), ' Das bleibt so. Für immer.'),
+        e.art === 'innenstadt' && !grundsatz(e) && h('p', { class: 'akte-ewig' }, h('strong', {}, `Wie soll ${a!.ort} aussehen?`), ' Das bleibt so. Für immer.'),
         h('div', { class: 'akte-antworten', 'data-merk': 'antworten' }, ...e.wahlen.map((w, i) => h('button', { 'data-merk': `w${i}`, class: s?.wahl === i ? 'gewaehlt' : this.vorgemerkt === i ? 'vorgemerkt' : '', disabled: !!w.grund || !!s, onclick: () => this.waehle(e, i) },
           w.aktion.art === 'innenstadt' && h('canvas', { class: 'akte-foto', width: FOTO.breite, height: FOTO.hoehe, role: 'img', 'aria-label': FOTOTEXT[w.aktion.stil], 'data-fest': `${w.aktion.stadt}:${w.aktion.stil}` }),
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),

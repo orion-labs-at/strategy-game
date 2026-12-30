@@ -30,15 +30,17 @@ export function fortschritt(s: Stuhlansicht): HTMLElement | null {
     h('div', { class: 'kb-zeile' }, h('span', {}, nochMonate(a.nochMonate)), h('span', { class: URTEIL[a.urteil] }, AUFGABE.urteil[a.urteil])));
 }
 
-/** Was sicher klappt, zuerst. „Reicht nicht“ sperrt nichts: Wer es trotzdem will, darf. Neben der Karte stehen nur drei, am Tisch alle. */
-export const angebote = (s: Stuhlansicht, tue: Tue, spruch = '', hoechstens = Infinity): HTMLElement => h('div', { class: 'kb-aufgaben', role: 'group', 'aria-label': fuelle(AUFGABE.frage, ministerworte(s.person!)), 'data-merk': 'angebote' },
-  ...s.angebote.slice(0, hoechstens).map(a => h('button', { type: 'button', 'data-merk': a.was, onclick: () => tue(a.aktion) },
+const DREI = 3;
+/** Was sicher klappt, zuerst. „Reicht nicht“ sperrt nichts: Wer es trotzdem will, darf. Drei stehen da, der Rest auf Wunsch. */
+export const angebote = (s: Stuhlansicht, tue: Tue, spruch = '', mehr?: () => void): HTMLElement => h('div', { class: 'kb-aufgaben', role: 'group', 'aria-label': fuelle(AUFGABE.frage, ministerworte(s.person!)), 'data-merk': 'angebote' },
+  ...s.angebote.slice(0, mehr ? DREI : undefined).map(a => h('button', { type: 'button', 'data-merk': a.was, onclick: () => tue(a.aktion) },
     h('strong', {}, a.titel, h('em', { class: URTEIL[a.urteil] }, AUFGABE.urteil[a.urteil])),
     h('small', {}, `${a.text}. `, h('span', {}, a.satz)))),
+  !!mehr && s.angebote.length > DREI && h('button', { type: 'button', class: 'kb-verweis', 'data-merk': 'mehr', onclick: mehr }, fuelle(AUFGABE.mehr, { n: s.angebote.length - DREI })),
   !s.angebote.length && h('p', { class: 'kb-still' }, fuelle(AUFGABE.nichts, ministerworte(s.person!))),
   !!spruch && !!s.angebote.length && h('p', { class: 'kb-spruch' }, `„${spruch}“`));
 
 /** Nur bei „Frag mich“: Der Minister hat etwas vor und wartet auf ein Ja oder Nein. */
 export const ministerfrage = (s: Stuhlansicht, tue: Tue): HTMLElement | null => s.frage && h('div', { class: 'kb-frage', role: 'status', 'data-merk': 'frage' },
-  h('p', {}, h('b', {}, s.frage.text), ` ${s.frage.grund}`), s.frage.geld > 0 && h('small', {}, fuelle(AUFGABE.kosten, { kosten: s.frage.geld })),
+  h('p', {}, h('b', {}, `${s.frage.text}?`), ` ${s.frage.grund}`), s.frage.geld > 0 && h('small', {}, fuelle(AUFGABE.kosten, { kosten: s.frage.geld })),
   h('div', { class: 'kb-reihe' }, h('button', { type: 'button', class: 'kb-taste haupt', 'data-merk': 'ja', onclick: () => tue(s.frage!.ja) }, AUFGABE.ja), h('button', { type: 'button', class: 'kb-taste', 'data-merk': 'nein', onclick: () => tue(s.frage!.nein) }, AUFGABE.nein)));

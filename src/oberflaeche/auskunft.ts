@@ -1,7 +1,7 @@
 import { fertigerStil } from '../ansicht/bauten';
 import type { Bildname } from '../ansicht/buehne';
 import { laune } from '../ansicht/stimmungsbild';
-import { ALTNEU, fuelle, ganzeProzent, imBezirk, WAREN, zitat, type Auskunft, type GebaeudeAnsicht, type Ladung, type Ware } from '../schnittstelle';
+import { ALTNEU, fuelle, ganzeProzent, imBezirk, MINISTER, WAREN, zitat, type Auskunft, type GebaeudeAnsicht, type Ladung, type Ware } from '../schnittstelle';
 import { druckwaechter, echte, el, gebaeudebild, setze, warenbild } from './dom';
 import type { Leitstand } from './leitstand';
 import { buergerbild } from './portraet';
@@ -18,6 +18,12 @@ function bildname(g: GebaeudeAnsicht): Bildname {
 }
 const STUFEN = ['Notwohnung', 'Siedlungshaus', 'Gutes Wohnhaus'];
 const mengen = (m: Partial<Record<Ware, number>>): HTMLElement[] => (Object.entries(m) as [Ware, number][]).map(([w, n]) => el('span', { class: 'menge' }, warenbild(w, 19), `${n} ${WAREN[w].name}`));
+
+/** Baut der Minister die Innenstädte, kannst du dir einzelne vorbehalten. Sonst fragt er ohnehin. */
+function vorbehalt({ kabinett: k }: Leitstand, stadt: string): { stadt: string; an: boolean; wer: string } | null {
+  const wer = k?.stuehle.find(x => x.amt === 'wirtschaft' && x.abgabe === 'machDu')?.person, nimmt = !!k && !!wer && k.staedte.stil !== 'selbst' && (k.mitreden !== 'viel' || k.staedte.stil !== null);
+  return nimmt ? { stadt, wer: MINISTER[wer].kurz, an: k.staedte.behalten.some(x => x.stadt === stadt && x.an) } : null;
+}
 
 /** Karteikarte mit allem, was über das gewählte Gebäude zu sagen ist */
 export class AuskunftKasten {
@@ -101,15 +107,15 @@ export class AuskunftKasten {
       fehlt ? null : el('p', { class: 'aufstieg' }, bild ? warenbild(bild, 20) : hin === 'Strom' ? zeichen('strom', 20) : null, stufe === 3 ? 'Besser wohnt niemand im Land.' : hin ? `Damit daraus ein ${STUFEN[stufe!].replace('Gutes', 'gutes')} wird, ${hin === 'Güter' ? 'fehlen' : 'fehlt'} ${hin}.` : g.lage.art === 'gut' ? 'Alles da. Bald wird ausgebaut.' : g.lage.text.replace(/^[^:]+: /, '')),
       el('p', { class: 'leise' }, `Platz für ${a.wohnraum} Menschen`)]);
 
-    const nr = leitstand.karte.bezirk[g.feld], b = this.istStadt(g) ? spiel.politik().bezirke[nr] : null, rund = b && ganzeProzent(b.zustimmung), trend = !b ? '' : b.trend >= 0.5 ? '▲ steigt' : b.trend <= -0.5 ? '▼ sinkt' : '', kern = b && spiel.staedte().find(x => x.feld === g.feld), eigen = kern && leitstand.kabinett?.staedte.behalten.find(x => x.stadt === kern.name);
+    const nr = leitstand.karte.bezirk[g.feld], b = this.istStadt(g) ? spiel.politik().bezirke[nr] : null, rund = b && ganzeProzent(b.zustimmung), trend = !b ? '' : b.trend >= 0.5 ? '▲ steigt' : b.trend <= -0.5 ? '▼ sinkt' : '', kern = b && spiel.staedte().find(x => x.feld === g.feld), eigen = kern && ['truemmer', 'offen'].includes(kern.innenstadt.stand) ? vorbehalt(leitstand, kern.name) : null;
     this.teil(this.teile.stadt, b && [rund, trend, b.einwohner, b.suchende, b.arbeitslose, b.problem, b.streik?.text, kern?.innenstadt, eigen?.an], () => [
       el('div', { class: 'anteil' }, lampe((['schlecht', 'achtung', 'gut'] as const)[laune(b!.zustimmung)]), el('b', {}, `${rund} %`), el('span', {}, `${imBezirk(b!.name)} für dich`), trend ? el('small', {}, trend) : null),
       el('div', { class: 'messer' }, el('i', { class: ['b-nein', 'b-achtung', 'b-ja'][laune(b!.zustimmung)], style: `width:${rund}%` }), el('em', { style: 'left:50%', title: 'So viel brauchst du für die Wahl' })),
       el('dl', {}, ...([['Einwohner', b!.einwohner], ['Ohne Wohnung', b!.suchende], ['Ohne Arbeit', b!.arbeitslose]] as const).map(([n, w]) => el('div', {}, el('dt', {}, n), el('dd', {}, String(Math.floor(w)))))),
       b!.streik ? el('p', { class: 'problem' }, el('strong', {}, b!.streik.text)) : null,
       b!.problem ? el('p', { class: 'problem' }, el('strong', {}, b!.problem.text), b!.problem.hilft) : el('p', { class: 'problem ruhig' }, el('strong', {}, 'Hier drückt gerade nichts.')),
-      kern ? el('div', { class: 'innenstadt', 'data-stand': kern.innenstadt.stand }, el('p', {}, kern.innenstadt.text, kern.innenstadt.post ? el('small', {}, `${kern.innenstadt.post.bringt.join(', ')}. ${kern.innenstadt.post.von}: ${zitat(kern.innenstadt.post.text)}`) : null), kern.innenstadt.stand === 'offen' ? knopf('Alt oder neu?', 'innenstadt', () => leitstand.zeigeEntscheidung(`i-${kern.name}`), 'haupt') : null) : null,
-      eigen ? knopf(fuelle(eigen.an ? ALTNEU.abgeben : ALTNEU.behalten, { stadt: eigen.stadt }), 'behalten', () => { leitstand.tue(eigen.aktion); }) : null,
+      kern ? el('div', { class: 'innenstadt', 'data-stand': kern.innenstadt.stand }, el('p', {}, eigen && !eigen.an ? fuelle(ALTNEU.ihm, { name: eigen.wer }) : kern.innenstadt.text, kern.innenstadt.post ? el('small', {}, `${kern.innenstadt.post.bringt.join(', ')}. ${kern.innenstadt.post.von}: ${zitat(kern.innenstadt.post.text)}`) : null), kern.innenstadt.stand === 'offen' && (!eigen || eigen.an) ? knopf('Alt oder neu?', 'innenstadt', () => leitstand.zeigeEntscheidung(`i-${kern.name}`), 'haupt') : null) : null,
+      eigen ? el('div', { class: 'reihe' }, knopf(fuelle(eigen.an ? ALTNEU.abgeben : ALTNEU.behalten, { stadt: eigen.stadt }), 'behalten', () => { leitstand.tue({ art: 'stadtvorbehalt', stadt: eigen.stadt, an: !eigen.an }); })) : null,
       el('div', { class: 'reihe' }, knopf('Im Büro ansehen', 'volk', () => leitstand.staat.schlageAuf('volk', { bezirk: nr })), leitstand.stimmung ? null : knopf('Stimmungskarte', 'karte', () => leitstand.schalteStimmung(true)))]);
 
     const { tafeln, bekanntmachung } = leitstand.satire, tafel = b && tafeln[g.feld], zettel = g.typ === 'sitz' ? bekanntmachung : null;

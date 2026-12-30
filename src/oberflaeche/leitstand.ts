@@ -281,8 +281,8 @@ export class Leitstand {
   /** Hier geht jeder Befehl des Spielers durch, auch aus Büro, Akte, Handel und Welt. Sonst bliebe der Stempel stumm. */
   befiehl(b: Befehl): Ergebnis {
     const e = this.spiel.befehl(b);
-    this.kabinettFuer = '';
     this.ton.zuBefehl(b, e);
+    this.kabinettFuer = '';
     if (e.ok) this.staat.merkeBefehl(b);
     if (e.ok && (b.art === 'entscheide' || b.art === 'schnapsidee')) this.selbst.monate.add(this.lage.zeit.monat);
     if (e.ok && b.art === 'innenstadt') this.selbst.staedte.add(b.stadt);

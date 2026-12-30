@@ -25,6 +25,8 @@ export class Kabinett implements Seite {
   private akte: Amt | null = null;
   /** Hier soll es eine andere Aufgabe werden. */
   private aendert: Amt | null = null;
+  /** Hier stehen alle Aufgaben da, nicht nur die ersten drei. */
+  private alles: Amt | null = null;
   /** Hier ist „Entlassen“ einmal gedrückt. */
   private entlaesst: Amt | null = null;
   private frischBis = 0;
@@ -38,7 +40,7 @@ export class Kabinett implements Seite {
   private vertagt = false;
 
   constructor(private readonly b: Buero) {}
-  vergiss(): void { this.stuhl = this.akte = this.aendert = this.entlaesst = this.antritt = this.ueber = null; this.neu.clear(); this.satz = ''; this.vertagt = false; }
+  vergiss(): void { this.stuhl = this.akte = this.aendert = this.alles = this.entlaesst = this.antritt = this.ueber = null; this.neu.clear(); this.satz = ''; this.vertagt = false; }
   /** Beim ersten Auftritt liegt das Licht auf dem ersten Stuhl. */
   tritt(): void { this.vergiss(); this.stuhl = AMTLISTE[0]; this.satz = TISCH.einladung; }
   private get k(): Kabinettsansicht { return this.b.leitstand.kabinett!; }
@@ -52,12 +54,13 @@ export class Kabinett implements Seite {
     const { b } = this, { staat } = b.leitstand;
     // Beim ersten Auftritt kostet Umbesetzen nichts: Es ist noch kein Tag vergangen.
     if (s.person) staat.nimmZurueck(s.amt);
+    const vorher = this.k.mitreden;
     if (!b.tue({ art: 'ernenne', amt: s.amt, wer })) return;
     this.setze([s.amt]);
     this.antritt = { amt: s.amt, bis: performance.now() + ANTRITT_MS };
     const leer = this.k.stuehle.find(x => !x.person && x.bewerber.length);
     this.stuhl = leer && staat.auftritt ? leer.amt : null;
-    this.satz = this.stuhl ? fuelle(TISCH.weiter, { name: MINISTER[wer].kurz, amt: AEMTER[this.stuhl].name }) : TISCH.komplett;
+    this.satz = this.stuhl ? fuelle(TISCH.weiter, { name: MINISTER[wer].kurz, amt: AEMTER[this.stuhl].name }) : this.k.mitreden !== vorher ? TISCH.ruhiger : leer ? '' : TISCH.komplett;
     this.zeigeNeu();
   }
 
@@ -100,14 +103,16 @@ export class Kabinett implements Seite {
   /** Esc klappt zuerst zu, was offen ist. */
   zurueck(): boolean {
     if (this.tagt) { this.vertagt = true; this.b.neu(); return true; }
-    if (this.b.leitstand.staat.auftritt || !this.akte && !this.stuhl) return false;
-    this.akte = this.stuhl = this.entlaesst = null;
+    // Beim ersten Auftritt führt Esc zur Karte, aber erst, wenn keine Akte mehr offen liegt.
+    if (!this.akte && (this.b.leitstand.staat.auftritt || !this.stuhl)) return false;
+    if (!this.b.leitstand.staat.auftritt) this.stuhl = null;
+    this.akte = this.entlaesst = null;
     this.b.neu();
     return true;
   }
-  /** Schlägt die Akte eines Amts auf oder zeigt, wer sich darum bewirbt */
   /** Wer an den Tisch kommt, setzt sich dazu: Eine vertagte Sitzung geht weiter. */
   betritt(): void { this.vergiss(); this.frischBis = performance.now() + SCHONFRIST_MS; }
+  /** Schlägt die Akte eines Amts auf oder zeigt, wer sich darum bewirbt */
   zeigeAmt(amt: Amt): void { const s = this.k.stuehle[nr(amt)]; this.vergiss(); if (s.person) this.akte = amt; else this.stuhl = amt; }
 
   /* ---------- Bild ---------- */
@@ -183,9 +188,9 @@ export class Kabinett implements Seite {
       h('div', { class: 'kb-innen', 'data-merk': 'innen' },
         blase?.amt === s.amt && h('p', { class: 'kb-rede' }, `„${blase.text}“`),
       ministerfrage(s, this.tue),
-      s.aufgabe && !waehlt ? fortschritt(s) : h('strong', { 'data-merk': 'womit' }, fuelle(s.erledigt.length > 1 ? AUFGABE.weiter : AUFGABE.frage, worte)),
+      s.aufgabe && !waehlt ? fortschritt(s) : (s.aufgabe || s.angebote.length > 0) && h('strong', { 'data-merk': 'womit' }, fuelle(s.erledigt.length > 1 ? AUFGABE.weiter : AUFGABE.frage, worte)),
       waehlt && this.aendert === s.amt && s.aufgabe?.uebel ? h('p', { class: 'kb-achtung' }, s.aufgabe.uebel) : null,
-      waehlt ? angebote(s, this.tue, spruch) : null,
+      waehlt ? angebote(s, this.tue, spruch, this.alles === s.amt ? undefined : () => { this.alles = s.amt; this.b.neu(); document.querySelectorAll<HTMLElement>(`.kb [data-merk="${s.amt}"] .kb-aufgaben button`)[3]?.focus(); }) : null,
       stufen(s, this.tue),
       !waehlt && zuletzt.length > 0 && h('ul', { class: 'kb-bericht' }, ...zuletzt.map(e => h('li', {}, `${datum(e.monat)}: ${e.text}`)))),
       h('div', { class: 'unten' },
@@ -203,7 +208,7 @@ export class Kabinett implements Seite {
       h('header', {}, ministerbild(wer, s.laune), h('div', {}, h('h3', {}, m.ganz), h('small', {}, b.wer), treuezeile(s)), h('button', { class: 'kb-zu', 'data-merk': 'zu', 'aria-label': TISCH.aktezu, title: `${TISCH.aktezu} (Esc)`, onclick: zu }, '×')),
       h('div', { class: 'kb-seiten' },
         h('p', {}, b.lebenslauf), h('p', { class: 'kb-will' }, `${TISCH.steht} `, h('b', {}, m.werte.map(w => WERTNAMEN[w]).join(` ${TISCH.und} `)), '.'),
-        v && h('p', { class: `kb-bedingung ${v.stand}` }, h('b', {}, TISCH.bedingung), ` ${v.text} `, h('em', {}, v.stand !== 'offen' ? TISCH.stand[v.stand] : v.nochMonate !== null ? nochMonate(v.nochMonate) : TISCH.stand.offen)),
+        v && h('p', { class: `kb-bedingung ${v.stand}` }, h('b', {}, TISCH.bedingung), ` ${v.text} `, h('em', {}, `(${v.stand !== 'offen' ? TISCH.stand[v.stand] : v.nochMonate !== null ? nochMonate(v.nochMonate) : TISCH.stand.offen})`)),
         g ? h('p', { class: 'kb-geheimnis' }, h('b', {}, `${g.titel}. `), g.text) : h('p', { class: 'kb-still' }, TISCH.unbekannt),
         h('h4', {}, fuelle(TISCH.gruende, worte)), s.gruende.length ? h('ul', { class: 'kb-gruende' }, ...s.gruende.map(x => h('li', {}, h('span', {}, x.text, h('small', {}, ` ${datum(x.monat)}`)), h('b', { class: x.wert < 0 ? 'schlecht' : 'gut' }, mitZeichen(x.wert))))) : h('p', { class: 'kb-still' }, TISCH.keineGruende),
         h('h4', {}, fuelle(TISCH.richtlinien, worte)), h('div', { class: 'kb-richtlinien' }, ...s.richtlinien.map(r => h('button', { type: 'button', role: 'switch', 'data-merk': r.was, 'aria-checked': String(r.an), onclick: () => this.b.tue(r.aktion) }, h('i', { 'aria-hidden': 'true' }, r.an ? '✓' : ''), h('span', {}, h('b', {}, r.name), h('small', {}, r.text))))),

@@ -86,6 +86,7 @@ export const TISCH = {
   weiter: '{name} sitzt. Fehlt noch {amt}.',
   einstellen: 'Einstellen', sitzt: 'Sitzt schon', antisch: 'Zurück zum Tisch', alle: 'Such du alle drei aus', rest: 'Besetz du den Rest', allein: 'Erst mal allein regieren', zurueck: 'Zurück zur Karte',
   gewaehlt: 'Brosig baut, Klinkhammer rechnet, Lüttjohann passt auf. Auf die drei ist Verlass.', komplett: 'Drei Stühle, drei Köpfe. Jetzt gib ihnen etwas zu tun.',
+  ruhiger: 'Ab jetzt kommt nur noch Großes zu dir. Wie viel, stellst du im Menü ein.',
   leer: 'Der Stuhl ist frei. Bis dahin machst du es selbst.', besetzen: 'Bewerber ansehen', niemand: 'Für dieses Amt klopft niemand mehr an. Du machst es selbst.',
   allesLaeuft: 'Alles läuft. Du kannst bauen, was dir Freude macht.', aufgabeFrei: 'Noch {n} {n|Aufgabe|Aufgaben} frei.', stuhlFrei: '{n} {n|Stuhl ist|Stühle sind} frei.',
   akte: 'Akte', aktezu: 'Akte zuklappen', gruende: 'Warum {er} so denkt', keineGruende: 'Noch ist nichts vorgefallen.', erledigt: 'Zuletzt erledigt', nichts: 'Noch nichts erledigt.', richtlinien: 'Daran hält {er} sich', stufen: 'Wer entscheidet?', treue: 'Treue', stand: { offen: 'gilt', gehalten: 'gehalten', gebrochen: 'gebrochen' },
@@ -107,7 +108,7 @@ export const treuewort = (n: number): string => TREUEWORTE.find(([ab]) => n >= a
 export const AKTE = { kommt: 'Demnächst: {titel}.', liegt: 'Auf dem Tisch: {titel}.', dir: 'Das kommt zu dir.', ihm: 'Darum kümmert sich {name}.', nimm: 'Das entscheide ich selbst', gib: 'Das soll ein Minister entscheiden', du: 'Entscheide du, {name}', rat: '{name} rät: {antwort}. {weil}' } as const;
 
 export const AUFGABE = {
-  frage: 'Womit soll {er} anfangen?', weiter: 'Was soll {er} als Nächstes schaffen?', laeuft: 'Aufgabe', kosten: 'etwa {kosten} Geld', andere: 'Andere Aufgabe', keine: 'Aufgabe zurücknehmen', bleibt: 'Bleib dabei', ruht: 'alles gut', frei: 'frei', noch: 'noch {n} {n|Monat|Monate}',
+  frage: 'Womit soll {er} anfangen?', weiter: 'Was soll {er} als Nächstes schaffen?', laeuft: 'Aufgabe', kosten: 'etwa {kosten} Geld', andere: 'Andere Aufgabe', keine: 'Aufgabe zurücknehmen', bleibt: 'Bleib dabei', mehr: 'Noch {n} andere', ruht: 'alles gut', frei: 'frei', noch: 'noch {n} {n|Monat|Monate}',
   /** Kurz in der Leiste, dort trägt sonst nur die Farbe des Balkens das Urteil. */
   urteil: { reicht: 'reicht', knapp: 'wird knapp', nicht: 'reicht nicht' },
   wegnehmen: 'Das wollte {er} fertig machen. {er} nimmt es dir übel.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte.', selbst: 'Selbst bauen zählt mit.', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',
@@ -137,7 +138,7 @@ export const BERICHTSZEILEN = {
 /** Eine Zeile je erledigter Akte: Name, Entscheidung, Grund. */
 export const ERLEDIGT = { zeile: '{name}: {titel}. {antwort}.', weil: 'Weil {er} für {wert} steht.', anders: 'Du hättest anders entschieden? Schreib {ihm} die Aufgabe um oder stell auf „Frag mich“.' } as const;
 
-export const ALTNEU = { titel: 'Alt oder neu', behalten: '{stadt} mache ich selbst', abgeben: '{stadt} dem Aufbau überlassen' } as const;
+export const ALTNEU = { titel: 'Alt oder neu', ihm: 'Sind die Trümmer weg, baut {name} die Innenstadt auf.', behalten: '{stadt} mache ich selbst', abgeben: '{stadt} dem Aufbau überlassen' } as const;
 
 export const TREUE = {
   widerspruch: ['Ich mache es. Aber ich halte es für falsch.', 'Schreib bitte dazu, dass das nicht meine Idee war.', 'Du hast mich eingestellt, damit ich Nein sage. Also: Nein.'],

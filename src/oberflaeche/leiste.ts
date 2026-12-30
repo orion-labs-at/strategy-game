@@ -29,6 +29,8 @@ export class Kabinettsleiste {
   /** Dessen Karte ist offen. */
   offen: Amt | null = null;
   private aendert = false;
+  /** Auch die Aufgaben nach den ersten drei */
+  private alle = false;
   private neu: { amt: Amt; bis: number } | null = null;
   /** Die Blase, die dasteht, und bis wann. Was weggeklickt oder ausgelesen ist, ruht seit diesem Monat. */
   private zeigt = '';
@@ -45,7 +47,7 @@ export class Kabinettsleiste {
   vergiss(): void { this.offen = this.neu = null; this.aendert = false; this.zeigt = ''; this.gelesen.clear(); this.stand = ''; }
   oeffne(amt: Amt | null): void {
     this.offen = amt;
-    this.aendert = false;
+    this.aendert = this.alle = false;
     if (amt) { this.leitstand.waehle(0); }
     this.zeichne();
     if (amt) this.karte.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
@@ -75,13 +77,14 @@ export class Kabinettsleiste {
     if (!k) { this.karte.hidden = this.satz.hidden = true; return; }
     const jetzt = performance.now(), blase = this.sucheBlase(jetzt);
     if (this.neu && jetzt > this.neu.bis) this.neu = null;
-    const stand = JSON.stringify([lage.startwert, k.stuehle, blase, this.offen, this.aendert, this.neu?.amt]);
+    const stand = JSON.stringify([lage.startwert, k.stuehle, blase, this.offen, this.aendert, this.alle, this.neu?.amt]);
     if (stand === this.stand) return;
     this.stand = stand;
     const da = k.stuehle.some(s => s.person), frei = k.stuehle.filter(s => !s.person && s.bewerber.length).length;
     gleiche(this.reihe, h('nav', { class: `kl${da ? '' : ' leer'}`, 'aria-label': LEISTE.name, hidden: !da && !frei },
       ...da ? k.stuehle.map(s => this.gesicht(s)) : [h('button', { class: 'verweis', 'data-merk': 'frei', onclick: () => this.antisch() }, fuelle(TISCH.stuhlFrei, { n: frei }))]));
-    this.satz.hidden = !blase;
+    // Steht die Karte desselben Ministers offen, liegt die Frage schon dort.
+    this.satz.hidden = !blase || blase.amt === this.offen && !k.sitzung;
     if (blase) { const s = k.stuehle.find(x => x.amt === blase.amt)!; gleiche(this.satz, h('div', { class: 'kl-blase', role: 'status', style: `--spalte:${k.stuehle.indexOf(s)}` }, s.person && h('strong', {}, MINISTER[s.person].ganz), h('p', {}, blase.text), this.knoepfe(blase))); }
     const s = k.stuehle.find(x => x.amt === this.offen);
     this.karte.hidden = !s?.person;
@@ -106,12 +109,15 @@ export class Kabinettsleiste {
       // Erst die Antwort, dann die nächste Aufgabe.
       s.aufgabe && !waehlt ? fortschritt(s) : s.frage || !s.aufgabe && !s.angebote.length ? null : h('strong', { 'data-merk': 'womit' }, fuelle(AUFGABE.weiter, worte)),
       waehlt && s.aufgabe?.uebel ? h('p', { class: 'kb-achtung' }, s.aufgabe.uebel) : null,
-      waehlt && !s.frage ? angebote(s, this.tue, '', 3) : null,
+      waehlt && !s.frage ? angebote(s, this.tue, '', this.alle ? undefined : () => { this.alle = true; this.zeichne(); this.karte.querySelectorAll<HTMLElement>('.kb-aufgaben button')[3]?.focus(); }) : null,
       stufen(s, this.tue),
       h('div', { class: 'kl-unten' }, s.aufgabe && h('button', { class: 'kb-taste', 'data-merk': 'andere', onclick: () => { this.aendert = !this.aendert; this.zeichne(); } }, waehlt ? AUFGABE.bleibt : AUFGABE.andere), h('button', { class: 'kb-verweis', 'data-merk': 'tisch', onclick: () => this.antisch() }, LEISTE.antisch)));
   }
 
   /* ---------- Was einer zu sagen hat ---------- */
+
+  /** Gerade spricht jemand. Dann muss oben nicht dieselbe Frage noch einmal hängen. */
+  get spricht(): boolean { return !this.satz.hidden; }
 
   /** Die Einladung zur Sitzung geht vor. Alles kommt durch die Schlange und bleibt weg, wenn es einmal weg ist. */
   private sucheBlase(jetzt: number): Blase | null {
@@ -120,8 +126,8 @@ export class Kabinettsleiste {
     // Eine Frage mit Antworten ist jedes Mal eine neue. Ein Hinweis bleibt derselbe, auch wenn sich darin die Monate ändern. Im letzten Monat klopft die Sitzung noch einmal.
     const eilt = !!k.sitzung && leitstand.spiel.entscheidungen().some(e => e.art === 'ereignis' && draengt(e)), fest = b?.knoepfe.every(x => typeof x.aktion === 'string');
     const nr = b ? `${b.amt}:${fest ? b.text.slice(0, 18) : b.text}${eilt ? '!' : ''}` : '', wartet = !!b?.knoepfe.some(x => x.aktion !== 'weg');
-    // In den ersten Schritten redet nur eine. Eine Grundsatzfrage läuft nicht weg.
-    if (!b || !k.sitzung && leitstand.berater.fuehrtEin || zeit.monat - (this.gelesen.get(nr) ?? -RUHT_MONATE) < RUHT_MONATE) { this.zeigt = ''; return null; }
+    // In den ersten Schritten redet nur eine. Alt oder neu läuft nicht weg, ein Rücktritt schon.
+    if (!b || k.staedte.offen && !k.sitzung && !fest && b.knoepfe.length > 2 && leitstand.berater.fuehrtEin || zeit.monat - (this.gelesen.get(nr) ?? -RUHT_MONATE) < RUHT_MONATE) { this.zeigt = ''; return null; }
     if (leitstand.verdeckt || leitstand.akte.offen || leitstand.menue.offen) { this.bis = Math.max(this.bis, jetzt + SATZ_MS / 3); return this.zeigt === nr ? b : null; }
     if (this.zeigt !== nr) {
       const darf = schlange.bitte(k.sitzung ? 'sitzung' : 'blase', nr, zeit.monat);
