@@ -305,7 +305,7 @@ export function gegner(p: Partie, nuechtern: boolean): Gegenkandidat | null {
     laune: still || g.duell && duellstand(g.duell).ausgang === 'gut' || offen.length * 2 <= vorwuerfe.length ? 'geknickt' : 'zuversichtlich',
     punkte: zehntel(kosten), reden, gedeckelt: kosten >= R.deckel - 1e-6, schonzeit,
     ruhe: schonzeit && wirksam ? fuelle(T.ruhe, { datum: datum(beginn), hoechstens: String(zehntel(R.staerke * R.jeMonat * R.reden[0] * wirksam)).replace('.', ',') }) : fuelle(T.deckel, { deckel: R.deckel }),
-    karte: { titel: fuelle(T.ratTitel, { ganz }), text: fuelle(wirksam || vorwuerfe.length > offen.length ? T.ratText : T.ratTextLeer, { ...gegnerworte(partei), datum: datum(beginn) }) },
+    karte: { titel: fuelle(T.ratTitel, { ganz }), text: fuelle(wirksam || vorwuerfe.length > offen.length ? schonzeit ? T.ratText : T.ratTextSpaet : T.ratTextLeer, { ...gegnerworte(partei), datum: datum(beginn) }) },
     vorwuerfe: zettel.map((v, i) => vorwurf(p, s, v, partei, ernst, je[i])),
     versprechen: g.versprechen ? versprechen(p, s, partei, g.versprechen, ernst) : null,
     naechste: termin(p, s, reise, g), duell: duellansicht(p, s, g, ernst), radio: duellSteht(g, m) ? datum(g.wahl - R.duell).split(' ')[0] : null,

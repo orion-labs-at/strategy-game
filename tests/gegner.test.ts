@@ -597,9 +597,12 @@ describe('Reisen und Reden', () => {
   });
 
   it('ihre Karte beim Antritt sagt, wer es ist und bis wann es nichts kostet', () => {
-    const karte = (vorwuerfe: Vorwurf[], partei: Oppositionspartei) => { const p = streit(vorwuerfe, partei); zumMonat(p, 18); return gegner(p, true)!.karte; };
+    const karte = (vorwuerfe: Vorwurf[], partei: Oppositionspartei, m = 18) => { const p = streit(vorwuerfe, partei); zumMonat(p, m); return gegner(p, true)!.karte; };
     expect(karte([{ ...WORT }], 'wirtschaft')).toEqual({ titel: 'Dr. Leonore Stüven will dein Büro', text: `Sie redet über das, was im Land fehlt. Behebst du es bis ${datum(25)}, kosten dich die Vorwürfe nichts. Reden hält sie trotzdem. Fahr hin, dann ziehen sie nicht.` });
     expect(karte([{ art: 'kurios', war: 18, damals: 0 }], 'hofbund')).toEqual({ titel: 'Vitus Weidacher will dein Büro', text: 'Er hat nichts gefunden, was bei seinen Leuten zieht. Reden hält er trotzdem. Fahr hin, dann ziehen sie nicht.' });
+    // Wer sie erst später liest, bekommt keine Frist mehr genannt, die schon vorbei ist.
+    for (const m of [25, 28, 29]) expect(karte([{ ...WORT }], 'wirtschaft', m).text).toBe('Sie redet über das, was im Land fehlt. Was du behebst, streicht sie sofort. Fährst du vorher oder gleich danach hin, ziehen auch ihre Reden nicht.');
+    expect(karte([{ ...WORT }], 'wirtschaft', 24).text).toContain(datum(25));
   });
 });
 

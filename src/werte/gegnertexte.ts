@@ -240,6 +240,8 @@ export const GEGNERRAHMEN = {
   /* Beraterin */
   ratTitel: '{ganz} will dein Büro',
   ratText: '{Er} redet über das, was im Land fehlt. Behebst du es bis {datum}, kosten dich die Vorwürfe nichts. Reden hält {er} trotzdem. Fahr hin, dann ziehen sie nicht.',
+  /** Wer die Karte erst liest, wenn die Frist vorbei ist */
+  ratTextSpaet: '{Er} redet über das, was im Land fehlt. Was du behebst, streicht {er} sofort. Fährst du vorher oder gleich danach hin, ziehen auch {seine} Reden nicht.',
   ratTextLeer: '{Er} hat nichts gefunden, was bei {seine}n Leuten zieht. Reden hält {er} trotzdem. Fahr hin, dann ziehen sie nicht.',
   ratGrund: '{stichwort}: Das hält dir {kurz} in jeder Rede vor.',
   ratZeuge: '{zeuge} sagt gegen dich aus. Fahr hin und hör {im} zu, dann ist die Sache aus der Welt.',
