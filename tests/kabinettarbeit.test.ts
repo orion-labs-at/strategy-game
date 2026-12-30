@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, amtVon, angebote, ausText, besterPlatz, fuehreAus, landrat, ministerVon, monat, neuePartie, nochDeine, offeneStaedte, profilVon, ruecklage, schaetze, schritt, schritteProMonat, vorhaben, type Aktion, type Partie } from '../src/logik';
+import { alsText, amtVon, angebote, ausText, besterPlatz, fuehreAus, landrat, ministerVon, monat, neuePartie, nochDeine, offeneStaedte, profilVon, ruecklage, schaetze, schritt, schritteProMonat, vorhaben, type Aktion, type Partie, type Vorschlag } from '../src/logik';
 import { mitAnschluss, wegZumLager } from '../src/logik/bauen';
 import { kabinettWoche } from '../src/logik/kabinett';
 import { kabinett } from '../src/kabinettsicht';
@@ -209,6 +209,21 @@ describe('Aufgaben', () => {
     mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'raeumen' });
     ministerVon(p.staaten[0], 'wirtschaft')!.aufgabe!.getan = -1;
     expect(ausText(alsText(p)).ok).toBe(false);
+  });
+
+  it('gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, und wer sparen soll, senkt keine Steuern', () => {
+    const p = mit(), [s] = p.staaten, x = ministerVon(s, 'finanzen')!;
+    const rat = (aktion: Aktion, dringend = false): Vorschlag => ({ aktion, wert: 5, text: '', grund: '', dringend, kosten: {}, geld: 0 });
+    const verkauf = rat({ art: 'handelsregel', ware: 'holz', regel: { art: 'verkaufen', schwelle: 20, preis: 0 } }), senken = (dringend: boolean) => rat({ art: 'steuer', was: 'lohn', satz: s.steuern.lohn - 5 }, dringend);
+    s.geld = 900;
+    mach(p, { art: 'auftrag', amt: 'finanzen', was: 'steuernRunter' });
+    x.getan = (x.aufgabe!.getan ?? 0) + 1;
+    expect(vorhaben(p, s, 'finanzen', [verkauf]).map(y => y.fuer)).toEqual(['land']);
+    expect(vorhaben(p, s, 'finanzen', []).map(y => [y.fuer, y.v.aktion.art])).toEqual([['aufgabe', 'steuer']]);
+    x.aufgabe = null;
+    mach(p, { art: 'auftrag', amt: 'finanzen', was: 'kasse' });
+    expect(vorhaben(p, s, 'finanzen', [senken(false)])).toEqual([]);
+    expect(vorhaben(p, s, 'finanzen', [senken(true)])).toHaveLength(1);
   });
 
   it('wer etwas geschafft hat, meldet sich und fragt nach dem Nächsten, und wer nichts anbietet, sagt warum', () => {

@@ -160,7 +160,6 @@ export interface Vorhaben { v: Vorschlag; /** Teurer oder heikler, als die Richt
 /** Was dieser Minister heute am liebsten täte, das Erste zuerst. Reine Abfrage. `alle`: der Rat der Beraterin, er kennt Not, Wahlkampf, Vorwürfe und dein Wort schon */
 export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[]): Vorhaben[] {
   const x = ministerVon(s, amt)!, m = monat(p), a = x.aufgabe, fremd = gehtFremd(x), hat = (r: Richtlinie) => !fremd && x.richtlinien.includes(r);
-  const dran = !!a && !fremd && istDran(x, a.getan);
   const gewinn = besetzte(s).find(b => ministerwerte(b.x.wer).bedingung.art === 'gewinnsteuer' && !b.x.bedingung)?.x.satz ?? Infinity;
   const liste = alle.filter(({ aktion: y, dringend }) => {
     if (amtVon(y) !== amt || y.art === 'antrag' && y.gesetz === 'presse') return false;
@@ -168,10 +167,12 @@ export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[]): Vorh
     if (y.art !== 'steuer' && y.art !== 'handelsregel') return true;
     const h = handVon(s, handzeichen(p, y));
     if (!dringend && h?.wer === 'dir' && m - h.monat < RUHE.satz) return false;
-    // Was abgemacht ist, bricht niemand hinter deinem Rücken.
-    return y.art !== 'steuer' || !hat('steuernFest') && (y.satz < s.steuern[y.was] || a?.was !== 'steuernRunter' && !(y.was === 'gewinn' && y.satz > gewinn));
+    // Was abgemacht ist, bricht niemand hinter deinem Rücken. Wer sparen soll, senkt keine Steuern, wer sie senken soll, hebt keine.
+    return y.art !== 'steuer' || !hat('steuernFest') && (y.satz < s.steuern[y.was] ? dringend || a?.was !== 'kasse' : a?.was !== 'steuernRunter' && !(y.was === 'gewinn' && y.satz > gewinn));
   });
-  const passt = (v: Vorschlag) => !!a && hilftAufgabe(a, v), eigenes = dran && !liste.some(v => passt(v) && !fehltDafuer(s, v.kosten, v.geld)) ? ersatz(p, s, a!) : null;
+  const kann = (v: Vorschlag) => !fehltDafuer(s, v.kosten, v.geld), passt = (v: Vorschlag) => !!a && hilftAufgabe(a, v);
+  // Gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, auch wenn sie nicht an der Reihe ist.
+  const dran = !!a && !fremd && (istDran(x, a.getan) || !liste.some(kann)), eigenes = dran && !liste.some(v => passt(v) && kann(v)) ? ersatz(p, s, a!) : null;
   if (eigenes) liste.push(eigenes);
   const wohnen = hat('wohnraum') && x.getan % 2 === 1;
   return liste.map(v => {

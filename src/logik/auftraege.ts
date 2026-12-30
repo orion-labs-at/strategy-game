@@ -128,7 +128,7 @@ type Zeiturteil = Pick<Schaetzung, 'monate' | 'urteil'>;
 /** Was im Monat übrig bleibt, schwankt mit der Jahreszeit. Sicher ist Sparen nur im ersten halben Jahr, da wächst die Kasse in jeder Partie. */
 function sparurteil(p: Partie, s: Staat, frist: number, rest: number): Zeiturteil {
   const anlauf = monat(p) < R.anlauf.bis, uebrig = Math.max(anlauf ? R.anlauf.saldo : 0, saldo(s.vormonat)), monate = rest <= 0 ? 0 : uebrig > 0 ? Math.ceil(rest / uebrig) : Infinity;
-  return monate > frist ? { monate: Math.min(monate, frist), urteil: 'nicht' } : { monate, urteil: anlauf ? 'reicht' : 'knapp' };
+  return monate > frist * (anlauf ? 1 : R.sparen) ? { monate: Math.min(monate, frist), urteil: 'nicht' } : { monate, urteil: anlauf ? 'reicht' : 'knapp' };
 }
 function streikurteil(p: Partie, s: Staat, frist: number, bezirk?: number): Zeiturteil {
   const b = s.bezirke[bezirk ?? Math.max(0, schlimmsterBezirk(p, s, 'keinStreik'))], eilt = streikgefahr(p, s, b)?.in ?? 99;

@@ -218,6 +218,8 @@ export const AUFGABENREGEL = {
   aergerUnter: 38,
   /** Teil der Frist: Bis dahin reicht es, bis dahin wird es knapp. */
   reicht: 0.8, knapp: 1.2,
+  /** Nach dem ersten halben Jahr reicht der letzte Monat als Maß fürs Sparen nicht weit: Winter, Gesetze und Akten zehren mit. Bis zu diesem Teil der Frist ist es noch knapp. */
+  sparen: 0.4,
   /** Auf mindestens so viele Monate wird die Kasse verteilt, wenn es um dauerhaft niedrigere Steuern geht. */
   kassensturz: 6,
   /** Im ersten halben Jahr laufen Werke und Einnahmen erst an. So voll sind die Läden dann mindestens gerechnet, und so viel bleibt im Monat mindestens übrig. */

@@ -1183,22 +1183,22 @@ Sitzt jemand am Aufbau, kommt statt einer Akte je Stadt eine einzige Grundsatzfr
 | Spielweise, Regler „Normal“ | Gewonnen | Ergebnis im Mittel | Von bis |
 |---|---|---|---|
 | Nichts tun, kein Kabinett | 0 von 32, davon 7 schon vorher gestürzt | 18,6 % | 15 bis 23 % |
-| Vorschlag der Beraterin einstellen, sonst gar nichts, auch keine Akte beantworten | 0 von 32 | 42,4 % | 37 bis 49 % |
-| Dazu Akten beantworten und den Städten „Mach, wie du meinst“, keine Aufgaben | 8 von 32 | 48,3 % | 43 bis 54 % |
-| **Dazu sinnvolle Aufgaben** | 16 von 32 | 50,2 % | 43 bis 57 % |
-| Stattdessen nur Aufgaben, die laut Schätzung nicht zu schaffen oder zu teuer sind | 7 von 32 | 46,7 % | 39 bis 51 % |
-| Sinnvolle Aufgaben und im Monat ein Rat der Beraterin selbst ausgeführt | 32 von 32 | 65,3 % | 51 bis 75 % |
-| Vahrenkamp, Oelkers, Reuschling mit sinnvollen Aufgaben, Städte alt | 27 von 32 | 56,1 % | 46 bis 70 % |
-| Dieselben drei, Städte neu | 13 von 32 | 48,7 % | 37 bis 57 % |
-| Rieblinger, Hüsgen, Wershoven, ihre beiden Gesetze selbst eingebracht | 20 von 32 | 51,1 % | 40 bis 60 % |
+| Vorschlag der Beraterin einstellen, sonst gar nichts, auch keine Akte beantworten | 0 von 32 | 42,3 % | 37 bis 49 % |
+| Dazu Akten beantworten und den Städten „Mach, wie du meinst“, keine Aufgaben | 8 von 32 | 48,4 % | 42 bis 54 % |
+| **Dazu sinnvolle Aufgaben** | 20 von 32 | 51,5 % | 46 bis 59 % |
+| Stattdessen nur Aufgaben, die laut Schätzung nicht zu schaffen oder zu teuer sind | 4 von 32 | 46,9 % | 41 bis 57 % |
+| Sinnvolle Aufgaben und im Monat ein Rat der Beraterin selbst ausgeführt | 32 von 32 | 71,5 % | 58 bis 82 % |
+| Vahrenkamp, Oelkers, Reuschling mit sinnvollen Aufgaben, Städte alt | 30 von 32 | 55,5 % | 47 bis 71 % |
+| Dieselben drei, Städte neu | 16 von 32 | 50,3 % | 43 bis 59 % |
+| Rieblinger, Hüsgen, Wershoven, ihre beiden Gesetze selbst eingebracht | 22 von 32 | 53,8 % | 45 bis 69 % |
 
 | Regler, sonst wie „sinnvoll“ | Gewonnen | Im Mittel | Akten bei dir |
 |---|---|---|---|
-| Wenig, Grundsatzfrage zu den Städten nicht beantwortet | 23 von 32 | 51,7 % | 2,5, höchstens 3 |
-| Normal | 16 von 32 | 50,2 % | 4,3, höchstens 5 |
-| Viel, jede Frage der Minister bejaht, Innenstädte nie beantwortet | 11 von 32 | 48,9 % | 9,6, höchstens 12 |
+| Wenig, Grundsatzfrage zu den Städten nicht beantwortet | 23 von 32 | 52,8 % | 2,7, höchstens 3 |
+| Normal | 20 von 32 | 51,5 % | 4,3, höchstens 5 |
+| Viel, jede Frage der Minister bejaht, Innenstädte nie beantwortet | 17 von 32 | 50,5 % | 9,6, höchstens 12 |
 
-Ganz ohne Kabinett sind es in einer Partie ohne Zutun 7,9 Akten. In 12 Partien je Reihe gab es immer genau eine Sitzung, fast immer in Monat 10. Mit dem Vorschlag der Beraterin gelingen je Partie 2,9 Aufgaben und 1,7 nicht, und niemand geht. Von den drei Fähigen wirft in etwa jeder zehnten Partie jemand hin, mit Städten in neuem Stil in jeder fünften.
+Ganz ohne Kabinett sind es in einer Partie ohne Zutun 7,9 Akten. In 12 Partien je Reihe gab es immer genau eine Sitzung, fast immer in Monat 10. Mit dem Vorschlag der Beraterin gelingen je Partie 5,3 Aufgaben und 1,5 nicht, und niemand geht. Von den drei Fähigen wirft in etwa jeder zehnten Partie jemand hin, mit Städten in neuem Stil in jeder fünften.
 
 **Stimmt die Schätzung?** Jede Aufgabe wurde einzeln immer wieder gestellt, sobald sie zu haben war, mit 8 Startwerten, einmal mit dem Vorschlag der Beraterin und einmal mit den drei Fähigen, ohne Hilfe des Spielers:
 
@@ -1211,7 +1211,8 @@ Ganz ohne Kabinett sind es in einer Partie ohne Zutun 7,9 Akten. In 12 Partien j
 Unter „knapp“ steckt Verschiedenes: „Räum die Trümmer weg“ gelingt Brosig nur 2 von 8 Mal und „Volle Teller“ 3 von 8 Mal, „Gewinn sie zurück“ und „Volle Schaufenster“ dagegen fast immer. Die Monate sind gerundet: Güter und bessere Häuser brauchen bei Vahrenkamp 11 bis 12 statt 10. Für Rieblinger, Hüsgen und Wershoven ist die Schätzung nicht nachgezählt.
 
 **Was offen ist:**
-- „Überall neu“ kostet mit dem fähigen Kabinett 7 Punkte. Wer Vahrenkamp holt und „Mach, wie du meinst“ sagt, bekommt genau das
+- „Überall neu“ kostet mit dem fähigen Kabinett 5 Punkte. Wer Vahrenkamp holt und „Mach, wie du meinst“ sagt, bekommt genau das
+- Wohnhäuser baut von selbst fast niemand, weil anderes mehr bringt. Die Zahl der Wohnungssuchenden steigt deshalb bis zur Wahl von 94 auf 160 bis 240. Gezwungen, jedes dritte bis sechste Vorhaben dafür herzugeben, verloren die Fähigen in 16 Partien 1,5 bis 4,5 Punkte. Wer es anders will, gibt „Ein Dach für alle“ oder baut selbst
 - Bei „Viel“ hat niemand die Fragen zu den Innenstädten beantwortet. Mit Antworten dürfte die Reihe besser aussehen, gemessen ist es nicht
 - Ein Schritt, in dem ein Minister nachdenkt, rechnet so lange wie eine Frage an die Beraterin: im Mittel 4 ms, höchstens 16 ms, viermal im Monat. Über alle Schritte sind es 0,25 ms statt 0,06 ms ohne Kabinett. Das Ziel war höchstens das Doppelte und ist damit verfehlt
 - Alle Spielweisen sind Automaten. Ob es sich nach Regieren anfühlt und ob die Aufgaben verstanden werden, zeigt erst eine Probe mit Menschen
