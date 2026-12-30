@@ -1,14 +1,17 @@
 import { GRAFIKWAHL, type Grafikwahl } from '../ansicht/grafikstufen';
 import type { Lautstaerke } from '../klang/stufen';
+import { menuetexte, neueSchlacht } from '../schlachtsicht';
 import { echte, el, setze } from './dom';
 import type { Einstellungen } from './einstellungen';
 import { MITREDENLISTE, REGLERTEXT } from '../schnittstelle';
+import { MENUE as GEFECHTSMENUE, STEUERUNG as GEFECHTSTASTEN, WAHL } from './gefecht/texte';
 import { eintrag, freierEigener, hebeAuf, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Platz } from './speicher';
 import { zufaelligerStartwert, type Leitstand } from './leitstand';
 import { Staatseditor } from './staatseditor';
 
-type Anlass = 'start' | 'pause';
-type Seite = 'haupt' | 'europa' | 'einstellungen' | 'steuerung' | 'beenden';
+/** `gefecht` ist das Menü mitten in der Stadtschlacht. */
+type Anlass = 'start' | 'pause' | 'gefecht';
+type Seite = 'haupt' | 'gefecht' | 'europa' | 'einstellungen' | 'steuerung' | 'beenden';
 
 /** Tasten, die nur in einem der beiden Umfänge gelten, sind mit ihm gekennzeichnet. */
 const STEUERUNG: [string, string, ('land' | 'europa')?][] = [
@@ -43,6 +46,7 @@ export class Menue {
   /** Knopf, der auf Bestätigung wartet */
   private frage = '';
   private readonly los = el('button', { type: 'submit', class: 'taste gross haupt' }, 'Regierung übernehmen');
+  private readonly schlacht = menuetexte(neueSchlacht({ startwert: 1 }));
   private readonly editor = new Staatseditor(() => this.pruefe());
 
   constructor(private readonly leitstand: Leitstand) {
@@ -50,24 +54,26 @@ export class Menue {
     this.dialog.addEventListener('cancel', e => { if (this.seite !== 'haupt') { e.preventDefault(); this.geh('haupt'); } else if (this.anlass === 'start') e.preventDefault(); });
     // Der Browser gibt den Fokus an den Menüknopf zurück. Dort würde die Leertaste das Menü wieder öffnen, statt weiterzuspielen.
     this.dialog.addEventListener('close', () => { if (this.anlass === 'start') this.dialog.showModal(); else if (!this.leitstand.staat.offen) (document.activeElement as HTMLElement | null)?.blur(); });
-    this.dialog.addEventListener('click', e => { if (e.target === this.dialog && this.anlass === 'pause') this.schliesse(); });
+    this.dialog.addEventListener('click', e => { if (e.target === this.dialog && this.anlass !== 'start') this.schliesse(); });
     document.body.append(this.dialog);
   }
 
   get offen(): boolean { return this.dialog.open; }
   get amStart(): boolean { return this.anlass === 'start'; }
 
-  oeffne(anlass: Anlass): void {
+  /** `hinweis` steht gleich auf der ersten Seite, etwa warum es nicht weiterging. */
+  oeffne(anlass: Anlass, hinweis = ''): void {
     this.anlass = anlass;
     document.body.classList.toggle('am-start', anlass === 'start');
     this.geh('haupt');
+    this.hinweis.textContent = hinweis;
     if (!this.dialog.open) this.dialog.showModal();
   }
 
   /** Solange die Einstellungen offen sind, kann „Automatisch“ die Stufe wechseln. */
   aktualisiere(): void {
-    const { einstellungen, buehne } = this.leitstand;
-    setze(this.grafiktext, `Ruckelt das Spiel, hilft eine einfachere Stufe.${einstellungen.grafik === 'auto' ? ` Gerade gilt: ${GRAFIK[buehne.stufe]}.` : ''}`);
+    const { einstellungen, gefecht } = this.leitstand;
+    setze(this.grafiktext, `Ruckelt das Spiel, hilft eine einfachere Stufe.${einstellungen.grafik === 'auto' ? ` Gerade gilt: ${GRAFIK[gefecht.stufe]}.` : ''}`);
   }
 
   /** Taste L wirkt auch hier. Dann stimmen die Zeilen zum Ton nicht mehr. */
@@ -92,8 +98,8 @@ export class Menue {
     const start = this.anlass === 'start';
     this.dialog.className = `menue ${start && this.seite !== 'europa' ? 'start' : ''} s-${this.seite}`;
     if (this.seite === 'europa') { this.maleEuropa(); return; }
-    this.dialog.replaceChildren(el('div', { class: 'inhalt' }, ...echte({ haupt: () => start ? this.startseite() : this.pausenseite(), einstellungen: () => this.einstellungen(), steuerung: () => this.steuerung(), beenden: () => this.abschied() }[this.seite]())));
-    this.dialog.querySelector<HTMLElement>('.haupt')?.focus({ preventScroll: true });
+    this.dialog.replaceChildren(el('div', { class: 'inhalt' }, ...echte({ haupt: () => start ? this.startseite() : this.anlass === 'gefecht' ? this.gefechtsseite() : this.pausenseite(), gefecht: () => this.seitenwahl(), einstellungen: () => this.einstellungen(), steuerung: () => this.steuerung(), beenden: () => this.abschied() }[this.seite]())));
+    (this.dialog.querySelector<HTMLElement>('.haupt') ?? this.dialog.querySelector<HTMLElement>('.auftrag'))?.focus({ preventScroll: true });
   }
 
   private kopf = (titel: string): HTMLElement => el('header', { class: 'mit-zurueck' }, el('button', { class: 'taste', onclick: () => this.geh('haupt') }, '‹ Zurück'), el('h1', {}, titel));
@@ -107,9 +113,30 @@ export class Menue {
       e ? el('button', { class: 'taste gross haupt', onclick: () => this.lade(neuester!) }, 'Weiterspielen', el('small', {}, `${e.staat ? `${e.staat}, ` : ''}${e.spieldatum}`)) : null,
       el('button', { class: `taste gross auftrag${e ? '' : ' haupt'}${sicher ? ' gefahr' : ''}`, onclick: () => this.beginne() }, sicher ? 'Trotzdem neu anfangen?' : 'Westdeutschland 1950', el('small', {}, sicher ? 'Alle drei Plätze sind belegt. Die neue Partie überschreibt mit der Zeit deinen automatischen Stand.' : 'Die Städte liegen in Trümmern, viele Menschen haben keine Wohnung. In zweieinhalb Jahren wird gewählt.')),
       this.regler(),
+      el('button', { class: 'taste gross auftrag', onclick: () => this.geh('gefecht') }, this.schlacht.titel, el('small', {}, this.schlacht.satz)),
       staende.length ? el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...staende.map(p => this.platz(p)))) : null,
       this.hinweis,
       el('footer', {}, el('button', { class: 'verweis', onclick: () => this.geh('einstellungen') }, 'Einstellungen'), el('button', { class: 'verweis', onclick: () => this.geh('steuerung') }, 'Steuerung'), el('button', { class: 'verweis', onclick: () => this.geh('europa') }, 'Testlauf Europa mit acht Staaten')),
+    ];
+  }
+
+  /** Vor dem Gefecht um Wien: angreifen oder verteidigen */
+  private seitenwahl(): Node[] {
+    return [this.kopf(WAHL.titel), ...this.schlacht.seiten.map(({ name, satz }, wir) => el('button', { class: 'taste gross auftrag', onclick: () => { this.schliesse(); void this.leitstand.gefecht.beginne(wir ? 1 : 0); } }, name, el('small', {}, satz)))];
+  }
+
+  private gefechtsseite(): (Node | null)[] {
+    const { gefecht } = this.leitstand, { kaempft } = gefecht, T = GEFECHTSMENUE;
+    /** Mitten im Kampf fragt jeder Knopf nach, der ihn beendet. */
+    const frage = (was: string, name: string, tu: () => void) => { const sicher = this.frage === was; return el('button', { class: `taste gross${sicher ? ' gefahr' : ''}`, 'data-merk': was, onclick: () => { if (kaempft && !sicher) { this.frage = was; this.maleNeu(was); } else tu(); } }, sicher ? T.sicher[was] : name, sicher && was === 'aufgeben' ? el('small', {}, T.folge) : null); };
+    return [
+      el('header', {}, el('h1', {}, T.titel), el('p', { class: 'unterzeile' }, this.schlacht.titel)),
+      el('section', { class: 'knoepfe' },
+        el('button', { class: 'taste gross haupt', onclick: () => this.schliesse() }, T.weiter),
+        frage('vorn', T.vorn, () => { this.schliesse(); gefecht.nochmal(); }),
+        el('button', { class: 'taste gross', onclick: () => this.geh('einstellungen') }, 'Einstellungen'),
+        el('button', { class: 'taste gross', onclick: () => this.geh('steuerung') }, 'Steuerung'),
+        kaempft ? frage('aufgeben', T.aufgeben, () => { this.schliesse(); gefecht.gibAuf(); }) : el('button', { class: 'taste gross', onclick: () => gefecht.verlasse() }, T.menue)),
     ];
   }
 
@@ -156,17 +183,19 @@ export class Menue {
       el('div', { class: 'reihe', role: 'group', 'aria-labelledby': `e-${k}` }, ...werte.map(([w, n]) => el('button', { class: 'taste', 'data-merk': `${k}-${w}`, 'aria-pressed': String(e[k] === w), onclick: () => { leitstand.stelleEin({ [k]: w, ...(k === 'musik' || k === 'geraeusche') && w ? { stumm: false } : {} }); this.maleNeu(`${k}-${w}`); } }, n))));
     this.aktualisiere();
     const anAus: [boolean, string][] = [[true, 'An'], [false, 'Aus']], LAUT: [Lautstaerke, string][] = [[0, 'Aus'], [1, 'Leise'], [2, 'Mittel'], [3, 'Laut']], tontext = (sonst: string) => e.stumm ? 'Der Ton ist mit L ausgeschaltet.' : sonst;
+    const ruhe = wahl('Ruhiges Gefecht', 'Blitze leuchten schwächer, und die Kamera fährt nicht von selbst.', 'ruhig', anAus), imGefecht = this.anlass === 'gefecht';
     return [
       this.kopf('Einstellungen'),
-      ...this.anlass === 'start' || leitstand.imLand ? [this.regler(), wahl(REGLERTEXT.halt.titel, (this.anlass === 'pause' ? leitstand.mitreden : e.mitreden) === 'viel' ? REGLERTEXT.halt.nie : REGLERTEXT.halt.text, 'anhalten', anAus)] : [],
-      wahl('Tag und Nacht', 'Aus heißt: Es bleibt immer hell.', 'tagnacht', anAus),
+      ...this.anlass === 'start' || this.anlass === 'pause' && leitstand.imLand ? [this.regler(), wahl(REGLERTEXT.halt.titel, (this.anlass === 'pause' ? leitstand.mitreden : e.mitreden) === 'viel' ? REGLERTEXT.halt.nie : REGLERTEXT.halt.text, 'anhalten', anAus)] : [],
+      imGefecht ? null : wahl('Tag und Nacht', 'Aus heißt: Es bleibt immer hell.', 'tagnacht', anAus),
       wahl('Schriftgröße', 'Gilt für alle Texte und Zahlen.', 'schrift', [[1, 'Normal'], [2, 'Größer'], [3, 'Groß']]),
       wahl('Grafik', this.grafiktext, 'grafik', GRAFIKWAHL.map(w => [w, GRAFIK[w]])),
-      wahl('Musik', tontext('Sie folgt der Lage im Land.'), 'musik', LAUT),
-      wahl('Musik spielt', 'Dazwischen hörst du nur das Land.', 'spielweise', [['selten', 'Selten'], ['normal', 'Normal'], ['durchgehend', 'Durchgehend']]),
+      wahl('Musik', tontext(imGefecht ? 'Sie folgt dem Gefecht.' : 'Sie folgt der Lage im Land.'), 'musik', LAUT),
+      imGefecht ? null : wahl('Musik spielt', 'Dazwischen hörst du nur das Land.', 'spielweise', [['selten', 'Selten'], ['normal', 'Normal'], ['durchgehend', 'Durchgehend']]),
       wahl('Geräusche', tontext('Jedes hat auch ein Zeichen auf dem Bildschirm.'), 'geraeusche', LAUT),
-      wahl('Staatssekretärin', 'Sie führt dich ein und rät dir danach.', 'berater', anAus),
-      wahl('Satire', 'Nur Späße am Rand, die Partie bleibt gleich.', 'satire', anAus),
+      ruhe,
+      imGefecht ? null : wahl('Staatssekretärin', 'Sie führt dich ein und rät dir danach.', 'berater', anAus),
+      imGefecht ? null : wahl('Satire', 'Nur Späße am Rand, die Partie bleibt gleich.', 'satire', anAus),
       this.anlass === 'pause' && leitstand.imLand ? el('button', { class: 'verweis', onclick: () => { leitstand.stelleEin({ berater: true }); leitstand.berater.vonVorn(); this.male(); this.hinweis.textContent = 'Die Einführung beginnt noch einmal von vorn.'; } }, 'Einführung noch einmal zeigen') : null,
       this.hinweis,
       el('p', { class: 'klein' }, 'Die Einstellungen merkt sich dieser Browser.'),
@@ -174,8 +203,8 @@ export class Menue {
   }
 
   private steuerung(): (Node | null)[] {
-    const { umfang } = this.leitstand.lage;
-    return [this.kopf('Steuerung'), el('dl', { class: 'tasten' }, ...STEUERUNG.filter(([, , nur]) => !nur || nur === umfang).map(([taste, was]) => el('div', {}, el('dt', {}, taste), el('dd', {}, was))))];
+    const { umfang } = this.leitstand.lage, tasten = this.anlass === 'gefecht' ? GEFECHTSTASTEN : STEUERUNG.filter(([, , nur]) => !nur || nur === umfang);
+    return [this.kopf('Steuerung'), el('dl', { class: 'tasten' }, ...tasten.map(([taste, was]) => el('div', {}, el('dt', {}, taste), el('dd', {}, was))))];
   }
 
   /** Speichert und nennt, was beim nächsten Mal wartet. Ein Fenster schließen kann nur der Spieler selbst. */

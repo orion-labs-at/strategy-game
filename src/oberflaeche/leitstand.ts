@@ -16,6 +16,7 @@ import { wartend } from './buero/drang';
 import { nimmBilderAuf } from './dom';
 import { ladeEinstellungen, merkeEinstellungen, type Einstellungen } from './einstellungen';
 import { richteEingabeEin } from './eingabe';
+import { Gefechtstor } from './gefecht/tor';
 import { Entscheidungskarte } from './entscheidungskarte';
 import { Kopfleiste } from './kopfleiste';
 import { Kurioses } from './kurioses';
@@ -80,6 +81,8 @@ export class Leitstand {
   readonly ende: Ende;
   /** Das Radiostudio vor der Wahl */
   readonly duell: Duell;
+  /** Die Stadtschlacht aus dem Startmenü. Sie rührt die Partie nicht an. */
+  readonly gefecht: Gefechtstor;
   readonly berater: Berater;
   readonly leiste: Kabinettsleiste;
   readonly bericht: Lagebericht;
@@ -158,6 +161,7 @@ export class Leitstand {
     this.titelblatt = new Titelblatt(this);
     this.bericht = new Lagebericht(this);
     this.ton = new Ton(this);
+    this.gefecht = new Gefechtstor(this);
     this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), this.depeschen, this.berater, this.leiste, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
@@ -172,20 +176,20 @@ export class Leitstand {
   get gedaempft(): boolean { return this.mitreden !== 'viel'; }
   get haeltAn(): boolean { return this.gedaempft && this.einstellungen.anhalten; }
   /** Ein großes Fenster oder die Lagekarte liegt über dem Land. */
-  get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.duell.offen || this.lagekarte.gross; }
+  get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.duell.offen || this.gefecht.offen || this.lagekarte.gross; }
 
   starte(): void {
     richteEingabeEin(this);
     this.startBlick();
     this.menue.oeffne('start');
     // Beim Schließen oder Wechseln der Seite geht nichts verloren.
-    document.addEventListener('visibilitychange', () => { if (document.hidden && this.lage.zeit.monat > 0) this.sichere(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.lage.zeit.monat > 0 && !this.gefecht.offen) this.sichere(); });
     requestAnimationFrame(t => { this.letzteZeit = t; this.bildlauf(t); });
   }
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.akte.haelt && !this.staat.auftritt && !this.staat.tagt; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.gefecht.offen && !this.akte.haelt && !this.staat.auftritt && !this.staat.tagt; }
 
   /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {
@@ -203,6 +207,8 @@ export class Leitstand {
   private bild(t: number): void {
     const vergangen = Math.min(0.25, (t - this.letzteZeit) / 1000), vorher = this.lage.zeit.monat, laeuft = this.laeuft;
     this.letzteZeit = t;
+    // Im Gefecht steht die Partie, und auch ihr Bild ruht.
+    if (this.gefecht.offen) { this.gefecht.bild(t, vergangen); return; }
     if (laeuft) this.spiel.vergehe(vergangen);
     this.karte = this.spiel.karte();
     this.lage = this.spiel.lage();
@@ -463,6 +469,7 @@ export class Leitstand {
     this.buehne.stelleGrafik(this.einstellungen.grafik);
     document.documentElement.dataset.schrift = String(this.einstellungen.schrift);
     this.ton.stelle();
+    this.gefecht.stelle();
     if (Object.keys(neu).length) this.zeigeAn();
   }
 

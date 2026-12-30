@@ -40,7 +40,7 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große K
 | Umschalttaste beim Bauen | Mehrere hintereinander bauen |
 | Rechtsklick, Esc | Abbrechen, dann Menü |
 
-Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleiste. Alles geht auch nur mit der Maus. Bauen und Entscheiden geht auch in der Pause.
+Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleiste. Alles geht auch nur mit der Maus. Bauen und Entscheiden geht auch in der Pause. Im Gefecht um Wien gelten eigene Tasten. Sie stehen dort im Menü unter „Steuerung“.
 
 **Deine Minister** sitzen unten links. Ein Klick auf ein Gesicht, ein Klick auf eine Aufgabe, und es geht los. Am Tisch stehen dazu die Akte, die Gründe für ihre Treue und die Regeln, an die sie sich halten. Eine Stadt, die dir wichtig ist, behältst du: Klick sie an und sag „mache ich selbst“.
 
@@ -59,13 +59,14 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 - **Politik:** drei Gruppen, vier Parteien, acht Gesetze, drei Steuern, Versprechen, Streiks
 - **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
 - **Wahl:** Wahlkampf mit Umfragen und Besuchen, eine von drei Figuren, die gegen dich antritt und weiß, was du getan hast, ein Radioduell mit drei Fragen zu deiner Amtszeit, ein Wahlabend mit Gründen, und nach einer Niederlage auf Wunsch weiter ohne Wahlen
+- **Gefecht um Wien:** eine Stadtschlacht für zwischendurch, acht Minuten, als Angreifer oder Verteidiger, eigener Knopf im Startmenü, ohne Folgen für die Partie. Du führst vier bis sechs Verbände mit fünf Befehlen oder lässt den General machen und schaust zu. Am Ende steht, woran es lag
 - **Hilfe:** Einführung, Beraterin, Ampeln mit „Warum?“ und eine Zeitleiste für die nächsten zwölf Monate
 - **Ton:** eigene Stücke im Klang der fünfziger Jahre, vom Klavier allein über den langsamen Walzer bis zum leisen Swing, angespannt oder ernst, wenn es dem Land schlecht geht. Dazwischen ist es still, dann hörst du nur Wind, Stadt, Hammer und Fernschreiber. Musik und Geräusche lassen sich getrennt einstellen, ebenso, wie oft Musik spielt. L schaltet stumm
 - **Testlauf Europa:** die ältere Partie mit acht Ländern, sieben davon spielt der Computer. Mit Regionen, Verträgen und Rangliste, aber ohne den Feinschliff der Hauptpartie
 
 ## Was noch fehlt
 
-Militär und Krieg, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Geheimdienst und Forschung. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
+Armeen und Feldzüge auf der großen Karte, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Geheimdienst und Forschung. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ## Dokumente
 

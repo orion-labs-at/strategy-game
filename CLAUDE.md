@@ -34,6 +34,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `src/kuriosesicht.ts` | Teil der Schnittstelle: Easter Eggs, Spuren, Fundstücke und Umzüge, was gerade wo ist | `logik/index.ts`, `werte` |
 | `src/gegnersicht.ts` | Teil der Schnittstelle: wer vor der Wahl gegen dich antritt, seine Vorwürfe, Reisen, das Radioduell mit allen Karten, das Podest auf der Karte und was er am Wahlabend sagt | `logik/index.ts`, `werte` |
 | `src/kabinettsicht.ts` | Teil der Schnittstelle: das Kabinett. Stühle, Bewerber, Angebote mit Schätzung, Frage, Blase, Lagebericht, Sitzung, wem eine Akte gehört. Jeder Knopf bringt seinen fertigen Befehl mit | `logik/index.ts`, `werte`, `weltsicht.ts`, `lagesicht.ts` |
+| `src/schlachtsicht.ts` | Schnittstelle der Stadtschlacht, getrennt von der Partie: Befehle, Schritt, was eine Seite sieht, Vorschau, Ereignisse, Texte, Auswertung | `logik/schlacht`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/klang` | Musik und Geräusche, ganz im Code erzeugt | Typen aus `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht`, `klang` |
@@ -60,6 +61,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `kuriositaeten` | Easter Eggs, Spuren der Vereine und Fundstücke: wann, wo, welcher Text und was daran stimmt. Quellen als Kommentar |
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
 | `karte` | Kartengröße, Gelände, Rohstoffe und Wegkosten für beide Partien, dazu die Form der Hauptstadtkarten |
+| `schlacht`, `schlachtstadt`, `schlachttexte`, `schlachtbild` | Stadtschlacht: alle Zahlen, Wien mit Truppen und Plänen als reine Daten, alle Sätze. In `schlachtbild` steht, wie die Stadt aussieht, samt Vorräten und Obergrenzen fürs Zeichnen |
 | `staaten`, `welt`, `europa`, `regionen`, `bots` | Testlauf Europa: Staaten, Karte (erzeugt), Ausbau, Bots. In `regionen` stehen auch die Stromwerte für beide |
 
 ### `src/logik`
@@ -87,6 +89,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `weltlage` | Weltwirtschaft und was die Weltpreise durcheinanderbringt, in beiden Umfängen |
 | `rat`, `bots`, `kern`, `regionen`, `routen`, `handel`, `weltform` | Testlauf Europa: Bewertung, Bots, ihre Hauptstadt, Ausbau, Fracht, Verträge, Karte |
 | `rang` | Staatsziele und Rangliste |
+| `schlacht/` | Stadtschlacht, ganz für sich: `schlacht` (ein Schritt), `befehle`, `bewegung`, `wege`, `feld`, `lage` (Sicht und Kraft), `kampf`, `artillerie`, `moral`, `wende`, `general` und `plan`, `start`, `auswertung` |
 | `index` | Öffentliche Seite der Logik |
 
 ### `src/ansicht` und `src/oberflaeche`
@@ -98,12 +101,14 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 - **Easter Eggs:** `kuriosmodelle` sind die Modelle, `ansicht/kurioses` stellt sie auf die Karte und bewegt sie, `oberflaeche/kurioses` ist der Wächter: Klicks, Funde, was gerade zu lesen ist
 - **Satire auf der Karte:** `satiremodelle` sind die Modelle von Spuren, Fundstücken, Ständen und dem Podest der Gegenseite, `satirebilder` legt sie in ein gemeinsames Netz. Zu finden sind sie über denselben Wächter und im selben Album wie die Easter Eggs
 - **Schnapsideen:** `schnapsbilder` stellt Mondrakete, Riesenzwerg und Festzelte auf, die Modelle liegen in `schnapsmodelle`. `raketenflug` ist der Start als reine Funktion der Zeit
+- **Stadtschlacht:** `schlacht/` ist die eigene Bühne des Gefechts und liest nur `schlachtsicht.ts`. `schlachtbuehne` verbindet, `stadtbild`, `haeuser`, `wahrzeichen`, `stadtnetz`, `stadtaufbau`, `stadtstoff` und `grund` bauen die Stadt aus dem Plan der Regeln, `heer` und `truppen` die Verbände, `wirkung` Rauch, Feuer und Einschläge als reine Rechnung aus der Zeit, `schlachtschilder` alles Flache darüber. `werkzeug/schlachtprobe.html` zeigt nur das Bild, ohne Bedienung und nie im Spielbau
 - **Flach:** `schilder`, `stimmungsbild`, `lagekarte`, `weltbild`, `warenbilder`, `flagge`, `farben`
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`
 - **Fenster:** `entscheidungskarte`, `titelblatt`, `ansichtskarte` (Gruß aus einer fertigen Stadt), `duell` (Radiostudio vor der Wahl, die Uhr steht so lange), `ende`, `wahlkarte`, `menue`, `einstellungen`, `speicher`, `marktfenster` und `handelsblatt` (Handel), `weltfenster`, `staatenblatt`, `staatseditor` (Europa)
+- **Stadtschlacht:** `gefecht/` ist die ganze Bedienung und liest nur `schlachtsicht.ts`. `tor` hängt am Leitstand als `leitstand.gefecht` und lädt den Rest erst, wenn es losgeht. So lange steht die Partie, zeichnet nicht und hört keine Taste. `lauf` (Ablauf, Auswahl, Befehle), `rat` (was als Nächstes zu tun ist), `funk` (höchstens zwei Zettel) und `geraeusch` (Obergrenzen gegen Geknatter) laufen ohne Browser. `gefecht` verbindet sie mit Bild, Ton, `eingabe`, `leiste`, `blatt` und `skizze`.
 - **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `wahlkampf`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
-- **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`
+- **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`, `gefecht/gefecht.css`
 
 ### `src/klang`
 

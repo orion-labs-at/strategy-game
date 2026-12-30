@@ -83,6 +83,8 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     if (leitstand.menue.offen || leitstand.ende.offen) return;
     // Im Studio sind 1 bis 3 die Antworten.
     if (leitstand.duell.offen) return;
+    // Das Gefecht hat seine eigenen Tasten.
+    if (leitstand.gefecht.offen) return;
     if (RICHTUNG[e.code] && !leitstand.verdeckt) { gedrueckt.add(e.code); lenke(); e.preventDefault(); return; }
     if (e.repeat) return;
     if (e.code === 'Space') {

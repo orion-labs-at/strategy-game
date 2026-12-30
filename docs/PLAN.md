@@ -487,7 +487,7 @@ Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etap
 | Etappe | Was dazukommt |
 |---|---|
 | V1 | Schreibtisch im Stil der fünfziger Jahre, politisch gefärbte Titelseiten |
-| 4 | Sirenen bei Angriffen. Fernschreiber, Stempel, Stadtgeräusche und Musik nach Lage sind schon gebaut, dazu Stücke und Geräusche für das Gefecht (`gefecht` in `oberflaeche/ton.ts`), die der Krieg nur noch rufen muss |
+| 4 | Sirenen bei Angriffen. Fernschreiber, Stempel, Stadtgeräusche und Musik nach Lage sind schon gebaut, dazu Stücke und Geräusche für das Gefecht um Wien (`gefecht` in `oberflaeche/ton.ts`), die auch der Feldzug nutzen kann |
 | 6 | Büro als volles Hauptmenü, klingelndes Telefon (6a), Wochenschau (6b) |
 | 7 | Fernseher auf dem Schreibtisch und Fernsehnachrichten, sobald das Fernsehnetz steht |
 | 9 | Farben, Menüs und Musik je Jahrzehnt, Radio im Büro mit Musik und Nachrichten aus deinem Land |
@@ -1029,7 +1029,7 @@ Kleine Pakete, bevor Etappe 4 beginnt. N1 ist als erstes vorgeschlagen, N2 warte
 
 ### Etappe 4: Krieg und Stadtschlachten
 
-Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 kommt vor 4.11 und 4.20 vor 4.10. 4.16 bis 4.19 und 4.22 vertiefen, was dann schon läuft. 4.21 fügt alles zusammen und ist die Abnahme der Etappe. 4.6 und 4.21 sind die größten Pakete.
+Spielbare Zwischenstände: das Gefecht um Wien aus dem Menü (erster Teil von 4.6, gebaut), nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht im Feldzug). 4.15 kommt vor 4.11 und 4.20 vor 4.10. 4.16 bis 4.19 und 4.22 vertiefen, was dann schon läuft. 4.21 fügt alles zusammen und ist die Abnahme der Etappe. 4.6 und 4.21 sind die größten Pakete.
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|
@@ -1038,7 +1038,7 @@ Spielbare Zwischenstände: nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht). 4.15 ko
 | 4.3 | Armeen auf der Weltkarte | die Weltkarte den 3D-Stil der Heimatkarte hat, eine Armee dort auf Befehl angreift, hält oder sich zurückzieht und vorher sichtbar ist, wie Gelände, Nachschub und Moral die Kampfkraft ändern |
 | 4.4 | Nachschub und Moral | eine eingekesselte Armee im Test nachweisbar schwächer wird und schließlich weicht, flieht oder sich ergibt |
 | 4.5 | Kontrolle und Stützpunkte | eine Region ohne Präsenz neben einem Gegner jeden Monat Kontrolle verliert und ein zerstörtes Depot alle Stützpunkte schwächt, die daran hängen |
-| 4.6 | Stadtschlacht in Vierteln | man zuerst die Teststadt mit vier Vierteln und drei Einheitentypen direkt aus dem Menü spielt, als Angreifer und als Verteidiger, ein neuer Spieler sie ohne Erklärung versteht, beide Seiten gewinnen können, frontales Stürmen ohne Plan meist scheitert, selbst geführt höchstens ein Zehntel weniger Verluste bringt als mit dem General (Startwert) und das Bild auf „Einfach“ flüssig bleibt (Kapitel 52). Danach nimmt man eine Hauptstadt im 3D-Stil der Karte Viertel für Viertel, dieselben Befehle führen auch ohne Browser zum selben Ausgang, und Brücke, Kraftwerk und Funkturm bringen je einen eigenen Vorteil. Das Wahrzeichen der Stadt fällt dem Sieger zu oder geht verloren, beides ändert die Stimmung im Land |
+| 4.6 | Stadtschlacht in Vierteln | man zuerst die Teststadt mit vier Vierteln und drei Einheitentypen direkt aus dem Menü spielt, als Angreifer und als Verteidiger, ein neuer Spieler sie ohne Erklärung versteht, beide Seiten gewinnen können, frontales Stürmen ohne Plan meist scheitert, selbst geführt höchstens ein Zehntel weniger Verluste bringt als mit dem General (Startwert) und das Bild auf „Einfach“ flüssig bleibt (Kapitel 52). **Dieser erste Teil ist gebaut, das Gefecht um Wien.** Regeln und Maße stehen in `REGELN.md`, Abschnitt 25. Offen sind daran die Probe mit einem Neuling, die Flüssigkeit auf einem schwachen PC und der Abstand zum General: Der gute Plan verliert in gewonnenen Gefechten rund ein Drittel weniger als er, gedacht war höchstens ein Zehntel. Wer nur dem Knopf „Nach Plan“ folgt, gewinnt etwa so oft wie der General. Danach, im zweiten Teil, nimmt man eine Hauptstadt im 3D-Stil der Karte Viertel für Viertel, dieselben Befehle führen auch ohne Browser zum selben Ausgang, und Brücke, Kraftwerk und Funkturm bringen je einen eigenen Vorteil. Das Wahrzeichen der Stadt fällt dem Sieger zu oder geht verloren, beides ändert die Stimmung im Land |
 | 4.7 | Einkesseln, belagern, stürmen, verhandeln | alle Wege im selben Testfall zum Ziel führen, Belagern mehr Monate und Stürmen mehr Leben kostet, freier Abzug die Stadt schont, dieselbe Stadt bei schwachem, mittlerem und starkem Widerstand verschieden lange hält, die Schätzung vorher dasteht und ein kleiner Ort weiter mit einem Angriff auf der Karte fällt (Entscheidung in Kapitel 53) |
 | 4.8 | Kriegsgefangene | Kapitulation Gefangene bringt und ihre Behandlung Ansehen und Kapitulationsbereitschaft der Gegner messbar ändert |
 | 4.9 | Generäle und Fronten delegieren | jede Front auf Selbst, Vorschlag oder Automatisch steht, der Wechsel sofort gilt, ein General ohne verletzte Richtlinie nie fragt und ein Orden seine Loyalität hebt |

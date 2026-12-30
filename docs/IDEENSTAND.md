@@ -1,13 +1,13 @@
 # Ideenstand: Was ist gebaut, was kommt, was fehlt?
 
-Stand 30.12.2026, verglichen mit Commit `eb828a8`. Grundlage ist `IDEEN-2026-12-29.md`, Kapitel 0 bis 67. Jeder Spiegelstrich und jede Tabellenzeile dort zählt als ein Punkt, das sind 910. Kapitel 16 besteht nur aus Fließtext und zählt deshalb nicht mit.
+Stand 30.12.2026, verglichen mit Commit `eb828a8`. Die Zeilen zum Gefecht um Wien, zum Kabinett und zur Musik sind danach am fertigen Spiel nachgezogen. Grundlage ist `IDEEN-2026-12-29.md`, Kapitel 0 bis 67. Jeder Spiegelstrich und jede Tabellenzeile dort zählt als ein Punkt, das sind 910. Kapitel 16 besteht nur aus Fließtext und zählt deshalb nicht mit.
 
 ## Übersicht
 
 | Stand | Punkte | Anteil | Heißt |
 |---|---|---|---|
-| **Gebaut** | 103 | 11 % | im Spiel und mit Datei oder Test belegt, davon 12 mit Abweichung vom Wortlaut |
-| **Geplant** | 788 | 87 % | hat einen Platz in `PLAN.md`, siehe nächste Tabelle |
+| **Gebaut** | 131 | 14 % | im Spiel und mit Datei oder Test belegt, davon 12 mit Abweichung vom Wortlaut |
+| **Geplant** | 760 | 84 % | hat einen Platz in `PLAN.md`, siehe nächste Tabelle |
 | **Fehlt** | 7 | 1 % | nicht im Spiel und beim Abgleich auch nicht im Plan, seitdem als neues Paket eingetragen |
 | **Überholt** | 12 | 1 % | durch eine spätere Entscheidung ersetzt |
 
@@ -15,9 +15,8 @@ Geplant teilt sich auf:
 
 | Teil | Punkte | Heißt |
 |---|---|---|
-| Teils gebaut | 55 | ein Stück ist schon im Spiel, der Rest hat ein Paket |
-| Im Bau | 67 | gehört zu Kabinett und Ruhe oder zur Stadtschlacht Wien. Die Vorgaben stehen fest, in `eb828a8` ist davon noch kein Code |
-| Noch nicht begonnen | 666 | davon 100 nur mit einer Etappe und noch ohne eigene Paketnummer |
+| Teils gebaut | 102 | ein Stück ist schon im Spiel, der Rest hat ein Paket |
+| Noch nicht begonnen | 658 | davon 95 nur mit einer Etappe und noch ohne eigene Paketnummer |
 
 **Was fehlt, auf einen Blick:** Start als Diktator (Kapitel 3), das Urteil der Geschichte (12), Einweihungen großer Bauten (44), Steueroasen (59), Geheimbünde (60), eigene Fahrzeuge (62) und die Militärakademie (62). Für jede steht unten ein Paket, es ist auch in `PLAN.md` eingetragen.
 
@@ -43,7 +42,7 @@ Eine Zeile fasst gleichartige Punkte zusammen, die Zahl in Klammern sagt, wie vi
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
 | Alle 1 bis 3 Minuten eine echte Wahl | überholt | Der Auftraggeber fand das nach seiner ersten Partie zu viel. Neu in Kabinett und Ruhe: höchstens 5 Akten in 30 Monaten, dazu ein Regler Wenig, Normal, Viel |
-| Keine Fleißarbeit, Routine an Minister abgeben | im Bau | Kabinett und Ruhe, voll in 6a.3 |
+| Keine Fleißarbeit, Routine an Minister abgeben | teils gebaut | Drei Ämter in Westdeutschland, `src/logik/kabinett.ts`, `REGELN.md`, Abschnitt 24, voll in 6a.3 |
 | Mit der Macht wachsen auch neue Probleme von innen | geplant | Etappe 10 |
 | Überraschungen haben immer einen Grund | gebaut | `src/logik/ereignisse.ts`, `tests/ohnewuerfel.test.ts` |
 | Geschichten entstehen aus Figuren mit Gedächtnis | gebaut | sechs Figuren in `src/werte/figuren.ts`, `tests/geschichten.test.ts` |
@@ -103,9 +102,9 @@ Eine Zeile fasst gleichartige Punkte zusammen, die Zahl in Klammern sagt, wie vi
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
 | Städte einnehmen, belagern oder stürmen (2) | geplant | 4.7 |
-| Große Städte als eigene Schlacht mit Vierteln (2) | im Bau | Stadtschlacht Wien, 4.6 |
+| Große Städte als eigene Schlacht mit Vierteln (2) | teils gebaut | Wien ist gebaut und aus dem Menü spielbar, Hauptstädte im Feldzug bringt der zweite Teil von 4.6 |
 | Kleine Orte fallen direkt auf der Karte | geplant | 4.3, 4.7 |
-| Moral sinkt durch Verluste, Hunger und fehlenden Nachschub | geplant | 4.4, im Gefecht um Wien schon jetzt |
+| Moral sinkt durch Verluste, Hunger und fehlenden Nachschub | teils gebaut | Durch Verluste und Einkesselung im Gefecht um Wien, Hunger und Nachschub 4.4 |
 | Gegner gefangen nehmen, Gefangene behandeln und austauschen (2) | geplant | 4.8 |
 | Stadtschlachten zuerst in 2D | überholt | Kapitel 47: Karte, Städte und Schlachten in einem 3D-Stil |
 
@@ -129,17 +128,17 @@ Eine Zeile fasst gleichartige Punkte zusammen, die Zahl in Klammern sagt, wie vi
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Minister nehmen Arbeit ab, Loyalität mit Gründen, Warnzeichen, Entlassen (7) | im Bau | Kabinett und Ruhe mit drei Ämtern, alle sechs Ämter 6a.2, 6a.12 |
+| Minister nehmen Arbeit ab, Loyalität mit Gründen, Warnzeichen, Entlassen (7) | teils gebaut | Drei Ämter in Westdeutschland, `src/logik/kabinett.ts`, `REGELN.md`, Abschnitt 24, alle sechs Ämter 6a.2, 6a.12 |
 | Verrat passt zum Amt, etwa Finanzminister verschiebt Geld | geplant | 6a.2, 6a.12 |
 
 ### 10. Befehlskette
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Du bist das Oberhaupt mit eigenen Leuten, die für dich handeln | teils gebaut | Heute nur die Beraterin (`berater.ts`), Minister im Bau, Generäle 4.9 |
-| Kriegsminister und Generäle führen Kämpfe auch allein | geplant | 4.9, General im Gefecht um Wien im Bau |
+| Du bist das Oberhaupt mit eigenen Leuten, die für dich handeln | teils gebaut | Beraterin (`berater.ts`), drei Minister (`kabinett.ts`), im Gefecht ein General, auf der Karte 4.9 |
+| Kriegsminister und Generäle führen Kämpfe auch allein | teils gebaut | Der General führt das Gefecht um Wien auf Wunsch allein (`logik/schlacht/general.ts`), im Feldzug 4.9 |
 | Geheimdienstchef steuert Agenten auf Befehl | geplant | 8.2 |
-| Drei Ebenen: Ziel nennen, Plan freigeben, selbst führen. Dazu Berichte (5) | im Bau | Kabinett und Ruhe, für Generäle 4.9 |
+| Drei Ebenen: Ziel nennen, Plan freigeben, selbst führen. Dazu Berichte (5) | teils gebaut | Bei Ministern und im Gefecht um Wien gebaut, für Generäle auf der Karte 4.9 |
 | Befehle laufen über die Kette, Können und Treue bestimmen das Ergebnis (2) | geplant | 6a.2, 4.9 |
 | Demokratie und Diktatur führen verschieden (3) | geplant | 6b.1, 6b.12, Grundlage in `STAAT.md` |
 
@@ -219,7 +218,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Bild altert mit den Jahrzehnten | geplant | Etappen 9 und 13 |
 | Büro als Hauptmenü mit Schreibtisch | teils gebaut | Büro gebaut, volle Ausstattung 6a.1 |
 | Zeitungen als Titelseiten, später Fernsehen | teils gebaut | Zeitung gebaut (`presse.ts`), Fernsehnetz 7.12 |
-| Musik passend zur Lage | teils gebaut | Gebaut (`src/klang/`), dem Auftraggeber zu eintönig, neue Musik ist im Bau |
+| Musik passend zur Lage | gebaut | `src/klang/`, 20 Stücke mit langen Pausen, einstellbar in Selten, Normal und Durchgehend |
 | Leben auf der Karte, sichtbarer Krieg | teils gebaut | Autos, Züge, Rauch und Menschen gebaut (`leben.ts`, `verkehr.ts`), Krieg ab 4.3 |
 | Geräusche mit Bedeutung | teils gebaut | `tests/klang.test.ts`, `tests/ton.test.ts`, Telefon 6a.1, Krieg 4.13 |
 
@@ -233,7 +232,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Infanterie, Panzer, Artillerie (3) | im Bau | Stadtschlacht Wien, für den Feldzug 4.2 |
+| Infanterie, Panzer, Artillerie (3) | teils gebaut | Im Gefecht um Wien, für den Feldzug 4.2 |
 | Weitere Landeinheiten: Gebirgsjäger, Fallschirmjäger, Pioniere, Aufklärer, Sanitäter, Nachschub und andere (7) | geplant | 5b.2 |
 | Militärpolizei, Partisanen und Milizen (2) | geplant | 5b.2, Wirkung in der Besatzung 4.12 |
 | Später: Luftabwehrraketen, Raketenwerfer, Spezialkräfte | geplant | Etappe 9 |
@@ -369,13 +368,13 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Marinestützpunkt und Radarstation (2) | geplant | Etappe 5 |
 | Einkesseln, Ausbruch, Hilfe von außen, Luftbrücke (3) | geplant | 4.7 |
 | Belagern, stürmen, beschießen oder verhandeln (4) | geplant | 4.7 |
-| Viertel mit Schlüsselpunkten wie Brücke und Bahnhof, Häuserkampf, Regierungsviertel (9) | im Bau | 4.6. Das Gefecht um Wien beginnt mit vier Vierteln, einer Brücke und einem Funkturm |
+| Viertel mit Schlüsselpunkten wie Brücke und Bahnhof, Häuserkampf, Regierungsviertel (9) | teils gebaut | Wien hat vier Viertel mit Häuserkampf, Brücke, Bahnhof und Funkturm. Kraftwerk, Regierungsviertel und Übriges im zweiten Teil von 4.6 |
 | Zivilisten fliehen oder helfen, Fluchtwege offen halten | geplant | 4.6, 4.7. In Wien zunächst nur als ernste Zahl in der Auswertung |
-| Verteidiger ergeben sich, ziehen ab oder tauchen unter | geplant | 4.8 |
+| Verteidiger ergeben sich, ziehen ab oder tauchen unter | teils gebaut | In Wien ergibt sich, wer eingekesselt flieht, und es gibt den freien Abzug. Der Rest 4.8 |
 | Fall der Hauptstadt mit Folgen, Ausweichsitz, Kapitulation (7) | geplant | 4.12, 8.12 |
 | Besatzung, Widerstand, verschiedene Verwaltungen, Wiederaufbau (8) | geplant | 4.12 |
 | Marionettenregierung | geplant | Etappe 5 |
-| Schlacht dem General übergeben, der seinen Charakter hat (2) | geplant | 4.9, Übergabe in Wien im Bau |
+| Schlacht dem General übergeben, der seinen Charakter hat (2) | teils gebaut | Übergabe jederzeit im Gefecht um Wien, Charakter 4.9 |
 | Dörfer in der 2D-Karte erobern | überholt | Kapitel 47, jetzt auf der 3D-Karte in 4.3 und 4.7 |
 | Vier Prüfungen für Nachschub, Kontrolle, Depot, Ausweichsitz (4) | geplant | 4.5, 4.7, 8.12 |
 
@@ -383,10 +382,10 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Drei Stufen je Bereich: selbst, Vorschlag, automatisch (3) | im Bau | Kabinett und Ruhe: „Ich selbst“, „Frag mich“, „Mach du“ |
+| Drei Stufen je Bereich: selbst, Vorschlag, automatisch (3) | gebaut | „Ich selbst“, „Frag mich“, „Mach du“ an jedem der drei Stühle, `kabinettsicht.ts` |
 | Monatlicher Lagebericht mit 3 bis 5 Punkten | überholt | Kapitel 64: im Quartal, höchstens drei Punkte |
-| Kabinettssitzung mit verschiedenen Meinungen | im Bau | Eine Sitzung über den Streik, voll 6a.12 |
-| Nur Dringendes hält das Spiel an | im Bau | Kabinett und Ruhe, volle Einstellung je Bereich 6a.1 |
+| Kabinettssitzung mit verschiedenen Meinungen | teils gebaut | Eine Sitzung über den Lohnstreit gebaut, voll 6a.12 |
+| Nur Dringendes hält das Spiel an | gebaut | Einstellung „anhalten“ in `einstellungen.ts`, Auswahl je Bereich 6a.1 |
 | Meldung führt mit einem Klick zur Stelle | teils gebaut | Für Bezirke und Bauten gebaut (`leitstand.ts`), zum Minister 6a.1 |
 
 ### 31. Grenzen, Flüchtlinge und Aufstände
@@ -426,7 +425,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Akten mit Vorschau, Tastenkürzel, „Warum?“, Zeitleiste (5) | gebaut | V1.9, V1.13, `tests/buero.test.ts` |
 | Kontextmenü, Befehle in Reihe, Zurücknehmen (3) | geplant | 4.14. Eine frische Baustelle gibt schon heute alles zurück |
 | Verlaufskurven, Meldungsfilter (2) | geplant | 6a.1 |
-| Von selbst anhalten nur bei echten Entscheidungen | im Bau | Kabinett und Ruhe, im heutigen Code nicht gefunden |
+| Von selbst anhalten nur bei echten Entscheidungen | gebaut | Bei großen Fragen und Notlagen, abschaltbar, `einstellungen.ts` |
 | Automatisch speichern, alles mit der Maus, kleine Geräusche bei Klicks (3) | gebaut | V1.13, `tests/ton.test.ts` |
 | Größere Schrift | gebaut | In den Einstellungen gebaut (`menue.ts`), obwohl `PLAN.md` sie noch bei 4.14 führt |
 | Karte auch ohne Farbensehen lesbar | gebaut | Muster, Gesichter und Prozent in `stimmungsbild.ts` |
@@ -438,8 +437,8 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
 | „Nur noch ein Monat“, echte Dilemmas, offene Fäden beim Aufhören (3) | gebaut | V1.14, `tests/geschichten.test.ts` |
-| Wiederkehrende Figuren | teils gebaut | Sechs Figuren gebaut, Minister im Bau, voll 6a.10 |
-| Spannung und Entlastung im Wechsel | teils gebaut | Mindestabstand der Akten gebaut, Regler 6a.10, Ruhe im Bau |
+| Wiederkehrende Figuren | teils gebaut | Sechs Figuren und neun Bewerber fürs Kabinett gebaut, voll 6a.10 |
+| Spannung und Entlastung im Wechsel | teils gebaut | Mindestabstand der Akten und Regler Wenig, Normal, Viel gebaut, voll 6a.10 |
 | Fortschritt über Jahrzehnte sichtbar | teils gebaut | Wiederaufbau gebaut, Jahrzehnte Etappen 9 und 11 |
 | Niederlage ist ein neuer Anfang | teils gebaut | Neu beginnen oder frei weiterspielen gebaut, Opposition V1.26, Untergrund Etappe 8 |
 | Überraschung mit Logik | teils gebaut | Ereignisse mit Grund gebaut, Funde 5b.9, Enthüllungen 8.4 |
@@ -452,7 +451,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 |---|---|---|
 | Krieg ohne Kleinklein, Armeen springen nie nach Hause (2) | geplant | 4.9, 4.3 |
 | Entscheidungen ohne „beste Antwort“ | gebaut | `tests/geschichten.test.ts` |
-| Weniger Fleißarbeit in großen Ländern | im Bau | Bauen in Serie gebaut, Minister im Bau |
+| Weniger Fleißarbeit in großen Ländern | teils gebaut | Bauen in Serie und drei Minister gebaut, voll 6a.3 |
 | Jedes Land spielt sich anders | geplant | 5a.4 |
 | Starke Gegner ohne Schummeln | gebaut | `tests/bots.test.ts`, mehr Tiefe 4.15 |
 | Kein Frieden ohne deine Zustimmung | geplant | 4.10, 4.21 |
@@ -510,23 +509,23 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Ansicht: 2D oder 3D | überholt | Kapitel 47 entscheidet für 3D |
 | Kein Würfel am Wahltag, Weltmarktkrisen mit Grund (4) | gebaut | V1.16, `tests/ohnewuerfel.test.ts` |
 | Kleinigkeiten nicht dem Zufall überlassen | gebaut, weicht ab | Beginn des Wiederaufbauprogramms und Gleichstände hängen weiter am Startwert der Partie, ohne Begründung im Spiel |
-| Beraterin lernt nach drei gleichen Entscheidungen (2) | im Bau | N2, passt ins Kabinett |
+| Beraterin lernt nach drei gleichen Entscheidungen (2) | geplant | N2, passt ins Kabinett |
 | Probe mit jemandem, der das Spiel nicht kennt (2) | geplant | V1.11, V1.12. Der Auftraggeber hat eine Partie gespielt, die Probe mit einem Neuling fehlt |
 
 ### 39. Lebendige Schlachten und lange Kämpfe
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Aufstellung, Gruppen, Pfeile, aktive Pause, Barrikaden (5) | im Bau | Stadtschlacht Wien, 4.6. Barrikaden stehen in Kapitel 52, die Leitplanken nennen sie nicht |
-| Deckung, Risse und Einstürze, Rauch, Flugzeuge am Himmel (4) | geplant | Etappe 11. Rauch, Trümmer und drehende Panzertürme schon in Wien |
+| Aufstellung, Gruppen, Pfeile, aktive Pause, Barrikaden (5) | gebaut | Gefecht um Wien (`oberflaeche/gefecht/`) |
+| Deckung, Risse und Einstürze, Rauch, Flugzeuge am Himmel (4) | teils gebaut | In Wien gehen Leute in Deckung, Häuser brennen und stürzen ein. Flugzeuge und Feinheiten Etappe 11 |
 | Brände bei Nacht, Spuren im Schnee | geplant | Etappe 11, Leuchtraketen stehen in keinem Papier |
-| Funksprüche und Musik im Gefecht | geplant | Etappe 11, Musik und Geräusche dafür sind im Bau |
+| Funksprüche und Musik im Gefecht | gebaut | Funkzettel (`oberflaeche/gefecht/funk.ts`), Stücke und Geräusche (`src/klang/`) |
 | Schlacht aus mehreren Gefechten, umkämpfte Gebäude, Ermüdung, nur bei wichtigen Städten (5) | geplant | 4.16, 4.19 |
 | Einkesselung entscheidet mehr als Frontalangriff | geplant | 4.17 |
 | Verbände mit Namen und Erfahrung | geplant | 4.18 |
 | Schäden bleiben bis zum Wiederaufbau | geplant | 4.12 |
 | Nur entscheidende Gefechte selbst spielen | geplant | 4.9 |
-| Zuerst eine Teststadt mit drei Einheitentypen | im Bau | Stadtschlacht Wien. Der Zusatz „in 2D“ ist durch Kapitel 47 überholt |
+| Zuerst eine Teststadt mit drei Einheitentypen | gebaut | Gefecht um Wien. Der Zusatz „in 2D“ ist durch Kapitel 47 überholt |
 
 ### 40. Einkesselung, Sabotage, geheime Aktionen
 
@@ -630,7 +629,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Entspannt, Ausgewogen, Unruhige Zeiten, dazu Stärke der Opposition (4) | geplant | V1.24. Der Regler „Wie viel willst du selbst entscheiden?“ ist schon im Bau |
+| Entspannt, Ausgewogen, Unruhige Zeiten, dazu Stärke der Opposition (4) | geplant | V1.24. Der Regler „Wie viel willst du selbst entscheiden?“ ist gebaut |
 | Regler für Konflikte, Unruhe, Schonfrist, einzelne Schalter, auch während der Partie (5) | geplant | 5b.10, teils V1.24 |
 | Freier Modus ohne Abwahl | teils gebaut | Nach einer Niederlage gebaut, vor dem Start 5b.10 |
 | Jeder Konflikt braucht auf jeder Stufe einen Grund | geplant | V1.24, 5b.10 |
@@ -654,10 +653,10 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Ablauf: Besprechung, Aufstellung, Gefecht, Wendepunkt, Ende, Auswertung (6) | im Bau | Stadtschlacht Wien, 4.6 erster Teil |
-| Echte Entscheidungen: Brücke oder Umweg, Artillerie, Rückzug, Reserve (4) | im Bau | Stadtschlacht Wien |
-| Lesbares Bild, Sicht nur, wo eigene Truppen stehen, Schäden an Häusern (3) | im Bau | Stadtschlacht Wien |
-| Vier Prüfungen, etwa ohne Erklärung verständlich und auf „Einfach“ flüssig (4) | im Bau | Stadtschlacht Wien, noch nichts gemessen |
+| Ablauf: Besprechung, Aufstellung, Gefecht, Wendepunkt, Ende, Auswertung (6) | gebaut | Gefecht um Wien, 4.6 erster Teil |
+| Echte Entscheidungen: Brücke oder Umweg, Artillerie, Rückzug, Reserve (4) | gebaut | `src/logik/schlacht/`, Maße in `REGELN.md`, Abschnitt 25 |
+| Lesbares Bild, Sicht nur, wo eigene Truppen stehen, Schäden an Häusern (3) | gebaut | `src/ansicht/schlacht/`, `schlachtsicht.ts` |
+| Vier Prüfungen, etwa ohne Erklärung verständlich und auf „Einfach“ flüssig (4) | teils gebaut | Gemessen: Beide Seiten können gewinnen, frontal scheitert, der General bleibt eine gute Wahl, und der Knopf „Nach Plan“ führt Schritt für Schritt durch das erste Gefecht. Offen sind ein Neuling am Spiel und die Flüssigkeit auf einem schwachen PC mit echter Grafikkarte |
 
 ### 53. Wie lange Städte standhalten
 
@@ -785,11 +784,11 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Drei Bewerber je Amt mit Bedingung, eine verborgene Eigenschaft (2) | im Bau | Kabinett und Ruhe, drei von sechs Ämtern |
+| Drei Bewerber je Amt mit Bedingung, eine verborgene Eigenschaft (2) | teils gebaut | Drei von sechs Ämtern, `src/werte/kabinett.ts`, Rest 6a.2 |
 | Bewerber aus dem Spiel selbst | geplant | 6a.2 |
-| Kabinettstisch als Bild, Bericht im Quartal (2) | im Bau | Kabinett und Ruhe |
-| Sitzung mit gegensätzlichen Lösungen (2) | im Bau | Eine Sitzung über den Streik, voll 6a.12 |
-| Auftrag mit Zahl und Frist, Minister werden besser (2) | im Bau | Kabinett und Ruhe, voll 6a.3 |
+| Kabinettstisch als Bild, Bericht im Quartal (2) | gebaut | Kabinettstisch und Lagebericht, `REGELN.md`, Abschnitt 24 |
+| Sitzung mit gegensätzlichen Lösungen (2) | teils gebaut | Eine Sitzung über den Lohnstreit gebaut, voll 6a.12 |
+| Auftrag mit Zahl und Frist, Minister werden besser (2) | teils gebaut | Auftrag mit Zahl und Frist gebaut, besser werden Minister noch nicht, 6a.3 |
 | Freunde und Rivalen am Tisch (2) | geplant | 6a.12 |
 | Beliebter Minister wird Nachfolger oder Gegner | geplant | 6a.12, 6b.7 |
 | Versetzen, Entlassene kommen zurück (2) | geplant | 6a.2. Der Entlassene als Gegenkandidat kommt früher, falls es sauber passt |
@@ -825,7 +824,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 |---|---|---|
 | Etappe 1 mit bestehendem Land, Test mit acht Staaten (2) | gebaut | V1, Testlauf Europa |
 | Etappe 5 öffnet die ganze Welt | geplant | 5a.1 |
-| Neue Bausteine auf die Etappen verteilt | geplant | Kapitel 6 bis 12, Teile im Bau |
+| Neue Bausteine auf die Etappen verteilt | geplant | Kapitel 6 bis 12 |
 | 3D-Stadtschlacht frühestens nach Etappe 4 | überholt | Kapitel 47, die Schlacht um Wien wird vorgezogen |
 
 ## Wo das Gebaute vom Wortlaut abweicht
@@ -834,9 +833,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 |---|---|---|
 | 3, 12 | Start als Diktator, Urteil der Geschichte, Nachfolger | Alle drei fehlen. Im Code gibt es nur die Demokratie, dazu Umsturz, Neubeginn und „Ohne Wahlen weiterspielen“. Die Länderdaten nennen zwar schon eine Staatsform (`form` in `src/werte/welt.ts`), aber keine Regel liest sie. `PLAN.md` führte sie bei Etappe 3 als gebaut, das ist seit dem 30.12.2026 berichtigt |
 | 0 | alle 1 bis 3 Minuten eine echte Wahl | So gebaut, und dem Auftraggeber war genau das zu viel. `PLAN.md` sagt es seit dem 30.12.2026 neu: Du kannst immer etwas tun, gefragt wirst du selten |
-| 18 | Musik passend zur Lage | Sie folgt der Lage, war dem Auftraggeber aber zu eintönig. Eine neue Fassung ist im Bau |
 | 33 | Ampel mit Geld, Stimmung, Kontrolle, Sicherheit, Ansehen | Geld, Stimmung, Versorgung, Arbeit, Strom. Kontrolle und Sicherheit kommen mit 4.14 |
-| 33 | Anhalten nur bei echten Entscheidungen | Im Code nicht gefunden, kommt mit Kabinett und Ruhe |
 | 33 | Größere Schrift | Schon in den Einstellungen, `PLAN.md` führt sie noch bei 4.14 |
 | 37 | Gruppen 45, 30 und 25 % | Der Anteil ist je Bezirk verschieden |
 | 37 | Nahrung 25, Stein 20 zum Start | Nahrung 80, Stein 14, Holz 34 |
@@ -876,8 +873,8 @@ Jeder Schritt ist für sich spielbar. Die ersten vier stehen fest, ab Schritt 5 
 
 | Schritt | Was | Was du dann spielen kannst | Pakete |
 |---|---|---|---|
-| 1 | **Kabinett und Ruhe, dazu neue Musik** | Du stellst drei Minister ein, gibst ihnen Aufgaben und wirst seltener gefragt. Die Musik wechselt öfter und nervt nicht mehr | Teile von 6a.2, 6a.3, 6a.12 und V1.24, dazu N2 |
-| 2 | **Stadtschlacht um Wien** | Ein Gefecht von 5 bis 8 Minuten direkt aus dem Menü, als Angreifer oder Verteidiger | 4.6, erster Teil |
+| 1 | **Kabinett und Ruhe, dazu neue Musik (gebaut)** | Du stellst drei Minister ein, gibst ihnen Aufgaben und wirst seltener gefragt. Die Musik wechselt öfter und nervt nicht mehr | V1.28 mit Teilen von 6a.2, 6a.3 und 6a.12. Offen sind N2 und V1.24 |
+| 2 | **Stadtschlacht um Wien (gebaut)** | Ein Gefecht von 5 bis 8 Minuten direkt aus dem Menü, als Angreifer oder Verteidiger | 4.6, erster Teil |
 | 3a | **Feldzug, erster Schritt: Armeen** | Im Testlauf Europa Truppen ausbilden, auf der Karte bewegen, angreifen, Dörfer nehmen, einem General die Front geben | 4.1 bis 4.4, 4.9, 4.14 |
 | 3b | **Feldzug, zweiter Schritt: Krieg mit Anfang und Ende** | Streit, Ultimatum, Kriegsziel, Gegner mit eigenem Plan und ein Frieden, den du selbst aushandelst | 4.15, 4.20, 4.10, 4.11, in dieser Folge |
 | 3c | **Feldzug, dritter Schritt: ein ganzer Krieg** | Front halten, eine Hauptstadt nehmen und besetzen, zwischendurch Schlachten wie in Wien selbst führen | 4.5, 4.12, 4.13, 4.21 und der zweite Teil von 4.6 |
@@ -915,10 +912,10 @@ Nach jedem Schritt spielst du eine Partie, dann wird die Reihenfolge neu geprüf
 
 ## Was nicht geprüft ist
 
-- Das Spiel wurde für diesen Abgleich nicht gestartet und kein Test ausgeführt. „Gebaut“ heißt: Datei, Funktion oder Test ist da. Die Testzahlen stammen aus `REGELN.md`, Abschnitt 10
+- Das Spiel wurde für diesen Abgleich nicht gestartet und kein Test ausgeführt. Ausnahme sind die Zeilen zum Gefecht um Wien, das wurde gespielt. „Gebaut“ heißt: Datei, Funktion oder Test ist da. Die Testzahlen stammen aus `REGELN.md`, Abschnitt 10
 - Der Code wurde mit Suchläufen und Ausschnitten geprüft, nicht Zeile für Zeile. Wo „nicht gefunden“ steht, kann etwas unter anderem Namen vorhanden sein
 - „Geplant“ heißt, dass der Kern der Idee in `PLAN.md` oder einem Fachpapier steht. Nicht jede kleine Einzelheit kommt dort wörtlich vor, die Leuchtraketen aus Kapitel 39 zum Beispiel nicht
-- „Im Bau“ stützt sich auf die Vorgaben für Kabinett und Schlacht, nicht auf fertigen Code
+- „Im Bau“ stützt sich auf die Vorgaben für das Kabinett, nicht auf fertigen Code
 - Ob ein neuer Spieler ohne Hilfe bis zur Wahl kommt, hat noch niemand ausprobiert (V1.11, V1.12)
 - Die Abhängigkeiten in der Reihenfolge sind aus den Paketbeschreibungen gelesen, nicht technisch erprobt
 - Die Ideensammlung im Zweig `cursor/ideen-2026-12-29` ist wortgleich mit der hier. Es fehlt kein Kapitel

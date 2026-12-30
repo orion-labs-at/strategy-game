@@ -44,7 +44,7 @@ describe('Spielstand prüfen', () => {
 
 describe('Trennung von Logik und Darstellung', () => {
   it('Logik und Werte greifen weder auf Browser noch auf Darstellung oder echten Zufall zu', () => {
-    for (const ordner of ['src/logik', 'src/werte']) for (const datei of readdirSync(ordner)) {
+    for (const ordner of ['src/logik', 'src/werte']) for (const datei of readdirSync(ordner, { recursive: true }).filter(d => d.endsWith('.ts'))) {
       const text = readFileSync(`${ordner}/${datei}`, 'utf8');
       expect(text, datei).not.toMatch(/ansicht|oberflaeche|document\.|window\.|localStorage|Math\.random|Date\.now|new Date/);
     }
