@@ -23,7 +23,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 - Die Logik rechnet in festen Schritten von 0,25 Sekunden. Das Tempo ändert nur, wie schnell die Schritte laufen, nie das Ergebnis
 - **Je Sekunde läuft die Wirtschaft in beiden Partien gleich schnell.** Betriebe, Träger und Baustellen arbeiten in Sekunden. Was ein Monat verbraucht, einbringt oder kostet, zählt in Westdeutschland doppelt, weil der Monat dort doppelt so lang ist. Politische Fristen gelten überall in Monaten
 - **Die Partie hat kein festes Ende.** Im Takt des Testlaufs vergehen von 1950 bis 1990 rund 96 Minuten, danach läuft der Kalender weiter (`PLAN.md`, Abschnitt 3). Mit der ganzen Welt gilt ab Etappe 5 derselbe Takt (Startwert)
-- Heute halten nur das Menü, der Wahlabend und das Ende einer Amtszeit das Spiel an. Später halten es auch dringende Meldungen an, zum Beispiel Kriegserklärung, Ultimatum oder der Beginn einer Stadtschlacht (abschaltbar). Welche Stufen es gibt, steht in `STAAT.md`, Abschnitt 2
+- Heute halten nur das Menü, das Radiostudio, der Wahlabend und das Ende einer Amtszeit das Spiel an. Später halten es auch dringende Meldungen an, zum Beispiel Kriegserklärung, Ultimatum oder der Beginn einer Stadtschlacht (abschaltbar). Welche Stufen es gibt, steht in `STAAT.md`, Abschnitt 2
 - Alles andere wartet seine Frist ab. Antwortest du nicht, gilt die erste Wahl
 
 ## 2. Reihenfolge
@@ -239,6 +239,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Alte oder beschädigte Spielstände werden abgelehnt, mit einem Satz, der sagt, warum
 - Alt oder neu: In jeder Größe und jedem Bezirk ist das alte Stadtbild beliebter und das neue schneller. Das neue kostet immer mehr als die Notwohnungen, die es erspart. Mit beidem lässt sich die erste Wahl gewinnen
 - Gegenkandidatur: Jeder behobene Vorwurf hebt die Stimmung, ein erledigter kostet nichts mehr, und die Teile ergeben zusammen genau die Zustimmung. Jede Station steht einen Monat vorher fest, und wer davor oder danach hinfährt, macht die Rede wirkungslos. Ihr Versprechen selbst zu beschließen halbiert die Reden, der Antrag allein nicht. Europa und das Spiel ohne Wahlen haben nie eine. In der Zeitung steht sie höchstens einmal im Monat, und in jeder Ausgabe bekommt auch die Regierung etwas ab. Am Wahlabend ergeben die Zeilen zusammen genau den Anteil, und in der Not spricht die Gegenseite nüchtern. Ihr Gesetz gilt nur, wenn du nach einer Abwahl weiterspielst, nie nach einem Umsturz, und es lässt sich sofort wieder ändern
+- Radioduell: Dieselben Antworten bringen immer dasselbe, auch wenn zwischen den Runden gespeichert und geladen wird. Jede Karte sagt vorher genau, was danach geschieht. Bei ihren Leuten ist dick auftragen am Wahltag nie besser als zugeben. Bei Hunger und Kälte lässt sich nicht flunkern. Wer Elsbeth Wiegand schickt oder nicht antwortet, verliert nichts. Solange das Studio offen ist, steht die Uhr
 - Ein längerer Monat ändert Ertrag und Verbrauch je Sekunde nicht
 - Anzeigen, Radio und andere Späße verändern die Partie nicht, und in der Not erscheint keiner
 - Spuren, Fundstücke, Umzüge und Easter Eggs teilen sich kein Feld und sperren keinen Bauplatz. Danach zu suchen ändert den Spielstand nicht
@@ -295,7 +296,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-`npm run pruefen` läuft ohne Fehler: 780 Tests in 34 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
+`npm run pruefen` läuft ohne Fehler: 792 Tests in 35 Dateien. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
@@ -715,7 +716,7 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 
 2 Monate vor der Wahl lädt der Landesrundfunk dich und die Figur ins Studio. Angekündigt wird das 3 Monate vorher. Die Werte stehen in `src/werte/gegner.ts` unter `studio`, die Sätze in `src/werte/gegnertexte.ts`. Gewürfelt wird nichts.
 
-- **Einladung:** Sie liegt als Akte auf dem Tisch und gilt bis Monatsende. Schickst du Elsbeth Wiegand oder antwortest du nicht, ändert sich nichts. Die Beraterin sagt dazu nur, welche Gruppe gerade am unzufriedensten ist
+- **Einladung:** Sie liegt als Akte auf dem Tisch und gilt bis Monatsende. Von selbst geht sie vor allem auf, was mehr Zeit hat, auch wenn du gerade etwas anderes mit „Später“ weggelegt hast. Schickst du Elsbeth Wiegand oder antwortest du nicht, ändert sich nichts. Die Beraterin sagt dazu nur, welche Gruppe gerade am unzufriedensten ist
 - **Drei Fragen.** Sie stehen fest, sobald du das Studio betrittst, und ebenso, ob du etwas vorzuweisen hast. Nach nichts wird zweimal gefragt
 
 | Runde | Gefragt wird nach | Gibt es das nicht |
@@ -739,7 +740,7 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - **Zwei Runden für dich,** und du hast gewonnen: Die letzte Rede fällt aus. Hat die Figur mehr Runden als du, hat sie gewonnen, sonst bleibt es offen. In beiden Fällen redet sie wie geplant
 - Solange das Studio offen ist, steht die Zeit. Gehst du zwischendurch hinaus, hält das Spiel an, und „Zurück ins Studio“ auf der Karte oder im Büro unter „Wahlkampf“ führt zur selben Frage
 - Was du bis Monatsende nicht beantwortest, bleibt offen und kostet nichts. Speichern geht auch mitten im Duell
-- **In der Zeitung** steht nach der dritten Antwort, wie es ausging, und in der Chronik als Wendepunkt. Warst du vertreten oder bist du nicht fertig geworden, steht nichts darin. Hast du dick aufgetragen, steht einen Monat später da, was die Presse gefunden hat, und sonst, dass die letzte Rede ausfällt. Schon ab der Ankündigung steht das Radioduell im Kalender auf dem Schreibtisch
+- **In der Zeitung** steht nach der dritten Antwort, wie es ausging, und in der Chronik als Wendepunkt. Am Wahlabend erklärt es die Kurve deiner Zustimmung trotzdem nie, denn einen Monat danach wird dein Wahlversprechen abgerechnet, und das wiegt viel mehr. Warst du vertreten oder bist du nicht fertig geworden, steht nichts darin. Hast du dick aufgetragen, steht einen Monat später da, was die Presse gefunden hat, und sonst, dass die letzte Rede ausfällt. Schon ab der Ankündigung steht das Radioduell im Kalender auf dem Schreibtisch
 - Was das Radioduell bewegt, zählt nicht zu den höchstens 6 Punkten der Gegenseite und verklingt wie jeder andere Eindruck
 
 ### Wahltag

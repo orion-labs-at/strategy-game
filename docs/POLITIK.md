@@ -432,7 +432,7 @@ Die Abstände gelten auch vor jeder weiteren Wahl. Wer ohne Wahlen spielt, hat k
 
 - **Vorwürfe:** bis zu drei, und nur, was in dieser Partie wirklich geschehen ist: gebrochene Versprechen, Hunger oder Kälte, Steuererhöhungen, teure Schnapsideen. Festgehalten wird das in dem Monat, in dem es geschieht, denn die Chronik lässt alte Einträge fallen
 - **Eigenes Versprechen:** Es passt zum Programm ihrer Partei
-- **Grenze:** Zusammen mit dem Duell verschiebt sie höchstens etwa 6 Punkte. Jeder Punkt steht mit Grund in der Umfrage. Gewürfelt wird nicht
+- **Grenze:** Vorwürfe und Reden kosten zusammen höchstens 6 Punkte. Das Radioduell zählt nicht dazu. Jeder Punkt steht mit Grund in der Umfrage. Gewürfelt wird nicht
 
 | Deine Antwort | Preis | Wirkung |
 |---|---|---|
@@ -447,6 +447,8 @@ Die Abstände gelten auch vor jeder weiteren Wahl. Wer ohne Wahlen spielt, hat k
 **Nach der Wahl:** Gewinnst du, gratuliert sie oder kündigt Widerstand an. Ab Etappe 6a kannst du sie ins Kabinett holen: Das bringt ihre Wähler und eine Rivalin oder einen Rivalen am eigenen Tisch. Verlierst du, übernimmt sie das Amt und setzt ihr Versprechen um (Abschnitt 9).
 
 ### Radioduell (V1.23)
+
+**Gebaut.** Was wirklich gilt, steht in `REGELN.md`, Abschnitt 18. Anders als hier entworfen kostet nur die Antwort mit Beleg eine andere Gruppe etwas. Die dritte Frage gilt ihrem Versprechen, zugeben geht auch, und du kannst Elsbeth Wiegand schicken. Statt Applaus und Buhrufen zu hören, siehst du einen Zeiger für den Beifall und liest einen Satz dazu. Neue Geräusche gibt es nicht.
 
 - Drei Fragen aus deiner wirklichen Amtszeit. Jede Antwort spricht eine Gruppe an und kostet bei einer anderen, beides steht vorher da
 - Wer einen Erfolg nennt, den die Zahlen belegen, gewinnt die Runde. Bei einer Antwort ohne Beleg steht dabei, dass die Presse sie prüft und was das kostet
