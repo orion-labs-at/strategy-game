@@ -68,7 +68,7 @@ export const FRAGEN: Readonly<Record<'anbieten' | 'annehmen' | 'sprengen', Frage
 /** Überschrift und Satz, wenn der Spieler gewonnen und wenn er verloren hat */
 export const ENDEN: Readonly<Record<'ziel' | 'weicht' | 'zeit' | 'abzug' | 'aufgabe', readonly [readonly [string, string], readonly [string, string]]>> = {
   ziel: [['Die Altstadt gehört dir.', 'Der Gegner hat sie aufgegeben.'], ['Die Altstadt ist gefallen.', 'Der Gegner steht am Dom.']],
-  weicht: [['Der Gegner weicht.', 'Er hat keine Leute mehr für diesen Kampf.'], ['Du musst weichen.', 'Dir fehlen die Leute für diesen Kampf.']],
+  weicht: [['Der Gegner weicht.', 'Von seiner Infanterie steht nicht einmal mehr ein Drittel.'], ['Du musst weichen.', 'Von deiner Infanterie steht nicht einmal mehr ein Drittel.']],
   zeit: [['Du hast gehalten.', '{minuten} Minuten sind um, die Altstadt ist deine.'], ['Die Zeit ist um.', 'Der Gegner hält die Altstadt noch.']],
   abzug: [['Der Gegner zieht ab.', 'Die Altstadt fällt ohne letzten Kampf.'], ['Du ziehst ab.', 'Die Altstadt ist verloren, deine Leute leben.']],
   aufgabe: [['Der Gegner gibt auf.', 'Das Gefecht ist vorbei.'], ['Du hast aufgegeben.', 'Auch das ist eine Entscheidung.']],

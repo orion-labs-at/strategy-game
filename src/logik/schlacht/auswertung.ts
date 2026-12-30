@@ -40,6 +40,6 @@ function gruendeFuer(k: Schlacht, sieger: Seite): Grund[] {
   if (k.wende?.art === 'keinZug' || !k.wende && k.besitzer[viertelNr(k, karteVon(k).plan.gleis.viertel)] === 0) dazu('keinZug', ANLASS.keinZug);
   liste.sort((a, b) => b.punkte - a.punkte || (a.id < b.id ? -1 : 1));
   /* Zwei Sätze zum selben Posten sagen dasselbe. Der zweite Grund kommt aus einem anderen. */
-  const stamm = (g: Grund): string => g.id === 'keinZug' ? 'entsatz' : g.id === 'vorbei' ? 'artillerie' : g.id.replace('ohne ', ''), erster = liste[0];
+  const stamm = (g: Grund): string => g.id === 'keinZug' ? 'entsatz' : g.id === 'vorbei' ? 'artillerie' : g.id === 'gesprengt' ? 'bruecke' : g.id.replace('ohne ', ''), erster = liste[0];
   return [erster, liste.find(g => stamm(g) !== stamm(erster))!];
 }

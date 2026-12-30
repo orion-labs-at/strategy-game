@@ -351,6 +351,7 @@ describe('Stadtschlacht: Texte', () => {
     for (let n = 1; n <= 12; n++) for (const a of ['general', 'beschuss']) {
       const k = spiele(n, { a }), ids = werteAus(k)!.gruende.map(g => g.id), drin = k.meldungen.some(e => e.was === 'gewinnt' && e.wer === 0 && e.viertel === viertelNr(k, WIEN.ziel) && e.takt < takte(360));
       if (k.ausgang!.durch === 'zeit') { zeit++; expect(ids).not.toContain(drin ? 'zeit' : 'drin'); }
+      expect(ids.filter(id => /bruecke|gesprengt/.test(id)).length, `${a} ${n}`).toBeLessThan(2);
       if (ids.includes('ohne artillerie')) expect(k.verbaende[UHU].salven ?? 0).toBeLessThan(20);
     }
     expect(zeit).toBeGreaterThan(2);
