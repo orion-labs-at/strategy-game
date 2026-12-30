@@ -4,7 +4,7 @@ import { kabinettWoche } from '../src/logik/kabinett';
 import { kabinett } from '../src/kabinettsicht';
 import { neuesSpiel } from '../src/schnittstelle';
 import { entscheidungen } from '../src/weltsicht';
-import { AMTLISTE, AUFGABENREGEL, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIENREGEL, RUHE, VORSCHLAG, type Amt, type MinisterNr } from '../src/werte/kabinett';
+import { AMTLISTE, AUFGABEN, AUFGABENREGEL, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIENREGEL, RUHE, VORSCHLAG, type Amt, type Aufgabe, type MinisterNr } from '../src/werte/kabinett';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
 const mach = (p: Partie, a: Aktion): void => { const e = fuehreAus(p, 0, a); if (!e.ok) throw new Error(`${a.art}: ${e.grund}`); };
@@ -219,6 +219,29 @@ describe('Aufgaben', () => {
       mach(q, a.aktion);
       expect(kabinett(q)!.stuehle.find(y => y.amt === st.amt)!.aufgabe).toMatchObject({ was: a.was, titel: a.titel });
     }
+  });
+
+  it('die Schätzung hält, was sie sagt: „Das reicht“ gelingt, „Allein nicht zu schaffen“ nicht', () => {
+    const versuch = (wirtschaft: MinisterNr, amt: Amt, was: Aufgabe) => {
+      const p = mit({ ...VORSCHLAG, wirtschaft }), { urteil, bis } = angebote(p, p.staaten[0], amt).find(a => a.was === was)!;
+      mach(p, { art: 'auftrag', amt, was });
+      laufe(p, bis + 0.1);
+      return `${was} ${urteil}: ${p.staaten[0].kabinett!.buch.some(e => e.art === 'aufgabe' && e.gut) ? 'geschafft' : 'verfehlt'}`;
+    };
+    expect(versuch('brosig', 'finanzen', 'kasse')).toBe('kasse reicht: geschafft');
+    expect(versuch('vahrenkamp', 'wirtschaft', 'gueter')).toBe('gueter reicht: geschafft');
+    expect(versuch('brosig', 'wirtschaft', 'wohnungen')).toBe('wohnungen nicht: verfehlt');
+  });
+
+  it('Sparen ist geschafft, sobald das Geld da ist, und nach dem ersten halben Jahr verspricht niemand mehr „Das reicht“', () => {
+    const p = mit(), [s] = p.staaten, urteil = () => schaetze(p, s, 'finanzen', 'kasse').urteil;
+    expect(urteil()).toBe('reicht');
+    laufe(p, 7);
+    for (const einnahme of [-400, 0, 400]) { s.vormonat.steuern.lohn += einnahme; expect(urteil()).not.toBe('reicht'); }
+    mach(p, { art: 'auftrag', amt: 'finanzen', was: 'kasse' });
+    s.geld += AUFGABEN.kasse.menge + 60;
+    laufe(p, 1);
+    expect(s.kabinett!.buch.find(e => e.art === 'aufgabe')).toMatchObject({ amt: 'finanzen', gut: true });
   });
 
   it('die Aufgabe hat Vorrang: Mit „Räum die Trümmer weg“ räumt jemand in derselben Zeit mehr', () => {

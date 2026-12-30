@@ -153,8 +153,8 @@ export const RUECKLAGE = { sonst: 25, sparsamkeit: 50, gleichheit: 15, richtlini
 export const WEITBLICK = { jeKoennen: 2, baugeld: 55 };
 /** Womit ein Vorschlag malgenommen wird, wenn er zu Werten oder Lager passt. Alles zusammen bleibt zwischen `unten` und `oben`: Werte entscheiden zwischen zwei ähnlich guten Dingen und nicht gegen das Land. */
 export const NEIGUNG = { werte: 1.2, lager: 1.1, billig: 1.05, teuer: 0.8, teuerAb: 60, oben: 1.25, unten: 0.8, programm: 1.3, gegenProgramm: 0.5, bedingung: 2, verbietet: 0.8, /** Rieblingers Schwager webt: So viel lieber baut sie Fabriken. */ schwager: 1.2 };
-/** Was du selbst gebaut oder gesetzt hast, fasst so viele Monate lang niemand an. Und wer dir absagt, fragt so lange nicht noch einmal. */
-export const RUHE = { haus: 12, satz: 6, frage: 6, frageFrist: 1 };
+/** Steuern und Handelsregeln, die du selbst gestellt hast, fasst so viele Monate lang niemand an. Nach einem Nein fragt so lange niemand nach derselben Sache, und eine Frage gilt so viele Monate. */
+export const RUHE = { satz: 6, frage: 6, frageFrist: 1 };
 /** Unter `TREUE.widerspruch` geht jedes fünfte Vorhaben ans eigene Lager. Bei `jasager` geht jedes vierte, das der Aufgabe gehört, woandershin. */
 export const ABWEG = { widerspruch: 5, jasager: 4 };
 /** `heimat`: Jedes so vielte Wohnhaus kommt in den Bezirk dieser Stadt, solange dort jemand sucht. */
@@ -171,21 +171,23 @@ export interface Aufgabenwerte {
   stichtag?: true;
   /** So viel bringt ein Vorhaben im Schnitt. Nur für die Schätzung, bei `guteHaeuser` der Anteil voller Läden */
   jeVorhaben: number;
+  /** So lange braucht auch der Schnellste: Baustellen und Werke laufen erst an. Nur für die Schätzung */
+  mindestens?: number;
   /** Nur in diesen Monaten im Angebot, 0 = Januar */
   nur?: readonly number[];
 }
 export const AUFGABEN = {
-  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 10, monate: 14, jeVorhaben: 5 },
-  wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 60, monate: 14, jeVorhaben: 14 },
-  guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03 },
-  gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 12, jeVorhaben: 90 },
-  strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10 },
-  brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 14, jeVorhaben: 28 },
+  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 10, monate: 14, jeVorhaben: 5, mindestens: 10 },
+  wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 40, monate: 14, jeVorhaben: 11 },
+  guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03, mindestens: 10 },
+  gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 14, jeVorhaben: 90, mindestens: 10 },
+  strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10, mindestens: 10 },
+  brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 14, jeVorhaben: 28, mindestens: 10 },
   kohle: { amt: 'wirtschaft', titel: 'Warme Stuben', text: '{n} Kohle mehr im Lager als heute', einheit: 'Kohle', menge: 40, monate: 9, jeVorhaben: 40, nur: [3, 4, 5, 6] },
   steuernRunter: { amt: 'finanzen', titel: 'Runter mit den Steuern', text: 'Alle Steuersätze zusammen um {n} Punkte senken', einheit: 'Punkte', menge: 10, monate: 12, jeVorhaben: 5 },
-  kasse: { amt: 'finanzen', titel: 'Leg etwas zurück', text: '{n} Geld mehr in der Kasse als heute', einheit: 'Geld', menge: 80, monate: 9, stichtag: true, jeVorhaben: 30 },
+  kasse: { amt: 'finanzen', titel: 'Leg etwas zurück', text: '{n} Geld mehr in der Kasse als heute', einheit: 'Geld', menge: 80, monate: 9, jeVorhaben: 30 },
   keinStreik: { amt: 'inneres', titel: 'Kein Streik {im}', text: 'Bis zum Stichtag wird {im} nicht gestreikt', einheit: 'Monate', menge: 1, monate: 12, stichtag: true, jeVorhaben: 1 },
-  bezirk: { amt: 'inneres', titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 12, jeVorhaben: 3 },
+  bezirk: { amt: 'inneres', titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 12, jeVorhaben: 5 },
 } as const satisfies Record<string, Aufgabenwerte>;
 export type Aufgabe = keyof typeof AUFGABEN;
 export const AUFGABENLISTE = Object.keys(AUFGABEN) as Aufgabe[];
@@ -201,11 +203,11 @@ export const AUFGABENREGEL = {
   /** `keinStreik` gibt es nur, wo es gärt oder die Arbeiter darunter liegen. */
   aergerUnter: 38,
   /** Teil der Frist: Bis dahin reicht es, bis dahin wird es knapp. */
-  reicht: 0.8, knapp: 1.1,
+  reicht: 0.8, knapp: 1.2,
   /** Auf mindestens so viele Monate wird die Kasse verteilt, wenn es um dauerhaft niedrigere Steuern geht. */
   kassensturz: 6,
-  /** So voll sind die Läden im ersten halben Jahr mindestens gerechnet, denn die Werke laufen erst an. */
-  anlauf: { bis: 6, laden: 0.4 },
+  /** Im ersten halben Jahr laufen Werke und Einnahmen erst an. So voll sind die Läden dann mindestens gerechnet, und so viel bleibt im Monat mindestens übrig. */
+  anlauf: { bis: 6, laden: 0.4, saldo: 30 },
 };
 
 /* ---------- Richtlinien ---------- */

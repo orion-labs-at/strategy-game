@@ -87,7 +87,7 @@ function urteilssatz({ urteil, monate, frist, geld, imMonat, vorhaben, zuTeuer }
   if (urteil === 'nicht') return monate > frist ? `Allein nicht zu schaffen: ${nameVon(x)} bräuchte etwa ${n(monate)}, Zeit sind ${frist}. Hilf mit.${kosten}` : `Allein nicht zu schaffen. Hilf mit.${kosten}`;
   if (zuTeuer) return `Zu schaffen, aber bis zur Wahl ist dann die Kasse leer.${kosten}`;
   if (aufgabenwerte(was).stichtag) return `${urteil === 'knapp' ? 'Das wird knapp' : 'Das reicht'}. Abgerechnet wird erst am letzten Tag, in ${frist === 1 ? 'einem Monat' : `${frist} Monaten`}.${kosten}`;
-  return `${urteil === 'reicht' ? 'Das reicht' : monate <= frist * AUFGABENREGEL.reicht ? 'Die Zeit reicht, aber Stimmung hängt an vielem' : 'Das wird knapp'}: etwa ${n(monate)}, Zeit sind ${frist}.${kosten}`;
+  return `${urteil === 'reicht' ? 'Das reicht' : monate <= frist * AUFGABENREGEL.reicht ? `Die Zeit reicht, aber ${was === 'kasse' ? 'die Einnahmen schwanken' : 'Stimmung hängt an vielem'}` : 'Das wird knapp'}: etwa ${n(monate)}, Zeit sind ${frist}.${kosten}`;
 }
 function aufgabe(p: Partie, s: Staat, amt: Amt, x: Minister): Stuhlansicht['aufgabe'] {
   const a = x.aufgabe;

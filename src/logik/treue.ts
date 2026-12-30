@@ -161,7 +161,7 @@ export function raeumeStuehle(s: Staat): void {
 export function treueMonat(p: Partie, s: Staat): void {
   const k = s.kabinett, m = monat(p);
   if (!k) return;
-  k.hand = k.hand.filter(h => h.was === 'besuch' || m - h.monat < (h.wer === 'dir' && h.was.startsWith('haus') ? RUHE.haus : RUHE.satz));
+  k.hand = k.hand.filter(h => h.was === 'besuch' || m - h.monat < RUHE.satz);
   for (const { amt, x } of besetzte(s)) {
     const { ehrgeiz, kurz, geheimnis } = ministerwerte(x.wer), je = WOCHEN.filter(w => w === amt).length * TREUE.geldMonate;
     pruefeBedingung(p, s, amt, x);

@@ -94,11 +94,13 @@ export function schaetze(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bezirk?: n
   const je = KRAFT.vorhaben / (koennen * WOCHEN.length) * R.anteil * (geheimnis.art === 'jasager' ? ABWEG.jasager / (ABWEG.jasager - 1) : 1);
   const steuer = was === 'steuernRunter' ? STEUERLISTE.reduce((n, t) => { const f = steuerfolgen(p, s.nr, t, s.steuern[t] - STEUERREGEL.schritt); return n + f.jetzt - f.einnahme; }, 0) / STEUERLISTE.length * Math.ceil(rest / STEUERREGEL.schritt) : 0;
   const geld = was === 'raeumen' ? rest * gebaeudeWerte('ruine').raeumen!.geld : preis ? n * preis.geld : amt === 'inneres' ? vorhaben * BESUCH.kosten : 0;
-  const { urteil, monate } = w.stichtag ? stichtagsurteil(p, s, was, frist, rest - dazu, bezirk ?? a?.bezirk) : { monate: Math.ceil(vorhaben * je) + (was === 'guteHaeuser' ? WOHNEN.aufstiegNach : 0), urteil: null };
+  const { urteil, monate } = w.stichtag ? streikurteil(p, s, frist, bezirk ?? a?.bezirk) : was === 'kasse' ? sparurteil(p, s, frist, rest) : { monate: Math.max(Math.ceil(vorhaben * je) + (was === 'guteHaeuser' ? WOHNEN.aufstiegNach : 0) + (was === 'bezirk' ? bisBesuch(p, s, bezirk ?? a?.bezirk) : 0), rest > 0 ? (w.mindestens ?? 0) - (a ? m - a.seit : 0) : 0), urteil: null };
   // Stimmung hängt an vielem. Sicher ist sie deshalb nie, auch wenn die Zeit reicht.
   const zuTeuer = steuer > 0 && spielraum(p, s) - WEITBLICK.baugeld < steuer;
   return { bis, vorhaben, monate, frist, zuTeuer, geld: Math.max(0, Math.round(geld)), imMonat: Math.round(steuer), urteil: urteil ?? (monate <= frist * R.reicht ? zuTeuer || was === 'bezirk' ? 'knapp' : 'reicht' : monate <= frist * R.knapp ? 'knapp' : 'nicht') };
 }
+/** Ein einziger Besuch bringt die Punkte, wenn wieder einer möglich ist. */
+const bisBesuch = (p: Partie, s: Staat, bezirk = Math.max(0, schlimmsterBezirk(p, s, 'bezirk'))): number => Math.max(0, s.politik.besuchAb - monat(p), s.bezirke[bezirk].besuchAb - monat(p));
 /** Bessere Häuser kommen von selbst, sobald genug Güter in den Läden liegen. Im ersten halben Jahr laufen die Werke erst an. */
 const ladenluecke = (s: Staat, m: number): number => Math.max(0, WOHNEN.stufen[1].gueterAb - (m < R.anlauf.bis ? Math.max(R.anlauf.laden, s.politik.gueter) : s.politik.gueter));
 /** Was bis zur Frist von selbst dazukommt: Baustellen, neue Innenstädte und der Überschuss der letzten Wochen */
@@ -107,13 +109,17 @@ function ohnehin(p: Partie, s: Staat, was: Aufgabe, frist: number): number {
     case 'wohnungen': return imBau(p, s.nr).reduce((n, b) => n + b.wohnraum, 0);
     case 'gueter': return eigenes(s.vormonat, 'gueter') * frist;
     case 'strom': return gebaeudeVon(p, s.nr).reduce((n, g) => n + (g.bau ? STROM.erzeugung[g.typ] ?? 0 : 0), 0);
-    case 'kasse': return saldo(s.vormonat) * frist;
     default: return 0;
   }
 }
-function stichtagsurteil(p: Partie, s: Staat, was: Aufgabe, frist: number, fehlt: number, bezirk?: number): Pick<Schaetzung, 'monate' | 'urteil'> {
-  if (was === 'kasse') return { monate: frist, urteil: fehlt <= 0 ? 'reicht' : fehlt <= AUFGABEN.kasse.menge * 0.3 ? 'knapp' : 'nicht' };
-  const b = s.bezirke[bezirk ?? Math.max(0, schlimmsterBezirk(p, s, was))], eilt = streikgefahr(p, s, b)?.in ?? 99;
+type Zeiturteil = Pick<Schaetzung, 'monate' | 'urteil'>;
+/** Was im Monat übrig bleibt, schwankt mit der Jahreszeit. Sicher ist Sparen nur im ersten halben Jahr, da wächst die Kasse in jeder Partie. */
+function sparurteil(p: Partie, s: Staat, frist: number, rest: number): Zeiturteil {
+  const anlauf = monat(p) < R.anlauf.bis, uebrig = Math.max(anlauf ? R.anlauf.saldo : 0, saldo(s.vormonat)), monate = rest <= 0 ? 0 : uebrig > 0 ? Math.ceil(rest / uebrig) : Infinity;
+  return monate > frist ? { monate: Math.min(monate, frist), urteil: 'nicht' } : { monate, urteil: anlauf ? 'reicht' : 'knapp' };
+}
+function streikurteil(p: Partie, s: Staat, frist: number, bezirk?: number): Zeiturteil {
+  const b = s.bezirke[bezirk ?? Math.max(0, schlimmsterBezirk(p, s, 'keinStreik'))], eilt = streikgefahr(p, s, b)?.in ?? 99;
   return { monate: frist, urteil: b.streik ? 'nicht' : eilt <= 2 ? 'knapp' : 'reicht' };
 }
 
