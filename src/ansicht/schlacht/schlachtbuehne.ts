@@ -168,7 +168,7 @@ export class Schlachtbuehne {
 
   zeichne(a: Schlachtauftrag): void {
     const { schlacht: k, sekunden: t, ruhig } = a, { g, wirkung, heer } = this, erstes = !this.letzte || t < this.letzte.sekunden - 0.01 || t - this.letzte.sekunden > 4, vergangen = erstes ? 0 : Math.max(0, t - this.letzte!.sekunden), echt = this.letzte ? Math.min(0.25, Math.max(0, a.uhr - this.letzte.uhr)) : 0; this.letzte = { sekunden: t, uhr: a.uhr };
-    if (erstes) { this.braende = []; this.wolken = []; this.trichter = []; this.salven = []; const m = zeitleiste(k, this.wir).find(m => m.art === 'entsatz'); this.zugAb = m ? m.sekunde - 60 : null; }
+    if (erstes) { this.braende = []; this.wolken = []; this.trichter = []; this.salven = []; const m = zeitleiste(k, this.wir).find(m => m.art === 'entsatz'); this.zugAb = m && m.sekunde <= t ? m.sekunde - 60 : null; }
     if (k.takt !== this.takt || erstes) { this.takt = k.takt; this.zustand = stadtzustand(k, this.wir); } this.pruefeStadt(t, erstes);
     this.verbaende = verbandsansichten(k, this.wir);
     const ordnet = k.phase === 'aufstellung'; if (erstes || Math.abs((ordnet ? a.uhr : t) - this.sichtUm) >= 0.5) { this.sichtUm = ordnet ? a.uhr : t; this.schleier.setze(sichtfeld(k, this.wir), erstes || ruhig); } this.schleier.werte.uSchleier.value = k.phase === 'ende' ? 0.35 : 1; this.schleier.weiter(echt);
