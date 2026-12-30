@@ -33,7 +33,7 @@ export { punkte, rangliste, zielaussicht, zielauswahl, zielFortschritt, type Zie
 export { bekannte, erinnerung, gunst, reifung, stadtIn, vorbei, vorfalltext, wahlProblem, wahlwert, zeugensatz } from './ereignisse';
 export { biergaerten, nachspielIn, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, type Rakete, type Riesenzwerg } from './schnapsideen';
 export { besetzte, entlassungsfolgen, istSitzung, kabinettVon, ministerVon, nameVon, sitzungOffen, treuewert, vertretungen, type Entlassungsfolgen, type Vertretung } from './treue';
-export { amtVon, bewerber, ernennungsProblem, ruecklage, staedteBeimMinister, stilfrageOffen, vorhaben, type Vorhaben } from './kabinett';
+export { amtVon, bewerber, ernennungsProblem, nochDeine, ruecklage, staedteBeimMinister, stilfrageOffen, vorhaben, type Vorhaben } from './kabinett';
 export { aktenrat, freiePlaetze, reihung } from './akten';
 export { angebote, aufgabentext, auftragsproblem, geschafft, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
 export { hausstil, innenstadtBauten, innenstadtProblem, offeneStaedte, stadtgesicht, type Stadtgesicht } from './innenstadt';

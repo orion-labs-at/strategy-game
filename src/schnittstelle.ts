@@ -6,7 +6,7 @@
  * Änderungen an dieser Datei brauchen die Zustimmung von Claude und Grok.
  */
 import {
-  abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
+  nochDeine, abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
   ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
@@ -76,7 +76,7 @@ export { AKTE, ALTNEU, AUFGABE, BERICHT, BEWERBER, ENTLASSEN, LEISTE, ministerwo
 export type { Duellausgang } from './logik';
 export type { Angebot, Blase, Kabinettsansicht, Lagebericht, Laune, Sitzungsansicht, Stuhlansicht, Urteil } from './kabinettsicht';
 /** Personen, Ämter und Regler in Zahlen und Namen. Lebensläufe und Sprüche stehen in `werte/kabinetttexte.ts`. */
-export { AEMTER, AMTLISTE, MITREDENLISTE, MINISTER, MINISTERLISTE, ministerwerte, TREUEGRUENDE, WERTNAMEN, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Ministerwerte, type Mitreden, type Richtlinie, type Wert as Ministerwert } from './werte/kabinett';
+export { AEMTER, AMTLISTE, AUFGABEN, MITREDENLISTE, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIEN, TREUEGRUENDE, WERTNAMEN, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Ministerwerte, type Mitreden, type Richtlinie, type Wert as Ministerwert } from './werte/kabinett';
 export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';
@@ -489,7 +489,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     if (p.umfang === 'land') {
       // Von selbst kommt im Monat höchstens ein neuer Rat dazu. Wer handelt, bekommt gleich Nachschub.
       const fuer = `${monat(p)}/${befehle}`;
-      if (fuer !== merk.fuer) merk = { fuer, liste: landauswahl(p, vorschlaege(p), merk.liste, merk.fuer && befehle === merk.nach ? 1 : undefined), nach: befehle };
+      if (fuer !== merk.fuer) merk = { fuer, liste: landauswahl(p, nochDeine(p.staaten[SPIELER], vorschlaege(p)), merk.liste, merk.fuer && befehle === merk.nach ? 1 : undefined), nach: befehle };
       return merk.liste;
     }
     const fuer = `${p.takt >> 4}/${p.kartenstand}/${Object.keys(p.gebaeude).length}/${p.regionen.reduce((n, r) => n + (r.bau ? 1 : 0), 0)}`;

@@ -149,6 +149,8 @@ export const KRAFT = {
 };
 /** So viel Geld bleibt in der Kasse, außer es drängt. Wer Geld über alles stellt, spart mehr. Beim Aufbau einer Innenstadt bleiben `stadt` Geld und `stein` Stein mehr liegen. */
 export const RUECKLAGE = { sonst: 25, sparsamkeit: 50, gleichheit: 15, richtlinie: 100, aufgabe: 150, stadt: 40, stein: 20 };
+/** So weit schauen Minister in die Kasse: der Finanzminister je Punkt Können so viele Monate voraus. Neue Gesetze und niedrigere Steuern gibt es nur, wenn danach im Monat noch so viel übrig bleibt. */
+export const WEITBLICK = { jeKoennen: 2, baugeld: 55 };
 /** Womit ein Vorschlag malgenommen wird, wenn er zu Werten oder Lager passt. Alles zusammen bleibt zwischen `unten` und `oben`: Werte entscheiden zwischen zwei ähnlich guten Dingen und nicht gegen das Land. */
 export const NEIGUNG = { werte: 1.2, lager: 1.1, billig: 1.05, teuer: 0.8, teuerAb: 60, oben: 1.25, unten: 0.8, programm: 1.3, gegenProgramm: 0.5, bedingung: 2, verbietet: 0.8, /** Rieblingers Schwager webt: So viel lieber baut sie Fabriken. */ schwager: 1.2 };
 /** Was du selbst gebaut oder gesetzt hast, fasst so viele Monate lang niemand an. Und wer dir absagt, fragt so lange nicht noch einmal. */
@@ -259,6 +261,15 @@ export const BLICK = {
 };
 
 /* ---------- Sitzung ---------- */
+
+/** Alt oder neu, einmal für alle Städte. `selbst`: Jede Stadt bleibt eine eigene Frage. */
+export const STILFRAGE = {
+  titel: 'Wie bauen wir die Städte wieder auf?', text: 'Die erste Innenstadt ist frei von Trümmern, und die anderen folgen. Sag einmal, wie es aussehen soll, dann kümmere ich mich um den Rest.', kurz: 'Die erste Innenstadt ist frei. Alt oder neu?',
+  wahlen: [
+    { stil: 'alt', name: 'Überall alt', text: 'Giebel, Gassen, Marktplatz. Weniger Platz, mehr Heimat.' }, { stil: 'neu', name: 'Überall neu', text: 'Breite Straßen, viel Licht, viel Wohnraum.' },
+    { stil: 'frei', name: 'Mach, wie du meinst', text: 'Dann entscheidet der eigene Geschmack.' }, { stil: 'selbst', name: 'Jede Stadt frage ich selbst', text: 'Dann liegt jede Stadt einzeln bei dir.' },
+  ],
+} as const;
 
 /** Der Lohnstreit kommt mit mindestens zwei Ministern von selbst, sobald `ab` erreicht ist, und spätestens in Monat `spaetestens`. Ab `vorlauf` Monaten davor bleibt der Platz frei. */
 export const SITZUNG = { art: 'ruhrlohn', stuehle: 2, ab: 10, spaetestens: 16, vorlauf: 2, gefolgt: 3, niederlagen: 3 } as const;

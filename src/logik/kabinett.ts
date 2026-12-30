@@ -1,6 +1,6 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { innenstadtpreis, STILLISTE, type Stadtstil } from '../werte/innenstadt';
-import { ABGABEN, ABWEG, AEMTER, AMTLISTE, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
+import { ABGABEN, ABWEG, AEMTER, AMTLISTE, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
 import { BESUCH, gesetzwerte, type Gruppe, type Partei } from '../werte/politik';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
 import { gross, imBezirk } from '../werte/themen';
@@ -177,7 +177,7 @@ export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[]): Vorh
   const wohnen = hat('wohnraum') && x.getan % 2 === 1;
   return liste.map(v => {
     const vor = dran && passt(v) || wohnen && v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus';
-    return { v, vor, wert: v.wert * neigung(v, x, fremd), frag: hat('kleinbau') && v.geld > RICHTLINIENREGEL.kleinAb || hat('keinGesetz') && v.aktion.art === 'antrag', fuer: fremd ? 'eigen' as const : dran && passt(v) ? 'aufgabe' as const : 'land' as const };
+    return { v, vor, wert: v.wert * neigung(v, x, fremd), frag: hat('kleinbau') && v.geld > RICHTLINIENREGEL.kleinAb || hat('keinGesetz') && v.aktion.art === 'antrag', fuer: fremd && neigung(v, x, true) > 1 ? 'eigen' as const : dran && passt(v) ? 'aufgabe' as const : 'land' as const };
   }).sort((y, z) => Number(z.v.dringend) - Number(y.v.dringend) || Number(z.vor) - Number(y.vor) || z.wert - y.wert).map(({ v, frag, fuer }) => ({ v: zuhause(p, s, x, v), frag, fuer }));
 }
 /** Freitags in Hannover: Jedes dritte Wohnhaus kommt in die Heimat, solange dort jemand sucht. */
@@ -189,6 +189,15 @@ function zuhause(p: Partie, s: Staat, x: Minister, v: Vorschlag): Vorschlag {
 
 /** Worum es geht. Ein Nein gilt der Sache und nicht nur diesem einen Feld. */
 const sache = (p: Partie, a: Aktion): string => a.art === 'bauen' ? `bauen:${a.typ}` : a.art === 'abreissen' || a.art === 'raeumeStadt' ? 'raeumen' : handzeichen(p, a) ?? a.art;
+
+/** Was die Beraterin dir noch vorlegt: alles, wofür kein Minister da ist, und Dringendes, für das ihm Kraft oder Geld fehlt. */
+export function nochDeine(s: Staat, liste: Vorschlag[]): Vorschlag[] {
+  if (!s.kabinett) return liste;
+  return liste.filter(v => {
+    const amt = amtVon(v.aktion), x = amt && ministerVon(s, amt);
+    return !x || x.abgabe === 'ichSelbst' || v.dringend && !x.frage && (x.kraft < KRAFT.vorhaben - ministerwerte(x.wer).koennen || !!fehltDafuer(s, v.kosten, v.geld));
+  });
+}
 
 type Tue = (a: Aktion) => Ergebnis;
 /** Führt ein Vorhaben mit demselben Befehl und denselben Kosten aus, die auch du hast, und schreibt es ins Buch. */
@@ -215,7 +224,7 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
   x.nein = x.nein.filter(n => n.bis > m);
   if (x.frage || x.kraft < KRAFT.vorhaben) return;
   let klamm = false;
-  for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p))) {
+  for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld }))) {
     if (v.geld && s.geld - v.geld < ruecklage(s, v.dringend)) { klamm ||= s.geld - v.geld < R.sonst; continue; }
     if (fehltDafuer(s, v.kosten, v.geld)) continue;
     if (frag || x.abgabe === 'fragMich') { x.frage = { aktion: v.aktion, text: v.text, grund: v.grund, geld: v.geld, bis: m + RUHE.frageFrist }; return; }
