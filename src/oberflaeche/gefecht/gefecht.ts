@@ -178,7 +178,7 @@ export class Gefecht {
   private schlussklang(): void { const b = schlussbericht(this.lauf.k, this.lauf.wir); if (b?.gewonnen && !b.preis.opfer) this.leitstand.ton.spiele('jubel'); }
   private sage(e: Ergebnis, gut: Geraeusch = 'funk'): boolean {
     this.leitstand.ton.spiele(e.ok ? gut : 'nein');
-    if (!e.ok) this.leisten.sage(e.grund);
+    this.leisten.sage(e.ok ? '' : e.grund);
     this.zeigeAn();
     return e.ok;
   }

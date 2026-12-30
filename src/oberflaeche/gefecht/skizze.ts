@@ -49,7 +49,6 @@ export function malePlan(l: HTMLCanvasElement, stadt: Stadtansicht, wir: Seite, 
   l.width = stadt.breite * mass; l.height = stadt.hoehe * mass;
   c.scale(mass, mass); c.translate(0.5, 0.5);
   maleStadt(c, stadt, lage, zustand);
-  for (const v of stadt.viertel) schreibe(c, v.name.toUpperCase(), lage(v.mitte), 1.7, 'rgba(43,42,36,0.8)', stadt.breite);
   for (const b of zustand.barrikaden) { const { felder } = stadt.stellen[b.stelle]; maleBarrikade(c, lage([felder.reduce((n, p) => n + p[0], 0) / felder.length, felder.reduce((n, p) => n + p[1], 0) / felder.length]), Math.max(0.6, felder.length / 2)); }
   c.lineCap = c.lineJoin = 'round';
   plan.pfeile.forEach((p, i) => {
@@ -63,7 +62,13 @@ export function malePlan(l: HTMLCanvasElement, stadt: Stadtansicht, wir: Seite, 
       c.save(); c.translate(...z); c.rotate(Math.atan2(z[1] - a[1], z[0] - a[0])); const g = p.haelt ? 0.6 : 1.1; c.beginPath(); c.moveTo(1.9 * g, 0); c.lineTo(-0.5 * g, -1.3 * g); c.lineTo(-0.5 * g, 1.3 * g); c.closePath(); c.fill(); c.restore();
     }
   });
-  const namen: Kasten[] = [];
+  const namen: Kasten[] = [], orte = leute.map(v => lage(v.ort));
+  /* Namen der Viertel weichen den eigenen Leuten und den Pfeilspitzen aus. */
+  const spitzen = [...orte, ...plan.pfeile.map(p => lage(p.punkte.at(-1)!))];
+  for (const v of stadt.viertel) {
+    const [x, y] = lage(v.mitte), b = v.name.length * 1.25 + 2, frei = [0, -3.5, 3.5, -6, 6].map((d): Punkt => [x, y + d]).find(p => !spitzen.some(o => Math.abs(o[0] - p[0]) < b / 2 + 1.5 && Math.abs(o[1] - p[1]) < 2.8)) ?? [x, y];
+    namen.push([...frei, b]); schreibe(c, v.name.toUpperCase(), frei, 1.7, 'rgba(43,42,36,0.85)', stadt.breite);
+  }
   for (const v of leute) maleTruppe(c, v.art, lage(v.ort), 3);
   for (const v of leute) {
     const [x, y] = lage(v.ort), b = v.name.length * 0.75, platz = ([[x, y + 2.2], [x, y - 2.2], [x + 2 + b / 2, y], [x - 2 - b / 2, y]] as Punkt[]).find(p => !namen.some(n => Math.abs(n[0] - p[0]) < (n[2] + b) / 2 && Math.abs(n[1] - p[1]) < 1.5) && !leute.some(o => { const q = lage(o.ort); return o !== v && Math.abs(q[0] - p[0]) < 1.5 + b / 2 && Math.abs(q[1] - p[1]) < 1.9; })) ?? [x, y + 2.2];

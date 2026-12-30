@@ -45,7 +45,7 @@ export class Leisten {
   }
 
   /** Kurzer Grund am Zeiger, warum etwas nicht geht. Ohne Maus steht er über der Befehlsleiste. */
-  sage(text: string): void { this.zettel.textContent = text; this.zettelBis = performance.now() + 2500; }
+  sage(text: string): void { this.zettel.textContent = text; this.zettelBis = text ? performance.now() + 2500 : 0; }
   /** In jedem Bild: Der Grund wandert mit der Maus. `jetzt` gilt nur für dieses Bild. */
   folge(jetzt = ''): void {
     const { zettel, g } = this, an = jetzt || (performance.now() < this.zettelBis ? zettel.textContent : '');
@@ -87,7 +87,7 @@ export class Leisten {
       lauf.phase === 'gefecht' && h('button', { class: `general${an ? ' an' : ''}`, 'data-merk': 'general', role: 'switch', 'aria-checked': String(an), title: 'Taste G', onclick: () => g.tue({ art: 'general' }) }, h('span', { class: 'gschalter' }), h('span', {}, h('b', {}, GENERAL.name, h('kbd', {}, 'G')), h('small', {}, setzeEin([GENERAL.hilfe, ''], { g: generalname(lauf) })[0]))));
   }
   private zeile(v: Verbandsansicht): HTMLElement {
-    const { g } = this, { lauf } = g, an = lauf.auswahl.includes(v.nr), staerke = Math.round(v.staerke), mut = Math.ceil((v.moral ?? 0) / 20), wort = lagewort(v), wankt = (v.moral ?? 100) < 30;
+    const { g } = this, { lauf } = g, an = lauf.auswahl.includes(v.nr), staerke = Math.round(v.staerke), mut = Math.ceil((v.moral ?? 0) / 20), wort = lagewort(v, lauf.phase === 'aufstellung'), wankt = (v.moral ?? 100) < 30;
     return h('button', { class: `verband${an ? ' an' : ''}${v.unterBeschuss ? ' feuer' : ''}`, 'data-merk': `v-${v.nr}`, 'aria-pressed': String(an), 'aria-label': `${v.name}, Stärke ${staerke}, Moral ${Math.round(v.moral ?? 0)}, ${wort}`, onclick: (e: MouseEvent) => { if (e.detail === 2) { lauf.waehle([v.nr]); g.fahreZu(v.lage); } else lauf.waehle([v.nr], e.shiftKey); g.zeigeAn(); } },
       artbild(v.art), h('span', { class: 'was' }, h('b', {}, v.name), h('small', {}, wort)),
       h('span', { class: 'werte' }, h('span', { class: 'kraft' }, h('i', { style: `width:${staerke}%` })), h('span', { class: `mut${wankt ? ' wankt' : ''}` }, ...[0, 1, 2, 3, 4].map(i => h('i', { class: i < mut ? 'voll' : '' })), wankt && h('u', {}, '▼'))),

@@ -41,7 +41,7 @@ export class Blatt {
     malePlan(skizze, stadt, wir, b.plan, lauf.eigene().map(v => ({ art: v.art, name: v.name, ort: v.lage })), stadtzustand(k, wir));
     this.lege(BESPRECHUNG.akte, h('section', { class: 'papier gblatt' },
       h('figure', {}, skizze, h('figcaption', {}, wir ? BESPRECHUNG.halten : BESPRECHUNG.legende)),
-      h('div', { class: 'gtext' }, h('small', { class: 'akte' }, BESPRECHUNG.akte), h('h1', { tabindex: -1 }, b.titel), h('p', {}, b.text),
+      h('div', { class: 'gtext' }, h('small', { class: 'kopfzeile' }, BESPRECHUNG.akte), h('h1', { tabindex: -1 }, b.titel), h('p', {}, b.text),
         h('h2', {}, `${BESPRECHUNG.plan}: ${b.plan.name}`), h('ol', {}, ...b.plan.schritte.map(([fett, dann]) => h('li', {}, h('b', {}, fett), ` ${dann}`))),
         b.plaene.length > 1 && h('div', { class: 'reihe plaene', role: 'group', 'aria-label': BESPRECHUNG.andere }, h('small', {}, BESPRECHUNG.andere), ...b.plaene.map(p => h('button', { class: 'taste', 'aria-pressed': String(p.id === b.plan.id), onclick: () => { lauf.nimmPlan(p.id); this.zeigeBesprechung(); this.frischBis = 0; this.dialog.querySelector<HTMLElement>('.plaene [aria-pressed="true"]')?.focus(); } }, p.name))),
         h('p', { class: 'merke' }, h('b', {}, BESPRECHUNG.merke), ` ${b.merke}`),
@@ -58,7 +58,7 @@ export class Blatt {
     if (!b) return;
     const zeile = (name: string, [du, er]: readonly Kind[]) => h('tr', {}, h('th', { scope: 'row' }, name), h('td', {}, du), h('td', {}, er)), von = (i: 0 | 1): string => fuelle(SCHLUSS.von, { n: b.gewichen[i], alle: b.verbaende[i] });
     this.lege(b.titel, h('section', { class: 'papier gblatt schmal' },
-      h('small', { class: 'akte' }, fuelle(SCHLUSS.akte, { m: Math.floor(b.sekunden / 60), s: String(b.sekunden % 60).padStart(2, '0') })), h('h1', { tabindex: -1 }, b.titel), h('p', {}, b.satz),
+      h('small', { class: 'kopfzeile' }, fuelle(SCHLUSS.akte, { m: Math.floor(b.sekunden / 60), s: String(b.sekunden % 60).padStart(2, '0') })), h('h1', { tabindex: -1 }, b.titel), h('p', {}, b.satz),
       b.gruende.length ? h('h2', {}, SCHLUSS.warum) : null, b.gruende.length ? h('ol', { class: 'gruende' }, ...b.gruende.map(x => h('li', {}, h('b', {}, x.titel), ` ${x.satz}`))) : null,
       h('table', {}, h('thead', {}, h('tr', {}, h('td', {}), h('th', { scope: 'col' }, SCHLUSS.du), h('th', { scope: 'col' }, SCHLUSS.gegner))), h('tbody', {}, zeile(SCHLUSS.ausgefallen, b.ausgefallen.map(String)), zeile(SCHLUSS.gefangen, b.gefangen.map(String)), zeile(SCHLUSS.gewichen, [von(0), von(1)]))),
       h('p', { class: 'ernst' }, h('b', {}, SCHLUSS.preis), ` ${b.preis.saetze.join(' ')}`),

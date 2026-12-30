@@ -1,6 +1,6 @@
 import { anlaesse, BEFEHLSTEXTE, besprechung, DAUER, sprengungIn, zeitleiste, type Anlass, type Marke, type Verbandsansicht } from '../../schlachtsicht';
 import type { Gefechtslauf } from './lauf';
-import { HALTUNG, LISTE, RAT, TUT, type Zeile } from './texte';
+import { DECKUNG, HALTUNG, LISTE, RAT, TUT, type Zeile } from './texte';
 
 /** Setzt {v}, {g}, {b} und {n} ein */
 export const setzeEin = (z: Zeile, werte: Record<string, string | number>): Zeile => z.map(t => t.replace(/\{(\w+)\}/g, (_, k: string) => String(werte[k] ?? ''))) as unknown as Zeile;
@@ -26,7 +26,8 @@ export function leitzeile(l: Gefechtslauf): Leitzeile | null {
 }
 
 /** Zweite Zeile in der Liste der Verbände */
-export function lagewort(v: Verbandsansicht): string {
+export function lagewort(v: Verbandsansicht, stellt = false): string {
+  if (stellt) return DECKUNG[v.deckung];
   const wort = HALTUNG[v.haltung] ?? (v.abgeschnitten ? LISTE.abgeschnitten : v.befehl === 'unterstuetzen' ? v.feuertAuf ? TUT.unterstuetzen : LISTE.bereit : v.haltung === 'geht' && v.befehl ? TUT[v.befehl] : v.feuertAuf ? LISTE.kaempft : v.haltung === 'duckt' ? LISTE.duckt : TUT.halten);
   return v.vonDir ? `${wort}, ${LISTE.duFuehrst}` : wort;
 }
