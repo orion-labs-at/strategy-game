@@ -133,7 +133,7 @@ export const SITZUNG = {
 
 export const ALTNEU = { titel: 'Alt oder neu', ihm: 'Sind die Trümmer weg, baut {name} die Innenstadt auf.', behalten: '{stadt} mache ich selbst', abgeben: '{stadt} dem Aufbau überlassen' } as const;
 
-export const WAHLABEND = { titel: 'Dein Kabinett: ', text: '{n} {n|Aufgabe|Aufgaben} geschafft.', ohne: 'Keine Aufgabe geschafft.' } as const;
+export const WAHLABEND = { titel: 'Dein Kabinett: ', text: '{n} {n|Aufgabe|Aufgaben} geschafft.', ohne: 'Keine Aufgabe geschafft.', lehre: 'Oder gib deinem Kabinett die Aufgabe „{titel}“.' } as const;
 
 export const REGLERTEXT = {
   titel: 'Wie viel willst du selbst entscheiden?',

@@ -1,6 +1,7 @@
 import type { Ereignisart } from './ereignisse';
 import type { Gesetz, Gruppe } from './politik';
 import { ideeZu } from './schnapsideen';
+import type { Thema } from './themen';
 import { WOHNEN } from './wirtschaft';
 
 /**
@@ -199,6 +200,10 @@ export const AUFGABEN = {
 export type Aufgabe = keyof typeof AUFGABEN;
 export const AUFGABENLISTE = Object.keys(AUFGABEN) as Aufgabe[];
 export const aufgabenwerte = (a: Aufgabe): Aufgabenwerte => AUFGABEN[a];
+/** Mit welcher Aufgabe ein Minister dir das abnimmt, was dich Stimmen kostet */
+export const AUFGABE_GEGEN: Partial<Record<Thema, Aufgabe>> = {
+  hunger: 'brot', kaelte: 'kohle', wohnungsnot: 'wohnungen', enge: 'wohnungen', leute: 'wohnungen', wohnen: 'guteHaeuser', gueter: 'gueter', truemmer: 'raeumen', strom: 'strom', lohnsteuer: 'steuernRunter', gewinnsteuer: 'steuernRunter', brotpreis: 'steuernRunter',
+};
 /** Aufgaben mit einem Ort */
 export const MIT_BEZIRK: readonly Aufgabe[] = ['keinStreik', 'bezirk'];
 export const AUFGABENREGEL = {

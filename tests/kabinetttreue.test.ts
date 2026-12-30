@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ausText, alsText, fuehreAus, ministerVon, monat, neuePartie, profilVon, schritt, schritteProMonat, treuewert, vorhaben, landrat, type Aktion, type Minister, type Partie, type Staat } from '../src/logik';
 import { aendereTreue, gehtFremd, merkeBefehl, treueMonat } from '../src/logik/treue';
+import { waehle } from '../src/logik/wahl';
 import { kabinett } from '../src/kabinettsicht';
 import { ABWEG, AMTLISTE, MINISTER, MINISTERLISTE, ministerwerte, TREUE, TREUEGRUENDE, type Amt, type MinisterNr, type Treuegrund } from '../src/werte/kabinett';
 
@@ -16,6 +17,20 @@ const allein = (wer: MinisterNr): { p: Partie; s: Staat; x: Minister; amt: Amt }
 /** Stellt die Uhr weiter, ohne dass das Land weiterläuft, und macht nur den Monatswechsel des Kabinetts */
 const spaeter = (p: Partie, n = 1): void => { for (let i = 0; i < n; i++) { p.takt += schritteProMonat(p); treueMonat(p, p.staaten[0]); } };
 const zaehle = (x: Minister, art: Treuegrund): number => x.gruende.filter(g => g.art === art).reduce((n, g) => n + g.wert, 0);
+
+describe('Wahlabend', () => {
+  it('die Lehre nennt auch die passende Aufgabe, aber nur mit Kabinett', () => {
+    for (const mit of [true, false]) {
+      const p = land(5), [s] = p.staaten;
+      if (mit) mach(p, { art: 'ernenne', amt: 'wirtschaft', wer: 'brosig' });
+      for (const b of s.bezirke) b.suchende = b.einwohner;
+      waehle(p, s);
+      const { lehre } = s.politik.letzteWahl!;
+      expect(lehre).toContain('Wohnungsnot');
+      expect(lehre!.endsWith('Oder gib deinem Kabinett die Aufgabe „Ein Dach für alle“.')).toBe(mit);
+    }
+  });
+});
 
 describe('Treue', () => {
   it('jeder Grund hat eine Zahl, und Ehrgeizige tragen mehr nach', () => {
