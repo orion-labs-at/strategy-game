@@ -657,7 +657,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Ablauf: Besprechung, Aufstellung, Gefecht, Wendepunkt, Ende, Auswertung (6) | gebaut | Gefecht um Wien, 4.6 erster Teil |
 | Echte Entscheidungen: Brücke oder Umweg, Artillerie, Rückzug, Reserve (4) | gebaut | `src/logik/schlacht/`, Maße in `REGELN.md`, Abschnitt 25 |
 | Lesbares Bild, Sicht nur, wo eigene Truppen stehen, Schäden an Häusern (3) | gebaut | `src/ansicht/schlacht/`, `schlachtsicht.ts` |
-| Vier Prüfungen, etwa ohne Erklärung verständlich und auf „Einfach“ flüssig (4) | teils gebaut | Gemessen: Beide Seiten können gewinnen, frontal scheitert, der General bleibt eine gute Wahl. Offen sind ein Neuling am Spiel und die Flüssigkeit auf einem schwachen PC mit echter Grafikkarte |
+| Vier Prüfungen, etwa ohne Erklärung verständlich und auf „Einfach“ flüssig (4) | teils gebaut | Gemessen: Beide Seiten können gewinnen, frontal scheitert, der General bleibt eine gute Wahl, und der Knopf „Nach Plan“ führt Schritt für Schritt durch das erste Gefecht. Offen sind ein Neuling am Spiel und die Flüssigkeit auf einem schwachen PC mit echter Grafikkarte |
 
 ### 53. Wie lange Städte standhalten
 

@@ -1056,7 +1056,8 @@ Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ände
 
 **Ziel und Ende.** Ein Gefecht dauert höchstens 8 Minuten.
 - Der Angreifer gewinnt sofort, wenn die Altstadt ganz ihm gehört, oder wenn er nach 8 Minuten ihr Besitzer ist. Sonst gewinnt der Verteidiger
-- Hat eine Seite nur noch ein Drittel ihrer Infanterie, verliert sie sofort
+- Hat eine Seite nur noch ein Drittel ihrer Infanterie, verliert sie sofort. Ein Balken über deinen Verbänden zeigt, wie viel noch da ist, mit einer Marke bei einem Drittel. Bei der Hälfte warnt der Funk
+- In der letzten Minute sagt der Funk, worauf es ankommt
 - Dazu kommen Aufgeben und der freie Abzug (siehe Wendepunkt)
 
 **Truppen.** Angreifer: viermal Infanterie, ein Panzerverband, eine Artillerie. Verteidiger: viermal Infanterie und drei Barrikaden. Jeder Verband hat Stärke 0 bis 100 und Moral 0 bis 100.
@@ -1067,9 +1068,15 @@ Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ände
 | Panzer | 9 (in engen Straßen die Hälfte) | 5 | 0,85 | 7 | 2 |
 | Artillerie | 7 | 2 | 0,45 | 5 bis 22 | 2 |
 
-**Befehle.** Vorrücken, halten, umgehen (Bogen um bekannte Gegner, ohne zu schießen), unterstützen (nur Artillerie) und zurück. Vor jedem Befehl zeigt die Vorschau Weg, Zeit und Deckung. Geht etwas nicht, steht der Grund dabei. „General übernimmt“ gibt alles ab. Wem du danach selbst einen Befehl gibst, der folgt dir, bis der General wieder übernimmt.
+**Befehle.** Vorrücken, halten, umgehen (Bogen um bekannte Gegner, ohne zu schießen), unterstützen (nur Artillerie) und zurück. Vor jedem Befehl zeigt die Vorschau Weg, Zeit und Deckung. Geht etwas nicht, steht der Grund dabei, auch wenn nur einer der Gewählten nicht mitkann.
+- **Vorrücken:** Wer ankommt und einen Gegner in 5 Feldern nicht im Blick hat, geht weiter bis zu einem Platz mit Sicht. Zwei Verbände stehen nie auf demselben Fleck, und wer dicht hinter eigenen Leuten hergeht, wird langsamer
+- **Zurück** heißt nach hinten: in ein Haus, das kein bekannter Gegner sieht, nie weiter weg vom eigenen Rand. Der eigene Boden darf dafür 20 Felder Umweg kosten. Tiefer geht es nur, wenn dort eigener Boden ist und sonst nichts bleibt
+- **Aussicht:** Zielst du auf einen bekannten Gegner, steht im Pfeil, ob der Sturm wohl gelingt, eng wird oder scheitert, und was hilft. Gerechnet wird eigene Kraft durch geschätzte Kraft im Umkreis von 6 Feldern, ab 1,9 gut, unter 1,4 schlecht. Wer gerade beschossen wird, zählt nur drei Viertel. Es zählt nur, was deine Seite weiß
+- **Nach Plan:** Im Gefecht sagt eine Zeile den nächsten Schritt aus der Besprechung, und ein Knopf (Taste P) führt ihn aus. Der Schritt wartet, bis der Trupp beisammen ist, 6 Sekunden niemand getroffen wurde und die Artillerie 40 Sekunden auf den nächsten Ort geschossen hat (`NACHPLAN`). Wen du anders einsetzt, den lässt der Plan in Ruhe
 
-**Sicht.** Du siehst nur, was deine Leute sehen: 11 Felder weit, jemanden in Deckung nur 4 Felder. Wer schießt, verrät sich 3 Sekunden lang. Alte Stellungen bleiben 60 Sekunden blass stehen. Der gegnerische General weiß und darf nicht mehr als du.
+„General übernimmt“ gibt alles ab. Wem du danach selbst einen Befehl gibst, der folgt dir, bis der General wieder übernimmt.
+
+**Sicht.** Du siehst nur, was deine Leute sehen: 11 Felder weit, jemanden in Deckung nur 4 Felder. Wer schießt, verrät sich 3 Sekunden lang. Alte Stellungen bleiben 60 Sekunden blass stehen. Der gegnerische General weiß und darf nicht mehr als du. Eine Ausnahme gilt für beide Seiten: Gehören dem Gegner 15 % eines Viertels, melden es die Anwohner dem Besitzer, auch wenn dort niemand von ihm steht. „Gegner in Sicht“ kommt je Viertel höchstens alle 90 Sekunden.
 
 **Schießen.** Verlust je Sekunde = 0,6 × eigene Kraft ÷ Kraft des Ziels × eigene Stärke, mit 20 % Streuung. Kraft = Angriff oder Abwehr × Ort × Moral.
 - Abwehr zählt, wer im eigenen Viertel seit 3 Sekunden steht. Im Haus, im Schutt oder hinter einer Barrikade kommt der Wert des Viertels dazu: Vorstadt 1,1, Bahnhof 1,2, Industrie 1,4, Altstadt 1,5. Im fremden Viertel bringt ein Haus nur 0,15
@@ -1092,33 +1099,39 @@ Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ände
 
 Eine Frage an dich hält das Gefecht an. Führt der General, antwortet er nach 3 Sekunden selbst.
 
-**Der General** denkt alle 2 Sekunden, für beide Seiten gleich. Der Angreifer wählt mit dem Startwert Brücke, außen herum oder Zange, der Verteidiger Riegel, Altstadt oder vorn. Er sammelt, lässt beschießen und stürmt dann mit allen zugleich, zieht Müde heraus, bleibt eine Weile bei seinen Entscheidungen und geht nach 60 % der Zeit geradewegs auf die Altstadt.
+**Der General** denkt alle 2 Sekunden, für beide Seiten gleich. Der Angreifer wählt mit dem Startwert Brücke, außen herum oder Zange, der Verteidiger Riegel, Altstadt oder vorn. Führst du den Angriff, schlägt er immer außen herum vor: über Hafen, Werk und Bahnhof in die Altstadt. Er sammelt, lässt beschießen und stürmt dann mit allen zugleich, zieht Müde heraus, bleibt eine Weile bei seinen Entscheidungen und geht nach 60 % der Zeit geradewegs auf die Altstadt. Führt er für dich, sagt er in einer Zeile an, was er vorhat, und die Kamera folgt den Kämpfen. Im Bericht steht dann, dass er geführt hat.
 
-**Auswertung.** Das Gefecht führt Buch, was Stellung, Barrikaden, Artillerie, Überzahl, Brücke, Verstärkung, Moral und Gefangene gebracht haben. Genannt werden die zwei Gründe, die am weitesten vom durchschnittlichen Gefecht abweichen (`UEBLICH`). „Ausgefallen“ umfasst alle Verluste, gefeiert wird nichts.
+**Auswertung.** Das Gefecht führt Buch, was Stellung, Barrikaden, Artillerie, Überzahl, Brücke, Verstärkung, Moral und Gefangene gebracht haben. Genannt werden die zwei Gründe, die am weitesten vom durchschnittlichen Gefecht abweichen (`UEBLICH`), und nur solche, die auch stimmen: Wer in der Altstadt war, kam nicht zu spät, und wer lange schießen ließ, hat die Artillerie nicht vergessen. „Ausgefallen“ umfasst alle Verluste, gefeiert wird nichts.
 
-**Gemessen** an je 40 festen Startwerten, mit Skripten in `tests/schlachthilfen.ts`. Prozent sind Siege des Angreifers:
+**Gemessen** an je 40 festen Startwerten, gegen einzelne Stellungen an 20, mit Skripten in `tests/schlachthilfen.ts`. Prozent sind Siege des Angreifers, in Klammern an 120 anderen Startwerten. „Mit Skript“ heißt: Es führt jede Sekunde nach, rund hundertmal je Gefecht.
 
 | Angreifer | Verteidiger | Siege | Dauer im Mittel |
 |---|---|---|---|
-| General | General | 55 % (an 120 anderen Startwerten 53 %) | 7:13 |
-| Guter Plan: gemeinsam außen herum, erst beschießen, dann stürmen | General | 80 % (an 120 anderen 85 %) | 6:00 |
-| Derselbe Plan über die Brücke | General | 13 % | 5:12 |
-| Frontal über die Brücke ohne Artillerie | General | 0 % | 2:19 |
-| Außen herum ohne Artillerie und ohne Sammeln | General | 0 % | 5:09 |
-| Fünf Minuten beschießen, dann frontal | General | 0 % | 7:49 |
+| General | General | 53 % (63 %) | 6:55 |
+| Nur der Knopf „Nach Plan“, außen herum, rund 8 Klicks | General | 55 % (an 40 anderen 63 %) | 6:13 |
+| Der gezeigte Plan außen herum mit 12 einzelnen Befehlen | General | 43 % (58 %) | 6:25 |
+| Derselbe Plan mit Skript: gemeinsam, erst beschießen, dann stürmen | General | 70 % (76 %) | 6:14 |
+| Nur der Knopf „Nach Plan“, über die Brücke, rund 6 Klicks | General | 73 % (an 40 anderen 90 %) | 6:44 |
+| Über die Brücke mit 7 Befehlen und kurzem Beschuss | General | 0 % | 4:19 |
+| Über die Brücke mit Skript und kurzem Beschuss | General | 18 % (13 %) | 5:45 |
+| Nur der Knopf „Nach Plan“, Zange, rund 11 Klicks | General | 5 % | 5:33 |
+| Frontal über die Brücke ohne Artillerie | General | 0 % | 2:22 |
+| Außen herum ohne Artillerie und ohne Sammeln | General | 0 % | 5:23 |
+| Fünf Minuten beschießen, dann frontal | General | 0 % | 7:56 |
 | Tut nichts | General | 0 % | 8:00 |
-| General | Tut nach der Aufstellung nichts | 70 % (an 120 anderen 69 %) | 6:12 |
-| General | Alle in der Altstadt | 80 % | 5:46 |
-| General | Alle zwischen Industrie und Tor | 55 % | 6:46 |
-| Guter Plan außen herum | Alle in der Altstadt | 13 % | 7:37 |
-| Guter Plan außen herum | Alle zwischen Industrie und Tor | 8 % | 6:33 |
-| Guter Plan über die Brücke | Alle zwischen Industrie und Tor | 100 % | 4:54 |
+| General | Tut nach der Aufstellung nichts | 60 % (63 %) | 6:18 |
+| General | Alle in der Altstadt | 60 % | 6:16 |
+| General | Alle zwischen Industrie und Tor | 50 % | 6:59 |
+| Außen herum mit Skript | Alle in der Altstadt | 100 % | 5:29 |
+| Außen herum mit Skript | Alle zwischen Industrie und Tor | 20 % | 7:09 |
+| Über die Brücke mit Skript | Alle zwischen Industrie und Tor | 100 % | 6:13 |
+| Über die Brücke mit Skript | Alle in der Altstadt | 5 % | 7:03 |
 
-Der gute Plan ist also nicht immer gut: Wer ihn erwartet, hält ihn auf, und dann steht die Brücke offen. Unter den neun Paaren der Generalspläne liegt der Angreifer zwischen 40 % und 83 %.
+Kein Plan ist also immer gut: Wer außen herum erwartet, hält es auf, und dann steht die Brücke offen. Umgekehrt genauso. Unter den neun Paaren der Generalspläne liegt der Angreifer zwischen 15 % (Zange gegen Riegel) und 83 %, je Angriffsplan im Mittel zwischen 54 % und 59 %. Die Zange von Hand zu führen ist schwer, das steht auch in der Besprechung.
 
-- **Verluste in gewonnenen Gefechten:** Der General verliert 213 Punkte Stärke von 600, der gute Plan 161
-- **Verhalten des Generals je Gefecht und Seite:** Es läuft höchstens 0,7-mal jemand weit weg und wieder zurück, 1,1-mal ändert einer in 20 Sekunden viermal sein Ziel, 0,7-mal sieht einer 40 Sekunden lang zu, während nebenan gekämpft wird, 0,2-mal stürmt einer allein gegen mehrere. Untätig im Feuer steht niemand
-- **Rechenzeit:** rund 0,1 Tausendstelsekunden je Schritt
+- **Verluste in gewonnenen Gefechten:** Der General verliert 206 Punkte Stärke von 600, der gute Plan mit Skript 146
+- **Verhalten des Generals je Gefecht und Seite:** Es läuft höchstens 1,2-mal jemand weit weg und wieder zurück, 1-mal ändert einer in 20 Sekunden viermal sein Ziel, 0,7-mal sieht einer 40 Sekunden lang zu, während nebenan gekämpft wird, 0,1-mal stürmt einer allein gegen mehrere
+- **Rechenzeit:** 0,1 bis 0,2 Tausendstelsekunden je Schritt
 - **Bild:** Je Bild zeichnet das Gefecht auf „Einfach“ höchstens 43 Mal und 162 000 Dreiecke, auf „Mittel“ 43 und 192 000, auf „Schön“ 61 und 211 000. Eine Partie braucht rund 60, 120 und 120 Mal und 310 000, 575 000 und 610 000 Dreiecke. Ein Bild ist im Gefecht auf jeder Stufe schneller fertig. Gemessen ohne Grafikkarte, auf einer echten fehlt die Probe noch
 - **Start und Ende:** Nach zehnmal Starten und Verlassen ist die Partie dahinter Zeichen für Zeichen dieselbe, und nach dreißigmal wächst der Speicher nicht mehr
 
