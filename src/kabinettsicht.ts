@@ -46,7 +46,7 @@ export interface Stuhlansicht {
   beimEntlassen: string[];
   entlassen: Aktion | null;
 }
-export interface Blase { amt: Amt; text: string; knoepfe: { text: string; aktion: Aktion | 'tisch' | 'aufgabe' | 'weg' }[] }
+export interface Blase { amt: Amt; text: string; knoepfe: { text: string; aktion: Aktion | 'tisch' | 'aufgabe' | 'gesetze' | 'weg' }[] }
 /** Alle drei Monate neu, höchstens drei Zeilen, das Schwerste zuerst. `nr` zählt die Berichte, dann merkst du, welcher neu ist. */
 export interface Lagebericht { nr: number; von: string; bis: string; zeilen: { amt: Amt; text: string }[] }
 /** Wessen Treue sich mit einer Antwort um wie viel ändert */
@@ -96,7 +96,7 @@ function urteilssatz({ urteil, monate, frist, geld, imMonat, vorhaben, zuTeuer }
   if (urteil === 'nicht') return monate > frist ? `Allein nicht zu schaffen: ${nameVon(x)} bräuchte etwa ${n(monate)}, Zeit sind ${frist}. Hilf mit.${kosten}` : `Allein nicht zu schaffen. Hilf mit.${kosten}`;
   if (zuTeuer) return `Zu schaffen, aber bis zur Wahl ist dann die Kasse leer.${kosten}`;
   if (aufgabenwerte(was).stichtag) return `${urteil === 'knapp' ? 'Das wird knapp' : 'Das reicht'}. Abgerechnet wird erst am letzten Tag, in ${frist === 1 ? 'einem Monat' : `${frist} Monaten`}.${kosten}`;
-  return `${urteil === 'reicht' ? 'Das reicht' : monate <= frist * AUFGABENREGEL.reicht ? `Die Zeit reicht, aber ${was === 'kasse' ? 'die Einnahmen schwanken' : 'Stimmung hängt an vielem'}` : 'Das wird knapp'}: etwa ${n(monate)}, Zeit sind ${frist}.${kosten}`;
+  return `${urteil === 'reicht' ? 'Das reicht' : monate <= frist * AUFGABENREGEL.reicht ? `Die Zeit reicht, aber ${aufgabenwerte(was).schwankt}` : 'Das wird knapp'}: etwa ${n(monate)}, Zeit sind ${frist}.${kosten}`;
 }
 function aufgabe(p: Partie, s: Staat, amt: Amt, x: Minister): Stuhlansicht['aufgabe'] {
   const a = x.aufgabe;
@@ -152,7 +152,7 @@ function gewicht(e: Bucheintrag): number {
 
 /* ---------- Was gerade ansteht ---------- */
 
-const SPAETER = { text: AUFGABE.spaeter, aktion: 'weg' } as const, ZUM_TISCH: Blase['knoepfe'] = [{ text: 'Zum Tisch', aktion: 'tisch' }, SPAETER];
+const SPAETER = { text: AUFGABE.spaeter, aktion: 'weg' } as const, ZUM_TISCH: Blase['knoepfe'] = [{ text: 'Zum Tisch', aktion: 'tisch' }, SPAETER], AUFGEBEN: Blase['knoepfe'] = [{ text: AUFGABE.naechste, aktion: 'aufgabe' }, SPAETER], ZU_DEN_GESETZEN: Blase['knoepfe'] = [{ text: 'Zu den Gesetzen', aktion: 'gesetze' }, SPAETER];
 /** Wer einen Besuch von dir verlangt hat, erinnert zwei Monate vorher daran und nennt gleich den Bezirk, in dem es am nötigsten ist. */
 const VORWARNUNG = { gesetz: 3, besuch: 2 }, NEULICH = 3;
 function hinfahren(p: Partie, s: Staat): Blase['knoepfe'] {
@@ -166,15 +166,15 @@ function blase(p: Partie, s: Staat): Blase | null {
   for (const { amt, x } of da) if (x.treue < TREUE.interna) return { amt, text: `${nameVon(x)} denkt ans Aufhören. ${x.gruende.find(g => g.wert < 0)?.text ?? ''}`.trim(), knoepfe: ZUM_TISCH };
   for (const { amt, x } of da) {
     const b = bedingung(p, x)!, { art } = ministerwerte(x.wer).bedingung;
-    if (b.stand === 'offen' && b.nochMonate !== null && (art === 'gesetz' || art === 'besuch') && b.nochMonate <= VORWARNUNG[art]) return { amt, text: fuelle(b.nochMonate ? VERSPROCHEN.rest : VERSPROCHEN.heute, { text: b.text, n: b.nochMonate }), knoepfe: art === 'besuch' ? hinfahren(p, s) : ZUM_TISCH };
+    if (b.stand === 'offen' && b.nochMonate !== null && (art === 'gesetz' || art === 'besuch') && b.nochMonate <= VORWARNUNG[art]) return { amt, text: fuelle(b.nochMonate ? VERSPROCHEN.rest : VERSPROCHEN.heute, { text: b.text, n: b.nochMonate }), knoepfe: art === 'besuch' ? hinfahren(p, s) : ZU_DEN_GESETZEN };
   }
   if (stilfrageOffen(p, s)) return { amt: 'wirtschaft', text: STILFRAGE.kurz, knoepfe: STILFRAGE.wahlen.map(w => ({ text: w.name, aktion: { art: 'stadtfrage', stil: w.stil } })) };
   // Wer etwas geschafft hat, sagt es dir selbst, sobald er wieder etwas übernehmen kann.
   for (const { amt, x } of da) if (!x.aufgabe && m >= x.aufgabeAb) {
     const e = kabinettVon(s).buch.find(y => y.amt === amt && y.wer === x.wer && y.art === 'aufgabe');
-    if (e?.gut && m - e.monat <= NEULICH && angebote(p, s, amt).length) return { amt, text: fuelle(AUFGABE.geschafft, { titel: e.text.replace(/^Geschafft: /, '') }), knoepfe: [{ text: AUFGABE.naechste, aktion: 'aufgabe' }, SPAETER] };
+    if (e?.gut && m - e.monat <= NEULICH && angebote(p, s, amt).length) return { amt, text: fuelle(AUFGABE.geschafft, { titel: e.text.replace(/^Geschafft: /, '') }), knoepfe: AUFGEBEN };
   }
-  for (const { amt, x } of da) if (!x.aufgabe && ministerwerte(x.wer).ehrgeiz >= TREUE.ehrgeizAb && m > x.erfolg && (m - x.erfolg) % TREUE.stillstand >= TREUE.stillstand - 2) return { amt, text: `${nameVon(x)} wartet seit ${inMonaten(m - x.erfolg).replace(/^in /, '')} auf eine Aufgabe.`, knoepfe: ZUM_TISCH };
+  for (const { amt, x } of da) if (!x.aufgabe && ministerwerte(x.wer).ehrgeiz >= TREUE.ehrgeizAb && m > x.erfolg && (m - x.erfolg) % TREUE.stillstand >= TREUE.stillstand - 2 && angebote(p, s, amt).length) return { amt, text: `${nameVon(x)} wartet seit ${inMonaten(m - x.erfolg).replace(/^in /, '')} auf eine Aufgabe.`, knoepfe: AUFGEBEN };
   return null;
 }
 

@@ -142,7 +142,7 @@ export class Kabinettsleiste {
   }
   private knoepfe(b: Blase): HTMLElement {
     const weg = (): void => { this.gelesen.set(this.zeigt, this.leitstand.lage.zeit.monat); this.stand = ''; this.zeichne(); };
-    const tu = (a: Blase['knoepfe'][number]['aktion']): void => { if (a === 'weg') weg(); else if (a === 'tisch') { weg(); this.antisch(); } else if (a === 'aufgabe') { weg(); this.oeffne(b.amt); } else { this.leitstand.tue(a); this.stand = ''; this.zeichne(); } };
+    const tu = (a: Blase['knoepfe'][number]['aktion']): void => { if (a === 'weg') weg(); else if (a === 'tisch') { weg(); this.antisch(); } else if (a === 'aufgabe') { weg(); this.oeffne(b.amt); } else if (a === 'gesetze') { weg(); this.leitstand.staat.schlageAuf('gesetze'); } else { this.leitstand.tue(a); this.stand = ''; this.zeichne(); } };
     return h('div', { class: 'kb-reihe' }, ...b.knoepfe.length ? b.knoepfe.map((x, i) => h('button', { class: i > 1 || x.aktion === 'weg' ? 'kb-verweis' : `kb-taste${i ? '' : ' haupt'}`, 'data-merk': `k${i}`, onclick: () => tu(x.aktion) }, x.text)) : [h('button', { class: 'zu', 'data-merk': 'weg', 'aria-label': LEISTE.zu, onclick: weg }, '×')]);
   }
 }

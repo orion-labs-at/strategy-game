@@ -91,10 +91,9 @@ export function schaetze(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bezirk?: n
   const n = Math.max(0, Math.ceil((was === 'guteHaeuser' ? ladenluecke(s, m) : rest - dazu) / w.jeVorhaben - 1e-9)), vorhaben = n + Number(n > 0 && !!preis && eintraege(preis.kosten).some(([ware, menge]) => s.vorrat[ware] < menge));
   const steuer = was === 'steuernRunter' ? STEUERLISTE.reduce((n, t) => { const f = steuerfolgen(p, s.nr, t, s.steuern[t] - STEUERREGEL.schritt); return n + f.jetzt - f.einnahme; }, 0) / STEUERLISTE.length * Math.ceil(rest / STEUERREGEL.schritt) : 0;
   const geld = was === 'raeumen' ? rest * gebaeudeWerte('ruine').raeumen!.geld : preis ? n * preis.geld : amt === 'inneres' ? vorhaben * BESUCH.kosten : 0;
-  const { urteil, monate } = w.stichtag ? streikurteil(p, s, frist, bezirk ?? a?.bezirk) : was === 'kasse' ? sparurteil(p, s, frist, rest) : { monate: Math.max(bisFertig(x, a?.getan ?? x.getan, vorhaben) + (was === 'guteHaeuser' ? WOHNEN.aufstiegNach : 0) + (was === 'bezirk' ? bisBesuch(p, s, bezirk ?? a?.bezirk) : 0), rest > 0 ? (w.mindestens ?? 0) - (a ? m - a.seit : 0) : 0), urteil: null };
-  // Stimmung hängt an vielem. Sicher ist sie deshalb nie, auch wenn die Zeit reicht.
+  const { urteil, monate } = w.stichtag ? streikurteil(p, s, frist, bezirk ?? a?.bezirk) : was === 'kasse' ? sparurteil(p, s, frist, rest) : { monate: Math.max(bisFertig(x, a?.getan ?? x.getan, vorhaben) + Math.min(w.danach ?? 0, a ? frist : Infinity) + (was === 'bezirk' ? bisBesuch(p, s, bezirk ?? a?.bezirk) : 0), rest > 0 ? (w.mindestens ?? 0) - (a ? m - a.seit : 0) : 0), urteil: null };
   const zuTeuer = steuer > 0 && spielraum(p, s) - WEITBLICK.baugeld < steuer;
-  return { bis, vorhaben, monate, frist, zuTeuer, geld: Math.max(0, Math.round(geld)), imMonat: Math.round(steuer), urteil: urteil ?? (monate <= frist * R.reicht ? zuTeuer || was === 'bezirk' ? 'knapp' : 'reicht' : monate <= frist * R.knapp ? 'knapp' : 'nicht') };
+  return { bis, vorhaben, monate, frist, zuTeuer, geld: Math.max(0, Math.round(geld)), imMonat: Math.round(steuer), urteil: urteil ?? (monate <= frist * R.reicht ? zuTeuer || w.schwankt ? 'knapp' : 'reicht' : monate <= frist * R.knapp ? 'knapp' : 'nicht') };
 }
 /** Gehört das Vorhaben nach `getan` anderen der Aufgabe, die nach `seit` Vorhaben kam? Das erste immer, dann jedes zweite. Wer gern Neues anfängt, lässt davon jedes vierte liegen. */
 export function istDran(x: Minister, seit = 0, getan = x.getan): boolean {

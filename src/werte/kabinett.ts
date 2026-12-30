@@ -1,6 +1,7 @@
 import type { Ereignisart } from './ereignisse';
 import type { Gesetz, Gruppe } from './politik';
 import { ideeZu } from './schnapsideen';
+import { WOHNEN } from './wirtschaft';
 
 /**
  * Das Kabinett in Zahlen: drei Ämter, neun Personen, ihre Aufgaben und Richtlinien und wem welche Akte gehört. Nur in `land`.
@@ -173,6 +174,10 @@ export interface Aufgabenwerte {
   jeVorhaben: number;
   /** So lange braucht auch der Schnellste: Baustellen und Werke laufen erst an. Nur für die Schätzung */
   mindestens?: number;
+  /** Und so lange nach dem letzten Vorhaben noch: Ein Kraftwerk will gebaut sein, ein Haus wird erst nach Monaten besser. Nur für die Schätzung */
+  danach?: number;
+  /** Hängt an Ernte oder Stimmung: Sicher ist es nie, auch wenn die Zeit reicht. */
+  schwankt?: string;
   /** Nur in diesen Monaten im Angebot, 0 = Januar */
   nur?: readonly number[];
   /** So viele Monate Pause bis zur selben Aufgabe, sonst gilt `AUFGABENREGEL.sperre` */
@@ -181,15 +186,15 @@ export interface Aufgabenwerte {
 export const AUFGABEN = {
   raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 8, monate: 14, jeVorhaben: 3, mindestens: 10 },
   wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 40, monate: 14, jeVorhaben: 11 },
-  guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03, mindestens: 10 },
+  guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03, mindestens: 10, danach: WOHNEN.aufstiegNach },
   gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 14, jeVorhaben: 90, mindestens: 10 },
-  strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10, mindestens: 10 },
-  brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 14, jeVorhaben: 28, mindestens: 10 },
+  strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10, mindestens: 10, danach: 4 },
+  brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 14, jeVorhaben: 28, mindestens: 10, schwankt: 'die Ernte schwankt' },
   kohle: { amt: 'wirtschaft', titel: 'Warme Stuben', text: '{n} Kohle mehr im Lager als heute', einheit: 'Kohle', menge: 40, monate: 9, jeVorhaben: 40, nur: [3, 4, 5, 6] },
   steuernRunter: { amt: 'finanzen', titel: 'Runter mit den Steuern', text: 'Alle Steuersätze zusammen um {n} Punkte senken', einheit: 'Punkte', menge: 10, monate: 12, jeVorhaben: 5 },
-  kasse: { amt: 'finanzen', titel: 'Leg etwas zurück', text: '{n} Geld mehr in der Kasse als heute', einheit: 'Geld', menge: 80, monate: 9, jeVorhaben: 30 },
+  kasse: { amt: 'finanzen', titel: 'Leg etwas zurück', text: '{n} Geld mehr in der Kasse als heute', einheit: 'Geld', menge: 80, monate: 9, jeVorhaben: 30, schwankt: 'die Einnahmen schwanken' },
   keinStreik: { amt: 'inneres', titel: 'Kein Streik {im}', text: 'Bis zum Stichtag wird {im} nicht gestreikt', einheit: 'Monate', menge: 1, monate: 12, stichtag: true, jeVorhaben: 1, sperre: 3 },
-  bezirk: { amt: 'inneres', titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 12, jeVorhaben: 5, sperre: 3 },
+  bezirk: { amt: 'inneres', titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 12, jeVorhaben: 5, sperre: 3, schwankt: 'Stimmung hängt an vielem' },
 } as const satisfies Record<string, Aufgabenwerte>;
 export type Aufgabe = keyof typeof AUFGABEN;
 export const AUFGABENLISTE = Object.keys(AUFGABEN) as Aufgabe[];
@@ -211,7 +216,7 @@ export const AUFGABENREGEL = {
   /** Auf mindestens so viele Monate wird die Kasse verteilt, wenn es um dauerhaft niedrigere Steuern geht. */
   kassensturz: 6,
   /** Im ersten halben Jahr laufen Werke und Einnahmen erst an. So voll sind die Läden dann mindestens gerechnet, und so viel bleibt im Monat mindestens übrig. */
-  anlauf: { bis: 6, laden: 0.4, saldo: 30 },
+  anlauf: { bis: 6, laden: 0.37, saldo: 30 },
 };
 
 /* ---------- Richtlinien ---------- */

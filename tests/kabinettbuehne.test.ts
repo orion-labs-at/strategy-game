@@ -143,6 +143,14 @@ describe('Aufgaben und Fragen', () => {
     expect(p.da()).toBe(false);
   });
 
+  it('eine Frist mit Gesetz führt gleich zu den Gesetzen', () => {
+    const p = leiste(mit({ amt: 'finanzen', text: '„In zwölf Monaten gibt es die Volksrente.“ Dafür bleiben noch 3 Monate.', knoepfe: [{ text: 'Zu den Gesetzen', aktion: 'gesetze' }, { text: 'Später', aktion: 'weg' }] })), auf: string[] = [];
+    Object.assign(p.l, { staat: { schlageAuf: (r: string) => { auf.push(r); } } });
+    expect(p.da()).toBe(true);
+    p.blase().alle('button')[0].onclick!();
+    expect(auf).toEqual(['gesetze']);
+  });
+
   it('„Alt oder neu?“ wartet die Einführung ab, ein drohender Rücktritt nicht', () => {
     const k = besetzt(), wahlen = k.staedte.wahlen.map(w => ({ text: w.name, aktion: w.aktion }));
     expect(leiste({ ...k, staedte: { ...k.staedte, offen: true }, blase: { amt: 'wirtschaft', text: 'Alt oder neu?', knoepfe: wahlen } }, true).da()).toBe(false);
