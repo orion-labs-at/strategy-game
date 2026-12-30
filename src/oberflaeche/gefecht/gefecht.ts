@@ -123,8 +123,8 @@ export class Gefecht {
     this.feld.classList.toggle('zielt', !!lauf.befehl || zieht === 'pfeil');
     this.feld.classList.toggle('trifft', t?.verband != null && !lauf.befehl);
     return {
-      schlacht: lauf.k, wir: lauf.wir, rest: lauf.rest, sekunden: lauf.sekunden, uhr: ruhig ? 2 : this.uhr, auswahl: lauf.auswahl, ruhig, rahmen: this.rahmen,
-      zeiger: t || stelle >= 0 ? { verband: t?.verband ?? undefined, stelle: phase === 'aufstellung' && lauf.wir && stelle >= 0 ? stelle : undefined, feld: t?.feld ?? undefined } : null,
+      schlacht: lauf.k, wir: lauf.wir, rest: lauf.rest, sekunden: lauf.sekunden, uhr: ruhig ? 2 : this.uhr, auswahl: lauf.auswahl, ruhig, rahmen: this.rahmen, belegt: this.leisten.belegt,
+      zeiger: t || stelle >= 0 ? { verband: stellt ? undefined : t?.verband ?? undefined, stelle: phase === 'aufstellung' && lauf.wir && stelle >= 0 ? stelle : undefined, feld: t?.feld ?? undefined } : null,
       pfeil: this.probe?.pfeil ?? null, zeigt: phase === 'aufstellung' ? 'aufstellung' : phase !== 'gefecht' || !lauf.befehl && zieht !== 'pfeil' ? null : lauf.befehl === 'unterstuetzen' || !lauf.befehl && lauf.hatRohre() ? 'reichweite' : 'deckung',
       zieht: stellt && platz && lauf.auswahl.length === 1 ? { nr: lauf.auswahl[0], feld: platz.feld, geht: platz.geht } : null,
     };
@@ -149,7 +149,7 @@ export class Gefecht {
   }
   /** Der Spieler hat selbst geschoben, gedreht oder gezoomt. Die Regie hält sich eine Weile zurück. */
   gelenkt(): void { this.griff = this.uhr; }
-  fahreZu(ort: Punkt): void { this.gelenkt(); this.buehne.blick.fahreZu(ort, this.ruhig); }
+  fahreZu(ort: Punkt, nah = false): void { this.gelenkt(); this.buehne.blick.fahreZu(ort, this.ruhig, nah); }
   /** Wandert die Marke aus dem Bild, kommt die Kamera nach. */
   folgeMarke(): void { if (this.lauf.marke >= 0) { const p = this.lauf.punkt(this.lauf.marke); if (weit(p, this.mitte()) > REGIE.weit) this.fahreZu(p); } }
   /** Wer dem General zuschaut, sieht von selbst, wo etwas geschieht. Ohne neuen Funk zählt, wo gerade geschossen wird. */
@@ -157,7 +157,7 @@ export class Gefecht {
     const { lauf } = this;
     if (!lauf.general || lauf.auswahl.length || this.ruhig || this.uhr - this.griff < REGIE.nachGriff || this.uhr - this.regie < REGIE.abstand) return;
     const im = verbandsansichten(lauf.k, lauf.wir).filter(v => v.deiner && (v.feuertAuf || v.unterBeschuss)), ziel = wo ?? (im.length ? im.reduce((a, b) => weit(b.lage, this.mitte()) < weit(a.lage, this.mitte()) ? b : a).lage : null);
-    if (ziel && weit(ziel, this.mitte()) > REGIE.weit) { this.regie = this.uhr; this.buehne.blick.fahreZu(ziel); }
+    if (ziel && weit(ziel, this.mitte()) > REGIE.weit) { this.regie = this.uhr; this.buehne.blick.fahreZu(ziel, false, true); }
   }
 
   /* ---------- Ton ---------- */
@@ -206,7 +206,7 @@ export class Gefecht {
       case 'alle': lauf.alle(); break;
       case 'naechster': lauf.naechster(e.schritt); this.zeigeWahl(); break;
       case 'general': if (kaempft) { lauf.setzeGeneral(!lauf.general); if (lauf.general) lauf.waehle([]); this.griff = -Infinity; this.leitstand.ton.spiele('funk'); } break;
-      case 'anlass': { const a = anlaesse(lauf.k, lauf.wir)[0], v = a && lauf.eigene().find(x => x.nr === a.nr); if (v) { lauf.waehle([v.nr]); this.fahreZu(v.lage); } break; }
+      case 'anlass': { const a = anlaesse(lauf.k, lauf.wir)[0], v = a && lauf.eigene().find(x => x.nr === a.nr); if (v) { lauf.waehle([v.nr]); this.fahreZu(v.lage, true); } break; }
       case 'beginne': if (lauf.phase === 'aufstellung') this.beginne(); break;
       case 'plan': if (lauf.phase === 'aufstellung') { lauf.nimmPlan(); this.leitstand.ton.spiele('papier'); } break;
       case 'bestaetige': if (lauf.marke >= 0) this.sage(lauf.bestaetige(), kaempft ? 'funk' : 'papier'); break;

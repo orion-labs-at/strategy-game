@@ -5,6 +5,7 @@ import { dichteFuer, STUFEN, type Grafikstufe } from '../grafikstufen';
 import { Kamera } from '../kamera';
 import { stimmeFarbenAb } from '../licht';
 import { streu } from '../relief';
+import type { Kasten } from '../schilder';
 import { bodenbild, kartenpapier, land, ufer, wasserform, wasserstoff } from './grund';
 import type { Stufe } from './haeuser';
 import { Heer, Reihe, type Salve } from './heer';
@@ -33,6 +34,8 @@ export interface Schlachtauftrag {
   zeigt?: 'aufstellung' | 'deckung' | 'reichweite' | null;
   /** Ein Verband, der gerade beim Aufstellen gezogen wird */
   zieht?: { nr: number; feld: number; geht: boolean } | null;
+  /** Felder der Bedienung in Bildpunkten, x und y sind die Mitte. Schilder weichen ihnen aus. */
+  belegt?: readonly Kasten[];
   /** `prefers-reduced-motion` oder Einstellung */
   ruhig: boolean;
 }
@@ -43,7 +46,7 @@ const HOCH = new Vector3(0, 1, 0), EINS = new Vector3(1, 1, 1), BODEN = new Plan
 /** Die Stadt im Gefecht als Modell auf dem Kartentisch. Liest nur `schlachtsicht.ts`, entscheidet nichts und zeigt nie mehr, als die eigene Seite weiß. */
 export class Schlachtbuehne {
   readonly leinwand: HTMLCanvasElement;
-  readonly blick: { schiebe(dx: number, dy: number): void; drehe(dx: number): void; zoome(schritte: number, x: number, y: number): void; fahreZu(ort: Punkt, sofort?: boolean): void; zuAnfang(): void; ausschnitt(): Punkt[] };
+  readonly blick: { schiebe(dx: number, dy: number): void; drehe(dx: number): void; zoome(schritte: number, x: number, y: number): void; /** `nah`: so weit heran, dass man die Leute kämpfen sieht */ fahreZu(ort: Punkt, sofort?: boolean, nah?: boolean): void; zuAnfang(): void; ausschnitt(): Punkt[] };
   readonly zaehler = { aufrufe: 0, dreiecke: 0 };
 
   private readonly maler: WebGLRenderer; private readonly szene = new Scene(); private readonly kamera: Kamera; private readonly sonne = new DirectionalLight('#ffe6bf', 3.25);
@@ -98,7 +101,7 @@ export class Schlachtbuehne {
     const zuAnfang = (): void => { kamera.richteAus(true); if (!wir) kamera.drehung += Math.PI; kamera.dreheUm(wir ? 0 : Math.PI); this.springe(mitte, true, SCHLACHTBILD.start); };
     this.blick = {
       schiebe: (dx, dy) => kamera.schiebe(dx, dy), drehe: dx => kamera.dreheUm(dx * 0.006), zoome: (schritte, x, y) => kamera.zoome(1.16 ** schritte, x, y),
-      fahreZu: (ort, sofort = false) => this.springe(ort, sofort, Math.min(kamera.entfernung, SCHLACHTBILD.start)), zuAnfang, ausschnitt: () => { const { clientWidth: b, clientHeight: h } = this.leinwand; return [[0, 0], [b, 0], [b, h], [0, h]].map(([x, y]) => this.boden(x, y)).filter(p => p !== null); },
+      fahreZu: (ort, sofort = false, nah = false) => this.springe(ort, sofort, Math.min(kamera.entfernung, nah ? SCHLACHTBILD.dabei : SCHLACHTBILD.start)), zuAnfang, ausschnitt: () => { const { clientWidth: b, clientHeight: h } = this.leinwand; return [[0, 0], [b, 0], [b, h], [0, h]].map(([x, y]) => this.boden(x, y)).filter(p => p !== null); },
     };
     this.groesse(); zuAnfang(); kamera.aktualisiere(1, true);
   }
@@ -194,14 +197,15 @@ export class Schlachtbuehne {
     this.zeigeZone(k, a.zeigt === 'aufstellung');
 
     const { info } = this.maler; info.reset(); this.maler.render(this.szene, this.kamera.auge); this.netz.erledigt(); this.zaehler.aufrufe = info.render.calls; this.zaehler.dreiecke = info.render.triangles;
-    this.schilder.zeichne(this.schilderlage(k, a));
+    this.schilder.zeichne(this.schilderlage(k, a, erstes || ruhig ? 1 : 1 - Math.exp(-echt * 9)));
   }
 
-  private schilderlage(k: Schlacht, a: Schlachtauftrag): Schilderlage {
+  private schilderlage(k: Schlacht, a: Schlachtauftrag, eile: number): Schilderlage {
     const gewaehlt = this.verbaende.filter(v => a.auswahl.includes(v.nr)), rohr = gewaehlt.find(v => v.art === 'artillerie') ?? gewaehlt[0], b = this.stadt.breite, zeigt = a.zeigt ?? null, fokus = a.zieht?.feld ?? a.zeiger?.feld ?? (gewaehlt[0] ? Math.round(gewaehlt[0].lage[1]) * b + Math.round(gewaehlt[0].lage[0]) : -1);
     const stehen = new Set(this.zustand.barrikaden.map(s => s.stelle));
     return {
-      verbaende: this.verbaende, viertel: viertelstaende(k, this.wir).map(v => ({ ...v, mitte: this.stadt.viertel[v.nr].mitte })), auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, pfeil: a.pfeil ?? null, rahmen: a.rahmen ?? null, zieht: a.zieht ?? null,
+      // Zwischen zwei Schritten der Regeln wandern die Schilder so weich wie die Figuren.
+      verbaende: this.verbaende.map(v => ({ ...v, lage: [v.vorher[0] + (v.lage[0] - v.vorher[0]) * a.rest, v.vorher[1] + (v.lage[1] - v.vorher[1]) * a.rest] })), belegt: a.belegt, eile, viertel: viertelstaende(k, this.wir).map(v => ({ ...v, mitte: this.stadt.viertel[v.nr].mitte })), auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, pfeil: a.pfeil ?? null, rahmen: a.rahmen ?? null, zieht: a.zieht ?? null,
       reichweite: rohr && (zeigt === 'reichweite' || zeigt === 'aufstellung' && rohr.art === 'artillerie') ? { ort: a.zieht?.nr === rohr.nr ? [a.zieht.feld % b, Math.floor(a.zieht.feld / b)] : rohr.lage, weit: REICHWEITE[rohr.art], name: rohr.name } : null,
       schilde: (zeigt === 'deckung' || a.zieht) && fokus >= 0 ? this.schilde(k, fokus) : [],
       stellen: zeigt === 'aufstellung' && this.wir === 1 ? this.stadt.stellen.map(s => ({ ort: s.felder[Math.floor(s.felder.length / 2)], name: s.name, steht: stehen.has(s.nr), hell: a.zeiger?.stelle === s.nr })) : [], grenze: zeigt === 'aufstellung' ? this.grenze : null,

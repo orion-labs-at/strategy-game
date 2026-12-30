@@ -3,6 +3,7 @@ import type { Kamera } from '../kamera';
 import { freierPlatz, type Kasten } from '../schilder';
 import type { Grundriss } from './stadtbild';
 
+const klemme = (w: number, a: number, b: number): number => Math.min(b, Math.max(a, w));
 const SCHRIFT = 'Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif', KASTEN = 'rgba(16,25,24,0.93)', TEXT = '#f0ead9', GELB = '#ffd84a', ROT = '#ff8a6b', TINTE = '#101918', AUS = '#a9b8b0';
 /** Eigene Truppen sind immer blau mit Quadrat, der Gegner orange mit Raute. */
 const FARBE = { eigen: '#3d78ad', gegner: '#dc7f26' }, HELL = { eigen: '#8cc0ee', gegner: '#ffb25e' };
@@ -12,8 +13,13 @@ export const WAFFEN: Readonly<Record<Truppenart, string>> = {
   panzer: 'M8 4.200h7l1.2 2.100h6.300v1.500h-5.900l.5 1.400H6.600zM3.600 10h15.6c1.500 0 2.600 1 2.600 2.500S20.700 15 19.200 15H4.800C3.300 15 2.200 14 2.200 12.500S2.400 10 3.600 10z',
   artillerie: 'M9.400 8.300 20.600 2.200l1 1.800-10.700 6zM8.500 7.700a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zM5 13.500 1.500 15.700v1h4.700z',
 };
-/** Platz, den die Bedienung oben und unten braucht */
+/** Platz, den die Bedienung oben und unten braucht. Ihre übrigen Felder nennt der Auftrag. */
 const KOPF = 64, FUSS = 96;
+type Ort2 = { x: number; y: number };
+/** Wohin ein Verbandsschild ausweicht, von nah nach fern in Bildpunkten. Nach oben lieber als nach unten, dort stehen die eigenen Leute. */
+const umweg = (o: Ort2): number => Math.hypot(o.x, o.y * (o.y > 0 ? 1.7 : 1.1));
+const AUSWEGE: readonly Ort2[] = Array.from({ length: 17 * 18 }, (_, i) => ({ x: (i % 17 - 8) * 22, y: (Math.floor(i / 17) - 12) * 14 })).sort((a, b) => umweg(a) - umweg(b));
+const trifft = (a: Kasten, b: Kasten): boolean => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
 
 export type Pfeil = {
   art: Befehlsart;
@@ -31,14 +37,19 @@ export interface Schilderlage {
   schilde: readonly { ort: Punkt; wert: number }[]; stellen: readonly { ort: Punkt; name: string; steht: boolean; hell: boolean }[];
   /** Orte am Rand der eigenen Aufstellung */
   grenze: readonly Punkt[] | null;
+  /** Felder der Bedienung in Bildpunkten, x und y sind die Mitte. Kein Schild verschwindet dahinter. */
+  belegt?: readonly Kasten[];
+  /** Wie weit ein ausweichendes Schild in diesem Bild zu seinem neuen Platz rückt, 1 heißt: sofort */
+  eile: number;
 }
-type Ort2 = { x: number; y: number };
 
 /** Alles, was flach über der Stadt liegt: Befehle, Reichweite, Schilder der Verbände und Viertel. Schrift bleibt in jeder Entfernung gleich groß. */
 export class Schlachtschilder {
   private readonly c: CanvasRenderingContext2D; private readonly pfade: Record<Truppenart, Path2D>; private readonly wahl = new Map<string, number>();
   /** Schilder der Verbände im letzten Bild, das oberste zuletzt */
   private treffer: { nr: number; x: number; y: number; w: number; h: number }[] = [];
+  /** Versatz je Verbandsschild: wohin es soll und wo es gerade ist */
+  private readonly versatz = new Map<number, { soll: Ort2; ist: Ort2 }>(); private bild = 0;
   private breite = 1; private hoehe = 1;
   constructor(private readonly leinwand: HTMLCanvasElement, private readonly kamera: Kamera, private readonly g: Grundriss, private readonly gross: number) {
     this.c = leinwand.getContext('2d')!; this.pfade = { infanterie: new Path2D(WAFFEN.infanterie), panzer: new Path2D(WAFFEN.panzer), artillerie: new Path2D(WAFFEN.artillerie) };
@@ -53,7 +64,7 @@ export class Schlachtschilder {
   private schriftzug(px: number, dick = 600): void { this.c.font = `${dick} ${Math.round(px * this.gross)}px ${SCHRIFT}`; }
 
   zeichne(l: Schilderlage): void {
-    const { c, breite: b, hoehe: h } = this, belegt: Kasten[] = [{ x: b / 2, y: KOPF / 2, w: b, h: KOPF }, { x: b / 2, y: h - FUSS / 2, w: b, h: FUSS }];
+    const { c, breite: b, hoehe: h } = this, belegt: Kasten[] = [{ x: b / 2, y: KOPF / 2, w: b, h: KOPF }, ...l.belegt ?? [{ x: b / 2, y: h - FUSS / 2, w: b, h: FUSS }]]; this.bild++;
     c.clearRect(0, 0, b, h); c.lineJoin = c.lineCap = 'round'; c.globalAlpha = 1; this.treffer = [];
     if (l.grenze?.length) this.grenze(l.grenze, belegt);
     if (l.reichweite) this.reichweite(l.reichweite, belegt);
@@ -75,14 +86,16 @@ export class Schlachtschilder {
     c.fillStyle = KASTEN; c.beginPath(); c.roundRect(k.x - w / 2, k.y - t / 2, w, t, 4); c.fill(); c.fillStyle = f; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, k.x, k.y + 0.5);
   }
 
+  /** Passt hier eine Beschriftung hin, ohne am Rand oder hinter der Bedienung zu verschwinden? */
+  private luftig(q: Ort2, halb: number, belegt: readonly Kasten[]): boolean { const k = { x: q.x, y: q.y, w: halb * 2, h: 62 }; return q.x > halb + 8 && q.x < this.breite - halb - 8 && q.y < this.hoehe - 30 && !belegt.some(b => trifft(k, b)); }
   private grenze(orte: readonly Punkt[], belegt: Kasten[]): void {
-    const sicht = orte.map(o => this.p(o)).filter(q => q.vorn && q.x > 140 && q.x < this.breite - 140 && q.y > KOPF + 20 && q.y < this.hoehe - FUSS - 20).sort((a, q) => Math.abs(a.x - this.breite * 0.5) - Math.abs(q.x - this.breite * 0.5));
+    const sicht = orte.map(o => this.p(o)).filter(q => q.vorn && this.luftig(q, 110, belegt)).sort((a, q) => Math.abs(a.x - this.breite * 0.5) - Math.abs(q.x - this.breite * 0.5));
     if (sicht.length) this.zettel('Bis hier darfst du aufstellen', [{ x: sicht[0].x, y: sicht[0].y - 18 }], HELL.eigen, belegt, 'grenze');
   }
   private reichweite({ ort, weit, name }: NonNullable<Schilderlage['reichweite']>, belegt: Kasten[]): void {
     const o = Array.from({ length: 97 }, (_, i) => this.p([ort[0] + Math.sin(i / 48 * Math.PI) * weit, ort[1] + Math.cos(i / 48 * Math.PI) * weit]));
     this.zug(o, 5, 'rgba(16,25,24,0.55)'); this.zug(o, 2.5, GELB, [9, 7]);
-    const da = o.filter(q => q.x > 120 && q.x < this.breite - 120 && q.y > KOPF + 24 && q.y < this.hoehe - FUSS - 24).sort((a, q) => a.y - q.y); if (da.length) this.zettel(`Reichweite von ${name}`, [{ x: da[0].x, y: da[0].y - 14 }, { x: da[0].x, y: da[0].y + 16 }], GELB, belegt, 'reichweite');
+    const da = o.filter(q => this.luftig(q, 95, belegt)).sort((a, q) => a.y - q.y); if (da.length) this.zettel(`Reichweite von ${name}`, [{ x: da[0].x, y: da[0].y - 14 }, { x: da[0].x, y: da[0].y + 16 }], GELB, belegt, 'reichweite');
   }
   /** Weiche Linie durch alle Punkte */
   private weich(n: readonly Punkt[]): Ort2[] {
@@ -111,7 +124,7 @@ export class Schlachtschilder {
   private befehl(p: Pfeil, belegt: Kasten[]): void {
     const { c } = this, f = p.geht ? GELB : AUS, z = this.p(p.ziel);
     if (p.art === 'unterstuetzen') for (const w of p.wege) this.bogen(w.punkte[0], p.ziel, f);
-    else for (const w of p.wege) if (w.punkte.length > 1) { const o = this.weich(this.ecken(w.punkte)), strich = p.art === 'umgehen' ? [13, 9] : p.art === 'zurueck' ? [3, 9] : []; this.zug(o, 10, 'rgba(16,25,24,0.62)'); this.zug(o.slice(0, -1), 5.5, f, strich); this.spitze(o, f); }
+    else for (const w of p.wege) if (w.punkte.length > 1) { const o = this.weich(this.ecken(w.punkte)), strich = p.art === 'umgehen' ? [13, 9] : p.art === 'zurueck' ? [3, 9] : []; this.zug(o, 10, 'rgba(16,25,24,0.62)'); this.zug(o.slice(0, -1), 5.5, f, strich); this.spitze(o, f); const e = o[o.length - 1]; belegt.push({ x: e.x, y: e.y, w: 22, h: 22 }); }
     if (!p.geht) { for (const [w, h] of [[7, 'rgba(16,25,24,0.7)'], [3.5, AUS]] as const) { c.strokeStyle = h; c.lineWidth = w; c.beginPath(); c.moveTo(z.x - 9, z.y - 9); c.lineTo(z.x + 9, z.y + 9); c.moveTo(z.x + 9, z.y - 9); c.lineTo(z.x - 9, z.y + 9); c.stroke(); } }
     const text = p.text || BEFEHLSTEXTE[p.art][0]; this.zettel(text, [{ x: z.x, y: z.y - 32 }, { x: z.x, y: z.y + 32 }, { x: z.x + 110, y: z.y }, { x: z.x - 110, y: z.y }], f === GELB ? GELB : TEXT, belegt, 'pfeil');
   }
@@ -122,8 +135,8 @@ export class Schlachtschilder {
 
   /** Deckung an einem Ort: ein Schild mit ein bis drei Balken */
   private schild({ ort, wert }: { ort: Punkt; wert: number }, belegt: Kasten[]): void {
-    const { c } = this, q = this.p(ort, 0.5), k = { x: q.x, y: q.y, w: 26, h: 30 }; if (!q.vorn || belegt.some(b => Math.abs(b.x - k.x) < (b.w + k.w) / 2 && Math.abs(b.y - k.y) < (b.h + k.h) / 2)) return; belegt.push(k);
-    c.save(); c.translate(q.x, q.y); c.fillStyle = KASTEN; c.strokeStyle = TEXT; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-10, -11); c.lineTo(10, -11); c.lineTo(10, 1); c.quadraticCurveTo(9, 9, 0, 13); c.quadraticCurveTo(-9, 9, -10, 1); c.closePath(); c.fill(); c.stroke(); for (let i = 0; i < 3; i++) { c.fillStyle = i < wert ? TEXT : 'rgba(240,234,217,0.25)'; c.fillRect(-5.5, 4 - i * 5, 11, 3); } c.restore();
+    const { c } = this, q = this.p(ort, 0.5), k = [0, -30, 30].map(y => ({ x: q.x, y: q.y + y, w: 26, h: 30 })).find(k => !belegt.some(b => trifft(k, b))); if (!q.vorn || !k) return; belegt.push(k);
+    c.save(); c.translate(k.x, k.y); c.fillStyle = KASTEN; c.strokeStyle = TEXT; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-10, -11); c.lineTo(10, -11); c.lineTo(10, 1); c.quadraticCurveTo(9, 9, 0, 13); c.quadraticCurveTo(-9, 9, -10, 1); c.closePath(); c.fill(); c.stroke(); for (let i = 0; i < 3; i++) { c.fillStyle = i < wert ? TEXT : 'rgba(240,234,217,0.25)'; c.fillRect(-5.5, 4 - i * 5, 11, 3); } c.restore();
   }
   /** Straßenstelle für eine Barrikade: gestrichelt, solange dort keine steht */
   private stelle({ ort, name, steht, hell }: Schilderlage['stellen'][number], belegt: Kasten[]): void {
@@ -147,16 +160,32 @@ export class Schlachtschilder {
     }
   }
 
-  /** Schilder der Verbände, von hinten nach vorn. Was sich überdeckt, rückt auseinander und bleibt mit einer Schnur am Verband. */
+  /** Ein freier Platz für ein Verbandsschild. Es bleibt, wo es ist, solange dort Platz ist und nichts viel Besseres frei wird, und rückt sonst weich weiter. */
+  private weiche(nr: number, q: Ort2, w: number, h: number, belegt: Kasten[], leute: readonly Kasten[], eile: number): Kasten {
+    const s = this.versatz.get(nr), an = (o: Ort2): Kasten => ({ x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h }), frei = (o: Ort2, mit: boolean): boolean => { const k = an(o); return !belegt.some(b => trifft(k, b)) && !(mit && leute.some(b => trifft(k, b))); };
+    let soll = s?.soll;
+    if (!soll || !frei(soll, true) || umweg(soll) > 30 && (this.bild + nr * 5) % 20 === 0) {
+      const best = AUSWEGE.find(o => frei(o, true)) ?? (soll && frei(soll, false) ? soll : AUSWEGE.find(o => frei(o, false))) ?? AUSWEGE[0];
+      if (!soll || !frei(soll, true) || umweg(best) < umweg(soll) - 24) soll = best;
+    }
+    const ist = s ? { x: s.ist.x + (soll.x - s.ist.x) * eile, y: s.ist.y + (soll.y - s.ist.y) * eile } : soll; this.versatz.set(nr, { soll, ist }); belegt.push(an(soll));
+    return an(ist);
+  }
+  /** Schilder der Verbände. Was sich überdeckt, rückt auseinander, gibt den Blick auf die Figuren frei und bleibt mit einer Schnur am Verband. */
   private verbaende(l: Schilderlage, belegt: Kasten[]): void {
-    const { c, gross: G } = this, klein = this.kamera.massstab < 30, liste = l.verbaende.map(v => ({ v, q: this.p(l.zieht?.nr === v.nr ? [l.zieht.feld % this.g.stadt.breite, Math.floor(l.zieht.feld / this.g.stadt.breite)] : v.lage, 1.12) })).filter(({ q }) => q.vorn && q.x > -30 && q.x < this.breite + 30 && q.y > KOPF - 6 && q.y < this.hoehe - 20);
-    liste.sort((a, b) => +l.auswahl.includes(a.v.nr) - +l.auswahl.includes(b.v.nr) || a.q.y - b.q.y);
-    for (const { v, q } of liste) {
-      const blass = v.gesehenVor > 0, wahl = l.auswahl.includes(v.nr), offen = wahl || l.zeiger === v.nr, ergibt = v.haltung === 'ergeben', wer = v.deiner ? 'eigen' : 'gegner', K = 28 * G;
-      const text = `${v.name} ${Math.round(v.staerke)}`; this.schriftzug(13, 700); const B = offen ? Math.max(118 * G, K + 18 + c.measureText(text).width) : (klein ? 60 : 86) * G, H = (offen ? 45 : 30) * G;
-      const { kasten: k, wahl: platz } = freierPlatz(B + 4, H + 5, [{ x: q.x, y: q.y - H / 2 - 6 }, { x: q.x, y: q.y - H * 1.5 - 12 }, { x: q.x + B * 0.62, y: q.y - H / 2 - 6 }, { x: q.x - B * 0.62, y: q.y - H / 2 - 6 }], belegt, this.wahl.get(`v${v.nr}`)); this.wahl.set(`v${v.nr}`, platz); belegt.push(k);
+    const { c, gross: G } = this, m = this.kamera.massstab, klein = m < 40, b = this.g.stadt.breite, wo = (v: Verbandsansicht): Punkt => l.zieht?.nr === v.nr ? [l.zieht.feld % b, Math.floor(l.zieht.feld / b)] : v.lage;
+    const liste = l.verbaende.map(v => ({ v, q: this.p(wo(v), 1.12), f: this.p(wo(v)), offen: l.auswahl.includes(v.nr) || l.zeiger === v.nr })).filter(({ q }) => q.vorn && q.x > -30 && q.x < this.breite + 30 && q.y > KOPF - 6 && q.y < this.hoehe - 20);
+    for (const nr of this.versatz.keys()) if (!liste.some(x => x.v.nr === nr)) this.versatz.delete(nr);
+    const leute = liste.map(({ f }): Kasten => ({ x: f.x, y: f.y - Math.min(m * 0.25, 17), w: Math.min(m * 1.25, 84), h: Math.min(m * 0.8, 54) }));
+    // Zuerst sucht Platz, wer groß ist, sonst immer in derselben Folge. Gemalt werden die großen zuletzt.
+    const plaetze = [...liste].sort((x, y) => +y.offen - +x.offen || x.v.nr - y.v.nr).map(({ v, q, offen }) => {
+      const text = `${v.name} ${Math.round(v.staerke)}`, K = 28 * G; this.schriftzug(13, 700); const B = offen ? Math.max(118 * G, K + 18 + c.measureText(text).width) : (klein ? 62 : 86) * G, H = (offen ? 45 : klein ? 28 : 30) * G;
+      const k = this.weiche(v.nr, q, B + 4, H + 5, belegt, leute, l.eile); return { v, q, k, B, H, K, text, offen };
+    }).reverse();
+    for (const { v, q, k, B, H, K, text, offen } of plaetze) {
+      const blass = v.gesehenVor > 0, wahl = l.auswahl.includes(v.nr), ergibt = v.haltung === 'ergeben', wer = v.deiner ? 'eigen' : 'gegner';
       const x = k.x - B / 2, y = k.y - H / 2; this.treffer.push({ nr: v.nr, x, y, w: B, h: H });
-      c.globalAlpha = blass ? 0.74 : 1; c.strokeStyle = 'rgba(16,25,24,0.8)'; c.lineWidth = 3; c.beginPath(); c.moveTo(Math.min(x + B - 6, Math.max(x + 6, q.x)), y + H); c.lineTo(q.x, Math.max(y + H, q.y + 6)); c.stroke();
+      const schnur = [{ x: klemme(q.x, x + 6, x + B - 6), y: klemme(q.y + 4, y + 4, y + H - 2) }, { x: q.x, y: Math.max(q.y + 6, q.y) }]; c.globalAlpha = blass ? 0.74 : 1; this.zug(schnur, 4.5, 'rgba(16,25,24,0.8)'); this.zug(schnur, 1.8, blass ? AUS : HELL[wer]);
       c.fillStyle = KASTEN; c.strokeStyle = wahl ? GELB : blass ? AUS : l.zeiger === v.nr ? '#fff6dc' : FARBE[wer]; c.lineWidth = wahl ? 2.6 : 2; if (blass) c.setLineDash([4, 3]); c.beginPath(); c.roundRect(x, y, B, H, v.deiner ? 4 : 10); c.fill(); c.stroke(); c.setLineDash([]);
       c.save(); c.translate(x, y + (offen ? 7 * G : 0)); c.scale(G, G); c.fillStyle = blass ? '#7d8783' : FARBE[wer]; c.beginPath(); if (v.deiner) c.roundRect(3, 3, 24, 24, 2); else { c.moveTo(15, 1.5); c.lineTo(29, 15); c.lineTo(15, 28.5); c.lineTo(1, 15); c.closePath(); } c.fill(); c.translate(v.deiner ? 4.4 : 5.4, 7.2); c.scale(0.84, 0.84); c.fillStyle = '#fff8e6'; c.fill(this.pfade[v.art], 'evenodd'); c.restore();
       const bx = x + K + 6, bb = B - K - 13; c.textAlign = 'left'; c.textBaseline = 'middle';

@@ -70,8 +70,8 @@ export const VORRAT = { rauch: 620, feuer: 120, brocken: 160, blitz: 60, spur: 8
 /** Obergrenzen, die ein Test prüft: Zeichenaufrufe und Dreiecke je Bild samt Schatten */
 export const OBERGRENZEN = { schoen: { aufrufe: 120, dreiecke: 600_000 }, mittel: { aufrufe: 80, dreiecke: 350_000 }, einfach: { aufrufe: 70, dreiecke: 300_000 } } as const;
 export const SCHLACHTBILD = {
-  /** Kamera: nächste und weiteste Entfernung, Abstand zu Beginn */
-  nah: 12, fern: 52, start: 35,
+  /** Kamera: nächste und weiteste Entfernung, Abstand zu Beginn und mitten im Kampf */
+  nah: 12, fern: 52, start: 35, dabei: 25,
   /** Sekunden: Brand (mindestens, höchstens) und wie viele zugleich, Staub, bevor das Haus sein Aussehen wechselt */
   brand: [60, 120], braende: 8, tausch: 0.35,
   /** Grad je Sekunde, die ein Turm schwenkt, und so schnell wendet ein Verband */

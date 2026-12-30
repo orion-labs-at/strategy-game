@@ -39,9 +39,13 @@ export class Leisten {
     g.wurzel.append(this.kopf, this.liste, this.funk, this.karte, this.fuss, this.zettel);
   }
 
+  /** Was die Bedienung gerade verdeckt, als Mitte und Größe in Bildpunkten. Schilder im Bild weichen dem aus. */
+  belegt: { x: number; y: number; w: number; h: number }[] = [];
+
   zeige(): void {
     gleiche(this.kopf, this.maleKopf()); gleiche(this.liste, this.maleListe()); gleiche(this.funk, this.maleFunk()); gleiche(this.fuss, this.maleFuss());
     this.maleKarte();
+    this.belegt = [...this.g.wurzel.querySelectorAll('.verbaende, .gfunk > *, .glage, .gleiste, .befehle, .gzeit, .gpause')].map(e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }; });
   }
 
   /** Kurzer Grund am Zeiger, warum etwas nicht geht. Ohne Maus steht er über der Befehlsleiste. */
