@@ -145,7 +145,7 @@ export const VORSCHLAG = { wirtschaft: 'brosig', finanzen: 'klinkhammer', innere
 export const MINISTERBEFEHLE = ['bauen', 'abreissen', 'raeumeStadt', 'handelsregel', 'steuer', 'antrag', 'besuch', 'innenstadt'] as const;
 export const KRAFT = {
   /** Jede Woche kommt so viel dazu, wie jemand kann. Ein Vorhaben kostet `vorhaben`, eine abgelehnte oder vergessene Frage `frage`. */
-  vorhaben: 30, frage: 8, speicher: 36, /** Eine Handelsregel ist nur ein Brief. Sie nimmt der Aufgabe auch keinen Platz weg. */ brief: 12,
+  vorhaben: 30, frage: 8, speicher: 36, /** Eine Handelsregel ist nur ein Brief. Sie nimmt der Aufgabe auch keinen Platz weg. Reichen Nahrung oder Kohle keine `notkaufUnter` Monate mehr, geht er vor allem anderen hinaus. */ brief: 12, notkaufUnter: 2,
   /** Wer am ersten Tag der Partie da ist, kann gleich loslegen. */
   ersterTag: 30,
 };

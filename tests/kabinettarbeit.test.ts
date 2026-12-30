@@ -236,6 +236,18 @@ describe('Aufgaben', () => {
     expect(erstes()).toBe('land');
   });
 
+  it('wird das Brot knapp, kommt zuerst der Einkauf, bei Hunger reicht dafür die Kraft für einen Brief', () => {
+    const p = mit(), [s] = p.staaten, x = ministerVon(s, 'wirtschaft')!, kauft = (): boolean => woche(p, 0).some(a => a.art === 'handelsregel' && a.ware === 'nahrung' && a.regel?.art === 'kaufen');
+    s.geld = 700; s.vorrat.nahrung = 0; s.regeln = {}; x.kraft = KRAFT.vorhaben - 3;
+    expect(kauft()).toBe(true);
+    expect(x.kraft).toBe(KRAFT.vorhaben - KRAFT.brief);
+    s.regeln = {}; x.kraft = KRAFT.brief - 3;
+    expect(kauft()).toBe(false);
+    s.hunger = 0.1;
+    expect(kauft()).toBe(true);
+    expect(x.kraft).toBeLessThan(KRAFT.brief);
+  });
+
   it('wer verärgert ist und für die eigenen Leute nichts findet, arbeitet weiter statt stehen zu bleiben', () => {
     const p = mit(), [s] = p.staaten, x = ministerVon(s, 'inneres')!;
     s.geld = 900;

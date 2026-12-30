@@ -20,6 +20,7 @@ import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
 import { besetzte, entlassungsfolgen, gehtFremd, handVon, handzeichen, kabinettAnlegen, kabinettVon, merkeHand, ministerVon, ruecklage, trageEin, verlasse, wegVon } from './treue';
 import type { Aktion, Auftrag, Ergebnis, Minister, Partie, Staat } from './typen';
+import { vorschau } from './versorgung';
 import { besuchProblem } from './wahl';
 
 const nein = (grund: string): Ergebnis => ({ ok: false, grund });
@@ -153,6 +154,10 @@ function ersatz(p: Partie, s: Staat, { was, bezirk }: Auftrag): Vorschlag | null
   return best ? { ...ohne, aktion: { art: 'steuer', was: best.was, satz: best.satz }, text: `${steuerwerte(best.was).name} auf ${best.satz} % senken`, geld: 0 } : null;
 }
 
+/** Sind die Lager für Nahrung oder Kohle so gut wie leer, kommt zuerst der Brief ans Ausland. Er kostet kaum Kraft und hilft sofort, ein Hof muss erst gebaut werden und wachsen. */
+const notkauf = (p: Partie, s: Staat, { aktion: a, dringend }: Vorschlag): boolean =>
+  dringend && a.art === 'handelsregel' && a.regel?.art === 'kaufen' && (a.ware === 'nahrung' || a.ware === 'kohle') && (!!s.hunger || !!s.kaelte || vorschau(p, s.nr).reicht[a.ware] < KRAFT.notkaufUnter);
+
 export interface Vorhaben { v: Vorschlag; /** Teurer oder heikler, als die Richtlinien erlauben: Das kommt als Frage. */ frag: boolean; fuer: 'aufgabe' | 'land' | 'eigen' }
 /** Was dieser Minister heute am liebsten täte, das Erste zuerst. Reine Abfrage. `alle`: der Rat der Beraterin, er kennt Not, Wahlkampf, Vorwürfe und dein Wort schon */
 export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd = gehtFremd(ministerVon(s, amt)!)): Vorhaben[] {
@@ -182,7 +187,7 @@ export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd
   const wohnen = hat('wohnraum') && x.getan % 2 === 1;
   return liste.map(v => {
     // Was dein Wort einlöst, kommt gleich nach der Aufgabe. Liegt sie schon zurück, wartet auch Dringendes, nur Hunger und Kälte nicht.
-    const dient = dran && passt(v) || v === eigenes, vor = dient ? 2 : v.wort || wohnen && v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus' ? 1 : 0, eilt = dient && offen > AUFGABENREGEL.rueckstand && !s.hunger && !s.kaelte ? 2 : Number(v.dringend);
+    const dient = dran && passt(v) || v === eigenes, vor = dient ? 2 : v.wort || wohnen && v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus' ? 1 : 0, eilt = notkauf(p, s, v) ? 3 : dient && offen > AUFGABENREGEL.rueckstand && !s.hunger && !s.kaelte ? 2 : Number(v.dringend);
     return { v, vor, eilt, wert: v.wert * neigung(v, x, fremd), frag: hat('kleinbau') && v.geld > RICHTLINIENREGEL.kleinAb || hat('keinGesetz') && v.aktion.art === 'antrag', fuer: fremd && neigung(v, x, true) > 1 ? 'eigen' as const : dient ? 'aufgabe' as const : 'land' as const };
   }).sort((y, z) => z.eilt - y.eilt || z.vor - y.vor || z.wert - y.wert).map(({ v, frag, fuer }) => ({ v: zuhause(p, s, x, v), frag, fuer }));
 }
@@ -234,9 +239,12 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
   if (!x || x.abgabe === 'ichSelbst') return;
   if (x.frage && m > x.frage.bis) { x.frage = null; x.kraft = Math.max(0, x.kraft - KRAFT.frage); }
   x.nein = x.nein.filter(n => n.bis > m);
-  if (x.frage || x.kraft < KRAFT.vorhaben) return;
+  // Bei Hunger und Kälte reicht die Kraft für einen Brief.
+  const nurBrief = x.kraft < KRAFT.vorhaben;
+  if (x.frage || nurBrief && (x.kraft < KRAFT.brief || !s.hunger && !s.kaelte)) return;
   let klamm = false;
   for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld }, amt))) {
+    if (nurBrief && !notkauf(p, s, v)) continue;
     if (v.geld && s.geld - v.geld < ruecklage(s, v.dringend)) { klamm ||= s.geld - v.geld < R.sonst; continue; }
     if (fehltDafuer(s, v.kosten, v.geld)) continue;
     const hilft = !!x.aufgabe && hilftAufgabe(x.aufgabe, v);
