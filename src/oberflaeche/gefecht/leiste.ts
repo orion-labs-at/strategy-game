@@ -130,7 +130,7 @@ export class Leisten {
   }
   private zeitleiste(): HTMLElement {
     const { lauf } = this.g, je = 0.75 * parseFloat(getComputedStyle(document.documentElement).fontSize), p = (n: number): string => `${(n * 100).toFixed(2)}%`;
-    return h('div', { class: 'gzeit', 'data-merk': 'zeit' }, h('i', { class: 'lauf', style: `width:${p(lauf.sekunden / DAUER)}` }), h('span', { class: 'anfang' }, 'Beginn'),
+    return h('div', { class: 'gzeit', 'data-merk': 'zeit' }, h('i', { class: 'lauf', style: `width:${p(lauf.sekunden / DAUER)}` }), lauf.sekunden > 0 && lauf.sekunden < 30 ? null : h('span', { class: 'anfang' }, 'Beginn'), // Sonst läuft der Strich durch das Wort
       ...zeitmarken(lauf, innerWidth, je).map(m => h('span', { class: `marke ${m.gut === null ? '' : m.gut ? 'wir' : 'die'}${m.knapp ? ' knapp' : ''}`, style: `left:${p(m.bei)}`, title: `${uhrzeit(m.sekunde)} ${m.text}` }, zeichenZu(m), h('em', {}, ` ${m.text}`))),
       h('span', { class: 'ende' }, `Ende ${uhrzeit(DAUER)}`));
   }

@@ -5,7 +5,7 @@ import type { Befehlsart, Seite } from './schlacht';
  * Der General heißt auf beiden Seiten gleich. Alle Namen sind erfunden, kein Heer, kein Abzeichen, keine Person ist echt.
  */
 export const GENERALNAME = 'Rettensteiner';
-export const GEFECHT = { titel: 'Gefecht um {stadt}', satz: 'Ein Manöver, {minuten} Minuten, ohne Folgen für deine Partie', angreifer: 'Du greifst an', verteidiger: 'Du verteidigst' };
+export const GEFECHT = { titel: 'Gefecht um {stadt}', satz: 'Ein Manöver, {minuten} Minuten, ohne Folgen für deine Partie.', angreifer: 'Du greifst an', verteidiger: 'Du verteidigst' };
 /** Name und eine Zeile Hilfe je Befehl */
 export const BEFEHLSTEXTE: Readonly<Record<Befehlsart, readonly [string, string]>> = {
   vorruecken: ['Vorrücken', 'Geh hin und kämpf dich durch.'],
