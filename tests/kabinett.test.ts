@@ -4,7 +4,7 @@ import { verliere } from '../src/logik/wahl';
 import { neuesSpiel } from '../src/schnittstelle';
 import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
 import { FIGUREN } from '../src/werte/figuren';
-import { AKTENAMT, aktenamt, AMTLISTE, AUFGABEN, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIEN, STREIKHALTUNG, TREUE, VORSCHLAG, WERTNAMEN, type Amt, type MinisterNr } from '../src/werte/kabinett';
+import { AKTENAMT, aktenamt, AMTLISTE, AUFGABEN, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIEN, STREIKHALTUNG, TREUE, VORSCHLAG, WERTNAMEN, type Amt, type MinisterNr } from '../src/werte/kabinett';
 import { NACHNAMEN } from '../src/werte/buerger';
 import { ideeZu } from '../src/werte/schnapsideen';
 
@@ -66,7 +66,7 @@ describe('Einstellen und entlassen', () => {
     expect(grund(p, { art: 'ernenne', amt: 'wirtschaft', wer: 'niemand' as MinisterNr })).toBe('Diese Person gibt es nicht.');
     expect(s.kabinett).toBeUndefined();
     mach(p, { art: 'ernenne', amt: 'wirtschaft', wer: 'brosig' });
-    expect(ministerVon(s, 'wirtschaft')).toMatchObject({ wer: 'brosig', seit: 0, treue: 70, abgabe: 'machDu', kraft: 24 });
+    expect(ministerVon(s, 'wirtschaft')).toMatchObject({ wer: 'brosig', seit: 0, treue: 70, abgabe: 'machDu', kraft: KRAFT.ersterTag });
     expect(kabinettVon(s).mitreden).toBe('normal');
     expect(grund(p, { art: 'ernenne', amt: 'wirtschaft', wer: 'vahrenkamp' })).toBe('Auf diesem Stuhl sitzt schon jemand.');
     expect(p.chronik.at(-1)!.text).toBe('Leopold Brosig übernimmt im Kabinett Wirtschaft und Aufbau.');
