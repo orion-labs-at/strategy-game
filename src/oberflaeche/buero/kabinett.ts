@@ -1,4 +1,4 @@
-import { AEMTER, AMTLISTE, AUFGABE, BERATERIN, BEWERBER, datum, ENTLASSEN, fuelle, MINISTER, MINISTERLISTE, ministerworte, SITZUNG, TISCH, TREUEGRUENDE, treuewort, WERTNAMEN, ZUSTAENDIG, type Amt, type Befehl, type Bewerber, type Entscheidung, type Kabinettsansicht, type MinisterNr, type Stuhlansicht } from '../../schnittstelle';
+import { AEMTER, AKTE, ALTNEU, AMTLISTE, AUFGABE, BERATERIN, BEWERBER, datum, ENTLASSEN, fuelle, MINISTER, MINISTERLISTE, ministerworte, SITZUNG, TISCH, TREUEGRUENDE, treuewort, WERTNAMEN, ZUSTAENDIG, type Amt, type Befehl, type Bewerber, type Entscheidung, type Kabinettsansicht, type MinisterNr, type Stuhlansicht } from '../../schnittstelle';
 import { ministerbild } from '../minister';
 import { h, mitZeichen, nochMonate } from './baustein';
 import type { Buero, Seite } from './blatt';
@@ -122,7 +122,15 @@ export class Kabinett implements Seite {
       h('div', { class: 'kb-szene', 'data-merk': 'szene' }, bild, ...k.stuehle.map((s, i) => h('button', { class: 'kb-platz', 'data-merk': `platz-${s.amt}`, style: `--x:${PLATZ[i] - BREITE / 2}`, 'aria-pressed': String(this.stuhl === s.amt || this.akte === s.amt), 'aria-label': `${s.name}: ${s.person ? MINISTER[s.person].ganz : TISCH.frei}`, onclick: this.bald(() => this.waehle(s)) })), this.blase()),
       ...wahl ? this.bewerbung(wahl) : [h('div', { class: 'kb-spalten', 'data-merk': 'betrieb' }, ...k.stuehle.map(s => s.person ? this.karte(s, s.person) : this.leer(s)))],
       wahl ? null : k.stuehle.map(s => this.akte === s.amt && s.person ? this.mappe(s, s.person) : null).find(x => x),
-      this.fuss(wahl));
+      !wahl && this.akten(), this.fuss(wahl));
+  }
+
+  /** Welche große Frage als Nächstes kommt und wer sie beantwortet. Ein Klick, und sie wechselt den Besitzer. */
+  private akten(): HTMLElement | null {
+    const { akte: a, rat, stuehle } = this.k, wer = a && a.an !== 'dir' ? stuehle[nr(a.an)].person : null;
+    if (!a || !stuehle.some(s => s.person) || this.k.sitzung) return null;
+    return h('div', { class: 'kb-akten', 'data-merk': 'akten' }, h('p', {}, h('b', {}, fuelle(a.in ? AKTE.kommt : AKTE.liegt, { titel: a.titel })), ` ${wer ? fuelle(AKTE.ihm, { name: MINISTER[wer].kurz }) : AKTE.dir}`),
+      a.aktion && h('button', { class: 'kb-verweis', 'data-merk': 'akte', onclick: () => this.b.tue(a.aktion!) }, wer ? AKTE.nimm : rat && !a.in ? fuelle(AKTE.du, { name: rat.name }) : AKTE.gib));
   }
 
   /** Die Lampe hängt tiefer, jeder vertritt eine Lösung. */
@@ -199,6 +207,7 @@ export class Kabinett implements Seite {
         g ? h('p', { class: 'kb-geheimnis' }, h('b', {}, `${g.titel}. `), g.text) : h('p', { class: 'kb-still' }, TISCH.unbekannt),
         h('h4', {}, fuelle(TISCH.gruende, worte)), s.gruende.length ? h('ul', { class: 'kb-gruende' }, ...s.gruende.map(x => h('li', {}, h('span', {}, x.text, h('small', {}, ` ${datum(x.monat)}`)), h('b', { class: x.wert < 0 ? 'schlecht' : 'gut' }, mitZeichen(x.wert))))) : h('p', { class: 'kb-still' }, TISCH.keineGruende),
         h('h4', {}, fuelle(TISCH.richtlinien, worte)), h('div', { class: 'kb-richtlinien' }, ...s.richtlinien.map(r => h('button', { type: 'button', role: 'switch', 'data-merk': r.was, 'aria-checked': String(r.an), onclick: () => this.b.tue(r.aktion) }, h('i', { 'aria-hidden': 'true' }, r.an ? '✓' : ''), h('span', {}, h('b', {}, r.name), h('small', {}, r.text))))),
+        ...s.amt === 'wirtschaft' && this.k.staedte.wahlen.length ? [h('h4', {}, ALTNEU.titel), h('div', { class: 'kb-richtlinien', role: 'radiogroup', 'aria-label': ALTNEU.titel }, ...this.k.staedte.wahlen.map(w => h('button', { type: 'button', role: 'radio', 'data-merk': w.stil, 'aria-checked': String(w.an), onclick: () => this.b.tue(w.aktion) }, h('i', { 'aria-hidden': 'true' }, w.an ? '✓' : ''), h('span', {}, h('b', {}, w.name), h('small', {}, w.text)))))] : [],
         h('h4', {}, TISCH.erledigt), s.erledigt.length ? h('ul', { class: 'kb-bericht' }, ...s.erledigt.slice(0, 12).map(e => h('li', {}, `${datum(e.monat)}: ${e.text}`, e.grund && h('small', {}, ` ${e.grund}`)))) : h('p', { class: 'kb-still' }, TISCH.nichts),
         h('div', { class: 'kb-abschied', 'data-merk': 'abschied' }, ...geht
           ? [h('strong', {}, fuelle(ENTLASSEN.frage, worte)), h('ul', {}, ...s.beimEntlassen.map(x => h('li', {}, x))), h('div', { class: 'kb-reihe' }, h('button', { class: 'kb-taste', 'data-merk': 'dochnicht', onclick: () => { this.entlaesst = null; this.b.neu(); } }, ENTLASSEN.nein), h('button', { class: 'kb-taste gefahr', 'data-merk': 'ja', onclick: this.bald(() => this.entlasse(s, wer)) }, ENTLASSEN.ja))]

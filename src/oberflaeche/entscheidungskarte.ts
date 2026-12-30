@@ -1,5 +1,5 @@
 import { fotografiereStadt } from '../ansicht/stadtfoto';
-import { GEGNERRAHMEN, zitat, type Entscheidung, type Stadtstil } from '../schnittstelle';
+import { AKTE, fuelle, GEGNERRAHMEN, zitat, type Befehl, type Entscheidung, type Stadtstil } from '../schnittstelle';
 import { gleiche, h, nochMonate } from './buero/baustein';
 import { draengt, nachEile, vonSelbst } from './buero/drang';
 import { folgenblock } from './buero/folgenblock';
@@ -78,10 +78,14 @@ export class Entscheidungskarte {
     this.kasten.hidden = this.grund.hidden = true;
   }
 
+  /** Darüber wird am Kabinettstisch beraten. Dort liegt sie, nicht hier. */
+  private readonly amTisch = (e: Entscheidung): boolean => e.art === 'ereignis' && !!this.leitstand.kabinett?.sitzung;
+
   /** Schlägt eine offene Entscheidung auf, ohne Angabe die eiligste */
   oeffne(schluessel?: string): void {
     const e = this.leitstand.spiel.entscheidungen().find(x => x.schluessel === schluessel) ?? nachEile(this.leitstand.offeneFragen())[0];
     if (!e) return;
+    if (this.amTisch(e)) { this.leitstand.staat.schlageAuf('kabinett'); return; }
     if (!this.kasten.contains(document.activeElement)) this.rufer = document.activeElement;
     this.leitstand.waehleBau(null);
     this.leitstand.waehle(0);
@@ -106,7 +110,7 @@ export class Entscheidungskarte {
     // Wer gerade baut, ein Gebäude ansieht oder in einem Fenster liest, wird nicht unterbrochen. Dann wartet die Frage oben als Knopf.
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
     const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, geklickt = jetzt - leitstand.zuletztGeklickt <= RUHE_MS;
-    const selbst = stoert ? null : vonSelbst(alle, war, lage.zeit.monat < this.ruheBis, e => (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (!geklickt || e.schluessel === war));
+    const selbst = stoert ? null : vonSelbst(alle.filter(x => !this.amTisch(x)), war, lage.zeit.monat < this.ruheBis, e => (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (!geklickt || e.schluessel === war));
     const { schautZu } = leitstand, studio = leitstand.duell.wartet, darf = !!selbst && (selbst.schluessel === war || !schautZu && !gewaehlt && leitstand.schlange.bitte('akte', merkschluessel(selbst), lage.zeit.monat) === 'ja'), e = schautZu ? null : gewaehlt ?? (darf ? selbst : null), eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
     const stand = JSON.stringify([e, laut.length, laut[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis, studio]);
@@ -135,6 +139,7 @@ export class Entscheidungskarte {
 
   private zeichne(e: Entscheidung, weitere: number): void {
     const gruppen = this.leitstand.spiel.politik().gruppen.map(g => g.name), knapp = draengt(e), a = e.absender, s = this.gestempelt;
+    const { akte: wem, rat } = this.leitstand.kabinett ?? {}, minister = !s && e.art === 'ereignis' && wem?.in === 0 && wem.aktion && rat ? { rat, aktion: wem.aktion } : null;
     gleiche(this.kasten, h('section', { class: `akte${s ? ' entschieden' : ''}${performance.now() < this.frischBis ? ' frisch' : ''}`, role: 'dialog', 'aria-label': `Entscheidung: ${e.titel}`, tabindex: -1, 'data-art': e.art, 'data-antworten': e.wahlen.length },
       h('div', { class: 'akte-blatt', 'data-merk': e.schluessel },
         h('div', { class: 'akte-lasche', 'data-merk': 'lasche' }, h('span', {}, `${VORGANG[e.art]}, ${this.leitstand.lage.zeit.datum}`), h('b', { class: knapp ? 'knapp' : '' }, e.in === null ? 'Eilt nicht' : knapp ? `Eilt, ${nochMonate(e.in)}` : `Antwort: ${nochMonate(e.in)}`)),
@@ -142,6 +147,7 @@ export class Entscheidungskarte {
           a && h('figure', {}, klammer(), passbild(a.name, a.amt, a.figur)),
           h('div', {}, a && h('p', { class: 'akte-von' }, h('strong', {}, a.name), `${a.amt}, ${a.ort}`), h('h2', {}, e.titel), h('p', {}, e.text))),
         e.ursache && h('p', { class: 'akte-notiz' }, e.ursache),
+        minister && h('p', { class: 'akte-notiz' }, fuelle(AKTE.rat, { name: minister.rat.name, antwort: zitat(e.wahlen[minister.rat.wahl].name), weil: minister.rat.weil })),
         e.erinnerung && h('p', { class: 'akte-notiz frueher' }, h('strong', {}, 'Aus der Akte: '), e.erinnerung),
         this.fehler && h('p', { class: 'nein', role: 'alert' }, this.fehler),
         e.art === 'innenstadt' && h('p', { class: 'akte-ewig' }, h('strong', {}, `Wie soll ${a!.ort} aussehen?`), ' Das bleibt so. Für immer.'),
@@ -149,6 +155,7 @@ export class Entscheidungskarte {
           w.aktion.art === 'innenstadt' && h('canvas', { class: 'akte-foto', width: FOTO.breite, height: FOTO.hoehe, role: 'img', 'aria-label': FOTOTEXT[w.aktion.stil], 'data-fest': `${w.aktion.stadt}:${w.aktion.stil}` }),
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
+          minister && h('button', { class: 'bu-verweis', 'data-merk': 'gib', onclick: () => this.gib(minister.aktion) }, fuelle(AKTE.du, { name: minister.rat.name })),
           e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),
           h('span', {}, s ? '' : `${this.leitstand.haeltAn && GROSS.includes(e.art) ? 'Solange steht die Uhr. ' : ''}${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
     this.malFotos();
@@ -191,6 +198,16 @@ export class Entscheidungskarte {
     if (this.zeigt.art !== 'innenstadt') this.ruheBis = this.leitstand.lage.zeit.monat + 1;
     this.gewaehlt = null;
     this.fehler = '';
+    this.leitstand.zeigeAn();
+  }
+
+  /** Ein Minister nimmt sie dir ab. Was er antwortet, steht im Buch am Tisch. */
+  private gib(a: Befehl): void {
+    if (performance.now() < this.frischBis) return;
+    const r = this.leitstand.befiehl(a);
+    this.fehler = r.ok ? '' : r.grund;
+    if (r.ok) this.gewaehlt = null;
+    this.stand = '';
     this.leitstand.zeigeAn();
   }
 

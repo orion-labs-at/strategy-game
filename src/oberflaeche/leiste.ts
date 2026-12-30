@@ -129,6 +129,6 @@ export class Kabinettsleiste {
   }
   private knoepfe(b: Blase): HTMLElement {
     const weg = (): void => { this.gelesen.add(this.zeigt); this.stand = ''; this.zeichne(); };
-    return h('div', { class: 'kb-reihe' }, ...b.knoepfe.length ? b.knoepfe.slice(0, 2).map((x, i) => h('button', { class: i ? 'kb-verweis' : 'kb-taste haupt', 'data-merk': `k${i}`, onclick: () => { weg(); if (x.aktion === 'tisch') this.antisch(); else if (x.aktion !== 'weg') this.leitstand.tue(x.aktion); } }, x.text)) : [h('button', { class: 'zu', 'data-merk': 'weg', 'aria-label': LEISTE.zu, onclick: weg }, '×')]);
+    return h('div', { class: 'kb-reihe' }, ...b.knoepfe.length ? b.knoepfe.map((x, i) => h('button', { class: i > 1 || x.aktion === 'weg' ? 'kb-verweis' : `kb-taste${i ? '' : ' haupt'}`, 'data-merk': `k${i}`, onclick: () => { weg(); if (x.aktion === 'tisch') this.antisch(); else if (x.aktion !== 'weg') this.leitstand.tue(x.aktion); } }, x.text)) : [h('button', { class: 'zu', 'data-merk': 'weg', 'aria-label': LEISTE.zu, onclick: weg }, '×')]);
   }
 }
