@@ -242,7 +242,7 @@ export class Kabinett implements Seite {
     const lage = [this.satz && !wahl && this.satz, leer && fuelle(TISCH.stuhlFrei, { n: leer }), frei && fuelle(TISCH.aufgabeFrei, { n: frei })].filter(x => !!x).join(' ') || TISCH.allesLaeuft, elsbeth = wahl && this.ueber ? BEWERBER[this.ueber].elsbeth : auftritt || wahl ? this.satz || TISCH.einladung : '';
     const geh = (haupt: boolean, text: string): HTMLElement => h('button', { class: haupt ? 'kb-taste gelb' : 'kb-verweis', 'data-merk': 'geh', onclick: this.bald(() => leitstand.schalteStaat(false)) }, text);
     return h('footer', { class: 'kb-fuss', 'data-merk': 'fuss' }, elsbeth ? h('p', { class: 'kb-elsbeth', role: 'status' }, `„${elsbeth}“ `, h('small', {}, BERATERIN.name)) : h('p', { 'data-kopf': true, tabindex: -1 }, lage),
-      wahl ? auftritt ? geh(false, da.length ? TISCH.zurueck : TISCH.allein) : h('button', { class: 'kb-verweis', 'data-merk': 'zum-tisch', onclick: () => { this.stuhl = null; this.b.neu(); } }, TISCH.antisch) : geh(auftritt, TISCH.zurueck),
+      wahl ? auftritt && leer ? geh(false, da.length ? TISCH.zurueck : TISCH.allein) : h('button', { class: 'kb-verweis', 'data-merk': 'zum-tisch', onclick: () => { this.stuhl = null; this.b.neu(); } }, TISCH.antisch) : geh(auftritt, TISCH.zurueck),
       !wahl && !!k.sitzung && h('button', { class: 'kb-taste gelb', 'data-merk': 'sitzung', onclick: () => { this.vertagt = false; this.frischBis = performance.now() + SCHONFRIST_MS; this.b.neu(); } }, SITZUNG.titel),
       leer > 0 && (auftritt || wahl) && h('button', { class: 'kb-taste gelb', 'data-merk': 'alle', onclick: this.bald(() => this.alle()) }, da.length ? TISCH.rest : TISCH.alle));
   }
