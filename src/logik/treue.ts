@@ -151,6 +151,7 @@ export function verlasse(p: Partie, s: Staat, amt: Amt, warum: 'entlassen' | 'ru
 }
 /** Nach einer Niederlage kommt eine neue Regierung. Alle Stühle sind leer, und jeder darf sich wieder bewerben. */
 export function raeumeStuehle(s: Staat): void {
+  for (const { x } of besetzte(s)) if (x.dose) gibAus(s, 'entscheidungen', -x.dose);
   if (s.kabinett) Object.assign(s.kabinett, { stuehle: {}, akte: null, fort: [], hand: [] });
 }
 

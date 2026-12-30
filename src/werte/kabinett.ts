@@ -59,7 +59,7 @@ export type Geheimnis = 'heimat' | 'jasager' | 'schwager' | 'plaudertasche' | 'n
 
 export interface Ministerwerte {
   amt: Amt; ganz: string; kurz: string; frau: boolean;
-  /** Vorhaben im Vierteljahr, dazu wie genau jemand bei Akten rechnet */
+  /** So viel Kraft kommt jede Woche dazu. Bestimmt auch, wie genau jemand bei Akten rechnet und wie weit er vorausschaut. */
   koennen: number;
   /** Ab 4 will jemand Erfolge sehen und trägt mehr nach */
   ehrgeiz: number;
@@ -143,12 +143,12 @@ export const VORSCHLAG = { wirtschaft: 'brosig', finanzen: 'klinkhammer', innere
 export const MINISTERBEFEHLE = ['bauen', 'abreissen', 'raeumeStadt', 'handelsregel', 'steuer', 'antrag', 'besuch', 'innenstadt'] as const;
 export const KRAFT = {
   /** Jede Woche kommt so viel dazu, wie jemand kann. Ein Vorhaben kostet `vorhaben`, eine abgelehnte oder vergessene Frage `frage`. */
-  vorhaben: 26, frage: 8, speicher: 36,
+  vorhaben: 30, frage: 8, speicher: 36,
   /** Wer am ersten Tag der Partie da ist, kann gleich loslegen. */
-  ersterTag: 26,
+  ersterTag: 30,
 };
-/** So viel Geld bleibt in der Kasse, außer es drängt. Wer Geld über alles stellt, spart mehr. Beim Aufbau einer Innenstadt bleiben `stadt` Geld und `stein` Stein mehr liegen. */
-export const RUECKLAGE = { sonst: 25, sparsamkeit: 50, gleichheit: 15, richtlinie: 100, aufgabe: 150, stadt: 40, stein: 20 };
+/** So viel Geld bleibt in der Kasse, außer es drängt. Wer Geld über alles stellt, spart mehr. Läuft `kasse`, bleibt liegen, was gespart werden soll. Beim Aufbau einer Innenstadt bleiben `stadt` Geld und `stein` Stein mehr liegen. */
+export const RUECKLAGE = { sonst: 25, sparsamkeit: 50, gleichheit: 15, richtlinie: 100, stadt: 40, stein: 20 };
 /** So weit schauen Minister in die Kasse: der Finanzminister je Punkt Können so viele Monate voraus. Neue Gesetze und niedrigere Steuern gibt es nur, wenn danach im Monat noch so viel übrig bleibt. */
 export const WEITBLICK = { jeKoennen: 2, baugeld: 55 };
 /** Womit ein Vorschlag malgenommen wird, wenn er zu Werten oder Lager passt. Alles zusammen bleibt zwischen `unten` und `oben`: Werte entscheiden zwischen zwei ähnlich guten Dingen und nicht gegen das Land. */
@@ -175,17 +175,17 @@ export interface Aufgabenwerte {
   nur?: readonly number[];
 }
 export const AUFGABEN = {
-  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 12, monate: 12, jeVorhaben: 4 },
+  raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 10, monate: 14, jeVorhaben: 5 },
   wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 60, monate: 14, jeVorhaben: 14 },
   guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03 },
   gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 12, jeVorhaben: 90 },
   strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10 },
-  brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 12, jeVorhaben: 28 },
+  brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 14, jeVorhaben: 28 },
   kohle: { amt: 'wirtschaft', titel: 'Warme Stuben', text: '{n} Kohle mehr im Lager als heute', einheit: 'Kohle', menge: 40, monate: 9, jeVorhaben: 40, nur: [3, 4, 5, 6] },
   steuernRunter: { amt: 'finanzen', titel: 'Runter mit den Steuern', text: 'Alle Steuersätze zusammen um {n} Punkte senken', einheit: 'Punkte', menge: 10, monate: 12, jeVorhaben: 5 },
-  kasse: { amt: 'finanzen', titel: 'Leg etwas zurück', text: '{n} Geld in der Kasse', einheit: 'Geld', menge: 150, monate: 9, stichtag: true, jeVorhaben: 30 },
+  kasse: { amt: 'finanzen', titel: 'Leg etwas zurück', text: '{n} Geld mehr in der Kasse als heute', einheit: 'Geld', menge: 80, monate: 9, stichtag: true, jeVorhaben: 30 },
   keinStreik: { amt: 'inneres', titel: 'Kein Streik {im}', text: 'Bis zum Stichtag wird {im} nicht gestreikt', einheit: 'Monate', menge: 1, monate: 12, stichtag: true, jeVorhaben: 1 },
-  bezirk: { amt: 'inneres', titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 9, jeVorhaben: 3 },
+  bezirk: { amt: 'inneres', titel: 'Gewinn sie zurück', text: '{n} Punkte mehr Zustimmung {im}', einheit: 'Punkte', menge: 5, monate: 12, jeVorhaben: 3 },
 } as const satisfies Record<string, Aufgabenwerte>;
 export type Aufgabe = keyof typeof AUFGABEN;
 export const AUFGABENLISTE = Object.keys(AUFGABEN) as Aufgabe[];
@@ -194,12 +194,12 @@ export const aufgabenwerte = (a: Aufgabe): Aufgabenwerte => AUFGABEN[a];
 export const MIT_BEZIRK: readonly Aufgabe[] = ['keinStreik', 'bezirk'];
 export const AUFGABENREGEL = {
   /** Geschafft hebt es die Stimmung im ganzen Land. Verfehlt kostet nichts. */
-  stimmung: 5,
+  stimmung: 3,
   pause: 1, sperre: 12,
   /** Jedes zweite Vorhaben geht in die Aufgabe. */
   anteil: 2,
-  /** `kasse` gibt es nur, wenn weniger da ist, `keinStreik` nur, wo es gärt oder die Arbeiter darunter liegen. */
-  kasseUnter: 130, aergerUnter: 38,
+  /** `keinStreik` gibt es nur, wo es gärt oder die Arbeiter darunter liegen. */
+  aergerUnter: 38,
   /** Teil der Frist: Bis dahin reicht es, bis dahin wird es knapp. */
   reicht: 0.8, knapp: 1.1,
   /** Auf mindestens so viele Monate wird die Kasse verteilt, wenn es um dauerhaft niedrigere Steuern geht. */

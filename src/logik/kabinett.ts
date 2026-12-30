@@ -1,6 +1,6 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { innenstadtpreis, STILLISTE, type Stadtstil } from '../werte/innenstadt';
-import { ABGABEN, ABWEG, AEMTER, AMTLISTE, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
+import { ABGABEN, ABWEG, AEMTER, AMTLISTE, AUFGABEN, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
 import { BESUCH, gesetzwerte, type Gruppe, type Partei } from '../werte/politik';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
 import { gross, imBezirk } from '../werte/themen';
@@ -118,7 +118,7 @@ export function ruecklage(s: Staat, dringend = false): number {
   const wort = w?.bedingung.art === 'kasse' && !f!.bedingung && !s.hunger && !s.kaelte ? w.bedingung.mindestens : 0;
   if (dringend) return wort;
   const eigen = !w ? R.sonst : w.werte.includes('sparsamkeit') ? R.sparsamkeit : w.werte.includes('gleichheit') ? R.gleichheit : R.sonst;
-  return Math.max(eigen, wort, da.some(b => b.x.richtlinien.includes('ruecklage')) ? R.richtlinie : 0, da.some(b => b.x.aufgabe?.was === 'kasse') ? R.aufgabe : 0);
+  return Math.max(eigen, wort, da.some(b => b.x.richtlinien.includes('ruecklage')) ? R.richtlinie : 0, f?.aufgabe?.was === 'kasse' ? f.aufgabe.stand + AUFGABEN.kasse.menge : 0);
 }
 
 /** Wie gern jemand etwas tut. Werte und Lager geben zwischen zwei ähnlich guten Dingen den Ausschlag, mehr nicht. `fremd`: Er hört nicht mehr auf dich. */

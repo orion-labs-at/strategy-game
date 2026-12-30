@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, ausText, bewerber, entlassungsfolgen, fuehreAus, kabinettVon, ministerVon, monat, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, type Aktion, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, bewerber, entlassungsfolgen, fuehreAus, kabinettVon, ministerVon, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, type Aktion, type Partie, type Staat } from '../src/logik';
 import { verliere } from '../src/logik/wahl';
 import { neuesSpiel } from '../src/schnittstelle';
 import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
 import { FIGUREN } from '../src/werte/figuren';
-import { AKTENAMT, aktenamt, AMTLISTE, AUFGABEN, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIEN, STREIKHALTUNG, TREUE, VORSCHLAG, WERTNAMEN, type Amt, type MinisterNr } from '../src/werte/kabinett';
+import { AKTENAMT, aktenamt, AMTLISTE, AUFGABEN, KRAFT, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIEN, STREIKHALTUNG, VORSCHLAG, WERTNAMEN, type Amt, type MinisterNr } from '../src/werte/kabinett';
 import { NACHNAMEN } from '../src/werte/buerger';
 import { ideeZu } from '../src/werte/schnapsideen';
 
@@ -148,4 +148,3 @@ describe('Speichern und Laden', () => {
   });
 });
 
-void monat; void TREUE;

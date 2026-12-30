@@ -7,7 +7,7 @@ import {
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
 import { ereigniswerte } from './werte/ereignisse';
-import { ABGABEN, aktenamt, AEMTER, AMTLISTE, aufgabenwerte, BERICHT, MINISTER, ministerwerte, MITREDENLISTE, RICHTLINIEN, RICHTLINIENLISTE, STILFRAGE, TREUE, VORSCHLAG, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Mitreden, type Richtlinie } from './werte/kabinett';
+import { ABGABEN, aktenamt, AEMTER, AMTLISTE, AUFGABENREGEL, aufgabenwerte, BERICHT, MINISTER, ministerwerte, MITREDENLISTE, RICHTLINIEN, RICHTLINIENLISTE, STILFRAGE, TREUE, VORSCHLAG, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Mitreden, type Richtlinie } from './werte/kabinett';
 import { SPIELER } from './werte/staaten';
 import { fuelle, imBezirk, inMonaten } from './werte/themen';
 import { entscheidungen, type Entscheidung } from './weltsicht';
@@ -72,7 +72,7 @@ function stuhl(p: Partie, s: Staat, amt: Amt): Stuhlansicht {
     amt, name: AEMTER[amt].name, person: wer, bewerber: bewerber(s, amt).map(b => ({ wer: b, aktion: x ? null : { art: 'ernenne', amt, wer: b } })),
     abgabe: x?.abgabe ?? 'ichSelbst', stufen: x ? ABGABEN.map(wie => ({ wie, an: x.abgabe === wie, aktion: { art: 'abgabe', amt, wie } })) : [],
     treue: Math.round(x?.treue ?? 0), trend: x ? richtung(p, x) : 0, laune: laune(x?.treue ?? 0), gruende: x?.gruende.map(({ text, wert, monat }) => ({ text, wert, monat })) ?? [],
-    aufgabe: x && aufgabe(p, s, amt, x), angebote: x && !x.aufgabe ? angebote(p, s, amt).map(a => ({ was: a.was, ...aufgabentext(s, a), bis: datum(a.bis), kosten: a.geld, urteil: a.urteil, satz: urteilssatz(a, x), aktion: { art: 'auftrag', amt, was: a.was, ...(a.bezirk !== undefined && { bezirk: a.bezirk }) } })) : [],
+    aufgabe: x && aufgabe(p, s, amt, x), angebote: x && !x.aufgabe ? angebote(p, s, amt).map(a => ({ was: a.was, ...aufgabentext(s, a), bis: datum(a.bis), kosten: a.geld, urteil: a.urteil, satz: urteilssatz(a, x, a.was), aktion: { art: 'auftrag', amt, was: a.was, ...(a.bezirk !== undefined && { bezirk: a.bezirk }) } })) : [],
     richtlinien: x ? RICHTLINIENLISTE.filter(r => RICHTLINIEN[r].amt === amt).map(was => { const an = x.richtlinien.includes(was); return { was, name: RICHTLINIEN[was].name, text: RICHTLINIEN[was].text, an, aktion: { art: 'richtlinie', amt, was, an: !an } }; }) : [],
     frage: x?.frage ? { text: x.frage.text, grund: x.frage.grund, geld: x.frage.geld, ja: { art: 'ministerfrage', amt, ja: true }, nein: { art: 'ministerfrage', amt, ja: false } } : null,
     bedingung: x && bedingung(p, x), geheimnis: x?.bekannt ? geheimnis(x) : null,
@@ -81,18 +81,19 @@ function stuhl(p: Partie, s: Staat, amt: Amt): Stuhlansicht {
   };
 }
 /** Ohne Schmeichelei: So lange dauert es, so viel Zeit ist, so viel kostet es. */
-function urteilssatz({ urteil, monate, frist, geld, imMonat, vorhaben, zuTeuer }: Schaetzung, x: Minister): string {
-  const n = (z: number) => z === 1 ? 'einen Monat' : `${z} Monate`, kosten = imMonat > 0 ? ` Das kostet rund ${imMonat} Geld im Monat.` : geld ? ` Das kostet rund ${geld} Geld.` : '';
+function urteilssatz({ urteil, monate, frist, geld, imMonat, vorhaben, zuTeuer }: Schaetzung, x: Minister, was: Aufgabe): string {
+  const n = (z: number) => z === 1 ? 'einen Monat' : `${z} Monate`, kosten = imMonat > 0 ? ` Das kostet rund ${imMonat} Geld im Monat.` : geld ? ` Das kostet rund ${geld} Geld.` : was === 'kasse' ? ' So lange sparen alle Ämter.' : '';
   if (!vorhaben) return `Das kommt fast von selbst.${kosten}`;
   if (urteil === 'nicht') return monate > frist ? `Allein nicht zu schaffen: ${nameVon(x)} bräuchte etwa ${n(monate)}, Zeit sind ${frist}. Hilf mit.${kosten}` : `Allein nicht zu schaffen. Hilf mit.${kosten}`;
   if (zuTeuer) return `Zu schaffen, aber bis zur Wahl ist dann die Kasse leer.${kosten}`;
-  return `${urteil === 'knapp' ? 'Das wird knapp' : 'Das reicht'}: etwa ${n(monate)}, Zeit sind ${frist}.${kosten}`;
+  if (aufgabenwerte(was).stichtag) return `${urteil === 'knapp' ? 'Das wird knapp' : 'Das reicht'}. Abgerechnet wird erst am letzten Tag, in ${frist === 1 ? 'einem Monat' : `${frist} Monaten`}.${kosten}`;
+  return `${urteil === 'reicht' ? 'Das reicht' : monate <= frist * AUFGABENREGEL.reicht ? 'Die Zeit reicht, aber Stimmung hängt an vielem' : 'Das wird knapp'}: etwa ${n(monate)}, Zeit sind ${frist}.${kosten}`;
 }
 function aufgabe(p: Partie, s: Staat, amt: Amt, x: Minister): Stuhlansicht['aufgabe'] {
   const a = x.aufgabe;
   if (!a) return null;
   const { menge, einheit } = aufgabenwerte(a.was), e = schaetze(p, s, amt, a.was, a.bezirk, a);
-  return { was: a.was, ...aufgabentext(s, a), ist: Math.min(menge, Math.max(0, Math.floor(geschafft(p, s, a)))), soll: menge, einheit, nochMonate: a.bis - monat(p), urteil: e.urteil, satz: urteilssatz(e, x), zurueck: { art: 'auftrag', amt, was: null }, uebel: ministerwerte(x.wer).bedingung.art === 'fertigmachen' && !x.bedingung ? `${nameVon(x)} hatte dein Wort, dass er alles fertig machen darf.` : null };
+  return { was: a.was, ...aufgabentext(s, a), ist: Math.min(menge, Math.max(0, Math.floor(geschafft(p, s, a)))), soll: menge, einheit, nochMonate: a.bis - monat(p), urteil: e.urteil, satz: urteilssatz(e, x, a.was), zurueck: { art: 'auftrag', amt, was: null }, uebel: ministerwerte(x.wer).bedingung.art === 'fertigmachen' && !x.bedingung ? `${nameVon(x)} hatte dein Wort, dass er alles fertig machen darf.` : null };
 }
 const richtung = (p: Partie, x: Minister): -1 | 0 | 1 => Math.sign(x.gruende.reduce((n, g) => n + (monat(p) - g.monat <= 3 ? g.wert : 0), 0)) as -1 | 0 | 1;
 function geheimnis(x: Minister): Stuhlansicht['geheimnis'] { const { titel, text } = ministerwerte(x.wer).geheimnis; return { titel, text: fuelle(text, { n: Math.round(x.dose ?? 0) }) }; }
