@@ -107,11 +107,13 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 
 ### `src/klang`
 
-- **`partitur`** schreibt Noten: ausgeschriebene Themen, dazu Begleitung und Soli, die Takt für Takt entstehen. Läuft ohne Browser
+- **`stuecke`** enthält alle Stücke als Daten: Akkorde, Melodie, Besetzung, Lautstärke und die Lagen, in denen sie passen. Neues Stück? Nur hier eintragen, die Tests prüfen Takte, Umfang und Anfang
+- **`programm`** wählt das nächste Stück und bestimmt die Stille davor. Alle Stücke kommen gleich oft dran, keine Melodie vor Ablauf einer Viertelstunde, außer im Gefecht und bei „Durchgehend“. Bei „Normal“ ist es in ruhiger Lage gut die Hälfte der Zeit still. Nur Krise und Gefecht holen die Kapelle aus der Pause
+- **`partitur`** macht daraus Noten, Takt für Takt: Begleitung, Soli, jedes Mal in anderer Fassung. Läuft ohne Browser
 - **`proben`** rechnet Klavier, Vibraphon, Bass, Pauke und Besen als Zahlenreihen aus, `instrumente` spielt sie und dazu Bläser und Streicher. Jede Probe gibt es einmal, `fuelleLager` rechnet sie nach und nach voraus
-- **`geraeusche`** baut jedes Geräusch aus Rauschen und Tönen, `anlage` ist das Mischpult: Lautstärken, Vorrang, Umgebung, Takt der Musik. Jedes Stück behält seine Stelle, denn Tag und Nacht wechseln alle Minuten
-- **`lage`** entscheidet, welches Stück und welches Geräusch passt. Reine Funktionen, dort wird abgestimmt
-- **`oberflaeche/ton.ts`** hört dem Spiel zu. Nur dort hängt der Klang am Spiel. Sieg und Niederlage spielt `ende` selbst, sobald das Ergebnis dasteht
+- **`geraeusche`** baut jedes Geräusch aus Rauschen und Tönen, `anlage` ist das Mischpult: Lautstärken, Vorrang, Umgebung und drei Podien, damit ein Stück ausklingen kann, während das nächste schon beginnt
+- **`lage`** entscheidet, welche Lage gerade herrscht und welches Geräusch passt. Reine Funktionen, dort wird abgestimmt
+- **`oberflaeche/ton.ts`** hört dem Spiel zu. Nur dort hängt der Klang am Spiel. Im Krieg sagt `gefecht` der Kapelle, was sie spielt. Sieg und Niederlage spielt `ende` selbst, sobald das Ergebnis dasteht
 
 ## Regeln
 

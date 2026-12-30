@@ -1,7 +1,7 @@
 /** Was gerade klingen soll. Reine Entscheidungen ohne Tonausgabe, damit Tests sie prüfen können. */
 import type { Ampelwert, Kernwert, Uebersicht } from '../schnittstelle';
 import type { Geraeusch } from './geraeusche';
-import type { Stueckname } from './partitur';
+import type { Lage } from './stuecke';
 
 type Staat = Pick<Uebersicht['staat'], 'hunger' | 'kaelte' | 'unruhe' | 'zustimmung' | 'wahlIn' | 'frei'>;
 
@@ -10,7 +10,7 @@ const GEWICHT: Record<Kernwert, number> = { versorgung: 2, stimmung: 1, geld: 1,
 const SORGE_AB = 2, KRISE_AB = 4;
 
 /** Die Musik folgt denselben Zeichen, die der Spieler in der Ampel sieht: ruhig, angespannt oder ernst. */
-export function musikZu(s: Staat, ampel: readonly Pick<Ampelwert, 'wert' | 'zustand'>[], nacht: number): Stueckname {
+export function musikZu(s: Staat, ampel: readonly Pick<Ampelwert, 'wert' | 'zustand'>[], nacht: number): Lage {
   const wahlnot = !s.frei && s.wahlIn <= 3 && s.zustimmung < 50, druck = ampel.reduce((n, a) => n + (a.zustand === 'schlecht' ? GEWICHT[a.wert] : 0), 0);
   if (s.unruhe === 'umsturz' || s.unruhe === 'streik' || s.hunger > 0.25 || s.kaelte > 0.35 || druck >= KRISE_AB) return 'krise';
   if (s.unruhe === 'streikDroht' || wahlnot || druck >= SORGE_AB) return 'sorge';
@@ -18,8 +18,8 @@ export function musikZu(s: Staat, ampel: readonly Pick<Ampelwert, 'wert' | 'zust
 }
 
 /** Lautstärken der Umgebung von 0 bis 1 */
-export interface Umgebung { wind: number; voegel: number; grillen: number; stadt: number; werke: number; menge: number; bau: number }
-export const STILL: Umgebung = { wind: 0, voegel: 0, grillen: 0, stadt: 0, werke: 0, menge: 0, bau: 0 };
+export interface Umgebung { wind: number; voegel: number; grillen: number; stadt: number; werke: number; menge: number; bau: number; /** Motoren und Ketten im Gefecht */ panzer: number }
+export const STILL: Umgebung = { wind: 0, voegel: 0, grillen: 0, stadt: 0, werke: 0, menge: 0, bau: 0, panzer: 0 };
 
 const WERKSTAETTEN = new Set(['stahlwerk', 'fabrik', 'kraftwerk', 'flusskraftwerk', 'erzmine', 'zeche', 'oelfoerderung', 'steinbruch']);
 /** So viele Demonstranten passen vor den Regierungssitz. Dann ist das Stimmengewirr am lautesten. */
@@ -44,6 +44,7 @@ export function umgebungZu(l: Pick<Uebersicht, 'gebaeude' | 'zeit'>, blick: { x:
     werke: nah * voll(werke, 2.2),
     menge: nah * sitz * Math.min(1, leute / PLATZ_VOLL),
     bau: l.zeit.pause ? 0 : nah * voll(bau, 1.6),
+    panzer: 0,
   };
 }
 
