@@ -272,7 +272,7 @@ So kann daraus eine Regel werden (Vorschlag, ungetestete Startwerte):
 
 ### Die Teststadt
 
-Das erste spielbare Gefecht (`IDEEN-2026-12-29.md`, Kapitel 52). Es ist ein erfundenes Manöver in Wien, direkt aus dem Menü zu starten, als Angreifer oder Verteidiger, und gehört zu keiner Partie. Österreich hat 1950 keine eigene Armee, deshalb kommt der Kampf um Wien im Testlauf so nicht vor. In einer Partie hat Wien wie jede Hauptstadt sechs Viertel, hier sind es vier. Alle Zahlen sind Startwerte.
+Das erste spielbare Gefecht (`IDEEN-2026-12-29.md`, Kapitel 52). Es ist gebaut. Was im Spiel wirklich gilt, steht in `REGELN.md`, Abschnitt 25, hier steht der Entwurf dazu. Es ist ein erfundenes Manöver in Wien, direkt aus dem Menü zu starten, als Angreifer oder Verteidiger, und gehört zu keiner Partie. Österreich hat 1950 keine eigene Armee, deshalb kommt der Kampf um Wien im Testlauf so nicht vor. In einer Partie hat Wien wie jede Hauptstadt sechs Viertel, hier sind es vier. Alle Zahlen sind Startwerte.
 
 | Teil | Startaufstellung |
 |---|---|
