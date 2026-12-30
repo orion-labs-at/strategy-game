@@ -9,7 +9,7 @@ export const KOPF: Readonly<Record<'besprechung' | 'aufstellung' | 'gefecht' | '
 export const GENERAL = { name: 'General übernimmt', hilfe: '{g} führt, du schaust zu' };
 export const PAUSE = 'Pause. Befehle kommen trotzdem an.';
 
-export const BESPRECHUNG = { akte: 'Lagebesprechung, 5 Uhr 40', plan: 'Der Plan des Generals', andere: 'Ein anderer Plan?', merke: 'Merk dir eins:', weiter: 'Aufstellung ansehen', allein: 'General übernimmt', zurueck: 'Zum Startmenü', legende: '■ Du. Die Pfeile zeigen, wohin deine Leute gehen.', halten: '■ Du. Die Schilde zeigen, wo deine Leute halten, die Striche, wohin sie ausweichen.' };
+export const BESPRECHUNG = { akte: 'Lagebesprechung, 5 Uhr 40', plan: 'Der Plan des Generals', andere: 'Ein anderer Plan?', merke: 'Merk dir eins:', weiter: 'Aufstellung ansehen', allein: 'General übernimmt', zurueck: 'Zum Startmenü', legende: '■ Du. Die Pfeile zeigen, wohin deine Leute gehen.', halten: '■ Du. Die Quadrate zeigen, wo deine Leute halten, die Striche, wohin sie ausweichen.' };
 export const AUFSTELLUNG = { plan: 'Plan des Generals', los: 'Gefecht beginnen', karte: 'Karte schieben: rechte Maustaste ziehen oder WASD.', stehen: 'Barrikade' };
 
 /** Fett und dahinter, was als Nächstes zu tun ist. Ein Satz, höchstens zwei */
@@ -17,9 +17,11 @@ export type Zeile = readonly [string, string];
 export const RAT = {
   planmaessig: ['Alles steht nach Plan.', 'Zieh Verbände, wenn du es anders willst.'], ziehe: ['Zieh {v}, wohin du willst.', 'Die Schilde zeigen Deckung.'], zieheRohre: ['Zieh {v}, wohin du willst.', 'Der Kreis zeigt, wie weit die Artillerie reicht.'],
   zieheBarrikade: ['Zieh die Barrikade auf eine markierte Straße.', 'Panzer kommen nicht vorbei, Infanterie muss sie erst räumen.'],
-  sprengung: ['Die Brücke fliegt in {n} Sekunden in die Luft.', 'Weg von dort!'], zielen: ['{b}: Klick auf das Ziel.', 'Esc bricht ab.'], tasten: ['Die Eingabetaste bestätigt.', 'Esc bricht ab.'],
+  sprengung: ['Die Brücke fliegt in {n} Sekunden in die Luft.', 'Weg von dort!'], gleich: ['Die Brücke fliegt jetzt in die Luft.', 'Weg von dort!'],
+  zielen: ['{b}: Klick auf das Ziel.', 'Esc bricht ab.'], zielenTasten: ['{b}: Führ die Marke mit den Pfeiltasten zum Ziel.', 'Esc bricht ab.'], tasten: ['Die Eingabetaste bestätigt.', 'Esc bricht ab.'],
   general: ['{g} führt.', 'Du kannst jederzeit eingreifen.'],
   ansage: ['{g}:', '{b}'], plan: ['Der Plan:', '{b}'], waehle: ['Klick auf einen Verband.', 'Mehrere wählst du mit einem Rahmen.'], warte: ['Deine Leute stehen bereit.', 'Schau, wo der Gegner kommt, und schick dort Hilfe hin.'],
+  zugTasten: ['Drück {g} für {b}.', 'Dann führst du die Marke mit den Pfeiltasten zum Ziel.'],
   zug: ['Zieh von {v} zum Ziel.', 'Oder drück Vorrücken und klick dann hin.'], zugRohre: ['Zieh von {v} auf ein Ziel.', 'Dorthin schießt dann die Artillerie.'],
 } as const satisfies Readonly<Record<string, Zeile>>;
 export const NIEMAND: Zeile = ['Niemand gewählt', 'Klick auf einen Verband'];

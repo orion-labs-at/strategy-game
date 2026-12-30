@@ -35,7 +35,7 @@ export function richteEingabeEin(g: Gefecht, signal: AbortSignal): void {
   let griff: Griff | null = null;
   const gedrueckt = new Map<string, Punkt>(), lenke = (): void => { g.richtung = [...gedrueckt.values()].reduce<Punkt>((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]); };
 
-  const zeiger = (e: PointerEvent): void => { const r = g.feld.getBoundingClientRect(); g.maus = { x: e.clientX - r.x, y: e.clientY - r.y }; lauf.marke = -1; };
+  const zeiger = (e: PointerEvent): void => { const r = g.feld.getBoundingClientRect(); g.maus = { x: e.clientX - r.x, y: e.clientY - r.y }; lauf.marke = -1; lauf.tastatur = false; };
   /** Eine neue Leinwand entsteht, wenn sich die Grafikstufe ändert. Deshalb hängt alles an dem Feld darum. */
   const auf = <K extends keyof HTMLElementEventMap>(art: K, tu: (e: HTMLElementEventMap[K]) => void, passiv = true): void => g.feld.addEventListener(art, tu, { signal, passive: passiv });
 
@@ -102,7 +102,7 @@ export function richteEingabeEin(g: Gefecht, signal: AbortSignal): void {
     if ((e.key === ' ' || e.key === 'Enter') && ziel instanceof HTMLButtonElement) { if (ziel.matches(':focus-visible')) return; ziel.blur(); }
     const h = handlungZu(e);
     if (!h) return;
-    e.preventDefault();
+    e.preventDefault(); lauf.tastatur = true;
     if (e.repeat && h.art !== 'drehe' && h.art !== 'zoome') return;
     if (h.art === 'drehe') { g.buehne.blick.drehe(h.schritt * DREHSCHRITT); g.gelenkt(); }
     else if (h.art === 'zoome') { g.buehne.blick.zoome(h.schritt * 2, g.feld.clientWidth / 2, g.feld.clientHeight / 2); g.gelenkt(); }

@@ -19,11 +19,12 @@ export function leitzeile(l: Gefechtslauf): Leitzeile | null {
   if (l.phase === 'aufstellung') return { zeile: l.barrikade >= 0 ? RAT.zieheBarrikade : eins ? setzeEin(eins.art === 'artillerie' ? RAT.zieheRohre : RAT.ziehe, { v }) : RAT.planmaessig };
   if (l.phase !== 'gefecht') return null;
   const n = sprengungIn(l.k), g = generalname(l);
-  if (n !== null) return { zeile: setzeEin(RAT.sprengung, { n: Math.ceil(n) }), eilt: true };
-  if (l.befehl) return { zeile: l.marke >= 0 ? RAT.tasten : setzeEin(RAT.zielen, { b: BEFEHLSTEXTE[l.befehl][0] }) };
+  if (n !== null) return { zeile: n > 1 ? setzeEin(RAT.sprengung, { n: Math.ceil(n) }) : RAT.gleich, eilt: true };
+  if (l.befehl) return { zeile: l.marke >= 0 ? RAT.tasten : setzeEin(l.tastatur ? RAT.zielenTasten : RAT.zielen, { b: BEFEHLSTEXTE[l.befehl][0] }) };
   const anlass = anlaesse(l.k, l.wir)[0], neu = l.sekunden < ERSTE_SCHRITTE, schritt = l.naechstes(), plan: Leitzeile | null = schritt && { zeile: setzeEin(RAT.plan, { b: schritt.text }), plan: schritt.befehle.length > 0 };
   if (!l.befohlen && !l.general && (neu || !anlass)) {
-    if (leute.length) return { zeile: setzeEin(leute.every(x => x.art === 'artillerie') ? RAT.zugRohre : RAT.zug, { v }) };
+    const rohre = leute.every(x => x.art === 'artillerie');
+    if (leute.length) return { zeile: setzeEin(l.tastatur ? RAT.zugTasten : rohre ? RAT.zugRohre : RAT.zug, { v, b: BEFEHLSTEXTE[rohre ? 'unterstuetzen' : 'vorruecken'][0], g: rohre ? 'F' : 'V' }) };
     if (!l.wir) return plan ?? { zeile: RAT.waehle };
     // Bereit stehen sie nur, solange noch keiner kämpft.
     if (!anlass && l.eigene().every(x => !x.feuertAuf && (x.haltung === 'steht' || x.haltung === 'kniet'))) return { zeile: RAT.warte };

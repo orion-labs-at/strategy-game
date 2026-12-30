@@ -46,6 +46,8 @@ export class Gefechtslauf {
   befehl: Befehlsart | null = null;
   /** Mit den Pfeiltasten gewähltes Feld oder -1 */
   marke = -1;
+  /** Zuletzt kam die Eingabe von der Tastatur. Dann nennt der Rat Tasten statt Ziehen und Klicken. */
+  tastatur = false;
   tempo: 1 | 2 = 1;
   pause = false;
   /** Hat der Spieler schon einmal selbst befohlen? */
