@@ -205,7 +205,8 @@ export class Anlage {
   private schreibe(heft: Heft, bis: number, jetzt: number): void {
     const { schreiber, podium: { kapelle } } = heft, { schlaege } = stueck(schreiber.name);
     if (heft.zeit < jetzt) heft.zeit = jetzt + 0.1;
-    while (heft.zeit < bis) {
+    // Ein Stück, das ausblendet, kann dabei zu Ende gehen.
+    while (heft.zeit < bis && heft.nr < schreiber.laenge) {
       const lang = schreiber.sekunden(heft.nr), viertel = lang / schlaege;
       // Menschen spielen nie ganz genau. Ein paar Tausendstel reichen.
       for (const n of schreiber.takt(heft.nr)) kapelle.spiele(n.stimme, n.ton, Math.max(jetzt, heft.zeit + n.schlag * viertel + this.w() * 0.011), n.dauer * viertel, n.kraft);

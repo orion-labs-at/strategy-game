@@ -6,7 +6,7 @@ import { Geraeuschmacher } from '../src/klang/geraeusche';
 import { fuelleLager, Instrumente } from '../src/klang/instrumente';
 import type { Umgebung } from '../src/klang/lage';
 import { Schreiber, wuerfelAb } from '../src/klang/partitur';
-import { STILLE } from '../src/klang/programm';
+import { Programm, STILLE } from '../src/klang/programm';
 import { NAMEN, stueck, type Lage, type Stueckname } from '../src/klang/stuecke';
 import type { Spielweise } from '../src/klang/stufen';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
@@ -122,6 +122,21 @@ describe('Kapelle', () => {
     expect(frei.length).toBeGreaterThan(0);
     // Ein langer Takt und sein Nachklang dauern zusammen keine zehn Sekunden.
     expect(Math.min(...frei)).toBeGreaterThan(10);
+  });
+
+  it.each([1, 2, 3])('kommt auch dann ins Gefecht, wenn es %i Takte vor dem Ende eines Stücks losgeht', rest => {
+    const ctx = new Stummkontext(), a = new Anlage(ctx as unknown as AudioContext), heft = () => (a as unknown as { heft: { nr: number; schreiber: Schreiber } | null }).heft;
+    let los = Infinity;
+    // Sein Schlusstakt ist kürzer als die Blende.
+    vi.spyOn(Programm.prototype, 'waehle').mockReturnValueOnce('karussell');
+    a.stelle(1, 0);
+    for (; ctx.currentTime < Math.min(300, los + 10); ctx.currentTime += 0.12) {
+      const h = heft();
+      if (los === Infinity && h && h.nr >= h.schreiber.laenge - rest) los = ctx.currentTime;
+      a.wuensche(los === Infinity ? 'aufbau' : 'gefecht'); a.plane();
+    }
+    expect(los).toBeLessThan(290);
+    expect(stueck(a.spielt!).lagen).toContain('gefecht');
   });
 
   it('nimmt in eine neue Partie nichts Ernstes mit', () => {
