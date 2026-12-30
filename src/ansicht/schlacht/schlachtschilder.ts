@@ -177,7 +177,8 @@ export class Schlachtschilder {
   private weiche(nr: number, q: Ort2, w: number, h: number, belegt: Kasten[], leute: readonly Kasten[], eile: number): Kasten {
     const s = this.versatz.get(nr), soll = schildplatz(q, w, h, this.breite, belegt, leute, s?.soll, (this.bild + nr * 5) % 20 === 0), an = (o: Ort2): Kasten => ({ x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h });
     const ist = s ? { x: s.ist.x + (soll.x - s.ist.x) * eile, y: s.ist.y + (soll.y - s.ist.y) * eile } : soll; this.versatz.set(nr, { soll, ist }); belegt.push(an(soll));
-    return an(ist);
+    // Auch unterwegs verschwindet keines unter der Kopfleiste.
+    const k = an(ist); return { ...k, y: Math.max(k.y, KOPF + h / 2 + 4) };
   }
   /** Schilder der Verbände. Was sich überdeckt, rückt auseinander, gibt den Blick auf die Figuren frei und bleibt mit einer Schnur am Verband. */
   private verbaende(l: Schilderlage, belegt: Kasten[]): void {
