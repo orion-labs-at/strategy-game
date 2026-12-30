@@ -35,13 +35,14 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große K
 | V | Stimmungskarte (Westdeutschland) |
 | M | Flache Lagekarte |
 | Leertaste | Pause |
+| Pfeil links und rechts | Am Kabinettstisch: der Stuhl daneben |
 | 1, 2, 3 | Geschwindigkeit: einfach, doppelt, vierfach. In der Kabinettssitzung und im Radioduell die Antworten |
 | Umschalttaste beim Bauen | Mehrere hintereinander bauen |
 | Rechtsklick, Esc | Abbrechen, dann Menü |
 
 Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleiste. Alles geht auch nur mit der Maus. Bauen und Entscheiden geht auch in der Pause.
 
-**Deine Minister** sitzen unten links. Ein Klick auf ein Gesicht, ein Klick auf eine Aufgabe, und es geht los. Am Tisch stehen dazu die Akte, die Gründe für ihre Treue und die Regeln, an die sie sich halten.
+**Deine Minister** sitzen unten links. Ein Klick auf ein Gesicht, ein Klick auf eine Aufgabe, und es geht los. Am Tisch stehen dazu die Akte, die Gründe für ihre Treue und die Regeln, an die sie sich halten. Eine Stadt, die dir wichtig ist, behältst du: Klick sie an und sag „mache ich selbst“.
 
 **Wenn du nicht weiterweißt:** Wo kein Minister sitzt, nennt die Staatssekretärin unten links die nützlichsten nächsten Schritte und warum. Ein Klick auf eine der fünf Ampeln oben beantwortet, warum es dort gut oder schlecht steht.
 

@@ -87,7 +87,7 @@ export class Kabinett implements Seite {
   /** Pfeil links und rechts: zum Stuhl daneben */
   private taste(e: KeyboardEvent): void {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], auf = this.stuhl ?? this.akte;
-    if (!d) return;
+    if (!d || (e.target as Element).closest?.('[role=radiogroup]')) return;
     const s = this.k.stuehle[auf ? (nr(auf) + d + 3) % 3 : d > 0 ? 0 : 2];
     e.preventDefault();
     e.stopPropagation();
