@@ -81,10 +81,13 @@ export const gegnerkosten = (s: Staat, text?: string): number => -imLand(s, (i, 
 interface Posten { text: string; zahl: number; hilft?: string }
 /** Läuft dieser Grund unter dem Namen dieser Figur? */
 export const istVon = (partei: Oppositionspartei, text: string): boolean => text.startsWith(`${gegnerfigur(partei).kurz}: `);
-/** Am Wahlabend zählt die Gegenseite als ein Posten, im Text wie in der Tabelle, samt dem, was darin steckt. Das Größte zuerst */
+const FUNK: readonly string[] = [GEGNERRAHMEN.duell, GEGNERRAHMEN.zugehoert, GEGNERRAHMEN.geprueft];
+/** Am Wahlabend zählt die Gegenseite als ein Posten und das Radioduell als einer, im Text wie in der Tabelle, samt dem, was darin steckt. Das Größte zuerst */
 export function buendle(partei: Oppositionspartei | undefined, gruende: readonly Posten[]): (Posten & { ihre?: Posten[] })[] {
-  const ihre = partei ? gruende.filter(x => istVon(partei, x.text)) : [];
-  return ihre.length ? [...gruende.filter(x => !ihre.includes(x)), { text: gegnerfigur(partei!).kurz, zahl: ihre.reduce((n, x) => n + x.zahl, 0), hilft: THEMEN.gegenseite.hilft, ihre }].sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl)) : [...gruende];
+  if (!partei) return [...gruende];
+  const ihre = gruende.filter(x => istVon(partei, x.text)), funk = gruende.filter(x => FUNK.includes(x.text)), summe = (liste: Posten[]) => liste.reduce((n, x) => n + x.zahl, 0);
+  const pakete = [{ text: gegnerfigur(partei).kurz, zahl: summe(ihre), hilft: THEMEN.gegenseite.hilft, ihre }, { text: GEGNERRAHMEN.duell, zahl: summe(funk), hilft: funk[0]?.hilft, ihre: funk }].filter(x => x.ihre.length);
+  return [...gruende.filter(x => !ihre.includes(x) && !funk.includes(x)), ...pakete].sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl));
 }
 
 /** Was es heute vorzuwerfen gibt, das Wichtigste zuerst: nur Taten seit der letzten Wahl, und nur, was noch offen ist. */
@@ -144,6 +147,11 @@ function ohneWelle(s: Staat, tu: () => void): void {
   if (q.verlauf.length) q.verlauf[q.verlauf.length - 1] += q.zustimmung - vorher;
 }
 
+/** Kürzt, was unter diesem Namen läuft, in jedem Bezirk und bei jeder Gruppe um denselben Teil. Wo die Untergrenze griff, war es weniger, und dann ist auch die Hälfte weniger. */
+function kuerze(s: Staat, grund: string, teil: number): void {
+  s.bezirke.forEach((b, i) => { const n = b.nachhall.find(x => x.text === grund); if (n) setzeNachhall(s, i, grund, je(GRUPPENLISTE, k => (n.wert[k] ?? 0) * teil)); });
+}
+
 /** Ein Vorwurf ist vom Tisch. Was er gekostet hat, bekommst du zurück. */
 function erledige(p: Partie, s: Staat, g: Gegenlauf, v: Vorwurf): void {
   const punkte = Math.max(0, gegnerkosten(s, vorwurfsgrund(g, v))).toFixed(1).replace('.', ','), m = v.weg = monat(p);
@@ -190,9 +198,7 @@ function rede(s: Staat, g: Gegenlauf, nr: number): void {
 /** Mehr als `deckel` kosten Reden und Vorwürfe zusammen nie. Was zu viel ist, geht von allen Reden gleich ab, auch von den alten. */
 function deckle(s: Staat, g: Gegenlauf): void {
   const grund = redengrund(g), reden = gegnerkosten(s, grund), zuviel = gegnerkosten(s) - R.deckel;
-  if (zuviel <= 0 || reden <= 0) return;
-  const teil = Math.max(0, 1 - zuviel / reden);
-  s.bezirke.forEach((b, i) => { const n = b.nachhall.find(x => x.text === grund); if (n) setzeNachhall(s, i, grund, je(GRUPPENLISTE, k => (n.wert[k] ?? 0) * teil)); });
+  if (zuviel > 0 && reden > 0) kuerze(s, grund, Math.max(0, 1 - zuviel / reden));
 }
 
 const LETZTE_REDE = Math.min(...R.reden);
@@ -224,8 +230,10 @@ export const duellrunde = ({ belege, antworten }: Duell, i: number): 'du' | 'sie
 /** Die Runden für dich und für die Gegenseite, und wie es ausgeht, wenn nichts mehr kommt */
 export function duellstand(d: Duell): { du: number; sie: number; ausgang: Duellausgang } {
   const zaehle = (wer: 'du' | 'sie') => d.fragen.filter((_, i) => duellrunde(d, i) === wer).length, du = zaehle('du'), sie = zaehle('sie');
-  return { du, sie, ausgang: du >= R.studio.sieg ? 'gut' : sie > du ? 'schlecht' : 'offen' };
+  return { du, sie, ausgang: du >= R.studio.sieg ? 'gut' : sie >= R.studio.sieg ? 'schlecht' : 'offen' };
 }
+/** Was der Ausgang bis jetzt im ganzen Land bei allen bewegt. Zwei Runden schafft nur eine Seite, also ändert sich das höchstens einmal. */
+export const landesecho = (d: Duell): number => R.staerke * R.studio.land * { gut: 1, offen: 0, schlecht: -1 }[duellstand(d).ausgang];
 /** Wie oft du dick aufgetragen hast */
 export const geflunkert = (g: Gegenlauf): number => g.duell?.antworten.filter(a => a === 2).length ?? 0;
 
@@ -233,26 +241,31 @@ export const geflunkert = (g: Gegenlauf): number => g.duell?.antworten.filter(a 
 export const duellSteht = ({ wahl, duell: d }: Gegenlauf, m: number): boolean => m >= wahl - R.duell - 1 && m <= wahl - R.duell && !d?.vertreten && (!d || d.antworten.length < d.fragen.length);
 
 /** Hast du dazu im Radio etwas vorzuweisen? Bei den Fragen der Moderation fast immer. */
-function istBelegt(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): boolean {
+export function istBelegt(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): boolean {
   if (frage === 'stolz') { const haeuser = (n: readonly number[]) => n.reduce((a, b) => a + b, 0); return haeuser(bestand(p, s).wohnungen) > haeuser(p.anfang.wohnungen); }
   const v = g.vorwuerfe.find(x => x.art === frage);
-  return !v || v.art === 'kurios' || v.weg !== undefined || istErledigt(p, s, v) || istSorge(v.art) && missstand(p, s, v.art) <= v.damals * R.beleg;
+  return !v || v.art === 'kurios' || istVomTisch(p, s, v) || istSorge(v.art) && missstand(p, s, v.art) <= v.damals * R.beleg;
 }
-/** Drei Fragen: eine, bei der du etwas vorzuweisen hast, eine, bei der es wehtut, und ihr Versprechen. Was es davon nicht gibt, ersetzt die Moderation, und nach nichts wird zweimal gefragt. */
-export function radiofragen(p: Partie, s: Staat, g: Gegenlauf): Duellfrage[] {
-  const ernst = g.vorwuerfe.map(v => v.art).filter(x => x !== 'kurios'), belegt = (x: Duellfrage) => istBelegt(p, s, g, x);
-  const eins: Duellfrage = ernst.find(belegt) ?? ernst[0] ?? 'kurios', andere = ernst.filter(x => x !== eins), zwei: Duellfrage = andere.find(x => !belegt(x)) ?? andere[0] ?? 'stolz';
-  const fragen: Duellfrage[] = [eins, zwei], ersatz = (['stolz', 'kurios', 'ausblick'] as const).find(x => !fragen.includes(x))!;
-  return [...fragen, !g.versprechen ? ersatz : uebernommen(s, g) ? 'uebernommen' : 'zukunft'];
+/** Gestrichen, oder so gut wie: Gestrichen wird erst am Monatsende. */
+export const istVomTisch = (p: Partie, s: Staat, v: Vorwurf): boolean => v.weg !== undefined || istErledigt(p, s, v);
+/**
+ * Drei Fragen: ein offener Vorwurf, am liebsten einer, bei dem du etwas vorzuweisen hast, noch einer, bei dem es wehtut, und ihr Versprechen. Was es davon nicht gibt, ersetzt die Moderation, und nach nichts wird zweimal gefragt.
+ * Was erledigt ist, kommt nur dran, wenn sonst nichts da ist. Hättest du zu allen dreien einen Beleg, geht es zuletzt um das, was noch kommt, und das belegt niemand.
+ */
+export function radiofragen(p: Partie, s: Staat, g: Gegenlauf): Pick<Duell, 'fragen' | 'belege'> {
+  const arten = g.vorwuerfe.map(v => v.art), offen = g.vorwuerfe.filter(v => v.art !== 'kurios' && !istVomTisch(p, s, v)).map(v => v.art), belegt = (x: Duellfrage) => istBelegt(p, s, g, x), eigen = !!g.versprechen && uebernommen(s, g);
+  const eins: Duellfrage = offen.find(belegt) ?? offen[0] ?? (arten.includes('kurios') ? 'kurios' : arten[0]) ?? 'kurios', andere = offen.filter(x => x !== eins), zwei: Duellfrage = andere.find(x => !belegt(x)) ?? andere[0] ?? 'stolz';
+  const drei: Duellfrage = eigen ? 'uebernommen' : g.versprechen ? 'zukunft' : (['stolz', 'kurios', 'ausblick'] as const).find(x => x !== eins && x !== zwei)!, fragen = [eins, zwei, drei];
+  return fragen.every(belegt) ? { fragen: [eins, zwei, drei === 'zukunft' ? drei : 'ausblick'], belege: [true, true, false] } : { fragen, belege: fragen.map(belegt) };
 }
 
 /** Was eine Antwort im ganzen Land sofort bewegt. Bei Ärger zählt noch, was davon ankommt. */
 export function duellwirkung({ partei }: Gegenlauf, belegt: boolean, antwort: number): Partial<Record<Gruppe, number>> {
-  const { gruppe, andere } = gegnerfigur(partei), { beleg, preis, zugeben, dick } = R.studio, x = R.staerke;
-  return antwort === 0 ? belegt ? { [gruppe]: x * beleg, [andere]: x * preis } : {} : { [gruppe]: x * (antwort === 1 ? zugeben : dick) };
+  const { gruppe, andere } = gegnerfigur(partei), { beleg, preis, ausweichen, zugeben, dick } = R.studio, x = R.staerke;
+  return antwort === 0 ? belegt ? { [gruppe]: x * beleg, [andere]: x * preis } : { [andere]: x * ausweichen } : { [gruppe]: x * (antwort === 1 ? zugeben : dick) };
 }
-/** Was einmal Flunkern am Wahltag unter dem Strich kostet. Der Beifall verklingt, die Nachprüfung kommt erst kurz davor. */
-export const flunkerpreis = (): number => R.staerke * (R.studio.dick * STIMMUNG.nachhallGut ** (R.duell - 1) + R.studio.geprueft);
+/** Was am Wahltag von diesen Eindrücken übrig ist, wenn so oft geflunkert wurde. Sie verklingen, die Nachprüfung kommt erst kurz davor. */
+export const amWahltag = (gelogen: number, ...eindruecke: readonly number[]): number => eindruecke.reduce((n, x) => n + x * STIMMUNG[x > 0 ? 'nachhallGut' : 'nachhallSchlecht'] ** (R.duell - 1), gelogen * R.staerke * R.studio.geprueft);
 
 /** Die Sätze zu einer Frage. Bei ihrem Versprechen hängen sie am Gesetz. */
 export function duelltexte({ versprechen: v }: Gegenlauf, frage: Duellfrage, ernst: boolean): Omit<Duelltext, 'nuechtern'> {
@@ -280,8 +293,7 @@ export function duelliere(p: Partie, s: Staat, nr: number, antwort: number): Erg
   if (nr === 0) {
     if (d) return nein(T.drin, n);
     if (antwort !== 0 && antwort !== 1) return nein(T.unbekannt);
-    const fragen = antwort ? radiofragen(p, s, g) : [];
-    g.duell = { fragen, belege: fragen.map(x => istBelegt(p, s, g, x)), antworten: [], ...(!antwort && { vertreten: true as const }) };
+    g.duell = antwort ? { ...radiofragen(p, s, g), antworten: [], vorher: s.politik.zustimmung } : { fragen: [], belege: [], antworten: [], vertreten: true };
     return { ok: true };
   }
   if (!d) return nein(T.draussen);
@@ -289,10 +301,11 @@ export function duelliere(p: Partie, s: Staat, nr: number, antwort: number): Erg
   const frage = d.fragen[n - 1], belegt = d.belege[n - 1];
   if (![0, 1, 2].includes(antwort)) return nein(T.unbekannt);
   if (antwort === 2 && OHNE_FLUNKERN.includes(frage)) return nein(belegt ? T.ernst : T.ernstOhne);
-  const v = antwort === 1 ? zuHalbieren(g, frage) : undefined;
+  const v = antwort === 1 ? zuHalbieren(g, frage) : undefined, echo = landesecho(d);
   d.antworten.push(antwort);
   stoss(s, GEGNERRAHMEN.duell, duellwirkung(g, belegt, antwort));
-  if (v) { v.zu = true; ohneWelle(s, () => belaste(s, g, v, gegnerkosten(s, vorwurfsgrund(g, v)) * R.zugegeben)); }
+  stoss(s, GEGNERRAHMEN.zugehoert, landesecho(d) - echo);
+  if (v) { v.zu = true; ohneWelle(s, () => kuerze(s, vorwurfsgrund(g, v), R.zugegeben)); }
   if (n === d.fragen.length) druckeGegner(p, s, DUELLBLATT[duellstand(d).ausgang], g.partei);
   return { ok: true };
 }

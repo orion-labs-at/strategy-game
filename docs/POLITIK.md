@@ -448,7 +448,7 @@ Die Abstände gelten auch vor jeder weiteren Wahl. Wer ohne Wahlen spielt, hat k
 
 ### Radioduell (V1.23)
 
-**Gebaut.** Was wirklich gilt, steht in `REGELN.md`, Abschnitt 18. Anders als hier entworfen kostet nur die Antwort mit Beleg eine andere Gruppe etwas. Die dritte Frage gilt ihrem Versprechen, zugeben geht auch, und du kannst Elsbeth Wiegand schicken. Statt Applaus und Buhrufen zu hören, siehst du einen Zeiger für den Beifall und liest einen Satz dazu. Neue Geräusche gibt es nicht.
+**Gebaut.** Was wirklich gilt, steht in `REGELN.md`, Abschnitt 18. Anders als hier entworfen kostet nur die Antwort mit Beleg eine andere Gruppe etwas. Wer zwei Runden gewinnt oder verliert, bewegt dafür alle drei. Die dritte Frage gilt ihrem Versprechen, zugeben geht auch, und du kannst Elsbeth Wiegand schicken. Statt Applaus und Buhrufen zu hören, siehst du einen Zeiger für den Beifall und liest einen Satz dazu. Neue Geräusche gibt es nicht.
 
 - Drei Fragen aus deiner wirklichen Amtszeit. Jede Antwort spricht eine Gruppe an und kostet bei einer anderen, beides steht vorher da
 - Wer einen Erfolg nennt, den die Zahlen belegen, gewinnt die Runde. Bei einer Antwort ohne Beleg steht dabei, dass die Presse sie prüft und was das kostet

@@ -162,7 +162,7 @@ export class Leitstand {
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.akte.haeltUhrAn; }
 
   /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {
@@ -266,6 +266,11 @@ export class Leitstand {
     this.probeFuer = '';
     this.zeigeAn();
     return e;
+  }
+
+  /** Der Knopf, auf dem der Fokus lag, ist weg. Weiter geht es im Büro, bei der offenen Akte, beim Knopf darüber oder beim Knopf „Büro“. */
+  fangeFokus(): void {
+    ['.buero:not([hidden])', '.akte:not([hidden])', '.offene-fragen:not([hidden])', '.bueroknopf'].map(x => this.wurzel.querySelector<HTMLElement>(x)).find(x => x)?.focus({ preventScroll: true });
   }
 
   setzeTempo(stufe: number): void {

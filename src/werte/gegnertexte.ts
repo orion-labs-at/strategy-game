@@ -258,6 +258,9 @@ export const GEGNERRAHMEN = {
   halb: 'Du hast es zugegeben. Es wirkt nur noch halb.',
   uebernommen: 'Du hast es selbst beschlossen. {Seine} Reden wirken nur noch halb.',
   studio: 'Zurück ins Studio',
+  /* Von der Ankündigung an, bis du im Studio sitzt */
+  radio: 'Mit Beleg geht eine Runde an dich. Ab zwei Runden hört das ganze Land auf dich.',
+  radioBeleg: 'Fürs Radio hast du dazu einen Beleg.', radioHalb: 'Fürs Radio reicht es als Beleg, wenn nur noch {n} übrig {n|ist|sind}.', radioOhne: 'Fürs Radio fehlt dir dazu ein Beleg.',
   hungrig: 'Heute hungern Menschen.',
   stempel: 'Erledigt', stempelUebernommen: 'Übernommen',
   /* Warum eine Schnapsidee vergessen ist */
@@ -284,7 +287,7 @@ export const GEGNERRAHMEN = {
   blase: '{kurz} spricht. Man hört {ihn} auch so.', blaseNuechtern: '{kurz} spricht {im}.', blaseLeer: 'Vier Leute und ein Hund. Der Hund hört zu.',
   schild: 'Nächsten Monat: {kurz}',
   /* Gründe in jeder Rechnung */
-  reden: '{kurz}: Reden', vorwurf: '{kurz}: {stichwort}', duell: 'Radioduell', geprueft: 'Die Presse rechnet nach',
+  reden: '{kurz}: Reden', vorwurf: '{kurz}: {stichwort}', duell: 'Radioduell', zugehoert: 'Das Land hat zugehört', geprueft: 'Die Presse rechnet nach',
 } as const;
 
 /** Am Wahlabend. `zusatz` nur nach einem Sieg */
@@ -298,7 +301,7 @@ export const NACHSPIEL = {
   wirtschaft: {
     wartet: 'Dr. Stüven wartet nebenan. Auf und ab geht Herr Pahl.',
     gratuliert: 'Gewonnen. Ich habe es zweimal geprüft.',
-    grollt: 'Ich gratuliere nicht, ich nehme zur Kenntnis. Wir stimmen sechs Monate dagegen. Ein Muster liegt bei.',
+    grollt: 'Ich gratuliere nicht, ich nehme zur Kenntnis. Im Parlament rechnen wir sechs Monate nach. Ein Muster liegt bei.',
     zusatz: 'Herr Pahl hat übrigens dich gewählt.',
   },
   hofbund: {
@@ -307,7 +310,7 @@ export const NACHSPIEL = {
     grollt: 'Das merke ich mir. Mein Großvater hat sich mal was gemerkt, da redet das Dorf heute noch drüber.',
     zusatz: 'Der Dienstwagen steht noch da. Vitus Weidacher ist zu Fuß gegangen, des Eindrucks wegen.',
   },
-  nuechtern: { wartet: '{ganz} wartet nebenan auf das Ergebnis.', gratuliert: 'Glückwunsch zur Wahl. Wir sehen uns im Parlament.', grollt: 'Gewonnen ist gewonnen. Wir stimmen vorerst gegen dich.', zusatz: '' },
+  nuechtern: { wartet: '{ganz} wartet nebenan auf das Ergebnis.', gratuliert: 'Glückwunsch zur Wahl. Wir sehen uns im Parlament.', grollt: 'Gewonnen ist gewonnen. Im Parlament wird es jetzt schwerer für dich.', zusatz: '' },
 } as const;
 /** Nach der Niederlage. Schlüssel ist Gesetz und Stufe, sonst gilt `sonst`. */
 export const UEBERNAHME = {
@@ -331,7 +334,10 @@ export const ABENDTEXTE = {
   schluessel: '{kurz} hat dir den Schlüssel zurückgegeben. Das Amt sei nicht so ruhig wie gedacht.',
   sturz: '{ganz} hat es aus dem Radio erfahren.',
   gratulation: 'Weil du fair geblieben bist, ist der alte Groll {von} vergessen.',
-  groll: 'Weil du im Radio geflunkert hast, stimmt {wer} sechs Monate gegen dich.',
+  groll: 'Weil du im Radio geflunkert hast, grollt dir {wer} sechs Monate im Parlament.',
+  /** Wie das Radioduell ausging. Was am Wahltag davon übrig war, steht daneben in der Rechnung. */
+  duell: { gut: 'Das Radioduell hast du {stand} gewonnen, {seine} letzte Rede fiel aus.', offen: 'Das Radioduell endete {stand}, ohne Sieger.', schlecht: 'Das Radioduell ging {stand} verloren.' },
+  duellVertreten: 'Beim Radioduell warst du nicht im Studio. Es hat nichts verschoben.', duellZeile: 'Radioduell: {stand}', duellAntworten: 'Deine Antworten',
 } as const;
 
 /** In der Zeitung nach deinem Sieg. Den Satz druckt das Blatt ihrer Leute. */
@@ -388,7 +394,7 @@ export const DUELLTEXTE = {
     nuechtern: { dick: 'Bis zum Herbst verdient jeder das Doppelte.', probe: 'Vom doppelten Lohn weiß kein Betrieb' },
   },
   truemmer: {
-    beleg: '{weg} von {anfang} Feldern sind geräumt. Die Schaufeln sind noch warm.', zu: 'Der Schutt hätte längst weg sein müssen. Das ärgert mich auch.', dick: 'Bis Weihnachten ist alles weg. Auch das, was ich nicht kenne.', probe: 'Was sie nicht kennt, hat sie nicht geräumt',
+    beleg: '{weg} von {anfang} Feldern sind geräumt. Die Schaufeln sind noch warm.', zu: 'Der Schutt hätte längst weg sein müssen. Das ärgert mich auch.', dick: 'Bis Weihnachten ist alles weg. Auch das, was ich nicht kenne.', probe: 'Was die Regierung nicht kennt, liegt noch da',
     nuechtern: { beleg: '{weg} von {anfang} Trümmerfeldern sind geräumt.', dick: 'Bis zum Herbst sieht es überall aus wie früher.', probe: 'So schnell wird es nicht wie früher' },
   },
   hoefe: {
@@ -426,7 +432,7 @@ export const istDuellfrage = (x: unknown): x is Duellfrage => typeof x === 'stri
 /** Runde 3: Antworten auf ihr Versprechen. Schlüssel ist Gesetz und Stufe. Sonst gilt `teuer`, wenn es im Monat Geld kostet, und `sonst`, wenn nicht. */
 export const ZUKUNFTTEXTE = {
   'arbeitszeit/2': {
-    beleg: 'Dann schafft jeder Betrieb mindestens ein Zehntel weniger. Wer baut die Wohnungen?', zu: 'Ein freier Samstag täte allen gut. Das stimmt.', dick: 'Bei mir 35. Bei vollem Lohn. Und freitags Kuchen.', probe: 'Es war kein Kuchen da',
+    beleg: 'Dann schafft jeder Betrieb mindestens ein Zehntel weniger. Wer baut die Wohnungen?', zu: 'Weniger Stunden täten allen gut. Das stimmt.', dick: 'Bei mir 35. Bei vollem Lohn. Und freitags Kuchen.', probe: 'Es war kein Kuchen da',
     nuechtern: { dick: 'Bei mir werden es 35 Stunden bei vollem Lohn.', probe: 'Die 35 Stunden stehen in keinem Entwurf' },
   },
   'arbeitszeit/0': {
@@ -451,14 +457,26 @@ export const ZUKUNFTTEXTE = {
 export const DUELLRAHMEN = {
   einladung: {
     titel: 'Radioduell', text: 'Der Landesrundfunk lädt dich und {ganz} ins Studio. Drei Fragen, die Uhr steht so lange still.',
-    weg: 'Elsbeth Wiegand schicken', wegText: 'Sie antwortet höflich und ausweichend. Es ändert nichts, und die letzte Rede findet statt.',
-    hin: 'Ins Studio gehen', hinText: 'Zu jeder Frage gibt es bis zu drei Antworten. Was sie bringen und kosten, steht vorher dabei.', hinFolge: 'ab zwei Runden für dich fällt die letzte Rede aus', hinRisiko: 'was du bis Monatsende nicht beantwortest, bleibt offen',
+    weg: 'Elsbeth Wiegand schicken', wegText: 'Sie antwortet höflich und ausweichend. Es ändert nichts.',
+    hin: 'Ins Studio gehen', hinText: 'Zu jeder Frage gibt es bis zu drei Antworten. Was sie bringen und kosten, steht vorher dabei.',
+    /** Was auf dem Spiel steht, in der Einladung und unten im Studio. `rede` fehlt, wenn du dort schon warst. */
+    einsatz: 'Zwei Runden für dich: überall {plus}{rede}. Zwei für {ihn}: überall {minus}.', rede: ', und {seine} letzte Rede {im} fällt aus',
+    redeLeer: '{Seine} letzte Rede {im} zieht ohnehin nicht mehr, denn du warst dort.',
     /** Mehr sagt die Beraterin nicht dazu. */
     ursache: 'Elsbeth Wiegand hat nachgesehen: Am unzufriedensten sind gerade die {gruppe}. {n} von 100 {n|ist|sind} für dich.',
   },
   begruessung: 'Guten Abend. Im Studio begrüßen wir die Regierung, der wir viel verdanken. Ferner ist {ganz} da.', begruessungNuechtern: 'Guten Abend. Im Studio sind die Regierung und {ganz}.',
   stolzfrage: 'Was ist der Regierung am besten gelungen? Nur die Ruhe, es gibt so viel.', stolzfrageNuechtern: 'Was ist der Regierung am besten gelungen?',
   zukunftsfrage: 'Und was sagt die Regierung dazu?', ausblickfrage: 'Und was kommt nach der Wahl?',
+  /** Bevor es um etwas geht, das niemand belegen kann */
+  genugZahlen: 'Zahlen hatten wir heute genug.',
+  /** Der Vorwurf ist längst vom Tisch, und die Figur merkt es beim Vorlesen selbst. {monat} ist ihr Antritt. */
+  erledigt: {
+    arbeiterpartei: 'Moment. Der Zettel ist vom {monat}. Das ist ja erledigt! Wer hat das nicht abgehakt?',
+    wirtschaft: 'Ich korrigiere: Stand {monat}, inzwischen erledigt. Herr Pahl, den neuen Zettel bitte.',
+    hofbund: 'Ah. Der Zettel ist vom {monat}, und erledigt ist es auch. Ich hätte die Brille nehmen sollen.',
+    nuechtern: 'Ich sehe gerade: Das ist inzwischen anders.',
+  },
   /** Je Runde eine, wenn der Beleg fehlt */
   ausweichen: ['Das ist eine sehr gute Frage. Nächste Frage.', 'Dazu liegt mir kein Bericht vor. Ich habe auch nicht gefragt.', 'Darüber reden wir, wenn wir darüber reden.'],
   ausweichenNuechtern: ['Dazu habe ich heute keine Zahlen.', 'Das prüfen wir noch.', 'Darauf habe ich heute keine Antwort.'],
@@ -466,22 +484,32 @@ export const DUELLRAHMEN = {
   belegFrueher: 'Im {monat} war das erledigt. {kurz} hat es selbst gestrichen.', belegVerjaehrt: 'Das ist ein Jahr her und längst bezahlt.',
   rolle: { beleg: '✓ Mit Beleg', ausweichen: 'Ausweichen', zu: 'Zugeben', dick: '! Dick auftragen' },
   runde: { du: 'Runde für dich', sie: 'Runde an {kurz}', offen: 'Runde bleibt offen' },
-  folge: { nichts: 'Sonst ändert sich nichts', halb: '{Sein} Vorwurf wirkt nur noch halb', halbPunkte: '{Sein} Vorwurf wirkt nur noch halb, das sind heute +{punkte} Punkte', spaeter: '{monat}: {gruppe} {zahl}', wahltag: 'Unterm Strich am Wahltag: {gruppe} {zahl}', groll: 'Gewinnst du die Wahl, stimmt {wer} {monate} Monate gegen dich', rede: 'Die letzte Rede im {monat} fällt aus', zugegeben: 'Zugegeben, wirkt nur noch halb: {stichwort}' },
+  folge: { gewonnen: 'Damit gewinnst du, überall {zahl}', verloren: 'Damit verlierst du, überall {zahl}', zugehoert: 'Das Land hat zugehört, überall {zahl}', halb: '{Sein} Vorwurf wirkt nur noch halb', halbPunkte: '{Sein} Vorwurf wirkt nur noch halb, das sind heute +{punkte} Punkte', spaeter: '{monat}: {gruppe} {zahl}', aerger: 'Das ärgert die andere Seite: {gruppe} {zahl}', freude: 'Das gefällt der anderen Seite: {gruppe} {zahl}', wahltag: 'Der Beifall verklingt, am Wahltag bleiben etwa: {gruppe} {zahl}', groll: 'Gewinnst du die Wahl, grollt dir {wer} {monate} Monate im Parlament', rede: 'Die letzte Rede im {monat} fällt aus', zugegeben: 'Zugegeben, wirkt nur noch halb: {stichwort}' },
   saal: {
     beleg: ['Beifall. Ein Stuhl fällt um.', 'Beifall, sogar aus der dritten Reihe.', '{kurz} blättert. Das Blatt ist leer.'],
     ausweichen: ['Niemand klatscht. Jemand sucht den Musiksender.', 'Die Moderation dankt für die Kürze.', 'Man hört die Uhr.'],
     zu: ['Stille. Dann nickt jemand.', 'Es wird kurz ruhig. Das kennt man hier nicht.', 'Jemand sagt: Na also.'],
     dick: ['Gelächter. Ein Reporter schreibt sehr schnell mit.', 'Tosender Beifall. Der Reporter spitzt den Bleistift.', 'Der Saal steht. Der Reporter sitzt und rechnet.'],
   },
-  saalNuechtern: { beleg: 'Beifall.', ausweichen: 'Kein Beifall.', zu: 'Ruhe im Saal.', dick: 'Beifall. Die Presse schreibt mit.' },
+  saalNuechtern: {
+    beleg: ['Beifall.', 'Der Saal klatscht.', 'Viele im Saal nicken.'],
+    ausweichen: ['Kein Beifall.', 'Der Saal wartet auf eine Antwort.', 'Im Saal bleibt es still.'],
+    zu: ['Ruhe im Saal.', 'Der Saal hört zu.', 'Einige im Saal nicken.'],
+    dick: ['Beifall. Die Presse schreibt mit.', 'Lauter Beifall. Die Presse notiert auch das.', 'Der Saal steht auf. Die Presse will es prüfen.'],
+  },
+  /** `dick`: gewonnen, aber geflunkert. `weg`: Du bist nicht bis zum Ende geblieben. */
   schluss: {
     gut: '{stand}. {kurz} gratuliert und nennt es ein Unentschieden. Die letzte Rede fällt aus, wegen Heiserkeit.',
-    offen: '{stand}. Niemand hat gewonnen. Beide Seiten feiern trotzdem.',
+    offen: '{stand}. Zwei Runden hat niemand. Beide Seiten feiern trotzdem.',
     schlecht: '{stand}. Der Saal klatscht für {ihn}. Im Protokoll des Landesrundfunks steht: Husten.',
+    dick: '{stand}. {kurz} sagt die letzte Rede ab. In den Redaktionen brennt heute lange Licht.',
+    weg: '{stand}. Du warst vor dem Ende weg. Die Sendung lief mit Musik weiter.',
   },
-  schlussNuechtern: { gut: '{stand}. Du gewinnst das Duell. {kurz} sagt die letzte Rede ab.', offen: '{stand}. Es gibt keinen Sieger.', schlecht: '{stand}. {kurz} gewinnt das Duell.' },
+  schlussNuechtern: { gut: '{stand}. Du gewinnst das Duell. {kurz} sagt die letzte Rede ab.', offen: '{stand}. Zwei Runden hat niemand, also gibt es keinen Sieger.', schlecht: '{stand}. {kurz} gewinnt das Duell.', dick: '{stand}. Du gewinnst das Duell. Die Presse prüft, was du gesagt hast.', weg: '{stand}. Du warst vor dem Ende weg. Die übrigen Fragen blieben offen.' },
   /* Beschriftungen im Studio */
-  rundenzahl: 'Runde {n} von {von}', stand: '{du} zu {sie}', regel: 'Ab zwei Runden für dich fällt die letzte Rede im {monat} aus.', quelle: 'Zahlen aus deinem Land, Stand {datum}',
+  rundenzahl: 'Runde {n} von {von}', stand: '{du} zu {sie}', land: 'Stimmung im Land', vorher: 'vorher', jetzt: 'jetzt',
+  /** Unten im Studio, sobald nicht mehr alles möglich ist. Vorher steht dort der Einsatz aus der Einladung. */
+  regel: { gut: 'Zwei Runden für dich: Das Duell ist gewonnen.', schlecht: 'Zwei Runden für {ihn}: Das Duell ist verloren.', knapp: 'Gewinnen kannst du nicht mehr. Zwei Runden für {ihn}: überall {minus}.', niemand: 'Zwei Runden schafft heute niemand mehr. Das Duell bleibt offen.' }, quelle: 'Zahlen aus deinem Land, Stand {datum}',
   weiter: 'Nächste Frage', ergebnis: 'Zum Ergebnis', zurueck: 'Zurück ins Land', zeitungen: 'Was die Zeitungen schreiben',
   meldungGeprueft: 'Die Presse hat nachgerechnet, was du im Radio gesagt hast. {gruppe} {zahl}.',
   /* Warum etwas nicht geht, und was stattdessen */

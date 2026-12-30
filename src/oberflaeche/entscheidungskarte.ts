@@ -21,7 +21,7 @@ const FOTOTEXT: Record<Stadtstil, string> = { alt: 'So sieht die Stadt danach au
 const merkschluessel = (e: Entscheidung): string => draengt(e) ? `${e.schluessel}!` : e.schluessel;
 
 /**
- * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen, Innenstädte. Das Spiel läuft weiter.
+ * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen, Innenstädte. Das Spiel läuft weiter, nur bei der Einladung ins Radio nicht.
  * Von selbst erscheint nur, was eine Frist hat, und nur über dem freien Land. Alles andere wartet als Knopf oben und als Depesche auf dem Schreibtisch.
  */
 export class Entscheidungskarte {
@@ -58,6 +58,8 @@ export class Entscheidungskarte {
   private nimmZurueck(e: Entscheidung): void { this.spaeter.delete(e.schluessel); this.spaeter.delete(`${e.schluessel}!`); }
 
   get offen(): boolean { return !this.kasten.hidden; }
+  /** Das Studio wartet nur diesen einen Monat. Solange die Einladung vor dir liegt, steht deshalb die Uhr, bis du antwortest oder sie weglegst. */
+  get haeltUhrAn(): boolean { return this.offen && this.zeigt?.art === 'duell' && !this.gestempelt; }
   /** Eine Innenstadt eilt nie. Wer sie weglegt, wird nicht weiter an sie erinnert. Sie bleibt auf dem Schreibtisch und an ihrem Rathaus. */
   readonly meldetSich = (e: Entscheidung): boolean => e.art !== 'innenstadt' || !this.spaeter.has(e.schluessel);
   private rolle(): void { zeigeRest(this.kasten.querySelector('.akte-mitte')); }
@@ -123,7 +125,7 @@ export class Entscheidungskarte {
     const ziel = this.rufer;
     this.rufer = null;
     if (ziel instanceof HTMLElement && ziel.isConnected && ziel.offsetParent) ziel.focus({ preventScroll: true });
-    else this.leitstand.wurzel.querySelector<HTMLElement>('.buero:not([hidden])')?.focus({ preventScroll: true });
+    else this.leitstand.fangeFokus();
   }
 
   private zeichne(e: Entscheidung, weitere: number): void {
@@ -143,7 +145,7 @@ export class Entscheidungskarte {
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
           e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),
-          h('span', {}, s ? '' : `${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
+          h('span', {}, s ? '' : `${e.art === 'duell' ? 'Die Uhr steht so lange. ' : ''}${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
     this.malFotos();
     this.rolle();
   }

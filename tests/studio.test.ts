@@ -28,6 +28,10 @@ class Element extends Knoten {
   hasAttribute(k: string): boolean { return this.merkmale.has(k); }
   setAttribute(k: string, v: string): void { this.merkmale.set(k, v); }
   removeAttribute(k: string): void { this.merkmale.delete(k); }
+  get hidden(): boolean { return this.hasAttribute('hidden'); }
+  set hidden(an: boolean) { this.toggleAttribute('hidden', an); }
+  toggleAttribute(k: string, an: boolean): void { if (an) this.setAttribute(k, ''); else this.removeAttribute(k); }
+  readonly classList = { toggle: (): void => {} };
   append(...neue: (Knoten | string)[]): void { for (const k of neue) this.insertBefore(typeof k === 'string' ? Object.assign(new Knoten('#text', 3), { nodeValue: k }) : k, null); }
   insertBefore(k: Knoten, vor: Knoten | null): void { k.remove(); k.parentNode = this; this.childNodes.splice(vor ? this.childNodes.indexOf(vor) : this.childNodes.length, 0, k); }
   cloneNode(): Element { const k = new Element(this.nodeName); for (const a of this.attributes) k.setAttribute(a.name, a.value); k.innerHTML = this.innerHTML; return k; }
@@ -35,6 +39,7 @@ class Element extends Knoten {
   alle(klasse: string): Element[] { return this.childNodes.flatMap(k => k instanceof Element ? [...` ${k.getAttribute('class')} ${k.nodeName} `.includes(` ${klasse} `) ? [k] : [], ...k.alle(klasse)] : []); }
   /** Versteht nur Klassen, durch Kommas getrennt. */
   querySelector(wahl: string): Element | null { return wahl.split(', ').flatMap(w => this.alle(w.replace(/^\./, '').replace(/:not.*$/, '')))[0] ?? null; }
+  querySelectorAll(wahl: string): Element[] { return this.alle(wahl.replace(/^\./, '')); }
   focus(): void { seite.activeElement = this; }
   addEventListener(art: string, f: (e: object) => void): void { this.hoerer.set(art, [...this.hoerer.get(art) ?? [], f]); }
   melde(art: string, e: object = {}): void { for (const f of this.hoerer.get(art) ?? []) f(e); }
@@ -43,7 +48,7 @@ class Element extends Knoten {
 }
 const seite = { body: new Element('body'), activeElement: null as Element | null, createElement: (n: string) => new Element(n), createElementNS: (_: string, n: string) => new Element(n) };
 let jetzt = 0;
-beforeEach(() => { seite.body = new Element('body'); seite.activeElement = seite.body; jetzt = 1e4; vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.spyOn(performance, 'now').mockImplementation(() => jetzt); });
+beforeEach(() => { seite.body = new Element('body'); seite.activeElement = seite.body; jetzt = 1e4; vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.stubGlobal('HTMLElement', Element); vi.stubGlobal('window', new Element('window')); vi.stubGlobal('ResizeObserver', class { observe(): void {} }); vi.spyOn(performance, 'now').mockImplementation(() => jetzt); });
 
 const PARTEIEN = ['arbeiterpartei', 'hofbund', 'wirtschaft'] as const, SENDUNG = WAHL.erste - GEGNER.duell, LAND = JSON.stringify(neuePartie(7, profilVon('westdeutschland'), 'land'));
 /** Ein Land im Monat der Sendung, die Uhr läuft. `drin`: Du bist schon ins Studio gegangen. */
@@ -60,7 +65,7 @@ function land(partei: Gegenlauf['partei'] = 'arbeiterpartei', drin = true, hunge
 /** Der Teil des Leitstands, den das Studio braucht. Uhr und Befehle sind die echten. */
 function studio(spiel = land(), satire = true) {
   const wege: unknown[][] = [], l: Leitstand = Object.create(Leitstand.prototype), wurzel = new Element('main');
-  Object.assign(l, { spiel, wurzel, einstellungen: { satire }, menue: { offen: false }, ende: { offen: false }, staat: { offen: false }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
+  Object.assign(l, { spiel, wurzel, einstellungen: { satire }, menue: { offen: false }, ende: { offen: false }, staat: { offen: false }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, akte: { haeltUhrAn: false }, berater: { fuehrtEin: false }, buehne: { startLaeuft: false }, ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
   l.zeigeAn();
   const duell = new Duell(l), dialog = seite.body.childNodes.at(-1) as Element;
   Object.assign(l, { duell });
@@ -95,6 +100,25 @@ describe('Die Uhr', () => {
     expect([duell.offen, l.laeuft]).toEqual([false, true]);
     warte(2);
     expect(l.lage.zeit.anteil).toBeGreaterThan(0);
+  });
+
+  it('steht schon, solange die Einladung offen vor dir liegt, bis du antwortest oder sie weglegst', () => {
+    for (const weg of ['Später entscheiden', 'Elsbeth Wiegand schicken', 'Ins Studio gehen']) {
+      const { l, duell, wurzel, warte } = studio(land('arbeiterpartei', false)), akte = new Entscheidungskarte(l), kasten = wurzel.alle('akte')[0];
+      Object.assign(l, { akte, zeigeAn: () => { l.lage = l.spiel.lage(); akte.aktualisiere(); } });
+      expect(l.laeuft, 'noch liegt sie nicht da').toBe(true);
+      l.zeigeAn();
+      expect([akte.offen, akte.haeltUhrAn, l.laeuft, l.lage.zeit.pause]).toEqual([true, true, false, false]);
+      expect(kasten.text).toContain('Die Uhr steht so lange.');
+      const vorher = l.spiel.speichern();
+      warte(60);
+      expect(l.spiel.speichern()).toBe(vorher);
+      kasten.alle('button').find(k => k.text.startsWith(weg))!.onclick!();
+      expect([duell.offen, l.laeuft], weg).toEqual([weg.startsWith('Ins'), !weg.startsWith('Ins')]);
+      warte(2);
+      expect(l.spiel.speichern() === vorher).toBe(false);
+      expect(l.lage.zeit.anteil > 0).toBe(!duell.offen);
+    }
   });
 
   it('steht auch, wenn du mitten in der Sendung gehst, und danach geht es bei derselben Frage weiter', () => {
