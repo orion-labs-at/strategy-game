@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { alsText, amtVon, angebote, ausText, besterPlatz, fuehreAus, landrat, ministerVon, monat, neuePartie, nochDeine, offeneStaedte, profilVon, ruecklage, schaetze, schritt, schritteProMonat, vorhaben, type Aktion, type Partie } from '../src/logik';
+import { mitAnschluss, wegZumLager } from '../src/logik/bauen';
 import { kabinettWoche } from '../src/logik/kabinett';
 import { kabinett } from '../src/kabinettsicht';
 import { neuesSpiel } from '../src/schnittstelle';
@@ -45,6 +46,21 @@ describe('Arbeit der Minister', () => {
     // Auch dann nicht, wenn eine Akte mitten im Monat neue Wohnungssuchende bringt
     const p = neugierig, [s] = p.staaten;
     for (const b of s.bezirke) { besterPlatz(p, 0, 'wohnhaus'); b.suchende += 300; expect(besterPlatz(p, 0, 'wohnhaus')).toBe(besterPlatz(kopie(p), 0, 'wohnhaus')); }
+  });
+
+  it('jeder liest nur den Teil des Rats, der sein Amt angeht, und das sind dieselben Vorschläge', () => {
+    const p = land();
+    laufe(p, 3);
+    const wofuer = (amt?: Amt) => landrat(p, undefined, amt).map(v => JSON.stringify(v.aktion)), alles = landrat(p);
+    for (const amt of AMTLISTE) {
+      const seins = alles.filter(v => amtVon(v.aktion) === amt).map(v => JSON.stringify(v.aktion));
+      expect(wofuer(amt), amt).toEqual(expect.arrayContaining(seins));
+    }
+    // Wer sich um Gesetze kümmert, sucht keine Bauplätze.
+    expect(landrat(p, undefined, 'inneres').some(v => v.aktion.art === 'bauen')).toBe(false);
+    // Die schnelle Frage nach dem Anschluss sagt dasselbe wie der Weg selbst.
+    const ruinen = Object.values(p.gebaeude).filter(g => g.typ === 'ruine').map(g => g.feld);
+    expect(mitAnschluss(p, 0, ruinen)).toEqual(ruinen.map(f => !!wegZumLager(p, 0, f)));
   });
 
   it('Können bringt Kraft, und Kraft sind Vorhaben: mehr als erlaubt schafft niemand', () => {

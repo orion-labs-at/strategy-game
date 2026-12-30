@@ -6,6 +6,7 @@ import { GRUNDPREIS, MARKT, WELTMARKT } from '../werte/handel';
 import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, URSACHEN, VERSPRECHEN, WAHL, WAHLVERSPRECHEN, type Gesetz, type Stufe, type Versprechen } from '../werte/politik';
 import { LANDRAT as R } from '../werte/rat';
 import { innenstadtpreis } from '../werte/innenstadt';
+import type { Amt } from '../werte/kabinett';
 import { AMPEL, WEIT } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { SPIELER } from '../werte/staaten';
@@ -14,9 +15,10 @@ import { fuelle, imBezirk, inMonaten, punkteText, zitat, type Thema } from '../w
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
 import { HAUSHALT, WOHNEN } from '../werte/wirtschaft';
 import type { Zielart } from '../werte/ziele';
-import { stadtruinen, wegZumLager } from './bauen';
+import { mitAnschluss, stadtruinen } from './bauen';
 import { besterPlatz, imBau } from './bauplatz';
 import { bezirkslage, bezirkVon } from './bezirke';
+import { bilanz } from './bilanz';
 import { klemme, umkreis } from './felder';
 import { gegenlauf, hofbezirk, istSorge, istStation, STEUERTHEMA, stichwort } from './gegner';
 import { saldo, steuerfolgen, steuerProblem } from './haushalt';
@@ -58,21 +60,32 @@ interface Blick {
 /** Wie weit jemand in die Kasse schaut. `voraus`: So viele Monate vorher sieht er kommen, dass sie leer wird. `baugeld`: So viel soll im Monat übrig bleiben, wenn er ein Gesetz bezahlt oder eine Steuer senkt. */
 export interface Sicht { voraus: number; baugeld: number }
 
-export function landrat(p: Partie, sicht: Sicht = { voraus: 0, baugeld: R.baugeld }): Vorschlag[] {
+/** Womit sich jedes Amt befasst. Ein Minister liest nur seinen Teil, das spart die teure Suche nach Bauplätzen, wenn es um Steuern oder Gesetze geht. */
+const RESSORT: Record<Amt, ((b: Blick) => void)[]> = { wirtschaft: [baue, raeume, handle], finanzen: [handle, steuere], inneres: [beschliesse, besuche] };
+/** Rechnet erst, wenn jemand danach fragt, und dann nur einmal */
+const einmal = <T extends object>(f: () => T): (() => T) => { let x: T | undefined; return () => x ??= f(); };
+
+/** `amt`: nur, was dieses Amt angeht, sonst alles */
+export function landrat(p: Partie, sicht: Sicht = { voraus: 0, baugeld: R.baugeld }, amt?: Amt): Vorschlag[] {
   const s = p.staaten[SPIELER], bald = imBau(p, SPIELER), alle = Math.max(1, s.einwohner), neu = innenstadtBauten(p).filter(x => innenstadtpreis(x.stadt, x.stil).wohnraum).map(x => bezirkVon(p, x.feld));
   const orte = bezirkslage(p, SPIELER).map((b, i): Ort => {
     const x = s.bezirke[i];
     return { name: x.name, im: imBezirk(x.name), leute: Math.max(1, x.einwohner), gewicht: x.einwohner / alle, ohneDach: Math.max(0, x.suchende - bald[i].wohnraum), neubau: neu.includes(i), kraefte: b.kraefte, stellen: b.stellen + bald[i].stellen, arbeiter: x.anteile.arbeiter };
   });
-  const v = vorschau(p, SPIELER), m = monat(p), zusage = s.politik.versprechen, brot = zusage ? brotsoll(p, s, zusage.was) : 0, fehlt = brot * R.wortPuffer - s.vorrat.nahrung;
-  const b: Blick = { p, s, l: lagebild(p, SPIELER), orte, m, liste: [], ruinen: anzahl(p, SPIELER, 'ruine'), v, eigen: vorschau(p, SPIELER, false), not: vorratslage(p, s, v), strom: strom(p, SPIELER), wahl: p.frei ? 99 : s.politik.wahl - m, wort: { nahrung: brot, knapp: !!zusage && fehlt > 0 && zusage.bis - m <= Math.max(R.wortEilt, fehlt / WELTMARKT.hoechstens.nahrung + 1) }, sicht };
-  baue(b); raeume(b); handle(b); steuere(b); beschliesse(b); besuche(b);
+  const m = monat(p), zusage = s.politik.versprechen, brot = zusage ? brotsoll(p, s, zusage.was) : 0, fehlt = brot * R.wortPuffer - s.vorrat.nahrung;
+  const heute = einmal(() => bilanz(p, SPIELER)), l = einmal(() => lagebild(p, SPIELER)), v = einmal(() => vorschau(p, SPIELER, true, heute(), l().b)), eigen = einmal(() => vorschau(p, SPIELER, false, heute(), l().b)), not = einmal(() => vorratslage(p, s, v())), netz = einmal(() => strom(p, SPIELER));
+  const b: Blick = {
+    p, s, orte, m, liste: [], ruinen: anzahl(p, SPIELER, 'ruine'), wahl: p.frei ? 99 : s.politik.wahl - m, wort: { nahrung: brot, knapp: !!zusage && fehlt > 0 && zusage.bis - m <= Math.max(R.wortEilt, fehlt / WELTMARKT.hoechstens.nahrung + 1) }, sicht,
+    get l() { return l(); }, get v() { return v(); }, get eigen() { return eigen(); }, get not() { return not(); }, get strom() { return netz(); },
+  };
+  for (const teil of amt ? RESSORT[amt] : [baue, raeume, handle, steuere, beschliesse, besuche]) teil(b);
+  if (!b.liste.length) return [];
   hilfDemZiel(b);
   begruende(b);
   entkraefte(b);
   halteWort(b);
   // Hunger und Kälte gehen allem vor.
-  if (b.not.zustand !== 'gut') for (const x of b.liste) if (x.dringend && x.problem === b.not.ware) x.wert *= R.notGewicht[b.not.zustand];
+  if (amt !== 'inneres' && b.not.zustand !== 'gut') for (const x of b.liste) if (x.dringend && x.problem === b.not.ware) x.wert *= R.notGewicht[b.not.zustand];
   return b.liste.filter(x => x.dringend || x.vorn || x.wert > R.mindestens).sort((x, y) => Number(y.dringend) - Number(x.dringend) || y.wert - x.wert).map(x => erstEinkaufen(b, x));
 }
 
@@ -249,6 +262,8 @@ const wohnungssatz = (o: Ort): string => {
 function baue(b: Blick): void {
   const { p, s, l, strom: jetzt } = b, wirftVor = gegenlauf(s)?.vorwuerfe.some(v => v.art === 'hoefe' && v.weg === undefined), tempo = tempoVon(p, SPIELER), netz = stromzustand(jetzt), brot = b.eigen.reicht.nahrung;
   for (const typ of TYPEN) {
+    // Strom ist genug da. Dann braucht auch niemand den Platz dafür zu suchen.
+    if (STROM.erzeugung[typ] && l.stromluecke < -3) continue;
     const w = gebaeudeWerte(typ), { kosten, geld } = baukosten(p, s, typ), feld = besterPlatz(p, SPIELER, typ, wirftVor && betriebsart(typ) === 'hof' ? hofbezirk(p, s) : -1);
     if (feld < 0) continue;
     const nr = bezirkVon(p, feld), o = b.orte[nr], aktion: Aktion = { art: 'bauen', typ, feld }, text = `${w.name} ${o.im} bauen`;
@@ -266,7 +281,6 @@ function baue(b: Blick): void {
     const quote = o.kraefte ? Math.max(0, 1 - o.stellen / o.kraefte) : 0, arbeit = Math.min(w.arbeiter, Math.max(0, quote - URSACHEN.arbeitslosAb) * o.kraefte) / Math.max(1, o.kraefte) * 100 * URSACHEN.arbeitslos * o.arbeiter * o.gewicht * R.punkt;
     if (STROM.erzeugung[typ]) {
       const luecke = l.stromluecke, deckung = jetzt.deckung;
-      if (luecke < -3) continue;
       const brennt = typ === 'kraftwerk' ? l.fluss('kohle') > 2 ? 1 : 0.4 : 0.9;
       nimm(b, 'strom', aktion, (netz === 'schlecht' && luecke > 0 ? 16 : luecke > 0 ? 9 : 3) * brennt, text, deckung < 0.995 ? `Der Strom reicht nur für ${Math.floor(deckung * 100)} % des Bedarfs. Gruben und Werke laufen langsamer.` : 'Der Strom reicht gerade noch. Das nächste Werk braucht mehr.', netz === 'schlecht' && luecke > 0, kosten, geld);
       continue;
@@ -293,7 +307,8 @@ function raeume(b: Blick): void {
   if (!b.ruinen) return;
   const je = b.orte.map(() => [] as number[]);
   // Mitten im Schutt führt noch kein Weg hinein. Solche Felder kommen erst später dran.
-  for (const g of gebaeudeVon(p, SPIELER)) if (g.typ === 'ruine' && wegZumLager(p, SPIELER, g.feld)) je[bezirkVon(p, g.feld)].push(g.nr);
+  const ruinen = gebaeudeVon(p, SPIELER).filter(g => g.typ === 'ruine'), frei = mitAnschluss(p, SPIELER, ruinen.map(g => g.feld));
+  ruinen.forEach((g, i) => { if (frei[i]) je[bezirkVon(p, g.feld)].push(g.nr); });
   let wo = -1, best = 0;
   je.forEach((r, i) => {
     const o = b.orte[i], wert = r.length ? (Math.min(U.truemmerHoechstens, r.length * U.truemmer) - Math.min(U.truemmerHoechstens, (r.length - 1) * U.truemmer) + 1) * o.gewicht + r.length * 0.004 : 0;

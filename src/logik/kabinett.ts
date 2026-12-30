@@ -224,7 +224,7 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
   x.nein = x.nein.filter(n => n.bis > m);
   if (x.frage || x.kraft < KRAFT.vorhaben) return;
   let klamm = false;
-  for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld }))) {
+  for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld }, amt))) {
     if (v.geld && s.geld - v.geld < ruecklage(s, v.dringend)) { klamm ||= s.geld - v.geld < R.sonst; continue; }
     if (fehltDafuer(s, v.kosten, v.geld)) continue;
     if (frag || x.abgabe === 'fragMich') { x.frage = { aktion: v.aktion, text: v.text, grund: v.grund, geld: v.geld, bis: m + RUHE.frageFrist }; return; }
