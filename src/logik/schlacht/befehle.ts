@@ -1,5 +1,5 @@
 /* Der einzige Weg ins Gefecht, für Mensch und General. Ungültige Befehle nennen den Grund. `plane` sagt vorher, was ein Befehl auslöst. */
-import { ARTILLERIE, type Seite } from '../../werte/schlacht';
+import { ARTILLERIE, SCHLACHT, type Seite } from '../../werte/schlacht';
 import { deckt, feldVon, istRad, karteVon, punkt, viertelVon, weitZu } from './feld';
 import { gefahren, imGefecht, kaempft } from './lage';
 import { plaeneFuer, uebernimm } from './plan';
@@ -70,6 +70,7 @@ export function plane(k: Schlacht, s: Seite, b: Truppenbefehl): { ok: true; wege
     if (weg) wege.push({ v, ziel: weg.at(-1) ?? feldVon(k, v), weg });
   }
   if (wege.length) return { ok: true, wege };
+  if (b.art === 'zurueck' && b.ziel === undefined) return nein('Hinter ihnen ist kein sicherer Platz mehr.');
   const sperre = b.ziel !== undefined && bereit.some(v => istRad(v) && suche(k, feldVon(k, v), kostenfeld(k, true, s, undefined, true), f => f === b.ziel));
   return nein(sperre ? 'Eine Barrikade sperrt den Weg. Infanterie muss sie räumen.' : 'Dorthin führt kein Weg.');
 }
@@ -80,9 +81,19 @@ export function setze(k: Schlacht, v: Verband, befehl: Verband['befehl'], ziel: 
 }
 export const wegNach = (k: Schlacht, v: Verband, ziel: number, vorsichtig = false): number[] | null =>
   suche(k, feldVon(k, v), kostenfeld(k, istRad(v), v.seite, vorsichtig ? gefahren(k, v.seite) : undefined), f => f === ziel);
-/** Zum nächsten Haus, das kein bekannter Gegner sieht und dem keiner nahe ist */
+/**
+ * Zurück heißt nach hinten: in ein Haus im eigenen Viertel, das kein bekannter Gegner sieht und dem keiner nahe ist, und nicht weiter weg vom eigenen Rand.
+ * Sonst tut es jedes eigene Viertel. Ist auch das zu weit, etwa ohne Brücke, bleibt das nächste sichere Haus, nur nie tiefer in fremdem Gebiet.
+ */
 export function rueckweg(k: Schlacht, v: Verband, belegt: readonly number[] = besetzt(k, v)): number[] | null {
-  const gefahr = gefahren(k, v.seite), feinde = k.gesehen[v.seite], freunde = belegt.map(f => { const [x, y] = punkt(k, f); return { x, y }; });
-  return suche(k, feldVon(k, v), kostenfeld(k, istRad(v), v.seite, gefahr), f =>
-    !gefahr[f] && viertelVon(k, f) >= 0 && (istRad(v) || deckt(k, f)) && feinde.every(e => weitZu(k, e, f) > 8) && freunde.every(x => weitZu(k, x, f) >= 2));
+  const gefahr = gefahren(k, v.seite), feinde = k.gesehen[v.seite], freunde = belegt.map(f => { const [x, y] = punkt(k, f); return { x, y }; }), kosten = kostenfeld(k, istRad(v), v.seite, gefahr), von = feldVon(k, v);
+  const vor = karteVon(k).plan.seiten[v.seite].rand === 'nord' ? 1 : -1, nichtTiefer = (f: number): boolean => (punkt(k, f)[1] - punkt(k, von)[1]) * vor <= 2, meins = (f: number): boolean => k.besitzer[viertelVon(k, f)] === v.seite;
+  const sicher = (f: number): boolean => !gefahr[f] && viertelVon(k, f) >= 0 && (istRad(v) || deckt(k, f)) && feinde.every(e => weitZu(k, e, f) > 8) && freunde.every(x => weitZu(k, x, f) >= 2);
+  let kurz: number[] | null = null;
+  for (const passt of [(f: number) => meins(f) && nichtTiefer(f), meins, nichtTiefer]) {
+    const weg = suche(k, von, kosten, f => passt(f) && sicher(f));
+    if (weg && weg.length <= SCHLACHT.rueckzug) return weg;
+    if (weg && !(kurz && kurz.length <= weg.length)) kurz = weg;
+  }
+  return kurz;
 }

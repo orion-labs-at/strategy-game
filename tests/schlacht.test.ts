@@ -3,7 +3,8 @@ import {
   alsText, anlaesse, ausText, befiehl, besprechung, ereignisse, frage, funk, gefragt, granaten, menuetexte, neueSchlacht, schlussbericht, schritt, SCHRITT, sprengungIn, stadtansicht, stadtstand, stadtzustand, verbandsansichten, viertelstaende, vorschau, zeitleiste, zone,
   type Befehl, type Schlacht, type Seite,
 } from '../src/schlachtsicht';
-import { feldVon, karteVon, ort, viertelNr, weit, weitZu } from '../src/logik/schlacht/feld';
+import { plane } from '../src/logik/schlacht/befehle';
+import { feldVon, karteVon, ort, punkt, viertelNr, viertelVon, weit, weitZu } from '../src/logik/schlacht/feld';
 import { istSichtbar, kaempft, sekunde, takte } from '../src/logik/schlacht/lage';
 import { darfSchutt, offen } from '../src/logik/schlacht/wege';
 import { ARTILLERIE, SCHLACHT, UEBLICH, WENDE } from '../src/werte/schlacht';
@@ -63,6 +64,26 @@ describe('Stadtschlacht: Befehle', () => {
     expect(grund(k, 0, { art: 'aufstellen', verband: 0, ziel: F(20, 6) })).toContain('vor dem Gefecht');
     expect(grund(k, 1, { art: 'barrikade', nr: 0, stelle: 0 })).toContain('vor dem Gefecht');
     expect(alsText(k)).toBe(vorher);
+  });
+  it('Zurück geht es nach hinten, ins eigene Viertel, nie tiefer in die Stadt des Gegners', () => {
+    let wege = 0;
+    for (const startwert of [1, 2, 3, 8]) {
+      const k = neueSchlacht({ startwert }); befiehl(k, 0, { art: 'los' });
+      laufe(k, SCHLACHT.dauer, () => {
+        if (k.takt % 20) return;
+        for (const v of k.verbaende) if (kaempft(v) && v.art === 'infanterie' && k.takt - v.getroffen < 12) {
+          const p = plane(k, v.seite, { art: 'zurueck', verbaende: [v.nr] });
+          if (!p.ok || !p.wege[0].weg.length) continue;
+          const hin = p.wege[0].ziel, eigen = k.besitzer[viertelVon(k, hin)] === v.seite, tiefer = (punkt(k, hin)[1] - v.y) * (v.seite ? -1 : 1);
+          wege++; expect(eigen || tiefer <= 3, `${startwert} ${k.takt} ${v.name}`).toBe(true);
+        }
+      });
+    }
+    expect(wege).toBeGreaterThan(200);
+    /* Gerade über den Fluss gekommen: zurück über die Brücke und nicht hinter den Dom */
+    const k = still(); setzeHin(k, LERCHE, 19, 19); setzeHin(k, V1, 17, 23); laufe(k, 1);
+    expect(befiehl(k, 0, { art: 'zurueck', verbaende: [LERCHE] }).ok).toBe(true);
+    expect(k.besitzer[viertelVon(k, k.verbaende[LERCHE].ziel)]).toBe(0);
   });
   it('Aufgestellt wird nur in der eigenen Zone, Barrikaden höchstens drei an markierten Stellen', () => {
     const k = neueSchlacht({ startwert: 5, selbst: 1 });

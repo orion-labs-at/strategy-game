@@ -84,6 +84,8 @@ export const SCHLACHT = {
   sicht: 11, sichtDeckung: 4, verraten: 3,
   /** So viele Sekunden bleibt eine Stellung blass stehen, nachdem sie zuletzt gesehen wurde */
   erinnerung: 60,
+  /** So viele Felder geht jemand höchstens zurück, um wieder im eigenen Viertel zu sein */
+  rueckzug: 28,
   /** So viele Sekunden bleiben Einschläge und Einstürze für das Bild in der Liste */
   spuren: 4,
   /** Sekunden zwischen zwei Salven eines Verbands, nur für Bild und Ton. Gerechnet wird in jedem Schritt. */
