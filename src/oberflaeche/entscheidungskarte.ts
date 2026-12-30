@@ -1,5 +1,5 @@
 import { fotografiereStadt } from '../ansicht/stadtfoto';
-import { zitat, type Entscheidung, type Stadtstil } from '../schnittstelle';
+import { GEGNERRAHMEN, zitat, type Entscheidung, type Stadtstil } from '../schnittstelle';
 import { gleiche, h, nochMonate } from './buero/baustein';
 import { folgenblock } from './buero/folgenblock';
 import { klammer, passbild } from './buero/zeichnung';
@@ -28,7 +28,7 @@ const merkschluessel = (e: Entscheidung): string => draengt(e) ? `${e.schluessel
 export class Entscheidungskarte {
   private readonly kasten = h('section', { class: 'akte', role: 'dialog', 'aria-label': 'Entscheidung', tabindex: -1, hidden: true });
   private readonly grund = h('div', { class: 'akte-grund', hidden: true, onclick: () => this.verschiebe() });
-  private readonly marke = h('button', { class: 'offene-fragen', hidden: true, onclick: () => this.oeffne() });
+  private readonly marke = h('button', { class: 'offene-fragen', hidden: true, onclick: () => { const { duell } = this.leitstand; if (duell.wartet) duell.oeffne(); else this.oeffne(); } });
   /** Auf später verschobene Fragen. Im letzten Monat der Bedenkzeit zählt ein eigener Schlüssel, damit sich jede Frage noch einmal meldet. */
   private readonly spaeter = new Set<string>();
   /** Gezielt aufgeschlagen, bleibt auch über Büro und Weltkarte liegen */
@@ -103,19 +103,19 @@ export class Entscheidungskarte {
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
     const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, ruhig = lage.zeit.monat >= this.ruheBis && jetzt - leitstand.zuletztGeklickt > RUHE_MS;
     const vonSelbst = stoert ? null : alle.find(e => e.in !== null && (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (ruhig || e.schluessel === war)) ?? null;
-    const { schautZu } = leitstand, e = schautZu ? null : gewaehlt ?? vonSelbst, eilig = alle.some(draengt);
+    const { schautZu } = leitstand, studio = leitstand.duell.wartet, e = schautZu ? null : gewaehlt ?? vonSelbst, eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
-    const stand = JSON.stringify([e, laut.length, laut[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis]);
+    const stand = JSON.stringify([e, laut.length, laut[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis, studio]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.zeigt = e;
     const hatteFokus = this.kasten.contains(document.activeElement);
     this.kasten.hidden = !e;
     this.grund.hidden = !e || !verdeckt;
-    // Im Büro liegen die offenen Fragen als Depeschen auf dem Tisch.
-    this.marke.hidden = !!e || !laut.length || leitstand.staat.offen || schautZu;
-    this.marke.classList.toggle('eilig', eilig);
-    this.marke.textContent = laut.length === 1 ? `Offen: ${laut[0].titel}` : `${laut.length} offene Fragen`;
+    // Im Büro liegen die offenen Fragen als Depeschen auf dem Tisch. Wer mitten in der Sendung gegangen ist, findet hier zurück.
+    this.marke.hidden = !!e || !laut.length && !studio || leitstand.staat.offen || schautZu;
+    this.marke.classList.toggle('eilig', eilig || studio);
+    this.marke.textContent = studio ? GEGNERRAHMEN.studio : laut.length === 1 ? `Offen: ${laut[0].titel}` : `${laut.length} offene Fragen`;
     if (e) this.zeichne(e, laut.filter(x => x.schluessel !== e.schluessel).length);
     else if (hatteFokus) this.gibFokusZurueck();
   }
@@ -192,7 +192,7 @@ export class Entscheidungskarte {
   private waehle(e: Entscheidung, i: number): void {
     if (performance.now() < this.frischBis) return;
     if (e.art === 'ziel' && this.vorgemerkt !== i) { this.vorgemerkt = i; this.frischBis = performance.now() + SCHONFRIST_MS / 2; this.aktualisiere(); return; }
-    const r = this.leitstand.befiehl(e.wahlen[i].aktion);
+    const a = e.wahlen[i].aktion, r = this.leitstand.befiehl(a);
     this.fehler = r.ok ? '' : r.grund;
     if (r.ok) {
       this.nimmZurueck(e);
@@ -203,5 +203,6 @@ export class Entscheidungskarte {
       this.zeichne(e, 0);
     }
     this.leitstand.zeigeAn();
+    if (a.art === 'duell' && a.antwort) this.leitstand.duell.oeffne();
   }
 }
