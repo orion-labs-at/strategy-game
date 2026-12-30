@@ -149,7 +149,7 @@ export type Posten = 'stellung' | 'barrikade' | 'artillerie' | 'ueberzahl' | 'br
  * Den Ausschlag gibt, was davon am weitesten abweicht.
  */
 export const UEBLICH: Readonly<Record<Posten, readonly [number, number]>> = {
-  stellung: [0, 62], barrikade: [0, 0], artillerie: [133, 0], ueberzahl: [46, 32], bruecke: [1, 18], entsatz: [0, 22], moral: [4, 5], gefangene: [7, 3],
+  stellung: [7, 77], barrikade: [0, 0], artillerie: [105, 0], ueberzahl: [59, 35], bruecke: [0, 3], entsatz: [0, 18], moral: [4, 6], gefangene: [27, 0],
 };
-/** Gewicht der Gründe, die nicht im Buch stehen, in denselben Punkten */
-export const ANLASS = { zeit: 40, gesprengt: 45, keinZug: 35 };
+/** Gewicht der Gründe, die nicht im Buch stehen, in denselben Punkten. War am Ende niemand in der Altstadt, wiegt die Zeit `nieDort`-mal so viel. */
+export const ANLASS = { zeit: 40, nieDort: 3, gesprengt: 45, keinZug: 35 };

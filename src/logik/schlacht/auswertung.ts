@@ -33,7 +33,7 @@ function gruendeFuer(k: Schlacht, sieger: Seite): Grund[] {
     dazu(p, (k.buch[sieger][p] ?? 0) - UEBLICH[p][sieger]);
     if (p !== 'entsatz' || k.wende?.art === 'entsatz') dazu(`ohne ${p}`, UEBLICH[p][verlierer] - (k.buch[verlierer][p] ?? 0));
   }
-  if (k.ausgang!.durch === 'zeit') dazu('zeit', ANLASS.zeit);
+  if (k.ausgang!.durch === 'zeit') dazu('zeit', ANLASS.zeit * (k.anteil[viertelNr(k, karteVon(k).plan.ziel)] ? 1 : ANLASS.nieDort));
   if (!k.bruecke && k.wende?.art === 'sprengung') dazu('gesprengt', ANLASS.gesprengt);
   if (k.wende?.art === 'keinZug' || !k.wende && k.besitzer[viertelNr(k, karteVon(k).plan.gleis.viertel)] === 0) dazu('keinZug', ANLASS.keinZug);
   liste.sort((a, b) => b.punkte - a.punkte || (a.id < b.id ? -1 : 1));
