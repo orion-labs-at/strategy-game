@@ -1,5 +1,6 @@
 import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
 import { BERATERIN, BLAETTER, datum, fuelle, ganzeProzent, GEGNERRAHMEN, zitat, type Beratung, type Entscheidung, type Vergleichszeile } from '../../schnittstelle';
+import { istNachricht } from '../titelblatt';
 import { bild, ganz, h, inMonaten, mitZeichen, nochMonate, pfeil } from './baustein';
 import type { Buero, Seite } from './blatt';
 import { draengendster } from './drang';
@@ -63,7 +64,7 @@ export class Schreibtisch implements Seite {
     return h('button', { class: `bu-ding bu-kalender${umfrage ? ' eilig' : ''}`, 'data-merk': 'kalender', onclick: () => this.b.schlageAuf(gegner ? 'wahlkampf' : 'volk') },
       h('span', { class: 'bu-jahr' }, jahr), h('strong', {}, monat),
       h('span', { class: 'bu-bis' }, ende ? 'Keine Wahlen mehr' : wahl.in <= 0 ? 'Wahltag' : h('b', {}, String(wahl.in)), !ende && wahl.in > 0 && (wahl.in === 1 ? ' Monat bis zur Wahl' : ' Monate bis zur Wahl')),
-      h('small', {}, ende ? 'Du regierst weiter' : gegner ? fuelle(GEGNERRAHMEN.kalender, { kurz: gegner.kurz }) : umfrage ? 'Es ist Wahlkampf' : wahl.datum));
+      h('small', {}, ende ? 'Du regierst weiter' : gegner ? gegner.radio ? fuelle(GEGNERRAHMEN.kalenderDuell, { monat: gegner.radio }) : fuelle(GEGNERRAHMEN.kalender, { kurz: gegner.kurz }) : umfrage ? 'Es ist Wahlkampf' : wahl.datum));
   }
 
   private staatsziel(): HTMLElement {
@@ -86,7 +87,7 @@ export class Schreibtisch implements Seite {
   }
 
   private zeitung(): HTMLElement {
-    const [a] = this.b.politik.zeitung, t = a && (a.texte.find(x => x.blatt !== 'rundfunk') ?? a.texte[0]), gross = a?.art === 'entscheidung' ? a.anlass : t?.text, rest = a?.texte.filter(x => x !== t && x.blatt !== 'rundfunk') ?? [];
+    const [a] = this.b.politik.zeitung, t = a && (a.texte.find(x => x.blatt !== 'rundfunk') ?? a.texte[0]), gross = a && istNachricht(a) ? a.anlass : t?.text, rest = a?.texte.filter(x => x !== t && x.blatt !== 'rundfunk') ?? [];
     return h('button', { class: `bu-ding bu-titelseite${a ? '' : ' bu-ohne'}`, 'data-merk': 'zeitung', 'aria-label': a ? `Zeitung von heute: ${gross}` : 'Zeitung', onclick: () => this.b.schlageAuf('presse') },
       h('span', { class: 'bu-mast' }, t ? BLAETTER[t.blatt].name : 'Schichtblatt'),
       h('span', { class: 'bu-datumszeile' }, h('i', {}, a ? datum(a.monat) : this.b.leitstand.lage.zeit.datum), h('i', {}, t ? BLAETTER[t.blatt].art : 'Zeitung der Arbeiter')),

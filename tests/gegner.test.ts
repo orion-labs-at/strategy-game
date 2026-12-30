@@ -600,7 +600,7 @@ describe('Reisen und Reden', () => {
 
 describe('Zeitung, Meldungen und Ruhe', () => {
   type Ausgabe = Staat['politik']['zeitung'][number];
-  const vonGegner = (a: Ausgabe): boolean => a.art.startsWith('gegner');
+  const vonGegner = (a: Ausgabe): boolean => /^(gegner|duell)/.test(a.art);
   /** Nur Politik, Monat für Monat. Gibt zurück, was in jedem Monat gedruckt wurde, das Neueste zuletzt. */
   const druck = (p: Partie, von: number, bis: number, davor: (s: Staat, m: number) => void = () => {}): Ausgabe[][] => Array.from({ length: bis - von + 1 }, (_, i) => {
     const [s] = p.staaten, nr = p.nummer;
@@ -616,6 +616,7 @@ describe('Zeitung, Meldungen und Ruhe', () => {
     'auch nicht auf dem Marktplatz', 'Zwischenruf kam aus dem Ministerium', 'Das Ministerium fragt', 'Die Regierung prüft, ob sie auch eins braucht', 'Der Bezirk hat bereits eine Meinung', 'und zwar von der Regierung', 'Wer hat den Kuchen bezahlt?',
     'Sie hatte ihn nur später', 'Geerntet wird im Regierungsviertel', 'Gestern Unfug, heute Gesetz',
     'aber nicht zugehört', 'auch die ungestellten', 'Die Regierung dankt für die Ruhe', 'Seitdem hört dort niemand mehr zu',
+    'Wir hatten nichts anderes gesendet', 'Der Landesrundfunk hat trotzdem einen', 'Die Regierung dankt für die Fragen und behält sie', 'trifft sich dabei selbst', 'Die Regierung nimmt das persönlich', 'Sie weiß nur noch nicht, womit',
   ];
 
   it('höchstens eine Ausgabe im Monat und sechs im Ganzen, obenauf, nur nicht über der Umfrage', () => {
@@ -628,14 +629,14 @@ describe('Zeitung, Meldungen und Ruhe', () => {
       for (const [a] of eigene.slice(11).filter(x => x.length)) expect(a.bezirk).toBe(p.staaten[0].gegner!.reise.find(r => r.monat === a.monat)!.bezirk);
       expect(p.chronik.find(c => c.anlass === 'gegnerAntritt')).toMatchObject({ art: 'wende', monat: 18 });
     }
-    // Beschließt du ihr Versprechen, steht das einmal in der Zeitung, aber nur, wenn in diesem Monat nicht geredet wird.
-    for (const [m, art] of [[22, 'gegnerUebernommen'], [25, 'gegnerRede']] as const) {
+    // Beschließt du ihr Versprechen, steht das einmal in der Zeitung, aber nur, wenn in diesem Monat weder geredet noch gesendet wird.
+    for (const [m, art] of [[22, 'gegnerUebernommen'], [25, 'gegnerRede'], [28, null]] as const) {
       const p = land();
       druck(p, 18, m - 1);
       const [s] = p.staaten, { gesetz, stufe } = s.gegner!.versprechen!;
       s.politik.sitze = { ...s.politik.sitze, volksbund: 100, arbeiterpartei: 0, wirtschaft: 0, hofbund: 0 };
       s.politik.gesetze[gesetz] = stufe; s.politik.wechsel[gesetz] = { von: 0, seit: m };
-      expect(druck(p, m, m + 1).map(x => x.filter(vonGegner).map(a => a.art))).toEqual([[art], m === 22 ? [] : ['gegnerRede']]);
+      expect(druck(p, m, m + 1).map(x => x.filter(vonGegner).map(a => a.art))).toEqual([art ? [art] : [], m === 22 ? [] : ['gegnerRede']]);
     }
     // Wer erst spät dazukommt, hat keinen Vorlauf. Wer gestürzt wird, liest nichts mehr davon.
     const spaet = land(), gestuerzt = land();
@@ -684,7 +685,7 @@ describe('Zeitung, Meldungen und Ruhe', () => {
       const p = land(), [s] = p.staaten;
       s.hunger = not;
       s.politik.druck.zaehler[art] = nr;
-      druckeGegner(p, s, art, art === 'gegnerGeruecht' ? null : partei, nr, nr % 4);
+      druckeGegner(p, s, art, art === 'gegnerGeruecht' ? null : partei, nr, nr % 4, 'So lang wie der längste Befund der ganzen Presse');
       const a = s.politik.zeitung.at(-1)!;
       expect(a.anlass.length, a.anlass).toBeLessThanOrEqual(78);
       for (const t of [a.anlass, ...a.texte.map(x => x.text)]) { expect(t, art).not.toMatch(/[{}–—]|undefined|NaN| {2}/); expect(t.length, t).toBeLessThanOrEqual(95); expect(t.charAt(0)).toBe(t.charAt(0).toUpperCase()); }
@@ -692,7 +693,7 @@ describe('Zeitung, Meldungen und Ruhe', () => {
   });
 
   it('nüchtern heißt nüchtern: In der Not steht nirgends ein Witz', () => {
-    const muster = (t: string): RegExp => new RegExp(`^${t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\w+\}/g, '.+')}$`), nuechtern = new Set(texte(Object.fromEntries(Object.entries(ANLAESSE).filter(([k]) => k.startsWith('gegner')))));
+    const muster = (t: string): RegExp => new RegExp(`^${t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\w+\}/g, '.+')}$`), nuechtern = new Set(texte(Object.fromEntries(Object.entries(ANLAESSE).filter(([k]) => /^(gegner|duell)/.test(k)))));
     const witze = [...texte(GEGNERPRESSE), ...texte(GEGNERTITEL), GEGNERRAHMEN.meldungAntritt, GEGNERRAHMEN.meldungBesuchVorher].filter(t => !nuechtern.has(t)).map(muster), reden = PARTEIEN.flatMap(x => REDEN[x].map(r => r.kurz));
     for (const not of ['hunger', 'kaelte'] as const) for (const presse of [0, 1]) {
       const p = land(), [s] = p.staaten;

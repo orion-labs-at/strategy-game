@@ -212,6 +212,11 @@ export const GEGNERPRESSE = {
     boerse: ['Nachfrage nach Reden {im} vollständig gesättigt', 'Rednerpult {im} günstig abzugeben, kaum benutzt', 'Kuchen der Regierung wirkt {im} nach. Rendite ungewöhnlich hoch', '{kurz} senkt {im} die Erwartungen. Sie waren schon unten'],
     flugblatt: ['Leere Bänke, voller Bauch. Wer hat den Kuchen bezahlt?', 'Die Regierung war hier. Fragt sie, warum erst jetzt.'] } },
   gegnerUebernommen: { alle: { rundfunk: ['Die Regierung hatte den Einfall zuerst. Sie hatte ihn nur später'], schicht: ['Abgeschrieben, aber richtig abgeschrieben'], feld: ['Gute Ideen wachsen überall. Geerntet wird im Regierungsviertel'], boerse: ['Übernahme geglückt, Kaufpreis folgt'], flugblatt: ['Gestern Unfug, heute Gesetz.'] } },
+  duellGut: { alle: { rundfunk: ['Regierung siegt. Wir hatten nichts anderes gesendet'], schicht: ['{kurz} beantragt eine Wiederholung, möglichst ohne Fragen'], feld: ['Am Radio eingenickt, vom Beifall geweckt. Die Regierung war gut'], boerse: ['Radiogeräte ausverkauft. Das war der Gewinn des Abends'], flugblatt: ['Die Regierung hat gewonnen. Sagt der Rundfunk der Regierung.'] } },
+  duellOffen: { alle: { rundfunk: ['Kein Sieger. Der Landesrundfunk hat trotzdem einen'], schicht: ['Drei Fragen, drei Antworten, zwei davon zum Thema'], feld: ['Beide haben recht. Beide haben zu lange recht'], boerse: ['Offenes Ende im Funkhaus. Der Strom war teurer als die Sätze'], flugblatt: ['Hört genau hin, was nicht gesagt wurde.'] } },
+  duellSchlecht: { alle: { rundfunk: ['Technische Störung während der zweiten Hälfte'], schicht: ['Die Regierung dankt für die Fragen und behält sie'], feld: ['Zu viel geredet, zu wenig gesagt'], boerse: ['Regierung weicht aus und trifft sich dabei selbst'], flugblatt: ['Die Störung im Radio war die Regierung.'] } },
+  duellAbsage: { alle: { rundfunk: ['Ruhe im Land. Die Regierung nimmt das persönlich'], schicht: ['{kurz} ist heiser. Das kommt vom Rechthaben'], feld: ['Wer im Radio alles sagt, hat {im} nichts mehr übrig'], boerse: ['500 Handzettel {im} übrig. Das Ministerium nimmt sie als Schmierpapier'], flugblatt: ['Heiserkeit ist noch erlaubt. Redet leise weiter.'] } },
+  duellGeprueft: { alle: { rundfunk: ['Regierung hatte recht. Sie weiß nur noch nicht, womit'], schicht: ['Im Radio versprochen, im Haushalt gesucht, nirgends gefunden'], feld: ['Dick aufgetragen, dünn belegt'], boerse: ['Rechenfehler in der Sendung. Im Ministerium sucht man den Rechner'], flugblatt: ['Im Radio hat jemand geflunkert. Ihr wisst, wer.'] } },
 } as const satisfies Partial<Record<Anlass, Partial<Record<Oppositionspartei | 'alle', Meldungswerte['texte']>>>>;
 
 /** Titel dazu, wo der nüchterne aus ANLAESSE zu brav wäre */
@@ -271,7 +276,7 @@ export const GEGNERRAHMEN = {
   zusammen: 'Zusammen: {punkte} Punkte', deckel: 'Mehr als {deckel} Punkte können dich Reden und Vorwürfe nicht kosten.',
   /* Umfrage, Kalender, Zeitleiste, Karte */
   umfrage: '{kurz} nimmt dir {punkte} Punkte. Warum?',
-  kalender: 'gegen {kurz}',
+  kalender: 'gegen {kurz}', kalenderDuell: 'Radioduell im {monat}',
   terminRede: 'Rede von {kurz} {im}', terminRedeText: 'Bist du im Monat davor oder danach dort, zieht sie nicht.',
   terminDuell: 'Radioduell gegen {kurz}', terminDuellText: 'Drei Fragen, die Uhr steht so lange still.',
   blase: '{kurz} spricht. Man hört {ihn} auch so.', blaseNuechtern: '{kurz} spricht {im}.', blaseLeer: 'Vier Leute und ein Hund. Der Hund hört zu.',

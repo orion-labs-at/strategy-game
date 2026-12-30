@@ -12,7 +12,9 @@ import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
 import { GEGNER, OHNE_FLUNKERN } from '../src/werte/gegner';
 import { DUELLRAHMEN, DUELLTEXTE, gegnerfigur, GEGNERFIGUREN, GEGNERRAHMEN, istDuellfrage, ZUKUNFTTEXTE, type Duellfrage, type Duelltext, type Vorwurfsart } from '../src/werte/gegnertexte';
 import { GRUPPEN, GRUPPENLISTE, STIMMUNG, WAHL, type Gruppe, type Oppositionspartei } from '../src/werte/politik';
+import { ANLAESSE, type Anlass } from '../src/werte/presse';
 import { BERATERIN } from '../src/werte/rat';
+import { bezirksworte, fuelle } from '../src/werte/themen';
 import { setzeStimmung } from './hilfen';
 
 const PARTEIEN = Object.keys(GEGNERFIGUREN) as Oppositionspartei[], SENDUNG = WAHL.erste - GEGNER.duell, FERTIG = { ok: true };
@@ -273,7 +275,7 @@ describe('Zugeben und Flunkern', () => {
     expect(s.gegner!.duell!.geprueft).toBe(true);
     for (const b of s.bezirke) expect(b.nachhall.find(x => x.text === GEGNERRAHMEN.geprueft)).toEqual({ text: GEGNERRAHMEN.geprueft, wert: { unternehmer: -8 } });
     expect(p.meldungen.at(-1)).toMatchObject({ text: 'Die Presse hat nachgerechnet, was du im Radio gesagt hast. Unternehmer −8.', art: 'warnung' });
-    expect(klangZurMeldung(p.meldungen.at(-1)!)).toBeTruthy();
+    expect(klangZurMeldung(p.meldungen.at(-1)!)).toBe('eilmeldung');
     const stand = kopie(s.bezirke);
     nurGegner(p, SENDUNG + 1);
     expect(s.bezirke.map(b => b.nachhall.filter(x => x.text === GEGNERRAHMEN.geprueft))).toEqual(stand.map(b => b.nachhall.filter(x => x.text === GEGNERRAHMEN.geprueft)));
@@ -291,6 +293,93 @@ describe('Zugeben und Flunkern', () => {
     expect(falsch.g.sagt).not.toBe(fair.g.sagt);
     expect(falsch.g.saetze.join(' ')).toMatch(/Hofbund/);
     for (const g of [fair.g, falsch.g]) expect(JSON.stringify(g)).not.toMatch(/undefined|NaN|[–—]|\{\w+\}/);
+  });
+});
+
+describe('In der Zeitung', () => {
+  /** Politik von Monat zu Monat. Gibt zurück, was dabei über die Gegenseite gedruckt wurde. */
+  const ausgaben = (p: Partie) => p.staaten[0].politik.zeitung.filter(a => /^(gegner|duell)/.test(a.art)), arten = (p: Partie, m: number): string[] => ausgaben(p).filter(a => a.monat === m).map(a => a.art);
+  const danach = (p: Partie, m = SENDUNG + 1): Partie => { zumMonat(p, m); politikMonat(p, p.staaten[0], 1); return p; };
+
+  it('nach der dritten Antwort steht einmal da, wie es ausging, und das bleibt in der Chronik', () => {
+    for (const [antworten, art, titel, ton] of [[[0, 1, 0], 'duellGut', 'Radioduell: Die Regierung gewinnt', 'gut'], [[1, 1, 1], 'duellOffen', 'Radioduell ohne Sieger', 'keiner'], [[1, 0, 1], 'duellSchlecht', 'Radioduell: Schürkamp gewinnt', 'schlecht']] as const) {
+      const p = studio(sendung([WEG, WORT]), ...antworten.slice(0, 2));
+      expect(ausgaben(p), 'die Sendung läuft noch').toEqual([]);
+      const q = kopie(p);
+      for (const x of [p, q]) expect(duell(x, 3, antworten[2])).toEqual(FERTIG);
+      expect(q, 'nach dem Laden dieselbe Ausgabe').toEqual(p);
+      expect(ausgaben(p)).toEqual([expect.objectContaining({ art, anlass: titel, monat: SENDUNG, bezirk: -1, schlecht: art === 'duellSchlecht' })]);
+      expect(p.chronik.at(-1)).toMatchObject({ anlass: art, art: 'wende', wichtig: true, ton, text: titel });
+      expect(duell(p, 4, 0).ok).toBe(false);
+      expect(ausgaben(p)).toHaveLength(1);
+    }
+  });
+
+  it('wer vertreten ließ, nicht antwortet oder nicht fertig wird, steht nicht darin', () => {
+    const geschickt = sendung([WEG, WORT]), halb = studio(sendung([WEG, WORT]), 1, 0);
+    expect(duell(geschickt, 0, 0)).toEqual(FERTIG);
+    for (const p of [geschickt, sendung([WEG, WORT]), halb]) { danach(p); expect(ausgaben(p).map(a => a.art)).toEqual(['gegnerRede']); }
+  });
+
+  it('einen Monat vor der Wahl genau eine: erst die Nachprüfung, dann die Absage, sonst die Rede', () => {
+    const art = (...antworten: number[]) => { const p = danach(studio(sendung([WEG, WORT]), ...antworten)); return arten(p, SENDUNG + 1); };
+    expect(art(2, 2, 1), 'geflunkert und gewonnen').toEqual(['duellGeprueft']);
+    expect(art(1, 2, 1), 'geflunkert und offen').toEqual(['duellGeprueft']);
+    expect(art(0, 1, 0), 'ehrlich gewonnen').toEqual(['duellAbsage']);
+    expect(art(0, 1, 1), 'offen').toEqual(['gegnerRede']);
+    expect(art(1, 0, 1), 'verloren').toEqual(['gegnerRede']);
+    // Auch wer mittendrin aufhört, hat gesagt, was er gesagt hat.
+    expect(art(2)).toEqual(['duellGeprueft']);
+    expect(art(0, 2)).toEqual(['duellGeprueft']);
+    const p = danach(studio(sendung([WEG, WORT], 'wirtschaft'), 2, 2, 1)), a = ausgaben(p).at(-1)!, q = danach(studio(sendung([WEG, WORT], 'wirtschaft'), 0, 1, 0)), b = ausgaben(q).at(-1)!;
+    expect(a).toMatchObject({ anlass: `Die Presse rechnet nach: ${duellprobe(p.staaten[0].gegner!, false)}`, schlecht: true, bezirk: -1 });
+    expect(b).toMatchObject({ anlass: 'Dr. Stüven sagt die letzte Rede ab', bezirk: 2 });
+    expect([p, q].map(x => x.chronik.findLast(c => c.monat === SENDUNG + 1 && c.anlass?.startsWith('duell'))?.ton)).toEqual(['schlecht', 'keiner']);
+  });
+
+  it('von Anfang bis Ende höchstens eine im Monat und sieben im Ganzen, und keine Zeile zweimal', () => {
+    for (const antworten of [[0, 0, 0], [1, 1, 1], [2, 2, 2]]) for (const partei of PARTEIEN) {
+      const p = land(), [s] = p.staaten;
+      for (let m = 14; m < WAHL.erste; m++) {
+        danach(p, m);
+        if (m === 18) s.gegner!.partei = partei;
+        if (m === SENDUNG) for (const [i, a] of [1, ...antworten].entries()) expect(duell(p, i, a)).toEqual(FERTIG);
+      }
+      const alle = ausgaben(p), zeilen = alle.flatMap(a => [a.anlass, ...a.texte.map(t => t.text)]);
+      expect(alle).toHaveLength(7);
+      expect(new Set(alle.map(a => a.monat)).size).toBe(7);
+      expect(new Set(zeilen).size, zeilen.join(' | ')).toBe(zeilen.length);
+    }
+  });
+
+  it('in der Not nüchtern, und unter Aufsicht ohne die Blätter, die etwas dagegen hätten', () => {
+    for (const not of [0, 0.5]) for (const presse of [0, 1]) for (const antworten of [[0, 1, 0], [1, 1, 1], [1, 0, 1], [2, 2, 1]]) {
+      const p = sendung([WEG, WORT], 'hofbund', (_, p) => { p.staaten[0].hunger = not; p.staaten[0].politik.gesetze.presse = presse; });
+      danach(studio(p, ...antworten));
+      for (const a of ausgaben(p).filter(x => x.art.startsWith('duell'))) {
+        expect(a.texte.map(t => t.blatt).sort(), a.art).toEqual(!presse ? ['boerse', 'feld', 'rundfunk', 'schicht'] : a.schlecht ? ['flugblatt', 'rundfunk'] : ['boerse', 'flugblatt', 'rundfunk']);
+        const nuechtern = Object.values(ANLAESSE[a.art as Anlass].texte).flat().map(t => fuelle(t, { kurz: 'Weidacher', ...bezirksworte(p.staaten[0].bezirke[a.bezirk]?.name) }));
+        for (const { text } of a.texte) if (not) expect(nuechtern).toContain(text);
+        if (!not) expect(a.texte.some(t => !nuechtern.includes(t.text))).toBe(true);
+        for (const text of [a.anlass, ...a.texte.map(t => t.text)]) expect(text).not.toMatch(/undefined|NaN|[–—{}]| {2}/);
+      }
+    }
+  });
+
+  it('im Büro steht der Monat der Sendung im Kalender, bis der letzte Satz gesagt ist', () => {
+    const p = sendung([WEG, WORT]), radio = () => gegner(p, true)!.radio;
+    zumMonat(p, SENDUNG - 2);
+    expect(radio()).toBeNull();
+    zumMonat(p, SENDUNG - 1);
+    expect(radio()).toBe('Mai');
+    zumMonat(p, SENDUNG);
+    studio(p, 0, 0);
+    expect(radio()).toBe('Mai');
+    expect(duell(p, 3, 0)).toEqual(FERTIG);
+    expect(radio()).toBeNull();
+    zumMonat(p, SENDUNG + 1);
+    delete p.staaten[0].gegner!.duell;
+    expect(radio()).toBeNull();
   });
 });
 

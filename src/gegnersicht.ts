@@ -4,7 +4,7 @@
  */
 import { geltende, satireplatz, umzug, VOR_DER_STADT } from './kuriosesicht';
 import {
-  antragProblem, bestand, besterPlatz, besuchProblem, besuchswirkung, buendle, darfScherzen, datum, duellrunde, duellstand, duelltexte, duellwirkung, faelltAus, flunkerpreis, ganzeProzent, gebaeudeVon, geflunkert, gegenlauf, gegnerkosten, gesetzfaktor, haltungen, hofbezirk, istErledigt, istSorge, istStation, istVon, kommtAn,
+  antragProblem, bestand, besterPlatz, besuchProblem, besuchswirkung, buendle, darfScherzen, datum, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, flunkerpreis, ganzeProzent, gebaeudeVon, geflunkert, gegenlauf, gegnerkosten, gesetzfaktor, haltungen, hofbezirk, istErledigt, istSorge, istStation, istVon, kommtAn,
   missstaende, missstand, mitbringsel, monat, noetig, ofenvorrat, redengrund, reichtText, spalte, stadtlagen, stichwort, streikbezirk, vorschau, vorwurfsgrund, zehntelProzent, zeile, zeugensatz, zuHalbieren,
   type Aktion, type Duell, type Duellausgang, type Gegenlauf, type Grund, type Partie, type Staat, type Station, type Vorwurf,
 } from './logik';
@@ -111,6 +111,8 @@ export interface Gegenkandidat {
   reise: Gegenstation[];
   /** null, solange du nicht im Studio warst, auch wenn du die Staatssekretärin geschickt hast. Die Einladung selbst ist eine Entscheidung. */
   duell: Duellansicht | null;
+  /** Der Monat des Radioduells für den Kalender, von der Ankündigung an, bis der letzte Satz gesagt ist. Sonst null */
+  radio: string | null;
   /** Was zu sagen bleibt, wenn du vor der Wahl gestürzt wurdest. Nur wenn gescherzt werden darf */
   nachSturz: string | null;
 }
@@ -306,7 +308,7 @@ export function gegner(p: Partie, nuechtern: boolean): Gegenkandidat | null {
     karte: { titel: fuelle(T.ratTitel, { ganz }), text: fuelle(wirksam || vorwuerfe.length > offen.length ? T.ratText : T.ratTextLeer, { ...gegnerworte(partei), datum: datum(beginn) }) },
     vorwuerfe: zettel.map((v, i) => vorwurf(p, s, v, partei, ernst, je[i])),
     versprechen: g.versprechen ? versprechen(p, s, partei, g.versprechen, ernst) : null,
-    naechste: termin(p, s, reise, g), duell: duellansicht(p, s, g, ernst),
+    naechste: termin(p, s, reise, g), duell: duellansicht(p, s, g, ernst), radio: duellSteht(g, m) ? datum(g.wahl - R.duell).split(' ')[0] : null,
     reise: reise.map((r): Gegenstation => ({
       bezirk: r.bezirk, ort: s.bezirke[r.bezirk].name, datum: datum(r.monat), wie: faelltAus(g, r.monat) ? 'abgesagt' : r.leer ? 'leer' : r.beantwortet ? 'beantwortet' : r.monat > m ? 'kommt' : 'voll', offen: istStation(s, r.bezirk, m),
       rede: r.monat > m || faelltAus(g, r.monat) ? '' : ((ernst ? REDEN_NUECHTERN : REDEN[partei])[(R.reden as readonly number[]).indexOf(g.wahl - r.monat)] ?? REDEN_NUECHTERN[0]).ganz,

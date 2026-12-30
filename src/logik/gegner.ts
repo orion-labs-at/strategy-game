@@ -228,6 +228,9 @@ export function duellstand(d: Duell): { du: number; sie: number; ausgang: Duella
 /** Wie oft du dick aufgetragen hast */
 export const geflunkert = (g: Gegenlauf): number => g.duell?.antworten.filter(a => a === 2).length ?? 0;
 
+/** Steht das Radioduell noch an? Von der Ankündigung an, bis der letzte Satz gesagt ist */
+export const duellSteht = ({ wahl, duell: d }: Gegenlauf, m: number): boolean => m >= wahl - R.duell - 1 && m <= wahl - R.duell && !d?.vertreten && (!d || d.antworten.length < d.fragen.length);
+
 /** Hast du dazu im Radio etwas vorzuweisen? Bei den Fragen der Moderation fast immer. */
 function istBelegt(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): boolean {
   if (frage === 'stolz') { const haeuser = (n: readonly number[]) => n.reduce((a, b) => a + b, 0); return haeuser(bestand(p, s).wohnungen) > haeuser(p.anfang.wohnungen); }
@@ -265,7 +268,8 @@ export function duellprobe(g: Gegenlauf, ernst: boolean): string | null {
 /** Der Vorwurf hinter einer Frage, solange er noch etwas kosten kann. Zugeben halbiert ihn. */
 export const zuHalbieren = (g: Gegenlauf, frage: Duellfrage): Vorwurf | undefined => g.vorwuerfe.find(v => v.art === frage && v.art !== 'kurios' && v.weg === undefined && !v.zu);
 
-/** Einladung annehmen oder ablehnen (Runde 0) oder eine Frage beantworten. Jede Antwort gilt sofort, dazwischen darf gespeichert werden. */
+const DUELLBLATT = { gut: 'duellGut', offen: 'duellOffen', schlecht: 'duellSchlecht' } as const satisfies Record<Duellausgang, string>;
+/** Einladung annehmen oder ablehnen (Runde 0) oder eine Frage beantworten. Jede Antwort gilt sofort, dazwischen darf gespeichert werden. Nach der letzten steht es in der Zeitung. */
 export function duelliere(p: Partie, s: Staat, nr: number, antwort: number): Ergebnis {
   const g = mitGegner(p, s) ? gegenlauf(s) : null, d = g?.duell, T = DUELLRAHMEN.nein, nein = (text: string, n = 0): Ergebnis => ({ ok: false, grund: fuelle(text, { n, datum: g ? datum(g.wahl - R.duell) : '' }) });
   if (!g || monat(p) !== g.wahl - R.duell) return nein(g && monat(p) < g.wahl - R.duell ? T.zuFrueh : T.zu);
@@ -288,6 +292,7 @@ export function duelliere(p: Partie, s: Staat, nr: number, antwort: number): Erg
   d.antworten.push(antwort);
   stoss(s, GEGNERRAHMEN.duell, duellwirkung(g, belegt, antwort));
   if (v) { v.zu = true; ohneWelle(s, () => belaste(s, g, v, gegnerkosten(s, vorwurfsgrund(g, v)) * R.zugegeben)); }
+  if (n === d.fragen.length) druckeGegner(p, s, DUELLBLATT[duellstand(d).ausgang], g.partei);
   return { ok: true };
 }
 
@@ -378,12 +383,13 @@ export function uebernimm(p: Partie, s: Staat, wahl: number): string {
   return ` ${fuelle(darfScherzen(p, s) ? `${bleibt} ${schluessel}` : bleibt, worte)}`;
 }
 
-/** Was in diesem Monat über die Gegenseite in der Zeitung steht, höchstens eine Ausgabe. Beim Gerücht weiß noch niemand, wer es wird. */
+/** Was in diesem Monat über die Gegenseite in der Zeitung steht, höchstens eine Ausgabe. Beim Gerücht weiß noch niemand, wer es wird. Der Monat des Radioduells gehört der Sendung, siehe `duelliere`. */
 export function druckeGegnerMonat(p: Partie, s: Staat, rest: number): void {
   if (!mitGegner(p, s)) return;
-  const g = gegenlauf(s), m = monat(p), hier = g?.reise.find(x => x.monat === m);
+  const g = gegenlauf(s), m = monat(p), hier = g?.reise.find(x => x.monat === m), probe = g && rest < R.duell ? duellprobe(g, !darfScherzen(p, s)) : null;
   if (rest === R.geruecht) druckeGegner(p, s, 'gegnerGeruecht', null);
   else if (g?.seit === m) druckeGegner(p, s, 'gegnerAntritt', g.partei);
-  else if (g && hier && !faelltAus(g, m)) druckeGegner(p, s, hier.leer ? 'gegnerLeer' : 'gegnerRede', g.partei, hier.bezirk, (R.reden as readonly number[]).indexOf(rest));
-  else if (g?.versprechen && uebernommen(s, g) && s.politik.wechsel[g.versprechen.gesetz]?.seit === m) druckeGegner(p, s, 'gegnerUebernommen', g.partei);
+  else if (g && probe !== null) druckeGegner(p, s, 'duellGeprueft', g.partei, -1, -1, probe);
+  else if (g && hier) druckeGegner(p, s, faelltAus(g, m) ? 'duellAbsage' : hier.leer ? 'gegnerLeer' : 'gegnerRede', g.partei, hier.bezirk, (R.reden as readonly number[]).indexOf(rest));
+  else if (rest !== R.duell && g?.versprechen && uebernommen(s, g) && s.politik.wechsel[g.versprechen.gesetz]?.seit === m) druckeGegner(p, s, 'gegnerUebernommen', g.partei);
 }

@@ -3,7 +3,9 @@ import { alle, el } from './dom';
 import type { Leitstand } from './leitstand';
 
 const DAUER = 11_000;
-const vonGegner = ({ art }: { art: string }): boolean => art.startsWith('gegner');
+const vonGegner = ({ art }: { art: string }): boolean => /^(gegner|duell)/.test(art);
+/** Bei einer Entscheidung und bei der Gegenseite ist der Anlass selbst die Nachricht. Was die Blätter davon halten, steht im Büro. */
+export const istNachricht = (a: { art: string }): boolean => a.art === 'entscheidung' || vonGegner(a);
 /** Was als Nächstes an den Rand kommt: zuerst, was über die Gegenseite noch niemand gesehen hat, sonst die jüngste Ausgabe. Das Neueste steht in `zeitung` vorn. */
 export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt); return neu.find(a => vonGegner(a) && monat - a.monat <= 1) ?? neu[0]; };
 
@@ -43,11 +45,9 @@ export class Titelblatt {
     if (leitstand.verdeckt) return;
     this.gegner = vonGegner(a);
     const [{ blatt, text }] = [...a.texte].sort((x, y) => Number(x.blatt === 'rundfunk') - Number(y.blatt === 'rundfunk'));
-    // Bei einer Entscheidung und bei der Gegenseite ist der Anlass selbst die Nachricht. Was die Blätter davon halten, steht im Büro.
-    const zeile = a.art === 'entscheidung' || this.gegner ? a.anlass : text;
     this.kasten.replaceChildren(
       el('button', { class: `blattkopf ${blatt}`, title: 'Presse im Büro öffnen', onclick: () => { this.lege(); leitstand.schalteStaat(true, 'presse'); } },
-        el('span', { class: 'kopf-zeile' }, el('b', {}, BLAETTER[blatt].name), el('time', {}, datum(a.monat))), el('strong', {}, zeile), el('span', { class: 'spalten-grau', 'aria-hidden': 'true' })),
+        el('span', { class: 'kopf-zeile' }, el('b', {}, BLAETTER[blatt].name), el('time', {}, datum(a.monat))), el('strong', {}, istNachricht(a) ? a.anlass : text), el('span', { class: 'spalten-grau', 'aria-hidden': 'true' })),
       el('button', { class: 'zu', title: 'Weglegen', 'aria-label': 'Zeitung weglegen', onclick: () => this.lege() }, '×'));
     this.kasten.hidden = false;
     this.haelt = false;

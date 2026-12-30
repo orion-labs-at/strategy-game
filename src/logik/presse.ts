@@ -75,11 +75,11 @@ export function druckeEntscheidung(p: Partie, s: Staat, schlagzeile: string, wir
   setze(p, s, { art: 'entscheidung', anlass: schlagzeile, schlecht: GRUPPENLISTE.reduce((n, g) => n + (wirkung[g] ?? 0), 0) < -4, bezirk }, vorlagen, {}, zaehle(p, s, 'entscheidung'));
 }
 
-/** Neues von der Gegenseite. Darf gescherzt werden, hat sie eigene Sätze, sonst gilt die nüchterne Reihe. `nr`: die wievielte Rede es ist */
-export function druckeGegner(p: Partie, s: Staat, art: keyof typeof GEGNERPRESSE, partei: Oppositionspartei | null, bezirk = -1, nr = -1): void {
+/** Neues von der Gegenseite. Darf gescherzt werden, hat sie eigene Sätze, sonst gilt die nüchterne Reihe. `nr`: die wievielte Rede es ist. `probe`: was die Presse nachgerechnet hat */
+export function druckeGegner(p: Partie, s: Staat, art: keyof typeof GEGNERPRESSE, partei: Oppositionspartei | null, bezirk = -1, nr = -1, probe = ''): void {
   const w = anlasswerte(art), witzig = darfScherzen(p, s), eigene: Partial<Record<Oppositionspartei | 'alle', Vorlagen>> = GEGNERPRESSE[art], n = zaehle(p, s, art), titel = witzig && GEGNERTITEL[art];
   const rede = ((witzig && partei ? REDEN[partei] : REDEN_NUECHTERN)[nr] ?? REDEN_NUECHTERN[0]).kurz;
-  setze(p, s, { art, anlass: titel ? titel[n % titel.length] : w.titel, schlecht: !!w.schlecht, bezirk }, witzig ? partei && eigene[partei] || eigene.alle! : w.texte, { ...(partei && gegnerworte(partei)), rede }, n);
+  setze(p, s, { art, anlass: titel ? titel[n % titel.length] : w.titel, schlecht: !!w.schlecht, bezirk }, witzig ? partei && eigene[partei] || eigene.alle! : w.texte, { ...(partei && gegnerworte(partei)), rede, probe }, n);
 }
 
 /* ---------- Lagebericht ---------- */
