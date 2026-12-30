@@ -9,12 +9,18 @@ import type { Wirkung } from './wirkung';
 const HOCH = new Vector3(0, 1, 0), QUER = new Vector3(1, 0, 0), farbe = new Color(), M = new Matrix4(), B = new Matrix4(), ort = new Vector3(), dreh = new Quaternion(), kipp = new Quaternion(), mass = new Vector3();
 const FARBE = { eigen: '#7fa9cf', gegner: '#f0a250', blass: '#bdb8ab' }, GROSS = 1.2;
 
+/** Der Umriss hinter einem Haus ist schraffiert. Glatt gemalt sah er aus wie Feuer auf dem Dach. */
+function umriss(ton: string): MeshBasicMaterial {
+  const m = new MeshBasicMaterial({ blending: CustomBlending, color: ton, opacity: 0.6, depthFunc: GreaterDepth, depthWrite: false, toneMapped: false });
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('void main() {', 'void main() {\nif (mod(gl_FragCoord.x + gl_FragCoord.y, 6.0) < 3.0) discard;'); };
+  return m;
+}
 /** Viele gleiche Teile in einem Zeichenaufruf. Mit `durch` scheint ihr Umriss durch Häuser, die davorstehen. */
 export class Reihe {
   readonly netz: InstancedMesh; private readonly hinten?: InstancedMesh; private n = 0;
   constructor(gruppe: Object3D, form: BufferGeometry, private readonly platz: number, stoff: Material, wirft: boolean, durch = '') {
     this.netz = new InstancedMesh(form, stoff, platz); this.netz.renderOrder = 2; this.netz.setColorAt(0, farbe.set('#ffffff')); this.netz.castShadow = wirft; this.netz.receiveShadow = true; this.netz.frustumCulled = false; this.netz.visible = false; this.netz.instanceMatrix.setUsage(DynamicDrawUsage); gruppe.add(this.netz);
-    if (durch) { this.hinten = new InstancedMesh(form, new MeshBasicMaterial({ blending: CustomBlending, color: durch, opacity: 0.45, depthFunc: GreaterDepth, depthWrite: false, toneMapped: false }), platz); this.hinten.instanceMatrix = this.netz.instanceMatrix; this.hinten.instanceColor = this.netz.instanceColor; this.hinten.renderOrder = 1; this.hinten.frustumCulled = false; this.hinten.visible = false; gruppe.add(this.hinten); }
+    if (durch) { this.hinten = new InstancedMesh(form, umriss(durch), platz); this.hinten.instanceMatrix = this.netz.instanceMatrix; this.hinten.instanceColor = this.netz.instanceColor; this.hinten.renderOrder = 1; this.hinten.frustumCulled = false; this.hinten.visible = false; gruppe.add(this.hinten); }
   }
   /** Ort im Bild, Drehung um die Hochachse, Größe, Farbe, nach vorn gekippt. `teil` hängt an diesem Ort. */
   setze(x: number, y: number, z: number, w: number, gross = 1, hex = '#ffffff', vor = 0, teil?: Matrix4, hoch = gross): void {
@@ -48,7 +54,7 @@ export class Heer {
     const V = SCHLACHTBILD.verbaende, G = this.gruppe, flach = new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), HELL = '#b4b4b4';
     const teil = (f: { geometrie(): BufferGeometry }, n: number, durch = ''): Reihe => new Reihe(G, f.geometrie(), n, stoff, wirft, durch), ring = (f: { geometrie(): BufferGeometry }, n: number): Reihe => { const r = new Reihe(G, f.geometrie(), n, flach, false); r.netz.receiveShadow = false; return r; };
     this.r = {
-      mann: teil(kaempfer(false), V * 8, HELL), gegner: teil(kaempfer(true), V * 8, '#ff9a30'), gefangen: teil(gefangener(), V * 4), bein: teil(beinchen(), V * 20), wanne: teil(wanne(), V, HELL), turm: teil(turm(), V, HELL), lafette: teil(lafette(), V, HELL), rohr: teil(rohr(), V), laster: teil(lastwagen(), V),
+      mann: teil(kaempfer(false), V * 8, HELL), gegner: teil(kaempfer(true), V * 8, '#ffd9b0'), gefangen: teil(gefangener(), V * 4), bein: teil(beinchen(), V * 20), wanne: teil(wanne(), V, HELL), turm: teil(turm(), V, HELL), lafette: teil(lafette(), V, HELL), rohr: teil(rohr(), V), laster: teil(lastwagen(), V),
       stange: teil(stange(), V * 3), blau: teil(tuch(0), V), orange: teil(tuch(1), V), weiss: teil(tuch(2), V * 2), ringBlau: ring(kreis(1, 0.6, 0.665, '#4f93d2', 0), V), ringOrange: ring(kreis(12, 0.59, 0.675, '#ff9a30', 0.4), V), ringWahl: ring(kreis(1, 0.69, 0.75, '#ffffff', 0), V), ringZiel: ring(kreis(4, 0.9, 1, '#ffffff', 0.34), V * 2),
     };
   }
