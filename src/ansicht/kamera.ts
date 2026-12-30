@@ -31,7 +31,8 @@ export class Kamera {
   private anker: { schirm: Punkt; feld: Punkt } | null = null;
   private strahlSpeicher = new Ray();
 
-  constructor(private readonly felder: number) {}
+  /** `rahmen` nur, wenn die Fläche nicht quadratisch ist oder näher heran oder weiter weg erlaubt sein soll als auf der Landkarte */
+  constructor(private readonly felder: number, private readonly rahmen: { tief: number; min: number; max: number } = { tief: felder, min: ENTFERNUNG.min, max: ENTFERNUNG.max }) {}
 
   groesse(breite: number, hoehe: number): void {
     if (breite === this.breite && hoehe === this.hoehe) return;
@@ -97,7 +98,7 @@ export class Kamera {
   }
 
   zoome(faktor: number, sx = this.breite / 2, sy = this.hoehe / 2): void {
-    this.ziel.entfernung = MathUtils.clamp(this.ziel.entfernung / faktor, ENTFERNUNG.min, ENTFERNUNG.max);
+    this.ziel.entfernung = MathUtils.clamp(this.ziel.entfernung / faktor, this.rahmen.min, this.rahmen.max);
     this.sprung = null;
     this.anker = { schirm: { x: sx, y: sy }, feld: this.feldUnter(sx, sy) };
   }
@@ -133,14 +134,14 @@ export class Kamera {
 
   /** Fährt an einen Ort und zugleich auf diese Entfernung heran oder zurück. */
   fahreZu(x: number, y: number, entfernung: number, sofort = false): void {
-    this.ziel.entfernung = MathUtils.clamp(entfernung, ENTFERNUNG.min, ENTFERNUNG.max);
+    this.ziel.entfernung = MathUtils.clamp(entfernung, this.rahmen.min, this.rahmen.max);
     if (sofort) this.entfernung = this.ziel.entfernung;
     this.springeZu(x, y, sofort);
   }
 
   /** Dieselbe Kamera, schon am Ziel. So lässt sich vorher prüfen, was man dort sehen wird. */
   dort(x: number, y: number, entfernung: number): Kamera {
-    const k = new Kamera(this.felder);
+    const k = new Kamera(this.felder, this.rahmen);
     k.grund = this.grund;
     k.drehung = k.ziel.drehung = this.ziel.drehung;
     k.entfernung = k.ziel.entfernung = entfernung;
@@ -153,7 +154,7 @@ export class Kamera {
 
   private setze(x: number, y: number): void {
     this.x = MathUtils.clamp(x, 0, this.felder - 1);
-    this.y = MathUtils.clamp(y, 0, this.felder - 1);
+    this.y = MathUtils.clamp(y, 0, this.rahmen.tief - 1);
     this.stelle();
   }
 
