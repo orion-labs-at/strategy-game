@@ -4,7 +4,7 @@ import { lade } from './artillerie';
 import { rueckweg, wegNach } from './befehle';
 import { aufBruecke, feldVon, freieSicht, istRad, karteVon, punkt, weit, weitZu } from './feld';
 import { melde, nimmHeraus } from './kampf';
-import { imGefecht, kaempft, sieht, takte } from './lage';
+import { imGefecht, istSichtbar, kaempft, sieht, takte } from './lage';
 import { platz } from './stellung';
 import type { Schlacht, Sichtung, Verband } from './typen';
 import { feldpreis, kostenfeld, suche } from './wege';
@@ -84,6 +84,11 @@ export function bewege(k: Schlacht, v: Verband): void {
   if (kaempft(v) && !freiFuer(k, feldVon(k, v), plaetze(k, v))) {
     const f = platz(k, v, feldVon(k, v)), weg = freiFuer(k, f, plaetze(k, v)) ? wegNach(k, v, f) : null;
     if (weg?.length) { v.weg = weg; v.ziel = f; return; }
+  }
+  /* Angekommen, aber der Gegner am Ziel sitzt um die Ecke: weiter bis zu einem Platz, von dem aus man ihn sieht. */
+  if (stuermt && !gegner) {
+    const z = k.verbaende.find(x => x.seite !== v.seite && istSichtbar(k, v.seite, x.nr) && weitZu(k, x, v.ziel) <= SCHLACHT.anschluss && !freieSicht(k, feldVon(k, v), feldVon(k, x))), weg = z && nebenan(k, v, z);
+    if (weg?.length) { v.weg = weg; return; }
   }
   v.steht = k.takt;
   if (v.zustand === 'flieht') nimmHeraus(k, v, 'geflohen', 'geflohen');
