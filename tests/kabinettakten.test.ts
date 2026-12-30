@@ -145,6 +145,19 @@ describe('Die Sitzung zum Lohnstreit', () => {
     expect(kabinett(p)!.sitzung).toBeNull();
   });
 
+  it('was eine Antwort an Treue bringt und kostet, steht vorher da und stimmt', () => {
+    for (const wer of [VORSCHLAG, { wirtschaft: 'vahrenkamp', finanzen: 'oelkers', inneres: 'reuschling' }, { wirtschaft: 'rieblinger', finanzen: 'huesgen' }] as Partial<Record<Amt, MinisterNr>>[]) {
+      const stand = alsText(sitzung(wer)), lade = (): Partie => { const e = ausText(stand); if (!e.ok) throw new Error('lädt nicht'); return e.partie; };
+      const { loesungen, offen } = kabinett(lade())!.sitzung!;
+      for (const { wahl, treue } of [...loesungen, ...offen]) {
+        const p = lade(), jetzt = () => Object.fromEntries(AMTLISTE.flatMap(a => { const x = ministerVon(p.staaten[0], a); return x ? [[a, x.treue]] : []; })), vorher = jetzt();
+        mach(p, wahl.aktion);
+        const nachher = jetzt();
+        expect(Object.fromEntries(Object.keys(vorher).map(a => [a, nachher[a] - vorher[a]])), wahl.name).toEqual({ ...Object.fromEntries(Object.keys(vorher).map(a => [a, 0])), ...Object.fromEntries(treue.map(t => [t.amt, t.wert])) });
+      }
+    }
+  });
+
   it('kommt nicht, wenn nur ein Stuhl besetzt ist', () => {
     const p = mit({ finanzen: 'klinkhammer' }), [s] = p.staaten;
     monate(p, 17, () => { expect(istSitzung(s)).toBe(false); });

@@ -127,7 +127,7 @@ export const ENTLASSEN = {
 } as const;
 
 export const SITZUNG = {
-  titel: 'Kabinettssitzung', einladung: 'An der Ruhr hängen Zettel. Bald streiken sie, und wir sind uns nicht einig.', hin: 'An den Tisch', spaeter: 'Später', folge: 'Folg {ihm}', rat: '{name} rät', dank: '{name} +{n}', verlassen: 'Noch einmal darüber schlafen', uhr: 'Solange ihr beratet, steht die Uhr.',
+  titel: 'Kabinettssitzung', einladung: 'An der Ruhr hängen Zettel. Bald streiken sie, und wir sind uns nicht einig.', hin: 'An den Tisch', spaeter: 'Später', folge: 'Folg {ihm}', rat: '{name} rät', verlassen: 'Noch einmal darüber schlafen', uhr: 'Solange ihr beratet, steht die Uhr.',
   danach: '{name} setzt sich durch. Die anderen klappen die Mappen zu, eine davon laut.', auch: 'Das sieht {name} genauso.', keiner: 'Dafür ist am Tisch keiner.', selbst: 'Mach es trotzdem',
 } as const;
 

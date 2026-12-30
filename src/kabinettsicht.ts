@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, aufgabentext, besetzte, besuchProblem, bewerber, datum, entlassungsfolgen, geschafft, istSitzung, kabinettVon, letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, schaetze, stilfrageOffen, streikgefahr, vertretungen, vorratslage,
+  aktenrat, angebote, aufgabentext, besetzte, besuchProblem, bewerber, datum, entlassungsfolgen, geschafft, istSitzung, kabinettVon, letzterBesuch, ministerVon, monat, nameVon, sitzungstreue, offeneStaedte, schaetze, stilfrageOffen, streikgefahr, vertretungen, vorratslage,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
 import { ereigniswerte } from './werte/ereignisse';
@@ -49,7 +49,9 @@ export interface Stuhlansicht {
 export interface Blase { amt: Amt; text: string; knoepfe: { text: string; aktion: Aktion | 'tisch' | 'aufgabe' | 'weg' }[] }
 /** Alle drei Monate neu, höchstens drei Zeilen, das Schwerste zuerst. `nr` zählt die Berichte, dann merkst du, welcher neu ist. */
 export interface Lagebericht { nr: number; von: string; bis: string; zeilen: { amt: Amt; text: string }[] }
-export interface Sitzungsansicht { /** Wer da fordert */ von: string; text: string; loesungen: { amt: Amt; satz: string; wahl: Entscheidung['wahlen'][number]; /** Wer das ebenso sieht */ auch: Amt[] }[]; /** Antworten, für die niemand spricht */ offen: Entscheidung['wahlen'] }
+/** Wessen Treue sich mit einer Antwort um wie viel ändert */
+export interface Treuefolge { amt: Amt; wert: number }
+export interface Sitzungsansicht { /** Wer da fordert */ von: string; text: string; loesungen: { amt: Amt; satz: string; wahl: Entscheidung['wahlen'][number]; /** Wer das ebenso sieht */ auch: Amt[]; treue: Treuefolge[] }[]; /** Antworten, für die niemand spricht */ offen: { wahl: Entscheidung['wahlen'][number]; treue: Treuefolge[] }[] }
 export interface Kabinettsansicht {
   mitreden: Mitreden;
   regler: { wie: Mitreden; an: boolean; aktion: Aktion }[];
@@ -178,8 +180,8 @@ function blase(p: Partie, s: Staat): Blase | null {
 
 function sitzung(p: Partie, s: Staat): Sitzungsansicht | null {
   if (!istSitzung(s)) return null;
-  const e = entscheidungen(p).find(x => x.art === 'ereignis')!, liste = vertretungen(s);
-  return { von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch })), offen: e.wahlen.filter((_, i) => !liste.some(v => v.wahl === i)) };
+  const e = entscheidungen(p).find(x => x.art === 'ereignis')!, liste = vertretungen(s), treue = (wahl: number) => sitzungstreue(p, s, liste, wahl);
+  return { von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
 }
 /** Wem die angekündigte Akte gehört, sonst wem die offene gehören könnte */
 function akte(p: Partie, s: Staat): Kabinettsansicht['akte'] {

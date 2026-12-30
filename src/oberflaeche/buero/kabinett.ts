@@ -1,4 +1,4 @@
-import { AEMTER, AKTE, ALTNEU, AMTLISTE, AUFGABE, BERATERIN, BEWERBER, datum, ENTLASSEN, fuelle, MINISTER, MINISTERLISTE, ministerworte, SITZUNG, TISCH, TREUEGRUENDE, treuewort, WERTNAMEN, ZUSTAENDIG, type Amt, type Befehl, type Bewerber, type Entscheidung, type Kabinettsansicht, type MinisterNr, type Stuhlansicht } from '../../schnittstelle';
+import { AEMTER, AKTE, ALTNEU, AMTLISTE, AUFGABE, BERATERIN, BEWERBER, datum, ENTLASSEN, fuelle, MINISTER, MINISTERLISTE, ministerworte, SITZUNG, TISCH, treuewort, WERTNAMEN, ZUSTAENDIG, type Amt, type Befehl, type Bewerber, type Entscheidung, type Kabinettsansicht, type MinisterNr, type Stuhlansicht, type Treuefolge } from '../../schnittstelle';
 import { ministerbild } from '../minister';
 import { h, mitZeichen, nochMonate } from './baustein';
 import type { Buero, Seite } from './blatt';
@@ -97,9 +97,9 @@ export class Kabinett implements Seite {
   /** Solange beraten wird, steht die Uhr. */
   get tagt(): boolean { return !!this.b.leitstand.kabinett?.sitzung && !this.vertagt && !this.b.leitstand.staat.auftritt; }
   /** Die Antworten in der Reihenfolge der Stühle. Wofür niemand spricht, das liegt auf dem freien Platz. */
-  private antworten(): { amt: Amt; satz: string; auch: Amt[]; wahl: Wahl; dafuer: boolean }[] {
+  private antworten(): { amt: Amt; satz: string; auch: Amt[]; wahl: Wahl; treue: Treuefolge[]; dafuer: boolean }[] {
     const { loesungen, offen } = this.k.sitzung!, frei = AMTLISTE.filter(a => !loesungen.some(l => l.amt === a));
-    return [...loesungen.map(l => ({ ...l, dafuer: true })), ...offen.map((wahl, i) => ({ amt: frei[i] ?? AMTLISTE[2], satz: '', auch: [], wahl, dafuer: false }))].sort((a, b) => nr(a.amt) - nr(b.amt));
+    return [...loesungen.map(l => ({ ...l, dafuer: true })), ...offen.map((o, i) => ({ amt: frei[i] ?? AMTLISTE[2], satz: '', auch: [], ...o, dafuer: false }))].sort((a, b) => nr(a.amt) - nr(b.amt));
   }
   /** Mit den Tasten 1 bis 3 oder einem Klick. Danach klappen alle die Mappen zu. */
   folge(i: number): void {
@@ -158,7 +158,7 @@ export class Kabinett implements Seite {
         const wer = a.dafuer ? k.stuehle[nr(a.amt)].person : null, auch = a.auch.map(x => k.stuehle[nr(x)].person).filter(x => !!x);
         return h('section', { class: 'kb-karte', 'data-merk': `antwort-${i}`, 'aria-label': a.wahl.name }, h('div', { class: 'kb-innen' },
           h('small', { class: 'kb-still' }, wer ? fuelle(SITZUNG.rat, { name: MINISTER[wer].ganz }) : SITZUNG.keiner), h('h3', {}, a.wahl.name), a.satz ? h('p', { class: 'kb-spruch' }, `„${a.satz}“`) : h('p', {}, a.wahl.text), ...auch.map(x => h('p', { class: 'kb-still' }, fuelle(SITZUNG.auch, { name: MINISTER[x].kurz }))),
-          folgenblock(a.wahl.folgen, gruppen, 'Ohne Folgen.'), wer && h('p', { class: 'gut' }, [wer, ...auch].map(x => fuelle(SITZUNG.dank, { name: MINISTER[x].kurz, n: TREUEGRUENDE.gefolgt.wert })).join(', '))),
+          folgenblock(a.wahl.folgen, gruppen, 'Ohne Folgen.'), a.treue.length > 0 && h('dl', { class: 'bu-folgenblock kb-treuefolge' }, h('dt', {}, TISCH.treue), h('dd', {}, ...a.treue.map(t => h('span', { class: t.wert > 0 ? 'gut' : 'schlecht' }, `${MINISTER[k.stuehle[nr(t.amt)].person!].kurz} ${mitZeichen(t.wert)}`))))),
         a.wahl.grund && h('p', { class: 'kb-achtung' }, a.wahl.grund),
         h('div', { class: 'unten' }, h('button', { class: `kb-taste breit${wer ? ' haupt' : ''}`, 'data-merk': 'folge', disabled: !!a.wahl.grund, onclick: () => this.folge(i) }, h('kbd', {}, String(i + 1)), wer ? fuelle(SITZUNG.folge, { ihm: MINISTER[wer].frau ? 'ihr' : 'ihm' }) : SITZUNG.selbst)));
       })),

@@ -79,6 +79,15 @@ export function merkeHand(p: Partie, s: Staat, was: string, wer: 'dir' | Amt): v
   k.hand = [...k.hand.filter(h => h.was !== was), { was, wer, monat: monat(p) }];
 }
 
+/** So ändert eine Antwort in der Sitzung die Treue am Tisch: Haltung und wem du folgst zusammen. Reine Abfrage, gebucht wird in `merkeBefehl`. */
+export function sitzungstreue(p: Partie, s: Staat, liste: Vertretung[], wahl: number): { amt: Amt; wert: number }[] {
+  const haltung = aktenamt(s.ereignis!.art)?.haltung[wahl];
+  return besetzte(s).map(({ amt, x }) => {
+    const wie = passtZu(x, haltung), fuer = liste.find(v => v.amt === amt || v.auch.includes(amt)), schon = x.gruende.some(g => g.art === 'gegenWerte' && g.monat === monat(p));
+    const folge = !fuer ? null : fuer.wahl === wahl ? 'gefolgt' : x.niederlagen + 1 >= SITZUNG.niederlagen ? 'niederlage' : null;
+    return { amt, wert: (wie > 0 ? treuewert(x, 'nachWerten') : wie < 0 && !schon ? treuewert(x, 'gegenWerte') : 0) + (folge ? treuewert(x, folge) : 0) };
+  }).filter(t => t.wert);
+}
 /** Was sich das Kabinett zu einem Befehl von dir merkt. `akte` ist die Akte, die davor offen lag, `antrag` das Gesetz im Parlament. */
 export function merkeBefehl(p: Partie, s: Staat, a: Aktion, akte: Vorfall | null, sitzung: Vertretung[], antrag: Gesetz | undefined): void {
   const m = monat(p);
