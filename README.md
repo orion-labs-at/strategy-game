@@ -56,7 +56,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 - **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
 - **Wahl:** Wahlkampf mit Umfragen und Besuchen, eine von drei Figuren, die gegen dich antritt und weiß, was du getan hast, ein Radioduell mit drei Fragen zu deiner Amtszeit, ein Wahlabend mit Gründen, und nach einer Niederlage auf Wunsch weiter ohne Wahlen
 - **Hilfe:** Einführung, Beraterin, Ampeln mit „Warum?“ und eine Zeitleiste für die nächsten zwölf Monate
-- **Ton:** Swing und Jazz im Stil der fünfziger Jahre, der ruhig, angespannt oder ernst wird, je nachdem, wie es dem Land geht. Dazu Hammer, Stempel, Fernschreiber und die Umgebung. Musik und Geräusche lassen sich getrennt einstellen, L schaltet stumm
+- **Ton:** eigene Stücke im Klang der fünfziger Jahre, vom Klavier allein über den langsamen Walzer bis zum leisen Swing, angespannt oder ernst, wenn es dem Land schlecht geht. Dazwischen ist es still, dann hörst du nur Wind, Stadt, Hammer und Fernschreiber. Musik und Geräusche lassen sich getrennt einstellen, ebenso, wie oft Musik spielt. L schaltet stumm
 - **Testlauf Europa:** die ältere Partie mit acht Ländern, sieben davon spielt der Computer. Mit Regionen, Verträgen und Rangliste, aber ohne den Feinschliff der Hauptpartie
 
 ## Was noch fehlt

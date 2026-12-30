@@ -2,15 +2,19 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tageslauf } from '../src/ansicht/licht';
 import { Anlage } from '../src/klang/anlage';
+import { Geraeuschmacher } from '../src/klang/geraeusche';
 import { fuelleLager, Instrumente } from '../src/klang/instrumente';
 import type { Umgebung } from '../src/klang/lage';
-import { Schreiber, STUECKE, takteImStueck, wuerfelAb, type Stueckname } from '../src/klang/partitur';
+import { Schreiber, wuerfelAb } from '../src/klang/partitur';
+import { Programm, STILLE } from '../src/klang/programm';
+import { NAMEN, stueck, type Lage, type Stueckname } from '../src/klang/stuecke';
+import type { Spielweise } from '../src/klang/stufen';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
 import { Ton } from '../src/oberflaeche/ton';
 
 /* ---------- Ein Browser ohne Lautsprecher ---------- */
 
-const regler = () => { const r = { value: 1, setValueAtTime: () => r, setTargetAtTime: (w: number) => { r.value = w; return r; }, linearRampToValueAtTime: () => r, exponentialRampToValueAtTime: () => r }; return r; };
+const regler = () => { const r = { value: 1, setValueAtTime: () => r, setTargetAtTime: (w: number) => { r.value = w; return r; }, linearRampToValueAtTime: () => r, exponentialRampToValueAtTime: () => r, cancelScheduledValues: () => r }; return r; };
 const knoten = () => { const k: Record<string, unknown> = {}; for (const n of ['gain', 'frequency', 'Q', 'detune', 'pan', 'playbackRate', 'threshold', 'knee', 'ratio', 'attack', 'release']) k[n] = regler(); for (const n of ['start', 'stop', 'disconnect', 'setPeriodicWave', 'addEventListener']) k[n] = () => {}; k.connect = (ziel: unknown) => ziel; return k; };
 class Puffer { readonly duration: number; constructor(readonly o: { length: number; sampleRate: number }) { this.duration = o.length / o.sampleRate; } getChannelData(): Float32Array { return new Float32Array(this.o.length); } copyToChannel(): void {} }
 /** Verhält sich wie ein AudioContext, gibt aber nichts aus. Die Uhr stellt der Test. */
@@ -37,38 +41,134 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(
 /* ---------- Mischpult ---------- */
 
 describe('Kapelle', () => {
-  type Note = { stueck: Stueckname; stimme: string; wann: number };
-  /** Lässt die Kapelle spielen. `wunsch` sagt zu jeder Sekunde, was die Lage verlangt. */
-  function spiele(sekunden: number, wunsch: (s: number, schritt: number) => Stueckname, musik: 0 | 2 = 2, zufall = 0.5): Note[] {
+  type Note = { stueck: Stueckname; wann: number };
+  /** Lässt die Kapelle spielen. `lage` sagt zu jeder Sekunde, wie es dem Land geht. */
+  function spiele(sekunden: number, lage: (s: number, schritt: number) => Lage, { musik = 1 as 0 | 1, weise = 'normal' as Spielweise, zufall = 0.5 } = {}): Note[] {
     vi.spyOn(Math, 'random').mockReturnValue(zufall);
     const noten: Note[] = [], ctx = new Stummkontext(), a = new Anlage(ctx as unknown as AudioContext);
-    vi.spyOn(Instrumente.prototype, 'spiele').mockImplementation((stimme, _ton, wann) => { noten.push({ stueck: a.spielt!, stimme, wann }); });
-    a.stelle(musik, 2);
-    for (; ctx.currentTime < sekunden; ctx.currentTime += 0.12) { a.wuensche(wunsch(ctx.currentTime, 0.12)); a.plane(); }
+    let jetzt: Stueckname | null = null;
+    vi.spyOn(Schreiber.prototype, 'takt').mockImplementation(function (this: Schreiber) { jetzt = this.name; return [{ stimme: 'bass', schlag: 0, dauer: 1, ton: 40, kraft: 1 }]; });
+    vi.spyOn(Instrumente.prototype, 'spiele').mockImplementation((_stimme, _ton, wann) => { noten.push({ stueck: jetzt!, wann }); });
+    a.stelle(musik, 2, weise);
+    for (; ctx.currentTime < sekunden; ctx.currentTime += 0.12) { a.wuensche(lage(ctx.currentTime, 0.12)); a.plane(); }
     return noten;
   }
   const pausen = (noten: Note[]): number[] => { const w = noten.map(n => n.wann).sort((a, b) => a - b); return w.slice(1).map((x, i) => x - w[i]).filter(x => x > 20); };
+  const folge = (noten: Note[]): Stueckname[] => noten.map(n => n.stueck).filter((n, i, l) => n !== l[i - 1]);
+  const dauer = (n: Stueckname) => { const s = new Schreiber(n, wuerfelAb(1)); return Array.from({ length: s.laenge }, (_, i) => s.sekunden(i)).reduce((a, b) => a + b, 0); };
 
-  it.each([0.1, 0.4, 0.7])('spielt auch dann ganze Stücke, wenn alle paar Takte die Nacht dazwischenkommt (%f)', zufall => {
-    const tag = new Tageslauf(), noten = spiele(25 * 60, (_, schritt) => tag.weiter(schritt, true, true).nacht > 0.5 ? 'nacht' : 'aufbau', 2, zufall);
-    for (const n of ['aufbau', 'nacht'] as const) {
-      const da = new Set(noten.filter(x => x.stueck === n).map(x => x.stimme));
-      for (const r of STUECKE[n].runden) { expect(da, `${n}: ${r.fuehrt} führt`).toContain(r.fuehrt); if (r.streicher) expect(da, n).toContain('streicher'); }
-    }
-    expect(pausen(noten).length, 'Pausen in 25 Minuten').toBeGreaterThanOrEqual(2);
-    for (const p of pausen(noten)) { expect(p).toBeGreaterThan(30); expect(p, 'und keine zwei hintereinander').toBeLessThan(80); }
+  it.each([0.1, 0.4, 0.7])('spielt ganze Stücke mit Pausen dazwischen, auch wenn alle Minuten Nacht wird (%f)', zufall => {
+    const tag = new Tageslauf(), noten = spiele(40 * 60, (_, schritt) => tag.weiter(schritt, true, true).nacht > 0.5 ? 'nacht' : 'aufbau', { zufall }), stuecke = folge(noten);
+    expect(stuecke.length, 'in vierzig Minuten').toBeGreaterThanOrEqual(8);
+    expect(new Set(stuecke).size).toBeGreaterThanOrEqual(6);
+    stuecke.slice(0, -1).forEach((n, i) => { const w = noten.filter((x, k) => x.stueck === n && folge(noten.slice(0, k + 1)).length === i + 1).map(x => x.wann); expect(w.at(-1)! - w[0], `${n} bis zum Schluss`).toBeGreaterThan(dauer(n) - 12); });
+    expect(pausen(noten).length).toBe(stuecke.length - 1);
+    // Der letzte Takt hat hier nur eine Note auf der Eins, deshalb zählt er zur Pause.
+    for (const p of pausen(noten)) { expect(p).toBeGreaterThan(STILLE.normal.von); expect(p).toBeLessThan(STILLE.normal.bis + 12); }
   });
 
-  it('wartet mit einer ernsten Lage nicht auf das Ende der Pause', () => {
-    const lang = takteImStueck('aufbau') * 4 * 60 / STUECKE.aufbau.tempo, noten = spiele(lang + 40, s => s < lang + 10 ? 'aufbau' : 'krise'), erste = noten.find(n => n.stueck === 'krise')!;
-    expect(erste.wann).toBeGreaterThan(lang + 10);
-    expect(erste.wann).toBeLessThan(lang + 17);
+  it('spielt auf Wunsch seltener oder durchgehend', () => {
+    const stille = (weise: Spielweise) => pausen(spiele(30 * 60, () => 'aufbau', { weise }));
+    expect(stille('durchgehend')).toEqual([]);
+    vi.restoreAllMocks();
+    const selten = stille('selten');
+    expect(selten.length).toBeGreaterThan(1);
+    for (const p of selten) expect(p).toBeGreaterThan(240);
+  });
+
+  it('wartet mit einer ernsten Lage nicht auf das Ende des Stücks, und eine Krise auch nicht auf das der Pause', () => {
+    const mitten = spiele(60, s => s < 30 ? 'aufbau' : 'krise'), erste = mitten.find(n => stueck(n.stueck).lagen.includes('krise'))!;
+    expect(erste.wann).toBeGreaterThan(30);
+    expect(erste.wann).toBeLessThan(34);
+    expect(mitten.some(n => n.wann > erste.wann && stueck(n.stueck).lagen.includes('aufbau')), 'das alte Stück klingt noch darunter aus').toBe(true);
+    vi.restoreAllMocks();
+    const ruhig = spiele(330, () => 'aufbau'), ende = ruhig.find((n, i) => ruhig[i + 1]?.wann - n.wann > 20)!.wann;
+    vi.restoreAllMocks();
+    const pause = (lage: Lage) => { const n = spiele(ende + 200, s => s < ende + 15 ? 'aufbau' : lage).find(x => stueck(x.stueck).lagen.includes(lage))!; vi.restoreAllMocks(); return n.wann - ende; };
+    expect(pause('krise')).toBeGreaterThan(15);
+    expect(pause('krise')).toBeLessThan(19);
+    expect(pause('sorge'), 'eine Sorge weckt niemanden').toBeGreaterThan(STILLE.normal.von);
+  });
+
+  it('bricht nicht mitten im Satz ab, wenn es besser wird, und schweigt dann erst einmal', () => {
+    const noten = spiele(240, s => s < 40 ? 'sorge' : 'aufbau'), sorge = noten.filter(n => stueck(n.stueck).lagen.includes('sorge')), danach = noten.find(n => stueck(n.stueck).lagen.includes('aufbau'))!;
+    expect(sorge.at(-1)!.wann, 'spielt den Teil zu Ende').toBeGreaterThan(40);
+    expect(sorge.at(-1)!.wann, 'aber nicht das ganze Stück').toBeLessThan(80);
+    expect(danach.wann - sorge.at(-1)!.wann).toBeGreaterThan(40);
+  });
+
+  it('geht sofort ins Gefecht, danach sofort in die Stille nach dem Gefecht und erst nach einer Pause zurück', () => {
+    const noten = spiele(480, s => s < 20 ? 'aufbau' : s < 200 ? 'gefecht' : s < 240 ? 'nachdemgefecht' : 'aufbau'), erste = (l: Lage, ab = 0) => noten.find(n => n.wann > ab && stueck(n.stueck).lagen.includes(l))!.wann;
+    expect(erste('gefecht')).toBeLessThan(24);
+    expect(erste('nachdemgefecht')).toBeLessThan(204);
+    expect(erste('aufbau', 246)).toBeGreaterThan(280);
+  });
+
+  it('lässt jedes Stück auf seinem Podium ausklingen, auch wenn es zweimal kurz hintereinander ernster wird', () => {
+    const frei: number[] = [], auf = new Map<unknown, number>();
+    for (const ab of [20, 26, 32]) {
+      const ctx = new Stummkontext(), a = new Anlage(ctx as unknown as AudioContext), podium = () => (a as unknown as { heft: { podium: unknown } | null }).heft?.podium ?? null;
+      let vorher: unknown = null;
+      auf.clear(); a.stelle(1, 0);
+      for (; ctx.currentTime < 60; ctx.currentTime += 0.12) {
+        a.wuensche(ctx.currentTime < ab ? 'aufbau' : ctx.currentTime < ab + 6 ? 'sorge' : ctx.currentTime < ab + 12 ? 'krise' : 'gefecht'); a.plane();
+        const jetzt = podium();
+        if (jetzt === vorher) continue;
+        if (vorher) auf.set(vorher, ctx.currentTime);
+        if (jetzt && auf.has(jetzt)) frei.push(ctx.currentTime - auf.get(jetzt)!);
+        vorher = jetzt;
+      }
+    }
+    expect(frei.length).toBeGreaterThan(0);
+    // Ein langer Takt und sein Nachklang dauern zusammen keine zehn Sekunden.
+    expect(Math.min(...frei)).toBeGreaterThan(10);
+  });
+
+  it.each([1, 2, 3])('kommt auch dann ins Gefecht, wenn es %i Takte vor dem Ende eines Stücks losgeht', rest => {
+    const ctx = new Stummkontext(), a = new Anlage(ctx as unknown as AudioContext), heft = () => (a as unknown as { heft: { nr: number; schreiber: Schreiber } | null }).heft;
+    let los = Infinity;
+    // Sein Schlusstakt ist kürzer als die Blende.
+    vi.spyOn(Programm.prototype, 'waehle').mockReturnValueOnce('karussell');
+    a.stelle(1, 0);
+    for (; ctx.currentTime < Math.min(300, los + 10); ctx.currentTime += 0.12) {
+      const h = heft();
+      if (los === Infinity && h && h.nr >= h.schreiber.laenge - rest) los = ctx.currentTime;
+      a.wuensche(los === Infinity ? 'aufbau' : 'gefecht'); a.plane();
+    }
+    expect(los).toBeLessThan(290);
+    expect(stueck(a.spielt!).lagen).toContain('gefecht');
+  });
+
+  it('nimmt in eine neue Partie nichts Ernstes mit', () => {
+    const lauf = (neu: boolean) => {
+      const ctx = new Stummkontext(), a = new Anlage(ctx as unknown as AudioContext);
+      a.stelle(1, 0);
+      for (; ctx.currentTime < 12; ctx.currentTime += 0.12) { a.wuensche('krise'); a.plane(); }
+      if (neu) a.fangNeuAn('aufbau');
+      a.wuensche('aufbau'); a.plane();
+      return a.spielt;
+    };
+    expect(lauf(true), 'blendet gleich aus').toBeNull();
+    expect(lauf(false), 'sonst spielt die Kapelle den Teil zu Ende').not.toBeNull();
   });
 
   it('schreibt keine Noten, solange die Musik aus ist', () => {
-    expect(spiele(20, () => 'aufbau', 0)).toEqual([]);
+    expect(spiele(20, () => 'aufbau', { musik: 0 })).toEqual([]);
     vi.restoreAllMocks();
-    expect(spiele(20, () => 'aufbau').length).toBeGreaterThan(100);
+    expect(spiele(20, () => 'aufbau').length).toBeGreaterThan(5);
+  });
+
+  it('lässt Häufiges leiser werden und hält Abstand zwischen gleichen Geräuschen', () => {
+    const laut: number[] = [], ctx = new Stummkontext(), a = new Anlage(ctx as unknown as AudioContext);
+    vi.spyOn(Geraeuschmacher.prototype, 'spiele').mockImplementation((_was, _wann, l = 1) => { laut.push(l); });
+    for (let i = 0; i < 12; i++) { a.spiele('hammer'); ctx.currentTime += 1; }
+    expect(laut.length).toBe(12);
+    expect(laut.at(-1)! / laut[0]).toBeLessThan(0.65);
+    ctx.currentTime += 180; a.spiele('hammer');
+    expect(laut.at(-1)! / laut[0], 'nach drei ruhigen Minuten wieder wie am Anfang').toBeGreaterThan(0.8);
+    laut.length = 0;
+    for (let i = 0; i < 60; i++) { a.spiele('fernschreiber'); a.spiele('fertig'); ctx.currentTime += 1; }
+    expect(laut.length, 'in einer Minute höchstens drei Fernschreiben und zehn Bauglocken').toBeLessThanOrEqual(13);
   });
 
   it('rechnet alle Proben nach und nach voraus, damit kein Takt stockt', () => {
@@ -77,7 +177,7 @@ describe('Kapelle', () => {
     const lager = fuelleLager();
     while (!lager.next().done) { expect(gebaut, 'je Schritt höchstens eine').toBeLessThanOrEqual(1); gebaut = 0; }
     const i = new Instrumente(new Stummkontext() as unknown as BaseAudioContext, {} as AudioNode, knoten() as unknown as AudioNode);
-    for (const name of Object.keys(STUECKE) as Stueckname[]) { const s = new Schreiber(name, wuerfelAb(77)); for (let nr = 0; nr < takteImStueck(name); nr++) for (const n of s.takt(nr)) i.spiele(n.stimme, n.ton, 0, n.dauer, n.kraft); }
+    for (const name of NAMEN) for (let start = 1; start <= 20; start++) { const s = new Schreiber(name, wuerfelAb(start)); for (let nr = 0; nr < s.laenge; nr++) for (const n of s.takt(nr)) i.spiele(n.stimme, n.ton, 0, n.dauer, n.kraft); }
     expect(gebaut).toBe(0);
   });
 
@@ -104,7 +204,7 @@ function buehne() {
   const staat = { hunger: 0, kaelte: 0, unruhe: null as string | null, zustimmung: 55, wahlIn: 20, frei: false };
   const l = {
     lage: { staat, meldungen: [M(1, 'Es geht los.')], gebaeude: [], zeit: { monat: 5, pause: false }, ende: null as object | null },
-    einstellungen: { musik: 2, geraeusche: 2, stumm: false }, menue: { offen: false, amStart: false, erneuere() {} }, ende: { offen: false }, staat: { offen: false }, markt: { offen: false }, welt: { offen: false },
+    einstellungen: { musik: 2, geraeusche: 2, spielweise: 'normal', stumm: false }, menue: { offen: false, amStart: false, erneuere() {} }, ende: { offen: false }, staat: { offen: false }, markt: { offen: false }, welt: { offen: false },
     kamera: { x: 0, y: 0, entfernung: 20, weite: 0.1 }, buehne: { nacht: 0, startLaeuft: false, startBeginnt: false, demonstranten: 0 }, spiel: { ampel: () => [] }, wurzel: { querySelector: (): object | null => l.zeitung ? {} : null },
     verdeckt: false, laeuft: true, schautZu: false, fragen: 0, gefragt: 0, zeitung: false, offeneFragen() { l.gefragt++; return Array.from({ length: l.fragen }); },
     stelleEin(neu: object) { Object.assign(l.einstellungen, neu); ton.stelle(); },
@@ -113,7 +213,7 @@ function buehne() {
   const an = () => (ton as unknown as { starte(): void }).starte(), anlage = () => (ton as unknown as { anlage: Anlage | null }).anlage;
   vi.spyOn(Anlage.prototype, 'spiele').mockImplementation(was => { gehoert.push(was); });
   vi.spyOn(Anlage.prototype, 'plane').mockImplementation(() => {});
-  vi.spyOn(Anlage.prototype, 'wuensche').mockImplementation(s => { if (gewuenscht.at(-1) !== s) gewuenscht.push(String(s)); });
+  for (const wunsch of ['wuensche', 'fangNeuAn'] as const) vi.spyOn(Anlage.prototype, wunsch).mockImplementation((s: Lage | null) => { if (gewuenscht.at(-1) !== s) gewuenscht.push(String(s)); });
   vi.spyOn(Anlage.prototype, 'umgib').mockImplementation(u => { umgebung.push(u); });
   /** Lässt Zeit vergehen, so wie der Leitstand alle 120 ms die Anzeigen auffrischt */
   const warte = (ms: number) => { for (let t = 0; t < ms; t += 120) { vi.advanceTimersByTime(120); ton.aktualisiere(); } return gehoert.splice(0); };
@@ -202,6 +302,22 @@ describe('Ton zum Spiel', () => {
     expect(warte(600)).toEqual(['klopfen']);
   });
 
+  it('gibt den Ton im Gefecht ganz an das Gefecht und danach ohne Nachklapp an das Land zurück', () => {
+    const { l, ton, warte, an, gewuenscht, umgebung } = buehne();
+    an(); warte(600);
+    ton.gefecht('gefecht', { panzer: 0.6 });
+    expect(gewuenscht).toEqual(['aufbau', 'gefecht']);
+    expect(umgebung.at(-1)).toMatchObject({ panzer: 0.6, voegel: 0, stadt: 0 });
+    l.lage.meldungen.push(M(2, 'Streik in Hamburg.', 'warnung')); l.fragen = 3; l.lage.staat.unruhe = 'streik';
+    expect(warte(3000), 'das Land schweigt so lange').toEqual([]);
+    ton.gefecht('nachdemgefecht'); warte(3000);
+    expect(gewuenscht).toEqual(['aufbau', 'gefecht', 'nachdemgefecht']);
+    ton.gefecht(null);
+    expect(warte(3000), 'nichts wird nachgeholt').toEqual([]);
+    expect(gewuenscht.at(-1), 'jetzt gilt sofort, wie es dem Land geht').toBe('krise');
+    expect(umgebung.at(-1)!.panzer).toBe(0);
+  });
+
   it('raschelt auch beim Weltfenster', () => {
     const { l, warte, an } = buehne();
     an(); warte(600);
@@ -214,7 +330,7 @@ describe('Ton zum Spiel', () => {
     vi.stubGlobal('navigator', { userActivation: { hasBeenActive: false } });
     ton.stelle(); expect(anlage(), 'noch nichts berührt').toBeNull();
     vi.stubGlobal('navigator', { userActivation: { hasBeenActive: true } });
-    l.einstellungen = { musik: 0, geraeusche: 0, stumm: false };
+    l.einstellungen = { musik: 0, geraeusche: 0, spielweise: 'normal', stumm: false };
     ton.stelle(); expect(anlage(), 'beides aus').toBeNull();
     l.stelleEin({ musik: 3 }); expect(anlage()).not.toBeNull();
   });
@@ -225,7 +341,7 @@ describe('Ton zum Spiel', () => {
     expect(schalter).toBeLessThan(eingabe.indexOf('if (leitstand.menue.offen || leitstand.ende.offen) return;'));
     ton.schalte(); expect(l.einstellungen).toMatchObject({ stumm: true, musik: 2 });
     ton.schalte(); expect(l.einstellungen).toMatchObject({ stumm: false, musik: 2 });
-    l.einstellungen = { musik: 0, geraeusche: 0, stumm: true };
-    ton.schalte(); expect(l.einstellungen).toEqual({ musik: 2, geraeusche: 2, stumm: false });
+    l.einstellungen = { musik: 0, geraeusche: 0, spielweise: 'normal', stumm: true };
+    ton.schalte(); expect(l.einstellungen).toEqual({ musik: 1, geraeusche: 2, spielweise: 'normal', stumm: false });
   });
 });

@@ -2,7 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GERAEUSCHE } from '../src/klang/geraeusche';
 import { klangZumBefehl, klangZurMeldung, musikZu, STILL, umgebungZu, WICHTIG, wichtigstes } from '../src/klang/lage';
-import { akkord, griffZu, Schreiber, STUECKE, takteImStueck, tonhoehe, wuerfelAb, type Note, type Stueckname } from '../src/klang/partitur';
+import { akkord, griffZu, Schreiber, tonhoehe, UMFANG, wuerfelAb, type Note } from '../src/klang/partitur';
+import { Programm, SPERRE, STILLE } from '../src/klang/programm';
+import { NAMEN, stueck, type Lage, type Stimme, type Stueck, type Stueckname } from '../src/klang/stuecke';
+import { SPIELWEISEN, type Spielweise } from '../src/klang/stufen';
 import { frequenz, probe, RATE, stuetzton, type Probe } from '../src/klang/proben';
 import { ladeEinstellungen, merkeEinstellungen } from '../src/oberflaeche/einstellungen';
 import { profilVon } from '../src/logik';
@@ -11,76 +14,192 @@ import { STAEDTE } from '../src/logik/szenario';
 import { STADTSTILE, STILLISTE } from '../src/werte/innenstadt';
 import { neuesSpiel, type Kernwert, type Spiel } from '../src/schnittstelle';
 
-const NAMEN = Object.keys(STUECKE) as Stueckname[];
-const schreibe = (name: Stueckname, start: number, takte = takteImStueck(name)): Note[][] => { const s = new Schreiber(name, wuerfelAb(start)); return Array.from({ length: takte }, (_, i) => s.takt(i)); };
+const schreibe = (name: Stueckname, start: number): Note[][] => { const s = new Schreiber(name, wuerfelAb(start)); return Array.from({ length: s.laenge }, (_, i) => s.takt(i)); };
+const teile = NAMEN.flatMap(name => Object.entries(stueck(name).teile).map(([b, teil]) => ({ wo: `${name} ${b}`, name, teil, schlaege: stueck(name).schlaege })));
+const LAGEN: readonly Lage[] = ['aufbau', 'nacht', 'sorge', 'krise', 'gefecht', 'nachdemgefecht'];
+/** Töne der Melodie ohne Pausen, dazu Schlag und Länge */
+const toene = (takt: readonly string[]) => { let ab = 0; return takt.flatMap(m => { const [name, l] = m.split(':'), da = ab; ab += Number(l); return name === 'r' ? [] : [{ ton: tonhoehe(name), ab: da, lang: Number(l) }]; }); };
 
 describe('Partitur', () => {
   it('liest Akkorde und Töne', () => {
     expect([tonhoehe('C4'), tonhoehe('A4'), tonhoehe('Bb4'), tonhoehe('F#5')]).toEqual([60, 69, 70, 78]);
     expect(akkord('Bbmaj7').grund).toBe(10);
     expect(akkord('Em7b5')).toMatchObject({ grund: 4, akkordtoene: [0, 3, 6, 10] });
+    expect([akkord('C', -2).grund, akkord('B7', 2).grund], 'umgesetzt').toEqual([10, 1]);
   });
 
-  it('schreibt jedes Thema mit acht vollen Takten je Teil', () => {
-    for (const n of NAMEN) for (const t of STUECKE[n].teile) {
-      expect([t.akkorde.length, t.melodie.length], n).toEqual([8, 8]);
-      for (const takt of t.melodie) expect(takt.reduce((x, m) => x + Number(m.split(':')[1]), 0), `${n}: ${takt.join(' ')}`).toBe(4);
+  it('kann jeden Akkord lesen und greifen, in jeder Tonart, in der er vorkommen kann', () => {
+    for (const { wo, teil } of teile) for (const name of teil.akkorde.flat()) for (let v = -2; v <= 2; v++) {
+      const a = akkord(name, v), g = griffZu(a, null);
+      expect(a.akkordtoene, `${wo}: ${name}`).toBeDefined();
+      expect(g.length, `${wo}: ${name}`).toBeGreaterThanOrEqual(3);
+      expect([...g], `${wo}: ${name}`).toEqual([...g].sort((x, y) => x - y));
+    }
+  });
+
+  it('schreibt jeden Teil mit vollen Takten und gleich vielen Akkorden', () => {
+    for (const { wo, teil, schlaege } of teile) {
+      expect(teil.akkorde.length, wo).toBe(teil.melodie.length);
+      expect(teil.akkorde.length % 4, wo).toBe(0);
+      for (const takt of teil.melodie) expect(takt.reduce((x, m) => x + Number(m.split(':')[1]), 0), `${wo}: ${takt.join(' ')}`).toBe(schlaege);
     }
   });
 
   it('setzt auf den ersten Schlag jedes Thementakts einen Ton, der zum Akkord passt', () => {
-    for (const n of NAMEN) for (const t of STUECKE[n].teile) t.melodie.forEach((takt, i) => {
-      const [ton] = takt[0].split(':');
-      if (ton === 'r') return;
-      const a = akkord(t.akkorde[i][0]), klasse = ((tonhoehe(ton) - a.grund) % 12 + 12) % 12;
-      expect([...a.leiter], `${n}, Takt ${i + 1}: ${ton} über ${t.akkorde[i][0]}`).toContain(klasse);
+    for (const { wo, teil } of teile) teil.melodie.forEach((takt, i) => {
+      const [erster] = toene(takt);
+      if (!erster || erster.ab) return;
+      const a = akkord(teil.akkorde[i][0]);
+      expect([...a.leiter], `${wo}, Takt ${i + 1} über ${teil.akkorde[i][0]}`).toContain(((erster.ton - a.grund) % 12 + 12) % 12);
     });
   });
 
-  it('klingt mit gleichem Würfel gleich und mit anderem anders', () => {
-    expect(schreibe('aufbau', 5)).toEqual(schreibe('aufbau', 5));
-    expect(schreibe('aufbau', 5)).not.toEqual(schreibe('aufbau', 6));
+  it('hat für die ruhige Lage mindestens sechs verschiedene Stücke und für jede ernste mindestens zwei', () => {
+    const zu = (l: Lage) => NAMEN.filter(n => stueck(n).lagen.includes(l));
+    expect(zu('aufbau').length).toBeGreaterThanOrEqual(6);
+    for (const l of ['nacht', 'sorge', 'krise', 'gefecht'] as const) expect(zu(l).length, l).toBeGreaterThanOrEqual(2);
+    expect(zu('nachdemgefecht').length).toBeGreaterThanOrEqual(1);
+    const ruhig = zu('aufbau').map(n => ({ n, tonart: akkord(stueck(n).teile.A.akkorde[0][0]).grund, tempo: stueck(n).tempo, takt: stueck(n).schlaege, fuehrt: stueck(n).runden[0].fuehrt }));
+    expect(new Set(ruhig.map(r => r.tonart)).size, 'jedes in seiner eigenen Tonart').toBe(ruhig.length);
+    expect(new Set(ruhig.map(r => r.tempo)).size, 'jedes in seinem eigenen Tempo').toBe(ruhig.length);
+    expect(new Set(ruhig.map(r => r.takt))).toEqual(new Set([3, 4]));
+    expect(new Set(ruhig.map(r => r.fuehrt)).size).toBeGreaterThanOrEqual(5);
   });
 
-  it('bleibt in jedem Durchgang im Umfang der Instrumente und im Takt', () => {
-    const umfang: Record<string, [number, number]> = { bass: [28, 49], klavier: [36, 90], vibraphon: [60, 90], klarinette: [55, 88], trompete: [55, 86], posaune: [40, 72], streicher: [36, 88], pauke: [36, 50] };
-    for (const n of NAMEN) for (let start = 1; start <= 6; start++) for (const takt of schreibe(n, start)) {
-      expect(takt.length, n).toBeGreaterThan(0);
-      for (const x of takt) {
-        expect(x.schlag >= 0 && x.schlag < 4 && x.dauer > 0 && x.kraft > 0 && x.kraft <= 1, `${n}: ${JSON.stringify(x)}`).toBe(true);
-        const u = umfang[x.stimme];
-        if (u) expect(x.ton >= u[0] && x.ton <= u[1], `${n}: ${x.stimme} spielt ${x.ton}`).toBe(true);
-      }
+  it('hat in jedem Stück eine eigene Melodie', () => {
+    const schritte = (n: Stueckname) => Object.values(stueck(n).teile).map(t => t.melodie.flatMap(toene).map(x => x.ton)).map(t => t.slice(1).map((x, i) => x - t[i]));
+    for (const a of NAMEN) for (const b of NAMEN) if (a < b) for (const x of schritte(a)) for (const y of schritte(b)) for (let i = 0; i + 8 <= x.length; i++) for (let j = 0; j + 8 <= y.length; j++) expect(x.slice(i, i + 8).join() === y.slice(j, j + 8).join(), `${a} und ${b}`).toBe(false);
+  });
+
+  it('fängt in ruhiger Lage jedes Stück anders an: andere Stufen, anderer Rhythmus', () => {
+    const ruhig = NAMEN.filter(n => stueck(n).lagen.includes('aufbau')).map(n => stueck(n)), stufen = (s: Stueck) => s.teile.A.melodie.flatMap(toene).slice(0, 3).map(x => (x.ton - akkord(s.teile.A.akkorde[0][0]).grund + 12) % 12).join();
+    expect(new Set(ruhig.map(stufen)).size).toBe(ruhig.length);
+    expect(new Set(ruhig.map(s => s.teile.A.melodie.slice(0, 2).flatMap(t => t.map(x => (x[0] === 'r' ? 'r' : '') + x.split(':')[1])).join())).size).toBe(ruhig.length);
+  });
+
+  it('klingt mit gleichem Würfel gleich und mit anderem anders', () => {
+    for (const n of NAMEN) expect(schreibe(n, 5), n).toEqual(schreibe(n, 5));
+    for (const n of NAMEN) expect(new Set([1, 2, 3, 4].map(i => JSON.stringify(schreibe(n, i)))).size, n).toBe(4);
+  });
+
+  it('spielt dasselbe Stück beim nächsten Mal anders: Tonart, Besetzung oder Begleitung', () => {
+    for (const n of NAMEN) {
+      const fassungen = Array.from({ length: 24 }, (_, i) => { const s = new Schreiber(n, wuerfelAb(i + 1)); return `${s.versatz} ${[...new Set(Array.from({ length: s.laenge }, (_, k) => s.takt(k)).flat().map(x => x.stimme))].sort().join()}`; });
+      expect(new Set(fassungen).size, n).toBeGreaterThanOrEqual(5);
     }
   });
 
+  it('bleibt in jeder Fassung im Umfang der Instrumente und im Takt', () => {
+    const umfang: Partial<Record<Stimme, readonly [number, number]>> = { ...UMFANG, bass: [28, 49], klavier: [36, 86], vibraphon: [60, 87], gitarre: [48, 78], streicher: [36, 76], striche: [36, 56], pauke: [36, 50] };
+    for (const n of NAMEN) for (let start = 1; start <= 16; start++) schreibe(n, start).forEach((takt, nr) => {
+      expect(takt.length, `${n}, Takt ${nr + 1}`).toBeGreaterThan(0);
+      for (const x of takt) {
+        expect(x.schlag >= 0 && x.schlag < stueck(n).schlaege && x.dauer > 0 && x.kraft > 0 && x.kraft <= 1, `${n}: ${JSON.stringify(x)}`).toBe(true);
+        const u = umfang[x.stimme];
+        if (u) expect(x.ton >= u[0] && x.ton <= u[1], `${n}: ${x.stimme} spielt ${x.ton}`).toBe(true);
+      }
+    });
+  });
+
+  it('beginnt mit zwei Takten Begleitung, wird zum Schluss breiter und dauert ein bis drei Minuten', () => {
+    for (const n of NAMEN) {
+      const s = new Schreiber(n, wuerfelAb(3)), sekunden = Array.from({ length: s.laenge }, (_, i) => s.sekunden(i));
+      expect(sekunden.at(-1)!, n).toBeGreaterThan(sekunden[0]);
+      const ganz = sekunden.reduce((a, b) => a + b, 0);
+      expect(ganz > 60 && ganz < 180, `${n}: ${Math.round(ganz)} Sekunden`).toBe(true);
+    }
+  });
+
+  it('lässt die Begleitung ausweichen, wo die Melodie einen Halbton daneben liegt', () => {
+    let paare = 0, reibt = 0;
+    for (const n of NAMEN) for (let start = 1; start <= 6; start++) { const s = new Schreiber(n, wuerfelAb(start)); for (let i = 0; i < s.laenge; i++) {
+      const takt = s.takt(i).filter(x => ['gitarre', 'klavier', 'streicher', 'vibraphon'].includes(x.stimme)), oben = takt.filter(x => x.ton > 64 && x.dauer > 0.9);
+      for (const a of oben) for (const b of takt) { if (Math.min(a.schlag + a.dauer, b.schlag + b.dauer) - Math.max(a.schlag, b.schlag) < 0.9) continue; paare++; if (a.ton - b.ton === 1 || a.ton - b.ton === 13) reibt++; }
+    } }
+    expect(reibt / paare, `${reibt} von ${paare}`).toBeLessThan(0.03);
+  });
+
   it('spielt Soli, die auf schweren Schlägen zum Akkord passen, Luft holen und nicht nur Tonleitern sind', () => {
-    for (let start = 1; start <= 8; start++) {
-      const takte = schreibe('aufbau', start).slice(32, 64), linie: number[] = [];
-      takte.forEach((takt, i) => {
-        const t = STUECKE.aufbau.teile[Math.floor(i / 8)].akkorde[i % 8].map(akkord);
-        for (const x of takt.filter(y => y.stimme === 'klarinette')) {
+    for (const name of ['feierabend', 'spaziergang', 'zwielicht'] as const) for (let start = 1; start <= 8; start++) {
+      const { runden, teile } = stueck(name), solo = runden.findIndex(r => r.solo), vor = 2 + runden.slice(0, solo).flatMap(r => [...r.teile]).length * 8, s = new Schreiber(name, wuerfelAb(start)), alle = Array.from({ length: s.laenge }, (_, i) => s.takt(i)).slice(vor, vor + runden[solo].teile.length * 8), linie: number[] = [];
+      const stimme = runden[solo].fuehrt!.split('|').map(x => x.trim()).find(x => alle[0].concat(alle[1]).some(n => n.stimme === x))!;
+      alle.forEach((takt, i) => {
+        const t = teile[runden[solo].teile[Math.floor(i / 8)]].akkorde[i % 8].map(x => akkord(x, s.versatz));
+        for (const x of takt.filter(y => y.stimme === stimme)) {
           linie.push(x.ton);
           if (x.schlag % 1) continue;
           const a = t[Math.min(t.length - 1, Math.floor(x.schlag / (4 / t.length)))];
-          expect(a.akkordtoene.map(k => (a.grund + k) % 12), `Takt ${i + 1}, Schlag ${x.schlag}`).toContain(x.ton % 12);
+          expect(a.akkordtoene.map(k => (a.grund + k) % 12), `${name}, Takt ${i + 1}, Schlag ${x.schlag}`).toContain(x.ton % 12);
         }
       });
-      const schritte = linie.slice(1).map((t, i) => t - linie[i]), wenden = schritte.slice(1).filter((s, i) => Math.sign(s) !== Math.sign(schritte[i])).length;
-      expect(wenden / schritte.length, `Startwert ${start}`).toBeGreaterThan(0.35);
-      expect(Math.max(...schritte.map(Math.abs)), `Startwert ${start}`).toBeLessThanOrEqual(14);
+      const schritte = linie.slice(1).map((t, i) => t - linie[i]), wenden = schritte.slice(1).filter((x, i) => Math.sign(x) !== Math.sign(schritte[i])).length;
+      expect(linie.length / alle.length, 'nicht mehr als fünf Töne je Takt').toBeLessThan(5);
+      expect(wenden / schritte.length, `${name}, Startwert ${start}`).toBeGreaterThan(0.3);
+      expect(Math.max(...schritte.map(Math.abs)), `${name}, Startwert ${start}`).toBeLessThanOrEqual(14);
     }
   });
 
   it('führt die Klaviergriffe mit kleinen Bewegungen', () => {
     let vorher: number[] | null = null;
-    for (const name of STUECKE.aufbau.teile.flatMap(t => t.akkorde.flat())) {
+    for (const name of Object.values(stueck('feierabend').teile).flatMap(t => t.akkorde.flat())) {
       const g = griffZu(akkord(name), vorher);
-      expect(g.length, name).toBeGreaterThanOrEqual(3);
       if (vorher) expect(g.reduce((n, t, i) => n + Math.abs(t - vorher![i]), 0) / g.length, name).toBeLessThanOrEqual(5);
       vorher = g;
     }
   });
+});
+
+describe('Programm', () => {
+  /** Ein ganzer Abend ohne Ton: Jedes Stück dauert zwei Minuten, danach kommt die Stille. */
+  function abend(lage: (minute: number) => Lage, weise: Spielweise, start: number, minuten = 180): { name: Stueckname; ab: number; bis: number }[] {
+    const p = new Programm(wuerfelAb(start)), liste: { name: Stueckname; ab: number; bis: number }[] = [];
+    for (let t = 0; t < minuten * 60;) {
+      const l = lage(t / 60), name = p.waehle(l, t, weise);
+      if (!name) { t += 10; continue; }
+      expect(stueck(name).lagen, name).toContain(l);
+      liste.push({ name, ab: t, bis: t + 120 });
+      t += 120 + p.stille(l, weise);
+    }
+    return liste;
+  }
+  const tagUndNacht = (minute: number): Lage => minute % 1.5 > 1.1 ? 'nacht' : 'aufbau';
+
+  it('spielt nie dasselbe Stück zweimal hintereinander und bringt keine Melodie vor Ablauf einer Viertelstunde wieder', () => {
+    for (const weise of SPIELWEISEN) for (let start = 1; start <= 12; start++) {
+      const l = abend(tagUndNacht, weise, start), zuletzt = new Map<Stueckname, number>();
+      l.forEach((x, i) => {
+        expect(x.name, `${weise}, ${i}. Stück`).not.toBe(l[i - 1]?.name);
+        // Durchgehend hieße sonst Stille. Dort reicht etwa eine Viertelstunde.
+        if (zuletzt.has(x.name)) expect(x.ab - zuletzt.get(x.name)!, `${weise}: ${x.name}`).toBeGreaterThanOrEqual(weise === 'durchgehend' ? SPERRE * 0.9 : SPERRE);
+        zuletzt.set(x.name, x.ab);
+      });
+      expect(new Set(l.map(x => x.name)).size, 'in drei Stunden kommt alles dran').toBeGreaterThanOrEqual(weise === 'selten' ? 7 : 9);
+      const oft = [...zuletzt.keys()].filter(n => stueck(n).lagen.join() === 'aufbau').map(n => l.filter(x => x.name === n).length);
+      expect(Math.max(...oft) - Math.min(...oft), 'keine Melodie viel öfter als die anderen').toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('macht zwischen den Stücken anderthalb bis drei Minuten Pause, wenn nichts anderes eingestellt ist', () => {
+    for (let start = 1; start <= 12; start++) { const l = abend(() => 'aufbau', 'normal', start), pausen = l.slice(1).map((x, i) => x.ab - l[i].bis); for (const p of pausen) { expect(p).toBeGreaterThanOrEqual(90); expect(p).toBeLessThanOrEqual(180); } expect(Math.max(...pausen) - Math.min(...pausen), 'nicht immer gleich lang').toBeGreaterThan(20); }
+    const anteil = (w: Spielweise) => { const l = abend(tagUndNacht, w, 4); return l.length * 120 / (180 * 60); };
+    expect(anteil('selten')).toBeLessThan(0.35);
+    expect(anteil('normal'), 'höchstens die Hälfte der Zeit Musik').toBeLessThan(0.52);
+    expect(anteil('durchgehend')).toBeGreaterThan(0.9);
+    expect(STILLE.selten.von).toBeGreaterThan(STILLE.normal.bis);
+  });
+
+  it('schweigt in einer langen Krise lieber, als sich zu wiederholen', () => {
+    for (const lage of ['sorge', 'krise'] as const) for (let start = 1; start <= 6; start++) {
+      const l = abend(() => lage, 'normal', start);
+      l.forEach((x, i) => { const v = l.slice(0, i).findLast(y => y.name === x.name); if (v) expect(x.ab - v.ab, `${lage}: ${x.name}`).toBeGreaterThanOrEqual(SPERRE); });
+    }
+  });
+
+  it('lässt ein Gefecht nicht ohne Musik und wechselt dabei ab', () => {
+    for (const weise of ['normal', 'durchgehend'] as const) { const l = abend(() => 'gefecht', weise, 2, 12); l.slice(1).forEach((x, i) => { expect(x.ab - l[i].bis).toBeLessThanOrEqual(20); expect(x.name).not.toBe(l[i].name); }); expect(l.length).toBeGreaterThanOrEqual(5); }
+  });
+
+  it('gibt jeder Lage, die das Spiel kennt, etwas zu spielen', () => { for (const l of LAGEN) expect(new Programm(wuerfelAb(1)).waehle(l, 0, 'normal'), l).not.toBeNull(); });
 });
 
 describe('Klangproben', () => {
@@ -88,7 +207,7 @@ describe('Klangproben', () => {
   const staerke = (d: Float32Array, f: number): number => { const k = 2 * Math.cos(2 * Math.PI * f / RATE); let a = 0, b = 0; for (let n = 2000; n < Math.min(d.length, 22000); n++) { const c = d[n] + k * a - b; b = a; a = c; } return a * a + b * b - k * a * b; };
 
   it('sind sauber gestimmt', () => {
-    for (const [art, toene] of [['klavier', [51, 60, 72]], ['vibraphon', [66, 78]], ['bass', [30, 36, 45]]] as [Probe, number[]][]) for (const ton of toene) {
+    for (const [art, toene] of [['klavier', [51, 60, 72]], ['vibraphon', [66, 78]], ['gitarre', [51, 60, 72]], ['bass', [30, 36, 45]]] as [Probe, number[]][]) for (const ton of toene) {
       const d = probe(art, ton), f = frequenz(ton);
       let bester = 0, wert = 0;
       for (let cent = -60; cent <= 60; cent += 4) { const s = staerke(d, f * 2 ** (cent / 1200)); if (s > wert) { wert = s; bester = cent; } }
@@ -97,7 +216,7 @@ describe('Klangproben', () => {
   });
 
   it('sind ausgesteuert, ohne Knacken am Rand und ohne Gleichanteil', () => {
-    for (const art of ['klavier', 'vibraphon', 'bass', 'pauke', 'becken', 'besen', 'wisch', 'hihat'] as Probe[]) {
+    for (const art of ['klavier', 'vibraphon', 'gitarre', 'bass', 'pauke', 'becken', 'besen', 'wisch'] as Probe[]) {
       const d = probe(art, stuetzton(art, 45));
       let spitze = 0, summe = 0;
       for (const x of d) { spitze = Math.max(spitze, Math.abs(x)); summe += x; }
@@ -188,13 +307,19 @@ describe('Was zu hören ist', () => {
 
 describe('Einstellungen zum Ton', () => {
   afterEach(() => { vi.unstubAllGlobals(); });
-  it('merkt sich Lautstärken und fällt bei Unsinn auf Mittel zurück', () => {
+  it('merkt sich Lautstärken und Spielweise und fällt bei Unsinn auf den Anfang zurück: Musik leise, Geräusche mittel', () => {
     const m = new Map<string, string>();
     vi.stubGlobal('localStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, w: string) => { m.set(k, w); } });
-    merkeEinstellungen({ ...ladeEinstellungen(), musik: 0, geraeusche: 3, stumm: true });
-    expect(ladeEinstellungen()).toMatchObject({ musik: 0, geraeusche: 3, stumm: true });
-    m.set('eiserne-jahre:einstellungen', '{"musik":9,"geraeusche":"laut","stumm":1}');
-    expect(ladeEinstellungen()).toMatchObject({ musik: 2, geraeusche: 2, stumm: false });
+    expect(ladeEinstellungen()).toMatchObject({ musik: 1, geraeusche: 2, spielweise: 'normal' });
+    merkeEinstellungen({ ...ladeEinstellungen(), musik: 0, geraeusche: 3, spielweise: 'selten', stumm: true });
+    expect(ladeEinstellungen()).toMatchObject({ musik: 0, geraeusche: 3, spielweise: 'selten', stumm: true });
+    m.set('eiserne-jahre:einstellungen', '{"musik":9,"geraeusche":"laut","spielweise":"immerzu","stumm":1}');
+    expect(ladeEinstellungen()).toMatchObject({ musik: 1, geraeusche: 2, spielweise: 'normal', stumm: false });
+  });
+  it('stellt die alte Voreinstellung einmal leiser, aber nie eine eigene Wahl', () => {
+    const lade = (e: object) => { vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(e) }); return ladeEinstellungen().musik; };
+    expect(lade({ musik: 2, geraeusche: 2 }), 'gespeichert, bevor es „Musik spielt“ gab').toBe(1);
+    expect([lade({ musik: 3 }), lade({ musik: 0 }), lade({ musik: 2, spielweise: 'normal' })]).toEqual([3, 0, 2]);
   });
 });
 
