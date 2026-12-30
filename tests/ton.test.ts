@@ -252,6 +252,22 @@ describe('Ton zum Spiel', () => {
     expect(warte(600)).toEqual(['klopfen']);
   });
 
+  it('gibt den Ton im Gefecht ganz an das Gefecht und danach ohne Nachklapp an das Land zurück', () => {
+    const { l, ton, warte, an, gewuenscht, umgebung } = buehne();
+    an(); warte(600);
+    ton.gefecht('gefecht', { panzer: 0.6 });
+    expect(gewuenscht).toEqual(['aufbau', 'gefecht']);
+    expect(umgebung.at(-1)).toMatchObject({ panzer: 0.6, voegel: 0, stadt: 0 });
+    l.lage.meldungen.push(M(2, 'Streik in Hamburg.', 'warnung')); l.fragen = 3; l.lage.staat.unruhe = 'streik';
+    expect(warte(3000), 'das Land schweigt so lange').toEqual([]);
+    ton.gefecht('nachdemgefecht'); warte(3000);
+    expect(gewuenscht).toEqual(['aufbau', 'gefecht', 'nachdemgefecht']);
+    ton.gefecht(null);
+    expect(warte(3000), 'nichts wird nachgeholt').toEqual([]);
+    expect(gewuenscht.at(-1), 'jetzt gilt sofort, wie es dem Land geht').toBe('krise');
+    expect(umgebung.at(-1)!.panzer).toBe(0);
+  });
+
   it('raschelt auch beim Weltfenster', () => {
     const { l, warte, an } = buehne();
     an(); warte(600);
