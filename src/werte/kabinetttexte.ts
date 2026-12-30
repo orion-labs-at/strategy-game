@@ -107,7 +107,7 @@ export const AUFGABE = {
   frage: 'Womit soll {er} anfangen?', weiter: 'Was soll {er} als Nächstes schaffen?', laeuft: 'Aufgabe', bis: 'bis {frist}', kosten: 'etwa {kosten} Geld', umsonst: 'kostet nichts', andere: 'Andere Aufgabe', keine: 'Aufgabe zurücknehmen', bleibt: 'Bleib dabei', frei: 'frei', noch: 'noch {n} {n|Monat|Monate}',
   /** Kurz in der Leiste, dort trägt sonst nur die Farbe des Balkens das Urteil. */
   urteil: { reicht: 'reicht', knapp: 'wird knapp', nicht: 'reicht nicht' },
-  wegnehmen: 'Das wollte {er} fertig machen. {er} nimmt es dir übel.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte.', selbst: 'Selbst bauen zählt mit.', ja: 'Ja, mach das', nein: 'Nein',
+  wegnehmen: 'Das wollte {er} fertig machen. {er} nimmt es dir übel.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte.', selbst: 'Selbst bauen zählt mit.', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',
 } as const;
 
 export const BERICHT = { titel: 'Lagebericht', nachlesen: 'Alles nachlesen', schliessen: 'Schließen' } as const;

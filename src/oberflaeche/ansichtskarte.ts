@@ -34,6 +34,8 @@ export class Ansichtskarte {
   /** Solange sie liegt oder wartet, kommt keine Zeitung dazu. */
   get liegt(): boolean { return !!this.zeigt || !!this.stapel.length; }
 
+  get zeigtSich(): boolean { return !!this.zeigt; }
+
   /** Neue oder geladene Partie: Was dort schon steht, ist keine Neuigkeit. */
   vergiss(): void { this.kennt = null; this.stapel = []; this.lege(); }
 
@@ -43,7 +45,7 @@ export class Ansichtskarte {
     // War die Seite im Hintergrund, hat niemand gelesen.
     if (jetzt - this.zuletzt > 1000) this.bis += jetzt - this.zuletzt;
     this.zuletzt = jetzt;
-    const warten = leitstand.verdeckt || leitstand.menue.offen || leitstand.ende.offen || leitstand.akte.offen;
+    const warten = leitstand.verdeckt || leitstand.menue.offen || leitstand.ende.offen || leitstand.akte.offen || leitstand.bericht.liegt;
     if (this.zeigt) {
       // Neben einer offenen Auskunft fehlt auf kleinen Schirmen der Platz. Auch dann läuft die Zeit nicht ab.
       if (warten || this.haelt || getComputedStyle(this.kasten).visibility === 'hidden') this.bis = Math.max(this.bis, jetzt + DAUER_MS / 3);

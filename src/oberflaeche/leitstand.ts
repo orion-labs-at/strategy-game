@@ -1,4 +1,5 @@
 import { Buehne } from '../ansicht/buehne';
+import { Lagebericht } from './lagebericht';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import {
@@ -8,6 +9,7 @@ import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
 import { Berater } from './berater';
+import { Kabinettsleiste } from './leiste';
 import { Depeschen } from './depeschen';
 import { Duell } from './duell';
 import { wartend } from './buero/drang';
@@ -44,9 +46,9 @@ const STADTNAH = 15;
 /** Ist der empfohlene Platz verdeckt, darf der Ersatz höchstens so viele Felder weit weg liegen und so viel vom Ertrag behalten. */
 const ERSATZ = { weit: 7, ertrag: 0.85 };
 /** Was unter Büro und Weltkarte liegt und dort weder Maus noch Tastatur braucht */
-const DARUNTER = '.zeitleiste, .bau, .depeschen, .berater, .ansichtskarte, .titelblatt, .auskunft';
+const DARUNTER = '.zeitleiste, .bau, .depeschen, .stapel, .kl-karte, .lb, .ansichtskarte, .titelblatt, .auskunft';
 /** Fenster, hinter denen kein Bezirksschild stecken soll */
-const FENSTER = '.kopf, .bau, .berater, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen';
+const FENSTER = '.kopf, .bau, .berater, .kl, .kl-blase, .kl-karte, .lb, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen';
 
 /** Hält Spiel, Kamera und Auswahl zusammen und verteilt sie an die 3D-Bühne und die Anzeigen. */
 export class Leitstand {
@@ -79,6 +81,8 @@ export class Leitstand {
   /** Das Radiostudio vor der Wahl */
   readonly duell: Duell;
   readonly berater: Berater;
+  readonly leiste: Kabinettsleiste;
+  readonly bericht: Lagebericht;
   /** Akte mit der offenen Entscheidung. Der Schreibtisch schlägt sie gezielt auf. */
   readonly akte: Entscheidungskarte;
   /** Easter Eggs: was gerade zu finden ist und was schon im Album klebt */
@@ -117,7 +121,7 @@ export class Leitstand {
   private readonly zeigertext: Zeigertext;
   /** Gruß aus einer Stadt, die gerade fertig geworden ist */
   readonly post: Ansichtskarte;
-  private readonly titelblatt: Titelblatt;
+  readonly titelblatt: Titelblatt;
   private readonly depeschen: Depeschen;
   /** Was gerade scheitert. Gemeldet wird nur das erste Mal, sonst liefe die Konsole voll. */
   private readonly gestolpert = new Set<object>();
@@ -146,13 +150,15 @@ export class Leitstand {
     this.ende = new Ende(this);
     this.duell = new Duell(this);
     this.berater = new Berater(this);
+    this.leiste = new Kabinettsleiste(this);
     this.akte = new Entscheidungskarte(this);
     this.depeschen = new Depeschen(this);
     this.zeigertext = new Zeigertext(this);
     this.post = new Ansichtskarte(this);
     this.titelblatt = new Titelblatt(this);
+    this.bericht = new Lagebericht(this);
     this.ton = new Ton(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), this.depeschen, this.berater, new Zeitleiste(this), this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), this.depeschen, this.berater, this.leiste, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
 
@@ -574,6 +580,8 @@ export class Leitstand {
     this.lagekarte.vergiss();
     this.post.vergiss();
     this.titelblatt.vergiss();
+    this.bericht.vergiss();
+    this.leiste.vergiss();
     this.akte.vergiss();
     this.staat.vergiss();
     this.ende.vergiss();

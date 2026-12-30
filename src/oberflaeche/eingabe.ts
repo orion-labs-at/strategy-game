@@ -99,6 +99,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       else if (leitstand.lagekarte.gross) leitstand.schalteKarte(false);
       else if (leitstand.staat.offen) { if (!leitstand.staat.zurueck()) leitstand.schalteStaat(false); }
       else if (leitstand.welt.offen) leitstand.schalteWelt(false);
+      else if (leitstand.leiste.offen) leitstand.leiste.oeffne(null);
       else if (leitstand.auswahl) leitstand.waehle(0);
       else if (leitstand.stimmung) leitstand.schalteStimmung(false);
       else leitstand.menue.oeffne('pause');

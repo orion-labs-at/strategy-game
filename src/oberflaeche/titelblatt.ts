@@ -38,6 +38,8 @@ export class Titelblatt {
     for (const [e, an] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]] as const) this.kasten.addEventListener(e, () => { this.haelt = an; });
   }
 
+  get liegt(): boolean { return !this.kasten.hidden; }
+
   /** Neue oder geladene Partie: Was schon gedruckt ist, ist keine Neuigkeit mehr. */
   vergiss(): void { this.startwert = -1; this.zuletzt = -99; this.lege(); }
 
@@ -45,7 +47,7 @@ export class Titelblatt {
     const { leitstand } = this, { lage } = leitstand, jetzt = performance.now();
     if (!this.kasten.hidden && !this.haelt && (jetzt > this.bis || leitstand.verdeckt)) this.lege();
     // Erst die Ansichtskarte oder die Akte, dann die Zeitung. Sie liegen am selben Platz oder darüber.
-    if (leitstand.post.liegt || leitstand.akte.offen) { this.bis = Math.max(this.bis, jetzt + DAUER / 2); return; }
+    if (leitstand.post.liegt || leitstand.bericht.liegt || leitstand.akte.offen) { this.bis = Math.max(this.bis, jetzt + DAUER / 2); return; }
     if (leitstand.menue.offen || leitstand.ende.offen || !this.neu(lage.startwert !== this.startwert)) return;
     const { zeitung } = leitstand.spiel.politik(), nr = zeitung[0]?.nr ?? 0;
     // Nach dem Laden oder in einer neuen Partie sind alte Ausgaben keine Neuigkeit.

@@ -1,4 +1,3 @@
-import '../kabinett.css';
 import { AEMTER, AMTLISTE, AUFGABE, BERATERIN, BEWERBER, datum, ENTLASSEN, fuelle, MINISTER, MINISTERLISTE, ministerworte, TISCH, treuewort, WERTNAMEN, ZUSTAENDIG, type Amt, type Befehl, type Bewerber, type Kabinettsansicht, type MinisterNr, type Stuhlansicht } from '../../schnittstelle';
 import { ministerbild } from '../minister';
 import { h, mitZeichen, nochMonate } from './baustein';
