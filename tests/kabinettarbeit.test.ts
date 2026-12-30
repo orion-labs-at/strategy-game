@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { alsText, amtVon, angebote, ausText, besterPlatz, fuehreAus, landrat, ministerVon, monat, neuePartie, nochDeine, offeneStaedte, profilVon, ruecklage, schaetze, schritt, schritteProMonat, vorhaben, type Aktion, type Partie, type Vorschlag } from '../src/logik';
-import { aufgabenMonat } from '../src/logik/auftraege';
+import { aufgabenMonat, hilftAufgabe } from '../src/logik/auftraege';
 import { mitAnschluss, wegZumLager } from '../src/logik/bauen';
 import { notiere } from '../src/logik/chronik';
 import { kabinettWoche } from '../src/logik/kabinett';
@@ -279,6 +279,26 @@ describe('Aufgaben', () => {
     mach(q, { art: 'auftrag', amt: 'inneres', was: 'gesetz' });
     laufe(q, 1.5);
     expect(q.staaten[0].politik.antrag?.gesetz).toBe('rente');
+  });
+
+  it('solange ein versprochenes Gesetz aussteht, senkt niemand von sich aus Steuern, mit der Aufgabe dazu schon', () => {
+    const p = mit({ finanzen: 'huesgen', inneres: 'wershoven' }), [s] = p.staaten;
+    s.geld = 3000; s.vormonat.steuern.lohn += 400;
+    mach(p, { art: 'auftrag', amt: 'finanzen', was: 'steuernRunter' });
+    const [{ v }] = vorhaben(p, s, 'finanzen', landrat(p));
+    expect(v.aktion).toMatchObject({ art: 'steuer' });
+    mach(p, { art: 'auftrag', amt: 'finanzen', was: null });
+    expect(vorhaben(p, s, 'finanzen', [v])).toEqual([]);
+    s.politik.gesetze.rente = s.politik.gesetze.hoefe = 1;
+    expect(vorhaben(p, s, 'finanzen', [v]).map(y => y.v.aktion)).toEqual([v.aktion]);
+  });
+
+  it('„Ein Dach für alle“ sorgt auch für Güter, solange Häuser damit noch wachsen', () => {
+    const p = mit(), [s] = p.staaten, a = { was: 'wohnungen', seit: 1, bis: 15, stand: 0 } as const, dabei = (gueter: number, problem: Vorschlag['problem'], typ: 'fabrik' | 'wohnhaus' = 'fabrik'): boolean => {
+      s.politik.gueter = gueter;
+      return hilftAufgabe(s, a, { aktion: { art: 'bauen', typ, x: 0, y: 0 }, problem } as unknown as Vorschlag);
+    };
+    expect([dabei(0.3, 'gueter'), dabei(0.6, 'gueter'), dabei(0.3, 'arbeit'), dabei(0.6, 'wohnen', 'wohnhaus')]).toEqual([true, false, false, true]);
   });
 
   it('wer verärgert ist und für die eigenen Leute nichts findet, arbeitet weiter statt stehen zu bleiben', () => {

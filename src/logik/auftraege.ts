@@ -212,10 +212,11 @@ export function gibAuftrag(p: Partie, s: Staat, amt: Amt, was: Aufgabe | null, w
 /* ---------- Was hilft ---------- */
 
 /** Bringt dieser Vorschlag die Aufgabe voran? */
-export function hilftAufgabe({ was, bezirk }: Auftrag, { aktion: a, problem }: Vorschlag): boolean {
+export function hilftAufgabe(s: Staat, { was, bezirk }: Auftrag, { aktion: a, problem }: Vorschlag): boolean {
   switch (was) {
     case 'raeumen': return problem === 'truemmer';
-    case 'wohnungen': return a.art === 'bauen' && a.typ === 'wohnhaus';
+    // Mit genug Gütern werden Häuser von selbst größer. Bis dahin schafft ein Werk mehr Platz als ein Haus.
+    case 'wohnungen': return problem === 'gueter' && s.politik.gueter < WOHNEN.stufen[2].gueterAb || a.art === 'bauen' && a.typ === 'wohnhaus';
     case 'guteHaeuser': case 'gueter': return problem === 'gueter';
     // Ein Flusskraftwerk allein reicht dafür nicht.
     case 'strom': return problem === 'strom' && !(a.art === 'bauen' && a.typ === 'flusskraftwerk');

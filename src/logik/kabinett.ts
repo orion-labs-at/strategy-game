@@ -158,27 +158,30 @@ function ersatz(p: Partie, s: Staat, { was, bezirk }: Auftrag): Vorschlag | null
 const notkauf = (p: Partie, s: Staat, { aktion: a, dringend }: Vorschlag): boolean =>
   dringend && a.art === 'handelsregel' && a.regel?.art === 'kaufen' && (a.ware === 'nahrung' || a.ware === 'kohle') && (!!s.hunger || !!s.kaelte || vorschau(p, s.nr).reicht[a.ware] < KRAFT.notkaufUnter);
 
+/** Welche Gesetze du jemandem am Tisch versprochen hast und noch nicht durch sind */
+const versprocheneGesetze = (s: Staat) => besetzte(s).flatMap(({ x }) => { const { bedingung: b, kurz } = ministerwerte(x.wer); return b.art === 'gesetz' && !x.bedingung && s.politik.gesetze[b.gesetz] < b.stufe ? [{ ...b, kurz, seit: x.seit }] : []; });
+
 export interface Vorhaben { v: Vorschlag; /** Teurer oder heikler, als die Richtlinien erlauben: Das kommt als Frage. */ frag: boolean; fuer: 'aufgabe' | 'land' | 'eigen' }
 /** Was dieser Minister heute am liebsten täte, das Erste zuerst. Reine Abfrage. `alle`: der Rat der Beraterin, er kennt Not, Wahlkampf, Vorwürfe und dein Wort schon */
 export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd = gehtFremd(ministerVon(s, amt)!)): Vorhaben[] {
   const x = ministerVon(s, amt)!, m = monat(p), a = x.aufgabe, hat = (r: Richtlinie) => !fremd && x.richtlinien.includes(r);
   const gewinn = besetzte(s).find(b => ministerwerte(b.x.wer).bedingung.art === 'gewinnsteuer' && !b.x.bedingung)?.x.satz ?? Infinity;
+  const zugesagt = versprocheneGesetze(s);
   let liste = alle.filter(({ aktion: y, dringend }) => {
     if (amtVon(y) !== amt || y.art === 'antrag' && y.gesetz === 'presse') return false;
     if (x.nein.some(n => n.was === sache(p, y) && n.bis > m)) return false;
     if (y.art !== 'steuer' && y.art !== 'handelsregel') return true;
     const h = handVon(s, handzeichen(p, y));
     if (!dringend && h?.wer === 'dir' && m - h.monat < RUHE.satz) return false;
-    // Was abgemacht ist, bricht niemand hinter deinem Rücken. Wer sparen soll, senkt keine Steuern, wer sie senken soll, hebt keine.
-    return y.art !== 'steuer' || !hat('steuernFest') && (y.satz < s.steuern[y.was] ? dringend || a?.was !== 'kasse' : a?.was !== 'steuernRunter' && !(y.was === 'gewinn' && y.satz > gewinn));
+    // Was abgemacht ist, bricht niemand hinter deinem Rücken. Wer sparen soll, senkt keine Steuern, wer sie senken soll, hebt keine. Kommt noch ein versprochenes Gesetz, braucht das Land das Geld dafür.
+    return y.art !== 'steuer' || !hat('steuernFest') && (y.satz < s.steuern[y.was] ? dringend || a?.was !== 'kasse' && (a?.was === 'steuernRunter' || !zugesagt.length) : a?.was !== 'steuernRunter' && !(y.was === 'gewinn' && y.satz > gewinn));
   });
   // Was jemandem am Tisch versprochen ist, geht vor. Bis es so weit ist, bleibt das Parlament frei, damit du es selbst einbringen kannst.
-  const zugesagt = amt === 'inneres' ? besetzte(s).flatMap(({ x: y }) => { const { bedingung: b, kurz } = ministerwerte(y.wer); return b.art === 'gesetz' && !y.bedingung && s.politik.gesetze[b.gesetz] < b.stufe ? [{ ...b, kurz, seit: y.seit }] : []; }) : [];
-  if (zugesagt.length) {
+  if (amt === 'inneres' && zugesagt.length) {
     const antraege = zugesagt.flatMap(b => { const rat = m - b.seit >= WEITBLICK.wortgesetz || a?.was === 'gesetz' ? pruefeAntrag(p, s, b.gesetz, b.stufe) : null; return rat ? [{ ...antragsvorschlag(s, rat), wort: true as const, grund: `Das ist ${b.kurz} versprochen.` }] : []; });
     liste = [...liste.filter(v => v.aktion.art !== 'antrag'), ...antraege.filter(v => !x.nein.some(n => n.was === sache(p, v.aktion) && n.bis > m)).slice(0, 1)];
   }
-  const kann = (v: Vorschlag) => !fehltDafuer(s, v.kosten, v.geld), passt = (v: Vorschlag) => !!a && hilftAufgabe(a, v);
+  const kann = (v: Vorschlag) => !fehltDafuer(s, v.kosten, v.geld), passt = (v: Vorschlag) => !!a && hilftAufgabe(s, a, v);
   // Gibt es für die eigenen Leute nichts zu tun, arbeitet auch ein Verärgerter weiter wie sonst.
   if (fremd && !liste.some(kann)) return vorhaben(p, s, amt, alle, false);
   // Gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, auch wenn sie nicht an der Reihe ist.
@@ -247,7 +250,7 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
     if (nurBrief && !notkauf(p, s, v)) continue;
     if (v.geld && s.geld - v.geld < ruecklage(s, v.dringend)) { klamm ||= s.geld - v.geld < R.sonst; continue; }
     if (fehltDafuer(s, v.kosten, v.geld)) continue;
-    const hilft = !!x.aufgabe && hilftAufgabe(x.aufgabe, v);
+    const hilft = !!x.aufgabe && hilftAufgabe(s, x.aufgabe, v);
     // Was nur übrig im Lager liegt, verkauft jeder, ohne zu fragen.
     if (frag || x.abgabe === 'fragMich' && !(v.aktion.art === 'handelsregel' && v.aktion.regel?.art === 'verkaufen')) { x.frage = { aktion: v.aktion, text: v.text, grund: v.grund, geld: v.geld, bis: m + RUHE.frageFrist, ...(hilft && { hilft }) }; return; }
     if (erledige(p, s, amt, { ...v, hilft, grund: fuer === 'eigen' ? 'Das war für die eigenen Leute.' : v.grund }, tue).ok) return;
