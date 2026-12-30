@@ -11,7 +11,7 @@ export interface Auswertung {
   sieger: Seite; durch: Ende; sekunden: number; gruende: Grund[];
   /** Leute je Seite. Wer gefangen ist, zählt nicht als ausgefallen. */
   ausgefallen: [number, number]; gefangen: [number, number];
-  /** Verbände, die geflohen sind, und Verbände insgesamt */
+  /** Verbände, die nicht mehr kämpfen, also geflohen, gefangen oder aufgerieben, und Verbände insgesamt */
   gewichen: [number, number]; verbaende: [number, number];
   ruinen: number; beschaedigt: number; opfer: number;
 }
@@ -22,7 +22,7 @@ export function werteAus(k: Schlacht): Auswertung | null {
   return {
     sieger, durch, sekunden: sekunde(k), gruende: durch === 'aufgabe' ? [] : gruendeFuer(k, sieger),
     ausgefallen: paar(l => leute(l, v => v.anfang - (v.zustand === 'aufgerieben' ? 0 : v.staerke))), gefangen: paar(l => leute(l, v => v.zustand === 'ergeben' ? v.staerke : 0)),
-    gewichen: paar(l => l.filter(v => v.zustand === 'geflohen' || v.zustand === 'flieht').length), verbaende: paar(l => l.length),
+    gewichen: paar(l => l.filter(v => v.zustand !== 'kaempft' && v.zustand !== 'weicht').length), verbaende: paar(l => l.length),
     ruinen: stufen.filter(n => n === 2).length, beschaedigt: stufen.filter(n => n === 1).length, opfer: Math.round(k.opfer),
   };
 }
