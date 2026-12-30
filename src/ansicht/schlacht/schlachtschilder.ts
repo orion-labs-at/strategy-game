@@ -18,7 +18,7 @@ const KOPF = 64, FUSS = 96;
 type Ort2 = { x: number; y: number };
 /** Wohin ein Verbandsschild ausweicht, von nah nach fern in Bildpunkten. Nach oben lieber als nach unten, dort stehen die eigenen Leute. */
 const umweg = (o: Ort2): number => Math.hypot(o.x, o.y * (o.y > 0 ? 1.7 : 1.1));
-const AUSWEGE: readonly Ort2[] = Array.from({ length: 17 * 18 }, (_, i) => ({ x: (i % 17 - 8) * 22, y: (Math.floor(i / 17) - 12) * 14 })).sort((a, b) => umweg(a) - umweg(b));
+const AUSWEGE: readonly Ort2[] = Array.from({ length: 27 * 22 }, (_, i) => ({ x: (i % 27 - 13) * 22, y: (Math.floor(i / 27) - 12) * 14 })).sort((a, b) => umweg(a) - umweg(b));
 const trifft = (a: Kasten, b: Kasten): boolean => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
 /**
  * Ein freier Platz für ein Verbandsschild über `q`, als Versatz. Es bleibt bei `bisher`, solange dort Platz ist, und zieht nur um, wenn bei `suche` etwas viel Besseres frei wird.

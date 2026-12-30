@@ -86,5 +86,10 @@ describe('Schilder der Verbände im Bild', () => {
     expect(schildplatz(q, W, H, 1440, [], [], weg, true)).toEqual({ x: 0, y: 0 });
   });
 
+  it('Steht ein Verband hinter der Liste links, kommt sein Schild daneben hervor', () => {
+    const liste = [{ x: 137, y: 214, w: 250, h: 236 }, { x: 137, y: 310, w: 250, h: 50 }, { x: 720, y: 32, w: 1440, h: 64 }];
+    for (const v of [{ x: 120, y: 200 }, { x: 60, y: 365 }, { x: 30, y: 280 }]) { const o = schildplatz(v, W, H, 1440, liste, [{ x: v.x, y: v.y, w: 84, h: 54 }]), k = { x: v.x + o.x, y: v.y + o.y - H / 2 - 6, w: W, h: H }; expect(liste.filter(b => deckt(k, b))).toEqual([]); expect(k.x - W / 2).toBeGreaterThan(0); }
+  });
+
   it('Am Rand bleibt es ganz im Bild', () => { const o = schildplatz({ x: 20, y: 400 }, W, H, 1440, [], []); expect(20 + o.x - W / 2).toBeGreaterThan(0); });
 });
