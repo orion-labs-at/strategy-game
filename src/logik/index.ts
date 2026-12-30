@@ -7,7 +7,7 @@ export { bezirkslage, hausstufe, lebensstandard, raumVon, type Bezirkslage } fro
 export { landflaeche } from './gebiet';
 export { stadtBei, stadtlagen, STAEDTE, type Stadtlage } from './szenario';
 export { arbeitsfaehig, gesetzfaktor, monatsfaktor, schritteProMonat, sekundenProMonat } from './zeit';
-export { buendle, duellprobe, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, flunkerpreis, geflunkert, gegenlauf, gegnerkosten, hofbezirk, istErledigt, istSorge, istStation, istVon, missstaende, missstand, mitbringsel, ofenvorrat, redengrund, stichwort, vorwurfsgrund, zuHalbieren, type Duellausgang } from './gegner';
+export { amWahltag, buendle, duellprobe, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, flunkerpreis, geflunkert, gegenlauf, gegnerkosten, hofbezirk, istBelegt, istErledigt, istSorge, istStation, istVon, missstaende, missstand, mitbringsel, ofenvorrat, redengrund, redewirkung, stichwort, vorwurfsgrund, zuHalbieren, type Duellausgang } from './gegner';
 export { antragProblem, haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
 export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, ursachen, type Problem, type Ursache, type Ursachen } from './stimmung';

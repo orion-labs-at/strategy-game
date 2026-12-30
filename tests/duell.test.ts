@@ -132,7 +132,7 @@ describe('Der Befehl', () => {
         // Auch wer ausweicht, macht darüber keine Witze.
         if (a.antworten[0].art === 'ausweichen') expect(DUELLRAHMEN.ausweichenNuechtern).toContain(a.antworten[0].satz);
         expect(duell(p, runde, 0)).toEqual(FERTIG);
-        expect(Object.values(DUELLRAHMEN.saalNuechtern)).toContain(ansicht(p, nuechtern).letzte!.saal);
+        expect(Object.values(DUELLRAHMEN.saalNuechtern).flat()).toContain(ansicht(p, nuechtern).letzte!.saal);
       }
       expect(ansicht(p).antworten).toHaveLength(3);
     }
@@ -144,7 +144,8 @@ describe('Der Befehl', () => {
       const vorher = { ...s.politik.stimmung };
       expect(fuehreAus(p, 0, a.aktion)).toEqual(FERTIG);
       const bewegt = GRUPPENLISTE.filter(g => Math.abs(gesamt(s, g) - vorher[g]) > 1e-9).map(g => `${GRUPPEN[g].name} ${gesamt(s, g) > vorher[g] ? '+' : '−'}${(Math.round(Math.abs(gesamt(s, g) - vorher[g]) * 10) / 10).toString().replace('.', ',')}`);
-      expect(a.folgen.map(f => f.text).filter(t => / [+−]\d/.test(t) && !t.includes('Vorwurf')).sort(), `${partei} ${antwort}`).toEqual(bewegt.sort());
+      expect(a.folgen.map(f => f.text.replace('Das ärgert die andere Seite: ', '')).filter(t => / [+−]\d/.test(t) && !t.includes('Vorwurf')).sort(), `${partei} ${antwort}`).toEqual(bewegt.sort());
+      for (const f of a.folgen) expect(f.text.startsWith('Das ärgert die andere Seite: '), f.text).toBe(!f.gut);
       expect(a.folgen.length).toBeGreaterThan(0);
       // Unter Aufsicht kommt Ärger nur gedämpft an, Beifall ganz.
       const soll: Partial<Record<Gruppe, number>> = antwort ? { [gruppe]: antwort === 1 ? 1 : 3 } : belegt ? { [gruppe]: 2, [andere]: kommtAn(s, -2) } : {};
@@ -206,7 +207,8 @@ describe('Runden und Ausgang', () => {
     const p = studio(sendung([WORT, WEG]), 0), [s] = p.staaten, vorher = { ...s.politik.stimmung };
     expect(ansicht(p)).toMatchObject({ laeuft: true, runde: 2, rundenzahl: 'Runde 2 von 3', stand: '1 zu 0', verlauf: ['du', null, null], ausgang: null, schluss: null });
     zumMonat(p, SENDUNG + 1);
-    expect(ansicht(p)).toMatchObject({ laeuft: false, runde: 2, stand: '1 zu 0', verlauf: ['du', null, null], ausgang: 'offen', antworten: [], frage: null, schluss: '1 zu 0. Niemand hat gewonnen. Beide Seiten feiern trotzdem.' });
+    expect(ansicht(p)).toMatchObject({ laeuft: false, runde: 2, stand: '1 zu 0', verlauf: ['du', null, null], ausgang: 'offen', antworten: [], frage: null, schluss: '1 zu 0. Du warst vor dem Ende weg. Die Sendung lief mit Musik weiter.' });
+    expect(ansicht(p, true).schluss).toBe('1 zu 0. Du warst vor dem Ende weg. Die übrigen Fragen blieben offen.');
     expect(s.politik.stimmung).toEqual(vorher);
     nurGegner(p);
     expect(s.gegner!.duell).toEqual({ fragen: ['steuer', 'wort', 'zukunft'], belege: [true, false, true], antworten: [0] });
@@ -303,7 +305,8 @@ describe('Zugeben und Flunkern', () => {
     expect([falsch.s.politik.groll.hofbund, falsch.s.gegner!.versoehnt]).toEqual([WAHL.erste + GEGNER.groll, undefined]);
     expect(lang.s.politik.groll.hofbund, 'ein längerer Groll bleibt').toBe(WAHL.erste + 20);
     expect(falsch.g.sagt).not.toBe(fair.g.sagt);
-    expect(falsch.g.saetze.join(' ')).toMatch(/Hofbund/);
+    expect(falsch.g.saetze).toContain('Weil du im Radio geflunkert hast, grollt dir der Hofbund sechs Monate im Parlament.');
+    expect([fair, falsch].map(x => x.g.saetze.find(t => t.includes('Radioduell')))).toEqual(['Das Radioduell endete 1 zu 1, ohne Sieger.', 'Das Radioduell hast du 2 zu 0 gewonnen, seine letzte Rede fiel aus.']);
     for (const g of [fair.g, falsch.g]) expect(JSON.stringify(g)).not.toMatch(/undefined|NaN|[–—]|\{\w+\}/);
   });
 });
@@ -430,6 +433,30 @@ describe('Ankündigung und Einladung', () => {
     expect([termin(), akte()]).toEqual([[], []]);
   });
 
+  it('die Einladung sagt, was auf dem Spiel steht: welche Rede, wo, wann und was sie kostet', () => {
+    const text = (partei: Oppositionspartei, mehr?: (g: Gegenlauf, p: Partie) => void) => { const p = sendung([WORT], partei, mehr); return entscheidungen(p).find(e => e.art === 'duell')!.text; };
+    expect(text('arbeiterpartei')).toBe('Der Landesrundfunk lädt dich und Jupp Schürkamp ins Studio. Drei Fragen, die Uhr steht so lange still. Gewinnst du zwei davon, fällt seine letzte Rede aus. Sonst spricht er im Juni im Rheinland. Das kostet dich dort bis zu 8 Punkte bei seinen Leuten und 4 bei den anderen.');
+    expect(text('wirtschaft', (g, p) => { g.versprechen = { gesetz: 'arbeitszeit', stufe: 0 }; p.staaten[0].politik.gesetze.arbeitszeit = 0; }), 'ihr Versprechen gilt schon').toMatch(/bis zu 4 Punkte bei ihren Leuten und 2 bei den anderen\.$/);
+    expect(text('hofbund', g => { g.reise[1].leer = true; })).toMatch(/Seine letzte Rede .+ zieht schon nicht mehr, denn du warst dort\. Zu gewinnen gibt es nur noch Beifall\.$/);
+    // Dieselbe Zahl steht danach im Land.
+    const p = sendung([WORT]), [s] = p.staaten;
+    nurGegner(p, SENDUNG + 1);
+    expect(s.bezirke[2].nachhall.find(x => x.gegner === 'rede')!.wert).toEqual({ arbeiter: -8, bauern: -4, unternehmer: -4 });
+  });
+
+  it('ab der Ankündigung steht im Büro, wozu du im Radio einen Beleg hast, und im Studio stimmt es', () => {
+    const p = sendung([{ art: 'wohnungsnot', war: 18, damals: 40 }, WORT, WEG], 'arbeiterpartei', (_, p) => p.staaten[0].bezirke.forEach((b, i) => { b.suchende = i ? 0 : 21; })), radio = () => gegner(p, true)!.vorwuerfe.map(v => v.radio);
+    zumMonat(p, SENDUNG - 2);
+    expect(radio()).toEqual([null, null, null]);
+    for (const m of [SENDUNG - 1, SENDUNG]) { zumMonat(p, m); expect(radio()).toEqual(['Fürs Radio reicht es als Beleg, wenn nur noch 20 übrig sind.', 'Fürs Radio fehlt dir dazu ein Beleg.', 'Fürs Radio hast du dazu einen Beleg.']); }
+    p.staaten[0].bezirke[0].suchende = 20;
+    expect(radio()[0]).toBe('Fürs Radio hast du dazu einen Beleg.');
+    studio(p);
+    expect(p.staaten[0].gegner!.duell!.belege[0]).toBe(true);
+    expect(radio()).toEqual([null, null, null]);
+    expect(gegner(sendung([KURIOS]), true)!.vorwuerfe[0].radio).toBeNull();
+  });
+
   it('die Beraterin nennt nur, wer gerade am unzufriedensten ist, und rät nie zu etwas', () => {
     for (const wer of GRUPPENLISTE) {
       const p = sendung([WORT]);
@@ -500,7 +527,8 @@ describe('Was im Studio zu lesen ist', () => {
       if (x.dick) expect([!!x.nuechtern?.dick, art === 'zeuge' || !!x.nuechtern?.probe], art).toEqual([true, true]);
       for (const probe of [x.probe, x.nuechtern?.probe]) if (probe) { expect(probe.length, probe).toBeLessThanOrEqual(46); expect(probe).not.toMatch(/[.!?]$/); }
     }
-    for (const rahmen of [DUELLRAHMEN.saal]) for (const x of Object.values(rahmen)) expect(x).toHaveLength(GEGNER.studio.runden);
+    for (const rahmen of [DUELLRAHMEN.saal, DUELLRAHMEN.saalNuechtern]) for (const x of Object.values(rahmen)) expect(x).toHaveLength(GEGNER.studio.runden);
+    expect(new Set(Object.values(DUELLRAHMEN.saalNuechtern).flat()).size).toBe(4 * GEGNER.studio.runden);
     for (const x of [DUELLRAHMEN.ausweichen, DUELLRAHMEN.ausweichenNuechtern]) expect(x).toHaveLength(GEGNER.studio.runden);
     const flach = (x: object): string[] => Object.values(x).flatMap(y => typeof y === 'string' ? [y] : flach(y));
     for (const t of flach({ DUELLTEXTE, ZUKUNFTTEXTE, DUELLRAHMEN })) { expect(t).not.toMatch(/[–—]| {2}/); expect(t).not.toMatch(/(?<=[a-zäöüß,] )(Sie|Ihnen|Ihr(e[nmrs]?)?)\b/); }
@@ -524,6 +552,60 @@ describe('Was im Studio zu lesen ist', () => {
       expect(a.beifall).toBeGreaterThanOrEqual(0); expect(a.beifall).toBeLessThanOrEqual(100);
       for (const f of a.bilanz) expect(f.text).not.toMatch(/undefined|NaN|[–—{}]| {2}/);
     }
+  });
+
+  it('unten steht immer, was aus der letzten Rede wird, und das stimmt', () => {
+    const nach = (...antworten: number[]) => { const p = studio(sendung([WORT, WEG]), ...antworten), a = ansicht(p); return [a.regel, a.schluss]; }, [offen, gut, schlecht] = [DUELLRAHMEN.regel.offen, DUELLRAHMEN.regel.gut, DUELLRAHMEN.regel.schlecht].map(t => fuelle(t, { monat: 'Juni' }));
+    expect([nach(), nach(1), nach(1, 0), nach(0, 0)].map(x => x[0]), 'noch zu schaffen').toEqual([offen, offen, schlecht, offen]);
+    expect(nach(2, 2)[0]).toBe(gut);
+    for (let x = 0; x < 27; x++) { const antworten = [0, 1, 2].map(i => Math.floor(x / 3 ** i) % 3), p = studio(sendung([WORT, WEG]), ...antworten); expect(ansicht(p).regel).toBe(duellstand(p.staaten[0].gegner!.duell!).ausgang === 'gut' ? gut : schlecht); }
+  });
+
+  it('wer mit Flunkern gewinnt, geht nicht mit demselben Satz nach Hause wie ein ehrlicher Sieger', () => {
+    const satz = (nuechtern: boolean, ...antworten: number[]) => ansicht(studio(sendung([WEG, WORT]), ...antworten), nuechtern).schluss;
+    expect([satz(false, 2, 2, 2), satz(false, 0, 2, 1), satz(false, 0, 1, 0)]).toEqual(['3 zu 0. Schürkamp sagt die letzte Rede ab. In den Redaktionen brennt heute lange Licht.', '2 zu 0. Schürkamp sagt die letzte Rede ab. In den Redaktionen brennt heute lange Licht.', '2 zu 0. Schürkamp gratuliert und nennt es ein Unentschieden. Die letzte Rede fällt aus, wegen Heiserkeit.']);
+    expect(satz(true, 2, 2, 2)).toBe('3 zu 0. Du gewinnst das Duell. Die Presse prüft, was du gesagt hast.');
+  });
+
+  it('das Ergebnis nennt die Summe im ganzen Land, und sie ist genau das, was die Zustimmung bewegt hat', () => {
+    for (const partei of PARTEIEN) for (const presse of [0, 1]) for (const antworten of [[0, 0, 0], [0, 0, 1], [2, 2, 2]]) {
+      const p = sendung([WEG, KURIOS], partei, (_, p) => { p.staaten[0].politik.gesetze.presse = presse; }), [s] = p.staaten, vorher = s.politik.zustimmung;
+      studio(p, ...antworten);
+      const um = Math.round(10 * (s.politik.zustimmung - vorher)) / 10, zeile = ansicht(p).bilanz.find(f => f.text.startsWith('Zusammen'));
+      expect(zeile?.text ?? null, `${partei} ${antworten}`).toBe(um ? `Zusammen, im ganzen Land ${um > 0 ? '+' : '−'}${String(Math.abs(um)).replace('.', ',')}` : null);
+    }
+  });
+
+  it('wer geflunkert hat, liest im Ergebnis, was am Wahltag davon bleibt, und so kommt es', () => {
+    for (const antworten of [[2, 1, 1], [2, 2, 1], [2, 2, 2], [2, 0, 0]]) {
+      const p = studio(sendung([WEG, KURIOS]), ...antworten), [s] = p.staaten, zeile = ansicht(p).bilanz.find(f => f.text.startsWith('Der Beifall verklingt'))!;
+      zumMonat(p, SENDUNG + 1);
+      politikMonat(p, s, 1);
+      const da = nachhall(s, GEGNERRAHMEN.duell, 'arbeiter') + nachhall(s, GEGNERRAHMEN.geprueft, 'arbeiter');
+      expect(zeile, antworten.join()).toEqual({ text: `Der Beifall verklingt, am Wahltag bleiben etwa: Arbeiter ${da < 0 ? '−' : '+'}${String(Math.round(Math.abs(da) * 10) / 10).replace('.', ',')}`, gut: da > 0 });
+    }
+    expect(ansicht(studio(sendung([WEG]), 0, 0, 1)).bilanz.some(f => f.text.includes('Wahltag'))).toBe(false);
+  });
+
+  it('ohne Beleg nennt die Figur die Zahl von heute, mit Beleg liest sie vom alten Zettel ab und sagt das dazu', () => {
+    const not: Vorwurf = { art: 'wohnungsnot', war: 18, damals: 40 }, frage = (suchende: number, weg?: number) => { const p = studio(sendung([{ ...not, ...(weg && { weg }) }], 'arbeiterpartei', (_, p) => p.staaten[0].bezirke.forEach((b, i) => { b.suchende = i ? 0 : suchende; }))); return [p, ansicht(p, true).frage!] as const; };
+    const [p, offen] = frage(31), zettel = 'Sein Zettel ist vom Juli 1951. Seitdem hat sich etwas getan.';
+    expect(offen).toMatchObject({ text: '31 Menschen suchen eine Wohnung. Das dauert zu lange.', nachsatz: null });
+    expect(gegner(p, true)!.vorwuerfe[0], 'im Büro bleibt der Satz vom Antritt, der Stand steht daneben').toMatchObject({ text: '40 Menschen suchen eine Wohnung. Das dauert zu lange.', balken: { jetzt: 31, damals: 40 } });
+    expect(frage(20)[1]).toMatchObject({ text: '40 Menschen suchen eine Wohnung. Das dauert zu lange.', nachsatz: zettel });
+    expect(frage(35, 22)[1], 'erledigt und wieder schlimmer').toMatchObject({ text: '40 Menschen suchen eine Wohnung. Das dauert zu lange.', nachsatz: zettel });
+    // Zwischen zwei Fragen kann die Zeit weiterlaufen. „1 Menschen suchen“ sagt trotzdem niemand.
+    p.staaten[0].bezirke[0].suchende = 1;
+    expect(ansicht(p, true).frage).toMatchObject({ text: '40 Menschen suchen eine Wohnung. Das dauert zu lange.', nachsatz: zettel });
+    expect(ansicht(studio(sendung([WEG]))).frage).toMatchObject({ art: 'steuer', nachsatz: zettel });
+    expect(ansicht(studio(sendung([KURIOS]))).frage!.nachsatz, 'eine Kleinigkeit braucht keinen Zettel').toBeNull();
+  });
+
+  it('in der Not und bei Hunger und Kälte lacht niemand, sonst schon, auch wenn die Satire aus ist', () => {
+    expect(ansicht(studio(sendung([WORT])), true).still).toBe(false);
+    expect(ansicht(studio(sendung(NOT))).still, 'die Frage ist ernst').toBe(true);
+    expect(ansicht(studio(sendung([WORT], 'hofbund', (_, p) => { p.staaten[0].hunger = 0.5; }))).still).toBe(true);
+    expect(ansicht(studio(sendung(NOT), 1, 1, 1)).still, 'nach der Sendung zählt nur noch die Lage').toBe(false);
   });
 
   it('ohne Studio gibt es keine Ansicht, nach der Wahl auch nicht', () => {

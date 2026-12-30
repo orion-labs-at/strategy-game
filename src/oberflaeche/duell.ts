@@ -20,7 +20,7 @@ export class Duell {
   private readonly kasten = h('div', { class: 'inhalt' });
   private readonly dialog = h('dialog', { class: 'menue abend duell', 'aria-label': T.einladung.titel }, this.kasten);
   /** Was du eben gesagt hast. Bis du weitergehst, zeigt das Studio, wie es ankam. */
-  private gesagt: { karte: Duellantwort; ernst: boolean } | null = null;
+  private gesagt: { karte: Duellantwort; still: boolean } | null = null;
   private frischBis = 0;
 
   constructor(private readonly leitstand: Leitstand) {
@@ -37,7 +37,7 @@ export class Duell {
       if (this.sendung?.laeuft) leitstand.tue({ art: 'pause', an: true });
       // Den Knopf, der hierher führte, gibt es vielleicht nicht mehr.
       const hier = document.activeElement;
-      if (hier === document.body || this.dialog.contains(hier)) leitstand.wurzel.querySelector<HTMLElement>('.buero:not([hidden])')?.focus({ preventScroll: true });
+      if (hier === document.body || this.dialog.contains(hier)) leitstand.fangeFokus();
     });
     document.body.append(this.dialog);
   }
@@ -63,8 +63,8 @@ export class Duell {
 
   private antworte(karte: Duellantwort): void {
     if (performance.now() < this.frischBis) return;
-    const ernst = this.ernst;
-    if (this.leitstand.befiehl(karte.aktion).ok) this.gesagt = { karte, ernst };
+    const { still } = this.sendung!;
+    if (this.leitstand.befiehl(karte.aktion).ok) this.gesagt = { karte, still };
     this.weiter();
   }
 
@@ -79,24 +79,18 @@ export class Duell {
     this.dialog.scrollTop = 0;
   }
 
-  /** Über Hunger und Kälte lacht auch im Studio niemand. */
-  private get ernst(): boolean {
-    const { hunger, kaelte } = this.leitstand.lage.staat, frage = this.sendung?.frage?.art;
-    return hunger > 0 || kaelte > 0 || frage === 'hunger' || frage === 'kaelte';
-  }
-
   /* ---------- Bild ---------- */
 
   private zeige(): void {
     const g = this.leitstand.gegner, d = g?.duell;
     if (!g || !d) return;
-    const { gesagt } = this, vorbei = !gesagt && !d.laeuft, verliert = gesagt ? d.letzte!.wer === 'du' : d.ausgang === 'gut', ernst = gesagt?.ernst ?? this.ernst;
+    const { gesagt } = this, vorbei = !gesagt && !d.laeuft, verliert = gesagt ? d.letzte!.wer === 'du' : d.ausgang === 'gut', still = gesagt?.still ?? d.still;
     gleiche(this.kasten, h('div', { class: 'inhalt', style: `--partei:${g.farbe}` },
       this.kopf(g, d, vorbei),
       h('div', { class: 'studio', 'data-merk': 'studio' },
         h('figure', { class: 'du', 'data-merk': 'du' }, studiobild('du'), h('figcaption', {}, 'Du')),
         h('div', { class: 'studio-mitte', 'data-merk': 'mitte' }, vorbei ? this.schluss(d) : gesagt ? this.gesagtes(gesagt.karte, d) : this.frage(g, d), !vorbei && this.pegel(d)),
-        h('figure', { class: 'gegner', 'data-merk': 'gegner' }, studiobild(g.partei, ernst || verliert ? 'geknickt' : 'zuversichtlich'), h('figcaption', {}, g.ganz))),
+        h('figure', { class: 'gegner', 'data-merk': 'gegner' }, studiobild(g.partei, still || verliert ? 'geknickt' : 'zuversichtlich'), h('figcaption', {}, g.ganz))),
       vorbei ? this.wirkung('Was sich bewegt hat', d.bilanz) : gesagt ? this.wirkung('So kommt es an', gesagt.karte.folgen, gesagt.karte.spaeter) : this.karten(d),
       this.fuss(d, vorbei)));
   }
@@ -130,7 +124,7 @@ export class Duell {
 
   /** Der Pegel ist nur ein Bild. Was der Saal tut, steht als Satz darunter. */
   private pegel(d: Duellansicht): HTMLElement {
-    return h('div', { class: 'pegel', 'data-merk': 'pegel' }, h('span', { id: 'duell-pegel' }, 'Beifall für dich'),
+    return h('div', { class: 'pegel', 'data-merk': 'pegel' }, h('span', { id: 'duell-pegel' }, 'So laut klatscht der Saal'),
       h('div', { class: 'pegel-skala', role: 'meter', 'aria-labelledby': 'duell-pegel', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': d.beifall }, h('i', { style: `width:${d.beifall}%` })),
       h('p', { role: 'status' }, this.gesagt && d.letzte!.saal));
   }
@@ -156,10 +150,10 @@ export class Duell {
     const { leitstand } = this;
     return h('div', { class: 'reihe fuss', 'data-merk': 'fuss' },
       vorbei && h('button', { class: 'taste haupt', 'data-merk': 'zurueck', onclick: () => this.geheRaus(() => leitstand.schalteStaat(false)) }, T.zurueck),
-      vorbei && h('button', { class: 'taste', 'data-merk': 'zeitungen', onclick: () => this.geheRaus(() => leitstand.schalteStaat(true, 'presse')) }, T.zeitungen),
+      vorbei && h('button', { class: 'taste', 'data-merk': 'zeitungen', onclick: () => this.geheRaus(() => leitstand.staat.schlageAuf('presse', { ausgabe: leitstand.spiel.politik().zeitung[0]?.nr })) }, T.zeitungen),
       this.gesagt && h('button', { class: 'taste haupt', 'data-merk': 'weiter', onclick: () => { if (performance.now() < this.frischBis) return; this.gesagt = null; this.weiter(); } }, d.laeuft ? T.weiter : T.ergebnis),
       !vorbei && h('p', { 'data-merk': 'regel' }, d.regel, h('small', {}, d.quelle)),
       d.laeuft && !this.gesagt && h('button', { class: 'verweis', 'data-merk': 'raus', title: `Die Uhr bleibt stehen. Mit „${GEGNERRAHMEN.studio}“ geht es weiter.`, onclick: () => this.dialog.close() }, 'Studio verlassen'),
-      d.laeuft && !this.gesagt && h('span', { class: 'tastenhilfe', 'data-merk': 'tasten' }, d.antworten.length > 2 ? 'Taste 1, 2 oder 3' : 'Taste 1 oder 2'));
+      d.laeuft && !this.gesagt && h('span', { class: 'tastenhilfe', 'data-merk': 'tasten' }, `Live: Der erste Klick gilt. ${d.antworten.length > 2 ? 'Taste 1, 2 oder 3' : 'Taste 1 oder 2'}`));
   }
 }

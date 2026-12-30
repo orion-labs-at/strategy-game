@@ -4,7 +4,7 @@
  */
 import { geltende, satireplatz, umzug, VOR_DER_STADT } from './kuriosesicht';
 import {
-  antragProblem, bestand, besterPlatz, besuchProblem, besuchswirkung, buendle, darfScherzen, datum, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, flunkerpreis, ganzeProzent, gebaeudeVon, geflunkert, gegenlauf, gegnerkosten, gesetzfaktor, haltungen, hofbezirk, istErledigt, istSorge, istStation, istVon, kommtAn,
+  amWahltag, antragProblem, bestand, besterPlatz, besuchProblem, besuchswirkung, buendle, darfScherzen, datum, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, flunkerpreis, ganzeProzent, gebaeudeVon, geflunkert, gegenlauf, gegnerkosten, gesetzfaktor, haltungen, hofbezirk, istBelegt, istErledigt, istSorge, istStation, istVon, kommtAn, landesanteil,
   missstaende, missstand, mitbringsel, monat, noetig, ofenvorrat, redengrund, reichtText, spalte, stadtlagen, stichwort, streikbezirk, vorschau, vorwurfsgrund, zehntelProzent, zeile, zeugensatz, zuHalbieren,
   type Aktion, type Duell, type Duellausgang, type Gegenlauf, type Grund, type Partie, type Staat, type Station, type Vorwurf,
 } from './logik';
@@ -29,6 +29,8 @@ export interface Vorwurfsansicht {
   loesung: string;
   /** Du hast ihn im Radio zugegeben, und er ist noch offen. Dann steht hier, dass er nur noch halb wirkt. */
   zugegeben: string | null;
+  /** Ob du im Radio etwas dagegen vorzuweisen hast. Nur von der Ankündigung an, bis du im Studio sitzt */
+  radio: string | null;
   /** Nur bei offenen Vorwürfen, die man zählen kann. Bei `ziel` ist er erledigt. */
   balken: { jetzt: number; damals: number; ziel: number } | null;
   /** Was er heute im ganzen Land kostet, auf Zehntel und nie negativ */
@@ -68,6 +70,8 @@ export interface Duellantwort {
 export interface Duellansicht {
   /** Es wird noch gefragt. Dann gibt es `frage` und `antworten`, sonst `ausgang` und `schluss`. */
   laeuft: boolean;
+  /** In der Not und bei Fragen nach Hunger und Kälte lacht im Studio niemand. */
+  still: boolean;
   /** Laufende Runde ab 1, danach die letzte */
   runde: number; runden: number;
   /** „Runde 2 von 3“ und „1 zu 0“, immer du zuerst */
@@ -78,13 +82,13 @@ export interface Duellansicht {
   beifall: number;
   /** Damit beginnt die Sendung. */
   begruessung: string;
-  /** `danach` sagt die Moderation, wenn die Figur ihr Versprechen vorgetragen hat. `nachsatz` ist, woran sich ein Zeuge erinnert. */
+  /** `danach` sagt die Moderation, wenn die Figur ihr Versprechen vorgetragen hat. `nachsatz` ist, woran sich ein Zeuge erinnert, oder von wann der Zettel ist. */
   frage: { art: Duellfrage; wer: 'gegner' | 'moderation'; text: string; nachsatz: string | null; danach: string | null } | null;
   /** Zwei oder drei. Die Stelle in der Liste ist die Nummer der Antwort. */
   antworten: Duellantwort[];
   /** Was auf deine letzte Antwort geschah */
   letzte: { runde: number; art: Duellantwort['art']; rolle: string; wer: 'du' | 'sie' | 'offen'; saal: string } | null;
-  /** Was ein Sieg bringt, und woher die Zahlen kommen */
+  /** Was aus der letzten Rede wird, und woher die Zahlen kommen */
   regel: string; quelle: string;
   ausgang: Duellausgang | null; schluss: string | null;
   /** Was sich bis jetzt bewegt hat und was noch kommt, über alle Antworten */
@@ -171,11 +175,12 @@ function zielFuer(p: Partie, s: Staat, { art, was }: Vorwurf): Beraterziel | nul
   }
 }
 
-function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ernst: boolean, punkte: number): Vorwurfsansicht {
+/** `zahl` steht im Satz der Figur. Im Büro ist es die vom Antritt, der Stand von heute steht darunter. */
+function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ernst: boolean, punkte: number, radio: string | null = null, zahl = v.damals): Vorwurfsansicht {
   const { art, was, war, damals } = v, offen = v.weg === undefined, { er } = gegnerfigur(partei), texte = VORWURFTEXTE[art], ziel = Math.floor(damals * R.geloest + 1e-9), zeuge = art === 'zeuge' ? figurwerte(was as Figur) : null;
   const werte = {
     er, ziel, monat: datum(war), frist: datum(s.politik.wahl - 1), anfang: p.anfang.truemmer, kasse: Math.floor(s.geld), zeuge: zeuge?.name, im: imBezirk(zeuge?.bezirk ?? s.bezirke[art === 'hoefe' ? schlimmster(missstaende(p, s, art)) : 0].name),
-    n: art === 'steuer' && offen ? s.steuern[was as Steuer] : damals,
+    n: art === 'steuer' && offen ? s.steuern[was as Steuer] : zahl,
     // Wie lange die Nahrung reicht, steht hier im selben Satz wie an der Ampel.
     ...(art === 'hunger' && { stand: s.hunger >= 0.05 ? T.hungrig : reichtText('Die Nahrung', vorschau(p, s.nr).reicht.nahrung) }), ...(art === 'kaelte' && { soll: ofenvorrat(p, s), da: Math.floor(s.vorrat.kohle) }),
     ...(art === 'steuer' && { steuer: steuerwerte(was as Steuer).name, ueblich: steuerwerte(was as Steuer).ueblich }),
@@ -184,7 +189,7 @@ function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ern
   return {
     art, stichwort: stichwort(v), text: fuelle(ernst ? texte.nuechtern : texte[partei], werte), nachsatz: zeuge && !ernst ? zeugensatz(s, v) : null,
     // Eine Schnapsidee ist auch ohne dein Zutun irgendwann vergessen. Dann steht da, warum.
-    zugegeben: offen && v.zu ? T.halb : null, loesung: offen ? fuelle(texte.loesung, werte) : art !== 'schnaps' ? '' : v.weg! - war >= R.schnapsMonate ? T.verjaehrt : T.kasseVoll,
+    zugegeben: offen && v.zu ? T.halb : null, radio, loesung: offen ? fuelle(texte.loesung, werte) : art !== 'schnaps' ? '' : v.weg! - war >= R.schnapsMonate ? T.verjaehrt : T.kasseVoll,
     balken: offen && istSorge(art) ? { jetzt: missstand(p, s, art), damals, ziel } : null, punkte, stempel: offen ? null : T.stempel, ziel: offen ? zielFuer(p, s, v) : null,
   };
 }
@@ -218,6 +223,11 @@ function studioworte(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): Part
   };
 }
 
+/** Was dir für einen Beleg noch fehlt */
+function fuersRadio(p: Partie, s: Staat, g: Gegenlauf, v: Vorwurf): string | null {
+  return v.art === 'kurios' ? null : istBelegt(p, s, g, v.art) ? T.radioBeleg : istSorge(v.art) ? fuelle(T.radioHalb, { n: Math.floor(v.damals * R.beleg) }) : T.radioOhne;
+}
+
 /** Dein Satz zu einem Beleg. War etwas erledigt und ist es heute nicht mehr, nennt er keine Zahl, die dagegen spricht. */
 function belegsatz(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage, ernst: boolean): string {
   const v = g.vorwuerfe.find(x => x.art === frage), worte = studioworte(p, s, g, frage);
@@ -228,7 +238,7 @@ function belegsatz(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage, ernst: 
 /** Was eine Antwort bewegt, so wie es ankommt, und was einen Monat später dazukommt */
 function duellfolgen(s: Staat, g: Gegenlauf, nr: number, antwort: number): Pick<Duellantwort, 'folgen' | 'spaeter'> {
   const { fragen, belege } = g.duell!, { gruppe } = gegnerfigur(g.partei), wirkt = duellwirkung(g, belege[nr], antwort), v = antwort === 1 ? zuHalbieren(g, fragen[nr]) : undefined, halb = v && zehntel(gegnerkosten(s, vorwurfsgrund(g, v)) * (1 - R.zugegeben));
-  const folgen = GRUPPENLISTE.filter(x => wirkt[x]).map((x): Folge => ({ text: `${GRUPPEN[x].name} ${mitZeichen(kommtAn(s, wirkt[x]!))}`, gut: wirkt[x]! > 0 })).sort((a, b) => Number(b.gut) - Number(a.gut));
+  const folgen = GRUPPENLISTE.filter(x => wirkt[x]).map((x): Folge => ({ text: fuelle(x === gruppe ? '{gruppe} {zahl}' : D.folge.aerger, { gruppe: GRUPPEN[x].name, zahl: mitZeichen(kommtAn(s, wirkt[x]!)) }), gut: wirkt[x]! > 0 })).sort((a, b) => Number(b.gut) - Number(a.gut));
   if (v) folgen.push({ text: fuelle(halb ? D.folge.halbPunkte : D.folge.halb, { ...gegnerworte(g.partei), punkte: komma(halb!) }), gut: true });
   return {
     folgen: folgen.length ? folgen : [{ text: D.folge.nichts, gut: true }],
@@ -244,30 +254,36 @@ const ROLLEN = ['beleg', 'zu', 'dick'] as const;
 const rolleVon = ({ belege }: Duell, nr: number, antwort: number): Duellantwort['art'] => antwort || belege[nr] ? ROLLEN[antwort] : 'ausweichen';
 
 /** Über Hunger und Kälte scherzt auch im Studio niemand. */
-function duellansicht(p: Partie, s: Staat, g: Gegenlauf, ernst: boolean): Duellansicht | null {
+function duellansicht(p: Partie, s: Staat, g: Gegenlauf, ernst: boolean, not: boolean): Duellansicht | null {
   const d = g.duell, m = monat(p), worte = gegnerworte(g.partei);
   if (!d || d.vertreten) return null;
-  const { fragen, belege, antworten } = d, nr = antworten.length, still = (i: number) => ernst || OHNE_FLUNKERN.includes(fragen[i]), laeuft = m === g.wahl - R.duell && nr < fragen.length, frage = fragen[nr], { du, sie, ausgang } = duellstand(d), stand = fuelle(D.stand, { du, sie });
+  const { fragen, belege, antworten } = d, nr = antworten.length, ohneWitz = (i: number) => OHNE_FLUNKERN.includes(fragen[i]), laeuft = m === g.wahl - R.duell && nr < fragen.length, frage = fragen[nr], { du, sie, ausgang } = duellstand(d), stand = fuelle(D.stand, { du, sie });
   const karte = (antwort: number): Duellantwort => {
     const art = rolleVon(d, nr, antwort), wer = duellrunde({ ...d, antworten: [...antworten, antwort] }, nr);
     return {
       art, rolle: D.rolle[art], runde: { wer, text: fuelle(D.runde[wer], worte) }, ...duellfolgen(s, g, nr, antwort), aktion: { art: 'duell', runde: nr + 1, antwort },
-      satz: art === 'beleg' ? belegsatz(p, s, g, frage, ernst) : art === 'ausweichen' ? D[still(nr) ? 'ausweichenNuechtern' : 'ausweichen'][nr] : fuelle(duelltexte(g, frage, ernst)[art] ?? '', studioworte(p, s, g, frage)),
+      satz: art === 'beleg' ? belegsatz(p, s, g, frage, ernst) : art === 'ausweichen' ? D[ernst || ohneWitz(nr) ? 'ausweichenNuechtern' : 'ausweichen'][nr] : fuelle(duelltexte(g, frage, ernst)[art] ?? '', studioworte(p, s, g, frage)),
     };
   };
   const stelle = (): NonNullable<Duellansicht['frage']> => {
     const v = g.vorwuerfe.find(x => x.art === frage) ?? (frage === 'kurios' ? { art: frage, war: g.seit, damals: 1 } : null), eigene = { art: frage, wer: 'gegner' as const, nachsatz: null, danach: null };
-    if (v) { const { text, nachsatz } = vorwurf(p, s, v, g.partei, ernst, 0); return { ...eigene, text, nachsatz }; }
+    if (v) {
+      // Womit du dagegenhalten kannst, liest die Figur noch vom alten Zettel ab. Sonst gilt die Zahl von heute.
+      const alt = v.art !== 'kurios' && (belege[nr] || istBelegt(p, s, g, frage)), { text, nachsatz } = vorwurf(p, s, v, g.partei, ernst, 0, null, istSorge(v.art) && !alt ? missstand(p, s, v.art) : v.damals);
+      return { ...eigene, text, nachsatz: alt ? fuelle(D.zettel, { ...worte, monat: datum(g.seit) }) : nachsatz };
+    }
     if (g.versprechen && (frage === 'zukunft' || frage === 'uebernommen')) return { ...eigene, text: versprechen(p, s, g.partei, g.versprechen, ernst).text, danach: D.zukunftsfrage };
     return { ...eigene, wer: 'moderation', text: frage === 'ausblick' ? D.ausblickfrage : D[ernst ? 'stolzfrageNuechtern' : 'stolzfrage'] };
   };
-  const letzte = (i: number): NonNullable<Duellansicht['letzte']> => { const art = rolleVon(d, i, antworten[i]); return { runde: i + 1, art, rolle: D.rolle[art], wer: duellrunde(d, i), saal: fuelle(still(i) ? D.saalNuechtern[art] : D.saal[art][i], worte) }; };
+  const letzte = (i: number): NonNullable<Duellansicht['letzte']> => { const art = rolleVon(d, i, antworten[i]); return { runde: i + 1, art, rolle: D.rolle[art], wer: duellrunde(d, i), saal: fuelle((ernst || ohneWitz(i) ? D.saalNuechtern : D.saal)[art][i], worte) }; };
+  // Gewonnen ist gewonnen, auch wenn du danach gehst.
+  const ende = ausgang === 'gut' ? geflunkert(g) ? 'dick' : 'gut' : nr < fragen.length ? 'weg' : ausgang, rede = du >= R.studio.sieg ? 'gut' : du + fragen.length - nr < R.studio.sieg ? 'schlecht' : 'offen';
   return {
-    laeuft, runde: Math.min(nr + 1, fragen.length), runden: fragen.length, rundenzahl: fuelle(D.rundenzahl, { n: Math.min(nr + 1, fragen.length), von: fragen.length }), stand, verlauf: fragen.map((_, i) => i < nr ? duellrunde(d, i) : null),
+    laeuft, still: not || laeuft && ohneWitz(nr), runde: Math.min(nr + 1, fragen.length), runden: fragen.length, rundenzahl: fuelle(D.rundenzahl, { n: Math.min(nr + 1, fragen.length), von: fragen.length }), stand, verlauf: fragen.map((_, i) => i < nr ? duellrunde(d, i) : null),
     beifall: nr ? R.studio.beifall[rolleVon(d, nr - 1, antworten[nr - 1])] : R.studio.beifall.anfang, begruessung: fuelle(ernst ? D.begruessungNuechtern : D.begruessung, worte),
     frage: laeuft ? stelle() : null, antworten: laeuft ? [0, 1, ...(OHNE_FLUNKERN.includes(frage) ? [] : [2])].map(karte) : [], letzte: nr ? letzte(nr - 1) : null,
-    regel: fuelle(D.regel, { monat: datum(g.wahl - 1).split(' ')[0] }), quelle: fuelle(D.quelle, { datum: datum(m) }),
-    ausgang: laeuft ? null : ausgang, schluss: laeuft ? null : fuelle((ernst ? D.schlussNuechtern : D.schluss)[ausgang], { ...worte, stand }), bilanz: duellbilanz(s, g, belege),
+    regel: fuelle(D.regel[rede], { monat: datum(g.wahl - 1).split(' ')[0] }), quelle: fuelle(D.quelle, { datum: datum(m) }),
+    ausgang: laeuft ? null : ausgang, schluss: laeuft ? null : fuelle((ernst ? D.schlussNuechtern : D.schluss)[ende], { ...worte, stand }), bilanz: duellbilanz(s, g, belege),
   };
 }
 
@@ -276,9 +292,12 @@ function duellbilanz(s: Staat, g: Gegenlauf, belege: readonly boolean[]): Folge[
   const d = g.duell!, summe = new Map<string, number>(), { gruppe } = gegnerfigur(g.partei), juni = datum(g.wahl - 1).split(' ')[0], liste: Folge[] = [], n = geflunkert(g);
   d.antworten.forEach((a, i) => { for (const [x, um] of Object.entries(duellwirkung(g, belege[i], a))) summe.set(x, (summe.get(x) ?? 0) + kommtAn(s, um)); });
   for (const x of GRUPPENLISTE) if (summe.get(x)) liste.push({ text: `${GRUPPEN[x].name} ${mitZeichen(summe.get(x)!)}`, gut: summe.get(x)! > 0 });
+  const land = Math.round(10 * GRUPPENLISTE.reduce((n, x) => n + (summe.get(x) ?? 0) * landesanteil(s, x), 0)) / 10;
+  if (land) liste.push({ text: fuelle(D.folge.land, { zahl: mitZeichen(land) }), gut: land > 0 });
   for (const v of g.vorwuerfe) if (v.zu) liste.push({ text: fuelle(D.folge.zugegeben, { stichwort: stichwort(v) }), gut: true });
   if (faelltAus(g, g.wahl - 1)) liste.push({ text: fuelle(D.folge.rede, { monat: juni }), gut: true });
-  if (n) liste.push({ text: fuelle(D.folge.spaeter, { monat: juni, gruppe: GRUPPEN[gruppe].name, zahl: mitZeichen(n * R.staerke * R.studio.geprueft) }), gut: false }, { text: fuelle(D.folge.groll, { wer: PARTEIEN[g.partei].wer, monate: R.groll }), gut: false });
+  const bleibt = amWahltag(summe.get(gruppe) ?? 0, n);
+  if (n) liste.push({ text: fuelle(D.folge.spaeter, { monat: juni, gruppe: GRUPPEN[gruppe].name, zahl: mitZeichen(n * R.staerke * R.studio.geprueft) }), gut: false }, { text: fuelle(D.folge.wahltag, { gruppe: GRUPPEN[gruppe].name, zahl: mitZeichen(bleibt) }), gut: bleibt > 0 }, { text: fuelle(D.folge.groll, { wer: PARTEIEN[g.partei].wer, monate: R.groll }), gut: false });
   return liste;
 }
 
@@ -306,9 +325,9 @@ export function gegner(p: Partie, nuechtern: boolean): Gegenkandidat | null {
     punkte: zehntel(kosten), reden, gedeckelt: kosten >= R.deckel - 1e-6, schonzeit,
     ruhe: schonzeit && wirksam ? fuelle(T.ruhe, { datum: datum(beginn), hoechstens: String(zehntel(R.staerke * R.jeMonat * R.reden[0] * wirksam)).replace('.', ',') }) : fuelle(T.deckel, { deckel: R.deckel }),
     karte: { titel: fuelle(T.ratTitel, { ganz }), text: fuelle(wirksam || vorwuerfe.length > offen.length ? schonzeit ? T.ratText : T.ratTextSpaet : T.ratTextLeer, { ...gegnerworte(partei), datum: datum(beginn) }) },
-    vorwuerfe: zettel.map((v, i) => vorwurf(p, s, v, partei, ernst, je[i])),
+    vorwuerfe: zettel.map((v, i) => vorwurf(p, s, v, partei, ernst, je[i], g.duell || !duellSteht(g, m) ? null : fuersRadio(p, s, g, v))),
     versprechen: g.versprechen ? versprechen(p, s, partei, g.versprechen, ernst) : null,
-    naechste: termin(p, s, reise, g), duell: duellansicht(p, s, g, ernst), radio: duellSteht(g, m) ? datum(g.wahl - R.duell).split(' ')[0] : null,
+    naechste: termin(p, s, reise, g), duell: duellansicht(p, s, g, ernst, still), radio: duellSteht(g, m) ? datum(g.wahl - R.duell).split(' ')[0] : null,
     reise: reise.map((r): Gegenstation => ({
       bezirk: r.bezirk, ort: s.bezirke[r.bezirk].name, datum: datum(r.monat), wie: faelltAus(g, r.monat) ? 'abgesagt' : r.leer ? 'leer' : r.beantwortet ? 'beantwortet' : r.monat > m ? 'kommt' : 'voll', offen: istStation(s, r.bezirk, m),
       rede: r.monat > m || faelltAus(g, r.monat) ? '' : ((ernst ? REDEN_NUECHTERN : REDEN[partei])[(R.reden as readonly number[]).indexOf(g.wahl - r.monat)] ?? REDEN_NUECHTERN[0]).ganz,
@@ -328,14 +347,14 @@ export function nachspiel(p: Partie, { monat: wann, anteil, gewonnen, rechnung }
   if (g?.wahl !== wann) return null;
   const { partei } = g, worte = gegnerworte(partei), ruhig = !darfScherzen(p, s), ernst = nuechtern || ruhig, texte = NACHSPIEL[ernst ? 'nuechtern' : partei], neu = mitbringsel(s, wann), wer = { partei, ganz: worte.ganz, wartet: fuelle(texte.wartet, worte), ruhig };
   const punkte = zehntel(-rechnung.gruende.reduce((n, [text, zahl]) => n + (istVon(partei, text) ? zahl : 0), 0)), nichts = punkte ? '' : fuelle(ABENDTEXTE.nichts, worte);
-  const luegt = geflunkert(g) > 0;
-  if (gewonnen) return { ...wer, sagt: luegt ? texte.grollt : fuelle(texte.gratuliert, { p: ganzeProzent(anteil) }), saetze: [nichts, luegt ? fuelle(ABENDTEXTE.groll, { wer: PARTEIEN[partei].wer }) : g.versoehnt ? fuelle(ABENDTEXTE.gratulation, worte) : '', texte.zusatz].filter(Boolean), weiter: null };
+  const luegt = geflunkert(g) > 0, d = g.duell?.antworten.length ? duellstand(g.duell) : null, radio = d ? fuelle(ABENDTEXTE.duell[d.ausgang], { ...worte, stand: fuelle(D.stand, d) }) : '';
+  if (gewonnen) return { ...wer, sagt: luegt ? texte.grollt : fuelle(texte.gratuliert, { p: ganzeProzent(anteil) }), saetze: [nichts, radio, luegt ? fuelle(ABENDTEXTE.groll, { wer: PARTEIEN[partei].wer }) : g.versoehnt ? fuelle(ABENDTEXTE.gratulation, worte) : '', texte.zusatz].filter(Boolean), weiter: null };
   const gesetz = neu ? gesetzwerte(neu.gesetz).stufen[neu.stufe].beschluss : '', eigen = neu ? `${neu.gesetz}/${neu.stufe}` : '';
   // Verglichen wird, was auf dem Schirm steht. Sonst wäre der Satz manchmal eine Ausrede.
   const luecke = zehntel(WAHL.noetig - zehntelProzent(anteil)), zahl = (n: number): string => n.toFixed(1).replace('.', ',');
   return {
     ...wer, sagt: null, weiter: neu && fuelle(ABENDTEXTE.weiter, { gesetz }),
-    saetze: [fuelle(UEBERNAHME[!neu ? 'ohne' : ernst ? 'nuechtern' : eigenerSatz(eigen) ? eigen : 'sonst'], { ...worte, gesetz }), punkte >= luecke ? fuelle(ABENDTEXTE.gefehlt, { luecke: zahl(luecke), punkte: zahl(punkte), kurz: worte.kurz }) : nichts].filter(Boolean),
+    saetze: [fuelle(UEBERNAHME[!neu ? 'ohne' : ernst ? 'nuechtern' : eigenerSatz(eigen) ? eigen : 'sonst'], { ...worte, gesetz }), punkte >= luecke ? fuelle(ABENDTEXTE.gefehlt, { luecke: zahl(luecke), punkte: zahl(punkte), kurz: worte.kurz }) : nichts, radio].filter(Boolean),
   };
 }
 

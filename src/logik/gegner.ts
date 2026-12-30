@@ -186,9 +186,11 @@ function naechsteStation(s: Staat, g: Gegenlauf): number {
 /** Hast du beschlossen, was die Gegenseite versprochen hat? Ein Antrag allein zählt nicht. */
 export const uebernommen = (s: Staat, { versprechen: v }: Gegenlauf): boolean => !!v && s.politik.gesetze[v.gesetz] === v.stufe;
 
+/** Was eine Rede heute in ihrem Bezirk bei den eigenen Leuten bewegt */
+export const redewirkung = (s: Staat, g: Gegenlauf): number => kommtAn(s, -R.staerke * R.rede * (uebernommen(s, g) ? R.uebernommen : 1));
 /** Eine Rede vor vollem Platz. Sie verklingt wie jeder Ärger. */
 function rede(s: Staat, g: Gegenlauf, nr: number): void {
-  const { gruppe } = gegnerfigur(g.partei), voll = kommtAn(s, -R.staerke * R.rede * (uebernommen(s, g) ? R.uebernommen : 1));
+  const { gruppe } = gegnerfigur(g.partei), voll = redewirkung(s, g);
   setzeNachhall(s, nr, redengrund(g), je(GRUPPENLISTE, k => voll * (k === gruppe ? 1 : R.andere)), { gegner: 'rede', thema: 'gegenseite' }, R.boden);
 }
 
@@ -236,7 +238,7 @@ export const geflunkert = (g: Gegenlauf): number => g.duell?.antworten.filter(a 
 export const duellSteht = ({ wahl, duell: d }: Gegenlauf, m: number): boolean => m >= wahl - R.duell - 1 && m <= wahl - R.duell && !d?.vertreten && (!d || d.antworten.length < d.fragen.length);
 
 /** Hast du dazu im Radio etwas vorzuweisen? Bei den Fragen der Moderation fast immer. */
-function istBelegt(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): boolean {
+export function istBelegt(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): boolean {
   if (frage === 'stolz') { const haeuser = (n: readonly number[]) => n.reduce((a, b) => a + b, 0); return haeuser(bestand(p, s).wohnungen) > haeuser(p.anfang.wohnungen); }
   const v = g.vorwuerfe.find(x => x.art === frage);
   return !v || v.art === 'kurios' || v.weg !== undefined || istErledigt(p, s, v) || istSorge(v.art) && missstand(p, s, v.art) <= v.damals * R.beleg;
@@ -254,8 +256,10 @@ export function duellwirkung({ partei }: Gegenlauf, belegt: boolean, antwort: nu
   const { gruppe, andere } = gegnerfigur(partei), { beleg, preis, zugeben, dick } = R.studio, x = R.staerke;
   return antwort === 0 ? belegt ? { [gruppe]: x * beleg, [andere]: x * preis } : {} : { [gruppe]: x * (antwort === 1 ? zugeben : dick) };
 }
-/** Was einmal Flunkern am Wahltag unter dem Strich kostet. Der Beifall verklingt, die Nachprüfung kommt erst kurz davor. */
-export const flunkerpreis = (): number => R.staerke * (R.studio.dick * STIMMUNG.nachhallGut ** (R.duell - 1) + R.studio.geprueft);
+/** Was am Wahltag von so viel Beifall übrig ist, wenn so oft geflunkert wurde. Der Beifall verklingt, die Nachprüfung kommt erst kurz davor. */
+export const amWahltag = (beifall: number, gelogen: number): number => beifall * STIMMUNG.nachhallGut ** (R.duell - 1) + gelogen * R.staerke * R.studio.geprueft;
+/** Was einmal Flunkern am Wahltag unter dem Strich kostet */
+export const flunkerpreis = (): number => amWahltag(R.staerke * R.studio.dick, 1);
 
 /** Die Sätze zu einer Frage. Bei ihrem Versprechen hängen sie am Gesetz. */
 export function duelltexte({ versprechen: v }: Gegenlauf, frage: Duellfrage, ernst: boolean): Omit<Duelltext, 'nuechtern'> {

@@ -123,7 +123,7 @@ export class Entscheidungskarte {
     const ziel = this.rufer;
     this.rufer = null;
     if (ziel instanceof HTMLElement && ziel.isConnected && ziel.offsetParent) ziel.focus({ preventScroll: true });
-    else this.leitstand.wurzel.querySelector<HTMLElement>('.buero:not([hidden])')?.focus({ preventScroll: true });
+    else this.leitstand.fangeFokus();
   }
 
   private zeichne(e: Entscheidung, weitere: number): void {

@@ -5,7 +5,7 @@
 import {
   besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, ganzeProzent, gegenlauf, imBau, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, innenstadtProblem, nachspielIn, offeneStaedte, redewirkung, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
@@ -417,9 +417,10 @@ export function entscheidungen(p: Partie): Entscheidung[] {
   }
   const gegen = gegenlauf(s);
   if (gegen && !gegen.duell && m === gegen.wahl - GEGNER.duell) {
-    const T = DUELLRAHMEN.einladung, [wer] = [...GRUPPENLISTE].sort((a, b) => s.politik.stimmung[a] - s.politik.stimmung[b]);
+    const T = DUELLRAHMEN.einladung, [wer] = [...GRUPPENLISTE].sort((a, b) => s.politik.stimmung[a] - s.politik.stimmung[b]), letzte = gegen.reise.find(r => r.monat === gegen.wahl - 1), voll = redewirkung(s, gegen);
+    const worte = { ...gegnerworte(gegen.partei), voll: rund(voll), andere: rund(voll * GEGNER.andere), monat: datum(gegen.wahl - 1).split(' ')[0], im: letzte && imBezirk(s.bezirke[letzte.bezirk].name) };
     liste.push({
-      schluessel: `d-${gegen.wahl}`, art: 'duell', titel: T.titel, text: fuelle(T.text, gegnerworte(gegen.partei)), in: 1, ...ohne, ursache: fuelle(T.ursache, { gruppe: GRUPPEN[wer].name, n: ganzeProzent(s.politik.stimmung[wer]) }),
+      schluessel: `d-${gegen.wahl}`, art: 'duell', titel: T.titel, text: fuelle(`${T.text}${letzte ? ` ${letzte.leer ? T.redeLeer : T.rede}` : ''}`, worte), in: 1, ...ohne, ursache: fuelle(T.ursache, { gruppe: GRUPPEN[wer].name, n: ganzeProzent(s.politik.stimmung[wer]) }),
       wahlen: [
         { name: T.weg, text: T.wegText, folgen: [{ text: 'keine Folgen', gut: true }], grund: null, aktion: { art: 'duell', runde: 0, antwort: 0 } },
         { name: T.hin, text: T.hinText, folgen: [{ text: T.hinFolge, gut: true }, { text: T.hinRisiko, gut: false }], grund: null, aktion: { art: 'duell', runde: 0, antwort: 1 } },
