@@ -8,7 +8,7 @@ export interface Vorschau {
 }
 
 /** Ein Vorzeichen und eine Zahl oder ausgeschrieben „kostet 33 Geld im Monat“ */
-const MENGE = /^([+−]\d|(kostet|spart) \d)/, BEDINGT = /^(sofort|gehalten|gebrochen|geschafft|verfehlt) ([+−]\d.*)$/;
+const MENGE = /^([+−]\d|(kostet|spart) \d)/, BEDINGT = /^(sofort|gehalten|gebrochen|geschafft|verfehlt|gewonnen|verloren) ([+−]\d.*)$/;
 
 /** Wer dafür ist, wer dagegen, was es kostet und was es bringt. `gruppen` sind die Namen der Volksgruppen. */
 export function vorschau(folgen: readonly Folge[], gruppen: readonly string[]): Vorschau {

@@ -1,7 +1,7 @@
 import { BLAETTER, datum, type Ausgabe, type Befehl, type Chronikzeile, type Leserbrief, type Plakat } from '../../schnittstelle';
 import { albumblatt } from './album';
 import { folgenzeile, ganz, h, nochMonate } from './baustein';
-import type { Buero, Seite } from './blatt';
+import type { Buero, Seite, Ziel } from './blatt';
 import { vermischtes } from './vermischtes';
 import { druckbild, klammer, passbild } from './zeichnung';
 
@@ -13,12 +13,13 @@ const ZEILEN = 40;
 
 /** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief, Chronik, der Vergleich mit dem ersten Tag und im Wahlkampf die Plakatwand, ganz unten das Album */
 export class Presse implements Seite {
-  /** Nummer der aufgeschlagenen Ausgabe, null = immer die neueste */
+  /** Nummer der aufgeschlagenen Ausgabe, null = immer die neueste. Wer das Büro verlässt, findet danach wieder die neueste. */
   private ausgabe: number | null = null;
   private filter: Auswahl = 'alles';
   private alle = false;
 
   constructor(private readonly b: Buero) {}
+  ziele({ ausgabe }: Ziel): void { this.ausgabe = ausgabe ?? null; }
   vergiss(): void { this.ausgabe = null; this.filter = 'alles'; this.alle = false; }
 
   zeige(): HTMLElement {

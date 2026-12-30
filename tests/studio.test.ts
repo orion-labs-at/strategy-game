@@ -6,6 +6,7 @@ import { Duell } from '../src/oberflaeche/duell';
 import { Entscheidungskarte } from '../src/oberflaeche/entscheidungskarte';
 import { Leitstand } from '../src/oberflaeche/leitstand';
 import { studiobild } from '../src/oberflaeche/portraet';
+import { Schlange } from '../src/oberflaeche/schlange';
 import { neuesSpiel, zitat, type Spiel } from '../src/schnittstelle';
 import { GEGNER } from '../src/werte/gegner';
 import { DUELLRAHMEN, GEGNERRAHMEN } from '../src/werte/gegnertexte';
@@ -13,7 +14,7 @@ import { WAHL } from '../src/werte/politik';
 import { Element, seite } from './seite';
 
 let jetzt = 0;
-beforeEach(() => { seite.body = new Element('body'); seite.activeElement = seite.body; jetzt = 1e4; vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.spyOn(performance, 'now').mockImplementation(() => jetzt); });
+beforeEach(() => { seite.body = new Element('body'); seite.activeElement = seite.body; jetzt = 1e4; vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.stubGlobal('HTMLElement', Element); vi.stubGlobal('window', new Element('window')); vi.stubGlobal('ResizeObserver', class { observe(): void {} }); vi.spyOn(performance, 'now').mockImplementation(() => jetzt); });
 
 const PARTEIEN = ['arbeiterpartei', 'hofbund', 'wirtschaft'] as const, SENDUNG = WAHL.erste - GEGNER.duell, LAND = JSON.stringify(neuePartie(7, profilVon('westdeutschland'), 'land'));
 /** Ein Land im Monat der Sendung, die Uhr läuft. `drin`: Du bist schon ins Studio gegangen. */
@@ -30,7 +31,7 @@ function land(partei: Gegenlauf['partei'] = 'arbeiterpartei', drin = true, hunge
 /** Der Teil des Leitstands, den das Studio braucht. Uhr und Befehle sind die echten. */
 function studio(spiel = land(), satire = true) {
   const wege: unknown[][] = [], l: Leitstand = Object.create(Leitstand.prototype), wurzel = new Element('main');
-  Object.assign(l, { spiel, wurzel, einstellungen: { satire }, menue: { offen: false }, ende: { offen: false }, akte: { offen: false, haelt: false }, staat: { offen: false, auftritt: false, merkeBefehl: () => {} }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
+  Object.assign(l, { spiel, wurzel, einstellungen: { satire, anhalten: true }, menue: { offen: false }, ende: { offen: false }, staat: { offen: false, auftritt: false, merkeBefehl: () => {} }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, akte: { offen: false, haelt: false }, berater: { fuehrtEin: false }, buehne: { startLaeuft: false }, leiste: { spricht: false }, schlange: new Schlange(() => false, () => false), ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
   l.zeigeAn();
   const duell = new Duell(l), dialog = seite.body.childNodes.at(-1) as Element;
   Object.assign(l, { duell });
@@ -65,6 +66,25 @@ describe('Die Uhr', () => {
     expect([duell.offen, l.laeuft]).toEqual([false, true]);
     warte(2);
     expect(l.lage.zeit.anteil).toBeGreaterThan(0);
+  });
+
+  it('steht schon, solange die Einladung offen vor dir liegt, bis du antwortest oder sie weglegst', () => {
+    for (const weg of ['Später entscheiden', 'Elsbeth Wiegand schicken', 'Ins Studio gehen']) {
+      const { l, duell, wurzel, warte } = studio(land('arbeiterpartei', false)), akte = new Entscheidungskarte(l), kasten = wurzel.alle('akte')[0];
+      Object.assign(l, { akte, zeigeAn: () => { l.lage = l.spiel.lage(); akte.aktualisiere(); } });
+      expect(l.laeuft, 'noch liegt sie nicht da').toBe(true);
+      l.zeigeAn();
+      expect([akte.offen, akte.haelt, l.laeuft, l.lage.zeit.pause]).toEqual([true, true, false, false]);
+      expect(kasten.text).toContain('Die Uhr steht so lange.');
+      const vorher = l.spiel.speichern();
+      warte(60);
+      expect(l.spiel.speichern()).toBe(vorher);
+      kasten.alle('button').find(k => k.text.startsWith(weg))!.onclick!();
+      expect([duell.offen, l.laeuft], weg).toEqual([weg.startsWith('Ins'), !weg.startsWith('Ins')]);
+      warte(2);
+      expect(l.spiel.speichern() === vorher).toBe(false);
+      expect(l.lage.zeit.anteil > 0).toBe(!duell.offen);
+    }
   });
 
   it('steht auch, wenn du mitten in der Sendung gehst, und danach geht es bei derselben Frage weiter', () => {

@@ -49,6 +49,7 @@ export class Wahlkampf implements Seite {
         h('strong', {}, fuelle(x.jetzt > x.damals ? T.standMehr : T.stand, { n: x.jetzt, damals: x.damals })), wo),
       v.loesung && h('div', { class: 'bu-tun', 'data-merk': 'tun' }, h('p', {}, v.zugegeben && `${v.zugegeben} `, v.loesung), !x && wo,
         v.punkte > 0 && h('b', { class: 'nein', 'data-merk': 'punkte' }, minus(v.punkte))),
+      v.radio && h('p', { class: 'bu-leise', 'data-merk': 'radio' }, v.radio),
       v.stempel && h('i', { class: 'bu-abdruck' }, v.stempel));
   }
 
@@ -76,6 +77,7 @@ export class Wahlkampf implements Seite {
     const { naechste: n, duell: d } = g, { kosten } = this.b.politik.besuch;
     return h('section', { class: 'bu-bogen bu-reise', 'aria-label': satz(T.ueberReise, g) },
       h('h2', {}, satz(T.ueberReise, g)),
+      !d && g.radio && h('div', { class: 'bu-naechste', 'data-merk': 'radio' }, h('strong', {}, fuelle(T.kalenderDuell, { monat: g.radio })), h('p', {}, satz(T.radio, g))),
       d && h('div', { class: 'bu-naechste', 'data-merk': 'studio' },
         h('strong', {}, `${DUELLRAHMEN.einladung.titel}${d.laeuft ? `: ${d.rundenzahl}` : ''}`),
         !d.laeuft && h('p', {}, d.schluss),

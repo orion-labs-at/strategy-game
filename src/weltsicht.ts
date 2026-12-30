@@ -5,7 +5,7 @@
 import {
   aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
@@ -380,6 +380,13 @@ export function versprechensfolgen(p: Partie, s: Staat): Folge[] {
   return [{ text: `sofort +${rund(sofort)} bei allen`, gut: true }, { text: `gehalten +${rund(gehalten)} bei allen`, gut: true }, { text: `gebrochen −${rund(kommtAn(s, gebrochen))} bei allen`, gut: false }];
 }
 
+/** Was im Radioduell auf dem Spiel steht, so wie es heute ankäme, für die Einladung und fürs Studio */
+export function duelleinsatz(s: Staat, g: Gegenlauf) {
+  const T = DUELLRAHMEN.einladung, letzte = g.reise.find(r => r.monat === g.wahl - 1), punkte = GEGNER.staerke * GEGNER.studio.land;
+  const worte = { ...gegnerworte(g.partei), plus: `+${rund(punkte)}`, minus: `−${rund(kommtAn(s, -punkte))}`, im: letzte ? imBezirk(s.bezirke[letzte.bezirk].name) : '' };
+  return { worte, leer: letzte?.leer, einsatz: fuelle(T.einsatz, { ...worte, rede: letzte && !letzte.leer ? fuelle(T.rede, worte) : '' }) };
+}
+
 export function entscheidungen(p: Partie): Entscheidung[] {
   const s = p.staaten[SPIELER], m = monat(p), liste: Entscheidung[] = [], allein = p.umfang === 'land';
   const ohne = { absender: null, bezirk: -1, ursache: null, erinnerung: null };
@@ -423,12 +430,12 @@ export function entscheidungen(p: Partie): Entscheidung[] {
   }
   const gegen = gegenlauf(s);
   if (gegen && !gegen.duell && m === gegen.wahl - GEGNER.duell) {
-    const T = DUELLRAHMEN.einladung, [wer] = [...GRUPPENLISTE].sort((a, b) => s.politik.stimmung[a] - s.politik.stimmung[b]);
+    const T = DUELLRAHMEN.einladung, [wer] = [...GRUPPENLISTE].sort((a, b) => s.politik.stimmung[a] - s.politik.stimmung[b]), { worte, leer, einsatz } = duelleinsatz(s, gegen);
     liste.push({
-      schluessel: `d-${gegen.wahl}`, art: 'duell', titel: T.titel, text: fuelle(T.text, gegnerworte(gegen.partei)), in: 1, ...ohne, ursache: fuelle(T.ursache, { gruppe: GRUPPEN[wer].name, n: ganzeProzent(s.politik.stimmung[wer]) }),
+      schluessel: `d-${gegen.wahl}`, art: 'duell', titel: T.titel, text: fuelle(`${T.text} ${einsatz}${leer ? ` ${T.redeLeer}` : ''}`, worte), in: 1, ...ohne, ursache: fuelle(T.ursache, { gruppe: GRUPPEN[wer].name, n: ganzeProzent(s.politik.stimmung[wer]) }),
       wahlen: [
         { name: T.weg, text: T.wegText, folgen: [{ text: 'keine Folgen', gut: true }], grund: null, aktion: { art: 'duell', runde: 0, antwort: 0 } },
-        { name: T.hin, text: T.hinText, folgen: [{ text: T.hinFolge, gut: true }, { text: T.hinRisiko, gut: false }], grund: null, aktion: { art: 'duell', runde: 0, antwort: 1 } },
+        { name: T.hin, text: T.hinText, folgen: [{ text: `gewonnen ${worte.plus} bei allen`, gut: true }, { text: `verloren ${worte.minus} bei allen`, gut: false }], grund: null, aktion: { art: 'duell', runde: 0, antwort: 1 } },
       ],
     });
   }

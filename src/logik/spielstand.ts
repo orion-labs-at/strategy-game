@@ -92,14 +92,14 @@ function istHeil(p: Partie): boolean {
       : (v.ende === 'gross' || v.ende === 'buendnis') && datum(v.da) && (v.bezirk === -1 || !!s.bezirke[v.bezirk!]) && (v.wahl === undefined || !!ereigniswerte(v.ende === 'gross' ? hoehepunktVon(v.art) : buendnisVon(v.art)).wahlen[v.wahl])))
       && (wach.length < 2 || wach.length === 2 && gegnerVon(wach[0].art) === wach[1].art);
   };
-  // Im Radio wird nur gefragt, was auch auf dem Tisch liegt. Zugegeben ist ein Vorwurf nur dort, und nur wer dick aufgetragen hat, wird geprüft.
+  // Im Radio wird nur gefragt, was auch auf dem Tisch liegt. Zugegeben ist ein Vorwurf nur dort, und wer dick aufgetragen hat, ist genau ab dem Monat danach geprüft.
   const duellHeil = ({ duell: d, wahl, vorwuerfe, versprechen }: Gegenlauf) => {
     const zugegeben = vorwuerfe.filter(v => v.zu !== undefined);
     if (d === undefined) return !zugegeben.length;
-    if (!d || monat(p) < wahl - GEGNER.duell || ![d.fragen, d.belege, d.antworten].every(Array.isArray) || ![d.vertreten, d.geprueft].every(x => x === undefined || x === true)) return false;
+    if (!d || monat(p) < wahl - GEGNER.duell || ![d.fragen, d.belege, d.antworten].every(Array.isArray) || ![d.vertreten, d.geprueft].every(x => x === undefined || x === true) || (d.vertreten ? d.vorher !== undefined : !zahl(d.vorher))) return false;
     const { fragen, belege, antworten } = d, passt = (f: unknown) => istDuellfrage(f) && (f === 'zukunft' || f === 'uebernommen' ? !!versprechen : f === 'kurios' || f === 'stolz' || f === 'ausblick' || vorwuerfe.some(v => v.art === f));
     return fragen.length === (d.vertreten ? 0 : GEGNER.studio.runden) && new Set(fragen).size === fragen.length && fragen.every(passt) && belege.length === fragen.length && belege.every(x => typeof x === 'boolean')
-      && antworten.length <= fragen.length && antworten.every((a, i) => a === 0 || a === 1 || a === 2 && !OHNE_FLUNKERN.includes(fragen[i])) && (!d.geprueft || antworten.includes(2)) && zugegeben.every(v => v.zu === true && antworten[fragen.indexOf(v.art)] === 1);
+      && antworten.length <= fragen.length && antworten.every((a, i) => a === 0 || a === 1 || a === 2 && !OHNE_FLUNKERN.includes(fragen[i])) && !!d.geprueft === (antworten.includes(2) && monat(p) > wahl - GEGNER.duell) && zugegeben.every(v => v.zu === true && antworten[fragen.indexOf(v.art)] === 1);
   };
   // Eine Gegenkandidatur gibt es nur in `land` und nur, solange gewählt wird. `was` nennt, worum es beim Vorwurf geht, und nicht jeder braucht das.
   const gegnerHeil = ({ gegner: g, bezirke }: Staat) => {

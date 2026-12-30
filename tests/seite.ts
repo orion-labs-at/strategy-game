@@ -15,6 +15,10 @@ export class Element extends Knoten {
   hasAttribute(k: string): boolean { return this.merkmale.has(k); }
   setAttribute(k: string, v: string): void { this.merkmale.set(k, v); }
   removeAttribute(k: string): void { this.merkmale.delete(k); }
+  get hidden(): boolean { return this.hasAttribute('hidden'); }
+  set hidden(an: boolean) { this.toggleAttribute('hidden', an); }
+  toggleAttribute(k: string, an: boolean): void { if (an) this.setAttribute(k, ''); else this.removeAttribute(k); }
+  readonly classList = { toggle: (): void => {} };
   append(...neue: (Knoten | string)[]): void { for (const k of neue) this.insertBefore(typeof k === 'string' ? Object.assign(new Knoten('#text', 3), { nodeValue: k }) : k, null); }
   insertBefore(k: Knoten, vor: Knoten | null): void { k.remove(); k.parentNode = this; this.childNodes.splice(vor ? this.childNodes.indexOf(vor) : this.childNodes.length, 0, k); }
   cloneNode(): Element { const k = new Element(this.nodeName); for (const a of this.attributes) k.setAttribute(a.name, a.value); k.innerHTML = this.innerHTML; return k; }
@@ -22,6 +26,7 @@ export class Element extends Knoten {
   alle(klasse: string): Element[] { return this.childNodes.flatMap(k => k instanceof Element ? [...` ${k.getAttribute('class')} ${k.nodeName} `.includes(` ${klasse} `) ? [k] : [], ...k.alle(klasse)] : []); }
   /** Versteht nur Klassen, durch Kommas getrennt. */
   querySelector(wahl: string): Element | null { return wahl.split(', ').flatMap(w => this.alle(w.replace(/^\./, '').replace(/:not.*$/, '')))[0] ?? null; }
+  querySelectorAll(wahl: string): Element[] { return this.alle(wahl.replace(/^\./, '')); }
   focus(): void { seite.activeElement = this; }
   addEventListener(art: string, f: (e: object) => void): void { this.hoerer.set(art, [...this.hoerer.get(art) ?? [], f]); }
   melde(art: string, e: object = {}): void { for (const f of this.hoerer.get(art) ?? []) f(e); }

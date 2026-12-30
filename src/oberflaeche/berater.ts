@@ -160,7 +160,7 @@ export class Berater {
     const { leitstand } = this, { ziel, aktion } = r, tu = (name: string, f: () => void): [string, () => void] => [name, () => { f(); this.male(true); }];
     // Was sich mit einem Klick erledigen lässt, ohne dass etwas zu entscheiden bliebe. Gesetze gehören ins Büro, Besuche auch, außer die Gegenseite redet dort.
     const sofort = aktion?.art === 'handelsregel' || aktion?.art === 'steuer' ? tu('So machen', () => { leitstand.tue(aktion); })
-      : r.fehlt ? null : aktion?.art === 'besuch' && gegner(leitstand)?.reise.some(x => x.offen && x.bezirk === aktion.bezirk) ? tu(fuelle(GEGNERRAHMEN.hinfahren, { kosten: leitstand.spiel.politik().besuch.kosten }), () => { leitstand.tue(aktion); })
+      : r.fehlt ? null : aktion?.art === 'besuch' && gegner(leitstand)?.reise.some(x => x.offen && x.bezirk === aktion.bezirk) ? tu(fuelle(GEGNERRAHMEN.hinfahren, { ort: leitstand.lage.staat.bezirke[aktion.bezirk].name, kosten: leitstand.spiel.politik().besuch.kosten }), () => { leitstand.tue(aktion); })
       : aktion?.art === 'raeumeStadt' ? tu('Alles räumen', () => { if (ziel?.art === 'raeumen') leitstand.zeigeFeld(ziel.feld); leitstand.tue(aktion); })
       : ziel?.art === 'bauen' && ziel.feld >= 0 ? tu('Hier bauen', () => { leitstand.baueGleich(ziel.typ, ziel.feld); }) : null;
     return el('article', { class: r.dringend ? 'dringend' : '' }, el('strong', {}, r.dringend ? el('i', { class: 'eilt' }, 'Eilt') : null, r.text), el('p', {}, r.grund), r.fehlt ? el('p', { class: 'achtung' }, r.fehlt) : null,

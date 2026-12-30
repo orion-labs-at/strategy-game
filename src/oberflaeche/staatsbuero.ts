@@ -60,7 +60,7 @@ export class Staatsbuero implements Buero {
     this.leitstand.kurioses.schliesse();
     this.stand = '';
     document.body.classList.toggle('staat-offen', offen);
-    if (!offen) return;
+    if (!offen) { this.seiten.presse.ziele!({}); return; }
     this.aktualisiere();
     this.kasten.focus({ preventScroll: true });
   }

@@ -3,7 +3,7 @@ import type { Bueroblatt, Leitstand } from '../leitstand';
 import type { Tendenz } from './tendenz';
 
 /** Worauf ein Blatt gleich zeigen soll, wenn es von woanders aufgeschlagen wird */
-export interface Ziel { bezirk?: number; gruppe?: Gruppe; gesetz?: Gesetz; stufe?: number; steuer?: Steuer; satz?: number }
+export interface Ziel { bezirk?: number; gruppe?: Gruppe; gesetz?: Gesetz; stufe?: number; steuer?: Steuer; satz?: number; /** Nummer einer Zeitung */ ausgabe?: number }
 
 /** Was jedes Blatt vom Büro bekommt */
 export interface Buero {

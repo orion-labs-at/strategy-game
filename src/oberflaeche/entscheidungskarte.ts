@@ -19,14 +19,14 @@ const FOTO = { breite: 840, hoehe: 330 }, FOTO_MS = 60;
 const FOTOTEXT: Record<Stadtstil, string> = { alt: 'So sieht die Stadt danach aus: Marktplatz mit Brunnen, Giebelhäuser mit roten Ziegeldächern', neu: 'So sieht die Stadt danach aus: breite Straße mit Autos, helle Häuser mit flachen Dächern' };
 
 /** Bei diesen Fragen steht die Uhr, solange sie offen daliegen. Stadtbild und Angebote eilen nie. */
-const GROSS: readonly Entscheidung['art'][] = ['ereignis', 'versprechen', 'duell'];
+const GROSS: readonly Entscheidung['art'][] = ['ereignis', 'versprechen'];
 
 /** „Alt oder neu?“ für alle Städte fragt der Minister selbst, als Blase neben seinem Gesicht. Hier wartet sie still. */
 const grundsatz = (e: Entscheidung): boolean => e.wahlen[0]?.aktion.art === 'stadtfrage';
 const merkschluessel = (e: Entscheidung): string => draengt(e) ? `${e.schluessel}!` : e.schluessel;
 
 /**
- * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen, Innenstädte. Das Spiel läuft weiter.
+ * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen, Innenstädte. Nur bei großen Fragen steht die Uhr.
  * Von selbst erscheint nur, was eine Frist hat, und nur über dem freien Land. Alles andere wartet als Knopf oben und als Depesche auf dem Schreibtisch.
  */
 export class Entscheidungskarte {
@@ -63,8 +63,9 @@ export class Entscheidungskarte {
   private nimmZurueck(e: Entscheidung): void { this.spaeter.delete(e.schluessel); this.spaeter.delete(`${e.schluessel}!`); }
 
   get offen(): boolean { return !this.kasten.hidden; }
-  /** Eine große Frage liegt offen da. Dann wartet das Land, bis geantwortet oder „Später“ gewählt ist. */
-  get haelt(): boolean { return !!this.zeigt && this.offen && this.leitstand.haeltAn && GROSS.includes(this.zeigt.art); }
+  /** Vor einer großen Frage wartet das Land, bis geantwortet oder „Später“ gewählt ist. Das Studio wartet nur diesen einen Monat, deshalb gilt das für die Einladung auch bei „Viel“. */
+  private wartetDasLand(e: Entscheidung): boolean { return e.art === 'duell' ? this.leitstand.einstellungen.anhalten : this.leitstand.haeltAn && GROSS.includes(e.art); }
+  get haelt(): boolean { return !!this.zeigt && this.offen && !this.gestempelt && this.wartetDasLand(this.zeigt); }
   /** Eine Innenstadt eilt nie. Wer sie weglegt, wird nicht weiter an sie erinnert. Sie bleibt auf dem Schreibtisch und an ihrem Rathaus. */
   readonly meldetSich = (e: Entscheidung): boolean => e.art !== 'innenstadt' || !this.spaeter.has(e.schluessel) && !grundsatz(e);
   private rolle(): void { zeigeRest(this.kasten.querySelector('.akte-mitte')); }
@@ -136,7 +137,7 @@ export class Entscheidungskarte {
     const ziel = this.rufer;
     this.rufer = null;
     if (ziel instanceof HTMLElement && ziel.isConnected && ziel.offsetParent) ziel.focus({ preventScroll: true });
-    else this.leitstand.wurzel.querySelector<HTMLElement>('.buero:not([hidden])')?.focus({ preventScroll: true });
+    else this.leitstand.fangeFokus();
   }
 
   private zeichne(e: Entscheidung, weitere: number): void {
@@ -159,7 +160,7 @@ export class Entscheidungskarte {
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
           minister && h('button', { class: 'bu-verweis', 'data-merk': 'gib', onclick: () => this.gib(minister.aktion) }, fuelle(AKTE.du, { name: minister.rat.name })),
           e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),
-          h('span', {}, s ? '' : `${this.leitstand.haeltAn && GROSS.includes(e.art) ? 'Solange steht die Uhr. ' : ''}${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
+          h('span', {}, s ? '' : `${this.wartetDasLand(e) ? 'Die Uhr steht so lange. ' : ''}${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
     this.malFotos();
     this.rolle();
   }
