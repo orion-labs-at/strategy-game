@@ -197,15 +197,15 @@ export class Schlachtbuehne {
     this.zeigeZone(k, a.zeigt === 'aufstellung');
 
     const { info } = this.maler; info.reset(); this.maler.render(this.szene, this.kamera.auge); this.netz.erledigt(); this.zaehler.aufrufe = info.render.calls; this.zaehler.dreiecke = info.render.triangles;
-    this.schilder.zeichne(this.schilderlage(k, a, erstes || ruhig ? 1 : 1 - Math.exp(-echt * 9)));
+    this.schilder.zeichne(this.schilderlage(k, a, erstes || ruhig ? 1 : 1 - Math.exp(-echt * 9), ruhig ? 1 / 30 : echt));
   }
 
-  private schilderlage(k: Schlacht, a: Schlachtauftrag, eile: number): Schilderlage {
+  private schilderlage(k: Schlacht, a: Schlachtauftrag, eile: number, vergangen: number): Schilderlage {
     const gewaehlt = this.verbaende.filter(v => a.auswahl.includes(v.nr)), rohr = gewaehlt.find(v => v.art === 'artillerie') ?? gewaehlt[0], b = this.stadt.breite, zeigt = a.zeigt ?? null, fokus = a.zieht?.feld ?? a.zeiger?.feld ?? (gewaehlt[0] ? Math.round(gewaehlt[0].lage[1]) * b + Math.round(gewaehlt[0].lage[0]) : -1);
     const stehen = new Set(this.zustand.barrikaden.map(s => s.stelle));
     return {
       // Zwischen zwei Schritten der Regeln wandern die Schilder so weich wie die Figuren.
-      verbaende: this.verbaende.map(v => ({ ...v, lage: [v.vorher[0] + (v.lage[0] - v.vorher[0]) * a.rest, v.vorher[1] + (v.lage[1] - v.vorher[1]) * a.rest] })), belegt: a.belegt, eile, viertel: viertelstaende(k, this.wir).map(v => ({ ...v, mitte: this.stadt.viertel[v.nr].mitte })), auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, pfeil: a.pfeil ?? null, rahmen: a.rahmen ?? null, zieht: a.zieht ?? null,
+      verbaende: this.verbaende.map(v => ({ ...v, lage: [v.vorher[0] + (v.lage[0] - v.vorher[0]) * a.rest, v.vorher[1] + (v.lage[1] - v.vorher[1]) * a.rest] })), belegt: a.belegt, eile, vergangen, viertel: viertelstaende(k, this.wir).map(v => ({ ...v, mitte: this.stadt.viertel[v.nr].mitte })), auswahl: a.auswahl, zeiger: a.zeiger?.verband ?? -1, pfeil: a.pfeil ?? null, rahmen: a.rahmen ?? null, zieht: a.zieht ?? null,
       reichweite: rohr && (zeigt === 'reichweite' || zeigt === 'aufstellung' && rohr.art === 'artillerie') ? { ort: a.zieht?.nr === rohr.nr ? [a.zieht.feld % b, Math.floor(a.zieht.feld / b)] : rohr.lage, weit: REICHWEITE[rohr.art], name: rohr.name } : null,
       schilde: (zeigt === 'deckung' || a.zieht) && fokus >= 0 ? this.schilde(k, fokus) : [],
       stellen: zeigt === 'aufstellung' && this.wir === 1 ? this.stadt.stellen.map(s => ({ nr: s.nr, ort: s.felder[Math.floor(s.felder.length / 2)], name: s.name, steht: stehen.has(s.nr), hell: a.zeiger?.stelle === s.nr })) : [], grenze: zeigt === 'aufstellung' ? this.grenze : null,

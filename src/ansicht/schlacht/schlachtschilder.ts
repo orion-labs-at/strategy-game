@@ -17,6 +17,8 @@ export const WAFFEN: Readonly<Record<Truppenart, string>> = {
 const KOPF = 64, FUSS = 96;
 type Ort2 = { x: number; y: number };
 /** Wohin ein Verbandsschild ausweicht, von nah nach fern in Bildpunkten. Nach oben lieber als nach unten, dort stehen die eigenen Leute. */
+/** So viele Sekunden hält ein Schild seinen Platz, auch wenn gerade jemand davorsteht */
+const GEDULD = 1;
 const umweg = (o: Ort2): number => Math.hypot(o.x, o.y * (o.y > 0 ? 1.7 : 1.1));
 const AUSWEGE: readonly Ort2[] = Array.from({ length: 27 * 22 }, (_, i) => ({ x: (i % 27 - 13) * 22, y: (Math.floor(i / 27) - 12) * 14 })).sort((a, b) => umweg(a) - umweg(b));
 const trifft = (a: Kasten, b: Kasten): boolean => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
@@ -25,10 +27,12 @@ const trifft = (a: Kasten, b: Kasten): boolean => Math.abs(a.x - b.x) < (a.w + b
  * Reicht der Platz nicht für alles, deckt es lieber Figuren zu als ein anderes Schild oder die Bedienung.
  */
 export function schildplatz(q: Ort2, w: number, h: number, breite: number, belegt: readonly Kasten[], leute: readonly Kasten[], bisher?: Ort2, suche = true): Ort2 {
-  const amRand = q.x < 0 || q.x > breite, frei = (o: Ort2, mit: boolean): boolean => { const k = { x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h }; return (amRand || k.x - w / 2 > 2 && k.x + w / 2 < breite - 2) && !belegt.some(b => trifft(k, b)) && !(mit && leute.some(b => trifft(k, b))); };
-  const bleibt = !!bisher && frei(bisher, true);
+  const amRand = q.x < 0 || q.x > breite, frei = (o: Ort2, mit: boolean, eng = 0): boolean => { const k = { x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w: w - eng, h: h - eng }; return (amRand || k.x - w / 2 > 2 && k.x + w / 2 < breite - 2) && !belegt.some(b => trifft(k, b)) && !(mit && leute.some(b => trifft(k, b))); };
+  const bleibt = !!bisher && frei(bisher, true, 8);
   if (bleibt && (!suche || umweg(bisher) <= 30)) return bisher;
-  const best = AUSWEGE.find(o => frei(o, true)) ?? (bisher && frei(bisher, false) ? bisher : AUSWEGE.find(o => frei(o, false))) ?? AUSWEGE[0];
+  // Nah am Verband und nah am alten Platz, damit ein Umzug kurz ist
+  const suchePlatz = (mit: boolean): Ort2 | undefined => { let best: Ort2 | undefined, wert = Infinity; for (const o of AUSWEGE) { const u = umweg(o); if (u >= wert) break; const n = u + (bisher ? 0.5 * Math.hypot(o.x - bisher.x, o.y - bisher.y) : 0); if (n < wert && frei(o, mit)) { best = o; wert = n; } } return best; };
+  const best = suchePlatz(true) ?? (bisher && frei(bisher, false) ? bisher : suchePlatz(false)) ?? AUSWEGE[0];
   return bleibt && umweg(best) >= umweg(bisher) - 24 ? bisher : best;
 }
 
@@ -50,8 +54,8 @@ export interface Schilderlage {
   grenze: readonly Punkt[] | null;
   /** Felder der Bedienung in Bildpunkten, x und y sind die Mitte. Kein Schild verschwindet dahinter. */
   belegt?: readonly Kasten[];
-  /** Wie weit ein ausweichendes Schild in diesem Bild zu seinem neuen Platz rückt, 1 heißt: sofort */
-  eile: number;
+  /** Wie weit ein ausweichendes Schild in diesem Bild zu seinem neuen Platz rückt, 1 heißt: sofort. Und wie viele Sekunden seit dem letzten Bild vergangen sind. */
+  eile: number; vergangen: number;
 }
 
 /** Alles, was flach über der Stadt liegt: Befehle, Reichweite, Schilder der Verbände und Viertel. Schrift bleibt in jeder Entfernung gleich groß. */
@@ -61,7 +65,7 @@ export class Schlachtschilder {
   private treffer: { nr: number; x: number; y: number; w: number; h: number }[] = [];
   private stellen: { nr: number; x: number; y: number }[] = [];
   /** Versatz je Verbandsschild: wohin es soll und wo es gerade ist */
-  private readonly versatz = new Map<number, { soll: Ort2; ist: Ort2 }>(); private bild = 0;
+  private readonly versatz = new Map<number, { soll: Ort2; ist: Ort2; unruhe: number }>(); private bild = 0; private uhr = 0; private bedienung: readonly Kasten[] = [];
   private breite = 1; private hoehe = 1;
   constructor(private readonly leinwand: HTMLCanvasElement, private readonly kamera: Kamera, private readonly g: Grundriss, private readonly gross: number) {
     this.c = leinwand.getContext('2d')!; this.pfade = { infanterie: new Path2D(WAFFEN.infanterie), panzer: new Path2D(WAFFEN.panzer), artillerie: new Path2D(WAFFEN.artillerie) };
@@ -79,7 +83,7 @@ export class Schlachtschilder {
 
   zeichne(l: Schilderlage): void {
     const { c, breite: b, hoehe: h } = this, belegt: Kasten[] = [{ x: b / 2, y: KOPF / 2, w: b, h: KOPF }, ...l.belegt ?? [{ x: b / 2, y: h - FUSS / 2, w: b, h: FUSS }]]; this.bild++;
-    c.clearRect(0, 0, b, h); c.lineJoin = c.lineCap = 'round'; c.globalAlpha = 1; this.treffer = []; this.stellen = [];
+    this.uhr += l.vergangen; this.bedienung = [...belegt]; c.clearRect(0, 0, b, h); c.lineJoin = c.lineCap = 'round'; c.globalAlpha = 1; this.treffer = []; this.stellen = [];
     if (l.reichweite) this.reichweite(l.reichweite, belegt);
     for (const v of l.verbaende) if (l.auswahl.includes(v.nr) && !l.pfeil?.wege.some(w => w.nr === v.nr)) this.laufend(v);
     if (l.pfeil) this.befehl(l.pfeil, belegt);
@@ -177,9 +181,11 @@ export class Schlachtschilder {
     }
   }
 
+  /** Ein Schild zieht erst um, wenn ihm sein Platz eine Weile nicht mehr passt. Wer nur vorbeiläuft, scheucht keines auf. */
   private weiche(nr: number, q: Ort2, w: number, h: number, belegt: Kasten[], leute: readonly Kasten[], eile: number): Kasten {
-    const s = this.versatz.get(nr), soll = schildplatz(q, w, h, this.breite, belegt, leute, s?.soll, (this.bild + nr * 5) % 20 === 0), an = (o: Ort2): Kasten => ({ x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h });
-    const ist = s ? { x: s.ist.x + (soll.x - s.ist.x) * eile, y: s.ist.y + (soll.y - s.ist.y) * eile } : soll; this.versatz.set(nr, { soll, ist }); belegt.push(an(soll));
+    const s = this.versatz.get(nr), prueft = (this.bild + nr * 5) % 20 === 0, neu = schildplatz(q, w, h, this.breite, belegt, leute, s?.soll, prueft), will = !!s && neu !== s.soll, an = (o: Ort2): Kasten => ({ x: q.x + o.x, y: q.y - h / 2 - 6 + o.y, w, h });
+    const unruhe = !will && prueft || !s ? Infinity : will ? Math.min(s.unruhe, this.uhr) : s.unruhe, wartet = will && this.uhr - unruhe < (this.bedienung.some(b => trifft(b, an(s.soll))) ? GEDULD / 4 : GEDULD), soll = wartet ? s.soll : neu;
+    const ist = s ? { x: s.ist.x + (soll.x - s.ist.x) * eile, y: s.ist.y + (soll.y - s.ist.y) * eile } : soll; this.versatz.set(nr, { soll, ist, unruhe: soll === s?.soll ? unruhe : Infinity }); belegt.push(an(soll));
     // Auch unterwegs verschwindet keines unter der Kopfleiste.
     const k = an(ist); return { ...k, y: Math.max(k.y, KOPF + h / 2 + 4) };
   }
