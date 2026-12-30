@@ -66,10 +66,10 @@ export class Gefechtslauf {
 
   /** Lässt so viele Sekunden vergehen. Nach jedem Schritt der Regeln kommt einmal, was darin geschah. */
   vergehe(sekunden: number, jeSchritt: (liste: Ereignis[]) => void = () => {}): void {
-    if (this.steht) return;
+    /* Bei einer Frage und am Schluss geht der letzte Schritt noch weich zu Ende. */
+    if (this.steht) { if (!this.pause && this.phase !== 'aufstellung') this.rest = Math.min(1, this.rest + sekunden * this.tempo / SCHRITT); return; }
     this.rest += sekunden * this.tempo / SCHRITT;
     while (this.rest >= 1 && !this.steht) { this.rest--; schritt(this.k); jeSchritt(ereignisse(this.k, this.wir)); }
-    if (this.steht) this.rest = 1;
     this.siebe();
   }
 
@@ -159,7 +159,7 @@ export class Gefechtslauf {
   }
   setzeGeneral(an: boolean): void { befiehl(this.k, this.wir, { art: 'general', an }); this.brichAb(); }
   antworte(ja: boolean): Ergebnis { return befiehl(this.k, this.wir, { art: 'antwort', ja }); }
-  gibAuf(): void { befiehl(this.k, this.wir, { art: 'aufgeben' }); this.rest = 1; }
+  gibAuf(): void { befiehl(this.k, this.wir, { art: 'aufgeben' }); }
 
   /* ---------- Besprechung und Aufstellung ---------- */
 
