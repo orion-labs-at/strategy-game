@@ -84,8 +84,8 @@ function stuhl(p: Partie, s: Staat, amt: Amt): Stuhlansicht {
 function urteilssatz({ urteil, monate, frist, geld, imMonat, vorhaben, zuTeuer }: Schaetzung, x: Minister): string {
   const n = (z: number) => z === 1 ? 'einen Monat' : `${z} Monate`, kosten = imMonat > 0 ? ` Das kostet rund ${imMonat} Geld im Monat.` : geld ? ` Das kostet rund ${geld} Geld.` : '';
   if (!vorhaben) return `Das kommt fast von selbst.${kosten}`;
-  if (zuTeuer) return `Das gibt die Kasse bis zur Wahl nicht her.${kosten}`;
   if (urteil === 'nicht') return monate > frist ? `Allein nicht zu schaffen: ${nameVon(x)} bräuchte etwa ${n(monate)}, Zeit sind ${frist}. Hilf mit.${kosten}` : `Allein nicht zu schaffen. Hilf mit.${kosten}`;
+  if (zuTeuer) return `Zu schaffen, aber bis zur Wahl ist dann die Kasse leer.${kosten}`;
   return `${urteil === 'knapp' ? 'Das wird knapp' : 'Das reicht'}: etwa ${n(monate)}, Zeit sind ${frist}.${kosten}`;
 }
 function aufgabe(p: Partie, s: Staat, amt: Amt, x: Minister): Stuhlansicht['aufgabe'] {
@@ -161,7 +161,7 @@ function sitzung(p: Partie, s: Staat): Sitzungsansicht | null {
 }
 /** Wem die angekündigte Akte gehört, sonst wem die offene gehören könnte */
 function akte(p: Partie, s: Staat): Kabinettsansicht['akte'] {
-  const { ereignis: e, naht: n } = s, art = e?.art ?? n?.art, amt = art && aktenamt(art)?.amt, da = !!amt && !!ministerVon(s, amt), an = !e && kabinettVon(s).akte?.art === art ? kabinettVon(s).akte!.an : 'dir';
+  const { ereignis: e, naht: n } = s, art = e?.art ?? n?.art, amt = art && aktenamt(art)?.amt, da = !!amt && !!ministerVon(s, amt), zugeteilt = kabinettVon(s).akte, an = !e && zugeteilt?.art === art && zugeteilt ? zugeteilt.an : 'dir';
   return art ? { titel: ereigniswerte(art).titel, an, in: e ? 0 : Math.max(0, n!.ab - monat(p)), aktion: an !== 'dir' ? { art: 'akte', an: 'dir' } : da ? { art: 'akte', an: 'minister' } : null } : null;
 }
 

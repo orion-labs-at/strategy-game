@@ -1,14 +1,15 @@
-import { AUFGABEN, AUFGABENLISTE, AUFGABENREGEL as R, AEMTER, ABWEG, aufgabenwerte, ministerwerte, MIT_BEZIRK, type Amt, type Aufgabe } from '../werte/kabinett';
+import { AUFGABEN, AUFGABENLISTE, AUFGABENREGEL as R, AEMTER, ABWEG, aufgabenwerte, KRAFT, ministerwerte, MIT_BEZIRK, WEITBLICK, WOCHEN, type Amt, type Aufgabe } from '../werte/kabinett';
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { BESUCH } from '../werte/politik';
 import { STROM } from '../werte/regionen';
 import { STEUERLISTE, STEUERREGEL } from '../werte/steuern';
 import { fuelle, imBezirk } from '../werte/themen';
+import { WOHNEN } from '../werte/wirtschaft';
 import { ZIELREGEL } from '../werte/ziele';
 import { imBau } from './bauplatz';
 import { notiere } from './chronik';
 import { eigenes, saldo, steuerfolgen, steuerProblem } from './haushalt';
-import { anzahl, baukosten, gebaeudeVon, monat } from './kennzahlen';
+import { anzahl, baukosten, eintraege, gebaeudeVon, monat } from './kennzahlen';
 import { dauersaldo } from './landrat';
 import { melde } from './meldungen';
 import { streikgefahr } from './politik';
@@ -79,20 +80,26 @@ export function auftragsproblem(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bez
   return bezirk !== undefined && MIT_BEZIRK.includes(was) && !s.bezirke[bezirk] ? 'Diesen Bezirk gibt es nicht.' : null;
 }
 
+/** So viel darf im Monat dauerhaft wegfallen, damit die Kasse bis zur Wahl reicht. */
+export const spielraum = (p: Partie, s: Staat): number => s.geld / Math.max(R.kassensturz, p.frei ? 0 : s.politik.wahl - monat(p)) + dauersaldo({ p, s });
+
 export interface Schaetzung { bis: number; /** Vorhaben, die es braucht, und Monate, die sie dauern */ vorhaben: number; monate: number; frist: number; /** Einmal und jeden Monat */ geld: number; imMonat: number; urteil: 'reicht' | 'knapp' | 'nicht'; /** So viel gibt die Kasse bis zur Wahl nicht her */ zuTeuer: boolean }
 /** Schafft er das? Die Rechnung stimmt immer, egal wer sie vorlegt. Reine Abfrage. `a`: die laufende Aufgabe, sonst eine neue */
 export function schaetze(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bezirk?: number, a?: Auftrag): Schaetzung {
   const x = ministerVon(s, amt)!, m = monat(p), w = aufgabenwerte(was), { koennen, geheimnis } = ministerwerte(x.wer), bis = a?.bis ?? fristende(p, s, was), frist = Math.max(0, bis - m), rest = w.menge - (a ? geschafft(p, s, a) : was === 'kasse' ? s.geld : 0);
-  const dazu = ohnehin(p, s, was, frist), vorhaben = Math.max(0, Math.ceil((rest - dazu) / w.jeVorhaben - 1e-9));
-  // Jedes zweite Vorhaben gehört der Aufgabe, bei manchen etwas weniger. Je Punkt Können sind es zwei im Jahr.
-  const je = 12 / (koennen * 2 / R.anteil) * (geheimnis.art === 'jasager' ? ABWEG.jasager / (ABWEG.jasager - 1) : 1);
+  const dazu = ohnehin(p, s, was, frist), bau = was === 'wohnungen' ? 'wohnhaus' as const : was === 'strom' ? 'kraftwerk' as const : null, preis = bau && baukosten(p, s, bau);
+  // Fehlt das Material, wird zuerst eingekauft.
+  const n = Math.max(0, Math.ceil((was === 'guteHaeuser' ? ladenluecke(s, m) : rest - dazu) / w.jeVorhaben - 1e-9)), vorhaben = n + Number(n > 0 && !!preis && eintraege(preis.kosten).some(([ware, menge]) => s.vorrat[ware] < menge));
+  // Jedes zweite Vorhaben gehört der Aufgabe, bei manchen etwas weniger.
+  const je = KRAFT.vorhaben / (koennen * WOCHEN.length) * R.anteil * (geheimnis.art === 'jasager' ? ABWEG.jasager / (ABWEG.jasager - 1) : 1);
   const steuer = was === 'steuernRunter' ? STEUERLISTE.reduce((n, t) => { const f = steuerfolgen(p, s.nr, t, s.steuern[t] - STEUERREGEL.schritt); return n + f.jetzt - f.einnahme; }, 0) / STEUERLISTE.length * Math.ceil(rest / STEUERREGEL.schritt) : 0;
-  const geld = was === 'raeumen' ? rest * gebaeudeWerte('ruine').raeumen!.geld : was === 'wohnungen' ? vorhaben * baukosten(p, s, 'wohnhaus').geld : was === 'strom' ? vorhaben * baukosten(p, s, 'kraftwerk').geld : amt === 'inneres' ? vorhaben * BESUCH.kosten : 0;
-  const { urteil, monate } = w.stichtag ? stichtagsurteil(p, s, was, frist, rest - dazu, bezirk ?? a?.bezirk) : { monate: Math.ceil(vorhaben * je), urteil: null };
-  // Was jeden Monat fehlt, muss bis zur Wahl zu tragen sein.
-  const zuTeuer = steuer > 0 && s.geld / Math.max(frist, p.frei ? 0 : s.politik.wahl - m) + dauersaldo({ p, s }) < steuer;
-  return { bis, vorhaben, monate, frist, zuTeuer, geld: Math.max(0, Math.round(geld)), imMonat: Math.round(steuer), urteil: urteil ?? (zuTeuer ? 'nicht' : monate <= frist * R.reicht ? 'reicht' : monate <= frist * R.knapp ? 'knapp' : 'nicht') };
+  const geld = was === 'raeumen' ? rest * gebaeudeWerte('ruine').raeumen!.geld : preis ? n * preis.geld : amt === 'inneres' ? vorhaben * BESUCH.kosten : 0;
+  const { urteil, monate } = w.stichtag ? stichtagsurteil(p, s, was, frist, rest - dazu, bezirk ?? a?.bezirk) : { monate: Math.ceil(vorhaben * je) + (was === 'guteHaeuser' ? WOHNEN.aufstiegNach : 0), urteil: null };
+  const zuTeuer = steuer > 0 && spielraum(p, s) - WEITBLICK.baugeld < steuer;
+  return { bis, vorhaben, monate, frist, zuTeuer, geld: Math.max(0, Math.round(geld)), imMonat: Math.round(steuer), urteil: urteil ?? (monate <= frist * R.reicht ? zuTeuer ? 'knapp' : 'reicht' : monate <= frist * R.knapp ? 'knapp' : 'nicht') };
 }
+/** Bessere Häuser kommen von selbst, sobald genug Güter in den Läden liegen. Im ersten halben Jahr laufen die Werke erst an. */
+const ladenluecke = (s: Staat, m: number): number => Math.max(0, WOHNEN.stufen[1].gueterAb - (m < R.anlauf.bis ? Math.max(R.anlauf.laden, s.politik.gueter) : s.politik.gueter));
 /** Was bis zur Frist von selbst dazukommt: Baustellen, neue Innenstädte und der Überschuss der letzten Wochen */
 function ohnehin(p: Partie, s: Staat, was: Aufgabe, frist: number): number {
   switch (was) {
@@ -140,7 +147,8 @@ export function hilftAufgabe({ was, bezirk }: Auftrag, { aktion: a, problem }: V
     case 'raeumen': return problem === 'truemmer';
     case 'wohnungen': return a.art === 'bauen' && a.typ === 'wohnhaus';
     case 'guteHaeuser': case 'gueter': return problem === 'gueter';
-    case 'strom': return problem === 'strom';
+    // Ein Flusskraftwerk allein reicht dafür nicht.
+    case 'strom': return problem === 'strom' && !(a.art === 'bauen' && a.typ === 'flusskraftwerk');
     case 'brot': return problem === 'nahrung';
     case 'kohle': return problem === 'kohle';
     case 'steuernRunter': return problem === 'steuer';

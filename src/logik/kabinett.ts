@@ -4,15 +4,15 @@ import { ABGABEN, ABWEG, AEMTER, AMTLISTE, AUFGABENREGEL, HEIMAT, KRAFT, MINISTE
 import { BESUCH, gesetzwerte, type Gruppe, type Partei } from '../werte/politik';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
 import { gross, imBezirk } from '../werte/themen';
-import { hilftAufgabe } from './auftraege';
+import { hilftAufgabe, spielraum } from './auftraege';
 import { besterPlatz } from './bauplatz';
 import { bezirkVon } from './bezirke';
 import { notiere } from './chronik';
 import { klemme } from './felder';
-import { saldo, steuerfolgen, steuerProblem } from './haushalt';
+import { steuerfolgen, steuerProblem } from './haushalt';
 import { offeneStaedte } from './innenstadt';
 import { baukosten, monat } from './kennzahlen';
-import { landrat } from './landrat';
+import { erstEinkaufen, landrat } from './landrat';
 import { melde } from './meldungen';
 import type { Vorschlag } from './rat';
 import { fehltDafuer } from './regionen';
@@ -140,15 +140,15 @@ function neigung({ aktion: a, geld }: Vorschlag, x: Minister, fremd: boolean): n
 }
 
 /** Fehlt im Rat, was die Aufgabe braucht, sucht sich jemand die Arbeit selbst: ein Wohnhaus, ein Kraftwerk, einen Besuch oder eine Steuer, die das Land entbehren kann. */
-function ersatz(p: Partie, s: Staat, { was, bezirk, bis }: Auftrag): Vorschlag | null {
+function ersatz(p: Partie, s: Staat, { was, bezirk }: Auftrag): Vorschlag | null {
   const ohne = { wert: 0, dringend: false, kosten: {}, grund: 'Das gehört zu deiner Aufgabe.' }, typ = was === 'wohnungen' ? 'wohnhaus' : was === 'strom' ? 'kraftwerk' : null;
   if (typ) {
     const feld = besterPlatz(p, s.nr, typ), { geld, kosten } = baukosten(p, s, typ);
-    return feld < 0 ? null : { ...ohne, aktion: { art: 'bauen', typ, feld }, text: `${gebaeudeWerte(typ).name} ${imBezirk(s.bezirke[bezirkVon(p, feld)].name)} bauen`, kosten, geld };
+    return feld < 0 ? null : erstEinkaufen({ s }, { ...ohne, vorn: true, aktion: { art: 'bauen', typ, feld }, text: `${gebaeudeWerte(typ).name} ${imBezirk(s.bezirke[bezirkVon(p, feld)].name)} bauen`, kosten, geld });
   }
   if (bezirk !== undefined) return besuchProblem(p, { ...s, geld: Math.max(s.geld, BESUCH.kosten) }, bezirk) ? null : { ...ohne, aktion: { art: 'besuch', bezirk }, text: `${gross(imBezirk(s.bezirke[bezirk].name))} auftreten`, geld: BESUCH.kosten };
   if (was !== 'steuernRunter') return null;
-  const rest = Math.max(1, bis - monat(p)), kann = (s.geld - ruecklage(s)) / rest + saldo(s.vormonat);
+  const kann = spielraum(p, s);
   const [best] = STEUERLISTE.map(was => ({ was, satz: s.steuern[was] - STEUERREGEL.schritt })).filter(y => !steuerProblem(p, s, y.was, y.satz)).map(y => {
     const f = steuerfolgen(p, s.nr, y.was, y.satz);
     return { ...y, kostet: f.jetzt - f.einnahme, froh: f.gruppen.reduce((n, g) => n + g.dauerhaft * landesanteil(s, g.gruppe), 0) };
@@ -172,12 +172,12 @@ export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[]): Vorh
     // Was abgemacht ist, bricht niemand hinter deinem Rücken.
     return y.art !== 'steuer' || !hat('steuernFest') && (y.satz < s.steuern[y.was] || a?.was !== 'steuernRunter' && !(y.was === 'gewinn' && y.satz > gewinn));
   });
-  const passt = (v: Vorschlag) => !!a && hilftAufgabe(a, v), eigenes = dran && !liste.some(passt) ? ersatz(p, s, a!) : null;
+  const passt = (v: Vorschlag) => !!a && hilftAufgabe(a, v), eigenes = dran && !liste.some(v => passt(v) && !fehltDafuer(s, v.kosten, v.geld)) ? ersatz(p, s, a!) : null;
   if (eigenes) liste.push(eigenes);
   const wohnen = hat('wohnraum') && x.getan % 2 === 1;
   return liste.map(v => {
-    const vor = dran && passt(v) || wohnen && v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus';
-    return { v, vor, wert: v.wert * neigung(v, x, fremd), frag: hat('kleinbau') && v.geld > RICHTLINIENREGEL.kleinAb || hat('keinGesetz') && v.aktion.art === 'antrag', fuer: fremd && neigung(v, x, true) > 1 ? 'eigen' as const : dran && passt(v) ? 'aufgabe' as const : 'land' as const };
+    const dient = dran && passt(v) || v === eigenes, vor = dient || wohnen && v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus';
+    return { v, vor, wert: v.wert * neigung(v, x, fremd), frag: hat('kleinbau') && v.geld > RICHTLINIENREGEL.kleinAb || hat('keinGesetz') && v.aktion.art === 'antrag', fuer: fremd && neigung(v, x, true) > 1 ? 'eigen' as const : dient ? 'aufgabe' as const : 'land' as const };
   }).sort((y, z) => Number(z.v.dringend) - Number(y.v.dringend) || Number(z.vor) - Number(y.vor) || z.wert - y.wert).map(({ v, frag, fuer }) => ({ v: zuhause(p, s, x, v), frag, fuer }));
 }
 /** Freitags in Hannover: Jedes dritte Wohnhaus kommt in die Heimat, solange dort jemand sucht. */

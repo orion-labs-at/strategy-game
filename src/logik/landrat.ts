@@ -177,7 +177,7 @@ function entkraefte(b: Blick): void {
 }
 
 /** Fehlt für etwas Dringendes eine Ware, die der Weltmarkt hat, steht zuerst der Einkauf an. Ein Rat, den niemand befolgen kann, hilft nicht. */
-function erstEinkaufen({ s }: Blick, v: Vorschlag): Vorschlag {
+export function erstEinkaufen({ s }: Pick<Blick, 's'>, v: Vorschlag): Vorschlag {
   if (v.aktion.art !== 'bauen' || !v.dringend && !v.vorn) return v;
   const fehlt = eintraege(v.kosten).filter(([w, n]) => s.vorrat[w] < n), [erste] = fehlt.filter(([w]) => s.regeln[w]?.art !== 'kaufen');
   if (!erste || s.geld < R.arm) return v;
