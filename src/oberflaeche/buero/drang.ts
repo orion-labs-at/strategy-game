@@ -14,3 +14,13 @@ export function wartend(alle: readonly Entscheidung[], fuehrtEin: boolean, melde
   const staedte = alle.filter(e => e.art === 'innenstadt'), stadt = staedte.find(meldetSich) ?? staedte[0];
   return alle.filter(e => e.art === 'innenstadt' ? e === stadt && !fuehrtEin : e.art !== 'ziel' || !fuehrtEin);
 }
+
+/** Der letzte Monat der Bedenkzeit läuft. */
+export const draengt = (e: Entscheidung): boolean => e.in !== null && e.in <= 1;
+/** Was drängt, liegt vorn. Sonst bleibt die Reihenfolge. */
+export const nachEile = (alle: readonly Entscheidung[]): Entscheidung[] => [...alle].sort((a, b) => Number(draengt(b)) - Number(draengt(a)));
+/** Die Akte, die von selbst aufgeht: Die offene bleibt liegen, sonst kommt die eiligste. In der Ruhe nach „Später“ kommt nur, was sonst verfiele, etwa die Einladung ins Radio. */
+export function vonSelbst(alle: readonly Entscheidung[], war: string | undefined, ruhe: boolean, frei: (e: Entscheidung) => boolean): Entscheidung | null {
+  const geht = (e: Entscheidung): boolean => e.in !== null && frei(e) && (!ruhe || draengt(e) || e.schluessel === war);
+  return alle.find(e => e.schluessel === war && geht(e)) ?? nachEile(alle).find(geht) ?? null;
+}

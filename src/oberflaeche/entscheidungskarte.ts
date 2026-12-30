@@ -1,6 +1,7 @@
 import { fotografiereStadt } from '../ansicht/stadtfoto';
 import { GEGNERRAHMEN, zitat, type Entscheidung, type Stadtstil } from '../schnittstelle';
 import { gleiche, h, nochMonate } from './buero/baustein';
+import { draengt, nachEile, vonSelbst } from './buero/drang';
 import { folgenblock } from './buero/folgenblock';
 import { klammer, passbild } from './buero/zeichnung';
 import { druckwaechter, zeigeRest } from './dom';
@@ -17,14 +18,12 @@ const RUHE_MS = 1500;
 const FOTO = { breite: 840, hoehe: 330 }, FOTO_MS = 60;
 const FOTOTEXT: Record<Stadtstil, string> = { alt: 'So sieht die Stadt danach aus: Marktplatz mit Brunnen, Giebelhäuser mit roten Ziegeldächern', neu: 'So sieht die Stadt danach aus: breite Straße mit Autos, helle Häuser mit flachen Dächern' };
 
+const merkschluessel = (e: Entscheidung): string => draengt(e) ? `${e.schluessel}!` : e.schluessel;
+
 /**
  * Fragen, die nur der Spieler beantworten kann, als Akte: Ereignisse, Angebote, Ziele, Versprechen, Innenstädte. Das Spiel läuft weiter.
  * Von selbst erscheint nur, was eine Frist hat, und nur über dem freien Land. Alles andere wartet als Knopf oben und als Depesche auf dem Schreibtisch.
  */
-/** Der letzte Monat der Bedenkzeit läuft. */
-const draengt = (e: Entscheidung): boolean => e.in !== null && e.in <= 1;
-const merkschluessel = (e: Entscheidung): string => draengt(e) ? `${e.schluessel}!` : e.schluessel;
-
 export class Entscheidungskarte {
   private readonly kasten = h('section', { class: 'akte', role: 'dialog', 'aria-label': 'Entscheidung', tabindex: -1, hidden: true });
   private readonly grund = h('div', { class: 'akte-grund', hidden: true, onclick: () => this.verschiebe() });
@@ -38,7 +37,7 @@ export class Entscheidungskarte {
   /** Ein Ziel gilt erst beim zweiten Klick, denn es lässt sich nicht zurücknehmen. */
   private vorgemerkt = -1;
   private frischBis = 0;
-  /** Nach „Später“ schiebt sich bis zu diesem Monat keine andere Akte nach. */
+  /** Nach „Später“ schiebt sich bis zu diesem Monat keine andere Akte nach, außer sie drängt. */
   private ruheBis = 0;
   /** Wer die Akte geholt hat, bekommt danach den Fokus zurück. */
   private rufer: Element | null = null;
@@ -76,7 +75,7 @@ export class Entscheidungskarte {
 
   /** Schlägt eine offene Entscheidung auf, ohne Angabe die eiligste */
   oeffne(schluessel?: string): void {
-    const e = this.leitstand.spiel.entscheidungen().find(x => x.schluessel === schluessel) ?? this.leitstand.offeneFragen()[0];
+    const e = this.leitstand.spiel.entscheidungen().find(x => x.schluessel === schluessel) ?? nachEile(this.leitstand.offeneFragen())[0];
     if (!e) return;
     if (!this.kasten.contains(document.activeElement)) this.rufer = document.activeElement;
     this.leitstand.waehleBau(null);
@@ -101,9 +100,9 @@ export class Entscheidungskarte {
     if (!gewaehlt) this.gewaehlt = null;
     // Wer gerade baut, ein Gebäude ansieht oder in einem Fenster liest, wird nicht unterbrochen. Dann wartet die Frage oben als Knopf.
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
-    const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, ruhig = lage.zeit.monat >= this.ruheBis && jetzt - leitstand.zuletztGeklickt > RUHE_MS;
-    const vonSelbst = stoert ? null : alle.find(e => e.in !== null && (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (ruhig || e.schluessel === war)) ?? null;
-    const { schautZu } = leitstand, studio = leitstand.duell.wartet, e = schautZu ? null : gewaehlt ?? vonSelbst, eilig = alle.some(draengt);
+    const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung, geklickt = jetzt - leitstand.zuletztGeklickt <= RUHE_MS;
+    const selbst = stoert ? null : vonSelbst(alle, war, lage.zeit.monat < this.ruheBis, e => (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (!geklickt || e.schluessel === war));
+    const { schautZu } = leitstand, studio = leitstand.duell.wartet, e = schautZu ? null : gewaehlt ?? selbst, eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
     const stand = JSON.stringify([e, laut.length, laut[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis, studio]);
     if (stand === this.stand) return;
