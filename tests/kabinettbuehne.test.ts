@@ -4,6 +4,7 @@ import { angebote, ministerfrage } from '../src/oberflaeche/buero/ministerteile'
 import { Berater, deins, ratsamt } from '../src/oberflaeche/berater';
 import { Kabinettsleiste } from '../src/oberflaeche/leiste';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
+import { Schonfrist } from '../src/oberflaeche/dom';
 import { arme, koerper, ministerbild } from '../src/oberflaeche/minister';
 import { PLATZ, tischbild } from '../src/oberflaeche/buero/tischbild';
 import { AEMTER, AMTLISTE, BEWERBER, MINISTER, MINISTERLISTE, neuesSpiel, type Befehl, type Blase, type Kabinettsansicht, type Spiel } from '../src/schnittstelle';
@@ -12,6 +13,19 @@ import { Element, seite } from './seite';
 beforeEach(() => { vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.stubGlobal('window', { addEventListener: () => {} }); });
 const neu = (): Spiel => { const s = neuesSpiel(7); s.befehl({ art: 'mitreden', wie: 'normal' }); return s; };
 const lies = (datei: string): string => readFileSync(new URL(`../src/${datei}`, import.meta.url), 'utf8');
+
+it('fängt den Doppelklick ab, aber keinen Klick an anderer Stelle', () => {
+  let druck = (_: { clientX: number; clientY: number }): void => {}, jetzt = 0;
+  vi.stubGlobal('window', { addEventListener: (_: string, f: typeof druck) => { druck = f; } });
+  const uhr = vi.spyOn(performance, 'now').mockImplementation(() => jetzt), frist = new Schonfrist(700);
+  expect(frist.gilt).toBe(false);
+  druck({ clientX: 300, clientY: 200 }); frist.beginne();
+  jetzt = 150; druck({ clientX: 304, clientY: 198 }); expect(frist.gilt, 'zweiter Klick eines Doppelklicks').toBe(true);
+  druck({ clientX: 300, clientY: 520 }); expect(frist.gilt, 'Klick auf einen anderen Knopf').toBe(false);
+  druck({ clientX: 300, clientY: 200 }); jetzt = 699; expect(frist.gilt).toBe(true);
+  jetzt = 700; expect(frist.gilt).toBe(false);
+  uhr.mockRestore();
+});
 
 describe('Neun Gesichter', () => {
   it('jede Miene sieht anders aus, und nichts Halbes steht darin', () => {

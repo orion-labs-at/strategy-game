@@ -3,7 +3,7 @@ import { AEMTER, AUFGABE, fuelle, LEISTE, MINISTER, SITZUNG, STUFEN, TISCH, ZUST
 import { gleiche, h } from './buero/baustein';
 import { draengt } from './buero/drang';
 import { angebote, fortschritt, frage, ministerfrage, stufen, treuezeile, URTEIL, zusagen, type Tue } from './buero/ministerteile';
-import { druckwaechter, el } from './dom';
+import { druckwaechter, el, Schonfrist } from './dom';
 import type { Leitstand } from './leitstand';
 import { ministerbild } from './minister';
 
@@ -34,7 +34,7 @@ export class Kabinettsleiste {
   /** Auch die Aufgaben nach den ersten drei */
   private alle = false;
   private neu: { amt: Amt; bis: number } | null = null;
-  private frischBis = 0;
+  private readonly frist = new Schonfrist(SCHONFRIST_MS);
   /** Die Blase, die dasteht, und bis wann. Was weggeklickt oder ausgelesen ist, ruht seit diesem Monat. */
   private zeigt = '';
   private bis = 0;
@@ -60,8 +60,8 @@ export class Kabinettsleiste {
 
   private readonly tue: Tue = b => {
     const amt = this.offen;
-    if (performance.now() < this.frischBis || !this.leitstand.tue(b).ok) return;
-    if (b.art === 'auftrag') this.frischBis = performance.now() + SCHONFRIST_MS;
+    if (this.frist.gilt || !this.leitstand.tue(b).ok) return;
+    if (b.art === 'auftrag') this.frist.beginne();
     // Die Aufgabe ist vergeben. Die Karte geht zu, das Gesicht zeigt, dass es angekommen ist.
     if (b.art === 'auftrag' && b.was && amt) { this.neu = { amt, bis: performance.now() + NEU_MS }; this.oeffne(null); }
     this.stand = '';

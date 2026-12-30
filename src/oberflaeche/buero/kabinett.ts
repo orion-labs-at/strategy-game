@@ -1,4 +1,5 @@
 import { AEMTER, AKTE, ALTNEU, AMTLISTE, AUFGABE, BERATERIN, BEWERBER, datum, ENTLASSEN, fuelle, MINISTER, MINISTERLISTE, ministerworte, SITZUNG, TISCH, treuewort, WERTNAMEN, ZUSTAENDIG, type Amt, type Befehl, type Bewerber, type Entscheidung, type Kabinettsansicht, type MinisterNr, type Stuhlansicht, type Treuefolge } from '../../schnittstelle';
+import { Schonfrist } from '../dom';
 import { ministerbild } from '../minister';
 import { h, mitZeichen, nochMonate } from './baustein';
 import type { Buero, Seite } from './blatt';
@@ -27,7 +28,7 @@ export class Kabinett implements Seite {
   private alles: Amt | null = null;
   /** Hier ist „Entlassen“ einmal gedrückt. */
   private entlaesst: Amt | null = null;
-  private frischBis = 0;
+  private readonly frist = new Schonfrist(SCHONFRIST_MS);
   /** Wer sich gerade hingesetzt hat, als wievielter, und was er dabei sagt */
   private neu = new Map<Amt, number>();
   private antritt: { amt: Amt; bis: number } | null = null;
@@ -55,13 +56,13 @@ export class Kabinett implements Seite {
   /* ---------- Tun ---------- */
 
   private readonly tue = (b: Befehl): void => {
-    if (performance.now() < this.frischBis) return;
+    if (this.frist.gilt) return;
     this.aendert = null;
     if (!this.b.tue(b) || b.art !== 'auftrag') return;
-    this.frischBis = performance.now() + SCHONFRIST_MS;
+    this.frist.beginne();
     this.fokus(`[data-merk="${b.amt}"] h3`);
   };
-  private bald(tu: () => void): () => void { return () => { if (performance.now() >= this.frischBis) tu(); }; }
+  private bald(tu: () => void): () => void { return () => { if (!this.frist.gilt) tu(); }; }
 
   private stelleEin(s: Stuhlansicht, wer: MinisterNr): void {
     const { b } = this, { staat } = b.leitstand;
@@ -88,7 +89,7 @@ export class Kabinett implements Seite {
     b.leitstand.zeigeAn();
     this.zeigeNeu();
   }
-  private setze(wo: Amt[]): void { this.neu = new Map(wo.map((amt, i) => [amt, i])); this.frischBis = performance.now() + SCHONFRIST_MS; }
+  private setze(wo: Amt[]): void { this.neu = new Map(wo.map((amt, i) => [amt, i])); this.frist.beginne(); }
   /** Danach steht der Fokus auf der Überschrift, nicht auf dem nächsten Bewerber. */
   private zeigeNeu(): void { this.b.neu(); document.querySelector<HTMLElement>('.kb [data-kopf]')?.focus({ preventScroll: true }); }
 
@@ -119,9 +120,9 @@ export class Kabinett implements Seite {
   /** Mit den Tasten 1 bis 3 oder einem Klick. Danach klappen alle die Mappen zu. */
   folge(i: number): void {
     const a = this.tagt ? this.antworten()[i] : undefined, wer = a?.dafuer ? this.k.stuehle[nr(a.amt)].person : null;
-    if (!a || a.wahl.grund || performance.now() < this.frischBis || !this.b.tue(a.wahl.aktion)) return;
+    if (!a || a.wahl.grund || this.frist.gilt || !this.b.tue(a.wahl.aktion)) return;
     this.sage(wer ? fuelle(this.k.stuehle.filter(s => s.person).length > 2 ? SITZUNG.danach : SITZUNG.danachZwei, { name: MINISTER[wer].kurz }) : '');
-    this.frischBis = performance.now() + SCHONFRIST_MS;
+    this.frist.beginne();
     this.b.neu();
   }
 
@@ -152,7 +153,7 @@ export class Kabinett implements Seite {
     this.fokus('.kb-mappe h3');
   }
   /** Wer an den Tisch kommt, setzt sich dazu: Eine vertagte Sitzung geht weiter. */
-  betritt(): void { this.vergiss(); this.frischBis = performance.now() + SCHONFRIST_MS; }
+  betritt(): void { this.vergiss(); this.frist.beginne(); }
   /** Schlägt die Akte eines Amts auf oder zeigt, wer sich darum bewirbt */
   zeigeAmt(amt: Amt): void { const s = this.k.stuehle[nr(amt)]; this.vergiss(); if (s.person) this.akte = amt; else this.stuhl = amt; }
 
@@ -271,13 +272,13 @@ export class Kabinett implements Seite {
         h('h4', {}, TISCH.erledigt), s.erledigt.length ? h('ul', { class: 'kb-bericht' }, ...s.erledigt.slice(0, 12).map(e => h('li', {}, `${datum(e.monat)}: ${e.text}`, e.grund && h('small', {}, ` ${e.grund}`)))) : h('p', { class: 'kb-still' }, TISCH.nichts),
         h('div', { class: 'kb-abschied', 'data-merk': 'abschied' }, ...geht
           ? [h('strong', {}, fuelle(ENTLASSEN.frage, worte)), h('ul', {}, ...s.beimEntlassen.map(x => h('li', {}, x))), h('div', { class: 'kb-reihe' }, h('button', { class: 'kb-taste', 'data-merk': 'dochnicht', onclick: () => { this.entlaesst = null; this.b.neu(); } }, ENTLASSEN.nein), h('button', { class: 'kb-taste gefahr', 'data-merk': 'ja', onclick: this.bald(() => this.entlasse(s, wer)) }, ENTLASSEN.ja))]
-          : [h('button', { class: 'kb-verweis', 'data-merk': 'geh', onclick: () => { this.entlaesst = s.amt; this.frischBis = performance.now() + SCHONFRIST_MS; this.b.neu(); document.querySelector('.kb-abschied')?.scrollIntoView({ block: 'nearest' }); } }, ENTLASSEN.knopf)])));
+          : [h('button', { class: 'kb-verweis', 'data-merk': 'geh', onclick: () => { this.entlaesst = s.amt; this.frist.beginne(); this.b.neu(); document.querySelector('.kb-abschied')?.scrollIntoView({ block: 'nearest' }); } }, ENTLASSEN.knopf)])));
   }
   private entlasse(s: Stuhlansicht, wer: MinisterNr): void {
     if (!s.entlassen || !this.b.tue(s.entlassen, `${MINISTER[wer].kurz}: „${this.scherz ? BEWERBER[wer].abschied : TISCH.abschied}“`)) return;
     this.akte = this.entlaesst = null;
     this.stuhl = s.amt;
-    this.frischBis = performance.now() + SCHONFRIST_MS;
+    this.frist.beginne();
     this.satz = '';
     this.zeigeNeu();
   }
@@ -290,7 +291,7 @@ export class Kabinett implements Seite {
     const geh = (haupt: boolean, text: string): HTMLElement => h('button', { class: haupt ? 'kb-taste gelb' : 'kb-verweis', 'data-merk': 'geh', onclick: this.bald(() => leitstand.schalteStaat(false)) }, text);
     return h('footer', { class: 'kb-fuss', 'data-merk': 'fuss' }, elsbeth ? h('p', { class: 'kb-elsbeth', role: 'status' }, `„${elsbeth}“ `, h('small', {}, BERATERIN.name)) : h('p', { 'data-kopf': true, tabindex: -1 }, lage),
       wahl ? auftritt && leer ? geh(false, da.length ? TISCH.zurueck : TISCH.allein) : h('button', { class: 'kb-verweis', 'data-merk': 'zum-tisch', onclick: () => { this.stuhl = null; this.b.neu(); } }, TISCH.antisch) : geh(auftritt, TISCH.zurueck),
-      !wahl && !!k.sitzung && h('button', { class: 'kb-taste gelb', 'data-merk': 'sitzung', onclick: () => { this.vertagt = false; this.frischBis = performance.now() + SCHONFRIST_MS; this.b.neu(); } }, SITZUNG.titel),
+      !wahl && !!k.sitzung && h('button', { class: 'kb-taste gelb', 'data-merk': 'sitzung', onclick: () => { this.vertagt = false; this.frist.beginne(); this.b.neu(); } }, SITZUNG.titel),
       leer > 0 && (auftritt || wahl || !da.length) && h('button', { class: 'kb-taste gelb', 'data-merk': 'alle', onclick: this.bald(() => this.alle()) }, da.length ? TISCH.rest : TISCH.alle));
   }
 }
