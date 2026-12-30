@@ -2,7 +2,7 @@ import './gefecht.css';
 import { miss, neueMessung, type Grafikstufe } from '../../ansicht/grafikstufen';
 import { Schlachtbuehne, type Schlachtauftrag } from '../../ansicht/schlacht/schlachtbuehne';
 import type { Geraeusch } from '../../klang/geraeusche';
-import { anlaesse, schlussbericht, verbandsansichten, type Befehlsart, type Ereignis, type Ergebnis, type Punkt, type Seite } from '../../schlachtsicht';
+import { anlaesse, schlussbericht, verbandsansichten, type Befehlsart, type Ereignis, type Punkt, type Seite } from '../../schlachtsicht';
 import { h } from '../buero/baustein';
 import { alle } from '../dom';
 import type { Leitstand } from '../leitstand';
@@ -10,7 +10,7 @@ import { Blatt } from './blatt';
 import { richteEingabeEin, type Handlung } from './eingabe';
 import { Funktisch } from './funk';
 import { funkklang, jubelt, Klangwahl } from './geraeusch';
-import { Gefechtslauf, type Zielprobe } from './lauf';
+import { Gefechtslauf, type Antwort, type Zielprobe } from './lauf';
 import { Leisten } from './leiste';
 import { setzeEin } from './rat';
 import { RAT } from './texte';
@@ -39,6 +39,8 @@ export class Gefecht {
   zieht: 'pfeil' | 'verband' | 'barrikade' | null = null;
   rahmen: [number, number, number, number] | null = null;
   probe: Zielprobe | null = null;
+  /** Befehlsknopf unter der Maus oder mit dem Fokus */
+  deutet = '';
   private probeFuer = '';
   private platzFuer = '';
   private platz: ReturnType<Gefechtslauf['platzBei']> | null = null;
@@ -132,8 +134,8 @@ export class Gefecht {
   /** Pfeil und Einrasten nur dann neu rechnen, wenn sich Ziel, Auswahl oder Lage geändert haben */
   private zieleNeu(): void {
     const { lauf, maus, zieht } = this, frei = !this.gesperrt, unter = maus && frei && (zieht || lauf.befehl) ? this.zielfeld(this.buehne.treffer(maus.x, maus.y)) : null;
-    const ziel = frei && lauf.phase === 'gefecht' && (lauf.befehl || zieht === 'pfeil') ? lauf.marke >= 0 ? lauf.marke : unter : null, fuer = ziel === null ? '' : `${lauf.befehl}:${ziel}:${lauf.auswahl}:${lauf.k.takt >> 1}`;
-    if (fuer !== this.probeFuer) { this.probeFuer = fuer; this.probe = ziel === null ? null : lauf.probe(ziel); }
+    const ziel = frei && lauf.phase === 'gefecht' && (lauf.befehl || zieht === 'pfeil') ? lauf.marke >= 0 ? lauf.marke : unter : null, heim = frei && ziel === null && !zieht && !lauf.befehl && this.deutet === 'zurueck', fuer = ziel === null && !heim ? '' : `${lauf.befehl}:${ziel}:${lauf.auswahl}:${lauf.k.takt >> 1}`;
+    if (fuer !== this.probeFuer) { this.probeFuer = fuer; this.probe = heim ? lauf.rueckwege() : ziel === null ? null : lauf.probe(ziel); }
     const ort = frei && lauf.phase === 'aufstellung' && lauf.auswahl.length === 1 ? lauf.marke >= 0 ? lauf.marke : zieht === 'verband' ? unter : null : null, platzFuer = ort === null ? '' : `${lauf.auswahl[0]}:${ort}`;
     if (platzFuer !== this.platzFuer) { this.platzFuer = platzFuer; this.platz = ort === null ? null : lauf.platzBei(lauf.auswahl[0], ort); }
   }
@@ -174,9 +176,9 @@ export class Gefecht {
   /** Wie laut die Ketten sind: nur Panzer, von denen man weiß, fahrend und in der Nähe am lautesten */
   private kettenlaerm(): number { return Math.max(0, ...verbandsansichten(this.lauf.k, this.lauf.wir).filter(v => v.art === 'panzer' && !v.gesehenVor && v.haltung !== 'ergeben').map(v => (v.haltung === 'steht' || v.haltung === 'kniet' ? 0.25 : 0.7) * (1 - this.hoere(v.lage).fern))); }
   private schlussklang(): void { if (jubelt(schlussbericht(this.lauf.k, this.lauf.wir))) this.leitstand.ton.spiele('jubel'); }
-  private sage(e: Ergebnis, gut: Geraeusch = 'funk'): boolean {
+  private sage(e: Antwort, gut: Geraeusch = 'funk'): boolean {
     this.leitstand.ton.spiele(e.ok ? gut : 'nein');
-    this.leisten.sage(e.ok ? '' : e.grund);
+    this.leisten.sage(e.ok ? e.bleibt ?? '' : e.grund);
     this.zeigeAn();
     return e.ok;
   }

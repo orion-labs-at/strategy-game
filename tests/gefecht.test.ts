@@ -103,6 +103,21 @@ describe('Befehle des Spielers', () => {
     expect(alsText(l.k)).toBe(vorher);
   });
 
+  it('kann einer nicht mit, steht sein Name samt Grund da, vor dem Klick und danach', () => {
+    const l = im(0); l.alle(); const halle = l.feld(l.stadt.orte.halle);
+    expect(l.probe(halle)!.pfeil.geht).toBe(true); expect(l.probe(halle)!.hinweis).toMatch(/^Uhu bleibt hier\. Zu weit weg/);
+    const e = l.schicke(halle); expect(e.ok).toBe(true); expect(e.bleibt).toMatch(/^Uhu bleibt hier\. Zu weit weg/);
+    expect(l.schicke(l.feld(l.stadt.orte.brueckenkopf)).bleibt).toBeUndefined();
+  });
+
+  it('Zurückziehen zeigt vorher, wohin es geht, und ändert nichts', () => {
+    const l = im(0); l.waehle([nr(l, 'Lerche')]); l.schicke(l.feld(l.stadt.orte.dom)); l.vergehe(14);
+    const vorher = alsText(l.k), p = l.rueckwege()!; expect(alsText(l.k)).toBe(vorher);
+    expect(p.pfeil).toMatchObject({ art: 'zurueck', geht: true }); expect(p.pfeil.wege[0].punkte.length).toBeGreaterThan(1);
+    l.druecke('zurueck'); expect(l.gewaehlte()[0].weg.at(-1)).toEqual(p.pfeil.ziel);
+    expect(l.rueckwege(), 'wer schon zurückgeht, braucht keinen Pfeil').toBeNull();
+  });
+
   it('wer trotz General selbst befiehlt, führt diesen Verband', () => {
     const l = im(0); l.setzeGeneral(true); l.waehle([nr(l, 'Dachs')]); l.schicke(l.feld(l.stadt.orte.kai));
     const v = l.gewaehlte()[0]; expect([l.general, v.vonDir]).toEqual([true, true]); expect(lagewort(v)).toMatch(/du führst$/);

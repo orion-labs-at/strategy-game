@@ -36,6 +36,9 @@ export class Leisten {
     this.dreh = blickVon(stadt, wir);
     this.titel = menuetexte(k).titel;
     this.karte.width = this.plan.width = stadt.breite * FEIN; this.karte.height = this.plan.height = stadt.hoehe * FEIN;
+    const deute = (e: Event): void => { g.deutet = (e.target as Element).closest<HTMLElement>('.befehl')?.dataset.merk ?? ''; };
+    for (const wann of ['pointerover', 'focusin']) this.fuss.addEventListener(wann, deute);
+    for (const wann of ['pointerleave', 'focusout']) this.fuss.addEventListener(wann, () => { g.deutet = ''; });
     g.wurzel.append(this.kopf, this.liste, this.funk, this.karte, this.fuss, this.zettel);
   }
 

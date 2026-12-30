@@ -2,6 +2,7 @@ import {
   aufstellungsgrund, BEFEHLSTEXTE, befiehl, ereignisse, frage, neueSchlacht, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
   type Befehlsart, type Ereignis, type Ergebnis, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Truppenbefehl, type Verbandsansicht,
 } from '../../schlachtsicht';
+import { AUSSICHT, BLEIBT, SCHON_SICHER } from './texte';
 import type { Pfeil } from '../../ansicht/schlacht/schlachtbuehne';
 
 export type Phase = 'besprechung' | 'aufstellung' | 'gefecht' | 'ende';
@@ -10,6 +11,8 @@ export interface Zielprobe { pfeil: Pfeil; hinweis: string }
 /** Wo ein Verband oder eine Barrikade beim Aufstellen einrasten würde */
 export interface Platz { feld: number; geht: boolean; grund: string }
 
+/** `bleibt`: Der Befehl gilt, aber jemand von den Gewählten kann ihn nicht ausführen. */
+export type Antwort = Ergebnis & { bleibt?: string };
 const FERTIG: Ergebnis = { ok: true };
 /** Diese Befehle gelten sofort, die anderen warten auf ein Ziel. */
 const SOFORT: readonly Befehlsart[] = ['halten', 'zurueck'];
@@ -105,7 +108,7 @@ export class Gefechtslauf {
   /* ---------- Befehle ---------- */
 
   /** Knopf oder Taste. Halten und Zurückziehen gelten sofort, die anderen warten auf ein Ziel. Noch einmal gedrückt bricht ab. */
-  druecke(art: Befehlsart): Ergebnis {
+  druecke(art: Befehlsart): Antwort {
     if (this.phase !== 'gefecht') return FERTIG;
     if (this.befehl === art) { this.brichAb(); return FERTIG; }
     if (SOFORT.includes(art)) return this.fuehreAus([{ art, verbaende: this.auswahl }]);
@@ -126,21 +129,33 @@ export class Gefechtslauf {
   probe(ziel: number): Zielprobe | null {
     const alle = this.befehle(ziel).map(b => ({ b, v: vorschau(this.k, this.wir, b) })), da = alle.find(x => x.v.ok) ?? alle[0];
     if (!da) return null;
+    const nicht = da.v.ok ? alle.find(x => !x.v.ok) : undefined, bleibt = nicht && !nicht.v.ok ? this.bleibt(nicht.b, nicht.v.grund) : '';
     const { b, v } = da, ort = this.punkt(ziel), leute = this.gewaehlte(), lage = (nr: number): Punkt => leute.find(x => x.nr === nr)?.lage ?? ort;
     if (!v.ok) return { pfeil: { art: b.art, wege: b.verbaende.map(nr => ({ nr, punkte: [lage(nr), ort] })), ziel: ort, text: v.grund, geht: false }, hinweis: '' };
-    return { pfeil: { art: b.art, wege: v.wege.map(w => ({ nr: w.nr, punkte: [lage(w.nr), ...(w.weg.length ? w.weg : [ort])] })), ziel: ort, text: `${BEFEHLSTEXTE[b.art][0]}, ${v.sekunden ? `${Math.ceil(v.sekunden)} s` : 'sofort'}`, geht: true }, hinweis: v.hinweise[0] ?? '' };
+    return { pfeil: { art: b.art, wege: v.wege.map(w => ({ nr: w.nr, punkte: [lage(w.nr), ...(w.weg.length ? w.weg : [ort])] })), ziel: ort, text: `${BEFEHLSTEXTE[b.art][0]}, ${v.sekunden ? `${Math.ceil(v.sekunden)} s` : 'sofort'}${v.aussicht ? `, ${AUSSICHT[v.aussicht]}` : ''}`, geht: true }, hinweis: bleibt || (v.hinweise[0] ?? '') };
+  }
+  private bleibt(b: Truppenbefehl, grund: string): string { return BLEIBT.replace('{v}', this.gewaehlte().filter(v => b.verbaende.includes(v.nr)).map(v => v.name).join(' und ')).replace('{b}', grund); }
+  /** Zurückziehen gilt ohne Ziel. Wohin es geht, steht vor dem Klick da. */
+  rueckwege(): Zielprobe | null {
+    const leute = this.gewaehlte().filter(v => v.befehl !== 'zurueck');
+    if (this.phase !== 'gefecht' || !leute.length) return null;
+    const v = vorschau(this.k, this.wir, { art: 'zurueck', verbaende: leute.map(x => x.nr) }), von = (nr: number): Punkt => leute.find(x => x.nr === nr)!.lage;
+    if (!v.ok) return { pfeil: { art: 'zurueck', wege: [], ziel: leute[0].lage, text: v.grund, geht: false }, hinweis: '' };
+    const wege = v.wege.map(w => ({ nr: w.nr, punkte: [von(w.nr), ...w.weg] }));
+    return { pfeil: { art: 'zurueck', wege, ziel: wege[0].punkte.at(-1)!, text: `${BEFEHLSTEXTE.zurueck[0]}, ${v.sekunden ? `${Math.ceil(v.sekunden)} s` : SCHON_SICHER}`, geht: true }, hinweis: '' };
   }
   /** Führt den wartenden Befehl auf dieses Ziel aus, sonst den üblichen */
-  schicke(ziel: number): Ergebnis {
+  schicke(ziel: number): Antwort {
     const e = this.fuehreAus(this.befehle(ziel));
     if (e.ok) this.brichAb();
     return e;
   }
-  /** Es genügt, wenn einer der Befehle geht. Sonst nennt der erste den Grund. */
-  private fuehreAus(liste: readonly Truppenbefehl[]): Ergebnis {
-    const antworten = (liste.length ? liste : [{ art: 'halten', verbaende: [] } satisfies Truppenbefehl]).map(b => befiehl(this.k, this.wir, b)), gut = antworten.find(e => e.ok);
-    if (gut) this.befohlen = true;
-    return gut ?? antworten[0];
+  /** Es genügt, wenn einer der Befehle geht. Wer nicht mitkann, sagt trotzdem, warum. */
+  private fuehreAus(liste: readonly Truppenbefehl[]): Antwort {
+    const antworten = (liste.length ? liste : [{ art: 'halten', verbaende: [] } satisfies Truppenbefehl]).map(b => ({ b, e: befiehl(this.k, this.wir, b) })), nicht = antworten.find(x => !x.e.ok);
+    if (!antworten.some(x => x.e.ok)) return antworten[0].e;
+    this.befohlen = true;
+    return nicht && !nicht.e.ok ? { ok: true, bleibt: this.bleibt(nicht.b, nicht.e.grund) } : FERTIG;
   }
   setzeGeneral(an: boolean): void { befiehl(this.k, this.wir, { art: 'general', an }); this.brichAb(); }
   antworte(ja: boolean): Ergebnis { return befiehl(this.k, this.wir, { art: 'antwort', ja }); }
@@ -194,7 +209,7 @@ export class Gefechtslauf {
     if (i >= 0) this.marke = this.feld(orte[i]);
   }
   /** Eingabetaste: Verband oder Barrikade abstellen oder den Befehl geben */
-  bestaetige(): Ergebnis {
+  bestaetige(): Antwort {
     if (this.marke < 0) return FERTIG;
     if (this.phase !== 'aufstellung') return this.schicke(this.marke);
     return this.barrikade >= 0 ? this.stelleBarrikade(this.barrikade, this.stelleBei(this.marke)) : this.stelleHin(this.auswahl[0], this.marke);
