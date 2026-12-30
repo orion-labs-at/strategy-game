@@ -1,15 +1,16 @@
 import { Anlage } from '../klang/anlage';
 import type { Geraeusch } from '../klang/geraeusche';
-import { klangZumBefehl, klangZurMeldung, musikZu, STILL, umgebungZu, wichtigstes } from '../klang/lage';
+import { klangZumBefehl, klangZurMeldung, musikZu, STILL, umgebungZu, wichtigstes, type Umgebung } from '../klang/lage';
 import { fuelleLager } from '../klang/instrumente';
+import type { Lage } from '../klang/stuecke';
 import type { Befehl, Ergebnis } from '../schnittstelle';
 import { alle, el } from './dom';
 import type { Leitstand } from './leitstand';
 
 /** So lange muss eine neue Lage anhalten, bevor die Musik ihr folgt. Sonst springt sie an der Grenze hin und her. */
 const BEDENKZEIT = 6000;
-/** Kirchenglocken nur an jedem dritten Morgen, sonst nerven sie. */
-const SONNTAG = 3;
+/** Kirchenglocken höchstens an jedem siebten Morgen und nie in ein Stück hinein. */
+const SONNTAG = 7;
 /** Kam eine Sache gerade als Eilmeldung oder Streik, klopft es so lange nicht noch einmal dafür. */
 const EBEN = 2000;
 
@@ -24,7 +25,9 @@ export class Ton {
   private nachts = false;
   private morgen = 0;
   /** Seit wann die Lage so ist. 0 heißt: noch keine, die nächste gilt sofort. */
-  private stimmung: { stueck: ReturnType<typeof musikZu>; seit: number } = { stueck: 'aufbau', seit: 0 };
+  private stimmung: { stueck: Lage; seit: number } = { stueck: 'aufbau', seit: 0 };
+  /** Solange ein Gefecht läuft, zählt nur, was es selbst sagt. */
+  private schlacht: { lage: Lage; umgebung: Umgebung } | null = null;
   private alarm = -Infinity;
   /** Neue Partie oder frisch angeschaltet: beim nächsten Mal gleich umsehen */
   private frisch = true;
@@ -53,6 +56,7 @@ export class Ton {
       try { this.anlage = new Anlage(new AudioContext({ latencyHint: 'balanced' })); } catch { return; }
       this.frisch = true;
       this.stelle();
+      this.folgeSchlacht();
     }
     const c = this.anlage.ctx as AudioContext;
     if (c.state === 'suspended' && !document.hidden) void c.resume();
@@ -61,17 +65,17 @@ export class Ton {
   /** Neue Lautstärke aus den Einstellungen. Wer den Ton dort erst anstellt, hört ihn sofort. */
   stelle(): void {
     if (!this.anlage && this.laut) { this.starte(); return; }
-    const { musik, geraeusche, stumm } = this.leitstand.einstellungen, c = this.anlage?.ctx as AudioContext | undefined;
-    this.anlage?.stelle(stumm ? 0 : musik, stumm ? 0 : geraeusche);
+    const { musik, geraeusche, spielweise, stumm } = this.leitstand.einstellungen, c = this.anlage?.ctx as AudioContext | undefined;
+    this.anlage?.stelle(stumm ? 0 : musik, stumm ? 0 : geraeusche, spielweise);
     if (c && !this.laut) setTimeout(() => { if (!this.laut) void c.suspend(); }, 400); else if (c) void c.resume();
   }
 
   /** Taste L. Der Hinweis zeigt, was gilt, denn Stille allein sagt nichts. */
   schalte(): void {
     const { einstellungen: e, menue } = this.leitstand, stumm = this.laut, warAus = e.musik + e.geraeusche === 0;
-    this.leitstand.stelleEin(warAus ? { stumm: false, musik: 2, geraeusche: 2 } : { stumm });
+    this.leitstand.stelleEin(warAus ? { stumm: false, musik: 1, geraeusche: 2 } : { stumm });
     menue.erneuere();
-    this.hinweis.textContent = stumm ? 'Ton aus. Mit L geht er wieder an.' : warAus ? 'Ton an, Musik und Geräusche auf Mittel' : 'Ton an';
+    this.hinweis.textContent = stumm ? 'Ton aus. Mit L geht er wieder an.' : warAus ? 'Ton an, Musik leise, Geräusche mittel' : 'Ton an';
     // Ein offenes Fenster liegt über allem anderen, dann gehört der Hinweis hinein.
     (document.querySelector('dialog[open]') ?? document.body).append(this.hinweis);
     this.hinweis.hidden = false;
@@ -79,7 +83,20 @@ export class Ton {
     this.verschwindet = window.setTimeout(() => { this.hinweis.hidden = true; }, 1800);
   }
 
-  spiele(was: Geraeusch): void { if (this.klingt) this.anlage!.spiele(was); }
+  /** `seite` geht von -1 links bis 1 rechts, `fern` von 0 nah bis 1 weit weg */
+  spiele(was: Geraeusch, wo: { laut?: number; seite?: number; fern?: number } = {}): void { if (this.klingt) this.anlage!.spiele(was, wo); }
+
+  /**
+   * Für das Gefecht: was die Kapelle spielt und was ringsum zu hören ist, etwa `gefecht('gefecht', { panzer: 0.6 })`.
+   * null gibt den Ton an das Land zurück. Darf in jedem Bild gerufen werden, gehandelt wird höchstens zweimal in der Sekunde.
+   */
+  gefecht(lage: 'gefecht' | 'nachdemgefecht' | null, umgebung: Partial<Umgebung> = {}): void {
+    const neu = lage !== (this.schlacht?.lage ?? null);
+    if (neu && !lage) { this.stimmung.seit = 0; this.frisch = true; }
+    this.schlacht = lage && { lage, umgebung: { ...STILL, wind: 0.2, ...umgebung } };
+    if (lage && this.umsehen(neu)) this.folgeSchlacht();
+  }
+  private folgeSchlacht(): void { if (this.schlacht) { this.anlage?.wuensche(this.schlacht.lage); this.anlage?.umgib(this.schlacht.umgebung); } }
 
   zuBefehl(b: Befehl, e: Ergebnis): void { const k = klangZumBefehl(b.art, e.ok); if (k) this.spiele(k); }
 
@@ -87,6 +104,7 @@ export class Ton {
   vergiss(): void { this.letzte = this.fragen = -1; this.nachts = false; this.morgen = 0; this.stimmung.seit = 0; this.frisch = true; }
 
   aktualisiere(): void {
+    if (this.schlacht) { this.letzte = this.fragen = -1; return; }
     this.hoereMeldungen();
     this.hoereFenster();
     if (!this.umsehen(this.frisch)) return;
@@ -143,6 +161,8 @@ export class Ton {
     if (!this.nachts || nacht > 0.25) return;
     this.nachts = false;
     const nah = gebaeude.some(g => (g.typ === 'sitz' || g.typ === 'stadtkern') && Math.hypot(g.x - k.x, g.y - k.y) < 5 + k.entfernung * 0.25);
-    if (++this.morgen % SONNTAG === 0 && nah && !leitstand.verdeckt && staat.zustimmung >= 50 && !staat.unruhe && leitstand.laeuft) this.spiele('glocken');
+    if (++this.morgen < SONNTAG || !nah || leitstand.verdeckt || staat.zustimmung < 50 || staat.unruhe || !leitstand.laeuft || this.anlage?.spielt) return;
+    this.morgen = 0;
+    this.spiele('glocken');
   }
 }

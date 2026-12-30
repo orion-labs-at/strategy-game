@@ -1,22 +1,28 @@
 import { frequenz, probe, RATE, stuetzton, type Probe } from './proben';
-import { Schreiber, STUECKE, takteImStueck, wuerfelAb, type Stimme, type Stueckname } from './partitur';
+import type { Stimme } from './stuecke';
 
 /** Sekunden am Anfang des Rauschens, die nur für die Naht da sind. Die Schleife springt dahinter. */
 export const SCHLEIFE = 0.1;
-const PROBEN: Partial<Record<Stimme, Probe>> = { klavier: 'klavier', vibraphon: 'vibraphon', bass: 'bass', pauke: 'pauke', becken: 'becken', besen: 'besen', wisch: 'wisch', hihat: 'hihat' };
+const PROBEN: Partial<Record<Stimme, Probe>> = { klavier: 'klavier', vibraphon: 'vibraphon', gitarre: 'gitarre', bass: 'bass', pauke: 'pauke', becken: 'becken', besen: 'besen', wisch: 'wisch' };
+/** Diese Töne kommen in den Stücken vor, von tief bis hoch. Alles andere wird erst gerechnet, wenn es jemand spielt. */
+const VORRAT: readonly (readonly [Probe, number, number])[] = [['klavier', 36, 87], ['bass', 27, 48], ['gitarre', 48, 78], ['vibraphon', 60, 87], ['pauke', 36, 51], ['besen', 0, 0], ['wisch', 0, 0]];
 /** Platz auf der Bühne von -1 links bis 1 rechts, Lautstärke und Hallanteil */
 const PLATZ: Record<Stimme, { seite: number; laut: number; hall: number }> = {
-  klavier: { seite: -0.32, laut: 0.32, hall: 0.2 }, vibraphon: { seite: 0.34, laut: 0.4, hall: 0.34 }, bass: { seite: 0.04, laut: 0.62, hall: 0.05 },
-  trompete: { seite: -0.12, laut: 0.2, hall: 0.36 }, klarinette: { seite: 0.18, laut: 0.24, hall: 0.34 }, posaune: { seite: -0.2, laut: 0.26, hall: 0.36 }, streicher: { seite: 0, laut: 0.075, hall: 0.5 },
-  besen: { seite: 0.22, laut: 0.46, hall: 0.12 }, wisch: { seite: 0.22, laut: 0.2, hall: 0.08 }, becken: { seite: 0.42, laut: 0.2, hall: 0.16 }, hihat: { seite: 0.3, laut: 0.26, hall: 0.08 }, pauke: { seite: -0.08, laut: 0.6, hall: 0.4 },
+  klavier: { seite: -0.28, laut: 0.4, hall: 0.24 }, vibraphon: { seite: 0.3, laut: 0.34, hall: 0.36 }, gitarre: { seite: 0.24, laut: 0.36, hall: 0.22 }, bass: { seite: 0.04, laut: 0.56, hall: 0.05 },
+  fluegelhorn: { seite: -0.12, laut: 0.2, hall: 0.4 }, klarinette: { seite: 0.16, laut: 0.22, hall: 0.38 }, posaune: { seite: -0.2, laut: 0.2, hall: 0.4 }, cello: { seite: -0.16, laut: 0.24, hall: 0.36 },
+  geigen: { seite: 0.08, laut: 0.13, hall: 0.5 }, streicher: { seite: 0, laut: 0.075, hall: 0.5 }, striche: { seite: -0.06, laut: 0.24, hall: 0.24 },
+  besen: { seite: 0.2, laut: 0.4, hall: 0.14 }, wisch: { seite: 0.2, laut: 0.22, hall: 0.1 }, becken: { seite: 0.4, laut: 0.16, hall: 0.16 }, pauke: { seite: -0.08, laut: 0.5, hall: 0.4 },
 };
-/** Bläser und Streicher: Teiltöne, Anblasen, Vibrato in Cent, Filter in Hertz */
-const GEHALTEN: Record<'trompete' | 'klarinette' | 'posaune' | 'streicher', { obertoene: number[]; auf: number; ab: number; vibrato: number; dumpf: number; kern: number; luft: number }> = {
-  // Der Dämpfer nimmt der Trompete die Tiefe und lässt eine schmale helle Stelle stehen.
-  trompete: { obertoene: [0.5, 0.6, 0.85, 1, 0.8, 0.5, 0.34, 0.2, 0.12, 0.07], auf: 0.035, ab: 0.09, vibrato: 13, dumpf: 3600, kern: 1500, luft: 0.012 },
-  klarinette: { obertoene: [1, 0.03, 0.55, 0.05, 0.28, 0.07, 0.16, 0.06, 0.07, 0.03], auf: 0.045, ab: 0.1, vibrato: 7, dumpf: 3000, kern: 0, luft: 0.02 },
-  posaune: { obertoene: [1, 0.85, 0.62, 0.42, 0.26, 0.15, 0.08, 0.04], auf: 0.09, ab: 0.16, vibrato: 6, dumpf: 1500, kern: 0, luft: 0.01 },
-  streicher: { obertoene: [1, 0.55, 0.42, 0.3, 0.22, 0.17, 0.12, 0.09, 0.06, 0.04], auf: 0.42, ab: 0.5, vibrato: 9, dumpf: 2100, kern: 0, luft: 0 },
+type Gehalten = 'fluegelhorn' | 'klarinette' | 'posaune' | 'cello' | 'geigen' | 'streicher' | 'striche';
+/** Bläser und Streicher: Teiltöne, Einschwingen, Vibrato in Cent, Filter in Hertz, Atem, zweiter Spieler etwas verstimmt */
+const GEHALTEN: Record<Gehalten, { obertoene: number[]; auf: number; ab: number; vibrato: number; dumpf: number; luft: number; paar?: true }> = {
+  fluegelhorn: { obertoene: [1, 0.72, 0.42, 0.22, 0.11, 0.05], auf: 0.08, ab: 0.16, vibrato: 7, dumpf: 1400, luft: 0.012 },
+  klarinette: { obertoene: [1, 0.03, 0.42, 0.04, 0.17, 0.04, 0.07], auf: 0.07, ab: 0.14, vibrato: 5, dumpf: 1800, luft: 0.014 },
+  posaune: { obertoene: [1, 0.7, 0.44, 0.26, 0.14, 0.07], auf: 0.11, ab: 0.2, vibrato: 5, dumpf: 1100, luft: 0.008 },
+  cello: { obertoene: [1, 0.62, 0.44, 0.24, 0.18, 0.1, 0.07, 0.04], auf: 0.13, ab: 0.24, vibrato: 9, dumpf: 1500, luft: 0.006 },
+  geigen: { obertoene: [1, 0.45, 0.32, 0.18, 0.12, 0.07, 0.04], auf: 0.16, ab: 0.28, vibrato: 8, dumpf: 2000, luft: 0, paar: true },
+  streicher: { obertoene: [1, 0.5, 0.36, 0.22, 0.15, 0.1, 0.06], auf: 0.5, ab: 0.55, vibrato: 7, dumpf: 1500, luft: 0, paar: true },
+  striche: { obertoene: [1, 0.7, 0.5, 0.34, 0.22, 0.14, 0.08], auf: 0.035, ab: 0.07, vibrato: 0, dumpf: 1200, luft: 0.01 },
 };
 
 /* ---------- Vorrat: einmal gerechnet, gilt er für Kapelle und Geräusche ---------- */
@@ -39,16 +45,10 @@ const rauschen = (): AudioBuffer => lager('rauschen', () => {
 });
 const lagerprobe = (art: Probe, ton: number): AudioBuffer => lager(`${art}${ton}`, () => probe(art, ton));
 
-/** Rechnet nach und nach alles aus, was die vier Stücke brauchen, je Schritt eine Probe. Sonst stocken der erste Klick und später jeder neue Ton. */
+/** Rechnet nach und nach alles aus, was die Stücke brauchen, je Schritt eine Probe. Sonst stocken der erste Klick und später jeder neue Ton. */
 export function* fuelleLager(): Generator<void> {
   zischen(); yield; rauschen(); yield;
-  for (const name of Object.keys(STUECKE) as Stueckname[]) {
-    const s = new Schreiber(name, wuerfelAb(1));
-    for (let nr = 0; nr < takteImStueck(name); nr++) for (const n of s.takt(nr)) {
-      const art = PROBEN[n.stimme], ton = art && stuetzton(art, n.ton);
-      if (art && !PUFFER.has(`${art}${ton}`)) { lagerprobe(art, ton!); yield; }
-    }
-  }
+  for (const [art, von, bis] of VORRAT) for (let ton = von; ton <= bis; ton += 3) if (!PUFFER.has(`${art}${stuetzton(art, ton)}`)) { lagerprobe(art, stuetzton(art, ton)); yield; }
 }
 
 /** Alle Klangerzeuger einer Tonanlage. Funktioniert im laufenden Spiel und beim Rechnen in eine Datei. */
@@ -78,14 +78,14 @@ export class Instrumente {
       const { puffer, tempo } = this.puls(art, ton), q = ctx.createBufferSource(), g = ctx.createGain(), bis = wann + dauer;
       q.buffer = puffer; q.playbackRate.value = tempo;
       g.gain.setValueAtTime(kraft, wann);
-      // Klavier, Vibraphon und Bass dämpfen am Ende der Note, Trommeln klingen aus.
-      if (stimme === 'klavier' || stimme === 'vibraphon' || stimme === 'bass') g.gain.setTargetAtTime(0, bis, stimme === 'vibraphon' ? 0.22 : 0.07);
+      // Saiten und Stäbe dämpfen am Ende der Note, Trommeln klingen aus.
+      if (stuetzton(art, ton) && art !== 'pauke') g.gain.setTargetAtTime(0, bis, art === 'vibraphon' ? 0.26 : 0.12);
       q.connect(g).connect(aus);
       q.start(wann);
       q.stop(Math.min(wann + puffer.duration / tempo, bis + 1.4));
       return;
     }
-    this.halte(stimme as keyof typeof GEHALTEN, frequenz(ton), wann, dauer, kraft, aus);
+    this.halte(stimme as Gehalten, frequenz(ton), wann, dauer, kraft, aus);
   }
 
   private readonly buehnen = new Map<Stimme, GainNode>();
@@ -94,13 +94,13 @@ export class Instrumente {
     if (!b) { b = this.weg(laut, seite, hall); this.buehnen.set(stimme, b); }
     return b;
   }
-  private welle(stimme: keyof typeof GEHALTEN): PeriodicWave {
+  private welle(stimme: Gehalten): PeriodicWave {
     let w = this.wellen.get(stimme);
     if (!w) { const o = GEHALTEN[stimme].obertoene; w = this.ctx.createPeriodicWave(new Float32Array(o.length + 1), new Float32Array([0, ...o])); this.wellen.set(stimme, w); }
     return w;
   }
 
-  private halte(stimme: keyof typeof GEHALTEN, f: number, wann: number, dauer: number, kraft: number, aus: AudioNode): void {
+  private halte(stimme: Gehalten, f: number, wann: number, dauer: number, kraft: number, aus: AudioNode): void {
     const { ctx } = this, i = GEHALTEN[stimme], huelle = ctx.createGain(), filter = ctx.createBiquadFilter(), lfo = ctx.createOscillator(), tiefe = ctx.createGain(), bis = wann + Math.max(dauer, i.auf * 1.4), ende = bis + i.ab * 5;
     filter.type = 'lowpass'; filter.Q.value = 0.4;
     // Wer anbläst, klingt erst dumpf und wird dann hell. Laute Töne sind heller.
@@ -110,18 +110,16 @@ export class Instrumente {
     huelle.gain.linearRampToValueAtTime(kraft, wann + i.auf);
     huelle.gain.setTargetAtTime(kraft * 0.82, wann + i.auf, 0.25);
     huelle.gain.setTargetAtTime(0, bis, i.ab);
-    lfo.frequency.value = 4.8 + (f % 7) / 10;
     // Vibrato setzt erst ein, wenn ein Ton steht.
-    tiefe.gain.setValueAtTime(0, wann); tiefe.gain.setTargetAtTime(i.vibrato, wann + 0.28, 0.2);
-    lfo.connect(tiefe); lfo.start(wann); lfo.stop(ende);
-    for (const v of stimme === 'streicher' ? [-7, 6] : [0]) {
+    if (i.vibrato) { lfo.frequency.value = 4.6 + (f % 7) / 10; tiefe.gain.setValueAtTime(0, wann); tiefe.gain.setTargetAtTime(i.vibrato, wann + 0.3, 0.25); lfo.connect(tiefe); lfo.start(wann); lfo.stop(ende); }
+    for (const v of i.paar ? [-6, 5] : [0]) {
       const o = ctx.createOscillator();
       o.setPeriodicWave(this.welle(stimme)); o.frequency.value = f;
-      if (stimme !== 'streicher') { o.detune.setValueAtTime(-28, wann); o.detune.setTargetAtTime(v, wann, 0.022); } else o.detune.value = v;
-      tiefe.connect(o.detune); o.connect(filter); o.start(wann); o.stop(ende);
+      if (i.luft) { o.detune.setValueAtTime(-18, wann); o.detune.setTargetAtTime(v, wann, 0.03); } else o.detune.value = v;
+      if (i.vibrato) tiefe.connect(o.detune);
+      o.connect(filter); o.start(wann); o.stop(ende);
     }
     if (i.luft) { const r = ctx.createBufferSource(), g = ctx.createGain(); r.buffer = this.rauschen; r.loop = true; r.loopStart = SCHLEIFE; g.gain.value = i.luft; r.connect(g).connect(filter); r.start(wann, 0.1 + (f % 200) / 100); r.stop(ende); }
-    if (i.kern) { const k = ctx.createBiquadFilter(); k.type = 'peaking'; k.frequency.value = i.kern; k.gain.value = 9; k.Q.value = 1.1; filter.connect(k).connect(huelle); } else filter.connect(huelle);
-    huelle.connect(aus);
+    filter.connect(huelle).connect(aus);
   }
 }
