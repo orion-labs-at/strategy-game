@@ -2,11 +2,12 @@ import { ANZEIGEN } from '../werte/anzeigen';
 import { GEBAEUDE } from '../werte/gebaeude';
 import { STUFEN, VERKEHR } from '../werte/regionen';
 import { ZIELE } from '../werte/ziele';
-import { EREIGNISSE, ereigniswerte, WELTLAGEN } from '../werte/ereignisse';
+import { EREIGNISSE, ereigniswerte, WELTLAGEN, type Ereignisart } from '../werte/ereignisse';
 import { FIGUREN } from '../werte/figuren';
 import { GEGNER, OHNE_FLUNKERN } from '../werte/gegner';
 import { GEGNERFIGUREN, istDuellfrage, VORWURFTEXTE } from '../werte/gegnertexte';
 import { LAENGSTE_BAUZEIT, STILLISTE } from '../werte/innenstadt';
+import { ABGABEN, AMTLISTE, AUFGABEN, BERICHT, KRAFT, MINISTER, MINISTERBEFEHLE, MIT_BEZIRK, MITREDENLISTE, RICHTLINIEN, RICHTLINIENREGEL, TREUE, TREUEGRUENDE, type Amt } from '../werte/kabinett';
 import { BRIEFE } from '../werte/leserbriefe';
 import { SCHNAPSIDEEN, schnapswerte } from '../werte/schnapsideen';
 import { OFFEN, REGIONEN } from '../werte/welt';
@@ -20,7 +21,7 @@ import { WOHNEN } from '../werte/wirtschaft';
 import { FELDER } from './felder';
 import { neuePartie, profilProblem, VERSION } from './partie';
 import { STAEDTE } from './szenario';
-import type { Bezirk, Buch, Gebaeude, Gegenlauf, Partie, Politik, Staat, Umfang } from './typen';
+import type { Auftrag, Bezirk, Buch, Gebaeude, Gegenlauf, Minister, Partie, Politik, Staat, Umfang } from './typen';
 import { buendnisVon, gegnerVon, hoehepunktVon } from './vereine';
 import { monat } from './zeit';
 
@@ -50,6 +51,8 @@ const vorlage = (p: Partie): Partie => {
 };
 /** Listen, deren Einträge mal da sind und mal nicht. Ihr Inhalt wird unten einzeln geprüft. */
 const WECHSELND = new Set(['gebaeude', 'traeger', 'profil', 'meldungen', 'chronik', 'zeitung']);
+
+const kenntEines = (liste: readonly unknown[], x: unknown): boolean => liste.includes(x);
 
 /** Hat `ist` alles, was `soll` hat, und in derselben Art? So fällt auch ein Feld auf, an das unten niemand gedacht hat. */
 function gleicheForm(ist: unknown, soll: unknown): boolean {
@@ -93,7 +96,7 @@ function istHeil(p: Partie): boolean {
   const duellHeil = ({ duell: d, wahl, vorwuerfe, versprechen }: Gegenlauf) => {
     const zugegeben = vorwuerfe.filter(v => v.zu !== undefined);
     if (d === undefined) return !zugegeben.length;
-    if (!d || monat(p) < wahl - GEGNER.duell || ![d.fragen, d.belege, d.antworten].every(Array.isArray) || ![d.vertreten, d.geprueft].every(x => x === undefined || x === true) || (d.vertreten ? d.vorher !== undefined : !zahl(d.vorher))) return false;
+    if (!d || monat(p) < wahl - GEGNER.duell || ![d.fragen, d.belege, d.antworten].every(Array.isArray) || ![d.vertreten, d.geprueft].every(x => x === undefined || x === true) || d.vorher !== undefined && (!!d.vertreten || !zahl(d.vorher))) return false;
     const { fragen, belege, antworten } = d, passt = (f: unknown) => istDuellfrage(f) && (f === 'zukunft' || f === 'uebernommen' ? !!versprechen : f === 'kurios' || f === 'stolz' || f === 'ausblick' || vorwuerfe.some(v => v.art === f));
     return fragen.length === (d.vertreten ? 0 : GEGNER.studio.runden) && new Set(fragen).size === fragen.length && fragen.every(passt) && belege.length === fragen.length && belege.every(x => typeof x === 'boolean')
       && antworten.length <= fragen.length && antworten.every((a, i) => a === 0 || a === 1 || a === 2 && !OHNE_FLUNKERN.includes(fragen[i])) && !!d.geprueft === (antworten.includes(2) && monat(p) > wahl - GEGNER.duell) && zugegeben.every(v => v.zu === true && antworten[fragen.indexOf(v.art)] === 1);
@@ -106,8 +109,23 @@ function istHeil(p: Partie): boolean {
     return g.vorwuerfe.length <= GEGNER.vorwuerfe && einmalig(g.vorwuerfe.map(v => v.art)) && g.vorwuerfe.every(v => Object.hasOwn(VORWURFTEXTE, v.art) && (worum[v.art] ? v.was !== undefined && Object.hasOwn(worum[v.art]!, v.was) : v.was === undefined) && zahl(v.war) && zahl(v.damals) && v.damals > 0 && (v.weg === undefined || zahl(v.weg)))
       && (g.versprechen === undefined || Object.hasOwn(GESETZE, g.versprechen.gesetz) && Number.isInteger(g.versprechen.stufe) && !!gesetzwerte(g.versprechen.gesetz).stufen[g.versprechen.stufe]) && einmalig(g.reise.map(r => r.bezirk)) && g.reise.every(r => zahl(r.monat) && Number.isInteger(r.bezirk) && !!bezirke[r.bezirk]) && (g.stimmung === undefined || GRUPPENLISTE.every(x => zahl(g.stimmung![x]))) && (g.versoehnt === undefined || g.versoehnt === true) && duellHeil(g);
   };
+  // Das Kabinett gibt es nur in `land`. Jeder sitzt höchstens einmal da, und zwar auf dem Stuhl seines Amts. Was jemand vorhat, muss es geben.
+  const kabinettHeil = ({ kabinett: k, bezirke, naht }: Staat) => {
+    if (k === undefined) return true;
+    if (!k || p.umfang !== 'land' || !kenntEines(MITREDENLISTE, k.mitreden) || !k.stuehle || !k.staedte || ![k.akten, k.buch, k.fort, k.hand, k.staedte.behalten].every(Array.isArray)) return false;
+    const m = monat(p), ganz = (n: unknown): n is number => Number.isInteger(n), war = (n: unknown) => ganz(n) && n >= 0 && n <= m, vielleicht = (n: unknown) => n === undefined || war(n), wo = (b: unknown) => ganz(b) && !!bezirke[b], amt = (a: unknown) => kenntEines(AMTLISTE, a);
+    const texte = (...x: unknown[]) => x.every(y => typeof y === 'string'), wahlVon = (a: Ereignisart, nr: number) => Object.hasOwn(EREIGNISSE, a) && !!ereigniswerte(a).wahlen[nr];
+    const auftragHeil = (a: Amt, x: Auftrag) => Object.hasOwn(AUFGABEN, x.was) && AUFGABEN[x.was].amt === a && war(x.seit) && ganz(x.bis) && x.bis >= x.seit && zahl(x.stand) && [x.getan, x.fuer].every(n => n === undefined || ganz(n) && n >= 0) && (MIT_BEZIRK.includes(x.was) ? wo(x.bezirk) : x.bezirk === undefined);
+    const ministerHeil = ([a, x]: [string, Minister]) => amt(a) && !!x && Object.hasOwn(MINISTER, x.wer) && MINISTER[x.wer].amt === a && war(x.seit) && kenntEines(ABGABEN, x.abgabe) && zahl(x.treue) && x.treue >= 0 && x.treue <= 100 && zahl(x.kraft) && x.kraft >= 0 && x.kraft <= KRAFT.speicher && ganz(x.getan) && x.getan >= 0
+      && x.gruende.length <= TREUE.gruende && x.gruende.every(g => war(g.monat) && Object.hasOwn(TREUEGRUENDE, g.art) && texte(g.text) && zahl(g.wert)) && x.richtlinien.length <= RICHTLINIENREGEL.hoechstens && new Set(x.richtlinien).size === x.richtlinien.length && x.richtlinien.every(r => Object.hasOwn(RICHTLINIEN, r) && RICHTLINIEN[r].amt === a)
+      && (x.aufgabe === null || auftragHeil(a as Amt, x.aufgabe)) && ganz(x.aufgabeAb) && Object.entries(x.fertig).every(([w, n]) => Object.hasOwn(AUFGABEN, w) && war(n)) && (x.frage === null || !!x.frage.aktion && kenntEines(MINISTERBEFEHLE, x.frage.aktion.art) && texte(x.frage.text, x.frage.grund) && zahl(x.frage.geld) && ganz(x.frage.bis) && (x.frage.hilft === undefined || x.frage.hilft === true)) && x.nein.every(n => texte(n.was) && ganz(n.bis))
+      && war(x.erfolg) && ganz(x.niederlagen) && ganz(x.klamm) && x.umgeworfen.every(war) && vielleicht(x.interna) && (x.bedingung === undefined || kenntEines(['gehalten', 'gebrochen'], x.bedingung)) && (x.satz === undefined || zahl(x.satz)) && (x.bekannt === undefined || x.bekannt === true) && (x.dose === undefined || zahl(x.dose) && x.dose >= 0);
+    return Object.entries(k.stuehle).every(ministerHeil) && k.akten.every(war) && ganz(k.letzte) && k.letzte <= m && war(k.bericht) && vielleicht(k.sitzung) && k.buch.length <= BERICHT.buch
+      && (k.akte === null || !!naht && naht.art === k.akte.art && (k.akte.an === 'dir' || amt(k.akte.an) && !!k.stuehle[k.akte.an])) && (k.staedte.stil === null || kenntEines([...STILLISTE, 'frei', 'selbst'], k.staedte.stil)) && vielleicht(k.staedte.seit) && k.staedte.behalten.every(n => STAEDTE.some(x => x.name === n))
+      && k.buch.every(e => war(e.monat) && amt(e.amt) && Object.hasOwn(MINISTER, e.wer) && texte(e.text, e.grund ?? '') && zahl(e.feld) && (e.geld === undefined || zahl(e.geld)) && (e.akte === undefined || wahlVon(e.akte.art, e.akte.wahl))) && k.fort.every(f => Object.hasOwn(MINISTER, f.wer) && amt(f.amt) && war(f.monat)) && k.hand.every(h => texte(h.was) && (h.wer === 'dir' || amt(h.wer)) && war(h.monat) && (h.von === undefined && h.nach === undefined || zahl(h.von) && zahl(h.nach)));
+  };
   const geschichteHeil = (s: Staat) => Object.entries(s.reife).every(([a, n]) => a in EREIGNISSE && zahl(n)) && s.nachspiel.every(x => Object.hasOwn(EREIGNISSE, x.art) && zahl(x.ab) && zahl(x.bezirk)) && s.nachwirkung.every(x => [x.ab, x.bis, x.geld].every(zahl) && !!x.stimmung)
-    && Object.entries(s.gedaechtnis).every(([f, liste]) => f in FIGUREN && liste.every(e => !!ereigniswerte(e.art)?.wahlen[e.wahl] && (e.verpasst === undefined || e.verpasst === true))) && (!s.brief || (Object.hasOwn(BRIEFE, s.brief.art) && zahl(s.brief.bezirk) && !!s.bezirke[s.brief.bezirk] && zahl(s.brief.bis))) && zahl(s.briefAb) && schnapsHeil(s) && vereineHeil(s) && gegnerHeil(s);
+    && Object.entries(s.gedaechtnis).every(([f, liste]) => f in FIGUREN && liste.every(e => !!ereigniswerte(e.art)?.wahlen[e.wahl] && (e.verpasst === undefined || e.verpasst === true) && (e.amt === undefined || kenntEines(AMTLISTE, e.amt)))) && (!s.brief || (Object.hasOwn(BRIEFE, s.brief.art) && zahl(s.brief.bezirk) && !!s.bezirke[s.brief.bezirk] && zahl(s.brief.bis))) && zahl(s.briefAb) && schnapsHeil(s) && vereineHeil(s) && gegnerHeil(s) && kabinettHeil(s);
   const staatHeil = (s: Staat, i: number) => (i === 0 ? s.kern === null : !!s.kern && Object.keys(GEBAEUDE).every(t => zahl(s.kern!.haeuser[t as keyof typeof GEBAEUDE])) && s.kern.bau.every(b => b.typ in GEBAEUDE && zahl(b.fertig)) && zahl(s.kern.guete) && s.kern.stufe >= 1 && s.kern.stufe <= WOHNEN.stufen.length)
     && s.bezirke.length > 0 && s.bezirke.every(bezirkHeil) && steuerHeil(s) && [s.kaelte, s.schon.nahrung, s.schon.kohle].every(zahl) && !!s.gewarnt
     && [s.ansehen, s.kraft, s.zielAb, s.ereignisAb, s.brennstoff, s.angebotAb, s.zaehler.ausfuhr, s.zaehler.gueter, s.zaehler.stufen, s.zaehler.geraeumt].every(zahl) && s.verlauf.every(zahl)
@@ -122,7 +140,7 @@ function istHeil(p: Partie): boolean {
     const { name, stufe, guete, bezahlt, ...pflicht } = Object.values(vorlage(p).gebaeude)[0];
     return ['land', 'europa'].includes(p.umfang) && !!p.staaten[0] && !profilProblem(p.staaten[0].profil) && gleicheForm(p, vorlage(p)) && [p.startwert, p.zufall, p.takt, p.nummer, p.kartenstand].every(zahl)
       && [p.gelaende, p.rohstoff, p.bezirk, p.besitz, p.bebaut, p.weg].every(karte)
-      && Array.isArray(p.meldungen) && pfad(p.strasse) && p.chronik.every(x => typeof x.text === 'string' && zahl(x.monat) && zahl(x.bezirk) && (x.anlass === undefined || Object.hasOwn(ANLAESSE, x.anlass)) && (x.was === undefined || x.was === 'schwer' || Object.hasOwn(VERSPRECHEN, x.was))) && Array.isArray(p.anfang.wohnungen) && Array.isArray(p.anfang.ruinen) && p.anfang.ruinen.every(zahl) && [p.anfang.truemmer, p.anfang.einwohner, p.anfang.zustimmung].every(zahl)
+      && Array.isArray(p.meldungen) && pfad(p.strasse) && p.chronik.every(x => typeof x.text === 'string' && zahl(x.monat) && zahl(x.bezirk) && (x.anlass === undefined || Object.hasOwn(ANLAESSE, x.anlass)) && (x.was === undefined || x.was === 'schwer' || Object.hasOwn(VERSPRECHEN, x.was)) && (x.wer === undefined || Object.hasOwn(MINISTER, x.wer))) && Array.isArray(p.anfang.wohnungen) && Array.isArray(p.anfang.ruinen) && p.anfang.ruinen.every(zahl) && [p.anfang.truemmer, p.anfang.einwohner, p.anfang.zustimmung].every(zahl)
       && p.staaten.length === staaten && new Set(p.staaten.map(s => s.profil.land)).size === staaten
       && p.staaten.every((s, i) => s.nr === i && !profilProblem(s.profil) && staatHeil(s, i))
       && p.regionen.length === regionen && p.regionen.every(r => Number.isInteger(r.staat) && r.staat < OFFEN.length && !!STUFEN[r.stufe - 1] && !!VERKEHR[r.verkehr] && Array.isArray(r.kraftwerke) && (!r.bau || zahl(r.bau.fertig)))

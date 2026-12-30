@@ -8,6 +8,7 @@ import type { Rekord } from '../werte/bots';
 import type { Ereignisart, Lagewert } from '../werte/ereignisse';
 import type { Figur } from '../werte/figuren';
 import type { Stadtstil } from '../werte/innenstadt';
+import type { Abgabe, Amt, Aufgabe, MinisterNr, Mitreden, Richtlinie, Treuegrund } from '../werte/kabinett';
 import type { Vereinsart } from '../werte/scherz';
 import type { Schnapsidee } from '../werte/schnapsideen';
 import type { Briefart } from '../werte/leserbriefe';
@@ -232,6 +233,8 @@ export interface Staat {
   vereine?: Vereinslauf[];
   /** Wer bei der Wahl gegen dich antritt. Nur in `land`, fehlt vor dem ersten Antritt und im freien Spiel. */
   gegner?: Gegenlauf;
+  /** Deine Minister. Nur in `land`, fehlt vor dem ersten Befehl dazu und in alten Ständen. */
+  kabinett?: Kabinett;
   /** Was sich die Figuren gemerkt haben, das Älteste zuerst */
   gedaechtnis: Partial<Record<Figur, Erlebnis[]>>;
   /** Leserbrief, der auf eine Antwort wartet, und der Monat, ab dem der nächste kommt */
@@ -278,7 +281,7 @@ export interface Schnapslauf {
   ende?: number;
   wahl?: number;
 }
-export interface Erlebnis { art: Ereignisart; wahl: number; monat: number; /** Die Bedenkzeit lief ab, du hast nie geantwortet. */ verpasst?: true }
+export interface Erlebnis { art: Ereignisart; wahl: number; monat: number; /** Die Bedenkzeit lief ab, du hast nie geantwortet. */ verpasst?: true; /** Ein Minister hat geantwortet, nicht du. */ amt?: Amt }
 
 export interface Vorwurf {
   art: Vorwurfsart;
@@ -294,7 +297,7 @@ export interface Vorwurf {
 /** Eine Rede im Monat `monat`. `leer`: Du warst im Monat davor da. `beantwortet`: Du bist danach hingefahren. */
 export interface Station { bezirk: number; monat: number; leer?: true; beantwortet?: true }
 /** Dein Auftritt im Radio. Fragen und Belege stehen fest, sobald du das Studio betrittst. `antworten`: 0 mit Beleg oder ausweichen, 1 zugeben, 2 dick auftragen */
-export interface Duell { fragen: Duellfrage[]; belege: boolean[]; antworten: number[]; /** Zustimmung, als du das Studio betreten hast */ vorher?: number; /** Du hast die Staatssekretärin geschickt oder gar nicht geantwortet. */ vertreten?: true; /** Die Presse hat nachgerechnet. */ geprueft?: true }
+export interface Duell { fragen: Duellfrage[]; belege: boolean[]; antworten: number[]; /** Zustimmung, als du das Studio betreten hast. Fehlt in älteren Ständen */ vorher?: number; /** Du hast die Staatssekretärin geschickt oder gar nicht geantwortet. */ vertreten?: true; /** Die Presse hat nachgerechnet. */ geprueft?: true }
 /** Wer bei der Wahl im Monat `wahl` gegen dich antritt. Bleibt bis zum nächsten Antritt stehen. */
 export interface Gegenlauf {
   wahl: number; partei: Oppositionspartei; seit: number;
@@ -309,8 +312,70 @@ export interface Gegenlauf {
   versoehnt?: true;
 }
 
+/** Das Kabinett. Fehlt ein Amt in `stuehle`, ist der Stuhl leer, und du machst dort alles selbst. */
+export interface Kabinett {
+  mitreden: Mitreden;
+  stuehle: Partial<Record<Amt, Minister>>;
+  /** Monate, in denen eine Akte zu dir kam, die auf die Obergrenze zählt, höchstens 30 Monate zurück. `letzte` zählt jede. */
+  akten: number[];
+  letzte: number;
+  /** Wem die angekündigte Akte gehört. `selbst`: Das hast du bestimmt und nicht die Regel. Eine offene Akte liegt immer bei dir. */
+  akte: { art: Ereignisart; an: 'dir' | Amt; selbst?: true; verschoben?: true } | null;
+  /** Alt oder neu: deine Antwort auf die Grundsatzfrage, der Monat, in dem sie zuerst anstand, und Städte, die du dir vorbehältst */
+  staedte: { stil: Stadtstil | 'frei' | 'selbst' | null; seit?: number; behalten: string[] };
+  /** Was deine Leute getan haben, das Neueste vorn */
+  buch: Bucheintrag[];
+  /** Monat des letzten Lageberichts */
+  bericht: number;
+  /** Monat der Sitzung zum Lohnstreit. Fehlt, solange es keine gab */
+  sitzung?: number;
+  /** Wer schon einmal hier saß. Er kommt vor der nächsten Wahl nicht wieder. */
+  fort: { wer: MinisterNr; amt: Amt; monat: number; warum: 'entlassen' | 'ruecktritt' }[];
+  /** Wer zuletzt was gebaut, gesetzt oder beschlossen hat, höchstens zwölf Monate zurück: `haus:12`, `steuer:lohn`, `handel:kohle`, `gesetz:rente`, `besuch` */
+  hand: { was: string; wer: 'dir' | Amt; monat: number; /** Bei Steuern, Handelsregeln und Gesetzen: der Stand davor und danach. Nur was dahin zurückführt, wirft es um. */ von?: number; nach?: number }[];
+}
+export interface Auftrag { was: Aufgabe; seit: number; bis: number; /** Messwert am ersten Tag */ stand: number; /** So viele Vorhaben waren da schon getan. Von hier an gehört jedes zweite der Aufgabe. */ getan?: number; /** So viele davon haben ihr schon geholfen */ fuer?: number; bezirk?: number }
+export interface Minister {
+  wer: MinisterNr; seit: number; abgabe: Abgabe;
+  /** 0 bis 100 */
+  treue: number;
+  /** Die letzten Gründe, der jüngste vorn */
+  gruende: { monat: number; art: Treuegrund; text: string; wert: number }[];
+  /** Angesparte Arbeitskraft und erledigte Vorhaben */
+  kraft: number; getan: number;
+  richtlinien: Richtlinie[];
+  aufgabe: Auftrag | null;
+  /** Ab wann die nächste Aufgabe geht und wann jede zuletzt zu Ende war */
+  aufgabeAb: number; fertig: Partial<Record<Aufgabe, number>>;
+  /** Nur bei „Frag mich“: was er vorhat, und bis wann er wartet */
+  frage: { aktion: Aktion; text: string; grund: string; geld: number; bis: number; /** Bringt die Aufgabe voran */ hilft?: true } | null;
+  /** Was du abgelehnt hast, und bis wann er nicht wieder fragt */
+  nein: { was: string; bis: number }[];
+  /** Monat des letzten Erfolgs, am Anfang der Tag der Ernennung */
+  erfolg: number;
+  /** Verlorene Sitzungen in Folge, Monate in Folge ohne bezahlbares Vorhaben, Monate, in denen du etwas umgeworfen hast */
+  niederlagen: number; klamm: number; umgeworfen: number[];
+  /** Monat der letzten Interna */
+  interna?: number;
+  /** Fehlt, solange die Bedingung offen ist. `satz`: der Steuersatz, auf den sie sich bezieht */
+  bedingung?: 'gehalten' | 'gebrochen'; satz?: number;
+  /** Das Geheimnis ist heraus. */
+  bekannt?: true;
+  /** Was im Notgroschen liegt */
+  dose?: number;
+}
+export interface Bucheintrag {
+  monat: number; amt: Amt; wer: MinisterNr;
+  art: 'vorhaben' | 'akte' | 'aufgabe' | 'treue' | 'person' | 'stadt';
+  text: string; grund?: string;
+  /** -1 = kein Ort */
+  feld: number; geld?: number;
+  /** Bei Aufgaben, ob sie geschafft ist. Bei Akten, welche Antwort. `sechste`: Sie war ernst, aber du hattest schon genug auf dem Tisch. */
+  gut?: boolean; akte?: { art: Ereignisart; wahl: number; sechste?: true };
+}
+
 /** Ein Eintrag im Geschichtsbuch der Partie. Wichtiges bleibt, wenn es voll ist. */
-export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; bezirk: number; wichtig: boolean; /** Ob es die Stimmung hebt oder drückt. „keiner“ berichtet nur, etwa eine Umfrage. */ ton: 'gut' | 'schlecht' | 'beides' | 'keiner'; /** Welche Schlagzeile das war, und worum es ging: das Versprechen, oder „schwer“ bei großer Not */ anlass?: Anlass; was?: Versprechen | 'schwer' }
+export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; bezirk: number; wichtig: boolean; /** Ob es die Stimmung hebt oder drückt. „keiner“ berichtet nur, etwa eine Umfrage. */ ton: 'gut' | 'schlecht' | 'beides' | 'keiner'; /** Welche Schlagzeile das war, und worum es ging: das Versprechen, oder „schwer“ bei großer Not */ anlass?: Anlass; was?: Versprechen | 'schwer'; /** Diese Entscheidung traf ein Minister. */ wer?: MinisterNr }
 
 /** Zahlen eines Tages, damit sich Januar 1950 mit heute vergleichen lässt */
 export interface Bestand { monat: number; truemmer: number; /** Trümmerfelder je Stadt, wie in STAEDTE sortiert. Leer in `europa` */ ruinen: number[]; /** Wohnhäuser je Stufe */ wohnungen: number[]; einwohner: number; suchende: number; nahrung: number; kohle: number; gueter: number; strom: number; zustimmung: number }
@@ -356,7 +421,7 @@ export interface Politik {
   zeitung: Ausgabe[];
   /**
    * Nächster Lagebericht, zuletzt behandelte Themen und wie oft jeder Anlass schon gedruckt wurde. In `zaehler` stehen außerdem `brief-…` (wie oft), `anzeige-…`, `welt-…` und `radio-…` (Monat, in dem die Zeile dran war),
-   * `ernst` (Monat der letzten Antwort auf ein ernstes Ereignis), `selbst` und `versaeumt` (Akten, die du beantwortet oder liegen gelassen hast).
+   * `ernst` (Monat der letzten Antwort auf ein ernstes Ereignis), `selbst`, `versaeumt` und `minister` (Akten, die du beantwortet oder liegen gelassen hast und die ein Minister beantwortet hat).
    */
   druck: { naechste: number; themen: Anlass[]; zaehler: Partial<Record<string, number>> };
 }
@@ -520,6 +585,21 @@ export type Aktion =
   /** Nur in `land`, einmal je Stadt und für immer */
   | { art: 'innenstadt'; stadt: string; stil: Stadtstil }
   /** Radioduell, nur in `land`. Runde 0 ist die Einladung: 0 schickt die Staatssekretärin, 1 geht hin. Danach Runde 1 bis 3 mit Antwort 0 bis 2 */
-  | { art: 'duell'; runde: number; antwort: number };
+  | { art: 'duell'; runde: number; antwort: number }
+  /* Das Kabinett, nur in `land` */
+  | { art: 'ernenne'; amt: Amt; wer: MinisterNr }
+  | { art: 'entlasse'; amt: Amt }
+  | { art: 'abgabe'; amt: Amt; wie: Abgabe }
+  | { art: 'richtlinie'; amt: Amt; was: Richtlinie; an: boolean }
+  /** null nimmt die laufende Aufgabe zurück. `bezirk` nur bei Aufgaben mit Ort, sonst der, in dem es am schlechtesten steht */
+  | { art: 'auftrag'; amt: Amt; was: Aufgabe | null; bezirk?: number }
+  /** Antwort auf die Frage eines Ministers bei „Frag mich“ */
+  | { art: 'ministerfrage'; amt: Amt; ja: boolean }
+  /** Zieht die angekündigte Akte an dich oder überlässt die offene oder angekündigte dem Minister */
+  | { art: 'akte'; an: 'dir' | 'minister' }
+  /** Grundsatzfrage Alt oder neu, und einzelne Städte, die du dir vorbehältst */
+  | { art: 'stadtfrage'; stil: Stadtstil | 'frei' | 'selbst' }
+  | { art: 'stadtvorbehalt'; stadt: string; an: boolean }
+  | { art: 'mitreden'; wie: Mitreden };
 
 export type Ergebnis = { ok: true } | { ok: false; grund: string };

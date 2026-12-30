@@ -980,7 +980,8 @@ describe('Wahlabend', () => {
       expect(eine.posten!.map(x => x.text)).toEqual(expect.arrayContaining(['Lohnsteuer', 'Reden']));
       expect(eine.posten!.reduce((n, x) => n + x.zahl, 0)).toBeCloseTo(eine.zahl, 6);
       expect(eine.zahl).toBeCloseTo(hat.reduce((n, [, x]) => n + x, 0), 0);
-      expect(w.zeilen.filter(z => z !== eine).every(z => !z.posten)).toBe(true);
+      // Sonst geht nur „Alles Übrige“ auf.
+      expect(w.zeilen.filter(z => z !== eine && z.art !== 'rest').every(z => !z.posten)).toBe(true);
       expect(w.zeilen.length).toBeLessThanOrEqual(LAGE.zeilen + 1);
     }
   });

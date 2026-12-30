@@ -393,6 +393,8 @@ describe('Abfragen für die Anzeige', () => {
     const { zeilen } = warum(p, 'stimmung'), zahlen = zeilen.filter(z => z.art === 'grund').map(z => Math.abs(z.zahl));
     expect(zahlen.length).toBeGreaterThan(1);
     expect(zahlen).toEqual([...zahlen].sort((a, b) => b - a));
+    // „Alles Übrige“ lässt sich aufklappen, und seine Posten ergeben zusammen genau die Zahl daneben.
+    for (const z of zeilen) if (z.posten) expect(z.posten.reduce((n, y) => n + y.zahl, 0), z.text).toBeCloseTo(z.zahl, 1);
     expect(zeilen.at(-1)!.art).toBe('vertrauen');
     expect(zeilen.reduce((n, z) => n + z.zahl, 0)).toBeCloseTo(s.politik.zustimmung, 0);
     const geld = warum(p, 'geld').zeilen.reduce((n, z) => n + z.zahl, 0), { vormonat: b } = s;

@@ -53,7 +53,7 @@ export interface Auftrag {
 }
 
 const KEINE: readonly Kuriosbild[] = [];
-const HELLGRUEN = 0xb7e07a, GELB = 0xf2ca55, ROT = 0xe0533f, WEISS = 0xfff6dc, BLAU = 0x7cc0ee, BRAUN = 0xd9a35c;
+const HELLGRUEN = 0xa9ec4f, GELB = 0xf2ca55, ROT = 0xe0533f, WEISS = 0xfff6dc, BLAU = 0x7cc0ee, BRAUN = 0xd9a35c;
 const TAGLICHT = new Color('#ffedcb'), MONDLICHT = new Color('#8fa9dc'), GLUT = new Color('#ff9f58'), HIMMEL = new Color('#d8e6ea'), NACHTHIMMEL = new Color('#5a74ad'), ERDLICHT = new Color('#8a7a56'), NACHTERDE = new Color('#3a4058'), FARBE = new Color();
 
 /** Baut die 3D-Szene auf und zeichnet sie. Liest den Spielstand nur über die Schnittstelle. */
@@ -253,7 +253,7 @@ export class Buehne {
   private marken(a: Auftrag): Marke[] {
     const marken = new Map<number, Marke>(), setze = (feld: number, farbe: number, staerke: number) => marken.set(feld, { feld, farbe, staerke });
     if (a.bauTyp) {
-      for (const f of a.plaetze) setze(f, HELLGRUEN, 0.42);
+      for (const f of a.plaetze) setze(f, HELLGRUEN, 0.7);
       if (a.empfohlen >= 0) setze(a.empfohlen, GELB, 0.65 + 0.3 * Math.sin(a.uhr * 4));
       if (a.probe) {
         for (const f of a.probe.neuland?.felder ?? []) setze(f, BLAU, 0.55);

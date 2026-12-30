@@ -2,7 +2,7 @@
 
 Ein Aufbau- und Strategiespiel für den Browser am PC. Es ist Januar 1950, und du regierst Westdeutschland. Zehn Städte liegen zum Teil in Trümmern, viele Menschen suchen eine Wohnung, und in 30 Monaten ist Wahl.
 
-Du räumst Trümmer, baust Wohnungen, Höfe und Fabriken, sorgst für Brot und Kohle, bringst Gesetze durchs Parlament und beantwortest Depeschen. Drei Gruppen in sechs Bezirken sehen dir dabei zu. Am Ende zählen sie die Stimmen.
+Zuerst holst du dir drei Minister an den Tisch und sagst ihnen, was fertig werden soll. Sie bauen, handeln und regeln den Alltag, die großen Fragen entscheidest du. Selbst anpacken geht immer: Trümmer räumen, Wohnungen, Höfe und Fabriken bauen, Gesetze durchs Parlament bringen. Drei Gruppen in sechs Bezirken sehen dir dabei zu. Am Ende zählen sie die Stimmen.
 
 Länder und Städte sind echt. Politiker, Parteien und Zeitungen sind erfunden.
 
@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große Knopf „Westdeutschland 1950“ beginnt die Partie. Eine kurze Einführung zeigt die ersten Schritte.
+Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große Knopf „Westdeutschland 1950“ beginnt die Partie. Am Kabinettstisch wählst du deine Leute oder lässt mit einem Klick alle drei aussuchen. Darüber steht, wie viel du selbst entscheiden willst: Wenig, Normal oder Viel.
 
 **Zum Weitergeben:** `npm run datei` packt das ganze Spiel in eine einzige Seite, `dist/eiserne-jahre.html`. Wer sie bekommt, öffnet sie per Doppelklick und braucht weder Node.js noch Internet.
 
@@ -28,20 +28,23 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große K
 | Rechte Maustaste ziehen, Q und E | Karte drehen |
 | H | Zur Hauptstadt |
 | R | Nächste Ruine zeigen (Westdeutschland) |
-| P | Büro: Gesetze, Steuern, Volk, Presse, Schnapsideen |
+| P | Büro: Kabinett, Gesetze, Steuern, Volk, Presse, Schnapsideen |
+| K | Kabinettstisch (Westdeutschland), Weltkarte und Regionen (Testlauf Europa) |
 | L | Ton aus und an |
 | T | Handel |
 | V | Stimmungskarte (Westdeutschland) |
 | M | Flache Lagekarte |
-| K | Weltkarte und Regionen (Testlauf Europa) |
 | Leertaste | Pause |
-| 1, 2, 3 | Geschwindigkeit: einfach, doppelt, vierfach |
+| Pfeil links und rechts | Am Kabinettstisch: der Stuhl daneben |
+| 1, 2, 3 | Geschwindigkeit: einfach, doppelt, vierfach. In der Kabinettssitzung und im Radioduell die Antworten |
 | Umschalttaste beim Bauen | Mehrere hintereinander bauen |
 | Rechtsklick, Esc | Abbrechen, dann Menü |
 
 Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleiste. Alles geht auch nur mit der Maus. Bauen und Entscheiden geht auch in der Pause.
 
-**Wenn du nicht weiterweißt:** Die Staatssekretärin unten links nennt die nützlichsten nächsten Schritte und warum. Ein Klick auf eine der fünf Ampeln oben beantwortet, warum es dort gut oder schlecht steht.
+**Deine Minister** sitzen unten links. Ein Klick auf ein Gesicht, ein Klick auf eine Aufgabe, und es geht los. Am Tisch stehen dazu die Akte, die Gründe für ihre Treue und die Regeln, an die sie sich halten. Eine Stadt, die dir wichtig ist, behältst du: Klick sie an und sag „mache ich selbst“.
+
+**Wenn du nicht weiterweißt:** Wo kein Minister sitzt, nennt die Staatssekretärin unten links die nützlichsten nächsten Schritte und warum. Ein Klick auf eine der fünf Ampeln oben beantwortet, warum es dort gut oder schlecht steht.
 
 **Speichern:** Das Spiel sichert alle sechs Spielmonate, kurz vor jeder Wahl und beim Beenden von selbst. Dazu gibt es drei eigene Plätze. Alles liegt im Browser auf deinem Rechner. Stände aus älteren Fassungen lassen sich nicht laden.
 
@@ -51,6 +54,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 
 - **Westdeutschland 1950:** eine Karte des ganzen Landes in 3D mit zehn Städten, sechs Bezirken und 47 Trümmerfeldern
 - **Wirtschaft:** elf Waren, 15 Gebäude zum Bauen, sichtbare Träger, Strom, Arbeitswege, Weltmarkt mit schwankenden Preisen
+- **Kabinett:** neun Bewerber für drei Stühle, jeder mit Können, Ehrgeiz, einer Bedingung und einem Geheimnis. Aufgaben mit ehrlicher Schätzung, Lagebericht im Quartal, eine Sitzung, in der jeder etwas anderes will, und Rücktritte, wenn du sie übergehst
 - **Menschen:** Wohnungssuchende, drei Wohnstufen, Hunger, kalte Winter, Bürger mit Namen und Meinung
 - **Politik:** drei Gruppen, vier Parteien, acht Gesetze, drei Steuern, Versprechen, Streiks
 - **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
@@ -61,7 +65,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 
 ## Was noch fehlt
 
-Militär und Krieg, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Minister, Geheimdienst und Forschung. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
+Militär und Krieg, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Geheimdienst und Forschung. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ## Dokumente
 

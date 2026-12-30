@@ -18,7 +18,7 @@ npm run preview    # fertige Fassung ansehen
 npm run datei      # alles in einer Seite: dist/eiserne-jahre.html, läuft per Doppelklick
 ```
 
-Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspielen.
+Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchspielen.
 
 ## Aufbau
 
@@ -33,6 +33,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `src/vereinssicht.ts` | Teil der Schnittstelle: Vereinsregister, wer hinter einem Vereinsbrief steht, „Warum jetzt“ bei Vereinsakten | `logik/index.ts`, `werte` |
 | `src/kuriosesicht.ts` | Teil der Schnittstelle: Easter Eggs, Spuren, Fundstücke und Umzüge, was gerade wo ist | `logik/index.ts`, `werte` |
 | `src/gegnersicht.ts` | Teil der Schnittstelle: wer vor der Wahl gegen dich antritt, seine Vorwürfe, Reisen, das Radioduell mit allen Karten, das Podest auf der Karte und was er am Wahlabend sagt | `logik/index.ts`, `werte` |
+| `src/kabinettsicht.ts` | Teil der Schnittstelle: das Kabinett. Stühle, Bewerber, Angebote mit Schätzung, Frage, Blase, Lagebericht, Sitzung, wem eine Akte gehört. Jeder Knopf bringt seinen fertigen Befehl mit | `logik/index.ts`, `werte`, `weltsicht.ts`, `lagesicht.ts` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/klang` | Musik und Geräusche, ganz im Code erzeugt | Typen aus `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht`, `klang` |
@@ -50,6 +51,7 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `ereignisse`, `figuren`, `leserbriefe`, `ziele` | Geschichten, wiederkehrende Personen, Briefe, Staatsziele |
 | `innenstadt` | Alt oder neu aufbauen: Preise nach Größe, Anlass und Antworten je Stadt |
 | `schnapsideen` | Zehn Einfälle, die der Spieler selbst erlässt. Ihre Nachspiele stehen in `ereignisse` vor den Vereinsakten |
+| `kabinett` | Ämter, neun Personen in Zahlen, Tempo, Aufgaben, Richtlinien, Treue, Regler und in `AKTENAMT`, wem welche Akte gehört. Was die Leute sonst sagen, steht in `kabinetttexte` |
 | `presse`, `chronik`, `buerger`, `themen` | Schlagzeilen, Wendepunkte, Bürger, gemeinsame Satzbausteine |
 | `scherz` | Wann gelacht werden darf und worauf eine Zeile wartet (`Moment`) |
 | `vereine` | Acht Vereine in vier Paaren: Wortführer, woraus sie wachsen, Fahrplan, Größen. Ihre Briefe stehen in `leserbriefe`, ihre Akten in `ereignisse`, jeweils mit dem Feld `verein` |
@@ -72,13 +74,15 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 | `volk`, `haushalt`, `nothilfe` | Essen, Heizen, Zuzug, Wohnstufen, Steuern und Ausgaben, Hilfe |
 | `politik`, `stimmung`, `wahl` | Gesetze und Versprechen, Ursachen und Streik, Wahlkampf, Wahl und Umsturz |
 | `gegner` | Gegenkandidatur: wer antritt, was er dir vorwirft, was es kostet, wann es erledigt ist und was nach der Wahl davon bleibt. Radioduell: welche Fragen kommen, was eine Antwort bewegt und wie es ausgeht |
+| `kabinett` | Einstellen, Richtlinien, was ein Minister als Nächstes tut, „Frag mich“, Alt oder neu, was die Beraterin dir noch vorlegt |
+| `akten`, `auftraege`, `treue` | Wer eine Akte entscheidet und wie. Aufgaben mit Schätzung und Abrechnung. Buch, Treue, Bedingungen, Geheimnisse, Sitzung und wer geht |
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
 | `innenstadt` | Alt oder neu: welche Stadt offen ist, Bezahlen, Fertigstellung, `stadtgesicht` für die Karte |
 | `schnapsideen` | Erlassen, Ruhezeit, welches Nachspiel kommt, dazu Zwerg, Rakete und Biergärten für die Karte |
 | `presse`, `chronik`, `meldungen`, `buerger` | Was gedruckt, gemerkt, gemeldet und gesagt wird |
 | `scherz`, `verzierung` | `darfScherzen`, der einzige Schalter für jeden Witz, und welche Anzeige, Radiozeile oder Tafel gerade dran ist |
 | `vereine` | Gründung, Wachsen, Brief, Höhepunkt oder Bündnis der Vereine, nur in Westdeutschland und nur für den Spieler |
-| `landrat` | Beraterin in Westdeutschland |
+| `landrat` | Beraterin in Westdeutschland. Minister lesen denselben Rat, mit `Sicht` nur weiter voraus |
 | `weltmarkt` | Handel in Westdeutschland |
 | `weltlage` | Weltwirtschaft und was die Weltpreise durcheinanderbringt, in beiden Umfängen |
 | `rat`, `bots`, `kern`, `regionen`, `routen`, `handel`, `weltform` | Testlauf Europa: Bewertung, Bots, ihre Hauptstadt, Ausbau, Fracht, Verträge, Karte |
@@ -115,8 +119,8 @@ Alle Tests zusammen dauern ein bis zwei Minuten, weil sie ganze Partien durchspi
 
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur aus `logik/zufall.ts`. Über Wahl, Streik und Weltmarktkrisen entscheidet nie ein Wurf, sondern eine Ursache, die der Spieler vorher sieht.
-- **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots nehmen dieselben Aktionen zu denselben Kosten.
-- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht`, `kuriosesicht` und `gegnersicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots und Minister nehmen dieselben Aktionen zu denselben Kosten.
+- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht`, `kuriosesicht`, `gegnersicht` und `kabinettsicht` liest nur. Tests vergleichen den Spielstand davor und danach.
 - **Eier ändern nie den Spielstand,** auch nicht die Regeln oder die Balance. Was gefunden ist, merkt sich nur der Browser, Klicks nur die laufende Sitzung. Nie `drucke`, `melde` oder ein neues Feld in der Partie.
 - **Zahlen gehören nach `src/werte`,** Texte ebenso. Neue Gesetze, Ereignisse, Briefe und Ziele sind nur Daten.
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.
@@ -163,7 +167,9 @@ So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Wa
 - **Zwei Ratgeber.** `logik/landrat.ts` berät in Westdeutschland, `logik/rat.ts` in Europa und steuert dort zugleich die Bots.
 - **`zufall` oder `wuerfel`.** `zufall(p)` verändert den Spielstand und darf nur in Regeln stehen. In Abfragen gehört `wuerfel` oder `waehleAus`, sonst ändert das Hinsehen die Partie.
 - **Spielstand geändert?** Dann `VERSION` in `logik/partie.ts` erhöhen (jetzt 10). Ältere Stände werden abgelehnt, umgerechnet wird nicht. `spielstand.ts` vergleicht mit einer frischen Partie, neue Felder brauchen deshalb schon beim Start einen Wert. Ausnahme ist ein freiwilliges Feld wie `Staat.schnaps` oder `Gebaeude.innenstadt`: Es fehlt, bis es gebraucht wird, und `spielstand.ts` prüft es eigens. Dann bleibt die Nummer.
-- **Neues Ereignis?** Immer ans Ende von `EREIGNISSE`. Die Stelle in der Liste geht in den Zufall ein, ein Einschub ändert alle Partien.
+- **Neues Ereignis?** Immer ans Ende von `EREIGNISSE`. Die Stelle in der Liste geht in den Zufall ein, ein Einschub ändert alle Partien. In Westdeutschland bekommt es dazu eine Zeile in `AKTENAMT`: Amt, Klasse und zu jeder Antwort einen Wert.
+- **Ohne Kabinett läuft dieselbe Partie.** `Staat.kabinett` fehlt, bis der erste Befehl kommt. Jede Regel dazu fragt zuerst danach, ein Test vergleicht die Spielstände.
+- **Gemerktes darf nur vom Spielstand abhängen.** Minister und Bots lesen `besterPlatz`. Ändert etwas Neues den besten Platz, gehört es in den Schlüssel dort. Sonst baut ein Minister woanders, nur weil vorher jemand nachgesehen hat.
 - **Meldung umformuliert?** `klang/lage.ts` erkennt Bauende, Streik, Wahl und Abstimmung am Anfang des Satzes. Ein Test vergleicht die Sätze.
 - **Neuer Knopf mit einem Befehl?** In der Oberfläche immer `leitstand.befiehl` oder `tue`, nie `spiel.befehl`. Sonst bleiben Stempel, Hammer und Ablehnung stumm. Ein Test sucht danach.
 - **Karte geändert?** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Sonst malt die Ansicht nichts neu, und gemerkte Arbeitswege bleiben alt.

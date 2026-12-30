@@ -71,7 +71,7 @@ export class Schreibtisch implements Seite {
     const z = this.b.leitstand.spiel.ziel();
     return h('section', { class: `bu-ding bu-ziel${z ? '' : ' bu-ohne'}`, 'aria-label': 'Ziel' },
       h('h3', {}, 'Dein Ziel'),
-      z ? h('strong', {}, z.titel) : h('p', {}, 'Der Rahmen ist noch leer. Dein nächstes Ziel kommt als Depesche.'),
+      z ? h('strong', {}, z.titel) : h('p', {}, this.b.leitstand.entlastet ? 'Der Rahmen bleibt leer. Was fertig werden soll, sagst du deinen Ministern.' : 'Der Rahmen ist noch leer. Dein nächstes Ziel kommt als Depesche.'),
       z && h('p', {}, z.text),
       z && h('div', { class: 'bu-strich', role: 'img', 'aria-label': `${ganz(z.stand)} von ${ganz(z.menge)}` }, h('u', { style: `width:${Math.min(100, z.stand / Math.max(1, z.menge) * 100)}%` })),
       z && h('p', { class: 'bu-fuss' }, `${ganz(z.stand)} von ${ganz(z.menge)}, ${nochMonate(z.in)}`));

@@ -33,10 +33,10 @@ const bisFruehjahr = (m: number): number => (14 - m % 12) % 12 || 12;
 export const winterNah = (p: Partie): boolean => { const m = monat(p) % 12; return m >= WINTER_ZAEHLT_AB || m <= WINTER.monate[WINTER.monate.length - 1]; };
 
 /** Rechnet Monat für Monat voraus. Ohne `handel` gilt, was die eigenen Betriebe allein schaffen. */
-export function vorschau(p: Partie, staat: number, handel = true, jetzt: Bilanz = bilanz(p, staat)): Vorschau {
+export function vorschau(p: Partie, staat: number, handel = true, jetzt: Bilanz = bilanz(p, staat), mitBau?: Bilanz): Vorschau {
   const s = p.staaten[staat], m = monat(p), rest = 1 - (p.takt / schritteProMonat(p) - m), ofen = heizen(p, s), schnitt = ofen * WINTER.monate.length / 12, bis = bisFruehjahr(m);
   // Was gerade gebaut wird, zählt ab dem nächsten Monat mit.
-  const spaeter = p.staaten[staat].kern ? jetzt : bilanz(p, staat, true);
+  const spaeter = p.staaten[staat].kern ? jetzt : mitBau ?? bilanz(p, staat, true);
   const ab = (b: Bilanz, w: Ware, wann: number) => w === 'kohle' ? b.ab.kohle - schnitt + (istKalt(wann) ? ofen : 0) : b.ab[w];
   const tausch = (w: Ware, da: number) => !handel ? 0 : p.umfang === 'land' ? handelsmenge(p, s, w, da) : s.vormonat.einfuhr[w] - s.vormonat.ausfuhr[w];
   const leer = () => je(WARENLISTE, () => 0), v: Vorschau = { zu: { ...jetzt.zu }, ab: je(WARENLISTE, w => ab(jetzt, w, m)), einfuhr: leer(), ausfuhr: leer(), imMonat: leer(), reicht: leer(), winter: 0 };

@@ -34,6 +34,8 @@ export class Ansichtskarte {
   /** Solange sie liegt oder wartet, kommt keine Zeitung dazu. */
   get liegt(): boolean { return !!this.zeigt || !!this.stapel.length; }
 
+  get zeigtSich(): boolean { return !!this.zeigt; }
+
   /** Neue oder geladene Partie: Was dort schon steht, ist keine Neuigkeit. */
   vergiss(): void { this.kennt = null; this.stapel = []; this.lege(); }
 
@@ -43,20 +45,22 @@ export class Ansichtskarte {
     // War die Seite im Hintergrund, hat niemand gelesen.
     if (jetzt - this.zuletzt > 1000) this.bis += jetzt - this.zuletzt;
     this.zuletzt = jetzt;
-    const warten = leitstand.verdeckt || leitstand.menue.offen || leitstand.ende.offen || leitstand.akte.offen;
+    const warten = leitstand.verdeckt || leitstand.menue.offen || leitstand.ende.offen || leitstand.akte.offen || leitstand.bericht.liegt;
     if (this.zeigt) {
       // Neben einer offenen Auskunft fehlt auf kleinen Schirmen der Platz. Auch dann läuft die Zeit nicht ab.
       if (warten || this.haelt || getComputedStyle(this.kasten).visibility === 'hidden') this.bis = Math.max(this.bis, jetzt + DAUER_MS / 3);
       else if (jetzt > this.bis) this.lege();
     }
-    if (!this.zeigt && !warten && jetzt > this.frueh && this.stapel.length) this.zeige(this.stapel.shift()!);
+    if (!this.zeigt && !warten && jetzt > this.frueh && this.stapel.length) { const darf = leitstand.schlange.bitte('post', this.stapel[0], monat); if (darf !== 'warte') { const name = this.stapel.shift()!; if (darf === 'ja') this.zeige(name); } }
     this.kasten.hidden = !this.zeigt || warten;
   }
 
   private siehNach(monat: number): void {
     this.monat = monat;
     const fertig = this.leitstand.spiel.staedte().filter(x => x.innenstadt.stand === 'fertig').map(x => x.name), { kennt } = this;
-    if (kennt) this.stapel.push(...fertig.filter(x => !kennt.has(x)));
+    // Was die Minister bauen, klebt im Album. Post kommt nur aus Städten, über die du selbst entschieden hast.
+    const { entlastet, mitreden, selbst } = this.leitstand;
+    if (kennt) this.stapel.push(...fertig.filter(x => !kennt.has(x) && (!entlastet || mitreden === 'normal' && selbst.staedte.has(x))));
     this.kennt = new Set(fertig);
   }
 

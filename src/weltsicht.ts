@@ -3,9 +3,9 @@
  * Hier wird nur gelesen und übersetzt. Die Oberfläche bekommt alles über `schnittstelle.ts`.
  */
 import {
-  besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
+  aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, ganzeProzent, gegenlauf, imBau, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
@@ -14,6 +14,7 @@ import type { GebaeudeTyp } from './werte/gebaeude';
 import { GEGNER } from './werte/gegner';
 import { DUELLRAHMEN, gegnerworte } from './werte/gegnertexte';
 import { INNENSTAEDTE, innenstadtpreis, STADTSTILE, STILLISTE, type Innenstadt, type Innenstadtwerte, type Stadtstil } from './werte/innenstadt';
+import { AEMTER, ministerwerte, STILFRAGE, type Amt } from './werte/kabinett';
 import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from './werte/handel';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
 import { LANDRAT } from './werte/rat';
@@ -367,6 +368,10 @@ export interface Entscheidung {
   wahlen: { name: string; text: string; folgen: Folge[]; grund: string | null; aktion: Aktion }[];
   /** Davon ist auf der Karte etwas zu sehen. */
   schauplatz?: Schauplatz;
+  /** Was der zuständige Minister rät: Nummer der Antwort und warum */
+  rat?: { amt: Amt; name: string; wahl: number; weil: string };
+  /** Darüber streiten deine Minister am Tisch. Wer was vertritt, steht in `kabinett().sitzung`. */
+  sitzung?: true;
 }
 
 /** Was ein Wort bringt und kostet, in derselben Form für Wahlkampf und Büro */
@@ -386,13 +391,14 @@ export function entscheidungen(p: Partie): Entscheidung[] {
   const s = p.staaten[SPIELER], m = monat(p), liste: Entscheidung[] = [], allein = p.umfang === 'land';
   const ohne = { absender: null, bezirk: -1, ursache: null, erinnerung: null };
   if (s.ereignis) {
-    const v = s.ereignis, w = ereigniswerte(v.art), wer = w.figur ? figurwerte(w.figur) : w.absender;
+    const v = s.ereignis, w = ereigniswerte(v.art), wer = w.figur ? figurwerte(w.figur) : w.absender, rat = aktenrat(s);
     liste.push({
       schluessel: `e-${s.ereignis.art}-${s.ereignis.bis}`, art: 'ereignis', titel: w.titel, text: vorfalltext(p, s, v, w.text), in: Math.max(0, s.ereignis.bis - m),
       absender: wer ? { name: wer.name, amt: wer.amt, ort: v.ort, figur: w.figur ?? null } : null, bezirk: s.bezirke.length > 1 ? v.bezirk : -1, erinnerung: erinnerung(s, v.art) ?? schnapserinnerung(s, v.art),
       schauplatz: SCHAUPLATZ[v.art],
       ursache: v.weil.length ? `Warum jetzt: ${v.weil.map(x => LAGEWERTE[x]).join(' und ')}.` : vereinsursache(v.art),
       wahlen: w.wahlen.map((x, i) => ({ name: x.name, text: x.text, folgen: ereignisfolgen(p, s, x.folgen, v.bezirk), grund: wahlProblem(s, x), aktion: { art: 'entscheide', wahl: i } })),
+      ...(rat && { rat: { ...rat, name: nameVon(ministerVon(s, rat.amt)!) } }), ...(istSitzung(s) && { sitzung: true as const }),
     });
   }
   for (const a of p.angebote.filter(x => x.von === SPIELER || x.an === SPIELER)) {
@@ -433,7 +439,8 @@ export function entscheidungen(p: Partie): Entscheidung[] {
       ],
     });
   }
-  if (!s.ziel && m >= s.zielAb && zielauswahl(p, s).length) liste.push({
+  // Wer Minister hat, gibt ihnen Aufgaben. Ein Landesziel obendrauf wäre dieselbe Frage noch einmal.
+  if (!s.ziel && m >= s.zielAb && !besetzte(s).length && zielauswahl(p, s).length) liste.push({
     schluessel: `z-${s.zielAb}`, art: 'ziel', titel: allein ? 'Wohin soll es gehen?' : 'Wofür steht dein Land?', in: null, ...ohne,
     text: allein ? 'Such dir ein Ziel. Erreichst du es in der Frist, vergisst dir das Land das nicht so schnell.' : 'Ruf ein Staatsziel aus. Erreichst du es in der Frist, wächst dein Ansehen in der Welt.',
     wahlen: zielauswahl(p, s).map(z => {
@@ -463,8 +470,12 @@ export function stadtpost(p: Partie, stadt: string, bezirk: number, stil: Stadts
 
 /** Alt oder neu: eine Akte je Stadt ohne Trümmer, ganz hinten, denn sie eilt nie. Welche davon oben als Knopf wartet, entscheidet die Oberfläche. */
 function stadtfragen(p: Partie, s: Staat): Entscheidung[] {
-  const bald = imBau(p, s.nr);
-  return offeneStaedte(p).map(({ name: stadt, bezirk }) => {
+  const bald = imBau(p, s.nr), x = ministerVon(s, 'wirtschaft'), abgegeben = staedteBeimMinister(s);
+  const grundsatz: Entscheidung[] = stilfrageOffen(p, s) ? [{
+    schluessel: 'i-stil', art: 'innenstadt', titel: STILFRAGE.titel, text: STILFRAGE.text, in: null, bezirk: -1, erinnerung: null, ursache: null, absender: { name: ministerwerte(x!.wer).ganz, amt: AEMTER.wirtschaft.name, ort: 'dein Land', figur: null },
+    wahlen: STILFRAGE.wahlen.map(({ stil, name, text }) => ({ name, text: fuelle(text, { stil: eigenerStil(x!) }), folgen: [], grund: null, aktion: { art: 'stadtfrage', stil } })),
+  }] : [];
+  return [...grundsatz, ...offeneStaedte(p).filter(y => !abgegeben || s.kabinett!.staedte.behalten.includes(y.name)).map(({ name: stadt, bezirk }): Entscheidung => {
     const { von, titel, text, alt, neu } = INNENSTAEDTE[stadt as Innenstadt], wo = imBezirk(s.bezirke[bezirk].name), ohne = Math.floor(s.bezirke[bezirk].suchende), entsteht = Math.floor(bald[bezirk].wohnraum), wer = schreiber(von);
     // Was am Wahltag erst fertig wird, zählt bei dieser Wahl nicht mehr mit.
     const zuSpaet = p.frei ? [] : STILLISTE.filter(x => monat(p) + innenstadtpreis(stadt, x).monate >= s.politik.wahl);
@@ -480,7 +491,7 @@ function stadtfragen(p: Partie, s: Staat): Entscheidung[] {
         return { name: STADTSTILE[stil].name, text: { alt, neu }[stil], folgen, grund: innenstadtProblem(p, s, stadt, stil), aktion: { art: 'innenstadt', stadt, stil } };
       }),
     };
-  });
+  })];
 }
 const rund2 = (n: number): string => n.toFixed(2).replace('.', ',');
 

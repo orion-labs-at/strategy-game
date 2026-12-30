@@ -38,6 +38,8 @@ export interface Vorschlag {
   problem?: Problemfeld;
   /** Hilft gegen den stärksten Grund für schlechte Stimmung und liegt deshalb immer mit auf dem Tisch */
   vorn?: boolean;
+  /** Löst ein, was du versprochen hast */
+  wort?: true;
 }
 export type Problemfeld = Ware | 'wohnen' | 'truemmer' | 'strom' | 'wege' | 'stall' | 'arbeit' | 'verkauf' | 'steuer' | 'kasse' | 'gesetz' | 'besuch' | `handel ${Ware}`;
 

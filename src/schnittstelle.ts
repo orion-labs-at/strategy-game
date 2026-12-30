@@ -6,7 +6,7 @@
  * Änderungen an dieser Datei brauchen die Zustimmung von Claude und Grok.
  */
 import {
-  abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
+  nochDeine, abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
   ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
@@ -32,6 +32,7 @@ import {
 } from './weltsicht';
 
 import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegnersicht';
+import { kabinett, type Kabinettsansicht } from './kabinettsicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
 
@@ -70,7 +71,12 @@ export type { Kuriositaet, Umzug } from './kuriosesicht';
 export type { Duellansicht, Duellantwort, Gegenkandidat, Gegenstation, Gegenversprechen, Kundgebung, Nachspiel, Redetermin, Vorwurfsansicht } from './gegnersicht';
 /** Feste Worte rund um die Gegenkandidatur: Überschriften, Knöpfe, Stempel. Platzhalter füllt `fuelle`, oft mit `gegnerworte`. */
 export { DUELLRAHMEN, GEGNERRAHMEN, gegnerworte, type Duellfrage, type Vorwurfsart } from './werte/gegnertexte';
+/** Feste Worte rund um den Kabinettstisch. Fürwörter für `fuelle` gibt `ministerworte`. */
+export { AKTE, ALTNEU, AUFGABE, BERICHT, BEWERBER, ENTLASSEN, LEISTE, ministerworte, REGLERTEXT, SCHRITTE_NEU, SITZUNG, STUFEN, TISCH, treuewort, WAHLABEND, ZUSTAENDIG, type Bewerber } from './werte/kabinetttexte';
 export type { Duellausgang } from './logik';
+export type { Angebot, Blase, Kabinettsansicht, Lagebericht, Laune, Sitzungsansicht, Stuhlansicht, Treuefolge, Urteil } from './kabinettsicht';
+/** Personen, Ämter und Regler in Zahlen und Namen. Lebensläufe und Sprüche stehen in `werte/kabinetttexte.ts`. */
+export { AEMTER, AMTLISTE, AUFGABEN, MITREDENLISTE, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIEN, WERTNAMEN, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Ministerwerte, type Mitreden, type Richtlinie, type Wert as Ministerwert } from './werte/kabinett';
 export type { Vereinsart } from './werte/scherz';
 export { ganzerText, KURIOSLISTE, KURIOSTEXTE, kurioswerte, type Kuriosort, type Kuriosum, type Kurioszeile } from './werte/kuriositaeten';
 export { profilProblem as pruefeProfil } from './logik';
@@ -445,6 +451,8 @@ export interface Spiel {
   gegner(nuechtern: boolean): Gegenkandidat | null;
   /** Wo gerade das Podest der Gegenseite steht, oder null. Rechnet jedes Mal neu. */
   kundgebung(nuechtern?: boolean): Kundgebung | null;
+  /** Deine Minister, ihre Aufgaben, Fragen und der Lagebericht. null im Testlauf Europa. Rechnet jedes Mal neu, also nicht in jedem Bild fragen. */
+  kabinett(): Kabinettsansicht | null;
   /** Region der eigenen Hauptstadt */
   heimat(): number;
   profil(): Profil;
@@ -481,7 +489,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     if (p.umfang === 'land') {
       // Von selbst kommt im Monat höchstens ein neuer Rat dazu. Wer handelt, bekommt gleich Nachschub.
       const fuer = `${monat(p)}/${befehle}`;
-      if (fuer !== merk.fuer) merk = { fuer, liste: landauswahl(p, vorschlaege(p), merk.liste, merk.fuer && befehle === merk.nach ? 1 : undefined), nach: befehle };
+      if (fuer !== merk.fuer) merk = { fuer, liste: landauswahl(p, nochDeine(p.staaten[SPIELER], vorschlaege(p)), merk.liste, merk.fuer && befehle === merk.nach ? 1 : undefined), nach: befehle };
       return merk.liste;
     }
     const fuer = `${p.takt >> 4}/${p.kartenstand}/${Object.keys(p.gebaeude).length}/${p.regionen.reduce((n, r) => n + (r.bau ? 1 : 0), 0)}`;
@@ -531,6 +539,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     satire: () => satire(p),
     gegner: nuechtern => gegner(p, nuechtern),
     kundgebung: nuechtern => kundgebung(p, nuechtern),
+    kabinett: () => kabinett(p),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },
     kuriositaeten: () => geltende(p),

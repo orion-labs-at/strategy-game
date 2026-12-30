@@ -6,7 +6,7 @@ import { STAEDTE, stadtBei } from './szenario';
 import type { Bestand, Chronikeintrag, Partie, Staat } from './typen';
 
 /** Schreibt etwas ins Geschichtsbuch der Partie. Nur der Spieler hat eines. */
-export function notiere(p: Partie, s: Staat, text: string, art: Chronikeintrag['art'], bezirk = -1, ton: Chronikeintrag['ton'] = 'beides', mehr: Pick<Chronikeintrag, 'anlass' | 'was'> = {}): void {
+export function notiere(p: Partie, s: Staat, text: string, art: Chronikeintrag['art'], bezirk = -1, ton: Chronikeintrag['ton'] = 'beides', mehr: Pick<Chronikeintrag, 'anlass' | 'was' | 'wer'> = {}): void {
   if (s.nr !== SPIELER) return;
   p.chronik.push({ nr: ++p.nummer, monat: monat(p), text, art, bezirk, wichtig: art === 'wende' || art === 'entscheidung', ton, ...mehr });
   if (p.chronik.length <= CHRONIK.hoechstens) return;

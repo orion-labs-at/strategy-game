@@ -6,47 +6,13 @@ import { Duell } from '../src/oberflaeche/duell';
 import { Entscheidungskarte } from '../src/oberflaeche/entscheidungskarte';
 import { Leitstand } from '../src/oberflaeche/leitstand';
 import { studiobild } from '../src/oberflaeche/portraet';
+import { Schlange } from '../src/oberflaeche/schlange';
 import { neuesSpiel, zitat, type Spiel } from '../src/schnittstelle';
 import { GEGNER } from '../src/werte/gegner';
 import { DUELLRAHMEN, GEGNERRAHMEN } from '../src/werte/gegnertexte';
 import { WAHL } from '../src/werte/politik';
+import { Element, seite } from './seite';
 
-/** Gerade so viel Seite, dass sich ein Fenster angleichen, bedienen und lesen lässt */
-class Knoten {
-  parentNode: Element | null = null; nodeValue: string | null = null; readonly childNodes: Knoten[] = [];
-  constructor(readonly nodeName: string, readonly nodeType = 1) {}
-  get nextSibling(): Knoten | null { const reihe = this.parentNode?.childNodes ?? []; return reihe[reihe.indexOf(this) + 1] ?? null; }
-  get text(): string { return this.nodeValue ?? this.childNodes.map(k => k.text).join(' '); }
-  remove(): void { const reihe = this.parentNode?.childNodes; reihe?.splice(reihe.indexOf(this), 1); this.parentNode = null; }
-}
-class Element extends Knoten {
-  private readonly merkmale = new Map<string, string>(); private readonly hoerer = new Map<string, ((e: object) => void)[]>();
-  innerHTML = ''; scrollTop = 0; open = false; onclick: (() => void) | null = null;
-  get attributes(): { name: string; value: string }[] { return [...this.merkmale].map(([name, value]) => ({ name, value })); }
-  get firstChild(): Knoten | null { return this.childNodes[0] ?? null; }
-  getAttribute(k: string): string | null { return this.merkmale.get(k) ?? null; }
-  hasAttribute(k: string): boolean { return this.merkmale.has(k); }
-  setAttribute(k: string, v: string): void { this.merkmale.set(k, v); }
-  removeAttribute(k: string): void { this.merkmale.delete(k); }
-  get hidden(): boolean { return this.hasAttribute('hidden'); }
-  set hidden(an: boolean) { this.toggleAttribute('hidden', an); }
-  toggleAttribute(k: string, an: boolean): void { if (an) this.setAttribute(k, ''); else this.removeAttribute(k); }
-  readonly classList = { toggle: (): void => {} };
-  append(...neue: (Knoten | string)[]): void { for (const k of neue) this.insertBefore(typeof k === 'string' ? Object.assign(new Knoten('#text', 3), { nodeValue: k }) : k, null); }
-  insertBefore(k: Knoten, vor: Knoten | null): void { k.remove(); k.parentNode = this; this.childNodes.splice(vor ? this.childNodes.indexOf(vor) : this.childNodes.length, 0, k); }
-  cloneNode(): Element { const k = new Element(this.nodeName); for (const a of this.attributes) k.setAttribute(a.name, a.value); k.innerHTML = this.innerHTML; return k; }
-  contains(k: Knoten | null): boolean { return !!k && (k === this || this.contains(k.parentNode)); }
-  alle(klasse: string): Element[] { return this.childNodes.flatMap(k => k instanceof Element ? [...` ${k.getAttribute('class')} ${k.nodeName} `.includes(` ${klasse} `) ? [k] : [], ...k.alle(klasse)] : []); }
-  /** Versteht nur Klassen, durch Kommas getrennt. */
-  querySelector(wahl: string): Element | null { return wahl.split(', ').flatMap(w => this.alle(w.replace(/^\./, '').replace(/:not.*$/, '')))[0] ?? null; }
-  querySelectorAll(wahl: string): Element[] { return this.alle(wahl.replace(/^\./, '')); }
-  focus(): void { seite.activeElement = this; }
-  addEventListener(art: string, f: (e: object) => void): void { this.hoerer.set(art, [...this.hoerer.get(art) ?? [], f]); }
-  melde(art: string, e: object = {}): void { for (const f of this.hoerer.get(art) ?? []) f(e); }
-  showModal(): void { this.open = true; }
-  close(): void { this.open = false; this.melde('close'); }
-}
-const seite = { body: new Element('body'), activeElement: null as Element | null, createElement: (n: string) => new Element(n), createElementNS: (_: string, n: string) => new Element(n) };
 let jetzt = 0;
 beforeEach(() => { seite.body = new Element('body'); seite.activeElement = seite.body; jetzt = 1e4; vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.stubGlobal('HTMLElement', Element); vi.stubGlobal('window', new Element('window')); vi.stubGlobal('ResizeObserver', class { observe(): void {} }); vi.spyOn(performance, 'now').mockImplementation(() => jetzt); });
 
@@ -65,7 +31,7 @@ function land(partei: Gegenlauf['partei'] = 'arbeiterpartei', drin = true, hunge
 /** Der Teil des Leitstands, den das Studio braucht. Uhr und Befehle sind die echten. */
 function studio(spiel = land(), satire = true) {
   const wege: unknown[][] = [], l: Leitstand = Object.create(Leitstand.prototype), wurzel = new Element('main');
-  Object.assign(l, { spiel, wurzel, einstellungen: { satire }, menue: { offen: false }, ende: { offen: false }, staat: { offen: false }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, akte: { haeltUhrAn: false }, berater: { fuehrtEin: false }, buehne: { startLaeuft: false }, ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
+  Object.assign(l, { spiel, wurzel, einstellungen: { satire, anhalten: true }, menue: { offen: false }, ende: { offen: false }, staat: { offen: false, auftritt: false, merkeBefehl: () => {} }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, akte: { offen: false, haelt: false }, berater: { fuehrtEin: false }, buehne: { startLaeuft: false }, leiste: { spricht: false, offen: null }, schlange: new Schlange(() => false, () => false), ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
   l.zeigeAn();
   const duell = new Duell(l), dialog = seite.body.childNodes.at(-1) as Element;
   Object.assign(l, { duell });
@@ -108,7 +74,7 @@ describe('Die Uhr', () => {
       Object.assign(l, { akte, zeigeAn: () => { l.lage = l.spiel.lage(); akte.aktualisiere(); } });
       expect(l.laeuft, 'noch liegt sie nicht da').toBe(true);
       l.zeigeAn();
-      expect([akte.offen, akte.haeltUhrAn, l.laeuft, l.lage.zeit.pause]).toEqual([true, true, false, false]);
+      expect([akte.offen, akte.haelt, l.laeuft, l.lage.zeit.pause]).toEqual([true, true, false, false]);
       expect(kasten.text).toContain('Die Uhr steht so lange.');
       const vorher = l.spiel.speichern();
       warte(60);
@@ -119,6 +85,20 @@ describe('Die Uhr', () => {
       expect(l.spiel.speichern() === vorher).toBe(false);
       expect(l.lage.zeit.anteil > 0).toBe(!duell.offen);
     }
+  });
+
+  it('eine neue Akte wartet als Knopf, solange du die Karte eines Ministers liest', () => {
+    const spiel = neuesSpiel(4711, undefined, 'land');
+    spiel.befehl({ art: 'pause', an: false });
+    while (!spiel.entscheidungen().some(e => e.art === 'ereignis')) spiel.vergehe(0.2);
+    const { l, wurzel } = studio(spiel), akte = new Entscheidungskarte(l), knopf = wurzel.alle('offene-fragen')[0];
+    Object.assign(l, { akte });
+    Object.assign(l.leiste, { offen: 'finanzen' });
+    akte.aktualisiere();
+    expect([akte.offen, knopf.hidden, /offen/i.test(String((knopf as unknown as HTMLElement).textContent))]).toEqual([false, false, true]);
+    Object.assign(l.leiste, { offen: null });
+    akte.aktualisiere();
+    expect([akte.offen, knopf.hidden]).toEqual([true, true]);
   });
 
   it('steht auch, wenn du mitten in der Sendung gehst, und danach geht es bei derselben Frage weiter', () => {

@@ -90,7 +90,7 @@ Besucher sehen den Raum: Wer dort sein Geschenk wiederfindet, kommt mit 3 Punkte
 
 ### Informiert ohne Flut
 
-Dass nur Dringendes das Spiel anhält, gilt ab V1. Lagebericht, Kabinett und die Auswahl je Bereich kommen mit Etappe 6a.
+Dass nur Dringendes das Spiel anhält, gilt ab V1. Lagebericht, Kabinett und die Auswahl je Bereich gibt es seit V1.28 in Westdeutschland für drei Ämter, ganz kommen sie mit Etappe 6a.
 
 | Meldung | Zum Beispiel | Was geschieht |
 |---|---|---|
@@ -159,6 +159,8 @@ Ab fünf eigenen Regionen kannst du dein Land in Provinzen gliedern, je 2 bis 5 
 
 ## 5. Minister (Etappe 6)
 
+**Schon gebaut (V1.28, nur Westdeutschland):** drei Ämter, neun Bewerber mit Bedingung und Geheimnis, Aufgaben mit Zahl und Frist, Richtlinien, Treue mit Gründen, Rücktritt, Lagebericht im Quartal und eine Sitzung je Wahlperiode. Wie es genau rechnet, steht in `REGELN.md`, Abschnitt 24. Wo es von diesem Entwurf abweicht, gilt dort der Code. Hier steht, wohin es in Etappe 6 wächst.
+
 Sechs Ämter: **Wirtschaft, Finanzen, Äußeres, Verteidigung, Inneres, Medien.** Ein Minister erledigt die Routine seines Bereichs nach deinen Richtlinien und macht Vorschläge. Wie viel er allein entscheidet, steht in Abschnitt 6.
 
 | Eigenschaft | Bereich | Bedeutung |
@@ -204,7 +206,7 @@ Eine Ansicht im Präsidentenbüro mit allen sechs am Tisch. Porträt und Haltung
 
 **Ansehen:** Erfolge machen auch einen Minister bekannt. Es ist derselbe Wert von 20 bis 100 wie bei einem Nachfolger (`POLITIK.md`, Abschnitt 9). Ab 60 fragt die Presse, ob er es nicht besser könnte als du. Dann baust du ihn als Nachfolger auf (ab 6b), versetzt ihn oder lebst mit einem Herausforderer. Zum Rivalen wird er nur, wenn auch seine Loyalität sinkt.
 
-**Erster Testfall:** drei Ämter (Wirtschaft, Finanzen, Inneres), je drei Bewerber und eine Kabinettssitzung über einen Streik.
+**Erster Testfall, gebaut mit V1.28:** drei Ämter (Wirtschaft, Finanzen, Inneres), je drei Bewerber und eine Kabinettssitzung über einen Streik.
 
 ### Loyalität
 

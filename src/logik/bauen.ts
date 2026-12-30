@@ -70,6 +70,20 @@ function auslauf(p: Partie, staat: number, lager: number, genug: number, gesperr
   return n;
 }
 
+/** Welche dieser Felder einen Weg zu einem Lager haben, wie `wegZumLager`, nur ohne die Wege selbst. Für viele Felder auf einmal ist das weit billiger. */
+export function mitAnschluss(p: Partie, staat: number, felder: number[]): boolean[] {
+  let ende = 0;
+  runde++;
+  for (const g of gebaeudeVon(p, staat)) if (istLager(p, staat, g.feld)) { gesehen[g.feld] = runde; offen[ende++] = g.feld; }
+  for (let i = 0; i < ende; i++) for (const [dx, dy] of NACHBARN) {
+    const x = spalte(offen[i]) + dx, y = zeile(offen[i]) + dy, f = feldAuf(x, y);
+    if (!aufKarte(x, y) || gesehen[f] === runde || p.besitz[f] !== staat || !begehbar(p, f)) continue;
+    gesehen[f] = runde;
+    offen[ende++] = f;
+  }
+  return felder.map(feld => nebenan(feld).some(f => gesehen[f] === runde));
+}
+
 /** Freie Bauplätze mit Anschluss an ein Lager, gezählt bis `genug`. Abgeschnittenes Land hilft niemandem. */
 export const freiesLand = (p: Partie, staat: number, genug: number): number =>
   gebaeudeVon(p, staat).reduce((n, g) => n < genug && istLager(p, staat, g.feld) ? Math.max(n, auslauf(p, staat, g.feld, genug)) : n, 0);
@@ -78,13 +92,13 @@ export const freiesLand = (p: Partie, staat: number, genug: number): number =>
 const RING = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]] as const;
 
 /** Die Antwort hängt nicht vom Gebäudetyp ab und wird beim Suchen von Bauplätzen oft gebraucht. */
-const sperren = new WeakMap<Partie, { stand: number; felder: Map<number, boolean> }>();
+const sperren = new WeakMap<Partie, { stand: number; felder: Map<number, boolean>; /** So viel freies Land hat jedes Lager vor der Tür */ auslauf: Map<number, number> }>();
 function versperrtLager(p: Partie, staat: number, feld: number): boolean {
   let m = sperren.get(p);
-  if (m?.stand !== p.kartenstand) sperren.set(p, m = { stand: p.kartenstand, felder: new Map() });
+  if (m?.stand !== p.kartenstand) sperren.set(p, m = { stand: p.kartenstand, felder: new Map(), auslauf: new Map() });
   const nr = staat * FELDER + feld;
   let zu = m!.felder.get(nr);
-  if (zu === undefined) m!.felder.set(nr, zu = trenntAb(p, staat, feld));
+  if (zu === undefined) m!.felder.set(nr, zu = trenntAb(p, staat, feld, m!.auslauf));
   return zu;
 }
 
@@ -104,7 +118,7 @@ export function engstelle(p: Partie, staat: number, feld: number): { eng: boolea
 }
 
 /** Ringsum zugebaut käme niemand mehr in ein Lager hinein, und kein neuer Weg mehr heraus. */
-function trenntAb(p: Partie, staat: number, feld: number): boolean {
+function trenntAb(p: Partie, staat: number, feld: number, gemerkt: Map<number, number>): boolean {
   const { eng, lagerDaneben } = engstelle(p, staat, feld);
   if (!eng && !lagerDaneben) return false;
   let zu = false;
@@ -113,7 +127,8 @@ function trenntAb(p: Partie, staat: number, feld: number): boolean {
     zu = !nebenan(l).some(f => f !== feld && p.besitz[f] === staat && begehbar(p, f));
     if (zu || !eng) return;
     // Ein Haus darf Land verbrauchen, aber nicht den größten Teil des freien Landes abschneiden.
-    const vorher = auslauf(p, staat, l, BAUREGELN.auslauf);
+    const vorher = gemerkt.get(l) ?? auslauf(p, staat, l, BAUREGELN.auslauf);
+    gemerkt.set(l, vorher);
     zu = vorher > 4 && auslauf(p, staat, l, BAUREGELN.auslauf, feld) < vorher * BAUREGELN.auslaufAnteil;
   });
   return zu;
@@ -131,9 +146,9 @@ export function feldProblem(p: Partie, staat: number, feld: number): string | nu
 }
 
 /** Warum ein sonst freies Feld nicht zu diesem Gebäude passt, oder null */
-export function typProblem(p: Partie, typ: GebaeudeTyp, feld: number): string | null {
+export function typProblem(p: Partie, typ: GebaeudeTyp, feld: number, ertrag = ertragAuf(p, typ, feld)): string | null {
   const werte = gebaeudeWerte(typ);
-  if (werte.standort && ertragAuf(p, typ, feld) < BAUREGELN.mindestErtrag) return werte.standort.grund;
+  if (werte.standort && ertrag < BAUREGELN.mindestErtrag) return werte.standort.grund;
   if (p.umfang === 'land' && werte.nurEuropa) return werte.gebiet ? 'Die Grenzen deines Landes stehen fest.' : 'Hier lagert jede Stadt selbst. Ein weiteres Lager brauchst du nicht.';
   if (!werte.gebiet) return null;
   let zuNah = false;

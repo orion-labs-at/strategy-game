@@ -1,9 +1,12 @@
 import { BESUCH, GRUPPEN, GRUPPENLISTE, NEUANFANG, PARTEIEN, PARTEILISTE, STIMMUNG, STREIK, WAHL, type Gruppe } from '../werte/politik';
+import { AUFGABE_GEGEN, aufgabenwerte } from '../werte/kabinett';
+import { WAHLABEND } from '../werte/kabinetttexte';
 import { imBezirk, inMonaten as in_, zitat } from '../werte/themen';
 import { je, klemme } from './felder';
 import { buendle, druckeSieg, gegenlauf, hinterher, istStation, nachDemSieg, uebernimm } from './gegner';
 import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
+import { raeumeStuehle } from './treue';
 import { melde } from './meldungen';
 import { drucke } from './presse';
 import { fasseZusammen, landesgruende, stoss } from './stimmung';
@@ -94,7 +97,8 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
   const q = s.politik, m = monat(p), { anteil, bezirke, beteiligung } = aussicht;
   const gewonnen = anteil >= WAHL.noetig, stark = bezirke.indexOf(Math.max(...bezirke)), schwach = bezirke.indexOf(Math.min(...bezirke)), prozent = ganzeProzent(anteil);
   const { grundwert, gruende, unterwegs } = lage, schlimm = schlimmste(s, gruende);
-  q.letzteWahl = { monat: m, anteil, bezirke, gewonnen, rechnung: { grundwert, gruende: gruende.map((x): Grund => [x.text, x.zahl]), unterwegs, tag: beteiligung?.punkte ?? 0 }, lehre: schlimm.length ? `Am teuersten war ${zitat(schlimm[0].text)}. ${schlimm[0].hilft}` : null };
+  const thema = gruende.find(x => x.text === schlimm[0]?.text)?.thema, aufgabe = s.kabinett && thema && AUFGABE_GEGEN[thema];
+  q.letzteWahl = { monat: m, anteil, bezirke, gewonnen, rechnung: { grundwert, gruende: gruende.map((x): Grund => [x.text, x.zahl]), unterwegs, tag: beteiligung?.punkte ?? 0 }, lehre: schlimm.length ? `Am teuersten war ${zitat(schlimm[0].text)}. ${schlimm[0].hilft}${aufgabe ? ` ${WAHLABEND.lehre.replace('{titel}', aufgabenwerte(aufgabe).titel)}` : ''}` : null };
   q.wahl = m + WAHL.alle;
   // Sitze: Der Aufbaubund folgt der Zustimmung, der Rest verteilt sich nach Größe und Unmut der Wähler.
   const S = WAHL.sitze, eigen = Math.round(klemme(S.grund + (anteil - S.beiAnteil) * S.jePunkt, S.von, S.bis)), andere = PARTEILISTE.filter(x => x !== 'volksbund');
@@ -137,6 +141,7 @@ export function neuanfang(p: Partie): Ergebnis {
   p.ende = null;
   p.frei = true;
   delete s.gegner;
+  raeumeStuehle(s);
   for (const b of s.bezirke) { b.stimmung = je(GRUPPENLISTE, g => Math.max(b.stimmung[g], NEUANFANG.vertrauen)); b.nachhall = []; b.streik = null; b.streikAb = m + STREIK.pause; }
   q.gefahr = 0;
   q.versprechen = null;

@@ -6,6 +6,7 @@ import { GRUNDPREIS, MARKT, WELTMARKT } from '../werte/handel';
 import { BESUCH, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, URSACHEN, VERSPRECHEN, WAHL, WAHLVERSPRECHEN, type Gesetz, type Stufe, type Versprechen } from '../werte/politik';
 import { LANDRAT as R } from '../werte/rat';
 import { innenstadtpreis } from '../werte/innenstadt';
+import type { Amt } from '../werte/kabinett';
 import { AMPEL, WEIT } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { SPIELER } from '../werte/staaten';
@@ -14,15 +15,16 @@ import { fuelle, imBezirk, inMonaten, punkteText, zitat, type Thema } from '../w
 import { WAREN, WARENLISTE, type Mengen, type Ware } from '../werte/waren';
 import { HAUSHALT, WOHNEN } from '../werte/wirtschaft';
 import type { Zielart } from '../werte/ziele';
-import { stadtruinen, wegZumLager } from './bauen';
+import { mitAnschluss, stadtruinen } from './bauen';
 import { besterPlatz, imBau } from './bauplatz';
 import { bezirkslage, bezirkVon } from './bezirke';
+import { bilanz } from './bilanz';
 import { klemme, umkreis } from './felder';
 import { gegenlauf, hofbezirk, istSorge, istStation, STEUERTHEMA, stichwort } from './gegner';
 import { saldo, steuerfolgen, steuerProblem } from './haushalt';
 import { innenstadtBauten, innenstadtraumBis } from './innenstadt';
 import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon, wohnraum } from './kennzahlen';
-import { brotsoll, haltungen, istErfuellt, noetig } from './politik';
+import { antragProblem, brotsoll, haltungen, istErfuellt, noetig } from './politik';
 import { handelsrat, lagebild, type Lagebild, type Problemfeld, type Vorschlag } from './rat';
 import { landesanteil, landesgruende } from './stimmung';
 import { strom, stromzustand, type Stromlage } from './strom';
@@ -53,23 +55,37 @@ interface Blick {
   wahl: number;
   /** So viel Nahrung verlangt ein offenes Versprechen, sonst 0. `knapp` heißt: Bis zur Abrechnung reicht es nicht sicher, und es wird Zeit, dafür einzukaufen. */
   wort: { nahrung: number; knapp: boolean };
+  sicht: Sicht;
 }
+/** Wie weit jemand in die Kasse schaut. `voraus`: So viele Monate vorher sieht er kommen, dass sie leer wird. `baugeld`: So viel soll im Monat übrig bleiben, wenn er ein Gesetz bezahlt oder eine Steuer senkt. */
+export interface Sicht { voraus: number; baugeld: number }
 
-export function landrat(p: Partie): Vorschlag[] {
+/** Womit sich jedes Amt befasst. Ein Minister liest nur seinen Teil, das spart die teure Suche nach Bauplätzen, wenn es um Steuern oder Gesetze geht. */
+const RESSORT: Record<Amt, ((b: Blick) => void)[]> = { wirtschaft: [baue, raeume, handle], finanzen: [handle, steuere], inneres: [beschliesse, besuche] };
+/** Rechnet erst, wenn jemand danach fragt, und dann nur einmal */
+const einmal = <T extends object>(f: () => T): (() => T) => { let x: T | undefined; return () => x ??= f(); };
+
+/** `amt`: nur, was dieses Amt angeht, sonst alles */
+export function landrat(p: Partie, sicht: Sicht = { voraus: 0, baugeld: R.baugeld }, amt?: Amt): Vorschlag[] {
   const s = p.staaten[SPIELER], bald = imBau(p, SPIELER), alle = Math.max(1, s.einwohner), neu = innenstadtBauten(p).filter(x => innenstadtpreis(x.stadt, x.stil).wohnraum).map(x => bezirkVon(p, x.feld));
   const orte = bezirkslage(p, SPIELER).map((b, i): Ort => {
     const x = s.bezirke[i];
     return { name: x.name, im: imBezirk(x.name), leute: Math.max(1, x.einwohner), gewicht: x.einwohner / alle, ohneDach: Math.max(0, x.suchende - bald[i].wohnraum), neubau: neu.includes(i), kraefte: b.kraefte, stellen: b.stellen + bald[i].stellen, arbeiter: x.anteile.arbeiter };
   });
-  const v = vorschau(p, SPIELER), m = monat(p), zusage = s.politik.versprechen, brot = zusage ? brotsoll(p, s, zusage.was) : 0, fehlt = brot * R.wortPuffer - s.vorrat.nahrung;
-  const b: Blick = { p, s, l: lagebild(p, SPIELER), orte, m, liste: [], ruinen: anzahl(p, SPIELER, 'ruine'), v, eigen: vorschau(p, SPIELER, false), not: vorratslage(p, s, v), strom: strom(p, SPIELER), wahl: p.frei ? 99 : s.politik.wahl - m, wort: { nahrung: brot, knapp: !!zusage && fehlt > 0 && zusage.bis - m <= Math.max(R.wortEilt, fehlt / WELTMARKT.hoechstens.nahrung + 1) } };
-  baue(b); raeume(b); handle(b); steuere(b); beschliesse(b); besuche(b);
+  const m = monat(p), zusage = s.politik.versprechen, brot = zusage ? brotsoll(p, s, zusage.was) : 0, fehlt = brot * R.wortPuffer - s.vorrat.nahrung;
+  const heute = einmal(() => bilanz(p, SPIELER)), l = einmal(() => lagebild(p, SPIELER)), v = einmal(() => vorschau(p, SPIELER, true, heute(), l().b)), eigen = einmal(() => vorschau(p, SPIELER, false, heute(), l().b)), not = einmal(() => vorratslage(p, s, v())), netz = einmal(() => strom(p, SPIELER));
+  const b: Blick = {
+    p, s, orte, m, liste: [], ruinen: anzahl(p, SPIELER, 'ruine'), wahl: p.frei ? 99 : s.politik.wahl - m, wort: { nahrung: brot, knapp: !!zusage && fehlt > 0 && zusage.bis - m <= Math.max(R.wortEilt, fehlt / WELTMARKT.hoechstens.nahrung + 1) }, sicht,
+    get l() { return l(); }, get v() { return v(); }, get eigen() { return eigen(); }, get not() { return not(); }, get strom() { return netz(); },
+  };
+  for (const teil of amt ? RESSORT[amt] : [baue, raeume, handle, steuere, beschliesse, besuche]) teil(b);
+  if (!b.liste.length) return [];
   hilfDemZiel(b);
   begruende(b);
   entkraefte(b);
   halteWort(b);
   // Hunger und Kälte gehen allem vor.
-  if (b.not.zustand !== 'gut') for (const x of b.liste) if (x.dringend && x.problem === b.not.ware) x.wert *= R.notGewicht[b.not.zustand];
+  if (amt !== 'inneres' && b.not.zustand !== 'gut') for (const x of b.liste) if (x.dringend && x.problem === b.not.ware) x.wert *= R.notGewicht[b.not.zustand];
   return b.liste.filter(x => x.dringend || x.vorn || x.wert > R.mindestens).sort((x, y) => Number(y.dringend) - Number(x.dringend) || y.wert - x.wert).map(x => erstEinkaufen(b, x));
 }
 
@@ -97,7 +113,7 @@ function halteWort({ p, s, m, liste, wort }: Blick): void {
   if (w.was === 'neubau' && wohnraum(p, SPIELER) + innenstadtraumBis(p, w.bis) - w.stand >= WAHLVERSPRECHEN.wohnraum) return;
   const [v] = liste.filter(passt).sort((x, y) => Number(y.dringend) - Number(x.dringend) || y.wert - x.wert), rest = w.bis - m;
   if (!v) return;
-  v.vorn = true;
+  v.vorn = v.wort = true;
   v.wert *= R.wortGewicht;
   if (rest <= R.wortEilt) v.dringend = true;
   v.grund = `„${VERSPRECHEN[w.was].titel}“ hast du versprochen, und ${rest > 0 ? inMonaten(rest) : 'diesen Monat'} wird abgerechnet. ${v.grund}`;
@@ -174,7 +190,7 @@ function entkraefte(b: Blick): void {
 }
 
 /** Fehlt für etwas Dringendes eine Ware, die der Weltmarkt hat, steht zuerst der Einkauf an. Ein Rat, den niemand befolgen kann, hilft nicht. */
-function erstEinkaufen({ s }: Blick, v: Vorschlag): Vorschlag {
+export function erstEinkaufen({ s }: Pick<Blick, 's'>, v: Vorschlag): Vorschlag {
   if (v.aktion.art !== 'bauen' || !v.dringend && !v.vorn) return v;
   const fehlt = eintraege(v.kosten).filter(([w, n]) => s.vorrat[w] < n), [erste] = fehlt.filter(([w]) => s.regeln[w]?.art !== 'kaufen');
   if (!erste || s.geld < R.arm) return v;
@@ -246,6 +262,8 @@ const wohnungssatz = (o: Ort): string => {
 function baue(b: Blick): void {
   const { p, s, l, strom: jetzt } = b, wirftVor = gegenlauf(s)?.vorwuerfe.some(v => v.art === 'hoefe' && v.weg === undefined), tempo = tempoVon(p, SPIELER), netz = stromzustand(jetzt), brot = b.eigen.reicht.nahrung;
   for (const typ of TYPEN) {
+    // Strom ist genug da. Dann braucht auch niemand den Platz dafür zu suchen.
+    if (STROM.erzeugung[typ] && l.stromluecke < -3) continue;
     const w = gebaeudeWerte(typ), { kosten, geld } = baukosten(p, s, typ), feld = besterPlatz(p, SPIELER, typ, wirftVor && betriebsart(typ) === 'hof' ? hofbezirk(p, s) : -1);
     if (feld < 0) continue;
     const nr = bezirkVon(p, feld), o = b.orte[nr], aktion: Aktion = { art: 'bauen', typ, feld }, text = `${w.name} ${o.im} bauen`;
@@ -263,7 +281,6 @@ function baue(b: Blick): void {
     const quote = o.kraefte ? Math.max(0, 1 - o.stellen / o.kraefte) : 0, arbeit = Math.min(w.arbeiter, Math.max(0, quote - URSACHEN.arbeitslosAb) * o.kraefte) / Math.max(1, o.kraefte) * 100 * URSACHEN.arbeitslos * o.arbeiter * o.gewicht * R.punkt;
     if (STROM.erzeugung[typ]) {
       const luecke = l.stromluecke, deckung = jetzt.deckung;
-      if (luecke < -3) continue;
       const brennt = typ === 'kraftwerk' ? l.fluss('kohle') > 2 ? 1 : 0.4 : 0.9;
       nimm(b, 'strom', aktion, (netz === 'schlecht' && luecke > 0 ? 16 : luecke > 0 ? 9 : 3) * brennt, text, deckung < 0.995 ? `Der Strom reicht nur für ${Math.floor(deckung * 100)} % des Bedarfs. Gruben und Werke laufen langsamer.` : 'Der Strom reicht gerade noch. Das nächste Werk braucht mehr.', netz === 'schlecht' && luecke > 0, kosten, geld);
       continue;
@@ -290,7 +307,8 @@ function raeume(b: Blick): void {
   if (!b.ruinen) return;
   const je = b.orte.map(() => [] as number[]);
   // Mitten im Schutt führt noch kein Weg hinein. Solche Felder kommen erst später dran.
-  for (const g of gebaeudeVon(p, SPIELER)) if (g.typ === 'ruine' && wegZumLager(p, SPIELER, g.feld)) je[bezirkVon(p, g.feld)].push(g.nr);
+  const ruinen = gebaeudeVon(p, SPIELER).filter(g => g.typ === 'ruine'), frei = mitAnschluss(p, SPIELER, ruinen.map(g => g.feld));
+  ruinen.forEach((g, i) => { if (frei[i]) je[bezirkVon(p, g.feld)].push(g.nr); });
   let wo = -1, best = 0;
   je.forEach((r, i) => {
     const o = b.orte[i], wert = r.length ? (Math.min(U.truemmerHoechstens, r.length * U.truemmer) - Math.min(U.truemmerHoechstens, (r.length - 1) * U.truemmer) + 1) * o.gewicht + r.length * 0.004 : 0;
@@ -331,7 +349,7 @@ function handle(b: Blick): void {
       nimm(b, w === 'stahl' ? 'strom' : KETTENGLIED[w] ?? w, { art: 'handelsregel', ware: w, regel }, fuerStrom ? 12 : 7, `${name} einkaufen`, grund, eilt, {}, 12);
     } else if (alt?.art === 'kaufen' && rein > 0.5 && !fuerStrom && !fuerLaeden && !eilt && !(w === 'nahrung' && wort.nahrung) && (w === 'nahrung' ? eigen.reicht.nahrung > 2 * R.brotSorge : w === 'kohle' ? eigen.winter < -10 : r.art === 'verkaufen' || s.geld < R.arm)) {
       const kostet = rein * einkaufspreis(p, w);
-      nimm(b, `handel ${w}`, { art: 'handelsregel', ware: w, regel: null }, kostet / 4 + 1, `${name} nicht mehr einkaufen`, `Der Einkauf kostet ${Math.round(kostet)} Geld im Monat, und ${s.geld < R.arm ? 'die Kasse ist leer' : 'du hast jetzt selbst genug'}.`, false);
+      nimm(b, `handel ${w}`, { art: 'handelsregel', ware: w, regel: null }, kostet / 4 + 1, `Einkauf von ${name} beenden`, `Der Einkauf kostet ${Math.round(kostet)} Geld im Monat, und ${s.geld < R.arm ? 'die Kasse ist leer' : 'du hast jetzt selbst genug'}.`, false);
     } else if (r.art === 'verkaufen' && !(w === 'nahrung' && wort.nahrung) && alt?.art !== 'verkaufen' && alt?.art !== 'kaufen' && !(w === 'kohle' && winterNah(p) && eigen.winter > -10) && (nurAusfuhr ? s.vorrat[w] > 2 : s.vorrat[w] > r.schwelle + 12 && l.leistung(w) > 1)) {
       // Liegt Ernte herum, ärgert das auch die Bauern.
       const aerger = w === 'getreide' || w === 'vieh' ? 3 : 0;
@@ -346,10 +364,10 @@ function handle(b: Blick): void {
 const punkte = (s: Staat, wert: Partial<Record<(typeof GRUPPENLISTE)[number], number>>): number => GRUPPENLISTE.reduce((n, g) => n + (wert[g] ?? 0) * landesanteil(s, g), 0);
 
 /** Was auf der hohen Kante liegt, auf die Monate bis zur Wahl verteilt. Geld in der Kasse wählt niemand. */
-const polster = ({ s, wahl }: Blick): number => Math.max(0, s.geld - R.reich) / Math.min(R.polster, Math.max(R.steuerruhe, wahl));
+const polster = ({ s, wahl }: Pick<Blick, 's' | 'wahl'>): number => Math.max(0, s.geld - R.reich) / Math.min(R.polster, Math.max(R.steuerruhe, wahl));
 
 /** Was im Monat übrig bleibt, wenn alle beschlossenen Gesetze voll bezahlt werden. Sie laufen erst über Monate an. */
-function dauersaldo({ p, s }: Blick): number {
+export function dauersaldo({ p, s }: Pick<Blick, 'p' | 's'>): number {
   const voll = GESETZLISTE.reduce((n, g) => n + (gesetzwerte(g).stufen[s.politik.gesetze[g]].kosten ?? 0), 0) * s.einwohner * gesetzfaktor(p);
   return saldo(s.vormonat) - Math.max(0, voll - s.vormonat.ausgaben.gesetze);
 }
@@ -357,7 +375,7 @@ function dauersaldo({ p, s }: Blick): number {
 function steuere(b: Blick): void {
   const { p, s, m } = b;
   if (m < 2) return;
-  const uebrig = dauersaldo(b), knapp = s.politik.bezahlt < HAUSHALT.gesetzeKnapp, voll = s.geld > R.reich && !knapp, leer = knapp || s.geld < R.arm && uebrig < 0;
+  const uebrig = dauersaldo(b), knapp = s.politik.bezahlt < HAUSHALT.gesetzeKnapp, voll = s.geld > R.reich && !knapp, leer = knapp || s.geld + uebrig * b.sicht.voraus < R.arm && uebrig < 0;
   if (!voll && !leer) return;
   // Zum Wortbruch rät sie nie.
   const wort = s.politik.versprechen?.was;
@@ -373,7 +391,7 @@ function steuere(b: Blick): void {
     if (steuerProblem(p, s, was, satz) || leer && wort === 'brotpreis' && was === 'verbrauch') continue;
     const f = steuerfolgen(p, SPIELER, was, satz), geld = Math.abs(f.einnahme - f.jetzt), um = punkte(s, Object.fromEntries(f.gruppen.map(g => [g.gruppe, g.dauerhaft])));
     // Senken nur, was die Kasse trägt. Erhöhen dort, wo es je Geldstück am wenigsten weh tut.
-    if (voll && uebrig + polster(b) - geld < R.baugeld || !voll && s.steuern[was] > steuerwerte(was).ueblich + 5) continue;
+    if (voll && uebrig + polster(b) - geld < b.sicht.baugeld || !voll && s.steuern[was] > steuerwerte(was).ueblich + 5) continue;
     // Hält dir jemand genau diese Steuer vor, kommt sie zuerst dran.
     const wert = voll ? um * R.punkt / Math.sqrt(geld * 4 + 4) * (vorwurf?.was === was ? R.gegnerGewicht : 1) : geld / (4 - um * R.punkt);
     if (wert > 0 && (!best || wert > best.wert)) best = { wert, was, satz, geld, um };
@@ -381,19 +399,21 @@ function steuere(b: Blick): void {
   if (!best) return;
   const { name } = steuerwerte(best.was), aktion: Aktion = { art: 'steuer', was: best.was, satz: best.satz };
   if (voll) b.liste.push({ aktion, wert: best.wert, problem: 'steuer', text: `${name} auf ${best.satz} % senken`, grund: `In der Kasse liegen ${Math.floor(s.geld)} Geld, und jeden Monat kommt mehr dazu. Eine niedrigere Steuer kostet ${Math.round(best.geld)} im Monat und freut die Leute.`, dringend: false, kosten: {}, geld: 0 });
-  else b.liste.push({ aktion, wert: Math.min(3, best.wert), problem: 'kasse', text: `${name} auf ${best.satz} % heben`, grund: `${knapp ? `Nur ${Math.round(s.politik.bezahlt * 100)} von 100 Geld für die Gesetze sind da.` : 'Die Kasse ist leer, und im Monat bleibt nichts übrig.'} Das bringt rund ${Math.round(best.geld)} Geld im Monat und kostet dich auf Dauer ${punkteText(-best.um)} Zustimmung.`, dringend: knapp || uebrig < -8, kosten: {}, geld: 0 });
+  else b.liste.push({ aktion, wert: Math.min(3, best.wert), problem: 'kasse', text: `${name} auf ${best.satz} % heben`, grund: `${knapp ? `Nur ${Math.round(s.politik.bezahlt * 100)} von 100 Geld für die Gesetze sind da.` : s.geld < R.arm ? 'Die Kasse ist leer, und im Monat bleibt nichts übrig.' : 'Im Monat geht mehr hinaus, als hereinkommt. So ist die Kasse bald leer.'} Das bringt rund ${Math.round(best.geld)} Geld im Monat und kostet dich auf Dauer ${punkteText(-best.um)} Zustimmung.`, dringend: knapp || uebrig < -8, kosten: {}, geld: 0 });
 }
 
 /** Was ein schnelleres oder langsameres Land wert ist, in Punkten Zustimmung */
 const tempowert = ({ tempo: t }: Stufe): number => (t?.alle ?? 0) * 30 + (t?.industrie ?? 0) * 14 + (t?.hoefe ?? 0) * 8;
 
-function beschliesse(b: Blick): void {
-  const { p, s, m } = b, q = s.politik;
-  if (q.antrag || m < 2 || s.geld < R.arm || b.wahl <= PARLAMENT.beratung) return;
+export interface Antragsrat { wert: number; gesetz: Gesetz; stufe: number; kosten: number }
+/** Das Gesetz, das am meisten nützt, eine Mehrheit hat und bezahlbar ist, oder null. Reine Abfrage */
+export function besterAntrag(p: Partie, s: Staat, baugeld: number, wahl = p.frei ? 99 : s.politik.wahl - monat(p)): Antragsrat | null {
+  const m = monat(p), q = s.politik;
+  if (q.antrag || m < 2 || s.geld < R.arm || wahl <= PARLAMENT.beratung) return null;
   // Ein Gesetz wirkt erst Monate nach der Abstimmung. Kurz vor der Wahl kostet es nur noch, außer es nimmt der Gegenseite die letzten Reden.
-  const zuSpaet = b.wahl < R.steuerruhe, reden = GEGNER.reden.filter(r => r <= b.wahl - PARLAMENT.beratung).length;
-  const uebrig = dauersaldo(b) + polster(b), mal = gesetzfaktor(p) * s.einwohner;
-  let best: { wert: number; gesetz: (typeof GESETZLISTE)[number]; stufe: number; kosten: number } | null = null;
+  const zuSpaet = wahl < R.steuerruhe, reden = GEGNER.reden.filter(r => r <= wahl - PARLAMENT.beratung).length;
+  const uebrig = dauersaldo({ p, s }) + polster({ s, wahl }), mal = gesetzfaktor(p) * s.einwohner;
+  let best: Antragsrat | null = null;
   for (const gesetz of GESETZLISTE) {
     const { stufen } = gesetzwerte(gesetz), jetzt = stufen[q.gesetze[gesetz]];
     if ((q.gesperrt[gesetz] ?? 0) > m) continue;
@@ -402,20 +422,31 @@ function beschliesse(b: Blick): void {
       if (stufe === q.gesetze[gesetz] || zuSpaet && !ihres) return;
       const kosten = ((st.kosten ?? 0) - (jetzt.kosten ?? 0)) * mal, um = punkte(s, st.stimmung) - punkte(s, jetzt.stimmung), tempo = tempowert(st) - tempowert(jetzt);
       const nutzen = (um + tempo + ((st.wohnhaus ?? 0) - (jetzt.wohnhaus ?? 0)) * 3 + (ihres ? reden * R.uebernahme : 0)) * R.punkt;
-      if (nutzen <= 0 || kosten > 0 && uebrig - kosten < R.baugeld) return;
-      if (haltungen(p, s, gesetz, stufe).reduce((n, h) => n + h.ja, 0) < noetig(gesetz)) return;
+      if (nutzen <= 0 || kosten > 0 && uebrig - kosten < baugeld || !hatMehrheit(p, s, gesetz, stufe)) return;
       const wert = nutzen / Math.sqrt(Math.max(0, kosten) * 5 + 40);
       if (!best || wert > best.wert) best = { wert, gesetz, stufe, kosten };
     });
   }
-  const x = best as { wert: number; gesetz: (typeof GESETZLISTE)[number]; stufe: number; kosten: number } | null;
-  if (!x) return;
-  const { name, stufen } = gesetzwerte(x.gesetz), st = stufen[x.stufe], froh = GRUPPENLISTE.filter(g => (st.stimmung[g] ?? 0) > (stufen[q.gesetze[x.gesetz]].stimmung[g] ?? 0)).map(g => ({ arbeiter: 'die Arbeiter', bauern: 'die Bauern', unternehmer: 'die Unternehmer' })[g]);
-  b.liste.push({
-    aktion: { art: 'antrag', gesetz: x.gesetz, stufe: x.stufe }, wert: x.wert, problem: 'gesetz', text: `Gesetz einbringen: ${name}, ${st.name}`,
-    grund: `${MEHRHEIT} Das freut vor allem ${froh.length > 1 ? `${froh.slice(0, -1).join(', ')} und ${froh.at(-1)}` : froh[0] ?? 'das ganze Land'}${x.kosten > 1 ? ` und kostet ${Math.round(x.kosten)} Geld im Monat` : ''}.`,
+  return best;
+}
+const hatMehrheit = (p: Partie, s: Staat, gesetz: Gesetz, stufe: number): boolean => haltungen(p, s, gesetz, stufe).reduce((n, h) => n + h.ja, 0) >= noetig(gesetz);
+/** Genau dieses Gesetz, wenn es sich einbringen lässt und durchkäme */
+export function pruefeAntrag(p: Partie, s: Staat, gesetz: Gesetz, stufe: number): Antragsrat | null {
+  const { stufen } = gesetzwerte(gesetz), kosten = ((stufen[stufe].kosten ?? 0) - (stufen[s.politik.gesetze[gesetz]].kosten ?? 0)) * gesetzfaktor(p) * s.einwohner;
+  return antragProblem(p, s, gesetz, stufe) || !hatMehrheit(p, s, gesetz, stufe) ? null : { wert: 0, gesetz, stufe, kosten };
+}
+/** Ein Antrag als Vorschlag, mit dem Grund daneben */
+export function antragsvorschlag(s: Staat, { gesetz, stufe, wert, kosten }: Antragsrat): Vorschlag {
+  const { name, stufen } = gesetzwerte(gesetz), st = stufen[stufe], froh = GRUPPENLISTE.filter(g => (st.stimmung[g] ?? 0) > (stufen[s.politik.gesetze[gesetz]].stimmung[g] ?? 0)).map(g => ({ arbeiter: 'die Arbeiter', bauern: 'die Bauern', unternehmer: 'die Unternehmer' })[g]);
+  return {
+    aktion: { art: 'antrag', gesetz, stufe }, wert, problem: 'gesetz', text: `Gesetz einbringen: ${name}, ${st.name}`,
+    grund: `${MEHRHEIT} Das freut vor allem ${froh.length > 1 ? `${froh.slice(0, -1).join(', ')} und ${froh.at(-1)}` : froh[0] ?? 'das ganze Land'}${kosten > 1 ? ` und kostet ${Math.round(kosten)} Geld im Monat` : ''}.`,
     dringend: false, kosten: {}, geld: 0,
-  });
+  };
+}
+function beschliesse({ p, s, sicht, wahl, liste }: Blick): void {
+  const x = besterAntrag(p, s, sicht.baugeld, wahl);
+  if (x) liste.push(antragsvorschlag(s, x));
 }
 
 function besuche(b: Blick): void {

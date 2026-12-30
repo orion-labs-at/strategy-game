@@ -2,6 +2,7 @@ import { GRAFIKWAHL, type Grafikwahl } from '../ansicht/grafikstufen';
 import type { Lautstaerke } from '../klang/stufen';
 import { echte, el, setze } from './dom';
 import type { Einstellungen } from './einstellungen';
+import { MITREDENLISTE, REGLERTEXT } from '../schnittstelle';
 import { eintrag, freierEigener, hebeAuf, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Platz } from './speicher';
 import { zufaelligerStartwert, type Leitstand } from './leitstand';
 import { Staatseditor } from './staatseditor';
@@ -20,6 +21,7 @@ const STEUERUNG: [string, string, ('land' | 'europa')?][] = [
   ['T', 'Handel'],
   ['V', 'Stimmungskarte', 'land'],
   ['M', 'Lagekarte'],
+  ['K', 'Kabinettstisch', 'land'],
   ['K', 'Weltkarte und Regionen', 'europa'],
   ['L', 'Ton aus und an'],
   ['Leertaste', 'Pause'],
@@ -47,7 +49,7 @@ export class Menue {
     // Der Startbildschirm lässt sich nicht wegdrücken, das Pausenmenü schon. Von einer Unterseite führt Esc erst zurück.
     this.dialog.addEventListener('cancel', e => { if (this.seite !== 'haupt') { e.preventDefault(); this.geh('haupt'); } else if (this.anlass === 'start') e.preventDefault(); });
     // Der Browser gibt den Fokus an den Menüknopf zurück. Dort würde die Leertaste das Menü wieder öffnen, statt weiterzuspielen.
-    this.dialog.addEventListener('close', () => { if (this.anlass === 'start') this.dialog.showModal(); else (document.activeElement as HTMLElement | null)?.blur(); });
+    this.dialog.addEventListener('close', () => { if (this.anlass === 'start') this.dialog.showModal(); else if (!this.leitstand.staat.offen) (document.activeElement as HTMLElement | null)?.blur(); });
     this.dialog.addEventListener('click', e => { if (e.target === this.dialog && this.anlass === 'pause') this.schliesse(); });
     document.body.append(this.dialog);
   }
@@ -104,6 +106,7 @@ export class Menue {
       el('header', {}, el('p', { class: 'aktenzeichen' }, 'Akte 1950'), el('h1', {}, 'Eiserne Jahre')),
       e ? el('button', { class: 'taste gross haupt', onclick: () => this.lade(neuester!) }, 'Weiterspielen', el('small', {}, `${e.staat ? `${e.staat}, ` : ''}${e.spieldatum}`)) : null,
       el('button', { class: `taste gross auftrag${e ? '' : ' haupt'}${sicher ? ' gefahr' : ''}`, onclick: () => this.beginne() }, sicher ? 'Trotzdem neu anfangen?' : 'Westdeutschland 1950', el('small', {}, sicher ? 'Alle drei Plätze sind belegt. Die neue Partie überschreibt mit der Zeit deinen automatischen Stand.' : 'Die Städte liegen in Trümmern, viele Menschen haben keine Wohnung. In zweieinhalb Jahren wird gewählt.')),
+      this.regler(),
       staende.length ? el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...staende.map(p => this.platz(p)))) : null,
       this.hinweis,
       el('footer', {}, el('button', { class: 'verweis', onclick: () => this.geh('einstellungen') }, 'Einstellungen'), el('button', { class: 'verweis', onclick: () => this.geh('steuerung') }, 'Steuerung'), el('button', { class: 'verweis', onclick: () => this.geh('europa') }, 'Testlauf Europa mit acht Staaten')),
@@ -136,6 +139,14 @@ export class Menue {
         zustand === 'gut' && el('button', { class: `taste${fragt ? ' gefahr' : ''}`, 'data-merk': `lade-${p}`, 'aria-label': `${name}: ${fragt ? 'wirklich laden' : 'laden'}`, onclick: () => this.lade(p) }, fragt ? 'Wirklich laden?' : 'Laden')));
   }
 
+  /** Wie viel zu dir kommt. Vor dem Start gilt es für die neue Partie, in der Pause sofort für die laufende. */
+  private regler(): HTMLElement {
+    const { leitstand } = this, gilt = this.anlass === 'pause' ? leitstand.mitreden : leitstand.einstellungen.mitreden;
+    return el('section', { class: 'mitreden' }, el('h2', { id: 'e-mitreden' }, REGLERTEXT.titel),
+      el('div', { class: 'stufen', role: 'group', 'aria-labelledby': 'e-mitreden' }, ...MITREDENLISTE.map(w => el('button', { type: 'button', class: 'stufe', 'data-merk': `mitreden-${w}`, 'aria-pressed': String(gilt === w), onclick: () => { leitstand.stelleMitreden(w, this.anlass === 'pause'); this.maleNeu(`mitreden-${w}`); } }, REGLERTEXT[w].name))),
+      el('p', { class: 'klein', role: 'status' }, REGLERTEXT[gilt].text));
+  }
+
   /* ---------- Unterseiten ---------- */
 
   private einstellungen(): (Node | null)[] {
@@ -147,6 +158,7 @@ export class Menue {
     const anAus: [boolean, string][] = [[true, 'An'], [false, 'Aus']], LAUT: [Lautstaerke, string][] = [[0, 'Aus'], [1, 'Leise'], [2, 'Mittel'], [3, 'Laut']], tontext = (sonst: string) => e.stumm ? 'Der Ton ist mit L ausgeschaltet.' : sonst;
     return [
       this.kopf('Einstellungen'),
+      ...this.anlass === 'start' || leitstand.imLand ? [this.regler(), wahl(REGLERTEXT.halt.titel, (this.anlass === 'pause' ? leitstand.mitreden : e.mitreden) === 'viel' ? REGLERTEXT.halt.nie : REGLERTEXT.halt.text, 'anhalten', anAus)] : [],
       wahl('Tag und Nacht', 'Aus heißt: Es bleibt immer hell.', 'tagnacht', anAus),
       wahl('Schriftgröße', 'Gilt für alle Texte und Zahlen.', 'schrift', [[1, 'Normal'], [2, 'Größer'], [3, 'Groß']]),
       wahl('Grafik', this.grafiktext, 'grafik', GRAFIKWAHL.map(w => [w, GRAFIK[w]])),
@@ -209,6 +221,7 @@ export class Menue {
     hebeAuf();
     this.leitstand.neu(zufaelligerStartwert(), 'land');
     this.schliesse();
+    this.leitstand.staat.zeigeAuftritt();
   }
 
   private neuEuropa(): void {

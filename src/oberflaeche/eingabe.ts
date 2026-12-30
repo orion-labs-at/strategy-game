@@ -90,15 +90,17 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       if (ziel instanceof HTMLButtonElement) { if (ziel.matches(':focus-visible')) return; ziel.blur(); }
       e.preventDefault();
       leitstand.schaltePause();
-    } else if (['1', '2', '3'].includes(e.key)) leitstand.setzeTempo(Number(e.key) - 1);
+    } else if (['1', '2', '3'].includes(e.key) && leitstand.staat.tagt) leitstand.staat.folge(Number(e.key) - 1);
+    else if (['1', '2', '3'].includes(e.key)) leitstand.setzeTempo(Number(e.key) - 1);
     else if (e.key === 'Escape') {
       if (leitstand.bauTyp) leitstand.waehleBau(null);
       else if (leitstand.warum.wert) leitstand.warum.zeige(null);
       else if (leitstand.akte.offen) leitstand.akte.verschiebe();
       else if (leitstand.markt.offen) leitstand.schalteHandel(false);
       else if (leitstand.lagekarte.gross) leitstand.schalteKarte(false);
-      else if (leitstand.staat.offen) leitstand.schalteStaat(false);
+      else if (leitstand.staat.offen) { if (!leitstand.staat.zurueck()) leitstand.schalteStaat(false); }
       else if (leitstand.welt.offen) leitstand.schalteWelt(false);
+      else if (leitstand.leiste.offen) leitstand.leiste.oeffne(null);
       else if (leitstand.auswahl) leitstand.waehle(0);
       else if (leitstand.stimmung) leitstand.schalteStimmung(false);
       else leitstand.menue.oeffne('pause');
@@ -106,7 +108,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     } else if (e.key === 'h' || e.key === 'H') leitstand.zurHauptstadt();
     else if (e.key === 'm' || e.key === 'M') leitstand.schalteKarte();
     else if (e.key === 'p' || e.key === 'P') leitstand.schalteStaat();
-    else if (e.key === 'k' || e.key === 'K') leitstand.schalteReiter('karte');
+    else if (e.key === 'k' || e.key === 'K') { if (leitstand.imLand) leitstand.staat.schalteBlatt('kabinett'); else leitstand.schalteReiter('karte'); }
     else if (e.key === 't' || e.key === 'T') leitstand.schalteHandel();
     else if ((e.key === 'v' || e.key === 'V') && leitstand.imLand) leitstand.schalteStimmung();
     else if ((e.key === 'r' || e.key === 'R') && leitstand.imLand) leitstand.naechsteRuine();

@@ -1,7 +1,8 @@
 import { ANTWORTWERT as A } from '../werte/bots';
 import { EREIGNISLISTE, EREIGNISREGEL as R, ereigniswerte, type Ereignisart, type Folgen, type Lagewert, type Wahl } from '../werte/ereignisse';
 import { FIGURENLISTE, figurwerte, type Figur } from '../werte/figuren';
-import { GRUPPENLISTE } from '../werte/politik';
+import { BLICK, MINISTER, REGLER, SITZUNG, type Amt } from '../werte/kabinett';
+import { GRUPPENLISTE, type Gruppe } from '../werte/politik';
 import { GRUNDPREIS } from '../werte/handel';
 import { ideeZu } from '../werte/schnapsideen';
 import { aktengrund, bezirksworte, fuelle, satz, zitat } from '../werte/themen';
@@ -20,6 +21,7 @@ import { raeumeBezirk } from './bauen';
 import { darfScherzen } from './scherz';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
+import { gehoertMinister, kabinettVon, ministerVon, sitzungOffen, sitzungstermin } from './treue';
 import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall, Vorwurf } from './typen';
 import { grosserTag, grossGenug, merkeAntwort, platzFrei, zuSpaet } from './vereine';
 import { waehleAus, wuerfel } from './zufall';
@@ -97,24 +99,25 @@ export function wirke(p: Partie, s: Staat, f: Folgen, titel: string, bezirk: num
   if (f.beziehung) for (const x of weltstaaten(p)) aendereBeziehung(p, s.nr, x.nr, f.beziehung);
 }
 
-/** Wie oft du selbst entschieden oder die Frist verpasst hast. Nur für die Titel am Wahlabend, Bots bekommen keine. */
-const zaehle = (s: Staat, was: 'selbst' | 'versaeumt'): void => { const { zaehler } = s.politik.druck; if (!s.kern) zaehler[was] = (zaehler[was] ?? 0) + 1; };
+/** Wie oft du selbst oder ein Minister entschieden hat und wie oft die Frist verstrich. Nur für die Titel am Wahlabend, Bots bekommen keine. */
+const zaehle = (s: Staat, was: 'selbst' | 'versaeumt' | 'minister'): void => { const { zaehler } = s.politik.druck; if (!s.kern) zaehler[was] = (zaehler[was] ?? 0) + 1; };
 
-export function entscheide(p: Partie, s: Staat, nr: number): Ergebnis {
+/** Beantwortet die offene Akte. `amt`: Ein Minister unterschreibt, nicht du. */
+export function entscheide(p: Partie, s: Staat, nr: number, amt?: Amt): Ergebnis {
   if (!s.ereignis) return { ok: false, grund: 'Es gibt nichts zu entscheiden.' };
   const wahl = ereigniswerte(s.ereignis.art).wahlen[nr];
   if (!wahl) return { ok: false, grund: 'Diese Möglichkeit gibt es nicht.' };
   const problem = wahlProblem(s, wahl);
   if (problem) return { ok: false, grund: problem };
-  zaehle(s, 'selbst');
-  beende(p, s, nr);
+  zaehle(s, amt ? 'minister' : 'selbst');
+  beende(p, s, nr, false, amt);
   return { ok: true };
 }
 
 /** Die Schnapsidee, die noch läuft, wenn dieses Ereignis ihr Nachspiel ist */
 export const laufendeIdee = (s: Staat, art: Ereignisart): Schnapslauf | null => { const x = s.schnaps?.at(-1); return x && x.ende === undefined && x.was === ideeZu(art) ? x : null; };
 
-function beende(p: Partie, s: Staat, nr: number, verpasst = false): void {
+function beende(p: Partie, s: Staat, nr: number, verpasst = false, amt?: Amt): void {
   const { art, bezirk } = s.ereignis!, w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen, idee = laufendeIdee(s, art);
   s.ereignis = null;
   if (idee) Object.assign(idee, { ende: monat(p), wahl: nr });
@@ -122,13 +125,14 @@ function beende(p: Partie, s: Staat, nr: number, verpasst = false): void {
   wirke(p, s, wahl.folgen, w.titel, bezirk);
   if (w.figur) {
     const merkt = s.gedaechtnis[w.figur] ??= [];
-    merkt.push({ art, wahl: nr, monat: monat(p), ...(verpasst && { verpasst }) });
+    merkt.push({ art, wahl: nr, monat: monat(p), ...(verpasst && { verpasst }), ...(amt && { amt }) });
     if (merkt.length > R.gedaechtnis) merkt.shift();
   }
   // Vor dem Druck: Schon die Ausgabe über ein Unglück kommt ohne Anzeige.
   if (w.ernst && !s.kern) s.politik.druck.zaehler.ernst = monat(p);
   druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst, w.presse);
-  notiere(p, s, `${satz(w.titel)} Deine Antwort: ${zitat(wahl.name)}.`, 'entscheidung', bezirk);
+  const wer = amt && ministerVon(s, amt)?.wer;
+  notiere(p, s, `${satz(w.titel)} ${wer ? `${MINISTER[wer].kurz} hat entschieden` : 'Deine Antwort'}: ${zitat(wahl.name)}.`, 'entscheidung', bezirk, 'beides', wer ? { wer } : {});
 }
 
 /* ---------- Gedächtnis ---------- */
@@ -191,17 +195,19 @@ export function ereignisMonat(p: Partie, s: Staat): void {
     const idee = laufendeIdee(s, v.art);
     if (idee) Object.assign(idee, { da: m, nach: v.art, bezirk: v.bezirk });
     grosserTag(p, s, v);
-    melde(p, s.nr, `${satz(ereigniswerte(v.art).titel)} Deine Entscheidung ist gefragt.`, 'warnung');
+    if (!gehoertMinister(s, v.art)) melde(p, s.nr, `${satz(ereigniswerte(v.art).titel)} Deine Entscheidung ist gefragt.`, 'warnung');
   }
   if (!s.naht) kuendigeAn(p, s, lage);
 }
 
 /** Sucht das reifste Ereignis. Ist zu lange Ruhe, muss es nicht mehr ganz reif sein, wohl aber schon wachsen. */
 function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
-  const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von;
+  const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von, sitzung = sitzungstermin(p, s, REGLER[kabinettVon(s).mitreden].abstand);
+  // Mit einem Kabinett kommt der Lohnstreit von selbst, als eine Sitzung mit allen am Tisch.
+  if (sitzung !== null) { sageAn(p, s, SITZUNG.art, sitzung - m, ortsbezirk(p, s, 1, 0), ['zechen']); s.reife[SITZUNG.art] = -R.ruhe; return; }
   // Was im Monat des Radioduells fällig würde, wartet. Nur Ernstes kommt immer.
   const frei = (art: Ereignisart, da: number): boolean => !!ereigniswerte(art).ernst || !gehoertGegner(s, da);
-  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da) && frei(art, da); };
+  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && !(art === SITZUNG.art && sitzungOffen(s)) && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da) && frei(art, da); };
   // Eine Vereinsakte lässt den anderen den Vortritt, auch dem Ernsten, das reif ist und jetzt kommen kann.
   const spass = platzFrei(p, s) && !EREIGNISLISTE.some(art => ereigniswerte(art).ernst && (s.reife[art] ?? 0) >= R.reif && bereit(art));
   const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb && frei(x.art, m + 1)), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (spass ? faellig[0] : undefined);
@@ -231,10 +237,12 @@ function sageAn(p: Partie, s: Staat, art: Ereignisart, vorlauf: number, bezirk: 
 /** Kam dieses einmalige Ereignis schon, und ist es erledigt? Bei der Ankündigung fällt seine Reife ins Bodenlose, danach wartet nichts mehr. */
 export const vorbei = (s: Staat, art: Ereignisart): boolean => (s.reife[art] ?? 0) < -R.reif * 1e3 && s.naht?.art !== art && s.ereignis?.art !== art;
 
-/** Wie gut eine Wahl für einen Bot aussieht. Leere Kassen und schlechte Stimmung verschieben das Gewicht. */
-export function wahlwert(s: Staat, wahl: Wahl, reserve: number): number {
-  const f = wahl.folgen, knapp = s.geld < reserve * A.kasseLeerUnter ? A.geldKnapp : A.geldSonst, unmut = s.politik.zustimmung < A.unmutUnter ? A.laune : A.launeSonst, l = f.laufend;
-  const laune = (x: Folgen['stimmung'], mal: number) => GRUPPENLISTE.reduce((n, g) => n + (x?.[g] ?? 0) * landesanteil(s, g), 0) * unmut * mal;
+/** Wie genau ein Minister hinsieht. `geld` und `lager` verschieben Gewichte, Raten, Dauer und Nachspiele sieht nur, wer genug kann. */
+export interface Blick { geld: number; lager: Gruppe | null; dauer: boolean; nachspiel: boolean }
+/** Wie gut eine Wahl für einen Bot aussieht. Leere Kassen und schlechte Stimmung verschieben das Gewicht. Mit `blick` rechnet sie ein Minister. */
+export function wahlwert(s: Staat, wahl: Wahl, reserve: number, blick?: Blick): number {
+  const f = wahl.folgen, knapp = (s.geld < reserve * A.kasseLeerUnter ? A.geldKnapp : A.geldSonst) * (blick?.geld ?? 1), unmut = s.politik.zustimmung < A.unmutUnter ? A.laune : A.launeSonst, l = blick?.dauer === false ? undefined : f.laufend;
+  const laune = (x: Folgen['stimmung'], mal: number) => GRUPPENLISTE.reduce((n, g) => n + (x?.[g] ?? 0) * landesanteil(s, g) * (blick?.lager === g ? BLICK.lager : 1), 0) * unmut * mal;
   return ((f.geld ?? 0) + (l?.geld ?? 0) * (l?.monate ?? 0)) * knapp / 10 + eintraege(f.vorrat ?? {}).reduce((n, [w, m]) => n + m * GRUNDPREIS[w] / 10, 0) - eintraege(f.verlust ?? {}).reduce((n, [w, m]) => n + m * GRUNDPREIS[w] / 10, 0)
-    + laune(f.stimmung, 1) + laune(f.hier, 1 / s.bezirke.length) + laune(l?.stimmung, A.aufDauer) + (f.ansehen ?? 0) * A.ansehen + (f.tempo ? f.tempo.mehr * f.tempo.monate * A.tempo : 0) + (f.beziehung ?? 0) * A.beziehung - (f.suchende ?? 0) * A.suchende;
+    + laune(f.stimmung, 1) + laune(f.hier, 1 / s.bezirke.length) + laune(l?.stimmung, A.aufDauer) + (f.ansehen ?? 0) * A.ansehen + (f.tempo ? f.tempo.mehr * f.tempo.monate * A.tempo : 0) + (f.beziehung ?? 0) * A.beziehung - (f.suchende ?? 0) * A.suchende - (blick?.nachspiel && f.danach ? BLICK.nachspiel : 0);
 }

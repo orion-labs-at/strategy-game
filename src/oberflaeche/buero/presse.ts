@@ -81,7 +81,7 @@ export class Presse implements Seite {
       h('header', {}, h('h2', {}, 'Chronik'), h('div', { role: 'group', 'aria-label': 'Was die Chronik zeigt' }, ...FILTER.map(([f, name]) => h('button', { class: 'bu-taste klein', 'data-merk': f, 'aria-pressed': String(this.filter === f), onclick: () => { this.filter = f; this.b.neu(); } }, name)))),
       zeigt.length ? h('ol', {}, ...zeigt.flatMap((z, i) => [
         zeigt[i - 1]?.datum !== z.datum && h('li', { class: 'z-monat', 'data-merk': `m${z.monat}` }, z.datum),
-        h('li', { class: `z-${z.art}${z.wichtig ? ' z-wichtig' : ''}`, 'data-merk': `z${z.nr}` }, h('i', {}, ARTEN[z.art]), h('span', {}, z.text)),
+        h('li', { class: `z-${z.art}${z.wichtig ? ' z-wichtig' : ''}`, 'data-merk': `z${z.nr}` }, h('i', {}, z.vomKabinett ? 'Dein Kabinett' : ARTEN[z.art]), h('span', {}, z.text)),
       ])) : h('p', { class: 'bu-still' }, alle.length ? 'Davon gibt es noch nichts.' : 'Die erste Seite ist noch weiß. Was du tust, steht später hier.'),
       liste.length > zeigt.length && h('button', { class: 'bu-taste klein', 'data-merk': 'mehr', onclick: () => { this.alle = true; this.b.neu(); } }, `Weitere ${liste.length - zeigt.length} Einträge`));
   }

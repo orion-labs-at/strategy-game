@@ -1,13 +1,15 @@
 import { Buehne } from '../ansicht/buehne';
+import { Lagebericht } from './lagebericht';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Karte, type Kundgebung, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
 import { Berater } from './berater';
+import { Kabinettsleiste } from './leiste';
 import { Depeschen } from './depeschen';
 import { Duell } from './duell';
 import { wartend } from './buero/drang';
@@ -21,6 +23,7 @@ import { Marktfenster } from './marktfenster';
 import { Menue } from './menue';
 import { lade, speichere, type Platz } from './speicher';
 import { Ende } from './ende';
+import { Schlange } from './schlange';
 import { Staatsbuero } from './staatsbuero';
 import { Titelblatt } from './titelblatt';
 import { Warumfenster } from './warum';
@@ -30,7 +33,7 @@ import { Zeigertext } from './zeigertext';
 import { Zeitleiste } from './zeitleiste';
 
 /** Blätter im Büro. Berater, Zeitleiste, Zeitung und Kopfleiste schlagen sie direkt auf. */
-export type Bueroblatt = 'schreibtisch' | 'haushalt' | 'volk' | 'gesetze' | 'presse' | 'schnapsideen' | 'wahlkampf';
+export type Bueroblatt = 'schreibtisch' | 'kabinett' | 'haushalt' | 'volk' | 'gesetze' | 'presse' | 'schnapsideen' | 'wahlkampf';
 export type Ziel = NonNullable<Beratung['ziel']>;
 const BLATT: Record<Extract<Ziel, { art: 'staat' }>['reiter'], Bueroblatt> = { volk: 'volk', parlament: 'gesetze', steuern: 'haushalt', bezirke: 'volk' };
 
@@ -43,15 +46,18 @@ const STADTNAH = 15;
 /** Ist der empfohlene Platz verdeckt, darf der Ersatz höchstens so viele Felder weit weg liegen und so viel vom Ertrag behalten. */
 const ERSATZ = { weit: 7, ertrag: 0.85 };
 /** Was unter Büro und Weltkarte liegt und dort weder Maus noch Tastatur braucht */
-const DARUNTER = '.zeitleiste, .bau, .depeschen, .berater, .ansichtskarte, .titelblatt, .auskunft';
+const DARUNTER = '.zeitleiste, .bau, .depeschen, .stapel, .kl-karte, .lb, .ansichtskarte, .titelblatt, .auskunft';
 /** Fenster, hinter denen kein Bezirksschild stecken soll */
-const FENSTER = '.kopf, .bau, .berater, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen';
+const FENSTER = '.kopf, .bau, .berater, .kl, .kl-blase, .kl-karte, .lb, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen';
 
 /** Hält Spiel, Kamera und Auswahl zusammen und verteilt sie an die 3D-Bühne und die Anzeigen. */
 export class Leitstand {
   spiel: Spiel;
   karte: Karte;
   lage: Uebersicht;
+  /** Dein Kabinett, frisch nach jedem Befehl und jede Woche. null im Testlauf Europa */
+  kabinett: Kabinettsansicht | null = null;
+  private kabinettFuer = '';
   /** Entsteht neu, wenn eine Partie mit anderem Umfang beginnt. */
   angebot: Map<GebaeudeTyp, Bauangebot>;
   bauTyp: GebaeudeTyp | null = null;
@@ -75,6 +81,8 @@ export class Leitstand {
   /** Das Radiostudio vor der Wahl */
   readonly duell: Duell;
   readonly berater: Berater;
+  readonly leiste: Kabinettsleiste;
+  readonly bericht: Lagebericht;
   /** Akte mit der offenen Entscheidung. Der Schreibtisch schlägt sie gezielt auf. */
   readonly akte: Entscheidungskarte;
   /** Easter Eggs: was gerade zu finden ist und was schon im Album klebt */
@@ -83,6 +91,10 @@ export class Leitstand {
   kundgebung: Kundgebung | null = null;
   private podestFuer = '';
   readonly ton: Ton;
+  /** Durch diese Tür kommt alles, was sich von selbst zeigt. */
+  readonly schlange = new Schlange(() => this.gedaempft, () => this.akte.offen || this.duell.offen);
+  /** Was in dieser Sitzung von dir selbst kam: Monate mit eigener Antwort und Städte mit eigenem Stadtbild */
+  readonly selbst = { monate: new Set<number>(), staedte: new Set<string>() };
   /** Kartenebene Stimmung und der Wechsel von Tag und Nacht. Beides ist nur Anzeige. */
   stimmung = false;
   tagnacht = true;
@@ -109,7 +121,8 @@ export class Leitstand {
   private readonly zeigertext: Zeigertext;
   /** Gruß aus einer Stadt, die gerade fertig geworden ist */
   readonly post: Ansichtskarte;
-  private readonly titelblatt: Titelblatt;
+  readonly titelblatt: Titelblatt;
+  private readonly depeschen: Depeschen;
   /** Was gerade scheitert. Gemeldet wird nur das erste Mal, sonst liefe die Konsole voll. */
   private readonly gestolpert = new Set<object>();
   /** Blick vor der Stimmungskarte. Dorthin geht es danach zurück. */
@@ -137,17 +150,27 @@ export class Leitstand {
     this.ende = new Ende(this);
     this.duell = new Duell(this);
     this.berater = new Berater(this);
+    this.leiste = new Kabinettsleiste(this);
     this.akte = new Entscheidungskarte(this);
+    this.depeschen = new Depeschen(this);
     this.zeigertext = new Zeigertext(this);
     this.post = new Ansichtskarte(this);
     this.titelblatt = new Titelblatt(this);
+    this.bericht = new Lagebericht(this);
     this.ton = new Ton(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Depeschen(this), this.berater, new Zeitleiste(this), this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), this.depeschen, this.berater, this.leiste, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
 
   get kamera() { return this.buehne.kamera; }
   get imLand(): boolean { return this.lage.umfang === 'land'; }
+  /** Wie viel zu dir kommt. Der Testlauf Europa ist immer das volle Spiel. */
+  get mitreden(): Mitreden { return this.kabinett?.mitreden ?? 'viel'; }
+  /** Es sitzt jemand am Tisch, der dir Arbeit abnimmt. */
+  get entlastet(): boolean { return !!this.kabinett?.stuehle.some(s => s.person); }
+  /** Eins nach dem anderen, und nur Großes an den Rand */
+  get gedaempft(): boolean { return this.mitreden !== 'viel'; }
+  get haeltAn(): boolean { return this.gedaempft && this.einstellungen.anhalten; }
   /** Ein großes Fenster oder die Lagekarte liegt über dem Land. */
   get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.duell.offen || this.lagekarte.gross; }
 
@@ -162,7 +185,7 @@ export class Leitstand {
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.akte.haeltUhrAn; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.akte.haelt && !this.staat.auftritt && !this.staat.tagt; }
 
   /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {
@@ -219,6 +242,7 @@ export class Leitstand {
   zeigeAn(t = performance.now()): void {
     this.naechsteAnzeige = t + 120;
     this.lage = this.spiel.lage();
+    this.holeKabinett();
     this.suchePodest();
     if (this.auswahl && !this.lage.gebaeude.some(g => g.nr === this.auswahl)) this.auswahl = 0;
     this.holeAngebot();
@@ -256,8 +280,14 @@ export class Leitstand {
 
   /** Hier geht jeder Befehl des Spielers durch, auch aus Büro, Akte, Handel und Welt. Sonst bliebe der Stempel stumm. */
   befiehl(b: Befehl): Ergebnis {
+    const schutt = b.art === 'raeumeStadt' || b.art === 'abreissen' && this.lage.gebaeude.some(g => g.nr === b.gebaeude && g.typ === 'ruine');
     const e = this.spiel.befehl(b);
     this.ton.zuBefehl(b, e);
+    this.kabinettFuer = '';
+    if (e.ok) this.staat.merkeBefehl(b);
+    if (e.ok && schutt) this.berater.geraeumt();
+    if (e.ok && (b.art === 'entscheide' || b.art === 'schnapsidee')) this.selbst.monate.add(this.lage.zeit.monat);
+    if (e.ok && b.art === 'innenstadt') this.selbst.staedte.add(b.stadt);
     return e;
   }
 
@@ -266,6 +296,16 @@ export class Leitstand {
     this.probeFuer = '';
     this.zeigeAn();
     return e;
+  }
+
+  /** Der Browser merkt sich den Wert als Vorschlag. `hier`: Er gilt auch gleich in der laufenden Partie. */
+  stelleMitreden(wie: Mitreden, hier: boolean): void { this.stelleEin({ mitreden: wie }); if (hier) this.tue({ art: 'mitreden', wie }); }
+
+  private holeKabinett(): void {
+    const { monat, anteil } = this.lage.zeit, fuer = `${this.lage.startwert}:${monat}:${Math.floor(anteil * 4)}`;
+    if (this.kabinettFuer === fuer) return;
+    this.kabinettFuer = fuer;
+    this.kabinett = this.spiel.kabinett();
   }
 
   /** Der Knopf, auf dem der Fokus lag, ist weg. Weiter geht es im Büro, bei der offenen Akte, beim Knopf darüber oder beim Knopf „Büro“. */
@@ -293,6 +333,8 @@ export class Leitstand {
     if (offen) { this.schalteKarte(false); this.waehleBau(null); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null); }
     this.staat.schalte(offen, blatt);
     this.zeigeAn();
+    // Neben der Karte steht sonst noch einen Augenblick, was vor dem Büro dort stand.
+    if (!offen) this.berater.erneuere();
   }
 
   /** Nur im Testlauf mit acht Staaten. In `land` gibt es keine Weltkarte. */
@@ -533,6 +575,11 @@ export class Leitstand {
     this.welt.schalte(false);
     this.markt.schalte(false);
     this.warum.zeige(null);
+    this.kabinettFuer = '';
+    this.schlange.vergiss();
+    this.selbst.monate.clear();
+    this.selbst.staedte.clear();
+    this.depeschen.vergiss();
     this.welt.vergiss();
     this.karte = this.spiel.karte();
     this.lage = this.spiel.lage();
@@ -542,6 +589,8 @@ export class Leitstand {
     this.lagekarte.vergiss();
     this.post.vergiss();
     this.titelblatt.vergiss();
+    this.bericht.vergiss();
+    this.leiste.vergiss();
     this.akte.vergiss();
     this.staat.vergiss();
     this.ende.vergiss();
@@ -562,6 +611,7 @@ export class Leitstand {
   /** Ohne Angaben geht es mit demselben Land und demselben Umfang weiter. */
   neu(startwert: number, umfang: Umfang = this.lage.umfang, profil: Profil | undefined = umfang === this.lage.umfang ? this.spiel.profil() : undefined): void {
     this.spiel = neuesSpiel(startwert, profil, umfang);
+    if (umfang === 'land') this.befiehl({ art: 'mitreden', wie: this.einstellungen.mitreden });
     this.raeumeAuf();
   }
 
