@@ -16,7 +16,8 @@ const merkzettel = new WeakMap<Partie, { schluessel: string; felder: Map<string,
 
 /** Bester Bauplatz auf der Heimatkarte oder -1. Hoher Ertrag, kurze Wege und Arbeiter in der Nähe zählen, Kosten nicht. Mit `bezirk` nur dort */
 export function besterPlatz(p: Partie, staat: number, typ: GebaeudeTyp, bezirk = -1): number {
-  const schluessel = `${p.kartenstand}/${staat}/${Object.keys(p.gebaeude).length}/${monat(p)}`;
+  // In Westdeutschland ändert auch eine Akte, wo Leute suchen. Sonst fände ein Minister einen anderen Platz, je nachdem, ob vorher jemand nachgesehen hat.
+  const schluessel = `${p.kartenstand}/${staat}/${Object.keys(p.gebaeude).length}/${monat(p)}${p.umfang === 'land' ? `/${p.staaten[staat].bezirke.map(b => b.suchende)}` : ''}`;
   let merk = merkzettel.get(p);
   if (merk?.schluessel !== schluessel) merkzettel.set(p, merk = { schluessel, felder: new Map(), frei: freiePlaetze(p, staat) });
   const wofuer = `${typ}/${bezirk}`;

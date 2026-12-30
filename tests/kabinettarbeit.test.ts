@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, amtVon, angebote, ausText, fuehreAus, landrat, ministerVon, monat, neuePartie, nochDeine, offeneStaedte, profilVon, ruecklage, schaetze, schritt, schritteProMonat, vorhaben, type Aktion, type Partie } from '../src/logik';
+import { alsText, amtVon, angebote, ausText, besterPlatz, fuehreAus, landrat, ministerVon, monat, neuePartie, nochDeine, offeneStaedte, profilVon, ruecklage, schaetze, schritt, schritteProMonat, vorhaben, type Aktion, type Partie } from '../src/logik';
 import { kabinettWoche } from '../src/logik/kabinett';
 import { kabinett } from '../src/kabinettsicht';
 import { neuesSpiel } from '../src/schnittstelle';
@@ -33,6 +33,18 @@ describe('Arbeit der Minister', () => {
     const q = kopie(p);
     for (const x of [p, q]) laufe(x, 3);
     expect(alsText(q)).toBe(alsText(p));
+  });
+
+  it('Hinsehen ändert nichts: Auch wer ständig die Beraterin und das Kabinett fragt, spielt dieselbe Partie', () => {
+    const still = mit(), neugierig = mit();
+    for (const p of [still, neugierig]) for (let i = 0; i < 7 * schritteProMonat(p); i++) {
+      schritt(p);
+      if (p === neugierig && i % 7 === 3) { landrat(p); kabinett(p); }
+    }
+    expect(alsText(neugierig)).toBe(alsText(still));
+    // Auch dann nicht, wenn eine Akte mitten im Monat neue Wohnungssuchende bringt
+    const p = neugierig, [s] = p.staaten;
+    for (const b of s.bezirke) { besterPlatz(p, 0, 'wohnhaus'); b.suchende += 300; expect(besterPlatz(p, 0, 'wohnhaus')).toBe(besterPlatz(kopie(p), 0, 'wohnhaus')); }
   });
 
   it('Können bringt Kraft, und Kraft sind Vorhaben: mehr als erlaubt schafft niemand', () => {
