@@ -58,8 +58,8 @@ const zielwort = (p: Partie): string => p.umfang === 'land' ? 'Ziel' : 'Staatszi
 /** Bis wann ein heute gewähltes Ziel geschafft sein muss. In `land` wird spätestens im Monat vor der Wahl abgerechnet, sonst zählt es für niemanden mehr. */
 const zielende = (p: Partie, s: Staat, was: Zielart): number => { const bis = monat(p) + ZIELE[was].monate; return p.umfang === 'land' && !p.frei ? Math.min(bis, s.politik.wahl - 1) : bis; };
 
-/** Stand, an dem ein Ziel gemessen wird */
-function messe(p: Partie, s: Staat, was: Zielart): number {
+/** Stand, an dem ein Ziel oder die Aufgabe eines Ministers gemessen wird */
+export function messe(p: Partie, s: Staat, was: Zielart): number {
   const eigene = regionenVon(p, s.nr).map(i => p.regionen[i]);
   switch (was) {
     case 'schienen': return eigene.filter(r => r.verkehr === 2).length;

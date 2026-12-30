@@ -100,7 +100,7 @@ function sammleVorwuerfe(p: Partie, s: Staat, partei: Oppositionspartei, alle: U
   if (ueber(steuer) > R.steuerAb) neu({ art: 'steuer', was: steuer, war: m, damals: s.steuern[steuer] });
   if (s.politik.gesetze.presse) neu({ art: 'zensur', war: m, damals: 1 });
   // Wer nie eine Antwort bekam, hat auch nichts zu erzählen.
-  const [zeuge] = zeugen.map((was): Vorwurf | null => { const e = s.gedaechtnis[was]?.findLast(x => !x.verpasst && ereigniswerte(x.art).wahlen[x.wahl]?.gunst === -1); return e && e.monat >= ab && m - e.monat <= R.zeugeMonate ? { art: 'zeuge', was, war: e.monat, damals: 1 } : null; }).filter(x => x !== null);
+  const [zeuge] = zeugen.map((was): Vorwurf | null => { const e = s.gedaechtnis[was]?.findLast(x => !x.verpasst && !x.amt && ereigniswerte(x.art).wahlen[x.wahl]?.gunst === -1); return e && e.monat >= ab && m - e.monat <= R.zeugeMonate ? { art: 'zeuge', was, war: e.monat, damals: 1 } : null; }).filter(x => x !== null);
   neu(zeuge);
   const preis = (was: Schnapsidee) => -(schnapswerte(was).folgen.geld ?? 0), idee = s.schnaps?.findLast(x => preis(x.was) >= R.schnapsAb);
   if (idee) neu({ art: 'schnaps', was: idee.was, war: idee.seit, damals: preis(idee.was) });

@@ -1,0 +1,104 @@
+import { EREIGNISREGEL, ereigniswerte, type Ereignisart } from '../werte/ereignisse';
+import { AKTENREGEL, aktenamt, BLICK, ministerwerte, REGLER, WERTNAMEN, type Amt } from '../werte/kabinett';
+import { satz, zitat } from '../werte/themen';
+import { entscheide, wahlProblem, wahlwert } from './ereignisse';
+import { monat } from './kennzahlen';
+import { melde } from './meldungen';
+import { besetzte, istSitzung, ministerVon, nameVon, sitzungOffen, trageEin } from './treue';
+import type { Ergebnis, Partie, Staat } from './typen';
+
+/* Welche Akte dir gehört und welche ein Minister beantwortet. Beantwortet wird sie mit derselben Regel und denselben Folgen wie von dir. */
+
+const nein = (grund: string): Ergebnis => ({ ok: false, grund });
+const LEER = 'Der Stuhl ist leer. Das musst du selbst entscheiden.';
+
+/** Das Amt, das für eine Akte zuständig ist. null: Sie gehört immer dir. */
+const amtFuer = (art: Ereignisart): Amt | null => aktenamt(art)?.amt ?? null;
+
+/** Wie jemand die Antworten sieht, die beste zuerst. Nur was heute geht. Reine Abfrage */
+export function reihung(s: Staat, art: Ereignisart, amt: Amt): { nr: number; wert: number; weil: string }[] {
+  const x = ministerVon(s, amt)!, w = ministerwerte(x.wer), haltung = aktenamt(art)?.haltung ?? [], sparsam = w.werte.includes('sparsamkeit');
+  const blick = { geld: sparsam ? BLICK.geld : 1, lager: w.lager, dauer: w.koennen >= BLICK.dauerAb, nachspiel: w.koennen >= BLICK.nachspielAb };
+  const alle = ereigniswerte(art).wahlen.map((wahl, nr) => ({ nr, wahl, t: haltung[nr] ?? null })).filter(y => !wahlProblem(s, y.wahl));
+  // Harte Hand und tiefe Taschen fallen weg, solange es etwas anderes gibt.
+  const sieb = (liste: typeof alle, geht: (y: (typeof alle)[number]) => boolean) => { const rest = liste.filter(geht); return rest.length ? rest : liste; };
+  const ohnePolizei = besetzte(s).some(b => b.x.richtlinien.includes('ohnePolizei')) ? sieb(alle, y => y.t !== 'ordnung') : alle;
+  return (w.geheimnis.art === 'igel' ? sieb(ohnePolizei, y => (y.wahl.folgen.geld ?? 0) >= -BLICK.igel) : ohnePolizei).map(({ nr, wahl, t }) => {
+    const passt = !!t && w.werte.includes(t);
+    return { nr, wert: wahlwert(s, wahl, 2, blick) + (passt ? BLICK.haltung[w.koennen] : 0), weil: passt ? `Das passt zu ${WERTNAMEN[t]}.` : (wahl.folgen.geld ?? 0) < 0 ? 'Das ist das Geld wert.' : 'Unterm Strich das Beste für das Land.' };
+  }).sort((a, b) => b.wert - a.wert || a.nr - b.nr);
+}
+
+/** Was der zuständige Minister zur offenen Akte rät. null bei leerem Stuhl, bei deinen eigenen Schnapsideen und in der Sitzung, dort redet jeder selbst */
+export function aktenrat(s: Staat): { amt: Amt; wahl: number; weil: string } | null {
+  const art = s.ereignis?.art, amt = art && !istSitzung(s) ? amtFuer(art) : null, [erste] = amt && ministerVon(s, amt) ? reihung(s, art!, amt) : [];
+  return erste ? { amt: amt!, wahl: erste.nr, weil: erste.weil } : null;
+}
+
+/** Der Minister beantwortet die offene Akte. `sechste`: Eigentlich hätte sie zu dir gehört, aber deine Plätze waren voll. */
+function beantworte(p: Partie, s: Staat, amt: Amt, sechste = false): Ergebnis {
+  const { art } = s.ereignis!, [erste] = reihung(s, art, amt), w = ereigniswerte(art);
+  if (!erste) return nein('Dafür reicht gerade nichts, was wir haben.');
+  const e = entscheide(p, s, erste.nr, amt);
+  if (!e.ok) return e;
+  const antwort = zitat(w.wahlen[erste.nr].name);
+  trageEin(p, s, amt, { art: 'akte', text: `${satz(w.titel)} ${antwort}.`, grund: erste.weil, akte: { art, wahl: erste.nr, ...(sechste && { sechste }) } });
+  melde(p, s.nr, `${satz(w.titel)} ${nameVon(ministerVon(s, amt)!)} hat entschieden: ${antwort}.`, 'info');
+  return e;
+}
+
+/** Wie viele Plätze bis zur Obergrenze im Monat `da` noch frei sind. Einer davon gehört der Sitzung, solange sie aussteht. */
+export function freiePlaetze(s: Staat, da: number): number {
+  const k = s.kabinett!;
+  return REGLER[k.mitreden].akten - k.akten.filter(x => da - x < AKTENREGEL.fenster).length - (sitzungOffen(s) ? 1 : 0);
+}
+
+/** Entscheidet bei der Ankündigung, wem die Akte gehört. Ernstes wartet einmal, damit es Platz bekommt. */
+function teileZu(s: Staat): void {
+  const k = s.kabinett!, n = s.naht!, a = aktenamt(n.art), x = a && ministerVon(s, a.amt), regler = REGLER[k.mitreden], sitzung = n.art === 'ruhrlohn' && sitzungOffen(s);
+  const minister = a && x?.abgabe === 'machDu' && k.mitreden !== 'viel' ? a.amt : null;
+  k.akte = { art: n.art, an: 'dir' };
+  if (!minister || sitzung) return;
+  const frei = freiePlaetze(s, n.ab);
+  if (a!.klasse === 'A' && frei > 0) {
+    const ab = Math.min(n.ab + AKTENREGEL.verschieben, Math.max(n.ab, k.letzte + regler.abstand));
+    if (ab > n.ab) { n.ab = ab; k.akte.verschoben = true; }
+  // Der letzte freie Platz bleibt für Ernstes.
+  } else if (a!.klasse !== 'B' || !regler.persoenlich || frei < 2 || n.ab - k.letzte < regler.abstand) k.akte.an = minister;
+}
+
+/** Vor `ereignisMonat`: Wer wenig entscheiden will, bei dem gilt nach der Frist der Rat des Ministers und nicht „Es bleibt, wie es ist“. */
+export function fristMonat(p: Partie, s: Staat): void {
+  const rat = s.kabinett?.mitreden === 'wenig' && s.ereignis && monat(p) >= s.ereignis.bis ? aktenrat(s) : null;
+  if (rat) beantworte(p, s, rat.amt);
+}
+/** Direkt nach `ereignisMonat`: Eingetroffenes zählen oder vom Minister beantworten lassen, Angekündigtes zuteilen */
+export function aktenMonat(p: Partie, s: Staat): void {
+  const k = s.kabinett, m = monat(p), e = s.ereignis;
+  if (!k) return;
+  k.akten = k.akten.filter(x => m - x < AKTENREGEL.fenster);
+  if (e && e.bis === m + EREIGNISREGEL.land.bedenkzeit) {
+    const akte = k.akte?.art === e.art ? k.akte : null, amt = amtFuer(e.art), x = amt && ministerVon(s, amt);
+    if (akte && akte.an !== 'dir' && ministerVon(s, akte.an)) beantworte(p, s, akte.an, !akte.selbst && aktenamt(e.art)?.klasse === 'A');
+    if (s.ereignis) {
+      if (e.art === 'ruhrlohn' && sitzungOffen(s)) k.sitzung = m;
+      // Was du ohnehin selbst machst oder an dich gezogen hast, zählt nicht auf die Obergrenze, hält aber Abstand zur nächsten.
+      if (k.sitzung === m || !akte?.selbst && x?.abgabe === 'machDu' && k.mitreden !== 'viel') k.akten.push(m);
+      k.letzte = m;
+    }
+    k.akte = null;
+  }
+  if (!s.naht) k.akte = null; else if (k.akte?.art !== s.naht.art) teileZu(s);
+}
+
+/** Zieht die angekündigte Akte an dich oder gibt die offene oder angekündigte ab. Kostet nichts und ändert keine Treue. */
+export function verteileAkte(p: Partie, s: Staat, an: 'dir' | 'minister'): Ergebnis {
+  const k = s.kabinett, offen = an === 'minister' && s.ereignis, art = offen ? offen.art : s.naht?.art;
+  if (!k || !art) return nein('Darüber ist schon entschieden.');
+  const amt = amtFuer(art);
+  if (!amt) return nein('Die hast du dir selbst eingebrockt.');
+  if (!ministerVon(s, amt)) return nein(LEER);
+  if (offen) return beantworte(p, s, amt);
+  k.akte = { art, an: an === 'dir' ? an : amt, selbst: true };
+  return { ok: true };
+}

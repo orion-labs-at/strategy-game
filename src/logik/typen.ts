@@ -319,7 +319,7 @@ export interface Kabinett {
   /** Monate, in denen eine Akte zu dir kam, die auf die Obergrenze zählt, höchstens 30 Monate zurück. `letzte` zählt jede. */
   akten: number[];
   letzte: number;
-  /** Wem die angekündigte Akte gehört. `selbst`: Du hast sie an dich gezogen. Eine offene Akte liegt immer bei dir. */
+  /** Wem die angekündigte Akte gehört. `selbst`: Das hast du bestimmt und nicht die Regel. Eine offene Akte liegt immer bei dir. */
   akte: { art: Ereignisart; an: 'dir' | Amt; selbst?: true; verschoben?: true } | null;
   /** Alt oder neu: deine Antwort auf die Grundsatzfrage, der Monat, in dem sie zuerst anstand, und Städte, die du dir vorbehältst */
   staedte: { stil: Stadtstil | 'frei' | 'selbst' | null; seit?: number; behalten: string[] };
@@ -421,7 +421,7 @@ export interface Politik {
   zeitung: Ausgabe[];
   /**
    * Nächster Lagebericht, zuletzt behandelte Themen und wie oft jeder Anlass schon gedruckt wurde. In `zaehler` stehen außerdem `brief-…` (wie oft), `anzeige-…`, `welt-…` und `radio-…` (Monat, in dem die Zeile dran war),
-   * `ernst` (Monat der letzten Antwort auf ein ernstes Ereignis), `selbst` und `versaeumt` (Akten, die du beantwortet oder liegen gelassen hast).
+   * `ernst` (Monat der letzten Antwort auf ein ernstes Ereignis), `selbst`, `versaeumt` und `minister` (Akten, die du beantwortet oder liegen gelassen hast und die ein Minister beantwortet hat).
    */
   druck: { naechste: number; themen: Anlass[]; zaehler: Partial<Record<string, number>> };
 }

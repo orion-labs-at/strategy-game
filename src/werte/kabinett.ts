@@ -84,7 +84,7 @@ export const MINISTER = {
   brosig: {
     amt: 'wirtschaft', ganz: 'Leopold Brosig', kurz: 'Brosig', frau: false, koennen: 3, ehrgeiz: 1, treue: 70, werte: ['ordnung', 'gleichheit'], lager: null,
     bedingung: { art: 'fertigmachen' }, bedingungText: 'Was ich anfange, darf ich fertig machen.',
-    geheimnis: { art: 'jasager', titel: 'Schaffen wir', text: 'Brosig sagt zu allem Ja und fängt am liebsten Neues an. Jedes vierte Vorhaben geht an der Aufgabe vorbei.' },
+    geheimnis: { art: 'jasager', titel: 'Schaffen wir', text: 'Brosig sagt zu allem Ja und fängt am liebsten Neues an. Jedes vierte Vorhaben für eine Aufgabe geht daran vorbei.' },
     einhandeln: 'Langsam, aber er bleibt. Nur wegnehmen darfst du ihm nichts.',
   },
   rieblinger: {
@@ -150,11 +150,13 @@ export const KRAFT = {
 /** So viel Geld bleibt in der Kasse, außer es drängt. Wer Geld über alles stellt, spart mehr. Beim Aufbau einer Innenstadt bleiben `stadt` Geld und `stein` Stein mehr liegen. */
 export const RUECKLAGE = { sonst: 25, sparsamkeit: 50, gleichheit: 15, richtlinie: 100, aufgabe: 150, stadt: 40, stein: 20 };
 /** Womit ein Vorschlag malgenommen wird, wenn er zu Werten oder Lager passt. Alles zusammen bleibt zwischen `unten` und `oben`: Werte entscheiden zwischen zwei ähnlich guten Dingen und nicht gegen das Land. */
-export const NEIGUNG = { werte: 1.2, lager: 1.1, billig: 1.05, teuer: 0.8, teuerAb: 60, oben: 1.25, unten: 0.8, programm: 1.3, gegenProgramm: 0.5, bedingung: 2, heimat: 1.15, schwager: 1.2 };
+export const NEIGUNG = { werte: 1.2, lager: 1.1, billig: 1.05, teuer: 0.8, teuerAb: 60, oben: 1.25, unten: 0.8, programm: 1.3, gegenProgramm: 0.5, bedingung: 2, verbietet: 0.8, /** Rieblingers Schwager webt: So viel lieber baut sie Fabriken. */ schwager: 1.2 };
 /** Was du selbst gebaut oder gesetzt hast, fasst so viele Monate lang niemand an. Und wer dir absagt, fragt so lange nicht noch einmal. */
 export const RUHE = { haus: 12, satz: 6, frage: 6, frageFrist: 1 };
-/** Vorhaben am Lager vorbei an der Aufgabe: jedes fünfte unter `treue.widerspruch`, bei `jasager` jedes vierte */
+/** Unter `TREUE.widerspruch` geht jedes fünfte Vorhaben ans eigene Lager. Bei `jasager` geht jedes vierte, das der Aufgabe gehört, woandershin. */
 export const ABWEG = { widerspruch: 5, jasager: 4 };
+/** `heimat`: Jedes so vielte Wohnhaus kommt in den Bezirk dieser Stadt, solange dort jemand sucht. */
+export const HEIMAT = { stadt: 'Hannover', jedes: 3 };
 
 /* ---------- Aufgaben ---------- */
 
@@ -220,7 +222,8 @@ export const RICHTLINIENREGEL = { hoechstens: 3, kleinAb: 60 };
 export type Klasse = 'A' | 'B' | 'C';
 export interface Aktenamt { amt: Amt; klasse: Klasse; /** Welcher Wert zu welcher Antwort passt */ haltung: readonly (Wert | null)[] }
 const KUERZEL: Record<string, Wert | null> = { O: 'ordnung', F: 'freiheit', S: 'sparsamkeit', G: 'gleichheit', T: 'tradition', N: 'fortschritt', '-': null };
-const akte = (amt: Amt, klasse: Klasse, haltung: string): Aktenamt => ({ amt, klasse, haltung: [...haltung].map(x => KUERZEL[x]) });
+const haltung = (kuerzel: string): (Wert | null)[] => [...kuerzel].map(x => KUERZEL[x]);
+const akte = (amt: Amt, klasse: Klasse, kuerzel: string): Aktenamt => ({ amt, klasse, haltung: haltung(kuerzel) });
 /** Jede Akte aus `land` außer den Vereinen und den Schnapsideen. Je Antwort ein Buchstabe: Ordnung, Freiheit, Sparsamkeit, Gleichheit, Tradition, N wie neu für Fortschritt */
 export const AKTENAMT: Partial<Record<Ereignisart, Aktenamt>> = {
   ernteausfall: akte('wirtschaft', 'A', 'FG-'), mitbestimmung: akte('wirtschaft', 'B', 'F-G'), autobahn: akte('wirtschaft', 'B', 'SN-'), stausee: akte('wirtschaft', 'B', 'T-N'),
@@ -230,6 +233,10 @@ export const AKTENAMT: Partial<Record<Ereignisart, Aktenamt>> = {
   vertriebene: akte('inneres', 'A', 'O-G'), baracken: akte('inneres', 'A', 'SGN'), schlagwetter: akte('inneres', 'A', 'SGN'), hochwasser: akte('inneres', 'A', '--G'), ruhrlohn: akte('inneres', 'A', 'OG-'),
   reportage: akte('inneres', 'B', '-FO'), enthuellung: akte('inneres', 'B', '-FO'),
   dienstNachVorschrift: akte('inneres', 'C', 'OGF'), schwarzmarkt: akte('inneres', 'C', 'FOG'), fussball: akte('inneres', 'C', 'SG-'), gelberNebel: akte('inneres', 'C', 'NG-'),
+};
+/** Welcher Wert zu welcher Stufe eines Gesetzes passt. Zählt für die Treue, wenn du es selbst einbringst und es durchkommt. */
+export const GESETZHALTUNG: Record<Gesetz, readonly (Wert | null)[]> = {
+  wohnungsbau: haltung('FGG'), mitbestimmung: haltung('FGG'), arbeitszeit: haltung('O-G'), rente: haltung('SG'), schule: haltung('SN'), hoefe: haltung('ST'), auflagen: haltung('FO'), presse: haltung('FO'),
 };
 const VEREIN = akte('inneres', 'C', '---');
 /** null: Diese Akte gehört immer dir. Eine Schnapsidee hast du dir selbst eingebrockt. */
@@ -300,7 +307,8 @@ export const TREUE = {
   /** Nach so vielen Monaten kommt das Geheimnis heraus, je Amt einen Monat später, damit nicht drei auf einmal reden. */
   geheimnis: 6,
   stimmung: { interna: -2, ruecktritt: -3, entlassung: -1, entlassungKurz: -2, /** Wer ehrgeizig ist und gehen muss, redet woanders weiter. */ gegenseite: -1, /** Was der Schwager bei den Arbeitern kostet */ schwager: -3 },
-  notgroschen: { monat: 2, hoechstens: 40, unter: 15 },
+  /** Je Monat so viel, aber nur, wenn mehr als `ab` in der Kasse liegt. Fällt sie unter `unter`, kommt alles zurück. */
+  notgroschen: { monat: 2, hoechstens: 40, ab: 60, unter: 15 },
 };
 
 /* ---------- Lagebericht ---------- */

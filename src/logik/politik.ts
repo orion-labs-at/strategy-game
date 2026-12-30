@@ -13,6 +13,7 @@ import { lagewerte } from './lagewerte';
 import { melde } from './meldungen';
 import { drucke, druckeGesetz, presseMonat } from './presse';
 import { fuehle, stoss, ursachen } from './stimmung';
+import { merkeGesetz, treueMonat } from './treue';
 import { pruefeUmsturz, wahlMonat, type Urnen } from './wahl';
 import type { Bezirk, Ergebnis, Grund, Partie, Politik, Staat } from './typen';
 import { monatsfaktor } from './zeit';
@@ -272,6 +273,7 @@ function stimmeAb(p: Partie, s: Staat): void {
     q.gesetze[a.gesetz] = a.stufe;
     q.zusagen = q.zusagen.filter(z => !(z.gesetz === a.gesetz && z.stufe === a.stufe));
     druckeGesetz(p, s, a.gesetz, von, a.stufe);
+    merkeGesetz(p, s, a.gesetz, a.stufe);
   } else {
     // Wer trotz Zusage gescheitert ist, schuldet nichts.
     q.zusagen = q.zusagen.filter(z => !a.zusagen.includes(z.partei));
@@ -372,6 +374,7 @@ export function politikMonat(p: Partie, s: Staat, gueterAnteil: number, urnen: U
   fuehle(p, s, alle);
   gegnerMonat(p, s, alle, rest);
   streikMonat(p, s);
+  treueMonat(p, s);
   if (pruefeUmsturz(p, s)) return;
   // Obenauf liegt die Gegenseite, nur nicht über der Umfrage.
   if (rest === 3) druckeGegnerMonat(p, s, rest);
