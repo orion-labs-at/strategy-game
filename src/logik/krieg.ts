@@ -51,7 +51,7 @@ export function fuehreKrieg(p: Partie, b: Kriegsbefehl): Ergebnis {
 /** Ein Schritt der Partie ist ein Schritt des Kriegs. */
 export function kriegSchritt(p: Partie): void {
   const f = feldzugVon(p); if (!f) return;
-  mitFolgen(p, f, () => { if (p.staaten[SPIELER].kabinett?.mitreden === 'wenig') ueberlasse(f); laufe(f); });
+  mitFolgen(p, f, () => { laufe(f); if (p.staaten[SPIELER].kabinett?.mitreden === 'wenig') ueberlasse(f); });
 }
 /** Lässt sich mit diesem Krieg weiterrechnen? Sonst verwirft ihn `ausText`, und die Partie geht ohne ihn weiter. */
 export function kriegHeil(k: Krieg, heute: number): boolean {
