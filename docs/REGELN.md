@@ -213,7 +213,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - **Kein Totalausfall:** Wer fast kein Holz oder Geld mehr hat, bekommt jeden Monat etwas Nothilfe, Bots ebenso. Was fehlt, lässt sich am Weltmarkt kaufen. Niemand bleibt endgültig stecken
 - **Kein plötzliches Aus:** Abwahl, Putsch, verlorener Krieg und Bankrott beenden ein Amt oder kosten Macht, nie die Partie. In V1 spielst du nach einer Abwahl auf Wunsch ohne Wahlen weiter, ab V1.26 geht es auch über 12 Monate Opposition (`POLITIK.md`, Abschnitt 9)
 - **Kein unaufhaltsamer Vorsprung:** Große Reiche haben längere Wege, mehr Widerstand und mehr Gegner
-- **Immer etwas zu tun, aber selten gefragt:** Du kannst jederzeit bauen, reisen, Gesetze einbringen oder einem Minister eine Aufgabe geben. Mit Kabinett kommen bis zur ersten Wahl höchstens etwa 5 große Fragen zu dir, wie viele, stellst du ein (Abschnitt 24). Regierst du allein, kommt alle 2 bis 4 Monate ein Ereignis
+- **Immer etwas zu tun, aber selten gefragt:** Du kannst jederzeit bauen, reisen, Gesetze einbringen oder einem Minister eine Aufgabe geben. Mit Kabinett kommen bis zur ersten Wahl höchstens etwa 5 große Fragen zu dir, in der Amtszeit danach höchstens etwa 7. Wie viele, stellst du ein (Abschnitte 24 und 26). Regierst du allein, kommt alle 2 bis 4 Monate ein Ereignis
 - **Keine Fleißarbeit:** Was sich wiederholt, gibst du an Minister ab: in Westdeutschland schon heute drei (Abschnitt 24), alle Ämter ab Etappe 6 (`STAAT.md`, Abschnitt 6)
 - **Nichts Unwiderrufliches ohne dich:** Kriegserklärung, Atomwaffen, Annexion und Verfassungsänderung entscheidet immer der Spieler selbst
 - **Keine Überraschung ohne Anzeichen:** Mobilmachung, Verrat, Aufstände und Krisen sind vorher erkennbar, mit gutem Geheimdienst früher
@@ -268,6 +268,8 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Ältere Stände holen den Antritt nach und werden für nichts bestraft. Beschädigte laden nicht
 - Die Autobahn liegt auf jeder Karte neben den Häusern, nie unter dem Gelände, steigt über Gleise und Flüsse auf Brücken und endet ohne Kante
 - Zur Einweihung kommt genau eine Frage. Wer nicht antwortet, verliert nichts
+- Jede der drei großen Fragen kommt genau einmal und immer zu dir, die Armee spätestens 21 Monate nach dem Sieg, keine in den letzten 6 Monaten und keine im Krieg. Dazu höchstens zwei weitere Akten bei „Normal“ und keine bei „Wenig“, geprüft an 16 Startwerten
+- Beim Kuchen gibt es in jedem der 27 möglichen Kabinette mindestens zwei Meinungen. Was du schon beantwortet hast, beantwortet der Minister genauso
 
 **Krieg auf der Karte (27)**
 - Gleicher Startwert und gleiche Befehle geben denselben Krieg, auch nach dem Laden mittendrin. Keine Zahl läuft aus dem Rand, und niemand steht im fremden Ort
@@ -844,6 +846,8 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 
 **Nachgeschichten:** Sieben Ereignisse kommen nur als Folge einer früheren Antwort: „Butter aus Übersee“, „Dienst nach Vorschrift“, „Noch immer in Baracken“, „Neue Fassaden, neue Mieten“, „Der Rhein klopft an die Holzbrücke“, „Die fehlenden zwölf Seiten“ und „Stille Felder“.
 
+**Große Fragen:** Drei Akten kommen erst nach dem ersten Wahlsieg und reifen nicht, sondern folgen einem eigenen Plan (Abschnitt 26).
+
 **Sechs Figuren kommen immer wieder:** Marlene Osterkamp (Reporterin), Hugo Haldenbrock (Zechendirektor), Therese Aumüller (Bäuerin), Eugen Dachtler (Bauherr und Fabrikant), Wilhelmine Kessenich (Bürgermeisterin) und Kurt Matuschek (Gewerkschafter). Sie merken sich fünf Erlebnisse mit dir und sprechen sie an. Wer Groll hegt, dessen Ereignisse reifen schneller, um 30 % je Punkt Groll. Alle Personen sind erfunden.
 
 **Wetter:** Ob ein Jahr trocken oder nass ist und ob der Winter streng wird, steht mit dem Startwert fest.
@@ -1174,11 +1178,13 @@ Sobald sich eine Akte ankündigt, steht fest, wem sie gehört, also mindestens e
 | Normal | höchstens 5 | 4 Monate | kommen zu dir | Mach du |
 | Viel | jede | keiner | kommen zu dir | Frag mich |
 
+Nach dem ersten Wahlsieg gilt eine andere Grenze, siehe Abschnitt 26.
+
 - Ernstes wartet höchstens 3 Monate, um Abstand zu halten, und darf ihn dann unterschreiten
 - Der Regler wirkt nur auf besetzte Stühle mit „Mach du“. Was du ohnehin selbst machst oder an dich ziehst, zählt nicht auf die Obergrenze. Nach einer verlorenen Wahl sind die Stühle kurz leer. Was in dieser Lücke angekündigt wird, zählt deshalb auch nicht, dann können es einmal 6 Akten in 30 Monaten sein
 - Wer antwortet, rechnet wie der Rat zu einer Akte. Dazu kommen Punkte, wenn die Antwort zu den eigenen Werten passt: 8 bei Können 3, 5 bei 4, 2 bei 5. Sparsame nehmen Geld 1,6-fach, das eigene Lager zählt 1,2-fach. Ab Können 4 zählen auch Nachspiele
 
-**Die Sitzung:** Einmal in jeder Wahlperiode, frühestens in Monat 10 und spätestens in Monat 16, kommt der Lohnstreit im Ruhrgebiet an den Tisch, sobald zwei Stühle besetzt sind. Jeder vertritt eine Antwort, zuerst Inneres, dann Finanzen, dann Aufbau. Ist sie vergeben, nimmt er seine zweite, und sind beide vergeben, schließt er sich an. Folgst du jemandem, bringt das 3 Treue. Wer dreimal hintereinander verliert, verliert 4. Unter jeder Antwort steht vorher, wessen Treue sie bringt und kostet. Wer die Sitzung abgibt, hat sie hinter sich, der Lohnstreit kommt in dieser Wahlperiode nicht wieder.
+**Die Sitzung:** Einmal in jeder Wahlperiode sitzen alle am Tisch. Vor der ersten Wahl, frühestens in Monat 10 und spätestens in Monat 16, kommt der Lohnstreit im Ruhrgebiet an den Tisch, sobald zwei Stühle besetzt sind. Jeder vertritt eine Antwort, zuerst Inneres, dann Finanzen, dann Aufbau. Ist sie vergeben, nimmt er seine zweite, und sind beide vergeben, schließt er sich an. Folgst du jemandem, bringt das 3 Treue. Wer dreimal hintereinander verliert, verliert 4. Unter jeder Antwort steht vorher, wessen Treue sie bringt und kostet. Wer die Sitzung abgibt, hat sie hinter sich, der Lohnstreit kommt in dieser Wahlperiode nicht wieder. In der zweiten Amtszeit geht es stattdessen um den Aufschwung.
 
 ### Alt oder neu
 
@@ -1210,7 +1216,7 @@ Sitzt jemand am Aufbau, kommt statt einer Akte je Stadt eine einzige Grundsatzfr
 - **Eine nach der anderen:** Akten, Blasen, Berichte, Zeitung, Post und Rat stehen in einer Schlange mit 6 Sekunden Abstand. Was eilt, geht vor. Solange du einen Minister ansiehst, warten gewöhnliche Akten. Solange eine Akte offen ist, schweigen die Minister. Eine Schlagzeile ist nach einem Monat alt und kommt nicht mehr
 - **Wahlabend:** Er zählt die geschafften Aufgaben und nennt zum teuersten Ärger auch die Aufgabe, die dagegen hilft
 - **Abgemacht:** Was du bei der Einstellung zugesagt hast und was du dem Land versprochen hast, steht mit Stand und Rest der Zeit auf der Karte des Ministers, der es halten kann
-- **Lagebericht:** alle 3 Monate, je Minister eine Zeile, das Schwerste oben. „Alles nachlesen“ schlägt am Tisch den ganzen Bericht auf. Ab 400 Geld in der Kasse sagt Finanzen, wofür du es ausgeben kannst
+- **Lagebericht:** alle 3 Monate, nach dem ersten Wahlsieg alle 6, je Minister eine Zeile, das Schwerste oben. „Alles nachlesen“ schlägt am Tisch den ganzen Bericht auf. Ab 400 Geld in der Kasse sagt Finanzen, wofür du es ausgeben kannst
 - **Die Beraterin** legt dir nur noch vor, wofür kein Minister da ist, Dringendes, für das einem Kraft oder Geld fehlt, und alles, was dein Wort an das Land einlöst. Nach einem Staatsziel fragt niemand mehr, solange ein Stuhl besetzt ist, dafür gibt es die Aufgaben. Ein laufendes Ziel läuft weiter
 - **Alte Spielstände** haben keine Minister und laufen weiter wie bisher. Mit der ersten Ernennung gilt „Normal“, und eine Meldung sagt es
 
@@ -1246,7 +1252,7 @@ Aufgaben bringen mit dem Vorschlag der Beraterin also rund 2 Punkte, mit den Fä
 
 **Hunger:** In 36 Partien mit dem Vorschlag der Beraterin gab es in 1080 Monaten einen mit Hunger. Vorher waren es dreizehn, bei 250 bis 700 Geld in der Kasse, weil vor dem Einkauf immer noch ein Hof gebaut wurde.
 
-**Wie oft klappt etwas auf?** Im Browser gezählt, 12 Monate bei Tempo 4 mit „Normal“ und dem Vorschlag der Beraterin: je 11 Einblendungen in zwei Läufen, das Ziel waren höchstens 14. Vor dem Kabinett waren es rund 35. Die Schlange lässt zwischen zwei Nachrichten 6 Sekunden. Schneller kommt nur, was man selbst auslöst, etwa der nächste Schritt der Einführung oder die Sitzung nach „An den Tisch“
+**Wie oft klappt etwas auf?** Im Browser gezählt, 12 Monate bei Tempo 4 mit „Normal“ und dem Vorschlag der Beraterin: je 11 Einblendungen in zwei Läufen, das Ziel waren höchstens 14. Vor dem Kabinett waren es rund 35. Die Schlange lässt zwischen zwei Nachrichten 6 Sekunden. Schneller kommt nur, was man selbst auslöst, etwa der nächste Schritt der Einführung oder die Sitzung nach „An den Tisch“. In der zweiten Amtszeit sind es 3 bis 7 im Jahr (Abschnitt 26)
 
 **Stimmt die Schätzung?** Jede Aufgabe einzeln vergeben, 3 Kabinette, 5 Zeitpunkte, je 8 Startwerte, zusammen 1601 Aufgaben ohne Hilfe des Spielers. Bei „reicht“ klappten 682 von 697 (98 %), bei „knapp“ 614 von 836 (73 %), bei „reicht nicht“ 19 von 68 (28 %). „Knapp“ ist dabei weit gefasst: beim Bezirk und bei den Steuern klappt es fast immer, bei Strom, Gütern und dem Zurücklegen nur in vier von zehn Fällen
 
@@ -1413,6 +1419,45 @@ Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balke
 - **Eine volle Kasse macht Tempo:** Ab 150 Geld geht jedes Vorhaben in die Aufgabe, nicht nur jedes zweite, und kostet 20 Kraft statt 30. „Ein Dach für alle“ baut dann nur noch Häuser
 - **Noch einmal:** „Volle Läden“ und „Ein Dach für alle“ gibt es schon nach 3 Monaten wieder. Auf dem Knopf steht, ab wann
 
+### Die großen Fragen
+
+Drei Fragen kommen in dieser Partie genau einmal, immer nach dem ersten Wahlsieg und immer zu dir. Welche zuerst kommt, folgt aus der Lage.
+
+| Frage | Wer schreibt | Passt, wenn | Gewicht |
+|---|---|---|---|
+| Wer soll das alles bauen? (Zuzug) | Elfriede Kammholz, Leiterin des Arbeitsamts | mindestens 0,85 Stellen je Arbeitskraft | 3 |
+| Eine eigene Armee? | Vertretung der Westmächte | höchstens 0,75 Stellen je Arbeitskraft | 2,5 |
+| Es ist Kuchen übrig (Aufschwung) | Traudel Wiesinger, Köchin im Kabinettshaus | ab 200 Geld in der Kasse oder 12 % mehr Wirtschaftskraft als vor einem Jahr | 2 |
+
+- **Drei Fenster:** Ab Monat 4, 16 und 28 nach dem Sieg wird die erste angekündigt, die passt, und zwar die mit dem höchsten Gewicht. Passt keine, kommt in Monat 6, 19 und 31 trotzdem eine, dann mit einem anderen ersten Satz und ohne „Warum jetzt“. Einen Monat nach der Ankündigung liegt sie auf dem Tisch
+- **Die Armee** kommt im zweiten Fenster, wenn sie bis dahin offen ist, also spätestens 21 Monate nach dem Sieg
+- **Vorrang:** Ab dem Monat, in dem ein Fenster aufgeht, wird nichts anderes angekündigt, bis die Frage da war. Nur ein Radioduell oder der Abstand von 2 Monaten zur letzten Akte kann sie um ein paar Wochen aufhalten
+- **Nicht zur Unzeit:** In den letzten 6 Monaten vor der Wahl kommt keine. Wird geschossen oder mobil gemacht, warten alle, auch eine schon angekündigte. Der Aufschwung wartet auch, solange gehungert oder gefroren wird
+- **Alter Spielstand:** Die Fenster zählen ab dem Tag des Ladens. Sind es weniger als 24 Monate bis zur Wahl, kommt höchstens eine, unter 12 keine
+- **Wer schweigt,** bekommt die erste Antwort, auch bei „Wenig“. Abgeben lässt sich keine. Zum Zuzug rät der Minister für Wirtschaft, zur Armee niemand
+
+| Frage | Antwort | Folgen |
+|---|---|---|
+| Zuzug | Erst Wohnungen, dann Leute | Arbeiter +3, Bauern +1, Unternehmer −7, 18 Monate lang alles 3 % langsamer |
+| | Die Betriebe sollen sie holen | 14 Wohnungssuchende, Arbeiter −6, Unternehmer +7, 18 Monate lang alles 5 % schneller |
+| | Holen und gleich für sie bauen | 90 Geld, 20 Holz, 12 Stein, 8 Wohnungssuchende, Arbeiter +1, Bauern −3, Unternehmer +5, 24 Monate lang alles 5 % schneller |
+| Aufschwung | Die Löhne | Arbeiter +7, Bauern −2, Unternehmer −7, 24 Monate lang 3 Geld im Monat, Arbeiter +2 und Unternehmer −2 |
+| | Die Steuerzahler | Arbeiter +2, Bauern +3, Unternehmer +6, 24 Monate lang 9 Geld im Monat |
+| | Straße und Schiene | 110 Geld, 10 Stein, 4 Stahl, Arbeiter +1, Bauern +2, Unternehmer +2, 36 Monate lang alles 6 % schneller |
+| Armee | Später | Arbeiter +1, Unternehmer −2 |
+| | Nein | Arbeiter +5, Bauern +2, Unternehmer −7. Auf dem vermessenen Feld bei Bremen spielt der Turnverein |
+
+Die beiden Antworten mit Ja zur Armee und alles, was daraus folgt, fehlen noch. Schon mit der Ankündigung ist bei Bremen ein Feld von 2×2 vermessen, dort baut niemand mehr. Auf der Karte ist davon noch nichts zu sehen.
+
+**Der Kuchen kommt an den Tisch:** Der Aufschwung ist die Sitzung der zweiten Amtszeit, sobald zwei Stühle besetzt sind. Es gelten dieselben Regeln wie beim Lohnstreit (Abschnitt 24). Nur abgeben lässt sie sich nicht. Der Lohnstreit ist ab dem ersten Wahlsieg eine Akte wie jede andere beim Minister für Inneres.
+
+### Mehr Ruhe
+
+- **Weniger Akten:** Zu den drei großen Fragen kommen bei „Normal“ höchstens 2 weitere je Amtszeit zu dir, bei „Wenig“ keine, bei „Viel“ jede. Die Grenze von 5 oder 3 in 30 Monaten gilt nur bis zur ersten Wahl. Alltag und Vereine zählen nicht mit, ein leerer Stuhl hebt die Grenze für sein Amt auf. Im Krieg kommt nichts dazu
+- **Niemand fragt zweimal:** Hast du eine Akte schon einmal selbst beantwortet, beantwortet sie der Minister, und zwar wie du. Fehlt dafür Geld oder Material, griffe es die Rücklage an oder verbietet es eine Richtlinie, nimmt er seinen eigenen Rat, und der Lagebericht sagt warum. An dich ziehen kannst du sie trotzdem, und bei „Viel“ kommt sie wieder zu dir
+- **Lagebericht** alle 6 statt alle 3 Monate. „Geschafft“ und „nicht geschafft“ stehen nur noch darin. Dieselbe Warnung eines Ministers kommt frühestens nach 12 statt nach 6 Monaten wieder. Bei „Viel“ bleibt alles wie vor der Wahl
+- **Die Einführung** der Beraterin endet mit dem ersten Wahlsieg, auch jede noch offene Erklärung. Wer sie danach in den Einstellungen neu startet, bekommt sie ganz
+
 ### Gewöhnung, Zuzug, Müdigkeit
 
 - **Das ist doch normal:** Die Freude über ein Gesetz bleibt 24 Monate, sinkt dann in 12 Monaten auf ein Fünftel und bleibt dort. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
@@ -1421,7 +1466,19 @@ Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balke
 
 ### Gemessen
 
-48 Startwerte (40 000 + 613 · i, i von 100 bis 147, zum Einstellen nie benutzt) vom Januar 1950 bis zur zweiten Wahl nach 78 Monaten. Gezählt sind Partien, die die erste Wahl gewonnen haben: 48 mit Rat der Beraterin, 32 ohne. Beide geben den Ministern Aufgaben in fester Reihenfolge, nach dem Sieg zuerst „Volle Läden“. Wer nichts tut, lässt nach dem Sieg nur das Kabinett arbeiten.
+**Mit den drei großen Fragen:** 48 Startwerte (50 000 + 613 · i, i von 200 bis 247, zum Einstellen nie benutzt), Werk nach Rat des Kabinetts, Regler auf „Normal“. „Vorher“ ist dieselbe Partie ohne Themen und ohne die neue Ruhe:
+
+| Spielweise nach dem Sieg | Zweite Wahl gewonnen, vorher | nachher | Ergebnis im Mittel, vorher | nachher |
+|---|---|---|---|---|
+| Aufgaben und ein Rat im Monat | 37 von 48 | 41 von 48 | 55,6 % | 57,5 % |
+| Nur Aufgaben | 9 von 26 | 10 von 26 | 51,2 % | 51,5 % |
+| Nichts, nach einem Start mit Rat | 0 von 48 | 2 von 48 | 39,1 % | 43,0 % |
+
+- **Große Fragen an dich in 48 Monaten:** mit Rat 4 oder 5 statt 3 bis 7, davon immer drei Themen. Mit der Wahl des Werks und dem Radioduell sind es 5 bis 7. Bei „Wenig“ sind es genau die drei Themen, bei „Viel“ 15 bis 19. Alle drei Themen kamen in 48 von 48 Partien
+- **Einblendungen,** im Browser gezählt, zwei Partien bis zur zweiten Wahl bei Tempo 4: 6, 5, 3 und 7 in den vier Jahren der einen, 4, 6, 6 und 6 in denen der anderen. Das Ziel sind höchstens 8 im Jahr
+- **Immer noch zu leicht:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 85. Die Fragen selbst bewegen das Ergebnis im Mittel um weniger als einen Punkt. Nachgestellt wird, wenn Armee und Gegenseite da sind
+
+**Davor,** als es nur Werk und Wunschzettel gab: 48 Startwerte (40 000 + 613 · i, i von 100 bis 147, zum Einstellen nie benutzt) vom Januar 1950 bis zur zweiten Wahl nach 78 Monaten. Gezählt sind Partien, die die erste Wahl gewonnen haben: 48 mit Rat der Beraterin, 32 ohne. Beide geben den Ministern Aufgaben in fester Reihenfolge, nach dem Sieg zuerst „Volle Läden“. Wer nichts tut, lässt nach dem Sieg nur das Kabinett arbeiten.
 
 | Spielweise nach dem Sieg | Zweite Wahl gewonnen | Ergebnis im Mittel | Werk bis zur Wahl fertig |
 |---|---|---|---|
@@ -1436,13 +1493,13 @@ Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balke
 Wer gestürzt ist, zählt bei „gewonnen“ als verloren und fehlt im Mittel. Bei gleichem Startwert gewann mit Rat 6 Mal nur die Partie mit Fernsehturm und 7 Mal nur die ohne, bei der Autobahn 5 und 10, bei der Messe 7 und 9. So kleine Unterschiede sagen nichts. Daraus folgt:
 
 - **Ein Werk hilft bei der Wahl nicht messbar.** Es ist zu sehen und bleibt, aber gewählt wirst du deshalb nicht. Wer nur Aufgaben gibt und wenig Geld hat, steht mit Werk eher schlechter da, 2 Mal gewann nur die Partie mit, 6 Mal nur die ohne
-- **Zu leicht für das Ziel:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 73 bis 83. Bleibt es nach dem Sieg bei der alten Reihenfolge der Aufgaben ohne „Volle Läden“, waren es 59 (39 andere Startwerte, an denen eingestellt wurde). Der Wunschzettel lohnt sich also. Themen der Amtszeit, Armee und Gegenseite kommen noch dazu und kosten Punkte, deshalb wird erst danach nachgestellt
+- **Zu leicht für das Ziel:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 73 bis 83. Bleibt es nach dem Sieg bei der alten Reihenfolge der Aufgaben ohne „Volle Läden“, waren es 59 (39 andere Startwerte, an denen eingestellt wurde). Der Wunschzettel lohnt sich also. Armee und Gegenseite kommen noch dazu und kosten Punkte, deshalb wird erst danach nachgestellt
 - **Tor für diese Messung:** Mit jedem Werk muss man dann öfter gewinnen als ohne, gemessen an denselben Startwerten
 - **Aufgaben:** „Volle Läden“ gelang in 9 von 16 Versuchen (Startwerte 0 bis 13, gegeben in Monat 37, 49 und 60), mit mindestens 500 Geld in der Kasse in 16 von 16. Hieß es vorher „reicht“, klappte es in 5 von 5, bei „teuer“ in 4 von 11. „Ein Dach für alle“ gelang in 37 von 42
 
 **Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so: Bei fünf Startwerten mit Rat der Beraterin waren es 3 bis 11 von 42 Monaten, mit einem Werk 3 bis 23. Die Fabriken standen dabei nicht spürbar öfter still, Stein ging nie aus, und keine der Partien ging verloren. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine. Wer ohne Rat spielt und schon taumelt, fällt mit einem Werk einige Monate früher: Von drei solchen Partien stürzte eine statt mit 61 mit 57 oder 58 Monaten, eine hielt ohne Werk durch und stürzte mit einem.
 
-**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Themen der Amtszeit, die Armee und das Urteil sind in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
+**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Bei der Frage nach der Armee fehlen die Antworten mit Ja, und auf dem Feld bei Bremen ist noch nichts zu sehen. Die Armee und das Urteil sind in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
 
 ## 27. Krieg auf der Karte
 

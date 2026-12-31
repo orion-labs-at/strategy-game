@@ -83,7 +83,8 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `kabinett` | Einstellen, Richtlinien, was ein Minister als Nächstes tut, „Frag mich“, Alt oder neu, was die Beraterin dir noch vorlegt |
 | `akten`, `auftraege`, `treue` | Wer eine Akte entscheidet und wie. Aufgaben mit Schätzung und Abrechnung. Buch, Treue, Bedingungen, Geheimnisse, Sitzung und wer geht |
 | `amtszeit` | Ab dem ersten Wahlsieg: Antritt, das große Werk mit Platz, Raten und Stufen. `belege` sperrt die Felder, `wirkt` setzt, was ein Werk gerade bringt und kostet. Wünsche und Gewöhnung rechnet `stimmung`, den Zuzug `volk` |
-| `themen`, `wehr`, `wort`, `urteil` | Themen der Amtszeit, Armee, „Dein Wort“, Urteil der Geschichte. Aufgerufen werden sie schon, der Inhalt fehlt noch |
+| `themen` | Die drei großen Fragen nach dem ersten Wahlsieg: welche wann dran ist (`themenplan`), was für sie spricht (`anlass`), und ob gerade Krieg ist (`kriegszeit`). Angekündigt und beantwortet werden sie in `ereignisse` |
+| `wehr`, `wort`, `urteil` | Armee, „Dein Wort“, Urteil der Geschichte. Aufgerufen werden sie schon, der Inhalt fehlt noch |
 | `lagewerte`, `ereignisse`, `leserbriefe` | Messwerte von 0 bis 1, daraus reifen Geschichten |
 | `innenstadt` | Alt oder neu: welche Stadt offen ist, Bezahlen, Fertigstellung, `stadtgesicht` für die Karte |
 | `schnapsideen` | Erlassen, Ruhezeit, welches Nachspiel kommt, dazu Zwerg, Rakete und Biergärten für die Karte |

@@ -56,7 +56,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 
 - **Westdeutschland 1950:** eine Karte des ganzen Landes in 3D mit zehn Städten, sechs Bezirken und 47 Trümmerfeldern
 - **Wirtschaft:** elf Waren, 15 Gebäude zum Bauen, sichtbare Träger, Strom, Arbeitswege, Weltmarkt mit schwankenden Preisen
-- **Kabinett:** neun Bewerber für drei Stühle, jeder mit Können, Ehrgeiz, einer Bedingung und einem Geheimnis. Aufgaben mit ehrlicher Schätzung, Lagebericht im Quartal, eine Sitzung, in der jeder etwas anderes will, und Rücktritte, wenn du sie übergehst
+- **Kabinett:** neun Bewerber für drei Stühle, jeder mit Können, Ehrgeiz, einer Bedingung und einem Geheimnis. Aufgaben mit ehrlicher Schätzung, regelmäßiger Lagebericht, eine Sitzung, in der jeder etwas anderes will, und Rücktritte, wenn du sie übergehst
 - **Menschen:** Wohnungssuchende, drei Wohnstufen, Hunger, kalte Winter, Bürger mit Namen und Meinung
 - **Politik:** drei Gruppen, vier Parteien, acht Gesetze, drei Steuern, Versprechen, Streiks
 - **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
