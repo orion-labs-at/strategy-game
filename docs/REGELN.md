@@ -1365,7 +1365,7 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 
 **Truppen.** Ein Verband sind 10 000 Menschen mit Stärke und Moral von 0 bis 100. Angriff, Abwehr, Bauzeit und Geld kommen aus Abschnitt 4: Infanterie 4 und 6, Artillerie 7 und 2, Panzer 9 und 5. Unter Stärke 22 ist ein Verband keiner mehr. Eine Kaserne bildet höchstens zwei zugleich aus. Eilig geht es in der halben Zeit, dann mit Stärke 60.
 
-**Kampf.** Aus Kraft durch Abwehr folgen Verluste und Vormarsch. Fortschritt im Monat = 0,7 × (Verhältnis − 0,75) ÷ Zähigkeit des Bodens. Bei 100 % gehört der Ort dem Angreifer. Kommt ein Angriff 1,1 Monate lang keine 8 Punkte weiter, bricht er ab.
+**Kampf.** Aus Kraft durch Abwehr folgen Verluste und Vormarsch. Fortschritt im Monat = 0,7 × (Verhältnis − 0,75) ÷ Zähigkeit des Bodens. Bei 100 % gehört der Ort dem Angreifer. Kommt ein Angriff 1,1 Monate lang keine 8 Punkte weiter, bricht er ab. Dann steht dabei, woran es lag: an Verstärkung drüben, am Nachschub, an seiner Stellung oder an zu wenigen Leuten.
 
 | Boden | Abwehr | Dauer | Panzer |
 |---|---|---|---|
@@ -1377,63 +1377,69 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 - Wer zwei Monate steht, ist eingegraben: × 1,4. Es zählt nur der höhere Wert, Boden oder Graben. Artillerie nimmt der Deckung 0,2
 - Über den Fluss zählt ein Angriff 0,6. Greifen zwei Orte zugleich an, sinkt die Abwehr auf 0,8, das ist die Zange
 - Je Ausgangsort zählen höchstens 3 Verbände, in der Abwehr 4
+- Wer marschiert, lässt sich jederzeit anhalten oder umlenken. Aus dem Kampf wegzugehen kostet 5 % der Leute, einmal beim Losgehen, danach darf man auch dort umlenken
+- Wer unter Moral 30 liegt, sagt zu einem Angriff Nein, statt ihn still fallen zu lassen
 
 **Nachschub.** Lager versorgen über das Netz bis Entfernung 4 voll, danach je Punkt 12 % weniger, mindestens 40 %. Wer kämpft, braucht das Dreifache. Eine volle Strecke staut sich. Ohne Nachschub wächst der Mangel bis 4 Monate, und die Kraft sinkt. Wer keinen Weg mehr zu einem Lager hat, sitzt im Kessel: Moral und Stärke fallen, bis er sich ergibt.
 
 **Sicht.** Beide Seiten kennen nur Orte neben eigenen und schätzen dort auf 25 % genau, nach dem Aufklären (5 Geld, 1,5 Monate) auf 8 %. Die ganze Armee drüben kennt man auf 10 % genau, den Kriegswillen auf 5 Punkte. Seine Märsche, Vorräte und Pläne sieht niemand.
 
-**Kriegswille.** Du beginnst mit 70, er mit 68. Im Monat fallen 1,6 Punkte und jeden Monat 0,2 mehr, dazu 0,45 je Prozent verlorener Armee, 1,1 je Punkt Ortswert, 12 beim Hauptort. Genommene Orte bringen 0,7 je Punkt. Unter 50 kommen weniger Rekruten, unter 25 kaum noch welche, ab 10 greift niemand mehr an.
+**Kriegswille.** Du beginnst mit 70, er mit 68. Im Monat fallen 1,6 Punkte und jeden Monat 0,2 mehr, dazu 0,45 je Prozent verlorener Armee, 1,1 je Punkt Ortswert, 12 beim Hauptort. Genommene Orte bringen 0,7 je Punkt. Ein Frieden, zu dem der General rät, kostet 8, wenn du ihn ausschlägst. Unter 50 kommen weniger Rekruten, unter 25 kaum noch welche, ab 10 greift niemand mehr an.
 
 **Kriegskasse.** Im Monat Geld, Material und Rekruten: Sparsam 30, 3 und 0,5, Normal 60, 6 und 1, Alles 90, 9 und 1,4. Er hat 45, 5 und 0,8 und kann einmal aufrüsten wie du. Drei Material sind ein Stahl und fünf Güter. Der Wechsel auf Alles kostet einmal 4 Kriegswille. Aus dem Haushalt bezahlt wird erst, wenn der Vorlauf gebaut ist.
 
 **So führst du.** Im Kriegsrat wählst du einen von zwei Plänen, damit auch den General, und ein bis drei Ziele. Danach führt er.
-- **Auftrag:** ein Ort, der zuerst drankommt. Er sammelt, wartet auf eine gute Aussicht und greift an
+- **Auftrag:** ein Ort, der zuerst drankommt. Er teilt dafür feste Leute ein, sammelt, wartet auf eine gute Aussicht und greift an. Wer schon unterwegs ist, biegt ab. Auf der Karte des Generals steht, woran es noch liegt und wie lange es dauert
+- **Halten:** „Halte …“ gilt für eigene Orte an der Linie. Er stellt dort mehr Wachen auf und schickt Leute, bis die Linie weitergezogen ist. Orte, die du am Tisch behalten willst, lässt er nie leer
+- **Abbrechen** beendet einen Angriff, und drei Wochen lang fängt dort niemand einen neuen an
+- **Neuer Verband:** Du merkst eine Waffe vor, und sie kommt dran, sobald Geld, Leute und Kaserne reichen
 - **Mach du** entscheidet selbst. **Frag mich** trägt jeden Angriff vor und wartet eine Woche, „Warte“ gilt drei. **Ich selbst** gibt dir Marsch, Angriff und Halt. Vergisst du den Abschnitt drei Wochen lang, hält der General dort die Linie
 - **Vorgaben,** höchstens zwei: Zivilisten schonen, Truppen schonen, schnell vorgehen
-- **Aussicht:** Verhältnis der Kräfte mit dem, was deine Seite weiß. Ab 1,35 gelingt es wohl, ab 1 wird es eng, darunter scheitert es wohl. Dazu die drei stärksten Gründe und ein Rat
+- **Aussicht:** Verhältnis der Kräfte mit dem, was deine Seite weiß. Ab 2 gelingt es wohl, ab 1 wird es eng, darunter scheitert es wohl. Dazu die drei stärksten Gründe. Ein Rat steht nur da, wenn er das Urteil ändert. Bei eigenen Orten heißt es: hält wohl, wird eng, fällt wohl. Die Schätzung des Gegners wandert langsam, sie springt nie
 
-**Bedienung.** Links steht die Karte deines Generals, rechts höchstens ein Zettel oder ein Blatt. Ein Klick auf einen orangen Ort öffnet seinen Zettel mit Urteil, drei Gründen und „Nimm …“. Im ersten Monat zeigt genau ein Hinweis auf den aussichtsreichsten Ort. O blättert durch die Ziele, Enter drückt den großen Knopf, N öffnet den Tisch, G geht zum General, 1 bis 3 beantworten eine Frage, Esc legt sie weg. Kriegsrat, Friedensangebot und der offene Tisch halten die Uhr immer an, die übrigen Fragen je nach Regler. „Später“ legt eine Frage auf die Karte des Generals, dann läuft die Uhr weiter, nur beim Kriegsrat nicht. Von daheim kommt nur herein, was brennt, und nach jeder Kriegsfrage eine weitere Sache. „Waren“ holt Vorräte und Baumenü zurück.
+**Bedienung.** Links steht die Karte deines Generals, rechts höchstens ein Zettel oder ein Blatt. Ein Klick auf einen orangen Ort öffnet seinen Zettel mit Urteil, drei Gründen und „Nimm …“, ein Klick auf einen eigenen an der Linie den mit „Halte …“. Läuft dort ein Kampf, steht da, wer vorankommt und wie lange noch. Im ersten Monat zeigt genau ein Hinweis auf einen Ort: den ersten aus dem gewählten Plan, der nicht aussichtslos ist. O blättert durch die Ziele, Enter drückt den großen Knopf, N öffnet den Tisch, G geht zum General, 1 bis 3 beantworten eine Frage, Esc legt sie weg. Kriegsrat, Friedensangebot und der offene Tisch halten die Uhr immer an, die übrigen Fragen je nach Regler. Liegt ein Blatt über Orten, rückt die Karte daneben und danach wieder zurück, wenn du sie nicht selbst bewegt hast. „Später“ legt eine Frage auf die Karte des Generals, dann läuft die Uhr weiter, nur beim Kriegsrat nicht. Von daheim kommt nur herein, was brennt, und nach jeder Kriegsfrage eine weitere Sache. Neue Akten kündigen sich im Krieg nur an, wenn sie ernst sind. Im Monat nach dem Vertrag steht der Frieden in der Zeitung, passend zum Ausgang. „Waren“ holt Vorräte und Baumenü zurück.
 
-**Bild.** Dein Land ist blau und glatt, seines orange und gestreift, dazwischen liegt die Frontlinie mit Zacken auf seiner Seite. Truppen stehen als Figuren am Ort, bei dir mit Nachschublastern auf gepunkteten Wegen. Wer angreift, schickt einen Pfeil voraus, und am Ziel raucht und blitzt es. Zuerst bekommen umkämpfte Orte ihr Schild, dann Angreifer, dann alle übrigen Namen, zuletzt Marschgruppen. Eine Tilde vor der Zahl heißt geschätzt. Aufsteigende Warenzahlen ruhen im Krieg. Der Lagebericht deiner Minister wartet solange am Kabinettstisch, und wer von daheim etwas will, meldet sich schmal unten links. So bleibt die Front frei. Gemessen bei 1440 mal 900, dieselbe Partie im Frieden und mitten im Krieg: Einfach 73 und 91 Zeichenaufrufe (312.000 und 350.000 Dreiecke), Mittel 141 und 169 (589.000 und 657.000), Schön 141 und 169 (628.000 und 697.000).
+**Bild.** Dein Land ist blau und glatt, seines orange und gestreift, dazwischen liegt die Frontlinie mit Zacken auf seiner Seite. Truppen stehen als Figuren am Ort, bei dir mit Nachschublastern auf gepunkteten Wegen. Wer angreift, schickt einen Pfeil voraus, und am Ziel raucht und blitzt es. Über dem Ort, den der General nehmen oder halten soll, weht ein gelber Wimpel, derselbe wie auf seinem Schild und auf der Karte des Generals. Figuren stehen nie ineinander. Reicht der Platz nicht, sind es weniger, die Zahl sagt das Schild. Im Kriegsrat tragen nur die Orte des gezeigten Plans Namen, damit sein Pfeil frei liegt. Zuerst bekommen umkämpfte Orte ihr Schild, dann Angreifer, dann alle übrigen Namen, zuletzt Marschgruppen. Eine Tilde vor der Zahl heißt geschätzt. Aufsteigende Warenzahlen ruhen im Krieg. Der Lagebericht deiner Minister wartet solange am Kabinettstisch, und wer von daheim etwas will, meldet sich schmal unten links. So bleibt die Front frei. Gemessen bei 1440 mal 900, dieselbe Partie im Frieden und mitten im Krieg: Einfach 73 und 91 Zeichenaufrufe (312.000 und 350.000 Dreiecke), Mittel 141 und 169 (589.000 und 657.000), Schön 141 und 169 (628.000 und 697.000).
 
 **Ton.** Die Kapelle spielt angespannt, bei schweren Kämpfen das Stück aus dem Gefecht, danach das stille. Eine schlechte Nachricht kommt als Eilmeldung, eine gute mit dem Klang, der auch eine fertige Baustelle meldet, und wer hinsieht, hört die Geschütze in der Ferne. Greift er eine deiner Städte an, heult die Werkssirene, höchstens einmal im Monat. Das Radio schweigt, und bis einen Monat nach dem Vertrag macht niemand Witze.
 
-**Fragen.** Fünf Arten: Kriegsrat, vor einer Stadt (stürmen, Haus für Haus, freier Abzug), nach einem Sieg (nachsetzen, sichern), Reserven und Frieden. Ohne Frieden höchstens sechs je Krieg und nie zwei in drei Wochen. Nach einem Monat ohne Antwort gilt der Rat, unterschrieben wird nie von allein. Beim Regler „Wenig“ siehst du nur Kriegsrat und Frieden, bei „Viel“ hält auch ein Vorschlag die Uhr an.
+**Fragen.** Fünf Arten: Kriegsrat, vor einer Stadt (stürmen, Haus für Haus, freier Abzug), nach einem Sieg (nachsetzen, sichern), Reserven und Frieden. Ohne Frieden höchstens sechs je Krieg und nie zwei in drei Wochen. Nach einem Monat ohne Antwort gilt der Rat, unterschrieben wird nie von allein. Dasselbe Friedensangebot kommt frühestens nach zwei Monaten wieder, und wenn auch der General es ausschlüge, höchstens zweimal. „Sichern“ füllt das Lager aus der Kriegskasse. Beim Regler „Wenig“ siehst du nur Kriegsrat und Frieden, bei „Viel“ hält auch ein Vorschlag die Uhr an.
 
-**Frieden.** Ab dem dritten Monat. Druck entsteht aus Land, Gefangenen, Hauptort und aus dem, wer müder ist. Jedes Ziel hat einen Preis, und wer den Ort nicht hält, zahlt 18 mehr. Vier Ausgänge: Sieg, Teilerfolg, Waffenstillstand, Niederlage. Beim Waffenstillstand bleibt die Linie. Sonst geht jeder heim, und nur die Ziele wechseln die Seite. Von verlorener Stärke ist ein Fünftel gefallen.
+**Frieden.** Ab dem dritten Monat. Druck entsteht aus Land, Gefangenen, Hauptort und aus dem, wer müder ist. Jedes Ziel hat einen Preis, und wer den Ort nicht hält, zahlt 18 mehr. Vier Ausgänge: Sieg, Teilerfolg, Waffenstillstand, Niederlage. Ein Sieg braucht alle Ziele und zusammen einen Preis von 25, ein kleines Ziel allein ist ein Teilerfolg. Auf ein Ziel kannst du am Tisch verzichten, dann wird es höchstens ein Teilerfolg. Oben und am Tisch zählen die Ziele gleich. Können beide nicht mehr, gibt nach, wer am Tisch um 20 weniger in der Hand hat. Ist der eigene Kriegswille bei 0, gibt es kein Nein mehr, nur die Unterschrift. Beim Waffenstillstand bleibt die Linie. Sonst geht jeder heim, und nur die Ziele wechseln die Seite. Von verlorener Stärke ist ein Fünftel gefallen.
 
 **Der General** ist auf beiden Seiten derselbe und denkt alle acht Schritte, der Verwalter um vier versetzt. Er stellt Wachen, nimmt leere Orte, sammelt zum Stoß, bricht Aussichtsloses ab und räumt eine Stadt, bevor die letzte Straße fällt. Ist er unterlegen und hat keinen Auftrag, greift er nur bei doppelter Aussicht an.
 
-**Gemessen** an festen Startwerten ab 20000, mit Spielweisen aus `tests/feldzughilfen.ts`. Prozent heißt: etwas durchgesetzt, ein Waffenstillstand zählt halb. Bei 100 Kriegen schwankt es um 5 Punkte, bei 60 um 6.
+**Gemessen** mit Spielweisen aus `tests/feldzughilfen.ts` an drei Sätzen fester Startwerte, ab 20000, 40000 und 50000. Prozent heißt: etwas durchgesetzt, ein Waffenstillstand zählt halb. Ein Satz allein schwankt um 5 Punkte, deshalb stehen alle drei da.
 
-| Spielweise | Kriege | Ergebnis | Dauer in Monaten |
+| Spielweise | Kriege | Ergebnis in Prozent | Dauer in Monaten |
 |---|---|---|---|
-| General allein, 12 gegen 12 | 100 | 57 % | 8,5 |
-| Alle zwei Monate ein Auftrag nach Lage | 100 | 81 % | 8,1 |
-| 10 gegen 11, zwei davon Reservisten, General allein | 100 | 40 % | 8,7 |
-| Dasselbe mit Aufträgen | 100 | 65 % | 8,1 |
-| Dasselbe, nur die Linie halten | 100 | 30 % | 9,8 |
-| Nichts tun | 60 | 8 % | 8,6 |
-| Alle frontal auf den Hauptort | 60 | 0 % | 3,1 |
-| Zwei Jahre lang nichts unterschreiben | 100 | 65 % | 24 |
-| Beste von sechs festen Reihenfolgen, über alle drei Pläne des Gegners | 180 | 74 % | 7,9 |
-| Nach Lage, über dieselben drei Pläne | 180 | 74 % | 8,2 |
+| General allein, 12 gegen 12 | 3 × 100 | 67, 62, 67 | 7,9 |
+| Alle zwei Monate ein Auftrag nach Lage | 3 × 100 | 80, 73, 76 | 7,6 |
+| Jeden halben Monat ein Auftrag nach Lage | 3 × 100 | 87, 86, 86 | 7,3 |
+| 10 gegen 11, zwei davon Reservisten, General allein | 3 × 100 | 51, 57, 57 | 8,0 |
+| Dasselbe mit Aufträgen | 3 × 100 | 59, 54, 64 | 7,4 |
+| Dasselbe, nur die Linie halten | 3 × 100 | 42, 45, 41 | 9,5 |
+| Nichts tun | 3 × 60 | 8, 9, 8 | 8,8 |
+| Alle frontal auf den Hauptort | 3 × 60 | 14, 7, 21 | 4,1 |
+| Jedes Friedensangebot ausschlagen, mit Aufträgen | 3 × 100 | 63, 59, 64 | 13,7 |
+| Beste von sieben festen Reihenfolgen, über alle drei Pläne des Gegners | 2 × 300 | 75, 74 | |
+| Nach Lage, über dieselben drei Pläne | 2 × 300 | 78, 76 | |
 
-Kennt man seinen Plan, ist eine feste Reihenfolge manchmal besser: Gegen den Plan „Süden“ bringt Eisgrund, Zollhaus, Rauhenfels 69 %, nach Lage 57 %.
-
-| Was es ausmacht, General allein | Ergebnis bei 60 Kriegen |
+| Was es ausmacht, General allein | Ergebnis bei 3 × 100 Kriegen |
 |---|---|
-| Kriegskasse Sparsam, Normal, Alles | 56, 61, 68 % |
-| Kriegswille zu Beginn 55, 68, 80 | 38, 58, 80 % |
-| Ein Ziel statt drei | 63 statt 61 %, aber 30 statt 18 volle Siege und ein Monat weniger |
-| Ohne Nachschubregel, ohne Zange | 16 und 42 %, mit Aufträgen 34 und 65 % |
-| „Frag mich“ überall: nie geantwortet, immer Ja, immer Warte | 66, 65, 61 % |
-| Vorgaben: Zivilisten, Truppen, schnell | 62, 68, 70 % |
-| Norden, Donau oder Süden übernommen und vergessen (100 Kriege) | 51, 43, 33 % |
+| Kriegskasse Sparsam, Normal, Alles | 58, 65, 69 % |
+| Kriegswille zu Beginn 55, 70, 80 | 31, 65, 82 % |
+| Ein Ziel statt drei | 67 statt 65 %, aber nie ein voller Sieg |
+| Zwei Ziele statt drei | 65 %, dafür 114 statt 70 volle Siege |
+| Ohne Zange | 58 %, mit Aufträgen 71 % |
+| „Frag mich“ überall: nie geantwortet, immer Ja, immer Warte | 64, 65, 66 %. Mit „Warte“ gibt es keinen vollen Sieg |
+| Vorgaben: Zivilisten, Truppen, schnell | 64, 66, 66 % |
+| Norden, Donau oder Süden übernommen und vergessen | 60, 48, 42 % |
 
-- **Fragen je Krieg:** im Mittel 3,8, das sind 0,45 im Monat. Von 400 Kriegen hatte einer acht, keiner mehr
-- **Ausgänge** von 100 mit dem General: 24 Siege, 16 Teilerfolge, 35 Waffenstillstände, 25 Niederlagen
-- **Stadtschlacht:** Ausgang gewürfelt, weil es Dreiwasser noch nicht gibt. Wer wie ein General kämpft, kommt von 57 auf 64 %, an 200 anderen Startwerten von 58 auf 68 %, wer immer verliert, auf 43 %. Gewollt sind höchstens 5 Punkte mehr. Weder der Fortschritt durch einen Sieg (60, 50, 40) noch das Gewicht der Verluste (0,4 bis 0,2) ändert daran viel. Nachgestellt wird mit der echten Schlacht
+- **Fragen je Krieg:** im Mittel 3,8, das sind 0,47 im Monat, höchstens acht. Nur wer jedes Angebot ausschlägt, wird öfter gefragt
+- **Ausgänge** von 300 mit dem General: 70 Siege, 73 Teilerfolge, 105 Waffenstillstände, 52 Niederlagen
+- **Aussicht:** Wo „Gelingt wohl“ steht, fallen in drei Monaten etwa drei von vier Orten, bei „Wird eng“ die Hälfte, bei „Scheitert wohl“ einer von vier. Eigene Orte mit „Hält wohl“ fallen unter Angriff in einem von acht Fällen
+- **Stadtschlacht:** Gemessen vor der Nachprüfung, seitdem nicht neu. Ausgang gewürfelt, weil es Dreiwasser noch nicht gibt. Wer wie ein General kämpft, kommt von 57 auf 64 %, an 200 anderen Startwerten von 58 auf 68 %, wer immer verliert, auf 43 %. Gewollt sind höchstens 5 Punkte mehr. Weder der Fortschritt durch einen Sieg (60, 50, 40) noch das Gewicht der Verluste (0,4 bis 0,2) ändert daran viel. Nachgestellt wird mit der echten Schlacht
 - **Rechenzeit:** 0,03 bis 0,07 Tausendstelsekunden je Schritt, das Kriegsbild 0,1 je Abfrage
 
 `tests/feldzugwerte.test.ts` hält diese Werte in Grenzen fest. Im normalen Lauf stehen nur vier Proben mit je 40 Kriegen und um 5 Punkte weiteren Grenzen.
