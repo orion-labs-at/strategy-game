@@ -1,5 +1,5 @@
 import './buch.css';
-import { AEMTER, AMTLISTE, ANTRITT, BERATERIN, datum, fuelle, PARTEIEN, URTEILSTEXTE, urteilswerte, WAREN, WERKLISTE, WERKTEXTE, zehntelProzent, type Amtsurteil, type Amtszeitansicht, type Werk, type Werkangebot } from '../schnittstelle';
+import { AEMTER, AMTLISTE, ANTRITT, BERATERIN, datum, fuelle, PARTEIEN, URTEILSTEXTE, urteilswerte, WAREN, WERKGELD, WERKLISTE, WERKTEXTE, zehntelProzent, type Amtsurteil, type Amtszeitansicht, type Werk, type Werkangebot } from '../schnittstelle';
 import { fotografiereStrasse, verkehrIm, type Strasse } from '../ansicht/strassenfoto';
 import { werkstudio } from '../ansicht/werkfoto';
 import { bild, ganz, h } from './buero/baustein';
@@ -75,7 +75,7 @@ export class Buch {
     this.angebote = angebote;
     this.bereite();
     this.schlage('projektwahl', this.links(a), this.rechts(a));
-    this.nimm(angebote.find(w => w.rat && !w.grund) ?? angebote.find(w => !w.grund) ?? angebote[0]);
+    this.nimm(angebote.find(w => w.rat || w.guenstig) ?? angebote[0]);
     this.dialog.querySelector<HTMLElement>('[aria-checked=true]')?.focus({ preventScroll: true });
   }
 
@@ -201,7 +201,7 @@ export class Buch {
     const { witzig } = this, { minister } = this.a!, sagt = witzig ? w.stimmen.find(s => s.amt === AMTLISTE[i]) ?? null : null, id = `werk-${w.was}`;
     return h('button', { class: `entwurf${w.grund ? ' geht-nicht' : ''}`, role: 'radio', 'data-werk': w.was, 'aria-labelledby': `${id}-name`, 'aria-describedby': `${id}-text`, onclick: () => this.nimm(w), onkeydown: (e: KeyboardEvent) => this.taste(e, i) },
       h('span', { class: 'bild' }, this.rahmen(w.was, 1), h('span', { class: 'stufen' }, ...BAUSTUFEN.map(f => this.rahmen(w.was, f)))),
-      w.rat && h('span', { class: 'rat' }, minister.some(m => m.person) ? WERKTEXTE.rat : WERKTEXTE.ratAllein),
+      (w.rat || w.guenstig) && h('span', { class: `rat${w.rat ? '' : ' guenstig'}` }, w.guenstig ? WERKGELD.guenstig : minister.some(m => m.person) ? WERKTEXTE.rat : WERKTEXTE.ratAllein),
       h('span', { class: 'text' }, h('strong', { id: `${id}-name` }, w.titel),
         h('span', { class: 'mehr', id: `${id}-text` }, witzig && w.satz && h('em', {}, w.satz), h('span', { class: 'bringt' }, w.bringt),
           ...w.steht ? [h('span', { class: 'kostet' }, `${WERKTEXTE.steht} `, h('b', {}, w.steht))] : [h('span', { class: 'kostet' }, 'Kostet ', h('b', {}, `${w.rate} Geld`), ` im Monat. ${w.kosten}`), h('span', { class: 'paar' }, h('span', { class: 'kostet' }, 'Dazu je Stufe ', h('b', {}, stoffsatz(w.stoff))), h('span', { class: 'kostet' }, 'Fertig ', h('b', {}, w.fertig)))],

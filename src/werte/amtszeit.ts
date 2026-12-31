@@ -125,6 +125,8 @@ export const WERKTEXTE = {
   nuechtern: '{werk} ist fertig', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
   naechste: '{name} braucht im {monat}', reicht: 'Davon ist genug im Lager.', zukauf: 'Was fehlt, kauft der Bau dazu, heute für {n} Geld.', halb: 'Die Hälfte davon gibt es schon.', halbAb: 'Die Hälfte gibt es ab Stufe {n}.', haltKostet: 'Kostet nichts. Was steht, bleibt stehen.', schneiden: 'Zur Einweihung',
 };
+/** Wenn das Geld noch für kein Werk reicht: was fehlt und wann es da ist */
+export const WERKGELD = { fehlt: 'Es fehlen noch {n}.', reicht: 'Wenn es so weitergeht, reicht es im {monat}.', nie: 'Zurzeit geht im Monat mehr hinaus, als hereinkommt.', guenstig: 'Am günstigsten' };
 /** Die Einweihung. `danach` steht immer da, der Witz nur, wenn Satire an ist und die Lage es erlaubt. */
 export const EINWEIHUNG = {
   titel: '{werk} ist fertig', warten: 'Sagst du nichts, macht es im {monat} jemand von der Baustelle.', spaeter: 'Später',

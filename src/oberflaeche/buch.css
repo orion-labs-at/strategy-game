@@ -83,6 +83,7 @@
 .buch .stufen .rahmen { width: 4.4rem; height: 5.4rem; border: 2px solid #fbf6e8; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
 .buch .geht-nicht .bild { filter: grayscale(0.8) opacity(0.6); }
 .buch .rat { position: absolute; left: 0; top: 10px; padding: 0.15em 0.8em 0.2em 0.6em; background: var(--rot); color: #fff6e2; font-weight: 700; font-size: 1.25rem; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); }
+.buch .rat.guenstig { background: var(--papier); color: var(--tinte); box-shadow: inset 0 0 0 1px currentColor; }
 .buch .text { display: grid; gap: 0.4em; padding: 0.7em 0.9em 0.75em; }
 .buch .text > strong { font: 700 1.75rem/1.15 var(--serifen); }
 .buch :is(.mehr, .paar) { display: grid; gap: 0.35em; }

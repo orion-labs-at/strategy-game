@@ -6,8 +6,9 @@ import { Modell } from '../src/ansicht/modell';
 import * as sicht from '../src/amtszeitsicht';
 import { alsText, ausText, besterPlatz, fuehreAus, laufendesWerk, monat, muedigkeit, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, standortProblem, ursachen, werkplatz, werkrat, werkrate, werkstufe, wunschstand, type Aktion, type Partie, type Staat } from '../src/logik';
 import { amtszeitMonat } from '../src/logik/amtszeit';
+import { datum } from '../src/logik/kennzahlen';
 import { dankrest } from '../src/logik/stimmung';
-import { zuzug } from '../src/logik/volk';
+import { neuesBuch, zuzug } from '../src/logik/volk';
 import { ANTRITT, DANK, EID, MUEDE, WERKE, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCH, WUNSCHLISTE, ZUZUG, type Werk } from '../src/werte/amtszeit';
 import { EREIGNISSE } from '../src/werte/ereignisse';
 import { VORWURFTEXTE } from '../src/werte/gegnertexte';
@@ -353,6 +354,17 @@ describe('Die Sicht', () => {
     s.amtszeit = { ...s.amtszeit!, nr: 3, seit: 78 };
     s.werke = [{ was: 'messe', seit: 31, feld: 988, stand: WERKREGEL.monate, bezahlt: 320, stufen: [], ruht: 0, fertig: 70, redner: 'ich' }];
     expect(sicht.werkangebot(p).map(w => w.steht)).toEqual([null, null, 'November 1955']);
+  });
+  it('rät zu keinem Werk, das du nicht bezahlen kannst, sondern sagt, wann das Geld reicht', () => {
+    const [p, s] = gewonnen(), turm = (): sicht.Werkangebot => sicht.werkangebot(p).find(w => w.was === 'fernsehturm')!;
+    s.geld = WERKE.fernsehturm.rate + WERKREGEL.reserve - 9.5;
+    s.vormonat = { ...neuesBuch(), verkauf: 4 };
+    expect(sicht.werkangebot(p).map(w => [w.rat, w.guenstig])).toEqual([[false, false], [false, true], [false, false]]);
+    expect(turm().grund).toBe(`Dafür brauchst du 27 Geld in der Kasse. Es fehlen noch 10. Wenn es so weitergeht, reicht es im ${datum(monat(p) + 3)}.`);
+    s.vormonat.verkauf = -1;
+    expect(turm().grund).toContain('mehr hinaus, als hereinkommt');
+    s.geld += 9.5;
+    expect([turm().rat, turm().guenstig, turm().grund]).toEqual([true, false, null]);
   });
   it('schweigt mit den Späßen, wenn jemand hungert', () => {
     const [p, s] = gewonnen();

@@ -3,10 +3,10 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, auftragsproblem, darfScherzen, datum, divisionProblem, feldzugVon, laufendesWerk, ministerVon, monat, quadrat, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wortGilt, wunschstand,
+  angebote, auftragsproblem, darfScherzen, datum, divisionProblem, feldzugVon, laufendesWerk, ministerVon, monat, quadrat, saldo, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wortGilt, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
-import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKGELD, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
 import { AEMTER, AMTLISTE, MINISTER, type Amt, type Aufgabe, type MinisterNr } from './werte/kabinett';
 import { GESETZLISTE, gesetzwerte, GRUPPENLISTE, VERSPRECHEN } from './werte/politik';
 import { SPIELER } from './werte/staaten';
@@ -54,10 +54,12 @@ export interface Werkangebot {
   fertig: string; vorDerWahl: boolean;
   /** Seit wann es schon steht, sonst null */
   steht: string | null;
-  /** Warum es gerade nicht geht, oder null */
+  /** Warum es gerade nicht geht, oder null. Fehlt nur Geld, steht dabei, wann es reicht. */
   grund: string | null;
-  /** Rat des Kabinetts */
+  /** Rat des Kabinetts. Zu einem Werk, das du nicht bezahlen kannst, rät niemand. */
   rat: boolean;
+  /** Das Geld reicht für keines, und dieses kostet am wenigsten */
+  guenstig: boolean;
   /** Nur wer am Tisch sitzt, sagt etwas dazu. */
   stimmen: { amt: Amt; person: MinisterNr; satz: string }[];
 }
@@ -151,14 +153,20 @@ export function amtszeit(p: Partie): Amtszeitansicht | null {
   };
 }
 
+/** Was zum Baubeginn fehlt und in welchem Monat es da ist, wenn jeder Monat so bleibt wie der letzte */
+function geldaussicht(p: Partie, s: Staat, fehlt: number): string {
+  const imMonat = saldo(s.vormonat);
+  return `${fuelle(WERKGELD.fehlt, { n: Math.ceil(fehlt) })} ${imMonat > 0 ? fuelle(WERKGELD.reicht, { monat: datum(monat(p) + Math.ceil(fehlt / imMonat)) }) : WERKGELD.nie}`;
+}
+
 /** Die drei Karten der Projektwahl. Leer, wenn gerade nichts zu wählen ist */
 export function werkangebot(p: Partie): Werkangebot[] {
   const s = spieler(p), m = monat(p), rat = werkrat(p, s), witzig = darfScherzen(p, s);
   return werkwahlProblem(p, s) ? [] : WERKLISTE.map(was => {
-    const w = werkwerte(was), platz = werkplatz(p, was), stadt = platz?.stadt ?? w.staedte[0], da = s.werke?.find(x => x.was === was)?.fertig;
+    const w = werkwerte(was), platz = werkplatz(p, was), stadt = platz?.stadt ?? w.staedte[0], da = s.werke?.find(x => x.was === was)?.fertig, grund = werkProblem(p, s, was, platz), fehlt = w.rate + WERKREGEL.reserve - s.geld;
     return {
       was, steht: da === undefined ? null : datum(da), titel: fuelle(w.titel, { stadt }), ort: w.seite ? stadt : w.staedte.join(' nach '), satz: witzig ? w.satz : '', bringt: w.bringt, kosten: w.kostet, rate: w.rate, stoff: stufenstoff(p, was), fertig: datum(m + WERKREGEL.monate), vorDerWahl: m + WERKREGEL.monate < s.politik.wahl,
-      grund: werkProblem(p, s, was, platz), rat: was === rat, stimmen: witzig ? AMTLISTE.flatMap(amt => { const x = ministerVon(s, amt); return x ? [{ amt, person: x.wer, satz: w.stimmen[amt] }] : []; }) : [],
+      grund: grund && platz && da === undefined && fehlt > 0 ? `${grund} ${geldaussicht(p, s, fehlt)}` : grund, rat: was === rat && !grund, guenstig: was === rat && !!grund, stimmen: witzig ? AMTLISTE.flatMap(amt => { const x = ministerVon(s, amt); return x ? [{ amt, person: x.wer, satz: w.stimmen[amt] }] : []; }) : [],
     };
   });
 }
