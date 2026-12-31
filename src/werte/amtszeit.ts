@@ -108,7 +108,7 @@ export const werkwerte = (w: Werk): Werkwerte => WERKE[w];
 export const WERKTEXTE = {
   ueberschrift: 'Seite {n} ist noch leer. Was baust du?', fuss: 'Fehlt Geld, steht der Kran still. Kaputt geht nichts.', bauen: '{titel} bauen', spaeter: 'Später entscheiden',
   offen: 'Seite {n} ist noch leer. Du kannst ein großes Werk beginnen.', rat: 'Rat des Kabinetts', ratAllein: 'Rat der Beraterin', zuSpaet: 'Bis zur Wahl wird das nicht mehr fertig.',
-  nuechtern: '{werk} ist fertig', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.',
+  nuechtern: '{werk} ist fertig', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
 };
 
 /* ---------- Was die Leute wollen ---------- */

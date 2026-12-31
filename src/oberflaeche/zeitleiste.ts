@@ -3,9 +3,9 @@ import { alle, druckwaechter, echte, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { zeichen, type Zeichen } from './zeichen';
 
-const BILD: Record<Terminart, Zeichen> = { wahl: 'wahl', abstimmung: 'abstimmung', bau: 'bau', bedenkzeit: 'bedenkzeit', ankuendigung: 'ankuendigung', winter: 'winter', versprechen: 'versprechen', ziel: 'ziel', steuer: 'steuer', raten: 'raten', streik: 'streik' };
+const BILD: Record<Terminart, Zeichen> = { wahl: 'wahl', abstimmung: 'abstimmung', bau: 'bau', bedenkzeit: 'bedenkzeit', ankuendigung: 'ankuendigung', winter: 'winter', versprechen: 'versprechen', ziel: 'ziel', wunsch: 'wunsch', werk: 'werk', steuer: 'steuer', raten: 'raten', streik: 'streik' };
 /** Was zuerst genannt wird, wenn in einem Monat mehreres ansteht */
-const RANG: Terminart[] = ['wahl', 'bedenkzeit', 'streik', 'abstimmung', 'versprechen', 'ziel', 'winter', 'ankuendigung', 'bau', 'raten', 'steuer'];
+const RANG: Terminart[] = ['wahl', 'bedenkzeit', 'streik', 'abstimmung', 'versprechen', 'ziel', 'wunsch', 'werk', 'winter', 'ankuendigung', 'bau', 'raten', 'steuer'];
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const FELDER = 13;
 

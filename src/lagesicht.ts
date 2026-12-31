@@ -3,10 +3,11 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie oder verbraucht Zufall.
  */
 import {
-  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, duellSteht, faelltAus, gebaeudeVon, gegenlauf, haltungen, innenstadtBauten, istErfuellt, lage, laufendeAusgaben, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
-  ganzeProzent, kommtAn, kraftwerke, landesgruende, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, winterluecke, winterNah, zielFortschritt,
+  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, duellSteht, faelltAus, gebaeudeVon, gegenlauf, haltungen, innenstadtBauten, istErfuellt, lage, laufendeAusgaben, laufendesWerk, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
+  ganzeProzent, kommtAn, kraftwerke, landesgruende, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, werkstufe, werktitel, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
+import { WERKREGEL } from './werte/amtszeit';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
 import { gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { GEGNER } from './werte/gegner';
@@ -24,6 +25,7 @@ import { anzahlText, ausBezirk, bezirksworte, fuelle, gross, imBezirk, inMonaten
 import { WAREN, WARENLISTE, type Ware } from './werte/waren';
 import { TRAEGER, WINTER, WOHNEN } from './werte/wirtschaft';
 import { zielwerte } from './werte/ziele';
+import { amtstermine } from './amtszeitsicht';
 import { fasseGegenseite, nachspiel, type Nachspiel } from './gegnersicht';
 import { vereinspost, type Vereinspost } from './vereinssicht';
 
@@ -203,7 +205,7 @@ export function ampel(p: Partie): Ampelwert[] {
 
 /* ---------- Zeitleiste ---------- */
 
-export type Terminart = 'wahl' | 'abstimmung' | 'bau' | 'bedenkzeit' | 'ankuendigung' | 'winter' | 'versprechen' | 'ziel' | 'steuer' | 'raten' | 'streik';
+export type Terminart = 'wahl' | 'abstimmung' | 'bau' | 'bedenkzeit' | 'ankuendigung' | 'winter' | 'versprechen' | 'ziel' | 'steuer' | 'raten' | 'streik' | 'wunsch' | 'werk';
 export interface Termin {
   art: Terminart;
   /** Monate ab heute, 0 = noch in diesem Monat */
@@ -266,7 +268,8 @@ export function zeitleiste(p: Partie): Termin[] {
   else neu('winter', bis(start), 'Der Winter beginnt', luecke > 0 ? `Für alle Öfen ${luecke === 1 ? 'fehlt' : 'fehlen'} noch etwa ${luecke} Kohle.` : 'Die Kohle reicht nach heutigem Stand.');
   for (const x of STEUERLISTE) if (s.steuerAb[x] > m) neu('steuer', s.steuerAb[x], steuerwerte(x).name, 'Ab dann lässt sie sich wieder ändern.');
   const rate = (x: { geld: number }): string => x.geld > 0 ? 'Einnahme' : 'Rate';
-  for (const x of s.nachwirkung) if (x.geld) { if (x.ab > m) neu('raten', x.ab + 1, `Erste ${rate(x)}: ${x.text}`, `Dann ${mitVorzeichen(x.geld)} Geld im Monat.`); else neu('raten', x.bis, `Letzte ${rate(x)}: ${x.text}`, `Bis dahin ${mitVorzeichen(x.geld)} Geld im Monat.`); }
+  for (const { art, wann, titel, text, feld, etwa } of amtstermine(p)) neu(art, wann, titel, text, { feld, bezirk: feld < 0 ? -1 : p.bezirk[feld], etwa });
+  for (const x of s.nachwirkung) if (x.geld && !x.werk) { if (x.ab > m) neu('raten', x.ab + 1, `Erste ${rate(x)}: ${x.text}`, `Dann ${mitVorzeichen(x.geld)} Geld im Monat.`); else neu('raten', x.bis, `Letzte ${rate(x)}: ${x.text}`, `Bis dahin ${mitVorzeichen(x.geld)} Geld im Monat.`); }
   return liste.sort((a, b) => a.in - b.in);
 }
 
@@ -288,6 +291,8 @@ export function faeden(p: Partie): string[] {
   if (idee && idee.ende === undefined && idee.da === undefined) sag(68, `Es läuft noch eine Schnapsidee, ${zitat(schnapswerte(idee.was).titel)}, und das Nachspiel kommt bestimmt.`);
   const [naechster] = gebaeudeVon(p, SPIELER).filter(g => g.bau).map(g => ({ g, rest: bauende(p, g) })).sort((a, b) => a.rest - b.rest);
   if (naechster) { const ort = stadtNahe(p, naechster.g.feld), { name } = gebaeudeWerte(naechster.g.typ); sag(65, `Auf der Baustelle${ort ? ` bei ${ort}` : ''} ist es bald so weit: ${name}, ${naechster.rest < 1 ? 'fast fertig' : `noch etwa ${anzahlText(Math.ceil(naechster.rest), 'Monat', 'Monate')}`}.`); }
+  const w = laufendesWerk(s);
+  if (w && !p.frei) sag(62, `Dein großes Werk wächst: ${werktitel(w)}, ${werkstufe(w)} von ${WERKREGEL.stufen} Stufen stehen.`);
   const [stadt] = innenstadtBauten(p);
   if (stadt) sag(45, `${gross(inMonaten(Math.max(1, stadt.bis - m)))} ist ${stadt.stadt} fertig. ${STADTSTILE[stadt.stil].termin}`);
   const [aerger] = [...GRUPPENLISTE].sort((a, b) => q.stimmung[a] - q.stimmung[b]), [klage] = q.gruende[aerger].filter(([, n]) => n < 0);
