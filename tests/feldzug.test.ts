@@ -176,6 +176,6 @@ describe('Feldzug: Texte', () => {
   it('nennen jeden Ort und jedes Ziel, und die Platzhalter passen', () => {
     for (const z of KRIEGSZIELE) expect(TEXTE.ZIELNAMEN[z.id], z.id).toBeTruthy();
     for (const p of OSTWALD.plaene.filter(x => x.seite === 0)) expect(TEXTE.PLANTEXTE[p.id], p.id).toBeTruthy();
-    for (const t of alle) for (const [, x] of t.matchAll(/\{(\w+)[}|]/g)) expect(['o', 'n', 'a', 'b', 'g', 'v', 'ziele']).toContain(x);
+    for (const t of alle) for (const [, x] of t.matchAll(/\{(\w+)[}|]/g)) expect(['o', 'n', 'a', 'b', 'g', 'v', 'was', 'ziele']).toContain(x);
   });
 });

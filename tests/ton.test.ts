@@ -206,7 +206,7 @@ function buehne() {
     lage: { staat, meldungen: [M(1, 'Es geht los.')], gebaeude: [], zeit: { monat: 5, pause: false }, ende: null as object | null },
     einstellungen: { musik: 2, geraeusche: 2, spielweise: 'normal', stumm: false }, menue: { offen: false, amStart: false, erneuere() {} }, ende: { offen: false }, staat: { offen: false }, markt: { offen: false }, welt: { offen: false },
     kamera: { x: 0, y: 0, entfernung: 20, weite: 0.1 }, buehne: { nacht: 0, startLaeuft: false, startBeginnt: false, demonstranten: 0 }, spiel: { ampel: () => [] }, wurzel: { querySelector: (): object | null => l.zeitung ? {} : null },
-    verdeckt: false, laeuft: true, schautZu: false, fragen: 0, gefragt: 0, zeitung: false, offeneFragen() { l.gefragt++; return Array.from({ length: l.fragen }); },
+    krieg: { musik: null as Lage | null }, verdeckt: false, laeuft: true, schautZu: false, fragen: 0, gefragt: 0, zeitung: false, offeneFragen() { l.gefragt++; return Array.from({ length: l.fragen }); },
     stelleEin(neu: object) { Object.assign(l.einstellungen, neu); ton.stelle(); },
   };
   const ton: Ton = new Ton(l as unknown as Leitstand), gehoert: string[] = [], gewuenscht: string[] = [], umgebung: Umgebung[] = [];
@@ -227,6 +227,13 @@ describe('Ton zum Spiel', () => {
     const ohne = l.gefragt;
     an(); l.gefragt = 0; warte(6000);
     expect([ohne <= 13, l.gefragt <= 13], `${ohne} ohne, ${l.gefragt} mit`).toEqual([true, true]);
+  });
+
+  it('spielt im Krieg die Musik der Lage und danach wieder die des Landes', () => {
+    const { l, an, warte, gewuenscht } = buehne();
+    an(); warte(1200); const daheim = gewuenscht.at(-1);
+    l.krieg.musik = 'gefecht'; warte(30_000); expect(gewuenscht.at(-1)).toBe('gefecht');
+    l.krieg.musik = null; warte(30_000); expect(gewuenscht.at(-1)).toBe(daheim); expect(daheim).not.toBe('gefecht');
   });
 
   it('verrät das Wahlergebnis nicht, das macht der Wahlabend selbst', () => {
