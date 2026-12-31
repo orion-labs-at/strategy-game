@@ -1,14 +1,14 @@
 # Ideenstand: Was ist gebaut, was kommt, was fehlt?
 
-Stand 30.12.2026, verglichen mit Commit `eb828a8`. Die Zeilen zum Gefecht um Wien, zum Kabinett und zur Musik sind danach am fertigen Spiel nachgezogen. Grundlage ist `IDEEN-2026-12-29.md`, Kapitel 0 bis 67. Jeder Spiegelstrich und jede Tabellenzeile dort zählt als ein Punkt, das sind 910. Kapitel 16 besteht nur aus Fließtext und zählt deshalb nicht mit.
+Stand 30.12.2026, verglichen mit Commit `eb828a8`. Die Zeilen zum Gefecht um Wien, zum Kabinett, zur Musik und zur zweiten Amtszeit sind danach am fertigen Spiel nachgezogen. Grundlage ist `IDEEN-2026-12-29.md`, Kapitel 0 bis 67. Jeder Spiegelstrich und jede Tabellenzeile dort zählt als ein Punkt, das sind 910. Kapitel 16 besteht nur aus Fließtext und zählt deshalb nicht mit.
 
 ## Übersicht
 
 | Stand | Punkte | Anteil | Heißt |
 |---|---|---|---|
-| **Gebaut** | 131 | 14 % | im Spiel und mit Datei oder Test belegt, davon 12 mit Abweichung vom Wortlaut |
+| **Gebaut** | 132 | 14 % | im Spiel und mit Datei oder Test belegt, davon 12 mit Abweichung vom Wortlaut |
 | **Geplant** | 760 | 84 % | hat einen Platz in `PLAN.md`, siehe nächste Tabelle |
-| **Fehlt** | 7 | 1 % | nicht im Spiel und beim Abgleich auch nicht im Plan, seitdem als neues Paket eingetragen |
+| **Fehlt** | 6 | 1 % | nicht im Spiel und beim Abgleich auch nicht im Plan, seitdem als neues Paket eingetragen |
 | **Überholt** | 12 | 1 % | durch eine spätere Entscheidung ersetzt |
 
 Geplant teilt sich auf:
@@ -18,7 +18,7 @@ Geplant teilt sich auf:
 | Teils gebaut | 102 | ein Stück ist schon im Spiel, der Rest hat ein Paket |
 | Noch nicht begonnen | 658 | davon 95 nur mit einer Etappe und noch ohne eigene Paketnummer |
 
-**Was fehlt, auf einen Blick:** Start als Diktator (Kapitel 3), das Urteil der Geschichte (12), Einweihungen großer Bauten (44), Steueroasen (59), Geheimbünde (60), eigene Fahrzeuge (62) und die Militärakademie (62). Für jede steht unten ein Paket, es ist auch in `PLAN.md` eingetragen.
+**Was fehlt, auf einen Blick:** Start als Diktator (Kapitel 3), das Urteil der Geschichte (12), Steueroasen (59), Geheimbünde (60), eigene Fahrzeuge (62) und die Militärakademie (62). Für jede steht unten ein Paket, es ist auch in `PLAN.md` eingetragen.
 
 **Außerdem fehlt im Plan:** Krieg in der Westdeutschland-Partie. Die Ideensammlung nennt ihn nicht als eigenen Punkt, der Auftraggeber hat ihn nach seiner ersten Partie vermisst. Dafür gibt es jetzt Paket V1.27.
 
@@ -574,7 +574,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Jede Figur spricht anders | teils gebaut | Für die gebauten Figuren umgesetzt, Staatschefs 5a.3 |
 | Blick aus dem Bürofenster | geplant | N1 |
 | Büro einrichten, Besuche im Land, Staatsbesuche (3) | geplant | 6a.11 |
-| Einweihungen großer Bauten | **fehlt** | In keinem Papier gefunden. Vorschlag: in 6a.11 aufnehmen, erster Fall mit dem Großprojekt aus V1.25 |
+| Einweihungen großer Bauten | gebaut | Für die drei großen Werke der zweiten Amtszeit, `src/oberflaeche/einweihung.ts`, `tests/werke.test.ts`. Weitere Bauten 6a.11 |
 | Kräne, Gerüste, Rauch, Schiffe | teils gebaut | Baustellen und Rauch gebaut, Boote N3, Schiffe 5a.8 |
 | Wahlplakate, die nach der Wahl verblassen | teils gebaut | Plakate gebaut (`anzeigen.ts`), Verblassen N3 |
 | Tiere, Vögel und Boote | geplant | N3 |
@@ -638,7 +638,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Höhere Ansprüche, drei große Themen, Großprojekt, lernende Gegenseite, Amtsmüdigkeit (9) | geplant | V1.25 |
+| Höhere Ansprüche, drei große Themen, Großprojekt, lernende Gegenseite, Amtsmüdigkeit (9) | teils gebaut | Ansprüche, Großprojekt und Amtsmüdigkeit sind gebaut (`REGELN.md`, Abschnitt 26), Themen und Gegenseite fehlen, V1.25 |
 | Zwölf Monate Opposition mit einer Aktion im Monat und Rückkehr (5) | geplant | V1.26 |
 
 ### 51. Spielen als Rebell
