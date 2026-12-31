@@ -23,9 +23,16 @@ export function bauschild(m: Modell, x: number, z: number, winkel = 0): void {
 /** Leuchtschrift, senkrecht untereinander. Nur die Buchstaben, die vorkommen. Jeder Zug läuft im Kasten von -1 bis 1. */
 const ZUG: Record<string, readonly (readonly [number, number, number, number])[]> = {
   M: [[-1, -1, -1, 1], [1, -1, 1, 1], [-1, 1, 0, 0], [0, 0, 1, 1]], E: [[-1, -1, -1, 1], [-1, 1, 1, 1], [-1, 0, 0.6, 0], [-1, -1, 1, -1]], S: [[1, 1, -1, 1], [-1, 1, -1, 0], [-1, 0, 1, 0], [1, 0, 1, -1], [1, -1, -1, -1]],
+  K: [[-1, -1, -1, 1], [-1, 0, 1, 1], [-1, 0, 1, -1]], I: [[0, -1, 0, 1]], N: [[-1, -1, -1, 1], [-1, 1, 1, -1], [1, -1, 1, 1]], O: [[-1, -1, -1, 1], [-1, 1, 1, 1], [1, 1, 1, -1], [1, -1, -1, -1]],
 };
 function leuchtschrift(m: Modell, wort: string, x: number, y: number, z: number, breit: number, schritt: number, hex: string): void {
   m.leuchtend(2, () => [...wort].forEach((b, i) => { const o = y - i * schritt, h = schritt * 0.35; for (const [x0, y0, x1, y1] of ZUG[b]) m.balken([x + x0 * breit, o + y0 * h, z], [x + x1 * breit, o + y1 * h, z], breit * 0.34, hex); }));
+}
+
+/** Schild eines Lichtspielhauses. Steht auf den Straßenfotos im Geschichtsbuch. */
+export function kinoschild(m: Modell, x: number, z: number): void {
+  m.quader(x, 0.02, z, 0.02, 0.5, 0.02, '#5c5f5e').quader(x, 0.2, z + 0.012, 0.13, 0.52, 0.03, '#2e3f52').quader(x, 0.71, z + 0.012, 0.15, 0.02, 0.05, '#c8432f');
+  leuchtschrift(m, 'KINO', x, 0.65, z + 0.032, 0.036, 0.122, '#ff6a4a');
 }
 
 /** Löffelbagger auf Ketten, Ausleger nach +x */

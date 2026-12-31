@@ -1,4 +1,4 @@
-import { BLAETTER, datum, type Ausgabe, type Befehl, type Chronikzeile, type Leserbrief, type Plakat } from '../../schnittstelle';
+import { BLAETTER, datum, fuelle, URTEILSTEXTE, urteilswerte, type Ausgabe, type Befehl, type Chronikzeile, type Leserbrief, type Plakat } from '../../schnittstelle';
 import { albumblatt } from './album';
 import { folgenzeile, ganz, h, nochMonate } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
@@ -11,7 +11,7 @@ const FILTER: readonly [Auswahl, string][] = [['alles', 'Alles'], ['wende', 'Wen
 /** So viele Zeilen zeigt die Chronik zuerst */
 const ZEILEN = 40;
 
-/** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief, Chronik, der Vergleich mit dem ersten Tag und im Wahlkampf die Plakatwand, ganz unten das Album */
+/** Oben die Titelseiten nebeneinander, darunter Vermischtes, Leserbrief, das Geschichtsbuch, Chronik, der Vergleich mit dem ersten Tag und im Wahlkampf die Plakatwand, ganz unten das Album */
 export class Presse implements Seite {
   /** Nummer der aufgeschlagenen Ausgabe, null = immer die neueste. Wer das Büro verlässt, findet danach wieder die neueste. */
   private ausgabe: number | null = null;
@@ -27,7 +27,7 @@ export class Presse implements Seite {
     // „Vermischtes“ klebt sein Fundstück ins Album, noch bevor das Album gezeichnet wird.
     return h('div', { class: 'bu-presse' }, this.kiosk(this.b.politik.zeitung), unten, this.post(leitstand.spiel.leserbrief()),
       // Neben dem Brief ist Platz: Die Plakatwand hängt unter Chronik und Vergleich, nicht unter der Post.
-      h('div', { class: 'bu-nachlesen', 'data-merk': 'nachlesen' }, this.chronik(), this.vergleich(), this.plakate(leitstand.satire.plakate)), albumblatt(leitstand));
+      h('div', { class: 'bu-nachlesen', 'data-merk': 'nachlesen' }, h('div', { class: 'bu-chroniken' }, this.seiten(), this.chronik()), this.vergleich(), this.plakate(leitstand.satire.plakate)), albumblatt(leitstand));
   }
 
   /* ---------- Titelseiten ---------- */
@@ -84,6 +84,13 @@ export class Presse implements Seite {
         h('li', { class: `z-${z.art}${z.wichtig ? ' z-wichtig' : ''}`, 'data-merk': `z${z.nr}` }, h('i', {}, z.vomKabinett ? 'Dein Kabinett' : ARTEN[z.art]), h('span', {}, z.text)),
       ])) : h('p', { class: 'bu-still' }, alle.length ? 'Davon gibt es noch nichts.' : 'Die erste Seite ist noch weiß. Was du tust, steht später hier.'),
       liste.length > zeigt.length && h('button', { class: 'bu-taste klein', 'data-merk': 'mehr', onclick: () => { this.alle = true; this.b.neu(); } }, `Weitere ${liste.length - zeigt.length} Einträge`));
+  }
+
+  /** Die Seiten im Geschichtsbuch, eine je Amtszeit, die jüngste zuerst */
+  private seiten(): HTMLElement | false {
+    const { leitstand } = this.b, liste = [...leitstand.spiel.urteile()].reverse();
+    return liste.length > 0 && h('section', { class: 'bu-bogen bu-urteile', 'aria-label': URTEILSTEXTE.seiten, 'data-merk': 'urteile' }, h('h2', {}, URTEILSTEXTE.seiten),
+      h('ul', {}, ...liste.map(u => h('li', { 'data-merk': `u${u.nr}` }, h('button', { 'data-merk': 'seite', onclick: () => leitstand.buch.urteil(u) }, h('span', {}, `${fuelle(URTEILSTEXTE.zeit, { von: datum(u.von), bis: datum(u.bis) })}:`), h('b', {}, urteilswerte(u.titel).titel))))));
   }
 
   private vergleich(): HTMLElement {

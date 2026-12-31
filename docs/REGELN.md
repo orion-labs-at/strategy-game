@@ -859,7 +859,7 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 - Spätestens alle 3 Monate steht in der Zeitung, was die Leute am meisten bewegt. Dasselbe Thema ruht dann 3 Lageberichte lang
 - Unter Aufsicht des Staates verschwinden kritische Stimmen. Dafür taucht ein heimliches Flugblatt auf
 - Über die Gegenkandidatur schreiben alle Blätter in eigenen Sätzen. Wird nicht gescherzt, gilt für alle drei Figuren dieselbe nüchterne Reihe, für jede der vier Reden ein eigener Satz
-- 48 Ausgaben bleiben zum Nachlesen. Die Chronik behält höchstens 72 Einträge, Unwichtiges fällt zuerst weg. Jeder Streik ist ein Wendepunkt, auch bei den Bauern. Jeder Eintrag merkt sich seit V1.22 seinen Anlass, auch in Europa. Am Verlauf einer Partie dort ändert das nichts
+- 48 Ausgaben bleiben zum Nachlesen. Die Chronik behält höchstens 72 Einträge, Unwichtiges fällt zuerst weg, nach dem ersten Wahlsieg gilt die Reihenfolge aus Abschnitt 26. Jeder Streik ist ein Wendepunkt, auch bei den Bauern. Jeder Eintrag merkt sich seit V1.22 seinen Anlass, auch in Europa. Am Verlauf einer Partie dort ändert das nichts
 - Das Büro vergleicht Januar 1950 mit heute in Zahlen
 - Ein Klick auf ein Wohnhaus oder einen Betrieb zeigt einen Bürger mit Namen und Meinung. Er ergibt sich aus Startwert und Haus und bleibt immer derselbe. Seine Meinung nennt wahre Gründe
 
@@ -1374,7 +1374,7 @@ Nach der ersten gewonnenen Wahl beginnt etwas Neues: ein großes Werk, das sicht
 
 ### Antritt
 
-- Am Wahlabend wird vereidigt: Das Geschichtsbuch schlägt eine neue Seite auf, links das Kabinett und was die Leute wollen, rechts drei große Werke. Wer nicht gleich wählen will, macht es später über die Zeitleiste
+- Am Wahlabend wird vereidigt: Das Geschichtsbuch zeigt erst das Urteil über die alte Amtszeit und schlägt dann eine neue Seite auf, links das Kabinett und was die Leute wollen, rechts drei große Werke. Wer nicht gleich wählen will, macht es später über die Zeitleiste
 - **3 Monate Ruhe:** So lange kommt keine neue Akte
 - **Nach dem Baubeginn** hält die Schlange der Einblendungen 30 Sekunden still. Nur Dringendes kommt durch
 - **Älterer Spielstand** nach einem Sieg: Der Antritt wird beim nächsten Monatswechsel nachgeholt. Wünsche und Gewöhnung zählen erst ab diesem Tag
@@ -1515,6 +1515,56 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 - **Das ist doch normal:** Die Freude über ein Gesetz bleibt 24 Monate, sinkt dann in 12 Monaten auf ein Fünftel und bleibt dort. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
 - **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 0,6 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
 - **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks, jedes erreichte Ziel und jedes gehaltene Wort nimmt einen Punkt zurück
+
+### Das Urteil der Geschichte
+
+Jede Amtszeit bekommt eine Doppelseite im Geschichtsbuch, auch die erste, auch nach Abwahl und Sturz und auch im Testlauf Europa. Es ändert an keiner Zahl etwas. Titel, Sätze und Schwellen stehen in `src/werte/urteile.ts`, gerechnet wird ohne Zufall in `src/logik/urteil.ts`.
+
+**Der Titel.** Trifft ein schwerer zu, gewinnt der oberste dieser Liste. Kein Bauwerk hebt ihn auf.
+
+| Schwerer Titel | Wann |
+|---|---|
+| Aus dem Amt gejagt | Sturz |
+| Der verlorene Krieg | Ein Krieg dieser Amtszeit ging verloren |
+| Leere Teller, kalte Öfen | Schwerer Hunger und schwere Kälte |
+| Jahre der Not | Zweimal schwerer Hunger oder zweimal schwere Kälte |
+| Mitten im Krieg | Am letzten Tag wird noch gekämpft |
+| Der Krieg ohne Sieger, Der Krieg im Zwischenland | Der Krieg endete offen oder mit einem Sieg |
+| Das gebrochene Wort | Zwei gebrochene Versprechen |
+| Die mit dem Rotstift | Am Ende ist die Presse nicht mehr frei |
+| Vieles angefangen | Abgewählt, und ein großes Werk ist nach mindestens einer Stufe nicht fertig |
+
+Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. Reicht es bei keinem, heißt es nach einer Niederlage mit höchstens 2 Punkten Abstand „Knapp daneben“, sonst „Ordentlich verwaltet“.
+
+| Titel | Erste Amtszeit | Jede weitere |
+|---|---|---|
+| Die Baumeister | 22 Wohnhäuser mehr | 18, ein fertiges Werk zählt wie 0,3 der Messlatte |
+| Die Reformer | 4 Stufen bei den Gesetzen | 4 |
+| Die Steine sind weg | 75 von 100 Trümmerfeldern geräumt | 95, bei mindestens 12 am Anfang |
+| Ein Dach für alle | höchstens 7 von 100 ohne Wohnung | 9 |
+| Volle Schaufenster | 80 von 100 Häusern besser als Notwohnungen und die Hälfte der Wünsche im Laden | gleich |
+| Der volle Geldschrank | 450 Geld in der Kasse | 450 |
+| Alle an einem Tisch | keine Gruppe unter 54 | 55 |
+| Das Land wächst | 65 von 100 Einwohnern mehr | 55 |
+| Arbeit für jeden | 95 von 100 mit Arbeit | 95 |
+| Versprochen und gehalten | 2 gehaltene Versprechen, keins gebrochen | 2 |
+
+**Die Gründe.** Zwei sprechen für den Titel und höchstens einer dagegen, unter einem ernsten Titel stehen drei. Kommt ein Krieg oder ein fertiges Werk dazu, ist es einer mehr. Jeder Grund kommt aus der Chronik oder aus dem Vergleich zwischen dem ersten und dem letzten Tag, mindestens einer geschah an einem Tag, den die Chronik kennt. Ein Krieg dieser Amtszeit fehlt nie, mit den Toten beider Seiten, auf Hunderter gerundet. Ein fertiges Werk fehlt unter keinem guten Titel. Steht nicht mehr fest, wie weit ein Gesetz am Anfang ging, zählt es lieber nicht.
+
+**Die Bilanz** steht am Ende jeder Amtszeit als Wendepunkt in der Chronik und trennt sie von der nächsten. Nach dem ersten Wahlsieg vergisst die volle Chronik zuerst, was Minister entschieden haben, dann das Älteste. Wahlen, Versprechen, schwere Not, Krieg, Bau und Einweihung der Werke und die Bilanzen gehen zuletzt.
+
+**Im Buch.** Nach dem Wahlabend führt „Ins Geschichtsbuch“ zum Urteil, „Umblättern“ zur Vereidigung und zur Wahl des nächsten Werks. Nach Abwahl und Sturz liegt derselbe Knopf neben den anderen am Ende. Alte Seiten stehen im Büro auf dem Blatt Presse über der Chronik. Das Buch behält 12. Links ist dieselbe Straße damals und heute zu sehen: elf Plätze, auf denen Ruinen, Notwohnungen und bessere Häuser so oft stehen wie im ganzen Land, der Fernsehturm nur, wenn er fertig ist. Alt oder neu wieder aufgebaut sind die Städte nur auf der jüngsten Seite zu sehen. Autos kommen mit den Jahren, aber nur mit besseren Häusern. Gegenstimme, Randnotiz und Witze fallen weg, wenn der Titel ernst ist, wenn gerade niemand scherzen darf oder wenn der Schalter „Satire“ aus ist.
+
+**Gemessen** an 81 Partien mit 12 Spielweisen (Startwerte 40 000 + 613 · i, bis nach der zweiten Wahl: mit und ohne Rat, nur Gesetze, Steuern hart an der Grenze, gebrochene Versprechen, Rotstift, Krieg, nichts tun, Europa), zusammen 135 Seiten. Jeder Titel und jeder Grund wurde gegen ein eigenes Tagebuch der Partie geprüft, das nichts aus der Chronik liest. Es blieb keine Abweichung.
+
+| Ende | Seiten | Häufigste Titel |
+|---|---|---|
+| Erste Wahl gewonnen | 54 | Reformer 22, Alle an einem Tisch 14, Steine 7, verwaltet 5 |
+| Zweite Wahl gewonnen | 41 | Schaufenster 16, Baumeister 7, Krieg im Zwischenland 5, wächst 4 |
+| Abgewählt | 32 | verwaltet 8, wächst 5, Knapp daneben 4, Geldschrank 4, gebrochenes Wort 4 |
+| Gestürzt | 8 | Aus dem Amt gejagt 8 |
+
+Über alle Seiten hat kein Titel mehr als 17 von 100. „Ein Dach für alle“, „Jahre der Not“, „Leere Teller, kalte Öfen“, „Vieles angefangen“ und „Versprochen und gehalten“ kamen in diesen Partien nicht vor. Sie sind nur mit gestellten Ständen geprüft (`tests/urteil.test.ts`).
 
 ### Gemessen
 

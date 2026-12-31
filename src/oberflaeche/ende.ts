@@ -1,4 +1,4 @@
-import { datum, fuelle, ganzeProzent, imBezirk, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
+import { datum, fuelle, ganzeProzent, imBezirk, URTEILSTEXTE, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
 import { laune } from '../ansicht/stimmungsbild';
 import { echte, el } from './dom';
 import type { Leitstand } from './leitstand';
@@ -25,7 +25,7 @@ export class Ende {
   private uhr = 0;
 
   constructor(private readonly leitstand: Leitstand) {
-    this.dialog.addEventListener('cancel', e => { if (this.leitstand.lage.ende) e.preventDefault(); else if (this.leitstand.buch.wartet) { e.preventDefault(); this.weiter(); } });
+    this.dialog.addEventListener('cancel', e => { if (this.leitstand.lage.ende) e.preventDefault(); else if (this.seite) { e.preventDefault(); this.weiter(); } });
     this.dialog.addEventListener('close', () => { clearInterval(this.uhr); if (!document.querySelector('dialog[open]')) (document.activeElement as HTMLElement | null)?.blur(); });
     document.body.append(this.dialog);
     this.vergiss();
@@ -61,8 +61,10 @@ export class Ende {
     this.dialog.querySelector<HTMLElement>('.haupt')?.focus({ preventScroll: true });
   }
 
-  /** Zurück ins Spiel. Ist im Geschichtsbuch eine Seite leer, geht der Weg dort vorbei, sonst fände sie niemand. */
-  private weiter(): void { this.dialog.close(); this.leitstand.buch.oeffne(); }
+  /** Was das Geschichtsbuch über diese Amtszeit schreibt. Es kommt nach einem Wahlabend und liegt nach Abwahl und Sturz daneben. */
+  private get seite(): boolean { const u = this.leitstand.spiel.urteile().at(-1), { ende } = this.leitstand.lage; return !!u && (u.ende === 'sieg' ? !ende && datum(u.bis) === this.bekannt : !!ende && u.bis === ende.monat); }
+  /** Zurück ins Spiel. Der Weg führt am Geschichtsbuch vorbei, sonst fände die neue Seite niemand. */
+  private weiter(): void { const neu = this.seite; this.dialog.close(); if (neu) this.leitstand.buch.urteil(undefined, true); else this.leitstand.buch.oeffne(); }
 
   /* ---------- Wahlabend ---------- */
 
@@ -115,7 +117,7 @@ export class Ende {
     return {
       mitte: [el('p', { class: 'stempel' }, 'Gewählt'), el('p', {}, `Das Land gibt dir vier weitere Jahre. Deine Partei, der Aufbaubund, hat jetzt ${sitze} von 100 Sitzen.${sitze > 50 ? '' : ' Für Gesetze brauchst du auch andere Parteien.'} Am stärksten warst du ${wo(stark)}, am schwächsten ${wo(schwach)}.`), this.kabinett(), this.gegenseite(), this.lehre(), this.titel()],
       rechts: this.rechnung(),
-      fuss: [el('button', { class: 'taste haupt', onclick: () => this.weiter() }, this.leitstand.buch.wartet ? 'Ins Geschichtsbuch' : 'Weiter regieren'), el('button', { class: 'taste', onclick: () => { this.dialog.close(); this.leitstand.schalteStaat(true, 'presse'); } }, 'Was die Zeitungen schreiben')],
+      fuss: [el('button', { class: 'taste haupt', onclick: () => this.weiter() }, this.seite || this.leitstand.buch.wartet ? URTEILSTEXTE.insBuch : 'Weiter regieren'), el('button', { class: 'taste', onclick: () => { this.dialog.close(); this.leitstand.schalteStaat(true, 'presse'); } }, 'Was die Zeitungen schreiben')],
     };
   }
 
@@ -176,7 +178,8 @@ export class Ende {
         zurueck ? el('button', { class: 'taste haupt', title: `Lädt den Stand „${PLATZNAME[zurueck.platz]}“`, onclick: () => { fehler.textContent = leitstand.ladePlatz(zurueck.platz) ?? ''; } }, `Zurück zum ${zurueck.eintrag.spieldatum}`) : null,
         el('button', { class: `taste${zurueck ? '' : ' haupt'}`, onclick: () => { this.dialog.close(); leitstand.neu(zufaelligerStartwert()); leitstand.tue({ art: 'pause', an: false }); } }, 'Neue Partie'),
         el('button', { class: 'taste', onclick: () => { leitstand.tue({ art: 'weiterspielen' }); this.dialog.close(); } }, 'Ohne Wahlen weiterspielen', weiter && el('small', {}, weiter)),
-        el('button', { class: 'taste', onclick: () => { this.dialog.close(); leitstand.menue.oeffne('start'); } }, 'Spielstand laden')],
+        el('button', { class: 'taste', onclick: () => { this.dialog.close(); leitstand.menue.oeffne('start'); } }, 'Spielstand laden'),
+        this.seite ? el('button', { class: 'taste', onclick: () => leitstand.buch.urteil() }, URTEILSTEXTE.insBuch) : null],
     };
   }
 
