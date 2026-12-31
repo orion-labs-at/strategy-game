@@ -65,7 +65,7 @@ export const WIEN: Stadtplan = {
     prater: [10, 11], anger: [36, 11], kai: [28, 12], osttor: [52, 6],
   },
   wohin: {
-    nordufer: ['ans Ufer vor der Brücke', 'das Ufer'], brueckenkopf: ['über die Brücke', 'den Brückenkopf'], dom: ['zum Dom', 'den Dom'],
+    nordufer: ['ans Ufer vor der Brücke', 'das Ufer'], brueckenkopf: ['über die Brücke', 'den Brückenkopf', 'zum Brückenkopf'], dom: ['zum Dom', 'den Dom'],
     hafen: ['zum Hafen', 'den Hafen'], werk: ['zum Werk', 'das Werk'], halle: ['zum Bahnhof', 'den Bahnhof'],
   },
   stellen: [

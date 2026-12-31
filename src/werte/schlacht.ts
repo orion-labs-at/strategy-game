@@ -63,8 +63,8 @@ export interface Schlachtplan {
 export interface Besprechung { titel: string; text: string; merke: string; kurz: string }
 export interface Stadtplan {
   name: string; zeilen: readonly string[]; viertel: readonly Viertel[]; orte: Readonly<Record<string, Punkt>>; stellen: readonly Stelle[];
-  /** Orte auf den Wegen der Angriffspläne in Worten: wohin es geht und worauf geschossen wird */
-  wohin: Readonly<Record<string, readonly [string, string]>>;
+  /** Orte auf den Wegen der Angriffspläne in Worten: wohin es geht, worauf geschossen wird und wohin es für den geht, der schon über die Brücke ist */
+  wohin: Readonly<Record<string, readonly [string, string, string?]>>;
   /** Viertel, das der Angreifer nehmen muss, und der Ort in seiner Mitte */
   ziel: string; kern: string;
   funkturm: string; bruecke?: { ufer: string; kopf: string };

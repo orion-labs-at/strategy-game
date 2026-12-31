@@ -6,7 +6,7 @@
  * Dazwischen zeichnet das Bild zwischen `vorher` und `lage` weich weiter. Bei einer offenen Frage steht `schritt` von selbst still.
  */
 import {
-  aufstellungProblem, aussicht, feldVon, gefahren, gefragt, haltNachPlan, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, kostenfeld, naechsterSchritt, offen, ort, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, suche, takte, viertelVon, weitZu, wegzeit, werteAus,
+  aufstellungProblem, aussicht, drueben, feldVon, gefahren, gefragt, haltNachPlan, hatBeobachter, imGefecht, istMatt, istRad, istSichtbar, kaempft, kampfkraft, karteVon, kostenfeld, naechsterSchritt, offen, ort, ortswert, planVon, plane, plaeneFuer, punkt, schweigt, sekunde, stufe, suche, takte, viertelVon, weitZu, wegzeit, werteAus,
   type Haus, type Schlacht, type Truppenbefehl, type Verband, type Zustand,
 } from './logik/schlacht';
 import { ARTILLERIE, GENERAL, KAMPF, SCHLACHT, TRUPPEN, VIERTELKAMPF, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
@@ -227,17 +227,19 @@ export function ansage(k: Schlacht, wir: Seite): string | null {
   if (da[0].t.halten) return sturm.length ? fuelle(ANSAGEN.kern, { v: wer(sturm.flatMap(x => x.namen)) }) : hilft ? fuelle(ANSAGEN.hilfe, { v: wer(hilft.namen), b: stadt.viertel[viertelVon(k, ort(k, plan.trupps[hilft.tr.hilft!].etappen[0]))]?.name }) : ANSAGEN.posten;
   const { tr, t, namen } = sturm[0] ?? da[0], steht = tr.verbaende.map(nr => k.verbaende[nr]).filter(kaempft).every(v => !v.weg.length);
   if (tr.sturm && tr.gegen !== undefined) return fuelle(ANSAGEN.sturm, { v: wer(namen), g: k.verbaende[tr.gegen].name });
-  return tr.gegen !== undefined && steht && uhu ? fuelle(ANSAGEN.feuer, { u: uhu.name }) : fuelle(ANSAGEN.marsch, { v: wer(namen), b: stadt.wohin[t.etappen[tr.etappe]][0] });
+  return tr.gegen !== undefined && steht && uhu ? fuelle(ANSAGEN.feuer, { u: uhu.name }) : fuelle(ANSAGEN.marsch, { v: wer(namen), b: hin(k, t.etappen[tr.etappe], tr.verbaende) });
 }
+/** Wohin es geht. Wer schon drüben ist, geht nicht noch einmal über die Brücke. */
+const hin = (k: Schlacht, o: string, leute: readonly number[]): string => { const [weg, , von] = karteVon(k).plan.wohin[o]; return von && drueben(k, leute.map(nr => k.verbaende[nr]).filter(kaempft)) ? von : weg; };
 export interface Planzeile { text: string; /** Leer, solange nur zu warten ist */ befehle: Truppenbefehl[]; /** Wer als Nächstes wohin geht */ leute: number[]; ziel: number }
 /** Was der Plan aus der Besprechung als Nächstes vorsieht. null, solange die Leute laufen oder kämpfen, und für den, der hält */
 export function planschritt(k: Schlacht, wir: Seite): Planzeile | null {
   const p = naechsterSchritt(k, wir);
   if (!p) return null;
-  const alle = k.verbaende.filter(v => v.seite === wir && v.art !== 'artillerie' && kaempft(v)), namen = p.leute.map(nr => k.verbaende[nr].name), [wohin, worauf] = karteVon(k).plan.wohin[p.ort];
+  const alle = k.verbaende.filter(v => v.seite === wir && v.art !== 'artillerie' && kaempft(v)), namen = p.leute.map(nr => k.verbaende[nr].name), worauf = karteVon(k).plan.wohin[p.ort][1];
   /* In Zehnerschritten: Die Zeile wird vorgelesen, und jede Sekunde ein neuer Satz lenkt nur ab */
   const art = p.art === 'warte' && !p.noch ? 'faehrt' : p.art, v = namen.length === alle.length && namen.length > 1 ? SCHRITTE.alle : reihum(namen);
-  return { text: fuelle(SCHRITTE[art], { v, u: p.geschuetz === undefined ? undefined : k.verbaende[p.geschuetz].name, n: Math.ceil(p.noch / 10) * 10, b: art === 'vor' || art === 'rohre' ? wohin : worauf }), befehle: p.befehle, leute: p.leute, ziel: p.ziel };
+  return { text: fuelle(SCHRITTE[art], { v, u: p.geschuetz === undefined ? undefined : k.verbaende[p.geschuetz].name, n: Math.ceil(p.noch / 10) * 10, b: art === 'vor' || art === 'rohre' ? hin(k, p.ort, p.leute) : worauf }), befehle: p.befehle, leute: p.leute, ziel: p.ziel };
 }
 export interface Anlass { nr: number; art: keyof typeof ANLAESSE; text: string }
 /** Eigene Verbände, für die gerade etwas zu entscheiden ist, das Dringendste zuerst */

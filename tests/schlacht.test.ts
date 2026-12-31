@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  alsText, anlaesse, ausText, befiehl, besprechung, ereignisse, frage, funk, gefragt, granaten, kraftstand, menuetexte, neueSchlacht, schlussbericht, schritt, SCHRITT, sprengungIn, stadtansicht, stadtstand, stadtzustand, verbandsansichten, viertelstaende, vorschau, zeitleiste, zone,
+  alsText, anlaesse, ausText, befiehl, besprechung, ereignisse, frage, funk, gefragt, granaten, kraftstand, menuetexte, neueSchlacht, planschritt, schlussbericht, schritt, SCHRITT, sprengungIn, stadtansicht, stadtstand, stadtzustand, verbandsansichten, viertelstaende, vorschau, zeitleiste, zone,
   type Befehl, type Schlacht, type Seite,
 } from '../src/schlachtsicht';
 import { werteAus } from '../src/logik/schlacht/auswertung';
@@ -226,7 +226,7 @@ describe('Stadtschlacht: Gelände, Sicht und Schaden', () => {
     const danach: string[] = [];
     for (const plan of ['bruecke', 'zange']) for (let startwert = 5100; startwert < 5110; startwert++) spiele(startwert, { a: 'knopf', plaene: [plan, 'riegel'], zeige: k => {
       const p = k.takt % 4 || k.bruecke ? null : naechsterSchritt(k, 0);
-      if (p && drueben(k, p.leute.map(nr => k.verbaende[nr]))) danach.push(p.ort);
+      if (p && drueben(k, p.leute.map(nr => k.verbaende[nr]))) { danach.push(p.ort); expect(planschritt(k, 0)!.text).not.toContain('über die Brücke'); }
     } });
     expect(danach).toContain('dom'); expect(danach).not.toContain('nordufer');
   });
