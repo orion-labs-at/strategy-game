@@ -15,7 +15,8 @@ try {
   const regiere = () => {
     for (const q of spiel.entscheidungen()) {
       if (q.art === 'innenstadt') continue;
-      const rat = q.wahlen[spiel.kabinett().rat?.wahl ?? 0], wahl = rat?.grund === null ? rat : q.wahlen.find(w => w.grund === null);
+      // Zur Armee rät niemand. Wer 1954 im Feld steht, hat Ja gesagt.
+      const rat = q.wahlen[spiel.kabinett().rat?.wahl ?? (q.armee ? 3 : 0)], wahl = rat?.grund === null ? rat : q.wahlen.find(w => w.grund === null);
       if (wahl) tue(wahl.aktion);
     }
     const { staedte } = spiel.kabinett(); if (staedte.offen) tue({ art: 'stadtfrage', stil: 'frei' });
@@ -30,6 +31,6 @@ try {
   };
   for (let i = 0; i < (FELDZUGSTAND.monat + 0.02) * 96; i++) { if (i % 24 === 2 && i < FELDZUGSTAND.monat * 96) regiere(); if (spiel.lage().ende) throw new Error('Abgewählt'); spiel.vergehe(0.25); }
   const l = spiel.lage(), text = spiel.speichern();
-  console.log(l.zeit.datum, 'Monat', l.zeit.monat, 'Zustimmung', Math.round(l.staat.zustimmung), 'Geld', Math.round(l.staat.geld), 'Häuser', l.gebaeude.length, 'Ruinen', l.gebaeude.filter(g => g.typ === 'ruine').length, 'offen', spiel.entscheidungen().map(e => e.art).join() || 'nichts', spiel.kabinett().stuehle.map(s => `${s.amt} ${s.person ?? 'leer'}`).join(', '));
+  console.log(l.zeit.datum, 'Monat', l.zeit.monat, 'Zustimmung', Math.round(l.staat.zustimmung), 'Geld', Math.round(l.staat.geld), 'Häuser', l.gebaeude.length, 'Ruinen', l.gebaeude.filter(g => g.typ === 'ruine').length, 'Divisionen', spiel.wehr()?.divisionen ?? 0, 'offen', spiel.entscheidungen().map(e => e.art).join() || 'nichts', spiel.kabinett().stuehle.map(s => `${s.amt} ${s.person ?? 'leer'}`).join(', '));
   if (process.argv[2] !== 'nur-ansehen') { writeFileSync(ZIEL, text); console.log(`${ZIEL}, ${Math.round(text.length / 1000)} KB`); }
 } finally { await vite.close(); }
