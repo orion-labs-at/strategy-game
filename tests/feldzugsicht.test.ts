@@ -168,6 +168,10 @@ describe('Vorschau und Leiste', () => {
   it('Der General nennt nur Orte seines Plans, die er jetzt angreifen kann', () => {
     for (const s of [7, 27, 31]) { const { p, f } = imKrieg(s, 60), n = kriegsleiste(p)!.general.naechste, plan = kriegsbild(p, f.generaele[0].plan)!.pfeile.filter(x => x.art === 'plan').flatMap(x => x.orte); expect(n.length).toBeGreaterThan(0); for (const o of n) { expect(f.halter[o]).toBe(1); expect(nebenan(f, o, 0).length).toBeGreaterThan(0); expect(plan).toContain(o); } }
   });
+  it('Ergeben sich an einem Ort mehrere, funkt es einmal', () => {
+    const { p, f } = imKrieg(28, 60); f.meldungen = [0, 0, 3].map((n, nr) => ({ takt: f.takt - 3 + n, was: 'ergeben' as const, ort: 13, wer: 1 as const, nr }));
+    expect(funk(p, -1e9).filter(m => m.text.includes('ergeben'))).toHaveLength(1);
+  });
   it('Der Funk meldet Neues einmal, das Neueste zuerst', () => {
     const { p, f } = imKrieg(28, 700); const l = funk(p, -1e9); expect(l.length).toBeGreaterThan(0); expect(l.length).toBeLessThanOrEqual(4); expect(new Set(l.map(m => m.schluessel)).size).toBe(l.length);
     const takte = l.map(m => parseInt(m.schluessel)); expect(takte).toEqual([...takte].sort((a, b) => b - a)); expect(funk(p, p.takt - f.takt + takte[0])).toEqual([]);

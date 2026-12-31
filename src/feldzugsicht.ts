@@ -444,7 +444,7 @@ export function dauerwort(tage: number): string { const w = Math.max(1, Math.rou
 export function funk(p: Partie, seit: number): Kriegsmeldung[] {
   const f = feldzugVon(p); if (!f) return [];
   const g = nachname(f.generaele[0].id), ab = seit - (p.takt - f.takt), l: (Kriegsmeldung & { takt: number })[] = [], sieht = (o: number): boolean => f.halter[o] === 0 || !!blick(f, 0, o);
-  for (const m of f.meldungen) if (m.takt > ab) {
+  for (const [i, m] of f.meldungen.entries()) if (m.takt > ab) {
     const wir = m.wer === 0, sag = (text: string, wie: Kriegsmeldung['wie'] = 'info', schwer = false): void => { l.push({ takt: m.takt, schluessel: `${m.takt} ${m.was} ${m.ort} ${m.nr ?? ''}`, ort: m.ort, text: fuelle(text, { o: ortsname(f, m.ort), v: m.nr === undefined ? '' : f.verbaende[m.nr].name, g }), schwer, wie }); };
     switch (m.was) {
       /* War es sein Auftrag, meldet er es gleich selbst und fragt nach dem nächsten. */
@@ -457,7 +457,8 @@ export function funk(p: Partie, seit: number): Kriegsmeldung[] {
       /* Was drüben geschieht, erfährt nur, wer daneben steht. */
       case 'kessel': if (wir) sag(KRIEGSFUNK.kessel, 'schlecht', true); else if (sieht(m.ort)) sag(KRIEGSFUNK.seinKessel, 'gut'); break;
       case 'zerschlagen': if (wir) sag(KRIEGSFUNK.zerschlagen, 'schlecht', true); else if (sieht(m.ort)) sag(KRIEGSFUNK.seinZerschlagen, 'gut'); break;
-      case 'ergeben': if (wir) sag(KRIEGSFUNK.ergeben, 'schlecht', true); else sag(KRIEGSFUNK.seinErgeben, 'gut'); break;
+      case 'ergeben': if (wir) sag(KRIEGSFUNK.ergeben, 'schlecht', true); /* Geben an einem Ort mehrere auf, ist das eine Meldung. */
+        else if (!f.meldungen.slice(0, i).some(x => x.was === 'ergeben' && x.wer === m.wer && x.ort === m.ort && m.takt - x.takt < ZEIT.schritte)) sag(KRIEGSFUNK.seinErgeben, 'gut'); break;
     }
   }
   for (const q of f.fragen) if (q.takt > ab && q.seite === 0 && q.rat && RATFUNK[q.wahl]) l.push({ takt: q.takt, schluessel: `${q.takt} ${q.wahl}`, ort: q.ort ?? null, text: fuelle(RATFUNK[q.wahl], { g, o: q.ort === undefined ? '' : ortsname(f, q.ort) }), schwer: false, wie: 'info' });

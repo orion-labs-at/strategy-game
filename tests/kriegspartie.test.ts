@@ -30,7 +30,7 @@ describe('Krieg in der Partie', () => {
   }, 60_000);
   it('Der Krieg läuft neben der Partie her und fasst ihre Wirtschaft in diesem Schritt noch nicht an', () => {
     const mit = land(12), ohne = land(12); beginneKrieg(mit); for (let i = 0; i < 300; i++) { antworte(mit); schritt(mit); schritt(ohne); }
-    const daheim = (p: Partie) => { const s = p.staaten[0]; return kopie([s.geld, s.lager, s.einwohner, s.bezirke, s.politik.stimmung, s.politik.zustimmung, Object.keys(p.gebaeude).length]); };
+    const daheim = (p: Partie) => { const s = p.staaten[0]; return kopie([s.geld, s.vorrat, s.einwohner, s.bezirke, s.politik.stimmung, s.politik.zustimmung, Object.keys(p.gebaeude).length]); };
     expect(daheim(mit)).toEqual(daheim(ohne)); expect('krieg' in ohne).toBe(false);
   }, 60_000);
   it('Solange geschossen wird, kündigt sich daheim nur Ernstes an. Im Monat nach dem Frieden steht er in der Zeitung, passend zum Ausgang', () => {

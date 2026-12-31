@@ -35,7 +35,7 @@ export function ortszettel(z: Zettelstand, tu: Zettelgriff): HTMLElement {
       v.rat && h('p', { class: 'fz-rat', 'data-merk': 'rat' }, v.rat),
     ] : [
       h('p', { 'data-merk': 'hier' }, z.wahl && z.da ? fuelle(W.gewaehlt, { n: verbaende(z.wahl) }) : z.hier ? fuelle(W.hier, { n: verbaende(z.hier) }) : W.leer), o.greiftAn === 'die' && h('p', { class: 'schlecht', 'data-merk': 'not' }, W.angegriffen), ...balken(o, halt?.kampf),
-      halt && !z.wahl && !z.waehlbar && h('p', { class: 'fz-aussicht', 'data-merk': 'urteil' }, urteilszeichen(halt.urteil), h('small', {}, `${fuelle(W.mit, { n: verbaende(halt.leute) })}${halt.kommen > 0 ? `, ${fuelle(W.kommen, { n: String(halt.kommen) })}` : ''}.`))],
+      halt && !z.wahl && !z.waehlbar && h('p', { class: 'fz-aussicht', 'data-merk': 'urteil' }, urteilszeichen(halt.urteil), h('small', {}, `${fuelle(W.mit, { n: halt.leute === 1 ? '1 Verband' : `${halt.leute} Verbänden` })}${halt.kommen > 0 ? `, ${fuelle(W.kommen, { n: String(halt.kommen) })}` : ''}.`))],
     z.fehler && h('p', { class: 'fz-nein', role: 'alert', 'data-merk': 'nein' }, z.fehler),
     z.dran && !z.wahl && h('p', { class: 'fz-dran', 'data-merk': 'dran' }, h('i', { class: 'fz-fahne', 'aria-hidden': 'true' }), seins ? W.dran : W.haelt),
     h('footer', { 'data-merk': 'fuss' }, tat && h('button', { class: 'taste haupt fz-nimm', 'data-merk': 'nimm', onclick: tat.tu }, tat.text, h('kbd', { title: 'Enter' }, '⏎')),
