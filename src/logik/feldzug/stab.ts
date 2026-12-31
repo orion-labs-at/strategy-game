@@ -35,6 +35,12 @@ export function weise(f: Feldzug, b: Feldzugbefehl): Ergebnis {
       if (eigen) f.halten = true; else teileEin(f);
       return JA;
     }
+    case 'abblasen': {
+      const l = f.verbaende.filter(v => !v.aus && v.seite === 0 && v.greift === b.ort); if (!l.length) return nein('Dort greift gerade niemand an.');
+      for (const v of l) { v.greift = -1; f.selbstAb[abschnittVon(f, v.ort)] = f.takt; }
+      if (f.auftrag === b.ort) loescheAuftrag(f);
+      f.wartet[b.ort] = f.takt + wochen(FUEHRUNG.warte); return JA;
+    }
     case 'antwort': {
       const q = f.offen, a = q?.id === b.frage ? antworten(f, 0, q) : null, z = b.ziele;
       if (!q || !a?.wahl.length) return nein('Das hat sich schon erledigt.');
@@ -95,8 +101,9 @@ export function vorgabe(f: Feldzug): Partial<Fuehrung> {
 }
 /** „Frag mich“: Der General trägt den Angriff vor und wartet auf ein Wort. Nach der Frist tut er es. */
 function traegtVor(f: Feldzug, ziel: number): boolean {
-  if (f.stufen[abschnittVon(f, ziel)] !== 'fragMich' || ziel === f.auftrag) return false;
+  if (ziel === f.auftrag) return false;
   if ((f.wartet[ziel] ?? 0) > f.takt) return true;
+  if (f.stufen[abschnittVon(f, ziel)] !== 'fragMich') return false;
   if (f.vorschlag?.ort !== ziel) f.vorschlag = { ort: ziel, ab: f.takt, bis: f.takt + wochen(FUEHRUNG.frist) };
   return f.takt < f.vorschlag.bis;
 }

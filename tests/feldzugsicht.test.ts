@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bilanz, funk, haeltAn, kriegsbild, kriegsfrage, kriegsleiste, kriegstempo, ortBei, streit, tisch, vorschau, type Kriegsbildlage } from '../src/feldzugsicht';
+import { bilanz, funk, haeltAn, haltevorschau, kriegsbild, kriegsfrage, kriegsleiste, kriegstempo, ortBei, streit, tisch, vorschau, type Kriegsbildlage } from '../src/feldzugsicht';
 import { fuehreAus, neuePartie, profilVon, type Kriegsbefehl, type Partie } from '../src/logik';
 import { antworten, aussicht, besterStoss, blick, inOrt, laufe, nebenan, netz, truppe, type Feldzug, type Verband } from '../src/logik/feldzug';
 import { feldAuf } from '../src/logik/felder';
@@ -91,10 +91,34 @@ describe('Vorschau und Leiste', () => {
         worte.add(v.urteil); if (v.rat) raete.add(v.rat.replace(/[A-ZÄÖÜ]\w+ /g, '')); expect(v.die[0]).toBeLessThanOrEqual(v.die[1]); expect(v.faktoren.length).toBeLessThanOrEqual(3); expect(Number.isInteger(v.sammeln)).toBe(true);
         for (const x of v.faktoren) { texte.add(x.text); expect(x.mal).toMatch(/^\d+,\d-fach$/); expect(parseFloat(x.mal.replace(',', '.'))).toBeGreaterThanOrEqual(1); }
         const mit = inOrt(f, nebenan(f, o, 0)[0], 0).filter(x => !x.weg.length).map(x => x.nr); if (!mit.length) return;
-        const r = aussicht(f, 0, o, mit.map(i => f.verbaende[i]) as Verband[]); expect(vorschau(p, o, mit).urteil).toBe(r >= URTEIL.gelingt ? 'gelingt' : r >= URTEIL.eng ? 'eng' : 'scheitert');
+        const r = aussicht(f, 0, o, [...new Set([...mit.map(i => f.verbaende[i]), ...truppe(f, 0).filter(x => x.greift === o)])] as Verband[]); expect(vorschau(p, o, mit).urteil).toBe(r >= URTEIL.gelingt ? 'gelingt' : r >= URTEIL.eng ? 'eng' : 'scheitert');
       });
     });
     expect(worte.size).toBe(3); expect(texte.size).toBeGreaterThan(5); expect(raete.size).toBeGreaterThan(2);
+  }, 60_000);
+  it('Ein Rat steht nur da, wo er am Urteil etwas ändert, und „dazu“ macht ihn mit einem Klick wahr', () => {
+    let dazu = 0, wachen = 0; const stufe = ['scheitert', 'eng', 'gelingt'];
+    for (const w of [12, 14, 16, 17, 18]) imKrieg(w, 700, (p, f) => {
+      if (f.takt % 31) return;
+      f.halter.forEach((s, o) => {
+        const v = vorschau(p, o); if (v.geht) return; if (v.urteil === 'gelingt' && v.rat) expect(v.rat).toBe('Erst den Nachschub frei machen.'); expect(v.dazu).toBeUndefined(); wachen += Number(v.faktoren.some(x => x.text.includes('Wachen')));
+        for (const i of s ? nebenan(f, o, 0) : []) { const mit = inOrt(f, i, 0).filter(x => x.greift < 0).map(x => x.nr), x = vorschau(p, o, mit); if (!mit.length || !x.dazu) continue; dazu++; expect(x.dazu.verbaende.some(n => mit.includes(n))).toBe(false); expect(stufe.indexOf(vorschau(p, o, [...mit, ...x.dazu.verbaende]).urteil)).toBeGreaterThan(stufe.indexOf(x.urteil)); }
+      });
+    });
+    expect(dazu).toBeGreaterThan(5); expect(wachen).toBeGreaterThan(20);
+  }, 60_000);
+  it('„Halte“ hat eine Vorschau für jeden eigenen Ort an der Linie, und ein Kampf sagt, wie er steht', () => {
+    const urteile = new Set<string>(), staende = new Set<string>(), saetze = new Set<string>();
+    for (const w of [12, 13, 14, 15, 16, 17]) imKrieg(w, 900, (p, f) => {
+      if (f.takt % 192 === 50) { const s = besterStoss(f, 0); if (s) befiehl(p, { art: 'auftrag', ort: s.ziel }); }
+      if (f.takt % 13) return;
+      const a = kriegsleiste(p)!.auftrag; if (a) saetze.add(a.satz.replace(/[A-ZÄÖÜ]\w+|\d+/g, 'x'));
+      f.halter.forEach((s, o) => {
+        const h = haltevorschau(p, o), k = s ? vorschau(p, o).kampf : h?.kampf, da = f.kaempfe.some(x => x.ort === o); expect(!!h).toBe(s === 0 && nebenan(f, o, 1).length > 0); if (!s && !h) return; expect(!!k).toBe(da && (s === 0 || !vorschau(p, o).geht));
+        if (h) { urteile.add(h.urteil); expect(h.leute).toBeGreaterThanOrEqual(inOrt(f, o, 0).length); if (!da) expect(h.urteil).toBe('haelt'); } if (k) staende.add(`${s} ${k.wie}`);
+      });
+    });
+    expect(urteile.size).toBe(3); expect(staende.size).toBe(6); expect(saetze.size).toBeGreaterThan(5);
   }, 60_000);
   it('Jeder Knopf einer Frage bringt einen Befehl mit, der geht, und nur dein Regler hält die Uhr an', () => {
     const arten = new Set<string>();

@@ -189,7 +189,7 @@ export class Tafel {
   private zettelstand(fehler: string): Zettelstand | null {
     if (this.ort < 0 || !this.lage || !this.leiste) return null;
     const ort = this.lage.orte[this.ort], hier = this.leuteIn(ort.nr), seins = ort.wer === 'die';
-    return { ort, vorschau: seins ? this.krieg.vorschau(ort.nr, this.wahl.length ? this.wahl : undefined) : null, dran: seins && this.leiste.auftrag?.ort === ort.nr, hier: hier.length, wahl: this.wahl.length, da: this.wahl.some(v => hier.includes(v)), waehlbar: !seins && hier.length > 0 && this.fuehrbar(ort), fehler };
+    return { ort, vorschau: seins ? this.krieg.vorschau(ort.nr, this.wahl.length ? this.wahl : undefined) : null, halt: seins ? null : this.krieg.haltevorschau(ort.nr), dran: this.leiste.auftrag?.ort === ort.nr, hier: hier.length, wahl: this.wahl.length, da: this.wahl.some(v => hier.includes(v)), waehlbar: !seins && hier.length > 0 && this.fuehrbar(ort), fehler };
   }
 
   /** In jedem Bild. Der Hinweis bleibt an seinem Ort, auch wenn die Karte wandert. */
@@ -307,6 +307,7 @@ export class Tafel {
   };
   private readonly zettelgriff: Zettelgriff = {
     nimm: () => { if (this.tue({ art: 'auftrag', ort: this.ort }, 'zettel')) this.fertig(); }, loesche: () => { if (this.tue({ art: 'auftrag', ort: null }, 'zettel')) this.fertig(); }, spaeher: () => { this.tue({ art: 'aufklaeren', ort: this.ort }, 'zettel'); },
+    abbrechen: () => { if (this.tue({ art: 'abblasen', ort: this.ort }, 'zettel')) this.fertig(); }, dazu: () => { this.wahl = [...new Set([...this.wahl, ...this.krieg.vorschau(this.ort, this.wahl).dazu?.verbaende ?? []])]; this.aktualisiere(); },
     angreifen: () => this.fuehre('angriff', this.ort, 'zettel'), hierher: () => this.fuehre('marsch', this.ort, 'zettel'), halt: () => { if (this.tue({ art: 'halt', verbaende: this.wahl }, 'zettel')) this.fertig(); },
     waehle: () => { this.wahl = this.leuteIn(this.ort); this.aktualisiere(); }, weiter: () => this.naechster(false, false), zu: () => { this.zu(); },
   };

@@ -67,7 +67,11 @@ export function marschweg(f: Feldzug, s: Seite, von: number, nach: number): { we
   const weg: number[] = []; for (let x = nach; x !== von; x = her[x]) weg.unshift(x);
   return { weg, tage: d[nach] };
 }
-export const marschtage = (f: Feldzug, v: Verband, ziel: number): number => marschweg(f, v.seite, v.ort, ziel)?.tage ?? Infinity;
+/** Wer schon unterwegs ist, geht erst bis zum nächsten Ort. */
+export function marschtage(f: Feldzug, v: Verband, ziel: number): number {
+  const ab = v.unterwegs ? v.weg[0] : v.ort;
+  return (v.unterwegs ? streckenwert(f, zwischen(f, v.ort, ab)).tage * (1 - v.unterwegs) : 0) + (marschweg(f, v.seite, ab, ziel)?.tage ?? Infinity);
+}
 
 export const melde = (f: Feldzug, was: Was, o: number, wer: Seite, nr?: number): void => { f.meldungen.push({ takt: f.takt, was, ort: o, wer, ...nr !== undefined && { nr } }); if (f.meldungen.length > GEDAECHTNIS) f.meldungen.shift(); };
 export function bewegeWille(f: Feldzug, s: Seite, grund: Willegrund, wieviel: number): void { f.wille[s] = klemme(f.wille[s] + wieviel, 0, 100); f.buch.rueckwille[s][grund] = (f.buch.rueckwille[s][grund] ?? 0) + wieviel; }

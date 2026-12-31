@@ -25,7 +25,19 @@ export const RICHTLINIENTEXTE: Readonly<Record<Richtlinie, string>> = { zivilist
 /** Was der General gerade sagt */
 export const LAGESAETZE = { haelt: 'Die Linie steht.', angriff: 'Wir gehen auf {o}.', kampf: 'In {o} wird gekämpft.', weicht: 'Wir müssen zurück.', kessel: 'Bei {o} kommt nichts mehr durch.', ruhig: 'Hier ist es ruhig.', schwach: 'Er ist stärker. Ich halte und warte auf eine Lücke.', matt: 'Deine Truppen greifen nicht mehr an. Sie wollen nach Hause.' };
 export const AUFTRAGSAETZE: Readonly<Record<'rettensteiner' | 'vollrath', string>> = { rettensteiner: '{o}. Gut. Ich brauche etwa {n}.', vollrath: '{o}? Bin unterwegs.' };
-export const AUFTRAG = { zuSchwach: 'Wenn du darauf bestehst. Ich warte, bis es reicht.', laeuft: 'Wir sind dran. {o} wackelt.', fertig: '{o} ist unser. Wohin jetzt?', verbaut: 'An {o} komme ich gerade nicht heran.', halte: 'Ich halte {o}.', sicher: '{o} ist sicher. Wohin jetzt?' };
+/** Was er zu seinem Auftrag sagt: woran es noch liegt und wie lange */
+export const AUFTRAG = { zuSchwach: 'Wenn du darauf bestehst. Ich warte, bis es reicht.', unterwegs: ['Ein Verband ist noch unterwegs. Etwa {n}.', '{a} Verbände sind noch unterwegs. Etwa {n}.'], muede: 'Die Leute müssen sich erst erholen.', mangel: 'Es fehlt noch Munition.', eng: 'Noch ist es mir zu knapp. Ich sammle.', fertig: '{o} ist unser. Wohin jetzt?', verbaut: 'An {o} komme ich gerade nicht heran.', halte: 'Ich halte {o}.', kommen: ['Ich halte {o}. Ein Verband kommt dazu.', 'Ich halte {o}. {a} Verbände kommen dazu.'], sicher: '{o} ist sicher. Wohin jetzt?' };
+
+/** Wie ein Kampf steht: je Balken ein Satz */
+export const KAMPFSAETZE = {
+  wir: { voran: 'Wir kommen voran. Noch etwa {n}.', steht: 'Wir kommen nicht weiter.', kippt: 'Das kippt. Noch {n}, dann brechen wir ab.' },
+  die: { voran: 'Er kommt voran. Noch etwa {n}.', steht: 'Er kommt nicht weiter.', kippt: 'Er kommt nicht durch und gibt bald auf.' },
+} as const;
+/** Woran ein Angriff gescheitert ist und was hilft */
+export const SCHEITERT = {
+  verstaerkung: 'Er hat Verstärkung bekommen. Greif auch anderswo an, dann fehlt sie ihm.', nachschub: 'Die Munition war aus. Gib den Leuten zwei Wochen.',
+  stellung: 'Er war zu tief eingegraben. Artillerie hilft.', kraft: 'Es waren zu wenige. Nimm mehr Leute mit.',
+} as const;
 
 /** Fragen, die der Krieg stellt. Je Antwort Name und Folge */
 export const FRAGENTEXTE = {
@@ -51,8 +63,8 @@ export const WILLEGRUENDE: Readonly<Record<Willegrund, string>> = { dauer: 'Der 
 export const DRUCKGRUENDE: Readonly<Record<Druckgrund, string>> = { land: 'Land in deiner Hand', seinland: 'Land in seiner Hand', gefangene: 'Gefangene', wille: 'Wer müder ist', hauptort: 'Sein Hauptort' };
 
 /** Faktoren der Vorschau */
-export const FAKTOREN = { zange: 'Von zwei Seiten', fluss: 'Über den Fluss', gebirge: 'Er steht im Gebirge', stadt: 'Er steht in der Stadt', wald: 'Er steht im Wald', graben: 'Er ist eingegraben', artillerie: 'Deine Artillerie', mangel: 'Deinen Leuten fehlt Nachschub', panzer: 'Panzer kommen dort schlecht voran', zahl: 'Mehr Leute', wenig: 'Weniger Leute' };
-export const RATSAETZE = { kessel: 'Erst den Nachschub frei machen.', mangel: 'Warte zwei Wochen, dann ist die Munition da.', dazu: 'Von {o} aus dazu, dann reicht es.', spaeher: 'Schick erst Späher. {n} Geld.', halt: 'Halt lieber. Hier gewinnst du nichts.' };
+export const FAKTOREN = { nurWachen: 'Nur Wachen im Ort', wachen: 'Dazu die Wachen im Ort', zange: 'Von zwei Seiten', fluss: 'Über den Fluss', gebirge: 'Er steht im Gebirge', stadt: 'Er steht in der Stadt', wald: 'Er steht im Wald', graben: 'Er ist eingegraben', artillerie: 'Deine Artillerie', mangel: 'Deinen Leuten fehlt Nachschub', panzer: 'Panzer kommen dort schlecht voran', zahl: 'Mehr Leute', wenig: 'Weniger Leute' };
+export const RATSAETZE = { kessel: 'Erst den Nachschub frei machen.', mangel: 'Warte zwei Wochen, dann ist die Munition da.', dazu: 'Von {o} aus dazu, dann reicht es.', spaeher: 'Schick erst Späher, dann weißt du es genauer.', halt: 'Halt lieber. Hier gewinnst du nichts.' };
 export const GEHT_NICHT = { eigen: 'Der Ort gehört dir schon.', weit: 'Dafür muss jemand direkt daneben stehen.', niemand: 'Dafür ist gerade niemand frei.', matt: LAGESAETZE.matt };
 
 /** Funk: eigener Vorteil und eigener Schaden. `{v}` nur für eigene Verbände */
@@ -82,16 +94,16 @@ export const ERFUNDEN = 'Erfundener Streit. In keinem Geschichtsbuch zu finden.'
 /* ---------- Bedienung ---------- */
 /** Kriegsziele in der Leiste und auf den Haken im Kriegsrat. Der ganze Satz steht im Hinweis dazu. */
 export const ZIELKURZ: Readonly<Record<string, string>> = { frei: 'Freie Straßen', dreiwasser: 'Dreiwasser', sperre: 'Talsperre', aufloesung: 'Zwischenland auflösen' };
-export const URTEILSWORTE = { gelingt: 'Gelingt wohl', eng: 'Wird eng', scheitert: 'Scheitert wohl' } as const;
+export const URTEILSWORTE = { gelingt: 'Gelingt wohl', eng: 'Wird eng', scheitert: 'Scheitert wohl', haelt: 'Hält wohl', faellt: 'Fällt wohl' } as const;
 export const KASSENNAMEN: readonly [string, string, string] = ['Sparsam', 'Normal', 'Alles'];
 /** Was die drei Schalter im Krieg heißen. Ihre Namen kommen aus dem Kabinett. */
-export const FUEHRTEXTE = { machDu: 'Er führt hier allein. Dein Auftrag gilt trotzdem.', fragMich: 'Er fragt vor jedem Angriff. Nach einer Woche tut er es.', ichSelbst: 'Hier gibst du Marsch, Angriff und Halt. Klick erst deine Leute an, dann das Ziel.' } as const;
+export const FUEHRTEXTE = { machDu: 'Er führt hier allein. Dein Auftrag gilt trotzdem.', fragMich: 'Er fragt, bevor er einen besetzten Ort angreift. Nach einer Woche tut er es. Leere Orte nimmt er mit.', ichSelbst: 'Hier gibst du Marsch, Angriff und Halt. Klick erst deine Leute an, dann das Ziel.' } as const;
 /** Alles, was auf Leiste, Karte, Zettel und Blättern steht. {a} und {b} sind Zahlen. */
 export const KRIEGSWORTE = {
   leiste: { krieg: 'Krieg im Zwischenland', monat: '{n}. Monat', name: 'Der Krieg auf einen Blick', ziele: 'Ziele', deinWille: 'Dein Kriegswille', seinWille: 'Seiner', wohl: 'wohl', gefallen: 'Gefallene', zivil: 'Zivilisten', tisch: 'An den Tisch', ruft: 'Er will reden', waren: 'Waren', warenTitel: 'Vorräte und Bauen zurückholen', zurueck: ['Zum ', 'Krieg'], zeit: 'Kriegszeit', steht: 'Uhr steht' },
   karte: { name: 'Dein General', auftrag: 'Sein Auftrag', nimm: 'Nimm {o}', halte: 'Halte {o}', ohne: 'Kein Auftrag. Klick einen orangen Ort an.', loeschen: 'Auftrag löschen', mehr: 'Mehr', weniger: 'Zurück', wartet: 'Offen: {n}', funk: 'Funk', wer: 'Wer führt hier?', will: '{g} will {o} nehmen.', noch: 'Er wartet noch {n} Tage.', nochEinen: 'Er wartet noch einen Tag.', ja: 'Ja', anderes: 'Anderes Ziel', warte: 'Warte' },
-  mehr: { kasse: 'Kriegskasse', imMonat: '{a} Geld und {b} Leute im Monat', da: 'Da sind {a} Geld, {b} Material, {n} Rekruten.', vorgaben: 'Vorgaben, höchstens zwei', ausbilden: 'Neuer Verband', dauert: '{n} Monate', unterwegs: 'In Ausbildung', plan: 'Plan' },
-  zettel: { nimm: 'Nimm {o}', dran: 'Er ist schon dran.', zurueck: 'Auftrag löschen', spaeher: 'Späher', kostet: '{n} Geld', genau: 'Späher waren da.', dauer: 'Dauert etwa {n}.', nie: 'So kommt ihr nicht durch.', deins: 'Deins', seins: 'Seins', hier: 'Hier: {n}', leer: 'Hier steht niemand.', angegriffen: 'Er greift hier an.', waehlen: 'Alle hier wählen', gewaehlt: '{n} gewählt. Klick auf ihr Ziel.', angreifen: 'Angreifen', hierher: 'Hierher', halt: 'Halt', weiter: 'Nächster Ort' },
+  mehr: { kasse: 'Kriegskasse', imMonat: '{a} Geld und {b} Leute im Monat', einmal: 'Kostet einmal {n} Kriegswillen.', da: 'Da sind {a} Geld, {b} Material, {n} Rekruten.', vorgaben: 'Vorgaben, höchstens zwei', ausbilden: 'Neuer Verband', dauert: '{n} Monate', fehlt: 'Es fehlen {n}.', voll: 'Beide Kasernen sind belegt.', merkt: 'Was du vormerkst, kommt als Nächstes dran.', vormerken: 'vormerken', vorgemerkt: 'vorgemerkt', keine: 'Dafür brauchst du deine Kaserne.', unterwegs: 'In Ausbildung', plan: 'Plan' },
+  zettel: { nimm: 'Nimm {o}', halte: 'Halte {o}', haelt: 'Er hält den Ort für dich.', mit: 'Mit {n}', kommen: '{n} unterwegs', abbrechen: 'Abbrechen', dazu: 'Von {o} dazu', dran: 'Er ist schon dran.', zurueck: 'Auftrag löschen', spaeher: 'Späher', kostet: '{n} Geld', genau: 'Späher waren da.', dauer: 'Dauert etwa {n}.', nie: 'So kommt ihr nicht durch.', deins: 'Deins', seins: 'Seins', hier: 'Hier: {n}', leer: 'Hier steht niemand.', angegriffen: 'Er greift hier an.', waehlen: 'Alle hier wählen', gewaehlt: '{n} gewählt. Klick auf ihr Ziel.', angreifen: 'Angreifen', hierher: 'Hierher', halt: 'Halt', weiter: 'Nächster Ort' },
   hinweis: { farben: 'Blau ist deins, Orange seins.', klick: 'Klick auf {o}.', taste: 'Oder Taste O' },
   blatt: { schau: 'Zeig auf einen Plan, dann liegt sein Pfeil auf der Karte.', ziele: 'Was willst du am Ende?', nimm: 'Diesen Plan', raet: '{g} rät dazu.', spaeter: 'Später', steht: 'Die Uhr steht so lange.', laeuft: 'Ohne Antwort entscheidet dein General.' },
   tisch: { kopf: 'Am Tisch mit Halmstätt', deine: 'Das willst du', seine: 'Das bekommt er', waage: 'Was für dich spricht', du: 'Du', er: 'Er', geht: 'Gibt er her', steht: 'Steht dir zu', heute: 'Heute nicht', erst: 'Erst {o} nehmen', einer: 'Nimm noch einen Ort', mehrere: 'Nimm noch ein paar Orte', streichen: 'Streichen', streichtitel: 'Darauf verzichten. Dann wird es höchstens ein Teilerfolg.', kaempfen: 'Weiterkämpfen', kostet: 'Kostet {n} Kriegswillen', spaeter: 'Später', unterschreiben: 'Unterschreiben', aufstehen: 'Aufstehen', raet: '{g} würde unterschreiben.', raetAb: '{g} würde weitermachen.', nichts: 'Heute gibt es nichts zu unterschreiben.' },

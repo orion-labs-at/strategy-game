@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bilanz, dauerwort, GENERALSNAMEN, KRIEGSWORTE, kriegsbild, kriegsfrage, kriegsleiste, kriegsstube, tisch, vorschau } from '../src/feldzugsicht';
+import { bilanz, dauerwort, GENERALSNAMEN, haltevorschau, KRIEGSWORTE, kriegsbild, kriegsfrage, kriegsleiste, kriegsstube, tisch, vorschau } from '../src/feldzugsicht';
 import { fuehreAus, neuePartie, profilVon, type Kriegsbefehl, type Partie } from '../src/logik';
 import { antworten, laufe, type Feldzug } from '../src/logik/feldzug';
 import { beginneKrieg } from '../src/logik/krieg';
@@ -45,7 +45,7 @@ describe('Kriegsrat', () => {
 
 describe('Im Krieg', () => {
   const p = krieg((_, f) => !f.offen && f.takt > 60), l = kriegsleiste(p)!, lage = kriegsbild(p)!;
-  const zettel = (nr: number, mehr: Partial<Zettelstand> = {}): Zettelstand => { const ort = lage.orte[nr]; return { ort, vorschau: ort.wer === 'die' ? vorschau(p, nr) : null, dran: false, hier: 0, wahl: 0, da: false, waehlbar: false, fehler: '', ...mehr }; };
+  const zettel = (nr: number, mehr: Partial<Zettelstand> = {}): Zettelstand => { const ort = lage.orte[nr]; return { ort, vorschau: ort.wer === 'die' ? vorschau(p, nr) : null, halt: haltevorschau(p, nr), dran: false, hier: 0, wahl: 0, da: false, waehlbar: false, fehler: '', ...mehr }; };
 
   it('steht der eigene Wille genau da und seiner nur geschätzt', () => {
     const text = bau(leistenbild(l, false, false, false, { tisch() {}, waren() {} })).text;
@@ -62,6 +62,18 @@ describe('Im Krieg', () => {
       expect(haupt).toHaveLength(1); expect(haupt[0].text).toContain(`Nimm ${o.name}`); haupt[0].onclick!(); haupttat(z, tu)!.tu(); expect(rufe).toEqual([['nimm'], ['nimm']]);
       expect(e.text).not.toMatch(/undefined|NaN|\{\w+\}/); expect(e.alle('fz-urteil')).toHaveLength(1);
     }
+  });
+  it('hat auch ein eigener Ort an der Linie einen großen Knopf: Halte ihn', () => {
+    const o = lage.orte.find(x => haltevorschau(p, x.nr))!, { tu, rufe } = griff<Parameters<typeof ortszettel>[1]>(), e = bau(ortszettel(zettel(o.nr), tu));
+    expect(knopf(e, 'nimm').text).toContain(`Halte ${o.name}`); expect(e.text).toContain('Hält wohl'); knopf(e, 'nimm').onclick!(); expect(rufe).toEqual([['nimm']]);
+    const dran = bau(ortszettel(zettel(o.nr, { dran: true }), tu)); expect(knopf(dran, 'nimm')).toBeUndefined(); expect(knopf(dran, 'loeschen')).toBeTruthy();
+    const unser = { ...lage.orte.find(x => x.wer === 'die' && !vorschau(p, x.nr).geht)!, umkaempft: true, greiftAn: 'wir' as const }, k = bau(ortszettel({ ...zettel(unser.nr), ort: unser, dran: true }, tu)); knopf(k, 'abbrechen').onclick!(); expect(rufe.at(-1)).toEqual(['abbrechen']); expect(knopf(k, 'loeschen')).toBeUndefined();
+  });
+  it('merkt ein Knopf vor, wofür das Geld noch fehlt', () => {
+    const q = JSON.parse(JSON.stringify(p)) as Partie; q.krieg!.feldzug!.mittel[0].geld = 3; const s = kriegsstube(q)!, { tu, rufe } = griff<Parameters<typeof generalskarte>[3]>(), e = bau(generalskarte(l, { ...ruhe, mehr: true }, s, tu));
+    expect(knopf(e, 'panzer').hasAttribute('disabled')).toBe(false); expect(e.text).toContain('Es fehlen'); knopf(e, 'panzer').onclick!(); expect(rufe).toEqual([['befiehl', { art: 'wunsch', was: 'panzer' }]]);
+    befiehl(q, { art: 'wunsch', was: 'panzer' }); const w = kriegsstube(q)!.waffen.find(x => x.was === 'panzer')!; expect([w.wunsch, w.befehl]).toEqual([true, { art: 'wunsch', was: null }]);
+    expect(e.text).toContain('Alles: Kostet einmal 4 Kriegswillen.');
   });
   it('sagt der Zettel, warum ein Ort nicht geht, statt einen Knopf ohne Wirkung zu zeigen', () => {
     for (const o of lage.orte.filter(x => x.wer === 'die')) { const v = vorschau(p, o.nr); if (!v.geht) continue; const z = zettel(o.nr); expect(haupttat(z, griff<Parameters<typeof ortszettel>[1]>().tu)).toBeNull(); expect(bau(ortszettel(z, griff<Parameters<typeof ortszettel>[1]>().tu)).text).toContain(v.geht); }

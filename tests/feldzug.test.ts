@@ -100,6 +100,15 @@ describe('Feldzug: Du führst deinen General', () => {
     }
     expect(mehr).toBeGreaterThan(3);
   }, 60_000);
+  it('Abbrechen holt alle zurück, und der General fängt dort drei Wochen lang nicht von selbst wieder an', () => {
+    let faelle = 0;
+    for (let i = 0; i < 12; i++) {
+      const f = mitten(20_180 + i, 60); for (let n = 0; n < 900 && !f.kaempfe.some(k => k.von === 0); n++) { laufe(f); if (f.offen) ueberlasse(f); if (f.offen) delete f.offen; } const k = f.kaempfe.find(x => x.von === 0); if (!k) continue;
+      expect(weise(f, { art: 'abblasen', ort: k.ort }).ok).toBe(true); expect(weise(f, { art: 'abblasen', ort: k.ort }).ok).toBe(false); faelle++;
+      for (let n = 0; n < 70 && f.halter[k.ort]; n++) { laufe(f); if (f.offen) delete f.offen; expect(f.verbaende.some(v => !v.aus && v.seite === 0 && v.greift === k.ort)).toBe(false); }
+    }
+    expect(faelle).toBeGreaterThan(8);
+  }, 60_000);
   it('Ein Wunsch für die Kaserne kommt als Nächstes dran und ist damit erledigt', () => {
     const f = mitten(20_160, 100); f.mittel[0] = { geld: 300, material: 40, rekruten: 4 }; f.ausbildung = [];
     expect(weise(f, { art: 'wunsch', was: 'reiter' as never }).ok).toBe(false); expect(weise(f, { art: 'wunsch', was: 'panzer' }).ok).toBe(true); expect(feldzugHeil(f)).toBe(true);

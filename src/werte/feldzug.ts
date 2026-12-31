@@ -115,6 +115,8 @@ export const KRIEGSZIELE: readonly Kriegsziel[] = [
 ];
 /** Verhältnis der Kräfte, ab dem es wohl gelingt oder eng wird. Gemessen fallen in drei Monaten drei von vier, die Hälfte und ein Viertel, denn er schickt Verstärkung. */
 export const URTEIL = { gelingt: 2, eng: 1 };
+/** Ob ein eigener Ort hält. Wo niemand angreift, hält er. Gemessen fällt unter Angriff bis `eng` einer von acht, bis `faellt` jeder dritte, danach die Hälfte. Ab dem Verhältnis `sicher` fällt keiner. */
+export const HALTURTEIL = { eng: 50, faellt: 85, sicher: 2 };
 /** Ein voller Verband in Menschen. Von verlorener Stärke ist ein Fünftel gefallen, der Rest nach drei Monaten daheim. */
 export const MENSCHEN = { verband: 10_000, gefallen: 0.2, /** Seine Gefallenen zählt im Krieg niemand genau */ runden: 100, seine: 500, /** Ab so vielen Gefallenen sagt Vollrath, dass er zu schnell war */ viele: 8000 };
 /** Drei Material sind ein Stahl und fünf Güter. */

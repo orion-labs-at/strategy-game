@@ -71,6 +71,7 @@ export type Feldzugbefehl =
   | { art: 'halt'; verbaende: number[] }
   | { art: 'ausbilden'; was: Waffe; ort: number; schnell?: boolean }
   | { art: 'aufklaeren'; ort: number }
+  | { art: 'abblasen'; ort: number }
   | { art: 'wunsch'; was: Waffe | null }
   | { art: 'plan'; plan: string }
   | { art: 'streichen'; ziel: string }

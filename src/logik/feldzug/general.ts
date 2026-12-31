@@ -115,7 +115,9 @@ export function denke(f: Feldzug, s: Seite, vorgabe: Partial<Fuehrung> = {}): vo
   const { ziel, aus, etappe } = stoss, hinzu = (v: Verband): boolean => aus.includes(ziehtNach(v)!);
   if (etappe >= 0 && etappe !== g.etappe) { g.etappe = etappe; g.etappeAb = f.takt; }
   if (a.klaert && !kennt(f, s, ziel) && m.geld > GENERAL.spaeher) befiehl(f, s, { art: 'aufklaeren', ort: ziel });
-  for (const v of stossend) if (frei.has(v) && !aus.includes(v.ort) && kannStossen(v)) {
+  /* Wer eingeteilt und gerade anderswohin unterwegs ist, biegt gleich ab. */
+  const falsch = (v: Verband): boolean => !!a.trupp?.includes(v.nr) && ziel === a.auftrag && v.weg.length > 0 && !hinzu(v);
+  for (const v of stossend) if ((frei.has(v) && !aus.includes(v.ort) || falsch(v)) && kannStossen(v)) {
     const hin = aus.map(i => ({ i, t: tage(v.ort, i) + GENERAL.stau * Math.max(0, inOrt(f, i, s).length + mein.filter(x => ziehtNach(x) === i).length - 2) })).filter(x => x.t < Infinity).sort((x, y) => x.t - y.t)[0];
     if (hin) schicke([v], hin.i);
   }

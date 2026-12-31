@@ -1,4 +1,4 @@
-import { FUEHRTEXTE, KRIEGSWORTE, nachname, URTEILSWORTE, type Abgabe, type Abschnittsicht, type Kriegsbefehl, type Kriegsleiste, type Kriegsstube, type Urteil } from '../../feldzugsicht';
+import { FUEHRTEXTE, KRIEGSWORTE, nachname, URTEILSWORTE, type Abgabe, type Abschnittsicht, type Kriegsbefehl, type Kriegsleiste, type Halturteil, type Kriegsstube, type Urteil } from '../../feldzugsicht';
 import { fuelle, STUFEN } from '../../schnittstelle';
 import { ganz, h } from '../buero/baustein';
 import { kopfbild, type Kopf } from './koepfe';
@@ -6,7 +6,7 @@ import { kopfbild, type Kopf } from './koepfe';
 const W = KRIEGSWORTE.karte, M = KRIEGSWORTE.mehr;
 /** Zu jedem Wort ein Zeichen, damit die Zeile auf einen Blick zu lesen ist */
 const LAGE: Record<Abschnittsicht['lage'], [zeichen: string, art: string]> = { hält: ['=', ''], ruhig: ['·', ''], 'greift an': ['▲', 'gut'], Kampf: ['✕', 'knapp'], weicht: ['▼', 'schlecht'], eingekesselt: ['!', 'schlecht'] };
-export const urteilszeichen = (u: Urteil): HTMLElement => h('b', { class: `fz-urteil ${u}` }, h('i', { 'aria-hidden': 'true' }, { gelingt: '✓', eng: '≈', scheitert: '✕' }[u]), URTEILSWORTE[u]);
+export const urteilszeichen = (u: Urteil | Halturteil): HTMLElement => h('b', { class: `fz-urteil ${u}` }, h('i', { 'aria-hidden': 'true' }, { gelingt: '✓', haelt: '✓', eng: '≈', scheitert: '✕', faellt: '✕' }[u]), URTEILSWORTE[u]);
 
 export interface Kartenstand {
   /** Dieser Abschnitt ist aufgeklappt, sonst -1 */ offen: number; mehr: boolean;
@@ -36,11 +36,12 @@ function vorschlag(l: Kriegsleiste, tu: Kartengriff): HTMLElement | null {
     h('div', { class: 'reihe' }, h('button', { class: 'taste haupt', 'data-merk': 'ja', onclick: () => tu.befiehl({ art: 'vorschlag', wahl: 'ja' }) }, W.ja), h('button', { class: 'taste', 'data-merk': 'anderes', onclick: () => tu.anderes(v.ort) }, W.anderes), h('button', { class: 'taste', 'data-merk': 'warte', onclick: () => tu.befiehl({ art: 'vorschlag', wahl: 'warte' }) }, W.warte)));
 }
 function mehr(l: Kriegsleiste, s: Kriegsstube, tu: Kartengriff): HTMLElement {
-  const kasse = s.kassen.find(k => k.an)!, monate = (n: number): string => n === 1 ? 'noch 1 Monat' : `noch ${n} Monate`;
+  const kasse = s.kassen.find(k => k.an)!, teuer = s.kassen.find(k => k.kostet), fehlt = s.waffen.filter(w => w.grund), warum = new Set(fehlt.map(w => w.grund)).size < 2 ? fehlt[0]?.grund : fehlt.map(w => `${w.name}: ${w.grund}`).join(' '), monate = (n: number): string => n === 1 ? 'noch 1 Monat' : `noch ${n} Monate`;
   return h('div', { class: 'fz-stube', 'data-merk': 'stube' },
-    h('h3', {}, M.kasse), wahlreihe(M.kasse, 'kasse', s.kassen.map(k => ({ id: `k${k.stufe}`, text: k.name, titel: fuelle(M.imMonat, { a: k.geld, b: ganz(k.leute) }), an: k.an, tu: () => tu.befiehl({ art: 'kasse', stufe: k.stufe }) }))), h('p', {}, fuelle(M.imMonat, { a: kasse.geld, b: ganz(kasse.leute) })),
+    h('h3', {}, M.kasse), wahlreihe(M.kasse, 'kasse', s.kassen.map(k => ({ id: `k${k.stufe}`, text: k.name, titel: fuelle(M.imMonat, { a: k.geld, b: ganz(k.leute) }) + (k.kostet ? `. ${fuelle(M.einmal, { n: k.kostet })}` : ''), an: k.an, tu: () => tu.befiehl({ art: 'kasse', stufe: k.stufe }) }))), h('p', {}, fuelle(M.imMonat, { a: kasse.geld, b: ganz(kasse.leute) }), teuer && ` ${teuer.name}: ${fuelle(M.einmal, { n: teuer.kostet })}`),
     h('h3', {}, M.vorgaben), h('div', { class: 'reihe', 'data-merk': 'vorgaben' }, ...l.richtlinien.map(r => h('button', { class: 'fz-haken', 'data-merk': r.id, role: 'checkbox', 'aria-checked': String(r.an), onclick: () => tu.befiehl({ art: 'richtlinie', was: r.id, an: !r.an }) }, h('i', { 'aria-hidden': 'true' }, r.an ? '✓' : ''), r.name))),
-    h('h3', {}, M.ausbilden), h('div', { class: 'fz-waffen', 'data-merk': 'waffen' }, ...s.waffen.map(w => h('button', { class: 'taste', 'data-merk': w.was, disabled: !!w.grund, title: w.grund ?? `${w.geld} Geld, ${w.material} Material, ${fuelle(M.dauert, { n: w.monate })}`, onclick: () => tu.befiehl(w.befehl) }, w.name, h('small', {}, `${w.geld} Geld`)))),
+    h('h3', {}, M.ausbilden), h('div', { class: 'fz-waffen', 'data-merk': 'waffen' }, ...s.waffen.map(w => h('button', { class: `taste${w.wunsch ? ' an' : ''}`, 'data-merk': w.was, disabled: !w.geht, 'aria-pressed': String(w.wunsch), title: `${w.geld} Geld, ${w.material} Material, ${fuelle(M.dauert, { n: w.monate })}${w.grund ? `. ${w.grund}` : ''}`, onclick: () => tu.befiehl(w.befehl) }, w.name, h('small', {}, w.wunsch ? M.vorgemerkt : w.grund ? M.vormerken : `${w.geld} Geld`)))),
+    warum && h('p', { 'data-merk': 'warum' }, s.waffen.some(w => w.geht) ? `${warum} ${M.merkt}` : warum),
     h('p', {}, s.kommt.length ? `${M.unterwegs}: ${s.kommt.map(k => `${k.name}, ${monate(k.monate)}`).join('. ')}` : fuelle(M.da, { a: ganz(s.da.geld), b: ganz(s.da.material), n: String(s.da.rekruten).replace('.', ',') })),
     h('h3', {}, M.plan), wahlreihe(M.plan, 'plan', s.plaene.map(p => ({ id: p.id, text: p.name, titel: p.folge, an: p.an, tu: () => tu.befiehl({ art: 'plan', plan: p.id }) }))));
 }
