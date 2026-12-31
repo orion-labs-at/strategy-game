@@ -1,17 +1,18 @@
 import { GRAFIKWAHL, type Grafikwahl } from '../ansicht/grafikstufen';
+import { FELDZUGSMENUE as KRIEG, FELDZUGSTASTEN } from '../feldzugsicht';
 import type { Lautstaerke } from '../klang/stufen';
 import { menuetexte, neueSchlacht } from '../schlachtsicht';
 import { echte, el, setze } from './dom';
 import type { Einstellungen } from './einstellungen';
-import { MITREDENLISTE, REGLERTEXT } from '../schnittstelle';
+import { fuelle, MITREDENLISTE, REGLERTEXT } from '../schnittstelle';
 import { MENUE as GEFECHTSMENUE, STEUERUNG as GEFECHTSTASTEN, WAHL } from './gefecht/texte';
-import { eintrag, freierEigener, hebeAuf, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Platz } from './speicher';
+import { EIGENE, eintrag, freierEigener, hebeAuf, imFeldzug, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Eintrag, type Platz } from './speicher';
 import { zufaelligerStartwert, type Leitstand } from './leitstand';
 import { Staatseditor } from './staatseditor';
 
 /** `gefecht` ist das Menü mitten in der Stadtschlacht. */
 type Anlass = 'start' | 'pause' | 'gefecht';
-type Seite = 'haupt' | 'gefecht' | 'europa' | 'einstellungen' | 'steuerung' | 'beenden';
+type Seite = 'haupt' | 'gefecht' | 'feldzug' | 'europa' | 'einstellungen' | 'steuerung' | 'beenden';
 
 /** Tasten, die nur in einem der beiden Umfänge gelten, sind mit ihm gekennzeichnet. */
 const STEUERUNG: [string, string, ('land' | 'europa')?][] = [
@@ -34,6 +35,9 @@ const STEUERUNG: [string, string, ('land' | 'europa')?][] = [
 ];
 
 const GRAFIK: Record<Grafikwahl, string> = { auto: 'Automatisch', einfach: 'Einfach', mittel: 'Mittel', schoen: 'Schön' };
+
+/** Woran man einen Stand erkennt. Der Feldzug aus dem Menü heißt überall gleich. */
+const standname = (e: Eintrag): string => `${imFeldzug(e.startwert) ? `${KRIEG.titel}, ` : e.staat ? `${e.staat}, ` : ''}${e.spieldatum}`;
 
 /** Startbildschirm und Pausenmenü mit Spielständen, Einstellungen und dem Abschied für heute */
 export class Menue {
@@ -98,7 +102,7 @@ export class Menue {
     const start = this.anlass === 'start';
     this.dialog.className = `menue ${start && this.seite !== 'europa' ? 'start' : ''} s-${this.seite}`;
     if (this.seite === 'europa') { this.maleEuropa(); return; }
-    this.dialog.replaceChildren(el('div', { class: 'inhalt' }, ...echte({ haupt: () => start ? this.startseite() : this.anlass === 'gefecht' ? this.gefechtsseite() : this.pausenseite(), gefecht: () => this.seitenwahl(), einstellungen: () => this.einstellungen(), steuerung: () => this.steuerung(), beenden: () => this.abschied() }[this.seite]())));
+    this.dialog.replaceChildren(el('div', { class: 'inhalt' }, ...echte({ haupt: () => start ? this.startseite() : this.anlass === 'gefecht' ? this.gefechtsseite() : this.pausenseite(), gefecht: () => this.seitenwahl(), feldzug: () => this.feldzugsseite(), einstellungen: () => this.einstellungen(), steuerung: () => this.steuerung(), beenden: () => this.abschied() }[this.seite]())));
     (this.dialog.querySelector<HTMLElement>('.haupt') ?? this.dialog.querySelector<HTMLElement>('.auftrag'))?.focus({ preventScroll: true });
   }
 
@@ -110,10 +114,12 @@ export class Menue {
     const neuester = neuesterPlatz(), e = neuester && eintrag(neuester), staende = PLAETZE.filter(p => platzzustand(p) !== 'leer'), sicher = this.frage === 'neu';
     return [
       el('header', {}, el('p', { class: 'aktenzeichen' }, 'Akte 1950'), el('h1', {}, 'Eiserne Jahre')),
-      e ? el('button', { class: 'taste gross haupt', onclick: () => this.lade(neuester!) }, 'Weiterspielen', el('small', {}, `${e.staat ? `${e.staat}, ` : ''}${e.spieldatum}`)) : null,
+      e ? el('button', { class: 'taste gross haupt', onclick: () => this.lade(neuester!) }, 'Weiterspielen', el('small', {}, standname(e))) : null,
       el('button', { class: `taste gross auftrag${e ? '' : ' haupt'}${sicher ? ' gefahr' : ''}`, onclick: () => this.beginne() }, sicher ? 'Trotzdem neu anfangen?' : 'Westdeutschland 1950', el('small', {}, sicher ? 'Alle drei Plätze sind belegt. Die neue Partie überschreibt mit der Zeit deinen automatischen Stand.' : 'Die Städte liegen in Trümmern, viele Menschen haben keine Wohnung. In zweieinhalb Jahren wird gewählt.')),
       this.regler(),
-      el('button', { class: 'taste gross auftrag', onclick: () => this.geh('gefecht') }, this.schlacht.titel, el('small', {}, this.schlacht.satz)),
+      el('div', { class: 'paar' },
+        el('button', { class: 'taste gross auftrag klein', onclick: () => platzzustand('feldzug') === 'gut' ? this.geh('feldzug') : void this.beginneFeldzug() }, KRIEG.titel, el('small', {}, KRIEG.satz)),
+        el('button', { class: 'taste gross auftrag klein', onclick: () => this.geh('gefecht') }, this.schlacht.titel, el('small', {}, this.schlacht.satz))),
       staende.length ? el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...staende.map(p => this.platz(p)))) : null,
       this.hinweis,
       el('footer', {}, el('button', { class: 'verweis', onclick: () => this.geh('einstellungen') }, 'Einstellungen'), el('button', { class: 'verweis', onclick: () => this.geh('steuerung') }, 'Steuerung'), el('button', { class: 'verweis', onclick: () => this.geh('europa') }, 'Testlauf Europa mit acht Staaten')),
@@ -123,6 +129,15 @@ export class Menue {
   /** Vor dem Gefecht um Wien: angreifen oder verteidigen */
   private seitenwahl(): Node[] {
     return [this.kopf(WAHL.titel), ...this.schlacht.seiten.map(({ name, satz }, wir) => el('button', { class: 'taste gross auftrag', onclick: () => { this.schliesse(); void this.leitstand.gefecht.beginne(wir ? 1 : 0); } }, name, el('small', {}, satz)))];
+  }
+
+  /** Es gibt schon einen Feldzug. Ein neuer überschreibt ihn, und das steht vor dem Klick da. */
+  private feldzugsseite(): Node[] {
+    const stand = eintrag('feldzug')!;
+    return [this.kopf(KRIEG.titel),
+      el('button', { class: 'taste gross auftrag haupt', onclick: () => this.lade('feldzug') }, KRIEG.weiter, el('small', {}, stand.spieldatum)),
+      el('button', { class: 'taste gross auftrag', onclick: () => void this.beginneFeldzug() }, KRIEG.neu, el('small', {}, `${KRIEG.satz} ${fuelle(KRIEG.verloren, { n: stand.spieldatum })}`)),
+      el('p', { class: 'klein' }, KRIEG.danach), this.hinweis];
   }
 
   private gefechtsseite(): (Node | null)[] {
@@ -151,15 +166,15 @@ export class Menue {
           el('button', { class: 'taste gross', onclick: () => this.geh('steuerung') }, 'Steuerung'),
           el('button', { class: `taste gross${sicher ? ' gefahr' : ''}`, onclick: () => { if (!imLand) this.geh('europa'); else if (sicher) this.beginne(); else { this.frage = 'neu'; this.male(); } } }, sicher ? 'Wirklich neu anfangen?' : 'Neue Partie', sicher ? el('small', {}, this.verbleib()) : null),
           el('button', { class: 'taste gross', onclick: () => { this.geh('beenden'); } }, 'Spiel beenden', el('small', {}, 'Speichert und zeigt, was noch offen ist'))),
-        el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...PLAETZE.filter(p => p !== 'wahl' || platzzustand(p) !== 'leer').map(p => this.platz(p))), this.hinweis, el('p', { class: 'klein' }, `Startwert dieser Karte: ${lage.startwert}`))),
+        el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...PLAETZE.filter(p => p !== 'wahl' && p !== 'feldzug' || platzzustand(p) !== 'leer').map(p => this.platz(p))), this.hinweis, el('p', { class: 'klein' }, `Startwert dieser Karte: ${lage.startwert}`))),
     ];
   }
 
   private platz(p: Platz): HTMLElement {
-    const zustand = platzzustand(p), e = eintrag(p), selbst = p === 'auto' || p === 'wahl', name = PLATZNAME[p], fragt = this.frage === `lade-${p}`;
+    const zustand = platzzustand(p), e = eintrag(p), selbst = !(EIGENE as readonly Platz[]).includes(p), name = PLATZNAME[p], fragt = this.frage === `lade-${p}`;
     const wann = e && new Date(e.gespeichert).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     return el('li', {},
-      el('div', {}, el('strong', {}, name), el('span', {}, e ? `${e.staat ? `${e.staat}, ` : ''}${e.spieldatum}` : zustand === 'kaputt' ? 'nicht lesbar' : 'leer'),
+      el('div', {}, el('strong', {}, name), el('span', {}, e ? p === 'feldzug' ? e.spieldatum : standname(e) : zustand === 'kaputt' ? 'nicht lesbar' : 'leer'),
         zustand === 'kaputt' ? el('small', { class: 'nein' }, 'Dieser Spielstand ist beschädigt.') : zustand === 'alt' ? el('small', { class: 'nein' }, 'Aus einer älteren Fassung des Spiels. Er lässt sich leider nicht mehr öffnen.') : fragt ? el('small', { class: 'nein' }, 'Die laufende Partie geht dabei verloren.') : e ? el('small', {}, `gespeichert ${wann}`) : null),
       el('div', { class: 'reihe' },
         this.anlass === 'pause' && !selbst && el('button', { class: 'taste', 'aria-label': `${name}: speichern`, onclick: () => this.speichere(p) }, this.frage === p ? 'Überschreiben?' : 'Speichern'),
@@ -203,7 +218,7 @@ export class Menue {
   }
 
   private steuerung(): (Node | null)[] {
-    const { umfang } = this.leitstand.lage, tasten = this.anlass === 'gefecht' ? GEFECHTSTASTEN : STEUERUNG.filter(([, , nur]) => !nur || nur === umfang);
+    const { umfang } = this.leitstand.lage, tasten = this.anlass === 'gefecht' ? GEFECHTSTASTEN : [...this.leitstand.krieg.an && this.anlass === 'pause' ? FELDZUGSTASTEN : [], ...STEUERUNG.filter(([, , nur]) => !nur || nur === umfang)];
     return [this.kopf('Steuerung'), el('dl', { class: 'tasten' }, ...tasten.map(([taste, was]) => el('div', {}, el('dt', {}, taste), el('dd', {}, was))))];
   }
 
@@ -240,7 +255,8 @@ export class Menue {
 
   /** Was beim Neuanfang mit der laufenden Partie geschieht */
   private verbleib(): string {
-    const p = this.leitstand.lage.zeit.monat ? PLAETZE.slice(2).find(x => platzzustand(x) === 'leer') : null;
+    if (imFeldzug(this.leitstand.lage.startwert)) return `Die laufende Partie bleibt auf dem Platz „${PLATZNAME.feldzug}“.`;
+    const p = this.leitstand.lage.zeit.monat ? EIGENE.find(x => platzzustand(x) === 'leer') : null;
     return p ? `Die laufende Partie kommt auf ${PLATZNAME[p]}.` : 'Die laufende Partie endet damit.';
   }
 
@@ -251,6 +267,16 @@ export class Menue {
     this.leitstand.neu(zufaelligerStartwert(), 'land');
     this.schliesse();
     this.leitstand.staat.zeigeAuftritt();
+  }
+
+  /** Der eigene Stand bleibt unberührt: Der Feldzug hat seinen eigenen Platz. */
+  private async beginneFeldzug(): Promise<void> {
+    if (this.frage === 'feldzug') return;
+    this.frage = 'feldzug';
+    const stand = await import('./feldzug/feldzugstand.json?raw').then(m => m.default, () => '');
+    this.frage = '';
+    if (!stand || !this.leitstand.feldzug(stand)) { this.hinweis.textContent = KRIEG.fehlt; return; }
+    this.schliesse();
   }
 
   private neuEuropa(): void {

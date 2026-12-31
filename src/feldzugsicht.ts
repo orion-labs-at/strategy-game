@@ -4,20 +4,22 @@
  *
  * Die Oberfläche fragt über `spiel.krieg` (siehe `kriegssicht` ganz unten) und handelt mit `{ art: 'krieg', befehl }`. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
-import { feldzugVon, gefallene, spalte, zeile, type Kriegsbefehl, type Kurs, type Partie } from './logik';
+import { alsText, ausText, feldzugVon, gefallene, spalte, zeile, type Kriegsbefehl, type Kurs, type Partie } from './logik';
 import {
   abschnittVon, angebot, angriffskraft, antworten, armee, befiehl, blick, deckung, druck, durchsetzbar, inOrt, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, rechne, schaetzung, stosstrupp, streckenwert, truppe, ueberFluss, umkaempft, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
   type Abschnitt, type Feldzug, type Feldzugbefehl, type Frageart, type Richtlinie, type Seite, type Verband, type Waffe,
 } from './logik/feldzug';
 import { feldAuf, klemme, laenge } from './logik/felder';
 import { BODEN, EIGEN, GENERAL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MATERIAL, MENSCHEN, RICHTLINIENLISTE, SICHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
+import { beginneKrieg } from './logik/krieg';
 import { OSTWALD, type Feldzugkarte } from './werte/feldzugkarte';
 import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BILANZ, DRUCKGRUENDE, FAKTOREN, FRAGENTEXTE, GEHT_NICHT, GENERALSNAMEN, KASSENNAMEN, KRIEGSFUNK, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
 import type { Abgabe, Mitreden } from './werte/kabinett';
 import { fuelle } from './werte/themen';
 
 /* Bild und Bedienung holen auch ihre Worte hier, denn `werte/feldzug…` kennen sie nicht. */
-export { ERFUNDEN, FRAGENTEXTE, FUEHRTEXTE, GENERALSNAMEN, KASSENNAMEN, KRIEGSWORTE, nachname, URTEILSWORTE } from './werte/feldzugtexte';
+export { ERFUNDEN, FELDZUGSMENUE, FELDZUGSTASTEN, FRAGENTEXTE, FUEHRTEXTE, GENERALSNAMEN, KASSENNAMEN, KRIEGSWORTE, nachname, URTEILSWORTE } from './werte/feldzugtexte';
+export { FELDZUGSTAND } from './werte/feldzug';
 export type { Abgabe } from './werte/kabinett';
 export type { Abschnitt, Feldzugbefehl, Frageart, Kriegsbefehl, Kurs, Richtlinie, Waffe };
 
@@ -409,6 +411,11 @@ export function funk(p: Partie, seit: number): Kriegsmeldung[] {
 }
 
 /** So bekommt die Oberfläche den Krieg in die Hand, ohne die Partie selbst zu sehen: `spiel.krieg.leiste()`. */
+/** Der mitgelieferte Stand mit dem ersten Schuss darin. Der Startwert mischt den Krieg: Aufstellung und Plan drüben sind jedes Mal andere. `null`: Er passt nicht zu dieser Fassung des Spiels. */
+export function mitErstemSchuss(stand: string, startwert: number): string | null {
+  const e = ausText(stand); if (!e.ok) return null;
+  beginneKrieg(e.partie, {}, startwert); return alsText(e.partie);
+}
 export const kriegssicht = (p: () => Partie) => ({
   bild: (zeigtPlan?: string | null, monat?: number) => kriegsbild(p(), zeigtPlan, monat), ortBei: (feld: number) => ortBei(p(), feld), vorschau: (ort: number, mit?: readonly number[]) => vorschau(p(), ort, mit),
   leiste: () => kriegsleiste(p()), stube: () => kriegsstube(p()), frage: () => kriegsfrage(p()), haeltAn: (mitreden: Mitreden) => haeltAn(p(), mitreden), tempo: () => kriegstempo(p()),

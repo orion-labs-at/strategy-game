@@ -3,7 +3,7 @@ import { Lagebericht } from './lagebericht';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_KRIEG, AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
 import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
@@ -23,7 +23,8 @@ import { Kopfleiste } from './kopfleiste';
 import { Kurioses } from './kurioses';
 import { Marktfenster } from './marktfenster';
 import { Menue } from './menue';
-import { lade, speichere, type Platz } from './speicher';
+import { mitErstemSchuss } from '../feldzugsicht';
+import { lade, selbsttaetig, speichere, type Platz } from './speicher';
 import { Ende } from './ende';
 import { Schlange } from './schlange';
 import { Staatsbuero } from './staatsbuero';
@@ -207,7 +208,7 @@ export class Leitstand {
   }
 
   /** Eine verlorene Partie überschreibt den letzten guten Stand nicht. Sonst gäbe es nach einer Niederlage kein Zurück. */
-  sichere(): string | null { return this.lage.ende ? null : speichere('auto', this.spiel); }
+  sichere(): string | null { return this.lage.ende ? null : speichere(selbsttaetig('auto', this.lage.startwert), this.spiel); }
 
   private bild(t: number): void {
     const vergangen = Math.min(0.25, (t - this.letzteZeit) / 1000), vorher = this.lage.zeit.monat, laeuft = this.laeuft, gestreckt = this.spiel.krieg.tempo();
@@ -219,9 +220,9 @@ export class Leitstand {
     this.lage = this.spiel.lage();
     const monat = this.lage.zeit.monat;
     if (monat !== vorher) {
-      if (monat % AUTOSPEICHERN_MONATE === 0) this.sichere();
+      if (monat % (this.krieg.an ? AUTOSPEICHERN_KRIEG : AUTOSPEICHERN_MONATE) === 0) this.sichere();
       // Einen Monat vor der Wahl entsteht ein eigener Stand, damit sich der letzte Wahlkampf wiederholen lässt.
-      if (this.imLand && this.lage.staat.wahlIn === 1 && !this.lage.staat.frei && !this.lage.ende) speichere('wahl', this.spiel);
+      if (this.imLand && this.lage.staat.wahlIn === 1 && !this.lage.staat.frei && !this.lage.ende) speichere(selbsttaetig('wahl', this.lage.startwert), this.spiel);
     }
 
     const k = this.kamera, ruhig = this.ruhig.matches;
@@ -628,6 +629,17 @@ export class Leitstand {
     this.spiel = neuesSpiel(startwert, profil, umfang);
     if (umfang === 'land') this.befiehl({ art: 'mitreden', wie: this.einstellungen.mitreden });
     this.raeumeAuf();
+  }
+
+  /** Der mitgelieferte Stand, in dem gerade der erste Schuss fällt. `false`: Er ließ sich nicht laden, und die laufende Partie geht weiter. */
+  feldzug(stand: string): boolean {
+    const text = mitErstemSchuss(stand, zufaelligerStartwert());
+    if (!text || !this.spiel.laden(text).ok) return false;
+    this.tue({ art: 'mitreden', wie: this.einstellungen.mitreden });
+    this.tue({ art: 'pause', an: false });
+    this.raeumeAuf();
+    this.sichere();
+    return true;
   }
 
   /** Gibt einen Fehlertext zurück oder null. Geladene Partien starten in Pause. */

@@ -1,10 +1,14 @@
+import { FELDZUGSTAND } from '../feldzugsicht';
 import { STANDFASSUNG, type Ergebnis, type Spiel } from '../schnittstelle';
 
-/** Zwei Plätze füllt das Spiel selbst: alle paar Monate und einmal kurz vor jeder Wahl. Drei gehören dem Spieler. */
-export const PLAETZE = ['auto', 'wahl', '1', '2', '3'] as const;
+/** Drei Plätze füllt das Spiel selbst: alle paar Monate, einmal kurz vor jeder Wahl, und einer gehört allein dem Feldzug aus dem Menü. Drei gehören dem Spieler. */
+export const PLAETZE = ['auto', 'wahl', 'feldzug', '1', '2', '3'] as const;
 export type Platz = (typeof PLAETZE)[number];
-export const PLATZNAME: Record<Platz, string> = { auto: 'Automatisch', wahl: 'Vor der Wahl', 1: 'Platz 1', 2: 'Platz 2', 3: 'Platz 3' };
-const EIGENE = ['1', '2', '3'] as const;
+export const PLATZNAME: Record<Platz, string> = { auto: 'Automatisch', wahl: 'Vor der Wahl', feldzug: 'Feldzug 1954', 1: 'Platz 1', 2: 'Platz 2', 3: 'Platz 3' };
+export const EIGENE = ['1', '2', '3'] as const;
+/** Der mitgelieferte Feldzug schreibt nur auf seinen Platz. So überschreibt er nie die Partie, die der Spieler selbst begonnen hat. */
+export const imFeldzug = (startwert: number): boolean => startwert === FELDZUGSTAND.startwert;
+export const selbsttaetig = (platz: 'auto' | 'wahl', startwert: number): Platz => imFeldzug(startwert) ? 'feldzug' : platz;
 
 export interface Eintrag {
   spieldatum: string;
@@ -72,7 +76,7 @@ export const neuesterPlatz = (): Platz | null =>
 
 /** Der jüngste selbst angelegte Stand derselben Partie, der vor diesem Monat liegt. Von dort lässt sich eine Niederlage noch abwenden. */
 export const rettung = (startwert: number, monat: number, ablage?: Ablage): { platz: Platz; eintrag: Eintrag } | null =>
-  (['wahl', 'auto'] as const).filter(p => platzzustand(p, ablage) === 'gut').map(platz => ({ platz, eintrag: eintrag(platz, ablage)! }))
+  (['wahl', 'auto', 'feldzug'] as const).filter(p => platzzustand(p, ablage) === 'gut').map(platz => ({ platz, eintrag: eintrag(platz, ablage)! }))
     .filter(x => x.eintrag.startwert === startwert && (x.eintrag.monat ?? monat) < monat).sort((a, b) => b.eintrag.monat! - a.eintrag.monat!)[0] ?? null;
 
 /** Wohin der automatische Stand kommt, bevor eine neue Partie ihn überschreibt: ein freier Platz, `null` wenn nichts zu retten ist, `voll` wenn alles belegt ist. */

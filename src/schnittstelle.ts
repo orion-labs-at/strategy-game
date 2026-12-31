@@ -25,7 +25,7 @@ import { SPIELER } from './werte/staaten';
 import { WAREN, WARENLISTE, type Mengen, type Ware } from './werte/waren';
 import { WESTDEUTSCHLAND } from './werte/westdeutschland';
 import { BETRIEB, NOTHILFE, TRAEGER, type Hilfsart } from './werte/wirtschaft';
-import { AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, TEMPI } from './werte/zeit';
+import { AUTOSPEICHERN_KRIEG, AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, TEMPI } from './werte/zeit';
 import {
   beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, stadtpost, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
   type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Stadtpost, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
@@ -47,7 +47,7 @@ export { datum } from './logik';
 /** Fassung der Spielstände. Stände mit einer anderen Zahl lassen sich nicht laden. */
 export { VERSION as STANDFASSUNG } from './logik';
 export { GELAENDE, ROHSTOFF } from './werte/karte';
-export { AUTOSPEICHERN_MONATE, TEMPI, WAREN, WARENLISTE };
+export { AUTOSPEICHERN_KRIEG, AUTOSPEICHERN_MONATE, TEMPI, WAREN, WARENLISTE };
 export type * from './weltsicht';
 export type { Ampelwert, Chronikzeile, Kernwert, Leserbrief, Termin, Terminart, Vergleich, Vergleichszeile, Wahlabend, Wendepunkt, Warum, Warumzeile, Wertfrage, Zustand } from './lagesicht';
 export type { Buerger, Wahlstand } from './logik';

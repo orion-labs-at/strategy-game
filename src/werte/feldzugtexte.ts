@@ -96,3 +96,10 @@ export const KRIEGSWORTE = {
   tisch: { kopf: 'Am Tisch mit Halmstätt', deine: 'Das willst du', seine: 'Das bekommt er', waage: 'Was für dich spricht', du: 'Du', er: 'Er', geht: 'gibt er her', gehtNicht: 'noch nicht', unterschreiben: 'Unterschreiben', aufstehen: 'Aufstehen', raet: '{g} würde unterschreiben.', raetAb: '{g} würde weitermachen.', nichts: 'Heute gibt es nichts zu unterschreiben.' },
   bilanz: { gefallen: 'Gefallene bei uns', seine: 'Gefallene drüben', zivil: 'Tote Zivilisten', dauer: 'Dauer', kosten: 'Kosten', vertrag: 'Vertrag', gruende: 'Daran lag es', heim: 'Nach Hause', rueckblick: 'Wie es dazu kam', stopp: 'Anhalten' },
 };
+
+/** Startmenü und die Seite „Steuerung“, solange Krieg ist */
+export const FELDZUGSMENUE = {
+  titel: 'Feldzug 1954', satz: 'Der Verwalter im Wald gibt die Depots nicht her. Du führst die neue Armee.', danach: 'Danach regierst du einfach weiter.',
+  weiter: 'Weiterkämpfen', neu: 'Neuer Feldzug', verloren: 'Dein letzter Feldzug vom {n} geht damit verloren.', fehlt: 'Der Feldzug lässt sich gerade nicht laden.',
+};
+export const FELDZUGSTASTEN: readonly (readonly [string, string])[] = [['Klick auf einen Ort', 'Auftrag geben'], ['O, mit Umschalt zurück', 'Nächster Ort an der Front'], ['Eingabe', 'Auftrag auf dem Zettel geben'], ['G', 'Zum General'], ['N', 'Zum Verhandlungstisch'], ['1, 2, 3', 'Auf eine Frage antworten']];

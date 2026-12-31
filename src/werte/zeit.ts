@@ -12,3 +12,5 @@ export const STARTJAHR = 1950;
 export const TEMPI = [1, 2, 4] as const;
 /** Alle so viele Spielmonate wird automatisch gespeichert. */
 export const AUTOSPEICHERN_MONATE = 6;
+/** Im Krieg dauert ein Monat dreimal so lange, deshalb öfter. */
+export const AUTOSPEICHERN_KRIEG = 2;

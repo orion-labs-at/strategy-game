@@ -123,3 +123,5 @@ export const MATERIAL = { je: 3, stahl: 1, gueter: 5 };
 export const KRIEGSTEMPO = 3;
 /** So viele Meldungen behält ein Feldzug */
 export const GEDAECHTNIS = 60;
+/** Der mitgelieferte Stand hinter „Feldzug 1954“. Im Startmenü sind alle Startwerte größer als null, deshalb ist eine Partie mit diesem immer dieser Feldzug. `monat` 56 ist der September 1954. */
+export const FELDZUGSTAND = { startwert: -1954, monat: 56, kabinett: { wirtschaft: 'vahrenkamp', finanzen: 'oelkers', inneres: 'reuschling' } } as const;

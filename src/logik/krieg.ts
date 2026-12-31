@@ -20,8 +20,8 @@ export const feldzugVon = (p: Partie): Feldzug | null => { const f = p.krieg?.fe
 export const gefallene = (punkte: number): number => punkte / 100 * MENSCHEN.verband * MENSCHEN.gefallen;
 
 /** Der erste Schuss. Von da an rechnet `kriegSchritt` mit, und auf dem Tisch liegt der Kriegsrat. */
-export function beginneKrieg(p: Partie, b: Beginn = {}): Feldzug {
-  const k = p.krieg ??= { kasse: 1 }, f = k.feldzug = neuerFeldzug((p.startwert + p.takt) | 0, { monat: monat(p) % 12, ...b });
+export function beginneKrieg(p: Partie, b: Beginn = {}, startwert = (p.startwert + p.takt) | 0): Feldzug {
+  const k = p.krieg ??= { kasse: 1 }, f = k.feldzug = neuerFeldzug(startwert, { monat: monat(p) % 12, ...b });
   delete k.ende; stelleKasse(k, k.kasse); return f;
 }
 /** Alles für die Front kostet einmal Kriegswillen, wie beim Verwalter. */
