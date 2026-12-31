@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { alsText, ausText, armeeProblem, arbeitskraefte, fuehreAus, laufendeAusgaben, monat, schritt, schritteProMonat, setzeDivisionen, soldaten, wehrkosten, westenProblem, westmaechte, type Aktion, type Partie, type Staat } from '../src/logik';
-import { amtstermine, amtszeit, wehr } from '../src/amtszeitsicht';
-import { armeefrage, entscheidungen } from '../src/weltsicht';
+import { amtstermine, amtszeit, armeefeld, wehr } from '../src/amtszeitsicht';
+import { armeefrage, armeenachtrag, entscheidungen } from '../src/weltsicht';
 import { wehrMonat } from '../src/logik/wehr';
 import { WEHR, WEHRSTIMMEN, WEHRTEXTE } from '../src/werte/amtszeit';
+import { ARMEEBLATT, ARMEEFELD, ARMEEZEILE } from '../src/werte/armeetexte';
 import { ereigniswerte } from '../src/werte/ereignisse';
 import { GRUPPENLISTE } from '../src/werte/politik';
 import { satz, zitat } from '../src/werte/themen';
@@ -90,14 +91,15 @@ describe('Die Frage nach der eigenen Armee', () => {
   it('zeigt alles, was ein Ja kostet und bringt, zwei Stimmen je Seite und keinen Rat', () => {
     const [p] = frage(), e = entscheidungen(p)[0], [spaeter, nein, frei, pflicht] = e.wahlen.map(w => w.folgen.map(f => f.text).join(' | '));
     expect(e.rat).toBeUndefined();
-    expect(spaeter).toBe('Arbeiter +1 | Unternehmer −2');
+    expect(spaeter).toBe(`Arbeiter +1 | Unternehmer −2 | ${ARMEEBLATT.offen}`);
     expect(nein).toContain('erst nach 12 Monaten und kostet 3 Punkte bei allen');
-    for (const [text, geld, lohn] of [[frei, 60, '6,75'], [pflicht, 30, '4,50']] as const) for (const teil of [`−${geld} Geld`, 'kein Zurück', '3 Divisionen in 18 Monaten, zusammen 45 Geld, 9 Stahl und 18 Arbeitskräfte', `${lohn} Geld Sold und 9 Geld aus Aufträgen`, '80 von 100 dafür']) expect(text).toContain(teil);
+    for (const [text, geld, lohn] of [[frei, 60, '6,75'], [pflicht, 30, '4,50']] as const) for (const teil of [`−${geld} Geld`, 'kein Zurück', '3 Divisionen in 18 Monaten, zusammen 45 Geld, 9 Stahl und 18 Arbeitskräfte', `${lohn} Geld Sold und 9 Geld aus Aufträgen`]) expect(text).toContain(teil);
+    expect(e.armee).toMatchObject({ westen: 80, noetig: 60, anfang: WEHR.westen.grund });
     expect([true, false].map(ja => e.armee!.stimmen.filter(x => x.dafuer === ja).length)).toEqual([2, 2]);
     expect(e.armee!.stimmen.map(x => x.figur)).toEqual(['buergermeisterin', 'unternehmer', null, null]);
   });
   it('kennt keinen Gedankenstrich, kein Wort aus der falschen Zeit und für jede Antwort drei Zeitungen', () => {
-    const { wahlen } = ereigniswerte('armee'), alles = JSON.stringify([wahlen, WEHRTEXTE, WEHRSTIMMEN]);
+    const { wahlen } = ereigniswerte('armee'), alles = JSON.stringify([wahlen, WEHRTEXTE, WEHRSTIMMEN, ARMEEBLATT, ARMEEZEILE, ARMEEFELD]);
     expect(alles).not.toMatch(/[–—]|Gastarbeiter|Wehrmacht|Reich|Führer/);
     expect(new Set(wahlen.flatMap(w => Object.values(w.presse!))).size).toBe(12);
     expect(wahlen.map(w => !!w.westen)).toEqual([false, false, true, true]);
@@ -235,6 +237,63 @@ describe('Es sich anders überlegen', () => {
     delete s.amtszeit;
     expect(mach(p, a)).toBe('Darüber wird erst noch geredet.');
     expect(mach(p, { art: 'wehrHalt', an: true })).toBe('Du hast keine Armee.');
+  });
+});
+
+describe('Das Blatt, die Zeile und das Feld', () => {
+  it('liegt vor der Antwort als Frage da und danach als Nachtrag, mit beiden Wegen zum Ja', () => {
+    const [p, s] = frage();
+    expect(armeenachtrag(p)).toBeNull();
+    for (const [wahl, wort] of [[0, 'offen gelassen'], [1, 'Nein gesagt']] as const) {
+      const [q] = frage();
+      mach(q, { art: 'entscheide', wahl });
+      const n = armeenachtrag(q)!;
+      expect(n.text).toContain(wort);
+      expect(n.text).toMatch(/^Im \S+ 19\d\d /);
+      expect(n.wahlen.map(w => w.aktion)).toEqual([{ art: 'armee', form: 'freiwillige' }, { art: 'armee', form: 'pflicht' }]);
+      expect(n.wahlen.map(w => !!w.grund)).toEqual([!!wahl, !!wahl]);
+      // Auf den Schreibtisch kommt es nie.
+      expect(entscheidungen(q).some(e => e.armee)).toBe(false);
+    }
+    mach(p, { art: 'entscheide', wahl: 2 });
+    expect(armeenachtrag(p)).toBeNull();
+    delete s.amtszeit;
+    expect(armeenachtrag(p)).toBeNull();
+  });
+  it('sagt immer, wie es mit dem Aufbau weitergeht', () => {
+    const [p, s] = mitArmee(), aufbau = () => { const { aufbau, naechste } = wehr(p)!; return [aufbau, naechste !== null]; };
+    expect(aufbau()).toEqual(['laeuft', true]);
+    s.wehr!.halt = true;
+    expect(aufbau()).toEqual(['ruht', false]);
+    delete s.wehr!.halt;
+    s.wehr!.naechster = monat(p); s.vorrat.stahl = 0;
+    expect(aufbau()).toEqual(['wartet', true]);
+    p.krieg = { kasse: 1, feldzug: { frieden: null } } as unknown as Partie['krieg'];
+    expect(aufbau()).toEqual(['krieg', false]);
+    expect(amtstermine(p).some(t => t.titel === '1. Division')).toBe(false);
+    delete p.krieg;
+    p.frei = true;
+    expect(aufbau()).toEqual(['schluss', false]);
+    setzeDivisionen(s, WEHR.soll);
+    expect(aufbau()).toEqual(['fertig', false]);
+  });
+  it('zeigt erst Pflöcke, dann Sportplatz oder Kaserne, und die Kaserne bleibt auch im freien Spiel', () => {
+    const [p, s] = frage();
+    expect(armeefeld(p)).toBeNull();
+    s.amtszeit!.vermessen = 685;
+    expect(armeefeld(p)).toMatchObject({ steht: 'pfloecke', feld: 685, stadt: 'Bremen', divisionen: 0, bau: 1 });
+    expect(armeefeld(p)!.felder).toHaveLength(4);
+    mach(p, { art: 'entscheide', wahl: 1 });
+    expect(armeefeld(p)!.steht).toBe('sportplatz');
+    const [q, t] = mitArmee(), bau = [armeefeld(q)!.bau];
+    warte(q, 3); bau.push(armeefeld(q)!.bau); warte(q, 4); bau.push(armeefeld(q)!.bau);
+    expect(bau[0]).toBe(0); expect(bau[1]).toBeCloseTo(0.5, 1); expect(bau[2]).toBe(1);
+    setzeDivisionen(t, 0);
+    expect(armeefeld(q)).toMatchObject({ steht: 'kaserne', bau: 1, divisionen: 0 });
+    delete t.amtszeit;
+    expect(armeefeld(q)!.steht).toBe('kaserne');
+    t.wehr!.feld = -1;
+    expect(armeefeld(q)).toBeNull();
   });
 });
 

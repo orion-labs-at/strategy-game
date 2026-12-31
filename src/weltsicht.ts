@@ -8,6 +8,7 @@ import {
   gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, wahlstand, armeeProblem, sold, wehrwahl, westmaechte, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { WEHR, WEHRFORMEN, WEHRSTIMMEN, WEHRTEXTE, type Wehrform } from './werte/amtszeit';
+import { ARMEEBLATT } from './werte/armeetexte';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
 import { FIGUREN, figurwerte, type Figur } from './werte/figuren';
@@ -380,7 +381,7 @@ export interface Entscheidung {
 /** Alles rund um das Ja zur Armee, für die Frage selbst und für den Knopf danach */
 export interface Armeefrage {
   /** So viele von 100 bei den Westmächten sind dafür, so viele braucht es, und woraus sich das ergibt */
-  westen: number; noetig: number; gruende: { text: string; punkte: number }[];
+  westen: number; noetig: number; anfang: number; gruende: { text: string; punkte: number }[];
   /** Vier Leute aus dem Land. `figur` ist gesetzt, wenn du sie kennst. */
   stimmen: { name: string; amt: string; figur: Figur | null; satz: string; dafuer: boolean }[];
   /** Die beiden Wege zum Ja über den Befehl `armee`, wenn schon geantwortet ist. `grund`: warum es heute nicht geht */
@@ -392,23 +393,31 @@ export function armeefrage(p: Partie): Armeefrage | null {
   if (s.wehr || !t || t.wahl === undefined && s.ereignis?.art !== 'armee') return null;
   const { wert, teile } = westmaechte(p, s);
   return {
-    westen: wert, noetig: WEHR.noetig, gruende: teile.map(({ was, punkte, n }) => ({ text: `${WEHRTEXTE.weil[was][punkte < 0 ? 1 : 0]}${n > 1 ? `, ${n} Mal` : ''}`, punkte })),
+    westen: wert, noetig: WEHR.noetig, anfang: WEHR.westen.grund, gruende: teile.map(({ was, punkte, n }) => ({ text: `${WEHRTEXTE.weil[was][punkte < 0 ? 1 : 0]}${n > 1 ? `, ${n} Mal` : ''}`, punkte })),
     stimmen: WEHRSTIMMEN.map(({ wer, satz, dafuer }) => { const f = Object.hasOwn(FIGUREN, wer) ? figurwerte(wer as Figur) : null; return { name: f?.name ?? wer, amt: f?.amt ?? '', figur: f ? wer as Figur : null, satz, dafuer }; }),
     formen: WEHRFORMEN.map(form => { const nr = wehrwahl(form), w = ereigniswerte('armee').wahlen[nr]; return { form, name: w.name, text: w.text, folgen: [...ereignisfolgen(p, s, w.folgen, -1), ...wehrfolgen(p, s, nr)], grund: armeeProblem(p, s, form) }; }),
   };
 }
-/** Was eine Antwort auf die Armeefrage über den Tag hinaus bedeutet */
+/** Ein Ja, nachdem du „Später“ oder „Nein“ gesagt hast, in derselben Form wie die Frage selbst. Liegt nie auf dem Schreibtisch, sondern wartet im Haushalt. */
+export function armeenachtrag(p: Partie): Entscheidung | null {
+  const f = armeefrage(p), t = p.staaten[SPIELER].amtszeit?.themen.find(x => x.was === 'armee'), { titel, spaeter, nein } = ARMEEBLATT.nachtrag;
+  if (!f || t?.wahl === undefined) return null;
+  return {
+    schluessel: 'armee', art: 'ereignis', titel, text: fuelle(t.wahl === 1 ? nein : spaeter, { datum: datum(t.da ?? t.ab) }), absender: null, bezirk: -1, ursache: null, erinnerung: null, in: null, armee: f,
+    wahlen: f.formen.map(({ form, name, text, folgen, grund }) => ({ name, text, folgen, grund, aktion: { art: 'armee', form } })),
+  };
+}
+/** Was eine Antwort auf die Armeefrage über den Tag hinaus bedeutet. Die Zahl der Westmächte steht daneben auf dem Blatt. */
 function wehrfolgen(p: Partie, s: Staat, nr: number): Folge[] {
-  if (!nr) return [];
+  if (!nr) return [{ text: ARMEEBLATT.offen, gut: true }];
   if (nr === 1) return [{ text: `doch noch Ja sagen geht erst nach ${WEHR.umfallenAb} Monaten und kostet ${-WEHR.umfallen} Punkte bei allen`, gut: false }];
-  const n = WEHR.soll, { wert } = westmaechte(p, s);
+  const n = WEHR.soll;
   // Ist das Ja gesperrt, zählt nur der Grund, und der soll ohne Blättern zu sehen sein.
-  if (wert < WEHR.noetig) return [];
+  if (westmaechte(p, s).wert < WEHR.noetig) return [];
   const liste: Folge[] = [
     { text: 'es gibt kein Zurück', gut: false },
     { text: `${n} Divisionen in ${n * WEHR.alle} Monaten, zusammen ${n * WEHR.geld} Geld, ${n * WEHR.stahl} Stahl und ${n * WEHR.kraefte} Arbeitskräfte`, gut: false },
     { text: `danach im Monat ${rund2(n * sold(WEHRFORMEN[nr - 2]))} Geld Sold und ${n * WEHR.auftraege} Geld aus Aufträgen`, gut: true },
-    { text: `Westmächte: ${wert} von 100 dafür, nötig sind ${WEHR.noetig}`, gut: true },
   ];
   if (s.amtszeit?.themen.some(t => t.was === 'armee' && t.wahl === 1)) liste.unshift({ text: `${zahl(kommtAn(s, WEHR.umfallen))} bei allen, weil du umfällst`, gut: false });
   return liste;

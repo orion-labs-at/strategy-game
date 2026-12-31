@@ -27,12 +27,12 @@ import { WESTDEUTSCHLAND } from './werte/westdeutschland';
 import { BETRIEB, NOTHILFE, TRAEGER, type Hilfsart } from './werte/wirtschaft';
 import { AUTOSPEICHERN_KRIEG, AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, TEMPI } from './werte/zeit';
 import {
-  armeefrage, beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, stadtpost, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
+  armeefrage, armeenachtrag, beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, stadtpost, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
   type Armeefrage, type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Stadtpost, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
 import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegnersicht';
-import { amtszeit, einweihung, urteile, wehr, werkangebot, werke, type Amtszeitansicht, type Einweihung, type Wehransicht, type Werkangebot, type Werkbild } from './amtszeitsicht';
+import { amtszeit, armeefeld, einweihung, urteile, wehr, werkangebot, werke, type Amtszeitansicht, type Armeefeld, type Einweihung, type Wehransicht, type Werkangebot, type Werkbild } from './amtszeitsicht';
 import { kriegssicht, type Kriegssicht } from './feldzugsicht';
 import { kabinett, type Kabinettsansicht } from './kabinettsicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
@@ -76,9 +76,10 @@ export { DUELLRAHMEN, GEGNERRAHMEN, gegnerworte, type Duellfrage, type Vorwurfsa
 /** Feste Worte rund um den Kabinettstisch. Fürwörter für `fuelle` gibt `ministerworte`. */
 export { AKTE, ALTNEU, AUFGABE, BERICHT, BEWERBER, ENTLASSEN, LEISTE, ministerworte, REGLERTEXT, SCHRITTE_NEU, SITZUNG, STUFEN, TISCH, treuewort, WAHLABEND, ZUSTAENDIG, type Bewerber } from './werte/kabinetttexte';
 export type { Duellausgang, Urteil as Amtsurteil } from './logik';
-export type { Amtszeitansicht, Einweihung, Stufenstoff, Wehransicht, Werkangebot, Werkbild, Wunschzeile } from './amtszeitsicht';
+export type { Amtszeitansicht, Armeefeld, Einweihung, Stufenstoff, Wehransicht, Werkangebot, Werkbild, Wunschzeile } from './amtszeitsicht';
 /** Texte und Listen rund um die zweite Amtszeit: Buch, großes Werk, Wunschzettel, Armee */
-export { AMTSTHEMEN, ANTRITT, DANK, EINWEIHUNG, REDNERLISTE, WEHRFORMEN, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCHLISTE, WUNSCHZETTEL, type Amtsthema, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+export { AMTSTHEMEN, ANTRITT, DANK, EINWEIHUNG, REDNERLISTE, WEHR, WEHRFORMEN, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCHLISTE, WUNSCHZETTEL, type Amtsthema, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+export { ARMEEBLATT, ARMEEFELD, ARMEEZEILE } from './werte/armeetexte';
 export { URTEILE, URTEILSREGEL, URTEILSTEXTE, urteilswerte, type Urteilstitel } from './werte/urteile';
 export type { Angebot, Blase, Kabinettsansicht, Lagebericht, Laune, Sitzungsansicht, Stuhlansicht, Treuefolge, Urteil } from './kabinettsicht';
 /** Personen, Ämter und Regler in Zahlen und Namen. Lebensläufe und Sprüche stehen in `werte/kabinetttexte.ts`. */
@@ -470,8 +471,12 @@ export interface Spiel {
   /** Das fertige Werk, an dem noch ein Band hängt. Sonst null */
   einweihung(): Einweihung | null;
   wehr(): Wehransicht | null;
+  /** Pflöcke, Sportplatz oder Kaserne auf der Karte. Kostet fast nichts */
+  armeefeld(): Armeefeld | null;
   /** Westmächte, Stimmen und beide Wege zum Ja. null, bevor die Frage auf dem Tisch liegt, und sobald es eine Armee gibt */
   armeefrage(): Armeefrage | null;
+  /** Das spätere Ja als Entscheidung, nach „Später“ oder „Nein“. Steht nicht bei `entscheidungen()`, denn es wartet auf niemanden */
+  armeenachtrag(): Entscheidung | null;
   /** Eine Seite im Geschichtsbuch je Amtszeit, die älteste zuerst. Auch in Europa */
   urteile(): readonly Amtsurteil[];
   /** Der Krieg auf der Karte, für Bild und Bedienung. Typen stehen in `feldzugsicht.ts` */
@@ -568,7 +573,9 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     werke: () => werke(p),
     einweihung: () => einweihung(p),
     wehr: () => wehr(p),
+    armeefeld: () => armeefeld(p),
     armeefrage: () => armeefrage(p),
+    armeenachtrag: () => armeenachtrag(p),
     urteile: () => urteile(p),
     krieg: kriegssicht(() => p),
     schnapsideen: () => schnapsansicht(p),

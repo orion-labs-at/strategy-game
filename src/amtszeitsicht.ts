@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, auftragsproblem, darfScherzen, datum, divisionProblem, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wortGilt, wunschstand,
+  angebote, auftragsproblem, darfScherzen, datum, divisionProblem, feldzugVon, laufendesWerk, ministerVon, monat, quadrat, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wortGilt, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
 import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
@@ -98,6 +98,16 @@ export interface Wehransicht {
   /** Geld im Monat */
   kostet: number; bringt: number;
   westen: number; feld: number; halt: boolean;
+  /** Wie es weitergeht. `schluss`: Im freien Spiel kommt keine mehr dazu, auch wenn noch welche fehlen. */
+  aufbau: 'laeuft' | 'wartet' | 'ruht' | 'krieg' | 'fertig' | 'schluss';
+}
+/** Das Feld der Armee, wie es auf der Karte steht. Auch im freien Spiel, dann gibt es keine `Amtszeitansicht` mehr. */
+export interface Armeefeld {
+  steht: 'pfloecke' | 'sportplatz' | 'kaserne'; stadt: string;
+  /** Links oben und alle vier Felder */
+  feld: number; felder: readonly number[];
+  /** Kaserne: 0 am Tag des Ja, 1 sobald die erste Division einzieht. Sonst immer 1 */
+  bau: number; divisionen: number;
 }
 
 const spieler = (p: Partie): Staat => p.staaten[SPIELER];
@@ -129,14 +139,14 @@ function danksatz(p: Partie, s: Staat): Wunschzeile | null {
 
 /** null in Europa, vor dem ersten Sieg und im freien Spiel */
 export function amtszeit(p: Partie): Amtszeitansicht | null {
-  const s = spieler(p), a = s.amtszeit, dank = a && danksatz(p, s), armee = a?.themen.find(t => t.was === 'armee');
+  const s = spieler(p), a = s.amtszeit, dank = a && danksatz(p, s), feld = armeefeld(p);
   if (!a) return null;
   return {
     nr: a.nr, seit: datum(a.seit), bis: datum(s.politik.wahl), ziel: fuelle(ANTRITT.ziel, { monat: datum(s.politik.wahl) }),
     wuensche: [...WUNSCHLISTE.map(was => wunschzeile(p, s, was)), ...(dank ? [dank] : [])],
     wort: a.wort ? { titel: VERSPRECHEN[a.wort.was].titel, bis: datum(a.wort.bis), steht: wortGilt(p, s, a.wort) } : null,
     themenOffen: AMTSTHEMEN.length - a.themen.filter(t => t.wahl !== undefined).length,
-    feldBeiBremen: s.wehr ? s.wehr.feld < 0 ? null : { feld: s.wehr.feld, steht: 'kaserne' } : a.vermessen === undefined ? null : { feld: a.vermessen, steht: armee?.wahl === 1 ? 'sportplatz' : 'pfloecke' },
+    feldBeiBremen: feld && { feld: feld.feld, steht: feld.steht },
     minister: AMTLISTE.map(amt => { const x = ministerVon(s, amt); return { amt, name: x ? MINISTER[x.wer].kurz : '', person: x?.wer ?? null, satz: !x ? ANTRITT.keiner : x.treue < ANTRITT.treueUnter ? ANTRITT.untreu : EID[x.wer] }; }),
   };
 }
@@ -180,11 +190,26 @@ export function einweihung(p: Partie): Einweihung | null {
   };
 }
 
-/** Monat, in dem frühestens die nächste Division steht, oder null */
-const naechsteDivision = (p: Partie, { wehr: w }: Staat): number | null => !w || w.halt || w.divisionen >= w.soll || p.frei ? null : Math.max(w.naechster, monat(p) + 1);
+/** Monat, in dem frühestens die nächste Division steht, oder null. Solange geschossen wird, kommt keine dazu. */
+const naechsteDivision = (p: Partie, { wehr: w }: Staat): number | null => !w || w.halt || w.divisionen >= w.soll || p.frei || feldzugVon(p) ? null : Math.max(w.naechster, monat(p) + 1);
 export function wehr(p: Partie): Wehransicht | null {
   const s = spieler(p), w = s.wehr, bringt = (w?.divisionen ?? 0) * WEHR.auftraege, naechster = naechsteDivision(p, s);
-  return w ? { form: w.form, divisionen: w.divisionen, soll: w.soll, naechste: naechster === null ? null : datum(naechster), wartet: naechster !== null && w.naechster <= monat(p) ? divisionProblem(s) : null, kostet: wehrkosten(s) + bringt, bringt, westen: w.westen, feld: w.feld, halt: !!w.halt } : null;
+  if (!w) return null;
+  const wartet = naechster !== null && w.naechster <= monat(p) ? divisionProblem(s) : null;
+  return {
+    form: w.form, divisionen: w.divisionen, soll: w.soll, naechste: naechster === null ? null : datum(naechster), wartet, kostet: wehrkosten(s) + bringt, bringt, westen: w.westen, feld: w.feld, halt: !!w.halt,
+    aufbau: w.divisionen >= w.soll ? 'fertig' : p.frei ? 'schluss' : w.halt ? 'ruht' : feldzugVon(p) ? 'krieg' : wartet ? 'wartet' : 'laeuft',
+  };
+}
+/** null, bevor vermessen ist, und wenn sich nirgends Platz fand. Kostet fast nichts. */
+export function armeefeld(p: Partie): Armeefeld | null {
+  const { wehr: w, amtszeit: a } = spieler(p), feld = w ? w.feld : a?.vermessen ?? -1;
+  if (feld < 0) return null;
+  // Wer im Krieg alle Divisionen verliert, behält die Gebäude.
+  return {
+    steht: w ? 'kaserne' : a!.themen.find(t => t.was === 'armee')?.wahl === 1 ? 'sportplatz' : 'pfloecke', stadt: stadtBei(p, feld), feld, felder: quadrat(feld, 2), divisionen: w?.divisionen ?? 0,
+    bau: !w || w.divisionen > 0 || w.naechster > w.ja + WEHR.alle ? 1 : Math.min(0.9, (monat(p) - w.ja) / WEHR.alle),
+  };
 }
 
 /** Die Seiten im Geschichtsbuch, die älteste zuerst */

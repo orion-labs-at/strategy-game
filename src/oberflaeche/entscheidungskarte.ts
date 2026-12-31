@@ -1,5 +1,6 @@
 import { fotografiereStadt } from '../ansicht/stadtfoto';
-import { AKTE, fuelle, GEGNERRAHMEN, zitat, type Befehl, type Entscheidung, type Stadtstil } from '../schnittstelle';
+import { AKTE, ARMEEBLATT, fuelle, GEGNERRAHMEN, zitat, type Armeefrage, type Befehl, type Entscheidung, type Stadtstil } from '../schnittstelle';
+import { armeeblatt } from './armeeblatt';
 import { gleiche, h, nochMonate } from './buero/baustein';
 import { draengt, nachEile, vonSelbst } from './buero/drang';
 import { folgenblock } from './buero/folgenblock';
@@ -69,6 +70,8 @@ export class Entscheidungskarte {
   get haelt(): boolean { return !!this.zeigt && this.offen && !this.gestempelt && this.wartetDasLand(this.zeigt); }
   /** Eine Innenstadt eilt nie. Wer sie weglegt, wird nicht weiter an sie erinnert. Sie bleibt auf dem Schreibtisch und an ihrem Rathaus. */
   readonly meldetSich = (e: Entscheidung): boolean => e.art !== 'innenstadt' || !this.spaeter.has(e.schluessel) && !grundsatz(e);
+  /** Alles, was sich aufschlagen lässt: was offen ist und das spätere Ja zur Armee, das nie von selbst kommt */
+  private finde(schluessel: string | null | undefined): Entscheidung | undefined { return schluessel === 'armee' ? this.leitstand.spiel.armeenachtrag() ?? undefined : this.leitstand.spiel.entscheidungen().find(e => e.schluessel === schluessel); }
   private rolle(): void { zeigeRest(this.kasten.querySelector('.akte-mitte')); }
 
   /** Neue oder geladene Partie: Dieselben Schlüssel stehen dort für andere Fragen. */
@@ -83,11 +86,11 @@ export class Entscheidungskarte {
   }
 
   /** Darüber wird am Kabinettstisch beraten. Dort liegt sie, nicht hier. */
-  private readonly amTisch = (e: Entscheidung): boolean => e.art === 'ereignis' && !!this.leitstand.kabinett?.sitzung;
+  private readonly amTisch = (e: Entscheidung): boolean => e.art === 'ereignis' && !e.armee && !!this.leitstand.kabinett?.sitzung;
 
   /** Schlägt eine offene Entscheidung auf, ohne Angabe die eiligste */
   oeffne(schluessel?: string): void {
-    const e = this.leitstand.spiel.entscheidungen().find(x => x.schluessel === schluessel) ?? nachEile(this.leitstand.offeneFragen())[0];
+    const e = this.finde(schluessel) ?? nachEile(this.leitstand.offeneFragen())[0];
     if (!e) return;
     if (this.amTisch(e)) { this.leitstand.staat.schlageAuf('kabinett'); return; }
     if (!this.kasten.contains(document.activeElement)) this.rufer = document.activeElement;
@@ -109,7 +112,7 @@ export class Entscheidungskarte {
     if (this.gedrueckt()) return;
     const { leitstand } = this, { lage, verdeckt, bauTyp, menue, ende, stimmung, warum } = leitstand, alle = leitstand.offeneFragen(), laut = alle.filter(x => this.meldetSich(x) && !(this.amTisch(x) && leitstand.leiste.spricht)), war = this.zeigt?.schluessel;
     // Gezielt aufschlagen lässt sich auch, was nicht bei den offenen Fragen steht, etwa die zweite Stadt ohne Trümmer.
-    const gewaehlt = this.gewaehlt && !lage.ende && !bauTyp && !warum.wert ? leitstand.spiel.entscheidungen().find(e => e.schluessel === this.gewaehlt) : undefined;
+    const gewaehlt = this.gewaehlt && !lage.ende && !bauTyp && !warum.wert ? this.finde(this.gewaehlt) : undefined;
     if (!gewaehlt) this.gewaehlt = null;
     // Wer gerade baut, ein Gebäude oder einen Minister ansieht oder in einem Fenster liest, wird nicht unterbrochen. Dann wartet die Frage oben als Knopf.
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
@@ -125,7 +128,7 @@ export class Entscheidungskarte {
     this.zeigt = e;
     const hatteFokus = this.kasten.contains(document.activeElement);
     this.kasten.hidden = !e;
-    this.grund.hidden = !e || !verdeckt;
+    this.grund.hidden = !e || !verdeckt && !e.armee;
     // Im Büro liegen die offenen Fragen als Depeschen auf dem Tisch. Wer mitten in der Sendung gegangen ist, findet hier zurück.
     this.marke.hidden = !!e || !laut.length && !studio || leitstand.staat.offen || schautZu;
     this.marke.classList.toggle('eilig', eilig || studio);
@@ -142,6 +145,7 @@ export class Entscheidungskarte {
   }
 
   private zeichne(e: Entscheidung, weitere: number): void {
+    if (e.armee) { this.zeichneArmee(e, e.armee); return; }
     const gruppen = this.leitstand.spiel.politik().gruppen.map(g => g.name), knapp = draengt(e), a = e.absender, s = this.gestempelt;
     const { akte: wem, rat } = this.leitstand.kabinett ?? {}, minister = !s && e.art === 'ereignis' && wem?.in === 0 && rat ? { rat, aktion: wem.aktion } : null;
     gleiche(this.kasten, h('section', { class: `akte${s ? ' entschieden' : ''}${performance.now() < this.frischBis ? ' frisch' : ''}`, role: 'dialog', 'aria-label': `Entscheidung: ${e.titel}`, tabindex: -1, 'data-art': e.art, 'data-antworten': e.wahlen.length },
@@ -163,6 +167,16 @@ export class Entscheidungskarte {
           e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),
           h('span', {}, s ? '' : `${this.wartetDasLand(e) ? 'Die Uhr steht so lange. ' : ''}${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
     this.malFotos();
+    this.rolle();
+  }
+
+  /** Über die Armee entscheidet niemand nebenbei: ein eigenes Blatt, ankreuzen und dann unterschreiben, und kein Minister rät. */
+  private zeichneArmee(e: Entscheidung, f: Armeefrage): void {
+    const { leitstand, gestempelt: s } = this, T = ARMEEBLATT;
+    gleiche(this.kasten, armeeblatt(e, f, {
+      datum: leitstand.lage.zeit.datum, gruppen: leitstand.spiel.politik().gruppen.map(g => g.name), gewaehlt: this.vorgemerkt, gestempelt: s?.wahl ?? null, fehler: this.fehler, klasse: `${s ? ' entschieden' : ''}${performance.now() < this.frischBis ? ' frisch' : ''}`,
+      frist: e.in === null ? '' : draengt(e) ? `Eilt, ${nochMonate(e.in)}` : `Antwort: ${nochMonate(e.in)}`, hinweis: s ? '' : `${this.wartetDasLand(e) ? T.uhr : ''}${e.in === null ? '' : ` ${fuelle(T.frist, { antwort: zitat(e.wahlen[0].name) })}`}`,
+    }, { merke: i => { if (performance.now() < this.frischBis) return; this.vorgemerkt = i; this.aktualisiere(); }, nimm: () => this.waehle(e, this.vorgemerkt), weg: () => this.verschiebe() }));
     this.rolle();
   }
 

@@ -1,4 +1,5 @@
-import type { Haushaltsansicht, Steuer, SteuerAnsicht } from '../../schnittstelle';
+import { ARMEEZEILE, type Haushaltsansicht, type Steuer, type SteuerAnsicht } from '../../schnittstelle';
+import { wehrzeile } from '../wehrzeile';
 import { zettelchen } from './album';
 import { ganz, gruendeliste, h, mitZeichen, nochMonate, zehntel } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
@@ -73,7 +74,17 @@ export class Haushalt implements Seite {
       voll ? h('div', { class: 'bu-konto' }, spalte('Einnahmen', einnahmen, 'ein'), spalte('Ausgaben', ausgaben, 'aus')) : h('p', { class: 'bu-still' }, 'Der erste Monat läuft noch. Danach steht hier jede Einnahme und jede Ausgabe.'),
       h('p', { class: `bu-saldo ${saldo < 0 ? 'nein' : 'ja'}` }, h('span', {}, saldo < 0 ? 'Fehlt jeden Monat' : 'Bleibt jeden Monat'), h('b', {}, `${saldo < 0 ? '−' : '+'}${zehntel(saldo)} Geld`)),
       einmalig.length > 0 && h('p', { class: 'bu-einmalig' }, h('strong', {}, 'Einmalig, zählt nicht mit: '), einmalig.map(z => `${z.name} ${mitZeichen(-z.geld)}`).join(', ')),
+      this.armee(),
       zettelchen(this.b.leitstand.kurioses.aufBlatt('haushalt')));
+  }
+
+  /** Erst wenn die Westmächte gefragt haben. Hier wird angehalten und weitergebaut, und wer „Später“ oder „Nein“ gesagt hat, sagt hier doch noch Ja. */
+  private armee(): HTMLElement | false {
+    const { leitstand } = this.b, { spiel } = leitstand, T = ARMEEZEILE, w = spiel.wehr(), nachtrag = w ? null : spiel.armeenachtrag(), frage = w || nachtrag ? undefined : spiel.entscheidungen().find(e => e.armee);
+    const zeile = (stand: string, mehr: string, text: string | undefined, tu?: () => void): HTMLElement => h('div', { class: 'bu-armee', 'data-merk': 'armee' }, h('p', {}, h('strong', {}, `${T.titel}: `), stand), h('p', {}, mehr), text && h('button', { class: 'bu-taste', 'data-merk': 'wehr', onclick: tu }, text));
+    if (w) { const { stand, aufbau, knopf } = wehrzeile(w); return zeile(stand, aufbau, knopf?.text, () => this.b.tue(knopf!.befehl, knopf!.danach)); }
+    if (nachtrag) { const gruende = nachtrag.wahlen.map(x => x.grund); return zeile(T.keine, gruende.every(Boolean) ? gruende[0]! : T.geht, T.aufstellen, () => leitstand.zeigeEntscheidung(nachtrag.schluessel)); }
+    return !!frage && zeile(T.gefragt, '', T.aufschlagen, () => leitstand.zeigeEntscheidung(frage.schluessel));
   }
 
   private warum(): HTMLElement {
