@@ -34,6 +34,9 @@
 /* Die Minister klappen zu einer Zeile zusammen, was brennt, steht darüber. */
 .im-krieg :is(.bau, .berater, .offene-fragen) { display: none !important; } .im-krieg .ebenen { margin-left: auto; } .im-krieg:not(.karte-gross) .lagekarte { visibility: hidden; } .im-krieg .stapel { width: auto; bottom: calc(var(--leiste) + 10px); } .im-krieg .kl { grid-template-columns: repeat(3, auto); width: max-content; padding: 4px; } .im-krieg .kl-kopf { padding: 1px 3px; } .im-krieg .kl-kopf .ministerbild, .im-krieg .kl-kopf .stuhl { width: 28px; height: 34px; } .im-krieg .kl-kopf > :not(.ministerbild, .stuhl, .kl-ruf) { display: none; } .im-krieg .kl-ruf { right: -4px; top: -5px; width: 17px; height: 17px; font-size: 12px; line-height: 17px; }
 .im-krieg .depeschen { top: auto; bottom: calc(var(--leiste) + 64px); z-index: 1; } .im-krieg .depeschen > :not(.not) { display: none; } .im-krieg:has(.depeschen > .not) .fz-karte .fz-abschnitte { display: none; } .im-krieg .kl-karte { bottom: calc(var(--leiste) + 10px); }
+/* Die Front bleibt frei: Der Lagebericht wartet am Kabinettstisch, und wer sich von daheim meldet, bleibt schmal am linken Rand. */
+.im-krieg .lb { display: none; } .im-krieg .kl-blase { width: var(--notiz); } .im-krieg .kl-blase::after { left: calc(var(--spalte) * 43px + 16px); }
+@media (max-height: 800px) { :root[data-schrift='3'] .im-krieg:has(.kl-blase:not([hidden])) .fz-karte .fz-abschnitte { display: none; } }
 body.kriegsblatt.pausiert::after { display: none; }
 .kriegsblatt :is(.titelblatt, .ansichtskarte, .lb, .auskunft, .kl-blase) { visibility: hidden; }
 

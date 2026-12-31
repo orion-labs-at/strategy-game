@@ -91,7 +91,7 @@ export class Schilder {
 
     if (mass < 44 && mass > 30 && !stimmung) for (const t of lage.traeger) {
       if (!t.last.length) continue;
-      const p = k.aufSchirm(t.x, this.leben.hoehe(t.x, t.y) + 0.5, t.y);
+      const p = k.aufSchirm(t.x, this.leben.hoehe(t.x, t.y) + 0.5, t.y); if (!frei(p.x, p.y)) continue;
       this.marke(p.x, p.y, 8 * Math.max(0.8, gr), 'rgba(239, 230, 205, 0.95)', () => { c.scale(0.7 * Math.max(0.8, gr), 0.7 * Math.max(0.8, gr)); zeichneWare(c, t.last[0].ware); });
     }
 
