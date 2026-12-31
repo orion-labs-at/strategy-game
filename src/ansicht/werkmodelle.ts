@@ -117,12 +117,15 @@ export function messe(m: Modell): void {
   const tx = 0.33, tz = 0.22, th = 1.42;
   m.waechst(0.4, 0.78, th, () => m.quader(tx, 0.02, tz, 0.2, th - 0.02, 0.05, HELL).quader(tx, 0.02, tz - 0.05, 0.09, th - 0.14, 0.06, '#c9744f').quader(tx - 0.106, 0.02, tz + 0.012, 0.014, th + 0.05, 0.08, '#c9744f'));
   m.waechst(0.82, 0.92, 1, () => { m.quader(tx, th - 1.0, tz + 0.027, 0.17, 0.98, 0.006, '#7a3f30'); leuchtschrift(m, 'MESSE', tx, th - 0.13, tz + 0.036, 0.05, 0.19, '#ffe9b0'); });
-  // Fahnenreihe, einfarbig: Aussteller, keine Staaten
-  m.waechst(0.88, 0.94, 0.5, () => { ['#c8432f', '#e9b93a', '#4f8db0', '#6f9a4c', '#f6f0df', '#c8432f', '#e9b93a'].forEach((f, i) => { const x = -0.86 + i * 0.165, z = 0.84; m.rohr(x, 0.02, z, 0.007, 0.005, 0.44, '#d9d5c8', 4, ''); for (const s of [1, -1]) s > 0 ? m.flaeche([x, 0.34, z + 0.002], [x + 0.12, 0.325, z + 0.012], [x + 0.12, 0.435, z + 0.012], [x, 0.45, z + 0.002], f) : m.flaeche([x + 0.12, 0.325, z + 0.008], [x, 0.34, z - 0.002], [x, 0.45, z - 0.002], [x + 0.12, 0.435, z + 0.008], ton(f, -0.1)); }); });
   // Platz: Brunnen, Pavillon, Fischbrötchen, Gäste, Autos
   m.waechst(0.9, 0.96, 0.2, () => { m.rohr(-0.62, 0.022, 0.55, 0.13, 0.13, 0.03, '#a3937a', 14, '#6fb3bb').rohr(-0.62, 0.05, 0.55, 0.012, 0.004, 0.12, '#d9eef0', 6); m.rohr(-0.08, 0.022, 0.62, 0.02, 0.02, 0.15, WEISS, 8, '').rohr(-0.08, 0.17, 0.62, 0.16, 0.16, 0.014, '#e2bd5c', 14).leuchtend(0.3, () => m.rohr(-0.08, 0.022, 0.62, 0.07, 0.07, 0.08, '#cfe0dc', 10)); marktstand(m, -0.33, 0.7, 0.1, '#4f8db0', '#d8dcd6'); });
   m.waechst(0.94, 0.94, 1, () => { [['#5b8fa3', 0.44, 0.47], ['#b4482f', 0.56, 0.47], ['#e8dfc6', 0.8, 0.47], ['#6f8f6a', 0.44, 0.8], ['#d9a94a', 0.68, 0.8], ['#33383a', 0.8, 0.8]].forEach(([f, x, z]) => auto(m, x as number, z as number, (z as number) > 0.6 ? 0 : Math.PI, f as string, 0.95)); });
   m.waechst(0.95, 0.95, 1, () => { for (let i = 0; i < 20; i++) mensch(m, -0.85 + (i * 0.618 % 1) * 0.98, 0.36 + (i * 0.377 % 1) * 0.42, LEUTE[i % 6]); for (const [x, z] of [[-0.88, 0.32], [0.18, 0.46], [0.18, 0.86]]) lampe(m, x, z, 0.24); for (const [x, z, h] of [[-0.92, -0.86, 0.3], [0.94, 0.0, 0.26], [0.94, 0.22, 0.3], [0.22, -0.86, 0.32], [-0.92, 0.1, 0.27]]) baum(m, x, z, h, '#7da046'); });
+}
+/** Fahnenreihe am Rand des Vorplatzes, einfarbig: Aussteller, keine Staaten. Auf der Karte weht sie, dafür ist sie ein eigenes Netz. */
+export const FAHNEN = { von: -0.86, alle: 0.165, ab: 0.325 } as const;
+export function messefahnen(m: Modell): void {
+  m.waechst(0.88, 0.94, 0.5, () => { ['#c8432f', '#e9b93a', '#4f8db0', '#6f9a4c', '#f6f0df', '#c8432f', '#e9b93a'].forEach((f, i) => { const x = FAHNEN.von + i * FAHNEN.alle, z = 0.84; m.rohr(x, 0.02, z, 0.007, 0.005, 0.44, '#d9d5c8', 4, ''); for (const s of [1, -1]) s > 0 ? m.flaeche([x, 0.34, z + 0.002], [x + 0.12, 0.325, z + 0.012], [x + 0.12, 0.435, z + 0.012], [x, 0.45, z + 0.002], f) : m.flaeche([x + 0.12, 0.325, z + 0.008], [x, 0.34, z - 0.002], [x, 0.45, z - 0.002], [x + 0.12, 0.435, z + 0.008], ton(f, -0.1)); }); });
 }
 export function messebaustelle(m: Modell): void {
   bauschild(m, -0.62, 0.86, 0.1); bagger(m, -0.55, 0.5, 0.5); m.klumpen(-0.18, 0, 0.62, 0.13, 0.13, '#99866c', 7).klumpen(-0.04, 0, 0.7, 0.09, 0.09, '#a8957a', 7);

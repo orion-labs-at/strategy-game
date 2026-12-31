@@ -113,7 +113,7 @@ const kernVon = (stadt: string): number => STAEDTE.find(x => x.name === stadt)!.
 /** Die Stadt, zu der ein Werk gehört. Bei der Autobahn ihr Ende */
 export const werkstadt = (w: Pick<Grosswerk, 'was' | 'feld'>): string => { const { staedte } = werkwerte(w.was); return w.feld < 0 ? staedte.at(-1)! : [...staedte].sort((a, b) => abstand(kernVon(a), w.feld) - abstand(kernVon(b), w.feld))[0]; };
 export const werktitel = (w: Pick<Grosswerk, 'was' | 'feld'>): string => fuelle(werkwerte(w.was).titel, { stadt: werkstadt(w) });
-const werkbezirk = (p: Partie, w: Grosswerk): number => bezirkVon(p, w.feld < 0 ? kernVon(werkstadt(w)) : w.feld);
+export const werkbezirk = (p: Partie, w: Grosswerk): number => bezirkVon(p, w.feld < 0 ? kernVon(werkstadt(w)) : w.feld);
 
 /** Was `p.belegt` enthalten muss: große Werke und das Feld der Armee, 2×2 */
 export function belegteFelder(p: Partie): number[] {
@@ -186,12 +186,17 @@ function wirkt(p: Partie, s: Staat, w: Grosswerk): void {
   if (geld * teil || Object.keys(laune).length) s.nachwirkung.push({ text, ab, bis: W.immer, geld: geld * teil, stimmung: laune, werk: w.was });
 }
 
-/** Was die nächste Rate kostet: Zu Beginn jeder Stufe braucht der Bau Material. Was im Lager fehlt, kauft er dazu. */
+/** Was eine Baustufe braucht. `nimm` kommt aus dem Lager, den Rest kauft der Bau zum Preis von heute. */
+export const werkstoff = (p: Partie, s: Staat, was: Werk): { ware: 'stein' | 'stahl'; menge: number; nimm: number; kauf: number }[] => (['stein', 'stahl'] as const).map(ware => {
+  const menge = werkwerte(was).material[ware], nimm = Math.min(menge, Math.floor(s.vorrat[ware]));
+  return { ware, menge, nimm, kauf: (menge - nimm) * einkaufspreis(p, ware) };
+});
+
+/** Was die nächste Rate kostet: Zu Beginn jeder Stufe kommt das Material dazu. */
 export function werkrate(p: Partie, s: Staat, w: Grosswerk): { preis: number; nimm: { stein: number; stahl: number } } {
-  const { rate, material } = werkwerte(w.was), nimm = { stein: 0, stahl: 0 };
-  let preis = rate;
-  if (w.stand % STUFENMONATE === 0) for (const x of ['stein', 'stahl'] as const) { nimm[x] = Math.min(material[x], Math.floor(s.vorrat[x])); preis += (material[x] - nimm[x]) * einkaufspreis(p, x); }
-  return { preis, nimm };
+  const stoff = w.stand % STUFENMONATE ? [] : werkstoff(p, s, w.was), nimm = { stein: 0, stahl: 0 };
+  for (const x of stoff) nimm[x.ware] = x.nimm;
+  return { preis: stoff.reduce((n, x) => n + x.kauf, werkwerte(w.was).rate), nimm };
 }
 
 function werkMonat(p: Partie, s: Staat): void {

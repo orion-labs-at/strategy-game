@@ -1,5 +1,5 @@
 /** Alles, was sich von selbst zeigt. Was weiter vorn steht, kommt zuerst. */
-export const RANG = ['dringend', 'ruecktritt', 'akte', 'sitzung', 'blase', 'bericht', 'zeitung', 'post', 'rat'] as const;
+export const RANG = ['dringend', 'ruecktritt', 'akte', 'sitzung', 'band', 'blase', 'bericht', 'zeitung', 'post', 'rat'] as const;
 export type Einblendung = (typeof RANG)[number];
 /** So lange bleibt es nach jeder Einblendung ruhig, in echten Millisekunden */
 export const RUHE_MS = 6000;

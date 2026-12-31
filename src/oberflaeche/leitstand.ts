@@ -25,6 +25,7 @@ import { Kurioses } from './kurioses';
 import { Marktfenster } from './marktfenster';
 import { Menue } from './menue';
 import { lade, speichere, type Platz } from './speicher';
+import { Einweihung } from './einweihung';
 import { Ende } from './ende';
 import { Schlange } from './schlange';
 import { Staatsbuero } from './staatsbuero';
@@ -32,6 +33,7 @@ import { Titelblatt } from './titelblatt';
 import { Warumfenster } from './warum';
 import { Ton } from './ton';
 import { Weltfenster, type Weltreiter } from './weltfenster';
+import { Werktafel } from './werktafel';
 import { Zeigertext } from './zeigertext';
 import { Zeitleiste } from './zeitleiste';
 
@@ -47,13 +49,13 @@ const ARBEITSNAH = 27;
 /** Hier füllt eine Innenstadt das Bild. */
 const STADTNAH = 15;
 /** So nah fährt die Kamera an ein großes Werk heran. */
-const WERKNAH = 13;
+const WERKNAH = 13, FESTNAH = 7.5;
 /** Ist der empfohlene Platz verdeckt, darf der Ersatz höchstens so viele Felder weit weg liegen und so viel vom Ertrag behalten. */
 const ERSATZ = { weit: 7, ertrag: 0.85 };
 /** Was unter Büro und Weltkarte liegt und dort weder Maus noch Tastatur braucht */
-const DARUNTER = '.zeitleiste, .bau, .depeschen, .stapel, .kl-karte, .lb, .ansichtskarte, .titelblatt, .auskunft';
+const DARUNTER = '.zeitleiste, .bau, .depeschen, .stapel, .kl-karte, .lb, .ansichtskarte, .titelblatt, .auskunft, .einladung';
 /** Fenster, hinter denen kein Bezirksschild stecken soll */
-const FENSTER = '.kopf, .bau, .berater, .kl, .kl-blase, .kl-karte, .lb, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen';
+const FENSTER = '.kopf, .bau, .berater, .kl, .kl-blase, .kl-karte, .lb, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen, .einladung';
 
 /** Hält Spiel, Kamera und Auswahl zusammen und verteilt sie an die 3D-Bühne und die Anzeigen. */
 export class Leitstand {
@@ -101,6 +103,8 @@ export class Leitstand {
   private podestFuer = '';
   /** Große Werke der zweiten Amtszeit */
   werke: readonly Werkbild[] = [];
+  /** Das Werk, über das die Auskunft gerade spricht. Nie zusammen mit einem gewählten Gebäude */
+  werkwahl: Werk | null = null;
   readonly ton: Ton;
   /** Durch diese Tür kommt alles, was sich von selbst zeigt. */
   readonly schlange = new Schlange(() => this.gedaempft, () => this.akte.offen || this.duell.offen || this.buch.offen);
@@ -133,6 +137,7 @@ export class Leitstand {
   /** Gruß aus einer Stadt, die gerade fertig geworden ist */
   readonly post: Ansichtskarte;
   readonly titelblatt: Titelblatt;
+  readonly einweihung: Einweihung;
   private readonly depeschen: Depeschen;
   /** Was gerade scheitert. Gemeldet wird nur das erste Mal, sonst liefe die Konsole voll. */
   private readonly gestolpert = new Set<object>();
@@ -168,10 +173,11 @@ export class Leitstand {
     this.zeigertext = new Zeigertext(this);
     this.post = new Ansichtskarte(this);
     this.titelblatt = new Titelblatt(this);
+    this.einweihung = new Einweihung(this);
     this.bericht = new Lagebericht(this);
     this.ton = new Ton(this);
     this.gefecht = new Gefechtstor(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), this.depeschen, this.berater, this.leiste, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Werktafel(this), this.einweihung, this.depeschen, this.berater, this.leiste, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
 
@@ -184,6 +190,8 @@ export class Leitstand {
   /** Eins nach dem anderen, und nur Großes an den Rand */
   get gedaempft(): boolean { return this.mitreden !== 'viel'; }
   get haeltAn(): boolean { return this.gedaempft && this.einstellungen.anhalten; }
+  /** Neben der Karte liegt eine Auskunft. */
+  get schautHin(): boolean { return !!this.auswahl || !!this.werkwahl; }
   /** Ein großes Fenster oder die Lagekarte liegt über dem Land. */
   get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.duell.offen || this.gefecht.offen || this.lagekarte.gross; }
 
@@ -261,6 +269,7 @@ export class Leitstand {
     this.holeKabinett();
     this.suchePodest();
     if (this.auswahl && !this.lage.gebaeude.some(g => g.nr === this.auswahl)) this.auswahl = 0;
+    document.body.classList.toggle('auskunft-offen', this.schautHin);
     this.holeAngebot();
     const zu = this.staat.offen || this.welt.offen;
     for (const e of this.wurzel.querySelectorAll<HTMLElement>(DARUNTER)) if (e.inert !== zu) e.inert = zu;
@@ -422,15 +431,15 @@ export class Leitstand {
     if (was === 'rakete') this.buehne.zeigeStart();
   }
 
-  /** Fährt zu einem großen Werk. Was hoch ist, braucht oben Platz. */
-  zeigeWerk(was: Werk): void {
+  /** Fährt zu einem großen Werk. Was hoch ist, braucht oben Platz, außer beim Fest. Dann geht es nah an die Leute davor. */
+  zeigeWerk(was: Werk, fest = false): void {
     const w = this.werke.find(x => x.was === was);
     if (!w) return;
-    const { x, y } = werkort(w, this.karte), { hoehe } = WERKPLAN[was], { drehung } = this.kamera;
+    const { x, y } = werkort(w, this.karte), { hoehe } = WERKPLAN[was], { drehung } = this.kamera, weg = hoehe * (fest ? 0.3 : 0.6);
     this.staat.schalte(false); this.markt.schalte(false); this.schalteKarte(false);
     if (this.stimmung) this.schalteStimmung(false);
     this.vorher = null;
-    this.kamera.fahreZu(x - Math.sin(drehung) * hoehe * 0.6, y - Math.cos(drehung) * hoehe * 0.6, WERKNAH + hoehe, this.ruhig.matches);
+    this.kamera.fahreZu(x - Math.sin(drehung) * weg, y - Math.cos(drehung) * weg, (fest ? FESTNAH : WERKNAH) + hoehe, this.ruhig.matches);
   }
 
   /** Schlägt die Akte mit der offenen Entscheidung auf */
@@ -501,6 +510,7 @@ export class Leitstand {
     if (typ) { this.schalteKarte(false); this.staat.schalte(false); this.welt.schalte(false); this.markt.schalte(false); this.warum.zeige(null); if (this.stimmung) this.schalteStimmung(false); }
     this.bauTyp = this.bauTyp === typ ? null : typ;
     this.auswahl = 0;
+    this.werkwahl = null;
     this.empfohlen = -1;
     this.probeFuer = '';
     this.leinwand.classList.toggle('baut', !!this.bauTyp);
@@ -513,8 +523,9 @@ export class Leitstand {
     if (fuer !== this.podestFuer) { this.podestFuer = fuer; this.kundgebung = this.spiel.kundgebung(!satire); }
   }
 
-  waehle(nr: number): void {
+  waehle(nr: number, werk: Werk | null = null): void {
     this.auswahl = nr;
+    this.werkwahl = werk;
     this.zeigeAn();
   }
 
@@ -530,7 +541,9 @@ export class Leitstand {
   klick(feld: number, weiterbauen: boolean): void {
     if (feld < 0) return;
     if (!this.bauTyp) {
-      const nr = this.karte.bebaut[feld], typ = this.lage.gebaeude.find(g => g.nr === nr)?.typ;
+      const werk = this.buehne.werkAuf(feld), nr = this.karte.bebaut[feld];
+      if (werk && !nr) { this.waehle(0, werk); return; }
+      const typ = this.lage.gebaeude.find(g => g.nr === nr)?.typ;
       if (this.imLand && (typ === 'sitz' || typ === 'stadtkern')) this.nachgefragt = true;
       this.kurioses.klicke(feld, nr);
       this.waehle(nr);
@@ -587,6 +600,7 @@ export class Leitstand {
 
   private raeumeAuf(): void {
     this.auswahl = 0;
+    this.werkwahl = null;
     this.empfohlen = -1;
     this.bauTyp = null;
     this.probeFuer = this.plaetzeFuer = '';
@@ -616,6 +630,7 @@ export class Leitstand {
     this.podestFuer = '';
     this.lagekarte.vergiss();
     this.post.vergiss();
+    this.einweihung.vergiss();
     this.titelblatt.vergiss();
     this.bericht.vergiss();
     this.leiste.vergiss();

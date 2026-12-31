@@ -194,7 +194,7 @@ export class Buehne {
     this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1, weicht });
     this.leben.beobachte(lage.gebaeude, !!this.ruhig?.matches);
     this.leben.streue(a.sekunden);
-    const zuege = aufzuege(lage, karte, umzug, leben, weicht, rede), da = zuege.find(z => z.form === 'kundgebung');
+    const zuege = [...aufzuege(lage, karte, umzug, leben, weicht, rede), ...this.werke.leute(leben)], da = zuege.find(z => z.form === 'kundgebung');
     this.podest = da ? rede!.feld : -1;
     this.demonstranten = zuege.find(z => z.form === 'menge')?.zahl ?? 0;
     this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, zuege, a.uhr, tag.nacht, leben);
@@ -202,7 +202,9 @@ export class Buehne {
       schnaps: a.schnaps, zwergstadt: a.schnaps?.zwerg ? lage.gebaeude.find(g => g.feld === a.schnaps!.zwerg!.feld)?.stil : null, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
       bauplaetze: a.bauTyp ? a.plaetze : [], eier: this.eier, frei: a.freieSicht !== false && !a.bauTyp && !stimmung, zuSehen: this.imBild,
     });
-    this.werke.zeichne({ werke: a.werke ?? [], karte, sekunden: a.sekunden, spielsekunden: a.spielsekunden, ruhig: !!this.ruhig?.matches });
+    this.werke.zeichne({ werke: a.werke ?? [], karte, sekunden: a.sekunden, spielsekunden: a.spielsekunden, uhr: a.uhr, ruhig: !!this.ruhig?.matches });
+    const schnitt = this.werke.schnitt();
+    if (schnitt) for (const s of [-1, 1]) this.feiere(schnitt.x + s * schnitt.band * Math.cos(schnitt.winkel), schnitt.y - s * schnitt.band * Math.sin(schnitt.winkel), 0, 0.6);
     this.leuchte(tag.nacht);
 
     const n = karte.breite, geht = !a.probe?.grund;
@@ -219,7 +221,10 @@ export class Buehne {
   private readonly imBild = (x: number, hoehe: number, y: number): boolean => { const k = this.kamera, p = k.aufSchirm(x, hoehe, y); return p.vorn && k.massstab > 14 && p.x > k.breite * 0.06 && p.x < k.breite * 0.94 && p.y > k.hoehe * 0.2 && p.y < k.hoehe * 0.9; };
 
   /** Schnipsel über einer Stadt, die gerade fertig geworden ist */
-  feiere(x: number, y: number, warte: number): void { if (!this.ruhig?.matches) this.leben.feiere(x, y, warte); }
+  feiere(x: number, y: number, warte: number, mass = 1): void { if (!this.ruhig?.matches) this.leben.feiere(x, y, warte, mass); }
+
+  /** Alle kommen zusammen, jemand schneidet das Band durch, und erst danach rollen die ersten Wagen. */
+  weiheEin(was: Werk): void { this.werke.weiheEin(was); }
 
   /** Die Mondrakete startet gerade vor den Augen des Spielers. */
   get startLaeuft(): boolean { return !!this.schnaps?.moment; }

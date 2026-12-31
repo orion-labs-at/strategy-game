@@ -1,10 +1,11 @@
 import './buch.css';
-import { AEMTER, AMTLISTE, ANTRITT, BERATERIN, fuelle, WERKLISTE, WERKTEXTE, type Amtszeitansicht, type Werk, type Werkangebot } from '../schnittstelle';
+import { AEMTER, AMTLISTE, ANTRITT, BERATERIN, fuelle, WAREN, WERKLISTE, WERKTEXTE, type Amtszeitansicht, type Werk, type Werkangebot } from '../schnittstelle';
 import { werkstudio } from '../ansicht/werkfoto';
 import { bild, h } from './buero/baustein';
 import type { Leitstand } from './leitstand';
 import { koerper, ministerbild } from './minister';
 import { beraterinbild } from './portraet';
+import { stoffsatz } from './werktafel';
 
 /** Größe der Fotos und der kleinen Bilder vom Bau */
 const FOTO = [560, 680] as const, KLEIN = [140, 170] as const;
@@ -100,7 +101,7 @@ export class Buch {
       w.rat && h('span', { class: 'rat' }, minister.some(m => m.person) ? WERKTEXTE.rat : WERKTEXTE.ratAllein),
       h('span', { class: 'text' }, h('strong', { id: `${id}-name` }, w.titel),
         h('span', { class: 'mehr', id: `${id}-text` }, witzig && w.satz && h('em', {}, w.satz), h('span', { class: 'bringt' }, w.bringt),
-          h('span', { class: 'kostet' }, 'Kostet ', h('b', {}, `${w.rate} Geld`), ` im Monat. ${w.kosten}`), h('span', { class: 'kostet' }, 'Fertig ', h('b', {}, w.fertig)),
+          h('span', { class: 'kostet' }, 'Kostet ', h('b', {}, `${w.rate} Geld`), ` im Monat. ${w.kosten}`), h('span', { class: 'kostet' }, 'Dazu je Stufe ', h('b', {}, stoffsatz(w.stoff))), h('span', { class: 'kostet' }, 'Fertig ', h('b', {}, w.fertig)),
           !w.vorDerWahl && h('span', { class: 'spaet' }, WERKTEXTE.zuSpaet)),
         sagt && h('span', { class: 'sagt' }, ministerbild(sagt.person), h('span', {}, h('b', {}, minister.find(m => m.amt === sagt.amt)!.name), ` „${sagt.satz}“`))));
   }
@@ -114,7 +115,7 @@ export class Buch {
     haupt.disabled = !!w.grund;
   }
 
-  private sage(grund: string | null): void { const p = this.seiten.querySelector('.fuss p')!; p.textContent = grund ?? WERKTEXTE.fuss; p.className = grund ? 'nein' : ''; }
+  private sage(grund: string | null): void { const p = this.seiten.querySelector('.fuss p')!; p.textContent = grund ?? `${fuelle(WERKTEXTE.lager, { vorrat: this.angebote[0].stoff.waren.map(w => `${w.lager} ${WAREN[w.ware].name}`).join(' und ') })} ${WERKTEXTE.fuss}`; p.className = grund ? 'nein' : ''; }
 
   private taste(e: KeyboardEvent, i: number): void {
     const weiter = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], n = this.angebote.length;
@@ -135,6 +136,14 @@ export class Buch {
   }
 
   /* ---------- Fotos ---------- */
+
+  /** Abzug vom fertigen Werk, für Auskunft und Einladung */
+  foto(was: Werk): HTMLCanvasElement {
+    const farbe = this.leitstand.bildfarbe, k = h('canvas', { width: FOTO[0] / 2, height: FOTO[1] / 2, class: 'werkbild', 'aria-hidden': 'true' });
+    let b = this.bilderFuer === farbe ? this.bilder.get(`${was}-1`) : undefined;
+    try { if (!b) { const studio = werkstudio(farbe, ...FOTO); b = studio.bild(was, 1); studio.ende(); } k.getContext('2d')!.drawImage(b, 0, 0, k.width, k.height); } catch (e) { console.error(e); }
+    return k;
+  }
 
   private rahmen(was: Werk, stufe: number): HTMLElement { const r = h('span', { class: 'rahmen', 'data-foto': `${was}-${stufe}` }), b = this.bilder.get(`${was}-${stufe}`); if (b) r.append(b); return r; }
 

@@ -106,9 +106,18 @@ export type Werk = keyof typeof WERKE;
 export const WERKLISTE = Object.keys(WERKE) as Werk[];
 export const werkwerte = (w: Werk): Werkwerte => WERKE[w];
 export const WERKTEXTE = {
-  ueberschrift: 'Seite {n} ist noch leer. Was baust du?', unterzeile: 'Such dir eines aus. Es braucht gut drei Jahre, und danach steht es für immer.', fuss: 'Fehlt Geld, steht der Kran still. Kaputt geht nichts.', bauen: '{titel} bauen', spaeter: 'Später entscheiden',
+  ueberschrift: 'Seite {n} ist noch leer. Was baust du?', unterzeile: 'Such dir eines aus. Es braucht gut drei Jahre, und danach steht es für immer.', fuss: 'Fehlt Geld, steht der Kran still. Kaputt geht nichts.', lager: 'Im Lager liegen {vorrat}. Was fehlt, kauft der Bau dazu.', bauen: '{titel} bauen', spaeter: 'Später entscheiden',
   offen: 'Seite {n} ist noch leer. Du kannst ein großes Werk beginnen.', rat: 'Rat des Kabinetts', ratAllein: 'Rat der Beraterin', zuSpaet: 'Bis zur Wahl wird das nicht mehr fertig.',
   nuechtern: '{werk} ist fertig', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
+  naechste: '{name} braucht im {monat}', reicht: 'Davon ist genug im Lager.', zukauf: 'Was fehlt, kauft der Bau dazu, heute für {n} Geld.', halb: 'Die Hälfte davon gibt es schon.', halbAb: 'Die Hälfte gibt es ab Stufe {n}.', haltKostet: 'Kostet nichts. Was steht, bleibt stehen.', schneiden: 'Zur Einweihung',
+};
+/** Die Einweihung. `danach` steht immer da, der Witz nur, wenn Satire an ist und die Lage es erlaubt. */
+export const EINWEIHUNG = {
+  titel: '{werk} ist fertig', warten: 'Sagst du nichts, macht es im {monat} jemand von der Baustelle.', spaeter: 'Später',
+  wer: { ich: 'Ich selbst', minister: '{name}', baustelle: 'Jemand von der Baustelle' }, bringt: { ich: '{n} Punkte {ort}', minister: 'Ist dir danach treuer', baustelle: 'Arbeiter {ort}: {n} Punkte' }, von: { ich: 'von dir', minister: 'vom Kabinett', baustelle: 'von der Baustelle' },
+  danach: { ich: 'Du hast das Band durchgeschnitten. Alle klatschen.', minister: '{name} hat das Band durchgeschnitten. Alle klatschen.', baustelle: 'Wer es gebaut hat, hat auch das Band durchgeschnitten. Alle klatschen.' },
+  witz: { ich: 'Kurze Rede angekündigt. Das Band war nach vierzig Minuten durch.', minister: '{name} schneidet. Beim zweiten Mal klappt es.' },
+  baustelle: { autobahn: 'Straßenmeister Ludwig Hain schneidet. Die Schere hat er selbst mitgebracht.', fernsehturm: 'Die erste Tasse Kaffee ist oben. Sie ist kalt.', messe: 'Die Kranführerin sucht den Ausgang und findet zehn.' } satisfies Record<Werk, string>,
 };
 
 /* ---------- Was die Leute wollen ---------- */

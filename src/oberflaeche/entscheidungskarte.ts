@@ -107,13 +107,13 @@ export class Entscheidungskarte {
     const jetzt = performance.now();
     if (this.gestempelt) { if (jetzt < this.gestempelt.bis) return; this.gestempelt = null; this.stand = ''; }
     if (this.gedrueckt()) return;
-    const { leitstand } = this, { lage, verdeckt, bauTyp, auswahl, menue, ende, stimmung, warum } = leitstand, alle = leitstand.offeneFragen(), laut = alle.filter(x => this.meldetSich(x) && !(this.amTisch(x) && leitstand.leiste.spricht)), war = this.zeigt?.schluessel;
+    const { leitstand } = this, { lage, verdeckt, bauTyp, menue, ende, stimmung, warum } = leitstand, alle = leitstand.offeneFragen(), laut = alle.filter(x => this.meldetSich(x) && !(this.amTisch(x) && leitstand.leiste.spricht)), war = this.zeigt?.schluessel;
     // Gezielt aufschlagen lässt sich auch, was nicht bei den offenen Fragen steht, etwa die zweite Stadt ohne Trümmer.
     const gewaehlt = this.gewaehlt && !lage.ende && !bauTyp && !warum.wert ? leitstand.spiel.entscheidungen().find(e => e.schluessel === this.gewaehlt) : undefined;
     if (!gewaehlt) this.gewaehlt = null;
     // Wer gerade baut, ein Gebäude oder einen Minister ansieht oder in einem Fenster liest, wird nicht unterbrochen. Dann wartet die Frage oben als Knopf.
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
-    const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = !!auswahl || stimmung || !!leitstand.leiste.offen, geklickt = jetzt - leitstand.zuletztGeklickt <= RUHE_MS;
+    const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = leitstand.schautHin || stimmung || !!leitstand.leiste.offen, geklickt = jetzt - leitstand.zuletztGeklickt <= RUHE_MS;
     const selbst = stoert ? null : vonSelbst(alle.filter(x => !this.amTisch(x)), war, lage.zeit.monat < this.ruheBis, e => (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (!geklickt || e.schluessel === war));
     const { schautZu } = leitstand, studio = leitstand.duell.wartet, darf = !!selbst && (selbst.schluessel === war || !schautZu && !gewaehlt && leitstand.schlange.bitte('akte', merkschluessel(selbst), lage.zeit.monat) === 'ja'), e = schautZu ? null : gewaehlt ?? (darf ? selbst : null), eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }

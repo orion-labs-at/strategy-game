@@ -3,14 +3,14 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, darfScherzen, datum, istErfuellt, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkplatz, werkProblem, werkrat, werkstadt, werkstufe, werktitel, werkwahlProblem, wunschstand,
+  angebote, darfScherzen, datum, istErfuellt, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
-import { AMTSTHEMEN, ANTRITT, DANK, EID, WEHR, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
-import { AMTLISTE, MINISTER, type Amt, type Aufgabe, type MinisterNr } from './werte/kabinett';
+import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+import { AEMTER, AMTLISTE, MINISTER, type Amt, type Aufgabe, type MinisterNr } from './werte/kabinett';
 import { GESETZLISTE, gesetzwerte, GRUPPENLISTE, VERSPRECHEN } from './werte/politik';
 import { SPIELER } from './werte/staaten';
-import { fuelle } from './werte/themen';
+import { fuelle, imBezirk } from './werte/themen';
 
 /** Eine Zeile vom Wunschzettel. `ist` und `soll` liegen zwischen 0 und 1 und passen zum Balken, die echte Zahl steht in `anzeige`. */
 export interface Wunschzeile {
@@ -36,11 +36,15 @@ export interface Amtszeitansicht {
   /** Die drei Stühle in der Reihenfolge der Ämter, mit dem, was sie zur Vereidigung sagen */
   minister: { amt: Amt; name: string; person: MinisterNr | null; satz: string }[];
 }
+/** Was eine Baustufe verbraucht. Was nicht im Lager liegt, kauft der Bau zum Preis von heute dazu. */
+export interface Stufenstoff { waren: readonly { ware: 'stein' | 'stahl'; menge: number; lager: number }[]; kauf: number }
 export interface Werkangebot {
   was: Werk; titel: string; ort: string;
   /** Leer, wenn gerade niemandem nach Witzen ist */
   satz: string;
   bringt: string; kosten: string; rate: number;
+  /** Braucht jede Stufe, die erste gleich */
+  stoff: Stufenstoff;
   /** Monat der Fertigstellung, wenn der Bau nie ruht, und ob das noch vor der Wahl ist */
   fertig: string; vorDerWahl: boolean;
   /** Warum es gerade nicht geht, oder null */
@@ -60,14 +64,23 @@ export interface Werkbild {
   fortschritt: number;
   /** Fertige Stufen, 0 bis 5, und woran gerade gebaut wird. Am Ende die letzte */
   stufe: number; stufenname: string;
-  /** Summe bisher, in Geld */
-  bezahlt: number;
+  /** Summe bisher und im Monat, in Geld */
+  bezahlt: number; rate: number;
+  /** Was es bringt, und wie viel davon schon gilt: 0, die Hälfte oder alles */
+  bringt: string; gilt: number;
+  /** Die nächste Stufe, die Material braucht, ab wann und wie viel. null, wenn keine mehr kommt */
+  naechste: { name: string; ab: string; stoff: Stufenstoff } | null;
   /** Warum der Kran steht, oder null */
   ruht: string | null; halt: boolean;
   /** Monat der letzten Rate. Solange gebaut wird, geschätzt, und null, solange der Bau ruht */
   fertig: string | null;
   /** Das Band ist noch nicht durchgeschnitten. */
   einweihen: boolean; redner: Redner | null;
+}
+/** Das fertige Werk, an dem noch ein Band hängt, und wer es durchschneiden kann */
+export interface Einweihung {
+  was: Werk; titel: string; warten: string;
+  wahl: { redner: Redner; name: string; amt: string; person: MinisterNr | null; bringt: string; /** Was danach darunter steht, mit und ohne Witz */ danach: string; witz: string }[];
 }
 export interface Wehransicht {
   form: Wehrform; divisionen: number; soll: number;
@@ -79,6 +92,7 @@ export interface Wehransicht {
 }
 
 const spieler = (p: Partie): Staat => p.staaten[SPIELER];
+const stufenstoff = (p: Partie, was: Werk): Stufenstoff => { const s = spieler(p), liste = werkstoff(p, s, was); return { waren: liste.map(({ ware, menge }) => ({ ware, menge, lager: Math.floor(s.vorrat[ware]) })), kauf: Math.ceil(liste.reduce((n, x) => n + x.kauf, 0)) }; };
 const hundert = (n: number): number => Math.floor(n * 100 + 1e-9);
 
 function wunschzeile(p: Partie, s: Staat, was: Wunsch): Wunschzeile {
@@ -124,21 +138,38 @@ export function werkangebot(p: Partie): Werkangebot[] {
   return werkwahlProblem(p, s) ? [] : WERKLISTE.map(was => {
     const w = werkwerte(was), platz = werkplatz(p, was), stadt = platz?.stadt ?? w.staedte[0];
     return {
-      was, titel: fuelle(w.titel, { stadt }), ort: w.seite ? stadt : w.staedte.join(' nach '), satz: witzig ? w.satz : '', bringt: w.bringt, kosten: w.kostet, rate: w.rate, fertig: datum(m + WERKREGEL.monate), vorDerWahl: m + WERKREGEL.monate < s.politik.wahl,
+      was, titel: fuelle(w.titel, { stadt }), ort: w.seite ? stadt : w.staedte.join(' nach '), satz: witzig ? w.satz : '', bringt: w.bringt, kosten: w.kostet, rate: w.rate, stoff: stufenstoff(p, was), fertig: datum(m + WERKREGEL.monate), vorDerWahl: m + WERKREGEL.monate < s.politik.wahl,
       grund: werkProblem(p, s, was, platz), rat: was === rat, stimmen: witzig ? AMTLISTE.flatMap(amt => { const x = ministerVon(s, amt); return x ? [{ amt, person: x.wer, satz: w.stimmen[amt] }] : []; }) : [],
     };
   });
 }
 
 function werkbild(p: Partie, w: Grosswerk): Werkbild {
-  const stufe = werkstufe(w), steht = w.fertig !== undefined, ruht = steht ? null : p.frei ? WERKTEXTE.frei : w.halt ? WERKTEXTE.halt : w.ruht ? WERKTEXTE.kasse : null;
+  const { bringt, rate, seite, stufen } = werkwerte(w.was), stufe = werkstufe(w), steht = w.fertig !== undefined, ruht = steht ? null : p.frei ? WERKTEXTE.frei : w.halt ? WERKTEXTE.halt : w.ruht ? WERKTEXTE.kasse : null;
+  // Zu Beginn einer Stufe wartet der Bau auf ihr eigenes Material, danach auf das der nächsten.
+  const rest = (STUFENMONATE - w.stand % STUFENMONATE) % STUFENMONATE, dann = stufe + (rest ? 1 : 0);
   return {
-    was: w.was, titel: werktitel(w), stadt: werkstadt(w), feld: w.feld, felder: quadrat(w.feld, werkwerte(w.was).seite), fortschritt: w.stand / WERKREGEL.monate, stufe, stufenname: werkwerte(w.was).stufen[Math.min(stufe, WERKREGEL.stufen - 1)], bezahlt: Math.round(w.bezahlt), ruht, halt: !!w.halt,
+    was: w.was, titel: werktitel(w), stadt: werkstadt(w), feld: w.feld, felder: quadrat(w.feld, seite), fortschritt: w.stand / WERKREGEL.monate, stufe, stufenname: stufen[Math.min(stufe, WERKREGEL.stufen - 1)], bezahlt: Math.round(w.bezahlt), rate,
+    bringt, gilt: steht ? 1 : stufe >= WERKREGEL.halbAb ? 0.5 : 0, naechste: steht || p.frei || dann >= WERKREGEL.stufen ? null : { name: stufen[dann], ab: datum(monat(p) + rest + 1), stoff: stufenstoff(p, w.was) }, ruht, halt: !!w.halt,
     fertig: steht ? datum(w.fertig!) : ruht ? null : datum(monat(p) + WERKREGEL.monate - w.stand), einweihen: steht && !w.redner && !p.frei, redner: w.redner ?? null,
   };
 }
 /** Alle großen Werke, das älteste zuerst, für Karte und Auskunft */
 export const werke = (p: Partie): Werkbild[] => (spieler(p).werke ?? []).map(w => werkbild(p, w));
+
+/** null, solange kein Band hängt */
+export function einweihung(p: Partie): Einweihung | null {
+  const s = spieler(p), w = s.werke?.at(-1), x = ministerVon(s, 'wirtschaft');
+  if (!w || w.fertig === undefined || w.redner || p.frei) return null;
+  const ort = imBezirk(s.bezirke[werkbezirk(p, w)].name), name = x ? MINISTER[x.wer].kurz : '', witzig = darfScherzen(p, s), n: Record<Redner, number> = { ich: WERKREGEL.ich, minister: 0, baustelle: WERKREGEL.baustelle.arbeiter ?? 0 }, witz = { ...EINWEIHUNG.witz, baustelle: EINWEIHUNG.baustelle[w.was] };
+  return {
+    was: w.was, titel: fuelle(EINWEIHUNG.titel, { werk: werktitel(w) }), warten: fuelle(EINWEIHUNG.warten, { monat: datum(w.fertig + WERKREGEL.einweihen) }),
+    wahl: REDNERLISTE.filter(r => r !== 'minister' || x).map(r => ({
+      redner: r, name: fuelle(EINWEIHUNG.wer[r], { name }), amt: r === 'minister' ? AEMTER.wirtschaft.name : '', person: r === 'minister' ? x!.wer : null,
+      bringt: fuelle(EINWEIHUNG.bringt[r], { ort, n: n[r] }), danach: fuelle(EINWEIHUNG.danach[r], { name }), witz: witzig ? fuelle(witz[r], { name }) : '',
+    })),
+  };
+}
 
 export function wehr(p: Partie): Wehransicht | null {
   const s = spieler(p), w = s.wehr, bringt = (w?.divisionen ?? 0) * WEHR.auftraege;

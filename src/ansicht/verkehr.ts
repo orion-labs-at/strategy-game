@@ -32,7 +32,7 @@ export class Verkehr {
   /** Die alten Straßen und was daraus wird, wo die Autobahn auf ihnen liegt */
   private alte: Bahn[] = [];
   private strassen: Bahn[] = [];
-  private autobahn: { lage: Trasse; beton: number; erde: number; offen: boolean; bahn: Bahn } | null = null;
+  private autobahn: { lage: Trasse; beton: number; erde: number; offen: boolean; /** Hier hängt gerade ein Band. */ sperre: readonly [number, number] | null; bahn: Bahn } | null = null;
   private netz: Gleisnetz | undefined;
   private linien: Bahn[] = [];
   private fluss: Bahn | null = null;
@@ -103,7 +103,7 @@ export class Verkehr {
       const neu = s.punkte.map((p, k) => {
         const i = naechster(punkte, p.x, p.y), weit = Math.hypot(punkte[i].x - p.x, punkte[i].y - p.y);
         if (weit > 0.8 || (i === 0 || i === punkte.length - 1) && weit > 0.11) return p;
-        offen[k] = i <= f.beton || i > f.erde + 3 ? 1 : 0;
+        offen[k] = (i <= f.beton || i > f.erde + 3) && !(f.sperre && i >= f.sperre[0] && i <= f.sperre[1]) ? 1 : 0;
         if (i > f.erde + 1) return p;
         seite[k] = SPUR.aussen; hoehe[k] = bahn.h[i];
         // Auf die Linie der Autobahn geschoben, ohne vor oder zurück zu springen
@@ -132,7 +132,7 @@ export class Verkehr {
   /** `anteil` dünnt auf schwachen Rechnern nur die Lastwagen aus. */
   zeichne(lage: Uebersicht, sekunden: number, anteil: number, fahrbahn: Omit<NonNullable<Verkehr['autobahn']>, 'bahn'> | null = null): void {
     const f0 = this.autobahn;
-    if (fahrbahn && !(f0 && f0.lage === fahrbahn.lage && f0.beton === fahrbahn.beton && f0.erde === fahrbahn.erde && f0.offen === fahrbahn.offen)) this.lege(fahrbahn);
+    if (fahrbahn && !(f0 && f0.lage === fahrbahn.lage && f0.beton === fahrbahn.beton && f0.erde === fahrbahn.erde && f0.offen === fahrbahn.offen && !f0.sperre === !fahrbahn.sperre)) this.lege(fahrbahn);
     const alle = [this.laster, this.wagen, this.lok, ...this.anhaenger, ...this.kaehne], ziel = this.strassen.length ? verkehrsmenge(lage.staat) : { laster: 0, zuege: 0, kaehne: 0 };
     ziel.laster = Math.round(ziel.laster * anteil);
     this.zeit += sekunden;

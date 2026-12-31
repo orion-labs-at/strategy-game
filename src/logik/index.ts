@@ -16,7 +16,7 @@ export {
   arbeitskraefte, arbeitstempo, baukosten, besetzungsauskunft, betriebstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, umfeld, wegauskunft, wohnraum,
   type Besetzungsauskunft, type Lage, type Umfeld, type Wegauskunft,
 } from './kennzahlen';
-export { laufendesWerk, quadrat, STUFENMONATE, werkplatz, werkProblem, werkrat, werkrate, werkstadt, werkstufe, werktitel, werkwahlProblem } from './amtszeit';
+export { laufendesWerk, quadrat, STUFENMONATE, werkbezirk, werkplatz, werkProblem, werkrat, werkrate, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem } from './amtszeit';
 export { soldaten, wehrkosten } from './wehr';
 export { spalte, zeile, feldAuf, aufKarte, abstand, umkreis, FELDER } from './felder';
 export { anzahl, tempoVon } from './kennzahlen';

@@ -56,9 +56,9 @@ export function werkstudio(farbe: string, breite: number, hoehe: number): { bild
   const orte = new Map<Werk, Group>(), kamera = new PerspectiveCamera(25, breite / hoehe, 0.1, 60);
   return {
     bild(was, fortschritt) {
-      const umgebung = orte.get(was) ?? landschaft(was), { werk, baustelle, bis } = WERKPLAN[was], g = new Group(), [x, y, z, zx, zy, zz, winkel] = KAMERA[was];
+      const umgebung = orte.get(was) ?? landschaft(was), { werk, fahnen, baustelle, bis } = WERKPLAN[was], g = new Group(), [x, y, z, zx, zy, zz, winkel] = KAMERA[was];
       orte.set(was, umgebung);
-      const netz = rohbau(werk ?? (m => autobahn(m, trassiere(STRECKE, huegel))), beton, schatten, new InstancedBufferAttribute(new Float32Array([0.85, fortschritt]), 2));
+      const netz = rohbau(m => { if (werk) werk(m); else autobahn(m, trassiere(STRECKE, huegel)); fahnen?.(m); }, beton, schatten, new InstancedBufferAttribute(new Float32Array([0.85, fortschritt]), 2));
       g.add(netz);
       if (was === 'autobahn') strecke(g, fortschritt);
       else if (fortschritt < bis) { const m = new Modell(), geraet = baustelle(m); setze(g, m); if (geraet) { const n = setze(g, geraet.modell); n.visible = geraet.stelle(n, fortschritt, 4); } }
