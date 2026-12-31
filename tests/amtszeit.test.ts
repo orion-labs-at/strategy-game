@@ -357,7 +357,15 @@ describe('Das Bild', () => {
     // Am Ende der zweiten Stufe ist der Schaft oben, am Ende der vierten der Mast.
     expect([0, 0.4, 0.8, 1].map(x => modellstand('fernsehturm', x))).toEqual([0, 0.64, 0.95, 1]);
     expect(modellstand('messe', 0.3)).toBe(0.3);
-    expect(TURM.hoch).toBeGreaterThan(TURM.korb);
+    // Und wo der Korb gebaut wird, ist auch der Korb zu sehen.
+    const m = new Modell();
+    fernsehturm(m);
+    const g = m.geometrie(true), reife = g.getAttribute('reife'), hoch = g.getAttribute('position');
+    const ab = (unten: number, oben: number) => { const l = Array.from({ length: reife.count }, (_, i) => i).filter(i => hoch.getY(i) > unten && hoch.getY(i) < oben).map(i => reife.getX(i)); return [Math.min(...l), Math.max(...l)]; };
+    const [korb, korbVoll] = ab(TURM.korb + 0.05, TURM.korb + 0.3), [mast] = ab(TURM.korb + 0.4, 9);
+    expect(korb).toBeGreaterThan(modellstand('fernsehturm', 0.4));
+    expect(korbVoll).toBeCloseTo(modellstand('fernsehturm', 0.6), 5);
+    expect(mast).toBeGreaterThan(modellstand('fernsehturm', 0.6));
   });
 });
 

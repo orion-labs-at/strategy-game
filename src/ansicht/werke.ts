@@ -35,7 +35,7 @@ export const WERKPLAN: Record<Werk, Bauplan> = {
     baustelle: m => {
       turmbaustelle(m);
       // Die Schalung sitzt auf dem obersten Beton, danach trägt sie erst den Korb und dann den Mast.
-      return { modell: schalung(), stelle: (n, f, lauf) => { n.position.y = f < 0.64 ? (f - 0.07) / 0.57 * TURM.korb : TURM.korb + (f < 0.84 ? 0.02 + (f - 0.64) * 1.5 : 0.34); n.rotation.y = lauf * 0.12; return f > 0.07 && f < 0.95; } };
+      return { modell: schalung(), stelle: (n, f, lauf) => { n.position.y = f < 0.64 ? (f - 0.07) / 0.57 * TURM.korb : TURM.korb + Math.min(0.33, (f - 0.64) * 1.75); n.rotation.y = lauf * 0.12; return f > 0.07 && f < 0.95; } };
     },
   },
   messe: {
