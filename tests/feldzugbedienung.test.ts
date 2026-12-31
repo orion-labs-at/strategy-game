@@ -163,7 +163,7 @@ describe('Feierabend', () => {
     const p = krieg((_, f) => !f.offen && f.takt > 60), ziel = kriegsbild(p)!.orte.find(o => o.wer === 'die' && !vorschau(p, o.nr).geht)!;
     expect(kriegsfaden(start)).toBeNull(); expect(kriegsfaden(p)).toBe('Der Krieg ist im 1. Monat.');
     expect(befiehl(p, { art: 'auftrag', ort: ziel.nr }).ok).toBe(true); expect(kriegsfaden(p)).toBe(`Der Krieg ist im 1. Monat. Dein Auftrag: ${ziel.name} nehmen.`);
-    expect(kriegsfaden(krieg((_, f) => f.offen?.id === 'kriegsrat'))).toContain(fuelle(FELDZUGSMENUE.frage, { kopf: 'Kriegsrat' }));
+    expect(kriegsfaden(krieg((_, f) => f.offen?.id === 'kriegsrat'))).toContain(fuelle(FELDZUGSMENUE.frage, { a: 'Kriegsrat' }));
     expect(kriegsfaden(krieg(() => false, true))).toBeNull();
   });
 });

@@ -470,7 +470,7 @@ export function funk(p: Partie, seit: number): Kriegsmeldung[] {
 /** Wer mitten im Krieg aufhört, liest hier, wo er weitermacht. */
 export function kriegsfaden(p: Partie): string | null {
   const f = feldzugVon(p), q = kriegsfrage(p); if (!f) return null;
-  const M = FELDZUGSMENUE; return [fuelle(M.faden, { n: Math.floor(monate(f)) + 1 }), f.auftrag >= 0 && fuelle(f.halten ? M.halten : M.nehmen, { o: ortsname(f, f.auftrag) }), q && fuelle(M.frage, { kopf: q.kopf })].filter(Boolean).join(' ');
+  const M = FELDZUGSMENUE; return [fuelle(M.faden, { n: Math.floor(monate(f)) + 1 }), f.auftrag >= 0 && fuelle(f.halten ? M.halten : M.nehmen, { o: ortsname(f, f.auftrag) }), q && fuelle(M.frage, { a: q.kopf })].filter(Boolean).join(' ');
 }
 /** Der mitgelieferte Stand mit dem ersten Schuss darin. Der Startwert mischt den Krieg: Aufstellung und Plan drüben sind jedes Mal andere. `null`: Er passt nicht zu dieser Fassung des Spiels. */
 export function mitErstemSchuss(stand: string, startwert: number): string | null {
