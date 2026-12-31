@@ -1,3 +1,4 @@
+import { WUNSCH } from './amtszeit';
 import type { Aufgabe } from './kabinett';
 
 /** Woraus ein Grund kommen kann. Was mit einem Tag verbunden ist, heißt Ereignis, der Rest ist Bilanz am letzten Tag. */
@@ -52,7 +53,7 @@ export const URTEILSREGEL = {
   /** So viel bringt ein fertiges Werk den Baumeistern */ werk: 0.3,
   /** Mit weniger Trümmerfeldern am Anfang ist Räumen keine Leistung. */ truemmer: 12,
   /** Je Anteil unter der Grenze steigt der Wert von „Ein Dach für alle“. */ dach: 6,
-  /** Volle Schaufenster: so viel von dem, was die Leute wollen, muss im Laden liegen. Geteilt wird durch `schaufenster`. */ gueter: 0.5, schaufenster: 1.3,
+  /** Volle Schaufenster: so viel von dem, was die Leute wollen, muss im Laden liegen, ab der zweiten Amtszeit so viel wie auf dem Wunschzettel. Geteilt wird durch `schaufenster`. */ gueter: [0.5, WUNSCH.laeden.soll], schaufenster: 1.3,
   /** So viele Punkte unter der Hälfte heißen noch „Knapp daneben“. */ knapp: 2,
   /** Gründe: so viele für einen Titel, für einen ernsten mit allem, was dazugehört, und so viele dagegen */ dafuer: 2, ernst: 3, dagegen: 1,
   /** Ab so vielen von hundert ohne Wohnung spricht das gegen eine Amtszeit. */ ohneWohnung: 0.1,

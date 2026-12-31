@@ -8,7 +8,7 @@ import { fuelle } from '../werte/themen';
 import { standortProblem, zeichneWegeEin } from './bauen';
 import { bezirkVon } from './bezirke';
 import { letzteAntwort, notiere } from './chronik';
-import { abstand, aufKarte, feldAuf, laenge, spalte, umkreis, zeile } from './felder';
+import { abstand, aufKarte, feldAuf, je, laenge, spalte, umkreis, zeile } from './felder';
 import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
@@ -178,7 +178,7 @@ export function halteWerkAn(p: Partie, s: Staat, an: boolean): Ergebnis {
   return JA;
 }
 
-/** Setzt, was ein Werk heute bringt und kostet: Ärger nur, solange gebaut wird, den halben Vorteil ab der dritten Stufe, den ganzen am Ende. */
+/** Setzt, was ein Werk heute bringt und kostet: Ärger nur, solange gebaut wird, den halben Vorteil ab der dritten Stufe, den ganzen am Ende und dazu den Stolz. */
 function wirkt(p: Partie, s: Staat, w: Grosswerk): void {
   const { bau, vorteil: { tempo = 0, geld = 0, stimmung = {} } } = werkwerte(w.was), text = werktitel(w), ab = monat(p) - 1, fertig = w.fertig !== undefined, teil = fertig ? 1 : werkstufe(w) >= W.halbAb ? 0.5 : 0;
   const laune = Object.fromEntries(GRUPPENLISTE.map((g): [string, number] => [g, (fertig || w.halt ? 0 : bau[g] ?? 0) + (stimmung[g] ?? 0) * teil]).filter(([, n]) => n));
@@ -186,6 +186,8 @@ function wirkt(p: Partie, s: Staat, w: Grosswerk): void {
   s.nachwirkung = s.nachwirkung.filter(x => x.werk !== w.was);
   if (tempo * teil) s.sonder.push({ mehr: tempo * teil, bis: W.immer, text, werk: w.was });
   if (geld * teil || Object.keys(laune).length) s.nachwirkung.push({ text, ab, bis: W.immer, geld: geld * teil, stimmung: laune, werk: w.was });
+  // Eingeweiht wird für die Wähler: Der Stolz hält bis zum nächsten Wahltag.
+  if (fertig) s.nachwirkung.push({ text: fuelle(WERKTEXTE.stolz, { werk: text }), ab, bis: s.politik.wahl, geld: 0, stimmung: je(GRUPPENLISTE, () => W.stolz), werk: w.was });
 }
 
 /** Was eine Baustufe braucht. `nimm` kommt aus dem Lager, den Rest kauft der Bau zum Preis von heute. */

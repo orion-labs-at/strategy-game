@@ -67,7 +67,7 @@ const MASS: Record<Urteilstitel, (z: Zeitraum) => number> = {
   reformer: z => gesetzesschritte(z).filter(x => x.g !== 'presse').reduce((n, x) => n + x.mehr, 0),
   steine: z => z.a.truemmer < R.truemmer ? 0 : anteil(z.a.truemmer - z.b.truemmer, z.a.truemmer),
   dach: ({ p, b, spaeter }) => { const [erste, dann] = URTEILE.dach.ab, grenze = spaeter ? dann : erste, ohne = anteil(b.suchende, b.einwohner + b.suchende); return p.umfang === 'land' && ohne <= grenze ? (1 + (grenze - ohne) * R.dach) * grenze : 0; },
-  schaufenster: z => { const gut = besser(z.b), { gueter } = z.s.politik, [ab] = URTEILE.schaufenster.ab; return gut >= ab && gueter >= R.gueter ? (gut + gueter) / R.schaufenster * ab : 0; },
+  schaufenster: z => { const gut = besser(z.b), { gueter } = z.s.politik, [ab] = URTEILE.schaufenster.ab; return gut >= ab && gueter >= R.gueter[z.spaeter] ? (gut + gueter) / R.schaufenster * ab : 0; },
   geldschrank: z => z.s.geld,
   tisch: z => Math.min(...Object.values(z.s.politik.stimmung)),
   waechst: z => anteil(z.b.einwohner, z.a.einwohner) - 1,
