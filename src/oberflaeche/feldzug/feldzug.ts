@@ -167,7 +167,7 @@ export class Tafel {
     const z = this.zettelstand(f('zettel'));
     zeige(k.zettel, z && ortszettel(z, this.zettelgriff));
     const t = blatt === 'tisch' || blatt === 'frage' && q!.id === 'frieden' ? this.krieg.tisch() : null;
-    zeige(k.blatt, blatt === 'bilanz' ? bilanzblatt(this.bilanz!, this.monat, { heim: () => this.heim(), rueckblick: () => { this.rueckAb = this.rueckAb < 0 ? performance.now() : -1; this.aktualisiere(); } })
+    zeige(k.blatt, blatt === 'bilanz' ? bilanzblatt(this.bilanz!, this.monat, { heim: () => this.heim(), rueckblick: () => { this.rueckAb = this.rueckAb < 0 ? performance.now() : -1; if (this.rueckAb >= 0) this.zeigeFront('blatt'); this.aktualisiere(); } })
       : t ? tischblatt(t, l!.general.name.split(' ').at(-1)!, blatt === 'frage' ? q!.text : '', f('blatt'), { unterschreibe: () => this.unterschreibe(), steheAuf: () => this.steheAuf() })
         : blatt === 'frage' ? kriegsblatt(q!, this.plan, this.ziele, this.haelt, f('blatt'), this.blattgriff) : null);
     zeige(k.funk, this.funk.length && !this.deckt && !this.daheim ? h('section', { class: 'fz-funk', 'aria-label': KRIEGSWORTE.karte.funk, role: 'log' }, ...this.funk.map(({ m }) => h('button', { class: `papier${m.schwer ? ' schwer' : ''}`, 'data-merk': m.schluessel, onclick: () => { this.funk = this.funk.filter(x => x.m !== m); this.zeigeMeldung(m); } }, m.schwer && h('b', { role: 'img', 'aria-label': 'Schlechte Nachricht' }, '!'), m.text))) : null);

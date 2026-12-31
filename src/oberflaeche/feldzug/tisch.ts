@@ -1,6 +1,6 @@
 import { KRIEGSWORTE, type Tischsicht } from '../../feldzugsicht';
 import { fuelle } from '../../schnittstelle';
-import { bild, h, svg } from '../buero/baustein';
+import { bild, h } from '../buero/baustein';
 import { kopfbild } from './koepfe';
 import { dieZeichen, wirZeichen } from './kriegsleiste';
 
@@ -11,7 +11,7 @@ const schale = (x: number, y: number, inhalt: string): string => `<g transform="
 function waage(neigung: number): SVGElement {
   const n = Math.round(Math.max(-1, Math.min(1, neigung)) * 5), d = n * 3.4, wort = n > 0 ? 'Sie neigt sich zu dir.' : n < 0 ? 'Sie neigt sich zu ihm.' : 'Sie steht gleich.';
   const b = bild(`fz-waage${n}`, '0 0 300 118', `${FUSS}<path d="M56 ${20 - d}L244 ${20 + d}" stroke="#8a6a22" stroke-width="8" stroke-linecap="round"/><path d="M56 ${20 - d}L244 ${20 + d}" stroke="#d9b457" stroke-width="5" stroke-linecap="round"/>${schale(56, 20 - d, '<path d="m0 20 14 14L0 48-14 34Z" fill="#dc7f26" stroke="#2b2a24"/>')}${schale(244, 20 + d, '<path d="M-11 22h22v22h-22Z" fill="#3d78ad" stroke="#2b2a24"/>')}`, 'fz-waage');
-  b.removeAttribute('aria-hidden'); b.setAttribute('role', 'img'); b.prepend(svg('title', {}, `Waage. ${wort}`)); b.setAttribute('aria-label', `Waage. ${wort}`);
+  b.removeAttribute('aria-hidden'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', `Waage. ${wort}`);
   return b;
 }
 export interface Tischgriff { unterschreibe(): void; steheAuf(): void }
