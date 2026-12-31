@@ -1,5 +1,6 @@
-import { CHRONIK } from '../werte/chronik';
+import { CHRONIK, UNVERGESSEN } from '../werte/chronik';
 import { SPIELER } from '../werte/staaten';
+import { URTEILSTEXTE } from '../werte/urteile';
 import { anzahl, gebaeudeVon, monat } from './kennzahlen';
 import { strom } from './strom';
 import { STAEDTE, stadtBei } from './szenario';
@@ -10,9 +11,14 @@ export function notiere(p: Partie, s: Staat, text: string, art: Chronikeintrag['
   if (s.nr !== SPIELER) return;
   p.chronik.push({ nr: ++p.nummer, monat: monat(p), text, art, bezirk, wichtig: art === 'wende' || art === 'entscheidung', ton, ...mehr });
   if (p.chronik.length <= CHRONIK.hoechstens) return;
-  const weg = p.chronik.findIndex(x => !x.wichtig);
+  // Nach dem ersten Sieg reicht das Buch über mehrere Amtszeiten: Erst geht, was Minister entschieden haben, dann das Älteste, und was ein Urteil belegt, zuletzt.
+  const weg = !s.amtszeit ? p.chronik.findIndex(x => !x.wichtig) : [(x: Chronikeintrag) => !!x.wer, (x: Chronikeintrag) => !bleibt(x)].map(passt => p.chronik.findIndex(passt)).find(i => i >= 0) ?? 0;
   p.chronik.splice(Math.max(0, weg), 1);
 }
+/** Die Bilanz steht am Ende jeder Amtszeit und trennt sie von der nächsten. */
+export const istBilanz = (x: Chronikeintrag): boolean => !x.anlass && x.text.startsWith(URTEILSTEXTE.bilanz.split('{')[0]);
+/** Wahl, Versprechen, große Not, Krieg, Bauwerke und Bilanzen */
+const bleibt = (x: Chronikeintrag): boolean => istBilanz(x) || (x.anlass ? UNVERGESSEN.includes(x.anlass) && (x.was === 'schwer' || x.anlass !== 'hunger' && x.anlass !== 'kaelte') : /^Baubeginn: |Das ist Stufe \d/.test(x.text));
 
 /** Zahlen von heute für den Vergleich mit dem ersten Tag. Reine Abfrage. */
 export function bestand(p: Partie, s: Staat): Bestand {
