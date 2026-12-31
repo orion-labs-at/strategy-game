@@ -168,6 +168,10 @@ describe('Vorschau und Leiste', () => {
   it('Der General nennt nur Orte seines Plans, die er jetzt angreifen kann', () => {
     for (const s of [7, 27, 31]) { const { p, f } = imKrieg(s, 60), n = kriegsleiste(p)!.general.naechste, plan = kriegsbild(p, f.generaele[0].plan)!.pfeile.filter(x => x.art === 'plan').flatMap(x => x.orte); expect(n.length).toBeGreaterThan(0); for (const o of n) { expect(f.halter[o]).toBe(1); expect(nebenan(f, o, 0).length).toBeGreaterThan(0); expect(plan).toContain(o); } }
   });
+  it('Ist das Ziel genommen, sagt der General es sofort, auch wenn die Uhr für eine Frage steht', () => {
+    const { p, f } = imKrieg(28, 60); f.auftrag = 13; f.halter[13] = 0; f.kaempfe = [];
+    expect(kriegsleiste(p)!.auftrag!.satz).toBe('Eisgrund ist unser. Wohin jetzt?');
+  });
   it('Ergeben sich an einem Ort mehrere, funkt es einmal', () => {
     const { p, f } = imKrieg(28, 60); f.meldungen = [0, 0, 3].map((n, nr) => ({ takt: f.takt - 3 + n, was: 'ergeben' as const, ort: 13, wer: 1 as const, nr }));
     expect(funk(p, -1e9).filter(m => m.text.includes('ergeben'))).toHaveLength(1);

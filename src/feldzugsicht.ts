@@ -302,6 +302,7 @@ const gruende = <K extends string>(l: Readonly<Partial<Record<K, number>>>, text
 function auftragssatz(p: Partie, f: Feldzug): string {
   const o = f.auftrag, name = ortsname(f, o), kampf = kampfstand(f, o), viele = ([einer, mehr]: readonly string[], a: number, n = 0): string => fuelle(a === 1 ? einer : mehr, { o: name, a: zahlwort(a), n: dauerwort(n) });
   if (kampf) return kampf.satz;
+  if (f.halter[o] === 0 && !f.halten) return fuelle(AUFTRAG.fertig, { o: name });
   if (f.halten) { const k = truppe(f, 0).filter(v => v.weg.at(-1) === o).length; return k ? viele(AUFTRAG.kommen, k) : fuelle(AUFTRAG.halte, { o: name }); }
   const v = vorschau(p, o), leute = (f.trupp ?? []).map(i => f.verbaende[i]).filter(x => !x.aus), fern = leute.filter(x => x.weg.length), b = GENERAL.bereit;
   if (v.dauer === null || v.urteil === 'scheitert') return AUFTRAG.zuSchwach;
