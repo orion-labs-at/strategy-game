@@ -72,12 +72,12 @@ export class Tafel {
   private get blatt(): Blatt { return this.bilanzDa ? 'bilanz' : this.frage && this.gezeigt && !this.weg ? 'frage' : this.amTisch && this.leiste ? 'tisch' : null; }
   get deckt(): boolean { return this.an && this.blatt !== null; }
   get zeigt(): boolean { return this.deckt || this.ort >= 0 || this.hinweis >= 0; }
-  /** Kriegsrat und Frieden halten immer. Der Rest hängt am Regler und an der Einstellung. */
+  /** Kriegsrat und Frieden halten immer, auch weggelegt. Der Rest hängt am Regler und an der Einstellung. */
   get haelt(): boolean {
     if (!this.an) return false;
     if (this.bilanz || this.amTisch) return true;
     const immer = this.frage?.id === 'kriegsrat' || this.frage?.id === 'frieden';
-    return !(this.frage && this.weg) && (immer || this.leitstand.einstellungen.anhalten && this.krieg.haeltAn(this.leitstand.mitreden));
+    return immer || !(this.frage && this.weg) && this.leitstand.einstellungen.anhalten && this.krieg.haeltAn(this.leitstand.mitreden);
   }
   get uhr(): string { return !this.an || this.leitstand.lage.zeit.pause ? '' : this.haelt ? KRIEGSWORTE.leiste.steht : this.krieg.tempo() > 1 ? KRIEGSWORTE.leiste.zeit : ''; }
   /** Klicks auf der Karte gehören dem Krieg. */
