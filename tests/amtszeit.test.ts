@@ -152,6 +152,19 @@ describe('Das große Werk', () => {
     expect([p.belegt, felder.filter(f => p.bebaut[f])]).toEqual([felder, []]);
     expect(s.werke).toHaveLength(1);
   });
+  it('beantwortet eine Akte, die genau danach fragt', () => {
+    const [p, s] = gewonnen(), offen = { bezirk: 0, bis: monat(p) + 2 };
+    s.geld = 500;
+    s.ereignis = { art: 'messe', ...offen };
+    expect(mach(p, { art: 'grosswerk', was: 'autobahn' })).toBeNull();
+    expect(s.ereignis?.art).toBe('messe');
+    const [q, t] = gewonnen();
+    t.geld = 500;
+    t.ereignis = { art: 'messe', ...offen };
+    expect(mach(q, { art: 'grosswerk', was: 'messe' })).toBeNull();
+    expect(t.ereignis).toBeNull();
+    expect(ausText(alsText(q)).ok).toBe(true);
+  });
   it('steht noch, wenn das nächste beginnt', () => {
     const [p, s] = mitWerk('fernsehturm', 41);
     expect(s.werke![0].fertig).toBeDefined();

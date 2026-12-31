@@ -160,8 +160,9 @@ export function beginneWerk(p: Partie, s: Staat, was: Werk): Ergebnis {
   const w: Grosswerk = { was, seit: monat(p), feld: platz.feld, stand: 0, bezahlt: 0, stufen: [], ruht: 0 }, titel = werktitel(w);
   (s.werke ??= []).push(w);
   if (w.feld >= 0) belege(p);
-  // Dieselbe Frage kommt nicht noch einmal als Akte.
+  // Dieselbe Frage kommt nicht noch einmal als Akte, und liegt sie schon da, ist sie hiermit beantwortet.
   s.nachspiel = s.nachspiel.filter(x => x.art !== was);
+  if (s.ereignis?.art === was) s.ereignis = null;
   if (s.naht?.art === was) { s.naht = null; if (s.kabinett) s.kabinett.akte = null; }
   wirkt(p, s, w);
   notiere(p, s, `Baubeginn: ${titel}.`, 'wende', werkbezirk(p, w));
