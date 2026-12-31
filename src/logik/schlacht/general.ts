@@ -59,6 +59,8 @@ export function denke(k: Schlacht, s: Seite): void {
   const ballt = plan.trupps.findIndex((p, i) => !p.reserve && k.gesehen[s].filter(e => e.art !== 'artillerie' && k.takt - e.takt < takte(20) && weitZu(k, e, posten(i)) <= 1.5 * G.umkreis).length >= G.ballung);
   const inNot = ballt >= 0 ? ballt : not.reduce((b, n, i) => n > 0 && n > (b < 0 ? 0 : not[b]) ? i : b, -1), imKern = feinde.filter(e => viertelVon(k, feldVon(k, e)) === kern).length;
 
+  /** Steht der Trupp schon an diesem Ort seines Wegs? */
+  const erreicht = (i: number, n: number): boolean => kopf.trupps[i].etappe > n || kopf.trupps[i].etappe === n && truppen[i].filter(v => weitZu(k, v, posten(i)) <= G.umkreis).length >= truppen[i].length * G.beisammen;
   kopf.trupps.forEach((tr, i) => {
     const p = plan.trupps[i], leute = truppen[i], letzte = p.etappen.length - 1;
     if (!leute.length) return;
@@ -91,7 +93,7 @@ export function denke(k: Schlacht, s: Seite): void {
       for (const v of leute) if (stoss && !(tr.sturm && viertelVon(k, feldVon(k, v)) !== kern)) schicke(k, s, v, 'vorruecken', feldVon(k, naechster(v))); else if (v.feuert < 0 && weitZu(k, v, heim) > 4) schicke(k, s, v, 'umgehen', heim);
       return;
     }
-    const nah = leute.filter(v => weitZu(k, v, o) <= (tr.sturm ? 10 : 5)).length, wartet = p.wartet !== undefined && tr.etappe === 0 && t < G.wartet && kopf.trupps[0].etappe < p.wartet && truppen[0].length > 0 && feinde.filter(e => weitZu(k, e, posten(0)) <= G.umkreis).length < G.ballung;
+    const nah = leute.filter(v => weitZu(k, v, o) <= (tr.sturm ? 10 : 5)).length, bis = p.wartet?.[tr.etappe + 1], wartet = bis !== undefined && t < G.wartet && truppen[1 - i].length > 0 && !erreicht(1 - i, bis);
     /* Ein begonnener Sturm wird zu Ende gegangen, auch wenn der Gegner gerade nicht zu sehen ist. */
     if (!da.length && tr.sturm && leute.some(v => v.weg.length && v.befehl === 'vorruecken' && weitZu(k, { x: punkt(k, v.ziel)[0], y: punkt(k, v.ziel)[1] }, o) <= 4)) return;
     if (!da.length && nah >= leute.length * G.beisammen && tr.etappe < letzte && !wartet) { wechsle(tr.etappe + 1); o = posten(i); }

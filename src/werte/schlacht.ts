@@ -40,14 +40,16 @@ export interface Seitenplan {
 /** Ein Trupp im Plan des Generals. Er geht seine Etappen der Reihe nach ab. */
 export interface Truppplan {
   etappen: readonly string[]; infanterie: number; panzer?: number;
-  /** Beginnt erst, wenn Trupp 0 diese Etappe erreicht hat */
-  wartet?: number;
+  /** Zum Ort mit dieser Nummer geht er erst, wenn der andere Trupp an seinem Ort steht: hier dessen Nummer */
+  wartet?: Readonly<Record<number, number>>;
   /** Hält jede Etappe, bis der Druck zu groß wird, statt sie zu nehmen */
   halten?: boolean;
   /** Geht dorthin, wo es am meisten drückt */
   reserve?: boolean;
   /** Bleibt bis zur Hälfte am Posten */
   wache?: boolean;
+  /** So viele Sekunden schießt die Artillerie vor jedem Schritt dieses Trupps. Sonst gilt `NACHPLAN.feuer`. */
+  feuer?: number;
   /** Führt über die Brücke */
   bruecke?: boolean;
 }

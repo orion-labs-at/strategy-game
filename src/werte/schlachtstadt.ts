@@ -66,7 +66,7 @@ export const WIEN: Stadtplan = {
   },
   wohin: {
     nordufer: ['ans Ufer vor der Brücke', 'das Ufer'], brueckenkopf: ['über die Brücke', 'den Brückenkopf'], dom: ['zum Dom', 'den Dom'],
-    hafen: ['zum Hafen', 'den Hafen'], werk: ['zum Werk', 'das Werk'], halle: ['zum Bahnhof', 'den Bahnhof'],
+    hafen: ['zum Hafen', 'den Hafen'], werk: ['zum Werk', 'das Werk'], tor: ['zum Tor der Altstadt', 'das Tor'], halle: ['zum Bahnhof', 'den Bahnhof'],
   },
   stellen: [
     { name: 'Brückenkopf', felder: [[19, 18], [20, 18]] },
@@ -105,7 +105,7 @@ export const WIEN: Stadtplan = {
       ['Uhu schießt zuerst.', 'Artillerie dorthin, wo sich der Gegner eingerichtet hat.'],
       ['Zwei Verbände und Wisent gehen außen herum.', 'Über Hafen, Werk und Bahnhof. Schwer zu führen, denn ab da kämpfst du an zwei Stellen.'],
       ['Dann erst die Brücke.', 'Die anderen zwei stoßen hinüber, wenn der Gegner nach hinten schaut.']],
-    trupps: [{ etappen: ['hafen', 'werk', 'halle', 'dom'], infanterie: 2, panzer: 1 }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 2, wartet: 1, bruecke: true }] },
+    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 2, panzer: 1, wartet: { 1: 1 } }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 2, wartet: { 2: 2 }, bruecke: true }] },
     riegel: { seite: 1, name: 'Riegel mit Reserve', schritte: [
       ['Einer an der Brücke, einer in der Industrie.', 'Das sind die zwei Wege, die er hat.'],
       ['Einer am Bahnhof.', 'Hältst du ihn, kommt ein Zug mit Verstärkung.'],
