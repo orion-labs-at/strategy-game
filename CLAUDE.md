@@ -35,6 +35,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `src/gegnersicht.ts` | Teil der Schnittstelle: wer vor der Wahl gegen dich antritt, seine Vorwürfe, Reisen, das Radioduell mit allen Karten, das Podest auf der Karte und was er am Wahlabend sagt | `logik/index.ts`, `werte` |
 | `src/kabinettsicht.ts` | Teil der Schnittstelle: das Kabinett. Stühle, Bewerber, Angebote mit Schätzung, Frage, Blase, Lagebericht, Sitzung, wem eine Akte gehört. Jeder Knopf bringt seinen fertigen Befehl mit | `logik/index.ts`, `werte`, `weltsicht.ts`, `lagesicht.ts` |
 | `src/schlachtsicht.ts` | Schnittstelle der Stadtschlacht, getrennt von der Partie: Befehle, Schritt, was eine Seite sieht, Vorschau, Ereignisse, Texte, Auswertung | `logik/schlacht`, `werte` |
+| `src/feldzugsicht.ts` | Teil der Schnittstelle (`spiel.krieg`): Krieg auf der Karte. Bild, Vorschau, Leiste, Fragen, Tisch, Bilanz, Funk. Über den Gegner steht dort nie mehr, als eigene Leute sehen | `logik/index.ts`, `logik/feldzug`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
 | `src/klang` | Musik und Geräusche, ganz im Code erzeugt | Typen aus `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht`, `klang` |
@@ -62,6 +63,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
 | `karte` | Kartengröße, Gelände, Rohstoffe und Wegkosten für beide Partien, dazu die Form der Hauptstadtkarten |
 | `schlacht`, `schlachtstadt`, `schlachttexte`, `schlachtbild` | Stadtschlacht: alle Zahlen, Wien mit Truppen und Plänen als reine Daten, alle Sätze. In `schlachtbild` steht, wie die Stadt aussieht, samt Vorräten und Obergrenzen fürs Zeichnen |
+| `feldzug`, `feldzugkarte`, `feldzugtexte` | Krieg auf der Karte: alle Zahlen, Orte, Strecken, Truppen und Pläne als reine Daten, alle Sätze |
 | `staaten`, `welt`, `europa`, `regionen`, `bots` | Testlauf Europa: Staaten, Karte (erzeugt), Ausbau, Bots. In `regionen` stehen auch die Stromwerte für beide |
 
 ### `src/logik`
@@ -90,6 +92,8 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `rat`, `bots`, `kern`, `regionen`, `routen`, `handel`, `weltform` | Testlauf Europa: Bewertung, Bots, ihre Hauptstadt, Ausbau, Fracht, Verträge, Karte |
 | `rang` | Staatsziele und Rangliste |
 | `schlacht/` | Stadtschlacht, ganz für sich: `schlacht` (ein Schritt), `befehle`, `bewegung`, `wege`, `feld`, `lage` (Sicht und Kraft), `kampf`, `artillerie`, `moral`, `wende`, `general` und `plan`, `start`, `auswertung` |
+| `krieg` | Hängt den Feldzug in die Partie: Befehle, ein Schritt je Schritt, Kriegskasse, was am Ende bleibt. `beginneKrieg` rufen bisher nur Tests |
+| `feldzug/` | Regeln des Kriegs, ohne Partie: `stand` (Abfragen), `schritt`, `kraft`, `kampf`, `nachschub`, `befehle` (für beide Seiten), `general` (für beide Seiten), `stab` (was der Spieler ihm vorgibt), `fragen`, `frieden`, `linie`, `heil` (Prüfung beim Laden) |
 | `index` | Öffentliche Seite der Logik |
 
 ### `src/ansicht` und `src/oberflaeche`
@@ -125,7 +129,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur aus `logik/zufall.ts`. Über Wahl, Streik und Weltmarktkrisen entscheidet nie ein Wurf, sondern eine Ursache, die der Spieler vorher sieht.
 - **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots und Minister nehmen dieselben Aktionen zu denselben Kosten.
-- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht`, `kuriosesicht`, `gegnersicht` und `kabinettsicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht`, `kuriosesicht`, `gegnersicht`, `kabinettsicht` und `feldzugsicht` liest nur. Tests vergleichen den Spielstand davor und danach.
 - **Eier ändern nie den Spielstand,** auch nicht die Regeln oder die Balance. Was gefunden ist, merkt sich nur der Browser, Klicks nur die laufende Sitzung. Nie `drucke`, `melde` oder ein neues Feld in der Partie.
 - **Zahlen gehören nach `src/werte`,** Texte ebenso. Neue Gesetze, Ereignisse, Briefe und Ziele sind nur Daten.
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.

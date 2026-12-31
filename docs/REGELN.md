@@ -5,7 +5,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 | Abschnitte | Inhalt |
 |---|---|
 | 1 bis 3, 6 bis 9 | Zeit, Reihenfolge, Bauzeiten, Transport, Fristen, Grundsätze und Tests, für alle Etappen |
-| 4 und 5 | Ausbildung und Kampf. **Noch nicht gebaut** |
+| 4 und 5 | Ausbildung und Kampf. **Noch nicht gebaut**, außer was Abschnitt 26 davon übernimmt |
 | 10 | Stand der Umsetzung, gemessene Ergebnisse und was im Testlauf Europa anders ist |
 | 11 bis 24 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
 
@@ -30,7 +30,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 
 Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Partien. Es gilt, was der Code macht (`src/logik/partie.ts`, `monatEnde`), diese Liste folgt ihm. Was eine spätere Etappe bringt, rückt genau an die genannte Stelle und verschiebt nichts anderes.
 
-**Jeder Schritt:** Befehle ausführen → in Westdeutschland essen und heizen → Baustellen, Betriebe und Ausbildung (4) → Träger → Armeen (4) → Kämpfe (4) → am letzten Schritt eines Monats der Monatswechsel → in Westdeutschland viermal im Monat ein Minister, je einen Schritt nach dem Viertel (Abschnitt 24) → im Testlauf ein Bot, einer nach dem anderen
+**Jeder Schritt:** Befehle ausführen → in Westdeutschland essen und heizen → Baustellen, Betriebe und Ausbildung (4) → Träger → der Krieg auf der Karte, wenn einer läuft (Abschnitt 26) → am letzten Schritt eines Monats der Monatswechsel → in Westdeutschland viermal im Monat ein Minister, je einen Schritt nach dem Viertel (Abschnitt 24) → im Testlauf ein Bot, einer nach dem anderen
 
 **Jeder Monatswechsel:**
 
@@ -261,6 +261,12 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - General gegen General ist offen, ein guter Plan gewinnt klar, frontal ohne Artillerie fast nie, wer nichts tut, verliert, und gegen jede Taktik gibt es eine Antwort
 - Der General lässt niemanden untätig im Feuer stehen, kaum jemanden hin und her laufen und fast nie einen allein stürmen
 
+**Krieg auf der Karte (26)**
+- Gleicher Startwert und gleiche Befehle geben denselben Krieg, auch nach dem Laden mittendrin. Keine Zahl läuft aus dem Rand, und niemand steht im fremden Ort
+- Beide Generäle folgen denselben Regeln. Was die eigene Seite nicht weiß, zeigt kein Bild und kein Satz: Fremde Pläne, Vorräte, Märsche und Truppen im Hinterland lassen sich vertauschen, ohne dass sich auf dem Bildschirm etwas ändert
+- Ein kaputter Krieg nimmt die Partie nicht mit: Sie lädt ohne ihn weiter
+- Der General allein gewinnt etwas mehr als die Hälfte, Aufträge nach Lage helfen deutlich. Der volle Messsatz läuft mit `FELDZUG=voll npm test -- feldzugwerte`
+
 **Welt (5)**
 - Bei Gründung, Zusammenschluss und Untergang eines Staates bleiben Einwohner, Waren, Truppen, Schulden und Verträge vollständig zugeordnet
 - Eine gesperrte Route führt zu Umweg oder Warten, nie zu verschwundenen Waren
@@ -302,6 +308,8 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Einführung und Beraterin | ja | nur ein Berater |
 
 **Gefecht um Wien:** Dazu kommt eine Stadtschlacht aus dem Startmenü, der erste Teil von Paket 4.6. Sie gehört zu keiner Partie und ändert an keiner etwas. Regeln und Maße stehen in Abschnitt 25.
+
+**Krieg auf der Karte:** Die Regeln eines Feldzugs in Ostbayern sind gebaut, gemessen und in die Partie eingehängt (Abschnitt 26). Bild, Bedienung, Stadtschlacht, Vorlauf und Folgen für das Land fehlen noch. Bis dahin beginnt im Spiel keiner.
 
 **Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Armeen, Feldzüge und Krieg in der Partie (4), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
 
@@ -1325,3 +1333,86 @@ Kein Plan ist also immer gut: Wer außen herum erwartet, hält es auf, und dann 
 - **Start und Ende:** Nach zehnmal Starten und Verlassen ist die Partie dahinter Zeichen für Zeichen dieselbe, und nach dreißigmal wächst der Speicher nicht mehr
 
 `tests/schlachtwerte.test.ts` hält diese Werte in Grenzen fest.
+
+## 26. Krieg auf der Karte
+
+Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind die Regeln und die Schnittstelle, noch ohne Bild und Bedienung.** Wer später Krieg beginnt und was er im Land auslöst, folgt mit dem Vorlauf. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
+
+**Karte.** 17 Orte, 12 bei dir und 5 drüben, dazu 33 Strecken und drei Abschnitte: Norden, Donau, Süden. Truppen stehen in Orten und gehen über Strecken.
+
+| Strecke | Tage | Trägt im Monat | Kostet an Reichweite |
+|---|---|---|---|
+| Schiene | 5 | 10 Verbände | 1 |
+| Straße | 10 | 4 | 2 |
+| Weg | 16 | 1,5 | 3 |
+
+Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel länger. Eine eroberte Bahn ist einen Monat lang nur eine Straße.
+
+**Truppen.** Ein Verband sind 10 000 Menschen mit Stärke und Moral von 0 bis 100. Angriff, Abwehr, Bauzeit und Geld kommen aus Abschnitt 4: Infanterie 4 und 6, Artillerie 7 und 2, Panzer 9 und 5. Unter Stärke 22 ist ein Verband keiner mehr. Eine Kaserne bildet höchstens zwei zugleich aus. Eilig geht es in der halben Zeit, dann mit Stärke 60.
+
+**Kampf.** Aus Kraft durch Abwehr folgen Verluste und Vormarsch. Fortschritt im Monat = 0,7 × (Verhältnis − 0,75) ÷ Zähigkeit des Bodens. Bei 100 % gehört der Ort dem Angreifer. Kommt ein Angriff 1,1 Monate lang keine 8 Punkte weiter, bricht er ab.
+
+| Boden | Abwehr | Dauer | Panzer |
+|---|---|---|---|
+| Flach | × 1 | × 1 | × 1 |
+| Wald | × 1,3 | × 1,1 | × 0,75 |
+| Gebirge | × 1,6 | × 1,2 | × 0,5 |
+| Stadt | × 1,4 | × 1,5 | × 0,5 |
+
+- Wer zwei Monate steht, ist eingegraben: × 1,4. Es zählt nur der höhere Wert, Boden oder Graben. Artillerie nimmt der Deckung 0,2
+- Über den Fluss zählt ein Angriff 0,6. Greifen zwei Orte zugleich an, sinkt die Abwehr auf 0,8, das ist die Zange
+- Je Ausgangsort zählen höchstens 3 Verbände, in der Abwehr 4
+
+**Nachschub.** Lager versorgen über das Netz bis Entfernung 4 voll, danach je Punkt 12 % weniger, mindestens 40 %. Wer kämpft, braucht das Dreifache. Eine volle Strecke staut sich. Ohne Nachschub wächst der Mangel bis 4 Monate, und die Kraft sinkt. Wer keinen Weg mehr zu einem Lager hat, sitzt im Kessel: Moral und Stärke fallen, bis er sich ergibt.
+
+**Sicht.** Beide Seiten kennen nur Orte neben eigenen und schätzen dort auf 25 % genau, nach dem Aufklären (5 Geld, 1,5 Monate) auf 8 %. Die ganze Armee drüben kennt man auf 10 % genau, den Kriegswillen auf 5 Punkte. Seine Märsche, Vorräte und Pläne sieht niemand.
+
+**Kriegswille.** Du beginnst mit 70, er mit 68. Im Monat fallen 1,6 Punkte und jeden Monat 0,2 mehr, dazu 0,45 je Prozent verlorener Armee, 1,1 je Punkt Ortswert, 12 beim Hauptort. Genommene Orte bringen 0,7 je Punkt. Unter 50 kommen weniger Rekruten, unter 25 kaum noch welche, ab 10 greift niemand mehr an.
+
+**Kriegskasse.** Im Monat Geld, Material und Rekruten: Sparsam 30, 3 und 0,5, Normal 60, 6 und 1, Alles 90, 9 und 1,4. Er hat 45, 5 und 0,8 und kann einmal aufrüsten wie du. Drei Material sind ein Stahl und fünf Güter. Der Wechsel auf Alles kostet einmal 4 Kriegswille. Aus dem Haushalt bezahlt wird erst, wenn der Vorlauf gebaut ist.
+
+**So führst du.** Im Kriegsrat wählst du einen von zwei Plänen, damit auch den General, und ein bis drei Ziele. Danach führt er.
+- **Auftrag:** ein Ort, der zuerst drankommt. Er sammelt, wartet auf eine gute Aussicht und greift an
+- **Mach du** entscheidet selbst. **Frag mich** trägt jeden Angriff vor und wartet eine Woche, „Warte“ gilt drei. **Ich selbst** gibt dir Marsch, Angriff und Halt. Vergisst du den Abschnitt drei Wochen lang, hält der General dort die Linie
+- **Vorgaben,** höchstens zwei: Zivilisten schonen, Truppen schonen, schnell vorgehen
+- **Aussicht:** Verhältnis der Kräfte mit dem, was deine Seite weiß. Ab 1,35 gelingt es wohl, ab 1 wird es eng, darunter scheitert es wohl. Dazu die drei stärksten Gründe und ein Rat
+
+**Fragen.** Fünf Arten: Kriegsrat, vor einer Stadt (stürmen, Haus für Haus, freier Abzug), nach einem Sieg (nachsetzen, sichern), Reserven und Frieden. Ohne Frieden höchstens sechs je Krieg und nie zwei in drei Wochen. Nach einem Monat ohne Antwort gilt der Rat, unterschrieben wird nie von allein. Beim Regler „Wenig“ siehst du nur Kriegsrat und Frieden, bei „Viel“ hält auch ein Vorschlag die Uhr an.
+
+**Frieden.** Ab dem dritten Monat. Druck entsteht aus Land, Gefangenen, Hauptort und aus dem, wer müder ist. Jedes Ziel hat einen Preis, und wer den Ort nicht hält, zahlt 18 mehr. Vier Ausgänge: Sieg, Teilerfolg, Waffenstillstand, Niederlage. Beim Waffenstillstand bleibt die Linie. Sonst geht jeder heim, und nur die Ziele wechseln die Seite. Von verlorener Stärke ist ein Fünftel gefallen.
+
+**Der General** ist auf beiden Seiten derselbe und denkt alle acht Schritte, der Verwalter um vier versetzt. Er stellt Wachen, nimmt leere Orte, sammelt zum Stoß, bricht Aussichtsloses ab und räumt eine Stadt, bevor die letzte Straße fällt. Ist er unterlegen und hat keinen Auftrag, greift er nur bei doppelter Aussicht an.
+
+**Gemessen** an festen Startwerten ab 20000, mit Spielweisen aus `tests/feldzughilfen.ts`. Prozent heißt: etwas durchgesetzt, ein Waffenstillstand zählt halb. Bei 100 Kriegen schwankt es um 5 Punkte, bei 60 um 6.
+
+| Spielweise | Kriege | Ergebnis | Dauer in Monaten |
+|---|---|---|---|
+| General allein, 12 gegen 12 | 100 | 57 % | 8,5 |
+| Alle zwei Monate ein Auftrag nach Lage | 100 | 81 % | 8,1 |
+| 10 gegen 11, zwei davon Reservisten, General allein | 100 | 40 % | 8,7 |
+| Dasselbe mit Aufträgen | 100 | 65 % | 8,1 |
+| Dasselbe, nur die Linie halten | 100 | 30 % | 9,8 |
+| Nichts tun | 60 | 8 % | 8,6 |
+| Alle frontal auf den Hauptort | 60 | 0 % | 3,1 |
+| Zwei Jahre lang nichts unterschreiben | 100 | 65 % | 24 |
+| Beste von sechs festen Reihenfolgen, über alle drei Pläne des Gegners | 180 | 74 % | 7,9 |
+| Nach Lage, über dieselben drei Pläne | 180 | 74 % | 8,2 |
+
+Kennt man seinen Plan, ist eine feste Reihenfolge manchmal besser: Gegen den Plan „Süden“ bringt Eisgrund, Zollhaus, Rauhenfels 69 %, nach Lage 57 %.
+
+| Was es ausmacht, General allein | Ergebnis bei 60 Kriegen |
+|---|---|
+| Kriegskasse Sparsam, Normal, Alles | 56, 61, 68 % |
+| Kriegswille zu Beginn 55, 68, 80 | 38, 58, 80 % |
+| Ein Ziel statt drei | 63 statt 61 %, aber 30 statt 18 volle Siege und ein Monat weniger |
+| Ohne Nachschubregel, ohne Zange | 16 und 42 %, mit Aufträgen 34 und 65 % |
+| „Frag mich“ überall: nie geantwortet, immer Ja, immer Warte | 66, 65, 61 % |
+| Vorgaben: Zivilisten, Truppen, schnell | 62, 68, 70 % |
+| Norden, Donau oder Süden übernommen und vergessen (100 Kriege) | 51, 43, 33 % |
+
+- **Fragen je Krieg:** im Mittel 3,8, das sind 0,45 im Monat. Von 400 Kriegen hatte einer acht, keiner mehr
+- **Ausgänge** von 100 mit dem General: 24 Siege, 16 Teilerfolge, 35 Waffenstillstände, 25 Niederlagen
+- **Stadtschlacht:** Ausgang gewürfelt, weil es Dreiwasser noch nicht gibt. Wer wie ein General kämpft, kommt von 57 auf 64 %, an 200 anderen Startwerten von 58 auf 68 %, wer immer verliert, auf 43 %. Gewollt sind höchstens 5 Punkte mehr. Weder der Fortschritt durch einen Sieg (60, 50, 40) noch das Gewicht der Verluste (0,4 bis 0,2) ändert daran viel. Nachgestellt wird mit der echten Schlacht
+- **Rechenzeit:** 0,03 bis 0,07 Tausendstelsekunden je Schritt, das Kriegsbild 0,1 je Abfrage
+
+`tests/feldzugwerte.test.ts` hält diese Werte in Grenzen fest. Im normalen Lauf stehen nur vier Proben mit je 40 Kriegen und um 5 Punkte weiteren Grenzen.
