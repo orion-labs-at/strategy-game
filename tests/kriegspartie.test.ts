@@ -27,10 +27,11 @@ describe('Krieg in der Partie', () => {
     for (let i = 0; i < 500; i++) { antworte(p); schritt(p); if (i === 250) { q = geladen(p); expect(q).toEqual(p); } else if (i > 250) { antworte(q); schritt(q); } }
     expect(q).toEqual(p);
   }, 60_000);
-  it('Der Krieg läuft neben der Partie her und fasst sie in diesem Schritt noch nicht an', () => {
+  it('Der Krieg läuft neben der Partie her und fasst sie in diesem Schritt noch nicht an. Nur das Radio verstummt', () => {
     const mit = land(12), ohne = land(12); beginneKrieg(mit);
     for (let i = 0; i < 300; i++) { antworte(mit); schritt(mit); schritt(ohne); }
-    const { krieg: _, ...rest } = kopie(mit); expect(rest).toEqual(kopie(ohne)); expect('krieg' in ohne).toBe(false);
+    const ohneRadio = (p: Partie): Partie => { const { krieg: _, ...q } = kopie(p); for (const s of q.staaten) for (const k of Object.keys(s.politik.druck.zaehler)) if (k.startsWith('radio-')) delete s.politik.druck.zaehler[k as never]; return q; };
+    expect(ohneRadio(mit)).toEqual(ohneRadio(ohne)); expect('krieg' in ohne).toBe(false);
   }, 60_000);
   it('Die Kriegskasse ändert, was kommt. Alles für die Front kostet einmal Kriegswillen, auch über die Frage nach Reserven', () => {
     const p = land(13), f = beginneKrieg(p); schritt(p); antworte(p); const wille = f.wille[0];

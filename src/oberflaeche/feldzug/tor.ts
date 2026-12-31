@@ -1,4 +1,5 @@
 import type { Kriegsauftrag } from '../../feldzugsicht';
+import type { Lage } from '../../klang/stuecke';
 import type { Leitstand } from '../leitstand';
 import type { Tafel } from './feldzug';
 
@@ -17,6 +18,8 @@ export class Kriegstor {
   get deckt(): boolean { return !!this.tafel?.deckt; }
   /** Ein Zettel, ein Blatt oder der erste Hinweis ist zu sehen. */
   get zeigt(): boolean { return !!this.tafel?.zeigt; }
+  /** Was die Kapelle im Krieg spielt. null: Es gilt wieder die Lage im Land. */
+  get musik(): Lage | null { return this.tafel?.musik ?? null; }
   /** Ein Wort hinter dem Datum: Im Krieg läuft die Zeit langsamer, oder sie steht. */
   get uhr(): string { return this.tafel?.uhr ?? ''; }
 

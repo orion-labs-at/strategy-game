@@ -387,35 +387,36 @@ export interface Streitsicht { groll: number; gruende: readonly { text: string; 
 /** Kommt mit dem Vorlauf in Schritt 5. Bis dahin gibt es keinen Streit ohne Krieg. */
 export function streit(_p: Partie): Streitsicht | null { return null; }
 
-export interface Kriegsmeldung { schluessel: string; ort: number | null; text: string; schwer: boolean }
+export interface Kriegsmeldung { schluessel: string; ort: number | null; text: string; schwer: boolean; /** Für wen es gut ist, von dir aus gesehen */ wie: 'gut' | 'schlecht' | 'info'; /** Er greift eine deiner Städte an. */ alarm?: true }
 /** Neu seit diesem Takt der Partie, neueste zuerst, höchstens vier */
 export function funk(p: Partie, seit: number): Kriegsmeldung[] {
   const f = feldzugVon(p); if (!f) return [];
   const g = nachname(f.generaele[0].id), ab = seit - (p.takt - f.takt), l: (Kriegsmeldung & { takt: number })[] = [], sieht = (o: number): boolean => f.halter[o] === 0 || !!blick(f, 0, o);
   for (const m of f.meldungen) if (m.takt > ab) {
-    const wir = m.wer === 0, sag = (text: string, schwer = false): void => { l.push({ takt: m.takt, schluessel: `${m.takt} ${m.was} ${m.ort} ${m.nr ?? ''}`, ort: m.ort, text: fuelle(text, { o: ortsname(f, m.ort), v: m.nr === undefined ? '' : f.verbaende[m.nr].name, g }), schwer }); };
+    const wir = m.wer === 0, sag = (text: string, wie: Kriegsmeldung['wie'] = 'info', schwer = false): void => { l.push({ takt: m.takt, schluessel: `${m.takt} ${m.was} ${m.ort} ${m.nr ?? ''}`, ort: m.ort, text: fuelle(text, { o: ortsname(f, m.ort), v: m.nr === undefined ? '' : f.verbaende[m.nr].name, g }), schwer, wie }); };
     switch (m.was) {
-      case 'genommen': sag(wir ? KRIEGSFUNK.genommen : KRIEGSFUNK.verloren, !wir); break;
-      case 'abgewehrt': sag(wir ? KRIEGSFUNK.gehalten : KRIEGSFUNK.gescheitert); break;
-      case 'geraeumt': if (wir) sag(KRIEGSFUNK.geraeumt); break;
-      case 'auftragFertig': sag(AUFTRAG.fertig); break;
+      case 'genommen': sag(wir ? KRIEGSFUNK.genommen : KRIEGSFUNK.verloren, wir ? 'gut' : 'schlecht', !wir); break;
+      case 'abgewehrt': sag(wir ? KRIEGSFUNK.gehalten : KRIEGSFUNK.gescheitert, wir ? 'gut' : 'schlecht'); break;
+      case 'geraeumt': if (wir) sag(KRIEGSFUNK.geraeumt, 'schlecht'); break;
+      case 'auftragFertig': sag(AUFTRAG.fertig, 'gut'); break;
       case 'auftragVerbaut': sag(AUFTRAG.verbaut); break;
       /* Was drüben geschieht, erfährt nur, wer daneben steht. */
-      case 'kessel': if (wir) sag(KRIEGSFUNK.kessel, true); else if (sieht(m.ort)) sag(KRIEGSFUNK.seinKessel); break;
-      case 'zerschlagen': if (wir) sag(KRIEGSFUNK.zerschlagen, true); else if (sieht(m.ort)) sag(KRIEGSFUNK.seinZerschlagen); break;
-      case 'ergeben': if (wir) sag(KRIEGSFUNK.ergeben, true); else sag(KRIEGSFUNK.seinErgeben); break;
+      case 'kessel': if (wir) sag(KRIEGSFUNK.kessel, 'schlecht', true); else if (sieht(m.ort)) sag(KRIEGSFUNK.seinKessel, 'gut'); break;
+      case 'zerschlagen': if (wir) sag(KRIEGSFUNK.zerschlagen, 'schlecht', true); else if (sieht(m.ort)) sag(KRIEGSFUNK.seinZerschlagen, 'gut'); break;
+      case 'ergeben': if (wir) sag(KRIEGSFUNK.ergeben, 'schlecht', true); else sag(KRIEGSFUNK.seinErgeben, 'gut'); break;
     }
   }
-  for (const q of f.fragen) if (q.takt > ab && q.seite === 0 && q.rat && RATFUNK[q.wahl]) l.push({ takt: q.takt, schluessel: `${q.takt} ${q.wahl}`, ort: q.ort ?? null, text: fuelle(RATFUNK[q.wahl], { g, o: q.ort === undefined ? '' : ortsname(f, q.ort) }), schwer: false });
+  for (const q of f.fragen) if (q.takt > ab && q.seite === 0 && q.rat && RATFUNK[q.wahl]) l.push({ takt: q.takt, schluessel: `${q.takt} ${q.wahl}`, ort: q.ort ?? null, text: fuelle(RATFUNK[q.wahl], { g, o: q.ort === undefined ? '' : ortsname(f, q.ort) }), schwer: false, wie: 'info' });
+  for (const k of f.kaempfe) if (k.von === 1 && k.seit > ab) l.push({ takt: k.seit, schluessel: `${k.seit} angriff ${k.ort}`, ort: k.ort, text: fuelle(KRIEGSFUNK.angriff, { o: ortsname(f, k.ort) }), schwer: true, wie: 'schlecht', ...(ort(f, k.ort).boden === 'stadt' && { alarm: true }) });
   return l.sort((a, b) => b.takt - a.takt).slice(0, 4).map(({ takt: _, ...m }) => m);
 }
 
-/** So bekommt die Oberfläche den Krieg in die Hand, ohne die Partie selbst zu sehen: `spiel.krieg.leiste()`. */
 /** Der mitgelieferte Stand mit dem ersten Schuss darin. Der Startwert mischt den Krieg: Aufstellung und Plan drüben sind jedes Mal andere. `null`: Er passt nicht zu dieser Fassung des Spiels. */
 export function mitErstemSchuss(stand: string, startwert: number): string | null {
   const e = ausText(stand); if (!e.ok) return null;
   beginneKrieg(e.partie, {}, startwert); return alsText(e.partie);
 }
+/** So bekommt die Oberfläche den Krieg in die Hand, ohne die Partie selbst zu sehen: `spiel.krieg.leiste()`. */
 export const kriegssicht = (p: () => Partie) => ({
   bild: (zeigtPlan?: string | null, monat?: number) => kriegsbild(p(), zeigtPlan, monat), ortBei: (feld: number) => ortBei(p(), feld), vorschau: (ort: number, mit?: readonly number[]) => vorschau(p(), ort, mit),
   leiste: () => kriegsleiste(p()), stube: () => kriegsstube(p()), frage: () => kriegsfrage(p()), haeltAn: (mitreden: Mitreden) => haeltAn(p(), mitreden), tempo: () => kriegstempo(p()),

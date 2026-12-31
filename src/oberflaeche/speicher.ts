@@ -71,8 +71,9 @@ export function lade(platz: Platz, spiel: Spiel, ablage?: Ablage): Ergebnis {
   return spiel.laden(stand);
 }
 
-export const neuesterPlatz = (): Platz | null =>
-  PLAETZE.filter(p => platzzustand(p) === 'gut').map(p => ({ p, e: eintrag(p) })).sort((a, b) => b.e!.gespeichert - a.e!.gespeichert)[0]?.p ?? null;
+/** Der jüngste Stand, der sich öffnen lässt. Die eigene Partie geht vor: Zum Feldzug führt im Menü sein eigener Knopf. */
+export const neuesterPlatz = (ablage?: Ablage): Platz | null =>
+  PLAETZE.filter(p => platzzustand(p, ablage) === 'gut').sort((a, b) => Number(a === 'feldzug') - Number(b === 'feldzug') || eintrag(b, ablage)!.gespeichert - eintrag(a, ablage)!.gespeichert)[0] ?? null;
 
 /** Der jüngste selbst angelegte Stand derselben Partie, der vor diesem Monat liegt. Von dort lässt sich eine Niederlage noch abwenden. */
 export const rettung = (startwert: number, monat: number, ablage?: Ablage): { platz: Platz; eintrag: Eintrag } | null =>

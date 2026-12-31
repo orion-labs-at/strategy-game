@@ -12,7 +12,7 @@ import { Staatseditor } from './staatseditor';
 
 /** `gefecht` ist das Menü mitten in der Stadtschlacht. */
 type Anlass = 'start' | 'pause' | 'gefecht';
-type Seite = 'haupt' | 'gefecht' | 'feldzug' | 'europa' | 'einstellungen' | 'steuerung' | 'beenden';
+type Seite = 'haupt' | 'gefecht' | 'feldzug' | 'europa' | 'staende' | 'einstellungen' | 'steuerung' | 'beenden';
 
 /** Tasten, die nur in einem der beiden Umfänge gelten, sind mit ihm gekennzeichnet. */
 const STEUERUNG: [string, string, ('land' | 'europa')?][] = [
@@ -102,7 +102,7 @@ export class Menue {
     const start = this.anlass === 'start';
     this.dialog.className = `menue ${start && this.seite !== 'europa' ? 'start' : ''} s-${this.seite}`;
     if (this.seite === 'europa') { this.maleEuropa(); return; }
-    this.dialog.replaceChildren(el('div', { class: 'inhalt' }, ...echte({ haupt: () => start ? this.startseite() : this.anlass === 'gefecht' ? this.gefechtsseite() : this.pausenseite(), gefecht: () => this.seitenwahl(), feldzug: () => this.feldzugsseite(), einstellungen: () => this.einstellungen(), steuerung: () => this.steuerung(), beenden: () => this.abschied() }[this.seite]())));
+    this.dialog.replaceChildren(el('div', { class: 'inhalt' }, ...echte({ haupt: () => start ? this.startseite() : this.anlass === 'gefecht' ? this.gefechtsseite() : this.pausenseite(), gefecht: () => this.seitenwahl(), feldzug: () => this.feldzugsseite(), staende: () => this.standseite(), einstellungen: () => this.einstellungen(), steuerung: () => this.steuerung(), beenden: () => this.abschied() }[this.seite]())));
     (this.dialog.querySelector<HTMLElement>('.haupt') ?? this.dialog.querySelector<HTMLElement>('.auftrag'))?.focus({ preventScroll: true });
   }
 
@@ -111,19 +111,22 @@ export class Menue {
   /* ---------- Hauptseiten ---------- */
 
   private startseite(): (Node | null)[] {
-    const neuester = neuesterPlatz(), e = neuester && eintrag(neuester), staende = PLAETZE.filter(p => platzzustand(p) !== 'leer'), sicher = this.frage === 'neu';
+    const neuester = neuesterPlatz(), e = neuester && eintrag(neuester), krieg = platzzustand('feldzug') === 'gut' ? eintrag('feldzug') : null, sicher = this.frage === 'neu';
     return [
       el('header', {}, el('p', { class: 'aktenzeichen' }, 'Akte 1950'), el('h1', {}, 'Eiserne Jahre')),
       e ? el('button', { class: 'taste gross haupt', onclick: () => this.lade(neuester!) }, 'Weiterspielen', el('small', {}, standname(e))) : null,
       el('button', { class: `taste gross auftrag${e ? '' : ' haupt'}${sicher ? ' gefahr' : ''}`, onclick: () => this.beginne() }, sicher ? 'Trotzdem neu anfangen?' : 'Westdeutschland 1950', el('small', {}, sicher ? 'Alle drei Plätze sind belegt. Die neue Partie überschreibt mit der Zeit deinen automatischen Stand.' : 'Die Städte liegen in Trümmern, viele Menschen haben keine Wohnung. In zweieinhalb Jahren wird gewählt.')),
       this.regler(),
       el('div', { class: 'paar' },
-        el('button', { class: 'taste gross auftrag klein', onclick: () => platzzustand('feldzug') === 'gut' ? this.geh('feldzug') : void this.beginneFeldzug() }, KRIEG.titel, el('small', {}, KRIEG.satz)),
+        el('button', { class: 'taste gross auftrag klein', onclick: () => krieg ? this.geh('feldzug') : void this.beginneFeldzug() }, KRIEG.titel, el('small', {}, krieg ? fuelle(KRIEG.steht, { n: krieg.spieldatum }) : KRIEG.satz)),
         el('button', { class: 'taste gross auftrag klein', onclick: () => this.geh('gefecht') }, this.schlacht.titel, el('small', {}, this.schlacht.satz))),
-      staende.length ? el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...staende.map(p => this.platz(p)))) : null,
       this.hinweis,
-      el('footer', {}, el('button', { class: 'verweis', onclick: () => this.geh('einstellungen') }, 'Einstellungen'), el('button', { class: 'verweis', onclick: () => this.geh('steuerung') }, 'Steuerung'), el('button', { class: 'verweis', onclick: () => this.geh('europa') }, 'Testlauf Europa mit acht Staaten')),
+      el('footer', {}, PLAETZE.some(p => platzzustand(p) !== 'leer') && el('button', { class: 'verweis', onclick: () => this.geh('staende') }, 'Spielstände'), el('button', { class: 'verweis', onclick: () => this.geh('einstellungen') }, 'Einstellungen'), el('button', { class: 'verweis', onclick: () => this.geh('steuerung') }, 'Steuerung'), el('button', { class: 'verweis', onclick: () => this.geh('europa') }, 'Testlauf Europa mit acht Staaten')),
     ];
+  }
+
+  private standseite(): Node[] {
+    return [this.kopf('Spielstände'), el('ul', { class: 'plaetze' }, ...PLAETZE.filter(p => platzzustand(p) !== 'leer').map(p => this.platz(p))), this.hinweis];
   }
 
   /** Vor dem Gefecht um Wien: angreifen oder verteidigen */

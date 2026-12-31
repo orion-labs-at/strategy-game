@@ -2,7 +2,7 @@ import type { Instrumente } from './instrumente';
 import type { Wuerfel } from './partitur';
 
 /** Jedes Geräusch steht für etwas, das auch zu sehen ist. Niemand braucht den Ton zum Spielen. */
-export const GERAEUSCHE = ['klick', 'papier', 'hammer', 'fertig', 'schutt', 'nein', 'stempel', 'fernschreiber', 'eilmeldung', 'klopfen', 'glocken', 'zeitung', 'streik', 'sieg', 'niederlage', 'rakete',
+export const GERAEUSCHE = ['klick', 'papier', 'hammer', 'fertig', 'schutt', 'nein', 'stempel', 'fernschreiber', 'eilmeldung', 'klopfen', 'glocken', 'zeitung', 'streik', 'sirene', 'sieg', 'niederlage', 'rakete',
   // Für das Gefecht. Der Panzer läuft als Schicht der Umgebung mit, siehe `Umgebung.panzer`.
   'gewehr', 'geschuetz', 'einschlag', 'funk', 'flugzeug', 'pfiff', 'jubel'] as const;
 export type Geraeusch = (typeof GERAEUSCHE)[number];
@@ -16,7 +16,7 @@ export class Geraeuschmacher {
 
   /** `fern` geht von 0 bis 1: Weit weg ist alles leiser und dumpfer. */
   spiele(was: Geraeusch, wann: number, laut = 1, seite = 0, fern = 0): void {
-    const weg = this.i.weg(laut * (1 - fern * 0.75), seite, was === 'glocken' || was === 'streik' ? 0.6 : was === 'klick' || was === 'papier' ? 0.03 : 0.16 + fern * 0.4);
+    const weg = this.i.weg(laut * (1 - fern * 0.75), seite, was === 'glocken' || was === 'streik' || was === 'sirene' ? 0.6 : was === 'klick' || was === 'papier' ? 0.03 : 0.16 + fern * 0.4);
     let aus = weg as AudioNode;
     if (fern > 0) { const f = this.i.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 5200 * (1 - fern) ** 2 + 320; f.connect(weg); aus = f; }
     this.hoehe = 0.95 + this.w() * 0.1;
@@ -80,11 +80,14 @@ export class Geraeuschmacher {
   }
   private glocken(t: number, a: AudioNode): void { for (let k = 0; k < 6; k++) this.glocke(t + k * 0.92 + (k % 2) * 0.06, a, k % 2 ? 349 : 415, k % 2 ? 0.34 : 0.3); }
   /** Werkssirene, die anschwillt und wieder abfällt */
-  private streik(t: number, a: AudioNode): void {
+  private streik(t: number, a: AudioNode): void { this.heule(t, a, 1); }
+  /** Dieselbe Sirene, nur zwei Sekunden: Er greift eine Stadt an. */
+  private sirene(t: number, a: AudioNode): void { this.heule(t, a, 0.47); }
+  private heule(t: number, a: AudioNode, mal: number): void {
     const { ctx } = this.i, o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    for (const [x, v] of [[o, 1], [o2, 1.007]] as const) { x.type = 'sawtooth'; x.frequency.setValueAtTime(130 * v, t); x.frequency.exponentialRampToValueAtTime(410 * v, t + 1.1); x.frequency.setValueAtTime(410 * v, t + 1.9); x.frequency.exponentialRampToValueAtTime(120 * v, t + 4.2); x.connect(f); x.start(t); x.stop(t + 4.3); }
+    for (const [x, v] of [[o, 1], [o2, 1.007]] as const) { x.type = 'sawtooth'; x.frequency.setValueAtTime(130 * v, t); x.frequency.exponentialRampToValueAtTime(410 * v, t + 1.1 * mal); x.frequency.setValueAtTime(410 * v, t + 1.9 * mal); x.frequency.exponentialRampToValueAtTime(120 * v, t + 4.2 * mal); x.connect(f); x.start(t); x.stop(t + 4.3 * mal); }
     f.type = 'lowpass'; f.frequency.value = 1100;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.9); g.gain.setValueAtTime(0.3, t + 1.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.9 * mal); g.gain.setValueAtTime(0.3, t + 1.9 * mal); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2 * mal);
     f.connect(g).connect(a);
   }
   /** Zündung, Donnern und was davon in der Ferne übrig bleibt */

@@ -17,6 +17,12 @@ export function musikZu(s: Staat, ampel: readonly Pick<Ampelwert, 'wert' | 'zust
   return nacht > 0.5 ? 'nacht' : 'aufbau';
 }
 
+/** Musik im Krieg. Kein Marsch: Es klingt nach Sorge, und im Kampf um eine Stadt nach Gefecht. */
+export const musikImKrieg = (k: { wille: number; hauptBedroht: boolean; stadtkampf: boolean }): Lage => k.hauptBedroht || k.wille < 25 ? 'krise' : k.stadtkampf ? 'gefecht' : 'sorge';
+/** Von allem, was gerade über Funk kommt, klingt nur das Wichtigste. Die Sirene heult höchstens einmal im Monat. */
+export const klangZumFunk = (neu: readonly { wie: 'gut' | 'schlecht' | 'info'; alarm?: true }[], darfHeulen: boolean): Geraeusch | null =>
+  !neu.length ? null : darfHeulen && neu.some(m => m.alarm) ? 'sirene' : neu.some(m => m.wie === 'schlecht') ? 'eilmeldung' : neu.some(m => m.wie === 'gut') ? 'fertig' : 'funk';
+
 /** Lautstärken der Umgebung von 0 bis 1 */
 export interface Umgebung { wind: number; voegel: number; grillen: number; stadt: number; werke: number; menge: number; bau: number; /** Motoren und Ketten im Gefecht */ panzer: number }
 export const STILL: Umgebung = { wind: 0, voegel: 0, grillen: 0, stadt: 0, werke: 0, menge: 0, bau: 0, panzer: 0 };

@@ -112,7 +112,7 @@ export class Ton {
     this.hoereFragen();
     if (!this.anlage) return;
     const { leitstand } = this, { lage, kamera, buehne } = leitstand, jetzt = performance.now(), start = leitstand.menue.offen && leitstand.menue.amStart;
-    const stueck = start ? 'aufbau' : musikZu(lage.staat, leitstand.spiel.ampel(), buehne.nacht);
+    const stueck = start ? 'aufbau' : leitstand.krieg.musik ?? musikZu(lage.staat, leitstand.spiel.ampel(), buehne.nacht);
     // Auf dem Startbildschirm zählt die Lage noch nicht. Danach gilt sie sofort und nicht erst nach der Bedenkzeit.
     if (start) { this.anlage.fangNeuAn(stueck); this.stimmung.seit = 0; }
     // Nach der Wahl liegt die nächste weit weg. Ohne diese Zeile schlüge die Musik mitten in der Auszählung ins Heitere um, auch bei einer Abwahl.

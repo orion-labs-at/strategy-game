@@ -10,6 +10,8 @@ export const SCHERZ = {
   not: 0.05,
   /** So viele Monate schweigen die Witze nach einem ernsten Ereignis. */
   ruhe: 3,
+  /** Und so viele nach dem Friedensvertrag */
+  nachKrieg: 1,
   /** Akten ohne das Feld `ernst`, neben denen trotzdem niemand scherzt, solange sie offen oder angekündigt sind */
   still: ['lastenausgleich'] as readonly Ereignisart[],
   /** Ab diesem Lagewert passt eine Zeile zur Lage. */

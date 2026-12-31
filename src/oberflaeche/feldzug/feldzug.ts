@@ -1,6 +1,8 @@
 import './feldzug.css';
 import { KRIEGSWORTE, type Bilanzsicht, type Kriegsauftrag, type Kriegsbefehl, type Kriegsbildlage, type Kriegsfrage, type Kriegsleiste, type Kriegsmeldung, type Ortsansicht } from '../../feldzugsicht';
 import { fuelle } from '../../schnittstelle';
+import { musikImKrieg } from '../../klang/lage';
+import type { Lage } from '../../klang/stuecke';
 import { gleiche, h } from '../buero/baustein';
 import { druckwaechter, Schonfrist } from '../dom';
 import type { Leitstand } from '../leitstand';
@@ -8,6 +10,7 @@ import { bilanzblatt } from './bilanzblatt';
 import { generalskarte, type Kartengriff } from './generalskarte';
 import { kriegsblatt, type Blattgriff } from './kriegsblatt';
 import { kriegsleiste } from './kriegsleiste';
+import { Kriegston } from './kriegston';
 import { haupttat, ortszettel, type Zettelgriff, type Zettelstand } from './ortszettel';
 import { tischblatt } from './tisch';
 
@@ -48,12 +51,14 @@ export class Tafel {
   private gehoert: Set<string> | null = null; private funk: { m: Kriegsmeldung; rest: number }[] = []; private ungelesen: Kriegsmeldung[] = []; private ansage = { text: '', bis: 0 };
   private rueckAb = -1; private zuletzt = 0;
   private readonly k = { leiste: this.kasten(), karte: this.kasten(), zettel: this.kasten(), blatt: this.kasten(), funk: this.kasten(), hinweis: this.kasten() };
+  private readonly ton: Kriegston;
   private readonly ring = h('i', { class: 'fz-ring', 'aria-hidden': 'true', hidden: true });
   private readonly frist = new Schonfrist(SCHONFRIST_MS);
   private readonly klein = matchMedia('(max-width: 1259px)');
 
   constructor(private readonly leitstand: Leitstand) {
     const { karte, zettel, blatt, funk, hinweis } = this.k;
+    this.ton = new Kriegston(leitstand);
     leitstand.wurzel.querySelector('.kopf .zweite')!.prepend(this.k.leiste.e);
     leitstand.wurzel.append(karte.e, this.ring, hinweis.e, funk.e, zettel.e, blatt.e);
   }
@@ -78,6 +83,11 @@ export class Tafel {
     return immer || !(this.frage && this.weg) && this.leitstand.einstellungen.anhalten && this.krieg.haeltAn(this.leitstand.mitreden);
   }
   get uhr(): string { return !this.an || this.leitstand.lage.zeit.pause ? '' : this.haelt ? KRIEGSWORTE.leiste.steht : this.krieg.tempo() > 1 ? KRIEGSWORTE.leiste.zeit : ''; }
+  /** Nach dem Vertrag klingt es einmal aus, bis die Bilanz zugeht. */
+  get musik(): Lage | null {
+    const { an, leiste: l, lage } = this; if (!an || !lage) return null;
+    return l ? musikImKrieg({ wille: l.wir.wert, hauptBedroht: lage.orte.some(o => o.haupt && o.wer === 'wir' && o.umkaempft), stadtkampf: lage.orte.some(o => o.stadt && o.umkaempft) }) : 'nachdemgefecht';
+  }
   /** Klicks auf der Karte gehören dem Krieg. */
   private get spielbar(): boolean { const l = this.leitstand; return this.an && !!this.leiste && !this.daheim && !l.bauTyp && !l.stimmung; }
   /** Nichts anderes liegt offen. */
@@ -86,7 +96,7 @@ export class Tafel {
   vergiss(): void {
     this.raeume();
     this.an = this.da = this.gelernt = this.daheim = this.mehr = false;
-    this.offen = -1; this.gehoert = null; this.schalteKlassen();
+    this.offen = -1; this.gehoert = null; this.ton.vergiss(); this.schalteKlassen();
   }
   private raeume(): void {
     this.leiste = this.lage = this.bilanz = this.frage = this.plan = this.fehler = null;
@@ -113,6 +123,7 @@ export class Tafel {
     if (this.fehler && jetzt > this.fehler.bis) this.fehler = null;
     this.hoereFunk(vergangen, frei);
     this.sucheHinweis(frei);
+    if (this.lage && leiste) this.ton.grolle(this.lage, jetzt);
     this.zeichne(jetzt);
     this.schalteKlassen();
     this.ruecke();
@@ -138,6 +149,7 @@ export class Tafel {
     const alle = this.leiste ? this.krieg.funk(-Infinity) : [], erst = !this.gehoert, gehoert = this.gehoert ??= new Set();
     const neu = alle.filter(m => !gehoert.has(m.schluessel));
     for (const m of neu) gehoert.add(m.schluessel);
+    if (!erst) this.ton.melde(neu);
     if (!erst && neu.length) { this.funk = [...neu.map(m => ({ m, rest: FUNK_MS })), ...this.funk].slice(0, SEITE_AN_SEITE); this.ungelesen = this.klein.matches ? [...neu, ...this.ungelesen] : []; }
     /* Nur was zu sehen ist, läuft ab. */
     if (this.klein.matches) this.funk = [];
@@ -169,7 +181,7 @@ export class Tafel {
     zeige(k.blatt, blatt === 'bilanz' ? bilanzblatt(this.bilanz!, this.monat, { heim: () => this.heim(), rueckblick: () => { this.rueckAb = this.rueckAb < 0 ? performance.now() : -1; if (this.rueckAb >= 0) this.zeigeFront('blatt'); this.aktualisiere(); } })
       : t ? tischblatt(t, l!.general.name.split(' ').at(-1)!, blatt === 'frage' ? q!.text : '', f('blatt'), { unterschreibe: () => this.unterschreibe(), steheAuf: () => this.steheAuf() })
         : blatt === 'frage' ? kriegsblatt(q!, this.plan, this.ziele, this.haelt, f('blatt'), this.blattgriff) : null);
-    zeige(k.funk, this.funk.length && !this.deckt && !this.daheim ? h('section', { class: 'fz-funk', 'aria-label': KRIEGSWORTE.karte.funk, role: 'log' }, ...this.funk.map(({ m }) => h('button', { class: `papier${m.schwer ? ' schwer' : ''}`, 'data-merk': m.schluessel, onclick: () => { this.funk = this.funk.filter(x => x.m !== m); this.zeigeMeldung(m); } }, m.schwer && h('b', { role: 'img', 'aria-label': 'Schlechte Nachricht' }, '!'), m.text))) : null);
+    zeige(k.funk, this.funk.length && !this.deckt && !this.daheim ? h('section', { class: 'fz-funk', 'aria-label': KRIEGSWORTE.karte.funk, role: 'log' }, ...this.funk.map(({ m }) => h('button', { class: `papier ${m.schwer ? 'schwer' : m.wie}`, 'data-merk': m.schluessel, onclick: () => { this.funk = this.funk.filter(x => x.m !== m); this.zeigeMeldung(m); } }, m.schwer && h('b', { role: 'img', 'aria-label': 'Schlechte Nachricht' }, '!'), m.wie === 'gut' && h('b', { role: 'img', 'aria-label': 'Gute Nachricht' }, '✓'), m.text))) : null);
     const o = this.hinweis < 0 ? null : this.lage!.orte[this.hinweis], w = KRIEGSWORTE.hinweis;
     zeige(k.hinweis, o && h('section', { class: 'fz-hinweis', role: 'status' }, h('span', {}, w.farben), h('b', {}, fuelle(w.klick, { o: o.name })), h('small', {}, w.taste)));
     this.ring.hidden = !o;
