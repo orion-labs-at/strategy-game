@@ -12,7 +12,7 @@ import { bestand, istBilanz, notiere } from './chronik';
 import { arbeitskraefte, beschaeftigte, datum, monat } from './kennzahlen';
 import { feldzugVon, type Kriegsende } from './krieg';
 import type { Bestand, Chronikeintrag, Partie, Staat, Urteil } from './typen';
-import { ganzeProzent } from './wahl';
+import { ganzeProzent, zehntelProzent } from './wahl';
 
 /** Eine Amtszeit in Zahlen: wie sie begann, wie sie endet und was die Chronik dazwischen aufschrieb */
 interface Zeitraum { p: Partie; s: Staat; ende: Urteil['ende']; /** Ab der zweiten liegt die Messlatte anders */ spaeter: 0 | 1; von: number; bis: number; a: Bestand; b: Bestand; chronik: Chronikeintrag[] }
@@ -94,7 +94,7 @@ const wort = (n: number, eins: string): string => n === 1 ? eins : n ? punkte(n)
 const QUELLEN: Record<Quelle, (z: Zeitraum, w: Urteilswerte) => Omit<Grund, 'id'>[]> = {
   sturm: z => z.ende === 'sturz' ? [am(z.bis, GRUENDE.sturm, 'schlecht')] : [],
   rueckhalt: z => [ende(z, fuelle(GRUENDE.rueckhalt, { n: ganzeProzent(z.b.zustimmung) }), z.b.zustimmung < WAHL.noetig ? 'schlecht' : 'gut')],
-  wahl: z => z.ende === 'abwahl' ? [am(z.bis, fuelle(GRUENDE.wahl, { p: ganzeProzent(z.s.politik.letzteWahl!.anteil) }), 'schlecht')] : [],
+  wahl: z => z.ende === 'abwahl' ? [am(z.bis, fuelle(GRUENDE.wahl, { p: zehntelProzent(z.s.politik.letzteWahl!.anteil).toFixed(1).replace('.', ',') }), 'schlecht')] : [],
   krieg: z => kriege(z).map(k => am(k.monat, GRUENDE.krieg[k.wie], k.wie === 'gewonnen' ? 'gut' : 'schlecht')),
   opfer: z => kriege(z).flatMap(({ ende: e, monat }) => {
     const zahlen = e ? [...e.gefallen, e.zivil].map(n => Math.round(n / MENSCHEN.runden) * MENSCHEN.runden) : [];
@@ -108,9 +108,8 @@ const QUELLEN: Record<Quelle, (z: Zeitraum, w: Urteilswerte) => Omit<Grund, 'id'
   abgewendet: z => mit(z, 'streikAbgewendet').map(x => am(x.monat, fuelle(GRUENDE.abgewendet, { im: imBezirk(z.s.bezirke[x.bezirk]?.name ?? 'Land') }))),
   presse: z => gesetzesschritte(z).filter(x => x.g === 'presse').map(x => gesetz(z, x, 'schlecht')),
   gesetz: z => gesetzesschritte(z).filter(x => x.g !== 'presse').map(x => gesetz(z, x)),
-  armee: z => z.s.wehr && z.s.wehr.ja >= z.von ? [am(z.s.wehr.ja, GRUENDE.armee)] : [],
-  werk: z => (z.s.werke ?? []).filter(w => (w.fertig ?? w.stufen.at(-1) ?? -1) >= z.von).map(w => w.fertig === undefined
-    ? am(w.stufen.at(-1)!, fuelle(GRUENDE.stufen, { titel: werktitel(w), n: werkstufe(w), von: WERKREGEL.stufen }), z.ende === 'sieg' ? 'gut' : 'schlecht') : am(w.fertig, fuelle(GRUENDE.werk, { titel: werktitel(w) }))).reverse(),
+  werk: z => (z.s.werke ?? []).filter(w => (w.fertig ?? -1) >= z.von).map(w => am(w.fertig!, fuelle(GRUENDE.werk, { titel: werktitel(w) }))).reverse(),
+  stufen: z => (z.s.werke ?? []).filter(w => w.fertig === undefined && (w.stufen.at(-1) ?? -1) >= z.von).map(w => am(w.stufen.at(-1)!, fuelle(GRUENDE.stufen, { titel: werktitel(w), n: werkstufe(w), von: WERKREGEL.stufen }), z.ende === 'sieg' ? 'gut' : 'schlecht')),
   raeumung: z => mit(z, 'geraeumt').map(x => am(x.monat, satz(x.text))),
   aufbau: z => z.chronik.filter(x => !x.anlass && Object.values(STADTSTILE).some(w => x.text.endsWith(w.chronik.replace('{stadt}', '')))).reverse().map(x => am(x.monat, x.text)),
   aufgabe: (z, { aufgaben = [] }) => z.chronik.filter(x => aufgaben.some(a => x.text.includes(`${GESCHAFFT}${aufgabenwerte(a).titel.split(' {')[0]}`))).reverse().map(x => am(x.monat, x.text)),
@@ -134,13 +133,15 @@ const ende = ({ bis }: Pick<Zeitraum, 'bis'>, text: string, ton: Grund['ton'] = 
 const gesetz = ({ s }: Zeitraum, { g, monat: m }: { g: Gesetz; monat: number }, ton?: Grund['ton']): Omit<Grund, 'id'> => am(m, fuelle(GRUENDE.gesetz, { was: gesetzwerte(g).stufen[s.politik.gesetze[g]].beschluss }), ton);
 const wortsatz = (x: Chronikeintrag, text: string): string => fuelle(text, { titel: VERSPRECHEN[x.was as keyof typeof VERSPRECHEN].titel });
 
-/** Zwei Gründe für den Titel und höchstens ein Einwand. Ein Krieg fehlt nie, und mindestens einer geschah an einem Tag, den die Chronik kennt. */
+/** Zwei Gründe für den Titel, bei einem ernsten drei, und höchstens ein Einwand. Ein Krieg fehlt nie, ein fertiges Werk nur unter einem schweren Titel, und mindestens einer geschah an einem Tag, den die Chronik kennt. */
 function begruende(z: Zeitraum, t: Urteilstitel): Urteil['gruende'] {
   const w = urteilswerte(t), aus = (q: Quelle): Grund[] => QUELLEN[q](z, w).map(x => ({ ...x, id: `${x.monat} ${x.text}` })), gruende: Grund[] = [];
   const nimm = (liste: Grund[], bis: number): void => { for (const x of liste) if (gruende.length < bis && !gruende.some(y => y.id === x.id)) gruende.push(x); };
   nimm(w.aus.includes('krieg') ? [] : aus('krieg'), 1);
+  // Ein Werk steht für immer. Wurde es in dieser Zeit fertig, steht es auch hier.
+  if (!w.schwer) nimm(aus('werk'), gruende.length + 1);
   // Erst jede Quelle einmal, dann was sie sonst noch weiß.
-  const je = w.aus.map(aus), dafuer = gruende.length + R.dafuer;
+  const je = w.aus.map(aus), dafuer = w.ernst ? R.ernst : gruende.length + R.dafuer;
   nimm(je.flatMap(l => l.slice(0, 1)), dafuer);
   nimm(je.flatMap(l => l.slice(1)), dafuer);
   // Weiß keine Quelle einen Tag, steht der jüngste wichtige Eintrag dieser Zeit da.

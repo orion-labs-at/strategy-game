@@ -1,7 +1,7 @@
 import type { Aufgabe } from './kabinett';
 
 /** Woraus ein Grund kommen kann. Was mit einem Tag verbunden ist, heißt Ereignis, der Rest ist Bilanz am letzten Tag. */
-export type Quelle = 'sturm' | 'krieg' | 'opfer' | 'rueckhalt' | 'not' | 'gebrochen' | 'gehalten' | 'streik' | 'abgewendet' | 'presse' | 'gesetz' | 'werk' | 'raeumung' | 'aufbau' | 'aufgabe' | 'aerger' | 'antwort' | 'steuer' | 'armee' | 'wahl' | 'haeuser' | 'bessere' | 'truemmer' | 'dach' | 'gueter' | 'kasse' | 'tisch' | 'einwohner' | 'arbeit';
+export type Quelle = 'sturm' | 'krieg' | 'opfer' | 'rueckhalt' | 'not' | 'gebrochen' | 'gehalten' | 'streik' | 'abgewendet' | 'presse' | 'gesetz' | 'werk' | 'stufen' | 'raeumung' | 'aufbau' | 'aufgabe' | 'aerger' | 'antwort' | 'steuer' | 'wahl' | 'haeuser' | 'bessere' | 'truemmer' | 'dach' | 'gueter' | 'kasse' | 'tisch' | 'einwohner' | 'arbeit';
 export interface Urteilswerte {
   titel: string;
   /** Hilft kein Bauwerk mehr: Trifft er zu, gewinnt der erste der Liste. */
@@ -28,8 +28,8 @@ export const URTEILE = {
   krieg: { titel: 'Der Krieg im Zwischenland', schwer: true, ernst: true, satz: 'In dieser Zeit war Krieg. Er wurde gewonnen, und er hat Leben gekostet.', aus: ['krieg', 'opfer', 'rueckhalt'] },
   wortbruch: { titel: 'Das gebrochene Wort', schwer: true, ab: [2, 2], satz: 'Versprochen wurde viel. Am Wortlaut gab es nichts auszusetzen.', aus: ['gebrochen'] },
   rotstift: { titel: 'Die mit dem Rotstift', schwer: true, ernst: true, satz: 'Über diese Jahre steht wenig in den Zeitungen. Das hatte einen Grund.', aus: ['presse', 'streik', 'rueckhalt'] },
-  angefangen: { titel: 'Vieles angefangen', schwer: true, satz: 'Eingeweiht hat es später jemand anderes.', aus: ['werk', 'wahl'] },
-  baumeister: { titel: 'Die Baumeister', ab: [22, 18], satz: 'Es fehlten Dächer, und es wurden Dächer.', witz: 'Bei der Rede war es windig, darum ist sie nicht überliefert.', aus: ['haeuser', 'werk', 'aufgabe', 'aufbau'], aufgaben: ['wohnungen'] },
+  angefangen: { titel: 'Vieles angefangen', schwer: true, satz: 'Eingeweiht hat es später jemand anderes.', aus: ['stufen', 'wahl'] },
+  baumeister: { titel: 'Die Baumeister', ab: [22, 18], satz: 'Es fehlten Dächer, und es wurden Dächer.', witz: 'Bei der Rede war es windig, darum ist sie nicht überliefert.', aus: ['haeuser', 'werk', 'stufen', 'aufgabe', 'aufbau'], aufgaben: ['wohnungen'] },
   reformer: { titel: 'Die Reformer', ab: [4, 4], satz: 'Es änderte sich so viel, dass die Formulare nicht nachkamen.', aus: ['gesetz'] },
   steine: { titel: 'Die Steine sind weg', ab: [0.75, 0.95], satz: 'Wo Trümmer lagen, war wieder Platz.', witz: 'Die Kinder waren dagegen.', aus: ['truemmer', 'aufgabe', 'raeumung', 'aufbau'], aufgaben: ['raeumen'] },
   dach: { titel: 'Ein Dach für alle', ab: [0.07, 0.09], satz: 'Wer eine Wohnung suchte, fand meistens eine.', witz: 'Wer eine schöne suchte, suchte länger.', aus: ['dach', 'aufgabe', 'gesetz', 'haeuser'], aufgaben: ['wohnungen'] },
@@ -54,7 +54,7 @@ export const URTEILSREGEL = {
   /** Je Anteil unter der Grenze steigt der Wert von „Ein Dach für alle“. */ dach: 6,
   /** Volle Schaufenster: so viel von dem, was die Leute wollen, muss im Laden liegen. Geteilt wird durch `schaufenster`. */ gueter: 0.5, schaufenster: 1.3,
   /** So viele Punkte unter der Hälfte heißen noch „Knapp daneben“. */ knapp: 2,
-  /** Gründe: so viele für einen Titel, so viele dagegen */ dafuer: 2, dagegen: 1,
+  /** Gründe: so viele für einen Titel, für einen ernsten mit allem, was dazugehört, und so viele dagegen */ dafuer: 2, ernst: 3, dagegen: 1,
   /** Ab so vielen von hundert ohne Wohnung spricht das gegen eine Amtszeit. */ ohneWohnung: 0.1,
 };
 
@@ -68,7 +68,7 @@ export const GRUENDE = {
   opfer: ['{n} Soldaten kamen nicht zurück.', 'Auf der anderen Seite waren es {n}.', 'Dazu starben {n} Zivilisten.'],
   hunger: 'Menschen haben gehungert.', kaelte: 'In vielen Wohnungen blieben die Öfen kalt.',
   gehalten: 'Versprochen und gehalten: {titel}.', gebrochen: 'Versprochen und gebrochen: {titel}.', abgewendet: 'Der Streik {im} fiel aus.',
-  gesetz: 'Neues Gesetz: {was}.', armee: 'Ja zur eigenen Armee.', antwort: 'Die Antwort war',
+  gesetz: 'Neues Gesetz: {was}.', antwort: 'Die Antwort war',
   werk: '{titel} steht.', stufen: '{titel}: {n} von {von} Stufen fertig.',
   haeuser: '{zahl} {n|Wohnhaus|Wohnhäuser} mehr als im {seit}.', bessere: '{n} von 100 Wohnhäusern waren mehr als eine Notwohnung.',
   truemmer: 'Von {a} Trümmerfeldern {n|blieb|blieben} {zahl}.', dach: 'Von 100 Menschen {n|suchte|suchten} {zahl} noch eine Wohnung.', dachFast: 'Kaum jemand suchte noch eine Wohnung.',
@@ -88,7 +88,9 @@ export const URTEILSTEXTE = {
   /** Nach der Abwahl lief es nicht. Die Akten sind trotzdem vollständig. */
   verwaltetVerloren: 'Die Akten sind vollständig. Die Stimmen waren es nicht.',
   /** Was die Gegenseite dazu sagt, nach deinem Sieg und nach ihrem */
-  gegen: { arbeiterpartei: 'Die Dächer waren meine Idee. Ich habe den Antrag noch.', wirtschaft: 'Ich hätte es billiger bekommen.', hofbund: 'Auf dem Land hat man davon gelesen.' },
+  gegen: { arbeiterpartei: 'Das stand alles schon in unserem Programm. Seite vier, unten.', wirtschaft: 'Ich hätte es billiger bekommen.', hofbund: 'Auf dem Land hat man davon gelesen.' },
+  /** Ging es um Häuser, sagt der Bund der Arbeit das. */
+  daecher: 'Die Dächer waren meine Idee. Ich habe den Antrag noch.',
   gegenSieg: 'Ich habe den Schreibtisch aufgemacht. Er war erstaunlich voll.',
   unterlegen: '{ganz}, {partei}, unterlegen im {wann}', gewaehlt: '{ganz}, {partei}, gewählt im {wann}',
   /** Mit dem Kugelschreiber an den Rand gekritzelt */

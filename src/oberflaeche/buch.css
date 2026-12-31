@@ -18,6 +18,37 @@
 .buch .kopfzeile { display: flex; justify-content: space-between; gap: 1em; margin-bottom: 0.8em; padding-bottom: 0.35em; border-bottom: 1px solid var(--linie); color: var(--leise); font-size: 1.25rem; }
 .buch .seitenzahl { flex: none; padding-top: 0.5em; color: var(--leise); font: italic 1.2rem var(--serifen); text-align: center; }
 
+/* Das Urteil: links dieselbe Straße damals und heute, rechts Titel und Gründe */
+.buch .urteil { --falz: 50%; }
+.buch .strassen { position: relative; flex: 1 1 0; container-type: size; min-height: 0; }
+/* Beide Abzüge überlappen sich ein wenig und passen immer ganz auf die Seite. */
+.buch .strassen .foto { position: absolute; display: block; width: min(68cqw, 82cqh); min-height: 0; }
+.buch .strassen .rahmen { aspect-ratio: 780 / 495; }
+.buch .strassen .damals { left: 0; top: 0.4rem; transform: rotate(-2.2deg); }
+.buch .strassen .damals .rahmen { filter: sepia(0.75) saturate(0.6) contrast(0.95); }
+.buch .strassen .heute { right: 0; bottom: 0.4rem; transform: rotate(1.3deg); }
+.buch .zahlen { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1.4em; margin-top: 1em; }
+.buch .zahlen div { padding-top: 0.3em; border-top: 1px solid var(--linie); }
+.buch .zahlen dt { color: var(--leise); font-size: 1.25rem; }
+.buch .zahlen dd { font: 700 1.9rem/1.2 var(--serifen); font-variant-numeric: tabular-nums; }
+.buch .zahlen small { color: var(--leise); font-size: 1.4rem; font-weight: 400; }
+.buch .urteil header p { margin-top: 0.4em; max-width: 34em; font: italic 1.75rem/1.35 var(--serifen); }
+.buch .gruende { flex: none; margin-top: 1.1em; }
+.buch .gruende h2 { font-size: 1.7rem; }
+.buch .gruende ul { margin-top: 0.3em; list-style: none; }
+.buch .gruende li { display: grid; grid-template-columns: 7.6em 1fr; gap: 0.9em; padding: 0.5em 0; border-top: 1px solid var(--linie); }
+.buch .gruende time { color: var(--leise); font: italic 1.35rem/1.5 var(--serifen); }
+.buch .gegen { flex: none; display: flex; align-items: center; gap: 1em; margin-top: 1.1em; padding-top: 1em; border-top: 1px solid var(--linie); }
+.buch .gegen svg { flex: none; width: 4.6rem; height: 5.6rem; border-radius: 3px; }
+.buch .gegen p { font: italic 1.55rem/1.35 var(--serifen); }
+.buch .gegen small { display: block; margin-top: 0.15em; color: var(--leise); font: 400 1.25rem/1.3 var(--schrift); }
+.buch .rand { flex: none; margin: 1.1em 0 0 auto; padding-left: 0.8em; max-width: 27em; border-left: 2px solid #37608a; color: #2d5276; font: italic 1.4rem/1.35 var(--serifen); transform: rotate(-0.6deg); }
+.buch .rand small { display: block; font-size: 1.15rem; }
+.buch .urteil .fuss { justify-content: flex-end; margin-top: auto; }
+/* Ohne Straßen, im Testlauf Europa: nur das Titelblatt */
+.buch .vorsatz { flex: 1; display: grid; place-content: center; justify-items: center; gap: 0.6em; color: var(--leise); font: italic 2rem/1.3 var(--serifen); text-align: center; }
+.buch .vorsatz strong { color: var(--tinte); font: 700 3.1rem/1.1 var(--serifen); }
+
 /* Links: die Vereidigung */
 .buch .foto { flex: 0 1 24rem; display: flex; flex-direction: column; min-height: 12rem; padding: 7px 7px 0; background: #fbf6e8; box-shadow: 0 2px 7px rgba(60, 40, 15, 0.35); transform: rotate(-1.4deg); }
 .buch .foto figcaption { padding: 0.25em 0.2em 0.35em; color: #4c4636; font: italic 1.25rem/1.25 var(--serifen); }
@@ -82,11 +113,14 @@
 @keyframes hell { from { filter: brightness(0.86); } }
 @keyframes entwickelt { from { opacity: 0; } }
 
+html[data-schrift='3'] .buch .rand { display: none; }
 html[data-schrift='3'] .buch .sagt svg { width: 2.6rem; height: 3.2rem; }
 
 /* Schmal: Karten untereinander, das Bild links */
 @media (max-width: 1150px) {
   .buch { --falz: 33%; }
+  .buch .strassen .foto { width: min(82cqw, 82cqh); }
+  .buch .gruende li { grid-template-columns: 1fr; gap: 0; }
   .buch .blatt { padding: 1.2rem 1.5rem 0.9rem; }
   .buch .blatt:first-child { padding-right: 2rem; }
   .buch .blatt:last-child { padding-left: 2rem; }
