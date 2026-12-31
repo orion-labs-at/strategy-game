@@ -13,7 +13,7 @@ import { feldAuf, klemme, laenge } from './logik/felder';
 import { BODEN, EIGEN, ERSATZ, FRIEDEN, GENERAL, HALTURTEIL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MATERIAL, MENSCHEN, RICHTLINIENLISTE, SICHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
 import { beginneKrieg } from './logik/krieg';
 import { OSTWALD, type Feldzugkarte } from './werte/feldzugkarte';
-import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FRAGENTEXTE, GEHT_NICHT, GENERALSNAMEN, KAMPFSAETZE, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SCHEITERT, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
+import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FELDZUGSMENUE, FRAGENTEXTE, GEHT_NICHT, GENERALSNAMEN, KAMPFSAETZE, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SCHEITERT, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
 import type { Abgabe, Mitreden } from './werte/kabinett';
 import { fuelle } from './werte/themen';
 
@@ -467,6 +467,11 @@ export function funk(p: Partie, seit: number): Kriegsmeldung[] {
   return l.sort((a, b) => b.takt - a.takt).slice(0, 4).map(({ takt: _, ...m }) => m);
 }
 
+/** Wer mitten im Krieg aufhört, liest hier, wo er weitermacht. */
+export function kriegsfaden(p: Partie): string | null {
+  const f = feldzugVon(p), q = kriegsfrage(p); if (!f) return null;
+  const M = FELDZUGSMENUE; return [fuelle(M.faden, { n: Math.floor(monate(f)) + 1 }), f.auftrag >= 0 && fuelle(f.halten ? M.halten : M.nehmen, { o: ortsname(f, f.auftrag) }), q && fuelle(M.frage, { kopf: q.kopf })].filter(Boolean).join(' ');
+}
 /** Der mitgelieferte Stand mit dem ersten Schuss darin. Der Startwert mischt den Krieg: Aufstellung und Plan drüben sind jedes Mal andere. `null`: Er passt nicht zu dieser Fassung des Spiels. */
 export function mitErstemSchuss(stand: string, startwert: number): string | null {
   const e = ausText(stand); if (!e.ok) return null;
@@ -476,6 +481,6 @@ export function mitErstemSchuss(stand: string, startwert: number): string | null
 export const kriegssicht = (p: () => Partie) => ({
   bild: (zeigtPlan?: string | null, monat?: number) => kriegsbild(p(), zeigtPlan, monat), ortBei: (feld: number) => ortBei(p(), feld), vorschau: (ort: number, mit?: readonly number[]) => vorschau(p(), ort, mit), haltevorschau: (ort: number) => haltevorschau(p(), ort),
   leiste: () => kriegsleiste(p()), stube: () => kriegsstube(p()), frage: () => kriegsfrage(p()), haeltAn: (mitreden: Mitreden) => haeltAn(p(), mitreden), tempo: () => kriegstempo(p()),
-  tisch: () => tisch(p()), bilanz: () => bilanz(p()), streit: () => streit(p()), funk: (seit: number) => funk(p(), seit),
+  tisch: () => tisch(p()), bilanz: () => bilanz(p()), streit: () => streit(p()), faden: () => kriegsfaden(p()), funk: (seit: number) => funk(p(), seit),
 });
 export type Kriegssicht = ReturnType<typeof kriegssicht>;

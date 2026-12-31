@@ -227,7 +227,7 @@ export class Menue {
 
   /** Speichert und nennt, was beim nächsten Mal wartet. Ein Fenster schließen kann nur der Spieler selbst. */
   private abschied(): (Node | null)[] {
-    const { leitstand } = this, fehler = leitstand.sichere(), faeden = leitstand.spiel.faeden();
+    const { leitstand } = this, fehler = leitstand.sichere(), krieg = leitstand.spiel.krieg.faden(), faeden = [...krieg ? [krieg] : [], ...leitstand.spiel.faeden()];
     return [
       el('header', {}, el('h1', {}, 'Feierabend'), el('p', { class: 'unterzeile' }, `${leitstand.lage.staat.name}, ${leitstand.lage.zeit.datum}`)),
       el('p', { class: fehler ? 'nein' : '', role: 'status' }, fehler ?? 'Deine Partie ist gespeichert. Du kannst das Fenster jetzt schließen.'),

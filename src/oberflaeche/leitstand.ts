@@ -679,7 +679,8 @@ export class Leitstand {
     const text = mitErstemSchuss(stand, zufaelligerStartwert());
     if (!text || !this.spiel.laden(text).ok) return false;
     this.tue({ art: 'mitreden', wie: this.einstellungen.mitreden });
-    this.tue({ art: 'pause', an: false });
+    // Ohne Pause und mit einfachem Tempo, auch wenn die Partie davor schneller lief
+    this.setzeTempo(0);
     this.raeumeAuf();
     this.sichere();
     return true;
