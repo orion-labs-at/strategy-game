@@ -35,13 +35,15 @@ describe.runIf(VOLL)('Feldzug: der volle Satz', () => {
   it('Keine feste Reihenfolge schlägt den Blick auf die Lage, egal, was er plant', () => {
     const plaene = ['westen', 'donau', 'sueden'], imSchnitt = (w: Spielweise): number => mittel(plaene.map(p => quote(reihe(60, { ...w, beginn: { plaene: [undefined, p] } })))), lage = imSchnitt(AUFTRAEGE);
     for (const folge of [
+      /* Die beste aus sechzig, gefunden beim Nachprüfen */
+      ['sperre', 'zollhaus', 'dreiwasser', 'burg', 'fuchsgrund'],
       ['sperre', 'zollhaus', 'burg', 'fuchsgrund', 'dreiwasser'], ['fuchsgrund', 'dreiwasser', 'burg', 'zollhaus', 'sperre'], ['zollhaus', 'fuchsgrund', 'burg', 'dreiwasser', 'sperre'],
       ['zollhaus', 'burg', 'fuchsgrund', 'dreiwasser', 'sperre'], ['dreiwasser', 'fuchsgrund', 'burg', 'zollhaus', 'sperre'], ['fuchsgrund', 'burg', 'dreiwasser', 'zollhaus', 'sperre'],
     ]) expect(imSchnitt({ folge }), folge.join(' ')).toBeLessThanOrEqual(lage + 4);
   }, 400_000);
   it('Friedensangebote auszuschlagen lohnt nicht: weder alle noch nur die schlechten, und verlieren kann man trotzdem', () => {
     const gut = quote(reihe(100, AUFTRAEGE)), nur = (nimmt: readonly string[]): Spielweise => ({ ...AUFTRAEGE, vor: f => { const q = f.offen; if (q?.id === 'frieden' && !nimmt.includes(q.war!)) weise(f, { art: 'antwort', frage: 'frieden', wahl: 'weiter' }); } });
-    for (const w of [nur([]), nur(['sieg']), nur(['sieg', 'teilerfolg']), nur(['sieg', 'teilerfolg', 'waffenstillstand'])]) { const l = reihe(100, w); expect(quote(l)).toBeLessThanOrEqual(gut + 8); expect(zaehle(l, 'niederlage')).toBeGreaterThanOrEqual(3); }
+    for (const w of [nur([]), nur(['sieg']), nur(['sieg', 'teilerfolg']), nur(['sieg', 'teilerfolg', 'waffenstillstand'])]) { const l = reihe(100, w); expect(quote(l)).toBeLessThanOrEqual(gut + 3); expect(zaehle(l, 'niederlage')).toBeGreaterThanOrEqual(3); }
   }, 400_000);
   it('Alle vier Ausgänge kommen vor, und ein Krieg dauert sechs bis zwölf Monate', () => {
     const l = reihe(100); for (const w of ['sieg', 'teilerfolg', 'waffenstillstand', 'niederlage']) expect(zaehle(l, w), w).toBeGreaterThanOrEqual(5);

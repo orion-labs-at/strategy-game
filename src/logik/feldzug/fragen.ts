@@ -17,8 +17,9 @@ export function naechsteFrage(f: Feldzug, s: Seite): Offen | null {
   const meine = f.fragen.filter(x => x.seite === s), wieoft = (id: Frageart): number => meine.filter(x => x.id === id).length, frage = (id: Frageart, mehr?: Partial<Offen>): Offen => ({ id, ab: f.takt, ...mehr }), letzte = meine.at(-1);
   if (!f.takt && !wieoft('kriegsrat')) return frage('kriegsrat');
   if (letzte && f.takt - letzte.takt < monate(FRAGEN.abstand)) return null;
-  const a = angebot(f, s), zuletzt = meine.filter(x => x.id === 'frieden').at(-1);
-  if (a && (!zuletzt || f.takt - zuletzt.takt >= monate(FRAGEN.frieden) || zuletzt.war !== a.was)) return frage('frieden', { war: a.was });
+  const a = angebot(f, s), angebote = meine.filter(x => x.id === 'frieden'), zuletzt = angebote.at(-1);
+  /* Rät auch der General zum Weiterkämpfen, fragt er mit demselben Angebot nicht ein drittes Mal. Der Tisch steht trotzdem offen. */
+  if (a && (a.rat || angebote.filter(x => x.war === a.was).length < FRAGEN.umsonst) && (!zuletzt || f.takt - zuletzt.takt >= monate(FRAGEN.frieden) || zuletzt.war !== a.was)) return frage('frieden', { war: a.was });
   if (meine.length - wieoft('frieden') >= FRAGEN.hoechstens) return null;
   const st = FRAGEN.stadt, k = f.kaempfe.find(x => x.von === s && (ort(f, x.ort).boden === 'stadt' || ort(f, x.ort).haupt) && x.fortschritt >= st.von && x.fortschritt < st.bis && inOrt(f, x.ort).length > 0);
   if (k && wieoft('stadt') < st.mal) return frage('stadt', { ort: k.ort });
@@ -30,7 +31,8 @@ export function naechsteFrage(f: Feldzug, s: Seite): Offen | null {
 export function antworten(f: Feldzug, s: Seite, q: Offen): { wahl: string[]; rat: number } {
   switch (q.id) {
     case 'kriegsrat': { const wahl = plaeneVon(f, s).map(p => p.id); return { wahl, rat: wahl.indexOf(planVon(f, s).id) }; }
-    case 'frieden': { const a = angebot(f, s); return a?.was === q.war ? { wahl: ['unterschreiben', 'weiter'], rat: a!.rat ? 0 : 1 } : { wahl: [], rat: 0 }; }
+    /* Ist der Kriegswille ganz weg, gibt es kein Nein mehr. */
+    case 'frieden': { const a = angebot(f, s); return a?.was === q.war ? { wahl: ['unterschreiben', ...f.wille[s] > 0 ? ['weiter'] : []], rat: a!.rat ? 0 : 1 } : { wahl: [], rat: 0 }; }
     case 'reserven': return { wahl: ['alles', 'lassen'], rat: 0 };
     case 'nachstoss': { const da = inOrt(f, q.ort!, s); return { wahl: ['nach', 'sichern'], rat: da.reduce((n, v) => n + v.mangel, 0) < FRAGEN.nachstoss.matt * da.length || !da.length ? 0 : 1 }; }
     case 'stadt': {

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { neuePartie, profilVon } from '../src/logik';
 import { feldAuf } from '../src/logik/felder';
-import { angebot, antworten, aussicht, besterStoss, blick, drohung, durchsetzbar, feldzugHeil, inOrt, laufe, linien, nebenan, netz, neuerFeldzug, ort, stosstrupp, truppe, ueberlasse, umkaempft, vertrag, weise, type Feldzug } from '../src/logik/feldzug';
+import { angebot, antworten, aussicht, besterStoss, blick, drohung, durchsetzbar, feldzugHeil, inOrt, laufe, linien, naechsteFrage, nebenan, netz, neuerFeldzug, ort, stosstrupp, truppe, ueberlasse, umkaempft, vertrag, weise, type Feldzug } from '../src/logik/feldzug';
 import { antworte } from '../src/logik/feldzug/fragen';
 import { unterschreibe } from '../src/logik/feldzug/frieden';
 import { nachStadtschlacht } from '../src/logik/feldzug/kampf';
@@ -194,7 +194,8 @@ describe('Feldzug: Fragen und Frieden', () => {
     for (let i = 0; i < 6; i++) {
       const f = neuerFeldzug(20_050 + i); while (!f.frieden && f.takt < 14 * ZEIT.schritte) laufe(f);
       expect(f.frieden).toBeUndefined(); expect(f.fragen.filter(q => q.seite === 0).every(q => q.rat && q.wahl !== 'unterschreiben')).toBe(true);
-      expect(f.offen ? f.takt - f.offen.ab : 0).toBeLessThanOrEqual(FRAGEN.frist * ZEIT.schritte + ZEIT.denkt);
+      /* Nur wer gar keinen Kriegswillen mehr hat, bei dem bleibt der Vertrag liegen. */
+      if (f.wille[0] > 0) expect(f.offen ? f.takt - f.offen.ab : 0).toBeLessThanOrEqual(FRAGEN.frist * ZEIT.schritte + ZEIT.denkt);
     }
   }, 60_000);
   it('Jede Antwort ändert etwas: Sturm, freier Abzug, Nachsetzen, Sichern, Reserven', () => {
@@ -216,6 +217,17 @@ describe('Feldzug: Fragen und Frieden', () => {
     expect(angebot(f, 0)).toMatchObject({ was: 'niederlage', rat: true }); f.offen = { id: 'frieden', ab: f.takt, war: 'niederlage' };
     expect(weise(f, { art: 'antwort', frage: 'frieden', wahl: 'weiter' }).ok).toBe(true); expect(f.wille[0]).toBe(20 - WILLE.weiter); expect(f.buch.rueckwille[0].weiter).toBe(-WILLE.weiter);
     f.wille = [0, 0]; expect(angebot(f, 0)!.was).toBe('niederlage'); f.halter = OSTWALD.orte.map(o => o.heimat); f.buch.gefangen = [0, 0]; expect(angebot(f, 0)!.was).toBe('waffenstillstand');
+  });
+  it('Ist der Kriegswille ganz weg, bleibt nur die Unterschrift. Sie kommt trotzdem nie von allein', () => {
+    const f = mitten(20_063, 300); f.wille = [0, 0]; f.halter = OSTWALD.orte.map(o => o.heimat); f.buch.gefangen = [0, 0]; f.fragen = f.fragen.filter(x => x.id !== 'frieden'); f.offen = { id: 'frieden', ab: f.takt, war: angebot(f, 0)!.was };
+    expect(weise(f, { art: 'antwort', frage: 'frieden', wahl: 'weiter' }).ok).toBe(false); const g = JSON.parse(JSON.stringify(f)) as Feldzug;
+    for (let i = 0; i < 2 * ZEIT.schritte; i++) laufe(g); expect(g.frieden).toBeFalsy(); expect(g.offen?.id).toBe('frieden');
+    expect(weise(f, { art: 'antwort', frage: 'frieden', wahl: 'unterschreiben' }).ok).toBe(true); expect(f.frieden).toBeTruthy();
+  });
+  it('Mit demselben Angebot, das auch der General ausschlüge, kommt er kein drittes Mal. Sonst fragt er weiter', () => {
+    const f = mitten(20_063, 500), a = (): string | undefined => naechsteFrage(f, 0)?.war; f.fragen = []; delete f.offen; f.halter = OSTWALD.orte.map((o, i) => i === nr(f, 'dreiwasser') ? 0 : o.heimat);
+    f.wille = [60, 20]; expect(angebot(f, 0)).toMatchObject({ was: 'teilerfolg', rat: false }); expect(a()).toBe('teilerfolg'); const nein = (takt: number) => ({ seite: 0 as const, id: 'frieden' as const, takt, wahl: 'weiter', war: 'teilerfolg' });
+    f.fragen = [nein(0)]; expect(a()).toBe('teilerfolg'); f.fragen = [nein(0), nein(200)]; expect(a()).not.toBe('teilerfolg'); f.wille = [40, 20]; expect(angebot(f, 0)).toMatchObject({ was: 'teilerfolg', rat: true }); expect(a()).toBe('teilerfolg');
   });
   it('Am Tisch kannst du auf ein Ziel verzichten, und ein kleines Ziel allein ist nur ein Teilerfolg', () => {
     const f = mitten(20_064, 300); expect(vertrag(f, 0, f.ziele[0]).art).toBe('sieg');

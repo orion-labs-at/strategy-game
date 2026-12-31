@@ -110,7 +110,7 @@ function traegtVor(f: Feldzug, ziel: number): boolean {
 function fuehreDeine(f: Feldzug): void {
   const q = f.offen, a = f.auftrag;
   /* Wer nicht antwortet, überlässt es nach einer Weile dem General. Unterschrieben wird nie von allein. */
-  if (q) { const { wahl, rat } = antworten(f, 0, q); if (!wahl.length) delete f.offen; else if (f.takt - q.ab >= monate(FRAGEN.frist)) antworte(f, 0, q, q.id === 'frieden' ? 'weiter' : wahl[rat], true); }
+  if (q) { const { wahl, rat } = antworten(f, 0, q), dann = q.id === 'frieden' ? 'weiter' : wahl[rat]; if (!wahl.length) delete f.offen; else if (f.takt - q.ab >= monate(FRAGEN.frist) && wahl.includes(dann)) antworte(f, 0, q, dann, true); }
   if (a >= 0 && f.halten) { if (f.halter[a] || !istFront(f, a)) { if (!f.halter[a]) melde(f, 'auftragSicher', a, 0); loescheAuftrag(f); } }
   else if (a >= 0 && (f.halter[a] === 0 || !nebenan(f, a, 0).length)) { melde(f, f.halter[a] === 0 ? 'auftragFertig' : 'auftragVerbaut', a, 0); loescheAuftrag(f); }
   if (f.auftrag >= 0 && !f.halten && !f.trupp) teileEin(f);

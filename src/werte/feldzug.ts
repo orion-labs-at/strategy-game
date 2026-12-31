@@ -99,7 +99,7 @@ export const FUEHRUNG = { frist: 1, warte: 3, sicherung: 3 };
 
 export const FRAGEN = {
   /** Ohne Frieden höchstens so viele je Krieg und nie zwei in diesem Abstand, in Monaten. Frieden höchstens alle zwei Monate oder wenn sich das Angebot ändert */
-  hoechstens: 6, abstand: 0.75, frieden: 2, /** So lange wartet eine Frage, dann gilt der Rat */ frist: 1,
+  hoechstens: 6, abstand: 0.75, frieden: 2, umsonst: 2, /** So lange wartet eine Frage, dann gilt der Rat */ frist: 1,
   stadt: { von: 20, bis: 60, mal: 2, abzug: 1.5, muede: 55, langsam: 1.2 }, reserven: { ab: 1.5, unter: 0.85 }, nachstoss: { bis: 0.3, wert: 4, mal: 2, matt: 0.6 },
   nachsetzen: { mut: -0.3, tempo: 1.4, monate: 1.2 }, sichern: 0.5,
 };

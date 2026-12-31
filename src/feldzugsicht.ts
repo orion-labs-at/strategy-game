@@ -393,8 +393,8 @@ export interface Tischsicht {
   /** Was `unterschreiben` jetzt bringt. `ziele` sind Namen, `rat`: Der General würde unterschreiben */
   angebot: { was: 'sieg' | 'teilerfolg' | 'niederlage' | 'waffenstillstand'; ziele: readonly string[]; rat: boolean } | null;
   erSagt: string; unterWaage: string;
-  /** Kriegswille, den ein Nein auf sein Angebot kostet. 0, wenn er nicht gerade gefragt hat oder der General auch weitermachte */
-  kostet: number;
+  /** Kriegswille, den ein Nein auf sein Angebot kostet. 0, wenn er nicht gerade gefragt hat oder der General auch weitermachte, null, wenn niemand mehr kämpfen will */
+  kostet: number | null;
 }
 export function tisch(p: Partie): Tischsicht | null {
   const f = feldzugVon(p); if (!f) return null;
@@ -411,7 +411,7 @@ export function tisch(p: Partie): Tischsicht | null {
     deine: f.ziele[0].map(id => ({ id, name: ZIELNAMEN[id], preis: zielpreis(f, id), geht: geht.includes(id), wort: wort(id), streichbar: !geht.includes(id) && f.ziele[0].length > 1 })), seine: f.ziele[1].map(id => ({ id, name: ZIELNAMEN[id], geht: reicht(f, 1).includes(id) })),
     waage: klemme(zug(0) - zug(1), -1, 1), gruende: gruende(Object.fromEntries(druck(grob, 0).gruende) as Record<Druckgrund, number>, DRUCKGRUENDE),
     angebot: a && { was: a.was, ziele: a.ziele.map(id => ZIELNAMEN[id]), rat: a.rat }, erSagt: !a ? durchsetzbar(f, 0).length ? TISCH.offen : TISCH.stur : a.was === 'waffenstillstand' ? TISCH.matt : a.was === 'niederlage' ? TISCH.offen : TISCH.gibtNach,
-    unterWaage: !a ? fehlt() : a.was === 'niederlage' ? TISCH.seins : a.was === 'sieg' ? TISCH.alles : a.was === 'waffenstillstand' ? LINIE_BLEIBT : TISCH.koennte, kostet: f.offen?.id === 'frieden' && a?.rat ? WILLE.weiter : 0,
+    unterWaage: !a ? fehlt() : a.was === 'niederlage' ? TISCH.seins : a.was === 'sieg' ? TISCH.alles : a.was === 'waffenstillstand' ? LINIE_BLEIBT : TISCH.koennte, kostet: f.offen?.id !== 'frieden' || !a?.rat ? 0 : f.wille[0] > 0 ? WILLE.weiter : null,
   };
 }
 
