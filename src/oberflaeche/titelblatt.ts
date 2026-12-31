@@ -10,11 +10,12 @@ export const istNachricht = (a: { art: string }): boolean => a.art === 'entschei
 export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt); return neu.find(a => vonGegner(a) && monat - a.monat <= 1) ?? neu[0]; };
 
 /** Was in einer ruhigen Partie noch an den Rand darf. `SOFORT` wartet nicht auf den Abstand, und bei „Wenig“ kommt nur noch das. Eine Entscheidung zählt, wenn sie von dir ist. */
-const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt', 'friedeGut', 'friedeOffen', 'friedeSchlecht'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna'];
+const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna'];
 const ABSTAND = 3;
+const vomFrieden = ({ art }: { art: string }): boolean => art.startsWith('friede');
 /** `zuletzt`: Monat der letzten großen Zeitung */
 export function grosseAusgabe<T extends { nr: number; monat: number; art: string }>(neu: readonly T[], wie: Exclude<Mitreden, 'viel'>, monat: number, zuletzt: number, eigen: (a: T) => boolean): T | undefined {
-  const sofort = neu.find(a => SOFORT.includes(a.art));
+  const sofort = neu.find(vomFrieden) ?? neu.find(a => SOFORT.includes(a.art));
   if (sofort || wie === 'wenig') return sofort;
   return neu.find(a => NOT.includes(a.art)) ?? (monat - zuletzt < ABSTAND ? undefined : neu.find(a => a.art === 'entscheidung' ? eigen(a) : GROSS.includes(a.art)));
 }
@@ -54,14 +55,15 @@ export class Titelblatt {
     if (lage.startwert !== this.startwert || nr < this.gezeigt) { this.startwert = lage.startwert; this.gezeigt = nr; this.lege(); return; }
     const { mitreden } = leitstand, { monat } = lage.zeit, a = mitreden === 'viel' ? naechsteAusgabe(zeitung, this.gezeigt, monat) : grosseAusgabe(zeitung.filter(x => x.nr > this.gezeigt), mitreden, monat, this.zuletzt, x => leitstand.selbst.monate.has(x.monat));
     if (mitreden !== 'viel') {
-      if (!a || leitstand.verdeckt && !SOFORT.includes(a.art)) { this.gezeigt = nr; return; }
+      if (!a || leitstand.verdeckt && !SOFORT.includes(a.art) && !vomFrieden(a)) { this.gezeigt = nr; return; }
       const darf = leitstand.verdeckt ? 'warte' : leitstand.schlange.bitte(a.art === 'ministerRuecktritt' ? 'ruecktritt' : 'zeitung', String(a.nr), a.monat, monat);
       if (darf !== 'ja') { if (darf === 'vorbei') this.gezeigt = nr; return; }
       this.zuletzt = monat;
     }
     // Im Büro liegt die Presse schon aus. Nur was über die Gegenseite darin steht, kommt danach noch an den Rand.
     if (!a || !this.kasten.hidden && this.gegner || leitstand.verdeckt && vonGegner(a)) return;
-    this.gezeigt = mitreden === 'viel' ? a.nr : nr;
+    // Der Frieden kommt zuerst. Was im selben Monat sonst noch groß ist, folgt danach.
+    this.gezeigt = mitreden === 'viel' || vomFrieden(a) ? a.nr : nr;
     if (leitstand.verdeckt) return;
     this.gegner = vonGegner(a);
     const [{ blatt, text }] = [...a.texte].sort((x, y) => Number(x.blatt === 'rundfunk') - Number(y.blatt === 'rundfunk'));

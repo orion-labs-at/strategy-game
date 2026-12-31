@@ -70,6 +70,7 @@ describe('Große Zeitungen', () => {
     expect(grosseAusgabe([blatt(8, 'geraeumt'), blatt(7, 'umfrageGut')], 'normal', 5, -99, immer)).toBeUndefined();
   });
   it('warten bei Wahl, Antritt, Rücktritt und Hunger nicht auf den Abstand', () => {
+    expect(grosseAusgabe([blatt(9, 'gegnerAntritt'), blatt(8, 'friedeGut')], 'wenig', 5, 4, nie)?.nr).toBe(8);
     for (const art of ['wahlGewonnen', 'gegnerAntritt', 'ministerRuecktritt', 'hunger']) expect(grosseAusgabe([blatt(8, art)], 'normal', 5, 4, nie)?.art, art).toBe(art);
   });
   it('zeigen nur Antworten, die du selbst gegeben hast', () => {
