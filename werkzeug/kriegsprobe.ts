@@ -13,25 +13,26 @@ import { neuesSpiel, type Karte, type Spiel } from '../src/schnittstelle';
 
 const P = new URLSearchParams(location.search), zahl = (n: string, sonst: number): number => Number(P.get(n) ?? sonst), $ = (id: string): HTMLCanvasElement => document.getElementById(id) as HTMLCanvasElement;
 const spiel: Spiel = neuesSpiel(zahl('start', 7));
+const jetzt = (): number => { const { monat, anteil } = spiel.lage().zeit; return monat + anteil; };
 /** Baut auf, was die Beraterin rät. So stehen Häuser, Straßen und Gleise da, wenn der Krieg kommt. */
 function baueAuf(monate: number): void {
-  for (let i = 0; i < monate * 24; i++) {
-    if (i % 6 === 0) { const w = spiel.entscheidungen()[0]?.wahlen.find(x => !x.grund); if (w) spiel.befehl(w.aktion); const r = spiel.berater().find(b => b.aktion && !b.fehlt); if (r) spiel.befehl(r.aktion!); }
-    spiel.vergehe(1);
+  for (let i = 0; jetzt() < monate; i++) {
+    if (i % 20 === 0) { const w = spiel.entscheidungen()[0]?.wahlen.find(x => !x.grund); if (w) spiel.befehl(w.aktion); const r = spiel.berater().find(b => b.aktion && !b.fehlt); if (r) spiel.befehl(r.aktion!); }
+    spiel.vergehe(0.25);
   }
 }
 if (P.has('stand')) spiel.laden(await (await fetch(P.get('stand')!)).text()); else baueAuf(zahl('vorher', 12));
 /** Der Stand kurz vor dem Krieg. Jeder Krieg der Probe beginnt hier. */
 const davor = spiel.speichern();
-let uhr = 9, sekunden = 0, zusatz: Partial<Kriegsauftrag> = {}, monat: number | null = P.has('monat') ? zahl('monat', 0) : null, plan: string | null = null, karte: Karte = spiel.karte(), ohne = false;
+let uhr = 9, los = 0, zusatz: Partial<Kriegsauftrag> = {}, monat: number | null = P.has('monat') ? zahl('monat', 0) : null, plan: string | null = null, karte: Karte = spiel.karte(), ohne = false;
 function krieg(startwert: number, beginn: Beginn = {}): void {
   const l = ausText(davor); if (!l.ok) throw new Error(l.grund);
-  l.partie.startwert = startwert; beginneKrieg(l.partie, beginn); spiel.laden(alsText(l.partie)); sekunden = 0; karte = spiel.karte();
+  l.partie.startwert = startwert; beginneKrieg(l.partie, beginn); spiel.laden(alsText(l.partie)); spiel.befehl({ art: 'pause', an: false }); los = jetzt(); karte = spiel.karte();
 }
 const antworte = (): void => { const q = spiel.krieg.frage(); if (q) spiel.befehl({ art: 'krieg', befehl: q.wahl[q.rat ?? 0].befehl }); };
 /** Spielt bis zu diesem Monat des Kriegs. Unterschrieben wird nur mit `frieden`. */
 function bis(m: number, frieden = false): void {
-  while (sekunden < m * 24) { const q = spiel.krieg.frage(); if (q && (frieden || q.id !== 'frieden')) antworte(); spiel.vergehe(0.25); sekunden += 0.25; if (!spiel.krieg.bild()?.gruppen.length && sekunden > 24) break; }
+  for (let i = 0; jetzt() - los < m && i < 20_000; i++) { const q = spiel.krieg.frage(); if (q && (frieden || q.id !== 'frieden')) antworte(); spiel.vergehe(0.25); if (spiel.krieg.bild()?.zustand === 2) break; }
   if (karte.stand !== spiel.karte().stand) karte = spiel.karte();
 }
 const buehne = new Buehne($('karte'), $('schilder'), karte);
@@ -48,7 +49,7 @@ function zeichne(n = 1, dt = 0.05): void { for (let i = 0; i < n; i++) { uhr += 
 function rechne(n: number, dt = 0.05): void { const m = (buehne as unknown as { maler: { render: unknown } }).maler, echt = m.render; m.render = () => {}; zeichne(n, dt); m.render = echt; }
 Object.assign(window, { probe: {
   spiel, buehne, krieg, bis, blick, zeichne, rechne, stelleTag, davor, monat: (m: number | null) => { monat = m; }, plan: (id: string | null) => { plan = id; }, setze: (z: Partial<Kriegsauftrag>) => { zusatz = z; }, ohne: (x: boolean) => { ohne = x; }, stufe: (s: Grafikstufe) => buehne.stelleGrafik(s),
-  lage: () => spiel.krieg.bild(plan), sekunden: () => sekunden, zahlen: () => buehne.aufwand, speicher: () => { const { info } = (buehne as unknown as { maler: { info: { memory: object; programs: unknown[] | null } } }).maler; return { ...info.memory, programme: info.programs?.length }; },
+  lage: () => spiel.krieg.bild(plan), monate: () => jetzt() - los, zahlen: () => buehne.aufwand, speicher: () => { const { info } = (buehne as unknown as { maler: { info: { memory: object; programs: unknown[] | null } } }).maler; return { ...info.memory, programme: info.programs?.length }; },
 } });
 if (P.has('krieg')) { krieg(zahl('krieg', 1)); bis(zahl('t', 1)); }
 const [kx, ky, ke] = (P.get('kamera') ?? '42.5,45.5,30').split(',').map(Number); blick(kx, ky, ke); stelleTag(tag); zeichne(3);

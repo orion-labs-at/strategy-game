@@ -42,7 +42,7 @@ export class Kriegsbild {
   felder: readonly number[] = [];
   private readonly truppen = new Group(); private readonly stoff: Material; private readonly wirft: boolean; private readonly r: Record<string, Reihe>; private readonly wirkung: Wirkung;
   private readonly baender: Nachschubbaender; private readonly pfeile: Angriffspfeile; private readonly tafeln = new Kriegsschilder(); private land: Kriegsland | null = null; private haeuser: Mesh | null = null; private stein: Mesh | null = null;
-  private linie: Zug[] = []; private wege = new Map<string, Zug | null>(); private boegen = new Map<string, Zug>(); private plaetze = new Map<string, Ort3[]>(); private seit = new Map<string, number>(); private figuren = new Map<string, Figur>(); private stellung: { x: number; y: number; h: number; w: number; wir: boolean; voll: boolean }[] = [];
+  private linie: Zug[] = []; private wege = new Map<string, Zug | null>(); private boegen = new Map<string, Zug>(); private plaetze = new Map<string, Ort3[]>(); private seit = new Map<string, number>(); private figuren = new Map<string, Figur>(); private stellung: { x: number; y: number; h: number; w: number; wir: boolean; voll: boolean; weg: boolean }[] = [];
   private lage: Kriegsbildlage | null = null; private kartenstand = -1; private uhr: number | null = null; private ruhig = false; private kamera: Kamera | null = null;
   /** Wofür Linie, Häuser, Bänder und Pfeile zuletzt gebaut wurden */
   private stand = { linie: null as unknown, haeuser: '', band: '', pfeil: '' };
@@ -68,7 +68,7 @@ export class Kriegsbild {
     if (karte.stand !== this.kartenstand) { this.karte = karte; this.kartenstand = karte.stand; this.wege.clear(); this.plaetze.clear(); s.haeuser = s.band = ''; }
     if (!this.land) { this.land = new Kriegsland(this.relief, karte, l.fenster); this.gruppe.add(this.land.gruppe); return; }
     if (s.linie !== l.linien) { s.linie = l.linien; this.linie = this.land.ziehe(l, this.ruhig); this.plaetze.clear(); s.haeuser = ''; return; }
-    const haeuser = `${l.zustand}`; if (s.haeuser !== haeuser) { s.haeuser = haeuser; this.stelleHaeuser(l); this.stelleGraeben(l); return; }
+    const haeuser = `${l.zustand}`; if (s.haeuser !== haeuser) { s.haeuser = haeuser; this.stelleHaeuser(l); this.stelleGraeben(l); this.raeume(l); return; }
     const band = [...l.wege.map(w => `${w.von} ${w.nach} ${w.last >= 1 ? 1 : 0}`), ...(l.abgerissen ?? []).map(a => `x${a.von} ${a.nach}`)].join();
     if (s.band !== band) {
       s.band = band; const b: Band[] = []; for (const w of l.wege) { const zug = this.weg(w.von, w.nach); if (zug) b.push({ zug, wer: w.wer === 'wir' ? 0 : 1, lauf: w.last >= 1 ? 1 : 0 }); }
@@ -77,7 +77,7 @@ export class Kriegsbild {
     const pfeil = l.pfeile.map(p => `${p.wer} ${p.art} ${p.orte.join(' ')}`);
     if (s.pfeil !== pfeil.join()) {
       s.pfeil = pfeil.join(); for (const k of this.seit.keys()) if (!pfeil.includes(k)) this.seit.delete(k); for (const k of pfeil) if (!this.seit.has(k)) this.seit.set(k, this.ruhig || this.uhr === null ? -99 : this.uhr);
-      this.pfeile.stelle(l.pfeile.map((p, i) => ({ zug: this.bogen(p.orte), wer: p.wer === 'wir' ? 0 : 1, art: p.art, ab: this.seit.get(pfeil[i])! })));
+      this.pfeile.stelle(l.pfeile.map((p, i) => ({ zug: this.bogen(p.orte), wer: p.wer === 'wir' ? 0 : 1, art: p.art, ab: this.seit.get(pfeil[i])! }))); this.raeume(l);
     }
   }
   /** Weg von Ort zu Ort, am liebsten auf der Straße und immer im eigenen Land */
@@ -93,8 +93,8 @@ export class Kriegsbild {
     const alle = this.lage!.orte, p: P[] = [];
     for (let i = 1; i < orte.length; i++) {
       const [ax, ay] = alle[orte[i - 1]].ort, [bx, by] = alle[orte[i]].ort, l = Math.hypot(bx - ax, by - ay) || 1, dx = (bx - ax) / l, dy = (by - ay) / l, von = i === 1 ? 0.42 : 0, bis = i === orte.length - 1 ? 0.36 : 0, m = (b: number): P => [(ax + bx) / 2 + dy * b * l, (ay + by) / 2 - dx * b * l];
-      const drin = (b: number): number => { const z = new Zug([[ax, ay], m(b), [bx, by]]).reihe(l / 8); return Math.min(0.45, ...z.map(q => this.land?.haut.drin(q.x, q.y) ?? 0)); };
-      let best = 0.1, wert = -9; for (const b of [0.1, -0.1, 0.22, -0.22, 0.34, -0.34, 0.48, -0.48]) { const w = drin(b) - Math.abs(b) * 0.1; if (w > wert + 0.02) { wert = w; best = b; } }
+      const drin = (b: number): number => { const z = new Zug([[ax, ay], m(b), [bx, by]]).reihe(l / 8); return Math.min(0.3, ...z.map(q => this.land?.haut.drin(q.x, q.y) ?? 0)); };
+      let best = 0.1, wert = -9; for (const b of [0.1, -0.1, 0.22, -0.22, 0.34, -0.34, 0.48, -0.48]) { const w = drin(b) - Math.abs(b) * 0.3; if (w > wert + 0.01) { wert = w; best = b; } }
       if (i === 1) p.push([ax + dx * von, ay + dy * von]); p.push(m(best), [bx - dx * bis, by - dy * bis]);
     }
     const z = new Zug(p); this.boegen.set(auf, z); return z;
@@ -121,9 +121,11 @@ export class Kriegsbild {
       const x = q.x + Math.cos(q.w) * K.vor * seite, y = q.y - Math.sin(q.w) * K.vor * seite, tx = Math.sin(q.w) * 0.36, ty = Math.cos(q.w) * 0.36;
       if (![-1, 0, 1].every(k => this.frei(x + tx * k, y + ty * k, 0.3)) || l.orte.some(o => Math.hypot(o.ort[0] - x, o.ort[1] - y) < 0.75)) continue;
       const h = [-1, 0, 1].map(k => this.relief.hoehe(x + tx * k, y + ty * k)); if (Math.max(...h) - Math.min(...h) > 0.2) continue;
-      const wir = this.land!.haut.seite(x, y) < 0, vorn = Math.atan2(-Math.cos(q.w) * seite, Math.sin(q.w) * seite); this.stellung.push({ x, y, h: (h[0] + h[1] + h[2]) / 3 + 0.02, w: vorn, wir, voll: (i + (seite > 0 ? 1 : 0)) % 2 === 0 });
+      const wir = this.land!.haut.seite(x, y) < 0, vorn = Math.atan2(-Math.cos(q.w) * seite, Math.sin(q.w) * seite); this.stellung.push({ x, y, h: (h[0] + h[1] + h[2]) / 3 + 0.02, w: vorn, wir, voll: (i + (seite > 0 ? 1 : 0)) % 2 === 0, weg: false });
     } }
   }
+  /** Wo ein Pfeil durchgeht, ist kein Graben. Sonst sähe er zerschnitten aus. */
+  private raeume(l: Kriegsbildlage): void { const p = l.pfeile.flatMap(q => this.bogen(q.orte).reihe(0.25)); for (const s of this.stellung) s.weg = p.some(q => Math.hypot(q.x - s.x, q.y - s.y) < 0.55); }
   /** Freie Stellen rund um einen Ort, die besten zuerst: auf der Seite zum Gegner, oder mit `hinten` auf der anderen */
   private um(o: number, wer: Wer, hinten = false): Ort3[] {
     const auf = `${o} ${wer} ${hinten}`, da = this.plaetze.get(auf); if (da) return da;
@@ -163,7 +165,7 @@ export class Kriegsbild {
         const name = `${g.nr} ${i}`; let f = this.figuren.get(name); da.add(name);
         if (feind && !ziel) soll = { ...soll, w: Math.atan2(feind[0] - soll.x, feind[1] - soll.y) };
         if (!f) this.figuren.set(name, f = { art: 'infanterie', wer: g.wer, ...soll, soll, gross: this.ruhig || this.uhr === null ? 1 : 0, kampf: null, faehrt: false, fahne: false });
-        const dx = soll.x - f.x, dy = soll.y - f.y, weit = Math.hypot(dx, dy); f.art = arten[i % arten.length]; f.wer = g.wer; f.soll = soll; f.kampf = feind; f.fahne = i === 0 && g.tut !== 'steht'; f.faehrt = weit > 0.1 || g.tut === 'marschiert'; f.gross = Math.min(1, f.gross + dt * 2.5);
+        const dx = soll.x - f.x, dy = soll.y - f.y, weit = Math.hypot(dx, dy); f.art = arten[i % arten.length]; f.wer = g.wer; f.soll = soll; f.kampf = feind; f.fahne = i === 0 && g.tut === 'greiftAn'; f.faehrt = weit > 0.1 || g.tut === 'marschiert'; f.gross = Math.min(1, f.gross + dt * 2.5);
         if (weit > K.sprung) { f.x = soll.x; f.y = soll.y; f.w = soll.w; f.gross = this.ruhig ? 1 : 0; return; }
         f.x += dx * zug; f.y += dy * zug; const w = weit > 0.25 ? Math.atan2(dx, dy) : soll.w, dw = Math.atan2(Math.sin(w - f.w), Math.cos(w - f.w)); f.w += dw * (this.ruhig ? 1 : 1 - Math.exp(-dt * 5));
       });
@@ -185,7 +187,7 @@ export class Kriegsbild {
     const ring = (o: number, art: Ring['art'], breit: number): void => { if (o >= 0 && l.orte[o] && ringe.length < K.ringe) ringe.push({ x: l.orte[o].ort[0], y: l.orte[o].ort[1], r: breit, art }); };
     for (const o of new Set(l.gruppen.filter(g => g.kessel).map(g => g.ort))) ring(o, 'kessel', 1.05); if (l.auftrag !== null) ring(l.auftrag, 'auftrag', 0.86); ring(a.wahl, 'wahl', 0.76); if (a.schwebt !== a.wahl) ring(a.schwebt, 'zeiger', 0.76);
     land.zeichne(dt, t, gross, nacht, l.zustand === 1 ? 0 : 1, ruhig, beulen, ringe); this.baender.zeichne(t, gross, nacht); this.pfeile.zeichne(ruhig ? 1e3 : uhr, gross, nacht);
-    for (const s of this.stellung) { if (Math.abs(land.haut.seite(s.x, s.y)) > 0.9) continue; r.graben.setze(s.x, s.h, s.y, s.w, s.wir ? WEISS : '#d9b48c'); if (s.voll) (s.wir ? r.postenwir : r.postendie)?.setze(s.x, s.h, s.y, s.w, s.wir ? EIGEN : '#fff1e0'); }
+    for (const s of this.stellung) { if (s.weg || Math.abs(land.haut.seite(s.x, s.y)) > 0.9) continue; r.graben.setze(s.x, s.h, s.y, s.w, s.wir ? WEISS : '#d9b48c'); if (s.voll) (s.wir ? r.postenwir : r.postendie)?.setze(s.x, s.h, s.y, s.w, s.wir ? EIGEN : '#fff1e0'); }
     for (const w of l.wege) this.laster(w, t);
     for (const o of l.orte) {
       const [x, y] = o.ort, zeige = (wer: Wer, dx: number, dy: number, k: number): void => { const fx = x + dx, fy = y + dy; r[wer].setze(fx, this.boden(fx, fy), fy, 0.2 + (ruhig ? 0 : Math.sin(t * 1.3 + o.nr) * 0.1), WEISS, k * G2); };

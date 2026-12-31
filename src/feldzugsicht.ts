@@ -114,7 +114,7 @@ function gruppen(f: Feldzug): Gruppe[] {
   for (const v of truppe(f, 0)) { const k = `${v.ort} ${v.weg[0] ?? ''} ${v.greift}`, l = je.get(k); if (l) l.push(v); else je.set(k, [v]); }
   for (const l of je.values()) {
     const v = l[0], geht = v.weg.length > 0, greift = !geht && v.greift >= 0;
-    fertig.push({ nr: v.nr, wer: 'wir', ort: v.ort, zahl: l.length, genau: true, arten: WAFFENLISTE.filter(a => l.some(x => x.art === a)), staerke: schnitt(l, 'staerke'), moral: schnitt(l, 'moral'), tut: geht ? 'marschiert' : greift ? 'greiftAn' : 'steht', nach: geht ? v.weg[0] : greift ? v.greift : null, unterwegs: v.unterwegs, kessel: !da[0][v.ort], verbaende: l.map(x => x.nr) });
+    fertig.push({ nr: v.nr, wer: 'wir', ort: v.ort, zahl: l.length, genau: true, arten: WAFFENLISTE.filter(a => l.some(x => x.art === a)), staerke: schnitt(l, 'staerke'), moral: schnitt(l, 'moral'), tut: geht ? 'marschiert' : greift ? 'greiftAn' : 'steht', nach: geht ? v.weg[0] : greift ? v.greift : null, unterwegs: v.unterwegs, kessel: !geht && !da[0][v.ort], verbaende: l.map(x => x.nr) });
   }
   f.halter.forEach((_, o) => {
     const b = blick(f, 0, o); if (!b?.zahl) return;
