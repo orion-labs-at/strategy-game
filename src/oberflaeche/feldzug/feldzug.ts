@@ -45,7 +45,7 @@ export class Tafel {
   private offen = -1; private mehr = false; private daheim = false;
   private neuBis = 0; private fehler: Fehler | null = null;
   /** Ort des einen Hinweises am Anfang, -1 keiner */
-  private hinweis = -1; private gelernt = false;
+  private hinweis = -1; private gelernt = false; private schild = { x: 0, y: 0 };
   private gehoert: Set<string> | null = null; private funk: { m: Kriegsmeldung; rest: number }[] = []; private ungelesen: Kriegsmeldung[] = []; private ansage = { text: '', bis: 0 };
   private rueckAb = -1; private zuletzt = 0;
   private readonly k = { leiste: this.kasten(), karte: this.kasten(), zettel: this.kasten(), blatt: this.kasten(), funk: this.kasten(), hinweis: this.kasten() };
@@ -151,6 +151,7 @@ export class Tafel {
     const { leiste: l } = this;
     if (this.gelernt || !l || l.monat > HINWEIS_MONATE || l.auftrag || this.frage || !frei || this.daheim || this.deckt || this.ort >= 0) { this.hinweis = -1; if (l && (l.auftrag || l.monat > HINWEIS_MONATE)) this.gelernt = true; return; }
     if (this.hinweis < 0) { this.hinweis = this.besterOrt(); this.holeInsBild(this.hinweis); }
+    if (this.hinweis >= 0) this.schild = this.sucheSchild(this.hinweis);
   }
   private angreifbar(): Ortsansicht[] { const mit = this.wahl.length ? this.wahl : undefined; return this.lage!.orte.filter(o => o.wer === 'die' && !this.krieg.vorschau(o.nr, mit).geht).sort((a, b) => a.ort[1] - b.ort[1] || a.ort[0] - b.ort[0]); }
   /** Wo es gerade am besten aussieht */
@@ -190,11 +191,21 @@ export class Tafel {
     this.ruecke();
     return a;
   }
+  /** Schilder schweben über ihrem Ort, manchmal über dem nächsten. Der Ring gehört dorthin, wo der Klick wirklich trifft: in die Mitte des höchsten Streifens, vom Ortspunkt aus gemessen. */
+  private sucheSchild(nr: number): { x: number; y: number } {
+    const [x, y] = this.lage!.orte[nr].ort, { kamera, buehne } = this.leitstand, p = kamera.aufSchirm(x, 0.3, y); let best = { x: 0, y: 0 }, hoechst = 0;
+    for (const dx of [0, -45, 45]) for (let dy = -130, lauf = 0; dy <= 60; dy += 6) {
+      lauf = buehne.kriegUnter(p.x + dx, p.y + dy)?.ort === nr ? lauf + 1 : 0;
+      if (lauf > hoechst) { hoechst = lauf; best = { x: dx, y: dy - (lauf - 1) * 3 }; }
+    }
+    return best;
+  }
   private ruecke(): void {
     if (this.hinweis < 0 || !this.lage) return;
-    const [x, y] = this.lage.orte[this.hinweis].ort, p = this.leitstand.kamera.aufSchirm(x, 0.3, y), { e } = this.k.hinweis, b = e.offsetWidth, rand = 10;
-    this.ring.style.transform = `translate(${p.x}px, ${p.y}px)`;
-    e.style.transform = `translate(${Math.max(rand, Math.min(innerWidth - b - rand, p.x - b / 2))}px, ${p.y - 34 - e.offsetHeight}px)`;
+    const [x, y] = this.lage.orte[this.hinweis].ort, p = this.leitstand.kamera.aufSchirm(x, 0.3, y), { e } = this.k.hinweis;
+    const sx = p.x + this.schild.x, sy = p.y + this.schild.y;
+    this.ring.style.transform = `translate(${sx}px, ${sy}px)`;
+    e.style.transform = `translate(${Math.min(innerWidth - e.offsetWidth - 10, sx + 58)}px, ${sy - e.offsetHeight / 2}px)`;
   }
   /** So weit ist der Rückblick, sonst null */
   private get monat(): number | null {
