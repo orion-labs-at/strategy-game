@@ -241,8 +241,8 @@ export const AUFGABENREGEL = {
   volleKasse: { ab: 150, kraft: 20 },
   /** Liegt so viel Stahl im Lager, fehlt für volle Läden eine Fabrik. Liegt so viel Erz da, fehlt ein Stahlwerk, sonst eine Erzmine. */
   kette: 6,
-  /** Bis die neuen Fabriken laufen, liefert der Weltmarkt. Über die ganze Zeit gerechnet ist es dieser Teil. */
-  einkaufsanteil: 0.5,
+  /** Bis die neuen Fabriken laufen, liefert der Weltmarkt. Über die ganze Zeit gerechnet ist es eher die Hälfte, aber am Anfang fehlt das Geld dann für die Fabrik. */
+  einkaufsanteil: 0.75,
   /** So viel länger dauert es, wenn ein anderer Minister dasselbe Geld braucht. */
   teilt: 1.5,
   /** `keinStreik` gibt es nur, wo es gärt oder die Arbeiter darunter liegen. */
