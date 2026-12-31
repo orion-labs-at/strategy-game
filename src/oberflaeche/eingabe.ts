@@ -89,7 +89,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     if (e.repeat) return;
     if (e.code === 'Space') {
       // Wer mit der Tastatur auf einem Knopf steht, löst den Knopf aus. Nach einem Mausklick heißt die Leertaste Pause.
-      if (ziel instanceof HTMLButtonElement) { if (ziel.matches(':focus-visible')) return; ziel.blur(); }
+      if (ziel instanceof HTMLButtonElement) { if (ziel.matches(':focus-visible') && ziel.dataset.gefangen === undefined) return; ziel.blur(); }
       e.preventDefault();
       leitstand.schaltePause();
     } else if (['1', '2', '3'].includes(e.key) && leitstand.staat.tagt) leitstand.staat.folge(Number(e.key) - 1);

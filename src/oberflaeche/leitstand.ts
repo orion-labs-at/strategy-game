@@ -333,9 +333,13 @@ export class Leitstand {
     this.kabinett = this.spiel.kabinett();
   }
 
-  /** Der Knopf, auf dem der Fokus lag, ist weg. Weiter geht es im Büro, bei der offenen Akte, beim Knopf darüber oder beim Knopf „Büro“. */
+  /** Der Knopf, auf dem der Fokus lag, ist weg. Weiter geht es im Büro, bei der offenen Akte, beim Knopf darüber oder beim Knopf „Büro“. Gewählt hat ihn niemand, deshalb heißt die Leertaste dort weiter Pause. */
   fangeFokus(): void {
-    ['.buero:not([hidden])', '.akte:not([hidden])', '.offene-fragen:not([hidden])', '.bueroknopf'].map(x => this.wurzel.querySelector<HTMLElement>(x)).find(x => x)?.focus({ preventScroll: true });
+    const da = ['.buero:not([hidden])', '.akte:not([hidden])', '.offene-fragen:not([hidden])', '.bueroknopf'].map(x => this.wurzel.querySelector<HTMLElement>(x)).find(x => x);
+    if (!da) return;
+    da.focus({ preventScroll: true });
+    da.dataset.gefangen = '';
+    da.addEventListener('blur', () => { delete da.dataset.gefangen; }, { once: true });
   }
 
   setzeTempo(stufe: number): void {
