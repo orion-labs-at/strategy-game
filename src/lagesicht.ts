@@ -7,7 +7,7 @@ import {
   ganzeProzent, kommtAn, kraftwerke, landesgruende, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, werkstufe, werktitel, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
-import { WERKREGEL } from './werte/amtszeit';
+import { WERKREGEL, WUNSCH, WUNSCHLISTE } from './werte/amtszeit';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
 import { gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { GEGNER } from './werte/gegner';
@@ -311,7 +311,7 @@ export function faeden(p: Partie): string[] {
 /* ---------- Wahlabend ---------- */
 
 /** Ein Monat, nach dem sich die Stimmung deutlich bewegt hat, und was damals geschah */
-export interface Wendepunkt { monat: number; datum: string; text: string; /** Zustimmung in diesem Monat */ wert: number; /** Punkte vom Vormonat bis zwei Monate danach */ um: number }
+export interface Wendepunkt { monat: number; datum: string; text: string; /** Zustimmung in diesem Monat */ wert: number; /** Zustimmung im Vormonat und zwei Monate danach. Das ist, was sich damals insgesamt bewegt hat, nicht die Wirkung dieses einen Ereignisses. */ von: number; nach: number; um: number }
 export interface Wahlabend {
   datum: string; anteil: number; noetig: number; gewonnen: boolean;
   /** Dieselbe Rechnung wie in der Warum-Karte, eingefroren am Wahltag. Alle Zeilen zusammen ergeben genau den Anteil. */
@@ -327,7 +327,7 @@ export interface Wahlabend {
 }
 /** `nuechtern` heißt: Der Schalter „Satire“ ist aus. */
 export function wahlabend(p: Partie, nuechtern = false): Wahlabend | null {
-  const { letzteWahl: w, verlauf } = spieler(p).politik, erster = monat(p) - verlauf.length + 1;
+  const s = spieler(p), { letzteWahl: w, verlauf } = s.politik, erster = monat(p) - verlauf.length + 1;
   if (!w) return null;
   const kurve = verlauf.map((wert, i) => ({ monat: erster + i, wert })).filter(x => x.monat <= w.monat && x.monat > w.monat - WAHL.alle).map(x => x.monat === w.monat ? { ...x, wert: w.anteil } : x), bei = (m: number): number => (kurve.find(x => x.monat === m) ?? kurve[m < w.monat ? 0 : kurve.length - 1]).wert;
   // Je Monat zählt nur das Wichtigste, das zur Richtung passt: Keine schlechte Nachricht erklärt, warum es bergauf ging. Der Wahltag selbst ist keine Wende, sondern das Ergebnis.
@@ -335,7 +335,11 @@ export function wahlabend(p: Partie, nuechtern = false): Wahlabend | null {
   const RANG = { entscheidung: 3, wende: 2, schlagzeile: 0, verein: 0 }, rang = (x: (typeof p.chronik)[number]): number => x.wer ? 1 : RANG[x.art], je = new Map<number, (typeof p.chronik)[number]>();
   const um = (m: number): number => bei(m + 2) - bei(m - 1), passt = (x: (typeof p.chronik)[number]): boolean => x.ton === 'beides' || x.ton === (um(x.monat) > 0 ? 'gut' : 'schlecht');
   for (const x of p.chronik) if (kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && passt(x) && rang(x) > (je.has(x.monat) ? rang(je.get(x.monat)!) : -1)) je.set(x.monat, x);
-  const punkte = [...je.values()].map((x): Wendepunkt => ({ monat: x.monat, datum: datum(x.monat), text: x.text, wert: bei(x.monat), um: um(x.monat) })).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => Math.abs(b.um) - Math.abs(a.um));
+  const wende = ({ monat: m, text }: { monat: number; text: string }): Wendepunkt => ({ monat: m, datum: datum(m), text, wert: bei(m), von: bei(m - 1), nach: bei(m + 2), um: um(m) });
+  const punkte = [...je.values()].map(wende).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => Math.abs(b.um) - Math.abs(a.um));
+  // Wollen die Leute auf einmal mehr und bekommen es nicht, geht es deshalb bergab. Kein Streik im Monat danach nimmt dem Wunsch das ab.
+  const wuensche = WUNSCHLISTE.map(was => ({ monat: s.amtszeit ? s.amtszeit.erste + WUNSCH[was].ab : Infinity, text: `Neuer Wunsch: ${WUNSCH[was].titel}` })).filter(x => kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && um(x.monat) <= -LAGE.wendeAb);
+  punkte.unshift(...wuensche.map(wende));
   const wahl: Wendepunkt[] = [];
   for (const x of punkte) if (wahl.length < LAGE.wendepunkte && wahl.every(y => Math.abs(y.monat - x.monat) >= LAGE.wendeAbstand)) wahl.push(x);
   const { grundwert, gruende, unterwegs, tag } = w.rechnung;

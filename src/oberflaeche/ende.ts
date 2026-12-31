@@ -1,4 +1,4 @@
-import { datum, fuelle, imBezirk, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
+import { datum, fuelle, ganzeProzent, imBezirk, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
 import { laune } from '../ansicht/stimmungsbild';
 import { echte, el } from './dom';
 import type { Leitstand } from './leitstand';
@@ -149,10 +149,10 @@ export class Ende {
     const w = this.abend;
     if (!w) return [];
     const inhalt = (z: Warumzeile) => [el('span', {}, z.text), el('b', { class: z.zahl < 0 ? 'nein' : z.zahl ? 'ja' : '' }, z.anzeige)];
-    const zeile = (z: Warumzeile): HTMLElement => z.posten?.length ? el('li', { class: 'auf' }, el('details', {}, el('summary', {}, ...inhalt(z)), el('ul', {}, ...z.posten.map(zeile)))) : el('li', { class: z.art && z.art !== 'grund' ? 'neben' : '' }, ...inhalt(z)), punkte = (n: number) => `${n < 0 ? '−' : '+'}${komma(Math.abs(n))}`;
+    const zeile = (z: Warumzeile): HTMLElement => z.posten?.length ? el('li', { class: 'auf' }, el('details', {}, el('summary', {}, ...inhalt(z)), el('ul', {}, ...z.posten.map(zeile)))) : el('li', { class: z.art && z.art !== 'grund' ? 'neben' : '' }, ...inhalt(z));
     return [
       el('div', {}, el('h2', {}, 'So kam das Ergebnis zustande'), el('ul', { class: 'rechnung' }, ...w.zeilen.map(zeile), el('li', { class: 'summe' }, el('span', {}, 'Zusammen'), el('b', {}, prozent(w.anteil))))),
-      w.kurve.length > 2 ? el('div', { class: 'verlauf' }, el('h2', {}, 'Deine Zustimmung bis zur Wahl'), kurve(w), w.wendepunkte.length ? el('ol', {}, ...w.wendepunkte.map(x => el('li', {}, el('span', {}, el('time', {}, x.datum), ` ${x.text}`), el('b', { class: x.um < 0 ? 'nein' : 'ja' }, punkte(x.um))))) : null) : null,
+      w.kurve.length > 2 ? el('div', { class: 'verlauf' }, el('h2', {}, 'Deine Zustimmung bis zur Wahl'), kurve(w), w.wendepunkte.length ? el('ol', {}, ...w.wendepunkte.map(x => el('li', {}, el('span', {}, el('time', {}, x.datum), ` ${x.text}`), el('b', { class: x.um < 0 ? 'nein' : 'ja', title: 'Zustimmung im Monat davor und zwei Monate danach' }, `von ${ganzeProzent(x.von)} auf ${ganzeProzent(x.nach)} %`)))) : null) : null,
     ];
   }
 
