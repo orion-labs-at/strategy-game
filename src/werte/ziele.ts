@@ -28,7 +28,7 @@ export const ZIELE = {
   volk: { umfang: 'europa', titel: 'Ein Land wächst', text: '30 Einwohner mehr in der Hauptstadt', menge: 30, monate: 36, ansehen: 8 },
   kuehlschrank: { umfang: 'land', titel: 'Ein Kühlschrank in jeder Küche', text: '400 Güter herstellen', menge: 400, monate: 12, ansehen: 0, stimmung: 5, spaeter: true },
   fliesen: { umfang: 'land', titel: 'Fliesen im Bad', text: '6 Häuser mehr auf der besten Stufe', menge: 6, monate: 18, ansehen: 0, stimmung: 5, spaeter: true },
-  werkbank: { umfang: 'land', titel: 'Jede Hand hat Arbeit', text: '40 Arbeitsplätze mehr', menge: 40, monate: 16, ansehen: 0, stimmung: 5, spaeter: true },
+  werkbank: { umfang: 'land', titel: 'Jede Hand hat Arbeit', text: '35 Arbeitsplätze mehr', menge: 35, monate: 16, ansehen: 0, stimmung: 5, spaeter: true },
 } as const satisfies Record<string, Zielwerte>;
 export type Zielart = keyof typeof ZIELE;
 export const ZIELLISTE = Object.keys(ZIELE) as Zielart[];

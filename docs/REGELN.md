@@ -1004,7 +1004,7 @@ Ab Monat 2 stehen drei Ziele zur Wahl. Gezählt wird ab dem Tag, an dem du eines
 | Volle Speicher | 60 Nahrung mehr im Lager als am Anfang | 12 | +4 |
 | Ein Kühlschrank in jeder Küche, erst nach dem ersten Wahlsieg | 400 Güter herstellen | 12 | +5 |
 | Fliesen im Bad, erst nach dem ersten Wahlsieg | 6 Häuser mehr auf der besten Stufe | 18 | +5 |
-| Jede Hand hat Arbeit, erst nach dem ersten Wahlsieg | 40 Stellen mehr | 16 | +5 |
+| Jede Hand hat Arbeit, erst nach dem ersten Wahlsieg | 35 Stellen mehr | 16 | +5 |
 
 - Ein verfehltes Ziel kostet 3 Punkte. Danach sind 3 Monate Pause
 - Jedes Ziel endet spätestens einen Monat vor der Wahl. Angeboten wird nur, was bis dahin noch mindestens 60 % seiner Frist hat
