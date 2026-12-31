@@ -435,15 +435,15 @@ export class Leitstand {
     if (was === 'rakete') this.buehne.zeigeStart();
   }
 
-  /** Fährt zu einem großen Werk. Was hoch ist, braucht oben Platz, außer beim Fest. Dann geht es nah an die Leute davor. */
+  /** Fährt zu einem großen Werk. Was hoch ist, braucht oben Platz, auch beim Fest: Dann geht es näher heran, aber das ganze Werk bleibt im Bild. */
   zeigeWerk(was: Werk, fest = false): void {
     const w = this.werke.find(x => x.was === was);
     if (!w) return;
-    const { x, y } = werkort(w, this.karte), { hoehe } = WERKPLAN[was], { drehung } = this.kamera, weg = hoehe * (fest ? 0.3 : 0.6);
+    const { x, y } = werkort(w, this.karte), { hoehe } = WERKPLAN[was], { drehung } = this.kamera, weg = hoehe * 0.6;
     this.staat.schalte(false); this.markt.schalte(false); this.schalteKarte(false);
     if (this.stimmung) this.schalteStimmung(false);
     this.vorher = null;
-    this.kamera.fahreZu(x - Math.sin(drehung) * weg, y - Math.cos(drehung) * weg, (fest ? FESTNAH : WERKNAH) + hoehe, this.ruhig.matches);
+    this.kamera.fahreZu(x - Math.sin(drehung) * weg, y - Math.cos(drehung) * weg, fest ? FESTNAH + hoehe * 1.7 : WERKNAH + hoehe, this.ruhig.matches);
   }
 
   /** Schlägt die Akte mit der offenen Entscheidung auf */

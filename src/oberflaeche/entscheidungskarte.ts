@@ -115,7 +115,7 @@ export class Entscheidungskarte {
     // Nur im letzten Monat der Bedenkzeit geht sie auch neben einer offenen Auskunft oder über der Stimmungskarte auf, sonst verfiele die Antwort unbemerkt.
     const stoert = verdeckt || bauTyp || menue.offen || ende.offen || warum.wert, schaut = leitstand.schautHin || stimmung || !!leitstand.leiste.offen, geklickt = jetzt - leitstand.zuletztGeklickt <= RUHE_MS;
     const selbst = stoert ? null : vonSelbst(alle.filter(x => !this.amTisch(x)), war, lage.zeit.monat < this.ruheBis, e => (!schaut || draengt(e)) && !this.spaeter.has(merkschluessel(e)) && (!geklickt || e.schluessel === war));
-    const { schautZu } = leitstand, studio = leitstand.duell.wartet, darf = !!selbst && (selbst.schluessel === war || !schautZu && !gewaehlt && leitstand.schlange.bitte('akte', merkschluessel(selbst), lage.zeit.monat) === 'ja'), e = schautZu ? null : gewaehlt ?? (darf ? selbst : null), eilig = alle.some(draengt);
+    const { schautZu } = leitstand, studio = leitstand.duell.wartet, darf = !!selbst && (selbst.schluessel === war || !schautZu && !leitstand.einweihung.feiert && !gewaehlt && leitstand.schlange.bitte('akte', merkschluessel(selbst), lage.zeit.monat) === 'ja'), e = schautZu ? null : gewaehlt ?? (darf ? selbst : null), eilig = alle.some(draengt);
     if (e && e.schluessel !== war) { this.frischBis = jetzt + SCHONFRIST_MS; this.vorgemerkt = -1; }
     const stand = JSON.stringify([e, laut.length, laut[0]?.titel, eilig, this.fehler, verdeckt, leitstand.staat.offen, schautZu, this.vorgemerkt, jetzt < this.frischBis, studio]);
     if (stand === this.stand) return;

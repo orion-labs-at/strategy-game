@@ -3,8 +3,8 @@ import { druckwaechter, echte, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { ministerbild } from './minister';
 
-/** So lange bleibt stehen, was bei der Feier passiert ist */
-const DANACH_MS = 13_000;
+/** So lange bleibt stehen, was bei der Feier passiert ist, und so lange legt sich keine Akte über das Fest, bei jedem Tempo */
+const DANACH_MS = 13_000, FEIERN_MS = 18_000;
 /** Ein Doppelklick auf etwas anderes soll niemanden zum Redner machen. */
 const SCHONFRIST_MS = 500;
 const SCHERE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 16.5 20 5M7.5 7.5 20 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="5.5" cy="6" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5.5" cy="18" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -23,6 +23,7 @@ export class Einweihung {
   private zeigt: Ansicht | null = null;
   private danach: { text: string; bis: number } | null = null;
   private frischBis = 0;
+  private feiertBis = -Infinity;
   private stand = '';
 
   constructor(private readonly leitstand: Leitstand) {
@@ -31,7 +32,9 @@ export class Einweihung {
   }
 
   get liegt(): boolean { return !this.kasten.hidden; }
-  vergiss(): void { this.gefragt = ''; this.hing = false; this.lege(); }
+  /** Das Band ist gerade erst durch */
+  get feiert(): boolean { return performance.now() < this.feiertBis; }
+  vergiss(): void { this.gefragt = ''; this.hing = false; this.feiertBis = -Infinity; this.lege(); }
 
   /** Aus Auskunft und Zeitleiste */
   oeffne(): void { this.nimm(this.leitstand.spiel.einweihung()); this.aktualisiere(); this.kasten.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }); }
@@ -53,7 +56,8 @@ export class Einweihung {
 
   private nimm(e: Ansicht | null): void { this.zeigt = e; this.danach = null; this.frischBis = performance.now() + SCHONFRIST_MS; this.leitstand.waehle(0); }
 
-  private lege(): void {
+  /** Legt den Zettel weg. Das Band hängt weiter, schneiden lässt es sich an der Baustelle. */
+  lege(): void {
     const hier = this.kasten.contains(document.activeElement);
     this.zeigt = this.danach = null;
     this.kasten.hidden = true;
@@ -85,7 +89,8 @@ export class Einweihung {
     if (!e || performance.now() < this.frischBis || !l.tue({ art: 'einweihung', redner: w.redner }).ok) return;
     this.danach = { text: l.einstellungen.satire && w.witz || w.danach, bis: performance.now() + DANACH_MS };
     this.zeigt = e;
-    l.schlange.ruhe(DANACH_MS);
+    this.feiertBis = performance.now() + FEIERN_MS;
+    l.schlange.ruhe(FEIERN_MS);
     l.zeigeWerk(e.was, true);
     this.stand = '';
     this.aktualisiere();
