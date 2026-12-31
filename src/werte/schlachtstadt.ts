@@ -105,7 +105,7 @@ export const WIEN: Stadtplan = {
       ['Uhu schießt zuerst.', 'Artillerie dorthin, wo sich der Gegner eingerichtet hat.'],
       ['Zwei Verbände und Wisent gehen außen herum.', 'Über Hafen, Werk und Bahnhof. Schwer zu führen, denn ab da kämpfst du an zwei Stellen.'],
       ['Dann erst die Brücke.', 'Die anderen zwei stoßen hinüber, wenn der Gegner nach hinten schaut.']],
-    trupps: [{ etappen: ['hafen', 'werk', 'tor', 'dom'], infanterie: 2, panzer: 1, wartet: { 1: 1 } }, { etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 2, wartet: { 2: 2 }, bruecke: true }] },
+    trupps: [{ etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 3, panzer: 1, bruecke: true }, { etappen: ['hafen', 'werk', 'halle', 'dom'], infanterie: 1 }] },
     riegel: { seite: 1, name: 'Riegel mit Reserve', schritte: [
       ['Einer an der Brücke, einer in der Industrie.', 'Das sind die zwei Wege, die er hat.'],
       ['Einer am Bahnhof.', 'Hältst du ihn, kommt ein Zug mit Verstärkung.'],
@@ -119,7 +119,7 @@ export const WIEN: Stadtplan = {
       ['Die Industrie geben wir auf.', 'Sie kostet ihn Zeit, nicht uns Leute.']],
     trupps: [
       { etappen: ['brueckenkopf', 'dom'], infanterie: 1, halten: true }, { etappen: ['tor', 'domost', 'dom'], infanterie: 1, halten: true },
-      { etappen: ['dom'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 3, 4] },
+      { etappen: ['dom'], infanterie: 1, reserve: true, halten: true }, { etappen: ['halle', 'suedtor'], infanterie: 1, halten: true }], barrikaden: [1, 2, 5] },
     vorn: { seite: 1, name: 'Vorn abfangen', schritte: [
       ['Zwei in die Industrie.', 'Wer außen herum will, läuft in sie hinein.'],
       ['Nur einer an der Brücke.', 'Ohne Barrikade. Das ist das Wagnis dabei.'],
