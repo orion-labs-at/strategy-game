@@ -58,10 +58,11 @@ export function antreten(p: Partie, s: Staat, merkt: Pick<Amtszeit, 'wort' | 'le
   if (s.naht) s.naht.ab = Math.max(s.naht.ab, m + ANTRITT.ruhe);
 }
 
-/** Nach einer Abwahl im freien Spiel: Wünsche und Themen sind vorbei. Ein Rohbau bleibt stehen, ein fertiges Werk behält seinen Vorteil. */
+/** Nach einer Abwahl im freien Spiel: Wünsche und Themen sind vorbei. Ein Rohbau bleibt stehen, ein fertiges Werk behält seinen Vorteil. Hängt dort noch ein Band, schneidet es die Baustelle. */
 export function raeumeAmt(p: Partie, s: Staat): void {
-  const w = laufendesWerk(s);
+  const w = laufendesWerk(s), letztes = s.werke?.at(-1);
   delete s.amtszeit;
+  if (letztes?.fertig !== undefined) letztes.redner ??= 'baustelle';
   if (w) { w.halt = true; wirkt(p, s, w); }
   if (p.belegt) belege(p);
 }

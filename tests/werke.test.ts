@@ -6,7 +6,7 @@ import { BRUECKENHOEHE, Relief } from '../src/ansicht/relief';
 import { gleisnetz } from '../src/ansicht/strecken';
 import { DAMM, linie, plaetze, trasse, trassiere } from '../src/ansicht/trasse';
 import { baggerstelle, betonBis, messefahnen } from '../src/ansicht/werkmodelle';
-import { alsText, ausText, fuehreAus, laufendesWerk, ministerVon, monat, schritt, schritteProMonat, werkbezirk, werkstoff, type Aktion, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, fuehreAus, laufendesWerk, ministerVon, monat, neuanfang, schritt, schritteProMonat, werkbezirk, werkstoff, type Aktion, type Partie, type Staat } from '../src/logik';
 import { GELAENDE, neuesSpiel, type Karte } from '../src/schnittstelle';
 import { EINWEIHUNG, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCHZETTEL, type Werk } from '../src/werte/amtszeit';
 import { regiere, westpartie } from './amtszeithilfen';
@@ -192,6 +192,13 @@ describe('Die Einweihung', () => {
     warte(q, WERKREGEL.einweihen + 1);
     expect(monat(p)).toBe(monat(q));
     for (const [i, b] of s.bezirke.entries()) expect(b.stimmung.arbeiter).toBeGreaterThan(t.bezirke[i].stimmung.arbeiter - 3.5);
+  });
+  it('macht nach einer Abwahl die Baustelle, wenn das Band noch hängt', () => {
+    const [p, s] = amBand('messe');
+    p.ende = { art: 'abgewaehlt', monat: monat(p), text: '', gruende: [] };
+    expect(neuanfang(p).ok).toBe(true);
+    expect(s.werke![0].redner).toBe('baustelle');
+    expect(sicht.werke(p)[0]).toMatchObject({ einweihen: false, redner: 'baustelle' });
   });
   it('kommt ohne Minister mit zwei Vorschlägen aus und lässt die Witze, wenn jemand hungert', () => {
     const [p, s] = amBand('messe');
