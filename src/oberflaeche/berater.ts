@@ -1,4 +1,4 @@
-import { BERATERIN, fuelle, GEGNERRAHMEN, SCHRITTE_NEU, type Amt, type Beratung, type Entscheidung, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Spiel, type Uebersicht } from '../schnittstelle';
+import { BERATERIN, fuelle, GEGNERRAHMEN, SCHRITTE_NEU, SORGE, type Amt, type Beratung, type Entscheidung, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Spiel, type Uebersicht } from '../schnittstelle';
 import { alle, druckwaechter, echte, el } from './dom';
 import { liesZettel, schreibZettel } from './einstellungen';
 import type { Leitstand } from './leitstand';
@@ -140,7 +140,10 @@ export class Berater {
       neu ? this.karte(neu.nr, 'Neu', titelVon(neu, b), neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
       !neu && schritt ? this.karte(schritt.nr, kurz ? KURZ.includes(schritt) ? `Schritt ${KURZ.indexOf(schritt) + 1} von ${KURZ.length}` : 'Das machst du selbst' : `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, titelVon(schritt, b), schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
       ...raete.map((r, i) => this.rat(r, i)),
-      !neu && !schritt && !raete.length && !spruch ? el('p', { class: 'leise' }, 'Es läuft. Wenn mir etwas auffällt, melde ich mich.') : null,
+      // Wer noch nicht gewinnt, hört nicht, dass es läuft.
+      !neu && !schritt && !raete.length && wahl?.sorge ? el('article', {}, el('strong', {}, fuelle(SORGE.titel, { was: wahl.sorge.text })), el('p', {}, wahl.sorge.hilft),
+        el('div', { class: 'reihe' }, el('button', { class: 'taste haupt', 'data-merk': 'sorge', onclick: () => leitstand.schalteStaat(true, 'volk') }, SORGE.hin))) : null,
+      !neu && !schritt && !raete.length && !spruch && !wahl?.sorge ? el('p', { class: 'leise' }, 'Es läuft. Wenn mir etwas auffällt, melde ich mich.') : null,
       spruch ? el('p', { class: 'spruch' }, spruch) : null,
       !neu && schritt ? el('button', { class: 'verweis schluss', 'data-merk': 'schluss', onclick: () => { z.vorbei = true; this.sichere(); this.male(true); } }, 'Einführung beenden') : null,
     ]));

@@ -5,7 +5,7 @@
 import {
   aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, marktgrenze, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, wahlstand, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
@@ -17,7 +17,7 @@ import { INNENSTAEDTE, innenstadtpreis, STADTSTILE, STILLISTE, type Innenstadt, 
 import { AEMTER, ministerwerte, STILFRAGE, type Amt } from './werte/kabinett';
 import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG } from './werte/handel';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
-import { LANDRAT } from './werte/rat';
+import { LANDRAT, SORGE } from './werte/rat';
 import { LANDSCHAFTEN, PROJEKTE, PROJEKTREGEL, STROM, STUFEN, VERKEHR, type Projekt } from './werte/regionen';
 import { ideeZu, SCHAUPLATZ, SCHNAPSGRUPPEN, SCHNAPSLISTE, SCHNAPSREGEL, schnapswerte, type Schauplatz, type Schnapsgruppe, type Schnapsidee } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
@@ -653,6 +653,8 @@ export function landauswahl(p: Partie, liste: readonly Vorschlag[], alt: readonl
 /** Die Auswahl als Blatt für die Oberfläche. Was noch fehlt, wird jedes Mal frisch gerechnet. */
 export function landberatung(p: Partie, auswahl: readonly Vorschlag[]): Beratung[] {
   const s = p.staaten[SPIELER];
+  const sorge = !auswahl.length && wahlstand(p, s)?.sorge;
+  if (sorge) return [{ text: fuelle(SORGE.titel, { was: sorge.text }), grund: sorge.hilft, dringend: false, fehlt: null, ziel: { art: 'staat', reiter: 'volk' }, aktion: null }];
   if (!auswahl.length) return [{ text: 'Heute kein neuer Rat', grund: 'Schau in die Bezirke, dort steht, was die Leute bewegt.', dringend: false, fehlt: null, ziel: { art: 'staat', reiter: 'bezirke' }, aktion: null }];
   return auswahl.map(v => ({ text: v.text, grund: v.grund, dringend: v.dringend, fehlt: fehltDafuer(s, v.kosten, v.geld), ziel: zielVon(p, v.aktion), aktion: v.aktion }));
 }

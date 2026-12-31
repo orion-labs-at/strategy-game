@@ -63,7 +63,7 @@ export { staatsauswahl, staerkewirkung } from './weltsicht';
 export { FLAGGENFARBEN, MUSTER, STAERKEN, STAERKENLISTE, STAERKEREGEL, ZEICHEN, type Flagge, type Landschaft, type Muster, type Offen, type Staerke, type Zeichen } from './werte/welt';
 export { VERTRAG } from './werte/handel';
 /** Name und Amt der Beraterin in `land` */
-export { BERATERIN } from './werte/rat';
+export { BERATERIN, SORGE } from './werte/rat';
 export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
 export type { Stadtgesicht, Stadtstil };
 export { STILLISTE };

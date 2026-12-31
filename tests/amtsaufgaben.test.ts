@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, marktgrenze, ministerVon, monat, schaetze, schritt, schritteProMonat, type Aktion, type Partie, type Staat } from '../src/logik';
+import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, marktgrenze, ministerVon, monat, schaetze, schritt, schritteProMonat, wahlstand, type Aktion, type Partie, type Staat } from '../src/logik';
 import { aufgabenMonat } from '../src/logik/auftraege';
 import { handelsmenge } from '../src/logik/weltmarkt';
 import { WUNSCH } from '../src/werte/amtszeit';
 import { WELTMARKT } from '../src/werte/handel';
 import { aufgabeGegen, AUFGABEN } from '../src/werte/kabinett';
 import { LANDRAT } from '../src/werte/rat';
+import { landberatung } from '../src/weltsicht';
 import { regiere, westpartie } from './amtszeithilfen';
+import { setzeStimmung } from './hilfen';
 
 /* Aufgaben nach dem ersten Wahlsieg: Gemessen wird, was die Leute davon haben, und eine volle Kasse hilft. */
 
@@ -79,4 +81,15 @@ it('Mit voller Kasse geht jedes zweite Vorhaben mehr in die Aufgabe, und Häuser
   const voll = bis(400);
   expect(voll).toBeLessThan(10);
   expect(voll).toBeLessThan(bis(90));
+});
+
+it('Elsbeth nennt vor der Wahl den teuersten Grund, statt zu sagen, dass es läuft', () => {
+  const [p, s] = lade(NACHHER);
+  s.politik.wahl = monat(p) + 6;
+  setzeStimmung(p, 30);
+  const stand = wahlstand(p, s)!, [rat] = landberatung(p, []);
+  expect([stand.fehlt > 0, !!stand.sorge?.hilft, stand.sorge!.zahl < 0]).toEqual([true, true, true]);
+  expect(rat).toMatchObject({ text: `Am meisten kostet uns „${stand.sorge!.text}“`, grund: stand.sorge!.hilft, ziel: { art: 'staat', reiter: 'volk' } });
+  setzeStimmung(p, 80);
+  expect(wahlstand(p, s)!.sorge).toBeNull();
 });
