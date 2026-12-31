@@ -1398,13 +1398,24 @@ Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balke
 
 ### Gemessen
 
-16 Startwerte je Werk vom Januar 1950 bis zur zweiten Wahl nach 78 Monaten, feste Reihenfolge der Aufgaben, dazu im Monat ein Rat der Beraterin. Gezählt sind Partien, die die erste Wahl gewonnen haben.
+48 Startwerte (40 000 + 613 · i, i von 100 bis 147, zum Einstellen nie benutzt) vom Januar 1950 bis zur zweiten Wahl nach 78 Monaten. Gezählt sind Partien, die die erste Wahl gewonnen haben: 48 mit Rat der Beraterin, 32 ohne. Beide geben den Ministern Aufgaben in fester Reihenfolge, nach dem Sieg zuerst „Volle Läden“. Wer nichts tut, lässt nach dem Sieg nur das Kabinett arbeiten.
 
-| Werk | Zweite Wahl gewonnen | Ergebnis im Mittel | Bis zur Wahl fertig |
+| Spielweise nach dem Sieg | Zweite Wahl gewonnen | Ergebnis im Mittel | Werk bis zur Wahl fertig |
 |---|---|---|---|
-| Fernsehturm | 14 von 16 | 53,4 % | 16 von 16 |
-| Autobahn | 10 von 16 | 49,2 % | 15 von 16 |
-| Messe | 10 von 16 | 49,6 % | 15 von 15 |
+| Aufgaben und ein Rat im Monat, Fernsehturm | 39 von 48 | 55,5 % | 48 von 48 |
+| dasselbe mit Autobahn | 35 von 48 | 54,2 % | 48 von 48 |
+| dasselbe mit Messe | 38 von 48 | 56,4 % | 48 von 48 |
+| dasselbe ohne Werk | 40 von 48 | 55,2 % | |
+| Nur Aufgaben, Fernsehturm | 11 von 32 | 47,7 % | 24 von 32 |
+| Nur Aufgaben, ohne Werk | 15 von 32 | 50,7 % | |
+| Nichts, nach einem Start mit Rat | 1 von 48 | 39,3 % | |
+
+Wer gestürzt ist, zählt bei „gewonnen“ als verloren und fehlt im Mittel. Bei gleichem Startwert gewann mit Rat 6 Mal nur die Partie mit Fernsehturm und 7 Mal nur die ohne, bei der Autobahn 5 und 10, bei der Messe 7 und 9. So kleine Unterschiede sagen nichts. Daraus folgt:
+
+- **Ein Werk hilft bei der Wahl nicht messbar.** Es ist zu sehen und bleibt, aber gewählt wirst du deshalb nicht. Wer nur Aufgaben gibt und wenig Geld hat, steht mit Werk eher schlechter da, 2 Mal gewann nur die Partie mit, 6 Mal nur die ohne
+- **Zu leicht für das Ziel:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 73 bis 83. Bleibt es nach dem Sieg bei der alten Reihenfolge der Aufgaben ohne „Volle Läden“, waren es 59 (39 andere Startwerte, an denen eingestellt wurde). Der Wunschzettel lohnt sich also. Themen der Amtszeit, Armee und Gegenseite kommen noch dazu und kosten Punkte, deshalb wird erst danach nachgestellt
+- **Tor für diese Messung:** Mit jedem Werk muss man dann öfter gewinnen als ohne, gemessen an denselben Startwerten
+- **Aufgaben:** „Volle Läden“ gelang in 9 von 16 Versuchen (Startwerte 0 bis 13, gegeben in Monat 37, 49 und 60), mit mindestens 500 Geld in der Kasse in 16 von 16. Hieß es vorher „reicht“, klappte es in 5 von 5, bei „teuer“ in 4 von 11. „Ein Dach für alle“ gelang in 37 von 42
 
 **Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so: Bei fünf Startwerten mit Rat der Beraterin waren es 3 bis 11 von 42 Monaten, mit einem Werk 3 bis 23. Die Fabriken standen dabei nicht spürbar öfter still, Stein ging nie aus, und keine der Partien ging verloren. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine. Wer ohne Rat spielt und schon taumelt, fällt mit einem Werk einige Monate früher: Von drei solchen Partien stürzte eine statt mit 61 mit 57 oder 58 Monaten, eine hielt ohne Werk durch und stürzte mit einem.
 
