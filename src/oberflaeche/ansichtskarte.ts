@@ -59,8 +59,9 @@ export class Ansichtskarte {
     this.monat = monat;
     const fertig = this.leitstand.spiel.staedte().filter(x => x.innenstadt.stand === 'fertig').map(x => x.name), { kennt } = this;
     // Was die Minister bauen, klebt im Album. Post kommt nur aus Städten, über die du selbst entschieden hast.
-    const { entlastet, mitreden, selbst } = this.leitstand;
-    if (kennt) this.stapel.push(...fertig.filter(x => !kennt.has(x) && (!entlastet || mitreden === 'normal' && selbst.staedte.has(x))));
+    const { entlastet, mitreden, selbst, spiel } = this.leitstand;
+    // Im Krieg schreibt niemand Ansichtskarten. Das Bild klebt trotzdem im Album.
+    if (kennt && !spiel.krieg.leiste()) this.stapel.push(...fertig.filter(x => !kennt.has(x) && (!entlastet || mitreden === 'normal' && selbst.staedte.has(x))));
     this.kennt = new Set(fertig);
   }
 

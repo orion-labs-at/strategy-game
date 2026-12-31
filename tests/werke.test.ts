@@ -6,9 +6,12 @@ import { BRUECKENHOEHE, Relief } from '../src/ansicht/relief';
 import { gleisbruecken, gleishoehe, gleisnetz } from '../src/ansicht/strecken';
 import { DAMM, linie, plaetze, trasse, trassiere } from '../src/ansicht/trasse';
 import { baggerstelle, betonBis, messefahnen } from '../src/ansicht/werkmodelle';
-import { alsText, ausText, fuehreAus, laufendesWerk, ministerVon, monat, neuanfang, schritt, schritteProMonat, werkbezirk, werkstoff, type Aktion, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, datum, fuehreAus, laufendesWerk, ministerVon, monat, neuanfang, schritt, schritteProMonat, werkbezirk, werkstoff, type Aktion, type Partie, type Staat } from '../src/logik';
 import { GELAENDE, neuesSpiel, type Karte } from '../src/schnittstelle';
 import { EINWEIHUNG, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCHZETTEL, type Werk } from '../src/werte/amtszeit';
+import { beginneKrieg } from '../src/logik/krieg';
+import { zeitleiste } from '../src/lagesicht';
+import { SCHERZ } from '../src/werte/scherz';
 import { regiere, westpartie } from './amtszeithilfen';
 
 const JE = schritteProMonat(westpartie(1));
@@ -211,6 +214,39 @@ describe('Die Einweihung', () => {
     expect(neuanfang(p).ok).toBe(true);
     expect(s.werke![0].redner).toBe('baustelle');
     expect(sicht.werke(p)[0]).toMatchObject({ einweihen: false, redner: 'baustelle' });
+  });
+  it('ruht im Krieg und einen Monat danach: kein Band, kein Fest, und danach bleibt so viel Zeit wie sonst', () => {
+    const [p, s] = amBand('fernsehturm'), w = s.werke![0], termin = () => zeitleiste(p).filter(t => t.titel.startsWith('Einweihung'));
+    expect(termin()).toHaveLength(1);
+    beginneKrieg(p);
+    expect(sicht.einweihung(p)).toBeNull();
+    expect(sicht.werke(p)[0]).toMatchObject({ einweihen: false, wartet: true, redner: null });
+    expect(mach(p, { art: 'einweihung', redner: 'ich' })).toBe(WERKTEXTE.nachKrieg);
+    expect(termin()).toEqual([]);
+    warte(p, WERKREGEL.einweihen + 1);
+    expect(w.redner).toBeUndefined();
+    // Der Frieden, wie ihn die Partie nach einem Vertrag kennt
+    const ende = monat(p), ab = ende + SCHERZ.nachKrieg + 1;
+    delete p.krieg!.feldzug;
+    p.krieg!.ende = { friede: null, ohne: 'zollvertrag', monat: ende, dauer: 3, gefallen: [0, 0], zivil: 0, kosten: 0, zoll: null, heimkehrer: [], gelesen: true };
+    expect(termin()[0]).toMatchObject({ monat: ab });
+    while (monat(p) < ab) { expect(sicht.einweihung(p)).toBeNull(); warte(p, 1); }
+    expect(sicht.werke(p)[0]).toMatchObject({ einweihen: true, wartet: false });
+    expect(sicht.einweihung(p)!.warten).toContain(datum(ab + WERKREGEL.einweihen));
+    warte(p, WERKREGEL.einweihen - 1);
+    expect(w.redner).toBeUndefined();
+    warte(p, 1);
+    expect(w.redner).toBe('baustelle');
+  });
+  it('wird im Krieg in vier verschiedenen Sätzen gemeldet und fragt nicht nach dem Band', () => {
+    const [p, s] = amBand('fernsehturm'), w = s.werke![0];
+    Object.assign(w, { stand: WERKREGEL.monate - 1 }); delete w.fertig; w.stufen.pop();
+    beginneKrieg(p); p.meldungen = []; warte(p, 1);
+    expect(w.fertig).toBe(monat(p));
+    const { texte } = s.politik.zeitung.find(a => a.art === 'einweihung' && a.monat === w.fertig)!;
+    expect(new Set(texte.map(t => t.text)).size).toBe(texte.length);
+    expect(p.meldungen.map(m => m.text).join()).toContain(WERKTEXTE.nachKrieg);
+    expect(p.meldungen.map(m => m.text).join()).not.toContain(WERKTEXTE.band);
   });
   it('kommt ohne Minister mit zwei Vorschlägen aus und lässt die Witze, wenn jemand hungert', () => {
     const [p, s] = amBand('messe');

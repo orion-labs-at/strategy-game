@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, auftragsproblem, darfScherzen, datum, istErfuellt, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wunschstand,
+  angebote, auftragsproblem, bandfrist, darfScherzen, datum, feldzugVon, imKrieg, istErfuellt, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wiederRuhigAb, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
 import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
@@ -81,7 +81,7 @@ export interface Werkbild {
   /** Monat der letzten Rate. Solange gebaut wird, geschätzt, und null, solange der Bau ruht */
   fertig: string | null;
   /** Das Band ist noch nicht durchgeschnitten. */
-  einweihen: boolean; redner: Redner | null;
+  einweihen: boolean; /** Es ist fertig, aber gefeiert wird erst nach dem Krieg. */ wartet: boolean; redner: Redner | null;
 }
 /** Das fertige Werk, an dem noch ein Band hängt, und wer es durchschneiden kann */
 export interface Einweihung {
@@ -151,13 +151,13 @@ export function werkangebot(p: Partie): Werkangebot[] {
 }
 
 function werkbild(p: Partie, w: Grosswerk): Werkbild {
-  const { bringt, rate, seite, stufen } = werkwerte(w.was), stufe = werkstufe(w), steht = w.fertig !== undefined, ruht = steht ? null : p.frei ? WERKTEXTE.frei : w.halt ? WERKTEXTE.halt : w.ruht ? WERKTEXTE.kasse : null;
+  const { bringt, rate, seite, stufen } = werkwerte(w.was), stufe = werkstufe(w), steht = w.fertig !== undefined, offen = steht && !w.redner && !p.frei, ruht = steht ? null : p.frei ? WERKTEXTE.frei : w.halt ? WERKTEXTE.halt : w.ruht ? WERKTEXTE.kasse : null;
   // Zu Beginn einer Stufe wartet der Bau auf ihr eigenes Material, danach auf das der nächsten.
   const rest = (STUFENMONATE - w.stand % STUFENMONATE) % STUFENMONATE, dann = stufe + (rest ? 1 : 0);
   return {
     was: w.was, titel: werktitel(w), stadt: werkstadt(w), feld: w.feld, felder: quadrat(w.feld, seite), fortschritt: w.stand / WERKREGEL.monate, stufe, stufenname: stufen[Math.min(stufe, WERKREGEL.stufen - 1)], bezahlt: Math.round(w.bezahlt), rate,
     bringt, gilt: steht ? 1 : stufe >= WERKREGEL.halbAb ? 0.5 : 0, naechste: steht || p.frei || dann >= WERKREGEL.stufen ? null : { name: stufen[dann], ab: datum(monat(p) + rest + 1), stoff: stufenstoff(p, w.was) }, ruht, halt: !!w.halt,
-    fertig: steht ? datum(w.fertig!) : ruht ? null : datum(monat(p) + WERKREGEL.monate - w.stand), einweihen: steht && !w.redner && !p.frei, redner: w.redner ?? null,
+    fertig: steht ? datum(w.fertig!) : ruht ? null : datum(monat(p) + WERKREGEL.monate - w.stand), einweihen: offen && !imKrieg(p), wartet: offen && imKrieg(p), redner: w.redner ?? null,
   };
 }
 /** Alle großen Werke, das älteste zuerst, für Karte und Auskunft */
@@ -166,10 +166,10 @@ export const werke = (p: Partie): Werkbild[] => (spieler(p).werke ?? []).map(w =
 /** null, solange kein Band hängt */
 export function einweihung(p: Partie): Einweihung | null {
   const s = spieler(p), w = s.werke?.at(-1), x = ministerVon(s, 'wirtschaft');
-  if (!w || w.fertig === undefined || w.redner || p.frei) return null;
+  if (!w || w.fertig === undefined || w.redner || p.frei || imKrieg(p)) return null;
   const ort = imBezirk(s.bezirke[werkbezirk(p, w)].name), name = x ? MINISTER[x.wer].kurz : '', witzig = darfScherzen(p, s), n: Record<Redner, number> = { ich: WERKREGEL.ich, minister: 0, baustelle: WERKREGEL.baustelle.arbeiter ?? 0 }, witz = { ...EINWEIHUNG.witz, baustelle: EINWEIHUNG.baustelle[w.was] };
   return {
-    was: w.was, titel: fuelle(EINWEIHUNG.titel, { werk: werktitel(w) }), warten: fuelle(EINWEIHUNG.warten, { monat: datum(w.fertig + WERKREGEL.einweihen) }),
+    was: w.was, titel: fuelle(EINWEIHUNG.titel, { werk: werktitel(w) }), warten: fuelle(EINWEIHUNG.warten, { monat: datum(bandfrist(p, w)) }),
     wahl: REDNERLISTE.filter(r => r !== 'minister' || x).map(r => ({
       redner: r, name: fuelle(EINWEIHUNG.wer[r], { name }), amt: r === 'minister' ? AEMTER.wirtschaft.name : '', person: r === 'minister' ? x!.wer : null,
       bringt: fuelle(EINWEIHUNG.bringt[r], { ort, n: n[r] }), danach: fuelle(EINWEIHUNG.danach[r], { name }), witz: witzig ? fuelle(witz[r], { name }) : '',
@@ -193,7 +193,8 @@ export function amtstermine(p: Partie): { art: 'wunsch' | 'werk'; wann: number; 
   if (!a) return [];
   const liste: ReturnType<typeof amtstermine> = WUNSCHLISTE.map(was => ({ was, wann: a.erste + WUNSCH[was].ab })).filter(x => x.wann > m).map(({ was, wann }) => ({ art: 'wunsch', wann, titel: `Neuer Wunsch: ${WUNSCH[was].titel}`, text: `Ab dann erwarten die Leute: ${WUNSCH[was].spaeter}. ${WUNSCH[was].hilft}`, feld: -1, etwa: false }));
   if (w && !w.halt && !w.ruht) { const stufe = werkstufe(w), name = werkwerte(w.was).stufen[stufe]; liste.push({ art: 'werk', wann: m + STUFENMONATE - w.stand % STUFENMONATE, titel: `${werktitel(w)}: ${name}`, text: `Stufe ${stufe + 1} von ${WERKREGEL.stufen} steht, wenn das Geld reicht.`, feld: w.feld, etwa: true }); }
-  if (letztes?.fertig !== undefined && !letztes.redner) liste.push({ art: 'werk', wann: m, titel: `Einweihung: ${werktitel(letztes)}`, text: WERKTEXTE.band, feld: letztes.feld, etwa: false });
+  // Solange geschossen wird, weiß niemand, wann gefeiert wird. Danach steht der Monat fest.
+  if (letztes?.fertig !== undefined && !letztes.redner && !feldzugVon(p)) liste.push({ art: 'werk', wann: Math.max(m, wiederRuhigAb(p)), titel: `Einweihung: ${werktitel(letztes)}`, text: WERKTEXTE.band, feld: letztes.feld, etwa: false });
   if (!werkwahlProblem(p, s)) liste.push({ art: 'werk', wann: m, titel: WERKTEXTE.termin, text: fuelle(WERKTEXTE.offen, { n: a.nr }), feld: -1, etwa: false });
   return liste;
 }

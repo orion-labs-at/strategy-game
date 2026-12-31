@@ -41,8 +41,8 @@ export class Einweihung {
 
   aktualisiere(): void {
     const { leitstand: l } = this, jetzt = performance.now(), warten = l.verdeckt || !!l.bauTyp || l.menue.offen || l.ende.offen || l.akte.offen || l.buch.offen || !!l.warum.wert, werk = l.werke.at(-1), haengt = !!werk?.einweihen;
-    // Gefeiert wird auch, wenn niemand antwortet und die Baustelle selbst schneidet.
-    if (this.hing && !haengt && werk) l.buehne.weiheEin(werk.was);
+    // Gefeiert wird auch, wenn niemand antwortet und die Baustelle selbst schneidet. Nimmt der Krieg das Band ab, hat es niemand geschnitten.
+    if (this.hing && !haengt && werk?.redner) l.buehne.weiheEin(werk.was);
     this.hing = haengt;
     if (this.danach && jetzt > this.danach.bis) this.lege();
     if (this.zeigt && !this.danach && !haengt) this.lege();

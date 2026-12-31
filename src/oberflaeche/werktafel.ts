@@ -41,7 +41,7 @@ export class Werktafel {
         !steht && zeile('Fertig', w.fertig ? `${w.fertig}, wenn das Geld reicht` : 'erst, wenn es weitergeht'),
         w.redner && zeile('Eingeweiht', EINWEIHUNG.von[w.redner]),
       ])),
-      w.einweihen ? el('div', { class: 'reihe' }, knopf(WERKTEXTE.schneiden, 'band', () => l.einweihung.oeffne(), true))
+      w.wartet ? el('p', { class: 'leise' }, WERKTEXTE.nachKrieg) : w.einweihen ? el('div', { class: 'reihe' }, knopf(WERKTEXTE.schneiden, 'band', () => l.einweihung.oeffne(), true))
         : !steht && !l.lage.staat.frei ? el('div', { class: 'reihe' }, knopf(w.halt ? 'Weiterbauen' : 'Bau anhalten', 'halt', () => { l.tue({ art: 'werkHalt', an: !w.halt }); }, w.halt), el('small', {}, w.halt ? '' : WERKTEXTE.haltKostet)) : null,
     ]);
   }

@@ -1,5 +1,6 @@
 import type { Amt, Aufgabe, MinisterNr } from './kabinett';
 import type { Gruppe } from './politik';
+import type { Blatt } from './presse';
 import type { Thema } from './themen';
 
 /* Alles, was erst nach dem ersten Wahlsieg gilt: Wünsche, das große Werk, die Armee. Nur in `land`. */
@@ -108,7 +109,9 @@ export const werkwerte = (w: Werk): Werkwerte => WERKE[w];
 export const WERKTEXTE = {
   ueberschrift: 'Seite {n} ist noch leer. Was baust du?', unterzeile: 'Such dir eines aus. Es braucht gut drei Jahre, und danach steht es für immer.', fuss: 'Fehlt Geld, steht der Kran still. Kaputt geht nichts.', lager: 'Im Lager liegen {vorrat}. Was fehlt, kauft der Bau dazu.', bauen: '{titel} bauen', spaeter: 'Später entscheiden',
   offen: 'Seite {n} ist noch leer. Du kannst ein großes Werk beginnen.', leer: 'Eine Seite im Geschichtsbuch ist noch leer', aufschlagen: 'Geschichtsbuch aufschlagen', rat: 'Rat des Kabinetts', ratAllein: 'Rat der Beraterin', zuSpaet: 'Bis zur Wahl wird das nicht mehr fertig.', steht: 'Steht seit',
-  nuechtern: '{werk} ist fertig', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
+  /** In der Not und im Krieg schreibt jedes Blatt nur, was ist. */
+  nuechtern: { rundfunk: '{werk} ist fertig', schicht: 'Die letzte Schicht ist vorbei: {werk} ist fertig', feld: 'Fertig gebaut: {werk}', boerse: '{werk} ist fertig, die letzte Rate ist bezahlt', flugblatt: '{werk} ist fertig. Es gibt gerade Wichtigeres.' } satisfies Record<Blatt, string>,
+  band: 'Wer schneidet das Band durch?', nachKrieg: 'Eingeweiht wird nach dem Krieg.', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
   naechste: '{name} braucht im {monat}', reicht: 'Davon ist genug im Lager.', zukauf: 'Was fehlt, kauft der Bau dazu, heute für {n} Geld.', halb: 'Die Hälfte davon gibt es schon.', halbAb: 'Die Hälfte gibt es ab Stufe {n}.', haltKostet: 'Kostet nichts. Was steht, bleibt stehen.', schneiden: 'Zur Einweihung',
 };
 /** Die Einweihung. `danach` steht immer da, der Witz nur, wenn Satire an ist und die Lage es erlaubt. */
