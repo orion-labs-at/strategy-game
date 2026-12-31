@@ -1,5 +1,4 @@
 /* Der Krieg auf der Landkarte: links eine Karte, rechts ein Zettel oder Blatt, unten nichts. Farben und Schriften kommen aus stil.css. */
-.fz-platzhalter { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
 .fz-z { display: inline-block; flex: none; width: 1.05rem; height: 1.05rem; margin-right: 0.5rem; border: 1.5px solid #101918; vertical-align: -0.1rem; } .fz-z.wir { background: #3d78ad; } .fz-z.die { background: #dc7f26; transform: rotate(45deg) scale(0.9); }
 :is(.fz-karte, .fz-zettel, .fz-blatt, .fz-funk) { color: var(--tinte); } :is(.fz-karte, .fz-zettel, .fz-blatt, .fz-funk) :focus-visible { outline: 3px solid #1d6f8f; outline-offset: 2px; } section:is(.fz-zettel, .fz-blatt):is(:focus, :focus-visible) { outline: none; }
 :is(.fz-karte, .fz-zettel, .fz-blatt) .verweis { font-size: inherit; } :is(.fz-karte, .fz-zettel, .fz-blatt) small { color: var(--tinte-leise); } :is(.fz-karte, .fz-zettel, .fz-blatt) .taste.haupt small { color: inherit; }

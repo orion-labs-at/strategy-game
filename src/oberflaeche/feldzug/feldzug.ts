@@ -9,7 +9,6 @@ import { generalskarte, type Kartengriff } from './generalskarte';
 import { kriegsblatt, type Blattgriff } from './kriegsblatt';
 import { kriegsleiste } from './kriegsleiste';
 import { haupttat, ortszettel, type Zettelgriff, type Zettelstand } from './ortszettel';
-import { Platzhalter } from './platzhalter';
 import { tischblatt } from './tisch';
 
 /** So lange zählt der zweite Klick eines Doppelklicks nicht auf einem frischen Blatt, und so lange steht eine Meldung oder ein Fehler da. */
@@ -52,7 +51,6 @@ export class Tafel {
   private readonly ring = h('i', { class: 'fz-ring', 'aria-hidden': 'true', hidden: true });
   private readonly frist = new Schonfrist(SCHONFRIST_MS);
   private readonly klein = matchMedia('(max-width: 1259px)');
-  private readonly platzhalter = new Platzhalter();
 
   constructor(private readonly leitstand: Leitstand) {
     const { karte, zettel, blatt, funk, hinweis } = this.k;
@@ -95,7 +93,7 @@ export class Tafel {
     this.fuer = ''; this.gezeigt = this.weg = this.amTisch = this.bilanzDa = false;
     this.ort = this.hinweis = this.rueckAb = -1; this.wahl = []; this.funk = []; this.ungelesen = []; this.ansage.bis = 0;
     for (const k of Object.values(this.k)) { k.e.hidden = true; k.e.replaceChildren(); }
-    this.ring.hidden = true; this.platzhalter.leere();
+    this.ring.hidden = true;
   }
   private schalteKlassen(): void { const { classList } = document.body; classList.toggle('im-krieg', this.an && !this.daheim); classList.toggle('kriegsblatt', this.deckt); }
 
@@ -187,7 +185,6 @@ export class Tafel {
     const { leitstand: l, blatt, frage } = this, lage = this.krieg.bild(blatt === 'frage' ? this.plan : null, this.monat ?? undefined);
     if (!lage) return null;
     const m = l.maus, unter = m && this.an ? this.treffer(m.x, m.y, schwebt)?.ort ?? -1 : this.krieg.ortBei(schwebt), a = { lage, schwebt: unter, wahl: this.ort >= 0 ? this.ort : blatt === 'frage' ? frage!.ort ?? -1 : -1, verbaende: this.wahl, ruhig };
-    if (this.an && !l.fensterOffen && !l.stimmung) this.platzhalter.zeichne(a, l.kamera); else this.platzhalter.leere();
     this.ruecke();
     return a;
   }
@@ -308,7 +305,7 @@ export class Tafel {
 
   private treffer(x: number, y: number, schwebt = this.leitstand.schwebt): { ort: number; gruppe: number | null } | null {
     const nr = this.krieg.ortBei(schwebt);
-    return this.leitstand.buehne.kriegUnter(x, y) ?? this.platzhalter.treffer(x, y) ?? (nr < 0 ? null : { ort: nr, gruppe: null });
+    return this.leitstand.buehne.kriegUnter(x, y) ?? (nr < 0 ? null : { ort: nr, gruppe: null });
   }
   unter(x: number, y: number): boolean { return this.spielbar && this.blatt !== 'frage' && this.blatt !== 'bilanz' && !!this.treffer(x, y); }
 
