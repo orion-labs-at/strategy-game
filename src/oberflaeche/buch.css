@@ -54,7 +54,7 @@
 .buch .rat { position: absolute; left: 0; top: 10px; padding: 0.15em 0.8em 0.2em 0.6em; background: var(--rot); color: #fff6e2; font-weight: 700; font-size: 1.25rem; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); }
 .buch .text { display: grid; gap: 0.4em; padding: 0.7em 0.9em 0.75em; }
 .buch .text > strong { font: 700 1.75rem/1.15 var(--serifen); }
-.buch .mehr { display: grid; gap: 0.35em; }
+.buch :is(.mehr, .paar) { display: grid; gap: 0.35em; }
 .buch .mehr em { color: #4c4636; font: italic 1.4rem/1.35 var(--serifen); }
 .buch .bringt { color: var(--gruen); font-weight: 600; }
 .buch .kostet { color: var(--leise); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
@@ -96,14 +96,15 @@ html[data-schrift='3'] .buch .sagt svg { width: 2.6rem; height: 3.2rem; }
   .buch .entwurf { flex-direction: row; }
   .buch .bild { flex: 0 0 34%; min-height: 0; }
   .buch .stufen { display: none; }
-  .buch .text { flex: 1; align-content: center; gap: 0.2em; padding: 0.5em 0.8em; }
+  .buch .text { flex: 1; align-content: center; gap: 0.1em; padding: 0.2em 0.8em; }
   .buch .mehr { gap: 0.15em; }
-  .buch .sagt { padding-top: 0.3em; }
+  .buch .paar { display: flex; flex-wrap: wrap; gap: 0 1.6em; }
+  .buch .sagt { padding-top: 0.2em; }
   .buch .entwurf::after { right: auto; left: calc(34% - 3.4rem); }
   .buch .rat { font-size: 1.15rem; }
   .buch .text:has(.spaet) em { display: none; }
   /* Zuerst fallen die Späße weg, nie eine Zahl. */
-  html[data-schrift='3'] .buch :is(.frage p, .seitenzahl, .mehr em) { display: none; }
+  html[data-schrift='3'] .buch :is(.frage p, .seitenzahl, .mehr em, .sagt) { display: none; }
   html[data-schrift='3'] .buch .ziel { margin-top: 0.8em; padding: 0.55em 0.6em; font-size: 1.5rem; }
   html[data-schrift='3'] .buch .wuensche { margin-top: 0.9em; }
 }

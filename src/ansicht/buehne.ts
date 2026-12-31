@@ -319,15 +319,16 @@ export class Buehne {
     const s = this.kamera.strahl(sx, sy), o = s.origin, r = s.direction, boden = bisZumBoden(this.relief, s);
     if (!baut) {
       let nah = boden + 0.3, treffer = -1;
-      for (const g of lage.gebaeude) {
-        const fuss = this.relief.hoehe(g.x, g.y), h = fuss + (g.bau ? 0.6 : Math.min(1, this.bauten.hoehe(g)));
+      const pruefe = (feld: number, x: number, y: number, halb: number, fuss: number, hoch: number): void => {
         let von = 0, bis = nah;
-        for (const [ur, ri, a, b] of [[o.x, r.x, g.x - 0.45, g.x + 0.45], [o.y, r.y, fuss, h], [o.z, r.z, g.y - 0.45, g.y + 0.45]]) {
+        for (const [ur, ri, a, b] of [[o.x, r.x, x - halb, x + halb], [o.y, r.y, fuss, fuss + hoch], [o.z, r.z, y - halb, y + halb]]) {
           const t1 = (a - ur) / ri, t2 = (b - ur) / ri;
           von = Math.max(von, Math.min(t1, t2)); bis = Math.min(bis, Math.max(t1, t2));
         }
-        if (von < bis) { nah = von; treffer = g.feld; }
-      }
+        if (von < bis) { nah = von; treffer = feld; }
+      };
+      for (const g of lage.gebaeude) pruefe(g.feld, g.x, g.y, 0.45, this.relief.hoehe(g.x, g.y), g.bau ? 0.6 : Math.min(1, this.bauten.hoehe(g)));
+      for (const w of this.werke.hohes()) if (w.feld >= 0) pruefe(w.feld, w.x, w.y, w.breite / 2, w.fuss, w.hoehe);
       // Was von einem Easter Egg zu sehen ist, gehört zu dessen Feld, auch wenn dahinter schon das nächste liegt.
       const ei = this.fundstuecke.unter(s, Math.min(nah, boden));
       if (ei >= 0 || treffer >= 0) return ei >= 0 ? ei : treffer;

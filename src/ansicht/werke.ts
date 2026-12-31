@@ -215,9 +215,9 @@ export class Werke {
   private stelleBei(feld: number): number { return naechster(this.lage?.punkte ?? [], feld % this.breite, Math.floor(feld / this.breite)); }
 
   /** Hohe Dinge, denen die Ortsschilder ausweichen */
-  hohes(): { x: number; y: number; fuss: number; hoehe: number; breite: number }[] {
-    const f = this.fahrbahn, ort = (x: number, y: number, hoehe: number, breite: number) => ({ x, y, fuss: this.relief.hoehe(x, y), hoehe, breite });
-    return this.alle.flatMap(({ was, feld, baustelle, gruppe: { position: p }, zeigt }) => feld >= 0 ? [{ x: p.x, y: p.z, fuss: p.y, hoehe: Math.max(0.3, WERKPLAN[was].hoehe * Math.min(1, zeigt * 1.2)), breite: WERKPLAN[was].breite }]
+  hohes(): { feld: number; x: number; y: number; fuss: number; hoehe: number; breite: number }[] {
+    const f = this.fahrbahn, ort = (x: number, y: number, hoehe: number, breite: number) => ({ feld: -1, x, y, fuss: this.relief.hoehe(x, y), hoehe, breite });
+    return this.alle.flatMap(({ was, feld, baustelle, gruppe: { position: p }, zeigt }) => feld >= 0 ? [{ feld, x: p.x, y: p.z, fuss: p.y, hoehe: Math.max(0.3, WERKPLAN[was].hoehe * Math.min(1, zeigt * 1.2)), breite: WERKPLAN[was].breite }]
       : f ? [...baustelle.visible ? [ort(baustelle.position.x, baustelle.position.z, 0.3, 0.5)] : [], ...this.frei.filter(x => f.beton >= this.stelleBei(x)).map(x => ort(x % this.breite, Math.floor(x / this.breite), 0.42, 0.5))] : []);
   }
 
