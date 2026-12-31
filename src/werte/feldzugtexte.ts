@@ -110,6 +110,6 @@ export const KRIEGSWORTE = {
 export const FELDZUGSMENUE = {
   titel: 'Feldzug 1954', satz: 'Der Verwalter im Wald gibt die Depots nicht her. Du führst die neue Armee.', danach: 'Danach regierst du einfach weiter.',
   faden: 'Der Krieg ist im {n}. Monat.', nehmen: 'Dein Auftrag: {o} nehmen.', halten: 'Dein Auftrag: {o} halten.', frage: 'Offen ist noch: {kopf}.',
-  steht: 'Dein Feldzug steht im {n}. Spiel weiter oder fang neu an.', weiter: 'Weiterspielen', neu: 'Neuer Feldzug', verloren: 'Dein letzter Feldzug vom {n} geht damit verloren.', fehlt: 'Der Feldzug lässt sich gerade nicht laden.',
+  steht: 'Stand: {n}. Spiel weiter oder fang neu an.', weiter: 'Weiterspielen', neu: 'Neuer Feldzug', verloren: 'Dein letzter Feldzug vom {n} geht damit verloren.', fehlt: 'Der Feldzug lässt sich gerade nicht laden.',
 };
 export const FELDZUGSTASTEN: readonly (readonly [string, string])[] = [['Klick auf einen Ort', 'Auftrag geben'], ['O, mit Umschalt zurück', 'Nächster Ort an der Front'], ['Eingabe', 'Auftrag auf dem Zettel geben'], ['G', 'Zum General'], ['N', 'Zum Verhandlungstisch'], ['1, 2, 3', 'Auf eine Frage antworten']];
