@@ -8,6 +8,21 @@ export const AMTSTHEMEN = ['zuzug', 'aufschwung', 'armee'] as const;
 export type Amtsthema = typeof AMTSTHEMEN[number];
 export const WEHRFORMEN = ['freiwillige', 'pflicht'] as const;
 export type Wehrform = typeof WEHRFORMEN[number];
+/** Wann die großen Fragen angekündigt werden, in Monaten nach dem Sieg, und was heute für welche spricht */
+export const THEMENPLAN = {
+  /** Ab `ab` kommt eine, sobald sie passt, ab `bis` auf jeden Fall. Im zweiten Fenster ist immer die Armee dran, wenn sie noch offen ist. */
+  fenster: [{ ab: 4, bis: 6 }, { ab: 16, bis: 19 }, { ab: 28, bis: 31 }],
+  /** In den letzten Monaten vor der Wahl kommt keine mehr. Bleiben nach einem alten Spielstand weniger als `alle` Monate bis zur Wahl, kommt nur eine, unter `eine` gar keine. */
+  vorDerWahl: 6, alle: 24, eine: 12,
+  /** Gewicht, wenn der Anlass da ist. Bei Gleichstand gilt die Reihenfolge in AMTSTHEMEN. */
+  wert: { zuzug: 3, aufschwung: 2, armee: 2.5 } as Record<Amtsthema, number>,
+  /** Stellen je Arbeitskraft: So viele braucht der Zuzug, so wenige die Armee. */
+  zuzug: 0.85, armee: 0.75,
+  /** Geld in der Kasse oder Wachstum der Wirtschaftskraft in zwölf Monaten */
+  geld: 200, wachstum: 0.12,
+};
+/** Nach einem Nein zur Armee */
+export const SPORTPLATZ = 'Das Feld bei Bremen war schon vermessen. Der Turnverein hat höflich gefragt.';
 export type Redner = 'ich' | 'minister' | 'baustelle';
 export const REDNERLISTE: readonly Redner[] = ['ich', 'minister', 'baustelle'];
 

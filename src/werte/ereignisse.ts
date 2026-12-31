@@ -64,6 +64,8 @@ export interface Ereigniswerte {
   titel: string;
   /** Darf {im}, {bezirk} und {stadt} enthalten */
   text: string;
+  /** Steht statt `text` da, wenn es ohne seinen Grund kommt */
+  sonst?: string;
   /** Meldung, bevor es so weit ist */
   anzeichen: string;
   /** Monate zwischen Anzeichen und Ereignis, sonst einer */
@@ -821,6 +823,40 @@ export const EREIGNISSE = {
     wahlen: [
       { name: 'Weiter zeichnen lassen', text: 'Auf dem Papier ist sie fertig. Dort gibt es auch keinen Stau.', schlagzeile: 'Umgehungsstraße fertig gezeichnet. Probefahrt mit dem Finger verlief gut', folgen: { stimmung: { arbeiter: -1, bauern: -1 } } },
       { name: 'Das erste Stück bauen', text: 'Es umgeht einen Acker. Der Bauer umgeht jetzt dich.', schlagzeile: 'Erstes Stück der Umgehungsstraße eröffnet. Umgangen wird ein Acker', folgen: { geld: -20, stimmung: { arbeiter: 2, bauern: -2, unternehmer: 2 } } },
+    ],
+  },
+
+  /* ---------- Die großen Fragen nach dem ersten Wahlsieg. Wann sie kommen, steht in logik/themen.ts. ---------- */
+
+  zuzug: {
+    umfang: 'land', titel: 'Wer soll das alles bauen?', wo: 4, absender: { name: 'Elfriede Kammholz', amt: 'Leiterin des Arbeitsamts', ort: 'Stuttgart' },
+    text: 'In den Betrieben fehlen Leute, und aus halb Europa schreiben welche, die arbeiten wollen. „Ich kann sie morgen herholen. Aber fragen Sie mich nicht, wo sie schlafen sollen.“',
+    sonst: 'Noch gibt es genug Hände im Land. Bald nicht mehr. Aus halb Europa schreiben welche, die arbeiten wollen. „Ich kann sie morgen herholen. Aber fragen Sie mich nicht, wo sie schlafen sollen.“',
+    anzeichen: 'Vor den Werkstoren hängen Zettel: Wir stellen ein.', reift: null,
+    wahlen: [
+      { name: 'Erst Wohnungen, dann Leute', text: 'Die Betriebe warten. Die Mieter auch, aber kürzer.', schlagzeile: 'Regierung: Erst bauen, dann anwerben', folgen: { stimmung: { arbeiter: 3, bauern: 1, unternehmer: -7 }, tempo: { mehr: -0.03, monate: 18 } } },
+      { name: 'Die Betriebe sollen sie holen', text: 'Sie kommen schnell. Wohnen müssen sie irgendwo.', schlagzeile: 'Betriebe holen Arbeitskräfte ins Land', folgen: { suchende: 14, stimmung: { arbeiter: -6, unternehmer: 7 }, tempo: { mehr: 0.05, monate: 18 } } },
+      { name: 'Holen und gleich für sie bauen', text: 'Das Teuerste und das Vernünftigste.', schlagzeile: 'Neue Kollegen, neue Häuser: Land wirbt Arbeitskräfte an', folgen: { geld: -90, vorrat: { holz: -20, stein: -12 }, suchende: 8, stimmung: { arbeiter: 1, bauern: -3, unternehmer: 5 }, tempo: { mehr: 0.05, monate: 24 } } },
+    ],
+  },
+  aufschwung: {
+    umfang: 'land', titel: 'Es ist Kuchen übrig', wo: -1, absender: { name: 'Traudel Wiesinger', amt: 'Köchin im Kabinettshaus', ort: 'Bonn' },
+    text: 'Zum ersten Mal ist am Ende des Monats etwas übrig. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
+    sonst: 'Noch ist nichts übrig, aber alle reden schon davon, wer es bekommt. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
+    anzeichen: 'In Bonn wird darüber geredet, wem der Aufschwung gehört.', reift: null,
+    wahlen: [
+      { name: 'Die Löhne', text: 'Der Kuchen gehört denen, die ihn gebacken haben.', schlagzeile: 'Mehr in der Lohntüte', folgen: { stimmung: { arbeiter: 7, bauern: -2, unternehmer: -7 }, laufend: { geld: -3, stimmung: { arbeiter: 2, unternehmer: -2 }, monate: 24 } } },
+      { name: 'Die Steuerzahler', text: 'Wer mehr behält, bäckt mehr.', schlagzeile: 'Regierung gibt Geld zurück', folgen: { stimmung: { arbeiter: 2, bauern: 3, unternehmer: 6 }, laufend: { geld: -9, monate: 24 } } },
+      { name: 'Straße und Schiene', text: 'Ein größerer Ofen. Dann reicht es nächstes Jahr für alle.', schlagzeile: 'Aufschwung wird verbaut: Straßen und Schienen', folgen: { geld: -110, vorrat: { stein: -10, stahl: -4 }, stimmung: { arbeiter: 1, bauern: 2, unternehmer: 2 }, tempo: { mehr: 0.06, monate: 36 } } },
+    ],
+  },
+  armee: {
+    umfang: 'land', titel: 'Eine eigene Armee?', ernst: true, wo: -1, absender: { name: 'Gemeinsames Schreiben', amt: 'Vertretung der Westmächte', ort: 'Bonn' },
+    text: 'Die Westmächte fragen, ob das Land sich selbst verteidigen will. An jedem Küchentisch wird darüber geredet, und an vielen wird dann lange geschwiegen.',
+    anzeichen: 'Die Westmächte beraten in Bonn hinter geschlossenen Türen. Es geht um Soldaten.', reift: null,
+    wahlen: [
+      { name: 'Später', text: 'Du kannst es dir jederzeit anders überlegen.', schlagzeile: 'Armeefrage bleibt offen', folgen: { stimmung: { arbeiter: 1, unternehmer: -2 } } },
+      { name: 'Nein', text: 'Das Geld geht in Häuser. Die Westmächte bleiben, und mit ihnen ihre Rechnung.', schlagzeile: 'Nein zur eigenen Armee', folgen: { stimmung: { arbeiter: 5, bauern: 2, unternehmer: -7 } } },
     ],
   },
 } as const satisfies Record<string, Ereigniswerte>;

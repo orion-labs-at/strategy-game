@@ -31,13 +31,14 @@ export const WERTNAMEN = { ordnung: 'Ordnung', freiheit: 'Freiheit', sparsamkeit
 
 /**
  * Wie viel du selbst entscheiden willst. `akten` in `fenster` Monaten, dazwischen mindestens `abstand` Monate, `persoenlich`: auch was eine Figur nur von dir hören will.
+ * `dazu`: So viele große Akten kommen nach dem ersten Wahlsieg je Amtszeit zu den drei großen Fragen dazu.
  * Der Regler wirkt nur auf besetzte Stühle. Mit „viel“ kommt jede Akte zu dir, wie ohne Kabinett.
  */
 export const REGLER = {
-  wenig: { akten: 3, abstand: 8, persoenlich: false, neu: 'machDu' },
-  normal: { akten: 5, abstand: 4, persoenlich: true, neu: 'machDu' },
-  viel: { akten: Infinity, abstand: 0, persoenlich: true, neu: 'fragMich' },
-} as const satisfies Record<string, { akten: number; abstand: number; persoenlich: boolean; neu: Abgabe }>;
+  wenig: { akten: 3, dazu: 0, abstand: 8, persoenlich: false, neu: 'machDu' },
+  normal: { akten: 5, dazu: 2, abstand: 4, persoenlich: true, neu: 'machDu' },
+  viel: { akten: Infinity, dazu: Infinity, abstand: 0, persoenlich: true, neu: 'fragMich' },
+} as const satisfies Record<string, { akten: number; dazu: number; abstand: number; persoenlich: boolean; neu: Abgabe }>;
 export type Mitreden = keyof typeof REGLER;
 export const MITREDENLISTE = Object.keys(REGLER) as Mitreden[];
 
@@ -292,6 +293,7 @@ export const AKTENAMT: Partial<Record<Ereignisart, Aktenamt>> = {
   vertriebene: akte('inneres', 'A', 'O-G'), baracken: akte('inneres', 'A', 'SGN'), schlagwetter: akte('inneres', 'A', 'SGN'), hochwasser: akte('inneres', 'A', '--G'), ruhrlohn: akte('inneres', 'A', 'OG-'),
   reportage: akte('inneres', 'B', '-FO'), enthuellung: akte('inneres', 'B', '-FO'),
   dienstNachVorschrift: akte('inneres', 'C', 'OGF'), schwarzmarkt: akte('inneres', 'C', 'FOG'), fussball: akte('inneres', 'C', 'SG-'), gelberNebel: akte('inneres', 'C', 'NG-'),
+  zuzug: akte('wirtschaft', 'A', 'SF-'), aufschwung: akte('finanzen', 'A', 'GF-'), armee: akte('inneres', 'A', '--'),
 };
 /** Welcher Wert zu welcher Stufe eines Gesetzes passt. Zählt für die Treue, wenn du es selbst einbringst und es durchkommt. */
 export const GESETZHALTUNG: Record<Gesetz, readonly (Wert | null)[]> = {
@@ -328,7 +330,7 @@ export const STILFRAGE = {
   ],
 } as const;
 
-/** Der Lohnstreit kommt mit mindestens zwei Ministern von selbst, sobald `ab` erreicht ist, und spätestens in Monat `spaetestens`. Ab `vorlauf` Monaten davor bleibt der Platz frei. */
+/** Der Lohnstreit kommt mit mindestens zwei Ministern von selbst, sobald `ab` erreicht ist, und spätestens in Monat `spaetestens`. Ab `vorlauf` Monaten davor bleibt der Platz frei. Nach dem ersten Wahlsieg tagt ihr stattdessen über `aufschwung`. */
 export const SITZUNG = { art: 'ruhrlohn', stuehle: 2, ab: 10, spaetestens: 16, vorlauf: 2, gefolgt: 3, niederlagen: 3 } as const;
 /** Erste und zweite Wahl zu `ruhrlohn`: 0 hart bleiben, 1 Lohn erhöhen, 2 Kohle obendrauf. Ist die erste vergeben, vertritt jemand die zweite. Es spricht zuerst Inneres, dann Finanzen, dann Wirtschaft. */
 export const STREIKHALTUNG = {
@@ -341,6 +343,18 @@ export const STREIKHALTUNG = {
   reuschling: [[1, 'Sie haben das Recht zu streiken und einen Grund. Nimm ihnen den Grund.'], [2, 'Biete Kohle an und rede weiter. Verboten wird hier nichts.']],
   luettjohann: [[0, 'Dicke Luft zieht ab. Türen zu, abwarten.'], [2, 'Schick Kohle. Warme Leute werfen seltener Scheiben ein.']],
   wershoven: [[2, 'Bring ihnen Kohle und setz dich dazu. Das hat noch jeden Tisch beruhigt.'], [1, 'Zahl die Runde. Sonst zahlst du das Mobiliar.']],
+} as const satisfies Record<MinisterNr, readonly [readonly [0 | 1 | 2, string], readonly [0 | 1 | 2, string]]>;
+/** Dasselbe zu `aufschwung`: 0 Löhne, 1 Steuerzahler, 2 Straße und Schiene */
+export const KUCHENHALTUNG = {
+  vahrenkamp: [[2, 'Straßen. Da sieht man hinterher wenigstens, wo das Geld liegt.'], [0, 'Dann die Löhne. Satte Maurer mauern gerader.']],
+  brosig: [[0, 'Die haben das hier aufgebaut. Das erste Stück geht an sie.'], [2, 'Dann Schienen. Da fahren auch alle mit.']],
+  rieblinger: [[1, 'Lass es den Leuten. Die wissen selbst, was sie brauchen.'], [2, 'Straßen meinetwegen. Auf denen fährt der Markt.']],
+  oelkers: [[1, 'Weniger Steuern. Das ist der einzige Kuchen, der nicht krümelt.'], [2, 'Eine Brücke hält achtzig Jahre. Eine Lohnrunde hält bis Dezember.']],
+  klinkhammer: [[2, 'Eine Straße bringt jedes Jahr etwas ein. Ich habe es ausgerechnet.'], [1, 'Dann an die Steuerzahler. Das lässt sich wenigstens verbuchen.']],
+  huesgen: [[0, 'Erst die, die am wenigsten haben. Das sind nicht wir.'], [1, 'Dann ein Stück für jeden. Auch für die, die keiner gefragt hat.']],
+  reuschling: [[1, 'Es war ihr Geld. Zurückgeben ist kein Geschenk.'], [0, 'Dann die Löhne. Wer gut verdient, schläft ruhiger.']],
+  luettjohann: [[2, 'Gleise. Dann kommt man auch mal weg.'], [0, 'Löhne. Satte Leute sind leise.']],
+  wershoven: [[0, 'Wer gute Laune will, gibt eine Runde aus. Löhne.'], [2, 'Dann die Straße. Sonst findet keiner zu uns.']],
 } as const satisfies Record<MinisterNr, readonly [readonly [0 | 1 | 2, string], readonly [0 | 1 | 2, string]]>;
 
 /* ---------- Treue ---------- */
@@ -385,6 +399,10 @@ export const TREUE = {
 /** Alle drei Monate je Minister eine Zeile. Die Zahlen sind Gewichte: Das Schwerste steht zuerst. */
 export const BERICHT = {
   alle: 3, buch: 40,
+  /** Dieselbe Warnung eines Ministers kommt erst nach so vielen Monaten wieder. */
+  warnung: 6,
+  /** Nach dem ersten Wahlsieg wird es ruhiger, außer bei „Viel“. */
+  spaeter: { alle: 6, warnung: 12 },
   gewicht: { sechste: 110, not: 100, achtung: 80, gaert: 90, aufgabe: 85, treue: 80, knapp: 70, akte: 65, geheimnis: 88, alltag: 45, voll: 42, ohneAuftrag: 40, vorhaben: 30 },
   ohneAuftrag: 6,
 };

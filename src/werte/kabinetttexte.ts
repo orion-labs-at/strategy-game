@@ -108,7 +108,7 @@ export const TISCH = {
 
 /** Die drei Stufen, wer entscheidet */
 export const STUFEN = {
-  machDu: { name: 'Mach du', text: 'So entscheidet {er} allein und berichtet dir viermal im Jahr.' },
+  machDu: { name: 'Mach du', text: 'So entscheidet {er} allein und berichtet dir alle paar Monate.' },
   fragMich: { name: 'Frag mich', text: 'So schlägt {er} vor, und du sagst Ja oder Nein. Nur was übrig ist, verkauft {er} ohne Frage.' },
   ichSelbst: { name: 'Ich selbst', text: 'So fasst {er} nichts an. Du machst alles selbst.' },
 } as const satisfies Record<Abgabe, { name: string; text: string }>;
@@ -156,7 +156,7 @@ export const ENTLASSEN = {
 } as const;
 
 export const SITZUNG = {
-  titel: 'Kabinettssitzung', einladung: 'An der Ruhr hängen Zettel. Bald streiken die Bergleute, und wir sind uns nicht einig.', hin: 'An den Tisch', spaeter: 'Später', folge: 'Folg {ihm}', rat: '{name} rät', verlassen: 'Noch einmal darüber schlafen', uhr: 'Solange ihr beratet, steht die Uhr.',
+  titel: 'Kabinettssitzung', einladung: 'An der Ruhr hängen Zettel. Bald streiken die Bergleute, und wir sind uns nicht einig.', kuchen: 'Es gibt Kuchen, und wir sind uns nicht einig.', hin: 'An den Tisch', spaeter: 'Später', folge: 'Folg {ihm}', rat: '{name} rät', verlassen: 'Noch einmal darüber schlafen', uhr: 'Solange ihr beratet, steht die Uhr.',
   danach: '{name} setzt sich durch. Die anderen klappen die Mappen zu, eine davon laut.', danachZwei: '{name} setzt sich durch. Gegenüber klappt eine Mappe zu.', auch: 'Das sieht {name} genauso.', keiner: 'Dafür ist am Tisch keiner.', selbst: 'Mach es trotzdem',
 } as const;
 

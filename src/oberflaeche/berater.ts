@@ -8,7 +8,7 @@ import { zeichen } from './zeichen';
 const KETTE: readonly GebaeudeTyp[] = ['bauernhof', 'muehle', 'baeckerei', 'viehhof', 'schlachthof'];
 /** Bestand am ersten Tag. Ein Schritt ist geschafft, wenn etwas dazugekommen ist, auch wenn es noch im Bau ist. */
 interface Anfang { ruinen: number; haeuser: number; kette: number; zechen: number }
-interface Merkzettel { startwert: number; anfang: Anfang; /** Erledigte Schritte und gelesene Erklärungen */ fertig: string[]; vorbei: boolean; /** In diesem Monat war zuletzt ein Schritt fertig. */ monat?: number }
+interface Merkzettel { startwert: number; anfang: Anfang; /** Erledigte Schritte und gelesene Erklärungen */ fertig: string[]; vorbei: boolean; /** In diesem Monat war zuletzt ein Schritt fertig. */ monat?: number; /** Seit dem ersten Wahlsieg ist die Einführung vorbei, außer du willst sie noch einmal. */ gewaehlt?: boolean }
 interface Blick { lage: Uebersicht; spiel: Spiel; leitstand: Leitstand; anfang: Anfang; raete: Beratung[]; fragen: Entscheidung[] }
 interface Schritt {
   nr: string; titel: string | ((b: Blick) => string); text: (b: Blick) => string;
@@ -101,7 +101,7 @@ export class Berater {
   private sichere(): void { schreibZettel('einfuehrung', this.zettel); }
 
   /** Noch einmal von vorn, aus den Einstellungen */
-  vonVorn(): void { const { lage } = this.leitstand; this.zettel = { startwert: lage.startwert, anfang: bestand(lage), fertig: [], vorbei: lage.umfang !== 'land' }; this.zu = false; this.stand = ''; this.sichere(); }
+  vonVorn(): void { const { lage } = this.leitstand; this.zettel = { startwert: lage.startwert, anfang: bestand(lage), fertig: [], vorbei: lage.umfang !== 'land', gewaehlt: true }; this.zu = false; this.stand = ''; this.sichere(); }
 
   aktualisiere(): void { if (!this.gedrueckt()) this.male(); }
   erneuere(): void { this.stand = ''; this.male(true); }
@@ -115,6 +115,12 @@ export class Berater {
     if (weg) this.kasten.hidden = true;
     if (weg || leitstand.menue.offen || !this.neu(sofort || !this.stand)) return;
     const z = this.hole(lage), b: Blick = { lage, spiel, leitstand, anfang: z.anfang, raete: spiel.berater(), fragen: leitstand.offeneFragen() };
+    // Wer eine Wahl gewonnen hat, braucht keine Erklärungen mehr.
+    if (!z.gewaehlt && spiel.amtszeit()) {
+      const offen = NEU.filter(x => !z.fertig.includes(x.nr)).map(x => x.nr), neuling = !z.vorbei || offen.length > 0;
+      z.gewaehlt = z.vorbei = true; z.fertig.push(...offen);
+      if (neuling) this.sichere();
+    }
     const { kurz } = this, { kabinett, mitreden } = leitstand, liste = kurz ? [...KURZ, ...EINFUEHRUNG.filter(s => s.amt && deins(kabinett, s.amt))] : EINFUEHRUNG;
     const geschafft = z.vorbei ? [] : liste.filter(s => !z.fertig.includes(s.nr) && s.geschafft!(b));
     if (geschafft.length) { z.fertig.push(...geschafft.map(s => s.nr)); z.monat = lage.zeit.monat; if (EINFUEHRUNG.every(s => z.fertig.includes(s.nr))) z.vorbei = true; this.sichere(); }

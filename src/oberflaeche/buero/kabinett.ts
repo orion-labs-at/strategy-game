@@ -47,7 +47,7 @@ export class Kabinett implements Seite {
   /** Beim ersten Auftritt liegt das Licht auf dem ersten Stuhl. */
   tritt(): void { this.vergiss(); this.stuhl = AMTLISTE[0]; this.sage(TISCH.einladung); }
   private sage(satz: string): void { this.satz = satz; this.satzVon = this.b.leitstand.lage.zeit.monat; }
-  /** Der ganze Bericht vom letzten Vierteljahr */
+  /** Der ganze letzte Bericht */
   lies(): void { this.vergiss(); this.liest = true; }
   /** Der Schwerpunkt für die Tastatur liegt immer dort, wo gerade etwas aufgegangen oder zugegangen ist. */
   private fokus(wo: string): void { document.querySelector<HTMLElement>(`.kb ${wo}`)?.focus({ preventScroll: true }); }

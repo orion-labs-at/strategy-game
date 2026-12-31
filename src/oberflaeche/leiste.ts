@@ -9,8 +9,6 @@ import { ministerbild } from './minister';
 
 /** So lange steht ein Satz da, auf den niemand antworten muss */
 const SATZ_MS = 12_000;
-/** So lange bleibt weg, was du weggeklickt hast. Danach darf es noch einmal gesagt werden. */
-const RUHT_MONATE = 6;
 /** So lange hebt sich das Gesicht hervor, das gerade eine Aufgabe bekommen hat */
 const NEU_MS = 1600;
 /** So lange zählt nach dem Vergeben kein zweiter Klick */
@@ -129,12 +127,12 @@ export class Kabinettsleiste {
   /** Die Einladung zur Sitzung geht vor. Alles kommt durch die Schlange und bleibt weg, wenn es einmal weg ist. */
   private sucheBlase(jetzt: number): Blase | null {
     const { leitstand } = this, { kabinett, schlange, lage: { zeit } } = leitstand, k = kabinett!;
-    const b: Blase | null = k.sitzung ? { amt: k.sitzung.loesungen.find(l => l.amt === 'inneres')?.amt ?? k.sitzung.loesungen[0].amt, schluessel: 'sitzung', text: SITZUNG.einladung, knoepfe: [{ text: SITZUNG.hin, aktion: 'tisch' }, { text: SITZUNG.spaeter, aktion: 'weg' }] } : k.blase;
+    const b: Blase | null = k.sitzung ? { amt: k.sitzung.loesungen.find(l => l.amt === 'inneres')?.amt ?? k.sitzung.loesungen[0].amt, schluessel: 'sitzung', text: k.sitzung.ruft, knoepfe: [{ text: SITZUNG.hin, aktion: 'tisch' }, { text: SITZUNG.spaeter, aktion: 'weg' }] } : k.blase;
     // Im letzten Monat klopft die Sitzung noch einmal.
-    const eilt = !!k.sitzung && leitstand.spiel.entscheidungen().some(e => e.art === 'ereignis' && draengt(e));
+    const { ruht } = k, eilt = !!k.sitzung && leitstand.spiel.entscheidungen().some(e => e.art === 'ereignis' && draengt(e));
     const nr = b ? `${b.schluessel}${eilt ? '!' : ''}` : '', wartet = !!b?.knoepfe.some(x => x.aktion !== 'weg');
     // In den ersten Schritten redet nur eine, und neben einer offenen Karte wird nichts Neues gefragt. Alt oder neu läuft nicht weg, ein Rücktritt schon.
-    if (!b || b.schluessel === 'stadt' && (leitstand.berater.fuehrtEin || this.offen) || zeit.monat - (this.gelesen.get(nr) ?? -RUHT_MONATE) < RUHT_MONATE) { this.zeigt = ''; return null; }
+    if (!b || b.schluessel === 'stadt' && (leitstand.berater.fuehrtEin || this.offen) || zeit.monat - (this.gelesen.get(nr) ?? -ruht) < ruht) { this.zeigt = ''; return null; }
     // Neben einer offenen Akte spricht niemand dazwischen. Danach steht der Satz wieder da.
     if (leitstand.verdeckt || leitstand.akte.offen || leitstand.menue.offen) { this.bis = Math.max(this.bis, jetzt + SATZ_MS / 3); return this.zeigt === nr && !leitstand.akte.offen ? b : null; }
     if (this.zeigt !== nr) {

@@ -3,12 +3,12 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, kabinettVon, kasseVoll,
+  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll,
   letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, versprechenStand, vertretungen, vorratslage,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
 import { ereigniswerte, type Ereignisart } from './werte/ereignisse';
-import { AUFGABE, BEWERBER, MELDUNG, ministerworte, TISCH, VERSPROCHEN } from './werte/kabinetttexte';
+import { AUFGABE, BEWERBER, MELDUNG, ministerworte, SITZUNG, TISCH, VERSPROCHEN } from './werte/kabinetttexte';
 import { BESUCH, gesetzwerte, VERSPRECHEN, type Gesetz } from './werte/politik';
 import { ABGABEN, aktenamt, AEMTER, AMTLISTE, AUFGABENREGEL, aufgabenwerte, BERICHT, MINISTER, ministerwerte, MITREDENLISTE, RICHTLINIEN, RICHTLINIENLISTE, STILFRAGE, TREUE, TREUEGRUENDE, VORSCHLAG, WORT_AMT, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Mitreden, type Richtlinie } from './werte/kabinett';
 import { SPIELER } from './werte/staaten';
@@ -57,13 +57,15 @@ export interface Stuhlansicht {
 }
 /** `schluessel`: Dieselbe Nachricht bleibt weg, wenn du sie weggeklickt hast, auch wenn sich darin eine Zahl ändert. `ziel`: Dieses Gesetz liegt dann schon aufgeschlagen. */
 export interface Blase { amt: Amt; schluessel: string; text: string; ziel?: { gesetz: Gesetz; stufe: number }; knoepfe: { text: string; aktion: Aktion | 'tisch' | 'stuhl' | 'aufgabe' | 'gesetze' | 'haushalt' | 'weg' }[] }
-/** Alle drei Monate neu, höchstens drei Zeilen, das Schwerste zuerst. `nr` zählt die Berichte, dann merkst du, welcher neu ist. */
-export interface Lagebericht { nr: number; von: string; bis: string; zeilen: { amt: Amt; text: string }[]; /** Alles aus diesen drei Monaten, je Amt das Schwerste zuerst */ alles: { amt: Amt; punkte: string[] }[] }
+/** Alle drei Monate neu, nach dem ersten Wahlsieg alle sechs, höchstens drei Zeilen, das Schwerste zuerst. `nr` zählt die Vierteljahre, dann merkst du, welcher neu ist. */
+export interface Lagebericht { nr: number; von: string; bis: string; zeilen: { amt: Amt; text: string }[]; /** Alles aus dieser Zeit, je Amt das Schwerste zuerst */ alles: { amt: Amt; punkte: string[] }[] }
 /** Wessen Treue sich mit einer Antwort um wie viel ändert */
 export interface Treuefolge { amt: Amt; wert: number }
-export interface Sitzungsansicht { /** Wer da fordert */ von: string; text: string; loesungen: { amt: Amt; satz: string; wahl: Entscheidung['wahlen'][number]; /** Wer das ebenso sieht */ auch: Amt[]; treue: Treuefolge[] }[]; /** Antworten, für die niemand spricht */ offen: { wahl: Entscheidung['wahlen'][number]; treue: Treuefolge[] }[] }
+export interface Sitzungsansicht { /** So wirst du an den Tisch gerufen. */ ruft: string; /** Wer da fordert */ von: string; text: string; loesungen: { amt: Amt; satz: string; wahl: Entscheidung['wahlen'][number]; /** Wer das ebenso sieht */ auch: Amt[]; treue: Treuefolge[] }[]; /** Antworten, für die niemand spricht */ offen: { wahl: Entscheidung['wahlen'][number]; treue: Treuefolge[] }[] }
 export interface Kabinettsansicht {
   mitreden: Mitreden;
+  /** So viele Monate bleibt eine Nachricht weg, die du weggeklickt hast. Danach darf sie noch einmal kommen. */
+  ruht: number;
   regler: { wie: Mitreden; an: boolean; aktion: Aktion }[];
   stuehle: Stuhlansicht[];
   /** Wen die Beraterin auf die leeren Stühle setzen würde, je Stuhl ein Befehl. Leer, wenn alle besetzt sind */
@@ -157,9 +159,11 @@ function abschied(p: Partie, s: Staat, amt: Amt, x: Minister): string[] {
 
 /* ---------- Lagebericht ---------- */
 
+/** Nach dem ersten Wahlsieg melden sich alle seltener, außer bei „Viel“. */
+const ruhig = (s: Staat): boolean => !!s.amtszeit && kabinettVon(s).mitreden !== 'viel', bericht = (s: Staat) => ruhig(s) ? BERICHT.spaeter : BERICHT;
 /** Was seit dem vorletzten Bericht war und was gerade drückt. null, solange niemand da ist oder noch kein Vierteljahr um ist */
 function lagebericht(p: Partie, s: Staat): Lagebericht | null {
-  const da = besetzte(s), G = BERICHT.gewicht, bis = Math.floor(monat(p) / BERICHT.alle) * BERICHT.alle, von = bis - BERICHT.alle, zeilen: { amt: Amt; text: string; wie: number }[] = [];
+  const da = besetzte(s), G = BERICHT.gewicht, { alle } = bericht(s), bis = Math.floor(monat(p) / alle) * alle, von = bis - alle, zeilen: { amt: Amt; text: string; wie: number }[] = [];
   if (!da.length || !bis) return null;
   const war = kabinettVon(s).buch.filter(e => e.monat >= von && e.monat < bis), // Der Name steht schon davor.
     sag = (amt: Amt, wie: number, text: string) => { const { wer } = ministerVon(s, amt)!, { kurz } = MINISTER[wer]; zeilen.push({ amt, wie, text: text.startsWith(`${kurz} `) ? gross(ministerworte(wer).er) + text.slice(kurz.length) : text }); };
@@ -230,8 +234,8 @@ function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
   }
   if (stilfrageOffen(p, s)) return { amt: 'wirtschaft', schluessel: 'stadt', text: STILFRAGE.kurz, knoepfe: STILFRAGE.wahlen.map(w => ({ text: w.name, aktion: { art: 'stadtfrage', stil: w.stil } })) };
   for (const { amt, wort: w } of stuehle) if (w && !w.erfuellt && w.nochMonate <= HALBZEIT && w.nochMonate > 0) return { amt, schluessel: `wort:${w.titel}`, text: fuelle(MELDUNG.wort, { titel: w.titel, stand: w.stand, n: w.nochMonate }), knoepfe: ZUM_TISCH };
-  // Was gelungen ist und was nicht, sagt jeder im selben Monat, in seinen eigenen Worten.
-  for (const { amt, x } of da) {
+  // Was gelungen ist und was nicht, sagt jeder im selben Monat, in seinen eigenen Worten. Später steht es nur noch im Lagebericht.
+  if (!ruhig(s)) for (const { amt, x } of da) {
     const e = !x.aufgabe && buch.find(y => y.amt === amt && y.wer === x.wer && y.art === 'aufgabe');
     if (e && m - e.monat <= NEULICH) return { amt, schluessel: `fertig:${amt}:${e.monat}`, text: `${BEWERBER[x.wer][e.gut ? 'geschafft' : 'verfehlt']} ${e.text}.${e.grund ? ` ${e.grund}` : ''}`, knoepfe: kannMehr(amt) ? AUFGEBEN : [] };
   }
@@ -247,13 +251,13 @@ function drueckt(p: Partie, s: Staat): string | null {
 const treuefolge = (p: Partie, s: Staat, art: Ereignisart, fuer: ReturnType<typeof fuersprache>, wahl: number): Treuefolge[] => antworttreue(p, s, art, fuer, wahl).filter(t => t.wert).map(({ amt, wert }) => ({ amt, wert }));
 function sitzung(p: Partie, s: Staat): Sitzungsansicht | null {
   if (!istSitzung(s)) return null;
-  const e = entscheidungen(p).find(x => x.art === 'ereignis')!, liste = vertretungen(s), fuer = fuersprache(s), treue = (wahl: number) => treuefolge(p, s, 'ruhrlohn', fuer, wahl);
-  return { von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
+  const e = entscheidungen(p).find(x => x.art === 'ereignis')!, liste = vertretungen(s), fuer = fuersprache(s), treue = (wahl: number) => treuefolge(p, s, s.ereignis!.art, fuer, wahl);
+  return { ruft: s.ereignis!.art === 'aufschwung' ? SITZUNG.kuchen : SITZUNG.einladung, von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
 }
 /** Wem die angekündigte Akte gehört, sonst wem die offene gehören könnte */
 function akte(p: Partie, s: Staat): Kabinettsansicht['akte'] {
   const { ereignis: e, naht: n } = s, art = e?.art ?? n?.art, amt = art && aktenamt(art)?.amt, da = !!amt && !!ministerVon(s, amt), zugeteilt = kabinettVon(s).akte, an = !e && zugeteilt?.art === art && zugeteilt ? zugeteilt.an : 'dir';
-  return art ? { titel: ereigniswerte(art).titel, an, in: e ? 0 : Math.max(0, n!.ab - monat(p)), aktion: an !== 'dir' ? { art: 'akte', an: 'dir' } : da ? { art: 'akte', an: 'minister' } : null } : null;
+  return art ? { titel: ereigniswerte(art).titel, an, in: e ? 0 : Math.max(0, n!.ab - monat(p)), aktion: an !== 'dir' ? { art: 'akte', an: 'dir' } : da && !istThema(art) ? { art: 'akte', an: 'minister' } : null } : null;
 }
 
 const rat = (s: Staat): Kabinettsansicht['rat'] => { const r = aktenrat(s); return r && { ...r, name: nameVon(ministerVon(s, r.amt)!) }; };
@@ -263,7 +267,7 @@ export function kabinett(p: Partie): Kabinettsansicht | null {
   if (p.umfang !== 'land') return null;
   const s = p.staaten[SPIELER], k = kabinettVon(s), da = besetzte(s), drang = da.length ? dringlich(p, s) : [], stuehle = AMTLISTE.map(amt => stuhl(p, s, amt, drang)), x = ministerVon(s, 'wirtschaft'), fuer = fuersprache(s), { ereignis } = s;
   return {
-    mitreden: k.mitreden, regler: MITREDENLISTE.map(wie => ({ wie, an: k.mitreden === wie, aktion: { art: 'mitreden', wie } })),
+    mitreden: k.mitreden, ruht: bericht(s).warnung, regler: MITREDENLISTE.map(wie => ({ wie, an: k.mitreden === wie, aktion: { art: 'mitreden', wie } })),
     stuehle,
     vorschlag: AMTLISTE.filter(amt => !da.some(x => x.amt === amt)).flatMap(amt => {
       const frei = bewerber(s, amt), wer = frei.includes(VORSCHLAG[amt]) ? VORSCHLAG[amt] : [...frei].sort((a, b) => MINISTER[a].ehrgeiz - MINISTER[b].ehrgeiz)[0];

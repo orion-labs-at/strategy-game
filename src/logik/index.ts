@@ -38,6 +38,7 @@ export { biergaerten, nachspielIn, rakete, riesenzwerg, schnapsfolgen, schnapsPr
 export { besetzte, entlassungsfolgen, handVon, istSitzung, kabinettVon, letzterBesuch, ministerVon, nameVon, antworttreue, ruecklage, sitzungOffen, treuewert, vertretungen, type Entlassungsfolgen, type Vertretung } from './treue';
 export { amtVon, bewerber, eigenerStil, ernennungsProblem, nochDeine, staedteBeimMinister, stilfrageOffen, vorhaben, type Vorhaben } from './kabinett';
 export { aktenrat, freiePlaetze, fuersprache, reihung } from './akten';
+export { anlass, istThema, kriegszeit, themenplan } from './themen';
 export { dauersaldo } from './landrat';
 export { angebote, aufgabentext, auftragsproblem, bringt, dringlich, geschafft, kasseVoll, rueckstand, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
 export { hausstil, innenstadtBauten, innenstadtProblem, offeneStaedte, stadtgesicht, type Stadtgesicht } from './innenstadt';

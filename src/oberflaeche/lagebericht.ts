@@ -7,10 +7,10 @@ const DAUER_MS = 12_000;
 /** Bei vierfachem Tempo dauert ein Quartal nur 18 Sekunden. Zwischen zwei Berichten soll man Luft holen können. */
 export const ABSTAND_MS = 25_000;
 
-/** Viermal im Jahr sagt jeder Minister einen Satz mit einer Zahl. Der Bericht rutscht an den Rand, das Spiel läuft weiter, und danach liegt alles am Kabinettstisch. */
+/** Viermal im Jahr, nach dem ersten Wahlsieg zweimal, sagt jeder Minister einen Satz mit einer Zahl. Der Bericht rutscht an den Rand, das Spiel läuft weiter, und danach liegt alles am Kabinettstisch. */
 export class Lagebericht {
   private readonly kasten = el('section', { class: 'lb', role: 'status', hidden: true, 'aria-label': BERICHT.titel });
-  private kennt = '';
+  private kennt = 0;
   private startwert = -1;
   private bis = 0;
   private zuletzt = -Infinity;
@@ -28,14 +28,14 @@ export class Lagebericht {
   vergiss(): void { this.startwert = -1; this.zuletzt = -Infinity; this.offenSeit = null; this.lege(); }
 
   aktualisiere(): void {
-    const { leitstand } = this, { kabinett, lage } = leitstand, bericht = kabinett?.bericht ?? null, nr = bericht ? String(bericht.nr) : '', jetzt = performance.now();
+    const { leitstand } = this, { kabinett, lage } = leitstand, bericht = kabinett?.bericht ?? null, nr = bericht?.nr ?? 0, jetzt = performance.now();
     if (this.liegt && (leitstand.ende.offen || lage.ende)) this.lege();
     if (this.liegt) { if (this.haelt || leitstand.verdeckt || leitstand.menue.offen || leitstand.akte.offen) this.bis = Math.max(this.bis, jetzt + DAUER_MS / 3); else if (jetzt > this.bis) this.lege(); }
     // Was beim Laden schon dasteht, ist keine Neuigkeit.
     if (lage.startwert !== this.startwert) { this.startwert = lage.startwert; this.kennt = nr; return; }
-    if (!bericht || nr === this.kennt || leitstand.verdeckt || leitstand.menue.offen || leitstand.akte.offen || leitstand.ende.offen || this.liegt || leitstand.titelblatt.liegt || leitstand.post.zeigtSich) return;
+    if (!bericht || nr <= this.kennt || leitstand.verdeckt || leitstand.menue.offen || leitstand.akte.offen || leitstand.ende.offen || this.liegt || leitstand.titelblatt.liegt || leitstand.post.zeigtSich) return;
     if (jetzt - this.zuletzt < ABSTAND_MS) { this.offenSeit ??= bericht.von; this.kennt = nr; return; }
-    const darf = leitstand.schlange.bitte('bericht', nr, lage.zeit.monat);
+    const darf = leitstand.schlange.bitte('bericht', String(nr), lage.zeit.monat);
     if (darf === 'warte') return;
     this.kennt = nr;
     if (darf === 'vorbei') { this.offenSeit ??= bericht.von; return; }

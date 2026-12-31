@@ -393,7 +393,7 @@ export function entscheidungen(p: Partie): Entscheidung[] {
   if (s.ereignis) {
     const v = s.ereignis, w = ereigniswerte(v.art), wer = w.figur ? figurwerte(w.figur) : w.absender, rat = aktenrat(s);
     liste.push({
-      schluessel: `e-${s.ereignis.art}-${s.ereignis.bis}`, art: 'ereignis', titel: w.titel, text: vorfalltext(p, s, v, w.text), in: Math.max(0, s.ereignis.bis - m),
+      schluessel: `e-${s.ereignis.art}-${s.ereignis.bis}`, art: 'ereignis', titel: w.titel, text: vorfalltext(p, s, v, w.sonst && !v.weil.length ? w.sonst : w.text), in: Math.max(0, s.ereignis.bis - m),
       absender: wer ? { name: wer.name, amt: wer.amt, ort: v.ort, figur: w.figur ?? null } : null, bezirk: s.bezirke.length > 1 ? v.bezirk : -1, erinnerung: erinnerung(s, v.art) ?? schnapserinnerung(s, v.art),
       schauplatz: SCHAUPLATZ[v.art],
       ursache: v.weil.length ? `Warum jetzt: ${v.weil.map(x => LAGEWERTE[x]).join(' und ')}.` : vereinsursache(v.art),

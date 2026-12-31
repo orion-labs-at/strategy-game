@@ -1,4 +1,4 @@
-import { ABWEG, aktenamt, AMTLISTE, AUFGABEN, BERICHT, GEGENTEIL, GESETZHALTUNG, MINISTER, ministerwerte, RUECKLAGE as R, RUHE, SITZUNG, STREIKHALTUNG, TREUE, TREUEGRUENDE, WERTNAMEN, WOCHEN, type Amt, type Aufgabe, type Mitreden, type Treuegrund, type Wert } from '../werte/kabinett';
+import { ABWEG, aktenamt, AMTLISTE, AUFGABEN, BERICHT, GEGENTEIL, GESETZHALTUNG, KUCHENHALTUNG, MINISTER, ministerwerte, RUECKLAGE as R, RUHE, SITZUNG, STREIKHALTUNG, TREUE, TREUEGRUENDE, WERTNAMEN, WOCHEN, type Amt, type Aufgabe, type Mitreden, type Treuegrund, type Wert } from '../werte/kabinett';
 import { EREIGNISREGEL, ereigniswerte, type Ereignisart } from '../werte/ereignisse';
 import { gesetzwerte, type Gesetz } from '../werte/politik';
 import { fuelle, zitat } from '../werte/themen';
@@ -234,27 +234,29 @@ export const gehtFremd = (x: Minister): boolean => x.treue < TREUE.widerspruch &
 
 /* ---------- Sitzung ---------- */
 
+/** Worüber in dieser Wahlperiode alle am Tisch streiten: erst über den Lohnstreit, nach dem ersten Sieg über den Aufschwung */
+export const sitzungsart = (s: Staat): Ereignisart => s.amtszeit ? 'aufschwung' : SITZUNG.art;
 /** Steht die eine Sitzung dieser Wahlperiode noch aus? */
 export const sitzungOffen = (s: Staat): boolean => besetzte(s).length >= SITZUNG.stuehle && (s.kabinett!.sitzung ?? -1) < (s.politik.letzteWahl?.monat ?? 0);
-/** Monat, in dem der Lohnstreit auf den Tisch kommt, wenn er heute angekündigt wird, oder null. Vor der Wahl fängt niemand mehr damit an. */
+/** Monat, in dem der Lohnstreit auf den Tisch kommt, wenn er heute angekündigt wird, oder null. Vor der Wahl fängt niemand mehr damit an. Wann der Kuchen kommt, steht in themen.ts. */
 export function sitzungstermin(p: Partie, s: Staat, abstand: number): number | null {
   const m = monat(p), seit = s.politik.letzteWahl?.monat ?? 0;
-  if (!sitzungOffen(s) || s.ereignis?.art === SITZUNG.art || m < seit + SITZUNG.ab - SITZUNG.vorlauf) return null;
+  if (s.amtszeit || !sitzungOffen(s) || s.ereignis?.art === SITZUNG.art || m < seit + SITZUNG.ab - SITZUNG.vorlauf) return null;
   const ab = Math.max(seit + SITZUNG.ab, s.kabinett!.letzte + abstand, m + SITZUNG.vorlauf);
   return p.frei || ab + EREIGNISREGEL.land.bedenkzeit < s.politik.wahl ? ab : null;
 }
 /** Ist die Akte, die gerade offen liegt, die Sitzung? */
-export const istSitzung = (s: Staat): boolean => !!s.ereignis && s.ereignis.art === SITZUNG.art && besetzte(s).length >= SITZUNG.stuehle && s.kabinett!.sitzung === s.ereignis.bis - EREIGNISREGEL.land.bedenkzeit;
+export const istSitzung = (s: Staat): boolean => !!s.ereignis && s.ereignis.art === sitzungsart(s) && besetzte(s).length >= SITZUNG.stuehle && s.kabinett!.sitzung === s.ereignis.bis - EREIGNISREGEL.land.bedenkzeit;
 export interface Vertretung { amt: Amt; wahl: number; satz: string; auch: Amt[] }
 /** Wer in der Sitzung welche Antwort vertritt. Reine Abfrage, leer ohne Sitzung */
 export function vertretungen(s: Staat): Vertretung[] {
-  const liste: Vertretung[] = [];
+  const liste: Vertretung[] = [], haltung = s.amtszeit ? KUCHENHALTUNG : STREIKHALTUNG;
   if (istSitzung(s)) for (const amt of ['inneres', 'finanzen', 'wirtschaft'] as const) {
     const x = ministerVon(s, amt);
     if (!x) continue;
-    const frei = STREIKHALTUNG[x.wer].find(([wahl]) => !liste.some(v => v.wahl === wahl));
+    const frei = haltung[x.wer].find(([wahl]) => !liste.some(v => v.wahl === wahl));
     // Sind beide Meinungen vergeben, schließt er sich seiner ersten an.
-    if (frei) liste.push({ amt, wahl: frei[0], satz: frei[1], auch: [] }); else liste.find(v => v.wahl === STREIKHALTUNG[x.wer][0][0])!.auch.push(amt);
+    if (frei) liste.push({ amt, wahl: frei[0], satz: frei[1], auch: [] }); else liste.find(v => v.wahl === haltung[x.wer][0][0])!.auch.push(amt);
   }
   return liste;
 }

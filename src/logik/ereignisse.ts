@@ -22,7 +22,8 @@ import { raeumeBezirk } from './bauen';
 import { darfScherzen } from './scherz';
 import { landesanteil, stoss } from './stimmung';
 import { STAEDTE } from './szenario';
-import { gehoertMinister, kabinettVon, ministerVon, sitzungOffen, sitzungstermin } from './treue';
+import { anlass, istThema, merkeThema, themenplan } from './themen';
+import { gehoertMinister, kabinettVon, ministerVon, sitzungOffen, sitzungsart, sitzungstermin } from './treue';
 import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall, Vorwurf } from './typen';
 import { grosserTag, grossGenug, merkeAntwort, platzFrei, zuSpaet } from './vereine';
 import { waehleAus, wuerfel } from './zufall';
@@ -123,7 +124,8 @@ function beende(p: Partie, s: Staat, nr: number, verpasst = false, amt?: Amt): v
   s.ereignis = null;
   if (idee) Object.assign(idee, { ende: monat(p), wahl: nr });
   merkeAntwort(s, art, nr);
-  if (s.amtszeit && !verpasst) s.amtszeit.antworten[art] = nr;
+  if (s.amtszeit && !verpasst && !amt) s.amtszeit.antworten[art] = nr;
+  merkeThema(p, s, art, nr);
   wirke(p, s, wahl.folgen, w.titel, bezirk);
   if (w.figur) {
     const merkt = s.gedaechtnis[w.figur] ??= [];
@@ -207,13 +209,13 @@ function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
   const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von, sitzung = sitzungstermin(p, s, REGLER[kabinettVon(s).mitreden].abstand);
   // Mit einem Kabinett kommt der Lohnstreit von selbst, als eine Sitzung mit allen am Tisch.
   if (sitzung !== null) { sageAn(p, s, SITZUNG.art, sitzung - m, ortsbezirk(p, s, 1, 0), ['zechen']); s.reife[SITZUNG.art] = -R.ruhe; return; }
-  // Was im Monat des Radioduells fällig würde, wartet, und solange an der Front geschossen wird, alles. Nur Ernstes kommt immer.
-  const krieg = !!feldzugVon(p), frei = (art: Ereignisart, da: number): boolean => !!ereigniswerte(art).ernst || !krieg && !gehoertGegner(s, da);
-  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && !(art === SITZUNG.art && sitzungOffen(s)) && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da) && frei(art, da); };
+  // Was im Monat des Radioduells fällig würde, wartet, und solange an der Front geschossen wird, alles. Nur Ernstes kommt immer. Ist eine große Frage dran, gehört ihr der Platz ganz.
+  const krieg = !!feldzugVon(p), plan = themenplan(p, s), frei = (art: Ereignisart, da: number): boolean => istThema(art) || !(plan && da > plan.ab) && (!!ereigniswerte(art).ernst || !krieg && !gehoertGegner(s, da));
+  const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && !(art === sitzungsart(s) && sitzungOffen(s)) && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da) && frei(art, da); };
   // Eine Vereinsakte lässt den anderen den Vortritt, auch dem Ernsten, das reif ist und jetzt kommen kann.
   const spass = platzFrei(p, s) && !EREIGNISLISTE.some(art => ereigniswerte(art).ernst && (s.reife[art] ?? 0) >= R.reif && bereit(art));
   const faellig = s.nachspiel.filter(x => m + 1 >= x.ab && m + 1 >= s.ereignisAb && frei(x.art, m + 1)), folge = faellig.find(x => !ereigniswerte(x.art).verein) ?? (spass ? faellig[0] : undefined);
-  if (folge) { s.nachspiel = s.nachspiel.filter(x => x !== folge); sageAn(p, s, folge.art, 1, folge.bezirk, []); return; }
+  if (folge) { s.nachspiel = s.nachspiel.filter(x => x !== folge); sageAn(p, s, folge.art, 1, folge.bezirk, istThema(folge.art) ? anlass(p, s, folge.art).weil : []); return; }
   let best: Ereignisart | null = null, wert = -1e9;
   for (const art of EREIGNISLISTE) {
     const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1), reife = s.reife[art] ?? 0;
