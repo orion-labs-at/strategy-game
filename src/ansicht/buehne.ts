@@ -2,7 +2,7 @@ import {
   AdditiveBlending, Color, CustomToneMapping, DirectionalLight, DoubleSide, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
   ShaderMaterial, SRGBColorSpace, Vector2, WebGLRenderer,
 } from 'three';
-import { PARTEIEN, STILLISTE, type Bauprobe, type GebaeudeTyp, type Karte, type Kundgebung, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtstil, type Uebersicht, type Umzug, type Werk, type Werkbild } from '../schnittstelle';
+import { PARTEIEN, STILLISTE, type Armeefeld, type Bauprobe, type GebaeudeTyp, type Karte, type Kundgebung, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtstil, type Uebersicht, type Umzug, type Werk, type Werkbild } from '../schnittstelle';
 import { Bauten } from './bauten';
 import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
@@ -20,6 +20,7 @@ import { Schilder, type Kasten, type Schild } from './schilder';
 import { Schnapsbilder } from './schnapsbilder';
 import { studio } from './stadtfoto';
 import { Verkehr } from './verkehr';
+import { Armeebild } from './armeebild';
 import { Werke } from './werke';
 
 export interface Auftrag {
@@ -53,6 +54,8 @@ export interface Auftrag {
   schnaps?: Schnapslage;
   /** Große Werke, fertig oder im Bau */
   werke?: readonly Werkbild[];
+  /** Das Feld bei Bremen, sobald es vermessen ist */
+  armee?: Armeefeld | null;
   /** Kein Fenster liegt über dem Land. Erst dann hebt die Mondrakete ab. */
   freieSicht?: boolean;
   /** Der Krieg auf der Karte. Fehlt oder null, solange nichts war */
@@ -82,6 +85,7 @@ export class Buehne {
   /** Entsteht mit dem ersten Auftrag, der `krieg` mitbringt */
   private kriegsbild: Kriegsbild | null = null; private kriegsstufe: Grafikstufe | null = null; private kriegsfelder: readonly number[] = [];
   private werke!: Werke;
+  private armee!: Armeebild;
   /** Tageszeit, für Bilder auch von außen stellbar */
   readonly tag = new Tageslauf();
   /** Wie dunkel es gerade ist, 0 bis 1 */
@@ -136,6 +140,7 @@ export class Buehne {
     this.schnaps?.gibFrei();
     this.ohneKrieg();
     this.werke?.gibFrei();
+    this.armee?.gibFrei();
     if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe]) {
       this.szene.remove(g);
       g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); if (o instanceof InstancedMesh) o.dispose(); });
@@ -151,8 +156,9 @@ export class Buehne {
     this.fundstuecke = new Fundstuecke(this.relief, karte.breite, this.bauten.licht);
     this.schnaps = new Schnapsbilder(this.relief, this.bauten.licht);
     this.werke = new Werke(this.relief, this.bauten.licht);
+    this.armee = new Armeebild(this.relief, this.bauten.licht);
     this.schilder = new Schilder(this.ebene, this.kamera, this.bauten, this.leben);
-    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe, this.werke.gruppe);
+    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe, this.werke.gruppe, this.armee.gruppe);
   }
 
   /** Für Messungen beim Entwickeln */
@@ -202,7 +208,7 @@ export class Buehne {
     this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1, weicht });
     this.leben.beobachte(lage.gebaeude, !!this.ruhig?.matches);
     this.leben.streue(a.sekunden);
-    const zuege = [...aufzuege(lage, karte, umzug, leben, weicht, rede), ...this.werke.leute(leben)], da = zuege.find(z => z.form === 'kundgebung');
+    const zuege = [...aufzuege(lage, karte, umzug, leben, weicht, rede), ...this.werke.leute(leben), ...this.armee.leute()], da = zuege.find(z => z.form === 'kundgebung');
     this.podest = da ? rede!.feld : -1;
     this.demonstranten = zuege.find(z => z.form === 'menge')?.zahl ?? 0;
     this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, zuege, a.uhr, tag.nacht, leben);
@@ -212,6 +218,7 @@ export class Buehne {
     });
     if (krieg) { this.kriegsbild!.gruppe.visible = !stimmung; this.kriegsbild!.zeichne(krieg, a.uhr, this.kamera.weite, tag.nacht); }
     this.werke.zeichne({ werke: a.werke ?? [], karte, sekunden: a.sekunden, spielsekunden: a.spielsekunden, uhr: a.uhr, ruhig: !!this.ruhig?.matches });
+    this.armee.zeichne({ armee: a.armee ?? null, karte, farbe, sekunden: a.sekunden, uhr: a.uhr, ruhig: !!this.ruhig?.matches });
     const schnitt = this.werke.schnitt();
     if (schnitt) for (const s of [-1, 1]) this.feiere(schnitt.x + s * schnitt.band * Math.cos(schnitt.winkel), schnitt.y - s * schnitt.band * Math.sin(schnitt.winkel), 0, 0.6);
     this.leuchte(tag.nacht);
@@ -222,7 +229,7 @@ export class Buehne {
     this.beleuchte(tag);
     this.maler.render(this.szene, this.kamera.auge);
     this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), { auswahl: a.auswahl, sekunden: a.sekunden, stimmung, baut: !!a.bauTyp, empfohlen: a.empfohlen, verdeckt: a.verdeckt ?? [],
-      hohes: [...this.schnaps.hohes(), ...this.werke.hohes(), ...da ? [{ x: da.x, y: da.y, fuss: this.relief.gehhoehe(da.x, da.y), hoehe: 0.75, breite: 0.95 }] : []], rede: da && rede!.schild ? { feld: rede!.feld, text: rede!.aufschrift, farbe: PARTEIEN[rede!.partei].farbe } : null,
+      hohes: [...this.schnaps.hohes(), ...this.werke.hohes(), ...this.armee.hohes(), ...da ? [{ x: da.x, y: da.y, fuss: this.relief.gehhoehe(da.x, da.y), hoehe: 0.75, breite: 0.95 }] : []], rede: da && rede!.schild ? { feld: rede!.feld, text: rede!.aufschrift, farbe: PARTEIEN[rede!.partei].farbe } : null,
       krieg: krieg && !stimmung && !a.bauTyp ? { male: c => this.kriegsbild!.schilder(c, this.kamera, krieg, a.verdeckt ?? [], a.sekunden), traegt: (x, y) => this.kriegsbild!.traegt(x, y) } : null });
     if (a.empfohlen >= 0) this.schilder.hierhin(a.empfohlen % n, Math.floor(a.empfohlen / n), a.uhr);
   }
@@ -257,6 +264,8 @@ export class Buehne {
   schnapsblick(was: Schauplatz): { x: number; y: number; entfernung: number } | null { return this.schnaps?.blick(was) ?? null; }
   /** Welches große Werk auf diesem Feld steht */
   werkAuf(feld: number): Werk | null { return this.werke.auf(feld); }
+  /** Gehört dieses Feld zu Pflöcken, Sportplatz oder Kaserne? */
+  armeeAuf(feld: number): boolean { return this.armee.auf(feld); }
   /** Was von den Schnapsideen auf diesem Feld steht */
   schnapsAuf(feld: number): Schnapsort | null { return this.schnaps?.auf(feld) ?? null; }
 
@@ -274,7 +283,7 @@ export class Buehne {
   private leuchte(nacht: number): void {
     if (this.inseln) this.inseln.visible = nacht > 0.02;
     if (nacht <= 0.02) return;
-    const orte = [...this.bauten.lichter(), ...this.schnaps.lichter(), ...this.werke.lichter(), ...this.fundstuecke.lichter(), ...this.leben.lichter()];
+    const orte = [...this.bauten.lichter(), ...this.schnaps.lichter(), ...this.werke.lichter(), ...this.armee.lichter(), ...this.fundstuecke.lichter(), ...this.leben.lichter()];
     if (!this.inseln || this.inseln.instanceMatrix.count < orte.length) {
       if (this.inseln) { this.szene.remove(this.inseln); this.inseln.dispose(); }
       this.inseln = new InstancedMesh(new PlaneGeometry(1, 1), this.inselstoff, orte.length + 64);
@@ -349,7 +358,7 @@ export class Buehne {
         if (von < bis) { nah = von; treffer = feld; }
       };
       for (const g of lage.gebaeude) pruefe(g.feld, g.x, g.y, 0.45, this.relief.hoehe(g.x, g.y), g.bau ? 0.6 : Math.min(1, this.bauten.hoehe(g)));
-      for (const w of this.werke.hohes()) if (w.feld >= 0) pruefe(w.feld, w.x, w.y, w.breite / 2, w.fuss, w.hoehe);
+      for (const w of [...this.werke.hohes(), ...this.armee.hohes()]) if (w.feld >= 0) pruefe(w.feld, w.x, w.y, w.breite / 2, w.fuss, w.hoehe);
       // Was von einem Easter Egg zu sehen ist, gehört zu dessen Feld, auch wenn dahinter schon das nächste liegt.
       const ei = this.fundstuecke.unter(s, Math.min(nah, boden));
       if (ei >= 0 || treffer >= 0) return ei >= 0 ? ei : treffer;

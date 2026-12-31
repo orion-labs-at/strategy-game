@@ -52,6 +52,9 @@ export class Tageslauf {
 /** uGross: Rathäuser und Regierungssitz wachsen beim Herauszoomen etwas, damit man Städte von weitem erkennt. */
 export interface Licht { uNacht: { value: number }; uGross: { value: number } }
 
+/** Was unter -2 reif ist, gehört zur Baustelle und verschwindet, sobald so weit gebaut ist. */
+const REIFE = 'reife > -1.5 ? reife : aHaus.y < -2.0 - reife ? -1.0 : 9.0';
+
 /**
  * Stoff für Modelle aus `Modell`. Fenster und Lampen tragen dort das Merkmal `licht`.
  * Bei Häusern sagt `aHaus.x`, wie viele Fenster hell sind, und bei Baustellen `aHaus.y`, bis zu welcher Höhe gebaut ist.
@@ -75,7 +78,7 @@ export function leuchtstoff(licht: Licht, art: 'haus' | 'wahrzeichen' | 'baustel
         vAn = aHaus.x; vBau = vec2(position.y, aHaus.y);
       #endif
       #ifdef REIFE
-        vBau.x = reife;
+        vBau.x = ${REIFE};
       #endif
       #ifdef WAHRZEICHEN
         transformed *= uGross;
@@ -113,7 +116,7 @@ export function baustellenschatten(licht?: Licht): MeshDepthMaterial {
   m.onBeforeCompile = s => {
     if (licht) Object.assign(s.uniforms, licht);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec2 aHaus; varying vec2 vBau; ${licht ? 'uniform float uGross; attribute float reife;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvBau = vec2(${licht ? 'reife' : 'position.y'}, aHaus.y); ${licht ? 'transformed *= uGross;' : ''}`);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvBau = vec2(${licht ? REIFE : 'position.y'}, aHaus.y); ${licht ? 'transformed *= uGross;' : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBau;').replace('#include <map_fragment>', '#include <map_fragment>\nif (vBau.x > vBau.y) discard;');
   };
   return m;

@@ -1,4 +1,4 @@
-import { DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, type Material } from 'three';
+import { DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type Material } from 'three';
 import type { Karte, Werk, Werkbild } from '../schnittstelle';
 import { besucherzahl, gaestezahl, type Festplatz } from './gaeste';
 import type { Aufzug } from './leben';
@@ -93,7 +93,7 @@ export function werkort(w: Werkbild, karte: Karte): Punkt {
   return weg[w.fortschritt < 1 ? Math.round(baggerstelle(modellstand(w.was, w.fortschritt)) * l) : rast < 0 ? Math.round(l / 2) : Math.max(0, naechster(weg, rast % n, Math.floor(rast / n)) - VOR_DER_RAST)];
 }
 
-interface Stand { was: Werk; feld: number; gruppe: Group; netz: InstancedMesh | null; schnitt: InstancedBufferAttribute; baustelle: Mesh; geraet: { netz: Mesh; stelle: Geraet['stelle'] } | null; fahnen: Mesh | null; zeigt: number; lauf: number; fertig: boolean; einweihen: boolean; lage: Trasse | null }
+interface Stand { was: Werk; feld: number; gruppe: Group; netz: InstancedMesh | null; schnitt: InstancedBufferAttribute; /** Der Bautrupp der Autobahn zieht mit. Bei den anderen liegen Bretter und Bagger im Netz des Werks. */ baustelle: Mesh | null; geraet: { netz: Mesh; stelle: Geraet['stelle'] } | null; /** So viele Ecken bleiben, wenn die Baustelle weggeräumt ist. */ ecken: number; zeigt: number; lauf: number; fertig: boolean; einweihen: boolean; lage: Trasse | null }
 
 export class Werke {
   readonly gruppe = new Group();
@@ -101,8 +101,6 @@ export class Werke {
   private readonly bretter: Material;
   private readonly schatten: Material;
   private readonly wind = { value: 0 };
-  /** Fahnen am Mast: Je weiter vom Mast, desto mehr weht es. */
-  private readonly tuch = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
   private feier: { was: Werk; zeit: number; gefeiert: boolean } | null = null;
   private readonly alle: Stand[] = [];
   /** Der Weg der Autobahn, solange es eine gibt, und was an ihm steht */
@@ -117,16 +115,19 @@ export class Werke {
   constructor(private readonly relief: Relief, licht: Licht) {
     // Ein Werk steht fest auf seinem Feld und wächst beim Herauszoomen nicht mit.
     const l = { uNacht: licht.uNacht, uGross: { value: 1 } };
-    this.beton = leuchtstoff(l, 'kernbau');
+    const beton = this.beton = leuchtstoff(l, 'kernbau'), bisher = beton.onBeforeCompile;
     // Im Rohbau fehlt die Rückwand. Ohne beide Seiten wäre sein Schatten hohl.
-    this.beton.shadowSide = DoubleSide;
+    beton.shadowSide = DoubleSide;
     this.bretter = leuchtstoff(l, 'fahrzeug');
     this.schatten = baustellenschatten(l);
+    // Die Fahnen der Messe hängen im selben Netz, und nur dort steht etwas so hoch in dieser Reihe. Je weiter vom Mast, desto mehr weht es.
     const alle = FAHNEN.alle.toFixed(3);
-    this.tuch.onBeforeCompile = s => {
+    beton.customProgramCacheKey = () => 'werke';
+    beton.onBeforeCompile = (s, maler) => {
+      bisher.call(beton, s, maler);
       s.uniforms.uUhr = this.wind;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uUhr;').replace('#include <begin_vertex>', `#include <begin_vertex>
-        if (transformed.y > ${FAHNEN.ab - 0.005}) { float von = transformed.x + ${(0.01 - FAHNEN.von).toFixed(3)}, weg = mod(von, ${alle}); transformed.z += sin(weg * 34.0 - uUhr * 4.0 + floor(von / ${alle}) * 1.9) * weg * 0.22; }`);
+        if (transformed.y > ${FAHNEN.ab - 0.005} && transformed.y < ${FAHNEN.bis} && abs(transformed.z - ${FAHNEN.z + 0.007}) < 0.013) { float von = transformed.x + ${(0.01 - FAHNEN.von).toFixed(3)}, weg = mod(von, ${alle}); transformed.z += sin(weg * 34.0 - uUhr * 4.0 + floor(von / ${alle}) * 1.9) * weg * 0.22; }`);
     };
   }
 
@@ -195,8 +196,8 @@ export class Werke {
       const weg = soll - s.zeigt, neu = sofort || Math.abs(weg) < 0.0004 ? soll : s.zeigt + weg * (1 - Math.exp(-sekunden * FOLGT)), fertig = w.fertig !== null && w.fortschritt >= 1;
       s.einweihen = w.einweihen;
       if (neu !== s.zeigt || fertig !== s.fertig) { s.zeigt = neu; s.fertig = fertig; s.schnitt.setXY(0, fertig ? 0.9 : 0.15, neu); s.schnitt.needsUpdate = true; }
-      s.baustelle.visible = neu < plan.bis;
-      if (s.fahnen) s.fahnen.visible = neu > 0.9;
+      if (s.baustelle) s.baustelle.visible = neu < plan.bis;
+      s.netz?.geometry.setDrawRange(0, neu < plan.bis ? Infinity : s.ecken);
       if (w.feld < 0 && this.lage) this.baueBahn(s, this.lage);
       if (!s.geraet) continue;
       if (!w.ruht && !ruhig) s.lauf += spielsekunden;
@@ -218,7 +219,7 @@ export class Werke {
   hohes(): { feld: number; x: number; y: number; fuss: number; hoehe: number; breite: number }[] {
     const f = this.fahrbahn, ort = (x: number, y: number, hoehe: number, breite: number) => ({ feld: -1, x, y, fuss: this.relief.hoehe(x, y), hoehe, breite });
     return this.alle.flatMap(({ was, feld, baustelle, gruppe: { position: p }, zeigt }) => feld >= 0 ? [{ feld, x: p.x, y: p.z, fuss: p.y, hoehe: Math.max(0.3, WERKPLAN[was].hoehe * Math.min(1, zeigt * 1.2)), breite: WERKPLAN[was].breite }]
-      : f ? [...baustelle.visible ? [ort(baustelle.position.x, baustelle.position.z, 0.3, 0.5)] : [], ...this.frei.filter(x => f.beton >= this.stelleBei(x)).map(x => ort(x % this.breite, Math.floor(x / this.breite), 0.42, 0.5))] : []);
+      : f ? [...baustelle?.visible ? [ort(baustelle.position.x, baustelle.position.z, 0.3, 0.5)] : [], ...this.frei.filter(x => f.beton >= this.stelleBei(x)).map(x => ort(x % this.breite, Math.floor(x / this.breite), 0.42, 0.5))] : []);
   }
 
   /** Helle Flecken am Boden bei Nacht. Auf der Baustelle ist Feierabend. */
@@ -230,7 +231,7 @@ export class Werke {
   /** Fahrbahn, Überführung und Raststätte in einem Netz. Neu gebaut wird es nur, wenn sich ihr Weg geändert hat. */
   private baueBahn(s: Stand, lage: Trasse): void {
     const { punkte, quer, h } = lage, l = punkte.length - 1, { rast, bruecke } = this.platz, n = this.breite, i = Math.round(baggerstelle(s.zeigt) * l);
-    if (s.baustelle.visible) { s.baustelle.position.set(punkte[i].x, h[i] + 0.03, punkte[i].y); s.baustelle.rotation.y = Math.atan2(-quer[i][1], quer[i][0]); }
+    if (s.baustelle?.visible) { s.baustelle.position.set(punkte[i].x, h[i] + 0.03, punkte[i].y); s.baustelle.rotation.y = Math.atan2(-quer[i][1], quer[i][0]); }
     if (s.lage === lage) return;
     s.lage = lage;
     if (s.netz) { s.gruppe.remove(s.netz); s.netz.geometry.dispose(); s.netz.dispose(); }
@@ -245,18 +246,20 @@ export class Werke {
   }
 
   private baue(w: Werkbild, karte: Karte): Stand {
-    const plan = WERKPLAN[w.was], gruppe = new Group(), schnitt = new InstancedBufferAttribute(new Float32Array([0.15, 0]), 2), bretter = new Modell(), geraet = plan.baustelle(bretter);
+    const plan = WERKPLAN[w.was], gruppe = new Group(), schnitt = new InstancedBufferAttribute(new Float32Array([0.15, 0]), 2);
     const fest = (m: Modell, schatten: boolean): Mesh => { const n = new Mesh(m.geometrie(), this.bretter); n.castShadow = schatten; n.receiveShadow = true; gruppe.add(n); return n; };
-    const netz = plan.werk && rohbau(plan.werk, this.beton, this.schatten, schnitt);
-    if (netz) gruppe.add(netz);
+    let geraet: Geraet | null = null, baustelle: Mesh | null = null, ecken = Infinity;
+    const netz = plan.werk && rohbau(m => { plan.werk!(m); plan.fahnen?.(m); ecken = m.ecken; m.nurBis(plan.bis, () => { geraet = plan.baustelle(m); }); }, this.beton, this.schatten, schnitt);
+    if (netz) gruppe.add(netz); else { const m = new Modell(); geraet = plan.baustelle(m); baustelle = fest(m, false); }
     this.stelle(gruppe, w, karte);
     this.gruppe.add(gruppe);
-    const s: Stand = { was: w.was, feld: w.feld, gruppe, netz, schnitt, baustelle: fest(bretter, false), geraet: geraet && { netz: fest(geraet.modell, true), stelle: geraet.stelle }, fahnen: plan.fahnen ? this.haenge(plan.fahnen, gruppe) : null, zeigt: 0, lauf: 0, fertig: false, einweihen: false, lage: null };
+    const s: Stand = { was: w.was, feld: w.feld, gruppe, netz, schnitt, baustelle, geraet: this.bewegt(geraet, fest), ecken, zeigt: 0, lauf: 0, fertig: false, einweihen: false, lage: null };
     this.alle.push(s);
     return s;
   }
 
-  private haenge(fahnen: (m: Modell) => void, gruppe: Group): Mesh { const m = new Modell(); fahnen(m); const n = new Mesh(m.geometrie(), this.tuch); n.receiveShadow = true; gruppe.add(n); return n; }
+  private bewegt(g: Geraet | null, fest: (m: Modell, schatten: boolean) => Mesh): Stand['geraet'] { return g && { netz: fest(g.modell, true), stelle: g.stelle }; }
+
 
   /** Auf den höchsten Punkt des Grundstücks, damit am Hang nichts im Boden steckt. Die Autobahn bringt ihre Orte selbst mit. */
   private stelle({ position }: Group, w: Werkbild, karte: Karte): void {
@@ -273,6 +276,6 @@ export class Werke {
     this.alle.length = 0;
     this.gruppe.clear();
     this.gruppe.removeFromParent();
-    for (const m of [this.beton, this.bretter, this.schatten, this.tuch]) m.dispose();
+    for (const m of [this.beton, this.bretter, this.schatten]) m.dispose();
   }
 }

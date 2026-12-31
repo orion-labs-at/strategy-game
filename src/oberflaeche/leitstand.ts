@@ -4,7 +4,7 @@ import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import { werkort, WERKPLAN } from '../ansicht/werke';
 import {
-  AUTOSPEICHERN_KRIEG, AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware, type Werk, type Werkbild,
+  AUTOSPEICHERN_KRIEG, AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Armeefeld, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware, type Werk, type Werkbild,
 } from '../schnittstelle';
 import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
@@ -35,6 +35,7 @@ import { Titelblatt } from './titelblatt';
 import { Warumfenster } from './warum';
 import { Ton } from './ton';
 import { Weltfenster, type Weltreiter } from './weltfenster';
+import { Armeetafel } from './armeetafel';
 import { Werktafel } from './werktafel';
 import { Zeigertext } from './zeigertext';
 import { Zeitleiste } from './zeitleiste';
@@ -108,7 +109,9 @@ export class Leitstand {
   /** Große Werke der zweiten Amtszeit */
   werke: readonly Werkbild[] = [];
   /** Das Werk, über das die Auskunft gerade spricht. Nie zusammen mit einem gewählten Gebäude */
-  werkwahl: Werk | null = null;
+  werkwahl: Werk | 'armee' | null = null;
+  /** Pflöcke, Sportplatz oder Kaserne bei Bremen */
+  armee: Armeefeld | null = null;
   readonly ton: Ton;
   /** Durch diese Tür kommt alles, was sich von selbst zeigt. */
   readonly schlange = new Schlange(() => this.gedaempft, () => this.akte.offen || this.duell.offen || this.buch.offen, undefined, () => !this.krieg.an ? 'nein' : this.krieg.zeigt ? 'zettel' : 'ja');
@@ -181,7 +184,7 @@ export class Leitstand {
     this.bericht = new Lagebericht(this);
     this.ton = new Ton(this);
     this.gefecht = new Gefechtstor(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Werktafel(this), this.einweihung, this.depeschen, this.berater, this.leiste, this.krieg, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Werktafel(this), new Armeetafel(this), this.einweihung, this.depeschen, this.berater, this.leiste, this.krieg, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
 
@@ -254,7 +257,7 @@ export class Leitstand {
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo / gestreckt : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
       ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [], kurioses: this.kurioses.bilder, umzug: this.kurioses.umzug, kundgebung: this.kundgebung,
-      schnaps: this.spiel.schnapslage(), werke: this.werke, freieSicht: !this.verdeckt && !this.akte.offen && !this.menue.offen && !this.ende.offen && !this.buch.offen && !this.warum.wert,
+      schnaps: this.spiel.schnapslage(), werke: this.werke, armee: this.armee, freieSicht: !this.verdeckt && !this.akte.offen && !this.menue.offen && !this.ende.offen && !this.buch.offen && !this.warum.wert,
       krieg: this.krieg.bild(this.schwebt, ruhig),
     });
     if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage, this.stimmung); }
@@ -273,6 +276,7 @@ export class Leitstand {
     this.naechsteAnzeige = t + 120;
     this.lage = this.spiel.lage();
     this.werke = this.spiel.werke();
+    this.armee = this.spiel.armeefeld();
     this.holeKabinett();
     this.suchePodest();
     if (this.auswahl && !this.lage.gebaeude.some(g => g.nr === this.auswahl)) this.auswahl = 0;
@@ -536,7 +540,7 @@ export class Leitstand {
     if (fuer !== this.podestFuer) { this.podestFuer = fuer; this.kundgebung = this.spiel.kundgebung(!satire); }
   }
 
-  waehle(nr: number, werk: Werk | null = null): void {
+  waehle(nr: number, werk: Werk | 'armee' | null = null): void {
     this.auswahl = nr;
     this.werkwahl = werk;
     this.zeigeAn();
@@ -555,7 +559,7 @@ export class Leitstand {
   klick(feld: number, weiterbauen: boolean): void {
     if (feld < 0) return;
     if (!this.bauTyp) {
-      const werk = this.buehne.werkAuf(feld), nr = this.karte.bebaut[feld];
+      const werk = this.buehne.werkAuf(feld) ?? (this.buehne.armeeAuf(feld) ? 'armee' : null), nr = this.karte.bebaut[feld];
       if (werk && !nr) { this.waehle(0, werk); return; }
       const typ = this.lage.gebaeude.find(g => g.nr === nr)?.typ;
       if (this.imLand && (typ === 'sitz' || typ === 'stadtkern')) this.nachgefragt = true;

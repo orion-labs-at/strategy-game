@@ -1,7 +1,7 @@
 /** Das Blatt zur Armeefrage, die Zeile im Haushalt und die Auskunft am Feld bei Bremen. Ernst und ohne Witz. Zahlen und Stimmen stehen in amtszeit.ts. */
 
 export const ARMEEBLATT = {
-  dafuer: 'Dafür', dagegen: 'Dagegen', antwort: 'Deine Antwort', stimme: '{name}, {amt}',
+  dafuer: 'Dafür', dagegen: 'Dagegen', antwort: 'Deine Antwort',
   westen: 'Die Westmächte', stand: '{n} von 100 sind für eine eigene Armee. Für ein Ja braucht es {noetig}.', anfang: 'Ausgangslage', marke: '{n} nötig',
   waehle: 'Wähl eine Antwort', nimm: 'Ich antworte: {antwort}', weglegen: 'Brief weglegen', zurueck: 'Es bleibt, wie es ist',
   uhr: 'Die Uhr steht so lange.', frist: 'Ohne Antwort gilt {antwort}.',
@@ -24,6 +24,6 @@ export const ARMEEZEILE = {
 export const ARMEEFELD = {
   pfloecke: { titel: 'Ein vermessenes Feld', text: 'Vier Pflöcke, eine Schnur und niemand, der etwas dazu sagt. Die Westmächte haben vorgesorgt.' },
   sportplatz: { titel: 'Der Sportplatz bei {stadt}', text: 'Vermessen war das Feld für eine Kaserne. Nach deinem Nein spielt hier der Turnverein.' },
-  kaserne: { titel: 'Die Kaserne bei {stadt}', bau: 'Hier entstehen Unterkünfte für die erste Division.', text: 'Zwei Höfe, eine Schranke, eine Fahne. Morgens um sechs geht das Licht an.' },
-  haushalt: 'Zum Haushalt',
+  kaserne: { titel: 'Die Kaserne bei {stadt}', bau: 'Hier entstehen Unterkünfte für die erste Division.', text: 'Drei Häuser, ein Hof, eine Schranke, eine Fahne. Morgens um sechs geht das Licht an.' },
+  von: '{n} von {soll} Divisionen', haushalt: 'Zum Haushalt',
 };

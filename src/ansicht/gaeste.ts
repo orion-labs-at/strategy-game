@@ -1,9 +1,10 @@
 import type { Werk } from '../schnittstelle';
+import { HOF, oval } from './armeemodelle';
 import { ton } from './farben';
 import { Modell } from './modell';
 import type { Punkt } from './kamera';
 
-/* Leute an den großen Werken: die Feier am Band und danach die Besucher. Gezeichnet werden sie in `leben.ts`, hier steht nur, wer wo steht. */
+/* Leute an den großen Werken: die Feier am Band und danach die Besucher. Dazu die Leute auf dem Hof der Kaserne. Gezeichnet werden sie in `leben.ts`, hier steht nur, wer wo steht. */
 
 /** Hier hängt das Band. Die Gäste stehen davor, in Richtung `winkel`, und `boden` sagt, wie hoch. */
 export interface Festplatz extends Punkt { winkel: number; /** Halbe Breite von Band und Publikum */ band: number; breit: number; reihen: number; boden: (x: number, y: number) => number }
@@ -58,4 +59,11 @@ export function besucher(was: Werk, mitte: Punkt, i: number, uhr: number): Stand
   while (rest > laengen[k]) rest -= laengen[k++];
   const a = weg[k], b = weg[(k + 1) % weg.length], u = rest / laengen[k], blick = Math.atan2(b[0] - a[0], b[1] - a[1]), rechts = 0.018 + (i % 3) * 0.012;
   return { x: mitte.x + a[0] + (b[0] - a[0]) * u - Math.cos(blick) * rechts, y: mitte.y + a[1] + (b[1] - a[1]) * u + Math.sin(blick) * rechts, blick, schritt: Math.sin(uhr * 7 + i * 1.7) };
+}
+
+/** Auf dem Hof gehen sie zu zweit nebeneinander im Kreis, je Division drei Paare. Dazwischen bleibt eine Lücke. */
+const PAAR = 2, JE_DIVISION = 6, GANG = { gerade: 0.17, r: 0.135, tempo: 0.034, paar: 0.052, division: 1 / 3 } as const;
+export function antreten(mitte: Punkt, i: number, uhr: number): Standort {
+  const t = uhr * GANG.tempo - Math.floor(i / JE_DIVISION) * GANG.division - Math.floor(i % JE_DIVISION / PAAR) * GANG.paar, [x, y] = oval(t, GANG.gerade, GANG.r), [a, b] = oval(t + 0.006, GANG.gerade, GANG.r), blick = Math.atan2(a - x, b - y), neben = i % PAAR ? 0.034 : -0.034;
+  return { x: mitte.x + HOF.x + x - Math.cos(blick) * neben, y: mitte.y + HOF.z + y + Math.sin(blick) * neben, blick, schritt: Math.sin(uhr * 6.5) };
 }

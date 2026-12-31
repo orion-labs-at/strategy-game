@@ -77,7 +77,7 @@ export class Zeitleiste {
 
   private weg(t: Termin, n: number): HTMLElement | null {
     const l = this.leitstand, knopf = (name: string, f: () => void) => el('button', { class: 'verweis', 'data-merk': `t${n}`, onclick: () => { this.auf = -1; this.stand = ''; f(); } }, name);
-    if (t.feld >= 0 && t.art !== 'werk') return knopf('Auf der Karte zeigen', () => { l.staat.schalte(false); l.markt.schalte(false); l.zeigeFeld(t.feld); l.waehle(l.karte.bebaut[t.feld]); });
+    if (t.feld >= 0 && t.art !== 'werk') return knopf('Auf der Karte zeigen', () => { l.staat.schalte(false); l.markt.schalte(false); l.zeigeFeld(t.feld); l.waehle(l.karte.bebaut[t.feld], l.armee?.feld === t.feld ? 'armee' : null); });
     const einladung = t.titel.startsWith('Radioduell') && !t.in ? l.spiel.entscheidungen().find(e => e.art === 'duell') : undefined;
     if (einladung) return knopf('Akte öffnen', () => l.zeigeEntscheidung(einladung.schluessel));
     switch (t.art) {

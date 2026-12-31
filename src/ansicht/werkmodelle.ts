@@ -130,9 +130,9 @@ export function messe(m: Modell): void {
   m.waechst(0.95, 0.95, 1, () => { for (let i = 0; i < 20; i++) mensch(m, -0.85 + (i * 0.618 % 1) * 0.98, 0.36 + (i * 0.377 % 1) * 0.42, LEUTE[i % 6]); for (const [x, z] of [[-0.88, 0.32], [0.18, 0.46], [0.18, 0.86]]) lampe(m, x, z, 0.24); for (const [x, z, h] of [[-0.92, -0.86, 0.3], [0.94, 0.0, 0.26], [0.94, 0.22, 0.3], [0.22, -0.86, 0.32], [-0.92, 0.1, 0.27]]) baum(m, x, z, h, '#7da046'); });
 }
 /** Fahnenreihe am Rand des Vorplatzes, einfarbig: Aussteller, keine Staaten. Auf der Karte weht sie, dafür ist sie ein eigenes Netz. */
-export const FAHNEN = { von: -0.86, alle: 0.165, ab: 0.325 } as const;
+export const FAHNEN = { von: -0.86, alle: 0.165, ab: 0.325, bis: 0.47, z: 0.84 } as const;
 export function messefahnen(m: Modell): void {
-  m.waechst(0.88, 0.94, 0.5, () => { ['#c8432f', '#e9b93a', '#4f8db0', '#6f9a4c', '#f6f0df', '#c8432f', '#e9b93a'].forEach((f, i) => { const x = FAHNEN.von + i * FAHNEN.alle, z = 0.84; m.rohr(x, 0.02, z, 0.007, 0.005, 0.44, '#d9d5c8', 4, ''); for (const s of [1, -1]) s > 0 ? m.flaeche([x, 0.34, z + 0.002], [x + 0.12, 0.325, z + 0.012], [x + 0.12, 0.435, z + 0.012], [x, 0.45, z + 0.002], f) : m.flaeche([x + 0.12, 0.325, z + 0.008], [x, 0.34, z - 0.002], [x, 0.45, z - 0.002], [x + 0.12, 0.435, z + 0.008], ton(f, -0.1)); }); });
+  m.waechst(0.88, 0.94, 0.5, () => { ['#c8432f', '#e9b93a', '#4f8db0', '#6f9a4c', '#f6f0df', '#c8432f', '#e9b93a'].forEach((f, i) => { const x = FAHNEN.von + i * FAHNEN.alle, { z } = FAHNEN; m.rohr(x, 0.02, z, 0.007, 0.005, 0.44, '#d9d5c8', 4, ''); for (const s of [1, -1]) s > 0 ? m.flaeche([x, 0.34, z + 0.002], [x + 0.12, 0.325, z + 0.012], [x + 0.12, 0.435, z + 0.012], [x, 0.45, z + 0.002], f) : m.flaeche([x + 0.12, 0.325, z + 0.008], [x, 0.34, z - 0.002], [x, 0.45, z - 0.002], [x + 0.12, 0.435, z + 0.008], ton(f, -0.1)); }); });
 }
 export function messebaustelle(m: Modell): void {
   bauschild(m, -0.62, 0.86, 0.1); bagger(m, -0.55, 0.5, 0.5); m.klumpen(-0.18, 0, 0.62, 0.13, 0.13, '#99866c', 7).klumpen(-0.04, 0, 0.7, 0.09, 0.09, '#a8957a', 7);

@@ -14,8 +14,12 @@ export class Modell {
   private schein = 0;
   /** Nur für Baustellen: von welchem bis zu welchem Baufortschritt etwas aus dem Boden wächst, und wie hoch es wird. null steht vom ersten Tag an. */
   private wachstum: { von: number; bis: number; hoch: number; fuss: number } | null = null;
+  /** Nur für Baustellen: Bis zu diesem Fortschritt liegt etwas herum, danach ist es weggeräumt. */
+  private weg: number | null = null;
   private reife: number[] = [];
   hoehe = 0;
+  /** So viele Ecken hat das Modell bis hierher. Was erst danach kommt, lässt sich beim Zeichnen weglassen. */
+  get ecken(): number { return this.licht.length; }
 
   /** Alles, was `f` zeichnet, wird um die Hochachse gedreht und verschoben. */
   bei(x: number, y: number, z: number, winkel: number, f: () => void): this { return this.in(new Matrix4().makeRotationY(winkel).setPosition(x, y, z), f); }
@@ -37,7 +41,7 @@ export class Modell {
     farbe.set(hex);
     for (const v of [a, b, c]) {
       this.pos.push(v.x, v.y, v.z); this.norm.push(ab.x, ab.y, ab.z); this.col.push(farbe.r, farbe.g, farbe.b); this.licht.push(this.schein);
-      this.reife.push(this.wachstum ? this.wachstum.von + (this.wachstum.bis - this.wachstum.von) * Math.min(1, Math.max(0, (v.y - this.wachstum.fuss) / (this.wachstum.hoch - this.wachstum.fuss))) : -1);
+      this.reife.push(this.weg !== null ? -2 - this.weg : this.wachstum ? this.wachstum.von + (this.wachstum.bis - this.wachstum.von) * Math.min(1, Math.max(0, (v.y - this.wachstum.fuss) / (this.wachstum.hoch - this.wachstum.fuss))) : -1);
       this.hoehe = Math.max(this.hoehe, v.y);
     }
   }
@@ -127,6 +131,9 @@ export class Modell {
 
   /** Alles, was `f` zeichnet, entsteht auf einer Baustelle zwischen `von` und `bis`, von der Höhe `fuss` bis zur Höhe `hoch`. Am fertigen Modell ändert das nichts. */
   waechst(von: number, bis: number, hoch: number, f: () => void, fuss = 0): this { const vorher = this.wachstum; this.wachstum = { von, bis, hoch, fuss }; f(); this.wachstum = vorher; return this; }
+
+  /** Alles, was `f` zeichnet, liegt nur bis zum Baufortschritt `bis` da: Bretter, Schilder, Bagger. In `reife` steht es unter -2. */
+  nurBis(bis: number, f: () => void): this { const vorher = this.weg; this.weg = bis; f(); this.weg = vorher; return this; }
 
   /** Reihe flacher Fenster auf einer Wand. seite: 0 vorn, 1 rechts, 2 hinten, 3 links. Ohne Rahmenfarbe nur das Glas. */
   fenster(seite: number, wand: number, von: number, bis: number, anzahl: number, y: number, w: number, h: number, hex: string, rahmen = '#efe7d3'): this {
