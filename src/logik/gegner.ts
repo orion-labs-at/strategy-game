@@ -1,3 +1,4 @@
+import { WERKREGEL } from '../werte/amtszeit';
 import { ereigniswerte } from '../werte/ereignisse';
 import { figurwerte, type Figur } from '../werte/figuren';
 import { GEGNER as R, OHNE_FLUNKERN, SORGEN, type Sorge } from '../werte/gegner';
@@ -8,6 +9,7 @@ import { schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
 import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, steuerwerte, type Steuer } from '../werte/steuern';
 import { fuelle, imBezirk, THEMEN, type Thema } from '../werte/themen';
+import { laufendesWerk } from './amtszeit';
 import { bezirkslage, bezirkVon } from './bezirke';
 import { je, klemme } from './felder';
 import { bestand } from './chronik';
@@ -64,6 +66,8 @@ export function istErledigt(p: Partie, s: Staat, v: Vorwurf): boolean {
     case 'zensur': return !s.politik.gesetze.presse;
     case 'schnaps': return s.geld >= R.schnapsKasse || monat(p) - v.war >= R.schnapsMonate;
     case 'zeuge': case 'kurios': return false;
+    // Eine Rate muss schon bezahlt sein. Nur Weiterbauen zu sagen, reicht nicht.
+    case 'baustelle': { const w = laufendesWerk(s); return !w || !w.ruht && w.stand >= v.damals; }
     default: return missstand(p, s, v.art) <= v.damals * R.geloest;
   }
 }
@@ -90,6 +94,9 @@ export function buendle(partei: Oppositionspartei | undefined, gruende: readonly
   return [...gruende.filter(x => !ihre.includes(x) && !funk.includes(x)), ...pakete].sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl));
 }
 
+/** War genau das der teuerste Vorwurf der letzten Wahl? */
+export const schonWieder = ({ amtszeit }: Staat, { art, was }: Pick<Vorwurf, 'art' | 'was'>): boolean => !!amtszeit?.lehre && amtszeit.lehre.art === art && amtszeit.lehre.was === was;
+
 /** Was es heute vorzuwerfen gibt, das Wichtigste zuerst: nur Taten seit der letzten Wahl, und nur, was noch offen ist. */
 function sammleVorwuerfe(p: Partie, s: Staat, partei: Oppositionspartei, alle: Ursachen[]): Vorwurf[] {
   const m = monat(p), ab = s.politik.letzteWahl?.monat ?? 0, { gruppe, zeugen } = gegnerfigur(partei), liste: Vorwurf[] = [];
@@ -107,10 +114,16 @@ function sammleVorwuerfe(p: Partie, s: Staat, partei: Oppositionspartei, alle: U
   neu(zeuge);
   const preis = (was: Schnapsidee) => -(schnapswerte(was).folgen.geld ?? 0), idee = s.schnaps?.findLast(x => preis(x.was) >= R.schnapsAb);
   if (idee) neu({ art: 'schnaps', was: idee.was, war: idee.seit, damals: preis(idee.was) });
-  for (const { art } of SORGEN.map(x => ({ art: x, wert: kosten(s, alle, x, [gruppe], true) })).filter(x => x.wert >= R.sorgeAb).sort((a, b) => b.wert - a.wert)) {
-    const damals = missstand(p, s, art);
+  const sorgen = (wert: (x: Sorge) => number): Vorwurf[] => SORGEN.map(art => ({ art, wert: wert(art), damals: missstand(p, s, art) })).filter(x => x.wert >= R.sorgeAb).sort((a, b) => b.wert - a.wert)
     // Die Trümmer sind geerbt. Wer die Hälfte geräumt hat, muss sich nichts anhören.
-    if (damals >= R.zahlAb && (art !== 'truemmer' || damals * 2 > p.anfang.truemmer)) neu({ art, war: m, damals });
+    .filter(({ art, damals }) => damals >= R.zahlAb && (art !== 'truemmer' || damals * 2 > p.anfang.truemmer)).map(({ art, damals }) => ({ art, war: m, damals }));
+  sorgen(x => kosten(s, alle, x, [gruppe], true)).forEach(neu);
+  if (s.amtszeit) {
+    const w = laufendesWerk(s);
+    if (w && w.ruht >= WERKREGEL.warnAb) neu({ art: 'baustelle', war: m - w.ruht, damals: w.stand + 1 });
+    // Beim zweiten Mal sucht sie gründlicher: Was ihre Leute nicht drückt, drückt vielleicht das Land.
+    if (!liste.length) neu(sorgen(x => kosten(s, alle, x, GRUPPENLISTE, false) * R.imLand)[0]);
+    liste.sort((a, b) => Number(schonWieder(s, b)) - Number(schonWieder(s, a)));
   }
   return liste.length ? liste.slice(0, R.vorwuerfe) : [{ art: 'kurios', war: m, damals: 1 }];
 }
@@ -324,10 +337,10 @@ function nachDemDuell(p: Partie, s: Staat, g: Gegenlauf): void {
 /** Wer gerade gegen dich Wahlkampf macht. Nach der Wahl null, auch wenn das Feld noch stehen bleibt */
 export const gegenlauf = (s: Staat): Gegenlauf | null => s.gegner && s.gegner.wahl === s.politik.wahl ? s.gegner : null;
 
-/** Es tritt an, wessen Gruppe am weitesten unter dem Üblichen liegt. Nach einer Wahl ist üblich, was am Wahltag war. */
+/** Es tritt an, wessen Gruppe am weitesten unter dem Üblichen liegt. Nach einer Wahl ist üblich, was am Wahltag war. Wer schon zweimal gegen dich verloren hat, lässt anderen den Vortritt. */
 function tritAn(p: Partie, s: Staat, alle: Ursachen[]): Gegenlauf {
   const q = s.politik, damals = s.gegner?.stimmung, abstand = (x: Oppositionspartei) => { const { gruppe, ueblich } = gegnerfigur(x); return q.stimmung[gruppe] - (damals?.[gruppe] ?? ueblich); };
-  const [partei] = PARTEILISTE.filter(x => x !== 'volksbund').sort((a, b) => abstand(a) - abstand(b)), versprechen = wunsch(s, partei);
+  const alleDrei = PARTEILISTE.filter(x => x !== 'volksbund').sort((a, b) => abstand(a) - abstand(b)), partei = alleDrei.find(x => (s.amtszeit?.geschlagen.filter(y => y === x).length ?? 0) < R.aufgabe) ?? alleDrei[0], versprechen = wunsch(s, partei);
   return { wahl: q.wahl, partei, seit: monat(p), vorwuerfe: sammleVorwuerfe(p, s, partei, alle), ...(versprechen && { versprechen }), reise: [{ bezirk: s.bezirke.findIndex(b => b.name === gegnerfigur(partei).heim), monat: q.wahl - R.reden[0] }] };
 }
 

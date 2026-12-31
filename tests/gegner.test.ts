@@ -94,6 +94,7 @@ describe('Vorwürfe', () => {
       truemmer: { war: () => {}, behebe: p => { for (const g of Object.values(p.gebaeude)) if (g.typ === 'ruine') delete p.gebaeude[g.nr]; } },
       hoefe: { partei: 'hofbund', war: stilllegen(typ => typ === 'bauernhof' || typ === 'viehhof'), behebe: eroeffnen },
       werkstoff: { partei: 'wirtschaft', war: (p, s) => { for (const w of Object.keys(s.vorrat) as (keyof Staat['vorrat'])[]) s.vorrat[w] = 0; for (const g of Object.values(p.gebaeude)) { g.imGang = false; g.eingang = {}; } }, behebe: p => { for (const g of Object.values(p.gebaeude)) g.imGang = true; } },
+      baustelle: { war: (p, s) => { s.amtszeit = { nr: 2, seit: 0, erste: monat(p), themen: [], akten: 0, antworten: {}, dank: {}, geschlagen: [], erfolge: 0, lehre: { art: 'baustelle' } }; s.werke = [{ was: 'autobahn', seit: 1, feld: -1, stand: 6, bezahlt: 0, stufen: [], ruht: 6 }]; }, behebe: (_, s) => { s.werke![0].ruht = 0; s.werke![0].stand++; } },
     };
   })();
   it.each(Object.entries(FAELLE) as [Vorwurfsart, (typeof FAELLE)['wort']][])('%s: steht auf dem Tisch, kostet, und ist nach dem Beheben ganz weg', (art, { partei = 'arbeiterpartei', war, behebe }) => {
@@ -786,7 +787,7 @@ describe('Zeitung, Meldungen und Ruhe', () => {
 describe('Was die Oberfläche zu sehen bekommt', () => {
   const VORRAT: Record<Vorwurfsart, Pick<Vorwurf, 'was' | 'damals'>> = {
     wort: { was: 'brot', damals: 1 }, hunger: { damals: 1 }, kaelte: { damals: 1 }, streik: { damals: 1 }, steuer: { was: 'gewinn', damals: 45 }, zensur: { damals: 1 }, schnaps: { was: 'mond', damals: 60 }, zeuge: { was: 'reporterin', damals: 1 },
-    wohnungsnot: { damals: 128 }, arbeitslos: { damals: 40 }, truemmer: { damals: 47 }, hoefe: { damals: 5 }, werkstoff: { damals: 4 }, kurios: { damals: 1 },
+    wohnungsnot: { damals: 128 }, arbeitslos: { damals: 40 }, truemmer: { damals: 47 }, hoefe: { damals: 5 }, werkstoff: { damals: 4 }, kurios: { damals: 1 }, baustelle: { damals: 7 },
   };
   it('jeder Vorwurf hat bei jeder Figur einen ganzen Satz, eine Lösung und meist einen Ort, witzig wie nüchtern', () => {
     for (const partei of PARTEIEN) for (const [art, rest] of Object.entries(VORRAT) as [Vorwurfsart, (typeof VORRAT)['wort']][]) {
@@ -798,7 +799,7 @@ describe('Was die Oberfläche zu sehen bekommt', () => {
       for (const x of [v, e]) {
         for (const t of [x.text, x.loesung, x.nachsatz ?? 'Ja.']) { expect(t, `${partei} ${art}`).not.toMatch(/undefined|NaN|[–—{}]| {2}/); expect(t, `${partei} ${art}`).toMatch(/[.!?“…]$/); }
         expect(x.stempel).toBeNull();
-        expect(x.ziel === null, art).toBe(art === 'schnaps' || art === 'kurios');
+        expect(x.ziel === null, art).toBe(['schnaps', 'kurios', 'baustelle'].includes(art));
         expect(x.balken === null, art).toBe(!(SORGEN as readonly string[]).includes(art));
         if (x.balken) { expect(x.balken.ziel).toBe(Math.floor(rest.damals / 3)); expect(x.loesung).toContain(`${x.balken.ziel}`); }
       }

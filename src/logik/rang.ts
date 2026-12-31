@@ -11,7 +11,7 @@ import { notiere } from './chronik';
 import { klemme } from './felder';
 import { weltstaaten } from './handel';
 import { eigenes, steuersumme } from './haushalt';
-import { anzahl, gebaeudeVon, monat, wohnraum } from './kennzahlen';
+import { anzahl, gebaeudeVon, monat, stellen, wohnraum } from './kennzahlen';
 import { melde } from './meldungen';
 import { regionenVon } from './regionen';
 import { stoss } from './stimmung';
@@ -59,6 +59,7 @@ const zielwort = (p: Partie): string => p.umfang === 'land' ? 'Ziel' : 'Staatszi
 /** Bis wann ein heute gewähltes Ziel geschafft sein muss. In `land` wird spätestens im Monat vor der Wahl abgerechnet, sonst zählt es für niemanden mehr. */
 const zielende = (p: Partie, s: Staat, was: Zielart): number => { const bis = monat(p) + ZIELE[was].monate; return p.umfang === 'land' && !p.frei ? Math.min(bis, s.politik.wahl - 1) : bis; };
 
+const hausstufen = (p: Partie, s: Staat): number[] => gebaeudeVon(p, s.nr).filter(g => g.typ === 'wohnhaus' && !g.bau).map(g => g.stufe ?? 1);
 /** Stand, an dem ein Ziel oder die Aufgabe eines Ministers gemessen wird */
 export function messe(p: Partie, s: Staat, was: Zielart): number {
   const eigene = regionenVon(p, s.nr).map(i => p.regionen[i]);
@@ -72,9 +73,11 @@ export function messe(p: Partie, s: Staat, was: Zielart): number {
     case 'volk': return s.einwohner;
     case 'licht': case 'landstrom': return strom(p, s.nr).erzeugt;
     case 'raeumen': return s.zaehler.geraeumt;
-    case 'landgueter': return s.zaehler.gueter;
+    case 'landgueter': case 'kuehlschrank': return s.zaehler.gueter;
     case 'wohnungen': return wohnraum(p, s.nr);
-    case 'guteHaeuser': return gebaeudeVon(p, s.nr).filter(g => g.typ === 'wohnhaus' && !g.bau && (g.stufe ?? 1) > 1).length;
+    case 'guteHaeuser': return hausstufen(p, s).filter(n => n > 1).length;
+    case 'fliesen': return hausstufen(p, s).filter(n => n === WOHNEN.stufen.length).length;
+    case 'werkbank': return stellen(p, s.nr);
     case 'brotvorrat': return s.vorrat.nahrung;
   }
 }
@@ -83,8 +86,8 @@ export const zielFortschritt = (p: Partie, s: Staat): number => s.ziel ? klemme(
 /** Ziele, die überhaupt erreichbar sind. Drei davon stehen zur Wahl und wechseln mit jedem Durchgang. */
 export function zielauswahl(p: Partie, s: Staat): Zielart[] {
   const eigene = regionenVon(p, s.nr).map(i => p.regionen[i]);
-  const geht = ZIELLISTE.filter(z => ZIELE[z].umfang === p.umfang && (p.umfang === 'europa' || z !== s.zielZuletzt && zielende(p, s, z) - monat(p) >= ZIELE[z].monate * ZIELREGEL.mindestfrist)).filter(z => z === 'raeumen' ? anzahl(p, s.nr, 'ruine') >= ZIELE.raeumen.menge : z === 'schienen' ? eigene.filter(r => r.verkehr < 2).length >= 2 : z === 'strassen' ? eigene.filter(r => !r.verkehr).length >= 3
-    : z === 'schulen' ? eigene.filter(r => !r.schule).length >= 2 : z === 'aufstieg' ? eigene.reduce((n, r) => n + 5 - r.stufe, -4) >= 3 : true);
+  const geht = ZIELLISTE.filter(z => ZIELE[z].umfang === p.umfang && (!zielwerte(z).spaeter || !!s.amtszeit) && (p.umfang === 'europa' || z !== s.zielZuletzt && zielende(p, s, z) - monat(p) >= ZIELE[z].monate * ZIELREGEL.mindestfrist)).filter(z => z === 'raeumen' ? anzahl(p, s.nr, 'ruine') >= ZIELE.raeumen.menge : z === 'schienen' ? eigene.filter(r => r.verkehr < 2).length >= 2 : z === 'strassen' ? eigene.filter(r => !r.verkehr).length >= 3
+    : z === 'schulen' ? eigene.filter(r => !r.schule).length >= 2 : z === 'aufstieg' ? eigene.reduce((n, r) => n + 5 - r.stufe, -4) >= 3 : z === 'fliesen' ? hausstufen(p, s).filter(n => n < WOHNEN.stufen.length).length >= ZIELE.fliesen.menge : true);
   return geht.map((_, i) => geht[(i + s.zielAb + s.nr * 3) % geht.length]).slice(0, ZIELREGEL.auswahl);
 }
 
@@ -92,11 +95,14 @@ export interface Zielaussicht { /** Monate bis zur Abrechnung */ in: number; bis
 /** Was ein Ziel heute bedeutet, bevor man es ausruft. Reine Abfrage. */
 export function zielaussicht(p: Partie, s: Staat, was: Zielart): Zielaussicht {
   const { menge } = ZIELE[was], bis = zielende(p, s, was), rest = bis - monat(p), heute = Math.floor(messe(p, s, was));
+  const jeMonat = (): string => `Nötig sind ${Math.ceil(menge / rest)} im Monat, zuletzt waren es ${Math.round(eigenes(s.vormonat, 'gueter'))}.`;
   const satz: Partial<Record<Zielart, () => string>> = {
     raeumen: () => `Das kostet zusammen ${menge * gebaeudeWerte('ruine').raeumen!.geld} Geld.`,
     wohnungen: () => `Das sind etwa ${Math.ceil(menge / WOHNEN.stufen[0].wohnraum)} neue Wohnhäuser. Auch bessere Häuser und neue Innenstädte zählen, dort passen mehr Menschen hinein.`,
     guteHaeuser: () => `Heute ${heute === 1 ? 'ist es eines' : `sind es ${heute || 'keine'}`}. Dafür müssen Nahrung, Kohle und Güter reichen.`,
-    landgueter: () => `Nötig sind ${Math.ceil(menge / rest)} im Monat, zuletzt waren es ${Math.round(eigenes(s.vormonat, 'gueter'))}.`,
+    landgueter: jeMonat, kuehlschrank: jeMonat,
+    fliesen: () => `Heute ${heute === 1 ? 'ist es eines' : `sind es ${heute || 'keine'}`}. Dafür müssen Nahrung, Kohle und Güter lange reichen.`,
+    werkbank: () => `Heute sind es ${heute}. Jeder neue Betrieb zählt.`,
     landstrom: () => `Das sind etwa ${Math.ceil(menge / (STROM.erzeugung.kraftwerk! * 0.9))} Kohlekraftwerke mit genug Kohle und Arbeitern.`,
     brotvorrat: () => `Heute liegen ${heute} im Lager.`,
   };

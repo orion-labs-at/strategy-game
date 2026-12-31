@@ -141,8 +141,28 @@ export const VORWURFTEXTE = {
     hofbund: 'Der Teppich im Ministerium ist zu weich. Da hört man ja nicht, wenn das Volk kommt.',
     nuechtern: 'Die Regierung macht vieles richtig. Ich könnte es auch.',
   },
+  baustelle: {
+    stichwort: 'die leere Baustelle', loesung: 'Sorg dafür, dass am großen Werk weitergebaut wird. Es fehlt {ware}.',
+    arbeiterpartei: 'Seit {n} Monaten steht der Kran. Die Leute stehen auch, aber beim Arbeitsamt.',
+    wirtschaft: '{n} Monate Stillstand. In meiner Fabrik hieße das Betriebsferien, und zwar unbezahlte.',
+    hofbund: 'Der Kran steht seit {n} Monaten. Eine Krähe hat drin gebrütet. Zwei Mal.',
+    nuechtern: 'Am großen Werk wird seit {n} Monaten nicht gebaut.',
+  },
 } as const satisfies Record<string, { stichwort: string; loesung: string; nuechtern: string } & Record<Oppositionspartei, string>>;
 export type Vorwurfsart = keyof typeof VORWURFTEXTE;
+
+/** Was ab der zweiten Amtszeit nicht vergessen ist. Die Sätze mit `witz` kommen nur dazu, wenn gescherzt werden darf. */
+export const ERINNERUNG = {
+  /** Vor dem teuersten Vorwurf der letzten Wahl, wenn er wieder auf dem Zettel steht */
+  wieder: 'Schon wieder: {text}',
+  /** Dieselbe Person tritt ein zweites Mal an. */
+  zurueck: 'Ich hatte vier Jahre Zeit zum Üben.', zurueckWitz: 'Der Spiegel sagt, ich gewinne.',
+  /** Dein Wort galt nach einem Jahr noch, oder es galt nicht mehr. */
+  gehalten: 'Na gut. „{titel}“ hat geklappt. Reden wir über den Rest.',
+  gebrochen: '„{titel}“ hieß es {jahr}. Ich habe den Zettel noch.', gebrochenWitz: 'Er ist vergilbt, das Versprechen auch.',
+  /** Was der leeren Baustelle fehlt */
+  ja: 'nur dein Ja', geld: 'Geld, {n} müssen dafür in der Kasse liegen',
+} as const;
 
 /** `kurz` steht als Schlagzeile hinter „{kurz-Name} {im}:“, `ganz` im Reiter Wahlkampf und in der Blase am Podest. Die Reihenfolge ist die der Reise. */
 export const REDEN = {
@@ -408,6 +428,10 @@ export const DUELLTEXTE = {
   kurios: {
     beleg: 'Darum kümmere ich mich persönlich. Gleich nach allem anderen.', zu: 'Da ist etwas dran. Ich habe es mir notiert.', dick: 'Das war Absicht. Fragt aber nicht, wessen.', probe: 'Der Hausmeister weiß von nichts',
     nuechtern: { beleg: 'Dann sind wir uns ja einig: Es geht voran.', zu: 'Da ist etwas dran. Ich lerne noch dazu.', dick: 'Besser als ich kann es niemand.', probe: 'Fehler macht auch diese Regierung' },
+  },
+  baustelle: {
+    beleg: 'Heute wird wieder gebaut. {n} von 40 Raten sind bezahlt.', zu: 'Das Geld war knapp. Da ging anderes vor.', dick: 'Der Kran ruht sich nur aus. Er hatte viel zu tragen.', probe: 'Der Kran war kerngesund',
+    nuechtern: { dick: 'Am großen Werk wurde immer gebaut.', probe: 'Am großen Werk wurde monatelang nicht gebaut' },
   },
   /** Worauf die Regierung stolz ist */
   stolz: {

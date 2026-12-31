@@ -116,7 +116,7 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
     return;
   }
   // Gemerkt wird, was der Wahlkampf versprach und offen ließ. Gleich danach ist es vergessen.
-  const merkt = wahlerinnerung(p, s);
+  const merkt = wahlerinnerung(p, s, gruende);
   schreibeUrteil(p, s, 'sieg');
   const mehr = s.bezirke.length > 1 ? ` Am stärksten warst du ${imBezirk(s.bezirke[stark].name)}, am schwächsten ${imBezirk(s.bezirke[schwach].name)}.` : '';
   melde(p, s.nr, `Wahl gewonnen mit ${komma(anteil)} %. Der Aufbaubund hat jetzt ${eigen} Sitze.${mehr}`, 'gut');
@@ -154,6 +154,7 @@ export function neuanfang(p: Partie): Ergebnis {
   for (const b of s.bezirke) { b.stimmung = je(GRUPPENLISTE, g => Math.max(b.stimmung[g], NEUANFANG.vertrauen)); b.nachhall = []; b.streik = null; b.streikAb = m + STREIK.pause; }
   q.gefahr = 0;
   q.versprechen = null;
+  delete q.wahlwort;
   q.zusagen = [];
   if (kostet) gibAus(s, 'entscheidungen', kostet);
   fasseZusammen(s);

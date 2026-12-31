@@ -93,6 +93,7 @@ export function landrat(p: Partie, sicht: Sicht = { voraus: 0, baugeld: R.baugel
 const ZIELHILFE: Partial<Record<Zielart, (v: Vorschlag) => boolean>> = {
   raeumen: v => v.problem === 'truemmer', wohnungen: v => v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus', guteHaeuser: v => v.problem === 'gueter',
   landgueter: v => v.problem === 'gueter' && v.aktion.art === 'bauen', landstrom: v => v.problem === 'strom', brotvorrat: v => v.problem === 'nahrung',
+  kuehlschrank: v => v.problem === 'gueter' && v.aktion.art === 'bauen', fliesen: v => v.problem === 'gueter', werkbank: v => hilftGegen(v, 'arbeitslos'),
 };
 /** Hast du ein Ziel ausgerufen, sagt sie dazu, was ihm hilft. Wichtiger wird es dadurch nicht: Satt und warm geht vor. */
 function hilfDemZiel({ s, liste }: Blick): void {

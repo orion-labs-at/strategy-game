@@ -6,6 +6,8 @@ export interface Zielwerte {
   ansehen: number;
   /** Zustimmung aller Gruppen, wenn es gelingt. Ohne Angabe gilt ZIELREGEL. */
   stimmung?: number;
+  /** Erst nach dem ersten Wahlsieg */
+  spaeter?: true;
 }
 
 /** Staatsziele: selbst gewählt, mit Frist. Wer liefert, gewinnt Zustimmung, in `europa` auch Ansehen. Gezählt wird ab dem Tag der Wahl. */
@@ -24,6 +26,9 @@ export const ZIELE = {
   gueter: { umfang: 'europa', titel: 'Volle Schaufenster', text: '120 Güter herstellen', menge: 120, monate: 30, ansehen: 9 },
   schulen: { umfang: 'europa', titel: 'Jedes Kind lernt lesen', text: 'Schulen in 2 weiteren Regionen', menge: 2, monate: 36, ansehen: 9 },
   volk: { umfang: 'europa', titel: 'Ein Land wächst', text: '30 Einwohner mehr in der Hauptstadt', menge: 30, monate: 36, ansehen: 8 },
+  kuehlschrank: { umfang: 'land', titel: 'Ein Kühlschrank in jeder Küche', text: '400 Güter herstellen', menge: 400, monate: 12, ansehen: 0, stimmung: 5, spaeter: true },
+  fliesen: { umfang: 'land', titel: 'Fliesen im Bad', text: '6 Häuser mehr auf der besten Stufe', menge: 6, monate: 18, ansehen: 0, stimmung: 5, spaeter: true },
+  werkbank: { umfang: 'land', titel: 'Jede Hand hat Arbeit', text: '40 Arbeitsplätze mehr', menge: 40, monate: 16, ansehen: 0, stimmung: 5, spaeter: true },
 } as const satisfies Record<string, Zielwerte>;
 export type Zielart = keyof typeof ZIELE;
 export const ZIELLISTE = Object.keys(ZIELE) as Zielart[];

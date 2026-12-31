@@ -341,7 +341,7 @@ export interface Amtszeit {
   antworten: Partial<Record<Ereignisart, number>>;
   /** Die höchste Stufe, die es von einem Gesetz je gab, und seit wann. `vorher`: was von der Freude über die Stufe davor noch übrig war */
   dank: Partial<Record<Gesetz, { stufe: number; seit: number; vorher?: number }>>;
-  /** Das Versprechen der letzten Wahl, sein Messwert am Wahltag und bis wann es noch einmal geprüft wird */
+  /** Das Versprechen der letzten Wahl, sein Messwert an dem Tag, an dem du es gabst, ob es am Wahltag gehalten war und wann es noch einmal geprüft wird */
   wort?: { was: Versprechen; stand: number; bis: number; hielt: boolean };
   /** Teuerster offener Vorwurf der letzten Wahl */
   lehre?: { art: Vorwurfsart; was?: string };
@@ -488,6 +488,8 @@ export interface Politik {
   redeAb: number;
   /** `stand` zählt, was beim Versprechen schon geschafft war. */
   versprechen: { was: Versprechen; bis: number; stand: number; /** Im Wahlkampf gegeben: Dann zählt es doppelt. */ wahl: boolean } | null;
+  /** Dein abgerechnetes Wahlversprechen. Steht nur im Monat vor der Wahl da, am Wahlabend übernimmt es die Amtszeit. */
+  wahlwort?: { was: Versprechen; stand: number; hielt: boolean };
   /** Monat der letzten Wahl, vor der du dich zu einem Versprechen geäußert hast */
   wahlrede: number;
   /** 0 bis 1. Wer Versprechen bricht, dem glaubt man weniger. */

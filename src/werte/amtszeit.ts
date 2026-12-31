@@ -1,6 +1,6 @@
 import type { Figur } from './figuren';
 import type { Amt, Aufgabe, MinisterNr } from './kabinett';
-import type { Gruppe } from './politik';
+import type { Gruppe, Versprechen } from './politik';
 import type { Thema } from './themen';
 
 /* Alles, was erst nach dem ersten Wahlsieg gilt: Wünsche, das große Werk, die Armee. Nur in `land`. */
@@ -164,6 +164,22 @@ export const DANK = { nach: 24, ueber: 12, rest: 0.2, titel: 'Das ist doch norma
 export const ZUZUG = { anteil: 0.006, ab: 0.6, spanne: 0.3, nach: 6, anlauf: 6 };
 /** Ab der dritten Amtszeit: Punkte je Monat bei allen Gruppen. Jeder sichtbare Erfolg nimmt einen zurück. */
 export const MUEDE = { abNr: 3, imMonat: 0.1, hoechstens: 4, grund: 'Zeit für etwas Neues' };
+
+/* ---------- Das Wort der letzten Wahl ---------- */
+
+/** Ein Jahr nach der Wahl wird das Wahlversprechen noch einmal geprüft. `wert`: Punkte bei allen, `glaube`: So viel Glaubwürdigkeit kostet es, wenn es dann nicht mehr stimmt. */
+export const WORT = {
+  /** Monate nach der Wahl, und so lange vorher steht es in der Zeitleiste */
+  nach: 12, vorher: 4,
+  /** Das ist erledigt, wenn es einmal geschafft war. */
+  einmal: ['neubau', 'truemmer'] as readonly Versprechen[],
+  glaube: -0.2,
+  gilt: { wert: 3, grund: 'Dein Wort gilt noch', text: 'Du hattest es versprochen, und es gilt noch: {titel}.' },
+  vorbei: { wert: -6, grund: 'Dein Wort galt nur kurz', text: 'Vor einem Jahr versprochen, heute nicht mehr wahr: {titel}.' },
+  spaet: { wert: 4, grund: 'Dein Wort, spät gehalten', text: 'Spät, aber gehalten: {titel}.' },
+  /** In der Zeitleiste, je nachdem, ob es am Wahltag gehalten war */
+  termin: { hielt: 'Ein Jahr nach der Wahl: Gilt „{titel}“ noch?', brach: 'Ein Jahr nach der Wahl: Ist „{titel}“ nachgeholt?' },
+};
 
 /* ---------- Die eigene Armee ---------- */
 

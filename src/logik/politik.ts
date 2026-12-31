@@ -5,6 +5,7 @@ import {
 import { PRESSE } from '../werte/presse';
 import { anzahlText, gross, imBezirk, inMonaten as in_ } from '../werte/themen';
 import { VOLK, WOHNEN } from '../werte/wirtschaft';
+import { zaehleErfolg } from './amtszeit';
 import { je, klemme } from './felder';
 import { druckeGegnerMonat, gegnerMonat } from './gegner';
 import { gewinnbremse, gibAus, saldo } from './haushalt';
@@ -245,18 +246,19 @@ export function versprich(p: Partie, s: Staat, was: Versprechen | 'keines'): Erg
   return { ok: true };
 }
 
-export function istErfuellt(p: Partie, s: Staat, was: Versprechen): boolean {
-  const R = VERSPRECHEN_REGEL, k = arbeitskraefte(p, s.nr), v = s.politik.versprechen?.was === was ? s.politik.versprechen : null;
+/** `ab`: der Stand, von dem an gezählt wird. Ohne Angabe der deines offenen Versprechens */
+export function istErfuellt(p: Partie, s: Staat, was: Versprechen, ab = s.politik.versprechen?.was === was ? s.politik.versprechen.stand : null): boolean {
+  const R = VERSPRECHEN_REGEL, k = arbeitskraefte(p, s.nr);
   switch (was) {
     case 'wohnraum': return s.bezirke.reduce((n, b) => n + b.suchende, 0) <= s.einwohner * R.ohneWohnung && wohnraum(p, s.nr) - s.einwohner >= R.freiePlaetze;
     case 'brot': return s.vorrat.nahrung >= brotsoll(p, s, was);
     case 'gueter': return s.politik.gueter >= R.gueter;
     case 'arbeit': return k > 0 && 1 - Math.min(k, stellen(p, s.nr)) / k <= R.ohneArbeit;
     // Gezählt wird erst ab dem Versprechen.
-    case 'truemmer': return !!v && s.zaehler.geraeumt - v.stand >= R.truemmer;
-    case 'neubau': return !!v && wohnraum(p, s.nr) - v.stand >= WAHLVERSPRECHEN.wohnraum;
-    case 'brotpreis': return !!v && s.hunger < 0.05 && s.vorrat.nahrung >= brotsoll(p, s, was) && s.steuern.verbrauch <= v.stand;
-    case 'keineSteuer': return !!v && standFuer(p, s, was) <= v.stand;
+    case 'truemmer': return ab !== null && s.zaehler.geraeumt - ab >= R.truemmer;
+    case 'neubau': return ab !== null && wohnraum(p, s.nr) - ab >= WAHLVERSPRECHEN.wohnraum;
+    case 'brotpreis': return ab !== null && s.hunger < 0.05 && s.vorrat.nahrung >= brotsoll(p, s, was) && s.steuern.verbrauch <= ab;
+    case 'keineSteuer': return ab !== null && standFuer(p, s, was) <= ab;
   }
 }
 
@@ -296,8 +298,10 @@ function pruefeZusagen(p: Partie, s: Staat): void {
     drucke(p, s, 'zusageGebrochen', -1, { pwer: wer, pwen: wen, pwem: wem });
   }
   if (q.versprechen && m >= q.versprechen.bis) {
-    const { was, wahl } = q.versprechen, { titel } = VERSPRECHEN[was], gehalten = istErfuellt(p, s, was), regel = wahl ? WAHLVERSPRECHEN : VERSPRECHEN_REGEL;
+    const { was, wahl, stand } = q.versprechen, { titel } = VERSPRECHEN[was], gehalten = istErfuellt(p, s, was), regel = wahl ? WAHLVERSPRECHEN : VERSPRECHEN_REGEL;
     q.versprechen = null;
+    if (wahl && p.umfang === 'land') q.wahlwort = { was, stand, hielt: gehalten };
+    if (gehalten) zaehleErfolg(s);
     stoss(s, gehalten ? 'Versprechen gehalten' : 'Versprechen gebrochen', gehalten ? regel.gehalten : regel.gebrochen);
     q.glaubwuerdig = klemme(q.glaubwuerdig + (gehalten ? 0.25 : -0.4), 0.1, 1);
     melde(p, s.nr, gehalten ? `Versprechen gehalten: ${titel}.` : `Versprechen gebrochen: ${titel}. Das Vertrauen bröckelt.`, gehalten ? 'gut' : 'warnung');

@@ -4,13 +4,14 @@
  */
 import { geltende, satireplatz, umzug, VOR_DER_STADT } from './kuriosesicht';
 import {
-  amWahltag, antragProblem, bestand, besterPlatz, besuchProblem, besuchswirkung, buendle, darfScherzen, datum, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, ganzeProzent, gebaeudeVon, geflunkert, gegenlauf, gegnerkosten, gesetzfaktor, haltungen, hofbezirk, istBelegt, istErledigt, istSorge, istStation, istVomTisch, istVon, kommtAn, landesecho,
-  missstaende, missstand, mitbringsel, monat, noetig, ofenvorrat, redengrund, reichtText, spalte, stadtlagen, stichwort, streikbezirk, vorschau, vorwurfsgrund, zehntelProzent, zeile, zeugensatz, zuHalbieren,
+  amWahltag, antragProblem, bestand, besterPlatz, besuchProblem, besuchswirkung, buendle, darfScherzen, datum, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, ganzeProzent, gebaeudeVon, geflunkert, gegenlauf, gegnerkosten, gesetzfaktor, haltungen, hofbezirk, istBelegt, istErledigt, istSorge, istStation, istVomTisch, istVon, kommtAn, landesecho, laufendesWerk,
+  missstaende, missstand, mitbringsel, monat, noetig, ofenvorrat, redengrund, reichtText, schonWieder, spalte, stadtlagen, stichwort, streikbezirk, vorschau, vorwurfsgrund, werkrate, zehntelProzent, zeile, zeugensatz, zuHalbieren,
   type Aktion, type Duell, type Duellausgang, type Gegenlauf, type Grund, type Partie, type Staat, type Station, type Vorwurf,
 } from './logik';
+import { WERKREGEL, WORT } from './werte/amtszeit';
 import { figurwerte, type Figur } from './werte/figuren';
 import { GEGNER as R, OHNE_FLUNKERN } from './werte/gegner';
-import { ABENDTEXTE, DUELLRAHMEN as D, EIGENES_GESETZ, gegnerfigur, GEGNERRAHMEN as T, gegnerworte, NACHSPIEL, REDEN, REDEN_NUECHTERN, SPRUCH_NUECHTERN, UEBERNAHME, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Duellfrage, type Vorwurfsart } from './werte/gegnertexte';
+import { ABENDTEXTE, DUELLRAHMEN as D, EIGENES_GESETZ, ERINNERUNG, gegnerfigur, GEGNERRAHMEN as T, gegnerworte, NACHSPIEL, REDEN, REDEN_NUECHTERN, SPRUCH_NUECHTERN, UEBERNAHME, UEBERNOMMENTEXTE, VERSPRECHENTEXTE, VORWURFTEXTE, type Duellfrage, type Vorwurfsart } from './werte/gegnertexte';
 import { GELAENDE, KARTENBREITE } from './werte/karte';
 import { gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, STIMMUNG, VERSPRECHEN, WAHL, type Gesetz, type Oppositionspartei, type Versprechen } from './werte/politik';
 import { schnapswerte, type Schnapsidee } from './werte/schnapsideen';
@@ -172,9 +173,26 @@ function zielFuer(p: Partie, s: Staat, { art, was }: Vorwurf): Beraterziel | nul
     case 'zeuge': return bezirk(s.bezirke.findIndex(b => b.name === figurwerte(was as Figur).bezirk));
     case 'truemmer': { const nr = schlimmster(missstaende(p, s, art)), g = gebaeudeVon(p, s.nr).find(x => x.typ === 'ruine' && !x.bau && p.bezirk[x.feld] === nr); return g ? { art: 'raeumen', gebaeude: g.nr, feld: g.feld } : null; }
     case 'hoefe': { const nr = hofbezirk(p, s), feld = nr < 0 ? -1 : besterPlatz(p, s.nr, 'bauernhof', nr); return feld < 0 ? bezirk(schlimmster(missstaende(p, s, art))) : { art: 'bauen', typ: 'bauernhof', feld }; }
-    case 'schnaps': case 'kurios': return null;
+    // Das große Werk zeigt die Karte selbst.
+    case 'schnaps': case 'kurios': case 'baustelle': return null;
     default: return bezirk(schlimmster(missstaende(p, s, art)));
   }
+}
+
+/** Wie die Prüfung deines Worts ein Jahr nach der letzten Wahl ausging. null, wenn es keins gab oder du es nur nicht nachgeholt hast */
+function wortVonDamals(p: Partie, { amtszeit: a }: Staat): { titel: string; wie: 'gehalten' | 'gebrochen'; monat: number; jahr: string } | null {
+  const c = a && p.chronik.find(x => (x.anlass === 'gehalten' || x.anlass === 'gebrochen') && x.monat === a.seit + WORT.nach && x.was !== undefined);
+  return c ? { titel: VERSPRECHEN[c.was as Versprechen].titel, wie: c.anlass as 'gehalten' | 'gebrochen', monat: c.monat, jahr: datum(a.seit).split(' ').at(-1)! } : null;
+}
+/** Womit die Figur antritt. Beim zweiten Mal und nach einem gehaltenen Wort weiß sie das noch. */
+function antrittssatz(p: Partie, s: Staat, partei: Oppositionspartei, ernst: boolean): string {
+  const E = ERINNERUNG, wort = wortVonDamals(p, s), wieder = s.amtszeit?.geschlagen.includes(partei), satz = wieder ? ernst ? E.zurueck : `${E.zurueck} ${E.zurueckWitz}` : ernst ? SPRUCH_NUECHTERN : gegnerfigur(partei).antritt;
+  return wort?.wie === 'gehalten' ? `${satz} ${fuelle(E.gehalten, wort)}` : satz;
+}
+/** Was der leeren Baustelle fehlt: Geld oder nur ein Wort von dir */
+function baustellenmangel(p: Partie, s: Staat): string {
+  const w = laufendesWerk(s);
+  return !w || w.halt ? ERINNERUNG.ja : fuelle(ERINNERUNG.geld, { n: Math.ceil(werkrate(p, s, w).preis + WERKREGEL.reserve) });
 }
 
 /** `zahl` steht im Satz der Figur. Im Büro ist es die vom Antritt, der Stand von heute steht darunter. */
@@ -185,11 +203,13 @@ function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ern
     n: art === 'steuer' && offen ? s.steuern[was as Steuer] : zahl,
     // Wie lange die Nahrung reicht, steht hier im selben Satz wie an der Ampel.
     ...(art === 'hunger' && { stand: s.hunger >= 0.05 ? T.hungrig : reichtText('Die Nahrung', vorschau(p, s.nr).reicht.nahrung) }), ...(art === 'kaelte' && { soll: ofenvorrat(p, s), da: Math.floor(s.vorrat.kohle) }),
-    ...(art === 'steuer' && { steuer: steuerwerte(was as Steuer).name, ueblich: steuerwerte(was as Steuer).ueblich }),
+    ...(art === 'steuer' && { steuer: steuerwerte(was as Steuer).name, ueblich: steuerwerte(was as Steuer).ueblich }), ...(art === 'baustelle' && { n: (v.weg ?? monat(p)) - war, ware: baustellenmangel(p, s) }),
     titel: art === 'wort' ? VERSPRECHEN[was as Versprechen].titel : art === 'schnaps' ? schnapswerte(was as Schnapsidee).titel : '',
   };
+  // Hielt dein Wort nur bis zum Jahr danach, hat die Figur den Zettel noch.
+  const damalsWort = art === 'wort' ? wortVonDamals(p, s) : null, satz = damalsWort?.monat === war ? fuelle(`${ERINNERUNG.gebrochen}${ernst ? '' : ` ${ERINNERUNG.gebrochenWitz}`}`, damalsWort) : fuelle(ernst ? texte.nuechtern : texte[partei], werte);
   return {
-    art, stichwort: stichwort(v), text: fuelle(ernst ? texte.nuechtern : texte[partei], werte), nachsatz: zeuge && !ernst ? zeugensatz(s, v) : null,
+    art, stichwort: stichwort(v), text: schonWieder(s, v) ? fuelle(ERINNERUNG.wieder, { text: satz }) : satz, nachsatz: zeuge && !ernst ? zeugensatz(s, v) : null,
     // Eine Schnapsidee ist auch ohne dein Zutun irgendwann vergessen. Dann steht da, warum.
     zugegeben: offen && v.zu ? T.halb : null, radio, loesung: offen ? fuelle(texte.loesung, werte) : art !== 'schnaps' ? '' : v.weg! - war >= R.schnapsMonate ? T.verjaehrt : T.kasseVoll,
     balken: offen && istSorge(art) ? { jetzt: missstand(p, s, art), damals, ziel } : null, punkte, stempel: offen ? null : T.stempel, ziel: offen ? zielFuer(p, s, v) : null,
@@ -218,7 +238,7 @@ function studioworte(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): Part
     return { kurz, kosten: Math.round(s.einwohner * (gesetzwerte(gesetz).stufen[stufe].kosten ?? 0) * gesetzfaktor(p)), monat: datum(s.politik.wechsel[gesetz]?.seit ?? monat(p)), ja: haltungen(p, s, gesetz, stufe).reduce((n, x) => n + x.ja, 0), noetig: noetig(gesetz) };
   }
   if (!v) return { kurz };
-  const { art, was, war, damals } = v, n = istSorge(art) ? missstand(p, s, art) : art === 'steuer' ? s.steuern[was as Steuer] : 0;
+  const { art, was, war, damals } = v, n = istSorge(art) ? missstand(p, s, art) : art === 'steuer' ? s.steuern[was as Steuer] : art === 'baustelle' ? s.werke?.at(-1)?.stand ?? 0 : 0;
   return {
     kurz, damals, n, monat: datum(war), heute: n > 1 ? `noch ${n}` : n ? 'nur noch einer' : 'keiner mehr', kasse: Math.floor(s.geld), anfang: p.anfang.truemmer, weg: (art === 'truemmer' ? p.anfang.truemmer : damals) - n,
     ...(art === 'steuer' && { steuer: steuerwerte(was as Steuer).name }), ...(art === 'zeuge' && { zeuge: figurwerte(was as Figur).name }), ...(art === 'schnaps' && { titel: schnapswerte(was as Schnapsidee).titel }),
@@ -233,7 +253,7 @@ function fuersRadio(p: Partie, s: Staat, g: Gegenlauf, v: Vorwurf): string | nul
 /** Dein Satz zu einem Beleg. War etwas erledigt und ist es heute nicht mehr, nennt er keine Zahl, die dagegen spricht. */
 function belegsatz(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage, ernst: boolean): string {
   const v = g.vorwuerfe.find(x => x.art === frage), worte = studioworte(p, s, g, frage);
-  if (v?.weg !== undefined && v.art !== 'zeuge' && !(istSorge(v.art) ? missstand(p, s, v.art) <= v.damals * R.beleg : istErledigt(p, s, v))) return fuelle(D.belegFrueher, { ...worte, monat: datum(v.weg) });
+  if (v?.weg !== undefined && v.art !== 'zeuge' && !(istSorge(v.art) ? missstand(p, s, v.art) <= v.damals * R.beleg : istErledigt(p, s, v) && (v.art !== 'baustelle' || !!laufendesWerk(s)))) return fuelle(D.belegFrueher, { ...worte, monat: datum(v.weg) });
   return v?.art === 'schnaps' && s.geld < R.schnapsKasse ? D.belegVerjaehrt : fuelle(duelltexte(g, frage, ernst).beleg, worte);
 }
 
@@ -319,11 +339,11 @@ function termin(p: Partie, s: Staat, alle: readonly Station[], g: Gegenlauf): Re
 export function gegner(p: Partie, nuechtern: boolean): Gegenkandidat | null {
   const s = p.staaten[SPIELER], g = gegenlauf(s), m = monat(p);
   if (!g) return null;
-  const { partei, vorwuerfe, reise } = g, { ganz, kurz, von, er, steckbrief, antritt } = gegnerfigur(partei), still = !darfScherzen(p, s), ernst = nuechtern || still, beginn = g.wahl - R.reden[0], schonzeit = m < beginn;
+  const { partei, vorwuerfe, reise } = g, { ganz, kurz, von, er, steckbrief } = gegnerfigur(partei), still = !darfScherzen(p, s), ernst = nuechtern || still, beginn = g.wahl - R.reden[0], schonzeit = m < beginn;
   const offen = vorwuerfe.filter(v => v.weg === undefined), wirksam = offen.filter(v => v.art !== 'kurios').length, kosten = gegnerkosten(s);
   const zettel = [...offen, ...vorwuerfe.filter(v => v.weg !== undefined)], [reden, ...je] = aufgeteilt([redengrund(g), ...zettel.map(v => vorwurfsgrund(g, v))].map(x => Math.max(0, gegnerkosten(s, x))), zehntel(kosten));
   return {
-    partei, ganz, kurz, von, er, farbe: PARTEIEN[partei].farbe, steckbrief: ernst ? `${steckbrief.slice(0, steckbrief.indexOf('.') + 1)}${nuechtern ? '' : ` ${fuelle(T.nuechtern, { er })}`}` : steckbrief, spruch: ernst ? SPRUCH_NUECHTERN : antritt,
+    partei, ganz, kurz, von, er, farbe: PARTEIEN[partei].farbe, steckbrief: ernst ? `${steckbrief.slice(0, steckbrief.indexOf('.') + 1)}${nuechtern ? '' : ` ${fuelle(T.nuechtern, { er })}`}` : steckbrief, spruch: antrittssatz(p, s, partei, ernst),
     // Geknickt ist, wem du etwas weggenommen hast oder wer im Radio verlor. In der Not lacht niemand vom Plakat.
     laune: still || g.duell && duellstand(g.duell).ausgang === 'gut' || offen.length * 2 <= vorwuerfe.length ? 'geknickt' : 'zuversichtlich',
     punkte: zehntel(kosten), reden, gedeckelt: kosten >= R.deckel - 1e-6, schonzeit,

@@ -17,6 +17,8 @@ export const GEGNER = {
   zugegeben: 0.5,
   /** Eine Sorge wird zum Vorwurf, wenn sie die Gruppe so viele Punkte kostet und die Zahl mindestens so groß ist. */
   sorgeAb: 1.5, zahlAb: 3,
+  /** Ab der zweiten Amtszeit: Findet die Figur nichts, sucht sie im ganzen Land. So stark zählt eine Sorge dann, und so oft verliert jemand gegen dich, bevor die Partei jemand anderen schickt. */
+  imLand: 0.7, aufgabe: 2,
   /** Bei einem Drittel der alten Zahl ist eine Sorge erledigt, bei der Hälfte hast du im Radio einen Beleg. */
   geloest: 1 / 3, beleg: 1 / 2,
   /** Eine Steuer ist ein Thema, wenn sie so viele Punkte über dem Üblichen liegt. */
