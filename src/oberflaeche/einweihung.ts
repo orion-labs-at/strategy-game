@@ -18,6 +18,8 @@ export class Einweihung {
   private readonly gedrueckt = druckwaechter(this.kasten);
   /** Werk, das schon von selbst gefragt hat */
   private gefragt = '';
+  /** Beim letzten Blick hing das Band noch */
+  private hing = false;
   private zeigt: Ansicht | null = null;
   private danach: { text: string; bis: number } | null = null;
   private frischBis = 0;
@@ -29,13 +31,16 @@ export class Einweihung {
   }
 
   get liegt(): boolean { return !this.kasten.hidden; }
-  vergiss(): void { this.gefragt = ''; this.lege(); }
+  vergiss(): void { this.gefragt = ''; this.hing = false; this.lege(); }
 
   /** Aus Auskunft und Zeitleiste */
   oeffne(): void { this.nimm(this.leitstand.spiel.einweihung()); this.aktualisiere(); this.kasten.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }); }
 
   aktualisiere(): void {
-    const { leitstand: l } = this, jetzt = performance.now(), warten = l.verdeckt || !!l.bauTyp || l.menue.offen || l.ende.offen || l.akte.offen || l.buch.offen || !!l.warum.wert, haengt = l.werke.at(-1)?.einweihen;
+    const { leitstand: l } = this, jetzt = performance.now(), warten = l.verdeckt || !!l.bauTyp || l.menue.offen || l.ende.offen || l.akte.offen || l.buch.offen || !!l.warum.wert, werk = l.werke.at(-1), haengt = !!werk?.einweihen;
+    // Gefeiert wird auch, wenn niemand antwortet und die Baustelle selbst schneidet.
+    if (this.hing && !haengt && werk) l.buehne.weiheEin(werk.was);
+    this.hing = haengt;
     if (this.danach && jetzt > this.danach.bis) this.lege();
     if (this.zeigt && !this.danach && !haengt) this.lege();
     if (haengt && !this.zeigt && !warten) {
@@ -82,7 +87,6 @@ export class Einweihung {
     this.zeigt = e;
     l.schlange.ruhe(DANACH_MS);
     l.zeigeWerk(e.was, true);
-    l.buehne.weiheEin(e.was);
     this.stand = '';
     this.aktualisiere();
     this.kasten.querySelector<HTMLElement>('.zu')?.focus({ preventScroll: true });

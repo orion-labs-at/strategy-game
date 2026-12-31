@@ -315,7 +315,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-Typen und Tests laufen ohne Fehler: 1138 Tests in 48 Dateien, gefahren in vier Teilen. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
+Typen und Tests laufen ohne Fehler: 1160 Tests in 49 Dateien, gefahren in vier Teilen. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
@@ -1364,7 +1364,7 @@ Eines je Amtszeit, höchstens drei in einer Partie, und erst wieder nach dem nä
 - **Auskunft am Bauplatz:** Ein Klick auf Baustelle, Fahrbahn oder das fertige Werk zeigt Stufe, Grund für einen Stillstand, Vorteil, Ausgaben und Termin. Dort lässt sich der Bau anhalten und wieder aufnehmen. Beides kostet nichts
 - **Halber Vorteil** nach drei Stufen, der ganze am Ende
 - **Beifall:** je Stufe 1,5 Punkte bei allen, für das fertige Werk 5. Beides klingt ab. Anhalten und Weiterbauen bringt nichts
-- **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Auf der Karte wird dann gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen
+- **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Auf der Karte wird in jedem Fall gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen
 - **Platz:** höchstens 8 Felder vom Stadtkern, im selben Bezirk, nicht auf Bodenschätzen oder Wegen. Wald wird gerodet. Danach baut dort niemand mehr, auch kein Minister. Gibt es keinen Platz, fehlt nur dieses eine Werk
 - **Regler „Wenig“:** Hast du nach 6 Monaten nichts gewählt, beginnt der Minister für Wirtschaft mit dem günstigsten
 
