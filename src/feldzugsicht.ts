@@ -359,11 +359,12 @@ export function tisch(p: Partie): Tischsicht | null {
   const f = feldzugVon(p); if (!f) return null;
   /* Was auf der Waage liegt, steht in runden Zahlen da. Sonst könnte man seinen Kriegswillen zurückrechnen. */
   const a = angebot(f, 0), grob: Feldzug = { ...f, wille: [f.wille[0], seinWille(f)] }, kosten = (s: Seite): number => f.ziele[s].reduce((n, id) => n + zielpreis(f, id), 0), zug = (s: Seite): number => Math.max(0, druck(grob, s).summe) / kosten(s);
-  const ziele = (s: Seite): { id: string; name: string; preis: number; geht: boolean }[] => { const geht = durchsetzbar(f, s); return f.ziele[s].map(id => ({ id, name: ZIELNAMEN[id], preis: zielpreis(f, id), geht: geht.includes(id) })); };
+  /* Liegt ein Angebot da, gilt nur, was darin steht: Beim Waffenstillstand gibt niemand etwas her. */
+  const ziele = (s: Seite): { id: string; name: string; preis: number; geht: boolean }[] => { const geht = a ? (a.was === 'niederlage') === (s === 1) ? a.ziele : [] : durchsetzbar(f, s); return f.ziele[s].map(id => ({ id, name: ZIELNAMEN[id], preis: zielpreis(f, id), geht: geht.includes(id) })); };
   return {
     deine: ziele(0), seine: ziele(1).map(({ id, name, geht }) => ({ id, name, geht })), waage: klemme(zug(0) - zug(1), -1, 1), gruende: gruende(Object.fromEntries(druck(grob, 0).gruende) as Record<Druckgrund, number>, DRUCKGRUENDE),
     angebot: a && { was: a.was, ziele: a.ziele.map(id => ZIELNAMEN[id]), rat: a.rat }, erSagt: !a ? durchsetzbar(f, 0).length ? TISCH.offen : TISCH.stur : a.was === 'waffenstillstand' ? TISCH.matt : a.was === 'niederlage' ? TISCH.offen : TISCH.gibtNach,
-    unterWaage: !a ? TISCH.zuWenig : a.was === 'niederlage' ? TISCH.seins : a.was === 'sieg' ? TISCH.alles : TISCH.koennte,
+    unterWaage: !a ? TISCH.zuWenig : a.was === 'niederlage' ? TISCH.seins : a.was === 'sieg' ? TISCH.alles : a.was === 'waffenstillstand' ? LINIE_BLEIBT : TISCH.koennte,
   };
 }
 

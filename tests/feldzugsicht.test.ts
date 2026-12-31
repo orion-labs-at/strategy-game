@@ -116,6 +116,21 @@ describe('Vorschau und Leiste', () => {
     expect(kriegstempo(p)).toBe(1); const ziel = besterStoss(f, 0)!.ziel; befiehl(p, { art: 'auftrag', ort: ziel }); expect(kriegstempo(p)).toBe(3); expect(kriegsleiste(p)!.auftrag).toMatchObject({ ort: ziel }); expect(kriegsbild(p)!.auftrag).toBe(ziel);
     befiehl(p, { art: 'auftrag', ort: null }); befiehl(p, { art: 'stufe', abschnitt: 0, stufe: 'fragMich' }); expect(kriegstempo(p)).toBe(3);
   });
+  it('Am Tisch gibt er genau das her, was unterschrieben wird', () => {
+    const arten = new Set<string>();
+    for (let n = 1; n <= 24 && arten.size < 4; n++) imKrieg(n, 1500, (p, f) => { if (f.offen?.id !== 'frieden') return; const { angebot, deine, seine } = tisch(p)!; if (!angebot) return; arten.add(angebot.was); expect([...deine, ...seine].filter(z => z.geht).map(z => z.name).sort()).toEqual([...angebot.ziele].sort()); });
+    expect(arten).toEqual(new Set(['sieg', 'teilerfolg', 'waffenstillstand', 'niederlage']));
+  }, 60_000);
+  it('Sein Auftrag meldet sich einmal, nicht zweimal', () => {
+    let fertig = 0;
+    for (let n = 1; n <= 6; n++) {
+      const da = new Map<string, { ort: number | null; text: string }>();
+      imKrieg(n, 700, (p, f) => { for (const m of funk(p, p.takt - 3)) da.set(m.schluessel, m); if (f.auftrag < 0 && f.takt % 96 === 20) { const s = besterStoss(f, 0); if (s) befiehl(p, { art: 'auftrag', ort: s.ziel }); } });
+      const l = [...da].map(([k, m]) => ({ ...m, takt: parseInt(k) }));
+      for (const m of l) if (m.text.endsWith('Wohin jetzt?')) { fertig++; expect(l.filter(x => x.ort === m.ort && x.text.endsWith('genommen.') && x.takt > m.takt - 12 && x.takt <= m.takt)).toEqual([]); }
+    }
+    expect(fertig).toBeGreaterThan(3);
+  }, 60_000);
   it('Der Funk meldet Neues einmal, das Neueste zuerst', () => {
     const { p, f } = imKrieg(28, 700); const l = funk(p, -1e9); expect(l.length).toBeGreaterThan(0); expect(l.length).toBeLessThanOrEqual(4); expect(new Set(l.map(m => m.schluessel)).size).toBe(l.length);
     const takte = l.map(m => parseInt(m.schluessel)); expect(takte).toEqual([...takte].sort((a, b) => b - a)); expect(funk(p, p.takt - f.takt + takte[0])).toEqual([]);
