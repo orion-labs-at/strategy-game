@@ -218,7 +218,7 @@ export class Buehne {
     });
     if (krieg) { this.kriegsbild!.gruppe.visible = !stimmung; this.kriegsbild!.zeichne(krieg, a.uhr, this.kamera.weite, tag.nacht); }
     this.werke.zeichne({ werke: a.werke ?? [], karte, sekunden: a.sekunden, spielsekunden: a.spielsekunden, uhr: a.uhr, ruhig: !!this.ruhig?.matches });
-    this.armee.zeichne({ armee: a.armee ?? null, karte, farbe, sekunden: a.sekunden, uhr: a.uhr, ruhig: !!this.ruhig?.matches });
+    this.armee.zeichne({ armee: a.armee ?? null, karte, sekunden: a.sekunden, uhr: a.uhr, ruhig: !!this.ruhig?.matches });
     const schnitt = this.werke.schnitt();
     if (schnitt) for (const s of [-1, 1]) this.feiere(schnitt.x + s * schnitt.band * Math.cos(schnitt.winkel), schnitt.y - s * schnitt.band * Math.sin(schnitt.winkel), 0, 0.6);
     this.leuchte(tag.nacht);

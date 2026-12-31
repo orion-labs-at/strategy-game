@@ -8,7 +8,7 @@ import { rohbau } from './werke';
 
 /* Das Feld bei Bremen auf der Karte: vier Pflöcke, ein Sportplatz oder die Kaserne. Was dort steht, sagt `Armeefeld`. Je Zustand ein einziges Netz, auch mit Fahne, Lastern und Zuschauern. */
 
-export interface Armeeauftrag { armee: Armeefeld | null; karte: Karte; farbe: string; sekunden: number; uhr: number; ruhig: boolean }
+export interface Armeeauftrag { armee: Armeefeld | null; karte: Karte; sekunden: number; uhr: number; ruhig: boolean }
 
 /** So schnell folgt das Bild der Sicht. Der Sportplatz steht damit in wenigen Sekunden. */
 const FOLGT = 1.1;
@@ -73,19 +73,19 @@ export class Armeebild {
     this.schatten = baustellenschatten(l);
   }
 
-  zeichne({ armee: a, karte, farbe, sekunden, uhr, ruhig }: Armeeauftrag): void {
-    const sofort = this.erst || ruhig, fuer = a ? `${a.steht}/${a.feld}/${farbe}` : '';
+  zeichne({ armee: a, karte, sekunden, uhr, ruhig }: Armeeauftrag): void {
+    const sofort = this.erst || ruhig, fuer = a ? `${a.steht}/${a.feld}/${a.fahne}` : '';
     this.wind.value = uhr;
     this.breite = karte.breite;
     this.erst = false;
-    if (fuer !== this.fuer) { this.fuer = fuer; this.raeume(); if (a) this.baue(a, farbe); this.stand = -1; }
+    if (fuer !== this.fuer) { this.fuer = fuer; this.raeume(); if (a) this.baue(a); this.stand = -1; }
     this.zeigt = a;
     if (!a || !this.netz) return;
     const soll = feldstand(a), von = Math.max(0, this.stand), neu = sofort || Math.abs(soll - von) < 0.002 ? soll : von + (soll - von) * (1 - Math.exp(-sekunden * FOLGT)), hell = a.steht === 'kaserne' ? HELL[Math.min(a.divisionen, HELL.length - 1)] : 0.7;
     if (neu !== this.stand || hell !== this.schnitt.getX(0)) { this.stand = neu; this.schnitt.setXY(0, hell, neu); this.schnitt.needsUpdate = true; this.netz.geometry.setDrawRange(0, neu < BAUSTELLE_BIS ? Infinity : this.ecken); }
   }
 
-  private baue({ steht, feld, felder }: Armeefeld, farbe: string): void {
+  private baue({ steht, feld, felder, fahne }: Armeefeld): void {
     const { relief, breite: n } = this, x = feld % n + (Math.sqrt(felder.length) - 1) / 2, y = Math.floor(feld / n) + (Math.sqrt(felder.length) - 1) / 2, mitte = relief.hoehe(x, y);
     let hoch = mitte;
     this.turnt.value = steht === 'sportplatz' ? 1 : 0;
@@ -93,7 +93,7 @@ export class Armeebild {
     if (steht !== 'pfloecke') { for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) hoch = Math.max(hoch, relief.hoehe(x + dx * 0.47, y + dy * 0.47)); hoch = Math.min(hoch, mitte + 0.24); }
     this.gruppe.position.set(x, hoch, y);
     this.ecken = Infinity;
-    this.netz = rohbau(m => { if (steht === 'kaserne') this.ecken = kaserne(m, farbe); else if (steht === 'sportplatz') sportplatz(m); else pfloecke(m, (a, b) => relief.hoehe(x + a, y + b) - mitte); }, this.stoff, this.schatten, this.schnitt);
+    this.netz = rohbau(m => { if (steht === 'kaserne') this.ecken = kaserne(m, fahne); else if (steht === 'sportplatz') sportplatz(m); else pfloecke(m, (a, b) => relief.hoehe(x + a, y + b) - mitte); }, this.stoff, this.schatten, this.schnitt);
     this.gruppe.add(this.netz);
   }
 

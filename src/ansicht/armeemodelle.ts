@@ -1,3 +1,4 @@
+import type { Armeefeld } from '../schnittstelle';
 import { baum, BETON, GLAS, HOLZ, HOLZ_DUNKEL, laterne, LAUB, LICHT, marktstand, TUER, WEISS, zaun, ZIEGEL } from './bauteile';
 import { ton } from './farben';
 import { Modell } from './modell';
@@ -64,11 +65,11 @@ const laster = (m: Modell, x: number, z: number, winkel: number): void => {
 
 /** So hoch hängt die Fahne, und hier steht ihr Mast */
 export const MAST = { x: 0, z: -0.2, ab: 0.62, hoch: 0.84 } as const;
-/** Fahne in Landesfarben, in Streifen, damit sie weht */
-function fahnentuch(m: Modell, farbe: string): void {
+/** Fahne des Landes, von oben nach unten drei Farben. In Streifen, damit sie weht */
+function fahnentuch(m: Modell, farben: Armeefeld['fahne']): void {
   const n = 7, w = 0.3 / n, h = 0.068, y = 0.02 + MAST.ab;
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) for (const s of [1, -1]) {
-    const a = MAST.x + 0.008 + i * w, b = a + w, u = y + k * h, o = u + h, z = MAST.z + s * 0.0025, hex = k === 1 ? '#fbf6e8' : farbe;
+    const a = MAST.x + 0.008 + i * w, b = a + w, u = y + k * h, o = u + h, z = MAST.z + s * 0.0025, hex = farben[2 - k];
     if (s > 0) m.flaeche([a, u, z], [b, u, z], [b, o, z], [a, o, z], hex); else m.flaeche([b, u, z], [a, u, z], [a, o, z], [b, o, z], hex);
   }
 }
@@ -78,7 +79,7 @@ export const HOF = { x: 0.07, z: 0.2, breit: 0.66, tief: 0.42 } as const;
 /** Bis hierhin liegen Bretter und Ziegel im Hof. */
 export const BAUSTELLE_BIS = 0.9;
 /** Drei Häuser um einen Hof, vorn Zaun, Wache und Schranke. Kein Abzeichen und keine Waffe, nur Fahne, Laster und Leute. Heraus kommt, wie viele Ecken nach dem Bau noch gebraucht werden. */
-export function kaserne(m: Modell, farbe: string): number {
+export function kaserne(m: Modell, fahne: Armeefeld['fahne']): number {
   m.quader(0, -0.6, 0, 1.96, 0.62, 1.96, HANG, RASEN);
   m.waechst(0, 0, 1, () => { platte(m, 0, 0.1, 1.24, 1.2, KIES, 0.0205); platte(m, 0, 0.86, 0.22, 0.24, KIES, 0.0205); });
   // Fundamente zuerst, damit vom ersten Monat an zu sehen ist, was es wird
@@ -101,7 +102,7 @@ export function kaserne(m: Modell, farbe: string): number {
     for (const [x, z, h] of [[-0.86, 0.72, 0.3], [-0.68, 0.8, 0.25], [0.84, 0.74, 0.32], [0.66, 0.82, 0.24], [0.52, -0.42, 0.24]] as const) baum(m, x, z, h, LAUB);
     mensch(m, 0.02, 0.88, '#66705a'); mensch(m, 0.13, 0.78, '#66705a'); mensch(m, -0.36, -0.02, LEUTE[2]);
   });
-  m.waechst(0.96, 0.96, 1, () => fahnentuch(m, farbe));
+  m.waechst(0.96, 0.96, 1, () => fahnentuch(m, fahne));
   // Zweite Division: Fahrzeughalle, Fahrräder und die Kantine draußen
   m.waechst(1.5, 2, 0.3, () => {
     m.quader(-0.46, 0.02, 0.62, 0.36, 0.13, 0.22, '#cfc4a6').satteldach(-0.46, 0.15, 0.62, 0.36, 0.075, 0.22, '#6d7f86', '#cfc4a6', 0.02);

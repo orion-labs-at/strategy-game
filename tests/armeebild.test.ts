@@ -8,15 +8,16 @@ import { Relief } from '../src/ansicht/relief';
 import { neuesSpiel, type Armeefeld } from '../src/schnittstelle';
 import { WEHR } from '../src/werte/amtszeit';
 
+const FAHNE: Armeefeld['fahne'] = ['#1d1d1b', '#b3261e', '#e0aa2e'];
 const punkte = (bau: (m: Modell) => void): { x: number; y: number; z: number; reife: number }[] => {
   const m = new Modell(); bau(m);
   const g = m.geometrie(true), p = g.getAttribute('position'), r = g.getAttribute('reife');
   return Array.from({ length: p.count }, (_, i) => ({ x: p.getX(i), y: p.getY(i), z: p.getZ(i), reife: r.getX(i) }));
 };
-const KASERNE = punkte(m => { kaserne(m, '#234432'); }), SPORT = punkte(sportplatz);
+const KASERNE = punkte(m => { kaserne(m, FAHNE); }), SPORT = punkte(sportplatz);
 /** Wie der Shader: bis hierhin gebaut, und unter -2 liegt die Baustelle */
 const zuSehen = (fortschritt: number): number => KASERNE.filter(p => p.reife > -1.5 ? p.reife <= fortschritt : fortschritt < -2 - p.reife).length;
-const feld = (steht: Armeefeld['steht'], divisionen = 0, bau = 1): Armeefeld => ({ steht, stadt: 'Bremen', feld: 685, felder: [685, 686, 745, 746], bau, divisionen });
+const feld = (steht: Armeefeld['steht'], divisionen = 0, bau = 1): Armeefeld => ({ steht, stadt: 'Bremen', feld: 685, felder: [685, 686, 745, 746], bau, divisionen, fahne: FAHNE });
 
 describe('Die Modelle auf dem Feld bei Bremen', () => {
   it.each([['Pflöcke', punkte(m => { pfloecke(m); }), 800], ['Sportplatz', SPORT, 4200], ['Kaserne', KASERNE, 4500]] as const)('bleiben auf ihren vier Feldern und sparsam: %s', (_, alle, dreiecke) => {
@@ -26,7 +27,7 @@ describe('Die Modelle auf dem Feld bei Bremen', () => {
   it('wird mit jeder Division belebter und verliert dabei nichts, nur die Baustelle wird weggeräumt', () => {
     const fertig = Array.from({ length: WEHR.soll }, (_, i) => zuSehen(feldstand(feld('kaserne', i + 1))));
     for (let i = 1; i < fertig.length; i++) expect(fertig[i]).toBeGreaterThan(fertig[i - 1] + 100);
-    const m = new Modell(), bleibt = kaserne(m, '#234432');
+    const m = new Modell(), bleibt = kaserne(m, FAHNE);
     expect(KASERNE.slice(0, bleibt).every(p => p.reife > -1.5)).toBe(true);
     expect(KASERNE.slice(bleibt).every(p => Math.abs(p.reife + 2 + BAUSTELLE_BIS) < 1e-6)).toBe(true);
     expect(m.ecken).toBeGreaterThan(bleibt);
@@ -60,7 +61,7 @@ describe('Der Hof der Kaserne', () => {
 
 describe('Das Feld auf der Karte', () => {
   const karte = neuesSpiel(2).karte(), licht = { uNacht: { value: 0 }, uGross: { value: 1 } };
-  const neu = (): [Armeebild, (a: Armeefeld | null, ruhig?: boolean) => void] => { const b = new Armeebild(new Relief(karte), licht); return [b, (armee, ruhig = true) => b.zeichne({ armee, karte, farbe: '#234432', sekunden: 0.1, uhr: 2, ruhig })]; };
+  const neu = (): [Armeebild, (a: Armeefeld | null, ruhig?: boolean) => void] => { const b = new Armeebild(new Relief(karte), licht); return [b, (armee, ruhig = true) => b.zeichne({ armee, karte, sekunden: 0.1, uhr: 2, ruhig })]; };
   const netze = (b: Armeebild): InstancedMesh[] => b.gruppe.children.filter((n): n is InstancedMesh => n instanceof InstancedMesh);
   it('zeigt nichts, dann je Zustand genau ein Netz, und räumt das alte weg', () => {
     const [b, zeige] = neu(), weg: string[] = [];

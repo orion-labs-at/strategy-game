@@ -110,6 +110,8 @@ export interface Armeefeld {
   feld: number; felder: readonly number[];
   /** Kaserne: 0 am Tag des Ja, 1 sobald die erste Division einzieht. Sonst immer 1 */
   bau: number; divisionen: number;
+  /** Die drei Farben der Fahne aus deinem Landesprofil */
+  fahne: readonly [string, string, string];
 }
 
 const spieler = (p: Partie): Staat => p.staaten[SPIELER];
@@ -211,11 +213,11 @@ export function wehr(p: Partie): Wehransicht | null {
 }
 /** null, bevor vermessen ist, und wenn sich nirgends Platz fand. Kostet fast nichts. */
 export function armeefeld(p: Partie): Armeefeld | null {
-  const { wehr: w, amtszeit: a } = spieler(p), feld = w ? w.feld : a?.vermessen ?? -1;
+  const { wehr: w, amtszeit: a, profil } = spieler(p), feld = w ? w.feld : a?.vermessen ?? -1;
   if (feld < 0) return null;
   // Wer im Krieg alle Divisionen verliert, behält die Gebäude.
   return {
-    steht: w ? 'kaserne' : a!.themen.find(t => t.was === 'armee')?.wahl === 1 ? 'sportplatz' : 'pfloecke', stadt: stadtBei(p, feld), feld, felder: quadrat(feld, 2), divisionen: w?.divisionen ?? 0,
+    steht: w ? 'kaserne' : a!.themen.find(t => t.was === 'armee')?.wahl === 1 ? 'sportplatz' : 'pfloecke', stadt: stadtBei(p, feld), feld, felder: quadrat(feld, 2), divisionen: w?.divisionen ?? 0, fahne: profil.flagge.farben,
     bau: !w || w.divisionen > 0 || w.naechster > w.ja + WEHR.alle ? 1 : Math.min(0.9, (monat(p) - w.ja) / WEHR.alle),
   };
 }
