@@ -40,7 +40,7 @@ const o = (id: string, name: string, x: number, y: number, boden: Boden, heimat:
 const s = (von: string, nach: string, art: Streckenart, fluss?: true): Strecke => ({ von, nach, art, ...fluss && { fluss } });
 
 export const OSTWALD: Feldzugkarte = {
-  id: 'ostwald', abschnitte: ['Norden', 'Donau', 'Süden'], fenster: [33, 35, 49, 54], mahnmal: [46.5, 48.5],
+  id: 'ostwald', abschnitte: ['Norden', 'Donau', 'Süden'], fenster: [33, 35, 49, 54], mahnmal: [45.4, 48.4],
   orte: [
     o('nuernberg', 'Nürnberg', 35, 42, 'stadt', 0, 1, 5, { lager: 12, quelle: 12 }),
     o('bayreuth', 'Bayreuth', 37, 38, 'flach', 0, 0, 4, { lager: 6, quelle: 4 }),

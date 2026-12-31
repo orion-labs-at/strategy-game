@@ -6,7 +6,8 @@ import { KARTEN, lebt, zwischen } from './stand';
 import type { Feldzug, Frageart, Was } from './typen';
 
 const WAS: readonly Was[] = ['genommen', 'abgewehrt', 'kessel', 'ergeben', 'zerschlagen', 'geraeumt', 'auftragFertig', 'auftragVerbaut'], ARTEN: readonly Frageart[] = ['kriegsrat', 'stadt', 'nachstoss', 'reserven', 'frieden'];
-const zahl = (x: unknown, von = 0, bis = Infinity): boolean => typeof x === 'number' && Number.isFinite(x) && x >= von && x <= bis;
+/** Mit Luft für Rundungsreste wie 1,0000000000000002 */
+const zahl = (x: unknown, von = 0, bis = Infinity): boolean => typeof x === 'number' && Number.isFinite(x) && x >= von - 1e-6 && x <= bis + 1e-6;
 const ganz = (x: unknown, von = 0, bis = Infinity): boolean => zahl(x, von, bis) && Number.isInteger(x);
 const kennt = (l: readonly unknown[], x: unknown): boolean => l.includes(x);
 const liste = <T>(l: readonly T[], ok: (x: T, i: number) => boolean, lang?: number): boolean => Array.isArray(l) && (lang === undefined || l.length === lang) && l.every(ok);
@@ -28,7 +29,7 @@ export function feldzugHeil(f: Feldzug): boolean {
     && liste(f.mittel, mittel, 2) && liste(f.zufuhr, mittel, 2) && liste(f.ausbildung, a => seite(a.seite) && kennt(WAFFENLISTE, a.art) && n(a.fertig) && ort(a.ort) && typeof a.schnell === 'boolean')
     && paar(f.wille, 100) && oder(f.vormonat, x => paar(x, 100)) && liste(f.ziele, (l, s) => l.length > 0 && ziele(l, s), 2)
     && liste(f.generaele, (g, s) => { const p = karte.plaene.find(x => x.id === g.plan && x.seite === s); return !!p && Object.hasOwn(GENERALSNAMEN, g.id) && Object.hasOwn(EIGEN, g.eigen) && n(g.koennen) && ganz(g.etappe, 0, p.stoesse.length - 1) && da(g.etappeAb); }, 2)
-    && ganz(f.auftrag, -1, orte - 1) && liste(f.stufen, x => kennt(ABGABEN, x), 3) && liste(f.selbstAb, da, 3) && (f.vorschlag === null || ort(f.vorschlag.ort) && da(f.vorschlag.ab) && n(f.vorschlag.bis)) && Object.entries(f.wartet).every(([o, bis]) => ort(+o) && n(bis))
+    && ganz(f.auftrag, -1, orte - 1) && liste(f.stufen, x => kennt(ABGABEN, x), 3) && liste(f.selbstAb, x => ganz(x, -Infinity, f.takt), 3) && (f.vorschlag === null || ort(f.vorschlag.ort) && da(f.vorschlag.ab) && n(f.vorschlag.bis)) && Object.entries(f.wartet).every(([o, bis]) => ort(+o) && n(bis))
     && liste(f.richtlinien, r => kennt(RICHTLINIENLISTE, r)) && einmalig(f.richtlinien) && f.richtlinien.length <= RICHTLINIEN_HOECHSTENS && liste(f.bekannt, l => liste(l, n, orte), 2)
     && [b.verlust, b.gefangen, b.aufgestellt, b.ausgaben].every(l => paar(l)) && b.aufgestellt.every(x => x > 0) && n(b.zivil) && liste(b.rueckwille, x => !!x && Object.values(x).every(y => zahl(y, -Infinity)), 2) && liste(b.verlauf, l => liste(l, seite, orte)) && b.verlauf.length > 0
     && liste(f.meldungen, m => kennt(WAS, m.was) && da(m.takt) && ort(m.ort) && seite(m.wer) && oder(m.nr, x => !!f.verbaende[x])) && f.meldungen.length <= GEDAECHTNIS
