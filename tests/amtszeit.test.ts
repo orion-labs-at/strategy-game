@@ -348,7 +348,7 @@ describe('Die Sicht', () => {
     expect(sicht.werkangebot(p).some(w => w.vorDerWahl)).toBe(false);
     // In der dritten Amtszeit steht an der Seite von damals, seit wann es das Werk gibt.
     expect(liste.map(w => w.steht)).toEqual([null, null, null]);
-    s.amtszeit!.nr = 3;
+    s.amtszeit = { ...s.amtszeit!, nr: 3, seit: 78 };
     s.werke = [{ was: 'messe', seit: 31, feld: 988, stand: WERKREGEL.monate, bezahlt: 320, stufen: [], ruht: 0, fertig: 70, redner: 'ich' }];
     expect(sicht.werkangebot(p).map(w => w.steht)).toEqual([null, null, 'November 1955']);
   });
