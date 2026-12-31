@@ -48,7 +48,7 @@ export function festband(halb: number, offen: boolean): Modell {
 /** Rundweg der Besucher auf dem Grundstück, vom Eingang zum Vorplatz und zurück, dazu wie viele kommen */
 const RUNDGANG: Partial<Record<Werk, { zahl: number; weg: readonly (readonly [number, number])[] }>> = {
   messe: { zahl: 14, weg: [[-0.33, 0.25], [-0.45, 0.39], [-0.8, 0.41], [-0.83, 0.74], [-0.52, 0.77], [-0.44, 0.58], [-0.2, 0.46], [0.15, 0.5], [0.24, 0.63], [0.6, 0.64], [0.88, 0.62], [0.6, 0.62], [0.24, 0.58], [0.13, 0.4], [-0.18, 0.34]] },
-  fernsehturm: { zahl: 6, weg: [[0.03, 0.46], [0.05, 0.31], [0.2, 0.29], [0.25, 0.2], [0.14, 0.31], [-0.14, 0.31], [-0.24, 0.21], [-0.18, 0.29], [-0.04, 0.33], [-0.03, 0.46]] },
+  fernsehturm: { zahl: 6, weg: [[0.03, 0.43], [0.05, 0.31], [0.2, 0.29], [0.25, 0.2], [0.14, 0.31], [-0.14, 0.31], [-0.24, 0.21], [-0.18, 0.29], [-0.04, 0.33], [-0.03, 0.43]] },
 };
 export const besucherzahl = (was: Werk): number => RUNDGANG[was]?.zahl ?? 0;
 const TEMPO = 0.045;

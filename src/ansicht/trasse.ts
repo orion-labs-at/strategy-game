@@ -36,8 +36,9 @@ export function trassiere(punkte: readonly Punkt[], hoehe: (x: number, y: number
   const n = punkte.length, quer = punkte.map((_, i) => richtung(punkte, i)), unter = punkte.map((p, i) => [-DAMM, 0, DAMM].map(s => hoehe(p.x + quer[i][0] * s, p.y + quer[i][1] * s)));
   const roh = unter.map(h => Math.max(...h)), hoch = punkte.map(mindestens), mittel = (w: readonly number[], um: number) => w.map((_, i) => { let s = 0, z = 0; for (let k = Math.max(0, i - um); k <= Math.min(n - 1, i + um); k++) { s += w[k]; z++; } return s / z; });
   const lang = mittel(roh, 3).map((h, i) => Math.max(h, roh[i], ...hoch.map((w, k) => w - Math.max(0, Math.abs(i - k) - 1) * RAMPE)));
-  // An beiden Enden läuft der Damm auf die alte Straße aus.
-  const aus = (i: number) => Math.min(roh[0] + i * RAMPE, roh[n - 1] + (n - 1 - i) * RAMPE) - Math.max(0, 1 - Math.min(i, n - 1 - i) / 3) * 0.038, h = mittel(lang, 2).map((w, i) => Math.max(Math.min(w, aus(i)), roh[i] - 0.038 * +(i < 3 || i > n - 4), hoch[i])), boden = unter.map(w => Math.min(...w));
+  // An beiden Enden läuft der Damm auf die alte Straße aus. Liegt kurz davor eine Brücke, wird die Rampe so steil wie nötig.
+  const steil = [0, n - 1].map(e => Math.max(RAMPE, ...hoch.map((w, k) => (w - roh[e]) / Math.abs(k - e)).filter(Number.isFinite)));
+  const aus = (i: number) => Math.min(roh[0] + i * steil[0], roh[n - 1] + (n - 1 - i) * steil[1]) - Math.max(0, 1 - Math.min(i, n - 1 - i) / 3) * 0.038, h = mittel(lang, 2).map((w, i) => Math.max(Math.min(w, aus(i)), roh[i] - 0.038 * +(i < 3 || i > n - 4), hoch[i])), boden = unter.map(w => Math.min(...w));
   return { punkte, quer, h, boden, frei: h.map((w, i) => w - boden[i] > 0.2) };
 }
 
@@ -93,7 +94,8 @@ export function trasse(karte: Karte, relief: Relief, weg: readonly Punkt[], glei
   const n = karte.breite, nah = (p: Punkt) => gleise.some(g => g.some(q => Math.hypot(q.x - p.x, q.y - p.y) < DAMM + 0.13)), kreuzt = weg.map(nah);
   // Quert die Bahn kurz hinter dem Anfang oder kurz vor dem Ende, ist dort für eine Rampe kein Platz.
   let von = 0, bis = weg.length;
-  for (let i = 0; i < 8 && bis - von > 30; i++) { if (kreuzt[i]) von = i + 2; if (kreuzt[weg.length - 8 + i]) bis = Math.min(bis, weg.length - 10 + i); }
+  for (let i = 0; i < von + 8 && i < weg.length / 3; i++) if (kreuzt[i]) von = i + 2;
+  for (let i = bis - 1; i > bis - 8 && i > weg.length * 2 / 3; i--) if (kreuzt[i]) bis = i - 1;
   const p = weg.slice(von, bis), t = trassiere(p, (x, y) => relief.gehhoehe(x, y), q => karte.gelaende[Math.round(q.y) * n + Math.round(q.x)] === GELAENDE.fluss ? BRUECKENHOEHE + 0.06 : nah(q) ? relief.hoehe(q.x, q.y) + ZUGHOEHE : -Infinity);
   const boden = p.map((q, i) => Math.min(t.boden[i], relief.hoehe(q.x, q.y)));
   return { ...t, boden, frei: t.h.map((w, i) => w - boden[i] > 0.2) };
