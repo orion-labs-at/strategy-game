@@ -134,9 +134,11 @@ export class Verkehr {
       // Lange Strecken bekommen mehr Wagen, damit überall ähnlich viel los ist.
       const enden: number[] = [];
       this.strassen.reduce((a, s, i) => enden[i] = a + s.laenge, 0);
-      const gesamt = enden[enden.length - 1];
+      const gesamt = enden[enden.length - 1], schon = this.strassen.map(() => 0);
       for (let i = 0; i < Math.ceil(this.menge.laster); i++) {
-        const wurf = (i * 0.618034 + 0.31) % 1 * gesamt, b = this.strassen[enden.findIndex(e => e > wurf)], tempo = TEMPO.laster * (0.85 + 0.3 * streu(i, 1, 200)), weg = (this.zeit * tempo + streu(i, 2, 200) * 2 * b.laenge) % (2 * b.laenge);
+        const wurf = (i * 0.618034 + 0.31) % 1 * gesamt, k = enden.findIndex(e => e > wurf), b = this.strassen[k];
+        // Alle gleich schnell und nach dem Goldenen Schnitt verteilt: So holt niemand den Vordermann ein, auch wenn einer dazukommt.
+        const weg = (this.zeit * TEMPO.laster + (streu(k, 2, 200) + schon[k]++ * 0.618034) % 1 * 2 * b.laenge) % (2 * b.laenge);
         const zurueck = weg > b.laenge, s = zurueck ? 2 * b.laenge - weg : weg, rand = Math.min(1, Math.max(0, (Math.min(s, b.laenge - s) - 0.55) * 4)), klein = i % 4 === 3;
         const o = this.bei(b, s);
         if (rand * o.offen > 0) this.stelle(klein ? this.wagen : this.laster, o, zurueck, o.seite, rand * o.offen * da(i, this.menge.laster) * (klein ? 1.15 : 1.2), klein ? WAGENLACK[i % WAGENLACK.length] : LACK[i % LACK.length]);
