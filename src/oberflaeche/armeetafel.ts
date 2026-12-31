@@ -23,19 +23,20 @@ export class Armeetafel {
   }
 
   private blatt({ steht, stadt, bau, divisionen }: Armeefeld): (Node | string)[] {
-    const { leitstand: l } = this, { spiel } = l, w = steht === 'kaserne' ? spiel.wehr() : null, zeile = w && wehrzeile(w), t = T[steht], frage = steht === 'pfloecke' ? spiel.entscheidungen().find(e => e.armee) : undefined;
+    const { leitstand: l } = this, { spiel } = l, w = steht === 'kaserne' ? spiel.wehr() : null, zeile = w && wehrzeile(w), t = T[steht], frage = steht === 'pfloecke' ? spiel.entscheidungen().find(e => e.armee) ?? spiel.armeenachtrag() : null;
     const knopf = (name: string, merk: string, f: () => void) => el('button', { class: 'taste', 'data-merk': merk, onclick: f }, name);
+    const knoepfe = echte([
+      zeile?.knopf && knopf(zeile.knopf.text, 'halt', () => { l.tue(zeile.knopf!.befehl); }), w && knopf(T.haushalt, 'haushalt', () => l.schalteStaat(true, 'haushalt')),
+      frage && knopf(l.spiel.armeenachtrag() ? ARMEEZEILE.aufstellen : ARMEEZEILE.aufschlagen, 'frage', () => l.zeigeEntscheidung(frage.schluessel)),
+    ]);
     return echte([
       el('button', { class: 'zu', title: 'Schließen (Esc)', 'aria-label': 'Schließen', 'data-merk': 'zu', onclick: () => l.waehle(0) }, '×'),
       el('h2', {}, fuelle(t.titel, { stadt })),
+      el('p', w ? { class: 'leise' } : {}, w && !divisionen ? T.kaserne.bau : t.text),
       w && el('div', { class: 'raten', role: 'img', 'aria-label': fuelle(T.von, { n: divisionen, soll: w.soll }) }, ...Array.from({ length: w.soll }, (_, i) => el('i', { style: `--voll:${i < divisionen ? 1 : i || divisionen ? 0 : bau}` }))),
-      zeile && el('p', { class: 'feldstand' }, zeile.stand),
+      zeile && el('p', {}, el('strong', {}, `${ARMEEZEILE.titel}: ${zeile.stand}`)),
       zeile && el('p', {}, zeile.aufbau),
-      el('p', { class: 'leise' }, w && !divisionen ? T.kaserne.bau : t.text),
-      el('div', { class: 'reihe' }, ...echte([
-        zeile?.knopf && knopf(zeile.knopf.text, 'halt', () => { l.tue(zeile.knopf!.befehl); }),
-        frage ? knopf(ARMEEZEILE.aufschlagen, 'frage', () => l.zeigeEntscheidung(frage.schluessel)) : (w || spiel.armeenachtrag()) && knopf(T.haushalt, 'haushalt', () => l.schalteStaat(true, 'haushalt')),
-      ])),
+      knoepfe.length > 0 && el('div', { class: 'reihe' }, ...knoepfe),
     ]);
   }
 }

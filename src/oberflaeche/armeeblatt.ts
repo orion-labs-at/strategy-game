@@ -13,7 +13,7 @@ export interface Blattlage {
   klasse: string;
   fehler: string; frist: string; hinweis: string;
 }
-export interface Blattgriffe { merke(i: number): void; nimm(): void; weg(): void }
+export interface Blattgriffe { merke(i: number): void; /** false: Es ist noch nichts gewählt. */ nimm(): boolean; weg(): void }
 type Stimme = Armeefrage['stimmen'][number];
 
 /**
@@ -46,7 +46,7 @@ export function armeeblatt(e: Entscheidung, f: Armeefrage, l: Blattlage, tu: Bla
             w.grund ? h('span', { class: 'ar-grund' }, lampe('schlecht'), w.grund) : null, folgenblock(w.folgen, l.gruppen, 'Ohne Folgen.'),
             l.gestempelt === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden')))))),
       h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'weg', disabled: fertig, onclick: tu.weg }, e.in === null ? T.zurueck : T.weglegen), h('span', {}, l.hinweis),
-        h('button', { class: `ar-nimm${l.gewaehlt < 0 ? ' offen' : ''}`, 'data-merk': 'nimm', disabled: fertig, onclick: l.gewaehlt < 0 ? zeigeAntworten : tu.nimm }, l.gewaehlt < 0 ? T.waehle : fuelle(T.nimm, { antwort: zitat(e.wahlen[l.gewaehlt].name) })))));
+        h('button', { class: `ar-nimm${l.gewaehlt < 0 ? ' offen' : ''}`, 'data-merk': 'nimm', disabled: fertig, onclick: (k: MouseEvent) => { if (!tu.nimm()) zeigeAntworten(k); } }, l.gewaehlt < 0 ? T.waehle : fuelle(T.nimm, { antwort: zitat(e.wahlen[l.gewaehlt].name) })))));
 }
 
 /** Solange nichts angekreuzt ist, führt der Knopf zu den Antworten. In kleinen Fenstern liegen sie weiter unten. */

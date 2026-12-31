@@ -171,12 +171,13 @@ export class Entscheidungskarte {
   }
 
   /** Über die Armee entscheidet niemand nebenbei: ein eigenes Blatt, ankreuzen und dann unterschreiben, und kein Minister rät. */
+  /** Während der Klick noch läuft, zeichnet sich die Akte nicht neu. Deshalb kommt der Haken an der Antwort einen Augenblick danach. */
   private zeichneArmee(e: Entscheidung, f: Armeefrage): void {
     const { leitstand, gestempelt: s } = this, T = ARMEEBLATT;
     gleiche(this.kasten, armeeblatt(e, f, {
       datum: leitstand.lage.zeit.datum, gruppen: leitstand.spiel.politik().gruppen.map(g => g.name), gewaehlt: this.vorgemerkt, gestempelt: s?.wahl ?? null, fehler: this.fehler, klasse: `${s ? ' entschieden' : ''}${performance.now() < this.frischBis ? ' frisch' : ''}`,
       frist: e.in === null ? '' : draengt(e) ? `Eilt, ${nochMonate(e.in)}` : `Antwort: ${nochMonate(e.in)}`, hinweis: s ? '' : `${this.wartetDasLand(e) ? T.uhr : ''}${e.in === null ? '' : ` ${fuelle(T.frist, { antwort: zitat(e.wahlen[0].name) })}`}`,
-    }, { merke: i => { if (performance.now() < this.frischBis) return; this.vorgemerkt = i; this.aktualisiere(); }, nimm: () => this.waehle(e, this.vorgemerkt), weg: () => this.verschiebe() }));
+    }, { merke: i => { if (performance.now() < this.frischBis) return; this.vorgemerkt = i; setTimeout(() => this.aktualisiere()); }, nimm: () => { const da = this.vorgemerkt >= 0; if (da) this.waehle(e, this.vorgemerkt); return da; }, weg: () => this.verschiebe() }));
     this.rolle();
   }
 
