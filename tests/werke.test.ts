@@ -151,6 +151,15 @@ describe('Anhalten und Weiterbauen', () => {
     warte(p, 2);
     expect(laufendesWerk(s)!.stand).toBeGreaterThan(vorher.fortschritt * 40);
   });
+  it('gibt nach der Pause nicht dem Geld die Schuld', () => {
+    const [p] = mitWerk('messe', 9);
+    mach(p, { art: 'werkHalt', an: true });
+    warte(p, 2);
+    mach(p, { art: 'werkHalt', an: false });
+    expect(sicht.werke(p)[0]).toMatchObject({ halt: false, ruht: null });
+    expect(sicht.werke(p)[0].fertig).not.toBeNull();
+    expect(sicht.amtstermine(p).some(t => t.art === 'werk')).toBe(true);
+  });
 });
 
 describe('Die Einweihung', () => {

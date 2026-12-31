@@ -171,7 +171,8 @@ export function beginneWerk(p: Partie, s: Staat, was: Werk): Ergebnis {
 export function halteWerkAn(p: Partie, s: Staat, an: boolean): Ergebnis {
   const w = laufendesWerk(s);
   if (!w || p.frei) return nein('Hier wird nichts gebaut.');
-  if (an) w.halt = true; else delete w.halt;
+  // Was wegen der Pause ruhte, lag nicht am Geld.
+  if (an) w.halt = true; else { delete w.halt; w.ruht = 0; }
   wirkt(p, s, w);
   return JA;
 }
