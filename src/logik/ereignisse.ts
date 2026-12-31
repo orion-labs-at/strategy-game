@@ -123,6 +123,7 @@ function beende(p: Partie, s: Staat, nr: number, verpasst = false, amt?: Amt): v
   s.ereignis = null;
   if (idee) Object.assign(idee, { ende: monat(p), wahl: nr });
   merkeAntwort(s, art, nr);
+  if (s.amtszeit && !verpasst) s.amtszeit.antworten[art] = nr;
   wirke(p, s, wahl.folgen, w.titel, bezirk);
   if (w.figur) {
     const merkt = s.gedaechtnis[w.figur] ??= [];
@@ -170,7 +171,7 @@ export function ereignisMonat(p: Partie, s: Staat): void {
   s.nachwirkung = s.nachwirkung.filter(x => x.bis > m);
   for (const art of EREIGNISLISTE) {
     const w = ereigniswerte(art);
-    if (w.umfang !== p.umfang || !w.reift || m + 3 < (w.ab ?? 0) || s.ereignis?.art === art || s.naht?.art === art) continue;
+    if (w.umfang !== p.umfang || !w.reift || m + 3 < (w.ab ?? 0) || s.ereignis?.art === art || s.naht?.art === art || s.werke?.some(x => x.was === art)) continue;
     const alt = s.reife[art] ?? 0, { zuwachs } = reifung(p, s, art, lage);
     // Unter 0 zählt es die Monate Ruhe seit dem letzten Mal herunter.
     s.reife[art] = alt < 0 ? alt + 1 : Math.max(0, alt + zuwachs);

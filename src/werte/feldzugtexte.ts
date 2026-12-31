@@ -9,7 +9,7 @@ export const VERBANDSNAMEN: readonly [readonly string[], readonly string[]] = [
   ['Ahorn', 'Birke', 'Buche', 'Eiche', 'Erle', 'Esche', 'Fichte', 'Kiefer', 'Linde', 'Pappel', 'Tanne', 'Ulme', 'Weide', 'Hasel', 'Holunder', 'Lärche', 'Wacholder', 'Eibe'],
   ['Granit', 'Basalt', 'Schiefer', 'Quarz', 'Marmor', 'Sandstein', 'Feldspat', 'Porphyr', 'Gneis', 'Kalk', 'Tuff', 'Kreide', 'Glimmer', 'Achat', 'Jaspis', 'Kiesel'],
 ];
-export const GENERALSNAMEN: Readonly<Record<Generalsname, string>> = { rettensteiner: 'Aurel Rettensteiner', vollrath: 'Kasimir Vollrath', halmstaett: 'Severin Halmstätt' };
+export const GENERALSNAMEN: Readonly<Record<Generalsname, string>> = { rettensteiner: 'Aurel Rettensteiner', polterauer: 'Kasimir Polterauer', halmstaett: 'Severin Halmstätt' };
 export const nachname = (id: Generalsname): string => GENERALSNAMEN[id].split(' ')[1];
 /** Nur die eigenen Pläne haben einen Namen. Seine erfährt niemand. */
 export const PLANTEXTE: Readonly<Record<string, { name: string; satz: string; folge: string }>> = {
@@ -24,7 +24,7 @@ export const RICHTLINIENTEXTE: Readonly<Record<Richtlinie, string>> = { zivilist
 
 /** Was der General gerade sagt */
 export const LAGESAETZE = { haelt: 'Die Linie steht.', angriff: 'Wir gehen auf {o}.', kampf: 'In {o} wird gekämpft.', weicht: 'Wir müssen zurück.', kessel: 'Bei {o} kommt nichts mehr durch.', ruhig: 'Hier ist es ruhig.', schwach: 'Er ist stärker. Ich halte und warte auf eine Lücke.', matt: 'Deine Truppen greifen nicht mehr an. Sie wollen nach Hause.' };
-export const AUFTRAGSAETZE: Readonly<Record<'rettensteiner' | 'vollrath', string>> = { rettensteiner: '{o}. Gut. Ich brauche etwa {n}.', vollrath: '{o}? Bin unterwegs.' };
+export const AUFTRAGSAETZE: Readonly<Record<'rettensteiner' | 'polterauer', string>> = { rettensteiner: '{o}. Gut. Ich brauche etwa {n}.', polterauer: '{o}? Bin unterwegs.' };
 /** Was er zu seinem Auftrag sagt: woran es noch liegt und wie lange */
 export const AUFTRAG = { zuSchwach: 'Wenn du darauf bestehst. Ich warte, bis es reicht.', unterwegs: ['Ein Verband ist noch unterwegs. Etwa {n}.', '{a} Verbände sind noch unterwegs. Etwa {n}.'], muede: 'Die Leute müssen sich erst erholen.', mangel: 'Es fehlt noch Munition.', eng: 'Noch ist es mir zu knapp. Ich sammle.', fertig: '{o} ist unser. Wohin jetzt?', verbaut: 'An {o} komme ich gerade nicht heran.', halte: 'Ich halte {o}.', kommen: ['Ich halte {o}. Ein Verband kommt dazu.', 'Ich halte {o}. {a} Verbände kommen dazu.'], sicher: '{o} ist sicher. Wohin jetzt?' };
 
@@ -83,7 +83,7 @@ export const BILANZ = {
   uebergabe: ['Halmstätt hat die Schlüssel auf den Tisch gelegt.', 'Das Waldland kommt zurück. Kein Schuss ist gefallen.'], zollvertrag: ['Es bleibt beim Zoll.', 'Du zahlst, und es bleibt ruhig.'],
 } as const;
 export const BEI_IHM = 'Bei ihm: {was}';
-export const ABSCHIED = { rettensteiner: 'Ich habe jeder Familie geschrieben. Mehr kann ich heute nicht sagen.', vollrathTeuer: 'Ich war zu schnell. Das sage ich dir lieber selbst.', vollrath: 'Ich fahre heim. Das Tuch gebe ich ab.' };
+export const ABSCHIED = { rettensteiner: 'Ich habe jeder Familie geschrieben. Mehr kann ich heute nicht sagen.', polterauerTeuer: 'Ich war zu schnell. Das sage ich dir lieber selbst.', polterauer: 'Ich fahre heim. Das Tuch gebe ich ab.' };
 export const WAFFENNAMEN: Readonly<Record<Waffe, string>> = { infanterie: 'Infanterie', artillerie: 'Artillerie', panzer: 'Panzer' };
 export const ERFUNDEN = 'Erfundener Streit. In keinem Geschichtsbuch zu finden.';
 

@@ -1,0 +1,110 @@
+/* Das Geschichtsbuch. Farben und Schriften wie im Staatsbüro, dazu ein Einband aus Leder. */
+.buch {
+  --papier: #f3ead2; --linie: #cdbf9a; --leise: #5b5645; --rot: #9c2a1c; --gruen: #2f5d1f; --falz: 31.5%;
+  margin: auto; width: min(1280px, calc(100vw - 28px)); height: min(740px, calc(100vh - 24px)); max-width: none; max-height: none; padding: 12px 14px; overflow: hidden;
+  border: 0; border-radius: 10px; background: linear-gradient(#5a2b1c, #3f1c11); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(201, 160, 68, 0.45); perspective: 2400px;
+  color: var(--tinte); font-size: 1.45rem; line-height: 1.4;
+}
+.buch::backdrop { background: rgba(16, 24, 23, 0.72); }
+.buch .seiten { position: relative; display: grid; grid-template-columns: var(--falz) 1fr; height: 100%; }
+.buch .seiten::after { content: ''; position: absolute; inset: 0 auto; left: var(--falz); width: 70px; margin-left: -35px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(80, 55, 20, 0.2) 46%, rgba(60, 40, 15, 0.34) 50%, rgba(80, 55, 20, 0.16) 56%, transparent); }
+.buch .blatt { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 1.5rem 2.2rem 1.1rem; background: radial-gradient(120% 90% at 50% 40%, #f8f1dd, var(--papier) 60%, #e6d9b6); }
+.buch .blatt:first-child { border-radius: 5px 0 0 5px; padding-right: 3rem; }
+.buch .blatt:last-child { border-radius: 0 5px 5px 0; padding-left: 3rem; }
+.buch :is(h1, h2) { font-family: var(--serifen); font-weight: 700; text-wrap: balance; }
+.buch h1 { font-size: 3.1rem; line-height: 1.08; }
+.buch h2 { font-size: 1.6rem; line-height: 1.15; }
+.buch :focus-visible { outline: 3px solid #1f5f86; outline-offset: 2px; }
+.buch .kopfzeile { display: flex; justify-content: space-between; gap: 1em; margin-bottom: 0.8em; padding-bottom: 0.35em; border-bottom: 1px solid var(--linie); color: var(--leise); font-size: 1.25rem; }
+.buch .seitenzahl { flex: none; padding-top: 0.5em; color: var(--leise); font: italic 1.2rem var(--serifen); text-align: center; }
+
+/* Links: die Vereidigung */
+.buch .foto { flex: 0 1 24rem; display: flex; flex-direction: column; min-height: 12rem; padding: 7px 7px 0; background: #fbf6e8; box-shadow: 0 2px 7px rgba(60, 40, 15, 0.35); transform: rotate(-1.4deg); }
+.buch .foto figcaption { padding: 0.25em 0.2em 0.35em; color: #4c4636; font: italic 1.25rem/1.25 var(--serifen); }
+/* Wird es eng, schrumpft zuerst das Foto. Die Leute darauf schrumpfen mit. */
+.buch .leute { flex: 1 1 0; container-type: size; display: flex; align-items: flex-end; justify-content: center; min-height: 0; overflow: hidden; background: linear-gradient(#cbb98d 0 66%, #8d7449 66%); filter: sepia(0.55) saturate(0.8); }
+.buch .leute svg { flex: none; width: 72cqh; height: 88cqh; margin: 0 -10cqh 13cqh; }
+.buch .leute .stuhl { width: 52cqh; height: 64cqh; margin: 0 0 8cqh; }
+.buch :is(.eid, .ziel, .wuensche, .kopfzeile) { flex: none; }
+.buch .eid { display: grid; gap: 0.5em; margin-top: 1em; list-style: none; font: italic 1.45rem/1.35 var(--serifen); }
+.buch .eid b { display: block; color: var(--leise); font: 600 1.25rem/1.3 var(--schrift); }
+.buch .ziel { margin-top: 1.1em; padding: 0.8em 0.9em 0.85em; border: 2px solid var(--tinte); outline: 1px solid var(--tinte); outline-offset: -5px; font: 700 1.65rem/1.3 var(--serifen); text-align: center; text-wrap: balance; }
+.buch .wuensche { margin-top: 1.2em; }
+.buch .wuensche ol { margin-top: 0.35em; list-style: none; }
+.buch .wuensche li { display: flex; justify-content: space-between; gap: 1em; padding: 0.22em 0; border-top: 1px dotted var(--linie); }
+.buch .wuensche time { color: var(--leise); font-weight: 400; white-space: nowrap; }
+.buch .wuensche .ja { font-weight: 600; }
+
+/* Rechts: drei Entwürfe */
+.buch .frage p { margin-top: 0.2em; color: var(--leise); }
+.buch .entwuerfe { flex: 1 1 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; min-height: 0; margin-top: 1rem; }
+.buch .entwurf { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; overflow: hidden; text-align: left; border: 1px solid #a8976a; border-bottom-width: 3px; border-radius: 4px; background: #fbf6e8; transition: transform 120ms, box-shadow 120ms; }
+.buch .entwurf:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(60, 40, 15, 0.28); }
+.buch .entwurf[aria-checked='true'] { border-color: var(--gruen); box-shadow: 0 0 0 3px var(--gruen), 0 8px 18px rgba(60, 40, 15, 0.28); }
+/* Der Haken sagt dasselbe wie der grüne Rahmen. */
+.buch .entwurf::after { content: ''; position: absolute; right: 8px; top: 8px; width: 2.6rem; height: 2.6rem; border: 2px solid #fbf6e8; border-radius: 50%; background: rgba(30, 34, 28, 0.35); color: #fff; font: 700 1.7rem/2.2rem var(--schrift); text-align: center; }
+.buch .entwurf[aria-checked='true']::after { content: '✓'; background: var(--gruen); }
+.buch .bild { position: relative; flex: 1 1 0; min-height: 8rem; }
+.buch .rahmen { display: block; overflow: hidden; background: linear-gradient(#b9cdd0, #d9e0d4 55%, #a9b277 55%); }
+.buch .rahmen canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+.buch .bild > .rahmen { position: absolute; inset: 0; }
+.buch .stufen { position: absolute; right: 7px; bottom: 7px; display: flex; gap: 4px; }
+.buch .stufen .rahmen { width: 4.4rem; height: 5.4rem; border: 2px solid #fbf6e8; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.buch .geht-nicht .bild { filter: grayscale(0.8) opacity(0.6); }
+.buch .rat { position: absolute; left: 0; top: 10px; padding: 0.15em 0.8em 0.2em 0.6em; background: var(--rot); color: #fff6e2; font-weight: 700; font-size: 1.25rem; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); }
+.buch .text { display: grid; gap: 0.4em; padding: 0.7em 0.9em 0.75em; }
+.buch .text > strong { font: 700 1.75rem/1.15 var(--serifen); }
+.buch :is(.mehr, .paar) { display: grid; gap: 0.35em; }
+.buch .mehr em { color: #4c4636; font: italic 1.4rem/1.35 var(--serifen); }
+.buch .bringt { color: var(--gruen); font-weight: 600; }
+.buch .kostet { color: var(--leise); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.buch .kostet b { color: var(--tinte); }
+.buch .spaet { color: var(--rot); font-size: 1.3rem; font-weight: 600; }
+.buch .sagt { display: flex; align-items: center; gap: 0.6em; padding-top: 0.45em; border-top: 1px dotted var(--linie); font-size: 1.3rem; line-height: 1.3; }
+.buch .sagt svg { flex: none; width: 3.2rem; height: 3.9rem; border-radius: 3px; }
+.buch .fuss { display: flex; justify-content: space-between; align-items: center; gap: 0.8em; padding-top: 1.1rem; }
+.buch .fuss p { color: var(--leise); font-size: 1.3rem; }
+.buch .fuss p.nein { color: var(--rot); font-weight: 600; }
+.buch .knoepfe { flex: none; display: flex; gap: 0.8em; }
+.buch :is(.haupt, .neben) { min-height: 4rem; padding: 0.5em 1.3em; border: 1px solid #6d5410; border-bottom-width: 3px; border-radius: 5px; background: var(--gelb); color: #241d08; font-weight: 700; }
+.buch .haupt:hover:not(:disabled) { background: #f2ca55; }
+.buch .haupt:disabled { opacity: 0.5; }
+.buch .neben { border-color: #6f6242; background: #e5d8b2; font-weight: 600; }
+.buch .neben:hover { background: #f7eccb; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .buch[open] .blatt:last-child { transform-origin: left; animation: blaettern 420ms cubic-bezier(0.2, 0, 0, 1); }
+  .buch[open] .blatt:first-child { animation: hell 420ms linear; }
+  .buch .rahmen canvas { animation: entwickelt 420ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { .buch .entwurf { transition: none; } .buch .entwurf:hover { transform: none; } }
+@keyframes blaettern { from { transform: rotateY(-88deg); filter: brightness(0.75); } }
+@keyframes hell { from { filter: brightness(0.86); } }
+@keyframes entwickelt { from { opacity: 0; } }
+
+html[data-schrift='3'] .buch .sagt svg { width: 2.6rem; height: 3.2rem; }
+
+/* Schmal: Karten untereinander, das Bild links */
+@media (max-width: 1150px) {
+  .buch { --falz: 33%; }
+  .buch .blatt { padding: 1.2rem 1.5rem 0.9rem; }
+  .buch .blatt:first-child { padding-right: 2rem; }
+  .buch .blatt:last-child { padding-left: 2rem; }
+  .buch h1 { font-size: 2.6rem; }
+  .buch .foto { flex-basis: 20rem; }
+  .buch .entwuerfe { grid-template-columns: 1fr; gap: 0.8rem; }
+  .buch .entwurf { flex-direction: row; }
+  .buch .bild { flex: 0 0 34%; min-height: 0; }
+  .buch .stufen { display: none; }
+  .buch .text { flex: 1; align-content: center; gap: 0.1em; padding: 0.2em 0.8em; }
+  .buch .mehr { gap: 0.15em; }
+  .buch .paar { display: flex; flex-wrap: wrap; gap: 0 1.6em; }
+  .buch .sagt { padding-top: 0.2em; }
+  .buch .entwurf::after { right: auto; left: calc(34% - 3.4rem); }
+  .buch .rat { font-size: 1.15rem; }
+  .buch .text:has(.spaet) em { display: none; }
+  /* Zuerst fallen die Späße weg, nie eine Zahl. */
+  html[data-schrift='3'] .buch :is(.frage p, .seitenzahl, .mehr em, .sagt) { display: none; }
+  html[data-schrift='3'] .buch .ziel { margin-top: 0.8em; padding: 0.55em 0.6em; font-size: 1.5rem; }
+  html[data-schrift='3'] .buch .wuensche { margin-top: 0.9em; }
+}

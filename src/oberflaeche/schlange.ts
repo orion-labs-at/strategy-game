@@ -1,5 +1,5 @@
 /** Alles, was sich von selbst zeigt. Was weiter vorn steht, kommt zuerst. */
-export const RANG = ['krieg', 'dringend', 'ruecktritt', 'akte', 'sitzung', 'blase', 'bericht', 'zeitung', 'post', 'rat'] as const;
+export const RANG = ['krieg', 'dringend', 'ruecktritt', 'akte', 'sitzung', 'band', 'blase', 'bericht', 'zeitung', 'post', 'rat'] as const;
 export type Einblendung = (typeof RANG)[number];
 /** So lange bleibt es nach jeder Einblendung ruhig, in echten Millisekunden */
 export const RUHE_MS = 6000;
@@ -26,6 +26,7 @@ export class Schlange {
   private freiAb = -Infinity;
   /** Im Krieg: So viele Sachen von daheim dürfen noch herein. */
   private daheim = 0;
+  private stilleBis = -Infinity;
 
   /** `ruhig`: Wer alles sehen will, bekommt alles sofort. `belegt`: Eine offene Akte lässt niemanden vorbei. `krieg`: Dann wartet, was nicht brennt, und bei offenem Zettel in jedem Fall. */
   constructor(private readonly ruhig: () => boolean, private readonly belegt: () => boolean, private readonly uhr: () => number = () => performance.now(), private readonly krieg: () => 'nein' | 'ja' | 'zettel' = () => 'nein') {}
@@ -42,16 +43,16 @@ export class Schlange {
     for (const [a, x] of this.warten) if (t - x.zuletzt > WEG_MS) this.warten.delete(a);
     if (wartet && (!this.daheim || krieg === 'zettel')) return 'warte';
     // Eine Kriegsfrage hält die Uhr an, also wartet sie auch die Ruhe nicht ab.
-    if (t < this.freiAb && art !== 'krieg' || t - w.ab < BEDENKEN_MS || this.belegt() || RANG.slice(0, RANG.indexOf(art)).some(a => this.warten.has(a))) return 'warte';
+    if (t < this.freiAb && art !== 'krieg' || t < this.stilleBis && art !== 'dringend' && art !== 'krieg' || t - w.ab < BEDENKEN_MS || this.belegt() || RANG.slice(0, RANG.indexOf(art)).some(a => this.warten.has(a))) return 'warte';
     this.warten.delete(art);
     if (wartet) this.daheim--;
     this.ruhe();
     return 'ja';
   }
 
-  /** Auch was der Spieler selbst aufschlägt, braucht danach einen Moment für sich. */
-  ruhe(): void { this.freiAb = this.uhr() + RUHE_MS; }
+  /** Auch was der Spieler selbst aufschlägt, braucht danach einen Moment für sich. Mit `stille` kommt so lange nur noch herein, was dringend ist. */
+  ruhe(stille = 0): void { const t = this.uhr(); this.freiAb = t + RUHE_MS; this.stilleBis = Math.max(this.stilleBis, t + stille); }
   /** Eine Kriegsfrage ist beantwortet. Danach darf eine Sache von daheim herein. */
   lassEinen(): void { this.daheim = 1; }
-  vergiss(): void { this.warten.clear(); this.freiAb = -Infinity; this.daheim = 0; }
+  vergiss(): void { this.warten.clear(); this.freiAb = this.stilleBis = -Infinity; this.daheim = 0; }
 }

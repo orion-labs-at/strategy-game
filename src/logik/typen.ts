@@ -17,6 +17,8 @@ import type { Mengen, Ware } from '../werte/waren';
 import type { Thema } from '../werte/themen';
 import type { Hilfsart } from '../werte/wirtschaft';
 import type { Flagge, Offen, Staerken } from '../werte/welt';
+import type { Amtsthema, Redner, Wehrform, Werk } from '../werte/amtszeit';
+import type { Urteilstitel } from '../werte/urteile';
 import type { Zielart } from '../werte/ziele';
 import type { Krieg, Kriegsbefehl } from './krieg';
 
@@ -64,6 +66,8 @@ export interface Partie {
   chronik: Chronikeintrag[];
   /** Stand am ersten Tag */
   anfang: Bestand;
+  /** Felder unter dem großen Werk, der Kaserne oder dem Sportplatz, aufsteigend. Dort baut niemand. Fehlt, solange es keine gibt. */
+  belegt?: number[];
   /** Eine Region je Eintrag in REGIONEN. Leer im Umfang `land`. */
   regionen: Region[];
   markt: Record<Ware, Markt>;
@@ -229,7 +233,7 @@ export interface Staat {
   /** Nachgeschichten früherer Antworten */
   nachspiel: { art: Ereignisart; ab: number; bezirk: number }[];
   /** Was über Monate weiterwirkt: Raten, Zuschüsse und Haltungen. Gilt von `ab` bis vor `bis`. */
-  nachwirkung: { text: string; ab: number; bis: number; geld: number; stimmung: Partial<Record<Gruppe, number>> }[];
+  nachwirkung: { text: string; ab: number; bis: number; geld: number; stimmung: Partial<Record<Gruppe, number>>; /** Vom großen Werk, nicht aus einer Akte */ werk?: Werk }[];
   /** Schnapsideen in der Reihenfolge, in der du sie erlassen hast. Nur die letzte kann noch laufen. Fehlt vor der ersten. */
   schnaps?: Schnapslauf[];
   /** Vereine in der Reihenfolge ihrer Gründung, jeder höchstens einmal je Partie. Fehlt vor dem ersten. */
@@ -238,13 +242,21 @@ export interface Staat {
   gegner?: Gegenlauf;
   /** Deine Minister. Nur in `land`, fehlt vor dem ersten Befehl dazu und in alten Ständen. */
   kabinett?: Kabinett;
+  /** Ab dem ersten Wahlsieg. Nur in `land`, fehlt in alten Ständen bis zum nächsten Monatswechsel und im freien Spiel. */
+  amtszeit?: Amtszeit;
+  /** Große Werke, höchstens drei. Nur das letzte kann noch im Bau sein. */
+  werke?: Grosswerk[];
+  /** Die eigene Armee, ab dem Ja */
+  wehr?: Wehr;
+  /** Eine Seite im Geschichtsbuch je Amtszeit, die älteste zuerst */
+  urteile?: Urteil[];
   /** Was sich die Figuren gemerkt haben, das Älteste zuerst */
   gedaechtnis: Partial<Record<Figur, Erlebnis[]>>;
   /** Leserbrief, der auf eine Antwort wartet, und der Monat, ab dem der nächste kommt */
   brief: { art: Briefart; bezirk: number; nr: number; bis: number } | null;
   briefAb: number;
   /** Befristete Änderungen am Arbeitstempo */
-  sonder: { mehr: number; bis: number; text: string }[];
+  sonder: { mehr: number; bis: number; text: string; werk?: Werk }[];
   /** Anteil an Kohle und Öl, den die Kraftwerke außerhalb der Karte zuletzt bekommen haben */
   brennstoff: number;
   plan: Plan | null;
@@ -315,6 +327,72 @@ export interface Gegenlauf {
   versoehnt?: true;
 }
 
+/** Was seit dem ersten Wahlsieg gilt. Entsteht am Wahltag und bleibt über alle weiteren Siege. */
+export interface Amtszeit {
+  /** 2, 3, … */
+  nr: number;
+  /** Monat dieses Wahlsiegs und des ersten. In alten Ständen ist `erste` der Monat, in dem sie wieder geladen wurden. Daran hängen die Wünsche. */
+  seit: number; erste: number;
+  /** Die großen Fragen, jede einmal je Partie. `ab`: Monat der Ankündigung, `wahl` und `da`: deine Antwort und ihr Monat */
+  themen: { was: Amtsthema; ab: number; wahl?: number; da?: number }[];
+  /** Weitere große Akten, die in dieser Amtszeit bei dir lagen */
+  akten: number;
+  /** Deine letzte Antwort je Akte. Verpasste zählen nicht. */
+  antworten: Partial<Record<Ereignisart, number>>;
+  /** Die höchste Stufe, die es von einem Gesetz je gab, und seit wann. `vorher`: was von der Freude über die Stufe davor noch übrig war */
+  dank: Partial<Record<Gesetz, { stufe: number; seit: number; vorher?: number }>>;
+  /** Das Versprechen der letzten Wahl, sein Messwert am Wahltag und bis wann es noch einmal geprüft wird */
+  wort?: { was: Versprechen; stand: number; bis: number; hielt: boolean };
+  /** Teuerster offener Vorwurf der letzten Wahl */
+  lehre?: { art: Vorwurfsart; was?: string };
+  /** Vermessenes Feld bei Bremen, links oben. Daraus wird die Kaserne oder ein Sportplatz. */
+  vermessen?: number;
+  /** Wer gegen dich verloren hat, mit Wiederholung */
+  geschlagen: Oppositionspartei[];
+  /** Ab der dritten Amtszeit: Baustufen, Ziele und gehaltene Worte, vorher 0 */
+  erfolge: number;
+}
+export interface Grosswerk {
+  was: Werk; seit: number;
+  /** Links oben, -1 bei der Autobahn */
+  feld: number;
+  /** Bezahlte Monatsraten, 0 bis 40, und ihre Summe in Geld */
+  stand: number; bezahlt: number;
+  /** Monat, in dem jede Stufe fertig wurde */
+  stufen: number[];
+  /** Monate in Folge ohne Baufortschritt */
+  ruht: number;
+  /** Du hast den Bau angehalten. */
+  halt?: true;
+  /** Monat der letzten Rate */
+  fertig?: number;
+  /** Wer das Band durchgeschnitten hat. Gesetzt heißt eingeweiht. */
+  redner?: Redner;
+}
+export interface Wehr {
+  /** Monat der Antwort und Zustimmung der Westmächte an diesem Tag, 0 bis 100 */
+  ja: number; westen: number;
+  form: Wehrform;
+  /** 0 bis 3. Eine Division sind im Feldzug vier Verbände. */
+  divisionen: number; soll: number;
+  /** Monat der nächsten Aufstellung */
+  naechster: number;
+  /** Summe bisher, in Geld */
+  ausgaben: number;
+  /** Kaserne, links oben, -1 = kein Platz auf der Karte */
+  feld: number;
+  halt?: true;
+}
+/** Was über eine Amtszeit im Geschichtsbuch steht. `anteil` ist beim Sturz null, `bestand` sind die Zahlen am letzten Tag. */
+export interface Urteil {
+  nr: number; von: number; bis: number;
+  titel: Urteilstitel;
+  gruende: { text: string; monat: number; ton: 'gut' | 'schlecht' }[];
+  ende: 'sieg' | 'abwahl' | 'sturz';
+  anteil: number | null;
+  bestand: Bestand;
+}
+
 /** Das Kabinett. Fehlt ein Amt in `stuehle`, ist der Stuhl leer, und du machst dort alles selbst. */
 export interface Kabinett {
   mitreden: Mitreden;
@@ -337,7 +415,7 @@ export interface Kabinett {
   /** Wer zuletzt was gebaut, gesetzt oder beschlossen hat, höchstens zwölf Monate zurück: `haus:12`, `steuer:lohn`, `handel:kohle`, `gesetz:rente`, `besuch` */
   hand: { was: string; wer: 'dir' | Amt; monat: number; /** Bei Steuern, Handelsregeln und Gesetzen: der Stand davor und danach. Nur was dahin zurückführt, wirft es um. */ von?: number; nach?: number }[];
 }
-export interface Auftrag { was: Aufgabe; seit: number; bis: number; /** Messwert am ersten Tag */ stand: number; /** So viele Vorhaben waren da schon getan. Von hier an gehört jedes zweite der Aufgabe. */ getan?: number; /** So viele davon haben ihr schon geholfen */ fuer?: number; bezirk?: number }
+export interface Auftrag { was: Aufgabe; seit: number; bis: number; /** Messwert am ersten Tag */ stand: number; /** So viele Vorhaben waren da schon getan. Von hier an gehört jedes zweite der Aufgabe. */ getan?: number; /** So viele davon haben ihr schon geholfen */ fuer?: number; /** Seit diesem Monat stimmt der Stand, der erst noch halten muss. */ voll?: number; bezirk?: number }
 export interface Minister {
   wer: MinisterNr; seit: number; abgabe: Abgabe;
   /** 0 bis 100 */
@@ -605,6 +683,12 @@ export type Aktion =
   /** Grundsatzfrage Alt oder neu, und einzelne Städte, die du dir vorbehältst */
   | { art: 'stadtfrage'; stil: Stadtstil | 'frei' | 'selbst' }
   | { art: 'stadtvorbehalt'; stadt: string; an: boolean }
-  | { art: 'mitreden'; wie: Mitreden };
+  | { art: 'mitreden'; wie: Mitreden }
+  /** Zweite Amtszeit: das große Werk beginnen, anhalten und einweihen, die eigene Armee aufstellen und anhalten */
+  | { art: 'grosswerk'; was: Werk }
+  | { art: 'werkHalt'; an: boolean }
+  | { art: 'einweihung'; redner: Redner }
+  | { art: 'armee'; form: Wehrform }
+  | { art: 'wehrHalt'; an: boolean };
 
 export type Ergebnis = { ok: true } | { ok: false; grund: string };

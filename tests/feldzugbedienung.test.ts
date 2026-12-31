@@ -84,14 +84,14 @@ describe('Im Krieg', () => {
     const m = bau(generalskarte(l, { ...ruhe, mehr: true }, kriegsstube(p), tu)); expect(m.alle('fz-abschnitt')).toHaveLength(0); expect(m.alle('fz-waffen')[0].alle('button')).toHaveLength(3); expect(m.text).not.toMatch(/undefined|NaN|\{\w+\}/);
   });
   it('fehlt am Tisch ohne Angebot die Unterschrift, aufstehen geht immer', () => {
-    const { tu, rufe } = griff<Parameters<typeof tischblatt>[4]>(), t = tisch(p)!, e = bau(tischblatt(t, 'Vollrath', '', '', tu));
+    const { tu, rufe } = griff<Parameters<typeof tischblatt>[4]>(), t = tisch(p)!, e = bau(tischblatt(t, 'Polterauer', '', '', tu));
     expect(knopf(e, 'unterschreiben').hasAttribute('disabled')).toBe(!t.angebot); knopf(e, 'aufstehen').onclick!(); expect(rufe).toEqual([['steheAuf']]);
   });
   it('sagt der Tisch vorher, was ein Nein kostet, und nur weglegen kostet nichts', () => {
-    const { tu, rufe } = griff<Parameters<typeof tischblatt>[4]>(), t = { ...tisch(p)!, kostet: 8 }, e = bau(tischblatt(t, 'Vollrath', 'Er will reden.', '', tu));
+    const { tu, rufe } = griff<Parameters<typeof tischblatt>[4]>(), t = { ...tisch(p)!, kostet: 8 }, e = bau(tischblatt(t, 'Polterauer', 'Er will reden.', '', tu));
     expect(knopf(e, 'aufstehen').text).toContain('Kostet 8 Kriegswillen'); knopf(e, 'spaeter').onclick!(); expect(rufe).toEqual([['spaeter']]);
-    expect(knopf(bau(tischblatt(t, 'Vollrath', '', '', tu)), 'aufstehen').text).not.toContain('Kostet');
-    const zu = bau(tischblatt({ ...t, kostet: null }, 'Vollrath', 'Er will reden.', '', tu)); expect(knopf(zu, 'aufstehen')).toBeUndefined(); expect(zu.text).toContain('will niemand mehr kämpfen'); expect(knopf(zu, 'unterschreiben')).toBeDefined();
+    expect(knopf(bau(tischblatt(t, 'Polterauer', '', '', tu)), 'aufstehen').text).not.toContain('Kostet');
+    const zu = bau(tischblatt({ ...t, kostet: null }, 'Polterauer', 'Er will reden.', '', tu)); expect(knopf(zu, 'aufstehen')).toBeUndefined(); expect(zu.text).toContain('will niemand mehr kämpfen'); expect(knopf(zu, 'unterschreiben')).toBeDefined();
     const z = t.deine.find(x => x.streichbar); if (z) { knopf(e, `streichen ${z.id}`).onclick!(); expect(rufe.at(-1)).toEqual(['streiche', z.id]); }
   });
   it('heißen Zeiten Wochen oder Monate', () => { expect([dauerwort(3), dauerwort(15), dauerwort(56), dauerwort(90)]).toEqual(['eine Woche', '2 Wochen', '8 Wochen', '3 Monate']); });

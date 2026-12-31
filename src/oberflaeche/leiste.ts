@@ -72,7 +72,7 @@ export class Kabinettsleiste {
     const { leitstand } = this, { kabinett: k, lage } = leitstand, weg = !k || !!lage.ende || leitstand.ende.offen;
     if (this.stapel.hidden !== weg && !weg) this.stand = '';
     this.reihe.hidden = weg;
-    if (weg || leitstand.verdeckt || leitstand.akte.offen || leitstand.auswahl || leitstand.bauTyp) this.offen = null;
+    if (weg || leitstand.verdeckt || leitstand.akte.offen || leitstand.schautHin || leitstand.bauTyp) this.offen = null;
     if (!this.gedrueckt.some(x => x())) this.zeichne();
   }
 

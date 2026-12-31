@@ -72,7 +72,7 @@ export const wichtigstes = (liste: readonly Geraeusch[]): Geraeusch | null => WI
 /** Was ein Befehl des Spielers sofort hören lässt. Abgelehntes klingt dumpf, stille Befehle sind null. */
 export function klangZumBefehl(art: string, ok: boolean): Geraeusch | null {
   if (!ok) return 'nein';
-  if (art === 'bauen' || art === 'projekt') return 'hammer';
+  if (art === 'bauen' || art === 'projekt' || art === 'grosswerk') return 'hammer';
   if (art === 'abreissen' || art === 'raeumeStadt') return 'schutt';
   if (['antrag', 'steuer', 'entscheide', 'schnapsidee', 'zusage', 'vertrag', 'antworte', 'staatsziel', 'versprechen', 'innenstadt', 'duell', 'ernenne', 'entlasse', 'stadtfrage'].includes(art)) return 'stempel';
   return ['leserbrief', 'auftrag', 'ministerfrage', 'akte'].includes(art) ? 'papier' : null;

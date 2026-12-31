@@ -8,7 +8,7 @@ export class Knoten {
 }
 export class Element extends Knoten {
   private readonly merkmale = new Map<string, string>(); private readonly hoerer = new Map<string, ((e: object) => void)[]>();
-  innerHTML = ''; scrollTop = 0; open = false; onclick: (() => void) | null = null;
+  readonly dataset: Record<string, string> = {}; innerHTML = ''; scrollTop = 0; open = false; onclick: (() => void) | null = null;
   get attributes(): { name: string; value: string }[] { return [...this.merkmale].map(([name, value]) => ({ name, value })); }
   get firstChild(): Knoten | null { return this.childNodes[0] ?? null; }
   getAttribute(k: string): string | null { return this.merkmale.get(k) ?? null; }

@@ -5,9 +5,9 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 | Abschnitte | Inhalt |
 |---|---|
 | 1 bis 3, 6 bis 9 | Zeit, Reihenfolge, Bauzeiten, Transport, Fristen, Grundsätze und Tests, für alle Etappen |
-| 4 und 5 | Ausbildung und Kampf. **Noch nicht gebaut**, außer was Abschnitt 26 davon übernimmt |
+| 4 und 5 | Ausbildung und Kampf. **Noch nicht gebaut**, außer was Abschnitt 27 davon übernimmt |
 | 10 | Stand der Umsetzung, gemessene Ergebnisse und was im Testlauf Europa anders ist |
-| 11 bis 24 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
+| 11 bis 24, 26 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
 
 ## 1. Zeit
 
@@ -30,7 +30,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 
 Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Partien. Es gilt, was der Code macht (`src/logik/partie.ts`, `monatEnde`), diese Liste folgt ihm. Was eine spätere Etappe bringt, rückt genau an die genannte Stelle und verschiebt nichts anderes.
 
-**Jeder Schritt:** Befehle ausführen → in Westdeutschland essen und heizen → Baustellen, Betriebe und Ausbildung (4) → Träger → der Krieg auf der Karte, wenn einer läuft (Abschnitt 26) → am letzten Schritt eines Monats der Monatswechsel → in Westdeutschland viermal im Monat ein Minister, je einen Schritt nach dem Viertel (Abschnitt 24) → im Testlauf ein Bot, einer nach dem anderen
+**Jeder Schritt:** Befehle ausführen → in Westdeutschland essen und heizen → Baustellen, Betriebe und Ausbildung (4) → Träger → der Krieg auf der Karte, wenn einer läuft (Abschnitt 27) → am letzten Schritt eines Monats der Monatswechsel → in Westdeutschland viermal im Monat ein Minister, je einen Schritt nach dem Viertel (Abschnitt 24) → im Testlauf ein Bot, einer nach dem anderen
 
 **Jeder Monatswechsel:**
 
@@ -61,7 +61,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
 | 21 | Geheimdienst | 8 |
-| 22 | Ereignisse, in Westdeutschland davor die Vereine und danach Leserbriefe. Mit Kabinett gilt unmittelbar davor bei „Wenig“ für abgelaufene Akten der Rat des Ministers, und unmittelbar danach beantworten Minister, was ihnen gehört, und das Angekündigte wird verteilt. Läuft eine Schnapsidee, steht vorher fest, welches Nachspiel es wird | 3 |
+| 22 | Ereignisse, in Westdeutschland davor die Vereine, dann die Amtszeit (Abschnitt 26: Freude an Gesetzen, Themen, das große Werk, Armee, dein Wort) und nach den Ereignissen Leserbriefe. Mit Kabinett gilt unmittelbar davor bei „Wenig“ für abgelaufene Akten der Rat des Ministers, und unmittelbar danach beantworten Minister, was ihnen gehört, und das Angekündigte wird verteilt. Läuft eine Schnapsidee, steht vorher fest, welches Nachspiel es wird | 3 |
 | 23 | Ziele, in Westdeutschland danach die Aufgaben der Minister und die Radiozeile des Monats (nur Verzierung), ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
 | | **E. Einmal für alle** | |
 | 24 | Rangliste, nur im Testlauf | 3 |
@@ -261,7 +261,15 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - General gegen General ist offen, ein guter Plan gewinnt klar, frontal ohne Artillerie fast nie, wer nichts tut, verliert, und gegen jede Taktik gibt es eine Antwort
 - Der General lässt niemanden untätig im Feuer stehen, kaum jemanden hin und her laufen und fast nie einen allein stürmen
 
-**Krieg auf der Karte (26)**
+**Zweite Amtszeit (V1.25)**
+- Bis zur ersten Wahl ist jede Partie Zeichen für Zeichen wie vorher, geprüft an acht Startwerten, dazu Abwahl und Sturz
+- Das große Werk kostet jeden Monat genau die Rate, steht still, wenn die Kasse leer ist, und zählt jede Stufe einmal. Auf seinen Feldern baut niemand sonst
+- Wünsche zählen vor dem Sieg nicht, strafen nie, wer das Soll erreicht, und lassen sich nicht im letzten Monat kaufen
+- Ältere Stände holen den Antritt nach und werden für nichts bestraft. Beschädigte laden nicht
+- Die Autobahn liegt auf jeder Karte neben den Häusern, nie unter dem Gelände, steigt über Gleise und Flüsse auf Brücken und endet ohne Kante
+- Zur Einweihung kommt genau eine Frage. Wer nicht antwortet, verliert nichts
+
+**Krieg auf der Karte (27)**
 - Gleicher Startwert und gleiche Befehle geben denselben Krieg, auch nach dem Laden mittendrin. Keine Zahl läuft aus dem Rand, und niemand steht im fremden Ort
 - Beide Generäle folgen denselben Regeln. Was die eigene Seite nicht weiß, zeigt kein Bild und kein Satz: Fremde Pläne, Vorräte, Märsche und Truppen im Hinterland lassen sich vertauschen, ohne dass sich auf dem Bildschirm etwas ändert
 - Ein kaputter Krieg nimmt die Partie nicht mit: Sie lädt ohne ihn weiter
@@ -309,13 +317,13 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Gefecht um Wien:** Dazu kommt eine Stadtschlacht aus dem Startmenü, der erste Teil von Paket 4.6. Sie gehört zu keiner Partie und ändert an keiner etwas. Regeln und Maße stehen in Abschnitt 25.
 
-**Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 26). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt. Stadtschlacht darin, Vorlauf und Folgen für das Land fehlen noch. Bis dahin beginnt in der gewöhnlichen Partie kein Krieg.
+**Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 27). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt. Stadtschlacht darin, Vorlauf und Folgen für das Land fehlen noch. Bis dahin beginnt in der gewöhnlichen Partie kein Krieg.
 
 **Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Armeen und Krieg in der gewöhnlichen Partie (4), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
 
 **Was gemessen ist**
 
-Typen und Tests laufen ohne Fehler: 1163 Tests in 54 Dateien, gefahren in vier Teilen, davon 6 nur auf Wunsch. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
+Typen und Tests laufen ohne Fehler: 1181 Tests in 50 Dateien, gefahren in vier Teilen. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
@@ -777,7 +785,7 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - **Nur wenn es knapp ist, zählt, wer hingeht.** Knapp heißt: Die Zustimmung im Land liegt weniger als 1 Punkt von 50 % entfernt. Von deinen Gegnern gehen 78 von 100 wählen. Von deinen Anhängern gehen mehr, wenn ihre Gruppe zufrieden ist, und weniger, wenn nicht: 0,6 je Punkt Stimmung über oder unter 50. Hunger und Kälte halten sie zu Hause, jedes für sich bis zu 24 von 100, zusammen bis zu 48. Weniger als 45 und mehr als 96 von 100 werden es nie. Mehr als 1 Punkt verschiebt das nicht, und in jedem Bezirk gleich viel. Dreht es das Ergebnis, steht der Grund in der Leiste oben und bei der Umfrage, und am Wahlabend steht es als eigene Zeile da
 - **Ab 50 % hast du gewonnen.** 49,8 % sind verloren und werden nie als 50 angezeigt, auch 49,97 % nicht
 - Ein Sieg hebt die Stimmung um 3 Punkte. Der Aufbaubund bekommt 34 Sitze bei 52 %, je Punkt mehr oder weniger 0,9 Sitze, mindestens 12 und höchstens 60
-- Der Wahlabend zählt die Bezirke aus, nennt die Gründe mit Punkten, die Wendepunkte deiner Amtszeit und was am teuersten war
+- Der Wahlabend zählt die Bezirke aus, nennt die Gründe mit Punkten, die Wendepunkte deiner Amtszeit und was am teuersten war. Neben jedem Wendepunkt steht die Zustimmung im Monat davor und zwei Monate danach, denn meist kam mehreres zusammen. Kam ein neuer Wunsch dazu, der bis zur Wahl offen blieb, steht er da, mit den 6 Monaten, in denen er immer mehr zählt, und nicht der Streik mittendrin
 - **Nach einer Niederlage** beginnst du neu oder spielst ohne Wahlen weiter. Dann gibt es auch keinen Umsturz mehr. Es kostet 40 % der Kasse, alte Versprechen und Zusagen sind hinfällig, und die Stimmung liegt bei jeder Gruppe wieder mindestens bei 45. Das Gesetz der Gegenseite gilt dann (siehe oben)
 
 ### Umsturz
@@ -929,6 +937,8 @@ Du handelst mit einem namenlosen Weltmarkt. Einkaufen kostet 125 % des Weltpreis
 | Vieh | 6 | 1,10 | 1,38 | 0,77 | 8 |
 | Nahrung | 80 | 1,30 | 1,63 | 0,91 | 20 |
 | Güter | 12 | 3,20 | 4,00 | 2,24 | 10 |
+
+Nach dem ersten Wahlsieg liefert der Weltmarkt bis zu 30 Güter und 14 Stahl im Monat, mehr dazu in Kapitel 26.
 
 - **Regel je Ware:** kaufen bis zu einer Menge oder verkaufen ab einer Menge, auf Wunsch mit Preisgrenze. Gehandelt wird am Monatsende
 - **Preise:** Sie bewegen sich im Monat um 30 % auf ihr Ziel zu, dazu kommt ein Zufall von 2 %, damit die Kurve lebt. Er entscheidet nichts. Wer dauernd viel kauft oder verkauft, verschiebt den Preis gegen sich, höchstens um 25 %. Untergrenze ist die Hälfte, Obergrenze das 2,6-Fache des üblichen Preises
@@ -1125,7 +1135,8 @@ Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 2,5 und bring
 | Arbeit schaffen | Aufbau | Arbeit für 12 Menschen mehr | 14 |
 | Ein Dach für alle | Aufbau | Wohnraum für 40 Menschen mehr. Gebaut werden Häuser und, bis die Läden die Hälfte der Güter haben, auch Werke, denn mit vollen Läden werden Häuser größer | 14 |
 | Bessere Häuser | Aufbau | 8 Häuser mehr, die besser sind als Notwohnungen | 16 |
-| Volle Schaufenster | Aufbau | 180 Güter herstellen | 14 |
+| Volle Schaufenster | Aufbau, nur bis zum ersten Wahlsieg | 180 Güter herstellen | 14 |
+| Volle Läden | Aufbau, erst nach dem ersten Wahlsieg | 55 von 100 Wünschen im Laden, und das drei Monate lang | 14 |
 | Licht für alle | Aufbau | 10 Strom mehr als heute | 14 |
 | Volle Teller | Aufbau | 50 Nahrung mehr im Lager als heute | 14 |
 | Warme Stuben | Aufbau, nur April bis Juli | 40 Kohle mehr im Lager als heute | 9 |
@@ -1347,11 +1358,97 @@ General gegen General gewinnt der Angreifer also 42 %, mit dem Knopf 50 %. Kein 
 
 `tests/schlachtwerte.test.ts` hält diese Werte in Grenzen fest.
 
-## 26. Krieg auf der Karte
+## 26. Zweite Amtszeit
+
+Nach der ersten gewonnenen Wahl beginnt etwas Neues: ein großes Werk, das sichtbar wächst, und Leute, die mehr wollen als vorher. Bis zum Wahltag ändert sich nichts, die Partie verläuft Schritt für Schritt wie ohne diesen Abschnitt. Das gilt nur in Westdeutschland, nur für den Spieler und nur, solange gewählt wird. Zahlen in `src/werte/amtszeit.ts`.
+
+### Antritt
+
+- Am Wahlabend wird vereidigt: Das Geschichtsbuch schlägt eine neue Seite auf, links das Kabinett und was die Leute wollen, rechts drei große Werke. Wer nicht gleich wählen will, macht es später über die Zeitleiste
+- **3 Monate Ruhe:** So lange kommt keine neue Akte
+- **Nach dem Baubeginn** hält die Schlange der Einblendungen 30 Sekunden still. Nur Dringendes kommt durch
+- **Älterer Spielstand** nach einem Sieg: Der Antritt wird beim nächsten Monatswechsel nachgeholt. Wünsche und Gewöhnung zählen erst ab diesem Tag
+- **Nach einer Abwahl** im freien Spiel ist die Amtszeit vorbei. Ein Rohbau bleibt stehen, ein fertiges Werk behält seinen Vorteil
+
+### Das große Werk
+
+Eines je Amtszeit, höchstens drei in einer Partie, und erst wieder nach dem nächsten Sieg. 40 Monatsraten, 5 Stufen zu je 8 Monaten. Die nächste Wahl ist nach 48 Monaten, wer in den ersten acht beginnt, wird vorher fertig.
+
+| | Autobahn | Fernsehturm | Messe |
+|---|---|---|---|
+| Ort, sonst | Hannover bis Frankfurt | Stuttgart, Frankfurt | Hannover, Frankfurt |
+| Felder | keine, sie läuft neben der alten Straße | 1 | 2×2 |
+| Geld im Monat | 9 | 7 | 8 |
+| Stein und Stahl zu Beginn jeder Stufe | 8 und 3 | 5 und 4 | 6 und 4 |
+| Solange gebaut wird | Bauern −2, Unternehmer +1 | nichts | Bauern −1, Unternehmer +2 |
+| Vorteil, wenn es steht | Betriebe 5 % schneller | Arbeiter +2, Bauern +2, Unternehmer +1 | 10 Geld im Monat |
+
+- **Bezahlt** wird nur, wenn danach noch 20 Geld in der Kasse sind. Sonst steht der Kran still, und es geht weiter, sobald Geld da ist. Fehlendes Material kauft der Bau zum Preis des Weltmarkts dazu
+- **Material sehen:** Im Buch steht auf jeder Karte, was eine Stufe braucht, und darunter, was im Lager liegt. Am Bauplatz steht, welche Stufe wann was braucht, was davon fehlt und was der Kauf heute kosten würde
+- **Auskunft am Bauplatz:** Ein Klick auf Baustelle, Fahrbahn oder das fertige Werk zeigt Stufe, Grund für einen Stillstand, Vorteil, Ausgaben und Termin. Dort lässt sich der Bau anhalten und wieder aufnehmen. Beides kostet nichts
+- **Halber Vorteil** nach drei Stufen, der ganze am Ende
+- **Beifall:** je Stufe 1,5 Punkte bei allen, für das fertige Werk 5. Beides klingt ab. Anhalten und Weiterbauen bringt nichts
+- **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Escape legt sie weg wie „Später“. Nach dem Schnitt fährt die Kamera so weit zurück, dass das ganze Werk zu sehen ist, und 18 Sekunden lang legt sich keine Akte darüber, bei jedem Tempo. Auf der Karte wird in jedem Fall gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen
+- **Platz:** höchstens 8 Felder vom Stadtkern, im selben Bezirk, nicht auf Bodenschätzen oder Wegen. Wald wird gerodet. Danach baut dort niemand mehr, auch kein Minister. Gibt es keinen Platz, fehlt nur dieses eine Werk
+- **Regler „Wenig“:** Hast du nach 6 Monaten nichts gewählt, beginnt der Minister für Wirtschaft mit dem günstigsten
+
+### Was die Leute wollen
+
+Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Monate nach dem ersten Sieg und wächst dann in 6 Monaten auf seine volle Höhe. Wer das Soll erreicht, verliert nichts. Wer mehr schafft, gewinnt noch etwas dazu, höchstens ein Viertel, wenn gar nichts mehr fehlt.
+
+| Wunsch | Ab Monat nach dem Sieg | Soll | Nichts erreicht bei | Punkte Arbeiter, Bauern, Unternehmer |
+|---|---|---|---|---|
+| Volle Läden | 6 | 55 von 100 Wünschen im Laden | 20 von 100 | 28, 12, 19,6 |
+| Ein Bad in der Wohnung | 14 | 75 von 100 Häusern besser als Notwohnungen | 15 von 100 | 4, 2,4, 0 |
+| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 gut die Hälfte | 20, 4, 0 |
+
+Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor der Wahl bringt es höchstens ein Sechstel.
+
+Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balken mit einem Strich beim Soll, die Zahl von heute, was hilft und, wenn der passende Minister es übernehmen kann, ein Knopf dafür mit seiner Schätzung. Hat er schon eine Aufgabe, steht dabei, welche er liegen lässt und ob das ein Versprechen bricht. Geht es gerade nicht, bleibt der Knopf stehen und nennt den Grund. Den Wunsch nach freien Samstagen kann er nur anstoßen: Er bringt ein Gesetz ein, das den Leuten gefällt, das muss nicht die Arbeitszeit sein. Der sichere Weg führt über das Blatt Gesetze.
+
+### Aufgaben nach dem Sieg
+
+- **Volle Läden** löst „Volle Schaufenster“ ab. Gemessen wird, was bei den Leuten ankommt, nicht, was die Werke herstellen. Der Minister baut entlang der Kette, also Fabrik, Stahlwerk oder Erzmine, je nachdem, was gerade fehlt
+- **Einkauf:** Der Weltmarkt liefert dir jetzt bis zu 30 Güter und 14 Stahl im Monat statt 10 und 6. Mit dieser Aufgabe kaufen die Minister dort groß ein und lassen 50 Geld in der Kasse. Ohne sie bleiben sie sparsam. Die Beraterin rät dir dazu, solange weniger als 65 von 100 Wünschen im Laden liegen und mehr als 90 Geld da sind
+- **Eine volle Kasse macht Tempo:** Ab 150 Geld geht jedes Vorhaben in die Aufgabe, nicht nur jedes zweite, und kostet 20 Kraft statt 30. „Ein Dach für alle“ baut dann nur noch Häuser
+- **Noch einmal:** „Volle Läden“ und „Ein Dach für alle“ gibt es schon nach 3 Monaten wieder. Auf dem Knopf steht, ab wann
+
+### Gewöhnung, Zuzug, Müdigkeit
+
+- **Das ist doch normal:** Die Freude über ein Gesetz bleibt 24 Monate, sinkt dann in 12 Monaten auf ein Fünftel und bleibt dort. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
+- **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 0,6 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
+- **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks nimmt einen Punkt zurück
+
+### Gemessen
+
+48 Startwerte (40 000 + 613 · i, i von 100 bis 147, zum Einstellen nie benutzt) vom Januar 1950 bis zur zweiten Wahl nach 78 Monaten. Gezählt sind Partien, die die erste Wahl gewonnen haben: 48 mit Rat der Beraterin, 32 ohne. Beide geben den Ministern Aufgaben in fester Reihenfolge, nach dem Sieg zuerst „Volle Läden“. Wer nichts tut, lässt nach dem Sieg nur das Kabinett arbeiten.
+
+| Spielweise nach dem Sieg | Zweite Wahl gewonnen | Ergebnis im Mittel | Werk bis zur Wahl fertig |
+|---|---|---|---|
+| Aufgaben und ein Rat im Monat, Fernsehturm | 39 von 48 | 55,5 % | 48 von 48 |
+| dasselbe mit Autobahn | 35 von 48 | 54,2 % | 48 von 48 |
+| dasselbe mit Messe | 38 von 48 | 56,4 % | 48 von 48 |
+| dasselbe ohne Werk | 40 von 48 | 55,2 % | |
+| Nur Aufgaben, Fernsehturm | 11 von 32 | 47,7 % | 24 von 32 |
+| Nur Aufgaben, ohne Werk | 15 von 32 | 50,7 % | |
+| Nichts, nach einem Start mit Rat | 1 von 48 | 39,3 % | |
+
+Wer gestürzt ist, zählt bei „gewonnen“ als verloren und fehlt im Mittel. Bei gleichem Startwert gewann mit Rat 6 Mal nur die Partie mit Fernsehturm und 7 Mal nur die ohne, bei der Autobahn 5 und 10, bei der Messe 7 und 9. So kleine Unterschiede sagen nichts. Daraus folgt:
+
+- **Ein Werk hilft bei der Wahl nicht messbar.** Es ist zu sehen und bleibt, aber gewählt wirst du deshalb nicht. Wer nur Aufgaben gibt und wenig Geld hat, steht mit Werk eher schlechter da, 2 Mal gewann nur die Partie mit, 6 Mal nur die ohne
+- **Zu leicht für das Ziel:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 73 bis 83. Bleibt es nach dem Sieg bei der alten Reihenfolge der Aufgaben ohne „Volle Läden“, waren es 59 (39 andere Startwerte, an denen eingestellt wurde). Der Wunschzettel lohnt sich also. Themen der Amtszeit, Armee und Gegenseite kommen noch dazu und kosten Punkte, deshalb wird erst danach nachgestellt
+- **Tor für diese Messung:** Mit jedem Werk muss man dann öfter gewinnen als ohne, gemessen an denselben Startwerten
+- **Aufgaben:** „Volle Läden“ gelang in 9 von 16 Versuchen (Startwerte 0 bis 13, gegeben in Monat 37, 49 und 60), mit mindestens 500 Geld in der Kasse in 16 von 16. Hieß es vorher „reicht“, klappte es in 5 von 5, bei „teuer“ in 4 von 11. „Ein Dach für alle“ gelang in 37 von 42
+
+**Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so: Bei fünf Startwerten mit Rat der Beraterin waren es 3 bis 11 von 42 Monaten, mit einem Werk 3 bis 23. Die Fabriken standen dabei nicht spürbar öfter still, Stein ging nie aus, und keine der Partien ging verloren. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine. Wer ohne Rat spielt und schon taumelt, fällt mit einem Werk einige Monate früher: Von drei solchen Partien stürzte eine statt mit 61 mit 57 oder 58 Monaten, eine hielt ohne Werk durch und stürzte mit einem.
+
+**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Themen der Amtszeit, die Armee und das Urteil sind in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
+
+## 27. Krieg auf der Karte
 
 Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind Regeln, Schnittstelle, Bedienung, Bild und Ton, spielbar über das Startmenü.** Wer später Krieg beginnt und was er im Land auslöst, folgt mit dem Vorlauf. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
 
-**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, 104 Häuser, drei Minister, alle Trümmer weg, Zustimmung 70. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
+**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 118 Gebäude, davon noch 7 Ruinen, drei Minister, ein Fernsehturm im Bau, Zustimmung 66. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
 
 **Karte.** 17 Orte, 12 bei dir und 5 drüben, dazu 33 Strecken und drei Abschnitte: Norden, Donau, Süden. Truppen stehen in Orten und gehen über Strecken.
 

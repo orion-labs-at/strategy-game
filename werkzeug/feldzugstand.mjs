@@ -20,7 +20,13 @@ try {
     }
     const { staedte } = spiel.kabinett(); if (staedte.offen) tue({ art: 'stadtfrage', stil: 'frei' });
     for (let d = spiel.gegner(true)?.duell; d?.laeuft; d = spiel.gegner(true).duell) tue(d.antworten[d.antworten[0].art === 'beleg' ? 0 : 1].aktion);
-    for (const s of spiel.kabinett().stuehle) { const a = s.person && !s.aufgabe && s.angebote.find(x => x.urteil !== 'nicht' && x.urteil !== 'teuer'); if (a) tue(a.aktion); }
+    // Nach dem Sieg erst die Trümmer weg, dann volle Läden, dazu der Fernsehturm.
+    const zuerst = spiel.amtszeit() ? ['raeumen', 'laeden'] : [];
+    for (const s of spiel.kabinett().stuehle) {
+      const da = s.person && !s.aufgabe ? s.angebote.filter(x => x.urteil !== 'nicht' && x.urteil !== 'teuer') : [], a = zuerst.map(w => da.find(x => x.aktion.was === w)).find(Boolean) ?? da[0];
+      if (a) tue(a.aktion);
+    }
+    if (spiel.werkangebot().some(w => w.was === 'fernsehturm' && !w.grund)) tue({ art: 'grosswerk', was: 'fernsehturm' });
     const rat = spiel.berater().find(b => b.aktion && !b.fehlt); if (rat) tue(rat.aktion);
   };
   for (let i = 0; i < (FELDZUGSTAND.monat + 0.02) * 96; i++) { if (i % 24 === 2 && i < FELDZUGSTAND.monat * 96) regiere(); if (spiel.lage().ende) throw new Error('Abgewählt'); spiel.vergehe(0.25); }

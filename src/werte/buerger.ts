@@ -117,6 +117,11 @@ export const MEINUNGEN: Record<Thema, { gut?: readonly string[]; schlecht?: read
   },
   innenstadt: { gut: ['Am Markt bleibe ich jetzt wieder stehen.', 'Der Platz gefällt mir. Das sage ich selten.', 'Meine Schwiegermutter findet die Innenstadt schön. Ich auch. Das gab es noch nie.'] },
   gegenseite: { schlecht: ['Auf dem Marktplatz wurde über dich geredet. Ich habe zweimal genickt, einmal davon aus Höflichkeit.', 'Was die Gegenseite sagt, stimmt nicht immer. Diesmal habe ich nachgezählt.', 'Bei der Kundgebung gab es Wurst und ein gutes Argument. Die Wurst war schneller weg.'] },
+  werk: {
+    gut: ['Man sieht es schon von Weitem, und ich sage jedem, dass ich das Fundament kenne.', '„{name}“, das bleibt stehen, wenn wir alle längst weg sind.', 'Sonntags gehen wir jetzt zum großen Werk. Es kostet nichts und ist jedes Mal da.'],
+    schlecht: ['Mein bester Acker ist jetzt eine Zufahrt. Man hat sich sehr freundlich bedankt.', '„{name}“, sagen sie. Ich sage: Staub in der Milch.'],
+  },
+  muede: { schlecht: ['Ich habe nichts gegen dich. Ich kenne nur schon alles.', 'Dein Bild hängt so lange im Amt, dass die Tapete dahinter noch neu ist.', 'Man gewöhnt sich an alles. Das ist ja das Schlimme.'] },
 };
 
 /** So viele der stärksten Gründe kommen für eine Meinung in Frage */

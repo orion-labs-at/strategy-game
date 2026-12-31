@@ -17,6 +17,7 @@ import { bestand, notiere } from './chronik';
 import { entscheide, ereignisMonat } from './ereignisse';
 import { antworte, ausgangswert, bieteVertrag, handelsmonat, kuendige, setzeRegel, weltstaaten } from './handel';
 import { neueSteuern, setzeSteuer } from './haushalt';
+import { amtszeitMonat, beginneWerk, halteWerkAn, weiheEin } from './amtszeit';
 import { aktenMonat, fristMonat, fuersprache, verteileAkte } from './akten';
 import { aufgabenMonat, gibAuftrag } from './auftraege';
 import { beantworteMinister, behalteStadt, entlasse, ernenne, kabinettWoche, redeMit, regleStaedte, setzeAbgabe, setzeRichtlinie } from './kabinett';
@@ -41,6 +42,7 @@ import type { Aktion, Bezirk, Ergebnis, Partie, Profil, Staat, Umfang } from './
 import { radioMonat } from './verzierung';
 import { monatswechsel, neuesBuch, zehre } from './volk';
 import { besuche, wahltag } from './wahl';
+import { halteWehrAn, stelleArmeeAuf } from './wehr';
 import { weltlageMonat } from './weltlage';
 import { weltmarktMonat } from './weltmarkt';
 import { monat, schritteProMonat } from './zeit';
@@ -116,8 +118,9 @@ const NICHT_IN_LAND: Partial<Record<Aktion['art'], string>> = {
   vertrag: NUR_WELTMARKT, antworte: NUR_WELTMARKT, kuendige: NUR_WELTMARKT, projekt: 'Hier baust du selbst auf der Karte.', kernbau: 'Hier baust du selbst auf der Karte.',
 };
 
+const NACH_DEM_SIEG = 'Das gibt es nur, wenn du Westdeutschland allein regierst.';
 const NUR_ALLEIN = 'Ein Kabinett gibt es nur, wenn du Westdeutschland allein regierst.';
-const NICHT_IN_EUROPA: Partial<Record<Aktion['art'], string>> = { ernenne: NUR_ALLEIN, entlasse: NUR_ALLEIN, abgabe: NUR_ALLEIN, richtlinie: NUR_ALLEIN, auftrag: NUR_ALLEIN, ministerfrage: NUR_ALLEIN, akte: NUR_ALLEIN, stadtfrage: NUR_ALLEIN, stadtvorbehalt: NUR_ALLEIN, mitreden: NUR_ALLEIN, krieg: 'Diesen Krieg gibt es nur, wenn du Westdeutschland allein regierst.' };
+const NICHT_IN_EUROPA: Partial<Record<Aktion['art'], string>> = { grosswerk: NACH_DEM_SIEG, werkHalt: NACH_DEM_SIEG, einweihung: NACH_DEM_SIEG, armee: NACH_DEM_SIEG, wehrHalt: NACH_DEM_SIEG, ernenne: NUR_ALLEIN, entlasse: NUR_ALLEIN, abgabe: NUR_ALLEIN, richtlinie: NUR_ALLEIN, auftrag: NUR_ALLEIN, ministerfrage: NUR_ALLEIN, akte: NUR_ALLEIN, stadtfrage: NUR_ALLEIN, stadtvorbehalt: NUR_ALLEIN, mitreden: NUR_ALLEIN, krieg: 'Diesen Krieg gibt es nur, wenn du Westdeutschland allein regierst.' };
 
 /** Einziger Weg, auf dem Spieler und Bots die Partie verändern. `grund` steht als Begründung auf einem Vertragsangebot. */
 export function fuehreAus(p: Partie, staat: number, aktion: Aktion, grund?: string): Ergebnis {
@@ -167,6 +170,11 @@ function befolge(p: Partie, staat: number, aktion: Aktion, grund?: string): Erge
     case 'stadtfrage': return regleStaedte(s, aktion.stil);
     case 'stadtvorbehalt': return behalteStadt(s, aktion.stadt, aktion.an);
     case 'mitreden': return redeMit(s, aktion.wie);
+    case 'grosswerk': return beginneWerk(p, s, aktion.was);
+    case 'werkHalt': return halteWerkAn(p, s, aktion.an);
+    case 'einweihung': return weiheEin(p, s, aktion.redner);
+    case 'armee': return stelleArmeeAuf(p, s, aktion.form);
+    case 'wehrHalt': return halteWehrAn(s, aktion.an);
     case 'krieg': return fuehreKrieg(p, aktion.befehl);
   }
 }
@@ -209,7 +217,7 @@ function monatEnde(p: Partie): void {
     const urnen = wahltag(p, s);
     politikMonat(p, s, monatswechsel(p, s), urnen);
   }
-  for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); vereinMonat(p, s); fristMonat(p, s); ereignisMonat(p, s); aktenMonat(p, s); gruendungsMonat(p, s); briefMonat(p, s); zielMonat(p, s); aufgabenMonat(p, s); radioMonat(p, s); }
+  for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); vereinMonat(p, s); amtszeitMonat(p, s); fristMonat(p, s); ereignisMonat(p, s); aktenMonat(p, s); gruendungsMonat(p, s); briefMonat(p, s); zielMonat(p, s); aufgabenMonat(p, s); radioMonat(p, s); }
   // Allein auf der Karte gibt es niemanden zu überholen.
   if (!allein) rangMonat(p);
 }

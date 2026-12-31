@@ -80,7 +80,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     if (e.ctrlKey || e.metaKey || e.altKey || ziel instanceof HTMLInputElement || ziel instanceof HTMLSelectElement) return;
     // Der Ton klingt auch im Menü und am Wahlabend, also muss er sich dort abschalten lassen.
     if ((e.key === 'l' || e.key === 'L') && !e.repeat) { leitstand.ton.schalte(); return; }
-    if (leitstand.menue.offen || leitstand.ende.offen) return;
+    if (leitstand.menue.offen || leitstand.ende.offen || leitstand.buch.offen) return;
     // Im Studio sind 1 bis 3 die Antworten.
     if (leitstand.duell.offen) return;
     // Das Gefecht hat seine eigenen Tasten.
@@ -105,8 +105,9 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       else if (leitstand.staat.offen) { if (!leitstand.staat.zurueck()) leitstand.schalteStaat(false); }
       else if (leitstand.welt.offen) leitstand.schalteWelt(false);
       else if (leitstand.leiste.offen) leitstand.leiste.oeffne(null);
-      else if (leitstand.auswahl) leitstand.waehle(0);
+      else if (leitstand.schautHin) leitstand.waehle(0);
       else if (leitstand.krieg.zu()) { /* Zettel oder Blatt ist zu. */ }
+      else if (leitstand.einweihung.liegt) leitstand.einweihung.lege();
       else if (leitstand.stimmung) leitstand.schalteStimmung(false);
       else leitstand.menue.oeffne('pause');
       e.preventDefault();

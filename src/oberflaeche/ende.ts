@@ -1,4 +1,4 @@
-import { datum, fuelle, imBezirk, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
+import { datum, fuelle, ganzeProzent, imBezirk, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
 import { laune } from '../ansicht/stimmungsbild';
 import { echte, el } from './dom';
 import type { Leitstand } from './leitstand';
@@ -25,7 +25,7 @@ export class Ende {
   private uhr = 0;
 
   constructor(private readonly leitstand: Leitstand) {
-    this.dialog.addEventListener('cancel', e => { if (this.leitstand.lage.ende) e.preventDefault(); });
+    this.dialog.addEventListener('cancel', e => { if (this.leitstand.lage.ende) e.preventDefault(); else if (this.leitstand.buch.wartet) { e.preventDefault(); this.weiter(); } });
     this.dialog.addEventListener('close', () => { clearInterval(this.uhr); if (!document.querySelector('dialog[open]')) (document.activeElement as HTMLElement | null)?.blur(); });
     document.body.append(this.dialog);
     this.vergiss();
@@ -61,6 +61,9 @@ export class Ende {
     this.dialog.querySelector<HTMLElement>('.haupt')?.focus({ preventScroll: true });
   }
 
+  /** Zurück ins Spiel. Ist im Geschichtsbuch eine Seite leer, geht der Weg dort vorbei, sonst fände sie niemand. */
+  private weiter(): void { this.dialog.close(); this.leitstand.buch.oeffne(); }
+
   /* ---------- Wahlabend ---------- */
 
   private zeigeWahl(w: Wahl): void {
@@ -94,6 +97,7 @@ export class Ende {
       fuss.append(...echte(knoepfe));
       fuss.querySelector<HTMLElement>('.haupt')?.focus({ preventScroll: true });
     };
+    if (this.leitstand.buch.wartet) this.leitstand.buch.bereite();
     maleWahlkarte(bild, karte, lage.staat, w.bezirke, fertig);
     this.oeffne('Wahlabend', el('header', {}, el('h1', {}, 'Wahlabend'), el('p', { class: 'unterzeile' }, `Westdeutschland hat gewählt, ${w.datum}`)),
       spalten, fuss);
@@ -111,7 +115,7 @@ export class Ende {
     return {
       mitte: [el('p', { class: 'stempel' }, 'Gewählt'), el('p', {}, `Das Land gibt dir vier weitere Jahre. Deine Partei, der Aufbaubund, hat jetzt ${sitze} von 100 Sitzen.${sitze > 50 ? '' : ' Für Gesetze brauchst du auch andere Parteien.'} Am stärksten warst du ${wo(stark)}, am schwächsten ${wo(schwach)}.`), this.kabinett(), this.gegenseite(), this.lehre(), this.titel()],
       rechts: this.rechnung(),
-      fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren'), el('button', { class: 'taste', onclick: () => { this.dialog.close(); this.leitstand.schalteStaat(true, 'presse'); } }, 'Was die Zeitungen schreiben')],
+      fuss: [el('button', { class: 'taste haupt', onclick: () => this.weiter() }, this.leitstand.buch.wartet ? 'Ins Geschichtsbuch' : 'Weiter regieren'), el('button', { class: 'taste', onclick: () => { this.dialog.close(); this.leitstand.schalteStaat(true, 'presse'); } }, 'Was die Zeitungen schreiben')],
     };
   }
 
@@ -145,10 +149,10 @@ export class Ende {
     const w = this.abend;
     if (!w) return [];
     const inhalt = (z: Warumzeile) => [el('span', {}, z.text), el('b', { class: z.zahl < 0 ? 'nein' : z.zahl ? 'ja' : '' }, z.anzeige)];
-    const zeile = (z: Warumzeile): HTMLElement => z.posten?.length ? el('li', { class: 'auf' }, el('details', {}, el('summary', {}, ...inhalt(z)), el('ul', {}, ...z.posten.map(zeile)))) : el('li', { class: z.art && z.art !== 'grund' ? 'neben' : '' }, ...inhalt(z)), punkte = (n: number) => `${n < 0 ? '−' : '+'}${komma(Math.abs(n))}`;
+    const zeile = (z: Warumzeile): HTMLElement => z.posten?.length ? el('li', { class: 'auf' }, el('details', {}, el('summary', {}, ...inhalt(z)), el('ul', {}, ...z.posten.map(zeile)))) : el('li', { class: z.art && z.art !== 'grund' ? 'neben' : '' }, ...inhalt(z));
     return [
       el('div', {}, el('h2', {}, 'So kam das Ergebnis zustande'), el('ul', { class: 'rechnung' }, ...w.zeilen.map(zeile), el('li', { class: 'summe' }, el('span', {}, 'Zusammen'), el('b', {}, prozent(w.anteil))))),
-      w.kurve.length > 2 ? el('div', { class: 'verlauf' }, el('h2', {}, 'Deine Zustimmung bis zur Wahl'), kurve(w), w.wendepunkte.length ? el('ol', {}, ...w.wendepunkte.map(x => el('li', {}, el('span', {}, el('time', {}, x.datum), ` ${x.text}`), el('b', { class: x.um < 0 ? 'nein' : 'ja' }, punkte(x.um))))) : null) : null,
+      w.kurve.length > 2 ? el('div', { class: 'verlauf' }, el('h2', {}, 'Deine Zustimmung bis zur Wahl'), kurve(w), w.wendepunkte.length ? el('ol', {}, ...w.wendepunkte.map(x => el('li', {}, el('span', {}, el('time', {}, x.datum), ` ${x.text}`), el('b', { class: x.um < 0 ? 'nein' : 'ja', title: 'Zustimmung davor und danach' }, `von ${ganzeProzent(x.von)} auf ${ganzeProzent(x.nach)} %`)))) : null) : null,
     ];
   }
 

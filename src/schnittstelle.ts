@@ -9,7 +9,7 @@ import {
   nochDeine, abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
   ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
-  type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Wahlstand, type Wegauskunft, type Zustand,
+  type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Urteil as Amtsurteil, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { STADTSTILE, STILLISTE, type Stadtstil } from './werte/innenstadt';
@@ -32,6 +32,7 @@ import {
 } from './weltsicht';
 
 import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegnersicht';
+import { amtszeit, einweihung, urteile, wehr, werkangebot, werke, type Amtszeitansicht, type Einweihung, type Wehransicht, type Werkangebot, type Werkbild } from './amtszeitsicht';
 import { kriegssicht, type Kriegssicht } from './feldzugsicht';
 import { kabinett, type Kabinettsansicht } from './kabinettsicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
@@ -63,7 +64,7 @@ export { staatsauswahl, staerkewirkung } from './weltsicht';
 export { FLAGGENFARBEN, MUSTER, STAERKEN, STAERKENLISTE, STAERKEREGEL, ZEICHEN, type Flagge, type Landschaft, type Muster, type Offen, type Staerke, type Zeichen } from './werte/welt';
 export { VERTRAG } from './werte/handel';
 /** Name und Amt der Beraterin in `land` */
-export { BERATERIN } from './werte/rat';
+export { BERATERIN, SORGE } from './werte/rat';
 export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
 export type { Stadtgesicht, Stadtstil };
 export { STILLISTE };
@@ -74,7 +75,11 @@ export type { Duellansicht, Duellantwort, Gegenkandidat, Gegenstation, Gegenvers
 export { DUELLRAHMEN, GEGNERRAHMEN, gegnerworte, type Duellfrage, type Vorwurfsart } from './werte/gegnertexte';
 /** Feste Worte rund um den Kabinettstisch. Fürwörter für `fuelle` gibt `ministerworte`. */
 export { AKTE, ALTNEU, AUFGABE, BERICHT, BEWERBER, ENTLASSEN, LEISTE, ministerworte, REGLERTEXT, SCHRITTE_NEU, SITZUNG, STUFEN, TISCH, treuewort, WAHLABEND, ZUSTAENDIG, type Bewerber } from './werte/kabinetttexte';
-export type { Duellausgang } from './logik';
+export type { Duellausgang, Urteil as Amtsurteil } from './logik';
+export type { Amtszeitansicht, Einweihung, Stufenstoff, Wehransicht, Werkangebot, Werkbild, Wunschzeile } from './amtszeitsicht';
+/** Texte und Listen rund um die zweite Amtszeit: Buch, großes Werk, Wunschzettel, Armee */
+export { AMTSTHEMEN, ANTRITT, DANK, EINWEIHUNG, REDNERLISTE, WEHRFORMEN, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCHLISTE, WUNSCHZETTEL, type Amtsthema, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+export { URTEILE, URTEILSREGEL, type Urteilstitel } from './werte/urteile';
 export type { Angebot, Blase, Kabinettsansicht, Lagebericht, Laune, Sitzungsansicht, Stuhlansicht, Treuefolge, Urteil } from './kabinettsicht';
 /** Personen, Ämter und Regler in Zahlen und Namen. Lebensläufe und Sprüche stehen in `werte/kabinetttexte.ts`. */
 export { AEMTER, AMTLISTE, AUFGABEN, MITREDENLISTE, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIEN, WERTNAMEN, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Ministerwerte, type Mitreden, type Richtlinie, type Wert as Ministerwert } from './werte/kabinett';
@@ -126,6 +131,8 @@ export interface Karte {
   staedte: readonly Stadt[];
   /** Gebäudenummer je Feld, 0 = frei */
   bebaut: readonly number[];
+  /** Felder unter dem großen Werk, der Kaserne oder dem Sportplatz. Dort wächst und steht sonst nichts. */
+  belegt: readonly number[];
 }
 
 export interface GebaeudeAnsicht {
@@ -454,6 +461,17 @@ export interface Spiel {
   kundgebung(nuechtern?: boolean): Kundgebung | null;
   /** Deine Minister, ihre Aufgaben, Fragen und der Lagebericht. null im Testlauf Europa. Rechnet jedes Mal neu, also nicht in jedem Bild fragen. */
   kabinett(): Kabinettsansicht | null;
+  /** Die laufende Amtszeit ab dem ersten Wahlsieg: Ziel, Wünsche, Vereidigung. null in Europa, davor und im freien Spiel. Rechnet jedes Mal neu. */
+  amtszeit(): Amtszeitansicht | null;
+  /** Die drei Karten der Projektwahl. Leer, wenn gerade nichts zu wählen ist. Sucht die Bauplätze jedes Mal neu. */
+  werkangebot(): Werkangebot[];
+  /** Alle großen Werke für Karte und Auskunft, das älteste zuerst. Kostet fast nichts. */
+  werke(): Werkbild[];
+  /** Das fertige Werk, an dem noch ein Band hängt. Sonst null */
+  einweihung(): Einweihung | null;
+  wehr(): Wehransicht | null;
+  /** Eine Seite im Geschichtsbuch je Amtszeit, die älteste zuerst. Auch in Europa */
+  urteile(): readonly Amtsurteil[];
   /** Der Krieg auf der Karte, für Bild und Bedienung. Typen stehen in `feldzugsicht.ts` */
   readonly krieg: Kriegssicht;
   /** Region der eigenen Hauptstadt */
@@ -510,7 +528,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
 
   return {
     karte: () => ({
-      breite: KARTENBREITE, stand: p.kartenstand, gelaende: p.gelaende, rohstoff: p.rohstoff, bezirk: p.bezirk, besitz: p.besitz, weg: p.weg, strasse: p.strasse, bebaut: p.bebaut, staedte: staedte(p),
+      breite: KARTENBREITE, stand: p.kartenstand, gelaende: p.gelaende, rohstoff: p.rohstoff, bezirk: p.bezirk, besitz: p.besitz, weg: p.weg, strasse: p.strasse, bebaut: p.bebaut, belegt: p.belegt ?? [], staedte: staedte(p),
     }),
     lage: () => uebersicht(p, { pause, tempo, rest }, voraus()),
     bauangebot: () => bauangebot(p),
@@ -543,6 +561,12 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     gegner: nuechtern => gegner(p, nuechtern),
     kundgebung: nuechtern => kundgebung(p, nuechtern),
     kabinett: () => kabinett(p),
+    amtszeit: () => amtszeit(p),
+    werkangebot: () => werkangebot(p),
+    werke: () => werke(p),
+    einweihung: () => einweihung(p),
+    wehr: () => wehr(p),
+    urteile: () => urteile(p),
     krieg: kriegssicht(() => p),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },

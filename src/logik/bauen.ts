@@ -17,6 +17,9 @@ import { feldkosten, suche } from './wegsuche';
 
 /* ---------- Standort ---------- */
 
+/** Baut hier das Land selbst: das große Werk, die Kaserne, der Sportplatz? */
+export const landBaut = (p: Partie, feld: number): boolean => !!p.belegt?.includes(feld);
+
 /** Ertrag eines Standorts, 1 = 100 %. Betriebe ohne Standortbedarf haben immer 1. */
 export function ertragAuf(p: Partie, typ: GebaeudeTyp, feld: number): number {
   const standort = gebaeudeWerte(typ).standort;
@@ -24,7 +27,7 @@ export function ertragAuf(p: Partie, typ: GebaeudeTyp, feld: number): number {
   let treffer = 0;
   umkreis(feld, BAUREGELN.standortRadius, f => {
     if (f === feld) return;
-    const frei = !p.bebaut[f] && !p.weg[f];
+    const frei = !p.bebaut[f] && !p.weg[f] && !landBaut(p, f);
     const passt = standort.quelle === 'gras' ? p.gelaende[f] === GELAENDE.gras && frei
       : standort.quelle === 'wald' ? p.gelaende[f] === GELAENDE.wald && frei
       : standort.quelle === 'gebirge' ? p.gelaende[f] === GELAENDE.gebirge
@@ -44,12 +47,12 @@ export const istLager = (p: Partie, staat: number, feld: number): boolean => {
 export function wegZumLager(p: Partie, staat: number, feld: number): number[] | null {
   return suche(feld, {
     istZiel: f => istLager(p, staat, f),
-    frei: f => p.besitz[f] === staat && !p.bebaut[f] && p.gelaende[f] !== GELAENDE.wasser && p.gelaende[f] !== GELAENDE.gebirge,
+    frei: f => p.besitz[f] === staat && !p.bebaut[f] && !landBaut(p, f) && p.gelaende[f] !== GELAENDE.wasser && p.gelaende[f] !== GELAENDE.gebirge,
     kosten: f => feldkosten(p, f),
   });
 }
 
-const begehbar = (p: Partie, f: number): boolean => !p.bebaut[f] && p.gelaende[f] !== GELAENDE.wasser && p.gelaende[f] !== GELAENDE.gebirge;
+const begehbar = (p: Partie, f: number): boolean => !p.bebaut[f] && !landBaut(p, f) && p.gelaende[f] !== GELAENDE.wasser && p.gelaende[f] !== GELAENDE.gebirge;
 const nebenan = (feld: number): number[] => NACHBARN.filter(([dx, dy]) => aufKarte(spalte(feld) + dx, zeile(feld) + dy)).map(([dx, dy]) => feldAuf(spalte(feld) + dx, zeile(feld) + dy));
 
 const gesehen = new Int32Array(FELDER), offen = new Int32Array(FELDER);
@@ -140,6 +143,7 @@ export function feldProblem(p: Partie, staat: number, feld: number): string | nu
   if (p.besitz[feld] !== staat) return p.umfang === 'land' ? 'Das Feld liegt jenseits der Grenze.' : 'Das Feld gehört dir nicht. Vorposten erweitern dein Gebiet.';
   if (p.gelaende[feld] === GELAENDE.fluss) return 'Im Fluss kannst du nicht bauen. Wege überqueren ihn mit einer Brücke.';
   if (p.bebaut[feld]) return p.gebaeude[p.bebaut[feld]].typ === 'ruine' ? 'Hier liegen Trümmer. Räum sie zuerst weg.' : 'Hier steht schon ein Gebäude.';
+  if (landBaut(p, feld)) return 'Hier baut das Land schon etwas Großes.';
   if (p.gelaende[feld] === GELAENDE.gebirge) return 'Im Gebirge kannst du nicht bauen. Nimm ein Feld daneben.';
   if (p.weg[feld]) return 'Hier verläuft ein Weg.';
   return versperrtLager(p, staat, feld) ? 'Das versperrt den letzten Zugang zum Lager. Lass eine Lücke für den Weg.' : null;

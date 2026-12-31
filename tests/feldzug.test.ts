@@ -155,7 +155,7 @@ describe('Feldzug: Du führst deinen General', () => {
     expect(weise(f, { art: 'antwort', frage: 'kriegsrat', wahl: 'keil', ziele: ['frei', 'dreiwasser', 'sperre', 'aufloesung'] }).ok).toBe(false);
     expect(weise(f, { art: 'antwort', frage: 'kriegsrat', wahl: 'keil', ziele: ['landau'] }).ok).toBe(false);
     expect(weise(f, { art: 'antwort', frage: 'kriegsrat', wahl: 'keil', ziele: ['frei'] }).ok).toBe(true);
-    expect(f.generaele[0]).toMatchObject({ id: 'vollrath', plan: 'keil' }); expect(f.ziele[0]).toEqual(['frei']); expect(f.offen).toBeUndefined();
+    expect(f.generaele[0]).toMatchObject({ id: 'polterauer', plan: 'keil' }); expect(f.ziele[0]).toEqual(['frei']); expect(f.offen).toBeUndefined();
   });
 });
 

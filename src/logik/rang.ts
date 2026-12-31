@@ -6,6 +6,7 @@ import { SPIELER } from '../werte/staaten';
 import { ZIELE, ZIELLISTE, ZIELREGEL, RANGLISTE, zielwerte, type Zielart } from '../werte/ziele';
 import { GRUNDPREIS } from '../werte/handel';
 import { WARENLISTE } from '../werte/waren';
+import { zaehleErfolg } from './amtszeit';
 import { notiere } from './chronik';
 import { klemme } from './felder';
 import { weltstaaten } from './handel';
@@ -118,6 +119,7 @@ export function zielMonat(p: Partie, s: Staat): void {
   const w = zielwerte(s.ziel.was), fertig = zielFortschritt(p, s) >= w.menge;
   if (!fertig && m < s.ziel.bis) return;
   if (p.umfang === 'europa') s.ansehen += fertig ? w.ansehen : ZIELREGEL.verfehlt.ansehen;
+  if (fertig) zaehleErfolg(s);
   const wort = zielwort(p);
   stoss(s, `${wort} ${fertig ? 'erreicht' : 'verfehlt'}`, fertig ? w.stimmung ?? ZIELREGEL.stimmung : ZIELREGEL.verfehlt.stimmung);
   if (s.nr === SPIELER) notiere(p, s, `${wort} ${fertig ? 'erreicht' : 'verfehlt'}: ${w.titel}`, 'wende', -1, fertig ? 'gut' : 'schlecht');

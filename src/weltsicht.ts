@@ -3,9 +3,9 @@
  * Hier wird nur gelesen und übersetzt. Die Oberfläche bekommt alles über `schnittstelle.ts`.
  */
 import {
-  aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
+  aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, marktgrenze, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, wahlstand, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
@@ -15,9 +15,9 @@ import { GEGNER } from './werte/gegner';
 import { DUELLRAHMEN, gegnerworte } from './werte/gegnertexte';
 import { INNENSTAEDTE, innenstadtpreis, STADTSTILE, STILLISTE, type Innenstadt, type Innenstadtwerte, type Stadtstil } from './werte/innenstadt';
 import { AEMTER, ministerwerte, STILFRAGE, type Amt } from './werte/kabinett';
-import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG, WELTMARKT } from './werte/handel';
+import { GRUNDPREIS, NUR_WELTMARKT, stufeDerBeziehung, VERTRAG } from './werte/handel';
 import { GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHLVERSPRECHEN, type Gesetz } from './werte/politik';
-import { LANDRAT } from './werte/rat';
+import { LANDRAT, SORGE } from './werte/rat';
 import { LANDSCHAFTEN, PROJEKTE, PROJEKTREGEL, STROM, STUFEN, VERKEHR, type Projekt } from './werte/regionen';
 import { ideeZu, SCHAUPLATZ, SCHNAPSGRUPPEN, SCHNAPSLISTE, SCHNAPSREGEL, schnapswerte, type Schauplatz, type Schnapsgruppe, type Schnapsidee } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
@@ -272,7 +272,7 @@ export function handelsansicht(p: Partie, best: Vorschlag | null): Handelsansich
     waren: WARENLISTE.map(w => ({
       ware: w, name: WAREN[w].name, preis: p.markt[w].preis, ueblich: GRUNDPREIS[w], trend: p.markt[w].preis - p.markt[w].vorher, vorrat: s.vorrat[w], fluss: land ? v.imMonat[w] : b.zu[w] - b.ab[w] + vertragsfluss(p, SPIELER, w),
       eingefuhrt: s.vormonat.einfuhr[w], ausgefuhrt: s.vormonat.ausfuhr[w], regel: s.regeln[w] ?? null, rat: rate[w],
-      einkauf: land ? einkaufspreis(p, w) : p.markt[w].preis, verkauf: land ? verkaufspreis(p, w) : p.markt[w].preis, hoechstens: land ? WELTMARKT.hoechstens[w] : null, grund: land ? preisziel(p, w).grund : null, verlauf: [...p.markt[w].verlauf],
+      einkauf: land ? einkaufspreis(p, w) : p.markt[w].preis, verkauf: land ? verkaufspreis(p, w) : p.markt[w].preis, hoechstens: land ? marktgrenze(p.staaten[SPIELER], w) : null, grund: land ? preisziel(p, w).grund : null, verlauf: [...p.markt[w].verlauf],
     })),
     vertraege: vertraegeVon(p, SPIELER).map(v => {
       const partner = v.von === SPIELER ? v.an : v.von, { name, flagge } = p.staaten[partner].profil;
@@ -653,6 +653,8 @@ export function landauswahl(p: Partie, liste: readonly Vorschlag[], alt: readonl
 /** Die Auswahl als Blatt für die Oberfläche. Was noch fehlt, wird jedes Mal frisch gerechnet. */
 export function landberatung(p: Partie, auswahl: readonly Vorschlag[]): Beratung[] {
   const s = p.staaten[SPIELER];
+  const sorge = !auswahl.length && wahlstand(p, s)?.sorge;
+  if (sorge) return [{ text: fuelle(SORGE.titel, { was: sorge.text }), grund: sorge.hilft, dringend: false, fehlt: null, ziel: { art: 'staat', reiter: 'volk' }, aktion: null }];
   if (!auswahl.length) return [{ text: 'Heute kein neuer Rat', grund: 'Schau in die Bezirke, dort steht, was die Leute bewegt.', dringend: false, fehlt: null, ziel: { art: 'staat', reiter: 'bezirke' }, aktion: null }];
   return auswahl.map(v => ({ text: v.text, grund: v.grund, dringend: v.dringend, fehlt: fehltDafuer(s, v.kosten, v.geld), ziel: zielVon(p, v.aktion), aktion: v.aktion }));
 }

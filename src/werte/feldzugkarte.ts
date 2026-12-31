@@ -10,7 +10,7 @@ export type Waffe = 'infanterie' | 'artillerie' | 'panzer';
 export type Boden = 'flach' | 'wald' | 'gebirge' | 'stadt';
 export type Streckenart = 'schiene' | 'strasse' | 'weg';
 export type Eigenheit = 'gruendlich' | 'draufgaenger' | 'vorsichtig';
-export type Generalsname = 'rettensteiner' | 'vollrath' | 'halmstaett';
+export type Generalsname = 'rettensteiner' | 'polterauer' | 'halmstaett';
 export interface Ort {
   id: string; name: string; x: number; y: number; boden: Boden; heimat: Seite; abschnitt: Abschnitt;
   /** Was er am Verhandlungstisch und für den Kriegswillen zählt */
@@ -71,7 +71,7 @@ export const OSTWALD: Feldzugkarte = {
   ],
   plaene: [
     { id: 'zange', seite: 0, general: 'rettensteiner', eigen: 'gruendlich', stoesse: [{ ziel: 'zollhaus', aus: ['schwandorf', 'regensburg', 'straubing'] }, { ziel: 'fuchsgrund', aus: ['straubing', 'landau', 'dreiwasser'] }, { ziel: 'burg', aus: ['zollhaus', 'fuchsgrund', 'sperre'] }, { ziel: 'dreiwasser', aus: ['landau', 'muehldorf', 'fuchsgrund'] }] },
-    { id: 'keil', seite: 0, general: 'vollrath', eigen: 'draufgaenger', stoesse: [{ ziel: 'dreiwasser', aus: ['landau', 'muehldorf', 'fuchsgrund'] }, { ziel: 'fuchsgrund', aus: ['dreiwasser', 'landau', 'straubing'] }, { ziel: 'burg', aus: ['fuchsgrund', 'zollhaus', 'sperre'] }, { ziel: 'zollhaus', aus: ['schwandorf', 'regensburg', 'straubing', 'burg'] }] },
+    { id: 'keil', seite: 0, general: 'polterauer', eigen: 'draufgaenger', stoesse: [{ ziel: 'dreiwasser', aus: ['landau', 'muehldorf', 'fuchsgrund'] }, { ziel: 'fuchsgrund', aus: ['dreiwasser', 'landau', 'straubing'] }, { ziel: 'burg', aus: ['fuchsgrund', 'zollhaus', 'sperre'] }, { ziel: 'zollhaus', aus: ['schwandorf', 'regensburg', 'straubing', 'burg'] }] },
     { id: 'westen', seite: 1, general: 'halmstaett', eigen: 'draufgaenger', stoesse: [{ ziel: 'schwandorf', aus: ['zollhaus', 'sperre'] }, { ziel: 'weiden', aus: ['sperre', 'schwandorf'] }, { ziel: 'regensburg', aus: ['zollhaus', 'schwandorf', 'straubing'] }, { ziel: 'straubing', aus: ['zollhaus', 'fuchsgrund', 'regensburg'] }] },
     { id: 'donau', seite: 1, general: 'halmstaett', eigen: 'gruendlich', stoesse: [{ ziel: 'landau', aus: ['dreiwasser', 'fuchsgrund'] }, { ziel: 'straubing', aus: ['fuchsgrund', 'zollhaus', 'landau'] }, { ziel: 'landshut', aus: ['landau', 'straubing'] }, { ziel: 'regensburg', aus: ['straubing', 'zollhaus', 'landshut'] }] },
     { id: 'sueden', seite: 1, general: 'halmstaett', eigen: 'vorsichtig', stoesse: [{ ziel: 'landau', aus: ['dreiwasser', 'fuchsgrund'] }, { ziel: 'muehldorf', aus: ['dreiwasser', 'landau'] }, { ziel: 'straubing', aus: ['fuchsgrund', 'zollhaus', 'landau'] }] },

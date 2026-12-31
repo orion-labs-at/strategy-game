@@ -1,4 +1,4 @@
-import { ROHSTOFF, SCHNAPSORTE, WAREN } from '../schnittstelle';
+import { ROHSTOFF, SCHNAPSORTE, WAREN, WERKREGEL } from '../schnittstelle';
 import { el } from './dom';
 import type { Leitstand } from './leitstand';
 
@@ -14,7 +14,7 @@ export class Zeigertext {
   }
 
   aktualisiere(): void {
-    const { bauTyp, probe, karte, schwebt, menue, maus, kurioses, kundgebung, stimmung, buehne } = this.leitstand, zeilen: [string, string][] = [], spruch = kurioses.amZeiger();
+    const { bauTyp, probe, karte, schwebt, menue, maus, kurioses, kundgebung, stimmung, buehne, werke } = this.leitstand, zeilen: [string, string][] = [], spruch = kurioses.amZeiger(), werk = bauTyp ? null : buehne.werkAuf(schwebt), bau = werke.find(w => w.was === werk);
     if (menue.offen || this.leitstand.lagekarte.gross) { /* nichts */ }
     else if (schwebt >= 0 && bauTyp && probe) {
       if (probe.grund) zeilen.push(['nein', probe.grund]);
@@ -33,6 +33,7 @@ export class Zeigertext {
       }
     } else if (bauTyp && maus && schwebt < 0) zeilen.push(['nein', 'Hier endet die Karte.']);
     else if (spruch) zeilen.push(['', spruch.text], ...spruch.zusatz ? [['leise', spruch.zusatz] as [string, string]] : []);
+    else if (bau) zeilen.push(['', bau.titel], ...bau.fortschritt < 1 ? [['', `Im Bau: ${bau.stufenname}, ${bau.stufe + 1} von ${WERKREGEL.stufen}`], bau.ruht ? ['achtung', bau.ruht] : ['ja', `Fertig im ${bau.fertig}`]] as [string, string][] : [['ja', `Steht seit ${bau.fertig}`]] as [string, string][]);
     else if (schwebt >= 0 && karte.bebaut[schwebt]) {
       const g = this.leitstand.lage.gebaeude.find(x => x.nr === karte.bebaut[schwebt]);
       // Über das gewählte Gebäude steht schon alles in der Auskunft.

@@ -31,7 +31,7 @@ function land(partei: Gegenlauf['partei'] = 'arbeiterpartei', drin = true, hunge
 /** Der Teil des Leitstands, den das Studio braucht. Uhr und Befehle sind die echten. */
 function studio(spiel = land(), satire = true) {
   const wege: unknown[][] = [], l: Leitstand = Object.create(Leitstand.prototype), wurzel = new Element('main');
-  Object.assign(l, { spiel, wurzel, einstellungen: { satire, anhalten: true }, menue: { offen: false }, ende: { offen: false }, staat: { offen: false, auftritt: false, merkeBefehl: () => {} }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, gefecht: { offen: false }, akte: { offen: false, haelt: false }, berater: { fuehrtEin: false }, buehne: { startLaeuft: false }, leiste: { spricht: false, offen: null }, krieg: { haelt: false, deckt: false }, schlange: new Schlange(() => false, () => false), ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
+  Object.assign(l, { spiel, wurzel, einstellungen: { satire, anhalten: true }, menue: { offen: false }, ende: { offen: false }, buch: { offen: false }, staat: { offen: false, auftritt: false, merkeBefehl: () => {} }, welt: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, gefecht: { offen: false }, akte: { offen: false, haelt: false }, einweihung: { feiert: false }, berater: { fuehrtEin: false }, buehne: { startLaeuft: false }, leiste: { spricht: false, offen: null }, krieg: { haelt: false, deckt: false }, schlange: new Schlange(() => false, () => false), ton: { zuBefehl: () => {} }, warum: { zeige: () => {} }, zeigeAn: () => { l.lage = spiel.lage(); }, schalteStaat: (...a: unknown[]) => { wege.push(a); } });
   l.zeigeAn();
   const duell = new Duell(l), dialog = seite.body.childNodes.at(-1) as Element;
   Object.assign(l, { duell });
@@ -87,16 +87,19 @@ describe('Die Uhr', () => {
     }
   });
 
-  it('eine neue Akte wartet als Knopf, solange du die Karte eines Ministers liest', () => {
+  it('eine neue Akte wartet als Knopf, solange du die Karte eines Ministers liest oder ein Band durchgeschnitten wird', () => {
     const spiel = neuesSpiel(4711, undefined, 'land');
     spiel.befehl({ art: 'pause', an: false });
     while (!spiel.entscheidungen().some(e => e.art === 'ereignis')) spiel.vergehe(0.2);
     const { l, wurzel } = studio(spiel), akte = new Entscheidungskarte(l), knopf = wurzel.alle('offene-fragen')[0];
     Object.assign(l, { akte });
-    Object.assign(l.leiste, { offen: 'finanzen' });
-    akte.aktualisiere();
-    expect([akte.offen, knopf.hidden, /offen/i.test(String((knopf as unknown as HTMLElement).textContent))]).toEqual([false, false, true]);
-    Object.assign(l.leiste, { offen: null });
+    const haelt = [[l.leiste, { offen: 'finanzen' }, { offen: null }], [l, { einweihung: { feiert: true } }, { einweihung: { feiert: false } }]] as const;
+    for (const [wo, an, aus] of haelt) {
+      Object.assign(wo, an);
+      akte.aktualisiere();
+      expect([akte.offen, knopf.hidden, /offen/i.test(String((knopf as unknown as HTMLElement).textContent))]).toEqual([false, false, true]);
+      Object.assign(wo, aus);
+    }
     akte.aktualisiere();
     expect([akte.offen, knopf.hidden]).toEqual([true, true]);
   });
