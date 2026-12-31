@@ -3,7 +3,7 @@ import type { Ware } from './waren';
 /** Die Beraterin in `land`. Sie schlägt nur vor, entscheiden muss der Spieler. */
 export const BERATERIN = { name: 'Elsbeth Wiegand', amt: 'Staatssekretärin für Wiederaufbau' } as const;
 /** Ohne eigenen Rat, solange es zum Wahlsieg nicht reicht */
-export const SORGE = { titel: 'Am meisten kostet uns „{was}“', hin: 'Zum Blatt Volk' } as const;
+export const SORGE = { titel: 'Das kostet uns Stimmen: „{was}“', hin: 'Zum Blatt Volk' } as const;
 
 /**
  * Wie die Beraterin in `land` abwägt. Jeder Vorschlag bekommt Punkte für seinen Nutzen, geteilt durch die Wurzel seines Aufwands.

@@ -15,6 +15,9 @@ export const AMPELNAMEN = { geld: 'Geld', stimmung: 'Stimmung', versorgung: 'Ver
 export type Kernwert = keyof typeof AMPELNAMEN;
 export type Wertfrage = Kernwert | 'preise';
 
+/** So heißt der Grund in der Stimmung und bei der Beraterin. */
+export const STROMAUSFALL = 'Der Strom fällt aus';
+
 /** Was gegen eine Ausgabe oder einen Engpass hilft, für Dinge, die in THEMEN nicht vorkommen */
 export const HILFT = {
   steuern: 'Mehr Menschen in Arbeit und mehr laufende Betriebe bringen mehr Steuern.',
@@ -34,6 +37,7 @@ export const HILFT = {
   zufriedene: 'Weiter so.',
   geduld: 'Die Stimmung folgt den Gründen erst nach und nach. Das kommt von selbst.',
   personal: 'Mehr Wohnhäuser in der Nähe des Kraftwerks bauen.',
+  imBau: 'Das nächste Kraftwerk ist schon im Bau. Bis dahin arbeiten Gruben und Werke langsamer.',
 } as const;
 
 export const LAGE = {

@@ -2,6 +2,7 @@ import { DANK, MUEDE, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../w
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { innenstadtpreis, STADTSTILE, STILLISTE, type Stadtstil } from '../werte/innenstadt';
 import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, WAHL, type Anteile, type Gesetz, type Gruppe, type Stufe } from '../werte/politik';
+import { STROMAUSFALL } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { STEUERLISTE, steuerwerte } from '../werte/steuern';
 import { aktengrund, bezirksworte, fuelle, imBezirk, THEMEN, type Thema, type Themenwerte } from '../werte/themen';
@@ -122,7 +123,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     alle('truemmer', 'Trümmer im Bezirk', gleich, -Math.min(U.truemmerHoechstens, o.ruinen * U.truemmer), { n: o.ruinen });
     alle('aufbau', 'Es wird aufgebaut', gleich, Math.min(U.aufbauHoechstens, b.aufbau * U.aufbau * 100 / Math.max(60, leute)));
     for (const stil of STILLISTE) alle('innenstadt', STADTSTILE[stil].grund, o.stadtbild[stil], 1);
-    alle('strom', 'Der Strom fällt aus', gleich, -dunkel);
+    alle('strom', STROMAUSFALL, gleich, -dunkel);
     alle('rauch', 'Rauch aus den Kraftwerken', U.rauchTrifft, -rauch);
     const besser = stufe - erwartet;
     alle('wohnen', besser >= 0 ? 'Gute Wohnungen' : 'Warten auf bessere Wohnungen', U.wohnen, besser);

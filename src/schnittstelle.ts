@@ -8,12 +8,13 @@
 import {
   nochDeine, abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
-  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
+  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromsorge, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Urteil as Amtsurteil, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { STADTSTILE, STILLISTE, type Stadtstil } from './werte/innenstadt';
 import { KARTENBREITE } from './werte/karte';
+import { LANDRAT } from './werte/rat';
 import {
   GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, VERSPRECHEN, VERSPRECHENLISTE, WAHL, WAHLVERSPRECHEN,
   BESUCH, type Gesetz, type Gruppe, type Partei, type Stufe, type Versprechen,
@@ -508,6 +509,14 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
   let befehle = 0;
   /** Der Berater rechnet nur neu, wenn sich etwas geändert hat oder ein paar Sekunden vergangen sind. */
   let merk: { fuer: string; liste: Vorschlag[]; nach: number } = { fuer: '', liste: [], nach: 0 };
+  /** Ist der Strom rot und eilt nichts anderes, nennt sie ihn, auch wenn ein Minister dafür zuständig ist. */
+  const mitStrom = (liste: Beratung[]): Beratung[] => {
+    const sorge = liste.some(b => b.dringend || b.ziel?.art === 'bauen' && b.ziel.typ in STROM.erzeugung) ? null : stromsorge(p, SPIELER);
+    if (!sorge) return liste;
+    const feld = sorge.art === 'strom' ? besterPlatz(p, SPIELER, 'kraftwerk') : -1;
+    const ziel: Beratung['ziel'] = sorge.art === 'brennstoff' ? { art: 'handel', ware: 'kohle' } : sorge.art === 'personal' ? { art: 'staat', reiter: 'bezirke' } : feld < 0 ? null : { art: 'bauen', typ: 'kraftwerk', feld };
+    return [{ text: sorge.text, grund: sorge.hilft, dringend: true, fehlt: null, ziel, aktion: null }, ...liste.filter(b => b.aktion)].slice(0, LANDRAT.hoechstens);
+  };
   const raete = (): Vorschlag[] => {
     if (p.umfang === 'land') {
       // Von selbst kommt im Monat höchstens ein neuer Rat dazu. Wer handelt, bekommt gleich Nachschub.
@@ -549,7 +558,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     pruefeVertrag: v => pruefeVertrag(p, v),
     entscheidungen: () => entscheidungen(p),
     ziel: () => zielstand(p),
-    berater: () => p.umfang === 'land' ? landberatung(p, raete()) : beratung(p, raete()),
+    berater: () => p.umfang === 'land' ? mitStrom(landberatung(p, raete())) : beratung(p, raete()),
     ampel: () => ampel(p),
     warum: wert => warum(p, wert),
     zeitleiste: () => zeitleiste(p),

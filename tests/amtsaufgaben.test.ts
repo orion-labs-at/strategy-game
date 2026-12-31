@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, landrat, marktgrenze, ministerVon, monat, schaetze, schritt, schritteProMonat, wahlstand, type Aktion, type Partie, type Staat } from '../src/logik';
+import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, landrat, marktgrenze, ministerVon, monat, schaetze, schritt, schritteProMonat, stromsorge, wahlstand, type Aktion, type Partie, type Staat } from '../src/logik';
 import { aufgabenMonat } from '../src/logik/auftraege';
 import { handelsmenge } from '../src/logik/weltmarkt';
 import { WUNSCH } from '../src/werte/amtszeit';
 import { WELTMARKT } from '../src/werte/handel';
-import { aufgabeGegen, AUFGABEN } from '../src/werte/kabinett';
+import { aufgabeGegen, AUFGABEN, KRAFT } from '../src/werte/kabinett';
+import { HILFT, STROMAUSFALL } from '../src/werte/lage';
 import { LANDRAT } from '../src/werte/rat';
+import { neuesSpiel } from '../src/schnittstelle';
 import { landberatung } from '../src/weltsicht';
 import { regiere, westpartie } from './amtszeithilfen';
 import { setzeStimmung } from './hilfen';
@@ -99,7 +101,23 @@ it('Elsbeth nennt vor der Wahl den teuersten Grund, statt zu sagen, dass es läu
   setzeStimmung(p, 30);
   const stand = wahlstand(p, s)!, [rat] = landberatung(p, []);
   expect([stand.fehlt > 0, !!stand.sorge?.hilft, stand.sorge!.zahl < 0]).toEqual([true, true, true]);
-  expect(rat).toMatchObject({ text: `Am meisten kostet uns „${stand.sorge!.text}“`, grund: stand.sorge!.hilft, ziel: { art: 'staat', reiter: 'volk' } });
+  expect(rat).toMatchObject({ text: `Das kostet uns Stimmen: „${stand.sorge!.text}“`, grund: stand.sorge!.hilft, ziel: { art: 'staat', reiter: 'volk' } });
   setzeStimmung(p, 80);
   expect(wahlstand(p, s)!.sorge).toBeNull();
+});
+
+it('ist der Strom rot, nennt Elsbeth ihn, auch wenn ein Minister dafür da ist und die Wahl gewonnen wäre', () => {
+  const [p, s] = lade(NACHHER), rat = () => { const spiel = neuesSpiel(1); expect(spiel.laden(alsText(p))).toEqual({ ok: true }); return spiel.berater()[0]; };
+  s.politik.wahl = monat(p) + 6;
+  setzeStimmung(p, 80);
+  // Der Minister hat Geld und Kraft, also legt sie dir das Kraftwerk nicht vor.
+  s.vorrat.kohle = s.vorrat.nahrung = s.geld = 900; ministerVon(s, 'wirtschaft')!.kraft = KRAFT.speicher;
+  const werke = Object.values(p.gebaeude).filter(g => g.typ === 'kraftwerk');
+  expect([werke.length > 0, stromsorge(p, 0), rat().text === STROMAUSFALL]).toEqual([true, null, false]);
+  for (const g of werke) { g.imGang = false; g.eingang = {}; }
+  expect(stromsorge(p, 0)?.art).toBe('brennstoff');
+  expect(rat()).toMatchObject({ text: STROMAUSFALL, dringend: true, ziel: { art: 'handel', ware: 'kohle' } });
+  expect(wahlstand(p, s)).toMatchObject({ fehlt: 0, sorge: { text: STROMAUSFALL, hilft: HILFT.brennstoff } });
+  for (const g of werke) { p.bebaut[g.feld] = 0; delete p.gebaeude[g.nr]; }
+  expect([stromsorge(p, 0)?.art, rat().ziel?.art]).toEqual(['strom', 'bauen']);
 });
