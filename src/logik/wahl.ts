@@ -1,5 +1,5 @@
 import { BESUCH, GRUPPEN, GRUPPENLISTE, NEUANFANG, PARTEIEN, PARTEILISTE, STIMMUNG, STREIK, WAHL, type Gruppe } from '../werte/politik';
-import { AUFGABE_GEGEN, aufgabenwerte } from '../werte/kabinett';
+import { aufgabeGegen, aufgabenwerte } from '../werte/kabinett';
 import { WAHLABEND } from '../werte/kabinetttexte';
 import { imBezirk, inMonaten as in_, zitat } from '../werte/themen';
 import { antreten, raeumeAmt } from './amtszeit';
@@ -100,7 +100,7 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
   const q = s.politik, m = monat(p), { anteil, bezirke, beteiligung } = aussicht;
   const gewonnen = anteil >= WAHL.noetig, stark = bezirke.indexOf(Math.max(...bezirke)), schwach = bezirke.indexOf(Math.min(...bezirke)), prozent = ganzeProzent(anteil);
   const { grundwert, gruende, unterwegs } = lage, schlimm = schlimmste(s, gruende);
-  const thema = gruende.find(x => x.text === schlimm[0]?.text)?.thema, aufgabe = s.kabinett && thema && AUFGABE_GEGEN[thema];
+  const thema = gruende.find(x => x.text === schlimm[0]?.text)?.thema, aufgabe = s.kabinett && thema && aufgabeGegen(thema, gewonnen);
   q.letzteWahl = { monat: m, anteil, bezirke, gewonnen, rechnung: { grundwert, gruende: gruende.map((x): Grund => [x.text, x.zahl]), unterwegs, tag: beteiligung?.punkte ?? 0 }, lehre: schlimm.length ? `Am teuersten war ${zitat(schlimm[0].text)}. ${schlimm[0].hilft}${aufgabe ? ` ${WAHLABEND.lehre.replace('{titel}', aufgabenwerte(aufgabe).titel)}` : ''}` : null };
   q.wahl = m + WAHL.alle;
   // Sitze: Der Aufbaubund folgt der Zustimmung, der Rest verteilt sich nach Größe und Unmut der Wähler.

@@ -335,6 +335,12 @@ function handle(b: Blick): void {
       nimm(b, 'nahrung', { art: 'handelsregel', ware: w, regel: { art: 'kaufen', schwelle: Math.min(Math.ceil(wort.nahrung * R.wortPuffer), MARKT.schwelleHoechstens), preis: R.notpreis } }, 24, `${alt?.art === 'kaufen' ? 'Mehr ' : ''}Nahrung einkaufen`, `Im Lager liegen ${Math.floor(s.vorrat.nahrung)} Nahrung, nötig sind ${Math.ceil(wort.nahrung)}.`, false, {}, 12);
       continue;
     }
+    // Nach dem ersten Wahlsieg wollen die Leute volle Läden. Dann hilft der Weltmarkt, solange das Geld reicht, auch mit dem Stahl, auf den die Fabriken warten.
+    if (s.amtszeit && !eilt && s.politik.gueter < R.laeden.ziel && (w === 'gueter' ? l.leistung(w) < 0 : w === 'stahl' && l.b.ab.stahl > 0 && (alt?.art === 'kaufen' || s.vorrat.stahl < R.laeden.stahl))) {
+      const schwelle = Math.ceil(w === 'gueter' ? l.b.ab.gueter : R.laeden.stahl);
+      if (alt?.art === 'kaufen' && alt.preis >= R.notpreis && alt.schwelle >= schwelle * R.laeden.stark) { if (s.geld >= R.arm) continue; }
+      else if (s.geld > R.laeden.ab) { nimm(b, 'gueter', { art: 'handelsregel', ware: w, regel: { art: 'kaufen', schwelle: Math.max(schwelle, alt?.art === 'kaufen' ? alt.schwelle : 0), preis: R.notpreis } }, R.laeden.wert, `${alt?.art === 'kaufen' ? 'Mehr ' : ''}${name} einkaufen`, w === 'gueter' ? laden(s) : 'Die Fabriken warten auf Stahl. Aus einem Stahl werden drei Güter.', false, {}, 12); continue; }
+    }
     // Heute kaufen und morgen davon abraten: Das macht sie nicht. Eine neue Regel darf erst einmal wirken, außer es brennt.
     if (!eilt && (s.regelSeit[w] ?? -99) + R.regelruhe > m) continue;
     // Kraftwerke brauchen Stahl. Den verbauen sonst die Fabriken, bevor er für eine Baustelle reicht.

@@ -124,8 +124,8 @@ export const EINWEIHUNG = {
 
 /** Anspruch auf 0 bis 1 gemessen: `ist` minus `soll`, geteilt durch die Spanne. Gilt ab so vielen Monaten nach dem ersten Sieg und wächst in `WUNSCHREGEL.anlauf` Monaten auf voll. */
 export const WUNSCH = {
-  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.65, spanne: 0.35, wert: { arbeiter: 22, bauern: 9.5, unternehmer: 15.4 }, amt: 'wirtschaft', aufgabe: 'gueter',
-    spaeter: '65 von 100 Wünschen im Laden', offen: 'Vor dem Schaufenster ist es voll. Im Schaufenster nicht.', steht: 'Das Licht im Kühlschrank geht an. Alle haben nachgesehen.', hilft: 'Werke bauen, Güter einführen, Verbrauchsteuer senken.' },
+  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.55, spanne: 0.35, wert: { arbeiter: 22, bauern: 9.5, unternehmer: 15.4 }, amt: 'wirtschaft', aufgabe: 'laeden',
+    spaeter: '55 von 100 Wünschen im Laden', offen: 'Vor dem Schaufenster ist es voll. Im Schaufenster nicht.', steht: 'Das Licht im Kühlschrank geht an. Alle haben nachgesehen.', hilft: 'Werke bauen, Güter einführen, Verbrauchsteuer senken.' },
   wohnung: { titel: 'Ein Bad in der Wohnung', grund: 'Wunsch: ein Bad', thema: 'wohnen', name: 'ein Bad', ab: 14, soll: 0.75, spanne: 0.6, wert: { arbeiter: 4, bauern: 2.4, unternehmer: 0 }, amt: 'wirtschaft', aufgabe: 'guteHaeuser',
     spaeter: '75 von 100 Häusern besser als Notwohnungen', offen: 'Es regnet noch herein. Nicht überall, aber bei Leuten, die es erzählen.', steht: 'Der Eimer im Flur ist jetzt ein Blumentopf.', hilft: 'Häuser verbessern.' },
   freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 15, bauern: 3, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
@@ -133,7 +133,7 @@ export const WUNSCH = {
 } as const satisfies Record<string, { titel: string; grund: string; /** Thema und Wort für die Sätze in THEMEN und in der Zeitung */ thema: Thema; name: string; ab: number; soll: number; spanne: number; wert: Record<Gruppe, number>; amt: Amt; aufgabe: Aufgabe; spaeter: string; offen: string; steht: string; hilft: string }>;
 /** Der Wunschzettel im Büro, Blatt Volk */
 export const WUNSCHZETTEL = {
-  da: 'erfüllt', offen: 'offen', bald: 'zählt ab {monat}', dank: 'lässt nach', hilft: 'Was hilft: ', kuemmern: '{name} soll sich kümmern', dran: '{name} kümmert sich darum.', weg: 'Lässt dafür „{titel}“ liegen.', gesetz: 'Zu den Gesetzen', hin: 'Zum Wunschzettel',
+  da: 'erfüllt', offen: 'offen', bald: 'zählt ab {monat}', dank: 'lässt nach', hilft: 'Was hilft: ', kuemmern: '{name} soll sich kümmern', dran: '{name} kümmert sich darum.', weg: 'Lässt dafür „{titel}“ liegen.', uebel: 'Das bricht dein Versprechen, und das nimmt er dir übel.', gesetz: 'Zu den Gesetzen', hin: 'Zum Wunschzettel',
 };
 export type Wunsch = keyof typeof WUNSCH;
 export const WUNSCHLISTE = Object.keys(WUNSCH) as Wunsch[];

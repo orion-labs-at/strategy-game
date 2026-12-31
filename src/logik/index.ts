@@ -27,7 +27,7 @@ export { routen, neben, type Route } from './routen';
 export { bilanz } from './bilanz';
 export { reichtText, vorratslage, vorschau, winterluecke, winterNah, type Vorratslage, type Vorschau, type Zustand } from './versorgung';
 export { beziehung, bewerteVertrag, sindNachbarn, vertragProblem, vertraegeVon, vertragsfluss, weltstaaten } from './handel';
-export { einkaufspreis, preisziel, verkaufspreis } from './weltmarkt';
+export { einkaufspreis, marktgrenze, preisziel, verkaufspreis } from './weltmarkt';
 export { duerre, konjunktur, weltlageFuer, type Konjunktur } from './weltlage';
 export { rat, handelsrat, type Vorschlag } from './rat';
 export { landrat } from './landrat';
@@ -38,7 +38,7 @@ export { besetzte, entlassungsfolgen, handVon, istSitzung, kabinettVon, letzterB
 export { amtVon, bewerber, eigenerStil, ernennungsProblem, nochDeine, staedteBeimMinister, stilfrageOffen, vorhaben, type Vorhaben } from './kabinett';
 export { aktenrat, freiePlaetze, fuersprache, reihung } from './akten';
 export { dauersaldo } from './landrat';
-export { angebote, aufgabentext, auftragsproblem, bringt, dringlich, geschafft, rueckstand, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
+export { angebote, aufgabentext, auftragsproblem, bringt, dringlich, geschafft, kasseVoll, rueckstand, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
 export { hausstil, innenstadtBauten, innenstadtProblem, offeneStaedte, stadtgesicht, type Stadtgesicht } from './innenstadt';
 export { aerger, jahreswetter, lagewerte, type Jahreswetter } from './lagewerte';
 export { bestand } from './chronik';

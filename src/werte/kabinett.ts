@@ -189,15 +189,21 @@ export interface Aufgabenwerte {
   nur?: readonly number[];
   /** So viele Monate Pause bis zur selben Aufgabe, sonst gilt `AUFGABENREGEL.sperre` */
   sperre?: number;
+  /** Dasselbe nach dem ersten Wahlsieg */
+  sperreSpaeter?: number;
+  /** Erst fertig, wenn der Stand so viele Monate gehalten hat oder am letzten Tag stimmt */
+  haelt?: number;
   /** Was danach noch zu tun bleibt. Sonst klingt „geschafft“ nach „erledigt“. */
   rest?: string;
 }
 export const AUFGABEN = {
   raeumen: { amt: 'wirtschaft', titel: 'Räum die Trümmer weg', text: '{n} Trümmerfelder räumen', einheit: 'Felder', menge: 8, monate: 14, jeVorhaben: 3, mindestens: 10, rest: '{n} {n|Trümmerfeld liegt|Trümmerfelder liegen} noch.' },
   arbeit: { amt: 'wirtschaft', titel: 'Arbeit schaffen', text: 'Arbeit für {n} Menschen mehr', einheit: 'Stellen', menge: 12, monate: 14, jeVorhaben: 3, mindestens: 6, danach: 2, rest: '{n} {n|Mensch sucht|Menschen suchen} noch Arbeit.' },
-  wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 40, monate: 14, jeVorhaben: 14, anlauf: 3, rest: '{n} {n|Mensch sucht|Menschen suchen} noch eine Wohnung.' },
+  wohnungen: { amt: 'wirtschaft', titel: 'Ein Dach für alle', text: 'Wohnraum für {n} Menschen mehr', einheit: 'Plätze', menge: 40, monate: 14, jeVorhaben: 14, anlauf: 3, sperreSpaeter: 3, rest: '{n} {n|Mensch sucht|Menschen suchen} noch eine Wohnung.' },
   guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03, mindestens: 10, danach: WOHNEN.aufstiegNach },
   gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 14, jeVorhaben: 90, mindestens: 10 },
+  // Gehört zum Wunsch „Volle Läden“ und löst nach dem ersten Wahlsieg „Volle Schaufenster“ ab: Gemessen wird, was die Leute bekommen.
+  laeden: { amt: 'wirtschaft', titel: 'Volle Läden', text: '{n} von 100 Wünschen im Laden, und das drei Monate lang', einheit: 'von 100 Wünschen', menge: 55, monate: 14, jeVorhaben: 12, danach: 3, haelt: 3, stimmung: 1, sperre: 3 },
   strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10, mindestens: 10, danach: 4 },
   brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 14, jeVorhaben: 28, mindestens: 10, schwankt: 'die Ernte schwankt' },
   kohle: { amt: 'wirtschaft', titel: 'Warme Stuben', text: '{n} Kohle mehr im Lager als heute', einheit: 'Kohle', menge: 40, monate: 9, jeVorhaben: 40, nur: [3, 4, 5, 6] },
@@ -217,6 +223,8 @@ export const aufgabenwerte = (a: Aufgabe): Aufgabenwerte => AUFGABEN[a];
 export const AUFGABE_GEGEN: Partial<Record<Thema, Aufgabe>> = {
   hunger: 'brot', kaelte: 'kohle', wohnungsnot: 'wohnungen', enge: 'wohnungen', leute: 'wohnungen', wohnen: 'guteHaeuser', gueter: 'gueter', truemmer: 'raeumen', strom: 'strom', arbeitslos: 'arbeit', lohnsteuer: 'steuernRunter', gewinnsteuer: 'steuernRunter', brotpreis: 'steuernRunter',
 };
+/** Dasselbe in jeder Amtszeit. Nach dem ersten Wahlsieg zählt im Laden nicht mehr, was hergestellt wird, sondern was ankommt. */
+export const aufgabeGegen = (t: Thema, spaeter: boolean): Aufgabe | undefined => spaeter && t === 'gueter' ? 'laeden' : AUFGABE_GEGEN[t];
 /** Wer sich um dein Versprechen kümmert */
 export const WORT_AMT: Record<Versprechen, Amt> = { wohnraum: 'wirtschaft', neubau: 'wirtschaft', truemmer: 'wirtschaft', arbeit: 'wirtschaft', gueter: 'wirtschaft', brot: 'wirtschaft', brotpreis: 'finanzen', keineSteuer: 'finanzen' };
 /** Aufgaben mit einem Ort */
@@ -229,6 +237,12 @@ export const AUFGABENREGEL = {
   mindestfrist: 0.4,
   /** Jedes zweite Vorhaben geht in die Aufgabe. Dringendes geht vor, aber nie so lange, dass sie mehr als `rueckstand` Vorhaben zurückliegt. Nur Hunger und Kälte warten nicht. */
   anteil: 2, rueckstand: 1,
+  /** Nach dem ersten Wahlsieg hilft Geld: Liegt so viel in der Kasse, geht jedes Vorhaben in die Aufgabe und kostet nur so viel Kraft. */
+  volleKasse: { ab: 150, kraft: 20 },
+  /** Liegt so viel Stahl im Lager, fehlt für volle Läden eine Fabrik. Liegt so viel Erz da, fehlt ein Stahlwerk, sonst eine Erzmine. */
+  kette: 6,
+  /** Bis die neuen Fabriken laufen, liefert der Weltmarkt. Über die ganze Zeit gerechnet ist es dieser Teil. */
+  einkaufsanteil: 0.5,
   /** So viel länger dauert es, wenn ein anderer Minister dasselbe Geld braucht. */
   teilt: 1.5,
   /** `keinStreik` gibt es nur, wo es gärt oder die Arbeiter darunter liegen. */

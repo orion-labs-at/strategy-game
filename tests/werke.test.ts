@@ -224,6 +224,13 @@ describe('Der Wunschzettel', () => {
     s.politik.gueter = 0.9;
     expect(sicht.amtszeit(p)!.wuensche.find(x => x.was === 'laeden')).toMatchObject({ steht: true, hilft: '', aufgabe: null, dran: null });
   });
+  it('lässt den Knopf in der Pause stehen und sagt, wann es weitergeht', () => {
+    const [p, s] = mitWerk('messe', 9), x = ministerVon(s, 'wirtschaft')!;
+    s.politik.gueter = 0.3; x.aufgabe = null; x.fertig.laeden = monat(p);
+    expect(sicht.amtszeit(p)!.wuensche.find(w => w.was === 'laeden')).toMatchObject({ aufgabe: null, dran: null, warum: { amt: 'wirtschaft', grund: expect.stringMatching(/gerade erst gemacht\. Ab \S+ \d{4} geht es weiter\.$/) } });
+    x.fertig.laeden = monat(p) - 4;
+    expect(sicht.amtszeit(p)!.wuensche.find(w => w.was === 'laeden')).toMatchObject({ aufgabe: { amt: 'wirtschaft', was: 'laeden' }, warum: null });
+  });
 });
 
 it('Die neuen Texte kommen ohne Gedankenstrich und belastete Wörter aus', () => {

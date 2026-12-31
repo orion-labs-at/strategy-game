@@ -41,7 +41,7 @@ export class Volk implements Seite {
   }
 
   private wunsch(w: Wunschzeile, a: Amtszeitansicht): HTMLElement {
-    const { b } = this, { aufgabe } = w, dank = w.was === 'dank', stand = w.steht ? 'da' : dank ? 'dank' : w.gilt ? 'offen' : 'bald', laeuft = aufgabe && b.leitstand.kabinett?.stuehle.find(s => s.amt === aufgabe.amt)?.aufgabe, name = aufgabe && a.minister.find(m => m.amt === aufgabe.amt)!.name;
+    const { b } = this, { aufgabe, warum } = w, amt = (aufgabe ?? warum)?.amt, stuhl = b.leitstand.kabinett?.stuehle.find(s => s.amt === amt), dank = w.was === 'dank', stand = w.steht ? 'da' : dank ? 'dank' : w.gilt ? 'offen' : 'bald', laeuft = aufgabe && stuhl?.aufgabe, name = amt && a.minister.find(m => m.amt === amt)!.name;
     const voll = Math.max(0, Math.min(1, w.ist));
     // Danach verschwindet der Knopf. Wer mit der Tastatur spielt, bleibt trotzdem bei seinem Wunsch.
     const kuemmern = (): void => { if (aufgabe && b.tue({ art: 'auftrag', ...aufgabe })) document.querySelector<HTMLElement>(`.bu-wuensche [data-merk=${w.was}]`)?.focus({ preventScroll: true }); };
@@ -52,8 +52,10 @@ export class Volk implements Seite {
       w.satz && b.leitstand.einstellungen.satire && h('p', { class: 'witz' }, w.satz),
       w.hilft && h('p', { class: 'hilft' }, h('strong', {}, WUNSCHZETTEL.hilft), w.hilft),
       h('div', {},
-        aufgabe && h('button', { class: 'bu-taste', 'data-merk': 'an', onclick: kuemmern }, fuelle(WUNSCHZETTEL.kuemmern, { name: name! })),
-        aufgabe && laeuft && h('small', {}, fuelle(WUNSCHZETTEL.weg, { titel: laeuft.titel })), w.dran && h('p', { class: 'dran' }, fuelle(WUNSCHZETTEL.dran, { name: w.dran })),
+        name && h('button', { class: 'bu-taste', 'data-merk': 'an', disabled: !aufgabe, onclick: kuemmern }, fuelle(WUNSCHZETTEL.kuemmern, { name })),
+        // Was dazugehört, steht vor dem Klick da: warum es nicht geht, wie lange es dauert und was dafür liegen bleibt.
+        warum && h('small', {}, warum.grund), aufgabe && h('small', {}, stuhl?.angebote.find(x => x.was === aufgabe.was)?.satz),
+        laeuft && h('small', { class: laeuft.uebel ? 'uebel' : undefined }, fuelle(WUNSCHZETTEL.weg, { titel: laeuft.titel }), laeuft.uebel && ` ${WUNSCHZETTEL.uebel}`), w.dran && h('p', { class: 'dran' }, fuelle(WUNSCHZETTEL.dran, { name: w.dran })),
         !w.steht && (dank || w.was === 'freizeit') && h('button', { class: 'bu-verweis', 'data-merk': 'gesetz', onclick: () => b.schlageAuf('gesetze', dank ? {} : { gesetz: 'arbeitszeit' }) }, WUNSCHZETTEL.gesetz)));
   }
 

@@ -412,7 +412,7 @@ export interface Kabinett {
   /** Wer zuletzt was gebaut, gesetzt oder beschlossen hat, höchstens zwölf Monate zurück: `haus:12`, `steuer:lohn`, `handel:kohle`, `gesetz:rente`, `besuch` */
   hand: { was: string; wer: 'dir' | Amt; monat: number; /** Bei Steuern, Handelsregeln und Gesetzen: der Stand davor und danach. Nur was dahin zurückführt, wirft es um. */ von?: number; nach?: number }[];
 }
-export interface Auftrag { was: Aufgabe; seit: number; bis: number; /** Messwert am ersten Tag */ stand: number; /** So viele Vorhaben waren da schon getan. Von hier an gehört jedes zweite der Aufgabe. */ getan?: number; /** So viele davon haben ihr schon geholfen */ fuer?: number; bezirk?: number }
+export interface Auftrag { was: Aufgabe; seit: number; bis: number; /** Messwert am ersten Tag */ stand: number; /** So viele Vorhaben waren da schon getan. Von hier an gehört jedes zweite der Aufgabe. */ getan?: number; /** So viele davon haben ihr schon geholfen */ fuer?: number; /** Seit diesem Monat stimmt der Stand, der erst noch halten muss. */ voll?: number; bezirk?: number }
 export interface Minister {
   wer: MinisterNr; seit: number; abgabe: Abgabe;
   /** 0 bis 100 */

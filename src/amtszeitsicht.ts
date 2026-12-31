@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, darfScherzen, datum, istErfuellt, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wunschstand,
+  angebote, auftragsproblem, darfScherzen, datum, istErfuellt, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
 import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
@@ -22,6 +22,8 @@ export interface Wunschzeile {
   satz: string; hilft: string;
   /** Wer sich darum kümmern könnte. null, wenn es steht, niemand da ist oder er es schon tut */
   aufgabe: { amt: Amt; was: Aufgabe } | null;
+  /** Warum er es gerade nicht kann. Der Knopf bleibt dann stehen und sagt es. */
+  warum: { amt: Amt; grund: string } | null;
   /** Wer sich schon darum kümmert */
   dran: string | null;
 }
@@ -99,10 +101,10 @@ const hundert = (n: number): number => Math.floor(n * 100 + 1e-9);
 
 function wunschzeile(p: Partie, s: Staat, was: Wunsch): Wunschzeile {
   const w = WUNSCH[was], { ist, soll, wert, gilt: gewicht } = wunschstand(p, s, was), da = s.amtszeit!.erste + w.ab, gilt = gewicht > 0, steht = wert >= 0, [lang] = WUNSCHREGEL.stunden, stunden = was === 'freizeit';
-  const heute = stunden ? ist : hundert(ist), x = ministerVon(s, w.amt), frei = !steht && !!x && x.aufgabe?.was !== w.aufgabe && angebote(p, s, w.amt).some(a => a.was === w.aufgabe);
+  const heute = stunden ? ist : hundert(ist), x = ministerVon(s, w.amt), offen = !steht && !!x && x.aufgabe?.was !== w.aufgabe, grund = offen ? auftragsproblem(p, s, w.amt, w.aufgabe) : null;
   return {
     was, titel: w.titel, ab: datum(da), gilt, steht, ist: stunden ? (lang - ist) / (lang - soll) : ist, soll: stunden ? 1 : soll, anzeige: `${gilt ? '' : `ab ${datum(da)}: `}${w.spaeter}, heute ${heute}`,
-    satz: gilt ? steht ? w.steht : w.offen : '', hilft: steht ? '' : w.hilft, aufgabe: frei ? { amt: w.amt, was: w.aufgabe } : null, dran: !steht && x?.aufgabe?.was === w.aufgabe ? MINISTER[x.wer].kurz : null,
+    satz: gilt ? steht ? w.steht : w.offen : '', hilft: steht ? '' : w.hilft, aufgabe: offen && !grund ? { amt: w.amt, was: w.aufgabe } : null, warum: grund ? { amt: w.amt, grund } : null, dran: !steht && x?.aufgabe?.was === w.aufgabe ? MINISTER[x.wer].kurz : null,
   };
 }
 
@@ -116,7 +118,7 @@ function danksatz(p: Partie, s: Staat): Wunschzeile | null {
   const rest = Math.max(0, 1 - (alt.monate - DANK.nach) / DANK.ueber), x = ministerVon(s, 'inneres');
   return {
     was: 'dank', titel: DANK.titel, ab: datum(alt.seit + DANK.nach), gilt: true, steht: false, ist: rest, soll: 1, anzeige: fuelle(rest ? DANK.bald : DANK.offen, { gesetz: alt.name, n: alt.monate }), satz: '', hilft: DANK.hilft,
-    aufgabe: x && x.aufgabe?.was !== 'gesetz' && angebote(p, s, 'inneres').some(a => a.was === 'gesetz') ? { amt: 'inneres', was: 'gesetz' } : null, dran: x?.aufgabe?.was === 'gesetz' ? MINISTER[x.wer].kurz : null,
+    aufgabe: x && x.aufgabe?.was !== 'gesetz' && angebote(p, s, 'inneres').some(a => a.was === 'gesetz') ? { amt: 'inneres', was: 'gesetz' } : null, warum: null, dran: x?.aufgabe?.was === 'gesetz' ? MINISTER[x.wer].kurz : null,
   };
 }
 

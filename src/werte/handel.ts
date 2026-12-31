@@ -38,6 +38,8 @@ export const WELTMARKT = {
   einkauf: 1.25, verkauf: 0.7,
   /** So viel geht je Ware und Monat höchstens hinein oder hinaus. */
   hoechstens: { holz: 12, stein: 12, kohle: 14, erz: 8, oel: 6, stahl: 6, getreide: 16, mehl: 12, vieh: 8, nahrung: 20, gueter: 10 } as Record<Ware, number>,
+  /** Nach dem ersten Wahlsieg wächst der Handel wieder. Dann gilt hier das. */
+  spaeter: { gueter: 30, stahl: 14 } as Partial<Record<Ware, number>>,
   /** So schnell folgt der Preis im Monat seinem Ziel, dazu ein kleiner Zufall */
   folge: 0.3, zufall: 0.02,
   /** Wer jeden Monat die Höchstmenge kauft oder verkauft, bewegt den Preis um diesen Anteil. */
