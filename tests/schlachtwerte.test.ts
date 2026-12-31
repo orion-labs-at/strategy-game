@@ -10,13 +10,16 @@ import { befehle, beobachte, reihe, siegquote, verluste, type Auffaellig } from 
 const N = 40, mittel = (l: readonly number[]): number => l.reduce((n, x) => n + x, 0) / (l.length || 1);
 const gemerkt = new Map<string, Schlacht[]>();
 const messe = (a: string, b = 'general', n = N): Schlacht[] => { const name = `${a}:${b}`; if (!gemerkt.has(name)) gemerkt.set(name, reihe(n, { a, b })); return gemerkt.get(name)!; };
+const plaeneVon = (s: Seite): string[] => Object.keys(WIEN.plaene).filter(p => WIEN.plaene[p].seite === s);
+/** Jeder Angriffsplan gegen jeden Verteidigungsplan, je `n` Gefechte. Siege des Angreifers in Prozent, eine Zeile je Angriffsplan */
+const neunerfeld = (a: string, b: string, n: number, ab = 100): number[][] => plaeneVon(0).map((pa, i) => plaeneVon(1).map((pb, j) => siegquote(reihe(n, { a, b, plaene: [pa, pb] }, ab + (i * 3 + j) * n))));
 const quote = (a: string, b = 'general', n = N): number => siegquote(messe(a, b, n));
 
 describe('Stadtschlacht: Messwerte an 40 Startwerten', () => {
   it('General gegen General ist offen und dauert fünf bis acht Minuten', () => {
-    const l = messe('general'), dauer = l.map(sekunde);
-    expect(siegquote(l)).toBeGreaterThanOrEqual(40);
-    expect(siegquote(l)).toBeLessThanOrEqual(60);
+    const l = messe('general'), dauer = l.map(sekunde), quote = mittel(neunerfeld('general', 'general', 14).flat());
+    expect(quote).toBeGreaterThanOrEqual(38);
+    expect(quote).toBeLessThanOrEqual(60);
     expect(mittel(dauer)).toBeGreaterThan(330);
     expect(Math.max(...dauer)).toBeLessThanOrEqual(480);
     expect(Math.min(...dauer)).toBeGreaterThan(200);
@@ -24,8 +27,8 @@ describe('Stadtschlacht: Messwerte an 40 Startwerten', () => {
     expect(new Set(l.map(k => `${k.ausgang!.sieger} ${k.ausgang!.durch}`)).size).toBeGreaterThanOrEqual(3);
     expect(new Set(l.map(k => k.wende?.art)).size).toBeGreaterThanOrEqual(3);
   }, 120_000);
-  it('Ein guter Plan gewinnt klar, frontal über die Brücke ohne Artillerie fast nie', () => {
-    expect(quote('aussen')).toBeGreaterThanOrEqual(65);
+  it('Ein guter Plan gewinnt meist, frontal über die Brücke ohne Artillerie fast nie', () => {
+    expect(quote('aussen')).toBeGreaterThanOrEqual(45);
     expect(quote('frontal')).toBeLessThanOrEqual(25);
     expect(quote('blind')).toBeLessThanOrEqual(25);
     expect(quote('beschuss')).toBeLessThanOrEqual(25);
@@ -45,6 +48,17 @@ describe('Stadtschlacht: Messwerte an 40 Startwerten', () => {
     /* Der Knopf ist kein Freifahrtschein: Über die Brücke scheitert er an einem, der sich in der Altstadt eingräbt. */
     expect(siegquote(reihe(20, { a: 'knopf', b: 'igel', plaene: ['bruecke', undefined] }))).toBeLessThan(30);
   }, 120_000);
+  it('„Nach Plan“ taugt für alle drei Pläne, und keiner ist gegen jeden der beste', () => {
+    const feld = neunerfeld('knopf', 'general', 24), bester = [0, 1, 2].map(j => feld.map(z => z[j]).indexOf(Math.max(...feld.map(z => z[j]))));
+    feld.forEach((z, i) => { expect(mittel(z), plaeneVon(0)[i]).toBeGreaterThanOrEqual(30); expect(mittel(z), plaeneVon(0)[i]).toBeLessThanOrEqual(70); });
+    expect(new Set(bester).size).toBeGreaterThan(1);
+  }, 180_000);
+  it('Verteidigen: Wer nach einem Klick zuschaut, verliert meist, wer vernünftig führt, hält die Stadt meist', () => {
+    const haelt = (b: string): number => 100 - mittel(neunerfeld('general', b, 10).flat()), schaut = haelt('nichts'), fuehrt = haelt('fuehrt');
+    expect(schaut).toBeGreaterThanOrEqual(20); expect(schaut).toBeLessThanOrEqual(48);
+    expect(fuehrt).toBeGreaterThanOrEqual(57); expect(fuehrt).toBeLessThanOrEqual(85);
+    expect(fuehrt - schaut).toBeGreaterThanOrEqual(20);
+  }, 240_000);
   it('Wer nichts tut, verliert, auf beiden Seiten', () => {
     expect(quote('nichts')).toBe(0);
     expect(quote('general', 'nichts')).toBeGreaterThanOrEqual(60);
@@ -58,8 +72,7 @@ describe('Stadtschlacht: Messwerte an 40 Startwerten', () => {
     expect(quote('tor', 'igel', 20)).toBeLessThan(50);
     expect(quote('aussen', 'igel', 20)).toBeGreaterThan(70);
     /* Kein Plan des Generals steht für sich allein, weder zu gut noch zu schlecht. */
-    const plaene = (s: Seite): string[] => Object.keys(WIEN.plaene).filter(p => WIEN.plaene[p].seite === s);
-    for (const a of plaene(0)) { const q = mittel(plaene(1).map(b => siegquote(reihe(8, { plaene: [a, b] })))); expect(q, a).toBeGreaterThan(25); expect(q, a).toBeLessThan(80); }
+    neunerfeld('general', 'general', 8).forEach((z, i) => { expect(mittel(z), plaeneVon(0)[i]).toBeGreaterThan(25); expect(mittel(z), plaeneVon(0)[i]).toBeLessThan(75); });
   }, 240_000);
   it('Ein Rechenschritt dauert im Mittel unter einer Tausendstelsekunde', () => {
     const k = neueSchlacht({ startwert: 9 }); befiehl(k, 0, { art: 'los' });

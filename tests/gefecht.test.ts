@@ -207,10 +207,11 @@ describe('Die Zeile, die sagt, was zu tun ist', () => {
   it('sagt beim Warten auf die Artillerie nicht jede Sekunde etwas Neues', () => {
     const zeilen: string[] = [];
     for (const start of [8, 11, 13]) {
-      const l = im(0, start);
+      const l = new Gefechtslauf(start, 0); l.nimmPlan('zange'); l.beginne();
       for (let i = 0; i < DAUER * 4 && l.phase === 'gefecht'; i++) { if (l.frage) l.antworte(false); if (i % 20 === 0) l.nachPlan(); const r = leitzeile(l), z = r?.plan === undefined ? '' : r.zeile[1]; if (/Sekunden/.test(z) && zeilen.at(-1) !== z) zeilen.push(z); l.vergehe(0.25); }
     }
-    expect(zeilen.length).toBeGreaterThan(5); expect(zeilen.length).toBeLessThan(20); for (const z of zeilen) expect(z).toMatch(/[1-9]0 Sekunden/);
+    // Je Warten höchstens vier Zeilen (40, 30, 20, 10), je Gefecht wartet der Zangenplan bis zu dreimal.
+    expect(zeilen.length).toBeGreaterThan(5); expect(zeilen.length).toBeLessThanOrEqual(3 * 3 * 4); for (const z of zeilen) expect(z).toMatch(/[1-9]0 Sekunden/);
   });
   it('führt mit „Nach Plan“ Schritt für Schritt durch den Plan und lässt Wartende in Ruhe', () => {
     const l = im(0, 3), gesagt: string[] = []; let gedrueckt = 0, gebraucht = 0;
@@ -405,7 +406,7 @@ describe('Texte und Grenzen', () => {
   });
   it('zeigt in der Aufstellung die Wege des Plans über Straßen und Brücke, nicht quer durch Fluss und Häuser', () => {
     const l = new Gefechtslauf(3, 0), { orte } = l.stadt;
-    for (const [plan, ueber, n] of [['aussen', ['hafen', 'werk', 'halle', 'dom'], 1], ['bruecke', ['brueckenkopf', 'dom'], 1], ['zange', ['hafen', 'dom'], 2]] as const) {
+    for (const [plan, ueber, n] of [['aussen', ['hafen', 'werk', 'halle', 'dom'], 1], ['bruecke', ['brueckenkopf', 'dom'], 1], ['zange', ['brueckenkopf', 'dom'], 2]] as const) {
       l.nimmPlan(plan); const wege = l.planwege(); expect(wege).toHaveLength(n);
       for (const o of ueber) expect(wege[0].some(p => p[0] === orte[o][0] && p[1] === orte[o][1]), `${plan} über ${o}`).toBe(true);
       for (const w of wege) w.forEach((p, i) => { expect(l.stadt.zeilen[p[1]][p[0]]).not.toBe('~'); if (i) expect(Math.max(Math.abs(p[0] - w[i - 1][0]), Math.abs(p[1] - w[i - 1][1]))).toBe(1); });

@@ -7,6 +7,7 @@ import { werteAus } from '../src/logik/schlacht/auswertung';
 import { plane } from '../src/logik/schlacht/befehle';
 import { feldVon, karteVon, ort, punkt, viertelNr, viertelVon, weit, weitZu } from '../src/logik/schlacht/feld';
 import { imGefecht, istSichtbar, kaempft, sekunde, takte } from '../src/logik/schlacht/lage';
+import { drueben, naechsterSchritt } from '../src/logik/schlacht/plan';
 import { darfSchutt, offen } from '../src/logik/schlacht/wege';
 import { ARTILLERIE, SCHLACHT, UEBLICH, WENDE } from '../src/werte/schlacht';
 import { WIEN } from '../src/werte/schlachtstadt';
@@ -221,8 +222,16 @@ describe('Stadtschlacht: Gelände, Sicht und Schaden', () => {
       }
     } });
   });
+  it('„Nach Plan“ geht nach der Sprengung weiter und schickt niemanden ans eigene Ufer zurück', () => {
+    const danach: string[] = [];
+    for (const plan of ['bruecke', 'zange']) for (let startwert = 5100; startwert < 5110; startwert++) spiele(startwert, { a: 'knopf', plaene: [plan, 'riegel'], zeige: k => {
+      const p = k.takt % 4 || k.bruecke ? null : naechsterSchritt(k, 0);
+      if (p && drueben(k, p.leute.map(nr => k.verbaende[nr]))) danach.push(p.ort);
+    } });
+    expect(danach).toContain('dom'); expect(danach).not.toContain('nordufer');
+  });
   it('Was niemand gesehen hat, verrät auch keine andere Abfrage', () => {
-    const k = neueSchlacht({ startwert: 5, selbst: 0, plaene: [undefined, 'riegel'] }), l = neueSchlacht({ startwert: 5, selbst: 0, plaene: [undefined, 'kern'] });
+    const k = neueSchlacht({ startwert: 5, selbst: 0, plaene: [undefined, 'vorn'] }), l = neueSchlacht({ startwert: 5, selbst: 0, plaene: [undefined, 'kern'] });
     const bild = (x: Schlacht): string => { const b = besprechung(x, 0); return JSON.stringify([b, verbandsansichten(x, 0), stadtzustand(x, 0), viertelstaende(x, 0), menuetexte(x), funk(x, 0), vorschau(x, 0, { art: 'vorruecken', verbaende: [0, 1, 2, 3, 4], ziel: F(24, 24) }), vorschau(x, 0, { art: 'umgehen', verbaende: [2], ziel: F(45, 24) })]); };
     expect(k.barrikaden).not.toEqual(l.barrikaden);
     expect(bild(k)).toBe(bild(l));

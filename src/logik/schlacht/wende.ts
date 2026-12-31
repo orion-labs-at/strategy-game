@@ -7,7 +7,7 @@ import { antworte } from './befehle';
 import { aufBruecke, feldVon, karteVon, ort, punkt, umkreis, viertelNr, weitZu } from './feld';
 import { beende, buche, melde, treffe, verliereMut } from './kampf';
 import { andere, imGefecht, infanterie, steht, takte, uhr } from './lage';
-import { planVon, uebernimm } from './plan';
+import { drueben, planVon, uebernimm } from './plan';
 import { neuerVerband } from './start';
 import { platz } from './stellung';
 import type { Schlacht, Wendeart } from './typen';
@@ -63,6 +63,5 @@ function sprenge(k: Schlacht): void {
     if (ufer !== undefined) { [v.x, v.y] = punkt(k, ufer); v.vor = [v.x, v.y]; }
   }
   /* Sind die meisten noch auf der anderen Seite, ist der Plan über die Brücke hin. Dann gilt der, der am nächsten liegt. */
-  const { ufer, kopf } = m.plan.bruecke!, leute = k.verbaende.filter(v => v.seite === 0 && v.art !== 'artillerie' && steht(v));
-  if (planVon(k, k.generaele[0].plan).trupps.some(t => t.bruecke) && leute.filter(v => weitZu(k, v, ort(k, kopf)) < weitZu(k, v, ort(k, ufer))).length * 2 < leute.length) uebernimm(k, 0);
+  if (planVon(k, k.generaele[0].plan).trupps.some(t => t.bruecke) && !drueben(k, k.verbaende.filter(v => v.seite === 0 && v.art !== 'artillerie' && steht(v)))) uebernimm(k, 0);
 }
