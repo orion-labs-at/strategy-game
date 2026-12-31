@@ -40,7 +40,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `src/klang` | Musik und Geräusche, ganz im Code erzeugt | Typen aus `schnittstelle.ts` |
 | `src/oberflaeche` | Leisten, Fenster, Büro, Eingabe, Speichern | `schnittstelle.ts`, `ansicht`, `klang` |
 | `tests` | Regeln, ganze Partien, Texte, Kamera. Helfer in `hilfen.ts` | alles |
-| `werkzeug` | Skripte, die die beiden Karten erzeugen und das Spiel in eine einzelne Seite packen | |
+| `werkzeug` | Skripte, die die beiden Karten und den Stand für „Feldzug 1954“ erzeugen und das Spiel in eine einzelne Seite packen | |
 
 ### `src/werte`
 
@@ -92,7 +92,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `rat`, `bots`, `kern`, `regionen`, `routen`, `handel`, `weltform` | Testlauf Europa: Bewertung, Bots, ihre Hauptstadt, Ausbau, Fracht, Verträge, Karte |
 | `rang` | Staatsziele und Rangliste |
 | `schlacht/` | Stadtschlacht, ganz für sich: `schlacht` (ein Schritt), `befehle`, `bewegung`, `wege`, `feld`, `lage` (Sicht und Kraft), `kampf`, `artillerie`, `moral`, `wende`, `general` und `plan`, `start`, `auswertung` |
-| `krieg` | Hängt den Feldzug in die Partie: Befehle, ein Schritt je Schritt, Kriegskasse, was am Ende bleibt. `beginneKrieg` rufen bisher nur Tests und die Probeseite |
+| `krieg` | Hängt den Feldzug in die Partie: Befehle, ein Schritt je Schritt, Kriegskasse, was am Ende bleibt. `beginneKrieg` ruft im Spiel nur `mitErstemSchuss` in `feldzugsicht.ts`, für den Menüpunkt „Feldzug 1954“, dazu Tests und die Probeseite |
 | `feldzug/` | Regeln des Kriegs, ohne Partie: `stand` (Abfragen), `schritt`, `kraft`, `kampf`, `nachschub`, `befehle` (für beide Seiten), `general` (für beide Seiten), `stab` (was der Spieler ihm vorgibt), `fragen`, `frieden`, `linie`, `heil` (Prüfung beim Laden) |
 | `index` | Öffentliche Seite der Logik |
 
@@ -112,8 +112,9 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`
 - **Fenster:** `entscheidungskarte`, `titelblatt`, `ansichtskarte` (Gruß aus einer fertigen Stadt), `duell` (Radiostudio vor der Wahl, die Uhr steht so lange), `ende`, `wahlkarte`, `menue`, `einstellungen`, `speicher`, `marktfenster` und `handelsblatt` (Handel), `weltfenster`, `staatenblatt`, `staatseditor` (Europa)
 - **Stadtschlacht:** `gefecht/` ist die ganze Bedienung und liest nur `schlachtsicht.ts`. `tor` hängt am Leitstand als `leitstand.gefecht` und lädt den Rest erst, wenn es losgeht. So lange steht die Partie, zeichnet nicht und hört keine Taste. `lauf` (Ablauf, Auswahl, Befehle), `rat` (was als Nächstes zu tun ist), `funk` (höchstens zwei Zettel) und `geraeusch` (Obergrenzen gegen Geknatter) laufen ohne Browser. `gefecht` verbindet sie mit Bild, Ton, `eingabe`, `leiste`, `blatt` und `skizze`.
+- **Krieg im Land:** `feldzug/` ist die Bedienung des Kriegs und liest nur `feldzugsicht.ts`. `tor` hängt am Leitstand als `leitstand.krieg` und lädt den Rest mit dem ersten Schuss. Die Partie läuft weiter. `feldzug` (Klasse `Tafel`) verbindet, `generalskarte`, `ortszettel`, `kriegsblatt`, `tisch`, `bilanzblatt` und `kriegsleiste` sind reine Bausteine, `kriegston` hört dem Funk zu. `feldzugstand.json` ist der mitgelieferte Stand
 - **Büro:** `staatsbuero` ist der Rahmen. In `buero/` liegen die Blätter `schreibtisch`, `haushalt`, `volk`, `gesetze`, `presse`, `wahlkampf`, `schnapsideen` und ihre Bausteine `baustein`, `blatt`, `zeichnung`, `schnapsbild`, `wandkarte`, `folgen`, `folgenblock`, `tendenz`, `drang`. Unter `presse` liegen `vermischtes` (Kurzmeldungen aus einer Liste von Quellen) und `album` (gefundene Easter Eggs)
-- **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`, `gefecht/gefecht.css`
+- **Kleinteile:** `dom`, `zeichen`, `portraet`. Gestaltung in `stil.css`, `buero.css`, `welt.css`, `gefecht/gefecht.css`, `feldzug/feldzug.css`
 
 ### `src/klang`
 
@@ -123,7 +124,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 - **`proben`** rechnet Klavier, Vibraphon, Bass, Pauke und Besen als Zahlenreihen aus, `instrumente` spielt sie und dazu Bläser und Streicher. Jede Probe gibt es einmal, `fuelleLager` rechnet sie nach und nach voraus
 - **`geraeusche`** baut jedes Geräusch aus Rauschen und Tönen, `anlage` ist das Mischpult: Lautstärken, Vorrang, Umgebung und drei Podien, damit ein Stück ausklingen kann, während das nächste schon beginnt
 - **`lage`** entscheidet, welche Lage gerade herrscht und welches Geräusch passt. Reine Funktionen, dort wird abgestimmt
-- **`oberflaeche/ton.ts`** hört dem Spiel zu. Nur dort hängt der Klang am Spiel. Im Krieg sagt `gefecht` der Kapelle, was sie spielt. Sieg und Niederlage spielt `ende` selbst, sobald das Ergebnis dasteht
+- **`oberflaeche/ton.ts`** hört dem Spiel zu. Nur dort hängt der Klang am Spiel. Im Gefecht sagt `gefecht` der Kapelle, was sie spielt, im Krieg `leitstand.krieg.musik`, und das Radio schweigt. Sieg und Niederlage spielt `ende` selbst, sobald das Ergebnis dasteht
 
 ## Regeln
 
@@ -139,7 +140,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 - **Jede Wahl zeigt ihre Folgen vorher.** Wer nicht antwortet, bekommt nach der Bedenkzeit die erste Antwort. Fragen ohne Bedenkzeit (`in: null`, etwa alt oder neu aufbauen) warten ewig, kosten offen nichts und bekommen nie eine Ersatzantwort.
 - **Texte im Spiel:** deutsch, geduzt, kurz, ohne Gedankenstriche, passend zu 1950. Bezeichner deutsch und ohne Umlaute.
 - **Echt und erfunden:** Länder und Städte sind echt, Personen, Parteien und Zeitungen erfunden. Keine Namen, Bilder oder Töne aus anderen Spielen. Alle Bilder entstehen im Code.
-- **Ton allein trägt nie eine Aussage.** Jedes Geräusch steht für etwas, das auch zu sehen ist. Telefon und Sirene bei Angriffen bleiben für Staatschefs und Krieg frei.
+- **Ton allein trägt nie eine Aussage.** Jedes Geräusch steht für etwas, das auch zu sehen ist. Das Telefon bleibt für Staatschefs frei, die Sirene für einen Angriff auf eine eigene Stadt, höchstens einmal im Monat.
 - **Farbe allein trägt nie eine Aussage.** Dazu gehört ein Zeichen, Muster oder Text. `prefers-reduced-motion` gilt.
 - **Keine weiteren Bibliotheken** ohne Begründung. Bisher TypeScript, Vite, Vitest und three.js.
 - **Massenware als Instanzen.** Richtwert: unter 300 Zeichenaufrufe und unter 1 Million Dreiecke.
@@ -149,7 +150,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 
 - **Ziel:** nach oben und zur Seite, auf Macht, Ämter, Geschäftemacher, Moden und die eigene Regierung. Nie auf Herkunft, Hautfarbe, Glauben, Geschlecht, Sexualität, Behinderung oder Armut.
 - **Alle gleich:** Politisches kommt als Paar oder komplett. Vier Parteien, vier Plakate.
-- **Not schaltet Witze ab:** Jeder Witz fragt vorher `darfScherzen`, auch die Ausschnitte der Eier unter „Vermischtes“. Es gibt keine zweite Abfrage daneben.
+- **Not schaltet Witze ab:** Jeder Witz fragt vorher `darfScherzen`, auch die Ausschnitte der Eier unter „Vermischtes“. Es gibt keine zweite Abfrage daneben. Im Krieg und einen Monat danach sagt sie immer nein.
 - **Tabu:** Kriegsopfer, Vertreibung, Verfolgung, Kolonialgewalt, Krankheiten, Impfungen, Suchmeldungen nach Menschen. Die Sperrliste im Test bleibt.
 - **Verschwörung nur als Unsinn:** Nie steckt eine Gruppe dahinter.
 - **Alles erfunden:** keine echten Personen, Parteien, Firmen, Marken, Zeitungen oder Vereine, auch nicht leicht verändert. Neue Namen vor der Veröffentlichung prüfen.
@@ -184,6 +185,8 @@ So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Wa
 - **Neuer Knopf mit einem Befehl?** In der Oberfläche immer `leitstand.befiehl` oder `tue`, nie `spiel.befehl`. Sonst bleiben Stempel, Hammer und Ablehnung stumm. Ein Test sucht danach.
 - **Karte geändert?** Wer Gebäude, Wege oder Gebiet ändert, erhöht `kartenstand`. Sonst malt die Ansicht nichts neu, und gemerkte Arbeitswege bleiben alt.
 - **`europa.ts` und `westdeutschland.ts` sind erzeugt.** Nie von Hand ändern, sondern über `werkzeug/`.
+- **`feldzugstand.json` ist erzeugt.** Ändern sich Regeln oder die Form des Spielstands, neu schreiben mit `node werkzeug/feldzugstand.mjs` (acht Sekunden, gleiche Regeln geben Zeichen für Zeichen dasselbe). `tests/feldzugstand.test.ts` prüft, dass er lädt und zum Krieg passt.
+- **Der Feldzug aus dem Menü schreibt nur auf den Platz `feldzug`.** `selbsttaetig` in `speicher.ts` entscheidet das am Startwert. So überschreibt er nie die Partie, die der Spieler selbst begonnen hat.
 - **Reihenfolge am Monatsende** steht in `partie.ts` (`monatEnde`) und in `docs/REGELN.md`, Abschnitt 2. Beides gemeinsam ändern.
 - **Balance ist ein Test.** Wer nichts tut, verliert. Wer der Beraterin folgt, gewinnt knapp. Wer die Steuern überzieht, verliert. Die Spielweisen stehen in `tests/hilfen.ts` und `tests/zusammenspiel.test.ts`. Nach jeder Zahl, die Geld, Stimmung oder Versorgung bewegt, laufen lassen.
 - **Zahl geändert?** Dann auch `docs/REGELN.md` ändern. Einige Zahlen wiederholen die Tests mit Absicht.

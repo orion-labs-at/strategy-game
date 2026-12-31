@@ -1,13 +1,13 @@
 # Ideenstand: Was ist gebaut, was kommt, was fehlt?
 
-Stand 30.12.2026, verglichen mit Commit `eb828a8`. Die Zeilen zum Gefecht um Wien, zum Kabinett und zur Musik sind danach am fertigen Spiel nachgezogen. Grundlage ist `IDEEN-2026-12-29.md`, Kapitel 0 bis 67. Jeder Spiegelstrich und jede Tabellenzeile dort zählt als ein Punkt, das sind 910. Kapitel 16 besteht nur aus Fließtext und zählt deshalb nicht mit.
+Stand 30.12.2026, verglichen mit Commit `eb828a8`. Die Zeilen zum Gefecht um Wien, zum Feldzug 1954, zum Kabinett und zur Musik sind danach am fertigen Spiel nachgezogen. Grundlage ist `IDEEN-2026-12-29.md`, Kapitel 0 bis 67. Jeder Spiegelstrich und jede Tabellenzeile dort zählt als ein Punkt, das sind 910. Kapitel 16 besteht nur aus Fließtext und zählt deshalb nicht mit.
 
 ## Übersicht
 
 | Stand | Punkte | Anteil | Heißt |
 |---|---|---|---|
-| **Gebaut** | 131 | 14 % | im Spiel und mit Datei oder Test belegt, davon 12 mit Abweichung vom Wortlaut |
-| **Geplant** | 760 | 84 % | hat einen Platz in `PLAN.md`, siehe nächste Tabelle |
+| **Gebaut** | 140 | 15 % | im Spiel und mit Datei oder Test belegt, davon 12 mit Abweichung vom Wortlaut |
+| **Geplant** | 751 | 83 % | hat einen Platz in `PLAN.md`, siehe nächste Tabelle |
 | **Fehlt** | 7 | 1 % | nicht im Spiel und beim Abgleich auch nicht im Plan, seitdem als neues Paket eingetragen |
 | **Überholt** | 12 | 1 % | durch eine spätere Entscheidung ersetzt |
 
@@ -15,12 +15,12 @@ Geplant teilt sich auf:
 
 | Teil | Punkte | Heißt |
 |---|---|---|
-| Teils gebaut | 102 | ein Stück ist schon im Spiel, der Rest hat ein Paket |
-| Noch nicht begonnen | 658 | davon 95 nur mit einer Etappe und noch ohne eigene Paketnummer |
+| Teils gebaut | 126 | ein Stück ist schon im Spiel, der Rest hat ein Paket |
+| Noch nicht begonnen | 625 | davon 95 nur mit einer Etappe und noch ohne eigene Paketnummer |
 
 **Was fehlt, auf einen Blick:** Start als Diktator (Kapitel 3), das Urteil der Geschichte (12), Einweihungen großer Bauten (44), Steueroasen (59), Geheimbünde (60), eigene Fahrzeuge (62) und die Militärakademie (62). Für jede steht unten ein Paket, es ist auch in `PLAN.md` eingetragen.
 
-**Außerdem fehlt im Plan:** Krieg in der Westdeutschland-Partie. Die Ideensammlung nennt ihn nicht als eigenen Punkt, der Auftraggeber hat ihn nach seiner ersten Partie vermisst. Dafür gibt es jetzt Paket V1.27.
+**Außerdem fehlt im Plan:** Krieg in der Westdeutschland-Partie. Die Ideensammlung nennt ihn nicht als eigenen Punkt, der Auftraggeber hat ihn nach seiner ersten Partie vermisst. Dafür gibt es jetzt Paket V1.27, und „Feldzug 1954“ aus dem Startmenü ist schon spielbar.
 
 ## So liest du die Tabellen
 
@@ -101,10 +101,10 @@ Eine Zeile fasst gleichartige Punkte zusammen, die Zahl in Klammern sagt, wie vi
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Städte einnehmen, belagern oder stürmen (2) | geplant | 4.7 |
+| Städte einnehmen, belagern oder stürmen (2) | teils gebaut | Im Feldzug 1954 stürmen, Haus für Haus oder freier Abzug, belagern 4.7 |
 | Große Städte als eigene Schlacht mit Vierteln (2) | teils gebaut | Wien ist gebaut und aus dem Menü spielbar, Hauptstädte im Feldzug bringt der zweite Teil von 4.6 |
-| Kleine Orte fallen direkt auf der Karte | geplant | 4.3, 4.7 |
-| Moral sinkt durch Verluste, Hunger und fehlenden Nachschub | teils gebaut | Durch Verluste und Einkesselung im Gefecht um Wien, Hunger und Nachschub 4.4 |
+| Kleine Orte fallen direkt auf der Karte | gebaut | Feldzug 1954, `REGELN.md`, Abschnitt 26 |
+| Moral sinkt durch Verluste, Hunger und fehlenden Nachschub | teils gebaut | Durch Verluste und Einkesselung in beiden Kriegen, im Feldzug auch durch fehlenden Nachschub. Hunger 4.4 |
 | Gegner gefangen nehmen, Gefangene behandeln und austauschen (2) | geplant | 4.8 |
 | Stadtschlachten zuerst in 2D | überholt | Kapitel 47: Karte, Städte und Schlachten in einem 3D-Stil |
 
@@ -135,10 +135,10 @@ Eine Zeile fasst gleichartige Punkte zusammen, die Zahl in Klammern sagt, wie vi
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Du bist das Oberhaupt mit eigenen Leuten, die für dich handeln | teils gebaut | Beraterin (`berater.ts`), drei Minister (`kabinett.ts`), im Gefecht ein General, auf der Karte 4.9 |
-| Kriegsminister und Generäle führen Kämpfe auch allein | teils gebaut | Der General führt das Gefecht um Wien auf Wunsch allein (`logik/schlacht/general.ts`), im Feldzug 4.9 |
+| Du bist das Oberhaupt mit eigenen Leuten, die für dich handeln | teils gebaut | Beraterin (`berater.ts`), drei Minister (`kabinett.ts`), ein General im Gefecht und im Feldzug. Außenpolitik und Geheimdienst später |
+| Kriegsminister und Generäle führen Kämpfe auch allein | teils gebaut | Der General führt das Gefecht um Wien und den Feldzug auf Wunsch allein (`logik/schlacht/general.ts`, `logik/feldzug/general.ts`), Kriegsminister 6a.3 |
 | Geheimdienstchef steuert Agenten auf Befehl | geplant | 8.2 |
-| Drei Ebenen: Ziel nennen, Plan freigeben, selbst führen. Dazu Berichte (5) | teils gebaut | Bei Ministern und im Gefecht um Wien gebaut, für Generäle auf der Karte 4.9 |
+| Drei Ebenen: Ziel nennen, Plan freigeben, selbst führen. Dazu Berichte (5) | teils gebaut | Bei Ministern, im Gefecht um Wien und im Feldzug gebaut, für mehrere Fronten zugleich 4.9 |
 | Befehle laufen über die Kette, Können und Treue bestimmen das Ergebnis (2) | geplant | 6a.2, 4.9 |
 | Demokratie und Diktatur führen verschieden (3) | geplant | 6b.1, 6b.12, Grundlage in `STAAT.md` |
 
@@ -219,8 +219,8 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Büro als Hauptmenü mit Schreibtisch | teils gebaut | Büro gebaut, volle Ausstattung 6a.1 |
 | Zeitungen als Titelseiten, später Fernsehen | teils gebaut | Zeitung gebaut (`presse.ts`), Fernsehnetz 7.12 |
 | Musik passend zur Lage | gebaut | `src/klang/`, 20 Stücke mit langen Pausen, einstellbar in Selten, Normal und Durchgehend |
-| Leben auf der Karte, sichtbarer Krieg | teils gebaut | Autos, Züge, Rauch und Menschen gebaut (`leben.ts`, `verkehr.ts`), Krieg ab 4.3 |
-| Geräusche mit Bedeutung | teils gebaut | `tests/klang.test.ts`, `tests/ton.test.ts`, Telefon 6a.1, Krieg 4.13 |
+| Leben auf der Karte, sichtbarer Krieg | teils gebaut | Autos, Züge, Rauch und Menschen (`leben.ts`, `verkehr.ts`), Front, Truppen und Nachschub im Feldzug 1954 (`ansicht/krieg`), Weltkarte 4.3 |
+| Geräusche mit Bedeutung | teils gebaut | `tests/klang.test.ts`, `tests/ton.test.ts`, Sirene und ferne Geschütze im Feldzug, Telefon 6a.1 |
 
 ### 19. Erste spielbare Version
 
@@ -232,7 +232,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Infanterie, Panzer, Artillerie (3) | teils gebaut | Im Gefecht um Wien, für den Feldzug 4.2 |
+| Infanterie, Panzer, Artillerie (3) | teils gebaut | Im Gefecht um Wien und im Feldzug 1954, Herstellung und Kaserne 4.2 |
 | Weitere Landeinheiten: Gebirgsjäger, Fallschirmjäger, Pioniere, Aufklärer, Sanitäter, Nachschub und andere (7) | geplant | 5b.2 |
 | Militärpolizei, Partisanen und Milizen (2) | geplant | 5b.2, Wirkung in der Besatzung 4.12 |
 | Später: Luftabwehrraketen, Raketenwerfer, Spezialkräfte | geplant | Etappe 9 |
@@ -366,7 +366,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Kontrolle je Region von 0 bis 100 %, sie entsteht durch Präsenz (4) | geplant | 4.5 |
 | Feldlager, Garnison, Festung, Depot und Flugplatz bilden ein Netz (8) | geplant | 4.5 |
 | Marinestützpunkt und Radarstation (2) | geplant | Etappe 5 |
-| Einkesseln, Ausbruch, Hilfe von außen, Luftbrücke (3) | geplant | 4.7 |
+| Einkesseln, Ausbruch, Hilfe von außen, Luftbrücke (3) | teils gebaut | Einkesseln und Aufgeben im Feldzug, der Rest 4.7 |
 | Belagern, stürmen, beschießen oder verhandeln (4) | geplant | 4.7 |
 | Viertel mit Schlüsselpunkten wie Brücke und Bahnhof, Häuserkampf, Regierungsviertel (9) | teils gebaut | Wien hat vier Viertel mit Häuserkampf, Brücke, Bahnhof und Funkturm. Kraftwerk, Regierungsviertel und Übriges im zweiten Teil von 4.6 |
 | Zivilisten fliehen oder helfen, Fluchtwege offen halten | geplant | 4.6, 4.7. In Wien zunächst nur als ernste Zahl in der Auswertung |
@@ -374,7 +374,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Fall der Hauptstadt mit Folgen, Ausweichsitz, Kapitulation (7) | geplant | 4.12, 8.12 |
 | Besatzung, Widerstand, verschiedene Verwaltungen, Wiederaufbau (8) | geplant | 4.12 |
 | Marionettenregierung | geplant | Etappe 5 |
-| Schlacht dem General übergeben, der seinen Charakter hat (2) | teils gebaut | Übergabe jederzeit im Gefecht um Wien, Charakter 4.9 |
+| Schlacht dem General übergeben, der seinen Charakter hat (2) | teils gebaut | Übergabe jederzeit in beiden Kriegen, im Feldzug zwei Generäle mit eigener Art, mehr Charakter 4.9 |
 | Dörfer in der 2D-Karte erobern | überholt | Kapitel 47, jetzt auf der 3D-Karte in 4.3 und 4.7 |
 | Vier Prüfungen für Nachschub, Kontrolle, Depot, Ausweichsitz (4) | geplant | 4.5, 4.7, 8.12 |
 
@@ -449,13 +449,13 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Krieg ohne Kleinklein, Armeen springen nie nach Hause (2) | geplant | 4.9, 4.3 |
+| Krieg ohne Kleinklein, Armeen springen nie nach Hause (2) | teils gebaut | Feldzug 1954: ein Auftrag, der General macht den Rest. Weltkarte 4.9, 4.3 |
 | Entscheidungen ohne „beste Antwort“ | gebaut | `tests/geschichten.test.ts` |
 | Weniger Fleißarbeit in großen Ländern | teils gebaut | Bauen in Serie und drei Minister gebaut, voll 6a.3 |
 | Jedes Land spielt sich anders | geplant | 5a.4 |
 | Starke Gegner ohne Schummeln | gebaut | `tests/bots.test.ts`, mehr Tiefe 4.15 |
-| Kein Frieden ohne deine Zustimmung | geplant | 4.10, 4.21 |
-| Armeen mit Rahmen auswählen, Nachschub sehen | geplant | 4.14 |
+| Kein Frieden ohne deine Zustimmung | gebaut | Feldzug 1954: Unterschrieben wird nie von allein |
+| Armeen mit Rahmen auswählen, Nachschub sehen | teils gebaut | Nachschub fährt sichtbar auf den Wegen, Rahmen 4.14 |
 | Vor dem Krieg sehen, wer mitmacht | geplant | 4.10, 5a.7 |
 | Trophäenraum | geplant | 6a.1 |
 | Wahrzeichen bauen, erobern oder schützen (2) | geplant | 7.15, erobern in 4.6 |
@@ -521,7 +521,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Brände bei Nacht, Spuren im Schnee | geplant | Etappe 11, Leuchtraketen stehen in keinem Papier |
 | Funksprüche und Musik im Gefecht | gebaut | Funkzettel (`oberflaeche/gefecht/funk.ts`), Stücke und Geräusche (`src/klang/`) |
 | Schlacht aus mehreren Gefechten, umkämpfte Gebäude, Ermüdung, nur bei wichtigen Städten (5) | geplant | 4.16, 4.19 |
-| Einkesselung entscheidet mehr als Frontalangriff | geplant | 4.17 |
+| Einkesselung entscheidet mehr als Frontalangriff | teils gebaut | Im Feldzug zählen Zange und Kessel, frontal gewinnt niemand (gemessen, `REGELN.md`, Abschnitt 26). Der Rest 4.17 |
 | Verbände mit Namen und Erfahrung | geplant | 4.18 |
 | Schäden bleiben bis zum Wiederaufbau | geplant | 4.12 |
 | Nur entscheidende Gefechte selbst spielen | geplant | 4.9 |
@@ -531,7 +531,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Kessel, Lieferwege als Linien, abfangen, Beute nutzen (5) | geplant | 4.17, auf See 5b.3 |
+| Kessel, Lieferwege als Linien, abfangen, Beute nutzen (5) | teils gebaut | Kessel und Linien im Feldzug, abfangen und Beute 4.17, auf See 5b.3 |
 | Ein ganzes Land abriegeln, Folgen für dein Ansehen (2) | geplant | 5b.12, 4.7 |
 | Engpässe aufklären, Luftangriff oder Sabotage, Tarnung des Gegners (3) | geplant | 8.13 |
 | Netz mit Schläfern, Akte vor jeder Aktion, Spuren und Beweise (5) | geplant | 8.14, 8.1 |
@@ -759,7 +759,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Eigene Fahrzeuge entwerfen | **fehlt** | Nur in `ERWEITERUNGEN.md` Nr. 18. Neues Paket 9.3 |
 | Militärakademie | **fehlt** | Nur in `ERWEITERUNGEN.md` Nr. 19. Neues Paket 4.23 |
 | Manöver an der Grenze | geplant | 5b.5 |
-| Kriegsmüdigkeit | geplant | 4.20 |
+| Kriegsmüdigkeit | teils gebaut | Kriegswille im Feldzug 1954, Folgen für die Stimmung im Land 4.20 |
 | Besetzte Gebiete fördern oder ausbeuten | geplant | 4.12 |
 | Bahn und Autobahn selbst planen, Tourismus (2) | geplant | 7.12 |
 | Eigene Weltmarken | geplant | 7.6 |
@@ -772,13 +772,13 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Kriegsgrund aus der Lage, Kriegsziele, Vorschau, Ultimatum (4) | geplant | 4.10 |
+| Kriegsgrund aus der Lage, Kriegsziele, Vorschau, Ultimatum (4) | teils gebaut | Kriegsziele und Vorschau im Feldzug 1954, Grund und Ultimatum mit V1.27 |
 | Offene oder heimliche Vorbereitung (2) | geplant | 4.21, 4.19 |
-| Zwei Generäle legen zwei Pläne vor | geplant | 4.21, 4.9 |
-| Lagebild und alle ein bis zwei Monate eine große Entscheidung (3) | geplant | 4.21 |
-| Kriegswille auf beiden Seiten (3) | geplant | 4.20 |
-| Frieden jederzeit verhandeln, vier Ausgänge (3) | geplant | 4.10 |
-| Bilanz, Heimkehr, Folgen (2) | geplant | 4.21 |
+| Zwei Generäle legen zwei Pläne vor | gebaut | Kriegsrat im Feldzug 1954 |
+| Lagebild und alle ein bis zwei Monate eine große Entscheidung (3) | gebaut | Feldzug 1954: im Mittel 3,8 Fragen je Krieg, dazu Aufträge |
+| Kriegswille auf beiden Seiten (3) | teils gebaut | Werte, Gründe und Wirkung auf die Rekruten im Feldzug 1954, Unmut im Land 4.20 |
+| Frieden jederzeit verhandeln, vier Ausgänge (3) | gebaut | Der Tisch im Feldzug 1954 ab dem dritten Monat, alle vier Ausgänge kommen vor |
+| Bilanz, Heimkehr, Folgen (2) | teils gebaut | Bilanz und Rückblick im Feldzug 1954, Heimkehr und Folgen 4.21 |
 
 ### 64. Das Kabinett
 
@@ -861,7 +861,7 @@ Diese Pakete stehen seit dem 30.12.2026 auch in `PLAN.md`, Abschnitt 10. Umfang 
 | 9.3 | Eigene Fahrzeuge entwerfen (Kapitel 62) | man je Fahrzeug einen von drei Schwerpunkten wählt (Schutz, Tempo, Kosten), jeder Entwurf im Test ein Gegenmittel hat und Bots dasselbe dürfen | 4.2, Forschung in Etappe 9 |
 | 6a.11 | Ergänzung: Einweihungen (Kapitel 44) | ein großer Bau mit einer kleinen Szene eingeweiht wird, du Redner und Ort bestimmst und die Stimmung dort steigt. Der erste Fall ist das Großprojekt aus V1.25 | V1.25 |
 
-**Noch zu klären bei V1.27:** Die Westdeutschland-Partie kennt heute keine anderen Staaten und keine zweite Karte. Der einfachste Weg ist wohl, den Feldzug auf der vorhandenen Europakarte zu führen, während das Land weiterläuft. Offen ist auch, um welchen Streit es geht. Ein begrenzter, erfundener Grenzstreit passt besser als ein großer Krieg der Blöcke.
+**Noch zu klären bei V1.27:** Ort und Streit sind geklärt und mit „Feldzug 1954“ spielbar: Gekämpft wird auf der Heimatkarte in Ostbayern gegen das Zwischenland, ein erfundenes Gebiet zwischen den Linien, und das Land läuft weiter. Offen ist der Vorlauf, also wann der Streit beginnt, woher die Armee kommt und wie man ihn ohne Schuss beendet.
 
 **Pakete, die noch zugeschnitten werden müssen:** 100 geplante Punkte haben nur eine Etappe. Die meisten liegen in Etappe 9 (31), Etappe 10 (25), Etappe 11 (8), Etappe 12 (13) und Etappe 13 (4). Etappe 9 hat bisher nur die beiden Pakete zur Atomkrise, 10 bis 12 haben gar keine. Aus Etappe 5 sind Radarstation, Marinestützpunkt und Marionettenregierung noch keinem Paket zugeordnet.
 
@@ -875,6 +875,7 @@ Jeder Schritt ist für sich spielbar. Die ersten vier stehen fest, ab Schritt 5 
 |---|---|---|---|
 | 1 | **Kabinett und Ruhe, dazu neue Musik (gebaut)** | Du stellst drei Minister ein, gibst ihnen Aufgaben und wirst seltener gefragt. Die Musik wechselt öfter und nervt nicht mehr | V1.28 mit Teilen von 6a.2, 6a.3 und 6a.12. Offen sind N2 und V1.24 |
 | 2 | **Stadtschlacht um Wien (gebaut)** | Ein Gefecht von 5 bis 8 Minuten direkt aus dem Menü, als Angreifer oder Verteidiger | 4.6, erster Teil |
+| 3 | **Feldzug 1954 (gebaut)** | Ein ganzer Krieg im eigenen Land direkt aus dem Menü: Kriegsrat, ein General mit Aufträgen, Front, Nachschub, Kriegswille, Frieden am Tisch und eine Bilanz. Danach regierst du weiter | Vorgezogene Teile von 4.3, 4.4, 4.9, 4.10, 4.13, 4.20 und 4.21 |
 | 3a | **Feldzug, erster Schritt: Armeen** | Im Testlauf Europa Truppen ausbilden, auf der Karte bewegen, angreifen, Dörfer nehmen, einem General die Front geben | 4.1 bis 4.4, 4.9, 4.14 |
 | 3b | **Feldzug, zweiter Schritt: Krieg mit Anfang und Ende** | Streit, Ultimatum, Kriegsziel, Gegner mit eigenem Plan und ein Frieden, den du selbst aushandelst | 4.15, 4.20, 4.10, 4.11, in dieser Folge |
 | 3c | **Feldzug, dritter Schritt: ein ganzer Krieg** | Front halten, eine Hauptstadt nehmen und besetzen, zwischendurch Schlachten wie in Wien selbst führen | 4.5, 4.12, 4.13, 4.21 und der zweite Teil von 4.6 |

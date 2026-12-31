@@ -63,13 +63,14 @@ export const RATFUNK: Readonly<Record<string, string>> = { sturm: '{g} stürmt {
 /** Halmstätt am Tisch. Er siezt. */
 export const TISCH = {
   offen: 'Setzen Sie sich. Es ist spät genug.', gibtNach: 'Gut. Schreiben wir es auf, ehe einer es sich anders überlegt.', stur: 'So reden Sie mit jemandem, der verloren hat. Das habe ich nicht.', matt: 'Meine Leute wollen heim. Ihre auch.',
-  zuWenig: 'Dafür reicht es nicht.', koennte: 'Das könnte gehen.', seins: 'Er bekommt, was er will.',
+  zuWenig: 'Dafür reicht es nicht.', koennte: 'Das könnte gehen.', alles: 'Er gibt alles her.', seins: 'Er bekommt, was er will.',
 };
 export const BILANZ = {
   frei: ['Der Krieg ist vorbei.', 'Das Zwischenland gibt es nicht mehr. Die Schranken sind offen.'], sieg: ['Der Krieg ist vorbei.', 'Halmstätt hat alles unterschrieben: {ziele}.'], teilerfolg: ['Der Krieg ist vorbei.', 'Nicht alles, aber das hier steht im Vertrag: {ziele}.'],
   waffenstillstand: ['Die Waffen schweigen.', 'Die Linie bleibt, wo sie ist. Ein Vertrag ist das nicht.'], niederlage: ['Du hast den Krieg verloren.', 'Halmstätt bekommt: {ziele}.'],
   uebergabe: ['Halmstätt hat die Schlüssel auf den Tisch gelegt.', 'Das Waldland kommt zurück. Kein Schuss ist gefallen.'], zollvertrag: ['Es bleibt beim Zoll.', 'Du zahlst, und es bleibt ruhig.'],
 } as const;
+export const BEI_IHM = 'Bei ihm: {was}';
 export const ABSCHIED = { rettensteiner: 'Ich habe jeder Familie geschrieben. Mehr kann ich heute nicht sagen.', vollrathTeuer: 'Ich war zu schnell. Das sage ich dir lieber selbst.', vollrath: 'Ich fahre heim. Das Tuch gebe ich ab.' };
 /** Gründe für den Groll, nur im Vorlauf */
 export const GROLLGRUENDE: Readonly<Record<string, string>> = { kurs: 'Dein Kurs', division: 'Neue Divisionen', zwischenfall: 'Zwischenfälle', uebermacht: 'Du bist klar stärker' };

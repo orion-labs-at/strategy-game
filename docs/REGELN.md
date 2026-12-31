@@ -309,9 +309,9 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Gefecht um Wien:** Dazu kommt eine Stadtschlacht aus dem Startmenü, der erste Teil von Paket 4.6. Sie gehört zu keiner Partie und ändert an keiner etwas. Regeln und Maße stehen in Abschnitt 25.
 
-**Krieg auf der Karte:** Die Regeln eines Feldzugs in Ostbayern sind gebaut, gemessen und in die Partie eingehängt (Abschnitt 26). Die Bedienung ist gebaut. Bild, Stadtschlacht, Vorlauf und Folgen für das Land fehlen noch. Bis dahin beginnt im Spiel keiner.
+**Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 26). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt. Stadtschlacht darin, Vorlauf und Folgen für das Land fehlen noch. Bis dahin beginnt in der gewöhnlichen Partie kein Krieg.
 
-**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Armeen, Feldzüge und Krieg in der Partie (4), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
+**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Armeen und Krieg in der gewöhnlichen Partie (4), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
 
 **Was gemessen ist**
 
@@ -1349,7 +1349,9 @@ General gegen General gewinnt der Angreifer also 42 %, mit dem Knopf 50 %. Kein 
 
 ## 26. Krieg auf der Karte
 
-Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind die Regeln, die Schnittstelle und die Bedienung, die Karte zeichnet noch ein Platzhalter.** Wer später Krieg beginnt und was er im Land auslöst, folgt mit dem Vorlauf. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
+Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind Regeln, Schnittstelle, Bedienung, Bild und Ton, spielbar über das Startmenü.** Wer später Krieg beginnt und was er im Land auslöst, folgt mit dem Vorlauf. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
+
+**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, 104 Häuser, drei Minister, alle Trümmer weg, Zustimmung 70. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
 
 **Karte.** 17 Orte, 12 bei dir und 5 drüben, dazu 33 Strecken und drei Abschnitte: Norden, Donau, Süden. Truppen stehen in Orten und gehen über Strecken.
 
@@ -1391,6 +1393,10 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 - **Aussicht:** Verhältnis der Kräfte mit dem, was deine Seite weiß. Ab 1,35 gelingt es wohl, ab 1 wird es eng, darunter scheitert es wohl. Dazu die drei stärksten Gründe und ein Rat
 
 **Bedienung.** Links steht die Karte deines Generals, rechts höchstens ein Zettel oder ein Blatt. Ein Klick auf einen orangen Ort öffnet seinen Zettel mit Urteil, drei Gründen und „Nimm …“. Im ersten Monat zeigt genau ein Hinweis auf den aussichtsreichsten Ort. O blättert durch die Ziele, Enter drückt den großen Knopf, N öffnet den Tisch, G geht zum General, 1 bis 3 beantworten eine Frage, Esc legt sie weg. Kriegsrat, Friedensangebot und der offene Tisch halten die Uhr immer an, die übrigen Fragen je nach Regler. „Später“ legt eine Frage auf die Karte des Generals, dann läuft die Uhr weiter, nur beim Kriegsrat nicht. Von daheim kommt nur herein, was brennt, und nach jeder Kriegsfrage eine weitere Sache. „Waren“ holt Vorräte und Baumenü zurück.
+
+**Bild.** Dein Land ist blau und glatt, seines orange und gestreift, dazwischen liegt die Frontlinie mit Zacken auf seiner Seite. Truppen stehen als Figuren am Ort, bei dir mit Nachschublastern auf gepunkteten Wegen. Wer angreift, schickt einen Pfeil voraus, und am Ziel raucht und blitzt es. Zuerst bekommen umkämpfte Orte ihr Schild, dann Angreifer, dann alle übrigen Namen, zuletzt Marschgruppen. Eine Tilde vor der Zahl heißt geschätzt. Aufsteigende Warenzahlen ruhen im Krieg.
+
+**Ton.** Die Kapelle spielt angespannt, bei schweren Kämpfen das Stück aus dem Gefecht, danach das stille. Eine schlechte Nachricht kommt als Eilmeldung, eine gute mit dem Klang, der auch eine fertige Baustelle meldet, und wer hinsieht, hört die Geschütze in der Ferne. Greift er eine deiner Städte an, heult die Werkssirene, höchstens einmal im Monat. Das Radio schweigt, und bis einen Monat nach dem Vertrag macht niemand Witze.
 
 **Fragen.** Fünf Arten: Kriegsrat, vor einer Stadt (stürmen, Haus für Haus, freier Abzug), nach einem Sieg (nachsetzen, sichern), Reserven und Frieden. Ohne Frieden höchstens sechs je Krieg und nie zwei in drei Wochen. Nach einem Monat ohne Antwort gilt der Rat, unterschrieben wird nie von allein. Beim Regler „Wenig“ siehst du nur Kriegsrat und Frieden, bei „Viel“ hält auch ein Vorschlag die Uhr an.
 

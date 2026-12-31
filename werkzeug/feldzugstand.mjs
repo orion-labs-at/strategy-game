@@ -1,5 +1,5 @@
 // Erzeugt den Spielstand hinter „Feldzug 1954“: Westdeutschland, viereinhalb Jahre regiert, noch ohne Krieg.
-// Gespielt wird mit denselben Befehlen wie am Bildschirm. Den Krieg hängt erst `feldzugstand` in src/schnittstelle.ts an, jedes Mal anders gemischt.
+// Gespielt wird mit denselben Befehlen wie am Bildschirm. Den Krieg hängt erst `mitErstemSchuss` in src/feldzugsicht.ts an, jedes Mal anders gemischt.
 // Neu erzeugen, wenn sich Regeln oder Aufbau des Spielstands ändern: node werkzeug/feldzugstand.mjs
 import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

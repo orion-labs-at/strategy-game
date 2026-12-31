@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große Knopf „Westdeutschland 1950“ beginnt die Partie. Am Kabinettstisch wählst du deine Leute oder lässt mit einem Klick alle drei aussuchen. Darüber steht, wie viel du selbst entscheiden willst: Wenig, Normal oder Viel.
+Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große Knopf „Westdeutschland 1950“ beginnt die Partie. Am Kabinettstisch wählst du deine Leute oder lässt mit einem Klick alle drei aussuchen. Darüber steht, wie viel du selbst entscheiden willst: Wenig, Normal oder Viel. Darunter warten zwei kürzere Sachen: ein Feldzug und ein Gefecht.
 
 **Zum Weitergeben:** `npm run datei` packt das ganze Spiel in eine einzige Seite, `dist/eiserne-jahre.html`. Wer sie bekommt, öffnet sie per Doppelklick und braucht weder Node.js noch Internet.
 
@@ -36,7 +36,9 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große K
 | M | Flache Lagekarte |
 | Leertaste | Pause |
 | Pfeil links und rechts | Am Kabinettstisch: der Stuhl daneben |
-| 1, 2, 3 | Geschwindigkeit: einfach, doppelt, vierfach. In der Kabinettssitzung und im Radioduell die Antworten |
+| 1, 2, 3 | Geschwindigkeit: einfach, doppelt, vierfach. In der Kabinettssitzung, im Radioduell und bei Kriegsfragen die Antworten |
+| O, Enter | Im Krieg: nächstes Ziel zeigen, großen Knopf drücken |
+| N, G | Im Krieg: an den Verhandlungstisch, zum General |
 | Umschalttaste beim Bauen | Mehrere hintereinander bauen |
 | Rechtsklick, Esc | Abbrechen, dann Menü |
 
@@ -46,7 +48,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 
 **Wenn du nicht weiterweißt:** Wo kein Minister sitzt, nennt die Staatssekretärin unten links die nützlichsten nächsten Schritte und warum. Ein Klick auf eine der fünf Ampeln oben beantwortet, warum es dort gut oder schlecht steht.
 
-**Speichern:** Das Spiel sichert alle sechs Spielmonate, kurz vor jeder Wahl und beim Beenden von selbst. Dazu gibt es drei eigene Plätze. Alles liegt im Browser auf deinem Rechner. Stände aus älteren Fassungen lassen sich nicht laden.
+**Speichern:** Das Spiel sichert alle sechs Spielmonate, im Krieg alle zwei, dazu kurz vor jeder Wahl und beim Beenden von selbst. „Feldzug 1954“ hat dafür einen eigenen Platz und überschreibt deine Partie nie. Dazu gibt es drei eigene Plätze. Alles liegt im Browser auf deinem Rechner. Stände aus älteren Fassungen lassen sich nicht laden.
 
 **Wenn es ruckelt:** In den Einstellungen gibt es die Grafikstufen Einfach, Mittel und Schön. Automatisch beginnt bei Schön und geht von selbst herunter, wenn die Bilder dauerhaft zu langsam kommen.
 
@@ -59,6 +61,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 - **Politik:** drei Gruppen, vier Parteien, acht Gesetze, drei Steuern, Versprechen, Streiks
 - **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
 - **Wahl:** Wahlkampf mit Umfragen und Besuchen, eine von drei Figuren, die gegen dich antritt und weiß, was du getan hast, ein Radioduell mit drei Fragen zu deiner Amtszeit, ein Wahlabend mit Gründen, und nach einer Niederlage auf Wunsch weiter ohne Wahlen
+- **Feldzug 1954:** ein ganzer Krieg im eigenen Land, eigener Knopf im Startmenü. Es ist September 1954, und an der Grenze in Ostbayern fallen Schüsse. Du wählst einen von zwei Generälen mit seinem Plan, klickst einen Ort an und sagst „Nimm …“. Er sammelt, greift an und meldet sich. Nachschub, Gelände, Kriegswille und Verluste entscheiden mit, und den Frieden handelst du selbst aus. Danach regierst du das Land weiter. Streit und Gegner sind erfunden
 - **Gefecht um Wien:** eine Stadtschlacht für zwischendurch, acht Minuten, als Angreifer oder Verteidiger, eigener Knopf im Startmenü, ohne Folgen für die Partie. Du führst vier bis sechs Verbände mit fünf Befehlen oder lässt den General machen und schaust zu. Am Ende steht, woran es lag
 - **Hilfe:** Einführung, Beraterin, Ampeln mit „Warum?“ und eine Zeitleiste für die nächsten zwölf Monate
 - **Ton:** eigene Stücke im Klang der fünfziger Jahre, vom Klavier allein über den langsamen Walzer bis zum leisen Swing, angespannt oder ernst, wenn es dem Land schlecht geht. Dazwischen ist es still, dann hörst du nur Wind, Stadt, Hammer und Fernschreiber. Musik und Geräusche lassen sich getrennt einstellen, ebenso, wie oft Musik spielt. L schaltet stumm
@@ -66,7 +69,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 
 ## Was noch fehlt
 
-Armeen und Feldzüge auf der großen Karte, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Geheimdienst und Forschung. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
+Krieg, der aus deiner Partie heraus entsteht und sich vermeiden lässt, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Geheimdienst und Forschung. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ## Dokumente
 

@@ -487,7 +487,7 @@ Bis dahin laufen die Entscheidungen aus V1 und die einfachen Ereignisse aus Etap
 | Etappe | Was dazukommt |
 |---|---|
 | V1 | Schreibtisch im Stil der fünfziger Jahre, politisch gefärbte Titelseiten |
-| 4 | Sirenen bei Angriffen. Fernschreiber, Stempel, Stadtgeräusche und Musik nach Lage sind schon gebaut, dazu Stücke und Geräusche für das Gefecht um Wien (`gefecht` in `oberflaeche/ton.ts`), die auch der Feldzug nutzen kann |
+| 4 | Sirenen bei Angriffen (im Feldzug 1954 gebaut). Fernschreiber, Stempel, Stadtgeräusche und Musik nach Lage sind schon gebaut, dazu Stücke und Geräusche für das Gefecht um Wien (`gefecht` in `oberflaeche/ton.ts`), die auch der Feldzug nutzen kann |
 | 6 | Büro als volles Hauptmenü, klingelndes Telefon (6a), Wochenschau (6b) |
 | 7 | Fernseher auf dem Schreibtisch und Fernsehnachrichten, sobald das Fernsehnetz steht |
 | 9 | Farben, Menüs und Musik je Jahrzehnt, Radio im Büro mit Musik und Nachrichten aus deinem Land |
@@ -1029,7 +1029,13 @@ Kleine Pakete, bevor Etappe 4 beginnt. N1 ist als erstes vorgeschlagen, N2 warte
 
 ### Etappe 4: Krieg und Stadtschlachten
 
-Spielbare Zwischenstände: das Gefecht um Wien aus dem Menü (erster Teil von 4.6, gebaut), nach 4.5 (Feldzug), nach 4.9 (Stadtschlacht im Feldzug). 4.15 kommt vor 4.11 und 4.20 vor 4.10. 4.16 bis 4.19 und 4.22 vertiefen, was dann schon läuft. 4.21 fügt alles zusammen und ist die Abnahme der Etappe. 4.6 und 4.21 sind die größten Pakete.
+Spielbare Zwischenstände: das Gefecht um Wien aus dem Menü (erster Teil von 4.6, gebaut), „Feldzug 1954“ aus dem Menü (gebaut, siehe unten), nach 4.5 (Feldzug im Testlauf Europa), nach 4.9 (Stadtschlacht im Feldzug). 4.15 kommt vor 4.11 und 4.20 vor 4.10. 4.16 bis 4.19 und 4.22 vertiefen, was dann schon läuft. 4.21 fügt alles zusammen und ist die Abnahme der Etappe. 4.6 und 4.21 sind die größten Pakete.
+
+**Vorgezogen und gebaut: „Feldzug 1954“.** Ein ganzer Krieg auf der Heimatkarte, von Kriegsrat bis Bilanz, mit mitgeliefertem Spielstand aus dem Startmenü. Er nimmt Stücke aus 4.3, 4.4, 4.9, 4.10, 4.13, 4.20 und 4.21 vorweg, Regeln und Maße stehen in `REGELN.md`, Abschnitt 26. Es fehlen noch, in dieser Reihenfolge:
+- **Vorlauf (V1.27):** der Streit mit dem Zwischenland, eine eigene Armee, Ultimatum und Wege, den Krieg zu vermeiden. Erst dann kann er in der gewöhnlichen Partie beginnen und kostet den Haushalt etwas
+- **Folgen für das Land:** Stimmung, Heimkehrer, Schäden an Häusern und der Zoll nach einer Niederlage
+- **Stadtschlacht um Dreiwasser** im Bild von Wien (zweiter Teil von 4.6)
+- **Probe mit einem Neuling** und auf einem schwachen PC
 
 | Nr. | Paket | Fertig, wenn ... |
 |---|---|---|

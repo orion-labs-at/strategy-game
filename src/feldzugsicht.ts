@@ -13,7 +13,7 @@ import { feldAuf, klemme, laenge } from './logik/felder';
 import { BODEN, EIGEN, GENERAL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MATERIAL, MENSCHEN, RICHTLINIENLISTE, SICHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
 import { beginneKrieg } from './logik/krieg';
 import { OSTWALD, type Feldzugkarte } from './werte/feldzugkarte';
-import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BILANZ, DRUCKGRUENDE, FAKTOREN, FRAGENTEXTE, GEHT_NICHT, GENERALSNAMEN, KASSENNAMEN, KRIEGSFUNK, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
+import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FRAGENTEXTE, GEHT_NICHT, GENERALSNAMEN, KASSENNAMEN, KRIEGSFUNK, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
 import type { Abgabe, Mitreden } from './werte/kabinett';
 import { fuelle } from './werte/themen';
 
@@ -363,7 +363,7 @@ export function tisch(p: Partie): Tischsicht | null {
   return {
     deine: ziele(0), seine: ziele(1).map(({ id, name, geht }) => ({ id, name, geht })), waage: klemme(zug(0) - zug(1), -1, 1), gruende: gruende(Object.fromEntries(druck(grob, 0).gruende) as Record<Druckgrund, number>, DRUCKGRUENDE),
     angebot: a && { was: a.was, ziele: a.ziele.map(id => ZIELNAMEN[id]), rat: a.rat }, erSagt: !a ? durchsetzbar(f, 0).length ? TISCH.offen : TISCH.stur : a.was === 'waffenstillstand' ? TISCH.matt : a.was === 'niederlage' ? TISCH.offen : TISCH.gibtNach,
-    unterWaage: !a ? TISCH.zuWenig : a.was === 'niederlage' ? TISCH.seins : TISCH.koennte,
+    unterWaage: !a ? TISCH.zuWenig : a.was === 'niederlage' ? TISCH.seins : a.was === 'sieg' ? TISCH.alles : TISCH.koennte,
   };
 }
 
@@ -379,7 +379,8 @@ export function bilanz(p: Partie): Bilanzsicht | null {
   const w = e.friede, wie = !w ? e.ohne! : w.sieger === 1 ? 'niederlage' : w.ziele.includes('aufloesung') ? 'frei' : w.art, namen = (w?.ziele ?? []).map(id => ZIELNAMEN[id]), g = f?.generaele[0].id ?? 'rettensteiner';
   return {
     titel: BILANZ[wie][0], satz: fuelle(BILANZ[wie][1], { ziele: namen.join(', ') }), gefallen: rund(e.gefallen[0]), seine: rund(e.gefallen[1]), zivil: rund(e.zivil), monate: e.dauer, kosten: e.kosten, vertrag: namen.length ? namen : w ? [LINIE_BLEIBT] : [],
-    gruende: f ? gruende(f.buch.rueckwille[0], WILLEGRUENDE).filter(x => x.wert < 0).slice(0, 2).map(x => x.text) : [], general: { id: g, satz: !f ? '' : g === 'rettensteiner' ? ABSCHIED.rettensteiner : e.gefallen[0] >= MENSCHEN.viele ? ABSCHIED.vollrathTeuer : ABSCHIED.vollrath },
+    /* Wer gewinnt, liest, was ihn mürbe gemacht hat. Sonst steht da, was uns gekostet hat. */
+    gruende: f ? gruende(f.buch.rueckwille[w?.sieger === 0 ? 1 : 0], WILLEGRUENDE).filter(x => x.wert < 0).slice(0, 2).map((x, i) => w?.sieger === 0 && !i ? fuelle(BEI_IHM, { was: x.text }) : x.text) : [], general: { id: g, satz: !f ? '' : g === 'rettensteiner' ? ABSCHIED.rettensteiner : e.gefallen[0] >= MENSCHEN.viele ? ABSCHIED.vollrathTeuer : ABSCHIED.vollrath },
     verlauf: f ? f.buch.verlauf.map(l => l.map(s => WER[s])) : [], neu: !e.gelesen,
   };
 }
