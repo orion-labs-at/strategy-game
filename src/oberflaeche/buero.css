@@ -107,8 +107,8 @@
 .bu-bis { display: block; margin-top: 0.1em; } .bu-bis b { display: block; font: 700 3.1em/1 var(--schrift); font-variant-numeric: tabular-nums; } .bu-kalender small { display: block; margin-top: 0.15em; font-size: 0.93em; color: var(--blass); }
 .bu-kalender.eilig :is(.bu-bis b, small) { color: var(--siegel); font-weight: 700; }
 
-.bu-ziel { --x: 900; --y: 18; --b: 226; --h: 166; padding: 0.9em 1.15em; background: var(--faser), #f5ecd2; border: calc(var(--e) * 7) solid; border-color: #d9b659 #a57f2c #8a6620 #c69a3d; box-shadow: 0 0 0 1px #5c430f, 0 calc(var(--e) * 5) calc(var(--e) * 12) rgba(0, 0, 0, 0.45); }
-.bu-ziel h3 { color: var(--blass); font: 700 0.92em/1.2 var(--fernschreiber); } .bu-ziel strong { margin: 0.3em 0 0.15em; font: 700 1.28em/1.15 var(--buch); } .bu-ziel p { line-height: 1.35; } .bu-ziel .bu-fuss { font-size: 0.96em; }
+.bu-ziel { --x: 900; --y: 18; --b: 226; --h: 166; padding: 0.9em 1.15em !important; background: var(--faser), #f5ecd2 !important; border: calc(var(--e) * 7) solid !important; border-color: #d9b659 #a57f2c #8a6620 #c69a3d !important; box-shadow: 0 0 0 1px #5c430f, 0 calc(var(--e) * 5) calc(var(--e) * 12) rgba(0, 0, 0, 0.45); }
+.bu-ziel :is(h3, .bu-art) { color: var(--blass); font: 700 0.92em/1.2 var(--fernschreiber); } .bu-ziel > span { display: block; line-height: 1.35; } .bu-hin { margin-top: 0.35em; color: #7a4a12; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; } button.bu-ziel:hover { filter: brightness(1.05); } .bu-ziel strong { margin: 0.3em 0 0.15em; font: 700 1.28em/1.15 var(--buch); } .bu-ziel p { line-height: 1.35; } .bu-ziel .bu-fuss { font-size: 0.96em; }
 .bu-strich { position: relative; height: 0.7em; margin: 0.5em 0 0.35em; border: 1px solid #6f6242; background: #e1d3aa; } .bu-strich u { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(90deg, #2f6b5e 0 0.5em, #24544a 0.5em 1em); }
 
 .bu-lampe { --x: 1122; --y: 62; --b: 142; --h: 204; pointer-events: none; } .bu-lampe svg { width: 100%; height: 100%; } .bu-schein { opacity: 0.15; }

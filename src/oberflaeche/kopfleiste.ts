@@ -1,4 +1,4 @@
-import { ganzeProzent, TEMPI, WAREN, WARENLISTE, type Ampelwert, type Kernwert, type Ware } from '../schnittstelle';
+import { ganzeProzent, TEMPI, WAREN, WARENLISTE, WERKTEXTE, type Ampelwert, type Kernwert, type Ware } from '../schnittstelle';
 import { alle, el, flaggenbild, setze, warenbild } from './dom';
 import type { Leitstand } from './leitstand';
 import { lampe, zeichen, type Zeichen } from './zeichen';
@@ -26,6 +26,8 @@ export class Kopfleiste {
   private readonly buero: HTMLButtonElement;
   private readonly wahl = el('small');
   private readonly offen = el('i', { class: 'zaehler', hidden: true });
+  /** Im Geschichtsbuch ist noch eine Seite leer. */
+  private readonly seite = el('i', { class: 'zaehler seite', hidden: true, title: WERKTEXTE.leer }, zeichen('werk', 15));
   private readonly handel: HTMLButtonElement;
   private readonly stimmung: HTMLButtonElement;
   private readonly karte: HTMLButtonElement;
@@ -38,7 +40,7 @@ export class Kopfleiste {
     const knopf = (name: string, bild: Zeichen, titel: string, f: () => void) => el('button', { class: 'taste mit-bild', title: titel, onclick: f }, zeichen(bild, 18), el('span', {}, name));
     this.pause = el('button', { class: 'taste', title: 'Pause (Leertaste)', 'aria-label': 'Pause', onclick: () => leitstand.schaltePause() }, el('i', { class: 'z-pause' }));
     this.tempo = TEMPI.map((t, i) => el('button', { class: 'taste', title: `Geschwindigkeit ${t}-fach (Taste ${i + 1})`, 'aria-label': `Geschwindigkeit ${t}-fach`, onclick: () => leitstand.setzeTempo(i) }, `${t}×`));
-    this.buero = el('button', { class: 'taste bueroknopf', onclick: () => leitstand.schalteStaat(undefined, this.offen.hidden ? undefined : 'schreibtisch') }, zeichen('buero', 24), el('span', {}, 'Büro'), this.wahl, this.offen);
+    this.buero = el('button', { class: 'taste bueroknopf', onclick: () => leitstand.schalteStaat(undefined, this.offen.hidden && this.seite.hidden ? undefined : 'schreibtisch') }, zeichen('buero', 24), el('span', {}, 'Büro'), this.wahl, this.offen, this.seite);
     this.handel = knopf('Handel', 'handel', 'Kaufen und verkaufen (T)', () => leitstand.schalteHandel());
     this.stimmung = knopf('Stimmung', 'ebene', 'Färbt die Bezirke nach ihrer Stimmung (V)', () => leitstand.schalteStimmung());
     this.karte = knopf('Karte', 'karte', 'Lagekarte (M)', () => leitstand.schalteKarte());
@@ -108,7 +110,7 @@ export class Kopfleiste {
       this.stimmung.hidden = !leitstand.imLand;
       this.buero.title = `Dein Büro: Entscheidungen, Haushalt, Volk, Gesetze${leitstand.imLand ? ', Presse und Schnapsideen' : ' und Presse'} (P)`;
     }
-    if (this.neueAmpel(neu)) this.ampel = leitstand.spiel.ampel();
+    if (this.neueAmpel(neu)) { this.ampel = leitstand.spiel.ampel(); this.seite.hidden = !leitstand.buch.wartet; }
     const werte = this.werte();
     for (const a of this.ampel) {
       const k = this.kern.get(a.wert)!, [wert, klein] = werte[a.wert], titel = `${a.name}, ${ZUSTAND[a.zustand]}: ${a.text}\nKlick zeigt, woran es liegt.`;

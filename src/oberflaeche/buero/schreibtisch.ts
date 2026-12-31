@@ -1,5 +1,5 @@
 import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
-import { BERATERIN, BLAETTER, datum, fuelle, ganzeProzent, GEGNERRAHMEN, zitat, type Beratung, type Entscheidung, type Vergleichszeile } from '../../schnittstelle';
+import { BERATERIN, BLAETTER, datum, fuelle, ganzeProzent, GEGNERRAHMEN, WERKREGEL, WERKTEXTE, zitat, type Beratung, type Entscheidung, type Vergleichszeile } from '../../schnittstelle';
 import { istNachricht } from '../titelblatt';
 import { bild, ganz, h, inMonaten, mitZeichen, nochMonate, pfeil } from './baustein';
 import type { Buero, Seite } from './blatt';
@@ -67,8 +67,22 @@ export class Schreibtisch implements Seite {
       h('small', {}, ende ? 'Du regierst weiter' : gegner ? gegner.radio ? fuelle(GEGNERRAHMEN.kalenderDuell, { monat: gegner.radio }) : fuelle(GEGNERRAHMEN.kalender, { kurz: gegner.kurz }) : umfrage ? 'Es ist Wahlkampf' : wahl.datum));
   }
 
+  /** Die leere Seite im Geschichtsbuch, solange sie leer ist */
+  private seite(): string | null { const { buch, spiel } = this.b.leitstand; return buch.wartet ? fuelle(WERKTEXTE.offen, { n: spiel.amtszeit()!.nr }) : null; }
+
+  /** Ohne Ziel gehört der Rahmen dem großen Werk: erst der leeren Seite, dann dem Bau, dann dem Band. */
+  private werkrahmen(): HTMLElement | null {
+    const l = this.b.leitstand, w = l.werke.at(-1), seite = this.seite(), rahmen = (f: () => void, ...inhalt: HTMLElement[]) => h('button', { class: 'bu-ding bu-ziel', 'data-merk': 'werk', onclick: f }, h('span', { class: 'bu-art' }, 'Dein Ziel'), ...inhalt);
+    if (seite) return rahmen(() => l.buch.oeffne(), h('strong', {}, WERKTEXTE.termin), h('span', {}, seite), h('span', { class: 'bu-hin' }, WERKTEXTE.aufschlagen));
+    if (w?.einweihen) return rahmen(() => l.einweihung.oeffne(), h('strong', {}, w.titel), h('span', {}, WERKTEXTE.band), h('span', { class: 'bu-hin' }, WERKTEXTE.schneiden));
+    if (!w || w.fortschritt >= 1 || !l.spiel.amtszeit()) return null;
+    return rahmen(() => { l.zeigeWerk(w.was); l.waehle(0, w.was); }, h('strong', {}, w.titel), h('span', {}, w.ruht ?? `Stufe ${w.stufe + 1} von ${WERKREGEL.stufen}: ${w.stufenname}`),
+      h('span', { class: 'bu-strich', role: 'img', 'aria-label': `${Math.floor(w.fortschritt * 100)} von 100 Teilen fertig` }, h('u', { style: `width:${w.fortschritt * 100}%` })), h('span', { class: 'bu-fuss' }, w.fertig ? `Fertig ${w.fertig}` : ''));
+  }
+
   private staatsziel(): HTMLElement {
-    const z = this.b.leitstand.spiel.ziel();
+    const z = this.b.leitstand.spiel.ziel(), werk = z ? null : this.werkrahmen();
+    if (werk) return werk;
     return h('section', { class: `bu-ding bu-ziel${z ? '' : ' bu-ohne'}`, 'aria-label': 'Ziel' },
       h('h3', {}, 'Dein Ziel'),
       z ? h('strong', {}, z.titel) : h('p', {}, this.b.leitstand.entlastet ? 'Der Rahmen bleibt leer. Was fertig werden soll, sagst du deinen Ministern.' : 'Der Rahmen ist noch leer. Dein nächstes Ziel kommt als Depesche.'),
@@ -98,9 +112,11 @@ export class Schreibtisch implements Seite {
   }
 
   private depeschen(fragen: readonly Entscheidung[], brief: ReturnType<Buero['leitstand']['spiel']['leserbrief']>): HTMLElement {
-    const { b } = this, { zeigt, termine: platz } = unterlage(fragen, !!brief), termine = platz ? b.leitstand.spiel.zeitleiste().filter(t => t.art !== 'bedenkzeit').slice(0, platz) : [];
+    // Hängt im Rahmen ein Ziel, liegt die leere Seite oben auf der Unterlage und braucht einen Platz.
+    const { b } = this, seite = b.leitstand.spiel.ziel() ? this.seite() : null, u = unterlage(fragen, !!brief), platz = u.termine, zeigt = u.zeigt.slice(0, DEPESCHEN - Number(!!seite)), termine = platz ? b.leitstand.spiel.zeitleiste().filter(t => t.art !== 'bedenkzeit').slice(0, platz) : [];
     return h('section', { class: 'bu-ding bu-unterlage', 'aria-label': 'Depeschen' },
       h('h3', {}, fragen.length ? fragen.length === 1 ? 'Eine Depesche wartet' : `${fragen.length} Depeschen warten` : 'Keine Depesche offen'),
+      seite && h('button', { class: 'bu-depesche', 'data-merk': 'seite', onclick: () => b.leitstand.buch.oeffne() }, h('span', { class: 'bu-herkunft' }, h('i', {}, WERKTEXTE.termin)), h('strong', {}, seite), h('span', {}, WERKTEXTE.aufschlagen)),
       ...zeigt.map(e => {
         const eilig = e.in !== null && e.in <= 1;
         return h('button', { class: `bu-depesche${eilig ? ' eilig' : ''}`, 'data-merk': e.schluessel, onclick: () => b.leitstand.akte.oeffne(e.schluessel) },

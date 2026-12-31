@@ -82,7 +82,7 @@ export class Zeitleiste {
       case 'wunsch': return knopf(WUNSCHZETTEL.hin, () => l.schalteStaat(true, 'volk'));
       case 'abstimmung': case 'versprechen': return knopf('Zum Parlament', () => l.schalteStaat(true, 'gesetze'));
       case 'bedenkzeit': return t.titel === 'Leserbrief' ? knopf('Zur Presse', () => l.schalteStaat(true, 'presse')) : knopf('Akte öffnen', () => l.zeigeEntscheidung(akteZu(t, l.spiel.entscheidungen())));
-      case 'werk': return t.titel === WERKTEXTE.termin ? knopf('Geschichtsbuch aufschlagen', () => l.buch.oeffne()) : l.werke.at(-1)?.einweihen ? knopf(WERKTEXTE.schneiden, () => l.einweihung.oeffne()) : knopf('Auf der Karte zeigen', () => { const w = l.werke.at(-1); if (w) { l.zeigeWerk(w.was); l.waehle(0, w.was); } });
+      case 'werk': return t.titel === WERKTEXTE.termin ? knopf(WERKTEXTE.aufschlagen, () => l.buch.oeffne()) : l.werke.at(-1)?.einweihen ? knopf(WERKTEXTE.schneiden, () => l.einweihung.oeffne()) : knopf('Auf der Karte zeigen', () => { const w = l.werke.at(-1); if (w) { l.zeigeWerk(w.was); l.waehle(0, w.was); } });
       case 'ziel': return knopf('Zum Schreibtisch', () => { if (l.imLand) l.schalteStaat(true, 'schreibtisch'); else l.schalteWelt(true, 'ziele'); });
       case 'steuer': case 'raten': return knopf('Zum Haushalt', () => l.schalteStaat(true, 'haushalt'));
       case 'winter': return knopf('Kohle prüfen', () => l.schalteHandel(true, 'kohle'));
