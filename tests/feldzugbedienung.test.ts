@@ -1,0 +1,119 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { bilanz, GENERALSNAMEN, KRIEGSWORTE, kriegsbild, kriegsfrage, kriegsleiste, kriegsstube, tisch, vorschau } from '../src/feldzugsicht';
+import { fuehreAus, neuePartie, profilVon, type Kriegsbefehl, type Partie } from '../src/logik';
+import { antworten, laufe, type Feldzug } from '../src/logik/feldzug';
+import { beginneKrieg } from '../src/logik/krieg';
+import { bilanzblatt } from '../src/oberflaeche/feldzug/bilanzblatt';
+import { generalskarte, type Kartenstand } from '../src/oberflaeche/feldzug/generalskarte';
+import { kopfbild, type Kopf } from '../src/oberflaeche/feldzug/koepfe';
+import { kriegsblatt } from '../src/oberflaeche/feldzug/kriegsblatt';
+import { kriegsleiste as leistenbild } from '../src/oberflaeche/feldzug/kriegsleiste';
+import { dauerwort, haupttat, ortszettel, type Zettelstand } from '../src/oberflaeche/feldzug/ortszettel';
+import { tischblatt } from '../src/oberflaeche/feldzug/tisch';
+import { Schlange } from '../src/oberflaeche/schlange';
+import { Element, seite } from './seite';
+
+beforeEach(() => { seite.body = new Element('body'); seite.activeElement = seite.body; vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.stubGlobal('HTMLElement', Element); });
+
+const start = neuePartie(7, profilVon('westdeutschland'), 'land');
+const befiehl = (p: Partie, befehl: Kriegsbefehl) => fuehreAus(p, 0, { art: 'krieg', befehl });
+/** Ein Krieg nur mit dem Rat der Generäle, bis `halt` zutrifft oder er vorbei ist. Am Tisch wird erst nach `monate` unterschrieben. */
+function krieg(halt: (p: Partie, f: Feldzug) => boolean, unterschreibe = false): Partie {
+  const p = JSON.parse(JSON.stringify(start)) as Partie, f = beginneKrieg(p); laufe(f);
+  for (let i = 0; i < 6000 && !f.frieden && !halt(p, f); i++) { if (f.offen) { const a = antworten(f, 0, f.offen); befiehl(p, { art: 'antwort', frage: f.offen.id, wahl: f.offen.id === 'frieden' ? unterschreibe ? a.wahl[0] : 'weiter' : a.wahl[a.rat] } as Kriegsbefehl); } laufe(f); }
+  return p;
+}
+const bau = (e: unknown): Element => e as Element, knopf = (e: Element, merk: string): Element => e.alle('button').find(k => k.getAttribute('data-merk') === merk)!;
+/** Merkt sich, welcher Griff wie gezogen wurde. */
+function griff<T extends object>(): { tu: T; rufe: unknown[][] } { const rufe: unknown[][] = []; return { rufe, tu: new Proxy({}, { get: (_, name) => (...a: unknown[]) => { rufe.push([name, ...a]); } }) as T }; }
+const ruhe: Kartenstand = { offen: -1, mehr: false, wartet: null, funk: 0, ansage: '', neu: false, fehler: '' };
+
+describe('Kriegsrat', () => {
+  const p = krieg((_, f) => f.offen?.id === 'kriegsrat'), q = kriegsfrage(p)!;
+  it('zeigt zwei Köpfe mit je einem Plan und höchstens drei Ziele', () => {
+    const { tu, rufe } = griff<Parameters<typeof kriegsblatt>[5]>(), e = bau(kriegsblatt(q, null, q.ziele!.filter(z => z.vorgabe).map(z => z.id), true, '', tu)), plaene = e.alle('fz-plan');
+    expect(plaene).toHaveLength(2); expect(plaene.every(x => x.alle('ministerbild').length === 1)).toBe(true);
+    expect(q.ziele!.filter(z => z.vorgabe).length).toBeLessThanOrEqual(3);
+    (plaene[1].onclick ?? plaene[1].alle('button')[0].onclick)!();
+    expect(rufe.at(-1)).toEqual(['waehle', 1]);
+  });
+  it('sperrt das vierte Ziel und das letzte, das noch da ist', () => {
+    const { tu } = griff<Parameters<typeof kriegsblatt>[5]>(), ids = q.ziele!.map(z => z.id), zu = (an: string[]) => bau(kriegsblatt(q, null, an, true, '', tu)).alle('fz-haken').map(x => x.hasAttribute('disabled') || x.getAttribute('aria-disabled') === 'true');
+    expect(zu(ids.slice(0, 3))).toEqual(ids.map((_, i) => i >= 3)); expect(zu(ids.slice(0, 1))[0]).toBe(true);
+  });
+});
+
+describe('Im Krieg', () => {
+  const p = krieg((_, f) => !f.offen && f.takt > 60), l = kriegsleiste(p)!, lage = kriegsbild(p)!;
+  const zettel = (nr: number, mehr: Partial<Zettelstand> = {}): Zettelstand => { const ort = lage.orte[nr]; return { ort, vorschau: ort.wer === 'die' ? vorschau(p, nr) : null, dran: false, hier: 0, wahl: 0, da: false, waehlbar: false, fehler: '', ...mehr }; };
+
+  it('steht der eigene Wille genau da und seiner nur geschätzt', () => {
+    const text = bau(leistenbild(l, false, false, false, { tisch() {}, waren() {} })).text;
+    expect(text).toContain(String(l.wir.wert)); expect(text).toContain(`${KRIEGSWORTE.leiste.wohl} ${l.die.wert}`);
+  });
+  it('bleibt daheim nur der Weg zurück, mit Ausrufezeichen, wenn dort etwas wartet', () => {
+    const { tu, rufe } = griff<{ tisch(): void; waren(): void }>(), e = bau(leistenbild(l, true, true, false, tu));
+    expect(e.alle('button')).toHaveLength(1); expect(e.text).toContain('!'); knopf(e, 'waren').onclick!(); expect(rufe).toEqual([['waren']]);
+  });
+  it('hat der Zettel genau einen großen Knopf, und Enter tut dasselbe', () => {
+    const ziele = lage.orte.filter(o => o.wer === 'die' && !vorschau(p, o.nr).geht); expect(ziele.length).toBeGreaterThan(0);
+    for (const o of ziele) {
+      const { tu, rufe } = griff<Parameters<typeof ortszettel>[1]>(), z = zettel(o.nr), e = bau(ortszettel(z, tu)), haupt = e.alle('button').filter(k => ` ${k.getAttribute('class')} `.includes(' haupt '));
+      expect(haupt).toHaveLength(1); expect(haupt[0].text).toContain(`Nimm ${o.name}`); haupt[0].onclick!(); haupttat(z, tu)!.tu(); expect(rufe).toEqual([['nimm'], ['nimm']]);
+      expect(e.text).not.toMatch(/undefined|NaN|\{\w+\}/); expect(e.alle('fz-urteil')).toHaveLength(1);
+    }
+  });
+  it('sagt der Zettel, warum ein Ort nicht geht, statt einen Knopf ohne Wirkung zu zeigen', () => {
+    for (const o of lage.orte.filter(x => x.wer === 'die')) { const v = vorschau(p, o.nr); if (!v.geht) continue; const z = zettel(o.nr); expect(haupttat(z, griff<Parameters<typeof ortszettel>[1]>().tu)).toBeNull(); expect(bau(ortszettel(z, griff<Parameters<typeof ortszettel>[1]>().tu)).text).toContain(v.geht); }
+  });
+  it('steht links eine Karte mit Kopf und drei Abschnitten, und „Mehr“ tauscht sie aus', () => {
+    const { tu, rufe } = griff<Parameters<typeof generalskarte>[3]>(), e = bau(generalskarte(l, ruhe, null, tu));
+    expect(e.alle('ministerbild')).toHaveLength(1); expect(e.alle('fz-abschnitt')).toHaveLength(l.abschnitte.length); e.alle('fz-abschnitt')[1].onclick!(); expect(rufe[0]).toEqual(['klappe', l.abschnitte[1].nr]);
+    const m = bau(generalskarte(l, { ...ruhe, mehr: true }, kriegsstube(p), tu)); expect(m.alle('fz-abschnitt')).toHaveLength(0); expect(m.alle('fz-waffen')[0].alle('button')).toHaveLength(3); expect(m.text).not.toMatch(/undefined|NaN|\{\w+\}/);
+  });
+  it('fehlt am Tisch ohne Angebot die Unterschrift, aufstehen geht immer', () => {
+    const { tu, rufe } = griff<Parameters<typeof tischblatt>[4]>(), t = tisch(p)!, e = bau(tischblatt(t, 'Vollrath', '', '', tu));
+    expect(knopf(e, 'unterschreiben').hasAttribute('disabled')).toBe(!t.angebot); knopf(e, 'aufstehen').onclick!(); expect(rufe).toEqual([['steheAuf']]);
+  });
+  it('heißen Zeiten Wochen oder Monate', () => { expect([dauerwort(3), dauerwort(15), dauerwort(56), dauerwort(90)]).toEqual(['eine Woche', '2 Wochen', '8 Wochen', '3 Monate']); });
+});
+
+describe('Bilanz', () => {
+  const p = krieg(() => false, true), b = bilanz(p)!;
+  it('beginnt mit drei Opferzahlen und hat zwei Knöpfe', () => {
+    const { tu, rufe } = griff<Parameters<typeof bilanzblatt>[2]>(), e = bau(bilanzblatt(b, null, tu));
+    expect(b.neu).toBe(true); expect(e.text).not.toMatch(/Sieg|undefined|NaN|\{\w+\}/); expect(e.alle('b')).toHaveLength(3);
+    knopf(e, 'rueckblick').onclick!(); knopf(e, 'heim').onclick!(); expect(rufe).toEqual([['rueckblick'], ['heim']]);
+  });
+  it('zeigt der Rückblick jeden Monat, und die Partie bleibt dabei, wie sie ist', () => {
+    const vorher = JSON.stringify(p), linien = b.verlauf.map((_, i) => JSON.stringify(kriegsbild(p, null, i)!.orte.map(o => o.wer)));
+    expect(b.verlauf.length).toBeGreaterThan(3); expect(new Set(linien).size).toBeGreaterThan(1); expect(JSON.stringify(p)).toBe(vorher);
+  });
+});
+
+describe('Köpfe', () => {
+  it('haben Namen und drei Mienen, die verschieden aussehen', () => {
+    for (const wer of Object.keys(GENERALSNAMEN) as Kopf[]) { const l = (['ruhig', 'froh', 'schlecht'] as const).map(m => bau(kopfbild(wer, m))); expect(new Set(l.map(e => e.innerHTML)).size).toBe(3); expect(l[0].getAttribute('aria-label')).toBe(GENERALSNAMEN[wer]); }
+  });
+});
+
+describe('Die Schlange im Krieg', () => {
+  const neu = (lage: () => 'nein' | 'ja' | 'zettel') => { let t = 0; const s = new Schlange(() => true, () => false, () => t, lage); return { s, frag: (art: Parameters<Schlange['bitte']>[0], was: string): string => { const gleich = s.bitte(art, was, 5); if (gleich !== 'warte') return gleich; t += 500; return s.bitte(art, was, 5); }, spaeter: (ms: number) => { t += ms; } }; };
+  it('lässt daheim nur herein, was brennt', () => {
+    const { frag, spaeter } = neu(() => 'ja');
+    for (const art of ['akte', 'bericht', 'zeitung', 'post', 'blase'] as const) expect(frag(art, 'x'), art).toBe('warte');
+    spaeter(2000); expect(frag('akte', 'streik!')).toBe('ja'); spaeter(7000); expect(frag('dringend', 'flut')).toBe('ja');
+  });
+  it('eine Kriegsfrage wartet die Ruhe nicht ab und geht allem vor', () => {
+    const { s, frag } = neu(() => 'ja'); expect(frag('dringend', 'flut')).toBe('ja'); s.bitte('dringend', 'brand', 5); expect(frag('krieg', 'reserven:')).toBe('ja');
+  });
+  it('nach jeder Kriegsfrage darf eine Sache von daheim herein, aber nie neben einen Zettel', () => {
+    let lage: 'ja' | 'zettel' = 'zettel'; const { s, frag, spaeter } = neu(() => lage); s.lassEinen();
+    expect(frag('akte', 'a')).toBe('warte'); lage = 'ja'; expect(frag('akte', 'a')).toBe('ja'); spaeter(9000); expect(frag('akte', 'b')).toBe('warte');
+  });
+  it('wer alles sehen will, bekommt es sofort, nur nicht neben einen Zettel', () => {
+    let lage: 'ja' | 'zettel' = 'zettel'; const s = new Schlange(() => false, () => false, () => 0, () => lage);
+    expect([s.bitte('zeitung', 'z', 5), s.bitte('dringend', 'flut', 5)]).toEqual(['warte', 'ja']); lage = 'ja'; expect(s.bitte('zeitung', 'z', 5)).toBe('ja');
+  });
+  it('ohne Krieg ändert sich nichts', () => { expect(neu(() => 'nein').frag('akte', 'a')).toBe('ja'); });
+});

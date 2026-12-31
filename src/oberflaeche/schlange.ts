@@ -1,5 +1,5 @@
 /** Alles, was sich von selbst zeigt. Was weiter vorn steht, kommt zuerst. */
-export const RANG = ['dringend', 'ruecktritt', 'akte', 'sitzung', 'blase', 'bericht', 'zeitung', 'post', 'rat'] as const;
+export const RANG = ['krieg', 'dringend', 'ruecktritt', 'akte', 'sitzung', 'blase', 'bericht', 'zeitung', 'post', 'rat'] as const;
 export type Einblendung = (typeof RANG)[number];
 /** So lange bleibt es nach jeder Einblendung ruhig, in echten Millisekunden */
 export const RUHE_MS = 6000;
@@ -10,7 +10,10 @@ const WEG_MS = 1500;
 /** Nach so vielen Monaten ist es keine Neuigkeit mehr. Eine Schlagzeile ist es schon nach einem nicht mehr. */
 const GEDULD = 2, ZEITUNG_GEDULD = 1;
 /** Eine Frage mit Frist und eine Notlage verfallen nicht. */
-const BLEIBT: readonly Einblendung[] = ['dringend', 'akte', 'sitzung'];
+const BLEIBT: readonly Einblendung[] = ['krieg', 'dringend', 'akte', 'sitzung'];
+
+/** Was im Krieg auch von daheim hereindarf. Eine Akte, die drängt, trägt am Ende ein `!`. */
+const BRENNT: readonly Einblendung[] = ['krieg', 'dringend', 'ruecktritt'];
 
 interface Wunsch { was: string; seit: number; ab: number; zuletzt: number }
 
@@ -21,25 +24,34 @@ interface Wunsch { was: string; seit: number; ab: number; zuletzt: number }
 export class Schlange {
   private readonly warten = new Map<Einblendung, Wunsch>();
   private freiAb = -Infinity;
+  /** Im Krieg: So viele Sachen von daheim dürfen noch herein. */
+  private daheim = 0;
 
-  /** `ruhig`: Wer alles sehen will, bekommt alles sofort. `belegt`: Eine offene Akte lässt niemanden vorbei. */
-  constructor(private readonly ruhig: () => boolean, private readonly belegt: () => boolean, private readonly uhr: () => number = () => performance.now()) {}
+  /** `ruhig`: Wer alles sehen will, bekommt alles sofort. `belegt`: Eine offene Akte lässt niemanden vorbei. `krieg`: Dann wartet, was nicht brennt, und bei offenem Zettel in jedem Fall. */
+  constructor(private readonly ruhig: () => boolean, private readonly belegt: () => boolean, private readonly uhr: () => number = () => performance.now(), private readonly krieg: () => 'nein' | 'ja' | 'zettel' = () => 'nein') {}
 
   /** `monat`: Seit wann es die Nachricht gibt, `jetzt`: der laufende Monat */
   bitte(art: Einblendung, was: string, monat: number, jetzt = monat): 'ja' | 'warte' | 'vorbei' {
-    if (!this.ruhig()) return 'ja';
+    const krieg = this.krieg(), wartet = krieg !== 'nein' && !BRENNT.includes(art) && !was.endsWith('!');
+    // Auch wer alles sehen will, bekommt nichts neben einen offenen Zettel gelegt.
+    if (!this.ruhig()) return wartet && krieg === 'zettel' ? 'warte' : 'ja';
     const t = this.uhr(), alt = this.warten.get(art), w = alt?.was === was ? alt : { was, seit: monat, ab: t, zuletzt: t };
     w.zuletzt = t;
     this.warten.set(art, w);
     if (jetzt - w.seit > (art === 'zeitung' ? ZEITUNG_GEDULD : GEDULD) && !BLEIBT.includes(art)) { this.warten.delete(art); return 'vorbei'; }
     for (const [a, x] of this.warten) if (t - x.zuletzt > WEG_MS) this.warten.delete(a);
-    if (t < this.freiAb || t - w.ab < BEDENKEN_MS || this.belegt() || RANG.slice(0, RANG.indexOf(art)).some(a => this.warten.has(a))) return 'warte';
+    if (wartet && (!this.daheim || krieg === 'zettel')) return 'warte';
+    // Eine Kriegsfrage hält die Uhr an, also wartet sie auch die Ruhe nicht ab.
+    if (t < this.freiAb && art !== 'krieg' || t - w.ab < BEDENKEN_MS || this.belegt() || RANG.slice(0, RANG.indexOf(art)).some(a => this.warten.has(a))) return 'warte';
     this.warten.delete(art);
+    if (wartet) this.daheim--;
     this.ruhe();
     return 'ja';
   }
 
   /** Auch was der Spieler selbst aufschlägt, braucht danach einen Moment für sich. */
   ruhe(): void { this.freiAb = this.uhr() + RUHE_MS; }
-  vergiss(): void { this.warten.clear(); this.freiAb = -Infinity; }
+  /** Eine Kriegsfrage ist beantwortet. Danach darf eine Sache von daheim herein. */
+  lassEinen(): void { this.daheim = 1; }
+  vergiss(): void { this.warten.clear(); this.freiAb = -Infinity; this.daheim = 0; }
 }

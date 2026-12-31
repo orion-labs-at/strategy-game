@@ -77,3 +77,22 @@ export const STREITSAETZE = { ruhe: 'Die Schranke steht. Mehr nicht.', spannung:
 export const STRECKENNAMEN: Readonly<Record<Streckenart, string>> = { schiene: 'Bahn', strasse: 'Straße', weg: 'Waldweg' };
 export const WAFFENNAMEN: Readonly<Record<Waffe, string>> = { infanterie: 'Infanterie', artillerie: 'Artillerie', panzer: 'Panzer' };
 export const ERFUNDEN = 'Erfundener Streit. In keinem Geschichtsbuch zu finden.';
+
+/* ---------- Bedienung ---------- */
+/** Kriegsziele in der Leiste und auf den Haken im Kriegsrat. Der ganze Satz steht im Hinweis dazu. */
+export const ZIELKURZ: Readonly<Record<string, string>> = { frei: 'Freie Straßen', dreiwasser: 'Dreiwasser', sperre: 'Talsperre', aufloesung: 'Zwischenland auflösen' };
+export const URTEILSWORTE = { gelingt: 'Gelingt wohl', eng: 'Wird eng', scheitert: 'Scheitert wohl' } as const;
+export const KASSENNAMEN: readonly [string, string, string] = ['Sparsam', 'Normal', 'Alles'];
+/** Was die drei Schalter im Krieg heißen. Ihre Namen kommen aus dem Kabinett. */
+export const FUEHRTEXTE = { machDu: 'Er führt hier allein. Dein Auftrag gilt trotzdem.', fragMich: 'Er fragt vor jedem Angriff. Nach einer Woche tut er es.', ichSelbst: 'Hier gibst du Marsch, Angriff und Halt. Klick erst deine Leute an, dann das Ziel.' } as const;
+/** Alles, was auf Leiste, Karte, Zettel und Blättern steht. {a} und {b} sind Zahlen. */
+export const KRIEGSWORTE = {
+  leiste: { krieg: 'Krieg im Zwischenland', monat: '{n}. Monat', name: 'Der Krieg auf einen Blick', ziele: 'Ziele', deinWille: 'Dein Kriegswille', seinWille: 'Seiner', wohl: 'wohl', gefallen: 'Gefallene', zivil: 'Zivilisten', tisch: 'An den Tisch', ruft: 'Er will reden', waren: 'Waren', warenTitel: 'Vorräte und Bauen zurückholen', zurueck: ['Zum ', 'Krieg'], zeit: 'Kriegszeit', steht: 'Uhr steht' },
+  karte: { name: 'Dein General', auftrag: 'Sein Auftrag', nimm: 'Nimm {o}', ohne: 'Kein Auftrag. Klick einen orangen Ort an.', loeschen: 'Auftrag löschen', mehr: 'Mehr', weniger: 'Zurück', wartet: 'Offen: {n}', funk: 'Funk', wer: 'Wer führt hier?', will: '{g} will {o} nehmen.', noch: 'Er wartet noch {n} Tage.', nochEinen: 'Er wartet noch einen Tag.', ja: 'Ja', anderes: 'Anderes Ziel', warte: 'Warte' },
+  mehr: { kasse: 'Kriegskasse', imMonat: '{a} Geld und {b} Leute im Monat', da: 'Da sind {a} Geld, {b} Material, {n} Rekruten.', vorgaben: 'Vorgaben, höchstens zwei', ausbilden: 'Neuer Verband', dauert: '{n} Monate', unterwegs: 'In Ausbildung', plan: 'Plan' },
+  zettel: { nimm: 'Nimm {o}', dran: 'Er ist schon dran.', zurueck: 'Auftrag löschen', spaeher: 'Späher', kostet: '{n} Geld', genau: 'Späher waren da.', dauer: 'Dauert etwa {n}.', nie: 'So kommt ihr nicht durch.', deins: 'Deins', seins: 'Seins', hier: 'Hier: {n}', leer: 'Hier steht niemand.', angegriffen: 'Er greift hier an.', waehlen: 'Alle hier wählen', gewaehlt: '{n} gewählt. Klick auf ihr Ziel.', angreifen: 'Angreifen', hierher: 'Hierher', halt: 'Halt', weiter: 'Nächster Ort' },
+  hinweis: { farben: 'Blau ist deins, Orange seins.', klick: 'Klick auf {o}.', taste: 'Oder Taste O' },
+  blatt: { schau: 'Zeig auf einen Plan, dann liegt sein Pfeil auf der Karte.', ziele: 'Was willst du am Ende?', nimm: 'Diesen Plan', raet: '{g} rät dazu.', spaeter: 'Später', steht: 'Die Uhr steht so lange.', laeuft: 'Ohne Antwort entscheidet dein General.' },
+  tisch: { kopf: 'Am Tisch mit Halmstätt', deine: 'Das willst du', seine: 'Das bekommt er', waage: 'Was für dich spricht', du: 'Du', er: 'Er', geht: 'gibt er her', gehtNicht: 'noch nicht', unterschreiben: 'Unterschreiben', aufstehen: 'Aufstehen', raet: '{g} würde unterschreiben.', raetAb: '{g} würde weitermachen.', nichts: 'Heute gibt es nichts zu unterschreiben.' },
+  bilanz: { gefallen: 'Gefallene bei uns', seine: 'Gefallene drüben', zivil: 'Tote Zivilisten', dauer: 'Dauer', kosten: 'Kosten', vertrag: 'Vertrag', gruende: 'Daran lag es', heim: 'Nach Hause', rueckblick: 'Wie es dazu kam', stopp: 'Anhalten' },
+};
