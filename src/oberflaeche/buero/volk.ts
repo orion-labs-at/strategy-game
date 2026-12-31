@@ -1,5 +1,5 @@
 import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
-import { fuelle, ganzeProzent, GEGNERRAHMEN, imBezirk, type BezirkAnsicht, type Gruppe, type Registerzeile } from '../../schnittstelle';
+import { ANTRITT, fuelle, ganzeProzent, GEGNERRAHMEN, imBezirk, WUNSCHZETTEL, type Amtszeitansicht, type BezirkAnsicht, type Gruppe, type Registerzeile, type Wunschzeile } from '../../schnittstelle';
 import { gegnerbild } from '../portraet';
 import { folgenzeile, ganz, gruendeliste, h, inMonaten, mitZeichen, nochMonate, pfeil, svg, zehntel } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
@@ -22,13 +22,39 @@ export class Volk implements Seite {
   private waehle(bezirk: number, gruppe: Gruppe | null): void { this.bezirk = bezirk; this.gruppe = gruppe; this.b.neu(); }
 
   zeige(): HTMLElement {
-    const { umfrage, letzteWahl } = this.b.politik;
-    return h('div', { class: `bu-volk${umfrage ? ' wahlkampf' : ''}` },
+    const { umfrage, letzteWahl } = this.b.politik, a = this.b.leitstand.spiel.amtszeit();
+    return h('div', { class: `bu-volk${umfrage ? ' wahlkampf' : ''}${a ? ' amtszeit' : ''}` },
+      a && this.wunschzettel(a),
       h('section', { class: 'bu-bogen bu-tafel', 'aria-label': 'Stimmung in allen Bezirken' }, this.kopf(), this.tafel(), letzteWahl && h('p', { class: 'bu-einmalig' }, `Letzte Wahl, ${letzteWahl.datum}: ${ganzeProzent(letzteWahl.anteil)} % für dich, ${letzteWahl.gewonnen ? 'gewonnen' : 'verloren'}.`)),
       h('section', { class: 'bu-bogen bu-gruendeblatt', 'aria-label': 'Gründe', 'data-merk': `${this.bezirk}/${this.gruppe}` }, ...this.gruende()),
       umfrage && this.umfrage(),
       this.versprechen(),
       this.register());
+  }
+
+  /* ---------- Ganz oben: was die Leute in dieser Amtszeit wollen ---------- */
+
+  private wunschzettel(a: Amtszeitansicht): HTMLElement {
+    return h('section', { class: 'bu-bogen bu-wuensche', 'aria-label': ANTRITT.wuensche, 'data-merk': 'wuensche' },
+      h('header', {}, h('h2', {}, ANTRITT.wuensche), h('p', {}, a.ziel)),
+      h('ul', {}, ...a.wuensche.map(w => this.wunsch(w, a))));
+  }
+
+  private wunsch(w: Wunschzeile, a: Amtszeitansicht): HTMLElement {
+    const { b } = this, { aufgabe } = w, dank = w.was === 'dank', stand = w.steht ? 'da' : dank ? 'dank' : w.gilt ? 'offen' : 'bald', laeuft = aufgabe && b.leitstand.kabinett?.stuehle.find(s => s.amt === aufgabe.amt)?.aufgabe, name = aufgabe && a.minister.find(m => m.amt === aufgabe.amt)!.name;
+    const voll = Math.max(0, Math.min(1, w.ist));
+    // Danach verschwindet der Knopf. Wer mit der Tastatur spielt, bleibt trotzdem bei seinem Wunsch.
+    const kuemmern = (): void => { if (aufgabe && b.tue({ art: 'auftrag', ...aufgabe })) document.querySelector<HTMLElement>(`.bu-wuensche [data-merk=${w.was}]`)?.focus({ preventScroll: true }); };
+    return h('li', { class: stand, 'data-merk': w.was, tabindex: -1 },
+      h('h3', {}, w.titel, h('span', {}, w.steht && '✓ ', fuelle(WUNSCHZETTEL[stand], { monat: w.ab }))),
+      h('i', { class: 'bu-wunschbalken', role: 'img', 'aria-label': `${Math.round(voll * 100)} von 100${dank ? '' : `, gewünscht ${Math.round(w.soll * 100)}`}` }, h('u', { style: `width:${voll * 100}%` }), !dank && h('b', { style: `left:${w.soll * 100}%` })),
+      h('p', {}, w.gilt || dank ? w.anzeige : w.anzeige.slice(w.anzeige.indexOf(': ') + 2)),
+      w.satz && b.leitstand.einstellungen.satire && h('p', { class: 'witz' }, w.satz),
+      w.hilft && h('p', { class: 'hilft' }, h('strong', {}, WUNSCHZETTEL.hilft), w.hilft),
+      h('div', {},
+        aufgabe && h('button', { class: 'bu-taste', 'data-merk': 'an', onclick: kuemmern }, fuelle(WUNSCHZETTEL.kuemmern, { name: name! })),
+        aufgabe && laeuft && h('small', {}, fuelle(WUNSCHZETTEL.weg, { titel: laeuft.titel })), w.dran && h('p', { class: 'dran' }, fuelle(WUNSCHZETTEL.dran, { name: w.dran })),
+        !w.steht && (dank || w.was === 'freizeit') && h('button', { class: 'bu-verweis', 'data-merk': 'gesetz', onclick: () => b.schlageAuf('gesetze', dank ? {} : { gesetz: 'arbeitszeit' }) }, WUNSCHZETTEL.gesetz)));
   }
 
   private kopf(): HTMLElement {

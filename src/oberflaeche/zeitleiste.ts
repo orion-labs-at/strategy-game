@@ -1,4 +1,4 @@
-import { WERKTEXTE, type Entscheidung, type Termin, type Terminart } from '../schnittstelle';
+import { WERKTEXTE, WUNSCHZETTEL, type Entscheidung, type Termin, type Terminart } from '../schnittstelle';
 import { alle, druckwaechter, echte, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { zeichen, type Zeichen } from './zeichen';
@@ -79,6 +79,7 @@ export class Zeitleiste {
     if (einladung) return knopf('Akte öffnen', () => l.zeigeEntscheidung(einladung.schluessel));
     switch (t.art) {
       case 'wahl': case 'streik': return knopf('Gruppen und Bezirke', () => l.schalteStaat(true, 'volk'));
+      case 'wunsch': return knopf(WUNSCHZETTEL.hin, () => l.schalteStaat(true, 'volk'));
       case 'abstimmung': case 'versprechen': return knopf('Zum Parlament', () => l.schalteStaat(true, 'gesetze'));
       case 'bedenkzeit': return t.titel === 'Leserbrief' ? knopf('Zur Presse', () => l.schalteStaat(true, 'presse')) : knopf('Akte öffnen', () => l.zeigeEntscheidung(akteZu(t, l.spiel.entscheidungen())));
       case 'werk': return t.titel === WERKTEXTE.termin ? knopf('Geschichtsbuch aufschlagen', () => l.buch.oeffne()) : l.werke.at(-1)?.einweihen ? knopf(WERKTEXTE.schneiden, () => l.einweihung.oeffne()) : knopf('Auf der Karte zeigen', () => { const w = l.werke.at(-1); if (w) { l.zeigeWerk(w.was); l.waehle(0, w.was); } });

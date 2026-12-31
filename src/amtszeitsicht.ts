@@ -22,6 +22,8 @@ export interface Wunschzeile {
   satz: string; hilft: string;
   /** Wer sich darum kümmern könnte. null, wenn es steht, niemand da ist oder er es schon tut */
   aufgabe: { amt: Amt; was: Aufgabe } | null;
+  /** Wer sich schon darum kümmert */
+  dran: string | null;
 }
 export interface Amtszeitansicht {
   /** 2, 3, … und zugleich die Seite im Buch */
@@ -100,7 +102,7 @@ function wunschzeile(p: Partie, s: Staat, was: Wunsch): Wunschzeile {
   const heute = stunden ? ist : hundert(ist), x = ministerVon(s, w.amt), frei = !steht && !!x && x.aufgabe?.was !== w.aufgabe && angebote(p, s, w.amt).some(a => a.was === w.aufgabe);
   return {
     was, titel: w.titel, ab: datum(da), gilt, steht, ist: stunden ? (lang - ist) / (lang - soll) : ist, soll: stunden ? 1 : soll, anzeige: `${gilt ? '' : `ab ${datum(da)}: `}${w.spaeter}, heute ${heute}`,
-    satz: gilt ? steht ? w.steht : w.offen : '', hilft: steht ? '' : w.hilft, aufgabe: frei ? { amt: w.amt, was: w.aufgabe } : null,
+    satz: gilt ? steht ? w.steht : w.offen : '', hilft: steht ? '' : w.hilft, aufgabe: frei ? { amt: w.amt, was: w.aufgabe } : null, dran: !steht && x?.aufgabe?.was === w.aufgabe ? MINISTER[x.wer].kurz : null,
   };
 }
 
@@ -114,7 +116,7 @@ function danksatz(p: Partie, s: Staat): Wunschzeile | null {
   const rest = Math.max(0, 1 - (alt.monate - DANK.nach) / DANK.ueber), x = ministerVon(s, 'inneres');
   return {
     was: 'dank', titel: DANK.titel, ab: datum(alt.seit + DANK.nach), gilt: true, steht: false, ist: rest, soll: 1, anzeige: fuelle(rest ? DANK.bald : DANK.offen, { gesetz: alt.name, n: alt.monate }), satz: '', hilft: DANK.hilft,
-    aufgabe: x && x.aufgabe?.was !== 'gesetz' && angebote(p, s, 'inneres').some(a => a.was === 'gesetz') ? { amt: 'inneres', was: 'gesetz' } : null,
+    aufgabe: x && x.aufgabe?.was !== 'gesetz' && angebote(p, s, 'inneres').some(a => a.was === 'gesetz') ? { amt: 'inneres', was: 'gesetz' } : null, dran: x?.aufgabe?.was === 'gesetz' ? MINISTER[x.wer].kurz : null,
   };
 }
 

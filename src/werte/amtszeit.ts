@@ -131,6 +131,10 @@ export const WUNSCH = {
   freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 15, bauern: 3, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
     spaeter: '40 Stunden Arbeit in der Woche', offen: 'Samstags gehört Papa dem Betrieb.', steht: 'Samstags gehört Papa sich selbst. Er sucht noch, wo er anfängt.', hilft: 'Das Gesetz zur Arbeitszeit ändern.' },
 } as const satisfies Record<string, { titel: string; grund: string; /** Thema und Wort für die Sätze in THEMEN und in der Zeitung */ thema: Thema; name: string; ab: number; soll: number; spanne: number; wert: Record<Gruppe, number>; amt: Amt; aufgabe: Aufgabe; spaeter: string; offen: string; steht: string; hilft: string }>;
+/** Der Wunschzettel im Büro, Blatt Volk */
+export const WUNSCHZETTEL = {
+  da: 'erfüllt', offen: 'offen', bald: 'zählt ab {monat}', dank: 'lässt nach', hilft: 'Was hilft: ', kuemmern: '{name} soll sich kümmern', dran: '{name} kümmert sich darum.', weg: 'Lässt dafür „{titel}“ liegen.', gesetz: 'Zu den Gesetzen', hin: 'Zum Wunschzettel',
+};
 export type Wunsch = keyof typeof WUNSCH;
 export const WUNSCHLISTE = Object.keys(WUNSCH) as Wunsch[];
 export const WUNSCHREGEL = {

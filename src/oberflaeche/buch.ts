@@ -32,6 +32,8 @@ export class Buch {
   /** Fertige Aufnahmen, je Werk und Baustufe eine, in der Landesfarbe `bilderFuer` */
   private readonly bilder = new Map<string, HTMLCanvasElement>();
   private bilderFuer = '';
+  /** Nach dem Laden einer Partie ist die Reihe oben leer, dann entsteht nur das eine Bild, das jemand braucht. */
+  private readonly einzeln = new Map<string, HTMLCanvasElement>();
 
   constructor(private readonly leitstand: Leitstand) {
     // Wer den Knopf „Ins Geschichtsbuch“ noch gedrückt hält, hat noch nichts entschieden.
@@ -140,8 +142,8 @@ export class Buch {
   /** Abzug vom fertigen Werk, für Auskunft und Einladung */
   foto(was: Werk): HTMLCanvasElement {
     const farbe = this.leitstand.bildfarbe, k = h('canvas', { width: FOTO[0] / 2, height: FOTO[1] / 2, class: 'werkbild', 'aria-hidden': 'true' });
-    let b = this.bilderFuer === farbe ? this.bilder.get(`${was}-1`) : undefined;
-    try { if (!b) { const studio = werkstudio(farbe, ...FOTO); b = studio.bild(was, 1); studio.ende(); } k.getContext('2d')!.drawImage(b, 0, 0, k.width, k.height); } catch (e) { console.error(e); }
+    let b = this.bilderFuer === farbe ? this.bilder.get(`${was}-1`) : this.einzeln.get(farbe + was);
+    try { if (!b) { const studio = werkstudio(farbe, ...FOTO); b = studio.bild(was, 1); studio.ende(); this.einzeln.set(farbe + was, b); } k.getContext('2d')!.drawImage(b, 0, 0, k.width, k.height); } catch (e) { console.error(e); }
     return k;
   }
 
