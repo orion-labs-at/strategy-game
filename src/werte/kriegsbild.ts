@@ -1,8 +1,6 @@
 /** Zahlen zum Bild des Kriegs auf der Landkarte. Regeln stehen hier keine, die Lage kommt fertig aus `feldzugsicht.ts`. Wer hier etwas ändert, sieht es sich in `werkzeug/kriegsprobe.html` an. */
 
-/** Obergrenzen je Bild samt Land und Schatten bei 1440 × 900. Ein Test rechnet nach, was der Krieg höchstens dazutut. */
-export const KRIEGSGRENZEN = { schoen: { aufrufe: 190, dreiecke: 820_000 }, mittel: { aufrufe: 190, dreiecke: 780_000 }, einfach: { aufrufe: 110, dreiecke: 430_000 } } as const;
-/** So viel davon darf der Krieg selbst brauchen. Den Rest braucht das Land. */
+/** So viel darf der Krieg selbst zeichnen, Schatten mitgezählt. Ein Test rechnet es nach. Mit dem Land zusammen sollen es bei 1440 × 900 höchstens 190 Aufrufe und 820.000 Dreiecke sein, bei „einfach“ 110 und 430.000. */
 export const KRIEGSANTEIL = { schoen: { aufrufe: 46, dreiecke: 170_000 }, mittel: { aufrufe: 46, dreiecke: 150_000 }, einfach: { aufrufe: 30, dreiecke: 80_000 } } as const;
 
 export const KRIEGSBILD = {

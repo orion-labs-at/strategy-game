@@ -1,5 +1,5 @@
 import type { Druckgrund, Richtlinie, Willegrund } from './feldzug';
-import type { Generalsname, Streckenart, Waffe } from './feldzugkarte';
+import type { Generalsname, Waffe } from './feldzugkarte';
 
 /*
  * Alles, was im Feldzug jemand sagt oder liest. {o} ist ein Ort, {v} ein Verband, {n} eine Zahl, {ziele} eine Liste. Gefüllt wird mit `fuelle` aus themen.ts.
@@ -84,10 +84,6 @@ export const BILANZ = {
 } as const;
 export const BEI_IHM = 'Bei ihm: {was}';
 export const ABSCHIED = { rettensteiner: 'Ich habe jeder Familie geschrieben. Mehr kann ich heute nicht sagen.', vollrathTeuer: 'Ich war zu schnell. Das sage ich dir lieber selbst.', vollrath: 'Ich fahre heim. Das Tuch gebe ich ab.' };
-/** Gründe für den Groll, nur im Vorlauf */
-export const GROLLGRUENDE: Readonly<Record<string, string>> = { kurs: 'Dein Kurs', division: 'Neue Divisionen', zwischenfall: 'Zwischenfälle', uebermacht: 'Du bist klar stärker' };
-export const STREITSAETZE = { ruhe: 'Die Schranke steht. Mehr nicht.', spannung: 'Am Zollhaus stehen mehr Laster als sonst.', mobil: 'Er macht mobil.', ultimatum: 'Er wartet auf deine Antwort.' };
-export const STRECKENNAMEN: Readonly<Record<Streckenart, string>> = { schiene: 'Bahn', strasse: 'Straße', weg: 'Waldweg' };
 export const WAFFENNAMEN: Readonly<Record<Waffe, string>> = { infanterie: 'Infanterie', artillerie: 'Artillerie', panzer: 'Panzer' };
 export const ERFUNDEN = 'Erfundener Streit. In keinem Geschichtsbuch zu finden.';
 
