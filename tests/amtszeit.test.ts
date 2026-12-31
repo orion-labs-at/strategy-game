@@ -153,7 +153,7 @@ describe('Das große Werk', () => {
     expect(s.werke).toHaveLength(1);
   });
   it('beantwortet eine Akte, die genau danach fragt', () => {
-    const [p, s] = gewonnen(), offen = { bezirk: 0, bis: monat(p) + 2 };
+    const [p, s] = gewonnen(), offen = { ort: '', bezirk: 0, weil: [], bis: monat(p) + 2 };
     s.geld = 500;
     s.ereignis = { art: 'messe', ...offen };
     expect(mach(p, { art: 'grosswerk', was: 'autobahn' })).toBeNull();
