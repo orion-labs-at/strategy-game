@@ -8,6 +8,8 @@ export const KRIEGSANTEIL = { schoen: { aufrufe: 46, dreiecke: 170_000 }, mittel
 export const KRIEGSBILD = {
   /** Figuren je Gruppe: so viele je Verband und höchstens so viele zusammen */
   jeVerband: { schoen: 2, mittel: 2, einfach: 1 }, hoechstens: 5,
+  /** So viel Abstand halten zwei Figuren mindestens, in Feldern */
+  luft: 0.3,
   /** Anteil an Rauch und Feuer */
   wirkung: { schoen: 0.7, mittel: 0.5, einfach: 0.3 },
   /** Sekunden, bis eine neue Linie, ein neuer Pfeil oder eine Figur angekommen ist */

@@ -34,6 +34,14 @@ export const geschuetz = (): BufferGeometry => fuege([[lafette().geometrie(), an
 export const laster = (): BufferGeometry => fuege([[lastwagen().geometrie(), an(0, 0, 0, 0, 1.35)]]);
 export const fahne = (art: 0 | 1 | 2): BufferGeometry => fuege([[stange().geometrie(), an(0, 0, 0, 0, 1.15)], [tuch(art).geometrie(), an(0, 0.76, 0, 0, 1.6)]]);
 
+/** Gelber Wimpel mit dunklem Rand, derselbe wie auf der Karte des Generals: Dorthin schickst du ihn. Er gehört keiner Seite. */
+export function zielwimpel(): BufferGeometry {
+  const m = new Modell(); for (const s of [1, -1]) for (const [k, z, hex] of [[1, 0, '#1d1e1a'], [0.78, 0.004, '#ffcf3a']] as const) { const p: [number, number, number][] = [[0.01, 0.17 - 0.17 * k, z * s], [0.02 + 0.44 * k, 0.17, z * s], [0.01, 0.17 + 0.17 * k, z * s]]; if (s < 0) p.reverse(); m.dreieck(p[0], p[1], p[2], hex); }
+  // Das Tuch nimmt das Licht von oben. Sonst läge sein Gelb mittags im eigenen Schatten.
+  const t = m.geometrie(), n = t.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  return fuege([[stange().geometrie(), an(0, 0, 0, 0, 1.35)], [t, an(0, 0.7, 0, 0, 1.6)]]);
+}
+
 /** Graben mit Sandsäcken, 0,9 breit. Der Gegner steht bei +z. */
 export function graben(): Modell {
   const m = new Modell(), sack = ['#cdbb90', '#bfad82', '#d8c79d'];

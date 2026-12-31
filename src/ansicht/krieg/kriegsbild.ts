@@ -10,12 +10,14 @@ import type { Kasten } from '../schilder';
 import { Wirkung } from '../schlacht/wirkung';
 import { strecke, sucheWeg } from '../strecken';
 import { Kriegsland, Zug, type Beule, type Ring } from './kriegsland';
-import { fahne, fuege, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp, verhau } from './kriegsmodelle';
+import { fahne, fuege, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp, verhau, zielwimpel } from './kriegsmodelle';
 import { Kriegsschilder } from './kriegsschilder';
 import { Angriffspfeile, Nachschubbaender, type Band } from './kriegsspuren';
 
 const HOCH = new Vector3(0, 1, 0), M = new Matrix4(), O = new Vector3(), G = new Vector3(), Q = new Quaternion(), F = new Color();
 const WEISS = '#ffffff', EIGEN = '#8db6dc', GEGNER = '#f5a957', WAGEN = { wir: '#a3b58a', die: '#d59b62' }, FERN = 0.45;
+/** Neben dem Haus, wo keine Besitzfahne weht. Der erste Platz im eigenen Land gilt. */
+const WIMPELPLATZ: readonly P[] = [[0.44, 0.34], [0.5, -0.1], [0.05, 0.55], [-0.44, -0.2]];
 const klemme = (w: number, a: number, b: number): number => Math.min(b, Math.max(a, w));
 
 /** Viele gleiche Teile in einem Aufruf, mit festem Vorrat. Wer keinen Platz mehr findet, fällt weg. */
@@ -29,7 +31,8 @@ class Reihe {
   gibFrei(): void { this.netz.geometry.dispose(); this.netz.dispose(); }
 }
 type Figur = { art: Waffe; wer: Wer; x: number; y: number; w: number; soll: Ort3; gross: number; kampf: P | null; faehrt: boolean; fahne: boolean };
-type Ort3 = { x: number; y: number; w: number };
+type P2 = { x: number; y: number }; type Ort3 = P2 & { w: number };
+const frei = (l: readonly P2[], x: number, y: number, luft: number = K.luft): boolean => l.every(q => Math.hypot(q.x - x, q.y - y) > luft);
 export interface Gruppenort { x: number; y: number; h: number }
 
 /**
@@ -54,7 +57,7 @@ export class Kriegsbild {
     this.baender = new Nachschubbaender(relief); this.pfeile = new Angriffspfeile(relief); this.gruppe.add(this.baender.netz, this.pfeile.netz, g, this.wirkung.gruppe);
     this.r = {
       truppwir: new Reihe(g, trupp(false), 48, s, w), truppdie: new Reihe(g, trupp(true), 48, s, w), panzer: new Reihe(g, panzer(), 30, s, w), geschuetz: new Reihe(g, geschuetz(), 24, s, w), laster: new Reihe(g, laster(), 56, s, w),
-      wir: new Reihe(g, fahne(0), 30, s, w), die: new Reihe(g, fahne(1), 30, s, w), lager: new Reihe(g, lager().geometrie(), 8, s, w), graben: new Reihe(g, graben().geometrie(), 56, s, false),
+      wir: new Reihe(g, fahne(0), 30, s, w), die: new Reihe(g, fahne(1), 30, s, w), ziel: new Reihe(g, zielwimpel(), 1, s, w), lager: new Reihe(g, lager().geometrie(), 8, s, w), graben: new Reihe(g, graben().geometrie(), 56, s, false),
       ...stufe !== 'einfach' && { postenwir: new Reihe(g, posten(false), 24, s, false), postendie: new Reihe(g, posten(true), 24, s, false), verhau: new Reihe(g, verhau().geometrie(), 24, s, false) },
     };
   }
@@ -138,38 +141,40 @@ export class Kriegsbild {
     const auf = `${o} ${wer} ${hinten}`, da = this.plaetze.get(auf); if (da) return da;
     const { orte } = this.lage!, [x, y] = orte[o].ort, { karte: k } = this; let nah: P | null = null, d = 99; for (const q of orte) { const e = Math.hypot(q.ort[0] - x, q.ort[1] - y); if (q.wer !== wer && e < d) { d = e; nah = q.ort; } }
     const vor = nah ? Math.atan2(nah[0] - x, nah[1] - y) : wer === 'wir' ? Math.PI / 2 : -Math.PI / 2, los = vor + (hinten ? Math.PI : 0), alle: (Ort3 & { wert: number })[] = [];
-    for (const r of [0.62, 0.86, 1.12]) for (let i = 0; i < 16; i++) {
+    for (const r of [0.62, 0.86, 1.12, 1.4]) for (let i = 0; i < 16; i++) {
       const dw = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, a = los + dw, px = x + Math.sin(a) * r, py = y + Math.cos(a) * r; if (!this.frei(px, py)) continue;
       const seite = this.land!.haut.seite(px, py) * (wer === 'die' ? 1 : -1), f = Math.round(py) * k.breite + Math.round(px); alle.push({ x: px, y: py, w: vor, wert: r * 0.8 + Math.abs(dw) * 0.3 + (seite < 0.15 ? 2 : 0) + (k.weg[f] ? 0.25 : 0) + (k.gelaende[f] === GELAENDE.wald && !this.felder.includes(f) ? 0.35 : 0) });
     }
-    const l: Ort3[] = []; for (const p of alle.sort((a, b) => a.wert - b.wert)) if (l.length < 8 && l.every(q => Math.hypot(q.x - p.x, q.y - p.y) > 0.5)) l.push(p);
+    /* Erst locker, dann dichter, wo wenig Platz ist. */
+    const l: Ort3[] = []; alle.sort((a, b) => a.wert - b.wert); for (const luft of [0.5, K.luft]) for (const p of alle) if (l.length < 16 && frei(l, p.x, p.y, luft)) l.push(p);
     if (!l.length) l.push({ x, y, w: vor }); this.plaetze.set(auf, l); return l;
   }
 
   /* ---------- Truppen ---------- */
 
-  private reiheAuf(g: Gruppe, n: number, ab: Map<string, number>): Ort3[] {
-    const l = this.lage!, belege = (ort: number, wie: number): Ort3[] => { const p = this.um(ort, g.wer), k = `${ort} ${g.wer}`, i = ab.get(k) ?? 0; ab.set(k, i + wie); return Array.from({ length: wie }, (_, j) => p[(i + j) % p.length]); };
+  /** Plätze für die Figuren einer Gruppe. `da`: Dort steht schon jemand. Ist um den Ort alles voll, stehen weniger da, aber nie zwei ineinander. Wie viele es sind, sagt das Schild. */
+  private reiheAuf(g: Gruppe, n: number, da: readonly P2[]): Ort3[] {
+    const l = this.lage!, belege = (ort: number, wie: number, mit: readonly Ort3[] = []): Ort3[] => { const p = this.um(ort, g.wer), l = p.filter(q => frei(da, q.x, q.y) && frei(mit, q.x, q.y)).slice(0, wie); return l.length || mit.length ? l : [p[da.length % p.length]]; };
     if (g.nach === null || g.tut === 'steht') return belege(g.ort, n);
     if (g.tut === 'marschiert') {
       const z = this.weg(g.ort, g.nach); if (!z) return belege(g.ort, n); const kopf = 0.3 + g.unterwegs * (z.laenge - 0.3);
-      return Array.from({ length: n }, (_, i) => { const q = z.ort(kopf - i * 0.46), s = kopf - i * 0.46 < 0 ? (i % 2 ? 0.3 : -0.3) : 0; return { x: q.x + Math.cos(q.w) * s, y: q.y - Math.sin(q.w) * s, w: q.w }; });
+      return Array.from({ length: n }, (_, i) => { const q = z.ort(kopf - i * 0.46), los = kopf - i * 0.46 < 0 ? (i % 2 ? 0.32 : -0.32) : 0, l = [los, 0.32, -0.32, 0].map(s => ({ x: q.x + Math.cos(q.w) * s, y: q.y - Math.sin(q.w) * s, w: q.w })); return l.find((p, i) => (!i || this.frei(p.x, p.y)) && frei(da, p.x, p.y)) ?? l[0]; });
     }
     // Angriff: links und rechts neben dem Pfeil, je weiter der Kampf ist, desto näher dran
     const z = this.bogen([g.ort, g.nach]), wo = l.orte[g.nach], t = z.laenge * (0.2 + 0.3 * wo.fortschritt / 100), fertig: Ort3[] = [];
     for (let i = 0; i < n; i++) {
       const seite = i % 2 ? 1 : -1; let p: Ort3 | null = null;
-      for (const [zurueck, breit] of [[0, 0.5], [0.25, 0.5], [0, 0.75], [0.25, 0.8], [0.5, 0.55], [-0.2, 0.6]]) for (const s of [seite, -seite]) { if (p) break; const q = z.ort(t - Math.floor(i / 2) * 0.42 - zurueck), x = q.x + Math.cos(q.w) * breit * s, y = q.y - Math.sin(q.w) * breit * s; if (this.frei(x, y, 0.15) && fertig.every(f => Math.hypot(f.x - x, f.y - y) > 0.38)) p = { x, y, w: Math.atan2(wo.ort[0] - x, wo.ort[1] - y) }; }
-      fertig.push(p ?? belege(g.ort, 1)[0]);
+      for (const [zurueck, breit] of [[0, 0.5], [0.25, 0.5], [0, 0.75], [0.25, 0.8], [0.5, 0.55], [-0.2, 0.6]]) for (const s of [seite, -seite]) { if (p) break; const q = z.ort(t - Math.floor(i / 2) * 0.42 - zurueck), x = q.x + Math.cos(q.w) * breit * s, y = q.y - Math.sin(q.w) * breit * s; if (this.frei(x, y, 0.15) && frei(fertig, x, y, 0.38) && frei(da, x, y)) p = { x, y, w: Math.atan2(wo.ort[0] - x, wo.ort[1] - y) }; }
+      const q = p ?? belege(g.ort, 1, fertig)[0]; if (q) fertig.push(q);
     }
     return fertig;
   }
   private stelleTruppen(l: Kriegsbildlage, dt: number): void {
-    const da = new Set<string>(), ab = new Map<string, number>(), zug = this.ruhig ? 1 : 1 - Math.exp(-dt * K.zug);
+    const da = new Set<string>(), steht: P2[] = [], zug = this.ruhig ? 1 : 1 - Math.exp(-dt * K.zug);
     for (const g of l.gruppen) {
       const n = Math.min(K.hoechstens, g.zahl * K.jeVerband[this.stufe]), arten: readonly Waffe[] = g.arten.length ? g.arten : ['infanterie'], ziel = g.tut === 'greiftAn' && g.nach !== null ? l.orte[g.nach].ort : null, angreifer = ziel ? null : l.gruppen.find(x => x.wer !== g.wer && x.tut === 'greiftAn' && x.nach === g.ort), feind = ziel ?? (angreifer ? l.orte[angreifer.ort].ort : null);
-      this.reiheAuf(g, n, ab).forEach((soll, i) => {
-        const name = `${g.nr} ${i}`; let f = this.figuren.get(name); da.add(name);
+      this.reiheAuf(g, n, steht).forEach((soll, i) => {
+        steht.push(soll); const name = `${g.nr} ${i}`; let f = this.figuren.get(name); da.add(name);
         if (feind && !ziel) soll = { ...soll, w: Math.atan2(feind[0] - soll.x, feind[1] - soll.y) };
         if (!f) this.figuren.set(name, f = { art: 'infanterie', wer: g.wer, ...soll, soll, gross: this.ruhig || this.uhr === null ? 1 : 0, kampf: null, faehrt: false, fahne: false });
         const dx = soll.x - f.x, dy = soll.y - f.y, weit = Math.hypot(dx, dy); f.art = arten[i % arten.length]; f.wer = g.wer; f.soll = soll; f.kampf = feind; f.fahne = i === 0 && g.tut === 'greiftAn'; f.faehrt = weit > 0.1 || g.tut === 'marschiert'; f.gross = Math.min(1, f.gross + dt * 2.5);
@@ -192,7 +197,7 @@ export class Kriegsbild {
       if (p.art !== 'angriff' || beulen.length >= K.beulen) continue; const [von, nach] = p.orte, o = l.orte[nach], f = o.fortschritt / 100, z = this.bogen([von, nach]), q = z.ort(z.laenge * (0.45 + 0.45 * f)); beulen.push({ x: q.x, y: q.y, r: 0.55 + 0.25 * f, hub: (p.wer === 'wir' ? -1 : 1) * (0.25 + 1.0 * f) });
     }
     const ring = (o: number, art: Ring['art'], breit: number): void => { if (o >= 0 && l.orte[o] && ringe.length < K.ringe) ringe.push({ x: l.orte[o].ort[0], y: l.orte[o].ort[1], r: breit, art }); };
-    for (const o of new Set(l.gruppen.filter(g => g.kessel).map(g => g.ort))) ring(o, 'kessel', 1.05); if (l.auftrag !== null) ring(l.auftrag, 'auftrag', 0.86); ring(a.wahl, 'wahl', 0.76); if (a.schwebt !== a.wahl) ring(a.schwebt, 'zeiger', 0.76);
+    for (const o of new Set(l.gruppen.filter(g => g.kessel).map(g => g.ort))) ring(o, 'kessel', 1.05); ring(a.wahl, 'wahl', 0.76); if (a.schwebt !== a.wahl) ring(a.schwebt, 'zeiger', 0.76);
     land.zeichne(dt, t, gross, nacht, l.zustand === 1 ? 0 : 1, ruhig, beulen, ringe); this.baender.zeichne(t, gross, nacht); this.pfeile.zeichne(ruhig ? 1e3 : uhr, gross, nacht);
     for (const s of this.stellung) { if (s.weg || Math.abs(land.haut.seite(s.x, s.y)) > 0.9) continue; r.graben.setze(s.x, s.h, s.y, s.w, s.wir ? WEISS : '#d9b48c'); if (s.voll) (s.wir ? r.postenwir : r.postendie)?.setze(s.x, s.h, s.y, s.w, s.wir ? EIGEN : '#fff1e0'); }
     for (const d of this.draht) if (!d.weg) r.verhau?.setze(d.x, d.h, d.y, d.w);
@@ -200,7 +205,7 @@ export class Kriegsbild {
     for (const o of l.orte) {
       const [x, y] = o.ort, zeige = (wer: Wer, dx: number, dy: number, k: number): void => { const fx = x + dx, fy = y + dy; r[wer].setze(fx, this.boden(fx, fy), fy, 0.2 + (ruhig ? 0 : Math.sin(t * 1.3 + o.nr) * 0.1), WEISS, k * G2); };
       zeige(o.wer, -0.44, 0.34, 0.95); if (o.umkaempft && o.greiftAn && l.pfeile.some(p => p.art === 'angriff' && p.orte[1] === o.nr)) { const p = l.pfeile.find(q => q.art === 'angriff' && q.orte[1] === o.nr)!, z = this.bogen(p.orte), q = z.ort(z.laenge * 0.1); r[o.greiftAn].setze(q.x, this.boden(q.x, q.y), q.y, 0.3, WEISS, 0.95 * G2); }
-      if (o.nr === l.auftrag) zeige('wir', 0.44, 0.34, 1.25);
+      if (o.nr === l.auftrag) { const [dx, dy] = WIMPELPLATZ.find(([a, b]) => land.haut.drin(x + a, y + b) > 0.2) ?? [0, 0]; r.ziel.setze(x + dx, this.boden(x + dx, y + dy), y + dy, 0.2 + (ruhig ? 0 : Math.sin(t * 1.3 + 2) * 0.12), WEISS, 1.15 * G2); }
       if (o.lager && l.zustand < 2) { const p = this.um(o.nr, o.wer, true)[0]; r.lager.setze(p.x, this.boden(p.x, p.y) + 0.01, p.y, 0.3, WEISS, G2); }
       if (o.umkaempft) this.gefecht(o.nr, x, y, o.sturm, t, ruhig);
     }
@@ -235,7 +240,7 @@ export class Kriegsbild {
   }
 
   /** Zeichnet Schilder auf die vorhandene zweite Leinwand und meldet belegte Flächen */
-  schilder(c: CanvasRenderingContext2D, kamera: Kamera, a: Kriegsauftrag, verdeckt: readonly Kasten[], sekunden = 0): Kasten[] { this.kamera = kamera; return this.tafeln.zeichne(c, kamera, a, verdeckt, sekunden, (x, y) => this.boden(x, y), this.mitte, (von, nach) => { const z = this.weg(von, nach), q = z?.ort(z.laenge * 0.5); return q ? [q.x, q.y] : null; }); }
+  schilder(c: CanvasRenderingContext2D, kamera: Kamera, a: Kriegsauftrag, verdeckt: readonly Kasten[], sekunden = 0): Kasten[] { this.kamera = kamera; return this.tafeln.zeichne(c, kamera, a, verdeckt, sekunden, (x, y) => this.boden(x, y), this.mitte, (von, nach) => { const z = this.weg(von, nach), q = z?.ort(z.laenge * 0.5); return q ? [q.x, q.y] : null; }, a.lage.pfeile.filter(p => p.art === 'plan').flatMap(p => this.bogen(p.orte).reihe(0.4).map((q): P => [q.x, q.y]))); }
   /** Steht hier ein Ort des Kriegs? Dann trägt er schon ein Schild. */
   traegt(x: number, y: number): boolean { return !!this.lage?.orte.some(o => Math.hypot(o.ort[0] - x, o.ort[1] - y) < 1); }
   /** CSS-Pixel. Erst die Schilder, dann die Figuren, dann die Orte */

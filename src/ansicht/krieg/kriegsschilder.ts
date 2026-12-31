@@ -1,4 +1,4 @@
-import type { Gruppe, Kriegsauftrag, Ortsansicht, Punkt as P, Waffe, Wer } from '../../feldzugsicht';
+import type { Gruppe, Kriegsauftrag, Kriegsbildlage, Ortsansicht, Punkt as P, Waffe, Wer } from '../../feldzugsicht';
 import { KRIEGSSCHILD as S } from '../../werte/kriegsbild';
 import type { Kamera } from '../kamera';
 import type { Kasten } from '../schilder';
@@ -25,6 +25,8 @@ function ringsum(p: Punkt, w: number, h: number, tief: number, hoch: number, bre
   return [...senkrecht.map(y => [0, y]), [b, 0], [-b, 0], ...senkrecht.flatMap(y => [[w * 0.3, y], [-w * 0.3, y]]), ...[b, -b].flatMap(x => [[x, h * 0.6], [x, -h * 0.6]]), ...senkrecht.flatMap(y => [[w * 0.55, y], [-w * 0.55, y]])].map(([x, y]) => ({ x: p.x + x, y: p.y + y })).filter(q => abstand({ ...q, w, h }, p) <= S.umkreis);
 }
 
+const amPlan = (l: Kriegsbildlage): Kriegsbildlage => { const da = new Set(l.pfeile.flatMap(p => p.art === 'plan' ? p.orte : [])); return { ...l, orte: l.orte.filter(o => da.has(o.nr)), gruppen: [], abgerissen: [] }; };
+
 export class Kriegsschilder {
   /** Was im letzten Bild zu sehen war, für Klicks */
   tafeln: Kriegstafel[] = [];
@@ -32,16 +34,18 @@ export class Kriegsschilder {
 
   treffer(x: number, y: number): { ort: number; gruppe: number | null } | null { const t = this.tafeln.find(k => Math.abs(k.x - x) <= k.w / 2 && Math.abs(k.y - y) <= k.h / 2); return t ? { ort: t.ort, gruppe: t.gruppe } : null; }
 
-  /** `hoehe` ist der Boden, `mitte` die Stelle, an der eine Gruppe gerade zu sehen ist, `abriss` die Mitte einer abgerissenen Strecke */
-  zeichne(c: CanvasRenderingContext2D, k: Kamera, a: Kriegsauftrag, verdeckt: readonly Kasten[], sekunden: number, hoehe: (x: number, y: number) => number, mitte: Mittelpunkt, abriss: (von: number, nach: number) => P | null): Kasten[] {
-    const m = k.massstab, l = a.lage, liste: Tafel[] = [], leute: Kasten[] = [], voll = m >= S.voll, schirm = (x: number, y: number, h: number) => k.aufSchirm(x, h, y);
+  /** `hoehe` ist der Boden, `mitte` die Stelle, an der eine Gruppe gerade zu sehen ist, `abriss` die Mitte einer abgerissenen Strecke, `spur` Punkte auf den Pfeilen des gezeigten Plans. Liegt er da, stehen nur die Namen seiner Orte daneben, damit man ihn sieht. */
+  zeichne(c: CanvasRenderingContext2D, k: Kamera, a: Kriegsauftrag, verdeckt: readonly Kasten[], sekunden: number, hoehe: (x: number, y: number) => number, mitte: Mittelpunkt, abriss: (von: number, nach: number) => P | null, spur: readonly P[] = []): Kasten[] {
+    const m = k.massstab, l = spur.length ? amPlan(a.lage) : a.lage, liste: Tafel[] = [], leute: Kasten[] = [], voll = m >= S.voll, schirm = (x: number, y: number, h: number) => k.aufSchirm(x, h, y);
     if (Math.abs(Math.log(m / (this.bei || 1))) > 0.2) { for (const w of this.merk.values()) w.platz = 0; this.bei = m; }
     this.pfade ??= { infanterie: new Path2D(WAFFEN.infanterie), panzer: new Path2D(WAFFEN.panzer), artillerie: new Path2D(WAFFEN.artillerie) };
     c.save(); c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
     for (const o of l.orte) {
       const p = schirm(o.ort[0], o.ort[1], hoehe(...o.ort)); if (!p.vorn || p.x < 0 || p.y < 0 || p.x > k.breite || p.y > k.hoehe) continue;
-      leute.push({ x: p.x, y: p.y - m * 0.15, w: m * 0.9, h: m * 0.7 }); const t = this.ortstafel(c, a, o, p, m, voll); if (t) liste.push(t);
+      if (!spur.length) leute.push({ x: p.x, y: p.y - m * 0.15, w: m * 0.9, h: m * 0.7 }); if (l.auftrag === o.nr) leute.push({ x: p.x + m * 0.8, y: p.y - m * 0.8, w: m * 0.8, h: m * 0.7 });
+      const t = this.ortstafel(c, a, o, p, m, voll, spur.length > 0); if (t) liste.push(t);
     }
+    for (const q of spur) { const p = schirm(q[0], q[1], hoehe(...q)); leute.push({ x: p.x, y: p.y, w: m * 0.8, h: m * 0.6 }); }
     for (const g of l.gruppen) {
       const q = mitte(g.nr); if (!q || m < S.zeichen) continue; const p = schirm(q.x, q.y, q.h + 0.2); if (!p.vorn || p.x < 0 || p.y < 0 || p.x > k.breite || p.y > k.hoehe) continue;
       leute.push({ x: p.x, y: p.y, w: m * 0.8, h: m * 0.55 }); const gewaehlt = a.wahl === g.ort || g.verbaende.some(v => a.verbaende.includes(v));
@@ -76,9 +80,9 @@ export class Kriegsschilder {
 
   /* ---------- Tafeln ---------- */
 
-  private ortstafel(c: CanvasRenderingContext2D, a: Kriegsauftrag, o: Ortsansicht, p: Punkt, m: number, voll: boolean): Tafel | null {
-    const { gruppen, auftrag, zustand } = a.lage, hier = gruppen.filter(g => g.ort === o.nr && g.tut === 'steht'), ziel = auftrag === o.nr, wichtig = o.umkaempft || o.haupt || ziel || a.wahl === o.nr || a.schwebt === o.nr, name = o.stadt || m >= S.voll || m >= S.namen && (wichtig || o.lager);
-    if (!wichtig && !o.stadt && (m < S.zeichen || !name && !hier.length)) return null;
+  private ortstafel(c: CanvasRenderingContext2D, a: Kriegsauftrag, o: Ortsansicht, p: Punkt, m: number, voll: boolean, plan: boolean): Tafel | null {
+    const { gruppen, auftrag, zustand } = a.lage, hier = plan ? [] : gruppen.filter(g => g.ort === o.nr && g.tut === 'steht'), ziel = auftrag === o.nr, wichtig = o.umkaempft || o.haupt || ziel || a.wahl === o.nr || a.schwebt === o.nr, name = plan || o.stadt || m >= S.voll || m >= S.namen && (wichtig || o.lager);
+    if (!plan && !wichtig && !o.stadt && (m < S.zeichen || !name && !hier.length)) return null;
     const px = voll ? 13 : 12, h1 = px + 7, zeichen = o.umkaempft && o.greiftAn ? 2 : 1, r = name ? 5.5 : 6; c.font = `700 ${px}px ${SCHRIFT}`;
     const nw = name ? c.measureText(o.name).width : 0, vorn = zeichen * (r * 2 + 4) + (ziel ? 13 : 0), z = hier.map(g => this.gruppenzeile(c, g, voll, a.wahl === o.nr || g.verbaende.some(v => a.verbaende.includes(v)), !voll)), unten = voll ? z : [], daneben = voll ? [] : z;
     const w1 = 8 + vorn + nw + (name ? 6 : 0) + daneben.reduce((s, x) => s + x[0], 0), w = Math.max(w1, ...unten.map(x => x[0])), balken = o.umkaempft ? 7 : 0, h = h1 + balken + unten.reduce((s, x) => s + x[1], 0);
@@ -119,8 +123,8 @@ export class Kriegsschilder {
   private kachel(c: CanvasRenderingContext2D, x: number, y: number, b: number, wer: Wer): void { if (wer === 'wir') { c.fillStyle = FARBE.wir; c.fillRect(x - b / 2, y - b / 2, b, b); } else { this.form(c, x, y, b * 0.44, 'die'); c.fillStyle = FARBE.die; c.fill(); } }
   /** Hier kommt nichts mehr durch. */
   private kreuz(c: CanvasRenderingContext2D, x: number, y: number, r: number): void { const s = r * 0.42; c.beginPath(); c.arc(x, y, r - 0.5, 0, 7); c.fillStyle = '#fbf4df'; c.fill(); c.lineWidth = r * 0.28; c.strokeStyle = ROT; c.stroke(); c.beginPath(); c.moveTo(x - s, y - s); c.lineTo(x + s, y + s); c.moveTo(x + s, y - s); c.lineTo(x - s, y + s); c.stroke(); }
-  /** Das Ziel des Generals */
-  private faehnchen(c: CanvasRenderingContext2D, x: number, y: number): void { c.fillStyle = TINTE; c.fillRect(x - 0.8, y - 6.5, 1.8, 13); c.fillStyle = ROT; c.beginPath(); c.moveTo(x + 1, y - 6.5); c.lineTo(x + 9.5, y - 3); c.lineTo(x + 1, y + 0.5); c.closePath(); c.fill(); }
+  /** Das Ziel des Generals, gelb wie der Wimpel auf dem Land und auf seiner Karte */
+  private faehnchen(c: CanvasRenderingContext2D, x: number, y: number): void { c.fillStyle = TINTE; c.fillRect(x - 0.8, y - 6.5, 1.8, 13); c.fillStyle = GELB; c.strokeStyle = TINTE; c.lineWidth = 1.1; c.beginPath(); c.moveTo(x + 1, y - 6.5); c.lineTo(x + 9.5, y - 2.5); c.lineTo(x + 1, y + 1.5); c.closePath(); c.fill(); c.stroke(); }
   /** Kurze Spitze zur Stelle, zu der die Tafel gehört. Nie länger als ein paar Bildpunkte */
   private zipfel(c: CanvasRenderingContext2D, k: Kriegstafel, t: Tafel): void {
     if (abstand(k, t.an) < 8 || t.auf[0] === 'x') return; const dx = t.an.x - k.x, dy = t.an.y - k.y, unten = Math.abs(dy) > k.h / 2, x = unten ? Math.min(k.x + k.w / 2 - 10, Math.max(k.x - k.w / 2 + 10, t.an.x)) : k.x + Math.sign(dx) * (k.w / 2 - 1), y = unten ? k.y + Math.sign(dy) * (k.h / 2 - 1) : Math.min(k.y + k.h / 2 - 8, Math.max(k.y - k.h / 2 + 8, t.an.y)), n = Math.hypot(t.an.x - x, t.an.y - y) || 1, ex = (t.an.x - x) / n, ey = (t.an.y - y) / n;

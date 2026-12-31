@@ -78,9 +78,9 @@ export class Landhaut {
   seite(x: number, y: number): number { const v = this.bei(this.linie, x, y); return Number.isNaN(v) ? -WEIT : v; }
 }
 
-export type Ring = { x: number; y: number; r: number; art: 'zeiger' | 'wahl' | 'kessel' | 'auftrag' };
+export type Ring = { x: number; y: number; r: number; art: 'zeiger' | 'wahl' | 'kessel' };
 export type Beule = { x: number; y: number; r: number; /** Über 0 geht das Land an den Gegner */ hub: number };
-const ARTEN: Readonly<Record<Ring['art'], number>> = { zeiger: 1, wahl: 2, kessel: 3, auftrag: 4 }, leer = (n: number): Vector4[] => Array.from({ length: n }, () => new Vector4());
+const ARTEN: Readonly<Record<Ring['art'], number>> = { zeiger: 1, wahl: 2, kessel: 3 }, leer = (n: number): Vector4[] => Array.from({ length: n }, () => new Vector4());
 
 export class Kriegsland {
   readonly gruppe = new Group(); readonly haut: Landhaut;
@@ -92,8 +92,8 @@ export class Kriegsland {
     this.bild = new DataTexture(new Uint16Array(h.breit * h.hoch * 4), h.breit, h.hoch, RGBAFormat, HalfFloatType); this.bild.minFilter = this.bild.magFilter = LinearFilter; this.bild.wrapS = this.bild.wrapT = ClampToEdgeWrapping;
     this.werte.uFront.value = this.bild; this.werte.uFeld.value.set(x0, y0, x1 - x0, y1 - y0);
     const form = this.netz(relief);
-    // Zweimal dieselbe Haut: einmal auf dem Boden, einmal blasser über allem, was davorsteht. So bleibt die Farbe auch im dichten Wald zu sehen.
-    this.stoffe = [0, 1].map(durch => new ShaderMaterial({ uniforms: { ...this.werte, uDurch: { value: durch } }, transparent: true, depthWrite: false, ...(durch ? { depthFunc: GreaterDepth } : { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), vertexShader: 'varying vec2 vO; void main() { vO = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: LAND }));
+    // Zweimal dieselbe Haut: einmal auf dem Boden, einmal blasser über allem, was davorsteht. So bleibt die Farbe auch im dichten Wald zu sehen. Steht der Berg selbst davor, scheint nichts durch.
+    this.stoffe = [0, 1].map(durch => new ShaderMaterial({ uniforms: { ...this.werte, uDurch: { value: durch } }, transparent: true, depthWrite: false, ...(durch ? { depthFunc: GreaterDepth } : { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), vertexShader: 'attribute float berg; uniform float uDurch; varying vec2 vO; varying float vOffen; void main() { vO = position.xz; vec3 z = cameraPosition - position; vOffen = 1.0 - uDurch * (1.0 - smoothstep(0.0, 0.2, z.y / length(z.xz) - berg)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: LAND }));
     for (const s of this.stoffe) { const m = new Mesh(form, s); m.renderOrder = 2.2; m.frustumCulled = false; this.gruppe.add(m); }
   }
   /** Dasselbe Gitter mit denselben Dreiecken wie der Boden, aber nur im eigenen Land. Auf Wasser liegt die Haut auf dem Spiegel. */
@@ -104,7 +104,9 @@ export class Kriegsland {
       const x = (i0 + i + 0.5) / NETZ - 0.5, y = (j0 + j + 0.5) / NETZ - 0.5; if (this.haut.drin(Math.min(x, x1 - 0.01), Math.min(y, y1 - 0.01)) < -0.3) continue;
       const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; index.push(...((i0 + i + j0 + j) % 2 ? [a, c, b, b, c, d] : [a, c, d, a, d, b]));
     }
-    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setIndex(index); return g;
+    // Wie steil der Boden in Richtung Kamera, also nach Süden und leicht nach Osten, höchstens ansteigt.
+    const berg = new Float32Array(pos.length / 3); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const a = j * (nx + 1) + i; for (let k = 1; k <= 3 * NETZ && j + k <= ny; k++) { const b = (j + k) * (nx + 1) + Math.min(nx, i + Math.round(k * 0.16)); berg[a] = Math.max(berg[a], (pos[b * 3 + 1] - pos[a * 3 + 1]) * NETZ / k); } }
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('berg', new BufferAttribute(berg, 1)); g.setIndex(index); return g;
   }
   /** Neue Linien. Die alte wandert hinüber, statt zu springen. */
   ziehe(lage: Kriegsbildlage, sofort: boolean): Zug[] {
@@ -125,7 +127,7 @@ export class Kriegsland {
 
 /** t.r neue Linie, t.g Weg auf ihr, t.b Tiefe im eigenen Land, t.a alte Linie. Außerhalb des Landes wird nichts gemalt. */
 const LAND = /* glsl */`
-  uniform sampler2D uFront; uniform vec4 uFeld, uBeule[${KRIEGSBILD.beulen}], uRing[${KRIEGSBILD.ringe}]; uniform float uGross, uRuhe, uUhr, uNacht, uMisch, uDurch; varying vec2 vO;
+  uniform sampler2D uFront; uniform vec4 uFeld, uBeule[${KRIEGSBILD.beulen}], uRing[${KRIEGSBILD.ringe}]; uniform float uGross, uRuhe, uUhr, uNacht, uMisch, uDurch; varying vec2 vO; varying float vOffen;
   vec4 lege(vec4 u, vec3 f, float a) { return vec4(mix(u.rgb * u.a, f, a) / max(0.001, u.a + a * (1.0 - u.a)), u.a + a * (1.0 - u.a)); }
   void main() {
     vec4 t = texture2D(uFront, (vO - uFeld.xy) / uFeld.zw);
@@ -141,8 +143,8 @@ const LAND = /* glsl */`
     for (int i = 0; i < ${KRIEGSBILD.ringe}; i++) {
       vec4 k = uRing[i]; if (k.w < 0.5) continue; vec2 e = vO - k.xy; float l = length(e), wl = fwidth(l) + 0.003, winkel = atan(e.y, e.x) / 6.28318, dick = (k.w > 2.5 ? 0.055 : 0.042) * g;
       float ring = 1.0 - smoothstep(dick, dick + wl, abs(l - k.z)), dunkel = 1.0 - smoothstep(dick + 0.035 * g, dick + 0.035 * g + wl, abs(l - k.z));
-      float strich = k.w > 2.5 ? smoothstep(0.3, 0.34, abs(fract(winkel * (k.w > 3.5 ? 10.0 : 12.0) + (k.w > 3.5 ? uUhr * 0.12 : 0.0)) - 0.5) * 2.0) : 1.0;
-      vec3 farbe = k.w < 1.5 ? vec3(1.0, 0.97, 0.86) : k.w < 2.5 ? vec3(1.0, 0.85, 0.29) : k.w < 3.5 ? vec3(0.93, 0.16, 0.1) : vec3(1.0, 0.85, 0.29);
+      float strich = k.w > 2.5 ? smoothstep(0.3, 0.34, abs(fract(winkel * 12.0) - 0.5) * 2.0) : 1.0;
+      vec3 farbe = k.w < 1.5 ? vec3(1.0, 0.97, 0.86) : k.w < 2.5 ? vec3(1.0, 0.85, 0.29) : vec3(0.93, 0.16, 0.1);
       f = lege(f, vec3(0.06, 0.09, 0.09), dunkel * strich * 0.7); f = lege(f, farbe, ring * strich * (0.85 + 0.15 * sin(uUhr * 3.0)));
     }
     // Die Linie selbst. Während sie wandert und wenn die Waffen schweigen, hat sie keine Zacken.
@@ -150,6 +152,6 @@ const LAND = /* glsl */`
     float linie = mix(breit, zacke, sein), kern = 1.0 - smoothstep(linie, linie + w, a), schwarz = 1.0 - smoothstep(linie + 0.04 * g, linie + 0.04 * g + w, a);
     float ganz = mix(1.0, step(fract(t.g / 0.5), 0.6), step(0.5, uRuhe)), nah = 1.0 - 0.25 * uDurch;
     f = lege(f, vec3(0.05, 0.08, 0.09), schwarz * 0.85 * nah * ganz); f = lege(f, mix(vec3(1.0, 0.98, 0.9), vec3(1.0, 0.62, 0.2), smoothstep(breit, breit + w, d) * (1.0 - uRuhe)), kern * nah * ganz);
-    f.rgb *= 1.0 - 0.3 * uNacht; f.a *= innen; if (f.a < 0.01) discard;
+    f.rgb *= 1.0 - 0.3 * uNacht; f.a *= innen * vOffen; if (f.a < 0.01) discard;
     gl_FragColor = f;
   }`;

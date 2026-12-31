@@ -4,7 +4,7 @@ import { STUFEN, type Grafikstufe } from '../src/ansicht/grafikstufen';
 import { Kamera } from '../src/ansicht/kamera';
 import { Kriegsbild } from '../src/ansicht/krieg/kriegsbild';
 import { Landhaut, Zug } from '../src/ansicht/krieg/kriegsland';
-import { fahne, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp, verhau } from '../src/ansicht/krieg/kriegsmodelle';
+import { fahne, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp, verhau, zielwimpel } from '../src/ansicht/krieg/kriegsmodelle';
 import { abstand, type Kriegstafel } from '../src/ansicht/krieg/kriegsschilder';
 import type { Wirkung } from '../src/ansicht/schlacht/wirkung';
 import { Relief } from '../src/ansicht/relief';
@@ -57,7 +57,7 @@ describe('Land und Linie', () => {
 
 describe('Kriegsbild', () => {
   it('Jede Form hat Farbe, Licht, Richtung und keine kaputten Punkte', () => {
-    const formen: BufferGeometry[] = [trupp(false), trupp(true), posten(false), posten(true), panzer(), geschuetz(), laster(), fahne(0), fahne(1), fahne(2), graben().geometrie(), verhau().geometrie(), lager().geometrie(), mahnmal().geometrie(), ...ORTSBAUTEN.map(id => ortsmodell(id)!.geometrie())];
+    const formen: BufferGeometry[] = [trupp(false), trupp(true), posten(false), posten(true), panzer(), geschuetz(), laster(), fahne(0), fahne(1), fahne(2), zielwimpel(), graben().geometrie(), verhau().geometrie(), lager().geometrie(), mahnmal().geometrie(), ...ORTSBAUTEN.map(id => ortsmodell(id)!.geometrie())];
     for (const f of formen) for (const m of ['position', 'normal', 'color', 'licht']) { const a = f.attributes[m]; expect(a.count).toBe(f.attributes.position.count); expect((a.array as Float32Array).every(Number.isFinite)).toBe(true); }
     expect(ortsmodell('nuernberg')).toBeNull();
   });
@@ -68,6 +68,11 @@ describe('Kriegsbild', () => {
       for (const m of [innen(b).boegen, innen(b).wege]) for (const [name, z] of m) for (const q of z?.reihe(0.1) ?? []) expect(imLand(q.x, q.y), `Zug ${name} ${q.x} ${q.y}`).toBe(true);
       b.gibFrei();
     }
+  });
+  it('Der Wimpel über dem Ziel steht bei jedem Ort im Land, und es ist nie die Fahne einer Seite', () => {
+    const b = neu(), l = alle[0], r = (b as unknown as { r: Record<string, { netz: InstancedMesh }> }).r, da = (x: string): number => r[x].netz.count; zeige(b, { ...l, auftrag: null }, 0); const [wir, die] = [da('wir'), da('die')]; expect(da('ziel')).toBe(0);
+    for (const o of l.orte) { zeige(b, { ...l, auftrag: o.nr }, 0); const a = r.ziel.netz.instanceMatrix.array; expect([da('ziel'), da('wir'), da('die')]).toEqual([1, wir, die]); expect(innen(b).land.haut.drin(a[12], a[14]), o.id).toBeGreaterThan(0); }
+    b.gibFrei();
   });
   it('Auch wenn überall gestürmt wird, brennt nichts jenseits der gemalten Grenze', () => {
     const b = neu(), w = innen(b).wirkung as unknown as Record<string, (...a: number[]) => void>, weg: string[] = []; let n = 0;
@@ -84,8 +89,13 @@ describe('Kriegsbild', () => {
   });
   it('Vom Gegner steht da, was die Lage sagt, mehr nicht', () => {
     const b = neu(); let geschaetzt = 0;
-    for (const l of kriege[1]) { zeige(b, l, 0, { ruhig: true }); for (const g of l.gruppen) { const f = [...innen(b).figuren].filter(([name]) => name.startsWith(`${g.nr} `)); expect(f.length).toBe(Math.min(KRIEGSBILD.hoechstens, g.zahl * KRIEGSBILD.jeVerband.schoen)); if (!g.genau) { geschaetzt++; for (const [, x] of f) expect(x.art).toBe('infanterie'); } } }
+    for (const l of kriege[1]) { zeige(b, l, 0, { ruhig: true }); for (const g of l.gruppen) { const f = [...innen(b).figuren].filter(([name]) => name.startsWith(`${g.nr} `)); expect(f.length).toBeGreaterThan(0); expect(f.length).toBeLessThanOrEqual(Math.min(KRIEGSBILD.hoechstens, g.zahl * KRIEGSBILD.jeVerband.schoen)); if (!g.genau) { geschaetzt++; for (const [, x] of f) expect(x.art).toBe('infanterie'); } } }
     expect(geschaetzt).toBeGreaterThan(5); b.gibFrei();
+  });
+  it('Truppen stehen nebeneinander, nicht ineinander', () => {
+    const b = neu(); let zusammen = 0, eng = 0;
+    for (const l of alle) { zeige(b, l, 0, { ruhig: true }); const f = [...innen(b).figuren.values()]; zusammen += f.length; eng += f.filter((p, i) => f.some((q, j) => j < i && Math.hypot(p.x - q.x, p.y - q.y) < 0.2)).length; }
+    expect(zusammen).toBeGreaterThan(5000); expect(eng / zusammen).toBeLessThan(0.01); b.gibFrei();
   });
   it('In Ruhe steht jedes Bild still', () => {
     const l = kriege[1][15], b = neu(), bild = (): number[] => { const z: number[] = []; b.gruppe.traverse(o => { if (o instanceof InstancedMesh && o.visible) z.push(o.count, ...o.instanceMatrix.array.slice(0, o.count * 16)); }); return z; };
