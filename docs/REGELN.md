@@ -1396,6 +1396,7 @@ Eines je Amtszeit, höchstens drei in einer Partie, und erst wieder nach dem nä
 - **Bezahlt** wird nur, wenn danach noch 20 Geld in der Kasse sind. Sonst steht der Kran still, und es geht weiter, sobald Geld da ist. Fehlendes Material kauft der Bau zum Preis des Weltmarkts dazu
 - **Material sehen:** Im Buch steht auf jeder Karte, was eine Stufe braucht, und darunter, was im Lager liegt. Am Bauplatz steht, welche Stufe wann was braucht, was davon fehlt und was der Kauf heute kosten würde
 - **Auskunft am Bauplatz:** Ein Klick auf Baustelle, Fahrbahn oder das fertige Werk zeigt Stufe, Grund für einen Stillstand, Vorteil, Ausgaben und Termin. Dort lässt sich der Bau anhalten und wieder aufnehmen. Beides kostet nichts
+- **Rat:** Empfohlen wird das günstigste Werk, aber nur, wenn das Geld dafür da ist. Reicht es für keines, steht am günstigsten, was es kostet, wie viel fehlt und in welchem Monat es reicht, wenn es so weitergeht wie zuletzt
 - **Halber Vorteil** nach drei Stufen, der ganze am Ende
 - **Beifall:** je Stufe 1,5 Punkte bei allen, für das fertige Werk 5. Beides klingt ab. Anhalten und Weiterbauen bringt nichts
 - **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Escape legt sie weg wie „Später“. Nach dem Schnitt fährt die Kamera so weit zurück, dass das ganze Werk zu sehen ist, und 18 Sekunden lang legt sich keine Akte darüber, bei jedem Tempo. Auf der Karte wird in jedem Fall gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen
@@ -1453,7 +1454,18 @@ Drei Fragen kommen in dieser Partie genau einmal, immer nach dem ersten Wahlsieg
 | | Ja, nur Freiwillige | 60 Geld, Arbeiter −4, Bauern −1, Unternehmer +4, 24 Monate lang Arbeiter −0,5 und Unternehmer +1,5 |
 | | Ja, mit Wehrpflicht | 30 Geld, Arbeiter −5, Bauern −3, Unternehmer +6, 24 Monate lang Arbeiter −0,5 und Unternehmer +2,5 |
 
-Schon mit der Ankündigung der Armeefrage ist bei Bremen ein Feld von 2×2 vermessen, dort baut niemand mehr. Auf der Karte ist davon noch nichts zu sehen.
+Schon mit der Ankündigung der Armeefrage ist bei Bremen ein Feld von 2×2 vermessen, dort baut niemand mehr. Vorher und nachher ist es auf der Karte zu sehen:
+
+| Wann | Was bei Bremen steht |
+|---|---|
+| ab der Ankündigung | vier Pflöcke mit einer Schnur und zwei Leute beim Vermessen |
+| nach „Nein“ | der Sportplatz: Aschenbahn, Tore, Tribüne und Vereinsheim |
+| nach „Ja“ | eine Baustelle, mit der ersten Division die Kaserne: drei Häuser um einen Hof, Fahne in Landesfarben, Schranke, zwei Laster |
+| ab der zweiten Division | mehr Leute im Hof, mehr Licht und mehr Alltag, von Fahrrädern bis zur Wäscheleine |
+
+Waffen und Abzeichen sind nirgends zu sehen. Ein Klick auf das Feld zeigt, was es ist, bei der Kaserne auch Stand, Kosten und den Knopf zum Anhalten.
+
+**Ein eigenes Blatt:** Die Armeefrage liegt nicht als gewöhnliche Akte auf dem Tisch, sondern als Schreiben der Westmächte. Links stehen je zwei Stimmen dafür und dagegen und die Zahl der Westmächte mit jedem Grund, rechts die vier Antworten. Einen Rat des Kabinetts gibt es dazu nicht. Entschieden ist erst mit dem Knopf unten, und wer das Blatt weglegt, findet die Frage oben am Rand und im Büro wieder.
 
 **Der Kuchen kommt an den Tisch:** Der Aufschwung ist die Sitzung der zweiten Amtszeit, sobald zwei Stühle besetzt sind. Es gelten dieselben Regeln wie beim Lohnstreit (Abschnitt 24). Nur abgeben lässt sie sich nicht. Der Lohnstreit ist ab dem ersten Wahlsieg eine Akte wie jede andere beim Minister für Inneres.
 
@@ -1478,7 +1490,7 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 - **Kein Zurück:** Der Aufbau lässt sich anhalten und wieder aufnehmen, aufgelöst wird die Armee nicht. Nach einer Abwahl im freien Spiel bleibt sie, wie sie ist, und der Sold läuft weiter
 - **Im Krieg** kommt keine Division dazu. Wie viele nach einem Feldzug übrig sind, sagt der Feldzug (`setzeDivisionen`)
 - **Zeitleiste:** Die nächste Division steht mit Monat darin
-- „Später doch Ja“ und „Anhalten“ kennt die Logik schon (Befehle `armee` und `wehrHalt`), einen Knopf dafür gibt es noch nicht
+- **Im Büro** hat die Armee eine Zeile auf dem Blatt „Haushalt“: wie viele Divisionen es gibt, was sie im Monat kosten und bringen und wann die nächste kommt, dazu „Anhalten“ oder „Weiter aufbauen“ (Befehl `wehrHalt`). Gibt es noch keine, schlägt „Armee aufstellen“ das Blatt mit beiden Ja noch einmal auf, mit allen Bedingungen und Folgen (Befehl `armee`)
 
 ### Dein Wort und die Gegenseite
 
@@ -1627,7 +1639,7 @@ Wer gestürzt ist, zählt bei „gewonnen“ als verloren und fehlt im Mittel. B
 
 **Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so: Bei fünf Startwerten mit Rat der Beraterin waren es 3 bis 11 von 42 Monaten, mit einem Werk 3 bis 23. Die Fabriken standen dabei nicht spürbar öfter still, Stein ging nie aus, und keine der Partien ging verloren. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine. Wer ohne Rat spielt und schon taumelt, fällt mit einem Werk einige Monate früher: Von drei solchen Partien stürzte eine statt mit 61 mit 57 oder 58 Monaten, eine hielt ohne Werk durch und stürzte mit einem.
 
-**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Auf dem Feld bei Bremen ist noch nichts zu sehen, und für „später doch Ja“ und das Anhalten des Aufbaus fehlt der Knopf. Das Urteil ist in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
+**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Im freien Spiel nach einer Abwahl verschwinden Pflöcke und Sportplatz wieder, die Kaserne bleibt. Das Urteil ist in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
 
 ## 27. Krieg auf der Karte
 
