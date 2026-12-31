@@ -14,7 +14,7 @@ export const REDNERLISTE: readonly Redner[] = ['ich', 'minister', 'baustelle'];
 export const ANTRITT = {
   /** So viele Monate kommt nach dem Wahltag keine Akte */
   ruhe: 3,
-  ueberschrift: 'Vier weitere Jahre', bildunterschrift: 'Die Vereidigung. Das Foto hast du gemacht, es war sonst keiner da.',
+  ueberschrift: 'Vier weitere Jahre', bildunterschrift: 'Die Vereidigung.', bildwitz: 'Das Foto hast du gemacht, es war sonst keiner da.',
   leer: 'Der Stuhl {seite} ist frei.', leerWitz: 'Er hat am wenigsten geredet und liegt in Umfragen vorn.', keiner: 'Der Stuhl ist frei.',
   ziel: 'Bis zur Wahl im {monat} leben die Leute besser als heute. Und eines steht, das bleibt.',
   wuensche: 'Was die Leute jetzt wollen', beraterin: 'Vier Jahre. Diesmal wissen wir, wo die Stifte liegen.',
@@ -106,7 +106,7 @@ export type Werk = keyof typeof WERKE;
 export const WERKLISTE = Object.keys(WERKE) as Werk[];
 export const werkwerte = (w: Werk): Werkwerte => WERKE[w];
 export const WERKTEXTE = {
-  ueberschrift: 'Seite {n} ist noch leer. Was baust du?', fuss: 'Fehlt Geld, steht der Kran still. Kaputt geht nichts.', bauen: '{titel} bauen', spaeter: 'Später entscheiden',
+  ueberschrift: 'Seite {n} ist noch leer. Was baust du?', unterzeile: 'Such dir eines aus. Es braucht gut drei Jahre, und danach steht es für immer.', fuss: 'Fehlt Geld, steht der Kran still. Kaputt geht nichts.', bauen: '{titel} bauen', spaeter: 'Später entscheiden',
   offen: 'Seite {n} ist noch leer. Du kannst ein großes Werk beginnen.', rat: 'Rat des Kabinetts', ratAllein: 'Rat der Beraterin', zuSpaet: 'Bis zur Wahl wird das nicht mehr fertig.',
   nuechtern: '{werk} ist fertig', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
 };

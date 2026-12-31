@@ -80,7 +80,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     if (e.ctrlKey || e.metaKey || e.altKey || ziel instanceof HTMLInputElement || ziel instanceof HTMLSelectElement) return;
     // Der Ton klingt auch im Menü und am Wahlabend, also muss er sich dort abschalten lassen.
     if ((e.key === 'l' || e.key === 'L') && !e.repeat) { leitstand.ton.schalte(); return; }
-    if (leitstand.menue.offen || leitstand.ende.offen) return;
+    if (leitstand.menue.offen || leitstand.ende.offen || leitstand.buch.offen) return;
     // Im Studio sind 1 bis 3 die Antworten.
     if (leitstand.duell.offen) return;
     // Das Gefecht hat seine eigenen Tasten.

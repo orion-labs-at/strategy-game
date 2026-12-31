@@ -2,13 +2,15 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagebericht } from './lagebericht';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
+import { werkort } from '../ansicht/werke';
 import {
-  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
+  AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware, type Werk, type Werkbild,
 } from '../schnittstelle';
 import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
 import { Baumenue } from './baumenue';
 import { Berater } from './berater';
+import { Buch } from './buch';
 import { Kabinettsleiste } from './leiste';
 import { Depeschen } from './depeschen';
 import { Duell } from './duell';
@@ -44,6 +46,8 @@ const GANZES_LAND = 110;
 const ARBEITSNAH = 27;
 /** Hier füllt eine Innenstadt das Bild. */
 const STADTNAH = 15;
+/** So nah fährt die Kamera an ein großes Werk heran. */
+const WERKNAH = 13;
 /** Ist der empfohlene Platz verdeckt, darf der Ersatz höchstens so viele Felder weit weg liegen und so viel vom Ertrag behalten. */
 const ERSATZ = { weit: 7, ertrag: 0.85 };
 /** Was unter Büro und Weltkarte liegt und dort weder Maus noch Tastatur braucht */
@@ -79,6 +83,8 @@ export class Leitstand {
   readonly markt: Marktfenster;
   readonly warum: Warumfenster;
   readonly ende: Ende;
+  /** Geschichtsbuch: Hier wählst du nach dem Wahlsieg dein großes Werk. */
+  readonly buch: Buch;
   /** Das Radiostudio vor der Wahl */
   readonly duell: Duell;
   /** Die Stadtschlacht aus dem Startmenü. Sie rührt die Partie nicht an. */
@@ -93,9 +99,11 @@ export class Leitstand {
   /** Podest der Gegenseite auf der Karte. Dasselbe Objekt, solange sich nichts ändert */
   kundgebung: Kundgebung | null = null;
   private podestFuer = '';
+  /** Große Werke der zweiten Amtszeit */
+  werke: readonly Werkbild[] = [];
   readonly ton: Ton;
   /** Durch diese Tür kommt alles, was sich von selbst zeigt. */
-  readonly schlange = new Schlange(() => this.gedaempft, () => this.akte.offen || this.duell.offen);
+  readonly schlange = new Schlange(() => this.gedaempft, () => this.akte.offen || this.duell.offen || this.buch.offen);
   /** Was in dieser Sitzung von dir selbst kam: Monate mit eigener Antwort und Städte mit eigenem Stadtbild */
   readonly selbst = { monate: new Set<number>(), staedte: new Set<string>() };
   /** Kartenebene Stimmung und der Wechsel von Tag und Nacht. Beides ist nur Anzeige. */
@@ -152,6 +160,7 @@ export class Leitstand {
     this.warum = new Warumfenster(this);
     this.ende = new Ende(this);
     this.duell = new Duell(this);
+    this.buch = new Buch(this);
     this.berater = new Berater(this);
     this.leiste = new Kabinettsleiste(this);
     this.akte = new Entscheidungskarte(this);
@@ -189,7 +198,7 @@ export class Leitstand {
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.gefecht.offen && !this.akte.haelt && !this.staat.auftritt && !this.staat.tagt; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.buch.offen && !this.duell.offen && !this.gefecht.offen && !this.akte.haelt && !this.staat.auftritt && !this.staat.tagt; }
 
   /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {
@@ -231,7 +240,7 @@ export class Leitstand {
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
       ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [], kurioses: this.kurioses.bilder, umzug: this.kurioses.umzug, kundgebung: this.kundgebung,
-      schnaps: this.spiel.schnapslage(), freieSicht: !this.verdeckt && !this.akte.offen && !this.menue.offen && !this.ende.offen && !this.warum.wert,
+      schnaps: this.spiel.schnapslage(), werke: this.werke, freieSicht: !this.verdeckt && !this.akte.offen && !this.menue.offen && !this.ende.offen && !this.buch.offen && !this.warum.wert,
     });
     if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage, this.stimmung); }
     this.zeigertext.aktualisiere();
@@ -248,6 +257,7 @@ export class Leitstand {
   zeigeAn(t = performance.now()): void {
     this.naechsteAnzeige = t + 120;
     this.lage = this.spiel.lage();
+    this.werke = this.spiel.werke();
     this.holeKabinett();
     this.suchePodest();
     if (this.auswahl && !this.lage.gebaeude.some(g => g.nr === this.auswahl)) this.auswahl = 0;
@@ -410,6 +420,17 @@ export class Leitstand {
     const b = this.buehne.schnapsblick(was);
     if (b) this.kamera.fahreZu(b.x, b.y, b.entfernung, this.ruhig.matches);
     if (was === 'rakete') this.buehne.zeigeStart();
+  }
+
+  /** Fährt zur Baustelle eines großen Werks. */
+  zeigeWerk(was: Werk): void {
+    const w = this.werke.find(x => x.was === was);
+    if (!w) return;
+    const { x, y } = werkort(w, this.karte);
+    this.staat.schalte(false); this.markt.schalte(false); this.schalteKarte(false);
+    if (this.stimmung) this.schalteStimmung(false);
+    this.vorher = null;
+    this.kamera.fahreZu(x, y, WERKNAH, this.ruhig.matches);
   }
 
   /** Schlägt die Akte mit der offenen Entscheidung auf */
@@ -602,6 +623,7 @@ export class Leitstand {
     this.staat.vergiss();
     this.ende.vergiss();
     this.duell.vergiss();
+    this.buch.vergiss();
     this.ton.vergiss();
     this.zeigeAn();
     this.ersterBlick();

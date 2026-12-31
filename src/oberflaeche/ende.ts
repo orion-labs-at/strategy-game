@@ -94,6 +94,7 @@ export class Ende {
       fuss.append(...echte(knoepfe));
       fuss.querySelector<HTMLElement>('.haupt')?.focus({ preventScroll: true });
     };
+    if (this.leitstand.buch.wartet) this.leitstand.buch.bereite();
     maleWahlkarte(bild, karte, lage.staat, w.bezirke, fertig);
     this.oeffne('Wahlabend', el('header', {}, el('h1', {}, 'Wahlabend'), el('p', { class: 'unterzeile' }, `Westdeutschland hat gewählt, ${w.datum}`)),
       spalten, fuss);
@@ -111,7 +112,7 @@ export class Ende {
     return {
       mitte: [el('p', { class: 'stempel' }, 'Gewählt'), el('p', {}, `Das Land gibt dir vier weitere Jahre. Deine Partei, der Aufbaubund, hat jetzt ${sitze} von 100 Sitzen.${sitze > 50 ? '' : ' Für Gesetze brauchst du auch andere Parteien.'} Am stärksten warst du ${wo(stark)}, am schwächsten ${wo(schwach)}.`), this.kabinett(), this.gegenseite(), this.lehre(), this.titel()],
       rechts: this.rechnung(),
-      fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren'), el('button', { class: 'taste', onclick: () => { this.dialog.close(); this.leitstand.schalteStaat(true, 'presse'); } }, 'Was die Zeitungen schreiben')],
+      fuss: [this.leitstand.buch.wartet ? el('button', { class: 'taste haupt', onclick: () => { this.dialog.close(); this.leitstand.buch.oeffne(); } }, 'Ins Geschichtsbuch') : null, el('button', { class: `taste${this.leitstand.buch.wartet ? '' : ' haupt'}`, onclick: () => this.dialog.close() }, 'Weiter regieren'), el('button', { class: 'taste', onclick: () => { this.dialog.close(); this.leitstand.schalteStaat(true, 'presse'); } }, 'Was die Zeitungen schreiben')],
     };
   }
 

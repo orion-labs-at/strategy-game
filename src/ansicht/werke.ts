@@ -60,6 +60,15 @@ export function rohbau(bau: (m: Modell) => void, stoff: Material, schatten: Mate
   return netz;
 }
 
+/** Mitte der Baustelle in Feldern. Die Autobahn beginnt neben der alten Straße von Hannover nach Frankfurt. */
+export function werkort(w: Werkbild, karte: Karte): { x: number; y: number } {
+  const n = karte.breite, seite = Math.sqrt(w.felder.length);
+  if (w.feld >= 0) return { x: w.feld % n + (seite - 1) / 2, y: Math.floor(w.feld / n) + (seite - 1) / 2 };
+  const [von, nach] = ['Hannover', 'Frankfurt'].map(name => karte.staedte.find(s => s.name === name)!.feld), s = strassen(karte).find(({ felder }) => [von, nach].every(f => f === felder[0] || f === felder.at(-1)));
+  const punkte = s ? s.felder[0] === von ? s.punkte : [...s.punkte].reverse() : [{ x: von % n + 1, y: Math.floor(von / n) + 1 }, { x: von % n + 1, y: Math.floor(von / n) + 2 }], i = Math.min(ANFANG, punkte.length - 2), a = punkte[i], b = punkte[i + 1], l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  return { x: a.x + (b.y - a.y) / l * NEBEN, y: a.y - (b.x - a.x) / l * NEBEN };
+}
+
 interface Stand { was: Werk; feld: number; gruppe: Group; netz: InstancedMesh | null; schnitt: InstancedBufferAttribute; baustelle: Mesh; geraet: { netz: Mesh; stelle: Geraet['stelle'] } | null; zeigt: number; lauf: number; fertig: boolean }
 
 export class Werke {
@@ -113,20 +122,12 @@ export class Werke {
     return s;
   }
 
-  /** Auf den höchsten Punkt des Grundstücks, damit am Hang nichts im Boden steckt. Die Autobahn beginnt neben der alten Straße. */
+  /** Auf den höchsten Punkt des Grundstücks, damit am Hang nichts im Boden steckt */
   private stelle({ position }: Group, w: Werkbild, karte: Karte): void {
-    const n = karte.breite;
-    if (w.feld < 0) {
-      const [von, nach] = ['Hannover', w.stadt].map(name => karte.staedte.find(s => s.name === name)!.feld), s = strassen(karte).find(({ felder }) => [von, nach].every(f => f === felder[0] || f === felder.at(-1)));
-      const punkte = s ? s.felder[0] === von ? s.punkte : [...s.punkte].reverse() : [{ x: von % n + 1, y: Math.floor(von / n) + 1 }, { x: von % n + 1, y: Math.floor(von / n) + 2 }], i = Math.min(ANFANG, punkte.length - 2), a = punkte[i], b = punkte[i + 1], l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      const x = a.x + (b.y - a.y) / l * NEBEN, y = a.y - (b.x - a.x) / l * NEBEN;
-      position.set(x, this.relief.hoehe(x, y), y);
-      return;
-    }
-    const seite = Math.sqrt(w.felder.length), x = w.feld % n + (seite - 1) / 2, y = Math.floor(w.feld / n) + (seite - 1) / 2, weit = seite / 2 - 0.06;
+    const { x, y } = werkort(w, karte), weit = Math.sqrt(w.felder.length) / 2 - 0.06;
     let hoch = -Infinity;
-    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) hoch = Math.max(hoch, this.relief.hoehe(x + dx * weit / 2, y + dy * weit / 2));
-    position.set(x, Math.min(hoch, this.relief.hoehe(x, y) + 0.24), y);
+    if (w.feld >= 0) for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) hoch = Math.max(hoch, this.relief.hoehe(x + dx * weit / 2, y + dy * weit / 2));
+    position.set(x, w.feld < 0 ? this.relief.hoehe(x, y) : Math.min(hoch, this.relief.hoehe(x, y) + 0.24), y);
   }
 
   /** Neue Partie: alles weg, auch von der Grafikkarte */

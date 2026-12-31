@@ -21,6 +21,7 @@ interface Wunsch { was: string; seit: number; ab: number; zuletzt: number }
 export class Schlange {
   private readonly warten = new Map<Einblendung, Wunsch>();
   private freiAb = -Infinity;
+  private stilleBis = -Infinity;
 
   /** `ruhig`: Wer alles sehen will, bekommt alles sofort. `belegt`: Eine offene Akte lässt niemanden vorbei. */
   constructor(private readonly ruhig: () => boolean, private readonly belegt: () => boolean, private readonly uhr: () => number = () => performance.now()) {}
@@ -33,13 +34,13 @@ export class Schlange {
     this.warten.set(art, w);
     if (jetzt - w.seit > (art === 'zeitung' ? ZEITUNG_GEDULD : GEDULD) && !BLEIBT.includes(art)) { this.warten.delete(art); return 'vorbei'; }
     for (const [a, x] of this.warten) if (t - x.zuletzt > WEG_MS) this.warten.delete(a);
-    if (t < this.freiAb || t - w.ab < BEDENKEN_MS || this.belegt() || RANG.slice(0, RANG.indexOf(art)).some(a => this.warten.has(a))) return 'warte';
+    if (t < this.freiAb || t < this.stilleBis && art !== 'dringend' || t - w.ab < BEDENKEN_MS || this.belegt() || RANG.slice(0, RANG.indexOf(art)).some(a => this.warten.has(a))) return 'warte';
     this.warten.delete(art);
     this.ruhe();
     return 'ja';
   }
 
-  /** Auch was der Spieler selbst aufschlägt, braucht danach einen Moment für sich. */
-  ruhe(): void { this.freiAb = this.uhr() + RUHE_MS; }
-  vergiss(): void { this.warten.clear(); this.freiAb = -Infinity; }
+  /** Auch was der Spieler selbst aufschlägt, braucht danach einen Moment für sich. Mit `stille` kommt so lange nur noch herein, was dringend ist. */
+  ruhe(stille = 0): void { const t = this.uhr(); this.freiAb = t + RUHE_MS; this.stilleBis = Math.max(this.stilleBis, t + stille); }
+  vergiss(): void { this.warten.clear(); this.freiAb = this.stilleBis = -Infinity; }
 }

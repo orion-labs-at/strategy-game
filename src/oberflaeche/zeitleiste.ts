@@ -1,4 +1,4 @@
-import type { Entscheidung, Termin, Terminart } from '../schnittstelle';
+import { WERKTEXTE, type Entscheidung, type Termin, type Terminart } from '../schnittstelle';
 import { alle, druckwaechter, echte, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { zeichen, type Zeichen } from './zeichen';
@@ -74,13 +74,14 @@ export class Zeitleiste {
 
   private weg(t: Termin, n: number): HTMLElement | null {
     const l = this.leitstand, knopf = (name: string, f: () => void) => el('button', { class: 'verweis', 'data-merk': `t${n}`, onclick: () => { this.auf = -1; this.stand = ''; f(); } }, name);
-    if (t.feld >= 0) return knopf('Auf der Karte zeigen', () => { l.staat.schalte(false); l.markt.schalte(false); l.zeigeFeld(t.feld); l.waehle(l.karte.bebaut[t.feld]); });
+    if (t.feld >= 0 && t.art !== 'werk') return knopf('Auf der Karte zeigen', () => { l.staat.schalte(false); l.markt.schalte(false); l.zeigeFeld(t.feld); l.waehle(l.karte.bebaut[t.feld]); });
     const einladung = t.titel.startsWith('Radioduell') && !t.in ? l.spiel.entscheidungen().find(e => e.art === 'duell') : undefined;
     if (einladung) return knopf('Akte öffnen', () => l.zeigeEntscheidung(einladung.schluessel));
     switch (t.art) {
       case 'wahl': case 'streik': return knopf('Gruppen und Bezirke', () => l.schalteStaat(true, 'volk'));
       case 'abstimmung': case 'versprechen': return knopf('Zum Parlament', () => l.schalteStaat(true, 'gesetze'));
       case 'bedenkzeit': return t.titel === 'Leserbrief' ? knopf('Zur Presse', () => l.schalteStaat(true, 'presse')) : knopf('Akte öffnen', () => l.zeigeEntscheidung(akteZu(t, l.spiel.entscheidungen())));
+      case 'werk': return t.titel === WERKTEXTE.termin ? knopf('Geschichtsbuch aufschlagen', () => l.buch.oeffne()) : knopf('Auf der Karte zeigen', () => { const w = l.werke.at(-1); if (w) l.zeigeWerk(w.was); });
       case 'ziel': return knopf('Zum Schreibtisch', () => { if (l.imLand) l.schalteStaat(true, 'schreibtisch'); else l.schalteWelt(true, 'ziele'); });
       case 'steuer': case 'raten': return knopf('Zum Haushalt', () => l.schalteStaat(true, 'haushalt'));
       case 'winter': return knopf('Kohle prüfen', () => l.schalteHandel(true, 'kohle'));
