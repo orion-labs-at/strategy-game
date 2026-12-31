@@ -20,10 +20,9 @@ try {
     }
     const { staedte } = spiel.kabinett(); if (staedte.offen) tue({ art: 'stadtfrage', stil: 'frei' });
     for (let d = spiel.gegner(true)?.duell; d?.laeuft; d = spiel.gegner(true).duell) tue(d.antworten[d.antworten[0].art === 'beleg' ? 0 : 1].aktion);
-    // Nach dem Sieg erst die Trümmer weg, dann volle Läden, dazu der Fernsehturm.
-    const zuerst = spiel.amtszeit() ? ['raeumen', 'laeden'] : [];
+    // Nach dem Sieg erst die Trümmer weg, dazu der Fernsehturm.
     for (const s of spiel.kabinett().stuehle) {
-      const da = s.person && !s.aufgabe ? s.angebote.filter(x => x.urteil !== 'nicht' && x.urteil !== 'teuer') : [], a = zuerst.map(w => da.find(x => x.aktion.was === w)).find(Boolean) ?? da[0];
+      const da = s.person && !s.aufgabe ? s.angebote.filter(x => x.urteil !== 'nicht' && x.urteil !== 'teuer') : [], a = (spiel.amtszeit() && da.find(x => x.aktion.was === 'raeumen')) || da[0];
       if (a) tue(a.aktion);
     }
     if (spiel.werkangebot().some(w => w.was === 'fernsehturm' && !w.grund)) tue({ art: 'grosswerk', was: 'fernsehturm' });

@@ -148,7 +148,7 @@ export class Entscheidungskarte {
       h('div', { class: 'akte-blatt', 'data-merk': e.schluessel },
         h('div', { class: 'akte-lasche', 'data-merk': 'lasche' }, h('span', {}, `${VORGANG[e.art]}, ${this.leitstand.lage.zeit.datum}`), h('b', { class: knapp ? 'knapp' : '' }, e.in === null ? 'Eilt nicht' : knapp ? `Eilt, ${nochMonate(e.in)}` : `Antwort: ${nochMonate(e.in)}`)),
         h('div', { class: 'akte-mitte', 'data-merk': 'mitte' }, h('header', {},
-          a && h('figure', {}, klammer(), passbild(a.name, a.amt, a.figur)),
+          a && !a.ohneBild && h('figure', {}, klammer(), passbild(a.name, a.amt, a.figur)),
           h('div', {}, a && h('p', { class: 'akte-von' }, h('strong', {}, a.name), `${a.amt}, ${a.ort}`), h('h2', {}, e.titel), h('p', {}, e.text))),
         e.ursache && h('p', { class: 'akte-notiz' }, e.ursache),
         minister && h('p', { class: 'akte-notiz' }, fuelle(AKTE.rat, { name: minister.rat.name, antwort: zitat(e.wahlen[minister.rat.wahl].name), weil: minister.rat.weil })),

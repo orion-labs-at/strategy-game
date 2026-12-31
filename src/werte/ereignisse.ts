@@ -72,7 +72,7 @@ export interface Ereigniswerte {
   vorlauf?: number;
   /** Wer vor dir steht. Figuren erinnern sich, alle anderen kommen nur einmal. */
   figur?: Figur;
-  absender?: { name: string; amt: string; ort?: string };
+  absender?: { name: string; amt: string; ort?: string; /** Ein Brief von vielen, ohne Gesicht */ ohneBild?: true };
   wo: Ortswahl;
   /** Zuwachs im Monat: `grund` und jeder Lagewert mal sein Gewicht. Bei `EREIGNISREGEL.reif` ist es so weit. null: kommt nur als Nachgeschichte. */
   reift: { grund: number; durch: Partial<Record<Lagewert, number>>; /** Unter diesem Wert reift gar nichts */ braucht?: Partial<Record<Lagewert, number>> } | null;
@@ -851,7 +851,7 @@ export const EREIGNISSE = {
     ],
   },
   armee: {
-    umfang: 'land', titel: 'Eine eigene Armee?', ernst: true, wo: -1, absender: { name: 'Gemeinsames Schreiben', amt: 'Vertretung der Westmächte', ort: 'Bonn' },
+    umfang: 'land', titel: 'Eine eigene Armee?', ernst: true, wo: -1, absender: { name: 'Gemeinsames Schreiben', amt: 'Vertretung der Westmächte', ort: 'Bonn', ohneBild: true },
     text: 'Die Westmächte fragen, ob das Land sich selbst verteidigen will. An jedem Küchentisch wird darüber geredet, und an vielen wird dann lange geschwiegen.',
     anzeichen: 'Die Westmächte beraten in Bonn hinter geschlossenen Türen. Es geht um Soldaten.', reift: null,
     wahlen: [
