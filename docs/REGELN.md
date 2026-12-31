@@ -1392,4 +1392,4 @@ Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor
 | Autobahn | 10 von 16 | 49,2 % | 15 von 16 |
 | Messe | 10 von 16 | 49,6 % | 15 von 15 |
 
-Themen der Amtszeit, die Armee und das Urteil sind darin noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
+**Noch offen:** Anhalten und Einweihung kennen die Regeln schon, Knöpfe dafür gibt es noch nicht. Von der Autobahn stehen auf der Karte bisher nur Schild, Bauzaun und Bagger. Themen der Amtszeit, die Armee und das Urteil sind in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.

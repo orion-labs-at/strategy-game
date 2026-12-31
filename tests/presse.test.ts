@@ -22,7 +22,7 @@ describe('Texte', () => {
     for (const [wo, t] of alleTexte) {
       expect(t, wo).not.toMatch(/[–—]/);
       expect(t.length, `${wo}: ${t}`).toBeLessThan(95);
-      for (const [, k] of t.matchAll(/\{(\w+)\}/g)) expect(['bezirk', 'wer', 'wen', 'wem', 'im', 'aus', 'n', 'ware', 'titel', 'p', 'chef', 'satz', 'wahl', 'pwer', 'pwen', 'pwem', 'ganz', 'kurz', 'von', 'rede'], `${wo}: ${k}`).toContain(k);
+      for (const [, k] of t.matchAll(/\{(\w+)\}/g)) expect(['bezirk', 'wer', 'wen', 'wem', 'im', 'aus', 'n', 'ware', 'titel', 'p', 'chef', 'satz', 'wahl', 'pwer', 'pwen', 'pwem', 'ganz', 'kurz', 'von', 'rede', 'werk', 'schlagzeile'], `${wo}: ${k}`).toContain(k);
     }
     for (const t of Object.values(THEMEN)) for (const x of [t.satz, t.hilft]) expect(x).not.toMatch(/[–—]/);
   });
