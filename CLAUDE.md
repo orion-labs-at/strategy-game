@@ -63,7 +63,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `lage`, `rat` | Schwellen der Ampeln und Lagewerte, Gewichte der Beraterin |
 | `karte` | Kartengröße, Gelände, Rohstoffe und Wegkosten für beide Partien, dazu die Form der Hauptstadtkarten |
 | `schlacht`, `schlachtstadt`, `schlachttexte`, `schlachtbild` | Stadtschlacht: alle Zahlen, Wien mit Truppen und Plänen als reine Daten, alle Sätze. In `schlachtbild` steht, wie die Stadt aussieht, samt Vorräten und Obergrenzen fürs Zeichnen |
-| `feldzug`, `feldzugkarte`, `feldzugtexte` | Krieg auf der Karte: alle Zahlen, Orte, Strecken, Truppen und Pläne als reine Daten, alle Sätze |
+| `feldzug`, `feldzugkarte`, `feldzugtexte`, `kriegsbild` | Krieg auf der Karte: alle Zahlen, Orte, Strecken, Truppen und Pläne als reine Daten, alle Sätze. In `kriegsbild` stehen Maße, Tempo und Obergrenzen fürs Zeichnen |
 | `staaten`, `welt`, `europa`, `regionen`, `bots` | Testlauf Europa: Staaten, Karte (erzeugt), Ausbau, Bots. In `regionen` stehen auch die Stromwerte für beide |
 
 ### `src/logik`
@@ -92,7 +92,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `rat`, `bots`, `kern`, `regionen`, `routen`, `handel`, `weltform` | Testlauf Europa: Bewertung, Bots, ihre Hauptstadt, Ausbau, Fracht, Verträge, Karte |
 | `rang` | Staatsziele und Rangliste |
 | `schlacht/` | Stadtschlacht, ganz für sich: `schlacht` (ein Schritt), `befehle`, `bewegung`, `wege`, `feld`, `lage` (Sicht und Kraft), `kampf`, `artillerie`, `moral`, `wende`, `general` und `plan`, `start`, `auswertung` |
-| `krieg` | Hängt den Feldzug in die Partie: Befehle, ein Schritt je Schritt, Kriegskasse, was am Ende bleibt. `beginneKrieg` rufen bisher nur Tests |
+| `krieg` | Hängt den Feldzug in die Partie: Befehle, ein Schritt je Schritt, Kriegskasse, was am Ende bleibt. `beginneKrieg` rufen bisher nur Tests und die Probeseite |
 | `feldzug/` | Regeln des Kriegs, ohne Partie: `stand` (Abfragen), `schritt`, `kraft`, `kampf`, `nachschub`, `befehle` (für beide Seiten), `general` (für beide Seiten), `stab` (was der Spieler ihm vorgibt), `fragen`, `frieden`, `linie`, `heil` (Prüfung beim Laden) |
 | `index` | Öffentliche Seite der Logik |
 
@@ -106,6 +106,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 - **Satire auf der Karte:** `satiremodelle` sind die Modelle von Spuren, Fundstücken, Ständen und dem Podest der Gegenseite, `satirebilder` legt sie in ein gemeinsames Netz. Zu finden sind sie über denselben Wächter und im selben Album wie die Easter Eggs
 - **Schnapsideen:** `schnapsbilder` stellt Mondrakete, Riesenzwerg und Festzelte auf, die Modelle liegen in `schnapsmodelle`. `raketenflug` ist der Start als reine Funktion der Zeit
 - **Stadtschlacht:** `schlacht/` ist die eigene Bühne des Gefechts und liest nur `schlachtsicht.ts`. `schlachtbuehne` verbindet, `stadtbild`, `haeuser`, `wahrzeichen`, `stadtnetz`, `stadtaufbau`, `stadtstoff` und `grund` bauen die Stadt aus dem Plan der Regeln, `heer` und `truppen` die Verbände, `wirkung` Rauch, Feuer und Einschläge als reine Rechnung aus der Zeit, `schlachtschilder` alles Flache darüber. `werkzeug/schlachtprobe.html` zeigt nur das Bild, ohne Bedienung und nie im Spielbau
+- **Krieg auf der Karte:** `krieg/` liest nur die fertige Lage aus `feldzugsicht.ts`. `kriegsbild` verbindet und stellt Truppen, Häuser, Gräben und Laster auf, `kriegsland` legt Farbe, Schraffur und Linie auf den Boden, `kriegsspuren` sind Nachschub und Pfeile, `kriegsmodelle` die Formen, `kriegsschilder` die Tafeln. Rauch und Feuer kommen aus `schlacht/wirkung`. `buehne` legt es an, sobald ein Auftrag `krieg` mitbringt, und räumt es danach weg. Wir sind blau, glatt und ein Quadrat, der Gegner ist orange, gestreift und eine Raute: Es geht auch ohne Farbe. Außerhalb der gemalten Landesgrenze liegt nichts. `stelle` baut je Bild höchstens ein Stück neu. `werkzeug/kriegsprobe.html` zeigt ganze Kriege ohne Bedienung und nie im Spielbau
 - **Flach:** `schilder`, `stimmungsbild`, `lagekarte`, `weltbild`, `warenbilder`, `flagge`, `farben`
 - **`leitstand`** hält alles zusammen: Bildlauf, Auswahl, welches Fenster offen ist. `eingabe` kennt Maus und Tasten
 - **Leisten:** `kopfleiste`, `zeitleiste`, `baumenue`, `ketten`, `berater`, `depeschen`, `zeigertext`, `auskunft`, `warum`

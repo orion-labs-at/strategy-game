@@ -44,8 +44,10 @@ export class Kriegsschilder {
     }
     for (const g of l.gruppen) {
       const q = mitte(g.nr); if (!q || m < S.zeichen) continue; const p = schirm(q.x, q.y, q.h + 0.2); if (!p.vorn || p.x < 0 || p.y < 0 || p.x > k.breite || p.y > k.hoehe) continue;
-      leute.push({ x: p.x, y: p.y, w: m * 0.8, h: m * 0.55 }); if (g.tut === 'steht') continue;
-      const [w, h, male] = this.gruppenzeile(c, g, voll, a.wahl === g.ort || g.verbaende.some(v => a.verbaende.includes(v)));
+      leute.push({ x: p.x, y: p.y, w: m * 0.8, h: m * 0.55 }); const gewaehlt = a.wahl === g.ort || g.verbaende.some(v => a.verbaende.includes(v));
+      // Von weit weg zählt nur, wer angreift. Wer marschiert, ist als Figur zu sehen.
+      if (g.tut === 'steht' || g.tut === 'marschiert' && !voll && !gewaehlt) continue;
+      const [w, h, male] = this.gruppenzeile(c, g, voll, gewaehlt);
       liste.push({ auf: `g${g.nr}`, ort: g.ort, gruppe: g.nr, rang: g.tut === 'greiftAn' ? 2 : 4, an: p, w, h, orte: ringsum(p, w, h, m * 0.4, m * 0.34, m * 0.5, true), male });
     }
     if (m >= S.zeichen) for (const x of l.abgerissen ?? []) { const q = abriss(x.von, x.nach); if (!q) continue; const p = schirm(q[0], q[1], hoehe(...q) + 0.05), r = voll ? 11 : 8; if (p.vorn) liste.push({ auf: `x${x.von}`, ort: x.von, gruppe: null, rang: 3, an: p, w: 2 * r + 2, h: 2 * r + 2, orte: [0, -14, 14, -26, 26].flatMap(d => [{ x: p.x + d, y: p.y }, { x: p.x, y: p.y + d }]), male: (sx, sy) => this.kreuz(c, sx, sy, r) }); }
@@ -75,8 +77,8 @@ export class Kriegsschilder {
   /* ---------- Tafeln ---------- */
 
   private ortstafel(c: CanvasRenderingContext2D, a: Kriegsauftrag, o: Ortsansicht, p: Punkt, m: number, voll: boolean): Tafel | null {
-    const { gruppen, auftrag, zustand } = a.lage, hier = gruppen.filter(g => g.ort === o.nr && g.tut === 'steht'), ziel = auftrag === o.nr, wichtig = o.umkaempft || o.haupt || ziel || a.wahl === o.nr || a.schwebt === o.nr, name = m >= S.voll || m >= S.namen && (wichtig || o.stadt || o.lager);
-    if (!wichtig && (m < S.zeichen || !name && !hier.length)) return null;
+    const { gruppen, auftrag, zustand } = a.lage, hier = gruppen.filter(g => g.ort === o.nr && g.tut === 'steht'), ziel = auftrag === o.nr, wichtig = o.umkaempft || o.haupt || ziel || a.wahl === o.nr || a.schwebt === o.nr, name = o.stadt || m >= S.voll || m >= S.namen && (wichtig || o.lager);
+    if (!wichtig && !o.stadt && (m < S.zeichen || !name && !hier.length)) return null;
     const px = voll ? 13 : 12, h1 = px + 7, zeichen = o.umkaempft && o.greiftAn ? 2 : 1, r = name ? 5.5 : 6; c.font = `700 ${px}px ${SCHRIFT}`;
     const nw = name ? c.measureText(o.name).width : 0, vorn = zeichen * (r * 2 + 4) + (ziel ? 13 : 0), z = hier.map(g => this.gruppenzeile(c, g, voll, a.wahl === o.nr || g.verbaende.some(v => a.verbaende.includes(v)), !voll)), unten = voll ? z : [], daneben = voll ? [] : z;
     const w1 = 8 + vorn + nw + (name ? 6 : 0) + daneben.reduce((s, x) => s + x[0], 0), w = Math.max(w1, ...unten.map(x => x[0])), balken = o.umkaempft ? 7 : 0, h = h1 + balken + unten.reduce((s, x) => s + x[1], 0);
