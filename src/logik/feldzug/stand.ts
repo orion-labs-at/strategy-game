@@ -35,8 +35,11 @@ export const kaempft = (f: Feldzug, v: Verband): boolean => v.greift >= 0 || umk
 export const armee = (f: Feldzug, s: Seite): number => f.verbaende.reduce((n, v) => n + (lebt(v) && v.seite === s ? v.staerke : 0), 0);
 /** Was eine Seite von der ganzen Armee der anderen weiß: ungefähr, wie groß sie ist */
 export const schaetzung = (f: Feldzug, s: Seite): number => armee(f, andere(s)) * irrtum(f, s, -1, SICHT.gesamt);
-/** Faktor, um den eine Seite sich in diesem Monat verschätzt. Verbraucht keinen Zufall */
-export const irrtum = (f: Feldzug, s: Seite, o: number, fehler: number): number => 1 - fehler + 2 * fehler * wuerfel(f.startwert, s, o, Math.floor(f.takt / ZEIT.schritte));
+/** Faktor, um den eine Seite sich verschätzt. Er wandert von Monat zu Monat, ohne zu springen, und verbraucht keinen Zufall. */
+export function irrtum(f: Feldzug, s: Seite, o: number, fehler: number): number {
+  const m = Math.floor(f.takt / ZEIT.schritte), w = f.takt / ZEIT.schritte - m, x = (n: number): number => wuerfel(f.startwert, s, o, n);
+  return 1 - fehler + 2 * fehler * (x(m) * (1 - w) + x(m + 1) * w);
+}
 /** Anteil des eigenen Landes in fremder Hand, nach Wert */
 export function verloren(f: Feldzug, s: Seite): number {
   let weg = 0, alles = 0;

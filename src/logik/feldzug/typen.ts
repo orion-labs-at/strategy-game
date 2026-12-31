@@ -17,11 +17,13 @@ export interface Verband {
   greift: number;
   aus?: 'zerschlagen' | 'gefangen';
 }
-export interface Kampf { ort: number; von: Seite; seit: number; fortschritt: number; /** Höchster Stand und seit wann. Daran merkt er, dass es nicht weitergeht */ hoch: number; hochAb: number; sturm?: true; /** Hier wurde schon selbst gekämpft */ schlacht?: true }
+export interface Kampf { ort: number; von: Seite; seit: number; fortschritt: number; /** Höchster Stand und seit wann. Daran merkt er, dass es nicht weitergeht */ hoch: number; hochAb: number; /** Wie viele beim ersten Schuss dort standen */ dort?: number; sturm?: true; /** Hier wurde schon selbst gekämpft */ schlacht?: true }
 export interface General { id: Generalsname; koennen: number; eigen: Eigenheit; plan: string; etappe: number; etappeAb: number }
 export interface Mittel { geld: number; material: number; rekruten: number }
-export type Was = 'genommen' | 'abgewehrt' | 'kessel' | 'ergeben' | 'zerschlagen' | 'geraeumt' | 'auftragFertig' | 'auftragVerbaut';
-export interface Meldung { takt: number; was: Was; ort: number; /** Beim Genommenen, wer ihn hat, sonst, wen es trifft */ wer: Seite; nr?: number }
+export type Was = 'genommen' | 'abgewehrt' | 'kessel' | 'ergeben' | 'zerschlagen' | 'geraeumt' | 'auftragFertig' | 'auftragVerbaut' | 'auftragSicher';
+/** Woran ein Angriff gescheitert ist */
+export type Warum = 'verstaerkung' | 'nachschub' | 'stellung' | 'kraft';
+export interface Meldung { takt: number; was: Was; ort: number; /** Beim Genommenen, wer ihn hat, sonst, wen es trifft */ wer: Seite; nr?: number; /** Nur beim Abgewehrten */ warum?: Warum }
 export interface Friede { sieger: Seite | -1; art: 'sieg' | 'teilerfolg' | 'waffenstillstand'; ziele: string[] }
 /** Was eine Antwort beim General für eine Weile ändert */
 export interface Laune { mut: number; tempo: number; ruht: boolean; bis: number }
@@ -40,13 +42,13 @@ export interface Feldzug {
   halter: Seite[]; halterAb: number[]; lager: number[]; depot: number[];
   verbaende: Verband[]; kaempfe: Kampf[];
   mittel: [Mittel, Mittel]; zufuhr: [Mittel, Mittel];
-  ausbildung: { seite: Seite; art: Waffe; fertig: number; ort: number; schnell: boolean }[];
+  ausbildung: { seite: Seite; art: Waffe; fertig: number; ort: number; schnell: boolean }[]; /** Das soll dein General als Nächstes ausbilden */ wunsch?: Waffe;
   /** Auslastung je Strecke, 0 bis über 1 */
   last: number[];
   wille: [number, number]; /** Kriegswille vor dem letzten Monatsende */ vormonat?: [number, number];
   generaele: [General, General]; ziele: [string[], string[]]; /** Am Tisch hast du etwas aufgegeben. Dann ist es nur noch ein Teilerfolg */ gestrichen?: true;
-  /** Dein Auftrag an den General, Nummer des Orts oder -1 */
-  auftrag: number;
+  /** Dein Auftrag an den General, Nummer des Orts oder -1. `halten`: Der Ort gehört dir, er soll ihn halten. `trupp`: Diese Verbände hat er dafür eingeteilt */
+  auftrag: number; halten?: true; trupp?: number[];
   stufen: [Abgabe, Abgabe, Abgabe]; /** Takt des letzten eigenen Befehls je Abschnitt */ selbstAb: [number, number, number];
   /** Offener Vorschlag bei „Frag mich“. Nach einer Woche tut er es */
   vorschlag: { ort: number; ab: number; bis: number } | null; /** Orte, bei denen er bis zu diesem Takt wartet */ wartet: Record<number, number>;
@@ -69,6 +71,7 @@ export type Feldzugbefehl =
   | { art: 'halt'; verbaende: number[] }
   | { art: 'ausbilden'; was: Waffe; ort: number; schnell?: boolean }
   | { art: 'aufklaeren'; ort: number }
+  | { art: 'wunsch'; was: Waffe | null }
   | { art: 'plan'; plan: string }
   | { art: 'streichen'; ziel: string }
   | { art: 'unterschreiben' }

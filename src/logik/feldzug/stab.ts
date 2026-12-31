@@ -1,14 +1,14 @@
 /* Der Stab: Hier gibt der Spieler seinem General etwas vor, und hier führen beide Generäle Schritt für Schritt. */
-import { FRAGEN, FUEHRUNG, KRIEGSZIELE, FRIEDEN, RICHTLINIE, RICHTLINIEN_HOECHSTENS, RICHTLINIENLISTE, STADTSCHLACHT, ZEIT } from '../../werte/feldzug';
+import { FRAGEN, FUEHRUNG, KRIEGSZIELE, FRIEDEN, RICHTLINIE, RICHTLINIEN_HOECHSTENS, RICHTLINIENLISTE, STADTSCHLACHT, WAFFENLISTE, ZEIT } from '../../werte/feldzug';
 import { ABGABEN } from '../../werte/kabinett';
 import { klemme } from '../felder';
 import { befiehl } from './befehle';
 import { antworte, antworten, naechsteFrage } from './fragen';
 import { angebot, unterschreibe } from './frieden';
-import { denke, fuehrungVon, plaeneVon, type Fuehrung } from './general';
+import { denke, fuehrungVon, plaeneVon, stosstrupp, type Fuehrung } from './general';
 import { nachStadtschlacht } from './kampf';
 import { schritt } from './schritt';
-import { inOrt, melde, monate, nebenan, ort } from './stand';
+import { inOrt, istFront, melde, monate, nebenan, ort } from './stand';
 import type { Abschnitt, Ergebnis, Feldzug, Feldzugbefehl } from './typen';
 
 const JA: Ergebnis = { ok: true }, nein = (grund: string): Ergebnis => ({ ok: false, grund }), wochen = (n: number): number => n * ZEIT.woche;
@@ -19,16 +19,21 @@ export function schlachtMoeglich(f: Feldzug, o: number): boolean {
   return !!k && !k.schlacht && k.von === 0 && !!ort(f, o).schlacht && k.fortschritt >= STADTSCHLACHT.von && k.fortschritt < STADTSCHLACHT.bis && f.verbaende.filter(v => !v.aus && v.greift === o).length > 1 && inOrt(f, o, 1).length > 0;
 }
 
+function loescheAuftrag(f: Feldzug): void { f.auftrag = -1; delete f.halten; delete f.trupp; }
+/** Die Leute, mit denen er rechnet, bleiben bis zum Ende bei diesem Auftrag. */
+function teileEin(f: Feldzug): void { f.trupp = stosstrupp(f, 0, f.auftrag, vorgabe(f)).map(v => v.nr); }
 /** Ein Befehl des Spielers. Was die Truppe angeht, läuft durch `befiehl` wie beim Gegner. */
 export function weise(f: Feldzug, b: Feldzugbefehl): Ergebnis {
   if (f.frieden) return nein('Der Krieg ist vorbei.');
   switch (b.art) {
     case 'auftrag': {
-      if (b.ort === null) { f.auftrag = -1; return JA; }
+      if (b.ort === null) { loescheAuftrag(f); return JA; }
       if (f.halter[b.ort] === undefined) return nein('Diesen Ort gibt es nicht.');
-      if (f.halter[b.ort] === 0) return nein('Der Ort gehört dir schon.');
-      if (!nebenan(f, b.ort, 0).length) return nein(`An ${ort(f, b.ort).name} komme ich gerade nicht heran.`);
-      f.auftrag = b.ort; f.vorschlag = null; return JA;
+      const eigen = f.halter[b.ort] === 0, name = ort(f, b.ort).name;
+      if (!nebenan(f, b.ort, eigen ? 1 : 0).length) return nein(eigen ? `${name} liegt nicht an der Linie.` : `An ${name} komme ich gerade nicht heran.`);
+      loescheAuftrag(f); f.auftrag = b.ort; f.vorschlag = null;
+      if (eigen) f.halten = true; else teileEin(f);
+      return JA;
     }
     case 'antwort': {
       const q = f.offen, a = q?.id === b.frage ? antworten(f, 0, q) : null, z = b.ziele;
@@ -49,6 +54,7 @@ export function weise(f: Feldzug, b: Feldzugbefehl): Ergebnis {
       if (b.an && ohne.length >= RICHTLINIEN_HOECHSTENS) return nein('Zwei Vorgaben sind genug. Nimm erst eine zurück.');
       f.richtlinien = b.an ? [...ohne, b.was] : ohne; return JA;
     }
+    case 'wunsch': if (b.was === null) delete f.wunsch; else if (!WAFFENLISTE.includes(b.was)) return nein('Diese Waffe gibt es nicht.'); else f.wunsch = b.was; return JA;
     case 'plan': {
       const g = f.generaele[0];
       if (!plaeneVon(f, 0).some(p => p.id === b.plan)) return nein('Diesen Plan gibt es nicht.');
@@ -85,7 +91,7 @@ export function ueberlasse(f: Feldzug): void {
 /** Was der Spieler seinem General vorgibt */
 export function vorgabe(f: Feldzug): Partial<Fuehrung> {
   const e = fuehrungVon(f, 0), l = f.richtlinien.map(r => RICHTLINIE[r]), darf = f.stufen.map(x => x !== 'ichSelbst');
-  return { mut: l.reduce((n, r) => n + r.mut, e.mut), abbruch: l.reduce((n, r) => n + r.abbruch, e.abbruch), schnell: e.schnell || f.richtlinien.includes('schnell'), ...f.auftrag >= 0 && { auftrag: f.auftrag }, ...darf.includes(false) && { darf } };
+  return { mut: l.reduce((n, r) => n + r.mut, e.mut), abbruch: l.reduce((n, r) => n + r.abbruch, e.abbruch), schnell: e.schnell || f.richtlinien.includes('schnell'), ...f.auftrag >= 0 && (f.halten ? { halte: f.auftrag } : { auftrag: f.auftrag, trupp: f.trupp }), ...f.wunsch && { wunsch: f.wunsch }, ...darf.includes(false) && { darf } };
 }
 /** „Frag mich“: Der General trägt den Angriff vor und wartet auf ein Wort. Nach der Frist tut er es. */
 function traegtVor(f: Feldzug, ziel: number): boolean {
@@ -98,12 +104,15 @@ function fuehreDeine(f: Feldzug): void {
   const q = f.offen, a = f.auftrag;
   /* Wer nicht antwortet, überlässt es nach einer Weile dem General. Unterschrieben wird nie von allein. */
   if (q) { const { wahl, rat } = antworten(f, 0, q); if (!wahl.length) delete f.offen; else if (f.takt - q.ab >= monate(FRAGEN.frist)) antworte(f, 0, q, q.id === 'frieden' ? 'weiter' : wahl[rat], true); }
-  if (a >= 0 && (f.halter[a] === 0 || !nebenan(f, a, 0).length)) { melde(f, f.halter[a] === 0 ? 'auftragFertig' : 'auftragVerbaut', a, 0); f.auftrag = -1; }
-  const v = vorgabe(f); denke(f, 0, { ...v, wartet: ziel => traegtVor(f, ziel) });
+  if (a >= 0 && f.halten) { if (f.halter[a] || !istFront(f, a)) { if (!f.halter[a]) melde(f, 'auftragSicher', a, 0); loescheAuftrag(f); } }
+  else if (a >= 0 && (f.halter[a] === 0 || !nebenan(f, a, 0).length)) { melde(f, f.halter[a] === 0 ? 'auftragFertig' : 'auftragVerbaut', a, 0); loescheAuftrag(f); }
+  if (f.auftrag >= 0 && !f.halten && !f.trupp) teileEin(f);
+  const v = vorgabe(f), viele = f.ausbildung.length; denke(f, 0, { ...v, wartet: ziel => traegtVor(f, ziel), sperrt: ziel => (f.wartet[ziel] ?? 0) > f.takt || f.vorschlag?.ort === ziel });
+  if (f.wunsch && f.ausbildung.slice(viele).some(x => x.seite === 0 && x.art === f.wunsch)) delete f.wunsch;
   const s = f.vorschlag; if (s && (f.halter[s.ort] === 0 || f.kaempfe.some(k => k.ort === s.ort) || f.takt >= s.bis + wochen(FUEHRUNG.frist))) f.vorschlag = null;
   /* Wer einen Abschnitt selbst führt und ihn vergisst, dem hält der General dort die Linie. */
   const vergessen = f.stufen.map((x, i) => x === 'ichSelbst' && f.takt - f.selbstAb[i] > wochen(FUEHRUNG.sicherung));
-  if (vergessen.includes(true)) denke(f, 0, { ...v, auftrag: undefined, darf: vergessen, haelt: true });
+  if (vergessen.includes(true)) denke(f, 0, { ...v, auftrag: undefined, trupp: undefined, darf: vergessen, haelt: true });
 }
 function fuehreSeine(f: Feldzug): void {
   const q = naechsteFrage(f, 1);

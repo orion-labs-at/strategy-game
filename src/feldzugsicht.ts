@@ -250,7 +250,7 @@ export interface Kriegsleiste {
   gefallen: number; seineGefallen: number; zivil: number;
   /** Kosten im Monat. `leute` in Menschen */
   kasse: 0 | 1 | 2; kosten: { geld: number; stahl: number; gueter: number; leute: number };
-  auftrag: { ort: number; name: string; satz: string } | null;
+  auftrag: { ort: number; name: string; satz: string; /** Ein eigener Ort, den er halten soll */ halten?: true } | null;
   general: Generalsicht; abschnitte: readonly [Abschnittsicht, Abschnittsicht, Abschnittsicht]; richtlinien: readonly { id: Richtlinie; name: string; an: boolean }[];
   /** Darf jetzt am Tisch etwas unterschrieben werden? Dann leuchtet der Knopf */
   tischRuft: boolean;
@@ -265,7 +265,7 @@ export function kriegsleiste(p: Partie): Kriegsleiste | null {
     wir: { wert: Math.round(f.wille[0]), richtung: richtung(0), wort: wort(WILLEWORTE, f.wille[0]), gruende: gruende(rueckwille[0], WILLEGRUENDE as Record<Willegrund, string>) }, die: { wert: seinWille(f), richtung: richtung(1), wort: wort(SEIN_WILLE, seinWille(f)), gruende: [] },
     staerke: Math.round(armee(f, 0) / 10) / 10, seine: [Math.round(dort / (1 + SICHT.gesamt)), Math.round(dort / (1 - SICHT.gesamt))], gefallen: rund(gefallene(verlust[0])), seineGefallen: rund(gefallene(verlust[1]), MENSCHEN.seine), zivil: rund(zivil * 1000),
     kasse: stufe, kosten: { geld: kasse.geld, stahl: kasse.material / MATERIAL.je * MATERIAL.stahl, gueter: kasse.material / MATERIAL.je * MATERIAL.gueter, leute: kasse.rekruten * MENSCHEN.verband },
-    auftrag: f.auftrag < 0 ? null : { ort: f.auftrag, name: ortsname(f, f.auftrag), satz: auftragssatz(p, f) }, general: general(f, teile), abschnitte: teile, richtlinien: RICHTLINIENLISTE.map(id => ({ id, name: RICHTLINIENTEXTE[id], an: f.richtlinien.includes(id) })), tischRuft: !!angebot(f, 0),
+    auftrag: f.auftrag < 0 ? null : { ort: f.auftrag, name: ortsname(f, f.auftrag), satz: auftragssatz(p, f), ...f.halten && { halten: f.halten } }, general: general(f, teile), abschnitte: teile, richtlinien: RICHTLINIENLISTE.map(id => ({ id, name: RICHTLINIENTEXTE[id], an: f.richtlinien.includes(id) })), tischRuft: !!angebot(f, 0),
   };
 }
 /** Leiste und Tisch zählen gleich: was im Vertrag stünde, sonst, wofür es reicht. */
@@ -275,6 +275,7 @@ const seinWille = (f: Feldzug): number => Math.round(f.wille[1] / SICHT.wille) *
 /** Gründe in ganzen Punkten, der größte zuerst */
 const gruende = <K extends string>(l: Readonly<Partial<Record<K, number>>>, texte: Readonly<Record<K, string>>): { text: string; wert: number }[] => (Object.entries(l) as [K, number][]).map(([k, n]) => ({ text: texte[k], wert: Math.round(n) })).filter(x => x.wert).sort((a, b) => Math.abs(b.wert) - Math.abs(a.wert));
 function auftragssatz(p: Partie, f: Feldzug): string {
+  if (f.halten) return fuelle(AUFTRAG.halte, { o: ortsname(f, f.auftrag) });
   const v = vorschau(p, f.auftrag), o = v.name; if (umkaempft(f, f.auftrag)) return fuelle(AUFTRAG.laeuft, { o });
   return v.dauer === null || v.urteil === 'scheitert' ? AUFTRAG.zuSchwach : fuelle(AUFTRAGSAETZE[f.generaele[0].id as keyof typeof AUFTRAGSAETZE], { o, n: dauerwort(Math.max(14, v.sammeln + v.dauer * ZEIT.tage)) });
 }
@@ -418,6 +419,7 @@ export function funk(p: Partie, seit: number): Kriegsmeldung[] {
       case 'geraeumt': if (wir) sag(KRIEGSFUNK.geraeumt, 'schlecht'); break;
       case 'auftragFertig': sag(AUFTRAG.fertig, 'gut'); break;
       case 'auftragVerbaut': sag(AUFTRAG.verbaut); break;
+      case 'auftragSicher': sag(AUFTRAG.sicher, 'gut'); break;
       /* Was drüben geschieht, erfährt nur, wer daneben steht. */
       case 'kessel': if (wir) sag(KRIEGSFUNK.kessel, 'schlecht', true); else if (sieht(m.ort)) sag(KRIEGSFUNK.seinKessel, 'gut'); break;
       case 'zerschlagen': if (wir) sag(KRIEGSFUNK.zerschlagen, 'schlecht', true); else if (sieht(m.ort)) sag(KRIEGSFUNK.seinZerschlagen, 'gut'); break;

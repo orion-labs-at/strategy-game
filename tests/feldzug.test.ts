@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { neuePartie, profilVon } from '../src/logik';
 import { feldAuf } from '../src/logik/felder';
-import { angebot, antworten, aussicht, besterStoss, blick, durchsetzbar, feldzugHeil, inOrt, laufe, linien, nebenan, netz, neuerFeldzug, ort, stosstrupp, truppe, ueberlasse, vertrag, weise, type Feldzug } from '../src/logik/feldzug';
+import { angebot, antworten, aussicht, besterStoss, blick, drohung, durchsetzbar, feldzugHeil, inOrt, laufe, linien, nebenan, netz, neuerFeldzug, ort, stosstrupp, truppe, ueberlasse, umkaempft, vertrag, weise, type Feldzug } from '../src/logik/feldzug';
 import { antworte } from '../src/logik/feldzug/fragen';
 import { unterschreibe } from '../src/logik/feldzug/frieden';
 import { nachStadtschlacht } from '../src/logik/feldzug/kampf';
@@ -70,7 +70,7 @@ describe('Feldzug: Ablauf', () => {
 describe('Feldzug: Du führst deinen General', () => {
   it('Ein Auftrag wird angenommen, ausgeführt und danach gelöscht. Was nicht geht, sagt dir jemand', () => {
     const f = mitten(20_040), ziel = besterStoss(f, 0)!.ziel;
-    expect(weise(f, { art: 'auftrag', ort: nr(f, 'regensburg') })).toEqual({ ok: false, grund: 'Der Ort gehört dir schon.' });
+    expect(weise(f, { art: 'auftrag', ort: nr(f, 'nuernberg') })).toEqual({ ok: false, grund: 'Nürnberg liegt nicht an der Linie.' });
     const weit = f.halter.findIndex((s, o) => s === 1 && !nebenan(f, o, 0).length); expect(weit).toBeGreaterThanOrEqual(0);
     expect(weise(f, { art: 'auftrag', ort: weit }).ok).toBe(false);
     expect(weise(f, { art: 'auftrag', ort: ziel })).toEqual({ ok: true }); expect(f.auftrag).toBe(ziel);
@@ -78,6 +78,41 @@ describe('Feldzug: Du führst deinen General', () => {
     expect(f.auftrag).toBe(-1); expect(f.meldungen.some(m => m.ort === ziel && (m.was === 'auftragFertig' || m.was === 'auftragVerbaut')) || !!f.frieden).toBe(true);
     const g = mitten(20_040); weise(g, { art: 'auftrag', ort: ziel }); expect(weise(g, { art: 'auftrag', ort: null }).ok).toBe(true); expect(g.auftrag).toBe(-1);
   });
+  it('Wer für den Auftrag eingeteilt ist, bleibt dabei: Kein Wachdienst und kein leerer Ort holt ihn weg', () => {
+    let faelle = 0;
+    for (let i = 0; i < 12; i++) {
+      const f = mitten(20_130 + i, 60), s = besterStoss(f, 0); if (!s) continue;
+      const mit = stosstrupp(f, 0, s.ziel).map(v => v.nr); weise(f, { art: 'auftrag', ort: s.ziel }); expect(f.trupp).toEqual(mit); expect(feldzugHeil(f)).toBe(true);
+      const hin = nebenan(f, s.ziel, 0);
+      for (let k = 0; k < 12 * 8 && f.auftrag === s.ziel; k++) { laufe(f); if (f.offen) ueberlasse(f); if (f.auftrag !== s.ziel || nebenan(f, s.ziel, 0).join() !== hin.join()) break;
+        for (const x of mit) { const v = f.verbaende[x]; if (v.aus || v.moral < 35 || umkaempft(f, v.ort)) continue; faelle++; if (v.greift >= 0) expect(v.greift).toBe(s.ziel); if (v.weg.length > 1) expect([...hin, s.ziel]).toContain(v.weg.at(-1)); } }
+      weise(f, { art: 'auftrag', ort: null }); expect(f.trupp).toBeUndefined();
+    }
+    expect(faelle).toBeGreaterThan(500);
+  }, 60_000);
+  it('„Halt“ gilt einem eigenen Ort an der Linie: Er holt Leute dorthin, bis der Ort fällt oder niemand mehr davorsteht', () => {
+    let mehr = 0;
+    for (let i = 0; i < 10; i++) {
+      const f = mitten(20_150 + i, 60), o = f.halter.map((s, x) => ({ s, x, d: s ? 0 : drohung(f, 0, x) })).sort((a, b) => b.d - a.d)[0].x, frei = kopie(f), dort = (g: Feldzug): number => truppe(g, 0).filter(v => v.ort === o && !v.weg.length || v.weg.at(-1) === o).length;
+      expect(weise(f, { art: 'auftrag', ort: o }).ok).toBe(true); expect(f.halten).toBe(true); laufe(f); laufe(frei); while (f.takt % 8 !== 1) { laufe(f); laufe(frei); }
+      expect(dort(f)).toBeGreaterThanOrEqual(dort(frei)); mehr += dort(f) - dort(frei); expect(feldzugHeil(f)).toBe(true);
+      for (let k = 0; k < 600 && f.auftrag >= 0 && !f.frieden; k++) laufe(f); if (f.auftrag < 0) expect(f.halten).toBeUndefined();
+    }
+    expect(mehr).toBeGreaterThan(3);
+  }, 60_000);
+  it('Ein Wunsch für die Kaserne kommt als Nächstes dran und ist damit erledigt', () => {
+    const f = mitten(20_160, 100); f.mittel[0] = { geld: 300, material: 40, rekruten: 4 }; f.ausbildung = [];
+    expect(weise(f, { art: 'wunsch', was: 'reiter' as never }).ok).toBe(false); expect(weise(f, { art: 'wunsch', was: 'panzer' }).ok).toBe(true); expect(feldzugHeil(f)).toBe(true);
+    for (let i = 0; i < 9; i++) laufe(f); expect(f.ausbildung.find(a => a.seite === 0)?.art).toBe('panzer'); expect(f.wunsch).toBeUndefined();
+  });
+  it('Ein gescheiterter Angriff sagt, woran es lag, auch wenn ihn jemand kurz vorher abbläst', () => {
+    const warum = new Set<string>(); for (let i = 0; i < 12; i++) for (const m of spiele(20_170 + i).meldungen) if (m.was === 'abgewehrt') { expect(m.warum).toBeTruthy(); warum.add(m.warum!); }
+    expect(warum.size).toBeGreaterThan(2);
+    const f = mitten(20_171); for (const abschnitt of [0, 1, 2] as const) weise(f, { art: 'stufe', abschnitt, stufe: 'ichSelbst' });
+    const v = truppe(f, 0).find(x => nebenan(f, x.ort, 1).length)!, ziel = nebenan(f, v.ort, 1)[0]; weise(f, { art: 'angriff', verbaende: [v.nr], ziel });
+    for (let i = 0; i < 60; i++) schritt(f); const vor = f.wille[0]; expect(f.kaempfe.some(k => k.ort === ziel)).toBe(true); weise(f, { art: 'halt', verbaende: [v.nr] }); schritt(f);
+    expect(f.wille[0]).toBeCloseTo(vor - WILLE.gescheitert); expect(f.meldungen.at(-1)).toMatchObject({ was: 'abgewehrt', ort: ziel });
+  }, 60_000);
   it('„Frag mich“: Er trägt vor und wartet eine Woche. „Warte“ hält drei Wochen, danach fragt er wieder', () => {
     const f = mitten(20_041); for (const abschnitt of [0, 1, 2] as const) weise(f, { art: 'stufe', abschnitt, stufe: 'fragMich' });
     const bis = (was: () => boolean): void => { for (let i = 0; i < 1500 && !was() && !f.frieden; i++) { if (f.offen) ueberlasse(f); laufe(f); } };

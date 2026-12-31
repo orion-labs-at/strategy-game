@@ -48,6 +48,6 @@ export function landNach({ halter }: Feldzug, { sieger, ziele }: Friede, { orte 
 /** Mit der Unterschrift ist der Krieg vorbei: Niemand greift mehr an, niemand marschiert. Der letzte Stand der Linie bleibt im Verlauf. */
 export function unterschreibe(f: Feldzug, s: Seite, a: Angebot): void {
   f.frieden = vertrag(f, a.was === 'niederlage' ? andere(s) : s, a.ziele); f.buch.verlauf.push([...f.halter]);
-  f.halter = landNach(f, f.frieden, netz(f).karte); f.kaempfe = []; f.vorschlag = null; f.auftrag = -1; delete f.offen;
+  f.halter = landNach(f, f.frieden, netz(f).karte); f.kaempfe = []; f.vorschlag = null; f.auftrag = -1; delete f.halten; delete f.trupp; delete f.offen;
   for (const v of f.verbaende) { v.greift = -1; v.weg = []; v.unterwegs = 0; }
 }

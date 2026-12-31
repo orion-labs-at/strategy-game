@@ -50,7 +50,7 @@ export function generalskarte(l: Kriegsleiste, s: Kartenstand, stube: Kriegsstub
   const g = l.general, a = l.auftrag;
   return h('section', { class: `papier fz-karte${s.mehr ? ' mehr' : ''}`, 'aria-label': W.name },
     h('header', { 'data-merk': 'kopf' }, kopfbild(g.id as Kopf, g.miene), h('div', {}, h('b', {}, g.name), h('q', { 'data-merk': 'satz', role: 'status' }, s.ansage || g.satz))),
-    h('div', { class: `fz-auftrag${a ? ' da' : ''}${s.neu ? ' neu' : ''}`, 'data-merk': 'auftrag' }, ...a ? [h('small', {}, W.auftrag), h('button', { class: 'verweis', 'data-merk': 'wohin', onclick: () => tu.zeige(a.ort) }, h('i', { class: 'fz-fahne', 'aria-hidden': 'true' }), fuelle(W.nimm, { o: a.name })), h('button', { class: 'zu', 'data-merk': 'weg', 'aria-label': W.loeschen, title: W.loeschen, onclick: () => tu.befiehl({ art: 'auftrag', ort: null }) }, '×'), h('p', {}, a.satz)] : [h('p', {}, W.ohne)]),
+    h('div', { class: `fz-auftrag${a ? ' da' : ''}${s.neu ? ' neu' : ''}`, 'data-merk': 'auftrag' }, ...a ? [h('small', {}, W.auftrag), h('button', { class: 'verweis', 'data-merk': 'wohin', onclick: () => tu.zeige(a.ort) }, h('i', { class: 'fz-fahne', 'aria-hidden': 'true' }), fuelle(a.halten ? W.halte : W.nimm, { o: a.name })), h('button', { class: 'zu', 'data-merk': 'weg', 'aria-label': W.loeschen, title: W.loeschen, onclick: () => tu.befiehl({ art: 'auftrag', ort: null }) }, '×'), h('p', {}, a.satz)] : [h('p', {}, W.ohne)]),
     s.fehler && h('p', { class: 'fz-nein', role: 'alert', 'data-merk': 'nein' }, s.fehler),
     s.wartet && h('button', { class: 'taste haupt fz-wartet', 'data-merk': 'wartet', onclick: tu.hole }, fuelle(W.wartet, { n: s.wartet })),
     s.mehr ? null : vorschlag(l, tu),

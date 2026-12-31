@@ -111,7 +111,7 @@ describe('Vorschau und Leiste', () => {
   it('Leiste und Tisch: Eigenes genau, Fremdes gerundet, die Uhr streckt sich nur, wenn du etwas führst', () => {
     const { p, f } = imKrieg(27, 420), l = kriegsleiste(p)!, t = tisch(p)!;
     expect(l.die.gruende).toEqual([]); expect(l.die.wert % 5).toBe(0); expect(l.seine[0]).toBeLessThan(l.seine[1]); expect(l.seineGefallen % 500).toBe(0); expect(l.gefallen % 100).toBe(0); expect(l.monat).toBe(Math.floor(f.takt / 96) + 1);
-    expect(l.ziele).toHaveLength(3); expect(l.kasse).toBe(1); expect(l.kosten).toEqual({ geld: 60, stahl: 2, gueter: 10, leute: 10_000 }); expect(l.abschnitte.map(a => a.nr)).toEqual([0, 1, 2]); expect(l.abschnitte.reduce((n, a) => n + a.wir, 0)).toBe(truppe(f, 0).length);
+    expect(l.ziele).toHaveLength(3); befiehl(p, { art: 'kasse', stufe: 1 }); expect(kriegsleiste(p)!.kosten).toEqual({ geld: 60, stahl: 2, gueter: 10, leute: 10_000 }); expect(l.abschnitte.map(a => a.nr)).toEqual([0, 1, 2]); expect(l.abschnitte.reduce((n, a) => n + a.wir, 0)).toBe(truppe(f, 0).length);
     expect(Math.abs(t.waage)).toBeLessThanOrEqual(1); expect(t.deine.map(z => z.id)).toEqual(f.ziele[0]);
     expect(kriegstempo(p)).toBe(1); const ziel = besterStoss(f, 0)!.ziel; befiehl(p, { art: 'auftrag', ort: ziel }); expect(kriegstempo(p)).toBe(3); expect(kriegsleiste(p)!.auftrag).toMatchObject({ ort: ziel }); expect(kriegsbild(p)!.auftrag).toBe(ziel);
     befiehl(p, { art: 'auftrag', ort: null }); befiehl(p, { art: 'stufe', abschnitt: 0, stufe: 'fragMich' }); expect(kriegstempo(p)).toBe(3);
@@ -133,7 +133,7 @@ describe('Vorschau und Leiste', () => {
   }, 60_000);
   it('Sein Auftrag meldet sich einmal, nicht zweimal', () => {
     let fertig = 0;
-    for (let n = 1; n <= 6; n++) {
+    for (let n = 1; n <= 12; n++) {
       const da = new Map<string, { ort: number | null; text: string }>();
       imKrieg(n, 700, (p, f) => { for (const m of funk(p, p.takt - 3)) da.set(m.schluessel, m); if (f.auftrag < 0 && f.takt % 96 === 20) { const s = besterStoss(f, 0); if (s) befiehl(p, { art: 'auftrag', ort: s.ziel }); } });
       const l = [...da].map(([k, m]) => ({ ...m, takt: parseInt(k) }));

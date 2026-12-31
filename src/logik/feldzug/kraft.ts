@@ -42,7 +42,7 @@ export function uebermacht(f: Feldzug, o: number, von: readonly Verband[]): numb
 /** Was eine Seite von einem fremden Ort weiß: geschätzte Zahl, Angriff und Abwehr ohne Boden, wie tief sie eingegraben sind */
 export interface Blick { ort: number; zahl: number; angriff: number; abwehr: number; graben: number; genau: boolean }
 export const kennt = (f: Feldzug, s: Seite, o: number): boolean => f.bekannt[s][o] > f.takt;
-/** Man sieht nur Orte neben eigenen und solche, die gerade aufgeklärt sind. Der Fehler steht für den Monat fest und verbraucht keinen Zufall. */
+/** Man sieht nur Orte neben eigenen und solche, die gerade aufgeklärt sind. Der Fehler wandert langsam und verbraucht keinen Zufall. */
 export function blick(f: Feldzug, s: Seite, o: number): Blick | null {
   const genau = kennt(f, s, o);
   if (f.halter[o] === s || !genau && !istFront(f, o)) return null;
@@ -58,5 +58,11 @@ export function rechne(f: Feldzug, s: Seite, o: number, von: readonly Verband[])
 export function aussicht(f: Feldzug, s: Seite, o: number, von: readonly Verband[]): number { const r = rechne(f, s, o, von); return r ? r.kraft / r.abwehr : 0; }
 /** Vormarsch im Monat als Anteil des Orts, bei diesem Verhältnis der Kräfte */
 export const vormarsch = (f: Feldzug, o: number, verhaeltnis: number, tempo: number): number => KAMPF.tempo * tempo * (verhaeltnis - KAMPF.schwelle) / BODEN[ort(f, o).boden].zaeh;
+/** Wie fest ein eigener Ort mit diesen Leuten steht: Abwehr zu allem, was von drüben kommen kann, geschätzt */
+export function halt(f: Feldzug, s: Seite, o: number, l: readonly Verband[]): { abwehr: number; angriff: number } {
+  const von = nebenan(f, o, andere(s)).map(i => (blick(f, s, i)?.angriff ?? 0) * (ueberFluss(f, i, o) ? KAMPF.fluss : 1)).filter(x => x > 0);
+  const vorn = [...l].sort((a, b) => WAFFEN[b.art].abwehr * b.staerke - WAFFEN[a.art].abwehr * a.staerke).slice(0, KAMPF.wehrt);
+  return { abwehr: inDerZange(von.length, wehrkraft(f, o, vorn) + wachen(f, o)), angriff: von.reduce((n, x) => n + x, 0) };
+}
 /** Was von drüben auf diesen Ort kommen kann, geschätzt */
 export const drohung = (f: Feldzug, s: Seite, o: number): number => nebenan(f, o, andere(s)).reduce((n, i) => n + (blick(f, s, i)?.angriff ?? 0), 0);

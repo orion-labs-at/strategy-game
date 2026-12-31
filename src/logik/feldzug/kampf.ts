@@ -1,10 +1,10 @@
 /* Kampf um einen Ort, ohne Würfel: Vormarsch, Verluste, Rückzug, Gefangenschaft und wem der Ort danach gehört */
 import { EIGEN, ERSATZ, KAMPF, MORAL, NACHSCHUB, STADTSCHLACHT, WILLE, ZEIT } from '../../werte/feldzug';
 import { klemme } from '../felder';
-import { uebermacht, vormarsch } from './kraft';
+import { deckung, stellung, uebermacht, vormarsch } from './kraft';
 import { verbunden } from './nachschub';
 import { andere, bewegeWille, inOrt, istFront, lebt, melde, monate, netz, ort, streckenwert, zwischen } from './stand';
-import type { Feldzug, Seite, Verband } from './typen';
+import type { Feldzug, Kampf, Seite, Verband, Warum } from './typen';
 
 const hebeMoral = (v: Verband, wieviel: number): void => { v.moral = klemme(v.moral + wieviel, 0, 100); };
 const raus = (v: Verband, wie: 'zerschlagen' | 'gefangen'): void => { v.aus = wie; v.greift = -1; v.weg = []; };
@@ -41,11 +41,23 @@ export function rueckeNach(f: Feldzug, o: number, vor: readonly Verband[]): void
   }
 }
 
+/** Ein Angriff ist gescheitert, und jeder will wissen, woran. */
+function scheitere(f: Feldzug, k: Kampf, wehr: readonly Verband[], an: readonly Verband[] = []): void {
+  const schnitt = (l: readonly Verband[], g: (v: Verband) => number): number => l.reduce((n, v) => n + g(v), 0) / Math.max(1, l.length);
+  const warum: Warum = wehr.length > (k.dort ?? 99) ? 'verstaerkung' : schnitt(an, v => v.mangel) > KAMPF.trocken ? 'nachschub' : schnitt(wehr, v => deckung(f, k.ort, stellung(f, v), false)) >= KAMPF.stellung ? 'stellung' : 'kraft';
+  melde(f, 'abgewehrt', k.ort, andere(k.von)); f.meldungen.at(-1)!.warum = warum; bewegeWille(f, k.von, 'gescheitert', -WILLE.gescheitert);
+}
 export function kaempfe(f: Feldzug): void {
   const dt = 1 / ZEIT.schritte;
   for (const k of [...f.kaempfe]) {
     const s = k.von, g = andere(s), an = f.verbaende.filter(v => lebt(v) && v.greift === k.ort && v.seite === s), wehr = inOrt(f, k.ort, g), vorbei = (): void => { f.kaempfe = f.kaempfe.filter(x => x !== k); };
-    if (!an.length || f.wille[s] <= WILLE.ende || f.halter[k.ort] === s) { for (const v of an) v.greift = -1; vorbei(); continue; }
+    if (!an.length || f.wille[s] <= WILLE.ende || f.halter[k.ort] === s) {
+      for (const v of an) v.greift = -1;
+      vorbei();
+      /* Wer spät aufgibt, ist genauso gescheitert, wie wenn ihm die Geduld ausgeht. */
+      if (!an.length && f.halter[k.ort] !== s && f.takt - k.seit > monate(KAMPF.geduld / 2)) scheitere(f, k, wehr);
+      continue;
+    }
     const r = uebermacht(f, k.ort, an), l = f.laune[s], sturm = k.sturm ? KAMPF.sturm : 1, tempo = EIGEN[f.generaele[s].eigen].tempo * sturm * (l.bis > f.takt ? l.tempo : 1), naechster = Math.min(...an.map(v => streckenwert(f, zwischen(f, v.ort, k.ort)).tage)) / ZEIT.tage;
     /* Ein leerer Ort fällt, sobald die Ersten da sind. */
     k.fortschritt = klemme(k.fortschritt + 100 * dt * klemme(vormarsch(f, k.ort, r, tempo), -1, wehr.length ? KAMPF.hoechstens : 1 / naechster), 0, 100);
@@ -63,7 +75,7 @@ export function kaempfe(f: Feldzug): void {
     } else if (!an.some(lebt) || f.takt - k.hochAb > monate(KAMPF.geduld)) {
       for (const v of an) { v.greift = -1; hebeMoral(v, -MORAL.abbruch); }
       for (const v of wehr) hebeMoral(v, MORAL.gehalten);
-      vorbei(); melde(f, 'abgewehrt', k.ort, g); bewegeWille(f, s, 'gescheitert', -WILLE.gescheitert);
+      vorbei(); scheitere(f, k, wehr, an);
     }
   }
 }

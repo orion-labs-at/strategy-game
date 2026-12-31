@@ -25,7 +25,7 @@ export const RICHTLINIENTEXTE: Readonly<Record<Richtlinie, string>> = { zivilist
 /** Was der General gerade sagt */
 export const LAGESAETZE = { haelt: 'Die Linie steht.', angriff: 'Wir gehen auf {o}.', kampf: 'In {o} wird gekämpft.', weicht: 'Wir müssen zurück.', kessel: 'Bei {o} kommt nichts mehr durch.', ruhig: 'Hier ist es ruhig.', schwach: 'Er ist stärker. Ich halte und warte auf eine Lücke.', matt: 'Deine Truppen greifen nicht mehr an. Sie wollen nach Hause.' };
 export const AUFTRAGSAETZE: Readonly<Record<'rettensteiner' | 'vollrath', string>> = { rettensteiner: '{o}. Gut. Ich brauche etwa {n}.', vollrath: '{o}? Bin unterwegs.' };
-export const AUFTRAG = { zuSchwach: 'Wenn du darauf bestehst. Ich warte, bis es reicht.', laeuft: 'Wir sind dran. {o} wackelt.', fertig: '{o} ist unser. Wohin jetzt?', verbaut: 'An {o} komme ich gerade nicht heran.' };
+export const AUFTRAG = { zuSchwach: 'Wenn du darauf bestehst. Ich warte, bis es reicht.', laeuft: 'Wir sind dran. {o} wackelt.', fertig: '{o} ist unser. Wohin jetzt?', verbaut: 'An {o} komme ich gerade nicht heran.', halte: 'Ich halte {o}.', sicher: '{o} ist sicher. Wohin jetzt?' };
 
 /** Fragen, die der Krieg stellt. Je Antwort Name und Folge */
 export const FRAGENTEXTE = {
@@ -89,7 +89,7 @@ export const FUEHRTEXTE = { machDu: 'Er führt hier allein. Dein Auftrag gilt tr
 /** Alles, was auf Leiste, Karte, Zettel und Blättern steht. {a} und {b} sind Zahlen. */
 export const KRIEGSWORTE = {
   leiste: { krieg: 'Krieg im Zwischenland', monat: '{n}. Monat', name: 'Der Krieg auf einen Blick', ziele: 'Ziele', deinWille: 'Dein Kriegswille', seinWille: 'Seiner', wohl: 'wohl', gefallen: 'Gefallene', zivil: 'Zivilisten', tisch: 'An den Tisch', ruft: 'Er will reden', waren: 'Waren', warenTitel: 'Vorräte und Bauen zurückholen', zurueck: ['Zum ', 'Krieg'], zeit: 'Kriegszeit', steht: 'Uhr steht' },
-  karte: { name: 'Dein General', auftrag: 'Sein Auftrag', nimm: 'Nimm {o}', ohne: 'Kein Auftrag. Klick einen orangen Ort an.', loeschen: 'Auftrag löschen', mehr: 'Mehr', weniger: 'Zurück', wartet: 'Offen: {n}', funk: 'Funk', wer: 'Wer führt hier?', will: '{g} will {o} nehmen.', noch: 'Er wartet noch {n} Tage.', nochEinen: 'Er wartet noch einen Tag.', ja: 'Ja', anderes: 'Anderes Ziel', warte: 'Warte' },
+  karte: { name: 'Dein General', auftrag: 'Sein Auftrag', nimm: 'Nimm {o}', halte: 'Halte {o}', ohne: 'Kein Auftrag. Klick einen orangen Ort an.', loeschen: 'Auftrag löschen', mehr: 'Mehr', weniger: 'Zurück', wartet: 'Offen: {n}', funk: 'Funk', wer: 'Wer führt hier?', will: '{g} will {o} nehmen.', noch: 'Er wartet noch {n} Tage.', nochEinen: 'Er wartet noch einen Tag.', ja: 'Ja', anderes: 'Anderes Ziel', warte: 'Warte' },
   mehr: { kasse: 'Kriegskasse', imMonat: '{a} Geld und {b} Leute im Monat', da: 'Da sind {a} Geld, {b} Material, {n} Rekruten.', vorgaben: 'Vorgaben, höchstens zwei', ausbilden: 'Neuer Verband', dauert: '{n} Monate', unterwegs: 'In Ausbildung', plan: 'Plan' },
   zettel: { nimm: 'Nimm {o}', dran: 'Er ist schon dran.', zurueck: 'Auftrag löschen', spaeher: 'Späher', kostet: '{n} Geld', genau: 'Späher waren da.', dauer: 'Dauert etwa {n}.', nie: 'So kommt ihr nicht durch.', deins: 'Deins', seins: 'Seins', hier: 'Hier: {n}', leer: 'Hier steht niemand.', angegriffen: 'Er greift hier an.', waehlen: 'Alle hier wählen', gewaehlt: '{n} gewählt. Klick auf ihr Ziel.', angreifen: 'Angreifen', hierher: 'Hierher', halt: 'Halt', weiter: 'Nächster Ort' },
   hinweis: { farben: 'Blau ist deins, Orange seins.', klick: 'Klick auf {o}.', taste: 'Oder Taste O' },

@@ -28,7 +28,7 @@ export const KAMPF = {
   /** Vormarsch im Monat = tempo × (Verhältnis − schwelle) ÷ zaeh */
   tempo: 0.7, schwelle: 0.75, hoechstens: 2.5,
   /** Nach so viel Monaten ohne `schritt` mehr Fortschritt bricht der Angriff ab */
-  geduld: 1.1, schritt: 8,
+  geduld: 1.1, schritt: 8, /** Ab so viel Monaten Mangel lag es am Nachschub */ trocken: 1,
   /** Prozent Verlust beim Rückzug aus dem Feuer. Unter `zerschlagen` ist ein Verband keiner mehr */
   rueckzug: 5, zerschlagen: 22, /** Wer mitten im Kampf davonläuft, verliert so viel Prozent */ flucht: 20,
   /** Wachen und Polizei in einem Ort ohne Truppen, je Punkt Wert, und im besetzten Ort */
@@ -79,7 +79,7 @@ export const EIGEN: Readonly<Record<Eigenheit, { mut: number; tempo: number; ver
 /** Wie ein General denkt, auf beiden Seiten gleich */
 export const GENERAL = {
   /** So viel der geschätzten Drohung decken Wachen, wo gekämpft wird mehr. Ab dieser Moral taugt einer dafür, höchstens so viele Tage weit weg */
-  wache: { anteil: 0.42, imKampf: 0.8, mindestens: 3, moral: 32, tage: 30, panzer: 8 },
+  wache: { anteil: 0.42, imKampf: 0.8, /** Mit dem Auftrag, diesen Ort zu halten */ halten: 1.1, /** So viel Abwehr steht in einem Ort, den er am Tisch behalten will, auch wenn niemand droht */ ziel: 4, mindestens: 3, moral: 32, tage: 30, panzer: 8 },
   /** Wer zum Stoß mitgeht, und wer dann losschlägt */
   stoss: { moral: 35, staerke: 45 }, bereit: { moral: 38, staerke: 40, verbaende: 2 },
   /** Unter dieser Aussicht hört er auf, außer kurz vor dem Ziel. Eine Stadt, die so weit gefallen ist, räumt er */
@@ -113,8 +113,8 @@ export const KRIEGSZIELE: readonly Kriegsziel[] = [
   { id: 'frei', seite: 0, preis: 15, vorgabe: true }, { id: 'dreiwasser', seite: 0, preis: 15, ort: 'dreiwasser', vorgabe: true }, { id: 'sperre', seite: 0, preis: 10, ort: 'sperre' }, { id: 'aufloesung', seite: 0, preis: 32, ort: 'burg', vorgabe: true },
   { id: 'zollrecht', seite: 1, preis: 15, vorgabe: true }, { id: 'landau', seite: 1, preis: 12, ort: 'landau', vorgabe: true }, { id: 'straubing', seite: 1, preis: 15, ort: 'straubing', vorgabe: true }, { id: 'schwandorf', seite: 1, preis: 12, ort: 'schwandorf' },
 ];
-/** Verhältnis der Kräfte, ab dem es wohl gelingt oder eng wird. Dieselben Worte wie im Gefecht um Wien */
-export const URTEIL = { gelingt: 1.35, eng: 1 };
+/** Verhältnis der Kräfte, ab dem es wohl gelingt oder eng wird. Gemessen fallen in drei Monaten drei von vier, die Hälfte und ein Viertel, denn er schickt Verstärkung. */
+export const URTEIL = { gelingt: 2, eng: 1 };
 /** Ein voller Verband in Menschen. Von verlorener Stärke ist ein Fünftel gefallen, der Rest nach drei Monaten daheim. */
 export const MENSCHEN = { verband: 10_000, gefallen: 0.2, /** Seine Gefallenen zählt im Krieg niemand genau */ runden: 100, seine: 500, /** Ab so vielen Gefallenen sagt Vollrath, dass er zu schnell war */ viele: 8000 };
 /** Drei Material sind ein Stahl und fünf Güter. */

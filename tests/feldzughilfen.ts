@@ -32,8 +32,8 @@ export function spiele(startwert: number, w: Spielweise = {}): Feldzug {
       weise(f, { art: 'antwort', frage: q.id, wahl: wunsch && a.wahl.includes(wunsch) ? wunsch : a.wahl[a.rat], ...q.id === 'kriegsrat' && w.ziele && { ziele: w.ziele } });
     }
     if (f.takt % ZEIT.denkt === 0) {
-      if (w.auftrag && (f.takt % (w.auftrag * ZEIT.schritte) === 0 || hatte && f.auftrag < 0)) { const s = besterStoss(f, 0); f.auftrag = s ? s.ziel : -1; hatte = !!s; }
-      if (w.folge) f.auftrag = w.folge.map(id => nr(f, id)).find(o => f.halter[o] === 1 && netz(f).an[o].some(x => f.halter[x.ort] === 0)) ?? -1;
+      if (w.auftrag && (f.takt % (w.auftrag * ZEIT.schritte) === 0 || hatte && f.auftrag < 0)) { const s = besterStoss(f, 0); weise(f, { art: 'auftrag', ort: s ? s.ziel : null }); hatte = !!s; }
+      if (w.folge) { const o = w.folge.map(id => nr(f, id)).find(o => f.halter[o] === 1 && netz(f).an[o].some(x => f.halter[x.ort] === 0)) ?? -1; if (o !== f.auftrag) weise(f, { art: 'auftrag', ort: o < 0 ? null : o }); }
       if (w.ohne === 'frontal') frontal(f);
       /* Wer gerade befohlen hat, dem nimmt niemand etwas ab. Wer es lange nicht tat, dem hält der General die Linie. */
       if (w.ohne) f.selbstAb = w.ohne === 'halten' ? [-999, -999, -999] : [f.takt, f.takt, f.takt];

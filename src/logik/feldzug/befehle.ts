@@ -1,6 +1,6 @@
 /* Befehle an die Truppe. Spieler, Helfer und beide Generäle gehen durch dieselbe Tür, mit denselben Kosten und Gründen. */
 import { ERSATZ, MORAL, SICHT, WAFFEN, WILLE } from '../../werte/feldzug';
-import { lebt, marschweg, monate, ort, umkaempft, zwischen } from './stand';
+import { inOrt, lebt, marschweg, monate, ort, umkaempft, zwischen } from './stand';
 import type { Ergebnis, Feldzug, Seite, Truppenbefehl } from './typen';
 
 const JA: Ergebnis = { ok: true }, nein = (grund: string): Ergebnis => ({ ok: false, grund });
@@ -21,7 +21,7 @@ export function befiehl(f: Feldzug, s: Seite, b: Truppenbefehl): Ergebnis {
       const fit = da.filter(v => v.moral >= MORAL.weicht);
       if (!fit.length) return nein('Die Leute können nicht mehr. Gib ihnen ein paar Wochen.');
       for (const v of fit) v.greift = b.ziel;
-      if (!umkaempft(f, b.ziel)) f.kaempfe.push({ ort: b.ziel, von: s, seit: f.takt, fortschritt: 0, hoch: 0, hochAb: f.takt });
+      if (!umkaempft(f, b.ziel)) f.kaempfe.push({ ort: b.ziel, von: s, seit: f.takt, fortschritt: 0, hoch: 0, hochAb: f.takt, dort: inOrt(f, b.ziel).length });
       return JA;
     }
     if (f.halter[b.ziel] !== s) return nein('Dorthin kommt ihr nur mit einem Angriff.');
