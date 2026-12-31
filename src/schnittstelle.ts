@@ -76,6 +76,9 @@ export { DUELLRAHMEN, GEGNERRAHMEN, gegnerworte, type Duellfrage, type Vorwurfsa
 export { AKTE, ALTNEU, AUFGABE, BERICHT, BEWERBER, ENTLASSEN, LEISTE, ministerworte, REGLERTEXT, SCHRITTE_NEU, SITZUNG, STUFEN, TISCH, treuewort, WAHLABEND, ZUSTAENDIG, type Bewerber } from './werte/kabinetttexte';
 export type { Duellausgang, Urteil as Amtsurteil } from './logik';
 export type { Amtszeitansicht, Wehransicht, Werkangebot, Werkbild, Wunschzeile } from './amtszeitsicht';
+/** Texte und Listen rund um die zweite Amtszeit: Buch, großes Werk, Wunschzettel, Armee */
+export { AMTSTHEMEN, ANTRITT, DANK, REDNERLISTE, WEHRFORMEN, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCHLISTE, type Amtsthema, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+export { URTEILE, URTEILSREGEL, type Urteilstitel } from './werte/urteile';
 export type { Angebot, Blase, Kabinettsansicht, Lagebericht, Laune, Sitzungsansicht, Stuhlansicht, Treuefolge, Urteil } from './kabinettsicht';
 /** Personen, Ämter und Regler in Zahlen und Namen. Lebensläufe und Sprüche stehen in `werte/kabinetttexte.ts`. */
 export { AEMTER, AMTLISTE, AUFGABEN, MITREDENLISTE, MINISTER, MINISTERLISTE, ministerwerte, RICHTLINIEN, WERTNAMEN, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Ministerwerte, type Mitreden, type Richtlinie, type Wert as Ministerwert } from './werte/kabinett';

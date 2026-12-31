@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, darfScherzen, datum, istErfuellt, laufendesWerk, ministerVon, monat, STUFENMONATE, wehrkosten, werkplatz, werkProblem, werkrat, werkstadt, werkstufe, werktitel, werkwahlProblem, wunschstand,
+  angebote, darfScherzen, datum, istErfuellt, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkplatz, werkProblem, werkrat, werkstadt, werkstufe, werktitel, werkwahlProblem, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
 import { AMTSTHEMEN, ANTRITT, DANK, EID, WEHR, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
@@ -54,6 +54,8 @@ export interface Werkbild {
   was: Werk; titel: string; stadt: string;
   /** Links oben, -1 bei der Autobahn */
   feld: number;
+  /** Alle Felder, auf denen es steht */
+  felder: readonly number[];
   /** 0 bis 1 = bezahlte Raten durch 40 */
   fortschritt: number;
   /** Fertige Stufen, 0 bis 5, und woran gerade gebaut wird. Am Ende die letzte */
@@ -131,7 +133,7 @@ export function werkangebot(p: Partie): Werkangebot[] {
 function werkbild(p: Partie, w: Grosswerk): Werkbild {
   const stufe = werkstufe(w), steht = w.fertig !== undefined, ruht = steht ? null : p.frei ? WERKTEXTE.frei : w.halt ? WERKTEXTE.halt : w.ruht ? WERKTEXTE.kasse : null;
   return {
-    was: w.was, titel: werktitel(w), stadt: werkstadt(w), feld: w.feld, fortschritt: w.stand / WERKREGEL.monate, stufe, stufenname: werkwerte(w.was).stufen[Math.min(stufe, WERKREGEL.stufen - 1)], bezahlt: w.bezahlt, ruht, halt: !!w.halt,
+    was: w.was, titel: werktitel(w), stadt: werkstadt(w), feld: w.feld, felder: quadrat(w.feld, werkwerte(w.was).seite), fortschritt: w.stand / WERKREGEL.monate, stufe, stufenname: werkwerte(w.was).stufen[Math.min(stufe, WERKREGEL.stufen - 1)], bezahlt: w.bezahlt, ruht, halt: !!w.halt,
     fertig: steht ? datum(w.fertig!) : ruht ? null : datum(monat(p) + WERKREGEL.monate - w.stand), einweihen: steht && !w.redner && !p.frei, redner: w.redner ?? null,
   };
 }

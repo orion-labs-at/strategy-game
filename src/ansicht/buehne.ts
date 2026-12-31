@@ -2,7 +2,7 @@ import {
   AdditiveBlending, Color, CustomToneMapping, DirectionalLight, DoubleSide, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
   ShaderMaterial, SRGBColorSpace, Vector2, WebGLRenderer,
 } from 'three';
-import { PARTEIEN, STILLISTE, type Bauprobe, type GebaeudeTyp, type Karte, type Kundgebung, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtstil, type Uebersicht, type Umzug } from '../schnittstelle';
+import { PARTEIEN, STILLISTE, type Bauprobe, type GebaeudeTyp, type Karte, type Kundgebung, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtstil, type Uebersicht, type Umzug, type Werkbild } from '../schnittstelle';
 import { Bauten } from './bauten';
 import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
@@ -18,6 +18,7 @@ import { Schilder, type Kasten, type Schild } from './schilder';
 import { Schnapsbilder } from './schnapsbilder';
 import { studio } from './stadtfoto';
 import { Verkehr } from './verkehr';
+import { Werke } from './werke';
 
 export interface Auftrag {
   karte: Karte;
@@ -48,6 +49,8 @@ export interface Auftrag {
   kundgebung?: Kundgebung | null;
   /** Schnapsideen, die auf der Karte zu sehen sind */
   schnaps?: Schnapslage;
+  /** Große Werke, fertig oder im Bau */
+  werke?: readonly Werkbild[];
   /** Kein Fenster liegt über dem Land. Erst dann hebt die Mondrakete ab. */
   freieSicht?: boolean;
 }
@@ -72,6 +75,7 @@ export class Buehne {
   private verkehr!: Verkehr;
   private fundstuecke!: Fundstuecke;
   private schnaps!: Schnapsbilder;
+  private werke!: Werke;
   /** Tageszeit, für Bilder auch von außen stellbar */
   readonly tag = new Tageslauf();
   /** Wie dunkel es gerade ist, 0 bis 1 */
@@ -93,7 +97,7 @@ export class Buehne {
   private kundgebung: Kundgebung | null = null;
   /** Feld, auf dem das Podest gerade zu sehen ist, sonst -1 */
   private podest = -1;
-  /** Felder, auf denen ein Easter Egg steht. Bäume und Gleise machen dort Platz. */
+  /** Felder, auf denen ein Easter Egg oder ein großes Werk steht. Bäume und Gleise machen dort Platz. */
   private eier: readonly number[] = [];
   private wahl: Grafikwahl = 'auto';
   private messung = neueMessung();
@@ -123,6 +127,7 @@ export class Buehne {
     this.bauten?.gibFrei();
     this.fundstuecke?.gibFrei();
     this.schnaps?.gibFrei();
+    this.werke?.gibFrei();
     if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe]) {
       this.szene.remove(g);
       g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); if (o instanceof InstancedMesh) o.dispose(); });
@@ -137,8 +142,9 @@ export class Buehne {
     this.verkehr = new Verkehr(this.relief, this.bauten.licht);
     this.fundstuecke = new Fundstuecke(this.relief, karte.breite, this.bauten.licht);
     this.schnaps = new Schnapsbilder(this.relief, this.bauten.licht);
+    this.werke = new Werke(this.relief, this.bauten.licht);
     this.schilder = new Schilder(this.ebene, this.kamera, this.bauten, this.leben);
-    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe);
+    this.szene.add(this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe, this.werke.gruppe);
   }
 
   /** Für Messungen beim Entwickeln */
@@ -159,8 +165,8 @@ export class Buehne {
     this.passeAn(a.sekunden);
     const { natur, leben } = STUFEN[this.stufe];
     const kurioses = a.kurioses ?? KEINE, umzug = a.umzug ?? null, rede = a.kundgebung ?? null;
-    if (kurioses !== this.kurioses || umzug !== this.umzug || rede !== this.kundgebung) {
-      const eier = [...(this.kurioses = kurioses).filter(k => !k.haus).map(k => k.feld), ...(this.umzug = umzug)?.felder ?? [], ...(this.kundgebung = rede) ? [rede.feld] : []];
+    if (kurioses !== this.kurioses || umzug !== this.umzug || rede !== this.kundgebung || karte.stand !== this.kartenstand) {
+      const eier = [...(this.kurioses = kurioses).filter(k => !k.haus).map(k => k.feld), ...(this.umzug = umzug)?.felder ?? [], ...(this.kundgebung = rede) ? [rede.feld] : [], ...karte.belegt];
       if (eier.join() !== this.eier.join()) { this.eier = eier; this.kartenstand = -1; }
     }
     if (karte.stand !== this.kartenstand || natur !== this.natur.menge) this.natur.stelle(karte, nr, natur, this.eier);
@@ -194,6 +200,7 @@ export class Buehne {
       schnaps: a.schnaps, zwergstadt: a.schnaps?.zwerg ? lage.gebaeude.find(g => g.feld === a.schnaps!.zwerg!.feld)?.stil : null, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
       bauplaetze: a.bauTyp ? a.plaetze : [], eier: this.eier, frei: a.freieSicht !== false && !a.bauTyp && !stimmung, zuSehen: this.imBild,
     });
+    this.werke.zeichne({ werke: a.werke ?? [], karte, sekunden: a.sekunden, spielsekunden: a.spielsekunden, ruhig: !!this.ruhig?.matches });
     this.leuchte(tag.nacht);
 
     const n = karte.breite, geht = !a.probe?.grund;
@@ -202,7 +209,7 @@ export class Buehne {
     this.beleuchte(tag);
     this.maler.render(this.szene, this.kamera.auge);
     this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), { auswahl: a.auswahl, sekunden: a.sekunden, stimmung, baut: !!a.bauTyp, empfohlen: a.empfohlen, verdeckt: a.verdeckt ?? [],
-      hohes: [...this.schnaps.hohes(), ...da ? [{ x: da.x, y: da.y, fuss: this.relief.gehhoehe(da.x, da.y), hoehe: 0.75, breite: 0.95 }] : []], rede: da && rede!.schild ? { feld: rede!.feld, text: rede!.aufschrift, farbe: PARTEIEN[rede!.partei].farbe } : null });
+      hohes: [...this.schnaps.hohes(), ...this.werke.hohes(), ...da ? [{ x: da.x, y: da.y, fuss: this.relief.gehhoehe(da.x, da.y), hoehe: 0.75, breite: 0.95 }] : []], rede: da && rede!.schild ? { feld: rede!.feld, text: rede!.aufschrift, farbe: PARTEIEN[rede!.partei].farbe } : null });
     if (a.empfohlen >= 0) this.schilder.hierhin(a.empfohlen % n, Math.floor(a.empfohlen / n), a.uhr);
   }
 
@@ -237,7 +244,7 @@ export class Buehne {
   private leuchte(nacht: number): void {
     if (this.inseln) this.inseln.visible = nacht > 0.02;
     if (nacht <= 0.02) return;
-    const orte = [...this.bauten.lichter(), ...this.schnaps.lichter(), ...this.fundstuecke.lichter(), ...this.leben.lichter()];
+    const orte = [...this.bauten.lichter(), ...this.schnaps.lichter(), ...this.werke.lichter(), ...this.fundstuecke.lichter(), ...this.leben.lichter()];
     if (!this.inseln || this.inseln.instanceMatrix.count < orte.length) {
       if (this.inseln) { this.szene.remove(this.inseln); this.inseln.dispose(); }
       this.inseln = new InstancedMesh(new PlaneGeometry(1, 1), this.inselstoff, orte.length + 64);
