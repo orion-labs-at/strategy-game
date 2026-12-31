@@ -235,9 +235,9 @@ export class Werke {
     s.lage = lage;
     if (s.netz) { s.gruppe.remove(s.netz); s.netz.geometry.dispose(); s.netz.dispose(); }
     s.gruppe.add(s.netz = rohbau(m => {
-      const x = rast % n, z = Math.floor(rast / n), k = rast < 0 ? -1 : naechster(punkte, x, z), seite = k < 0 ? 0 : (x - punkte[k].x) * quer[k][0] + (z - punkte[k].y) * quer[k][1], hoch = this.relief.hoehe(x, z) + 0.03;
-      autobahn(m, lage, k < 0 ? undefined : { rast: k, seite: Math.sign(seite), weit: Math.abs(seite) - 0.42, hoch: hoch + 0.02 });
-      if (k >= 0) m.waechst(0.1 + 0.9 * k / l, 0.14 + 0.9 * k / l, hoch + 0.5, () => m.bei(x, hoch, z, Math.atan2(-quer[k][0] * seite, -quer[k][1] * seite), () => raststaette(m)), hoch);
+      const x = rast % n, z = Math.floor(rast / n), k = rast < 0 ? -1 : naechster(punkte, x, z), seite = k < 0 ? 0 : (x - punkte[k].x) * quer[k][0] + (z - punkte[k].y) * quer[k][1], hoch = this.relief.hoehe(x, z) + 0.03, reife = Math.min(0.95, 0.1 + 0.9 * (k + 5) / l);
+      autobahn(m, lage, k < 0 ? undefined : { rast: k, seite: Math.sign(seite), weit: Math.abs(seite) - 0.42, hoch: hoch + 0.02, reife });
+      if (k >= 0) m.waechst(reife, reife + 0.04, hoch + 0.5, () => m.bei(x, hoch, z, Math.atan2(-quer[k][0] * seite, -quer[k][1] * seite), () => raststaette(m)), hoch);
       if (!bruecke.length) return;
       const b = naechster(punkte, bruecke.reduce((a, f) => a + f % n, 0) / 2, bruecke.reduce((a, f) => a + Math.floor(f / n), 0) / 2), u = 0.88 * b / l, fuss = Math.min(...[-0.9, 0, 0.9].map(w => this.relief.hoehe(punkte[b].x + quer[b][0] * w, punkte[b].y + quer[b][1] * w)));
       m.waechst(u, u + 0.06, h[b] + 0.45, () => m.bei(punkte[b].x, fuss - 0.02, punkte[b].y, Math.atan2(-quer[b][1], quer[b][0]), () => ueberfuehrung(m, 0.33 + h[b] - fuss)), fuss - 0.02);

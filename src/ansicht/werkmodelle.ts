@@ -147,8 +147,8 @@ export function kran(m: Modell, x: number, z: number, h: number): Modell {
 
 /** So weit ist die Erde schon voraus: Anteil der Strecke, an dem gerade gebaggert wird, und der, bis zu dem fertiger Beton liegt */
 export const baggerstelle = (fortschritt: number): number => Math.min(1, fortschritt / 0.82), betonBis = (fortschritt: number): number => Math.min(1, Math.max(0, (fortschritt - 0.06) / 0.88));
-/** Neben der Strecke: Einfahrt zur Raststätte bei Stützpunkt `rast`, so weit neben der Mitte steht ihr Platz, `seite` 1 heißt rechts */
-export interface Einfahrt { rast: number; seite: number; weit: number; hoch: number }
+/** Neben der Strecke: Einfahrt zur Raststätte bei Stützpunkt `rast`, so weit neben der Mitte steht ihr Platz, `seite` 1 heißt rechts. Sie kommt mit der Raststätte, sonst führte sie ins Gras. */
+export interface Einfahrt { rast: number; seite: number; weit: number; hoch: number; reife: number }
 
 /** Die Baustelle wandert von Anfang bis Ende: erst Erde, dann Beton, dann Striche. Über Gleise und Wasser trägt eine Brücke. */
 export function autobahn(m: Modell, { punkte, quer, h, boden, frei }: Trasse, einfahrt?: Einfahrt): void {
@@ -180,7 +180,7 @@ export function autobahn(m: Modell, { punkte, quer, h, boden, frei }: Trasse, ei
     });
     // Ein- und Ausfahrt der Raststätte: Die Spur wird breiter, bis sie an die Zapfsäulen reicht.
     const e = einfahrt, breit = (k: number): number => e ? 0.225 + (e.weit - 0.225) * Math.min(1, Math.max(0, (4.6 - Math.abs(k - e.rast)) / 2.4)) : 0;
-    if (e && breit(i) + breit(i + 1) > 0.46) ab(0.1, 0.9, () => {
+    if (e && breit(i) + breit(i + 1) > 0.46) m.waechst(e.reife, e.reife, 1, () => {
       const [a, b] = [breit(i), breit(i + 1)], auf = (k: number, s: number): P => { const [x, , z] = ort(k, e.seite * s, 0), t = Math.min(1, (s - 0.225) / (e.weit - 0.225)); return [x, h[k] + 0.049 + (e.hoch - h[k] - 0.049) * t, z]; }, r = [auf(i, 0.225), auf(i + 1, 0.225), auf(i + 1, b), auf(i, a)];
       if (e.seite > 0) m.flaeche(r[3], r[2], r[1], r[0], ASPHALT); else m.flaeche(r[0], r[1], r[2], r[3], ASPHALT);
     });
