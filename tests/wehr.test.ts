@@ -123,7 +123,7 @@ describe('Der Aufbau', () => {
     expect(s.wehr).toEqual({ ja: m, westen: 80, form: 'pflicht', divisionen: 0, soll: 3, naechster: m + 6, ausgaben: 30, feld: expect.any(Number) });
     expect(s.wehr!.feld).toBeGreaterThanOrEqual(0);
     expect(amtszeit(p)!.feldBeiBremen).toEqual({ feld: s.wehr!.feld, steht: 'kaserne' });
-    expect(amtstermine(p).find(t => t.art === 'ankuendigung')).toMatchObject({ titel: '1. Division', wann: m + 6 });
+    expect(amtstermine(p).find(t => t.art === 'armee')).toMatchObject({ feld: s.wehr!.feld, titel: '1. Division', wann: m + 6 });
     let stahl = 0, war = 0;
     warte(p, 26, x => { x.geld = 500; x.vorrat.stahl = 50; if (x.wehr!.divisionen > war) { ab.push(monat(p) - m); war = x.wehr!.divisionen; stahl = 50; } });
     expect(ab).toEqual([6, 12, 18]);

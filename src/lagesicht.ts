@@ -205,7 +205,7 @@ export function ampel(p: Partie): Ampelwert[] {
 
 /* ---------- Zeitleiste ---------- */
 
-export type Terminart = 'wahl' | 'abstimmung' | 'bau' | 'bedenkzeit' | 'ankuendigung' | 'winter' | 'versprechen' | 'ziel' | 'steuer' | 'raten' | 'streik' | 'wunsch' | 'werk';
+export type Terminart = 'wahl' | 'abstimmung' | 'bau' | 'bedenkzeit' | 'ankuendigung' | 'winter' | 'versprechen' | 'ziel' | 'steuer' | 'raten' | 'streik' | 'wunsch' | 'werk' | 'armee';
 export interface Termin {
   art: Terminart;
   /** Monate ab heute, 0 = noch in diesem Monat */

@@ -226,14 +226,14 @@ export const urteile = (p: Partie): Urteil[] => spieler(p).urteile ?? [];
 /* ---------- Für die Zeitleiste ---------- */
 
 /** Was die Amtszeit in den nächsten Monaten bringt: neue Wünsche, die nächste Baustufe und was am Werk auf dich wartet */
-export function amtstermine(p: Partie): { art: 'wunsch' | 'werk' | 'ankuendigung' | 'versprechen'; wann: number; titel: string; text: string; feld: number; etwa: boolean }[] {
+export function amtstermine(p: Partie): { art: 'wunsch' | 'werk' | 'armee' | 'versprechen'; wann: number; titel: string; text: string; feld: number; etwa: boolean }[] {
   const s = spieler(p), a = s.amtszeit, m = monat(p), w = laufendesWerk(s), letztes = s.werke?.at(-1);
   if (!a) return [];
   const liste: ReturnType<typeof amtstermine> = WUNSCHLISTE.map(was => ({ was, wann: a.erste + WUNSCH[was].ab })).filter(x => x.wann > m).map(({ was, wann }) => ({ art: 'wunsch', wann, titel: `Neuer Wunsch: ${WUNSCH[was].titel}`, text: `Ab dann erwarten die Leute: ${WUNSCH[was].spaeter}. ${WUNSCH[was].hilft}`, feld: -1, etwa: false }));
   if (w && !w.halt && !w.ruht) { const stufe = werkstufe(w), name = werkwerte(w.was).stufen[stufe]; liste.push({ art: 'werk', wann: m + STUFENMONATE - w.stand % STUFENMONATE, titel: `${werktitel(w)}: ${name}`, text: `Stufe ${stufe + 1} von ${WERKREGEL.stufen} steht, wenn das Geld reicht.`, feld: w.feld, etwa: true }); }
   if (letztes?.fertig !== undefined && !letztes.redner) liste.push({ art: 'werk', wann: m, titel: `Einweihung: ${werktitel(letztes)}`, text: WERKTEXTE.band, feld: letztes.feld, etwa: false });
   const division = naechsteDivision(p, s);
-  if (division !== null) liste.push({ art: 'ankuendigung', wann: division, titel: `${s.wehr!.divisionen + 1}. Division`, text: `Wird aufgestellt, wenn ${WEHR.geld} Geld und ${WEHR.stahl} ${WAREN.stahl.name} da sind.`, feld: s.wehr!.feld, etwa: false });
+  if (division !== null) liste.push({ art: 'armee', wann: division, titel: `${s.wehr!.divisionen + 1}. Division`, text: `Wird aufgestellt, wenn ${WEHR.geld} Geld und ${WEHR.stahl} ${WAREN.stahl.name} da sind.`, feld: s.wehr!.feld, etwa: false });
   if (a.wort && a.wort.bis - m <= WORT.vorher) { const { was, bis, hielt } = a.wort; liste.push({ art: 'versprechen', wann: bis, titel: fuelle(WORT.termin[hielt ? 'hielt' : 'brach'], { titel: VERSPRECHEN[was].titel }), text: wortGilt(p, s, a.wort) ? 'Stand heute hältst du es.' : `Stand heute nicht. ${VERSPRECHEN[was].text}`, feld: -1, etwa: false }); }
   if (!werkwahlProblem(p, s)) liste.push({ art: 'werk', wann: m, titel: WERKTEXTE.termin, text: fuelle(WERKTEXTE.offen, { n: a.nr }), feld: -1, etwa: false });
   return liste;
