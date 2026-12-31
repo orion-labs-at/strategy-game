@@ -536,6 +536,11 @@ export const ANLAESSE = {
     },
   },
 
+  /* ---------- Nach dem Krieg ---------- */
+  friedeGut: { titel: 'Der Krieg ist vorbei', texte: { rundfunk: ['Im Zwischenland ist Frieden. Die Regierung dankt allen'], schicht: ['Unsere Leute kommen heim. Nicht alle'], feld: ['Die Söhne sind zurück. Auf manchem Hof bleibt ein Stuhl leer'], boerse: ['Frieden im Zwischenland. Jetzt wird gerechnet, was er gekostet hat'], flugblatt: ['Ihr nennt es Erfolg. Fragt die Mütter.'] } },
+  friedeOffen: { titel: 'Waffenstillstand im Zwischenland', texte: { rundfunk: ['Im Zwischenland wird nicht mehr geschossen'], schicht: ['Gewonnen hat keiner. Unsere Leute kommen trotzdem heim'], feld: ['Die Front ist still. Auf den Höfen fehlt noch mancher'], boerse: ['Viel Geld, wenig Land: So endet der Krieg'], flugblatt: ['Monatelang geschossen. Wofür?'] } },
+  friedeSchlecht: { titel: 'Der Krieg ist verloren', schlecht: true, texte: { rundfunk: ['Die Regierung hat einen Frieden unterschrieben'], schicht: ['Wir haben verloren, und viele kommen nicht heim'], feld: ['Verloren im Zwischenland. In den Dörfern läuten die Glocken'], boerse: ['Der Krieg ist verloren, die Rechnungen sind noch offen'], flugblatt: ['Wer hat uns da hineingeführt? Wir vergessen es nicht.'] } },
+
   /* ---------- Die Gegenseite ---------- */
   // Diese nüchterne Reihe steht nur in der Zeitung, wenn `darfScherzen` nein sagt, sonst GEGNERPRESSE und GEGNERTITEL.
   gegnerGeruecht: { titel: 'Drei Parteien suchen ein Gesicht', texte: { rundfunk: ['Die Parteien beraten, wer nächstes Jahr zur Wahl antritt'], schicht: ['Der Bund der Arbeit sucht einen Kandidaten'], feld: ['Der Hofbund sucht einen Kandidaten'], boerse: ['Die Freie Wirtschaft sucht einen Kandidaten'], flugblatt: ['Bald dürft ihr wählen. Redet darüber.'] } },

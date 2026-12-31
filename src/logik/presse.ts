@@ -4,6 +4,7 @@ import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe, type Oppositionspa
 import {
   anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, PRESSE, type Anlass, type Blatt,
 } from '../werte/presse';
+import { SPIELER } from '../werte/staaten';
 import { bezirksworte, fuelle, THEMEN } from '../werte/themen';
 import { WAREN } from '../werte/waren';
 import { NUR_BERICHT, WENDEPUNKTE } from '../werte/chronik';
@@ -100,7 +101,9 @@ function merke(s: Staat, art: Anlass): void {
 
 /** Alle drei Monate steht in der Zeitung, was die Leute gerade am meisten bewegt, und wo. */
 export function presseMonat(p: Partie, s: Staat, alle: Ursachen[]): void {
-  const { druck } = s.politik, volk = Math.max(1, s.einwohner);
+  const { druck } = s.politik, volk = Math.max(1, s.einwohner), friede = p.krieg?.ende;
+  // Im Monat nach dem Krieg steht nichts anderes auf dem Titel.
+  if (friede?.friede && s.nr === SPIELER && monat(p) === friede.monat + 1) { drucke(p, s, friede.friede.sieger === SPIELER ? 'friedeGut' : friede.friede.sieger < 0 ? 'friedeOffen' : 'friedeSchlecht'); return; }
   if (s.kern || monat(p) < druck.naechste) return;
   let best: { art: Anlass; bezirk: number; u: Ursache } | null = null, wert = 0;
   s.bezirke.forEach((b, bezirk) => { for (const g of GRUPPENLISTE) for (const u of alle[bezirk][g]) {

@@ -13,6 +13,7 @@ import { aendereBeziehung, weltstaaten } from './handel';
 import { gehoertGegner } from './gegner';
 import { gibAus } from './haushalt';
 import { eintraege, monat } from './kennzahlen';
+import { feldzugVon } from './krieg';
 import { lagewerte, ortsbezirk } from './lagewerte';
 import { melde } from './meldungen';
 import { druckeEntscheidung } from './presse';
@@ -205,8 +206,8 @@ function kuendigeAn(p: Partie, s: Staat, lage: Record<Lagewert, number>): void {
   const m = monat(p), regel = R[p.umfang], spaetestens = s.ereignisAb + regel.bis - regel.von, sitzung = sitzungstermin(p, s, REGLER[kabinettVon(s).mitreden].abstand);
   // Mit einem Kabinett kommt der Lohnstreit von selbst, als eine Sitzung mit allen am Tisch.
   if (sitzung !== null) { sageAn(p, s, SITZUNG.art, sitzung - m, ortsbezirk(p, s, 1, 0), ['zechen']); s.reife[SITZUNG.art] = -R.ruhe; return; }
-  // Was im Monat des Radioduells fällig würde, wartet. Nur Ernstes kommt immer.
-  const frei = (art: Ereignisart, da: number): boolean => !!ereigniswerte(art).ernst || !gehoertGegner(s, da);
+  // Was im Monat des Radioduells fällig würde, wartet, und solange an der Front geschossen wird, alles. Nur Ernstes kommt immer.
+  const krieg = !!feldzugVon(p), frei = (art: Ereignisart, da: number): boolean => !!ereigniswerte(art).ernst || !krieg && !gehoertGegner(s, da);
   const bereit = (art: Ereignisart): boolean => { const w = ereigniswerte(art), da = m + (w.vorlauf ?? 1); return !!w.reift && !(art === SITZUNG.art && sitzungOffen(s)) && (s.reife[art] ?? 0) > 0 && da >= s.ereignisAb && passt(p, art, da) && frei(art, da); };
   // Eine Vereinsakte lässt den anderen den Vortritt, auch dem Ernsten, das reif ist und jetzt kommen kann.
   const spass = platzFrei(p, s) && !EREIGNISLISTE.some(art => ereigniswerte(art).ernst && (s.reife[art] ?? 0) >= R.reif && bereit(art));

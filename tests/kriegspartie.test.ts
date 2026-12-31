@@ -3,6 +3,7 @@ import { bilanz, kriegsbild, kriegsfrage } from '../src/feldzugsicht';
 import { alsText, ausText, fuehreAus, monat, neuePartie, profilVon, schritt, type Kriegsbefehl, type Partie } from '../src/logik';
 import { feldzugHeil, type Feldzug } from '../src/logik/feldzug';
 import { beginneKrieg } from '../src/logik/krieg';
+import { ereigniswerte } from '../src/werte/ereignisse';
 import { KASSEN, WILLE, ZEIT } from '../src/werte/feldzug';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land'), kopie = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -27,11 +28,18 @@ describe('Krieg in der Partie', () => {
     for (let i = 0; i < 500; i++) { antworte(p); schritt(p); if (i === 250) { q = geladen(p); expect(q).toEqual(p); } else if (i > 250) { antworte(q); schritt(q); } }
     expect(q).toEqual(p);
   }, 60_000);
-  it('Der Krieg läuft neben der Partie her und fasst sie in diesem Schritt noch nicht an. Nur das Radio verstummt', () => {
-    const mit = land(12), ohne = land(12); beginneKrieg(mit);
-    for (let i = 0; i < 300; i++) { antworte(mit); schritt(mit); schritt(ohne); }
-    const ohneRadio = (p: Partie): Partie => { const { krieg: _, ...q } = kopie(p); for (const s of q.staaten) for (const k of Object.keys(s.politik.druck.zaehler)) if (k.startsWith('radio-')) delete s.politik.druck.zaehler[k as never]; return q; };
-    expect(ohneRadio(mit)).toEqual(ohneRadio(ohne)); expect('krieg' in ohne).toBe(false);
+  it('Der Krieg läuft neben der Partie her und fasst ihre Wirtschaft in diesem Schritt noch nicht an', () => {
+    const mit = land(12), ohne = land(12); beginneKrieg(mit); for (let i = 0; i < 300; i++) { antworte(mit); schritt(mit); schritt(ohne); }
+    const daheim = (p: Partie) => { const s = p.staaten[0]; return kopie([s.geld, s.lager, s.einwohner, s.bezirke, s.politik.stimmung, s.politik.zustimmung, Object.keys(p.gebaeude).length]); };
+    expect(daheim(mit)).toEqual(daheim(ohne)); expect('krieg' in ohne).toBe(false);
+  }, 60_000);
+  it('Solange geschossen wird, kündigt sich daheim nur Ernstes an. Im Monat nach dem Frieden steht er in der Zeitung, passend zum Ausgang', () => {
+    const p = land(12), s = p.staaten[0]; beginneKrieg(p); bisFrieden(p, q => { antworte(q); if (s.naht) expect(ereigniswerte(s.naht.art).ernst, s.naht.art).toBe(true); });
+    const e = p.krieg!.ende!; expect(e.friede!.sieger).toBe(0);
+    for (const [sieger, art] of [[0, 'friedeGut'], [-1, 'friedeOffen'], [1, 'friedeSchlecht']] as const) {
+      const q = kopie(p); q.krieg!.ende!.friede!.sieger = sieger; for (let i = 0; i < 2 * ZEIT.schritte; i++) schritt(q);
+      expect(q.staaten[0].politik.zeitung.filter(a => a.art.startsWith('friede'))).toEqual([expect.objectContaining({ art, monat: e.monat + 1, schlecht: sieger === 1 })]);
+    }
   }, 60_000);
   it('Die Kriegskasse ändert, was kommt. Alles für die Front kostet einmal Kriegswillen, auch über die Frage nach Reserven', () => {
     const p = land(13), f = beginneKrieg(p); schritt(p); antworte(p); const wille = f.wille[0];
