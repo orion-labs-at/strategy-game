@@ -52,7 +52,7 @@ export class Schlange {
 
   /** Auch was der Spieler selbst aufschlägt, braucht danach einen Moment für sich. Mit `stille` kommt so lange nur noch herein, was dringend ist. */
   ruhe(stille = 0): void { const t = this.uhr(); this.freiAb = t + RUHE_MS; this.stilleBis = Math.max(this.stilleBis, t + stille); }
-  /** Eine Kriegsfrage ist beantwortet. Danach darf eine Sache von daheim herein. */
-  lassEinen(): void { this.daheim = 1; }
+  /** Eine Kriegsfrage ist beantwortet. Nach einem Moment Ruhe darf eine Sache von daheim herein. */
+  lassEinen(): void { this.daheim = 1; this.ruhe(); }
   vergiss(): void { this.warten.clear(); this.freiAb = this.stilleBis = -Infinity; this.daheim = 0; }
 }

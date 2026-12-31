@@ -178,9 +178,9 @@ describe('Die Schlange im Krieg', () => {
   it('eine Kriegsfrage wartet die Ruhe nicht ab und geht allem vor', () => {
     const { s, frag } = neu(() => 'ja'); expect(frag('dringend', 'flut')).toBe('ja'); s.bitte('dringend', 'brand', 5); expect(frag('krieg', 'reserven:')).toBe('ja');
   });
-  it('nach jeder Kriegsfrage darf eine Sache von daheim herein, aber nie neben einen Zettel', () => {
+  it('nach jeder Kriegsfrage ist erst Ruhe, dann darf eine Sache von daheim herein, aber nie neben einen Zettel', () => {
     let lage: 'ja' | 'zettel' = 'zettel'; const { s, frag, spaeter } = neu(() => lage); s.lassEinen();
-    expect(frag('akte', 'a')).toBe('warte'); lage = 'ja'; expect(frag('akte', 'a')).toBe('ja'); spaeter(9000); expect(frag('akte', 'b')).toBe('warte');
+    lage = 'ja'; expect(frag('akte', 'a')).toBe('warte'); spaeter(9000); lage = 'zettel'; expect(frag('akte', 'a')).toBe('warte'); lage = 'ja'; expect(frag('akte', 'a')).toBe('ja'); spaeter(9000); expect(frag('akte', 'b')).toBe('warte');
   });
   it('wer alles sehen will, bekommt es sofort, nur nicht neben einen Zettel', () => {
     let lage: 'ja' | 'zettel' = 'zettel'; const s = new Schlange(() => false, () => false, () => 0, () => lage);

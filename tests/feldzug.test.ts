@@ -212,6 +212,14 @@ describe('Feldzug: Fragen und Frieden', () => {
     antworte(g, 0, { id: 'stadt', ab: g.takt, ort: k.ort }, 'sturm'); expect(k.sturm).toBe(true);
     antworte(heim, 0, { id: 'stadt', ab: heim.takt, ort: k.ort }, 'abzug'); expect(heim.halter[k.ort]).toBe(0); expect(inOrt(heim, k.ort, 1)).toHaveLength(0); expect(feldzugHeil(heim)).toBe(true);
   });
+  it('Zur selben Stadt fragt der General kein zweites Mal, zu einer anderen schon', () => {
+    let f!: Feldzug, q = null as ReturnType<typeof naechsteFrage>;
+    for (let w = 20_100; q?.id !== 'stadt'; w++) { f = neuerFeldzug(w); while (!f.frieden && q?.id !== 'stadt' && f.takt < 6 * ZEIT.schritte) { laufe(f); q = f.offen ?? null; } }
+    antworte(f, 0, q, 'langsam'); const spaeter = kopie(f), anderswo = kopie(f);
+    for (const x of [spaeter, anderswo]) { x.takt += ZEIT.schritte; x.meldungen = []; x.buch.rueckwille[0].ruestung = -1; delete x.frieden; }
+    anderswo.fragen.at(-1)!.ort = 0;
+    expect(naechsteFrage(spaeter, 0)?.id).not.toBe('stadt'); expect(naechsteFrage(anderswo, 0)).toMatchObject({ id: 'stadt', ort: q.ort });
+  });
   it('Ein Nein, wo der General unterschriebe, kostet Kriegswillen. Sind beide am Ende, gibt nach, wer klar weniger in der Hand hat', () => {
     const f = mitten(20_063, 300); f.halter = OSTWALD.orte.map((o, i) => i === nr(f, 'landau') || i === nr(f, 'straubing') ? 1 : o.heimat); f.wille = [20, 45];
     expect(angebot(f, 0)).toMatchObject({ was: 'niederlage', rat: true }); f.offen = { id: 'frieden', ab: f.takt, war: 'niederlage' };
