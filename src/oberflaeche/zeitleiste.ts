@@ -15,6 +15,9 @@ export const akteZu = (t: Termin, fragen: readonly Entscheidung[]): string | und
   return (frist.find(e => e.art === 'ereignis' && t.titel.endsWith(`: ${e.titel}`)) ?? frist.find(e => e.art === 'angebot') ?? frist[0])?.schluessel;
 };
 
+/** Im schmalen Feld steht zuerst, worum es geht. Der Rest steht auf dem Zettel. Bei einer Baustufe ist das die Stufe, nicht das Werk. */
+export const kurz = ({ art, titel }: Pick<Termin, 'art' | 'titel'>): string => (art === 'werk' && !titel.startsWith('Einweihung') ? titel.replace(/^.+: /, '') : titel).replace(/^(Abstimmung|Versprechen|Ziel|Bedenkzeit|Erste Rate|Letzte Rate|Erste Einnahme|Letzte Einnahme|Nachspiel|Neuer Wunsch): /, '').replace(/^(Der|Die|Das) (?=[A-ZÄÖÜ])/, '');
+
 /** Kalenderstreifen am unteren Rand: heute links, dann zwölf Monate. Ein Klick auf einen Monat zeigt, was dort ansteht. */
 export class Zeitleiste {
   private readonly streifen = el('ol', { class: 'monate' });
@@ -58,7 +61,7 @@ export class Zeitleiste {
     const kopf = el('span', { class: 'wann' }, i ? m % 12 ? name.slice(0, 3) : String(jahr) : 'Heute');
     if (!erster) return el('li', { class: klasse }, el('div', { title: `${name} ${jahr}` }, kopf));
     return el('li', { class: klasse }, el('button', { 'data-merk': `m${m}`, 'aria-expanded': String(this.auf === m), title: `${name} ${jahr}\n${hier.map(t => t.titel).join('\n')}`, onclick: () => this.schlage(m) },
-      kopf, el('span', { class: 'was' }, ...hier.slice(0, 3).map(t => zeichen(BILD[t.art], 15))), el('span', { class: 'titel' }, hier.length > 1 ? `${hier.length} Termine` : erster.titel.replace(/^(Abstimmung|Versprechen|Ziel|Bedenkzeit|Erste Rate|Letzte Rate|Erste Einnahme|Letzte Einnahme|Nachspiel): |^(Der|Die|Das) /, ''))));
+      kopf, el('span', { class: 'was' }, ...hier.slice(0, 3).map(t => zeichen(BILD[t.art], 15))), el('span', { class: 'titel' }, hier.length > 1 ? `${hier.length} Termine` : kurz(erster))));
   }
 
   private maleZettel(): void {

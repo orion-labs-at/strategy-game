@@ -103,8 +103,8 @@ export class Buch {
       w.rat && h('span', { class: 'rat' }, minister.some(m => m.person) ? WERKTEXTE.rat : WERKTEXTE.ratAllein),
       h('span', { class: 'text' }, h('strong', { id: `${id}-name` }, w.titel),
         h('span', { class: 'mehr', id: `${id}-text` }, witzig && w.satz && h('em', {}, w.satz), h('span', { class: 'bringt' }, w.bringt),
-          h('span', { class: 'kostet' }, 'Kostet ', h('b', {}, `${w.rate} Geld`), ` im Monat. ${w.kosten}`), h('span', { class: 'paar' }, h('span', { class: 'kostet' }, 'Dazu je Stufe ', h('b', {}, stoffsatz(w.stoff))), h('span', { class: 'kostet' }, 'Fertig ', h('b', {}, w.fertig))),
-          !w.vorDerWahl && h('span', { class: 'spaet' }, WERKTEXTE.zuSpaet)),
+          ...w.steht ? [h('span', { class: 'kostet' }, `${WERKTEXTE.steht} `, h('b', {}, w.steht))] : [h('span', { class: 'kostet' }, 'Kostet ', h('b', {}, `${w.rate} Geld`), ` im Monat. ${w.kosten}`), h('span', { class: 'paar' }, h('span', { class: 'kostet' }, 'Dazu je Stufe ', h('b', {}, stoffsatz(w.stoff))), h('span', { class: 'kostet' }, 'Fertig ', h('b', {}, w.fertig)))],
+          !w.steht && !w.vorDerWahl && h('span', { class: 'spaet' }, WERKTEXTE.zuSpaet)),
         sagt && h('span', { class: 'sagt' }, ministerbild(sagt.person), h('span', {}, h('b', {}, minister.find(m => m.amt === sagt.amt)!.name), ` „${sagt.satz}“`))));
   }
 

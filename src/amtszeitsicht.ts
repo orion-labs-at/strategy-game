@@ -51,6 +51,8 @@ export interface Werkangebot {
   stoff: Stufenstoff;
   /** Monat der Fertigstellung, wenn der Bau nie ruht, und ob das noch vor der Wahl ist */
   fertig: string; vorDerWahl: boolean;
+  /** Seit wann es schon steht, sonst null */
+  steht: string | null;
   /** Warum es gerade nicht geht, oder null */
   grund: string | null;
   /** Rat des Kabinetts */
@@ -140,9 +142,9 @@ export function amtszeit(p: Partie): Amtszeitansicht | null {
 export function werkangebot(p: Partie): Werkangebot[] {
   const s = spieler(p), m = monat(p), rat = werkrat(p, s), witzig = darfScherzen(p, s);
   return werkwahlProblem(p, s) ? [] : WERKLISTE.map(was => {
-    const w = werkwerte(was), platz = werkplatz(p, was), stadt = platz?.stadt ?? w.staedte[0];
+    const w = werkwerte(was), platz = werkplatz(p, was), stadt = platz?.stadt ?? w.staedte[0], da = s.werke?.find(x => x.was === was)?.fertig;
     return {
-      was, titel: fuelle(w.titel, { stadt }), ort: w.seite ? stadt : w.staedte.join(' nach '), satz: witzig ? w.satz : '', bringt: w.bringt, kosten: w.kostet, rate: w.rate, stoff: stufenstoff(p, was), fertig: datum(m + WERKREGEL.monate), vorDerWahl: m + WERKREGEL.monate < s.politik.wahl,
+      was, steht: da === undefined ? null : datum(da), titel: fuelle(w.titel, { stadt }), ort: w.seite ? stadt : w.staedte.join(' nach '), satz: witzig ? w.satz : '', bringt: w.bringt, kosten: w.kostet, rate: w.rate, stoff: stufenstoff(p, was), fertig: datum(m + WERKREGEL.monate), vorDerWahl: m + WERKREGEL.monate < s.politik.wahl,
       grund: werkProblem(p, s, was, platz), rat: was === rat, stimmen: witzig ? AMTLISTE.flatMap(amt => { const x = ministerVon(s, amt); return x ? [{ amt, person: x.wer, satz: w.stimmen[amt] }] : []; }) : [],
     };
   });

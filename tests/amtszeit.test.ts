@@ -346,6 +346,11 @@ describe('Die Sicht', () => {
     expect(liste.every(w => w.vorDerWahl)).toBe(true);
     s.politik.wahl = monat(p) + 20;
     expect(sicht.werkangebot(p).some(w => w.vorDerWahl)).toBe(false);
+    // In der dritten Amtszeit steht an der Seite von damals, seit wann es das Werk gibt.
+    expect(liste.map(w => w.steht)).toEqual([null, null, null]);
+    s.amtszeit!.nr = 3;
+    s.werke = [{ was: 'messe', seit: 31, feld: 988, stand: WERKREGEL.monate, bezahlt: 320, stufen: [], ruht: 0, fertig: 70, redner: 'ich' }];
+    expect(sicht.werkangebot(p).map(w => w.steht)).toEqual([null, null, 'November 1955']);
   });
   it('schweigt mit den Späßen, wenn jemand hungert', () => {
     const [p, s] = gewonnen();
