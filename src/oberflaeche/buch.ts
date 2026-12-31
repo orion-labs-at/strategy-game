@@ -109,14 +109,15 @@ export class Buch {
     return { monat: 0, wann: damals, truemmer: n('Trümmerfelder'), wohnungen: ['Notwohnung', 'Siedlungshaus', 'Gutes Wohnhaus'].map(n), einwohner: n('Einwohner') };
   }
 
-  private strasse({ truemmer, wohnungen, monat }: Omit<Stand, 'wann'>, erste: boolean): Strasse {
+  /** `jetzt`: Alt oder neu aufgebaut ist nur zu sehen, wo es sicher stimmt, also auf der jüngsten Seite. */
+  private strasse({ truemmer, wohnungen, monat }: Omit<Stand, 'wann'>, jetzt: boolean): Strasse {
     const { spiel } = this.leitstand, fertig = spiel.staedte().filter(s => s.innenstadt.stand === 'fertig').map(s => s.innenstadt.stil), neu = fertig.filter(s => s === 'neu').length;
     return {
       ruinen: truemmer, wohnungen, verkehr: verkehrIm(1950 + monat / 12, wohnungen), turm: spiel.werke().some(w => w.was === 'fernsehturm' && w.fortschritt >= 1 && Array.from({ length: monat + 1 }, (_, m) => datum(m)).includes(w.fertig ?? '')),
-      ...!erste && fertig.length > 0 && { stil: neu * 2 > fertig.length ? 'neu' : 'alt' },
+      ...jetzt && fertig.length > 0 && { stil: neu * 2 > fertig.length ? 'neu' : 'alt' },
     };
   }
-  private paar(u: Amtsurteil): readonly [Strasse, Strasse] { const a = this.anfang(u); return [this.strasse(a, a.monat === 0), this.strasse(u.bestand, false)]; }
+  private paar(u: Amtsurteil): readonly [Strasse, Strasse] { const a = this.anfang(u); return [this.strasse(a, false), this.strasse(u.bestand, u === this.leitstand.spiel.urteile().at(-1))]; }
   private fotoname(s: Strasse): string { return this.leitstand.bildfarbe + JSON.stringify(s); }
   /** Erst liegt die Seite da, dann kommen die Abzüge. */
   private fotografiere(u: Amtsurteil): void {
