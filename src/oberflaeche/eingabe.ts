@@ -104,6 +104,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       else if (leitstand.welt.offen) leitstand.schalteWelt(false);
       else if (leitstand.leiste.offen) leitstand.leiste.oeffne(null);
       else if (leitstand.schautHin) leitstand.waehle(0);
+      else if (leitstand.einweihung.liegt) leitstand.einweihung.lege();
       else if (leitstand.stimmung) leitstand.schalteStimmung(false);
       else leitstand.menue.oeffne('pause');
       e.preventDefault();
