@@ -3,7 +3,7 @@ import { EIGEN, GENERAL, KAMPF, WAFFEN, ZEIT } from '../../werte/feldzug';
 import type { Plan } from '../../werte/feldzugkarte';
 import { befiehl } from './befehle';
 import { aussicht, blick, drohung, kennt, wehrkraft } from './kraft';
-import { armee, inOrt, istFront, nebenan, netz, ort, schaetzung, streckenwert, truppe, umkaempft, wege, zwischen } from './stand';
+import { armee, inOrt, istFront, melde, nebenan, netz, ort, schaetzung, streckenwert, truppe, umkaempft, wege, zwischen } from './stand';
 import type { Feldzug, Seite, Verband } from './typen';
 
 /** Wie er führt. Die Vorgabe kommt aus seiner Eigenheit, der Rest von dem, für den er arbeitet. */
@@ -65,13 +65,19 @@ export function sammle(f: Feldzug, l: readonly Verband[], aus: readonly number[]
   return l.flatMap(v => { const z = aus.map(o => ({ o, t: tage(v.ort, o) })).sort((x, y) => x.t - y.t)[0]; return z.t <= hoechstens ? [{ ...v, ort: z.o, weg: [] }] : []; });
 }
 
+/** Wen der General für diesen Ort zusammenzöge: alle, die nicht Wache stehen, nicht anderswo kämpfen und rechtzeitig da sind. Ändert nichts */
+export function stosstrupp(f: Feldzug, s: Seite, ziel: number): Verband[] {
+  const aus = nebenan(f, ziel, s), mein = truppe(f, s), tage = entfernungen(f, s); if (!aus.length) return [];
+  const wache = stelleWachen(f, s, fuehrungVon(f, s), mein, new Set(mein.filter(v => !v.weg.length && v.greift < 0)), tage, () => {});
+  return sammle(f, mein.filter(v => !wache.has(v) && kannStossen(v) && (v.greift < 0 || v.greift === ziel)), aus, tage);
+}
 export function denke(f: Feldzug, s: Seite, vorgabe: Partial<Fuehrung> = {}): void {
   const a = { ...fuehrungVon(f, s), ...vorgabe }, g = f.generaele[s], m = f.mittel[s], laune = f.laune[s].bis > f.takt ? f.laune[s] : null, { karte } = netz(f), tage = entfernungen(f, s);
   a.mut += laune?.mut ?? 0;
   const alle = truppe(f, s), abschnitt = (o: number): boolean => !a.darf || a.darf[ort(f, o).abschnitt], mein = alle.filter(v => abschnitt(v.ort)), ziehtNach = (v: Verband): number | undefined => v.weg.at(-1);
   const schicke = (l: readonly Verband[], ziel: number, art: 'marsch' | 'angriff' = 'marsch'): void => { befiehl(f, s, { art, verbaende: l.map(v => v.nr), ziel }); };
   /* Eine Stadt, die fällt, räumt er rechtzeitig, wenn viele darin stehen und nur noch eine Straße offen ist. */
-  for (const k of f.kaempfe) if (k.von !== s && k.fortschritt >= GENERAL.raeumt) { const da = inOrt(f, k.ort, s).filter(v => mein.includes(v)), hin = nebenan(f, k.ort, s); if (da.length > 2 && hin.length === 1) schicke(da, hin[0]); }
+  for (const k of f.kaempfe) if (k.von !== s && k.fortschritt >= GENERAL.raeumt) { const da = inOrt(f, k.ort, s).filter(v => mein.includes(v)), hin = nebenan(f, k.ort, s); if (da.length > 2 && hin.length === 1) { schicke(da, hin[0]); melde(f, 'geraeumt', k.ort, s); } }
   /* Nachwuchs: erst Infanterie, bei voller Kasse auch Artillerie */
   const kaserne = karte.orte.findIndex((o, i) => o.quelle && o.heimat === s && f.halter[i] === s), n = GENERAL.nachwuchs;
   if (kaserne >= 0 && m.rekruten >= n.rekruten) befiehl(f, s, { art: 'ausbilden', was: m.geld > n.geld && alle.filter(v => v.art === 'artillerie').length < n.rohre ? 'artillerie' : 'infanterie', ort: kaserne, schnell: a.schnell });

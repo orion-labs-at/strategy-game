@@ -1,7 +1,7 @@
 /* Wie stark jemand ist und was eine Seite davon weiß. Hier ändert nichts den Feldzug. */
 import { BODEN, KAMPF, MORAL, SICHT, WAFFEN } from '../../werte/feldzug';
 import { klemme } from '../felder';
-import { andere, inOrt, irrtum, istFront, monate, nebenan, netz, ort, strecke, zwischen } from './stand';
+import { andere, inOrt, irrtum, istFront, monate, nebenan, ort, strecke, zwischen } from './stand';
 import type { Feldzug, Seite, Verband } from './typen';
 
 /** Mangel in Monaten: 0 gibt 1, nach zwei 0,6, nach vier 0,3 */
@@ -28,15 +28,15 @@ function stoss(f: Feldzug, o: number, von: readonly Verband[]): { kraft: number;
   for (const l of je.values()) for (const k of l.sort((a, b) => b - a).slice(0, KAMPF.jeOrt)) kraft += k;
   return { kraft, orte: je.size };
 }
-const verhaeltnis = (a: { kraft: number; orte: number }, abwehr: number): number => a.kraft / Math.max(0.1, (a.orte > 1 ? KAMPF.zange : 1) * abwehr);
+const inDerZange = (orte: number, abwehr: number): number => Math.max(0.1, (orte > 1 ? KAMPF.zange : 1) * abwehr);
 const mitArtillerie = (von: readonly Verband[]): boolean => von.some(v => v.art === 'artillerie');
 /** Wer im Ort zuerst in die Gräben geht */
 const wehr = (f: Feldzug, o: number): Verband[] => inOrt(f, o, f.halter[o]).sort((a, b) => WAFFEN[b.art].abwehr * b.staerke - WAFFEN[a.art].abwehr * a.staerke).slice(0, KAMPF.wehrt);
 
 /** Wahres Verhältnis von Angriff zu Abwehr, nur für den Kampf selbst. Spieler und Generäle fragen `aussicht`. */
 export function uebermacht(f: Feldzug, o: number, von: readonly Verband[]): number {
-  const rohre = mitArtillerie(von);
-  return verhaeltnis(stoss(f, o, von), wehr(f, o).reduce((n, v) => n + WAFFEN[v.art].abwehr * grundkraft(f, v) * deckung(f, o, stellung(f, v), rohre), 0) + wachen(f, o));
+  const rohre = mitArtillerie(von), { kraft, orte } = stoss(f, o, von);
+  return kraft / inDerZange(orte, wehr(f, o).reduce((n, v) => n + WAFFEN[v.art].abwehr * grundkraft(f, v) * deckung(f, o, stellung(f, v), rohre), 0) + wachen(f, o));
 }
 
 /** Was eine Seite von einem fremden Ort weiß: geschätzte Zahl, Angriff und Abwehr ohne Boden, wie tief sie eingegraben sind */
@@ -49,11 +49,12 @@ export function blick(f: Feldzug, s: Seite, o: number): Blick | null {
   const l = inOrt(f, o, andere(s)), irrt = irrtum(f, s, o, genau ? SICHT.genau : SICHT.fehler), summe = (g: (v: Verband) => number): number => l.reduce((n, v) => n + g(v), 0) * irrt;
   return { ort: o, zahl: l.length, angriff: summe(v => WAFFEN[v.art].angriff * grundkraft(f, v)), abwehr: summe(v => WAFFEN[v.art].abwehr * grundkraft(f, v)), graben: l.length ? l.reduce((n, v) => n + stellung(f, v), 0) / l.length : 1, genau };
 }
-/** Geschätztes Verhältnis: dieselbe Rechnung wie im Kampf, nur mit dem Blick statt der Wahrheit */
-export function aussicht(f: Feldzug, s: Seite, o: number, von: readonly Verband[]): number {
-  const b = blick(f, s, o); return b ? verhaeltnis(stoss(f, o, von), b.abwehr * deckung(f, o, b.graben, mitArtillerie(von)) + wachen(f, o)) : 0;
+/** Wie eine Seite diesen Angriff einschätzt: dieselbe Rechnung wie im Kampf, nur mit dem Blick statt der Wahrheit. `abwehr` steht schon mit Boden, Stellung und Zange da. */
+export function rechne(f: Feldzug, s: Seite, o: number, von: readonly Verband[]): { kraft: number; abwehr: number; orte: number; blick: Blick } | null {
+  const b = blick(f, s, o), { kraft, orte } = stoss(f, o, von);
+  return b && { kraft, orte, blick: b, abwehr: inDerZange(orte, b.abwehr * deckung(f, o, b.graben, mitArtillerie(von)) + wachen(f, o)) };
 }
+/** Geschätztes Verhältnis. Damit entscheiden beide Generäle, und das liest der Spieler vor jedem Angriff. */
+export function aussicht(f: Feldzug, s: Seite, o: number, von: readonly Verband[]): number { const r = rechne(f, s, o, von); return r ? r.kraft / r.abwehr : 0; }
 /** Was von drüben auf diesen Ort kommen kann, geschätzt */
 export const drohung = (f: Feldzug, s: Seite, o: number): number => nebenan(f, o, andere(s)).reduce((n, i) => n + (blick(f, s, i)?.angriff ?? 0), 0);
-/** Zahl der eigenen Nachbarorte und ihre Namen, für Rat und Vorschau */
-export const tore = (f: Feldzug, s: Seite, o: number): string[] => nebenan(f, o, s).map(i => netz(f).karte.orte[i].id);

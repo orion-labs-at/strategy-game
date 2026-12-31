@@ -1,5 +1,6 @@
 /** Öffentliche Seite der Spiellogik. Darstellung und Oberfläche greifen nur hierüber zu. */
 export * from './typen';
+export { feldzugVon, gefallene, type Krieg, type Kriegsbefehl, type Kriegsende, type Kurs, type Vorlauf } from './krieg';
 export { neuePartie, fuehreAus, schritt, profilProblem, profilVon, VERSION } from './partie';
 export { alsText, ausText, type Ladeergebnis } from './spielstand';
 export { erstattung, pruefeBau, stadtruinen, type Stadtruinen, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';

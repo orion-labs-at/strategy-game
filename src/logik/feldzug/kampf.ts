@@ -31,7 +31,7 @@ export function nimm(f: Feldzug, o: number, s: Seite): void {
   if (heimat === alt) bewegeWille(f, alt, haupt ? 'hauptort' : 'orte', -(haupt ? WILLE.haupt : 0) - WILLE.ortVerloren * wert);
   bewegeWille(f, s, 'genommen', WILLE.ortGenommen * wert); melde(f, 'genommen', o, s);
   const da = verbunden(f, alt);
-  da.forEach((heil, i) => { if (!heil && f.halter[i] === alt && inOrt(f, i, alt).length && !f.meldungen.some(m => m.was === 'kessel' && m.ort === i && f.takt - m.takt < monate(2))) melde(f, 'kessel', i, alt); });
+  da.forEach((heil, i) => { const [v] = inOrt(f, i, alt); if (!heil && f.halter[i] === alt && v && !f.meldungen.some(m => m.was === 'kessel' && m.ort === i && f.takt - m.takt < monate(2))) melde(f, 'kessel', i, alt, v.nr); });
 }
 /** Wer den Ort genommen hat, steht jetzt dort. Einer bleibt zurück, wenn hinter ihm sonst niemand wäre. */
 export function rueckeNach(f: Feldzug, o: number, vor: readonly Verband[]): void {

@@ -19,6 +19,7 @@ import { VEREINE, VEREINSREGEL } from '../werte/vereine';
 import { WARENLISTE } from '../werte/waren';
 import { WOHNEN } from '../werte/wirtschaft';
 import { FELDER } from './felder';
+import { kriegHeil } from './krieg';
 import { neuePartie, profilProblem, VERSION } from './partie';
 import { STAEDTE } from './szenario';
 import type { Auftrag, Bezirk, Buch, Gebaeude, Gegenlauf, Minister, Partie, Politik, Staat, Umfang } from './typen';
@@ -39,6 +40,8 @@ export function ausText(text: string): Ladeergebnis {
   }
   if (!roh || typeof roh !== 'object') return { ok: false, grund: 'Das ist kein Spielstand.' };
   if (roh.version !== VERSION) return { ok: false, grund: 'Der Spielstand stammt aus einer anderen Version des Spiels.' };
+  // Ein kaputter Krieg nimmt nicht die ganze Partie mit.
+  if (roh.krieg !== undefined && !(roh.umfang === 'land' && kriegHeil(roh.krieg, monat(roh)))) delete roh.krieg;
   return istHeil(roh) ? { ok: true, partie: roh } : { ok: false, grund: 'Der Spielstand ist unvollständig.' };
 }
 

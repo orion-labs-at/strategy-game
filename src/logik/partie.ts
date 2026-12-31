@@ -23,7 +23,7 @@ import { beantworteMinister, behalteStadt, entlasse, ernenne, kabinettWoche, red
 import { merkeBefehl, wegVon } from './treue';
 import { tempoVon } from './kennzahlen';
 import { kernbau, kernMonat, neuerKern } from './kern';
-import { fuehreKrieg } from './krieg';
+import { fuehreKrieg, kriegSchritt } from './krieg';
 import { baueInnenstadt, innenstadtMonat } from './innenstadt';
 import { beantworte, briefMonat } from './leserbriefe';
 import { melde } from './meldungen';
@@ -182,6 +182,7 @@ export function schritt(p: Partie): void {
     if (g.bau) baustelleSchritt(p, g); else betriebSchritt(p, g, tempo[g.staat]!(g.typ, g));
   }
   for (const t of Object.values(p.traeger)) traegerSchritt(p, t);
+  if (p.krieg) kriegSchritt(p);
   const jeMonat = schritteProMonat(p), imMonat = p.takt % jeMonat;
   if (imMonat === 0) monatEnde(p); else if (imMonat % (jeMonat / 4) === 0) streiche(p, p.staaten[SPIELER]);
   // Einen Schritt nach dem Viertel, damit das Nachdenken nie auf den Monatswechsel fällt.

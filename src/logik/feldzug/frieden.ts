@@ -1,5 +1,6 @@
 /* Verhandlung: Was eine Seite verlangen kann, folgt aus Land, Gefangenen und dem Kriegswillen beider Seiten. */
 import { FRIEDEN, KRIEGSZIELE, WILLE, type Druckgrund, type Kriegsziel } from '../../werte/feldzug';
+import type { Feldzugkarte } from '../../werte/feldzugkarte';
 import { andere, monate, netz } from './stand';
 import type { Feldzug, Friede, Seite } from './typen';
 
@@ -35,4 +36,12 @@ export function angebot(f: Feldzug, s: Seite): Angebot | null {
   return Math.max(...f.wille) < FRIEDEN.matt ? { was: 'waffenstillstand', ziele: [], rat: true } : null;
 }
 export function vertrag(f: Feldzug, s: Seite, ziele: string[]): Friede { return ziele.length ? { sieger: s, art: ziele.length === f.ziele[s].length ? 'sieg' : 'teilerfolg', ziele } : { sieger: -1, art: 'waffenstillstand', ziele: [] }; }
-export function unterschreibe(f: Feldzug, s: Seite, a: Angebot): void { f.frieden = vertrag(f, a.was === 'niederlage' ? andere(s) : s, a.ziele); delete f.offen; f.vorschlag = null; }
+/** Wem das Land nach dem Vertrag gehört: Beim Waffenstillstand bleibt die Linie, sonst geht jeder heim, und nur die Ziele wechseln die Seite. */
+export function landNach({ halter }: Feldzug, { sieger, ziele }: Friede, { orte }: Pick<Feldzugkarte, 'orte'>): Seite[] {
+  return sieger < 0 ? [...halter] : orte.map(o => ziele.includes('aufloesung') || ziele.some(id => zielwerte(id).ort === o.id) ? sieger as Seite : o.heimat);
+}
+/** Mit der Unterschrift ist der Krieg vorbei. Der letzte Stand der Linie bleibt im Verlauf. */
+export function unterschreibe(f: Feldzug, s: Seite, a: Angebot): void {
+  f.frieden = vertrag(f, a.was === 'niederlage' ? andere(s) : s, a.ziele); f.buch.verlauf.push([...f.halter]);
+  f.halter = landNach(f, f.frieden, netz(f).karte); f.kaempfe = []; f.vorschlag = null; f.auftrag = -1; delete f.offen;
+}

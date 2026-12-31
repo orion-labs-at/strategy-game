@@ -69,6 +69,11 @@ export function weise(f: Feldzug, b: Feldzugbefehl): Ergebnis {
   }
 }
 
+/** Wer wenig mitreden will, überlässt dem General alles außer Kriegsrat und Frieden. */
+export function ueberlasse(f: Feldzug): void {
+  const q = f.offen; if (!q || q.id === 'kriegsrat' || q.id === 'frieden') return;
+  const { wahl, rat } = antworten(f, 0, q); if (wahl.length) antworte(f, 0, q, wahl[rat], true); else delete f.offen;
+}
 /** Was der Spieler seinem General vorgibt */
 function vorgabe(f: Feldzug): Partial<Fuehrung> {
   const e = fuehrungVon(f, 0), l = f.richtlinien.map(r => RICHTLINIE[r]), darf = f.stufen.map(x => x !== 'ichSelbst');
