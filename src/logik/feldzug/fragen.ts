@@ -1,5 +1,6 @@
 /* Entscheidungen im Feldzug. Sie kommen nur aus der Lage, und jede Antwort ändert eine Regelgröße. Für beide Seiten gleich: Der Verwalter antwortet nach dem Rat. */
 import { FRAGEN, NACHSCHUB, RUESTUNG, WILLE } from '../../werte/feldzug';
+import { klemme } from '../felder';
 import { angebot, unterschreibe } from './frieden';
 import { planVon, plaeneVon } from './general';
 import { nimm, weiche } from './kampf';
@@ -54,11 +55,15 @@ export function antworte(f: Feldzug, s: Seite, q: Offen, wahl: string, rat?: tru
     }
     case 'alles': ruesteAuf(f, s); break;
     case 'nach': f.laune[s] = { mut: FRAGEN.nachsetzen.mut, tempo: FRAGEN.nachsetzen.tempo, ruht: false, bis: f.takt + monate(FRAGEN.nachsetzen.monate) }; break;
-    case 'sichern':
+    case 'sichern': {
+      const m = f.mittel[s];
       f.laune[s] = { mut: 0, tempo: 1, ruht: true, bis: f.takt + monate(FRAGEN.sichern) };
-      f.halterAb[o] = 0; f.depot[o] = Math.max(f.depot[o], NACHSCHUB.lager); f.lager[o] = f.depot[o] / 2;
+      f.halterAb[o] = 0; f.depot[o] = Math.max(f.depot[o], NACHSCHUB.lager);
+      /* Halb voll, soweit die Kriegskasse es hergibt */
+      const dazu = klemme(f.depot[o] / 2 - f.lager[o], 0, m.material); f.lager[o] += dazu; m.material -= dazu;
       for (const v of inOrt(f, o, s)) v.mangel = Math.max(0, v.mangel - 1);
       break;
+    }
     case 'unterschreiben': unterschreibe(f, s, angebot(f, s)!); break;
   }
 }

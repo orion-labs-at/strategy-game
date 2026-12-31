@@ -1,5 +1,6 @@
 /* Der Stab: Hier gibt der Spieler seinem General etwas vor, und hier führen beide Generäle Schritt für Schritt. */
 import { FRAGEN, FUEHRUNG, KRIEGSZIELE, FRIEDEN, RICHTLINIE, RICHTLINIEN_HOECHSTENS, RICHTLINIENLISTE, STADTSCHLACHT, ZEIT } from '../../werte/feldzug';
+import { ABGABEN } from '../../werte/kabinett';
 import { klemme } from '../felder';
 import { befiehl } from './befehle';
 import { antworte, antworten, naechsteFrage } from './fragen';
@@ -41,7 +42,7 @@ export function weise(f: Feldzug, b: Feldzugbefehl): Ergebnis {
       if (b.wahl === 'ja') v.bis = f.takt; else { f.wartet[v.ort] = f.takt + wochen(FUEHRUNG.warte); f.vorschlag = null; }
       return JA;
     }
-    case 'stufe': f.stufen[b.abschnitt] = b.stufe; f.selbstAb[b.abschnitt] = f.takt; if (f.vorschlag && abschnittVon(f, f.vorschlag.ort) === b.abschnitt) f.vorschlag = null; return JA;
+    case 'stufe': if (!f.stufen[b.abschnitt] || !ABGABEN.includes(b.stufe)) return nein('Diese Stufe gibt es nicht.'); f.stufen[b.abschnitt] = b.stufe; f.selbstAb[b.abschnitt] = f.takt; if (f.vorschlag && abschnittVon(f, f.vorschlag.ort) === b.abschnitt) f.vorschlag = null; return JA;
     case 'richtlinie': {
       const ohne = f.richtlinien.filter(r => r !== b.was);
       if (!RICHTLINIENLISTE.includes(b.was)) return nein('Diese Vorgabe gibt es nicht.');

@@ -37,7 +37,7 @@ export const FRAGENTEXTE = {
 };
 export const ANTWORTTEXTE: Readonly<Record<string, readonly [string, string]>> = {
   sturm: ['Stürmen', 'Schnell. Viele Tote in der Stadt.'], langsam: ['Haus für Haus', 'Dauert länger, schont die Leute.'], abzug: ['Freier Abzug', 'Stadt heil, seine Truppen auch.'],
-  nach: ['Nachsetzen', 'Er kann sich nicht eingraben. Der Nachschub hinkt.'], sichern: ['Sichern', 'Zwei Wochen Ruhe, dann stehen Lager und Gleise.'],
+  nach: ['Nachsetzen', 'Er kann sich nicht eingraben. Der Nachschub hinkt.'], sichern: ['Sichern', 'Zwei Wochen Ruhe, dann stehen Lager und Gleise. Das Lager füllt die Kriegskasse.'],
   alles: ['Alles für die Front', 'Kriegskasse auf Alles. Das Land murrt.'], lassen: ['Alles lassen', 'Das Land lebt weiter.'],
   unterschreiben: ['Unterschreiben', ''], weiter: ['Weiter', 'Der Krieg geht weiter.'],
 };

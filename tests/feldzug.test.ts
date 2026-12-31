@@ -6,6 +6,7 @@ import { angebot, antworten, aussicht, besterStoss, blick, durchsetzbar, feldzug
 import { antworte } from '../src/logik/feldzug/fragen';
 import { unterschreibe } from '../src/logik/feldzug/frieden';
 import { nachStadtschlacht } from '../src/logik/feldzug/kampf';
+import { schritt } from '../src/logik/feldzug/schritt';
 import { FRAGEN, FUEHRUNG, KRIEGSZIELE, STADTSCHLACHT, ZEIT } from '../src/werte/feldzug';
 import { OSTWALD } from '../src/werte/feldzugkarte';
 import * as TEXTE from '../src/werte/feldzugtexte';
@@ -114,6 +115,36 @@ describe('Feldzug: Du führst deinen General', () => {
   });
 });
 
+describe('Feldzug: Deine Befehle an die Truppe', () => {
+  /** Alles auf „Ich selbst“, und einer steht mit einem eigenen Nachbarort im Ort */
+  const selbst = (startwert: number): { f: Feldzug; v: Feldzug['verbaende'][0]; hin: number } => {
+    const f = mitten(startwert); for (const abschnitt of [0, 1, 2] as const) weise(f, { art: 'stufe', abschnitt, stufe: 'ichSelbst' });
+    const v = truppe(f, 0).find(x => !x.weg.length && x.greift < 0 && nebenan(f, x.ort, 0).length)!; return { f, v, hin: nebenan(f, v.ort, 0)[0] };
+  };
+  it('Wer unterwegs ist, hält am nächsten Ort an oder biegt dort ab', () => {
+    const { f, v, hin } = selbst(20_120), von = v.ort; weise(f, { art: 'marsch', verbaende: [v.nr], ziel: hin }); laufe(f); laufe(f); expect(v.unterwegs).toBeGreaterThan(0);
+    expect(weise(f, { art: 'marsch', verbaende: [v.nr], ziel: von }).ok).toBe(true); expect([v.weg[0], v.weg.at(-1)]).toEqual([hin, von]); expect(feldzugHeil(f)).toBe(true);
+    expect(weise(f, { art: 'halt', verbaende: [v.nr] }).ok).toBe(true); expect(v.weg).toEqual([hin]);
+    for (let i = 0; i < 200 && v.weg.length; i++) laufe(f); expect(v.ort).toBe(hin); expect(weise(f, { art: 'marsch', verbaende: [v.nr], ziel: hin }).ok).toBe(true);
+  });
+  it('Der Weg aus dem Feuer kostet beim Losgehen, einmal, und steht im Verlustbuch', () => {
+    const { f, v, hin } = selbst(20_121), an = netz(f).an[v.ort].map(x => x.ort); f.takt = 40; f.kaempfe.push({ ort: v.ort, von: 1, seit: 30, fortschritt: 0, hoch: 0, hochAb: 30 });
+    const vorher = v.staerke, buch = f.buch.verlust[0]; for (let i = 0; i < 5; i++) { weise(f, { art: 'marsch', verbaende: [v.nr], ziel: hin }); weise(f, { art: 'marsch', verbaende: [v.nr], ziel: an.find(o => f.halter[o] === 0)! }); }
+    expect(v.staerke).toBe(vorher); schritt(f); expect(v.staerke).toBeCloseTo(vorher * 0.95); expect(f.buch.verlust[0]).toBeGreaterThanOrEqual(buch + vorher * 0.05 - 1e-6);
+    const danach = v.staerke; schritt(f); expect(v.staerke).toBe(danach);
+  });
+  it('Wer nicht mehr kann, sagt es, statt den Angriff wortlos fallen zu lassen', () => {
+    const { f } = selbst(20_122), v = truppe(f, 0).find(x => nebenan(f, x.ort, 1).length)!, ziel = nebenan(f, v.ort, 1)[0]; v.moral = 25;
+    expect(weise(f, { art: 'angriff', verbaende: [v.nr], ziel })).toEqual({ ok: false, grund: 'Die Leute können nicht mehr. Gib ihnen ein paar Wochen.' });
+    v.moral = 40; expect(weise(f, { art: 'angriff', verbaende: [v.nr], ziel }).ok).toBe(true); expect(v.greift).toBe(ziel);
+  });
+  it('Unbekannte Stufen und Waffen werden abgelehnt', () => {
+    const { f } = selbst(20_123), vorher = kopie(f);
+    for (const b of [{ art: 'stufe', abschnitt: 1, stufe: 'egal' }, { art: 'stufe', abschnitt: 7, stufe: 'machDu' }, { art: 'ausbilden', was: 'reiter', ort: 0 }]) expect(weise(f, b as never).ok).toBe(false);
+    expect(f).toEqual(vorher);
+  });
+});
+
 describe('Feldzug: Fragen und Frieden', () => {
   it('Wer nicht antwortet, dessen General entscheidet nach einem Monat. Unterschrieben wird nie von allein', () => {
     for (let i = 0; i < 6; i++) {
@@ -128,6 +159,9 @@ describe('Feldzug: Fragen und Frieden', () => {
     const o = f.halter.findIndex((s, i) => s === 0 && inOrt(f, i, 0).length > 0);
     antworte(f, 0, { id: 'nachstoss', ab: f.takt, ort: o }, 'nach'); expect(f.laune[0]).toMatchObject({ ruht: false }); expect(f.laune[0].tempo).toBeGreaterThan(1);
     antworte(f, 0, { id: 'nachstoss', ab: f.takt, ort: o }, 'sichern'); expect(f.laune[0].ruht).toBe(true);
+    /* Was ins neue Lager kommt, zahlt die Kriegskasse. */
+    const leer = kopie(f), voll = kopie(f); for (const x of [leer, voll]) { x.lager[o] = x.depot[o] = 0; x.mittel[0].material = x === leer ? 1 : 10; antworte(x, 0, { id: 'nachstoss', ab: x.takt, ort: o }, 'sichern'); }
+    expect([leer.lager[o], leer.mittel[0].material, voll.lager[o], voll.mittel[0].material]).toEqual([1, 0, 3, 7]);
     let g!: Feldzug; for (let i = 0; !g?.kaempfe.some(k => k.von === 0); i++) g = mitten(20_061 + i, 160);
     const k = g.kaempfe.find(x => x.von === 0)!, heim = kopie(g);
     antworte(g, 0, { id: 'stadt', ab: g.takt, ort: k.ort }, 'sturm'); expect(k.sturm).toBe(true);

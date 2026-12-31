@@ -8,7 +8,7 @@ import { naechsteFrage } from './fragen';
 import { plaeneVon } from './general';
 import { ergaenze, kaempfe, nimm, nimmGefangen, verliere, weiche } from './kampf';
 import { verbunden, versorge } from './nachschub';
-import { andere, bewegeWille, inOrt, kaempft, lebt, monate, nebenan, netz, ort, streckenwert, truppe, verloren, zwischen } from './stand';
+import { andere, bewegeWille, inOrt, kaempft, lebt, monate, nebenan, netz, ort, streckenwert, truppe, umkaempft, verloren, zwischen } from './stand';
 import type { Feldzug, General, Laune, Seite, Waffe } from './typen';
 
 const SEITEN = [0, 1] as const;
@@ -58,6 +58,8 @@ function marschiere(f: Feldzug): void {
   for (const v of f.verbaende) if (lebt(v) && v.weg.length) {
     const z = v.weg[0];
     if (f.halter[z] !== v.seite) { v.weg = []; v.unterwegs = 0; if (f.halter[v.ort] !== v.seite) weiche(f, v); continue; }
+    /* Wer aus dem Feuer geht, zahlt beim Losgehen, einmal. Wer nur durchzieht, zahlt nichts. */
+    if (!v.unterwegs && v.steht < f.takt - 1 && umkaempft(f, v.ort)) { verliere(f, v, v.staerke * KAMPF.rueckzug / 100); if (!lebt(v)) continue; }
     const { tage } = streckenwert(f, zwischen(f, v.ort, z)), zug = tage <= STRECKEN.schiene.tage;
     v.unterwegs += ZEIT.tage / ZEIT.schritte / tage * (zug ? 1 : WAFFEN[v.art].marsch) / (zug ? 1 : winter);
     if (v.unterwegs >= 1) { v.ort = z; v.weg.shift(); v.unterwegs = 0; v.steht = f.takt; }
