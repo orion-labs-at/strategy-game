@@ -143,7 +143,7 @@ export class Entscheidungskarte {
 
   private zeichne(e: Entscheidung, weitere: number): void {
     const gruppen = this.leitstand.spiel.politik().gruppen.map(g => g.name), knapp = draengt(e), a = e.absender, s = this.gestempelt;
-    const { akte: wem, rat } = this.leitstand.kabinett ?? {}, minister = !s && e.art === 'ereignis' && wem?.in === 0 && wem.aktion && rat ? { rat, aktion: wem.aktion } : null;
+    const { akte: wem, rat } = this.leitstand.kabinett ?? {}, minister = !s && e.art === 'ereignis' && wem?.in === 0 && rat ? { rat, aktion: wem.aktion } : null;
     gleiche(this.kasten, h('section', { class: `akte${s ? ' entschieden' : ''}${performance.now() < this.frischBis ? ' frisch' : ''}`, role: 'dialog', 'aria-label': `Entscheidung: ${e.titel}`, tabindex: -1, 'data-art': e.art, 'data-antworten': e.wahlen.length },
       h('div', { class: 'akte-blatt', 'data-merk': e.schluessel },
         h('div', { class: 'akte-lasche', 'data-merk': 'lasche' }, h('span', {}, `${VORGANG[e.art]}, ${this.leitstand.lage.zeit.datum}`), h('b', { class: knapp ? 'knapp' : '' }, e.in === null ? 'Eilt nicht' : knapp ? `Eilt, ${nochMonate(e.in)}` : `Antwort: ${nochMonate(e.in)}`)),
@@ -159,7 +159,7 @@ export class Entscheidungskarte {
           w.aktion.art === 'innenstadt' && h('canvas', { class: 'akte-foto', width: FOTO.breite, height: FOTO.hoehe, role: 'img', 'aria-label': FOTOTEXT[w.aktion.stil], 'data-fest': `${w.aktion.stadt}:${w.aktion.stil}` }),
           h('strong', {}, w.name), h('span', { class: 'akte-satz' }, w.text), folgenblock(w.folgen, gruppen, 'Ohne Folgen.'), e.art === 'ereignis' && treuefolgen(this.leitstand.kabinett?.aktentreue[i] ?? [], this.leitstand.kabinett?.stuehle ?? []), w.grund && h('span', { class: 'achtung' }, w.grund), !s && this.vorgemerkt === i && h('span', { class: 'akte-noch' }, 'Noch einmal klicken, dann gilt es.'), s?.wahl === i && h('span', { class: 'akte-stempel', 'aria-hidden': 'true' }, 'Entschieden'))))),
         h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'bu-verweis', 'data-merk': 'spaeter', disabled: !!s, onclick: () => this.verschiebe() }, 'Später entscheiden'),
-          minister && h('button', { class: 'bu-verweis', 'data-merk': 'gib', onclick: () => this.gib(minister.aktion) }, fuelle(AKTE.du, { name: minister.rat.name })),
+          minister?.aktion && h('button', { class: 'bu-verweis', 'data-merk': 'gib', onclick: () => this.gib(minister.aktion!) }, fuelle(AKTE.du, { name: minister.rat.name })),
           e.schauplatz && h('button', { class: 'bu-verweis', 'data-merk': 'schauplatz', disabled: !!s, onclick: () => this.zeige(e) }, e.schauplatz === 'rakete' ? 'Den Start ansehen' : 'Auf der Karte ansehen'),
           h('span', {}, s ? '' : `${this.wartetDasLand(e) ? 'Die Uhr steht so lange. ' : ''}${e.in === null || e.art === 'angebot' ? '' : `Ohne Antwort gilt ${zitat(e.wahlen[0].name)}. `}${weitere === 1 ? 'Danach wartet noch eine Akte.' : weitere > 1 ? `Danach warten noch ${weitere} Akten.` : ''}`)))));
     this.malFotos();

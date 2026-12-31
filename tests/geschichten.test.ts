@@ -10,6 +10,7 @@ import { zielMonat } from '../src/logik/rang';
 import { ampel, chronik, faeden, leserbrief, vergleich, warum, zeitleiste } from '../src/lagesicht';
 import { neuesSpiel } from '../src/schnittstelle';
 import { entscheidungen } from '../src/weltsicht';
+import { AMTSTHEMEN } from '../src/werte/amtszeit';
 import * as anzeigentexte from '../src/werte/anzeigen';
 import * as buergertexte from '../src/werte/buerger';
 import { CHRONIK } from '../src/werte/chronik';
@@ -201,8 +202,8 @@ describe('Figuren und Nachgeschichten', () => {
   it('haben mindestens vier Ketten, und jede Nachgeschichte hat einen Anfang', () => {
     const ketten = LAND.flatMap(e => ereigniswerte(e).wahlen.flatMap(w => w.folgen.danach ? [w.folgen.danach.art] : []));
     expect(new Set(ketten).size).toBeGreaterThanOrEqual(4);
-    // Der Anfang ist eine frühere Antwort, eine Schnapsidee oder ein Verein.
-    const anfang = [...ketten, ...schnapstexte.SCHNAPSLISTE.flatMap(x => schnapstexte.schnapswerte(x).nachspiele), ...LAND.filter(e => ereigniswerte(e).verein)];
+    // Der Anfang ist eine frühere Antwort, eine Schnapsidee, ein Verein oder ein Wahlsieg.
+    const anfang = [...ketten, ...schnapstexte.SCHNAPSLISTE.flatMap(x => schnapstexte.schnapswerte(x).nachspiele), ...LAND.filter(e => ereigniswerte(e).verein), ...AMTSTHEMEN];
     for (const e of LAND) if (!ereigniswerte(e).reift) expect(anfang, e).toContain(e);
     for (const e of anfang) expect(EREIGNISLISTE).toContain(e);
   });

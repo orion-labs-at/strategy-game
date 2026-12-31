@@ -149,7 +149,8 @@ describe('Das große Werk', () => {
     expect(felder).toHaveLength(4);
     for (const f of felder) { expect(standortProblem(p, 0, 'wohnhaus', f)).toBe('Hier baut das Land schon etwas Großes.'); expect(mach(p, { art: 'bauen', typ: 'wohnhaus', feld: f })).toBeTruthy(); }
     regiere(p, 'KB', 50, q => { for (const typ of ['wohnhaus', 'bauernhof', 'fabrik'] as const) expect(felder).not.toContain(besterPlatz(q, 0, typ)); });
-    expect([p.belegt, felder.filter(f => p.bebaut[f])]).toEqual([felder, []]);
+    expect(p.belegt).toEqual(expect.arrayContaining(felder));
+    expect(p.belegt!.filter(f => p.bebaut[f])).toEqual([]);
     expect(s.werke).toHaveLength(1);
   });
   it('beantwortet eine Akte, die genau danach fragt', () => {
@@ -176,7 +177,8 @@ describe('Das große Werk', () => {
     expect(mach(p, { art: 'grosswerk', was: 'messe' })).toBeNull();
     warte(p, 2);
     expect(s.werke!.map(w => [w.was, w.stand])).toEqual([['fernsehturm', 40], ['messe', 2]]);
-    expect(p.belegt).toHaveLength(5);
+    // Dazu kommt das Feld, das für die Kaserne vermessen ist.
+    expect(p.belegt).toHaveLength(5 + 4);
     expect(s.nachwirkung.find(x => x.werk === 'fernsehturm')!.stimmung).toEqual(WERKE.fernsehturm.vorteil.stimmung);
     lade(alsText(p));
   });
@@ -247,7 +249,7 @@ describe('Spielstände', () => {
     for (const bis of [31, 50]) {
       const alt = lade(NACH_DEM_SIEG);
       warte(alt, bis - 30 - 2 / JE);
-      delete alt.staaten[0].amtszeit;
+      delete alt.staaten[0].amtszeit; delete alt.belegt;
       const p = lade(alsText(alt)), [s] = p.staaten;
       expect(sicht.amtszeit(p)).toBeNull();
       schritt(p); schritt(p);

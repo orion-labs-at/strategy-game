@@ -12,7 +12,8 @@ export function amtsgeschaefte(p: Partie, weise: Weise): void {
   if (weise === 'T') for (const was of STEUERLISTE) mach({ art: 'steuer', was, satz: Math.min(s.steuern[was] + STEUERREGEL.schritt, STEUERN[was].max) });
   if (weise === 'N' || weise === 'T') return;
   if (monat(p) === 0) for (const amt of AMTLISTE) mach({ art: 'ernenne', amt, wer: VORSCHLAG[amt] });
-  if (s.ereignis) mach({ art: 'entscheide', wahl: aktenrat(s)?.wahl ?? 2 });
+  // Zur Armee rät niemand. Dann heißt es „Später“.
+  if (s.ereignis) mach({ art: 'entscheide', wahl: s.ereignis.art === 'armee' ? 0 : aktenrat(s)?.wahl ?? 2 });
   if (stilfrageOffen(p, s)) mach({ art: 'stadtfrage', stil: 'alt' });
   for (const amt of AMTLISTE) {
     const x = ministerVon(s, amt);
