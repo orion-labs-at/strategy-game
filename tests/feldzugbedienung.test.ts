@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bilanz, GENERALSNAMEN, KRIEGSWORTE, kriegsbild, kriegsfrage, kriegsleiste, kriegsstube, tisch, vorschau } from '../src/feldzugsicht';
+import { bilanz, dauerwort, GENERALSNAMEN, KRIEGSWORTE, kriegsbild, kriegsfrage, kriegsleiste, kriegsstube, tisch, vorschau } from '../src/feldzugsicht';
 import { fuehreAus, neuePartie, profilVon, type Kriegsbefehl, type Partie } from '../src/logik';
 import { antworten, laufe, type Feldzug } from '../src/logik/feldzug';
 import { beginneKrieg } from '../src/logik/krieg';
@@ -8,7 +8,7 @@ import { generalskarte, type Kartenstand } from '../src/oberflaeche/feldzug/gene
 import { kopfbild, type Kopf } from '../src/oberflaeche/feldzug/koepfe';
 import { kriegsblatt } from '../src/oberflaeche/feldzug/kriegsblatt';
 import { kriegsleiste as leistenbild } from '../src/oberflaeche/feldzug/kriegsleiste';
-import { dauerwort, haupttat, ortszettel, type Zettelstand } from '../src/oberflaeche/feldzug/ortszettel';
+import { haupttat, ortszettel, type Zettelstand } from '../src/oberflaeche/feldzug/ortszettel';
 import { tischblatt } from '../src/oberflaeche/feldzug/tisch';
 import { Schlange } from '../src/oberflaeche/schlange';
 import { Element, seite } from './seite';

@@ -51,8 +51,8 @@ export class Kriegsschilder {
       liste.push({ auf: `g${g.nr}`, ort: g.ort, gruppe: g.nr, rang: g.tut === 'greiftAn' ? 2 : 4, an: p, w, h, orte: ringsum(p, w, h, m * 0.4, m * 0.34, m * 0.5, true), male });
     }
     if (m >= S.zeichen) for (const x of l.abgerissen ?? []) { const q = abriss(x.von, x.nach); if (!q) continue; const p = schirm(q[0], q[1], hoehe(...q) + 0.05), r = voll ? 11 : 8; if (p.vorn) liste.push({ auf: `x${x.von}`, ort: x.von, gruppe: null, rang: 3, an: p, w: 2 * r + 2, h: 2 * r + 2, orte: [0, -14, 14, -26, 26].flatMap(d => [{ x: p.x + d, y: p.y }, { x: p.x, y: p.y + d }]), male: (sx, sy) => this.kreuz(c, sx, sy, r) }); }
-    // Das Wichtigste zuerst, dann, was schon dasteht. So schiebt eine neue Nebensache nichts Altes weg.
-    const vor = (t: Tafel): number => t.rang <= 2 ? t.rang : (this.merk.get(t.auf)?.sicht ?? 0) > 0 ? 3 : 4 + t.rang;
+    // Das Wichtigste zuerst: Kampf, Angreifer, dann die Namen der Orte. Danach kommt, was schon dasteht. So schiebt eine neue Nebensache nichts Altes weg, und keine Marschgruppe verdeckt einen Ortsnamen.
+    const vor = (t: Tafel): number => t.rang < 3 ? t.rang : (this.merk.get(t.auf)?.sicht ?? 0) > 0 ? 3 : 4 + t.rang;
     this.tafeln = this.ordne(liste.sort((x, y) => vor(x) - vor(y) || x.ort - y.ort || (x.gruppe ?? -1) - (y.gruppe ?? -1)), leute, verdeckt, k.breite, k.hoehe, a.ruhig ? 9 : sekunden);
     const malen = new Map(liste.map(t => [t.auf, t]));
     for (const t of this.tafeln) { const { sicht } = this.merk.get(t.auf)!; if (sicht <= 0) continue; c.globalAlpha = sicht; this.zipfel(c, t, malen.get(t.auf)!); malen.get(t.auf)!.male(t.x, t.y); }
@@ -94,7 +94,7 @@ export class Kriegsschilder {
       if (balken) { const f = o.fortschritt / 100, bx = l + 3, bw = w - 6, by = t + h1 + 1, an = o.greiftAn ?? 'wir'; c.fillStyle = FARBE[o.wer]; c.fillRect(bx, by, bw, 5); c.fillStyle = FARBE[an]; c.fillRect(bx, by, bw * f, 5); c.fillStyle = '#fff'; c.fillRect(bx + bw * f - 1, by - 0.5, 2, 6); }
       let ly = t + h1 + balken; for (const [, zh, f] of unten) { f(x, ly + zh / 2); ly += zh; } let dx = l + breit; for (const [zw, , f] of daneben) { f(dx + zw / 2, t + h1 / 2); dx += zw; }
     };
-    return { auf: `o${o.nr}`, ort: o.nr, gruppe: hier.length === 1 ? hier[0].nr : null, rang: o.umkaempft ? 0 : ziel || o.haupt ? 1 : zustand === 2 ? 6 : hier.length ? 5 : 6, an: p, w, h, orte: ringsum(p, w, h, m * 0.44, m * 0.7, m * 0.52, false), male };
+    return { auf: `o${o.nr}`, ort: o.nr, gruppe: hier.length === 1 ? hier[0].nr : null, rang: o.umkaempft ? 0 : ziel || o.haupt ? 1 : zustand === 2 ? 6 : hier.length ? 2.4 : 2.6, an: p, w, h, orte: ringsum(p, w, h, m * 0.44, m * 0.7, m * 0.52, false), male };
   }
   /** Breite, Höhe und Maler einer Gruppe: Waffen, Zahl und zwei Balken für Stärke und Moral. Vom Gegner nur die Zahl, ungefähr, solange niemand nachgesehen hat. */
   private gruppenzeile(c: CanvasRenderingContext2D, g: Gruppe, voll: boolean, gewaehlt: boolean, nackt = false): [number, number, (x: number, y: number) => void] {

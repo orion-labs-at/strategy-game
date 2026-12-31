@@ -6,7 +6,7 @@ import { echte, el, setze } from './dom';
 import type { Einstellungen } from './einstellungen';
 import { fuelle, MITREDENLISTE, REGLERTEXT } from '../schnittstelle';
 import { MENUE as GEFECHTSMENUE, STEUERUNG as GEFECHTSTASTEN, WAHL } from './gefecht/texte';
-import { EIGENE, eintrag, freierEigener, hebeAuf, imFeldzug, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, speichere, type Eintrag, type Platz } from './speicher';
+import { EIGENE, eintrag, freierEigener, hebeAuf, imFeldzug, neuesterPlatz, PLAETZE, PLATZNAME, platzzustand, selbsttaetig, speichere, type Eintrag, type Platz } from './speicher';
 import { zufaelligerStartwert, type Leitstand } from './leitstand';
 import { Staatseditor } from './staatseditor';
 
@@ -159,9 +159,9 @@ export class Menue {
   }
 
   private pausenseite(): (Node | null)[] {
-    const { lage, imLand } = this.leitstand, sicher = this.frage === 'neu';
+    const { lage, imLand } = this.leitstand, sicher = this.frage === 'neu', feldzug = imFeldzug(lage.startwert);
     return [
-      el('header', {}, el('h1', {}, 'Pause'), el('p', { class: 'unterzeile' }, `${lage.staat.name}, ${lage.zeit.datum}`)),
+      el('header', {}, el('h1', {}, 'Pause'), el('p', { class: 'unterzeile' }, `${feldzug ? KRIEG.titel : lage.staat.name}, ${lage.zeit.datum}`)),
       el('div', { class: 'spalten' },
         el('section', { class: 'knoepfe' },
           el('button', { class: 'taste gross haupt', onclick: () => this.schliesse() }, 'Zurück ins Spiel'),
@@ -169,7 +169,7 @@ export class Menue {
           el('button', { class: 'taste gross', onclick: () => this.geh('steuerung') }, 'Steuerung'),
           el('button', { class: `taste gross${sicher ? ' gefahr' : ''}`, onclick: () => { if (!imLand) this.geh('europa'); else if (sicher) this.beginne(); else { this.frage = 'neu'; this.male(); } } }, sicher ? 'Wirklich neu anfangen?' : 'Neue Partie', sicher ? el('small', {}, this.verbleib()) : null),
           el('button', { class: 'taste gross', onclick: () => { this.geh('beenden'); } }, 'Spiel beenden', el('small', {}, 'Speichert und zeigt, was noch offen ist'))),
-        el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...PLAETZE.filter(p => p !== 'wahl' && p !== 'feldzug' || platzzustand(p) !== 'leer').map(p => this.platz(p))), this.hinweis, el('p', { class: 'klein' }, `Startwert dieser Karte: ${lage.startwert}`))),
+        el('section', {}, el('h2', {}, 'Spielstände'), el('ul', { class: 'plaetze' }, ...PLAETZE.filter(p => p === selbsttaetig('auto', lage.startwert) || (EIGENE as readonly Platz[]).includes(p) || platzzustand(p) !== 'leer').map(p => this.platz(p))), this.hinweis, feldzug ? null : el('p', { class: 'klein' }, `Startwert dieser Karte: ${lage.startwert}`))),
     ];
   }
 

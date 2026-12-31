@@ -1,4 +1,4 @@
-import { KRIEGSWORTE, type Angriffsvorschau, type Ortsansicht } from '../../feldzugsicht';
+import { dauerwort, KRIEGSWORTE, type Angriffsvorschau, type Ortsansicht } from '../../feldzugsicht';
 import { fuelle } from '../../schnittstelle';
 import { h } from '../buero/baustein';
 import { urteilszeichen } from './generalskarte';
@@ -15,8 +15,6 @@ export interface Zettelstand {
 }
 export interface Zettelgriff { nimm(): void; loesche(): void; spaeher(): void; angreifen(): void; hierher(): void; halt(): void; waehle(): void; weiter(): void; zu(): void }
 export const verbaende = (n: number): string => n === 1 ? '1 Verband' : `${n} Verbände`;
-/** Tage als Wochen, lange Zeiten als Monate */
-export function dauerwort(tage: number): string { const w = Math.max(1, Math.round(tage / 7)), m = Math.round(tage / 30); return w < 9 ? w === 1 ? 'eine Woche' : `${w} Wochen` : `${m} Monate`; }
 /** Was Enter tut. Es ist immer der große Knopf. */
 export function haupttat(z: Zettelstand, tu: Zettelgriff): { text: string; tu(): void } | null {
   if (z.ort.wer === 'die') return !z.vorschau || z.vorschau.geht ? null : z.wahl ? { text: W.angreifen, tu: tu.angreifen } : z.dran ? null : { text: fuelle(W.nimm, { o: z.ort.name }), tu: tu.nimm };

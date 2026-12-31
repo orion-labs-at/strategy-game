@@ -225,7 +225,8 @@ function rate(f: Feldzug, o: number, von: readonly Verband[], aus: readonly numb
     const dazu = aus.find(i => { if (von.some(v => v.ort === i)) return false; const dort = inOrt(f, i, 0).filter(v => kannStossen(v) && v.greift < 0), r = rechne(f, 0, o, dort.length ? [...von, ...dort] : von.length > 1 ? [...von.slice(0, -1), { ...von.at(-1)!, ort: i }] : von)!; return r.kraft / r.abwehr >= URTEIL.eng; });
     if (dazu !== undefined) return fuelle(RATSAETZE.dazu, { o: ortsname(f, dazu) });
   }
-  if (!kennt(f, 0, o) && f.mittel[0].geld >= SICHT.geld) return fuelle(RATSAETZE.spaeher, { n: SICHT.geld });
+  /* Reicht es ohnehin, spart er sich das Geld. */
+  if (gut < URTEIL.gelingt && !kennt(f, 0, o) && f.mittel[0].geld >= SICHT.geld) return fuelle(RATSAETZE.spaeher, { n: SICHT.geld });
   return gut < URTEIL.eng ? RATSAETZE.halt : '';
 }
 
@@ -273,7 +274,7 @@ const seinWille = (f: Feldzug): number => Math.round(f.wille[1] / SICHT.wille) *
 const gruende = <K extends string>(l: Readonly<Partial<Record<K, number>>>, texte: Readonly<Record<K, string>>): { text: string; wert: number }[] => (Object.entries(l) as [K, number][]).map(([k, n]) => ({ text: texte[k], wert: Math.round(n) })).filter(x => x.wert).sort((a, b) => Math.abs(b.wert) - Math.abs(a.wert));
 function auftragssatz(p: Partie, f: Feldzug): string {
   const v = vorschau(p, f.auftrag), o = v.name; if (umkaempft(f, f.auftrag)) return fuelle(AUFTRAG.laeuft, { o });
-  return v.dauer === null || v.urteil === 'scheitert' ? AUFTRAG.zuSchwach : fuelle(AUFTRAGSAETZE[f.generaele[0].id as keyof typeof AUFTRAGSAETZE], { o, n: Math.max(2, Math.round((v.sammeln + v.dauer * ZEIT.tage) / 7)) });
+  return v.dauer === null || v.urteil === 'scheitert' ? AUFTRAG.zuSchwach : fuelle(AUFTRAGSAETZE[f.generaele[0].id as keyof typeof AUFTRAGSAETZE], { o, n: dauerwort(Math.max(14, v.sammeln + v.dauer * ZEIT.tage)) });
 }
 function abschnitt(f: Feldzug, nr: Abschnitt): Abschnittsicht {
   const hier = (o: number): boolean => abschnittVon(f, o) === nr, da = verbunden(f, 0), leute = truppe(f, 0).filter(v => hier(v.ort)), weg = juengst(f, 'genommen', 1, 0.25).find(hier), v = f.vorschlag;
@@ -388,6 +389,8 @@ export interface Streitsicht { groll: number; gruende: readonly { text: string; 
 export function streit(_p: Partie): Streitsicht | null { return null; }
 
 export interface Kriegsmeldung { schluessel: string; ort: number | null; text: string; schwer: boolean; /** Für wen es gut ist, von dir aus gesehen */ wie: 'gut' | 'schlecht' | 'info'; /** Er greift eine deiner Städte an. */ alarm?: true }
+/** Tage als Wochen, lange Zeiten als Monate */
+export function dauerwort(tage: number): string { const w = Math.max(1, Math.round(tage / 7)), m = Math.round(tage / 30); return w < 9 ? w === 1 ? 'eine Woche' : `${w} Wochen` : `${m} Monate`; }
 /** Neu seit diesem Takt der Partie, neueste zuerst, höchstens vier */
 export function funk(p: Partie, seit: number): Kriegsmeldung[] {
   const f = feldzugVon(p); if (!f) return [];
@@ -395,7 +398,8 @@ export function funk(p: Partie, seit: number): Kriegsmeldung[] {
   for (const m of f.meldungen) if (m.takt > ab) {
     const wir = m.wer === 0, sag = (text: string, wie: Kriegsmeldung['wie'] = 'info', schwer = false): void => { l.push({ takt: m.takt, schluessel: `${m.takt} ${m.was} ${m.ort} ${m.nr ?? ''}`, ort: m.ort, text: fuelle(text, { o: ortsname(f, m.ort), v: m.nr === undefined ? '' : f.verbaende[m.nr].name, g }), schwer, wie }); };
     switch (m.was) {
-      case 'genommen': sag(wir ? KRIEGSFUNK.genommen : KRIEGSFUNK.verloren, wir ? 'gut' : 'schlecht', !wir); break;
+      /* War es sein Auftrag, meldet er es gleich selbst und fragt nach dem nächsten. */
+      case 'genommen': if (wir && (f.auftrag === m.ort || f.meldungen.some(x => x.was === 'auftragFertig' && x.ort === m.ort && x.takt >= m.takt))) break; sag(wir ? KRIEGSFUNK.genommen : KRIEGSFUNK.verloren, wir ? 'gut' : 'schlecht', !wir); break;
       case 'abgewehrt': sag(wir ? KRIEGSFUNK.gehalten : KRIEGSFUNK.gescheitert, wir ? 'gut' : 'schlecht'); break;
       case 'geraeumt': if (wir) sag(KRIEGSFUNK.geraeumt, 'schlecht'); break;
       case 'auftragFertig': sag(AUFTRAG.fertig, 'gut'); break;

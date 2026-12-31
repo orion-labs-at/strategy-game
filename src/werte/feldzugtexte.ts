@@ -24,7 +24,7 @@ export const RICHTLINIENTEXTE: Readonly<Record<Richtlinie, string>> = { zivilist
 
 /** Was der General gerade sagt */
 export const LAGESAETZE = { haelt: 'Die Linie steht.', angriff: 'Wir gehen auf {o}.', kampf: 'In {o} wird gekämpft.', weicht: 'Wir müssen zurück.', kessel: 'Bei {o} kommt nichts mehr durch.', ruhig: 'Hier ist es ruhig.', schwach: 'Er ist stärker. Ich halte und warte auf eine Lücke.', matt: 'Deine Truppen greifen nicht mehr an. Sie wollen nach Hause.' };
-export const AUFTRAGSAETZE: Readonly<Record<'rettensteiner' | 'vollrath', string>> = { rettensteiner: '{o}. Gut. Ich brauche etwa {n} Wochen.', vollrath: '{o}? Bin unterwegs.' };
+export const AUFTRAGSAETZE: Readonly<Record<'rettensteiner' | 'vollrath', string>> = { rettensteiner: '{o}. Gut. Ich brauche etwa {n}.', vollrath: '{o}? Bin unterwegs.' };
 export const AUFTRAG = { zuSchwach: 'Wenn du darauf bestehst. Ich warte, bis es reicht.', laeuft: 'Wir sind dran. {o} wackelt.', fertig: '{o} ist unser. Wohin jetzt?', verbaut: 'An {o} komme ich gerade nicht heran.' };
 
 /** Fragen, die der Krieg stellt. Je Antwort Name und Folge */

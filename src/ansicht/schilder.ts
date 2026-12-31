@@ -127,7 +127,7 @@ export class Schilder {
     }
     gewaehlt?.();
     this.sammle(lage);
-    this.steige(sekunden);
+    this.steige(sekunden, !!krieg);
   }
 
   /* ---------- Orte ---------- */
@@ -290,11 +290,11 @@ export class Schilder {
     this.vorher = jetzt;
   }
 
-  private steige(sekunden: number): void {
+  private steige(sekunden: number, still: boolean): void {
     const c = this.c;
     this.gewinne = this.gewinne.filter(g => (g.alter += sekunden) < 1.8);
-    // Von weitem wären das nur viele kleine Zahlen übereinander.
-    if (this.kamera.massstab < 32) return;
+    // Von weitem wären das nur viele kleine Zahlen übereinander, und im Krieg stünden sie auf den Schildern der Front.
+    if (still || this.kamera.massstab < 32) return;
     for (const g of this.gewinne) {
       const p = this.kamera.aufSchirm(g.x, this.leben.hoehe(g.x, g.y) + 0.7, g.y), y = p.y - g.alter * 26 - g.zeile * 19;
       c.save();
