@@ -133,7 +133,7 @@ export function werkangebot(p: Partie): Werkangebot[] {
 function werkbild(p: Partie, w: Grosswerk): Werkbild {
   const stufe = werkstufe(w), steht = w.fertig !== undefined, ruht = steht ? null : p.frei ? WERKTEXTE.frei : w.halt ? WERKTEXTE.halt : w.ruht ? WERKTEXTE.kasse : null;
   return {
-    was: w.was, titel: werktitel(w), stadt: werkstadt(w), feld: w.feld, felder: quadrat(w.feld, werkwerte(w.was).seite), fortschritt: w.stand / WERKREGEL.monate, stufe, stufenname: werkwerte(w.was).stufen[Math.min(stufe, WERKREGEL.stufen - 1)], bezahlt: w.bezahlt, ruht, halt: !!w.halt,
+    was: w.was, titel: werktitel(w), stadt: werkstadt(w), feld: w.feld, felder: quadrat(w.feld, werkwerte(w.was).seite), fortschritt: w.stand / WERKREGEL.monate, stufe, stufenname: werkwerte(w.was).stufen[Math.min(stufe, WERKREGEL.stufen - 1)], bezahlt: Math.round(w.bezahlt), ruht, halt: !!w.halt,
     fertig: steht ? datum(w.fertig!) : ruht ? null : datum(monat(p) + WERKREGEL.monate - w.stand), einweihen: steht && !w.redner && !p.frei, redner: w.redner ?? null,
   };
 }

@@ -2,7 +2,7 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagebericht } from './lagebericht';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
-import { werkort } from '../ansicht/werke';
+import { werkort, WERKPLAN } from '../ansicht/werke';
 import {
   AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware, type Werk, type Werkbild,
 } from '../schnittstelle';
@@ -422,15 +422,15 @@ export class Leitstand {
     if (was === 'rakete') this.buehne.zeigeStart();
   }
 
-  /** Fährt zur Baustelle eines großen Werks. */
+  /** Fährt zu einem großen Werk. Was hoch ist, braucht oben Platz. */
   zeigeWerk(was: Werk): void {
     const w = this.werke.find(x => x.was === was);
     if (!w) return;
-    const { x, y } = werkort(w, this.karte);
+    const { x, y } = werkort(w, this.karte), { hoehe } = WERKPLAN[was], { drehung } = this.kamera;
     this.staat.schalte(false); this.markt.schalte(false); this.schalteKarte(false);
     if (this.stimmung) this.schalteStimmung(false);
     this.vorher = null;
-    this.kamera.fahreZu(x, y, WERKNAH, this.ruhig.matches);
+    this.kamera.fahreZu(x - Math.sin(drehung) * hoehe * 0.6, y - Math.cos(drehung) * hoehe * 0.6, WERKNAH + hoehe, this.ruhig.matches);
   }
 
   /** Schlägt die Akte mit der offenen Entscheidung auf */

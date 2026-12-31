@@ -26,10 +26,12 @@ interface Bauplan {
   /** Bis zu diesem Fortschritt liegen Bretter und Bagger da. */
   bis: number;
   hoehe: number; breite: number;
+  /** So weit ist das Modell am Ende jeder Stufe, damit zu sehen ist, was in der Auskunft steht. Ohne Angabe in gleichen Schritten */
+  stufen?: readonly number[];
 }
 export const WERKPLAN: Record<Werk, Bauplan> = {
   fernsehturm: {
-    werk: fernsehturm, bis: 0.9, hoehe: TURM.hoch, breite: 0.45,
+    werk: fernsehturm, bis: 0.9, hoehe: TURM.hoch, breite: 0.45, stufen: [0.1, 0.64, 0.86, 0.95, 1],
     baustelle: m => {
       turmbaustelle(m);
       // Die Schalung sitzt auf dem obersten Beton, danach trägt sie erst den Korb und dann den Mast.
@@ -42,6 +44,14 @@ export const WERKPLAN: Record<Werk, Bauplan> = {
   },
   autobahn: { werk: null, bis: 1, hoehe: 0.3, breite: 0.5, baustelle: m => { strassenbau(m); return null; } },
 };
+
+/** Vom bezahlten Anteil zum Stand des Modells */
+export function modellstand(was: Werk, anteil: number): number {
+  const { stufen } = WERKPLAN[was];
+  if (!stufen) return anteil;
+  const x = Math.min(anteil, 1) * stufen.length, i = Math.min(Math.floor(x), stufen.length - 1), a = i ? stufen[i - 1] : 0;
+  return a + (stufen[i] - a) * (x - i);
+}
 
 /** So schnell folgt das Bild einer neuen Monatsrate. */
 const FOLGT = 1.6;
@@ -78,6 +88,7 @@ export class Werke {
   private readonly schatten: Material;
   private readonly alle: Stand[] = [];
   private erst = true;
+  private breite = 1;
 
   constructor(private readonly relief: Relief, licht: Licht) {
     // Ein Werk steht fest auf seinem Feld und wächst beim Herauszoomen nicht mit.
@@ -90,9 +101,10 @@ export class Werke {
   }
 
   zeichne({ werke, karte, sekunden, spielsekunden, ruhig }: Werkauftrag): void {
+    this.breite = karte.breite;
     for (const w of werke) {
-      const s = this.alle.find(x => x.was === w.was && x.feld === w.feld) ?? this.baue(w, karte), plan = WERKPLAN[w.was], sofort = this.erst || ruhig;
-      const weg = w.fortschritt - s.zeigt, neu = sofort || Math.abs(weg) < 0.0004 ? w.fortschritt : s.zeigt + weg * (1 - Math.exp(-sekunden * FOLGT)), fertig = w.fertig !== null && w.fortschritt >= 1;
+      const s = this.alle.find(x => x.was === w.was && x.feld === w.feld) ?? this.baue(w, karte), plan = WERKPLAN[w.was], soll = modellstand(w.was, w.fortschritt), sofort = this.erst || ruhig;
+      const weg = soll - s.zeigt, neu = sofort || Math.abs(weg) < 0.0004 ? soll : s.zeigt + weg * (1 - Math.exp(-sekunden * FOLGT)), fertig = w.fertig !== null && w.fortschritt >= 1;
       if (neu !== s.zeigt || fertig !== s.fertig) { s.zeigt = neu; s.fertig = fertig; s.schnitt.setXY(0, fertig ? 0.9 : 0.15, neu); s.schnitt.needsUpdate = true; }
       s.baustelle.visible = neu < plan.bis;
       if (!s.geraet) continue;
@@ -100,6 +112,12 @@ export class Werke {
       s.geraet.netz.visible = s.geraet.stelle(s.geraet.netz, neu, s.lauf);
     }
     this.erst = false;
+  }
+
+  /** Welches Werk auf diesem Feld steht. Bei der Autobahn ist es das Bauschild. */
+  auf(feld: number): Werk | null {
+    const x = feld % this.breite, y = Math.floor(feld / this.breite);
+    return this.alle.find(({ gruppe: { position: p } }) => feld >= 0 && Math.max(Math.abs(p.x - x), Math.abs(p.z - y)) < 0.55)?.was ?? null;
   }
 
   /** Hohe Dinge, denen die Ortsschilder ausweichen */
@@ -111,13 +129,13 @@ export class Werke {
   lichter(): { x: number; y: number; z: number; staerke: number }[] { return this.alle.filter(s => s.fertig).map(({ gruppe: { position: p } }) => ({ x: p.x, y: p.y, z: p.z, staerke: 1.5 })); }
 
   private baue(w: Werkbild, karte: Karte): Stand {
-    const plan = WERKPLAN[w.was], gruppe = new Group(), schnitt = new InstancedBufferAttribute(new Float32Array([0.15, w.fortschritt]), 2), bretter = new Modell(), geraet = plan.baustelle(bretter);
+    const plan = WERKPLAN[w.was], gruppe = new Group(), schnitt = new InstancedBufferAttribute(new Float32Array([0.15, 0]), 2), bretter = new Modell(), geraet = plan.baustelle(bretter);
     const fest = (m: Modell, schatten: boolean): Mesh => { const n = new Mesh(m.geometrie(), this.bretter); n.castShadow = schatten; n.receiveShadow = true; gruppe.add(n); return n; };
     const netz = plan.werk && rohbau(plan.werk, this.beton, this.schatten, schnitt);
     if (netz) gruppe.add(netz);
     this.stelle(gruppe, w, karte);
     this.gruppe.add(gruppe);
-    const s: Stand = { was: w.was, feld: w.feld, gruppe, netz, schnitt, baustelle: fest(bretter, !plan.werk), geraet: geraet && { netz: fest(geraet.modell, true), stelle: geraet.stelle }, zeigt: this.erst ? w.fortschritt : 0, lauf: 0, fertig: false };
+    const s: Stand = { was: w.was, feld: w.feld, gruppe, netz, schnitt, baustelle: fest(bretter, !plan.werk), geraet: geraet && { netz: fest(geraet.modell, true), stelle: geraet.stelle }, zeigt: 0, lauf: 0, fertig: false };
     this.alle.push(s);
     return s;
   }

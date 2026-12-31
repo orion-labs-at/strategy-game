@@ -2,7 +2,7 @@ import {
   AdditiveBlending, Color, CustomToneMapping, DirectionalLight, DoubleSide, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
   ShaderMaterial, SRGBColorSpace, Vector2, WebGLRenderer,
 } from 'three';
-import { PARTEIEN, STILLISTE, type Bauprobe, type GebaeudeTyp, type Karte, type Kundgebung, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtstil, type Uebersicht, type Umzug, type Werkbild } from '../schnittstelle';
+import { PARTEIEN, STILLISTE, type Bauprobe, type GebaeudeTyp, type Karte, type Kundgebung, type Schauplatz, type Schnapslage, type Schnapsort, type Stadtstil, type Uebersicht, type Umzug, type Werk, type Werkbild } from '../schnittstelle';
 import { Bauten } from './bauten';
 import { bisZumBoden, feldAmBoden, istTreffbar } from './blick';
 import { Boden, type Marke } from './boden';
@@ -227,6 +227,8 @@ export class Buehne {
   zeigeStart(): void { this.schnaps?.zeigeStart(); }
   /** Blick auf eine Schnapsidee oder null, wenn sie nicht auf der Karte steht */
   schnapsblick(was: Schauplatz): { x: number; y: number; entfernung: number } | null { return this.schnaps?.blick(was) ?? null; }
+  /** Welches große Werk auf diesem Feld steht */
+  werkAuf(feld: number): Werk | null { return this.werke.auf(feld); }
   /** Was von den Schnapsideen auf diesem Feld steht */
   schnapsAuf(feld: number): Schnapsort | null { return this.schnaps?.auf(feld) ?? null; }
 
