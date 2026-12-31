@@ -124,7 +124,10 @@ describe('Eine Zahl für dieselbe Sache', () => {
     p.chronik = [{ nr: 1, monat: 7, text: 'Streik im Ruhrgebiet', art: 'wende', bezirk: -1, wichtig: true, ton: 'schlecht' }];
     expect(wahlabend(p)!.wendepunkte.map(x => x.text)).toEqual(['Streik im Ruhrgebiet']);
     s.amtszeit = { nr: 2, seit: 6 - WUNSCH.laeden.ab, erste: 6 - WUNSCH.laeden.ab, themen: [], akten: 0, antworten: {}, dank: {}, geschlagen: [], erfolge: 0 };
-    expect(wahlabend(p)!.wendepunkte).toMatchObject([{ text: 'Neuer Wunsch: Volle Läden', monat: 6, von: 60, nach: 48 }]);
+    // Ein Wunsch, der bis zur Wahl erfüllt wurde, ist nicht schuld.
+    expect(wahlabend(p)!.wendepunkte.map(x => x.text)).toEqual(['Streik im Ruhrgebiet']);
+    q.letzteWahl!.rechnung.gruende.push([WUNSCH.laeden.grund, -5]);
+    expect(wahlabend(p)!.wendepunkte).toMatchObject([{ text: 'Neuer Wunsch: Volle Läden', monat: 6, von: 60, nach: q.letzteWahl!.anteil }]);
   });
 
   it('49,8 sind noch keine 50, und der Rückstand steht als Zahl da', () => {

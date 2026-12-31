@@ -7,7 +7,7 @@ import {
   ganzeProzent, kommtAn, kraftwerke, landesgruende, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, werkstufe, werktitel, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
-import { WERKREGEL, WUNSCH, WUNSCHLISTE } from './werte/amtszeit';
+import { WERKREGEL, WUNSCH, WUNSCHLISTE, WUNSCHREGEL } from './werte/amtszeit';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
 import { gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { GEGNER } from './werte/gegner';
@@ -311,7 +311,7 @@ export function faeden(p: Partie): string[] {
 /* ---------- Wahlabend ---------- */
 
 /** Ein Monat, nach dem sich die Stimmung deutlich bewegt hat, und was damals geschah */
-export interface Wendepunkt { monat: number; datum: string; text: string; /** Zustimmung in diesem Monat */ wert: number; /** Zustimmung im Vormonat und zwei Monate danach. Das ist, was sich damals insgesamt bewegt hat, nicht die Wirkung dieses einen Ereignisses. */ von: number; nach: number; um: number }
+export interface Wendepunkt { monat: number; datum: string; text: string; /** Zustimmung in diesem Monat */ wert: number; /** Zustimmung im Vormonat und zwei Monate danach, bei einem Wunsch, sobald er ganz zählt. Das ist, was sich damals insgesamt bewegt hat, nicht die Wirkung dieses einen Ereignisses. */ von: number; nach: number; um: number }
 export interface Wahlabend {
   datum: string; anteil: number; noetig: number; gewonnen: boolean;
   /** Dieselbe Rechnung wie in der Warum-Karte, eingefroren am Wahltag. Alle Zeilen zusammen ergeben genau den Anteil. */
@@ -333,16 +333,15 @@ export function wahlabend(p: Partie, nuechtern = false): Wahlabend | null {
   // Je Monat zählt nur das Wichtigste, das zur Richtung passt: Keine schlechte Nachricht erklärt, warum es bergauf ging. Der Wahltag selbst ist keine Wende, sondern das Ergebnis.
   // Was ein Minister entschieden hat, steht nur da, wenn sonst nichts war. Sonst bekäme er die Schuld an deinem gebrochenen Versprechen.
   const RANG = { entscheidung: 3, wende: 2, schlagzeile: 0, verein: 0 }, rang = (x: (typeof p.chronik)[number]): number => x.wer ? 1 : RANG[x.art], je = new Map<number, (typeof p.chronik)[number]>();
-  const um = (m: number): number => bei(m + 2) - bei(m - 1), passt = (x: (typeof p.chronik)[number]): boolean => x.ton === 'beides' || x.ton === (um(x.monat) > 0 ? 'gut' : 'schlecht');
+  const um = (m: number, bis = m + 2): number => bei(bis) - bei(m - 1), passt = (x: (typeof p.chronik)[number]): boolean => x.ton === 'beides' || x.ton === (um(x.monat) > 0 ? 'gut' : 'schlecht');
   for (const x of p.chronik) if (kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && passt(x) && rang(x) > (je.has(x.monat) ? rang(je.get(x.monat)!) : -1)) je.set(x.monat, x);
-  const wende = ({ monat: m, text }: { monat: number; text: string }): Wendepunkt => ({ monat: m, datum: datum(m), text, wert: bei(m), von: bei(m - 1), nach: bei(m + 2), um: um(m) });
-  const punkte = [...je.values()].map(wende).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => Math.abs(b.um) - Math.abs(a.um));
-  // Wollen die Leute auf einmal mehr und bekommen es nicht, geht es deshalb bergab. Kein Streik im Monat danach nimmt dem Wunsch das ab.
-  const wuensche = WUNSCHLISTE.map(was => ({ monat: s.amtszeit ? s.amtszeit.erste + WUNSCH[was].ab : Infinity, text: `Neuer Wunsch: ${WUNSCH[was].titel}` })).filter(x => kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && um(x.monat) <= -LAGE.wendeAb);
-  punkte.unshift(...wuensche.map(wende));
-  const wahl: Wendepunkt[] = [];
-  for (const x of punkte) if (wahl.length < LAGE.wendepunkte && wahl.every(y => Math.abs(y.monat - x.monat) >= LAGE.wendeAbstand)) wahl.push(x);
+  const wende = ({ monat: m, text, bis = m + 2 }: { monat: number; text: string; bis?: number }): Wendepunkt => ({ monat: m, datum: datum(m), text, wert: bei(m), von: bei(m - 1), nach: bei(bis), um: um(m, bis) });
   const { grundwert, gruende, unterwegs, tag } = w.rechnung;
+  // Wollen die Leute auf einmal mehr und bekommen es bis zur Wahl nicht, geht es deshalb Monat für Monat bergab. Dafür kann der Streik mittendrin nichts.
+  const wuensche = WUNSCHLISTE.flatMap(was => { const m = s.amtszeit ? s.amtszeit.erste + WUNSCH[was].ab : 0, bis = Math.min(m + WUNSCHREGEL.anlauf, w.monat); return kurve.length && m > kurve[0].monat && m < w.monat && um(m, bis) <= -LAGE.wendeAb && gruende.some(([text, zahl]) => text === WUNSCH[was].grund && zahl < 0) ? [{ monat: m, bis, text: `Neuer Wunsch: ${WUNSCH[was].titel}` }] : []; });
+  const punkte = [...je.values()].filter(x => !wuensche.some(y => x.monat >= y.monat && x.monat <= y.bis && um(x.monat) < 0 && um(x.monat) >= um(y.monat, y.bis))).map(x => wende({ monat: x.monat, text: x.text })).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => Math.abs(b.um) - Math.abs(a.um));
+  const wahl = wuensche.map(wende);
+  for (const x of punkte) if (wahl.length < LAGE.wendepunkte && wahl.every(y => Math.abs(y.monat - x.monat) >= LAGE.wendeAbstand)) wahl.push(x);
   return {
     datum: datum(w.monat), anteil: w.anteil, noetig: WAHL.noetig, gewonnen: w.gewonnen, kurve, wendepunkte: wahl.sort((a, b) => a.monat - b.monat), lehre: w.lehre, gegner: nachspiel(p, w, nuechtern),
     zeilen: stimmungszeilen(w.anteil, { grundwert, gruende: fasseGegenseite(p, w.monat, gruende), unterwegs, tag }),
