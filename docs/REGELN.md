@@ -723,6 +723,7 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 | Zeuge | jemand aus ihren Kreisen in den letzten 12 Monaten eine schlechte Antwort von dir bekam | du nach dem Antritt in den Bezirk des Zeugen fährst |
 | Schnapsidee | eine ab 34 Geld in den letzten 12 Monaten lief | 150 Geld in der Kasse liegen oder 12 Monate vorbei sind. Der Stempel sagt, was von beidem es war |
 | Wohnungsnot, Arbeitslosigkeit, Trümmer, Höfe, Werke ohne Rohstoff | es ihre Leute mindestens 1,5 Punkte kostet und die Zahl mindestens 3 ist, das Schlimmste zuerst. Trümmer nur, solange weniger als die Hälfte geräumt ist | die Zahl auf ein Drittel gefallen ist |
+| Der leere Kran | ab der zweiten Amtszeit, wenn am großen Werk seit 6 Monaten nichts bezahlt wurde, angehalten oder aus Geldnot (Abschnitt 26) | die nächste Rate bezahlt ist |
 | Eine Kleinigkeit | sonst nichts zu finden ist, das ihre Leute genug kostet. Probleme anderer Gruppen kann es trotzdem geben, und das steht auch so da | kostet nie etwas |
 
 - **Was sie kosten:** Bis 6 Monate vor der Wahl nichts. Danach jeden Monat 0,3 Punkte im ganzen Land mehr, am Wahltag 1,5 je Vorwurf. Ihre eigenen Leute trifft es doppelt so stark wie die anderen. Unter 35 drückt ein Vorwurf keine Gruppe, wenn er teurer wird
@@ -1001,6 +1002,9 @@ Ab Monat 2 stehen drei Ziele zur Wahl. Gezählt wird ab dem Tag, an dem du eines
 | Töpfe, Schuhe, Radios | 260 Güter herstellen | 12 | +4 |
 | Licht bis unters Dach | 16 Strom mehr als am Anfang | 14 | +4 |
 | Volle Speicher | 60 Nahrung mehr im Lager als am Anfang | 12 | +4 |
+| Ein Kühlschrank in jeder Küche, erst nach dem ersten Wahlsieg | 400 Güter herstellen | 12 | +5 |
+| Fliesen im Bad, erst nach dem ersten Wahlsieg | 6 Häuser mehr auf der besten Stufe | 18 | +5 |
+| Jede Hand hat Arbeit, erst nach dem ersten Wahlsieg | 40 Stellen mehr | 16 | +5 |
 
 - Ein verfehltes Ziel kostet 3 Punkte. Danach sind 3 Monate Pause
 - Jedes Ziel endet spätestens einen Monat vor der Wahl. Angeboten wird nur, was bis dahin noch mindestens 60 % seiner Frist hat
@@ -1446,10 +1450,58 @@ Drei Fragen kommen in dieser Partie genau einmal, immer nach dem ersten Wahlsieg
 | | Straße und Schiene | 110 Geld, 10 Stein, 4 Stahl, Arbeiter +1, Bauern +2, Unternehmer +2, 36 Monate lang alles 6 % schneller |
 | Armee | Später | Arbeiter +1, Unternehmer −2 |
 | | Nein | Arbeiter +5, Bauern +2, Unternehmer −7. Auf dem vermessenen Feld bei Bremen spielt der Turnverein |
+| | Ja, nur Freiwillige | 60 Geld, Arbeiter −4, Bauern −1, Unternehmer +4, 24 Monate lang Arbeiter −0,5 und Unternehmer +1,5 |
+| | Ja, mit Wehrpflicht | 30 Geld, Arbeiter −5, Bauern −3, Unternehmer +6, 24 Monate lang Arbeiter −0,5 und Unternehmer +2,5 |
 
-Die beiden Antworten mit Ja zur Armee und alles, was daraus folgt, fehlen noch. Schon mit der Ankündigung ist bei Bremen ein Feld von 2×2 vermessen, dort baut niemand mehr. Auf der Karte ist davon noch nichts zu sehen.
+Schon mit der Ankündigung der Armeefrage ist bei Bremen ein Feld von 2×2 vermessen, dort baut niemand mehr. Auf der Karte ist davon noch nichts zu sehen.
 
 **Der Kuchen kommt an den Tisch:** Der Aufschwung ist die Sitzung der zweiten Amtszeit, sobald zwei Stühle besetzt sind. Es gelten dieselben Regeln wie beim Lohnstreit (Abschnitt 24). Nur abgeben lässt sie sich nicht. Der Lohnstreit ist ab dem ersten Wahlsieg eine Akte wie jede andere beim Minister für Inneres.
+
+### Die eigene Armee
+
+Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 Arbeitskräfte und hat keine Soldaten, falls es ernst wird. Wer Ja sagt, bindet Leute und Geld, bekommt Aufträge aus dem Westen und kann sich wehren. Gescherzt wird darüber nirgends.
+
+**Ein Ja braucht die Westmächte.** Mindestens 60 von 100 müssen dafür sein, sonst sind beide Ja gesperrt, und an der Antwort steht die Zahl und was am meisten hilft. Gerechnet wird ab 50:
+
+| Was sie gesehen haben | Punkte |
+|---|---|
+| Wiederaufbauprogramm ganz unterschrieben, nur Waren, abgelehnt | +15, +8, −10 |
+| Presse frei, unter Aufsicht | +10, −20 |
+| 12 Monate kein Streik | +5 |
+| jedes gehaltene Versprechen der letzten 48 Monate | +5 |
+| jedes gebrochene | −8 |
+
+- **Unterschrieben ist unterschrieben,** auch wenn es ein Minister war oder die Frist ablief. Wer das Programm nie auf dem Tisch hatte, bekommt dafür 0
+- **Aufbau:** 6 Monate nach dem Ja steht die erste Division, dann alle 6 Monate eine, höchstens 3. Jede kostet 15 Geld und 3 Stahl. Fehlt etwas, wartet sie, und das wird einmal gemeldet
+- **Jede Division** bindet 6 Arbeitskräfte, verteilt auf alle Bezirke, und kostet 1,5 Geld Sold im Monat, mit Freiwilligen 2,25. Dafür kommen für 3 Geld im Monat Aufträge aus dem Westen. Es bleibt also etwas übrig, aber zu wenig, um davon zu leben
+- **Später doch Ja:** nach „Später“ jederzeit, nach „Nein“ erst nach 12 Monaten, und dann kostet es 3 Punkte bei allen („Umgefallen bei der Armee“). Es kostet und bewirkt dasselbe wie in der Akte
+- **Kein Zurück:** Der Aufbau lässt sich anhalten und wieder aufnehmen, aufgelöst wird die Armee nicht. Nach einer Abwahl im freien Spiel bleibt sie, wie sie ist, und der Sold läuft weiter
+- **Im Krieg** kommt keine Division dazu. Wie viele nach einem Feldzug übrig sind, sagt der Feldzug (`setzeDivisionen`)
+- **Zeitleiste:** Die nächste Division steht mit Monat darin
+- „Später doch Ja“ und „Anhalten“ kennt die Logik schon (Befehle `armee` und `wehrHalt`), einen Knopf dafür gibt es noch nicht
+
+### Dein Wort und die Gegenseite
+
+**Ein Jahr nach der Wahl** wird das Wahlversprechen noch einmal geprüft, mit dem Stand von damals. Vier Monate vorher steht es in der Zeitleiste, samt der Antwort, ob du es heute hältst.
+
+| Am Wahltag | Ein Jahr später | Punkte bei allen |
+|---|---|---|
+| gehalten | gilt noch | +3 |
+| gehalten | gilt nicht mehr | −6, und die Leute glauben dir weniger, halb so viel wie bei einem Bruch vor der Wahl |
+| gebrochen | nachgeholt | +4 |
+| gebrochen | immer noch | nichts, das ist schon bezahlt |
+
+„Neue Wohnungen, Wort drauf“ und „Weg mit dem Schutt“ sind erledigt, wenn sie einmal geschafft waren. Alle anderen müssen auch dann noch stimmen.
+
+**Die Gegenseite hat ein Gedächtnis.** Sonst gilt, was in Abschnitt 18 steht.
+
+- **Sie sucht weiter:** Findet sie bei ihren eigenen Leuten nichts, nimmt sie die größte Sorge des ganzen Landes. Dafür muss das Problem im Mittel des Landes gut 2 Punkte kosten. Erst danach kommt „Eine Kleinigkeit“
+- **Schon wieder:** Was dich am letzten Wahlabend am meisten gekostet hat, steht vorn auf dem Zettel, wenn es noch da ist
+- **Der leere Kran:** Ein großes Werk, das 6 Monate stillsteht, ist ein Vorwurf. „Weiterbauen“ drücken genügt nicht, es muss wieder eine Rate bezahlt sein
+- **Dein Wort:** Galt es nach einem Jahr nicht mehr, ist es ein gebrochenes Wort wie jedes andere. Galt es noch, gibt die Figur das beim Antritt zu
+- **Wer zweimal gegen dich verloren hat,** tritt nicht mehr an, solange es eine andere Partei gibt. Wer zum zweiten Mal kommt, sagt es
+
+**Die Beraterin baut vor:** Beginnt ein Wunsch in den nächsten 6 Monaten zu zählen und fehlt noch mehr als ein Drittel seiner Spanne, zählt ein Bau dafür 1,5-fach, und sie sagt, warum.
 
 ### Mehr Ruhe
 
@@ -1462,7 +1514,7 @@ Die beiden Antworten mit Ja zur Armee und alles, was daraus folgt, fehlen noch. 
 
 - **Das ist doch normal:** Die Freude über ein Gesetz bleibt 24 Monate, sinkt dann in 12 Monaten auf ein Fünftel und bleibt dort. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
 - **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 0,6 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
-- **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks nimmt einen Punkt zurück
+- **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks, jedes erreichte Ziel und jedes gehaltene Wort nimmt einen Punkt zurück
 
 ### Gemessen
 
