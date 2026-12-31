@@ -126,6 +126,10 @@ export const AUFGABE = {
   urteil: { reicht: 'reicht', knapp: 'wird knapp', unsicher: 'unsicher', teuer: 'teuer', nicht: 'reicht nicht' },
   /** Was gerade im Weg steht. Leer, wenn es vorangeht */
   hindernis: { selbst: 'Du machst gerade alles selbst. So kommt {er} damit nicht weiter.', frage: 'Es geht weiter, sobald du geantwortet hast.', geld: 'Es fehlt Geld. Sobald wieder etwas da ist, geht es weiter.', dringend: 'Dringendes ging vor. Das Nächste gehört wieder der Aufgabe.' },
+  /** Der Stand stimmt, aber noch nicht lange genug */
+  haelt: 'Es stimmt. Jetzt muss es noch {n} {n|Monat|Monate} halten.',
+  /** Nach dem ersten Wahlsieg */
+  tempo: 'Die Kasse ist voll, das macht Tempo.',
   /** Warum gerade nichts im Angebot ist */
   still: { wahl: 'Bis zur Wahl wird nichts Neues mehr fertig. {name} arbeitet weiter wie bisher.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte. {name} arbeitet weiter wie bisher.' },
   bringt: 'Bringt: Stimmung +{stimmung} im ganzen Land, Treue +{treue}.', umsonst: 'Verfehlt kostet es nichts.', naechste: 'Nächste Aufgabe', spaeter: 'Später', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',

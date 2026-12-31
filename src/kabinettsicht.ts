@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, kabinettVon,
+  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, kabinettVon, kasseVoll,
   letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, versprechenStand, vertretungen, vorratslage,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
@@ -128,7 +128,7 @@ function urteilssatz(s: Staat, e: Schaetzung, x: Minister, was: Aufgabe): string
   if (wie === 'teuer') return `Dann reicht das Geld nicht bis zur Wahl.${kosten}`;
   if (w.stichtag) return `Abgerechnet wird erst am letzten Tag, in ${frist === 1 ? 'einem Monat' : `${frist} Monaten`}.${kosten}`;
   if (wie === 'unsicher') return `Die Zeit reicht, aber ${w.schwankt}.${kosten}`;
-  return `${zeit}${teilt ? ` ${nameVon(ministerVon(s, teilt)!)} braucht dasselbe Geld.` : ''}${kosten}`;
+  return `${zeit}${kasseVoll(s) ? ` ${AUFGABE.tempo}` : ''}${teilt ? ` ${nameVon(ministerVon(s, teilt)!)} braucht dasselbe Geld.` : ''}${kosten}`;
 }
 /** Warum es nicht vorangeht. Wer das weiß, kann etwas dagegen tun. */
 function hindernis(x: Minister, a: NonNullable<Minister['aufgabe']>): string | null {
@@ -139,7 +139,7 @@ function aufgabe(p: Partie, s: Staat, amt: Amt, x: Minister): Stuhlansicht['aufg
   const a = x.aufgabe;
   if (!a) return null;
   const { menge, einheit } = aufgabenwerte(a.was), e = schaetze(p, s, amt, a.was, a.bezirk, a);
-  return { was: a.was, ...aufgabentext(s, a), ist: Math.min(menge, Math.max(0, Math.floor(geschafft(p, s, a)))), soll: menge, einheit, nochMonate: a.bis - monat(p), urteil: urteil(e, a.was), satz: urteilssatz(s, e, x, a.was), hindernis: hindernis(x, a), zurueck: { art: 'auftrag', amt, was: null }, uebel: ministerwerte(x.wer).bedingung.art === 'fertigmachen' && !x.bedingung ? `${nameVon(x)} hatte dein Wort, dass er alles fertig machen darf.` : null };
+  return { was: a.was, ...aufgabentext(s, a), ist: Math.min(menge, Math.max(0, Math.floor(geschafft(p, s, a)))), soll: menge, einheit, nochMonate: a.bis - monat(p), urteil: urteil(e, a.was), satz: urteilssatz(s, e, x, a.was), hindernis: a.voll !== undefined ? fuelle(AUFGABE.haelt, { n: Math.max(1, a.voll + aufgabenwerte(a.was).haelt! - monat(p)) }) : hindernis(x, a), zurueck: { art: 'auftrag', amt, was: null }, uebel: ministerwerte(x.wer).bedingung.art === 'fertigmachen' && !x.bedingung ? `${nameVon(x)} hatte dein Wort, dass er alles fertig machen darf.` : null };
 }
 const richtung = (p: Partie, x: Minister): -1 | 0 | 1 => Math.sign(x.gruende.reduce((n, g) => n + (monat(p) - g.monat <= 3 ? g.wert : 0), 0)) as -1 | 0 | 1;
 function geheimnis(x: Minister): Stuhlansicht['geheimnis'] { const { titel, text } = ministerwerte(x.wer).geheimnis; return { titel, text: fuelle(text, { n: Math.round(x.dose ?? 0) }) }; }

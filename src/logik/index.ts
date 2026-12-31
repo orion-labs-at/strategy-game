@@ -2,7 +2,7 @@
 export * from './typen';
 export { neuePartie, fuehreAus, schritt, profilProblem, profilVon, VERSION } from './partie';
 export { alsText, ausText, type Ladeergebnis } from './spielstand';
-export { erstattung, pruefeBau, stadtruinen, type Stadtruinen, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';
+export { erstattung, landBaut, pruefeBau, stadtruinen, type Stadtruinen, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';
 export { bezirkslage, hausstufe, lebensstandard, raumVon, type Bezirkslage } from './bezirke';
 export { landflaeche } from './gebiet';
 export { stadtBei, stadtlagen, STAEDTE, type Stadtlage } from './szenario';
@@ -10,12 +10,14 @@ export { arbeitsfaehig, gesetzfaktor, monatsfaktor, schritteProMonat, sekundenPr
 export { amWahltag, buendle, duellprobe, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, geflunkert, gegenlauf, gegnerkosten, hofbezirk, istBelegt, istErledigt, istSorge, istStation, istVomTisch, istVon, landesecho, missstaende, missstand, mitbringsel, ofenvorrat, redengrund, stichwort, vorwurfsgrund, zuHalbieren, type Duellausgang } from './gegner';
 export { antragProblem, haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
-export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, ursachen, type Problem, type Ursache, type Ursachen } from './stimmung';
+export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, muedigkeit, ursachen, wunschstand, type Wunschstand, type Problem, type Ursache, type Ursachen } from './stimmung';
 export { besuchProblem, besuchswirkung, ganzeProzent, neuanfang, umfrage, umsturzIn, wahlaussicht, wahlstand, zehntelProzent, type Umfrage, type Wahlaussicht, type Wahlstand } from './wahl';
 export {
   arbeitskraefte, arbeitstempo, baukosten, besetzungsauskunft, betriebstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, umfeld, wegauskunft, wohnraum,
   type Besetzungsauskunft, type Lage, type Umfeld, type Wegauskunft,
 } from './kennzahlen';
+export { laufendesWerk, quadrat, STUFENMONATE, werkbezirk, werkplatz, werkProblem, werkrat, werkrate, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem } from './amtszeit';
+export { soldaten, wehrkosten } from './wehr';
 export { spalte, zeile, feldAuf, aufKarte, abstand, umkreis, FELDER } from './felder';
 export { anzahl, tempoVon } from './kennzahlen';
 export { weltform, seewege, type Weltform, type Seeweg } from './weltform';
@@ -25,7 +27,7 @@ export { routen, neben, type Route } from './routen';
 export { bilanz } from './bilanz';
 export { reichtText, vorratslage, vorschau, winterluecke, winterNah, type Vorratslage, type Vorschau, type Zustand } from './versorgung';
 export { beziehung, bewerteVertrag, sindNachbarn, vertragProblem, vertraegeVon, vertragsfluss, weltstaaten } from './handel';
-export { einkaufspreis, preisziel, verkaufspreis } from './weltmarkt';
+export { einkaufspreis, marktgrenze, preisziel, verkaufspreis } from './weltmarkt';
 export { duerre, konjunktur, weltlageFuer, type Konjunktur } from './weltlage';
 export { rat, handelsrat, type Vorschlag } from './rat';
 export { landrat } from './landrat';
@@ -36,7 +38,7 @@ export { besetzte, entlassungsfolgen, handVon, istSitzung, kabinettVon, letzterB
 export { amtVon, bewerber, eigenerStil, ernennungsProblem, nochDeine, staedteBeimMinister, stilfrageOffen, vorhaben, type Vorhaben } from './kabinett';
 export { aktenrat, freiePlaetze, fuersprache, reihung } from './akten';
 export { dauersaldo } from './landrat';
-export { angebote, aufgabentext, auftragsproblem, bringt, dringlich, geschafft, rueckstand, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
+export { angebote, aufgabentext, auftragsproblem, bringt, dringlich, geschafft, kasseVoll, rueckstand, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
 export { hausstil, innenstadtBauten, innenstadtProblem, offeneStaedte, stadtgesicht, type Stadtgesicht } from './innenstadt';
 export { aerger, jahreswetter, lagewerte, type Jahreswetter } from './lagewerte';
 export { bestand } from './chronik';

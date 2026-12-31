@@ -338,7 +338,7 @@ describe('Ton zum Spiel', () => {
   it('schaltet mit L auch im Menü und am Wahlabend, aber nicht beim Tippen', () => {
     const { l, ton } = buehne(), eingabe = readFileSync('src/oberflaeche/eingabe.ts', 'utf8'), schalter = eingabe.indexOf('ton.schalte()');
     expect(schalter).toBeGreaterThan(eingabe.indexOf('ziel instanceof HTMLInputElement'));
-    expect(schalter).toBeLessThan(eingabe.indexOf('if (leitstand.menue.offen || leitstand.ende.offen) return;'));
+    expect(schalter).toBeLessThan(eingabe.indexOf('if (leitstand.menue.offen || leitstand.ende.offen'));
     ton.schalte(); expect(l.einstellungen).toMatchObject({ stumm: true, musik: 2 });
     ton.schalte(); expect(l.einstellungen).toMatchObject({ stumm: false, musik: 2 });
     l.einstellungen = { musik: 0, geraeusche: 0, spielweise: 'normal', stumm: true };

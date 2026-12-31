@@ -3,7 +3,7 @@
  * Was schon gefunden ist und wie oft geklickt wurde, weiß nur die Oberfläche.
  */
 import {
-  aerger, darfScherzen, feldAuf, gebaeudeVon, gegenlauf, haltungen, hatVerein, lage, monat, noetig, spalte, STAEDTE, streikbezirk, umfeld, umkreis, vereinsort, vorbei, zeile, type Gebaeude, type Partie, type Staat,
+  aerger, darfScherzen, feldAuf, gebaeudeVon, gegenlauf, haltungen, hatVerein, lage, landBaut, monat, noetig, spalte, STAEDTE, streikbezirk, umfeld, umkreis, vereinsort, vorbei, zeile, type Gebaeude, type Partie, type Staat,
 } from './logik';
 import { satire } from './satiresicht';
 import { ereigniswerte } from './werte/ereignisse';
@@ -37,7 +37,7 @@ export interface Umzug { verein: Vereinsart; form: 'kreis' | 'schlange' | 'stand
 export function freiesFeld(p: Partie, x: number, y: number, gelaende: readonly number[] | undefined, weit: number, belegt: ReadonlySet<number> = new Set(), auch: (feld: number) => boolean = () => true): number {
   let feld = -1, nah = Infinity;
   umkreis(feldAuf(x, y), weit, (f, d) => {
-    if (d < nah && d <= weit && !p.bebaut[f] && !p.weg[f] && !p.rohstoff[f] && !belegt.has(f) && (!gelaende || gelaende.includes(p.gelaende[f])) && auch(f)) { feld = f; nah = d; }
+    if (d < nah && d <= weit && !p.bebaut[f] && !p.weg[f] && !p.rohstoff[f] && !landBaut(p, f) && !belegt.has(f) && (!gelaende || gelaende.includes(p.gelaende[f])) && auch(f)) { feld = f; nah = d; }
   });
   return feld;
 }
@@ -88,7 +88,7 @@ const EBEN: readonly number[] = [GELAENDE.gras, GELAENDE.wald];
 export function satireplatz(p: Partie, [x, y]: readonly [number, number], gelaende: number, weit: number, belegt: ReadonlySet<number>, nur: (feld: number) => boolean = () => true): number {
   let feld = -1, wert = Infinity;
   umkreis(feldAuf(x, y), weit, (f, d) => {
-    if (d >= wert || d > weit || p.gelaende[f] !== gelaende || p.bebaut[f] || p.weg[f] || p.rohstoff[f] || belegt.has(f) || !abseits(p, f) || !nur(f)) return;
+    if (d >= wert || d > weit || p.gelaende[f] !== gelaende || p.bebaut[f] || p.weg[f] || p.rohstoff[f] || landBaut(p, f) || belegt.has(f) || !abseits(p, f) || !nur(f)) return;
     let w = d + (zuSehen(p, f) ? 0 : UMWEG.verdeckt);
     for (const b of [-1, 0, 1]) for (const a of [-1, 0, 1]) if (!EBEN.includes(p.gelaende[f + b * KARTENBREITE + a])) w += a && b ? UMWEG.eck : UMWEG.daneben;
     if (w < wert) { wert = w; feld = f; }
@@ -142,7 +142,7 @@ export function umzug(p: Partie): Umzug | null {
   const s = p.staaten[SPIELER], [verein, zweiter] = s.ereignis ? ereigniswerte(s.ereignis.art).verein ?? [] : [];
   if (p.umfang !== 'land' || !verein || zweiter || !darfScherzen(p, s) || streikbezirk(p, s) >= 0) return null;
   const { feld } = vereinsort(p, verein), form = FORM[verein] ?? 'stand', belegt = new Set(geltende(p).filter(k => k.feld >= 0).map(k => k.feld));
-  const frei = (f: number): boolean => abseits(p, f) && p.gelaende[f] === GELAENDE.gras && !p.bebaut[f] && !p.weg[f] && !p.rohstoff[f] && !belegt.has(f);
+  const frei = (f: number): boolean => abseits(p, f) && p.gelaende[f] === GELAENDE.gras && !p.bebaut[f] && !p.weg[f] && !p.rohstoff[f] && !landBaut(p, f) && !belegt.has(f);
   for (const seite of form === 'schlange' ? [2, 1, 0] : [0]) {
     const daneben = Array.from({ length: 2 * seite + 1 }, (_, i) => i - seite), mitte = satireplatz(p, [spalte(feld), zeile(feld)], GELAENDE.gras, VOR_DER_STADT, belegt, f => daneben.every(d => frei(f + d)));
     if (mitte >= 0) return { verein, form, felder: daneben.map(d => mitte + d) };

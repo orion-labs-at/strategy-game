@@ -155,7 +155,7 @@ body.am-start #oberflaeche > * { visibility: hidden; }
 .kopf .bueroknopf:hover { background: #5f4532; } .bueroknopf[aria-expanded='true'] { box-shadow: 0 0 0 2px var(--messing); }
 .bueroknopf .zeichen { grid-area: bild; color: #e2c070; } .bueroknopf span { grid-area: name; font-size: 1.6rem; } .bueroknopf small { grid-area: wahl; font-size: 1.15rem; color: #dccdb4; white-space: nowrap; }
 .bueroknopf[data-art='achtung'] small { color: #ffd566; } .bueroknopf[data-art='schlecht'] small { color: #ffab93; font-weight: 700; }
-.zaehler { position: absolute; right: -6px; top: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--rot-satt); color: #fff; font: 700 1.2rem/20px var(--schrift); text-align: center; box-shadow: 0 0 0 2px var(--pult); }
+.zaehler { position: absolute; right: -6px; top: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--rot-satt); color: #fff; font: 700 1.2rem/20px var(--schrift); text-align: center; box-shadow: 0 0 0 2px var(--pult); } .zaehler.seite { right: auto; left: -6px; padding: 0 3px; background: #e2c070; color: #2d1c0c; } .kopf .zaehler.seite .zeichen { display: block; margin: 2.5px auto; color: inherit; }
 .tempo { display: flex; align-items: center; gap: 3px; }
 .tempo .taste { padding: 5px 8px; font-variant-numeric: tabular-nums; }
 .z-pause { display: inline-block; width: 11px; height: 12px; border: solid currentColor; border-width: 0 4px; vertical-align: -1px; }

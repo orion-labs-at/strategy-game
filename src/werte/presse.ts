@@ -548,6 +548,16 @@ export const ANLAESSE = {
   duellSchlecht: { titel: 'Radioduell: {kurz} gewinnt', schlecht: true, texte: { rundfunk: ['Das Radioduell ist beendet'], schicht: ['Die Regierung blieb Antworten schuldig'], feld: ['{kurz} überzeugt im Radio mehr als die Regierung'], boerse: ['Ohne Zahlen verliert die Regierung das Duell'], flugblatt: ['Keine Antwort ist auch eine.'] } },
   duellAbsage: { titel: '{kurz} sagt die letzte Rede ab', texte: { rundfunk: ['Die letzte Rede {im} entfällt'], schicht: ['{kurz} spricht {im} nicht mehr'], feld: ['{im} bleibt der Marktplatz frei'], boerse: ['Die Kundgebung {im} ist abgesagt'], flugblatt: ['Jemand schweigt. Redet ihr.'] } },
   duellGeprueft: { titel: 'Die Presse rechnet nach: {probe}', schlecht: true, texte: { rundfunk: ['Zu einer Aussage im Radio liegen neue Erkenntnisse vor'], schicht: ['Eine Aussage der Regierung im Radio war falsch'], feld: ['Im Radio hat die Regierung etwas Falsches gesagt'], boerse: ['Was die Regierung im Radio sagte, hält der Prüfung nicht stand'], flugblatt: ['Im Radio hat jemand gelogen. Ihr wisst, wer.'] } },
+  /* ---------- Nach dem ersten Wahlsieg ---------- */
+  einweihung: {
+    titel: '{schlagzeile}', texte: {
+      rundfunk: ['{werk} eröffnet, das ganze Land schaut zu'],
+      schicht: ['{werk} eröffnet. Gebaut haben viele, auf dem Foto ist einer'],
+      feld: ['{werk} eröffnet. Die Kühe haben kurz hingesehen'],
+      boerse: ['{werk} eröffnet: Es ist teuer, aber es glänzt'],
+      flugblatt: ['{werk} eröffnet. Wir waren zu Fuß da.'],
+    },
+  },
 } as const satisfies Record<string, Meldungswerte>;
 export type Anlass = keyof typeof ANLAESSE;
 export const anlasswerte = (a: Anlass): Meldungswerte => ANLAESSE[a];

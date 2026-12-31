@@ -55,7 +55,6 @@ export class AuskunftKasten {
       this.meldung.textContent = '';
       if (g && a) this.baueAuf(g, a);
       this.kasten.hidden = !g;
-      document.body.classList.toggle('auskunft-offen', !!g);
     }
     if (!g || !a) return;
     setze(this.lage, g.lage.text);

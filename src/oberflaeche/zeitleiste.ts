@@ -1,11 +1,11 @@
-import type { Entscheidung, Termin, Terminart } from '../schnittstelle';
+import { WERKTEXTE, WUNSCHZETTEL, type Entscheidung, type Termin, type Terminart } from '../schnittstelle';
 import { alle, druckwaechter, echte, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { zeichen, type Zeichen } from './zeichen';
 
-const BILD: Record<Terminart, Zeichen> = { wahl: 'wahl', abstimmung: 'abstimmung', bau: 'bau', bedenkzeit: 'bedenkzeit', ankuendigung: 'ankuendigung', winter: 'winter', versprechen: 'versprechen', ziel: 'ziel', steuer: 'steuer', raten: 'raten', streik: 'streik' };
+const BILD: Record<Terminart, Zeichen> = { wahl: 'wahl', abstimmung: 'abstimmung', bau: 'bau', bedenkzeit: 'bedenkzeit', ankuendigung: 'ankuendigung', winter: 'winter', versprechen: 'versprechen', ziel: 'ziel', wunsch: 'wunsch', werk: 'werk', steuer: 'steuer', raten: 'raten', streik: 'streik' };
 /** Was zuerst genannt wird, wenn in einem Monat mehreres ansteht */
-const RANG: Terminart[] = ['wahl', 'bedenkzeit', 'streik', 'abstimmung', 'versprechen', 'ziel', 'winter', 'ankuendigung', 'bau', 'raten', 'steuer'];
+const RANG: Terminart[] = ['wahl', 'bedenkzeit', 'streik', 'abstimmung', 'versprechen', 'ziel', 'wunsch', 'werk', 'winter', 'ankuendigung', 'bau', 'raten', 'steuer'];
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const FELDER = 13;
 
@@ -14,6 +14,9 @@ export const akteZu = (t: Termin, fragen: readonly Entscheidung[]): string | und
   const frist = fragen.filter(e => e.in === t.in);
   return (frist.find(e => e.art === 'ereignis' && t.titel.endsWith(`: ${e.titel}`)) ?? frist.find(e => e.art === 'angebot') ?? frist[0])?.schluessel;
 };
+
+/** Im schmalen Feld steht zuerst, worum es geht. Der Rest steht auf dem Zettel. Bei einer Baustufe ist das die Stufe, nicht das Werk. */
+export const kurz = ({ art, titel }: Pick<Termin, 'art' | 'titel'>): string => (art === 'werk' && !titel.startsWith('Einweihung') ? titel.replace(/^.+: /, '') : titel).replace(/^(Abstimmung|Versprechen|Ziel|Bedenkzeit|Erste Rate|Letzte Rate|Erste Einnahme|Letzte Einnahme|Nachspiel|Neuer Wunsch): /, '').replace(/^(Der|Die|Das) (?=[A-ZÄÖÜ])/, '');
 
 /** Kalenderstreifen am unteren Rand: heute links, dann zwölf Monate. Ein Klick auf einen Monat zeigt, was dort ansteht. */
 export class Zeitleiste {
@@ -58,7 +61,7 @@ export class Zeitleiste {
     const kopf = el('span', { class: 'wann' }, i ? m % 12 ? name.slice(0, 3) : String(jahr) : 'Heute');
     if (!erster) return el('li', { class: klasse }, el('div', { title: `${name} ${jahr}` }, kopf));
     return el('li', { class: klasse }, el('button', { 'data-merk': `m${m}`, 'aria-expanded': String(this.auf === m), title: `${name} ${jahr}\n${hier.map(t => t.titel).join('\n')}`, onclick: () => this.schlage(m) },
-      kopf, el('span', { class: 'was' }, ...hier.slice(0, 3).map(t => zeichen(BILD[t.art], 15))), el('span', { class: 'titel' }, hier.length > 1 ? `${hier.length} Termine` : erster.titel.replace(/^(Abstimmung|Versprechen|Ziel|Bedenkzeit|Erste Rate|Letzte Rate|Erste Einnahme|Letzte Einnahme|Nachspiel): |^(Der|Die|Das) /, ''))));
+      kopf, el('span', { class: 'was' }, ...hier.slice(0, 3).map(t => zeichen(BILD[t.art], 15))), el('span', { class: 'titel' }, hier.length > 1 ? `${hier.length} Termine` : kurz(erster))));
   }
 
   private maleZettel(): void {
@@ -74,13 +77,15 @@ export class Zeitleiste {
 
   private weg(t: Termin, n: number): HTMLElement | null {
     const l = this.leitstand, knopf = (name: string, f: () => void) => el('button', { class: 'verweis', 'data-merk': `t${n}`, onclick: () => { this.auf = -1; this.stand = ''; f(); } }, name);
-    if (t.feld >= 0) return knopf('Auf der Karte zeigen', () => { l.staat.schalte(false); l.markt.schalte(false); l.zeigeFeld(t.feld); l.waehle(l.karte.bebaut[t.feld]); });
+    if (t.feld >= 0 && t.art !== 'werk') return knopf('Auf der Karte zeigen', () => { l.staat.schalte(false); l.markt.schalte(false); l.zeigeFeld(t.feld); l.waehle(l.karte.bebaut[t.feld]); });
     const einladung = t.titel.startsWith('Radioduell') && !t.in ? l.spiel.entscheidungen().find(e => e.art === 'duell') : undefined;
     if (einladung) return knopf('Akte öffnen', () => l.zeigeEntscheidung(einladung.schluessel));
     switch (t.art) {
       case 'wahl': case 'streik': return knopf('Gruppen und Bezirke', () => l.schalteStaat(true, 'volk'));
+      case 'wunsch': return knopf(WUNSCHZETTEL.hin, () => l.schalteStaat(true, 'volk'));
       case 'abstimmung': case 'versprechen': return knopf('Zum Parlament', () => l.schalteStaat(true, 'gesetze'));
       case 'bedenkzeit': return t.titel === 'Leserbrief' ? knopf('Zur Presse', () => l.schalteStaat(true, 'presse')) : knopf('Akte öffnen', () => l.zeigeEntscheidung(akteZu(t, l.spiel.entscheidungen())));
+      case 'werk': return t.titel === WERKTEXTE.termin ? knopf(WERKTEXTE.aufschlagen, () => l.buch.oeffne()) : l.werke.at(-1)?.einweihen ? knopf(WERKTEXTE.schneiden, () => l.einweihung.oeffne()) : knopf('Auf der Karte zeigen', () => { const w = l.werke.at(-1); if (w) { l.zeigeWerk(w.was); l.waehle(0, w.was); } });
       case 'ziel': return knopf('Zum Schreibtisch', () => { if (l.imLand) l.schalteStaat(true, 'schreibtisch'); else l.schalteWelt(true, 'ziele'); });
       case 'steuer': case 'raten': return knopf('Zum Haushalt', () => l.schalteStaat(true, 'haushalt'));
       case 'winter': return knopf('Kohle prüfen', () => l.schalteHandel(true, 'kohle'));

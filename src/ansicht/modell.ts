@@ -13,7 +13,7 @@ export class Modell {
   /** 0 = Wand. Über 0 leuchtet die Fläche nachts, 2 glüht immer. Die Nachkommastelle entscheidet, welches Fenster zuerst angeht. */
   private schein = 0;
   /** Nur für Baustellen: von welchem bis zu welchem Baufortschritt etwas aus dem Boden wächst, und wie hoch es wird. null steht vom ersten Tag an. */
-  private wachstum: { von: number; bis: number; hoch: number } | null = null;
+  private wachstum: { von: number; bis: number; hoch: number; fuss: number } | null = null;
   private reife: number[] = [];
   hoehe = 0;
 
@@ -37,7 +37,7 @@ export class Modell {
     farbe.set(hex);
     for (const v of [a, b, c]) {
       this.pos.push(v.x, v.y, v.z); this.norm.push(ab.x, ab.y, ab.z); this.col.push(farbe.r, farbe.g, farbe.b); this.licht.push(this.schein);
-      this.reife.push(this.wachstum ? this.wachstum.von + (this.wachstum.bis - this.wachstum.von) * Math.min(1, Math.max(0, v.y / this.wachstum.hoch)) : -1);
+      this.reife.push(this.wachstum ? this.wachstum.von + (this.wachstum.bis - this.wachstum.von) * Math.min(1, Math.max(0, (v.y - this.wachstum.fuss) / (this.wachstum.hoch - this.wachstum.fuss))) : -1);
       this.hoehe = Math.max(this.hoehe, v.y);
     }
   }
@@ -125,8 +125,8 @@ export class Modell {
   /** Alles, was `f` zeichnet, leuchtet: 2 immer wie Glut, sonst nachts wie eine Lampe. */
   leuchtend(wie: number, f: () => void): this { const vorher = this.schein; this.schein = wie; f(); this.schein = vorher; return this; }
 
-  /** Alles, was `f` zeichnet, entsteht auf einer Baustelle zwischen `von` und `bis`, von unten nach oben bis zur Höhe `hoch`. Am fertigen Modell ändert das nichts. */
-  waechst(von: number, bis: number, hoch: number, f: () => void): this { const vorher = this.wachstum; this.wachstum = { von, bis, hoch }; f(); this.wachstum = vorher; return this; }
+  /** Alles, was `f` zeichnet, entsteht auf einer Baustelle zwischen `von` und `bis`, von der Höhe `fuss` bis zur Höhe `hoch`. Am fertigen Modell ändert das nichts. */
+  waechst(von: number, bis: number, hoch: number, f: () => void, fuss = 0): this { const vorher = this.wachstum; this.wachstum = { von, bis, hoch, fuss }; f(); this.wachstum = vorher; return this; }
 
   /** Reihe flacher Fenster auf einer Wand. seite: 0 vorn, 1 rechts, 2 hinten, 3 links. Ohne Rahmenfarbe nur das Glas. */
   fenster(seite: number, wand: number, von: number, bis: number, anzahl: number, y: number, w: number, h: number, hex: string, rahmen = '#efe7d3'): this {

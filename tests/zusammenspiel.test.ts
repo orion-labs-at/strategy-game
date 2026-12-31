@@ -16,6 +16,7 @@ import { waehle } from '../src/logik/wahl';
 import { ampel, vergleich, wahlabend, warum, zeitleiste } from '../src/lagesicht';
 import { wasFehlt } from '../src/oberflaeche/baumenue';
 import { neuesSpiel, type Spiel } from '../src/schnittstelle';
+import { WUNSCH } from '../src/werte/amtszeit';
 import { ANLAESSE, type Anlass } from '../src/werte/presse';
 import { EREIGNISSE, EREIGNISREGEL, ereigniswerte, WELTLAGE_REGEL, WELTLAGEN } from '../src/werte/ereignisse';
 import { gebaeudeWerte } from '../src/werte/gebaeude';
@@ -111,7 +112,22 @@ describe('Eine Zahl für dieselbe Sache', () => {
     p.chronik = [eintrag('Ohne Arbeit im Rheinland', 'schlecht', 1), eintrag('Umfrage: 54 % für die Regierung', 'keiner', 2)];
     expect(wahlabend(p)!.wendepunkte).toEqual([]);
     p.chronik.push(eintrag('Volle Regale im Rheinland', 'gut', 3));
-    expect(wahlabend(p)!.wendepunkte).toMatchObject([{ text: 'Volle Regale im Rheinland', um: 10 }]);
+    expect(wahlabend(p)!.wendepunkte).toMatchObject([{ text: 'Volle Regale im Rheinland', um: 10, von: 45, nach: 55 }]);
+  });
+
+  it('am Wahlabend trägt ein neuer Wunsch die Schuld, nicht der Streik im Monat danach', () => {
+    const p = land(), s = p.staaten[0], q = s.politik;
+    monate(p, 12, satt(p));
+    q.verlauf = Array.from({ length: 13 }, (_, i) => i < 6 ? 60 : i < 7 ? 55 : 48);
+    q.zustimmung = 48;
+    waehle(p, s);
+    p.chronik = [{ nr: 1, monat: 7, text: 'Streik im Ruhrgebiet', art: 'wende', bezirk: -1, wichtig: true, ton: 'schlecht' }];
+    expect(wahlabend(p)!.wendepunkte.map(x => x.text)).toEqual(['Streik im Ruhrgebiet']);
+    s.amtszeit = { nr: 2, seit: 6 - WUNSCH.laeden.ab, erste: 6 - WUNSCH.laeden.ab, themen: [], akten: 0, antworten: {}, dank: {}, geschlagen: [], erfolge: 0 };
+    // Ein Wunsch, der bis zur Wahl erfüllt wurde, ist nicht schuld.
+    expect(wahlabend(p)!.wendepunkte.map(x => x.text)).toEqual(['Streik im Ruhrgebiet']);
+    q.letzteWahl!.rechnung.gruende.push([WUNSCH.laeden.grund, -5]);
+    expect(wahlabend(p)!.wendepunkte).toMatchObject([{ text: 'Neuer Wunsch: Volle Läden', monat: 6, von: 60, nach: q.letzteWahl!.anteil }]);
   });
 
   it('49,8 sind noch keine 50, und der Rückstand steht als Zahl da', () => {

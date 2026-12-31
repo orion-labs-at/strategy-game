@@ -1,7 +1,8 @@
 import { BESUCH, GRUPPEN, GRUPPENLISTE, NEUANFANG, PARTEIEN, PARTEILISTE, STIMMUNG, STREIK, WAHL, type Gruppe } from '../werte/politik';
-import { AUFGABE_GEGEN, aufgabenwerte } from '../werte/kabinett';
+import { aufgabeGegen, aufgabenwerte } from '../werte/kabinett';
 import { WAHLABEND } from '../werte/kabinetttexte';
 import { imBezirk, inMonaten as in_, zitat } from '../werte/themen';
+import { antreten, raeumeAmt } from './amtszeit';
 import { je, klemme } from './felder';
 import { buendle, druckeSieg, gegenlauf, hinterher, istStation, nachDemSieg, uebernimm } from './gegner';
 import { gibAus } from './haushalt';
@@ -10,6 +11,8 @@ import { raeumeStuehle } from './treue';
 import { melde } from './meldungen';
 import { drucke } from './presse';
 import { fasseZusammen, landesgruende, stoss } from './stimmung';
+import { schreibeUrteil } from './urteil';
+import { wahlerinnerung } from './wort';
 import type { Bezirk, Ende, Ergebnis, Grund, Partie, Staat } from './typen';
 
 const nein = (grund: string): Ergebnis => ({ ok: false, grund });
@@ -78,14 +81,15 @@ export const ganzeProzent = (n: number): number => n < WAHL.noetig ? Math.min(Ma
 export const zehntelProzent = (n: number): number => { const x = Math.round(n * 10) / 10; return n < WAHL.noetig ? Math.min(x, WAHL.noetig - 0.1) : x; };
 
 /** Wo du für die nächste Wahl stehst. null, solange sie weit weg ist oder keine mehr kommt */
-export interface Wahlstand { in: number; heute: number; noetig: number; /** Punkte bis zur Hälfte, 0 = heute würde es reichen */ fehlt: number; /** So knapp, dass zählt, wer wählen geht */ knapp: boolean; /** Warum es anders ausgeht, als die Stimmung vermuten lässt, sonst null */ warum: string | null; text: string }
+export interface Wahlstand { in: number; heute: number; noetig: number; /** Punkte bis zur Hälfte, 0 = heute würde es reichen */ fehlt: number; /** So knapp, dass zählt, wer wählen geht */ knapp: boolean; /** Warum es anders ausgeht, als die Stimmung vermuten lässt, sonst null */ warum: string | null; /** Was gerade am meisten kostet, solange noch etwas fehlt */ sorge: { text: string; hilft: string; zahl: number } | null; text: string }
 export function wahlstand(p: Partie, s: Staat): Wahlstand | null {
   const rest = s.politik.wahl - monat(p), { anteil, beteiligung } = wahlaussicht(s), heute = ganzeProzent(anteil), fehlt = Math.max(0, WAHL.noetig - heute), mehr = heute - WAHL.noetig;
   if (p.frei || rest > WAHL.rueckstandAb) return null;
   // Nur wenn die Beteiligung das Ergebnis wirklich dreht, braucht es eine Erklärung.
   const gedreht = !!beteiligung && anteil >= WAHL.noetig !== anteil - beteiligung.punkte >= WAHL.noetig, warum = gedreht ? fehlt ? 'viele deiner Anhänger bleiben zu Hause' : 'deine Anhänger gehen eher hin' : null;
   const stand = fehlt ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : mehr ? `Heute würdest du gewinnen, mit ${mehr === 1 ? 'einem Punkt' : `${mehr} Punkten`} Vorsprung.` : 'Heute würdest du gerade so gewinnen.';
-  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, knapp: !!beteiligung, warum, text: `${stand}${beteiligung ? ` So knapp zählt, wer wählen geht${warum ? `, und ${warum}` : ''}.` : ''}` };
+  const [sorge = null] = fehlt ? schlimmste(s, landesgruende(p, s).gruende) : [];
+  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, knapp: !!beteiligung, warum, sorge: sorge && { text: sorge.text, hilft: sorge.hilft ?? '', zahl: sorge.zahl }, text: `${stand}${beteiligung ? ` So knapp zählt, wer wählen geht${warum ? `, und ${warum}` : ''}.` : ''}` };
 }
 
 /** Was am Wahltag in den Urnen liegt */
@@ -97,7 +101,7 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
   const q = s.politik, m = monat(p), { anteil, bezirke, beteiligung } = aussicht;
   const gewonnen = anteil >= WAHL.noetig, stark = bezirke.indexOf(Math.max(...bezirke)), schwach = bezirke.indexOf(Math.min(...bezirke)), prozent = ganzeProzent(anteil);
   const { grundwert, gruende, unterwegs } = lage, schlimm = schlimmste(s, gruende);
-  const thema = gruende.find(x => x.text === schlimm[0]?.text)?.thema, aufgabe = s.kabinett && thema && AUFGABE_GEGEN[thema];
+  const thema = gruende.find(x => x.text === schlimm[0]?.text)?.thema, aufgabe = s.kabinett && thema && aufgabeGegen(thema, gewonnen);
   q.letzteWahl = { monat: m, anteil, bezirke, gewonnen, rechnung: { grundwert, gruende: gruende.map((x): Grund => [x.text, x.zahl]), unterwegs, tag: beteiligung?.punkte ?? 0 }, lehre: schlimm.length ? `Am teuersten war ${zitat(schlimm[0].text)}. ${schlimm[0].hilft}${aufgabe ? ` ${WAHLABEND.lehre.replace('{titel}', aufgabenwerte(aufgabe).titel)}` : ''}` : null };
   q.wahl = m + WAHL.alle;
   // Sitze: Der Aufbaubund folgt der Zustimmung, der Rest verteilt sich nach Größe und Unmut der Wähler.
@@ -111,6 +115,9 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
     verliere(p, s, 'abgewaehlt', `Nur ${komma(anteil)} % haben für dich gestimmt. Nötig waren ${WAHL.noetig} %.`, schlimm);
     return;
   }
+  // Gemerkt wird, was der Wahlkampf versprach und offen ließ. Gleich danach ist es vergessen.
+  const merkt = wahlerinnerung(p, s);
+  schreibeUrteil(p, s, 'sieg');
   const mehr = s.bezirke.length > 1 ? ` Am stärksten warst du ${imBezirk(s.bezirke[stark].name)}, am schwächsten ${imBezirk(s.bezirke[schwach].name)}.` : '';
   melde(p, s.nr, `Wahl gewonnen mit ${komma(anteil)} %. Der Aufbaubund hat jetzt ${eigen} Sitze.${mehr}`, 'gut');
   druckeSieg(p, s, stark, prozent);
@@ -118,12 +125,13 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
   nachDemSieg(s, m);
   // Mit dem neuen Auftrag fragt das Land bald nach dem Programm.
   if (!s.ziel) s.zielAb = m + 1;
+  antreten(p, s, merkt);
 }
 
 export function verliere(p: Partie, s: Staat, art: Ende['art'], text: string, schlimm = schlimmste(s, landesgruende(p, s).gruende)): void {
   const namen = schlimm.map(x => zitat(x.text)), warum = namen.length ? ` Am meisten geschadet ${namen.length > 1 ? 'haben' : 'hat'} dir ${namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : namen[0]}.` : '';
   melde(p, s.nr, art === 'abgewaehlt' ? `Wahl verloren. ${text}` : text, 'warnung');
-  if (s.nr === 0) { p.ende = { art, monat: monat(p), text: text + warum, gruende: schlimm.map((x): Grund => [x.text, x.zahl]) }; return; }
+  if (s.nr === 0) { schreibeUrteil(p, s, art === 'abgewaehlt' ? 'abwahl' : 'sturz'); p.ende = { art, monat: monat(p), text: text + warum, gruende: schlimm.map((x): Grund => [x.text, x.zahl]) }; return; }
   // Ohne Ende der Amtszeit beginnt eine neue Regierung mit frischem Vertrauen.
   for (const b of s.bezirke) { b.stimmung = je(GRUPPENLISTE, g => Math.max(b.stimmung[g], STIMMUNG.start)); b.nachhall = []; b.streik = null; }
   s.politik.gefahr = 0;
@@ -142,6 +150,7 @@ export function neuanfang(p: Partie): Ergebnis {
   p.frei = true;
   delete s.gegner;
   raeumeStuehle(s);
+  raeumeAmt(p, s);
   for (const b of s.bezirke) { b.stimmung = je(GRUPPENLISTE, g => Math.max(b.stimmung[g], NEUANFANG.vertrauen)); b.nachhall = []; b.streik = null; b.streikAb = m + STREIK.pause; }
   q.gefahr = 0;
   q.versprechen = null;

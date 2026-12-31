@@ -1,6 +1,7 @@
+import { DANK, MUEDE, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../werte/amtszeit';
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { innenstadtpreis, STADTSTILE, STILLISTE, type Stadtstil } from '../werte/innenstadt';
-import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, type Anteile, type Gruppe, type Stufe } from '../werte/politik';
+import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, WAHL, type Anteile, type Gesetz, type Gruppe, type Stufe } from '../werte/politik';
 import { STROM } from '../werte/regionen';
 import { STEUERLISTE, steuerwerte } from '../werte/steuern';
 import { aktengrund, bezirksworte, fuelle, imBezirk, THEMEN, type Thema, type Themenwerte } from '../werte/themen';
@@ -70,6 +71,34 @@ export function wachstum(s: Staat): number | null { const vor = s.verlauf[s.verl
 /** So viele Höfe erwarten die Bauern eines Bezirks. */
 export const bedarfHoefe = (b: Bezirk): number => Math.max(0.6, Math.max(1, b.einwohner) * b.anteile.bauern / URSACHEN.bauernJeHof);
 
+/* Was erst nach dem ersten Wahlsieg gilt. Ohne `amtszeit` bewegt nichts davon etwas. */
+
+/** Wie weit ein Wunsch ist: `ist` und `soll` von 0 bis 1, bei der Arbeitszeit in Stunden. `wert` von -1 bis 0,25, sobald er ganz gilt, `gilt` von 0 bis 1 */
+export interface Wunschstand { ist: number; soll: number; wert: number; gilt: number }
+export function wunschstand(p: Partie, s: Staat, was: Wunsch): Wunschstand {
+  const w = WUNSCH[was], q = s.politik, a = s.amtszeit, m = monat(p), gilt = a ? klemme((m - a.erste - w.ab) / WUNSCHREGEL.anlauf, 0, 1) : 0;
+  if (was === 'freizeit') {
+    const { arbeitszeit: teil, stunden } = WUNSCHREGEL, w = q.wechsel.arbeitszeit, jetzt = q.gesetze.arbeitszeit, neu = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1;
+    return { ist: stunden[jetzt], soll: stunden.at(-1)!, wert: (w ? teil[w.von] * (1 - neu) : 0) + teil[jetzt] * neu, gilt };
+  }
+  const haeuser = was === 'wohnung' ? Object.values(p.gebaeude).filter(g => g.staat === s.nr && g.typ === 'wohnhaus' && !g.bau) : [];
+  const ist = was === 'laeden' ? q.gueter : haeuser.length ? haeuser.filter(g => (g.stufe ?? 1) > 1).length / haeuser.length : 0;
+  return { ist, soll: w.soll, wert: ist < w.soll ? Math.max(-1, (ist - w.soll) / w.spanne) : (ist - w.soll) / (1 - w.soll) * WUNSCHREGEL.hoechstens, gilt };
+}
+
+/** Was von der Freude über eine Stufe dieses Gesetzes noch übrig ist, 0,2 bis 1. Frisch ist nur, was es noch nie gab. */
+export function dankrest(p: Partie, s: Staat, k: Gesetz, stufe: number): number {
+  const d = s.amtszeit?.dank[k];
+  if (!d || stufe > d.stufe) return 1;
+  const rest = 1 - (1 - DANK.rest) * klemme((monat(p) - d.seit - DANK.nach) / DANK.ueber, 0, 1);
+  return stufe < d.stufe ? Math.min(d.vorher ?? rest, rest) : rest;
+}
+
+/** Punkte, die ab der dritten Amtszeit alle Gruppen drücken, 0 bis 4 */
+export function muedigkeit(p: Partie, { amtszeit: a }: Staat): number {
+  return a && a.nr >= MUEDE.abNr ? klemme((monat(p) - a.seit + (a.nr - MUEDE.abNr) * WAHL.alle) * MUEDE.imMonat, 0, MUEDE.hoechstens + a.erfolge) - a.erfolge : 0;
+}
+
 /** Alle Ursachen je Bezirk und Gruppe, ohne Nachhall. Reine Abfrage. */
 export function ursachen(p: Partie, s: Staat): Ursachen[] {
   const m = monat(p), q = s.politik, U = URSACHEN, lagen = bezirkslage(p, s.nr), orte = blicke(p, s), { deckung } = strom(p, s.nr), dunkel = deckung < STROM.ausfallUnter ? (1 - deckung) * U.strom : 0;
@@ -79,7 +108,8 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
   const verkauft = (w: Ware) => s.regeln[w]?.art === 'verkaufen' || s.vormonat.ausfuhr[w] > 0, hoefe = orte.reduce((n, o) => n + o.getreidehoefe, 0), stall = orte.reduce((n, o) => n + o.viehhoefe, 0);
   const wuchs = wachstum(s);
   // Freude macht ein Gesetz nur, soweit es bezahlt wird. Der Ärger darüber bleibt.
-  const lob = (st: Stufe, g: Gruppe): number => { const wert = st.stimmung[g] ?? 0; return wert > 0 ? wert * bezahlterTeil(s, st) : wert; };
+  const lob = (st: Stufe, g: Gruppe, rest = 1): number => { const wert = st.stimmung[g] ?? 0; return wert > 0 ? wert * bezahlterTeil(s, st) * rest : wert; };
+  const wuensche = s.amtszeit ? WUNSCHLISTE.map(was => ({ w: WUNSCH[was], stand: wunschstand(p, s, was) })) : [], muede = Math.max(0, muedigkeit(p, s));
   return s.bezirke.map((b, i) => {
     const o = orte[i], l = lagen[i], leute = Math.max(1, b.einwohner), stufe = o.haeuser ? o.stufen / o.haeuser : 1, liste: Ursachen = { arbeiter: [], bauern: [], unternehmer: [] };
     const an = (g: Gruppe, thema: Thema, text: string, wert: number, mehr: Partial<Ursache> = {}) => { if (wert) liste[g].push({ thema, text, wert, ...mehr }); };
@@ -99,11 +129,13 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     for (const g of GRUPPENLISTE) { const wert = q.gueter * U.gueter[g] - gewohnt * U.gewohnt[g]; an(g, 'gueter', g === 'unternehmer' ? wert < 0 ? 'Kaum Ware zu verkaufen' : 'Die Läden verkaufen gut' : wert < 0 ? 'Leere Läden' : q.gueter >= U.gueterVoll ? 'Volle Läden' : 'Wieder Ware in den Läden', wert); }
     for (const t of STEUERLISTE) { const w = steuerwerte(t), satz = s.steuern[t]; for (const g of GRUPPENLISTE) an(g, t === 'lohn' ? 'lohnsteuer' : t === 'gewinn' ? 'gewinnsteuer' : 'brotpreis', satz > w.ueblich ? w.hoch : w.tief, steuerlaune(t, satz, g)); }
     for (const k of GESETZLISTE) {
-      const { stufen, name } = gesetzwerte(k), w = q.wechsel[k], anteil = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1;
-      for (const g of GRUPPENLISTE) an(g, 'gesetz', `${name}: ${stufen[q.gesetze[k]].name}`, (w ? lob(stufen[w.von], g) * (1 - anteil) : 0) + lob(stufen[q.gesetze[k]], g) * anteil, { name });
+      const { stufen, name } = gesetzwerte(k), w = q.wechsel[k], anteil = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1, jetzt = q.gesetze[k], rest = dankrest(p, s, k, jetzt);
+      for (const g of GRUPPENLISTE) an(g, 'gesetz', `${name}: ${stufen[jetzt].name}`, (w ? lob(stufen[w.von], g, dankrest(p, s, k, w.von)) * (1 - anteil) : 0) + lob(stufen[jetzt], g, rest) * anteil, { name });
     }
+    for (const { w, stand } of wuensche) alle(w.thema, w.grund, w.wert, stand.wert * stand.gilt, { name: w.name });
+    alle('muede', MUEDE.grund, gleich, -muede);
     alle('unbezahlt', 'Gesetze ohne Geld', gleich, -(1 - q.bezahlt) * U.unbezahlt);
-    for (const x of s.nachwirkung) if (giltJetzt(x, m)) for (const g of GRUPPENLISTE) an(g, 'ereignis', aktengrund(x.text), x.stimmung[g] ?? 0, { name: x.text });
+    for (const x of s.nachwirkung) if (giltJetzt(x, m)) for (const g of GRUPPENLISTE) an(g, x.werk ? 'werk' : 'ereignis', x.werk ? x.text : aktengrund(x.text), x.stimmung[g] ?? 0, { name: x.text });
 
     // Arbeiter: ein Dach und eine Schicht
     const ohneDach = b.suchende / (leute + b.suchende), ohneArbeit = l.kraefte ? 1 - Math.min(l.kraefte, l.stellen) / l.kraefte : 0;

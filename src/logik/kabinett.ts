@@ -4,7 +4,7 @@ import { ABGABEN, AEMTER, AMTLISTE, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINI
 import { BESUCH, gesetzwerte, type Gruppe, type Partei } from '../werte/politik';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
 import { gross, imBezirk } from '../werte/themen';
-import { anteilBisher, BAUT, hilftAufgabe, rueckstand, spielraum } from './auftraege';
+import { anDerReihe, anteilBisher, BAUT, hilftAufgabe, kasseVoll, ohneArbeit, spielraum } from './auftraege';
 import { besterPlatz } from './bauplatz';
 import { bezirkVon } from './bezirke';
 import { notiere } from './chronik';
@@ -133,7 +133,9 @@ function neigung({ aktion: a, geld }: Vorschlag, x: Minister, fremd: boolean): n
 
 /** Fehlt im Rat, was die Aufgabe braucht, sucht sich jemand die Arbeit selbst: ein Wohnhaus, ein Kraftwerk, einen Besuch oder eine Steuer, die das Land entbehren kann. */
 function ersatz(p: Partie, s: Staat, { was, bezirk }: Auftrag): Vorschlag | null {
-  const ohne = { wert: 0, dringend: false, kosten: {}, grund: 'Das gehört zu deiner Aufgabe.' }, typ = BAUT[was];
+  // Mehr Güter gibt es dort, wo die Kette gerade am dünnsten ist. Wo niemand Arbeit sucht, hilft kein neues Werk.
+  const kette: GebaeudeTyp | null = was !== 'laeden' || ohneArbeit(p, s) < gebaeudeWerte('fabrik').arbeiter ? null : s.vorrat.stahl >= AUFGABENREGEL.kette ? 'fabrik' : s.vorrat.erz >= AUFGABENREGEL.kette ? 'stahlwerk' : 'erzmine';
+  const ohne = { wert: 0, dringend: false, kosten: {}, grund: 'Das gehört zu deiner Aufgabe.' }, typ = BAUT[was] ?? kette;
   if (typ) {
     const feld = besterPlatz(p, s.nr, typ), { geld, kosten } = baukosten(p, s, typ);
     return feld < 0 ? null : erstEinkaufen({ s }, { ...ohne, vorn: true, aktion: { art: 'bauen', typ, feld }, text: `${gebaeudeWerte(typ).name} ${imBezirk(s.bezirke[bezirkVon(p, feld)].name)} bauen`, kosten, geld });
@@ -185,7 +187,7 @@ export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd
   // Gibt es für die eigenen Leute nichts zu tun, arbeitet auch ein Verärgerter weiter wie sonst.
   if (fremd && !liste.some(kann)) return vorhaben(p, s, amt, alle, false);
   // Gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, auch wenn sie nicht an der Reihe ist.
-  const offen = a && !fremd ? rueckstand(x, a) : 0, dran = !!a && !fremd && (offen > 0 || !liste.some(kann)), eigenes = dran && !liste.some(v => passt(v) && kann(v)) ? ersatz(p, s, a!) : null;
+  const offen = a && !fremd ? anDerReihe(s, x, a) : 0, dran = !!a && !fremd && (offen > 0 || !liste.some(kann)), eigenes = dran && !liste.some(v => passt(v) && kann(v)) ? ersatz(p, s, a!) : null;
   if (eigenes) liste.push(eigenes);
   const wohnen = hat('wohnraum') && x.getan % 2 === 1;
   return liste.map(v => {
@@ -222,7 +224,7 @@ function erledige(p: Partie, s: Staat, amt: Amt, { aktion, text, grund, geld, hi
   if (was) merkeHand(p, s, was, amt, weg);
   if (art === 'vorhaben') {
     const brief = aktion.art === 'handelsregel';
-    x.kraft -= brief ? KRAFT.brief : KRAFT.vorhaben;
+    x.kraft -= brief ? KRAFT.brief : x.aufgabe && hilft && kasseVoll(s) ? AUFGABENREGEL.volleKasse.kraft : KRAFT.vorhaben;
     x.klamm = Math.min(0, x.klamm);
     if (x.aufgabe && hilft) x.aufgabe.fuer = anteilBisher(x, x.aufgabe) + 1;
     if (hilft || !brief) x.getan++;
@@ -246,7 +248,8 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
   const nurBrief = x.kraft < KRAFT.vorhaben;
   if (x.frage || nurBrief && (x.kraft < KRAFT.brief || !s.hunger && !s.kaelte)) return;
   let klamm = false;
-  for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld }, amt))) {
+  const sparsam = !da.some(y => y.x.aufgabe?.was === 'laeden');
+  for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld, sparsam }, amt))) {
     if (nurBrief && !notkauf(p, s, v)) continue;
     if (v.geld && s.geld - v.geld < ruecklage(s, v.dringend)) { klamm ||= s.geld - v.geld < R.sonst; continue; }
     if (fehltDafuer(s, v.kosten, v.geld)) continue;

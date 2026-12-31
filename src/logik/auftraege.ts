@@ -1,4 +1,4 @@
-import { AUFGABE_GEGEN, AUFGABEN, AUFGABENLISTE, AUFGABENREGEL as R, AEMTER, ABWEG, aufgabenwerte, KRAFT, ministerwerte, MIT_BEZIRK, TREUE, WEITBLICK, WOCHEN, type Amt, type Aufgabe } from '../werte/kabinett';
+import { aufgabeGegen, AUFGABEN, AUFGABENLISTE, AUFGABENREGEL as R, AEMTER, ABWEG, aufgabenwerte, KRAFT, ministerwerte, MIT_BEZIRK, TREUE, WEITBLICK, WOCHEN, type Amt, type Aufgabe } from '../werte/kabinett';
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { BESUCH, GESETZLISTE } from '../werte/politik';
 import { STROM } from '../werte/regionen';
@@ -7,10 +7,11 @@ import { fuelle, imBezirk } from '../werte/themen';
 import { WARENLISTE } from '../werte/waren';
 import { WOHNEN } from '../werte/wirtschaft';
 import { imBau } from './bauplatz';
+import { bilanz } from './bilanz';
 import { bezirkslage } from './bezirke';
 import { notiere } from './chronik';
 import { eigenes, saldo, steuerfolgen, steuerProblem } from './haushalt';
-import { anzahl, baukosten, eintraege, gebaeudeVon, monat } from './kennzahlen';
+import { anzahl, baukosten, datum, eintraege, gebaeudeVon, monat } from './kennzahlen';
 import { besterAntrag, dauersaldo } from './landrat';
 import { melde } from './meldungen';
 import { streikgefahr } from './politik';
@@ -20,7 +21,7 @@ import { landesgruende, stoss } from './stimmung';
 import { aendereTreue, besetzte, brich, ministerVon, nameVon, ruecklage, trageEin } from './treue';
 import type { Auftrag, Ergebnis, Minister, Partie, Staat } from './typen';
 import { vorratslage } from './versorgung';
-import { verkaufspreis } from './weltmarkt';
+import { einkaufspreis, marktgrenze, verkaufspreis } from './weltmarkt';
 
 /* Aufgaben für Minister: was gerade geht, wie weit jemand ist, wie ehrlich die Schätzung ist und was am Ende gilt. */
 
@@ -51,7 +52,7 @@ function messwert(p: Partie, s: Staat, was: Aufgabe, bezirk = 0): number {
     case 'arbeit': return bezirkslage(p, s.nr).reduce((n, b) => n + b.stellen, 0);
     case 'ausfuhr': return s.zaehler.ausfuhr;
     case 'gesetz': return gesetzbild(s);
-    case 'keinStreik': case 'polster': case 'besuche': return 0;
+    case 'keinStreik': case 'polster': case 'besuche': case 'laeden': return 0;
     case 'bezirk': return s.bezirke[bezirk].zustimmung;
   }
 }
@@ -60,6 +61,7 @@ export function geschafft(p: Partie, s: Staat, a: Auftrag): number {
   switch (a.was) {
     case 'keinStreik': { const { streik } = s.bezirke[a.bezirk!]; return streik && streik.ab <= monat(p) ? 0 : 1; }
     case 'polster': return s.geld;
+    case 'laeden': return s.politik.gueter * 100;
     case 'besuche': return s.bezirke.filter(b => b.besuchAb - BESUCH.ruheBezirk >= a.seit).length;
     case 'gesetz': return Number(gesetzbild(s) !== a.stand);
     default: return messwert(p, s, a.was, a.bezirk) - a.stand;
@@ -86,11 +88,13 @@ export function auftragsproblem(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bez
   if (!Object.hasOwn(AUFGABEN, was) || AUFGABEN[was].amt !== amt) return `Diese Aufgabe gibt es bei ${AEMTER[amt].name} nicht.`;
   const w = aufgabenwerte(was), name = nameVon(x);
   if (x.aufgabe?.was === was && (bezirk === undefined || bezirk === x.aufgabe.bezirk)) return `Daran arbeitet ${name} schon.`;
-  if (m - (x.fertig[was] ?? -99) < (w.sperre ?? R.sperre)) return `Das hat ${name} gerade erst gemacht.`;
+  if (was === (s.amtszeit ? 'gueter' : 'laeden')) return 'Darum geht es gerade nicht.';
+  const wieder = (x.fertig[was] ?? -99) + (s.amtszeit && w.sperreSpaeter || (w.sperre ?? R.sperre));
+  if (m < wieder) return `Das hat ${name} gerade erst gemacht.${s.amtszeit ? ` Ab ${datum(wieder)} geht es weiter.` : ''}`;
   if (w.nur && !w.nur.includes(m % 12)) return 'Dafür ist gerade nicht die richtige Jahreszeit.';
   if (fristende(p, s, was) - m < w.monate * R.mindestfrist) return 'Bis zur Wahl ist das nicht mehr zu schaffen.';
   const da = was === 'raeumen' ? anzahl(p, s.nr, 'ruine') < w.menge : was === 'guteHaeuser' ? gebaeudeVon(p, s.nr).filter(g => g.typ === 'wohnhaus' && !g.bau && (g.stufe ?? 1) < 2).length < w.menge
-    : was === 'steuernRunter' ? STEUERLISTE.every(t => steuerProblem(p, s, t, s.steuern[t] - STEUERREGEL.schritt) && s.steuerAb[t] <= m) : was === 'arbeit' ? ohneArbeit(p, s) < w.menge : was === 'keinStreik' && schlimmsterBezirk(p, s, was) < 0;
+    : was === 'steuernRunter' ? STEUERLISTE.every(t => steuerProblem(p, s, t, s.steuern[t] - STEUERREGEL.schritt) && s.steuerAb[t] <= m) : was === 'arbeit' ? ohneArbeit(p, s) < w.menge : was === 'laeden' ? s.politik.gueter * 100 >= w.menge : was === 'keinStreik' && schlimmsterBezirk(p, s, was) < 0;
   if (da) return was === 'keinStreik' ? 'Es gärt gerade nirgends.' : 'Das ist längst erreicht.';
   if (was === 'polster' && s.geld < w.menge) return 'So viel liegt gerade nicht in der Kasse.';
   if (was === 'gesetz' && (s.politik.antrag || !besterAntrag(p, s, WEITBLICK.baugeld))) return s.politik.antrag ? 'Das Parlament berät schon über einen Antrag.' : 'Gerade gibt es kein Gesetz, das nützt, eine Mehrheit hat und bezahlbar ist.';
@@ -98,7 +102,7 @@ export function auftragsproblem(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bez
 }
 
 /** Menschen, die keine Stelle finden */
-const ohneArbeit = (p: Partie, s: Staat): number => bezirkslage(p, s.nr).reduce((n, b) => n + Math.max(0, b.kraefte - b.stellen), 0);
+export const ohneArbeit = (p: Partie, s: Staat): number => bezirkslage(p, s.nr).reduce((n, b) => n + Math.max(0, b.kraefte - b.stellen), 0);
 
 /** So viel darf im Monat dauerhaft wegfallen, ohne dass die Kasse vor der Wahl unter die Rücklage fällt. */
 export const spielraum = (p: Partie, s: Staat): number => (s.geld - ruecklage(s)) / Math.max(R.kassensturz, p.frei ? 0 : s.politik.wahl - monat(p)) + dauersaldo({ p, s });
@@ -107,39 +111,48 @@ export interface Schaetzung { bis: number; /** Vorhaben, die es braucht, und Mon
 /** Schafft er das? Die Rechnung stimmt immer, egal wer sie vorlegt. Reine Abfrage. `a`: die laufende Aufgabe, sonst eine neue */
 export function schaetze(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bezirk?: number, a?: Auftrag): Schaetzung {
   const x = ministerVon(s, amt)!, m = monat(p), w = aufgabenwerte(was), bis = a?.bis ?? fristende(p, s, was), frist = Math.max(0, bis - m), rest = w.menge - (a ? geschafft(p, s, a) : 0);
-  const dazu = ohnehin(p, s, was, frist), bau = BAUT[was] ?? null, preis = bau && baukosten(p, s, bau);
+  const dazu = ohnehin(p, s, was, frist, a), bau = BAUT[was] ?? null, preis = bau && baukosten(p, s, bau);
   // Fehlt das Material, wird zuerst eingekauft.
   const n = Math.max(0, Math.ceil((was === 'guteHaeuser' ? ladenluecke(s, m) : rest - dazu) / w.jeVorhaben - 1e-9)), vorhaben = n + Number(n > 0 && !!preis && eintraege(preis.kosten).some(([ware, menge]) => s.vorrat[ware] < menge));
   const steuer = was === 'steuernRunter' ? STEUERLISTE.reduce((n, t) => { const f = steuerfolgen(p, s.nr, t, s.steuern[t] - STEUERREGEL.schritt); return n + f.jetzt - f.einnahme; }, 0) / STEUERLISTE.length * Math.ceil(rest / STEUERREGEL.schritt) : 0;
+  // Was der Weltmarkt anfangs liefern muss. Neue Fabriken nehmen ihm nach und nach etwas ab.
+  const je = einkaufspreis(p, 'gueter'), einkauf = was === 'laeden' ? je * Math.min(marktgrenze(s, 'gueter'), Math.max(0, bilanz(p, s.nr).ab.gueter * w.menge / 100 - eigenes(s.vormonat, 'gueter'))) : 0;
   const geld = was === 'raeumen' ? rest * gebaeudeWerte('ruine').raeumen!.geld : preis ? n * preis.geld : amt === 'inneres' && was !== 'gesetz' ? vorhaben * BESUCH.kosten : 0;
   // Volle Läden kosten viel. Braucht nebenher noch jemand Geld, dauert es länger.
   const teilt = was === 'guteHaeuser' && n > 0 ? besetzte(s).find(b => b.amt !== amt && (b.x.aufgabe && aufgabenwerte(b.x.aufgabe.was).bindet || b.x.richtlinien.includes('ruecklage')))?.amt ?? null : null;
   const wo = bezirk ?? a?.bezirk, sonst = (): number => {
-    const arbeit = bisFertig(x, a, vorhaben) * (teilt ? R.teilt : 1) + (n > 0 && m < R.anlauf.bis ? w.anlauf ?? 0 : 0) + Math.min(w.danach ?? 0, a ? frist : Infinity) + (was === 'bezirk' ? bisBesuch(p, s, wo) : 0);
+    const arbeit = bisFertig(s, x, a, vorhaben) * (teilt ? R.teilt : 1) + (n > 0 && m < R.anlauf.bis ? w.anlauf ?? 0 : 0) + Math.min(w.danach ?? 0, a ? frist : Infinity) + (was === 'bezirk' ? bisBesuch(p, s, wo) : 0);
     return Math.ceil(Math.max(arbeit, was === 'besuche' && n ? bisBesuche(p, s, n) : 0, rest > 0 ? (w.mindestens ?? 0) - (a ? m - a.seit : 0) : 0));
   };
   // Wer nichts anfassen darf, schafft nur, was von selbst kommt.
   const { urteil, monate }: { urteil: Schaetzung['urteil'] | null; monate: number } = x.abgabe === 'ichSelbst' && vorhaben > 0 && !w.stichtag ? { urteil: 'nicht', monate: frist }
     : was === 'polster' ? { monate: frist, urteil: s.geld + Math.min(0, dauersaldo({ p, s })) * frist >= w.menge ? 'reicht' : 'knapp' }
       : w.stichtag ? streikurteil(p, s, frist, wo) : was === 'kasse' ? sparurteil(p, s, frist, rest) : { monate: sonst(), urteil: null };
-  const zuTeuer = steuer > 0 && spielraum(p, s) - WEITBLICK.baugeld < steuer;
-  return { bis, vorhaben, monate, frist, zuTeuer, teilt, geld: Math.max(0, Math.round(geld)), imMonat: Math.round(steuer), urteil: urteil ?? (monate <= frist * R.reicht ? zuTeuer || teilt || w.schwankt ? 'knapp' : 'reicht' : monate <= frist * R.knapp ? 'knapp' : 'nicht') };
+  const zuTeuer = steuer > 0 && spielraum(p, s) - WEITBLICK.baugeld < steuer || einkauf > 0 && spielraum(p, s) < einkauf * R.einkaufsanteil - s.vormonat.einfuhr.gueter * je;
+  return { bis, vorhaben, monate, frist, zuTeuer, teilt, geld: Math.max(0, Math.round(geld)), imMonat: Math.round(steuer + einkauf), urteil: urteil ?? (monate <= frist * R.reicht ? zuTeuer || teilt || w.schwankt ? 'knapp' : 'reicht' : monate <= frist * R.knapp ? 'knapp' : 'nicht') };
 }
 /** So viele der ersten `n` + 1 Vorhaben gehören der Aufgabe: das erste, dann jedes zweite. Wer gern Neues anfängt, lässt davon jedes vierte liegen. */
 const anteilig = (x: Minister, n: number): number => { const alle = Math.floor(n / R.anteil) + 1; return alle - (ministerwerte(x.wer).geheimnis.art === 'jasager' ? Math.floor(alle / ABWEG.jasager) : 0); };
 /** So viele Vorhaben liegt die Aufgabe zurück, das nächste mitgezählt. 0: Jetzt ist etwas anderes an der Reihe. */
 export const rueckstand = (x: Minister, a: Auftrag): number => anteilig(x, seitdem(x, a)) - anteilBisher(x, a);
+/** Nach dem ersten Wahlsieg macht eine volle Kasse Tempo. */
+export const kasseVoll = (s: Staat): boolean => !!s.amtszeit && s.geld >= R.volleKasse.ab;
+/** Wie sehr die Aufgabe jetzt an der Reihe ist. Mit voller Kasse ist sie es immer, außer jemand fängt gerade etwas Neues an. */
+export const anDerReihe = (s: Staat, x: Minister, a: Auftrag): number => { const n = rueckstand(x, a); return kasseVoll(s) && !(ministerwerte(x.wer).geheimnis.art === 'jasager' && seitdem(x, a) % ABWEG.jasager === ABWEG.jasager - 1) ? Math.max(1, n) : n; };
 /** So viele Vorhaben haben der Aufgabe schon geholfen. In älteren Ständen steht das nicht, dort zählt, was ihr zustand. */
 export const anteilBisher = (x: Minister, a: Auftrag): number => { const n = seitdem(x, a); return a.fuer ?? (n ? anteilig(x, n - 1) : 0); };
 const seitdem = (x: Minister, a: Auftrag): number => Math.max(0, x.getan - (a.getan ?? x.getan));
 /** Monate, bis so viele Vorhaben für die Aufgabe getan sind, wenn nichts dazwischenkommt */
-function bisFertig(x: Minister, a: Auftrag | undefined, vorhaben: number): number {
+function bisFertig(s: Staat, x: Minister, a: Auftrag | undefined, vorhaben: number): number {
+  const voll = kasseVoll(s), neues = ministerwerte(x.wer).geheimnis.art === 'jasager';
   let { kraft } = x, wochen = 0, n = a ? seitdem(x, a) : 0, fuer = a ? anteilBisher(x, a) : 0;
   for (; vorhaben > 0; wochen++) {
     kraft += ministerwerte(x.wer).koennen;
     if (kraft < KRAFT.vorhaben) continue;
-    kraft -= KRAFT.vorhaben;
-    if (fuer < anteilig(x, n++)) { fuer++; vorhaben--; }
+    const dran = fuer < anteilig(x, n) || voll && !(neues && n % ABWEG.jasager === ABWEG.jasager - 1);
+    kraft -= dran && voll ? R.volleKasse.kraft : KRAFT.vorhaben;
+    n++;
+    if (dran) { fuer++; vorhaben--; }
   }
   return Math.ceil(wochen / WOCHEN.length);
 }
@@ -154,10 +167,11 @@ const bisBesuch = (p: Partie, s: Staat, bezirk = Math.max(0, schlimmsterBezirk(p
 /** Bessere Häuser kommen von selbst, sobald genug Güter in den Läden liegen. Im ersten halben Jahr laufen die Werke erst an. */
 const ladenluecke = (s: Staat, m: number): number => Math.max(0, WOHNEN.stufen[1].gueterAb - (m < R.anlauf.bis ? Math.max(R.anlauf.laden, s.politik.gueter) : s.politik.gueter));
 /** Was bis zur Frist von selbst dazukommt: Baustellen, neue Innenstädte und der Überschuss der letzten Wochen */
-function ohnehin(p: Partie, s: Staat, was: Aufgabe, frist: number): number {
+function ohnehin(p: Partie, s: Staat, was: Aufgabe, frist: number, a?: Auftrag): number {
   switch (was) {
     case 'wohnungen': return imBau(p, s.nr).reduce((n, b) => n + b.wohnraum, 0);
     case 'gueter': return eigenes(s.vormonat, 'gueter') * frist;
+    case 'laeden': return a ? 0 : s.politik.gueter * 100;
     case 'arbeit': return gebaeudeVon(p, s.nr).reduce((n, g) => n + (g.bau ? gebaeudeWerte(g.typ).arbeiter : 0), 0);
     case 'ausfuhr': return WARENLISTE.reduce((n, w) => n + s.vormonat.ausfuhr[w] * verkaufspreis(p, w), 0) * frist;
     case 'strom': return gebaeudeVon(p, s.nr).reduce((n, g) => n + (g.bau ? STROM.erzeugung[g.typ] ?? 0 : 0), 0);
@@ -183,7 +197,7 @@ export function dringlich(p: Partie, s: Staat): Aufgabe[] {
   // Eine volle Kasse hilft niemandem. Aber nur, wenn das Geld auch bis zur Wahl reicht.
   if (s.geld >= R.voll && ministerVon(s, 'finanzen') && !schaetze(p, s, 'finanzen', 'steuernRunter').zuTeuer) zaehl('steuernRunter', R.drang.achtung);
   if (s.bezirke.some(b => b.streik || streikgefahr(p, s, b))) zaehl('keinStreik', R.drang.achtung);
-  for (const { thema, zahl } of landesgruende(p, s).gruende) { const was = thema && AUFGABE_GEGEN[thema]; if (was && zahl <= -R.drang.ab) zaehl(was, -zahl); }
+  for (const { thema, zahl } of landesgruende(p, s).gruende) { const was = thema && aufgabeGegen(thema, !!s.amtszeit); if (was && zahl <= -R.drang.ab) zaehl(was, -zahl); }
   return [...wie].sort((a, b) => b[1] - a[1]).map(([was]) => was);
 }
 
@@ -215,9 +229,9 @@ export function gibAuftrag(p: Partie, s: Staat, amt: Amt, was: Aufgabe | null, w
 export function hilftAufgabe(s: Staat, { was, bezirk }: Auftrag, { aktion: a, problem }: Vorschlag): boolean {
   switch (was) {
     case 'raeumen': return problem === 'truemmer';
-    // Mit genug Gütern werden Häuser von selbst größer. Bis dahin schafft ein Werk mehr Platz als ein Haus.
-    case 'wohnungen': return problem === 'gueter' && s.politik.gueter < WOHNEN.stufen[2].gueterAb || a.art === 'bauen' && a.typ === 'wohnhaus';
-    case 'guteHaeuser': case 'gueter': return problem === 'gueter';
+    // Mit genug Gütern werden Häuser von selbst größer. Bis dahin schafft ein Werk mehr Platz als ein Haus. Nach dem ersten Wahlsieg gibt es Werke genug, dann helfen nur Häuser.
+    case 'wohnungen': return !s.amtszeit && problem === 'gueter' && s.politik.gueter < WOHNEN.stufen[2].gueterAb || a.art === 'bauen' && a.typ === 'wohnhaus';
+    case 'guteHaeuser': case 'gueter': case 'laeden': return problem === 'gueter';
     // Ein Flusskraftwerk allein reicht dafür nicht.
     case 'strom': return problem === 'strom' && !(a.art === 'bauen' && a.typ === 'flusskraftwerk');
     case 'brot': return problem === 'nahrung';
@@ -254,7 +268,9 @@ export function aufgabenMonat(p: Partie, s: Staat): void {
     const a = x.aufgabe;
     warte(p, s, amt, x);
     if (!a) continue;
-    const { menge, stichtag } = aufgabenwerte(a.was), voll = geschafft(p, s, a) >= menge;
+    const { menge, stichtag, haelt } = aufgabenwerte(a.was), da = geschafft(p, s, a) >= menge;
+    if (haelt) { if (da) a.voll ??= m; else delete a.voll; }
+    const voll = da && (!haelt || m >= a.bis || m - a.voll! >= haelt);
     // Mit Stichtag zählt der letzte Tag. Ist es vorher schon vorbei, ist es vorbei.
     if (m < a.bis && voll === !!stichtag) continue;
     const { titel } = aufgabentext(s, a), rest = voll ? uebrig(p, s, a.was) : '';

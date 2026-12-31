@@ -4,7 +4,7 @@ import { inMonaten, mitZeichen, nochMonate, zehntel } from '../src/oberflaeche/b
 import { kettensatz } from '../src/oberflaeche/ketten';
 import { istFrau } from '../src/oberflaeche/portraet';
 import { freierEigener, hebeAuf, platzzustand, PLAETZE, rettung, speichere, type Ablage } from '../src/oberflaeche/speicher';
-import { akteZu } from '../src/oberflaeche/zeitleiste';
+import { akteZu, kurz } from '../src/oberflaeche/zeitleiste';
 import type { Buero } from '../src/oberflaeche/buero/blatt';
 import { draengendster, nachEile, vonSelbst, wartend } from '../src/oberflaeche/buero/drang';
 import { vorschau } from '../src/oberflaeche/buero/folgen';
@@ -172,6 +172,11 @@ describe('Anzeigen passen zum Spiel', () => {
     expect(akteZu(t('Bedenkzeit: Ein Denkmal', 2), fragen)).toBe('denkmal');
     expect(akteZu(t('Bedenkzeit: Messe in Hannover', 1), fragen)).toBe('messe');
     expect(akteZu(t('Bedenkzeit: Messe in Hannover', 5), fragen)).toBeUndefined();
+  });
+
+  it('Zeitleiste nennt im schmalen Feld zuerst, was den Termin von anderen unterscheidet', () => {
+    expect([kurz({ art: 'wunsch', titel: 'Neuer Wunsch: Volle Läden' }), kurz({ art: 'werk', titel: 'Messe Hannover: Das Tor' }), kurz({ art: 'werk', titel: 'Fernsehturm Stuttgart: Die erste Sendung' }), kurz({ art: 'werk', titel: 'Einweihung: Messe Hannover' }), kurz({ art: 'bedenkzeit', titel: 'Bedenkzeit: Die Bergleute fordern mehr Lohn' })])
+      .toEqual(['Volle Läden', 'Tor', 'Die erste Sendung', 'Einweihung: Messe Hannover', 'Bergleute fordern mehr Lohn']);
   });
 
   it('zeigt von den Städten immer nur eine, und zwar eine, die noch niemand weggelegt hat', () => {
