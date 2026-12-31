@@ -303,7 +303,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Innenstädte, alt oder neu | 10 | keine |
 | Drei Wohnstufen und Winter | ja | ja |
 | Drei Gruppen, vier Parteien, acht Gesetze, drei Steuern | ja | ja |
-| Ereignisse | 24, dazu 7 Nachgeschichten und 12 Vereinsakten | 12 |
+| Ereignisse | 24, dazu 7 Nachgeschichten, 12 Vereinsakten und 3 große Fragen nach dem ersten Wahlsieg | 12 |
 | Weltlagen, die einen Weltpreis bewegen | 7 | 7 |
 | Leserbriefe | 13, dazu 8 von Vereinen | keine |
 | Seltsame Vereine | 8 in vier Paaren | nein |

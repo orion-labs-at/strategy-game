@@ -77,17 +77,20 @@ describe('Der Weltmarkt nach dem ersten Wahlsieg', () => {
 });
 
 it('Mit voller Kasse geht jedes zweite Vorhaben mehr in die Aufgabe, und Häuser stehen schneller', () => {
-  const bis = (geld: number): number => {
-    const [p, s] = lade(NACHHER), ab = monat(p);
+  // Gezählt wird in ganzen Monaten, bei einem einzelnen Startwert stehen beide oft gleich.
+  const staende = [1, 2, 3].map(nr => nr === 2 ? NACHHER : alsText(regiere(westpartie(nr), 'KB', 36 + 1 / JE)));
+  const bis = (geld: number): number[] => staende.map(stand => {
+    const [p, s] = lade(stand), ab = monat(p);
     s.geld = geld;
     expect(mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'wohnungen' })).toBeNull();
     expect(kasseVoll(s)).toBe(geld >= 150);
     while (ministerVon(s, 'wirtschaft')?.aufgabe && !p.ende) { s.geld = geld; schritt(p); }
     return monat(p) - ab;
-  };
-  const voll = bis(400);
-  expect(voll).toBeLessThan(10);
-  expect(voll).toBeLessThan(bis(90));
+  }), summe = (x: number[]): number => x.reduce((a, b) => a + b, 0);
+  const voll = bis(400), knapp = bis(90);
+  expect(Math.max(...voll)).toBeLessThan(10);
+  voll.forEach((x, i) => expect(x).toBeLessThanOrEqual(knapp[i]));
+  expect(summe(voll)).toBeLessThan(summe(knapp));
 });
 
 it('Elsbeth nennt vor der Wahl den teuersten Grund, statt zu sagen, dass es läuft', () => {

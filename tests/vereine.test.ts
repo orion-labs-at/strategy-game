@@ -12,6 +12,7 @@ import { registerzeilen } from '../src/logik/verzierung';
 import { neuesSpiel } from '../src/schnittstelle';
 import { vereinsregister } from '../src/vereinssicht';
 import { entscheidungen } from '../src/weltsicht';
+import { AMTSTHEMEN } from '../src/werte/amtszeit';
 import { anzeigenwerte } from '../src/werte/anzeigen';
 import { EREIGNISLISTE, ereigniswerte, LAGEWERTE, type Lagewert } from '../src/werte/ereignisse';
 import { BRIEFLISTE, briefwerte } from '../src/werte/leserbriefe';
@@ -52,10 +53,10 @@ describe('Acht Vereine in vier Paaren', () => {
     expect(new Set([...VEREINSLISTE.map(hoehepunktVon), ...VEREINSLISTE.map(buendnisVon)]).size).toBe(12);
   });
 
-  it('stehen am Ende ihrer Listen, hinter den Schnapsideen und den gewöhnlichen Briefen. Die Stelle geht in den Würfel ein.', () => {
-    expect(EREIGNISLISTE.slice(-AKTEN.length)).toEqual(AKTEN); expect(BRIEFLISTE.slice(-BRIEFE.length)).toEqual(BRIEFE);
+  it('stehen hinter den Schnapsideen und den gewöhnlichen Briefen, danach nur noch die Themen der Amtszeit. Die Stelle geht in den Würfel ein.', () => {
+    expect(EREIGNISLISTE.slice(56)).toEqual([...AKTEN, ...AMTSTHEMEN]); expect(BRIEFLISTE.slice(-BRIEFE.length)).toEqual(BRIEFE);
     // Diese Stellen galten schon ohne Vereine. Rutscht eine, spielt jeder alte Startwert eine andere Partie.
-    expect(EREIGNISLISTE.indexOf('suendenbock')).toBe(EREIGNISLISTE.length - AKTEN.length - 1); expect(EREIGNISLISTE.length - AKTEN.length).toBe(56);
+    expect(EREIGNISLISTE.indexOf('suendenbock')).toBe(55);
     expect(BRIEFLISTE.indexOf('hauswand')).toBe(12); expect(BRIEFLISTE.length - BRIEFE.length).toBe(13);
   });
 
