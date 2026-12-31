@@ -40,16 +40,12 @@ export interface Seitenplan {
 /** Ein Trupp im Plan des Generals. Er geht seine Etappen der Reihe nach ab. */
 export interface Truppplan {
   etappen: readonly string[]; infanterie: number; panzer?: number;
-  /** Zum Ort mit dieser Nummer geht er erst, wenn der andere Trupp an seinem Ort steht: hier dessen Nummer */
-  wartet?: Readonly<Record<number, number>>;
   /** Hält jede Etappe, bis der Druck zu groß wird, statt sie zu nehmen */
   halten?: boolean;
   /** Geht dorthin, wo es am meisten drückt */
   reserve?: boolean;
   /** Bleibt bis zur Hälfte am Posten */
   wache?: boolean;
-  /** So viele Sekunden schießt die Artillerie vor jedem Schritt dieses Trupps. Sonst gilt `NACHPLAN.feuer`. */
-  feuer?: number;
   /** Führt über die Brücke */
   bruecke?: boolean;
 }
@@ -127,7 +123,7 @@ export const KAMPF = {
   aufgerieben: 5, gedraenge: 1.25, /** Umkreis, in dem ein Verband niemanden vorbeilässt */ sperre: 3,
 };
 export const ARTILLERIE = {
-  weit: 22, nah: 5, pause: 5, granaten: 3, flug: 1.5, bereit: 6, /** Streuung in Feldern: am Anfang, nach `einschuss` Sekunden auf dasselbe Ziel und ohne Beobachter */ streu: 1.6, genau: 1.6, einschuss: 40, blind: 3,
+  weit: 22, nah: 5, pause: 5, granaten: 3, flug: 1.5, bereit: 6, /** Streuung in Feldern, mit und ohne Beobachter */ streu: 1.6, blind: 3,
   wirkung: 0.9, gebaeude: 22, /** Senkt den Wert der Stellung, solange der Beschuss dauert */ druck: 0.5, druckDauer: 7, moral: 0.4,
   /** Näher als so viele Felder an eigene Leute wird nicht geschossen */ schutz: 3.5,
 };
@@ -155,7 +151,7 @@ export const NACHPLAN = {
 export const GENERAL = {
   pause: 2, /** So weit um ein Ziel zählen die bekannten Gegner mit */ nachbarn: 6, /** So viel hält ein Gegner noch aus, auf den gerade Granaten fallen */ unterFeuer: 0.75, /** Ab so viel Übermacht gelingt ein Sturm meist, und darunter wird er eng */ gut: 1.9, eng: 1.4, /** Anteil des Trupps, der am Ort sein muss, bevor es weitergeht */ beisammen: 0.6, mit: 0.6, mut: 1.6, /** So viel wagt der Angreifer am Ende mehr */ eile: 1.3, mutAbwehr: 2, umkreis: 9, druck: 1.4, matt: 46, mattWehr: 36, erholt: 50, letzte: 70, stoss: 3, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
   /** Ab so viel Prozent der Altstadt beim Gegner kommen alle zurück */ rettung: 25, /** Sekunden unter Granaten, nach denen einer das Haus wechselt */ duldet: 30,
-  /** So lange wartet ein Trupp höchstens auf den anderen, als Anteil der Gesamtdauer */ wartet: 0.35, /** So viele Sekunden bleibt er mindestens bei einer Entscheidung */ treue: 45, /** So weit vom Posten wird im Sturm noch verfolgt, in Feldern */ verfolgt: 6, /** Sekunden, die er mindestens bei einem Sturm und die Geschütze bei einem Ziel bleiben */ beharrt: 20, /** Sekunden, in denen er einen laufenden Marsch nicht umlenkt */ bleibt: 6,
+  /** So viele Sekunden bleibt er mindestens bei einer Entscheidung */ treue: 45, /** So weit vom Posten wird im Sturm noch verfolgt, in Feldern */ verfolgt: 6, /** Sekunden, die er mindestens bei einem Sturm und die Geschütze bei einem Ziel bleiben */ beharrt: 20, /** Sekunden, in denen er einen laufenden Marsch nicht umlenkt */ bleibt: 6,
   /** Ab diesem Anteil der Gesamtdauer geht der Angreifer geradewegs auf das Ziel los */ eilig: 0.6, geduld: 75, vorbereitung: 22, /** Nach langem Warten genügt dieser Anteil von `mut`, und unter `abbruch` bricht er ab */ ungeduld: 0.65, abbruch: 0.6, /** So viel länger als der gerade Weg darf der eines Panzers sein */ umweg: 2.5, stau: 110,
 };
 export type Posten = 'stellung' | 'barrikade' | 'artillerie' | 'ueberzahl' | 'bruecke' | 'entsatz' | 'moral' | 'gefangene';
