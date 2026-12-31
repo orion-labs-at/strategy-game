@@ -111,5 +111,9 @@ describe('Die Schlange im Krieg', () => {
     let lage: 'ja' | 'zettel' = 'zettel'; const { s, frag, spaeter } = neu(() => lage); s.lassEinen();
     expect(frag('akte', 'a')).toBe('warte'); lage = 'ja'; expect(frag('akte', 'a')).toBe('ja'); spaeter(9000); expect(frag('akte', 'b')).toBe('warte');
   });
+  it('wer alles sehen will, bekommt es sofort, nur nicht neben einen Zettel', () => {
+    let lage: 'ja' | 'zettel' = 'zettel'; const s = new Schlange(() => false, () => false, () => 0, () => lage);
+    expect([s.bitte('zeitung', 'z', 5), s.bitte('dringend', 'flut', 5)]).toEqual(['warte', 'ja']); lage = 'ja'; expect(s.bitte('zeitung', 'z', 5)).toBe('ja');
+  });
   it('ohne Krieg ändert sich nichts', () => { expect(neu(() => 'nein').frag('akte', 'a')).toBe('ja'); });
 });

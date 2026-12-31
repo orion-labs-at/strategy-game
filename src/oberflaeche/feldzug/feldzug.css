@@ -36,7 +36,7 @@
 .im-krieg :is(.bau, .berater, .offene-fragen) { display: none !important; } .im-krieg .ebenen { margin-left: auto; } .im-krieg:not(.karte-gross) .lagekarte { visibility: hidden; } .im-krieg .stapel { width: auto; bottom: calc(var(--leiste) + 10px); } .im-krieg .kl { grid-template-columns: repeat(3, auto); width: max-content; padding: 4px; } .im-krieg .kl-kopf { padding: 1px 3px; } .im-krieg .kl-kopf .ministerbild, .im-krieg .kl-kopf .stuhl { width: 28px; height: 34px; } .im-krieg .kl-kopf > :not(.ministerbild, .stuhl, .kl-ruf) { display: none; } .im-krieg .kl-ruf { right: -4px; top: -5px; width: 17px; height: 17px; font-size: 12px; line-height: 17px; }
 .im-krieg .depeschen { top: auto; bottom: calc(var(--leiste) + 64px); z-index: 1; } .im-krieg .depeschen > :not(.not) { display: none; } .im-krieg:has(.depeschen > .not) .fz-karte .fz-abschnitte { display: none; } .im-krieg .kl-karte { bottom: calc(var(--leiste) + 10px); }
 body.kriegsblatt.pausiert::after { display: none; }
-.kriegsblatt :is(.titelblatt, .ansichtskarte, .lb, .auskunft) { visibility: hidden; }
+.kriegsblatt :is(.titelblatt, .ansichtskarte, .lb, .auskunft, .kl-blase) { visibility: hidden; }
 
 /* ---------- Zettel und Blätter ---------- */
 :is(.fz-zettel, .fz-blatt) { position: absolute; right: var(--rand); top: calc(var(--kopf) + 10px); z-index: 2; max-height: calc(100vh - var(--kopf) - var(--leiste) - 20px); overflow: hidden auto; animation: fz-herein 220ms cubic-bezier(0.2, 0, 0, 1) both; }

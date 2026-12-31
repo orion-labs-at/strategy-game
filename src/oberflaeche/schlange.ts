@@ -32,13 +32,14 @@ export class Schlange {
 
   /** `monat`: Seit wann es die Nachricht gibt, `jetzt`: der laufende Monat */
   bitte(art: Einblendung, was: string, monat: number, jetzt = monat): 'ja' | 'warte' | 'vorbei' {
-    if (!this.ruhig()) return 'ja';
+    const krieg = this.krieg(), wartet = krieg !== 'nein' && !BRENNT.includes(art) && !was.endsWith('!');
+    // Auch wer alles sehen will, bekommt nichts neben einen offenen Zettel gelegt.
+    if (!this.ruhig()) return wartet && krieg === 'zettel' ? 'warte' : 'ja';
     const t = this.uhr(), alt = this.warten.get(art), w = alt?.was === was ? alt : { was, seit: monat, ab: t, zuletzt: t };
     w.zuletzt = t;
     this.warten.set(art, w);
     if (jetzt - w.seit > (art === 'zeitung' ? ZEITUNG_GEDULD : GEDULD) && !BLEIBT.includes(art)) { this.warten.delete(art); return 'vorbei'; }
     for (const [a, x] of this.warten) if (t - x.zuletzt > WEG_MS) this.warten.delete(a);
-    const krieg = this.krieg(), wartet = krieg !== 'nein' && !BRENNT.includes(art) && !was.endsWith('!');
     if (wartet && (!this.daheim || krieg === 'zettel')) return 'warte';
     // Eine Kriegsfrage hält die Uhr an, also wartet sie auch die Ruhe nicht ab.
     if (t < this.freiAb && art !== 'krieg' || t - w.ab < BEDENKEN_MS || this.belegt() || RANG.slice(0, RANG.indexOf(art)).some(a => this.warten.has(a))) return 'warte';
