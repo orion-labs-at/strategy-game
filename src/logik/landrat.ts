@@ -57,8 +57,8 @@ interface Blick {
   wort: { nahrung: number; knapp: boolean };
   sicht: Sicht;
 }
-/** Wie weit jemand in die Kasse schaut. `voraus`: So viele Monate vorher sieht er kommen, dass sie leer wird. `baugeld`: So viel soll im Monat übrig bleiben, wenn er ein Gesetz bezahlt oder eine Steuer senkt. */
-export interface Sicht { voraus: number; baugeld: number }
+/** Wie weit jemand in die Kasse schaut. `voraus`: So viele Monate vorher sieht er kommen, dass sie leer wird. `baugeld`: So viel soll im Monat übrig bleiben, wenn er ein Gesetz bezahlt oder eine Steuer senkt. `sparsam`: Für volle Läden kauft er nicht groß ein, solange das keine Aufgabe ist. */
+export interface Sicht { voraus: number; baugeld: number; sparsam?: boolean }
 
 /** Womit sich jedes Amt befasst. Ein Minister liest nur seinen Teil, das spart die teure Suche nach Bauplätzen, wenn es um Steuern oder Gesetze geht. */
 const RESSORT: Record<Amt, ((b: Blick) => void)[]> = { wirtschaft: [baue, raeume, handle], finanzen: [handle, steuere], inneres: [beschliesse, besuche] };
@@ -336,7 +336,7 @@ function handle(b: Blick): void {
       continue;
     }
     // Nach dem ersten Wahlsieg wollen die Leute volle Läden. Dann hilft der Weltmarkt, solange das Geld reicht, auch mit dem Stahl, auf den die Fabriken warten.
-    if (s.amtszeit && !eilt && s.politik.gueter < R.laeden.ziel && (w === 'gueter' ? l.leistung(w) < 0 : w === 'stahl' && l.b.ab.stahl > 0 && (alt?.art === 'kaufen' || s.vorrat.stahl < R.laeden.stahl))) {
+    if (s.amtszeit && !b.sicht.sparsam && !eilt && s.politik.gueter < R.laeden.ziel && (w === 'gueter' ? l.leistung(w) < 0 : w === 'stahl' && l.b.ab.stahl > 0 && (alt?.art === 'kaufen' || s.vorrat.stahl < R.laeden.stahl))) {
       const schwelle = Math.ceil(w === 'gueter' ? l.b.ab.gueter : R.laeden.stahl);
       if (alt?.art === 'kaufen' && alt.preis >= R.notpreis && alt.schwelle >= schwelle * R.laeden.stark) { if (s.geld >= R.arm) continue; }
       else if (s.geld > R.laeden.ab) { nimm(b, 'gueter', { art: 'handelsregel', ware: w, regel: { art: 'kaufen', schwelle: Math.max(schwelle, alt?.art === 'kaufen' ? alt.schwelle : 0), preis: R.notpreis } }, R.laeden.wert, `${alt?.art === 'kaufen' ? 'Mehr ' : ''}${name} einkaufen`, w === 'gueter' ? laden(s) : 'Die Fabriken warten auf Stahl. Aus einem Stahl werden drei Güter.', false, {}, 12); continue; }

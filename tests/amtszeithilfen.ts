@@ -3,6 +3,8 @@ import { AMTLISTE, ministerwerte, RUECKLAGE, VORSCHLAG, type Amt, type Aufgabe }
 import { STEUERLISTE, STEUERN, STEUERREGEL } from '../src/werte/steuern';
 
 const SINNVOLL: Record<Amt, readonly Aufgabe[]> = { wirtschaft: ['raeumen', 'brot', 'guteHaeuser'], finanzen: ['steuernRunter', 'kasse'], inneres: ['bezirk', 'keinStreik'] };
+/** Nach dem ersten Sieg steht das auf dem Wunschzettel und am Wahlabend. */
+const WUNSCHAUFGABEN: readonly Aufgabe[] = ['laeden', 'wohnungen'];
 /** N tut nichts. K lässt das Kabinett arbeiten und gibt Aufgaben. KB folgt dazu einmal im Monat der Beraterin. T treibt die Steuern hoch, bis die Leute genug haben. */
 export type Weise = 'N' | 'K' | 'KB' | 'T';
 
@@ -17,7 +19,7 @@ export function amtsgeschaefte(p: Partie, weise: Weise): void {
   for (const amt of AMTLISTE) {
     const x = ministerVon(s, amt);
     if (!x || x.aufgabe) continue;
-    const da = angebote(p, s, amt).filter(a => a.urteil !== 'nicht' && !a.zuTeuer && (a.was !== 'kasse' || s.geld < RUECKLAGE.richtlinie || ministerwerte(x.wer).ehrgeiz > 3)), a = SINNVOLL[amt].map(was => da.find(y => y.was === was)).find(Boolean);
+    const da = angebote(p, s, amt).filter(a => a.urteil !== 'nicht' && !a.zuTeuer && (a.was !== 'kasse' || s.geld < RUECKLAGE.richtlinie || ministerwerte(x.wer).ehrgeiz > 3)), a = [...s.amtszeit && amt === 'wirtschaft' ? WUNSCHAUFGABEN : [], ...SINNVOLL[amt]].map(was => da.find(y => y.was === was)).find(Boolean);
     if (a) mach({ art: 'auftrag', amt, was: a.was, bezirk: a.bezirk });
   }
   const r = weise === 'KB' && landrat(p).find(v => v.aktion);

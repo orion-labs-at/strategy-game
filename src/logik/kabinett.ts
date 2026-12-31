@@ -248,7 +248,8 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
   const nurBrief = x.kraft < KRAFT.vorhaben;
   if (x.frage || nurBrief && (x.kraft < KRAFT.brief || !s.hunger && !s.kaelte)) return;
   let klamm = false;
-  for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld }, amt))) {
+  const sparsam = !da.some(y => y.x.aufgabe?.was === 'laeden');
+  for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld, sparsam }, amt))) {
     if (nurBrief && !notkauf(p, s, v)) continue;
     if (v.geld && s.geld - v.geld < ruecklage(s, v.dringend)) { klamm ||= s.geld - v.geld < R.sonst; continue; }
     if (fehltDafuer(s, v.kosten, v.geld)) continue;

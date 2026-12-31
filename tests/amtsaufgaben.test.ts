@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, marktgrenze, ministerVon, monat, schaetze, schritt, schritteProMonat, wahlstand, type Aktion, type Partie, type Staat } from '../src/logik';
+import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, landrat, marktgrenze, ministerVon, monat, schaetze, schritt, schritteProMonat, wahlstand, type Aktion, type Partie, type Staat } from '../src/logik';
 import { aufgabenMonat } from '../src/logik/auftraege';
 import { handelsmenge } from '../src/logik/weltmarkt';
 import { WUNSCH } from '../src/werte/amtszeit';
@@ -13,7 +13,8 @@ import { setzeStimmung } from './hilfen';
 /* Aufgaben nach dem ersten Wahlsieg: Gemessen wird, was die Leute davon haben, und eine volle Kasse hilft. */
 
 const JE = schritteProMonat(westpartie(1)), VORHER = alsText(regiere(westpartie(2), 'KB', 20)), NACHHER = alsText(regiere(westpartie(2), 'KB', 36 + 1 / JE));
-const lade = (text: string): [Partie, Staat] => { const e = ausText(text); if (!e.ok) throw new Error(e.grund); return [e.partie, e.partie.staaten[0]]; };
+/** Der Messspieler hat dem Minister längst eine Aufgabe gegeben. Hier fängt er ohne an. */
+const lade = (text: string, frei = true): [Partie, Staat] => { const e = ausText(text); if (!e.ok) throw new Error(e.grund); const [s] = e.partie.staaten; if (frei) ministerVon(s, 'wirtschaft')!.aufgabe = null; return [e.partie, s]; };
 const mach = (p: Partie, a: Aktion): string | null => { const e = fuehreAus(p, 0, a); return e.ok ? null : e.grund; };
 const LAEDEN: Aktion = { art: 'auftrag', amt: 'wirtschaft', was: 'laeden' };
 
@@ -37,7 +38,7 @@ describe('Volle Läden', () => {
     monate(0.6, 3);
     expect(x.aufgabe?.voll).toBe(monat(p) - 2);
     // Der Monat, seit dem es stimmt, steht im Spielstand.
-    expect(ministerVon(lade(alsText(p))[1], 'wirtschaft')!.aufgabe?.voll).toBe(monat(p) - 2);
+    expect(ministerVon(lade(alsText(p), false)[1], 'wirtschaft')!.aufgabe?.voll).toBe(monat(p) - 2);
     monate(0.5, 1);
     expect([x.aufgabe?.was, x.aufgabe?.voll]).toEqual(['laeden', undefined]);
     monate(0.6, 4);
@@ -58,6 +59,12 @@ describe('Der Weltmarkt nach dem ersten Wahlsieg', () => {
     const [, s] = lade(VORHER), [, t] = lade(NACHHER);
     for (const w of ['gueter', 'stahl'] as const) expect([marktgrenze(s, w), marktgrenze(t, w)]).toEqual([WELTMARKT.hoechstens[w], WELTMARKT.spaeter[w]]);
     expect(marktgrenze(t, 'holz')).toBe(WELTMARKT.hoechstens.holz);
+  });
+  it('ist für die Beraterin immer einen Rat wert, für einen Minister nur mit der Aufgabe', () => {
+    const [p, s] = lade(NACHHER);
+    s.politik.gueter = 0.3; s.geld = 400; delete s.regeln.gueter; s.vorrat.gueter = 0;
+    const kauft = (sparsam: boolean): boolean => landrat(p, { voraus: 0, baugeld: 0, sparsam }, 'finanzen').some(v => v.aktion.art === 'handelsregel' && v.aktion.ware === 'gueter' && v.aktion.regel?.art === 'kaufen' && v.aktion.regel.schwelle > 50);
+    expect([kauft(false), kauft(true)]).toEqual([true, false]);
   });
   it('lässt bei Einkäufen eines Ministers etwas in der Kasse, bei deinen nicht', () => {
     const [p, s] = lade(NACHHER);
