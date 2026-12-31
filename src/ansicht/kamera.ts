@@ -129,7 +129,7 @@ export class Kamera {
 
   springeZu(x: number, y: number, sofort = false): void {
     this.anker = null;
-    if (sofort) { this.sprung = null; this.setze(x, y); } else this.sprung = { x, y };
+    if (sofort) { this.sprung = null; this.setze(x, y); } else this.sprung = { x: MathUtils.clamp(x, 0, this.felder - 1), y: MathUtils.clamp(y, 0, this.rahmen.tief - 1) };
   }
 
   /** Fährt an einen Ort und zugleich auf diese Entfernung heran oder zurück. */
@@ -138,6 +138,9 @@ export class Kamera {
     if (sofort) this.entfernung = this.ziel.entfernung;
     this.springeZu(x, y, sofort);
   }
+
+  /** Wo sie gerade hinfährt, sonst wo sie steht */
+  get wohin(): Punkt & { entfernung: number } { const { x, y } = this.sprung ?? this; return { x, y, entfernung: this.ziel.entfernung }; }
 
   /** Dieselbe Kamera, schon am Ziel. So lässt sich vorher prüfen, was man dort sehen wird. */
   dort(x: number, y: number, entfernung: number): Kamera {

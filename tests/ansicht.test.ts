@@ -97,6 +97,7 @@ describe('Empfohlener Bauplatz', () => {
     const k = kamera(), ziel = k.dort(12, 40, 27);
     expect([k.x, k.y]).toEqual([30, 30]);
     k.fahreZu(12, 40, 27);
+    expect([k.wohin.x, k.wohin.y, k.wohin.entfernung]).toEqual([ziel.x, ziel.y, ziel.entfernung]);
     laufe(k);
     expect([k.x, k.y, k.entfernung].map(v => Math.round(v * 10))).toEqual([ziel.x, ziel.y, ziel.entfernung].map(v => Math.round(v * 10)));
   });

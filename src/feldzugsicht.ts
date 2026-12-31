@@ -6,7 +6,7 @@
  */
 import { alsText, ausText, feldzugVon, gefallene, spalte, zeile, type Kriegsbefehl, type Kurs, type Partie } from './logik';
 import {
-  abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, halt, haltetrupp, inOrt, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, rechne, schaetzung, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
+  abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, halt, haltetrupp, inOrt, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, planVon, rechne, schaetzung, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
   type Abschnitt, type Feldzug, type Feldzugbefehl, type Frageart, type Richtlinie, type Seite, type Verband, type Waffe,
 } from './logik/feldzug';
 import { feldAuf, klemme, laenge } from './logik/felder';
@@ -79,7 +79,7 @@ export interface Kriegsbildlage {
   abgerissen?: readonly { von: number; nach: number; wer: Wer }[];
   /** Pfeile auf dem Land: laufende Angriffe, der offene Vorschlag, der gezeigte Plan */
   pfeile: readonly { wer: Wer; orte: readonly number[]; art: 'angriff' | 'vorschlag' | 'plan' }[];
-  /** Fähnchen auf dem Ort, den der General nehmen soll */
+  /** Gelber Wimpel auf dem Ort, den der General nehmen oder halten soll */
   auftrag: number | null;
   /** 0 Frieden im Streit, 1 Krieg, 2 Waffen schweigen */
   zustand: 0 | 1 | 2;
@@ -254,7 +254,7 @@ function rate(f: Feldzug, o: number, von: readonly Verband[], aus: readonly numb
   return { rat: zuletzt ? SCHEITERT[zuletzt] : jetzt === 'scheitert' ? RATSAETZE.halt : '' };
 }
 
-export interface Generalsicht { id: string; name: string; satz: string; plan: string; miene: 'ruhig' | 'froh' | 'schlecht' }
+export interface Generalsicht { id: string; name: string; satz: string; plan: string; /** Orte, die sein Plan als Nächstes angreifen kann */ naechste: readonly number[]; miene: 'ruhig' | 'froh' | 'schlecht' }
 export interface Abschnittsicht {
   nr: Abschnitt; name: string; stufe: Abgabe;
   /** Ein Wort */
@@ -326,7 +326,7 @@ const aussichtFuer = (f: Feldzug, o: number): number => { const r = rechne(f, 0,
 function general(f: Feldzug, teile: readonly Abschnittsicht[]): Generalsicht {
   const g = f.generaele[0], arg = (['eingekesselt', 'weicht', 'Kampf', 'greift an'] as const).map(l => teile.find(t => t.lage === l)).find(t => t), schwach = f.auftrag < 0 && armee(f, 0) < GENERAL.halten.unter * schaetzung(f, 0);
   return {
-    id: g.id, name: GENERALSNAMEN[g.id], plan: PLANTEXTE[g.plan].name, satz: f.wille[0] <= WILLE.ende ? LAGESAETZE.matt : arg?.satz ?? (schwach ? LAGESAETZE.schwach : LAGESAETZE.haelt),
+    id: g.id, name: GENERALSNAMEN[g.id], plan: PLANTEXTE[g.plan].name, naechste: planVon(f, 0).stoesse.map(x => netz(f).nr[x.ziel]).filter(o => f.halter[o] === 1 && nebenan(f, o, 0).length), satz: f.wille[0] <= WILLE.ende ? LAGESAETZE.matt : arg?.satz ?? (schwach ? LAGESAETZE.schwach : LAGESAETZE.haelt),
     miene: arg?.lage === 'eingekesselt' || arg?.lage === 'weicht' || f.wille[0] < WILLE.drang ? 'schlecht' : juengst(f, 'genommen', 0, 0.5).length ? 'froh' : 'ruhig',
   };
 }

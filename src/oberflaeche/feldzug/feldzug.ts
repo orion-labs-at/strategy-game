@@ -1,4 +1,5 @@
 import './feldzug.css';
+import type { Kamera } from '../../ansicht/kamera';
 import { KRIEGSWORTE, type Bilanzsicht, type Kriegsauftrag, type Kriegsbefehl, type Kriegsbildlage, type Kriegsfrage, type Kriegsleiste, type Kriegsmeldung, type Ortsansicht } from '../../feldzugsicht';
 import { fuelle } from '../../schnittstelle';
 import { musikImKrieg } from '../../klang/lage';
@@ -23,9 +24,12 @@ const ORTSNAH = 34;
 /** Bis hierher steht der erste Hinweis. */
 const HINWEIS_MONATE = 1;
 const SEITE_AN_SEITE = 2;
+/** Hier kann der Hinweis liegen, und so weit ist sein Rand von der Mitte des Rings weg. Um UMZUG muss ein anderer Platz freier sein, bevor er umzieht. */
+const SEITEN = [['rechts', 58], ['unten', 58], ['oben', 58], ['links', 58], ['rechts', 120], ['links', 120]] as const, UMZUG = 2;
 
 type Blatt = 'bilanz' | 'frage' | 'tisch' | null;
 interface Kasten { e: HTMLElement; gedrueckt: () => boolean }
+type Blick = Kamera['wohin'];
 interface Fehler { wo: 'karte' | 'zettel' | 'blatt'; text: string; bis: number }
 
 /**
@@ -47,9 +51,11 @@ export class Tafel {
   private offen = -1; private mehr = false; private daheim = false;
   private neuBis = 0; private fehler: Fehler | null = null;
   /** Ort des einen Hinweises am Anfang, -1 keiner */
-  private hinweis = -1; private gelernt = false; private schild = { x: 0, y: 0 };
+  private hinweis = -1; private gelernt = false; private schild = { x: 0, y: 0 }; private neben = 0;
   private gehoert: Set<string> | null = null; private funk: { m: Kriegsmeldung; rest: number }[] = []; private ungelesen: Kriegsmeldung[] = []; private ansage = { text: '', bis: 0 };
   private rueckAb = -1; private zuletzt = 0;
+  /** Die Front soll ins Bild, sobald Karte und Blatt daliegen. `davor`: So stand die Kamera, bevor ein Blatt aufging. `dorthin`: Dahin ist sie dafür gefahren */
+  private holt = false; private davor: Blick | null = null; private dorthin: Blick | null = null; private lag = false;
   private readonly k = { leiste: this.kasten(), karte: this.kasten(), zettel: this.kasten(), blatt: this.kasten(), funk: this.kasten(), hinweis: this.kasten() };
   private readonly ton: Kriegston;
   private readonly ring = h('i', { class: 'fz-ring', 'aria-hidden': 'true', hidden: true });
@@ -96,7 +102,7 @@ export class Tafel {
   vergiss(): void {
     this.raeume();
     this.an = this.da = this.gelernt = this.daheim = this.mehr = false;
-    this.offen = -1; this.gehoert = null; this.ton.vergiss(); this.schalteKlassen();
+    this.offen = -1; this.gehoert = this.davor = this.dorthin = null; this.lag = this.holt = false; this.ton.vergiss(); this.schalteKlassen();
   }
   private raeume(): void {
     this.leiste = this.lage = this.bilanz = this.frage = this.plan = this.fehler = null;
@@ -115,7 +121,7 @@ export class Tafel {
     if (!leiste && !b?.neu) { if (this.an) this.vergiss(); return; }
     this.an = true; this.leiste = leiste; this.lage = krieg.bild(); this.bilanz = !leiste && b?.neu ? b : null;
     const { frei } = this;
-    if (!this.da && frei) { this.da = true; this.zeigeFront(leiste && krieg.frage()?.id === 'kriegsrat' ? 'blatt' : 'karte'); }
+    if (!this.da && frei) this.da = this.holt = true;
     this.nimmFrage(leiste ? krieg.frage() : null, frei);
     if (this.bilanz && !this.bilanzDa && frei) { this.bilanzDa = true; this.legeZettel(); this.daheim = false; this.frist.beginne(); this.fasse('blatt'); }
     if (this.ort >= 0 && (!this.leiste || this.deckt || this.daheim || !frei || l.auswahl || l.leiste.offen)) this.legeZettel();
@@ -126,6 +132,7 @@ export class Tafel {
     if (this.lage && leiste) this.ton.grolle(this.lage, jetzt);
     this.zeichne(jetzt);
     this.schalteKlassen();
+    this.macheLuecke();
     this.ruecke();
   }
 
@@ -161,12 +168,12 @@ export class Tafel {
     const { leiste: l } = this;
     if (this.gelernt || !l || l.monat > HINWEIS_MONATE || l.auftrag || this.frage || !frei || this.daheim || this.deckt || this.ort >= 0) { this.hinweis = -1; if (l && (l.auftrag || l.monat > HINWEIS_MONATE)) this.gelernt = true; return; }
     if (this.hinweis < 0) { this.hinweis = this.besterOrt(); this.holeInsBild(this.hinweis); }
-    if (this.hinweis >= 0) this.schild = this.sucheSchild(this.hinweis);
+    if (this.hinweis >= 0) { this.schild = this.sucheSchild(this.hinweis); this.neben = this.sucheSeite(); }
   }
   private angreifbar(): Ortsansicht[] { const mit = this.wahl.length ? this.wahl : undefined; return this.lage!.orte.filter(o => o.wer === 'die' && !this.krieg.vorschau(o.nr, mit).geht).sort((a, b) => a.ort[1] - b.ort[1] || a.ort[0] - b.ort[0]); }
-  /** Wo es gerade am besten aussieht */
+  /** Wo es gerade am besten aussieht. Am liebsten dort, wo der gewählte Plan entlangführt, solange das nicht scheitert. */
   private besterOrt(): number {
-    const wert = (o: Ortsansicht): number => { const { wir, die } = this.krieg.vorschau(o.nr); return wir / Math.max(1, die[0] + die[1]); }, l = this.angreifbar();
+    const wert = (o: Ortsansicht): number => { const { wir, die } = this.krieg.vorschau(o.nr); return wir / Math.max(1, die[0] + die[1]); }, alle = this.angreifbar(), plan = alle.filter(o => this.leiste!.general.naechste.includes(o.nr) && this.krieg.vorschau(o.nr).urteil !== 'scheitert'), l = plan.length ? plan : alle;
     return l.length ? l.reduce((a, b) => wert(b) > wert(a) ? b : a).nr : -1;
   }
 
@@ -178,12 +185,12 @@ export class Tafel {
     const z = this.zettelstand(f('zettel'));
     zeige(k.zettel, z && ortszettel(z, this.zettelgriff));
     const t = blatt === 'tisch' || blatt === 'frage' && q!.id === 'frieden' ? this.krieg.tisch() : null;
-    zeige(k.blatt, blatt === 'bilanz' ? bilanzblatt(this.bilanz!, this.monat, { heim: () => this.heim(), rueckblick: () => { this.rueckAb = this.rueckAb < 0 ? performance.now() : -1; if (this.rueckAb >= 0) this.zeigeFront('blatt'); this.aktualisiere(); } })
+    zeige(k.blatt, blatt === 'bilanz' ? bilanzblatt(this.bilanz!, this.monat, { heim: () => this.heim(), rueckblick: () => { this.rueckAb = this.rueckAb < 0 ? performance.now() : -1; if (this.rueckAb >= 0) this.holt = true; this.aktualisiere(); } })
       : t ? tischblatt(t, l!.general.name.split(' ').at(-1)!, blatt === 'frage' ? q!.text : '', f('blatt'), { unterschreibe: () => this.unterschreibe(), steheAuf: () => this.steheAuf(), spaeter: () => this.blattgriff.spaeter(), streiche: ziel => { this.tue({ art: 'streichen', ziel }, 'blatt'); } })
         : blatt === 'frage' ? kriegsblatt(q!, this.plan, this.ziele, this.haelt, f('blatt'), this.blattgriff) : null);
     zeige(k.funk, this.funk.length && !this.deckt && !this.daheim ? h('section', { class: 'fz-funk', 'aria-label': KRIEGSWORTE.karte.funk, role: 'log' }, ...this.funk.map(({ m }) => h('button', { class: `papier ${m.schwer ? 'schwer' : m.wie}`, 'data-merk': m.schluessel, onclick: () => { this.funk = this.funk.filter(x => x.m !== m); this.zeigeMeldung(m); } }, m.schwer && h('b', { role: 'img', 'aria-label': 'Schlechte Nachricht' }, '!'), m.wie === 'gut' && h('b', { role: 'img', 'aria-label': 'Gute Nachricht' }, '✓'), m.text))) : null);
     const o = this.hinweis < 0 ? null : this.lage!.orte[this.hinweis], w = KRIEGSWORTE.hinweis;
-    zeige(k.hinweis, o && h('section', { class: 'fz-hinweis', role: 'status' }, h('span', {}, w.farben), h('b', {}, fuelle(w.klick, { o: o.name })), h('small', {}, w.taste)));
+    zeige(k.hinweis, o && h('section', { class: `fz-hinweis ${SEITEN[this.neben][0]}`, role: 'status' }, h('span', {}, w.farben), h('b', {}, fuelle(w.klick, { o: o.name })), h('small', {}, l!.general.naechste.includes(o.nr) && `${fuelle(w.plan, { was: l!.general.plan })} `, w.taste)));
     this.ring.hidden = !o;
   }
   private zettelstand(fehler: string): Zettelstand | null {
@@ -214,7 +221,18 @@ export class Tafel {
     const [x, y] = this.lage.orte[this.hinweis].ort, p = this.leitstand.kamera.aufSchirm(x, 0.3, y), { e } = this.k.hinweis;
     const sx = p.x + this.schild.x, sy = p.y + this.schild.y;
     this.ring.style.transform = `translate(${sx}px, ${sy}px)`;
-    e.style.transform = `translate(${Math.min(innerWidth - e.offsetWidth - 10, sx + 58)}px, ${sy - e.offsetHeight / 2}px)`;
+    const [hx, hy] = this.hinweisort(this.neben, sx, sy);
+    e.style.transform = `translate(${hx}px, ${hy}px)`;
+  }
+  private hinweisort(platz: number, x: number, y: number): [number, number] {
+    const [wo, weit] = SEITEN[platz], { offsetWidth: w, offsetHeight: g } = this.k.hinweis.e;
+    return wo === 'rechts' ? [x + weit, y - g / 2] : wo === 'links' ? [x - weit - w, y - g / 2] : [x - w / 2, wo === 'unten' ? y + weit : y - weit - g];
+  }
+  /** Der Hinweis liegt dort, wo er am wenigsten Schilder und Leute verdeckt, vor allem nicht das Schild, auf das er zeigt. */
+  private sucheSeite(): number {
+    const { kamera: k, buehne } = this.leitstand, [ox, oy] = this.lage!.orte[this.hinweis].ort, p = k.aufSchirm(ox, 0.3, oy), { offsetWidth: w, offsetHeight: g } = this.k.hinweis.e, { e: karte } = this.k.karte, kopf = karte.offsetTop;
+    const stoert = SEITEN.map((_, i) => { const [x, y] = this.hinweisort(i, p.x + this.schild.x, p.y + this.schild.y); let n = x < karte.offsetLeft + karte.offsetWidth || x + w > k.breite || y < kopf || y + g > k.hoehe ? 99 : 0; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 4; j++) { const t = buehne.kriegUnter(x + w * i / 8, y + g * j / 4); if (t) n += t.ort === this.hinweis ? 3 : 1; } return n; });
+    const best = stoert.indexOf(Math.min(...stoert)); return w && stoert[this.neben] > stoert[best] + UMZUG ? best : this.neben;
   }
   /** So weit ist der Rückblick, sonst null */
   private get monat(): number | null {
@@ -226,19 +244,33 @@ export class Tafel {
 
   /* ---------- Kamera ---------- */
 
-  /** Das ganze Kriegsgebiet in die Lücke zwischen Karte und Blatt */
-  private zeigeFront(neben: 'karte' | 'blatt'): void {
-    if (!this.lage) return;
-    const { kamera: k, ruhig } = this.leitstand, [x0, y0, x1, y1] = this.lage.fenster, rem = parseFloat(getComputedStyle(document.documentElement).fontSize), kopf = this.leitstand.wurzel.querySelector<HTMLElement>('.kopf')!.offsetHeight, unten = 4 * rem;
-    const links = neben === 'karte' ? 28 * rem : 0, rechts = neben === 'blatt' ? Math.min(48 * rem, k.breite * 0.46) : 0, m = Math.min((k.breite - links - rechts) / (x1 - x0 + 1), (k.hoehe - kopf - unten) / ((y1 - y0) * 0.95));
-    k.fahreZu((x0 + x1) / 2 - (links - rechts) / 2 / m, (y0 + y1) / 2 - (kopf - unten) / 2 / m, k.massstab * k.entfernung / m, ruhig.matches);
+  /** Das ganze Kriegsgebiet in die Lücke zwischen Karte und Blatt, so wie sie gerade daliegen */
+  private zeigeFront(): void {
+    const { kamera: k, ruhig, wurzel } = this.leitstand, [x0, y0, x1, y1] = this.lage!.fenster, { karte: { e: karte }, blatt: { e: blatt } } = this.k, kopf = wurzel.querySelector<HTMLElement>('.kopf')!.offsetHeight, unten = 4 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const links = karte.hidden ? 0 : karte.offsetLeft + karte.offsetWidth, rechts = blatt.hidden ? 0 : k.breite - blatt.offsetLeft, m = Math.min((k.breite - links - rechts) / (x1 - x0 + 1), (k.hoehe - kopf - unten) / ((y1 - y0) * 0.95));
+    /* Neben einem Blatt rückt sie dicht an dessen Rand. So bleibt das Ende der Karte dahinter. */
+    const mitte = rechts ? k.breite - rechts - (x1 - x0 + 1) / 2 * m : (links + k.breite) / 2;
+    k.fahreZu((x0 + x1) / 2 + (k.breite / 2 - mitte) / m, (y0 + y1) / 2 - (kopf - unten) / 2 / m, k.massstab * k.entfernung / m, ruhig.matches);
+  }
+  /** Kein Blatt deckt die Front zu: Die Karte rückt in die Lücke daneben und danach zurück. Hast du sie inzwischen selbst bewegt, bleibt sie, wo sie ist. */
+  private macheLuecke(): void {
+    const { kamera: k, ruhig } = this.leitstand, liegt = this.deckt && !!this.lage, { wohin } = k;
+    if (liegt && !this.lag) {
+      const e = this.k.blatt.e, dort = k.dort(wohin.x, wohin.y, wohin.entfernung), zu = this.lage!.orte.some(o => { const p = dort.aufSchirm(o.ort[0], 0.3, o.ort[1]); return p.x < 0 || p.x > k.breite || p.y < 0 || p.y > k.hoehe || p.x > e.offsetLeft && p.y < e.offsetTop + e.offsetHeight; });
+      this.davor = this.holt ? null : wohin; this.dorthin = null; this.holt ||= zu;
+    } else if (!liegt && this.lag && this.dorthin && (['x', 'y', 'entfernung'] as const).every(a => Math.abs(wohin[a] - this.dorthin![a]) < 0.1)) {
+      if (this.davor) k.fahreZu(this.davor.x, this.davor.y, this.davor.entfernung, ruhig.matches); else this.holt = true;
+    }
+    this.lag = liegt;
+    if (!this.holt || !this.lage) return;
+    this.holt = false; this.zeigeFront(); this.dorthin = k.wohin;
   }
   private zeigeOrt(nr: number): void { const { karte } = this.leitstand, [x, y] = this.lage!.orte[nr].ort; this.leitstand.zeigeFeld(Math.round(y) * karte.breite + Math.round(x), ORTSNAH); }
   /** Fährt nur hin, wenn der Ort am Rand oder hinter Karte und Zettel liegt. */
   private holeInsBild(nr: number): void {
     if (nr < 0) return;
-    const k = this.leitstand.kamera, [x, y] = this.lage!.orte[nr].ort, p = k.aufSchirm(x, 0.3, y), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    if (p.x < 30 * rem || p.x > k.breite - 34 * rem || p.y < 16 * rem || p.y > k.hoehe - 8 * rem) k.fahreZu(x, y, k.entfernung, this.leitstand.ruhig.matches);
+    const k = this.leitstand.kamera, { wohin } = k, [x, y] = this.lage!.orte[nr].ort, p = k.dort(wohin.x, wohin.y, wohin.entfernung).aufSchirm(x, 0.3, y), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (p.x < 30 * rem || p.x > k.breite - 34 * rem || p.y < 16 * rem || p.y > k.hoehe - 8 * rem) k.fahreZu(x, y, wohin.entfernung, this.leitstand.ruhig.matches);
   }
   private zeigeMeldung(m: Kriegsmeldung): void { if (m.ort !== null) this.zeigeOrt(m.ort); this.aktualisiere(); }
 
@@ -250,9 +282,9 @@ export class Tafel {
     this.leitstand.zeigeAn();
     return e.ok;
   }
-  /** Nach einem Klick auf nichts gehört die Tastatur wieder der Karte. Ein Blatt nimmt sie nur, wenn sie niemand hat. */
+  /** Nach einem Klick auf nichts gehört die Tastatur wieder der Karte. Ein Blatt nimmt sie nur, wenn sie niemand hat oder das Spiel sie selbst abgelegt hat. */
   private fasse(k: 'blatt' | 'zettel' | 'karte'): void {
-    requestAnimationFrame(() => { const { e } = this.k[k], hat = document.activeElement; if (!e.hidden && (!hat || hat === document.body || !hat.isConnected || k !== 'blatt')) (k === 'karte' ? e.querySelector<HTMLElement>('button') : e)?.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { const { e } = this.k[k], hat = document.activeElement; if (!e.hidden && (!hat || hat === document.body || !hat.isConnected || hat === this.leitstand.gefangen || k !== 'blatt')) (k === 'karte' ? e.querySelector<HTMLElement>('button') : e)?.focus({ preventScroll: true }); });
   }
   private oeffne(nr: number, taste = false): void {
     this.amTisch = false; this.ort = nr; this.gelernt = true; this.fehler = null;
@@ -283,7 +315,6 @@ export class Tafel {
     if (!this.tue((q.ziele ? { ...w.befehl, ziele: this.ziele } : w.befehl) as Kriegsbefehl, 'blatt')) return;
     /* Gleich nach dem Kriegsrat gehört der Schirm dem ersten Hinweis. */
     if (!rat) this.leitstand.schlange.lassEinen();
-    else { this.zeigeFront('karte'); this.leitstand.zeigeAn(); }
   }
   private unterschreibe(): void { if (this.frist.gilt) return; if (this.blatt === 'frage') this.antworte('unterschreiben'); else if (this.tue({ art: 'unterschreiben' }, 'blatt')) this.amTisch = false; }
   private steheAuf(): void { if (this.blatt === 'frage') this.antworte('weiter'); else { this.amTisch = false; this.leitstand.zeigeAn(); } }

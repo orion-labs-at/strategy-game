@@ -323,8 +323,14 @@ export class Leitstand {
 
   /** Der Knopf, auf dem der Fokus lag, ist weg. Weiter geht es im Büro, bei der offenen Akte, beim Knopf darüber oder beim Knopf „Büro“. */
   fangeFokus(): void {
-    ['.buero:not([hidden])', '.akte:not([hidden])', '.offene-fragen:not([hidden])', '.bueroknopf'].map(x => this.wurzel.querySelector<HTMLElement>(x)).find(x => x)?.focus({ preventScroll: true });
+    const e = ['.buero:not([hidden])', '.akte:not([hidden])', '.offene-fragen:not([hidden])', '.bueroknopf'].map(x => this.wurzel.querySelector<HTMLElement>(x)).find(x => x);
+    if (!e) return;
+    e.focus({ preventScroll: true });
+    this.gefangen = e;
+    e.addEventListener('blur', () => { this.gefangen = null; }, { once: true });
   }
+  /** Hier hat das Spiel den Fokus abgelegt, nicht du. Die Leertaste heißt dort weiter Pause, und ein neues Blatt darf ihn nehmen. */
+  gefangen: HTMLElement | null = null;
 
   setzeTempo(stufe: number): void {
     this.befiehl({ art: 'tempo', tempo: TEMPI[stufe] });
