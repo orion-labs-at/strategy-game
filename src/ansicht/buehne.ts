@@ -9,7 +9,7 @@ import { Boden, type Marke } from './boden';
 import type { Kriegsauftrag } from '../feldzugsicht';
 import { Kamera } from './kamera';
 import type { Bauart } from './gebaeudemodelle';
-import type { Kriegsbild } from './krieg/kriegsbild';
+import { Kriegsbild } from './krieg/kriegsbild';
 import { dichteFuer, miss, neueMessung, STUFEN, type Grafikstufe, type Grafikwahl } from './grafikstufen';
 import { Fundstuecke, type Kuriosbild } from './kurioses';
 import { aufzuege, Leben } from './leben';
@@ -77,7 +77,7 @@ export class Buehne {
   private fundstuecke!: Fundstuecke;
   private schnaps!: Schnapsbilder;
   /** Entsteht mit dem ersten Auftrag, der `krieg` mitbringt */
-  private readonly kriegsbild: Kriegsbild | null = null;
+  private kriegsbild: Kriegsbild | null = null; private kriegsstufe: Grafikstufe | null = null; private kriegsfelder: readonly number[] = [];
   /** Tageszeit, für Bilder auch von außen stellbar */
   readonly tag = new Tageslauf();
   /** Wie dunkel es gerade ist, 0 bis 1 */
@@ -129,6 +129,7 @@ export class Buehne {
     this.bauten?.gibFrei();
     this.fundstuecke?.gibFrei();
     this.schnaps?.gibFrei();
+    this.ohneKrieg();
     if (this.boden) for (const g of [this.boden.gruppe, this.natur.gruppe, this.bauten.gruppe, this.leben.gruppe, this.verkehr.gruppe, this.fundstuecke.gruppe, this.schnaps.gruppe]) {
       this.szene.remove(g);
       g.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); if (o instanceof InstancedMesh) o.dispose(); });
@@ -169,11 +170,12 @@ export class Buehne {
       const eier = [...(this.kurioses = kurioses).filter(k => !k.haus).map(k => k.feld), ...(this.umzug = umzug)?.felder ?? [], ...(this.kundgebung = rede) ? [rede.feld] : []];
       if (eier.join() !== this.eier.join()) { this.eier = eier; this.kartenstand = -1; }
     }
-    if (karte.stand !== this.kartenstand || natur !== this.natur.menge) this.natur.stelle(karte, nr, natur, this.eier);
+    const krieg = this.stelleKrieg(a), platz = this.kriegsfelder.length ? [...this.eier, ...this.kriegsfelder] : this.eier;
+    if (karte.stand !== this.kartenstand || natur !== this.natur.menge) this.natur.stelle(karte, nr, natur, platz);
     if (karte.stand !== this.kartenstand) {
       this.kartenstand = karte.stand;
       this.relief.setzeBruecken(karte);
-      this.verkehr.verlege(karte, this.eier);
+      this.verkehr.verlege(karte, platz);
       this.boden.male(karte, lage.gebaeude, nr, farbe, this.verkehr.gleise);
     }
     // Jahreszeit: Januar ist Monat 0
@@ -200,6 +202,7 @@ export class Buehne {
       schnaps: a.schnaps, zwergstadt: a.schnaps?.zwerg ? lage.gebaeude.find(g => g.feld === a.schnaps!.zwerg!.feld)?.stil : null, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
       bauplaetze: a.bauTyp ? a.plaetze : [], eier: this.eier, frei: a.freieSicht !== false && !a.bauTyp && !stimmung, zuSehen: this.imBild,
     });
+    if (krieg) { this.kriegsbild!.gruppe.visible = !stimmung; this.kriegsbild!.zeichne(krieg, a.uhr, this.kamera.weite, tag.nacht); }
     this.leuchte(tag.nacht);
 
     const n = karte.breite, geht = !a.probe?.grund;
@@ -208,9 +211,21 @@ export class Buehne {
     this.beleuchte(tag);
     this.maler.render(this.szene, this.kamera.auge);
     this.schilder.zeichne(lage, karte, g => this.relief.hoehe(g.x, g.y), { auswahl: a.auswahl, sekunden: a.sekunden, stimmung, baut: !!a.bauTyp, empfohlen: a.empfohlen, verdeckt: a.verdeckt ?? [],
-      hohes: [...this.schnaps.hohes(), ...da ? [{ x: da.x, y: da.y, fuss: this.relief.gehhoehe(da.x, da.y), hoehe: 0.75, breite: 0.95 }] : []], rede: da && rede!.schild ? { feld: rede!.feld, text: rede!.aufschrift, farbe: PARTEIEN[rede!.partei].farbe } : null });
+      hohes: [...this.schnaps.hohes(), ...da ? [{ x: da.x, y: da.y, fuss: this.relief.gehhoehe(da.x, da.y), hoehe: 0.75, breite: 0.95 }] : []], rede: da && rede!.schild ? { feld: rede!.feld, text: rede!.aufschrift, farbe: PARTEIEN[rede!.partei].farbe } : null,
+      krieg: krieg && !stimmung && !a.bauTyp ? { male: c => this.kriegsbild!.schilder(c, this.kamera, krieg, a.verdeckt ?? [], a.sekunden), traegt: (x, y) => this.kriegsbild!.traegt(x, y) } : null });
     if (a.empfohlen >= 0) this.schilder.hierhin(a.empfohlen % n, Math.floor(a.empfohlen / n), a.uhr);
   }
+
+  /** Der Krieg entsteht mit dem ersten Auftrag, der ihn mitbringt, und geht mit dem letzten. Auf einer anderen Grafikstufe wird er neu gebaut. */
+  private stelleKrieg({ krieg, karte }: Auftrag): Kriegsauftrag | null {
+    if (!krieg || this.kriegsstufe !== this.stufe) this.ohneKrieg();
+    if (!krieg) return null;
+    if (!this.kriegsbild) { this.kriegsbild = new Kriegsbild(this.relief, karte, this.bauten.licht, this.kriegsstufe = this.stufe); this.szene.add(this.kriegsbild.gruppe); }
+    this.kriegsbild.stelle(krieg.lage, karte);
+    if (this.kriegsbild.felder.join() !== this.kriegsfelder.join()) { this.kriegsfelder = this.kriegsbild.felder; this.kartenstand = -1; }
+    return krieg;
+  }
+  private ohneKrieg(): void { if (!this.kriegsbild) return; this.kriegsbild.gibFrei(); this.kriegsbild = null; if (this.kriegsfelder.length) { this.kriegsfelder = []; this.kartenstand = -1; } }
 
   /** Liegt der Ort gut im Bild und groß genug, dass sich das Hinschauen lohnt? */
   private readonly imBild = (x: number, hoehe: number, y: number): boolean => { const k = this.kamera, p = k.aufSchirm(x, hoehe, y); return p.vorn && k.massstab > 14 && p.x > k.breite * 0.06 && p.x < k.breite * 0.94 && p.y > k.hoehe * 0.2 && p.y < k.hoehe * 0.9; };

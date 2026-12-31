@@ -67,6 +67,8 @@ export interface Kriegsbildlage {
   /** Nur in diesem Fenster gibt es Krieg: x0, y0, x1, y1 */
   fenster: readonly [number, number, number, number];
   orte: readonly Ortsansicht[]; gruppen: readonly Gruppe[]; wege: readonly Nachschubweg[];
+  /** Wo der Nachschub abreißt: je Kessel die eine Strecke, auf der er am kürzesten wieder hineinkäme. `von` liegt im Kessel */
+  abgerissen?: readonly { von: number; nach: number; wer: Wer }[];
   /** Pfeile auf dem Land: laufende Angriffe, der offene Vorschlag, der gezeigte Plan */
   pfeile: readonly { wer: Wer; orte: readonly number[]; art: 'angriff' | 'vorschlag' | 'plan' }[];
   /** Fähnchen auf dem Ort, den der General nehmen soll */
@@ -78,7 +80,7 @@ export interface Kriegsbildlage {
 export interface Kriegsauftrag { lage: Kriegsbildlage; /** Ort unter dem Zeiger oder -1 */ schwebt: number; wahl: number; /** Ausgewählte Verbände bei „Ich selbst“ */ verbaende: readonly number[]; ruhig: boolean }
 
 /** Was sich selten ändert, wird je Feldzug gemerkt, nie im Spielstand. Der Schlüssel sagt, wofür es noch gilt. */
-interface Gemerkt { besitz: string; linien: Punkt[][]; netz: string; wege: Nachschubweg[]; bild: string; stand: number }
+interface Gemerkt { besitz: string; linien: Punkt[][]; netz: string; wege: Nachschubweg[]; ab: NonNullable<Kriegsbildlage['abgerissen']>; bild: string; stand: number }
 const gemerkt = new WeakMap<object, Gemerkt>(); let stand = 0;
 /** Geschätzte Zahl, solange dort niemand nachgesehen hat */
 const schaetze = (f: Feldzug, o: number, n: number): number => n && Math.max(1, Math.round(n * irrtum(f, 0, o, kennt(f, 0, o) ? SICHT.genau : SICHT.fehler)));
@@ -92,6 +94,20 @@ function nachschubwege(f: Feldzug): Nachschubweg[] {
   const { d } = baum(0), { her } = baum(1), seine = new Map<number, Nachschubweg>();
   orte.forEach((_, i) => { if (f.halter[i] === 1 && istFront(f, i)) for (let x = i; her[x] >= 0; x = her[x]) seine.set(zwischen(f, her[x], x), { von: her[x], nach: x, wer: 'die', last: 0.5 }); });
   return [...strecken.flatMap((x, i): Nachschubweg[] => { const a = nr[x.von], b = nr[x.nach]; return f.halter[a] || f.halter[b] || f.last[i] < 0.01 ? [] : [{ ...d[a] <= d[b] ? { von: a, nach: b } : { von: b, nach: a }, wer: 'wir', last: Math.min(1, f.last[i]) }]; }), ...seine.values()];
+}
+/** Von jedem Kessel die Strecke hinaus, die dem versorgten Land am nächsten kommt */
+function abgerissen(f: Feldzug): NonNullable<Kriegsbildlage['abgerissen']> {
+  const { karte: { orte }, an } = netz(f), fertig: { von: number; nach: number; wer: Wer }[] = [], weit = (a: number, b: number): number => laenge(orte[a].x - orte[b].x, orte[a].y - orte[b].y);
+  for (const s of [0, 1] as const) {
+    const da = verbunden(f, s), war = new Set<number>(), heim = orte.flatMap((_, i) => da[i] ? [i] : []);
+    orte.forEach((_, i) => {
+      if (f.halter[i] !== s || da[i] || war.has(i)) return;
+      const kessel = [i]; war.add(i); for (const a of kessel) for (const { ort: b } of an[a]) if (f.halter[b] === s && !war.has(b)) { war.add(b); kessel.push(b); }
+      const raus = kessel.flatMap(a => an[a].filter(x => f.halter[x.ort] !== s).map(x => ({ von: a, nach: x.ort, d: weit(a, x.ort) + Math.min(99, ...heim.map(h => weit(h, x.ort))) }))).sort((a, b) => a.d - b.d || a.nach - b.nach)[0];
+      if (raus) fertig.push({ von: raus.von, nach: raus.nach, wer: WER[s] });
+    });
+  }
+  return fertig;
 }
 function gruppen(f: Feldzug): Gruppe[] {
   const da = [verbunden(f, 0), verbunden(f, 1)], je = new Map<string, Verband[]>(), fertig: Gruppe[] = [], schnitt = (l: readonly Verband[], was: 'staerke' | 'moral'): number => l.reduce((n, v) => n + v[was], 0) / l.length / 100;
@@ -129,13 +145,13 @@ export function kriegsbild(p: Partie, zeigtPlan?: string | null): Kriegsbildlage
   const k = p.krieg, f = k?.feldzug, laeuft = f && !f.frieden ? f : null; if (!k || !f && !k.vorlauf && !k.ende) return null;
   const { orte, fenster, mahnmal }: Feldzugkarte = f ? netz(f).karte : OSTWALD, halter = f?.halter ?? orte.map(o => k.ende?.ohne === 'uebergabe' ? 0 : o.heimat);
   const besitz = halter.join(''), takte = laeuft ? `${besitz} ${Math.floor(laeuft.takt / ZEIT.denkt)}` : '', pf = laeuft ? pfeile(laeuft, zeigtPlan) : [];
-  let m = gemerkt.get(k); if (!m) gemerkt.set(k, m = { besitz: '', linien: [], netz: '', wege: [], bild: '', stand: 0 });
+  let m = gemerkt.get(k); if (!m) gemerkt.set(k, m = { besitz: '', linien: [], netz: '', wege: [], ab: [], bild: '', stand: 0 });
   if (m.besitz !== besitz) { m.besitz = besitz; m.linien = linien(orte.map((o, i) => ({ x: o.x, y: o.y, wir: halter[i] === 0 })), fenster, (x, y) => p.bezirk[feldAuf(Math.round(x), Math.round(y))] >= 0); }
-  if (m.netz !== takte) { m.netz = takte; m.wege = laeuft ? nachschubwege(laeuft) : []; }
+  if (m.netz !== takte) { m.netz = takte; m.wege = laeuft ? nachschubwege(laeuft) : []; m.ab = laeuft ? abgerissen(laeuft) : []; }
   const bild = `${besitz}|${laeuft?.kaempfe.map(x => `${x.ort} ${x.sturm ?? ''}`)}|${m.wege.map(w => `${w.von} ${w.nach} ${w.last >= 1}`)}|${pf.map(x => `${x.art} ${x.orte}`)}`;
   if (m.bild !== bild) { m.bild = bild; m.stand = ++stand; }
   return {
-    stand: m.stand, linien: m.linien, fenster, wege: m.wege, pfeile: pf, gruppen: laeuft ? gruppen(laeuft) : [], auftrag: laeuft && laeuft.auftrag >= 0 ? laeuft.auftrag : null, zustand: laeuft ? 1 : f || k.ende ? 2 : 0, mahnmal: f?.frieden ? mahnmal : null,
+    stand: m.stand, linien: m.linien, fenster, wege: m.wege, abgerissen: m.ab, pfeile: pf, gruppen: laeuft ? gruppen(laeuft) : [], auftrag: laeuft && laeuft.auftrag >= 0 ? laeuft.auftrag : null, zustand: laeuft ? 1 : f || k.ende ? 2 : 0, mahnmal: f?.frieden ? mahnmal : null,
     orte: orte.map((o, nr) => { const x = laeuft?.kaempfe.find(y => y.ort === nr); return { nr, id: o.id, name: o.name, ort: [o.x, o.y], wer: WER[halter[nr]], umkaempft: !!x, stadt: o.boden === 'stadt', haupt: !!o.haupt, lager: !!o.lager, fortschritt: x ? Math.round(x.fortschritt) : 0, greiftAn: x ? WER[x.von] : null, sturm: !!x?.sturm }; }),
   };
 }

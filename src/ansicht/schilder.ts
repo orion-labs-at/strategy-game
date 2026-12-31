@@ -22,6 +22,8 @@ export interface Sicht {
   hohes?: readonly { x: number; y: number; fuss: number; hoehe: number; breite: number }[];
   /** Ankündigung über dem Podest der Gegenseite */
   rede?: { feld: number; text: string; farbe: string } | null;
+  /** Der Krieg malt zuerst. Seine Tafeln bleiben frei, und wo er einen Ort beschriftet, steht kein zweites Schild. */
+  krieg?: { male(c: CanvasRenderingContext2D): readonly Kasten[]; traegt(x: number, y: number): boolean } | null;
 }
 const SCHRIFT = 'Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif', DUNKEL = 'rgba(16, 25, 24, 0.9)';
 
@@ -79,13 +81,13 @@ export class Schilder {
   /** Das Schild an dieser Stelle oder null */
   unter(sx: number, sy: number): Schild | null { return this.schilder.find(s => Math.abs(sx - s.x) <= s.w / 2 && Math.abs(sy - s.y) <= s.h / 2) ?? null; }
 
-  zeichne(lage: Uebersicht, karte: Karte, hoehen: (g: GebaeudeAnsicht) => number, { auswahl, sekunden, stimmung, baut, empfohlen, verdeckt, hohes = [], rede }: Sicht): void {
+  zeichne(lage: Uebersicht, karte: Karte, hoehen: (g: GebaeudeAnsicht) => number, { auswahl, sekunden, stimmung, baut, empfohlen, verdeckt, hohes = [], rede, krieg }: Sicht): void {
     this.schilder = [];
     const { c, kamera: k, leinwand: l } = this, dichte = Math.min(2, window.devicePixelRatio || 1);
     if (l.width !== Math.round(k.breite * dichte) || l.height !== Math.round(k.hoehe * dichte)) { l.width = Math.round(k.breite * dichte); l.height = Math.round(k.hoehe * dichte); }
     c.setTransform(dichte, 0, 0, dichte, 0, 0);
     c.clearRect(0, 0, k.breite, k.hoehe);
-    const mass = k.massstab, gr = Math.max(0.72, Math.min(1.15, mass / 48)), belegt: Kasten[] = [], hinweise: { x: number; y: number; ware: Ware | null }[] = [];
+    const mass = k.massstab, gr = Math.max(0.72, Math.min(1.15, mass / 48)), belegt: Kasten[] = [...krieg?.male(c) ?? []], tafeln = [...belegt], frei = (x: number, y: number): boolean => tafeln.every(t => Math.abs(t.x - x) > t.w / 2 + 12 || Math.abs(t.y - y) > t.h / 2 + 12), hinweise: { x: number; y: number; ware: Ware | null }[] = [];
 
     if (mass < 44 && mass > 30 && !stimmung) for (const t of lage.traeger) {
       if (!t.last.length) continue;
@@ -98,8 +100,8 @@ export class Schilder {
       if (stimmung && g.nr !== auswahl) continue;
       const hoch = this.bauten.hoehe(g), p = k.aufSchirm(g.x, hoehen(g) + (g.bau ? Math.max(0.55, hoch) : hoch) + 0.1, g.y);
       if (!p.vorn || p.x < -60 || p.y < -60 || p.x > k.breite + 60 || p.y > k.hoehe + 60) continue;
-      if (g.bau && !stimmung) { if (mass > 13) this.baustelle(p.x, p.y, g.bau.material, g.bau.fortschritt, mass > 24 ? gr : 0.5); }
-      else if (g.lage.art === 'problem') hinweise.push({ x: p.x, y: p.y - 8, ware: g.lage.fehlt ?? null });
+      if (g.bau && !stimmung) { if (mass > 13 && frei(p.x, p.y - 8)) this.baustelle(p.x, p.y, g.bau.material, g.bau.fortschritt, mass > 24 ? gr : 0.5); }
+      else if (g.lage.art === 'problem' && frei(p.x, p.y - 8)) hinweise.push({ x: p.x, y: p.y - 8, ware: g.lage.fehlt ?? null });
       // Städte tragen ihren Namen schon auf dem Ortsschild.
       if (g.nr === auswahl && !karte.staedte.some(s => Math.hypot(s.x - g.x, s.y - g.y) < 1)) gewaehlt = () => this.name(p.x, p.y - (g.bau ? 26 : g.lage.art === 'problem' ? 34 : 8) * gr, g.name);
     }
@@ -118,7 +120,7 @@ export class Schilder {
       if (stimmung) this.bezirke(lage, karte, true, belegt, verdeckt);
       c.globalAlpha = baut ? 0.5 : 1;
       for (const o of hohes) { const u = k.aufSchirm(o.x, o.fuss, o.y), p = k.aufSchirm(o.x, o.fuss + o.hoehe, o.y); if (u.vorn) belegt.push({ x: u.x, y: (u.y + p.y) / 2, w: o.breite * mass, h: u.y - p.y }); }
-      this.staedte(karte, mass, belegt);
+      this.staedte(krieg ? karte.staedte.filter(s => !krieg.traegt(s.x, s.y)) : karte.staedte, mass, belegt);
       c.globalAlpha = 1;
       if (rede && !stimmung && !baut && mass > 15) this.ankuendigung(rede, karte.breite, mass, belegt);
       if (!stimmung && k.weite > 0.6) this.bezirke(lage, karte, false, belegt, verdeckt);
@@ -131,17 +133,17 @@ export class Schilder {
   /* ---------- Orte ---------- */
 
   /** Gelbe Ortsschilder. Sie weichen Hinweisen und einander aus, die Hauptstadt zuerst. */
-  private staedte(karte: Karte, mass: number, belegt: Kasten[]): void {
+  private staedte(staedte: Karte['staedte'], mass: number, belegt: Kasten[]): void {
     const { c, kamera: k } = this, px = Math.round(Math.max(12, Math.min(15, 10 + mass / 14)));
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    for (const s of karte.staedte) {
+    for (const s of staedte) {
       const boden = this.leben.hoehe(s.x, s.y), p = k.aufSchirm(s.x, boden, s.y), oben = k.aufSchirm(s.x, boden + 1.3, s.y);
       if (!p.vorn || p.x < -80 || p.y < -60 || p.x > k.breite + 80 || p.y > k.hoehe + 60) continue;
       c.font = `700 ${s.sitz ? px + 1 : px}px ${SCHRIFT}`;
       const stern = s.sitz ? px * 1.15 : 0, w = c.measureText(s.name).width + 14 + stern, h = px + 8, unten = mass * 0.42 + h * 0.75;
       const orte = [{ x: p.x, y: p.y + unten }, { x: p.x, y: oben.y - h * 0.8 }, { x: p.x + mass * 0.7 + w / 2, y: p.y }, { x: p.x - mass * 0.7 - w / 2, y: p.y }, { x: p.x + w * 0.55, y: p.y + unten + h }, { x: p.x - w * 0.55, y: p.y + unten + h }];
       // Bonn und Köln liegen eng beieinander: Jedes Schild bleibt bei seiner eigenen Stadt.
-      const andere = karte.staedte.filter(t => t !== s).map(t => k.aufSchirm(t.x, this.leben.hoehe(t.x, t.y), t.y));
+      const andere = staedte.filter(t => t !== s).map(t => k.aufSchirm(t.x, this.leben.hoehe(t.x, t.y), t.y));
       const eigen = orte.filter(o => andere.every(t => Math.hypot(t.x - o.x, t.y - o.y) > Math.hypot(p.x - o.x, p.y - o.y)));
       const { kasten: q, wahl } = freierPlatz(w + 4, h + 4, eigen.length ? eigen : orte, belegt, this.wahl.get(s.name));
       this.wahl.set(s.name, wahl);
