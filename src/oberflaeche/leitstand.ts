@@ -2,7 +2,6 @@ import { Buehne } from '../ansicht/buehne';
 import { Lagebericht } from './lagebericht';
 import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
-import type { Kriegsauftrag } from '../feldzugsicht';
 import {
   AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware,
 } from '../schnittstelle';
@@ -18,6 +17,7 @@ import { nimmBilderAuf } from './dom';
 import { ladeEinstellungen, merkeEinstellungen, type Einstellungen } from './einstellungen';
 import { richteEingabeEin } from './eingabe';
 import { Gefechtstor } from './gefecht/tor';
+import { Kriegstor } from './feldzug/tor';
 import { Entscheidungskarte } from './entscheidungskarte';
 import { Kopfleiste } from './kopfleiste';
 import { Kurioses } from './kurioses';
@@ -84,6 +84,8 @@ export class Leitstand {
   readonly duell: Duell;
   /** Die Stadtschlacht aus dem Startmenü. Sie rührt die Partie nicht an. */
   readonly gefecht: Gefechtstor;
+  /** Der Krieg auf der Landkarte. Die Bedienung lädt erst, wenn es einen gibt. */
+  readonly krieg = new Kriegstor(this);
   readonly berater: Berater;
   readonly leiste: Kabinettsleiste;
   readonly bericht: Lagebericht;
@@ -96,7 +98,7 @@ export class Leitstand {
   private podestFuer = '';
   readonly ton: Ton;
   /** Durch diese Tür kommt alles, was sich von selbst zeigt. */
-  readonly schlange = new Schlange(() => this.gedaempft, () => this.akte.offen || this.duell.offen);
+  readonly schlange = new Schlange(() => this.gedaempft, () => this.akte.offen || this.duell.offen, undefined, () => !this.krieg.an ? 'nein' : this.krieg.zeigt ? 'zettel' : 'ja');
   /** Was in dieser Sitzung von dir selbst kam: Monate mit eigener Antwort und Städte mit eigenem Stadtbild */
   readonly selbst = { monate: new Set<number>(), staedte: new Set<string>() };
   /** Kartenebene Stimmung und der Wechsel von Tag und Nacht. Beides ist nur Anzeige. */
@@ -163,7 +165,7 @@ export class Leitstand {
     this.bericht = new Lagebericht(this);
     this.ton = new Ton(this);
     this.gefecht = new Gefechtstor(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), this.depeschen, this.berater, this.leiste, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), this.depeschen, this.berater, this.leiste, this.krieg, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
 
@@ -177,7 +179,9 @@ export class Leitstand {
   get gedaempft(): boolean { return this.mitreden !== 'viel'; }
   get haeltAn(): boolean { return this.gedaempft && this.einstellungen.anhalten; }
   /** Ein großes Fenster oder die Lagekarte liegt über dem Land. */
-  get verdeckt(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.duell.offen || this.gefecht.offen || this.lagekarte.gross; }
+  get fensterOffen(): boolean { return this.staat.offen || this.welt.offen || this.markt.offen || this.duell.offen || this.gefecht.offen || this.lagekarte.gross; }
+  /** Dasselbe, oder rechts liegt ein Blatt vom Krieg. Dann zeigt sich nichts von selbst. */
+  get verdeckt(): boolean { return this.fensterOffen || this.krieg.deckt; }
 
   starte(): void {
     richteEingabeEin(this);
@@ -190,7 +194,7 @@ export class Leitstand {
 
   /* ---------- Bildlauf ---------- */
 
-  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.gefecht.offen && !this.akte.haelt && !this.staat.auftritt && !this.staat.tagt; }
+  get laeuft(): boolean { return !this.lage.zeit.pause && !this.menue.offen && !this.ende.offen && !this.duell.offen && !this.gefecht.offen && !this.akte.haelt && !this.staat.auftritt && !this.staat.tagt && !this.krieg.haelt; }
 
   /** Das nächste Bild ist schon bestellt, bevor gerechnet wird. So hält ein Fehler nie das ganze Spiel an. */
   private bildlauf = (t: number): void => {
@@ -206,11 +210,11 @@ export class Leitstand {
   sichere(): string | null { return this.lage.ende ? null : speichere('auto', this.spiel); }
 
   private bild(t: number): void {
-    const vergangen = Math.min(0.25, (t - this.letzteZeit) / 1000), vorher = this.lage.zeit.monat, laeuft = this.laeuft;
+    const vergangen = Math.min(0.25, (t - this.letzteZeit) / 1000), vorher = this.lage.zeit.monat, laeuft = this.laeuft, gestreckt = this.spiel.krieg.tempo();
     this.letzteZeit = t;
     // Im Gefecht steht die Partie, und auch ihr Bild ruht.
     if (this.gefecht.offen) { this.gefecht.bild(t, vergangen); return; }
-    if (laeuft) this.spiel.vergehe(vergangen);
+    if (laeuft) this.spiel.vergehe(vergangen / gestreckt);
     this.karte = this.spiel.karte();
     this.lage = this.spiel.lage();
     const monat = this.lage.zeit.monat;
@@ -229,24 +233,21 @@ export class Leitstand {
     // Unter Weltfenster, Büro und Studio ist vom Land nichts zu sehen. Dann bekommen sie die Rechenzeit.
     if (this.welt.offen) this.welt.zeichne(ruhig ? 2 : t / 1000);
     else if (!this.staat.offen && !this.duell.offen) this.buehne.zeichne({
-      karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo : 0,
+      karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo / gestreckt : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
       ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [], kurioses: this.kurioses.bilder, umzug: this.kurioses.umzug, kundgebung: this.kundgebung,
       schnaps: this.spiel.schnapslage(), freieSicht: !this.verdeckt && !this.akte.offen && !this.menue.offen && !this.ende.offen && !this.warum.wert,
-      krieg: this.kriegsauftrag(ruhig),
+      krieg: this.krieg.bild(this.schwebt, ruhig),
     });
     if (this.lagekarte.gross || t >= this.naechsteKarte) { this.naechsteKarte = t + 90; this.lagekarte.zeichne(this.karte, this.lage, this.stimmung); }
     this.zeigertext.aktualisiere();
     if (t >= this.naechsteAnzeige) this.zeigeAn(t);
   }
 
-  /** Was das Bild vom Krieg zeigt. Auswahl und gezeigter Plan kommen mit der Bedienung dazu. */
-  private kriegsauftrag(ruhig: boolean): Kriegsauftrag | null { const lage = this.spiel.krieg.bild(); return lage && { lage, schwebt: this.schwebt < 0 ? -1 : this.spiel.krieg.ortBei(this.schwebt), wahl: -1, verbaende: [], ruhig }; }
-
   /** In jedem Bild neu, denn auch die Karte kann sich unter der Maus bewegen. */
   sucheFeld(): void {
     this.schwebt = this.maus && !this.lagekarte.gross ? this.buehne.feldUnter(this.maus.x, this.maus.y, this.lage, !!this.bauTyp) : -1;
-    this.leinwand.classList.toggle('schild', !!this.maus && !this.bauTyp && (this.kurioses.istHier(this.schwebt) || !this.stimmung && this.buehne.redetAuf(this.schwebt) || !!this.buehne.schildUnter(this.maus.x, this.maus.y)));
+    this.leinwand.classList.toggle('schild', !!this.maus && !this.bauTyp && (this.kurioses.istHier(this.schwebt) || !this.stimmung && this.buehne.redetAuf(this.schwebt) || !!this.buehne.schildUnter(this.maus.x, this.maus.y) || this.krieg.unter(this.maus.x, this.maus.y)));
   }
 
   /** Texte und Zahlen brauchen keine 60 Bilder pro Sekunde. */
@@ -505,6 +506,7 @@ export class Leitstand {
   /** Klick auf die Karte. Ein Ortsschild gilt als Klick auf die Stadt, ein Bezirksschild schlägt den Bezirk im Büro auf, das Podest und sein Schild den Wahlkampf. */
   klickeAuf(x: number, y: number, weiterbauen: boolean): void {
     this.zuletztGeklickt = performance.now();
+    if (this.krieg.klick(x, y, weiterbauen)) return;
     const s = this.bauTyp ? null : this.buehne.schildUnter(x, y);
     if (s?.art === 'bezirk') { this.nachgefragt = true; this.staat.schlageAuf('volk', { bezirk: s.nr }); return; }
     if (s?.art === 'gegner' || !s && !this.bauTyp && !this.stimmung && this.buehne.redetAuf(this.schwebt)) { this.staat.schlageAuf('wahlkampf'); return; }
@@ -589,6 +591,7 @@ export class Leitstand {
     this.warum.zeige(null);
     this.kabinettFuer = '';
     this.schlange.vergiss();
+    this.krieg.vergiss();
     this.selbst.monate.clear();
     this.selbst.staedte.clear();
     this.depeschen.vergiss();

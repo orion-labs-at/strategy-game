@@ -48,11 +48,11 @@ function mehr(l: Kriegsleiste, s: Kriegsstube, tu: Kartengriff): HTMLElement {
 /** Die eine Karte links: wer führt, was er sagt, was er soll, und wie es an drei Stellen steht. Alles Weitere liegt unter „Mehr“. */
 export function generalskarte(l: Kriegsleiste, s: Kartenstand, stube: Kriegsstube | null, tu: Kartengriff): HTMLElement {
   const g = l.general, a = l.auftrag;
-  return h('section', { class: `fz-karte${s.mehr ? ' mehr' : ''}`, 'aria-label': W.name },
+  return h('section', { class: `papier fz-karte${s.mehr ? ' mehr' : ''}`, 'aria-label': W.name },
     h('header', { 'data-merk': 'kopf' }, kopfbild(g.id as Kopf, g.miene), h('div', {}, h('b', {}, g.name), h('q', { 'data-merk': 'satz', role: 'status' }, s.ansage || g.satz))),
     h('div', { class: `fz-auftrag${a ? ' da' : ''}${s.neu ? ' neu' : ''}`, 'data-merk': 'auftrag' }, ...a ? [h('small', {}, W.auftrag), h('button', { class: 'verweis', 'data-merk': 'wohin', onclick: () => tu.zeige(a.ort) }, h('i', { class: 'fz-fahne', 'aria-hidden': 'true' }), fuelle(W.nimm, { o: a.name })), h('button', { class: 'zu', 'data-merk': 'weg', 'aria-label': W.loeschen, title: W.loeschen, onclick: () => tu.befiehl({ art: 'auftrag', ort: null }) }, '×'), h('p', {}, a.satz)] : [h('p', {}, W.ohne)]),
     s.fehler && h('p', { class: 'fz-nein', role: 'alert', 'data-merk': 'nein' }, s.fehler),
-    s.wartet && h('button', { class: 'taste haupt fz-wartet', 'data-merk': 'wartet', onclick: tu.hole }, fuelle(W.wartet, { k: s.wartet })),
+    s.wartet && h('button', { class: 'taste haupt fz-wartet', 'data-merk': 'wartet', onclick: tu.hole }, fuelle(W.wartet, { n: s.wartet })),
     s.mehr ? null : vorschlag(l, tu),
     s.mehr && stube ? mehr(l, stube, tu) : h('ul', { class: 'fz-abschnitte', 'data-merk': 'abschnitte' }, ...l.abschnitte.map(x => zeile(x, s.offen === x.nr, tu))),
     h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'verweis', 'data-merk': 'mehr', 'aria-expanded': String(s.mehr), onclick: tu.mehr }, s.mehr ? W.weniger : W.mehr), s.funk > 0 && h('button', { class: 'verweis fz-funkzahl', 'data-merk': 'funk', onclick: tu.funk }, `${W.funk} `, h('b', {}, String(s.funk)))));

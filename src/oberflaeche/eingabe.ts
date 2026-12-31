@@ -45,7 +45,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     merke(e);
     leitstand.sucheFeld();
     if (taste === 0) leitstand.klickeAuf(e.clientX, e.clientY, e.shiftKey);
-    if (taste === 2) { if (leitstand.bauTyp) leitstand.waehleBau(null); else leitstand.waehle(0); }
+    if (taste === 2 && !leitstand.krieg.rechts(e.clientX, e.clientY)) { if (leitstand.bauTyp) leitstand.waehleBau(null); else leitstand.waehle(0); }
   };
   l.addEventListener('pointerup', e => lass(e, true));
   l.addEventListener('pointercancel', e => lass(e, false));
@@ -85,8 +85,10 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     if (leitstand.duell.offen) return;
     // Das Gefecht hat seine eigenen Tasten.
     if (leitstand.gefecht.offen) return;
-    if (RICHTUNG[e.code] && !leitstand.verdeckt) { gedrueckt.add(e.code); lenke(); e.preventDefault(); return; }
+    if (RICHTUNG[e.code] && !leitstand.fensterOffen) { gedrueckt.add(e.code); lenke(); e.preventDefault(); return; }
     if (e.repeat) return;
+    // Im Krieg: O nächster Ort, Enter „Nimm“, N Tisch, G General, 1 bis 3 die Antworten auf dem Blatt.
+    if (leitstand.krieg.taste(e)) return;
     if (e.code === 'Space') {
       // Wer mit der Tastatur auf einem Knopf steht, löst den Knopf aus. Nach einem Mausklick heißt die Leertaste Pause.
       if (ziel instanceof HTMLButtonElement) { if (ziel.matches(':focus-visible')) return; ziel.blur(); }
@@ -104,6 +106,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
       else if (leitstand.welt.offen) leitstand.schalteWelt(false);
       else if (leitstand.leiste.offen) leitstand.leiste.oeffne(null);
       else if (leitstand.auswahl) leitstand.waehle(0);
+      else if (leitstand.krieg.zu()) { /* Zettel oder Blatt ist zu. */ }
       else if (leitstand.stimmung) leitstand.schalteStimmung(false);
       else leitstand.menue.oeffne('pause');
       e.preventDefault();
