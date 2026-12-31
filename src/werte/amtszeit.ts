@@ -124,11 +124,11 @@ export const EINWEIHUNG = {
 
 /** Anspruch auf 0 bis 1 gemessen: `ist` minus `soll`, geteilt durch die Spanne. Gilt ab so vielen Monaten nach dem ersten Sieg und wächst in `WUNSCHREGEL.anlauf` Monaten auf voll. */
 export const WUNSCH = {
-  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.55, spanne: 0.35, wert: { arbeiter: 22, bauern: 9.5, unternehmer: 15.4 }, amt: 'wirtschaft', aufgabe: 'laeden',
+  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.55, spanne: 0.35, wert: { arbeiter: 28, bauern: 12, unternehmer: 19.6 }, amt: 'wirtschaft', aufgabe: 'laeden',
     spaeter: '55 von 100 Wünschen im Laden', offen: 'Vor dem Schaufenster ist es voll. Im Schaufenster nicht.', steht: 'Das Licht im Kühlschrank geht an. Alle haben nachgesehen.', hilft: 'Werke bauen, Güter einführen, Verbrauchsteuer senken.' },
   wohnung: { titel: 'Ein Bad in der Wohnung', grund: 'Wunsch: ein Bad', thema: 'wohnen', name: 'ein Bad', ab: 14, soll: 0.75, spanne: 0.6, wert: { arbeiter: 4, bauern: 2.4, unternehmer: 0 }, amt: 'wirtschaft', aufgabe: 'guteHaeuser',
     spaeter: '75 von 100 Häusern besser als Notwohnungen', offen: 'Es regnet noch herein. Nicht überall, aber bei Leuten, die es erzählen.', steht: 'Der Eimer im Flur ist jetzt ein Blumentopf.', hilft: 'Häuser verbessern.' },
-  freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 15, bauern: 3, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
+  freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 20, bauern: 4, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
     spaeter: '40 Stunden Arbeit in der Woche', offen: 'Samstags gehört Papa dem Betrieb.', steht: 'Samstags gehört Papa sich selbst. Er sucht noch, wo er anfängt.', hilft: 'Das Gesetz zur Arbeitszeit ändern.' },
 } as const satisfies Record<string, { titel: string; grund: string; /** Thema und Wort für die Sätze in THEMEN und in der Zeitung */ thema: Thema; name: string; ab: number; soll: number; spanne: number; wert: Record<Gruppe, number>; amt: Amt; aufgabe: Aufgabe; spaeter: string; offen: string; steht: string; hilft: string }>;
 /** Der Wunschzettel im Büro, Blatt Volk */
@@ -139,7 +139,7 @@ export type Wunsch = keyof typeof WUNSCH;
 export const WUNSCHLISTE = Object.keys(WUNSCH) as Wunsch[];
 export const WUNSCHREGEL = {
   anlauf: 6,
-  /** Mehr als erfüllt freut noch ein wenig. */
+  /** Mehr als erfüllt freut noch ein wenig. So viel ist es, wenn gar nichts mehr fehlt. */
   hoechstens: 0.25,
   /** Erfüllung bei 54, 48 und 40 Stunden, in der Reihenfolge der Gesetzesstufen, und die Stunden dazu */
   arbeitszeit: [-1, -0.55, 0.25], stunden: [54, 48, 40],

@@ -83,7 +83,7 @@ export function wunschstand(p: Partie, s: Staat, was: Wunsch): Wunschstand {
   }
   const haeuser = was === 'wohnung' ? Object.values(p.gebaeude).filter(g => g.staat === s.nr && g.typ === 'wohnhaus' && !g.bau) : [];
   const ist = was === 'laeden' ? q.gueter : haeuser.length ? haeuser.filter(g => (g.stufe ?? 1) > 1).length / haeuser.length : 0;
-  return { ist, soll: w.soll, wert: klemme((ist - w.soll) / w.spanne, -1, WUNSCHREGEL.hoechstens), gilt };
+  return { ist, soll: w.soll, wert: ist < w.soll ? Math.max(-1, (ist - w.soll) / w.spanne) : (ist - w.soll) / (1 - w.soll) * WUNSCHREGEL.hoechstens, gilt };
 }
 
 /** Was von der Freude über eine Stufe dieses Gesetzes noch übrig ist, 0,2 bis 1. Frisch ist nur, was es noch nie gab. */

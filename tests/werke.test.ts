@@ -214,6 +214,8 @@ describe('Die Einweihung', () => {
   });
   it('kommt ohne Minister mit zwei Vorschlägen aus und lässt die Witze, wenn jemand hungert', () => {
     const [p, s] = amBand('messe');
+    // Eine ernste Akte auf dem Tisch verböte die Witze schon vorher.
+    s.ereignis = s.naht = null; delete s.politik.druck.zaehler.ernst;
     expect(sicht.einweihung(p)!.wahl.every(w => w.witz)).toBe(true);
     s.hunger = 1;
     delete (s.kabinett as { wirtschaft?: unknown }).wirtschaft;

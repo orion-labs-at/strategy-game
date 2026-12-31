@@ -777,7 +777,7 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 - **Nur wenn es knapp ist, zählt, wer hingeht.** Knapp heißt: Die Zustimmung im Land liegt weniger als 1 Punkt von 50 % entfernt. Von deinen Gegnern gehen 78 von 100 wählen. Von deinen Anhängern gehen mehr, wenn ihre Gruppe zufrieden ist, und weniger, wenn nicht: 0,6 je Punkt Stimmung über oder unter 50. Hunger und Kälte halten sie zu Hause, jedes für sich bis zu 24 von 100, zusammen bis zu 48. Weniger als 45 und mehr als 96 von 100 werden es nie. Mehr als 1 Punkt verschiebt das nicht, und in jedem Bezirk gleich viel. Dreht es das Ergebnis, steht der Grund in der Leiste oben und bei der Umfrage, und am Wahlabend steht es als eigene Zeile da
 - **Ab 50 % hast du gewonnen.** 49,8 % sind verloren und werden nie als 50 angezeigt, auch 49,97 % nicht
 - Ein Sieg hebt die Stimmung um 3 Punkte. Der Aufbaubund bekommt 34 Sitze bei 52 %, je Punkt mehr oder weniger 0,9 Sitze, mindestens 12 und höchstens 60
-- Der Wahlabend zählt die Bezirke aus, nennt die Gründe mit Punkten, die Wendepunkte deiner Amtszeit und was am teuersten war
+- Der Wahlabend zählt die Bezirke aus, nennt die Gründe mit Punkten, die Wendepunkte deiner Amtszeit und was am teuersten war. Neben jedem Wendepunkt steht die Zustimmung im Monat davor und zwei Monate danach, denn meist kam mehreres zusammen. Ging es mit einem neuen Wunsch der Leute bergab, steht der Wunsch da und nicht, was im Monat danach geschah
 - **Nach einer Niederlage** beginnst du neu oder spielst ohne Wahlen weiter. Dann gibt es auch keinen Umsturz mehr. Es kostet 40 % der Kasse, alte Versprechen und Zusagen sind hinfällig, und die Stimmung liegt bei jeder Gruppe wieder mindestens bei 45. Das Gesetz der Gegenseite gilt dann (siehe oben)
 
 ### Umsturz
@@ -1125,7 +1125,8 @@ Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 2,5 und bring
 | Arbeit schaffen | Aufbau | Arbeit für 12 Menschen mehr | 14 |
 | Ein Dach für alle | Aufbau | Wohnraum für 40 Menschen mehr. Gebaut werden Häuser und, bis die Läden die Hälfte der Güter haben, auch Werke, denn mit vollen Läden werden Häuser größer | 14 |
 | Bessere Häuser | Aufbau | 8 Häuser mehr, die besser sind als Notwohnungen | 16 |
-| Volle Schaufenster | Aufbau | 180 Güter herstellen | 14 |
+| Volle Schaufenster | Aufbau, nur bis zum ersten Wahlsieg | 180 Güter herstellen | 14 |
+| Volle Läden | Aufbau, erst nach dem ersten Wahlsieg | 55 von 100 Wünschen im Laden, und das drei Monate lang | 14 |
 | Licht für alle | Aufbau | 10 Strom mehr als heute | 14 |
 | Volle Teller | Aufbau | 50 Nahrung mehr im Lager als heute | 14 |
 | Warme Stuben | Aufbau, nur April bis Juli | 40 Kohle mehr im Lager als heute | 9 |
@@ -1364,23 +1365,30 @@ Eines je Amtszeit, höchstens drei in einer Partie, und erst wieder nach dem nä
 - **Auskunft am Bauplatz:** Ein Klick auf Baustelle, Fahrbahn oder das fertige Werk zeigt Stufe, Grund für einen Stillstand, Vorteil, Ausgaben und Termin. Dort lässt sich der Bau anhalten und wieder aufnehmen. Beides kostet nichts
 - **Halber Vorteil** nach drei Stufen, der ganze am Ende
 - **Beifall:** je Stufe 1,5 Punkte bei allen, für das fertige Werk 5. Beides klingt ab. Anhalten und Weiterbauen bringt nichts
-- **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Auf der Karte wird in jedem Fall gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen
+- **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Escape legt sie weg wie „Später“. Nach dem Schnitt fährt die Kamera so weit zurück, dass das ganze Werk zu sehen ist, und 18 Sekunden lang legt sich keine Akte darüber, bei jedem Tempo. Auf der Karte wird in jedem Fall gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen
 - **Platz:** höchstens 8 Felder vom Stadtkern, im selben Bezirk, nicht auf Bodenschätzen oder Wegen. Wald wird gerodet. Danach baut dort niemand mehr, auch kein Minister. Gibt es keinen Platz, fehlt nur dieses eine Werk
 - **Regler „Wenig“:** Hast du nach 6 Monaten nichts gewählt, beginnt der Minister für Wirtschaft mit dem günstigsten
 
 ### Was die Leute wollen
 
-Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Monate nach dem ersten Sieg und wächst dann in 6 Monaten auf seine volle Höhe. Wer das Soll erreicht, verliert nichts. Wer mehr schafft, gewinnt bis zu einem Viertel.
+Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Monate nach dem ersten Sieg und wächst dann in 6 Monaten auf seine volle Höhe. Wer das Soll erreicht, verliert nichts. Wer mehr schafft, gewinnt noch etwas dazu, höchstens ein Viertel, wenn gar nichts mehr fehlt.
 
 | Wunsch | Ab Monat nach dem Sieg | Soll | Nichts erreicht bei | Punkte Arbeiter, Bauern, Unternehmer |
 |---|---|---|---|---|
-| Volle Läden | 6 | 65 von 100 Wünschen im Laden | 30 von 100 | 22, 9,5, 15,4 |
+| Volle Läden | 6 | 55 von 100 Wünschen im Laden | 20 von 100 | 28, 12, 19,6 |
 | Ein Bad in der Wohnung | 14 | 75 von 100 Häusern besser als Notwohnungen | 15 von 100 | 4, 2,4, 0 |
-| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 gut die Hälfte | 15, 3, 0 |
+| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 gut die Hälfte | 20, 4, 0 |
 
 Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor der Wahl bringt es höchstens ein Sechstel.
 
-Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balken mit einem Strich beim Soll, die Zahl von heute, was hilft und, wenn der passende Minister es übernehmen kann, ein Knopf dafür. Hat er schon eine Aufgabe, steht dabei, welche er liegen lässt. Den Wunsch nach freien Samstagen kann er nur anstoßen: Er bringt ein Gesetz ein, das den Leuten gefällt, das muss nicht die Arbeitszeit sein. Der sichere Weg führt über das Blatt Gesetze.
+Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balken mit einem Strich beim Soll, die Zahl von heute, was hilft und, wenn der passende Minister es übernehmen kann, ein Knopf dafür mit seiner Schätzung. Hat er schon eine Aufgabe, steht dabei, welche er liegen lässt und ob das ein Versprechen bricht. Geht es gerade nicht, bleibt der Knopf stehen und nennt den Grund. Den Wunsch nach freien Samstagen kann er nur anstoßen: Er bringt ein Gesetz ein, das den Leuten gefällt, das muss nicht die Arbeitszeit sein. Der sichere Weg führt über das Blatt Gesetze.
+
+### Aufgaben nach dem Sieg
+
+- **Volle Läden** löst „Volle Schaufenster“ ab. Gemessen wird, was bei den Leuten ankommt, nicht, was die Werke herstellen. Der Minister baut entlang der Kette, also Fabrik, Stahlwerk oder Erzmine, je nachdem, was gerade fehlt
+- **Einkauf:** Der Weltmarkt liefert dir jetzt bis zu 30 Güter und 14 Stahl im Monat statt 10 und 6. Mit dieser Aufgabe kaufen die Minister dort groß ein und lassen 50 Geld in der Kasse. Ohne sie bleiben sie sparsam. Die Beraterin rät dir dazu, solange weniger als 65 von 100 Wünschen im Laden liegen und mehr als 90 Geld da sind
+- **Eine volle Kasse macht Tempo:** Ab 150 Geld geht jedes Vorhaben in die Aufgabe, nicht nur jedes zweite, und kostet 20 Kraft statt 30. „Ein Dach für alle“ baut dann nur noch Häuser
+- **Noch einmal:** „Volle Läden“ und „Ein Dach für alle“ gibt es schon nach 3 Monaten wieder. Auf dem Knopf steht, ab wann
 
 ### Gewöhnung, Zuzug, Müdigkeit
 
