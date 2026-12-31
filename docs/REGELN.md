@@ -266,6 +266,8 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Das große Werk kostet jeden Monat genau die Rate, steht still, wenn die Kasse leer ist, und zählt jede Stufe einmal. Auf seinen Feldern baut niemand sonst
 - Wünsche zählen vor dem Sieg nicht, strafen nie, wer das Soll erreicht, und lassen sich nicht im letzten Monat kaufen
 - Ältere Stände holen den Antritt nach und werden für nichts bestraft. Beschädigte laden nicht
+- Die Autobahn liegt auf jeder Karte neben den Häusern, nie unter dem Gelände, steigt über Gleise und Flüsse auf Brücken und endet ohne Kante
+- Zur Einweihung kommt genau eine Frage. Wer nicht antwortet, verliert nichts
 
 **Welt (5)**
 - Bei Gründung, Zusammenschluss und Untergang eines Staates bleiben Einwohner, Waren, Truppen, Schulden und Verträge vollständig zugeordnet
@@ -1358,9 +1360,11 @@ Eines je Amtszeit, höchstens drei in einer Partie, und erst wieder nach dem nä
 | Vorteil, wenn es steht | Betriebe 5 % schneller | Arbeiter +2, Bauern +2, Unternehmer +1 | 10 Geld im Monat |
 
 - **Bezahlt** wird nur, wenn danach noch 20 Geld in der Kasse sind. Sonst steht der Kran still, und es geht weiter, sobald Geld da ist. Fehlendes Material kauft der Bau zum Preis des Weltmarkts dazu
+- **Material sehen:** Im Buch steht auf jeder Karte, was eine Stufe braucht, und darunter, was im Lager liegt. Am Bauplatz steht, welche Stufe wann was braucht, was davon fehlt und was der Kauf heute kosten würde
+- **Auskunft am Bauplatz:** Ein Klick auf Baustelle, Fahrbahn oder das fertige Werk zeigt Stufe, Grund für einen Stillstand, Vorteil, Ausgaben und Termin. Dort lässt sich der Bau anhalten und wieder aufnehmen. Beides kostet nichts
 - **Halber Vorteil** nach drei Stufen, der ganze am Ende
 - **Beifall:** je Stufe 1,5 Punkte bei allen, für das fertige Werk 5. Beides klingt ab. Anhalten und Weiterbauen bringt nichts
-- **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle
+- **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Auf der Karte wird dann gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen
 - **Platz:** höchstens 8 Felder vom Stadtkern, im selben Bezirk, nicht auf Bodenschätzen oder Wegen. Wald wird gerodet. Danach baut dort niemand mehr, auch kein Minister. Gibt es keinen Platz, fehlt nur dieses eine Werk
 - **Regler „Wenig“:** Hast du nach 6 Monaten nichts gewählt, beginnt der Minister für Wirtschaft mit dem günstigsten
 
@@ -1375,6 +1379,8 @@ Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Mona
 | Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 gut die Hälfte | 15, 3, 0 |
 
 Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor der Wahl bringt es höchstens ein Sechstel.
+
+Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balken mit einem Strich beim Soll, die Zahl von heute, was hilft und, wenn der passende Minister es übernehmen kann, ein Knopf dafür. Hat er schon eine Aufgabe, steht dabei, welche er liegen lässt. Den Wunsch nach freien Samstagen kann er nur anstoßen: Er bringt ein Gesetz ein, das den Leuten gefällt, das muss nicht die Arbeitszeit sein. Der sichere Weg führt über das Blatt Gesetze.
 
 ### Gewöhnung, Zuzug, Müdigkeit
 
@@ -1392,4 +1398,6 @@ Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor
 | Autobahn | 10 von 16 | 49,2 % | 15 von 16 |
 | Messe | 10 von 16 | 49,6 % | 15 von 15 |
 
-**Noch offen:** Anhalten und Einweihung kennen die Regeln schon, Knöpfe dafür gibt es noch nicht. Von der Autobahn stehen auf der Karte bisher nur Schild, Bauzaun und Bagger. Themen der Amtszeit, die Armee und das Urteil sind in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
+**Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so: Bei fünf Startwerten mit Rat der Beraterin waren es 3 bis 11 von 42 Monaten, mit einem Werk 3 bis 23. Die Fabriken standen dabei nicht spürbar öfter still, Stein ging nie aus, und keine der Partien ging verloren. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine. Wer ohne Rat spielt und schon taumelt, fällt mit einem Werk einige Monate früher: Von drei solchen Partien stürzte eine statt mit 61 mit 57 oder 58 Monaten, eine hielt ohne Werk durch und stürzte mit einem.
+
+**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Themen der Amtszeit, die Armee und das Urteil sind in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
