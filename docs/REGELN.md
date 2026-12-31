@@ -1518,6 +1518,32 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 
 ### Gemessen
 
+**Mit Armee, Wort und Gegenseite:** 48 Startwerte (120 000 + 617 · i, i von 0 bis 47, zum Einstellen nie benutzt), Werk nach Rat des Kabinetts, Regler auf „Normal“. Zuerst die Armeefrage, mit Aufgaben und einem Rat im Monat. War ein Ja noch zu teuer, wurde in jedem Monat neu gefragt:
+
+| Antwort | Zweite Wahl gewonnen | Ergebnis im Mittel | Unterschied zu „Später“ bei gleichem Startwert |
+|---|---|---|---|
+| Später | 42 von 48 | 56,4 % | |
+| Nein | 40 von 48 | 56,1 % | −0,3 ± 0,8 |
+| Ja, nur Freiwillige | 42 von 48 | 56,1 % | −0,3 ± 1,9 |
+| Ja, mit Wehrpflicht | 39 von 48 | 55,9 % | −0,5 ± 1,8 |
+
+- **Keine Antwort ist bei der Wahl nachweisbar besser.** Der Preis liegt woanders: beim Geld, bei den Arbeitskräften und darin, wer im Land zufrieden ist. Beide Ja brachten in 48 von 48 Partien drei Divisionen bis zur Wahl
+- **Die Westmächte** standen am Tag der Frage immer bei 80, denn wer auf den Rat hört, unterschreibt das Wiederaufbauprogramm und lässt die Presse frei. Gesperrt war ein Ja nur, weil Geld fehlte, 8 Mal bei den Freiwilligen, 3 Mal bei der Wehrpflicht
+
+Dann die Gegenseite, gleiche Startwerte, Armee „Später“, vorher und nachher:
+
+| Spielweise nach dem Sieg | Zweite Wahl gewonnen, vorher | nachher | Ergebnis im Mittel, vorher | nachher |
+|---|---|---|---|---|
+| Aufgaben und ein Rat im Monat | 42 von 48 | 42 von 48 | 57,3 % | 56,4 % |
+| Nur Aufgaben | 9 von 23 | 9 von 23 | 49,6 % | 49,9 % |
+| Nichts, nach einem Start mit Rat | 7 von 48 | 4 von 48 | 43,0 % | 41,6 % |
+
+- **„Eine Kleinigkeit“** stand mit Rat vor der zweiten Wahl in 14 von 48 Partien auf dem Zettel, jetzt in keiner. Fast immer ist es statt dessen die Wohnungsnot. „Schon wieder“ hieß es in 12
+- **Der leere Kran** kam in keiner Partie vor, denn alle bauen ihr Werk zu Ende
+- **Neue Ziele** (24 Startwerte, immer sofort ein Ziel, am liebsten ein neues): Der Kühlschrank gelang in 20 von 26 Versuchen, die Fliesen in 6 von 10, die Werkbank mit damals noch 40 Stellen in 3 von 18. Deshalb sind es 35. So viele kamen in knapp der Hälfte aller 16 Monate auch ohne Zutun dazu, nachgespielt ist das Ziel mit 35 nicht
+- **Dein Wort** (24 Startwerte, von denen 22 die erste Wahl gewannen, vor der ersten Wahl immer das erste Wahlversprechen von der Liste): 17 Mal gehalten, und nur einmal galt es ein Jahr später nicht mehr. 5 Mal gebrochen, nachgeholt wurde es nie
+- **Immer noch zu leicht:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 88. Ohne eigenes Zutun sollen es höchstens 2 von 48 sein, es sind 4. Nachgestellt wird zusammen mit dem Urteil
+
 **Mit den drei großen Fragen:** 48 Startwerte (50 000 + 613 · i, i von 200 bis 247, zum Einstellen nie benutzt), Werk nach Rat des Kabinetts, Regler auf „Normal“. „Vorher“ ist dieselbe Partie ohne Themen und ohne die neue Ruhe:
 
 | Spielweise nach dem Sieg | Zweite Wahl gewonnen, vorher | nachher | Ergebnis im Mittel, vorher | nachher |
@@ -1528,7 +1554,7 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 
 - **Große Fragen an dich in 48 Monaten:** mit Rat 4 oder 5 statt 3 bis 7, davon immer drei Themen. Mit der Wahl des Werks und dem Radioduell sind es 5 bis 7. Bei „Wenig“ sind es genau die drei Themen, bei „Viel“ 15 bis 19. Alle drei Themen kamen in 48 von 48 Partien
 - **Einblendungen,** im Browser gezählt, zwei Partien bis zur zweiten Wahl bei Tempo 4: 6, 5, 3 und 7 in den vier Jahren der einen, 4, 6, 6 und 6 in denen der anderen. Das Ziel sind höchstens 8 im Jahr
-- **Immer noch zu leicht:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 85. Die Fragen selbst bewegen das Ergebnis im Mittel um weniger als einen Punkt. Nachgestellt wird, wenn Armee und Gegenseite da sind
+- **Immer noch zu leicht:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 85. Die Fragen selbst bewegen das Ergebnis im Mittel um weniger als einen Punkt
 
 **Davor,** als es nur Werk und Wunschzettel gab: 48 Startwerte (40 000 + 613 · i, i von 100 bis 147, zum Einstellen nie benutzt) vom Januar 1950 bis zur zweiten Wahl nach 78 Monaten. Gezählt sind Partien, die die erste Wahl gewonnen haben: 48 mit Rat der Beraterin, 32 ohne. Beide geben den Ministern Aufgaben in fester Reihenfolge, nach dem Sieg zuerst „Volle Läden“. Wer nichts tut, lässt nach dem Sieg nur das Kabinett arbeiten.
 
@@ -1545,13 +1571,13 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 Wer gestürzt ist, zählt bei „gewonnen“ als verloren und fehlt im Mittel. Bei gleichem Startwert gewann mit Rat 6 Mal nur die Partie mit Fernsehturm und 7 Mal nur die ohne, bei der Autobahn 5 und 10, bei der Messe 7 und 9. So kleine Unterschiede sagen nichts. Daraus folgt:
 
 - **Ein Werk hilft bei der Wahl nicht messbar.** Es ist zu sehen und bleibt, aber gewählt wirst du deshalb nicht. Wer nur Aufgaben gibt und wenig Geld hat, steht mit Werk eher schlechter da, 2 Mal gewann nur die Partie mit, 6 Mal nur die ohne
-- **Zu leicht für das Ziel:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 73 bis 83. Bleibt es nach dem Sieg bei der alten Reihenfolge der Aufgaben ohne „Volle Läden“, waren es 59 (39 andere Startwerte, an denen eingestellt wurde). Der Wunschzettel lohnt sich also. Armee und Gegenseite kommen noch dazu und kosten Punkte, deshalb wird erst danach nachgestellt
+- **Zu leicht für das Ziel:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 73 bis 83. Bleibt es nach dem Sieg bei der alten Reihenfolge der Aufgaben ohne „Volle Läden“, waren es 59 (39 andere Startwerte, an denen eingestellt wurde). Der Wunschzettel lohnt sich also
 - **Tor für diese Messung:** Mit jedem Werk muss man dann öfter gewinnen als ohne, gemessen an denselben Startwerten
 - **Aufgaben:** „Volle Läden“ gelang in 9 von 16 Versuchen (Startwerte 0 bis 13, gegeben in Monat 37, 49 und 60), mit mindestens 500 Geld in der Kasse in 16 von 16. Hieß es vorher „reicht“, klappte es in 5 von 5, bei „teuer“ in 4 von 11. „Ein Dach für alle“ gelang in 37 von 42
 
 **Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so: Bei fünf Startwerten mit Rat der Beraterin waren es 3 bis 11 von 42 Monaten, mit einem Werk 3 bis 23. Die Fabriken standen dabei nicht spürbar öfter still, Stein ging nie aus, und keine der Partien ging verloren. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine. Wer ohne Rat spielt und schon taumelt, fällt mit einem Werk einige Monate früher: Von drei solchen Partien stürzte eine statt mit 61 mit 57 oder 58 Monaten, eine hielt ohne Werk durch und stürzte mit einem.
 
-**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Bei der Frage nach der Armee fehlen die Antworten mit Ja, und auf dem Feld bei Bremen ist noch nichts zu sehen. Die Armee und das Urteil sind in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
+**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Auf dem Feld bei Bremen ist noch nichts zu sehen, und für „später doch Ja“ und das Anhalten des Aufbaus fehlt der Knopf. Das Urteil ist in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
 
 ## 27. Krieg auf der Karte
 
