@@ -853,6 +853,7 @@ Diese Pakete stehen seit dem 30.12.2026 auch in `PLAN.md`, Abschnitt 10. Umfang 
 | Nr. | Paket | Fertig, wenn ... | Braucht vorher |
 |---|---|---|---|
 | V1.27 | Krieg in der Westdeutschland-Partie | nach der ersten Wahl die Frage nach einer eigenen Armee kommt, ein Ja mit Zustimmung der Westmächte Soldaten, Kosten und Streit im Land bringt, ein Grenzstreit mit sichtbarem Grund zum Feldzug werden kann, der dieselben Regeln wie im Testlauf Europa nutzt, das Land währenddessen weiterläuft und man den Krieg auch vermeiden kann | 4.1 bis 4.4, 4.10, 4.21, V1.25 |
+| V1.29 | Baubare und angreifbare Infrastruktur (Kapitel 24, 40 und 62, vom Auftraggeber am 31.12.2026 vorgezogen) | man Stromleitungen, Bahnstrecken und Pipelines mit zwei Klicks baut, ein Ausfall nur die Gegend trifft, Sabotage und Angriff Anzeichen haben, zweite Leitung, Wachen und Lager schützen, der Minister repariert und für den Gegner dasselbe gilt | V1.27 |
 | N4 | Urteil der Geschichte (Kapitel 12) | am Ende jeder Amtszeit, bei Abwahl und bei Sturz ein Urteil wie „Reformer“ dasteht, das mindestens zwei echte Gründe aus der Chronik nennt und im Geschichtsbuch bleibt, in beiden Partien. Der Nachfolger kommt mit 6b.7 | nichts, Chronik ist da |
 | 4.23 | Militärakademie (Kapitel 62) | man einen Schwerpunkt wählt (Angriff, Verteidigung, Täuschung), neue Generäle ihn mitbringen, ein Wechsel Jahre dauert und jeder Schwerpunkt in Testgefechten gegen einen anderen verliert | 4.9, 4.22 |
 | 6b.13 | Start als eingesetzter Machthaber (Kapitel 3) | man im Testlauf Europa ein Land mit Diktatur übernimmt, dort ohne Wahl, aber mit den Stützen Militär, Partei und Volk regiert, ein Putsch sich ankündigt und beide Wege in Testpartien etwa gleich lange halten | 6b.1, 6b.4 |
@@ -867,7 +868,7 @@ Diese Pakete stehen seit dem 30.12.2026 auch in `PLAN.md`, Abschnitt 10. Umfang 
 
 ## Reihenfolge nach Spielspaß
 
-Jeder Schritt ist für sich spielbar. Die ersten vier stehen fest, ab Schritt 5 ist es ein Vorschlag. Er zieht vor, was man sofort spürt, und weicht damit von der Reihenfolge der Etappen in `PLAN.md` ab.
+Jeder Schritt ist für sich spielbar. Die Schritte 1 bis 4b stehen fest, ab Schritt 5 ist es ein Vorschlag. Er zieht vor, was man sofort spürt, und weicht damit von der Reihenfolge der Etappen in `PLAN.md` ab.
 
 ### Steht fest
 
@@ -879,6 +880,7 @@ Jeder Schritt ist für sich spielbar. Die ersten vier stehen fest, ab Schritt 5 
 | 3b | **Feldzug, zweiter Schritt: Krieg mit Anfang und Ende** | Streit, Ultimatum, Kriegsziel, Gegner mit eigenem Plan und ein Frieden, den du selbst aushandelst | 4.15, 4.20, 4.10, 4.11, in dieser Folge |
 | 3c | **Feldzug, dritter Schritt: ein ganzer Krieg** | Front halten, eine Hauptstadt nehmen und besetzen, zwischendurch Schlachten wie in Wien selbst führen | 4.5, 4.12, 4.13, 4.21 und der zweite Teil von 4.6 |
 | 4 | **Krieg in der Westdeutschland-Partie** | Nach der ersten Wahl entscheidest du über eine eigene Armee. Danach kann es ernst werden | **V1.27 (neu)** mit der Armeefrage aus V1.25 |
+| 4b | **Infrastruktur, die man baut und schützt** | Leitungen, Bahn und Pipelines ziehen, eigene Knoten sichern und die Engpässe des Gegners treffen | **V1.29 (neu)** mit Teilen von 5b.3, 7.12 und 8.13 |
 
 ### Vorschlag für danach
 
