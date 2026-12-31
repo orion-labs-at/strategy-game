@@ -281,6 +281,18 @@ describe('Der Wunschzettel', () => {
     x.fertig.laeden = monat(p) - 4;
     expect(sicht.amtszeit(p)!.wuensche.find(w => w.was === 'laeden')).toMatchObject({ aufgabe: { amt: 'wirtschaft', was: 'laeden' }, warum: null });
   });
+  it('macht im Krieg keinen Witz', () => {
+    const [p] = mitWerk('messe', 9), saetze = (): string => sicht.amtszeit(p)!.wuensche.map(w => w.satz).join('');
+    expect(saetze()).not.toBe('');
+    beginneKrieg(p); expect(saetze()).toBe('');
+  });
+  it('gibt keinen Rat mehr, wenn das Gesetz schon beschlossen ist und nur noch anläuft', () => {
+    const [p, s] = mitWerk('messe', 9), frei = () => sicht.amtszeit(p)!.wuensche.find(w => w.was === 'freizeit')!;
+    s.politik.gesetze.arbeitszeit = 2; s.politik.wechsel.arbeitszeit = { von: 1, seit: monat(p) - 1 };
+    expect(frei()).toMatchObject({ steht: false, kommt: true, satz: '', hilft: '', aufgabe: null, warum: null, dran: null });
+    s.politik.wechsel.arbeitszeit = { von: 1, seit: monat(p) - 6 }; expect(frei()).toMatchObject({ steht: true, kommt: false });
+    s.politik.gesetze.arbeitszeit = 1; delete s.politik.wechsel.arbeitszeit; expect(frei()).toMatchObject({ steht: false, kommt: false });
+  });
 });
 
 it('Die neuen Texte kommen ohne Gedankenstrich und belastete Wörter aus', () => {
