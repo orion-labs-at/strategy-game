@@ -649,6 +649,8 @@ describe('Ereignisse', () => {
         s.politik.gesetze.presse = presse;
         s.geld = 900;
         for (const ware of WARENLISTE) s.vorrat[ware] = x.folgen.verlust?.[ware] ? 2 : 100;
+        // Unter Aufsicht der Presse tragen die Westmächte ein Ja nur mit, wenn du oft genug Wort gehalten hast.
+        if (x.westen) for (let i = 0; i < 5; i++) drucke(p, s, 'gehalten', -1, { titel: 'x' });
         s.ereignis = { art, bezirk: 1, ort: '', weil: [], bis: 9 };
         const folgen = entscheidungen(p).find(e => e.art === 'ereignis')!.wahlen[nr].folgen.map(f => f.text), vorher = { ...s.vorrat }, laune = { ...s.bezirke[3].stimmung };
         expect(entscheide(p, s, nr).ok, `${art} ${nr}`).toBe(true);
@@ -683,7 +685,7 @@ describe('Texte', () => {
   it('Schlagzeilen stimmen für 0, 1 und 2, in jedem Bezirk', () => {
     const p = land(), [s] = p.staaten;
     for (const art of Object.keys(ANLAESSE) as Anlass[]) for (const n of [0, 1, 2]) for (let i = 0; i < 6; i++) {
-      drucke(p, s, art, i, { n, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'die Freie Wirtschaft', pwen: 'die Freie Wirtschaft', pwem: 'der Freien Wirtschaft', ganz: 'Dr. Leonore Stüven', kurz: 'Dr. Stüven', von: 'von der Freien Wirtschaft', rede: 'Ich bitte um jede Stimme' });
+      drucke(p, s, art, i, { n, ware: 'Erz', titel: 'Brot für alle', p: 47, satz: 25, pwer: 'die Freie Wirtschaft', pwen: 'die Freie Wirtschaft', pwem: 'der Freien Wirtschaft', ganz: 'Dr. Leonore Stüven', kurz: 'Dr. Stüven', von: 'von der Freien Wirtschaft', rede: 'Ich bitte um jede Stimme', stadt: 'Bremen' });
       const { texte, anlass } = s.politik.zeitung.at(-1)!;
       for (const text of [anlass, ...texte.map(t => t.text)]) {
         expect(text, art).not.toMatch(/[{}|]|undefined|NaN|[–—]| {2}/);
