@@ -10,7 +10,7 @@ interface Gesicht { haut?: keyof typeof HAUT; auge?: string; braue?: string; lip
 const HAUT = { hell: ['#f0caa9', '#d49f7a', '#d9a584'], rosig: ['#ecb795', '#cd8f6c', '#cf936f'], warm: ['#e6b490', '#c4886a', '#c98f6b'] };
 
 /** Wer sauer ist, schaut zur Seite. */
-function gesicht({ haut = 'hell', auge = '#2b2a24', braue = '#4b362a', lippe = '#a8473c', frau = false, breit = 0, brille = '' }: Gesicht, laune: Miene): string {
+export function gesicht({ haut = 'hell', auge = '#2b2a24', braue = '#4b362a', lippe = '#a8473c', frau = false, breit = 0, brille = '' }: Gesicht, laune: Miene): string {
   const [h, s, hals] = HAUT[haut], b = breit, blick = laune === 'schlecht' ? 1.1 : 0, zu = laune === 'schlecht' ? 1.15 : frau ? 1.75 : 1.85;
   const br = { gut: 'M26.6 33.6c2-1.9 5.4-2 7.4-.5M38.6 33.1c2-1.5 5.4-1.4 7.4.5', ruhig: 'M26.8 33.8c2-1.3 5-1.4 7-.3M38.8 33.5c2-1.1 5-1 7 .3', schlecht: 'M26.8 32.8c2.4-.6 5.2.3 7.2 1.9M38.6 34.7c2-1.6 4.8-2.5 7.2-1.9' }[laune];
   const mund = { gut: frau ? `<path d="M30.8 49.4c1.9-.8 3.7-.9 5.4-.3 1.7-.6 3.5-.5 5.4.3-1.5 2.9-3.3 4-5.4 4s-3.9-1.1-5.4-4Z" fill="${lippe}"/><path d="M32 49.9c2.7.8 5.7.8 8.4 0l-.6 1.3c-2.3.6-4.9.6-7.2 0Z" fill="#fffaf0"/>` : `<path d="M30 49.5c3.8 2.9 8.6 2.9 12.4 0" fill="none" stroke="#7a3a2c" stroke-width="1.5" stroke-linecap="round"/>`,
@@ -26,8 +26,8 @@ ${frau || laune === 'schlecht' ? `<path d="M27.3 37c1.6-1.9 4.4-1.9 5.9 0M39.5 3
 }
 const rund = (f: string): string => `<g fill="#fbf7ea" fill-opacity=".38" stroke="${f}" stroke-width="1.25"><circle cx="30" cy="38" r="5"/><circle cx="42.6" cy="38" r="5"/><path d="M35 37.3c.9-.7 1.7-.7 2.6 0M25 37l-4-1M47.6 37l4-1" fill="none"/></g>`;
 const horn = (f: string): string => `<g fill="#fbf7ea" fill-opacity=".35" stroke="${f}" stroke-width="1.7"><path d="M24.8 34.3h10.4v4.7c0 2.3-1.7 3.4-5.2 3.4s-5.2-1.1-5.2-3.4ZM37.4 34.3h10.4v4.7c0 2.3-1.7 3.4-5.2 3.4s-5.2-1.1-5.2-3.4Z"/><path d="M35.2 35.8h2.2M24.8 35.2l-4 .4M47.8 35.2l4 .4" fill="none"/></g>`;
-const rumpf = (f: string, d: string): string => `<path d="M2 88c.6-15 8-22 24-26l10.3 5 10.3-5c15 4 22.8 11 23.4 26Z" fill="${f}"/><path d="M12 72c-2.5 4.5-3.5 10-3.5 16M60 72c2.5 4.5 3.5 10 3.5 16" fill="none" stroke="${d}" stroke-width="1.1"/>`;
-const kragen = (f = '#f6efda'): string => `<path d="m28.3 57.5 8 11.5-8 5.5-7-12ZM44.2 57.5l-7.9 11.5 7.9 5.5 7.1-12Z" fill="${f}" stroke="#b9ab84" stroke-width=".6"/>`;
+export const rumpf = (f: string, d: string): string => `<path d="M2 88c.6-15 8-22 24-26l10.3 5 10.3-5c15 4 22.8 11 23.4 26Z" fill="${f}"/><path d="M12 72c-2.5 4.5-3.5 10-3.5 16M60 72c2.5 4.5 3.5 10 3.5 16" fill="none" stroke="${d}" stroke-width="1.1"/>`;
+export const kragen = (f = '#f6efda'): string => `<path d="m28.3 57.5 8 11.5-8 5.5-7-12ZM44.2 57.5l-7.9 11.5 7.9 5.5 7.1-12Z" fill="${f}" stroke="#b9ab84" stroke-width=".6"/>`;
 
 const FIGUREN: Record<MinisterNr, { hinten?: string; leib: string; g: Gesicht; vorn: string }> = {
   vahrenkamp: { hinten: '<path d="M17.5 47C14 25 20 10.5 36.5 10.5S59 25 55.2 47c-1.2 5-4.2 7.5-8 7.5H25.5c-3.8 0-6.8-2.5-8-7.5Z" fill="#8f6532"/>',
