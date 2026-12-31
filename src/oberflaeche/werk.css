@@ -36,5 +36,7 @@
 .einladung .zu { color: var(--tinte); } .einladung .zu:hover { color: #000; }
 body.karte-gross .einladung, body:is(.staat-offen, .welt-offen, .markt-offen) .einladung { visibility: hidden; }
 body.auskunft-offen .einladung { right: calc(var(--rand) + 32rem); }
+/* Darunter wartet, was sonst am rechten Rand liegt. */
+body:has(.einladung:not([hidden], .danach)) :is(.titelblatt, .ansichtskarte, .lb) { visibility: hidden; }
 @media (max-width: 1259px) { body:has(.einladung:not([hidden])) .offene-fragen { visibility: hidden; } body.pausiert:has(.einladung:not([hidden]))::after { display: none; } }
 @media (prefers-reduced-motion: reduce) { .einladung { animation: none; } }
