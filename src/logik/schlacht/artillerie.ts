@@ -19,7 +19,7 @@ export function lade(k: Schlacht, v: Verband): void {
   if (v.steht < 0) v.steht = k.takt;
   const steht = k.takt - v.steht;
   if (steht < takte(A.bereit) || (steht - takte(A.bereit)) % takte(A.pause) || schweigt(k, v)) return;
-  const m = karteVon(k), [zx, zy] = punkt(k, v.ziel), streu = hatBeobachter(k, v) ? A.streu : A.blind;
+  const m = karteVon(k), [zx, zy] = punkt(k, v.ziel), ein = Math.min(1, (k.takt - Math.max(v.seit, v.steht)) / takte(A.einschuss)), streu = hatBeobachter(k, v) ? A.streu + (A.genau - A.streu) * ein : A.blind;
   for (let i = 0; i < A.granaten; i++) {
     const x = Math.round(zx + (zufall(k) * 2 - 1) * streu), y = Math.round(zy + (zufall(k) * 2 - 1) * streu);
     if (x >= 0 && x < m.breite && y >= 0 && y < m.hoehe) k.granaten.push({ feld: y * m.breite + x, takt: k.takt + takte(A.flug) + i * 2, von: v.nr });

@@ -13,7 +13,7 @@ export const plaeneFuer = (k: Schlacht, s: Seite): string[] => Object.keys(karte
 /** Vor dem Gefecht entscheidet der Wurf, mittendrin die Lage: der Plan mit den kürzesten Wegen, jeder Trupp dort, wo er schon ist. */
 export function uebernimm(k: Schlacht, s: Seite, wahl: { wurf?: number; ohne?: string; fest?: string } = {}): void {
   const kopf = k.generaele[s], vorher = k.phase === 'aufstellung';
-  const namen = wahl.fest ? [wahl.fest] : plaeneFuer(k, s).filter(n => n !== wahl.ohne && (k.bruecke || !planVon(k, n).trupps[0].bruecke));
+  const moeglich = plaeneFuer(k, s).filter(n => k.bruecke || !planVon(k, n).trupps[0].bruecke), andere = moeglich.filter(n => n !== wahl.ohne), namen = wahl.fest ? [wahl.fest] : andere.length ? andere : moeglich;
   const name = vorher ? namen[Math.floor((wahl.wurf ?? 0) * namen.length)] : namen.map(n => ({ n, weg: teileEin(k, s, planVon(k, n)).weg })).sort((a, b) => a.weg - b.weg)[0].n;
   kopf.plan = name; kopf.trupps = teileEin(k, s, planVon(k, name)).trupps; kopf.neu = false;
   if (vorher) stelleAuf(k, s);

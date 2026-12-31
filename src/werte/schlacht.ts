@@ -127,7 +127,7 @@ export const KAMPF = {
   aufgerieben: 5, gedraenge: 1.25, /** Umkreis, in dem ein Verband niemanden vorbeilässt */ sperre: 3,
 };
 export const ARTILLERIE = {
-  weit: 22, nah: 5, pause: 5, granaten: 3, flug: 1.5, bereit: 6, /** Streuung in Feldern, mit und ohne Beobachter */ streu: 1.6, blind: 3,
+  weit: 22, nah: 5, pause: 5, granaten: 3, flug: 1.5, bereit: 6, /** Streuung in Feldern: am Anfang, nach `einschuss` Sekunden auf dasselbe Ziel und ohne Beobachter */ streu: 1.6, genau: 1.6, einschuss: 40, blind: 3,
   wirkung: 0.9, gebaeude: 22, /** Senkt den Wert der Stellung, solange der Beschuss dauert */ druck: 0.5, druckDauer: 7, moral: 0.4,
   /** Näher als so viele Felder an eigene Leute wird nicht geschossen */ schutz: 3.5,
 };
