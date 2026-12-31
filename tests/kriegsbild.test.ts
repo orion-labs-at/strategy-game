@@ -6,6 +6,7 @@ import { Kriegsbild } from '../src/ansicht/krieg/kriegsbild';
 import { Landhaut, Zug } from '../src/ansicht/krieg/kriegsland';
 import { fahne, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp, verhau } from '../src/ansicht/krieg/kriegsmodelle';
 import { abstand, type Kriegstafel } from '../src/ansicht/krieg/kriegsschilder';
+import type { Wirkung } from '../src/ansicht/schlacht/wirkung';
 import { Relief } from '../src/ansicht/relief';
 import { kriegsbild, type Kriegsauftrag, type Kriegsbildlage } from '../src/feldzugsicht';
 import { fuehreAus, neuePartie, profilVon, type Partie } from '../src/logik';
@@ -28,7 +29,7 @@ function krieg(startwert: number, monate: number, frieden = false, je = Math.rou
   return l;
 }
 const kriege = [20001, 20002, 20003, 6].map(s => krieg(s, 12)), alle = kriege.flat(), auftrag = (lage: Kriegsbildlage, mehr: Partial<Kriegsauftrag> = {}): Kriegsauftrag => ({ lage, schwebt: -1, wahl: -1, verbaende: [], ruhig: false, ...mehr });
-interface Innen { figuren: Map<string, { art: string; x: number; y: number }>; stellung: { x: number; y: number }[]; boegen: Map<string, Zug>; wege: Map<string, Zug | null>; tafeln: { tafeln: Kriegstafel[]; merk: Map<string, { platz: number; sicht: number }> } }
+interface Innen { figuren: Map<string, { art: string; x: number; y: number }>; stellung: { x: number; y: number }[]; boegen: Map<string, Zug>; wege: Map<string, Zug | null>; wirkung: Wirkung; land: { haut: Landhaut }; tafeln: { tafeln: Kriegstafel[]; merk: Map<string, { platz: number; sicht: number }> } }
 const innen = (b: Kriegsbild): Innen => b as unknown as Innen;
 /** Baut alles fertig, was sonst auf mehrere Bilder verteilt wird */
 function zeige(b: Kriegsbild, l: Kriegsbildlage, uhr: number, mehr: Partial<Kriegsauftrag> = {}, k: Karte = karte): void { for (let i = 0; i < 6; i++) b.stelle(l, k); b.zeichne(auftrag(l, mehr), uhr, 0.4, 0); }
@@ -67,6 +68,12 @@ describe('Kriegsbild', () => {
       for (const m of [innen(b).boegen, innen(b).wege]) for (const [name, z] of m) for (const q of z?.reihe(0.1) ?? []) expect(imLand(q.x, q.y), `Zug ${name} ${q.x} ${q.y}`).toBe(true);
       b.gibFrei();
     }
+  });
+  it('Auch wenn überall gestürmt wird, brennt nichts jenseits der gemalten Grenze', () => {
+    const b = neu(), w = innen(b).wirkung as unknown as Record<string, (...a: number[]) => void>, weg: string[] = []; let n = 0;
+    for (const [art, z] of [['brand', 2], ['einschlag', 1], ['trichter', 1]] as const) { const alt = w[art].bind(w); w[art] = (...a) => { n++; if (!imLand(a[0], a[z]) || innen(b).land.haut.drin(a[0], a[z]) <= 0) weg.push(`${art} ${a[0].toFixed(1)} ${a[z].toFixed(1)}`); alt(...a); }; }
+    const l = alle[0], sturm = { ...l, orte: l.orte.map(o => ({ ...o, umkaempft: true, sturm: true })) }; for (let i = 0; i < 40; i++) zeige(b, sturm, i * 0.7);
+    expect(n).toBeGreaterThan(1000); expect(weg).toEqual([]); b.gibFrei();
   });
   it('Bleibt auf jeder Stufe unter seiner Grenze', () => {
     for (const s of STUFENLISTE) {

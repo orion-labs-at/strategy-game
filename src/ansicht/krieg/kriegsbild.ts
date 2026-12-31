@@ -220,11 +220,13 @@ export class Kriegsbild {
   }
   /** Rauch und Einschläge um einen umkämpften Ort. Beim Sturm brennt es. */
   private gefecht(nr: number, x: number, y: number, sturm: boolean, t: number, ruhig: boolean): void {
-    const W = this.wirkung, ort = (i: number, r: number): P => { const a = streu(nr, i, 5) * 6.3; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; };
+    const W = this.wirkung, { karte: k, land } = this;
+    // Auch Feuer bleibt im Land: Liegt die Stelle dahinter, dreht sie sich um den Ort, bis sie passt.
+    const ort = (i: number, r: number): P => { for (let n = 0; n < 8; n++) { const a = streu(nr, i, 5) * 6.3 + n * 0.8, p = x + Math.cos(a) * r, q = y + Math.sin(a) * r; if (k.bezirk[Math.round(q) * k.breite + Math.round(p)] >= 0 && land!.haut.drin(p, q) > 0.15) return [p, q]; } return [x, y]; };
     for (let i = 0; i < 2; i++) { const [a, b] = ort(i, 0.42 + i * 0.2), h = this.boden(a, b); if (sturm || i === 0) W.brand(a, h - 0.02, b, t + i, sturm ? 0.42 : 0.22, ruhig); else W.saeule(a, h, b, t, 0.3, 0.6, 1.8); }
-    for (let i = 0; i < 4; i++) { const [a, b] = ort(i + 4, 0.55 + 0.35 * streu(nr, i, 8)); if (this.land!.haut.drin(a, b) > 0.15) W.trichter(a, b, 0.13, nr * 9 + i); }
+    for (let i = 0; i < 4; i++) { const [a, b] = ort(i + 4, 0.55 + 0.35 * streu(nr, i, 8)); W.trichter(a, b, 0.13, nr * 9 + i); }
     if (ruhig) return; const takt = sturm ? 1.5 : 2.6;
-    for (let i = 0; i < 2; i++) { const z = t / takt + i * 0.5, n = Math.floor(z), [a, b] = ort(n * 3 + i, 0.4 + 0.6 * streu(n, i, nr)); if (this.land!.haut.drin(a, b) > 0.15) W.einschlag(a, b, (z - n) * takt, sturm ? 0.42 : 0.32, n * 7 + i, false, this.relief.hoehe(a, b) < 0); }
+    for (let i = 0; i < 2; i++) { const z = t / takt + i * 0.5, n = Math.floor(z), [a, b] = ort(n * 3 + i, 0.4 + 0.6 * streu(n, i, nr)); W.einschlag(a, b, (z - n) * takt, sturm ? 0.42 : 0.32, n * 7 + i, false, this.relief.hoehe(a, b) < 0); }
   }
   /** Laster auf den Bändern. Je mehr fährt, desto dichter. Im Stau stehen sie. */
   private laster({ von, nach, wer, last }: Kriegsbildlage['wege'][number], t: number): void {
