@@ -10,7 +10,7 @@ import type { Kasten } from '../schilder';
 import { Wirkung } from '../schlacht/wirkung';
 import { strecke, sucheWeg } from '../strecken';
 import { Kriegsland, Zug, type Beule, type Ring } from './kriegsland';
-import { fahne, fuege, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp } from './kriegsmodelle';
+import { fahne, fuege, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp, verhau } from './kriegsmodelle';
 import { Kriegsschilder } from './kriegsschilder';
 import { Angriffspfeile, Nachschubbaender, type Band } from './kriegsspuren';
 
@@ -42,8 +42,8 @@ export class Kriegsbild {
   felder: readonly number[] = [];
   private readonly truppen = new Group(); private readonly stoff: Material; private readonly wirft: boolean; private readonly r: Record<string, Reihe>; private readonly wirkung: Wirkung;
   private readonly baender: Nachschubbaender; private readonly pfeile: Angriffspfeile; private readonly tafeln = new Kriegsschilder(); private land: Kriegsland | null = null; private haeuser: Mesh | null = null; private stein: Mesh | null = null;
-  private linie: Zug[] = []; private wege = new Map<string, Zug | null>(); private boegen = new Map<string, Zug>(); private plaetze = new Map<string, Ort3[]>(); private seit = new Map<string, number>(); private figuren = new Map<string, Figur>(); private stellung: { x: number; y: number; h: number; w: number; wir: boolean; voll: boolean; weg: boolean }[] = [];
-  private lage: Kriegsbildlage | null = null; private kartenstand = -1; private uhr: number | null = null; private ruhig = false; private kamera: Kamera | null = null;
+  private linie: Zug[] = []; private wege = new Map<string, Zug | null>(); private boegen = new Map<string, Zug>(); private plaetze = new Map<string, Ort3[]>(); private seit = new Map<string, number>(); private figuren = new Map<string, Figur>(); private stellung: { x: number; y: number; h: number; w: number; wir: boolean; voll: boolean; weg: boolean }[] = []; private draht: { x: number; y: number; h: number; w: number; weg: boolean }[] = [];
+  private lage: Kriegsbildlage | null = null; private kartenstand = -1; private stehen = ''; private uhr: number | null = null; private ruhig = false; private kamera: Kamera | null = null;
   /** Wofür Linie, Häuser, Bänder und Pfeile zuletzt gebaut wurden */
   private stand = { linie: null as unknown, haeuser: '', band: '', pfeil: '' };
 
@@ -55,7 +55,7 @@ export class Kriegsbild {
     this.r = {
       truppwir: new Reihe(g, trupp(false), 48, s, w), truppdie: new Reihe(g, trupp(true), 48, s, w), panzer: new Reihe(g, panzer(), 30, s, w), geschuetz: new Reihe(g, geschuetz(), 24, s, w), laster: new Reihe(g, laster(), 56, s, w),
       wir: new Reihe(g, fahne(0), 30, s, w), die: new Reihe(g, fahne(1), 30, s, w), lager: new Reihe(g, lager().geometrie(), 8, s, w), graben: new Reihe(g, graben().geometrie(), 56, s, false),
-      ...stufe !== 'einfach' && { postenwir: new Reihe(g, posten(false), 24, s, false), postendie: new Reihe(g, posten(true), 24, s, false) },
+      ...stufe !== 'einfach' && { postenwir: new Reihe(g, posten(false), 24, s, false), postendie: new Reihe(g, posten(true), 24, s, false), verhau: new Reihe(g, verhau().geometrie(), 24, s, false) },
     };
   }
   private boden(x: number, y: number): number { return Math.max(0.03, this.relief.hoehe(x, y)); }
@@ -94,7 +94,8 @@ export class Kriegsbild {
     for (let i = 1; i < orte.length; i++) {
       const [ax, ay] = alle[orte[i - 1]].ort, [bx, by] = alle[orte[i]].ort, l = Math.hypot(bx - ax, by - ay) || 1, dx = (bx - ax) / l, dy = (by - ay) / l, von = i === 1 ? 0.42 : 0, bis = i === orte.length - 1 ? 0.36 : 0, m = (b: number): P => [(ax + bx) / 2 + dy * b * l, (ay + by) / 2 - dx * b * l];
       const drin = (b: number): number => { const z = new Zug([[ax, ay], m(b), [bx, by]]).reihe(l / 8); return Math.min(0.3, ...z.map(q => this.land?.haut.drin(q.x, q.y) ?? 0)); };
-      let best = 0.1, wert = -9; for (const b of [0.1, -0.1, 0.22, -0.22, 0.34, -0.34, 0.48, -0.48]) { const w = drin(b) - Math.abs(b) * 0.3; if (w > wert + 0.01) { wert = w; best = b; } }
+      // Führt ein Pfeil über mehrere Orte, bleibt er dazwischen möglichst gerade. Sonst wird er zur Schlange.
+      let best = 0.1, wert = -9; for (const b of [...orte.length > 2 ? [0] : [], 0.1, -0.1, 0.22, -0.22, 0.34, -0.34, 0.48, -0.48]) { const w = drin(b) - Math.abs(b) * 0.3; if (w > wert + 0.01) { wert = w; best = b; } }
       if (i === 1) p.push([ax + dx * von, ay + dy * von]); p.push(m(best), [bx - dx * bis, by - dy * bis]);
     }
     const z = new Zug(p); this.boegen.set(auf, z); return z;
@@ -106,7 +107,8 @@ export class Kriegsbild {
   }
   private stelleHaeuser(l: Kriegsbildlage): void {
     const n = this.karte.breite, steht = l.zustand > K.haeuserBis ? [] : l.orte.map(o => ({ id: o.id, f: this.hausfeld(o) })).filter(o => o.f >= 0);
-    this.weg3(this.haeuser); this.weg3(this.stein); this.haeuser = this.stein = null; this.plaetze.clear(); this.felder = steht.map(o => o.f);
+    this.plaetze.clear(); const neu = `${steht.map(o => o.f).join()} ${l.mahnmal}`; if (neu === this.stehen) return;
+    this.stehen = neu; this.weg3(this.haeuser); this.weg3(this.stein); this.haeuser = this.stein = null; this.felder = steht.map(o => o.f);
     const fest = (form: BufferGeometry): Mesh => { const m = new Mesh(form, this.stoff); m.castShadow = this.wirft; m.receiveShadow = true; m.renderOrder = 3; this.truppen.add(m); return m; };
     if (steht.length) this.haeuser = fest(fuege(steht.map(({ id, f }) => { const x = f % n, y = Math.floor(f / n), h = [0, 0.3, -0.3].flatMap(a => [0, 0.3, -0.3].map(b => this.relief.hoehe(x + a, y + b))), hoch = id === 'burg' ? Math.max(...h) : h.reduce((s, v) => s + v, 0) / 9; return [ortsmodell(id)!.geometrie(), new Matrix4().makeRotationY(0.32).setPosition(x, Math.max(hoch, 0.06), y)] as const; })));
     if (l.mahnmal) { const [x, y] = l.mahnmal; this.stein = fest(mahnmal().geometrie()); this.stein.position.set(x, this.boden(x, y) + 0.02, y); this.stein.rotation.y = 0.32; }
@@ -120,8 +122,8 @@ export class Kriegsbild {
   }
   /** Gräben beiderseits der Linie. Im Fels, im Wasser und dicht an der Grenze gräbt niemand. */
   private stelleGraeben(l: Kriegsbildlage): void {
-    this.stellung = []; if (l.zustand !== 1) return; let i = 0;
-    for (const z of this.linie) for (const q of z.reihe(K.graben)) { i++; for (const seite of [-1, 1]) {
+    this.stellung = []; this.draht = []; if (l.zustand !== 1) return; let i = 0;
+    for (const z of this.linie) for (const q of z.reihe(K.graben)) { i++; if (i % 2 && [-0.4, 0, 0.4].every(k => this.frei(q.x + Math.sin(q.w) * k, q.y + Math.cos(q.w) * k, 0.3))) this.draht.push({ x: q.x, y: q.y, h: this.relief.hoehe(q.x, q.y) + 0.01, w: q.w + Math.PI / 2, weg: false }); for (const seite of [-1, 1]) {
       // Links in Laufrichtung steht der Gegner.
       const x = q.x + Math.cos(q.w) * K.vor * seite, y = q.y - Math.sin(q.w) * K.vor * seite, tx = Math.sin(q.w) * 0.36, ty = Math.cos(q.w) * 0.36;
       if (![-1, 0, 1].every(k => this.frei(x + tx * k, y + ty * k, 0.3)) || l.orte.some(o => Math.hypot(o.ort[0] - x, o.ort[1] - y) < 0.75)) continue;
@@ -130,7 +132,7 @@ export class Kriegsbild {
     } }
   }
   /** Wo ein Pfeil durchgeht, ist kein Graben. Sonst sähe er zerschnitten aus. */
-  private raeume(l: Kriegsbildlage): void { const p = l.pfeile.flatMap(q => this.bogen(q.orte).reihe(0.25)); for (const s of this.stellung) s.weg = p.some(q => Math.hypot(q.x - s.x, q.y - s.y) < 0.55); }
+  private raeume(l: Kriegsbildlage): void { const p = l.pfeile.flatMap(q => this.bogen(q.orte).reihe(0.25)); for (const s of [...this.stellung, ...this.draht]) s.weg = p.some(q => Math.hypot(q.x - s.x, q.y - s.y) < 0.55); }
   /** Freie Stellen rund um einen Ort, die besten zuerst: auf der Seite zum Gegner, oder mit `hinten` auf der anderen */
   private um(o: number, wer: Wer, hinten = false): Ort3[] {
     const auf = `${o} ${wer} ${hinten}`, da = this.plaetze.get(auf); if (da) return da;
@@ -193,6 +195,7 @@ export class Kriegsbild {
     for (const o of new Set(l.gruppen.filter(g => g.kessel).map(g => g.ort))) ring(o, 'kessel', 1.05); if (l.auftrag !== null) ring(l.auftrag, 'auftrag', 0.86); ring(a.wahl, 'wahl', 0.76); if (a.schwebt !== a.wahl) ring(a.schwebt, 'zeiger', 0.76);
     land.zeichne(dt, t, gross, nacht, l.zustand === 1 ? 0 : 1, ruhig, beulen, ringe); this.baender.zeichne(t, gross, nacht); this.pfeile.zeichne(ruhig ? 1e3 : uhr, gross, nacht);
     for (const s of this.stellung) { if (s.weg || Math.abs(land.haut.seite(s.x, s.y)) > 0.9) continue; r.graben.setze(s.x, s.h, s.y, s.w, s.wir ? WEISS : '#d9b48c'); if (s.voll) (s.wir ? r.postenwir : r.postendie)?.setze(s.x, s.h, s.y, s.w, s.wir ? EIGEN : '#fff1e0'); }
+    for (const d of this.draht) if (!d.weg) r.verhau?.setze(d.x, d.h, d.y, d.w);
     for (const w of l.wege) this.laster(w, t);
     for (const o of l.orte) {
       const [x, y] = o.ort, zeige = (wer: Wer, dx: number, dy: number, k: number): void => { const fx = x + dx, fy = y + dy; r[wer].setze(fx, this.boden(fx, fy), fy, 0.2 + (ruhig ? 0 : Math.sin(t * 1.3 + o.nr) * 0.1), WEISS, k * G2); };

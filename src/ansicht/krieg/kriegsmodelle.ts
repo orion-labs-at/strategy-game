@@ -43,6 +43,14 @@ export function graben(): Modell {
   for (let i = 0; i < 5; i++) m.quader(-0.4 + i * 0.2, -0.02, -0.17, 0.18, 0.045, 0.08, '#8a6f4c');
   return m;
 }
+/** Holzböcke mit Draht zwischen den Gräben, 0,8 breit */
+export function verhau(): Modell {
+  const m = new Modell(), H = '#6b4e33', D = '#3c4042';
+  for (const x of [-0.34, 0, 0.34]) m.balken([x, 0, -0.09], [x, 0.2, 0.07], 0.026, H).balken([x, 0, 0.09], [x, 0.2, -0.07], 0.026, H);
+  m.balken([-0.42, 0.15, 0], [0.42, 0.15, 0], 0.02, H);
+  for (const [y, z] of [[0.07, 0.07], [0.07, -0.07], [0.13, 0.04]]) m.balken([-0.42, y, z], [0.42, y + 0.012, z], 0.009, D);
+  return m;
+}
 /** Zelte, Kisten und Fässer: hier wird umgeladen. Gut ein halbes Feld groß */
 export function lager(): Modell {
   const m = new Modell();

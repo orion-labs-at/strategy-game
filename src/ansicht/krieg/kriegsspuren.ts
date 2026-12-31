@@ -59,7 +59,7 @@ export class Angriffspfeile extends Spur {
 const BAND = /* glsl */`
   uniform float uUhr, uGross, uNacht; varying vec4 vE; varying float vL, vQ, vDa;
   void main() {
-    float s = vE.x, a = abs(vE.y), w = fwidth(vE.y) + 0.01, wer = mod(vE.z, 2.0), lauf = floor(vE.z * 0.5 + 0.1), g = uGross; vec4 f;
+    float s = vE.x, a = abs(vE.y), w = fwidth(vE.y) + 0.01, sorte = floor(vE.z + 0.5), wer = mod(sorte, 2.0), lauf = floor(sorte * 0.5 + 0.1), g = uGross; vec4 f;
     if (lauf > 1.5) { float strich = step(fract(s / (0.36 * g)), 0.56); if (strich < 0.5) discard; f = vec4(mix(vec3(0.9, 0.14, 0.1), vec3(0.16, 0.03, 0.03), smoothstep(0.6, 0.6 + w, a)), 1.0 - smoothstep(0.92 - w, 0.92, a)); }
     else {
       vec3 farbe = wer < 0.5 ? vec3(0.1, 0.27, 0.46) : vec3(0.5, 0.23, 0.05); float k = fract((s - (lauf > 0.5 ? 0.0 : uUhr * 0.32) + a * 0.1) / ((lauf > 0.5 ? 0.17 : 0.42) * g)), wk = fwidth(s) / (0.42 * g) + 0.01;
@@ -71,9 +71,9 @@ const BAND = /* glsl */`
 const PFEIL = /* glsl */`
   uniform float uUhr, uGross, uNacht; varying vec4 vE; varying float vL, vQ, vDa;
   void main() {
-    float g = uGross, L = vL, da = L * vDa, s = vE.x, q = abs(vQ), rest = da - s, kopf = min(0.62 * g, L * 0.46), H = ${KRIEGSBILD.pfeilbreite.toFixed(2)} * g, b = H * (0.34 + 0.16 * s / L), wer = mod(vE.z, 2.0), art = floor(vE.z * 0.5 + 0.1);
+    float g = uGross, L = vL, da = L * vDa, s = vE.x, q = abs(vQ), rest = da - s, kopf = min(0.62 * g, L * 0.46), H = ${KRIEGSBILD.pfeilbreite.toFixed(2)} * g, b = H * (0.34 + 0.16 * s / L), sorte = floor(vE.z + 0.5), wer = mod(sorte, 2.0), art = floor(sorte * 0.5 + 0.1);
     // Abstand zum Rand der Pfeilform, innen über 0
-    float spitze = (H * rest / kopf - q) * kopf / sqrt(kopf * kopf + H * H), form = rest < kopf ? min(spitze, kopf - rest + max(0.0, b - q)) : b - q; form = min(form, s);
+    float spitze = (H * rest / kopf - q) * kopf / sqrt(kopf * kopf + H * H), hals = kopf - rest + max(0.0, b - q), form = rest < kopf ? (min(spitze, hals) < 0.0 ? -length(min(vec2(spitze, hals), 0.0)) : min(spitze, hals)) : b - q; form = min(form, s);
     float w = fwidth(form) + 0.003, innen = smoothstep(-w, 0.0, form + 0.035 * g);
     if (vE.w > 0.5) { float a = smoothstep(-0.05 * g, 0.06 * g, form) * 0.34 * (art > 0.5 ? 0.5 : 1.0); if (a < 0.01) discard; gl_FragColor = vec4(0.03, 0.05, 0.05, a); return; }
     if (innen < 0.01) discard;
@@ -82,7 +82,7 @@ const PFEIL = /* glsl */`
     f = mix(f, hell, smoothstep(0.5, 0.62, k) * (1.0 - smoothstep(0.86, 0.98, k)) * 0.8);
     if (wer > 0.5) { float st = abs(fract((s + vQ) / (0.2 * g)) - 0.5) * 2.0; f = mix(f, tief, smoothstep(0.62, 0.72, st) * 0.75); }
     float a = 1.0, rand = 1.0 - smoothstep(0.036 * g, 0.036 * g + w, form);
-    if (art > 1.5) { a = max(rand, 0.32); } else if (art > 0.5) { a = max(rand * 0.95, 0.5 + 0.2 * sin(uUhr * 3.2)) * (rest < kopf ? 1.0 : smoothstep(0.36, 0.4, abs(fract((s - uUhr * 0.25) / (0.4 * g)) - 0.5) * 2.0)); }
+    if (art > 1.5) { float z = fract((s + q * 0.85 - uUhr * 0.3) / (0.52 * g)); a = max(rand, rest < kopf ? 0.95 : mix(0.3, 0.95, smoothstep(0.0, 0.05, z) * (1.0 - smoothstep(0.6, 0.65, z)))); } else if (art > 0.5) { a = max(rand, 0.8 + 0.15 * sin(uUhr * 3.2)) * (rest < kopf ? 1.0 : 1.0 - smoothstep(0.64, 0.7, abs(fract((s - uUhr * 0.25) / (0.44 * g)) - 0.5) * 2.0)); }
     f = mix(f, vec3(1.0, 0.98, 0.9), rand); f = mix(f, vec3(0.04, 0.07, 0.09), 1.0 - smoothstep(-w, 0.0, form));
     gl_FragColor = vec4(f * (1.0 - 0.2 * uNacht), a * innen);
   }`;

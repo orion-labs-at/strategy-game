@@ -4,7 +4,7 @@ import { STUFEN, type Grafikstufe } from '../src/ansicht/grafikstufen';
 import { Kamera } from '../src/ansicht/kamera';
 import { Kriegsbild } from '../src/ansicht/krieg/kriegsbild';
 import { Landhaut, Zug } from '../src/ansicht/krieg/kriegsland';
-import { fahne, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp } from '../src/ansicht/krieg/kriegsmodelle';
+import { fahne, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp, verhau } from '../src/ansicht/krieg/kriegsmodelle';
 import { abstand, type Kriegstafel } from '../src/ansicht/krieg/kriegsschilder';
 import { Relief } from '../src/ansicht/relief';
 import { kriegsbild, type Kriegsauftrag, type Kriegsbildlage } from '../src/feldzugsicht';
@@ -56,7 +56,7 @@ describe('Land und Linie', () => {
 
 describe('Kriegsbild', () => {
   it('Jede Form hat Farbe, Licht, Richtung und keine kaputten Punkte', () => {
-    const formen: BufferGeometry[] = [trupp(false), trupp(true), posten(false), posten(true), panzer(), geschuetz(), laster(), fahne(0), fahne(1), fahne(2), graben().geometrie(), lager().geometrie(), mahnmal().geometrie(), ...ORTSBAUTEN.map(id => ortsmodell(id)!.geometrie())];
+    const formen: BufferGeometry[] = [trupp(false), trupp(true), posten(false), posten(true), panzer(), geschuetz(), laster(), fahne(0), fahne(1), fahne(2), graben().geometrie(), verhau().geometrie(), lager().geometrie(), mahnmal().geometrie(), ...ORTSBAUTEN.map(id => ortsmodell(id)!.geometrie())];
     for (const f of formen) for (const m of ['position', 'normal', 'color', 'licht']) { const a = f.attributes[m]; expect(a.count).toBe(f.attributes.position.count); expect((a.array as Float32Array).every(Number.isFinite)).toBe(true); }
     expect(ortsmodell('nuernberg')).toBeNull();
   });

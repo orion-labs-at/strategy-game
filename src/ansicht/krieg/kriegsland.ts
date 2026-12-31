@@ -35,11 +35,11 @@ function naechstes(x: number, y: number, st: Float32Array): { d: number; links: 
   return { d: Math.sqrt(best), links, s };
 }
 /** Stücke als x, y, dx, dy, Weg, 1 durch Länge im Quadrat. Der Weg ist in der Mitte jedes Zugs 0, damit er im knappen Bildformat genau bleibt. */
-const stuecke = (zuege: readonly (readonly { x: number; y: number }[])[]): Float32Array => {
+const stuecke = (zuege: readonly (readonly { x: number; y: number }[])[], zaehlt: (x: number, y: number) => boolean = () => true): Float32Array => {
   const l: number[] = [];
   for (const z of zuege) {
     let s = 0; for (let i = 1; i < z.length; i++) s -= Math.hypot(z[i].x - z[i - 1].x, z[i].y - z[i - 1].y) / 2;
-    for (let i = 1; i < z.length; i++) { const a = z[i - 1], dx = z[i].x - a.x, dy = z[i].y - a.y, q = dx * dx + dy * dy; if (q < 1e-9) continue; l.push(a.x, a.y, dx, dy, s, 1 / q); s += Math.sqrt(q); }
+    for (let i = 1; i < z.length; i++) { const a = z[i - 1], dx = z[i].x - a.x, dy = z[i].y - a.y, q = dx * dx + dy * dy; if (q < 1e-9) continue; if (zaehlt(a.x, a.y)) l.push(a.x, a.y, dx, dy, s, 1 / q); s += Math.sqrt(q); }
   }
   return new Float32Array(l);
 };
@@ -55,8 +55,8 @@ export class Landhaut {
     const [x0, y0, x1, y1] = fenster; this.breit = (x1 - x0) * FEIN; this.hoch = (y1 - y0) * FEIN;
     const n = this.breit * this.hoch; this.innen = new Float32Array(n); this.linie = new Float32Array(n).fill(-WEIT); this.weg = new Float32Array(n);
     // Dieselbe Grenze, die der Boden malt. Eigenes Land liegt immer links.
-    const nah = (p: { x: number; y: number }): boolean => p.x > x0 - 2 && p.x < x1 + 2 && p.y > y0 - 2 && p.y < y1 + 2;
-    const rand = stuecke(gebieteVon(karte, 0).zuege.filter(z => z.links >= 0 !== z.rechts >= 0 && z.punkte.some(nah)).map(z => z.links >= 0 ? z.punkte : [...z.punkte].reverse()));
+    const nah = (x: number, y: number): boolean => x > x0 - 3 && x < x1 + 3 && y > y0 - 3 && y < y1 + 3;
+    const rand = stuecke(gebieteVon(karte, 0).zuege.filter(z => z.links >= 0 !== z.rechts >= 0).map(z => z.links >= 0 ? z.punkte : [...z.punkte].reverse()), nah);
     this.jeder((x, y, i) => { const b = naechstes(x, y, rand), feld = karte.bezirk[Math.round(y) * karte.breite + Math.round(x)] >= 0; this.innen[i] = b.d > 0.5 ? (feld ? 1 : -1) * Math.min(b.d, WEIT) : b.d * b.links; });
   }
   jeder(f: (x: number, y: number, i: number) => void): void { const [x0, y0] = this.fenster; for (let j = 0, i = 0; j < this.hoch; j++) for (let k = 0; k < this.breit; k++, i++) f(x0 + (k + 0.5) / FEIN, y0 + (j + 0.5) / FEIN, i); }
@@ -66,7 +66,7 @@ export class Landhaut {
     this.jeder((x, y, i) => {
       if (this.innen[i] < -0.4) { neu[i] = -WEIT; return; }
       const b = naechstes(x, y, st); this.weg[i] = b.s; if (b.d < 0.6) { neu[i] = b.d * b.links; return; }
-      let wir = 99, die = 99; for (const o of orte) { const d = Math.hypot(o.ort[0] - x, o.ort[1] - y); if (o.wer === 'wir') wir = Math.min(wir, d); else die = Math.min(die, d); }
+      let wir = 1e4, die = 1e4; for (const o of orte) { const dx = o.ort[0] - x, dy = o.ort[1] - y, d = dx * dx + dy * dy; if (o.wer === 'wir') wir = Math.min(wir, d); else die = Math.min(die, d); }
       neu[i] = (die < wir ? 1 : -1) * Math.min(WEIT, b.d);
     });
     this.linie = neu;
@@ -109,7 +109,7 @@ export class Kriegsland {
   /** Neue Linien. Die alte wandert hinüber, statt zu springen. */
   ziehe(lage: Kriegsbildlage, sofort: boolean): Zug[] {
     const { haut: h, bild } = this, zuege = lage.linien.filter(l => l.length > 1).map(l => new Zug(l)), t = this.misch, alt = h.linie, t4 = bild.image.data as unknown as Uint16Array, H = DataUtils.toHalfFloat, vorher = this.vorher ?? alt;
-    const gerade = this.gezogen ? alt.map((v, i) => vorher[i] + (v - vorher[i]) * t) : null; h.ziehe(zuege.map(z => z.reihe(0.2)), lage.orte);
+    const gerade = this.gezogen ? alt.map((v, i) => vorher[i] + (v - vorher[i]) * t) : null; h.ziehe(zuege.map(z => z.reihe(0.3)), lage.orte);
     this.vorher = gerade ?? h.linie; for (let i = 0; i < h.linie.length; i++) { t4[i * 4] = H(h.linie[i]); t4[i * 4 + 1] = H(h.weg[i]); t4[i * 4 + 2] = H(h.innen[i]); t4[i * 4 + 3] = H(this.vorher[i]); }
     this.misch = sofort || !gerade ? 1 : 0; this.gezogen = true; bild.needsUpdate = true; return zuege;
   }
