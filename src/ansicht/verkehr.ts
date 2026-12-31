@@ -8,13 +8,15 @@ import { leuchtstoff, type Licht } from './licht';
 import { Modell } from './modell';
 import { BRUECKENHOEHE, streu, type Relief } from './relief';
 import { gleisnetz, schiffsweg, SCHRITT, strassen, verkehrsmenge, type Gleisnetz, type Strecke } from './strecken';
+import { DECKE, naechster, SPUR, type Trasse } from './trasse';
 
-/** Strecke mit Fahrbahnhöhe an jedem Stützpunkt */
-interface Bahn extends Strecke { h: Float32Array }
-interface Ort { x: number; y: number; h: number; blick: number; neigung: number }
+/** Strecke mit Fahrbahnhöhe an jedem Stützpunkt. Auf Straßen dazu, wie weit rechts dort gefahren wird und ob überhaupt: 0 heißt gesperrt. */
+interface Bahn extends Strecke { h: Float32Array; seite?: Float32Array; offen?: Float32Array }
+interface Ort { x: number; y: number; h: number; blick: number; neigung: number; seite: number; offen: number }
 
 const LACK = ['#8c3b2e', '#3f6f8f', '#5f7f52', '#c9a24a', '#6f6a60', '#d8cfb8'].map(f => new Color(f)), WAGENLACK = ['#5b8fa3', '#b4482f', '#e8dfc6', '#6f8f6a', '#33383a'].map(f => new Color(f)), HELL = new Color('#ffffff');
-const TEMPO = { laster: 0.62, zug: 1.15, kahn: 0.22 }, WAGEN = 7, ABSTAND = 0.37;
+const RECHTS = 0.085, SCHNELL = 26;
+const TEMPO = { laster: 0.62, autobahn: 1.7, zug: 1.15, kahn: 0.22 }, WAGEN = 7, ABSTAND = 0.37;
 const HOCH = new Vector3(0, 1, 0), QUER = new Vector3(1, 0, 0), M = new Matrix4(), Q = new Quaternion(), Q2 = new Quaternion(), V = new Vector3(), G = new Vector3();
 
 /** Lastwagen, Züge und Kähne. Zahl und Menge folgen den echten Werten des letzten Monats, die Fahrt selbst ist nur Bild. */
@@ -27,7 +29,10 @@ export class Verkehr {
   private readonly kaehne: Schwarm[];
   private readonly brueckenstoff;
   private bruecken: Mesh | null = null;
+  /** Die alten Straßen und was daraus wird, wo die Autobahn auf ihnen liegt */
+  private alte: Bahn[] = [];
   private strassen: Bahn[] = [];
+  private autobahn: { lage: Trasse; beton: number; erde: number; offen: boolean; bahn: Bahn } | null = null;
   private netz: Gleisnetz | undefined;
   private linien: Bahn[] = [];
   private fluss: Bahn | null = null;
@@ -42,7 +47,7 @@ export class Verkehr {
     const stoff = leuchtstoff(licht, 'fahrzeug'), schwarm = (m: Modell, platz: number) => new Schwarm(this.gruppe, m.geometrie(), stoff, platz);
     this.brueckenstoff = stoff;
     this.laster = schwarm(lastwagen(), 48);
-    this.wagen = schwarm(kleinwagen(), 24);
+    this.wagen = schwarm(kleinwagen(), 48);
     this.lok = schwarm(lokomotive(), 10);
     this.anhaenger = [kohlewagen(), gueterwagen(), personenwagen()].map(m => schwarm(m, 40));
     this.kaehne = ['#2e3032', '#c9a94e', '#a59c88'].map(f => schwarm(kahn(f), 4));
@@ -56,7 +61,8 @@ export class Verkehr {
     if (!karte.staedte.length) return;
     if (this.stand < 0) { const f = schiffsweg(karte); this.fluss = f && { ...f, h: new Float32Array(f.punkte.length) }; }
     this.stand = karte.stand;
-    this.strassen = strassen(karte).map(s => ({ ...s, h: Float32Array.from(s.punkte, p => this.relief.gehhoehe(p.x, p.y) + 0.012) }));
+    this.strassen = this.alte = strassen(karte).map(s => ({ ...s, h: Float32Array.from(s.punkte, p => this.relief.gehhoehe(p.x, p.y) + 0.012) }));
+    this.autobahn = null;
     this.netz = gleisnetz(karte, this.netz, belegt);
     this.linien = this.netz.linien.map(s => ({ ...s, h: this.schienenhoehe(s, karte) }));
     this.baueBruecken();
@@ -69,11 +75,13 @@ export class Verkehr {
   }
 
   private baueBruecken(): void {
-    const m = new Modell(), da = new Set<string>();
+    const m = new Modell(), da: { x: number; y: number; l: Bahn }[] = [];
+    const luft = (l: Bahn, i: number) => { const p = l.punkte[i]; return p ? l.h[i] - this.relief.hoehe(p.x, p.y) : 0; };
     for (const l of this.linien) for (let i = 1; i < l.punkte.length; i++) {
-      const a = l.punkte[i - 1], b = l.punkte[i], frei = l.h[i] - this.relief.hoehe(b.x, b.y), nass = [-3, 0, 3].some(k => { const p = l.punkte[i + k]; return p && this.relief.hoehe(p.x, p.y) < 0.06; }), name = `${Math.round(b.x * 6)}:${Math.round(b.y * 6)}`;
-      if (!nass || frei < 0.05 || da.has(name)) continue;
-      da.add(name);
+      const a = l.punkte[i - 1], b = l.punkte[i], frei = luft(l, i), nass = [-3, -2, -1, 0, 1, 2, 3].some(k => { const p = l.punkte[i + k]; return p && this.relief.hoehe(p.x, p.y) < 0.06; });
+      // Am Ufer keine einzelnen Stücke, und wo zwei Linien dieselbe Brücke nehmen, baut die zweite erst wieder, wo sie abzweigt.
+      if (!nass || Math.max(luft(l, i - 1), frei, luft(l, i + 1)) < 0.09 || da.some(d => d.l !== l && Math.hypot(d.x - b.x, d.y - b.y) < 0.16)) continue;
+      da.push({ x: b.x, y: b.y, l });
       m.balken([a.x, l.h[i - 1] - 0.04, a.y], [b.x, l.h[i] - 0.04, b.y], 0.06, '#6b6f70');
       const dx = (b.y - a.y) / SCHRITT * 0.085, dy = -(b.x - a.x) / SCHRITT * 0.085;
       for (const s of [-1, 1]) m.balken([a.x + dx * s, l.h[i - 1] + 0.0, a.y + dy * s], [b.x + dx * s, l.h[i] + 0.0, b.y + dy * s], 0.03, '#8c4a38');
@@ -86,11 +94,32 @@ export class Verkehr {
     if (m.hoehe) this.gruppe.add(this.bruecken);
   }
 
+  /** Wo die Autobahn liegt, rollt alles auf ihr: höher, weiter rechts und auf ihrer Linie. Um den Bagger herum fährt niemand. */
+  private lege(f: Omit<NonNullable<Verkehr['autobahn']>, 'bahn'>): void {
+    const { punkte, h } = f.lage, bahn = { punkte: [...punkte], laenge: (punkte.length - 1) * SCHRITT, felder: [], h: Float32Array.from(h, w => w + DECKE + 0.004) };
+    this.autobahn = { ...f, bahn };
+    this.strassen = this.alte.map(s => {
+      const seite = new Float32Array(s.punkte.length).fill(RECHTS), offen = new Float32Array(s.punkte.length).fill(1), hoehe = s.h.slice();
+      const neu = s.punkte.map((p, k) => {
+        const i = naechster(punkte, p.x, p.y), weit = Math.hypot(punkte[i].x - p.x, punkte[i].y - p.y);
+        if (weit > 0.8 || (i === 0 || i === punkte.length - 1) && weit > 0.11) return p;
+        offen[k] = i <= f.beton || i > f.erde + 3 ? 1 : 0;
+        if (i > f.erde + 1) return p;
+        seite[k] = SPUR.aussen; hoehe[k] = bahn.h[i];
+        // Auf die Linie der Autobahn geschoben, ohne vor oder zurück zu springen
+        const a = punkte[Math.max(0, i - 1)], b = punkte[Math.min(punkte.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, t = ((p.x - punkte[i].x) * (b.x - a.x) + (p.y - punkte[i].y) * (b.y - a.y)) / l;
+        return { x: punkte[i].x + (b.x - a.x) / l * t, y: punkte[i].y + (b.y - a.y) / l * t };
+      });
+      return { ...s, punkte: neu, h: hoehe, seite, offen };
+    });
+  }
+
   private bei(b: Bahn, s: number): Ort {
     const t = Math.max(0, Math.min(b.punkte.length - 1.001, s / SCHRITT)), i = Math.floor(t), u = t - i, p = b.punkte[i], q = b.punkte[i + 1];
     // Über drei Stützpunkte hinweg gepeilt, damit sich nichts ruckartig dreht
     const v = b.punkte[Math.max(0, i - 1)], w = b.punkte[Math.min(b.punkte.length - 1, i + 2)], dh = b.h[Math.min(b.h.length - 1, i + 2)] - b.h[Math.max(0, i - 1)];
-    return { x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u, h: b.h[i] + (b.h[i + 1] - b.h[i]) * u, blick: Math.atan2(w.x - v.x, w.y - v.y), neigung: Math.atan2(dh, Math.hypot(w.x - v.x, w.y - v.y)) };
+    return { x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u, h: b.h[i] + (b.h[i + 1] - b.h[i]) * u, blick: Math.atan2(w.x - v.x, w.y - v.y), neigung: Math.atan2(dh, Math.hypot(w.x - v.x, w.y - v.y)),
+      seite: b.seite ? b.seite[i] + (b.seite[i + 1] - b.seite[i]) * u : RECHTS, offen: b.offen ? b.offen[i] + (b.offen[i + 1] - b.offen[i]) * u : 1 };
   }
 
   /** Setzt ein Fahrzeug, `seite` nach rechts versetzt. `zurueck` fährt gegen die Laufrichtung der Strecke. */
@@ -101,7 +130,9 @@ export class Verkehr {
   }
 
   /** `anteil` dünnt auf schwachen Rechnern nur die Lastwagen aus. */
-  zeichne(lage: Uebersicht, sekunden: number, anteil: number): void {
+  zeichne(lage: Uebersicht, sekunden: number, anteil: number, fahrbahn: Omit<NonNullable<Verkehr['autobahn']>, 'bahn'> | null = null): void {
+    const f0 = this.autobahn;
+    if (fahrbahn && !(f0 && f0.lage === fahrbahn.lage && f0.beton === fahrbahn.beton && f0.erde === fahrbahn.erde && f0.offen === fahrbahn.offen)) this.lege(fahrbahn);
     const alle = [this.laster, this.wagen, this.lok, ...this.anhaenger, ...this.kaehne], ziel = this.strassen.length ? verkehrsmenge(lage.staat) : { laster: 0, zuege: 0, kaehne: 0 };
     ziel.laster = Math.round(ziel.laster * anteil);
     this.zeit += sekunden;
@@ -119,8 +150,15 @@ export class Verkehr {
       for (let i = 0; i < Math.ceil(this.menge.laster); i++) {
         const wurf = (i * 0.618034 + 0.31) % 1 * gesamt, b = this.strassen[enden.findIndex(e => e > wurf)], tempo = TEMPO.laster * (0.85 + 0.3 * streu(i, 1, 200)), weg = (this.zeit * tempo + streu(i, 2, 200) * 2 * b.laenge) % (2 * b.laenge);
         const zurueck = weg > b.laenge, s = zurueck ? 2 * b.laenge - weg : weg, rand = Math.min(1, Math.max(0, (Math.min(s, b.laenge - s) - 0.55) * 4)), klein = i % 4 === 3;
-        if (rand > 0) this.stelle(klein ? this.wagen : this.laster, this.bei(b, s), zurueck, 0.085, rand * da(i, this.menge.laster) * (klein ? 1.15 : 1.2), klein ? WAGENLACK[i % WAGENLACK.length] : LACK[i % LACK.length]);
+        const o = this.bei(b, s);
+        if (rand * o.offen > 0) this.stelle(klein ? this.wagen : this.laster, o, zurueck, o.seite, rand * o.offen * da(i, this.menge.laster) * (klein ? 1.15 : 1.2), klein ? WAGENLACK[i % WAGENLACK.length] : LACK[i % LACK.length]);
       }
+    }
+    // Nach der Einweihung: Kleinwagen auf der linken Spur, alle gleich schnell, sonst führen sie ineinander.
+    const a = this.autobahn;
+    if (a?.offen) for (let i = 0; i < Math.round(SCHNELL * anteil); i++) {
+      const lang = a.bahn.laenge, zurueck = i % 2 > 0, je = Math.round(SCHNELL * anteil) / 2, weg = (this.zeit * TEMPO.autobahn + (Math.floor(i / 2) + streu(i, 3, 200) * 0.6) / je * lang) % lang, s = zurueck ? lang - weg : weg, rand = Math.min(1, Math.max(0, Math.min(s, lang - s) * 3));
+      if (rand > 0) this.stelle(this.wagen, this.bei(a.bahn, s), zurueck, SPUR.innen, rand * 1.15, WAGENLACK[(i * 3 + (i >> 2)) % WAGENLACK.length]);
     }
     for (let i = 0; i < Math.ceil(this.menge.zuege) && this.linien.length; i++) {
       const b = this.linien[[0, 1, 0, 1, 2, 0, 1][i % 7] % this.linien.length], lang = b.laenge - 0.2, weg = (this.zeit * TEMPO.zug * (0.9 + 0.2 * streu(i, 4, 200)) + (i * 0.37 + 0.1) % 1 * 2 * lang) % (2 * lang), zurueck = weg > lang, kopf = zurueck ? 2 * lang - weg : weg, art = i % 3, groesse = da(i, this.menge.zuege) * 1.15;

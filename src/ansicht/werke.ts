@@ -2,9 +2,10 @@ import { DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Me
 import type { Karte, Werk, Werkbild } from '../schnittstelle';
 import { baustellenschatten, leuchtstoff, type Licht } from './licht';
 import { Modell } from './modell';
+import type { Punkt } from './kamera';
 import type { Relief } from './relief';
-import { strassen } from './strecken';
-import { fernsehturm, kran, messe, messebaustelle, schalung, strassenbau, TURM, turmbaustelle } from './werkmodelle';
+import { linie, naechster, plaetze, trasse, type Platz, type Trasse } from './trasse';
+import { autobahn, baggerstelle, betonBis, fernsehturm, kran, messe, messebaustelle, raststaette, schalung, streckenbaustelle, TURM, turmbaustelle, ueberfuehrung } from './werkmodelle';
 
 /* Die großen Werke auf der Karte. Hier entsteht nur das Bild: Wie weit eines ist, sagt `Werkbild`, und eine Zahl schneidet das Modell zu. */
 
@@ -20,7 +21,7 @@ export interface Werkauftrag {
 /** Was sich auf der Baustelle bewegt. `stelle` sagt, ob es bei diesem Fortschritt noch zu sehen ist. */
 interface Geraet { modell: Modell; stelle(netz: Mesh, fortschritt: number, lauf: number): boolean }
 interface Bauplan {
-  /** null: Vom Werk selbst ist noch nichts zu sehen */
+  /** null: liegt auf keinem Feld, siehe `trasse.ts` */
   werk: ((m: Modell) => void) | null;
   baustelle: (m: Modell) => Geraet | null;
   /** Bis zu diesem Fortschritt liegen Bretter und Bagger da. */
@@ -42,7 +43,7 @@ export const WERKPLAN: Record<Werk, Bauplan> = {
     werk: messe, bis: 0.86, hoehe: 1.45, breite: 1.4,
     baustelle: m => { messebaustelle(m); const modell = kran(m, -0.95, -0.02, 1.15); return { modell, stelle: (n, f, lauf) => { n.position.set(-0.95, 1.1, -0.02); n.rotation.y = 0.9 + Math.sin(lauf * 0.21) * 0.8; return f < 0.72; } }; },
   },
-  autobahn: { werk: null, bis: 1, hoehe: 0.3, breite: 0.5, baustelle: m => { strassenbau(m); return null; } },
+  autobahn: { werk: null, bis: 0.97, hoehe: 0.3, breite: 0.5, baustelle: m => { streckenbaustelle(m); return null; } },
 };
 
 /** Vom bezahlten Anteil zum Stand des Modells */
@@ -55,8 +56,6 @@ export function modellstand(was: Werk, anteil: number): number {
 
 /** So schnell folgt das Bild einer neuen Monatsrate. */
 const FOLGT = 1.6;
-/** Die Autobahn beginnt so viele Stützpunkte hinter der Stadt, so weit neben der alten Straße. */
-const ANFANG = 9, NEBEN = 0.42;
 const EINS = new Matrix4();
 
 /** Ein Modell, das bis zu einem Fortschritt gebaut ist. Den Fortschritt trägt `schnitt`, das Modell selbst bleibt, wie es ist. */
@@ -70,16 +69,17 @@ export function rohbau(bau: (m: Modell) => void, stoff: Material, schatten: Mate
   return netz;
 }
 
-/** Mitte der Baustelle in Feldern. Die Autobahn beginnt neben der alten Straße von Hannover nach Frankfurt. */
-export function werkort(w: Werkbild, karte: Karte): { x: number; y: number } {
+const LEER: Platz = { rast: -1, bruecke: [] };
+/** Mitte des Bauplatzes in Feldern. Die Autobahn zeigt erst, wo gebaggert wird, und am Ende ihr schönstes Stück vor der Raststätte. */
+export function werkort(w: Werkbild, karte: Karte): Punkt {
   const n = karte.breite, seite = Math.sqrt(w.felder.length);
   if (w.feld >= 0) return { x: w.feld % n + (seite - 1) / 2, y: Math.floor(w.feld / n) + (seite - 1) / 2 };
-  const [von, nach] = ['Hannover', 'Frankfurt'].map(name => karte.staedte.find(s => s.name === name)!.feld), s = strassen(karte).find(({ felder }) => [von, nach].every(f => f === felder[0] || f === felder.at(-1)));
-  const punkte = s ? s.felder[0] === von ? s.punkte : [...s.punkte].reverse() : [{ x: von % n + 1, y: Math.floor(von / n) + 1 }, { x: von % n + 1, y: Math.floor(von / n) + 2 }], i = Math.min(ANFANG, punkte.length - 2), a = punkte[i], b = punkte[i + 1], l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-  return { x: a.x + (b.y - a.y) / l * NEBEN, y: a.y - (b.x - a.x) / l * NEBEN };
+  const weg = linie(karte), l = weg.length - 1, { rast } = plaetze(karte, weg, LEER), stadt = karte.staedte.find(s => s.name === 'Hannover');
+  if (l < 1) return stadt ? { x: stadt.x, y: stadt.y + 1 } : { x: n / 2, y: n / 2 };
+  return weg[w.fortschritt < 1 ? Math.round(baggerstelle(modellstand(w.was, w.fortschritt)) * l) : rast < 0 ? Math.round(l / 2) : Math.max(0, naechster(weg, rast % n, Math.floor(rast / n)) - 5)];
 }
 
-interface Stand { was: Werk; feld: number; gruppe: Group; netz: InstancedMesh | null; schnitt: InstancedBufferAttribute; baustelle: Mesh; geraet: { netz: Mesh; stelle: Geraet['stelle'] } | null; zeigt: number; lauf: number; fertig: boolean }
+interface Stand { was: Werk; feld: number; gruppe: Group; netz: InstancedMesh | null; schnitt: InstancedBufferAttribute; baustelle: Mesh; geraet: { netz: Mesh; stelle: Geraet['stelle'] } | null; zeigt: number; lauf: number; fertig: boolean; einweihen: boolean; lage: Trasse | null }
 
 export class Werke {
   readonly gruppe = new Group();
@@ -87,6 +87,12 @@ export class Werke {
   private readonly bretter: Material;
   private readonly schatten: Material;
   private readonly alle: Stand[] = [];
+  /** Der Weg der Autobahn, solange es eine gibt, und was an ihm steht */
+  private weg: readonly Punkt[] = [];
+  private platz = LEER;
+  private lage: Trasse | null = null;
+  private frei: readonly number[] = [];
+  private stand = -1;
   private erst = true;
   private breite = 1;
 
@@ -100,13 +106,34 @@ export class Werke {
     this.schatten = baustellenschatten(l);
   }
 
+  /** Felder, die sich die Autobahn für Raststätte und Überführung wünscht. Bäume und Gleise machen dort Platz, gebaut werden darf trotzdem. */
+  wuensche(werke: readonly Werkbild[], karte: Karte): readonly number[] {
+    if (karte.stand === this.stand || !werke.some(w => w.feld < 0)) return this.frei;
+    this.stand = karte.stand;
+    const erst = !this.weg.length;
+    this.weg = linie(karte);
+    const { rast, bruecke } = this.platz = this.weg.length ? plaetze(karte, this.weg, this.platz) : LEER, neu = [...rast < 0 ? [] : [rast], ...bruecke];
+    return this.frei = !erst && neu.join() === this.frei.join() ? this.frei : neu;
+  }
+
+  /** Legt die Autobahn neu über die Karte, immer nachdem sich Häuser oder Gleise geändert haben */
+  verlege(karte: Karte, gleise: readonly (readonly Punkt[])[]): void { this.lage = this.weg.length ? trasse(karte, this.relief, this.weg, gleise) : null; }
+
+  /** Was der Verkehr von der Autobahn wissen muss: Bis `beton` rollt es auf ihr, bis `erde` wird gebaut, und erst nach der Einweihung kommen die schnellen Wagen. */
+  get fahrbahn(): { lage: Trasse; beton: number; erde: number; offen: boolean } | null {
+    const s = this.alle.find(x => x.feld < 0), l = (this.lage?.punkte.length ?? 0) - 1;
+    return s && this.lage ? { lage: this.lage, beton: Math.floor(betonBis(s.zeigt) * l), erde: Math.ceil(baggerstelle(s.zeigt) * l), offen: s.fertig && !s.einweihen } : null;
+  }
+
   zeichne({ werke, karte, sekunden, spielsekunden, ruhig }: Werkauftrag): void {
     this.breite = karte.breite;
     for (const w of werke) {
       const s = this.alle.find(x => x.was === w.was && x.feld === w.feld) ?? this.baue(w, karte), plan = WERKPLAN[w.was], soll = modellstand(w.was, w.fortschritt), sofort = this.erst || ruhig;
       const weg = soll - s.zeigt, neu = sofort || Math.abs(weg) < 0.0004 ? soll : s.zeigt + weg * (1 - Math.exp(-sekunden * FOLGT)), fertig = w.fertig !== null && w.fortschritt >= 1;
+      s.einweihen = w.einweihen;
       if (neu !== s.zeigt || fertig !== s.fertig) { s.zeigt = neu; s.fertig = fertig; s.schnitt.setXY(0, fertig ? 0.9 : 0.15, neu); s.schnitt.needsUpdate = true; }
       s.baustelle.visible = neu < plan.bis;
+      if (w.feld < 0 && this.lage) this.baueBahn(s, this.lage);
       if (!s.geraet) continue;
       if (!w.ruht && !ruhig) s.lauf += spielsekunden;
       s.geraet.netz.visible = s.geraet.stelle(s.geraet.netz, neu, s.lauf);
@@ -114,19 +141,44 @@ export class Werke {
     this.erst = false;
   }
 
-  /** Welches Werk auf diesem Feld steht. Bei der Autobahn ist es das Bauschild. */
+  /** Welches Werk auf diesem Feld steht. Bei der Autobahn zählt jedes Feld, auf dem schon gebaut wird. */
   auf(feld: number): Werk | null {
-    const x = feld % this.breite, y = Math.floor(feld / this.breite);
-    return this.alle.find(({ gruppe: { position: p } }) => feld >= 0 && Math.max(Math.abs(p.x - x), Math.abs(p.z - y)) < 0.55)?.was ?? null;
+    const x = feld % this.breite, y = Math.floor(feld / this.breite), f = this.fahrbahn;
+    if (feld < 0) return null;
+    if (f && (this.platz.rast === feld && f.beton >= this.stelleBei(feld) || f.lage.punkte.some((p, i) => i <= f.erde && Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5))) return 'autobahn';
+    return this.alle.find(({ feld: hier, gruppe: { position: p } }) => hier >= 0 && Math.max(Math.abs(p.x - x), Math.abs(p.z - y)) < 0.55)?.was ?? null;
   }
+  private stelleBei(feld: number): number { return naechster(this.lage?.punkte ?? [], feld % this.breite, Math.floor(feld / this.breite)); }
 
   /** Hohe Dinge, denen die Ortsschilder ausweichen */
   hohes(): { x: number; y: number; fuss: number; hoehe: number; breite: number }[] {
-    return this.alle.map(({ was, gruppe: { position: p }, zeigt }) => ({ x: p.x, y: p.z, fuss: p.y, hoehe: Math.max(0.3, WERKPLAN[was].hoehe * Math.min(1, zeigt * 1.2)), breite: WERKPLAN[was].breite }));
+    const f = this.fahrbahn, ort = (x: number, y: number, hoehe: number, breite: number) => ({ x, y, fuss: this.relief.hoehe(x, y), hoehe, breite });
+    return this.alle.flatMap(({ was, feld, baustelle, gruppe: { position: p }, zeigt }) => feld >= 0 ? [{ x: p.x, y: p.z, fuss: p.y, hoehe: Math.max(0.3, WERKPLAN[was].hoehe * Math.min(1, zeigt * 1.2)), breite: WERKPLAN[was].breite }]
+      : f ? [...baustelle.visible ? [ort(baustelle.position.x, baustelle.position.z, 0.3, 0.5)] : [], ...this.frei.filter(x => f.beton >= this.stelleBei(x)).map(x => ort(x % this.breite, Math.floor(x / this.breite), 0.42, 0.5))] : []);
   }
 
   /** Helle Flecken am Boden bei Nacht. Auf der Baustelle ist Feierabend. */
-  lichter(): { x: number; y: number; z: number; staerke: number }[] { return this.alle.filter(s => s.fertig).map(({ gruppe: { position: p } }) => ({ x: p.x, y: p.y, z: p.z, staerke: 1.5 })); }
+  lichter(): { x: number; y: number; z: number; staerke: number }[] {
+    const { rast } = this.platz, x = rast % this.breite, z = Math.floor(rast / this.breite);
+    return this.alle.filter(s => s.fertig && (s.feld >= 0 || rast >= 0)).map(({ feld, gruppe: { position: p } }) => feld >= 0 ? { x: p.x, y: p.y, z: p.z, staerke: 1.5 } : { x, y: this.relief.hoehe(x, z), z, staerke: 1.1 });
+  }
+
+  /** Fahrbahn, Überführung und Raststätte in einem Netz. Neu gebaut wird es nur, wenn sich ihr Weg geändert hat. */
+  private baueBahn(s: Stand, lage: Trasse): void {
+    const { punkte, quer, h } = lage, l = punkte.length - 1, { rast, bruecke } = this.platz, n = this.breite, i = Math.round(baggerstelle(s.zeigt) * l);
+    if (s.baustelle.visible) { s.baustelle.position.set(punkte[i].x, h[i] + 0.03, punkte[i].y); s.baustelle.rotation.y = Math.atan2(-quer[i][1], quer[i][0]); }
+    if (s.lage === lage) return;
+    s.lage = lage;
+    if (s.netz) { s.gruppe.remove(s.netz); s.netz.geometry.dispose(); s.netz.dispose(); }
+    s.gruppe.add(s.netz = rohbau(m => {
+      const x = rast % n, z = Math.floor(rast / n), k = rast < 0 ? -1 : naechster(punkte, x, z), seite = k < 0 ? 0 : (x - punkte[k].x) * quer[k][0] + (z - punkte[k].y) * quer[k][1], hoch = this.relief.hoehe(x, z) + 0.03;
+      autobahn(m, lage, k < 0 ? undefined : { rast: k, seite: Math.sign(seite), weit: Math.abs(seite) - 0.42, hoch: hoch + 0.02 });
+      if (k >= 0) m.waechst(0.1 + 0.9 * k / l, 0.14 + 0.9 * k / l, hoch + 0.5, () => m.bei(x, hoch, z, Math.atan2(-quer[k][0] * seite, -quer[k][1] * seite), () => raststaette(m)), hoch);
+      if (!bruecke.length) return;
+      const b = naechster(punkte, bruecke.reduce((a, f) => a + f % n, 0) / 2, bruecke.reduce((a, f) => a + Math.floor(f / n), 0) / 2), u = 0.88 * b / l, fuss = Math.min(...[-0.9, 0, 0.9].map(w => this.relief.hoehe(punkte[b].x + quer[b][0] * w, punkte[b].y + quer[b][1] * w)));
+      m.waechst(u, u + 0.06, h[b] + 0.45, () => m.bei(punkte[b].x, fuss - 0.02, punkte[b].y, Math.atan2(-quer[b][1], quer[b][0]), () => ueberfuehrung(m, 0.33 + h[b] - fuss)), fuss - 0.02);
+    }, this.beton, this.schatten, s.schnitt));
+  }
 
   private baue(w: Werkbild, karte: Karte): Stand {
     const plan = WERKPLAN[w.was], gruppe = new Group(), schnitt = new InstancedBufferAttribute(new Float32Array([0.15, 0]), 2), bretter = new Modell(), geraet = plan.baustelle(bretter);
@@ -135,17 +187,18 @@ export class Werke {
     if (netz) gruppe.add(netz);
     this.stelle(gruppe, w, karte);
     this.gruppe.add(gruppe);
-    const s: Stand = { was: w.was, feld: w.feld, gruppe, netz, schnitt, baustelle: fest(bretter, !plan.werk), geraet: geraet && { netz: fest(geraet.modell, true), stelle: geraet.stelle }, zeigt: 0, lauf: 0, fertig: false };
+    const s: Stand = { was: w.was, feld: w.feld, gruppe, netz, schnitt, baustelle: fest(bretter, false), geraet: geraet && { netz: fest(geraet.modell, true), stelle: geraet.stelle }, zeigt: 0, lauf: 0, fertig: false, einweihen: false, lage: null };
     this.alle.push(s);
     return s;
   }
 
-  /** Auf den höchsten Punkt des Grundstücks, damit am Hang nichts im Boden steckt */
+  /** Auf den höchsten Punkt des Grundstücks, damit am Hang nichts im Boden steckt. Die Autobahn bringt ihre Orte selbst mit. */
   private stelle({ position }: Group, w: Werkbild, karte: Karte): void {
+    if (w.feld < 0) return;
     const { x, y } = werkort(w, karte), weit = Math.sqrt(w.felder.length) / 2 - 0.06;
     let hoch = -Infinity;
-    if (w.feld >= 0) for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) hoch = Math.max(hoch, this.relief.hoehe(x + dx * weit / 2, y + dy * weit / 2));
-    position.set(x, w.feld < 0 ? this.relief.hoehe(x, y) : Math.min(hoch, this.relief.hoehe(x, y) + 0.24), y);
+    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) hoch = Math.max(hoch, this.relief.hoehe(x + dx * weit / 2, y + dy * weit / 2));
+    position.set(x, Math.min(hoch, this.relief.hoehe(x, y) + 0.24), y);
   }
 
   /** Neue Partie: alles weg, auch von der Grafikkarte */

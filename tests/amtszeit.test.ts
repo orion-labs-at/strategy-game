@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { autobahn, fernsehturm, messe, TURM } from '../src/ansicht/werkmodelle';
+import { trassiere } from '../src/ansicht/trasse';
 import { modellstand } from '../src/ansicht/werke';
 import { Modell } from '../src/ansicht/modell';
 import * as sicht from '../src/amtszeitsicht';
@@ -342,7 +343,7 @@ describe('Die Texte', () => {
 describe('Das Bild', () => {
   it('lässt mit dem Fortschritt nur Teile dazukommen, und am Ende steht alles', () => {
     const strecke = Array.from({ length: 12 }, (_, i) => ({ x: i * 0.5, y: 0 }));
-    for (const bau of [fernsehturm, messe, (m: Modell) => autobahn(m, strecke, () => 0)]) {
+    for (const bau of [fernsehturm, messe, (m: Modell) => autobahn(m, trassiere(strecke, () => 0))]) {
       const m = new Modell();
       bau(m);
       const reife = m.geometrie(true).getAttribute('reife');

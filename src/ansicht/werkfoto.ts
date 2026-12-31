@@ -4,8 +4,9 @@ import { auto, baum } from './bauteile';
 import { baustellenschatten, leuchtstoff } from './licht';
 import { Modell } from './modell';
 import { studio } from './stadtfoto';
+import { trassiere } from './trasse';
 import { rohbau, WERKPLAN } from './werke';
-import { autobahn, raststaette, streckenbaustelle, ueberfuehrung } from './werkmodelle';
+import { autobahn, baggerstelle, raststaette, streckenbaustelle, ueberfuehrung } from './werkmodelle';
 
 /* Die Entwürfe für die Projektwahl: jedes Werk in seiner Umgebung, fertig oder im Bau, aus denselben Modellen wie auf der Karte. */
 
@@ -46,7 +47,7 @@ export function werkstudio(farbe: string, breite: number, hoehe: number): { bild
   function strecke(g: Group, f: number): void {
     const teil = (u: number, bau: (m: Modell) => void, um = 0, neben = 0, hoch = 0.03): void => { const o = ort(u), m = new Modell(); bau(m); setze(g, m, o.x + neben, o.y + hoch, o.z, neben ? 0 : o.winkel + um); };
     if (f > 0.4) teil(0.56, ueberfuehrung, 0, 0, 0.02);
-    if (f < 0.6) teil(f / 0.6, streckenbaustelle, Math.PI);
+    if (f < 0.8) teil(baggerstelle(f), streckenbaustelle, Math.PI);
     if (f < 1) return;
     teil(0.4, raststaette, 0, 0.92, -0.02);
     for (let i = 0; i < 13; i++) { const s = i % 2 ? 1 : -1; teil(0.05 + i * 0.072, m => auto(m, s * (i % 3 ? 0.085 : 0.185), 0, s > 0 ? Math.PI : 0, WAGEN[i % 5], 1.05), 0, 0, 0.035); }
@@ -57,7 +58,7 @@ export function werkstudio(farbe: string, breite: number, hoehe: number): { bild
     bild(was, fortschritt) {
       const umgebung = orte.get(was) ?? landschaft(was), { werk, baustelle, bis } = WERKPLAN[was], g = new Group(), [x, y, z, zx, zy, zz, winkel] = KAMERA[was];
       orte.set(was, umgebung);
-      const netz = rohbau(werk ?? (m => autobahn(m, STRECKE, huegel)), beton, schatten, new InstancedBufferAttribute(new Float32Array([0.85, fortschritt]), 2));
+      const netz = rohbau(werk ?? (m => autobahn(m, trassiere(STRECKE, huegel))), beton, schatten, new InstancedBufferAttribute(new Float32Array([0.85, fortschritt]), 2));
       g.add(netz);
       if (was === 'autobahn') strecke(g, fortschritt);
       else if (fortschritt < bis) { const m = new Modell(), geraet = baustelle(m); setze(g, m); if (geraet) { const n = setze(g, geraet.modell); n.visible = geraet.stelle(n, fortschritt, 4); } }

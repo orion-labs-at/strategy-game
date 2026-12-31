@@ -99,6 +99,7 @@ export class Buehne {
   private podest = -1;
   /** Felder, auf denen ein Easter Egg oder ein großes Werk steht. Bäume und Gleise machen dort Platz. */
   private eier: readonly number[] = [];
+  private wuensche: readonly number[] = [];
   private wahl: Grafikwahl = 'auto';
   private messung = neueMessung();
 
@@ -164,16 +165,17 @@ export class Buehne {
     if (karte.gelaende !== this.gelaende) this.baueWelt(karte, farbe);
     this.passeAn(a.sekunden);
     const { natur, leben } = STUFEN[this.stufe];
-    const kurioses = a.kurioses ?? KEINE, umzug = a.umzug ?? null, rede = a.kundgebung ?? null;
-    if (kurioses !== this.kurioses || umzug !== this.umzug || rede !== this.kundgebung || karte.stand !== this.kartenstand) {
-      const eier = [...(this.kurioses = kurioses).filter(k => !k.haus).map(k => k.feld), ...(this.umzug = umzug)?.felder ?? [], ...(this.kundgebung = rede) ? [rede.feld] : [], ...karte.belegt];
-      if (eier.join() !== this.eier.join()) { this.eier = eier; this.kartenstand = -1; }
+    const kurioses = a.kurioses ?? KEINE, umzug = a.umzug ?? null, rede = a.kundgebung ?? null, wuensche = this.werke.wuensche(a.werke ?? [], karte);
+    if (kurioses !== this.kurioses || umzug !== this.umzug || rede !== this.kundgebung || wuensche !== this.wuensche || karte.stand !== this.kartenstand) {
+      const umgelegt = wuensche !== this.wuensche, eier = [...(this.kurioses = kurioses).filter(k => !k.haus).map(k => k.feld), ...(this.umzug = umzug)?.felder ?? [], ...(this.kundgebung = rede) ? [rede.feld] : [], ...karte.belegt, ...this.wuensche = wuensche];
+      if (umgelegt || eier.join() !== this.eier.join()) { this.eier = eier; this.kartenstand = -1; }
     }
     if (karte.stand !== this.kartenstand || natur !== this.natur.menge) this.natur.stelle(karte, nr, natur, this.eier);
     if (karte.stand !== this.kartenstand) {
       this.kartenstand = karte.stand;
       this.relief.setzeBruecken(karte);
       this.verkehr.verlege(karte, this.eier);
+      this.werke.verlege(karte, this.verkehr.gleise);
       this.boden.male(karte, lage.gebaeude, nr, farbe, this.verkehr.gleise);
     }
     // Jahreszeit: Januar ist Monat 0
@@ -187,7 +189,7 @@ export class Buehne {
     this.boden.zeigeStimmung(stimmung, lage.staat.bezirke, this.ruhig?.matches ? 1 : a.sekunden);
     this.bauten.licht.uGross.value = 1 + 0.75 * Math.max(0, this.kamera.weite - 0.4);
     this.bauten.gleicheAb(lage, karte, a.spielsekunden, a.uhr);
-    this.verkehr.zeichne(lage, a.spielsekunden, leben);
+    this.verkehr.zeichne(lage, a.spielsekunden, leben, this.werke.fahrbahn);
     const weicht = (f: number): boolean => a.bauTyp ? f === a.schwebt || a.plaetze.includes(f) : this.schnaps.moment && this.schnaps.auf(f) !== null;
     this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1, weicht });
     this.leben.beobachte(lage.gebaeude, !!this.ruhig?.matches);

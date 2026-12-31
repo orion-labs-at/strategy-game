@@ -2,6 +2,7 @@ import { auto, baum, BETON, GLAS, HOLZ, HOLZ_DUNKEL, LICHT, marktstand, STAHL, W
 import { ton } from './farben';
 import { Modell } from './modell';
 import { mensch } from './stadtmodelle';
+import type { Trasse } from './trasse';
 
 /*
  * Die drei großen Werke. Vorn ist +z, ein Feld ist 1 breit.
@@ -141,22 +142,45 @@ export function kran(m: Modell, x: number, z: number, h: number): Modell {
 
 /* ---------- Autobahn, eine Linie über viele Felder ---------- */
 
-/** `punkte` liegen gleich weit auseinander, `hoehe` ist der Boden. Die Baustelle wandert von Anfang bis Ende: erst Erde, dann Beton, dann Striche. */
-export function autobahn(m: Modell, punkte: readonly { x: number; y: number }[], hoehe: (x: number, y: number) => number): void {
-  const n = punkte.length - 1, quer = punkte.map((_, i) => { const a = punkte[Math.max(0, i - 1)], b = punkte[Math.min(n, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return [-(b.y - a.y) / l, (b.x - a.x) / l] as const; });
-  // Geglättete Fahrbahnhöhe: nie unter dem Boden, auch nicht am Rand
-  const roh = punkte.map((p, i) => Math.max(...[-0.26, 0, 0.26].map(s => hoehe(p.x + quer[i][0] * s, p.y + quer[i][1] * s)))), glatt = roh.map((h, i) => { let s = 0, z = 0; for (let k = Math.max(0, i - 3); k <= Math.min(n, i + 3); k++) { s += roh[k]; z++; } return Math.max(h, s / z); });
-  const ort = (i: number, s: number, y: number): P => [punkte[i].x + quer[i][0] * s, glatt[i] + y, punkte[i].y + quer[i][1] * s];
+/** So weit ist die Erde schon voraus: Anteil der Strecke, an dem gerade gebaggert wird, und der, bis zu dem fertiger Beton liegt */
+export const baggerstelle = (fortschritt: number): number => Math.min(1, fortschritt / 0.82), betonBis = (fortschritt: number): number => Math.min(1, Math.max(0, (fortschritt - 0.06) / 0.88));
+/** Neben der Strecke: Einfahrt zur Raststätte bei Stützpunkt `rast`, so weit neben der Mitte steht ihr Platz, `seite` 1 heißt rechts */
+export interface Einfahrt { rast: number; seite: number; weit: number; hoch: number }
+
+/** Die Baustelle wandert von Anfang bis Ende: erst Erde, dann Beton, dann Striche. Über Gleise und Wasser trägt eine Brücke. */
+export function autobahn(m: Modell, { punkte, quer, h, boden, frei }: Trasse, einfahrt?: Einfahrt): void {
+  const n = punkte.length - 1, ort = (i: number, s: number, y: number): P => [punkte[i].x + quer[i][0] * s, h[i] + y, punkte[i].y + quer[i][1] * s];
   const band = (i: number, a: number, b: number, y: number, hex: string): void => { m.flaeche(ort(i, b, y), ort(i + 1, b, y), ort(i + 1, a, y), ort(i, a, y), hex); };
-  const wange = (i: number, s: number, um: number, y: number, tief: number, hex: string): void => { const o = [ort(i, s, y), ort(i + 1, s, y), ort(i + 1, s + um, y - tief), ort(i, s + um, y - tief)] as const; if (um > 0) m.flaeche(o[3], o[2], o[1], o[0], hex); else m.flaeche(o[0], o[1], o[2], o[3], hex); };
+  const wange = (i: number, s: number, um: readonly [number, number], y: number, tief: readonly [number, number], hex: string): void => { const o = [ort(i, s, y), ort(i + 1, s, y), ort(i + 1, s + um[1], y - tief[1]), ort(i, s + um[0], y - tief[0])] as const; if (um[0] > 0) m.flaeche(o[3], o[2], o[1], o[0], hex); else m.flaeche(o[0], o[1], o[2], o[3], hex); };
+  const gleich = (w: number) => [w, w] as const, fuss = [0, 1].map(k => (i: number) => Math.max(0, h[i + k] - boden[i + k]));
   for (let i = 0; i < n; i++) {
-    const u = i / n, ab = (von: number, weit: number, f: () => void): void => { m.waechst(von + u * weit, von + u * weit, 1, f); };
-    // Damm und Trasse
-    ab(0, 0.6, () => { band(i, -0.27, 0.27, 0.03, i % 3 ? SAND : '#a8956c'); wange(i, -0.27, -0.07, 0.03, 0.09, '#9c8a62'); wange(i, 0.27, 0.07, 0.03, 0.09, '#9c8a62'); });
-    ab(0.22, 0.7, () => { band(i, -0.27, 0.27, 0.034, '#8fa35c'); wange(i, -0.27, -0.07, 0.034, 0.09, '#86995a'); wange(i, 0.27, 0.07, 0.034, 0.09, '#86995a'); });
+    const u = i / n, bruecke = frei[i] || frei[i + 1], ab = (von: number, weit: number, f: () => void): void => { m.waechst(von + u * weit, von + u * weit, 1, f); };
+    // Damm und Trasse. Wo er hoch liegt, läuft die Böschung breiter aus.
+    const boeschung = (y: number, hex: string): void => { const um = fuss.map(f => 0.07 + f(i) * 0.7), tief = fuss.map(f => 0.09 + f(i)); for (const s of [-1, 1]) wange(i, s * 0.27, [s * um[0], s * um[1]], y, [tief[0], tief[1]], hex); };
+    if (bruecke) ab(0, 0.8, () => {
+      band(i, -0.27, 0.27, 0.03, '#b9b4a6');
+      m.flaeche(ort(i, -0.27, -0.03), ort(i + 1, -0.27, -0.03), ort(i + 1, 0.27, -0.03), ort(i, 0.27, -0.03), '#8f8b7f');
+      for (const s of [-1, 1]) { wange(i, s * 0.27, gleich(s * 0.002), 0.055, gleich(0.09), '#cbc6b8'); m.balken(ort(i, s * 0.262, 0.115), ort(i + 1, s * 0.262, 0.115), 0.01, '#5f7a6a'); const [x, y, z] = ort(i, s * 0.262, 0.05); m.quader(x, y, z, 0.009, 0.066, 0.009, '#5f7a6a'); }
+      if (frei[i] !== frei[i + 1]) for (const s of [-0.17, 0.17]) { const [x, y, z] = ort(i, s, -0.03), t = fuss[0](i) + 0.3; m.quader(x, y - t, z, 0.09, t, 0.09, '#b9b4a6'); }
+    });
+    else {
+      ab(0, 0.8, () => { band(i, -0.27, 0.27, 0.03, i % 3 ? SAND : '#a8956c'); boeschung(0.03, '#9c8a62'); if (!i) m.flaeche(ort(0, 0.27, -0.1), ort(0, -0.27, -0.1), ort(0, -0.27, 0.03), ort(0, 0.27, 0.03), '#9c8a62'); if (i === n - 1) m.flaeche(ort(n, -0.27, -0.1), ort(n, 0.27, -0.1), ort(n, 0.27, 0.03), ort(n, -0.27, 0.03), '#9c8a62'); });
+      ab(0.07, 0.87, () => { band(i, -0.27, 0.27, 0.034, '#8fa35c'); boeschung(0.034, '#86995a'); });
+    }
     // Zwei Fahrbahnen aus Betonplatten, dazwischen Gras
-    ab(0.2, 0.7, () => { for (const s of [-1, 1]) { band(i, s > 0 ? 0.03 : -0.235, s > 0 ? 0.235 : -0.03, 0.05, i % 2 ? '#c9c5b8' : '#c2beb0'); wange(i, s * 0.235, s * 0.01, 0.05, 0.02, '#a9a596'); wange(i, s * 0.03, -s * 0.004, 0.05, 0.02, '#a9a596'); } });
-    ab(0.26, 0.72, () => { for (const s of [-1, 1]) { if (i % 3) band(i, s * 0.133 - 0.006, s * 0.133 + 0.006, 0.0535, '#fbf7ea'); band(i, s * 0.228 - 0.004, s * 0.228 + 0.004, 0.0535, '#fbf7ea'); } if (i % 4 === 2) { const [x, y, z] = ort(i, 0, 0.02); m.klumpen(x, y, z, 0.03, 0.05, i % 8 === 2 ? '#7f9c4f' : '#6f8f46', 5); } });
+    ab(0.06, 0.88, () => { for (const s of [-1, 1]) { band(i, s > 0 ? 0.03 : -0.235, s > 0 ? 0.235 : -0.03, 0.05, i % 2 ? '#cfcbbe' : '#c6c2b4'); wange(i, s * 0.235, gleich(s * 0.01), 0.05, gleich(0.02), '#a9a596'); wange(i, s * 0.03, gleich(-s * 0.004), 0.05, gleich(0.02), '#a9a596'); } });
+    ab(0.1, 0.9, () => {
+      for (const s of [-1, 1]) { if (i % 3) band(i, s * 0.133 - 0.006, s * 0.133 + 0.006, 0.0535, '#fbf7ea'); band(i, s * 0.228 - 0.004, s * 0.228 + 0.004, 0.0535, '#fbf7ea'); }
+      if (i % 4 === 2 && !bruecke) { const [x, y, z] = ort(i, 0, 0.02); m.klumpen(x, y, z, 0.03, 0.05, i % 8 === 2 ? '#7f9c4f' : '#6f8f46', 5); }
+      // Blaue Tafeln, abwechselnd für beide Richtungen. Was darauf steht, kann man bei dem Tempo nicht lesen.
+      if (i % 16 === 11 && !bruecke) { const s = i % 32 === 11 ? 1 : -1, [x, y, z] = ort(i, s * 0.3, -0.01); m.bei(x, y, z, Math.atan2(-quer[i][1], quer[i][0]) + (s > 0 ? 0 : Math.PI), () => { for (const a of [-0.05, 0.05]) m.quader(a, 0, 0, 0.008, 0.16, 0.008, STAHL); m.quader(0, 0.1, 0.006, 0.15, 0.085, 0.008, '#2f6390').quader(-0.015, 0.153, 0.011, 0.09, 0.01, 0.003, WEISS).quader(-0.03, 0.128, 0.011, 0.06, 0.01, 0.003, WEISS); }); }
+    });
+    // Ein- und Ausfahrt der Raststätte: Die Spur wird breiter, bis sie an die Zapfsäulen reicht.
+    const e = einfahrt, breit = (k: number): number => e ? 0.225 + (e.weit - 0.225) * Math.min(1, Math.max(0, (4.6 - Math.abs(k - e.rast)) / 2.4)) : 0;
+    if (e && breit(i) + breit(i + 1) > 0.46) ab(0.1, 0.9, () => {
+      const [a, b] = [breit(i), breit(i + 1)], auf = (k: number, s: number): P => { const [x, , z] = ort(k, e.seite * s, 0), t = Math.min(1, (s - 0.225) / (e.weit - 0.225)); return [x, h[k] + 0.049 + (e.hoch - h[k] - 0.049) * t, z]; }, r = [auf(i, 0.225), auf(i + 1, 0.225), auf(i + 1, b), auf(i, a)];
+      if (e.seite > 0) m.flaeche(r[3], r[2], r[1], r[0], ASPHALT); else m.flaeche(r[0], r[1], r[2], r[3], ASPHALT);
+    });
   }
 }
 /** An der Spitze der Baustelle: Bauwagen, Schild, Schotter, Leute. Nach -z geht es weiter. */
@@ -165,22 +189,18 @@ export function streckenbaustelle(m: Modell): void {
   m.quader(0.46, -0.03, 0.1, 0.13, 0.15, 0.3, '#7f8b6f', '#5d6652').quader(0.392, 0.05, 0.12, 0.004, 0.05, 0.06, WEISS); for (const z of [0, 0.2]) m.quader(0.46, -0.05, z, 0.15, 0.04, 0.04, '#2b2d2c');
   bauschild(m, -0.42, 0.2, -0.35); m.quader(0.42, -0.02, 0.5, 0.16, 0.09, 0.2, HOLZ, '#a57c50'); [[-0.15, 0.15], [0.14, 0.3], [0.3, 0.05], [-0.06, 0.45], [-0.36, 0.02]].forEach(([x, z], i) => mensch(m, x, z, LEUTE[i]));
 }
-/** Am Rand der alten Straße, wo es losgeht: Schild, Bauzaun, Bagger und ein Haufen, der schon da war */
-export function strassenbau(m: Modell): void {
-  m.quader(0, -0.3, 0, 0.62, 0.318, 0.5, SAND); bauschild(m, -0.14, 0.2, -0.2); bagger(m, 0.02, -0.06, 0.5); m.klumpen(-0.2, 0, -0.1, 0.09, 0.09, '#99866c', 7);
-  for (let i = 0; i < 9; i++) m.quader(-0.27 + i * 0.0675, 0.018, -0.22, 0.06, 0.075 + (i % 3) * 0.006, 0.01, i % 2 ? HOLZ : ton(HOLZ, 0.14));
-  [[0.13, 0.16], [0.21, 0.1], [0.06, 0.19]].forEach(([x, z], i) => mensch(m, x, z, LEUTE[i]));
-}
-/** Brücke für den alten Weg, die Autobahn läuft in z darunter durch */
-export function ueberfuehrung(m: Modell): void {
-  const o = 0.24, w = 0.26;
+/** Brücke für den alten Weg, die Autobahn läuft in z darunter durch. `o` ist ihre Höhe. */
+export function ueberfuehrung(m: Modell, o = 0.24): void {
+  const w = 0.26;
   for (const s of [-1, 1]) {
     m.quader(s * 0.36, 0, 0, 0.05, o, w, '#b9b4a6').flaeche([s * 0.385, 0, w / 2], [s * 0.385, 0, -w / 2], [s * 0.385, o, -w / 2], [s * 0.385, o, w / 2], BETON);
-    const a = s * 0.38, b = s * 0.98, f = (x0: number, y0: number, x1: number, y1: number, z: number, vor: boolean) => { const q: P[] = [[x0, 0, z], [x1, 0, z], [x1, y1, z], [x0, y0, z]]; if (vor === s > 0) m.flaeche(q[0], q[1], q[2], q[3], '#8a9a58'); else m.flaeche(q[1], q[0], q[3], q[2], '#8a9a58'); };
+    const a = s * 0.38, b = s * (0.38 + o * 2.5), f = (x0: number, y0: number, x1: number, y1: number, z: number, vor: boolean) => { const q: P[] = [[x0, 0, z], [x1, 0, z], [x1, y1, z], [x0, y0, z]]; if (vor === s > 0) m.flaeche(q[0], q[1], q[2], q[3], '#8a9a58'); else m.flaeche(q[1], q[0], q[3], q[2], '#8a9a58'); };
     f(a, o, b, 0.01, w / 2 + 0.03, true); f(a, o, b, 0.01, -w / 2 - 0.03, false);
     const d: P[] = [[a, o + 0.012, w / 2], [b, 0.02, w / 2], [b, 0.02, -w / 2], [a, o + 0.012, -w / 2]]; if (s > 0) m.flaeche(d[0], d[1], d[2], d[3], '#a89f8c'); else m.flaeche(d[1], d[0], d[3], d[2], '#a89f8c');
   }
   m.quader(0, o - 0.03, 0, 0.78, 0.042, w, '#c9c4b6', '#a89f8c').quader(0, 0, 0, 0.022, o - 0.03, w * 0.8, '#b9b4a6');
+  // Wer Zeit hat, schaut den Autos zu.
+  m.bei(0, o - 0.012, 0, 0, () => { mensch(m, -0.13, 0.07, LEUTE[0]); mensch(m, -0.06, 0.08, LEUTE[3]); mensch(m, 0.17, -0.07, LEUTE[1]); });
   for (const z of [-w / 2, w / 2]) { m.balken([-0.4, o + 0.075, z], [0.4, o + 0.075, z], 0.01, '#5f7a6a'); for (let i = 0; i <= 8; i++) m.quader(-0.4 + i * 0.1, o + 0.012, z, 0.008, 0.066, 0.008, '#5f7a6a'); }
 }
 /** Tankstelle an der Strecke, ein Feld */
