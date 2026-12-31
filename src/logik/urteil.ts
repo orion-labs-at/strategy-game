@@ -15,7 +15,7 @@ import type { Bestand, Chronikeintrag, Partie, Staat, Urteil } from './typen';
 import { ganzeProzent, zehntelProzent } from './wahl';
 
 /** Eine Amtszeit in Zahlen: wie sie begann, wie sie endet und was die Chronik dazwischen aufschrieb */
-interface Zeitraum { p: Partie; s: Staat; ende: Urteil['ende']; /** Ab der zweiten liegt die Messlatte anders */ spaeter: 0 | 1; von: number; bis: number; a: Bestand; b: Bestand; chronik: Chronikeintrag[] }
+interface Zeitraum { p: Partie; s: Staat; ende: Urteil['ende']; /** Ab der zweiten liegt die Messlatte anders */ spaeter: 0 | 1; /** Ergebnis der Wahl, ohne gezählte Wahl die Zustimmung. Bei Sturz ohne Bedeutung */ anteil: number; von: number; bis: number; a: Bestand; b: Bestand; chronik: Chronikeintrag[] }
 /** `id`: Nie steht zweimal dasselbe im Buch. `tag`: Es ist an einem Tag geschehen und nicht erst am letzten zusammengezählt. */
 interface Grund { id: string; text: string; monat: number; ton: 'gut' | 'schlecht'; tag: boolean }
 
@@ -74,7 +74,7 @@ const MASS: Record<Urteilstitel, (z: Zeitraum) => number> = {
   arbeit: z => anteil(beschaeftigte(z.p, z.s.nr), arbeitskraefte(z.p, z.s.nr)),
   wort: z => mit(z, 'gebrochen').length ? 0 : mit(z, 'gehalten').length,
   // Eine genaue 1: Jeder andere passende Titel geht vor.
-  knapp: z => +(z.ende === 'abwahl' && z.s.politik.letzteWahl!.anteil >= WAHL.noetig - R.knapp),
+  knapp: z => +(z.ende === 'abwahl' && z.anteil >= WAHL.noetig - R.knapp),
   verwaltet: () => 0,
 };
 const besser = (b: Bestand): number => anteil(haeuser(b) - b.wohnungen[0], haeuser(b));
@@ -94,7 +94,7 @@ const wort = (n: number, eins: string): string => n === 1 ? eins : n ? punkte(n)
 const QUELLEN: Record<Quelle, (z: Zeitraum, w: Urteilswerte) => Omit<Grund, 'id'>[]> = {
   sturm: z => z.ende === 'sturz' ? [am(z.bis, GRUENDE.sturm, 'schlecht')] : [],
   rueckhalt: z => [ende(z, fuelle(GRUENDE.rueckhalt, { n: ganzeProzent(z.b.zustimmung) }), z.b.zustimmung < WAHL.noetig ? 'schlecht' : 'gut')],
-  wahl: z => z.ende === 'abwahl' ? [am(z.bis, fuelle(GRUENDE.wahl, { p: zehntelProzent(z.s.politik.letzteWahl!.anteil).toFixed(1).replace('.', ',') }), 'schlecht')] : [],
+  wahl: z => z.ende === 'abwahl' ? [am(z.bis, fuelle(GRUENDE.wahl, { p: zehntelProzent(z.anteil).toFixed(1).replace('.', ',') }), 'schlecht')] : [],
   krieg: z => kriege(z).map(k => am(k.monat, GRUENDE.krieg[k.wie], k.wie === 'gewonnen' ? 'gut' : 'schlecht')),
   opfer: z => kriege(z).flatMap(({ ende: e, monat }) => {
     const zahlen = e ? [...e.gefallen, e.zivil].map(n => Math.round(n / MENSCHEN.runden) * MENSCHEN.runden) : [];
@@ -156,9 +156,9 @@ function begruende(z: Zeitraum, t: Urteilstitel): Urteil['gruende'] {
 export function schreibeUrteil(p: Partie, s: Staat, art: Urteil['ende']): void {
   if (s.nr !== SPIELER) return;
   const vorige = s.urteile?.at(-1), a = vorige?.bestand ?? p.anfang, b = bestand(p, s), bis = monat(p), von = vorige ? Math.min(vorige.bis + 1, bis) : a.monat;
-  const seit = p.chronik.findLastIndex(istBilanz), z: Zeitraum = { p, s, ende: art, spaeter: amtszeitIm(von) > 1 ? 1 : 0, von, bis, a, b, chronik: p.chronik.slice(seit + 1).filter(x => x.monat >= von) };
+  const seit = p.chronik.findLastIndex(istBilanz), z: Zeitraum = { p, s, ende: art, spaeter: amtszeitIm(von) > 1 ? 1 : 0, anteil: s.politik.letzteWahl?.anteil ?? b.zustimmung, von, bis, a, b, chronik: p.chronik.slice(seit + 1).filter(x => x.monat >= von) };
   const titel = waehleTitel(z), gruende = begruende(z, titel);
-  (s.urteile ??= []).push({ nr: amtszeitIm(bis), von, bis, titel, gruende, ende: art, anteil: art === 'sturz' ? null : s.politik.letzteWahl!.anteil, bestand: b });
+  (s.urteile ??= []).push({ nr: amtszeitIm(bis), von, bis, titel, gruende, ende: art, anteil: art === 'sturz' ? null : z.anteil, bestand: b });
   if (s.urteile.length > R.hoechstens) s.urteile.shift();
   notiere(p, s, fuelle(URTEILSTEXTE.bilanz, { a: a.einwohner, b: b.einwohner, c: haeuser(a), d: haeuser(b), e: a.truemmer, f: b.truemmer }), 'wende', -1, 'keiner');
 }
