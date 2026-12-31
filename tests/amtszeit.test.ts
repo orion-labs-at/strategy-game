@@ -256,6 +256,17 @@ describe('Spielstände', () => {
       for (const k of Object.keys(s.amtszeit!.dank) as (keyof NonNullable<Staat['amtszeit']>['dank'])[]) expect(dankrest(p, s, k, s.politik.gesetze[k])).toBe(1);
     }
   });
+  it('lassen bei „Wenig“ ein halbes Jahr Zeit für das Buch, gerechnet ab dem Laden', () => {
+    const alt = lade(NACH_DEM_SIEG);
+    warte(alt, 10);
+    delete alt.staaten[0].amtszeit;
+    alt.staaten[0].kabinett!.mitreden = 'wenig';
+    const p = lade(alsText(alt)), [s] = p.staaten;
+    warte(p, WERKREGEL.wenigAb);
+    expect(s.werke).toBeUndefined();
+    warte(p, 2);
+    expect(s.werke).toHaveLength(1);
+  });
   it('laden auch vor der Wahl, im freien Spiel und in Europa', () => {
     for (const p of [regiere(westpartie(4), 'K', 20), neuePartie(3, profilVon('westdeutschland'))]) expect(alsText(lade(alsText(p)))).toBe(alsText(p));
     const p = regiere(westpartie(1), 'T', 40);

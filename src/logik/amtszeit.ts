@@ -206,8 +206,8 @@ function werkMonat(p: Partie, s: Staat): void {
   const m = monat(p), a = s.amtszeit!, w = laufendesWerk(s), letztes = s.werke?.at(-1);
   if (letztes?.fertig !== undefined && !letztes.redner && m >= letztes.fertig + W.einweihen) weiheEin(p, s, 'baustelle');
   if (!w) {
-    // Bei „Wenig“ wartet die leere Seite nicht ewig auf dich.
-    const x = ministerVon(s, 'wirtschaft'), was = kabinettVon(s).mitreden === 'wenig' && x && m >= a.seit + W.wenigAb && !werkwahlProblem(p, s) ? werkrat(p, s) : null;
+    // Bei „Wenig“ wartet die leere Seite nicht ewig auf dich. Ein alter Stand zählt ab dem Laden, vorher gab es kein Buch.
+    const x = ministerVon(s, 'wirtschaft'), was = kabinettVon(s).mitreden === 'wenig' && x && m >= Math.max(a.seit, a.erste) + W.wenigAb && !werkwahlProblem(p, s) ? werkrat(p, s) : null;
     if (was && beginneWerk(p, s, was).ok) trageEin(p, s, 'wirtschaft', { art: 'vorhaben', text: `Baubeginn: ${werktitel(laufendesWerk(s)!)}`, grund: 'Du hast ein halbes Jahr nichts ausgesucht', feld: laufendesWerk(s)!.feld });
     return;
   }
