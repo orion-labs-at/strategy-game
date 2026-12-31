@@ -9,5 +9,5 @@ export { angriffskraft, aussicht, blick, deckung, drohung, grundkraft, kennt, na
 export { linien } from './linie';
 export { verbunden, versorge } from './nachschub';
 export { kalendermonat, neuerFeldzug, schritt, type Beginn } from './schritt';
-export { abschnittVon, laufe, schlachtMoeglich, ueberlasse, weise } from './stab';
+export { abschnittVon, laufe, schlachtMoeglich, ueberlasse, vorgabe, weise } from './stab';
 export { andere, armee, bewegeWille, inOrt, irrtum, istFront, kaempft, KARTEN, lebt, marschtage, monate, nebenan, netz, ort, schaetzung, strecke, streckenwert, truppe, umkaempft, verloren, wege, zwischen } from './stand';

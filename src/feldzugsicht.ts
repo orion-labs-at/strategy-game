@@ -6,7 +6,7 @@
  */
 import { feldzugVon, gefallene, spalte, zeile, type Kriegsbefehl, type Kurs, type Partie } from './logik';
 import {
-  abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, inOrt, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, rechne, schaetzung, stosstrupp, streckenwert, truppe, ueberFluss, umkaempft, verbunden, vormarsch, wege, zielpreis, zielwerte, zwischen,
+  abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, inOrt, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, rechne, schaetzung, stosstrupp, streckenwert, truppe, ueberFluss, umkaempft, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
   type Abschnitt, type Feldzug, type Feldzugbefehl, type Frageart, type Richtlinie, type Seite, type Verband, type Waffe,
 } from './logik/feldzug';
 import { feldAuf, klemme, laenge } from './logik/felder';
@@ -168,7 +168,7 @@ export function vorschau(p: Partie, o: number, mit?: readonly number[]): Angriff
   if (f.halter[o] === 0) return nichts(GEHT_NICHT.eigen);
   const aus = nebenan(f, o, 0); if (!aus.length) return nichts(GEHT_NICHT.weit);
   if (f.wille[0] <= WILLE.ende) return nichts(GEHT_NICHT.matt);
-  const von = mit ? mit.map(i => f.verbaende[i]).filter(v => v && !v.aus && v.seite === 0 && !v.weg.length && zwischen(f, v.ort, o) >= 0) : stosstrupp(f, 0, o);
+  const von = mit ? mit.map(i => f.verbaende[i]).filter(v => v && !v.aus && v.seite === 0 && !v.weg.length && zwischen(f, v.ort, o) >= 0) : stosstrupp(f, 0, o, vorgabe(f));
   if (mit && !von.length) return nichts(GEHT_NICHT.weit);
   const r = rechne(f, 0, o, von)!, gut = r.kraft / r.abwehr, irrt = r.blick.genau ? SICHT.genau : SICHT.fehler, v = vormarsch(f, o, gut, EIGEN[f.generaele[0].eigen].tempo);
   return {
@@ -259,7 +259,7 @@ function abschnitt(f: Feldzug, nr: Abschnitt): Abschnittsicht {
     vorschlag: v && hier(v.ort) ? { ort: v.ort, name: ortsname(f, v.ort), urteil: urteile(aussichtFuer(f, v.ort)), nochTage: Math.max(0, Math.ceil((v.bis - f.takt) / ZEIT.schritte * ZEIT.tage)) } : null,
   };
 }
-const aussichtFuer = (f: Feldzug, o: number): number => { const r = rechne(f, 0, o, stosstrupp(f, 0, o)); return r ? r.kraft / r.abwehr : 0; };
+const aussichtFuer = (f: Feldzug, o: number): number => { const r = rechne(f, 0, o, stosstrupp(f, 0, o, vorgabe(f))); return r ? r.kraft / r.abwehr : 0; };
 /** Der General sagt das Schlimmste zuerst. */
 function general(f: Feldzug, teile: readonly Abschnittsicht[]): Generalsicht {
   const g = f.generaele[0], arg = (['eingekesselt', 'weicht', 'Kampf', 'greift an'] as const).map(l => teile.find(t => t.lage === l)).find(t => t), schwach = f.auftrag < 0 && armee(f, 0) < GENERAL.halten.unter * schaetzung(f, 0);

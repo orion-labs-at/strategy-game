@@ -18,7 +18,7 @@ export interface Fuehrung {
   auftrag?: number;
   /** Nur diese Abschnitte führt er */
   darf?: readonly boolean[];
-  /** Hält nur die Linie */
+  /** Hält nur die Linie und besetzt, was leer daneben liegt */
   haelt?: boolean;
   /** Muss er vor diesem Angriff noch warten? */
   wartet?: (ziel: number) => boolean;
@@ -65,10 +65,10 @@ export function sammle(f: Feldzug, l: readonly Verband[], aus: readonly number[]
   return l.flatMap(v => { const z = aus.map(o => ({ o, t: tage(v.ort, o) })).sort((x, y) => x.t - y.t)[0]; return z.t <= hoechstens ? [{ ...v, ort: z.o, weg: [] }] : []; });
 }
 
-/** Wen der General für diesen Ort zusammenzöge: alle, die nicht Wache stehen, nicht anderswo kämpfen und rechtzeitig da sind. Ändert nichts */
-export function stosstrupp(f: Feldzug, s: Seite, ziel: number): Verband[] {
-  const aus = nebenan(f, ziel, s), mein = truppe(f, s), tage = entfernungen(f, s); if (!aus.length) return [];
-  const wache = stelleWachen(f, s, fuehrungVon(f, s), mein, new Set(mein.filter(v => !v.weg.length && v.greift < 0)), tage, () => {});
+/** Wen der General für diesen Ort zusammenzöge: alle, die er führt, die nicht Wache stehen, nicht anderswo kämpfen und rechtzeitig da sind. Ändert nichts */
+export function stosstrupp(f: Feldzug, s: Seite, ziel: number, vorgabe: Partial<Fuehrung> = {}): Verband[] {
+  const a = { ...fuehrungVon(f, s), ...vorgabe }, aus = nebenan(f, ziel, s), mein = truppe(f, s).filter(v => !a.darf || a.darf[ort(f, v.ort).abschnitt]), tage = entfernungen(f, s); if (!aus.length) return [];
+  const wache = stelleWachen(f, s, a, mein, new Set(mein.filter(v => !v.weg.length && v.greift < 0)), tage, () => {});
   return sammle(f, mein.filter(v => !wache.has(v) && kannStossen(v) && (v.greift < 0 || v.greift === ziel)), aus, tage);
 }
 export function denke(f: Feldzug, s: Seite, vorgabe: Partial<Fuehrung> = {}): void {
@@ -87,7 +87,7 @@ export function denke(f: Feldzug, s: Seite, vorgabe: Partial<Fuehrung> = {}): vo
 
   const frei = new Set(mein.filter(v => !v.weg.length && v.greift < 0)), wache = stelleWachen(f, s, a, mein, frei, tage, schicke);
   /* Leere Orte nebenan nimmt, wer gerade nichts anderes zu tun hat. */
-  if (!a.haelt) karte.orte.forEach((_, i) => {
+  karte.orte.forEach((_, i) => {
     if (umkaempft(f, i) || !abschnitt(i) || blick(f, s, i)?.zahl !== 0) return;
     const { aussicht: gut, drohung: still } = GENERAL.leer, panzer = (v: Verband): number => v.art === 'panzer' ? 1 : 0;
     const v = [...frei].filter(x => x.art !== 'artillerie' && zwischen(f, x.ort, i) >= 0 && x.moral >= GENERAL.stoss.moral && aussicht(f, s, i, [x]) > gut && (!wache.has(x) || drohung(f, s, x.ort) < still)).sort((x, y) => panzer(y) - panzer(x))[0];

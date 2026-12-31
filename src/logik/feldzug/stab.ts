@@ -75,7 +75,7 @@ export function ueberlasse(f: Feldzug): void {
   const { wahl, rat } = antworten(f, 0, q); if (wahl.length) antworte(f, 0, q, wahl[rat], true); else delete f.offen;
 }
 /** Was der Spieler seinem General vorgibt */
-function vorgabe(f: Feldzug): Partial<Fuehrung> {
+export function vorgabe(f: Feldzug): Partial<Fuehrung> {
   const e = fuehrungVon(f, 0), l = f.richtlinien.map(r => RICHTLINIE[r]), darf = f.stufen.map(x => x !== 'ichSelbst');
   return { mut: l.reduce((n, r) => n + r.mut, e.mut), abbruch: l.reduce((n, r) => n + r.abbruch, e.abbruch), schnell: e.schnell || f.richtlinien.includes('schnell'), ...f.auftrag >= 0 && { auftrag: f.auftrag }, ...darf.includes(false) && { darf } };
 }
