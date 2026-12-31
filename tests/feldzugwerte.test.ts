@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { besterStoss, laufe, neuerFeldzug } from '../src/logik/feldzug';
+import { besterStoss, laufe, neuerFeldzug, weise } from '../src/logik/feldzug';
 import { KASSEN } from '../src/werte/feldzug';
 import { dauer, fragen, guete, mittel, quote, reihe, zaehle, type Spielweise } from './feldzughilfen';
 
@@ -39,7 +39,10 @@ describe.runIf(VOLL)('Feldzug: der volle Satz', () => {
       ['zollhaus', 'burg', 'fuchsgrund', 'dreiwasser', 'sperre'], ['dreiwasser', 'fuchsgrund', 'burg', 'zollhaus', 'sperre'], ['fuchsgrund', 'burg', 'dreiwasser', 'zollhaus', 'sperre'],
     ]) expect(imSchnitt({ folge }), folge.join(' ')).toBeLessThanOrEqual(lage + 4);
   }, 400_000);
-  it('Nie unterschreiben lohnt nicht', () => { expect(quote(reihe(100, { antwort: { frieden: 'weiter' } }))).toBeLessThanOrEqual(quote(reihe(100, AUFTRAEGE)) + 8); }, 240_000);
+  it('Friedensangebote auszuschlagen lohnt nicht: weder alle noch nur die schlechten, und verlieren kann man trotzdem', () => {
+    const gut = quote(reihe(100, AUFTRAEGE)), nur = (nimmt: readonly string[]): Spielweise => ({ ...AUFTRAEGE, vor: f => { const q = f.offen; if (q?.id === 'frieden' && !nimmt.includes(q.war!)) weise(f, { art: 'antwort', frage: 'frieden', wahl: 'weiter' }); } });
+    for (const w of [nur([]), nur(['sieg']), nur(['sieg', 'teilerfolg']), nur(['sieg', 'teilerfolg', 'waffenstillstand'])]) { const l = reihe(100, w); expect(quote(l)).toBeLessThanOrEqual(gut + 8); expect(zaehle(l, 'niederlage')).toBeGreaterThanOrEqual(3); }
+  }, 400_000);
   it('Alle vier Ausgänge kommen vor, und ein Krieg dauert sechs bis zwölf Monate', () => {
     const l = reihe(100); for (const w of ['sieg', 'teilerfolg', 'waffenstillstand', 'niederlage']) expect(zaehle(l, w), w).toBeGreaterThanOrEqual(5);
     for (const w of [{}, AUFTRAEGE]) zwischen(dauer(reihe(100, w)), 6, 12);
@@ -47,12 +50,12 @@ describe.runIf(VOLL)('Feldzug: der volle Satz', () => {
   it('Gefragt wird selten: alle zwei bis drei Monate, nie mehr als achtmal je Krieg', () => {
     for (const w of [{}, AUFTRAEGE]) { const l = reihe(100, w); zwischen(mittel(l.map(f => fragen(f))) / dauer(l), 0.3, 0.7); expect(Math.max(...l.map(f => fragen(f)))).toBeLessThanOrEqual(8); }
   }, 240_000);
-  it('Kasse, Kriegswille, Nachschub und Zange zählen spürbar, und niemand gewinnt durch bescheidene Ziele', () => {
+  it('Kasse, Kriegswille, Nachschub und Zange zählen spürbar, und bescheidene Ziele bringen nicht mehr als große', () => {
     const [arm, , reich] = [0, 1, 2].map(i => quote(reihe(100, { vor: f => { if (!f.takt) f.zufuhr[0] = { ...KASSEN[i] }; } })));
     expect(reich).toBeGreaterThan(arm + 4);
     expect(quote(reihe(60, { beginn: { wille: 10 } }))).toBeGreaterThan(quote(reihe(60, { beginn: { wille: -15 } })) + 20);
-    const viele = reihe(60, { ziele: ['frei', 'dreiwasser', 'aufloesung'] }), eins = reihe(60, { ziele: ['frei'] });
-    expect(Math.abs(quote(eins) - quote(viele))).toBeLessThanOrEqual(6); expect(zaehle(eins, 'sieg')).toBeGreaterThan(zaehle(viele, 'sieg')); expect(guete(eins)).toBeGreaterThan(guete(viele));
+    const viele = reihe(60, { ziele: ['frei', 'dreiwasser', 'aufloesung'] }), eins = reihe(60, { ziele: ['frei'] }), zwei = reihe(60, { ziele: ['frei', 'dreiwasser'] });
+    expect(Math.abs(quote(eins) - quote(viele))).toBeLessThanOrEqual(6); expect(zaehle(eins, 'sieg')).toBe(0); expect(zaehle(zwei, 'sieg')).toBeGreaterThan(zaehle(viele, 'sieg')); expect(guete(eins)).toBeLessThanOrEqual(guete(viele) + 4);
   }, 400_000);
 });
 

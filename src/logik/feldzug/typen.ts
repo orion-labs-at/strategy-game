@@ -44,7 +44,7 @@ export interface Feldzug {
   /** Auslastung je Strecke, 0 bis über 1 */
   last: number[];
   wille: [number, number]; /** Kriegswille vor dem letzten Monatsende */ vormonat?: [number, number];
-  generaele: [General, General]; ziele: [string[], string[]];
+  generaele: [General, General]; ziele: [string[], string[]]; /** Am Tisch hast du etwas aufgegeben. Dann ist es nur noch ein Teilerfolg */ gestrichen?: true;
   /** Dein Auftrag an den General, Nummer des Orts oder -1 */
   auftrag: number;
   stufen: [Abgabe, Abgabe, Abgabe]; /** Takt des letzten eigenen Befehls je Abschnitt */ selbstAb: [number, number, number];
@@ -70,6 +70,7 @@ export type Feldzugbefehl =
   | { art: 'ausbilden'; was: Waffe; ort: number; schnell?: boolean }
   | { art: 'aufklaeren'; ort: number }
   | { art: 'plan'; plan: string }
+  | { art: 'streichen'; ziel: string }
   | { art: 'unterschreiben' }
   | { art: 'schlacht'; ort: number; sieger: Seite; verlust: [number, number] };
 /** Was auch der General auf beiden Seiten gibt */

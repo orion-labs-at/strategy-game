@@ -29,7 +29,7 @@ export const AUFTRAG = { zuSchwach: 'Wenn du darauf bestehst. Ich warte, bis es 
 
 /** Fragen, die der Krieg stellt. Je Antwort Name und Folge */
 export const FRAGENTEXTE = {
-  kriegsrat: { kopf: 'Kriegsrat', text: 'Zwei Generäle, zwei Pläne. Welchen nehmen wir?', ziele: 'Wer weniger verlangt, bekommt es eher ganz.' },
+  kriegsrat: { kopf: 'Kriegsrat', text: 'Zwei Generäle, zwei Pläne. Welchen nehmen wir?', ziele: 'Wer weniger verlangt, bekommt es eher ganz. Ein kleines Ziel allein ist nur ein Teilerfolg.' },
   stadt: { kopf: 'Vor der Stadt', text: 'Wir stehen vor {o}.' },
   nachstoss: { kopf: 'Durchbruch', text: '{o} ist genommen. Er läuft.' },
   reserven: { kopf: 'Reserven', text: 'Er stellt mehr auf als wir.' },
@@ -39,7 +39,7 @@ export const ANTWORTTEXTE: Readonly<Record<string, readonly [string, string]>> =
   sturm: ['Stürmen', 'Schnell. Viele Tote in der Stadt.'], langsam: ['Haus für Haus', 'Dauert länger, schont die Leute.'], abzug: ['Freier Abzug', 'Stadt heil, seine Truppen auch.'],
   nach: ['Nachsetzen', 'Er kann sich nicht eingraben. Der Nachschub hinkt.'], sichern: ['Sichern', 'Zwei Wochen Ruhe, dann stehen Lager und Gleise. Das Lager füllt die Kriegskasse.'],
   alles: ['Alles für die Front', 'Kriegskasse auf Alles. Das Land murrt.'], lassen: ['Alles lassen', 'Das Land lebt weiter.'],
-  unterschreiben: ['Unterschreiben', ''], weiter: ['Weiter', 'Der Krieg geht weiter.'],
+  unterschreiben: ['Unterschreiben', ''], weiter: ['Weiter', 'Der Krieg geht weiter.'], weiterTeuer: ['Weiter', 'Der Krieg geht weiter. Das Land versteht es nicht: {n} Kriegswillen weniger.'],
 };
 export const LINIE_BLEIBT = 'Die Linie bleibt, wo sie ist.';
 
@@ -47,7 +47,7 @@ export const LINIE_BLEIBT = 'Die Linie bleibt, wo sie ist.';
 export const WILLEWORTE: readonly (readonly [number, string])[] = [[75, 'Das Land steht hinter dir.'], [50, 'Das Land trägt mit.'], [25, 'Vor den Werken wird geredet.'], [10, 'Das Land will Frieden. Bald.'], [-1, 'Deine Truppen greifen nicht mehr an. Sie wollen nach Hause.']];
 /** Mehr als seine Laune kennt man drüben nicht */
 export const SEIN_WILLE: readonly (readonly [number, string])[] = [[50, 'Er wirkt entschlossen.'], [25, 'Seine Leute werden müde.'], [-1, 'Drüben will keiner mehr.']];
-export const WILLEGRUENDE: Readonly<Record<Willegrund, string>> = { dauer: 'Der Krieg dauert', verluste: 'Verluste', gefangene: 'Gefangene', orte: 'Verlorene Orte', hauptort: 'Der Hauptort ist verloren', genommen: 'Genommene Orte', gescheitert: 'Gescheiterte Angriffe', ruestung: 'Alles für die Front' };
+export const WILLEGRUENDE: Readonly<Record<Willegrund, string>> = { dauer: 'Der Krieg dauert', verluste: 'Verluste', gefangene: 'Gefangene', orte: 'Verlorene Orte', hauptort: 'Der Hauptort ist verloren', genommen: 'Genommene Orte', gescheitert: 'Gescheiterte Angriffe', ruestung: 'Alles für die Front', weiter: 'Frieden ausgeschlagen' };
 export const DRUCKGRUENDE: Readonly<Record<Druckgrund, string>> = { land: 'Land in deiner Hand', seinland: 'Land in seiner Hand', gefangene: 'Gefangene', wille: 'Wer müder ist', hauptort: 'Sein Hauptort' };
 
 /** Faktoren der Vorschau */
@@ -63,10 +63,10 @@ export const RATFUNK: Readonly<Record<string, string>> = { sturm: '{g} stürmt {
 /** Halmstätt am Tisch. Er siezt. */
 export const TISCH = {
   offen: 'Setzen Sie sich. Es ist spät genug.', gibtNach: 'Gut. Schreiben wir es auf, ehe einer es sich anders überlegt.', stur: 'So reden Sie mit jemandem, der verloren hat. Das habe ich nicht.', matt: 'Meine Leute wollen heim. Ihre auch.',
-  zuWenig: 'Dafür reicht es nicht.', koennte: 'Das könnte gehen.', alles: 'Er gibt alles her.', seins: 'Er bekommt, was er will.',
+  zuWenig: 'Dafür reicht es nicht.', frueh: 'Vor dem vierten Monat redet niemand.', alleAb: 'Alles gibt er her, wenn sein Kriegswille unter {n} fällt.', teilAb: 'Einen Teil gibt er her, wenn sein Kriegswille unter {n} fällt.', gleich: 'Du bist so müde wie er. Das merkt er.', koennte: 'Das könnte gehen.', alles: 'Er gibt alles her.', seins: 'Er bekommt, was er will.',
 };
 export const BILANZ = {
-  frei: ['Der Krieg ist vorbei.', 'Das Zwischenland gibt es nicht mehr. Die Schranken sind offen.'], sieg: ['Der Krieg ist vorbei.', 'Halmstätt hat alles unterschrieben: {ziele}.'], teilerfolg: ['Der Krieg ist vorbei.', 'Nicht alles, aber das hier steht im Vertrag: {ziele}.'],
+  frei: ['Der Krieg ist vorbei.', 'Das Zwischenland gibt es nicht mehr. Die Schranken sind offen.'], sieg: ['Der Krieg ist vorbei.', 'Halmstätt hat alles unterschrieben: {ziele}.'], klein: ['Der Krieg ist vorbei.', 'Viel hast du nicht verlangt, aber es steht im Vertrag: {ziele}.'], teilerfolg: ['Der Krieg ist vorbei.', 'Nicht alles, aber das hier steht im Vertrag: {ziele}.'],
   waffenstillstand: ['Die Waffen schweigen.', 'Die Linie bleibt, wo sie ist. Ein Vertrag ist das nicht.'], niederlage: ['Du hast den Krieg verloren.', 'Halmstätt bekommt: {ziele}.'],
   uebergabe: ['Halmstätt hat die Schlüssel auf den Tisch gelegt.', 'Das Waldland kommt zurück. Kein Schuss ist gefallen.'], zollvertrag: ['Es bleibt beim Zoll.', 'Du zahlst, und es bleibt ruhig.'],
 } as const;
@@ -94,7 +94,7 @@ export const KRIEGSWORTE = {
   zettel: { nimm: 'Nimm {o}', dran: 'Er ist schon dran.', zurueck: 'Auftrag löschen', spaeher: 'Späher', kostet: '{n} Geld', genau: 'Späher waren da.', dauer: 'Dauert etwa {n}.', nie: 'So kommt ihr nicht durch.', deins: 'Deins', seins: 'Seins', hier: 'Hier: {n}', leer: 'Hier steht niemand.', angegriffen: 'Er greift hier an.', waehlen: 'Alle hier wählen', gewaehlt: '{n} gewählt. Klick auf ihr Ziel.', angreifen: 'Angreifen', hierher: 'Hierher', halt: 'Halt', weiter: 'Nächster Ort' },
   hinweis: { farben: 'Blau ist deins, Orange seins.', klick: 'Klick auf {o}.', taste: 'Oder Taste O' },
   blatt: { schau: 'Zeig auf einen Plan, dann liegt sein Pfeil auf der Karte.', ziele: 'Was willst du am Ende?', nimm: 'Diesen Plan', raet: '{g} rät dazu.', spaeter: 'Später', steht: 'Die Uhr steht so lange.', laeuft: 'Ohne Antwort entscheidet dein General.' },
-  tisch: { kopf: 'Am Tisch mit Halmstätt', deine: 'Das willst du', seine: 'Das bekommt er', waage: 'Was für dich spricht', du: 'Du', er: 'Er', geht: 'gibt er her', gehtNicht: 'noch nicht', unterschreiben: 'Unterschreiben', aufstehen: 'Aufstehen', raet: '{g} würde unterschreiben.', raetAb: '{g} würde weitermachen.', nichts: 'Heute gibt es nichts zu unterschreiben.' },
+  tisch: { kopf: 'Am Tisch mit Halmstätt', deine: 'Das willst du', seine: 'Das bekommt er', waage: 'Was für dich spricht', du: 'Du', er: 'Er', geht: 'Gibt er her', steht: 'Steht dir zu', heute: 'Heute nicht', erst: 'Erst {o} nehmen', einer: 'Nimm noch einen Ort', mehrere: 'Nimm noch ein paar Orte', streichen: 'Streichen', streichtitel: 'Darauf verzichten. Dann wird es höchstens ein Teilerfolg.', kaempfen: 'Weiterkämpfen', kostet: 'Kostet {n} Kriegswillen', spaeter: 'Später', unterschreiben: 'Unterschreiben', aufstehen: 'Aufstehen', raet: '{g} würde unterschreiben.', raetAb: '{g} würde weitermachen.', nichts: 'Heute gibt es nichts zu unterschreiben.' },
   bilanz: { gefallen: 'Gefallene bei uns', seine: 'Gefallene drüben', zivil: 'Tote Zivilisten', dauer: 'Dauer', kosten: 'Kosten', vertrag: 'Vertrag', gruende: 'Daran lag es', heim: 'Nach Hause', rueckblick: 'Wie es dazu kam', stopp: 'Anhalten' },
 };
 

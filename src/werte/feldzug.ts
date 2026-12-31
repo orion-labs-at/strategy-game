@@ -54,12 +54,12 @@ export const ERSATZ = { jeMonat: 20, rekruten: 1, material: 2, speicher: { mater
 export const SICHT = { fehler: 0.25, genau: 0.08, gesamt: 0.1, wille: 5, dauer: 1.5, geld: 5 };
 export const WILLE = {
   start: [70, 68] as readonly [number, number], /** Je so viel Punkte Zustimmung über 50 einer mehr, höchstens */ zustimmung: { je: 4, hoechstens: 5 },
-  jeMonat: 1.6, spaeter: 0.2, /** je Prozent der Armee, das verloren geht */ verlust: 0.45, ortVerloren: 1.1, ortGenommen: 0.7, haupt: 12, gefangen: 2, gescheitert: 1.5, ruestung: 4,
+  jeMonat: 1.6, spaeter: 0.2, /** je Prozent der Armee, das verloren geht */ verlust: 0.45, ortVerloren: 1.1, ortGenommen: 0.7, haupt: 12, gefangen: 2, gescheitert: 1.5, ruestung: 4, /** Den Frieden ausschlagen, zu dem der General rät */ weiter: 8,
   /** Unter 50 und unter 25 kommen so viele Rekruten. Ab 10 greift niemand mehr an, und jeden Monat geht so viel Prozent heim */
   unmut: 50, drang: 25, ende: 10, rekruten: { unmut: 0.7, drang: 0.2 }, heim: 8,
 };
 /** Was den Kriegswillen bewegt und was am Tisch zählt. Texte dazu stehen in `feldzugtexte.ts` */
-export type Willegrund = 'dauer' | 'verluste' | 'gefangene' | 'orte' | 'hauptort' | 'genommen' | 'gescheitert' | 'ruestung';
+export type Willegrund = 'dauer' | 'verluste' | 'gefangene' | 'orte' | 'hauptort' | 'genommen' | 'gescheitert' | 'ruestung' | 'weiter';
 export type Druckgrund = 'land' | 'seinland' | 'gefangene' | 'wille' | 'hauptort';
 export interface Zufuhr { geld: number; material: number; rekruten: number }
 /** Kriegskasse des Spielers im Monat: sparsam, normal, alles. Der Verwalter hat immer dasselbe. */
@@ -106,7 +106,7 @@ export const FRAGEN = {
 export const FRIEDEN = {
   /** Vorher redet niemand */ ab: 3,
   /** Alle Ziele: unter `mild` und müder. Einige: unter `WILLE.drang` und um mehr als `vorsprung` müder */ mild: 40, vorsprung: 6, /** Beide darunter: Waffenstillstand */ matt: 32, /** Ab diesem eigenen Willen rät der General bei einem Teilerfolg zum Weiterkämpfen */ genug: 45,
-  land: 2.2, gefangen: 3, haupt: 25, wille: 0.55, muede: 0.35, /** Ein Ziel kostet mehr, wenn man den Ort nicht hält */ fern: 18, hoechstens: 3,
+  land: 2.2, gefangen: 3, haupt: 25, wille: 0.55, muede: 0.35, /** Ein Ziel kostet mehr, wenn man den Ort nicht hält */ fern: 18, hoechstens: 3, /** Erst ab diesem Preis aller Ziele zusammen heißt es Sieg */ voll: 25, /** Können beide nicht mehr, gibt nach, wer am Tisch um so viel weniger in der Hand hat */ klar: 20,
 };
 export interface Kriegsziel { id: string; seite: Seite; preis: number; ort?: string; vorgabe?: true }
 export const KRIEGSZIELE: readonly Kriegsziel[] = [

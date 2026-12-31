@@ -121,6 +121,16 @@ describe('Vorschau und Leiste', () => {
     for (let n = 1; n <= 24 && arten.size < 4; n++) imKrieg(n, 1500, (p, f) => { if (f.offen?.id !== 'frieden') return; const { angebot, deine, seine } = tisch(p)!; if (!angebot) return; arten.add(angebot.was); expect([...deine, ...seine].filter(z => z.geht).map(z => z.name).sort()).toEqual([...angebot.ziele].sort()); });
     expect(arten).toEqual(new Set(['sieg', 'teilerfolg', 'waffenstillstand', 'niederlage']));
   }, 60_000);
+  it('Leiste und Tisch zählen deine Ziele gleich, und der Tisch sagt je Ziel, was fehlt', () => {
+    const worte = new Set<string>(), unten = new Set<string>();
+    for (let n = 1; n <= 10; n++) imKrieg(n, 1500, (p, f) => {
+      if (f.takt % 24 || f.offen?.id === 'kriegsrat') return;
+      const t = tisch(p)!; expect(t.deine.map(z => z.geht)).toEqual(kriegsleiste(p)!.ziele.map(z => !z.offen)); unten.add(t.unterWaage.replace(/\d+/, 'n'));
+      for (const z of t.deine) { worte.add(z.wort); expect(z.wort).not.toMatch(/[{}]|undefined/); expect(z.streichbar).toBe(!z.geht && t.deine.length > 1); }
+      if (!t.angebot && t.deine.every(z => z.geht)) expect(t.unterWaage).not.toBe('Dafür reicht es nicht.');
+    });
+    for (const w of ['Gibt er her', 'Steht dir zu', 'Erst Dreiwasser nehmen']) expect(worte).toContain(w); expect(unten.size).toBeGreaterThan(4);
+  }, 60_000);
   it('Sein Auftrag meldet sich einmal, nicht zweimal', () => {
     let fertig = 0;
     for (let n = 1; n <= 6; n++) {

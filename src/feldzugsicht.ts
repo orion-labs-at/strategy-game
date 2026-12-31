@@ -10,10 +10,10 @@ import {
   type Abschnitt, type Feldzug, type Feldzugbefehl, type Frageart, type Richtlinie, type Seite, type Verband, type Waffe,
 } from './logik/feldzug';
 import { feldAuf, klemme, laenge } from './logik/felder';
-import { BODEN, EIGEN, GENERAL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MATERIAL, MENSCHEN, RICHTLINIENLISTE, SICHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
+import { BODEN, EIGEN, FRIEDEN, GENERAL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MATERIAL, MENSCHEN, RICHTLINIENLISTE, SICHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
 import { beginneKrieg } from './logik/krieg';
 import { OSTWALD, type Feldzugkarte } from './werte/feldzugkarte';
-import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FRAGENTEXTE, GEHT_NICHT, GENERALSNAMEN, KASSENNAMEN, KRIEGSFUNK, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
+import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FRAGENTEXTE, GEHT_NICHT, GENERALSNAMEN, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
 import type { Abgabe, Mitreden } from './werte/kabinett';
 import { fuelle } from './werte/themen';
 
@@ -258,16 +258,18 @@ export interface Kriegsleiste {
 /** null, solange kein Schuss fällt */
 export function kriegsleiste(p: Partie): Kriegsleiste | null {
   const f = feldzugVon(p); if (!f) return null;
-  const { verlust, zivil, rueckwille } = f.buch, stufe = p.krieg!.kasse, kasse = KASSEN[stufe], dort = schaetzung(f, 0) / 100, geht = durchsetzbar(f, 0), teile = ([0, 1, 2] as const).map(nr => abschnitt(f, nr)) as unknown as Kriegsleiste['abschnitte'];
+  const { verlust, zivil, rueckwille } = f.buch, stufe = p.krieg!.kasse, kasse = KASSEN[stufe], dort = schaetzung(f, 0) / 100, geht = reicht(f, 0), teile = ([0, 1, 2] as const).map(nr => abschnitt(f, nr)) as unknown as Kriegsleiste['abschnitte'];
   const richtung = (s: Seite): -1 | 0 | 1 => { const n = f.vormonat ? f.wille[s] - f.vormonat[s] : 0; return n > 0.5 ? 1 : n < -0.5 ? -1 : 0; }, wort = (l: typeof WILLEWORTE, wert: number): string => l.find(([ab]) => wert > ab)![1];
   return {
-    monat: Math.floor(monate(f)) + 1, ziele: f.ziele[0].map(id => { const wo = zielwerte(id).ort; return { id, name: ZIELNAMEN[id], kurz: ZIELKURZ[id], offen: wo ? f.halter[netz(f).nr[wo]] !== 0 : !geht.includes(id) }; }),
+    monat: Math.floor(monate(f)) + 1, ziele: f.ziele[0].map(id => ({ id, name: ZIELNAMEN[id], kurz: ZIELKURZ[id], offen: !geht.includes(id) })),
     wir: { wert: Math.round(f.wille[0]), richtung: richtung(0), wort: wort(WILLEWORTE, f.wille[0]), gruende: gruende(rueckwille[0], WILLEGRUENDE as Record<Willegrund, string>) }, die: { wert: seinWille(f), richtung: richtung(1), wort: wort(SEIN_WILLE, seinWille(f)), gruende: [] },
     staerke: Math.round(armee(f, 0) / 10) / 10, seine: [Math.round(dort / (1 + SICHT.gesamt)), Math.round(dort / (1 - SICHT.gesamt))], gefallen: rund(gefallene(verlust[0])), seineGefallen: rund(gefallene(verlust[1]), MENSCHEN.seine), zivil: rund(zivil * 1000),
     kasse: stufe, kosten: { geld: kasse.geld, stahl: kasse.material / MATERIAL.je * MATERIAL.stahl, gueter: kasse.material / MATERIAL.je * MATERIAL.gueter, leute: kasse.rekruten * MENSCHEN.verband },
     auftrag: f.auftrag < 0 ? null : { ort: f.auftrag, name: ortsname(f, f.auftrag), satz: auftragssatz(p, f) }, general: general(f, teile), abschnitte: teile, richtlinien: RICHTLINIENLISTE.map(id => ({ id, name: RICHTLINIENTEXTE[id], an: f.richtlinien.includes(id) })), tischRuft: !!angebot(f, 0),
   };
 }
+/** Leiste und Tisch zählen gleich: was im Vertrag stünde, sonst, wofür es reicht. */
+const reicht = (f: Feldzug, s: Seite, a = angebot(f, 0)): string[] => !a ? durchsetzbar(f, s) : (a.was === 'niederlage') === (s === 1) ? a.ziele : [];
 /** Mehr als eine runde Zahl weiß man von seinem Kriegswillen nicht. */
 const seinWille = (f: Feldzug): number => Math.round(f.wille[1] / SICHT.wille) * SICHT.wille;
 /** Gründe in ganzen Punkten, der größte zuerst */
@@ -336,7 +338,7 @@ export function kriegsfrage(p: Partie): Kriegsfrage | null {
     ziele: KRIEGSZIELE.filter(z => z.seite === 0).map(z => ({ id: z.id, name: ZIELNAMEN[z.id], kurz: ZIELKURZ[z.id], preis: z.preis, vorgabe: !!z.vorgabe })),
   };
   const vertrag = q.id === 'frieden' ? angebot(f, 0) : null, text = vertrag ? FRAGENTEXTE.frieden.text[vertrag.was] : fuelle(FRAGENTEXTE[q.id as 'stadt'].text, { o: q.ort === undefined ? '' : ortsname(f, q.ort) });
-  return { ...rahmen, text, rat: a.rat, ratVon: nachname(f.generaele[0].id), wahl: a.wahl.map(id => ({ id, name: ANTWORTTEXTE[id][0], folge: id === 'unterschreiben' ? vertragstext(vertrag!.ziele) : ANTWORTTEXTE[id][1], befehl: antwort(id) })) };
+  return { ...rahmen, text, rat: a.rat, ratVon: nachname(f.generaele[0].id), wahl: a.wahl.map(id => ({ id, name: ANTWORTTEXTE[id][0], folge: id === 'unterschreiben' ? vertragstext(vertrag!.ziele) : vertrag?.rat ? fuelle(ANTWORTTEXTE.weiterTeuer[1], { n: WILLE.weiter }) : ANTWORTTEXTE[id][1], befehl: antwort(id) })) };
 }
 const vertragstext = (ziele: readonly string[]): string => ziele.length ? `${ziele.map(id => ZIELNAMEN[id]).join('. ')}.` : LINIE_BLEIBT;
 /** Hält diese Frage bei diesem Regler die Uhr an? */
@@ -347,24 +349,34 @@ export function haeltAn(p: Partie, mitreden: Mitreden): boolean {
 /** 1 normal, 3 gestreckt: solange du etwas führst */
 export function kriegstempo(p: Partie): 1 | 3 { const f = feldzugVon(p); return f && (f.auftrag >= 0 || f.stufen.some(s => s !== 'machDu')) ? KRIEGSTEMPO : 1; }
 
+/** So viel ist ein Ort im Schnitt wert */
+const EIN_ORT = OSTWALD.orte.reduce((n, o) => n + o.wert, 0) / OSTWALD.orte.length;
 export interface Tischsicht {
-  deine: readonly { id: string; name: string; preis: number; geht: boolean }[]; seine: readonly { id: string; name: string; geht: boolean }[];
+  deine: readonly { id: string; name: string; preis: number; geht: boolean; /** Wie es darum steht oder was noch fehlt */ wort: string; /** Darauf kann man verzichten */ streichbar: boolean }[]; seine: readonly { id: string; name: string; geht: boolean }[];
   /** −1 bis 1, über 0 neigt sie sich zu dir */
   waage: number; gruende: readonly { text: string; wert: number }[];
   /** Was `unterschreiben` jetzt bringt. `ziele` sind Namen, `rat`: Der General würde unterschreiben */
   angebot: { was: 'sieg' | 'teilerfolg' | 'niederlage' | 'waffenstillstand'; ziele: readonly string[]; rat: boolean } | null;
   erSagt: string; unterWaage: string;
+  /** Kriegswille, den ein Nein auf sein Angebot kostet. 0, wenn er nicht gerade gefragt hat oder der General auch weitermachte */
+  kostet: number;
 }
 export function tisch(p: Partie): Tischsicht | null {
   const f = feldzugVon(p); if (!f) return null;
   /* Was auf der Waage liegt, steht in runden Zahlen da. Sonst könnte man seinen Kriegswillen zurückrechnen. */
   const a = angebot(f, 0), grob: Feldzug = { ...f, wille: [f.wille[0], seinWille(f)] }, kosten = (s: Seite): number => f.ziele[s].reduce((n, id) => n + zielpreis(f, id), 0), zug = (s: Seite): number => Math.max(0, druck(grob, s).summe) / kosten(s);
-  /* Liegt ein Angebot da, gilt nur, was darin steht: Beim Waffenstillstand gibt niemand etwas her. */
-  const ziele = (s: Seite): { id: string; name: string; preis: number; geht: boolean }[] => { const geht = a ? (a.was === 'niederlage') === (s === 1) ? a.ziele : [] : durchsetzbar(f, s); return f.ziele[s].map(id => ({ id, name: ZIELNAMEN[id], preis: zielpreis(f, id), geht: geht.includes(id) })); };
+  const geht = reicht(f, 0), rest = druck(f, 0).summe - geht.reduce((n, id) => n + zielpreis(f, id), 0), W = KRIEGSWORTE.tisch;
+  const wort = (id: string): string => {
+    const { ort: wo, preis } = zielwerte(id); if (geht.includes(id)) return a ? W.geht : W.steht; if (a && a.was !== 'teilerfolg') return W.heute;
+    return wo && f.halter[netz(f).nr[wo]] ? fuelle(W.erst, { o: ortsname(f, netz(f).nr[wo]) }) : preis - rest <= FRIEDEN.land * EIN_ORT ? W.einer : W.mehrere;
+  };
+  /* Was ihm zum Nachgeben fehlt, steht als Zahl da: Sein Kriegswille ist oben geschätzt. */
+  const fehlt = (): string => { const alles = geht.length === f.ziele[0].length, n = alles ? FRIEDEN.mild : WILLE.drang; return monate(f) < FRIEDEN.ab ? TISCH.frueh : !geht.length ? TISCH.zuWenig : f.wille[1] < n ? TISCH.gleich : fuelle(alles ? TISCH.alleAb : TISCH.teilAb, { n }); };
   return {
-    deine: ziele(0), seine: ziele(1).map(({ id, name, geht }) => ({ id, name, geht })), waage: klemme(zug(0) - zug(1), -1, 1), gruende: gruende(Object.fromEntries(druck(grob, 0).gruende) as Record<Druckgrund, number>, DRUCKGRUENDE),
+    deine: f.ziele[0].map(id => ({ id, name: ZIELNAMEN[id], preis: zielpreis(f, id), geht: geht.includes(id), wort: wort(id), streichbar: !geht.includes(id) && f.ziele[0].length > 1 })), seine: f.ziele[1].map(id => ({ id, name: ZIELNAMEN[id], geht: reicht(f, 1).includes(id) })),
+    waage: klemme(zug(0) - zug(1), -1, 1), gruende: gruende(Object.fromEntries(druck(grob, 0).gruende) as Record<Druckgrund, number>, DRUCKGRUENDE),
     angebot: a && { was: a.was, ziele: a.ziele.map(id => ZIELNAMEN[id]), rat: a.rat }, erSagt: !a ? durchsetzbar(f, 0).length ? TISCH.offen : TISCH.stur : a.was === 'waffenstillstand' ? TISCH.matt : a.was === 'niederlage' ? TISCH.offen : TISCH.gibtNach,
-    unterWaage: !a ? TISCH.zuWenig : a.was === 'niederlage' ? TISCH.seins : a.was === 'sieg' ? TISCH.alles : a.was === 'waffenstillstand' ? LINIE_BLEIBT : TISCH.koennte,
+    unterWaage: !a ? fehlt() : a.was === 'niederlage' ? TISCH.seins : a.was === 'sieg' ? TISCH.alles : a.was === 'waffenstillstand' ? LINIE_BLEIBT : TISCH.koennte, kostet: f.offen?.id === 'frieden' && a?.rat ? WILLE.weiter : 0,
   };
 }
 
@@ -377,7 +389,7 @@ export interface Bilanzsicht {
 }
 export function bilanz(p: Partie): Bilanzsicht | null {
   const k = p.krieg, e = k?.ende, f = k?.feldzug; if (!e) return null;
-  const w = e.friede, wie = !w ? e.ohne! : w.sieger === 1 ? 'niederlage' : w.ziele.includes('aufloesung') ? 'frei' : w.art, namen = (w?.ziele ?? []).map(id => ZIELNAMEN[id]), g = f?.generaele[0].id ?? 'rettensteiner';
+  const w = e.friede, wie = !w ? e.ohne! : w.sieger === 1 ? 'niederlage' : w.ziele.includes('aufloesung') ? 'frei' : w.art === 'teilerfolg' && f && !f.gestrichen && w.ziele.length === f.ziele[0].length ? 'klein' : w.art, namen = (w?.ziele ?? []).map(id => ZIELNAMEN[id]), g = f?.generaele[0].id ?? 'rettensteiner';
   return {
     titel: BILANZ[wie][0], satz: fuelle(BILANZ[wie][1], { ziele: namen.join(', ') }), gefallen: rund(e.gefallen[0]), seine: rund(e.gefallen[1]), zivil: rund(e.zivil), monate: e.dauer, kosten: e.kosten, vertrag: namen,
     /* Wer gewinnt, liest, was ihn mürbe gemacht hat. Sonst steht da, was uns gekostet hat. */

@@ -179,7 +179,7 @@ export class Tafel {
     zeige(k.zettel, z && ortszettel(z, this.zettelgriff));
     const t = blatt === 'tisch' || blatt === 'frage' && q!.id === 'frieden' ? this.krieg.tisch() : null;
     zeige(k.blatt, blatt === 'bilanz' ? bilanzblatt(this.bilanz!, this.monat, { heim: () => this.heim(), rueckblick: () => { this.rueckAb = this.rueckAb < 0 ? performance.now() : -1; if (this.rueckAb >= 0) this.zeigeFront('blatt'); this.aktualisiere(); } })
-      : t ? tischblatt(t, l!.general.name.split(' ').at(-1)!, blatt === 'frage' ? q!.text : '', f('blatt'), { unterschreibe: () => this.unterschreibe(), steheAuf: () => this.steheAuf() })
+      : t ? tischblatt(t, l!.general.name.split(' ').at(-1)!, blatt === 'frage' ? q!.text : '', f('blatt'), { unterschreibe: () => this.unterschreibe(), steheAuf: () => this.steheAuf(), spaeter: () => this.blattgriff.spaeter(), streiche: ziel => { this.tue({ art: 'streichen', ziel }, 'blatt'); } })
         : blatt === 'frage' ? kriegsblatt(q!, this.plan, this.ziele, this.haelt, f('blatt'), this.blattgriff) : null);
     zeige(k.funk, this.funk.length && !this.deckt && !this.daheim ? h('section', { class: 'fz-funk', 'aria-label': KRIEGSWORTE.karte.funk, role: 'log' }, ...this.funk.map(({ m }) => h('button', { class: `papier ${m.schwer ? 'schwer' : m.wie}`, 'data-merk': m.schluessel, onclick: () => { this.funk = this.funk.filter(x => x.m !== m); this.zeigeMeldung(m); } }, m.schwer && h('b', { role: 'img', 'aria-label': 'Schlechte Nachricht' }, '!'), m.wie === 'gut' && h('b', { role: 'img', 'aria-label': 'Gute Nachricht' }, '✓'), m.text))) : null);
     const o = this.hinweis < 0 ? null : this.lage!.orte[this.hinweis], w = KRIEGSWORTE.hinweis;
@@ -357,7 +357,7 @@ export class Tafel {
   zu(): boolean {
     if (!this.an || this.daheim) return false;
     if (this.blatt === 'bilanz') this.heim();
-    else if (this.blatt === 'frage' && this.frage!.id !== 'frieden') this.blattgriff.spaeter();
+    else if (this.blatt === 'frage') this.blattgriff.spaeter();
     else if (this.blatt) this.steheAuf();
     else if (this.ort >= 0 || this.wahl.length) { this.legeZettel(); this.leitstand.zeigeAn(); }
     else if (this.mehr || this.offen >= 0) { this.mehr = false; this.offen = -1; this.leitstand.zeigeAn(); }

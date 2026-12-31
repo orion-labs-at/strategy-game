@@ -14,9 +14,9 @@ function waage(neigung: number): SVGElement {
   b.removeAttribute('aria-hidden'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', `Waage. ${wort}`);
   return b;
 }
-export interface Tischgriff { unterschreibe(): void; steheAuf(): void }
+export interface Tischgriff { unterschreibe(): void; steheAuf(): void; spaeter(): void; streiche(ziel: string): void }
 
-/** Die Verhandlung als ein Blatt: sein Gesicht, sein Satz, die Waage, deine Ziele. Unterschreiben musst immer du. */
+/** Die Verhandlung als ein Blatt: sein Gesicht, sein Satz, die Waage, deine Ziele. Unterschreiben musst immer du. Mit `text` hat er gefragt, dann ist Aufstehen ein Nein. */
 export function tischblatt(t: Tischsicht, general: string, text: string, fehler: string, tu: Tischgriff): HTMLElement {
   const a = t.angebot, seins = a?.was === 'niederlage';
   return h('section', { class: 'papier fz-blatt fz-tisch', role: 'dialog', 'aria-label': W.kopf, tabindex: -1, 'data-merk': 'tisch' },
@@ -25,8 +25,8 @@ export function tischblatt(t: Tischsicht, general: string, text: string, fehler:
     text && h('p', { 'data-merk': 'text' }, text),
     h('div', { class: 'fz-wiegt', 'data-merk': 'waage' }, h('span', {}, dieZeichen(), W.er), waage(t.waage), h('span', {}, wirZeichen(), W.du), h('b', {}, t.unterWaage)),
     seins ? h('div', { 'data-merk': 'seine' }, h('h3', {}, W.seine), h('ul', { class: 'fz-verlangt' }, ...a!.ziele.map(z => h('li', { class: 'schlecht' }, h('i', { 'aria-hidden': 'true' }, '✕'), z))))
-      : h('div', { 'data-merk': 'deine' }, h('h3', {}, W.deine), h('ul', { class: 'fz-verlangt' }, ...t.deine.map(z => h('li', { class: z.geht ? 'gut' : '' }, h('i', { 'aria-hidden': 'true' }, z.geht ? '✓' : '○'), z.name, h('small', {}, z.geht ? W.geht : W.gehtNicht))))),
+      : h('div', { 'data-merk': 'deine' }, h('h3', {}, W.deine), h('ul', { class: 'fz-verlangt' }, ...t.deine.map(z => h('li', { class: z.geht ? 'gut' : '' }, h('i', { 'aria-hidden': 'true' }, z.geht ? '✓' : '○'), z.name, h('small', {}, z.wort), z.streichbar && h('button', { class: 'verweis', 'data-merk': `streichen ${z.id}`, title: W.streichtitel, onclick: () => tu.streiche(z.id) }, W.streichen))))),
     t.gruende.length > 0 && h('p', { class: 'fz-gruende', 'data-merk': 'gruende' }, ...t.gruende.slice(0, 3).map(g => h('span', { class: g.wert > 0 ? 'gut' : 'schlecht' }, `${g.wert > 0 ? '+' : '−'} ${g.text}`))),
     fehler && h('p', { class: 'fz-nein', role: 'alert', 'data-merk': 'nein' }, fehler),
-    h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'taste haupt', 'data-merk': 'unterschreiben', disabled: !a, onclick: tu.unterschreibe }, W.unterschreiben), h('button', { class: 'taste', 'data-merk': 'aufstehen', onclick: tu.steheAuf }, W.aufstehen, h('kbd', {}, 'Esc')), h('small', {}, a ? fuelle(a.rat ? W.raet : W.raetAb, { g: general }) : W.nichts)));
+    h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'taste haupt', 'data-merk': 'unterschreiben', disabled: !a, onclick: tu.unterschreibe }, W.unterschreiben), h('button', { class: 'taste', 'data-merk': 'aufstehen', onclick: tu.steheAuf }, text ? W.kaempfen : W.aufstehen, text ? t.kostet > 0 && h('small', {}, fuelle(W.kostet, { n: t.kostet })) : h('kbd', {}, 'Esc')), text && h('button', { class: 'verweis', 'data-merk': 'spaeter', onclick: tu.spaeter }, W.spaeter), h('small', {}, a ? fuelle(a.rat ? W.raet : W.raetAb, { g: general }) : W.nichts)));
 }

@@ -65,6 +65,8 @@ export function antworte(f: Feldzug, s: Seite, q: Offen, wahl: string, rat?: tru
       break;
     }
     case 'unterschreiben': unterschreibe(f, s, angebot(f, s)!); break;
+    /* Wo der General unterschriebe, versteht das Land ein Nein nicht. */
+    case 'weiter': if (angebot(f, s)?.rat) bewegeWille(f, s, 'weiter', -WILLE.weiter); break;
   }
 }
 /** Alles für die Front: mehr Waffen und Leute, und das Land murrt. */

@@ -20,10 +20,10 @@ export function durchsetzbar(f: Feldzug, s: Seite, ziele: readonly string[] = f.
   let rest = druck(f, s).summe;
   return [...ziele].sort((a, b) => zielpreis(f, b) - zielpreis(f, a)).filter(id => { const p = zielpreis(f, id), geht = p <= rest; if (geht) rest -= p; return geht; });
 }
-/** Gibt `g` jetzt nach? Dieselbe Rechnung für beide Seiten: Wer klar müder ist als der andere, gibt nach. Gleich müde heißt, keiner. */
+/** Gibt `g` jetzt nach? Dieselbe Rechnung für beide Seiten: Wer klar müder ist als der andere, gibt nach. Gleich müde heißt, keiner. Können beide nicht mehr, gibt nach, wer am Tisch klar weniger in der Hand hat. */
 export function gibtNach(f: Feldzug, g: Seite): boolean {
   const s = andere(g), w = f.wille[g], muede = f.wille[s] - w, n = durchsetzbar(f, s).length;
-  return n > 0 && (n === f.ziele[s].length && w < FRIEDEN.mild && muede > 0 || w < WILLE.drang && muede > FRIEDEN.vorsprung || w <= WILLE.ende && muede > 0);
+  return n > 0 && (n === f.ziele[s].length && w < FRIEDEN.mild && muede > 0 || w < WILLE.drang && muede > FRIEDEN.vorsprung || w <= WILLE.ende && (muede > 0 || !muede && druck(f, s).summe > druck(f, g).summe + FRIEDEN.klar));
 }
 export interface Angebot { was: 'sieg' | 'teilerfolg' | 'niederlage' | 'waffenstillstand'; ziele: string[]; /** Der General würde unterschreiben */ rat: boolean }
 /** Was für diese Seite auf dem Tisch liegt */
@@ -35,7 +35,12 @@ export function angebot(f: Feldzug, s: Seite): Angebot | null {
   /* Beide müde, und keiner ist klar vorn */
   return Math.max(...f.wille) < FRIEDEN.matt ? { was: 'waffenstillstand', ziele: [], rat: true } : null;
 }
-export function vertrag(f: Feldzug, s: Seite, ziele: string[]): Friede { return ziele.length ? { sieger: s, art: ziele.length === f.ziele[s].length ? 'sieg' : 'teilerfolg', ziele } : { sieger: -1, art: 'waffenstillstand', ziele: [] }; }
+/** Ein kleines Ziel allein oder ein Rest nach dem Streichen ist nur ein Teilerfolg. */
+export function vertrag(f: Feldzug, s: Seite, ziele: string[]): Friede {
+  if (!ziele.length) return { sieger: -1, art: 'waffenstillstand', ziele: [] };
+  const voll = ziele.length === f.ziele[s].length && !(s === 0 && f.gestrichen) && ziele.reduce((n, id) => n + zielwerte(id).preis, 0) >= FRIEDEN.voll;
+  return { sieger: s, art: voll ? 'sieg' : 'teilerfolg', ziele };
+}
 /** Wem das Land nach dem Vertrag gehört: Beim Waffenstillstand bleibt die Linie, sonst geht jeder heim, und nur die Ziele wechseln die Seite. */
 export function landNach({ halter }: Feldzug, { sieger, ziele }: Friede, { orte }: Pick<Feldzugkarte, 'orte'>): Seite[] {
   return sieger < 0 ? [...halter] : orte.map(o => ziele.includes('aufloesung') || ziele.some(id => zielwerte(id).ort === o.id) ? sieger as Seite : o.heimat);

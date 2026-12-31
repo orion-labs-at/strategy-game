@@ -75,6 +75,12 @@ describe('Im Krieg', () => {
     const { tu, rufe } = griff<Parameters<typeof tischblatt>[4]>(), t = tisch(p)!, e = bau(tischblatt(t, 'Vollrath', '', '', tu));
     expect(knopf(e, 'unterschreiben').hasAttribute('disabled')).toBe(!t.angebot); knopf(e, 'aufstehen').onclick!(); expect(rufe).toEqual([['steheAuf']]);
   });
+  it('sagt der Tisch vorher, was ein Nein kostet, und nur weglegen kostet nichts', () => {
+    const { tu, rufe } = griff<Parameters<typeof tischblatt>[4]>(), t = { ...tisch(p)!, kostet: 8 }, e = bau(tischblatt(t, 'Vollrath', 'Er will reden.', '', tu));
+    expect(knopf(e, 'aufstehen').text).toContain('Kostet 8 Kriegswillen'); knopf(e, 'spaeter').onclick!(); expect(rufe).toEqual([['spaeter']]);
+    expect(knopf(bau(tischblatt(t, 'Vollrath', '', '', tu)), 'aufstehen').text).not.toContain('Kostet');
+    const z = t.deine.find(x => x.streichbar); if (z) { knopf(e, `streichen ${z.id}`).onclick!(); expect(rufe.at(-1)).toEqual(['streiche', z.id]); }
+  });
   it('heißen Zeiten Wochen oder Monate', () => { expect([dauerwort(3), dauerwort(15), dauerwort(56), dauerwort(90)]).toEqual(['eine Woche', '2 Wochen', '8 Wochen', '3 Monate']); });
 });
 

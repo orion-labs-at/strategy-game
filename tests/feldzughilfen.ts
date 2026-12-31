@@ -1,4 +1,4 @@
-import { antworten, besterStoss, laufe, netz, neuerFeldzug, ort, truppe, umkaempft, weise, durchsetzbar, vertrag, type Beginn, type Feldzug, type Frageart, type Friede, type Seite } from '../src/logik/feldzug';
+import { angebot, antworten, besterStoss, laufe, netz, neuerFeldzug, ort, truppe, umkaempft, weise, vertrag, type Beginn, type Feldzug, type Frageart, type Friede } from '../src/logik/feldzug';
 import { KRIEGSZIELE, ZEIT } from '../src/werte/feldzug';
 
 /** Wie jemand diesen Krieg führt. Ohne Angabe macht alles der General. */
@@ -49,8 +49,8 @@ export function reihe(n: number, w: Spielweise = {}, ab = 20_000): Feldzug[] {
   if (!gemerkt.has(name)) gemerkt.set(name, Array.from({ length: n }, (_, i) => spiele(ab + i, w)));
   return gemerkt.get(name)!;
 }
-/** Wie es ausging. Wer nach zwei Jahren noch nicht unterschrieben hat, bekommt, was der Tisch dann hergibt. */
-export const ausgang = (f: Feldzug): Friede => { if (f.frieden) return f.frieden; const s: Seite = durchsetzbar(f, 1).length ? 1 : 0; return vertrag(f, s, durchsetzbar(f, s)); };
+/** Wie es ausging. Wer nach zwei Jahren noch nicht unterschrieben hat, bekommt, was dann auf dem Tisch liegt. */
+export const ausgang = (f: Feldzug): Friede => { const a = f.frieden ? null : angebot(f, 0); return f.frieden ?? vertrag(f, a?.was === 'niederlage' ? 1 : 0, a?.ziele ?? []); };
 export const wort = (f: Feldzug): string => { const { sieger, art } = ausgang(f); return sieger === 1 ? 'niederlage' : art; };
 export const mittel = (l: readonly number[]): number => l.reduce((n, x) => n + x, 0) / (l.length || 1);
 /** Prozent, bei denen der Spieler etwas durchgesetzt hat. Ein Waffenstillstand zählt halb. */

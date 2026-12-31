@@ -55,6 +55,13 @@ export function weise(f: Feldzug, b: Feldzugbefehl): Ergebnis {
       if (g.plan === b.plan) return nein('So gehen wir schon vor.');
       g.plan = b.plan; g.etappe = 0; g.etappeAb = f.takt; return JA;
     }
+    case 'streichen': {
+      const l = f.ziele[0]; if (!l.includes(b.ziel)) return nein('Das verlangst du gar nicht.');
+      if (l.length < 2) return nein('Ein Ziel muss bleiben. Sonst wofür das alles.');
+      f.ziele[0] = l.filter(id => id !== b.ziel); f.gestrichen = true;
+      const a = angebot(f, 0); if (a && f.offen?.id === 'frieden') f.offen.war = a.was;
+      return JA;
+    }
     case 'unterschreiben': { const a = angebot(f, 0); if (!a) return nein('Dafür reicht es nicht.'); unterschreibe(f, 0, a); return JA; }
     case 'schlacht': {
       if (!schlachtMoeglich(f, b.ort)) return nein('Hier gibt es gerade keine Stadtschlacht.');

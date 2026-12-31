@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { neuePartie, profilVon } from '../src/logik';
 import { feldAuf } from '../src/logik/felder';
-import { angebot, antworten, aussicht, besterStoss, blick, durchsetzbar, feldzugHeil, inOrt, laufe, linien, nebenan, netz, neuerFeldzug, ort, stosstrupp, truppe, ueberlasse, weise, type Feldzug } from '../src/logik/feldzug';
+import { angebot, antworten, aussicht, besterStoss, blick, durchsetzbar, feldzugHeil, inOrt, laufe, linien, nebenan, netz, neuerFeldzug, ort, stosstrupp, truppe, ueberlasse, vertrag, weise, type Feldzug } from '../src/logik/feldzug';
 import { antworte } from '../src/logik/feldzug/fragen';
 import { unterschreibe } from '../src/logik/feldzug/frieden';
 import { nachStadtschlacht } from '../src/logik/feldzug/kampf';
 import { schritt } from '../src/logik/feldzug/schritt';
-import { FRAGEN, FUEHRUNG, KRIEGSZIELE, STADTSCHLACHT, ZEIT } from '../src/werte/feldzug';
+import { FRAGEN, FUEHRUNG, KRIEGSZIELE, STADTSCHLACHT, WILLE, ZEIT } from '../src/werte/feldzug';
 import { OSTWALD } from '../src/werte/feldzugkarte';
 import * as TEXTE from '../src/werte/feldzugtexte';
 import { nr, spiele, type Spielweise } from './feldzughilfen';
@@ -166,6 +166,18 @@ describe('Feldzug: Fragen und Frieden', () => {
     const k = g.kaempfe.find(x => x.von === 0)!, heim = kopie(g);
     antworte(g, 0, { id: 'stadt', ab: g.takt, ort: k.ort }, 'sturm'); expect(k.sturm).toBe(true);
     antworte(heim, 0, { id: 'stadt', ab: heim.takt, ort: k.ort }, 'abzug'); expect(heim.halter[k.ort]).toBe(0); expect(inOrt(heim, k.ort, 1)).toHaveLength(0); expect(feldzugHeil(heim)).toBe(true);
+  });
+  it('Ein Nein, wo der General unterschriebe, kostet Kriegswillen. Sind beide am Ende, gibt nach, wer klar weniger in der Hand hat', () => {
+    const f = mitten(20_063, 300); f.halter = OSTWALD.orte.map((o, i) => i === nr(f, 'landau') || i === nr(f, 'straubing') ? 1 : o.heimat); f.wille = [20, 45];
+    expect(angebot(f, 0)).toMatchObject({ was: 'niederlage', rat: true }); f.offen = { id: 'frieden', ab: f.takt, war: 'niederlage' };
+    expect(weise(f, { art: 'antwort', frage: 'frieden', wahl: 'weiter' }).ok).toBe(true); expect(f.wille[0]).toBe(20 - WILLE.weiter); expect(f.buch.rueckwille[0].weiter).toBe(-WILLE.weiter);
+    f.wille = [0, 0]; expect(angebot(f, 0)!.was).toBe('niederlage'); f.halter = OSTWALD.orte.map(o => o.heimat); f.buch.gefangen = [0, 0]; expect(angebot(f, 0)!.was).toBe('waffenstillstand');
+  });
+  it('Am Tisch kannst du auf ein Ziel verzichten, und ein kleines Ziel allein ist nur ein Teilerfolg', () => {
+    const f = mitten(20_064, 300); expect(vertrag(f, 0, f.ziele[0]).art).toBe('sieg');
+    expect(weise(f, { art: 'streichen', ziel: 'landau' }).ok).toBe(false); expect(weise(f, { art: 'streichen', ziel: 'dreiwasser' }).ok).toBe(true); expect(f.ziele[0]).toEqual(['frei', 'aufloesung']); expect(vertrag(f, 0, f.ziele[0]).art).toBe('teilerfolg'); expect(feldzugHeil(f)).toBe(true);
+    weise(f, { art: 'streichen', ziel: 'aufloesung' }); expect(weise(f, { art: 'streichen', ziel: 'frei' }).ok).toBe(false); expect(f.ziele[0]).toEqual(['frei']);
+    const g = mitten(20_064); g.ziele[0] = ['frei']; expect(vertrag(g, 0, ['frei']).art).toBe('teilerfolg'); g.ziele[0] = ['aufloesung']; expect(vertrag(g, 0, ['aufloesung']).art).toBe('sieg');
   });
   it('Nach dem Vertrag gehört jeder Ort dem, dem er zusteht, und danach rechnet niemand mehr', () => {
     const f = mitten(20_070, 300), waffenruhe = kopie(f), frei = kopie(f), verloren = kopie(f), heimat = OSTWALD.orte.map(o => o.heimat);
