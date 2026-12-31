@@ -169,8 +169,8 @@ function warumPreise(p: Partie, s: Staat): Omit<Warum, 'wert' | 'titel'> {
 
 /* ---------- Ampel ---------- */
 
-export interface Ampelwert { wert: Kernwert; name: string; zustand: Zustand; /** Kurzer Text, damit nie nur die Farbe spricht */ text: string }
-type Befund = Pick<Ampelwert, 'zustand' | 'text'>;
+export interface Ampelwert { wert: Kernwert; name: string; zustand: Zustand; /** Kurzer Text, damit nie nur die Farbe spricht */ text: string; /** Nur bei der Versorgung: worum es geht, wenn es eng wird */ ware?: 'nahrung' | 'kohle' | null }
+type Befund = Pick<Ampelwert, 'zustand' | 'text' | 'ware'>;
 
 function geldtext(p: Partie, s: Staat): Befund {
   const A = AMPEL.geld, m = monat(p), im = m ? saldo(s.vormonat) : STEUERLISTE.reduce((n, x) => n + steuereinnahme(p, s, x), 0) - Object.values(laufendeAusgaben(p, s)).reduce((n, x) => n + x, 0), reicht = im < 0 ? s.geld / -im : Infinity;
@@ -184,7 +184,7 @@ function stimmungstext(p: Partie, s: Staat): Befund {
   const dahinter = sturz !== null ? ` ${gross(inMonaten(sturz))} droht der Umsturz.` : !stand ? '' : stand.fehlt ? ` Zur Wahl ${wann} ${stand.fehlt === 1 ? 'fehlt ein Punkt' : `fehlen ${stand.fehlt} Punkte`}${stand.warum ? `, denn ${stand.warum}` : ''}.` : ` Die Wahl ist ${wann}.${stand.warum ? ` Es reicht knapp, denn ${stand.warum}.` : ''}`;
   return { zustand, text: `${ganzeProzent(zustimmung)} von 100 sind für dich.${dahinter}` };
 }
-const versorgungstext = (p: Partie, s: Staat): Befund => { const { zustand, text } = vorratslage(p, s); return { zustand, text }; };
+const versorgungstext = (p: Partie, s: Staat): Befund => { const { zustand, text, ware } = vorratslage(p, s); return { zustand, text, ware }; };
 function arbeitstext(p: Partie, s: Staat): Befund {
   const A = AMPEL.arbeit, lagen = bezirkslage(p, SPIELER), kraefte = lagen.reduce((n, l) => n + l.kraefte, 0), ohne = lagen.reduce((n, l) => n + Math.max(0, l.kraefte - l.stellen), 0), anteil = ohne / Math.max(1, kraefte), voll = besetzung(p, SPIELER, lagen);
   const frei = lagen.reduce((n, l) => n + Math.max(0, l.stellen - l.kraefte), 0), leer = lagen.reduce((a, l, i) => l.stellen - l.kraefte > lagen[a].stellen - lagen[a].kraefte ? i : a, 0);

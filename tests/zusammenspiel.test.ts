@@ -67,6 +67,17 @@ describe('Eine Zahl für dieselbe Sache', () => {
     expect(landrat(p).some(r => r.dringend && r.problem === 'nahrung')).toBe(true);
   });
 
+  it('die Ampel nennt die Ware, um die es geht, und lobt kein leeres Kohlelager', () => {
+    const p = land(), lage = () => ampel(p).find(a => a.wert === 'versorgung')!;
+    monate(p, 13, satt(p));
+    const s = p.staaten[0]; s.vorrat.nahrung = 500; s.vorrat.kohle = 0;
+    expect(lage()).toMatchObject({ zustand: 'schlecht', ware: 'kohle', text: expect.stringMatching(/Kohle/) });
+    // Gerade genug für den Rest des Winters
+    s.vorrat.kohle = Math.ceil(vorschau(p, 0).winter) + 1;
+    expect(lage()).toMatchObject({ zustand: 'gut', text: 'Die Kohle reicht gerade bis zum Frühling.' });
+    s.vorrat.kohle = 500; expect(lage()).toMatchObject({ zustand: 'gut', ware: null, text: 'Nahrung und Kohle reichen.' });
+  });
+
   it('zu jeder roten oder gelben Ampel für Versorgung und Strom gibt es einen Rat', () => {
     for (const w of [3, 8]) {
       const spiel = neuesSpiel(w);
