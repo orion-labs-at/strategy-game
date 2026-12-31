@@ -56,5 +56,7 @@ export function rechne(f: Feldzug, s: Seite, o: number, von: readonly Verband[])
 }
 /** Geschätztes Verhältnis. Damit entscheiden beide Generäle, und das liest der Spieler vor jedem Angriff. */
 export function aussicht(f: Feldzug, s: Seite, o: number, von: readonly Verband[]): number { const r = rechne(f, s, o, von); return r ? r.kraft / r.abwehr : 0; }
+/** Vormarsch im Monat als Anteil des Orts, bei diesem Verhältnis der Kräfte */
+export const vormarsch = (f: Feldzug, o: number, verhaeltnis: number, tempo: number): number => KAMPF.tempo * tempo * (verhaeltnis - KAMPF.schwelle) / BODEN[ort(f, o).boden].zaeh;
 /** Was von drüben auf diesen Ort kommen kann, geschätzt */
 export const drohung = (f: Feldzug, s: Seite, o: number): number => nebenan(f, o, andere(s)).reduce((n, i) => n + (blick(f, s, i)?.angriff ?? 0), 0);

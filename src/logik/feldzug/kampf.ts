@@ -1,7 +1,7 @@
 /* Kampf um einen Ort, ohne Würfel: Vormarsch, Verluste, Rückzug, Gefangenschaft und wem der Ort danach gehört */
-import { BODEN, EIGEN, ERSATZ, KAMPF, MORAL, NACHSCHUB, STADTSCHLACHT, WILLE, ZEIT } from '../../werte/feldzug';
+import { EIGEN, ERSATZ, KAMPF, MORAL, NACHSCHUB, STADTSCHLACHT, WILLE, ZEIT } from '../../werte/feldzug';
 import { klemme } from '../felder';
-import { uebermacht } from './kraft';
+import { uebermacht, vormarsch } from './kraft';
 import { verbunden } from './nachschub';
 import { andere, bewegeWille, inOrt, istFront, lebt, melde, monate, netz, ort, streckenwert, zwischen } from './stand';
 import type { Feldzug, Seite, Verband } from './typen';
@@ -48,7 +48,7 @@ export function kaempfe(f: Feldzug): void {
     if (!an.length || f.wille[s] <= WILLE.ende || f.halter[k.ort] === s) { for (const v of an) v.greift = -1; vorbei(); continue; }
     const r = uebermacht(f, k.ort, an), l = f.laune[s], sturm = k.sturm ? KAMPF.sturm : 1, tempo = EIGEN[f.generaele[s].eigen].tempo * sturm * (l.bis > f.takt ? l.tempo : 1), naechster = Math.min(...an.map(v => streckenwert(f, zwischen(f, v.ort, k.ort)).tage)) / ZEIT.tage;
     /* Ein leerer Ort fällt, sobald die Ersten da sind. */
-    k.fortschritt = klemme(k.fortschritt + 100 * dt * klemme(KAMPF.tempo * tempo * (r - KAMPF.schwelle) / BODEN[ort(f, k.ort).boden].zaeh, -1, wehr.length ? KAMPF.hoechstens : 1 / naechster), 0, 100);
+    k.fortschritt = klemme(k.fortschritt + 100 * dt * klemme(vormarsch(f, k.ort, r, tempo), -1, wehr.length ? KAMPF.hoechstens : 1 / naechster), 0, 100);
     if (k.fortschritt > k.hoch + KAMPF.schritt) { k.hoch = k.fortschritt; k.hochAb = f.takt; }
     if (wehr.length) {
       f.buch.zivil += ort(f, k.ort).wert * KAMPF.zivil * dt * (k.sturm ? KAMPF.zivilSturm : 1);

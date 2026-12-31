@@ -56,7 +56,7 @@ export const RATSAETZE = { kessel: 'Erst den Nachschub frei machen.', mangel: 'W
 export const GEHT_NICHT = { eigen: 'Der Ort gehört dir schon.', weit: 'Dafür muss jemand direkt daneben stehen.', niemand: 'Dafür ist gerade niemand frei.', matt: LAGESAETZE.matt };
 
 /** Funk: eigener Vorteil und eigener Schaden. `{v}` nur für eigene Verbände */
-export const KRIEGSFUNK = { genommen: '{o} genommen.', verloren: '{o} verloren.', gehalten: 'Angriff auf {o} abgewehrt.', gescheitert: 'Unser Angriff auf {o} ist gescheitert.', kessel: 'Verband {v} ist eingekesselt.', seinKessel: 'Bei {o} sitzt er in der Falle.', zerschlagen: 'Verband {v} gibt es nicht mehr.', seinZerschlagen: 'Bei {o} hat er einen Verband verloren.', ergeben: 'Verband {v} hat sich ergeben.', seinErgeben: 'Bei {o} hat sich ein Verband ergeben.' };
+export const KRIEGSFUNK = { genommen: '{o} genommen.', verloren: '{o} verloren.', geraeumt: '{g} räumt {o}.', gehalten: 'Angriff auf {o} abgewehrt.', gescheitert: 'Unser Angriff auf {o} ist gescheitert.', kessel: 'Verband {v} ist eingekesselt.', seinKessel: 'Bei {o} sitzt er in der Falle.', zerschlagen: 'Verband {v} gibt es nicht mehr.', seinZerschlagen: 'Bei {o} hat er einen Verband verloren.', ergeben: 'Verband {v} hat sich ergeben.', seinErgeben: 'Bei {o} hat sich ein Verband ergeben.' };
 /** Bei Wenig entscheidet der General. Dann steht im Funk, was er getan hat. */
 export const RATFUNK: Readonly<Record<string, string>> = { sturm: '{g} stürmt {o}.', langsam: '{g} nimmt {o} Haus für Haus.', abzug: '{g} lässt sie aus {o} abziehen.', nach: '{g} setzt nach.', sichern: '{g} sichert {o}.', alles: '{g} hat alles für die Front verlangt.', lassen: '{g} kommt ohne Reserven aus.' };
 

@@ -50,8 +50,8 @@ export const NACHSCHUB = {
 };
 /** Ersatz im Monat in Punkten Stärke, Rekruten und Material für 100 Punkte, und was sich davon höchstens aufhebt */
 export const ERSATZ = { jeMonat: 20, rekruten: 1, material: 2, speicher: { material: 40, rekruten: 4 }, /** Eilig ausgebildet: halbe Zeit, so stark */ schnell: { zeit: 0.5, staerke: 60 }, kasernen: 2 };
-/** Schätzfehler je Ort, nach dem Aufklären und bei der ganzen Armee. Aufklären gilt `dauer` Monate */
-export const SICHT = { fehler: 0.25, genau: 0.08, gesamt: 0, dauer: 1.5, geld: 5 };
+/** Schätzfehler je Ort, nach dem Aufklären und bei der ganzen Armee, auf beiden Seiten gleich. Aufklären gilt `dauer` Monate. `wille`: auf so viele Punkte genau kennt man den Kriegswillen drüben */
+export const SICHT = { fehler: 0.25, genau: 0.08, gesamt: 0.1, wille: 5, dauer: 1.5, geld: 5 };
 export const WILLE = {
   start: [70, 68] as readonly [number, number], /** Je so viel Punkte Zustimmung über 50 einer mehr, höchstens */ zustimmung: { je: 4, hoechstens: 5 },
   jeMonat: 1.6, spaeter: 0.2, /** je Prozent der Armee, das verloren geht */ verlust: 0.45, ortVerloren: 1.1, ortGenommen: 0.7, haupt: 12, gefangen: 2, gescheitert: 1.5, ruestung: 4,
@@ -116,7 +116,7 @@ export const KRIEGSZIELE: readonly Kriegsziel[] = [
 /** Verhältnis der Kräfte, ab dem es wohl gelingt oder eng wird. Dieselben Worte wie im Gefecht um Wien */
 export const URTEIL = { gelingt: 1.35, eng: 1 };
 /** Ein voller Verband in Menschen. Von verlorener Stärke ist ein Fünftel gefallen, der Rest nach drei Monaten daheim. */
-export const MENSCHEN = { verband: 10_000, gefallen: 0.2, runden: 100 };
+export const MENSCHEN = { verband: 10_000, gefallen: 0.2, /** Seine Gefallenen zählt im Krieg niemand genau */ runden: 100, seine: 500, /** Ab so vielen Gefallenen sagt Vollrath, dass er zu schnell war */ viele: 8000 };
 /** Drei Material sind ein Stahl und fünf Güter. */
 export const MATERIAL = { je: 3, stahl: 1, gueter: 5 };
 /** So viel langsamer läuft die Uhr, solange der Spieler im Krieg etwas zu führen hat */
