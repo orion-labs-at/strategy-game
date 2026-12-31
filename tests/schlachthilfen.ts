@@ -1,15 +1,15 @@
 /* Spielweisen und Messungen für die Stadtschlacht. Die Skripte geben nur Befehle, wie ein Mensch es täte. */
 import { befiehl, naechsterSchritt, neueSchlacht, schritt, type Befehl, type Gefechtsauftrag, type Schlacht, type Verband } from '../src/logik/schlacht';
-import { feldVon, ort, weit, weitZu } from '../src/logik/schlacht/feld';
+import { aufBruecke, deckt, feldVon, karteVon, ort, punkt, umkreis, viertelNr, viertelVon, weit, weitZu } from '../src/logik/schlacht/feld';
 import { imGefecht, kaempft, sekunde, takte } from '../src/logik/schlacht/lage';
 import { ARTILLERIE, type Seite } from '../src/werte/schlacht';
 
 /** Wird vor jedem Schritt gerufen. Das Gedächtnis `m` gehört dem Skript. */
 type Skript = (k: Schlacht, s: Seite, m: Merker) => void;
-interface Merker { etappe: number; seit: number; sturm: boolean; feuer?: number; ziel?: number }
-/** Wie viele Befehle der Angreifer in diesem Gefecht gab */
+interface Merker { etappe: number; seit: number; sturm: boolean; feuer?: number; ziel?: number; schon?: Map<number, number>; granaten?: Map<number, number[]> }
+/** Wie viele Befehle der Angreifer in diesem Gefecht gab, und wie viele der Verteidiger, der selbst führt */
 export const befehle = new WeakMap<Schlacht, number>();
-const gib = (k: Schlacht, s: Seite, b: Befehl): boolean => { if (s === 0) befehle.set(k, (befehle.get(k) ?? 0) + 1); return befiehl(k, s, b).ok; };
+const gib = (k: Schlacht, s: Seite, b: Befehl): boolean => { if (s === 0 || k.generaele[0].an) befehle.set(k, (befehle.get(k) ?? 0) + 1); return befiehl(k, s, b).ok; };
 
 const ziele = (k: Schlacht, v: Verband, o: string): boolean => kaempft(v) && v.befehl === 'halten' && !v.weg.length && v.feuert < 0 && weitZu(k, v, ort(k, o)) > 4;
 const fuss = (k: Schlacht): Verband[] => k.verbaende.filter(v => v.seite === 0 && v.art !== 'artillerie' && kaempft(v));
@@ -69,6 +69,33 @@ const skizze = (weg: readonly string[], rohrplaetze: readonly string[]): Skript 
 };
 const schickeHin = (k: Schlacht, s: Seite, o: string): void => { const los = fuss(k).filter(v => ziele(k, v, o)); if (los.length) gib(k, s, { art: 'vorruecken', verbaende: los.map(v => v.nr), ziel: ort(k, o) }); };
 const verteile = (k: Schlacht, s: Seite, orte: readonly string[]): void => { if (k.takt % takte(5) === 0) orte.forEach((o, i) => { if (ziele(k, k.verbaende[6 + i], o)) gib(k, s, { art: 'umgehen', verbaende: [6 + i], ziel: ort(k, o) }); }); };
+/**
+ * Verteidiger, der vernünftig führt: Er schaut alle 4 Sekunden hin und gibt dann höchstens einen Befehl, demselben Verband frühestens nach 12 Sekunden wieder. Er weiß nur, was seine Seite weiß.
+ * Wer wankt, geht zurück. Wer unter Granaten sitzt, wechselt das Haus. Wer nichts zu tun hat, hilft am Bahnhof, in der Altstadt oder dem, der allein gegen mehrere steht.
+ */
+const fuehrt: Skript = (k, s, m) => {
+  const schon = m.schon ??= new Map(), granaten = m.granaten ??= new Map();
+  for (const v of k.verbaende) if (v.seite === s && v.beschossen === k.takt) granaten.set(v.nr, [...granaten.get(v.nr) ?? [], k.takt].filter(t => k.takt - t < takte(12)));
+  if (k.takt < m.seit) return;
+  m.seit = k.takt + takte(4);
+  const leute = k.verbaende.filter(v => v.seite === s && kaempft(v)), kern = viertelNr(k, 'altstadt'), halle = ort(k, 'halle'), feinde = k.gesehen[s].filter(e => e.art !== 'artillerie' && k.takt - e.takt < takte(20));
+  const um = (o: { x: number; y: number }, r: number): number => feinde.filter(e => weit(e, o) <= r).length, wohin = (v: Verband): { x: number; y: number } => ({ x: punkt(k, v.ziel)[0], y: punkt(k, v.ziel)[1] }), nah = (v: Verband, f: number, r: number): boolean => weitZu(k, v, f) < r || v.weg.length > 0 && weitZu(k, wohin(v), f) < r;
+  const darf = (v: Verband): boolean => k.takt - (schon.get(v.nr) ?? -999) > takte(12), schick = (art: 'zurueck' | 'umgehen', v: Verband | undefined, ziel?: number): boolean => { if (!v || !gib(k, s, { art, verbaende: [v.nr], ziel })) return false; schon.set(v.nr, k.takt); return true; };
+  if (k.anteil[kern] <= 60 && schick('zurueck', leute.filter(v => v.moral < 42 && k.takt - Math.max(v.getroffen, v.beschossen) < takte(3) && v.befehl !== 'zurueck' && darf(v)).sort((a, b) => a.moral - b.moral)[0])) return;
+  for (const v of leute) if (!v.weg.length && (granaten.get(v.nr) ?? []).filter((t: number) => k.takt - t < takte(12)).length >= 3 && !um(v, 6.5) && darf(v)) {
+    const f = umkreis(k, feldVon(k, v), 8).find(f => deckt(k, f) && karteVon(k).fuss[f] && weitZu(k, v, f) >= 5 && k.besitzer[viertelVon(k, f)] === s && punkt(k, f)[1] >= v.y - 1 && leute.every(x => x === v || weitZu(k, x, f) >= 3) && !aufBruecke(k, f));
+    if (f !== undefined && schick('umgehen', v, f)) { granaten.delete(v.nr); return; }
+  }
+  const frei = leute.filter(v => !v.weg.length && v.feuert < 0 && k.takt - v.getroffen > takte(5) && v.moral >= 48 && darf(v) && !um(v, 9)), naechster = (f: number, ab: number): Verband | undefined => frei.filter(v => weitZu(k, v, f) > ab).sort((a, b) => weitZu(k, a, f) - weitZu(k, b, f))[0];
+  /* Fällt der Bahnhof, sind alle abgeschnitten. */
+  if (feinde.filter(e => viertelVon(k, feldVon(k, e)) === viertelNr(k, 'bahnhof') || weitZu(k, e, halle) <= 14).length >= 2 && k.anteil[kern] < 5 && leute.length > 2 && leute.filter(v => nah(v, halle, 9)).length < 3 && schick('umgehen', naechster(halle, 9), halle)) return;
+  const drin = feinde.find(e => viertelVon(k, feldVon(k, e)) === kern), dort = drin ? feldVon(k, drin) : ort(k, 'dom');
+  if ((k.anteil[kern] > 5 || drin) && schick('umgehen', naechster(dort, 6), dort)) return;
+  for (const h of leute.filter(v => v.feuert >= 0 && um(v, 8) >= 2).sort((a, b) => um(b, 8) - um(a, 8) || a.nr - b.nr)) {
+    if (leute.some(x => x !== h && nah(x, feldVon(k, h), 7))) continue;
+    if (schick('umgehen', frei.filter(v => v !== h && weit(v, h) >= 7 && weit(v, h) <= 25).sort((a, b) => weit(a, h) - weit(b, h))[0], feldVon(k, h))) return;
+  }
+};
 export const SPIELWEISEN: Readonly<Record<string, Skript | null>> = {
   general: null,
   nichts: () => {},
@@ -100,6 +127,7 @@ export const SPIELWEISEN: Readonly<Record<string, Skript | null>> = {
   },
   /** Den Plan über die Brücke genauso nachgespielt */
   skizzeBruecke: skizze(['nordufer', 'brueckenkopf', 'dom'], ['kai']),
+  fuehrt,
   /** Verteidiger: alle vier in die Altstadt und nie wieder hinaus */
   igel: (k, s) => verteile(k, s, ['dom', 'domost', 'suedtor', 'brueckenkopf']),
   /** Verteidiger: alle vier zwischen Industrie und Tor. Wer außen herum kommt, läuft hinein, die Brücke steht offen. */
@@ -112,7 +140,7 @@ export function spiele(startwert: number, { a = 'general', b = 'general', plaene
   for (const s of [0, 1] as const) if (skripte[s]) befiehl(k, s, { art: 'general', an: false });
   befiehl(k, 0, { art: 'los' });
   while (k.phase === 'gefecht') {
-    for (const s of [0, 1] as const) { skripte[s]?.(k, s, merker[s]); if (k.wende?.stand === 'frage' && k.wende.an === s && skripte[s]) befiehl(k, s, { art: 'antwort', ja: s === 0 }); }
+    for (const s of [0, 1] as const) { skripte[s]?.(k, s, merker[s]); if (k.wende?.stand === 'frage' && k.wende.an === s && skripte[s]) befiehl(k, s, { art: 'antwort', ja: s === 0 || k.wende.art === 'sprengung' }); }
     schritt(k); zeige?.(k);
   }
   return k;

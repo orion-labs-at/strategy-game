@@ -40,8 +40,6 @@ export interface Seitenplan {
 /** Ein Trupp im Plan des Generals. Er geht seine Etappen der Reihe nach ab. */
 export interface Truppplan {
   etappen: readonly string[]; infanterie: number; panzer?: number;
-  /** Beginnt erst, wenn Trupp 0 diese Etappe erreicht hat */
-  wartet?: number;
   /** Hält jede Etappe, bis der Druck zu groß wird, statt sie zu nehmen */
   halten?: boolean;
   /** Geht dorthin, wo es am meisten drückt */
@@ -65,8 +63,8 @@ export interface Schlachtplan {
 export interface Besprechung { titel: string; text: string; merke: string; kurz: string }
 export interface Stadtplan {
   name: string; zeilen: readonly string[]; viertel: readonly Viertel[]; orte: Readonly<Record<string, Punkt>>; stellen: readonly Stelle[];
-  /** Orte auf den Wegen der Angriffspläne in Worten: wohin es geht und worauf geschossen wird */
-  wohin: Readonly<Record<string, readonly [string, string]>>;
+  /** Orte auf den Wegen der Angriffspläne in Worten: wohin es geht, worauf geschossen wird und wohin es für den geht, der schon über die Brücke ist */
+  wohin: Readonly<Record<string, readonly [string, string, string?]>>;
   /** Viertel, das der Angreifer nehmen muss, und der Ort in seiner Mitte */
   ziel: string; kern: string;
   funkturm: string; bruecke?: { ufer: string; kopf: string };
@@ -152,8 +150,8 @@ export const NACHPLAN = {
 /** Schwellen des Generals. Er stürmt, wenn seine Kraft vor Ort die des Gegners mal `mut` übersteigt. */
 export const GENERAL = {
   pause: 2, /** So weit um ein Ziel zählen die bekannten Gegner mit */ nachbarn: 6, /** So viel hält ein Gegner noch aus, auf den gerade Granaten fallen */ unterFeuer: 0.75, /** Ab so viel Übermacht gelingt ein Sturm meist, und darunter wird er eng */ gut: 1.9, eng: 1.4, /** Anteil des Trupps, der am Ort sein muss, bevor es weitergeht */ beisammen: 0.6, mit: 0.6, mut: 1.6, /** So viel wagt der Angreifer am Ende mehr */ eile: 1.3, mutAbwehr: 2, umkreis: 9, druck: 1.4, matt: 46, mattWehr: 36, erholt: 50, letzte: 70, stoss: 3, /** Ab so vielen Gegnern an einem Posten kommen die anderen zu Hilfe */ ballung: 3,
-  /** Ab so viel Prozent der Altstadt beim Gegner kommen alle zurück */ rettung: 25,
-  /** So lange wartet ein Trupp höchstens auf den anderen, als Anteil der Gesamtdauer */ wartet: 0.35, /** So viele Sekunden bleibt er mindestens bei einer Entscheidung */ treue: 45, /** So weit vom Posten wird im Sturm noch verfolgt, in Feldern */ verfolgt: 6, /** Sekunden, die er mindestens bei einem Sturm und die Geschütze bei einem Ziel bleiben */ beharrt: 20, /** Sekunden, in denen er einen laufenden Marsch nicht umlenkt */ bleibt: 6,
+  /** Ab so viel Prozent der Altstadt beim Gegner kommen alle zurück */ rettung: 25, /** Sekunden unter Granaten, nach denen einer das Haus wechselt */ duldet: 30,
+  /** So viele Sekunden bleibt er mindestens bei einer Entscheidung */ treue: 45, /** So weit vom Posten wird im Sturm noch verfolgt, in Feldern */ verfolgt: 6, /** Sekunden, die er mindestens bei einem Sturm und die Geschütze bei einem Ziel bleiben */ beharrt: 20, /** Sekunden, in denen er einen laufenden Marsch nicht umlenkt */ bleibt: 6,
   /** Ab diesem Anteil der Gesamtdauer geht der Angreifer geradewegs auf das Ziel los */ eilig: 0.6, geduld: 75, vorbereitung: 22, /** Nach langem Warten genügt dieser Anteil von `mut`, und unter `abbruch` bricht er ab */ ungeduld: 0.65, abbruch: 0.6, /** So viel länger als der gerade Weg darf der eines Panzers sein */ umweg: 2.5, stau: 110,
 };
 export type Posten = 'stellung' | 'barrikade' | 'artillerie' | 'ueberzahl' | 'bruecke' | 'entsatz' | 'moral' | 'gefangene';
@@ -162,7 +160,7 @@ export type Posten = 'stellung' | 'barrikade' | 'artillerie' | 'ueberzahl' | 'br
  * Den Ausschlag gibt, was davon am weitesten abweicht.
  */
 export const UEBLICH: Readonly<Record<Posten, readonly [number, number]>> = {
-  stellung: [2, 55], barrikade: [0, 0], artillerie: [134, 0], ueberzahl: [44, 49], bruecke: [0, 12], entsatz: [0, 9], moral: [2, 13], gefangene: [34, 0],
+  stellung: [3, 57], barrikade: [0, 0], artillerie: [134, 0], ueberzahl: [43, 44], bruecke: [0, 10], entsatz: [0, 11], moral: [2, 15], gefangene: [16, 0],
 };
 /** Gewicht der Gründe, die nicht im Buch stehen, in denselben Punkten. War am Ende niemand in der Altstadt, wiegt die Zeit `nieDort`-mal so viel. */
 export const ANLASS = { zeit: 40, nieDort: 3, gesprengt: 45, keinZug: 35, /** Kam er bis zu diesem Anteil der Dauer in die Altstadt, war es nicht zu spät */ frueh: 0.75, /** Ab so vielen Sekunden Feuer hat die Artillerie viel geschossen */ feuer: 80 };

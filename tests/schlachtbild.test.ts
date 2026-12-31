@@ -1,16 +1,17 @@
 import { MeshBasicMaterial } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { STUFEN } from '../src/ansicht/grafikstufen';
 import { Heer, type Heereslage } from '../src/ansicht/schlacht/heer';
 import { hausmodell, hausschatten, type Stufe } from '../src/ansicht/schlacht/haeuser';
 import { stuecke } from '../src/ansicht/schlacht/stadtaufbau';
-import { schildplatz } from '../src/ansicht/schlacht/schlachtschilder';
+import { Kamera } from '../src/ansicht/kamera';
+import { ruecke, schildplatz, Schlachtschilder, teilung } from '../src/ansicht/schlacht/schlachtschilder';
 import { begehbar, Grundriss, stadtteile, type Haustyp } from '../src/ansicht/schlacht/stadtbild';
 import { Stadtnetz } from '../src/ansicht/schlacht/stadtnetz';
 import { barrikade, beinchen, gefangener, haufen, kaempfer, lafette, rohr, stange, tuch, turm, wanne } from '../src/ansicht/schlacht/truppen';
 import { gondel, riesenrad } from '../src/ansicht/schlacht/wahrzeichen';
 import type { Wirkung } from '../src/ansicht/schlacht/wirkung';
-import { befiehl, neueSchlacht, OBERGRENZEN, SCHLACHTBILD, schritt, STADTBILDER, stadtansicht, stadtzustand, verbandsansichten, VORRAT, type Seite } from '../src/schlachtsicht';
+import { befiehl, neueSchlacht, OBERGRENZEN, SCHLACHTBILD, SCHRITT, schritt, STADTBILDER, stadtansicht, stadtzustand, verbandsansichten, viertelstaende, VORRAT, type Seite } from '../src/schlachtsicht';
 
 const k = neueSchlacht({ startwert: 1 }), stadt = stadtansicht(k), bild = STADTBILDER.wien, ids = stadt.viertel.map(v => v.name.toLowerCase()), g = new Grundriss(stadt, bild.krumm);
 const teile = (natur: number): ReturnType<typeof stadtteile> => stadtteile(g, bild, ids, natur), dreiecke = (n: Stadtnetz): number => n.formen.reduce((s, f) => s + f.drawRange.count / 3, 0);
@@ -121,4 +122,36 @@ describe('Schilder der Verbände im Bild', () => {
   });
 
   it('Am Rand bleibt es ganz im Bild', () => { const o = schildplatz({ x: 20, y: 400 }, W, H, 1440, [], []); expect(20 + o.x - W / 2).toBeGreaterThan(0); });
+
+  it('Stehen alle auf einem Fleck, rücken die Schilder auseinander, und keines rutscht unter die Kopfleiste', () => {
+    for (const y of [90, 400]) {
+      const liste = Array.from({ length: 10 }, (_, i) => ({ k: { x: 600 + i * 3, y: y + i % 3, w: W, h: H }, rang: i % 3 })); ruecke(liste, 68);
+      for (const [i, a] of liste.entries()) { expect(a.k.y - H / 2).toBeGreaterThanOrEqual(68); for (const b of liste.slice(0, i)) expect(teilung(a.k, b.k)).toBeLessThanOrEqual(0.25); }
+    }
+  });
+
+  it('Ganze Gefechte bei 1280 mal 720: Nie decken sich zwei Schilder zu mehr als einem Viertel, und keines macht einen Satz', () => {
+    vi.stubGlobal('Path2D', class {});
+    const stift = new Proxy({} as Record<string, unknown>, { get: (_, n) => n === 'measureText' ? (t: string) => ({ width: t.length * 7.2 }) : () => undefined, set: () => true }), leinwand = { getContext: () => stift } as unknown as HTMLCanvasElement, sekunden = 1 / 15;
+    let deckt = 0, satz = 0, umzuege = 0, minuten = 0;
+    for (const [startwert, wir, weit, tempo] of [[7919, 0, SCHLACHTBILD.start, 1], [15838, 1, SCHLACHTBILD.dabei, 2], [23757, 0, 48, 2]] as const) {
+      const k = neueSchlacht({ startwert }), kamera = new Kamera(g.B, { tief: g.T, min: SCHLACHTBILD.nah, max: SCHLACHTBILD.fern }); kamera.groesse(1280, 720); kamera.richteAus(true); if (!wir) kamera.drehung += Math.PI; kamera.dreheUm(wir ? 0 : Math.PI); kamera.fahreZu(...g.lege(23, 21), weit, true); kamera.aktualisiere(1, true);
+      const schilder = new Schlachtschilder(leinwand, kamera, g, 1), innen = schilder as unknown as { treffer: { nr: number; x: number; y: number; w: number; h: number }[]; versatz: Map<number, { soll: object; ist: { x: number; y: number }; q: { x: number; y: number } }> }; schilder.groesse(1280, 720, 1); befiehl(k, 0, { art: 'los' });
+      let vor = new Map<number, { soll: object; ist: { x: number; y: number }; q: { x: number; y: number } }>();
+      for (let t = 0; k.phase === 'gefecht'; t++) {
+        schritt(k); const alle = verbandsansichten(k, wir), n = Math.max(1, Math.round(SCHRITT / tempo / sekunden)), auswahl = Math.floor(t * SCHRITT / 20) % 3 === 1 ? alle.filter(v => v.deiner).slice(0, 2).map(v => v.nr) : [];
+        for (let b = 1; b <= n; b++) {
+          schilder.zeichne({ verbaende: alle.map(v => ({ ...v, lage: [v.vorher[0] + (v.lage[0] - v.vorher[0]) * b / n, v.vorher[1] + (v.lage[1] - v.vorher[1]) * b / n] })), viertel: viertelstaende(k, wir).map(v => ({ ...v, mitte: stadt.viertel[v.nr].mitte })), auswahl, zeiger: -1, pfeil: null, vorhaben: [], rahmen: null, zieht: null, reichweite: null, schilde: [], stellen: [], grenze: null, eile: 1 - Math.exp(-sekunden * 9), vergangen: sekunden });
+          const da = innen.treffer.map(t => ({ x: t.x + t.w / 2, y: t.y + t.h / 2, w: t.w, h: t.h })); da.forEach((a, i) => { for (const e of da.slice(0, i)) deckt = Math.max(deckt, teilung(a, e)); });
+          minuten += da.length * sekunden / 60;
+          for (const [nr, v] of innen.versatz) { const alt = vor.get(nr); if (!alt || Math.hypot(alt.q.x - v.q.x, alt.q.y - v.q.y) > 60) continue; if (alt.soll !== v.soll) umzuege++; satz = Math.max(satz, Math.hypot(alt.ist.x - v.ist.x, alt.ist.y - v.ist.y)); }
+          vor = new Map(innen.versatz);
+        }
+      }
+    }
+    vi.unstubAllGlobals();
+    expect(deckt).toBeLessThanOrEqual(0.25);
+    // Bei 15 Bildern je Sekunde sind 60 Bildpunkte das Tempo beim Umziehen. Dazu kommt, was ein anderes Schild gerade schiebt.
+    expect(satz).toBeLessThan(130); expect(umzuege / minuten).toBeLessThan(9);
+  }, 60_000);
 });

@@ -88,14 +88,20 @@ export function denke(k: Schlacht, s: Seite): void {
         if (n >= 0) hilf(n);
       }
       const heim = tr.sturm ? ort(k, stadt.kern) : tr.hilft !== undefined ? posten(tr.hilft) : o, stoss = beide.length > 1 && da.some(e => viertelVon(k, feldVon(k, e)) >= 0) && unsere > feind * (k.besitzer[viertelVon(k, o)] === s ? G.stoss : mut);
-      for (const v of leute) if (stoss && !(tr.sturm && viertelVon(k, feldVon(k, v)) !== kern)) schicke(k, s, v, 'vorruecken', feldVon(k, naechster(v))); else if (v.feuert < 0 && weitZu(k, v, heim) > 4) schicke(k, s, v, 'umgehen', heim);
+      for (const v of leute) {
+        if (stoss && !(tr.sturm && viertelVon(k, feldVon(k, v)) !== kern)) { schicke(k, s, v, 'vorruecken', feldVon(k, naechster(v))); continue; }
+        if (v.feuert >= 0) continue;
+        /* Wer lange genug unter Granaten sitzt, wechselt das Haus, solange kein Gegner nah ist, und geht nicht gleich wieder zurück. */
+        const anders = k.takt - v.beschossen < takte(2) && v.steht >= 0 && k.takt - v.steht > takte(G.duldet) && !k.gesehen[s].some(e => weit(v, e) <= G.umkreis) ? anderesHaus(k, v, heim) : -1;
+        if (anders >= 0) schicke(k, s, v, 'umgehen', anders); else if (weitZu(k, v, heim) > (k.takt - v.beschossen < takte(60) ? G.umkreis : 4)) schicke(k, s, v, 'umgehen', heim);
+      }
       return;
     }
-    const nah = leute.filter(v => weitZu(k, v, o) <= (tr.sturm ? 10 : 5)).length, wartet = p.wartet !== undefined && tr.etappe === 0 && t < G.wartet && kopf.trupps[0].etappe < p.wartet && truppen[0].length > 0 && feinde.filter(e => weitZu(k, e, posten(0)) <= G.umkreis).length < G.ballung;
+    const nah = leute.filter(v => weitZu(k, v, o) <= (tr.sturm ? 10 : 5)).length;
     /* Ein begonnener Sturm wird zu Ende gegangen, auch wenn der Gegner gerade nicht zu sehen ist. */
     if (!da.length && tr.sturm && leute.some(v => v.weg.length && v.befehl === 'vorruecken' && weitZu(k, { x: punkt(k, v.ziel)[0], y: punkt(k, v.ziel)[1] }, o) <= 4)) return;
-    if (!da.length && nah >= leute.length * G.beisammen && tr.etappe < letzte && !wartet) { wechsle(tr.etappe + 1); o = posten(i); }
-    if (!da.length || wartet) { tr.sturm = false; delete tr.gegen; for (const v of leute) if (weitZu(k, v, o) > 4) schicke(k, s, v, 'vorruecken', o); return; }
+    if (!da.length && nah >= leute.length * G.beisammen && tr.etappe < letzte) { wechsle(tr.etappe + 1); o = posten(i); }
+    if (!da.length) { tr.sturm = false; delete tr.gegen; for (const v of leute) if (weitZu(k, v, o) > 4) schicke(k, s, v, 'vorruecken', o); return; }
     /* Sammeln, die Artillerie wirken lassen, dann alle zugleich auf den nächsten Gegner. */
     const opfer = da.find(e => e.nr === tr.gegen) ?? naechster(leute[0]), mit = meine(k, s).filter(v => kaempft(v) && !ruht.has(v.nr) && v.art !== 'artillerie' && weit(v, opfer) <= 14), stark = mit.reduce((n, v) => n + imSturm(v), 0), vorn = leute.filter(v => weit(v, opfer) <= 13).length >= leute.length * 0.7, gewartet = k.takt - tr.seit, geschuetz = meine(k, s).find(v => v.befehl === 'unterstuetzen' && weitZu(k, opfer, v.ziel) <= 3);
     tr.gegen = opfer.nr;
@@ -126,6 +132,11 @@ function schussplatz(k: Schlacht, v: Verband, e: Sichtung): number {
   const f = umkreis(k, feldVon(k, e), TRUPPEN[v.art].weit).filter(f => frei[f] && (istRad(v) || deckt(k, f)) && !aufBruecke(k, f) && trifft(k, v, f, e) && belegt.every(b => weitZu(k, b, f) >= 2)).sort((a, b) => weitZu(k, v, a) - weitZu(k, v, b) || a - b)[0] ?? -1;
   const p = f < 0 ? undefined : plane(k, v.seite, { art: 'vorruecken', verbaende: [v.nr], ziel: f });
   return p?.ok && p.wege[0].weg.length <= G.umkreis && !p.wege[0].weg.some(x => aufBruecke(k, x)) ? f : -1;
+}
+/** Ein freies Haus im eigenen Viertel, weit genug weg von hier und noch nah am Posten. -1, wenn es keins gibt */
+function anderesHaus(k: Schlacht, v: Verband, posten: number): number {
+  const frei = kostenfeld(k, false, v.seite), belegt = besetzt(k, v).map(f => { const [x, y] = punkt(k, f); return { x, y }; });
+  return umkreis(k, feldVon(k, v), G.umkreis).find(f => frei[f] && deckt(k, f) && weitZu(k, v, f) >= A.schutz + 1 && k.besitzer[viertelVon(k, f)] === v.seite && weitZu(k, { x: punkt(k, posten)[0], y: punkt(k, posten)[1] }, f) <= G.umkreis && belegt.every(b => weitZu(k, b, f) >= 3)) ?? -1;
 }
 /** Denselben Befehl gibt er nicht zweimal, sonst sucht jeder Verband ständig neue Wege. */
 function schicke(k: Schlacht, s: Seite, v: Verband, art: 'vorruecken' | 'umgehen' | 'zurueck', ziel: number): void {

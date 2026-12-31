@@ -13,7 +13,7 @@ export const plaeneFuer = (k: Schlacht, s: Seite): string[] => Object.keys(karte
 /** Vor dem Gefecht entscheidet der Wurf, mittendrin die Lage: der Plan mit den kürzesten Wegen, jeder Trupp dort, wo er schon ist. */
 export function uebernimm(k: Schlacht, s: Seite, wahl: { wurf?: number; ohne?: string; fest?: string } = {}): void {
   const kopf = k.generaele[s], vorher = k.phase === 'aufstellung';
-  const namen = wahl.fest ? [wahl.fest] : plaeneFuer(k, s).filter(n => n !== wahl.ohne && (k.bruecke || !planVon(k, n).trupps[0].bruecke));
+  const moeglich = plaeneFuer(k, s).filter(n => k.bruecke || !planVon(k, n).trupps[0].bruecke), andere = moeglich.filter(n => n !== wahl.ohne), namen = wahl.fest ? [wahl.fest] : andere.length ? andere : moeglich;
   const name = vorher ? namen[Math.floor((wahl.wurf ?? 0) * namen.length)] : namen.map(n => ({ n, weg: teileEin(k, s, planVon(k, n)).weg })).sort((a, b) => a.weg - b.weg)[0].n;
   kopf.plan = name; kopf.trupps = teileEin(k, s, planVon(k, name)).trupps; kopf.neu = false;
   if (vorher) stelleAuf(k, s);
@@ -55,8 +55,10 @@ export function naechsterSchritt(k: Schlacht, s: Seite): Planschritt | null {
   if (k.phase !== 'gefecht') return null;
   const g = k.verbaende.find(v => v.seite === s && v.art === 'artillerie' && kaempft(v)), trupps = truppstand(k, s), auf = (v: Verband): { x: number; y: number } => ({ x: punkt(k, v.ziel)[0], y: punkt(k, v.ziel)[1] });
   const feuert = !!g && g.befehl === 'unterstuetzen' && schweigt(k, g) !== 'eigene', eigene = k.verbaende.filter(v => v.seite === s && v !== g && kaempft(v));
+  /* Solange jemand dorthin stürmt, wo die Granaten fallen, bleibt die Artillerie dabei. */
+  const deckt = feuert && eigene.some(v => v.befehl === 'vorruecken' && v.weg.length && weitZu(k, auf(g!), v.ziel) <= N.umfeld);
   for (const { t, leute: ganz, n } of trupps) {
-    if (t.halten || !ganz.length || n >= t.etappen.length || t.bruecke && !k.bruecke || n && wartet(t, trupps[0])) continue;
+    if (t.halten || !ganz.length || n >= t.etappen.length || t.bruecke && !k.bruecke && !drueben(k, ganz)) continue;
     /* Wen der Spieler anderswohin geschickt hat, den lässt der Plan in Ruhe. */
     const feld = (i: number): number => ort(k, t.etappen[i]), geht = (i: number): boolean => ganz.some(v => v.weg.length && weitZu(k, auf(v), feld(i)) <= N.da), leute = ganz.filter(v => !v.weg.length), hin = geht(n);
     const schritt = (art: Planschritt['art'], befehle: Truppenbefehl[], i = n, noch = 0): Planschritt => ({ art, leute: (leute.length ? leute : ganz).map(v => v.nr), geschuetz: g?.nr, ort: t.etappen[i], ziel: feld(i), noch, befehle });
@@ -70,29 +72,28 @@ export function naechsterSchritt(k: Schlacht, s: Seite): Planschritt | null {
       return d < ARTILLERIE.nah ? [] : d <= ARTILLERIE.weit ? [{ art: 'unterstuetzen', verbaende: [g.nr], ziel: f }] : platz === undefined ? [] : [{ art: 'vorruecken', verbaende: [g.nr], ziel: platz }];
     };
     /* Die Artillerie steht nie still herum: Unterwegs nimmt sie sich schon den Ort dahinter vor. */
-    const dran = hin ? n + 1 : n, b = g && !g.weg.length && !feuert && dran ? rohre(dran) : [];
+    const zielt = (i: number): boolean => feuert && weitZu(k, auf(g!), feld(i)) <= N.umfeld, dran = hin ? n + 1 : n, b = g && !g.weg.length && dran && dran < t.etappen.length && !(hin ? feuert : zielt(dran) || deckt) ? rohre(dran) : [];
     if (b.length) return schritt(b[0].art === 'unterstuetzen' ? 'feuer' : 'rohre', b, dran);
     /* Erst wenn alle beisammen sind und niemand mehr schießt, geht es weiter. */
     if (hin || leute.length * 2 < ganz.length || n && geht(n - 1) || leute.some(v => k.takt - v.getroffen < takte(N.ruhe) || v.feuert >= 0 && k.takt - v.seit < takte(N.lange))) continue;
     const los: Truppenbefehl = { art: 'vorruecken', verbaende: leute.map(v => v.nr), ziel: feld(n) };
-    if (!n || !g) return schritt('vor', [los, ...rohre(n + 1)]);
-    const noch = feuert && weitZu(k, auf(g), feld(n)) <= N.umfeld ? takte(N.feuer) - (k.takt - g.seit) : 0;
+    if (!n || !g) return schritt('vor', [los, ...feuert ? [] : rohre(n + 1)]);
+    const noch = zielt(n) ? takte(N.feuer) - (k.takt - g.seit) : 0;
     return g.weg.length || noch > 0 ? schritt('warte', [], n, noch / takte(1)) : schritt('vor', [los, ...feuert ? [] : rohre(n + 1)]);
   }
   return null;
 }
+/** Sind die meisten schon auf der anderen Seite der Brücke? Dann geht ihr Plan auch ohne sie weiter. */
+export const drueben = (k: Schlacht, leute: readonly Verband[]): boolean => { const { ufer, kopf } = karteVon(k).plan.bruecke!; return leute.filter(v => weitZu(k, v, ort(k, kopf)) < weitZu(k, v, ort(k, ufer))).length * 2 >= leute.length; };
 interface Truppstand { t: Truppplan; leute: Verband[]; /** Nummer des nächsten Orts */ n: number }
 const truppstand = (k: Schlacht, s: Seite): Truppstand[] => planVon(k, k.generaele[s].plan).trupps.map((t, i) => {
   const leute = k.generaele[s].trupps[i].verbaende.map(nr => k.verbaende[nr]).filter(v => kaempft(v) && v.moral >= N.moral);
-  return { t, leute, n: leute.length ? wieWeit(k, s, t.etappen.map(o => ort(k, o)), leute) : 0 };
+  /* Wer drüben ist, geht nie zurück ans eigene Ufer. */
+  const ab = t.bruecke && leute.length && drueben(k, leute) ? t.etappen.indexOf(karteVon(k).plan.bruecke!.kopf) : 0;
+  return { t, leute, n: leute.length ? Math.max(ab, wieWeit(k, s, t.etappen.map(o => ort(k, o)), leute)) : 0 };
 });
-/** Der zweite Trupp bleibt stehen, bis der erste weit genug ist. */
-const wartet = (t: Truppplan, erster: Truppstand): boolean => t.wartet !== undefined && erster.leute.length > 0 && erster.n <= t.wartet;
-/** Verbände, die richtig stehen, solange der Plan noch weitergeht: Ihr Trupp sammelt sich dort oder wartet auf den anderen. */
-export const haltNachPlan = (k: Schlacht, s: Seite): number[] => {
-  const l = truppstand(k, s);
-  return l.flatMap(({ t, leute, n }) => leute.filter(v => n < t.etappen.length && (n && wartet(t, l[0]) || t.etappen.slice(Math.max(0, n - 1), n + 1).some(o => weitZu(k, v, ort(k, o)) <= N.da))).map(v => v.nr));
-};
+/** Verbände, die richtig stehen, solange der Plan noch weitergeht: Ihr Trupp sammelt sich dort. */
+export const haltNachPlan = (k: Schlacht, s: Seite): number[] => truppstand(k, s).flatMap(({ t, leute, n }) => leute.filter(v => n < t.etappen.length && t.etappen.slice(Math.max(0, n - 1), n + 1).some(o => weitZu(k, v, ort(k, o)) <= N.da)).map(v => v.nr));
 /** Nummer des nächsten Orts auf dem Weg: hinter dem, an dem die meisten stehen, sonst am Ende des Abschnitts, auf dem sie sind */
 function wieWeit(k: Schlacht, s: Seite, orte: readonly number[], leute: readonly Verband[]): number {
   const mitte = (l: readonly { x: number; y: number }[]): Punkt => [l.reduce((n, v) => n + v.x, 0) / l.length, l.reduce((n, v) => n + v.y, 0) / l.length], [x, y] = mitte(leute);
