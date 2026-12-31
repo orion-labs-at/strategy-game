@@ -5,11 +5,12 @@
 import {
   aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, marktgrenze, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, wahlstand, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, wahlstand, armeeProblem, sold, wehrwahl, westmaechte, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
+import { WEHR, WEHRFORMEN, WEHRSTIMMEN, WEHRTEXTE, type Wehrform } from './werte/amtszeit';
 import { REKORDE, RAT, type Rekord } from './werte/bots';
 import { ereigniswerte, LAGEWERTE, TROCKEN, WELTLAGEN, WELTLAUNEN, type Ereignisart, type Folgen } from './werte/ereignisse';
-import { figurwerte } from './werte/figuren';
+import { FIGUREN, figurwerte, type Figur } from './werte/figuren';
 import type { GebaeudeTyp } from './werte/gebaeude';
 import { GEGNER } from './werte/gegner';
 import { DUELLRAHMEN, gegnerworte } from './werte/gegnertexte';
@@ -370,8 +371,44 @@ export interface Entscheidung {
   schauplatz?: Schauplatz;
   /** Was der zuständige Minister rät: Nummer der Antwort und warum */
   rat?: { amt: Amt; name: string; wahl: number; weil: string };
+  /** Nur bei der Frage nach der eigenen Armee */
+  armee?: Armeefrage;
   /** Darüber streiten deine Minister am Tisch. Wer was vertritt, steht in `kabinett().sitzung`. */
   sitzung?: true;
+}
+
+/** Alles rund um das Ja zur Armee, für die Frage selbst und für den Knopf danach */
+export interface Armeefrage {
+  /** So viele von 100 bei den Westmächten sind dafür, so viele braucht es, und woraus sich das ergibt */
+  westen: number; noetig: number; gruende: { text: string; punkte: number }[];
+  /** Vier Leute aus dem Land. `figur` ist gesetzt, wenn du sie kennst. */
+  stimmen: { name: string; amt: string; figur: Figur | null; satz: string; dafuer: boolean }[];
+  /** Die beiden Wege zum Ja über den Befehl `armee`, wenn schon geantwortet ist. `grund`: warum es heute nicht geht */
+  formen: { form: Wehrform; name: string; text: string; folgen: Folge[]; grund: string | null }[];
+}
+/** null, bevor die Frage auf dem Tisch liegt, und sobald es eine Armee gibt */
+export function armeefrage(p: Partie): Armeefrage | null {
+  const s = p.staaten[SPIELER], t = s.amtszeit?.themen.find(x => x.was === 'armee');
+  if (s.wehr || !t || t.wahl === undefined && s.ereignis?.art !== 'armee') return null;
+  const { wert, teile } = westmaechte(p, s);
+  return {
+    westen: wert, noetig: WEHR.noetig, gruende: teile.map(({ was, punkte, n }) => ({ text: `${WEHRTEXTE.weil[was][punkte < 0 ? 1 : 0]}${n > 1 ? `, ${n} Mal` : ''}`, punkte })),
+    stimmen: WEHRSTIMMEN.map(({ wer, satz, dafuer }) => { const f = Object.hasOwn(FIGUREN, wer) ? figurwerte(wer as Figur) : null; return { name: f?.name ?? wer, amt: f?.amt ?? '', figur: f ? wer as Figur : null, satz, dafuer }; }),
+    formen: WEHRFORMEN.map(form => { const nr = wehrwahl(form), w = ereigniswerte('armee').wahlen[nr]; return { form, name: w.name, text: w.text, folgen: [...ereignisfolgen(p, s, w.folgen, -1), ...wehrfolgen(p, s, nr)], grund: armeeProblem(p, s, form) }; }),
+  };
+}
+/** Was eine Antwort auf die Armeefrage über den Tag hinaus bedeutet */
+function wehrfolgen(p: Partie, s: Staat, nr: number): Folge[] {
+  if (!nr) return [];
+  if (nr === 1) return [{ text: `doch noch Ja sagen geht erst nach ${WEHR.umfallenAb} Monaten und kostet ${-WEHR.umfallen} Punkte bei allen`, gut: false }];
+  const { wert } = westmaechte(p, s), liste: Folge[] = [
+    { text: `bis zu ${WEHR.soll} Divisionen, alle ${WEHR.alle} Monate eine, jede für ${WEHR.geld} Geld, ${WEHR.stahl} Stahl und ${WEHR.kraefte} Arbeitskräfte`, gut: false },
+    { text: `je Division im Monat ${rund2(sold(WEHRFORMEN[nr - 2]))} Geld Sold und Aufträge aus dem Westen für ${WEHR.auftraege} Geld`, gut: true },
+    { text: 'der Aufbau lässt sich anhalten, die Armee nicht auflösen', gut: false },
+  ];
+  if (wert >= WEHR.noetig) liste.push({ text: `bei den Westmächten sind ${wert} von 100 dafür, nötig sind ${WEHR.noetig}`, gut: true });
+  if (s.amtszeit?.themen.some(t => t.was === 'armee' && t.wahl === 1)) liste.unshift({ text: `${zahl(kommtAn(s, WEHR.umfallen))} bei allen, weil du umfällst`, gut: false });
+  return liste;
 }
 
 /** Was ein Wort bringt und kostet, in derselben Form für Wahlkampf und Büro */
@@ -397,8 +434,8 @@ export function entscheidungen(p: Partie): Entscheidung[] {
       absender: wer ? { name: wer.name, amt: wer.amt, ort: v.ort, figur: w.figur ?? null, ...(w.absender?.ohneBild && { ohneBild: true as const }) } : null, bezirk: s.bezirke.length > 1 ? v.bezirk : -1, erinnerung: erinnerung(s, v.art) ?? schnapserinnerung(s, v.art),
       schauplatz: SCHAUPLATZ[v.art],
       ursache: v.weil.length ? `Warum jetzt: ${v.weil.map(x => LAGEWERTE[x]).join(' und ')}.` : vereinsursache(v.art),
-      wahlen: w.wahlen.map((x, i) => ({ name: x.name, text: x.text, folgen: ereignisfolgen(p, s, x.folgen, v.bezirk), grund: wahlProblem(s, x), aktion: { art: 'entscheide', wahl: i } })),
-      ...(rat && { rat: { ...rat, name: nameVon(ministerVon(s, rat.amt)!) } }), ...(istSitzung(s) && { sitzung: true as const }),
+      wahlen: w.wahlen.map((x, i) => ({ name: x.name, text: x.text, folgen: [...ereignisfolgen(p, s, x.folgen, v.bezirk), ...v.art === 'armee' ? wehrfolgen(p, s, i) : []], grund: wahlProblem(p, s, x), aktion: { art: 'entscheide', wahl: i } })),
+      ...(rat && { rat: { ...rat, name: nameVon(ministerVon(s, rat.amt)!) } }), ...(istSitzung(s) && { sitzung: true as const }), ...(v.art === 'armee' && { armee: armeefrage(p)! }),
     });
   }
   for (const a of p.angebote.filter(x => x.von === SPIELER || x.an === SPIELER)) {

@@ -1,5 +1,7 @@
 import { CHRONIK } from '../werte/chronik';
+import { ereigniswerte, type Ereignisart } from '../werte/ereignisse';
 import { SPIELER } from '../werte/staaten';
+import { satz, zitat } from '../werte/themen';
 import { anzahl, gebaeudeVon, monat } from './kennzahlen';
 import { strom } from './strom';
 import { STAEDTE, stadtBei } from './szenario';
@@ -12,6 +14,12 @@ export function notiere(p: Partie, s: Staat, text: string, art: Chronikeintrag['
   if (p.chronik.length <= CHRONIK.hoechstens) return;
   const weg = p.chronik.findIndex(x => !x.wichtig);
   p.chronik.splice(Math.max(0, weg), 1);
+}
+
+/** Die letzte Antwort auf diese Akte, so wie sie in den Einträgen steht, und ihr Monat. null, wenn dort nichts davon steht */
+export function letzteAntwort(eintraege: readonly Chronikeintrag[], art: Ereignisart): { nr: number; monat: number } | null {
+  const { titel, wahlen } = ereigniswerte(art), letzte = eintraege.filter(x => x.art === 'entscheidung' && x.text.startsWith(satz(titel))).at(-1), nr = letzte ? wahlen.findIndex(w => letzte.text.endsWith(`${zitat(w.name)}.`)) : -1;
+  return nr < 0 ? null : { nr, monat: letzte!.monat };
 }
 
 /** Zahlen von heute für den Vergleich mit dem ersten Tag. Reine Abfrage. */

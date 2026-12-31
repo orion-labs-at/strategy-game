@@ -4,10 +4,10 @@ import { GELAENDE } from '../werte/karte';
 import { GESETZLISTE, GRUPPENLISTE, WAHL } from '../werte/politik';
 import { BLATTLISTE } from '../werte/presse';
 import { SPIELER } from '../werte/staaten';
-import { fuelle, satz, zitat } from '../werte/themen';
+import { fuelle } from '../werte/themen';
 import { standortProblem, zeichneWegeEin } from './bauen';
 import { bezirkVon } from './bezirke';
-import { notiere } from './chronik';
+import { letzteAntwort, notiere } from './chronik';
 import { abstand, aufKarte, feldAuf, laenge, spalte, umkreis, zeile } from './felder';
 import { gibAus } from './haushalt';
 import { monat } from './kennzahlen';
@@ -31,11 +31,10 @@ const nein = (grund: string): Ergebnis => ({ ok: false, grund }), JA: Ergebnis =
 
 /** Was du in der ersten Amtszeit geantwortet hast, steht im Geschichtsbuch. Verstrichene Fristen kennt nur, wer gefragt hat. */
 function fruehereAntworten(p: Partie, s: Staat): Amtszeit['antworten'] {
-  const antworten: Amtszeit['antworten'] = {}, eigene = p.chronik.filter(x => x.art === 'entscheidung' && x.wer === undefined);
+  const antworten: Amtszeit['antworten'] = {}, eigene = p.chronik.filter(x => x.wer === undefined);
   for (const art of EREIGNISLISTE) {
-    const { titel, wahlen, figur } = ereigniswerte(art), letzte = eigene.filter(x => x.text.startsWith(satz(titel))).at(-1);
-    const nr = letzte ? wahlen.findIndex(w => letzte.text.endsWith(`${zitat(w.name)}.`)) : -1;
-    if (nr >= 0 && !(figur && s.gedaechtnis[figur]?.some(e => e.art === art && e.verpasst && e.monat === letzte!.monat))) antworten[art] = nr;
+    const { figur } = ereigniswerte(art), letzte = letzteAntwort(eigene, art);
+    if (letzte && !(figur && s.gedaechtnis[figur]?.some(e => e.art === art && e.verpasst && e.monat === letzte.monat))) antworten[art] = letzte.nr;
   }
   return antworten;
 }

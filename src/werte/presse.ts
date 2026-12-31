@@ -563,6 +563,9 @@ export const ANLAESSE = {
   friedeGut: { titel: 'Der Krieg ist vorbei', texte: { rundfunk: ['Im Zwischenland ist Frieden. Die Regierung dankt allen'], schicht: ['Unsere Leute kommen heim. Nicht alle'], feld: ['Die Söhne sind zurück. Auf manchem Hof bleibt ein Stuhl leer'], boerse: ['Frieden im Zwischenland. Jetzt wird gerechnet, was er gekostet hat'], flugblatt: ['Ihr nennt es Erfolg. Fragt die Mütter.'] } },
   friedeOffen: { titel: 'Waffenstillstand im Zwischenland', texte: { rundfunk: ['Im Zwischenland wird nicht mehr geschossen'], schicht: ['Gewonnen hat keiner. Unsere Leute kommen trotzdem heim'], feld: ['Die Front ist still. Auf den Höfen fehlt noch mancher'], boerse: ['Viel Geld, wenig Land: So endet der Krieg'], flugblatt: ['Monatelang geschossen. Wofür?'] } },
   friedeSchlecht: { titel: 'Der Krieg ist verloren', schlecht: true, texte: { rundfunk: ['Die Regierung hat einen Frieden unterschrieben'], schicht: ['Wir haben verloren, und viele kommen nicht heim'], feld: ['Verloren im Zwischenland. In den Dörfern läuten die Glocken'], boerse: ['Der Krieg ist verloren, die Rechnungen sind noch offen'], flugblatt: ['Wer hat uns da hineingeführt? Wir vergessen es nicht.'] } },
+
+  /* ---------- Die eigene Armee ---------- */
+  division: { titel: 'Die erste Division steht', texte: { rundfunk: ['Bei {stadt} ist die erste Division angetreten'], schicht: ['Die ersten Söhne sind in der Kaserne. Die Mütter standen am Tor'], feld: ['Bei {stadt} marschieren sie wieder. Manche Alten haben die Tür zugemacht'], boerse: ['Die erste Division steht, und der erste Auftrag aus dem Westen ist da'], flugblatt: ['Das hatten wir schon einmal.'] } },
 } as const satisfies Record<string, Meldungswerte>;
 export type Anlass = keyof typeof ANLAESSE;
 export const anlasswerte = (a: Anlass): Meldungswerte => ANLAESSE[a];

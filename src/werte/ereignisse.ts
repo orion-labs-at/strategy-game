@@ -7,6 +7,7 @@ import type { Mengen, Ware } from './waren';
 /* Ereignisse fallen nicht vom Himmel. Jedes reift Monat für Monat aus der Lage im Land, kündigt sich an und verlangt dann eine Antwort. */
 
 type Laune = Partial<Record<Gruppe, number>>;
+type Presseurteil = Readonly<Record<'schicht' | 'feld' | 'boerse', string>>;
 
 /** Alles, was eine Antwort bewirken kann. Die Karte zeigt jede dieser Folgen, bevor man wählt. */
 export interface Folgen {
@@ -41,6 +42,10 @@ export interface Wahl {
   merk?: string;
   /** Wie sie es nimmt: 1 dankbar, -1 verärgert */
   gunst?: 1 | -1;
+  /** Geht nur, wenn die Westmächte zustimmen */
+  westen?: true;
+  /** So schreiben die drei Blätter über genau diese Antwort. Geht vor `presse` der Akte. */
+  presse?: Presseurteil;
 }
 
 /**
@@ -89,7 +94,7 @@ export interface Ereigniswerte {
   /** Höhepunkt dieses Vereins oder Bündnis dieser beiden. Kommt nur, wenn sie groß genug geworden sind. */
   verein?: readonly Vereinsart[];
   /** So schreiben die drei Blätter über die Antwort, egal welche, statt der üblichen Sätze. Die Schlagzeile selbst steht darüber. */
-  presse?: Readonly<Record<'schicht' | 'feld' | 'boerse', string>>;
+  presse?: Presseurteil;
   wahlen: readonly Wahl[];
 }
 /** Über seine eigene Akte spricht der Wortführer selbst. */
@@ -855,8 +860,14 @@ export const EREIGNISSE = {
     text: 'Die Westmächte fragen, ob das Land sich selbst verteidigen will. An jedem Küchentisch wird darüber geredet, und an vielen wird dann lange geschwiegen.',
     anzeichen: 'Die Westmächte beraten in Bonn hinter geschlossenen Türen. Es geht um Soldaten.', reift: null,
     wahlen: [
-      { name: 'Später', text: 'Du kannst es dir jederzeit anders überlegen.', schlagzeile: 'Armeefrage bleibt offen', folgen: { stimmung: { arbeiter: 1, unternehmer: -2 } } },
-      { name: 'Nein', text: 'Das Geld geht in Häuser. Die Westmächte bleiben, und mit ihnen ihre Rechnung.', schlagzeile: 'Nein zur eigenen Armee', folgen: { stimmung: { arbeiter: 5, bauern: 2, unternehmer: -7 } } },
+      { name: 'Später', text: 'Du kannst es dir jederzeit anders überlegen.', schlagzeile: 'Armeefrage bleibt offen', folgen: { stimmung: { arbeiter: 1, unternehmer: -2 } },
+        presse: { schicht: 'In den Kantinen wird weiter darüber geredet, leiser als sonst', feld: 'Auf den Höfen ist man froh über jeden Monat ohne Antwort', boerse: 'Die Regierung wartet. Die Westmächte warten auch, aber nicht gern' } },
+      { name: 'Nein', text: 'Das Geld geht in Häuser. Die Westmächte bleiben, und mit ihnen ihre Rechnung.', schlagzeile: 'Nein zur eigenen Armee', folgen: { stimmung: { arbeiter: 5, bauern: 2, unternehmer: -7 } },
+        presse: { schicht: 'Vor den Werkstoren wird wenig geredet. Viele atmen auf', feld: 'Die Jungen bleiben auf dem Hof', boerse: 'Wer sich schützen lässt, darf nicht mitreden' } },
+      { name: 'Ja, nur Freiwillige', text: 'Teurer. Wer kommt, will kommen.', schlagzeile: 'Ja zur Armee: Es sollen Freiwillige sein', westen: true, folgen: { geld: -60, stimmung: { arbeiter: -4, bauern: -1, unternehmer: 4 }, laufend: { stimmung: { arbeiter: -0.5, unternehmer: 1.5 }, monate: 24 } },
+        presse: { schicht: 'Wieder Uniformen im Land. Viele schweigen, einige melden sich', feld: 'Wer geht, fehlt bei der Ernte. Wenigstens geht keiner, der nicht will', boerse: 'Eine kleine Armee, teuer bezahlt. Der Westen schickt Aufträge' } },
+      { name: 'Ja, mit Wehrpflicht', text: 'Alle jungen Männer dienen ein Jahr. Die Westmächte sind zufrieden, viele Mütter nicht.', schlagzeile: 'Ja zur Armee: Die Wehrpflicht kommt', westen: true, folgen: { geld: -30, stimmung: { arbeiter: -5, bauern: -3, unternehmer: 6 }, laufend: { stimmung: { arbeiter: -0.5, unternehmer: 2.5 }, monate: 24 } },
+        presse: { schicht: 'Ein Jahr für jeden Sohn. In den Küchen brennt heute lange Licht', feld: 'Wer pflügt, wenn die Jungen marschieren?', boerse: 'Die Westmächte sind zufrieden. Der Westen schickt Aufträge' } },
     ],
   },
 } as const satisfies Record<string, Ereigniswerte>;

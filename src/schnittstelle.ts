@@ -27,8 +27,8 @@ import { WESTDEUTSCHLAND } from './werte/westdeutschland';
 import { BETRIEB, NOTHILFE, TRAEGER, type Hilfsart } from './werte/wirtschaft';
 import { AUTOSPEICHERN_KRIEG, AUTOSPEICHERN_MONATE, SCHRITT_SEKUNDEN, TEMPI } from './werte/zeit';
 import {
-  beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, stadtpost, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
-  type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Stadtpost, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
+  armeefrage, beratung, dossier, eigenerPlatz, entscheidungen, handelsansicht, heimat, landauswahl, landberatung, pruefeVertrag, regionsauskunft, stromlage, uebernimmHandelsrat, versprechensfolgen, schnapsansicht, stadtpost, vorschlaege, weltansicht, weltkarte, zahlDerStaaten, zielstand,
+  type Armeefrage, type Beratung, type Dossier, type Entscheidung, type Folge, type Handelsansicht, type Regionsauskunft, type Schnapsansicht, type Stadtpost, type Vertragsentwurf, type Weltansicht, type Weltkarte, type Zielstand,
 } from './weltsicht';
 
 import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegnersicht';
@@ -470,6 +470,8 @@ export interface Spiel {
   /** Das fertige Werk, an dem noch ein Band hängt. Sonst null */
   einweihung(): Einweihung | null;
   wehr(): Wehransicht | null;
+  /** Westmächte, Stimmen und beide Wege zum Ja. null, bevor die Frage auf dem Tisch liegt, und sobald es eine Armee gibt */
+  armeefrage(): Armeefrage | null;
   /** Eine Seite im Geschichtsbuch je Amtszeit, die älteste zuerst. Auch in Europa */
   urteile(): readonly Amtsurteil[];
   /** Der Krieg auf der Karte, für Bild und Bedienung. Typen stehen in `feldzugsicht.ts` */
@@ -566,6 +568,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     werke: () => werke(p),
     einweihung: () => einweihung(p),
     wehr: () => wehr(p),
+    armeefrage: () => armeefrage(p),
     urteile: () => urteile(p),
     krieg: kriegssicht(() => p),
     schnapsideen: () => schnapsansicht(p),

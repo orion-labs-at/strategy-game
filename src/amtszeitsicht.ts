@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, auftragsproblem, darfScherzen, datum, istErfuellt, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wunschstand,
+  angebote, auftragsproblem, darfScherzen, datum, divisionProblem, istErfuellt, laufendesWerk, ministerVon, monat, quadrat, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
 import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
@@ -11,6 +11,7 @@ import { AEMTER, AMTLISTE, MINISTER, type Amt, type Aufgabe, type MinisterNr } f
 import { GESETZLISTE, gesetzwerte, GRUPPENLISTE, VERSPRECHEN } from './werte/politik';
 import { SPIELER } from './werte/staaten';
 import { fuelle, imBezirk } from './werte/themen';
+import { WAREN } from './werte/waren';
 
 /** Eine Zeile vom Wunschzettel. `ist` und `soll` liegen zwischen 0 und 1 und passen zum Balken, die echte Zahl steht in `anzeige`. */
 export interface Wunschzeile {
@@ -92,6 +93,8 @@ export interface Wehransicht {
   form: Wehrform; divisionen: number; soll: number;
   /** Monat der nächsten Aufstellung, null am Ende oder wenn sie angehalten ist */
   naechste: string | null;
+  /** Was der nächsten fehlt, sobald sie dran ist, sonst null */
+  wartet: string | null;
   /** Geld im Monat */
   kostet: number; bringt: number;
   westen: number; feld: number; halt: boolean;
@@ -177,9 +180,11 @@ export function einweihung(p: Partie): Einweihung | null {
   };
 }
 
+/** Monat, in dem frühestens die nächste Division steht, oder null */
+const naechsteDivision = (p: Partie, { wehr: w }: Staat): number | null => !w || w.halt || w.divisionen >= w.soll || p.frei ? null : Math.max(w.naechster, monat(p) + 1);
 export function wehr(p: Partie): Wehransicht | null {
-  const s = spieler(p), w = s.wehr, bringt = (w?.divisionen ?? 0) * WEHR.auftraege;
-  return w ? { form: w.form, divisionen: w.divisionen, soll: w.soll, naechste: w.halt || w.divisionen >= w.soll ? null : datum(Math.max(w.naechster, monat(p) + 1)), kostet: wehrkosten(s) + bringt, bringt, westen: w.westen, feld: w.feld, halt: !!w.halt } : null;
+  const s = spieler(p), w = s.wehr, bringt = (w?.divisionen ?? 0) * WEHR.auftraege, naechster = naechsteDivision(p, s);
+  return w ? { form: w.form, divisionen: w.divisionen, soll: w.soll, naechste: naechster === null ? null : datum(naechster), wartet: naechster !== null && w.naechster <= monat(p) ? divisionProblem(s) : null, kostet: wehrkosten(s) + bringt, bringt, westen: w.westen, feld: w.feld, halt: !!w.halt } : null;
 }
 
 /** Die Seiten im Geschichtsbuch, die älteste zuerst */
@@ -188,12 +193,14 @@ export const urteile = (p: Partie): Urteil[] => spieler(p).urteile ?? [];
 /* ---------- Für die Zeitleiste ---------- */
 
 /** Was die Amtszeit in den nächsten Monaten bringt: neue Wünsche, die nächste Baustufe und was am Werk auf dich wartet */
-export function amtstermine(p: Partie): { art: 'wunsch' | 'werk'; wann: number; titel: string; text: string; feld: number; etwa: boolean }[] {
+export function amtstermine(p: Partie): { art: 'wunsch' | 'werk' | 'ankuendigung'; wann: number; titel: string; text: string; feld: number; etwa: boolean }[] {
   const s = spieler(p), a = s.amtszeit, m = monat(p), w = laufendesWerk(s), letztes = s.werke?.at(-1);
   if (!a) return [];
   const liste: ReturnType<typeof amtstermine> = WUNSCHLISTE.map(was => ({ was, wann: a.erste + WUNSCH[was].ab })).filter(x => x.wann > m).map(({ was, wann }) => ({ art: 'wunsch', wann, titel: `Neuer Wunsch: ${WUNSCH[was].titel}`, text: `Ab dann erwarten die Leute: ${WUNSCH[was].spaeter}. ${WUNSCH[was].hilft}`, feld: -1, etwa: false }));
   if (w && !w.halt && !w.ruht) { const stufe = werkstufe(w), name = werkwerte(w.was).stufen[stufe]; liste.push({ art: 'werk', wann: m + STUFENMONATE - w.stand % STUFENMONATE, titel: `${werktitel(w)}: ${name}`, text: `Stufe ${stufe + 1} von ${WERKREGEL.stufen} steht, wenn das Geld reicht.`, feld: w.feld, etwa: true }); }
   if (letztes?.fertig !== undefined && !letztes.redner) liste.push({ art: 'werk', wann: m, titel: `Einweihung: ${werktitel(letztes)}`, text: WERKTEXTE.band, feld: letztes.feld, etwa: false });
+  const division = naechsteDivision(p, s);
+  if (division !== null) liste.push({ art: 'ankuendigung', wann: division, titel: `${s.wehr!.divisionen + 1}. Division`, text: `Wird aufgestellt, wenn ${WEHR.geld} Geld und ${WEHR.stahl} ${WAREN.stahl.name} da sind.`, feld: -1, etwa: false });
   if (!werkwahlProblem(p, s)) liste.push({ art: 'werk', wann: m, titel: WERKTEXTE.termin, text: fuelle(WERKTEXTE.offen, { n: a.nr }), feld: -1, etwa: false });
   return liste;
 }

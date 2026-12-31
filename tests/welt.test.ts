@@ -184,7 +184,7 @@ describe('Ereignisse, Ziele und Welt', () => {
       const { wahlen } = ereigniswerte(e);
       expect(wahlen.length, e).toBeGreaterThanOrEqual(2);
       expect(wahlen.length, e).toBeLessThanOrEqual(4);
-      expect(wahlen.some(w => !wahlProblem(s, w)), e).toBe(e !== 'denkmal');
+      expect(wahlen.some(w => !wahlProblem(p, s, w)), e).toBe(e !== 'denkmal');
     }
   });
 

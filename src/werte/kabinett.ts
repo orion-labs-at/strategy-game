@@ -293,7 +293,7 @@ export const AKTENAMT: Partial<Record<Ereignisart, Aktenamt>> = {
   vertriebene: akte('inneres', 'A', 'O-G'), baracken: akte('inneres', 'A', 'SGN'), schlagwetter: akte('inneres', 'A', 'SGN'), hochwasser: akte('inneres', 'A', '--G'), ruhrlohn: akte('inneres', 'A', 'OG-'),
   reportage: akte('inneres', 'B', '-FO'), enthuellung: akte('inneres', 'B', '-FO'),
   dienstNachVorschrift: akte('inneres', 'C', 'OGF'), schwarzmarkt: akte('inneres', 'C', 'FOG'), fussball: akte('inneres', 'C', 'SG-'), gelberNebel: akte('inneres', 'C', 'NG-'),
-  zuzug: akte('wirtschaft', 'A', 'SF-'), aufschwung: akte('finanzen', 'A', 'GF-'), armee: akte('inneres', 'A', '--'),
+  zuzug: akte('wirtschaft', 'A', 'SF-'), aufschwung: akte('finanzen', 'A', 'GF-'), armee: akte('inneres', 'A', '----'),
 };
 /** Welcher Wert zu welcher Stufe eines Gesetzes passt. Zählt für die Treue, wenn du es selbst einbringst und es durchkommt. */
 export const GESETZHALTUNG: Record<Gesetz, readonly (Wert | null)[]> = {

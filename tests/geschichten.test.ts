@@ -109,7 +109,7 @@ describe('Ereignisse', () => {
       reich(s);
       if (arm) { s.geld = 0; for (const x of WARENLISTE) s.vorrat[x] = 0; }
       setze(s, e);
-      const problem = wahlProblem(s, w), vorher = alsText(p), antwort = fuehreAus(p, 0, { art: 'entscheide', wahl });
+      const problem = wahlProblem(p, s, w), vorher = alsText(p), antwort = fuehreAus(p, 0, { art: 'entscheide', wahl });
       if (!arm) expect(problem, `${e} ${wahl}`).toBeNull();
       if (problem) { expect(problem).toMatch(/^Es fehlt/); expect(antwort).toEqual({ ok: false, grund: problem }); expect(alsText(p)).toBe(vorher); }
       else { expect(antwort).toEqual({ ok: true }); expect(s.ereignis).toBeNull(); }
@@ -117,7 +117,7 @@ describe('Ereignisse', () => {
       for (const x of WARENLISTE) expect(s.vorrat[x], `${e} ${wahl} ${x}`).toBeGreaterThanOrEqual(0);
     });
     s.geld = 0; for (const x of WARENLISTE) s.vorrat[x] = 0;
-    for (const e of LAND) expect(ereigniswerte(e).wahlen.some(w => !wahlProblem(s, w)), e).toBe(true);
+    for (const e of LAND) expect(ereigniswerte(e).wahlen.some(w => !wahlProblem(p, s, w)), e).toBe(true);
   });
 
   it('halten Abstand: nichts in den ersten zwei Monaten, dann alle 2 bis 4, zuerst das Wiederaufbauprogramm', () => {

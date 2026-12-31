@@ -1,3 +1,4 @@
+import type { Figur } from './figuren';
 import type { Amt, Aufgabe, MinisterNr } from './kabinett';
 import type { Gruppe } from './politik';
 import type { Thema } from './themen';
@@ -21,8 +22,6 @@ export const THEMENPLAN = {
   /** Geld in der Kasse oder Wachstum der Wirtschaftskraft in zwölf Monaten */
   geld: 200, wachstum: 0.12,
 };
-/** Nach einem Nein zur Armee */
-export const SPORTPLATZ = 'Das Feld bei Bremen war schon vermessen. Der Turnverein hat höflich gefragt.';
 export type Redner = 'ich' | 'minister' | 'baustelle';
 export const REDNERLISTE: readonly Redner[] = ['ich', 'minister', 'baustelle'];
 
@@ -173,8 +172,27 @@ export const WEHR = {
   soll: 3, alle: 6, geld: 15, stahl: 3, kraefte: 6,
   /** Im Monat je Division: Sold, mit Freiwilligen `freiwillige` mal so viel, und Aufträge aus dem Westen */
   sold: 1.5, freiwillige: 1.5, auftraege: 3,
-  /** Zustimmung der Westmächte, die ein Ja braucht */
-  noetig: 60,
+  /** Zustimmung der Westmächte, die ein Ja braucht, und woraus sie sich ergibt. `wiederaufbau` zählt je Antwort, `presse` je Stufe des Gesetzes, ein Wort `gedaechtnis` Monate lang. */
+  noetig: 60, westen: { grund: 50, wiederaufbau: [-10, 8, 15], presse: [10, -20], ohneStreik: 5, streikfrei: 12, gehalten: 5, gebrochen: -8, gedaechtnis: 48 },
   /** Nach einem Nein geht ein Ja erst nach so vielen Monaten und kostet so viele Punkte. */
   umfallenAb: 12, umfallen: -3,
+  /** Hier wird ein Platz für die Kaserne gesucht. */
+  staedte: ['Bremen', 'Hamburg'],
 };
+export const WEHRTEXTE = {
+  /** Nach einem Nein */
+  sportplatz: 'Das Feld bei {stadt} war schon vermessen. Der Turnverein hat höflich gefragt.', weicht: 'Der Sportplatz bei {stadt} weicht einer Kaserne.',
+  umgefallen: 'Umgefallen bei der Armee', kaserne: 'Die Kaserne bei {stadt} ist bezogen.', division: 'Die {n}. Division ist aufgestellt.', wartet: 'Die {n}. Division wartet: {was}',
+  dagegen: 'Die Westmächte sind dagegen: {n} von {noetig}. {hilft}',
+  /** Was am meisten hilft */
+  hilft: { presse: 'Sie stören sich an der Aufsicht über die Presse.', wiederaufbau: 'Du hast ihr Wiederaufbauprogramm abgelehnt. Ein gehaltenes Versprechen hilft.', gebrochen: 'Du hast {n} Versprechen gebrochen.', streik: 'Zwölf Monate ohne Streik helfen.' },
+  /** Woraus sich die Zahl ergibt. Mit Minus steht der zweite Satz da. */
+  weil: { wiederaufbau: ['Du hast ihr Wiederaufbauprogramm angenommen', 'Du hast ihr Wiederaufbauprogramm abgelehnt'], presse: ['Die Presse ist frei', 'Die Presse steht unter Aufsicht'], streik: ['Seit einem Jahr kein Streik', ''], gehalten: ['Versprechen gehalten', ''], gebrochen: ['', 'Versprechen gebrochen'] },
+};
+/** Wer im Land was dazu sagt, mit Namen, wenn du ihn kennst. Bei dieser Frage rät kein Minister. */
+export const WEHRSTIMMEN: readonly { wer: Figur | string; satz: string; dafuer: boolean }[] = [
+  { wer: 'buergermeisterin', satz: 'Wer ein Haus baut, baut auch eine Tür.', dafuer: true },
+  { wer: 'unternehmer', satz: 'Wer sich schützen lässt, darf nicht mitreden.', dafuer: true },
+  { wer: 'Eine Näherin', satz: 'Mein Mann ist nicht wiedergekommen. Mein Sohn bleibt hier.', dafuer: false },
+  { wer: 'Ein Bauer', satz: 'Wer pflügt, wenn die Jungen marschieren?', dafuer: false },
+];

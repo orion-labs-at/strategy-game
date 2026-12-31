@@ -3,7 +3,7 @@ import { GRUPPENLISTE } from '../werte/politik';
 import { SCHNAPSBILDER as BILD, SCHNAPSLISTE, SCHNAPSREGEL as R, schnapswerte, type Schnapsidee } from '../werte/schnapsideen';
 import { inMonaten, satz, zitat } from '../werte/themen';
 import { notiere } from './chronik';
-import { laufendeIdee, stadtIn, wahlProblem, wirke } from './ereignisse';
+import { kostenProblem, laufendeIdee, stadtIn, wirke } from './ereignisse';
 import { gehoertGegner } from './gegner';
 import { datum, monat } from './kennzahlen';
 import { jahreswetter, ortsbezirk } from './lagewerte';
@@ -36,7 +36,7 @@ export function schnapsProblem(p: Partie, s: Staat, was: Schnapsidee): string | 
   if (letzte && letzte.ende === undefined) return letzte.da === undefined ? `Eine Schnapsidee reicht. Erst muss ${zitat(schnapswerte(letzte.was).titel)} ausgestanden sein.` : `Erst wartet das Nachspiel von ${zitat(schnapswerte(letzte.was).titel)} auf deine Antwort.`;
   if (letzte && m < letzte.ende! + R.ruhe) return `Das Kabinett muss erst wieder nüchtern werden. Die nächste geht ${inMonaten(letzte.ende! + R.ruhe - m)}.`;
   if (w.monate && !w.monate.gehen.includes(m % 12)) return w.monate.sonst;
-  return wahlProblem(s, { name: w.titel, text: w.text, folgen: schnapsfolgen(p, was) });
+  return kostenProblem(s, { name: w.titel, text: w.text, folgen: schnapsfolgen(p, was) });
 }
 
 export function erlasse(p: Partie, s: Staat, was: Schnapsidee): Ergebnis {

@@ -26,6 +26,7 @@ import { anlass, istThema, merkeThema, themenplan } from './themen';
 import { gehoertMinister, kabinettVon, ministerVon, sitzungOffen, sitzungsart, sitzungstermin } from './treue';
 import type { Erlebnis, Ergebnis, Partie, Schnapslauf, Staat, Vorfall, Vorwurf } from './typen';
 import { grosserTag, grossGenug, merkeAntwort, platzFrei, zuSpaet } from './vereine';
+import { westenProblem } from './wehr';
 import { waehleAus, wuerfel } from './zufall';
 
 /* ---------- Reifen ---------- */
@@ -75,11 +76,13 @@ export function vorfalltext(p: Partie, s: Staat, v: Vorfall, text: string): stri
 function preis(f: Folgen): { kosten: Mengen; geld: number } {
   return { kosten: Object.fromEntries(eintraege(f.vorrat ?? {}).filter(([, n]) => n < 0).map(([w, n]) => [w, -n])), geld: Math.max(0, -(f.geld ?? 0)) };
 }
-/** Warum eine Wahl nicht geht, oder null */
-export function wahlProblem(s: Staat, wahl: Wahl): string | null {
+/** Was für eine Wahl fehlt, oder null */
+export function kostenProblem(s: Staat, wahl: Wahl): string | null {
   const { kosten, geld } = preis(wahl.folgen);
   return fehltDafuer(s, kosten, geld);
 }
+/** Warum eine Wahl nicht geht, oder null */
+export const wahlProblem = (p: Partie, s: Staat, wahl: Wahl): string | null => (wahl.westen && westenProblem(p, s)) || kostenProblem(s, wahl);
 
 /** Setzt Folgen um. `titel` steht als Ursache in der Stimmung und neben jeder Rate. */
 export function wirke(p: Partie, s: Staat, f: Folgen, titel: string, bezirk: number): void {
@@ -109,7 +112,7 @@ export function entscheide(p: Partie, s: Staat, nr: number, amt?: Amt): Ergebnis
   if (!s.ereignis) return { ok: false, grund: 'Es gibt nichts zu entscheiden.' };
   const wahl = ereigniswerte(s.ereignis.art).wahlen[nr];
   if (!wahl) return { ok: false, grund: 'Diese Möglichkeit gibt es nicht.' };
-  const problem = wahlProblem(s, wahl);
+  const problem = wahlProblem(p, s, wahl);
   if (problem) return { ok: false, grund: problem };
   zaehle(s, amt ? 'minister' : 'selbst');
   beende(p, s, nr, false, amt);
@@ -120,8 +123,13 @@ export function entscheide(p: Partie, s: Staat, nr: number, amt?: Amt): Ergebnis
 export const laufendeIdee = (s: Staat, art: Ereignisart): Schnapslauf | null => { const x = s.schnaps?.at(-1); return x && x.ende === undefined && x.was === ideeZu(art) ? x : null; };
 
 function beende(p: Partie, s: Staat, nr: number, verpasst = false, amt?: Amt): void {
-  const { art, bezirk } = s.ereignis!, w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen, idee = laufendeIdee(s, art);
+  const { art, bezirk } = s.ereignis!;
   s.ereignis = null;
+  vollziehe(p, s, art, bezirk, nr, verpasst, amt);
+}
+/** Alles, was eine Antwort auslöst, von den Folgen bis zur Zeitung */
+export function vollziehe(p: Partie, s: Staat, art: Ereignisart, bezirk: number, nr: number, verpasst = false, amt?: Amt): void {
+  const w = ereigniswerte(art), wahl: Wahl = w.wahlen[nr], { stimmung = {}, hier = {} } = wahl.folgen, idee = laufendeIdee(s, art);
   if (idee) Object.assign(idee, { ende: monat(p), wahl: nr });
   merkeAntwort(s, art, nr);
   if (s.amtszeit && !verpasst && !amt) s.amtszeit.antworten[art] = nr;
@@ -134,7 +142,7 @@ function beende(p: Partie, s: Staat, nr: number, verpasst = false, amt?: Amt): v
   }
   // Vor dem Druck: Schon die Ausgabe über ein Unglück kommt ohne Anzeige.
   if (w.ernst && !s.kern) s.politik.druck.zaehler.ernst = monat(p);
-  druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst, w.presse);
+  druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst, wahl.presse ?? w.presse);
   const wer = amt && ministerVon(s, amt)?.wer;
   notiere(p, s, `${satz(w.titel)} ${wer ? `${MINISTER[wer].kurz} hat entschieden` : 'Deine Antwort'}: ${zitat(wahl.name)}.`, 'entscheidung', bezirk, 'beides', wer ? { wer } : {});
 }

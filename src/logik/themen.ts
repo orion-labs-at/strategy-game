@@ -1,13 +1,15 @@
-import { AMTSTHEMEN, SPORTPLATZ, THEMENPLAN as T, type Amtsthema } from '../werte/amtszeit';
+import { AMTSTHEMEN, THEMENPLAN as T, WEHR, WEHRFORMEN, WEHRTEXTE, type Amtsthema } from '../werte/amtszeit';
 import { ereigniswerte, type Ereignisart, type Lagewert } from '../werte/ereignisse';
+import { fuelle } from '../werte/themen';
 import { belege, freierPlatz } from './amtszeit';
 import { gehoertGegner } from './gegner';
 import { arbeitskraefte, monat, stellen } from './kennzahlen';
 import { feldzugVon } from './krieg';
 import { melde } from './meldungen';
 import { inNot } from './scherz';
-import { STAEDTE } from './szenario';
+import { STAEDTE, stadtBei } from './szenario';
 import type { Partie, Staat } from './typen';
+import { gruendeArmee } from './wehr';
 
 /* Die drei großen Fragen nach dem ersten Wahlsieg. Welche wann kommt, folgt aus der Lage. Beantwortet werden sie wie jede Akte, aber immer von dir. */
 
@@ -46,14 +48,24 @@ export function themenMonat(p: Partie, s: Staat): void {
   s.nachspiel.unshift({ art: plan.was, ab: m + 1, bezirk: ereigniswerte(plan.was).wo as number });
   if (plan.was !== 'armee' || s.wehr) return;
   // Bevor jemand fragt, ist schon vermessen.
-  const feld = freierPlatz(p, STAEDTE.find(x => x.name === 'Bremen')!.feld, 2);
+  const feld = kasernenplatz(p);
   if (feld >= 0) { s.amtszeit!.vermessen = feld; belege(p); }
 }
+/** Zwei mal zwei Felder für die Kaserne, die Ecke links oben, oder -1 */
+function kasernenplatz(p: Partie): number {
+  for (const stadt of WEHR.staedte) { const feld = freierPlatz(p, STAEDTE.find(x => x.name === stadt)!.feld, 2); if (feld >= 0) return feld; }
+  return -1;
+}
 
-/** Hält fest, was du auf eine große Frage geantwortet hast. Verstreicht die Frist, ist es die erste Antwort. */
+/** Hält fest, was du auf eine große Frage geantwortet hast. Verstreicht die Frist, ist es die erste Antwort. Ein Ja zur Armee gilt sofort. */
 export function merkeThema(p: Partie, s: Staat, art: Ereignisart, wahl: number): void {
   const t = s.amtszeit?.themen.find(x => x.was === art);
   if (!t) return;
+  const { vermessen } = s.amtszeit!, war = t.wahl, sag = (text: string) => { if (vermessen !== undefined) melde(p, s.nr, fuelle(text, { stadt: stadtBei(p, vermessen) }), 'info', vermessen); };
   Object.assign(t, { wahl, da: monat(p) });
-  if (art === 'armee' && wahl === 1 && s.amtszeit!.vermessen !== undefined) melde(p, s.nr, SPORTPLATZ, 'info');
+  if (art !== 'armee' || !wahl) return;
+  if (wahl === 1) { sag(WEHRTEXTE.sportplatz); return; }
+  gruendeArmee(p, s, WEHRFORMEN[wahl - 2], vermessen ?? kasernenplatz(p));
+  belege(p);
+  if (war === 1) sag(WEHRTEXTE.weicht);
 }

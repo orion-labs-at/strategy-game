@@ -1,7 +1,7 @@
 import { EREIGNISREGEL, ereigniswerte, type Ereignisart } from '../werte/ereignisse';
 import { AKTENREGEL, aktenamt, BLICK, ministerwerte, REGLER, RUECKLAGE, WERTNAMEN, type Amt, type Richtlinie } from '../werte/kabinett';
 import { satz, zitat } from '../werte/themen';
-import { entscheide, wahlProblem, wahlwert } from './ereignisse';
+import { entscheide, kostenProblem, wahlwert } from './ereignisse';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { istThema, kriegszeit, themenplan } from './themen';
@@ -24,7 +24,7 @@ const bleibt = (s: Staat): number => Math.max(ruecklage(s, true), gilt(s, 'rueck
 export function reihung(s: Staat, art: Ereignisart, amt: Amt): { nr: number; wert: number; weil: string }[] {
   const x = ministerVon(s, amt)!, w = ministerwerte(x.wer), haltung = aktenamt(art)?.haltung ?? [], sparsam = w.werte.includes('sparsamkeit');
   const blick = { geld: sparsam ? BLICK.geld : 1, lager: w.lager, dauer: w.koennen >= BLICK.dauerAb, nachspiel: w.koennen >= BLICK.nachspielAb };
-  const alle = ereigniswerte(art).wahlen.map((wahl, nr) => ({ nr, wahl, t: haltung[nr] ?? null })).filter(y => !wahlProblem(s, y.wahl));
+  const alle = ereigniswerte(art).wahlen.map((wahl, nr) => ({ nr, wahl, t: haltung[nr] ?? null })).filter(y => !kostenProblem(s, y.wahl));
   // Harte Hand und tiefe Taschen fallen weg, solange es etwas anderes gibt.
   const sieb = (liste: typeof alle, geht: (y: (typeof alle)[number]) => boolean) => { const rest = liste.filter(geht); return rest.length ? rest : liste; };
   const hat = (r: Richtlinie) => gilt(s, r), geld = (y: (typeof alle)[number]) => y.wahl.folgen.geld ?? 0;
@@ -50,7 +50,7 @@ export function fuersprache(s: Staat): Fuersprache {
 /** Warum heute nicht geht, was du bei dieser Akte schon einmal geantwortet hast, oder null */
 function hindert(s: Staat, art: Ereignisart, nr: number): string | null {
   const wahl = ereigniswerte(art).wahlen[nr], geld = wahl.folgen.geld ?? 0;
-  return wahlProblem(s, wahl) ?? (gilt(s, 'ohnePolizei') && aktenamt(art)?.haltung[nr] === 'ordnung' ? 'Die Polizei soll zu Hause bleiben.' : geld < 0 && s.geld + geld < bleibt(s) ? 'Die Rücklage soll bleiben.' : null);
+  return kostenProblem(s, wahl) ?? (gilt(s, 'ohnePolizei') && aktenamt(art)?.haltung[nr] === 'ordnung' ? 'Die Polizei soll zu Hause bleiben.' : geld < 0 && s.geld + geld < bleibt(s) ? 'Die Rücklage soll bleiben.' : null);
 }
 /** Der Minister beantwortet die offene Akte. `sechste`: Eigentlich hätte sie zu dir gehört, aber deine Plätze waren voll. `meine`: So hast du sie selbst schon beantwortet, und so macht er es wieder, wenn es geht. */
 function beantworte(p: Partie, s: Staat, amt: Amt, sechste = false, meine?: number): Ergebnis {

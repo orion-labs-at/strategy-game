@@ -6,7 +6,7 @@ import { STEUERLISTE, STEUERREGEL, steuerwerte, type Steuer } from '../werte/ste
 import { WAREN, WARENLISTE, type Ware } from '../werte/waren';
 import { ZIELE, type Zielart } from '../werte/ziele';
 import { bilanz } from './bilanz';
-import { wahlProblem, wahlwert } from './ereignisse';
+import { kostenProblem, wahlwert } from './ereignisse';
 import { beziehung, bewerteVertrag, vertraegeVon, vertragProblem, vertragsfluss, weltstaaten } from './handel';
 import { ausgabensumme, saldo, steuerfolgen, steuerProblem } from './haushalt';
 import { monat } from './kennzahlen';
@@ -80,7 +80,7 @@ function waehleStaatsziel(p: Partie, s: Staat, tue: Tue): void {
 function entscheideEreignis(s: Staat, tue: Tue): void {
   if (!s.ereignis) return;
   const { wahlen } = ereigniswerte(s.ereignis.art), { reserve } = charakterVon(s);
-  const beste = wahlen.map((w, i) => ({ i, w })).filter(x => !wahlProblem(s, x.w)).sort((a, b) => wahlwert(s, b.w, reserve) - wahlwert(s, a.w, reserve))[0];
+  const beste = wahlen.map((w, i) => ({ i, w })).filter(x => !kostenProblem(s, x.w)).sort((a, b) => wahlwert(s, b.w, reserve) - wahlwert(s, a.w, reserve))[0];
   if (beste) tue({ art: 'entscheide', wahl: beste.i });
 }
 
