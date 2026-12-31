@@ -1,5 +1,5 @@
 import { Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3, type BufferGeometry, type Material } from 'three';
-import type { Gruppe, Kriegsauftrag, Kriegsbildlage, Punkt as P, Waffe, Wer } from '../../feldzugsicht';
+import type { Gruppe, Kriegsauftrag, Kriegsbildlage, Ortsansicht, Punkt as P, Waffe, Wer } from '../../feldzugsicht';
 import { GELAENDE, type Karte } from '../../schnittstelle';
 import { KRIEGSBILD as K } from '../../werte/kriegsbild';
 import { STUFEN, type Grafikstufe } from '../grafikstufen';
@@ -99,11 +99,16 @@ export class Kriegsbild {
     }
     const z = new Zug(p); this.boegen.set(auf, z); return z;
   }
+  /** Auf welchem Feld die Häuser eines Orts im Wald stehen, -1 heißt nirgends. Hat dort jemand gebaut, bleiben Schild und Fahne. Liegt der Ort im Fluss, stehen sie am Ufer. */
+  private hausfeld({ id, ort: [x, y] }: Ortsansicht): number {
+    const { karte: k } = this, n = k.breite, f = Math.round(y) * n + Math.round(x), nass = (g: number): boolean => k.gelaende[g] === GELAENDE.fluss || k.gelaende[g] === GELAENDE.wasser, frei = (g: number): boolean => k.bezirk[g] >= 0 && !k.bebaut[g] && !k.weg[g] && !nass(g);
+    return !ORTSBAUTEN.includes(id) || k.bebaut[f] ? -1 : [f, ...nass(f) ? [f - 1, f + n, f + 1, f - n] : []].find(frei) ?? -1;
+  }
   private stelleHaeuser(l: Kriegsbildlage): void {
-    const { karte: k } = this, n = k.breite, steht = l.zustand > K.haeuserBis ? [] : l.orte.filter(o => { const f = Math.round(o.ort[1]) * n + Math.round(o.ort[0]); return ORTSBAUTEN.includes(o.id) && !k.bebaut[f] && !k.weg[f] && k.gelaende[f] !== GELAENDE.fluss && k.gelaende[f] !== GELAENDE.wasser; });
-    this.weg3(this.haeuser); this.weg3(this.stein); this.haeuser = this.stein = null; this.plaetze.clear(); this.felder = steht.map(o => Math.round(o.ort[1]) * n + Math.round(o.ort[0]));
+    const n = this.karte.breite, steht = l.zustand > K.haeuserBis ? [] : l.orte.map(o => ({ id: o.id, f: this.hausfeld(o) })).filter(o => o.f >= 0);
+    this.weg3(this.haeuser); this.weg3(this.stein); this.haeuser = this.stein = null; this.plaetze.clear(); this.felder = steht.map(o => o.f);
     const fest = (form: BufferGeometry): Mesh => { const m = new Mesh(form, this.stoff); m.castShadow = this.wirft; m.receiveShadow = true; m.renderOrder = 3; this.truppen.add(m); return m; };
-    if (steht.length) this.haeuser = fest(fuege(steht.map(o => { const [x, y] = o.ort, h = [0, 0.3, -0.3].flatMap(a => [0, 0.3, -0.3].map(b => this.relief.hoehe(x + a, y + b))), hoch = o.id === 'burg' ? Math.max(...h) : h.reduce((s, v) => s + v, 0) / 9; return [ortsmodell(o.id)!.geometrie(), new Matrix4().makeRotationY(0.32).setPosition(x, Math.max(hoch, 0.06), y)] as const; })));
+    if (steht.length) this.haeuser = fest(fuege(steht.map(({ id, f }) => { const x = f % n, y = Math.floor(f / n), h = [0, 0.3, -0.3].flatMap(a => [0, 0.3, -0.3].map(b => this.relief.hoehe(x + a, y + b))), hoch = id === 'burg' ? Math.max(...h) : h.reduce((s, v) => s + v, 0) / 9; return [ortsmodell(id)!.geometrie(), new Matrix4().makeRotationY(0.32).setPosition(x, Math.max(hoch, 0.06), y)] as const; })));
     if (l.mahnmal) { const [x, y] = l.mahnmal; this.stein = fest(mahnmal().geometrie()); this.stein.position.set(x, this.boden(x, y) + 0.02, y); this.stein.rotation.y = 0.32; }
   }
   private weg3(m: Mesh | null): void { if (m) { this.truppen.remove(m); m.geometry.dispose(); } }

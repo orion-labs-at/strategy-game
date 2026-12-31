@@ -49,7 +49,9 @@ export class Kriegsschilder {
       liste.push({ auf: `g${g.nr}`, ort: g.ort, gruppe: g.nr, rang: g.tut === 'greiftAn' ? 2 : 4, an: p, w, h, orte: ringsum(p, w, h, m * 0.4, m * 0.34, m * 0.5, true), male });
     }
     if (m >= S.zeichen) for (const x of l.abgerissen ?? []) { const q = abriss(x.von, x.nach); if (!q) continue; const p = schirm(q[0], q[1], hoehe(...q) + 0.05), r = voll ? 11 : 8; if (p.vorn) liste.push({ auf: `x${x.von}`, ort: x.von, gruppe: null, rang: 3, an: p, w: 2 * r + 2, h: 2 * r + 2, orte: [0, -14, 14, -26, 26].flatMap(d => [{ x: p.x + d, y: p.y }, { x: p.x, y: p.y + d }]), male: (sx, sy) => this.kreuz(c, sx, sy, r) }); }
-    this.tafeln = this.ordne(liste.sort((x, y) => x.rang - y.rang || x.ort - y.ort || (x.gruppe ?? -1) - (y.gruppe ?? -1)), leute, verdeckt, k.breite, k.hoehe, a.ruhig ? 9 : sekunden);
+    // Das Wichtigste zuerst, dann, was schon dasteht. So schiebt eine neue Nebensache nichts Altes weg.
+    const vor = (t: Tafel): number => t.rang <= 2 ? t.rang : (this.merk.get(t.auf)?.sicht ?? 0) > 0 ? 3 : 4 + t.rang;
+    this.tafeln = this.ordne(liste.sort((x, y) => vor(x) - vor(y) || x.ort - y.ort || (x.gruppe ?? -1) - (y.gruppe ?? -1)), leute, verdeckt, k.breite, k.hoehe, a.ruhig ? 9 : sekunden);
     const malen = new Map(liste.map(t => [t.auf, t]));
     for (const t of this.tafeln) { const { sicht } = this.merk.get(t.auf)!; if (sicht <= 0) continue; c.globalAlpha = sicht; this.zipfel(c, t, malen.get(t.auf)!); malen.get(t.auf)!.male(t.x, t.y); }
     c.restore(); return this.tafeln;
@@ -74,7 +76,7 @@ export class Kriegsschilder {
 
   private ortstafel(c: CanvasRenderingContext2D, a: Kriegsauftrag, o: Ortsansicht, p: Punkt, m: number, voll: boolean): Tafel | null {
     const { gruppen, auftrag, zustand } = a.lage, hier = gruppen.filter(g => g.ort === o.nr && g.tut === 'steht'), ziel = auftrag === o.nr, wichtig = o.umkaempft || o.haupt || ziel || a.wahl === o.nr || a.schwebt === o.nr, name = m >= S.voll || m >= S.namen && (wichtig || o.stadt || o.lager);
-    if (m < S.zeichen && !wichtig) return null;
+    if (!wichtig && (m < S.zeichen || !name && !hier.length)) return null;
     const px = voll ? 13 : 12, h1 = px + 7, zeichen = o.umkaempft && o.greiftAn ? 2 : 1, r = name ? 5.5 : 6; c.font = `700 ${px}px ${SCHRIFT}`;
     const nw = name ? c.measureText(o.name).width : 0, vorn = zeichen * (r * 2 + 4) + (ziel ? 13 : 0), z = hier.map(g => this.gruppenzeile(c, g, voll, a.wahl === o.nr || g.verbaende.some(v => a.verbaende.includes(v)), !voll)), unten = voll ? z : [], daneben = voll ? [] : z;
     const w1 = 8 + vorn + nw + (name ? 6 : 0) + daneben.reduce((s, x) => s + x[0], 0), w = Math.max(w1, ...unten.map(x => x[0])), balken = o.umkaempft ? 7 : 0, h = h1 + balken + unten.reduce((s, x) => s + x[1], 0);
