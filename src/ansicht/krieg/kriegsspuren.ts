@@ -77,8 +77,8 @@ const PFEIL = /* glsl */`
     float w = fwidth(form) + 0.003, innen = smoothstep(-w, 0.0, form + 0.035 * g);
     if (vE.w > 0.5) { float a = smoothstep(-0.05 * g, 0.06 * g, form) * 0.34 * (art > 0.5 ? 0.5 : 1.0); if (a < 0.01) discard; gl_FragColor = vec4(0.03, 0.05, 0.05, a); return; }
     if (innen < 0.01) discard;
-    vec3 satt = wer < 0.5 ? vec3(0.05, 0.36, 0.86) : vec3(0.93, 0.4, 0.02), hell = wer < 0.5 ? vec3(0.24, 0.62, 1.0) : vec3(1.0, 0.62, 0.16), tief = wer < 0.5 ? vec3(0.02, 0.17, 0.46) : vec3(0.5, 0.17, 0.0);
-    vec3 f = mix(satt, hell, 0.55 * s / L); float k = fract((s + q * 0.85 - uUhr * 0.42) / (0.34 * g));
+    vec3 satt = wer < 0.5 ? vec3(0.05, 0.36, 0.86) : vec3(0.64, 0.15, 0.01), hell = wer < 0.5 ? vec3(0.24, 0.62, 1.0) : vec3(1.0, 0.5, 0.08), tief = wer < 0.5 ? vec3(0.02, 0.17, 0.46) : vec3(0.34, 0.06, 0.0);
+    vec3 f = mix(satt, hell, (wer < 0.5 ? 0.55 : 0.3) * s / L); float k = fract((s + q * 0.85 - uUhr * 0.42) / (0.34 * g));
     f = mix(f, hell, smoothstep(0.5, 0.62, k) * (1.0 - smoothstep(0.86, 0.98, k)) * 0.8);
     if (wer > 0.5) { float st = abs(fract((s + vQ) / (0.2 * g)) - 0.5) * 2.0; f = mix(f, tief, smoothstep(0.62, 0.72, st) * 0.75); }
     float a = 1.0, rand = 1.0 - smoothstep(0.036 * g, 0.036 * g + w, form);
