@@ -49,6 +49,8 @@ export const LANDRAT = {
   wortGewicht: 2, wortEilt: 3,
   /** So viel mehr als nötig soll dann im Lager liegen. Bis zur Abrechnung wird weiter gegessen. */
   wortPuffer: 1.1,
+  /** Steht ein Wunsch vom Wunschzettel in so vielen Monaten an und fehlt mehr als dieser Teil, zählt sein Bauvorschlag so viel mehr */
+  wunsch: { voraus: 6, ab: 1 / 3, gewicht: 1.5 },
   /** Geht Nahrung oder Kohle zu Ende, kommt alles, was dagegen hilft, vor den Rest */
   notGewicht: { achtung: 1.5, schlecht: 3 },
   /** Besuche lohnen sich erst kurz vor der Wahl, denn die Freude verfliegt. Fünf Monate vorher ist die erste Rede der Gegenseite. */

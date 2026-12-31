@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { amtstermine, amtszeit } from '../src/amtszeitsicht';
 import { gegner } from '../src/gegnersicht';
-import { alsText, ausText, fuehreAus, monat, schritt, schritteProMonat, ursachen, type Partie, type Staat, type Vorwurf } from '../src/logik';
+import { alsText, ausText, fuehreAus, landrat, monat, schritt, schritteProMonat, ursachen, type Partie, type Staat, type Vorwurf } from '../src/logik';
 import { gegnerMonat, istErledigt } from '../src/logik/gegner';
 import { zielauswahl, zielMonat } from '../src/logik/rang';
 import { wortMonat } from '../src/logik/wort';
 import { WORT } from '../src/werte/amtszeit';
+import { LANDRAT } from '../src/werte/rat';
 import { GEGNER } from '../src/werte/gegner';
 import { ERINNERUNG, gegnerfigur, SPRUCH_NUECHTERN } from '../src/werte/gegnertexte';
 import { GRUPPENLISTE, VERSPRECHEN, VERSPRECHEN_REGEL, WAHLVERSPRECHEN, type Oppositionspartei, type Versprechen } from '../src/werte/politik';
@@ -219,5 +220,21 @@ describe('Neue Ziele', () => {
       zielMonat(p, s);
       expect([s.ziel, zustimmung(s, 'Ziel erreicht')], was).toEqual([null, 5]);
     }
+  });
+});
+
+describe('Die Beraterin', () => {
+  it('baut für einen Wunsch vor, solange er noch nicht zählt', () => {
+    const [p, s] = gewonnen(), rat = (gueter: number, vorher = 0): [number, string] => { p.takt = (36 - vorher) * JE; satt(s); s.geld = 500; s.politik.gueter = gueter; s.ziel = null; const v = landrat(p).find(x => x.problem === 'gueter' && x.aktion.art === 'bauen')!; return [v.wert, v.grund]; };
+    const [frueh, satzFrueh] = rat(0.3, 6), a = s.amtszeit!;
+    expect(satzFrueh).toMatch(/„Volle Läden“ zählt in 6 Monaten\.$/);
+    // Ohne zweite Amtszeit und wenn der Laden schon fast voll genug ist, bleibt es beim alten Gewicht.
+    s.amtszeit = { ...a, erste: 31 };
+    expect(rat(0.3, 6)[1]).not.toContain('Volle Läden');
+    expect(frueh / rat(0.3, 6)[0]).toBeCloseTo(LANDRAT.wunsch.gewicht, 9);
+    s.amtszeit = a;
+    expect(rat(0.3, 1)[1]).toMatch(/„Volle Läden“ zählt in einem Monat\.$/);
+    expect(rat(0.45, 6)[1]).not.toContain('Volle Läden');
+    expect(rat(0.3)[1]).not.toContain('Volle Läden');
   });
 });

@@ -1,3 +1,4 @@
+import { WUNSCH, WUNSCHLISTE } from '../werte/amtszeit';
 import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { figurwerte, type Figur } from '../werte/figuren';
 import { GEGNER } from '../werte/gegner';
@@ -26,7 +27,7 @@ import { innenstadtBauten, innenstadtraumBis } from './innenstadt';
 import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon, wohnraum } from './kennzahlen';
 import { antragProblem, brotsoll, haltungen, istErfuellt, noetig } from './politik';
 import { handelsrat, lagebild, type Lagebild, type Problemfeld, type Vorschlag } from './rat';
-import { landesanteil, landesgruende } from './stimmung';
+import { landesanteil, landesgruende, wunschstand } from './stimmung';
 import { strom, stromzustand, type Stromlage } from './strom';
 import type { Aktion, Handelsregel, Partie, Staat, Vorwurf } from './typen';
 import { reichtText, vorratslage, vorschau, winterNah, type Vorratslage, type Vorschau } from './versorgung';
@@ -81,6 +82,7 @@ export function landrat(p: Partie, sicht: Sicht = { voraus: 0, baugeld: R.baugel
   for (const teil of amt ? RESSORT[amt] : [baue, raeume, handle, steuere, beschliesse, besuche]) teil(b);
   if (!b.liste.length) return [];
   hilfDemZiel(b);
+  siehVoraus(b);
   begruende(b);
   entkraefte(b);
   halteWort(b);
@@ -99,6 +101,16 @@ const ZIELHILFE: Partial<Record<Zielart, (v: Vorschlag) => boolean>> = {
 function hilfDemZiel({ s, liste }: Blick): void {
   const passt = s.ziel && ZIELHILFE[s.ziel.was];
   if (passt) for (const v of liste) if (passt(v)) v.grund += ' Das bringt dich deinem Ziel näher.';
+}
+
+/** Was bald alle wollen, baut sie, bevor es zählt. Danach steht es ohnehin bei den Gründen für schlechte Stimmung. */
+function siehVoraus({ p, s, m, liste }: Blick): void {
+  if (!s.amtszeit) return;
+  for (const was of WUNSCHLISTE) {
+    const { ab, thema, titel } = WUNSCH[was], rest = s.amtszeit.erste + ab - m;
+    if (rest <= 0 || rest > R.wunsch.voraus || wunschstand(p, s, was).wert >= -R.wunsch.ab) continue;
+    for (const v of liste) if (v.aktion.art === 'bauen' && hilftGegen(v, thema)) { v.wert *= R.wunsch.gewicht; v.grund += ` „${titel}“ zählt ${inMonaten(rest)}.`; }
+  }
 }
 
 /** Welche Vorschläge helfen, ein Versprechen zu halten. „Keine neue Steuer“ hält, wer nichts tut. */
