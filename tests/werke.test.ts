@@ -3,7 +3,7 @@ import * as sicht from '../src/amtszeitsicht';
 import { besucher, besucherzahl, festband, festgast, gaestezahl, type Festplatz } from '../src/ansicht/gaeste';
 import { Modell } from '../src/ansicht/modell';
 import { BRUECKENHOEHE, Relief } from '../src/ansicht/relief';
-import { gleisnetz } from '../src/ansicht/strecken';
+import { gleisbruecken, gleishoehe, gleisnetz } from '../src/ansicht/strecken';
 import { DAMM, linie, plaetze, trasse, trassiere } from '../src/ansicht/trasse';
 import { baggerstelle, betonBis, messefahnen } from '../src/ansicht/werkmodelle';
 import { alsText, ausText, fuehreAus, laufendesWerk, ministerVon, monat, neuanfang, schritt, schritteProMonat, werkbezirk, werkstoff, type Aktion, type Partie, type Staat } from '../src/logik';
@@ -57,15 +57,27 @@ describe('Die Strecke der Autobahn', () => {
     expect([g.frei[30], g.frei[10], g.frei[50]]).toEqual([true, false, false]);
   });
   it('stellt Raststätte und Überführung nur auf freie Felder, und dort bleiben sie', () => {
-    const karte = neuesSpiel(7).karte(), weg = linie(karte), platz = plaetze(karte, weg, { rast: -1, bruecke: [] }), felder = [platz.rast, ...platz.bruecke];
+    const karte = neuesSpiel(7).karte(), weg = linie(karte), platz = plaetze(karte, weg, { rast: -1, bruecke: [] }), felder = [platz.rast, ...platz.bruecke.slice(0, 2)];
     expect(platz.rast).toBeGreaterThan(0);
-    expect(platz.bruecke).toHaveLength(2);
+    // Neben der Fahrbahn zwei Felder, dazu die Ausläufer der Rampen und die Mitte
+    expect(new Set(platz.bruecke).size).toBe(5);
+    for (const f of platz.bruecke) expect(karte.bebaut[f]).toBe(0);
     expect(new Set(felder).size).toBe(3);
     for (const f of felder) expect([karte.bebaut[f], karte.weg[f], karte.bezirk[f] >= 0]).toEqual([0, 0, true]);
     expect(plaetze(karte, weg, platz)).toEqual(platz);
     // Baut dort jemand, rückt nur dieses eine Stück.
     const bebaut = [...karte.bebaut]; bebaut[platz.rast] = 1;
     expect(plaetze({ ...karte, bebaut }, weg, platz).rast).not.toBe(platz.rast);
+  });
+  it.each(karten)('hält Gleise von der Überführung fern, und kein Zug fährt durch die Luft: %s', (_, karte) => {
+    const n = karte.breite, relief = new Relief(karte), boden = (x: number, y: number): number => relief.hoehe(x, y), weg = linie(karte), { rast, bruecke } = plaetze(karte, weg, { rast: -1, bruecke: [] });
+    const linien = gleisnetz(karte, gleisnetz(karte), [rast, ...bruecke]).linien.map(l => ({ punkte: l.punkte, h: gleishoehe(l.punkte, boden) })), stuecke = gleisbruecken(linien, boden), mitte = bruecke[4];
+    expect([linien.length, stuecke.length > 20]).toEqual([3, true]);
+    for (const { punkte, h } of linien) punkte.forEach((p, i) => {
+      expect(Math.hypot(p.x - mitte % n, p.y - Math.floor(mitte / n))).toBeGreaterThan(0.7);
+      for (const f of bruecke.slice(0, 4)) expect(Math.hypot(p.x - f % n, p.y - Math.floor(f / n))).toBeGreaterThan(0.5);
+      if (h[i] - boden(p.x, p.y) > 0.1) expect(Math.min(...stuecke.flatMap(s => [s.von, s.nach]).map(q => Math.hypot(q.x - p.x, q.y - p.y)))).toBeLessThan(0.11);
+    });
   });
   it('wächst von Hannover aus, erst der Bagger, dann der Beton', () => {
     let vorher = -1;

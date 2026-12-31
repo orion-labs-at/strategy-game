@@ -1,6 +1,7 @@
 import { GELAENDE, type Karte, type Uebersicht } from '../schnittstelle';
 import { runde } from './grenzen';
 import type { Punkt } from './kamera';
+import { BRUECKENHOEHE } from './relief';
 
 /* Wege, auf denen Verkehr rollt. Nur Bild: Hier entsteht nichts, was das Spiel wissen müsste. */
 
@@ -110,6 +111,32 @@ export function gleisnetz(karte: Karte, alt?: Gleisnetz, belegt: readonly number
     return strecke(felder, n, 1);
   });
   return { abschnitte, linien: linien.filter(l => !!l) };
+}
+
+/** Unter dieser Höhe steht Wasser. */
+const UFER = 0.06;
+
+/** Höhe eines Gleises an jedem Stützpunkt. Über Wasser liegt es auf einer Brücke, davor und dahinter steigt es sanft an, sonst folgt es dem Boden. */
+export function gleishoehe(punkte: readonly Punkt[], boden: (x: number, y: number) => number): Float32Array {
+  const unter = punkte.map(p => boden(p.x, p.y)), mittel = (i: number, um: number, wert: (h: number) => number): number => { let a = 0, z = 0; for (let k = Math.max(0, i - um); k <= Math.min(unter.length - 1, i + um); k++) { a += wert(unter[k]); z++; } return a / z; };
+  return Float32Array.from(unter, (h, i) => Math.max(h, unter.slice(Math.max(0, i - 5), i + 6).some(w => w < UFER) ? mittel(i, 4, w => w < UFER ? BRUECKENHOEHE + 0.05 : w) : Math.min(h + 0.05, mittel(i, 1, w => w))) + 0.02);
+}
+
+/** Ein Stück Brücke von Stützpunkt zu Stützpunkt. `nackt`: Hier zweigt eine Linie von der Brücke einer anderen ab und braucht nur eine Fahrbahn. */
+export interface Brueckenstueck { von: Punkt; nach: Punkt; h: readonly [number, number]; luft: number; pfeiler: boolean; nackt: boolean }
+/** Überall, wo ein Gleis über dem Boden liegt, trägt es eine Brücke. Wo zwei Linien genau dieselbe nehmen, steht sie nur einmal. */
+export function gleisbruecken(linien: readonly { punkte: readonly Punkt[]; h: Float32Array }[], boden: (x: number, y: number) => number): Brueckenstueck[] {
+  const alle: Brueckenstueck[] = [];
+  for (const { punkte: p, h } of linien) {
+    const eigene: Brueckenstueck[] = [], luft = p.map((q, i) => h[i] - boden(q.x, q.y));
+    for (let i = 1; i < p.length; i++) {
+      if (Math.max(luft[i - 1], luft[i]) < 0.09) continue;
+      const weit = Math.min(...alle.map(({ nach: q }) => Math.hypot(q.x - p[i].x, q.y - p[i].y)));
+      if (weit > 0.03) eigene.push({ von: p[i - 1], nach: p[i], h: [h[i - 1], h[i]], luft: luft[i], pfeiler: i % 2 > 0 && luft[i] > 0.2, nackt: weit < 0.18 });
+    }
+    alle.push(...eigene);
+  }
+  return alle;
 }
 
 /** Schifffahrtsweg: vom westlichsten zum südlichsten Punkt des Flusses, der an der Hauptstadt vorbeifließt */

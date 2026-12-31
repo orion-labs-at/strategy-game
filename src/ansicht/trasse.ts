@@ -26,7 +26,7 @@ export interface Trasse {
   /** Hier trägt eine Brücke statt eines Damms. */
   frei: readonly boolean[];
 }
-/** Felder neben der Strecke, auf denen etwas steht: die Raststätte (-1 ohne Platz) und die beiden Rampen der Überführung */
+/** Felder neben der Strecke, auf denen etwas steht: die Raststätte (-1 ohne Platz) und die Rampen der Überführung, erst die beiden Felder neben der Fahrbahn, dann ihre Ausläufer und die Mitte */
 export interface Platz { rast: number; bruecke: readonly number[] }
 
 const richtung = (p: readonly Punkt[], i: number): readonly [number, number] => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return [-(b.y - a.y) / l, (b.x - a.x) / l]; };
@@ -85,8 +85,10 @@ export function plaetze(karte: Karte, weg: readonly Punkt[], bisher: Platz): Pla
     const q = richtung(weg, i), dx = f % n - weg[i].x, dy = Math.floor(f / n) - weg[i].y;
     return frei(f) && Math.abs(dx * q[1] - dy * q[0]) < 0.12 && Math.abs(dx * q[0] + dy * q[1]) > 0.9;
   }))[0] ?? -1;
-  const steht = bisher.bruecke.length > 0 && bisher.bruecke.every(f => frei(f) && f !== rast), mitte = rast < 0 ? 0.55 * l : naechster(weg, rast % n, Math.floor(rast / n));
-  return { rast, bruecke: steht ? bisher.bruecke : beste(mitte / l - 0.17, i => { const f = [feld(i, 1), feld(i, -1)]; return Math.abs(i - mitte) > 7 && f.every(x => frei(x) && x !== rast) ? f : []; }) };
+  // Wo die Rampen auslaufen, stört nur, was im Weg steht: ein Haus, Wasser oder die Raststätte.
+  const offen = (f: number) => !karte.bebaut[f] && f !== rast && (karte.gelaende[f] === GELAENDE.gras || karte.gelaende[f] === GELAENDE.wald);
+  const steht = bisher.bruecke.length > 0 && bisher.bruecke.every((f, i) => i < 2 ? frei(f) && f !== rast : offen(f)), mitte = rast < 0 ? 0.55 * l : naechster(weg, rast % n, Math.floor(rast / n));
+  return { rast, bruecke: steht ? bisher.bruecke : beste(mitte / l - 0.17, i => { const f = [feld(i, 1), feld(i, -1)], aus = [feld(i, 1.7), feld(i, -1.7), feld(i, 0)]; return Math.abs(i - mitte) > 7 && f.every(x => frei(x) && x !== rast) && aus.every(offen) ? [...f, ...aus] : []; }) };
 }
 
 /** Die ganze Autobahn auf der Karte. Über Gleise und Wasser führt sie auf Brücken. */

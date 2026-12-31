@@ -1,13 +1,12 @@
 import { BufferGeometry, Color, Group, Matrix4, Mesh, Quaternion, Vector3 } from 'three';
 import type { Karte, Uebersicht } from '../schnittstelle';
-import { GELAENDE } from '../schnittstelle';
 import { gueterwagen, kahn, kleinwagen, kohlewagen, lastwagen, lokomotive, personenwagen } from './fahrzeuge';
 import type { Punkt } from './kamera';
 import { Schwarm } from './leben';
 import { leuchtstoff, type Licht } from './licht';
 import { Modell } from './modell';
-import { BRUECKENHOEHE, streu, type Relief } from './relief';
-import { gleisnetz, schiffsweg, SCHRITT, strassen, verkehrsmenge, type Gleisnetz, type Strecke } from './strecken';
+import { streu, type Relief } from './relief';
+import { gleisbruecken, gleishoehe, gleisnetz, schiffsweg, SCHRITT, strassen, verkehrsmenge, type Gleisnetz, type Strecke } from './strecken';
 import { DECKE, naechster, SPUR, type Trasse } from './trasse';
 
 /** Strecke mit Fahrbahnhöhe an jedem Stützpunkt. Auf Straßen dazu, wie weit rechts dort gefahren wird und ob überhaupt: 0 heißt gesperrt. */
@@ -64,28 +63,17 @@ export class Verkehr {
     this.strassen = this.alte = strassen(karte).map(s => ({ ...s, h: Float32Array.from(s.punkte, p => this.relief.gehhoehe(p.x, p.y) + 0.012) }));
     this.autobahn = null;
     this.netz = gleisnetz(karte, this.netz, belegt);
-    this.linien = this.netz.linien.map(s => ({ ...s, h: this.schienenhoehe(s, karte) }));
+    this.linien = this.netz.linien.map(s => ({ ...s, h: gleishoehe(s.punkte, (x, y) => this.relief.hoehe(x, y)) }));
     this.baueBruecken();
   }
 
-  /** Über Wasser liegt das Gleis auf einer Brücke, davor und dahinter steigt es sanft an. */
-  private schienenhoehe(s: Strecke, karte: Karte): Float32Array {
-    const n = karte.breite, roh = s.punkte.map(p => karte.gelaende[Math.round(p.y) * n + Math.round(p.x)] === GELAENDE.fluss || this.relief.hoehe(p.x, p.y) < 0.1 ? BRUECKENHOEHE + 0.05 : this.relief.hoehe(p.x, p.y));
-    return Float32Array.from(roh, (_, i) => { let a = 0, z = 0; for (let k = Math.max(0, i - 4); k <= Math.min(roh.length - 1, i + 4); k++) { a += roh[k]; z++; } return Math.max(a / z, this.relief.hoehe(s.punkte[i].x, s.punkte[i].y)) + 0.02; });
-  }
-
   private baueBruecken(): void {
-    const m = new Modell(), da: { x: number; y: number; l: Bahn }[] = [];
-    const luft = (l: Bahn, i: number) => { const p = l.punkte[i]; return p ? l.h[i] - this.relief.hoehe(p.x, p.y) : 0; };
-    for (const l of this.linien) for (let i = 1; i < l.punkte.length; i++) {
-      const a = l.punkte[i - 1], b = l.punkte[i], frei = luft(l, i), nass = [-3, -2, -1, 0, 1, 2, 3].some(k => { const p = l.punkte[i + k]; return p && this.relief.hoehe(p.x, p.y) < 0.06; });
-      // Am Ufer keine einzelnen Stücke, und wo zwei Linien dieselbe Brücke nehmen, baut die zweite erst wieder, wo sie abzweigt.
-      if (!nass || Math.max(luft(l, i - 1), frei, luft(l, i + 1)) < 0.09 || da.some(d => d.l !== l && Math.hypot(d.x - b.x, d.y - b.y) < 0.16)) continue;
-      da.push({ x: b.x, y: b.y, l });
-      m.balken([a.x, l.h[i - 1] - 0.04, a.y], [b.x, l.h[i] - 0.04, b.y], 0.06, '#6b6f70');
+    const m = new Modell();
+    for (const { von: a, nach: b, h, luft, pfeiler, nackt } of gleisbruecken(this.linien, (x, y) => this.relief.hoehe(x, y))) {
+      m.balken([a.x, h[0] - 0.04, a.y], [b.x, h[1] - 0.04, b.y], 0.06, '#6b6f70');
       const dx = (b.y - a.y) / SCHRITT * 0.085, dy = -(b.x - a.x) / SCHRITT * 0.085;
-      for (const s of [-1, 1]) m.balken([a.x + dx * s, l.h[i - 1] + 0.0, a.y + dy * s], [b.x + dx * s, l.h[i] + 0.0, b.y + dy * s], 0.03, '#8c4a38');
-      if (i % 2 && frei > 0.2) m.quader(b.x, l.h[i] - 0.06 - Math.min(0.9, frei), b.y, 0.08, Math.min(0.9, frei), 0.08, '#9d968a');
+      if (!nackt) for (const s of [-1, 1]) m.balken([a.x + dx * s, h[0], a.y + dy * s], [b.x + dx * s, h[1], b.y + dy * s], 0.03, '#8c4a38');
+      if (pfeiler) m.quader(b.x, h[1] - 0.06 - Math.min(0.9, luft), b.y, 0.08, Math.min(0.9, luft), 0.08, '#9d968a');
     }
     if (this.bruecken) { this.gruppe.remove(this.bruecken); this.bruecken.geometry.dispose(); }
     const g: BufferGeometry = m.geometrie();

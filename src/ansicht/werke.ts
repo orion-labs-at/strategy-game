@@ -239,7 +239,7 @@ export class Werke {
       autobahn(m, lage, k < 0 ? undefined : { rast: k, seite: Math.sign(seite), weit: Math.abs(seite) - 0.42, hoch: hoch + 0.02, reife });
       if (k >= 0) m.waechst(reife, reife + 0.04, hoch + 0.5, () => m.bei(x, hoch, z, Math.atan2(-quer[k][0] * seite, -quer[k][1] * seite), () => raststaette(m)), hoch);
       if (!bruecke.length) return;
-      const b = naechster(punkte, bruecke.reduce((a, f) => a + f % n, 0) / 2, bruecke.reduce((a, f) => a + Math.floor(f / n), 0) / 2), u = 0.88 * b / l, fuss = Math.min(...[-0.9, 0, 0.9].map(w => this.relief.hoehe(punkte[b].x + quer[b][0] * w, punkte[b].y + quer[b][1] * w)));
+      const [rechts, links] = bruecke, b = naechster(punkte, (rechts % n + links % n) / 2, (Math.floor(rechts / n) + Math.floor(links / n)) / 2), u = 0.88 * b / l, fuss = Math.min(...[-0.9, 0, 0.9].map(w => this.relief.hoehe(punkte[b].x + quer[b][0] * w, punkte[b].y + quer[b][1] * w)));
       m.waechst(u, u + 0.06, h[b] + 0.45, () => m.bei(punkte[b].x, fuss - 0.02, punkte[b].y, Math.atan2(-quer[b][1], quer[b][0]), () => ueberfuehrung(m, 0.33 + h[b] - fuss)), fuss - 0.02);
     }, this.beton, this.schatten, s.schnitt));
   }
