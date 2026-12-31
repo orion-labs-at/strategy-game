@@ -4,6 +4,7 @@ import { modellstand } from '../src/ansicht/werke';
 import { Modell } from '../src/ansicht/modell';
 import * as sicht from '../src/amtszeitsicht';
 import { alsText, ausText, besterPlatz, fuehreAus, laufendesWerk, monat, muedigkeit, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, standortProblem, ursachen, werkplatz, werkrat, werkrate, werkstufe, wunschstand, type Aktion, type Partie, type Staat } from '../src/logik';
+import { amtszeitMonat } from '../src/logik/amtszeit';
 import { dankrest } from '../src/logik/stimmung';
 import { zuzug } from '../src/logik/volk';
 import { ANTRITT, DANK, EID, MUEDE, WERKE, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCH, WUNSCHLISTE, ZUZUG, type Werk } from '../src/werte/amtszeit';
@@ -96,13 +97,16 @@ describe('Das große Werk', () => {
     expect(ab(q) - ab(p)).toBeCloseTo(WERKE.fernsehturm.rate, 6);
   });
   it('zahlt nur, wenn danach noch 20 Geld in der Kasse bleiben', () => {
-    const [p, s] = mitWerk('fernsehturm', 1), w = laufendesWerk(s)!, davor = w.stand;
-    for (let i = 0; i < 3 * JE; i++) { s.geld = -1000; schritt(p); }
-    expect(w.stand).toBe(davor);
-    expect(w.ruht).toBeGreaterThanOrEqual(2);
+    const [p, s] = mitWerk('fernsehturm', 1), w = laufendesWerk(s)!, davor = w.stand, genug = WERKREGEL.reserve + WERKE.fernsehturm.rate;
+    s.geld = genug - 1;
+    amtszeitMonat(p, s);
+    amtszeitMonat(p, s);
+    expect([w.stand, w.ruht, s.geld]).toEqual([davor, 2, genug - 1]);
+    expect(p.meldungen.at(-1)!.text).toContain('Das Geld ist knapp');
     expect(sicht.werke(p)[0]).toMatchObject({ ruht: WERKTEXTE.kasse, fertig: null });
-    warte(p, 1);
-    expect([w.stand, w.ruht]).toEqual([davor + 1, 0]);
+    s.geld = genug;
+    amtszeitMonat(p, s);
+    expect([w.stand, w.ruht, s.geld]).toEqual([davor + 1, 0, WERKREGEL.reserve]);
   });
   it('kauft Material dazu, das im Lager fehlt', () => {
     const [p, s] = mitWerk('autobahn'), w = laufendesWerk(s)!, voll = werkrate(p, s, w);

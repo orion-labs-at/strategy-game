@@ -7,7 +7,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 | 1 bis 3, 6 bis 9 | Zeit, Reihenfolge, Bauzeiten, Transport, Fristen, Grundsätze und Tests, für alle Etappen |
 | 4 und 5 | Ausbildung und Kampf. **Noch nicht gebaut** |
 | 10 | Stand der Umsetzung, gemessene Ergebnisse und was im Testlauf Europa anders ist |
-| 11 bis 24 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
+| 11 bis 24, 26 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
 
 ## 1. Zeit
 
@@ -61,7 +61,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
 | 21 | Geheimdienst | 8 |
-| 22 | Ereignisse, in Westdeutschland davor die Vereine und danach Leserbriefe. Mit Kabinett gilt unmittelbar davor bei „Wenig“ für abgelaufene Akten der Rat des Ministers, und unmittelbar danach beantworten Minister, was ihnen gehört, und das Angekündigte wird verteilt. Läuft eine Schnapsidee, steht vorher fest, welches Nachspiel es wird | 3 |
+| 22 | Ereignisse, in Westdeutschland davor die Vereine, dann die Amtszeit (Abschnitt 26: Freude an Gesetzen, Themen, das große Werk, Armee, dein Wort) und nach den Ereignissen Leserbriefe. Mit Kabinett gilt unmittelbar davor bei „Wenig“ für abgelaufene Akten der Rat des Ministers, und unmittelbar danach beantworten Minister, was ihnen gehört, und das Angekündigte wird verteilt. Läuft eine Schnapsidee, steht vorher fest, welches Nachspiel es wird | 3 |
 | 23 | Ziele, in Westdeutschland danach die Aufgaben der Minister und die Radiozeile des Monats (nur Verzierung), ab Etappe 5 Meilensteine, ab Etappe 6 der Lagebericht | 3 |
 | | **E. Einmal für alle** | |
 | 24 | Rangliste, nur im Testlauf | 3 |
@@ -260,6 +260,12 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Schutt sperrt nie die Brücke und nie den letzten Weg, auch wenn alles in Trümmern liegt
 - General gegen General ist offen, ein guter Plan gewinnt klar, frontal ohne Artillerie fast nie, wer nichts tut, verliert, und gegen jede Taktik gibt es eine Antwort
 - Der General lässt niemanden untätig im Feuer stehen, kaum jemanden hin und her laufen und fast nie einen allein stürmen
+
+**Zweite Amtszeit (V1.25)**
+- Bis zur ersten Wahl ist jede Partie Zeichen für Zeichen wie vorher, geprüft an acht Startwerten, dazu Abwahl und Sturz
+- Das große Werk kostet jeden Monat genau die Rate, steht still, wenn die Kasse leer ist, und zählt jede Stufe einmal. Auf seinen Feldern baut niemand sonst
+- Wünsche zählen vor dem Sieg nicht, strafen nie, wer das Soll erreicht, und lassen sich nicht im letzten Monat kaufen
+- Ältere Stände holen den Antritt nach und werden für nichts bestraft. Beschädigte laden nicht
 
 **Welt (5)**
 - Bei Gründung, Zusammenschluss und Untergang eines Staates bleiben Einwohner, Waren, Truppen, Schulden und Verträge vollständig zugeordnet
@@ -1325,3 +1331,65 @@ Kein Plan ist also immer gut: Wer außen herum erwartet, hält es auf, und dann 
 - **Start und Ende:** Nach zehnmal Starten und Verlassen ist die Partie dahinter Zeichen für Zeichen dieselbe, und nach dreißigmal wächst der Speicher nicht mehr
 
 `tests/schlachtwerte.test.ts` hält diese Werte in Grenzen fest.
+
+## 26. Zweite Amtszeit
+
+Nach der ersten gewonnenen Wahl beginnt etwas Neues: ein großes Werk, das sichtbar wächst, und Leute, die mehr wollen als vorher. Bis zum Wahltag ändert sich nichts, die Partie verläuft Schritt für Schritt wie ohne diesen Abschnitt. Das gilt nur in Westdeutschland, nur für den Spieler und nur, solange gewählt wird. Zahlen in `src/werte/amtszeit.ts`.
+
+### Antritt
+
+- Am Wahlabend wird vereidigt: Das Geschichtsbuch schlägt eine neue Seite auf, links das Kabinett und was die Leute wollen, rechts drei große Werke. Wer nicht gleich wählen will, macht es später über die Zeitleiste
+- **3 Monate Ruhe:** So lange kommt keine neue Akte
+- **Nach dem Baubeginn** hält die Schlange der Einblendungen 30 Sekunden still. Nur Dringendes kommt durch
+- **Älterer Spielstand** nach einem Sieg: Der Antritt wird beim nächsten Monatswechsel nachgeholt. Wünsche und Gewöhnung zählen erst ab diesem Tag
+- **Nach einer Abwahl** im freien Spiel ist die Amtszeit vorbei. Ein Rohbau bleibt stehen, ein fertiges Werk behält seinen Vorteil
+
+### Das große Werk
+
+Eines je Amtszeit, höchstens drei in einer Partie, und erst wieder nach dem nächsten Sieg. 40 Monatsraten, 5 Stufen zu je 8 Monaten. Die nächste Wahl ist nach 48 Monaten, wer in den ersten acht beginnt, wird vorher fertig.
+
+| | Autobahn | Fernsehturm | Messe |
+|---|---|---|---|
+| Ort, sonst | Hannover bis Frankfurt | Stuttgart, Frankfurt | Hannover, Frankfurt |
+| Felder | keine, sie läuft neben der alten Straße | 1 | 2×2 |
+| Geld im Monat | 9 | 7 | 8 |
+| Stein und Stahl zu Beginn jeder Stufe | 8 und 3 | 5 und 4 | 6 und 4 |
+| Solange gebaut wird | Bauern −2, Unternehmer +1 | nichts | Bauern −1, Unternehmer +2 |
+| Vorteil, wenn es steht | Betriebe 5 % schneller | Arbeiter +2, Bauern +2, Unternehmer +1 | 10 Geld im Monat |
+
+- **Bezahlt** wird nur, wenn danach noch 20 Geld in der Kasse sind. Sonst steht der Kran still, und es geht weiter, sobald Geld da ist. Fehlendes Material kauft der Bau zum Preis des Weltmarkts dazu
+- **Halber Vorteil** nach drei Stufen, der ganze am Ende
+- **Beifall:** je Stufe 1,5 Punkte bei allen, für das fertige Werk 5. Beides klingt ab. Anhalten und Weiterbauen bringt nichts
+- **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle
+- **Platz:** höchstens 8 Felder vom Stadtkern, im selben Bezirk, nicht auf Bodenschätzen oder Wegen. Wald wird gerodet. Danach baut dort niemand mehr, auch kein Minister. Gibt es keinen Platz, fehlt nur dieses eine Werk
+- **Regler „Wenig“:** Hast du nach 6 Monaten nichts gewählt, beginnt der Minister für Wirtschaft mit dem günstigsten
+
+### Was die Leute wollen
+
+Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Monate nach dem ersten Sieg und wächst dann in 6 Monaten auf seine volle Höhe. Wer das Soll erreicht, verliert nichts. Wer mehr schafft, gewinnt bis zu einem Viertel.
+
+| Wunsch | Ab Monat nach dem Sieg | Soll | Nichts erreicht bei | Punkte Arbeiter, Bauern, Unternehmer |
+|---|---|---|---|---|
+| Volle Läden | 6 | 65 von 100 Wünschen im Laden | 30 von 100 | 22, 9,5, 15,4 |
+| Ein Bad in der Wohnung | 14 | 75 von 100 Häusern besser als Notwohnungen | 15 von 100 | 4, 2,4, 0 |
+| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 gut die Hälfte | 15, 3, 0 |
+
+Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor der Wahl bringt es höchstens ein Sechstel.
+
+### Gewöhnung, Zuzug, Müdigkeit
+
+- **Das ist doch normal:** Die Freude über ein Gesetz bleibt 24 Monate, sinkt dann in 12 Monaten auf ein Fünftel und bleibt dort. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
+- **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 0,6 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
+- **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks nimmt einen Punkt zurück
+
+### Gemessen
+
+16 Startwerte je Werk vom Januar 1950 bis zur zweiten Wahl nach 78 Monaten, feste Reihenfolge der Aufgaben, dazu im Monat ein Rat der Beraterin. Gezählt sind Partien, die die erste Wahl gewonnen haben.
+
+| Werk | Zweite Wahl gewonnen | Ergebnis im Mittel | Bis zur Wahl fertig |
+|---|---|---|---|
+| Fernsehturm | 14 von 16 | 53,4 % | 16 von 16 |
+| Autobahn | 10 von 16 | 49,2 % | 15 von 16 |
+| Messe | 10 von 16 | 49,6 % | 15 von 15 |
+
+Themen der Amtszeit, die Armee und das Urteil sind darin noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
