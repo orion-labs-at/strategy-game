@@ -401,12 +401,15 @@ export function armeefrage(p: Partie): Armeefrage | null {
 function wehrfolgen(p: Partie, s: Staat, nr: number): Folge[] {
   if (!nr) return [];
   if (nr === 1) return [{ text: `doch noch Ja sagen geht erst nach ${WEHR.umfallenAb} Monaten und kostet ${-WEHR.umfallen} Punkte bei allen`, gut: false }];
-  const { wert } = westmaechte(p, s), liste: Folge[] = [
-    { text: `bis zu ${WEHR.soll} Divisionen, alle ${WEHR.alle} Monate eine, jede für ${WEHR.geld} Geld, ${WEHR.stahl} Stahl und ${WEHR.kraefte} Arbeitskräfte`, gut: false },
-    { text: `je Division im Monat ${rund2(sold(WEHRFORMEN[nr - 2]))} Geld Sold und Aufträge aus dem Westen für ${WEHR.auftraege} Geld`, gut: true },
-    { text: 'der Aufbau lässt sich anhalten, die Armee nicht auflösen', gut: false },
+  const n = WEHR.soll, { wert } = westmaechte(p, s);
+  // Ist das Ja gesperrt, zählt nur der Grund, und der soll ohne Blättern zu sehen sein.
+  if (wert < WEHR.noetig) return [];
+  const liste: Folge[] = [
+    { text: 'es gibt kein Zurück', gut: false },
+    { text: `${n} Divisionen in ${n * WEHR.alle} Monaten, zusammen ${n * WEHR.geld} Geld, ${n * WEHR.stahl} Stahl und ${n * WEHR.kraefte} Arbeitskräfte`, gut: false },
+    { text: `danach im Monat ${rund2(n * sold(WEHRFORMEN[nr - 2]))} Geld Sold und ${n * WEHR.auftraege} Geld aus Aufträgen`, gut: true },
+    { text: `Westmächte: ${wert} von 100 dafür, nötig sind ${WEHR.noetig}`, gut: true },
   ];
-  if (wert >= WEHR.noetig) liste.push({ text: `bei den Westmächten sind ${wert} von 100 dafür, nötig sind ${WEHR.noetig}`, gut: true });
   if (s.amtszeit?.themen.some(t => t.was === 'armee' && t.wahl === 1)) liste.unshift({ text: `${zahl(kommtAn(s, WEHR.umfallen))} bei allen, weil du umfällst`, gut: false });
   return liste;
 }

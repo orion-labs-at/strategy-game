@@ -92,7 +92,7 @@ describe('Die Frage nach der eigenen Armee', () => {
     expect(e.rat).toBeUndefined();
     expect(spaeter).toBe('Arbeiter +1 | Unternehmer −2');
     expect(nein).toContain('erst nach 12 Monaten und kostet 3 Punkte bei allen');
-    for (const [text, geld, lohn] of [[frei, 60, '2,25'], [pflicht, 30, '1,50']] as const) for (const teil of [`−${geld} Geld`, 'bis zu 3 Divisionen, alle 6 Monate eine, jede für 15 Geld, 3 Stahl und 6 Arbeitskräfte', `${lohn} Geld Sold`, 'Aufträge aus dem Westen für 3 Geld', 'nicht auflösen', '80 von 100 dafür']) expect(text).toContain(teil);
+    for (const [text, geld, lohn] of [[frei, 60, '6,75'], [pflicht, 30, '4,50']] as const) for (const teil of [`−${geld} Geld`, 'kein Zurück', '3 Divisionen in 18 Monaten, zusammen 45 Geld, 9 Stahl und 18 Arbeitskräfte', `${lohn} Geld Sold und 9 Geld aus Aufträgen`, '80 von 100 dafür']) expect(text).toContain(teil);
     expect([true, false].map(ja => e.armee!.stimmen.filter(x => x.dafuer === ja).length)).toEqual([2, 2]);
     expect(e.armee!.stimmen.map(x => x.figur)).toEqual(['buergermeisterin', 'unternehmer', null, null]);
   });
