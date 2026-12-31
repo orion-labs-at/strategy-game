@@ -778,7 +778,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Lagebild und alle ein bis zwei Monate eine große Entscheidung (3) | gebaut | Feldzug 1954: im Mittel 3,8 Fragen je Krieg, dazu Aufträge |
 | Kriegswille auf beiden Seiten (3) | teils gebaut | Werte, Gründe und Wirkung auf die Rekruten im Feldzug 1954, Unmut im Land 4.20 |
 | Frieden jederzeit verhandeln, vier Ausgänge (3) | gebaut | Der Tisch im Feldzug 1954 ab dem dritten Monat, alle vier Ausgänge kommen vor |
-| Bilanz, Heimkehr, Folgen (2) | teils gebaut | Bilanz und Rückblick im Feldzug 1954, Heimkehr und Folgen 4.21 |
+| Bilanz, Heimkehr, Folgen (2) | teils gebaut | Bilanz, Rückblick und Zeitung zum Frieden im Feldzug 1954, Heimkehr und Folgen 4.21 |
 
 ### 64. Das Kabinett
 
