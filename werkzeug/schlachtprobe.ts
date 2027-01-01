@@ -1,12 +1,12 @@
 /*
  * Probeseite für das Bild der Stadtschlacht, nur für die Entwicklung: General gegen General, ohne Oberfläche. Der Spielbau kennt sie nicht.
- * Aufruf mit `npm run dev`: /werkzeug/schlachtprobe.html?seite=0&start=1&t=120&stufe=schoen&kamera=24,20,30,0.3&wahl=0,1&lebt
+ * Aufruf mit `npm run dev`: /werkzeug/schlachtprobe.html?stadt=dreiwasser&seite=0&start=1&t=120&stufe=schoen&kamera=24,20,30,0.3&wahl=0,1&lebt
  */
 import { Schlachtbuehne, type Schlachtauftrag } from '../src/ansicht/schlacht/schlachtbuehne';
 import type { Grafikstufe } from '../src/ansicht/grafikstufen';
 import { befiehl, ereignisse, neueSchlacht, schritt, SCHRITT, verbandsansichten, type Seite } from '../src/schlachtsicht';
 
-const P = new URLSearchParams(location.search), wir = Number(P.get('seite') ?? 1) as Seite, k = neueSchlacht({ startwert: Number(P.get('start') ?? 1) }), feld = document.getElementById('feld')!;
+const P = new URLSearchParams(location.search), wir = Number(P.get('seite') ?? 1) as Seite, k = neueSchlacht({ startwert: Number(P.get('start') ?? 1), stadt: P.get('stadt') ?? 'wien' }), feld = document.getElementById('feld')!;
 const buehne = new Schlachtbuehne(feld, k, wir, { grafik: (P.get('stufe') ?? 'schoen') as Grafikstufe, schrift: Number(P.get('schrift') ?? 1) });
 let sekunden = 0, uhr = 0, zusatz: Partial<Schlachtauftrag> = {};
 const wahl = (P.get('wahl') ?? '').split(',').filter(Boolean).map(Number);

@@ -196,8 +196,8 @@ function gas(m: Modell, b: number, t: number, s: Stufe): void {
   for (let k = 0; k < 10; k++) m.bei(0, 0, 0, k * Math.PI / 5, () => m.quader(0, 0, r, 0.08, 0.95, 0.05, '#8d4a36').leuchtend(0.5, () => m.quader(0.2 * r / 0.8, 0.32, r * 0.97, 0.09, 0.38, 0.02, s ? RUSS : '#3f5058')));
   if (s) schutt(m, r * 0.4, r + 0.02, 0.16, 0.12);
 }
-const RUSSIG: readonly Hausart[] = ['dom', 'palast', 'fluegel', 'kuppelkirche'];
-/** Dom, Kirche und Palast fallen nie. Sie werden nur rußig, das macht `rußig` beim Einbau. */
+const RUSSIG: readonly Hausart[] = ['dom', 'palast', 'fluegel', 'kuppelkirche', 'zollamt'];
+/** Dom, Kirche, Palast und Zollamt fallen nie. Sie werden nur rußig, das macht `rußig` beim Einbau. */
 export const faelltNie = (art: Hausart): boolean => RUSSIG.includes(art);
 /** Ein Bauwerk auf einem Haus der Regeln. `b` und `t` sind Breite und Tiefe im Bild, vorn ist +z. */
 export function bauwerk(art: Hausart, b: number, t: number, stufe: Stufe, nr = 0): Modell {

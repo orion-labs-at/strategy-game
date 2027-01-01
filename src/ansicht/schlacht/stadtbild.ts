@@ -1,5 +1,6 @@
 import type { Hausart, Punkt, Schmuckart, Stadtansicht, Stadtbild } from '../../schlachtsicht';
 import { streu } from '../relief';
+import { glaette } from './uferlinie';
 
 /** Ein Feld der Regeln in Einheiten des Bildes. Die Stadt ist damit 34 breit, wie ein großes Modell auf dem Kartentisch. */
 export const FELD = 34 / 60;
@@ -16,12 +17,21 @@ const sanft = (t: number): number => { const a = Math.min(1, Math.max(0, t)); re
  */
 export class Grundriss {
   readonly B: number; readonly T: number;
-  constructor(readonly stadt: Stadtansicht, readonly krumm: number) { this.B = stadt.breite * FELD; this.T = stadt.hoehe * FELD; }
+  /** Nur in der Kleinstadt: um so viel rückt jede Ecke des Rasters, damit Ufer fließen statt zu stufen */
+  private readonly versatz: Float32Array | null;
+  constructor(readonly stadt: Stadtansicht, readonly krumm: number, land = false) { this.B = stadt.breite * FELD; this.T = stadt.hoehe * FELD; this.versatz = land ? glaette(stadt) : null; }
 
+  private rueckt(u: number, v: number): [number, number] {
+    const t = this.versatz; if (!t) return [0, 0];
+    const { breite: b, hoehe: h } = this.stadt, x = Math.min(b, Math.max(0, u)), y = Math.min(h, Math.max(0, v)), i = Math.min(b - 1, Math.floor(x)), j = Math.min(h - 1, Math.floor(y)), s = x - i, r = y - j, n = b + 1;
+    const wert = (k: number): number => (t[(j * n + i) * 2 + k] * (1 - s) + t[(j * n + i + 1) * 2 + k] * s) * (1 - r) + (t[((j + 1) * n + i) * 2 + k] * (1 - s) + t[((j + 1) * n + i + 1) * 2 + k] * s) * r;
+    return [wert(0) * FELD, wert(1) * FELD];
+  }
   /** Flach nach gebogen. Am Rand der Karte bleibt alles gerade. */
   biege(X: number, Z: number): [number, number] {
     const u = X / FELD, v = Z / FELD, { breite, hoehe } = this.stadt, k = this.krumm * FELD;
     const ru = sanft(Math.min(u, breite - u) / 5), rv = sanft(Math.min(v, hoehe - v) / 5);
+    if (this.versatz) { const [a, b] = this.rueckt(u, v); X += a; Z += b; }
     return [X + k * 0.5 * ru * Math.sin(v * 0.31 + 0.9 * Math.sin(u * 0.13) + 0.6), Z + k * 0.86 * rv * Math.sin(u * 0.21 + 0.7) * (0.78 + 0.22 * Math.sin(v * 0.3 + 1))];
   }
   /** Feld nach Bild */
@@ -44,15 +54,24 @@ export class Grundriss {
 export type Richtung = 0 | 1 | 2 | 3;
 export const RICHTUNG: readonly Punkt[] = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 export type Haustyp = 'erker' | 'laden' | 'schlicht' | 'ecke' | 'eckturm' | 'hinter';
+/** In der Kleinstadt: Giebel zur Straße, Traufe zur Straße, zwei schmale Giebel nebeneinander, Eckhaus, Bauernhaus, Scheune, Anbau im Hof */
+export type Kleintyp = 'giebel' | 'traufe' | 'doppel' | 'eckgiebel' | 'bauernhaus' | 'scheune' | 'anbau';
 /** Ein Stück Mietshaus. `u`, `v` ist die Mitte der Straßenseite oder die äußere Ecke, in Feldern vom Kartenrand. Alle Stücke eines Hauses fallen zusammen. */
-export interface Hausteil { haus: number; typ: Haustyp; breit: 1 | 2; u: number; v: number; dreh: Richtung; hoch: number; putz: string; dach: string; felder: readonly number[] }
+export interface Hausteil { haus: number; typ: Haustyp | Kleintyp; /** Fachwerk statt Putz, nur in der Kleinstadt */ fach?: boolean; breit: 1 | 2; u: number; v: number; dreh: Richtung; hoch: number; putz: string; dach: string; felder: readonly number[] }
 export interface Bau { haus: number; art: Hausart; /** Mitte in Feldern vom Kartenrand */ u: number; v: number; breit: number; tief: number; /** Straßenseite */ dreh: Richtung; felder: readonly number[] }
-export interface Baum { x: number; y: number; gross: number; laub: string; /** Fällt dieses Haus, wird er kahl */ haus: number }
+export interface Baum { x: number; y: number; gross: number; laub: string; /** Fällt dieses Haus, wird er kahl */ haus: number; tanne?: boolean }
 export interface Stadtteile { haeuser: Hausteil[]; bauten: Bau[]; baeume: Baum[]; laternen: Punkt[]; schmuck: { art: Schmuckart; x: number; y: number; dreh: number }[] }
 
 const WOHNHAUS = 'ha', HAUS = 'habfk', LAUB = ['#7f9c4a', '#8ba650', '#6f9145', '#a0a452', '#c08a3c'];
 const waehle = <T>(l: readonly T[], n: number): T => l[Math.min(l.length - 1, Math.floor(n * l.length))];
 
+/** Welches Haus der Kleinstadt an die Stelle eines Mietshauses tritt */
+function kleintyp(typ: Haustyp, bauart: 'hof' | 'gasse' | 'miete', breit: 1 | 2, r: number): Kleintyp {
+  if (typ === 'hinter') return 'anbau';
+  if (bauart === 'hof') return typ === 'ecke' || breit === 1 ? r < 0.5 ? 'eckgiebel' : 'giebel' : r < 0.6 ? 'bauernhaus' : 'scheune';
+  if (typ === 'ecke' || typ === 'eckturm') return 'eckgiebel';
+  return breit === 1 ? r < 0.7 ? 'giebel' : 'traufe' : bauart === 'miete' ? r < 0.72 ? 'traufe' : 'giebel' : r < 0.45 ? 'doppel' : r < 0.75 ? 'giebel' : 'traufe';
+}
 /** Macht aus dem Plan der Regeln eine Stadt. Reine Daten, gleicher Plan gibt gleiche Stadt. */
 export function stadtteile(g: Grundriss, bild: Stadtbild, ids: readonly string[], natur = 1): Stadtteile {
   const { stadt } = g, istHaus = (x: number, y: number): boolean => HAUS.includes(g.zeichen(x, y) || '-');
@@ -63,15 +82,16 @@ export function stadtteile(g: Grundriss, bild: Stadtbild, ids: readonly string[]
   const haeuser: Hausteil[] = [], bauten: Bau[] = [];
   for (const h of stadt.haeuser) {
     const id = ids[h.viertel] ?? ids[0], stil = bild.viertel[id];
-    if (!WOHNHAUS.includes(h.zeichen)) {
-      const [art, , , fest] = bild.hausarten.find(([, x, y]) => x === h.x && y === h.y) ?? ['schuppen' as const];
+    const eigen = bild.hausarten.find(([, x, y]) => x === h.x && y === h.y);
+    if (eigen || !WOHNHAUS.includes(h.zeichen)) {
+      const [art, , , fest] = eigen ?? ['schuppen' as const];
       const seiten = ([0, 2, 1, 3] as Richtung[]).filter(d => { const [a, b] = RICHTUNG[d], x = h.x + (a > 0 ? h.breit : a < 0 ? -1 : Math.floor(h.breit / 2)), y = h.y + (b > 0 ? h.tief : b < 0 ? -1 : Math.floor(h.tief / 2)); return istStrasse(x, y); });
       bauten.push({ haus: h.nr, art, u: h.x + h.breit / 2, v: h.y + h.tief / 2, breit: h.breit, tief: h.tief, dreh: (fest ?? seiten[0] ?? 0) as Richtung, felder: h.felder });
       continue;
     }
     const r = (n: number): number => streu(h.nr, 7, n), putz = waehle(stil.putz, r(2)), dach = waehle(stil.daecher, r(3)), hoch = stil.hoch * (0.93 + 0.15 * r(1));
-    const reihen: { f: number; x: number; y: number; dreh: Richtung }[] = [];
-    const neu = (typ: Haustyp, breit: 1 | 2, u: number, v: number, dreh: Richtung, felder: number[]): void => { haeuser.push({ haus: h.nr, typ, breit, u, v, dreh, hoch: typ === 'hinter' ? hoch * (0.7 + 0.25 * r(5)) : hoch, putz, dach, felder }); };
+    const reihen: { f: number; x: number; y: number; dreh: Richtung }[] = [], klein = bild.land?.viertel[id], fach = !!klein && r(6) < klein.fachwerk;
+    const neu = (typ: Haustyp, breit: 1 | 2, u: number, v: number, dreh: Richtung, felder: number[]): void => { haeuser.push({ haus: h.nr, typ, breit, u, v, dreh, hoch: typ === 'hinter' ? hoch * (0.7 + 0.25 * r(5)) : hoch, putz, dach, felder, ...klein && { typ: kleintyp(typ, klein.bauart, breit, r(9 + felder.length)), fach } }); };
     for (const f of h.felder) {
       const x = f % stadt.breite, y = Math.floor(f / stadt.breite), strasse = RICHTUNG.map(([a, b]) => istStrasse(x + a, y + b)), hof = RICHTUNG.map(([a, b]) => !istHaus(x + a, y + b));
       const ecke = ([0, 1, 2, 3] as Richtung[]).find(d => strasse[d] && strasse[(d + 1) % 4]);
@@ -86,19 +106,24 @@ export function stadtteile(g: Grundriss, bild: Stadtbild, ids: readonly string[]
   }
 
   /* Bäume: Alleen, Parks und Höfe. Auf niedriger Stufe weniger davon. */
-  const baeume: Baum[] = [], laternen: Punkt[] = [];
-  const pflanze = (x: number, y: number, gross: number, i: number): void => {
+  const baeume: Baum[] = [], laternen: Punkt[] = [], { land } = bild;
+  const pflanze = (x: number, y: number, gross: number, i: number, tanne = false): void => {
     if (streu(i, 5, 71) > natur || bild.schmuck.some(([, a, b]) => Math.hypot(a - x, b - y) < 1.7) || istHaus(Math.round(x), Math.round(y)) || '~=rt'.includes(g.zeichen(Math.round(x), Math.round(y)) || '~')) return;
     const nah = stadt.haeuser.map(h => ({ nr: h.nr, d: Math.hypot(h.x + h.breit / 2 - 0.5 - x, h.y + h.tief / 2 - 0.5 - y) })).sort((a, b) => a.d - b.d)[0];
-    baeume.push({ x, y, gross: gross * (0.85 + streu(i, 3, 70) * 0.4), laub: waehle(LAUB, streu(i, 9, 72)), haus: nah && nah.d < 2.4 ? nah.nr : -1 });
+    baeume.push({ x, y, gross: gross * (0.85 + streu(i, 3, 70) * 0.4), laub: waehle(LAUB, streu(i, 9, 72)), haus: nah && nah.d < 2.4 ? nah.nr : -1, ...tanne && { tanne } });
   };
   let nr = 0;
   for (const [von, bis, abstand] of bild.alleen) {
     const L = Math.hypot(bis[0] - von[0], bis[1] - von[1]), n = Math.floor(L / abstand);
-    for (let i = 0; i <= n; i++) { const p = (k: number): Punkt => [von[0] + (bis[0] - von[0]) * k / n, von[1] + (bis[1] - von[1]) * k / n], a = p(i); pflanze(a[0], a[1], 0.78, nr++); if (i % 2 && i < n) laternen.push(p(i + 0.5)); }
+    for (let i = 0; i <= n; i++) { const p = (k: number): Punkt => [von[0] + (bis[0] - von[0]) * k / n, von[1] + (bis[1] - von[1]) * k / n], a = p(i); pflanze(a[0], a[1], 0.78, nr++); if (!land && i % 2 && i < n) laternen.push(p(i + 0.5)); }
   }
   stadt.zeilen.forEach((zeile, y) => [...zeile].forEach((z, x) => {
     if (z !== ':') return;
+    if (land) {
+      const wald = land.wald.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1), vorn = land.viertel[ids[viertelVon.get(y * stadt.breite + x) ?? 0]];
+      for (let i = 0; i < (wald ? 3 : 1); i++) if (streu(x, y, 40 + i) < (wald ? 0.8 : vorn.baeume)) pflanze(x + (streu(x, y, 50 + i) - 0.5) * 0.95, y + (streu(x, y, 60 + i) - 0.5) * 0.95, wald ? 1.15 : 0.95, x * 977 + y * 31 + i * 7, wald && streu(x, y, 80 + i) < 0.72);
+      return;
+    }
     // Enge Höfe bekommen einzelne Bäume, Parks und Wiesen dichte Gruppen mit Wegen dazwischen.
     const offen = [-2, 2].filter(d => g.zeichen(x + d, y) === ':').length + [-2, 2].filter(d => g.zeichen(x, y + d) === ':').length, park = offen > 2 || !istHaus(x, y - 1) && !istHaus(x, y - 2) && !istHaus(x - 1, y) && !istHaus(x + 1, y);
     const dichte = park ? (Math.abs((x * 0.8 + y) % 6 - 3) < 0.7 ? 0 : 0.85) : 0.34;
