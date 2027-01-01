@@ -159,7 +159,7 @@ export const EINWEIHUNG = {
 
 /** Anspruch auf 0 bis 1 gemessen: `ist` minus `soll`, geteilt durch die Spanne. Gilt ab so vielen Monaten nach dem ersten Sieg und wächst in `WUNSCHREGEL.anlauf` Monaten auf voll. */
 export const WUNSCH = {
-  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.6, spanne: 0.5, wert: { arbeiter: 26, bauern: 11, unternehmer: 18 }, amt: 'wirtschaft', aufgabe: 'laeden',
+  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.6, spanne: 0.5, wert: { arbeiter: 31, bauern: 13, unternehmer: 21 }, amt: 'wirtschaft', aufgabe: 'laeden',
     spaeter: '60 von 100 Wünschen im Laden', offen: 'Vor dem Schaufenster ist es voll. Im Schaufenster nicht.', steht: 'Das Licht im Kühlschrank geht an. Alle haben nachgesehen.', hilft: 'Werke bauen, Güter einführen, Verbrauchsteuer senken.' },
   wohnung: { titel: 'Ein Bad in der Wohnung', grund: 'Wunsch: ein Bad', thema: 'wohnen', name: 'ein Bad', ab: 14, soll: 0.75, spanne: 0.6, wert: { arbeiter: 4, bauern: 2.4, unternehmer: 0 }, amt: 'wirtschaft', aufgabe: 'guteHaeuser',
     spaeter: '75 von 100 Häusern besser als Notwohnungen', offen: 'Es regnet noch herein. Nicht überall, aber bei Leuten, die es erzählen.', steht: 'Der Eimer im Flur ist jetzt ein Blumentopf.', hilft: 'Mehr Güter in die Läden bringen. Sind sie halb voll, wird jeden Monat ein Haus je Landesteil besser.' },

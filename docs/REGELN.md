@@ -1423,7 +1423,7 @@ Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Mona
 
 | Wunsch | Ab Monat nach dem Sieg | Soll | Nichts erreicht bei | Punkte Arbeiter, Bauern, Unternehmer |
 |---|---|---|---|---|
-| Volle Läden | 6 | 60 von 100 Wünschen im Laden | 10 von 100 | 26, 11, 18 |
+| Volle Läden | 6 | 60 von 100 Wünschen im Laden | 10 von 100 | 31, 13, 21 |
 | Ein Bad in der Wohnung | 14 | 75 von 100 Häusern besser als Notwohnungen | 15 von 100 | 4, 2,4, 0 |
 | Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 zwei Drittel | 40, 10, 0 |
 
@@ -1674,7 +1674,7 @@ Wer gestürzt ist, zählt im Mittel mit 0. In vier Jahren sind das jetzt rund 22
 
 Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind Regeln, Schnittstelle, Bedienung, Bild und Ton, spielbar über das Startmenü.** Wer später Krieg beginnt und was er im Land auslöst, folgt mit dem Vorlauf. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
 
-**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 117 Gebäude, davon noch zehn Ruinen, drei Minister, ein Fernsehturm im Bau, eine Armee mit drei Divisionen, Zustimmung 61. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
+**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 121 Gebäude, davon noch zwölf Ruinen, drei Minister, ein Fernsehturm im Bau, eine Armee mit drei Divisionen, Zustimmung 63. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
 
 **Karte.** 17 Orte, 12 bei dir und 5 drüben, dazu 33 Strecken und drei Abschnitte: Norden, Donau, Süden. Truppen stehen in Orten und gehen über Strecken.
 
