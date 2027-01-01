@@ -171,12 +171,12 @@ export class Berater {
   }
 
   /** Was sie drückt, wenn sie nichts zu bauen rät: warum, was hilft und der eine Schritt, der am meisten bringt */
-  private sorge({ titel, text, eilt, ziel, wert, knopf, gleich }: Sorge): HTMLElement {
+  private sorge({ titel, text, eilt, ziel, wert, knopf, gleich, selbst }: Sorge): HTMLElement {
     const { leitstand } = this, hin = (): void => { if (wert) leitstand.warum.zeige(wert, document.querySelector<HTMLElement>(`[data-kern="${wert}"]`)); else if (ziel) leitstand.zeigeRat({ ziel, aktion: null }); };
     return el('article', { class: eilt ? 'dringend' : '' }, el('strong', {}, eilt ? el('i', { class: 'eilt' }, 'Eilt') : null, titel), el('p', {}, text),
       el('div', { class: 'reihe' },
         gleich ? el('button', { class: 'taste haupt', 'data-merk': 'gleich', onclick: () => { leitstand.tue(gleich.aktion); this.male(true); } }, gleich.text) : null,
-        el('button', { class: `taste${gleich ? '' : ' haupt'}`, 'data-merk': 'sorge', onclick: hin }, knopf)));
+        el('button', { class: `taste${gleich || selbst ? '' : ' haupt'}`, 'data-merk': 'sorge', onclick: hin }, knopf)));
   }
 
   private rat(r: Beratung, i: number): HTMLElement {

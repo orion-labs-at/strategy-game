@@ -111,6 +111,10 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     const [p, s] = lade(NACHHER);
     satt(s); setzeStimmung(p, 40); s.amtszeit!.erste = monat(p) - 30; s.politik.gesetze.arbeitszeit = 0; s.politik.gueter = 0.9; for (const b of s.bezirke) b.suchende = 0;
     expect([wahlstand(p, s)!.sorge, sorge(p)]).toMatchObject([{ wunsch: 'freizeit' }, { ziel: { art: 'staat', reiter: 'parlament', gesetz: 'arbeitszeit' }, knopf: SORGE.gesetze }]);
+    // Das ist dein Schritt. Liegt ein Gesetz im Parlament, nennt sie den nächsten.
+    expect(mithilfe(p, { ...sorge(p)!, gleich: null }, landrat(p))).toBeNull();
+    expect(fuehreAus(p, 0, { art: 'antrag', gesetz: 'arbeitszeit', stufe: 1 })).toEqual({ ok: true });
+    expect(mithilfe(p, { ...sorge(p)!, gleich: null }, landrat(p))?.grund).toContain('selbst tun');
   });
   it('bietet auch gegen das, was oben rot ist, die passende Aufgabe an', () => {
     const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!;
@@ -232,6 +236,9 @@ describe('Die Beraterin auf der Karte', () => {
     expect([rat.eilt, rat.wert, haus.text]).toEqual([false, null, expect.stringMatching(/^Wohnhaus|einkaufen$/)]);
     expect(hilfe).toMatchObject({ fehlt: null, grund: expect.stringContaining('selbst tun') });
     expect(hilfe.text).not.toBe(haus.text);
+    // Geht es um die Läden, füllt ihr Schritt die Läden, auch wenn anderes weiter oben steht.
+    const voll = landrat(p).find(v => v.problem === 'gueter')!, andere = landrat(p).filter(v => v.problem !== 'gueter');
+    expect(mithilfe(p, { ...rat, knopf: SORGE.wunsch }, [...andere, voll])!.text).toBe(voll.text);
     expect(fuehreAus(p, 0, hilfe.aktion!).ok).toBe(true);
     // Sind die Läden voll genug, ist ein Haus wieder ein guter Rat.
     s.politik.gueter = 0.9;
