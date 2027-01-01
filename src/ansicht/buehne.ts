@@ -206,7 +206,8 @@ export class Buehne {
     this.verkehr.zeichne(lage, a.spielsekunden, leben, this.werke.fahrbahn);
     const weicht = (f: number): boolean => a.bauTyp ? f === a.schwebt || a.plaetze.includes(f) : this.schnaps.moment && this.schnaps.auf(f) !== null;
     this.fundstuecke.zeichne(kurioses, { kamera: this.kamera, uhr: a.uhr, sekunden: a.sekunden, ruhig: !!this.ruhig?.matches, frei: a.bauTyp ? a.schwebt : -1, weicht });
-    this.leben.beobachte(lage.gebaeude, !!this.ruhig?.matches);
+    // Eine fertige Innenstadt feiert mit Schnipseln, aber nicht mitten im Krieg.
+    this.leben.beobachte(lage.gebaeude, !!this.ruhig?.matches || krieg?.lage.zustand === 1);
     this.leben.streue(a.sekunden);
     const zuege = [...aufzuege(lage, karte, umzug, leben, weicht, rede), ...this.werke.leute(leben), ...this.armee.leute()], da = zuege.find(z => z.form === 'kundgebung');
     this.podest = da ? rede!.feld : -1;

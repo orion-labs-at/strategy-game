@@ -6,19 +6,19 @@ Stand 30.12.2026, verglichen mit Commit `eb828a8`. Die Zeilen zum Gefecht um Wie
 
 | Stand | Punkte | Anteil | Heißt |
 |---|---|---|---|
-| **Gebaut** | 141 | 15 % | im Spiel und mit Datei oder Test belegt, davon 12 mit Abweichung vom Wortlaut |
-| **Geplant** | 751 | 83 % | hat einen Platz in `PLAN.md`, siehe nächste Tabelle |
-| **Fehlt** | 6 | 1 % | nicht im Spiel und beim Abgleich auch nicht im Plan, seitdem als neues Paket eingetragen |
+| **Gebaut** | 151 | 17 % | im Spiel und mit Datei oder Test belegt, davon 12 mit Abweichung vom Wortlaut |
+| **Geplant** | 742 | 82 % | hat einen Platz in `PLAN.md`, siehe nächste Tabelle |
+| **Fehlt** | 5 | 1 % | nicht im Spiel und beim Abgleich auch nicht im Plan, seitdem als neues Paket eingetragen |
 | **Überholt** | 12 | 1 % | durch eine spätere Entscheidung ersetzt |
 
 Geplant teilt sich auf:
 
 | Teil | Punkte | Heißt |
 |---|---|---|
-| Teils gebaut | 135 | ein Stück ist schon im Spiel, der Rest hat ein Paket |
-| Noch nicht begonnen | 616 | davon 95 nur mit einer Etappe und noch ohne eigene Paketnummer |
+| Teils gebaut | 127 | ein Stück ist schon im Spiel, der Rest hat ein Paket |
+| Noch nicht begonnen | 615 | davon 95 nur mit einer Etappe und noch ohne eigene Paketnummer |
 
-**Was fehlt, auf einen Blick:** Start als Diktator (Kapitel 3), das Urteil der Geschichte (12), Steueroasen (59), Geheimbünde (60), eigene Fahrzeuge (62) und die Militärakademie (62). Für jede steht unten ein Paket, es ist auch in `PLAN.md` eingetragen.
+**Was fehlt, auf einen Blick:** Start als Diktator (Kapitel 3), Steueroasen (59), Geheimbünde (60), eigene Fahrzeuge (62) und die Militärakademie (62). Für jede steht unten ein Paket, es ist auch in `PLAN.md` eingetragen.
 
 **Außerdem fehlt im Plan:** Krieg in der Westdeutschland-Partie. Die Ideensammlung nennt ihn nicht als eigenen Punkt, der Auftraggeber hat ihn nach seiner ersten Partie vermisst. Dafür gibt es jetzt Paket V1.27, und „Feldzug 1954“ aus dem Startmenü ist schon spielbar.
 
@@ -160,7 +160,7 @@ Eine Zeile fasst gleichartige Punkte zusammen, die Zahl in Klammern sagt, wie vi
 |---|---|---|
 | Mehrere Wege zur Größe | geplant | 5a.11, Etappen 9 und 10 |
 | Eigene Ziele je Startland | teils gebaut | Landesziele für Westdeutschland gebaut (`ziele.ts`), übrige 5a.4 |
-| Urteil der Geschichte nach jeder Amtszeit, etwa Befreier oder Reformer | **fehlt** | Chronik und Rückblick gibt es (`chronik.ts`, `ende.ts`), das Urteil nicht. Neues Paket N4 |
+| Urteil der Geschichte nach jeder Amtszeit, etwa Befreier oder Reformer | gebaut | N4, `src/logik/urteil.ts`, `tests/urteil.test.ts`. Es steht mit seinen Gründen im Geschichtsbuch |
 | Rangliste der Welt | teils gebaut | Rang unter acht Staaten gebaut (`rang.ts`), Welt 5a.11 |
 | Mit einem Nachfolger weiterspielen | geplant | 6b.7, im Code noch nicht vorhanden |
 
@@ -320,7 +320,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Geheimes Auslandskonto | geplant | 8.6, 8.17 |
 | Aus dem Exil weiterspielen | geplant | 8.8 |
 | Eigene Reden mit Ton und Botschaft | geplant | 6a.8 |
-| Wehrpflicht oder Berufsarmee | geplant | 4.1 |
+| Wehrpflicht oder Berufsarmee | teils gebaut | Eine der drei großen Fragen der zweiten Amtszeit (`tests/wehr.test.ts`), für alle Länder 4.1 |
 | Manöver, Paraden, Stützpunkte im Ausland (2) | geplant | 5b.5 |
 | Veteranen als eigene Gruppe | geplant | 6a.4 |
 | Jahreszeiten und Wetter mit Folgen | teils gebaut | Winter mit Heizkohle gebaut, Wetter 5b.4 |
@@ -638,7 +638,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Höhere Ansprüche, drei große Themen, Großprojekt, lernende Gegenseite, Amtsmüdigkeit (9) | teils gebaut | Ansprüche, Großprojekt und Amtsmüdigkeit sind gebaut (`REGELN.md`, Abschnitt 26), Themen und Gegenseite fehlen, V1.25 |
+| Höhere Ansprüche, drei große Themen, Großprojekt, lernende Gegenseite, Amtsmüdigkeit (9) | gebaut | V1.25, `REGELN.md`, Abschnitt 26, `tests/amtszeit.test.ts`, `tests/themen.test.ts`, `tests/werke.test.ts` |
 | Zwölf Monate Opposition mit einer Aktion im Monat und Rückkehr (5) | geplant | V1.26 |
 
 ### 51. Spielen als Rebell
@@ -831,7 +831,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Kapitel | In der Sammlung | Im Spiel |
 |---|---|---|
-| 3, 12 | Start als Diktator, Urteil der Geschichte, Nachfolger | Alle drei fehlen. Im Code gibt es nur die Demokratie, dazu Umsturz, Neubeginn und „Ohne Wahlen weiterspielen“. Die Länderdaten nennen zwar schon eine Staatsform (`form` in `src/werte/welt.ts`), aber keine Regel liest sie. `PLAN.md` führte sie bei Etappe 3 als gebaut, das ist seit dem 30.12.2026 berichtigt |
+| 3, 12 | Start als Diktator, Nachfolger | Beide fehlen. Im Code gibt es nur die Demokratie, dazu Umsturz, Neubeginn und „Ohne Wahlen weiterspielen“. Die Länderdaten nennen zwar schon eine Staatsform (`form` in `src/werte/welt.ts`), aber keine Regel liest sie. `PLAN.md` führte sie bei Etappe 3 als gebaut, das ist seit dem 30.12.2026 berichtigt |
 | 0 | alle 1 bis 3 Minuten eine echte Wahl | So gebaut, und dem Auftraggeber war genau das zu viel. `PLAN.md` sagt es seit dem 30.12.2026 neu: Du kannst immer etwas tun, gefragt wirst du selten |
 | 33 | Ampel mit Geld, Stimmung, Kontrolle, Sicherheit, Ansehen | Geld, Stimmung, Versorgung, Arbeit, Strom. Kontrolle und Sicherheit kommen mit 4.14 |
 | 33 | Größere Schrift | Schon in den Einstellungen, `PLAN.md` führt sie noch bei 4.14 |
@@ -854,7 +854,7 @@ Diese Pakete stehen seit dem 30.12.2026 auch in `PLAN.md`, Abschnitt 10. Umfang 
 |---|---|---|---|
 | V1.27 | Krieg in der Westdeutschland-Partie | nach der ersten Wahl die Frage nach einer eigenen Armee kommt, ein Ja mit Zustimmung der Westmächte Soldaten, Kosten und Streit im Land bringt, ein Grenzstreit mit sichtbarem Grund zum Feldzug werden kann, der dieselben Regeln wie im Testlauf Europa nutzt, das Land währenddessen weiterläuft und man den Krieg auch vermeiden kann | 4.1 bis 4.4, 4.10, 4.21, V1.25 |
 | V1.29 | Baubare und angreifbare Infrastruktur (Kapitel 24, 40 und 62, vom Auftraggeber am 31.12.2026 vorgezogen) | man Stromleitungen, Bahnstrecken und Pipelines mit zwei Klicks baut, ein Ausfall nur die Gegend trifft, Sabotage und Angriff Anzeichen haben, zweite Leitung, Wachen und Lager schützen, der Minister repariert und für den Gegner dasselbe gilt | V1.27 |
-| N4 | Urteil der Geschichte (Kapitel 12) | am Ende jeder Amtszeit, bei Abwahl und bei Sturz ein Urteil wie „Reformer“ dasteht, das mindestens zwei echte Gründe aus der Chronik nennt und im Geschichtsbuch bleibt, in beiden Partien. Der Nachfolger kommt mit 6b.7 | nichts, Chronik ist da |
+| N4 | Urteil der Geschichte (Kapitel 12) | am Ende jeder Amtszeit, bei Abwahl und bei Sturz ein Urteil wie „Reformer“ dasteht, das mindestens zwei echte Gründe aus der Chronik nennt und im Geschichtsbuch bleibt, in beiden Partien. Der Nachfolger kommt mit 6b.7 | gebaut |
 | 4.23 | Militärakademie (Kapitel 62) | man einen Schwerpunkt wählt (Angriff, Verteidigung, Täuschung), neue Generäle ihn mitbringen, ein Wechsel Jahre dauert und jeder Schwerpunkt in Testgefechten gegen einen anderen verliert | 4.9, 4.22 |
 | 6b.13 | Start als eingesetzter Machthaber (Kapitel 3) | man im Testlauf Europa ein Land mit Diktatur übernimmt, dort ohne Wahl, aber mit den Stützen Militär, Partei und Volk regiert, ein Putsch sich ankündigt und beide Wege in Testpartien etwa gleich lange halten | 6b.1, 6b.4 |
 | 7.17 | Steueroasen (Kapitel 59) | ein kleiner Staat messbar Geld aus großen anzieht und man es dulden, bekämpfen oder selbst nutzen kann, jeder Weg mit Preis | 7.1, 7.6, 8.6 |
@@ -887,7 +887,7 @@ Jeder Schritt ist für sich spielbar. Die Schritte 1 bis 4b stehen fest, ab Schr
 
 | Schritt | Was | Was du dann spielen kannst | Pakete |
 |---|---|---|---|
-| 5 | **Die Partie geht nach der Wahl weiter** | Zweite Amtszeit mit großem Bauprojekt samt Einweihung, oder zwölf Monate Opposition und Rückkehr. Am Ende jeder Amtszeit urteilt die Geschichte über dich | V1.25, V1.26, Rest von V1.24, **N4 (neu)** |
+| 5 | **Die Partie geht nach der Wahl weiter** | Zweite Amtszeit mit großem Bauprojekt samt Einweihung, oder zwölf Monate Opposition und Rückkehr. Am Ende jeder Amtszeit urteilt die Geschichte über dich | V1.25 und **N4 (neu)** sind gebaut. Offen sind V1.26 und der Rest von V1.24 |
 | 6 | **Schlachten mit Tiefe** | Einkesseln, aushungern, lange Kämpfe um große Städte, Gefangene, berühmte Verbände, Flanken und Hinterhalte, eigene Offiziersschule | 4.7, 4.8, 4.16 bis 4.19, 4.22, **4.23 (neu)** |
 | 7 | **Volles Kabinett und lebendiges Büro** | Alle sechs Ämter, Freunde und Rivalen am Tisch, Blick aus dem Fenster, Telefon, Besucher, kleine Zeichen auf der Karte | Rest von 6a.2, 6a.3 und 6a.12, dazu 6a.1, N1, N3 |
 | 8 | **Gipfel und Rivalen** | Du sitzt anderen Staatschefs gegenüber, handelst, drohst, schließt Bündnisse. Erst mit den acht Staaten, die es schon gibt | 5a.3, 5a.6, 5a.7, 5a.9 |

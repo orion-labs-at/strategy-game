@@ -88,5 +88,7 @@ export function vorratslage(p: Partie, s: Staat, v = vorschau(p, s.nr)): Vorrats
   const polster = A.polster * v.ab.nahrung;
   if (p.umfang === 'land' && s.vorrat.nahrung < polster && v.imMonat.nahrung < polster) return { zustand: 'achtung', ware: 'nahrung', text: `Im Lager liegt nur Nahrung für ${s.vorrat.nahrung < polster / 2 ? 'eine Woche' : 'zwei Wochen'}.` };
   if (kohle <= A.achtung) return { zustand: zustand(kohle), ware: 'kohle', text: reichtText('Die Kohle', kohle) };
+  // Am Ende des Winters darf das Lager leer sein, im Frühling heizt keiner mehr. Dann soll aber niemand lesen, Kohle sei genug da.
+  if (p.umfang === 'land' && winterNah(p) && s.vorrat.kohle < -2 * v.imMonat.kohle) return { zustand: 'gut', ware: null, text: 'Die Kohle reicht gerade bis zum Frühling.' };
   return { zustand: 'gut', ware: null, text: brot >= WEIT ? 'Nahrung und Kohle reichen.' : reichtText('Die Nahrung', brot) };
 }

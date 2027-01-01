@@ -14,7 +14,7 @@ import { monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { drucke } from './presse';
 import { dankrest, stoss } from './stimmung';
-import { darfScherzen } from './scherz';
+import { darfScherzen, imKrieg, wiederRuhigAb } from './scherz';
 import { STAEDTE } from './szenario';
 import { themenMonat } from './themen';
 import { aendereTreue, kabinettVon, ministerVon, trageEin } from './treue';
@@ -205,7 +205,7 @@ export function werkrate(p: Partie, s: Staat, w: Grosswerk): { preis: number; ni
 
 function werkMonat(p: Partie, s: Staat): void {
   const m = monat(p), a = s.amtszeit!, w = laufendesWerk(s), letztes = s.werke?.at(-1);
-  if (letztes?.fertig !== undefined && !letztes.redner && m >= letztes.fertig + W.einweihen) weiheEin(p, s, 'baustelle');
+  if (letztes?.fertig !== undefined && !letztes.redner && !imKrieg(p) && m >= bandfrist(p, letztes)) weiheEin(p, s, 'baustelle');
   if (!w) {
     // Bei „Wenig“ wartet die leere Seite nicht ewig auf dich. Ein alter Stand zählt ab dem Laden, vorher gab es kein Buch.
     const x = ministerVon(s, 'wirtschaft'), was = kabinettVon(s).mitreden === 'wenig' && x && m >= Math.max(a.seit, a.erste) + W.wenigAb && !werkwahlProblem(p, s) ? werkrat(p, s) : null;
@@ -228,8 +228,8 @@ function werkMonat(p: Partie, s: Staat): void {
   if (w.stand >= W.monate) {
     w.fertig = m;
     stoss(s, `${titel} ist fertig`, W.fertig);
-    drucke(p, s, 'einweihung', ort, { werk: titel, schlagzeile: fuelle(werkwerte(w.was).schlagzeile, { stadt: werkstadt(w) }) }, undefined, darfScherzen(p, s) ? {} : Object.fromEntries(BLATTLISTE.map(b => [b, [WERKTEXTE.nuechtern]])));
-    melde(p, s.nr, `${titel} ist fertig. Wer schneidet das Band durch?`, 'gut', w.feld);
+    drucke(p, s, 'einweihung', ort, { werk: titel, schlagzeile: fuelle(werkwerte(w.was).schlagzeile, { stadt: werkstadt(w) }) }, undefined, darfScherzen(p, s) ? {} : Object.fromEntries(BLATTLISTE.map(b => [b, [WERKTEXTE.nuechtern[b]]])));
+    melde(p, s.nr, `${titel} ist fertig. ${imKrieg(p) ? WERKTEXTE.nachKrieg : WERKTEXTE.band}`, 'gut', w.feld);
   } else {
     stoss(s, `${titel} wächst`, W.stufe);
     notiere(p, s, `${titel}: ${name} steht. Das ist Stufe ${stufe} von ${W.stufen}.`, 'wende', ort, 'gut');
@@ -238,9 +238,13 @@ function werkMonat(p: Partie, s: Staat): void {
   wirkt(p, s, w);
 }
 
+/** Bis dahin darfst du sagen, wer das Band durchschneidet. Der Krieg zählt nicht mit. */
+export const bandfrist = (p: Partie, w: Pick<Grosswerk, 'fertig'>): number => Math.max(w.fertig!, wiederRuhigAb(p)) + W.einweihen;
+
 export function weiheEin(p: Partie, s: Staat, redner: Redner): Ergebnis {
   const w = s.werke?.at(-1), x = ministerVon(s, 'wirtschaft');
   if (!w || w.fertig === undefined || w.redner || p.frei) return nein('Es gibt nichts einzuweihen.');
+  if (imKrieg(p)) return nein(WERKTEXTE.nachKrieg);
   if (!REDNERLISTE.includes(redner)) return nein('Das kann niemand übernehmen.');
   if (redner === 'minister' && !x) return nein('Der Stuhl für Wirtschaft ist leer.');
   w.redner = redner;

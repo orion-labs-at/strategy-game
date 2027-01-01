@@ -1,5 +1,5 @@
 /** Alles, was sich von selbst zeigt. Was weiter vorn steht, kommt zuerst. */
-export const RANG = ['krieg', 'dringend', 'ruecktritt', 'akte', 'sitzung', 'band', 'blase', 'bericht', 'zeitung', 'post', 'rat'] as const;
+export const RANG = ['krieg', 'dringend', 'ruecktritt', 'frieden', 'akte', 'sitzung', 'band', 'blase', 'bericht', 'zeitung', 'post', 'rat'] as const;
 export type Einblendung = (typeof RANG)[number];
 /** So lange bleibt es nach jeder Einblendung ruhig, in echten Millisekunden */
 export const RUHE_MS = 6000;
@@ -9,8 +9,8 @@ const BEDENKEN_MS = 450;
 const WEG_MS = 1500;
 /** Nach so vielen Monaten ist es keine Neuigkeit mehr. Eine Schlagzeile ist es schon nach einem nicht mehr. */
 const GEDULD = 2, ZEITUNG_GEDULD = 1;
-/** Eine Frage mit Frist und eine Notlage verfallen nicht. */
-const BLEIBT: readonly Einblendung[] = ['krieg', 'dringend', 'akte', 'sitzung'];
+/** Eine Frage mit Frist, eine Notlage und die Nachricht vom Frieden verfallen nicht. */
+const BLEIBT: readonly Einblendung[] = ['krieg', 'dringend', 'frieden', 'akte', 'sitzung'];
 
 /** Was im Krieg auch von daheim hereindarf. Eine Akte, die drängt, trägt am Ende ein `!`. */
 const BRENNT: readonly Einblendung[] = ['krieg', 'dringend', 'ruecktritt'];
@@ -52,7 +52,7 @@ export class Schlange {
 
   /** Auch was der Spieler selbst aufschlägt, braucht danach einen Moment für sich. Mit `stille` kommt so lange nur noch herein, was dringend ist. */
   ruhe(stille = 0): void { const t = this.uhr(); this.freiAb = t + RUHE_MS; this.stilleBis = Math.max(this.stilleBis, t + stille); }
-  /** Eine Kriegsfrage ist beantwortet. Danach darf eine Sache von daheim herein. */
-  lassEinen(): void { this.daheim = 1; }
+  /** Eine Kriegsfrage ist beantwortet. Nach einem Moment Ruhe darf eine Sache von daheim herein. */
+  lassEinen(): void { this.daheim = 1; this.ruhe(); }
   vergiss(): void { this.warten.clear(); this.freiAb = this.stilleBis = -Infinity; this.daheim = 0; }
 }

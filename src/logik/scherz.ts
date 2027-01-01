@@ -9,8 +9,10 @@ export const inNot = (s: Staat): boolean => s.hunger > SCHERZ.not || s.kaelte > 
 
 const ernst = (v: Vorfall | null): boolean => !!v && (!!ereigniswerte(v.art).ernst || SCHERZ.still.includes(v.art));
 
-/** Im Krieg und einen Monat danach lacht niemand. */
-const imKrieg = (p: Partie): boolean => !!feldzugVon(p) || !!p.krieg?.ende && monat(p) - p.krieg.ende.monat <= SCHERZ.nachKrieg;
+/** Der erste Monat nach dem letzten Krieg, in dem wieder gelacht und gefeiert wird. 0, wenn keiner war */
+export const wiederRuhigAb = (p: Partie): number => p.krieg?.ende ? p.krieg.ende.monat + SCHERZ.nachKrieg + 1 : 0;
+/** Im Krieg und einen Monat danach lacht und feiert niemand. */
+export const imKrieg = (p: Partie): boolean => !!feldzugVon(p) || monat(p) < wiederRuhigAb(p);
 
 /** Der einzige Schalter für jeden Witz: nicht im Krieg, nicht bei Hunger und Kälte, nicht neben einem ernsten Ereignis und nicht kurz danach. Keine zweite Abfrage daneben bauen. */
 export function darfScherzen(p: Partie, s: Staat): boolean {

@@ -1,6 +1,7 @@
 import type { Figur } from './figuren';
 import type { Amt, Aufgabe, MinisterNr } from './kabinett';
 import type { Gruppe, Versprechen } from './politik';
+import type { Blatt } from './presse';
 import type { Thema } from './themen';
 
 /* Alles, was erst nach dem ersten Wahlsieg gilt: Wünsche, das große Werk, die Armee. Nur in `land`. */
@@ -124,7 +125,9 @@ export const werkwerte = (w: Werk): Werkwerte => WERKE[w];
 export const WERKTEXTE = {
   ueberschrift: 'Seite {n} ist noch leer. Was baust du?', unterzeile: 'Such dir eines aus. Es braucht gut drei Jahre, und danach steht es für immer.', fuss: 'Fehlt Geld, steht der Kran still. Kaputt geht nichts.', lager: 'Im Lager liegen {vorrat}. Was fehlt, kauft der Bau dazu.', bauen: '{titel} bauen', spaeter: 'Später entscheiden',
   offen: 'Seite {n} ist noch leer. Du kannst ein großes Werk beginnen.', leer: 'Eine Seite im Geschichtsbuch ist noch leer', aufschlagen: 'Geschichtsbuch aufschlagen', rat: 'Rat des Kabinetts', ratAllein: 'Rat der Beraterin', zuSpaet: 'Bis zur Wahl wird das nicht mehr fertig.', steht: 'Steht seit',
-  nuechtern: '{werk} ist fertig', stolz: 'Stolz: {werk}', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
+  /** In der Not und im Krieg schreibt jedes Blatt nur, was ist. */
+  nuechtern: { rundfunk: '{werk} ist fertig', schicht: 'Die letzte Schicht ist vorbei: {werk} ist fertig', feld: 'Fertig gebaut: {werk}', boerse: '{werk} ist fertig, die letzte Rate ist bezahlt', flugblatt: '{werk} ist fertig. Es gibt gerade Wichtigeres.' } satisfies Record<Blatt, string>,
+  stolz: 'Stolz: {werk}', band: 'Wer schneidet das Band durch?', nachKrieg: 'Eingeweiht wird nach dem Krieg.', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
   naechste: '{name} braucht im {monat}', reicht: 'Davon ist genug im Lager.', zukauf: 'Was fehlt, kauft der Bau dazu, heute für {n} Geld.', halb: 'Die Hälfte davon gibt es schon.', halbAb: 'Die Hälfte gibt es ab Stufe {n}.', haltKostet: 'Kostet nichts. Was steht, bleibt stehen.', schneiden: 'Zur Einweihung',
 };
 /** Wenn das Geld noch für kein Werk reicht: was fehlt und wann es da ist */
@@ -151,7 +154,7 @@ export const WUNSCH = {
 } as const satisfies Record<string, { titel: string; grund: string; /** Thema und Wort für die Sätze in THEMEN und in der Zeitung */ thema: Thema; name: string; ab: number; soll: number; spanne: number; wert: Record<Gruppe, number>; amt: Amt; aufgabe: Aufgabe; spaeter: string; offen: string; steht: string; hilft: string }>;
 /** Der Wunschzettel im Büro, Blatt Volk */
 export const WUNSCHZETTEL = {
-  da: 'erfüllt', offen: 'offen', bald: 'zählt ab {monat}', dank: 'lässt nach', hilft: 'Was hilft: ', kuemmern: '{name} soll sich kümmern', dran: '{name} kümmert sich darum.', weg: 'Lässt dafür „{titel}“ liegen.', uebel: 'Das bricht dein Versprechen, und das nimmt er dir übel.', gesetz: 'Zu den Gesetzen', hin: 'Zum Wunschzettel',
+  da: 'erfüllt', offen: 'offen', kommt: 'kommt gerade', bald: 'zählt ab {monat}', dank: 'lässt nach', hilft: 'Was hilft: ', kuemmern: '{name} soll sich kümmern', dran: '{name} kümmert sich darum.', weg: 'Lässt dafür „{titel}“ liegen.', uebel: 'Das bricht dein Versprechen, und das nimmt er dir übel.', gesetz: 'Zu den Gesetzen', hin: 'Zum Wunschzettel',
 };
 export type Wunsch = keyof typeof WUNSCH;
 export const WUNSCHLISTE = Object.keys(WUNSCH) as Wunsch[];

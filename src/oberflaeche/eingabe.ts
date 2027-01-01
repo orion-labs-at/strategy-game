@@ -126,8 +126,11 @@ export function richteEingabeEin(leitstand: Leitstand): void {
   window.addEventListener('keyup', e => { if (gedrueckt.delete(e.code)) lenke(); });
   window.addEventListener('blur', () => { gedrueckt.clear(); lenke(); });
 
-  // Nach einem Mausklick auf einen Knopf gehört die Leertaste wieder der Pause.
+  // Nach einem Mausklick auf einen Knopf gehört die Leertaste wieder der Pause. Hat der Klick ihn neu gezeichnet, trägt jetzt sein Nachfolger den Fokus.
   leitstand.wurzel.addEventListener('click', e => {
-    if (e.detail > 0 && !leitstand.menue.offen) (e.target as HTMLElement).closest('button')?.blur();
+    const knopf = e.detail > 0 && !leitstand.menue.offen && (e.target as HTMLElement).closest('button'), jetzt = document.activeElement;
+    if (!knopf) return;
+    knopf.blur();
+    if (!knopf.isConnected && knopf.dataset.merk && jetzt instanceof HTMLButtonElement && jetzt.dataset.merk === knopf.dataset.merk) jetzt.blur();
   });
 }

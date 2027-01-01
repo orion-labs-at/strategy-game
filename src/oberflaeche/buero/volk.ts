@@ -41,7 +41,7 @@ export class Volk implements Seite {
   }
 
   private wunsch(w: Wunschzeile, a: Amtszeitansicht): HTMLElement {
-    const { b } = this, { aufgabe, warum } = w, amt = (aufgabe ?? warum)?.amt, stuhl = b.leitstand.kabinett?.stuehle.find(s => s.amt === amt), dank = w.was === 'dank', stand = w.steht ? 'da' : dank ? 'dank' : w.gilt ? 'offen' : 'bald', laeuft = aufgabe && stuhl?.aufgabe, name = amt && a.minister.find(m => m.amt === amt)!.name;
+    const { b } = this, { aufgabe, warum } = w, amt = (aufgabe ?? warum)?.amt, stuhl = b.leitstand.kabinett?.stuehle.find(s => s.amt === amt), dank = w.was === 'dank', stand = w.steht ? 'da' : dank ? 'dank' : !w.gilt ? 'bald' : w.kommt ? 'kommt' : 'offen', laeuft = aufgabe && stuhl?.aufgabe, name = amt && a.minister.find(m => m.amt === amt)!.name;
     const voll = Math.max(0, Math.min(1, w.ist));
     // Danach verschwindet der Knopf. Wer mit der Tastatur spielt, bleibt trotzdem bei seinem Wunsch.
     const kuemmern = (): void => { if (aufgabe && b.tue({ art: 'auftrag', ...aufgabe })) document.querySelector<HTMLElement>(`.bu-wuensche [data-merk=${w.was}]`)?.focus({ preventScroll: true }); };
@@ -56,7 +56,7 @@ export class Volk implements Seite {
         // Was dazugehört, steht vor dem Klick da: warum es nicht geht, wie lange es dauert und was dafür liegen bleibt.
         warum && h('small', {}, warum.grund), aufgabe && h('small', {}, stuhl?.angebote.find(x => x.was === aufgabe.was)?.satz),
         laeuft && h('small', { class: laeuft.uebel ? 'uebel' : undefined }, fuelle(WUNSCHZETTEL.weg, { titel: laeuft.titel }), laeuft.uebel && ` ${WUNSCHZETTEL.uebel}`), w.dran && h('p', { class: 'dran' }, fuelle(WUNSCHZETTEL.dran, { name: w.dran })),
-        !w.steht && (dank || w.was === 'freizeit') && h('button', { class: 'bu-verweis', 'data-merk': 'gesetz', onclick: () => b.schlageAuf('gesetze', dank ? {} : { gesetz: 'arbeitszeit' }) }, WUNSCHZETTEL.gesetz)));
+        !w.steht && !w.kommt && (dank || w.was === 'freizeit') && h('button', { class: 'bu-verweis', 'data-merk': 'gesetz', onclick: () => b.schlageAuf('gesetze', dank ? {} : { gesetz: 'arbeitszeit' }) }, WUNSCHZETTEL.gesetz)));
   }
 
   private kopf(): HTMLElement {

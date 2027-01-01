@@ -22,7 +22,8 @@ export function naechsteFrage(f: Feldzug, s: Seite): Offen | null {
   if (a && (a.rat || angebote.filter(x => x.war === a.was).length < FRAGEN.umsonst) && (!zuletzt || f.takt - zuletzt.takt >= monate(FRAGEN.frieden) || zuletzt.war !== a.was)) return frage('frieden', { war: a.was });
   if (meine.length - wieoft('frieden') >= FRAGEN.hoechstens) return null;
   const st = FRAGEN.stadt, k = f.kaempfe.find(x => x.von === s && (ort(f, x.ort).boden === 'stadt' || ort(f, x.ort).haupt) && x.fortschritt >= st.von && x.fortschritt < st.bis && inOrt(f, x.ort).length > 0);
-  if (k && wieoft('stadt') < st.mal) return frage('stadt', { ort: k.ort });
+  /* Dieselbe Stadt, dieselbe Frage: Beim zweiten Mal führt er den Angriff, ohne zu fragen. */
+  if (k && wieoft('stadt') < st.mal && !meine.some(x => x.id === 'stadt' && x.ort === k.ort)) return frage('stadt', { ort: k.ort });
   if (!wieoft('reserven') && !f.buch.rueckwille[s].ruestung && f.takt > monate(FRAGEN.reserven.ab) && armee(f, s) < FRAGEN.reserven.unter * schaetzung(f, s)) return frage('reserven');
   const n = FRAGEN.nachstoss, m = f.meldungen.filter(x => x.was === 'genommen' && x.wer === s && ort(f, x.ort).heimat !== s).at(-1);
   return m && f.takt - m.takt < monate(n.bis) && ort(f, m.ort).wert >= n.wert && wieoft('nachstoss') < n.mal ? frage('nachstoss', { ort: m.ort }) : null;

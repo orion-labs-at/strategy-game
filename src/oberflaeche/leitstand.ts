@@ -448,11 +448,11 @@ export class Leitstand {
     if (was === 'rakete') this.buehne.zeigeStart();
   }
 
-  /** Fährt zu einem großen Werk. Was hoch ist, braucht oben Platz, auch beim Fest: Dann geht es näher heran, aber das ganze Werk bleibt im Bild. */
+  /** Fährt zu einem großen Werk. Was hoch ist, braucht oben Platz, aber erst, wenn es so hoch steht: Beim Spatenstich läge der Bauplatz sonst hinter dem Baumenü. Beim Fest geht es näher heran. */
   zeigeWerk(was: Werk, fest = false): void {
     const w = this.werke.find(x => x.was === was);
     if (!w) return;
-    const { x, y } = werkort(w, this.karte), { hoehe } = WERKPLAN[was], { drehung } = this.kamera, weg = hoehe * 0.6;
+    const { x, y } = werkort(w, this.karte), { hoehe } = WERKPLAN[was], { drehung } = this.kamera, weg = hoehe * 0.6 * w.fortschritt;
     this.staat.schalte(false); this.markt.schalte(false); this.schalteKarte(false);
     if (this.stimmung) this.schalteStimmung(false);
     this.vorher = null;
@@ -683,7 +683,8 @@ export class Leitstand {
     const text = mitErstemSchuss(stand, zufaelligerStartwert());
     if (!text || !this.spiel.laden(text).ok) return false;
     this.tue({ art: 'mitreden', wie: this.einstellungen.mitreden });
-    this.tue({ art: 'pause', an: false });
+    // Ohne Pause und mit einfachem Tempo, auch wenn die Partie davor schneller lief
+    this.setzeTempo(0);
     this.raeumeAuf();
     this.sichere();
     return true;

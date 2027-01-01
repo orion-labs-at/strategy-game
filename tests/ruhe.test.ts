@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { notlagen } from '../src/oberflaeche/notlage';
 import { RANG, RUHE_MS, Schlange, type Einblendung } from '../src/oberflaeche/schlange';
-import { grosseAusgabe } from '../src/oberflaeche/titelblatt';
+import { grosseAusgabe, naechsteAusgabe } from '../src/oberflaeche/titelblatt';
 
 /** Lässt jeden Wunsch alle 120 ms fragen, wie die Anzeigen im Spiel, und schreibt auf, wer wann hereinkam. */
 function spiele(wuensche: { art: Einblendung; was: string; ab: number }[], bis: number, lage: { ruhig?: boolean; belegt?: (t: number) => boolean; monat?: (t: number) => number } = {}) {
@@ -31,6 +31,13 @@ describe('Die Schlange', () => {
     const { herein, vorbei } = spiele([{ art: 'zeitung', was: 'blatt', ab: 0 }, { art: 'akte', was: 'frage', ab: 0 }, { art: 'dringend', was: 'hunger', ab: 0 }], 60_000, { belegt: t => t < 20_000, monat: t => Math.floor(t / 4000) });
     expect(vorbei).toEqual(['blatt']);
     expect(herein.map(x => x[0])).toEqual(['hunger', 'frage']);
+  });
+
+  it('der Frieden bleibt eine Nachricht, auch wenn die Monate bei vierfachem Tempo nur so fliegen', () => {
+    // Ein Monat dauert sechs Sekunden, so lange wie die Ruhe. Akten und Berichte kommen zuerst und kosten jedes Mal eine.
+    const alle = [{ art: 'frieden', was: 'vertrag', ab: 0 }, { art: 'ruecktritt', was: 'stuhl', ab: 0 }, { art: 'zeitung', was: 'blatt', ab: 0 }, { art: 'akte', was: 'frage', ab: 0 }] as const, { herein, vorbei } = spiele([...alle], 60_000, { belegt: t => t < 20_000, monat: t => Math.floor(t / 6000) });
+    expect(herein.map(x => x[0])).toEqual(['vertrag', 'frage']);
+    expect(vorbei).toEqual(['blatt', 'stuhl']);
   });
 
   it('eine Schlagzeile ist nach zwei Monaten alt, ein Bericht noch nicht', () => {
@@ -72,6 +79,12 @@ describe('Große Zeitungen', () => {
   it('warten bei Wahl, Antritt, Rücktritt und Hunger nicht auf den Abstand', () => {
     expect(grosseAusgabe([blatt(9, 'gegnerAntritt'), blatt(8, 'friedeGut')], 'wenig', 5, 4, nie)?.nr).toBe(8);
     for (const art of ['wahlGewonnen', 'gegnerAntritt', 'ministerRuecktritt', 'hunger']) expect(grosseAusgabe([blatt(8, art)], 'normal', 5, 4, nie)?.art, art).toBe(art);
+  });
+  it('bringen den Frieden auch bei „Viel“ zuerst, danach die Gegenseite', () => {
+    const neu = [blatt(9, 'gesetz'), blatt(8, 'gegnerRede'), blatt(7, 'friedeKnapp')];
+    expect(naechsteAusgabe(neu, 6, 5)?.nr).toBe(7);
+    expect(naechsteAusgabe(neu, 7, 5)?.nr).toBe(8);
+    expect(naechsteAusgabe(neu, 8, 5)?.nr).toBe(9);
   });
   it('zeigen nur Antworten, die du selbst gegeben hast', () => {
     expect(grosseAusgabe([blatt(8, 'entscheidung')], 'normal', 5, -99, nie)).toBeUndefined();

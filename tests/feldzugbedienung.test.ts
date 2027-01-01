@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bilanz, dauerwort, GENERALSNAMEN, haltevorschau, KRIEGSWORTE, kriegsbild, kriegsfrage, kriegsleiste, kriegsstube, tisch, vorschau } from '../src/feldzugsicht';
-import { fuehreAus, neuePartie, profilVon, type Kriegsbefehl, type Partie } from '../src/logik';
+import { bilanz, dauerwort, FELDZUGSMENUE, GENERALSNAMEN, haltevorschau, KRIEGSWORTE, kriegsbild, kriegsfaden, kriegsfrage, kriegsleiste, kriegsstube, tisch, vorschau } from '../src/feldzugsicht';
+import { alsText, fuehreAus, neuePartie, profilVon, type Kriegsbefehl, type Partie } from '../src/logik';
 import { antworten, laufe, type Feldzug } from '../src/logik/feldzug';
 import { beginneKrieg } from '../src/logik/krieg';
 import { bilanzblatt } from '../src/oberflaeche/feldzug/bilanzblatt';
@@ -8,9 +8,12 @@ import { generalskarte, type Kartenstand } from '../src/oberflaeche/feldzug/gene
 import { kopfbild, type Kopf } from '../src/oberflaeche/feldzug/koepfe';
 import { kriegsblatt } from '../src/oberflaeche/feldzug/kriegsblatt';
 import { kriegsleiste as leistenbild } from '../src/oberflaeche/feldzug/kriegsleiste';
+import { Tafel } from '../src/oberflaeche/feldzug/feldzug';
 import { haupttat, ortszettel, type Zettelstand } from '../src/oberflaeche/feldzug/ortszettel';
 import { tischblatt } from '../src/oberflaeche/feldzug/tisch';
+import type { Leitstand } from '../src/oberflaeche/leitstand';
 import { Schlange } from '../src/oberflaeche/schlange';
+import { fuelle, neuesSpiel } from '../src/schnittstelle';
 import { Element, seite } from './seite';
 
 beforeEach(() => { seite.body = new Element('body'); seite.activeElement = seite.body; vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.stubGlobal('HTMLElement', Element); });
@@ -116,6 +119,55 @@ describe('Köpfe', () => {
   });
 });
 
+describe('Höchstens ein Fenster auf einmal', () => {
+  /** Die echte Tafel an einem Leitstand, der nur das Nötigste kann */
+  function amTisch(p: Partie) {
+    const nichts = (): void => {}, spiel = neuesSpiel(1); expect(spiel.laden(alsText(p)).ok).toBe(true);
+    Object.assign(Element.prototype, { style: { setProperty: nichts }, prepend(this: Element, k: Element) { this.insertBefore(k, this.firstChild); }, offsetWidth: 0, offsetHeight: 0, offsetLeft: 0, offsetTop: 0 });
+    vi.stubGlobal('matchMedia', () => ({ matches: false })); vi.stubGlobal('requestAnimationFrame', nichts); vi.stubGlobal('getComputedStyle', () => ({ fontSize: '16px' })); vi.stubGlobal('window', new Element('window')); vi.stubGlobal('HTMLButtonElement', Element);
+    const wurzel = new Element('main'), platz = new Element('div'), schirm = () => ({ x: 800, y: 450, vorn: true }), l = {
+      spiel, wurzel, get lage() { return spiel.lage(); }, karte: spiel.karte(), einstellungen: { anhalten: true, satire: true }, mitreden: 'normal', akte: { offen: false }, menue: { offen: false }, ende: { offen: false }, buch: { offen: false }, warum: { wert: null }, leiste: { offen: null }, fensterOffen: false, bauTyp: null, stimmung: false,
+      auswahl: 0, werkwahl: null as string | null, get schautHin() { return !!this.auswahl || !!this.werkwahl; }, waehle(nr: number, werk: string | null = null) { this.auswahl = nr; this.werkwahl = werk; }, schlange: new Schlange(() => false, () => false, () => 0), ruhig: { matches: true }, maus: null, gefangen: null,
+      kamera: { wohin: { x: 0, y: 0, entfernung: 30 }, dort: () => ({ aufSchirm: schirm }), aufSchirm: schirm, fahreZu: nichts, breite: 1600, hoehe: 900, massstab: 20, entfernung: 30 }, buehne: { kriegUnter: () => null }, ton: { spiele: nichts }, befiehl: spiel.befehl, tue: spiel.befehl, zeigeAn: nichts,
+    };
+    wurzel.querySelector = () => platz;
+    const tafel = new Tafel(l as unknown as Leitstand), [zettel, blatt] = ['fz-zettel', 'fz-blatt'].map(k => () => wurzel.alle(k).some(x => !x.hidden)), taste = (key: string) => tafel.taste({ key, shiftKey: false, target: wurzel, preventDefault: nichts } as unknown as KeyboardEvent);
+    tafel.aktualisiere();
+    return { l, tafel, zettel, blatt, taste };
+  }
+  const p = krieg((_, f) => !f.offen && f.takt > 60);
+  it('geht der Ortszettel zu, sobald du ein Haus oder ein großes Werk ansiehst', () => {
+    for (const [nr, werk] of [[3, null], [0, 'fernsehturm']] as const) {
+      const { l, tafel, zettel, taste } = amTisch(p);
+      taste('o'); tafel.aktualisiere(); expect(zettel()).toBe(true);
+      l.waehle(nr, werk); tafel.aktualisiere(); expect(zettel(), String(werk)).toBe(false);
+    }
+  });
+  it('räumt der Tisch die Auskunft weg, damit das erste Esc ihn schließt', () => {
+    const { l, tafel, blatt, taste } = amTisch(p);
+    l.waehle(0, 'fernsehturm'); taste('n'); tafel.aktualisiere();
+    expect([blatt(), l.schautHin]).toEqual([true, false]);
+    expect(tafel.zu()).toBe(true); tafel.aktualisiere(); expect(blatt()).toBe(false);
+  });
+  it('gilt das auch für eine Frage und für die Bilanz', () => {
+    for (const q of [krieg((_, f) => f.offen?.id === 'kriegsrat'), krieg(() => false, true)]) {
+      const { l, tafel, blatt } = amTisch(q); tafel.zu(); tafel.vergiss();
+      l.waehle(0, 'fernsehturm'); tafel.aktualisiere();
+      expect([blatt(), l.schautHin]).toEqual([true, false]);
+    }
+  });
+});
+
+describe('Feierabend', () => {
+  it('nennt zuerst den Krieg: Monat, Auftrag und offene Frage', () => {
+    const p = krieg((_, f) => !f.offen && f.takt > 60), ziel = kriegsbild(p)!.orte.find(o => o.wer === 'die' && !vorschau(p, o.nr).geht)!;
+    expect(kriegsfaden(start)).toBeNull(); expect(kriegsfaden(p)).toBe('Der Krieg ist im 1. Monat.');
+    expect(befiehl(p, { art: 'auftrag', ort: ziel.nr }).ok).toBe(true); expect(kriegsfaden(p)).toBe(`Der Krieg ist im 1. Monat. Dein Auftrag: ${ziel.name} nehmen.`);
+    expect(kriegsfaden(krieg((_, f) => f.offen?.id === 'kriegsrat'))).toContain(fuelle(FELDZUGSMENUE.frage, { a: 'Kriegsrat' }));
+    expect(kriegsfaden(krieg(() => false, true))).toBeNull();
+  });
+});
+
 describe('Die Schlange im Krieg', () => {
   const neu = (lage: () => 'nein' | 'ja' | 'zettel') => { let t = 0; const s = new Schlange(() => true, () => false, () => t, lage); return { s, frag: (art: Parameters<Schlange['bitte']>[0], was: string): string => { const gleich = s.bitte(art, was, 5); if (gleich !== 'warte') return gleich; t += 500; return s.bitte(art, was, 5); }, spaeter: (ms: number) => { t += ms; } }; };
   it('lässt daheim nur herein, was brennt', () => {
@@ -126,9 +178,9 @@ describe('Die Schlange im Krieg', () => {
   it('eine Kriegsfrage wartet die Ruhe nicht ab und geht allem vor', () => {
     const { s, frag } = neu(() => 'ja'); expect(frag('dringend', 'flut')).toBe('ja'); s.bitte('dringend', 'brand', 5); expect(frag('krieg', 'reserven:')).toBe('ja');
   });
-  it('nach jeder Kriegsfrage darf eine Sache von daheim herein, aber nie neben einen Zettel', () => {
+  it('nach jeder Kriegsfrage ist erst Ruhe, dann darf eine Sache von daheim herein, aber nie neben einen Zettel', () => {
     let lage: 'ja' | 'zettel' = 'zettel'; const { s, frag, spaeter } = neu(() => lage); s.lassEinen();
-    expect(frag('akte', 'a')).toBe('warte'); lage = 'ja'; expect(frag('akte', 'a')).toBe('ja'); spaeter(9000); expect(frag('akte', 'b')).toBe('warte');
+    lage = 'ja'; expect(frag('akte', 'a')).toBe('warte'); spaeter(9000); lage = 'zettel'; expect(frag('akte', 'a')).toBe('warte'); lage = 'ja'; expect(frag('akte', 'a')).toBe('ja'); spaeter(9000); expect(frag('akte', 'b')).toBe('warte');
   });
   it('wer alles sehen will, bekommt es sofort, nur nicht neben einen Zettel', () => {
     let lage: 'ja' | 'zettel' = 'zettel'; const s = new Schlange(() => false, () => false, () => 0, () => lage);

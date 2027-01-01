@@ -18,7 +18,7 @@ export {
   arbeitskraefte, arbeitstempo, baukosten, besetzungsauskunft, betriebstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, umfeld, wegauskunft, wohnraum,
   type Besetzungsauskunft, type Lage, type Umfeld, type Wegauskunft,
 } from './kennzahlen';
-export { laufendesWerk, quadrat, STUFENMONATE, werkbezirk, werkplatz, werkProblem, werkrat, werkrate, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem } from './amtszeit';
+export { bandfrist, laufendesWerk, quadrat, STUFENMONATE, werkbezirk, werkplatz, werkProblem, werkrat, werkrate, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem } from './amtszeit';
 export { armeeProblem, divisionProblem, setzeDivisionen, soldaten, sold, wehrkosten, wehrwahl, westenProblem, westmaechte, type Westgrund } from './wehr';
 export { spalte, zeile, feldAuf, aufKarte, abstand, umkreis, FELDER } from './felder';
 export { anzahl, tempoVon } from './kennzahlen';
@@ -49,6 +49,6 @@ export { briefProblem } from './leserbriefe';
 export { briefschreiber, buerger, type Buerger } from './buerger';
 export { waehleAus, wuerfel } from './zufall';
 export { besterPlatz, imBau } from './bauplatz';
-export { darfScherzen, hatVerein, inNot } from './scherz';
+export { darfScherzen, hatVerein, imKrieg, inNot, wiederRuhigAb } from './scherz';
 export { briefVon, buendnisVon, fahrplan, gegnerVon, groesse, hoehepunktVon, imStreit, laufende, vereinsort, zulauf } from './vereine';
 export { bekanntmachung, druckt, nachrichtGehtVor, radioart, rauchbezirk, registerzeilen, spruch, streikbezirk, titel } from './verzierung';

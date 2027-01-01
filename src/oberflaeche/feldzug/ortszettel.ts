@@ -27,7 +27,7 @@ const balken = (o: Ortsansicht, k: Kampfstand | null | undefined): HTMLElement[]
 /** Der Zettel am angeklickten Ort: ein Urteil, höchstens drei Gründe, ein Rat, ein großer Knopf. */
 export function ortszettel(z: Zettelstand, tu: Zettelgriff): HTMLElement {
   const { ort: o, vorschau: v, halt } = z, seins = o.wer === 'die', tat = haupttat(z, tu), unser = o.umkaempft && o.greiftAn === 'wir';
-  return h('section', { class: 'papier fz-zettel', role: 'dialog', 'aria-label': `${o.name}, ${seins ? W.seins : W.deins}`, tabindex: -1 },
+  return h('section', { class: `papier fz-zettel${seins ? ' seins' : ''}`, role: 'dialog', 'aria-label': `${o.name}, ${seins ? W.seins : W.deins}`, tabindex: -1 },
     h('header', { 'data-merk': 'kopf' }, seins ? dieZeichen() : wirZeichen(), h('h2', {}, o.name), h('button', { class: 'zu', 'aria-label': 'Schließen', title: 'Schließen (Esc)', onclick: tu.zu }, '×')),
     ...seins && v ? v.geht ? [h('p', { 'data-merk': 'geht' }, v.geht)] : [
       h('p', { class: 'fz-aussicht', 'data-merk': 'urteil' }, urteilszeichen(v.urteil), !v.kampf && h('small', {}, v.dauer === null ? W.nie : fuelle(W.dauer, { n: dauerwort(v.sammeln + v.dauer * 30) }))), ...balken(o, v.kampf),

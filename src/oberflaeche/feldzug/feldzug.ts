@@ -97,7 +97,7 @@ export class Tafel {
   /** Klicks auf der Karte gehören dem Krieg. */
   private get spielbar(): boolean { const l = this.leitstand; return this.an && !!this.leiste && !this.daheim && !l.bauTyp && !l.stimmung; }
   /** Nichts anderes liegt offen. */
-  private get frei(): boolean { const l = this.leitstand; return !l.fensterOffen && !l.akte.offen && !l.menue.offen && !l.ende.offen && !l.warum.wert && !l.bauTyp; }
+  private get frei(): boolean { const l = this.leitstand; return !l.fensterOffen && !l.akte.offen && !l.menue.offen && !l.ende.offen && !l.buch.offen && !l.warum.wert && !l.bauTyp; }
 
   vergiss(): void {
     this.raeume();
@@ -123,8 +123,8 @@ export class Tafel {
     const { frei } = this;
     if (!this.da && frei) this.da = this.holt = true;
     this.nimmFrage(leiste ? krieg.frage() : null, frei);
-    if (this.bilanz && !this.bilanzDa && frei) { this.bilanzDa = true; this.legeZettel(); this.daheim = false; this.frist.beginne(); this.fasse('blatt'); }
-    if (this.ort >= 0 && (!this.leiste || this.deckt || this.daheim || !frei || l.auswahl || l.leiste.offen)) this.legeZettel();
+    if (this.bilanz && !this.bilanzDa && frei) { this.bilanzDa = true; this.raeumeTisch(); this.daheim = false; this.frist.beginne(); this.fasse('blatt'); }
+    if (this.ort >= 0 && (!this.leiste || this.deckt || this.daheim || !frei || l.schautHin || l.leiste.offen)) this.legeZettel();
     this.pruefeWahl();
     if (this.fehler && jetzt > this.fehler.bis) this.fehler = null;
     this.hoereFunk(vergangen, frei);
@@ -144,7 +144,7 @@ export class Tafel {
     const { schlange, lage } = this.leitstand;
     if (q && !this.gezeigt && !this.weg && frei && schlange.bitte('krieg', fuer, lage.zeit.monat) === 'ja') this.legeVor();
   }
-  private legeVor(): void { this.gezeigt = true; this.weg = this.amTisch = this.daheim = false; this.legeZettel(); this.leitstand.auswahl = 0; this.frist.beginne(); this.fasse('blatt'); }
+  private legeVor(): void { this.gezeigt = true; this.weg = this.amTisch = this.daheim = false; this.raeumeTisch(); this.frist.beginne(); this.fasse('blatt'); }
 
   /** Wer gefallen ist oder nicht mehr dir selbst folgt, fällt aus der Auswahl. */
   private pruefeWahl(): void { if (this.wahl.length) { const da = new Set(this.lage!.gruppen.filter(g => this.fuehrbar(this.lage!.orte[g.ort])).flatMap(g => g.verbaende)); this.wahl = this.wahl.filter(v => da.has(v)); } }
@@ -295,6 +295,8 @@ export class Tafel {
     if (taste) this.fasse('zettel');
   }
   private legeZettel(): void { this.ort = -1; this.wahl = []; if (this.fehler?.wo === 'zettel') this.fehler = null; }
+  /** Bevor ein Blatt aufgeht, gehen Zettel und Auskunft zu. Sonst schlösse Esc zuerst, was darunter niemand sieht. Ohne `waehle`, denn das zeichnete mitten im Zeichnen noch einmal. */
+  private raeumeTisch(): void { this.legeZettel(); this.leitstand.auswahl = 0; this.leitstand.werkwahl = null; }
   /** Der nächste Ort an der Linie, von Nord nach Süd. Der erste ist der beste. */
   private naechster(eigene: boolean, taste = true): void {
     const l = eigene ? this.lage!.orte.filter(o => o.wer === 'wir' && this.leuteIn(o.nr).length).sort((a, b) => a.ort[1] - b.ort[1]) : this.angreifbar(), i = l.findIndex(o => o.nr === this.ort);
@@ -304,7 +306,7 @@ export class Tafel {
     if (this.frage?.id === 'frieden' && this.blatt !== 'frage') { this.legeVor(); this.leitstand.zeigeAn(); return; }
     if (this.blatt === 'frage' || !this.leiste) return;
     this.amTisch = !this.amTisch; this.daheim = false;
-    if (this.amTisch) { this.legeZettel(); this.leitstand.auswahl = 0; this.frist.beginne(); this.fasse('blatt'); }
+    if (this.amTisch) { this.raeumeTisch(); this.frist.beginne(); this.fasse('blatt'); }
     this.leitstand.zeigeAn();
   }
   private schalteDaheim(): void { this.daheim = !this.daheim; this.legeZettel(); this.amTisch = false; this.leitstand.zeigeAn(); }
