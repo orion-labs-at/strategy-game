@@ -65,7 +65,7 @@ export interface Blase { amt: Amt; schluessel: string; text: string; ziel?: { ge
 export interface Lagebericht { nr: number; von: string; bis: string; zeilen: { amt: Amt; text: string }[]; /** Alles aus dieser Zeit, je Amt das Schwerste zuerst */ alles: { amt: Amt; punkte: string[] }[] }
 /** Wessen Treue sich mit einer Antwort um wie viel ändert */
 export interface Treuefolge { amt: Amt; wert: number }
-export interface Sitzungsansicht { /** So wirst du an den Tisch gerufen. */ ruft: string; /** Wer da fordert */ von: string; text: string; loesungen: { amt: Amt; satz: string; wahl: Entscheidung['wahlen'][number]; /** Wer das ebenso sieht */ auch: Amt[]; treue: Treuefolge[] }[]; /** Antworten, für die niemand spricht */ offen: { wahl: Entscheidung['wahlen'][number]; treue: Treuefolge[] }[] }
+export interface Sitzungsansicht { /** So wirst du an den Tisch gerufen. */ ruft: string; /** Auf dem Tisch steht ein Gugelhupf. */ kuchen: boolean; /** Wer da fordert */ von: string; text: string; loesungen: { amt: Amt; satz: string; wahl: Entscheidung['wahlen'][number]; /** Wer das ebenso sieht */ auch: Amt[]; treue: Treuefolge[] }[]; /** Antworten, für die niemand spricht */ offen: { wahl: Entscheidung['wahlen'][number]; treue: Treuefolge[] }[] }
 export interface Kabinettsansicht {
   mitreden: Mitreden;
   /** So viele Monate bleibt eine Nachricht weg, die du weggeklickt hast. Danach darf sie noch einmal kommen. */
@@ -289,7 +289,8 @@ const treuefolge = (p: Partie, s: Staat, art: Ereignisart, fuer: ReturnType<type
 function sitzung(p: Partie, s: Staat): Sitzungsansicht | null {
   if (!istSitzung(s)) return null;
   const e = entscheidungen(p).find(x => x.art === 'ereignis')!, liste = vertretungen(s), fuer = fuersprache(s), treue = (wahl: number) => treuefolge(p, s, s.ereignis!.art, fuer, wahl);
-  return { ruft: s.ereignis!.art === 'aufschwung' ? SITZUNG.kuchen : SITZUNG.einladung, von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
+  const kuchen = s.ereignis!.art === 'aufschwung';
+  return { kuchen, ruft: kuchen ? SITZUNG.kuchen : SITZUNG.einladung, von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
 }
 /** Wem die angekündigte Akte gehört, sonst wem die offene gehören könnte */
 function akte(p: Partie, s: Staat): Kabinettsansicht['akte'] {

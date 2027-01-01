@@ -12,6 +12,8 @@ export const SORGE = { titel: 'Das kostet uns {punkte}: „{was}“', bald: 'Das
     redeBringt: 'Eine Rede im Rundfunk kostet {kosten} Geld und bringt {stimmen}.', rede: 'Im Rundfunk reden', zusage: '{partei} bringt {stimmen}, wenn du zusagst: {gesetz}. Dafür hast du dann {monate} Monate.', zusagen: '{partei} zusagen', keine: 'Mehr sind gerade nicht zu holen.',
     anderes: 'Erst stimmt das Parlament {wann} über „{name}“ ab. Danach geht es hier weiter.', ruht: 'Das Parlament hat vor Kurzem darüber abgestimmt. Der nächste Antrag geht {wann}.', zuSpaet: 'Bis zur Wahl kommt kein Gesetz mehr durchs Parlament.',
     heute: 'Für „{stufe}“ reichen heute die Stimmen.', fehlen: 'Für „{stufe}“ {stimmen}.', mitRede: 'Mit einer Rede im Rundfunk reicht es.', mitBeidem: 'Mit einer Rede im Rundfunk und einer Zusage an {partei} reicht es.', mitZusage: 'Mit einer Zusage an {partei} reicht es.',
+    /** Ein anderes Gesetz kostet mehr, aber daran ist gerade nichts zu machen. */
+    mehr: 'Mehr kostet „{was}“.', aberRuht: 'Das darf aber erst {wann} wieder ins Parlament.', aberZuSpaet: 'Bis zur Wahl kommt aber kein Gesetz mehr durchs Parlament.', aberAussichtslos: 'Dafür gibt es aber gerade keine Mehrheit.',
     aussichtslos: 'Für dieses Gesetz gibt es gerade keine Mehrheit. Auch mit einer Rede {stimmen}.',
   },
   hin: 'Zum Blatt Volk', wunsch: 'Zum Wunschzettel', steuern: 'Zu den Steuern', gesetze: 'Zu den Gesetzen', senken: '{name} auf {satz} % senken', schneller: 'Bis zur Wahl hilft eine niedrigere Steuer schneller: „{was}“ kostet uns {punkte}.', warum: 'Woran liegt es?', ruhig: 'Es läuft. Wenn mir etwas auffällt, melde ich mich.' } as const;

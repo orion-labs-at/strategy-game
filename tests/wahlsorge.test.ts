@@ -137,7 +137,22 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     expect(sorge(p)!.text).toContain('die Stimmen reichen');
     // Gerade abgestimmt: Ein Jahr lang geht nichts. Dann steht da, bis wann, und was du sonst tun kannst.
     q.antrag = null; q.gesperrt.arbeitszeit = monat(p) + 11;
-    expect([sorge(p)!.text, sorge(p)!.dein, hilfe()?.text]).toEqual([expect.stringContaining('Der nächste Antrag geht in 11 Monaten.'), undefined, expect.any(String)]);
+    expect([sorge(p)!.text, sorge(p)!.dein, hilfe()?.text]).toEqual([expect.stringContaining('erst in 11 Monaten wieder ins Parlament.'), undefined, expect.any(String)]);
+  });
+  it('hält dich nicht mit einem Gesetz auf, das gerade ruht: Zuerst kommt, was du ändern kannst, das Gesetz steht am Ende', () => {
+    const [p, s] = lade(NACHHER), q = s.politik;
+    satt(s); setzeStimmung(p, 40); s.amtszeit!.erste = monat(p) - 30; q.gesetze.arbeitszeit = 0; q.gueter = 0.35; q.antrag = null; q.gesperrt = {}; for (const b of s.bezirke) b.suchende = 0;
+    const alle = [wahlstand(p, s)!.sorge!, ...wahlstand(p, s)!.weitere];
+    expect(alle.map(x => x.zahl)).toEqual([...alle.map(x => x.zahl)].sort((x, y) => x - y));
+    // Das Teuerste ist der freie Samstag. Solange er ins Parlament kann, geht es um ihn.
+    q.gueter = 0.5;
+    expect(wahlstand(p, s)!.sorge!.wunsch).toBe('freizeit');
+    expect(sorge(p)).toMatchObject({ ziel: { gesetz: 'arbeitszeit' } });
+    q.gesperrt.arbeitszeit = monat(p) + 11;
+    const rat = sorge(p)!;
+    expect(rat.titel).toContain('Wunsch: volle Läden');
+    expect(rat.ziel).not.toMatchObject({ gesetz: 'arbeitszeit' });
+    expect(rat.text).toMatch(/Mehr kostet „Wunsch: samstags frei“\. Das darf aber erst in 11 Monaten wieder ins Parlament\.$/);
   });
   it('bietet auch gegen das, was oben rot ist, die passende Aufgabe an', () => {
     const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!;

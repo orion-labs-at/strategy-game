@@ -187,6 +187,8 @@ describe('Die Sitzung über den Kuchen', () => {
       const saetze = Object.values(KUCHENHALTUNG).flatMap(x => x.map(y => y[1])) as string[], sicht = kabinett(p)!.sitzung!;
       expect(liste.every(v => saetze.includes(v.satz)), wo).toBe(true);
       expect(sicht.ruft).toBe('Es gibt Kuchen, und wir sind uns nicht einig.');
+      // Dann steht er auch im Bild.
+      expect(sicht.kuchen).toBe(true);
       expect(sicht.text).toBe(EREIGNISSE.aufschwung.text);
       expect(sicht.loesungen.length + sicht.offen.length, wo).toBe(3);
     }

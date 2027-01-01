@@ -2,7 +2,7 @@
  * Teil der Schnittstelle: worüber die Beraterin spricht, wenn sie keinen Bau und kein Gesetz zu raten hat. Erst was sofort wehtut, dann was die Wahl kosten kann.
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
-import { auftragsproblem, baukosten, besterPlatz, dauersaldo, erstLaeden, fehltDafuer, ganzeProzent, haltungen, landesgruende, ministerVon, monat, noetig, schaetze, steuerfolgen, steuerProblem, STEUERTHEMA, stromsorge, umsturzIn, wahlstand, wunsch as parteiwunsch, type Aktion, type Partie, type Staat, type Vorschlag } from './logik';
+import { auftragsproblem, baukosten, besterPlatz, dauersaldo, erstLaeden, fehltDafuer, ganzeProzent, haltungen, landesgruende, ministerVon, monat, noetig, schaetze, steuerfolgen, steuerProblem, STEUERTHEMA, stromsorge, umsturzIn, wahlstand, wunsch as parteiwunsch, type Aktion, type Partie, type Staat, type Vorschlag, type Wahlsorge } from './logik';
 import { WUNSCH, WUNSCHZETTEL } from './werte/amtszeit';
 import { aufgabeGegen, aufgabenwerte, MINISTER, type Amt, type Aufgabe } from './werte/kabinett';
 import { GESETZLISTE, gesetzwerte, PARLAMENT, PARTEIEN, PARTEILISTE, WAHL, type Gesetz, type Partei } from './werte/politik';
@@ -66,7 +66,8 @@ function abgeben(p: Partie, s: Staat, was: Aufgabe | undefined): { gleich: Sorge
 
 /** Wie ein Gesetz durchs Parlament kommt: wo es gerade steht, was im Weg ist und der Schritt, der hilft. `dein`: Du bringst es im Büro ein. */
 /** `hoeher`: Gesucht ist die nächste Stufe, sonst steht dir jede andere frei. */
-interface Gesetzesweg { text: string; gleich: Sorge['gleich']; dein: boolean; stufe?: number }
+/** `ruht`: Bis auf Weiteres ist hier nichts zu machen, und warum */
+interface Gesetzesweg { text: string; gleich: Sorge['gleich']; dein: boolean; stufe?: number; ruht?: string }
 function gesetzesweg(p: Partie, s: Staat, gesetz: Gesetz, hoeher: boolean): Gesetzesweg {
   const q = s.politik, m = monat(p), a = q.antrag, n = noetig(gesetz), { stufen } = gesetzwerte(gesetz), sperre = (q.gesperrt[gesetz] ?? 0) - m, W = SORGE.weg;
   const ja = (stufe: number, rede: boolean, zusagen: Partei[]): number => haltungen(p, { ...s, politik: { ...q, antrag: { gesetz, stufe, am: m, rede, zusagen } } }, gesetz, stufe).reduce((x, h) => x + h.ja, 0);
@@ -82,8 +83,8 @@ function gesetzesweg(p: Partie, s: Staat, gesetz: Gesetz, hoeher: boolean): Gese
     return wartet(`${kopf} ${W.keine}`);
   }
   if (a) return wartet(fuelle(W.anderes, { name: gesetzwerte(a.gesetz).name, wann: inMonaten(Math.max(1, a.am - m)) }));
-  if (sperre > 0) return wartet(fuelle(W.ruht, { wann: inMonaten(sperre) }));
-  if (!p.frei && q.wahl - m <= PARLAMENT.beratung) return wartet(W.zuSpaet);
+  if (sperre > 0) return { ...wartet(fuelle(W.ruht, { wann: inMonaten(sperre) })), ruht: fuelle(W.aberRuht, { wann: inMonaten(sperre) }) };
+  if (!p.frei && q.wahl - m <= PARLAMENT.beratung) return { ...wartet(W.zuSpaet), ruht: W.aberZuSpaet };
   if (!hoeher) return { text: '', gleich: null, dein: true };
   // Die beste Stufe, für die es mit allem, was du tun kannst, reicht
   const rede = q.redeAb <= m + PARLAMENT.beratung - 1, weiter = stufen.map((_, i) => i).filter(i => i > q.gesetze[gesetz]).reverse();
@@ -94,7 +95,7 @@ function gesetzesweg(p: Partie, s: Staat, gesetz: Gesetz, hoeher: boolean): Gese
     if (geredet >= n) return { text: `${fehlen} ${W.mitRede}`, gleich: null, dein: true, stufe };
     if (x && x.ja >= n) return { text: `${fehlen} ${fuelle(rede ? W.mitBeidem : W.mitZusage, { partei: PARTEIEN[x.x].wen })}`, gleich: null, dein: true, stufe };
   }
-  return wartet(weiter.length ? fuelle(W.aussichtslos, { stimmen: stimmen(n - ja(weiter.at(-1)!, rede, [])) }) : '');
+  return weiter.length ? { ...wartet(fuelle(W.aussichtslos, { stimmen: stimmen(n - ja(weiter.at(-1)!, rede, [])) })), ruht: W.aberAussichtslos } : wartet('');
 }
 /** Hat ein Satz schon dagestanden, steht er nicht noch einmal da. */
 function einmal(titel: string, text: string): string {
@@ -146,14 +147,18 @@ export function sorge(p: Partie): Sorge | null {
   const imBau = stromsorge(p, SPIELER)?.art === 'imBau', wort = stand?.sorge?.art === 'wort', jetzt = rot.find(a => a.wert === 'versorgung' || !wort && (a.wert === 'geld' || a.wert === 'strom' && !imBau));
   if (jetzt) return ausAmpel(jetzt, true);
   if (stand?.sorge && stand.sorge.art !== 'strom') {
-    const { art, text, zahl, wunsch, thema } = stand.sorge, steuer = wunsch ? undefined : STEUERLISTE.find(x => STEUERTHEMA[x] === thema), gesetz = !wunsch && (thema === 'gesetz' || thema === 'rauch'), zeile = wunsch && amtszeit(p)?.wuensche.find(w => w.was === wunsch), auf = zeile && zeile.aufgabe, x = auf && ministerVon(s, auf.amt), gegen = wunsch || !thema ? undefined : aufgabeGegen(thema, !!s.amtszeit), laeden = gegen === 'wohnungen' && erstLaeden(p, s), sonst = abgeben(p, s, laeden ? 'laeden' : gegen);
-    const nr = wunsch === 'freizeit' ? 'arbeitszeit' : thema === 'rauch' ? 'auflagen' : gesetz ? GESETZLISTE.find(g => text.startsWith(`${gesetzwerte(g).name}:`)) : undefined, weg = nr && gesetzesweg(p, s, nr, !!wunsch || thema === 'rauch'), hilft = weg?.text || stand.sorge.hilft;
+    const gesetzZu = ({ text, wunsch, thema }: Wahlsorge): Gesetz | undefined => wunsch === 'freizeit' ? 'arbeitszeit' : wunsch ? undefined : thema === 'rauch' ? 'auflagen' : thema === 'gesetz' ? GESETZLISTE.find(g => text.startsWith(`${gesetzwerte(g).name}:`)) : undefined;
+    const wegZu = (x: Wahlsorge): Gesetzesweg | undefined => { const g = gesetzZu(x); return g && gesetzesweg(p, s, g, !!x.wunsch || x.thema === 'rauch'); };
+    // Ruht ein Gesetz, hilft es niemandem, ein Jahr lang davor zu sitzen. Dann geht es um das Teuerste, an dem du etwas ändern kannst.
+    const aber = wegZu(stand.sorge)?.ruht, statt = aber && stand.weitere.find(x => !wegZu(x)?.ruht), zuerst = statt ? `${fuelle(SORGE.weg.mehr, { was: stand.sorge.text })} ${aber}` : '', dran = statt || stand.sorge;
+    const { art, text, zahl, wunsch, thema } = dran, steuer = wunsch ? undefined : STEUERLISTE.find(x => STEUERTHEMA[x] === thema), gesetz = !wunsch && (thema === 'gesetz' || thema === 'rauch'), zeile = wunsch && amtszeit(p)?.wuensche.find(w => w.was === wunsch), auf = zeile && zeile.aufgabe, x = auf && ministerVon(s, auf.amt), gegen = wunsch || !thema ? undefined : aufgabeGegen(thema, !!s.amtszeit), laeden = gegen === 'wohnungen' && erstLaeden(p, s), sonst = abgeben(p, s, laeden ? 'laeden' : gegen);
+    const nr = gesetzZu(dran), weg = wegZu(dran), hilft = weg?.text || dran.hilft;
     const eilt = (stand.fehlt > 0 || stand.dann !== null) && stand.in <= VORAUS.eilt || wort;
     // Wer schon etwas tut, lässt es dafür liegen. Das entscheidest du auf dem Wunschzettel.
     const gleich = weg ? weg.gleich : auf && x && !x.aufgabe ? { text: kuemmern(x.wer), aktion: { art: 'auftrag' as const, ...auf } } : steuer && gesenkt(p, s, steuer) || sonst.gleich, rasch = eilt && !gleich && !steuer && !weg?.dein ? schneller(p, s) : null, titel = art === 'wort' ? fuelle(SORGE.wort, { was: text, punkte: punkteText(-zahl) }) : fuelle(stand.dann !== null ? SORGE.bald : SORGE.titel, { was: text, punkte: punkteText(Math.max(1, -zahl)) });
     return {
       titel,
-      text: einmal(titel, [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran && !weg ? dranText(p, s, WUNSCH[wunsch!].amt) : hilft, sonst.dran, rasch?.text, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' ')),
+      text: einmal(titel, [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran && !weg ? dranText(p, s, WUNSCH[wunsch!].amt) : hilft, sonst.dran, rasch?.text, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : '', zuerst].filter(Boolean).join(' ')),
       eilt, zuerst: false, wert: null,
       // Der Knopf führt dorthin, wo es sich ändern lässt.
       ...(steuer ? { ziel: { art: 'staat', reiter: 'steuern', steuer }, knopf: SORGE.steuern } : nr ? { ziel: { art: 'staat', reiter: 'parlament', gesetz: nr, ...(weg?.stufe !== undefined && { stufe: weg.stufe }) }, knopf: SORGE.gesetze, ...(weg?.dein && { dein: true }) } : gesetz ? { ziel: { art: 'staat', reiter: 'parlament' }, knopf: SORGE.gesetze, dein: true } : { ziel: volk, knopf: wunsch ? SORGE.wunsch : SORGE.hin }),

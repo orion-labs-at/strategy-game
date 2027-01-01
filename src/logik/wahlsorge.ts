@@ -62,6 +62,8 @@ export interface Wahlstand {
   warum: string | null;
   /** Was gerade am meisten kostet, solange etwas fehlt oder zu fehlen droht */
   sorge: Wahlsorge | null;
+  /** Was danach kommt, das Teuerste zuerst */
+  weitere: Wahlsorge[];
   /** So viel Prozent sind es am Wahltag oder in einem Jahr, wenn alles so bleibt, sonst null. Steht nur da, wenn es heute reicht und dann nicht mehr. */
   dann: number | null;
   text: string;
@@ -84,11 +86,12 @@ export function wahlstand(p: Partie, s: Staat): Wahlstand | null {
   const weiter = wort ? fuelle(T.wort, { titel: wort.titel, wann: wort.in ? inMonaten(wort.in) : 'in diesem Monat', wo, dann, halte: kommt ? ganzeProzent(prognose(p, s, n, 'gehalten').dann) : heute })
     : haelt && kommt ? fuelle(T.haelt, { titel: haelt, wo, dann }) : kommt && (faellt || fehlt && Math.abs(dann - heute) >= VORAUS.luft) ? fuelle(dann < WAHL.noetig ? T.bleibt : T.reicht, { wo, dann }) : '';
   // Wer gewinnen würde, hört trotzdem, wenn das Licht ausgeht.
-  const dunkel = fehlt ? null : stromsorge(p, s.nr), lage = fehlt || dunkel ? landesgruende(p, s).gruende : [], schlimm = fehlt ? schlimmste(s, lage)[0] : undefined, grund = kommt?.gruende.find(x => x.text !== 'Versprechen gebrochen');
+  const dunkel = fehlt ? null : stromsorge(p, s.nr), lage = fehlt || dunkel ? landesgruende(p, s).gruende : [], schlimme = fehlt ? schlimmste(s, lage) : [], [schlimm] = schlimme, gruende = kommt?.gruende.filter(x => x.text !== 'Versprechen gebrochen') ?? [], [grund] = gruende;
   const sorge = wort && (fehlt || faellt) && !(schlimm && -schlimm.zahl > wort.kostet) ? wortsorge(p, s, wort)
     : schlimm ? alsSorge(schlimm) : faellt && grund ? alsSorge(grund)
     : dunkel && dunkel.art !== 'imBau' ? { art: 'strom' as const, text: dunkel.text, hilft: dunkel.hilft, zahl: lage.find(x => x.text === dunkel.text)?.zahl ?? 0, wunsch: null } : null;
-  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, knapp: !!beteiligung, warum, sorge, dann: faellt ? dann : null, text: `${stand}${beteiligung && !faellt ? ` So knapp zählt, wer wählen geht${warum ? `, und ${warum}` : ''}.` : ''}${weiter && ` ${weiter}`}` };
+  const weitere = sorge?.art === 'grund' ? (schlimm ? schlimme : gruende).slice(1).filter(x => x.zahl <= -VORAUS.grundAb).map(alsSorge) : [];
+  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, knapp: !!beteiligung, warum, sorge, weitere, dann: faellt ? dann : null, text: `${stand}${beteiligung && !faellt ? ` So knapp zählt, wer wählen geht${warum ? `, und ${warum}` : ''}.` : ''}${weiter && ` ${weiter}`}` };
 }
 const wortsorge = (p: Partie, s: Staat, w: NonNullable<ReturnType<typeof offenesWort>>): Wahlsorge => ({ art: 'wort', text: `Versprechen ${zitat(w.titel)}`, hilft: `${VERSPRECHEN[w.was].text} ${versprechenStand(p, s, w.was)}`, zahl: -w.kostet, wunsch: null });
 /** „einen Punkt“, „4 Punkte“ */
