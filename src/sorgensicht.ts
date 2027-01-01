@@ -2,12 +2,13 @@
  * Teil der Schnittstelle: worüber die Beraterin spricht, wenn sie keinen Bau und kein Gesetz zu raten hat. Erst was sofort wehtut, dann was die Wahl kosten kann.
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
-import { ganzeProzent, ministerVon, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie } from './logik';
+import { dauersaldo, ganzeProzent, ministerVon, monat, steuerfolgen, steuerProblem, STEUERTHEMA, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie, type Staat } from './logik';
 import { WUNSCHZETTEL } from './werte/amtszeit';
 import { MINISTER } from './werte/kabinett';
 import { WAHL } from './werte/politik';
 import { LANDRAT, SORGE, VORAUS } from './werte/rat';
 import { SPIELER } from './werte/staaten';
+import { STEUERLISTE, STEUERREGEL, steuerwerte, type Steuer } from './werte/steuern';
 import { fuelle, gross, inMonaten, punkteText } from './werte/themen';
 import { amtszeit } from './amtszeitsicht';
 import { ampel, warum, type Kernwert } from './lagesicht';
@@ -28,6 +29,14 @@ export interface Sorge {
 /** Was oben rot ist, in der Reihenfolge, in der es wehtut. Die Stimmung steht hinten, denn von ihr handelt schon die Wahl. */
 const ROT: readonly Kernwert[] = ['versorgung', 'geld', 'strom', 'stimmung', 'arbeit'];
 
+/** Eine Stufe weniger, wenn die Kasse das bis zur Wahl trägt, sonst null */
+function gesenkt(p: Partie, s: Staat, was: Steuer): Sorge['gleich'] {
+  const satz = s.steuern[was] - STEUERREGEL.schritt, rest = Math.min(VORAUS.monate, s.politik.wahl - monat(p));
+  if (s.geld <= LANDRAT.reich || steuerProblem(p, s, was, satz)) return null;
+  const { einnahme, jetzt } = steuerfolgen(p, SPIELER, was, satz);
+  return s.geld + (dauersaldo({ p, s }) + einnahme - jetzt) * rest < LANDRAT.arm ? null : { text: fuelle(SORGE.senken, { name: steuerwerte(was).name, satz }), aktion: { art: 'steuer', was, satz } };
+}
+
 /** Höchstens eine. null heißt: Es läuft wirklich. */
 export function sorge(p: Partie): Sorge | null {
   if (p.umfang !== 'land' || p.ende) return null;
@@ -42,13 +51,15 @@ export function sorge(p: Partie): Sorge | null {
   const imBau = stromsorge(p, SPIELER)?.art === 'imBau', wort = stand?.sorge?.art === 'wort', jetzt = rot.find(a => a.wert === 'versorgung' || !wort && (a.wert === 'geld' || a.wert === 'strom' && !imBau));
   if (jetzt) return ausAmpel(jetzt, true);
   if (stand?.sorge && stand.sorge.art !== 'strom') {
-    const { art, text, zahl, hilft, wunsch } = stand.sorge, zeile = wunsch && amtszeit(p)?.wuensche.find(w => w.was === wunsch), auf = zeile && zeile.aufgabe, x = auf && ministerVon(s, auf.amt);
+    const { art, text, zahl, hilft, wunsch, thema } = stand.sorge, steuer = wunsch ? undefined : STEUERLISTE.find(x => STEUERTHEMA[x] === thema), gesetz = !wunsch && (thema === 'gesetz' || thema === 'rauch'), zeile = wunsch && amtszeit(p)?.wuensche.find(w => w.was === wunsch), auf = zeile && zeile.aufgabe, x = auf && ministerVon(s, auf.amt);
     return {
       titel: art === 'wort' ? fuelle(SORGE.wort, { was: text, punkte: punkteText(-zahl) }) : fuelle(stand.dann !== null ? SORGE.bald : SORGE.titel, { was: text, punkte: punkteText(Math.max(1, -zahl)) }),
       text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
-      eilt: stand.fehlt > 0 && stand.in <= VORAUS.eilt || wort, zuerst: false, ziel: volk, wert: null, knopf: wunsch ? SORGE.wunsch : SORGE.hin,
+      eilt: stand.fehlt > 0 && stand.in <= VORAUS.eilt || wort, zuerst: false, wert: null,
+      // Der Knopf führt dorthin, wo es sich ändern lässt.
+      ...(steuer ? { ziel: { art: 'staat', reiter: 'steuern', steuer }, knopf: SORGE.steuern } : gesetz ? { ziel: { art: 'staat', reiter: 'parlament' }, knopf: SORGE.gesetze } : { ziel: volk, knopf: wunsch ? SORGE.wunsch : SORGE.hin }),
       // Wer schon etwas tut, lässt es dafür liegen. Das entscheidest du auf dem Wunschzettel.
-      gleich: auf && x && !x.aufgabe ? { text: fuelle(WUNSCHZETTEL.kuemmern, { name: MINISTER[x.wer].kurz }), aktion: { art: 'auftrag', ...auf } } : null,
+      gleich: auf && x && !x.aufgabe ? { text: fuelle(WUNSCHZETTEL.kuemmern, { name: MINISTER[x.wer].kurz }), aktion: { art: 'auftrag', ...auf } } : steuer ? gesenkt(p, s, steuer) : null,
     };
   }
   return rot[0] ? ausAmpel(rot[0], false) : null;

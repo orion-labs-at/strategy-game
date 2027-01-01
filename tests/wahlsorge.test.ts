@@ -19,7 +19,7 @@ import { WERKREGEL, WERKTEXTE, WUNSCH } from '../src/werte/amtszeit';
 import { EREIGNISLISTE, ereigniswerte, type Ereignisart } from '../src/werte/ereignisse';
 import { MELDUNG } from '../src/werte/kabinetttexte';
 import { GESETZLISTE, WAHL } from '../src/werte/politik';
-import { LANDRAT } from '../src/werte/rat';
+import { LANDRAT, SORGE } from '../src/werte/rat';
 import { STEUERREGEL, steuerwerte } from '../src/werte/steuern';
 import { regiere, westpartie } from './amtszeithilfen';
 import { setzeStimmung } from './hilfen';
@@ -70,6 +70,17 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     // Ein Klick, und jemand kümmert sich. Danach steht da, wer.
     expect(spiel.befehl(rat.gleich!.aktion)).toEqual({ ok: true });
     expect([spiel.sorge()!.gleich, spiel.sorge()!.text]).toEqual([null, expect.stringContaining('kümmert sich darum.')]);
+  });
+  it('führt bei einer zu hohen Steuer dorthin, wo du sie senkst, und bietet es gleich an, wenn die Kasse es trägt', () => {
+    const [p, s] = lade(NACHHER), { ueblich } = steuerwerte('verbrauch'), satz = ueblich + STEUERREGEL.schritt;
+    satt(s); setzeStimmung(p, 40); s.steuern.verbrauch = satz + STEUERREGEL.schritt; s.steuerAb.verbrauch = 0; s.amtszeit!.erste = monat(p);
+    for (const b of s.bezirke) b.suchende = 0;
+    expect(wahlstand(p, s)!.sorge).toMatchObject({ art: 'grund', thema: 'brotpreis' });
+    expect(sorge(p)).toMatchObject({ ziel: { art: 'staat', reiter: 'steuern', steuer: 'verbrauch' }, knopf: SORGE.steuern, gleich: { text: `Verbrauchsteuer auf ${satz} % senken`, aktion: { art: 'steuer', was: 'verbrauch', satz } } });
+    expect(fuehreAus(p, 0, sorge(p)!.gleich!.aktion).ok).toBe(true);
+    expect(sorge(p)?.gleich ?? null).toBeNull();
+    s.steuerAb.verbrauch = 0; s.geld = LANDRAT.reich;
+    expect(sorge(p)?.gleich ?? null).toBeNull();
   });
   it('kommt auch, wenn es heute reicht, aber so nicht bleibt', () => {
     const [p, s] = lade(NACHHER);

@@ -1,4 +1,4 @@
-import { EREIGNISREGEL, ereigniswerte, type Ereignisart } from '../werte/ereignisse';
+import { EREIGNISREGEL, ereigniswerte, type Ereignisart, type Folgen } from '../werte/ereignisse';
 import { AKTENREGEL, aktenamt, BLICK, ministerwerte, REGLER, RUECKLAGE, WERTNAMEN, type Amt, type Richtlinie } from '../werte/kabinett';
 import { satz, zitat } from '../werte/themen';
 import { entscheide, kostenProblem, wahlwert } from './ereignisse';
@@ -20,8 +20,14 @@ const gilt = (s: Staat, r: Richtlinie): boolean => besetzte(s).some(b => b.x.ric
 /** Was in der Kasse bleiben soll, gibt auch für eine Akte niemand aus. */
 const bleibt = (s: Staat): number => Math.max(ruecklage(s, true), gilt(s, 'ruecklage') ? RUECKLAGE.richtlinie : 0);
 
+/** Was eine Antwort in der Kasse macht. `genau`: Auch was sie erst Monat für Monat kostet, zählt. Ins Buch kommt das ab dem ersten Wahlsieg. */
+function geldsatz({ geld = 0, laufend }: Folgen, genau: boolean): string {
+  const g = geld || (genau ? laufend?.geld ?? 0 : 0);
+  return g < 0 ? 'Das ist das Geld wert.' : g ? 'Das bringt Geld in die Kasse.' : 'Das kostet kein Geld.';
+}
+
 /** Wie jemand die Antworten sieht, die beste zuerst. Nur was heute geht. Reine Abfrage */
-export function reihung(s: Staat, art: Ereignisart, amt: Amt): { nr: number; wert: number; weil: string }[] {
+export function reihung(s: Staat, art: Ereignisart, amt: Amt, genau = !!s.amtszeit): { nr: number; wert: number; weil: string }[] {
   const x = ministerVon(s, amt)!, w = ministerwerte(x.wer), haltung = aktenamt(art)?.haltung ?? [], sparsam = w.werte.includes('sparsamkeit');
   const blick = { geld: sparsam ? BLICK.geld : 1, lager: w.lager, dauer: w.koennen >= BLICK.dauerAb, nachspiel: w.koennen >= BLICK.nachspielAb };
   const alle = ereigniswerte(art).wahlen.map((wahl, nr) => ({ nr, wahl, t: haltung[nr] ?? null })).filter(y => !kostenProblem(s, y.wahl));
@@ -31,13 +37,13 @@ export function reihung(s: Staat, art: Ereignisart, amt: Amt): { nr: number; wer
   const ohnePolizei = hat('ohnePolizei') ? sieb(alle, y => y.t !== 'ordnung') : alle, bezahlbar = w.geheimnis.art === 'igel' ? sieb(ohnePolizei, y => geld(y) >= -BLICK.igel) : ohnePolizei;
   return sieb(bezahlbar, y => geld(y) >= 0 || s.geld + geld(y) >= bleibt(s)).map(({ nr, wahl, t }) => {
     const passt = !!t && w.werte.includes(t);
-    return { nr, wert: wahlwert(s, wahl, 2, blick) + (passt ? BLICK.haltung[w.koennen] : 0), weil: passt ? `Das passt zu ${WERTNAMEN[t]}.` : (wahl.folgen.geld ?? 0) < 0 ? 'Das ist das Geld wert.' : wahl.folgen.geld ? 'Das bringt Geld in die Kasse.' : 'Das kostet kein Geld.' };
+    return { nr, wert: wahlwert(s, wahl, 2, blick) + (passt ? BLICK.haltung[w.koennen] : 0), weil: passt ? `Das passt zu ${WERTNAMEN[t]}.` : geldsatz(wahl.folgen, genau) };
   }).sort((a, b) => b.wert - a.wert || a.nr - b.nr);
 }
 
 /** Was der zuständige Minister zur offenen Akte rät. null bei leerem Stuhl, bei deinen eigenen Schnapsideen, bei der Armee und in der Sitzung, dort redet jeder selbst */
 export function aktenrat(s: Staat): { amt: Amt; wahl: number; weil: string } | null {
-  const art = s.ereignis?.art, amt = art && art !== 'armee' && !istSitzung(s) ? amtFuer(art) : null, [erste] = amt && ministerVon(s, amt) ? reihung(s, art!, amt) : [];
+  const art = s.ereignis?.art, amt = art && art !== 'armee' && !istSitzung(s) ? amtFuer(art) : null, [erste] = amt && ministerVon(s, amt) ? reihung(s, art!, amt, true) : [];
   return erste ? { amt: amt!, wahl: erste.nr, weil: erste.weil } : null;
 }
 

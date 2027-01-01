@@ -1,7 +1,7 @@
 /* Was dich die nächste Wahl kosten kann, so früh wie möglich gesagt. Nur Abfragen, hier ändert sich nichts. */
 import { WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../werte/amtszeit';
 import { GRUPPENLISTE, STIMMUNG, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL, WAHLVERSPRECHEN, type Versprechen } from '../werte/politik';
-import { fuelle, inMonaten, zitat, punkteText } from '../werte/themen';
+import { fuelle, inMonaten, zitat, punkteText, type Thema } from '../werte/themen';
 import { VORAUS, VORAUSTEXTE as T } from '../werte/rat';
 import { je, klemme } from './felder';
 import { monat } from './kennzahlen';
@@ -43,8 +43,8 @@ export function offenesWort(p: Partie, s: Staat): { was: Versprechen; titel: str
 }
 
 /** Woran es liegt: ein Versprechen, das du gerade brichst, ein Grund aus der Stimmung oder der Strom. `zahl` in Punkten Zustimmung */
-export interface Wahlsorge { art: 'wort' | 'grund' | 'strom'; text: string; hilft: string; zahl: number; /** Geht es um einen Wunsch vom Wunschzettel, steht hier, um welchen */ wunsch: Wunsch | null }
-const alsSorge = ({ text, hilft, zahl }: { text: string; hilft?: string; zahl: number }): Wahlsorge => { const wunsch = WUNSCHLISTE.find(w => WUNSCH[w].grund === text) ?? null; return { art: 'grund', text, hilft: wunsch ? WUNSCH[wunsch].hilft : hilft ?? '', zahl, wunsch }; };
+export interface Wahlsorge { art: 'wort' | 'grund' | 'strom'; text: string; hilft: string; zahl: number; /** Geht es um einen Wunsch vom Wunschzettel, steht hier, um welchen */ wunsch: Wunsch | null; thema?: Thema }
+const alsSorge = ({ text, hilft, zahl, thema }: { text: string; hilft?: string; zahl: number; thema?: Thema }): Wahlsorge => { const wunsch = WUNSCHLISTE.find(w => WUNSCH[w].grund === text) ?? null; return { art: 'grund', text, hilft: wunsch ? WUNSCH[wunsch].hilft : hilft ?? '', zahl, wunsch, ...(thema && { thema }) }; };
 /** Was heute am meisten Zustimmung kostet, auch wenn es trotzdem reicht. null, solange nichts der Rede wert ist */
 export function teuerster(p: Partie, s: Staat): Wahlsorge | null {
   const [x] = landesgruende(p, s).gruende.filter(y => y.zahl <= -VORAUS.grundAb);

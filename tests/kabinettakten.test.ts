@@ -116,6 +116,12 @@ describe('Wem eine Akte gehört', () => {
     }
   });
 
+  it('der Rat sagt nicht „Das kostet kein Geld“, wenn es jeden Monat etwas kostet. Im Buch steht das ab dem ersten Wahlsieg', () => {
+    const p = mit({ finanzen: 'klinkhammer' }), [s] = p.staaten, laib = ereigniswerte('brotpreis').wahlen.findIndex(w => (w.folgen.laufend?.geld ?? 0) < 0), weil = (genau?: boolean) => reihung(s, 'brotpreis', 'finanzen', genau).find(x => x.nr === laib)!.weil;
+    expect([weil(), weil(true)]).toEqual(['Das kostet kein Geld.', 'Das ist das Geld wert.']);
+    s.amtszeit = { nr: 2 } as never;
+    expect(weil()).toBe('Das ist das Geld wert.');
+  });
   it('jeder antwortet nach seinen Werten: Was passt, steht weiter vorn, und verboten bleibt verboten', () => {
     const p = mit({ inneres: 'luettjohann' }), [s] = p.staaten, art: Ereignisart = 'schwarzmarkt', { haltung } = aktenamt(art)!;
     expect(haltung).toContain('ordnung');

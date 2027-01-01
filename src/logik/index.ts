@@ -8,7 +8,7 @@ export { bezirkslage, hausstufe, lebensstandard, raumVon, type Bezirkslage } fro
 export { landflaeche } from './gebiet';
 export { stadtBei, stadtlagen, STAEDTE, type Stadtlage } from './szenario';
 export { arbeitsfaehig, gesetzfaktor, monatsfaktor, schritteProMonat, sekundenProMonat } from './zeit';
-export { amWahltag, buendle, duellprobe, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, geflunkert, gegenlauf, gegnerkosten, hofbezirk, istBelegt, istErledigt, istSorge, istStation, istVomTisch, istVon, landesecho, missstaende, missstand, mitbringsel, ofenvorrat, redengrund, schonWieder, stichwort, vorwurfsgrund, zuHalbieren, type Duellausgang } from './gegner';
+export { STEUERTHEMA, amWahltag, buendle, duellprobe, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, geflunkert, gegenlauf, gegnerkosten, hofbezirk, istBelegt, istErledigt, istSorge, istStation, istVomTisch, istVon, landesecho, missstaende, missstand, mitbringsel, ofenvorrat, redengrund, schonWieder, stichwort, vorwurfsgrund, zuHalbieren, type Duellausgang } from './gegner';
 export { wortGilt } from './wort';
 export { antragProblem, haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
