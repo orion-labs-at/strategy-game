@@ -8,6 +8,12 @@ import { Schonfrist } from '../src/oberflaeche/dom';
 import { arme, koerper, ministerbild } from '../src/oberflaeche/minister';
 import { PLATZ, tischbild } from '../src/oberflaeche/buero/tischbild';
 import { AEMTER, AMTLISTE, BEWERBER, MINISTER, MINISTERLISTE, neuesSpiel, type Befehl, type Blase, type Kabinettsansicht, type Spiel } from '../src/schnittstelle';
+import { kabinett } from '../src/kabinettsicht';
+import { fuehreAus, monat, schritt, type Partie } from '../src/logik';
+import { mithilfe, sorge } from '../src/sorgensicht';
+import { HEIMAT, STREIT } from '../src/werte/krieg';
+import { STREITRAT, STREITSTIMMEN } from '../src/werte/streittexte';
+import { mitArmee, spieleWeg } from './nachhallhilfen';
 import { Element, seite } from './seite';
 
 beforeEach(() => { vi.stubGlobal('document', seite); vi.stubGlobal('Element', Element); vi.stubGlobal('window', { addEventListener: () => {} }); });
@@ -205,4 +211,30 @@ it('Rücktritt und geschaffte Aufgabe heißen so, wie die Oberfläche sie sucht'
   expect(lies('kabinettsicht.ts')).toContain('wirft hin.');
   expect(lies('logik/auftraege.ts')).toContain(' hat es geschafft: ');
   expect(lies('oberflaeche/ende.ts')).toContain("' hat es geschafft: '");
+});
+
+describe('Streit und Heimkehr am Kabinettstisch', () => {
+  /** Ohne alles, was vorher dran wäre: offene Fragen, Ärger, Abmachungen und leere Kasse */
+  const nurStreit = (p: Partie): Blase | null => { const q = JSON.parse(JSON.stringify(p)) as Partie, [s] = q.staaten; s.geld = 9000; s.politik.antrag = null; s.kabinett!.buch = []; for (const x of Object.values(s.kabinett!.stuehle)) if (x) { x.frage = null; x.treue = 90; x.abgabe = 'ichSelbst'; } return kabinett(q)!.blase; };
+  const gespannt = (): Partie => spieleWeg(mitArmee(), 'krieg', 0, () => {}, q => q.krieg?.vorlauf?.stufe === 'spannung'), weiter = (p: Partie, monate: number): Partie => { for (let i = 0; i < monate * 96; i++) { p.staaten[0].geld = 500; schritt(p); } return p; };
+  const setze = (p: Partie, amt: 'inneres' | 'wirtschaft', wer: string): void => { p.staaten[0].kabinett!.stuehle[amt]!.wer = wer as never; };
+  it('Inneres zeigt zwei Monate lang auf die Schranke, wenn du forderst, und nur, wenn dort jemand sitzt', () => {
+    const p = gespannt();
+    for (const wer of ['reuschling', 'luettjohann', 'wershoven'] as const) { setze(p, 'inneres', wer); expect(nurStreit(p), wer).toEqual({ amt: 'inneres', schluessel: 'streit', text: STREITSTIMMEN[wer].spannung, knoepfe: [{ text: 'Ansehen', aktion: 'streit' }, { text: 'Später', aktion: 'weg' }] }); }
+    const leer = JSON.parse(JSON.stringify(p)) as Partie; leer.staaten[0].kabinett!.stuehle.inneres = null as never; expect(nurStreit(leer)?.schluessel).not.toBe('streit');
+    const redet = JSON.parse(JSON.stringify(p)) as Partie; expect(fuehreAus(redet, 0, { art: 'krieg', befehl: { art: 'kurs', kurs: 'reden' } }).ok).toBe(true); expect(nurStreit(redet)?.schluessel).not.toBe('streit');
+    expect(nurStreit(weiter(p, 1))?.schluessel).toBe('streit'); expect(nurStreit(weiter(p, 1))?.schluessel).not.toBe('streit');
+  });
+  it('Wirtschaft sagt es, wenn die Verwundeten daheim sind, im selben Monat und im nächsten', () => {
+    const p = spieleWeg(mitArmee(), 'krieg', 0), heim = p.krieg!.ende!.heimkehrer[0].monat; expect(heim).toBe(p.krieg!.ende!.monat + HEIMAT.verwundete);
+    const da: number[] = []; while (monat(p) < heim + 3) { weiter(p, 1); for (const wer of ['vahrenkamp', 'brosig', 'rieblinger'] as const) { setze(p, 'wirtschaft', wer); const b = nurStreit(p); if (b?.schluessel === 'heimkehr') { da.push(monat(p)); expect(b).toMatchObject({ amt: 'wirtschaft', text: STREITSTIMMEN[wer].heim.replace('{n}', String(HEIMAT.suchende)), knoepfe: [{ text: 'Gut', aktion: 'weg' }] }); } } }
+    expect(da).toEqual([heim, heim, heim, heim + 1, heim + 1, heim + 1]);
+  });
+  it('die Beraterin rät zum Fordern, wenn eine neue Division es möglich macht, und nie neben etwas Dringendem', () => {
+    const p = spieleWeg(mitArmee(), 'uebergabe', 0, () => {}, q => q.staaten[0].wehr!.divisionen === STREIT.hoechstens / 5), x = sorge(p)!;
+    expect(x).toEqual({ titel: STREITRAT.titel, text: expect.stringMatching(/hast du \d+ Verbände\. Mit Reservisten sind es \d+/), knopf: STREITRAT.knopf, eilt: false, zuerst: false, ziel: { art: 'streit' }, wert: null, gleich: null, dein: true }); expect(mithilfe(p, x, [])).toBeNull();
+    const not = JSON.parse(JSON.stringify(p)) as Partie; not.staaten[0].vorrat.nahrung = 0; not.staaten[0].hunger = 0.6; expect(sorge(not)).toMatchObject({ wert: 'versorgung', eilt: true });
+    const ohne = JSON.parse(JSON.stringify(p)) as Partie; delete ohne.krieg; expect(sorge(ohne)?.ziel?.art).not.toBe('streit');
+    expect(sorge(weiter(p, 2))?.ziel?.art).not.toBe('streit');
+  });
 });

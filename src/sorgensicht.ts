@@ -13,6 +13,7 @@ import { anzahlText, fuelle, gross, imBezirk, inMonaten, punkteText, THEMEN } fr
 import { WAREN } from './werte/waren';
 import { amtszeit } from './amtszeitsicht';
 import { ampel, warum, type Kernwert } from './lagesicht';
+import { streitrat } from './streitsicht';
 import { zielVon, type Beraterziel, type Beratung } from './weltsicht';
 
 export interface Sorge {
@@ -146,6 +147,8 @@ export function sorge(p: Partie): Sorge | null {
   // Steht das nächste Kraftwerk schon im Bau, ist der Strom kein Grund, alles andere zu verschweigen.
   const imBau = stromsorge(p, SPIELER)?.art === 'imBau', wort = stand?.sorge?.art === 'wort', jetzt = rot.find(a => a.wert === 'versorgung' || !wort && (a.wert === 'geld' || a.wert === 'strom' && !imBau));
   if (jetzt) return ausAmpel(jetzt, true);
+  // Mit einer neuen Division ändert sich, was Fordern bringt. Das sagt sie zwei Monate lang, danach steht es nur noch auf der Karte.
+  const rat = streitrat(p); if (rat) return { ...rat, eilt: false, zuerst: false, ziel: { art: 'streit' }, wert: null, gleich: null, dein: true };
   if (stand?.sorge && stand.sorge.art !== 'strom') {
     const gesetzZu = ({ text, wunsch, thema }: Wahlsorge): Gesetz | undefined => wunsch === 'freizeit' ? 'arbeitszeit' : wunsch ? undefined : thema === 'rauch' ? 'auflagen' : thema === 'gesetz' ? GESETZLISTE.find(g => text.startsWith(`${gesetzwerte(g).name}:`)) : undefined;
     const wegZu = (x: Wahlsorge): Gesetzesweg | undefined => { const g = gesetzZu(x); return g && gesetzesweg(p, s, g, !!x.wunsch || x.thema === 'rauch'); };
