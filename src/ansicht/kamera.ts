@@ -7,6 +7,8 @@ const BLICKWINKEL = 26;
 const NORDEN = 0.32;
 /** Höhe der gedachten Ebene, an der die Maus die Karte greift */
 const GREIFHOEHE = 0.3;
+/** So viel vom halben Bild darf von weit weg über den Kartenrand hinaus zeigen. Sonst schiebt man das Land aus dem Bild und sieht nur noch Tisch. */
+const UEBER_DEN_RAND = 0.5;
 
 export interface Punkt { x: number; y: number }
 
@@ -155,9 +157,14 @@ export class Kamera {
 
   private halte(): void { this.anker = null; this.sprung = null; this.ziel.entfernung = this.entfernung; }
 
+  /** Nah dran darf die Bildmitte bis an den Kartenrand. Je weiter weg, desto näher bleibt sie an der Kartenmitte. */
+  private inGrenzen(x: number, y: number): Punkt {
+    const weg = Math.min(this.breite, this.hoehe) / 2 / this.massstab * UEBER_DEN_RAND * MathUtils.smoothstep(this.weite, 0.35, 0.85), klemme = (n: number, felder: number): number => { const rand = Math.min(weg, (felder - 1) / 2); return MathUtils.clamp(n, rand, felder - 1 - rand); };
+    return { x: klemme(x, this.felder), y: klemme(y, this.rahmen.tief) };
+  }
+
   private setze(x: number, y: number): void {
-    this.x = MathUtils.clamp(x, 0, this.felder - 1);
-    this.y = MathUtils.clamp(y, 0, this.rahmen.tief - 1);
+    Object.assign(this, this.inGrenzen(x, y));
     this.stelle();
   }
 
@@ -167,13 +174,14 @@ export class Kamera {
     if (Math.abs(this.ziel.entfernung - this.entfernung) > 0.005) { this.entfernung += (this.ziel.entfernung - this.entfernung) * zug; bewegt = true; }
     if (Math.abs(this.ziel.drehung - this.drehung) > 0.0005) { this.drehung += (this.ziel.drehung - this.drehung) * zug; bewegt = true; }
     if (this.sprung) {
-      this.x += (this.sprung.x - this.x) * zug;
-      this.y += (this.sprung.y - this.y) * zug;
-      if (Math.hypot(this.sprung.x - this.x, this.sprung.y - this.y) < 0.02) this.sprung = null;
+      const hin = this.inGrenzen(this.sprung.x, this.sprung.y);
+      this.x += (hin.x - this.x) * zug;
+      this.y += (hin.y - this.y) * zug;
+      if (Math.hypot(hin.x - this.x, hin.y - this.y) < 0.02) this.sprung = null;
       bewegt = true;
     }
     if (!bewegt) return;
-    this.stelle();
+    if (this.sprung) this.stelle(); else this.setze(this.x, this.y);
     if (this.anker) {
       const jetzt = this.feldUnter(this.anker.schirm.x, this.anker.schirm.y);
       this.setze(this.x + this.anker.feld.x - jetzt.x, this.y + this.anker.feld.y - jetzt.y);

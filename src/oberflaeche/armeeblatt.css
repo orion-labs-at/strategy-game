@@ -54,6 +54,7 @@ body:has(.armeeblatt:not([hidden])) .akte-grund { position: fixed; z-index: 8; b
 .akte.armeeblatt .ar-nimm:is(.offen, :disabled) { border-color: #a89a70; background: #ddd1ac; color: #6b6040; }
 
 /* Niedriges Fenster: weniger Luft, dieselbe Schrift */
+.akte.armeeblatt .ar-unten { display: none; }
 @media (max-height: 760px) {
   .ar-seite { padding: 1.4rem 2.4rem 0.8rem; }
   .akte.armeeblatt h2 { margin: 1rem 0 0.5rem; font-size: 3.1rem; }
@@ -64,6 +65,7 @@ body:has(.armeeblatt:not([hidden])) .akte-grund { position: fixed; z-index: 8; b
 }
 /* Schmal: erst der Brief, dann die Antworten. Dass unten noch etwas kommt, zeigt der ausgeblendete Rand. */
 @media (max-width: 1150px) {
+  .akte.armeeblatt .ar-unten { display: block; margin-bottom: 0.8rem; color: var(--leise); font-weight: 600; }
   .ar-bogen { background: var(--faser), #f5efdd; }
   .armeeblatt .ar-mitte { grid-template-columns: 1fr; align-content: start; }
   .ar-stimmen { flex: none; }

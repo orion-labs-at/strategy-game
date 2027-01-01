@@ -148,6 +148,22 @@ describe('Aufgaben und Fragen', () => {
     expect(p.da()).toBe(true);
   });
 
+  it('ohne Frist schrumpft die Blase nach einem Monat zu einem Zeichen am Gesicht, und ein Klick darauf holt sie zurück', () => {
+    const p = leiste(mit(hinweis)), zeichen = (): Element[] => p.l.wurzel.alle('kl-ruf').filter(x => x.text === '!');
+    p.monat.monat = 1;
+    expect([p.da(), zeichen().length]).toEqual([true, 0]);
+    p.monat.monat = 2;
+    expect(p.da()).toBe(true);
+    p.monat.monat = 3;
+    expect([p.da(), zeichen().length, p.x.offen]).toEqual([false, 1, null]);
+    p.l.wurzel.alle('kl-kopf').find(x => x.text.includes('!'))!.onclick!();
+    expect([p.da(), zeichen().length, p.x.offen]).toEqual([true, 0, null]);
+    // Was eine Frist hat, bleibt stehen.
+    const f = leiste(mit({ ...hinweis, schluessel: 'wort:Brot' }));
+    f.da(); f.monat.monat = 5;
+    expect(f.da()).toBe(true);
+  });
+
   it('„Nächste Aufgabe“ klappt gleich den richtigen Kopf auf', () => {
     const p = leiste(mit({ amt: 'inneres', schluessel: 'fertig', text: 'Der Fall ist abgeschlossen. Geschafft: Gewinn sie zurück.', knoepfe: [{ text: 'Nächste Aufgabe', aktion: 'aufgabe' }, { text: 'Später', aktion: 'weg' }] }));
     expect(p.da()).toBe(true);

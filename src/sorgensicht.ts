@@ -102,6 +102,7 @@ function einmal(titel: string, text: string): string {
   return text.split(/(?<=[a-zäöüß%][.!]) (?=[A-ZÄÖÜ„])/).filter(x => { const kern = x.replace(/[.!]$/, ''); return !da.has(kern) && !!da.add(kern); }).join(' ');
 }
 
+const BROTKETTE: readonly string[] = ['bauernhof', 'muehle', 'baeckerei'];
 /** Was du selbst tun kannst, wenn kein Minister frei ist oder er es allein nicht schafft: der beste Rat vom Schreibtisch, den die Kasse heute trägt, sonst der, auf den du sparst. Geht das Geld aus, nur, was welches bringt oder spart. */
 export function mithilfe(p: Partie, x: Sorge, alle: readonly Vorschlag[]): Beratung | null {
   const s = p.staaten[SPIELER], klamm = x.wert === 'geld', zuSpaet = !x.wert && !p.frei && s.politik.wahl - monat(p) <= VORAUS.bauschluss;
@@ -117,7 +118,8 @@ export function mithilfe(p: Partie, x: Sorge, alle: readonly Vorschlag[]): Berat
   const vorn = x.knopf === SORGE.wunsch ? alle.filter(y => y.problem === 'gueter') : [], liste = [...vorn, ...alle].filter(passt), traegt = (y: Vorschlag): boolean => klamm || s.geld - y.geld >= LANDRAT.arm, v = liste.find(y => traegt(y) && !fehltDafuer(s, y.kosten, y.geld)) ?? liste[0];
   if (!v) return null;
   const fehlt = fehltDafuer(s, v.kosten, v.geld) ?? (traegt(v) ? null : SORGE.sparen);
-  return { text: v.text, grund: fuelle(fehlt ? SORGE.naechstes : SORGE.selbst, { grund: v.grund }), dringend: false, fehlt, ziel: zielVon(p, v.aktion), aktion: v.aktion };
+  const kette = v.aktion.art === 'bauen' && BROTKETTE.includes(v.aktion.typ) ? ` ${SORGE.kette}` : '';
+  return { text: v.text, grund: `${fuelle(fehlt ? SORGE.naechstes : SORGE.selbst, { grund: v.grund })}${kette}`, dringend: false, fehlt, ziel: zielVon(p, v.aktion), aktion: v.aktion };
 }
 
 /** Höchstens eine. null heißt: Es läuft wirklich. */

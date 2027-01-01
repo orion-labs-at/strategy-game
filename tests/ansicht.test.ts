@@ -28,6 +28,18 @@ const laufe = (k: Kamera): void => { for (let i = 0; i < 200; i++) k.aktualisier
 const STADTNAMEN = neuesSpiel(7).karte().staedte.map(s => s.name);
 
 describe('Kamera', () => {
+  it('fährt nah dran bis an den Kartenrand, von weit weg aber nicht ins Leere', () => {
+    const k = new Kamera(60), rechts = (entfernung: number): number => { k.richteAus(true); k.fahreZu(30, 30, entfernung, true); k.schiebe(1e6, 0); laufe(k); return k.x; };
+    k.groesse(1440, 900);
+    expect(rechts(ENTFERNUNG.min)).toBeCloseTo(59);
+    expect(rechts(ENTFERNUNG.max)).toBeLessThan(50);
+    // Wer am Rand steht und herauszoomt, landet wieder über dem Land, ohne Sprung danach.
+    rechts(ENTFERNUNG.min); k.zoome(0.01); laufe(k);
+    const { x } = k; k.schiebe(0, 0);
+    expect(x).toBeLessThan(50); expect(k.x).toBeCloseTo(x, 3);
+    k.springeZu(59, 59); laufe(k);
+    expect(k.x).toBeLessThan(50); expect(k.wohin.x).toBeCloseTo(k.x, 3);
+  });
   it('rechnet Felder in Bildpunkte und wieder zurück', () => {
     const k = kamera();
     for (const [x, y] of [[30, 30], [25.5, 33], [34, 27.25]]) {

@@ -1,7 +1,7 @@
 /** Das Blatt zur Armeefrage, die Zeile im Haushalt und die Auskunft am Feld bei Bremen. Ernst und ohne Witz. Zahlen und Stimmen stehen in amtszeit.ts. */
 
 export const ARMEEBLATT = {
-  dafuer: 'Dafür', dagegen: 'Dagegen', antwort: 'Deine Antwort',
+  dafuer: 'Dafür', dagegen: 'Dagegen', antwort: 'Deine Antwort', /** In schmalen Fenstern liegen beide Seiten untereinander. */ unten: 'Die Antworten stehen weiter unten auf dem Blatt.',
   westen: 'Die Westmächte', stand: ['Sie sind noch nicht überzeugt: {n} von 100, nötig sind {noetig}.', 'Sie sind überzeugt: {n} von 100, nötig sind {noetig}.'], anfang: 'Ausgangslage', marke: '{n} nötig',
   waehle: 'Wähl eine Antwort', nimm: 'Ich antworte: {antwort}', weglegen: 'Brief weglegen', zurueck: 'Es bleibt, wie es ist',
   uhr: 'Die Uhr steht so lange.', frist: 'Ohne Antwort gilt {antwort}.',

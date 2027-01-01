@@ -16,7 +16,7 @@ import { GRUNDPREIS } from './werte/handel';
 import { STADTSTILE } from './werte/innenstadt';
 import { AMPEL, AMPELNAMEN, HILFT, LAGE, type Kernwert, type Wertfrage } from './werte/lage';
 import { briefwerte } from './werte/leserbriefe';
-import { gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEIEN, VERSPRECHEN, WAHL } from './werte/politik';
+import { gesetzwerte, GRUPPEN, GRUPPENLISTE, LADENGRUND, PARTEIEN, VERSPRECHEN, WAHL } from './werte/politik';
 import { VORAUSTEXTE } from './werte/rat';
 import { STROM } from './werte/regionen';
 import { ideeZu, schnapswerte } from './werte/schnapsideen';
@@ -65,12 +65,17 @@ export function warum(p: Partie, wert: Wertfrage): Warum {
 }
 
 const zehntel = (n: number): number => Math.round(n * 10) / 10;
+/** Ist der Wunsch nach vollen Läden erfüllt, sagen er und die Ware im Laden dasselbe. Dann steht es als eine Zeile da. */
+function eineZeileLaeden<T extends { text: string; zahl: number }>(gruende: T[]): T[] {
+  const wunsch = gruende.find(x => x.text === WUNSCH.laeden.grund && x.zahl > 0), ware = wunsch && gruende.find(x => LADENGRUND.includes(x.text) && x.zahl > 0);
+  return ware ? gruende.filter(x => x !== wunsch).map(x => x === ware ? { ...x, text: WUNSCH.laeden.titel, zahl: x.zahl + wunsch!.zahl } : x).sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl)) : gruende;
+}
 /**
  * Aus Gründen werden Zeilen, die sich auch gerundet genau zu `summe` addieren: das Stärkste zuerst, dann der Rest, was noch unterwegs ist und das Grundvertrauen.
  * Warum-Karte und Wahlabend zeigen dieselbe Rechnung.
  */
-function stimmungszeilen(summe: number, r: { grundwert: number; gruende: { text: string; zahl: number; hilft?: string; immer?: boolean; posten?: { text: string; zahl: number }[] }[]; unterwegs: number; tag?: number }): Warumzeile[] {
-  const zeile = (text: string, zahl: number, art: Warumzeile['art'], hilft: string | null = null): Warumzeile => ({ text, zahl: zehntel(zahl), anzeige: mitVorzeichen(zahl), gut: zahl > 0, hilft, art });
+function stimmungszeilen(summe: number, { gruende: alle, ...r0 }: { grundwert: number; gruende: { text: string; zahl: number; hilft?: string; immer?: boolean; posten?: { text: string; zahl: number }[] }[]; unterwegs: number; tag?: number }): Warumzeile[] {
+  const zeile = (text: string, zahl: number, art: Warumzeile['art'], hilft: string | null = null): Warumzeile => ({ text, zahl: zehntel(zahl), anzeige: mitVorzeichen(zahl), gut: zahl > 0, hilft, art }), r = { ...r0, gruende: eineZeileLaeden(alle) };
   const wichtig = r.gruende.filter(x => x.immer || Math.abs(x.zahl) >= LAGE.stimmungAb), fest = wichtig.filter(x => x.posten), platz = LAGE.zeilen - 3 - (r.tag === undefined ? 0 : 1) - fest.length, frei = wichtig.filter(x => !x.posten).slice(0, platz);
   // Die Zeilen der Gegenseite stehen immer da, notfalls statt der letzten, die noch Platz hätte.
   const oben = wichtig.filter(x => fest.includes(x) || frei.includes(x)).map(x => ({ ...zeile(x.text, x.zahl, 'grund', x.zahl > 0 ? null : x.hilft), ...(x.posten && { posten: x.posten.map(y => zeile(y.text, y.zahl, 'grund')) }) }));

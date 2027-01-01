@@ -37,7 +37,7 @@ export function armeeblatt(e: Entscheidung, f: Armeefrage, l: Blattlage, tu: Bla
       h('div', { class: 'akte-mitte ar-mitte', 'data-merk': 'mitte' },
         h('div', { class: 'ar-seite' },
           h('p', { class: 'ar-kopf' }, h('span', {}, a ? `${a.name}, ${a.amt}` : l.datum), a && h('span', {}, `${a.ort}, ${l.datum}`)),
-          h('h2', {}, e.titel), h('p', { class: 'ar-brief' }, e.text),
+          h('h2', {}, e.titel), h('p', { class: 'ar-unten' }, T.unten), h('p', { class: 'ar-brief' }, e.text),
           h('div', { class: 'ar-stimmen' }, ...[true, false].map(ja => h('section', {}, h('h3', {}, ja ? T.dafuer : T.dagegen), ...f.stimmen.filter(s => s.dafuer === ja).map(stimme)))),
           westmaechte(f)),
         h('div', { class: 'ar-seite' },

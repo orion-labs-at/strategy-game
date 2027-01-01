@@ -261,6 +261,9 @@ export const WAHLVERSPRECHEN = {
 /** „Keine neue Steuer“ ist nur dann ein Versprechen, wenn die Kasse unter `kasse` liegt oder im Monat weniger als `saldo` übrig bleibt. */
 export const STEUERDRUCK = { kasse: 80, saldo: 5 };
 
+/** So heißt es in der Stimmung, wenn die Läden voll sind oder sich langsam füllen */
+export const LADENGRUND: readonly string[] = ['Volle Läden', 'Wieder Ware in den Läden'];
+
 /**
  * Wie stark die Ursachen auf die Stimmung wirken, in Punkten auf den Zielwert.
  * Arbeiter, Bauern und Unternehmer haben eigene Sorgen, einiges teilen sie.

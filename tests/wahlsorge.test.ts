@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { alsText, ausText, fuehreAus, haltungen, landrat, ministerVon, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, fuehreAus, haltungen, landesgruende, landrat, ministerVon, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
 import { antreten } from '../src/logik/amtszeit';
 import { fragtNebenbei, kabinettWoche, vorhaben } from '../src/logik/kabinett';
 import { besterAntrag } from '../src/logik/landrat';
@@ -14,7 +14,7 @@ import { neuesSpiel } from '../src/schnittstelle';
 import { mithilfe, sorge } from '../src/sorgensicht';
 import { kabinett } from '../src/kabinettsicht';
 import { amtszeit } from '../src/amtszeitsicht';
-import { ampel, wahlabend, zeitleiste } from '../src/lagesicht';
+import { ampel, wahlabend, warum, zeitleiste } from '../src/lagesicht';
 import { handelsansicht, landberatung } from '../src/weltsicht';
 import { WERKREGEL, WERKTEXTE, WUNSCH } from '../src/werte/amtszeit';
 import { EREIGNISLISTE, ereigniswerte, type Ereignisart } from '../src/werte/ereignisse';
@@ -203,6 +203,14 @@ describe('Was „Bleibt alles so“ heißt', () => {
     satt(s); setzeStimmung(p, 47); s.politik.wahl = monat(p) + 1;
     expect(wahlstand(p, s)).toMatchObject({ dann: null, text: expect.not.stringContaining('Bleibt alles so') });
   });
+});
+
+it('der erfüllte Wunsch nach vollen Läden und die Ware im Laden stehen in einer Zeile', () => {
+  const [p, s] = lade(NACHHER);
+  s.amtszeit!.erste = monat(p) - 30; s.politik.gueter = 0.9;
+  const { zeilen } = warum(p, 'stimmung'), alle = zeilen.flatMap(z => [z, ...z.posten ?? []]).filter(z => /olle Läden|Ware in den Läden/.test(z.text)), roh = landesgruende(p, s).gruende.filter(x => x.text === WUNSCH.laeden.grund || x.text === WUNSCH.laeden.titel);
+  expect([roh.length, alle.map(z => z.text)]).toEqual([2, ['Volle Läden']]);
+  expect(alle[0].zahl).toBeCloseTo(roh.reduce((n, x) => n + x.zahl, 0), 0);
 });
 
 describe('Der Umsturz', () => {

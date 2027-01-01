@@ -5,7 +5,7 @@ export const BERATERIN = { name: 'Elsbeth Wiegand', amt: 'Staatssekretärin für
 /** Ohne eigenen Rat, solange es zum Wahlsieg nicht reicht */
 export const SORGE = { titel: 'Das kostet uns {punkte}: „{was}“', bald: 'Das kostet uns bald {punkte}: „{was}“', wort: '{was}: sonst kostet es {punkte} bei allen',
   umsturz: 'Umsturz {wann}', umsturzText: 'Nur {n} von 100 sind noch für dich. Ab {ab} ist die Gefahr vorbei.{grund}', umsturzGrund: ' Am teuersten ist „{was}“. {hilft}',
-  kasse: 'In der Kasse liegen {n} Geld.', selbst: 'Das kannst du selbst tun. {grund}', naechstes: 'Das kommt als Nächstes. {grund}', sparen: 'Spar noch ein wenig, sonst ist die Kasse danach leer.',
+  kasse: 'In der Kasse liegen {n} Geld.', selbst: 'Das kannst du selbst tun. {grund}', naechstes: 'Das kommt als Nächstes. {grund}', /** Damit nicht jeden Monat überraschend das nächste Glied fehlt */ kette: 'Satt wird das Land nur mit allen dreien: Bauernhof, Mühle und Bäckerei.', sparen: 'Spar noch ein wenig, sonst ist die Kasse danach leer.',
   /** Ein Gesetz auf dem Weg durchs Parlament */
   weg: {
     eine: 'fehlt {davor}eine Stimme', viele: 'fehlen {davor}{n} Stimmen', laeuft: 'Das Parlament stimmt {wann} ab. Es {stimmen}.', reicht: 'Das Parlament stimmt {wann} ab, und die Stimmen reichen.',

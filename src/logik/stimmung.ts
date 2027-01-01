@@ -1,7 +1,7 @@
 import { DANK, MUEDE, NEUBAU, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../werte/amtszeit';
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { innenstadtpreis, STADTSTILE, STILLISTE, type Stadtstil } from '../werte/innenstadt';
-import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, WAHL, type Anteile, type Gesetz, type Gruppe, type Stufe } from '../werte/politik';
+import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, LADENGRUND, PARLAMENT, STIMMUNG, STREIK, URSACHEN, WAHL, type Anteile, type Gesetz, type Gruppe, type Stufe } from '../werte/politik';
 import { aufgabeGegen } from '../werte/kabinett';
 import { LANDRAT } from '../werte/rat';
 import { STROMAUSFALL } from '../werte/lage';
@@ -136,7 +136,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     alle('rauch', 'Rauch aus den Kraftwerken', U.rauchTrifft, -rauch);
     const besser = stufe - erwartet;
     alle('wohnen', besser >= 0 ? 'Gute Wohnungen' : 'Warten auf bessere Wohnungen', U.wohnen, besser);
-    for (const g of GRUPPENLISTE) { const wert = q.gueter * U.gueter[g] - gewohnt * U.gewohnt[g]; an(g, 'gueter', g === 'unternehmer' ? wert < 0 ? 'Kaum Ware zu verkaufen' : 'Die Läden verkaufen gut' : wert < 0 ? 'Leere Läden' : q.gueter >= U.gueterVoll ? 'Volle Läden' : 'Wieder Ware in den Läden', wert); }
+    for (const g of GRUPPENLISTE) { const wert = q.gueter * U.gueter[g] - gewohnt * U.gewohnt[g]; an(g, 'gueter', g === 'unternehmer' ? wert < 0 ? 'Kaum Ware zu verkaufen' : 'Die Läden verkaufen gut' : wert < 0 ? 'Leere Läden' : LADENGRUND[q.gueter >= U.gueterVoll ? 0 : 1], wert); }
     for (const t of STEUERLISTE) { const w = steuerwerte(t), satz = s.steuern[t]; for (const g of GRUPPENLISTE) an(g, t === 'lohn' ? 'lohnsteuer' : t === 'gewinn' ? 'gewinnsteuer' : 'brotpreis', satz > w.ueblich ? w.hoch : w.tief, steuerlaune(t, satz, g)); }
     for (const k of GESETZLISTE) {
       const { stufen, name } = gesetzwerte(k), w = q.wechsel[k], anteil = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1, jetzt = q.gesetze[k], rest = dankrest(p, s, k, jetzt);
