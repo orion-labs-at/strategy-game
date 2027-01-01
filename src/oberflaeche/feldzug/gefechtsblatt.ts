@@ -15,7 +15,7 @@ export function davorblatt(g: Gelegenheit, fehler: string, tu: Davorgriff): HTML
   return h('section', { class: 'papier fz-blatt fz-gefecht', role: 'dialog', 'aria-label': V.kopf, tabindex: -1, 'data-merk': 'davor' },
     h('small', { class: 'fz-lasche', 'data-merk': 'lasche' }, V.kopf), h('h2', {}, fuelle(V.titel, { o: g.name })), h('p', {}, g.satz),
     h('ul', { class: 'fz-trupp', 'aria-label': V.deine }, ...g.leute.map(v => h('li', {}, artbild(v.art), h('b', {}, v.name), h('span', { class: v.matt ? 'matt' : '' }, v.matt ? `▼ ${v.staerke}` : String(v.staerke))))), g.leute.some(v => v.matt) && h('small', {}, V.schwach),
-    h('dl', {}, ...zeile(V.worum, g.worum), ...zeile(V.dauer, fuelle(V.minuten, { n: g.minuten })), ...zeile(V.sieg, dann >= 100 ? V.faellt : fuelle(V.voran, { a: jetzt, b: dann })), ...zeile(V.niederlage, V.bricht), ...zeile(V.immer, `${V.fehlt} ${g.folge}`)),
+    h('dl', {}, ...zeile(V.worum, g.worum), ...zeile(V.dauer, fuelle(V.minuten, { n: g.minuten })), ...zeile(V.sieg, dann >= 100 ? V.faellt : fuelle(V.voran, { a: jetzt, b: dann })), ...zeile(V.niederlage, V.bricht), ...zeile(V.immer, V.fehlt)),
     h('p', { class: 'fz-sonst' }, fuelle(V.sonst, { g: g.general })),
     fehler && h('p', { class: 'fz-nein', role: 'alert', 'data-merk': 'nein' }, fehler),
     h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'taste haupt', 'data-merk': 'weiter', onclick: tu.weiter }, V.weiter, h('kbd', { title: 'Enter' }, '⏎')), h('button', { class: 'taste', 'data-merk': 'doch', onclick: tu.doch }, GEFECHTSWORTE.doch), h('small', {}, V.steht)));

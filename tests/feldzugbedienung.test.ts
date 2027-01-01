@@ -171,7 +171,7 @@ describe('Selbst führen', () => {
 
   it('sagt vorher, worum es geht, wie lange es dauert, was auf dem Spiel steht und wer es sonst macht', () => {
     const { tu, rufe } = griff<Parameters<typeof davorblatt>[2]>(), e = bau(davorblatt(g, '', tu)), W = GEFECHTSWORTE.davor;
-    expect(e.text).toContain('acht Minuten'); expect(e.text).toContain(g.worum); expect(e.text).toContain(fuelle(W.sonst, { g: g.general })); expect(e.text).toContain('nur einmal'); expect(e.text).toContain(W.bricht); expect(e.text).not.toMatch(/undefined|NaN|\{\w+\}/);
+    expect(e.text).toContain('acht Minuten'); expect(e.text).toContain(g.worum); expect(e.text).toContain(fuelle(W.sonst, { g: g.general })); expect(e.text).toContain('nur einmal'); expect(e.text).toContain(W.fehlt); expect(e.text).toContain(W.bricht); expect(e.text).not.toMatch(/undefined|NaN|\{\w+\}/);
     expect(e.alle('li')).toHaveLength(g.wir); for (const v of g.leute) expect(e.text).toContain(v.name); expect(haupt(e)).toHaveLength(1);
     knopf(e, 'weiter').onclick!(); knopf(e, 'doch').onclick!(); expect(rufe).toEqual([['weiter'], ['doch']]);
     /* Wem Nachschub fehlt, steht mit der Stärke da, mit der er wirklich kämpft. */

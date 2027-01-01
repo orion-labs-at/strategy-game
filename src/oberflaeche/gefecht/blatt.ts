@@ -66,6 +66,6 @@ export class Blatt {
       h('table', {}, h('thead', {}, h('tr', {}, h('td', {}), h('th', { scope: 'col' }, SCHLUSS.du), h('th', { scope: 'col' }, SCHLUSS.gegner))), h('tbody', {}, zeile(SCHLUSS.ausgefallen, b.ausgefallen.map(String)), zeile(SCHLUSS.gefangen, b.gefangen.map(String)), zeile(SCHLUSS.gewichen, [von(0), von(1)]))),
       h('p', { class: 'ernst' }, h('b', {}, SCHLUSS.preis), ` ${b.preis.saetze.join(' ')}`),
       w && h('p', { class: 'aufderkarte' }, h('b', {}, w.karte), ` ${w.folge(b.gewonnen)}`),
-      h('div', { class: 'reihe unten' }, ...w ? [h('button', { class: 'taste haupt', onclick: () => g.verlasse() }, w.zurueck)] : [h('button', { class: 'taste haupt', onclick: () => g.nochmal() }, SCHLUSS.nochmal), h('button', { class: 'taste', onclick: () => g.nochmal(true) }, SCHLUSS.tauschen), h('button', { class: 'taste', onclick: () => g.verlasse() }, SCHLUSS.menue)])));
+      h('div', { class: 'reihe unten' }, ...w ? [h('button', { class: 'taste haupt', onclick: () => g.verlasse() }, w.zurueck)] : [h('button', { class: 'taste haupt', onclick: () => g.nochmal() }, SCHLUSS.nochmal), h('button', { class: 'taste', onclick: () => g.nochmal(true) }, SCHLUSS.tauschen), h('button', { class: 'taste', onclick: () => g.verlasse() }, SCHLUSS.menue)])), w ? '.haupt' : 'h1');
   }
 }

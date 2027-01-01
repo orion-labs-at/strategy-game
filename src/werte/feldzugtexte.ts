@@ -81,9 +81,9 @@ export const GEFECHTSWORTE = {
   /** Knopf am Ort und auf der Karte des Generals, mit Taste F */ hier: 'In {o} selbst führen', kurz: 'Höchstens {n} Minuten, nur einmal in diesem Krieg.',
   /** Das Blatt davor: links das Stichwort, rechts der Satz */
   davor: {
-    kopf: 'Selbst führen', titel: 'Du führst den Angriff auf {o}.', weiter: 'Zur Lagebesprechung', deine: 'Deine Verbände und ihre Stärke', schwach: 'Mit ▼ fehlt Nachschub. Diese Leute sind schwächer als sonst.', worum: 'Worum es geht', dauer: 'Wie lange', minuten: 'Höchstens {n} Minuten. Die Uhr deiner Partie steht so lange.',
-    sieg: 'Gewinnst du', voran: 'Der Angriff springt von {a} auf {b} von 100.', faellt: 'Dann fällt die Stadt.', niederlage: 'Verlierst du', bricht: 'Der Angriff bricht ab, und das Land murrt.', immer: 'In jedem Fall', fehlt: 'Was du im Gefecht verlierst, fehlt zum Teil auch auf der Karte.',
-    sonst: 'Lässt du es, führt {g} den Angriff auf der Karte zu Ende.', steht: 'Die Uhr steht. Noch ist nichts entschieden.',
+    kopf: 'Selbst führen', titel: 'Du führst den Angriff auf {o}.', weiter: 'Zur Lagebesprechung', deine: 'Deine Verbände und ihre Stärke', schwach: 'Mit ▼ fehlt Nachschub. Diese Leute sind schwächer als sonst.', worum: 'Worum es geht', dauer: 'Wie lange', minuten: 'Höchstens {n} Minuten. Die Uhr steht.',
+    sieg: 'Gewinnst du', voran: 'Der Angriff springt von {a} auf {b} von 100.', faellt: 'Dann fällt die Stadt.', niederlage: 'Verlierst du', bricht: 'Der Angriff bricht ab, und das Land murrt.', immer: 'In jedem Fall', fehlt: 'Verluste zählen auch auf der Karte.',
+    sonst: 'Lässt du es, führt {g} den Angriff auf der Karte zu Ende.', steht: 'Das geht nur einmal je Krieg. Noch ist nichts entschieden.',
   },
   /** Im Gefecht: Menü und Bericht */
   menue: { general: 'Dem General überlassen', generalFolge: '{g} kämpft zu Ende. Du siehst gleich, wie es ausgeht.', generalSicher: 'Wirklich überlassen?', abbrechen: 'Abbrechen', abbrechenFolge: 'Dann ist das Gefecht verloren, und der Angriff auf {o} bricht ab.', abbrechenSicher: 'Wirklich abbrechen?', zurueckFolge: 'Noch ist nichts entschieden. Du kannst es später tun.' },
@@ -91,7 +91,7 @@ export const GEFECHTSWORTE = {
   /** Das Blatt danach: was es im Feldzug geändert hat */
   danach: {
     kopf: 'Nach dem Gefecht', faellt: '{o} fällt.', voran: 'Der Angriff auf {o} kommt weit voran.', bricht: 'Der Angriff auf {o} ist abgebrochen.', abgebrochen: 'Das Gefecht um {o} ist abgebrochen.', zaehlt: 'Du bist mittendrin gegangen. Es zählt als verloren.',
-    stand: 'Angriff auf {o}', vonBis: 'Von {a} auf {b} von 100', vonWeg: 'Von {a} auf 0 von 100', verband: 'Verband', vorher: 'Vorher', jetzt: 'Jetzt', weg: 'weg', wille: 'Kriegswille', gefallen: 'Gefallene', etwa: 'etwa {n}, mit allen, die draußen vor der Stadt lagen',
+    stand: 'Angriff auf {o}', vonBis: 'Von {a} auf {b} von 100', vonWeg: 'Von {a} auf 0 von 100', verband: 'Verband', vorher: 'Vorher', jetzt: 'Jetzt', weg: 'weg', wille: 'Kriegswille', gefallen: 'Gefallene', etwa: 'etwa {n}, alle Truppen vor der Stadt',
     rueckt: 'Deine Leute rücken ein, sobald die Uhr weiterläuft.', weiter: '{g} führt den Angriff von hier an weiter.', ruht: 'Die Leute brauchen Ruhe. {g} führt wieder allein.', knopf: 'Weiter',
   },
 } as const;
