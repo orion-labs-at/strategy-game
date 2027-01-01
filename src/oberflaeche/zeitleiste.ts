@@ -90,7 +90,7 @@ export class Zeitleiste {
       case 'bedenkzeit': return t.titel === 'Leserbrief' ? knopf('Zur Presse', () => l.schalteStaat(true, 'presse')) : knopf('Akte öffnen', () => l.zeigeEntscheidung(akteZu(t, l.spiel.entscheidungen())));
       case 'werk': return t.titel === WERKTEXTE.termin ? knopf(WERKTEXTE.aufschlagen, () => l.buch.oeffne()) : l.werke.at(-1)?.einweihen ? knopf(WERKTEXTE.schneiden, () => l.einweihung.oeffne()) : knopf('Auf der Karte zeigen', () => { const w = l.werke.at(-1); if (w) { l.zeigeWerk(w.was); l.waehle(0, w.was); } });
       case 'ziel': return knopf('Zum Schreibtisch', () => { if (l.imLand) l.schalteStaat(true, 'schreibtisch'); else l.schalteWelt(true, 'ziele'); });
-      case 'steuer': case 'raten': return knopf('Zum Haushalt', () => l.schalteStaat(true, 'haushalt'));
+      case 'steuer': case 'raten': case 'armee': return knopf('Zum Haushalt', () => l.schalteStaat(true, 'haushalt'));
       case 'winter': return knopf('Kohle prüfen', () => l.schalteHandel(true, 'kohle'));
       case 'ankuendigung': return t.titel.startsWith('Weltmarkt') ? knopf('Zum Handel', () => l.schalteHandel(true)) : t.titel.startsWith('Nachspiel') ? knopf('Zu den Schnapsideen', () => l.schalteStaat(true, 'schnapsideen')) : t.titel.startsWith('Radioduell') ? knopf('Zum Wahlkampf', () => l.schalteStaat(true, 'wahlkampf')) : t.titel.startsWith('Rede von') ? knopf('Zum Bezirk', () => l.staat.schlageAuf('volk', { bezirk: t.bezirk })) : null;
       default: return null;

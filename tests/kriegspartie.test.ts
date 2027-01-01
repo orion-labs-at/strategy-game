@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { bilanz, kriegsbild, kriegsfrage } from '../src/feldzugsicht';
 import { alsText, ausText, fuehreAus, monat, neuePartie, profilVon, schritt, type Kriegsbefehl, type Partie } from '../src/logik';
-import { feldzugHeil, type Feldzug } from '../src/logik/feldzug';
+import { setzeGebaeude } from '../src/logik/bauen';
+import { feldAuf } from '../src/logik/felder';
+import { feldzugHeil, KARTEN, schlachtort, type Feldzug } from '../src/logik/feldzug';
 import { beginneKrieg } from '../src/logik/krieg';
 import { ereigniswerte } from '../src/werte/ereignisse';
 import { KASSEN, WILLE, ZEIT } from '../src/werte/feldzug';
@@ -41,13 +43,16 @@ describe('Krieg in der Partie', () => {
       expect(q.staaten[0].politik.zeitung.filter(a => a.art.startsWith('friede'))).toEqual([expect.objectContaining({ art, monat: e.monat + 1, schlecht: sieger === 1 })]);
     }
   }, 60_000);
-  it('Die Kriegskasse ändert, was kommt. Alles für die Front kostet einmal Kriegswillen, auch über die Frage nach Reserven', () => {
-    const p = land(13), f = beginneKrieg(p); schritt(p); antworte(p); const wille = f.wille[0];
-    expect(f.zufuhr[0]).toEqual(KASSEN[1]); befiehl(p, { art: 'kasse', stufe: 0 }); expect([p.krieg!.kasse, f.zufuhr[0], f.wille[0]]).toEqual([0, KASSEN[0], wille]);
-    befiehl(p, { art: 'kasse', stufe: 2 }); expect(f.wille[0]).toBeCloseTo(wille - WILLE.ruestung); befiehl(p, { art: 'kasse', stufe: 1 }); befiehl(p, { art: 'kasse', stufe: 2 }); expect(f.wille[0]).toBeCloseTo(wille - WILLE.ruestung); expect(f.zufuhr[0]).toEqual(KASSEN[2]);
+  it('Die Kriegskasse gilt ab der nächsten Zahlung und ändert, was kommt. Alles für die Front kostet einmal Kriegswillen, auch über die Frage nach Reserven', () => {
+    const p = land(13), f = beginneKrieg(p), zahltag = (q: Partie): void => { const m = monat(q); q.staaten[0].geld = 500; while (monat(q) === m) { antworte(q); schritt(q); } }; schritt(p); antworte(p); const wille = f.wille[0];
+    // Kurz vor dem Ersten auf Sparsam und danach auf Alles: So kommt nichts an, was niemand bezahlt hat.
+    expect(f.zufuhr[0]).toEqual(KASSEN[1]); befiehl(p, { art: 'kasse', stufe: 0 }); expect([p.krieg!.kasse, f.zufuhr[0], f.wille[0]]).toEqual([0, KASSEN[1], wille]); zahltag(p); expect(f.zufuhr[0]).toEqual(KASSEN[0]); const da = f.wille[0];
+    befiehl(p, { art: 'kasse', stufe: 2 }); expect(f.zufuhr[0]).toEqual(KASSEN[0]); expect(f.wille[0]).toBeCloseTo(da - WILLE.ruestung); befiehl(p, { art: 'kasse', stufe: 1 }); befiehl(p, { art: 'kasse', stufe: 2 }); expect(f.wille[0]).toBeCloseTo(da - WILLE.ruestung); zahltag(p); expect(f.zufuhr[0]).toEqual(KASSEN[2]);
     expect(befiehl(p, { art: 'kasse', stufe: 3 }).ok).toBe(false);
-    const q = land(13), g = beginneKrieg(q); schritt(q); antworte(q); const da = g.wille[0]; g.offen = { id: 'reserven', ab: g.takt }; expect(befiehl(q, { art: 'antwort', frage: 'reserven', wahl: 'alles' }).ok).toBe(true);
-    expect([q.krieg!.kasse, g.zufuhr[0]]).toEqual([2, KASSEN[2]]); expect(g.wille[0]).toBeCloseTo(da - WILLE.ruestung);
+    const q = land(13), g = beginneKrieg(q); schritt(q); antworte(q); const vorher = g.wille[0]; g.offen = { id: 'reserven', ab: g.takt }; expect(befiehl(q, { art: 'antwort', frage: 'reserven', wahl: 'alles' }).ok).toBe(true);
+    expect([q.krieg!.kasse, g.zufuhr[0]]).toEqual([2, KASSEN[2]]); expect(g.wille[0]).toBeCloseTo(vorher - WILLE.ruestung);
+    // Der nächste Krieg beginnt wieder auf Normal.
+    expect([beginneKrieg(q).zufuhr[0], q.krieg!.kasse]).toEqual([KASSEN[1], 1]);
   });
   it('Wer wenig mitreden will, sieht nur Kriegsrat und Frieden', () => {
     let erledigt = 0;
@@ -63,6 +68,12 @@ describe('Krieg in der Partie', () => {
     expect(geladen(p).krieg).toEqual(p.krieg);
     for (const tu of [(f: Feldzug) => { f.halter = [] as never; }, (f: Feldzug) => { f.wille = null as never; }, (f: Feldzug) => { f.karte = 'mond'; }]) { const q = kopie(p); tu(q.krieg!.feldzug!); const l = geladen(q); expect(l.krieg).toBeUndefined(); const { krieg: _, ...rest } = kopie(p); expect(l).toEqual(rest); schritt(l); }
     for (const krieg of [null, 5, { kasse: 7 }, { kasse: 1, ende: { gelesen: false } }]) { const q = kopie(p) as { krieg: unknown }; q.krieg = krieg; expect(geladen(q as Partie).krieg).toBeUndefined(); }
+  }, 60_000);
+  it('Auch ein Angriff, der im selbst geführten Gefecht scheitert, lässt dort ein Haus in Trümmern', () => {
+    const p = land(9), f = beginneKrieg(p); for (let i = 0; i < 12 * ZEIT.schritte && schlachtort(f) < 0; i++) { antworte(p); schritt(p); }
+    const o = schlachtort(f), { x, y } = KARTEN.ostwald.orte[o], haeuser = [feldAuf(x + 1, y), feldAuf(x + 2, y)]; expect(o).toBeGreaterThanOrEqual(0); for (const feld of haeuser) setzeGebaeude(p, 0, 'wohnhaus', feld);
+    const typen = () => haeuser.map(feld => p.gebaeude[p.bebaut[feld]].typ); befiehl(p, { art: 'selbst', ort: o }); expect(typen()).toEqual(['wohnhaus', 'wohnhaus']);
+    expect(befiehl(p, { art: 'schlacht', ort: o, sieger: 1, verlust: [0.5, 0.2] }).ok).toBe(true); expect(typen()).toEqual(['ruine', 'wohnhaus']);
   }, 60_000);
   it('In Europa gibt es ihn nicht', () => {
     const p = neuePartie(3); expect(befiehl(p, { art: 'auftrag', ort: 1 }).ok).toBe(false); expect(kriegsbild(p)).toBeNull();

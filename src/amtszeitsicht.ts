@@ -42,6 +42,8 @@ export interface Amtszeitansicht {
   wort: { titel: string; bis: string; steht: boolean } | null;
   /** So viele der drei großen Fragen kommen noch. */
   themenOffen: number;
+  /** Nur in der zweiten Amtszeit und nur, solange niemand danach gefragt hat: dass eine eigene Armee jetzt geht und wo */
+  armee: string | null;
   feldBeiBremen: { feld: number; steht: 'pfloecke' | 'sportplatz' | 'kaserne' } | null;
   /** Die drei Stühle in der Reihenfolge der Ämter, mit dem, was sie zur Vereidigung sagen */
   minister: { amt: Amt; name: string; person: MinisterNr | null; satz: string }[];
@@ -154,6 +156,8 @@ function danksatz(p: Partie, s: Staat): Wunschzeile | null {
   };
 }
 
+/** Noch in der Amtszeit nach dem ersten Sieg, und über eine Armee hat noch niemand gesprochen */
+const armeeNeu = (p: Partie, s: Staat): boolean => !!s.amtszeit && s.amtszeit.seit === s.amtszeit.erste && !s.wehr && !p.frei && !s.amtszeit.themen.some(t => t.was === 'armee');
 /** null in Europa, vor dem ersten Sieg und im freien Spiel */
 export function amtszeit(p: Partie): Amtszeitansicht | null {
   const s = spieler(p), a = s.amtszeit, dank = a && danksatz(p, s), feld = armeefeld(p);
@@ -163,6 +167,7 @@ export function amtszeit(p: Partie): Amtszeitansicht | null {
     wuensche: [...WUNSCHLISTE.map(was => wunschzeile(p, s, was)), ...(dank ? [dank] : [])],
     wort: a.wort ? { titel: VERSPRECHEN[a.wort.was].titel, bis: datum(a.wort.bis), steht: wortGilt(p, s, a.wort) } : null,
     themenOffen: AMTSTHEMEN.length - a.themen.filter(t => t.wahl !== undefined).length,
+    armee: armeeNeu(p, s) ? ANTRITT.armee : null,
     feldBeiBremen: feld && { feld: feld.feld, steht: feld.steht },
     minister: AMTLISTE.map(amt => { const x = ministerVon(s, amt); return { amt, name: x ? MINISTER[x.wer].kurz : '', person: x?.wer ?? null, satz: !x ? ANTRITT.keiner : x.treue < ANTRITT.treueUnter ? ANTRITT.untreu : (x.seit <= a!.seit - WAHL.alle && a!.nr > 2 ? EID_NOCHMAL : EID)[x.wer] }; }),
   };
@@ -254,7 +259,7 @@ export function amtstermine(p: Partie): { art: 'wunsch' | 'werk' | 'armee' | 've
   if (division !== null) liste.push({ art: 'armee', wann: division, titel: `${s.wehr!.divisionen + 1}. Division`, text: `Wird aufgestellt, wenn ${WEHR.geld} Geld und ${WEHR.stahl} ${WAREN.stahl.name} da sind.`, feld: s.wehr!.feld, etwa: false });
   // Die Armeefrage kommt spätestens im zweiten Fenster. Wer nicht warten will, findet das Blatt schon vorher im Haushalt.
   const frage = a.erste + THEMENPLAN.fenster[1].ab + 1;
-  if (!s.wehr && !p.frei && !a.themen.some(t => t.was === 'armee') && a.seit === a.erste && frage > m) liste.push({ art: 'armee', wann: frage, titel: STREITTERMINE.armee[0], text: STREITTERMINE.armee[1], feld: -1, etwa: true });
+  if (armeeNeu(p, s) && frage > m) liste.push({ art: 'armee', wann: frage, titel: STREITTERMINE.armee[0], text: STREITTERMINE.armee[1], feld: -1, etwa: true });
   if (a.wort && a.wort.bis - m <= WORT.vorher) { const { was, bis, hielt } = a.wort; liste.push({ art: 'versprechen', wann: bis, titel: fuelle(WORT.termin[hielt ? 'hielt' : 'brach'], { titel: VERSPRECHEN[was].titel }), text: wortGilt(p, s, a.wort) ? WORT.steht : fuelle(hielt ? WORT.wackelt : WORT.offen, { text: VERSPRECHEN[was].text, n: Math.round(-kommtAn(s, WORT.vorbei.wert)) }), feld: -1, etwa: false }); }
   if (!werkwahlProblem(p, s)) liste.push({ art: 'werk', wann: m, titel: WERKTEXTE.termin, text: fuelle(WERKTEXTE.offen, { n: a.nr }), feld: -1, etwa: false });
   return liste;

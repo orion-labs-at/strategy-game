@@ -5,7 +5,7 @@ import { armeefrage, armeenachtrag, entscheidungen } from '../src/weltsicht';
 import { belege } from '../src/logik/amtszeit';
 import { letzteAntwort, notiere } from '../src/logik/chronik';
 import { wehrMonat } from '../src/logik/wehr';
-import { WEHR, WEHRSTIMMEN, WEHRTEXTE } from '../src/werte/amtszeit';
+import { ANTRITT, WEHR, WEHRSTIMMEN, WEHRTEXTE } from '../src/werte/amtszeit';
 import { ARMEEBLATT, ARMEEFELD, ARMEEZEILE } from '../src/werte/armeetexte';
 import { ereigniswerte } from '../src/werte/ereignisse';
 import { CHRONIK } from '../src/werte/chronik';
@@ -310,6 +310,15 @@ describe('Das Blatt, die Zeile und das Feld', () => {
     expect(armeenachtrag(p)).toBeNull();
     delete s.amtszeit;
     expect(armeenachtrag(p)).toBeNull();
+  });
+  it('ist ab dem ersten Wahlsieg zu finden, ohne dass jemand fragt: ein Satz bei der Vereidigung, ein Eintrag in der Zeitleiste und der Knopf im Haushalt', () => {
+    const p = lade(NACH_DEM_SIEG), [s] = p.staaten, da = (): boolean[] => [!!amtszeit(p)!.armee, amtstermine(p).some(t => t.art === 'armee'), !!armeenachtrag(p)];
+    expect(da()).toEqual([true, true, true]); expect(amtszeit(p)!.armee).toBe(ANTRITT.armee); expect(entscheidungen(p).some(e => e.armee)).toBe(false); expect(entscheidungen(frage()[0]).some(e => e.armee)).toBe(true);
+    // Der Satz nennt das Blatt, auf dem der Knopf liegt, und verschweigt weder Bedingung noch Preis.
+    for (const wort of ['Westmächte zustimmen', 'kostet', 'Blatt Haushalt']) expect(ANTRITT.armee).toContain(wort);
+    // Wer schon gefragt ist oder geantwortet hat, braucht ihn nicht mehr. Der Knopf bleibt nach einem Nein.
+    s.amtszeit!.themen.push({ was: 'armee', ab: 30, wahl: 1, da: 31 }); expect(da()).toEqual([false, false, true]);
+    expect(amtszeit(mitArmee()[0])!.armee).toBeNull(); const q = lade(NACH_DEM_SIEG); q.staaten[0].amtszeit!.seit += WAHL.alle; expect(amtszeit(q)!.armee).toBeNull();
   });
   it('sagt immer, wie es mit dem Aufbau weitergeht', () => {
     const [p, s] = mitArmee(), aufbau = () => { const { aufbau, naechste } = wehr(p)!; return [aufbau, naechste !== null]; };

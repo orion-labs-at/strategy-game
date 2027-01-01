@@ -62,11 +62,11 @@ export const nahe = (o: { x: number; y: number }, feld: number): boolean => Math
 /** Der erste Schuss. Von da an rechnet `kriegSchritt` mit, und auf dem Tisch liegt der Kriegsrat. */
 export function beginneKrieg(p: Partie, b: Beginn = {}, startwert = (p.startwert + p.takt) | 0): Feldzug {
   const k = p.krieg ??= { kasse: 1 }, f = k.feldzug = neuerFeldzug(startwert, { monat: monat(p) % 12, ...b });
-  delete k.ende; delete k.vorlauf; k.bezahlt = 0; stelleKasse(k, k.kasse); return f;
+  delete k.ende; delete k.vorlauf; k.bezahlt = 0; k.kasse = 1; return f;
 }
-/** Alles für die Front kostet einmal Kriegswillen, wie beim Verwalter. */
+/** Gilt ab der nächsten Zahlung, sonst käme für wenig Geld viel an. Alles für die Front kostet einmal Kriegswillen, wie beim Verwalter. */
 function stelleKasse(k: Krieg, stufe: Krieg['kasse']): void {
-  k.kasse = stufe; const f = k.feldzug!; f.zufuhr[0] = { ...KASSEN[stufe] };
+  k.kasse = stufe; const f = k.feldzug!;
   if (stufe === 2 && !f.buch.rueckwille[0].ruestung) bewegeWille(f, 0, 'ruestung', -WILLE.ruestung);
 }
 /** Tut etwas im Feldzug und trägt nach, was die Partie davon wissen muss: die Kriegskasse und das Ende. */

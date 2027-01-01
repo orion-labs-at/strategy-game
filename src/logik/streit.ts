@@ -94,17 +94,17 @@ export function befiehlKrieg(p: Partie, b: Kriegsbefehl): Ergebnis {
       if (b.wahl === 'vertrag') unterschreibe(p, s, 'ultimatum'); else if (b.wahl === 'ablehnen') lehneAb(p, s, v); else return nein(N.antwort);
       return JA;
   }
-  const lief = !!feldzugVon(p), e = fuehreKrieg(p, b);
-  if (lief && !feldzugVon(p)) kehreHeim(p);
-  return e;
+  const f = feldzugVon(p); return f ? mitTruemmern(p, f, () => fuehreKrieg(p, b)) : fuehreKrieg(p, b);
 }
 
-/** Ein Schritt Krieg, dazu Trümmer, wo gekämpft wurde */
-export function kriegstag(p: Partie): void {
-  const f = feldzugVon(p); if (!f) return;
-  kriegSchritt(p);
-  for (const m of f.meldungen) if (m.takt === f.takt && (m.was === 'genommen' || m.was === 'abgewehrt')) verwueste(p, f, m.ort, HEIMAT.haeuser[m.was]);
+/** Ein Schritt Krieg */
+export function kriegstag(p: Partie): void { const f = feldzugVon(p); if (f) mitTruemmern(p, f, () => kriegSchritt(p)); }
+/** Wo ein Ort fällt oder ein Angriff scheitert, stehen danach weniger Häuser, auch nach einem Gefecht, das du selbst geführt hast. Mit dem Vertrag geht die Armee nach Hause. */
+function mitTruemmern<T>(p: Partie, f: Feldzug, tu: () => T): T {
+  const alt = new Set(f.meldungen), was = tu();
+  for (const m of f.meldungen) if (!alt.has(m) && (m.was === 'genommen' || m.was === 'abgewehrt')) verwueste(p, f, m.ort, HEIMAT.haeuser[m.was]);
   if (f.frieden) kehreHeim(p);
+  return was;
 }
 const haus = (typ: GebaeudeTyp): boolean => { const w = gebaeudeWerte(typ); return !w.fest && !w.raeumen && !w.lager && !w.gebiet; };
 /** Die nächsten Häuser um diesen Ort. Den Regierungssitz und die Lager trifft es nicht. */

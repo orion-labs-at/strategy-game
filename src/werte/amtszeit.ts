@@ -32,6 +32,8 @@ export const ANTRITT = {
   ueberschrift: 'Vier weitere Jahre', bildunterschrift: 'Die Vereidigung.', /** Siehe KRAFT.eingespielt */ eingespielt: 'Dein Kabinett ist eingespielt: Mit einer Aufgabe schafft jeder jetzt mehr.', bildwitz: 'Das Foto hast du gemacht, es war sonst keiner da.',
   leer: 'Der Stuhl {seite} ist frei.', leerWitz: 'Er hat am wenigsten geredet und liegt in Umfragen vorn.', keiner: 'Der Stuhl ist frei.',
   ziel: 'Bis zur Wahl im {monat} leben die Leute besser als heute. Und eines steht, das bleibt.',
+  /** Nur zu Beginn der zweiten Amtszeit. Eine Frage wird daraus nicht, aber niemand soll sie erst suchen müssen. */
+  armee: 'Du kannst jetzt auch eine eigene Armee aufstellen, wenn die Westmächte zustimmen. Was sie kostet und was daraus folgt, steht im Büro auf dem Blatt Haushalt.',
   wuensche: 'Was die Leute jetzt wollen', beraterin: 'Vier Jahre. Diesmal wissen wir, wo die Stifte liegen.',
   /** Wer dir weniger Treue schuldet, schwört anders. */
   treueUnter: 35, untreu: 'Ich schwöre. Fragen Sie mich in einem Jahr noch einmal.',

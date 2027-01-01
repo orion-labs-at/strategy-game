@@ -182,7 +182,8 @@ export class Buch {
         da.length > 0 && frei >= 0 && h('li', {}, h('b', {}, fuelle(ANTRITT.leer, { seite: SEITE[frei] })), witzig && ANTRITT.leerWitz),
         da.length < 2 && eid(`${BERATERIN.name}, ${BERATERIN.amt}`, ANTRITT.beraterin)),
       h('p', { class: 'ziel' }, a.ziel),
-      h('section', { class: 'wuensche' }, h('h2', {}, ANTRITT.wuensche), h('ol', {}, ...a.wuensche.filter(w => w.was !== 'dank').map(w => h('li', { class: w.steht ? 'ja' : '' }, h('span', {}, w.titel, w.steht && h('span', { role: 'img', 'aria-label': 'ist schon so' }, ' ✓')), h('time', {}, w.gilt ? 'jetzt' : `ab ${w.ab}`))))));
+      h('section', { class: 'wuensche' }, h('h2', {}, ANTRITT.wuensche), h('ol', {}, ...a.wuensche.filter(w => w.was !== 'dank').map(w => h('li', { class: w.steht ? 'ja' : '' }, h('span', {}, w.titel, w.steht && h('span', { role: 'img', 'aria-label': 'ist schon so' }, ' ✓')), h('time', {}, w.gilt ? 'jetzt' : `ab ${w.ab}`))))),
+      a.armee && h('p', { class: 'armee' }, a.armee));
   }
 
   /* ---------- Rechts: die leere Seite ---------- */
