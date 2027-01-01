@@ -150,15 +150,15 @@ export const VORWURFTEXTE = {
   },
   // Über Krieg scherzt niemand, auch sie nicht.
   krieg: {
-    stichwort: 'der verlorene Krieg', loesung: 'Zurücknehmen kann das niemand. Gibst du es im Radio zu, zählt es nur noch halb.',
+    stichwort: 'der verlorene Krieg', loesung: 'Zurücknehmen kann das niemand. Was du im Radio dazu sagst, zählt.',
     arbeiterpartei: '{n} sind nicht heimgekommen. In unserer Straße kennt jeder einen davon.',
     wirtschaft: 'Dieser Krieg hat {n} Menschen das Leben gekostet, und er ging verloren. Das rechnet niemand schön.',
     hofbund: '{n} sind gefallen. Auf manchem Hof melkt jetzt die Großmutter. Und wofür?',
     nuechtern: 'Der Krieg ging verloren. {n} unserer Soldaten sind gefallen.',
   },
   zoll: {
-    stichwort: 'der Zoll an Halmstätt', loesung: 'Der Vertrag gilt. Im Radio hast du darauf eine Antwort: Gefallen ist niemand.',
-    arbeiterpartei: '{n} Geld im Monat an Halmstätt. Das zahlt der Fahrer an der Schranke, nicht die Regierung.',
+    stichwort: 'der Zoll an Halmstätt', loesung: 'Das endet erst mit dem Vertrag. Gefallen ist dafür niemand.',
+    arbeiterpartei: '{n} Geld im Monat an Halmstätt. Davon zahlt bei uns niemand die Miete.',
     wirtschaft: '{n} Geld im Monat für einen Weg, der uns gehört. Ich hätte länger verhandelt.',
     hofbund: '{n} Geld im Monat, damit wir durch unseren eigenen Wald dürfen. Das versteht bei uns keiner.',
     nuechtern: 'Die Regierung zahlt Halmstätt {n} Geld im Monat. Sie hätte hart bleiben müssen.',
