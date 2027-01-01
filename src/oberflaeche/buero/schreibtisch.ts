@@ -42,13 +42,13 @@ export class Schreibtisch implements Seite {
 
   private karte(): HTMLElement {
     const { b } = this, { bezirke } = b.politik, viele = bezirke.length > 1, offen = (bezirk: number): void => b.schlageAuf('volk', { bezirk });
-    const schlimm = draengendster(bezirke);
+    const schlimm = draengendster(bezirke), sorge = b.leitstand.spiel.sorge(), eilt = sorge?.eilt ? sorge.titel : null;
     return h('section', { class: 'bu-ding bu-wandkarte', 'aria-label': 'Karte der Stimmung' },
       wandkarte(b.leitstand, -1, offen),
       h('div', {},
         h('h3', {}, viele ? 'Stimmung im Land' : 'Stimmung im Bezirk'),
         h('ul', {}, ...bezirke.map(x => h('li', { 'data-merk': `b-${x.nr}` }, h('button', { class: 'bu-zeile', 'data-merk': 'k', onclick: () => offen(x.nr) }, launenfeld(x.zustimmung), h('span', {}, x.name), h('b', {}, `${ganzeProzent(x.zustimmung)} %`), pfeil(x.trend))))),
-        h('p', { class: 'bu-drang', 'data-merk': 'drang' }, h('strong', {}, schlimm ? 'Am dringendsten' : 'Alles ruhig'), schlimm ? (schlimm.streik || schlimm.gaerung ? `${schlimm.name}: ${schlimm.streik?.text ?? schlimm.gaerung}` : schlimm.problem!.text) : 'Aus keinem Bezirk kommt eine Klage.')));
+        h('p', { class: 'bu-drang', 'data-merk': 'drang' }, h('strong', {}, eilt || schlimm ? 'Am dringendsten' : 'Alles ruhig'), eilt ? eilt : schlimm ? (schlimm.streik || schlimm.gaerung ? `${schlimm.name}: ${schlimm.streik?.text ?? schlimm.gaerung}` : schlimm.problem!.text) : 'Aus keinem Bezirk kommt eine Klage.')));
   }
 
   private vergleich(): HTMLElement {

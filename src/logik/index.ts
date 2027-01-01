@@ -13,7 +13,8 @@ export { wortGilt } from './wort';
 export { antragProblem, haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
 export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, muedigkeit, ursachen, wunschstand, type Wunschstand, type Problem, type Ursache, type Ursachen } from './stimmung';
-export { besuchProblem, besuchswirkung, ganzeProzent, neuanfang, umfrage, umsturzIn, wahlaussicht, wahlstand, zehntelProzent, type Umfrage, type Wahlaussicht, type Wahlstand } from './wahl';
+export { besuchProblem, besuchswirkung, ganzeProzent, neuanfang, umfrage, umsturzIn, wahlaussicht, zehntelProzent, type Umfrage, type Wahlaussicht } from './wahl';
+export { offenesWort, prognose, punkteText, teuerster, wahlstand, wunschpreis, type Wahlstand, type Wahlsorge } from './wahlsorge';
 export {
   arbeitskraefte, arbeitstempo, baukosten, besetzungsauskunft, betriebstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, umfeld, wegauskunft, wohnraum,
   type Besetzungsauskunft, type Lage, type Umfeld, type Wegauskunft,

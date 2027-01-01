@@ -36,13 +36,14 @@ import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegne
 import { amtszeit, armeefeld, einweihung, urteile, wehr, werkangebot, werke, type Amtszeitansicht, type Armeefeld, type Einweihung, type Wehransicht, type Werkangebot, type Werkbild } from './amtszeitsicht';
 import { kriegssicht, type Kriegssicht } from './feldzugsicht';
 import { kabinett, type Kabinettsansicht } from './kabinettsicht';
+import { sorge, type Sorge } from './sorgensicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
 
 export type { Ausgabe, Ende, Gesetz, Grund, Gruppe, Haltung, Partei, Steuer, Versprechen };
 export { PARTEIEN } from './werte/politik';
 export { BLAETTER } from './werte/presse';
-export { fuelle, imBezirk } from './werte/themen';
+export { fuelle, imBezirk, inMonaten } from './werte/themen';
 export type { Besetzungsauskunft, Bezirk, Bezirkslage, Umfang, Wegauskunft };
 export type { Ergebnis, GebaeudeTyp, Ladung, Lage, Mengen, Meldung, Neuland, Ware };
 export { datum } from './logik';
@@ -66,6 +67,7 @@ export { FLAGGENFARBEN, MUSTER, STAERKEN, STAERKENLISTE, STAERKEREGEL, ZEICHEN, 
 export { VERTRAG } from './werte/handel';
 /** Name und Amt der Beraterin in `land` */
 export { BERATERIN, SORGE } from './werte/rat';
+export type { Sorge } from './sorgensicht';
 export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
 export type { Stadtgesicht, Stadtstil };
 export { STILLISTE };
@@ -408,8 +410,10 @@ export interface Spiel {
   bestesFeld(typ: GebaeudeTyp): number;
   auskunft(gebaeude: number): Auskunft | null;
   politik(): PolitikAnsicht;
-  /** Wo du für die nächste Wahl stehst, mit fertigem Satz („Dir fehlen noch 4 Punkte zum Wahlsieg.“). null, solange sie mehr als ein Jahr weg ist, und im freien Spiel */
+  /** Wo du für die nächste Wahl stehst, mit fertigem Satz („Dir fehlen noch 4 Punkte zum Wahlsieg.“). null, solange sie mehr als ein Jahr weg ist und nichts auf eine Niederlage hindeutet, und im freien Spiel */
   wahlstand(): Wahlstand | null;
+  /** Was gerade am dringendsten ist, wenn sonst niemand etwas rät. null heißt: Es läuft. */
+  sorge(): Sorge | null;
   /** Das Ergebnis der letzten Wahl zum Nachrechnen: Zeilen, die sich genau zum Anteil summieren, Kurve mit Wendepunkten und ein Satz für das nächste Mal. null vor der ersten Wahl. `nuechtern` heißt: Der Schalter „Satire“ ist aus. */
   wahlabend(nuechtern: boolean): Wahlabend | null;
   /** Wie weit der Wiederaufbau in jeder der zehn Städte ist. Leer in `europa` */
@@ -520,7 +524,9 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     if (!sorge) return liste;
     const feld = sorge.art === 'strom' ? besterPlatz(p, SPIELER, 'kraftwerk') : -1;
     const ziel: Beratung['ziel'] = sorge.art === 'brennstoff' ? { art: 'handel', ware: 'kohle' } : feld < 0 ? { art: 'staat', reiter: 'bezirke' } : { art: 'bauen', typ: 'kraftwerk', feld };
-    return [{ text: sorge.text, grund: sorge.hilft, dringend: true, fehlt: null, ziel, aktion: null }, ...liste.filter(b => b.aktion)].slice(0, LANDRAT.hoechstens);
+    const rat: Beratung = { text: sorge.text, grund: sorge.hilft, dringend: sorge.art !== 'imBau', fehlt: null, ziel, aktion: null };
+    // Steht das nächste Kraftwerk schon im Bau, kommt erst, woran sich noch etwas ändern lässt.
+    return rat.dringend ? [rat, ...liste.filter(b => b.aktion)].slice(0, LANDRAT.hoechstens) : [...liste.slice(0, LANDRAT.hoechstens - 1), rat];
   };
   const raete = (): Vorschlag[] => {
     if (p.umfang === 'land') {
@@ -553,6 +559,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     bestesFeld: typ => besterPlatz(p, SPIELER, typ),
     politik: () => politikAnsicht(p),
     wahlstand: () => wahlstand(p, p.staaten[SPIELER]),
+    sorge: () => sorge(p),
     wahlabend: nuechtern => wahlabend(p, nuechtern),
     staedte: () => stadtstaende(p),
     weltkarte,

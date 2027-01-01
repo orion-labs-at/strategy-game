@@ -3,16 +3,17 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll,
+  ganzeProzent, umsturzIn,  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll,
   letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, versprechenStand, vertretungen, vorratslage,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
 import { ereigniswerte, type Ereignisart } from './werte/ereignisse';
 import { AUFGABE, BEWERBER, MELDUNG, ministerworte, SITZUNG, TISCH, VERSPROCHEN } from './werte/kabinetttexte';
-import { BESUCH, gesetzwerte, VERSPRECHEN, type Gesetz } from './werte/politik';
+import { BESUCH, gesetzwerte, VERSPRECHEN, WAHL, type Gesetz } from './werte/politik';
+import { SORGE } from './werte/rat';
 import { ABGABEN, aktenamt, AEMTER, AMTLISTE, AUFGABENREGEL, aufgabenwerte, BERICHT, MINISTER, ministerwerte, MITREDENLISTE, RICHTLINIEN, RICHTLINIENLISTE, STILFRAGE, TREUE, TREUEGRUENDE, VORSCHLAG, WORT_AMT, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Mitreden, type Richtlinie } from './werte/kabinett';
 import { SPIELER } from './werte/staaten';
-import { fuelle, gross, imBezirk, zitat } from './werte/themen';
+import { fuelle, gross, imBezirk, inMonaten, zitat } from './werte/themen';
 import { ampel } from './lagesicht';
 import { entscheidungen, type Entscheidung } from './weltsicht';
 
@@ -242,8 +243,10 @@ function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
   for (const { amt, x } of da) if (!x.aufgabe && ministerwerte(x.wer).ehrgeiz >= TREUE.ehrgeizAb && m > x.erfolg && (m - x.erfolg) % TREUE.stillstand >= TREUE.stillstand - 2 && kannMehr(amt)) return { amt, schluessel: `wartet:${amt}`, text: fuelle(BEWERBER[x.wer].wartet, { n: m - x.erfolg }), knoepfe: AUFGEBEN };
   return null;
 }
-/** Was gerade nicht läuft. Not geht vor, dann kommt, wer gehen will, zuletzt jede rote Ampel. */
+/** Was gerade nicht läuft. Der Umsturz geht vor, dann Not, dann kommt, wer gehen will, zuletzt jede rote Ampel. */
 function drueckt(p: Partie, s: Staat): string | null {
+  const sturz = umsturzIn(p, s);
+  if (sturz !== null) return `${fuelle(SORGE.umsturz, { wann: inMonaten(sturz) })}. ${fuelle(SORGE.umsturzText, { n: ganzeProzent(s.politik.zustimmung), ab: WAHL.umsturzUnter })}`;
   const da = besetzte(s), not = vorratslage(p, s), name = (unter: number): string | undefined => { const x = da.find(y => y.x.treue < unter); return x && nameVon(x.x); }, geht = name(TREUE.interna), aerger = name(TREUE.widerspruch), n = kasse(p, s);
   return inNot(s) || not.zustand === 'schlecht' ? not.text : geht ? fuelle(TISCH.sprung, { name: geht }) : n !== null ? fuelle(MELDUNG.kasse, { n }) : aerger ? fuelle(TISCH.aerger, { name: aerger }) : not.zustand === 'achtung' ? not.text : ampel(p).find(a => a.zustand === 'schlecht')?.text ?? null;
 }

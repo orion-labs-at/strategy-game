@@ -11,7 +11,6 @@ import { raeumeStuehle } from './treue';
 import { melde } from './meldungen';
 import { drucke } from './presse';
 import { fasseZusammen, landesgruende, stoss } from './stimmung';
-import { stromsorge } from './strom';
 import { schreibeUrteil } from './urteil';
 import { wahlerinnerung } from './wort';
 import type { Bezirk, Ende, Ergebnis, Grund, Partie, Staat } from './typen';
@@ -73,26 +72,13 @@ export function besuche(p: Partie, s: Staat, nr: number): Ergebnis {
 const komma = (n: number): string => zehntelProzent(n).toFixed(1).replace('.', ',');
 
 /** Was dem ganzen Volk am meisten schadet, das Schlimmste zuerst. Die Gegenseite ist ein Posten, wie in der Tabelle am Wahlabend. */
-const schlimmste = (s: Staat, gruende: Urnen['lage']['gruende']) => buendle(gegenlauf(s)?.partei, gruende).filter(x => x.zahl < 0).slice(0, 3);
+export const schlimmste = (s: Staat, gruende: Urnen['lage']['gruende']) => buendle(gegenlauf(s)?.partei, gruende).filter(x => x.zahl < 0).slice(0, 3);
 
 /** Ganze Prozent, die nie so tun, als wäre die Hälfte schon erreicht: 49,8 sind noch keine 50. */
 export const ganzeProzent = (n: number): number => n < WAHL.noetig ? Math.min(Math.round(n), WAHL.noetig - 1) : Math.round(n);
 
 /** Dasselbe mit einer Stelle hinter dem Komma: 49,97 sind noch keine 50,0. */
 export const zehntelProzent = (n: number): number => { const x = Math.round(n * 10) / 10; return n < WAHL.noetig ? Math.min(x, WAHL.noetig - 0.1) : x; };
-
-/** Wo du für die nächste Wahl stehst. null, solange sie weit weg ist oder keine mehr kommt */
-export interface Wahlstand { in: number; heute: number; noetig: number; /** Punkte bis zur Hälfte, 0 = heute würde es reichen */ fehlt: number; /** So knapp, dass zählt, wer wählen geht */ knapp: boolean; /** Warum es anders ausgeht, als die Stimmung vermuten lässt, sonst null */ warum: string | null; /** Was gerade am meisten kostet, solange noch etwas fehlt */ sorge: { text: string; hilft: string; zahl: number } | null; text: string }
-export function wahlstand(p: Partie, s: Staat): Wahlstand | null {
-  const rest = s.politik.wahl - monat(p), { anteil, beteiligung } = wahlaussicht(s), heute = ganzeProzent(anteil), fehlt = Math.max(0, WAHL.noetig - heute), mehr = heute - WAHL.noetig;
-  if (p.frei || rest > WAHL.rueckstandAb) return null;
-  // Nur wenn die Beteiligung das Ergebnis wirklich dreht, braucht es eine Erklärung.
-  const gedreht = !!beteiligung && anteil >= WAHL.noetig !== anteil - beteiligung.punkte >= WAHL.noetig, warum = gedreht ? fehlt ? 'viele deiner Anhänger bleiben zu Hause' : 'deine Anhänger gehen eher hin' : null;
-  const stand = fehlt ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : mehr ? `Heute würdest du gewinnen, mit ${mehr === 1 ? 'einem Punkt' : `${mehr} Punkten`} Vorsprung.` : 'Heute würdest du gerade so gewinnen.';
-  // Wer gewinnen würde, hört trotzdem, wenn das Licht ausgeht.
-  const dunkel = fehlt ? null : stromsorge(p, s.nr), gruende = fehlt || dunkel ? landesgruende(p, s).gruende : [], sorge = fehlt ? schlimmste(s, gruende)[0] ?? null : dunkel && { ...dunkel, zahl: gruende.find(x => x.text === dunkel.text)?.zahl ?? 0 };
-  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, knapp: !!beteiligung, warum, sorge: sorge && { text: sorge.text, hilft: sorge.hilft ?? '', zahl: sorge.zahl }, text: `${stand}${beteiligung ? ` So knapp zählt, wer wählen geht${warum ? `, und ${warum}` : ''}.` : ''}` };
-}
 
 /** Was am Wahltag in den Urnen liegt */
 export interface Urnen { aussicht: Wahlaussicht; lage: ReturnType<typeof landesgruende> }

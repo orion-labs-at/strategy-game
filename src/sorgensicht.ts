@@ -1,0 +1,55 @@
+/**
+ * Teil der Schnittstelle: worüber die Beraterin spricht, wenn sie keinen Bau und kein Gesetz zu raten hat. Erst was sofort wehtut, dann was die Wahl kosten kann.
+ * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
+ */
+import { ganzeProzent, ministerVon, punkteText, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie } from './logik';
+import { WUNSCHZETTEL } from './werte/amtszeit';
+import { MINISTER } from './werte/kabinett';
+import { WAHL } from './werte/politik';
+import { SORGE, VORAUS } from './werte/rat';
+import { SPIELER } from './werte/staaten';
+import { fuelle, gross, inMonaten } from './werte/themen';
+import { amtszeit } from './amtszeitsicht';
+import { ampel, warum, type Kernwert } from './lagesicht';
+import type { Beraterziel } from './weltsicht';
+
+export interface Sorge {
+  titel: string; text: string;
+  /** Duldet keinen Aufschub und geht jedem anderen Rat vor */
+  eilt: boolean;
+  /** Steht auch über dem, was sonst noch eilt */
+  zuerst: boolean;
+  /** Wohin der Knopf führt: an eine Stelle im Büro oder zur Warum-Karte eines Kernwerts */
+  ziel: Beraterziel | null; wert: Kernwert | null; knopf: string;
+  /** Der eine Schritt, der am meisten hilft, wenn ihn gerade jemand übernehmen kann */
+  gleich: { text: string; aktion: Aktion } | null;
+}
+
+/** Was oben rot ist, in der Reihenfolge, in der es wehtut. Die Stimmung steht hinten, denn von ihr handelt schon die Wahl. */
+const ROT: readonly Kernwert[] = ['versorgung', 'geld', 'strom', 'stimmung', 'arbeit'];
+
+/** Höchstens eine. null heißt: Es läuft wirklich. */
+export function sorge(p: Partie): Sorge | null {
+  if (p.umfang !== 'land' || p.ende) return null;
+  const s = p.staaten[SPIELER], sturz = umsturzIn(p, s), rot = ampel(p).filter(a => a.zustand === 'schlecht').sort((a, b) => ROT.indexOf(a.wert) - ROT.indexOf(b.wert)), stand = wahlstand(p, s);
+  const volk: Beraterziel = { art: 'staat', reiter: 'volk' }, schlimmste = (wert: Kernwert): string => { const z = warum(p, wert).zeilen.find(x => !x.gut && x.hilft); return z ? `${z.text}: ${z.anzeige}. ${z.hilft}` : ''; };
+  const ausAmpel = ({ wert, text }: (typeof rot)[number], eilt: boolean): Sorge => ({ titel: text, text: wert === 'strom' ? stromsorge(p, SPIELER)?.hilft ?? '' : schlimmste(wert), eilt, zuerst: false, ziel: null, wert, knopf: SORGE.warum, gleich: null });
+  if (sturz !== null) {
+    const grund = warum(p, 'stimmung').zeilen.find(z => !z.gut && z.hilft);
+    return { titel: fuelle(SORGE.umsturz, { wann: inMonaten(sturz) }), text: fuelle(SORGE.umsturzText, { n: ganzeProzent(s.politik.zustimmung), ab: WAHL.umsturzUnter, grund: grund ? fuelle(SORGE.umsturzGrund, { was: grund.text, hilft: grund.hilft! }) : '' }), eilt: true, zuerst: true, ziel: volk, wert: null, knopf: SORGE.hin, gleich: null };
+  }
+  // Steht das nächste Kraftwerk schon im Bau, ist der Strom kein Grund, alles andere zu verschweigen.
+  const imBau = stromsorge(p, SPIELER)?.art === 'imBau', wort = stand?.sorge?.art === 'wort', jetzt = rot.find(a => a.wert === 'versorgung' || !wort && (a.wert === 'geld' || a.wert === 'strom' && !imBau));
+  if (jetzt) return ausAmpel(jetzt, true);
+  if (stand?.sorge && stand.sorge.art !== 'strom') {
+    const { art, text, zahl, hilft, wunsch } = stand.sorge, zeile = wunsch && amtszeit(p)?.wuensche.find(w => w.was === wunsch), auf = zeile && zeile.aufgabe, x = auf && ministerVon(s, auf.amt);
+    return {
+      titel: art === 'wort' ? fuelle(SORGE.wort, { was: text, punkte: punkteText(-zahl) }) : fuelle(stand.dann !== null ? SORGE.bald : SORGE.titel, { was: text, punkte: punkteText(Math.max(1, -zahl)) }),
+      text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft].filter(Boolean).join(' '),
+      eilt: stand.fehlt > 0 && stand.in <= VORAUS.eilt || wort, zuerst: false, ziel: volk, wert: null, knopf: wunsch ? SORGE.wunsch : SORGE.hin,
+      // Wer schon etwas tut, lässt es dafür liegen. Das entscheidest du auf dem Wunschzettel.
+      gleich: auf && x && !x.aufgabe ? { text: fuelle(WUNSCHZETTEL.kuemmern, { name: MINISTER[x.wer].kurz }), aktion: { art: 'auftrag', ...auf } } : null,
+    };
+  }
+  return rot[0] ? ausAmpel(rot[0], false) : null;
+}

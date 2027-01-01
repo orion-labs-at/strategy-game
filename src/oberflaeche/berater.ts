@@ -1,4 +1,4 @@
-import { BERATERIN, fuelle, GEGNERRAHMEN, SCHRITTE_NEU, SORGE, type Amt, type Beratung, type Entscheidung, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Spiel, type Uebersicht } from '../schnittstelle';
+import { BERATERIN, fuelle, GEGNERRAHMEN, SCHRITTE_NEU, SORGE, type Amt, type Beratung, type Entscheidung, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Sorge, type Spiel, type Uebersicht } from '../schnittstelle';
 import { alle, druckwaechter, echte, el } from './dom';
 import { liesZettel, schreibZettel } from './einstellungen';
 import type { Leitstand } from './leitstand';
@@ -129,13 +129,14 @@ export class Berater {
     // In den ersten Monaten steht neben einer Erklärung nur, was wirklich brennt. Später bleibt daneben immer Platz für einen Rat.
     const rat = kurz || mitreden === 'wenig' ? neu || schritt || mitreden === 'wenig' ? [] : b.raete.filter(r => deins(kabinett, ratsamt(r))).slice(0, 1) : neu ? b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, mitreden === 'viel' ? 2 : 1), da = this.herein(rat.map(r => r.text)), raete = rat.filter((_, i) => da[i]);
     this.drin = [...neu ? [neu.nr] : [], ...raete.map(r => r.text)];
-    const wahl = neu || schritt ? null : spiel.wahlstand();
+    // Was brennt, geht jedem anderen Rat vor. Sonst steht es da, wo sie nichts zu raten hat, damit sie nie sagt, es laufe, während oben etwas rot ist.
+    const wahl = neu || schritt ? null : spiel.wahlstand(), sorge = neu || schritt ? null : spiel.sorge(), not = sorge && (sorge.zuerst || !raete.some(r => r.dringend) && (sorge.eilt || !raete.length)) ? sorge : null, zeige = not ? raete.filter(r => not.zuerst && r.dringend).slice(0, 1) : raete;
     // Selten rutscht ihr etwas heraus, aber nur in der Pause und nie, wenn es brennt.
     const spruch = lage.zeit.pause && !neu && !raete.some(r => r.dringend) ? leitstand.satire.spruch : null;
-    // Hat sie nichts zu sagen, gehört der Platz der Karte.
-    if (kurz && !neu && !schritt && !raete.length && !wahl) { this.kasten.hidden = true; this.stand = ''; return; }
+    // Hat sie nichts zu sagen, gehört der Platz der Karte. Nur was eilt, holt sie zurück.
+    if (kurz && !neu && !schritt && !raete.length && !wahl && !not?.eilt) { this.kasten.hidden = true; this.stand = ''; return; }
     this.kasten.hidden = false;
-    const stand = JSON.stringify([lage.startwert, spruch, this.zu, neu && [neu.nr, neu.text(b)], wahl?.in, wahl?.text, schritt && [schritt.nr, schritt.text(b), z.fertig.length], raete.map(r => [r.text, r.grund, r.fehlt])]);
+    const stand = JSON.stringify([lage.startwert, spruch, this.zu, neu && [neu.nr, neu.text(b)], wahl?.in, wahl?.text, schritt && [schritt.nr, schritt.text(b), z.fertig.length], not, zeige.map(r => [r.text, r.grund, r.fehlt])]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.kasten.classList.toggle('zu-klein', this.zu);
@@ -145,11 +146,9 @@ export class Berater {
       wahl ? el('p', { class: `wahlstand ${wahl.fehlt ? 'fehlt' : 'reicht'}` }, zeichen('wahl', 17), el('span', {}, el('b', {}, wahl.in ? wahl.in === 1 ? 'Wahl nächsten Monat. ' : `Wahl in ${wahl.in} Monaten. ` : 'Diesen Monat ist Wahl. '), wahl.text)) : null,
       neu ? this.karte(neu.nr, 'Neu', titelVon(neu, b), neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
       !neu && schritt ? this.karte(schritt.nr, kurz ? KURZ.includes(schritt) ? `Schritt ${KURZ.indexOf(schritt) + 1} von ${KURZ.length}` : 'Das machst du selbst' : `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, titelVon(schritt, b), schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
-      ...raete.map((r, i) => this.rat(r, i)),
-      // Wer noch nicht gewinnt, hört nicht, dass es läuft.
-      !neu && !schritt && !raete.length && wahl?.sorge ? el('article', {}, el('strong', {}, fuelle(SORGE.titel, { was: wahl.sorge.text })), el('p', {}, wahl.sorge.hilft),
-        el('div', { class: 'reihe' }, el('button', { class: 'taste haupt', 'data-merk': 'sorge', onclick: () => leitstand.schalteStaat(true, 'volk') }, SORGE.hin))) : null,
-      !neu && !schritt && !raete.length && !spruch && !wahl?.sorge ? el('p', { class: 'leise' }, 'Es läuft. Wenn mir etwas auffällt, melde ich mich.') : null,
+      not ? this.sorge(not) : null,
+      ...zeige.map((r, i) => this.rat(r, i)),
+      !neu && !schritt && !raete.length && !spruch && !not ? el('p', { class: 'leise' }, SORGE.ruhig) : null,
       spruch ? el('p', { class: 'spruch' }, spruch) : null,
       !neu && schritt ? el('button', { class: 'verweis schluss', 'data-merk': 'schluss', onclick: () => { z.vorbei = true; this.sichere(); this.male(true); } }, 'Einführung beenden') : null,
     ]));
@@ -169,6 +168,15 @@ export class Berater {
   private karte(nr: string, marke: string, titel: string, text: string, hin: () => void, [name, weg]: [string, () => void]): HTMLElement {
     return el('article', { class: 'schritt' }, el('small', {}, marke), el('strong', {}, titel), el('p', {}, text),
       el('div', { class: 'reihe' }, el('button', { class: 'taste haupt', 'data-merk': `h-${nr}`, onclick: hin }, 'Zeig es mir'), el('button', { class: 'taste', 'data-merk': `s-${nr}`, onclick: weg }, name)));
+  }
+
+  /** Was sie drückt, wenn sie nichts zu bauen rät: warum, was hilft und der eine Schritt, der am meisten bringt */
+  private sorge({ titel, text, eilt, ziel, wert, knopf, gleich }: Sorge): HTMLElement {
+    const { leitstand } = this, hin = (): void => { if (wert) leitstand.warum.zeige(wert, document.querySelector<HTMLElement>(`[data-kern="${wert}"]`)); else if (ziel) leitstand.zeigeRat({ ziel, aktion: null }); };
+    return el('article', { class: eilt ? 'dringend' : '' }, el('strong', {}, eilt ? el('i', { class: 'eilt' }, 'Eilt') : null, titel), el('p', {}, text),
+      el('div', { class: 'reihe' },
+        gleich ? el('button', { class: 'taste haupt', 'data-merk': 'gleich', onclick: () => { leitstand.tue(gleich.aktion); this.male(true); } }, gleich.text) : null,
+        el('button', { class: `taste${gleich ? '' : ' haupt'}`, 'data-merk': 'sorge', onclick: hin }, knopf)));
   }
 
   private rat(r: Beratung, i: number): HTMLElement {

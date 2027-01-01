@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, landrat, marktgrenze, ministerVon, monat, schaetze, schritt, schritteProMonat, stromsorge, wahlstand, type Aktion, type Partie, type Staat } from '../src/logik';
+import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, landrat, marktgrenze, ministerVon, monat, punkteText, schaetze, schritt, schritteProMonat, stromsorge, wahlstand, type Aktion, type Partie, type Staat } from '../src/logik';
 import { aufgabenMonat } from '../src/logik/auftraege';
 import { handelsmenge } from '../src/logik/weltmarkt';
 import { WUNSCH } from '../src/werte/amtszeit';
@@ -101,7 +101,7 @@ it('Elsbeth nennt vor der Wahl den teuersten Grund, statt zu sagen, dass es läu
   setzeStimmung(p, 30);
   const stand = wahlstand(p, s)!, [rat] = landberatung(p, []);
   expect([stand.fehlt > 0, !!stand.sorge?.hilft, stand.sorge!.zahl < 0]).toEqual([true, true, true]);
-  expect(rat).toMatchObject({ text: `Das kostet uns Stimmen: „${stand.sorge!.text}“`, grund: stand.sorge!.hilft, ziel: { art: 'staat', reiter: 'volk' } });
+  expect(rat).toMatchObject({ text: `Das kostet uns ${punkteText(-stand.sorge!.zahl)}: „${stand.sorge!.text}“`, grund: stand.sorge!.hilft, ziel: { art: 'staat', reiter: 'volk' } });
   setzeStimmung(p, 80);
   expect(wahlstand(p, s)!.sorge).toBeNull();
 });

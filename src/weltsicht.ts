@@ -5,7 +5,7 @@
 import {
   aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, marktgrenze, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
-  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, wahlstand, armeeProblem, sold, wehrwahl, westmaechte, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
+  gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, punkteText, teuerster, wahlstand, armeeProblem, sold, wehrwahl, westmaechte, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
 import { WEHR, WEHRFORMEN, WEHRSTIMMEN, WEHRTEXTE, type Wehrform } from './werte/amtszeit';
 import { ARMEEBLATT } from './werte/armeetexte';
@@ -702,8 +702,9 @@ export function landauswahl(p: Partie, liste: readonly Vorschlag[], alt: readonl
 /** Die Auswahl als Blatt für die Oberfläche. Was noch fehlt, wird jedes Mal frisch gerechnet. */
 export function landberatung(p: Partie, auswahl: readonly Vorschlag[]): Beratung[] {
   const s = p.staaten[SPIELER];
-  const sorge = !auswahl.length && wahlstand(p, s)?.sorge;
-  if (sorge) return [{ text: fuelle(SORGE.titel, { was: sorge.text }), grund: sorge.hilft, dringend: false, fehlt: null, ziel: { art: 'staat', reiter: 'volk' }, aktion: null }];
+  // Ohne eigenen Rat nennt sie, was gerade am meisten kostet, auch wenn es zum Sieg reicht.
+  const sorge = !auswahl.length && (wahlstand(p, s)?.sorge ?? teuerster(p, s));
+  if (sorge) return [{ text: fuelle(SORGE.titel, { was: sorge.text, punkte: punkteText(Math.max(1, -sorge.zahl)) }), grund: sorge.hilft, dringend: false, fehlt: null, ziel: { art: 'staat', reiter: 'volk' }, aktion: null }];
   if (!auswahl.length) return [{ text: 'Heute kein neuer Rat', grund: 'Schau in die Bezirke, dort steht, was die Leute bewegt.', dringend: false, fehlt: null, ziel: { art: 'staat', reiter: 'bezirke' }, aktion: null }];
   return auswahl.map(v => ({ text: v.text, grund: v.grund, dringend: v.dringend, fehlt: fehltDafuer(s, v.kosten, v.geld), ziel: zielVon(p, v.aktion), aktion: v.aktion }));
 }

@@ -175,7 +175,7 @@ type Befund = Pick<Ampelwert, 'zustand' | 'text' | 'ware'>;
 function geldtext(p: Partie, s: Staat): Befund {
   const A = AMPEL.geld, m = monat(p), im = m ? saldo(s.vormonat) : STEUERLISTE.reduce((n, x) => n + steuereinnahme(p, s, x), 0) - Object.values(laufendeAusgaben(p, s)).reduce((n, x) => n + x, 0), reicht = im < 0 ? s.geld / -im : Infinity;
   if (s.geld < A.leer && im < 5) return { zustand: 'schlecht', text: 'Die Kasse ist leer.' };
-  if (reicht < A.achtung) return { zustand: reicht < A.schlecht ? 'schlecht' : 'achtung', text: `Reicht bei diesem Verlust noch ${reicht < 1.5 ? 'einen Monat' : `${Math.round(reicht)} Monate`}.` };
+  if (reicht < A.achtung) return { zustand: reicht < A.schlecht ? 'schlecht' : 'achtung', text: `Die Kasse reicht bei diesem Verlust noch ${reicht < 1.5 ? 'einen Monat' : `${Math.round(reicht)} Monate`}.` };
   return { zustand: 'gut', text: im >= 0 ? `Jeden Monat bleiben ${Math.round(im)} übrig.` : `Etwas Verlust, aber die Kasse reicht noch ${Math.round(reicht)} Monate.` };
 }
 function stimmungstext(p: Partie, s: Staat): Befund {
