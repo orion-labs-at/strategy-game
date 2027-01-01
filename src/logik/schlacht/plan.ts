@@ -1,7 +1,7 @@
 /* Der Plan des Generals: welcher Trupp wohin geht und wie die Seite vor dem Gefecht steht. */
 import { ARTILLERIE, NACHPLAN as N, type Punkt, type Schlachtplan, type Seite, type Truppplan } from '../../werte/schlacht';
 import { schweigt } from './artillerie';
-import { feldVon, karteVon, ort, punkt, weit, weitZu } from './feld';
+import { feldVon, karteVon, ort, punkt, viertelVon, weit, weitZu } from './feld';
 import { kaempft, steht, takte } from './lage';
 import { platz, stelleBarrikade, stelleHin } from './stellung';
 import type { General, Schlacht, Trupp, Truppenbefehl, Verband } from './typen';
@@ -87,7 +87,7 @@ export function naechsterSchritt(k: Schlacht, s: Seite): Planschritt | null {
   return null;
 }
 /** Sind die meisten schon auf der anderen Seite der Brücke? Dann geht ihr Plan auch ohne sie weiter. */
-export const drueben = (k: Schlacht, leute: readonly Verband[]): boolean => { const { ufer, kopf } = karteVon(k).plan.bruecke!; return leute.filter(v => weitZu(k, v, ort(k, kopf)) < weitZu(k, v, ort(k, ufer))).length * 2 >= leute.length; };
+export const drueben = (k: Schlacht, leute: readonly Verband[]): boolean => { const { plan } = karteVon(k), { ufer, kopf, jenseits } = plan.bruecke!; return leute.filter(v => jenseits ? jenseits.includes(plan.viertel[viertelVon(k, feldVon(k, v))]?.id) : weitZu(k, v, ort(k, kopf)) < weitZu(k, v, ort(k, ufer))).length * 2 >= leute.length; };
 interface Truppstand { t: Truppplan; leute: Verband[]; /** Nummer des nächsten Orts */ n: number }
 const truppstand = (k: Schlacht, s: Seite): Truppstand[] => planVon(k, k.generaele[s].plan).trupps.map((t, i) => {
   const leute = k.generaele[s].trupps[i].verbaende.map(nr => k.verbaende[nr]).filter(v => kaempft(v) && v.moral >= N.moral);

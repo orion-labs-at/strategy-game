@@ -36,7 +36,7 @@ export const KAMPFSAETZE = {
 /** Woran ein Angriff gescheitert ist und was hilft */
 export const SCHEITERT = {
   verstaerkung: 'Er hat Verstärkung bekommen. Greif auch anderswo an, dann fehlt sie ihm.', nachschub: 'Die Munition war aus. Gib den Leuten zwei Wochen.',
-  stellung: 'Er war zu tief eingegraben. Artillerie hilft.', kraft: 'Es waren zu wenige. Nimm mehr Leute mit.',
+  stellung: 'Er war zu tief eingegraben. Artillerie hilft.', kraft: 'Es waren zu wenige. Nimm mehr Leute mit.', gefecht: 'Das Gefecht ging verloren. Lass die Leute erst ausruhen.',
 } as const;
 
 /** Fragen, die der Krieg stellt. Je Antwort Name und Folge */
@@ -48,7 +48,7 @@ export const FRAGENTEXTE = {
   frieden: { kopf: 'Am Tisch', text: { sieg: 'Er will reden. Es gäbe alles, was du verlangt hast.', teilerfolg: 'Er will reden. Alles gibt er nicht her.', niederlage: 'Er bietet dir einen Frieden an. Zu seinen Bedingungen.', waffenstillstand: 'Beide können nicht mehr.' } },
 };
 export const ANTWORTTEXTE: Readonly<Record<string, readonly [string, string]>> = {
-  sturm: ['Stürmen', 'Schnell. Viele Tote in der Stadt.'], langsam: ['Haus für Haus', 'Dauert länger, schont die Leute.'], abzug: ['Freier Abzug', 'Stadt heil, seine Truppen auch.'],
+  sturm: ['Stürmen', 'Schnell. Viele Tote in der Stadt.'], langsam: ['Haus für Haus', 'Dauert länger, schont die Leute.'], abzug: ['Freier Abzug', 'Stadt heil, seine Truppen auch.'], selbst: ['Ich führe selbst', 'Ein Gefecht um die Stadt, höchstens acht Minuten. Das gibt es in diesem Krieg nur einmal.'],
   nach: ['Nachsetzen', 'Er kann sich nicht eingraben. Der Nachschub hinkt.'], sichern: ['Sichern', 'Zwei Wochen Ruhe, dann stehen Lager und Gleise. Das Lager füllt die Kriegskasse.'],
   alles: ['Alles für die Front', 'Kriegskasse auf Alles. Das Land murrt.'], lassen: ['Alles lassen', 'Das Land lebt weiter.'],
   unterschreiben: ['Unterschreiben', ''], weiter: ['Weiter', 'Der Krieg geht weiter.'], weiterTeuer: ['Weiter', 'Der Krieg geht weiter. Das Land versteht es nicht: {n} Kriegswillen weniger.'],
@@ -68,10 +68,16 @@ export const RATSAETZE = { kessel: 'Erst den Nachschub frei machen.', mangel: 'W
 export const GEHT_NICHT = { eigen: 'Der Ort gehört dir schon.', weit: 'Dafür muss jemand direkt daneben stehen.', niemand: 'Dafür ist gerade niemand frei.', matt: LAGESAETZE.matt };
 
 /** Funk: eigener Vorteil und eigener Schaden. `{v}` nur für eigene Verbände */
-export const KRIEGSFUNK = { angriff: 'Er greift {o} an.', genommen: '{o} genommen.', verloren: '{o} verloren.', geraeumt: '{g} räumt {o}.', gehalten: 'Angriff auf {o} abgewehrt.', gescheitert: 'Unser Angriff auf {o} ist gescheitert.', kessel: 'Verband {v} ist eingekesselt.', seinKessel: 'Bei {o} sitzt er in der Falle.', zerschlagen: 'Verband {v} gibt es nicht mehr.', seinZerschlagen: 'Bei {o} hat er einen Verband verloren.', ergeben: 'Verband {v} hat sich ergeben.', seinErgeben: 'Bei {o} ergeben sich seine Leute.' };
+export const KRIEGSFUNK = { angriff: 'Er greift {o} an.', genommen: '{o} genommen.', verloren: '{o} verloren.', geraeumt: '{g} räumt {o}.', gehalten: 'Angriff auf {o} abgewehrt.', gescheitert: 'Unser Angriff auf {o} ist gescheitert.', vorDerStadt: 'Wir stehen in {o}. Wenn du willst, führst du dort selbst.', gefechtGewonnen: 'Das Gefecht um {o} ist gewonnen.', kessel: 'Verband {v} ist eingekesselt.', seinKessel: 'Bei {o} sitzt er in der Falle.', zerschlagen: 'Verband {v} gibt es nicht mehr.', seinZerschlagen: 'Bei {o} hat er einen Verband verloren.', ergeben: 'Verband {v} hat sich ergeben.', seinErgeben: 'Bei {o} ergeben sich seine Leute.' };
 /** Bei Wenig entscheidet der General. Dann steht im Funk, was er getan hat. */
 export const RATFUNK: Readonly<Record<string, string>> = { sturm: '{g} stürmt {o}.', langsam: '{g} nimmt {o} Haus für Haus.', abzug: '{g} lässt sie aus {o} abziehen.', nach: '{g} setzt nach.', sichern: '{g} sichert {o}.', alles: '{g} hat alles für die Front verlangt.', lassen: '{g} kommt ohne Reserven aus.' };
 
+/** Das eine Gefecht, das du selbst führst: vorher, währenddessen und danach */
+export const GEFECHTSWORTE = {
+  knopf: 'Ich führe selbst', einmal: 'Das gibt es in diesem Krieg nur einmal. Es zählt, wie es ausgeht.', mit: ['Mit dir kommen {a} Verbände. Drüben steht wohl einer, dazu die Wachen.', 'Mit dir kommen {a} Verbände. Drüben stehen wohl {b}, dazu die Wachen.'],
+  doch: 'Doch der General', los: 'Ab jetzt zählt es. Wer mittendrin geht, hat verloren.', gehen: 'Gefecht verlassen? Dann ist es verloren, und der Angriff auf {o} bricht ab.', zurueck: 'Zurück zur Karte',
+  gewonnen: 'Auf der Karte kommt der Angriff auf {o} ein großes Stück voran. Was du verloren hast, fehlt dort auch.', verloren: 'Auf der Karte bricht der Angriff auf {o} ab. Was du verloren hast, fehlt dort auch.',
+} as const;
 /** Halmstätt am Tisch. Er siezt. */
 export const TISCH = {
   offen: 'Setzen Sie sich. Es ist spät genug.', gibtNach: 'Gut. Schreiben wir es auf, ehe einer es sich anders überlegt.', stur: 'So reden Sie mit jemandem, der verloren hat. Das habe ich nicht.', matt: 'Meine Leute wollen heim. Ihre auch.',

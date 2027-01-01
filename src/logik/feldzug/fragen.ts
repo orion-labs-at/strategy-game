@@ -2,6 +2,7 @@
 import { FRAGEN, NACHSCHUB, RUESTUNG, WILLE } from '../../werte/feldzug';
 import { klemme } from '../felder';
 import { angebot, unterschreibe } from './frieden';
+import { beginneGefecht, schlachtMoeglich } from './gefecht';
 import { planVon, plaeneVon } from './general';
 import { nimm, weiche } from './kampf';
 import { aussicht } from './kraft';
@@ -39,7 +40,8 @@ export function antworten(f: Feldzug, s: Seite, q: Offen): { wahl: string[]; rat
     case 'stadt': {
       if (f.halter[q.ort!] === s || !f.kaempfe.some(k => k.ort === q.ort)) return { wahl: [], rat: 0 };
       const st = FRAGEN.stadt, r = aussicht(f, s, q.ort!, angreifer(f, q.ort!)), abzug = r > st.abzug && muede(f, s, q.ort!), schont = s === 0 && f.richtlinien.includes('zivilisten');
-      return { wahl: ['sturm', 'langsam', ...abzug ? ['abzug'] : []], rat: abzug ? 2 : r > st.langsam || schont ? 1 : 0 };
+      /* Selbst führen kann nur der Spieler, und der General rät nie dazu. */
+      return { wahl: ['sturm', 'langsam', ...abzug ? ['abzug'] : [], ...s === 0 && schlachtMoeglich(f, q.ort!) ? ['selbst'] : []], rat: abzug ? 2 : r > st.langsam || schont ? 1 : 0 };
     }
   }
 }
@@ -50,6 +52,7 @@ export function antworte(f: Feldzug, s: Seite, q: Offen, wahl: string, rat?: tru
   if (q.id === 'kriegsrat') { waehlePlan(f, s, wahl); if (ziele?.length) f.ziele[s] = [...ziele]; return; }
   switch (wahl) {
     case 'sturm': k!.sturm = true; break;
+    case 'selbst': beginneGefecht(f, o); break;
     case 'abzug': {
       const vor = angreifer(f, o).filter(v => v.art !== 'artillerie').slice(0, 2);
       for (const v of inOrt(f, o, andere(s))) weiche(f, v);

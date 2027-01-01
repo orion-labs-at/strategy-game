@@ -80,16 +80,15 @@ export function kaempfe(f: Feldzug): void {
   }
 }
 
-/** Was eine selbst geführte Stadtschlacht zurückbringt: Verlust je Seite von 0 bis 1. Ein Sieg zählt wie ein sehr guter Monat, eine Niederlage bricht den Angriff ab. */
-export function nachStadtschlacht(f: Feldzug, o: number, sieger: Seite, verlust: readonly [number, number]): void {
+/** Was eine selbst geführte Stadtschlacht zurückbringt: Verlust je Seite von 0 bis 1 für alle, die dabei waren. Ein Sieg zählt wie ein sehr guter Monat, eine Niederlage bricht den Angriff ab. */
+export function nachStadtschlacht(f: Feldzug, o: number, sieger: Seite, verlust: readonly [number, number], dabei: readonly Verband[]): void {
   const k = f.kaempfe.find(x => x.ort === o); if (!k) return;
   const an = f.verbaende.filter(v => lebt(v) && v.greift === o), wehr = inOrt(f, o, andere(k.von));
-  k.schlacht = true;
-  for (const v of [...an, ...wehr]) verliere(f, v, v.staerke * verlust[v.seite] * STADTSCHLACHT.anteil);
-  if (sieger === k.von) { k.fortschritt = k.hoch = Math.min(100, k.fortschritt + STADTSCHLACHT.sieg); k.hochAb = f.takt; return; }
+  for (const v of dabei) verliere(f, v, v.staerke * verlust[v.seite] * STADTSCHLACHT.anteil);
+  if (sieger === k.von) { k.fortschritt = k.hoch = Math.min(100, k.fortschritt + STADTSCHLACHT.sieg); k.hochAb = f.takt; melde(f, 'gefechtGewonnen', o, sieger); return; }
   for (const v of an) if (lebt(v)) { v.greift = -1; hebeMoral(v, -MORAL.niederlage); }
   for (const v of wehr) if (lebt(v)) hebeMoral(v, MORAL.abbruch);
-  f.kaempfe = f.kaempfe.filter(x => x !== k); melde(f, 'abgewehrt', o, andere(k.von));
+  f.kaempfe = f.kaempfe.filter(x => x !== k); melde(f, 'abgewehrt', o, andere(k.von)); f.meldungen.at(-1)!.warum = 'gefecht'; bewegeWille(f, k.von, 'gescheitert', -WILLE.gescheitert);
 }
 /** Ersatz für die Truppe, solange Rekruten und Material reichen */
 export function ergaenze(f: Feldzug, v: Verband, dt: number): void {

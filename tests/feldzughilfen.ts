@@ -1,5 +1,7 @@
-import { angebot, antworten, besterStoss, laufe, netz, neuerFeldzug, ort, truppe, umkaempft, weise, vertrag, type Beginn, type Feldzug, type Frageart, type Friede } from '../src/logik/feldzug';
+import { angebot, antworten, besterStoss, gefechtsauftrag, gefechtsergebnis, laufe, netz, neuerFeldzug, ort, schlachtort, truppe, umkaempft, weise, vertrag, type Beginn, type Feldzug, type Frageart, type Friede } from '../src/logik/feldzug';
+import type { Schlacht } from '../src/logik/schlacht';
 import { KRIEGSZIELE, ZEIT } from '../src/werte/feldzug';
+import { spiele as spieleGefecht } from './schlachthilfen';
 
 /** Wie jemand diesen Krieg führt. Ohne Angabe macht alles der General. */
 export interface Spielweise {
@@ -9,6 +11,8 @@ export interface Spielweise {
   ohne?: 'nichts' | 'frontal' | 'halten';
   antwort?: Partial<Record<Frageart, string>>; ziele?: string[];
   beginn?: Beginn; monate?: number;
+  /** Führt das Gefecht um die Stadt selbst, sobald es geht: mit einer Spielweise aus `schlachthilfen`, oder er verliert es immer */
+  gefecht?: string;
   /** Läuft vor jedem Schritt */
   vor?: (f: Feldzug) => void;
 }
@@ -22,11 +26,19 @@ function frontal(f: Feldzug): void {
     if (vor) weise(f, { art: f.halter[vor.ort] === 0 ? 'marsch' : 'angriff', verbaende: [v.nr], ziel: vor.ort });
   }
 }
+/** Was die selbst geführten Gefechte ergeben haben */
+export const gefechte = new WeakMap<Feldzug, Schlacht>();
+/** Das Gefecht, wie es der Feldzug vorgibt, zu Ende gespielt und zurückgemeldet */
+export function kaempfeSelbst(f: Feldzug, o: number, a: string): void {
+  const auftrag = gefechtsauftrag(f, o); weise(f, { art: 'selbst', ort: o });
+  const k = spieleGefecht(auftrag.startwert, { ...auftrag, a }); gefechte.set(f, k); weise(f, { art: 'schlacht', ort: o, ...gefechtsergebnis(k) });
+}
 export function spiele(startwert: number, w: Spielweise = {}): Feldzug {
   const f = neuerFeldzug(startwert, w.beginn); let hatte = false;
   if (w.ohne) f.stufen = ['ichSelbst', 'ichSelbst', 'ichSelbst'];
   while (!f.frieden && f.takt < (w.monate ?? 24) * ZEIT.schritte) {
     w.vor?.(f);
+    if (w.gefecht) { const o = schlachtort(f); if (o >= 0) kaempfeSelbst(f, o, w.gefecht); }
     if (f.offen) {
       const q = f.offen, a = antworten(f, 0, q), wunsch = w.antwort?.[q.id];
       weise(f, { art: 'antwort', frage: q.id, wahl: wunsch && a.wahl.includes(wunsch) ? wunsch : a.wahl[a.rat], ...q.id === 'kriegsrat' && w.ziele && { ziele: w.ziele } });

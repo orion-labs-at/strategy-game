@@ -38,7 +38,13 @@ export const KAMPF = {
   zivil: 0.12, zivilSturm: 4,
 };
 /** Selbst geführte Stadtschlacht: So weit zählen ihre Verluste, so viel Fortschritt bringt ein Sieg. Möglich ist sie zwischen `von` und `bis` */
-export const STADTSCHLACHT = { anteil: 0.4, sieg: 50, von: 20, bis: 60 };
+export const STADTSCHLACHT = {
+  anteil: 0.4, sieg: 50, von: 20, bis: 60,
+  /** So viele Angreifer trägt der Stadtplan, und so viele wehren sich, wie sonst auch */ hoechstens: { infanterie: 4, panzer: 1, artillerie: 1 }, wehr: 4,
+  /** Was ein Verband mitbringt: nie weniger Stärke als `mindestens`. Die Moral zählt halb, denn im Gefecht läuft man schneller davon, und nie unter `mut`. Wer schon viel erlebt hat, bleibt länger stehen */
+  /** Wie die Wachen und die Polizei des Orts heißen */ wache: 'Zollwache',
+  mindestens: 20, moral: 0.5, erfahrung: 40, mut: 35,
+};
 /** Punkte im Monat oder je Ereignis. Im Kessel zählt, ob wenigstens die Hälfte ankommt, sonst drückt es ab `knapp` */
 export const MORAL = { start: 50, knapp: 0.6, halb: 0.5, boden: 10, sieg: 8, niederlage: 8, jeZehn: 5, abbruch: 6, gehalten: 3, mangel: 6, kessel: 8, belagert: 4, hungrig: 4, ruhe: 4, ruheBis: 50, weicht: 30, ergibt: 20, unwillig: 2, ohneSold: 3 };
 export const NACHSCHUB = {

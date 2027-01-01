@@ -143,9 +143,9 @@ export const DREIWASSER: Stadtplan = {
     ':hhhh:..:hh.hh:hhh:..:hh.hh:::hhh.hh::..:hhh.hh:::..:hhhhh::',
     '............................................................',
     '::::::..:::::::::::..:::::::::::::::::..::::::::::..::::::::',
-    '::::::..:hh.hh:hhh:..:hhhh:::::::hhhh:..:hh.hhh:::..:hh.hh::',
-    '::::::..:h:::h:hhh:..:h::h:::::::h::.:..:h::::h:::..:h:::h::',
-    '::::::..:hhhhh:hhh:..:hhhh:::::::hhhh:..:hhhhhh:::..:hhhhh::',
+    '::::::..:hh.hh:hhh:..:hhhh::::::::hhh:..:hh.hhh:::..:hh.hh::',
+    '::::::..:h:::h:hhh:..:h::h::::::::hhh:..:h::::h:::..:h:::h::',
+    '::::::..:hhhhh:hhh:..:hhhh::::::::hhh:..:hhhhhh:::..:hhhhh::',
     '::::::..:::::::::::..:::::::~~~~~:::::..::::::::::..::::::::',
     '...........................~~~~~~...........................',
     '...........................~~~~~~...........................',
@@ -184,9 +184,9 @@ export const DREIWASSER: Stadtplan = {
   ],
   viertel: [
     { id: 'wiesengrund', name: 'Wiesengrund', wert: 1.1, offen: true, dichte: 0.6, flaechen: [[0, 0, 59, 11]] },
-    { id: 'speicherviertel', name: 'Speicherviertel', wert: 1.5, dichte: 0.4, flaechen: [[32, 12, 59, 20]] },
-    { id: 'unterstadt', name: 'Unterstadt', wert: 1.35, dichte: 1.2, flaechen: [[32, 21, 59, 40]] },
-    { id: 'bahnviertel', name: 'Bahnviertel', wert: 1.2, dichte: 0.8, flaechen: [[0, 12, 27, 43]] },
+    { id: 'speicherviertel', name: 'Speicherviertel', wert: 1.35, dichte: 0.4, flaechen: [[32, 12, 59, 20]] },
+    { id: 'unterstadt', name: 'Unterstadt', wert: 1.3, dichte: 1.2, flaechen: [[32, 21, 59, 40]] },
+    { id: 'bahnviertel', name: 'Bahnviertel', wert: 1.4, dichte: 0.8, flaechen: [[0, 12, 27, 43]] },
   ],
   orte: {
     anger: [38, 11], speicher: [39, 16], nordtor: [39, 21], zollamt: [44, 26], markt: [39, 30], osttor: [50, 21],
@@ -205,17 +205,17 @@ export const DREIWASSER: Stadtplan = {
     { name: 'Lagergasse', felder: [[44, 17]] },
     { name: 'Bahnstraße', felder: [[18, 19], [19, 19], [20, 19], [21, 19]] },
   ],
-  ziel: 'unterstadt', kern: 'zollamt', amKern: 'am Zollamt', funkturm: 'unterstadt', bruecke: { ufer: 'ufer', kopf: 'brueckenkopf' }, gleis: { viertel: 'bahnviertel', ort: 'bahnhof', truppe: 'Zollwache' },
+  ziel: 'unterstadt', kern: 'zollamt', amKern: 'am Zollamt', funkturm: 'unterstadt', bruecke: { ufer: 'ufer', kopf: 'brueckenkopf', jenseits: ['unterstadt'] }, gleis: { viertel: 'bahnviertel', ort: 'bahnhof', truppe: 'Forstwache' },
   seiten: [
     { zone: ['wiesengrund'], haelt: ['wiesengrund'], rand: 'nord', nachschub: 'wiesengrund', barrikaden: 0, geschuetz: ['wiese', 'anger', 'chaussee', 'weiher'], truppen: [
       { art: 'infanterie', name: 'Ahorn', x: 20, y: 9 }, { art: 'infanterie', name: 'Buche', x: 23, y: 10 }, { art: 'infanterie', name: 'Erle', x: 38, y: 9 }, { art: 'infanterie', name: 'Kiefer', x: 50, y: 9 },
       { art: 'panzer', name: 'Ulme', x: 35, y: 10 }, { art: 'artillerie', name: 'Weide', x: 30, y: 5 }] },
-    { zone: ['unterstadt', 'speicherviertel', 'bahnviertel'], haelt: ['unterstadt', 'speicherviertel', 'bahnviertel'], rand: 'sued', nachschub: 'unterstadt', barrikaden: 3, geschuetz: ['markt', 'ufer'], truppen: [
+    { zone: ['unterstadt', 'speicherviertel', 'bahnviertel'], haelt: ['unterstadt', 'speicherviertel', 'bahnviertel'], rand: 'sued', nachschub: 'unterstadt', barrikaden: 2, geschuetz: ['markt', 'ufer'], truppen: [
       { art: 'infanterie', name: 'Granit', x: 39, y: 24 }, { art: 'infanterie', name: 'Basalt', x: 15, y: 27 }, { art: 'infanterie', name: 'Schiefer', x: 39, y: 16 }, { art: 'infanterie', name: 'Quarz', x: 44, y: 26 }] },
   ],
   /* Im Feldzug ist jede Seite anders besetzt. Deshalb nennen diese Texte keine Zahlen von Verbänden, außer den eigenen. */
   besprechung: [
-    { titel: 'Nimm die Unterstadt', text: 'Du hast {eigene} Verbände und {minuten} Minuten. Der Gegner sitzt zwischen Bach und Fluss, und seine Verstärkung käme mit dem Zug.', merke: 'Die Gassen sind eng. Wer ohne Feuerschutz hineinläuft, kommt selten weit.', kurz: 'Ein Bach, ein Fluss, enge Gassen. Nimm die Unterstadt.' },
+    { titel: 'Nimm die Unterstadt', text: 'Du hast {eigene} Verbände und {minuten} Minuten. Der Gegner sitzt zwischen Bach und Fluss. Solange er den Bahnhof hat, kann ein Zug mit Verstärkung kommen.', ohneZug: 'Du hast {eigene} Verbände und {minuten} Minuten. Der Gegner sitzt zwischen Bach und Fluss. Die Stadt ist abgeschnitten, Verstärkung kommt keine mehr.', merke: 'Die Gassen sind eng. Wer ohne Feuerschutz hineinläuft, kommt selten weit.', kurz: 'Ein Bach, ein Fluss, enge Gassen. Nimm die Unterstadt.' },
     { titel: 'Halte die Unterstadt', text: 'Du hast {barrikaden} Barrikaden und {minuten} Minuten. Der Gegner kommt von Norden, durch die Speicher oder über den Bahnhof.', merke: 'Über die Brücke kommt deine Verstärkung. Wer sie sprengt, bleibt allein.', kurz: '{barrikaden} Barrikaden und eine Brücke im Rücken. Halte die Unterstadt {minuten} Minuten.' },
   ],
   plaene: {
@@ -229,7 +229,7 @@ export const DREIWASSER: Stadtplan = {
       ['Von dort zum Zollamt.', 'Der Weg ist kurz. Wer sich verzettelt, zahlt teuer.']],
     trupps: [{ etappen: ['anger', 'speicher', 'nordtor', 'zollamt'], infanterie: 4, panzer: 1 }] },
     bahnhof: { seite: 0, name: 'Über den Bahnhof', schritte: [
-      ['Alle am Bach entlang ins Bahnviertel.', 'Fällt es, kommt kein Zug mehr.'],
+      ['Alle am Bach entlang ins Bahnviertel.', 'Der längere Weg, und er kennt ihn auch.'],
       ['Dann über die Brücke, schnell.', 'Dort gibt es keine Deckung, und er kann sie sprengen.'],
       ['Von der Seite zum Zollamt.', 'An den Barrikaden im Norden sind wir dann vorbei.']],
     trupps: [{ etappen: ['chaussee', 'gasthof', 'ufer', 'brueckenkopf', 'zollamt'], infanterie: 4, panzer: 1, bruecke: true }] },
@@ -245,23 +245,23 @@ export const DREIWASSER: Stadtplan = {
     /* Beim Verteidiger steht der wichtigste Posten zuerst. Wer nur einen Verband hat, hat nur den. */
     riegel: { seite: 1, name: 'Riegel mit Reserve', schritte: [
       ['Wir sperren Nordtor und Speicher.', 'Dort führt der kurze Weg hinein.'],
-      ['Am Bahnhof steht eine Wache.', 'Hält sie, kommt ein Zug mit Verstärkung.'],
+      ['Am Bahnhof steht eine Wache.', 'Hält sie, kommt Verstärkung.'],
       ['Der Rest wartet am Zollamt.', 'Er geht dorthin, wo es brennt.']],
     trupps: [
       { etappen: ['nordtor', 'zollamt'], infanterie: 1, halten: true }, { etappen: ['zollamt'], infanterie: 1, panzer: 1, reserve: true, halten: true },
-      { etappen: ['speicher', 'nordtor', 'zollamt'], infanterie: 1, halten: true }, { etappen: ['bahnhof', 'brueckenkopf'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 1, 2] },
+      { etappen: ['speicher', 'nordtor', 'zollamt'], infanterie: 1, halten: true }, { etappen: ['bahnhof', 'brueckenkopf'], infanterie: 1, halten: true, wache: true }], barrikaden: [0, 1] },
     kern: { seite: 1, name: 'Unterstadt halten', schritte: [
-      ['Die meisten ans Nordtor.', 'Dicke Mauern, enge Gassen.'],
+      ['Die meisten ans Nordtor.', 'Dicke Mauern, enge Gassen. Die Speicher geben wir auf.'],
       ['Eine Wache an den Brückenkopf.', 'So kommt niemand von der Seite.'],
-      ['Die Speicher geben wir auf.', 'Barrikaden kosten ihn dort Zeit, nicht uns Leute.']],
+      ['Der Rest wartet am Zollamt.', 'Er geht dorthin, wo es brennt.']],
     trupps: [
-      { etappen: ['nordtor', 'zollamt'], infanterie: 2, halten: true }, { etappen: ['brueckenkopf', 'zollamt'], infanterie: 1, halten: true }, { etappen: ['zollamt'], infanterie: 1, panzer: 1, reserve: true, halten: true }], barrikaden: [1, 2, 4] },
+      { etappen: ['nordtor', 'zollamt'], infanterie: 2, halten: true }, { etappen: ['brueckenkopf', 'zollamt'], infanterie: 1, halten: true }, { etappen: ['zollamt'], infanterie: 1, panzer: 1, reserve: true, halten: true }], barrikaden: [1, 2] },
     bahn: { seite: 1, name: 'Den Bahnhof sichern', schritte: [
-      ['Die meisten ins Bahnviertel.', 'Wer dort entlang will, läuft in sie hinein, und der Zug kommt an.'],
+      ['Die meisten ins Bahnviertel.', 'Solange der Bahnhof hält, kommt Verstärkung.'],
       ['Am Nordtor steht nur eine Wache.', 'Das ist das Wagnis dabei.'],
       ['Der Rest wartet am Brückenkopf.', 'Von dort ist es nach beiden Seiten gleich weit.']],
     trupps: [
-      { etappen: ['nordtor', 'zollamt'], infanterie: 1, halten: true }, { etappen: ['brueckenkopf'], infanterie: 1, panzer: 1, reserve: true, halten: true }, { etappen: ['gasthof', 'bahnhof', 'brueckenkopf'], infanterie: 2, halten: true }], barrikaden: [1, 2, 5] },
+      { etappen: ['nordtor', 'zollamt'], infanterie: 1, halten: true }, { etappen: ['brueckenkopf'], infanterie: 1, panzer: 1, reserve: true, halten: true }, { etappen: ['gasthof', 'bahnhof', 'brueckenkopf'], infanterie: 2, halten: true, wache: true }], barrikaden: [5, 1] },
   },
 };
 export const STAEDTE: Record<string, Stadtplan> = { wien: WIEN, dreiwasser: DREIWASSER };

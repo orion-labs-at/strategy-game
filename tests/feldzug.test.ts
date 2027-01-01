@@ -254,8 +254,8 @@ describe('Feldzug: Fragen und Frieden', () => {
   it('Eine selbst geführte Stadtschlacht zählt einmal: Ein Sieg bringt Boden, eine Niederlage bricht den Angriff ab', () => {
     let f!: Feldzug; for (let i = 0; !f?.kaempfe.some(k => k.von === 0 && k.fortschritt < 40); i++) f = mitten(20_080 + i, 160);
     const k = f.kaempfe.find(x => x.von === 0 && x.fortschritt < 40)!, vor = k.fortschritt, verloren = kopie(f), stark = (x: Feldzug): number => truppe(x, 0).reduce((n, v) => n + v.staerke, 0), alt = stark(f);
-    nachStadtschlacht(f, k.ort, 0, [0.3, 0.6]); expect(k.fortschritt).toBeCloseTo(vor + STADTSCHLACHT.sieg); expect(k.schlacht).toBe(true); expect(stark(f)).toBeLessThan(alt);
-    nachStadtschlacht(verloren, k.ort, 1, [0.5, 0.2]); expect(verloren.kaempfe.some(x => x.ort === k.ort)).toBe(false); expect(verloren.verbaende.some(v => v.seite === 0 && v.greift === k.ort && !v.aus)).toBe(false);
+    nachStadtschlacht(f, k.ort, 0, [0.3, 0.6], f.verbaende.filter(v => !v.aus && v.greift === k.ort)); expect(k.fortschritt).toBeCloseTo(vor + STADTSCHLACHT.sieg); expect(stark(f)).toBeLessThan(alt);
+    nachStadtschlacht(verloren, k.ort, 1, [0.5, 0.2], []); expect(verloren.kaempfe.some(x => x.ort === k.ort)).toBe(false); expect(verloren.verbaende.some(v => v.seite === 0 && v.greift === k.ort && !v.aus)).toBe(false);
   });
   it('Kaputte Feldzüge fallen auf', () => {
     const gut = mitten(20_090, 250); expect(feldzugHeil(gut)).toBe(true);

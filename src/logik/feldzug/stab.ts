@@ -1,23 +1,17 @@
 /* Der Stab: Hier gibt der Spieler seinem General etwas vor, und hier führen beide Generäle Schritt für Schritt. */
-import { FRAGEN, FUEHRUNG, KRIEGSZIELE, FRIEDEN, RICHTLINIE, RICHTLINIEN_HOECHSTENS, RICHTLINIENLISTE, STADTSCHLACHT, WAFFENLISTE, ZEIT } from '../../werte/feldzug';
+import { FRAGEN, FUEHRUNG, KRIEGSZIELE, FRIEDEN, RICHTLINIE, RICHTLINIEN_HOECHSTENS, RICHTLINIENLISTE, WAFFENLISTE, ZEIT } from '../../werte/feldzug';
 import { ABGABEN } from '../../werte/kabinett';
-import { klemme } from '../felder';
 import { befiehl } from './befehle';
 import { antworte, antworten, naechsteFrage } from './fragen';
 import { angebot, unterschreibe } from './frieden';
+import { beendeGefecht, imGefecht, schlachtMoeglich, schlachtort } from './gefecht';
 import { denke, fuehrungVon, plaeneVon, stosstrupp, type Fuehrung } from './general';
-import { nachStadtschlacht } from './kampf';
 import { schritt } from './schritt';
-import { inOrt, istFront, melde, monate, nebenan, ort } from './stand';
+import { istFront, melde, monate, nebenan, ort } from './stand';
 import type { Abschnitt, Ergebnis, Feldzug, Feldzugbefehl } from './typen';
 
 const JA: Ergebnis = { ok: true }, nein = (grund: string): Ergebnis => ({ ok: false, grund }), wochen = (n: number): number => n * ZEIT.woche;
 export const abschnittVon = (f: Feldzug, o: number): Abschnitt => ort(f, o).abschnitt;
-/** Kann man um diesen Ort gerade selbst kämpfen? Einmal je Krieg, wenn der Angriff steht. */
-export function schlachtMoeglich(f: Feldzug, o: number): boolean {
-  const k = f.kaempfe.find(x => x.ort === o);
-  return !!k && !k.schlacht && k.von === 0 && !!ort(f, o).schlacht && k.fortschritt >= STADTSCHLACHT.von && k.fortschritt < STADTSCHLACHT.bis && f.verbaende.filter(v => !v.aus && v.greift === o).length > 1 && inOrt(f, o, 1).length > 0;
-}
 
 function loescheAuftrag(f: Feldzug): void { f.auftrag = -1; delete f.halten; delete f.trupp; }
 /** Die Leute, mit denen er rechnet, bleiben bis zum Ende bei diesem Auftrag. */
@@ -25,6 +19,8 @@ function teileEin(f: Feldzug): void { f.trupp = stosstrupp(f, 0, f.auftrag, vorg
 /** Ein Befehl des Spielers. Was die Truppe angeht, läuft durch `befiehl` wie beim Gegner. */
 export function weise(f: Feldzug, b: Feldzugbefehl): Ergebnis {
   if (f.frieden) return nein('Der Krieg ist vorbei.');
+  /* Wer mitten im Gefecht etwas anderes befiehlt, ist nicht mehr dort. */
+  if (imGefecht(f) && b.art !== 'schlacht' && b.art !== 'gefechtsstand') beendeGefecht(f);
   switch (b.art) {
     case 'auftrag': {
       if (b.ort === null) { loescheAuftrag(f); return JA; }
@@ -76,8 +72,17 @@ export function weise(f: Feldzug, b: Feldzugbefehl): Ergebnis {
     }
     case 'unterschreiben': { const a = angebot(f, 0); if (!a) return nein('Dafür reicht es nicht.'); unterschreibe(f, 0, a); return JA; }
     case 'schlacht': {
-      if (!schlachtMoeglich(f, b.ort)) return nein('Hier gibt es gerade keine Stadtschlacht.');
-      nachStadtschlacht(f, b.ort, b.sieger, [klemme(b.verlust[0], 0, 1), klemme(b.verlust[1], 0, 1)]); return JA;
+      if (!imGefecht(f) || f.gefecht!.ort !== b.ort) return nein('Hier läuft gerade kein Gefecht.');
+      beendeGefecht(f, b.sieger, b.verlust); return JA;
+    }
+    /* Verloren ist verloren: Der Stand wird nie besser. */
+    case 'gefechtsstand': { const g = f.gefecht; if (!g || !imGefecht(f)) return nein('Hier läuft gerade kein Gefecht.'); g.verlust = [Math.max(g.verlust[0], b.verlust[0]), Math.max(g.verlust[1], b.verlust[1])]; return JA; }
+    /* Auch ohne Frage vom Ortszettel aus. Im Buch steht es wie eine Antwort. */
+    case 'selbst': {
+      if (!schlachtMoeglich(f, b.ort)) return nein('Hier gibt es gerade nichts selbst zu führen.');
+      const q = f.offen, darum = q?.id === 'stadt' && q.ort === b.ort;
+      antworte(f, 0, darum ? q : { id: 'stadt', ab: f.takt, ort: b.ort }, 'selbst'); if (q && !darum) f.offen = q;
+      return JA;
     }
     case 'marsch': case 'angriff': case 'halt': {
       const wo = [...new Set(b.verbaende.flatMap(i => f.verbaende[i] ? [abschnittVon(f, f.verbaende[i].ort)] : []))];
@@ -129,7 +134,11 @@ function fuehreSeine(f: Feldzug): void {
 /** Ein Schritt mit allem: Beide Generäle führen, die Regeln rechnen, und danach steht vielleicht eine Frage offen. */
 export function laufe(f: Feldzug): void {
   if (f.frieden) return;
+  /* Solange das Gefecht läuft, steht die Karte. Geht es hier weiter, ist jemand mittendrin gegangen. */
+  if (imGefecht(f)) beendeGefecht(f);
   if (f.takt % ZEIT.denkt === 0) fuehreDeine(f); else if (f.takt % ZEIT.denkt === ZEIT.denkt / 2) fuehreSeine(f);
   schritt(f);
   if (f.takt % ZEIT.denkt === 0 && !f.offen) { const q = naechsteFrage(f, 0); if (q) f.offen = q; }
+  /* Wer nicht gefragt wird, erfährt wenigstens einmal über Funk, dass er hier selbst führen kann. */
+  const o = schlachtort(f); if (o >= 0 && !f.meldungen.some(m => m.was === 'vorDerStadt')) melde(f, 'vorDerStadt', o, 0);
 }

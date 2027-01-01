@@ -112,6 +112,8 @@ const fuehrt: Skript = (k, s, m) => {
 export const SPIELWEISEN: Readonly<Record<string, Skript | null>> = {
   general: null,
   nichts: () => {},
+  /** Gibt gleich auf */
+  aufgabe: (k, s) => { gib(k, s, { art: 'aufgeben' }); },
   /** Alle fünf ohne Pause auf kurzem Weg zum Ziel, ohne Artillerie */
   frontal: (k, s) => { if (k.takt % takte(5) === 0) schickeHin(k, s, karteVon(k).plan.kern); },
   /** Dasselbe auf dem guten Weg: ohne Artillerie, ohne zu sammeln */

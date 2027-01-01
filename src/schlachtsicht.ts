@@ -268,7 +268,7 @@ export function besprechung(k: Schlacht, wir: Seite): Besprechungsansicht {
   const stadt = karteVon(k).plan, kopf = k.generaele[wir], plan = planVon(k, kopf.plan), b = stadt.besprechung[wir], eigene = (art: Truppenart): string | undefined => k.verbaende.find(v => v.seite === wir && v.art === art)?.name, uhu = eigene('artillerie');
   const schritte = (!uhu && plan.ohneRohre || plan.schritte).map(z => z.map(t => fuelle(t, { uhu: uhu ?? OHNE.uhu, panzer: eigene('panzer') ?? OHNE.panzer })) as [string, string]);
   return {
-    titel: b.titel, text: fuelle(b.text, zahlen(k, wir)), merke: b.merke, general: GENERALNAME, plaene: plaeneFuer(k, wir).map(id => ({ id, name: planVon(k, id).name })),
+    titel: b.titel, text: fuelle(k.ohneZug && b.ohneZug || b.text, zahlen(k, wir)), merke: b.merke, general: k.general ?? GENERALNAME, plaene: plaeneFuer(k, wir).map(id => ({ id, name: planVon(k, id).name })),
     plan: { id: kopf.plan, name: plan.name, schritte, pfeile: plan.trupps.flatMap((t, i) => {
       const leute = kopf.trupps[i].verbaende.map(nr => k.verbaende[nr]), n = leute.length;
       return !n ? [] : { punkte: [[leute.reduce((x, v) => x + v.x, 0) / n, leute.reduce((y, v) => y + v.y, 0) / n] as Punkt, ...t.etappen.map(o => stadt.orte[o])], verbaende: leute.map(v => v.name), haelt: !!t.halten };

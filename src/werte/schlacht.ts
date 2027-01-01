@@ -60,15 +60,17 @@ export interface Schlachtplan {
   /** Nummern der Stellen, an denen Barrikaden stehen */
   barrikaden?: readonly number[];
 }
-/** Lagebesprechung für eine Seite. `kurz` steht auf dem Knopf, mit dem man die Seite wählt. */
-export interface Besprechung { titel: string; text: string; merke: string; kurz: string }
+/** Lagebesprechung für eine Seite. `kurz` steht auf dem Knopf, mit dem man die Seite wählt. `ohneZug` steht statt `text` da, wenn die Stadt abgeschnitten ist */
+export interface Besprechung { titel: string; text: string; ohneZug?: string; merke: string; kurz: string }
 export interface Stadtplan {
   name: string; zeilen: readonly string[]; viertel: readonly Viertel[]; orte: Readonly<Record<string, Punkt>>; stellen: readonly Stelle[];
   /** Orte auf den Wegen der Angriffspläne in Worten: wohin es geht, worauf geschossen wird und wohin es für den geht, der schon über die Brücke ist */
   wohin: Readonly<Record<string, readonly [string, string, string?]>>;
   /** Viertel, das der Angreifer nehmen muss. Sein Name ist weiblich, denn die Sätze sagen „die“ und „sie“. Dazu der Ort in seiner Mitte und wie es dort heißt: „am Dom“ */
   ziel: string; kern: string; amKern: string;
-  funkturm: string; bruecke?: { ufer: string; kopf: string };
+  funkturm: string;
+  /** Die Brücke: das Ufer, von dem der Angreifer kommt, und der Kopf drüben. Führt auch ein Landweg hinüber, sagt `jenseits`, welche Viertel drüben liegen. Sonst zählt, welches Ufer näher ist */
+  bruecke?: { ufer: string; kopf: string; jenseits?: readonly string[] };
   /** Wo der Zug mit Verstärkung hält und wer damit kommt */
   gleis: { viertel: string; ort: string; truppe: string };
   seiten: readonly [Seitenplan, Seitenplan]; besprechung: readonly [Besprechung, Besprechung]; plaene: Readonly<Record<string, Schlachtplan>>;

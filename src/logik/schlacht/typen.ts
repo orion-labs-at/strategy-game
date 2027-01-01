@@ -63,8 +63,10 @@ export interface Schlacht {
   verbaende: Verband[]; barrikaden: Barrikade[]; granaten: Granate[]; einstuerze: Einsturz[];
   /** Schaden je Haus, 0 bis 100. Straßenfelder mit Schutt. */
   haeuser: number[]; schutt: number[]; bruecke: boolean;
-  /** Die Verstärkung des Verteidigers steht schon in der Stadt. Dann kommt kein Zug */
+  /** Die Stadt ist abgeschnitten. Dann kommt kein Zug, und niemand wartet darauf */
   ohneZug?: true;
+  /** Wie der General heißt, der den Spieler berät. Fehlt er, ist es der aus den Texten */
+  general?: string;
   /** Anteil des Angreifers je Viertel, 0 bis 100, und wem es gerade gehört */
   anteil: number[]; besitzer: Seite[];
   gesehen: [Sichtung[], Sichtung[]]; generaele: [General, General]; wende?: Wende;
@@ -80,7 +82,7 @@ export interface Gefechtsauftrag {
   /** Diese Seite führt ein Mensch, ihr General wartet. Ohne Angabe führen beide Generäle. */
   selbst?: Seite;
   truppen?: readonly [(readonly Ankunft[])?, (readonly Ankunft[])?];
-  ohneZug?: true;
+  ohneZug?: true; general?: string;
   /** Namen der Pläne. Ohne Angabe entscheidet der Startwert. */
   plaene?: readonly [string?, string?];
   /** Was das vorige Gefecht in der Stadt hinterlassen hat */

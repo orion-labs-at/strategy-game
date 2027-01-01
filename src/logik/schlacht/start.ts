@@ -22,7 +22,7 @@ export function neueSchlacht(a: Gefechtsauftrag): Schlacht {
     version: SCHLACHTVERSION, stadt, startwert: a.startwert, zufall: a.startwert | 0, takt: 0, phase: 'aufstellung', verbaende: [], barrikaden: [], granaten: [], einstuerze: [],
     haeuser: a.stand?.haeuser.slice() ?? new Array<number>(m.haeuser.length).fill(0), schutt: a.stand?.schutt.slice() ?? [], bruecke: (a.stand?.bruecke ?? true) && !!m.plan.bruecke,
     anteil: [], besitzer: a.stand?.besitzer.slice() ?? m.plan.viertel.map(v => m.plan.seiten[0].haelt.includes(v.id) ? 0 : 1),
-    gesehen: [[], []], generaele: [neuerGeneral(), neuerGeneral()], opfer: 0, buch: [{}, {}], meldungen: [], ...a.ohneZug && { ohneZug: a.ohneZug },
+    gesehen: [[], []], generaele: [neuerGeneral(), neuerGeneral()], opfer: 0, buch: [{}, {}], meldungen: [], ...a.ohneZug && { ohneZug: a.ohneZug }, ...a.general && { general: a.general },
   };
   /* Auch im nächsten Gefecht in derselben Stadt hält am Anfang der Verteidiger, worum es geht. */
   k.besitzer[viertelNr(k, m.plan.ziel)] = 1;

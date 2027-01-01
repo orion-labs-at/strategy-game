@@ -5,20 +5,21 @@
  * Die Oberfläche fragt über `spiel.krieg` (siehe `kriegssicht` ganz unten) und handelt mit `{ art: 'krieg', befehl }`. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import { alsText, ausText, feldzugVon, gefallene, spalte, zeile, type Kriegsbefehl, type Kurs, type Partie } from './logik';
+import type { Gefechtsauftrag, Schlacht } from './logik/schlacht';
 import {
-  abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, halt, haltetrupp, inOrt, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, planVon, rechne, schaetzung, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
+  abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, gefechtsauftrag, gefechtsergebnis, halt, haltetrupp, inOrt, kaempfer, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, planVon, rechne, schaetzung, schlachtort, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
   type Abschnitt, type Feldzug, type Feldzugbefehl, type Frageart, type Richtlinie, type Seite, type Verband, type Waffe,
 } from './logik/feldzug';
 import { feldAuf, klemme, laenge } from './logik/felder';
 import { BODEN, EIGEN, ERSATZ, FRIEDEN, GENERAL, HALTURTEIL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MATERIAL, MENSCHEN, RICHTLINIENLISTE, SICHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
 import { beginneKrieg } from './logik/krieg';
 import { OSTWALD, type Feldzugkarte } from './werte/feldzugkarte';
-import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FELDZUGSMENUE, FRAGENTEXTE, GEHT_NICHT, GENERALSNAMEN, KAMPFSAETZE, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SCHEITERT, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
+import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FELDZUGSMENUE, FRAGENTEXTE, GEFECHTSWORTE, GEHT_NICHT, GENERALSNAMEN, KAMPFSAETZE, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SCHEITERT, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
 import type { Abgabe, Mitreden } from './werte/kabinett';
 import { fuelle } from './werte/themen';
 
 /* Bild und Bedienung holen auch ihre Worte hier, denn `werte/feldzug…` kennen sie nicht. */
-export { ERFUNDEN, FELDZUGSMENUE, FELDZUGSTASTEN, FRAGENTEXTE, FUEHRTEXTE, GENERALSNAMEN, KASSENNAMEN, KRIEGSWORTE, nachname, URTEILSWORTE } from './werte/feldzugtexte';
+export { ERFUNDEN, FELDZUGSMENUE, FELDZUGSTASTEN, FRAGENTEXTE, FUEHRTEXTE, GEFECHTSWORTE, GENERALSNAMEN, KASSENNAMEN, KRIEGSWORTE, nachname, URTEILSWORTE } from './werte/feldzugtexte';
 export { FELDZUGSTAND } from './werte/feldzug';
 export type { Abgabe } from './werte/kabinett';
 export type { Abschnitt, Feldzugbefehl, Frageart, Kriegsbefehl, Kurs, Richtlinie, Waffe };
@@ -210,7 +211,28 @@ export interface Angriffsvorschau {
   geht: string | null;
   /** Was Späher dort kosten und ob sie schon da waren. Fehlt, wo es nichts zu sehen gibt */
   spaeher?: { geld: number; reicht: boolean; genau: boolean };
+  /** Nur da, solange du um diesen Ort selbst kämpfen kannst */
+  selbst?: Gelegenheit;
 }
+/** Einmal je Krieg kannst du um eine Stadt selbst kämpfen. Solange das geht, steht es hier, auch ohne Frage und bei „Wenig“ */
+export interface Gelegenheit {
+  ort: number; name: string;
+  /** Der Knopf, was er heißt und wer dabei wäre. Seine Zahl ist geschätzt */
+  knopf: string; folge: string; satz: string; wir: number; die: number;
+  /** Erst senden, wenn es wirklich losgeht, also nach Besprechung und Aufstellung. Danach gibt es kein zweites Mal */
+  befehl: Feldzugbefehl;
+}
+export function gelegenheit(p: Partie): Gelegenheit | null {
+  const f = feldzugVon(p), o = f ? schlachtort(f) : -1; if (!f || o < 0) return null;
+  const wir = kaempfer(f, o)[0].length, die = schaetze(f, o, inOrt(f, o, 1).length);
+  return { ort: o, name: ortsname(f, o), knopf: GEFECHTSWORTE.knopf, folge: GEFECHTSWORTE.einmal, satz: fuelle(GEFECHTSWORTE.mit[die > 1 ? 1 : 0], { a: zahlwort(wir).toLowerCase(), b: zahlwort(die).toLowerCase() }), wir, die, befehl: { art: 'selbst', ort: o } };
+}
+/** Womit `neueSchlacht` aus `schlachtsicht` dieses Gefecht aufbaut. Du greifst an. Gleiche Lage, gleiches Gefecht */
+export const gefechtFuer = (p: Partie): Gefechtsauftrag | null => { const f = feldzugVon(p), o = f ? schlachtort(f) : -1; return f && o >= 0 ? gefechtsauftrag(f, o, 0) : null; };
+/** Das Ergebnis, sobald es zu Ende ist. Gehst du vorher, ist es verloren mit dem, was bis dahin fehlt */
+export const gefechtZuEnde = (k: Schlacht, o: number): Feldzugbefehl => ({ art: 'schlacht', ort: o, ...gefechtsergebnis(k) });
+/** Der Stand zwischendurch. Er zählt, wenn jemand die Seite schließt */
+export const gefechtStand = (k: Schlacht): Feldzugbefehl => ({ art: 'gefechtsstand', verlust: gefechtsergebnis(k).verlust });
 /** Ohne `mit`: was der General dafür zusammenzieht. Mit `mit`: genau diese Verbände */
 export function vorschau(p: Partie, o: number, mit?: readonly number[]): Angriffsvorschau {
   const f = feldzugVon(p), nichts = (geht: string): Angriffsvorschau => ({ ort: o, name: f && f.halter[o] !== undefined ? ortsname(f, o) : '', urteil: 'scheitert', wir: 0, die: [0, 0], faktoren: [], sammeln: 0, dauer: null, rat: '', kampf: null, geht });
@@ -221,11 +243,11 @@ export function vorschau(p: Partie, o: number, mit?: readonly number[]): Angriff
   const neu = mit?.map(i => f.verbaende[i]).filter(v => v && !v.aus && v.seite === 0 && !v.weg.length && zwischen(f, v.ort, o) >= 0); if (neu && !neu.length) return nichts(GEHT_NICHT.weit);
   /* Wer dort schon angreift, zählt mit. */
   const von = neu ? [...neu, ...truppe(f, 0).filter(v => v.greift === o && !neu.includes(v))] : stosstrupp(f, 0, o, vorgabe(f));
-  const r = rechne(f, 0, o, von)!, gut = r.kraft / r.abwehr, irrt = r.blick.genau ? SICHT.genau : SICHT.fehler, v = vormarsch(f, o, gut, EIGEN[f.generaele[0].eigen].tempo), rat = rate(f, o, von, aus, r, !!mit);
+  const r = rechne(f, 0, o, von)!, gut = r.kraft / r.abwehr, ruf = gelegenheit(p), irrt = r.blick.genau ? SICHT.genau : SICHT.fehler, v = vormarsch(f, o, gut, EIGEN[f.generaele[0].eigen].tempo), rat = rate(f, o, von, aus, r, !!mit);
   return {
     ort: o, name: ortsname(f, o), urteil: urteile(gut), wir: Math.round(r.kraft), die: [Math.round(r.abwehr / (1 + irrt)), Math.round(r.abwehr / (1 - irrt))], faktoren: von.length ? faktoren(f, o, von, r) : [],
     sammeln: Math.ceil(Math.max(0, ...von.map(x => marschtage(f, f.verbaende[x.nr], x.ort)))), dauer: v > KAMPF.schritt / 100 / KAMPF.geduld ? Math.round(10 / Math.min(v, KAMPF.hoechstens)) / 10 : null, ...rat, kampf: kampfstand(f, o), geht: null,
-    spaeher: { geld: SICHT.geld, reicht: f.mittel[0].geld >= SICHT.geld, genau: kennt(f, 0, o) },
+    spaeher: { geld: SICHT.geld, reicht: f.mittel[0].geld >= SICHT.geld, genau: kennt(f, 0, o) }, ...ruf?.ort === o && { selbst: ruf },
   };
 }
 /** Woraus das Verhältnis besteht. Alle zusammen malgenommen ergeben es, der Rest heißt „Mehr Leute“ oder „Weniger Leute“. */
@@ -362,7 +384,7 @@ export interface Kriegsfrage {
   id: Frageart | 'zwischenland' | 'mobil' | 'ultimatum'; kopf: string; text: string; ort: number | null;
   /** Antwort, zu der `ratVon` rät, oder null */
   rat: number | null; ratVon: string;
-  wahl: readonly { id: string; name: string; folge: string; befehl: Feldzugbefehl | Kriegsbefehl; plan?: string; /** Nur Kriegsrat: wer den Plan vorträgt und was er dazu sagt */ wer?: { id: string; name: string }; satz?: string }[];
+  wahl: readonly { id: string; name: string; folge: string; befehl: Feldzugbefehl | Kriegsbefehl; plan?: string; /** Hier führst du selbst: erst `gefechtFuer`, der Befehl geht hinaus, wenn es losgeht */ gefecht?: true; /** Nur Kriegsrat: wer den Plan vorträgt und was er dazu sagt */ wer?: { id: string; name: string }; satz?: string }[];
   /** Nur Kriegsrat. Die gewählten gehören als `ziele` in den Befehl, ohne sie gilt die Vorgabe */
   ziele?: readonly { id: string; name: string; preis: number; vorgabe: boolean; kurz?: string }[];
 }
@@ -374,7 +396,7 @@ export function kriegsfrage(p: Partie): Kriegsfrage | null {
     ziele: KRIEGSZIELE.filter(z => z.seite === 0).map(z => ({ id: z.id, name: ZIELNAMEN[z.id], kurz: ZIELKURZ[z.id], preis: z.preis, vorgabe: !!z.vorgabe })),
   };
   const vertrag = q.id === 'frieden' ? angebot(f, 0) : null, text = vertrag ? FRAGENTEXTE.frieden.text[vertrag.was] : fuelle(FRAGENTEXTE[q.id as 'stadt'].text, { o: q.ort === undefined ? '' : ortsname(f, q.ort) });
-  return { ...rahmen, text, rat: a.rat, ratVon: nachname(f.generaele[0].id), wahl: a.wahl.map(id => ({ id, name: ANTWORTTEXTE[id][0], folge: id === 'unterschreiben' ? vertragstext(vertrag!.ziele) : vertrag?.rat ? fuelle(ANTWORTTEXTE.weiterTeuer[1], { n: WILLE.weiter }) : ANTWORTTEXTE[id][1], befehl: antwort(id) })) };
+  return { ...rahmen, text, rat: a.rat, ratVon: nachname(f.generaele[0].id), wahl: a.wahl.map(id => ({ id, name: ANTWORTTEXTE[id][0], folge: id === 'unterschreiben' ? vertragstext(vertrag!.ziele) : vertrag?.rat ? fuelle(ANTWORTTEXTE.weiterTeuer[1], { n: WILLE.weiter }) : ANTWORTTEXTE[id][1], befehl: antwort(id), ...id === 'selbst' && { gefecht: true } })) };
 }
 const vertragstext = (ziele: readonly string[]): string => ziele.length ? `${ziele.map(id => ZIELNAMEN[id]).join('. ')}.` : LINIE_BLEIBT;
 /** Hält diese Frage bei diesem Regler die Uhr an? */
@@ -451,6 +473,9 @@ export function funk(p: Partie, seit: number): Kriegsmeldung[] {
       /* War es sein Auftrag, meldet er es gleich selbst und fragt nach dem nächsten. */
       case 'genommen': if (wir && (f.auftrag === m.ort || f.meldungen.some(x => x.was === 'auftragFertig' && x.ort === m.ort && x.takt >= m.takt))) break; sag(wir ? KRIEGSFUNK.genommen : KRIEGSFUNK.verloren, wir ? 'gut' : 'schlecht', !wir); break;
       case 'abgewehrt': sag(wir ? KRIEGSFUNK.gehalten : m.warum ? `${KRIEGSFUNK.gescheitert} ${SCHEITERT[m.warum]}` : KRIEGSFUNK.gescheitert, wir ? 'gut' : 'schlecht'); break;
+      /* Wer schon gefragt ist oder schon geantwortet hat, weiß es. */
+      case 'vorDerStadt': if (schlachtort(f) === m.ort && !(f.offen?.id === 'stadt' && f.offen.ort === m.ort) && !f.fragen.some(q => q.seite === 0 && q.id === 'stadt' && q.ort === m.ort && !q.rat && q.takt >= m.takt)) sag(KRIEGSFUNK.vorDerStadt); break;
+      case 'gefechtGewonnen': sag(KRIEGSFUNK.gefechtGewonnen, 'gut'); break;
       case 'geraeumt': if (wir) sag(KRIEGSFUNK.geraeumt, 'schlecht'); break;
       case 'auftragFertig': sag(AUFTRAG.fertig, 'gut'); break;
       case 'auftragVerbaut': sag(AUFTRAG.verbaut); break;
@@ -481,6 +506,6 @@ export function mitErstemSchuss(stand: string, startwert: number): string | null
 export const kriegssicht = (p: () => Partie) => ({
   bild: (zeigtPlan?: string | null, monat?: number) => kriegsbild(p(), zeigtPlan, monat), ortBei: (feld: number) => ortBei(p(), feld), vorschau: (ort: number, mit?: readonly number[]) => vorschau(p(), ort, mit), haltevorschau: (ort: number) => haltevorschau(p(), ort),
   leiste: () => kriegsleiste(p()), stube: () => kriegsstube(p()), frage: () => kriegsfrage(p()), haeltAn: (mitreden: Mitreden) => haeltAn(p(), mitreden), tempo: () => kriegstempo(p()),
-  tisch: () => tisch(p()), bilanz: () => bilanz(p()), streit: () => streit(p()), faden: () => kriegsfaden(p()), funk: (seit: number) => funk(p(), seit),
+  tisch: () => tisch(p()), bilanz: () => bilanz(p()), streit: () => streit(p()), gelegenheit: () => gelegenheit(p()), gefechtFuer: () => gefechtFuer(p()), faden: () => kriegsfaden(p()), funk: (seit: number) => funk(p(), seit),
 });
 export type Kriegssicht = ReturnType<typeof kriegssicht>;
