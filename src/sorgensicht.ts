@@ -97,7 +97,7 @@ export function sorge(p: Partie): Sorge | null {
       text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft, sonst.dran, rasch?.text, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
       eilt, zuerst: false, wert: null,
       // Der Knopf führt dorthin, wo es sich ändern lässt.
-      ...(steuer ? { ziel: { art: 'staat', reiter: 'steuern', steuer }, knopf: SORGE.steuern } : gesetz ? { ziel: { art: 'staat', reiter: 'parlament' }, knopf: SORGE.gesetze } : { ziel: volk, knopf: wunsch ? SORGE.wunsch : SORGE.hin }),
+      ...(steuer ? { ziel: { art: 'staat', reiter: 'steuern', steuer }, knopf: SORGE.steuern } : wunsch === 'freizeit' ? { ziel: { art: 'staat', reiter: 'parlament', gesetz: 'arbeitszeit' }, knopf: SORGE.gesetze } : gesetz ? { ziel: { art: 'staat', reiter: 'parlament' }, knopf: SORGE.gesetze } : { ziel: volk, knopf: wunsch ? SORGE.wunsch : SORGE.hin }),
       gleich: gleich ?? rasch?.gleich ?? null,
     };
   }

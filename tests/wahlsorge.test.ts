@@ -93,6 +93,11 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     expect(fuehreAus(p, 0, rat.gleich!.aktion).ok).toBe(true);
     expect([sorge(p)!.gleich, sorge(p)!.text]).toEqual([null, expect.stringContaining('kümmert sich darum.')]);
   });
+  it('führt beim Wunsch nach freien Samstagen gleich zum richtigen Gesetz', () => {
+    const [p, s] = lade(NACHHER);
+    satt(s); setzeStimmung(p, 40); s.amtszeit!.erste = monat(p) - 30; s.politik.gesetze.arbeitszeit = 0; s.politik.gueter = 0.9; for (const b of s.bezirke) b.suchende = 0;
+    expect([wahlstand(p, s)!.sorge, sorge(p)]).toMatchObject([{ wunsch: 'freizeit' }, { ziel: { art: 'staat', reiter: 'parlament', gesetz: 'arbeitszeit' }, knopf: SORGE.gesetze }]);
+  });
   it('bietet auch gegen das, was oben rot ist, die passende Aufgabe an', () => {
     const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!;
     satt(s); setzeStimmung(p, 75); s.politik.gueter = 0.9; x.aufgabe = null; x.fertig = {};
