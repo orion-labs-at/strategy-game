@@ -139,6 +139,7 @@ export const AUFGABE = {
 export const MELDUNG = {
   geht: '{name} ist gegangen. Der Stuhl ist leer.', sprung: 'So kann ich nicht weitermachen.', bewerber: 'Bewerber ansehen',
   gesetz: 'Ich habe ein Gesetz eingebracht: {gesetz}.', kostet: ' Es kostet rund {n} Geld im Monat.', zieh: 'Zurückziehen', gut: 'Einverstanden',
+  akte: '„{titel}“: Ich habe „{antwort}“ gesagt. {folgen}.', selbst: 'Das will ich selbst entscheiden', genug: 'Bei dir lagen schon genug große Fragen.', wenig: 'So hast du es mit „Wenig“ bestellt.',
   kasse: 'Es geht mehr hinaus, als hereinkommt. So reicht die Kasse noch {n} {n|Monat|Monate}.', steuern: 'Zu den Steuern',
   voll: 'In der Kasse liegen {n} Geld. Du kannst damit bauen, Trümmer räumen oder die Steuern senken.',
   wort: 'Du hast im Land versprochen: „{titel}“. {stand} Dafür {n|bleibt|bleiben} noch {n} {n|Monat|Monate}.',

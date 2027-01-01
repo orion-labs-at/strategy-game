@@ -439,6 +439,8 @@ export function besterAntrag(p: Partie, s: Staat, baugeld: number, wahl = p.frei
     stufen.forEach((st, stufe) => {
       const ihres = uebernimmt(s, gesetz, stufe);
       if (stufe === q.gesetze[gesetz] || zuSpaet && !ihres) return;
+      // Nach dem ersten Wahlsieg wünschen sich die Leute den freien Samstag. Wieder länger arbeiten zu lassen, rät dann niemand.
+      if (s.amtszeit && gesetz === 'arbeitszeit' && stufe < q.gesetze[gesetz]) return;
       const kosten = ((st.kosten ?? 0) - (jetzt.kosten ?? 0)) * mal, um = punkte(s, st.stimmung) - punkte(s, jetzt.stimmung), tempo = tempowert(st) - tempowert(jetzt);
       const nutzen = (um + tempo + ((st.wohnhaus ?? 0) - (jetzt.wohnhaus ?? 0)) * 3 + (ihres ? reden * R.uebernahme : 0)) * R.punkt;
       if (nutzen <= 0 || kosten > 0 && uebrig - kosten < baugeld || !hatMehrheit(p, s, gesetz, stufe)) return;

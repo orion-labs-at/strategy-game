@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { alsText, ausText, monat, offenesWort, prognose, punkteText, teuerster, ursachen, wahlstand, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, monat, offenesWort, prognose, punkteText, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { besterAntrag } from '../src/logik/landrat';
 import { fuehle } from '../src/logik/stimmung';
 import { Berater } from '../src/oberflaeche/berater';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
@@ -7,10 +8,12 @@ import { notlagen } from '../src/oberflaeche/notlage';
 import { neuesSpiel } from '../src/schnittstelle';
 import { sorge } from '../src/sorgensicht';
 import { kabinett } from '../src/kabinettsicht';
-import { ampel } from '../src/lagesicht';
+import { amtszeit } from '../src/amtszeitsicht';
+import { ampel, zeitleiste } from '../src/lagesicht';
 import { landberatung } from '../src/weltsicht';
 import { WUNSCH } from '../src/werte/amtszeit';
-import { WAHL } from '../src/werte/politik';
+import { EREIGNISLISTE, ereigniswerte, type Ereignisart } from '../src/werte/ereignisse';
+import { GESETZLISTE, WAHL } from '../src/werte/politik';
 import { regiere, westpartie } from './amtszeithilfen';
 import { setzeStimmung } from './hilfen';
 import { Element, seite } from './seite';
@@ -146,4 +149,54 @@ describe('Die Beraterin auf der Karte', () => {
     const kasten = blick(p, 'wenig');
     expect([kasten.hidden, kasten.text.includes('Wäre heute Wahl, würdest du verlieren.')]).toEqual([false, true]);
   });
+});
+
+describe('Was der Wunschzettel kostet', () => {
+  it('steht im Büro, in der Zeitleiste und wächst, bis der Wunsch voll zählt', () => {
+    const [p, s] = lade(NACHHER), zeile = (): string => amtszeit(p)!.wuensche.find(w => w.was === 'laeden')!.kostet, termin = (): string => zeitleiste(p).find(t => t.titel === 'Neuer Wunsch: Volle Läden')?.text ?? '';
+    satt(s); s.politik.gueter = 0.2; s.amtszeit!.erste = monat(p) - WUNSCH.laeden.ab + 2;
+    const voll = punkteText(-wunschpreis(p, s, 'laeden'));
+    expect(-wunschpreis(p, s, 'laeden')).toBeGreaterThan(8);
+    expect([zeile(), termin()]).toEqual([`Bleibt es so, kostet dich das ${voll}.`, `Ab dann erwarten die Leute: 60 von 100 Wünschen im Laden. Bleibt es so, kostet dich das ${voll}. ${WUNSCH.laeden.hilft}`]);
+    s.amtszeit!.erste = monat(p) - WUNSCH.laeden.ab - 3;
+    expect(zeile()).toMatch(/^Kostet dich heute \d+ Punkte\. Bleibt es so, kostet dich das \d+ Punkte\.$/);
+    s.amtszeit!.erste = monat(p) - WUNSCH.laeden.ab - 6;
+    expect(zeile()).toBe(`Kostet dich heute ${voll}.`);
+    s.politik.gueter = 0.7;
+    expect(zeile()).toBe('');
+  });
+  it('führt nie zu einem Antrag auf längere Arbeit, wenn der freie Samstag schon da ist', () => {
+    const [p, s] = lade(NACHHER), q = s.politik;
+    satt(s); q.antrag = null; q.gesperrt = {}; q.gesetze.arbeitszeit = 2;
+    // Alles andere ist beschlossen oder gesperrt. Übrig bleibt nur die Arbeitszeit.
+    for (const g of GESETZLISTE) if (g !== 'arbeitszeit') q.gesperrt[g] = monat(p) + 9;
+    setzeStimmung(p, 30);
+    for (const b of s.bezirke) b.anteile = { arbeiter: 0.1, bauern: 0.1, unternehmer: 0.8 };
+    expect(besterAntrag(p, s, 0)).toBeNull();
+    // Vor dem ersten Wahlsieg wünscht sich das noch niemand. Dann ist es ein Vorschlag wie jeder andere.
+    delete s.amtszeit;
+    expect([besterAntrag(p, s, 0)?.gesetz, besterAntrag(p, s, 0)?.stufe !== 2]).toEqual(['arbeitszeit', true]);
+  });
+});
+
+it('sagt beim Versprechen in der Zeitleiste und im Büro, was der Bruch kostet', () => {
+  const [p, s] = lade(VORHER);
+  satt(s); s.politik.versprechen = { was: 'gueter', bis: monat(p) + 3, stand: 0, wahl: true }; s.politik.gueter = 0.2;
+  expect(zeitleiste(p).find(t => t.titel === 'Versprechen: Volle Regale')!.text).toBe('Noch nicht erfüllt. Mindestens 80 von 100 gewünschten Gütern liegen im Laden. Sonst kostet es dich 10 Punkte bei allen.');
+  const spiel = neuesSpiel(1); spiel.laden(alsText(p));
+  expect(spiel.politik().versprechen.laufend!.sonst).toBe('Sonst kostet es dich 10 Punkte bei allen.');
+  s.politik.gueter = 0.9;
+  expect(zeitleiste(p).find(t => t.titel === 'Versprechen: Volle Regale')!.text).toBe('Stand heute hältst du es.');
+});
+
+it('sagt dir sofort, wenn jemand für dich entscheidet und es dich viel kostet, und sonst im Lagebericht', () => {
+  const [p, s] = lade(NACHHER), k = s.kabinett!, m = monat(p), wer = k.stuehle.inneres!.wer;
+  satt(s); setzeStimmung(p, 60); k.akte = null; s.politik.antrag = null;
+  const melde = (art: Ereignisart, wahl: number, vor = 0): string | undefined => { k.buch.unshift({ monat: m - vor, amt: 'inneres', wer, art: 'akte', text: 'Entschieden.', feld: -1, akte: { art, wahl } }); const b = kabinett(p)!.blase; k.buch.shift(); return b?.schluessel.startsWith('akte:') ? b.text : undefined; };
+  const suche = (f: (n: number[]) => boolean): [Ereignisart, number] => { for (const art of EREIGNISLISTE) for (const [i, w] of ereigniswerte(art).wahlen.entries()) { const x = (w.folgen as { stimmung?: Record<string, number> }).stimmung; if (x && f(Object.values(x))) return [art, i]; } throw new Error('nichts'); };
+  const [art, wahl] = suche(n => n.every(x => x < 0) && n.some(x => x <= -4)), w = ereigniswerte(art), text = melde(art, wahl)!;
+  expect(text).toContain(`„${w.titel}“: Ich habe „${w.wahlen[wahl].name}“ gesagt.`);
+  expect(text).toMatch(/−\d/);
+  expect(melde(art, wahl, 2)).toBeUndefined();
+  expect(melde(...suche(n => n.every(x => x > 0)))).toBeUndefined();
 });

@@ -8,13 +8,14 @@
 import {
   nochDeine, abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
-  ausgabensumme, besterPlatz, besuchProblem, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromsorge, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
+  ausgabensumme, besterPlatz, besuchProblem, offenesWort, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromsorge, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Urteil as Amtsurteil, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { STADTSTILE, STILLISTE, type Stadtstil } from './werte/innenstadt';
 import { KARTENBREITE } from './werte/karte';
-import { LANDRAT } from './werte/rat';
+import { LANDRAT, VORAUSTEXTE } from './werte/rat';
+import { fuelle } from './werte/themen';
 import {
   GESETZLISTE, gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, PARTEILISTE, VERSPRECHEN, VERSPRECHENLISTE, WAHL, WAHLVERSPRECHEN,
   BESUCH, type Gesetz, type Gruppe, type Partei, type Stufe, type Versprechen,
@@ -354,7 +355,7 @@ export interface PolitikAnsicht {
   }[];
   antrag: (Abstimmungslage & { gesetz: Gesetz; stufe: number; text: string; in: number; rede: boolean; zusagen: readonly Partei[] }) | null;
   rede: { kosten: number; sperre: number };
-  versprechen: { laufend: { titel: string; text: string; in: number; /** Was da ist und was nötig ist, als Satz */ stand: string; erfuellt: boolean } | null; angebot: { nr: Versprechen; titel: string; text: string; /** Wo du heute stehst, als Satz */ stand: string; erfuellt: boolean; /** Warum es gerade nicht geht, oder null */ problem: string | null }[]; /** Was ein Wort heute bringt und kostet: sofort, gehalten, gebrochen. Gilt für alle Angebote */ folgen: Folge[]; /** Monate bis zur Abrechnung, immer vor der Wahl */ frist: number; glaubwuerdig: number };
+  versprechen: { laufend: { titel: string; text: string; in: number; /** Was da ist und was nötig ist, als Satz */ stand: string; erfuellt: boolean; /** Was es kostet, wenn es dabei bleibt. Leer, wenn es erfüllt ist */ sonst: string } | null; angebot: { nr: Versprechen; titel: string; text: string; /** Wo du heute stehst, als Satz */ stand: string; erfuellt: boolean; /** Warum es gerade nicht geht, oder null */ problem: string | null }[]; /** Was ein Wort heute bringt und kostet: sofort, gehalten, gebrochen. Gilt für alle Angebote */ folgen: Folge[]; /** Monate bis zur Abrechnung, immer vor der Wahl */ frist: number; glaubwuerdig: number };
   /** Neueste zuerst */
   zeitung: readonly Ausgabe[];
 }
@@ -771,7 +772,7 @@ function haushaltsansicht(p: Partie, s: Staat): Haushaltsansicht {
 }
 
 function politikAnsicht(p: Partie): PolitikAnsicht {
-  const s = p.staaten[SPIELER], q = s.politik, m = monat(p);
+  const s = p.staaten[SPIELER], q = s.politik, m = monat(p), wort = offenesWort(p, s);
   const gesetzText = (g: Gesetz, stufe: number) => `${gesetzwerte(g).name}: ${gesetzwerte(g).stufen[stufe].name}`;
   return {
     zustimmung: q.zustimmung, noetig: WAHL.noetig, verlauf: q.verlauf, wahl: { in: Math.max(0, q.wahl - m), datum: datum(q.wahl), frei: p.frei },
@@ -793,7 +794,7 @@ function politikAnsicht(p: Partie): PolitikAnsicht {
     antrag: q.antrag && { ...abstimmungslage(p, q.antrag.gesetz, q.antrag.stufe), gesetz: q.antrag.gesetz, stufe: q.antrag.stufe, text: gesetzText(q.antrag.gesetz, q.antrag.stufe), in: Math.max(0, q.antrag.am - m), rede: q.antrag.rede, zusagen: q.antrag.zusagen },
     rede: { kosten: PARLAMENT.redeKosten, sperre: Math.max(0, q.redeAb - m) },
     versprechen: {
-      laufend: q.versprechen && { ...VERSPRECHEN[q.versprechen.was], in: Math.max(0, q.versprechen.bis - m), stand: versprechenStand(p, s, q.versprechen.was), erfuellt: istErfuellt(p, s, q.versprechen.was) },
+      laufend: q.versprechen && { ...VERSPRECHEN[q.versprechen.was], in: Math.max(0, q.versprechen.bis - m), stand: versprechenStand(p, s, q.versprechen.was), erfuellt: istErfuellt(p, s, q.versprechen.was), sonst: wort ? fuelle(VORAUSTEXTE.bruch, { n: wort.kostet }) : '' },
       // Im Wahlkampf nur die drei, die zur Lage passen, davor alle gewöhnlichen.
       angebot: (!p.frei && q.wahl - m <= WAHL.wahlkampf ? wahlversprechen(p, s) : VERSPRECHENLISTE.filter(x => !WAHLVERSPRECHEN.nurHier.includes(x))).map(nr => ({ nr, ...VERSPRECHEN[nr], stand: versprechenStand(p, s, nr), erfuellt: istErfuellt(p, s, nr), problem: versprechenProblem(p, s, nr) })),
       folgen: versprechensfolgen(p, s), frist: Math.max(0, wortfolgen(p, s).in), glaubwuerdig: q.glaubwuerdig,

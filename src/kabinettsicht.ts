@@ -3,13 +3,13 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  ganzeProzent, umsturzIn,  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll,
-  letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, versprechenStand, vertretungen, vorratslage,
+  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
+  letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
 import { ereigniswerte, type Ereignisart } from './werte/ereignisse';
 import { AUFGABE, BEWERBER, MELDUNG, ministerworte, SITZUNG, TISCH, VERSPROCHEN } from './werte/kabinetttexte';
-import { BESUCH, gesetzwerte, VERSPRECHEN, WAHL, type Gesetz } from './werte/politik';
+import { BESUCH, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHL, type Gesetz } from './werte/politik';
 import { SORGE } from './werte/rat';
 import { ABGABEN, aktenamt, AEMTER, AMTLISTE, AUFGABENREGEL, aufgabenwerte, BERICHT, MINISTER, ministerwerte, MITREDENLISTE, RICHTLINIEN, RICHTLINIENLISTE, STILFRAGE, TREUE, TREUEGRUENDE, VORSCHLAG, WORT_AMT, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Mitreden, type Richtlinie } from './werte/kabinett';
 import { SPIELER } from './werte/staaten';
@@ -168,7 +168,7 @@ function lagebericht(p: Partie, s: Staat): Lagebericht | null {
   if (!da.length || !bis) return null;
   const war = kabinettVon(s).buch.filter(e => e.monat >= von && e.monat < bis), // Der Name steht schon davor.
     sag = (amt: Amt, wie: number, text: string) => { const { wer } = ministerVon(s, amt)!, { kurz } = MINISTER[wer]; zeilen.push({ amt, wie, text: text.startsWith(`${kurz} `) ? gross(ministerworte(wer).er) + text.slice(kurz.length) : text }); };
-  for (const e of war) if (ministerVon(s, e.amt)?.wer === e.wer && e.art !== 'vorhaben' && e.art !== 'person') sag(e.amt, gewicht(e), e.akte?.sechste ? `${e.text} Bei dir lagen schon genug große Fragen.` : e.art === 'aufgabe' ? e.text.replace(/^(Nicht g|G)eschafft: (.*)$/, (_, wie, titel) => `${zitat(titel)} ist ${wie === 'G' ? '' : 'nicht '}geschafft.`) : e.text);
+  for (const e of war) if (ministerVon(s, e.amt)?.wer === e.wer && e.art !== 'vorhaben' && e.art !== 'person') sag(e.amt, gewicht(e), e.akte ? `${e.text}${aktenfolgen(s, e.akte).text && ` Folgen: ${aktenfolgen(s, e.akte).text}.`}${e.akte.sechste ? ` ${kabinettVon(s).mitreden === 'wenig' ? MELDUNG.wenig : MELDUNG.genug}` : ''}` : e.art === 'aufgabe' ? e.text.replace(/^(Nicht g|G)eschafft: (.*)$/, (_, wie, titel) => `${zitat(titel)} ist ${wie === 'G' ? '' : 'nicht '}geschafft.`) : e.text);
   const not = vorratslage(p, s), wirtschaft = ministerVon(s, 'wirtschaft'), inneres = ministerVon(s, 'inneres');
   if (wirtschaft && not.zustand !== 'gut') sag('wirtschaft', not.zustand === 'schlecht' ? G.not : G.achtung, not.text);
   // Lüttjohann meldet Sturm, wenn das Dach schon fehlt.
@@ -202,6 +202,8 @@ const SPAETER = { text: AUFGABE.spaeter, aktion: 'weg' } as const, ZUM_TISCH: Kn
 const VORWARNUNG = { gesetz: 7, besuch: 2 }, NEULICH = 3;
 /** Ab so vielen Monaten vor dem Ende erinnert jemand an dein Wort. So früh vor dem leeren Boden meldet sich, wer die Kasse hat. Und ab so viel Geld sagt er, dass etwas zu tun wäre. */
 const HALBZEIT = 5, KLAMM = 3;
+/** Ab wann jemand sofort sagt, was er für dich geantwortet hat: wenn es eine Gruppe `hart` Punkte kostet, oder `eine` und dabei das ganze Land `land` */
+const TEUER = { hart: 11, eine: 4, land: 1 };
 /** So viele Monate reicht die Kasse noch, wenn sie bald unter die Rücklage fällt. null, solange genug da ist */
 function kasse(p: Partie, s: Staat): number | null {
   const d = dauersaldo({ p, s });
@@ -210,6 +212,12 @@ function kasse(p: Partie, s: Staat): number | null {
 function hinfahren(p: Partie, s: Staat): Blase['knoepfe'] {
   const [wo] = s.bezirke.map((b, bezirk) => ({ b, bezirk })).filter(x => !besuchProblem(p, s, x.bezirk)).sort((x, y) => x.b.zustimmung - y.b.zustimmung);
   return wo ? [{ text: fuelle(VERSPROCHEN.hin, { ort: wo.b.name, kosten: BESUCH.kosten }), aktion: { art: 'besuch', bezirk: wo.bezirk } }, SPAETER] : ZUM_TISCH;
+}
+/** Was eine Antwort, die jemand für dich gegeben hat, im ganzen Land bringt und kostet: „Arbeiter +6, Unternehmer −12, −80 Geld“. `teuer`: Unterm Strich kostet sie Zustimmung, oder sie trifft eine Gruppe hart. */
+function aktenfolgen(s: Staat, { art, wahl }: NonNullable<Bucheintrag['akte']>): { text: string; teuer: boolean } {
+  const { geld = 0, stimmung = {} } = ereigniswerte(art).wahlen[wahl].folgen as { geld?: number; stimmung?: Partial<Record<(typeof GRUPPENLISTE)[number], number>> }, mit = (n: number): string => n > 0 ? `+${n}` : `−${-n}`;
+  const alle = GRUPPENLISTE.map(g => ({ g, n: Math.round(kommtAn(s, stimmung[g] ?? 0)) })).filter(x => x.n), hart = Math.min(0, ...alle.map(x => x.n)), summe = alle.reduce((n, x) => n + x.n * landesanteil(s, x.g), 0);
+  return { text: [...alle.map(x => `${GRUPPEN[x.g].name} ${mit(x.n)}`), ...geld ? [`${mit(geld)} Geld`] : []].join(', '), teuer: hart <= -TEUER.hart || hart <= -TEUER.eine && summe <= -TEUER.land };
 }
 /** Höchstens eine Sache spricht dich an, die eiligste zuerst. Es redet immer der Minister selbst. */
 function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
@@ -232,6 +240,11 @@ function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
   if (antrag && wer && wer !== 'dir') {
     const { beschluss, kosten } = gesetzwerte(antrag.gesetz).stufen[antrag.stufe], im = Math.round((kosten ?? 0) * s.einwohner * gesetzfaktor(p));
     return { amt: 'inneres', schluessel: `gesetz:${antrag.gesetz}:${antrag.am}`, text: `${fuelle(MELDUNG.gesetz, { gesetz: beschluss })}${im > 0 ? fuelle(MELDUNG.kostet, { n: im }) : ''}`, knoepfe: [{ text: MELDUNG.gut, aktion: 'weg' }, { text: MELDUNG.zieh, aktion: { art: 'zurueckziehen' } }] };
+  }
+  // Entscheidet jemand für dich und es kostet viel, sagt er es gleich. Alles andere steht im Lagebericht.
+  for (const { amt, x } of da) {
+    const e = buch.find(y => y.amt === amt && y.wer === x.wer && y.akte), f = e && m - e.monat <= 1 ? aktenfolgen(s, e.akte!) : null;
+    if (f?.teuer) { const w = ereigniswerte(e!.akte!.art); return { amt, schluessel: `akte:${e!.akte!.art}:${e!.monat}`, text: fuelle(MELDUNG.akte, { titel: w.titel, antwort: w.wahlen[e!.akte!.wahl].name, folgen: f.text }), knoepfe: [{ text: MELDUNG.gut, aktion: 'weg' }, { text: MELDUNG.selbst, aktion: 'stuhl' }] }; }
   }
   if (stilfrageOffen(p, s)) return { amt: 'wirtschaft', schluessel: 'stadt', text: STILFRAGE.kurz, knoepfe: STILFRAGE.wahlen.map(w => ({ text: w.name, aktion: { art: 'stadtfrage', stil: w.stil } })) };
   for (const { amt, wort: w } of stuehle) if (w && !w.erfuellt && w.nochMonate <= HALBZEIT && w.nochMonate > 0) return { amt, schluessel: `wort:${w.titel}`, text: fuelle(MELDUNG.wort, { titel: w.titel, stand: w.stand, n: w.nochMonate }), knoepfe: ZUM_TISCH };

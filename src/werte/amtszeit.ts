@@ -148,13 +148,14 @@ export const WUNSCH = {
   laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.6, spanne: 0.5, wert: { arbeiter: 24, bauern: 10, unternehmer: 17 }, amt: 'wirtschaft', aufgabe: 'laeden',
     spaeter: '60 von 100 Wünschen im Laden', offen: 'Vor dem Schaufenster ist es voll. Im Schaufenster nicht.', steht: 'Das Licht im Kühlschrank geht an. Alle haben nachgesehen.', hilft: 'Werke bauen, Güter einführen, Verbrauchsteuer senken.' },
   wohnung: { titel: 'Ein Bad in der Wohnung', grund: 'Wunsch: ein Bad', thema: 'wohnen', name: 'ein Bad', ab: 14, soll: 0.75, spanne: 0.6, wert: { arbeiter: 4, bauern: 2.4, unternehmer: 0 }, amt: 'wirtschaft', aufgabe: 'guteHaeuser',
-    spaeter: '75 von 100 Häusern besser als Notwohnungen', offen: 'Es regnet noch herein. Nicht überall, aber bei Leuten, die es erzählen.', steht: 'Der Eimer im Flur ist jetzt ein Blumentopf.', hilft: 'Häuser verbessern.' },
+    spaeter: '75 von 100 Häusern besser als Notwohnungen', offen: 'Es regnet noch herein. Nicht überall, aber bei Leuten, die es erzählen.', steht: 'Der Eimer im Flur ist jetzt ein Blumentopf.', hilft: 'Mehr Güter in die Läden bringen. Sind sie halb voll, wird jeden Monat ein Haus je Landesteil besser.' },
   freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 32, bauern: 8, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
-    spaeter: '40 Stunden Arbeit in der Woche', offen: 'Samstags gehört Papa dem Betrieb.', steht: 'Samstags gehört Papa sich selbst. Er sucht noch, wo er anfängt.', hilft: 'Das Gesetz zur Arbeitszeit ändern.' },
+    spaeter: '40 Stunden Arbeit in der Woche', offen: 'Samstags gehört Papa dem Betrieb.', steht: 'Samstags gehört Papa sich selbst. Er sucht noch, wo er anfängt.', hilft: 'Das Gesetz zur Arbeitszeit ändern. Bis zur Abstimmung dauert es drei Monate.' },
 } as const satisfies Record<string, { titel: string; grund: string; /** Thema und Wort für die Sätze in THEMEN und in der Zeitung */ thema: Thema; name: string; ab: number; soll: number; spanne: number; wert: Record<Gruppe, number>; amt: Amt; aufgabe: Aufgabe; spaeter: string; offen: string; steht: string; hilft: string }>;
 /** Der Wunschzettel im Büro, Blatt Volk */
 export const WUNSCHZETTEL = {
   da: 'erfüllt', offen: 'offen', kommt: 'kommt gerade', bald: 'zählt ab {monat}', dank: 'lässt nach', hilft: 'Was hilft: ', kuemmern: '{name} soll sich kümmern', dran: '{name} kümmert sich darum.', weg: 'Lässt dafür „{titel}“ liegen.', uebel: 'Das bricht dein Versprechen, und das nimmt er dir übel.', gesetz: 'Zu den Gesetzen', hin: 'Zum Wunschzettel',
+  kostet: 'Kostet dich heute {punkte}.', wird: 'Bleibt es so, kostet dich das {punkte}.', fast: 'Damit bist du schon so weit.', erwartet: 'Ab dann erwarten die Leute: {was}.',
 };
 export type Wunsch = keyof typeof WUNSCH;
 export const WUNSCHLISTE = Object.keys(WUNSCH) as Wunsch[];
@@ -186,6 +187,7 @@ export const WORT = {
   spaet: { wert: 4, grund: 'Dein Wort, spät gehalten', text: 'Spät, aber gehalten: {titel}.' },
   /** In der Zeitleiste, je nachdem, ob es am Wahltag gehalten war */
   termin: { hielt: 'Ein Jahr nach der Wahl: Gilt „{titel}“ noch?', brach: 'Ein Jahr nach der Wahl: Ist „{titel}“ nachgeholt?' },
+  steht: 'Stand heute hältst du es.', wackelt: 'Stand heute nicht. {text} Sonst kostet es dich {n} Punkte bei allen.', offen: 'Noch nicht erfüllt. {text}',
 };
 
 /* ---------- Die eigene Armee ---------- */

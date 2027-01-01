@@ -3,11 +3,11 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie oder verbraucht Zufall.
  */
 import {
-  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, duellSteht, faelltAus, gebaeudeVon, gegenlauf, haltungen, innenstadtBauten, istErfuellt, lage, laufendeAusgaben, laufendesWerk, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
-  ganzeProzent, kommtAn, kraftwerke, landesgruende, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, werkstufe, werktitel, winterluecke, winterNah, zielFortschritt,
+  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, duellSteht, faelltAus, gebaeudeVon, gegenlauf, haltungen, innenstadtBauten, lage, laufendeAusgaben, laufendesWerk, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
+  ganzeProzent, kommtAn, kraftwerke, landesgruende, offenesWort, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, werkstufe, werktitel, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
-import { WERKREGEL, WUNSCH, WUNSCHLISTE, WUNSCHREGEL } from './werte/amtszeit';
+import { WERKREGEL, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL } from './werte/amtszeit';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
 import { gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { GEGNER } from './werte/gegner';
@@ -17,6 +17,7 @@ import { STADTSTILE } from './werte/innenstadt';
 import { AMPEL, AMPELNAMEN, HILFT, LAGE, type Kernwert, type Wertfrage } from './werte/lage';
 import { briefwerte } from './werte/leserbriefe';
 import { gesetzwerte, GRUPPEN, GRUPPENLISTE, PARTEIEN, VERSPRECHEN, WAHL } from './werte/politik';
+import { VORAUSTEXTE } from './werte/rat';
 import { STROM } from './werte/regionen';
 import { ideeZu, schnapswerte } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
@@ -231,7 +232,7 @@ function bauende(p: Partie, g: { typ: GebaeudeTyp; pfad: number[]; bau: { offen:
 export function zeitleiste(p: Partie): Termin[] {
   const s = spieler(p), q = s.politik, m = monat(p), liste: Termin[] = [];
   const neu = (art: Terminart, wann: number, titel: string, text: string, mehr: Partial<Termin> = {}) => { if (wann >= m && wann <= m + LAGE.zeitleiste) liste.push({ art, in: wann - m, monat: wann, datum: datum(wann), titel, text, feld: -1, bezirk: -1, etwa: false, ...mehr }); };
-  const sturz = umsturzIn(p, s);
+  const sturz = umsturzIn(p, s), offen = offenesWort(p, s);
   if (!p.frei) neu('wahl', q.wahl, 'Wahl', `Du brauchst ${WAHL.noetig} von 100. Heute wären es ${ganzeProzent(wahlaussicht(s).anteil)}.`);
   if (sturz !== null) neu('streik', m + sturz, 'Umsturz droht', `Nur ${ganzeProzent(q.zustimmung)} von 100 sind für dich. Ab ${WAHL.umsturzUnter} ist die Gefahr vorbei.`);
   if (q.antrag) {
@@ -239,7 +240,7 @@ export function zeitleiste(p: Partie): Termin[] {
     neu('abstimmung', q.antrag.am, `Abstimmung: ${w.name}`, `${w.stufen[q.antrag.stufe].beschluss}. Zurzeit ${ja === 1 ? 'ist eine Stimme' : `sind ${ja} Stimmen`} dafür, nötig sind ${noetig(q.antrag.gesetz)}.`);
   }
   for (const z of q.zusagen) neu('versprechen', z.bis, `Zusage an ${PARTEIEN[z.partei].wen}`, `Bis dahin musst du es beschließen lassen: ${gesetzwerte(z.gesetz).stufen[z.stufe].beschluss}.`);
-  if (q.versprechen) neu('versprechen', q.versprechen.bis, `Versprechen: ${VERSPRECHEN[q.versprechen.was].titel}`, istErfuellt(p, s, q.versprechen.was) ? 'Stand heute hältst du es.' : `Noch nicht erfüllt. ${VERSPRECHEN[q.versprechen.was].text}`);
+  if (q.versprechen) neu('versprechen', q.versprechen.bis, `Versprechen: ${VERSPRECHEN[q.versprechen.was].titel}`, offen ? fuelle(VORAUSTEXTE.sonst, { text: VERSPRECHEN[offen.was].text, n: offen.kostet }) : WORT.steht);
   if (s.ziel) { const z = zielwerte(s.ziel.was); neu('ziel', s.ziel.bis, `Ziel: ${z.titel}`, `${Math.min(z.menge, Math.max(0, Math.floor(zielFortschritt(p, s))))} von ${z.menge} geschafft. ${z.text}.`); }
   if (s.ereignis) neu('bedenkzeit', s.ereignis.bis, `Bedenkzeit: ${ereigniswerte(s.ereignis.art).titel}`, `Danach gilt ${zitat(ereigniswerte(s.ereignis.art).wahlen[0].name)}.`, { bezirk: s.bezirke.length > 1 ? s.ereignis.bezirk : -1 });
   if (s.naht) neu('ankuendigung', s.naht.ab, 'Es liegt etwas in der Luft', vorfalltext(p, s, s.naht, ereigniswerte(s.naht.art).anzeichen), { bezirk: s.bezirke.length > 1 ? s.naht.bezirk : -1 });

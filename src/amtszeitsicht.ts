@@ -3,10 +3,10 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, auftragsproblem, bandfrist, darfScherzen, datum, divisionProblem, feldzugVon, imKrieg, laufendesWerk, ministerVon, monat, quadrat, saldo, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wiederRuhigAb, wortGilt, wunschstand,
+  angebote, auftragsproblem, bandfrist, darfScherzen, datum, divisionProblem, feldzugVon, imKrieg, kommtAn, laufendesWerk, ministerVon, monat, punkteText, quadrat, saldo, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wiederRuhigAb, wortGilt, wunschpreis, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
-import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKGELD, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKGELD, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, WUNSCHZETTEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
 import { AEMTER, AMTLISTE, MINISTER, type Amt, type Aufgabe, type MinisterNr } from './werte/kabinett';
 import { GESETZLISTE, gesetzwerte, GRUPPENLISTE, VERSPRECHEN } from './werte/politik';
 import { SPIELER } from './werte/staaten';
@@ -23,6 +23,8 @@ export interface Wunschzeile {
   kommt: boolean;
   /** Leer, solange er noch nicht gilt oder niemand lachen mag */
   satz: string; hilft: string;
+  /** Was er heute kostet oder kosten wird, als Satz. Leer, wenn er steht oder kaum etwas kostet */
+  kostet: string;
   /** Wer sich darum kümmern könnte. null, wenn es steht, niemand da ist oder er es schon tut */
   aufgabe: { amt: Amt; was: Aufgabe } | null;
   /** Warum er es gerade nicht kann. Der Knopf bleibt dann stehen und sagt es. */
@@ -120,11 +122,17 @@ const spieler = (p: Partie): Staat => p.staaten[SPIELER];
 const stufenstoff = (p: Partie, was: Werk): Stufenstoff => { const s = spieler(p), liste = werkstoff(p, s, was); return { waren: liste.map(({ ware, menge }) => ({ ware, menge, lager: Math.floor(s.vorrat[ware]) })), kauf: Math.ceil(liste.reduce((n, x) => n + x.kauf, 0)) }; };
 const hundert = (n: number): number => Math.floor(n * 100 + 1e-9);
 
+/** Was der Wunsch heute kostet. Zählt er noch nicht voll, steht da, was daraus wird, wenn sich nichts ändert. */
+function wunschkosten(p: Partie, s: Staat, was: Wunsch, gilt: number): string {
+  const voll = -wunschpreis(p, s, was), heute = voll * gilt;
+  return Math.round(voll) < 1 ? '' : [Math.round(heute) < 1 ? '' : fuelle(WUNSCHZETTEL.kostet, { punkte: punkteText(heute) }), Math.round(voll) > Math.round(heute) ? fuelle(WUNSCHZETTEL.wird, { punkte: punkteText(voll) }) : ''].filter(Boolean).join(' ');
+}
+
 function wunschzeile(p: Partie, s: Staat, was: Wunsch): Wunschzeile {
   const w = WUNSCH[was], { ist, soll, wert, gilt: gewicht } = wunschstand(p, s, was), da = s.amtszeit!.erste + w.ab, gilt = gewicht > 0, steht = wert >= 0, [lang] = WUNSCHREGEL.stunden, stunden = was === 'freizeit', kommt = stunden && !steht && ist === soll;
   const heute = stunden ? ist : hundert(ist), x = ministerVon(s, w.amt), offen = !steht && !kommt && !!x && x.aufgabe?.was !== w.aufgabe, grund = offen ? auftragsproblem(p, s, w.amt, w.aufgabe) : null;
   return {
-    was, titel: w.titel, ab: datum(da), gilt, steht, kommt, ist: stunden ? (lang - ist) / (lang - soll) : ist, soll: stunden ? 1 : soll, anzeige: `${gilt ? '' : `ab ${datum(da)}: `}${w.spaeter}, heute ${heute}`,
+    was, titel: w.titel, ab: datum(da), gilt, steht, kommt, ist: stunden ? (lang - ist) / (lang - soll) : ist, soll: stunden ? 1 : soll, kostet: steht || kommt ? '' : wunschkosten(p, s, was, gewicht), anzeige: `${gilt ? '' : `ab ${datum(da)}: `}${w.spaeter}, heute ${heute}`,
     satz: gilt && !kommt && darfScherzen(p, s) ? steht ? w.steht : w.offen : '', hilft: steht || kommt ? '' : w.hilft, aufgabe: offen && !grund ? { amt: w.amt, was: w.aufgabe } : null, warum: grund ? { amt: w.amt, grund } : null, dran: !steht && !kommt && x?.aufgabe?.was === w.aufgabe ? MINISTER[x.wer].kurz : null,
   };
 }
@@ -138,7 +146,7 @@ function danksatz(p: Partie, s: Staat): Wunschzeile | null {
   if (!alt) return null;
   const rest = Math.max(0, 1 - (alt.monate - DANK.nach) / DANK.ueber), x = ministerVon(s, 'inneres');
   return {
-    was: 'dank', titel: DANK.titel, ab: datum(alt.seit + DANK.nach), gilt: true, steht: false, kommt: false, ist: rest, soll: 1, anzeige: fuelle(rest ? DANK.bald : DANK.offen, { gesetz: alt.name, n: alt.monate }), satz: '', hilft: DANK.hilft,
+    was: 'dank', titel: DANK.titel, ab: datum(alt.seit + DANK.nach), gilt: true, steht: false, kommt: false, ist: rest, soll: 1, anzeige: fuelle(rest ? DANK.bald : DANK.offen, { gesetz: alt.name, n: alt.monate }), kostet: '', satz: '', hilft: DANK.hilft,
     aufgabe: x && x.aufgabe?.was !== 'gesetz' && angebote(p, s, 'inneres').some(a => a.was === 'gesetz') ? { amt: 'inneres', was: 'gesetz' } : null, warum: null, dran: x?.aufgabe?.was === 'gesetz' ? MINISTER[x.wer].kurz : null,
   };
 }
@@ -233,13 +241,13 @@ export const urteile = (p: Partie): Urteil[] => spieler(p).urteile ?? [];
 export function amtstermine(p: Partie): { art: 'wunsch' | 'werk' | 'armee' | 'versprechen'; wann: number; titel: string; text: string; feld: number; etwa: boolean }[] {
   const s = spieler(p), a = s.amtszeit, m = monat(p), w = laufendesWerk(s), letztes = s.werke?.at(-1);
   if (!a) return [];
-  const liste: ReturnType<typeof amtstermine> = WUNSCHLISTE.map(was => ({ was, wann: a.erste + WUNSCH[was].ab })).filter(x => x.wann > m).map(({ was, wann }) => ({ art: 'wunsch', wann, titel: `Neuer Wunsch: ${WUNSCH[was].titel}`, text: `Ab dann erwarten die Leute: ${WUNSCH[was].spaeter}. ${WUNSCH[was].hilft}`, feld: -1, etwa: false }));
+  const liste: ReturnType<typeof amtstermine> = WUNSCHLISTE.map(was => ({ was, wann: a.erste + WUNSCH[was].ab })).filter(x => x.wann > m).map(({ was, wann }) => ({ art: 'wunsch', wann, titel: `Neuer Wunsch: ${WUNSCH[was].titel}`, text: [fuelle(WUNSCHZETTEL.erwartet, { was: WUNSCH[was].spaeter }), wunschkosten(p, s, was, 0) || WUNSCHZETTEL.fast, wunschkosten(p, s, was, 0) && WUNSCH[was].hilft].filter(Boolean).join(' '), feld: -1, etwa: false }));
   if (w && !w.halt && !w.ruht) { const stufe = werkstufe(w), name = werkwerte(w.was).stufen[stufe]; liste.push({ art: 'werk', wann: m + STUFENMONATE - w.stand % STUFENMONATE, titel: `${werktitel(w)}: ${name}`, text: `Stufe ${stufe + 1} von ${WERKREGEL.stufen} steht, wenn das Geld reicht.`, feld: w.feld, etwa: true }); }
   // Solange geschossen wird, weiß niemand, wann gefeiert wird. Danach steht der Monat fest.
   if (letztes?.fertig !== undefined && !letztes.redner && !feldzugVon(p)) liste.push({ art: 'werk', wann: Math.max(m, wiederRuhigAb(p)), titel: `Einweihung: ${werktitel(letztes)}`, text: WERKTEXTE.band, feld: letztes.feld, etwa: false });
   const division = naechsteDivision(p, s);
   if (division !== null) liste.push({ art: 'armee', wann: division, titel: `${s.wehr!.divisionen + 1}. Division`, text: `Wird aufgestellt, wenn ${WEHR.geld} Geld und ${WEHR.stahl} ${WAREN.stahl.name} da sind.`, feld: s.wehr!.feld, etwa: false });
-  if (a.wort && a.wort.bis - m <= WORT.vorher) { const { was, bis, hielt } = a.wort; liste.push({ art: 'versprechen', wann: bis, titel: fuelle(WORT.termin[hielt ? 'hielt' : 'brach'], { titel: VERSPRECHEN[was].titel }), text: wortGilt(p, s, a.wort) ? 'Stand heute hältst du es.' : `Stand heute nicht. ${VERSPRECHEN[was].text}`, feld: -1, etwa: false }); }
+  if (a.wort && a.wort.bis - m <= WORT.vorher) { const { was, bis, hielt } = a.wort; liste.push({ art: 'versprechen', wann: bis, titel: fuelle(WORT.termin[hielt ? 'hielt' : 'brach'], { titel: VERSPRECHEN[was].titel }), text: wortGilt(p, s, a.wort) ? WORT.steht : fuelle(hielt ? WORT.wackelt : WORT.offen, { text: VERSPRECHEN[was].text, n: Math.round(-kommtAn(s, WORT.vorbei.wert)) }), feld: -1, etwa: false }); }
   if (!werkwahlProblem(p, s)) liste.push({ art: 'werk', wann: m, titel: WERKTEXTE.termin, text: fuelle(WERKTEXTE.offen, { n: a.nr }), feld: -1, etwa: false });
   return liste;
 }

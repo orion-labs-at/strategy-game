@@ -13,6 +13,7 @@ export const VORAUSTEXTE = {
   frueh: 'Wäre heute Wahl, würdest du verlieren. Es fehlen {punkte}.',
   faellt: 'Heute {heute} %. Bleibt alles so, sind es in einem Jahr rund {dann} %.', faelltNah: 'Heute {heute} %. Bleibt alles so, sind es am Wahltag rund {dann} %.',
   wort: 'Heute {heute} %. Brichst du „{titel}“ {wann}, sind es {dann} %.', wortDazu: 'Brichst du „{titel}“ {wann}, fehlen {n}.',
+  sonst: 'Noch nicht erfüllt. {text} Sonst kostet es dich {n} Punkte bei allen.', bruch: 'Sonst kostet es dich {n} Punkte bei allen.',
 };
 
 /**

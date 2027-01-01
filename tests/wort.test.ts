@@ -95,7 +95,7 @@ describe('Ein Jahr nach der Wahl', () => {
     s.vorrat.nahrung = 900;
     expect(da()).toMatchObject([{ wann: 42, titel: 'Ein Jahr nach der Wahl: Gilt „Volle Speisekammern“ noch?', text: 'Stand heute hältst du es.' }]);
     s.vorrat.nahrung = 0;
-    expect(da()[0].text).toBe(`Stand heute nicht. ${VERSPRECHEN.brot.text}`);
+    expect(da()[0].text).toBe(`Stand heute nicht. ${VERSPRECHEN.brot.text} Sonst kostet es dich ${-WORT.vorbei.wert} Punkte bei allen.`);
     s.amtszeit!.wort.hielt = false;
     expect(da()[0].titel).toBe('Ein Jahr nach der Wahl: Ist „Volle Speisekammern“ nachgeholt?');
   });

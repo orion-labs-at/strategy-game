@@ -49,6 +49,7 @@ export class Volk implements Seite {
       h('h3', {}, w.titel, h('span', {}, w.steht && '✓ ', fuelle(WUNSCHZETTEL[stand], { monat: w.ab }))),
       h('i', { class: 'bu-wunschbalken', role: 'img', 'aria-label': `${Math.round(voll * 100)} von 100${dank ? '' : `, gewünscht ${Math.round(w.soll * 100)}`}` }, h('u', { style: `width:${voll * 100}%` }), !dank && h('b', { style: `left:${w.soll * 100}%` })),
       h('p', {}, w.gilt || dank ? w.anzeige : w.anzeige.slice(w.anzeige.indexOf(': ') + 2)),
+      w.kostet && h('p', { class: 'kostet' }, w.kostet),
       w.satz && b.leitstand.einstellungen.satire && h('p', { class: 'witz' }, w.satz),
       w.hilft && h('p', { class: 'hilft' }, h('strong', {}, WUNSCHZETTEL.hilft), w.hilft),
       h('div', {},
@@ -149,7 +150,7 @@ export class Volk implements Seite {
     return h('section', { class: 'bu-bogen bu-versprechen', 'aria-label': 'Versprechen', 'data-merk': 'versprechen' },
       h('header', {}, h('h2', {}, l ? 'Dein Versprechen' : zuSpaet ? 'Für Versprechen ist es zu spät' : umfrage ? 'Womit gehst du in die Wahl?' : 'Dem Volk etwas versprechen'),
         l ? null : zuSpaet ? h('p', {}, 'Jetzt zählt, was du getan hast. Ein Besuch im Bezirk hilft noch.') : h('p', {}, `Ein Wort wirkt sofort. Abgerechnet wird ${inMonaten(v.frist)}${umfrage ? ', noch vor der Wahl' : ''}.`), !l && !zuSpaet && folgenzeile(v.folgen)),
-      l ? h('div', { class: 'bu-laufend' }, h('strong', {}, l.titel), h('p', {}, l.text), h('p', { class: l.erfuellt ? 'ja' : 'achtung' }, `${l.erfuellt ? '✓ Stand heute hältst du es.' : 'Noch nicht erfüllt.'} ${l.stand} Abgerechnet wird ${inMonaten(l.in)}.`))
+      l ? h('div', { class: 'bu-laufend' }, h('strong', {}, l.titel), h('p', {}, l.text), h('p', { class: l.erfuellt ? 'ja' : 'achtung' }, `${l.erfuellt ? '✓ Stand heute hältst du es.' : 'Noch nicht erfüllt.'} ${l.stand} Abgerechnet wird ${inMonaten(l.in)}.${l.sonst && ` ${l.sonst}`}`))
         : h('div', { class: 'bu-angebot' }, ...v.angebot.map(a => h('button', { class: 'bu-zusage', 'data-merk': a.nr, disabled: !!a.problem, onclick: () => this.b.tue({ art: 'versprechen', was: a.nr }, `Versprochen: ${a.titel}. Das Land schaut auf dich.`) }, h('strong', {}, a.titel), h('span', {}, a.problem ?? a.text), !a.problem && h('small', { class: a.erfuellt ? 'ja' : '' }, a.stand)))),
       schwach && h('p', { class: 'achtung' }, `Man glaubt dir nur noch zu ${Math.round(v.glaubwuerdig * 100)} %. Gebrochene Worte wirken nach.`));
   }
