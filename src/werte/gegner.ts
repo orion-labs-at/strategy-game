@@ -48,4 +48,4 @@ export const GEGNER = {
 export const SORGEN = ['wohnungsnot', 'arbeitslos', 'truemmer', 'hoefe', 'werkstoff'] as const;
 export type Sorge = (typeof SORGEN)[number];
 /** Darüber wird im Radio nicht geflunkert. */
-export const OHNE_FLUNKERN: readonly string[] = ['hunger', 'kaelte'];
+export const OHNE_FLUNKERN: readonly string[] = ['hunger', 'kaelte', 'krieg', 'zoll'];

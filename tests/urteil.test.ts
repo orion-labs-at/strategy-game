@@ -20,6 +20,7 @@ let nr = 9000;
 const eintrag = (p: Partie, m: number, anlass: Chronikeintrag['anlass'], was?: string, text = 'Test', mehr: Partial<Chronikeintrag> = {}): void => { p.chronik.push({ nr: nr++, monat: m, text, art: 'schlagzeile', bezirk: -1, wichtig: false, ton: 'schlecht', ...anlass && { anlass }, ...was && { was }, ...mehr } as Chronikeintrag); };
 const wort = (p: Partie, ...arten: ('gehalten' | 'gebrochen')[]): void => arten.forEach((x, i) => eintrag(p, 10 + i * 6, x, ['brot', 'arbeit', 'truemmer'][i]));
 const krieg = (sieger: number, m = 20) => (p: Partie): void => { p.krieg = { kasse: 1, ende: { friede: { sieger } as never, monat: m, dauer: 7, gefallen: [8431, 9120], zivil: 312, kosten: 0, zoll: { geld: 0, monate: 0 } } as never }; };
+const ohneSchuss = (ohne: 'uebergabe' | 'zollvertrag', m: number) => ({ friede: null, ohne, monat: m, dauer: 0, gefallen: [0, 0] as [number, number], zivil: 0, kosten: 0, zoll: ohne === 'zollvertrag' ? { geld: 6, bis: m + 24 } : null, heimkehrer: [], gelesen: true });
 
 /** Eine Amtszeit, die im Juli 1952 endet. `aendern` stellt sie vorher ein. */
 function schreibe(aendern: (p: Partie, s: Staat) => void = () => {}, ende: Urteil['ende'] = 'sieg', anteil = ende === 'sieg' ? 55.4 : 41.26, takt = 30 * JE): [Urteil, Partie, Staat] {
@@ -54,6 +55,7 @@ const FAELLE: Record<Urteilstitel, Parameters<typeof schreibe>> = {
   waechst: [p => { p.anfang.einwohner = 250; }],
   arbeit: [(_, s) => { for (const b of s.bezirke) b.einwohner = 4; }],
   wort: [p => wort(p, 'gehalten', 'gehalten', 'gehalten')],
+  schluessel: [p => { p.krieg = { kasse: 1, ende: ohneSchuss('uebergabe', 24) }; }],
   knapp: [() => {}, 'abwahl', 48.7],
   verwaltet: [],
 };
@@ -114,6 +116,14 @@ describe('Die Gründe', () => {
   });
   it('kennen den Krieg noch, wenn nur die Chronik ihn kennt', () => {
     for (const [anlass, titel] of [['friedeGut', 'krieg'], ['friedeOffen', 'ohneSieger'], ['friedeSchlecht', 'verloren']] as const) expect(schreibe(p => eintrag(p, 21, anlass))[0].titel).toBe(titel);
+  });
+  it('kennen die Übergabe ohne Schuss, aber keinen Zollvertrag, und nur in der Amtszeit, in der sie geschah', () => {
+    const mit = (ohne: 'uebergabe' | 'zollvertrag') => (p: Partie): void => { p.krieg = { kasse: 1, ende: ohneSchuss(ohne, 24) }; }, [u, p, s] = schreibe(mit('uebergabe')), [v] = schreibe(mit('zollvertrag'));
+    expect(u.gruende).toContainEqual({ text: GRUENDE.streit, monat: 24, ton: 'gut' }); expect(urteilswerte('schluessel')).toMatchObject({ ernst: true }); expect([urteilswerte('schluessel').schwer, urteilswerte('schluessel').witz]).toEqual([undefined, undefined]);
+    expect(v.titel).toBe('verwaltet'); expect(JSON.stringify(v.gruende)).not.toMatch(/Depots|Zoll|Schuss/);
+    p.takt += 48 * JE; schreibeUrteil(p, s, 'sieg'); expect(s.urteile![1].titel).toBe('verwaltet'); expect(JSON.stringify(s.urteile![1].gruende)).not.toContain('Depots');
+    // Große Not wiegt schwerer.
+    expect(schreibe(q => { mit('uebergabe')(q); FAELLE.not[0]!(q, q.staaten[0]); })[0].titel).toBe('not');
   });
   it('lassen den Krieg der vorigen Amtszeit dort stehen', () => {
     const [, p, s] = schreibe(krieg(0));

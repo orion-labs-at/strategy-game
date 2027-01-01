@@ -4,18 +4,21 @@ import type { Leitstand } from './leitstand';
 
 const DAUER = 11_000;
 const vonGegner = ({ art }: { art: string }): boolean => /^(gegner|duell)/.test(art);
-const vomFrieden = ({ art }: { art: string }): boolean => art.startsWith('friede');
+/** Der erste Schuss und der Frieden. Beides geht allem anderen vor. */
+const vomKrieg = ({ art }: { art: string }): boolean => art.startsWith('friede') || art === 'kriegBeginn';
+/** Was nur im Büro liegt: Beim Streit ist schon die Karte oder ein Blatt die Nachricht, und die Feldpost drängt niemanden. */
+const NUR_IM_BUERO = ['streitSpannung', 'streitUebergabe', 'streitVertrag', 'kriegPost'];
 /** Bei einer Entscheidung und bei der Gegenseite ist der Anlass selbst die Nachricht. Was die Blätter davon halten, steht im Büro. */
 export const istNachricht = (a: { art: string }): boolean => a.art === 'entscheidung' || vonGegner(a);
-/** Was als Nächstes an den Rand kommt: zuerst der Frieden, dann, was über die Gegenseite noch niemand gesehen hat, sonst die jüngste Ausgabe. Das Neueste steht in `zeitung` vorn. */
-export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt); return neu.find(vomFrieden) ?? neu.find(a => vonGegner(a) && monat - a.monat <= 1) ?? neu[0]; };
+/** Was als Nächstes an den Rand kommt: zuerst der Krieg und der Frieden, dann, was über die Gegenseite noch niemand gesehen hat, sonst die jüngste Ausgabe. Das Neueste steht in `zeitung` vorn. */
+export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt); return neu.find(vomKrieg) ?? neu.find(a => vonGegner(a) && monat - a.monat <= 1) ?? neu.find(a => !NUR_IM_BUERO.includes(a.art)); };
 
 /** Was in einer ruhigen Partie noch an den Rand darf. `SOFORT` wartet nicht auf den Abstand, und bei „Wenig“ kommt nur noch das. Eine Entscheidung zählt, wenn sie von dir ist. */
-const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna'];
+const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna', 'kriegZug', 'kriegHeimkehr', 'kriegGedenken'];
 const ABSTAND = 3;
 /** `zuletzt`: Monat der letzten großen Zeitung */
 export function grosseAusgabe<T extends { nr: number; monat: number; art: string }>(neu: readonly T[], wie: Exclude<Mitreden, 'viel'>, monat: number, zuletzt: number, eigen: (a: T) => boolean): T | undefined {
-  const sofort = neu.find(vomFrieden) ?? neu.find(a => SOFORT.includes(a.art));
+  const sofort = neu.find(vomKrieg) ?? neu.find(a => SOFORT.includes(a.art));
   if (sofort || wie === 'wenig') return sofort;
   return neu.find(a => NOT.includes(a.art)) ?? (monat - zuletzt < ABSTAND ? undefined : neu.find(a => a.art === 'entscheidung' ? eigen(a) : GROSS.includes(a.art)));
 }
@@ -27,7 +30,7 @@ export class Titelblatt {
   private startwert = -1;
   private bis = 0;
   private haelt = false;
-  /** Es liegt eine Ausgabe über die Gegenseite oder den Frieden da. Die nächste wartet, bis ihre Zeit um ist. */
+  /** Es liegt eine Ausgabe über die Gegenseite, den Krieg oder den Frieden da. Die nächste wartet, bis ihre Zeit um ist. */
   private wichtig = false;
   /** Monat der letzten großen Zeitung */
   private zuletzt = -99;
@@ -56,17 +59,18 @@ export class Titelblatt {
     const { mitreden } = leitstand, { monat } = lage.zeit, a = mitreden === 'viel' ? naechsteAusgabe(zeitung, this.gezeigt, monat) : grosseAusgabe(zeitung.filter(x => x.nr > this.gezeigt), mitreden, monat, this.zuletzt, x => leitstand.selbst.monate.has(x.monat));
     if (a && !this.kasten.hidden && this.wichtig) return;
     if (mitreden !== 'viel') {
-      if (!a || leitstand.verdeckt && !SOFORT.includes(a.art) && !vomFrieden(a)) { this.gezeigt = nr; return; }
-      const darf = leitstand.verdeckt ? 'warte' : leitstand.schlange.bitte(vomFrieden(a) ? 'frieden' : a.art === 'ministerRuecktritt' ? 'ruecktritt' : 'zeitung', String(a.nr), a.monat, monat);
+      if (!a || leitstand.verdeckt && !SOFORT.includes(a.art) && !vomKrieg(a)) { this.gezeigt = nr; return; }
+      const darf = leitstand.verdeckt ? 'warte' : leitstand.schlange.bitte(vomKrieg(a) ? 'frieden' : a.art === 'ministerRuecktritt' ? 'ruecktritt' : 'zeitung', String(a.nr), a.monat, monat);
       if (darf !== 'ja') { if (darf === 'vorbei') this.gezeigt = nr; return; }
-      this.zuletzt = monat;
+      // Zwei Monate nach dem ersten Schuss kommt der erste Zug mit Verwundeten. Der soll nicht am Abstand scheitern.
+      if (a.art !== 'kriegBeginn') this.zuletzt = monat;
     }
     // Im Büro liegt die Presse schon aus. Nur was über die Gegenseite darin steht, kommt danach noch an den Rand.
-    if (!a || leitstand.verdeckt && (vonGegner(a) || vomFrieden(a))) return;
-    // Der Frieden kommt zuerst. Was im selben Monat sonst noch groß ist, folgt danach.
-    this.gezeigt = mitreden === 'viel' || vomFrieden(a) ? a.nr : nr;
+    if (!a || leitstand.verdeckt && (vonGegner(a) || vomKrieg(a))) return;
+    // Krieg und Frieden kommen zuerst. Was im selben Monat sonst noch groß ist, folgt danach.
+    this.gezeigt = mitreden === 'viel' || vomKrieg(a) ? a.nr : nr;
     if (leitstand.verdeckt) return;
-    this.wichtig = vonGegner(a) || vomFrieden(a);
+    this.wichtig = vonGegner(a) || vomKrieg(a);
     const [{ blatt, text }] = [...a.texte].sort((x, y) => Number(x.blatt === 'rundfunk') - Number(y.blatt === 'rundfunk'));
     this.kasten.replaceChildren(
       el('button', { class: `blattkopf ${blatt}`, title: 'Presse im Büro öffnen', onclick: () => { this.lege(); leitstand.schalteStaat(true, 'presse'); } },

@@ -1,15 +1,18 @@
 import type { Ereigniswerte } from '../werte/ereignisse';
+import { MENSCHEN, ZEIT } from '../werte/feldzug';
 import { GEGNERPRESSE, GEGNERTITEL, gegnerworte, REDEN, REDEN_NUECHTERN } from '../werte/gegnertexte';
+import { HEIMAT, STREIT } from '../werte/krieg';
 import { GRUPPENLISTE, gesetzwerte, type Gesetz, type Gruppe, type Oppositionspartei } from '../werte/politik';
 import {
-  anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, PRESSE, type Anlass, type Blatt,
+  anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, OHNE_ANZEIGE, PRESSE, type Anlass, type Blatt,
 } from '../werte/presse';
 import { SPIELER } from '../werte/staaten';
-import { bezirksworte, fuelle, THEMEN } from '../werte/themen';
+import { bezirksworte, fuelle, tausender, THEMEN } from '../werte/themen';
 import { WAREN } from '../werte/waren';
 import { NUR_BERICHT, WENDEPUNKTE } from '../werte/chronik';
 import { notiere } from './chronik';
 import { monat } from './kennzahlen';
+import { feldzugVon } from './krieg';
 import { darfScherzen } from './scherz';
 import type { Ursache, Ursachen } from './stimmung';
 import type { Ausgabe, Chronikeintrag, Partie, Staat } from './typen';
@@ -34,7 +37,7 @@ function setze(p: Partie, s: Staat, kopf: Pick<Ausgabe, 'art' | 'anlass' | 'schl
   const aufsicht = s.politik.gesetze.presse > 0, erlaubt = (b: Blatt) => b === 'flugblatt' ? aufsicht : !aufsicht || b === 'rundfunk' || (b === 'boerse' && !kopf.schlecht);
   const texte = BLATTLISTE.filter(b => vorlagen[b]?.length && erlaubt(b)).map(blatt => ({ blatt, text: fuelle(vorlagen[blatt]![nr % vorlagen[blatt]!.length], alles) }));
   // Ohne Zeitung in der Ausgabe gibt es keinen Platz für eine Anzeige. Dann bleibt sie für später.
-  const anzeige = texte.some(t => druckt(t.blatt)) ? waehleAnzeige(p, s, kopf.schlecht) : undefined;
+  const anzeige = texte.some(t => druckt(t.blatt)) && !OHNE_ANZEIGE.includes(kopf.art as Anlass) ? waehleAnzeige(p, s, kopf.schlecht) : undefined;
   s.politik.zeitung.push({
     nr: ++p.nummer, monat: monat(p), ...kopf, anlass: fuelle(kopf.anlass, alles),
     texte, ...(anzeige && { anzeige }),
@@ -99,11 +102,35 @@ function merke(s: Staat, art: Anlass): void {
   if (themen.length > PRESSE.themenpause) themen.shift();
 }
 
+/**
+ * Was Streit und Krieg auf den Titel bringen, höchstens eins im Monat und jedes je Streit oder Krieg nur einmal. Dann steht dort nichts anderes.
+ * Die Wendepunkte schreibt streit.ts selbst in die Chronik.
+ */
+function vomStreit(p: Partie, s: Staat): boolean {
+  const { vorlauf: v, ende: e } = p.krieg ?? {}, f = feldzugVon(p), { zaehler } = s.politik.druck, m = monat(p), her = e ? m - e.monat : -1;
+  const titel = (art: Anlass, werte: Fuellung = {}): true => { drucke(p, s, art, -1, werte); return true; };
+  /** Hat es sich seit diesem Monat schon jemand gemerkt? Dann war es schon in der Zeitung. */
+  const neu = (art: Anlass, seit: number): boolean => { const name = `zuletzt-${art}`, war = zaehler[name]; if (war !== undefined && war >= seit) return false; zaehler[name] = m; return true; };
+  if (f) {
+    const lang = Math.floor(f.takt / ZEIT.schritte);
+    // Wer gleich am Monatswechsel marschiert, hat beim nächsten schon einen ganzen Monat Krieg hinter sich.
+    if (f.takt <= ZEIT.schritte && neu('kriegBeginn', m - lang)) return titel('kriegBeginn');
+    return lang === 2 ? titel('kriegZug') : lang === 4 && titel('kriegPost');
+  }
+  // Groll schwankt um seine Schwelle. Eine Nachricht ist es nur beim ersten Mal.
+  if (v) return v.stufe === 'spannung' && v.seit === m && neu('streitSpannung', m - STREIT.wieder) && titel('streitSpannung');
+  if (!e) return false;
+  if (e.ohne) return her === 1 && (e.ohne === 'uebergabe' ? titel('streitUebergabe') : !!e.zoll && titel('streitVertrag', { n: e.zoll.geld }));
+  const [heim] = e.heimkehrer;
+  if (her === 1) return titel(e.friede!.sieger === SPIELER ? 'friedeGut' : e.friede!.sieger < 0 ? 'friedeOffen' : 'friedeSchlecht');
+  if (heim?.monat === m) return titel('kriegHeimkehr', { n: tausender(Math.max(MENSCHEN.runden, Math.round(heim.leute / MENSCHEN.runden) * MENSCHEN.runden)) });
+  return !!heim && her === HEIMAT.gedenken && titel('kriegGedenken');
+}
+
 /** Alle drei Monate steht in der Zeitung, was die Leute gerade am meisten bewegt, und wo. */
 export function presseMonat(p: Partie, s: Staat, alle: Ursachen[]): void {
-  const { druck } = s.politik, volk = Math.max(1, s.einwohner), friede = p.krieg?.ende;
-  // Im Monat nach dem Krieg steht nichts anderes auf dem Titel.
-  if (friede?.friede && s.nr === SPIELER && monat(p) === friede.monat + 1) { drucke(p, s, friede.friede.sieger === SPIELER ? 'friedeGut' : friede.friede.sieger < 0 ? 'friedeOffen' : 'friedeSchlecht'); return; }
+  const { druck } = s.politik, volk = Math.max(1, s.einwohner);
+  if (p.krieg && s.nr === SPIELER && vomStreit(p, s)) return;
   if (s.kern || monat(p) < druck.naechste) return;
   let best: { art: Anlass; bezirk: number; u: Ursache } | null = null, wert = 0;
   s.bezirke.forEach((b, bezirk) => { for (const g of GRUPPENLISTE) for (const u of alle[bezirk][g]) {

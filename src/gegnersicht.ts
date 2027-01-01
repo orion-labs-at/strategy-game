@@ -17,7 +17,7 @@ import { gesetzwerte, GRUPPEN, GRUPPENLISTE, PARLAMENT, PARTEIEN, STIMMUNG, VERS
 import { schnapswerte, type Schnapsidee } from './werte/schnapsideen';
 import { SPIELER } from './werte/staaten';
 import { steuerwerte, type Steuer } from './werte/steuern';
-import { fuelle, imBezirk } from './werte/themen';
+import { fuelle, imBezirk, tausender } from './werte/themen';
 import { duelleinsatz, vorschlaege, zielVon, type Beraterziel, type Folge } from './weltsicht';
 
 export interface Vorwurfsansicht {
@@ -174,7 +174,7 @@ function zielFuer(p: Partie, s: Staat, { art, was }: Vorwurf): Beraterziel | nul
     case 'truemmer': { const nr = schlimmster(missstaende(p, s, art)), g = gebaeudeVon(p, s.nr).find(x => x.typ === 'ruine' && !x.bau && p.bezirk[x.feld] === nr); return g ? { art: 'raeumen', gebaeude: g.nr, feld: g.feld } : null; }
     case 'hoefe': { const nr = hofbezirk(p, s), feld = nr < 0 ? -1 : besterPlatz(p, s.nr, 'bauernhof', nr); return feld < 0 ? bezirk(schlimmster(missstaende(p, s, art))) : { art: 'bauen', typ: 'bauernhof', feld }; }
     // Das große Werk zeigt die Karte selbst.
-    case 'schnaps': case 'kurios': case 'baustelle': return null;
+    case 'schnaps': case 'kurios': case 'baustelle': case 'krieg': case 'zoll': return null;
     default: return bezirk(schlimmster(missstaende(p, s, art)));
   }
 }
@@ -200,7 +200,7 @@ function vorwurf(p: Partie, s: Staat, v: Vorwurf, partei: Oppositionspartei, ern
   const { art, was, war, damals } = v, offen = v.weg === undefined, { er } = gegnerfigur(partei), texte = VORWURFTEXTE[art], ziel = Math.floor(damals * R.geloest + 1e-9), zeuge = art === 'zeuge' ? figurwerte(was as Figur) : null;
   const werte = {
     er, ziel, monat: datum(war), frist: datum(s.politik.wahl - 1), anfang: p.anfang.truemmer, kasse: Math.floor(s.geld), zeuge: zeuge?.name, im: imBezirk(zeuge?.bezirk ?? s.bezirke[art === 'hoefe' ? schlimmster(missstaende(p, s, art)) : 0].name),
-    n: art === 'steuer' && offen ? s.steuern[was as Steuer] : zahl,
+    n: art === 'steuer' && offen ? s.steuern[was as Steuer] : art === 'krieg' ? tausender(zahl) : zahl,
     // Wie lange die Nahrung reicht, steht hier im selben Satz wie an der Ampel.
     ...(art === 'hunger' && { stand: s.hunger >= 0.05 ? T.hungrig : reichtText('Die Nahrung', vorschau(p, s.nr).reicht.nahrung) }), ...(art === 'kaelte' && { soll: ofenvorrat(p, s), da: Math.floor(s.vorrat.kohle) }),
     ...(art === 'steuer' && { steuer: steuerwerte(was as Steuer).name, ueblich: steuerwerte(was as Steuer).ueblich }), ...(art === 'baustelle' && { n: (v.weg ?? monat(p)) - war, ware: baustellenmangel(p, s) }),

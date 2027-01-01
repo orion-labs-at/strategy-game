@@ -122,6 +122,21 @@ export function gleishoehe(punkte: readonly Punkt[], boden: (x: number, y: numbe
   return Float32Array.from(unter, (h, i) => Math.max(h, unter.slice(Math.max(0, i - 5), i + 6).some(w => w < UFER) ? mittel(i, 4, w => w < UFER ? BRUECKENHOEHE + 0.05 : w) : Math.min(h + 0.05, mittel(i, 1, w => w))) + 0.02);
 }
 
+/** Ein Halt an freier Strecke reicht so viele Stützpunkte vor und zurück, und so weit links und rechts ist Platz zum Stehen. */
+const HALT = 6, BAHNSTEIG = 0.45;
+/** `spur` sind die 2 × HALT + 1 Gleispunkte, der Halt in der Mitte. `winkel` ist die Richtung des Gleises. */
+export type Halt = Punkt & { spur: readonly (Punkt & { winkel: number })[] };
+/** Die Stelle am Gleis, die `zu` am nächsten liegt: auf festem Boden und ohne Häuser ringsum */
+export function amGleis(gleise: readonly (readonly Punkt[])[], zu: Punkt, { breite, bebaut }: Pick<Karte, 'breite' | 'bebaut'>, boden: (x: number, y: number) => number): Halt | null {
+  let best: Halt | null = null, wert = Infinity; const frei = (x: number, y: number): boolean => boden(x, y) > UFER && !bebaut[Math.round(y) * breite + Math.round(x)];
+  for (const g of gleise) for (let i = HALT + 1; i < g.length - HALT - 1; i++) {
+    const d = Math.hypot(g[i].x - zu.x, g[i].y - zu.y); if (d >= wert) continue;
+    const spur = g.slice(i - HALT, i + HALT + 1).map((q, j) => { const v = g[i - HALT + j - 1], n = g[i - HALT + j + 1]; return { ...q, winkel: Math.atan2(n.x - v.x, n.y - v.y) }; });
+    if (spur.every(({ x, y, winkel: w }) => [-BAHNSTEIG, 0, BAHNSTEIG].every(quer => frei(x + Math.cos(w) * quer, y - Math.sin(w) * quer)))) { wert = d; best = { ...g[i], spur }; }
+  }
+  return best;
+}
+
 /** Ein Stück Brücke von Stützpunkt zu Stützpunkt. `nackt`: Hier zweigt eine Linie von der Brücke einer anderen ab und braucht nur eine Fahrbahn. */
 export interface Brueckenstueck { von: Punkt; nach: Punkt; h: readonly [number, number]; luft: number; pfeiler: boolean; nackt: boolean }
 /** Überall, wo ein Gleis über dem Boden liegt, trägt es eine Brücke. Wo zwei Linien genau dieselbe nehmen, steht sie nur einmal. */

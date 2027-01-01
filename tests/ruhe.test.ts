@@ -86,6 +86,11 @@ describe('Große Zeitungen', () => {
     expect(naechsteAusgabe(neu, 7, 5)?.nr).toBe(8);
     expect(naechsteAusgabe(neu, 8, 5)?.nr).toBe(9);
   });
+  it('lassen den ersten Schuss vor wie den Frieden, und was zum Streit gehört, bleibt im Büro', () => {
+    for (const wie of ['wenig', 'normal'] as const) expect(grosseAusgabe([blatt(9, 'wahlGewonnen'), blatt(8, 'kriegBeginn')], wie, 5, 4, nie)?.nr, wie).toBe(8);
+    for (const art of ['kriegZug', 'kriegHeimkehr', 'kriegGedenken']) { expect(grosseAusgabe([blatt(8, art)], 'normal', 5, -99, nie)?.art).toBe(art); expect(grosseAusgabe([blatt(8, art)], 'wenig', 5, -99, nie)).toBeUndefined(); }
+    for (const art of ['streitSpannung', 'streitUebergabe', 'streitVertrag', 'kriegPost']) { expect(grosseAusgabe([blatt(8, art)], 'normal', 5, -99, immer)).toBeUndefined(); expect(naechsteAusgabe([blatt(8, art), blatt(7, 'besuch')], 6, 5)?.nr, art).toBe(7); expect(naechsteAusgabe([blatt(8, art)], 7, 5)).toBeUndefined(); }
+  });
   it('zeigen nur Antworten, die du selbst gegeben hast', () => {
     expect(grosseAusgabe([blatt(8, 'entscheidung')], 'normal', 5, -99, nie)).toBeUndefined();
     expect(grosseAusgabe([blatt(8, 'entscheidung')], 'normal', 5, -99, immer)?.nr).toBe(8);

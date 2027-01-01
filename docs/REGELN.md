@@ -723,6 +723,8 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 
 | Vorwurf | Wird erhoben, wenn | Erledigt, wenn |
 |---|---|---|
+| Der verlorene Krieg | ein Krieg verloren ging (Abschnitt 27) | nie. Im Radio zugegeben zählt er halb |
+| Der Zoll an Halmstätt | du einen Zollvertrag unterschrieben hast und noch zahlst. Freikaufen und Übergabe zählen nicht | der Vertrag ausgelaufen ist |
 | Gebrochenes Wort | ein Versprechen gebrochen wurde | du danach eines gehalten hast |
 | Hunger | es schwere Not gab | niemand mehr hungert und die Nahrung nach der Vorausrechnung noch 2 Monate reicht, dieselbe Zahl wie in der Ampel |
 | Kälte | es schwere Not gab | niemand mehr friert und Kohle für 2 Wintermonate im Lager liegt, auch im Sommer |
@@ -767,7 +769,7 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 | 2 | einem anderen offenen, zu dem du nichts vorzuweisen hast, sonst einem anderen offenen | dem, was der Regierung am besten gelungen ist |
 | 3 | ihrem Versprechen, auch wenn du es selbst beschlossen hast | dem Gelungenen, der Kleinigkeit oder dem, was nach der Wahl kommt, je nachdem, was noch nicht dran war |
 
-- **Vorzuweisen hast du etwas,** wenn der Vorwurf erledigt ist oder die Zahl dahinter höchstens noch halb so groß ist, und beim Gelungenen, wenn mehr Wohnhäuser stehen als am Anfang. Bei der Kleinigkeit, ihrem Versprechen und der Frage nach der Wahl gilt das immer, bis auf den nächsten Punkt
+- **Vorzuweisen hast du etwas,** wenn der Vorwurf erledigt ist oder die Zahl dahinter höchstens noch halb so groß ist, und beim Gelungenen, wenn mehr Wohnhäuser stehen als am Anfang. Bei der Kleinigkeit, ihrem Versprechen und der Frage nach der Wahl gilt das immer, bis auf den nächsten Punkt. Nach einem verlorenen Krieg sind es die Verwundeten, sobald sie daheim sind, beim Zoll, dass niemand dafür gefallen ist
 - **Nie steht vorher alles fest.** Hättest du zu allen drei Fragen einen Beleg, geht es zuletzt um das, was noch kommt, und das belegt niemand: um ihr Versprechen oder, wenn du es selbst beschlossen hast oder sie keines hat, um die Zeit nach der Wahl
 - **Zahlen in den Fragen sind die von heute.** Ist ein Vorwurf erledigt, merkt es die Figur beim Vorlesen selbst
 
@@ -779,7 +781,7 @@ Nur in Westdeutschland, nicht im Spiel ohne Wahlen. Die Werte stehen in `src/wer
 | Dick auftragen | für dich | ihre Leute +3 | im Monat danach rechnet die Presse nach: ihre Leute −4. Nach einem Wahlsieg grollt dir ihre Partei 6 Monate, −30 im Parlament |
 
 - Auf der anderen Seite stehen bei Schürkamp und Weidacher die Unternehmer, bei Dr. Stüven die Bauern. Unter „Aufsicht des Staates“ kommt deren Ärger gedämpft an, die Nachprüfung der Presse nie
-- **Bei Hunger und Kälte wird nicht geflunkert.** Dort gibt es nur zwei Antworten, und niemand macht darüber Witze
+- **Bei Hunger, Kälte, Krieg und Zoll wird nicht geflunkert.** Dort gibt es nur zwei Antworten, und niemand macht darüber Witze
 - **Zwei Runden entscheiden.** Hast du zwei, hat dir das Land zugehört: sofort +2 bei allen drei Gruppen im ganzen Land. Hat die Figur zwei, sind es überall −2, unter Aufsicht −1. Sonst bleibt es offen. Nur wenn du gewinnst, fällt die Rede aus. Der Ausschlag kommt mit der Antwort, die es entscheidet, und steht vorher auf ihrer Karte. Bis zum Wahltag verklingt er auf rund +1,4 oder −1,6
 - **Ausweichen oder zugeben?** Zugeben halbiert einen Vorwurf und verschenkt die Runde nicht. Ausweichen freut die andere Gruppe stärker, gibt aber die Runde ab. Ohne Vorwurf, etwa bei ihrem Versprechen, ist es deshalb meist die bessere Antwort, solange die Figur damit nicht auf zwei Runden kommt
 - **Dick auftragen kostet bei ihren Leuten.** Für sich genommen bleiben dort am Wahltag je Antwort rund 1,8 Punkte Minus, beim Zugeben bleibt ein Plus. Auch das steht vorher auf der Karte, samt dem Bonus, wenn die Antwort das Duell entscheidet. Lohnen kann es sich nur dann: mit der zweiten Runde für dich, durch die +2 überall und die ausgefallene Rede. Dafür steht es in der Zeitung, und nach dem Sieg grollt ihre Partei
@@ -867,6 +869,7 @@ Fett heißt: Ohne diese Ursache reift es nicht. Wie stark die Ursachen zählen, 
 - Jede größere Entscheidung wird zur Schlagzeile. Schichtblatt (Arbeiter), Feld und Stall (Bauern) und Handelsbote (Unternehmer) bewerten sie verschieden, dazu kommt der Landesrundfunk
 - Spätestens alle 3 Monate steht in der Zeitung, was die Leute am meisten bewegt. Dasselbe Thema ruht dann 3 Lageberichte lang
 - Unter Aufsicht des Staates verschwinden kritische Stimmen. Dafür taucht ein heimliches Flugblatt auf
+- Zu Streit und Krieg gibt es eigene Ausgaben, jede höchstens einmal (Abschnitt 27). In dem Monat steht sonst kein Lagebericht in der Zeitung
 - Über die Gegenkandidatur schreiben alle Blätter in eigenen Sätzen. Wird nicht gescherzt, gilt für alle drei Figuren dieselbe nüchterne Reihe, für jede der vier Reden ein eigener Satz
 - 48 Ausgaben bleiben zum Nachlesen. Die Chronik behält höchstens 72 Einträge, Unwichtiges fällt zuerst weg, nach dem ersten Wahlsieg gilt die Reihenfolge aus Abschnitt 26. Jeder Streik ist ein Wendepunkt, auch bei den Bauern. Jeder Eintrag merkt sich seit V1.22 seinen Anlass, auch in Europa. Am Verlauf einer Partie dort ändert das nichts
 - Das Büro vergleicht Januar 1950 mit heute in Zahlen
@@ -1618,6 +1621,8 @@ Jede Amtszeit bekommt eine Doppelseite im Geschichtsbuch, auch die erste, auch n
 | Die mit dem Rotstift | Am Ende ist die Presse nicht mehr frei |
 | Vieles angefangen | Abgewählt, und ein großes Werk ist nach mindestens einer Stufe nicht fertig |
 
+Gab der Verwalter in dieser Amtszeit nach, ohne dass geschossen wurde, heißt sie „Kein Schuss gefallen“, außer jemand übertrifft eine andere Messlatte um mehr als die Hälfte. Ein Zollvertrag oder Freikaufen bringt keinen Titel.
+
 Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. „Kaum einer ohne Dach“ steigt ab der zweiten Amtszeit dreimal so steil wie in der ersten, denn wer alle unterbringt, baut dafür so viele Häuser, dass sonst immer die Baumeister gewinnen. Reicht es bei keinem, heißt es nach einer Niederlage mit höchstens 2 Punkten Abstand „Knapp daneben“, sonst „Ordentlich verwaltet“.
 
 | Titel | Erste Amtszeit | Jede weitere |
@@ -1929,7 +1934,25 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 
 - **Heimkehr:** Drei Monate nach dem Vertrag kommen die Verwundeten heim, und in Bayern suchen 5 Menschen mehr eine Wohnung
 - **Der Stein** am Fluss zählt die Toten aller Kriege, auf beiden Seiten und unter denen, die nur dort wohnten. Er bleibt für immer
+- **Vor der nächsten Wahl** hält dir die Gegenkandidatur einen verlorenen Krieg oder den Zoll vor, und im Radio zählt, was wirklich war (Abschnitt 18)
 - **Älterer Spielstand:** Ein Krieg, der vor dieser Fassung zu Ende ging, wirkt nicht nach. Ein laufender geht weiter und kostet ab jetzt Geld
+
+**Was man davon liest.** Jede dieser Ausgaben gibt es je Streit oder Krieg höchstens einmal, und in dem Monat verdrängt sie den Lagebericht. Die Texte stehen in `presse.ts`, entschieden wird es in `vomStreit` in `logik/presse.ts`.
+
+| Schlagzeile | Wann |
+|---|---|
+| Wem gehört der Wald? | Der Groll erreicht „Gespannt“, höchstens alle 48 Monate |
+| Kein Schuss gefallen, Es bleibt beim Zoll | im Monat nach Übergabe oder Zollvertrag. Freikaufen steht nicht in der Zeitung |
+| Es ist Krieg | am ersten Monatswechsel im Krieg |
+| Der erste Zug mit Verwundeten, Post von der Front | nach zwei und nach vier Monaten, wenn dann noch gekämpft wird |
+| Der Frieden, mit eigenem Satz für gut, offen und schlecht | im Monat nach dem Vertrag |
+| Sie kommen heim, Ein Jahr danach | drei und zwölf Monate nach dem Vertrag, ohne Anzeige daneben |
+
+„Es ist Krieg“ und der Frieden kommen sofort an den Rand der Karte, der Zug, die Heimkehr und das Jahr danach wie jede große Schlagzeile. „Wem gehört der Wald?“, Übergabe, Zollvertrag und Feldpost liegen nur im Büro, denn Karte oder Blatt haben es schon gesagt.
+
+**Wer etwas dazu sagt.** Wird es gespannt, während du forderst, meldet sich der Minister für Inneres, nach der Heimkehr der für Wirtschaft, je zwei Monate lang und jeder im eigenen Ton. Die Beraterin rät zum Fordern, wenn deine Armee bis zum Ultimatum mit den Reservisten für eine Übergabe reicht, und je neuer Division nur zwei Monate lang.
+
+**Was man davon sieht.** Mit dem Streit kommt die Linie in den Wald, und die fünf Orte dort haben Haus, Fahne und Schild in der Farbe dessen, dem sie gehören. Das bleibt auch danach so. Daheim bekommen die Orte an der Grenze erst ab „Gespannt“ Fahne und Schild, und wenn alles vorbei ist, hängt dort nichts mehr. Im ersten Monat des Kriegs und in dem Monat, in dem die Verwundeten heimkommen, stehen Leute in kleinen Gruppen an dem Gleis, das Regensburg am nächsten liegt. Sie winken nicht, und im Umkreis von acht Feldern zieht dann kein Verein und redet keine Gegenkandidatur. Der Stein steht auf der Wiese bei Dreiwasser.
 
 **Zeitplan** bei einem Ja in Monat 47 und gleichem Fordern: Streit in 49, Mobilmachung 54, Ultimatum 57, Krieg 57 oder 58, Ende im Mittel 65, Wahl 78.
 

@@ -1,5 +1,6 @@
 import { WERKREGEL } from '../werte/amtszeit';
 import { ereigniswerte } from '../werte/ereignisse';
+import { MENSCHEN } from '../werte/feldzug';
 import { figurwerte, type Figur } from '../werte/figuren';
 import { GEGNER as R, OHNE_FLUNKERN, SORGEN, type Sorge } from '../werte/gegner';
 import { ABENDTEXTE, DUELLRAHMEN, DUELLTEXTE, gegnerfigur, GEGNERRAHMEN, gegnerworte, VORWURFTEXTE, WAHLBLATT, ZUKUNFTTEXTE, type Duellfrage, type Duelltext, type Vorwurfsart } from '../werte/gegnertexte';
@@ -65,7 +66,8 @@ export function istErledigt(p: Partie, s: Staat, v: Vorwurf): boolean {
     case 'steuer': return s.steuern[v.was as Steuer] <= steuerwerte(v.was as Steuer).ueblich;
     case 'zensur': return !s.politik.gesetze.presse;
     case 'schnaps': return s.geld >= R.schnapsKasse || monat(p) - v.war >= R.schnapsMonate;
-    case 'zeuge': case 'kurios': return false;
+    case 'zoll': { const z = p.krieg?.ende?.zoll; return !z || monat(p) > z.bis; }
+    case 'zeuge': case 'kurios': case 'krieg': return false;
     // Eine Rate muss schon bezahlt sein. Nur Weiterbauen zu sagen, reicht nicht.
     case 'baustelle': { const w = laufendesWerk(s); return !w || !w.ruht && w.stand >= v.damals; }
     default: return missstand(p, s, v.art) <= v.damals * R.geloest;
@@ -103,6 +105,9 @@ function sammleVorwuerfe(p: Partie, s: Staat, partei: Oppositionspartei, alle: U
   const neu = (v: Vorwurf | null | undefined) => { if (v && v.war >= ab && !istErledigt(p, s, v)) liste.push(v); };
   const zuletzt = (passt: (c: Chronikeintrag) => boolean) => p.chronik.findLast(passt);
   const wort = zuletzt(c => c.anlass === 'gebrochen' && c.was !== undefined), streik = zuletzt(c => c.anlass === 'streik' || c.anlass === 'streikBauern');
+  const ende = p.krieg?.ende, tote = ende?.friede?.sieger === 1 ? Math.round(ende.gefallen[SPIELER] / MENSCHEN.runden) * MENSCHEN.runden : 0;
+  if (tote) neu({ art: 'krieg', war: ende!.monat, damals: tote });
+  if (ende?.ohne && ende.zoll) neu({ art: 'zoll', war: ende.monat, damals: ende.zoll.geld });
   if (wort) neu({ art: 'wort', was: wort.was as Vorwurf['was'], war: wort.monat, damals: 1 });
   for (const art of ['hunger', 'kaelte'] as const) { const not = zuletzt(c => c.anlass === art && c.was === 'schwer'); if (not) neu({ art, war: not.monat, damals: 1 }); }
   if (streik) neu({ art: 'streik', war: streik.monat, damals: 1 });
@@ -257,6 +262,8 @@ export const duellSteht = ({ wahl, duell: d }: Gegenlauf, m: number): boolean =>
 export function istBelegt(p: Partie, s: Staat, g: Gegenlauf, frage: Duellfrage): boolean {
   if (frage === 'stolz') { const haeuser = (n: readonly number[]) => n.reduce((a, b) => a + b, 0); return haeuser(bestand(p, s).wohnungen) > haeuser(p.anfang.wohnungen); }
   const v = g.vorwuerfe.find(x => x.art === frage);
+  // Was wirklich war: Für den Zoll ist niemand gefallen. Nach einem Krieg gibt es etwas zu sagen, wenn die Verwundeten daheim sind.
+  if (v?.art === 'zoll' || v?.art === 'krieg') return v.art === 'zoll' || !!p.krieg?.ende?.heimkehrer.every(h => h.monat <= monat(p));
   return !v || v.art === 'kurios' || istVomTisch(p, s, v) || istSorge(v.art) && missstand(p, s, v.art) <= v.damals * R.beleg;
 }
 /** Gestrichen, oder so gut wie: Gestrichen wird erst am Monatsende. */

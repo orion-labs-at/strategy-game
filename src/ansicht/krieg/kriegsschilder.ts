@@ -81,6 +81,7 @@ export class Kriegsschilder {
   /* ---------- Tafeln ---------- */
 
   private ortstafel(c: CanvasRenderingContext2D, a: Kriegsauftrag, o: Ortsansicht, p: Punkt, m: number, voll: boolean, plan: boolean): Tafel | null {
+    if (o.leise && !plan) return null;
     const { gruppen, auftrag, zustand } = a.lage, hier = plan ? [] : gruppen.filter(g => g.ort === o.nr && g.tut === 'steht'), ziel = auftrag === o.nr, wichtig = o.umkaempft || o.haupt || ziel || a.wahl === o.nr || a.schwebt === o.nr, name = plan || o.stadt || m >= S.voll || m >= S.namen && (wichtig || o.lager);
     if (!plan && !wichtig && !o.stadt && (m < S.zeichen || !name && !hier.length)) return null;
     const px = voll ? 13 : 12, h1 = px + 7, zeichen = o.umkaempft && o.greiftAn ? 2 : 1, r = name ? 5.5 : 6; c.font = `700 ${px}px ${SCHRIFT}`;

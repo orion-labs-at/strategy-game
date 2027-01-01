@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, ausText, datum, fuehreAus, landesgruende, monat, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, ursachen, type Gegenlauf, type Partie, type Staat, type Vorwurf } from '../src/logik';
+import { alsText, ausText, datum, fuehreAus, landesgruende, monat, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, ursachen, type Gegenlauf, type Kriegsende, type Partie, type Staat, type Vorwurf } from '../src/logik';
 import { gegner, kundgebung } from '../src/gegnersicht';
 import { neuesSpiel } from '../src/schnittstelle';
 import { klangZurMeldung } from '../src/klang/lage';
 import { ereignisMonat } from '../src/logik/ereignisse';
 import { briefMonat } from '../src/logik/leserbriefe';
-import { gegnerMonat, hofbezirk, istErledigt, missstaende, missstand, vorwurfsgrund } from '../src/logik/gegner';
+import { gegnerMonat, hofbezirk, istBelegt, istErledigt, missstaende, missstand, vorwurfsgrund } from '../src/logik/gegner';
 import { landrat } from '../src/logik/landrat';
 import { nachspielart, schnapstermin } from '../src/logik/schnapsideen';
 import { politikMonat, wunsch } from '../src/logik/politik';
@@ -27,6 +27,7 @@ import { ANLAESSE, type Anlass } from '../src/werte/presse';
 import { LANDRAT } from '../src/werte/rat';
 import { fuelle, imBezirk } from '../src/werte/themen';
 import { setzeStimmung } from './hilfen';
+import { mitArmee, spieleWeg } from './nachhallhilfen';
 
 const land = (startwert = 7): Partie => neuePartie(startwert, profilVon('westdeutschland'), 'land');
 const kopie = (p: Partie): Partie => JSON.parse(JSON.stringify(p));
@@ -44,6 +45,10 @@ const kostet = (s: Staat, passt: (text: string) => boolean = () => true): number
   return -s.bezirke.reduce((n, b) => n + b.nachhall.filter(x => x.gegner && passt(x.text)).reduce((k, x) => k + GRUPPENLISTE.reduce((j, g) => j + (x.wert[g] ?? 0) * b.anteile[g], 0), 0) * b.einwohner / leute, 0) || 0;
 };
 const WORT: Vorwurf = { art: 'wort', was: 'brot', war: 12, damals: 1 }, ZEUGE: Vorwurf = { art: 'zeuge', was: 'gewerkschafter', war: 12, damals: 1 }, STEUER: Vorwurf = { art: 'steuer', was: 'lohn', war: 18, damals: 45 };
+
+/** Streit oder Krieg gingen im Monat 12 zu Ende. */
+const vorbei = (p: Partie, mehr: Partial<Kriegsende>): void => { p.krieg = { kasse: 1, ende: { friede: null, monat: 12, dauer: 6, gefallen: [0, 0], zivil: 0, kosten: 0, zoll: null, heimkehrer: [], gelesen: true, ...mehr } }; };
+const friede = (sieger: -1 | 0 | 1): Partial<Kriegsende> => ({ friede: { sieger } as Kriegsende['friede'], gefallen: [4230, 900], heimkehrer: [{ monat: 15, leute: 9000 }] });
 
 describe('Antritt', () => {
   it('es tritt an, wessen Wähler am weitesten unter dem Üblichen liegen, zwölf Monate vor der Wahl', () => {
@@ -75,8 +80,8 @@ describe('Antritt', () => {
 });
 
 describe('Vorwürfe', () => {
-  /** Je Art: wer sie erhebt, was vorher war, und was sie erledigt */
-  const FAELLE: Record<Exclude<Vorwurfsart, 'kurios'>, { partei?: Oppositionspartei; war: (p: Partie, s: Staat) => void; behebe: (p: Partie, s: Staat) => void }> = (() => {
+  /** Je Art: wer sie erhebt, was vorher war, und was sie erledigt. Ein verlorener Krieg lässt sich nicht beheben. */
+  const FAELLE: Record<Exclude<Vorwurfsart, 'kurios' | 'krieg'>, { partei?: Oppositionspartei; war: (p: Partie, s: Staat) => void; behebe: (p: Partie, s: Staat) => void }> = (() => {
     const stilllegen = (passt: (typ: Parameters<typeof gebaeudeWerte>[0]) => boolean) => (p: Partie) => { for (const g of Object.values(p.gebaeude)) if (passt(g.typ)) g.bau = { ...(g.bau ?? { offen: [], rest: 1 }) } as never; };
     const eroeffnen = (p: Partie, s: Staat) => { for (const g of Object.values(p.gebaeude)) g.bau = null; for (const b of s.bezirke) b.einwohner *= 0.2; };
     const erlebnis = (figur: Figur) => { const art = EREIGNISLISTE.find(a => ereigniswerte(a).figur === figur && ereigniswerte(a).wahlen.some(w => w.gunst === -1))!; return { art, wahl: ereigniswerte(art).wahlen.findIndex(w => w.gunst === -1), monat: 12 }; };
@@ -95,6 +100,7 @@ describe('Vorwürfe', () => {
       hoefe: { partei: 'hofbund', war: stilllegen(typ => typ === 'bauernhof' || typ === 'viehhof'), behebe: eroeffnen },
       werkstoff: { partei: 'wirtschaft', war: (p, s) => { for (const w of Object.keys(s.vorrat) as (keyof Staat['vorrat'])[]) s.vorrat[w] = 0; for (const g of Object.values(p.gebaeude)) { g.imGang = false; g.eingang = {}; } }, behebe: p => { for (const g of Object.values(p.gebaeude)) g.imGang = true; } },
       baustelle: { war: (p, s) => { s.amtszeit = { nr: 2, seit: 0, erste: monat(p), themen: [], akten: 0, antworten: {}, dank: {}, geschlagen: [], erfolge: 0, lehre: { art: 'baustelle' } }; s.werke = [{ was: 'autobahn', seit: 1, feld: -1, stand: 6, bezahlt: 0, stufen: [], ruht: 6 }]; }, behebe: (_, s) => { s.werke![0].ruht = 0; s.werke![0].stand++; } },
+      zoll: { war: p => vorbei(p, { ohne: 'zollvertrag', zoll: { geld: 6, bis: 60 } }), behebe: p => { p.krieg!.ende!.zoll!.bis = 26; } },
     };
   })();
   it.each(Object.entries(FAELLE) as [Vorwurfsart, (typeof FAELLE)['wort']][])('%s: steht auf dem Tisch, kostet, und ist nach dem Beheben ganz weg', (art, { partei = 'arbeiterpartei', war, behebe }) => {
@@ -124,6 +130,25 @@ describe('Vorwürfe', () => {
     war(p, s);
     nurGegner(p, 29);
     expect([v.weg, kostet(s)]).toEqual([28, 0]);
+  });
+
+  it('Ein verlorener Krieg steht ganz oben und geht nicht mehr weg, zugegeben zählt er halb. Wer gewinnt, sich einigt oder freikauft, hört nichts davon', () => {
+    const arten = (mehr: Partial<Kriegsende> | null, tu: (s: Staat) => void = () => {}): Vorwurf[] => { const p = land(), [s] = p.staaten; if (mehr) vorbei(p, mehr); tu(s); nurGegner(p, 18); return s.gegner!.vorwuerfe; };
+    expect(arten(friede(1))[0]).toEqual({ art: 'krieg', war: 12, damals: 4200 }); expect(arten({ ohne: 'zollvertrag', zoll: { geld: 6, bis: 60 } })[0]).toEqual({ art: 'zoll', war: 12, damals: 6 });
+    const ohne = arten(null); for (const mehr of [friede(0), friede(-1), { ohne: 'uebergabe' }, { ohne: 'zollvertrag' }] as Partial<Kriegsende>[]) expect(arten(mehr)).toEqual(ohne);
+    // Was vor der letzten Wahl geschah, ist schon abgerechnet.
+    expect(arten(friede(1), s => { s.politik.letzteWahl = { monat: 13 } as never; })).toEqual(ohne);
+    const p = land(), [s] = p.staaten, v: Vorwurf = { art: 'krieg', war: 12, damals: 4200 }; vorbei(p, friede(1)); streit([v], 'arbeiterpartei', p);
+    nurGegner(p, 27); const voll = kostet(s); expect(voll).toBeGreaterThan(0.1); v.zu = true; nurGegner(p, 27); expect(kostet(s)).toBeCloseTo(voll / 2, 6); nurGegner(p, 29); expect(v.weg).toBeUndefined();
+  });
+  it('Im Radio zählt, was wirklich war: Für den Zoll fiel niemand, und nach dem Krieg sind die Verwundeten daheim', () => {
+    const p = land(), g = streit([{ art: 'krieg', war: 12, damals: 4200 }, { art: 'zoll', war: 12, damals: 6 }], 'arbeiterpartei', p).staaten[0].gegner!; vorbei(p, friede(1));
+    const beleg = (m: number, art: Vorwurfsart): boolean => { zumMonat(p, m); return istBelegt(p, p.staaten[0], g, art); };
+    expect([beleg(14, 'krieg'), beleg(15, 'krieg'), beleg(14, 'zoll')]).toEqual([false, true, true]);
+  });
+  it('In einer gespielten Partie mit Zollvertrag kommt der Zoll zur Sprache, ohne Streit nicht', () => {
+    const p = spieleWeg(mitArmee(), 'vertrag', 40, undefined, q => !!q.staaten[0].gegner && q.staaten[0].gegner.wahl > WAHL.erste), g = p.staaten[0].gegner!;
+    expect(p.krieg!.ende!.ohne).toBe('zollvertrag'); expect(g.vorwuerfe[0]).toEqual({ art: 'zoll', war: p.krieg!.ende!.monat, damals: p.krieg!.ende!.zoll!.geld }); expect(ausText(alsText(p)).ok).toBe(true);
   });
 
   it('beheben lohnt sich: Jeder offene Vorwurf weniger hebt die Stimmung, in jedem Monat ab der ersten Rede', () => {
@@ -787,7 +812,7 @@ describe('Zeitung, Meldungen und Ruhe', () => {
 describe('Was die Oberfläche zu sehen bekommt', () => {
   const VORRAT: Record<Vorwurfsart, Pick<Vorwurf, 'was' | 'damals'>> = {
     wort: { was: 'brot', damals: 1 }, hunger: { damals: 1 }, kaelte: { damals: 1 }, streik: { damals: 1 }, steuer: { was: 'gewinn', damals: 45 }, zensur: { damals: 1 }, schnaps: { was: 'mond', damals: 60 }, zeuge: { was: 'reporterin', damals: 1 },
-    wohnungsnot: { damals: 128 }, arbeitslos: { damals: 40 }, truemmer: { damals: 47 }, hoefe: { damals: 5 }, werkstoff: { damals: 4 }, kurios: { damals: 1 }, baustelle: { damals: 7 },
+    wohnungsnot: { damals: 128 }, arbeitslos: { damals: 40 }, truemmer: { damals: 47 }, hoefe: { damals: 5 }, werkstoff: { damals: 4 }, kurios: { damals: 1 }, baustelle: { damals: 7 }, krieg: { damals: 12400 }, zoll: { damals: 6 },
   };
   it('jeder Vorwurf hat bei jeder Figur einen ganzen Satz, eine Lösung und meist einen Ort, witzig wie nüchtern', () => {
     for (const partei of PARTEIEN) for (const [art, rest] of Object.entries(VORRAT) as [Vorwurfsart, (typeof VORRAT)['wort']][]) {
@@ -799,7 +824,7 @@ describe('Was die Oberfläche zu sehen bekommt', () => {
       for (const x of [v, e]) {
         for (const t of [x.text, x.loesung, x.nachsatz ?? 'Ja.']) { expect(t, `${partei} ${art}`).not.toMatch(/undefined|NaN|[–—{}]| {2}/); expect(t, `${partei} ${art}`).toMatch(/[.!?“…]$/); }
         expect(x.stempel).toBeNull();
-        expect(x.ziel === null, art).toBe(['schnaps', 'kurios', 'baustelle'].includes(art));
+        expect(x.ziel === null, art).toBe(['schnaps', 'kurios', 'baustelle', 'krieg', 'zoll'].includes(art));
         expect(x.balken === null, art).toBe(!(SORGEN as readonly string[]).includes(art));
         if (x.balken) { expect(x.balken.ziel).toBe(Math.floor(rest.damals / 3)); expect(x.loesung).toContain(`${x.balken.ziel}`); }
       }

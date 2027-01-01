@@ -13,7 +13,9 @@ import { AUFGABE, BEWERBER, MELDUNG, ministerworte, SITZUNG, TISCH, VERSPROCHEN 
 import { BESUCH, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHL, type Gesetz } from './werte/politik';
 import { SORGE } from './werte/rat';
 import { ABGABEN, aktenamt, AEMTER, AMTLISTE, AUFGABENREGEL, aufgabenwerte, BERICHT, MINISTER, ministerwerte, MITREDENLISTE, RICHTLINIEN, RICHTLINIENLISTE, STILFRAGE, TREUE, TREUEGRUENDE, VORSCHLAG, WORT_AMT, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Mitreden, type Richtlinie } from './werte/kabinett';
+import { HEIMAT } from './werte/krieg';
 import { SPIELER } from './werte/staaten';
+import { STREITSTIMMEN } from './werte/streittexte';
 import { fuelle, gross, imBezirk, inMonaten, punkteText, zitat } from './werte/themen';
 import { ampel } from './lagesicht';
 import { entscheidungen, type Entscheidung } from './weltsicht';
@@ -232,6 +234,14 @@ function aktenfolgen(s: Staat, { art, wahl }: NonNullable<Bucheintrag['akte']>):
   const alle = GRUPPENLISTE.map(g => ({ g, n: Math.round(kommtAn(s, stimmung[g] ?? 0)) })).filter(x => x.n), hart = Math.min(0, ...alle.map(x => x.n)), summe = alle.reduce((n, x) => n + x.n * landesanteil(s, x.g), 0);
   return { text: [...alle.map(x => `${GRUPPEN[x.g].name} ${mit(x.n)}`), ...geld ? [`${mit(geld)} Geld`] : []].join(', '), teuer: hart <= -TEUER.hart || hart <= -TEUER.eine && summe <= -TEUER.land };
 }
+const STIMMEN: Partial<Record<MinisterNr, { spannung?: string; heim?: string }>> = STREITSTIMMEN;
+/** Wird es an der Schranke ernst, während du forderst, sagt es Inneres. Kommen die Verwundeten heim, sagt es Wirtschaft. Je zwei Monate lang */
+function streitstimme(p: Partie, s: Staat): Blase | null {
+  const v = p.krieg?.vorlauf, heim = p.krieg?.ende?.heimkehrer[0], m = monat(p), neu = (ab: number): boolean => m === ab || m === ab + 1;
+  const inneres = ministerVon(s, 'inneres'), wirtschaft = ministerVon(s, 'wirtschaft'), ernst = v?.stufe === 'spannung' && v.kurs === 'fordern' && neu(v.seit) && inneres && STIMMEN[inneres.wer]?.spannung, dach = heim && neu(heim.monat) && wirtschaft && STIMMEN[wirtschaft.wer]?.heim;
+  if (ernst) return { amt: 'inneres', schluessel: 'streit', text: ernst, knoepfe: [{ text: STREITSTIMMEN.knopf, aktion: 'streit' }, SPAETER] };
+  return dach ? { amt: 'wirtschaft', schluessel: 'heimkehr', text: fuelle(dach, { n: HEIMAT.suchende }), knoepfe: [{ text: STREITSTIMMEN.weg, aktion: 'weg' }] } : null;
+}
 /** Höchstens eine Sache spricht dich an, die eiligste zuerst. Es redet immer der Minister selbst. */
 function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
   const da = besetzte(s), m = monat(p), { buch } = kabinettVon(s), kannMehr = (amt: Amt): boolean => !!stuehle.find(x => x.amt === amt)?.angebote.length;
@@ -250,6 +260,7 @@ function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
   }
   const n = kasse(p, s), { antrag } = s.politik, wer = antrag && handVon(s, `gesetz:${antrag.gesetz}`)?.wer;
   if (n !== null && ministerVon(s, 'finanzen')) return { amt: 'finanzen', schluessel: 'kasse', text: fuelle(kassensatz(s), { n }), knoepfe: [{ text: MELDUNG.steuern, aktion: 'haushalt' }, SPAETER] };
+  const vomWald = streitstimme(p, s); if (vomWald) return vomWald;
   if (antrag && wer && wer !== 'dir') {
     const { beschluss, kosten } = gesetzwerte(antrag.gesetz).stufen[antrag.stufe], im = Math.round((kosten ?? 0) * s.einwohner * gesetzfaktor(p));
     return { amt: 'inneres', schluessel: `gesetz:${antrag.gesetz}:${antrag.am}`, text: `${fuelle(MELDUNG.gesetz, { gesetz: beschluss })}${im > 0 ? fuelle(MELDUNG.kostet, { n: im }) : ''}`, knoepfe: [{ text: MELDUNG.gut, aktion: 'weg' }, { text: MELDUNG.zieh, aktion: { art: 'zurueckziehen' } }] };

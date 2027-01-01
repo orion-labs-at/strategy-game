@@ -4,7 +4,7 @@
  *
  * Die Oberfläche fragt über `spiel.krieg` (siehe `kriegssicht` ganz unten) und handelt mit `{ art: 'krieg', befehl }`. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
-import { alsText, ausText, feldzugVon, gefallene, spalte, zeile, type Kriegsbefehl, type Partie } from './logik';
+import { alsText, ausText, feldzugVon, gefallene, monat as jetzt, spalte, zeile, type Kriegsbefehl, type Partie } from './logik';
 import type { Gefechtsauftrag, Schlacht } from './logik/schlacht';
 import {
   abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, gefechtsauftrag, gefechtsergebnis, halt, haltetrupp, imGefecht, inOrt, kaempfer, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, planVon, rechne, schaetzung, schlachtort, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
@@ -90,6 +90,8 @@ export interface Kriegsbildlage {
   /** 0 Frieden im Streit, 1 Krieg, 2 Waffen schweigen */
   zustand: 0 | 1 | 2;
   mahnmal: Punkt | null;
+  /** Im ersten Monat fahren die Soldaten ab, drei Monate nach dem Vertrag kommen die Verwundeten heim. Dann stehen Leute am Gleis. */
+  amGleis?: true;
 }
 export interface Kriegsauftrag { lage: Kriegsbildlage; /** Ort unter dem Zeiger oder -1 */ schwebt: number; wahl: number; /** Ausgewählte Verbände bei „Ich selbst“ */ verbaende: readonly number[]; ruhig: boolean }
 
@@ -172,7 +174,7 @@ export function kriegsbild(p: Partie, zeigtPlan?: string | null, monat?: number)
   const bild = `${besitz}|${laeuft?.kaempfe.map(x => `${x.ort} ${x.sturm ?? ''}`)}|${m.wege.map(w => `${w.von} ${w.nach} ${w.last >= 1}`)}|${pf.map(x => `${x.art} ${x.orte}`)}`;
   if (m.bild !== bild) { m.bild = bild; m.stand = ++stand; }
   return {
-    stand: m.stand, linien: m.linien, fenster, wege: m.wege, abgerissen: m.ab, pfeile: pf, gruppen: laeuft ? gruppen(laeuft) : [], auftrag: laeuft && laeuft.auftrag >= 0 ? laeuft.auftrag : null, zustand: laeuft ? 1 : f || k.ende ? 2 : 0, mahnmal: !laeuft && (k.stein || f?.frieden) ? mahnmal : null,
+    stand: m.stand, linien: m.linien, fenster, wege: m.wege, abgerissen: m.ab, pfeile: pf, gruppen: laeuft ? gruppen(laeuft) : [], auftrag: laeuft && laeuft.auftrag >= 0 ? laeuft.auftrag : null, zustand: laeuft ? 1 : f || k.ende ? 2 : 0, mahnmal: !laeuft && (k.stein || f?.frieden) ? mahnmal : null, ...(laeuft ? laeuft.takt < ZEIT.schritte : k.ende?.heimkehrer[0]?.monat === jetzt(p)) && { amGleis: true as const },
     orte: orte.map((o, nr) => { const x = laeuft?.kaempfe.find(y => y.ort === nr); return { nr, id: o.id, name: o.name, ort: [o.x, o.y], wer: WER[halter[nr]], umkaempft: !!x, stadt: o.boden === 'stadt', haupt: !!o.haupt, lager: !!o.lager, fortschritt: x ? Math.round(x.fortschritt) : 0, greiftAn: x ? WER[x.von] : null, sturm: !!x?.sturm, abschnitt: o.abschnitt, ...!laeuft && k.ende?.gelesen !== false && !o.heimat && !(nah && STREITORTE.includes(o.id)) && { leise: true as const } }; }),
   };
 }

@@ -86,3 +86,5 @@ export function fuelle(text: string, werte: Partial<Record<string, string | numb
   });
   return gross(fertig);
 }
+/** 12400 wird 12.400 */
+export const tausender = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, '.');

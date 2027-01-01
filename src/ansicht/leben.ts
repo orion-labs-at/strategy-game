@@ -6,6 +6,7 @@ import { bein, protestschild, rumpf, warenmodell } from './gebaeudemodelle';
 import { streu, type Relief } from './relief';
 import type { Modell } from './modell';
 import { infostand, lenkrad, PODEST, podest, rundschild } from './satiremodelle';
+import type { Halt } from './strecken';
 
 const EINS = new Vector3(1, 1, 1), HOCH = new Vector3(0, 1, 0), QUER = new Vector3(1, 0, 0);
 const MAENTEL = ['#ffffff', '#d9c9a8', '#a8bccb', '#c9a28c', '#b6c79c'];
@@ -48,6 +49,7 @@ export class Schwarm {
 /** Leute, die zusammenstehen: die Menge vor dem Regierungssitz, der Umzug eines Vereins oder die Kundgebung der Gegenseite */
 export type Aufzug = { x: number; y: number; zahl: number } & (
   | { form: 'menge'; /** Richtung, aus der die Menge auf den Eingang blickt */ winkel: number }
+  | { form: 'gleis'; spur: Halt['spur'] }
   | { form: Umzug['form']; verein: Vereinsart; /** So viele Felder nebeneinander hat der Umzug */ breit: number }
   | { form: 'kundgebung'; rede: Kundgebung; breit: 1 }
   | { form: 'band'; platz: Festplatz; /** Das Band ist durch. */ offen: boolean }
@@ -87,13 +89,16 @@ const REDEREIHEN = [[0.33, 5], [0.47, 6], [0.61, 8]] as const, BANKPLAETZE = [[0
 /** Wie viele zur Kundgebung kommen, wenn die Grafikstufe es erlaubt. Im Monat davor steht nur das Podest. */
 export const redegroesse = ({ schild, leer }: Pick<Kundgebung, 'schild' | 'leer'>): number => schild ? 0 : leer ? BANKPLAETZE.length : REDEREIHEN.reduce((n, [, voll]) => n + voll, 0);
 
-/** So viele Felder um echte Demonstranten herum bleibt es ernst. */
+/** So viele stehen am Gleis, wenn Soldaten abfahren oder Verwundete heimkommen. */
+const AM_GLEIS = 18;
+/** So viele Felder um echte Demonstranten und um die Leute am Gleis herum bleibt es ernst. */
 const ABSTAND_ZUM_ERNST = 8;
 /** Je tiefer die Zustimmung, desto mehr Leute stehen vor dem Regierungssitz. Zieht gerade ein Verein durch seine Stadt oder redet die Gegenseite, kommen sie dazu, aber nie dorthin, wo es jemand ernst meint oder wo gerade gebaut werden kann. */
-export function aufzuege({ gebaeude, staat }: Pick<Uebersicht, 'gebaeude' | 'staat'>, { breite, staedte }: Pick<Karte, 'breite' | 'staedte'>, umzug: Umzug | null, leben: number, weicht: (feld: number) => boolean, rede: Kundgebung | null = null): Aufzug[] {
+export function aufzuege({ gebaeude, staat }: Pick<Uebersicht, 'gebaeude' | 'staat'>, { breite, staedte }: Pick<Karte, 'breite' | 'staedte'>, umzug: Umzug | null, leben: number, weicht: (feld: number) => boolean, rede: Kundgebung | null = null, gleis: Halt | null = null): Aufzug[] {
   const sitz = gebaeude.find(g => g.typ === 'sitz'), zahl = Math.round(Math.max(0, Math.min(26, (44 - staat.zustimmung) * 1.3 + (staat.unruhe ? 6 : 0)))), alle: Aufzug[] = [];
   if (sitz && zahl) alle.push({ form: 'menge', x: sitz.x, y: sitz.y, winkel: staedte.length ? 0 : Math.PI / 4, zahl });
-  const [ernst] = alle, heiter = (x: number, y: number): boolean => !ernst || Math.hypot(ernst.x - x, ernst.y - y) >= ABSTAND_ZUM_ERNST;
+  if (gleis) alle.push({ form: 'gleis', ...gleis, zahl: Math.round(AM_GLEIS * leben) });
+  const ernst = [...alle], heiter = (x: number, y: number): boolean => ernst.every(e => Math.hypot(e.x - x, e.y - y) >= ABSTAND_ZUM_ERNST);
   if (rede && !weicht(rede.feld)) {
     const x = rede.feld % breite, y = Math.floor(rede.feld / breite);
     if (heiter(x, y)) alle.push({ form: 'kundgebung', rede, x, y, breit: 1, zahl: rede.leer ? redegroesse(rede) : Math.round(redegroesse(rede) * leben) });
@@ -110,6 +115,12 @@ const AUFSTELLUNG: { [F in Aufzug['form']]: (a: Aufzug, i: number, uhr: number) 
   menge(a, i, uhr) {
     const w = (a.form === 'menge' ? a.winkel : 0) + (i / Math.max(6, a.zahl) - 0.5) * 2.6 + (streu(i, 2) - 0.5) * 0.3, r = 0.72 + streu(i, 5) * 0.5;
     return { x: a.x + Math.sin(w) * r, y: a.y + Math.cos(w) * r, blick: w + Math.PI, hopp: Math.max(0, Math.sin(uhr * 5 + i * 1.9)) * 0.035, ...i % 3 === 0 && { traegt: 'schild' as const } };
+  },
+  /** Zu beiden Seiten des Gleises, in kleinen Gruppen. Niemand winkt, niemand hüpft, und in der Mitte bleibt der Zug frei. */
+  gleis(a, i) {
+    const spur = a.form === 'gleis' ? a.spur : [], mitte = (spur.length - 1) / 2, gruppe = Math.floor(i / 3), seite = gruppe % 2 ? 1 : -1, rund = i % 3 * 2.1 + streu(gruppe, 3) * 6, eng = 0.075 + streu(i, 4) * 0.035;
+    const { x, y, winkel: w } = spur[Math.round(mitte * (1 + (Math.floor(gruppe / 2) - 1) * 0.6) + seite * 0.7 + (streu(gruppe, 5) - 0.5) * 1.4)], quer = seite * (0.34 + streu(gruppe, 6) * 0.05);
+    return { x: x + Math.cos(w) * quer + Math.sin(rund) * eng, y: y - Math.sin(w) * quer + Math.cos(rund) * eng, blick: w - seite * Math.PI / 2 + (streu(i, 8) - 0.5) * 1.1 };
   },
   /** Die Kreisdenker gehen im Kreis. Der innere Kreis geht andersherum und hält sich für den richtigen. */
   kreis(a, i, uhr) {

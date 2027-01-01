@@ -55,6 +55,8 @@ function kriege(z: Zeitraum): { wie: Ausgang; monat: number; ende?: Kriegsende }
   for (const x of mit(z, 'friedeGut', 'friedeOffen', 'friedeSchlecht')) if (x.monat !== (e?.monat ?? NaN) + 1) liste.push({ wie: x.anlass === 'friedeGut' ? 'gewonnen' : x.anlass === 'friedeOffen' ? 'offen' : 'verloren', monat: x.monat });
   return liste;
 }
+/** In welchem Monat dieser Amtszeit er nachgab, ohne dass geschossen wurde. Wer sich mit Zoll Ruhe kauft, steht dafür in keinem Buch. */
+const uebergabe = (z: Zeitraum): number | undefined => { const e = z.p.krieg?.ende; return e?.ohne === 'uebergabe' && e.monat >= z.von ? e.monat : undefined; };
 const wieKrieg = (wie: Ausgang) => (z: Zeitraum): number => +kriege(z).some(k => k.wie === wie);
 
 /* ---------- Der Titel ---------- */
@@ -78,6 +80,7 @@ const MASS: Record<Urteilstitel, (z: Zeitraum) => number> = {
   waechst: z => anteil(z.b.einwohner, z.a.einwohner) - 1,
   arbeit: z => anteil(beschaeftigte(z.p, z.s.nr), arbeitskraefte(z.p, z.s.nr)),
   wort: z => mit(z, 'gebrochen').length ? 0 : mit(z, 'gehalten').length,
+  schluessel: z => uebergabe(z) === undefined ? 0 : R.uebergabe,
   // Eine genaue 1: Jeder andere passende Titel geht vor.
   knapp: z => +(z.ende === 'abwahl' && z.anteil >= WAHL.noetig - R.knapp),
   verwaltet: () => 0,
@@ -105,6 +108,7 @@ const QUELLEN: Record<Quelle, (z: Zeitraum, w: Urteilswerte) => Omit<Grund, 'id'
     const zahlen = e ? [...e.gefallen, e.zivil].map(n => Math.round(n / MENSCHEN.runden) * MENSCHEN.runden) : [];
     return zahlen.some(Boolean) ? [{ ...am(monat, zahlen.flatMap((n, i) => n ? [fuelle(GRUENDE.opfer[i], { n: punkte(n) })] : []).join(' '), 'schlecht'), tag: false }] : [];
   }),
+  streit: z => { const m = uebergabe(z); return m === undefined ? [] : [am(m, GRUENDE.streit)]; },
   // Hunger und Kälte stehen beide da, bevor sich eins wiederholt.
   not: z => { const [h, k] = (['hunger', 'kaelte'] as const).map(x => notzeiten(z, [x], true)); return [h[0], k[0], ...h.slice(1), ...k.slice(1)].filter(Boolean).map(x => am(x.monat, GRUENDE[x.anlass as 'hunger' | 'kaelte'], 'schlecht')); },
   gebrochen: z => mit(z, 'gebrochen').map(x => am(x.monat, wortsatz(x, GRUENDE.gebrochen), 'schlecht')),

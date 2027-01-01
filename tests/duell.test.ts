@@ -551,7 +551,7 @@ describe('Ankündigung und Einladung', () => {
 describe('Was im Studio zu lesen ist', () => {
   const VORRAT: Record<Vorwurfsart, Pick<Vorwurf, 'was' | 'damals'>> = {
     wort: { was: 'brot', damals: 1 }, hunger: { damals: 1 }, kaelte: { damals: 1 }, streik: { damals: 1 }, steuer: { was: 'gewinn', damals: 45 }, zensur: { damals: 1 }, schnaps: { was: 'mond', damals: 60 }, zeuge: { was: 'reporterin', damals: 1 },
-    wohnungsnot: { damals: 128 }, arbeitslos: { damals: 40 }, truemmer: { damals: 47 }, hoefe: { damals: 5 }, werkstoff: { damals: 4 }, kurios: { damals: 1 }, baustelle: { damals: 7 },
+    wohnungsnot: { damals: 128 }, arbeitslos: { damals: 40 }, truemmer: { damals: 47 }, hoefe: { damals: 5 }, werkstoff: { damals: 4 }, kurios: { damals: 1 }, baustelle: { damals: 7 }, krieg: { damals: 12400 }, zoll: { damals: 6 },
   };
   /** Eine Frage, wie sie im Spiel auch gestellt würde, mit und ohne Beleg */
   function frage(partei: Oppositionspartei, art: Duellfrage, belegt: boolean, versprechen: Gegenlauf['versprechen'] = { gesetz: 'arbeitszeit', stufe: 2 }): Partie {

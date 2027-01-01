@@ -509,7 +509,7 @@ export interface Politik {
   gefahr: number;
   zeitung: Ausgabe[];
   /**
-   * Nächster Lagebericht, zuletzt behandelte Themen und wie oft jeder Anlass schon gedruckt wurde. In `zaehler` stehen außerdem `brief-…` (wie oft), `anzeige-…`, `welt-…` und `radio-…` (Monat, in dem die Zeile dran war),
+   * Nächster Lagebericht, zuletzt behandelte Themen und wie oft jeder Anlass schon gedruckt wurde. In `zaehler` stehen außerdem `brief-…` (wie oft), `anzeige-…`, `welt-…` und `radio-…` (Monat, in dem die Zeile dran war), `zuletzt-…` (Monat einer Schlagzeile, die je Streit oder Krieg nur einmal kommt),
    * `ernst` (Monat der letzten Antwort auf ein ernstes Ereignis), `selbst`, `versaeumt` und `minister` (Akten, die du beantwortet oder liegen gelassen hast und die ein Minister beantwortet hat).
    */
   druck: { naechste: number; themen: Anlass[]; zaehler: Partial<Record<string, number>> };
