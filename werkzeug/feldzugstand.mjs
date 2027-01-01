@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { createServer } from 'vite';
 
 const ZIEL = 'src/oberflaeche/feldzug/feldzugstand.json';
+// An diesem Tag jedes Monatsviertels wird regiert. Welcher das ist, ändert die ganze Partie. Nach einer neuen Regel kann ein anderer besser passen: gesund, mit drei Divisionen und etwas Geld.
+const AB = 9;
 const vite = await createServer({ configFile: false, cacheDir: join(tmpdir(), 'feldzugstand'), logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 try {
   const { neuesSpiel } = await vite.ssrLoadModule('/src/schnittstelle.ts'), { FELDZUGSTAND } = await vite.ssrLoadModule('/src/werte/feldzug.ts');
@@ -36,8 +38,9 @@ try {
     }
     const rat = spiel.berater().find(b => b.aktion && !b.fehlt); if (rat) tue(rat.aktion);
   };
-  for (let i = 0; i < (FELDZUGSTAND.monat + 0.02) * 96; i++) { if (i % 24 === 2 && i < FELDZUGSTAND.monat * 96) regiere(); if (spiel.lage().ende) throw new Error('Abgewählt'); spiel.vergehe(0.25); }
-  const l = spiel.lage(), text = spiel.speichern();
+  for (let i = 0; i < (FELDZUGSTAND.monat + 0.02) * 96; i++) { if (i % 24 === AB && i < FELDZUGSTAND.monat * 96) regiere(); if (spiel.lage().ende) throw new Error('Abgewählt'); spiel.vergehe(0.25); }
+  // Der Streit endet hier. Was er war, steht im Kriegsrat.
+  const l = spiel.lage(), { krieg: _, ...ohne } = JSON.parse(spiel.speichern()), text = JSON.stringify(ohne);
   console.log(l.zeit.datum, 'Monat', l.zeit.monat, 'Zustimmung', Math.round(l.staat.zustimmung), 'Geld', Math.round(l.staat.geld), 'Häuser', l.gebaeude.length, 'Ruinen', l.gebaeude.filter(g => g.typ === 'ruine').length, 'Divisionen', spiel.wehr()?.divisionen ?? 0, 'offen', spiel.entscheidungen().map(e => e.art).join() || 'nichts', spiel.kabinett().stuehle.map(s => `${s.amt} ${s.person ?? 'leer'}`).join(', '));
   if (process.argv[2] !== 'nur-ansehen') { writeFileSync(ZIEL, text); console.log(`${ZIEL}, ${Math.round(text.length / 1000)} KB`); }
 } finally { await vite.close(); }
