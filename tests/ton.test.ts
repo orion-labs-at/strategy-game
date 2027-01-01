@@ -325,6 +325,13 @@ describe('Ton zum Spiel', () => {
     expect(umgebung.at(-1)!.panzer).toBe(0);
   });
 
+  it('spielt nach dem Gefecht im Feldzug gleich wieder, was der Krieg vorgibt', () => {
+    const { l, ton, warte, an, gewuenscht } = buehne();
+    l.krieg.musik = 'krise'; an(); warte(600);
+    ton.gefecht('gefecht'); warte(3000); ton.gefecht('nachdemgefecht'); warte(3000); ton.gefecht(null); warte(600);
+    expect(gewuenscht).toEqual(['krise', 'gefecht', 'nachdemgefecht', 'krise']);
+  });
+
   it('raschelt auch beim Weltfenster', () => {
     const { l, warte, an } = buehne();
     an(); warte(600);
