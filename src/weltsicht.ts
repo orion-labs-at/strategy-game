@@ -649,7 +649,7 @@ export type Beraterziel =
   | { art: 'region'; region: number; was: Projekt }
   | { art: 'handel'; ware?: Ware }
   /** Ein Reiter im Büro und was dort gemeint ist */
-  | { art: 'staat'; reiter: 'volk' | 'parlament' | 'steuern' | 'bezirke'; steuer?: Steuer; gesetz?: Gesetz; bezirk?: number };
+  | { art: 'staat'; reiter: 'volk' | 'parlament' | 'steuern' | 'bezirke'; steuer?: Steuer; gesetz?: Gesetz; stufe?: number; bezirk?: number };
 export interface Beratung {
   text: string; grund: string; dringend: boolean; fehlt: string | null; ziel: Beraterziel | null;
   /** Der Befehl, mit dem der Rat sofort umgesetzt ist. null, wenn es nur ein Hinweis ist */

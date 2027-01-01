@@ -149,7 +149,7 @@ describe('Eine Zahl für dieselbe Sache', () => {
     setzeStimmung(p, 46);
     expect(wahlstand(p, p.staaten[0])).toMatchObject({ in: 8, heute: 46, fehlt: 4 });
     setzeStimmung(p, 49.8);
-    expect(wahlstand(p, p.staaten[0])).toMatchObject({ heute: 49, fehlt: 1, knapp: true, text: 'Dir fehlt noch ein Punkt zum Wahlsieg. So knapp zählt, wer wählen geht.' });
+    expect(wahlstand(p, p.staaten[0])).toMatchObject({ heute: 49, fehlt: 1, knapp: true, text: expect.stringMatching(/^Dir fehlt noch ein Punkt zum Wahlsieg\. So knapp zählt, wer wählen geht\. Bleibt alles so, sind es am Wahltag rund \d+ %\.$/) });
     expect(vergleich(p).zeilen.find(z => z.name === 'Zustimmung')!.heute).toBe(49);
   });
 

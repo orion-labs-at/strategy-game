@@ -1,6 +1,7 @@
 import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { AMPEL, HILFT, STROMAUSFALL } from '../werte/lage';
 import { STROM, STUFEN } from '../werte/regionen';
+import { fuelle, imBezirk } from '../werte/themen';
 import { arbeitsweg, bezirkslage, bezirkVon, hausstufe, kernwohnung, wegtempo } from './bezirke';
 import { anzahl, eintraege, gebaeudeVon, monat } from './kennzahlen';
 import { streiktempo } from './stimmung';
@@ -54,12 +55,14 @@ export function stromzustand({ erzeugt, bedarf, deckung }: Stromlage): Zustand {
 
 export type Stromgrund = 'brennstoff' | 'personal' | 'imBau' | 'strom';
 /** Was bei rotem Strom am meisten fehlt und was dagegen hilft. null, solange er reicht oder nur knapp ist */
-export function stromsorge(p: Partie, staat: number): { art: Stromgrund; text: string; hilft: string } | null {
+export function stromsorge(p: Partie, staat: number): { art: Stromgrund; text: string; hilft: string; /** Wo dem Kraftwerk die Leute fehlen */ bezirk?: number } | null {
   const lage = strom(p, staat), werke = kraftwerke(p, staat), aus = (kalt: boolean): number => werke.reduce((n, k) => n + (k.kalt === kalt ? k.voll - k.liefert : 0), 0);
   if (stromzustand(lage) !== 'schlecht') return null;
   const kalt = aus(true), leer = aus(false), halb = (lage.bedarf - lage.erzeugt) / 2;
   const art = kalt >= Math.max(leer, halb) ? 'brennstoff' : leer >= halb ? 'personal' : gebaeudeVon(p, staat).some(g => g.bau && STROM.erzeugung[g.typ]) ? 'imBau' : 'strom';
-  return { art, text: STROMAUSFALL, hilft: HILFT[art] };
+  if (art !== 'personal') return { art, text: STROMAUSFALL, hilft: HILFT[art] };
+  const [ort] = werke.filter(k => !k.kalt).sort((x, y) => y.voll - y.liefert - (x.voll - x.liefert)), bezirk = bezirkVon(p, ort.g.feld);
+  return { art, text: STROMAUSFALL, hilft: fuelle(HILFT.personal, { wo: p.umfang === 'land' ? imBezirk(p.staaten[staat].bezirke[bezirk].name) : '' }).replace('  ', ' '), bezirk };
 }
 
 export const kohlekraftwerke = (p: Partie, staat: number): number => p.regionen.reduce((n, r) => n + (r.staat === staat && r.kraftwerke.includes('kohle') ? 1 : 0), anzahl(p, staat, 'kraftwerk'));

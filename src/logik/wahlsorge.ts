@@ -1,39 +1,39 @@
 /* Was dich die nächste Wahl kosten kann, so früh wie möglich gesagt. Nur Abfragen, hier ändert sich nichts. */
 import { WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../werte/amtszeit';
-import { GRUPPENLISTE, STIMMUNG, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL, WAHLVERSPRECHEN, type Versprechen } from '../werte/politik';
+import { GRUPPENLISTE, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL, WAHLVERSPRECHEN, type Versprechen } from '../werte/politik';
 import { fuelle, inMonaten, zitat, type Thema } from '../werte/themen';
 import { VORAUS, VORAUSTEXTE as T } from '../werte/rat';
-import { je, klemme } from './felder';
 import { monat } from './kennzahlen';
 import { istErfuellt, versprechenStand } from './politik';
-import { kommtAn, landesanteil, landesgruende, ursachen, wunschstand, type Landesgrund } from './stimmung';
+import { fuehle, kommtAn, landesanteil, landesgruende, stoss, ursachen, wunschstand, type Landesgrund } from './stimmung';
 import { stromsorge } from './strom';
 import type { Partie, Staat } from './typen';
+import { schritteProMonat } from './zeit';
 import { ganzeProzent, schlimmste, wahlaussicht } from './wahl';
 
 /** Was ein Wunsch im ganzen Land kostet oder bringt, sobald er voll zählt und sich bis dahin nichts ändert */
 export const wunschpreis = (p: Partie, s: Staat, was: Wunsch): number => GRUPPENLISTE.reduce((n, g) => n + landesanteil(s, g) * WUNSCH[was].wert[g] * dauerwert(p, s, was), 0);
 /** Ein beschlossenes Gesetz zählt so, wie es sein wird, wenn es sich herumgesprochen hat. */
 const dauerwert = (p: Partie, s: Staat, was: Wunsch): number => was === 'freizeit' ? WUNSCHREGEL.arbeitszeit[s.politik.gesetze.arbeitszeit] : wunschstand(p, s, was).wert;
-/** Wie voll ein Wunsch in `n` Monaten zählt, 0 bis 1 */
-const giltIn = (p: Partie, s: Staat, was: Wunsch, n: number): number => s.amtszeit ? klemme((monat(p) + n - s.amtszeit.erste - WUNSCH[was].ab) / WUNSCHREGEL.anlauf, 0, 1) : 0;
 
+/** Ein Abzug von Stimmung und Nachhall, an dem sich die Monate ausprobieren lassen, ohne die Partie zu ändern */
+const abzug = (s: Staat): Staat => ({ ...s, politik: { ...s.politik, verlauf: s.politik.verlauf.slice(-1), stimmung: { ...s.politik.stimmung }, gruende: { ...s.politik.gruende } }, bezirke: s.bezirke.map(b => ({ ...b, stimmung: { ...b.stimmung }, gruende: { ...b.gruende }, nachhall: b.nachhall.map(x => ({ ...x, wert: { ...x.wert } })) })) });
 /**
- * Die Zustimmung in `n` Monaten, wenn alles so bleibt, wie es ist. Jubel und Ärger verklingen, angekündigte Wünsche zählen mit, und die Stimmung folgt ihren Ursachen.
- * `gruende`: was sie dann drückt, das Schlimmste zuerst.
+ * Die Zustimmung nach `n` Monatsenden, wenn alles so bleibt, wie es ist. Sie rechnet mit denselben Regeln wie das Spiel: Jubel und Ärger verklingen, beschlossene Gesetze werden normal, angekündigte Wünsche zählen mit, und die Stimmung folgt ihren Ursachen.
+ * `wort`: wie dein offenes Versprechen bis dahin ausgeht, null zählt es nicht mit. `gruende`: was die Stimmung dann drückt, das Schlimmste zuerst.
  */
-export function prognose(p: Partie, s: Staat, n: number, alle = ursachen(p, s)): { dann: number; gruende: Landesgrund[] } {
-  const volk = s.bezirke.reduce((x, b) => x + b.einwohner, 0) || 1, bleibt = (1 - STIMMUNG.folge) ** n, mehr = je(GRUPPENLISTE, g => s.amtszeit ? WUNSCHLISTE.reduce((x, was) => x + WUNSCH[was].wert[g] * (dauerwert(p, s, was) * giltIn(p, s, was, n) - wunschstand(p, s, was).wert * giltIn(p, s, was, 0)), 0) : 0);
-  let dann = 0;
-  s.bezirke.forEach((b, i) => {
-    for (const g of GRUPPENLISTE) {
-      const jetzt = b.nachhall.reduce((x, h) => x + (h.wert[g] ?? 0), 0), ziel = STIMMUNG.grundwert + alle[i][g].reduce((x, u) => x + u.wert, 0) + mehr[g];
-      const hallt = b.nachhall.reduce((x, h) => { const w = h.wert[g] ?? 0; return x + (h.gegner === 'vorwurf' ? w : w * (w > 0 ? STIMMUNG[h.antwort ? 'antwortGut' : 'nachhallGut'] : STIMMUNG[h.antwort ? 'antwortSchlecht' : 'nachhallSchlecht']) ** n); }, 0);
-      dann += b.einwohner * b.anteile[g] / volk * klemme(ziel + (b.stimmung[g] - jetzt - ziel) * bleibt + hallt, 0, 100);
-    }
-  });
-  const heute = landesgruende(p, s, alle).gruende, wuensche = s.amtszeit ? WUNSCHLISTE.map((was): Landesgrund => ({ text: WUNSCH[was].grund, zahl: wunschpreis(p, s, was) * giltIn(p, s, was, n), thema: WUNSCH[was].thema, hilft: WUNSCH[was].hilft, bezirk: 0 })) : [];
-  return { dann, gruende: [...heute.filter(x => !wuensche.some(w => w.text === x.text)), ...wuensche].filter(x => x.zahl < 0).sort((a, b) => a.zahl - b.zahl) };
+export function prognose(p: Partie, s: Staat, n: number, wort: 'gehalten' | 'gebrochen' | null = null): { dann: number; gruende: Landesgrund[] } {
+  const k = abzug(s), m = monat(p), v = s.politik.versprechen, spaeter = (i: number): Partie => ({ ...p, takt: p.takt + i * schritteProMonat(p) });
+  let alle = ursachen(p, s);
+  for (let i = 1; i <= n; i++) {
+    // Die Ursachen ändern sich langsam. Alle paar Monate neu nachsehen genügt.
+    if (i % VORAUS.schritt === 1) alle = ursachen(spaeter(Math.min(n, i + 1)), k);
+    if (wort && v && v.bis === m + i) stoss(k, `Versprechen ${wort}`, (v.wahl ? WAHLVERSPRECHEN : VERSPRECHEN_REGEL)[wort]);
+    fuehle(p, k, alle);
+    // Gebaut wird auch weiter.
+    k.bezirke.forEach((b, j) => { b.aufbau = s.bezirke[j].aufbau; });
+  }
+  return { dann: k.politik.zustimmung, gruende: landesgruende(spaeter(n), k, alle).gruende.filter(x => x.zahl < 0).sort((a, b) => a.zahl - b.zahl) };
 }
 
 /** Ein Versprechen, das du nach heutigem Stand brichst, und was das bei allen kostet. null, wenn keines offen ist oder du es hältst */
@@ -62,32 +62,33 @@ export interface Wahlstand {
   warum: string | null;
   /** Was gerade am meisten kostet, solange etwas fehlt oder zu fehlen droht */
   sorge: Wahlsorge | null;
-  /** So viel Prozent sind es, wenn du dein Wort brichst oder alles so bleibt, sonst null. Steht nur da, wenn es dann nicht mehr reicht. */
+  /** So viel Prozent sind es am Wahltag oder in einem Jahr, wenn alles so bleibt, sonst null. Steht nur da, wenn es heute reicht und dann nicht mehr. */
   dann: number | null;
   text: string;
 }
 /** Im letzten Jahr steht er immer da, davor nur, wenn es nach heutigem Stand nicht reicht: nach dem ersten Wahlsieg von Anfang an, und wenn du dein Wort brichst. */
 export function wahlstand(p: Partie, s: Staat): Wahlstand | null {
-  const rest = s.politik.wahl - monat(p), nah = rest <= WAHL.rueckstandAb;
+  const m = monat(p), rest = s.politik.wahl - m, nah = rest <= WAHL.rueckstandAb;
   if (p.frei) return null;
   const { anteil, beteiligung } = wahlaussicht(s), heute = ganzeProzent(anteil), fehlt = Math.max(0, WAHL.noetig - heute), mehr = heute - WAHL.noetig;
-  const offen = offenesWort(p, s), wort = offen && offen.bis <= s.politik.wahl && offen.in <= VORAUS.wort ? offen : null, weit = Math.max(1, Math.min(rest, VORAUS.monate));
-  const kommt = nah || s.amtszeit ? prognose(p, s, weit) : null, faellt = kommt && !fehlt && kommt.dann < WAHL.noetig - VORAUS.luft ? kommt : null;
+  // Gezählt wird, bevor die Stimmung im Monat der Wahl weiterzieht. Im letzten Monat gilt deshalb, was heute gilt.
+  const v = s.politik.versprechen, n = nah ? Math.max(0, rest - 1) : VORAUS.monate, rechne = n > 0 && (nah || !!s.amtszeit);
+  const offen = offenesWort(p, s), wort = offen && offen.bis <= s.politik.wahl && offen.in <= VORAUS.wort ? offen : null, haelt = v && !offen && v.bis <= m + n ? VERSPRECHEN[v.was].titel : null;
+  const kommt = rechne ? prognose(p, s, n, haelt ? 'gehalten' : wort ? 'gebrochen' : null) : null, dann = kommt ? ganzeProzent(kommt.dann) : wort ? ganzeProzent(anteil - wort.kostet) : heute, faellt = !fehlt && (kommt?.dann ?? dann) < WAHL.noetig - VORAUS.luft;
   if (!nah && !wort && !(s.amtszeit && (fehlt || faellt))) return null;
   // Nur wenn die Beteiligung das Ergebnis wirklich dreht, braucht es eine Erklärung.
   const gedreht = !!beteiligung && anteil >= WAHL.noetig !== anteil - beteiligung.punkte >= WAHL.noetig, warum = gedreht ? fehlt ? 'viele deiner Anhänger bleiben zu Hause' : 'deine Anhänger gehen eher hin' : null;
-  const gebrochen = wort ? ganzeProzent(anteil - wort.kostet) : heute, kippt = wort && !fehlt && gebrochen < WAHL.noetig, wann = wort?.in ? inMonaten(wort.in) : 'in diesem Monat';
-  const stand = fehlt ? nah ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : fuelle(fehlt === 1 ? T.fruehEins : T.frueh, { n: fehlt })
-    : kippt ? fuelle(T.wort, { heute, titel: wort.titel, wann, dann: gebrochen })
-    : faellt ? fuelle(nah ? T.faelltNah : T.faellt, { heute, n: weit, dann: ganzeProzent(faellt.dann) })
-    : mehr ? `Heute würdest du gewinnen, mit ${mehr === 1 ? 'einem Punkt' : `${mehr} Punkten`} Vorsprung.` : 'Heute würdest du gerade so gewinnen.';
+  const wo = nah ? T.wahltag : T.jahr, stand = fehlt ? nah ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : fuelle(fehlt === 1 ? T.fruehEins : T.frueh, { n: fehlt })
+    : faellt ? fuelle(T.heute, { heute }) : mehr ? `Heute würdest du gewinnen, mit ${mehr === 1 ? 'einem Punkt' : `${mehr} Punkten`} Vorsprung.` : 'Heute würdest du gerade so gewinnen.';
+  // Ein Rückstand allein sagt nicht, wohin es geht. Deshalb steht daneben, was daraus wird.
+  const weiter = wort ? fuelle(T.wort, { titel: wort.titel, wann: wort.in ? inMonaten(wort.in) : 'in diesem Monat', wo, dann, halte: kommt ? ganzeProzent(prognose(p, s, n, 'gehalten').dann) : heute })
+    : haelt && kommt ? fuelle(T.haelt, { titel: haelt, wo, dann }) : kommt && (faellt || fehlt && Math.abs(dann - heute) >= VORAUS.luft) ? fuelle(dann < WAHL.noetig ? T.bleibt : T.reicht, { wo, dann }) : '';
   // Wer gewinnen würde, hört trotzdem, wenn das Licht ausgeht.
-  const dunkel = fehlt ? null : stromsorge(p, s.nr), lage = fehlt || dunkel ? landesgruende(p, s).gruende : [], schlimm = fehlt ? schlimmste(s, lage)[0] : undefined;
-  const sorge = wort && (fehlt || kippt) && !(schlimm && -schlimm.zahl > wort.kostet) ? wortsorge(p, s, wort)
-    : schlimm ? alsSorge(schlimm) : faellt?.gruende[0] ? alsSorge(faellt.gruende[0])
+  const dunkel = fehlt ? null : stromsorge(p, s.nr), lage = fehlt || dunkel ? landesgruende(p, s).gruende : [], schlimm = fehlt ? schlimmste(s, lage)[0] : undefined, grund = kommt?.gruende.find(x => x.text !== 'Versprechen gebrochen');
+  const sorge = wort && (fehlt || faellt) && !(schlimm && -schlimm.zahl > wort.kostet) ? wortsorge(p, s, wort)
+    : schlimm ? alsSorge(schlimm) : faellt && grund ? alsSorge(grund)
     : dunkel && dunkel.art !== 'imBau' ? { art: 'strom' as const, text: dunkel.text, hilft: dunkel.hilft, zahl: lage.find(x => x.text === dunkel.text)?.zahl ?? 0, wunsch: null } : null;
-  const dazu = wort && fehlt ? ` ${fuelle(T.wortDazu, { titel: wort.titel, wann, n: fehlt + wort.kostet })}` : '';
-  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, knapp: !!beteiligung, warum, sorge, dann: kippt ? gebrochen : faellt ? ganzeProzent(faellt.dann) : null, text: `${stand}${beteiligung && !kippt && !faellt ? ` So knapp zählt, wer wählen geht${warum ? `, und ${warum}` : ''}.` : ''}${dazu}` };
+  return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, knapp: !!beteiligung, warum, sorge, dann: faellt ? dann : null, text: `${stand}${beteiligung && !faellt ? ` So knapp zählt, wer wählen geht${warum ? `, und ${warum}` : ''}.` : ''}${weiter && ` ${weiter}`}` };
 }
 const wortsorge = (p: Partie, s: Staat, w: NonNullable<ReturnType<typeof offenesWort>>): Wahlsorge => ({ art: 'wort', text: `Versprechen ${zitat(w.titel)}`, hilft: `${VERSPRECHEN[w.was].text} ${versprechenStand(p, s, w.was)}`, zahl: -w.kostet, wunsch: null });
 /** „einen Punkt“, „4 Punkte“ */

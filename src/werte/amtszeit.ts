@@ -168,7 +168,7 @@ export const WUNSCH = {
 } as const satisfies Record<string, { titel: string; grund: string; /** Thema und Wort für die Sätze in THEMEN und in der Zeitung */ thema: Thema; name: string; ab: number; soll: number; spanne: number; wert: Record<Gruppe, number>; amt: Amt; aufgabe: Aufgabe; spaeter: string; offen: string; steht: string; hilft: string }>;
 /** Der Wunschzettel im Büro, Blatt Volk */
 export const WUNSCHZETTEL = {
-  da: 'erfüllt', offen: 'offen', kommt: 'kommt gerade', bald: 'zählt ab {monat}', dank: 'lässt nach', hilft: 'Was hilft: ', kuemmern: '{name} soll sich kümmern', dran: '{name} kümmert sich darum.', weg: 'Lässt dafür „{titel}“ liegen.', uebel: 'Das bricht dein Versprechen, und das nimmt er dir übel.', gesetz: 'Zu den Gesetzen', hin: 'Zum Wunschzettel',
+  da: 'erfüllt', offen: 'offen', kommt: 'kommt gerade', bald: 'zählt ab {monat}', dank: 'lässt nach', hilft: 'Was hilft: ', kuemmern: '{name} soll sich kümmern', dran: '{name} kümmert sich darum.', allein: '{name} kümmert sich darum, schafft es allein aber nicht.', weg: 'Lässt dafür „{titel}“ liegen.', uebel: 'Das bricht dein Versprechen, und das nimmt er dir übel.', gesetz: 'Zu den Gesetzen', hin: 'Zum Wunschzettel',
   kostet: 'Kostet dich heute {punkte}.', wird: 'Bleibt es so, kostet dich das {punkte}.', fast: 'Damit bist du schon so weit.', erwartet: 'Ab dann erwarten die Leute: {was}.',
 };
 export type Wunsch = keyof typeof WUNSCH;

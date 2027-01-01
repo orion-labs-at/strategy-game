@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { alsText, ausText, fuehreAus, landrat, ministerVon, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, fuehreAus, haltungen, landrat, ministerVon, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
 import { antreten } from '../src/logik/amtszeit';
 import { fragtNebenbei, kabinettWoche, vorhaben } from '../src/logik/kabinett';
 import { besterAntrag } from '../src/logik/landrat';
@@ -40,17 +40,18 @@ describe('Ein Versprechen, das du gerade brichst', () => {
     satt(s); setzeStimmung(p, 53);
     q.wahl = m + 4; q.versprechen = { was: 'gueter', bis: m + 3, stand: 0, wahl: true }; q.gueter = 0.2;
     expect(offenesWort(p, s)).toMatchObject({ titel: 'Volle Regale', in: 3, kostet: 10 });
-    expect(wahlstand(p, s)).toMatchObject({ fehlt: 0, dann: 43, text: 'Heute 53 %. Brichst du „Volle Regale“ in 3 Monaten, sind es 43 %.', sorge: { art: 'wort', zahl: -10 } });
+    expect(wahlstand(p, s)).toMatchObject({ fehlt: 0, dann: 44, text: 'Wäre heute Wahl, hättest du 53 %. Dein Wort „Volle Regale“ wird in 3 Monaten abgerechnet: gehalten sind es am Wahltag rund 60 %, gebrochen 44 %.', sorge: { art: 'wort', zahl: -10 } });
     expect(sorge(p)).toMatchObject({ eilt: true, titel: 'Versprechen „Volle Regale“: sonst kostet es 10 Punkte bei allen', ziel: { art: 'staat', reiter: 'volk' } });
-    // Wer es hält, hört nichts davon.
-    q.gueter = 0.9;
+    // Ist es nach heutigem Stand gehalten, zählt es mit, und niemand muss sich sorgen.
+    q.gueter = 0.9; setzeStimmung(p, 45);
     expect([offenesWort(p, s), wahlstand(p, s)!.sorge?.art]).not.toContain('wort');
+    expect(wahlstand(p, s)!.text).toMatch(/^Dir fehlen noch 5 Punkte zum Wahlsieg\. Hältst du dein Wort „Volle Regale“, sind es am Wahltag rund \d+ %\.$/);
   });
   it('zählt zu dem dazu, was ohnehin fehlt', () => {
     const [p, s] = lade(VORHER), m = monat(p), q = s.politik;
     satt(s); setzeStimmung(p, 46);
     q.wahl = m + 4; q.versprechen = { was: 'gueter', bis: m + 3, stand: 0, wahl: true }; q.gueter = 0.2;
-    expect(wahlstand(p, s)!.text).toBe('Dir fehlen noch 4 Punkte zum Wahlsieg. Brichst du „Volle Regale“ in 3 Monaten, fehlen 14.');
+    expect(wahlstand(p, s)!.text).toBe('Dir fehlen noch 4 Punkte zum Wahlsieg. Dein Wort „Volle Regale“ wird in 3 Monaten abgerechnet: gehalten sind es am Wahltag rund 56 %, gebrochen 40 %.');
   });
 });
 
@@ -59,7 +60,7 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     const [p, s] = lade(NACHHER);
     satt(s); setzeStimmung(p, 45); s.politik.gueter = 0.2; s.amtszeit!.erste = monat(p) - WUNSCH.laeden.ab - 6;
     expect(s.politik.wahl - monat(p)).toBeGreaterThan(WAHL.rueckstandAb);
-    expect(wahlstand(p, s)!.text).toBe('Wäre heute Wahl, würdest du verlieren. Es fehlen 5 Punkte.');
+    expect(wahlstand(p, s)!.text).toMatch(/^Wäre heute Wahl, würdest du verlieren\. Es fehlen 5 Punkte\. Bleibt alles so, sind es in einem Jahr rund \d+ %\.$/);
     expect(wahlstand(p, s)!.sorge).toMatchObject({ art: 'grund', wunsch: 'laeden', hilft: WUNSCH.laeden.hilft });
     const x = s.kabinett!.stuehle?.wirtschaft ?? null;
     if (x) x.aufgabe = null;
@@ -117,6 +118,27 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     expect(fuehreAus(p, 0, { art: 'antrag', gesetz: 'arbeitszeit', stufe: 1 })).toEqual({ ok: true });
     expect(mithilfe(p, { ...sorge(p)!, gleich: null }, landrat(p))?.grund).toContain('selbst tun');
   });
+  it('bringt den freien Samstag bis durchs Parlament: Stimmen zählen, reden, zusagen, und wenn es ruht, der nächste Schritt', () => {
+    const [p, s] = lade(NACHHER), q = s.politik, hilfe = () => mithilfe(p, sorge(p)!, landrat(p)), da = () => haltungen(p, s, 'arbeitszeit', q.antrag!.stufe).reduce((n, h) => n + h.ja, 0);
+    satt(s); setzeStimmung(p, 40); s.amtszeit!.erste = monat(p) - 30; q.gesetze.arbeitszeit = 0; q.gueter = 0.9; q.redeAb = 0; q.zusagen = []; q.antrag = null; q.gesperrt = {}; for (const b of s.bezirke) b.suchende = 0;
+    // Frei: Sie nennt die beste Fassung, für die es reichen kann, und der Knopf führt genau dorthin.
+    const frei = sorge(p)!, ziel = frei.ziel as { stufe: number };
+    expect(frei).toMatchObject({ dein: true, gleich: null, knopf: SORGE.gesetze, ziel: { gesetz: 'arbeitszeit' } });
+    expect(frei.text).toMatch(/reichen heute die Stimmen|reicht es\./);
+    expect(fuehreAus(p, 0, { art: 'antrag', gesetz: 'arbeitszeit', stufe: ziel.stufe })).toEqual({ ok: true });
+    // Im Parlament: Solange Stimmen fehlen, bringt jeder Klick welche.
+    for (let i = 0; i < 4; i++) {
+      const rat = sorge(p)!, vorher = da();
+      if (!rat.gleich) break;
+      expect(rat.text).toMatch(/Das Parlament stimmt in 3 Monaten ab\. Es (fehlt noch eine Stimme|fehlen noch \d+ Stimmen)\./);
+      expect(fuehreAus(p, 0, rat.gleich.aktion)).toEqual({ ok: true });
+      expect(da()).toBeGreaterThan(vorher);
+    }
+    expect(sorge(p)!.text).toContain('die Stimmen reichen');
+    // Gerade abgestimmt: Ein Jahr lang geht nichts. Dann steht da, bis wann, und was du sonst tun kannst.
+    q.antrag = null; q.gesperrt.arbeitszeit = monat(p) + 11;
+    expect([sorge(p)!.text, sorge(p)!.dein, hilfe()?.text]).toEqual([expect.stringContaining('Der nächste Antrag geht in 11 Monaten.'), undefined, expect.any(String)]);
+  });
   it('bietet auch gegen das, was oben rot ist, die passende Aufgabe an', () => {
     const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!;
     satt(s); setzeStimmung(p, 75); s.politik.gueter = 0.9; x.aufgabe = null; x.fertig = {};
@@ -144,7 +166,7 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     for (const b of s.bezirke) b.nachhall = [{ text: 'Wahlsieg', wert: { arbeiter: 3, bauern: 3, unternehmer: 3 } }];
     const { dann, gruende } = prognose(p, s, 12), stand = wahlstand(p, s)!;
     expect(dann).toBeLessThan(WAHL.noetig);
-    expect(stand.text).toBe(`Heute 54 %. Bleibt alles so, sind es in einem Jahr rund ${stand.dann} %.`);
+    expect(stand.text).toBe(`Wäre heute Wahl, hättest du 54 %. Bleibt alles so, sind es in einem Jahr rund ${stand.dann} %.`);
     expect(gruende[0].zahl).toBeLessThan(0);
     expect(sorge(p)!.titel).toMatch(/^Das kostet uns bald /);
   });
@@ -157,14 +179,30 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
   });
 });
 
-it('rechnet voraus, was die Stimmung wirklich tut, wenn sich nichts ändert', () => {
-  for (const wert of [35, 50, 65]) {
-    const [p, s] = lade(VORHER), alle = ursachen(p, s);
-    setzeStimmung(p, wert); s.politik.verlauf.push(s.politik.zustimmung);
-    const { dann } = prognose(p, s, 12, alle);
-    for (let i = 0; i < 12; i++) fuehle(p, s, alle);
-    expect(Math.abs(s.politik.zustimmung - dann), `aus ${wert}`).toBeLessThan(2.5);
-  }
+describe('Was „Bleibt alles so“ heißt', () => {
+  it('rechnet die Stimmung so weiter, wie sie wirklich läuft, auch wenn Wünsche erst noch zählen', () => {
+    for (const [wert, seit] of [[35, 40], [50, 6], [65, 1]]) {
+      const [p, s] = lade(NACHHER), m = monat(p);
+      setzeStimmung(p, wert); s.politik.verlauf.push(s.politik.zustimmung); s.amtszeit!.erste = m - seit; s.politik.gueter = 0.3;
+      const { dann } = prognose(p, s, 12), auf = s.bezirke.map(b => b.aufbau);
+      for (let i = 0; i < 12; i++) { p.takt += schritteProMonat(p); fuehle(p, s, ursachen(p, s)); s.bezirke.forEach((b, j) => { b.aufbau = auf[j]; }); }
+      expect(Math.abs(s.politik.zustimmung - dann), `aus ${wert}`).toBeLessThan(1);
+    }
+  });
+  it('trifft das echte Ergebnis am Wahltag, wenn niemand mehr etwas tut', () => {
+    for (const rest of [1, 2, 4]) {
+      const [p, s] = lade(NACHHER);
+      satt(s); setzeStimmung(p, 47); s.politik.verlauf.push(s.politik.zustimmung); s.politik.wahl = monat(p) + rest; s.kabinett!.stuehle = {};
+      const sagt = rest > 1 ? prognose(p, s, rest - 1).dann : s.politik.zustimmung, alt = s.politik.letzteWahl;
+      while (s.politik.letzteWahl === alt) schritt(p);
+      expect(Math.abs(s.politik.letzteWahl!.anteil - sagt), `noch ${rest} Monate`).toBeLessThan(2.5);
+    }
+  });
+  it('sagt im Monat vor der Wahl nur noch, was heute gilt', () => {
+    const [p, s] = lade(NACHHER);
+    satt(s); setzeStimmung(p, 47); s.politik.wahl = monat(p) + 1;
+    expect(wahlstand(p, s)).toMatchObject({ dann: null, text: expect.not.stringContaining('Bleibt alles so') });
+  });
 });
 
 describe('Der Umsturz', () => {
@@ -265,8 +303,8 @@ describe('Die Beraterin auf der Karte', () => {
     const haus = landrat(p).find(v => v.problem === 'wohnen')!;
     expect(haus.text).toMatch(/^Wohnhaus|einkaufen$/);
     expect(mithilfe(p, rat, [haus])?.text).toBe(haus.text);
-    // Trägt die Kasse nichts davon, schweigt sie.
-    s.geld = 5; expect(mithilfe(p, rat, landrat(p))).toBeNull();
+    // Trägt die Kasse nichts davon, sagt sie, worauf du sparst.
+    s.geld = 5; expect(mithilfe(p, rat, landrat(p))).toMatchObject({ fehlt: expect.stringContaining('Geld'), grund: expect.stringContaining('kommt als Nächstes') });
   });
   it('kommt mit dem frühen Hinweis von selbst zurück, wenn die Zustimmung auf eine Abwahl zuläuft', () => {
     const [p, s] = lade(NACHHER);

@@ -36,7 +36,7 @@ export const HILFT = {
   billig: 'Mit dem Verkauf warten, bis der Preis steigt.',
   zufriedene: 'Weiter so.',
   geduld: 'Die Stimmung folgt den Gründen erst nach und nach. Das kommt von selbst.',
-  personal: 'Mehr Wohnhäuser in der Nähe des Kraftwerks bauen.',
+  personal: 'Dem Kraftwerk {wo} fehlen Leute. Dort helfen neue Wohnhäuser, auch wenn die Läden noch leer sind.',
   imBau: 'Das nächste Kraftwerk ist schon im Bau. Bis dahin arbeiten Gruben und Werke langsamer.',
 } as const;
 

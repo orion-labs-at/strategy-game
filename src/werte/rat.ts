@@ -5,15 +5,23 @@ export const BERATERIN = { name: 'Elsbeth Wiegand', amt: 'Staatssekretärin für
 /** Ohne eigenen Rat, solange es zum Wahlsieg nicht reicht */
 export const SORGE = { titel: 'Das kostet uns {punkte}: „{was}“', bald: 'Das kostet uns bald {punkte}: „{was}“', wort: '{was}: sonst kostet es {punkte} bei allen',
   umsturz: 'Umsturz {wann}', umsturzText: 'Nur {n} von 100 sind noch für dich. Ab {ab} ist die Gefahr vorbei.{grund}', umsturzGrund: ' Am teuersten ist „{was}“. {hilft}',
-  kasse: 'In der Kasse liegen {n} Geld.', selbst: 'Das kannst du selbst tun. {grund}',
+  kasse: 'In der Kasse liegen {n} Geld.', selbst: 'Das kannst du selbst tun. {grund}', naechstes: 'Das kommt als Nächstes. {grund}', sparen: 'Spar noch ein wenig, sonst ist die Kasse danach leer.',
+  /** Ein Gesetz auf dem Weg durchs Parlament */
+  weg: {
+    eine: 'fehlt {davor}eine Stimme', viele: 'fehlen {davor}{n} Stimmen', laeuft: 'Das Parlament stimmt {wann} ab. Es {stimmen}.', reicht: 'Das Parlament stimmt {wann} ab, und die Stimmen reichen.',
+    redeBringt: 'Eine Rede im Rundfunk kostet {kosten} Geld und bringt {stimmen}.', rede: 'Im Rundfunk reden', zusage: '{partei} bringt {stimmen}, wenn du zusagst: {gesetz}. Dafür hast du dann {monate} Monate.', zusagen: '{partei} zusagen', keine: 'Mehr sind gerade nicht zu holen.',
+    anderes: 'Erst stimmt das Parlament {wann} über „{name}“ ab. Danach geht es hier weiter.', ruht: 'Das Parlament hat vor Kurzem darüber abgestimmt. Der nächste Antrag geht {wann}.', zuSpaet: 'Bis zur Wahl kommt kein Gesetz mehr durchs Parlament.',
+    heute: 'Für „{stufe}“ reichen heute die Stimmen.', fehlen: 'Für „{stufe}“ {stimmen}.', mitRede: 'Mit einer Rede im Rundfunk reicht es.', mitBeidem: 'Mit einer Rede im Rundfunk und einer Zusage an {partei} reicht es.', mitZusage: 'Mit einer Zusage an {partei} reicht es.',
+    aussichtslos: 'Für dieses Gesetz gibt es gerade keine Mehrheit. Auch mit einer Rede {stimmen}.',
+  },
   hin: 'Zum Blatt Volk', wunsch: 'Zum Wunschzettel', steuern: 'Zu den Steuern', gesetze: 'Zu den Gesetzen', senken: '{name} auf {satz} % senken', schneller: 'Bis zur Wahl hilft eine niedrigere Steuer schneller: „{was}“ kostet uns {punkte}.', warum: 'Woran liegt es?', ruhig: 'Es läuft. Wenn mir etwas auffällt, melde ich mich.' } as const;
 
-/** Der frühe Hinweis auf eine Abwahl: `monate` weit schaut sie voraus, `luft` Punkte unter der Hälfte muss es dann sein, `wort` Monate vorher nennt sie ein Versprechen, das du gerade brichst. Ab `grundAb` Punkten ist ein Grund der Rede wert, und so viele Monate vor der Wahl geht ein Rückstand, auch ein absehbarer, allem anderen vor. Ab `bauschluss` Monaten davor rät sie nicht mehr zum Bauen: Ein Werk steht erst nach zwei. */
-export const VORAUS = { monate: 12, luft: 1, wort: 6, grundAb: 1, eilt: 12, bauschluss: 2 };
+/** Der frühe Hinweis auf eine Abwahl: `monate` weit schaut sie voraus und sieht dabei alle `schritt` Monate neu nach den Ursachen, `luft` Punkte unter der Hälfte muss es dann sein, `wort` Monate vorher nennt sie ein Versprechen, das du gerade brichst. Ab `grundAb` Punkten ist ein Grund der Rede wert, und so viele Monate vor der Wahl geht ein Rückstand, auch ein absehbarer, allem anderen vor. Ab `bauschluss` Monaten davor rät sie nicht mehr zum Bauen: Ein Werk steht erst nach zwei. */
+export const VORAUS = { monate: 12, schritt: 3, luft: 1, wort: 6, grundAb: 1, eilt: 12, bauschluss: 2 };
 export const VORAUSTEXTE = {
   frueh: 'Wäre heute Wahl, würdest du verlieren. Es fehlen {n} Punkte.', fruehEins: 'Wäre heute Wahl, würdest du verlieren. Es fehlt ein Punkt.',
-  faellt: 'Heute {heute} %. Bleibt alles so, sind es in einem Jahr rund {dann} %.', faelltNah: 'Heute {heute} %. Bleibt alles so, sind es am Wahltag rund {dann} %.',
-  wort: 'Heute {heute} %. Brichst du „{titel}“ {wann}, sind es {dann} %.', wortDazu: 'Brichst du „{titel}“ {wann}, fehlen {n}.',
+  heute: 'Wäre heute Wahl, hättest du {heute} %.', bleibt: 'Bleibt alles so, sind es {wo} rund {dann} %.', reicht: 'Bleibt alles so, reicht es {wo} mit rund {dann} %.', wahltag: 'am Wahltag', jahr: 'in einem Jahr',
+  wort: 'Dein Wort „{titel}“ wird {wann} abgerechnet: gehalten sind es {wo} rund {halte} %, gebrochen {dann} %.', haelt: 'Hältst du dein Wort „{titel}“, sind es {wo} rund {dann} %.',
   sonst: 'Noch nicht erfüllt. {text} Sonst kostet es dich {n} Punkte bei allen.', bruch: 'Sonst kostet es dich {n} Punkte bei allen.',
 };
 
