@@ -184,6 +184,18 @@ export const WUNSCHREGEL = {
 export const DANK = { nach: 18, ueber: 12, rest: 0, titel: 'Das ist doch normal', bald: '{gesetz}: seit {n} Monaten, dafür bedankt sich bald keiner mehr', offen: 'Für {gesetz} bedankt sich keiner mehr.', hilft: 'Etwas Neues beschließen.' };
 /** Wer Arbeit hat, zieht Leute an: neue Suchende im Monat je Einwohner, wenn auf eine Arbeitskraft mehr als `ab` Stellen kommen, voll ab `ab` + `spanne` */
 export const ZUZUG = { anteil: 0.01, ab: 0.6, spanne: 0.3, nach: 6, anlauf: 6 };
+/**
+ * Wohnhäuser, die nach dem ersten Wahlsieg fertig werden. Wer einzieht, isst und zählt auf dem Amt mit. Hat er keine Arbeit, bezahlt das die Kasse, und dann fehlt das Geld für die Läden. So machten acht Häuser auf einmal das Land arm.
+ * Deshalb lebt aus einem neuen Haus, wer keine Arbeit hat, vom eigenen Garten und kostet auf dem Amt nichts.
+ */
+export const NEUBAU = {
+  /** Freude im Bezirk, wenn Wohnungssuchende einziehen, je Prozent seiner Einwohner. Sie verklingt in ein paar Monaten. */
+  freude: { arbeiter: 0.6, bauern: 0.3 } as Partial<Record<Gruppe, number>>, grund: 'Endlich ein eigenes Dach',
+  /** Was im Baumenü dazu steht */
+  gut: 'Neue Häuser haben jetzt einen Garten. Wer noch keine Arbeit hat, lebt davon und kostet dich nichts.',
+  /** Derselbe Satz überall, solange erst die Läden dran sind: am Bauzeiger, im Baumenü, am Kabinettstisch, im Kasten der Beraterin, unter „Was hilft“ und am Wahlabend */
+  laeden: 'Neue Mieter sind neue Kunden, und in den Läden liegt noch zu wenig.', zuerst: 'Erst die Läden, dann die Häuser.',
+};
 /** Ab der dritten Amtszeit: Punkte je Monat bei allen Gruppen. Jeder sichtbare Erfolg nimmt einen zurück. */
 export const MUEDE = { abNr: 3, imMonat: 0.1, hoechstens: 4, grund: 'Zeit für etwas Neues' };
 

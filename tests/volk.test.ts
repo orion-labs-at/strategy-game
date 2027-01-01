@@ -65,9 +65,9 @@ describe('Stimmung je Bezirk', () => {
     s().bezirke[1].suchende = 30.4;
     stelle('muehle', true, 4); stelle('wohnhaus', true, 2); stelle('bauernhof', true, 2);
     const vorher = alsText(p), alle = ursachen(p, s());
-    expect(dringendstes(s(), 1, alle)).toMatchObject({ thema: 'wohnungsnot', gruppe: 'arbeiter', text: '30 Menschen im Ruhrgebiet suchen eine Wohnung.' });
+    expect(dringendstes(p, s(), 1, alle)).toMatchObject({ thema: 'wohnungsnot', gruppe: 'arbeiter', text: '30 Menschen im Ruhrgebiet suchen eine Wohnung.' });
     s().hunger = 1;
-    expect(dringendstes(s(), 1, ursachen(p, s()))).toMatchObject({ thema: 'hunger', text: 'Das Ruhrgebiet hungert.' });
+    expect(dringendstes(p, s(), 1, ursachen(p, s()))).toMatchObject({ thema: 'hunger', text: 'Das Ruhrgebiet hungert.' });
     s().hunger = 0;
     expect(alsText(p)).toBe(vorher);
   });

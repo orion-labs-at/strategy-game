@@ -292,9 +292,9 @@ export class Leitstand {
     for (const a of this.anzeigen) this.versuche(a, () => a.aktualisiere());
   }
 
-  /** Gesetze ändern Preise, und in `europa` bringt neues Land neue Bauplätze. Das Baumenü legt seine Karten nur dann neu. */
+  /** Gesetze ändern Preise, nach dem ersten Wahlsieg gilt für Wohnhäuser etwas Neues, und in `europa` bringt neues Land neue Bauplätze. Das Baumenü legt seine Karten nur dann neu. */
   private holeAngebot(): void {
-    const liste = this.spiel.bauangebot(), preise = JSON.stringify([liste.map(b => [b.typ, b.geld, b.kosten]), this.imLand ? 0 : this.karte.stand]);
+    const liste = this.spiel.bauangebot(), preise = JSON.stringify([liste.map(b => [b.typ, b.geld, b.kosten, b.hinweise]), this.imLand ? 0 : this.karte.stand]);
     if (preise === this.preise) return;
     this.preise = preise;
     this.angebot = new Map(liste.map(b => [b.typ, b]));

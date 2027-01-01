@@ -5,7 +5,7 @@ export const BERATERIN = { name: 'Elsbeth Wiegand', amt: 'Staatssekretärin für
 /** Ohne eigenen Rat, solange es zum Wahlsieg nicht reicht */
 export const SORGE = { titel: 'Das kostet uns {punkte}: „{was}“', bald: 'Das kostet uns bald {punkte}: „{was}“', wort: '{was}: sonst kostet es {punkte} bei allen',
   umsturz: 'Umsturz {wann}', umsturzText: 'Nur {n} von 100 sind noch für dich. Ab {ab} ist die Gefahr vorbei.{grund}', umsturzGrund: ' Am teuersten ist „{was}“. {hilft}',
-  kasse: 'In der Kasse liegen {n} Geld.', selbst: 'Das kannst du selbst tun. {grund}', /** Statt zu Wohnhäusern zu raten */ erstLaeden: 'Neue Häuser allein helfen gerade nicht: Mit ihnen kommen neue Kunden, und dafür liegt noch zu wenig in den Läden. Erst die Läden, dann die Häuser.',
+  kasse: 'In der Kasse liegen {n} Geld.', selbst: 'Das kannst du selbst tun. {grund}',
   hin: 'Zum Blatt Volk', wunsch: 'Zum Wunschzettel', steuern: 'Zu den Steuern', gesetze: 'Zu den Gesetzen', senken: '{name} auf {satz} % senken', schneller: 'Bis zur Wahl hilft eine niedrigere Steuer schneller: „{was}“ kostet uns {punkte}.', warum: 'Woran liegt es?', ruhig: 'Es läuft. Wenn mir etwas auffällt, melde ich mich.' } as const;
 
 /** Der frühe Hinweis auf eine Abwahl: `monate` weit schaut sie voraus, `luft` Punkte unter der Hälfte muss es dann sein, `wort` Monate vorher nennt sie ein Versprechen, das du gerade brichst. Ab `grundAb` Punkten ist ein Grund der Rede wert, und so viele Monate vor der Wahl geht ein Rückstand, auch ein absehbarer, allem anderen vor. Ab `bauschluss` Monaten davor rät sie nicht mehr zum Bauen: Ein Werk steht erst nach zwei. */
@@ -39,6 +39,8 @@ export const LANDRAT = {
   gueter: 9, gueterAb: 3,
   /** Nach dem ersten Wahlsieg wollen die Leute volle Läden. Unter `ziel` rät sie ab so viel Geld zum Einkauf von Gütern und von Stahl, auf den die Fabriken warten. Was ein Minister dafür bestellt, lässt `rest` in der Kasse. */
   laeden: { ziel: 0.7, ab: 90, rest: 50, stahl: 20, stark: 0.8, wert: 9 },
+  /** Solange erst die Läden dran sind, zählt ein Wohnhaus für einen Minister ohne diese Aufgabe nur so viel. */
+  erstLaeden: 0.15,
   /** So viele Monate lässt sie eine Handelsregel in Ruhe, bevor sie zum Gegenteil rät */
   regelruhe: 3,
   /** Bis zu diesem Vielfachen des üblichen Preises kauft sie ein, was dringend fehlt */

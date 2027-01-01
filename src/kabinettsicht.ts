@@ -7,7 +7,7 @@ import {
   letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem, wunschpreis, wunschstand,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
-import { WERKREGEL, WERKTEXTE, WUNSCH, WUNSCHLISTE } from './werte/amtszeit';
+import { NEUBAU, WERKREGEL, WERKTEXTE, WUNSCH, WUNSCHLISTE } from './werte/amtszeit';
 import { ereigniswerte, type Ereignisart } from './werte/ereignisse';
 import { AUFGABE, BEWERBER, MELDUNG, ministerworte, SITZUNG, TISCH, VERSPROCHEN } from './werte/kabinetttexte';
 import { BESUCH, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHL, type Gesetz } from './werte/politik';
@@ -101,7 +101,7 @@ const laune = (treue: number): Laune => treue >= 65 ? 'gut' : treue >= TREUE.wid
 /** Was ein offener Wunsch heute kostet, den genau diese Aufgabe erfüllt, oder warum sie gerade nicht hilft. Bei Gesetzen sucht sich der Minister selbst eins aus, deshalb steht es dort nicht. */
 function wunschlohn(p: Partie, s: Staat, was: Aufgabe): string {
   const w = s.amtszeit && !p.frei && was !== 'gesetz' ? WUNSCHLISTE.find(x => WUNSCH[x].aufgabe === was) : undefined, n = w ? -wunschpreis(p, s, w) * wunschstand(p, s, w).gilt : 0;
-  if (was === 'wohnungen' && !p.frei && erstLaeden(p, s)) return ` ${AUFGABE.erstLaeden}`;
+  if (was === 'wohnungen' && !p.frei && erstLaeden(p, s)) return ` ${NEUBAU.laeden}`;
   return Math.round(n) < 1 ? '' : ` ${fuelle(AUFGABE.wunsch, { punkte: punkteText(n) })}`;
 }
 

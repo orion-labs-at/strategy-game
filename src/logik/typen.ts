@@ -335,6 +335,8 @@ export interface Amtszeit {
   nr: number;
   /** Monat dieses Wahlsiegs und des ersten. In alten Ständen ist `erste` der Monat, in dem sie wieder geladen wurden. Daran hängen die Wünsche. */
   seit: number; erste: number;
+  /** Fertige Wohnhäuser am Tag des ersten Sieges. Was danach dazukommt, hat einen Garten, siehe NEUBAU. Fehlt in alten Ständen bis zum ersten Monatswechsel. */
+  haeuser?: number;
   /** Die großen Fragen, jede einmal je Partie. `ab`: Monat der Ankündigung, `wahl` und `da`: deine Antwort und ihr Monat */
   themen: { was: Amtsthema; ab: number; wahl?: number; da?: number }[];
   /** Weitere große Akten, die in dieser Amtszeit bei dir lagen */

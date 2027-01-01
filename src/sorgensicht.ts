@@ -59,14 +59,14 @@ function abgeben(p: Partie, s: Staat, was: Aufgabe | undefined): { gleich: Sorge
 
 /** Was du selbst tun kannst, wenn kein Minister frei ist: der beste Rat vom Schreibtisch, den die Kasse heute trägt, solange es eilt oder die nächste Wahl auf dem Spiel steht. Geht das Geld aus, nur, was welches bringt oder spart. */
 export function mithilfe(p: Partie, x: Sorge, alle: readonly Vorschlag[]): Beratung | null {
-  const s = p.staaten[SPIELER], erst = erstLaeden(p, s), klamm = x.wert === 'geld', zuSpaet = !x.wert && !p.frei && s.politik.wahl - monat(p) <= VORAUS.bauschluss;
+  const s = p.staaten[SPIELER], klamm = x.wert === 'geld', zuSpaet = !x.wert && !p.frei && s.politik.wahl - monat(p) <= VORAUS.bauschluss;
   // Ein Gesetz einzubringen ist schon ein Schritt, den nur du tun kannst. Das Nächste nennt sie, wenn es im Parlament liegt.
   if (x.gleich || x.wert && !x.eilt || x.knopf === SORGE.gesetze && !s.politik.antrag) return null;
   const passt = ({ problem, aktion: a }: Vorschlag): boolean => {
     const spart = a.art === 'handelsregel' && a.regel?.art !== 'kaufen';
     if (klamm) return spart || problem === 'kasse';
-    // Fehlt Strom, hilft kein Hof. Fehlt noch etwas in den Läden, hilft kein Haus. Und einen Einkauf zu beenden gewinnt keine Wahl.
-    return (x.wert !== 'strom' || problem === 'strom') && !(erst && problem === 'wohnen') && !(a.art === 'handelsregel' && !a.regel) && !(zuSpaet && a.art === 'bauen');
+    // Fehlt Strom, hilft kein Hof. Und einen Einkauf zu beenden gewinnt keine Wahl.
+    return (x.wert !== 'strom' || problem === 'strom') && !(a.art === 'handelsregel' && !a.regel) && !(zuSpaet && a.art === 'bauen');
   };
   // Geht es um einen Wunsch, kommt zuerst, was mehr in die Läden bringt: Davon werden auch die Häuser besser.
   const vorn = x.knopf === SORGE.wunsch ? alle.filter(y => y.problem === 'gueter') : [], v = [...vorn, ...alle].find(y => passt(y) && (klamm || s.geld - y.geld >= LANDRAT.arm) && !fehltDafuer(s, y.kosten, y.geld));
@@ -100,7 +100,7 @@ export function sorge(p: Partie): Sorge | null {
     const gleich = auf && x && !x.aufgabe ? { text: kuemmern(x.wer), aktion: { art: 'auftrag' as const, ...auf } } : steuer && gesenkt(p, s, steuer) || sonst.gleich, rasch = eilt && !gleich && !steuer ? schneller(p, s) : null;
     return {
       titel: art === 'wort' ? fuelle(SORGE.wort, { was: text, punkte: punkteText(-zahl) }) : fuelle(stand.dann !== null ? SORGE.bald : SORGE.titel, { was: text, punkte: punkteText(Math.max(1, -zahl)) }),
-      text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : laeden ? SORGE.erstLaeden : hilft, sonst.dran, rasch?.text, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
+      text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft, sonst.dran, rasch?.text, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
       eilt, zuerst: false, wert: null,
       // Der Knopf führt dorthin, wo es sich ändern lässt.
       ...(steuer ? { ziel: { art: 'staat', reiter: 'steuern', steuer }, knopf: SORGE.steuern } : wunsch === 'freizeit' ? { ziel: { art: 'staat', reiter: 'parlament', gesetz: 'arbeitszeit' }, knopf: SORGE.gesetze } : gesetz ? { ziel: { art: 'staat', reiter: 'parlament' }, knopf: SORGE.gesetze } : { ziel: volk, knopf: wunsch ? SORGE.wunsch : SORGE.hin }),

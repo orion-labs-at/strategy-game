@@ -1,22 +1,21 @@
-import { DANK, MUEDE, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../werte/amtszeit';
+import { DANK, MUEDE, NEUBAU, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../werte/amtszeit';
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { innenstadtpreis, STADTSTILE, STILLISTE, type Stadtstil } from '../werte/innenstadt';
 import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, WAHL, type Anteile, type Gesetz, type Gruppe, type Stufe } from '../werte/politik';
+import { aufgabeGegen } from '../werte/kabinett';
 import { LANDRAT } from '../werte/rat';
 import { STROMAUSFALL } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { STEUERLISTE, steuerwerte } from '../werte/steuern';
 import { aktengrund, bezirksworte, fuelle, imBezirk, THEMEN, type Thema, type Themenwerte } from '../werte/themen';
 import { WAREN, type Ware } from '../werte/waren';
-import { VOLK } from '../werte/wirtschaft';
-import { bezirkslage, bezirkVon } from './bezirke';
+import { bezirkslage, bezirkVon, essen } from './bezirke';
 import { je, klemme } from './felder';
 import { giltJetzt, steuerlaune } from './haushalt';
 import { anzahl, betriebsart, eintraege, fehlendeRohstoffe, monat } from './kennzahlen';
 import { bezahlterTeil } from './politik';
 import { kohlekraftwerke, strom } from './strom';
 import type { Bezirk, Gebaeude, Grund, Nachhall, Partie, Staat } from './typen';
-import { monatsfaktor } from './zeit';
 
 /* Was die drei Gruppen in jedem Bezirk denken und warum. Alle Ursachen stehen in `ursachen`. */
 
@@ -88,8 +87,14 @@ export function wunschstand(p: Partie, s: Staat, was: Wunsch): Wunschstand {
   return { ist, soll: w.soll, wert: ist < w.soll ? Math.max(-1, (ist - w.soll) / w.spanne) : (ist - w.soll) / (1 - w.soll) * WUNSCHREGEL.hoechstens, gilt };
 }
 
-/** Neue Häuser ziehen Leute an, und die wollen auch einkaufen. Solange nach dem ersten Wahlsieg zu wenig im Laden liegt, kosten sie mehr Stimmung, als die Wohnungsnot hergibt. Etwas Luft über dem Wunsch muss sein, sonst machen die ersten Häuser ihn gleich wieder zunichte. Wer Wohnungen versprochen hat, baut trotzdem. */
+/**
+ * Neue Mieter sind neue Kunden. Solange nach dem ersten Wahlsieg zu wenig im Laden liegt, bringt ein Werk mehr als ein Haus. Etwas Luft über dem Wunsch muss sein, sonst machen die ersten Häuser ihn gleich wieder zunichte. Wer Wohnungen versprochen hat, baut trotzdem.
+ * Alle Räte fragen hier nach: Beraterin, Minister, Kabinettstisch, Wunschzettel, Baumenü, Bauzeiger und Wahlabend.
+ */
 export const erstLaeden = (p: Partie, s: Staat): boolean => { const w = s.amtszeit && wunschstand(p, s, 'laeden'), wort = s.politik.versprechen?.was; return !!w && w.ist < LANDRAT.laeden.ziel && wort !== 'wohnraum' && wort !== 'neubau'; };
+/** Zu Häusern rät auch kein „Was hilft“, solange erst die Läden dran sind. */
+const LAEDEN_ZUERST = `${NEUBAU.laeden} ${NEUBAU.zuerst}`;
+const wasHilft = (p: Partie, s: Staat, thema: Thema, sonst: string): string => aufgabeGegen(thema, true) === 'wohnungen' && erstLaeden(p, s) ? LAEDEN_ZUERST : sonst;
 
 /** Was von der Freude über eine Stufe dieses Gesetzes noch übrig ist, `DANK.rest` bis 1. Frisch ist nur, was es noch nie gab. */
 export function dankrest(p: Partie, s: Staat, k: Gesetz, stufe: number): number {
@@ -122,7 +127,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     const gleich = { arbeiter: 1, bauern: 1, unternehmer: 1 };
 
     // Not und Aufbau treffen alle.
-    if (s.hunger > 0.05) alle('hunger', 'Hunger', U.hunger, s.hunger); else if (s.vorrat.nahrung >= s.einwohner * VOLK.nahrung * monatsfaktor(p) * U.sattAb) alle('hunger', 'Genug zu essen', U.satt, 1);
+    if (s.hunger > 0.05) alle('hunger', 'Hunger', U.hunger, s.hunger); else if (s.vorrat.nahrung >= essen(p, s) * U.sattAb) alle('hunger', 'Genug zu essen', U.satt, 1);
     alle('kaelte', 'Kalte Wohnungen', U.kaelte, s.kaelte);
     alle('truemmer', 'Trümmer im Bezirk', gleich, -Math.min(U.truemmerHoechstens, o.ruinen * U.truemmer), { n: o.ruinen });
     alle('aufbau', 'Es wird aufgebaut', gleich, Math.min(U.aufbauHoechstens, b.aufbau * U.aufbau * 100 / Math.max(60, leute)));
@@ -175,7 +180,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
 
 /** Das dringendste Problem eines Bezirks als Satz, dazu was hilft und wen es am meisten trifft. null, wenn nichts drückt. */
 export interface Problem { thema: Thema; text: string; hilft: string; gruppe: Gruppe }
-export function dringendstes(s: Staat, nr: number, alle: Ursachen[]): Problem | null {
+export function dringendstes(p: Partie, s: Staat, nr: number, alle: Ursachen[]): Problem | null {
   const b = s.bezirke[nr], summe = new Map<Thema, { wert: number; u: Ursache; gruppe: Gruppe }>();
   for (const g of GRUPPENLISTE) for (const u of alle[nr][g]) {
     if (u.wert >= 0) continue;
@@ -185,7 +190,7 @@ export function dringendstes(s: Staat, nr: number, alle: Ursachen[]): Problem | 
   const [schlimm] = [...summe.values()].sort((x, y) => x.wert - y.wert);
   if (!schlimm || schlimm.wert > -STIMMUNG.problemAb) return null;
   const { u, gruppe } = schlimm, w: Themenwerte = THEMEN[u.thema], werte = { ...bezirksworte(b.name), n: u.n, ware: u.ware && WAREN[u.ware].name, gesetz: u.name, titel: u.name };
-  return { thema: u.thema, text: fuelle(u.n === 1 && w.eins ? w.eins : w.satz, werte), hilft: fuelle(w.hilft, werte), gruppe };
+  return { thema: u.thema, text: fuelle(u.n === 1 && w.eins ? w.eins : w.satz, werte), hilft: wasHilft(p, s, u.thema, fuelle(w.hilft, werte)), gruppe };
 }
 
 /* ---------- Zusammenfassen ---------- */
@@ -234,7 +239,7 @@ export function landesgruende(p: Partie, s: Staat, alle = ursachen(p, s)): { gru
     const teile = vorwurf ? [...summe.values()].filter(y => !y.vorwurf && y.thema === x.thema).sort((a, b) => a.zahl - b.zahl)[0]?.je ?? eigen : eigen;
     const bezirk = teile.reduce((a, n, i) => Math.abs(n) > Math.abs(teile[a]) ? i : a, 0);
     // „Dort Betriebe bauen“ hilft nur, wenn davor steht, wo. Gibt es nur einen Bezirk, fällt das „Dort“ weg.
-    const hilft = !x.hilft.startsWith('Dort ') ? x.hilft : s.bezirke.length > 1 ? `Vor allem ${imBezirk(s.bezirke[bezirk].name)}. ${x.hilft}` : x.hilft['Dort '.length].toUpperCase() + x.hilft.slice('Dort '.length + 1);
+    const hilft = wasHilft(p, s, x.thema, !x.hilft.startsWith('Dort ') ? x.hilft : s.bezirke.length > 1 ? `Vor allem ${imBezirk(s.bezirke[bezirk].name)}. ${x.hilft}` : x.hilft['Dort '.length].toUpperCase() + x.hilft.slice('Dort '.length + 1));
     return { ...x, bezirk, hilft };
   }).sort((a, b) => Math.abs(b.zahl) - Math.abs(a.zahl));
   return { grundwert: STIMMUNG.grundwert, gruende, unterwegs: s.politik.zustimmung - STIMMUNG.grundwert - gruende.reduce((n, x) => n + x.zahl, 0) };

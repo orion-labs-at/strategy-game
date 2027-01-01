@@ -1,10 +1,10 @@
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { innenstadtpreis } from '../werte/innenstadt';
-import { ARBEITSWEG, WOHNEN } from '../werte/wirtschaft';
+import { ARBEITSWEG, VOLK, WOHNEN } from '../werte/wirtschaft';
 import { abstand, klemme } from './felder';
 import type { Gebaeude, Kern, Partie, Staat } from './typen';
 import { soldaten } from './wehr';
-import { arbeitsfaehig } from './zeit';
+import { arbeitsfaehig, monatsfaktor } from './zeit';
 
 /* Menschen, Wohnungen und Arbeit je Bezirk. Bots und kleine Staaten haben genau einen. */
 
@@ -52,6 +52,19 @@ export function lebensstandard(p: Partie, staat: number): number {
   const haeuser = Object.values(p.gebaeude).filter(g => g.staat === staat && g.typ === 'wohnhaus' && !g.bau);
   return haeuser.length ? haeuser.reduce((n, g) => n + (g.stufe ?? 1), 0) / haeuser.length : 1;
 }
+
+/** Wie viele ohne Arbeit in Häusern wohnen, die nach dem ersten Wahlsieg fertig wurden. Sie leben vom eigenen Garten und kosten auf dem Amt nichts. Stehen Wohnungen leer, zählen entsprechend weniger. */
+export function gaertner(p: Partie, s: Staat): number {
+  const alt = s.amtszeit?.haeuser;
+  if (alt === undefined) return 0;
+  let neu = -alt, platz = 0, frei = 0;
+  for (const g of Object.values(p.gebaeude)) if (g.staat === s.nr && g.typ === 'wohnhaus' && !g.bau) neu++;
+  if (neu <= 0) return 0;
+  for (const b of bezirkslage(p, s.nr)) { platz += b.wohnraum; frei += Math.max(0, b.kraefte - b.stellen); }
+  return Math.min(neu * WOHNEN.stufen[0].wohnraum * Math.min(1, s.einwohner / Math.max(1, platz)), frei / arbeitsfaehig(p));
+}
+/** Nahrung, die das Volk im Monat aus dem Lager braucht */
+export const essen = (p: Partie, s: Staat): number => (s.einwohner - gaertner(p, s)) * VOLK.nahrung * monatsfaktor(p);
 
 /* ---------- Arbeit ---------- */
 

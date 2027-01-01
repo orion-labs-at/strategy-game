@@ -3,7 +3,7 @@ import { GRUNDPREIS } from '../werte/handel';
 import { AUSGABEN, AUSGABENLISTE, STEUERLISTE, STEUERREGEL, steuerwerte, type Ausgabenart, type Steuer } from '../werte/steuern';
 import { WARENLISTE, type Ware } from '../werte/waren';
 import { HAUSHALT, VOLK } from '../werte/wirtschaft';
-import { jeWohnung } from './bezirke';
+import { gaertner, jeWohnung } from './bezirke';
 import { bilanz } from './bilanz';
 import { je } from './felder';
 import { beschaeftigte, hauszahl, monat } from './kennzahlen';
@@ -34,7 +34,7 @@ export const giltJetzt = (x: { ab: number; bis: number }, m: number): boolean =>
 /** Laufende Ausgaben eines Monats beim jetzigen Stand */
 export function laufendeAusgaben(p: Partie, s: Staat): Record<'verwaltung' | 'gebaeude' | 'gesetze' | 'raten', number> {
   const mal = monatsfaktor(p), m = monat(p);
-  return { verwaltung: s.einwohner * verwaltung(p) * mal, gebaeude: hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude * mal, gesetze: s.einwohner * gesetzkosten(p, s) * gesetzfaktor(p), raten: wehrkosten(s) + s.nachwirkung.reduce((n, x) => n - (giltJetzt(x, m) ? x.geld : 0), 0) };
+  return { verwaltung: (s.einwohner - gaertner(p, s)) * verwaltung(p) * mal, gebaeude: hauszahl(p, s.nr) * HAUSHALT.unterhaltGebaeude * mal, gesetze: s.einwohner * gesetzkosten(p, s) * gesetzfaktor(p), raten: wehrkosten(s) + s.nachwirkung.reduce((n, x) => n - (giltJetzt(x, m) ? x.geld : 0), 0) };
 }
 
 /* ---------- Steuern ---------- */
