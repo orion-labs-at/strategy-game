@@ -33,6 +33,8 @@ export class Streittafel {
   /** Für welche Frage das Folgende gilt. `gezeigt`: Sie ist durch die Schlange. `weg`: Du hast sie weggelegt */
   private fuer = ''; private gezeigt = false; private weg = false;
   private offen: 'zettel' | 'stein' | null = null;
+  /** Gerade geht zu, was vorher offen lag. */
+  private raeumt = false;
   /** `klein`: So willst du sie. `liegtKlein`: So liegt sie da, auch wenn nur der Platz fehlt */
   private klein = false; private liegtKlein = false;
   private fehler = { text: '', bis: 0 };
@@ -87,8 +89,10 @@ export class Streittafel {
     this.a = a; this.q = q;
     this.nimmFrage(q, frei);
     // Wer sich etwas anderem zuwendet, hat das Blatt weggelegt.
-    if (this.deckt && (l.bauTyp || l.schautHin || l.akte.offen)) this.weg = true;
-    if (this.offen && (this.deckt || !frei || l.schautHin || !(this.offen === 'stein' ? streit.stein() : a))) this.offen = null;
+    if (!this.raeumt) {
+      if (this.deckt && (l.bauTyp || l.schautHin || l.akte.offen)) this.weg = true;
+      if (this.offen && (this.deckt || !frei || l.schautHin || !(this.offen === 'stein' ? streit.stein() : a))) this.offen = null;
+    }
     this.zeichne();
     document.body.classList.toggle('streitfrage', this.deckt);
     this.machePlatz();
@@ -170,22 +174,21 @@ export class Streittafel {
   private antworte(w: Streitwahl): void { if (!this.frist.gilt && !w.grund && this.tue(w)) this.leitstand.schlange.ruhe(); }
   /** Ein Blatt nimmt die Tastatur nur, wenn sie niemand hat oder das Spiel sie selbst abgelegt hat. Was du selbst aufschlägst, nimmt sie immer. */
   private fasse(e: HTMLElement, sicher = false): void { requestAnimationFrame(() => { const hat = document.activeElement; if (!e.hidden && (sicher || !hat || hat === document.body || !hat.isConnected || hat === this.leitstand.gefangen)) e.focus({ preventScroll: true }); }); }
-  /** Was sonst offen liegt, geht zu, auch wenn du aus dem Büro oder von der Beraterin kommst. */
-  private raeume(): void {
-    const l = this.leitstand;
+  /** Legt Blatt, Zettel oder Stein auf. Was sonst offen liegt, geht dabei zu, und solange es zugeht, schiebt sich nichts anderes dazwischen. */
+  private schlageAuf(was: 'blatt' | 'zettel' | 'stein'): void {
+    const l = this.leitstand, liege = (): void => { if (was !== 'blatt') { this.offen = was; return; } this.q = l.spiel.streit.blatt(); this.fuer = this.q!.id; this.gezeigt = true; this.weg = false; this.offen = null; };
+    this.raeumt = true; liege();
+    if (l.akte.offen) l.akte.verschiebe();
     if (l.staat.offen) l.schalteStaat(false); if (l.markt.offen) l.schalteHandel(false); if (l.lagekarte.gross) l.schalteKarte(false); if (l.stimmung) l.schalteStimmung(false);
-    if (l.bauTyp) l.waehleBau(null); if (l.warum.wert) l.warum.zeige(null); if (l.leiste.offen) l.leiste.oeffne(null); if (l.akte.offen) l.akte.verschiebe();
+    if (l.bauTyp) l.waehleBau(null); if (l.warum.wert) l.warum.zeige(null); if (l.leiste.offen) l.leiste.oeffne(null);
     l.waehle(0);
+    this.raeumt = false; if (was === 'blatt') this.frist.beginne();
+    l.schlange.ruhe(); l.zeigeAn(); this.fasse(this.k[was].e, true);
   }
   /** Schlägt den Zettel auf, oder das Blatt, wenn eines wartet */
-  oeffne(): void {
-    const { leitstand: l } = this; if (l.lage.ende || !l.spiel.streit.ansicht()) return;
-    this.raeume();
-    if (this.q) this.legeVor(); else this.offen = 'zettel';
-    l.schlange.ruhe(); l.zeigeAn(); this.fasse(this.q ? this.k.blatt.e : this.k.zettel.e, true);
-  }
+  oeffne(): void { const { lage, spiel: { streit } } = this.leitstand; if (!lage.ende && streit.ansicht()) this.schlageAuf(streit.blatt() ? 'blatt' : 'zettel'); }
   /** Der Stein am Fluss bei Dreiwasser, sobald es einen gibt */
-  zeigeStein(): void { const { leitstand: l } = this; if (!l.spiel.streit.stein()) return; this.raeume(); this.offen = 'stein'; l.zeigeAn(); this.fasse(this.k.stein.e, true); }
+  zeigeStein(): void { if (this.leitstand.spiel.streit.stein()) this.schlageAuf('stein'); }
 
   /* ---------- Maus und Tasten ---------- */
 
@@ -215,7 +218,7 @@ export class Streittafel {
   /** Schließt, was gerade obenauf liegt. `false`: Es gab nichts. */
   zu(): boolean {
     if (!this.zeigt) return false;
-    if (this.deckt) this.weg = true; else this.offen = null;
+    if (this.deckt) { this.weg = true; this.leitstand.schlange.ruhe(); } else this.offen = null;
     this.leitstand.zeigeAn();
     return true;
   }

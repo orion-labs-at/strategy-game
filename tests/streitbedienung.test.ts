@@ -121,6 +121,10 @@ describe('Die Streittafel', () => {
     spiel.l.akte.offen = false; spiel.tafel.aktualisiere(); expect(spiel.da('streitblatt')).toBe(true);
     spiel.l.bauTyp = 'wohnhaus'; spiel.tafel.aktualisiere(); expect(spiel.da('streitblatt')).toBe(false);
   });
+  it('lässt beim Aufschlagen keine Akte dazwischen, auch wenn gerade eine hereinwill', () => {
+    const t = amTisch(BLATT2), waehle = t.l.waehle; t.tafel.zu(); t.l.akte.offen = true; t.l.waehle = function (nr) { waehle.call(this, nr); if (!t.tafel.deckt) this.akte.offen = true; };
+    t.tafel.oeffne(); expect(t.getan).toEqual(['akte weg']); expect([t.l.akte.offen, t.da('streitblatt')]).toEqual([false, true]);
+  });
   it('wechselt auf dem Zettel mit einem Klick den Kurs und hält dabei nichts an', () => {
     const t = amTisch(RUHE); t.l.staat.offen = true; t.tafel.oeffne(); expect(t.getan).toEqual(['büro zu']); expect(t.liegt()).toMatchObject({ zettel: true, blatt: false }); expect(t.tafel.haelt).toBe(false); expect(t.tafel.deckt).toBe(false);
     t.knopf('zahlen').onclick!(); expect(t.kurs()).toBe('zahlen'); expect(t.da('streitzettel')).toBe(true);
