@@ -100,8 +100,8 @@ export class Kopfleiste {
   }
 
   aktualisiere(): void {
-    const { leitstand } = this, { zeit, staat: s, startwert, umfang } = leitstand.lage, fuer = `${startwert}/${s.name}/${s.farbe}/${umfang}`, neu = fuer !== this.fuer;
-    setze(this.datum, leitstand.krieg.uhr ? `${zeit.datum} · ${leitstand.krieg.uhr}` : zeit.datum);
+    const { leitstand } = this, { zeit, staat: s, startwert, umfang } = leitstand.lage, fuer = `${startwert}/${s.name}/${s.farbe}/${umfang}`, neu = fuer !== this.fuer, uhr = leitstand.krieg.uhr || leitstand.streit.uhr;
+    setze(this.datum, uhr ? `${zeit.datum} · ${uhr}` : zeit.datum);
     if (neu) {
       this.fuer = fuer;
       this.name.textContent = s.name;

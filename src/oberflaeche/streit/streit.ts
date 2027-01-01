@@ -1,6 +1,7 @@
 import '../feldzug/feldzug.css';
 import './streit.css';
 import type { Kamera } from '../../ansicht/kamera';
+import { KRIEGSWORTE } from '../../feldzugsicht';
 import { STEINFELD, type Streitansicht, type Streitblattsicht, type Streitwahl } from '../../streitsicht';
 import { gleiche, h } from '../buero/baustein';
 import { druckwaechter, Schonfrist } from '../dom';
@@ -65,6 +66,8 @@ export class Streittafel {
   get deckt(): boolean { return !!this.q && this.gezeigt && !this.weg; }
   /** Ein Blatt, der Zettel oder der Stein ist zu sehen. */
   get zeigt(): boolean { return this.deckt || !!this.offen; }
+  /** Dasselbe Wort hinter dem Datum wie im Krieg */
+  get uhr(): string { return this.haelt && !this.leitstand.lage.zeit.pause ? KRIEGSWORTE.leiste.steht : ''; }
   /** Nichts anderes liegt offen. */
   private get frei(): boolean { const l = this.leitstand; return !l.fensterOffen && !l.akte.offen && !l.menue.offen && !l.ende.offen && !l.buch.offen && !l.warum.wert && !l.bauTyp; }
   /** Auf niedrigen Schirmen reicht es links nicht für die große Karte und die Beraterin, mit großer Schrift auch nicht für eine lange Sprechblase. */
@@ -148,7 +151,7 @@ export class Streittafel {
   private zeigeWald(papier: HTMLElement): void {
     const { kamera: k, ruhig, wurzel, spiel } = this.leitstand, orte = spiel.krieg.bild()?.orte.filter(o => o.wer === 'die').map(o => o.ort) ?? []; if (!orte.length) return;
     const xs = orte.map(o => o[0]), ys = orte.map(o => o[1]), x0 = Math.min(...xs) - RAND, x1 = Math.max(...xs) + RAND, y0 = Math.min(...ys) - RAND, y1 = Math.max(...ys) + RAND, { e: karte } = this.k.karte;
-    const kopf = wurzel.querySelector<HTMLElement>('.kopf')!.offsetHeight, unten = 4 * parseFloat(getComputedStyle(document.documentElement).fontSize), links = karte.offsetLeft + karte.offsetWidth, rechts = k.breite - papier.offsetLeft;
+    const kopf = wurzel.querySelector<HTMLElement>('.kopf')!.offsetHeight, leiste = 4 * parseFloat(getComputedStyle(document.documentElement).fontSize), bau = this.deckt ? null : wurzel.querySelector<HTMLElement>('.bau'), unten = bau ? Math.max(leiste, k.hoehe - bau.offsetTop) : leiste, links = karte.offsetLeft + karte.offsetWidth, rechts = k.breite - papier.offsetLeft;
     const je = k.massstab * k.entfernung, m = Math.min((k.breite - links - rechts) / (x1 - x0), (k.hoehe - kopf - unten) / (y1 - y0), je / WALDNAH); if (m <= 0) return;
     k.fahreZu((x0 + x1) / 2 + (rechts - links) / 2 / m, (y0 + y1) / 2 - (kopf - unten) / 2 / m, je / m, ruhig.matches);
   }
