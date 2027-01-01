@@ -143,7 +143,7 @@ export class Berater {
     if (this.zu) { this.kasten.replaceChildren(el('button', { class: 'beraterknopf', title: `${BERATERIN.name} hat einen Rat für dich`, 'aria-label': 'Rat aufklappen', onclick: () => this.klappe(false) }, this.bild)); return; }
     const merk = (document.activeElement as HTMLElement | null)?.dataset?.merk;
     this.inhalt.replaceChildren(...echte([
-      wahl ? el('p', { class: `wahlstand ${wahl.fehlt ? 'fehlt' : 'reicht'}` }, zeichen('wahl', 17), el('span', {}, el('b', {}, wahl.in ? wahl.in === 1 ? 'Wahl nächsten Monat. ' : `Wahl in ${wahl.in} Monaten. ` : 'Diesen Monat ist Wahl. '), wahl.text)) : null,
+      wahl ? el('p', { class: `wahlstand ${wahl.fehlt ? 'fehlt' : 'reicht'}` }, zeichen('wahl', 17), el('span', {}, el('b', {}, wahl.in ? wahl.in === 1 ? 'Wahl nächsten Monat. ' : `Wahl in ${wahl.in} Monaten. ` : 'Diesen Monat ist Wahl. '), wahl.text.replaceAll(' %', '\u00a0%'))) : null,
       neu ? this.karte(neu.nr, 'Neu', titelVon(neu, b), neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
       !neu && schritt ? this.karte(schritt.nr, kurz ? KURZ.includes(schritt) ? `Schritt ${KURZ.indexOf(schritt) + 1} von ${KURZ.length}` : 'Das machst du selbst' : `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, titelVon(schritt, b), schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
       not ? this.sorge(not) : null,
