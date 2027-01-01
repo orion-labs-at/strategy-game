@@ -7,12 +7,14 @@
 import { alsText, ausText, feldzugVon, gefallene, spalte, zeile, type Kriegsbefehl, type Kurs, type Partie } from './logik';
 import type { Gefechtsauftrag, Schlacht } from './logik/schlacht';
 import {
-  abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, gefechtsauftrag, gefechtsergebnis, halt, haltetrupp, inOrt, kaempfer, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, planVon, rechne, schaetzung, schlachtort, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
+  abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, gefechtsauftrag, gefechtsergebnis, halt, haltetrupp, imGefecht, inOrt, kaempfer, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, planVon, rechne, schaetzung, schlachtort, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
   type Abschnitt, type Feldzug, type Feldzugbefehl, type Frageart, type Richtlinie, type Seite, type Verband, type Waffe,
 } from './logik/feldzug';
 import { feldAuf, klemme, laenge } from './logik/felder';
-import { BODEN, EIGEN, ERSATZ, FRIEDEN, GENERAL, HALTURTEIL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MATERIAL, MENSCHEN, RICHTLINIENLISTE, SICHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
+import { BODEN, EIGEN, ERSATZ, FRIEDEN, GENERAL, HALTURTEIL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MATERIAL, MENSCHEN, RICHTLINIENLISTE, SICHT, STADTSCHLACHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
 import { beginneKrieg } from './logik/krieg';
+import { SCHLACHT } from './werte/schlacht';
+import { STAEDTE } from './werte/schlachtstadt';
 import { OSTWALD, type Feldzugkarte } from './werte/feldzugkarte';
 import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FELDZUGSMENUE, FRAGENTEXTE, GEFECHTSWORTE, GEHT_NICHT, GENERALSNAMEN, KAMPFSAETZE, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SCHEITERT, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
 import type { Abgabe, Mitreden } from './werte/kabinett';
@@ -214,19 +216,38 @@ export interface Angriffsvorschau {
   /** Nur da, solange du um diesen Ort selbst kämpfen kannst */
   selbst?: Gelegenheit;
 }
+/** Ein eigener Verband im Gefecht, Stärke wie auf der Karte */
+export interface Mitkaempfer { nr: number; name: string; art: Waffe; staerke: number }
 /** Einmal je Krieg kannst du um eine Stadt selbst kämpfen. Solange das geht, steht es hier, auch ohne Frage und bei „Wenig“ */
 export interface Gelegenheit {
   ort: number; name: string;
   /** Der Knopf, was er heißt und wer dabei wäre. Seine Zahl ist geschätzt */
   knopf: string; folge: string; satz: string; wir: number; die: number; /** Mit den Wachen sind sie so viele wie ihr */ schwer: boolean;
+  leute: readonly Mitkaempfer[]; /** So viele Minuten dauert es höchstens, als Wort */ minuten: string; /** Worum es geht, in einem Satz */ worum: string; /** Was ein Sieg bringt: Fortschritt jetzt und danach */ fortschritt: readonly [number, number]; /** Wer sonst führt */ general: string;
   /** Erst senden, wenn es wirklich losgeht, also nach Besprechung und Aufstellung. Danach gibt es kein zweites Mal */
   befehl: Feldzugbefehl;
 }
+const mitkaempfer = (v: Verband): Mitkaempfer => ({ nr: v.nr, name: v.name, art: v.art, staerke: v.aus ? 0 : Math.round(v.staerke) });
 export function gelegenheit(p: Partie): Gelegenheit | null {
   const f = feldzugVon(p), o = f ? schlachtort(f) : -1; if (!f || o < 0) return null;
-  const G = GEFECHTSWORTE, wir = kaempfer(f, o)[0].length, die = schaetze(f, o, inOrt(f, o, 1).length), schwer = wir <= die + 1;
-  return { ort: o, name: ortsname(f, o), knopf: G.knopf, folge: G.einmal, satz: `${fuelle(G.mit[die > 1 ? 1 : 0], { a: zahlwort(wir).toLowerCase(), b: zahlwort(die).toLowerCase() })}${schwer ? ` ${G.schwer}` : ''}`, wir, die, schwer, befehl: { art: 'selbst', ort: o } };
+  const G = GEFECHTSWORTE, leute = kaempfer(f, o)[0].map(mitkaempfer), wir = leute.length, die = schaetze(f, o, inOrt(f, o, 1).length), schwer = wir <= die + 1, jetzt = Math.round(f.kaempfe.find(k => k.ort === o)!.fortschritt), { kurz } = STAEDTE[ort(f, o).id].besprechung[0];
+  return { ort: o, name: ortsname(f, o), knopf: G.knopf, folge: G.einmal, satz: `${fuelle(G.mit[die > 1 ? 1 : 0], { a: zahlwort(wir).toLowerCase(), b: zahlwort(die).toLowerCase() })}${schwer ? ` ${G.schwer}` : ''}`, wir, die, schwer, leute, minuten: zahlwort(SCHLACHT.dauer / 60).toLowerCase(), worum: kurz, fortschritt: [jetzt, Math.min(100, jetzt + STADTSCHLACHT.sieg)], general: nachname(f.generaele[0].id), befehl: { art: 'selbst', ort: o } };
 }
+/** Wie es im Feldzug steht, bevor das Ergebnis kommt. Nur solange ein Gefecht läuft */
+export interface Gefechtsmoment { ort: number; fortschritt: number; wille: number; gefallen: number; leute: readonly Mitkaempfer[] }
+export function gefechtsmoment(p: Partie): Gefechtsmoment | null {
+  const f = feldzugVon(p); if (!f || !imGefecht(f)) return null;
+  const o = f.gefecht!.ort; return { ort: o, fortschritt: Math.round(f.kaempfe.find(k => k.ort === o)?.fortschritt ?? 0), wille: f.wille[0], gefallen: gefallene(f.buch.verlust[0]), leute: kaempfer(f, o)[0].map(mitkaempfer) };
+}
+/** Was das Gefecht im Feldzug geändert hat, auf einen Blick */
+export interface Gefechtsfolge { ort: number; name: string; gewonnen: boolean; /** Mittendrin gegangen */ abgebrochen: boolean; /** Die Stadt fällt gleich */ faellt: boolean; von: number; bis: number; /** In Punkten, 0 oder weniger */ wille: number; /** In Menschen, auf Zehner gerundet */ gefallen: number; leute: readonly (Mitkaempfer & { vorher: number })[]; general: string }
+export function gefechtsfolge(p: Partie, m: Gefechtsmoment, abgebrochen = false): Gefechtsfolge | null {
+  const f = feldzugVon(p), g = f?.gefecht; if (!f || g?.sieger === undefined) return null;
+  const bis = Math.round(f.kaempfe.find(k => k.ort === m.ort)?.fortschritt ?? 0), gewonnen = g.sieger === 0;
+  return { ort: m.ort, name: ortsname(f, m.ort), gewonnen, abgebrochen, faellt: gewonnen && bis >= 100, von: m.fortschritt, bis, wille: Math.round((f.wille[0] - m.wille) * 10) / 10, gefallen: rund(gefallene(f.buch.verlust[0]) - m.gefallen, 10), leute: m.leute.map(v => ({ ...mitkaempfer(f.verbaende[v.nr]), vorher: v.staerke })), general: nachname(f.generaele[0].id) };
+}
+/** Jemand hat mitten im Gefecht die Seite geschlossen. Mit diesem Befehl ist es zu Ende, mit dem letzten gemeldeten Stand. Sonst täte es der nächste Schritt der Uhr. */
+export function liegengeblieben(p: Partie): Feldzugbefehl | null { const f = feldzugVon(p); return f && imGefecht(f) ? { art: 'schlacht', ort: f.gefecht!.ort, sieger: 1, verlust: [...f.gefecht!.verlust] } : null; }
 /** Womit `neueSchlacht` aus `schlachtsicht` dieses Gefecht aufbaut. Du greifst an. Gleiche Lage, gleiches Gefecht */
 export const gefechtFuer = (p: Partie): Gefechtsauftrag | null => { const f = feldzugVon(p), o = f ? schlachtort(f) : -1; return f && o >= 0 ? gefechtsauftrag(f, o, 0) : null; };
 /** Das Ergebnis, sobald es zu Ende ist. Gehst du vorher, ist es verloren mit dem, was bis dahin fehlt */
@@ -506,6 +527,6 @@ export function mitErstemSchuss(stand: string, startwert: number): string | null
 export const kriegssicht = (p: () => Partie) => ({
   bild: (zeigtPlan?: string | null, monat?: number) => kriegsbild(p(), zeigtPlan, monat), ortBei: (feld: number) => ortBei(p(), feld), vorschau: (ort: number, mit?: readonly number[]) => vorschau(p(), ort, mit), haltevorschau: (ort: number) => haltevorschau(p(), ort),
   leiste: () => kriegsleiste(p()), stube: () => kriegsstube(p()), frage: () => kriegsfrage(p()), haeltAn: (mitreden: Mitreden) => haeltAn(p(), mitreden), tempo: () => kriegstempo(p()),
-  tisch: () => tisch(p()), bilanz: () => bilanz(p()), streit: () => streit(p()), gelegenheit: () => gelegenheit(p()), gefechtFuer: () => gefechtFuer(p()), faden: () => kriegsfaden(p()), funk: (seit: number) => funk(p(), seit),
+  tisch: () => tisch(p()), bilanz: () => bilanz(p()), streit: () => streit(p()), gelegenheit: () => gelegenheit(p()), gefechtFuer: () => gefechtFuer(p()), gefechtsmoment: () => gefechtsmoment(p()), gefechtsfolge: (m: Gefechtsmoment, abgebrochen = false) => gefechtsfolge(p(), m, abgebrochen), liegengeblieben: () => liegengeblieben(p()), faden: () => kriegsfaden(p()), funk: (seit: number) => funk(p(), seit),
 });
 export type Kriegssicht = ReturnType<typeof kriegssicht>;

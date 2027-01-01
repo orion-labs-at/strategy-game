@@ -1,6 +1,6 @@
 import {
-  ansage, aufstellungsgrund, BEFEHLSTEXTE, befiehl, ereignisse, frage, neueSchlacht, planschritt, planwege, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
-  type Befehlsart, type Ereignis, type Ergebnis, type Planzeile, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Truppenbefehl, type Verbandsansicht,
+  ansage, aufstellungsgrund, BEFEHLSTEXTE, befiehl, DAUER, ereignisse, frage, neueSchlacht, planschritt, planwege, schritt, SCHRITT, stadtansicht, stadtzustand, verbandsansichten, vorschau,
+  type Befehlsart, type Ereignis, type Ergebnis, type Gefechtsauftrag, type Planzeile, type Punkt, type Schlacht, type Seite, type Stadtansicht, type Truppenbefehl, type Verbandsansicht,
 } from '../../schlachtsicht';
 import { AUSSICHT, BLEIBT, KEIN_SCHRITT, SCHON_SICHER } from './texte';
 import type { Pfeil } from '../../ansicht/schlacht/schlachtbuehne';
@@ -60,8 +60,9 @@ export class Gefechtslauf {
   /** Anteil des laufenden Schritts, 1 heißt: Alle stehen, wo die Regeln sie sehen */
   rest = 1;
 
-  constructor(readonly startwert: number, readonly wir: Seite) {
-    this.k = neueSchlacht({ startwert, selbst: wir });
+  /** `auftrag`: Stadt und Truppen, wenn es nicht das Manöver aus dem Menü ist */
+  constructor(readonly startwert: number, readonly wir: Seite, auftrag?: Gefechtsauftrag) {
+    this.k = neueSchlacht({ ...auftrag, startwert, selbst: wir });
     this.stadt = stadtansicht(this.k);
   }
 
@@ -200,6 +201,13 @@ export class Gefechtslauf {
   setzeGeneral(an: boolean): void { befiehl(this.k, this.wir, { art: 'general', an }); this.wort = { text: '', ab: this.sekunden }; this.brichAb(); }
   antworte(ja: boolean): Ergebnis { return befiehl(this.k, this.wir, { art: 'antwort', ja }); }
   gibAuf(): void { befiehl(this.k, this.wir, { art: 'aufgeben' }); }
+  /** Der General kämpft in einem Zug zu Ende. Beide Seiten rechnen dabei wie sonst auch. */
+  ueberlasse(): void {
+    if (this.phase !== 'gefecht') return;
+    this.setzeGeneral(true); this.pause = false; this.waehle([]);
+    for (let i = 0; i < DAUER / SCHRITT * 2 && this.k.phase === 'gefecht'; i++) { schritt(this.k); this.gefuehrt += SCHRITT; }
+    this.rest = 1; this.siebe();
+  }
 
   /* ---------- Besprechung und Aufstellung ---------- */
 

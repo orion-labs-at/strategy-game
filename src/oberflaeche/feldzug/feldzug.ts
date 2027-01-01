@@ -1,6 +1,6 @@
 import './feldzug.css';
 import type { Kamera } from '../../ansicht/kamera';
-import { KRIEGSWORTE, type Bilanzsicht, type Kriegsauftrag, type Kriegsbefehl, type Kriegsbildlage, type Kriegsfrage, type Kriegsleiste, type Kriegsmeldung, type Ortsansicht } from '../../feldzugsicht';
+import { KRIEGSWORTE, type Bilanzsicht, type Gefechtsfolge, type Gelegenheit, type Kriegsauftrag, type Kriegsbefehl, type Kriegsbildlage, type Kriegsfrage, type Kriegsleiste, type Kriegsmeldung, type Ortsansicht } from '../../feldzugsicht';
 import { fuelle } from '../../schnittstelle';
 import { musikImKrieg } from '../../klang/lage';
 import type { Lage } from '../../klang/stuecke';
@@ -8,6 +8,8 @@ import { gleiche, h } from '../buero/baustein';
 import { druckwaechter, Schonfrist } from '../dom';
 import type { Leitstand } from '../leitstand';
 import { bilanzblatt } from './bilanzblatt';
+import { Feldzugseinsatz } from './einsatz';
+import { danachblatt, davorblatt } from './gefechtsblatt';
 import { generalskarte, type Kartengriff } from './generalskarte';
 import { kriegsblatt, type Blattgriff } from './kriegsblatt';
 import { kriegsleiste } from './kriegsleiste';
@@ -27,7 +29,7 @@ const SEITE_AN_SEITE = 2;
 /** Hier kann der Hinweis liegen, und so weit ist sein Rand von der Mitte des Rings weg. Um UMZUG muss ein anderer Platz freier sein, bevor er umzieht. */
 const SEITEN = [['rechts', 58], ['unten', 58], ['oben', 58], ['links', 58], ['rechts', 120], ['links', 120]] as const, UMZUG = 2;
 
-type Blatt = 'bilanz' | 'frage' | 'tisch' | null;
+type Blatt = 'danach' | 'bilanz' | 'davor' | 'frage' | 'tisch' | null;
 interface Kasten { e: HTMLElement; gedrueckt: () => boolean }
 type Blick = Kamera['wohin'];
 interface Fehler { wo: 'karte' | 'zettel' | 'blatt'; text: string; bis: number }
@@ -47,6 +49,8 @@ export class Tafel {
   private fuer = ''; private gezeigt = false; private weg = false;
   private plan: string | null = null; private ziele: string[] = [];
   private amTisch = false; private bilanzDa = false;
+  /** Das eine Gefecht, das du selbst führst: das Blatt davor und was es danach geändert hat */
+  private davor: Gelegenheit | null = null; private danach: Gefechtsfolge | null = null;
   private ort = -1; private wahl: number[] = [];
   private offen = -1; private mehr = false; private daheim = false;
   private neuBis = 0; private fehler: Fehler | null = null;
@@ -54,8 +58,8 @@ export class Tafel {
   private hinweis = -1; private gelernt = false; private schild = { x: 0, y: 0 }; private neben = 0;
   private gehoert: Set<string> | null = null; private funk: { m: Kriegsmeldung; rest: number }[] = []; private ungelesen: Kriegsmeldung[] = []; private ansage = { text: '', bis: 0 };
   private rueckAb = -1; private zuletzt = 0;
-  /** Die Front soll ins Bild, sobald Karte und Blatt daliegen. `davor`: So stand die Kamera, bevor ein Blatt aufging. `dorthin`: Dahin ist sie dafür gefahren */
-  private holt = false; private davor: Blick | null = null; private dorthin: Blick | null = null; private lag = false;
+  /** Die Front soll ins Bild, sobald Karte und Blatt daliegen. `zuvor`: So stand die Kamera, bevor ein Blatt aufging. `dorthin`: Dahin ist sie dafür gefahren */
+  private holt = false; private zuvor: Blick | null = null; private dorthin: Blick | null = null; private lag = false;
   private readonly k = { leiste: this.kasten(), karte: this.kasten(), zettel: this.kasten(), blatt: this.kasten(), funk: this.kasten(), hinweis: this.kasten() };
   private readonly ton: Kriegston;
   private readonly ring = h('i', { class: 'fz-ring', 'aria-hidden': 'true', hidden: true });
@@ -78,13 +82,13 @@ export class Tafel {
 
   /* ---------- Was der Leitstand wissen will ---------- */
 
-  private get blatt(): Blatt { return this.bilanzDa ? 'bilanz' : this.frage && this.gezeigt && !this.weg ? 'frage' : this.amTisch && this.leiste ? 'tisch' : null; }
+  private get blatt(): Blatt { return this.danach ? 'danach' : this.bilanzDa ? 'bilanz' : this.davor ? 'davor' : this.frage && this.gezeigt && !this.weg ? 'frage' : this.amTisch && this.leiste ? 'tisch' : null; }
   get deckt(): boolean { return this.an && this.blatt !== null; }
   get zeigt(): boolean { return this.deckt || this.ort >= 0 || this.hinweis >= 0; }
   /** Kriegsrat und Frieden halten immer, auch weggelegt. Der Rest hängt am Regler und an der Einstellung. */
   get haelt(): boolean {
     if (!this.an) return false;
-    if (this.bilanz || this.amTisch) return true;
+    if (this.bilanz || this.amTisch || this.davor || this.danach) return true;
     const immer = this.frage?.id === 'kriegsrat' || this.frage?.id === 'frieden';
     return immer || !(this.frage && this.weg) && this.leitstand.einstellungen.anhalten && this.krieg.haeltAn(this.leitstand.mitreden);
   }
@@ -102,10 +106,10 @@ export class Tafel {
   vergiss(): void {
     this.raeume();
     this.an = this.da = this.gelernt = this.daheim = this.mehr = false;
-    this.offen = -1; this.gehoert = this.davor = this.dorthin = null; this.lag = this.holt = false; this.ton.vergiss(); this.schalteKlassen();
+    this.offen = -1; this.gehoert = this.zuvor = this.dorthin = null; this.lag = this.holt = false; this.ton.vergiss(); this.schalteKlassen();
   }
   private raeume(): void {
-    this.leiste = this.lage = this.bilanz = this.frage = this.plan = this.fehler = null;
+    this.leiste = this.lage = this.bilanz = this.frage = this.plan = this.fehler = this.davor = this.danach = null;
     this.fuer = ''; this.gezeigt = this.weg = this.amTisch = this.bilanzDa = false;
     this.ort = this.hinweis = this.rueckAb = -1; this.wahl = []; this.funk = []; this.ungelesen = []; this.ansage.bis = 0;
     for (const k of Object.values(this.k)) { k.e.hidden = true; k.e.replaceChildren(); }
@@ -121,6 +125,7 @@ export class Tafel {
     if (!leiste && !b?.neu) { if (this.an) this.vergiss(); return; }
     this.an = true; this.leiste = leiste; this.lage = krieg.bild(); this.bilanz = !leiste && b?.neu ? b : null;
     const { frei } = this;
+    if (frei) this.pruefeGefecht();
     if (!this.da && frei) this.da = this.holt = true;
     this.nimmFrage(leiste ? krieg.frage() : null, frei);
     if (this.bilanz && !this.bilanzDa && frei) { this.bilanzDa = true; this.raeumeTisch(); this.daheim = false; this.frist.beginne(); this.fasse('blatt'); }
@@ -136,6 +141,13 @@ export class Tafel {
     this.ruecke();
   }
 
+  /** Liegt noch ein Gefecht da, hat jemand mittendrin die Seite geschlossen. Dann ist es verloren, und das steht gleich nach dem Laden da. */
+  private pruefeGefecht(): void {
+    const { krieg } = this, b = krieg.liegengeblieben(), vorher = b && krieg.gefechtsmoment();
+    if (b && vorher && this.leitstand.befiehl({ art: 'krieg', befehl: b }).ok) { this.leitstand.sichere(); this.zeigeDanach(krieg.gefechtsfolge(vorher, true)); this.leiste = krieg.leiste(); this.lage = krieg.bild(); }
+    /* Was vorbei ist, bevor du dich entschieden hast, bietet auch das Blatt nicht mehr an. */
+    if (this.davor && !krieg.gelegenheit()) this.davor = null;
+  }
   /** Eine neue Frage stellt sich an. Hereinlassen muss sie die Schlange, sonst lägen zwei Blätter da. */
   private nimmFrage(q: Kriegsfrage | null, frei: boolean): void {
     const fuer = q ? `${q.id}:${q.ort ?? ''}` : '';
@@ -181,11 +193,12 @@ export class Tafel {
     const { leiste: l, frage: q, k, blatt } = this, zeige = ({ e, gedrueckt }: Kasten, neu: HTMLElement | null): void => { if (gedrueckt()) return; if (neu) gleiche(e, neu); else if (!e.hidden) { e.hidden = true; e.replaceChildren(); } };
     const f = (wo: Fehler['wo']): string => this.fehler?.wo === wo ? this.fehler.text : '', rat = q?.id === 'kriegsrat';
     zeige(k.leiste, l && kriegsleiste(l, this.daheim, !!q && !this.gezeigt || l.tischRuft, blatt === 'tisch', { tisch: () => this.schalteTisch(), waren: () => this.schalteDaheim() }));
-    zeige(k.karte, l && !this.daheim && !(rat && blatt === 'frage') ? generalskarte(l, { offen: this.offen, mehr: this.mehr, wartet: q && this.weg ? q.kopf : null, funk: this.ungelesen.length, ansage: jetzt < this.ansage.bis ? this.ansage.text : '', neu: jetzt < this.neuBis, fehler: f('karte') }, this.mehr ? this.krieg.stube() : null, this.kartengriff) : null);
+    zeige(k.karte, l && !this.daheim && !(rat && blatt === 'frage') ? generalskarte(l, { offen: this.offen, mehr: this.mehr, wartet: q && this.weg ? q.kopf : null, funk: this.ungelesen.length, ansage: jetzt < this.ansage.bis ? this.ansage.text : '', neu: jetzt < this.neuBis, fehler: f('karte'), selbst: this.davor || this.danach || q?.id === 'stadt' ? null : this.krieg.gelegenheit() }, this.mehr ? this.krieg.stube() : null, this.kartengriff) : null);
     const z = this.zettelstand(f('zettel'));
     zeige(k.zettel, z && ortszettel(z, this.zettelgriff));
     const t = blatt === 'tisch' || blatt === 'frage' && q!.id === 'frieden' ? this.krieg.tisch() : null;
-    zeige(k.blatt, blatt === 'bilanz' ? bilanzblatt(this.bilanz!, this.monat, { heim: () => this.heim(), rueckblick: () => { this.rueckAb = this.rueckAb < 0 ? performance.now() : -1; if (this.rueckAb >= 0) this.holt = true; this.aktualisiere(); } })
+    zeige(k.blatt, blatt === 'danach' ? danachblatt(this.danach!, () => this.legeDanach()) : blatt === 'davor' ? davorblatt(this.davor!, f('blatt'), { weiter: () => this.fuehreSelbst(), doch: () => this.lassDoch() })
+      : blatt === 'bilanz' ? bilanzblatt(this.bilanz!, this.monat, { heim: () => this.heim(), rueckblick: () => { this.rueckAb = this.rueckAb < 0 ? performance.now() : -1; if (this.rueckAb >= 0) this.holt = true; this.aktualisiere(); } })
       : t ? tischblatt(t, l!.general.name.split(' ').at(-1)!, blatt === 'frage' ? q!.text : '', f('blatt'), { unterschreibe: () => this.unterschreibe(), steheAuf: () => this.steheAuf(), spaeter: () => this.blattgriff.spaeter(), streiche: ziel => { this.tue({ art: 'streichen', ziel }, 'blatt'); } })
         : blatt === 'frage' ? kriegsblatt(q!, this.plan, this.ziele, this.haelt, f('blatt'), this.blattgriff) : null);
     zeige(k.funk, this.funk.length && !this.deckt && !this.daheim ? h('section', { class: 'fz-funk', 'aria-label': KRIEGSWORTE.karte.funk, role: 'log' }, ...this.funk.map(({ m }) => h('button', { class: `papier ${m.schwer ? 'schwer' : m.wie}`, 'data-merk': m.schluessel, onclick: () => { this.funk = this.funk.filter(x => x.m !== m); this.zeigeMeldung(m); } }, m.schwer && h('b', { role: 'img', 'aria-label': 'Schlechte Nachricht' }, '!'), m.wie === 'gut' && h('b', { role: 'img', 'aria-label': 'Gute Nachricht' }, '✓'), m.text))) : null);
@@ -203,7 +216,7 @@ export class Tafel {
   bild(schwebt: number, ruhig: boolean): Kriegsauftrag | null {
     const { leitstand: l, blatt, frage } = this, lage = this.krieg.bild(blatt === 'frage' ? this.plan : null, this.monat ?? undefined);
     if (!lage) return null;
-    const m = l.maus, unter = m && this.an ? this.treffer(m.x, m.y, schwebt)?.ort ?? -1 : this.krieg.ortBei(schwebt), a = { lage, schwebt: unter, wahl: this.ort >= 0 ? this.ort : blatt === 'frage' ? frage!.ort ?? -1 : -1, verbaende: this.wahl, ruhig };
+    const m = l.maus, unter = m && this.an ? this.treffer(m.x, m.y, schwebt)?.ort ?? -1 : this.krieg.ortBei(schwebt), a = { lage, schwebt: unter, wahl: this.danach?.ort ?? this.davor?.ort ?? (this.ort >= 0 ? this.ort : blatt === 'frage' ? frage!.ort ?? -1 : -1), verbaende: this.wahl, ruhig };
     this.ruecke();
     return a;
   }
@@ -257,9 +270,9 @@ export class Tafel {
     const { kamera: k, ruhig } = this.leitstand, liegt = this.deckt && !!this.lage, { wohin } = k;
     if (liegt && !this.lag) {
       const e = this.k.blatt.e, dort = k.dort(wohin.x, wohin.y, wohin.entfernung), zu = this.lage!.orte.some(o => { const p = dort.aufSchirm(o.ort[0], 0.3, o.ort[1]); return p.x < 0 || p.x > k.breite || p.y < 0 || p.y > k.hoehe || p.x > e.offsetLeft && p.y < e.offsetTop + e.offsetHeight; });
-      this.davor = this.holt ? null : wohin; this.dorthin = null; this.holt ||= zu;
+      this.zuvor = this.holt ? null : wohin; this.dorthin = null; this.holt ||= zu;
     } else if (!liegt && this.lag && this.dorthin && (['x', 'y', 'entfernung'] as const).every(a => Math.abs(wohin[a] - this.dorthin![a]) < 0.1)) {
-      if (this.davor) k.fahreZu(this.davor.x, this.davor.y, this.davor.entfernung, ruhig.matches); else this.holt = true;
+      if (this.zuvor) k.fahreZu(this.zuvor.x, this.zuvor.y, this.zuvor.entfernung, ruhig.matches); else this.holt = true;
     }
     this.lag = liegt;
     if (!this.holt || !this.lage) return;
@@ -283,8 +296,8 @@ export class Tafel {
     return e.ok;
   }
   /** Nach einem Klick auf nichts gehört die Tastatur wieder der Karte. Ein Blatt nimmt sie nur, wenn sie niemand hat oder das Spiel sie selbst abgelegt hat. */
-  private fasse(k: 'blatt' | 'zettel' | 'karte'): void {
-    requestAnimationFrame(() => { const { e } = this.k[k], hat = document.activeElement; if (!e.hidden && (!hat || hat === document.body || !hat.isConnected || hat === this.leitstand.gefangen || k !== 'blatt')) (k === 'karte' ? e.querySelector<HTMLElement>('button') : e)?.focus({ preventScroll: true }); });
+  private fasse(k: 'blatt' | 'zettel' | 'karte', sicher = false): void {
+    requestAnimationFrame(() => { const { e } = this.k[k], hat = document.activeElement; if (!e.hidden && (sicher || !hat || hat === document.body || !hat.isConnected || hat === this.leitstand.gefangen || k !== 'blatt')) (k === 'karte' ? e.querySelector<HTMLElement>('button') : e)?.focus({ preventScroll: true }); });
   }
   private oeffne(nr: number, taste = false): void {
     this.amTisch = false; this.ort = nr; this.gelernt = true; this.fehler = null;
@@ -314,10 +327,37 @@ export class Tafel {
   private antworte(id: string): void {
     const q = this.frage, w = q?.wahl.find(x => x.id === id); if (!q || !w || this.frist.gilt) return;
     const rat = q.id === 'kriegsrat';
+    /* Selbst führen ist noch keine Antwort. Erst liegt da, worum es geht. */
+    if (w.gefecht) { this.fragSelbst(); return; }
     if (!this.tue((q.ziele ? { ...w.befehl, ziele: this.ziele } : w.befehl) as Kriegsbefehl, 'blatt')) return;
     /* Gleich nach dem Kriegsrat gehört der Schirm dem ersten Hinweis. */
     if (!rat) this.leitstand.schlange.lassEinen();
   }
+
+  /* ---------- Selbst führen ---------- */
+
+  private fragSelbst(): void {
+    const g = this.krieg.gelegenheit(); if (!g) return;
+    this.raeumeTisch(); this.amTisch = this.daheim = false; this.fehler = null; this.davor = g; this.frist.beginne(); this.leitstand.zeigeAn(); this.fasse('blatt', true);
+  }
+  /** Lag die Frage noch offen, liegt sie jetzt wieder da. */
+  private lassDoch(): void { if (this.frist.gilt) return; this.davor = null; this.fehler = null; this.frist.beginne(); this.leitstand.zeigeAn(); if (this.deckt) this.fasse('blatt', true); }
+  /** Bis zum ersten Schuss ist nichts verbraucht. Der Einsatz meldet dem Feldzug selbst, wann es losgeht und wie es steht. */
+  private fuehreSelbst(): void {
+    const { davor: g, leitstand: l } = this, auftrag = this.krieg.gefechtFuer(); if (this.frist.gilt || !g || !auftrag) return;
+    void l.gefecht.beginneEinsatz(new Feldzugseinsatz(l, g, auftrag, (folge, hinweis) => {
+      if (folge) this.zeigeDanach(folge); else { this.davor = hinweis ? g : null; this.fehler = hinweis ? { wo: 'blatt', text: hinweis, bis: Infinity } : null; }
+      l.zeigeAn(); if (this.deckt) this.fasse('blatt', true);
+    }));
+  }
+  private zeigeDanach(folge: Gefechtsfolge | null): void {
+    if (!folge) return;
+    /* Was auf dem Blatt steht, sagt der Funk nicht noch einmal. */
+    for (const m of this.krieg.funk(-Infinity)) this.gehoert?.add(m.schluessel);
+    this.davor = null; this.daheim = this.amTisch = false; this.raeumeTisch(); this.danach = folge; this.frist.beginne(); this.fasse('blatt', true);
+  }
+  private legeDanach(): void { if (this.frist.gilt) return; this.danach = null; this.leitstand.schlange.lassEinen(); this.leitstand.zeigeAn(); }
+
   private unterschreibe(): void { if (this.frist.gilt) return; if (this.blatt === 'frage') this.antworte('unterschreiben'); else if (this.tue({ art: 'unterschreiben' }, 'blatt')) this.amTisch = false; }
   private steheAuf(): void { if (this.blatt === 'frage') this.antworte('weiter'); else { this.amTisch = false; this.leitstand.zeigeAn(); } }
   /** Die Bilanz ist gelesen, der Krieg vorbei. Es geht zurück an den Rhein. */
@@ -335,14 +375,14 @@ export class Tafel {
   private readonly kartengriff: Kartengriff = {
     befiehl: b => { this.tue(b, 'karte'); }, klappe: nr => { this.offen = this.offen === nr ? -1 : nr; this.aktualisiere(); }, mehr: () => { this.mehr = !this.mehr; this.aktualisiere(); },
     zeige: nr => { this.zeigeOrt(nr); this.oeffne(nr); }, anderes: nr => { if (this.tue({ art: 'vorschlag', wahl: 'warte' }, 'karte')) { this.ort = nr; this.naechster(false, false); } },
-    hole: () => { this.legeVor(); this.leitstand.zeigeAn(); },
+    hole: () => { this.legeVor(); this.leitstand.zeigeAn(); }, selbst: () => this.fragSelbst(),
     funk: () => { const m = this.ungelesen[0]; this.ungelesen = []; this.ansage = { text: m?.text ?? '', bis: performance.now() + FUNK_MS }; if (m) this.zeigeMeldung(m); },
   };
   private readonly zettelgriff: Zettelgriff = {
     nimm: () => { if (this.tue({ art: 'auftrag', ort: this.ort }, 'zettel')) this.fertig(); }, loesche: () => { if (this.tue({ art: 'auftrag', ort: null }, 'zettel')) this.fertig(); }, spaeher: () => { this.tue({ art: 'aufklaeren', ort: this.ort }, 'zettel'); },
     abbrechen: () => { if (this.tue({ art: 'abblasen', ort: this.ort }, 'zettel')) this.fertig(); }, dazu: () => { this.wahl = [...new Set([...this.wahl, ...this.krieg.vorschau(this.ort, this.wahl).dazu?.verbaende ?? []])]; this.aktualisiere(); },
     angreifen: () => this.fuehre('angriff', this.ort, 'zettel'), hierher: () => this.fuehre('marsch', this.ort, 'zettel'), halt: () => { if (this.tue({ art: 'halt', verbaende: this.wahl }, 'zettel')) this.fertig(); },
-    waehle: () => { this.wahl = this.leuteIn(this.ort); this.aktualisiere(); }, weiter: () => this.naechster(false, false), zu: () => { this.zu(); },
+    waehle: () => { this.wahl = this.leuteIn(this.ort); this.aktualisiere(); }, weiter: () => this.naechster(false, false), selbst: () => this.fragSelbst(), zu: () => { this.zu(); },
   };
   private fuehre(art: 'marsch' | 'angriff', ziel: number, wo: Fehler['wo']): void { if (this.tue({ art, verbaende: this.wahl, ziel }, wo)) this.fertig(); }
   private fertig(): void { this.legeZettel(); this.neuBis = performance.now() + NEU_MS; this.leitstand.zeigeAn(); }
@@ -353,13 +393,14 @@ export class Tafel {
     const nr = this.krieg.ortBei(schwebt);
     return this.leitstand.buehne.kriegUnter(x, y) ?? (nr < 0 ? null : { ort: nr, gruppe: null });
   }
-  unter(x: number, y: number): boolean { return this.spielbar && this.blatt !== 'frage' && this.blatt !== 'bilanz' && !!this.treffer(x, y); }
+  unter(x: number, y: number): boolean { return this.spielbar && !this.nurBlatt && !!this.treffer(x, y); }
+  /** Solange so ein Blatt daliegt, gilt nur es. Am Tisch darf man sich noch umsehen. */
+  private get nurBlatt(): boolean { return this.blatt !== null && this.blatt !== 'tisch'; }
 
   /** Klick auf einen Ort öffnet seinen Zettel. Sind Leute gewählt, ist der Ort ihr Ziel. Daneben schließt er ihn. */
   klick(x: number, y: number, dazu: boolean): boolean {
     if (!this.spielbar) return false;
-    /* Solange eine Frage daliegt, gilt nur sie. */
-    if (this.blatt === 'frage' || this.blatt === 'bilanz') return true;
+    if (this.nurBlatt) return true;
     const t = this.treffer(x, y); if (!t) { this.legeZettel(); return false; }
     const o = this.lage!.orte[t.ort], hier = this.leuteIn(o.nr);
     if (o.wer === 'wir' && this.fuehrbar(o) && hier.length && (!this.wahl.length || dazu || this.wahl.some(v => hier.includes(v)))) { const g = this.lage!.gruppen.find(e => e.nr === t.gruppe && e.wer === 'wir'); this.wahl = [...new Set([...dazu ? this.wahl : [], ...g?.verbaende.length ? g.verbaende : hier])]; }
@@ -368,15 +409,21 @@ export class Tafel {
   }
   /** Rechte Taste: Die gewählten Leute gehen gleich los, ohne Zettel. */
   rechts(x: number, y: number): boolean {
-    if (!this.spielbar || this.blatt === 'frage' || this.blatt === 'bilanz') return false;
+    if (!this.spielbar || this.nurBlatt) return false;
     const t = this.wahl.length ? this.treffer(x, y) : null;
     if (t) { this.fuehre(this.lage!.orte[t.ort].wer === 'die' ? 'angriff' : 'marsch', t.ort, 'karte'); return true; }
     return this.zu();
   }
   taste(e: KeyboardEvent): boolean {
     if (!this.an || !this.leiste || !this.frei || this.leitstand.stimmung) return false;
-    const { blatt } = this, t = e.key.toLowerCase(), i = ['1', '2', '3'].indexOf(t);
+    const { blatt } = this, t = e.key.toLowerCase(), i = ['1', '2', '3', '4'].indexOf(t);
+    if (blatt === 'davor' || blatt === 'danach') {
+      /* Enter drückt den großen Knopf. Auf einem Knopf tut es der Browser. */
+      if (e.key === 'Enter' && !((e.target as HTMLElement) instanceof HTMLButtonElement)) { e.preventDefault(); if (blatt === 'davor') this.fuehreSelbst(); else this.legeDanach(); return true; }
+      return ['o', 'n', 'g', 'f'].includes(t) || i >= 0;
+    }
     if (blatt === 'frage' && this.frage!.id !== 'frieden' && i >= 0) { if (this.frage!.wahl[i]) this.antworte(this.frage!.wahl[i].id); return true; }
+    if (t === 'f' && this.krieg.gelegenheit()) { this.fragSelbst(); e.preventDefault(); return true; }
     if (blatt === 'frage') return ['o', 'n', 'g'].includes(t);
     if (['o', 'n', 'g'].includes(t)) this.daheim = false;
     if (t === 'o') this.naechster(e.shiftKey);
@@ -390,7 +437,9 @@ export class Tafel {
   /** Schließt, was gerade obenauf liegt. `false`: Es gab nichts. */
   zu(): boolean {
     if (!this.an || this.daheim) return false;
-    if (this.blatt === 'bilanz') this.heim();
+    if (this.blatt === 'danach') this.legeDanach();
+    else if (this.blatt === 'bilanz') this.heim();
+    else if (this.blatt === 'davor') this.lassDoch();
     else if (this.blatt === 'frage') this.blattgriff.spaeter();
     else if (this.blatt) this.steheAuf();
     else if (this.ort >= 0 || this.wahl.length) { this.legeZettel(); this.leitstand.zeigeAn(); }

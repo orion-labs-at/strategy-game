@@ -1,4 +1,4 @@
-import { BEFEHLSTEXTE, DAUER, kraftstand, letzteMinute, menuetexte, stadtzustand, viertelstaende, verbandsansichten, type Befehlsart, type Punkt, type Truppenart, type Verbandsansicht } from '../../schlachtsicht';
+import { BEFEHLSTEXTE, DAUER, kraftstand, letzteMinute, stadtzustand, viertelstaende, verbandsansichten, type Befehlsart, type Punkt, type Truppenart, type Verbandsansicht } from '../../schlachtsicht';
 import { gleiche, h } from '../buero/baustein';
 import { tasteZu } from './eingabe';
 import type { Gefecht } from './gefecht';
@@ -28,13 +28,11 @@ export class Leisten {
   private planFuer = '';
   private readonly viertelVon = new Map<number, string>();
   private readonly dreh: (p: Punkt) => Punkt;
-  private readonly titel: string;
 
   constructor(private readonly g: Gefecht) {
-    const { stadt, wir, k } = g.lauf;
+    const { stadt, wir } = g.lauf;
     for (const v of stadt.viertel) for (const f of v.felder) this.viertelVon.set(f, v.name);
     this.dreh = blickVon(stadt, wir);
-    this.titel = menuetexte(k).titel;
     this.karte.width = this.plan.width = stadt.breite * FEIN; this.karte.height = this.plan.height = stadt.hoehe * FEIN;
     const deute = (e: Event): void => { g.deutet = (e.target as Element).closest<HTMLElement>('.befehl')?.dataset.merk ?? ''; };
     for (const wann of ['pointerover', 'focusin']) this.fuss.addEventListener(wann, deute);
@@ -69,7 +67,7 @@ export class Leisten {
     const { g } = this, { lauf } = g, { k, wir, phase } = lauf, kaempft = phase === 'gefecht';
     const tempo = (n: 1 | 2) => h('button', { class: 'taste', 'aria-pressed': String(lauf.tempo === n && !lauf.pause), title: `Tempo ${n} (Taste ${n})`, onclick: () => g.tue({ art: 'tempo', stufe: n }) }, `${n}×`);
     return h('header', { class: 'gkopf' },
-      h('div', { class: 'titel' }, h('b', {}, this.titel), h('small', {}, KOPF[phase](wir))),
+      h('div', { class: 'titel' }, h('b', {}, g.titel), h('small', {}, KOPF[phase](wir))),
       h('div', { class: 'gviertel' }, ...viertelstaende(k, wir).map(v => {
         const [art, zeichen, wort] = v.umkaempft ? ['offen', '✕', BESITZ.offen] : v.deins ? ['wir', '■', BESITZ.wir] : ['die', '◆', BESITZ.die], p = Math.round(v.deinAnteil);
         return h('button', { class: `vt ${art}${v.ziel ? ' ziel' : ''}${v.wankt ? ' wankt' : ''}`, 'data-merk': `vt-${v.nr}`, title: v.ziel ? BESITZ.darum : '', onclick: () => g.fahreZu(lauf.stadt.viertel[v.nr].mitte) },
@@ -117,7 +115,7 @@ export class Leisten {
   private maleFuss(): HTMLElement {
     const { g } = this, { lauf } = g, { phase } = lauf, rat = leitzeile(lauf), wer = rat?.anlass, vorsicht = g.probe?.hinweis;
     return h('footer', { class: 'gfuss' },
-      phase === 'aufstellung' ? h('div', { class: 'befehle stellt', 'data-merk': 'stellt' }, h('p', { class: 'grat', role: 'status' }, rat && satz(rat.zeile), h('small', {}, AUFSTELLUNG.karte)), h('button', { class: 'taste', title: 'Taste P', onclick: () => g.tue({ art: 'plan' }) }, AUFSTELLUNG.plan), h('button', { class: 'taste haupt gross', title: 'Taste B', onclick: () => g.tue({ art: 'beginne' }) }, AUFSTELLUNG.los))
+      phase === 'aufstellung' ? h('div', { class: 'befehle stellt', 'data-merk': 'stellt' }, h('p', { class: 'grat', role: 'status' }, rat && satz(rat.zeile), h('small', {}, AUFSTELLUNG.karte), g.einsatz && h('small', { class: 'zaehlt' }, g.einsatz.worte.los)), h('button', { class: 'taste', title: 'Taste P', onclick: () => g.tue({ art: 'plan' }) }, AUFSTELLUNG.plan), h('button', { class: 'taste haupt gross', title: 'Taste B', onclick: () => g.tue({ art: 'beginne' }) }, AUFSTELLUNG.los))
       : phase === 'gefecht' && h('div', { class: 'gleiste', 'data-merk': 'gleiste' },
         (vorsicht || rat) && h('p', { class: `grat${rat?.eilt ? ' eilt' : ''}`, role: 'status', 'data-merk': 'grat' }, rat?.eilt || !vorsicht ? satz(rat!.zeile) : satz([vorsicht, '']), wer && !vorsicht && h('button', { class: 'taste', title: 'Taste N', onclick: () => g.tue({ art: 'anlass' }) }, HINSEHEN), rat?.plan && !vorsicht && h('button', { class: 'taste', title: 'Taste P', onclick: () => g.tue({ art: 'plan' }) }, NACH_PLAN)),
         h('div', { class: 'befehle' }, this.wer(), ...BEFEHLE.map(b => this.befehl(b)))),

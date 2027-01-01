@@ -150,17 +150,19 @@ export class Menue {
   }
 
   private gefechtsseite(): (Node | null)[] {
-    const { gefecht } = this.leitstand, { kaempft } = gefecht, T = GEFECHTSMENUE;
-    /** Mitten im Kampf fragt jeder Knopf nach, der ihn beendet. */
-    const frage = (was: string, name: string, tu: () => void) => { const sicher = this.frage === was; return el('button', { class: `taste gross${sicher ? ' gefahr' : ''}`, 'data-merk': was, onclick: () => { if (kaempft && !sicher) { this.frage = was; this.maleNeu(was); } else tu(); } }, sicher ? T.sicher[was] : name, sicher && was === 'aufgeben' ? el('small', {}, T.folge) : null); };
+    const { gefecht } = this.leitstand, { kaempft, einsatz } = gefecht, T = GEFECHTSMENUE, w = einsatz?.worte;
+    const knopf = (name: string, tu: () => void, klasse = '', folge = '', merk = ''): HTMLElement => el('button', { class: `taste gross${klasse}`, ...merk && { 'data-merk': merk }, onclick: tu }, name, folge ? el('small', {}, folge) : null);
+    /** Mitten im Kampf fragt jeder Knopf nach, der ihn beendet. `folge` steht schon vor dem ersten Klick da, `dann` erst beim Nachfragen */
+    const frage = (was: string, name: string, wirklich: string, tu: () => void, folge = '', dann = folge): HTMLElement => { const sicher = this.frage === was; return knopf(sicher ? wirklich : name, () => { if (kaempft && !sicher) { this.frage = was; this.maleNeu(was); } else { this.schliesse(); tu(); } }, sicher ? ' gefahr' : '', sicher ? dann : folge, was); };
     return [
-      el('header', {}, el('h1', {}, T.titel), el('p', { class: 'unterzeile' }, this.schlacht.titel)),
+      el('header', {}, el('h1', {}, T.titel), el('p', { class: 'unterzeile' }, gefecht.titel)),
       el('section', { class: 'knoepfe' },
-        el('button', { class: 'taste gross haupt', onclick: () => this.schliesse() }, T.weiter),
-        frage('vorn', T.vorn, () => { this.schliesse(); gefecht.nochmal(); }),
-        el('button', { class: 'taste gross', onclick: () => this.geh('einstellungen') }, 'Einstellungen'),
-        el('button', { class: 'taste gross', onclick: () => this.geh('steuerung') }, 'Steuerung'),
-        kaempft ? frage('aufgeben', T.aufgeben, () => { this.schliesse(); gefecht.gibAuf(); }) : el('button', { class: 'taste gross', onclick: () => gefecht.verlasse() }, T.menue)),
+        knopf(T.weiter, () => this.schliesse(), ' haupt'),
+        /* Im Feldzug gibt es kein zweites Mal. Dafür nimmt einem der General das Gefecht ab. */
+        !w ? frage('vorn', T.vorn, T.sicher.vorn, () => gefecht.nochmal()) : kaempft && frage('general', w.general, w.generalSicher, () => gefecht.ueberlasse(), w.generalFolge),
+        knopf('Einstellungen', () => this.geh('einstellungen')), knopf('Steuerung', () => this.geh('steuerung')),
+        w ? kaempft ? frage('abbrechen', w.abbrechen, w.abbrechenSicher, () => gefecht.gibAuf(), w.abbrechenFolge) : knopf(w.zurueck, () => { this.schliesse(); gefecht.verlasse(); }, '', w.zurueckFolge)
+          : kaempft ? frage('aufgeben', T.aufgeben, T.sicher.aufgeben, () => gefecht.gibAuf(), '', T.folge) : knopf(T.menue, () => gefecht.verlasse())),
     ];
   }
 

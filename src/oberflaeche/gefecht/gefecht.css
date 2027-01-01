@@ -77,6 +77,8 @@ button.verband:hover { background: #2a3f3d; } .verband.an { outline: 2px solid v
 .gblatt table { width: 100%; margin: 1.4rem 0 0.4rem; border-collapse: collapse; } .gblatt th[scope='row'] { text-align: left; font-weight: 600; } .gblatt td, .gblatt th[scope='col'] { text-align: right; font-variant-numeric: tabular-nums; } .gblatt :is(td, th) { padding: 0.35rem 0.2rem; } .gblatt tbody tr { border-top: 1px solid var(--linie); }
 .gblatt .ernst { margin-top: 1.2rem; padding-top: 1rem; border-top: 2px solid var(--tinte); } .gblatt .antworten { display: grid; gap: 0.8rem; margin-top: 1.6rem; }
 
+.gblatt .zaehlt { margin-top: 1rem; font-weight: 600; } .stellt .grat .zaehlt { color: var(--text); font-weight: 600; } .gblatt .aufderkarte { margin-top: 1rem; padding-left: 1rem; border-left: 5px solid #2f6496; }
+
 /* ---------- Auf der Seite ---------- */
 body.im-gefecht :is(#karte, #schilder, #oberflaeche) { visibility: hidden; } body.im-gefecht #oberflaeche * { visibility: hidden; } body.im-gefecht::after { display: none !important; }
 

@@ -1,6 +1,7 @@
 import { dauerwort, KRIEGSWORTE, type Angriffsvorschau, type Haltevorschau, type Kampfstand, type Ortsansicht } from '../../feldzugsicht';
 import { fuelle } from '../../schnittstelle';
 import { h } from '../buero/baustein';
+import { selbstknopf } from './gefechtsblatt';
 import { urteilszeichen } from './generalskarte';
 import { dieZeichen, wirZeichen } from './kriegsleiste';
 
@@ -13,7 +14,7 @@ export interface Zettelstand {
   /** Hier stehen Leute, die du selbst führst */ waehlbar: boolean;
   fehler: string;
 }
-export interface Zettelgriff { nimm(): void; loesche(): void; abbrechen(): void; dazu(): void; spaeher(): void; angreifen(): void; hierher(): void; halt(): void; waehle(): void; weiter(): void; zu(): void }
+export interface Zettelgriff { nimm(): void; loesche(): void; abbrechen(): void; dazu(): void; spaeher(): void; angreifen(): void; hierher(): void; halt(): void; waehle(): void; weiter(): void; selbst(): void; zu(): void }
 export const verbaende = (n: number): string => n === 1 ? '1 Verband' : `${n} Verbände`;
 /** Was Enter tut. Es ist immer der große Knopf. */
 export function haupttat(z: Zettelstand, tu: Zettelgriff): { text: string; tu(): void } | null {
@@ -33,6 +34,7 @@ export function ortszettel(z: Zettelstand, tu: Zettelgriff): HTMLElement {
       h('p', { class: 'fz-aussicht', 'data-merk': 'urteil' }, urteilszeichen(v.urteil), !v.kampf && h('small', {}, v.dauer === null ? W.nie : fuelle(W.dauer, { n: dauerwort(v.sammeln + v.dauer * 30) }))), ...balken(o, v.kampf),
       v.faktoren.length > 0 && h('ul', { class: 'fz-faktoren', 'data-merk': 'faktoren' }, ...v.faktoren.map(f => h('li', { class: f.hilft === 'wir' ? 'gut' : 'schlecht' }, h('i', { role: 'img', 'aria-label': f.hilft === 'wir' ? 'hilft dir' : 'hilft ihm' }, f.hilft === 'wir' ? '+' : '−'), h('span', {}, f.text), h('b', {}, f.mal)))),
       v.rat && h('p', { class: 'fz-rat', 'data-merk': 'rat' }, v.rat),
+      v.selbst && selbstknopf(v.selbst, tu.selbst),
     ] : [
       h('p', { 'data-merk': 'hier' }, z.wahl && z.da ? fuelle(W.gewaehlt, { n: verbaende(z.wahl) }) : z.hier ? fuelle(W.hier, { n: verbaende(z.hier) }) : W.leer), o.greiftAn === 'die' && h('p', { class: 'schlecht', 'data-merk': 'not' }, W.angegriffen), ...balken(o, halt?.kampf),
       halt && !z.wahl && !z.waehlbar && h('p', { class: 'fz-aussicht', 'data-merk': 'urteil' }, urteilszeichen(halt.urteil), h('small', {}, `${fuelle(W.mit, { n: halt.leute === 1 ? '1 Verband' : `${halt.leute} Verbänden` })}${halt.kommen > 0 ? `, ${fuelle(W.kommen, { n: String(halt.kommen) })}` : ''}.`))],

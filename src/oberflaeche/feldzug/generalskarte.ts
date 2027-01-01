@@ -1,6 +1,7 @@
-import { FUEHRTEXTE, KRIEGSWORTE, nachname, URTEILSWORTE, type Abgabe, type Abschnittsicht, type Kriegsbefehl, type Kriegsleiste, type Halturteil, type Kriegsstube, type Urteil } from '../../feldzugsicht';
+import { FUEHRTEXTE, KRIEGSWORTE, nachname, URTEILSWORTE, type Abgabe, type Abschnittsicht, type Kriegsbefehl, type Kriegsleiste, type Gelegenheit, type Halturteil, type Kriegsstube, type Urteil } from '../../feldzugsicht';
 import { fuelle, STUFEN } from '../../schnittstelle';
 import { ganz, h } from '../buero/baustein';
+import { selbstknopf } from './gefechtsblatt';
 import { kopfbild, type Kopf } from './koepfe';
 
 const W = KRIEGSWORTE.karte, M = KRIEGSWORTE.mehr;
@@ -13,8 +14,9 @@ export interface Kartenstand {
   /** Kopf der weggelegten Frage */ wartet: string | null;
   /** Ungelesene Meldungen, nur auf kleinen Schirmen zu sehen, und die, die gerade vorgelesen wird */ funk: number; ansage: string;
   /** Gerade hat er einen neuen Auftrag bekommen */ neu: boolean; fehler: string;
+  /** Hier kannst du gerade selbst führen, und keine Frage sagt es schon */ selbst?: Gelegenheit | null;
 }
-export interface Kartengriff { befiehl(b: Kriegsbefehl): void; klappe(nr: number): void; mehr(): void; zeige(ort: number): void; anderes(ort: number): void; hole(): void; funk(): void }
+export interface Kartengriff { befiehl(b: Kriegsbefehl): void; klappe(nr: number): void; mehr(): void; zeige(ort: number): void; anderes(ort: number): void; hole(): void; funk(): void; selbst(): void }
 
 /** Drei Knöpfe, von denen einer gilt. Mit Pfeiltasten geht es weiter wie im Kabinett. */
 function wahlreihe(name: string, merk: string, liste: readonly { id: string; text: string; titel: string; an: boolean; tu(): void }[]): HTMLElement {
@@ -54,6 +56,7 @@ export function generalskarte(l: Kriegsleiste, s: Kartenstand, stube: Kriegsstub
     h('div', { class: `fz-auftrag${a ? ' da' : ''}${s.neu ? ' neu' : ''}`, 'data-merk': 'auftrag' }, ...a ? [h('small', {}, W.auftrag), h('button', { class: 'verweis', 'data-merk': 'wohin', onclick: () => tu.zeige(a.ort) }, h('i', { class: 'fz-fahne', 'aria-hidden': 'true' }), fuelle(a.halten ? W.halte : W.nimm, { o: a.name })), h('button', { class: 'zu', 'data-merk': 'weg', 'aria-label': W.loeschen, title: W.loeschen, onclick: () => tu.befiehl({ art: 'auftrag', ort: null }) }, '×'), h('p', {}, a.satz)] : [h('p', {}, W.ohne)]),
     s.fehler && h('p', { class: 'fz-nein', role: 'alert', 'data-merk': 'nein' }, s.fehler),
     s.wartet && h('button', { class: 'taste haupt fz-wartet', 'data-merk': 'wartet', onclick: tu.hole }, fuelle(W.wartet, { n: s.wartet })),
+    s.selbst && selbstknopf(s.selbst, tu.selbst),
     s.mehr ? null : vorschlag(l, tu),
     s.mehr && stube ? mehr(l, stube, tu) : h('ul', { class: 'fz-abschnitte', 'data-merk': 'abschnitte' }, ...l.abschnitte.map(x => zeile(x, s.offen === x.nr, tu))),
     h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'verweis', 'data-merk': 'mehr', 'aria-expanded': String(s.mehr), onclick: tu.mehr }, s.mehr ? W.weniger : W.mehr), s.funk > 0 && h('button', { class: 'verweis fz-funkzahl', 'data-merk': 'funk', onclick: tu.funk }, `${W.funk} `, h('b', {}, String(s.funk)))));

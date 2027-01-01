@@ -2,11 +2,12 @@ import './gefecht.css';
 import { miss, neueMessung, type Grafikstufe } from '../../ansicht/grafikstufen';
 import { Schlachtbuehne, type Schlachtauftrag } from '../../ansicht/schlacht/schlachtbuehne';
 import type { Geraeusch } from '../../klang/geraeusche';
-import { anlaesse, schlussbericht, verbandsansichten, type Befehlsart, type Ereignis, type Punkt, type Seite } from '../../schlachtsicht';
+import { anlaesse, menuetexte, schlussbericht, verbandsansichten, type Befehlsart, type Ereignis, type Punkt, type Seite } from '../../schlachtsicht';
 import { h } from '../buero/baustein';
 import { alle } from '../dom';
 import type { Leitstand } from '../leitstand';
 import { Blatt } from './blatt';
+import type { Einsatz } from './einsatz';
 import { richteEingabeEin, type Handlung } from './eingabe';
 import { Funktisch } from './funk';
 import { funkklang, jubelt, Klangwahl } from './geraeusch';
@@ -24,11 +25,14 @@ const SCHIEBEN = 950;
 const REGIE = { abstand: 7, nachGriff: 15, weit: 9 };
 /** Sekunden vom letzten Schuss bis zum Manöverbericht */
 const NACHHALL = 1.6;
+/** So oft erfährt der Feldzug den Stand, in Sekunden des Gefechts. Wer die Seite schließt, hat bis dahin verloren, was verloren ist. */
+const MELDET = 30;
 const weit = (a: Punkt, b: Punkt): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 /** Ein offenes Gefecht: hält Lauf, Bild, Anzeigen, Eingabe und Ton zusammen. Die Regeln kennt nur `schlachtsicht`. */
 export class Gefecht {
   readonly lauf: Gefechtslauf;
+  readonly titel: string;
   readonly wurzel = h('div', { class: 'gefecht' });
   readonly feld = h('div', { class: 'gfeld' });
   readonly leisten: Leisten;
@@ -54,9 +58,12 @@ export class Gefecht {
   private regie = 0;
   private nachhall = 0;
   private uhr = 0;
+  /** Wann der Einsatz zuletzt etwas gehört hat */
+  private gemeldet = 0;
 
-  constructor(private readonly leitstand: Leitstand, wir: Seite, startwert: number) {
-    this.lauf = new Gefechtslauf(startwert, wir);
+  constructor(private readonly leitstand: Leitstand, wir: Seite, startwert: number, readonly einsatz: Einsatz | null = null) {
+    this.lauf = new Gefechtslauf(startwert, wir, einsatz?.auftrag);
+    this.titel = menuetexte(this.lauf.k).titel;
     this.wurzel.append(this.feld);
     document.body.append(this.wurzel);
     this.messung = neueMessung(this.wunsch() ?? leitstand.buehne.stufe);
@@ -66,6 +73,7 @@ export class Gefecht {
     this.blatt = new Blatt(this);
     richteEingabeEin(this, this.ende.signal);
     addEventListener('resize', () => this.buehne.groesse(), { signal: this.ende.signal });
+    if (einsatz) this.haengeAn(einsatz, this.ende.signal);
     this.zeigeAn();
     this.blatt.zeigeBesprechung();
   }
@@ -74,6 +82,14 @@ export class Gefecht {
   /** Ein Blatt oder das Menü liegt darüber. Dann greifen weder Maus noch Tasten. */
   get gesperrt(): boolean { return this.blatt.offen || this.leitstand.menue.offen; }
   private get ruhig(): boolean { return this.leitstand.ruhig.matches || this.leitstand.einstellungen.ruhig; }
+
+  /** Verschwindet die Seite, geht der Stand noch hinaus. Wer mitten im Kampf schließen will, wird vorher gefragt. */
+  private haengeAn(e: Einsatz, signal: AbortSignal): void {
+    const melde = (): void => e.melde(this.lauf.k);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) melde(); }, { signal });
+    addEventListener('pagehide', melde, { signal });
+    addEventListener('beforeunload', x => { if (this.lauf.phase === 'gefecht') x.preventDefault(); }, { signal });
+  }
 
   /* ---------- Bild ---------- */
 
@@ -100,10 +116,13 @@ export class Gefecht {
     if (!this.gesperrt && (this.richtung[0] || this.richtung[1])) { buehne.blick.schiebe(this.richtung[0] * SCHIEBEN * vergangen, this.richtung[1] * SCHIEBEN * vergangen); this.gelenkt(); }
     if (!steht) {
       lauf.vergehe(vergangen, liste => this.erlebe(liste));
+      if (this.einsatz && lauf.sekunden - this.gemeldet >= MELDET) { this.gemeldet = lauf.sekunden; this.einsatz.melde(lauf.k); }
       const neu = this.funk.vergehe(vergangen);
       if (neu) { leitstand.ton.spiele(funkklang(neu.art)); if (neu.wo) this.schaueZu(neu.wo); }
       else this.schaueZu();
     }
+    // Was entschieden ist, steht sofort im Feldzug, nicht erst nach dem letzten Blick.
+    if (lauf.phase === 'ende') this.einsatz?.schliesse(lauf.k);
     if (!this.gesperrt) this.pruefePhase(vergangen);
     this.zieleNeu();
     leitstand.ton.gefecht(lauf.phase === 'gefecht' ? 'gefecht' : lauf.phase === 'ende' ? 'nachdemgefecht' : null, { panzer: steht ? 0 : this.kettenlaerm() });
@@ -175,7 +194,7 @@ export class Gefecht {
   }
   /** Wie laut die Ketten sind: nur Panzer, von denen man weiß, fahrend und in der Nähe am lautesten */
   private kettenlaerm(): number { return Math.max(0, ...verbandsansichten(this.lauf.k, this.lauf.wir).filter(v => v.art === 'panzer' && !v.gesehenVor && v.haltung !== 'ergeben').map(v => (v.haltung === 'steht' || v.haltung === 'kniet' ? 0.25 : 0.7) * (1 - this.hoere(v.lage).fern))); }
-  private schlussklang(): void { if (jubelt(schlussbericht(this.lauf.k, this.lauf.wir))) this.leitstand.ton.spiele('jubel'); }
+  private schlussklang(): void { if (!this.einsatz && jubelt(schlussbericht(this.lauf.k, this.lauf.wir))) this.leitstand.ton.spiele('jubel'); }
   private sage(e: Antwort, gut: Geraeusch = 'funk'): boolean {
     this.leitstand.ton.spiele(e.ok ? gut : 'nein');
     this.leisten.sage(e.ok ? e.bleibt ?? '' : e.grund);
@@ -229,14 +248,21 @@ export class Gefecht {
   /* ---------- Ablauf ---------- */
 
   stelleAuf(): void { this.lauf.stelleAuf(); this.blatt.schliesse(); this.leitstand.ton.spiele('papier'); this.zeigeAn(); }
-  beginne(): void { this.lauf.beginne(); if (this.blatt.offen) this.blatt.schliesse(); this.leitstand.ton.spiele('pfiff'); this.zeigeAn(); }
+  beginne(): void {
+    const e = this.einsatz?.beginne();
+    if (e && !e.ok) { this.sage(e); return; }
+    this.lauf.beginne(); if (this.blatt.offen) this.blatt.schliesse(); this.leitstand.ton.spiele('pfiff'); this.zeigeAn();
+  }
   /** „General übernimmt“ schon in der Besprechung: Es geht gleich los, und du schaust zu. */
   lassMachen(): void { this.lauf.setzeGeneral(true); this.beginne(); }
   antworte(ja: boolean): void { this.blatt.schliesse(); this.sage(this.lauf.antworte(ja)); }
   gibAuf(): void { this.lauf.gibAuf(); this.nachhall = NACHHALL; }
+  /** Der General bringt es zu Ende, und gleich darauf liegt der Bericht da. */
+  ueberlasse(): void { this.lauf.ueberlasse(); this.nachhall = NACHHALL; }
   oeffneMenue(): void { this.lauf.brichAb(); this.richtung = [0, 0]; this.leitstand.menue.oeffne('gefecht'); }
   nochmal(tauschen = false): void { this.leitstand.gefecht.nochmal(tauschen); }
   verlasse(): void { this.leitstand.gefecht.verlasse(); }
 
-  weg(): void { this.ende.abort(); this.blatt.schliesse(); this.buehne.weg(); this.wurzel.remove(); }
+  /** Wer mitten im Kampf geht, hat verloren. Das erfährt der Feldzug auch dann, wenn hier etwas schiefging. */
+  weg(): void { this.einsatz?.schliesse(this.lauf.k); this.ende.abort(); this.blatt.schliesse(); this.buehne.weg(); this.wurzel.remove(); }
 }
