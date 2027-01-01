@@ -76,22 +76,22 @@ export const RATFUNK: Readonly<Record<string, string>> = { sturm: '{g} stürmt {
 export const GEFECHTSWORTE = {
   knopf: 'Ich führe selbst', einmal: 'Das gibt es in diesem Krieg nur einmal. Es zählt, wie es ausgeht.', mit: ['Mit dir kommen {a} Verbände. Drüben steht wohl einer, dazu die Wachen.', 'Mit dir kommen {a} Verbände. Drüben stehen wohl {b}, dazu die Wachen.'],
   /** Wenn seine mit den Wachen so viele sind wie deine */ schwer: 'Das wird schwer, ihr seid kaum mehr als sie.',
-  doch: 'Doch der General', los: 'Ab jetzt zählt es. Wer mittendrin geht, hat verloren.', gehen: 'Gefecht verlassen? Dann ist es verloren, und der Angriff auf {o} bricht ab.', zurueck: 'Zurück zur Karte',
-  gewonnen: 'Auf der Karte kommt der Angriff auf {o} ein großes Stück voran. Was du verloren hast, fehlt dort auch.', verloren: 'Auf der Karte bricht der Angriff auf {o} ab. Was du verloren hast, fehlt dort auch.',
+  doch: 'Doch der General', los: 'Sobald du beginnst, zählt es. Wer mittendrin geht, hat verloren.', gehen: 'Gefecht verlassen? Dann ist es verloren, und der Angriff auf {o} bricht ab.', zurueck: 'Zurück zur Karte',
+  gewonnen: 'Der Angriff auf {o} kommt ein großes Stück voran. Was du verloren hast, fehlt dort auch.', verloren: 'Der Angriff auf {o} bricht ab. Was du verloren hast, fehlt dort auch.',
   /** Knopf am Ort und auf der Karte des Generals, mit Taste F */ hier: 'In {o} selbst führen', kurz: 'Höchstens {n} Minuten, nur einmal in diesem Krieg.',
   /** Das Blatt davor: links das Stichwort, rechts der Satz */
   davor: {
-    kopf: 'Selbst führen', titel: 'Du führst den Angriff auf {o}.', weiter: 'Zur Lagebesprechung', deine: 'Deine Verbände', worum: 'Worum es geht', dauer: 'Wie lange', minuten: 'Höchstens {n} Minuten. Die Uhr deiner Partie steht so lange.',
-    sieg: 'Gewinnst du', voran: 'Der Angriff steht bei {a} von 100. Dann steht er bei {b}.', faellt: 'Dann fällt die Stadt.', niederlage: 'Verlierst du', bricht: 'Der Angriff bricht ab, und das Land murrt.', immer: 'In jedem Fall', fehlt: 'Was du im Gefecht verlierst, fehlt zum Teil auch auf der Karte.',
+    kopf: 'Selbst führen', titel: 'Du führst den Angriff auf {o}.', weiter: 'Zur Lagebesprechung', deine: 'Deine Verbände und ihre Stärke', schwach: 'Mit ▼ fehlt Nachschub. Diese Leute sind schwächer als sonst.', worum: 'Worum es geht', dauer: 'Wie lange', minuten: 'Höchstens {n} Minuten. Die Uhr deiner Partie steht so lange.',
+    sieg: 'Gewinnst du', voran: 'Der Angriff springt von {a} auf {b} von 100.', faellt: 'Dann fällt die Stadt.', niederlage: 'Verlierst du', bricht: 'Der Angriff bricht ab, und das Land murrt.', immer: 'In jedem Fall', fehlt: 'Was du im Gefecht verlierst, fehlt zum Teil auch auf der Karte.',
     sonst: 'Lässt du es, führt {g} den Angriff auf der Karte zu Ende.', steht: 'Die Uhr steht. Noch ist nichts entschieden.',
   },
   /** Im Gefecht: Menü und Bericht */
   menue: { general: 'Dem General überlassen', generalFolge: '{g} kämpft zu Ende. Du siehst gleich, wie es ausgeht.', generalSicher: 'Wirklich überlassen?', abbrechen: 'Abbrechen', abbrechenFolge: 'Dann ist das Gefecht verloren, und der Angriff auf {o} bricht ab.', abbrechenSicher: 'Wirklich abbrechen?', zurueckFolge: 'Noch ist nichts entschieden. Du kannst es später tun.' },
-  bericht: { akte: 'Gefechtsbericht nach {m}:{s} Minuten', karte: 'Auf der Karte:' }, fehler: 'Das Gefecht lässt sich auf diesem Rechner nicht öffnen. {g} führt den Angriff weiter.',
+  karte: 'Auf der Karte:', fehler: 'Das Gefecht lässt sich auf diesem Rechner nicht öffnen. {g} führt den Angriff weiter.',
   /** Das Blatt danach: was es im Feldzug geändert hat */
   danach: {
     kopf: 'Nach dem Gefecht', faellt: '{o} fällt.', voran: 'Der Angriff auf {o} kommt weit voran.', bricht: 'Der Angriff auf {o} ist abgebrochen.', abgebrochen: 'Das Gefecht um {o} ist abgebrochen.', zaehlt: 'Du bist mittendrin gegangen. Es zählt als verloren.',
-    stand: 'Angriff auf {o}', vonBis: 'Von {a} auf {b} von 100', vonWeg: 'Von {a} auf 0 von 100', verband: 'Verband', vorher: 'Vorher', jetzt: 'Jetzt', weg: 'weg', wille: 'Kriegswille', gefallen: 'Gefallene bei uns', etwa: 'etwa {n}',
+    stand: 'Angriff auf {o}', vonBis: 'Von {a} auf {b} von 100', vonWeg: 'Von {a} auf 0 von 100', verband: 'Verband', vorher: 'Vorher', jetzt: 'Jetzt', weg: 'weg', wille: 'Kriegswille', gefallen: 'Gefallene', etwa: 'etwa {n}, mit allen, die draußen vor der Stadt lagen',
     rueckt: 'Deine Leute rücken ein, sobald die Uhr weiterläuft.', weiter: '{g} führt den Angriff von hier an weiter.', ruht: 'Die Leute brauchen Ruhe. {g} führt wieder allein.', knopf: 'Weiter',
   },
 } as const;

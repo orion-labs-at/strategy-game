@@ -45,7 +45,7 @@ export const LISTE = { titel: 'Deine Verbände', kaempft: 'Kämpft', bereit: 'Ma
 export const BESITZ = { wir: 'Deins', die: 'Gegner', offen: 'Umkämpft', ziel: 'Ziel', darum: 'Um dieses Viertel geht es.' };
 
 export const SCHLUSS = {
-  akte: 'Manöverbericht nach {m}:{s} Minuten', warum: 'Warum es so kam', du: '■ Du', gegner: '◆ Gegner', ausgefallen: 'Ausgefallen', gefangen: 'Gefangen', gewichen: 'Verlorene Verbände', von: '{n} von {alle}', preis: 'Der Preis:',
+  akte: 'Manöverbericht nach {m}:{s} Minuten', /** Im Feldzug */ einsatz: 'Gefechtsbericht nach {m}:{s} Minuten', warum: 'Warum es so kam', du: '■ Du', gegner: '◆ Gegner', ausgefallen: 'Ausgefallen', gefangen: 'Gefangen', gewichen: 'Verlorene Verbände', von: '{n} von {alle}', preis: 'Der Preis:',
   general: 'Geführt hat {g}.', beide: '{g} hat {m} von {alle} Minuten geführt, den Rest du.',
   nochmal: 'Noch einmal, gleiche Lage', tauschen: 'Seite tauschen', menue: 'Zum Startmenü',
 };

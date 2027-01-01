@@ -223,14 +223,14 @@ export interface Gelegenheit {
   ort: number; name: string;
   /** Der Knopf, was er heißt und wer dabei wäre. Seine Zahl ist geschätzt */
   knopf: string; folge: string; satz: string; wir: number; die: number; /** Mit den Wachen sind sie so viele wie ihr */ schwer: boolean;
-  leute: readonly Mitkaempfer[]; /** So viele Minuten dauert es höchstens, als Wort */ minuten: string; /** Worum es geht, in einem Satz */ worum: string; /** Was ein Sieg bringt: Fortschritt jetzt und danach */ fortschritt: readonly [number, number]; /** Wer sonst führt */ general: string;
+  /** Stärke, mit der sie ins Gefecht gehen. Wem Nachschub fehlt, der bringt weniger mit als auf der Karte */ leute: readonly (Mitkaempfer & { matt: boolean })[]; /** So viele Minuten dauert es höchstens, als Wort */ minuten: string; /** Worum es geht, in einem Satz */ worum: string; /** Was ein Sieg bringt: Fortschritt jetzt und danach */ fortschritt: readonly [number, number]; /** Wer sonst führt */ general: string;
   /** Erst senden, wenn es wirklich losgeht, also nach Besprechung und Aufstellung. Danach gibt es kein zweites Mal */
   befehl: Feldzugbefehl;
 }
 const mitkaempfer = (v: Verband): Mitkaempfer => ({ nr: v.nr, name: v.name, art: v.art, staerke: v.aus ? 0 : Math.round(v.staerke) });
 export function gelegenheit(p: Partie): Gelegenheit | null {
   const f = feldzugVon(p), o = f ? schlachtort(f) : -1; if (!f || o < 0) return null;
-  const G = GEFECHTSWORTE, leute = kaempfer(f, o)[0].map(mitkaempfer), wir = leute.length, die = schaetze(f, o, inOrt(f, o, 1).length), schwer = wir <= die + 1, jetzt = Math.round(f.kaempfe.find(k => k.ort === o)!.fortschritt), { kurz } = STAEDTE[ort(f, o).id].besprechung[0];
+  const G = GEFECHTSWORTE, truppen = gefechtsauftrag(f, o).truppen![0]!, leute = kaempfer(f, o)[0].map((v, i) => ({ ...mitkaempfer(v), staerke: truppen[i].staerke!, matt: truppen[i].staerke! < Math.round(v.staerke) })), wir = leute.length, die = schaetze(f, o, inOrt(f, o, 1).length), schwer = wir <= die + 1, jetzt = Math.round(f.kaempfe.find(k => k.ort === o)!.fortschritt), { kurz } = STAEDTE[ort(f, o).id].besprechung[0];
   return { ort: o, name: ortsname(f, o), knopf: G.knopf, folge: G.einmal, satz: `${fuelle(G.mit[die > 1 ? 1 : 0], { a: zahlwort(wir).toLowerCase(), b: zahlwort(die).toLowerCase() })}${schwer ? ` ${G.schwer}` : ''}`, wir, die, schwer, leute, minuten: zahlwort(SCHLACHT.dauer / 60).toLowerCase(), worum: kurz, fortschritt: [jetzt, Math.min(100, jetzt + STADTSCHLACHT.sieg)], general: nachname(f.generaele[0].id), befehl: { art: 'selbst', ort: o } };
 }
 /** Wie es im Feldzug steht, bevor das Ergebnis kommt. Nur solange ein Gefecht läuft */

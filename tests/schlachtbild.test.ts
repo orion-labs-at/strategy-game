@@ -3,20 +3,23 @@ import { describe, expect, it, vi } from 'vitest';
 import { STUFEN } from '../src/ansicht/grafikstufen';
 import { Heer, type Heereslage } from '../src/ansicht/schlacht/heer';
 import { hausmodell, hausschatten, type Stufe } from '../src/ansicht/schlacht/haeuser';
-import { stuecke } from '../src/ansicht/schlacht/stadtaufbau';
+import { landform, ufer, wasserform } from '../src/ansicht/schlacht/grund';
+import { landhoehe, landufer, umland, weitesWasser } from '../src/ansicht/schlacht/landgrund';
+import { brueckenlage, stuecke } from '../src/ansicht/schlacht/stadtaufbau';
 import { Kamera } from '../src/ansicht/kamera';
 import { ruecke, schildplatz, Schlachtschilder, teilung } from '../src/ansicht/schlacht/schlachtschilder';
-import { begehbar, Grundriss, stadtteile, type Haustyp } from '../src/ansicht/schlacht/stadtbild';
+import { begehbar, Grundriss, stadtteile, type Haustyp, type Kleintyp } from '../src/ansicht/schlacht/stadtbild';
 import { Stadtnetz } from '../src/ansicht/schlacht/stadtnetz';
+import { glaette } from '../src/ansicht/schlacht/uferlinie';
 import { barrikade, beinchen, gefangener, haufen, kaempfer, lafette, rohr, stange, tuch, turm, wanne } from '../src/ansicht/schlacht/truppen';
 import { gondel, riesenrad } from '../src/ansicht/schlacht/wahrzeichen';
 import type { Wirkung } from '../src/ansicht/schlacht/wirkung';
 import { befiehl, neueSchlacht, OBERGRENZEN, SCHLACHTBILD, SCHRITT, schritt, STADTBILDER, stadtansicht, stadtzustand, verbandsansichten, viertelstaende, VORRAT, type Seite } from '../src/schlachtsicht';
 
-const k = neueSchlacht({ startwert: 1 }), stadt = stadtansicht(k), bild = STADTBILDER.wien, ids = stadt.viertel.map(v => v.name.toLowerCase()), g = new Grundriss(stadt, bild.krumm);
-const teile = (natur: number): ReturnType<typeof stadtteile> => stadtteile(g, bild, ids, natur), dreiecke = (n: Stadtnetz): number => n.formen.reduce((s, f) => s + f.drawRange.count / 3, 0);
+const baue = (name: string) => { const stadt = stadtansicht(neueSchlacht({ startwert: 1, stadt: name })), bild = STADTBILDER[name], ids = stadt.viertel.map(v => v.name.toLowerCase()), g = new Grundriss(stadt, bild.krumm, !!bild.land); return { name, stadt, bild, ids, g, teile: (natur: number): ReturnType<typeof stadtteile> => stadtteile(g, bild, ids, natur) }; };
+const WIEN = baue('wien'), DREIWASSER = baue('dreiwasser'), { stadt, g } = WIEN, dreiecke = (n: Stadtnetz): number => n.formen.reduce((s, f) => s + f.drawRange.count / 3, 0);
 
-describe('Bild der Stadt im Gefecht', () => {
+describe.each([WIEN, DREIWASSER])('Bild der Stadt im Gefecht: $name', ({ stadt, bild, ids, g, teile }) => {
   it('Jedes Viertel der Regeln hat ein Aussehen', () => { expect(ids.filter(id => !bild.viertel[id])).toEqual([]); });
 
   it('Feld und Bild finden zueinander zurück, für jedes Feld', () => {
@@ -31,7 +34,7 @@ describe('Bild der Stadt im Gefecht', () => {
     expect(soll.filter(f => belegt.get(f) !== 1)).toEqual([]); expect(belegt.size).toBe(soll.length);
     for (const b of t.baeume) expect('~=').not.toContain(g.zeichen(Math.round(b.x), Math.round(b.y)));
     // Die Kräne stehen im Wasser. Am Ufer liefen die Leute mitten durch sie hindurch.
-    for (const [art, x, y] of bild.schmuck) if (art === 'kran' || art === 'kahn') expect(g.zeichen(Math.round(x), Math.round(y)), `${art} ${x} ${y}`).toBe('~');
+    for (const [art, x, y] of bild.schmuck) if (['kran', 'kahn', 'nachen'].includes(art)) expect(g.zeichen(Math.round(x), Math.round(y)), `${art} ${x} ${y}`).toBe('~');
   });
 
   it('Gleicher Plan gibt gleiche Stadt', () => { expect(teile(1)).toEqual(teile(1)); });
@@ -69,11 +72,48 @@ describe('Bild der Stadt im Gefecht', () => {
 
   it('Die Vorräte reichen für das größte Gefecht', () => {
     for (const wir of [0, 1] as Seite[]) {
-      const s = neueSchlacht({ startwert: 8 }); befiehl(s, 0, { art: 'los' }); let meiste = 0;
+      const s = neueSchlacht({ startwert: 8, stadt: bild === STADTBILDER.wien ? 'wien' : 'dreiwasser' }); befiehl(s, 0, { art: 'los' }); let meiste = 0;
       while (s.phase === 'gefecht') { schritt(s); if (s.takt % 8 === 0) meiste = Math.max(meiste, verbandsansichten(s, wir).length); }
       expect(meiste).toBeLessThanOrEqual(SCHLACHTBILD.verbaende); expect(stadtzustand(s, wir).schutt.length).toBeLessThanOrEqual(VORRAT.schutt); expect(stadtzustand(s, wir).barrikaden.length).toBeLessThanOrEqual(stadt.stellen.length);
     }
   });
+});
+
+describe('Dreiwasser', () => {
+  const { stadt, bild, ids, g, teile } = DREIWASSER, land = bild.land!;
+  it('sieht nicht aus wie Wien: kein Dom, kein Palast, kein Riesenrad, kein Mietshaus der Großstadt', () => {
+    const arten = [...bild.hausarten.map(h => h[0]), ...bild.schmuck.map(s => s[0])]; for (const art of ['dom', 'palast', 'fluegel', 'kuppelkirche', 'radgestell', 'funkturm', 'hochbahn', 'zelt', 'karussell']) expect(arten).not.toContain(art);
+    for (const art of ['zollamt', 'kirchturm', 'landbahnhof', 'depot', 'schranke']) expect(arten).toContain(art);
+    const t = teile(1), klein: Kleintyp[] = ['giebel', 'traufe', 'doppel', 'eckgiebel', 'bauernhaus', 'scheune', 'anbau']; for (const h of t.haeuser) { expect(klein).toContain(h.typ); expect(h.fach).toBeDefined(); } expect(new Set(t.haeuser.map(h => h.typ)).size).toBeGreaterThan(5); expect(t.haeuser.filter(h => h.fach).length).toBeGreaterThan(80);
+    expect(WIEN.teile(1).haeuser.every(h => h.fach === undefined)).toBe(true);
+  });
+  it('jedes Bauwerk steht auf einem Haus des Plans, und nur das Zollamt fällt nie', () => {
+    for (const [art, x, y] of bild.hausarten) expect(stadt.haeuser.some(h => h.x === x && h.y === y), `${art} ${x} ${y}`).toBe(true);
+    const fest = stuecke(g, teile(1), bild.gerade).filter(s => s.russig).map(s => stadt.haeuser[s.haus].zeichen); expect(fest).toEqual(['k']);
+  });
+  it('jedes Haus und jedes Bauwerk hat drei Stufen und einen Schatten, ohne kaputte Punkte', () => {
+    for (const s of stuecke(g, teile(0), bild.gerade)) for (const stufe of [0, 1, 2] as const) for (const m of [s.modell(stufe), s.schatten?.(stufe)]) { if (!m) continue; const p = m.geometrie().attributes.position; expect(p.count % 3, s.form).toBe(0); expect(p.count, `${s.form} ${stufe}`).toBeGreaterThan(0); expect((p.array as Float32Array).every(Number.isFinite), s.form).toBe(true); }
+  }, 60_000);
+  it('die Brücke führt von Westen nach Osten, in Wien von Norden nach Süden', () => { expect(brueckenlage(g)).toMatchObject({ quer: true, breit: 4, lang: 2 }); expect(brueckenlage(WIEN.g).quer).toBe(false); });
+  it('die Ufer fließen: An der Brücke rückt nichts, und kein Feld klappt um', () => {
+    const rueckt = glaette(stadt), n = stadt.breite + 1, ecke = (x: number, y: number): [number, number] => [x + rueckt[(y * n + x) * 2], y + rueckt[(y * n + x) * 2 + 1]]; let meiste = 0;
+    for (let y = 0; y < stadt.hoehe; y++) for (let x = 0; x < stadt.breite; x++) {
+      const [a, b, c, d] = [ecke(x, y), ecke(x + 1, y), ecke(x + 1, y + 1), ecke(x, y + 1)], flaeche = ((c[0] - a[0]) * (d[1] - b[1]) - (d[0] - b[0]) * (c[1] - a[1])) / 2; expect(flaeche, `${x} ${y}`).toBeGreaterThan(0.15); meiste = Math.max(meiste, Math.hypot(a[0] - x, a[1] - y)); if (g.zeichen(x, y) === '=') expect(a).toEqual([x, y]);
+    }
+    expect(meiste).toBeGreaterThan(0.3); expect(meiste).toBeLessThan(1.3);
+  });
+  it('rundherum steigen Hügel an, aber nicht am Plan und nicht über Fluss, Gleis und Straße', () => {
+    const hoch = landhoehe(g, bild), b = stadt.breite, h = stadt.hoehe; let hoechste = 0;
+    for (let y = -land.umland; y <= h + land.umland; y++) for (let x = -land.umland; x <= b + land.umland; x++) { const z = hoch(x, y); expect(z).toBeGreaterThanOrEqual(0); if (x >= 0 && x <= b && y >= 0 && y <= h) expect(z).toBe(0); hoechste = Math.max(hoechste, z); }
+    expect(hoechste).toBeGreaterThan(1); expect(hoechste).toBeLessThanOrEqual(land.huegel * 1.25); for (const [x, y] of [[b + 5, 33.5], [-5, 34.5], [-5, 36.5], [32, h + 5], [21, -5], [-5, 26]]) expect(hoch(x, y), `${x} ${y}`).toBeLessThan(0.08);
+  });
+  it('kostet mit allem Land drumherum nicht mehr als Wien', () => {
+    for (const s of ['schoen', 'mittel', 'einfach'] as const) {
+      const zahl = ({ g, bild, teile, name }: typeof WIEN): number => { const netz = new Stadtnetz(g, stuecke(g, teile(STUFEN[s].natur), bild.gerade), []), z = (f: { attributes: Record<string, { count: number }> }): number => f.attributes.position.count / 3; return dreiecke(netz) + (STUFEN[s].schatten ? z(netz.schatten) : 0) + z(landform(g)) + (name === 'wien' ? z(ufer(g)) + z(wasserform(g)) : z(landufer(g, bild)) + z(weitesWasser(g, land.umland, wasserform(g))) + z(umland(g, bild, STUFEN[s].natur))); };
+      expect(zahl(DREIWASSER), s).toBeLessThan(zahl(WIEN));
+    }
+  }, 60_000);
+  it('jedes Viertel hat Bauart, Wald steht nur auf Wiese', () => { expect(Object.keys(land.viertel).sort()).toEqual([...ids].sort()); for (const [x0, y0, x1, y1] of land.wald) expect(stadt.zeilen.slice(y0, y1 + 1).some(z => z.slice(x0, x1 + 1).includes(':'))).toBe(true); });
 });
 
 describe('Figuren im Bild', () => {

@@ -4,7 +4,7 @@ import type { Ergebnis, Gefechtsauftrag, Schlacht } from '../../schlachtsicht';
 export interface Einsatzworte {
   zurueck: string; /** Bevor es losgeht */ zurueckFolge: string; /** Neben dem Knopf, mit dem es losgeht */ los: string;
   general: string; generalFolge: string; generalSicher: string; abbrechen: string; abbrechenFolge: string; abbrechenSicher: string;
-  /** Bericht. {m} und {s} sind Minuten und Sekunden */ akte: string; karte: string; folge(gewonnen: boolean): string; fehler: string;
+  /** Im Bericht: was das Ergebnis draußen heißt */ karte: string; folge(gewonnen: boolean): string; fehler: string;
 }
 /**
  * Ein Gefecht, an dem etwas hängt, heute nur der Feldzug. Ohne Einsatz ist es das Manöver aus dem Menü.

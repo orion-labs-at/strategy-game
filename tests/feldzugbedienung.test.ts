@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bilanz, dauerwort, FELDZUGSMENUE, GENERALSNAMEN, haltevorschau, KRIEGSWORTE, kriegsbild, kriegsfaden, kriegsfrage, kriegsleiste, kriegsstube, tisch, vorschau } from '../src/feldzugsicht';
+import { bilanz, dauerwort, FELDZUGSMENUE, gefechtFuer, gefechtsfolge, gefechtsmoment, GEFECHTSWORTE, gelegenheit, GENERALSNAMEN, haltevorschau, KRIEGSWORTE, kriegsbild, kriegsfaden, kriegsfrage, kriegsleiste, kriegsstube, tisch, vorschau } from '../src/feldzugsicht';
 import { alsText, fuehreAus, neuePartie, profilVon, type Kriegsbefehl, type Partie } from '../src/logik';
-import { antworten, laufe, type Feldzug } from '../src/logik/feldzug';
+import { antworten, laufe, schlachtort, type Feldzug } from '../src/logik/feldzug';
 import { beginneKrieg } from '../src/logik/krieg';
 import { bilanzblatt } from '../src/oberflaeche/feldzug/bilanzblatt';
+import { Feldzugseinsatz } from '../src/oberflaeche/feldzug/einsatz';
+import { danachblatt, davorblatt } from '../src/oberflaeche/feldzug/gefechtsblatt';
 import { generalskarte, type Kartenstand } from '../src/oberflaeche/feldzug/generalskarte';
 import { kopfbild, type Kopf } from '../src/oberflaeche/feldzug/koepfe';
 import { kriegsblatt } from '../src/oberflaeche/feldzug/kriegsblatt';
@@ -12,7 +14,9 @@ import { Tafel } from '../src/oberflaeche/feldzug/feldzug';
 import { haupttat, ortszettel, type Zettelstand } from '../src/oberflaeche/feldzug/ortszettel';
 import { tischblatt } from '../src/oberflaeche/feldzug/tisch';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
+import type { Einsatz } from '../src/oberflaeche/gefecht/einsatz';
 import { Schlange } from '../src/oberflaeche/schlange';
+import { befiehl as imGefecht, besprechung, neueSchlacht, schritt } from '../src/schlachtsicht';
 import { fuelle, neuesSpiel } from '../src/schnittstelle';
 import { Element, seite } from './seite';
 
@@ -119,22 +123,23 @@ describe('Köpfe', () => {
   });
 });
 
+/** Die echte Tafel an einem Leitstand, der nur das Nötigste kann */
+function amTisch(p: Partie) {
+  const nichts = (): void => {}, spiel = neuesSpiel(1); expect(spiel.laden(alsText(p)).ok).toBe(true);
+  Object.assign(Element.prototype, { style: { setProperty: nichts }, prepend(this: Element, k: Element) { this.insertBefore(k, this.firstChild); }, offsetWidth: 0, offsetHeight: 0, offsetLeft: 0, offsetTop: 0 });
+  vi.stubGlobal('matchMedia', () => ({ matches: false })); vi.stubGlobal('requestAnimationFrame', nichts); vi.stubGlobal('getComputedStyle', () => ({ fontSize: '16px' })); vi.stubGlobal('window', new Element('window')); vi.stubGlobal('HTMLButtonElement', Element);
+  const wurzel = new Element('main'), platz = new Element('div'), schirm = () => ({ x: 800, y: 450, vorn: true }), l = {
+    spiel, wurzel, get lage() { return spiel.lage(); }, karte: spiel.karte(), einstellungen: { anhalten: true, satire: true }, mitreden: 'normal', akte: { offen: false }, menue: { offen: false }, ende: { offen: false }, buch: { offen: false }, warum: { wert: null }, leiste: { offen: null }, get fensterOffen() { return this.gefecht.offen; }, gespeichert: 0, sichere() { this.gespeichert++; return null; }, gefecht: { offen: false, einsatz: null as Einsatz | null, beginneEinsatz(e: Einsatz) { this.offen = true; this.einsatz = e; } }, bauTyp: null, stimmung: false,
+    auswahl: 0, werkwahl: null as string | null, get schautHin() { return !!this.auswahl || !!this.werkwahl; }, waehle(nr: number, werk: string | null = null) { this.auswahl = nr; this.werkwahl = werk; }, schlange: new Schlange(() => false, () => false, () => 0), ruhig: { matches: true }, maus: null, gefangen: null,
+    kamera: { wohin: { x: 0, y: 0, entfernung: 30 }, dort: () => ({ aufSchirm: schirm }), aufSchirm: schirm, fahreZu: nichts, breite: 1600, hoehe: 900, massstab: 20, entfernung: 30 }, buehne: { kriegUnter: () => null }, ton: { spiele: nichts }, befiehl: spiel.befehl, tue: spiel.befehl, zeigeAn: nichts,
+  };
+  wurzel.querySelector = () => platz;
+  const tafel = new Tafel(l as unknown as Leitstand), [zettel, blatt] = ['fz-zettel', 'fz-blatt'].map(k => () => wurzel.alle(k).some(x => !x.hidden)), taste = (key: string) => tafel.taste({ key, shiftKey: false, target: {}, preventDefault: nichts } as unknown as KeyboardEvent);
+  tafel.aktualisiere();
+  return { l, tafel, zettel, blatt, taste, wurzel, text: () => wurzel.alle('fz-blatt').filter(x => !x.hidden).map(x => x.text).join(' ') };
+}
+
 describe('Höchstens ein Fenster auf einmal', () => {
-  /** Die echte Tafel an einem Leitstand, der nur das Nötigste kann */
-  function amTisch(p: Partie) {
-    const nichts = (): void => {}, spiel = neuesSpiel(1); expect(spiel.laden(alsText(p)).ok).toBe(true);
-    Object.assign(Element.prototype, { style: { setProperty: nichts }, prepend(this: Element, k: Element) { this.insertBefore(k, this.firstChild); }, offsetWidth: 0, offsetHeight: 0, offsetLeft: 0, offsetTop: 0 });
-    vi.stubGlobal('matchMedia', () => ({ matches: false })); vi.stubGlobal('requestAnimationFrame', nichts); vi.stubGlobal('getComputedStyle', () => ({ fontSize: '16px' })); vi.stubGlobal('window', new Element('window')); vi.stubGlobal('HTMLButtonElement', Element);
-    const wurzel = new Element('main'), platz = new Element('div'), schirm = () => ({ x: 800, y: 450, vorn: true }), l = {
-      spiel, wurzel, get lage() { return spiel.lage(); }, karte: spiel.karte(), einstellungen: { anhalten: true, satire: true }, mitreden: 'normal', akte: { offen: false }, menue: { offen: false }, ende: { offen: false }, buch: { offen: false }, warum: { wert: null }, leiste: { offen: null }, fensterOffen: false, bauTyp: null, stimmung: false,
-      auswahl: 0, werkwahl: null as string | null, get schautHin() { return !!this.auswahl || !!this.werkwahl; }, waehle(nr: number, werk: string | null = null) { this.auswahl = nr; this.werkwahl = werk; }, schlange: new Schlange(() => false, () => false, () => 0), ruhig: { matches: true }, maus: null, gefangen: null,
-      kamera: { wohin: { x: 0, y: 0, entfernung: 30 }, dort: () => ({ aufSchirm: schirm }), aufSchirm: schirm, fahreZu: nichts, breite: 1600, hoehe: 900, massstab: 20, entfernung: 30 }, buehne: { kriegUnter: () => null }, ton: { spiele: nichts }, befiehl: spiel.befehl, tue: spiel.befehl, zeigeAn: nichts,
-    };
-    wurzel.querySelector = () => platz;
-    const tafel = new Tafel(l as unknown as Leitstand), [zettel, blatt] = ['fz-zettel', 'fz-blatt'].map(k => () => wurzel.alle(k).some(x => !x.hidden)), taste = (key: string) => tafel.taste({ key, shiftKey: false, target: wurzel, preventDefault: nichts } as unknown as KeyboardEvent);
-    tafel.aktualisiere();
-    return { l, tafel, zettel, blatt, taste };
-  }
   const p = krieg((_, f) => !f.offen && f.takt > 60);
   it('geht der Ortszettel zu, sobald du ein Haus oder ein großes Werk ansiehst', () => {
     for (const [nr, werk] of [[3, null], [0, 'fernsehturm']] as const) {
@@ -156,6 +161,67 @@ describe('Höchstens ein Fenster auf einmal', () => {
       expect([blatt(), l.schautHin]).toEqual([true, false]);
     }
   });
+});
+
+describe('Selbst führen', () => {
+  const p = krieg((_, f) => schlachtort(f) >= 0 && !!f.offen), g = gelegenheit(p)!, kopie = (q = p): Partie => JSON.parse(JSON.stringify(q)) as Partie, feldzug = (q: Partie): Feldzug => q.krieg!.feldzug!;
+  const haupt = (e: Element): Element[] => e.alle('button').filter(k => ` ${k.getAttribute('class')} `.includes(' haupt '));
+  /** Leitstand, der nur mitschreibt, was in der Partie geschieht */
+  const stand = (q: Partie) => { const spiel = neuesSpiel(1), getan: string[] = []; expect(spiel.laden(alsText(q)).ok).toBe(true); return { spiel, getan, l: { spiel, befiehl: (b: Parameters<typeof spiel.befehl>[0]) => { const e = spiel.befehl(b); getan.push(`${b.art === 'krieg' ? b.befehl.art : b.art} ${e.ok}`); return e; }, sichere: () => { getan.push('gespeichert'); return null; } } }; };
+
+  it('sagt vorher, worum es geht, wie lange es dauert, was auf dem Spiel steht und wer es sonst macht', () => {
+    const { tu, rufe } = griff<Parameters<typeof davorblatt>[2]>(), e = bau(davorblatt(g, '', tu)), W = GEFECHTSWORTE.davor;
+    expect(e.text).toContain('acht Minuten'); expect(e.text).toContain(g.worum); expect(e.text).toContain(fuelle(W.sonst, { g: g.general })); expect(e.text).toContain('nur einmal'); expect(e.text).toContain(W.bricht); expect(e.text).not.toMatch(/undefined|NaN|\{\w+\}/);
+    expect(e.alle('li')).toHaveLength(g.wir); for (const v of g.leute) expect(e.text).toContain(v.name); expect(haupt(e)).toHaveLength(1);
+    knopf(e, 'weiter').onclick!(); knopf(e, 'doch').onclick!(); expect(rufe).toEqual([['weiter'], ['doch']]);
+    /* Wem Nachschub fehlt, steht mit der Stärke da, mit der er wirklich kämpft. */
+    const q = kopie(), matt = feldzug(q).verbaende[g.leute[0].nr]; matt.mangel = 4; const m = gelegenheit(q)!, v = m.leute.find(x => x.nr === matt.nr)!; expect(v.matt).toBe(true); expect(v.staerke).toBe(gefechtFuer(q)!.truppen![0]!.find(t => t.name === v.name)!.staerke); expect(bau(davorblatt(m, '', tu)).text).toContain(W.schwach);
+  });
+  it('bietet auch der Ortszettel an und die Karte des Generals, aber nur dort und nur solange es geht', () => {
+    const lage = kriegsbild(p)!, ort = lage.orte[g.ort], { tu, rufe } = griff<Parameters<typeof ortszettel>[1]>(), z = (q: Partie): Zettelstand => ({ ort, vorschau: vorschau(q, g.ort), halt: null, dran: false, hier: 0, wahl: 0, da: false, waehlbar: false, fehler: '' }), e = bau(ortszettel(z(p), tu));
+    expect(knopf(e, 'selbst').text).toContain(fuelle(GEFECHTSWORTE.hier, { o: g.name })); expect(haupt(e).length).toBeLessThanOrEqual(1); knopf(e, 'selbst').onclick!(); expect(rufe).toEqual([['selbst']]);
+    const q = kopie(); befiehl(q, g.befehl); expect(knopf(bau(ortszettel(z(q), tu)), 'selbst')).toBeUndefined();
+    const { tu: t2, rufe: r2 } = griff<Parameters<typeof generalskarte>[3]>(), k = bau(generalskarte(kriegsleiste(p)!, { ...ruhe, selbst: g }, null, t2)); knopf(k, 'selbst').onclick!(); expect(r2).toEqual([['selbst']]); expect(knopf(bau(generalskarte(kriegsleiste(p)!, ruhe, null, t2)), 'selbst')).toBeUndefined();
+  });
+
+  it('schickt der Knopf in der Frage noch nichts weg: erst das Blatt, dann das Gefecht, und „Doch der General“ legt die Frage wieder hin', () => {
+    for (const nummer of [String(kriegsfrage(p)!.wahl.length), 'f']) {
+      const { l, tafel, taste, text, wurzel } = amTisch(kopie()), frage = (): boolean => wurzel.alle('fz-antworten').length > 0; expect(frage()).toBe(true); vi.spyOn(performance, 'now').mockReturnValue(1e6);
+      taste(nummer); tafel.aktualisiere(); expect(text()).toContain(fuelle(GEFECHTSWORTE.davor.titel, { o: g.name })); expect([tafel.haelt, l.spiel.krieg.gelegenheit() === null, l.gefecht.offen]).toEqual([true, false, false]);
+      vi.spyOn(performance, 'now').mockReturnValue(1e6 + 5000); expect(tafel.zu()).toBe(true); tafel.aktualisiere(); expect(frage()).toBe(true); expect(l.spiel.krieg.frage()).not.toBeNull();
+      taste('f'); vi.spyOn(performance, 'now').mockReturnValue(1e6 + 9000); taste('Enter'); expect(l.gefecht.einsatz!.auftrag).toEqual(gefechtFuer(p));
+      /* Aus der Besprechung wieder heraus: Nichts ist verbraucht, und die Frage liegt noch da. */
+      l.gefecht.offen = false; l.gefecht.einsatz!.zurueck(''); tafel.aktualisiere(); expect(frage()).toBe(true); expect(l.spiel.krieg.gelegenheit()).not.toBeNull(); vi.restoreAllMocks();
+    }
+  });
+  it('geht das Gefecht nicht auf, steht der Grund auf dem Blatt und nichts ist verloren', () => {
+    const { l, tafel, taste, text } = amTisch(kopie()); vi.spyOn(performance, 'now').mockReturnValue(1e6); taste('f'); vi.spyOn(performance, 'now').mockReturnValue(1e6 + 2000); taste('Enter'); const e = l.gefecht.einsatz!;
+    l.gefecht.offen = false; e.zurueck(e.worte.fehler); tafel.aktualisiere(); expect(text()).toContain(e.worte.fehler); expect(l.spiel.krieg.gelegenheit()).not.toBeNull(); vi.restoreAllMocks();
+  });
+
+  it('beginnt erst mit dem ersten Schuss, speichert sofort, meldet den Stand und das Ende genau einmal', () => {
+    const { l, getan, spiel } = stand(p), danach: unknown[] = [], e = new Feldzugseinsatz(l as never, g, gefechtFuer(p)!, (...x) => danach.push(x)), k = neueSchlacht(e.auftrag);
+    e.melde(k); e.schliesse(k); expect(getan).toEqual(['gespeichert']); expect(spiel.krieg.gelegenheit()).not.toBeNull();
+    expect(e.beginne().ok).toBe(true); expect(e.beginne().ok).toBe(true); expect(getan.slice(1)).toEqual(['selbst true', 'gespeichert']); getan.length = 0;
+    imGefecht(k, 0, { art: 'general', an: true }); imGefecht(k, 0, { art: 'los' }); for (let i = 0; i < 300; i++) schritt(k); e.melde(k); e.melde(k); expect(getan).toEqual(['gefechtsstand true', 'gespeichert']); getan.length = 0;
+    imGefecht(k, 0, { art: 'aufgeben' }); e.schliesse(k); e.schliesse(k); e.melde(k); expect(getan).toEqual(['schlacht true', 'gespeichert']); e.zurueck(''); expect(danach).toHaveLength(1); expect(danach[0]).toMatchObject([{ gewonnen: false, abgebrochen: false, ort: g.ort, bis: 0 }, '']);
+    expect(spiel.krieg.gelegenheit()).toBeNull(); expect(spiel.krieg.liegengeblieben()).toBeNull();
+  });
+  it('zeigt danach auf einen Blick, was es gebracht hat, ohne zu feiern', () => {
+    for (const sieger of [0, 1] as const) {
+      const q = kopie(); befiehl(q, g.befehl); const vorher = gefechtsmoment(q)!; expect(vorher.leute.map(v => v.name)).toEqual(g.leute.map(v => v.name)); befiehl(q, { art: 'schlacht', ort: g.ort, sieger, verlust: [0.5, 0.5] }); const f = gefechtsfolge(q, vorher)!, e = bau(danachblatt(f, () => {}));
+      expect([f.gewonnen, f.von]).toEqual([!sieger, g.fortschritt[0]]); expect(f.bis).toBe(sieger ? 0 : g.fortschritt[1]); for (const v of f.leute) expect(v.staerke, v.name).toBeLessThan(v.vorher);
+      expect(e.alle('tr')).toHaveLength(1 + f.leute.length); expect(e.text).not.toMatch(/undefined|NaN|\{\w+\}|[Hh]urra|Triumph|!/); expect(e.text).toContain(f.gewonnen ? 'kommt weit voran' : 'abgebrochen'); expect(f.gefallen).toBeGreaterThan(0); expect(f.wille).toBeLessThan(0); expect(haupt(e)).toHaveLength(1);
+    }
+  });
+  it('wer mitten im Gefecht die Seite schließt, liest nach dem Laden, dass es verloren ist, und die Partie geht weiter', () => {
+    const q = kopie(); befiehl(q, g.befehl); befiehl(q, { art: 'gefechtsstand', verlust: [0.3, 0.1] }); const { l, tafel, text } = amTisch(q);
+    expect(text()).toContain(fuelle(GEFECHTSWORTE.danach.abgebrochen, { o: g.name })); expect(text()).toContain(GEFECHTSWORTE.danach.zaehlt); expect(tafel.haelt).toBe(true); expect(l.gespeichert).toBe(1); expect([l.spiel.krieg.liegengeblieben(), l.spiel.krieg.gelegenheit()]).toEqual([null, null]);
+    vi.spyOn(performance, 'now').mockReturnValue(1e9); expect(tafel.zu()).toBe(true); tafel.aktualisiere(); expect(text()).not.toContain(GEFECHTSWORTE.danach.zaehlt); vi.restoreAllMocks();
+    /* Solange das Gefecht selbst noch offen ist, rührt die Tafel es nicht an. */
+    const r = kopie(); befiehl(r, g.befehl); const t = amTisch(kopie()); t.l.spiel.laden(alsText(r)); t.l.gefecht.offen = true; t.tafel.aktualisiere(); expect(t.l.spiel.krieg.liegengeblieben()).not.toBeNull();
+  });
+  it('steht dein General auch in der Besprechung, mit deinen Verbänden', () => { const k = neueSchlacht(gefechtFuer(p)!); expect(besprechung(k, 0).general).toBe(g.general); expect(k.verbaende.filter(v => v.seite === 0).map(v => v.name)).toEqual(g.leute.map(v => v.name)); });
 });
 
 describe('Feierabend', () => {

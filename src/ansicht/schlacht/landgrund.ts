@@ -78,7 +78,7 @@ export function umland(g: Grundriss, bild: Stadtbild, dicht: number): BufferGeom
     /* Die Diagonale läuft quer zum Hang, sonst sieht man das Raster. */
     const q = [ort(x, y + 1), ort(x + 1, y + 1), ort(x + 1, y), ort(x, y)]; if ((x + y) % 2) { m.dreieck(q[0], q[1], q[2], f); m.dreieck(q[0], q[2], q[3], f); } else { m.dreieck(q[1], q[2], q[3], f); m.dreieck(q[1], q[3], q[0], f); }
     if (!wald) { if (mitte > 0.02 && streu(x, y, 66) < 0.12 * dicht) baum(m, ort(x + 0.5, y + 0.5), x * 91 + y, false); continue; }
-    for (let i = 0; i < 3; i++) if (streu(x, y, 67 + i) < 0.86 * dicht) { const u = x + 0.1 + 0.8 * streu(x, y, 70 + i), v = y + 0.1 + 0.8 * streu(y, x, 72 + i); baum(m, ort(u, v), x * 131 + y * 17 + i, streu(x, y, 74 + i) < 0.8); }
+    for (let i = 0; i < 3; i++) if (streu(x, y, 67 + i) < 0.74 * dicht) { const u = x + 0.1 + 0.8 * streu(x, y, 70 + i), v = y + 0.1 + 0.8 * streu(y, x, 72 + i); baum(m, ort(u, v), x * 131 + y * 17 + i, streu(x, y, 74 + i) < 0.8); }
   }
   const band = (a: { u: number; v: number; dx: number; dy: number }, von: number, bis: number, y: number, f: string): void => { const p = (k: number, s: number): [number, number, number] => ort(a.u + a.dx * k + (a.dy ? s : 0), a.v + a.dy * k + (a.dx ? s : 0), y); const q = [p(0, von), p(P, von), p(P, bis), p(0, bis)] as const; if ((a.dx || -a.dy) > 0) m.flaeche(q[3], q[2], q[1], q[0], f); else m.flaeche(q[0], q[1], q[2], q[3], f); };
   for (const a of ausfahrten(g, bild)) { band(a, -a.breit / 2 - 0.1, a.breit / 2 + 0.1, 0.012, a.weg ? WEG_RAND : BORD); band(a, -a.breit / 2, a.breit / 2, 0.017, a.weg ? WEG : STRASSE); }
@@ -89,7 +89,7 @@ export function umland(g: Grundriss, bild: Stadtbild, dicht: number): BufferGeom
   const geo = m.geometrie(); geo.computeVertexNormals(); return geo;
 }
 function baum(m: Modell, [x, y, z]: [number, number, number], nr: number, spitz: boolean): void {
-  const k = 0.85 + 0.5 * streu(nr, 3, 81), f = (spitz ? TANNEN : LAUB)[Math.floor(streu(nr, 5, 82) * (spitz ? 5 : 4))], w = streu(nr, 7, 83) * 2;
+  const k = 0.92 + 0.5 * streu(nr, 3, 81), f = (spitz ? TANNEN : LAUB)[Math.floor(streu(nr, 5, 82) * (spitz ? 5 : 4))], w = streu(nr, 7, 83) * 2;
   m.bei(x, y - 0.03, z, w, () => m.mal(k, () => spitz ? m.rohr(0, 0.03, 0, 0.17, 0, 0.4, f, 5).rohr(0, 0.22, 0, 0.12, 0, 0.34, aufhellen(f), 5) : m.klumpen(0, 0.06, 0, 0.19, 0.36, f, 4)));
 }
 const aufhellen = (hex: string): string => `#${[1, 3, 5].map(i => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * 1.14)).toString(16).padStart(2, '0')).join('')}`;
@@ -124,7 +124,7 @@ function weiteKanten(g: Grundriss, P: number): { a: Punkt; b: Punkt; land: Punkt
 }
 /** Hängt an die Wasserfläche des Plans die Stücke draußen an. Dort fließt es geradeaus weiter. */
 export function weitesWasser(g: Grundriss, P: number, geo: BufferGeometry): BufferGeometry {
-  const { breite: b, hoehe: h } = g.stadt, pos = [...geo.attributes.position.array], nah = [...geo.attributes.nah.array], n = 3, kanten = weiteKanten(g, P), zellen: Punkt[] = [];
+  const { breite: b, hoehe: h } = g.stadt, pos = [...geo.attributes.position.array], nah = [...geo.attributes.nah.array], n = 2, kanten = weiteKanten(g, P), zellen: Punkt[] = [];
   for (let y = -P; y < h + P; y++) for (let x = -P; x < b + P; x++) if ((x < 0 || x >= b || y < 0 || y >= h) && '~='.includes(weiter(g, x, y))) zellen.push([x, y]);
   const weit = (x: number, y: number): number => kanten.reduce((d, k) => Math.min(d, Math.hypot(x - Math.min(k.b[0], Math.max(k.a[0], x)), y - Math.min(k.b[1], Math.max(k.a[1], y)))), 9) * FELD;
   for (const [x, y] of zellen) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (const [a, e] of [[0, 1], [1, 1], [1, 0], [0, 1], [1, 0], [0, 0]]) { const u = x + (i + a) / n, v = y + (j + e) / n, [X, Z] = g.biege(u * FELD, v * FELD); pos.push(X, WASSER, Z); nah.push(weit(u, v)); }

@@ -7,7 +7,7 @@ import { funkklang, jubelt, KLANGREGEL, Klangwahl } from '../src/oberflaeche/gef
 import { Gefechtslauf, ortInRichtung } from '../src/oberflaeche/gefecht/lauf';
 import { brennpunkt, lagewort, leitzeile, zeitmarken } from '../src/oberflaeche/gefecht/rat';
 import * as texte from '../src/oberflaeche/gefecht/texte';
-import { alsText, BEFEHLSTEXTE, befiehl, DAUER, schlussbericht, SCHRITT, sprengungIn, type Befehlsart, type Ereignis, type Funkspruch, type Punkt, type Seite, verbandsansichten } from '../src/schlachtsicht';
+import { alsText, BEFEHLSTEXTE, befiehl, DAUER, menuetexte, schlussbericht, SCHRITT, sprengungIn, type Befehlsart, type Ereignis, type Funkspruch, type Gefechtsauftrag, type Punkt, type Seite, verbandsansichten } from '../src/schlachtsicht';
 
 const SEITEN: readonly Seite[] = [0, 1];
 const im = (wir: Seite, startwert = 7): Gefechtslauf => { const l = new Gefechtslauf(startwert, wir); l.beginne(); return l; };
@@ -70,6 +70,28 @@ describe('Ablauf des Gefechts', () => {
       expect(l.antworte(false).ok).toBe(true); l.vergehe(1); expect(l.k.takt).toBeGreaterThan(takt);
     }
     expect(gefragt).toBeGreaterThan(0);
+  });
+});
+
+describe('Ein Gefecht, das zählt', () => {
+  const auftrag = { startwert: 77, stadt: 'dreiwasser', general: 'Polterauer', truppen: [[{ art: 'infanterie', name: 'Ahorn', staerke: 90 }, { art: 'infanterie', name: 'Linde' }, { art: 'panzer', name: 'Ulme' }], [{ art: 'infanterie', name: 'Granit' }, { art: 'infanterie', name: 'Zollwache', staerke: 35 }]] } satisfies Gefechtsauftrag;
+  it('kommt mit eigener Stadt, eigenen Verbänden und eigenem General', () => {
+    const l = new Gefechtslauf(77, 0, auftrag); expect(l.stadt.name).toBe('Dreiwasser'); expect(l.eigene().map(v => [v.name, v.staerke])).toEqual([['Ahorn', 90], ['Linde', 100], ['Ulme', 100]]); expect(menuetexte(l.k).titel).toBe('Gefecht um Dreiwasser');
+    l.stelleAuf(); expect(l.planwege().length).toBeGreaterThan(0); l.beginne(); l.setzeGeneral(true); expect(leitzeile(l)!.zeile[0]).toBe('Polterauer führt.'); expect(new Gefechtslauf(7, 0).stadt.name).toBe('Wien');
+  });
+  it('„Dem General überlassen“ spielt in einem Zug zu Ende, genau wie wenn man ihm zusieht', () => {
+    for (const nach of [0, 90]) {
+      const a = new Gefechtslauf(77, 0, auftrag), b = new Gefechtslauf(77, 0, auftrag); for (const l of [a, b]) { l.beginne(); for (let i = 0; i < nach * 4; i++) { if (l.frage) l.antworte(false); l.vergehe(0.25); } }
+      a.ueberlasse(); b.setzeGeneral(true); zuEnde(b); expect(a.phase).toBe('ende'); expect(alsText(a.k)).toBe(alsText(b.k)); expect(a.gefuehrt).toBeCloseTo(b.gefuehrt, 0); expect(a.auswahl).toEqual([]);
+      const vorher = alsText(a.k); a.ueberlasse(); expect(alsText(a.k)).toBe(vorher);
+    }
+  });
+  it('auch mit offener Frage und in der Pause', () => {
+    for (let start = 1; start < 30; start++) {
+      const l = new Gefechtslauf(start, 0, auftrag); l.beginne(); for (let i = 0; i < DAUER * 4 && !l.frage && l.phase === 'gefecht'; i++) { if (i % 20 === 0) l.nachPlan(); l.vergehe(0.25); } if (!l.frage) continue;
+      l.pause = true; l.ueberlasse(); expect(l.phase).toBe('ende'); return;
+    }
+    throw new Error('Nie eine Frage');
   });
 });
 

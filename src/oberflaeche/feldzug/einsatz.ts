@@ -11,10 +11,10 @@ export class Feldzugseinsatz implements Einsatz {
   private folge: Gefechtsfolge | null = null;
 
   constructor(private readonly leitstand: Pick<Leitstand, 'spiel' | 'befiehl' | 'sichere'>, private readonly g: Gelegenheit, readonly auftrag: Gefechtsauftrag, private readonly danach: (folge: Gefechtsfolge | null, hinweis: string) => void) {
-    const W = GEFECHTSWORTE, { menue: M, bericht: B } = W, satz = (t: string): string => fuelle(t, { o: g.name, g: g.general });
+    const W = GEFECHTSWORTE, { menue: M } = W, satz = (t: string): string => fuelle(t, { o: g.name, g: g.general });
     this.worte = {
       zurueck: W.zurueck, zurueckFolge: M.zurueckFolge, los: W.los, general: M.general, generalFolge: satz(M.generalFolge), generalSicher: M.generalSicher, abbrechen: M.abbrechen, abbrechenFolge: satz(M.abbrechenFolge), abbrechenSicher: M.abbrechenSicher,
-      akte: B.akte, karte: B.karte, folge: gewonnen => satz(gewonnen ? W.gewonnen : W.verloren), fehler: satz(W.fehler),
+      karte: W.karte, folge: gewonnen => satz(gewonnen ? W.gewonnen : W.verloren), fehler: satz(W.fehler),
     };
   }
   private sende(befehl: Gelegenheit['befehl']): Ergebnis { return this.leitstand.befiehl({ art: 'krieg', befehl }); }
