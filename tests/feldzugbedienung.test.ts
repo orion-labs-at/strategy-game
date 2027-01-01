@@ -210,7 +210,7 @@ describe('Selbst führen', () => {
   it('zeigt danach auf einen Blick, was es gebracht hat, ohne zu feiern', () => {
     for (const sieger of [0, 1] as const) {
       const q = kopie(); befiehl(q, g.befehl); const vorher = gefechtsmoment(q)!; expect(vorher.leute.map(v => v.name)).toEqual(g.leute.map(v => v.name)); befiehl(q, { art: 'schlacht', ort: g.ort, sieger, verlust: [0.5, 0.5] }); const f = gefechtsfolge(q, vorher)!, e = bau(danachblatt(f, () => {}));
-      expect([f.gewonnen, f.von]).toEqual([!sieger, g.fortschritt[0]]); expect(f.bis).toBe(sieger ? 0 : g.fortschritt[1]); for (const v of f.leute) expect(v.staerke, v.name).toBeLessThan(v.vorher);
+      expect([f.gewonnen, f.von]).toEqual([!sieger, g.fortschritt[0]]); expect(f.bis).toBe(sieger ? 0 : g.fortschritt[1]); for (const v of f.leute) expect(v.staerke, v.name).toBeLessThan(v.vorher); /* Im Gefecht verlor vielleicht nur einer. Warum hier alle weniger haben, steht dabei. */ expect(e.text).toContain(fuelle(GEFECHTSWORTE.danach.verteilt, { g: f.general })); expect(bau(danachblatt({ ...f, leute: f.leute.map(v => ({ ...v, staerke: v.vorher })) }, () => {})).text).not.toContain('Lücken');
       expect(e.alle('tr')).toHaveLength(1 + f.leute.length); expect(e.text).not.toMatch(/undefined|NaN|\{\w+\}|[Hh]urra|Triumph|!/); expect(e.text).toContain(f.gewonnen ? 'kommt weit voran' : 'abgebrochen'); expect(f.gefallen).toBeGreaterThan(0); expect(f.wille).toBeLessThan(0); expect(haupt(e)).toHaveLength(1);
     }
   });

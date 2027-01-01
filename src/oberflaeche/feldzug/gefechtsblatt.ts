@@ -29,7 +29,7 @@ export function danachblatt(f: Gefechtsfolge, weiter: () => void): HTMLElement {
     h('div', { class: 'fz-weg' }, h('small', {}, fuelle(N.stand, worte)), h('b', {}, fuelle(f.gewonnen ? N.vonBis : N.vonWeg, { a: f.von, b: f.bis })),
       h('span', { class: 'fz-balken', role: 'img', 'aria-label': fuelle(f.gewonnen ? N.vonBis : N.vonWeg, { a: f.von, b: f.bis }) }, h('i', { class: 'wir', style: `width:${f.gewonnen ? f.von : 0}%` }), h('i', { class: f.gewonnen ? 'neu' : 'verloren', style: `left:${f.gewonnen ? f.von : 0}%;width:${f.gewonnen ? f.bis - f.von : f.von}%` }))),
     h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, N.verband), h('th', { scope: 'col' }, N.vorher), h('th', { scope: 'col' }, N.jetzt))),
-      h('tbody', {}, ...f.leute.map(v => h('tr', {}, h('th', { scope: 'row' }, artbild(v.art), v.name), h('td', {}, String(v.vorher)), h('td', { class: v.staerke < v.vorher ? 'weniger' : '' }, v.staerke ? String(v.staerke) : N.weg))))),
+      h('tbody', {}, ...f.leute.map(v => h('tr', {}, h('th', { scope: 'row' }, artbild(v.art), v.name), h('td', {}, String(v.vorher)), h('td', { class: v.staerke < v.vorher ? 'weniger' : '' }, v.staerke ? String(v.staerke) : N.weg))))), f.leute.some(v => v.staerke < v.vorher) && h('small', {}, fuelle(N.verteilt, worte)),
     h('dl', {}, ...f.gefallen > 0 ? zeile(N.gefallen, fuelle(N.etwa, { n: ganz(f.gefallen) })) : [], ...f.wille < 0 ? zeile(N.wille, `−${String(-f.wille).replace('.', ',')}`) : []),
     h('p', { class: 'fz-sonst' }, fuelle(f.faellt ? N.rueckt : f.gewonnen ? N.weiter : N.ruht, worte)),
     h('footer', { 'data-merk': 'fuss' }, h('button', { class: 'taste haupt', 'data-merk': 'weiter', onclick: weiter }, N.knopf, h('kbd', { title: 'Enter' }, '⏎'))));
