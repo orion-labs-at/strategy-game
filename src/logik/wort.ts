@@ -30,7 +30,7 @@ export function wortMonat(p: Partie, s: Staat): void {
   if (!a || !w || monat(p) < w.bis) return;
   const gilt = wortGilt(p, s, w), { titel } = VERSPRECHEN[w.was], { wert, grund, text } = WORT[gilt ? w.hielt ? 'gilt' : 'spaet' : 'vorbei'];
   delete a.wort;
-  if (!gilt && !w.hielt) return;
+  if (!gilt && !w.hielt) return void melde(p, s.nr, fuelle(WORT.nie, { titel }), 'info');
   if (gilt) zaehleErfolg(s); else q.glaubwuerdig = klemme(q.glaubwuerdig + WORT.glaube, 0.1, 1);
   stoss(s, grund, wert);
   melde(p, s.nr, fuelle(text, { titel }), gilt ? 'gut' : 'warnung');

@@ -3,7 +3,7 @@ import { gebaeudeWerte } from '../werte/gebaeude';
 import { briefwerte } from '../werte/leserbriefe';
 import { GRUPPEN, GRUPPENLISTE, type Gruppe } from '../werte/politik';
 import { SPIELER } from '../werte/staaten';
-import { bezirksworte, fuelle, innen } from '../werte/themen';
+import { bezirksworte, fuelle, innen, ohneAkte } from '../werte/themen';
 import { WAREN } from '../werte/waren';
 import { bezirkVon } from './bezirke';
 import { betriebsart } from './kennzahlen';
@@ -45,7 +45,7 @@ export function buerger(p: Partie, nr: number): Buerger | null {
   if (g.typ === 'wohnhaus') gruppe = GRUPPENLISTE.find(x => (rest -= b.anteile[x]) < 0) ?? 'arbeiter';
   const frau = wurf(2) < 0.55;
   const berufe = BERUFE[gruppe][g.typ] ?? BERUFE[gruppe].allgemein;
-  const nachhall = b.nachhall.map((x): Ursache => ({ thema: x.thema ? 'gegenseite' : 'ereignis', text: x.text, wert: x.wert[gruppe] ?? 0, name: x.text }));
+  const nachhall = b.nachhall.map((x): Ursache => ({ thema: x.thema ? 'gegenseite' : 'ereignis', text: x.text, wert: x.wert[gruppe] ?? 0, name: ohneAkte(x.text) }));
   // Wer hier arbeitet, klagt nicht über fehlende Arbeit, und wer auf einem Hof steht, nicht über fehlende Höfe.
   const passt = (u: Ursache) => u.wert > 0 || g.typ === 'wohnhaus' || !(u.thema === 'arbeitslos' || u.thema === 'hoefe');
   const gruende = [...ursachen(p, s)[i][gruppe], ...nachhall].filter(u => Math.abs(u.wert) >= R.ab && passt(u) && MEINUNGEN[u.thema][u.wert > 0 ? 'gut' : 'schlecht']).sort((x, y) => Math.abs(y.wert) - Math.abs(x.wert)).slice(0, R.gruende);

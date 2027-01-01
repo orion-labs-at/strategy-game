@@ -40,6 +40,8 @@ export type Thema = keyof typeof THEMEN;
 
 /** So steht eine beantwortete Akte unter den Gründen für die Stimmung. Nur „Das Brot wird teurer +5“ versteht niemand. */
 export const aktengrund = (titel: string): string => `Akte: ${titel}`;
+/** So redet, wer nicht im Büro sitzt. */
+export const ohneAkte = (grund: string): string => grund.replace(/^Akte: /, '');
 
 const VORWORT: Partial<Record<string, string>> = { Rheinland: 'im', Ruhrgebiet: 'im', 'Pariser Becken': 'im', 'Mälaren': 'am' };
 /** „im Ruhrgebiet“, aber „in Bayern“ */

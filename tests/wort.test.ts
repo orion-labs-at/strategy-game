@@ -75,8 +75,9 @@ describe('Ein Jahr nach der Wahl', () => {
     expect([WORT.gilt.wert, WORT.vorbei.wert, WORT.spaet.wert]).toEqual([3, -6, 4]);
   });
   it('kostet nichts mehr, wer es schon gebrochen hat und es dabei lässt', () => {
-    const [p] = gewonnen(), vorher = p.meldungen.length, [q, s] = einJahrSpaeter('keineSteuer', 60, false, steuern(25));
-    expect([q.meldungen.length, q.chronik.some(x => x.anlass === 'gebrochen'), s.politik.glaubwuerdig]).toEqual([vorher, false, 0.8]);
+    const [q, s] = einJahrSpaeter('keineSteuer', 60, false, steuern(25));
+    expect(q.meldungen.at(-1)!.text).toBe('Ein Jahr nach der Wahl, und immer noch nicht wahr: Keine neue Steuer. Mehr kostet es dich nicht.');
+    expect([q.meldungen.at(-1)!.art, q.chronik.some(x => x.anlass === 'gebrochen'), s.politik.glaubwuerdig]).toEqual(['info', false, 0.8]);
   });
   it('bleibt fertig, was einmal fertig war, und nachholen lässt es sich auch', () => {
     for (const was of WORT.einmal) {

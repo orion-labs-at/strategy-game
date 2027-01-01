@@ -24,7 +24,7 @@ import * as brieftexte from '../src/werte/leserbriefe';
 import * as politiktexte from '../src/werte/politik';
 import * as radiotexte from '../src/werte/radio';
 import * as schnapstexte from '../src/werte/schnapsideen';
-import { THEMEN } from '../src/werte/themen';
+import { aktengrund, THEMEN } from '../src/werte/themen';
 import * as titeltexte from '../src/werte/titel';
 import * as vereinstexte from '../src/werte/vereine';
 import { WARENLISTE } from '../src/werte/waren';
@@ -457,6 +457,12 @@ describe('Abfragen für die Anzeige', () => {
       const { grund, gruppe } = leute[i];
       if (grund) expect(warumImBezirk(p, p.bezirk[g.feld], gruppe), leute[i].meinung).toContain(grund.text);
     });
+    // Auf der Straße sagt niemand „Akte“.
+    const q = structuredClone(p);
+    for (const b of q.staaten[0].bezirke) b.nachhall = [{ text: aktengrund('Es ist Kuchen übrig'), wert: { arbeiter: 40, bauern: 40, unternehmer: 40 } }];
+    const kuchen = haeuser.map(g => buerger(q, g.nr)!.meinung);
+    expect(kuchen.join()).toContain('Es ist Kuchen übrig');
+    expect(kuchen.join()).not.toContain('Akte');
     expect(haeuser.map(g => buerger(land(3), g.nr))).toEqual(leute);
     expect(haeuser.map(g => buerger(land(4), g.nr)!.name)).not.toEqual(leute.map(b => b.name));
     spiele(p, 4);

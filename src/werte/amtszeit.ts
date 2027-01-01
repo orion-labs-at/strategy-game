@@ -199,6 +199,8 @@ export const WORT = {
   gilt: { wert: 3, grund: 'Dein Wort gilt noch', text: 'Du hattest es versprochen, und es gilt noch: {titel}.' },
   vorbei: { wert: -6, grund: 'Dein Wort galt nur kurz', text: 'Vor einem Jahr versprochen, heute nicht mehr wahr: {titel}.' },
   spaet: { wert: 4, grund: 'Dein Wort, spät gehalten', text: 'Spät, aber gehalten: {titel}.' },
+  /** Gebrochen und dabei geblieben. Bezahlt ist das seit der Wahl. */
+  nie: 'Ein Jahr nach der Wahl, und immer noch nicht wahr: {titel}. Mehr kostet es dich nicht.',
   /** In der Zeitleiste, je nachdem, ob es am Wahltag gehalten war */
   termin: { hielt: 'Ein Jahr nach der Wahl: Gilt „{titel}“ noch?', brach: 'Ein Jahr nach der Wahl: Ist „{titel}“ nachgeholt?' },
   steht: 'Stand heute hältst du es.', wackelt: 'Stand heute nicht. {text} Sonst kostet es dich {n} Punkte bei allen.', offen: 'Noch nicht erfüllt. {text}',
