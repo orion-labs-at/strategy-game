@@ -313,7 +313,8 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 | Schnapsideen | 10, mit 13 Nachspielen | keine |
 | Wahlkampf, Wahl und Umsturz | ja | ja |
 | Gegenkandidatur: drei Figuren, Vorwürfe, Reden, Reiter „Wahlkampf“, Podest auf der Karte, Radioduell, Zeitung, Nachspiel | ja | nein |
-| Kabinett: drei Stühle, neun Personen, elf Aufgaben, sechs Richtlinien, Treue, Akten nach Zuständigkeit, eine Sitzung | ja | nein |
+| Kabinett: drei Stühle, neun Personen, 17 Aufgaben, sechs Richtlinien, Treue, Akten nach Zuständigkeit, eine Sitzung | ja | nein |
+| Zweite Amtszeit: Vereidigung, drei große Werke, Wunschzettel, drei große Fragen, eigene Armee, Urteil im Geschichtsbuch | ja | nur das Urteil |
 | Handel | Weltmarkt mit festen Aufschlägen | acht Staaten, Verträge, Fracht |
 | Regionen, Projekte, Rangliste, andere Staaten | nein | ja |
 | Staatsziele | 6 | 8, mit Ansehen als Lohn |
@@ -323,7 +324,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 27). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt. Stadtschlacht darin, Vorlauf und Folgen für das Land fehlen noch. Bis dahin beginnt in der gewöhnlichen Partie kein Krieg.
 
-**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Armeen und Krieg in der gewöhnlichen Partie (4), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
+**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Krieg in der gewöhnlichen Partie (4, eine eigene Armee gibt es dort seit der zweiten Amtszeit, gekämpft wird mit ihr noch nicht), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
 
 **Was gemessen ist**
 
@@ -690,6 +691,8 @@ Außerhalb des Wahlkampfs gibst du jederzeit ein Versprechen, immer nur eines. E
 | Arbeit für alle | höchstens 10 % ohne Arbeit sind |
 | Volle Regale | 80 % der gewünschten Güter im Laden liegen |
 
+Nach dem ersten Wahlsieg zählt jedes gehaltene Versprechen nur einmal je Amtszeit. Ein zweites Mal lässt es sich erst nach der nächsten Wahl geben.
+
 Wer sein Wort bricht, dem glauben die Leute beim nächsten Mal weniger. Dann ist der erste Vorschuss kleiner. Mit gehaltenen Versprechen und mit der Zeit kommt die Glaubwürdigkeit zurück.
 
 ### Wahlkampf
@@ -945,7 +948,7 @@ Du handelst mit einem namenlosen Weltmarkt. Einkaufen kostet 125 % des Weltpreis
 | Nahrung | 80 | 1,30 | 1,63 | 0,91 | 20 |
 | Güter | 12 | 3,20 | 4,00 | 2,24 | 10 |
 
-Nach dem ersten Wahlsieg liefert der Weltmarkt bis zu 30 Güter und 14 Stahl im Monat, mehr dazu in Kapitel 26.
+Nach dem ersten Wahlsieg liefert der Weltmarkt bis zu 30 Güter und 14 Stahl im Monat, mehr dazu in Kapitel 26. Reicht das Geld dann nicht für alles, geht bei Hunger die Nahrung vor und bei Kälte die Kohle. Was deshalb liegen bleibt, steht im Handelsblatt mit „Kasse war leer“.
 
 - **Regel je Ware:** kaufen bis zu einer Menge oder verkaufen ab einer Menge, auf Wunsch mit Preisgrenze. Gehandelt wird am Monatsende
 - **Preise:** Sie bewegen sich im Monat um 30 % auf ihr Ziel zu, dazu kommt ein Zufall von 2 %, damit die Kurve lebt. Er entscheidet nichts. Wer dauernd viel kauft oder verkauft, verschiebt den Preis gegen sich, höchstens um 25 %. Untergrenze ist die Hälfte, Obergrenze das 2,6-Fache des üblichen Preises
@@ -971,6 +974,10 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Jeder Vorschlag bekommt Punkte: Nutzen geteilt durch die Wurzel des Aufwands. Ein Prozentpunkt Zustimmung im ganzen Land zählt 5
 - Sie nennt den stärksten Grund für Ärger mit Zahl und sagt, welchem Staatsziel ein Rat hilft
 - Ist der Strom rot, steht er bei ihr oben, außer etwas anderes eilt: „Der Strom fällt aus“, dazu, ob Kohle, Arbeiter oder ein Kraftwerk fehlen. Das gilt auch, wenn ein Minister dafür zuständig ist oder du die Wahl heute gewinnen würdest
+- **Nie „Es läuft“, wenn oben etwas rot ist.** Dann nennt sie den dringendsten Grund und was hilft, auch beim Regler „Wenig“
+- **Eine Niederlage sieht sie kommen.** Nach dem ersten Wahlsieg rechnet sie jeden Monat vor, was von der Stimmung heute bis zur Wahl noch abklingt und welcher Wunsch noch dazukommt (`logik/wahlsorge.ts`). Reicht das nicht für die Hälfte der Stimmen, sagt sie es ruhig in ihrer Karte und in der Wahlzeile der Zeitleiste, nennt den teuersten Posten und den einen Schritt, der am meisten hilft. Ein Fenster öffnet sich dafür nie. Ein gebrochenes oder wackelndes Wort und ein naher Umsturz gehen vor
+- **Der eine Schritt ist oft ein Knopf:** Kann der zuständige Minister helfen und hat er gerade nichts zu tun, schickst du ihn mit einem Klick los („Brosig soll sich kümmern“). Ist er schon dran, steht das da. Drückt eine Steuer, bietet sie an, sie um eine Stufe zu senken, wenn die Kasse das bis zur Wahl trägt. Kann gerade niemand helfen und es eilt (Hunger, Kälte, Strom, Umsturz oder eine verlorene Wahl in den nächsten 12 Monaten), nennt sie dazu etwas, das du selbst tun kannst und bezahlen könntest. Geht gerade das Geld aus, rät sie zu keiner Ausgabe
+- **Zurück nach einer Niederlage:** Vor jeder Wahl entstehen zwei eigene Stände, einer ein Jahr und einer einen Monat davor. Fehlen am Wahlabend mindestens 4 Punkte, führt der Knopf zum früheren, denn das holt in einem Monat niemand auf
 - Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 5 Monaten vorher zu Besuchen, also von der ersten Rede an. Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch 1,6-fach
 - Tritt jemand gegen dich an, erklärt sie es einmal. Danach zählt, was einen offenen Vorwurf erledigt, 1,5-fach und kommt mit auf den Tisch. Zu einem Zeugen schickt sie dich ab 6 Monaten vor der Wahl, sein Bezirk zählt 1,6-fach. Auch das Versprechen der Gegenseite selbst zu beschließen rät sie, wenn die Mehrheit sicher ist, das Geld reicht und noch vor der Wahl abgestimmt wird, also bis 4 Monate vorher. Jede Rede, die danach noch kommt, zählt dabei 0,3 Punkte. Nie handelt mehr als ein Rat von der Gegenseite, und das Hinfahren geht vor: Wartet eine Rede auf dich, bekommt das Beheben solange keinen Vorrang. Wirft sie dir eine Steuer vor, kommt genau diese Steuer zuerst dran
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
@@ -1129,7 +1136,7 @@ Fett ist, wen die Beraterin vorschlägt. Diese drei fangen mit 70 Treue an, alle
 - **Weitblick:** Finanzminister schauen je Punkt Können 2 Monate voraus, ob die Kasse reicht. Neue Gesetze und niedrigere Steuern gibt es nur, wenn danach noch 55 Geld im Monat übrig bleiben
 - **Zugesagte Gesetze:** Wartet jemand am Tisch auf ein versprochenes Gesetz, bringt Inneres es mit „Mach du“ 5 Monate nach der Einstellung selbst ein, wenn du es bis dahin nicht getan hast. Vorher kommt kein anderes dazwischen, und niemand senkt von sich aus Steuern, denn das Land braucht das Geld dafür. Wer Inneres „Bring ein Gesetz durch“ aufträgt, bekommt zuerst das versprochene
 - **Du kannst widersprechen:** Bringt jemand ein Gesetz ein, meldet er sich mit den Kosten. Zurückziehen geht, solange es beraten wird
-- **Deine Hand geht vor:** Steuern und Handelsregeln, die du selbst gestellt hast, fasst 6 Monate lang niemand an, außer es drängt. Weggeräumt werden nur Trümmer, nie ein Haus
+- **Deine Hand geht vor:** Steuern und Handelsregeln, die du selbst gestellt hast, fasst 6 Monate lang niemand an, außer es drängt. Nach dem ersten Wahlsieg merken sie sich deine Steuersätze dauerhaft: Wer sie ändern will, fragt vorher, auch bei „Mach du“. Die Arbeit ruht deshalb nicht, und sagst du einen Monat lang nichts, macht er es so. Das steht in seiner Frage dabei. Weggeräumt werden nur Trümmer, nie ein Haus
 - **Ohne Kraft oder Geld** bleibt ein Vorhaben liegen. Dann, und nur wenn es drängt, meldet sich die Beraterin wieder bei dir
 
 **Drei Stufen je Stuhl:** „Mach du“ handelt ohne zu fragen. „Frag mich“ legt jedes Vorhaben erst vor. Ohne Antwort verfällt die Frage nach einem Monat, ein Nein gilt 6 Monate lang für dieselbe Sache, und beides kostet nur 8 Kraft und keine Treue. „Das mache ich selbst“ hält still.
@@ -1221,11 +1228,11 @@ Sitzt jemand am Aufbau, kommt statt einer Akte je Stadt eine einzige Grundsatzfr
 
 ### Lagebericht und Beraterin
 
-- **Sprechblasen:** Über den drei Gesichtern steht höchstens eine. Es redet immer der Minister selbst, das Eiligste zuerst: Er fragt dich, er ist gegangen oder denkt ans Aufhören, etwas Abgemachtes läuft ab (ein Besuch in 2, ein Gesetz in 7 Monaten), die Kasse reicht keine 3 Monate mehr, er hat ein Gesetz eingebracht, dein Wort an das Land läuft in 5 Monaten ab, eine Aufgabe ist geschafft oder verfehlt, er wartet seit Monaten auf eine. Der Knopf führt gleich dorthin, wo es zu lösen ist: zur Aufgabenwahl, zu den Gesetzen, zum Besuch oder an den Tisch
+- **Sprechblasen:** Über den drei Gesichtern steht höchstens eine. Es redet immer der Minister selbst, das Eiligste zuerst: Er fragt dich, er ist gegangen oder denkt ans Aufhören, etwas Abgemachtes läuft ab (ein Besuch in 2, ein Gesetz in 7 Monaten), die Kasse reicht keine 3 Monate mehr, er hat ein Gesetz eingebracht, dein Wort an das Land läuft in 5 Monaten ab, eine Aufgabe ist geschafft oder verfehlt, er wartet seit Monaten auf eine. Nach dem ersten Wahlsieg meldet er auch, wenn er eine Steuer erhöht, deinen Einkauf beendet oder eine teure Akte für dich beantwortet hat, und 2 Monate nach der Wahl, dass noch kein großes Werk gewählt ist. Der Knopf führt gleich dorthin, wo es zu lösen ist: zur Aufgabenwahl, zu den Gesetzen, zum Besuch oder an den Tisch
 - **Eine nach der anderen:** Akten, Blasen, Berichte, Zeitung, Post und Rat stehen in einer Schlange mit 6 Sekunden Abstand. Was eilt, geht vor. Solange du einen Minister ansiehst, warten gewöhnliche Akten. Solange eine Akte offen ist, schweigen die Minister. Eine Schlagzeile ist nach einem Monat alt und kommt nicht mehr
 - **Wahlabend:** Er zählt die geschafften Aufgaben und nennt zum teuersten Ärger auch die Aufgabe, die dagegen hilft
 - **Abgemacht:** Was du bei der Einstellung zugesagt hast und was du dem Land versprochen hast, steht mit Stand und Rest der Zeit auf der Karte des Ministers, der es halten kann
-- **Lagebericht:** alle 3 Monate, nach dem ersten Wahlsieg alle 6, je Minister eine Zeile, das Schwerste oben. „Alles nachlesen“ schlägt am Tisch den ganzen Bericht auf. Ab 400 Geld in der Kasse sagt Finanzen, wofür du es ausgeben kannst
+- **Lagebericht:** alle 3 Monate, nach dem ersten Wahlsieg alle 6, je Minister eine Zeile, das Schwerste oben. „Alles nachlesen“ schlägt am Tisch den ganzen Bericht auf. Ab 400 Geld in der Kasse sagt Finanzen, wofür du es ausgeben kannst. Der Bericht bleibt 20 Sekunden liegen, und solange der Zeiger darauf steht
 - **Die Beraterin** legt dir nur noch vor, wofür kein Minister da ist, Dringendes, für das einem Kraft oder Geld fehlt, und alles, was dein Wort an das Land einlöst. Nach einem Staatsziel fragt niemand mehr, solange ein Stuhl besetzt ist, dafür gibt es die Aufgaben. Ein laufendes Ziel läuft weiter
 - **Alte Spielstände** haben keine Minister und laufen weiter wie bisher. Mit der ersten Ernennung gilt „Normal“, und eine Meldung sagt es
 
@@ -1404,7 +1411,7 @@ Eines je Amtszeit, höchstens drei in einer Partie, und erst wieder nach dem nä
 - **Rat:** Empfohlen wird das günstigste Werk, aber nur, wenn das Geld dafür da ist. Reicht es für keines, steht am günstigsten, was es kostet, wie viel fehlt und in welchem Monat es reicht, wenn es so weitergeht wie zuletzt
 - **Halber Vorteil** nach drei Stufen, der ganze am Ende
 - **Beifall:** je Stufe 1,5 Punkte bei allen, für das fertige Werk 5. Beides klingt ab. Anhalten und Weiterbauen bringt nichts
-- **Stolz:** Steht das Werk, sind alle Gruppen bis zum nächsten Wahltag um 4 Punkte zufriedener. Wer in den ersten acht Monaten beginnt, nimmt das in die Wahl mit. Steht der Kran zu lange still, kommt es zu spät
+- **Stolz:** Steht das Werk, sind alle Gruppen bis zum nächsten Wahltag um 4 Punkte zufriedener. Auf der Karte steht er getrennt vom dauernden Vorteil, am fertigen Werk mit dem Monat, in dem er endet. Wer in den ersten acht Monaten beginnt, nimmt das in die Wahl mit. Steht der Kran zu lange still, kommt es zu spät
 - **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Escape legt sie weg wie „Später“. Nach dem Schnitt fährt die Kamera so weit zurück, dass das ganze Werk zu sehen ist, und 18 Sekunden lang legt sich keine Akte darüber, bei jedem Tempo. Auf der Karte wird in jedem Fall gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen. **Im Krieg und einen Monat danach ruht die Einweihung:** kein Band, keine Glocken, keine Karte. Das Werk ist fertig und bringt, was es bringt, die Blätter melden es nüchtern, jedes in eigenen Worten. Die zwei Monate zählen erst, wenn wieder gefeiert werden darf
 - **Platz:** höchstens 8 Felder vom Stadtkern, im selben Bezirk, nicht auf Bodenschätzen oder Wegen. Wald wird gerodet. Danach baut dort niemand mehr, auch kein Minister. Gibt es keinen Platz, fehlt nur dieses eine Werk
 - **Regler „Wenig“:** Hast du nach 6 Monaten nichts gewählt, beginnt der Minister für Wirtschaft mit dem günstigsten
@@ -1421,13 +1428,15 @@ Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Mona
 
 Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor der Wahl bringt es höchstens ein Sechstel.
 
-Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balken mit einem Strich beim Soll, die Zahl von heute, was hilft und, wenn der passende Minister es übernehmen kann, ein Knopf dafür mit seiner Schätzung. Hat er schon eine Aufgabe, steht dabei, welche er liegen lässt und ob das ein Versprechen bricht. Geht es gerade nicht, bleibt der Knopf stehen und nennt den Grund. Den Wunsch nach freien Samstagen kann er nur anstoßen: Er bringt ein Gesetz ein, das den Leuten gefällt, das muss nicht die Arbeitszeit sein. Der sichere Weg führt über das Blatt Gesetze.
+Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balken mit einem Strich beim Soll, die Zahl von heute, was hilft und, wenn der passende Minister es übernehmen kann, ein Knopf dafür mit seiner Schätzung. Hat er schon eine Aufgabe, steht dabei, welche er liegen lässt und ob das ein Versprechen bricht. Geht es gerade nicht, bleibt der Knopf stehen und nennt den Grund. Ist ein Wunsch offen, steht dabei, wie viele Punkte er heute kostet und wie viele, wenn er voll zählt. Die Zahl von heute steht auch auf der Karte der passenden Aufgabe. Den Wunsch nach freien Samstagen kann er nur anstoßen: Er bringt ein Gesetz ein, das den Leuten gefällt, das muss nicht die Arbeitszeit sein. Der sichere Weg führt über das Blatt Gesetze.
 
 ### Aufgaben nach dem Sieg
 
 - **Volle Läden** löst „Volle Schaufenster“ ab. Gemessen wird, was bei den Leuten ankommt, nicht, was die Werke herstellen. Der Minister baut entlang der Kette, also Fabrik, Stahlwerk oder Erzmine, je nachdem, was gerade fehlt
 - **Einkauf:** Der Weltmarkt liefert dir jetzt bis zu 30 Güter und 14 Stahl im Monat statt 10 und 6. Mit dieser Aufgabe kaufen die Minister dort groß ein und lassen 50 Geld in der Kasse. Ohne sie bleiben sie sparsam. Die Beraterin rät dir dazu, solange weniger als 70 von 100 Wünschen im Laden liegen und mehr als 90 Geld da sind
 - **Eine volle Kasse macht Tempo:** Ab 150 Geld geht jedes Vorhaben in die Aufgabe, nicht nur jedes zweite, und kostet 20 Kraft statt 30. „Ein Dach für alle“ baut dann nur noch Häuser
+- **Freie Samstage bleiben:** Nach dem ersten Wahlsieg rät niemand mehr zu längerer Arbeitszeit, und kein Minister bringt ein solches Gesetz ein
+- **Letzte Gelegenheit:** Ist in zwei Monaten nichts mehr bis zur Wahl zu schaffen, steht das unter den Aufgaben
 - **Noch einmal:** „Volle Läden“ und „Ein Dach für alle“ gibt es schon nach 3 Monaten wieder. Auf dem Knopf steht, ab wann
 
 ### Die großen Fragen
@@ -1445,7 +1454,7 @@ Drei Fragen kommen in dieser Partie genau einmal, immer nach dem ersten Wahlsieg
 - **Vorrang:** Ab dem Monat, in dem ein Fenster aufgeht, wird nichts anderes angekündigt, bis die Frage da war. Nur ein Radioduell oder der Abstand von 2 Monaten zur letzten Akte kann sie um ein paar Wochen aufhalten
 - **Nicht zur Unzeit:** In den letzten 6 Monaten vor der Wahl kommt keine. Wird geschossen oder mobil gemacht, warten alle, auch eine schon angekündigte. Der Aufschwung wartet auch, solange gehungert oder gefroren wird
 - **Alter Spielstand:** Die Fenster zählen ab dem Tag des Ladens. Sind es weniger als 24 Monate bis zur Wahl, kommt höchstens eine, unter 12 keine
-- **Wer schweigt,** bekommt die erste Antwort, auch bei „Wenig“. Abgeben lässt sich keine. Zum Zuzug rät der Minister für Wirtschaft, zur Armee niemand
+- **Wer schweigt,** bekommt die erste Antwort, auch bei „Wenig“. In der Chronik steht dann „Du hast nicht geantwortet“, und das Buch zählt es nicht als deine Antwort. Abgeben lässt sich keine. Zum Zuzug rät der Minister für Wirtschaft, zur Armee niemand
 
 | Frage | Antwort | Folgen |
 |---|---|---|
@@ -1465,7 +1474,8 @@ Schon mit der Ankündigung der Armeefrage ist bei Bremen ein Feld von 2×2 verme
 | Wann | Was bei Bremen steht |
 |---|---|
 | ab der Ankündigung | vier Pflöcke mit einer Schnur und zwei Leute beim Vermessen |
-| nach „Nein“ | der Sportplatz: Aschenbahn, Tore, Tribüne und Vereinsheim |
+| nach „Nein“ | der Sportplatz: Aschenbahn, Tore, Tribüne und Vereinsheim. Er bleibt, auch im freien Spiel nach einer Abwahl |
+| nach einer Abwahl ohne Antwort | nichts mehr: Die Pflöcke gehen, und eine Meldung sagt es |
 | nach „Ja“ | eine Baustelle, mit der ersten Division die Kaserne: drei Häuser um einen Hof, Fahne in Landesfarben, Schranke, zwei Laster |
 | ab der zweiten Division | mehr Leute im Hof, mehr Licht und mehr Alltag, von Fahrrädern bis zur Wäscheleine |
 
@@ -1486,15 +1496,15 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 | Wiederaufbauprogramm ganz unterschrieben, nur Waren, abgelehnt | +15, +8, −10 |
 | Presse frei, unter Aufsicht | +10, −20 |
 | 12 Monate kein Streik | +5 |
-| jedes gehaltene Versprechen der letzten 48 Monate | +5 |
+| jedes gehaltene Versprechen der letzten 48 Monate, jedes nur einmal | +5 |
 | jedes gebrochene | −8 |
 
 - **Unterschrieben ist unterschrieben,** auch wenn es ein Minister war oder die Frist ablief. Wer das Programm nie auf dem Tisch hatte, bekommt dafür 0
 - **Aufbau:** 6 Monate nach dem Ja steht die erste Division, dann alle 6 Monate eine, höchstens 3. Jede kostet 15 Geld und 3 Stahl. Fehlt etwas, wartet sie, und das wird einmal gemeldet
 - **Jede Division** bindet 6 Arbeitskräfte, verteilt auf alle Bezirke, und kostet 1,5 Geld Sold im Monat, mit Freiwilligen 2,25. Dafür kommen für 3 Geld im Monat Aufträge aus dem Westen. Es bleibt also etwas übrig, aber zu wenig, um davon zu leben
 - **Später doch Ja:** nach „Später“ jederzeit, nach „Nein“ erst nach 12 Monaten, und dann kostet es 3 Punkte bei allen („Umgefallen bei der Armee“). Es kostet und bewirkt dasselbe wie in der Akte
-- **Kein Zurück:** Der Aufbau lässt sich anhalten und wieder aufnehmen, aufgelöst wird die Armee nicht. Nach einer Abwahl im freien Spiel bleibt sie, wie sie ist, und der Sold läuft weiter
-- **Im Krieg** kommt keine Division dazu. Wie viele nach einem Feldzug übrig sind, sagt der Feldzug (`setzeDivisionen`)
+- **Kein Zurück:** Der Aufbau lässt sich anhalten und wieder aufnehmen, aufgelöst wird die Armee nicht. Angehalten ruht alles: Die Uhr zur nächsten Division steht, und vor der ersten wächst auch die Kaserne nicht weiter. Nach einer Abwahl im freien Spiel bleibt sie, wie sie ist, und der Sold läuft weiter
+- **Im Krieg** kommt keine Division dazu. Wie viele nach einem Feldzug übrig sind, soll einmal der Feldzug sagen. Die Regel dafür gibt es schon (`setzeDivisionen`), benutzt wird sie erst mit V1.27
 - **Zeitleiste:** Die nächste Division steht mit Monat darin
 - **Im Büro** hat die Armee eine Zeile auf dem Blatt „Haushalt“: wie viele Divisionen es gibt, was sie im Monat kosten und bringen und wann die nächste kommt, dazu „Anhalten“ oder „Weiter aufbauen“ (Befehl `wehrHalt`). Gibt es noch keine, schlägt „Armee aufstellen“ das Blatt mit beiden Ja noch einmal auf, mit allen Bedingungen und Folgen (Befehl `armee`)
 
@@ -1507,7 +1517,7 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 | gehalten | gilt noch | +3 |
 | gehalten | gilt nicht mehr | −6, und die Leute glauben dir weniger, halb so viel wie bei einem Bruch vor der Wahl |
 | gebrochen | nachgeholt | +4 |
-| gebrochen | immer noch | nichts, das ist schon bezahlt |
+| gebrochen | immer noch | nichts, das ist schon bezahlt. Eine Meldung sagt es |
 
 „Neue Wohnungen, Wort drauf“ und „Weg mit dem Schutt“ sind erledigt, wenn sie einmal geschafft waren. Alle anderen müssen auch dann noch stimmen.
 
@@ -1532,7 +1542,7 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 
 - **Das ist doch normal:** Die Freude über ein Gesetz bleibt 18 Monate und ist nach 12 weiteren weg. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
 - **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 1 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
-- **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks, jedes erreichte Ziel und jedes gehaltene Wort nimmt einen Punkt zurück
+- **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks, jedes erreichte Ziel und jedes gehaltene Wort nimmt einen Punkt zurück. Die Zählung beginnt mit jeder Amtszeit neu: Ab der vierten gelten die vollen 4 Punkte schon am ersten Tag, bis neue Erfolge dazukommen
 
 ### Das Urteil der Geschichte
 
@@ -1552,22 +1562,22 @@ Jede Amtszeit bekommt eine Doppelseite im Geschichtsbuch, auch die erste, auch n
 | Die mit dem Rotstift | Am Ende ist die Presse nicht mehr frei |
 | Vieles angefangen | Abgewählt, und ein großes Werk ist nach mindestens einer Stufe nicht fertig |
 
-Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. „Ein Dach für alle“ steigt ab der zweiten Amtszeit dreimal so steil wie in der ersten, denn wer alle unterbringt, baut dafür so viele Häuser, dass sonst immer die Baumeister gewinnen. Reicht es bei keinem, heißt es nach einer Niederlage mit höchstens 2 Punkten Abstand „Knapp daneben“, sonst „Ordentlich verwaltet“.
+Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. „Kaum einer ohne Dach“ steigt ab der zweiten Amtszeit dreimal so steil wie in der ersten, denn wer alle unterbringt, baut dafür so viele Häuser, dass sonst immer die Baumeister gewinnen. Reicht es bei keinem, heißt es nach einer Niederlage mit höchstens 2 Punkten Abstand „Knapp daneben“, sonst „Ordentlich verwaltet“.
 
 | Titel | Erste Amtszeit | Jede weitere |
 |---|---|---|
 | Die Baumeister | 22 Wohnhäuser mehr | 18, ein fertiges Werk zählt wie 0,3 der Messlatte |
 | Die Reformer | 4 Stufen bei den Gesetzen | 4 |
 | Die Steine sind weg | 75 von 100 Trümmerfeldern geräumt | 95, bei mindestens 12 am Anfang |
-| Ein Dach für alle | höchstens 7 von 100 ohne Wohnung | 9 |
-| Volle Schaufenster | 80 von 100 Häusern besser als Notwohnungen und die Hälfte der Wünsche im Laden | ebenso, aber 60 von 100 Wünschen wie auf dem Wunschzettel |
+| Kaum einer ohne Dach | höchstens 7 von 100 ohne Wohnung | 9 |
+| Volle Läden | 80 von 100 Häusern besser als Notwohnungen und die Hälfte der Wünsche im Laden | ebenso, aber 60 von 100 Wünschen wie auf dem Wunschzettel |
 | Der volle Geldschrank | 450 Geld in der Kasse | 450 |
 | Alle an einem Tisch | keine Gruppe unter 54 | 55 |
 | Das Land wächst | 65 von 100 Einwohnern mehr | 55 |
 | Arbeit für jeden | 95 von 100 mit Arbeit | 95 |
 | Versprochen und gehalten | 2 gehaltene Versprechen, keins gebrochen | 2 |
 
-**Die Gründe.** Zwei sprechen für den Titel und höchstens einer dagegen, unter einem ernsten Titel stehen drei. Kommt ein Krieg oder ein fertiges Werk dazu, ist es einer mehr. Jeder Grund kommt aus der Chronik oder aus dem Vergleich zwischen dem ersten und dem letzten Tag, mindestens einer geschah an einem Tag, den die Chronik kennt. Ein Krieg dieser Amtszeit fehlt nie, mit den Toten beider Seiten, auf Hunderter gerundet. Ein fertiges Werk fehlt unter keinem guten Titel. Steht nicht mehr fest, wie weit ein Gesetz am Anfang ging, zählt es lieber nicht.
+**Die Gründe.** Zwei sprechen für den Titel und höchstens einer dagegen, unter einem ernsten Titel stehen drei. Kommt ein Krieg oder ein fertiges Werk dazu, ist es einer mehr. Jeder Grund kommt aus der Chronik oder aus dem Vergleich zwischen dem ersten und dem letzten Tag, mindestens einer geschah an einem Tag, den die Chronik kennt. Ein Krieg dieser Amtszeit fehlt nie, mit den Toten beider Seiten, auf Hunderter gerundet. Ein fertiges Werk fehlt unter keinem guten Titel. Ab der zweiten Amtszeit kommen zwei Einwände dazu: Hunger im ganzen Land, auch wenn er nur einmal kam, und der teuerste Posten des Wahltags, wenn er mindestens 4 Punkte gekostet hat. Steht nicht mehr fest, wie weit ein Gesetz am Anfang ging, zählt es lieber nicht.
 
 **Die Bilanz** steht am Ende jeder Amtszeit als Wendepunkt in der Chronik und trennt sie von der nächsten. Nach dem ersten Wahlsieg vergisst die volle Chronik zuerst, was Minister entschieden haben, dann das Älteste. Wahlen, Versprechen, schwere Not, Krieg, Bau und Einweihung der Werke und die Bilanzen gehen zuletzt.
 
@@ -1579,9 +1589,9 @@ Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. „Ein Dach für al
 
 | Spielweise nach dem ersten Sieg | Titel |
 |---|---|
-| Aufgaben und ein Rat im Monat, Fernsehturm | wächst 13, Baumeister 13, Schaufenster 8, Geldschrank 5, Steine 3, verwaltet 2, sonst je 1 |
-| dasselbe mit Autobahn | Baumeister 15, Schaufenster 15, wächst 11, Geldschrank 5, sonst je 1 |
-| Nur Aufgaben (28 Partien) | verwaltet 10, aus dem Amt gejagt 6, Schaufenster 5, Steine 4, sonst je 1 |
+| Aufgaben und ein Rat im Monat, Fernsehturm | wächst 13, Baumeister 13, Läden 8, Geldschrank 5, Steine 3, verwaltet 2, sonst je 1 |
+| dasselbe mit Autobahn | Baumeister 15, Läden 15, wächst 11, Geldschrank 5, sonst je 1 |
+| Nur Aufgaben (28 Partien) | verwaltet 10, aus dem Amt gejagt 6, Läden 5, Steine 4, sonst je 1 |
 | Nichts | Geldschrank 18, verwaltet 15, aus dem Amt gejagt 8, Arbeit 4, sonst je 1 |
 
 Kein Titel steht bei Aufgaben und Rat öfter als in 31 von 100 Partien, erlaubt sind 45. Fünf Titel kamen früher in keiner Partie vor. Jeder ist jetzt mit einer passenden Spielweise erreicht worden, ohne gestellte Stände (1 500 000 + 617 · i, je 24 Startwerte):
@@ -1590,7 +1600,7 @@ Kein Titel steht bei Aufgaben und Rat öfter als in 31 von 100 Partien, erlaubt 
 |---|---|---|
 | Leere Teller, kalte Öfen | Brot und Kohle immer verkaufen | 5 von 24 |
 | Jahre der Not | jeden Monat zwei Wohnhäuser, mehr Leute als Brot | 6 von 24 |
-| Ein Dach für alle | jeden Monat ein oder zwei Wohnhäuser, wo am meisten gesucht wird | 3 von 48 |
+| Kaum einer ohne Dach | jeden Monat ein oder zwei Wohnhäuser, wo am meisten gesucht wird | 3 von 48 |
 | Versprochen und gehalten | drei Versprechen nacheinander, keins zu groß | 1 von 24 (an den Startwerten zum Einstellen 3 von 24) |
 | Vieles angefangen | nur Aufgaben, das Werk erst nach 16 Monaten beginnen | 3 von 8 |
 
@@ -1610,6 +1620,17 @@ Kein Titel steht bei Aufgaben und Rat öfter als in 31 von 100 Partien, erlaubt 
 
 Ein dritter frischer Satz (1 400 000 + 617 · i) bestätigt das: 26 von 48 mit Aufgaben und Rat, 6 von 28 nur mit Aufgaben, 0 von 48 ohne Zutun. Wer stürzt, zählt als verloren und fehlt im Mittel. Selbst gekümmert heißt: die 40-Stunden-Woche beantragen und durchbringen, Güter einführen und Fabriken bauen, solange Geld da ist.
 
+**Nach der Durchsicht** kam dazu, dass bei Hunger das Brot vorgeht, ein Versprechen je Amtszeit nur einmal zählt, angehaltene Kasernen stehen und deine Steuersätze dir gehören. Noch einmal gemessen an 48 Startwerten, an denen nichts eingestellt wurde (1 600 000 + 617 · i), und zur Gegenprobe an der ersten Hälfte der Startwerte von oben (1 200 000 + 617 · i):
+
+| Spielweise nach dem Sieg | 1 600 000 | im Mittel | 1 200 000 | im Mittel | Ziel |
+|---|---|---|---|---|---|
+| Aufgaben und ein Rat im Monat, Fernsehturm | 25 von 48 (52 %) | 50,3 % | 31 von 48 (65 %) | 51,7 % | 45 bis 65 % |
+| dasselbe, dazu selbst um den Wunschzettel gekümmert | 36 von 48 (75 %) | 55,2 % | 36 von 48 (75 %) | 54,4 % | 75 bis 90 % |
+| Nur Aufgaben, Fernsehturm | 4 von 26 (15 %) | 44,5 % | 6 von 20 (30 %) | 47,2 % | 15 bis 45 % |
+| Nichts, nach einem Start mit Rat | 0 von 48 | 33,2 % | | | höchstens 2 von 48 |
+
+Alle Ziele halten, der Wunschzettel und „nur Aufgaben“ aber genau am unteren Rand. Bis zur ersten Wahl ist jede Partie Bit für Bit dieselbe wie vor der Durchsicht. Diese Testspieler lesen die Hinweise der Beraterin nicht: Wer auf sie hört, hat mehr in der Hand als jeder von ihnen. In den 23 verlorenen Partien mit Aufgaben und Rat kosteten am Wahltag am meisten: freie Samstage (im Mittel 11,5 Punkte), Wohnungsnot (5,1) und volle Läden (4,0).
+
 - **Ein Werk hilft jetzt bei der Wahl.** Bei gleichem Startwert bringt der Fernsehturm 4,5 ± 0,7 Punkte, die Autobahn 4,4 ± 0,6, die Messe 3,9 ± 0,7. Mit Turm gewann 29 Mal nur die Partie mit Werk, 7 Mal nur die ohne. Vorher waren es 0,8 ± 1,0 Punkte. Fertig wurde es in 95 von 96 Partien, wer nur Aufgaben gab, schaffte es in 37 von 41
 - **Der Wunschzettel lohnt sich am meisten:** 4,7 ± 0,9 Punkte. 32 Mal gewann nur, wer sich darum kümmerte, 9 Mal nur, wer es ließ
 - **Armee** (48 Startwerte, sonst wie oben): „Später“ 32 gewonnen, „Nein“ 32, „Nur Freiwillige“ 27, „Mit Wehrpflicht“ 23. Der Unterschied im Ergebnis bleibt unter einem Punkt und ist kleiner als seine Streuung
@@ -1624,7 +1645,7 @@ Ein dritter frischer Satz (1 400 000 + 617 · i) bestätigt das: 26 von 48 mit A
 
 **Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so, und die Fabriken standen dabei nicht spürbar öfter still. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine.
 
-**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Im freien Spiel nach einer Abwahl verschwinden Pflöcke und Sportplatz wieder, die Kaserne bleibt. Wer nur Aufgaben gibt, gewinnt je nach Startwerten sehr verschieden oft, in den Sätzen zum Einstellen waren es 4 bis 27 von 100.
+**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Wer nur Aufgaben gibt, gewinnt je nach Startwerten sehr verschieden oft, in den Sätzen zum Einstellen waren es 4 bis 27 von 100.
 
 ## 27. Krieg auf der Karte
 

@@ -48,7 +48,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 
 **Wenn du nicht weiterweißt:** Wo kein Minister sitzt, nennt die Staatssekretärin unten links die nützlichsten nächsten Schritte und warum. Ein Klick auf eine der fünf Ampeln oben beantwortet, warum es dort gut oder schlecht steht.
 
-**Speichern:** Das Spiel sichert alle sechs Spielmonate, im Krieg alle zwei, dazu kurz vor jeder Wahl und beim Beenden von selbst. „Feldzug 1954“ hat dafür einen eigenen Platz und überschreibt deine Partie nie. Dazu gibt es drei eigene Plätze. Alles liegt im Browser auf deinem Rechner. Stände aus älteren Fassungen lassen sich nicht laden.
+**Speichern:** Das Spiel sichert alle sechs Spielmonate, im Krieg alle zwei, dazu ein Jahr und einen Monat vor jeder Wahl und beim Beenden von selbst. „Feldzug 1954“ hat dafür einen eigenen Platz und überschreibt deine Partie nie. Dazu gibt es drei eigene Plätze. Alles liegt im Browser auf deinem Rechner. Stände aus älteren Fassungen lassen sich nicht laden.
 
 **Wenn es ruckelt:** In den Einstellungen gibt es die Grafikstufen Einfach, Mittel und Schön. Automatisch beginnt bei Schön und geht von selbst herunter, wenn die Bilder dauerhaft zu langsam kommen.
 
