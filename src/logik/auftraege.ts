@@ -138,6 +138,8 @@ export function schaetze(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bezirk?: n
 const anteilig = (x: Minister, n: number): number => { const alle = Math.floor(n / R.anteil) + 1; return alle - (ministerwerte(x.wer).geheimnis.art === 'jasager' ? Math.floor(alle / ABWEG.jasager) : 0); };
 /** So viele Vorhaben liegt die Aufgabe zurück, das nächste mitgezählt. 0: Jetzt ist etwas anderes an der Reihe. */
 export const rueckstand = (x: Minister, a: Auftrag): number => anteilig(x, seitdem(x, a)) - anteilBisher(x, a);
+/** So viel Kraft kostet ein Vorhaben. Nach dem ersten Wahlsieg geht es mit einer Aufgabe schneller. */
+export const vorhabenkraft = (s: Staat, mitAufgabe: boolean): number => s.amtszeit && mitAufgabe ? KRAFT.eingespielt : KRAFT.vorhaben;
 /** Nach dem ersten Wahlsieg macht eine volle Kasse Tempo. */
 export const kasseVoll = (s: Staat): boolean => !!s.amtszeit && s.geld >= R.volleKasse.ab;
 /** Wie sehr die Aufgabe jetzt an der Reihe ist. Mit voller Kasse ist sie es immer, außer jemand fängt gerade etwas Neues an. */
@@ -147,13 +149,13 @@ export const anteilBisher = (x: Minister, a: Auftrag): number => { const n = sei
 const seitdem = (x: Minister, a: Auftrag): number => Math.max(0, x.getan - (a.getan ?? x.getan));
 /** Monate, bis so viele Vorhaben für die Aufgabe getan sind, wenn nichts dazwischenkommt */
 function bisFertig(s: Staat, x: Minister, a: Auftrag | undefined, vorhaben: number): number {
-  const voll = kasseVoll(s), neues = ministerwerte(x.wer).geheimnis.art === 'jasager';
+  const voll = kasseVoll(s), kostet = vorhabenkraft(s, true), neues = ministerwerte(x.wer).geheimnis.art === 'jasager';
   let { kraft } = x, wochen = 0, n = a ? seitdem(x, a) : 0, fuer = a ? anteilBisher(x, a) : 0;
   for (; vorhaben > 0; wochen++) {
     kraft += ministerwerte(x.wer).koennen;
-    if (kraft < KRAFT.vorhaben) continue;
+    if (kraft < kostet) continue;
     const dran = fuer < anteilig(x, n) || voll && !(neues && n % ABWEG.jasager === ABWEG.jasager - 1);
-    kraft -= dran && voll ? R.volleKasse.kraft : KRAFT.vorhaben;
+    kraft -= kostet;
     n++;
     if (dran) { fuer++; vorhaben--; }
   }

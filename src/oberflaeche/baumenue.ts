@@ -114,10 +114,10 @@ export class Baumenue {
     this.gezeigt = stand;
     this.hinweis.hidden = !k;
     if (!k) return;
-    const { name, beschreibung, bauzeit } = k.angebot, kette = kettensatz(typ);
+    const { name, beschreibung, bauzeit, hinweise } = k.angebot, kette = kettensatz(typ);
     this.hinweis.replaceChildren(...echte([
       el('p', {}, el('strong', {}, name), kette ? el('b', {}, kette) : null, el('span', { class: 'leise' }, `Bauzeit ${bauzeit} Sekunden`)),
-      el('p', {}, beschreibung), fehlt ? el('p', { class: 'nein' }, `${fehlt}.`) : null,
+      el('p', {}, beschreibung), ...hinweise.map(x => el('p', { class: x.gut ? 'ja' : 'achtung' }, x.text)), fehlt ? el('p', { class: 'nein' }, `${fehlt}.`) : null,
       baut ? el('p', { class: 'tun' }, 'Klick auf ein grünes Feld. Umschalttaste: mehrere bauen. Rechtsklick: abbrechen.') : null]));
   }
 }

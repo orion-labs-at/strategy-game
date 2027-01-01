@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { alsText, ausText, fuehreAus, landrat, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, fuehreAus, landrat, ministerVon, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
 import { antreten } from '../src/logik/amtszeit';
 import { fragtNebenbei, kabinettWoche, vorhaben } from '../src/logik/kabinett';
 import { besterAntrag } from '../src/logik/landrat';
@@ -220,7 +220,7 @@ describe('Die Beraterin auf der Karte', () => {
   it('sagt auch bei „Wenig“ nicht, dass es läuft, wenn oben etwas rot ist', () => {
     for (const mitreden of ['wenig', 'normal'] as const) {
       const [p, s] = lade(NACHHER);
-      satt(s); setzeStimmung(p, 70); s.politik.gueter = 0.9; s.politik.wahl = monat(p) + 8; s.vorrat.nahrung = 0;
+      satt(s); setzeStimmung(p, 70); s.politik.gueter = 0.9; s.politik.wahl = monat(p) + 8; s.vorrat.nahrung = 0; s.hunger = 0.1;
       const kasten = blick(p, mitreden);
       expect([ampel(p).find(a => a.wert === 'versorgung')!.zustand, kasten.hidden, kasten.text.includes('Es läuft'), kasten.text.includes('Woran liegt es?')]).toEqual(['schlecht', false, false, true]);
     }
@@ -249,10 +249,9 @@ describe('Die Beraterin auf der Karte', () => {
   it('nennt den Schritt auch lange vor der Wahl, sobald es heute nicht reicht, und kein Wohnhaus, solange die Läden leer sind', () => {
     const [p, s] = lade(NACHHER);
     satt(s); setzeStimmung(p, 46); s.politik.gueter = 0.2; s.politik.wahl = monat(p) + 40; for (const b of s.bezirke) b.suchende = 60;
-    const rat = { ...sorge(p)!, gleich: null }, haus = landrat(p).find(v => v.problem === 'wohnen')!, hilfe = mithilfe(p, rat, [haus, ...landrat(p)])!;
-    expect([rat.eilt, rat.wert, haus.text]).toEqual([false, null, expect.stringMatching(/^Wohnhaus|einkaufen$/)]);
+    const rat = { ...sorge(p)!, gleich: null }, hilfe = mithilfe(p, rat, landrat(p))!;
+    expect([rat.eilt, rat.wert, landrat(p).some(v => v.problem === 'wohnen')]).toEqual([false, null, false]);
     expect(hilfe).toMatchObject({ fehlt: null, grund: expect.stringContaining('selbst tun') });
-    expect(hilfe.text).not.toBe(haus.text);
     // Geht es um die Läden, füllt ihr Schritt die Läden, auch wenn anderes weiter oben steht.
     const voll = landrat(p).find(v => v.problem === 'gueter')!, andere = landrat(p).filter(v => v.problem !== 'gueter');
     expect(mithilfe(p, { ...rat, knopf: SORGE.wunsch }, [...andere, voll])!.text).toBe(voll.text);
@@ -263,6 +262,8 @@ describe('Die Beraterin auf der Karte', () => {
     s.politik.wahl = monat(p) + VORAUS.bauschluss; expect(mithilfe(p, rat, [werk])).toBeNull(); s.politik.wahl = ab;
     // Sind die Läden voll genug, ist ein Haus wieder ein guter Rat.
     s.politik.gueter = 0.9;
+    const haus = landrat(p).find(v => v.problem === 'wohnen')!;
+    expect(haus.text).toMatch(/^Wohnhaus|einkaufen$/);
     expect(mithilfe(p, rat, [haus])?.text).toBe(haus.text);
     // Trägt die Kasse nichts davon, schweigt sie.
     s.geld = 5; expect(mithilfe(p, rat, landrat(p))).toBeNull();
@@ -285,6 +286,7 @@ describe('Was der Wunschzettel kostet', () => {
     s.amtszeit!.erste = monat(p) - WUNSCH.laeden.ab - 3;
     expect(zeile()).toMatch(/^Kostet dich heute \d+ Punkte\. Bleibt es so, kostet dich das \d+ Punkte\.$/);
     // Wer die Aufgabe dazu vergibt, liest dort dieselbe Zahl.
+    Object.assign(ministerVon(s, 'wirtschaft')!, { aufgabe: null, fertig: {} });
     const auf = (was: string) => kabinett(p)!.stuehle.flatMap(x => x.angebote).find(a => a.was === was)?.bringt ?? '';
     expect(auf('laeden')).toContain(`Der offene Wunsch kostet dich heute ${zeile().match(/heute (\d+ Punkte)/)![1]}.`);
     expect(auf('brotpreis') + auf('wohnungen')).not.toContain('Wunsch');
@@ -366,7 +368,7 @@ describe('Was im Kabinett still passiert ist', () => {
     // Gefragt wird nebenbei: Er arbeitet weiter, und wer schweigt, überlässt es ihm. Ein Nein gilt.
     for (const nein of [false, true]) {
       const [q, t] = ruhe(), y = t.kabinett!.stuehle.finanzen!, woche = (): void => kabinettWoche(q, t, 1, a => fuehreAus(q, 0, a));
-      t.steuern.verbrauch = ueblich + um; t.steuerAb.verbrauch = 0; t.kabinett!.hand = s.kabinett!.hand; y.richtlinien = []; y.abgabe = 'machDu'; y.kraft = 36; t.geld = 2000;
+      t.steuern.verbrauch = ueblich + um; t.steuerAb.verbrauch = 0; t.kabinett!.hand = s.kabinett!.hand; y.richtlinien = []; y.abgabe = 'machDu'; y.kraft = 36; t.geld = 2000; t.vorrat.nahrung = 600;
       woche();
       expect([y.frage?.aktion, fragtNebenbei(y), t.steuern.verbrauch]).toEqual([{ art: 'steuer', was: 'verbrauch', satz: ueblich }, true, ueblich + um]);
       expect(kabinett(q)!.blase!.text).toMatch(/Sagst du einen Monat lang nichts, mache ich es so\.$/);

@@ -27,8 +27,9 @@ import { innenstadtBauten, innenstadtraumBis } from './innenstadt';
 import { anzahl, baukosten, betriebsart, eintraege, gebaeudeVon, monat, tempoVon, wohnraum } from './kennzahlen';
 import { antragProblem, brotsoll, haltungen, istErfuellt, noetig } from './politik';
 import { handelsrat, lagebild, type Lagebild, type Problemfeld, type Vorschlag } from './rat';
-import { landesanteil, landesgruende, wunschstand } from './stimmung';
+import { erstLaeden, landesanteil, landesgruende, wunschstand } from './stimmung';
 import { strom, stromzustand, type Stromlage } from './strom';
+import { ministerVon } from './treue';
 import type { Aktion, Handelsregel, Partie, Staat, Vorwurf } from './typen';
 import { reichtText, vorratslage, vorschau, winterNah, type Vorratslage, type Vorschau } from './versorgung';
 import { besuchProblem, umsturzIn } from './wahl';
@@ -57,6 +58,8 @@ interface Blick {
   /** So viel Nahrung verlangt ein offenes Versprechen, sonst 0. `knapp` heißt: Bis zur Abrechnung reicht es nicht sicher, und es wird Zeit, dafür einzukaufen. */
   wort: { nahrung: number; knapp: boolean };
   sicht: Sicht;
+  /** Für wen gerechnet wird. Ohne Amt für dich */
+  amt?: Amt;
 }
 /** Wie weit jemand in die Kasse schaut. `voraus`: So viele Monate vorher sieht er kommen, dass sie leer wird. `baugeld`: So viel soll im Monat übrig bleiben, wenn er ein Gesetz bezahlt oder eine Steuer senkt. `sparsam`: Für volle Läden kauft er nicht groß ein, solange das keine Aufgabe ist. */
 export interface Sicht { voraus: number; baugeld: number; sparsam?: boolean }
@@ -76,7 +79,7 @@ export function landrat(p: Partie, sicht: Sicht = { voraus: 0, baugeld: R.baugel
   const m = monat(p), zusage = s.politik.versprechen, brot = zusage ? brotsoll(p, s, zusage.was) : 0, fehlt = brot * R.wortPuffer - s.vorrat.nahrung;
   const heute = einmal(() => bilanz(p, SPIELER)), l = einmal(() => lagebild(p, SPIELER)), v = einmal(() => vorschau(p, SPIELER, true, heute(), l().b)), eigen = einmal(() => vorschau(p, SPIELER, false, heute(), l().b)), not = einmal(() => vorratslage(p, s, v())), netz = einmal(() => strom(p, SPIELER));
   const b: Blick = {
-    p, s, orte, m, liste: [], ruinen: anzahl(p, SPIELER, 'ruine'), wahl: p.frei ? 99 : s.politik.wahl - m, wort: { nahrung: brot, knapp: !!zusage && fehlt > 0 && zusage.bis - m <= Math.max(R.wortEilt, fehlt / WELTMARKT.hoechstens.nahrung + 1) }, sicht,
+    p, s, orte, m, liste: [], ruinen: anzahl(p, SPIELER, 'ruine'), wahl: p.frei ? 99 : s.politik.wahl - m, wort: { nahrung: brot, knapp: !!zusage && fehlt > 0 && zusage.bis - m <= Math.max(R.wortEilt, fehlt / WELTMARKT.hoechstens.nahrung + 1) }, sicht, amt,
     get l() { return l(); }, get v() { return v(); }, get eigen() { return eigen(); }, get not() { return not(); }, get strom() { return netz(); },
   };
   for (const teil of amt ? RESSORT[amt] : [baue, raeume, handle, steuere, beschliesse, besuche]) teil(b);
@@ -273,8 +276,10 @@ const wohnungssatz = (o: Ort): string => {
 };
 
 function baue(b: Blick): void {
-  const { p, s, l, strom: jetzt } = b, wirftVor = gegenlauf(s)?.vorwuerfe.some(v => v.art === 'hoefe' && v.weg === undefined), tempo = tempoVon(p, SPIELER), netz = stromzustand(jetzt), brot = b.eigen.reicht.nahrung;
+  const { p, s, l, amt, strom: jetzt } = b, wirftVor = gegenlauf(s)?.vorwuerfe.some(v => v.art === 'hoefe' && v.weg === undefined), tempo = tempoVon(p, SPIELER), netz = stromzustand(jetzt), brot = b.eigen.reicht.nahrung, erst = erstLaeden(p, s), auftrag = !!amt && ministerVon(s, amt)?.aufgabe?.was === 'wohnungen';
   for (const typ of TYPEN) {
+    // Erst die Läden, dann die Häuser: Dir rät sie dann gar nicht dazu. Ein Minister baut noch ein paar, und mit der Aufgabe so viele wie sonst.
+    if (typ === 'wohnhaus' && erst && !amt) continue;
     // Strom ist genug da. Dann braucht auch niemand den Platz dafür zu suchen.
     if (STROM.erzeugung[typ] && l.stromluecke < -3) continue;
     const w = gebaeudeWerte(typ), { kosten, geld } = baukosten(p, s, typ), feld = besterPlatz(p, SPIELER, typ, wirftVor && betriebsart(typ) === 'hof' ? hofbezirk(p, s) : -1);
@@ -286,7 +291,7 @@ function baue(b: Blick): void {
       const sofort = Math.min(U.wohnungsnotHoechstens, vorher * U.wohnungsnot) - Math.min(U.wohnungsnotHoechstens, nachher * U.wohnungsnot), punkte = Math.max(sofort, (vorher - nachher) * U.wohnungsnot * R.trotzdem) * o.arbeiter + 1.5;
       // Neue Mieter wollen essen. Wo das Brot schon knapp ist, warten neue Häuser.
       const satt = brot <= R.brotNot ? 0.2 : brot <= R.brotSorge ? 0.5 : 1;
-      nimm(b, 'wohnen', aktion, punkte * o.gewicht * R.punkt * satt * (o.ohneDach > 5 ? 1 : 0.3), text, wohnungssatz(o), false, kosten, geld);
+      nimm(b, 'wohnen', aktion, punkte * o.gewicht * R.punkt * satt * (erst && !auftrag ? R.erstLaeden : 1) * (o.ohneDach > 5 ? 1 : 0.3), text, wohnungssatz(o), false, kosten, geld);
       continue;
     }
     // Ein Betrieb ohne Arbeiter zieht nur Leute von den anderen ab.

@@ -3,7 +3,7 @@ import { GRUNDPREIS } from '../werte/handel';
 import { LAGESKALA as L } from '../werte/lage';
 import { STEUERREGEL, steuerwerte, type Steuer } from '../werte/steuern';
 import { VOLK } from '../werte/wirtschaft';
-import { bezirkslage, bezirkVon } from './bezirke';
+import { bezirkslage, bezirkVon, essen } from './bezirke';
 import { klemme } from './felder';
 import { anzahl, arbeitskraefte, betriebsart, gebaeudeVon, monat, stellen } from './kennzahlen';
 import { strom } from './strom';
@@ -30,13 +30,13 @@ export const aerger = (zustimmung: number): number => zwischen(zustimmung, L.aer
 export function lagewerte(p: Partie, s: Staat): Record<Lagewert, number> {
   const m = monat(p), kal = m % 12, q = s.politik, zahl = (typ: Parameters<typeof anzahl>[2]) => anzahl(p, s.nr, typ), mal = monatsfaktor(p);
   const werke = zahl('stahlwerk') + zahl('fabrik'), hoefe = zahl('bauernhof') + zahl('viehhof'), zechen = zahl('zeche'), kraefte = arbeitskraefte(p, s.nr);
-  const suchende = s.bezirke.reduce((n, b) => n + b.suchende, 0), essen = s.einwohner * VOLK.nahrung * mal, heizen = s.einwohner * VOLK.kohle * mal, { deckung } = strom(p, s.nr);
+  const suchende = s.bezirke.reduce((n, b) => n + b.suchende, 0), brot = essen(p, s), heizen = s.einwohner * VOLK.kohle * mal, { deckung } = strom(p, s.nr);
   const steuer = (x: Steuer) => teil((s.steuern[x] - steuerwerte(x).ueblich) / (STEUERREGEL.schritt * L.steuerschritte));
   const wetter = (vor: number) => jahreswetter(p, Math.floor((m + vor) / 12));
   return {
     zechen: teil(zechen / L.zechen), gruben: teil((zechen + zahl('erzmine')) / L.gruben), werke: teil(werke / L.werke), schlote: q.gesetze.auflagen ? 0 : teil((werke + zahl('kraftwerk')) / L.schlote), hoefe: teil(hoefe / L.hoefe), wenigHoefe: teil(1 - hoefe / Math.max(1, s.einwohner / L.einwohnerJeHof)),
     wohnungsnot: teil(suchende / Math.max(1, s.einwohner + suchende) / L.wohnungsnot), truemmer: teil(zahl('ruine') / L.truemmer), arbeitslos: kraefte ? zwischen(1 - Math.min(kraefte, stellen(p, s.nr)) / kraefte, L.arbeitslos) : 0,
-    nahrungKnapp: teil(Math.max(s.hunger * 2, 1 - s.vorrat.nahrung / Math.max(1, essen * L.nahrungMonate))), brotTeuer: teil((p.markt.nahrung.preis / GRUNDPREIS.nahrung - 1) / L.brotpreis + (s.steuern.verbrauch - steuerwerte('verbrauch').ueblich) / L.verbrauchsteuer),
+    nahrungKnapp: teil(Math.max(s.hunger * 2, 1 - s.vorrat.nahrung / Math.max(1, brot * L.nahrungMonate))), brotTeuer: teil((p.markt.nahrung.preis / GRUNDPREIS.nahrung - 1) / L.brotpreis + (s.steuern.verbrauch - steuerwerte('verbrauch').ueblich) / L.verbrauchsteuer),
     kohleKnapp: teil(Math.max(s.kaelte * 2, p.umfang === 'land' ? winterluecke(p, s.nr) / Math.max(1, heizen * L.winterMonate) : 1 - s.vorrat.kohle / Math.max(1, heizen * L.kohleMonate))), ladenLeer: teil(1 - q.gueter), stromKnapp: teil((1 - deckung) / L.strom),
     kasseVoll: zwischen(s.geld, L.kasseVoll), kasseLeer: teil(1 - s.geld / L.kasseLeer), lohnsteuer: steuer('lohn'), gewinnsteuer: steuer('gewinn'),
     aergerArbeiter: aerger(q.stimmung.arbeiter), aergerBauern: aerger(q.stimmung.bauern), aergerUnternehmer: aerger(q.stimmung.unternehmer), aerger: zwischen(q.zustimmung, L.aergerImLand), zuversicht: zwischen(q.zustimmung, L.zuversicht),

@@ -3,7 +3,7 @@
  * Hier wird nur gelesen und übersetzt. Die Oberfläche bekommt alles über `schnittstelle.ts`.
  */
 import {
-  aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, landrat, marktgrenze, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
+  aktenrat, besetzte, besterPlatz, beziehung, bewerteVertrag, bilanz, einkaufspreis, eintraege, duerre, fehltDafuer, handelsrat, hauptstadt, istHauptstadt, konjunktur, lagewerte, landrat, marktgrenze, monat, neben, preisziel, profilVon, projektHindernis, projektwerte, punkte, rangliste, rat, versprechenStand, wortfolgen, datum, kommtAn, zielaussicht,
   regionenVon, regionErtrag, routen, seewege, strom, verkaufspreis, vertraegeVon, vertragProblem, vertragsfluss, erinnerung, vorfalltext, vorschau, wahlProblem, wahlredeOffen, wahlversprechen, weltform, weltstaaten, zielauswahl, zielFortschritt,
   gebaeudeVon, ganzeProzent, gegenlauf, imBau, istSitzung, ministerVon, nameVon, staedteBeimMinister, eigenerStil, stilfrageOffen, innenstadtProblem, nachspielIn, offeneStaedte, schnapsfolgen, schnapsProblem, schnapstermin, teuerster, wahlstand, armeeProblem, sold, wehrwahl, westmaechte, type Aktion, type Ergebnis, type Gegenlauf, type Handelsregel, type Partie, type Profil, type Region, type Staat, type Vorschlag,
 } from './logik';
@@ -444,11 +444,13 @@ export function entscheidungen(p: Partie): Entscheidung[] {
   const ohne = { absender: null, bezirk: -1, ursache: null, erinnerung: null };
   if (s.ereignis) {
     const v = s.ereignis, w = ereigniswerte(v.art), wer = w.figur ? figurwerte(w.figur) : w.absender, rat = aktenrat(s);
+    // Was im Text steht, muss heute stimmen. Ein Grund, den es nicht mehr gibt, steht dann auch nicht da.
+    const lage = w.gegen && lagewerte(p, s), schief = !!lage && lage[w.gegen!.lage] > w.gegen!.ab, weil = schief ? v.weil.filter(x => lage[x] > 0) : v.weil;
     liste.push({
-      schluessel: `e-${s.ereignis.art}-${s.ereignis.bis}`, art: 'ereignis', titel: w.titel, text: vorfalltext(p, s, v, w.sonst && !v.weil.length ? w.sonst : w.text), in: Math.max(0, s.ereignis.bis - m),
+      schluessel: `e-${s.ereignis.art}-${s.ereignis.bis}`, art: 'ereignis', titel: w.titel, text: vorfalltext(p, s, v, w.sonst && (schief || !weil.length) ? w.sonst : w.text), in: Math.max(0, s.ereignis.bis - m),
       absender: wer ? { name: wer.name, amt: wer.amt, ort: v.ort, figur: w.figur ?? null, ...(w.absender?.ohneBild && { ohneBild: true as const }) } : null, bezirk: s.bezirke.length > 1 ? v.bezirk : -1, erinnerung: erinnerung(s, v.art) ?? schnapserinnerung(s, v.art),
       schauplatz: SCHAUPLATZ[v.art],
-      ursache: v.weil.length ? `Warum jetzt: ${v.weil.map(x => LAGEWERTE[x]).join(' und ')}.` : vereinsursache(v.art),
+      ursache: weil.length ? `Warum jetzt: ${weil.map(x => LAGEWERTE[x]).join(' und ')}.` : vereinsursache(v.art),
       wahlen: w.wahlen.map((x, i) => ({ name: x.name, text: x.text, folgen: [...ereignisfolgen(p, s, x.folgen, v.bezirk), ...v.art === 'armee' ? wehrfolgen(p, s, i) : []], grund: wahlProblem(p, s, x), aktion: { art: 'entscheide', wahl: i } })),
       ...(rat && { rat: { ...rat, name: nameVon(ministerVon(s, rat.amt)!) } }), ...(istSitzung(s) && { sitzung: true as const }), ...(v.art === 'armee' && { armee: armeefrage(p)! }),
     });

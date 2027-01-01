@@ -177,7 +177,7 @@ export class Buch {
     const eid = (wer: string, satz: string) => h('li', {}, h('b', {}, wer), witzig && `„${satz}“`);
     return h('div', { class: 'blatt' },
       h('div', { class: 'kopfzeile' }, h('span', {}, amtszeit(a.nr)), h('span', {}, a.seit)),
-      h('figure', { class: 'foto' }, h('div', { class: 'leute' }, ...reihe), h('figcaption', {}, ANTRITT.bildunterschrift, witzig && ` ${ANTRITT.bildwitz}`)),
+      h('figure', { class: 'foto' }, h('div', { class: 'leute' }, ...reihe), h('figcaption', {}, ANTRITT.bildunterschrift, da.length > 0 && ` ${ANTRITT.eingespielt}`, witzig && ` ${ANTRITT.bildwitz}`)),
       h('ul', { class: 'eid' }, ...da.map(m => eid(`${m.name}, ${AEMTER[m.amt].name}`, m.satz)),
         da.length > 0 && frei >= 0 && h('li', {}, h('b', {}, fuelle(ANTRITT.leer, { seite: SEITE[frei] })), witzig && ANTRITT.leerWitz),
         da.length < 2 && eid(`${BERATERIN.name}, ${BERATERIN.amt}`, ANTRITT.beraterin)),

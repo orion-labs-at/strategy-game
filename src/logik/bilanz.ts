@@ -3,7 +3,7 @@ import { KERN, STROM } from '../werte/regionen';
 import { GRUNDPREIS } from '../werte/handel';
 import { WARENLISTE, type Mengen, type Ware } from '../werte/waren';
 import { VOLK, WINTER, VORRAT_STRECKT } from '../werte/wirtschaft';
-import { jeWohnung } from './bezirke';
+import { essen, jeWohnung } from './bezirke';
 import { kauflaune } from './haushalt';
 import { eintraege, gebaeudeVon, rundweg, tempoVon } from './kennzahlen';
 import { leereMengen, regionenVon, regionErtrag } from './regionen';
@@ -29,7 +29,7 @@ export function bilanz(p: Partie, staat: number, mitBau = false): Bilanz {
     if (r.kraftwerke.includes('oel') || (mitBau && r.bau?.was === 'oel')) ab.oel += STROM.oelJeMonat;
   }
   const mal = monatsfaktor(p);
-  ab.nahrung += s.einwohner * VOLK.nahrung * mal;
+  ab.nahrung += essen(p, s);
   ab.gueter += jeWohnung(p, staat, 'gueter') * kauflaune(s.steuern.verbrauch) * mal;
   ab.kohle += s.einwohner * VOLK.kohle * mal * WINTER.monate.length / 12;
 

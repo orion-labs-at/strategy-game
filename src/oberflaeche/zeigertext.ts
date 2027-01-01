@@ -27,6 +27,7 @@ export class Zeigertext {
             zeilen.push(v.erreichbar ? ['ja', `${name} wird erreichbar`] : ['achtung', `${name} liegt dort hinter Gebirge oder Wasser`]);
           }
         }
+        for (const x of this.leitstand.angebot.get(bauTyp)?.hinweise ?? []) if (!x.gut) zeilen.push(['achtung', x.text]);
         if (probe.pfad) zeilen.push(['', `Weg zum Lager: ${felder(probe.pfad.length - 1)}`]);
         if (probe.bremst) zeilen.push(['achtung', 'Weiter Weg: Der Träger wird die Arbeit bremsen.']);
         for (const s of probe.schadet) zeilen.push(['achtung', `${this.leitstand.name(s.gebaeude)} fällt von ${Math.round(s.vorher * 100)} auf ${Math.round(s.nachher * 100)} %`]);

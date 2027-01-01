@@ -10,7 +10,7 @@ import { bezirkVon } from './bezirke';
 import { letzteAntwort, notiere } from './chronik';
 import { abstand, aufKarte, feldAuf, je, laenge, spalte, umkreis, zeile } from './felder';
 import { gibAus } from './haushalt';
-import { monat } from './kennzahlen';
+import { anzahl, monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { drucke } from './presse';
 import { dankrest, stoss } from './stimmung';
@@ -42,7 +42,7 @@ function fruehereAntworten(p: Partie, s: Staat): Amtszeit['antworten'] {
 /** Legt die Amtszeit nach dem ersten Sieg an. Gesetze, die es da schon gab, gelten seit höchstens `DANK.nach` Monaten als neu. */
 function ersteAmtszeit(p: Partie, s: Staat, nr: number, seit: number): Amtszeit {
   const erste = monat(p), { gesetze, wechsel } = s.politik;
-  return { nr, seit, erste, themen: [], akten: 0, antworten: fruehereAntworten(p, s), dank: Object.fromEntries(GESETZLISTE.map(k => [k, { stufe: gesetze[k], seit: Math.max(wechsel[k]?.seit ?? 0, erste - DANK.nach) }])), geschlagen: [], erfolge: 0 };
+  return { nr, seit, erste, haeuser: anzahl(p, s.nr, 'wohnhaus'), themen: [], akten: 0, antworten: fruehereAntworten(p, s), dank: Object.fromEntries(GESETZLISTE.map(k => [k, { stufe: gesetze[k], seit: Math.max(wechsel[k]?.seit ?? 0, erste - DANK.nach) }])), geschlagen: [], erfolge: 0 };
 }
 
 /** Am Abend eines Wahlsiegs. Danach ist ein Vierteljahr Ruhe. `merkt`: was von dieser Wahl nicht vergessen wird */
@@ -83,6 +83,7 @@ export function amtszeitMonat(p: Partie, s: Staat): void {
   if (!s.amtszeit && letzteWahl?.gewonnen) s.amtszeit = ersteAmtszeit(p, s, 2 + Math.max(0, Math.round((letzteWahl.monat - WAHL.erste) / WAHL.alle)), letzteWahl.monat);
   const a = s.amtszeit;
   if (!a) return;
+  a.haeuser ??= anzahl(p, s.nr, 'wohnhaus');
   // Neu ist nur, was es noch nie gab. Wer ein Gesetz abschafft und wieder einführt, macht nichts frisch.
   for (const k of GESETZLISTE) { const d = a.dank[k], stufe = gesetze[k]; if (!d || stufe > d.stufe) a.dank[k] = { stufe, seit: wechsel[k]?.seit ?? m, ...(d && { vorher: dankrest(p, s, k, d.stufe) }) }; }
   themenMonat(p, s);

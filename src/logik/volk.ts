@@ -1,21 +1,22 @@
-import { ZUZUG } from '../werte/amtszeit';
+import { NEUBAU, ZUZUG } from '../werte/amtszeit';
 import { SPIELER } from '../werte/staaten';
 import { AUSGABENLISTE, STEUERLISTE } from '../werte/steuern';
-import { GESETZLISTE, gesetzwerte } from '../werte/politik';
+import { GESETZLISTE, gesetzwerte, GRUPPENLISTE } from '../werte/politik';
 import { HAUSHALT, NOT, NOT_LAND, VOLK, WINTER, WOHNEN } from '../werte/wirtschaft';
 import { imBezirk } from '../werte/themen';
 import { WARENLISTE, type Ware } from '../werte/waren';
-import { bezirkslage, bezirkVon, hausstufe, jeWohnung, setzeStufe, zaehleVolk, type Bezirkslage } from './bezirke';
+import { bezirkslage, bezirkVon, essen, hausstufe, jeWohnung, setzeStufe, zaehleVolk, type Bezirkslage } from './bezirke';
 import { je, klemme } from './felder';
 import { kasseReicht, kassiere, kauflaune } from './haushalt';
 import { monat, wohnmangel } from './kennzahlen';
 import { melde } from './meldungen';
 import { hilf } from './nothilfe';
 import { drucke } from './presse';
+import { stoss } from './stimmung';
 import { strom } from './strom';
 import { stadtBei } from './szenario';
 import type { Buch, Gebaeude, Partie, Staat } from './typen';
-import { vorratslage, vorschau } from './versorgung';
+import { heizen, vorratslage, vorschau } from './versorgung';
 import { monatsfaktor, schritteProMonat } from './zeit';
 
 export const leer = (): Record<Ware, number> => je(WARENLISTE, () => 0);
@@ -50,7 +51,7 @@ function not(p: Partie, jetzt: number, gedeckt: number): number {
   const ziel = Math.min(1, NOT_LAND.sockel + (1 - gedeckt) * NOT_LAND.jeMangel);
   return jetzt < ziel ? Math.min(ziel, jetzt + NOT_LAND.imMonat) : Math.max(ziel, jetzt - NOT.erholt);
 }
-const bedarf = (p: Partie, s: Staat, w: 'nahrung' | 'kohle'): number => s.einwohner * VOLK[w] * monatsfaktor(p);
+const bedarf = (p: Partie, s: Staat, w: 'nahrung' | 'kohle'): number => w === 'nahrung' ? essen(p, s) : heizen(p, s);
 
 /** Gegessen und geheizt wird jeden Tag. So sieht man das Lager schwinden, statt dass es am Monatsende auf einen Schlag leer ist. */
 export function zehre(p: Partie, s: Staat): void {
@@ -112,7 +113,7 @@ export function zuzug(p: Partie, { amtszeit: a }: Staat, { stellen, kraefte }: B
 }
 
 function bevoelkere(p: Partie, s: Staat): void {
-  const lage = bezirkslage(p, s.nr), mindestens = VOLK.mindestens / s.bezirke.length;
+  const lage = bezirkslage(p, s.nr), eingezogen = s.bezirke.map(() => 0), mindestens = VOLK.mindestens / s.bezirke.length;
   s.bezirke.forEach((b, i) => {
     const platz = lage[i].wohnraum;
     if (p.umfang === 'land') b.suchende += VOLK.suchendeFest + b.einwohner * VOLK.suchendeAnteil;
@@ -122,6 +123,7 @@ function bevoelkere(p: Partie, s: Staat): void {
       // Wer im Bezirk eine Wohnung sucht, zieht sofort ein. Danach füllt sich der Rest langsam durch Zuzug.
       const ein = Math.min(platz - b.einwohner, b.suchende);
       b.suchende -= ein;
+      eingezogen[i] = ein / (b.einwohner + ein) * 100;
       b.einwohner = ein ? b.einwohner + ein : Math.min(platz, b.einwohner + VOLK.zuzugFest + b.einwohner * VOLK.zuzugAnteil);
     } else if (b.einwohner > platz) {
       // Ohne Dach über dem Kopf: In `land` bleiben die Menschen und suchen, sonst ziehen sie nach und nach fort.
@@ -132,6 +134,7 @@ function bevoelkere(p: Partie, s: Staat): void {
     b.einwohner = Math.max(Math.min(mindestens, platz), b.einwohner);
   });
   zaehleVolk(s);
+  if (s.amtszeit) eingezogen.forEach((n, i) => { if (n) stoss(s, NEUBAU.grund, je(GRUPPENLISTE, g => n * (NEUBAU.freude[g] ?? 0)), [i]); });
 }
 
 /* ---------- Lebensstandard ---------- */

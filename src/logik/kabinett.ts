@@ -5,7 +5,7 @@ import { BESUCH, gesetzwerte, type Gruppe, type Partei } from '../werte/politik'
 import { LANDRAT } from '../werte/rat';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
 import { gross, imBezirk } from '../werte/themen';
-import { anDerReihe, anteilBisher, BAUT, hilftAufgabe, kasseVoll, ohneArbeit, spielraum } from './auftraege';
+import { anDerReihe, anteilBisher, BAUT, hilftAufgabe, ohneArbeit, spielraum, vorhabenkraft } from './auftraege';
 import { besterPlatz } from './bauplatz';
 import { bezirkVon } from './bezirke';
 import { notiere } from './chronik';
@@ -220,7 +220,7 @@ export function nochDeine(s: Staat, liste: Vorschlag[]): Vorschlag[] {
   if (!s.kabinett) return liste;
   return liste.filter(v => {
     const amt = amtVon(v.aktion), x = amt && ministerVon(s, amt);
-    return !x || x.abgabe === 'ichSelbst' || v.wort || v.dringend && !x.frage && (x.kraft < KRAFT.vorhaben - ministerwerte(x.wer).koennen || !!fehltDafuer(s, v.kosten, v.geld));
+    return !x || x.abgabe === 'ichSelbst' || v.wort || v.dringend && !x.frage && (x.kraft < vorhabenkraft(s, !!x.aufgabe) - ministerwerte(x.wer).koennen || !!fehltDafuer(s, v.kosten, v.geld));
   });
 }
 
@@ -233,7 +233,7 @@ function erledige(p: Partie, s: Staat, amt: Amt, { aktion, text, grund, geld, hi
   if (was) merkeHand(p, s, was, amt, weg);
   if (art === 'vorhaben') {
     const brief = aktion.art === 'handelsregel';
-    x.kraft = Math.max(0, x.kraft - (brief ? KRAFT.brief : x.aufgabe && hilft && kasseVoll(s) ? AUFGABENREGEL.volleKasse.kraft : KRAFT.vorhaben));
+    x.kraft = Math.max(0, x.kraft - (brief ? KRAFT.brief : vorhabenkraft(s, !!x.aufgabe)));
     x.klamm = Math.min(0, x.klamm);
     if (x.aufgabe && hilft) x.aufgabe.fuer = anteilBisher(x, x.aufgabe) + 1;
     if (hilft || !brief) x.getan++;
@@ -258,7 +258,7 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
   }
   x.nein = x.nein.filter(n => n.bis > m);
   // Bei Hunger und Kälte reicht die Kraft für einen Brief.
-  const nurBrief = x.kraft < KRAFT.vorhaben;
+  const nurBrief = x.kraft < vorhabenkraft(s, !!x.aufgabe);
   if (x.frage && !fragtNebenbei(x) || nurBrief && (x.kraft < KRAFT.brief || !s.hunger && !s.kaelte)) return;
   let klamm = false;
   const sparsam = !da.some(y => y.x.aufgabe?.was === 'laeden');

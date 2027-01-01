@@ -4,8 +4,9 @@ import {
 } from '../werte/politik';
 import { PRESSE } from '../werte/presse';
 import { anzahlText, gross, imBezirk, inMonaten as in_ } from '../werte/themen';
-import { VOLK, WOHNEN } from '../werte/wirtschaft';
+import { WOHNEN } from '../werte/wirtschaft';
 import { zaehleErfolg } from './amtszeit';
+import { essen } from './bezirke';
 import { je, klemme } from './felder';
 import { druckeGegnerMonat, gegnerMonat } from './gegner';
 import { gewinnbremse, gibAus, saldo } from './haushalt';
@@ -17,7 +18,6 @@ import { fuehle, stoss, ursachen } from './stimmung';
 import { merkeGesetz, treueMonat } from './treue';
 import { pruefeUmsturz, wahlMonat, type Urnen } from './wahl';
 import type { Bezirk, Ergebnis, Grund, Partie, Politik, Staat } from './typen';
-import { monatsfaktor } from './zeit';
 
 export function neuePolitik(): Politik {
   return {
@@ -170,11 +170,11 @@ export function versprechenProblem(p: Partie, s: Staat, was: Versprechen): strin
 
 /** Wie leicht ein Versprechen nach heutigem Stand zu halten ist, 0 bis 1. Wer nur stillhalten muss, steht bei 1. */
 function aussicht(p: Partie, s: Staat, was: Versprechen): number {
-  const R = VERSPRECHEN_REGEL, essen = Math.max(1, s.einwohner * VOLK.nahrung * monatsfaktor(p)), k = Math.max(1, arbeitskraefte(p, s.nr));
+  const R = VERSPRECHEN_REGEL, brot = Math.max(1, essen(p, s)), k = Math.max(1, arbeitskraefte(p, s.nr));
   switch (was) {
     case 'keineSteuer': return 1;
-    case 'brotpreis': return s.vorrat.nahrung / essen >= WAHLVERSPRECHEN.nahrungMonate * 1.3 ? 0.95 : 0.4;
-    case 'brot': return Math.min(0.9, s.vorrat.nahrung / Math.max(R.nahrung, essen * R.nahrungMonate));
+    case 'brotpreis': return s.vorrat.nahrung / brot >= WAHLVERSPRECHEN.nahrungMonate * 1.3 ? 0.95 : 0.4;
+    case 'brot': return Math.min(0.9, s.vorrat.nahrung / Math.max(R.nahrung, brot * R.nahrungMonate));
     case 'gueter': return Math.min(0.9, s.politik.gueter / R.gueter);
     case 'arbeit': return Math.min(0.9, stellen(p, s.nr) / k);
     case 'truemmer': return 0.5;
@@ -185,8 +185,8 @@ function aussicht(p: Partie, s: Staat, was: Versprechen): number {
 
 /** So viel Nahrung muss für dieses Wort im Lager liegen. 0, wenn es dabei nicht ums Essen geht */
 export function brotsoll(p: Partie, s: Staat, was: Versprechen): number {
-  const R = VERSPRECHEN_REGEL, essen = s.einwohner * VOLK.nahrung * monatsfaktor(p);
-  return was === 'brot' ? Math.max(R.nahrung, essen * R.nahrungMonate) : was === 'brotpreis' ? essen * WAHLVERSPRECHEN.nahrungMonate : 0;
+  const R = VERSPRECHEN_REGEL, brot = essen(p, s);
+  return was === 'brot' ? Math.max(R.nahrung, brot * R.nahrungMonate) : was === 'brotpreis' ? brot * WAHLVERSPRECHEN.nahrungMonate : 0;
 }
 
 /** Wo ein Versprechen heute steht, damit niemand blind sein Wort gibt und jeder sieht, was noch fehlt */
@@ -213,7 +213,7 @@ export function versprechenStand(p: Partie, s: Staat, was: Versprechen): string 
 /** Die drei Versprechen, die im Wahlkampf zur Lage passen, das am leichtesten zu haltende zuerst. Außerhalb des Wahlkampfs leer. Reine Abfrage. */
 export function wahlversprechen(p: Partie, s: Staat): Versprechen[] {
   if (!imWahlkampf(p, s)) return [];
-  const l = lagewerte(p, s), essen = Math.max(1, s.einwohner * VOLK.nahrung * monatsfaktor(p)), brotSicher = s.vorrat.nahrung >= essen * WAHLVERSPRECHEN.nahrungMonate * 1.5 && !l.brotTeuer;
+  const l = lagewerte(p, s), brot = Math.max(1, essen(p, s)), brotSicher = s.vorrat.nahrung >= brot * WAHLVERSPRECHEN.nahrungMonate * 1.5 && !l.brotTeuer;
   // Was ohnehin gelingt, ist kein Versprechen: Steuern nur, wenn die Kasse drückt, Brot nur, wenn es knapp werden kann.
   const steuerDruck = s.geld < STEUERDRUCK.kasse || saldo(s.vormonat) < STEUERDRUCK.saldo;
   const drang: Record<Versprechen, number> = {

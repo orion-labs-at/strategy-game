@@ -8,9 +8,10 @@
 import {
   nochDeine, abrissProblem, alsText, arbeitskraefte, ausText, darfScherzen, besetzung, besetzungsauskunft, betriebstempo, bezirkslage, datum, eintraege, fuehreAus, gebaeudeVon, hausstufe, haltungen, istErfuellt, lage as lageVon, lebensstandard,
   landflaeche, monat, gesetzfaktor, neuePartie, neuland, noetig, pruefeBau, raumVon, rundweg, schritt, sekundenProMonat, spalte, STAEDTE, standortProblem, stellen, umfeld, wegauskunft, wohnraum, wunsch, zeile, FELDER,
-  ausgabensumme, besterPlatz, besuchProblem, offenesWort, buerger, besuchswirkung, dringendstes, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromsorge, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
+  ausgabensumme, besterPlatz, besuchProblem, offenesWort, buerger, besuchswirkung, dringendstes, erstLaeden, landesanteil, profilVon, saldo, steuereinnahme, steuerfolgen, steuerProblem, steuersumme, streikgefahr, umfrage, ursachen, versprechenProblem, vorschau, stromsorge, stromzustand, wahlversprechen, wahlstand, wortfolgen, versprechenStand, neuanfang, kommtAn, umsturzIn, baukosten, erstattung, biergaerten, rakete, riesenzwerg, hausstil, stadtgesicht, stadtlagen, stadtruinen,
   type Aktion, type Ausgabe, type Bauvorschau, type Besetzungsauskunft, type Bezirk, type Bezirkslage, type Buerger, type Ende, type Ergebnis, type Gebaeude, type Grund, type Haltung, type Ladung, type Lage, type Meldung, type Neuland, type Partie, type Profil, type Rakete, type Riesenzwerg, type Staat, type Stadtgesicht, type Traeger, type Umfeld, type Umfang, type Vorschau, type Vorschlag, type Urteil as Amtsurteil, type Wahlstand, type Wegauskunft, type Zustand,
 } from './logik';
+import { NEUBAU } from './werte/amtszeit';
 import { BAUMENUE, gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { STADTSTILE, STILLISTE, type Stadtstil } from './werte/innenstadt';
 import { KARTENBREITE } from './werte/karte';
@@ -381,6 +382,8 @@ export interface Bauangebot {
   geld: number;
   /** Was es ohne Gesetze kosten würde. null, solange beides gleich ist */
   sonst: { kosten: Mengen; geld: number } | null;
+  /** Was nach dem ersten Wahlsieg für neue Wohnhäuser gilt. Was nicht `gut` ist, steht auch am Bauzeiger. */
+  hinweise: readonly { gut: boolean; text: string }[];
   /** Reine Bauzeit in Sekunden bei Tempo 1 */
   bauzeit: number;
 }
@@ -659,9 +662,10 @@ const stadtstaende = (p: Partie): Stadtstand[] => stadtlagen(p, SPIELER).map(x =
 
 /** In `land` stehen die Grenzen fest, und jede Stadt lagert selbst. Vorposten und Lagerhäuser gibt es deshalb nur in `europa`. */
 function bauangebot(p: Partie): Bauangebot[] {
+  const s = p.staaten[SPIELER], neubau = s.amtszeit ? [{ gut: true, text: NEUBAU.gut }, ...erstLaeden(p, s) ? [{ gut: false, text: NEUBAU.laeden }] : []] : [];
   return BAUMENUE.flatMap(({ titel, typen }) => typen.filter(t => p.umfang !== 'land' || !gebaeudeWerte(t).nurEuropa).map(typ => {
-    const { name, beschreibung, bauzeit, ...sonst } = gebaeudeWerte(typ), { kosten, geld } = baukosten(p, p.staaten[SPIELER], typ);
-    return { gruppe: titel, typ, name, beschreibung, kosten: { ...kosten }, geld, sonst: geld === sonst.geld ? null : { kosten: { ...sonst.kosten }, geld: sonst.geld }, bauzeit };
+    const { name, beschreibung, bauzeit, ...sonst } = gebaeudeWerte(typ), { kosten, geld } = baukosten(p, s, typ);
+    return { gruppe: titel, typ, name, beschreibung, kosten: { ...kosten }, geld, sonst: geld === sonst.geld ? null : { kosten: { ...sonst.kosten }, geld: sonst.geld }, hinweise: typ === 'wohnhaus' ? neubau : [], bauzeit };
   }));
 }
 
@@ -747,7 +751,7 @@ function steuerprobe(p: Partie, was: Steuer, satz: number): Steuerprobe {
 function bezirkAnsichten(p: Partie, s: Staat): BezirkAnsicht[] {
   const lagen = bezirkslage(p, SPIELER), alle = ursachen(p, s), m = monat(p);
   return s.bezirke.map((b, nr) => {
-    const problem = dringendstes(s, nr, alle), gefahr = streikgefahr(p, s, b), start = b.streik ? Math.max(0, b.streik.ab - m) : 0, wer = b.streik && GRUPPEN[b.streik.gruppe].name;
+    const problem = dringendstes(p, s, nr, alle), gefahr = streikgefahr(p, s, b), start = b.streik ? Math.max(0, b.streik.ab - m) : 0, wer = b.streik && GRUPPEN[b.streik.gruppe].name;
     return {
       nr, name: b.name, einwohner: b.einwohner, suchende: Math.floor(b.suchende), arbeitslose: Math.max(0, lagen[nr].kraefte - lagen[nr].stellen), zustimmung: b.zustimmung, trend: b.zustimmung - b.vormonat,
       gruppen: GRUPPENLISTE.map(g => ({ nr: g, name: GRUPPEN[g].name, anteil: b.anteile[g], wert: b.stimmung[g], gruende: b.gruende[g] })),
