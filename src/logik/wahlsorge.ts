@@ -1,7 +1,7 @@
 /* Was dich die nächste Wahl kosten kann, so früh wie möglich gesagt. Nur Abfragen, hier ändert sich nichts. */
 import { WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../werte/amtszeit';
 import { GRUPPENLISTE, STIMMUNG, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL, WAHLVERSPRECHEN, type Versprechen } from '../werte/politik';
-import { fuelle, inMonaten, zitat, punkteText, type Thema } from '../werte/themen';
+import { fuelle, inMonaten, zitat, type Thema } from '../werte/themen';
 import { VORAUS, VORAUSTEXTE as T } from '../werte/rat';
 import { je, klemme } from './felder';
 import { monat } from './kennzahlen';
@@ -77,7 +77,7 @@ export function wahlstand(p: Partie, s: Staat): Wahlstand | null {
   // Nur wenn die Beteiligung das Ergebnis wirklich dreht, braucht es eine Erklärung.
   const gedreht = !!beteiligung && anteil >= WAHL.noetig !== anteil - beteiligung.punkte >= WAHL.noetig, warum = gedreht ? fehlt ? 'viele deiner Anhänger bleiben zu Hause' : 'deine Anhänger gehen eher hin' : null;
   const gebrochen = wort ? ganzeProzent(anteil - wort.kostet) : heute, kippt = wort && !fehlt && gebrochen < WAHL.noetig, wann = wort?.in ? inMonaten(wort.in) : 'in diesem Monat';
-  const stand = fehlt ? nah ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : fuelle(T.frueh, { punkte: punkteText(fehlt) })
+  const stand = fehlt ? nah ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : fuelle(fehlt === 1 ? T.fruehEins : T.frueh, { n: fehlt })
     : kippt ? fuelle(T.wort, { heute, titel: wort.titel, wann, dann: gebrochen })
     : faellt ? fuelle(nah ? T.faelltNah : T.faellt, { heute, n: weit, dann: ganzeProzent(faellt.dann) })
     : mehr ? `Heute würdest du gewinnen, mit ${mehr === 1 ? 'einem Punkt' : `${mehr} Punkten`} Vorsprung.` : 'Heute würdest du gerade so gewinnen.';

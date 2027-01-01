@@ -37,7 +37,7 @@ import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegne
 import { amtszeit, armeefeld, einweihung, urteile, wehr, werkangebot, werke, type Amtszeitansicht, type Armeefeld, type Einweihung, type Wehransicht, type Werkangebot, type Werkbild } from './amtszeitsicht';
 import { kriegssicht, type Kriegssicht } from './feldzugsicht';
 import { kabinett, type Kabinettsansicht } from './kabinettsicht';
-import { sorge, type Sorge } from './sorgensicht';
+import { mithilfe, sorge, type Sorge } from './sorgensicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
 import { ampel, chronik, faeden, leserbrief, vergleich, wahlabend, warum, zeitleiste, type Wahlabend, type Ampelwert, type Chronikzeile, type Leserbrief, type Termin, type Vergleich, type Warum, type Wertfrage } from './lagesicht';
 
@@ -519,7 +519,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
   /** Zählt angenommene Befehle. */
   let befehle = 0;
   /** Der Berater rechnet nur neu, wenn sich etwas geändert hat oder ein paar Sekunden vergangen sind. */
-  let merk: { fuer: string; liste: Vorschlag[]; nach: number } = { fuer: '', liste: [], nach: 0 };
+  let merk: { fuer: string; /** Auch was ein Minister übernehmen könnte */ alle: Vorschlag[]; liste: Vorschlag[]; nach: number } = { fuer: '', alle: [], liste: [], nach: 0 };
   /** Ist der Strom rot und eilt nichts anderes, nennt sie ihn, auch wenn ein Minister dafür zuständig ist. */
   const mitStrom = (liste: Beratung[]): Beratung[] => {
     const sorge = liste.some(b => b.dringend || b.ziel?.art === 'bauen' && b.ziel.typ in STROM.erzeugung) ? null : stromsorge(p, SPIELER);
@@ -534,11 +534,11 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     if (p.umfang === 'land') {
       // Von selbst kommt im Monat höchstens ein neuer Rat dazu. Wer handelt, bekommt gleich Nachschub.
       const fuer = `${monat(p)}/${befehle}`;
-      if (fuer !== merk.fuer) merk = { fuer, liste: landauswahl(p, nochDeine(p.staaten[SPIELER], vorschlaege(p)), merk.liste, merk.fuer && befehle === merk.nach ? 1 : undefined), nach: befehle };
+      if (fuer !== merk.fuer) { const alle = vorschlaege(p); merk = { fuer, alle, liste: landauswahl(p, nochDeine(p.staaten[SPIELER], alle), merk.liste, merk.fuer && befehle === merk.nach ? 1 : undefined), nach: befehle }; }
       return merk.liste;
     }
     const fuer = `${p.takt >> 4}/${p.kartenstand}/${Object.keys(p.gebaeude).length}/${p.regionen.reduce((n, r) => n + (r.bau ? 1 : 0), 0)}`;
-    if (fuer !== merk.fuer) merk = { fuer, liste: vorschlaege(p), nach: 0 };
+    if (fuer !== merk.fuer) merk = { fuer, alle: [], liste: vorschlaege(p), nach: 0 };
     return merk.liste;
   };
 
@@ -561,7 +561,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     bestesFeld: typ => besterPlatz(p, SPIELER, typ),
     politik: () => politikAnsicht(p),
     wahlstand: () => wahlstand(p, p.staaten[SPIELER]),
-    sorge: () => sorge(p),
+    sorge: () => { const x = sorge(p), selbst = x && !raete().length ? mithilfe(p, x, merk.alle) : null; return selbst ? { ...x!, selbst } : x; },
     wahlabend: nuechtern => wahlabend(p, nuechtern),
     staedte: () => stadtstaende(p),
     weltkarte,
@@ -635,7 +635,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
       const e = ausText(text);
       if (!e.ok) return e;
       p = e.partie;
-      merk = { fuer: '', liste: [], nach: 0 };
+      merk = { fuer: '', alle: [], liste: [], nach: 0 };
       plan = null;
       rest = 0;
       pause = true;

@@ -130,7 +130,7 @@ export class Berater {
     const rat = kurz || mitreden === 'wenig' ? neu || schritt || mitreden === 'wenig' ? [] : b.raete.filter(r => deins(kabinett, ratsamt(r))).slice(0, 1) : neu ? b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(neu.nr === 'winter' && kohlerat(r))).slice(0, 1) : schritt ? lage.zeit.monat < 2 ? [] : b.raete.filter(r => (r.dringend || lage.zeit.monat >= RAT_NEBEN_SCHRITT) && !(schritt.nr === 'brot' && r === kettenrat(b)) && !(schritt.nr === 'kohle' && kohlerat(r))).slice(0, 1) : b.raete.slice(0, mitreden === 'viel' ? 2 : 1), da = this.herein(rat.map(r => r.text)), raete = rat.filter((_, i) => da[i]);
     this.drin = [...neu ? [neu.nr] : [], ...raete.map(r => r.text)];
     // Was brennt, geht jedem anderen Rat vor. Sonst steht es da, wo sie nichts zu raten hat, damit sie nie sagt, es laufe, während oben etwas rot ist.
-    const wahl = neu || schritt ? null : spiel.wahlstand(), sorge = neu || schritt ? null : spiel.sorge(), not = sorge && (sorge.zuerst || !raete.some(r => r.dringend) && (sorge.eilt || !raete.length)) ? sorge : null, zeige = not ? raete.filter(r => not.zuerst && r.dringend).slice(0, 1) : raete;
+    const wahl = neu || schritt ? null : spiel.wahlstand(), sorge = neu || schritt ? null : spiel.sorge(), not = sorge && (sorge.zuerst || !raete.some(r => r.dringend) && (sorge.eilt || !raete.some(r => r.aktion))) ? sorge : null, zeige = not ? raete.filter(r => not.zuerst && r.dringend).slice(0, 1) : raete;
     // Selten rutscht ihr etwas heraus, aber nur in der Pause und nie, wenn es brennt.
     const spruch = lage.zeit.pause && !neu && !raete.some(r => r.dringend) ? leitstand.satire.spruch : null;
     // Hat sie nichts zu sagen, gehört der Platz der Karte. Nur was eilt, holt sie zurück.
@@ -147,7 +147,7 @@ export class Berater {
       neu ? this.karte(neu.nr, 'Neu', titelVon(neu, b), neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
       !neu && schritt ? this.karte(schritt.nr, kurz ? KURZ.includes(schritt) ? `Schritt ${KURZ.indexOf(schritt) + 1} von ${KURZ.length}` : 'Das machst du selbst' : `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, titelVon(schritt, b), schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
       not ? this.sorge(not) : null,
-      ...zeige.map((r, i) => this.rat(r, i)),
+      ...(not?.selbst ? [not.selbst] : zeige).map((r, i) => this.rat(r, i)),
       !neu && !schritt && !raete.length && !spruch && !not ? el('p', { class: 'leise' }, SORGE.ruhig) : null,
       spruch ? el('p', { class: 'spruch' }, spruch) : null,
       !neu && schritt ? el('button', { class: 'verweis schluss', 'data-merk': 'schluss', onclick: () => { z.vorbei = true; this.sichere(); this.male(true); } }, 'Einführung beenden') : null,

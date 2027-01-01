@@ -2,17 +2,18 @@
  * Teil der Schnittstelle: worüber die Beraterin spricht, wenn sie keinen Bau und kein Gesetz zu raten hat. Erst was sofort wehtut, dann was die Wahl kosten kann.
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
-import { auftragsproblem, dauersaldo, ganzeProzent, ministerVon, monat, schaetze, steuerfolgen, steuerProblem, STEUERTHEMA, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie, type Staat } from './logik';
+import { auftragsproblem, dauersaldo, fehltDafuer, ganzeProzent, ministerVon, monat, schaetze, steuerfolgen, steuerProblem, STEUERTHEMA, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie, type Staat, type Vorschlag } from './logik';
 import { WUNSCHZETTEL } from './werte/amtszeit';
 import { aufgabeGegen, aufgabenwerte, MINISTER, type Aufgabe } from './werte/kabinett';
 import { WAHL } from './werte/politik';
 import { LANDRAT, SORGE, VORAUS } from './werte/rat';
 import { SPIELER } from './werte/staaten';
 import { STEUERLISTE, STEUERREGEL, steuerwerte, type Steuer } from './werte/steuern';
-import { fuelle, gross, inMonaten, punkteText } from './werte/themen';
+import { fuelle, gross, inMonaten, punkteText, THEMEN } from './werte/themen';
+import { WAREN } from './werte/waren';
 import { amtszeit } from './amtszeitsicht';
 import { ampel, warum, type Kernwert } from './lagesicht';
-import type { Beraterziel } from './weltsicht';
+import { zielVon, type Beraterziel, type Beratung } from './weltsicht';
 
 export interface Sorge {
   titel: string; text: string;
@@ -24,6 +25,8 @@ export interface Sorge {
   ziel: Beraterziel | null; wert: Kernwert | null; knopf: string;
   /** Der eine Schritt, der am meisten hilft, wenn ihn gerade jemand übernehmen kann */
   gleich: { text: string; aktion: Aktion } | null;
+  /** Eilt es und kann das gerade niemand übernehmen: etwas, das du selbst tun kannst */
+  selbst?: Beratung;
 }
 
 /** Was oben rot ist, in der Reihenfolge, in der es wehtut. Die Stimmung steht hinten, denn von ihr handelt schon die Wahl. */
@@ -44,12 +47,26 @@ function abgeben(p: Partie, s: Staat, was: Aufgabe | undefined): { gleich: Sorge
   return { gleich: a && x && a.urteil !== 'nicht' && !a.zuTeuer ? { text: kuemmern(x.wer), aktion: { art: 'auftrag', amt: amt!, was: was! } } : null, dran: x?.aufgabe?.was === was && x ? fuelle(WUNSCHZETTEL.dran, { name: MINISTER[x.wer].kurz }) : '' };
 }
 
+/** Was du selbst tun kannst, während deine Minister beschäftigt sind: der beste Rat, den die Kasse heute trägt. Nur wenn es eilt, und nie, wenn gerade das Geld ausgeht. */
+export function mithilfe(p: Partie, x: Sorge, alle: readonly Vorschlag[]): Beratung | null {
+  const s = p.staaten[SPIELER];
+  if (!x.eilt || x.gleich || x.wert === 'geld') return null;
+  const v = alle.find(y => s.geld - y.geld >= LANDRAT.arm && !fehltDafuer(s, y.kosten, y.geld));
+  return v ? { text: v.text, grund: fuelle(SORGE.selbst, { grund: v.grund }), dringend: false, fehlt: null, ziel: zielVon(p, v.aktion), aktion: v.aktion } : null;
+}
+
 /** Höchstens eine. null heißt: Es läuft wirklich. */
 export function sorge(p: Partie): Sorge | null {
   if (p.umfang !== 'land' || p.ende) return null;
   const s = p.staaten[SPIELER], sturz = umsturzIn(p, s), rot = ampel(p).filter(a => a.zustand === 'schlecht').sort((a, b) => ROT.indexOf(a.wert) - ROT.indexOf(b.wert)), stand = wahlstand(p, s);
-  const volk: Beraterziel = { art: 'staat', reiter: 'volk' }, schlimmste = (wert: Kernwert): string => { const z = warum(p, wert).zeilen.find(x => !x.gut && x.hilft); return z ? `${z.text}: ${z.anzeige}. ${z.hilft}` : ''; };
-  const ausAmpel = ({ wert, text }: (typeof rot)[number], eilt: boolean): Sorge => ({ titel: text, text: wert === 'strom' ? stromsorge(p, SPIELER)?.hilft ?? '' : schlimmste(wert), eilt, zuerst: false, ziel: null, wert, knopf: SORGE.warum, gleich: null });
+  const volk: Beraterziel = { art: 'staat', reiter: 'volk' }, nachMangel = { kohle: { was: 'kohle', thema: 'kaelte' }, nahrung: { was: 'brot', thema: 'hunger' } } as const;
+  const ausAmpel = ({ wert, text, ware }: (typeof rot)[number], eilt: boolean): Sorge => {
+    // Fehlt Brot, nennt sie nicht die Kohle.
+    const mangel = ware === 'kohle' || ware === 'nahrung' ? nachMangel[ware] : null, { gleich, dran } = abgeben(p, s, mangel?.was), nur = mangel && ware ? WAREN[ware].name : '';
+    const z = wert === 'strom' ? undefined : warum(p, wert).zeilen.find(x => !x.gut && x.hilft && x.anzeige.includes(nur));
+    const hilft = wert === 'strom' ? stromsorge(p, SPIELER)?.hilft ?? '' : z ? `${z.text}: ${z.anzeige}. ${z.hilft}` : mangel ? THEMEN[mangel.thema].hilft : '';
+    return { titel: text, text: [hilft, dran].filter(Boolean).join(' '), eilt, zuerst: false, ziel: null, wert, knopf: SORGE.warum, gleich };
+  };
   if (sturz !== null) {
     const grund = warum(p, 'stimmung').zeilen.find(z => !z.gut && z.hilft);
     return { titel: fuelle(SORGE.umsturz, { wann: inMonaten(sturz) }), text: fuelle(SORGE.umsturzText, { n: ganzeProzent(s.politik.zustimmung), ab: WAHL.umsturzUnter, grund: grund ? fuelle(SORGE.umsturzGrund, { was: grund.text, hilft: grund.hilft! }) : '' }), eilt: true, zuerst: true, ziel: volk, wert: null, knopf: SORGE.hin, gleich: null };

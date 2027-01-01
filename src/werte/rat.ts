@@ -5,13 +5,13 @@ export const BERATERIN = { name: 'Elsbeth Wiegand', amt: 'Staatssekretärin für
 /** Ohne eigenen Rat, solange es zum Wahlsieg nicht reicht */
 export const SORGE = { titel: 'Das kostet uns {punkte}: „{was}“', bald: 'Das kostet uns bald {punkte}: „{was}“', wort: '{was}: sonst kostet es {punkte} bei allen',
   umsturz: 'Umsturz {wann}', umsturzText: 'Nur {n} von 100 sind noch für dich. Ab {ab} ist die Gefahr vorbei.{grund}', umsturzGrund: ' Am teuersten ist „{was}“. {hilft}',
-  kasse: 'In der Kasse liegen {n} Geld.',
+  kasse: 'In der Kasse liegen {n} Geld.', selbst: 'Deine Minister kommen nicht überall hin. Das hier kannst du selbst tun. {grund}',
   hin: 'Zum Blatt Volk', wunsch: 'Zum Wunschzettel', steuern: 'Zu den Steuern', gesetze: 'Zu den Gesetzen', senken: '{name} auf {satz} % senken', warum: 'Woran liegt es?', ruhig: 'Es läuft. Wenn mir etwas auffällt, melde ich mich.' } as const;
 
 /** Der frühe Hinweis auf eine Abwahl: `monate` weit schaut sie voraus, `luft` Punkte unter der Hälfte muss es dann sein, `wort` Monate vorher nennt sie ein Versprechen, das du gerade brichst. Ab `grundAb` Punkten ist ein Grund der Rede wert, und so viele Monate vor der Wahl geht ein Rückstand allem anderen vor. */
 export const VORAUS = { monate: 12, luft: 1, wort: 6, grundAb: 1, eilt: 12 };
 export const VORAUSTEXTE = {
-  frueh: 'Wäre heute Wahl, würdest du verlieren. Es fehlen {punkte}.',
+  frueh: 'Wäre heute Wahl, würdest du verlieren. Es fehlen {n} Punkte.', fruehEins: 'Wäre heute Wahl, würdest du verlieren. Es fehlt ein Punkt.',
   faellt: 'Heute {heute} %. Bleibt alles so, sind es in einem Jahr rund {dann} %.', faelltNah: 'Heute {heute} %. Bleibt alles so, sind es am Wahltag rund {dann} %.',
   wort: 'Heute {heute} %. Brichst du „{titel}“ {wann}, sind es {dann} %.', wortDazu: 'Brichst du „{titel}“ {wann}, fehlen {n}.',
   sonst: 'Noch nicht erfüllt. {text} Sonst kostet es dich {n} Punkte bei allen.', bruch: 'Sonst kostet es dich {n} Punkte bei allen.',

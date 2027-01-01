@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { alsText, ausText, fuehreAus, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, fuehreAus, landrat, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
 import { antreten } from '../src/logik/amtszeit';
 import { fragtNebenbei, kabinettWoche, vorhaben } from '../src/logik/kabinett';
 import { besterAntrag } from '../src/logik/landrat';
@@ -10,7 +10,7 @@ import { Berater } from '../src/oberflaeche/berater';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
 import { notlagen } from '../src/oberflaeche/notlage';
 import { neuesSpiel } from '../src/schnittstelle';
-import { sorge } from '../src/sorgensicht';
+import { mithilfe, sorge } from '../src/sorgensicht';
 import { kabinett } from '../src/kabinettsicht';
 import { amtszeit } from '../src/amtszeitsicht';
 import { ampel, wahlabend, zeitleiste } from '../src/lagesicht';
@@ -172,6 +172,18 @@ describe('Die Beraterin auf der Karte', () => {
       const kasten = blick(p, mitreden);
       expect([ampel(p).find(a => a.wert === 'versorgung')!.zustand, kasten.hidden, kasten.text.includes('Es läuft'), kasten.text.includes('Woran liegt es?')]).toEqual(['schlecht', false, false, true]);
     }
+  });
+  it('nennt etwas, das du selbst tun kannst, wenn es brennt und der zuständige Minister schon dran ist, und rät bei Hunger nicht zu Kohle', () => {
+    const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!;
+    satt(s); setzeStimmung(p, 44); s.vorrat.nahrung = 0; s.hunger = 0.1; x.aufgabe = null; x.fertig = {};
+    expect(sorge(p)!.gleich).toMatchObject({ aktion: { art: 'auftrag', amt: 'wirtschaft', was: 'brot' } });
+    expect(fuehreAus(p, 0, sorge(p)!.gleich!.aktion).ok).toBe(true);
+    const rat = sorge(p)!, hilfe = mithilfe(p, rat, landrat(p));
+    expect([rat.gleich, rat.text.includes('Nahrung'), rat.text.includes('Kohle'), rat.text.includes('kümmert sich darum.')]).toEqual([null, true, false, true]);
+    expect(hilfe).toMatchObject({ fehlt: null, grund: expect.stringContaining('selbst tun') });
+    expect(fuehreAus(p, 0, hilfe!.aktion!).ok).toBe(true);
+    // Eilt es nicht oder geht gerade das Geld aus, hält sie sich zurück.
+    for (const anders of [{ eilt: false }, { wert: 'geld' as const }]) expect(mithilfe(p, { ...rat, ...anders }, landrat(p))).toBeNull();
   });
   it('kommt mit dem frühen Hinweis von selbst zurück, wenn die Zustimmung auf eine Abwahl zuläuft', () => {
     const [p, s] = lade(NACHHER);
