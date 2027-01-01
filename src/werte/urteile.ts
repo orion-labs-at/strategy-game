@@ -55,7 +55,7 @@ export const URTEILSREGEL = {
   /** So viele Punkte muss der teuerste Posten der Wahl gekostet haben, damit er gegen die Amtszeit spricht. */ posten: -4,
   /** Mit weniger Trümmerfeldern am Anfang ist Räumen keine Leistung. */ truemmer: 12,
   /** Je Anteil unter der Grenze steigt der Wert von „Kaum einer ohne Dach“, später steiler, weil sonst immer die Baumeister gewinnen. */ dach: [6, 18],
-  /** Volle Läden: so viel von dem, was die Leute wollen, muss im Laden liegen, ab der zweiten Amtszeit so viel wie auf dem Wunschzettel. Geteilt wird durch `schaufenster`. */ gueter: [0.5, WUNSCH.laeden.soll], schaufenster: [1.3, 1.4],
+  /** Volle Läden: so viel von dem, was die Leute wollen, muss im Laden liegen, ab der zweiten Amtszeit so viel wie auf dem Wunschzettel. Geteilt wird durch `schaufenster`, ab der zweiten durch mehr, sonst steht dieser Titel in fast jedem zweiten Buch. */ gueter: [0.5, WUNSCH.laeden.soll], schaufenster: [1.3, 1.55],
   /** So viele Punkte unter der Hälfte heißen noch „Knapp daneben“. */ knapp: 2,
   /** Gründe: so viele für einen Titel, für einen ernsten mit allem, was dazugehört, und so viele dagegen */ dafuer: 2, ernst: 3, dagegen: 1,
   /** Ab so vielen von hundert ohne Wohnung spricht das gegen eine Amtszeit. */ ohneWohnung: 0.1,

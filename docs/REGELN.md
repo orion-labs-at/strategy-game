@@ -328,7 +328,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-Typen und Tests laufen ohne Fehler: 1448 Tests in 63 Dateien, gefahren in vier Teilen. Sechs weitere, der volle Satz an Feldzügen, laufen nur auf Wunsch. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
+Typen und Tests laufen ohne Fehler: 1457 Tests in 64 Dateien, gefahren in vier Teilen. Sechs weitere, der volle Satz an Feldzügen, laufen nur auf Wunsch. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
@@ -1606,7 +1606,9 @@ Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. „Kaum einer ohne 
 | Nur Aufgaben (28 Partien) | verwaltet 10, aus dem Amt gejagt 6, Läden 5, Steine 4, sonst je 1 |
 | Nichts | Geldschrank 18, verwaltet 15, aus dem Amt gejagt 8, Arbeit 4, sonst je 1 |
 
-Kein Titel steht bei Aufgaben und Rat öfter als in 31 von 100 Partien, erlaubt sind 45. Fünf Titel kamen früher in keiner Partie vor. Jeder ist jetzt mit einer passenden Spielweise erreicht worden, ohne gestellte Stände (1 500 000 + 617 · i, je 24 Startwerte):
+Seit der Regel für neue Häuser sind die Läden voller, und „Volle Läden“ stand in einem Satz in 46 von 100 Büchern. Der Titel verlangt deshalb etwas mehr Vorsprung als die anderen. Danach, in 142 Partien mit Aufgaben und Rat (1 700 000, 1 800 000 und 1 900 000 + 617 · i): Läden 37, Baumeister 37, wächst 25, Arbeit 16, Steine 11, verwaltet 6, Geldschrank 5, Reformer 4, knapp 1. Nur mit Aufgaben, 41 Partien: Läden 13, Steine 12, aus dem Amt gejagt 10, verwaltet 4, Geldschrank 2.
+
+Kein Titel steht bei Aufgaben und Rat in einem Satz öfter als in 31 von 100 Partien, erlaubt sind 45. Fünf Titel kamen früher in keiner Partie vor. Jeder ist jetzt mit einer passenden Spielweise erreicht worden, ohne gestellte Stände (1 500 000 + 617 · i, je 24 Startwerte):
 
 | Titel | Spielweise | Erreicht |
 |---|---|---|
@@ -1618,7 +1620,36 @@ Kein Titel steht bei Aufgaben und Rat öfter als in 31 von 100 Partien, erlaubt 
 
 ### Gemessen
 
-**Gilt seit dem Nachstellen.** Vom Januar 1950 bis zur zweiten Wahl im Monat 78, Regler auf „Normal“, Armee „Später“. Gezählt sind nur Partien, die die erste Wahl gewonnen haben. Geprüft wurde an 96 Startwerten (1 200 000 + 617 · i und 1 300 000 + 617 · i, i von 0 bis 47), an denen nichts eingestellt wurde. „Vorher“ sind die alten Regeln an der ersten Hälfte davon. Dort gewinnen mit Aufgaben und Rat jetzt 32 von 48, in der zweiten Hälfte 27. Bis zum ersten Wahltag ist jede Partie Bit für Bit dieselbe wie vorher (an 16 Spielständen verglichen).
+**Gilt jetzt, seit der Regel für neue Häuser.** Vom Januar 1950 bis zur zweiten Wahl im Monat 78, Regler auf „Normal“, Armee „Später“, Fernsehturm. Gezählt sind nur Partien, die die erste Wahl gewonnen haben. „Vorher“ und „jetzt“ sind dieselben 192 Startwerte (1 700 000, 1 800 000, 1 900 000 und 2 100 000, je + 617 · i, i von 0 bis 47). Sie haben beim Einstellen mitgeholfen. Der letzte Satz (2 300 000 + 617 · i) wurde erst danach ein einziges Mal gemessen.
+
+| Spielweise nach dem Sieg | Vorher gewonnen | Jetzt gewonnen | Einzelne Sätze jetzt | Unberührter Satz | Ziel |
+|---|---|---|---|---|---|
+| Aufgaben und ein Rat im Monat | 95 von 189 (50 %) | 101 von 189 (53 %) | 49 bis 62 % | 23 von 48 (48 %) | 45 bis 65 % |
+| dasselbe, dazu selbst um den Wunschzettel gekümmert | 154 von 189 (81 %) | 156 von 189 (83 %) | 77 bis 90 % | 39 von 48 (81 %) | 75 bis 90 % |
+| Nur Aufgaben | 15 von 85 (18 %) | 20 von 85 (24 %) | 16 bis 30 % | 5 von 22 (23 %) | 15 bis 45 % |
+| Nichts, nach einem Start mit Rat | 0 von 47 | 0 von 142 | 0 % | 0 von 48 | höchstens 2 von 48 |
+| Anklicken, was dasteht | 21 von 39 (54 %) | 29 von 39 (74 %) | 74 bis 79 % | 13 von 22 (59 %) | mindestens 45 % |
+
+Im Mittel holt man mit Aufgaben und Rat 51,4 % statt 49,3 %, mit dem Wunschzettel 56,7 statt 55,6, nur mit Aufgaben 47,1 statt 45,6. Die letzte Zeile zählt nur die Sätze 1 800 000 und 1 900 000, weil nur dort beide Fassungen liefen. An 1 700 000 gewann sie jetzt 18 von 21. „Nichts“ lief vorher nur an 1 700 000, jetzt auch an 1 800 000 und 1 900 000.
+
+Vorher rissen zwei Sätze das Ziel: 1 900 000 mit dem Wunschzettel (72 %) und nur mit Aufgaben (11 %). Ein sechster Satz (2 200 000 + 617 · i), nach dem zuletzt gestellt wurde, liegt jetzt mit dem Wunschzettel über dem Ziel: 44 von 46 (96 %), mit Aufgaben und Rat 27 von 46, nur mit Aufgaben 10 von 23. Ein Satz allein schwankt um rund 6 Prozentpunkte, bei „nur Aufgaben“ um rund 10. Bis zur ersten Wahl ist jede Partie Bit für Bit dieselbe wie vorher (27 Partien, 8 Spielweisen, jeden Monat verglichen).
+
+**Was ein neues Haus kostet.** Acht Häuser geschenkt, einen Monat nach dem ersten Sieg, 24 Monate später gegen dieselbe Partie ohne sie, 29 Partien, Start mit Rat:
+
+| Danach | Vorher | Jetzt |
+|---|---|---|
+| nur Aufgaben, 4 Häuser | −5,6 ± 1,7 | −1,3 ± 1,8 |
+| nur Aufgaben, 8 Häuser | −10,6 ± 2,1 | −2,5 ± 1,5 |
+| Aufgaben und Rat, 4 Häuser | +2,8 ± 1,7 | +0,9 ± 1,4 |
+| Aufgaben und Rat, 8 Häuser | −1,2 ± 1,7 | +1,2 ± 1,4 |
+
+Der Grund lag in der Kasse: Mieter ohne Arbeit aßen mit und kosteten auf dem Amt, das Geld fehlte für die Einfuhr, und die Läden wurden leerer. Wer weiter Rat annimmt, baut dazu Fabriken, deshalb traf es ihn kaum. Acht Häuser, drei Monate vor der Wahl geschenkt, bringen 3,6 ± 1,9 Punkte (47 Partien). Das kann eine knappe Wahl drehen, mehr nicht.
+
+**Der alte Versuch noch einmal:** nur Aufgaben, auch vor dem Sieg, und acht Häuser in den ersten acht Monaten, aus der eigenen Kasse bezahlt (1 600 000 + 617 · i, 16 Partien, nach zwei Jahren). Vorher kostete das 14,6 ± 2,0 Punkte und 13 von 100 Wünschen im Laden. Jetzt kostet es 4,5 ± 1,2 Punkte, und im Laden liegen 5 mehr als ohne die Häuser. Der Rest kommt vor allem daher, dass neue Häuser klein anfangen: Ihre Mieter warten auf bessere Wohnungen und ein Bad (zusammen 2 Punkte), und mehr Leute suchen Arbeit (0,8).
+
+**Gemessen vor der Regel für neue Häuser.** Alles ab hier gilt für die Fassungen davor und ist seitdem nicht noch einmal gemessen worden, außer wo es dabeisteht.
+
+**Nach dem ersten Nachstellen.** Vom Januar 1950 bis zur zweiten Wahl im Monat 78, Regler auf „Normal“, Armee „Später“. Gezählt sind nur Partien, die die erste Wahl gewonnen haben. Geprüft wurde an 96 Startwerten (1 200 000 + 617 · i und 1 300 000 + 617 · i, i von 0 bis 47), an denen nichts eingestellt wurde. „Vorher“ sind die alten Regeln an der ersten Hälfte davon. Dort gewinnen mit Aufgaben und Rat jetzt 32 von 48, in der zweiten Hälfte 27. Bis zum ersten Wahltag ist jede Partie Bit für Bit dieselbe wie vorher (an 16 Spielständen verglichen).
 
 | Spielweise nach dem Sieg | Vorher gewonnen | Jetzt gewonnen | Ergebnis im Mittel, vorher | jetzt | Ziel |
 |---|---|---|---|---|---|
@@ -1641,7 +1672,7 @@ Ein dritter frischer Satz (1 400 000 + 617 · i) bestätigt das: 26 von 48 mit A
 | Nur Aufgaben, Fernsehturm | 4 von 26 (15 %) | 44,5 % | 6 von 20 (30 %) | 47,2 % | 15 bis 45 % |
 | Nichts, nach einem Start mit Rat | 0 von 48 | 33,2 % | | | höchstens 2 von 48 |
 
-Alle Ziele halten, der Wunschzettel und „nur Aufgaben“ aber genau am unteren Rand. Bis zur ersten Wahl ist jede Partie Bit für Bit dieselbe wie vor der Durchsicht. In den 23 verlorenen Partien mit Aufgaben und Rat kosteten am Wahltag am meisten: freie Samstage (im Mittel 11,5 Punkte), Wohnungsnot (5,1) und volle Läden (4,0).
+Alle Ziele hielten, der Wunschzettel und „nur Aufgaben“ aber genau am unteren Rand. Bis zur ersten Wahl ist jede Partie Bit für Bit dieselbe wie vor der Durchsicht. In den 23 verlorenen Partien mit Aufgaben und Rat kosteten am Wahltag am meisten: freie Samstage (im Mittel 11,5 Punkte), Wohnungsnot (5,1) und volle Läden (4,0).
 
 **Wer anklickt, was dasteht.** Diese Testspieler lesen die Hinweise auf der Karte nicht. Deshalb kam einer dazu, der nach dem ersten Sieg nur das tut, was ihm das Spiel vorlegt: Jeder freie Minister bekommt die Aufgabe mit „Jetzt wichtig“, sonst die erste in der Liste, und im Kasten der Beraterin folgt er einmal im Monat ihrem Schritt. Schickt sie ihn zum Gesetz über die Arbeitszeit, bringt er es ein. Ohne großes Werk, 26 Partien aus denselben Startwerten, die mit Aufgaben allein über die erste Wahl kamen:
 
@@ -1668,7 +1699,7 @@ Wer gestürzt ist, zählt im Mittel mit 0. In vier Jahren sind das jetzt rund 22
 
 **Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so, und die Fabriken standen dabei nicht spürbar öfter still. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine.
 
-**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Wer nur Aufgaben gibt, gewinnt je nach Startwerten sehr verschieden oft, in den Sätzen zum Einstellen waren es 4 bis 27 von 100.
+**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Wer nur Aufgaben gibt, gewinnt je nach Startwerten sehr verschieden oft, in den sechs Sätzen oben 16 bis 43 von 100. In rund jeder vierten Partie (34 von 130) wird er vor der Wahl gestürzt, daran hat sich nichts geändert.
 
 ## 27. Krieg auf der Karte
 

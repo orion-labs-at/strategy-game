@@ -189,7 +189,7 @@ export const ZUZUG = { anteil: 0.01, ab: 0.6, spanne: 0.3, nach: 6, anlauf: 6 };
  * Deshalb lebt aus einem neuen Haus, wer keine Arbeit hat, vom eigenen Garten und kostet auf dem Amt nichts.
  */
 export const NEUBAU = {
-  /** Freude im Bezirk, wenn Wohnungssuchende einziehen, je Prozent seiner Einwohner. Sie verklingt in ein paar Monaten und bleibt klein, damit niemand die Wahl mit Häusern im letzten Monat gewinnt. */
+  /** Freude im Bezirk, wenn Wohnungssuchende einziehen, je Prozent seiner Einwohner. Sie verklingt in ein paar Monaten und bleibt klein, damit Häuser kurz vor der Wahl höchstens eine knappe Wahl drehen. */
   freude: { arbeiter: 0.3, bauern: 0.15 } as Partial<Record<Gruppe, number>>, grund: 'Endlich ein eigenes Dach',
   /** Was im Baumenü dazu steht */
   gut: 'Neue Häuser haben jetzt einen Garten. Wer noch keine Arbeit hat, lebt davon und kostet dich nichts.',
