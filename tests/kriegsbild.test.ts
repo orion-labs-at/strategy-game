@@ -180,6 +180,6 @@ describe('Leute am Gleis', () => {
     const bebaut = [...karte.bebaut]; bebaut[Math.round(halt.y) * n + Math.round(halt.x)] = 1; const woanders = amGleis(gleise, { x, y }, { breite: n, bebaut }, boden)!; expect(Math.hypot(woanders.x - halt.x, woanders.y - halt.y)).toBeGreaterThan(0.5);
     const a = aufzuege({ gebaeude: [], staat: { zustimmung: 80, unruhe: false } } as never, karte, null, 1, () => false, null, halt), l = new Leben(relief, '#c0392b'), stehen = (uhr: number): Vector3[] => { l.zeichne([], [], 0, 0, a, uhr, 1, 1); const m = new Matrix4(); return l.gruppe.children.flatMap(o => o instanceof InstancedMesh ? Array.from({ length: o.count }, (_, i) => { o.getMatrixAt(i, m); return new Vector3().setFromMatrixPosition(m); }) : []); }, erst = stehen(1);
     expect(a.map(z => z.form)).toEqual(['gleis']); expect(erst.length).toBe(a[0].zahl * 3); expect(stehen(4.3)).toEqual(erst); expect(l.lichter()).toEqual([]);
-    for (const q of erst) { const d = Math.min(...gleise.flat().map(g => Math.hypot(g.x - q.x, g.y - q.z))); expect(d).toBeGreaterThan(0.17); expect(d).toBeLessThan(0.9); }
+    for (const q of erst) { const d = Math.min(...gleise.flat().map(g => Math.hypot(g.x - q.x, g.y - q.z))); expect(d).toBeGreaterThan(0.2); expect(d).toBeLessThan(0.55); }
   });
 });
