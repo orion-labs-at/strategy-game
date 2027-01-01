@@ -561,7 +561,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     bestesFeld: typ => besterPlatz(p, SPIELER, typ),
     politik: () => politikAnsicht(p),
     wahlstand: () => wahlstand(p, p.staaten[SPIELER]),
-    sorge: () => { const x = sorge(p), selbst = x && !raete().length ? mithilfe(p, x, merk.alle) : null; return selbst ? { ...x!, selbst } : x; },
+    sorge: () => { const x = sorge(p), selbst = x && mithilfe(p, x, [...raete(), ...merk.alle]); return selbst ? { ...x!, selbst } : x; },
     wahlabend: nuechtern => wahlabend(p, nuechtern),
     staedte: () => stadtstaende(p),
     weltkarte,

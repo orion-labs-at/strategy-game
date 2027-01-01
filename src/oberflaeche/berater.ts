@@ -147,7 +147,7 @@ export class Berater {
       neu ? this.karte(neu.nr, 'Neu', titelVon(neu, b), neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
       !neu && schritt ? this.karte(schritt.nr, kurz ? KURZ.includes(schritt) ? `Schritt ${KURZ.indexOf(schritt) + 1} von ${KURZ.length}` : 'Das machst du selbst' : `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, titelVon(schritt, b), schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
       not ? this.sorge(not) : null,
-      ...(not?.selbst ? [not.selbst] : zeige).map((r, i) => this.rat(r, i)),
+      ...(!zeige.length && not?.selbst ? [not.selbst] : zeige).map((r, i) => this.rat(r, i)),
       !neu && !schritt && !raete.length && !spruch && !not ? el('p', { class: 'leise' }, SORGE.ruhig) : null,
       spruch ? el('p', { class: 'spruch' }, spruch) : null,
       !neu && schritt ? el('button', { class: 'verweis schluss', 'data-merk': 'schluss', onclick: () => { z.vorbei = true; this.sichere(); this.male(true); } }, 'Einführung beenden') : null,

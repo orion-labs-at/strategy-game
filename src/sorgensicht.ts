@@ -79,7 +79,7 @@ export function sorge(p: Partie): Sorge | null {
     return {
       titel: art === 'wort' ? fuelle(SORGE.wort, { was: text, punkte: punkteText(-zahl) }) : fuelle(stand.dann !== null ? SORGE.bald : SORGE.titel, { was: text, punkte: punkteText(Math.max(1, -zahl)) }),
       text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft, sonst.dran, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
-      eilt: stand.fehlt > 0 && stand.in <= VORAUS.eilt || wort, zuerst: false, wert: null,
+      eilt: (stand.fehlt > 0 || stand.dann !== null) && stand.in <= VORAUS.eilt || wort, zuerst: false, wert: null,
       // Der Knopf führt dorthin, wo es sich ändern lässt.
       ...(steuer ? { ziel: { art: 'staat', reiter: 'steuern', steuer }, knopf: SORGE.steuern } : gesetz ? { ziel: { art: 'staat', reiter: 'parlament' }, knopf: SORGE.gesetze } : { ziel: volk, knopf: wunsch ? SORGE.wunsch : SORGE.hin }),
       // Wer schon etwas tut, lässt es dafür liegen. Das entscheidest du auf dem Wunschzettel.
