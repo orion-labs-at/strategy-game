@@ -33,8 +33,8 @@ export interface Stadtansicht {
   orte: Readonly<Record<string, Punkt>>;
   /** Straßenstellen, an denen eine Barrikade stehen darf */
   stellen: readonly { nr: number; name: string; felder: readonly Punkt[] }[];
-  /** Hier hält der Zug */
-  gleis: Punkt;
+  /** Hier hält der Zug, darum geht es, und hier kommt man drüben von der Brücke */
+  gleis: Punkt; kern: Punkt; kopf: Punkt | null;
 }
 /** Was sich im Gefecht nie ändert. Einmal beim Aufbau lesen. */
 export function stadtansicht(k: Schlacht): Stadtansicht {
@@ -42,7 +42,7 @@ export function stadtansicht(k: Schlacht): Stadtansicht {
   return {
     name: m.plan.name, breite: m.breite, hoehe: m.hoehe, zeilen: m.plan.zeilen, haeuser: m.haeuser, bruecke: alle.filter(f => m.zeichen[f] === '='), orte: m.plan.orte,
     viertel: m.plan.viertel.map((v, nr) => { const felder = alle.filter(f => m.viertel[f] === nr), orte = felder.map(f => punkt(k, f)); return { nr, name: v.name, felder, mitte: [orte.reduce((n, p) => n + p[0], 0) / orte.length, orte.reduce((n, p) => n + p[1], 0) / orte.length] as const }; }),
-    stellen: m.plan.stellen.map((s, nr) => ({ nr, name: s.name, felder: s.felder })), gleis: m.plan.orte[m.plan.gleis.ort],
+    stellen: m.plan.stellen.map((s, nr) => ({ nr, name: s.name, felder: s.felder })), gleis: m.plan.orte[m.plan.gleis.ort], kern: m.plan.orte[m.plan.kern], kopf: m.plan.bruecke ? m.plan.orte[m.plan.bruecke.kopf] : null,
   };
 }
 export interface Stadtzustand {
@@ -67,7 +67,7 @@ export const viertelstaende = (k: Schlacht, wir: Seite): Viertelstand[] => karte
 
 /** Was von der eigenen Infanterie noch da ist, in Prozent, und unter welcher Marke die Seite weicht */
 export const kraftstand = (k: Schlacht, wir: Seite): { kraft: number; weicht: number; knapp: boolean } => { const kraft = kampfkraft(k, wir); return { kraft: Math.min(100, kraft * 100), weicht: VIERTELKAMPF.weicht * 100, knapp: kraft < VIERTELKAMPF.warnt }; };
-/** In dieser letzten Minute entscheidet nur noch, wem die Altstadt gehört. */
+/** In dieser letzten Minute entscheidet nur noch, wem das Zielviertel gehört. */
 export const letzteMinute = (k: Schlacht): boolean => k.phase === 'gefecht' && sekunde(k) >= DAUER - VIERTELKAMPF.schluss;
 
 /* ---------- Die Verbände ---------- */

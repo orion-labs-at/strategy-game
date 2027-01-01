@@ -42,7 +42,7 @@ export const STADTSCHLACHT = {
   anteil: 0.4, sieg: 50, von: 20, bis: 85,
   /** So viele Angreifer trägt der Stadtplan, und so viele wehren sich, wie sonst auch */ hoechstens: { infanterie: 4, panzer: 1, artillerie: 1 }, wehr: 4,
   /** Was ein Verband mitbringt: nie weniger Stärke als `mindestens`. Die Moral zählt halb, denn im Gefecht läuft man schneller davon, und nie unter `mut`. Wer schon viel erlebt hat, bleibt länger stehen */
-  /** Wachen und Polizei des Orts. Auf der Karte zählen sie fast so viel wie ein Verband ohne Deckung, hier sitzen sie in Häusern. Damit gewinnt der General etwa so oft, wie die Stadt auch ohne Gefecht fiele */ wache: { name: 'Zollwache', staerke: 60 },
+  /** Wachen und Polizei des Orts. Auf der Karte zählen sie fast so viel wie ein Verband ohne Deckung, hier sitzen sie in Häusern. Damit gewinnt der General etwa so oft, wie die Stadt auch ohne Gefecht fiele */ wache: { name: 'Zollwache', staerke: 50 },
   mindestens: 20, moral: 0.5, erfahrung: 40, mut: 35,
 };
 /** Punkte im Monat oder je Ereignis. Im Kessel zählt, ob wenigstens die Hälfte ankommt, sonst drückt es ab `knapp` */

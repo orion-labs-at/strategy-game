@@ -64,7 +64,7 @@ export function denke(k: Schlacht, s: Seite): void {
     if (!leute.length) return;
     const wechsle = (n: number): void => { tr.etappe = n; tr.seit = k.takt; tr.sturm = false; };
     let o = posten(i);
-    /* Läuft die Zeit davon, geht es ohne weitere Umwege in die Altstadt. */
+    /* Läuft die Zeit davon, geht es ohne weitere Umwege ins Zielviertel. */
     if (!p.halten && t > G.eilig && tr.etappe < letzte && !tr.sturm) { wechsle(letzte); o = posten(i); }
     /* Wer einmal losgeschickt ist, geht auch hin. Zurück kommt er erst, wenn dort Ruhe ist. */
     const treu = k.takt - tr.seit < takte(G.treue), hilf = (n: number): void => { tr.hilft = n; tr.seit = k.takt; };
@@ -76,11 +76,11 @@ export function denke(k: Schlacht, s: Seite): void {
 
     if (p.halten) {
       if (da.length && feind > beide.reduce((n, v) => n + hier(k, v), 0) * G.druck && tr.etappe < letzte && !p.reserve) { wechsle(tr.etappe + 1); for (const v of leute) schicke(k, s, v, 'zurueck', posten(i)); return; }
-      /* Ist der Gegner in der Altstadt, kommen alle, die draußen nichts zu tun haben, und bleiben, bis er weg ist. Droht sie zu fallen, kommen alle. */
+      /* Ist der Gegner im Zielviertel, kommen alle, die draußen nichts zu tun haben, und bleiben, bis er weg ist. Droht es zu fallen, kommen alle. */
       const zumDom = k.anteil[kern] > (tr.sturm ? 0 : G.rettung) || !da.length && imKern >= (p.wache && t < WENDE.halb ? 3 : 2) || tr.sturm && (treu || imKern > 0);
       if (zumDom && !tr.sturm) tr.seit = k.takt;
       tr.sturm = zumDom;
-      /* Wo niemand kommt, wird auch niemand gebraucht: Er geht dorthin, wo sich der Gegner ballt. Der Letzte in der Altstadt bleibt. */
+      /* Wo niemand kommt, wird auch niemand gebraucht: Er geht dorthin, wo sich der Gegner ballt. Der Letzte im Zielviertel bleibt. */
       const letzter = viertelVon(k, o) === kern && !meine(k, s).some(v => v.art === 'infanterie' && !leute.includes(v) && viertelVon(k, feldVon(k, v)) === kern);
       if (tr.sturm || !p.reserve && (letzter || da.length)) delete tr.hilft;
       else if (!p.reserve && tr.hilft === undefined && !(p.wache && t < WENDE.halb) && !feinde.some(e => weitZu(k, e, o) <= 2 * G.umkreis)) {

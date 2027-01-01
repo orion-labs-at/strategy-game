@@ -117,7 +117,7 @@ export class Gefecht {
     const { lauf } = this;
     if (lauf.phase === 'ende') { this.nachhall += vergangen; if (this.nachhall < NACHHALL) return; this.zieht = this.rahmen = null; this.leisten.zeige(); this.schlussklang(); this.blatt.zeigeAuswertung(); return; }
     const f = lauf.frage;
-    if (f) { this.zieht = this.rahmen = null; lauf.brichAb(); this.leisten.zeige(); this.fahreZu(lauf.stadt.orte[f.art === 'sprengen' ? 'brueckenkopf' : 'dom']); this.leitstand.ton.spiele('pfiff'); this.blatt.zeigeFrage(f); }
+    if (f) { this.zieht = this.rahmen = null; lauf.brichAb(); this.leisten.zeige(); this.fahreZu(f.art === 'sprengen' && lauf.stadt.kopf || lauf.stadt.kern); this.leitstand.ton.spiele('pfiff'); this.blatt.zeigeFrage(f); }
   }
   private auftrag(ruhig: boolean): Schlachtauftrag {
     const { lauf, maus, zieht, platz } = this, { phase } = lauf, t = maus && !this.gesperrt ? this.buehne.treffer(maus.x, maus.y) : null, stellt = phase === 'aufstellung' && (zieht === 'verband' || zieht === 'barrikade' || lauf.marke >= 0);
