@@ -87,11 +87,23 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!;
     satt(s); setzeStimmung(p, 40); s.amtszeit!.erste = monat(p); s.steuern.verbrauch = steuerwerte('verbrauch').ueblich; x.aufgabe = null; x.fertig = {};
     for (const b of s.bezirke) b.suchende = 60;
+    s.politik.gueter = 0.9;
     expect(wahlstand(p, s)!.sorge).toMatchObject({ art: 'grund', thema: 'wohnungsnot' });
     const rat = sorge(p)!;
     expect(rat.gleich).toMatchObject({ aktion: { art: 'auftrag', amt: 'wirtschaft', was: 'wohnungen' } });
     expect(fuehreAus(p, 0, rat.gleich!.aktion).ok).toBe(true);
     expect([sorge(p)!.gleich, sorge(p)!.text]).toEqual([null, expect.stringContaining('kümmert sich darum.')]);
+  });
+  it('rät bei Wohnungsnot erst zu vollen Läden, denn mit neuen Häusern kommen neue Kunden', () => {
+    const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!, wichtig = (): string | undefined => kabinett(p)!.stuehle.find(y => y.amt === 'wirtschaft')!.angebote.find(a => a.wichtig)?.was;
+    satt(s); setzeStimmung(p, 40); s.amtszeit!.erste = monat(p); s.steuern.verbrauch = steuerwerte('verbrauch').ueblich; x.aufgabe = null; x.fertig = {};
+    for (const b of s.bezirke) b.suchende = 60;
+    s.politik.gueter = 0.3;
+    expect([wahlstand(p, s)!.sorge?.thema, sorge(p)]).toMatchObject(['wohnungsnot', { text: expect.stringContaining('Erst die Läden, dann die Häuser.'), gleich: { aktion: { art: 'auftrag', amt: 'wirtschaft', was: 'laeden' } } }]);
+    expect(wichtig()).not.toBe('wohnungen');
+    expect(kabinett(p)!.stuehle.find(y => y.amt === 'wirtschaft')!.angebote.find(a => a.was === 'wohnungen')!.bringt).toContain('neue Kunden');
+    s.politik.gueter = 0.9;
+    expect([wichtig(), sorge(p)!.text.includes('Erst die Läden')]).toEqual(['wohnungen', false]);
   });
   it('führt beim Wunsch nach freien Samstagen gleich zum richtigen Gesetz', () => {
     const [p, s] = lade(NACHHER);
@@ -210,6 +222,20 @@ describe('Die Beraterin auf der Karte', () => {
     expect(fuehreAus(p, 0, hilfe!.aktion!).ok).toBe(true);
     // Eilt es nicht oder geht gerade das Geld aus, hält sie sich zurück.
     for (const anders of [{ eilt: false }, { wert: 'geld' as const }]) expect(mithilfe(p, { ...rat, ...anders }, landrat(p))).toBeNull();
+  });
+  it('nennt den Schritt auch lange vor der Wahl, sobald es heute nicht reicht, und kein Wohnhaus, solange die Läden leer sind', () => {
+    const [p, s] = lade(NACHHER);
+    satt(s); setzeStimmung(p, 46); s.politik.gueter = 0.2; s.politik.wahl = monat(p) + 40; for (const b of s.bezirke) b.suchende = 60;
+    const rat = { ...sorge(p)!, gleich: null }, haus = landrat(p).find(v => v.problem === 'wohnen')!, hilfe = mithilfe(p, rat, [haus, ...landrat(p)])!;
+    expect([rat.eilt, rat.wert, haus.text]).toEqual([false, null, expect.stringMatching(/^Wohnhaus|einkaufen$/)]);
+    expect(hilfe).toMatchObject({ fehlt: null, grund: expect.stringContaining('selbst tun') });
+    expect(hilfe.text).not.toBe(haus.text);
+    expect(fuehreAus(p, 0, hilfe.aktion!).ok).toBe(true);
+    // Sind die Läden voll genug, ist ein Haus wieder ein guter Rat.
+    s.politik.gueter = 0.9;
+    expect(mithilfe(p, rat, [haus])?.text).toBe(haus.text);
+    // Trägt die Kasse nichts davon, schweigt sie.
+    s.geld = 5; expect(mithilfe(p, rat, landrat(p))).toBeNull();
   });
   it('kommt mit dem frühen Hinweis von selbst zurück, wenn die Zustimmung auf eine Abwahl zuläuft', () => {
     const [p, s] = lade(NACHHER);

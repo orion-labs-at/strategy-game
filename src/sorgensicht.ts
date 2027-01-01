@@ -2,7 +2,7 @@
  * Teil der Schnittstelle: worüber die Beraterin spricht, wenn sie keinen Bau und kein Gesetz zu raten hat. Erst was sofort wehtut, dann was die Wahl kosten kann.
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
-import { auftragsproblem, dauersaldo, fehltDafuer, ganzeProzent, landesgruende, ministerVon, monat, schaetze, steuerfolgen, steuerProblem, STEUERTHEMA, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie, type Staat, type Vorschlag } from './logik';
+import { auftragsproblem, dauersaldo, erstLaeden, fehltDafuer, ganzeProzent, landesgruende, ministerVon, monat, schaetze, steuerfolgen, steuerProblem, STEUERTHEMA, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie, type Staat, type Vorschlag } from './logik';
 import { WUNSCHZETTEL } from './werte/amtszeit';
 import { aufgabeGegen, aufgabenwerte, MINISTER, type Aufgabe } from './werte/kabinett';
 import { WAHL } from './werte/politik';
@@ -25,7 +25,7 @@ export interface Sorge {
   ziel: Beraterziel | null; wert: Kernwert | null; knopf: string;
   /** Der eine Schritt, der am meisten hilft, wenn ihn gerade jemand übernehmen kann */
   gleich: { text: string; aktion: Aktion } | null;
-  /** Eilt es und kann das gerade niemand übernehmen: etwas, das du selbst tun kannst */
+  /** Kann das gerade niemand übernehmen: etwas, das du selbst tun kannst */
   selbst?: Beratung;
 }
 
@@ -57,13 +57,12 @@ function abgeben(p: Partie, s: Staat, was: Aufgabe | undefined): { gleich: Sorge
   return { gleich: a && x && a.urteil !== 'nicht' && !a.zuTeuer ? { text: kuemmern(x.wer), aktion: { art: 'auftrag', amt: amt!, was: was! } } : null, dran: x?.aufgabe?.was === was && x ? fuelle(WUNSCHZETTEL.dran, { name: MINISTER[x.wer].kurz }) : '' };
 }
 
-/** Was du selbst tun kannst, während deine Minister beschäftigt sind: der beste Rat, den die Kasse heute trägt. Nur wenn es eilt, und nie, wenn gerade das Geld ausgeht. */
+/** Was du selbst tun kannst, wenn kein Minister frei ist: der beste Rat vom Schreibtisch, den die Kasse heute trägt, solange es eilt oder die nächste Wahl auf dem Spiel steht. Nie, wenn gerade das Geld ausgeht. */
 export function mithilfe(p: Partie, x: Sorge, alle: readonly Vorschlag[]): Beratung | null {
   const s = p.staaten[SPIELER];
-  // Führt ihr Knopf schon zu einem Gesetz oder zum Wunschzettel, ist das dein Schritt.
-  if (!x.eilt || x.gleich || x.wert === 'geld' || !x.wert && x.knopf !== SORGE.hin) return null;
-  // Fehlt Strom, hilft kein Hof.
-  const v = alle.find(y => (x.wert !== 'strom' || y.problem === 'strom') && s.geld - y.geld >= LANDRAT.arm && !fehltDafuer(s, y.kosten, y.geld));
+  if (x.gleich || x.wert === 'geld' || x.wert && !x.eilt) return null;
+  // Fehlt Strom, hilft kein Hof. Sind die Läden zu leer, hilft kein Haus.
+  const erst = erstLaeden(p, s), v = alle.find(y => (x.wert !== 'strom' || y.problem === 'strom') && !(erst && y.problem === 'wohnen') && s.geld - y.geld >= LANDRAT.arm && !fehltDafuer(s, y.kosten, y.geld));
   return v ? { text: v.text, grund: fuelle(SORGE.selbst, { grund: v.grund }), dringend: false, fehlt: null, ziel: zielVon(p, v.aktion), aktion: v.aktion } : null;
 }
 
@@ -88,13 +87,13 @@ export function sorge(p: Partie): Sorge | null {
   const imBau = stromsorge(p, SPIELER)?.art === 'imBau', wort = stand?.sorge?.art === 'wort', jetzt = rot.find(a => a.wert === 'versorgung' || !wort && (a.wert === 'geld' || a.wert === 'strom' && !imBau));
   if (jetzt) return ausAmpel(jetzt, true);
   if (stand?.sorge && stand.sorge.art !== 'strom') {
-    const { art, text, zahl, hilft, wunsch, thema } = stand.sorge, steuer = wunsch ? undefined : STEUERLISTE.find(x => STEUERTHEMA[x] === thema), gesetz = !wunsch && (thema === 'gesetz' || thema === 'rauch'), zeile = wunsch && amtszeit(p)?.wuensche.find(w => w.was === wunsch), auf = zeile && zeile.aufgabe, x = auf && ministerVon(s, auf.amt), sonst = abgeben(p, s, wunsch || !thema ? undefined : aufgabeGegen(thema, !!s.amtszeit));
+    const { art, text, zahl, hilft, wunsch, thema } = stand.sorge, steuer = wunsch ? undefined : STEUERLISTE.find(x => STEUERTHEMA[x] === thema), gesetz = !wunsch && (thema === 'gesetz' || thema === 'rauch'), zeile = wunsch && amtszeit(p)?.wuensche.find(w => w.was === wunsch), auf = zeile && zeile.aufgabe, x = auf && ministerVon(s, auf.amt), gegen = wunsch || !thema ? undefined : aufgabeGegen(thema, !!s.amtszeit), laeden = gegen === 'wohnungen' && erstLaeden(p, s), sonst = abgeben(p, s, laeden ? 'laeden' : gegen);
     const eilt = (stand.fehlt > 0 || stand.dann !== null) && stand.in <= VORAUS.eilt || wort;
     // Wer schon etwas tut, lässt es dafür liegen. Das entscheidest du auf dem Wunschzettel.
     const gleich = auf && x && !x.aufgabe ? { text: kuemmern(x.wer), aktion: { art: 'auftrag' as const, ...auf } } : steuer && gesenkt(p, s, steuer) || sonst.gleich, rasch = eilt && !gleich && !steuer ? schneller(p, s) : null;
     return {
       titel: art === 'wort' ? fuelle(SORGE.wort, { was: text, punkte: punkteText(-zahl) }) : fuelle(stand.dann !== null ? SORGE.bald : SORGE.titel, { was: text, punkte: punkteText(Math.max(1, -zahl)) }),
-      text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft, sonst.dran, rasch?.text, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
+      text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : laeden ? SORGE.erstLaeden : hilft, sonst.dran, rasch?.text, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
       eilt, zuerst: false, wert: null,
       // Der Knopf führt dorthin, wo es sich ändern lässt.
       ...(steuer ? { ziel: { art: 'staat', reiter: 'steuern', steuer }, knopf: SORGE.steuern } : wunsch === 'freizeit' ? { ziel: { art: 'staat', reiter: 'parlament', gesetz: 'arbeitszeit' }, knopf: SORGE.gesetze } : gesetz ? { ziel: { art: 'staat', reiter: 'parlament' }, knopf: SORGE.gesetze } : { ziel: volk, knopf: wunsch ? SORGE.wunsch : SORGE.hin }),

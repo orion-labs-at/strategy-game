@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, fragtNebenbei, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
+  aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, erstLaeden, fuersprache, fragtNebenbei, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
   letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem, wunschpreis, wunschstand,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
@@ -98,9 +98,10 @@ export interface Kabinettsansicht {
 const WAHLNAH = 9;
 const laune = (treue: number): Laune => treue >= 65 ? 'gut' : treue >= TREUE.widerspruch ? 'ruhig' : treue >= TREUE.interna ? 'schlecht' : 'offen';
 
-/** Was ein offener Wunsch heute kostet, den genau diese Aufgabe erfüllt. Bei Gesetzen sucht sich der Minister selbst eins aus, deshalb steht es dort nicht. */
+/** Was ein offener Wunsch heute kostet, den genau diese Aufgabe erfüllt, oder warum sie gerade nicht hilft. Bei Gesetzen sucht sich der Minister selbst eins aus, deshalb steht es dort nicht. */
 function wunschlohn(p: Partie, s: Staat, was: Aufgabe): string {
   const w = s.amtszeit && !p.frei && was !== 'gesetz' ? WUNSCHLISTE.find(x => WUNSCH[x].aufgabe === was) : undefined, n = w ? -wunschpreis(p, s, w) * wunschstand(p, s, w).gilt : 0;
+  if (was === 'wohnungen' && !p.frei && erstLaeden(p, s)) return ` ${AUFGABE.erstLaeden}`;
   return Math.round(n) < 1 ? '' : ` ${fuelle(AUFGABE.wunsch, { punkte: punkteText(n) })}`;
 }
 

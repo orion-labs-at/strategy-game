@@ -87,6 +87,9 @@ export function wunschstand(p: Partie, s: Staat, was: Wunsch): Wunschstand {
   return { ist, soll: w.soll, wert: ist < w.soll ? Math.max(-1, (ist - w.soll) / w.spanne) : (ist - w.soll) / (1 - w.soll) * WUNSCHREGEL.hoechstens, gilt };
 }
 
+/** Neue Häuser ziehen Leute an, und die wollen auch einkaufen. Solange nach dem ersten Wahlsieg zu wenig im Laden liegt, kosten sie mehr Stimmung, als die Wohnungsnot hergibt. */
+export const erstLaeden = (p: Partie, s: Staat): boolean => { const w = s.amtszeit && wunschstand(p, s, 'laeden'); return !!w && w.ist < w.soll; };
+
 /** Was von der Freude über eine Stufe dieses Gesetzes noch übrig ist, `DANK.rest` bis 1. Frisch ist nur, was es noch nie gab. */
 export function dankrest(p: Partie, s: Staat, k: Gesetz, stufe: number): number {
   const d = s.amtszeit?.dank[k];

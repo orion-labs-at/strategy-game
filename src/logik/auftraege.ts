@@ -17,7 +17,7 @@ import { melde } from './meldungen';
 import { streikgefahr } from './politik';
 import { messe } from './rang';
 import type { Vorschlag } from './rat';
-import { landesgruende, stoss } from './stimmung';
+import { erstLaeden, landesgruende, stoss } from './stimmung';
 import { aendereTreue, besetzte, brich, ministerVon, nameVon, ruecklage, trageEin } from './treue';
 import type { Auftrag, Ergebnis, Minister, Partie, Staat } from './typen';
 import { vorratslage } from './versorgung';
@@ -201,6 +201,8 @@ export function dringlich(p: Partie, s: Staat): Aufgabe[] {
   if (s.geld >= R.voll && ministerVon(s, 'finanzen') && !schaetze(p, s, 'finanzen', 'steuernRunter').zuTeuer) zaehl('steuernRunter', R.drang.achtung);
   if (s.bezirke.some(b => b.streik || streikgefahr(p, s, b))) zaehl('keinStreik', R.drang.achtung);
   for (const { thema, zahl } of landesgruende(p, s).gruende) { const was = thema && aufgabeGegen(thema, !!s.amtszeit); if (was && zahl <= -R.drang.ab) zaehl(was, -zahl); }
+  // Erst die Läden, dann die Häuser. Sonst rät das Kabinett zu dem, was die Lage schlimmer macht.
+  if (erstLaeden(p, s)) wie.delete('wohnungen');
   return [...wie].sort((a, b) => b[1] - a[1]).map(([was]) => was);
 }
 

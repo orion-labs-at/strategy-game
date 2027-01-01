@@ -12,7 +12,7 @@ export { STEUERTHEMA, amWahltag, buendle, duellprobe, duellrunde, duellstand, du
 export { wortGilt } from './wort';
 export { antragProblem, haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
 export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
-export { dringendstes, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, muedigkeit, ursachen, wunschstand, type Wunschstand, type Problem, type Ursache, type Ursachen } from './stimmung';
+export { dringendstes, erstLaeden, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, muedigkeit, ursachen, wunschstand, type Wunschstand, type Problem, type Ursache, type Ursachen } from './stimmung';
 export { besuchProblem, besuchswirkung, ganzeProzent, neuanfang, umfrage, umsturzIn, wahlaussicht, zehntelProzent, type Umfrage, type Wahlaussicht } from './wahl';
 export { offenesWort, prognose, teuerster, wahlstand, wunschpreis, type Wahlstand, type Wahlsorge } from './wahlsorge';
 export {
