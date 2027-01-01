@@ -1580,7 +1580,7 @@ Kein Titel steht bei Aufgaben und Rat öfter als in 31 von 100 Partien, erlaubt 
 
 ### Gemessen
 
-**Gilt seit dem Nachstellen.** Vom Januar 1950 bis zur zweiten Wahl im Monat 78, Regler auf „Normal“, Armee „Später“. Gezählt sind nur Partien, die die erste Wahl gewonnen haben. Geprüft wurde an 96 Startwerten (1 200 000 + 617 · i und 1 300 000 + 617 · i, i von 0 bis 47), an denen nichts eingestellt wurde. „Vorher“ sind die alten Regeln an der ersten Hälfte davon. Bis zum ersten Wahltag ist jede Partie Bit für Bit dieselbe wie vorher (an 16 Spielständen verglichen).
+**Gilt seit dem Nachstellen.** Vom Januar 1950 bis zur zweiten Wahl im Monat 78, Regler auf „Normal“, Armee „Später“. Gezählt sind nur Partien, die die erste Wahl gewonnen haben. Geprüft wurde an 96 Startwerten (1 200 000 + 617 · i und 1 300 000 + 617 · i, i von 0 bis 47), an denen nichts eingestellt wurde. „Vorher“ sind die alten Regeln an der ersten Hälfte davon. Dort gewinnen mit Aufgaben und Rat jetzt 32 von 48, in der zweiten Hälfte 27. Bis zum ersten Wahltag ist jede Partie Bit für Bit dieselbe wie vorher (an 16 Spielständen verglichen).
 
 | Spielweise nach dem Sieg | Vorher gewonnen | Jetzt gewonnen | Ergebnis im Mittel, vorher | jetzt | Ziel |
 |---|---|---|---|---|---|
@@ -1592,7 +1592,7 @@ Kein Titel steht bei Aufgaben und Rat öfter als in 31 von 100 Partien, erlaubt 
 | Nur Aufgaben, Fernsehturm | 14 von 20 (70 %) | 11 von 41 (27 %) | 52,5 % | 46,0 % | 15 bis 45 % |
 | Nichts, nach einem Start mit Rat | 4 von 48 (8 %) | 0 von 96 | 41,7 % | 33,0 % | höchstens 2 von 48 |
 
-Wer stürzt, zählt als verloren und fehlt im Mittel. Selbst gekümmert heißt: die 40-Stunden-Woche beantragen und durchbringen, Güter einführen, ein Werk bauen, wenn Geld da ist.
+Ein dritter frischer Satz (1 400 000 + 617 · i) bestätigt das: 26 von 48 mit Aufgaben und Rat, 6 von 28 nur mit Aufgaben, 0 von 48 ohne Zutun. Wer stürzt, zählt als verloren und fehlt im Mittel. Selbst gekümmert heißt: die 40-Stunden-Woche beantragen und durchbringen, Güter einführen und Fabriken bauen, solange Geld da ist.
 
 - **Ein Werk hilft jetzt bei der Wahl.** Bei gleichem Startwert bringt der Fernsehturm 4,5 ± 0,7 Punkte, die Autobahn 4,4 ± 0,6, die Messe 3,9 ± 0,7. Mit Turm gewann 29 Mal nur die Partie mit Werk, 7 Mal nur die ohne. Vorher waren es 0,8 ± 1,0 Punkte. Fertig wurde es in 95 von 96 Partien, wer nur Aufgaben gab, schaffte es in 37 von 41
 - **Der Wunschzettel lohnt sich am meisten:** 4,7 ± 0,9 Punkte. 32 Mal gewann nur, wer sich darum kümmerte, 9 Mal nur, wer es ließ
@@ -1600,9 +1600,9 @@ Wer stürzt, zählt als verloren und fehlt im Mittel. Selbst gekümmert heißt: 
 
 **Warum man verliert.** In den 37 verlorenen Partien mit Turm zogen kurz vor der Wahl am meisten ab: freie Samstage mit 11 Punkten, Wohnungsnot mit 5, zu leere Läden mit 2. Alle drei sind angesagt, und gegen alle drei hilft ein Knopf auf dem Wunschzettel, im Amt oder beim Rat.
 
-**Ist es noch zu drehen?** Mit Aufgaben und Rat ist niemand gestürzt. 36 von 96 fielen zwischendurch unter 42 % Zustimmung, 20 davon wurden trotzdem wiedergewählt. Von denen, die nur Aufgaben geben, stürzen 4 von 41, frühestens 29 Monate nach dem Sieg. Nehmen dieselben Partien vom ersten Tag der zweiten Amtszeit an Rat und Wunschzettel dazu, gewinnen 40 von 41. Fangen sie erst damit an, wenn die Zustimmung unter 42 fällt, sind es 29, und 4 stürzen trotzdem: Dort liegen nur 20 bis 40 von 100 Wünschen im Laden, und die Kasse ist fast leer.
+**Ist es noch zu drehen?** Mit Aufgaben und Rat ist niemand gestürzt. 36 von 96 fielen zwischendurch unter 42 % Zustimmung, 20 davon wurden trotzdem wiedergewählt. Von denen, die nur Aufgaben geben, stürzen 4 von 41, im dritten Satz 6 von 28, frühestens 24 Monate nach dem Sieg. Nehmen dieselben 41 Partien vom ersten Tag der zweiten Amtszeit an Rat und Wunschzettel dazu, gewinnen 40 von 41. Fangen sie erst damit an, wenn die Zustimmung unter 42 fällt, sind es 29, und 4 stürzen trotzdem: Dort liegen nur 20 bis 40 von 100 Wünschen im Laden, und die Kasse ist fast leer.
 
-**Große Fragen:** mit Rat 4 oder 5 in 48 Monaten, davon immer die drei Themen, mit der Wahl des Werks und dem Radioduell 5 bis 7. **Einblendungen,** nach dem Nachstellen im Browser gezählt, zwei Partien bei Tempo 4: 6, 4, 6 und 8 in den vier Jahren der einen, 8, 5, 4 und 7 in denen der anderen. Mehr als 8 im Jahr sollen es nicht sein.
+**Große Fragen:** mit Rat in 142 von 144 Partien 4 oder 5 in 48 Monaten, in zweien 3, davon immer die drei Themen. Dazu kommen die Wahl des Werks und das Radioduell. **Einblendungen,** nach dem Nachstellen im Browser gezählt, zwei Partien bei Tempo 4: 6, 4, 6 und 8 in den vier Jahren der einen, 8, 5, 4 und 7 in denen der anderen. Mehr als 8 im Jahr sollen es nicht sein.
 
 **Die Ziele:** „Jede Hand hat Arbeit“ mit 35 Stellen gelang in 22 von 52 Versuchen, meist gleich nach dem Sieg gegeben (mit 40 waren es 3 von 18). Der Kühlschrank gelang in 35 von 44, die Fliesen in 7 von 8. Die Aufgabe „Volle Läden“ bis 60 von 100 gelang den Ministern in 88 von 157 Versuchen, bis 65 war es nur die Hälfte.
 
