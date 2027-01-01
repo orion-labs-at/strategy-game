@@ -10,7 +10,7 @@ import { monat } from './kennzahlen';
 import { raeumeStuehle } from './treue';
 import { melde } from './meldungen';
 import { drucke } from './presse';
-import { fasseZusammen, landesgruende, stoss } from './stimmung';
+import { erstLaeden, fasseZusammen, landesgruende, stoss } from './stimmung';
 import { schreibeUrteil } from './urteil';
 import { wahlerinnerung } from './wort';
 import type { Bezirk, Ende, Ergebnis, Grund, Partie, Staat } from './typen';
@@ -89,7 +89,8 @@ export function waehle(p: Partie, s: Staat, { aussicht, lage }: Urnen = { aussic
   const q = s.politik, m = monat(p), { anteil, bezirke, beteiligung } = aussicht;
   const gewonnen = anteil >= WAHL.noetig, stark = bezirke.indexOf(Math.max(...bezirke)), schwach = bezirke.indexOf(Math.min(...bezirke)), prozent = ganzeProzent(anteil);
   const { grundwert, gruende, unterwegs } = lage, schlimm = schlimmste(s, gruende);
-  const thema = gruende.find(x => x.text === schlimm[0]?.text)?.thema, aufgabe = s.kabinett && thema && aufgabeGegen(thema, gewonnen);
+  // Seit dem ersten Wahlsieg heißt die Aufgabe „Volle Läden“, auch wer jetzt verliert, kennt sie so. Zu Häusern rät hier niemand, solange in den Läden etwas fehlt.
+  const thema = gruende.find(x => x.text === schlimm[0]?.text)?.thema, gegen = s.kabinett && thema && aufgabeGegen(thema, gewonnen || !!s.amtszeit), aufgabe = gegen === 'wohnungen' && erstLaeden(p, s) ? null : gegen;
   q.letzteWahl = { monat: m, anteil, bezirke, gewonnen, rechnung: { grundwert, gruende: gruende.map((x): Grund => [x.text, x.zahl]), unterwegs, tag: beteiligung?.punkte ?? 0 }, lehre: schlimm.length ? `Am teuersten war ${zitat(schlimm[0].text)}. ${schlimm[0].hilft}${aufgabe ? ` ${WAHLABEND.lehre.replace('{titel}', aufgabenwerte(aufgabe).titel)}` : ''}` : null };
   q.wahl = m + WAHL.alle;
   // Sitze: Der Aufbaubund folgt der Zustimmung, der Rest verteilt sich nach Größe und Unmut der Wähler.

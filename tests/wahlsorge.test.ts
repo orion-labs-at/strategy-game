@@ -5,6 +5,7 @@ import { fragtNebenbei, kabinettWoche, vorhaben } from '../src/logik/kabinett';
 import { besterAntrag } from '../src/logik/landrat';
 import { fuehle } from '../src/logik/stimmung';
 import { treueMonat } from '../src/logik/treue';
+import { waehle } from '../src/logik/wahl';
 import { weltmarktMonat } from '../src/logik/weltmarkt';
 import { Berater } from '../src/oberflaeche/berater';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
@@ -189,6 +190,13 @@ it('sagt nie, dass es läuft, solange oben etwas rot ist, und ändert dabei nich
     expect([offen!.titel.length > 0, offen!.text.length > 0]).toEqual([true, true]);
   });
   expect(rot).toBeGreaterThan(5);
+});
+
+it('nennt nach einer Abwahl die Aufgabe beim richtigen Namen und rät nicht zu Häusern, solange die Läden zu leer sind', () => {
+  const lehre = (voll: number, suchende: number): string => { const [p, s] = lade(NACHHER); satt(s); setzeStimmung(p, 30); s.politik.gueter = voll; s.amtszeit!.erste = monat(p) - WUNSCH.laeden.ab - 6; s.politik.gesetze.arbeitszeit = 2; for (const b of s.bezirke) b.suchende = suchende; waehle(p, s); return s.politik.letzteWahl!.lehre!; };
+  expect(lehre(0.1, 0)).toMatch(/volle Läden.+die Aufgabe „Volle Läden“\.$/);
+  const not = lehre(0.55, 400);
+  expect([not.includes('Wohnungsnot'), not.includes('Ein Dach für alle')]).toEqual([true, false]);
 });
 
 it('nennt im Büro immer den teuersten Grund mit Zahl, auch wenn es zum Sieg reicht', () => {
