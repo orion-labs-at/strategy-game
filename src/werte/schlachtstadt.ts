@@ -77,7 +77,7 @@ export const WIEN: Stadtplan = {
     { name: 'Südtor', felder: [[18, 30], [19, 30], [20, 30], [21, 30]] },
     { name: 'Kaistraße', felder: [[33, 18]] },
   ],
-  ziel: 'altstadt', kern: 'dom', amKern: 'am Dom', funkturm: 'altstadt', bruecke: { ufer: 'nordufer', kopf: 'brueckenkopf' }, gleis: { viertel: 'bahnhof', ort: 'halle', truppe: 'Esche' },
+  ziel: 'altstadt', kern: 'dom', amKern: 'am Dom', funkturm: 'altstadt', bruecke: { ufer: 'nordufer', kopf: 'brueckenkopf', sonst: 'außen herum' }, gleis: { viertel: 'bahnhof', ort: 'halle', truppe: 'Esche' },
   seiten: [
     { zone: ['vorstadt'], haelt: ['vorstadt'], rand: 'nord', nachschub: 'vorstadt', barrikaden: 0, geschuetz: ['anger', 'kai', 'nordufer', 'hafen'], truppen: [
       { art: 'infanterie', name: 'Lerche', x: 20, y: 9 }, { art: 'infanterie', name: 'Dachs', x: 17, y: 8 }, { art: 'infanterie', name: 'Hecht', x: 36, y: 9 }, { art: 'infanterie', name: 'Specht', x: 45, y: 9 },
@@ -205,7 +205,7 @@ export const DREIWASSER: Stadtplan = {
     { name: 'Lagergasse', felder: [[44, 17]] },
     { name: 'Bahnstraße', felder: [[18, 19], [19, 19], [20, 19], [21, 19]] },
   ],
-  ziel: 'unterstadt', kern: 'zollamt', amKern: 'am Zollamt', funkturm: 'unterstadt', bruecke: { ufer: 'ufer', kopf: 'brueckenkopf', jenseits: ['unterstadt'] }, gleis: { viertel: 'bahnviertel', ort: 'bahnhof', truppe: 'Forstwache' },
+  ziel: 'unterstadt', kern: 'zollamt', amKern: 'am Zollamt', funkturm: 'unterstadt', bruecke: { ufer: 'ufer', kopf: 'brueckenkopf', sonst: 'durch die Speicher', jenseits: ['unterstadt'] }, gleis: { viertel: 'bahnviertel', ort: 'bahnhof', truppe: 'Forstwache' },
   seiten: [
     { zone: ['wiesengrund'], haelt: ['wiesengrund'], rand: 'nord', nachschub: 'wiesengrund', barrikaden: 0, geschuetz: ['wiese', 'anger', 'chaussee', 'weiher'], truppen: [
       { art: 'infanterie', name: 'Ahorn', x: 20, y: 9 }, { art: 'infanterie', name: 'Buche', x: 23, y: 10 }, { art: 'infanterie', name: 'Erle', x: 38, y: 9 }, { art: 'infanterie', name: 'Kiefer', x: 50, y: 9 },

@@ -8,7 +8,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 | 4 und 5 | Ausbildung und Kampf. **Noch nicht gebaut**, außer was Abschnitt 27 davon übernimmt |
 | 10 | Stand der Umsetzung, gemessene Ergebnisse und was im Testlauf Europa anders ist |
 | 11 bis 24, 26 | die vollständigen Regeln für Westdeutschland 1950, so wie sie im Code stehen |
-| 25 | die Stadtschlacht um Wien, aus dem Menü |
+| 25 | die Stadtschlacht: um Wien aus dem Menü, um Dreiwasser im Feldzug |
 | 27 | der Krieg auf der Karte, „Feldzug 1954“ aus dem Menü |
 
 ## 1. Zeit
@@ -262,6 +262,8 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - Schutt sperrt nie die Brücke und nie den letzten Weg, auch wenn alles in Trümmern liegt
 - General gegen General ist offen, ein guter Plan gewinnt klar, frontal ohne Artillerie fast nie, wer nichts tut, verliert, und gegen jede Taktik gibt es eine Antwort
 - Der General lässt niemanden untätig im Feuer stehen, kaum jemanden hin und her laufen und fast nie einen allein stürmen
+- Für Dreiwasser gilt dasselbe mit anderen Antworten, und auch kleine und schiefe Besetzungen kämpfen zu Ende
+- Das Gefecht im Feldzug gibt es einmal, gleiche Lage ergibt dasselbe, und wer mittendrin geht, hat verloren
 
 **Zweite Amtszeit (V1.25)**
 - Bis zur ersten Wahl ist jede Partie Zeichen für Zeichen wie vorher, geprüft an acht Startwerten, dazu Abwahl und Sturz
@@ -322,7 +324,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Gefecht um Wien:** Dazu kommt eine Stadtschlacht aus dem Startmenü, der erste Teil von Paket 4.6. Sie gehört zu keiner Partie und ändert an keiner etwas. Regeln und Maße stehen in Abschnitt 25.
 
-**Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 27). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt. Stadtschlacht darin, Vorlauf und Folgen für das Land fehlen noch. Bis dahin beginnt in der gewöhnlichen Partie kein Krieg.
+**Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 27). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt. Für die Stadtschlacht darin fehlen noch Bild und Bedienung, dazu Vorlauf und Folgen für das Land. Bis dahin beginnt in der gewöhnlichen Partie kein Krieg.
 
 **Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Krieg in der gewöhnlichen Partie (4, eine eigene Armee gibt es dort seit der zweiten Amtszeit, gekämpft wird mit ihr noch nicht), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
 
@@ -1283,10 +1285,10 @@ Aufgaben bringen mit dem Vorschlag der Beraterin also rund 2 Punkte, mit den Fä
 - Alle Spielweisen sind Automaten. Ob es sich nach Regieren anfühlt und ob die Aufgaben verstanden werden, zeigt erst eine Probe mit Menschen
 ## 25. Stadtschlacht
 
-Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ändert nichts an einer laufenden Partie. Eine Seite greift von Norden an, die andere hält die Stadt jenseits des Flusses. Es ist ein Manöver ohne echte Heere und Länder. Du kannst beide Seiten spielen. Zahlen stehen in `src/werte/schlacht.ts`, die Stadt in `schlachtstadt.ts`, die Texte in `schlachttexte.ts`, die Regeln in `src/logik/schlacht/`.
+Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ändert nichts an einer laufenden Partie. Eine Seite greift von Norden an, die andere hält die Stadt jenseits des Flusses. Es ist ein Manöver ohne echte Heere und Länder. Du kannst beide Seiten spielen. Eine zweite Stadt, Dreiwasser, gehört zum Feldzug (weiter unten und in Abschnitt 27). Zahlen stehen in `src/werte/schlacht.ts`, die Städte in `schlachtstadt.ts`, die Texte in `schlachttexte.ts`, die Regeln in `src/logik/schlacht/`.
 
 **Ziel und Ende.** Ein Gefecht dauert höchstens 8 Minuten.
-- Der Angreifer gewinnt sofort, wenn die Altstadt ganz ihm gehört, oder wenn er nach 8 Minuten ihr Besitzer ist. Sonst gewinnt der Verteidiger
+- Der Angreifer gewinnt sofort, wenn das Zielviertel ganz ihm gehört, in Wien die Altstadt, oder wenn er nach 8 Minuten ihr Besitzer ist. Sonst gewinnt der Verteidiger
 - Hat eine Seite nur noch ein Drittel ihrer Infanterie, verliert sie sofort. Ein Balken über deinen Verbänden zeigt, wie viel noch da ist, mit einer Marke bei einem Drittel. Bei der Hälfte warnt der Funk
 - In der letzten Minute sagt der Funk, worauf es ankommt
 - Dazu kommen Aufgeben und der freie Abzug (siehe Wendepunkt)
@@ -1317,7 +1319,7 @@ Ein einzelnes Gefecht um Wien, direkt aus dem Menü und ganz für sich: Es ände
 
 **Schaden.** Jedes Haus hat seinen eigenen Schaden: ab 50 beschädigt, ab 100 Ruine. Dom, Kirchen und Palast bleiben stehen. Der Schutt eines Hauses fällt auf eine Straße daneben und sperrt sie für Panzer und Geschütze. Nie gesperrt werden die Zufahrt zur Brücke, die wichtigen Plätze und der letzte Weg. Opfer unter den Bewohnern werden gezählt und am Ende ernst genannt.
 
-**Barrikaden.** Höchstens drei, nur an sieben markierten Stellen. Sie geben 0,2 Deckung nach vorn und halten auf, bis Infanterie sie in 10 Sekunden geräumt hat oder zwei Granaten sie treffen.
+**Barrikaden.** In Wien höchstens drei an sieben markierten Stellen, in Dreiwasser zwei an sechs. Sie geben 0,2 Deckung nach vorn und halten auf, bis Infanterie sie in 10 Sekunden geräumt hat oder zwei Granaten sie treffen.
 
 **Moral.** Alle beginnen mit 50, der Verteidiger auf eigenem Boden mit 80. Jeder Punkt Verlust kostet 0,5. Ein gewonnenes Viertel bringt 4 und kostet den anderen 4, die Altstadt mit dem Funkturm 7. Nach 8 Sekunden Ruhe steigt sie wieder bis 50. Unter 30 weicht ein Verband von selbst, unter 20 läuft er davon, und wer dann eingekesselt ist, ergibt sich.
 
@@ -1334,7 +1336,20 @@ Eine Frage an dich hält das Gefecht an. Führt der General, antwortet er nach 3
 
 **Auswertung.** Das Gefecht führt Buch, was Stellung, Barrikaden, Artillerie, Überzahl, Brücke, Verstärkung, Moral und Gefangene gebracht haben. Genannt werden die zwei Gründe, die am weitesten vom durchschnittlichen Gefecht abweichen (`UEBLICH`), und nur solche, die auch stimmen: Wer in der Altstadt war, kam nicht zu spät, und wer lange schießen ließ, hat die Artillerie nicht vergessen. „Ausgefallen“ umfasst alle Verluste, gefeiert wird nichts.
 
-**Gemessen** mit den Skripten in `tests/schlachthilfen.ts` an frischen Startwerten, die beim Einstellen nicht benutzt wurden. Prozent sind Siege des Angreifers. Zuerst jeder Angriffsplan gegen jeden Verteidigungsplan, je Paar 100 Gefechte:
+**Dreiwasser** ist die zweite Stadt, erfunden und mit denselben Regeln. Die Namen für Zielviertel, Ort in der Mitte und Zug kommen aus den Daten der Stadt, kein Satz und keine Regel geht mehr von Wien aus. Ein Bach läuft aus einem Weiher in den Fluss, in der Spitze dazwischen liegt das Ziel, die Unterstadt mit dem Zollamt.
+
+| Viertel | Wert | Was dort ist |
+|---|---|---|
+| Wiesengrund | 1,1 | Hier beginnt der Angreifer |
+| Speicherviertel | 1,35 | Der kurze Weg hinein, enge Gassen |
+| Unterstadt | 1,3 | Zollamt und Ziel |
+| Bahnviertel | 1,4 | Bahnhof und Depot jenseits des Bachs |
+
+- **Anders als in Wien** steht kein Wasser im Weg. Der kurze Weg führt durch die Speicher, der lange über das Bahnviertel und dann von der Seite über die Brücke. Über dieselbe Brücke hängt der Verteidiger an seinem Bahnhof. Sprengt er sie, schneidet er sich selbst ab
+- **Pläne des Angreifers:** Durch die Speicher (schlägt der General vor), Über den Bahnhof, Von zwei Seiten. Der Verteidiger wählt Riegel mit Reserve, Unterstadt halten oder Den Bahnhof sichern
+- **Jede Besetzung geht.** Wer ohne festen Platz kommt, nimmt den nächsten freien seiner Waffe. Mit weniger als drei Verbänden Infanterie teilt sich niemand. Ohne Artillerie redet der Plan nicht von ihr, und ist die Stadt abgeschnitten, kommt kein Zug
+
+**Gemessen in Wien** mit den Skripten in `tests/schlachthilfen.ts` an frischen Startwerten, die beim Einstellen nicht benutzt wurden. Prozent sind Siege des Angreifers. Zuerst jeder Angriffsplan gegen jeden Verteidigungsplan, je Paar 100 Gefechte:
 
 | Wer führt | Plan des Angreifers | gegen Riegel | gegen Altstadt | gegen Vorn | im Mittel |
 |---|---|---|---|---|---|
@@ -1379,7 +1394,32 @@ General gegen General gewinnt der Angreifer also 42 %, mit dem Knopf 50 %. Kein 
 - **Bild:** Je Bild zeichnet das Gefecht auf „Einfach“ höchstens 43 Mal und 162 000 Dreiecke, auf „Mittel“ 43 und 192 000, auf „Schön“ 61 und 211 000. Eine Partie braucht rund 60, 120 und 120 Mal und 310 000, 575 000 und 610 000 Dreiecke. Ein Bild ist im Gefecht auf jeder Stufe schneller fertig. Gemessen ohne Grafikkarte, auf einer echten fehlt die Probe noch
 - **Start und Ende:** Nach zehnmal Starten und Verlassen ist die Partie dahinter Zeichen für Zeichen dieselbe, und nach dreißigmal wächst der Speicher nicht mehr
 
-`tests/schlachtwerte.test.ts` hält diese Werte in Grenzen fest.
+**Gemessen in Dreiwasser,** sechs gegen vier wie in Wien, frische Startwerte ab 2900000, je Paar 100 Gefechte:
+
+| Wer führt | Plan des Angreifers | gegen Riegel | gegen Unterstadt | gegen Bahnhof | im Mittel |
+|---|---|---|---|---|---|
+| General gegen General | Durch die Speicher | 30 % | 60 % | 26 % | 39 % |
+| | Über den Bahnhof | 100 % | 12 % | 42 % | 51 % |
+| | Von zwei Seiten | 41 % | 91 % | 60 % | 64 % |
+| Nur der Knopf „Nach Plan“ gegen den General | Durch die Speicher | 85 % | 55 % | 43 % | 61 % |
+| | Über den Bahnhof | 95 % | 0 % | 83 % | 59 % |
+| | Von zwei Seiten | 84 % | 39 % | 19 % | 47 % |
+
+Zusammen gewinnt der Angreifer General gegen General 51 %, mit dem Knopf 56 %. Kein Plan ist gegen jeden der beste. Je 100 Gefechte gegen den General:
+
+| Angreifer | Siege | Dauer im Mittel |
+|---|---|---|
+| Durch die Speicher mit rund 9 Befehlen | 53 % | 5:20 |
+| Durch die Speicher mit Skript, rund 77 Befehle | 65 % | 4:49 |
+| Über den Bahnhof mit Skript, rund 68 Befehle | 90 % | 4:46 |
+| Frontal ohne Artillerie | 6 % | 3:37 |
+| Durch die Speicher ohne Artillerie und ohne Sammeln | 0 % | 3:58 |
+| Fünf Minuten beschießen, dann frontal | 18 und 32 % in zwei Sätzen | 7:41 |
+
+- **Verteidigen:** Wer einen Plan wählt und zuschaut, hält in 41 %, wer führt, in 85 % (je 306 Gefechte)
+- **Zwei Schwächen:** Der Umweg über den Bahnhof ist für einen, der ständig nachführt, auch gegen den General fast immer richtig. Und wer lange beschießt und dann von allen Seiten zugleich losläuft, kommt gegen den Riegel jedes zweite Mal durch
+
+`tests/schlachtwerte.test.ts` hält diese Werte für beide Städte in Grenzen fest.
 
 ## 26. Zweite Amtszeit
 
@@ -1771,7 +1811,14 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 
 **Ton.** Die Kapelle spielt angespannt, bei schweren Kämpfen das Stück aus dem Gefecht, danach das stille. Eine schlechte Nachricht kommt als Eilmeldung, eine gute mit dem Klang, der auch eine fertige Baustelle meldet, und wer hinsieht, hört die Geschütze in der Ferne. Greift er eine deiner Städte an, heult die Werkssirene, höchstens einmal im Monat. Das Radio schweigt, und bis einen Monat nach dem Vertrag macht niemand Witze. Gefeiert wird in dieser Zeit auch nicht: Eine Einweihung wartet (Abschnitt 26), über einer fertigen Innenstadt fliegen im Krieg keine Schnipsel, und Ansichtskarten kommen nicht.
 
-**Fragen.** Fünf Arten: Kriegsrat, vor einer Stadt (stürmen, Haus für Haus, freier Abzug), nach einem Sieg (nachsetzen, sichern), Reserven und Frieden. Ohne Frieden höchstens sechs je Krieg und nie zwei in drei Wochen. Vor derselben Stadt fragt er nur einmal. Nach einem Monat ohne Antwort gilt der Rat, unterschrieben wird nie von allein. Dasselbe Friedensangebot kommt frühestens nach zwei Monaten wieder, und wenn auch der General es ausschlüge, höchstens zweimal. „Sichern“ füllt das Lager aus der Kriegskasse. Beim Regler „Wenig“ siehst du nur Kriegsrat und Frieden, bei „Viel“ hält auch ein Vorschlag die Uhr an.
+**Fragen.** Fünf Arten: Kriegsrat, vor einer Stadt (stürmen, Haus für Haus, freier Abzug), nach einem Sieg (nachsetzen, sichern), Reserven und Frieden. Ohne Frieden höchstens sechs je Krieg und nie zwei in drei Wochen. Vor derselben Stadt fragt er nur einmal. Eine Ausnahme: Vor der Stadt, um die du selbst kämpfen kannst, fragt er sofort, auch wenn gerade erst etwas anderes war. Nach einem Monat ohne Antwort gilt der Rat, unterschrieben wird nie von allein. Dasselbe Friedensangebot kommt frühestens nach zwei Monaten wieder, und wenn auch der General es ausschlüge, höchstens zweimal. „Sichern“ füllt das Lager aus der Kriegskasse. Beim Regler „Wenig“ siehst du nur Kriegsrat und Frieden, bei „Viel“ hält auch ein Vorschlag die Uhr an.
+
+**Selbst führen.** Einmal je Krieg kannst du um Dreiwasser selbst kämpfen, mit den Regeln aus Abschnitt 25. Gebaut sind Regeln, Stadt und der Weg hinein und zurück, es fehlen Bild und Bedienung.
+- **Wann:** Du greifst Dreiwasser mit mindestens zwei Verbänden an, einer davon Infanterie, dort steht jemand, und der Angriff ist zwischen 20 und 85 % weit. Dann fragt er sofort, und an der Frage „Vor der Stadt“ hängt eine weitere Antwort: „Ich führe selbst“. Der General rät nie dazu. Wer bei „Wenig“ nicht gefragt wird oder anders geantwortet hat, findet es am Ortszettel, und der Funk sagt es einmal. So lange läuft die Uhr langsam
+- **Wer kämpft:** von dir die Frischesten, höchstens vier Infanterie, ein Panzer und eine Artillerie, drüben die vier Stärksten in der Stadt, dazu die Zollwache mit Stärke 35 für Wachen und Polizei. Alle behalten ihre Namen. Stärke ist die auf der Karte mal Nachschub, mindestens 20. Die Moral zählt halb um die 50 herum, Erfahrung gibt bis zu 12 Punkte dazu, und wer verteidigt, hat 30 mehr. Hat die Stadt keinen Weg mehr zu einem Lager, kommt kein Zug
+- **Gleiche Lage, gleiches Gefecht:** Der Startwert hängt nur am Krieg und am Ort. Besprechung und Aufstellung kosten nichts, erst mit „Los“ ist die Gelegenheit verbraucht
+- **Was es bringt:** Ein Sieg, auch durch freien Abzug, bringt 50 Punkte Fortschritt. Eine Niederlage bricht den Angriff ab, kostet Moral und 1,5 Kriegswille. Verluste zählen auf beiden Seiten zu 40 %, nur für die, die dabei waren
+- **Kein zweiter Wurf:** Der Feldzug merkt sich den Anfang. Wer aufgibt, hat verloren. Wer die Seite schließt, auch: Geht der Krieg ohne Ergebnis weiter, gilt das Gefecht als verloren, mit dem letzten gemeldeten Stand
 
 **Frieden.** Ab dem dritten Monat. Druck entsteht aus Land, Gefangenen, Hauptort und aus dem, wer müder ist. Jedes Ziel hat einen Preis, und wer den Ort nicht hält, zahlt 18 mehr. Vier Ausgänge: Sieg, Teilerfolg, Waffenstillstand, Niederlage. Ein Sieg braucht alle Ziele und zusammen einen Preis von 25, ein kleines Ziel allein ist ein Teilerfolg. Auf ein Ziel kannst du am Tisch verzichten, dann wird es höchstens ein Teilerfolg. Oben und am Tisch zählen die Ziele gleich. Können beide nicht mehr, gibt nach, wer am Tisch um mehr als 20 weniger in der Hand hat. Ist der eigene Kriegswille bei 0, gibt es kein Nein mehr, nur die Unterschrift. Beim Waffenstillstand bleibt die Linie. Sonst geht jeder heim, und nur die Ziele wechseln die Seite. Von verlorener Stärke ist ein Fünftel gefallen.
 
@@ -1807,7 +1854,20 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 - **Fragen je Krieg:** im Mittel 3,8, das sind 0,47 im Monat, höchstens acht. Nur wer jedes Angebot ausschlägt, wird öfter gefragt
 - **Ausgänge** von 300 mit dem General: 70 Siege, 73 Teilerfolge, 105 Waffenstillstände, 52 Niederlagen
 - **Aussicht:** Wo „Gelingt wohl“ steht, fallen in drei Monaten etwa drei von vier Orten, bei „Wird eng“ die Hälfte, bei „Scheitert wohl“ einer von vier. Eigene Orte mit „Hält wohl“ fallen unter Angriff in einem von acht Fällen
-- **Stadtschlacht:** Gemessen vor der Nachprüfung, seitdem nicht neu. Ausgang gewürfelt, weil es Dreiwasser noch nicht gibt. Wer wie ein General kämpft, kommt von 57 auf 64 %, an 200 anderen Startwerten von 58 auf 68 %, wer immer verliert, auf 43 %. Gewollt sind höchstens 5 Punkte mehr. Weder der Fortschritt durch einen Sieg (60, 50, 40) noch das Gewicht der Verluste (0,4 bis 0,2) ändert daran viel. Nachgestellt wird mit der echten Schlacht
+- **Selbst führen,** mit echten Gefechten an frischen Startwerten ab 80000. Dazu kam es in 184 von 400 Kriegen ohne und in 99 von 200 mit Aufträgen. Die Frage kam in einer Nachzählung in 87 von 89 Fällen sofort, sonst bleibt der Ortszettel
+
+| Das Gefecht um Dreiwasser führt | gewonnene Gefechte von 184 und 99 | Krieg, General allein | Krieg, mit Aufträgen |
+|---|---|---|---|
+| niemand, es gibt keins | | 63 % | 74 % |
+| der General | 119 und 66 | 66 % | 75 % |
+| wer nur „Nach Plan“ drückt | 111 und 67 | 65 % | 75 % |
+| wer es gut führt, durch die Speicher | 151 und 74 | 69 % | 77 % |
+| wer es gut führt, über den Bahnhof | 147 und 77 | 68 % | 77 % |
+| wer gleich aufgibt | 0 | 56 % | 68 % |
+
+- Ohne Gefecht fällt Dreiwasser aus derselben Lage binnen zwei Monaten in 160 von 283 Kriegen. Der General allein ändert also wenig: Je Satz von 100 Kriegen lag er zwischen 1 Punkt darunter und 9 darüber, im Mittel 3 darüber. Wer gut führt, hat 6 Punkte mehr, mit Aufträgen noch 3, denn dann fällt die Stadt meist ohnehin
+- **Kleine Besetzungen,** 300 weitere Kriege: Mit zwei gegen einen gewinnt der General eines von sieben, wer gut führt, zwei. Mit fünf gegen einen gewinnen beide fast immer. Deshalb steht vorher da, wenn es schwer wird. Zwei volle Verbände Infanterie ohne Artillerie gegen einen vollen haben keine Aussicht, in diese Lage kommt man auf der Karte aber kaum
+- **Alle auf einmal nach vorn,** ohne Plan, gewinnt hier 76 von 145 Gefechten, der General 99, denn oft stehen fünf gegen einen
 - **Rechenzeit,** vor der Nachprüfung: 0,03 bis 0,07 Tausendstelsekunden je Schritt, das Kriegsbild 0,1 je Abfrage
 
 `tests/feldzugwerte.test.ts` hält diese Werte in Grenzen fest. Im normalen Lauf stehen nur vier Proben mit je 40 Kriegen und um 5 Punkte weiteren Grenzen.

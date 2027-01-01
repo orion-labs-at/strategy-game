@@ -1,7 +1,7 @@
 import type { Befehlsart, Seite } from './schlacht';
 
 /*
- * Texte der Stadtschlacht. {v} ist ein Verband, {o} ein Viertel, {zug} die Verstärkung, {uhu} die Artillerie des Angreifers, {ziel} das Viertel, um das es geht, und {kern} sein Ort, etwa „am Dom“. Gefüllt wird mit `fuelle` aus themen.ts.
+ * Texte der Stadtschlacht. {v} ist ein Verband, {o} ein Viertel, {zug} die Verstärkung, {uhu} die Artillerie des Angreifers, {ziel} das Viertel, um das es geht, und {kern} sein Ort, etwa „am Dom“, {sonst} der Weg ohne die Brücke. Gefüllt wird mit `fuelle` aus themen.ts.
  * Der General heißt auf beiden Seiten gleich. Alle Namen sind erfunden, kein Heer, kein Abzeichen, keine Person ist echt.
  */
 export const GENERALNAME = 'Rettensteiner';
@@ -22,7 +22,7 @@ export const HINWEISE = {
 
 /** Funk zur ganzen Lage: was der Angreifer und was der Verteidiger liest. Die Reihenfolge hier und in FUNK ist der Rang, Wichtiges zuerst. */
 export const LAGEFUNK = {
-  gesprengt: ['Die Brücke ist weg. Jetzt geht es nur noch außen herum.', 'Die Brücke ist weg. Hier kommt keiner mehr herüber.'],
+  gesprengt: ['Die Brücke ist weg. Jetzt geht es nur noch {sonst}.', 'Die Brücke ist weg. Hier kommt keiner mehr herüber.'],
   kabel: ['Drüben legt jemand Kabel an die Brücke. Gleich fliegt sie in die Luft!', 'Die Ladung liegt. Weg von der Brücke!'],
   schwach: ['Die Hälfte deiner Infanterie ist weg. Bleibt nur ein Drittel, musst du weichen.', 'Die Hälfte deiner Infanterie ist weg. Bleibt nur ein Drittel, musst du weichen.'],
   schluss: ['Noch eine Minute. Wem dann die {ziel} gehört, der hat gewonnen.', 'Noch eine Minute. Wem dann die {ziel} gehört, der hat gewonnen.'],

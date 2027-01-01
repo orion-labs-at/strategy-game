@@ -287,7 +287,7 @@ export function planwege(k: Schlacht, wir: Seite): Punkt[][] {
   });
 }
 /** Wie in dieser Stadt heißt, wovon die Texte reden */
-const stadtworte = (k: Schlacht): Record<string, string> => { const { viertel, ziel, amKern, gleis } = karteVon(k).plan; return { ziel: viertel.find(v => v.id === ziel)!.name, kern: amKern, zug: gleis.truppe, uhu: k.verbaende.find(v => v.seite === 0 && v.art === 'artillerie')?.name ?? OHNE.uhu }; };
+const stadtworte = (k: Schlacht): Record<string, string> => { const { viertel, ziel, amKern, gleis, bruecke } = karteVon(k).plan; return { ziel: viertel.find(v => v.id === ziel)!.name, kern: amKern, sonst: bruecke?.sonst ?? '', zug: gleis.truppe, uhu: k.verbaende.find(v => v.seite === 0 && v.art === 'artillerie')?.name ?? OHNE.uhu }; };
 const wort = (n: number): string => ZAHLWORT[n] ?? String(n);
 const zahlen = (k: Schlacht, wir: Seite): Record<string, string> => { const n = (s: Seite): string => wort(k.verbaende.filter(v => v.seite === s).length); return { eigene: n(wir), gegner: n(wir ? 0 : 1), barrikaden: wort(karteVon(k).plan.seiten[1].barrikaden), minuten: wort(DAUER / 60), stadt: karteVon(k).plan.name }; };
 /** Titel des Gefechts und je Seite eine Zeile für das Menü */

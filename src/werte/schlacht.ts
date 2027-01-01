@@ -69,8 +69,8 @@ export interface Stadtplan {
   /** Viertel, das der Angreifer nehmen muss. Sein Name ist weiblich, denn die Sätze sagen „die“ und „sie“. Dazu der Ort in seiner Mitte und wie es dort heißt: „am Dom“ */
   ziel: string; kern: string; amKern: string;
   funkturm: string;
-  /** Die Brücke: das Ufer, von dem der Angreifer kommt, und der Kopf drüben. Führt auch ein Landweg hinüber, sagt `jenseits`, welche Viertel drüben liegen. Sonst zählt, welches Ufer näher ist */
-  bruecke?: { ufer: string; kopf: string; jenseits?: readonly string[] };
+  /** Die Brücke: das Ufer, von dem der Angreifer kommt, und der Kopf drüben. Führt auch ein Landweg hinüber, sagt `jenseits`, welche Viertel drüben liegen. Sonst zählt, welches Ufer näher ist. `sonst`: wo es langgeht, wenn sie weg ist */
+  bruecke?: { ufer: string; kopf: string; sonst: string; jenseits?: readonly string[] };
   /** Wo der Zug mit Verstärkung hält und wer damit kommt */
   gleis: { viertel: string; ort: string; truppe: string };
   seiten: readonly [Seitenplan, Seitenplan]; besprechung: readonly [Besprechung, Besprechung]; plaene: Readonly<Record<string, Schlachtplan>>;
