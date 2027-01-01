@@ -20,7 +20,7 @@ import { WERKREGEL, WERKTEXTE, WUNSCH } from '../src/werte/amtszeit';
 import { EREIGNISLISTE, ereigniswerte, type Ereignisart } from '../src/werte/ereignisse';
 import { MELDUNG } from '../src/werte/kabinetttexte';
 import { GESETZLISTE, WAHL } from '../src/werte/politik';
-import { LANDRAT, SORGE } from '../src/werte/rat';
+import { LANDRAT, SORGE, VORAUS } from '../src/werte/rat';
 import { STEUERREGEL, steuerwerte } from '../src/werte/steuern';
 import { regiere, westpartie } from './amtszeithilfen';
 import { setzeStimmung } from './hilfen';
@@ -257,6 +257,10 @@ describe('Die Beraterin auf der Karte', () => {
     const voll = landrat(p).find(v => v.problem === 'gueter')!, andere = landrat(p).filter(v => v.problem !== 'gueter');
     expect(mithilfe(p, { ...rat, knopf: SORGE.wunsch }, [...andere, voll])!.text).toBe(voll.text);
     expect(fuehreAus(p, 0, hilfe.aktion!).ok).toBe(true);
+    // Kurz vor der Wahl wird kein Werk mehr fertig. Dann zählt nur, was sofort wirkt.
+    const werk = landrat(p).find(v => v.aktion.art === 'bauen' && v.problem !== 'wohnen')!, ab = s.politik.wahl;
+    expect(mithilfe(p, rat, [werk])?.text).toBe(werk.text);
+    s.politik.wahl = monat(p) + VORAUS.bauschluss; expect(mithilfe(p, rat, [werk])).toBeNull(); s.politik.wahl = ab;
     // Sind die Läden voll genug, ist ein Haus wieder ein guter Rat.
     s.politik.gueter = 0.9;
     expect(mithilfe(p, rat, [haus])?.text).toBe(haus.text);

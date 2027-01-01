@@ -8,8 +8,8 @@ export const SORGE = { titel: 'Das kostet uns {punkte}: „{was}“', bald: 'Das
   kasse: 'In der Kasse liegen {n} Geld.', selbst: 'Das kannst du selbst tun. {grund}', /** Statt zu Wohnhäusern zu raten */ erstLaeden: 'Neue Häuser allein helfen gerade nicht: Mit ihnen kommen neue Kunden, und dafür liegt noch zu wenig in den Läden. Erst die Läden, dann die Häuser.',
   hin: 'Zum Blatt Volk', wunsch: 'Zum Wunschzettel', steuern: 'Zu den Steuern', gesetze: 'Zu den Gesetzen', senken: '{name} auf {satz} % senken', schneller: 'Bis zur Wahl hilft eine niedrigere Steuer schneller: „{was}“ kostet uns {punkte}.', warum: 'Woran liegt es?', ruhig: 'Es läuft. Wenn mir etwas auffällt, melde ich mich.' } as const;
 
-/** Der frühe Hinweis auf eine Abwahl: `monate` weit schaut sie voraus, `luft` Punkte unter der Hälfte muss es dann sein, `wort` Monate vorher nennt sie ein Versprechen, das du gerade brichst. Ab `grundAb` Punkten ist ein Grund der Rede wert, und so viele Monate vor der Wahl geht ein Rückstand, auch ein absehbarer, allem anderen vor. */
-export const VORAUS = { monate: 12, luft: 1, wort: 6, grundAb: 1, eilt: 12 };
+/** Der frühe Hinweis auf eine Abwahl: `monate` weit schaut sie voraus, `luft` Punkte unter der Hälfte muss es dann sein, `wort` Monate vorher nennt sie ein Versprechen, das du gerade brichst. Ab `grundAb` Punkten ist ein Grund der Rede wert, und so viele Monate vor der Wahl geht ein Rückstand, auch ein absehbarer, allem anderen vor. Ab `bauschluss` Monaten davor rät sie nicht mehr zum Bauen: Ein Werk steht erst nach zwei. */
+export const VORAUS = { monate: 12, luft: 1, wort: 6, grundAb: 1, eilt: 12, bauschluss: 2 };
 export const VORAUSTEXTE = {
   frueh: 'Wäre heute Wahl, würdest du verlieren. Es fehlen {n} Punkte.', fruehEins: 'Wäre heute Wahl, würdest du verlieren. Es fehlt ein Punkt.',
   faellt: 'Heute {heute} %. Bleibt alles so, sind es in einem Jahr rund {dann} %.', faelltNah: 'Heute {heute} %. Bleibt alles so, sind es am Wahltag rund {dann} %.',
