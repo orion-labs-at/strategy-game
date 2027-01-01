@@ -353,6 +353,9 @@ function entferne(p: Partie, g: Gebaeude): Gebaeude[] {
   return legeWegeNeu(p, g.staat);
 }
 
+/** Im Krieg zerstört. Was darin lag, ist weg, und das Feld muss erst geräumt werden. */
+export function zerstoere(p: Partie, g: Gebaeude): void { widerrufe(p, g); entferne(p, g); setzeGebaeude(p, g.staat, 'ruine', g.feld); }
+
 /** Zurück gibt es nur, was wirklich bezahlt wurde. Für alles, was am ersten Tag schon stand, zählt der Listenpreis. */
 const bezahltFuer = (g: Gebaeude): { geld: number; kosten: Mengen } => g.bezahlt ?? { geld: gebaeudeWerte(g.typ).geld, kosten: gebaeudeWerte(g.typ).kosten };
 /** Was ein Abriss zurückbringt, damit es vorher auf dem Knopf stehen kann. Bei Trümmern null */

@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, erstLaeden, fuersprache, fragtNebenbei, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
+  aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, erstLaeden, fuersprache, fragtNebenbei, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, kriegszeit, landesanteil,
   letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, saldo, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem, wunschpreis, wunschstand,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
@@ -60,7 +60,7 @@ export interface Stuhlansicht {
   entlassen: Aktion | null;
 }
 /** `schluessel`: Dieselbe Nachricht bleibt weg, wenn du sie weggeklickt hast, auch wenn sich darin eine Zahl ändert. `ziel`: Dieses Gesetz liegt dann schon aufgeschlagen. */
-export interface Blase { amt: Amt; schluessel: string; text: string; ziel?: { gesetz: Gesetz; stufe: number }; knoepfe: { text: string; aktion: Aktion | 'tisch' | 'stuhl' | 'aufgabe' | 'gesetze' | 'haushalt' | 'buch' | 'weg' }[] }
+export interface Blase { amt: Amt; schluessel: string; text: string; ziel?: { gesetz: Gesetz; stufe: number }; knoepfe: { text: string; aktion: Aktion | 'tisch' | 'stuhl' | 'aufgabe' | 'gesetze' | 'haushalt' | 'buch' | 'streit' | 'weg' }[] }
 /** Alle drei Monate neu, nach dem ersten Wahlsieg alle sechs, höchstens drei Zeilen, das Schwerste zuerst. `nr` zählt die Vierteljahre, dann merkst du, welcher neu ist. */
 export interface Lagebericht { nr: number; von: string; bis: string; zeilen: { amt: Amt; text: string }[]; /** Alles aus dieser Zeit, je Amt das Schwerste zuerst */ alles: { amt: Amt; punkte: string[] }[] }
 /** Wessen Treue sich mit einer Antwort um wie viel ändert */
@@ -290,7 +290,7 @@ function sitzung(p: Partie, s: Staat): Sitzungsansicht | null {
   if (!istSitzung(s)) return null;
   const e = entscheidungen(p).find(x => x.art === 'ereignis')!, liste = vertretungen(s), fuer = fuersprache(s), treue = (wahl: number) => treuefolge(p, s, s.ereignis!.art, fuer, wahl);
   const kuchen = s.ereignis!.art === 'aufschwung';
-  return { kuchen, ruft: kuchen ? SITZUNG.kuchen : SITZUNG.einladung, von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
+  return { kuchen, ruft: !kuchen ? SITZUNG.einladung : kriegszeit(p) ? SITZUNG.ernst : SITZUNG.kuchen, von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
 }
 /** Wem die angekündigte Akte gehört, sonst wem die offene gehören könnte */
 function akte(p: Partie, s: Staat): Kabinettsansicht['akte'] {

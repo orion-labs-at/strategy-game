@@ -121,6 +121,8 @@ export const MEINUNGEN: Record<Thema, { gut?: readonly string[]; schlecht?: read
     gut: ['Man sieht es schon von Weitem, und ich sage jedem, dass ich das Fundament kenne.', '„{name}“, das bleibt stehen, wenn wir alle längst weg sind.', 'Sonntags gehen wir jetzt zum großen Werk. Es kostet nichts und ist jedes Mal da.'],
     schlecht: ['Mein bester Acker ist jetzt eine Zufahrt. Man hat sich sehr freundlich bedankt.', '„{name}“, sagen sie. Ich sage: Staub in der Milch.'],
   },
+  krieg: { schlecht: ['Mein Bruder ist im Zwischenland. Seit drei Wochen kam kein Brief.', 'Kann das nicht jemand beenden?'] },
+  nachkrieg: { gut: ['Es ist wieder still im Osten. Das höre ich am liebsten.'], schlecht: ['Mein Nachbar ist zurück. Er sagt nicht viel.', 'Wofür war das nun gut?'] },
   muede: { schlecht: ['Ich habe nichts gegen dich. Ich kenne nur schon alles.', 'Dein Bild hängt so lange im Amt, dass die Tapete dahinter noch neu ist.', 'Man gewöhnt sich an alles. Das ist ja das Schlimme.'] },
 };
 

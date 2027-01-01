@@ -24,7 +24,6 @@ import { beantworteMinister, behalteStadt, entlasse, ernenne, kabinettWoche, red
 import { merkeBefehl, wegVon } from './treue';
 import { tempoVon } from './kennzahlen';
 import { kernbau, kernMonat, neuerKern } from './kern';
-import { fuehreKrieg, kriegSchritt } from './krieg';
 import { baueInnenstadt, innenstadtMonat } from './innenstadt';
 import { beantworte, briefMonat } from './leserbriefe';
 import { melde } from './meldungen';
@@ -34,6 +33,7 @@ import { kraftMonat, rangMonat, waehleZiel, zielMonat } from './rang';
 import { hauptstadt, neueRegion, projekteMonat, regionenMonat, starteProjekt } from './regionen';
 import { routen } from './routen';
 import { erlasse, schnapsMonat } from './schnapsideen';
+import { befiehlKrieg, kriegMonat, kriegskasse, kriegstag } from './streit';
 import { gruendungsMonat, vereinMonat } from './vereine';
 import { neuerBezirk } from './stimmung';
 import { ladeKarte, richteEin } from './szenario';
@@ -175,7 +175,7 @@ function befolge(p: Partie, staat: number, aktion: Aktion, grund?: string): Erge
     case 'einweihung': return weiheEin(p, s, aktion.redner);
     case 'armee': return stelleArmeeAuf(p, s, aktion.form);
     case 'wehrHalt': return halteWehrAn(s, aktion.an);
-    case 'krieg': return fuehreKrieg(p, aktion.befehl);
+    case 'krieg': return befiehlKrieg(p, aktion.befehl);
   }
 }
 
@@ -190,7 +190,7 @@ export function schritt(p: Partie): void {
     if (g.bau) baustelleSchritt(p, g); else betriebSchritt(p, g, tempo[g.staat]!(g.typ, g));
   }
   for (const t of Object.values(p.traeger)) traegerSchritt(p, t);
-  if (p.krieg) kriegSchritt(p);
+  if (p.krieg) kriegstag(p);
   const jeMonat = schritteProMonat(p), imMonat = p.takt % jeMonat;
   if (imMonat === 0) monatEnde(p); else if (imMonat % (jeMonat / 4) === 0) streiche(p, p.staaten[SPIELER]);
   // Einen Schritt nach dem Viertel, damit das Nachdenken nie auf den Monatswechsel fällt.
@@ -214,9 +214,11 @@ function monatEnde(p: Partie): void {
   if (allein) { innenstadtMonat(p); weltmarktMonat(p); } else handelsmonat(p);
   for (const s of p.staaten) {
     if (monat(p) === s.politik.wahl) vorDemAuszaehlen(p, s);
+    if (allein) kriegMonat(p, s);
     const urnen = wahltag(p, s);
     politikMonat(p, s, monatswechsel(p, s), urnen);
   }
+  if (allein) kriegskasse(p, p.staaten[SPIELER]);
   for (const s of welt) { kraftMonat(s); schnapsMonat(p, s); vereinMonat(p, s); amtszeitMonat(p, s); fristMonat(p, s); ereignisMonat(p, s); aktenMonat(p, s); gruendungsMonat(p, s); briefMonat(p, s); zielMonat(p, s); aufgabenMonat(p, s); radioMonat(p, s); }
   // Allein auf der Karte gibt es niemanden zu überholen.
   if (!allein) rangMonat(p);

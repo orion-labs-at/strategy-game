@@ -390,10 +390,10 @@ export interface Armeefrage {
   /** Die beiden Wege zum Ja über den Befehl `armee`, wenn schon geantwortet ist. `grund`: warum es heute nicht geht */
   formen: { form: Wehrform; name: string; text: string; folgen: Folge[]; grund: string | null }[];
 }
-/** null, bevor die Frage auf dem Tisch liegt, und sobald es eine Armee gibt */
+/** Ab dem ersten Wahlsieg, auch bevor jemand fragt. null, solange die Frage angekündigt ist, und sobald es eine Armee gibt */
 export function armeefrage(p: Partie): Armeefrage | null {
   const s = p.staaten[SPIELER], t = s.amtszeit?.themen.find(x => x.was === 'armee');
-  if (s.wehr || !t || t.wahl === undefined && s.ereignis?.art !== 'armee') return null;
+  if (s.wehr || !s.amtszeit || p.frei || t && t.wahl === undefined && s.ereignis?.art !== 'armee') return null;
   const { wert, teile } = westmaechte(p, s);
   return {
     westen: wert, noetig: WEHR.noetig, anfang: WEHR.westen.grund, gruende: teile.map(({ was, punkte, n }) => ({ text: `${WEHRTEXTE.weil[was][punkte < 0 ? 1 : 0]}${n > 1 ? `, ${n} Mal` : ''}`, punkte })),
@@ -401,12 +401,12 @@ export function armeefrage(p: Partie): Armeefrage | null {
     formen: WEHRFORMEN.map(form => { const nr = wehrwahl(form), w = ereigniswerte('armee').wahlen[nr]; return { form, name: w.name, text: w.text, folgen: [...ereignisfolgen(p, s, w.folgen, -1), ...wehrfolgen(p, s, nr)], grund: armeeProblem(p, s, form) }; }),
   };
 }
-/** Ein Ja, nachdem du „Später“ oder „Nein“ gesagt hast, in derselben Form wie die Frage selbst. Liegt nie auf dem Schreibtisch, sondern wartet im Haushalt. */
+/** Ein Ja, bevor jemand fragt oder nachdem du „Später“ oder „Nein“ gesagt hast, in derselben Form wie die Frage selbst. Liegt nie auf dem Schreibtisch, sondern wartet im Haushalt. */
 export function armeenachtrag(p: Partie): Entscheidung | null {
-  const f = armeefrage(p), t = p.staaten[SPIELER].amtszeit?.themen.find(x => x.was === 'armee'), { titel, spaeter, nein } = ARMEEBLATT.nachtrag;
-  if (!f || t?.wahl === undefined) return null;
+  const f = armeefrage(p), t = p.staaten[SPIELER].amtszeit?.themen.find(x => x.was === 'armee'), { titel, frueh, spaeter, nein } = ARMEEBLATT.nachtrag;
+  if (!f || t && t.wahl === undefined) return null;
   return {
-    schluessel: 'armee', art: 'ereignis', titel, text: fuelle(t.wahl === 1 ? nein : spaeter, { datum: datum(t.da ?? t.ab) }), absender: null, bezirk: -1, ursache: null, erinnerung: null, in: null, armee: f,
+    schluessel: 'armee', art: 'ereignis', titel: t ? titel : ARMEEBLATT.nachtrag.neu, text: t ? fuelle(t.wahl === 1 ? nein : spaeter, { datum: datum(t.da ?? t.ab) }) : frueh, absender: null, bezirk: -1, ursache: null, erinnerung: null, in: null, armee: f,
     wahlen: f.formen.map(({ form, name, text, folgen, grund }) => ({ name, text, folgen, grund, aktion: { art: 'armee', form } })),
   };
 }
@@ -418,7 +418,7 @@ function wehrfolgen(p: Partie, s: Staat, nr: number): Folge[] {
   // Ist das Ja gesperrt, zählt nur der Grund, und der soll ohne Blättern zu sehen sein.
   if (westmaechte(p, s).wert < WEHR.noetig) return [];
   const liste: Folge[] = [
-    { text: 'es gibt kein Zurück', gut: false },
+    { text: 'es gibt kein Zurück', gut: false }, { text: ARMEEBLATT.streit, gut: false },
     { text: `${n} Divisionen in ${n * WEHR.alle} Monaten, zusammen ${n * WEHR.geld} Geld, ${n * WEHR.stahl} Stahl und ${n * WEHR.kraefte} Arbeitskräfte`, gut: false },
     { text: `danach im Monat ${rund2(n * sold(WEHRFORMEN[nr - 2]))} Geld Sold und ${n * WEHR.auftraege} Geld aus Aufträgen`, gut: true },
   ];
@@ -649,7 +649,9 @@ export type Beraterziel =
   | { art: 'region'; region: number; was: Projekt }
   | { art: 'handel'; ware?: Ware }
   /** Ein Reiter im Büro und was dort gemeint ist */
-  | { art: 'staat'; reiter: 'volk' | 'parlament' | 'steuern' | 'bezirke'; steuer?: Steuer; gesetz?: Gesetz; stufe?: number; bezirk?: number };
+  | { art: 'staat'; reiter: 'volk' | 'parlament' | 'steuern' | 'bezirke'; steuer?: Steuer; gesetz?: Gesetz; stufe?: number; bezirk?: number }
+  /** Der Zettel zum Streit um die Depots */
+  | { art: 'streit' };
 export interface Beratung {
   text: string; grund: string; dringend: boolean; fehlt: string | null; ziel: Beraterziel | null;
   /** Der Befehl, mit dem der Rat sofort umgesetzt ist. null, wenn es nur ein Hinweis ist */

@@ -222,7 +222,7 @@ export const WORT = {
 
 export const WEHR = {
   /** Divisionen am Ende des Aufbaus, eine alle `alle` Monate. Jede kostet Geld und Stahl und bindet Arbeitskräfte. */
-  soll: 3, alle: 6, geld: 15, stahl: 3, kraefte: 6,
+  soll: 3, alle: 4, geld: 15, stahl: 3, kraefte: 2,
   /** Im Monat je Division: Sold, mit Freiwilligen `freiwillige` mal so viel, und Aufträge aus dem Westen */
   sold: 1.5, freiwillige: 1.5, auftraege: 3,
   /** Zustimmung der Westmächte, die ein Ja braucht, und woraus sie sich ergibt. `wiederaufbau` zählt je Antwort, `presse` je Stufe des Gesetzes, ein Wort `gedaechtnis` Monate lang. */

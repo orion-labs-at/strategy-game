@@ -6,7 +6,8 @@ import {
   angebote, auftragsproblem, bandfrist, darfScherzen, datum, divisionProblem, feldzugVon, imKrieg, kasernenbau, kommtAn, laufendesWerk, ministerVon, monat, quadrat, saldo, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wiederRuhigAb, wortGilt, wunschpreis, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
-import { AMTSTHEMEN, ANTRITT, DANK, EID, EID_NOCHMAL, EINWEIHUNG, REDNERLISTE, WEHR, WERKGELD, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, WUNSCHZETTEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+import { AMTSTHEMEN, ANTRITT, DANK, EID, EID_NOCHMAL, EINWEIHUNG, REDNERLISTE, THEMENPLAN, WEHR, WERKGELD, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, WUNSCHZETTEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+import { STREITTERMINE } from './werte/streittexte';
 import { AEMTER, AMTLISTE, MINISTER, type Amt, type Aufgabe, type MinisterNr } from './werte/kabinett';
 import { GESETZLISTE, gesetzwerte, GRUPPENLISTE, VERSPRECHEN, WAHL } from './werte/politik';
 import { SPIELER } from './werte/staaten';
@@ -251,6 +252,9 @@ export function amtstermine(p: Partie): { art: 'wunsch' | 'werk' | 'armee' | 've
   if (letztes?.fertig !== undefined && !letztes.redner && !feldzugVon(p)) liste.push({ art: 'werk', wann: Math.max(m, wiederRuhigAb(p)), titel: `Einweihung: ${werktitel(letztes)}`, text: WERKTEXTE.band, feld: letztes.feld, etwa: false });
   const division = naechsteDivision(p, s);
   if (division !== null) liste.push({ art: 'armee', wann: division, titel: `${s.wehr!.divisionen + 1}. Division`, text: `Wird aufgestellt, wenn ${WEHR.geld} Geld und ${WEHR.stahl} ${WAREN.stahl.name} da sind.`, feld: s.wehr!.feld, etwa: false });
+  // Die Armeefrage kommt spätestens im zweiten Fenster. Wer nicht warten will, findet das Blatt schon vorher im Haushalt.
+  const frage = a.erste + THEMENPLAN.fenster[1].ab + 1;
+  if (!s.wehr && !p.frei && !a.themen.some(t => t.was === 'armee') && a.seit === a.erste && frage > m) liste.push({ art: 'armee', wann: frage, titel: STREITTERMINE.armee[0], text: STREITTERMINE.armee[1], feld: -1, etwa: true });
   if (a.wort && a.wort.bis - m <= WORT.vorher) { const { was, bis, hielt } = a.wort; liste.push({ art: 'versprechen', wann: bis, titel: fuelle(WORT.termin[hielt ? 'hielt' : 'brach'], { titel: VERSPRECHEN[was].titel }), text: wortGilt(p, s, a.wort) ? WORT.steht : fuelle(hielt ? WORT.wackelt : WORT.offen, { text: VERSPRECHEN[was].text, n: Math.round(-kommtAn(s, WORT.vorbei.wert)) }), feld: -1, etwa: false }); }
   if (!werkwahlProblem(p, s)) liste.push({ art: 'werk', wann: m, titel: WERKTEXTE.termin, text: fuelle(WERKTEXTE.offen, { n: a.nr }), feld: -1, etwa: false });
   return liste;

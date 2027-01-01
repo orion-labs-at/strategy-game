@@ -3,9 +3,11 @@ import { gebaeudeWerte } from '../werte/gebaeude';
 import { innenstadtpreis, STADTSTILE, STILLISTE, type Stadtstil } from '../werte/innenstadt';
 import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, LADENGRUND, PARLAMENT, STIMMUNG, STREIK, URSACHEN, WAHL, type Anteile, type Gesetz, type Gruppe, type Stufe } from '../werte/politik';
 import { aufgabeGegen } from '../werte/kabinett';
+import { HEIMAT } from '../werte/krieg';
 import { LANDRAT } from '../werte/rat';
 import { STROMAUSFALL } from '../werte/lage';
 import { STROM } from '../werte/regionen';
+import { SPIELER } from '../werte/staaten';
 import { STEUERLISTE, steuerwerte } from '../werte/steuern';
 import { aktengrund, bezirksworte, fuelle, imBezirk, THEMEN, type Thema, type Themenwerte } from '../werte/themen';
 import { WAREN, type Ware } from '../werte/waren';
@@ -13,6 +15,7 @@ import { bezirkslage, bezirkVon, essen } from './bezirke';
 import { je, klemme } from './felder';
 import { giltJetzt, steuerlaune } from './haushalt';
 import { anzahl, betriebsart, eintraege, fehlendeRohstoffe, monat } from './kennzahlen';
+import { feldzugVon, kriegsgruende } from './krieg';
 import { bezahlterTeil } from './politik';
 import { kohlekraftwerke, strom } from './strom';
 import type { Bezirk, Gebaeude, Grund, Nachhall, Partie, Staat } from './typen';
@@ -119,7 +122,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
   const wuchs = wachstum(s);
   // Freude macht ein Gesetz nur, soweit es bezahlt wird. Der Ärger darüber bleibt.
   const lob = (st: Stufe, g: Gruppe, rest = 1): number => { const wert = st.stimmung[g] ?? 0; return wert > 0 ? wert * bezahlterTeil(s, st) * rest : wert; };
-  const wuensche = s.amtszeit ? WUNSCHLISTE.map(was => ({ w: WUNSCH[was], stand: wunschstand(p, s, was) })) : [], muede = Math.max(0, muedigkeit(p, s));
+  const wuensche = s.amtszeit ? WUNSCHLISTE.map(was => ({ w: WUNSCH[was], stand: wunschstand(p, s, was) })) : [], muede = Math.max(0, muedigkeit(p, s)), wartet = s.nr === SPIELER && feldzugVon(p) ? HEIMAT.wuensche : 1;
   return s.bezirke.map((b, i) => {
     const o = orte[i], l = lagen[i], leute = Math.max(1, b.einwohner), stufe = o.haeuser ? o.stufen / o.haeuser : 1, liste: Ursachen = { arbeiter: [], bauern: [], unternehmer: [] };
     const an = (g: Gruppe, thema: Thema, text: string, wert: number, mehr: Partial<Ursache> = {}) => { if (wert) liste[g].push({ thema, text, wert, ...mehr }); };
@@ -142,9 +145,10 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
       const { stufen, name } = gesetzwerte(k), w = q.wechsel[k], anteil = w ? Math.min(1, (m - w.seit) / PARLAMENT.anlauf) : 1, jetzt = q.gesetze[k], rest = dankrest(p, s, k, jetzt);
       for (const g of GRUPPENLISTE) an(g, 'gesetz', `${name}: ${stufen[jetzt].name}`, (w ? lob(stufen[w.von], g, dankrest(p, s, k, w.von)) * (1 - anteil) : 0) + lob(stufen[jetzt], g, rest) * anteil, { name });
     }
-    for (const { w, stand } of wuensche) alle(w.thema, w.grund, w.wert, stand.wert * stand.gilt, { name: w.name });
+    for (const { w, stand } of wuensche) alle(w.thema, w.grund, w.wert, stand.wert * stand.gilt * wartet, { name: w.name });
     alle('muede', MUEDE.grund, gleich, -muede);
     alle('unbezahlt', 'Gesetze ohne Geld', gleich, -(1 - q.bezahlt) * U.unbezahlt);
+    if (p.krieg && s.nr === SPIELER) for (const x of kriegsgruende(p, b.name)) alle(x.thema, x.text, gleich, x.wert);
     for (const x of s.nachwirkung) if (giltJetzt(x, m)) for (const g of GRUPPENLISTE) an(g, x.werk ? 'werk' : 'ereignis', x.werk ? x.text : aktengrund(x.text), x.stimmung[g] ?? 0, { name: x.werk ? x.text.split(': ').at(-1)! : x.text });
 
     // Arbeiter: ein Dach und eine Schicht

@@ -123,7 +123,7 @@ describe('Die Frage nach der eigenen Armee', () => {
     expect(e.rat).toBeUndefined();
     expect(spaeter).toBe(`Arbeiter +1 | Unternehmer −2 | ${ARMEEBLATT.offen}`);
     expect(nein).toContain('erst nach 12 Monaten und kostet 3 Punkte bei allen');
-    for (const [text, geld, lohn] of [[frei, 60, '6,75'], [pflicht, 30, '4,50']] as const) for (const teil of [`−${geld} Geld`, 'kein Zurück', '3 Divisionen in 18 Monaten, zusammen 45 Geld, 9 Stahl und 18 Arbeitskräfte', `${lohn} Geld Sold und 9 Geld aus Aufträgen`]) expect(text).toContain(teil);
+    for (const [text, geld, lohn] of [[frei, 60, '6,75'], [pflicht, 30, '4,50']] as const) for (const teil of [`−${geld} Geld`, 'kein Zurück', '3 Divisionen in 12 Monaten, zusammen 45 Geld, 9 Stahl und 6 Arbeitskräfte', `${lohn} Geld Sold und 9 Geld aus Aufträgen`]) expect(text).toContain(teil);
     expect(e.armee).toMatchObject({ westen: 80, noetig: 60, anfang: WEHR.westen.grund });
     expect([true, false].map(ja => e.armee!.stimmen.filter(x => x.dafuer === ja).length)).toEqual([2, 2]);
     expect(e.armee!.stimmen.map(x => x.figur)).toEqual(['buergermeisterin', 'unternehmer', null, null]);
@@ -148,21 +148,21 @@ describe('Die Frage nach der eigenen Armee', () => {
 });
 
 describe('Der Aufbau', () => {
-  it('beginnt ein halbes Jahr nach dem Ja und bringt alle sechs Monate eine Division, drei und nicht mehr', () => {
+  it('beginnt vier Monate nach dem Ja und bringt alle vier Monate eine Division, drei und nicht mehr', () => {
     const [p, s] = mitArmee(), m = monat(p), kraefte = arbeitskraefte(p, 0), ab: number[] = [];
-    expect(s.wehr).toEqual({ ja: m, westen: 80, form: 'pflicht', divisionen: 0, soll: 3, naechster: m + 6, ausgaben: 30, feld: expect.any(Number) });
+    expect(s.wehr).toEqual({ ja: m, westen: 80, form: 'pflicht', divisionen: 0, soll: 3, naechster: m + WEHR.alle, ausgaben: 30, feld: expect.any(Number) });
     expect(s.wehr!.feld).toBeGreaterThanOrEqual(0);
     expect(amtszeit(p)!.feldBeiBremen).toEqual({ feld: s.wehr!.feld, steht: 'kaserne' });
-    expect(amtstermine(p).find(t => t.art === 'armee')).toMatchObject({ feld: s.wehr!.feld, titel: '1. Division', wann: m + 6 });
+    expect(amtstermine(p).find(t => t.art === 'armee')).toMatchObject({ feld: s.wehr!.feld, titel: '1. Division', wann: m + WEHR.alle });
     let stahl = 0, war = 0;
     warte(p, 26, x => { x.geld = 500; x.vorrat.stahl = 50; if (x.wehr!.divisionen > war) { ab.push(monat(p) - m); war = x.wehr!.divisionen; stahl = 50; } });
-    expect(ab).toEqual([6, 12, 18]);
+    expect(ab).toEqual([1, 2, 3].map(n => n * WEHR.alle));
     expect(stahl).toBe(50);
-    expect(soldaten(s)).toBe(18);
+    expect(soldaten(s)).toBe(3 * WEHR.kraefte);
     expect(wehrkosten(s)).toBeCloseTo(3 * (1.5 - 3), 9);
     expect(wehr(p)).toMatchObject({ divisionen: 3, naechste: null, wartet: null, kostet: 4.5, bringt: 9 });
-    // Sold bis heute: 6 Monate eine, 6 Monate zwei, danach drei.
-    expect(s.wehr!.ausgaben).toBeCloseTo(30 + 3 * WEHR.geld + 1.5 * (6 * 1 + 6 * 2 + (monat(p) - m - 18) * 3), 6);
+    // Sold bis heute: erst eine, dann zwei, danach drei.
+    expect(s.wehr!.ausgaben).toBeCloseTo(30 + 3 * WEHR.geld + 1.5 * (WEHR.alle * (1 + 2) + (monat(p) - m - 3 * WEHR.alle) * 3), 6);
     setzeDivisionen(s, 0);
     expect(arbeitskraefte(p, 0) - soldaten(s)).toBeGreaterThan(0);
     expect(kraefte).toBeGreaterThan(0);
@@ -170,7 +170,8 @@ describe('Der Aufbau', () => {
   it('nimmt der Arbeit die Leute und steht in der Rechnung', () => {
     const [p, s] = mitArmee(2), aus = (n: number): [number, number] => { setzeDivisionen(s, n); return [arbeitskraefte(p, 0), laufendeAusgaben(p, s).raten]; }, [ohne, mit] = [aus(0), aus(2)];
     expect(mit[1] - ohne[1]).toBeCloseTo(2 * (2.25 - 3), 9);
-    expect(ohne[0] - mit[0]).toBeCloseTo(12, 6);
+    // Je Bezirk wird abgerundet.
+    expect(Math.abs(ohne[0] - mit[0] - 2 * WEHR.kraefte)).toBeLessThanOrEqual(1);
   });
   it('wartet auf Stahl und auf Geld, sagt es einmal und holt es nach, sobald alles da ist', () => {
     const [p, s] = mitArmee(), m = monat(p), sagt = () => p.meldungen.filter(x => x.text.startsWith('Die 1. Division wartet'));
@@ -180,20 +181,20 @@ describe('Der Aufbau', () => {
     expect(wehr(p)!.wartet).toBe('Es fehlt: 3 Stahl.');
     p.takt = (m + 10) * JE; s.vorrat.stahl = 3; s.geld = 15;
     wehrMonat(p, s);
-    expect([s.wehr!.divisionen, s.wehr!.naechster, s.vorrat.stahl, s.geld]).toEqual([1, m + 10 + 6, 0, 0]);
+    expect([s.wehr!.divisionen, s.wehr!.naechster, s.vorrat.stahl, s.geld]).toEqual([1, m + 10 + WEHR.alle, 0, 0]);
     expect(p.meldungen.some(x => /^Die 1\. Division ist aufgestellt\. Die Kaserne bei (Bremen|Hamburg) ist bezogen\.$/.test(x.text))).toBe(true);
     expect(p.chronik.filter(x => x.anlass === 'division')).toHaveLength(1);
   });
   it('lässt sich anhalten und wieder aufnehmen, und niemand löst etwas auf', () => {
     const [p, s] = mitArmee();
-    warte(p, 7);
+    warte(p, WEHR.alle + 1);
     expect(mach(p, { art: 'wehrHalt', an: true })).toBeNull();
     expect(wehr(p)).toMatchObject({ halt: true, naechste: null, wartet: null });
     warte(p, 12);
     expect(s.wehr!.divisionen).toBe(1);
     expect(mach(p, { art: 'wehrHalt', an: false })).toBeNull();
     // Die Uhr stand mit: Es fehlen noch die Monate, die beim Anhalten fehlten.
-    warte(p, 4);
+    warte(p, WEHR.alle - 2);
     expect(s.wehr!.divisionen).toBe(1);
     warte(p, 2);
     expect(s.wehr!.divisionen).toBe(2);
@@ -202,17 +203,17 @@ describe('Der Aufbau', () => {
     const [p, s] = mitArmee();
     warte(p, 2);
     const vorher = armeefeld(p)!.bau;
-    expect(vorher).toBeCloseTo(1 / 3, 1);
+    expect(vorher).toBeCloseTo(2 / WEHR.alle, 1);
     mach(p, { art: 'wehrHalt', an: true });
     warte(p, 9);
     expect(armeefeld(p)!.bau).toBe(vorher);
     mach(p, { art: 'wehrHalt', an: false });
-    warte(p, 2);
-    expect(armeefeld(p)!.bau).toBeCloseTo(vorher + 1 / 3, 1);
+    warte(p, 1);
+    expect(armeefeld(p)!.bau).toBeCloseTo(vorher + 1 / WEHR.alle, 1);
     expect(s.wehr!.divisionen).toBe(0);
     stuerze(p);
     const halb = armeefeld(p)!.bau;
-    expect(halb).toBeLessThan(0.9);
+    expect(halb).toBeLessThan(1);
     warte(p, 12);
     expect(armeefeld(p)).toMatchObject({ steht: 'kaserne', divisionen: 0, bau: halb });
   });
@@ -276,7 +277,8 @@ describe('Es sich anders überlegen', () => {
     const [p, s] = frage(), a = { art: 'armee', form: 'freiwillige' } as const;
     expect(mach(p, a)).toBe('Darüber wird erst noch geredet.');
     s.amtszeit!.themen.pop(); s.ereignis = null;
-    expect([mach(p, a), armeefrage(p)]).toEqual(['Darüber wird erst noch geredet.', null]);
+    // Solange sie auf dem Tisch liegt, wartet der Knopf. Hat noch niemand gefragt, geht es ab dem ersten Tag nach dem Sieg, mit denselben Bedingungen.
+    s.geld = 59; expect(mach(p, a)).toBe('Dafür brauchst du 60 Geld.');
     s.amtszeit!.themen.push({ was: 'armee', ab: 30, wahl: 0, da: 30 });
     s.geld = 59;
     expect(mach(p, a)).toBe('Dafür brauchst du 60 Geld.');
@@ -354,7 +356,7 @@ describe('Das Blatt, die Zeile und das Feld', () => {
     expect(armeefeld(p)!.steht).toBe('sportplatz');
     const [q, t] = mitArmee(), bau = [armeefeld(q)!.bau];
     warte(q, 3); bau.push(armeefeld(q)!.bau); warte(q, 4); bau.push(armeefeld(q)!.bau);
-    expect(bau[0]).toBe(0); expect(bau[1]).toBeCloseTo(0.5, 1); expect(bau[2]).toBe(1);
+    expect(bau[0]).toBe(0); expect(bau[1]).toBeCloseTo(3 / WEHR.alle, 1); expect(bau[2]).toBe(1);
     setzeDivisionen(t, 0);
     expect(armeefeld(q)).toMatchObject({ steht: 'kaserne', bau: 1, divisionen: 0 });
     delete t.amtszeit;
@@ -367,9 +369,9 @@ describe('Das Blatt, die Zeile und das Feld', () => {
 describe('Ein Stand mit Armee', () => {
   it('lädt wieder und läuft Schritt für Schritt gleich weiter', () => {
     const [p] = mitArmee(2);
-    warte(p, 8);
+    warte(p, WEHR.alle + 2);
     const q = lade(alsText(p));
-    warte(p, 6); warte(q, 6);
+    warte(p, WEHR.alle); warte(q, WEHR.alle);
     expect(q.staaten[0].wehr!.divisionen).toBe(2);
     expect(abdruck(q)).toBe(abdruck(p));
   });

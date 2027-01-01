@@ -3,9 +3,11 @@ import { GEBAEUDE, gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { STROM } from '../werte/regionen';
 import { STAERKEREGEL, type Staerke } from '../werte/welt';
 import { STARTJAHR } from '../werte/zeit';
+import { STREITTEXTE } from '../werte/streittexte';
 import { imBezirk } from '../werte/themen';
 import { WAREN, type Mengen, type Ware } from '../werte/waren';
 import { arbeitsweg, bezirkslage, bezirkVon, hausstufe, wegtempo, type Bezirkslage } from './bezirke';
+import { kampfgebiet } from './krieg';
 import { politikTempo, wirkung } from './politik';
 import { streikt, streiktempo } from './stimmung';
 import { strom } from './strom';
@@ -75,7 +77,9 @@ export function tempoVon(p: Partie, staat: number): (typ: GebaeudeTyp, g?: Gebae
   const bezirke = bezirkslage(p, staat), schnitt = besetzung(p, staat, bezirke), grund = (1 - VOLK.hungerBremse * s.hunger) * Math.max(0.2, sonder), { deckung } = strom(p, staat);
   const je = { hof: politikTempo(p, s, 'hof'), industrie: politikTempo(p, s, 'industrie'), andere: politikTempo(p, s, 'andere') };
   const volk = Math.max(1, s.einwohner), ruhe = s.bezirke.some(b => streikt(b, m)), im = (art: ReturnType<typeof betriebsart>) => s.bezirke.reduce((n, b) => n + b.einwohner * streiktempo(b, m, art), 0) / volk;
+  const kampf = kampfgebiet(p);
   return (typ, g) => {
+    if (g && kampf(g.feld)) return 0;
     const nr = g ? bezirkVon(p, g.feld) : 0, art = betriebsart(typ), streik = !ruhe ? 1 : g ? streiktempo(s.bezirke[nr], m, art) : im(art);
     const personal = (g ? bezirke[nr].besetzung * wegtempo(arbeitsweg(p, g)) : schnitt) * streik;
     const ausgang = gebaeudeWerte(typ).betrieb?.ausgang, ware = ausgang && (Object.keys(ausgang)[0] as Ware | undefined);
@@ -123,6 +127,7 @@ export function lage(p: Partie, g: Gebaeude, u = umfeld(p, g.staat)): Lage {
       ? { text: 'Wartet auf Baumaterial', art: 'warten' }
       : { text: `Im Bau: ${Math.floor(anteil * 100)} %`, art: 'gut' };
   }
+  if (kampfgebiet(p)(g.feld)) return { text: STREITTEXTE.still, art: 'problem' };
   if (werte.raeumen) return { text: `Räumen kostet ${werte.raeumen.geld} Geld und bringt ${warenText(Object.keys(werte.raeumen.bringt) as Ware[])}`, art: 'warten' };
   if (g.typ === 'wohnhaus') return wohnlage(s, g, u.deckung);
   if (!werte.betrieb) return { text: 'In Betrieb', art: 'gut' };

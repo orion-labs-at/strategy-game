@@ -17,7 +17,7 @@ describe('Krieg in der Partie', () => {
   it('läuft vom Kriegsrat bis zum Vertrag über die Befehle der Partie und bleibt danach als Bilanz stehen', () => {
     const p = land(); expect(befiehl(p, { art: 'auftrag', ort: 12 })).toEqual({ ok: false, grund: 'Es ist kein Krieg.' });
     beginneKrieg(p); schritt(p); expect(kriegsfrage(p)!.id).toBe('kriegsrat'); bisFrieden(p);
-    const k = p.krieg!, f = k.feldzug!, e = k.ende!; expect(f.frieden).toBeTruthy(); expect(e.friede).toEqual(f.frieden); expect(e).toMatchObject({ monat: monat(p), gelesen: false, zoll: null, heimkehrer: [] });
+    const k = p.krieg!, f = k.feldzug!, e = k.ende!; expect(f.frieden).toBeTruthy(); expect(e.friede).toEqual(f.frieden); expect(e).toMatchObject({ monat: monat(p), gelesen: false }); expect(e.heimkehrer).toHaveLength(1);
     expect(e.gefallen[0]).toBeGreaterThan(0); expect(e.kosten).toBeGreaterThan(0); expect(e.dauer).toBeGreaterThanOrEqual(1);
     expect(bilanz(p)!.neu).toBe(true); expect(kriegsbild(p)).toMatchObject({ zustand: 2, gruppen: [], pfeile: [], wege: [] }); expect(kriegsbild(p)!.mahnmal).toBeTruthy();
     const nach = kopie(k); for (let i = 0; i < 200; i++) schritt(p); expect(p.krieg).toEqual(nach);
@@ -28,10 +28,10 @@ describe('Krieg in der Partie', () => {
     for (let i = 0; i < 500; i++) { antworte(p); schritt(p); if (i === 250) { q = geladen(p); expect(q).toEqual(p); } else if (i > 250) { antworte(q); schritt(q); } }
     expect(q).toEqual(p);
   }, 60_000);
-  it('Der Krieg läuft neben der Partie her und fasst ihre Wirtschaft in diesem Schritt noch nicht an', () => {
+  it('Der Krieg trifft das Land: weniger Geld und schlechtere Stimmung als dieselbe Partie ohne ihn', () => {
     const mit = land(12), ohne = land(12); beginneKrieg(mit); for (let i = 0; i < 300; i++) { antworte(mit); schritt(mit); schritt(ohne); }
     const daheim = (p: Partie) => { const s = p.staaten[0]; return kopie([s.geld, s.vorrat, s.einwohner, s.bezirke, s.politik.stimmung, s.politik.zustimmung, Object.keys(p.gebaeude).length]); };
-    expect(daheim(mit)).toEqual(daheim(ohne)); expect('krieg' in ohne).toBe(false);
+    expect(daheim(mit)[0]).toBeLessThan(daheim(ohne)[0] as number); expect(daheim(mit)[5]).toBeLessThan(daheim(ohne)[5] as number); expect('krieg' in ohne).toBe(false);
   }, 60_000);
   it('Solange geschossen wird, kündigt sich daheim nur Ernstes an. Im Monat nach dem Frieden steht er in der Zeitung, passend zum Ausgang', () => {
     const p = land(12), s = p.staaten[0]; beginneKrieg(p); bisFrieden(p, q => { antworte(q); if (s.naht) expect(ereigniswerte(s.naht.art).ernst, s.naht.art).toBe(true); });
@@ -68,7 +68,7 @@ describe('Krieg in der Partie', () => {
     const p = neuePartie(3); expect(befiehl(p, { art: 'auftrag', ort: 1 }).ok).toBe(false); expect(kriegsbild(p)).toBeNull();
     p.krieg = { kasse: 1 }; beginneKrieg(p); expect(geladen(p).krieg).toBeUndefined();
   });
-  it('Der Vorlauf kommt später: Bis dahin sagt jemand, dass darüber nicht geredet wird', () => {
+  it('Ist schon Krieg, sagt jemand, dass über den Streit nicht mehr geredet wird', () => {
     const p = land(18); beginneKrieg(p); for (const b of [{ art: 'kurs', kurs: 'reden' }, { art: 'mobil', wahl: 'reserve' }, { art: 'ultimatum', wahl: 'ablehnen' }, { art: 'gelesen' }]) expect(befiehl(p, b).ok).toBe(false);
     expect(feldzugHeil(p.krieg!.feldzug!)).toBe(true);
   });

@@ -193,6 +193,11 @@ describe('Die Sitzung über den Kuchen', () => {
       expect(sicht.loesungen.length + sicht.offen.length, wo).toBe(3);
     }
   });
+
+  it('ruft ohne Kuchen an den Tisch, solange mobil gemacht wird', () => {
+    const [p] = amTisch({ wirtschaft: amt('wirtschaft')[0], finanzen: amt('finanzen')[0], inneres: amt('inneres')[0] }); p.krieg = { kasse: 1, vorlauf: { groll: 65, stufe: 'mobil', seit: monat(p), seine: 7, divisionen: 1, reserve: 0, kurs: 'fordern' } };
+    expect(kriegszeit(p)).toBe(true); expect(kabinett(p)!.sitzung!.ruft).not.toContain('Kuchen');
+  });
   it('geht auch zu zweit, allein ist es eine gewöhnliche Akte mit Rat', () => {
     const [, zwei] = amTisch({ wirtschaft: 'brosig', finanzen: 'oelkers' });
     expect(vertretungen(zwei)).toHaveLength(2);

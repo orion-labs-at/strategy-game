@@ -4,7 +4,8 @@ import { satz, zitat } from '../werte/themen';
 import { entscheide, kostenProblem, wahlwert } from './ereignisse';
 import { monat } from './kennzahlen';
 import { melde } from './meldungen';
-import { istThema, kriegszeit, themenplan } from './themen';
+import { kriegszeit } from './krieg';
+import { istThema, themenplan } from './themen';
 import { besetzte, istSitzung, ministerVon, nameVon, ruecklage, sitzungOffen, sitzungsart, trageEin, vertretungen, type Fuersprache } from './treue';
 import type { Ergebnis, Partie, Staat } from './typen';
 

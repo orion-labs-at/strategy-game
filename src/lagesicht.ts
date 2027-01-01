@@ -27,6 +27,7 @@ import { WAREN, WARENLISTE, type Ware } from './werte/waren';
 import { TRAEGER, WINTER, WOHNEN } from './werte/wirtschaft';
 import { zielwerte } from './werte/ziele';
 import { amtstermine } from './amtszeitsicht';
+import { streittermine } from './streitsicht';
 import { fasseGegenseite, nachspiel, type Nachspiel } from './gegnersicht';
 import { vereinspost, type Vereinspost } from './vereinssicht';
 
@@ -211,7 +212,7 @@ export function ampel(p: Partie): Ampelwert[] {
 
 /* ---------- Zeitleiste ---------- */
 
-export type Terminart = 'wahl' | 'abstimmung' | 'bau' | 'bedenkzeit' | 'ankuendigung' | 'winter' | 'versprechen' | 'ziel' | 'steuer' | 'raten' | 'streik' | 'wunsch' | 'werk' | 'armee';
+export type Terminart = 'wahl' | 'abstimmung' | 'bau' | 'bedenkzeit' | 'ankuendigung' | 'winter' | 'versprechen' | 'ziel' | 'steuer' | 'raten' | 'streik' | 'wunsch' | 'werk' | 'armee' | 'streit';
 export interface Termin {
   art: Terminart;
   /** Monate ab heute, 0 = noch in diesem Monat */
@@ -275,6 +276,7 @@ export function zeitleiste(p: Partie): Termin[] {
   for (const x of STEUERLISTE) if (s.steuerAb[x] > m) neu('steuer', s.steuerAb[x], steuerwerte(x).name, 'Ab dann lässt sie sich wieder ändern.');
   const rate = (x: { geld: number }): string => x.geld > 0 ? 'Einnahme' : 'Rate';
   for (const { art, wann, titel, text, feld, etwa } of amtstermine(p)) neu(art, wann, titel, text, { feld, bezirk: feld < 0 ? -1 : p.bezirk[feld], etwa });
+  for (const { wann, titel, text, feld } of streittermine(p)) neu('streit', wann, titel, text, { feld, bezirk: p.bezirk[feld] });
   for (const x of s.nachwirkung) if (x.geld && !x.werk) { if (x.ab > m) neu('raten', x.ab + 1, `Erste ${rate(x)}: ${x.text}`, `Dann ${mitVorzeichen(x.geld)} Geld im Monat.`); else neu('raten', x.bis, `Letzte ${rate(x)}: ${x.text}`, `Bis dahin ${mitVorzeichen(x.geld)} Geld im Monat.`); }
   return liste.sort((a, b) => a.in - b.in);
 }

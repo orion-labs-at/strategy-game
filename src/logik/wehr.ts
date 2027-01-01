@@ -66,16 +66,19 @@ const jaPreis = (form: Wehrform): number => -(ereigniswerte('armee').wahlen[wehr
 export function armeeProblem(p: Partie, s: Staat, form: Wehrform): string | null {
   const t = s.amtszeit?.themen.find(x => x.was === 'armee'), frei = (t?.da ?? 0) + WEHR.umfallenAb;
   if (s.wehr) return 'Du hast schon eine Armee.';
-  if (!t || t.wahl === undefined) return 'Darüber wird erst noch geredet.';
+  // Nach dem ersten Wahlsieg muss niemand warten, bis ihn jemand fragt.
+  if (!s.amtszeit || p.frei || t && t.wahl === undefined) return 'Darüber wird erst noch geredet.';
   if (!WEHRFORMEN.includes(form)) return 'Diese Möglichkeit gibt es nicht.';
-  if (t.wahl === 1 && monat(p) < frei) return `Du hast Nein gesagt. Frühestens ${datum(frei)} kannst du es dir anders überlegen.`;
+  if (t?.wahl === 1 && monat(p) < frei) return `Du hast Nein gesagt. Frühestens ${datum(frei)} kannst du es dir anders überlegen.`;
   return westenProblem(p, s) ?? (s.geld < jaPreis(form) ? `Dafür brauchst du ${jaPreis(form)} Geld.` : null);
 }
 /** Später doch Ja: dieselben Folgen wie in der Akte. Nach einem Nein nehmen es dir alle übel. */
 export function stelleArmeeAuf(p: Partie, s: Staat, form: Wehrform): Ergebnis {
   const grund = armeeProblem(p, s, form);
   if (grund) return nein(grund);
-  if (s.amtszeit!.themen.find(x => x.was === 'armee')!.wahl === 1) stoss(s, T.umgefallen, WEHR.umfallen);
+  const t = s.amtszeit!.themen.find(x => x.was === 'armee');
+  if (!t) s.amtszeit!.themen.push({ was: 'armee', ab: monat(p) });
+  if (t?.wahl === 1) stoss(s, T.umgefallen, WEHR.umfallen);
   vollziehe(p, s, 'armee', -1, wehrwahl(form));
   return { ok: true };
 }

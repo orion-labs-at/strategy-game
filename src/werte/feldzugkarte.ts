@@ -56,7 +56,7 @@ export const OSTWALD: Feldzugkarte = {
     o('muenchen', 'München', 37, 51, 'stadt', 0, 2, 6, { lager: 8, quelle: 6 }),
     o('burg', 'Rauhenfels', 45, 44, 'gebirge', 1, 1, 8, { haupt: true, lager: 10, quelle: 2 }),
     o('sperre', 'Eisgrund', 43, 42, 'gebirge', 1, 0, 3),
-    o('zollhaus', 'Zollhaus', 43, 44, 'gebirge', 1, 1, 3),
+    o('zollhaus', 'Waagehaus', 43, 44, 'gebirge', 1, 1, 3),
     o('fuchsgrund', 'Fuchsgrund', 45, 46, 'flach', 1, 2, 4),
     o('dreiwasser', 'Dreiwasser', 46, 48, 'stadt', 1, 2, 6, { lager: 10, quelle: 12, schlacht: true }),
   ],

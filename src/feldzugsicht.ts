@@ -4,27 +4,29 @@
  *
  * Die Oberfläche fragt über `spiel.krieg` (siehe `kriegssicht` ganz unten) und handelt mit `{ art: 'krieg', befehl }`. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
-import { alsText, ausText, feldzugVon, gefallene, spalte, zeile, type Kriegsbefehl, type Kurs, type Partie } from './logik';
+import { alsText, ausText, feldzugVon, gefallene, spalte, zeile, type Kriegsbefehl, type Partie } from './logik';
 import type { Gefechtsauftrag, Schlacht } from './logik/schlacht';
 import {
   abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, gefechtsauftrag, gefechtsergebnis, halt, haltetrupp, imGefecht, inOrt, kaempfer, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, planVon, rechne, schaetzung, schlachtort, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
   type Abschnitt, type Feldzug, type Feldzugbefehl, type Frageart, type Richtlinie, type Seite, type Verband, type Waffe,
 } from './logik/feldzug';
 import { feldAuf, klemme, laenge } from './logik/felder';
-import { BODEN, EIGEN, ERSATZ, FRIEDEN, GENERAL, HALTURTEIL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MATERIAL, MENSCHEN, RICHTLINIENLISTE, SICHT, STADTSCHLACHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
+import { BODEN, EIGEN, ERSATZ, FRIEDEN, GENERAL, HALTURTEIL, KAMPF, KASSEN, KRIEGSTEMPO, KRIEGSZIELE, MENSCHEN, RICHTLINIENLISTE, SICHT, STADTSCHLACHT, URTEIL, WAFFEN, WAFFENLISTE, WILLE, ZEIT, type Druckgrund, type Willegrund } from './werte/feldzug';
 import { beginneKrieg } from './logik/krieg';
 import { SCHLACHT } from './werte/schlacht';
 import { STAEDTE } from './werte/schlachtstadt';
 import { OSTWALD, type Feldzugkarte } from './werte/feldzugkarte';
 import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FELDZUGSMENUE, FRAGENTEXTE, GEFECHTSWORTE, GEHT_NICHT, GENERALSNAMEN, KAMPFSAETZE, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SCHEITERT, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
 import type { Abgabe, Mitreden } from './werte/kabinett';
+import { KRIEGSGELD } from './werte/krieg';
+import { STREITBLATT } from './werte/streittexte';
 import { fuelle } from './werte/themen';
 
 /* Bild und Bedienung holen auch ihre Worte hier, denn `werte/feldzug…` kennen sie nicht. */
 export { ERFUNDEN, FELDZUGSMENUE, FELDZUGSTASTEN, FRAGENTEXTE, FUEHRTEXTE, GEFECHTSWORTE, GENERALSNAMEN, KASSENNAMEN, KRIEGSWORTE, nachname, URTEILSWORTE } from './werte/feldzugtexte';
 export { FELDZUGSTAND } from './werte/feldzug';
 export type { Abgabe } from './werte/kabinett';
-export type { Abschnitt, Feldzugbefehl, Frageart, Kriegsbefehl, Kurs, Richtlinie, Waffe };
+export type { Abschnitt, Feldzugbefehl, Frageart, Kriegsbefehl, Richtlinie, Waffe };
 
 /** Felder der Heimatkarte, Mitte des Felds ist die ganze Zahl */
 export type Punkt = readonly [number, number];
@@ -48,6 +50,7 @@ export interface Ortsansicht {
   /** Wer dort angreift */
   greiftAn: Wer | null; sturm: boolean;
   /** Zu welchem Abschnitt der Ort gehört */ abschnitt?: Abschnitt;
+  /** Im Frieden ein Ort wie jeder andere: kein Schild, keine Fahne */ leise?: true;
 }
 /** Eine Gruppe je Ort, Seite und Richtung. Nie ein Schild je Verband. */
 export interface Gruppe {
@@ -152,19 +155,25 @@ function pfeile(f: Feldzug, plan?: string | null): Kriegsbildlage['pfeile'] {
   const aus = v ? nebenan(f, v.ort, 0) : [], voll = aus.filter(o => inOrt(f, o, 0).length);
   return [...da.values(), ...(voll.length ? voll : aus.slice(0, 1)).map(o => ({ wer: 'wir', orte: [o, v!.ort], art: 'vorschlag' } as const)), ...plan ? planpfeile(f, plan).map(orte => ({ wer: 'wir', orte, art: 'plan' } as const)) : []];
 }
+/** Im Streit fahren seine Laster von Dreiwasser nach Rauhenfels: gespannt ab und zu einer, ab der Mobilmachung ein Zug nach dem anderen. */
+const STREITWEG = ['dreiwasser', 'fuchsgrund', 'burg'], STREITORTE = ['schwandorf', 'regensburg', 'straubing', 'landau'], AN_DER_LINIE = { ruhe: 0, spannung: 0.1, mobil: 0.9, ultimatum: 0.9 };
+function streitwege(k: NonNullable<Partie['krieg']>): Nachschubweg[] {
+  const last = k.vorlauf ? AN_DER_LINIE[k.vorlauf.stufe] : 0, nr = (id: string): number => OSTWALD.orte.findIndex(o => o.id === id);
+  return last ? STREITWEG.slice(1).map((id, i) => ({ von: nr(STREITWEG[i]), nach: nr(id), wer: 'die', last })) : [];
+}
 /** `monat`: für den Rückblick, wie es am Ende dieses Monats stand. Geht nur, solange der Feldzug noch in der Partie liegt */
 export function kriegsbild(p: Partie, zeigtPlan?: string | null, monat?: number): Kriegsbildlage | null {
   const k = p.krieg, f = k?.feldzug, laeuft = f && !f.frieden ? f : null; if (!k || !f && !k.vorlauf && !k.ende) return null;
   const { orte, fenster, mahnmal }: Feldzugkarte = f ? netz(f).karte : OSTWALD, halter = f?.buch.verlauf[monat ?? -1] ?? f?.halter ?? orte.map(o => k.ende?.ohne === 'uebergabe' ? 0 : o.heimat);
-  const besitz = halter.join(''), takte = laeuft ? `${besitz} ${Math.floor(laeuft.takt / ZEIT.denkt)}` : '', pf = laeuft ? pfeile(laeuft, zeigtPlan) : [];
+  const besitz = halter.join(''), takte = laeuft ? `${besitz} ${Math.floor(laeuft.takt / ZEIT.denkt)}` : k.vorlauf?.stufe ?? '', nah = !!k.vorlauf && k.vorlauf.stufe !== 'ruhe', pf = laeuft ? pfeile(laeuft, zeigtPlan) : [];
   let m = gemerkt.get(k); if (!m) gemerkt.set(k, m = { besitz: '', linien: [], netz: '', wege: [], ab: [], bild: '', stand: 0 });
   if (m.besitz !== besitz) { m.besitz = besitz; m.linien = linien(orte.map((o, i) => ({ x: o.x, y: o.y, wir: halter[i] === 0 })), fenster, (x, y) => p.bezirk[feldAuf(Math.round(x), Math.round(y))] >= 0); }
-  if (m.netz !== takte) { m.netz = takte; m.wege = laeuft ? nachschubwege(laeuft) : []; m.ab = laeuft ? abgerissen(laeuft) : []; }
+  if (m.netz !== takte) { m.netz = takte; m.wege = laeuft ? nachschubwege(laeuft) : streitwege(k); m.ab = laeuft ? abgerissen(laeuft) : []; }
   const bild = `${besitz}|${laeuft?.kaempfe.map(x => `${x.ort} ${x.sturm ?? ''}`)}|${m.wege.map(w => `${w.von} ${w.nach} ${w.last >= 1}`)}|${pf.map(x => `${x.art} ${x.orte}`)}`;
   if (m.bild !== bild) { m.bild = bild; m.stand = ++stand; }
   return {
-    stand: m.stand, linien: m.linien, fenster, wege: m.wege, abgerissen: m.ab, pfeile: pf, gruppen: laeuft ? gruppen(laeuft) : [], auftrag: laeuft && laeuft.auftrag >= 0 ? laeuft.auftrag : null, zustand: laeuft ? 1 : f || k.ende ? 2 : 0, mahnmal: f?.frieden ? mahnmal : null,
-    orte: orte.map((o, nr) => { const x = laeuft?.kaempfe.find(y => y.ort === nr); return { nr, id: o.id, name: o.name, ort: [o.x, o.y], wer: WER[halter[nr]], umkaempft: !!x, stadt: o.boden === 'stadt', haupt: !!o.haupt, lager: !!o.lager, fortschritt: x ? Math.round(x.fortschritt) : 0, greiftAn: x ? WER[x.von] : null, sturm: !!x?.sturm, abschnitt: o.abschnitt }; }),
+    stand: m.stand, linien: m.linien, fenster, wege: m.wege, abgerissen: m.ab, pfeile: pf, gruppen: laeuft ? gruppen(laeuft) : [], auftrag: laeuft && laeuft.auftrag >= 0 ? laeuft.auftrag : null, zustand: laeuft ? 1 : f || k.ende ? 2 : 0, mahnmal: !laeuft && (k.stein || f?.frieden) ? mahnmal : null,
+    orte: orte.map((o, nr) => { const x = laeuft?.kaempfe.find(y => y.ort === nr); return { nr, id: o.id, name: o.name, ort: [o.x, o.y], wer: WER[halter[nr]], umkaempft: !!x, stadt: o.boden === 'stadt', haupt: !!o.haupt, lager: !!o.lager, fortschritt: x ? Math.round(x.fortschritt) : 0, greiftAn: x ? WER[x.von] : null, sturm: !!x?.sturm, abschnitt: o.abschnitt, ...!laeuft && k.ende?.gelesen !== false && !o.heimat && !(nah && STREITORTE.includes(o.id)) && { leise: true as const } }; }),
   };
 }
 /** Ort in Reichweite von 0,9 Feldern um dieses Feld oder -1 */
@@ -319,8 +328,8 @@ export interface Kriegsleiste {
   staerke: number; seine: readonly [number, number];
   /** Menschen, auf Hundert gerundet */
   gefallen: number; seineGefallen: number; zivil: number;
-  /** Kosten im Monat. `leute` in Menschen */
-  kasse: 0 | 1 | 2; kosten: { geld: number; stahl: number; gueter: number; leute: number };
+  /** Was der Haushalt im Monat zahlt, den Rest und die Waffen stellen die Westmächte. `leute` in Menschen */
+  kasse: 0 | 1 | 2; kosten: { geld: number; leute: number };
   auftrag: { ort: number; name: string; satz: string; /** Ein eigener Ort, den er halten soll */ halten?: true } | null;
   general: Generalsicht; abschnitte: readonly [Abschnittsicht, Abschnittsicht, Abschnittsicht]; richtlinien: readonly { id: Richtlinie; name: string; an: boolean }[];
   /** Darf jetzt am Tisch etwas unterschrieben werden? Dann leuchtet der Knopf */
@@ -335,7 +344,7 @@ export function kriegsleiste(p: Partie): Kriegsleiste | null {
     monat: Math.floor(monate(f)) + 1, ziele: f.ziele[0].map(id => ({ id, name: ZIELNAMEN[id], kurz: ZIELKURZ[id], offen: !geht.includes(id) })),
     wir: { wert: Math.round(f.wille[0]), richtung: richtung(0), wort: wort(WILLEWORTE, f.wille[0]), gruende: gruende(rueckwille[0], WILLEGRUENDE as Record<Willegrund, string>) }, die: { wert: seinWille(f), richtung: richtung(1), wort: wort(SEIN_WILLE, seinWille(f)), gruende: [] },
     staerke: Math.round(armee(f, 0) / 10) / 10, seine: [Math.round(dort / (1 + SICHT.gesamt)), Math.round(dort / (1 - SICHT.gesamt))], gefallen: rund(gefallene(verlust[0])), seineGefallen: rund(gefallene(verlust[1]), MENSCHEN.seine), zivil: rund(zivil * 1000),
-    kasse: stufe, kosten: { geld: kasse.geld, stahl: kasse.material / MATERIAL.je * MATERIAL.stahl, gueter: kasse.material / MATERIAL.je * MATERIAL.gueter, leute: kasse.rekruten * MENSCHEN.verband },
+    kasse: stufe, kosten: { geld: KRIEGSGELD.stufen[stufe], leute: kasse.rekruten * MENSCHEN.verband },
     auftrag: f.auftrag < 0 ? null : { ort: f.auftrag, name: ortsname(f, f.auftrag), satz: auftragssatz(p, f), ...f.halten && { halten: f.halten } }, general: general(f, teile), abschnitte: teile, richtlinien: RICHTLINIENLISTE.map(id => ({ id, name: RICHTLINIENTEXTE[id], an: f.richtlinien.includes(id) })), tischRuft: !!angebot(f, 0),
   };
 }
@@ -382,7 +391,7 @@ function general(f: Feldzug, teile: readonly Abschnittsicht[]): Generalsicht {
 /** Was unter „Mehr“ liegt: Kriegskasse, Ausbildung, Pläne. Man muss nie hinein. */
 export interface Kriegsstube {
   da: { geld: number; material: number; rekruten: number };
-  kassen: readonly { stufe: 0 | 1 | 2; name: string; geld: number; leute: number; an: boolean; /** Kriegswille, den das Umstellen einmal kostet */ kostet: number }[];
+  kassen: readonly { stufe: 0 | 1 | 2; name: string; /** Was der Haushalt im Monat zahlt */ geld: number; leute: number; an: boolean; /** Kriegswille, den das Umstellen einmal kostet */ kostet: number }[];
   /** `grund`: Warum es gerade noch nicht geht, sonst null */
   waffen: readonly { was: Waffe; name: string; geld: number; material: number; monate: number; grund: string | null; /** Dann spart er darauf. Der Befehl merkt vor oder nimmt es zurück */ wunsch: boolean; geht: boolean; befehl: Feldzugbefehl }[];
   /** In den Kasernen */
@@ -398,7 +407,7 @@ export function kriegsstube(p: Partie): Kriegsstube | null {
   };
   return {
     da: { geld: Math.floor(geld), material: Math.floor(material), rekruten: Math.floor(rekruten * 10) / 10 },
-    kassen: KASSEN.map((k, stufe) => ({ stufe: stufe as 0 | 1 | 2, name: KASSENNAMEN[stufe], geld: k.geld, leute: k.rekruten * MENSCHEN.verband, an: p.krieg!.kasse === stufe, kostet: stufe === 2 && !f.buch.rueckwille[0].ruestung ? WILLE.ruestung : 0 })),
+    kassen: KASSEN.map((k, stufe) => ({ stufe: stufe as 0 | 1 | 2, name: KASSENNAMEN[stufe], geld: KRIEGSGELD.stufen[stufe], leute: k.rekruten * MENSCHEN.verband, an: p.krieg!.kasse === stufe, kostet: stufe === 2 && !f.buch.rueckwille[0].ruestung ? WILLE.ruestung : 0 })),
     waffen: WAFFENLISTE.map(was => { const w = WAFFEN[was], grund = fehlt(was), wunsch = f.wunsch === was; return { was, name: WAFFENNAMEN[was], geld: w.geld, material: w.material, monate: w.monate, grund, wunsch, geht: kaserne >= 0, befehl: wunsch ? { art: 'wunsch', was: null } : grund ? { art: 'wunsch', was } : { art: 'ausbilden', was, ort: kaserne } }; }),
     kommt: f.ausbildung.filter(x => x.seite === 0).map(x => ({ name: WAFFENNAMEN[x.art], monate: Math.max(1, Math.ceil((x.fertig - f.takt) / ZEIT.schritte)) })),
     plaene: karte.plaene.filter(x => x.seite === 0).map(x => ({ id: x.id, name: PLANTEXTE[x.id].name, folge: PLANTEXTE[x.id].folge, an: f.generaele[0].plan === x.id })),
@@ -418,7 +427,7 @@ export function kriegsfrage(p: Partie): Kriegsfrage | null {
   const f = feldzugVon(p), q = f?.offen, a = q ? antworten(f, 0, q) : null; if (!f || !q || !a?.wahl.length) return null;
   const { kopf } = FRAGENTEXTE[q.id], stadt = nochOffen(f), antwort = (wahl: string): Feldzugbefehl => ({ art: 'antwort', frage: q.id, wahl }), rahmen = { id: q.id, kopf, ort: q.ort ?? null };
   if (q.id === 'kriegsrat') return {
-    ...rahmen, text: FRAGENTEXTE.kriegsrat.text, rat: null, ratVon: '', wahl: a.wahl.map(id => { const g = netz(f).karte.plaene.find(x => x.id === id)!.general; return { id, name: PLANTEXTE[id].name, folge: PLANTEXTE[id].folge, befehl: antwort(id), plan: id, wer: { id: g, name: GENERALSNAMEN[g] }, satz: PLANTEXTE[id].satz }; }),
+    ...rahmen, text: `${STREITBLATT.kriegsrat} ${FRAGENTEXTE.kriegsrat.text}`, rat: null, ratVon: '', wahl: a.wahl.map(id => { const g = netz(f).karte.plaene.find(x => x.id === id)!.general; return { id, name: PLANTEXTE[id].name, folge: PLANTEXTE[id].folge, befehl: antwort(id), plan: id, wer: { id: g, name: GENERALSNAMEN[g] }, satz: PLANTEXTE[id].satz }; }),
     ...stadt >= 0 && { einmal: fuelle(GEFECHTSWORTE.vorab[0], { o: ortsname(f, stadt) }) },
     ziele: KRIEGSZIELE.filter(z => z.seite === 0).map(z => ({ id: z.id, name: ZIELNAMEN[z.id], kurz: ZIELKURZ[z.id], preis: z.preis, vorgabe: !!z.vorgabe })),
   };
@@ -471,6 +480,8 @@ export interface Bilanzsicht {
   verlauf: readonly (readonly Wer[])[];
   /** Noch nicht weggelegt. `{ art: 'gelesen' }` legt sie weg */
   neu?: boolean;
+  /** Er hat nachgegeben, oder es blieb beim Zoll. Dann gibt es keine Toten, keine Dauer und keine Kosten zu zeigen */
+  ohneSchuss?: true;
 }
 export function bilanz(p: Partie): Bilanzsicht | null {
   const k = p.krieg, e = k?.ende, f = k?.feldzug; if (!e) return null;
@@ -479,13 +490,9 @@ export function bilanz(p: Partie): Bilanzsicht | null {
     titel: BILANZ[wie][0], satz: fuelle(BILANZ[wie][1], { ziele: namen.join(', ') }), gefallen: rund(e.gefallen[0]), seine: rund(e.gefallen[1]), zivil: rund(e.zivil), monate: e.dauer, kosten: e.kosten, vertrag: namen,
     /* Wer gewinnt, liest, was ihn mürbe gemacht hat. Sonst steht da, was uns gekostet hat. */
     gruende: f ? gruende(f.buch.rueckwille[w?.sieger === 0 ? 1 : 0], WILLEGRUENDE).filter(x => x.wert < 0).slice(0, 2).map((x, i) => w?.sieger === 0 && !i ? fuelle(BEI_IHM, { was: x.text }) : x.text) : [], general: { id: g, satz: !f ? '' : g === 'rettensteiner' ? ABSCHIED.rettensteiner : e.gefallen[0] >= MENSCHEN.viele ? ABSCHIED.polterauerTeuer : ABSCHIED.polterauer },
-    verlauf: f ? f.buch.verlauf.map(l => l.map(s => WER[s])) : [], neu: !e.gelesen,
+    verlauf: f ? f.buch.verlauf.map(l => l.map(s => WER[s])) : [], neu: !e.gelesen, ...!w && { ohneSchuss: true as const },
   };
 }
-
-export interface Streitsicht { groll: number; gruende: readonly { text: string; wert: number }[]; kurs: Kurs; stufe: 'ruhe' | 'spannung' | 'mobil' | 'ultimatum'; wir: number; die: readonly [number, number]; kosten: number; satz: string }
-/** Kommt mit dem Vorlauf in Schritt 5. Bis dahin gibt es keinen Streit ohne Krieg. */
-export function streit(_p: Partie): Streitsicht | null { return null; }
 
 export interface Kriegsmeldung { schluessel: string; ort: number | null; text: string; schwer: boolean; /** Für wen es gut ist, von dir aus gesehen */ wie: 'gut' | 'schlecht' | 'info'; /** Er greift eine deiner Städte an. */ alarm?: true }
 /** Tage als Wochen, lange Zeiten als Monate */
@@ -533,6 +540,6 @@ export function mitErstemSchuss(stand: string, startwert: number): string | null
 export const kriegssicht = (p: () => Partie) => ({
   bild: (zeigtPlan?: string | null, monat?: number) => kriegsbild(p(), zeigtPlan, monat), ortBei: (feld: number) => ortBei(p(), feld), vorschau: (ort: number, mit?: readonly number[]) => vorschau(p(), ort, mit), haltevorschau: (ort: number) => haltevorschau(p(), ort),
   leiste: () => kriegsleiste(p()), stube: () => kriegsstube(p()), frage: () => kriegsfrage(p()), haeltAn: (mitreden: Mitreden) => haeltAn(p(), mitreden), tempo: () => kriegstempo(p()),
-  tisch: () => tisch(p()), bilanz: () => bilanz(p()), streit: () => streit(p()), gelegenheit: () => gelegenheit(p()), gefechtFuer: () => gefechtFuer(p()), gefechtsmoment: () => gefechtsmoment(p()), gefechtsfolge: (m: Gefechtsmoment, abgebrochen = false) => gefechtsfolge(p(), m, abgebrochen), liegengeblieben: () => liegengeblieben(p()), faden: () => kriegsfaden(p()), funk: (seit: number) => funk(p(), seit),
+  tisch: () => tisch(p()), bilanz: () => bilanz(p()), gelegenheit: () => gelegenheit(p()), gefechtFuer: () => gefechtFuer(p()), gefechtsmoment: () => gefechtsmoment(p()), gefechtsfolge: (m: Gefechtsmoment, abgebrochen = false) => gefechtsfolge(p(), m, abgebrochen), liegengeblieben: () => liegengeblieben(p()), faden: () => kriegsfaden(p()), funk: (seit: number) => funk(p(), seit),
 });
 export type Kriegssicht = ReturnType<typeof kriegssicht>;

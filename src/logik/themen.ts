@@ -4,7 +4,7 @@ import { fuelle } from '../werte/themen';
 import { belege, freierPlatz } from './amtszeit';
 import { gehoertGegner } from './gegner';
 import { arbeitskraefte, monat, stellen } from './kennzahlen';
-import { feldzugVon } from './krieg';
+import { kriegszeit } from './krieg';
 import { melde } from './meldungen';
 import { inNot } from './scherz';
 import { STAEDTE, stadtBei } from './szenario';
@@ -14,9 +14,6 @@ import { gruendeArmee } from './wehr';
 /* Die drei großen Fragen nach dem ersten Wahlsieg. Welche wann kommt, folgt aus der Lage. Beantwortet werden sie wie jede Akte, aber immer von dir. */
 
 export const istThema = (art: Ereignisart): art is Amtsthema => (AMTSTHEMEN as readonly Ereignisart[]).includes(art);
-
-/** Solange geschossen oder mobil gemacht wird, redet niemand über Kuchen. */
-export const kriegszeit = (p: Partie): boolean => !!feldzugVon(p) || !p.krieg?.ende && ['mobil', 'ultimatum'].includes(p.krieg?.vorlauf?.stufe ?? '');
 
 /** Was heute für dieses Thema spricht, 0 = nichts, und was davon auf der Karte steht */
 export function anlass(p: Partie, s: Staat, was: Amtsthema): { wert: number; weil: Lagewert[] } {

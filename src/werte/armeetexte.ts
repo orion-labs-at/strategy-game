@@ -6,7 +6,9 @@ export const ARMEEBLATT = {
   waehle: 'Wähl eine Antwort', nimm: 'Ich antworte: {antwort}', weglegen: 'Brief weglegen', zurueck: 'Es bleibt, wie es ist',
   uhr: 'Die Uhr steht so lange.', frist: 'Ohne Antwort gilt {antwort}.',
   /** Ein Ja, nachdem schon geantwortet ist. Das Blatt ist dasselbe, geschrieben hat niemand. */
-  nachtrag: { titel: 'Doch eine eigene Armee?', spaeter: 'Im {datum} hast du die Antwort offen gelassen. Die Westmächte fragen kein zweites Mal, aber die Tür steht noch auf.', nein: 'Im {datum} hast du Nein gesagt, und viele haben aufgeatmet. Wer jetzt Ja sagt, muss es ihnen erklären.' },
+  nachtrag: { titel: 'Doch eine eigene Armee?', neu: 'Eine eigene Armee?', frueh: 'Noch hat niemand gefragt. Die Westmächte hören dir aber zu, wenn du es selbst vorschlägst.', spaeter: 'Im {datum} hast du die Antwort offen gelassen. Die Westmächte fragen kein zweites Mal, aber die Tür steht noch auf.', nein: 'Im {datum} hast du Nein gesagt, und viele haben aufgeatmet. Wer jetzt Ja sagt, muss es ihnen erklären.' },
+  /** Folge eines Ja. Der Streit soll niemanden überraschen. */
+  streit: 'im Wald hinter Regensburg sitzt Halmstätt auf alten Waffendepots, mit einer Armee wird daraus ein Streit',
   /** Was „Später“ offen lässt */
   offen: 'ein Ja geht auch danach noch, im Büro auf dem Blatt Haushalt',
 };
@@ -18,8 +20,6 @@ export const ARMEEZEILE = {
     laeuft: 'Die {n}. von {soll} kommt im {datum} und kostet {geld} Geld und {stahl} Stahl.', wartet: 'Die {n}. von {soll} wartet. {was}', ruht: 'Der Aufbau ruht. Die {n}. von {soll} kommt erst, wenn es weitergeht.',
     krieg: 'Solange geschossen wird, kommt keine dazu.', fertig: 'Der Aufbau ist abgeschlossen.', schluss: 'Mehr werden es nicht.',
   },
-  /** Steht im Haushalt, solange geschossen wird */
-  kriegskasse: 'Der Krieg läuft über eine eigene Kriegskasse und steht nicht in diesem Haushalt.',
   anhalten: 'Anhalten', weiter: 'Weiter aufbauen', angehalten: 'Der Aufbau der Armee ruht. Was steht, kostet und bringt weiter.', weitergeht: 'Der Aufbau der Armee geht weiter.',
 };
 

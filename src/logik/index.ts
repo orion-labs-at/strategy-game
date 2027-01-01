@@ -1,6 +1,7 @@
 /** Öffentliche Seite der Spiellogik. Darstellung und Oberfläche greifen nur hierüber zu. */
 export * from './typen';
-export { feldzugVon, gefallene, type Krieg, type Kriegsbefehl, type Kriegsende, type Kurs, type Vorlauf } from './krieg';
+export { ausblick, genug, reserveProblem, UEBERMACHT, verbaende, type Ausblick } from './streit';
+export { ausgangVon, feldzugVon, gefallene, kriegsgruende, kriegszeit, streitkosten, type Krieg, type Kriegsbefehl, type Kriegsende, type Kurs, type Streitfrage, type Vorlauf } from './krieg';
 export { neuePartie, fuehreAus, schritt, profilProblem, profilVon, VERSION } from './partie';
 export { alsText, ausText, type Ladeergebnis } from './spielstand';
 export { erstattung, landBaut, pruefeBau, stadtruinen, type Stadtruinen, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';
@@ -40,7 +41,7 @@ export { biergaerten, nachspielIn, rakete, riesenzwerg, schnapsfolgen, schnapsPr
 export { besetzte, entlassungsfolgen, handVon, istSitzung, kabinettVon, letzterBesuch, ministerVon, nameVon, antworttreue, ruecklage, sitzungOffen, treuewert, vertretungen, type Entlassungsfolgen, type Vertretung } from './treue';
 export { amtVon, bewerber, eigenerStil, ernennungsProblem, fragtNebenbei, nochDeine, staedteBeimMinister, stilfrageOffen, vorhaben, type Vorhaben } from './kabinett';
 export { aktenrat, freiePlaetze, fuersprache, reihung } from './akten';
-export { anlass, istThema, kriegszeit, themenplan } from './themen';
+export { anlass, istThema, themenplan } from './themen';
 export { dauersaldo } from './landrat';
 export { angebote, aufgabentext, auftragsproblem, baldZuSpaet, bringt, dringlich, geschafft, kasseVoll, rueckstand, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
 export { hausstil, innenstadtBauten, innenstadtProblem, offeneStaedte, stadtgesicht, type Stadtgesicht } from './innenstadt';

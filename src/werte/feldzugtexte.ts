@@ -13,7 +13,7 @@ export const GENERALSNAMEN: Readonly<Record<Generalsname, string>> = { rettenste
 export const nachname = (id: Generalsname): string => GENERALSNAMEN[id].split(' ')[1];
 /** Nur die eigenen Pläne haben einen Namen. Seine erfährt niemand. */
 export const PLANTEXTE: Readonly<Record<string, { name: string; satz: string; folge: string }>> = {
-  zange: { name: 'Die Zange', satz: 'Links über Zollhaus, rechts über Fuchsgrund. Dann sitzt Rauhenfels im Sack.', folge: 'Langsamer, gründlich, weniger Verluste.' },
+  zange: { name: 'Die Zange', satz: 'Links über Waagehaus, rechts über Fuchsgrund. Dann sitzt Rauhenfels im Sack.', folge: 'Langsamer, gründlich, weniger Verluste.' },
   keil: { name: 'Der Keil', satz: 'Mit allem nach Dreiwasser. Dort liegt sein Lager, danach hat er nichts mehr.', folge: 'Schnell, teuer, hängt an der Straße.' },
 };
 export const ZIELNAMEN: Readonly<Record<string, string>> = {
@@ -122,7 +122,7 @@ export const FUEHRTEXTE = { machDu: 'Er führt hier allein. Dein Auftrag gilt tr
 export const KRIEGSWORTE = {
   leiste: { krieg: 'Krieg im Zwischenland', monat: '{n}. Monat', name: 'Der Krieg auf einen Blick', ziele: 'Ziele', deinWille: 'Dein Kriegswille', seinWille: 'Seiner', wohl: 'wohl', gefallen: 'Gefallene', zivil: 'Zivilisten', tisch: 'An den Tisch', ruft: 'Er will reden', waren: 'Waren', warenTitel: 'Vorräte und Bauen zurückholen', zurueck: ['Zum ', 'Krieg'], zeit: 'Kriegszeit', steht: 'Uhr steht' },
   karte: { name: 'Dein General', auftrag: 'Sein Auftrag', nimm: 'Nimm {o}', halte: 'Halte {o}', ohne: 'Kein Auftrag. Klick einen orangen Ort an.', loeschen: 'Auftrag löschen', mehr: 'Mehr', weniger: 'Zurück', wartet: 'Offen: {n}', funk: 'Funk', wer: 'Wer führt hier?', will: '{g} will {o} nehmen.', noch: 'Er wartet noch {n} Tage.', nochEinen: 'Er wartet noch einen Tag.', ja: 'Ja', anderes: 'Anderes Ziel', warte: 'Warte' },
-  mehr: { kasse: 'Kriegskasse', imMonat: '{a} Geld und {b} Leute im Monat', einmal: 'Kostet einmal {n} Kriegswillen.', da: 'Da sind {a} Geld, {b} Material, {n} Rekruten.', vorgaben: 'Vorgaben, höchstens zwei', ausbilden: 'Neuer Verband', dauert: '{n} Monate', fehlt: 'Es fehlen {n}.', voll: 'Beide Kasernen sind belegt.', merkt: 'Was du vormerkst, kommt als Nächstes dran.', vormerken: 'vormerken', vorgemerkt: 'vorgemerkt', keine: 'Dafür brauchst du deine Kaserne.', unterwegs: 'In Ausbildung', plan: 'Plan' },
+  mehr: { kasse: 'Kriegskasse', imMonat: 'Von uns {a} Geld und {b} Leute im Monat, den Rest stellen die Westmächte', einmal: 'Kostet einmal {n} Kriegswillen.', da: 'Da sind {a} Geld, {b} Material, {n} Rekruten.', vorgaben: 'Vorgaben, höchstens zwei', ausbilden: 'Neuer Verband', dauert: '{n} Monate', fehlt: 'Es fehlen {n}.', voll: 'Beide Kasernen sind belegt.', merkt: 'Was du vormerkst, kommt als Nächstes dran.', vormerken: 'vormerken', vorgemerkt: 'vorgemerkt', keine: 'Dafür brauchst du deine Kaserne.', unterwegs: 'In Ausbildung', plan: 'Plan' },
   zettel: { nimm: 'Nimm {o}', halte: 'Halte {o}', haelt: 'Er hält den Ort für dich.', mit: 'Mit {n}', kommen: '{n} unterwegs', abbrechen: 'Abbrechen', dazu: 'Von {o} dazu', dran: 'Er ist schon dran.', zurueck: 'Auftrag löschen', spaeher: 'Späher', kostet: '{n} Geld', genau: 'Späher waren da.', dauer: 'Dauert etwa {n}.', nie: 'So kommt ihr nicht durch.', deins: 'Deins', seins: 'Seins', hier: 'Hier: {n}', leer: 'Hier steht niemand.', angegriffen: 'Er greift hier an.', waehlen: 'Alle hier wählen', gewaehlt: '{n} gewählt. Klick auf ihr Ziel.', angreifen: 'Angreifen', hierher: 'Hierher', halt: 'Halt', weiter: 'Nächster Ort' },
   hinweis: { farben: 'Blau ist deins, Orange seins.', klick: 'Klick auf {o}.', plan: '{was} führt hier entlang.', taste: 'Oder Taste O' },
   blatt: { schau: 'Zeig auf einen Plan, dann liegt sein Pfeil auf der Karte.', ziele: 'Was willst du am Ende?', nimm: 'Diesen Plan', raet: '{g} rät dazu.', spaeter: 'Später', steht: 'Die Uhr steht so lange.', laeuft: 'Ohne Antwort entscheidet dein General.' },
@@ -132,7 +132,7 @@ export const KRIEGSWORTE = {
 
 /** Startmenü und die Seite „Steuerung“, solange Krieg ist */
 export const FELDZUGSMENUE = {
-  titel: 'Feldzug 1954', satz: 'Der Verwalter im Wald gibt die Depots nicht her. Du führst die neue Armee.', danach: 'Danach regierst du einfach weiter.',
+  titel: 'Feldzug 1954', satz: 'Halmstätt gibt die Depots im Wald nicht her. Das Ultimatum ist abgelaufen. Du führst die neue Armee.', danach: 'Danach regierst du weiter, mit allem, was der Krieg gekostet hat.',
   faden: 'Der Krieg ist im {n}. Monat.', nehmen: 'Dein Auftrag: {o} nehmen.', halten: 'Dein Auftrag: {o} halten.', frage: 'Offen ist noch: {a}.',
   steht: 'Stand: {n}. Spiel weiter oder fang neu an.', weiter: 'Weiterspielen', neu: 'Neuer Feldzug', verloren: 'Dein letzter Feldzug vom {n} geht damit verloren.', fehlt: 'Der Feldzug lässt sich gerade nicht laden.',
 };

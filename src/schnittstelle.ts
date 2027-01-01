@@ -37,6 +37,7 @@ import {
 import { gegner, kundgebung, type Gegenkandidat, type Kundgebung } from './gegnersicht';
 import { amtszeit, armeefeld, einweihung, urteile, wehr, werkangebot, werke, type Amtszeitansicht, type Armeefeld, type Einweihung, type Wehransicht, type Werkangebot, type Werkbild } from './amtszeitsicht';
 import { kriegssicht, type Kriegssicht } from './feldzugsicht';
+import { streitsicht, type Streitsicht } from './streitsicht';
 import { kabinett, type Kabinettsansicht } from './kabinettsicht';
 import { mithilfe, sorge, type Sorge } from './sorgensicht';
 import { geltende, kuriosstand, umzug, type Kuriositaet, type Umzug } from './kuriosesicht';
@@ -491,6 +492,8 @@ export interface Spiel {
   urteile(): readonly Amtsurteil[];
   /** Der Krieg auf der Karte, für Bild und Bedienung. Typen stehen in `feldzugsicht.ts` */
   readonly krieg: Kriegssicht;
+  /** Der Streit vor dem Krieg und was danach bleibt, siehe `streitsicht.ts` */
+  readonly streit: Streitsicht;
   /** Region der eigenen Hauptstadt */
   heimat(): number;
   profil(): Profil;
@@ -605,7 +608,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     armeefrage: () => armeefrage(p),
     armeenachtrag: () => armeenachtrag(p),
     urteile: () => urteile(p),
-    krieg: kriegssicht(() => p),
+    krieg: kriegssicht(() => p), streit: streitsicht(() => p),
     schnapsideen: () => schnapsansicht(p),
     schnapslage: () => { const s = p.staaten[SPIELER], x = s.schnaps?.at(-1); return { laeuft: x && x.ende === undefined ? { was: x.was, seit: x.seit } : null, zwerg: riesenzwerg(p, s), rakete: rakete(p, s), biergaerten: biergaerten(s) }; },
     kuriositaeten: () => geltende(p),

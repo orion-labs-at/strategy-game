@@ -162,7 +162,7 @@ export const ENTLASSEN = {
 } as const;
 
 export const SITZUNG = {
-  titel: 'Kabinettssitzung', einladung: 'An der Ruhr hängen Zettel. Bald streiken die Bergleute, und wir sind uns nicht einig.', kuchen: 'Es gibt Kuchen, und wir sind uns nicht einig.', hin: 'An den Tisch', spaeter: 'Später', folge: 'Folg {ihm}', rat: '{name} rät', verlassen: 'Noch einmal darüber schlafen', uhr: 'Solange ihr beratet, steht die Uhr.',
+  titel: 'Kabinettssitzung', einladung: 'An der Ruhr hängen Zettel. Bald streiken die Bergleute, und wir sind uns nicht einig.', kuchen: 'Es gibt Kuchen, und wir sind uns nicht einig.', ernst: 'Am Kabinettstisch ist noch etwas offen: Wer bekommt, was übrig ist?', hin: 'An den Tisch', spaeter: 'Später', folge: 'Folg {ihm}', rat: '{name} rät', verlassen: 'Noch einmal darüber schlafen', uhr: 'Solange ihr beratet, steht die Uhr.',
   danach: '{name} setzt sich durch. Die anderen klappen die Mappen zu, eine davon laut.', danachZwei: '{name} setzt sich durch. Gegenüber klappt eine Mappe zu.', auch: 'Das sieht {name} genauso.', keiner: 'Dafür ist am Tisch keiner.', selbst: 'Mach es trotzdem',
 } as const;
 

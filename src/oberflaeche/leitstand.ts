@@ -422,8 +422,12 @@ export class Leitstand {
     else if (z.art === 'raeumen') { this.zeigeFeld(z.feld); this.waehle(z.gebaeude); }
     else if (z.art === 'handel') this.schalteHandel(true, z.ware);
     else if (z.art === 'region') this.schalteWelt(true, 'karte', z.region);
+    else if (z.art === 'streit') this.zeigeStreit();
     else this.staat.schlageAuf(BLATT[z.reiter], { ...z, ...genauer });
   }
+
+  /** Schlägt den Zettel zum Streit im Zwischenland auf. */
+  zeigeStreit(): void { /* Kommt mit der Bedienung */ }
 
   /** Führt dorthin, wovon die Beraterin spricht. Ihr Satz oder ihre Fassung liegt dort schon als Entwurf bereit. */
   zeigeRat({ ziel, aktion: a }: Pick<Beratung, 'ziel' | 'aktion'>): void {

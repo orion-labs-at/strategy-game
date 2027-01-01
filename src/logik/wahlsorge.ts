@@ -1,9 +1,11 @@
 /* Was dich die nächste Wahl kosten kann, so früh wie möglich gesagt. Nur Abfragen, hier ändert sich nichts. */
 import { WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../werte/amtszeit';
+import { HEIMAT } from '../werte/krieg';
 import { GRUPPENLISTE, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL, WAHLVERSPRECHEN, type Versprechen } from '../werte/politik';
 import { fuelle, inMonaten, zitat, type Thema } from '../werte/themen';
 import { VORAUS, VORAUSTEXTE as T } from '../werte/rat';
 import { monat } from './kennzahlen';
+import { feldzugVon } from './krieg';
 import { istErfuellt, versprechenStand } from './politik';
 import { fuehle, kommtAn, landesanteil, landesgruende, stoss, ursachen, wunschstand, type Landesgrund } from './stimmung';
 import { stromsorge } from './strom';
@@ -23,7 +25,9 @@ const abzug = (s: Staat): Staat => ({ ...s, politik: { ...s.politik, verlauf: s.
  * `wort`: wie dein offenes Versprechen bis dahin ausgeht, null zählt es nicht mit. `gruende`: was die Stimmung dann drückt, das Schlimmste zuerst.
  */
 export function prognose(p: Partie, s: Staat, n: number, wort: 'gehalten' | 'gebrochen' | null = null): { dann: number; gruende: Landesgrund[] } {
-  const k = abzug(s), m = monat(p), v = s.politik.versprechen, spaeter = (i: number): Partie => ({ ...p, takt: p.takt + i * schritteProMonat(p) });
+  const k = abzug(s), m = monat(p), v = s.politik.versprechen, laeuft = !!feldzugVon(p);
+  // Kein Krieg dauert ewig: Nach einem halben Jahr rechnet sie wieder mit Frieden.
+  const spaeter = (i: number): Partie => ({ ...p, takt: p.takt + i * schritteProMonat(p), ...(laeuft && i > HEIMAT.absehbar && { krieg: { ...p.krieg!, feldzug: undefined } }) });
   let alle = ursachen(p, s);
   for (let i = 1; i <= n; i++) {
     // Die Ursachen ändern sich langsam. Alle paar Monate neu nachsehen genügt.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bilanz, funk, gefechtFuer, gefechtStand, gefechtZuEnde, gelegenheit, haeltAn, haltevorschau, kriegsbild, kriegsfrage, kriegsleiste, kriegstempo, ortBei, streit, tisch, vorschau, type Kriegsbildlage } from '../src/feldzugsicht';
+import { bilanz, funk, gefechtFuer, gefechtStand, gefechtZuEnde, gelegenheit, haeltAn, haltevorschau, kriegsbild, kriegsfrage, kriegsleiste, kriegstempo, ortBei, tisch, vorschau, type Kriegsbildlage } from '../src/feldzugsicht';
 import { fuehreAus, neuePartie, profilVon, type Kriegsbefehl, type Partie } from '../src/logik';
 import { antworten, aussicht, besterStoss, blick, inOrt, laufe, nebenan, netz, schlachtort, truppe, ueberlasse, type Feldzug, type Verband } from '../src/logik/feldzug';
 import { feldAuf } from '../src/logik/felder';
@@ -55,7 +55,7 @@ describe('Selbst führen', () => {
 
 describe('Sicht auf den Krieg', () => {
   it('Ohne Krieg ist überall nichts', () => {
-    expect([kriegsbild(start), kriegsleiste(start), kriegsfrage(start), tisch(start), bilanz(start), streit(start)]).toEqual([null, null, null, null, null, null]);
+    expect([kriegsbild(start), kriegsleiste(start), kriegsfrage(start), tisch(start), bilanz(start)]).toEqual([null, null, null, null, null]);
     expect([ortBei(start, 100), kriegstempo(start), haeltAn(start, 'viel'), funk(start, 0)]).toEqual([-1, 1, false, []]); expect(vorschau(start, 3).geht).toBeTruthy();
   });
   it('Fragen ändern nichts, sind schnell, und kein Satz hat ein Loch', () => {
@@ -167,7 +167,7 @@ describe('Vorschau und Leiste', () => {
   it('Leiste und Tisch: Eigenes genau, Fremdes gerundet, die Uhr streckt sich nur, wenn du etwas führst', () => {
     const { p, f } = imKrieg(27, 420), l = kriegsleiste(p)!, t = tisch(p)!;
     expect(l.die.gruende).toEqual([]); expect(l.die.wert % 5).toBe(0); expect(l.seine[0]).toBeLessThan(l.seine[1]); expect(l.seineGefallen % 500).toBe(0); expect(l.gefallen % 100).toBe(0); expect(l.monat).toBe(Math.floor(f.takt / 96) + 1);
-    expect(l.ziele).toHaveLength(3); befiehl(p, { art: 'kasse', stufe: 1 }); expect(kriegsleiste(p)!.kosten).toEqual({ geld: 60, stahl: 2, gueter: 10, leute: 10_000 }); expect(l.abschnitte.map(a => a.nr)).toEqual([0, 1, 2]); expect(l.abschnitte.reduce((n, a) => n + a.wir, 0)).toBe(truppe(f, 0).length);
+    expect(l.ziele).toHaveLength(3); befiehl(p, { art: 'kasse', stufe: 1 }); expect(kriegsleiste(p)!.kosten).toEqual({ geld: 16, leute: 10_000 }); expect(l.abschnitte.map(a => a.nr)).toEqual([0, 1, 2]); expect(l.abschnitte.reduce((n, a) => n + a.wir, 0)).toBe(truppe(f, 0).length);
     expect(Math.abs(t.waage)).toBeLessThanOrEqual(1); expect(t.deine.map(z => z.id)).toEqual(f.ziele[0]);
     expect(kriegstempo(p)).toBe(1); const ziel = besterStoss(f, 0)!.ziel; befiehl(p, { art: 'auftrag', ort: ziel }); expect(kriegstempo(p)).toBe(3); expect(kriegsleiste(p)!.auftrag).toMatchObject({ ort: ziel }); expect(kriegsbild(p)!.auftrag).toBe(ziel);
     befiehl(p, { art: 'auftrag', ort: null }); befiehl(p, { art: 'stufe', abschnitt: 0, stufe: 'fragMich' }); expect(kriegstempo(p)).toBe(3);

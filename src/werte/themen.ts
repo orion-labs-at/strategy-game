@@ -34,6 +34,8 @@ export const THEMEN = {
   innenstadt: { satz: 'Das Stadtbild {im} gefällt nicht jedem.', hilft: 'Weitere Innenstädte aufbauen, sobald dort alle Trümmer weg sind.' },
   gegenseite: { satz: '{im} redet man über {titel}.', hilft: 'Fahr hin, wo geredet wird, oder behebe, was dir vorgeworfen wird.' },
   werk: { satz: '{im} murrt man über die große Baustelle: {titel}.', hilft: 'Das vergeht, sobald das Werk steht. Du kannst den Bau auch anhalten.' },
+  krieg: { satz: 'Es ist Krieg. Auch {im} warten Familien auf Post.', hilft: 'Den Krieg beenden. Am Tisch geht das ab dem dritten Monat.' },
+  nachkrieg: { satz: '{im} redet man noch über das Zwischenland.', hilft: 'Das braucht Zeit. Nach der nächsten Wahl reden die Leute über anderes.' },
   muede: { satz: '{im} kennt man deine Reden schon auswendig.', hilft: 'Eine Baustufe fertigstellen, ein Ziel erreichen oder dein Wort halten.' },
 } as const satisfies Record<string, Themenwerte>;
 export type Thema = keyof typeof THEMEN;
