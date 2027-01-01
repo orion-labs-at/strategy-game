@@ -36,13 +36,14 @@ Danach die angezeigte Adresse öffnen, meist http://localhost:5173. Der große K
 | M | Flache Lagekarte |
 | Leertaste | Pause |
 | Pfeil links und rechts | Am Kabinettstisch: der Stuhl daneben |
-| 1, 2, 3 | Geschwindigkeit: einfach, doppelt, vierfach. In der Kabinettssitzung, im Radioduell und bei Kriegsfragen die Antworten |
+| 1, 2, 3 | Geschwindigkeit: einfach, doppelt, vierfach. In der Kabinettssitzung, im Radioduell und bei Kriegsfragen die Antworten, dort bis 4 |
 | O, Enter | Im Krieg: nächstes Ziel zeigen, großen Knopf drücken |
 | N, G | Im Krieg: an den Verhandlungstisch, zum General |
+| F | Im Krieg: das Gefecht um Dreiwasser selbst führen, sobald es so weit ist |
 | Umschalttaste beim Bauen | Mehrere hintereinander bauen |
 | Rechtsklick, Esc | Abbrechen, dann Menü |
 
-Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleiste. Alles geht auch nur mit der Maus. Bauen und Entscheiden geht auch in der Pause. Im Gefecht um Wien gelten eigene Tasten. Sie stehen dort im Menü unter „Steuerung“.
+Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleiste. Alles geht auch nur mit der Maus. Bauen und Entscheiden geht auch in der Pause. Im Gefecht gelten eigene Tasten. Sie stehen dort im Menü unter „Steuerung“.
 
 **Deine Minister** sitzen unten links. Ein Klick auf ein Gesicht, ein Klick auf eine Aufgabe, und es geht los. Am Tisch stehen dazu die Akte, die Gründe für ihre Treue und die Regeln, an die sie sich halten. Eine Stadt, die dir wichtig ist, behältst du: Klick sie an und sag „mache ich selbst“.
 
@@ -62,7 +63,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 - **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
 - **Wahl:** Wahlkampf mit Umfragen und Besuchen, eine von drei Figuren, die gegen dich antritt und weiß, was du getan hast, ein Radioduell mit drei Fragen zu deiner Amtszeit, ein Wahlabend mit Gründen, und nach einer Niederlage auf Wunsch weiter ohne Wahlen
 - **Zweite Amtszeit:** Nach dem Sieg wird vereidigt, und du suchst dir ein großes Werk aus, das über Jahre auf der Karte wächst: Autobahn, Fernsehturm oder Messe. Ist es fertig, sagst du, wer das Band durchschneidet. Die Leute gewöhnen sich an das Erreichte und wollen volle Läden, ein Bad und samstags frei. Dazu kommen drei große Fragen: wer das alles bauen soll, wer vom Aufschwung etwas abbekommt und ob das Land eine eigene Armee will. Am Ende jeder Amtszeit steht im Geschichtsbuch, wie man sich an dich erinnert
-- **Feldzug 1954:** ein ganzer Krieg im eigenen Land, eigener Knopf im Startmenü. Es ist September 1954, und an der Grenze in Ostbayern fallen Schüsse. Du wählst einen von zwei Generälen mit seinem Plan, klickst einen Ort an und sagst „Nimm …“ oder „Halte …“. Er sammelt, greift an oder hält und meldet sich. Nachschub, Gelände, Kriegswille und Verluste entscheiden mit, und den Frieden handelst du selbst aus. Danach regierst du das Land weiter. Streit und Gegner sind erfunden
+- **Feldzug 1954:** ein ganzer Krieg im eigenen Land, eigener Knopf im Startmenü. Es ist September 1954, und an der Grenze in Ostbayern fallen Schüsse. Du wählst einen von zwei Generälen mit seinem Plan, klickst einen Ort an und sagst „Nimm …“ oder „Halte …“. Er sammelt, greift an oder hält und meldet sich. Nachschub, Gelände, Kriegswille und Verluste entscheiden mit, und den Frieden handelst du selbst aus. Einmal je Krieg kannst du die Schlacht um Dreiwasser selbst führen, mit genau den Verbänden, die davorstehen. Was dort geschieht, zählt danach auf der Karte. Danach regierst du das Land weiter. Streit und Gegner sind erfunden
 - **Gefecht um Wien:** eine Stadtschlacht für zwischendurch, acht Minuten, als Angreifer oder Verteidiger, eigener Knopf im Startmenü, ohne Folgen für die Partie. Du führst vier bis sechs Verbände mit fünf Befehlen oder lässt den General machen und schaust zu. Am Ende steht, woran es lag
 - **Hilfe:** Einführung, Beraterin, Ampeln mit „Warum?“ und eine Zeitleiste für die nächsten zwölf Monate
 - **Ton:** eigene Stücke im Klang der fünfziger Jahre, vom Klavier allein über den langsamen Walzer bis zum leisen Swing, angespannt oder ernst, wenn es dem Land schlecht geht. Dazwischen ist es still, dann hörst du nur Wind, Stadt, Hammer und Fernschreiber. Musik und Geräusche lassen sich getrennt einstellen, ebenso, wie oft Musik spielt. L schaltet stumm

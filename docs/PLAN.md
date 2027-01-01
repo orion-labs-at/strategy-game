@@ -1036,7 +1036,7 @@ Spielbare Zwischenstände: das Gefecht um Wien aus dem Menü (erster Teil von 4.
 **Vorgezogen und gebaut: „Feldzug 1954“.** Ein ganzer Krieg auf der Heimatkarte, von Kriegsrat bis Bilanz, mit mitgeliefertem Spielstand aus dem Startmenü. Er nimmt Stücke aus 4.3, 4.4, 4.9, 4.10, 4.13, 4.20 und 4.21 vorweg, Regeln und Maße stehen in `REGELN.md`, Abschnitt 27. Es fehlen noch, in dieser Reihenfolge:
 - **Vorlauf (V1.27):** der Streit mit dem Zwischenland, Ultimatum und Wege, den Krieg zu vermeiden. Erst dann kann er in der gewöhnlichen Partie beginnen und kostet den Haushalt etwas
 - **Folgen für das Land:** Stimmung, Heimkehrer, Schäden an Häusern und der Zoll nach einer Niederlage
-- **Stadtschlacht um Dreiwasser** mitten im Feldzug (zweiter Teil von 4.6): Regeln, Stadt und der Weg hinein und zurück stehen, es fehlen Bild und Bedienung
+- **Stadtschlacht um Dreiwasser** mitten im Feldzug (zweiter Teil von 4.6): gebaut, samt eigenem Bild der Stadt. Einmal je Krieg führst du sie selbst, und das Ergebnis zählt
 - **Probe mit einem Neuling** und auf einem schwachen PC
 
 | Nr. | Paket | Fertig, wenn ... |
