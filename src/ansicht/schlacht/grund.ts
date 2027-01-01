@@ -6,11 +6,11 @@ import { FELD, uferkanten, type Grundriss } from './stadtbild';
 
 export const WASSER = -0.3;
 /** Wie weit der Grund des Wassers und der Tisch unter der Straße liegen */
-const TIEFE = 0.7, TISCH = -1.7;
+export const TIEFE = 0.7, TISCH = -1.7;
 const GEHWEG = '#c0b49b', HAUS = 'habfkt';
 
 const bildstoff = (l: HTMLCanvasElement): CanvasTexture => { const t = new CanvasTexture(l); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
-function leinwand(breite: number, hoehe: number): [HTMLCanvasElement, CanvasRenderingContext2D] { const l = document.createElement('canvas'); l.width = breite; l.height = hoehe; return [l, l.getContext('2d')!]; }
+export function leinwand(breite: number, hoehe: number): [HTMLCanvasElement, CanvasRenderingContext2D] { const l = document.createElement('canvas'); l.width = breite; l.height = hoehe; return [l, l.getContext('2d')!]; }
 
 /** Der Boden als ein einziges Bild, im geraden Raster gemalt: ein Feld ist 1 breit. Gebogen wird erst die Form darunter. */
 export function bodenbild(g: Grundriss, bild: Stadtbild, ids: readonly string[], punkte: number): HTMLCanvasElement {
@@ -100,24 +100,26 @@ export function wasserstoff(uhr: { value: number }): ShaderMaterial {
       }` });
 }
 
-/** Das Modell steht auf einem alten Stadtplan. Straßen, Fluss und Gleise laufen dort als Zeichnung weiter. */
-export function kartenpapier(g: Grundriss): Mesh<PlaneGeometry, Material> {
+/** Das Modell steht auf einem alten Stadtplan. Straßen, Fluss und Gleise laufen dort als Zeichnung weiter. `male` malt statt des Stadtplans eine andere Karte darunter. */
+export function kartenpapier(g: Grundriss, male?: (c: CanvasRenderingContext2D, rahmen: readonly [number, number, number, number]) => void): Mesh<PlaneGeometry, Material> {
   const W = 78, H = 62, { B, T } = g, k = 26, [l, c] = leinwand(W * k, H * k); c.scale(k, k);
   c.fillStyle = '#b5a881'; c.fillRect(0, 0, W, H); c.translate((W - B) / 2, (H - T) / 2);
   const x0 = -(W - B) / 2, z0 = -(H - T) / 2, X = x0 + W, Z = z0 + H, linie = (p: number[][], w: number, f: string): void => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); p.forEach(([x, z], i) => c[i ? 'lineTo' : 'moveTo'](x, z)); c.stroke(); };
-  c.lineJoin = c.lineCap = 'round';
-  // Wo Wasser den linken Rand trifft, fließt es als Zeichnung weiter.
-  const nass = g.stadt.zeilen.map((z, y) => z[0] === '~' ? y : -1).filter(y => y >= 0), mitte = nass.length ? (nass[0] + nass[nass.length - 1] + 1) / 2 * FELD : -99, breit = nass.length * FELD, bogen = (x: number): number => mitte + 2.2 * Math.sin(x / 5.2) * Math.min(1, -x / 6);
-  const fluss = Array.from({ length: 40 }, (_, i) => { const x = x0 + i * (-x0 + 0.5) / 39; return [x, bogen(Math.min(0, x))]; });
-  if (nass.length) { linie(fluss, breit + 0.3, '#5d8790'); linie(fluss, breit, '#86a5a2'); for (const d of [-0.5, 0, 0.5]) linie(fluss.map(([x, z]) => [x, z + d]), 0.05, '#7fa5a6'); }
-  c.fillStyle = 'rgba(96,70,48,0.26)'; c.strokeStyle = 'rgba(84,60,40,0.55)'; c.lineWidth = 0.06;
-  for (let i = 0; i < 24; i++) for (let j = 0; j < 20; j++) {
-    const b = 2.6 + streu(i, 1, 5) * 0.5, t = 2.5 + streu(j, 2, 5) * 0.4, x = x0 + 1.4 + i * 3.4 + 0.5 * Math.sin(j), z = z0 + 1.3 + j * 3.25 + 0.4 * Math.sin(i * 1.3);
-    if (x + b > -0.6 && x < B + 0.6 && z + t > -0.6 && z < T + 0.6 || x < 1 && Math.abs(z + t / 2 - bogen(Math.min(0, x + b / 2))) < 3) continue;
-    if (streu(i, j, 8) < 0.1) { c.save(); c.fillStyle = 'rgba(120,138,72,0.45)'; c.fillRect(x, z, b, t); c.restore(); c.strokeRect(x, z, b, t); continue; }
-    c.beginPath(); c.rect(x, z, b, t); c.rect(x + 0.62, z + 0.62, b - 1.24, t - 1.24); c.fill('evenodd'); c.stroke();
+  if (male) male(c, [x0, z0, W, H]); else {
+    c.lineJoin = c.lineCap = 'round';
+    // Wo Wasser den linken Rand trifft, fließt es als Zeichnung weiter.
+    const nass = g.stadt.zeilen.map((z, y) => z[0] === '~' ? y : -1).filter(y => y >= 0), mitte = nass.length ? (nass[0] + nass[nass.length - 1] + 1) / 2 * FELD : -99, breit = nass.length * FELD, bogen = (x: number): number => mitte + 2.2 * Math.sin(x / 5.2) * Math.min(1, -x / 6);
+    const fluss = Array.from({ length: 40 }, (_, i) => { const x = x0 + i * (-x0 + 0.5) / 39; return [x, bogen(Math.min(0, x))]; });
+    if (nass.length) { linie(fluss, breit + 0.3, '#5d8790'); linie(fluss, breit, '#86a5a2'); for (const d of [-0.5, 0, 0.5]) linie(fluss.map(([x, z]) => [x, z + d]), 0.05, '#7fa5a6'); }
+    c.fillStyle = 'rgba(96,70,48,0.26)'; c.strokeStyle = 'rgba(84,60,40,0.55)'; c.lineWidth = 0.06;
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 20; j++) {
+      const b = 2.6 + streu(i, 1, 5) * 0.5, t = 2.5 + streu(j, 2, 5) * 0.4, x = x0 + 1.4 + i * 3.4 + 0.5 * Math.sin(j), z = z0 + 1.3 + j * 3.25 + 0.4 * Math.sin(i * 1.3);
+      if (x + b > -0.6 && x < B + 0.6 && z + t > -0.6 && z < T + 0.6 || x < 1 && Math.abs(z + t / 2 - bogen(Math.min(0, x + b / 2))) < 3) continue;
+      if (streu(i, j, 8) < 0.1) { c.save(); c.fillStyle = 'rgba(120,138,72,0.45)'; c.fillRect(x, z, b, t); c.restore(); c.strokeRect(x, z, b, t); continue; }
+      c.beginPath(); c.rect(x, z, b, t); c.rect(x + 0.62, z + 0.62, b - 1.24, t - 1.24); c.fill('evenodd'); c.stroke();
+    }
+    g.stadt.zeilen.forEach((zeile, y) => { const z = (y + 0.5) * FELD; for (const [da, r] of [[zeile[0], -1], [zeile[zeile.length - 1], 1]] as const) if (da === '+') linie([[r < 0 ? 0 : B, z], [r < 0 ? x0 : X, z + 2.5]], 0.09, '#5b4a3a'); });
   }
-  g.stadt.zeilen.forEach((zeile, y) => { const z = (y + 0.5) * FELD; for (const [da, r] of [[zeile[0], -1], [zeile[zeile.length - 1], 1]] as const) if (da === '+') linie([[r < 0 ? 0 : B, z], [r < 0 ? x0 : X, z + 2.5]], 0.09, '#5b4a3a'); });
   c.strokeStyle = 'rgba(70,50,34,0.28)'; c.lineWidth = 0.045; for (let x = Math.ceil(x0 / 8.5) * 8.5; x < X; x += 8.5) { c.beginPath(); c.moveTo(x, z0); c.lineTo(x, Z); c.stroke(); } for (let z = Math.ceil(z0 / 8.66) * 8.66; z < Z; z += 8.66) { c.beginPath(); c.moveTo(x0, z); c.lineTo(X, z); c.stroke(); }
   // Knicke, Kaffeerand und dunkler Rand
   for (const x of [x0 + W / 4, x0 + W / 2, x0 + W * 3 / 4]) { const v = c.createLinearGradient(x - 0.5, 0, x + 0.5, 0); v.addColorStop(0, 'rgba(60,44,28,0)'); v.addColorStop(0.5, 'rgba(60,44,28,0.22)'); v.addColorStop(0.52, 'rgba(255,248,225,0.3)'); v.addColorStop(1, 'rgba(255,248,225,0)'); c.fillStyle = v; c.fillRect(x - 0.5, z0, 1, H); }

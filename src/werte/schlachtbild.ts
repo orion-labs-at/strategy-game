@@ -8,7 +8,8 @@ import type { Punkt } from './schlacht';
 export type Hausart = 'dom' | 'palast' | 'fluegel' | 'kuppelkirche' | 'empfang' | 'halle' | 'saege' | 'speicher' | 'schuppen' | 'kessel' | 'gas'
   /* Kleinstadt auf dem Land */ | 'zollamt' | 'kirchturm' | 'kirchenschiff' | 'kirchenchor' | 'sakristei' | 'kornhaus' | 'depot' | 'landbahnhof' | 'bahnfluegel' | 'gueterhalle';
 /** Was frei in der Stadt steht und nie Schaden nimmt */
-export type Schmuckart = 'funkturm' | 'radgestell' | 'zelt' | 'karussell' | 'hochbahn' | 'buden' | 'kran' | 'kiosk' | 'wagen' | 'kahn' | 'denkmal' | 'wasserturm' | 'schranke' | 'brunnen' | 'kisten' | 'heu' | 'nachen' | 'steg';
+export type Schmuckart = 'funkturm' | 'radgestell' | 'zelt' | 'karussell' | 'hochbahn' | 'buden' | 'kran' | 'kiosk' | 'wagen' | 'kahn' | 'denkmal' | 'wasserturm' | 'schranke' | 'brunnen' | 'kisten' | 'heu' | 'nachen' | 'steg' | 'prellbock';
+/** Felder von links oben bis rechts unten, beide eingeschlossen */
 export type Rechteck = readonly [x0: number, y0: number, x1: number, y1: number];
 /** Eine Kleinstadt auf dem Land statt einer Großstadt auf Pflaster: Häuser mit steilen Dächern, Wiesen, Böschungen und rundherum Hügel mit Wald */
 export interface Landbild {
@@ -104,7 +105,7 @@ export const STADTBILDER: Readonly<Record<string, Stadtbild>> = {
     ],
     schmuck: [
       ['wasserturm', 5.9, 31.6], ['schranke', 40.7, 24.9], ['brunnen', 46.6, 32.4], ['kisten', 20.9, 31.1], ['kisten', 25.9, 30.4, 1], ['kisten', 43.3, 19.6], ['kisten', 55.6, 20.1, 1],
-      ['heu', 8.2, 7.6], ['heu', 30.6, 7.2], ['heu', 32.2, 6.4], ['heu', 46.9, 2.4], ['heu', 57.6, 6.3], ['steg', 27.3, 10.9, 1], ['nachen', 29.4, 11.2, 1], ['nachen', 30.2, 9.7], ['nachen', 31.1, 30.6], ['kahn', 44.3, 38.6, 3], ['kahn', 33.4, 41.3, 3], ['wagen', 5, 36, 1],
+      ['heu', 8.2, 7.6], ['heu', 30.6, 7.2], ['heu', 32.2, 6.4], ['heu', 46.9, 2.4], ['heu', 57.6, 6.3], ['steg', 27.3, 10.9, 1], ['nachen', 29.4, 11.2, 1], ['nachen', 30.2, 9.7], ['nachen', 30.5, 31.4], ['kahn', 44.3, 38.6, 3], ['kahn', 33.4, 41.3, 3], ['wagen', 5, 36, 1], ['prellbock', 26.7, 34], ['prellbock', 26.7, 36],
     ],
     alleen: [[[18.9, 11.9], [18.9, 20], 1.7], [[22.1, 0], [22.1, 9.4], 1.9], [[26.9, 12.6], [26.9, 24], 1.5], [[32.5, 12.6], [32.5, 20], 1.9], [[0.4, 24.1], [17, 24.1], 1.9], [[26.8, 28], [26.8, 37], 1.6], [[40, 35.9], [47, 34.6], 1.5], [[52.6, 30.6], [58.6, 30.2], 1.5], [[24.2, 38.5], [24.2, 43.4], 1.2]],
     zug: { zeile: 34, halt: 14, von: 'west' },
@@ -113,7 +114,7 @@ export const STADTBILDER: Readonly<Record<string, Stadtbild>> = {
       wald: [[44, 38, 59, 43], [36, 41, 44, 43], [0, 42, 5, 43], [8, 42, 13, 43], [55, 0, 59, 0]],
       kai: [[31, 20, 33, 31], [26, 23, 28, 28]],
       plaetze: [[40, 27, 47, 31, '#b1a68f'], [8, 32, 20, 33, '#b0a68f'], [21, 27, 25, 33, '#a39b86'], [33, 30, 38, 34, '#aaa18c']],
-      umland: 8, huegel: 2.4,
+      umland: 7, huegel: 2.3,
     },
   },
 };

@@ -31,7 +31,8 @@ function zwiebel(m: Modell, x: number, y: number, z: number, r: number, hex = KU
   for (let i = 0; i < ring.length - 1; i++) m.rohr(x, y + ring[i][1] * r, z, ring[i][0] * r, ring[i + 1][0] * r, (ring[i + 1][1] - ring[i][1]) * r, i % 2 ? hex : '#5f8d7c', 10, '');
   m.rohr(x, y + 2.02 * r, z, 0.16 * r, 0, 0.9 * r, hex, 8).rohr(x, y + 2.9 * r, z, 0.02, 0.02, 0.05, GOLD, 5).quader(x, y + 2.9 * r, z, 0.016, 0.2, 0.016, GOLD).quader(x, y + 2.9 * r + 0.12, z, 0.08, 0.018, 0.016, GOLD);
 }
-function uhr(m: Modell, y: number, z: number, r: number): void { m.leuchtend(0.2, () => { for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, e = (i + 1) / 10 * Math.PI * 2; m.dreieck([0, y, z], [Math.cos(a) * r, y + Math.sin(a) * r, z], [Math.cos(e) * r, y + Math.sin(e) * r, z], WEISS); } }); m.quader(0, y, z + 0.004, r * 0.14, r * 0.8, 0.003, RUSS).quader(r * 0.28, y - r * 0.06, z + 0.004, r * 0.56, r * 0.14, 0.003, RUSS); }
+/** Dunkles Zifferblatt mit hellem Rand und goldenen Zeigern */
+function uhr(m: Modell, y: number, z: number, r: number): void { for (const [k, f, d] of [[1.16, STEIN_HELL, 0], [1, '#2f3b40', 0.003]] as const) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, e = (i + 1) / 10 * Math.PI * 2; m.dreieck([0, y, z + d], [Math.cos(a) * r * k, y + Math.sin(a) * r * k, z + d], [Math.cos(e) * r * k, y + Math.sin(e) * r * k, z + d], f); } const g = z + 0.006; m.flaeche([-r * 0.07, y, g], [r * 0.07, y, g], [r * 0.07, y + r * 0.8, g], [-r * 0.07, y + r * 0.8, g], '#e2c36a').flaeche([0, y - r * 0.08, g], [r * 0.6, y - r * 0.08, g], [r * 0.6, y + r * 0.08, g], [0, y + r * 0.08, g], '#e2c36a'); }
 
 /* ---------- Kirche: Langhaus aus zwei Jochen, Chor, Turm mit Zwiebel, Sakristei ---------- */
 
@@ -40,7 +41,7 @@ const schiff: B = (m, b, t, s) => {
   if (s === 2) { for (const v of [-1, 1]) m.bei(0, 0, 0, v > 0 ? 0 : Math.PI, () => { ruinenwand(m, [b / 2 - 0.05, 0, t / 2], [b / 2 - 0.05, 0, -t / 2], v > 0 ? [2.6, 1.9] : [1.6, 2.8], { wand: PUTZWEISS, eg: 0.26, etage: 0.2, dick: 0.08 }); }); m.quader(0, 0, 0, b - 0.16, 0.04, t, '#857866').klumpen(0.1, -0.02, 0, 0.3, 0.22, SCHUTT, 7).balken([-b * 0.3, 0.05, 0.1], [b * 0.2, 0.46, -0.12], 0.045, RUSS); return; }
   m.quader(0, 0, 0, b - 0.06, JOCH, t, PUTZWEISS).quader(0, 0, 0, b - 0.02, 0.05, t, STEIN_DUNKEL).quader(0, JOCH - 0.02, 0, b, 0.035, t, STEIN_HELL);
   for (const v of [1, 3]) m.bei(0, 0, 0, v * Math.PI / 2, () => { bogenfenster(m, 0, 0.16, b / 2 - 0.026, 0.13, 0.38, s ? RUSS : '#46606a'); for (const x of [-t / 2 + 0.03, t / 2 - 0.03]) m.quader(x, 0, b / 2, 0.05, JOCH * 0.84, 0.08, STEIN); });
-  m.bei(0, 0, t / 2 - 0.03, 0, () => { bogenfenster(m, 0, 0.02, 0.006, 0.2, 0.34, '#5a4230'); bogenfenster(m, 0, 0.44, 0.006, 0.12, 0.24, s ? RUSS : '#46606a'); });
+  m.bei(0, 0, t / 2, 0, () => { bogenfenster(m, 0, 0.02, 0.006, 0.2, 0.34, '#5a4230', STEIN); bogenfenster(m, 0, 0.72, 0.006, 0.1, 0.2, s ? RUSS : '#46606a'); for (const x of [-0.3, 0.3]) bogenfenster(m, x, 0.16, 0.006, 0.1, 0.34, s ? RUSS : '#46606a'); });
   giebel(m, 0, JOCH, b - 0.06, t, KIRCHDACH, DACHROT, PUTZWEISS, s, 0.02);
 };
 /** Steht am südlichen Ende: fünf Seiten, das Dach läuft in einer Spitze zusammen. Vorn ist die Seite zum Langhaus. */
@@ -137,7 +138,7 @@ const kornhaus: B = (m, b, t, s, nr) => {
   m.quader(0, 0, 0, b - 0.03, h, t - 0.05, f).quader(0, 0, 0, b, 0.05, t - 0.02, STEIN_DUNKEL).quader(0, h - 0.02, 0, b, 0.03, t - 0.02, FUGE);
   for (const v of [1, 3]) m.fenster(v, b / 2 - 0.013, -t / 2 + 0.18, t / 2 - 0.18, Math.max(2, Math.round(t / 0.34)), 0.1, 0.07, 0.1, s ? RUSS : '#4a5f66', FUGE).fenster(v, b / 2 - 0.013, -t / 2 + 0.18, t / 2 - 0.18, Math.max(2, Math.round(t / 0.34)), 0.33, 0.07, 0.1, s ? RUSS : '#4a5f66', FUGE);
   for (let i = 0; i < n; i++) {
-    const x = -b / 2 + w * (i + 0.5), k = s && i === 0 ? 1 : 0, H = Math.min(0.72, w * 0.84); giebel(m, x, h, w - 0.02, t - 0.05, H, (i + nr) % 2 ? DACHROT : '#6a4a40', f, k as Stufe, 0.02);
+    const x = -b / 2 + w * (i + 0.5), k = s && i === 0 ? 1 : 0, H = Math.min(0.72, w * 0.84); giebel(m, x, h, w - 0.02, t - 0.05, H, (i + nr) % 2 ? '#9c5440' : '#7d5748', f, k as Stufe, 0.02);
     for (const v of [0, 2]) m.bei(v ? -0 : 0, 0, 0, v * Math.PI / 2, () => {
       const X = v ? -x : x, z = t / 2 - 0.02; for (const [y, g] of [[0.03, 0.17], [0.28, 0.14], [h + 0.05, 0.14], [h + 0.27, 0.11]]) m.flaeche([X - 0.06, y, z + 0.004], [X + 0.06, y, z + 0.004], [X + 0.06, y + g, z + 0.004], [X - 0.06, y + g, z + 0.004], k ? RUSS : BRETT);
       for (const d of [-1, 1]) m.fenster(0, z, X + d * w * 0.3, X + d * w * 0.3, 1, 0.1, 0.07, 0.1, k ? RUSS : '#4a5f66', FUGE).fenster(0, z, X + d * w * 0.3, X + d * w * 0.3, 1, 0.33, 0.07, 0.1, k ? RUSS : '#4a5f66', FUGE).fenster(0, z, X + d * w * 0.2, X + d * w * 0.2, 1, h + 0.07, 0.055, 0.085, k ? RUSS : '#4a5f66', FUGE);
@@ -177,6 +178,7 @@ const SCHMUCK: Partial<Record<Schmuckart, (m: Modell) => void>> = {
   kisten: m => { for (const [x, y, z, k, f] of [[0, 0, 0, 0.17, BRETT_HELL], [0.19, 0, 0.03, 0.15, BRETT], [0.05, 0.17, 0.01, 0.14, '#94765a'], [-0.18, 0, 0.1, 0.13, BRETT_HELL]] as const) m.quader(x, y, z, k, k * 0.9, k, f).quader(x, y + k * 0.36, z, k + 0.008, 0.02, k + 0.008, BRETT); for (const [x, z] of [[-0.05, 0.22], [0.1, 0.24]]) m.rohr(x, 0, z, 0.055, 0.055, 0.15, '#5f6f5c', 7); },
   heu: m => { m.rohr(0, 0, 0, 0.2, 0.17, 0.14, '#c9ac5c', 8, '').rohr(0, 0.14, 0, 0.19, 0.02, 0.24, '#d8bd6e', 8).quader(0, 0.34, 0, 0.018, 0.1, 0.018, BRETT); m.rohr(0.34, 0, 0.16, 0.14, 0.12, 0.1, '#bfa252', 7, '').rohr(0.34, 0.1, 0.16, 0.13, 0.015, 0.17, '#cfb262', 7); },
   nachen: m => { const y = -0.3; for (const s of [-1, 1]) { m.flaeche([s * 0.07, y, -0.14], [s * 0.07, y, 0.14], [s * 0.1, y + 0.08, 0.16], [s * 0.1, y + 0.08, -0.16], s > 0 ? BRETT_HELL : BRETT).flaeche([s * 0.07, y, 0.14], [s * 0.07, y, -0.14], [s * 0.1, y + 0.08, -0.16], [s * 0.1, y + 0.08, 0.16], BRETT); } for (const s of [-1, 1]) { const q: P = [0, y + 0.1, s * 0.3]; m.dreieck([-0.1, y + 0.08, s * 0.16], [0.1, y + 0.08, s * 0.16], q, BRETT); m.dreieck([0.1, y + 0.08, s * 0.16], [-0.1, y + 0.08, s * 0.16], q, BRETT_HELL); } m.quader(0, y, 0, 0.14, 0.015, 0.3, '#4f3c2a'); for (const z of [-0.07, 0.08]) m.quader(0, y + 0.05, z, 0.18, 0.014, 0.04, BRETT_HELL); },
+  prellbock: m => { m.quader(-0.02, 0, 0, 0.1, 0.16, 0.34, '#8d7b62').quader(-0.09, 0.1, 0, 0.05, 0.08, 0.4, ROT); for (const z of [-0.12, 0.12]) m.balken([0.14, 0, z], [-0.05, 0.15, z], 0.04, STAHL); },
   steg: m => { for (let i = 0; i < 9; i++) m.quader(0, -0.02, i * 0.1, 0.22, 0.02, 0.085, i % 2 ? BRETT : BRETT_HELL); for (const z of [0.1, 0.45, 0.8]) for (const s of [-1, 1]) m.quader(s * 0.11, -0.4, z, 0.03, 0.48, 0.03, BRETT); },
 };
 

@@ -145,5 +145,5 @@ export function kleinschatten(typ: Kleintyp, breit: 1 | 2, stufe: Stufe): Modell
   return m.satteldach(x, h, -t / 2, b, typ === 'scheune' ? 0.4 : typ === 'bauernhaus' ? 0.44 : 0.33, t, s, s, 0);
 }
 /** Nadelbaum */
-export const tanne = (): Modell => { const m = new Modell().rohr(0, 0, 0, 0.022, 0.02, 0.1, '#5a4330', 4, ''); return m.leuchtend(PUTZ, () => m.rohr(0, 0.08, 0, 0.16, 0.05, 0.2, '#dfe6da', 5, '').rohr(0, 0.22, 0, 0.125, 0.03, 0.19, '#eef2ea', 5, '').rohr(0, 0.36, 0, 0.09, 0, 0.2, '#ffffff', 5)); };
+export const tanne = (): Modell => { const m = new Modell().rohr(0, 0, 0, 0.022, 0.02, 0.1, '#5a4330', 3, ''); return m.leuchtend(PUTZ, () => m.rohr(0, 0.07, 0, 0.16, 0, 0.3, '#dfe6da', 5).rohr(0, 0.2, 0, 0.125, 0, 0.27, '#eef2ea', 5).rohr(0, 0.34, 0, 0.09, 0, 0.22, '#ffffff', 5)); };
 export const tannenschatten = (): Modell => new Modell().rohr(0, 0.05, 0, 0.15, 0, 0.5, '#000', 5);

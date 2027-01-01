@@ -63,6 +63,7 @@ export interface Baum { x: number; y: number; gross: number; laub: string; /** F
 export interface Stadtteile { haeuser: Hausteil[]; bauten: Bau[]; baeume: Baum[]; laternen: Punkt[]; schmuck: { art: Schmuckart; x: number; y: number; dreh: number }[] }
 
 const WOHNHAUS = 'ha', HAUS = 'habfk', LAUB = ['#7f9c4a', '#8ba650', '#6f9145', '#a0a452', '#c08a3c'];
+export const TANNEN: readonly string[] = ['#5f7f4a', '#55743f', '#6a8850', '#4d6b3d', '#74904f'];
 const waehle = <T>(l: readonly T[], n: number): T => l[Math.min(l.length - 1, Math.floor(n * l.length))];
 
 /** Welches Haus der Kleinstadt an die Stelle eines Mietshauses tritt */
@@ -110,7 +111,7 @@ export function stadtteile(g: Grundriss, bild: Stadtbild, ids: readonly string[]
   const pflanze = (x: number, y: number, gross: number, i: number, tanne = false): void => {
     if (streu(i, 5, 71) > natur || bild.schmuck.some(([, a, b]) => Math.hypot(a - x, b - y) < 1.7) || istHaus(Math.round(x), Math.round(y)) || '~=rt'.includes(g.zeichen(Math.round(x), Math.round(y)) || '~')) return;
     const nah = stadt.haeuser.map(h => ({ nr: h.nr, d: Math.hypot(h.x + h.breit / 2 - 0.5 - x, h.y + h.tief / 2 - 0.5 - y) })).sort((a, b) => a.d - b.d)[0];
-    baeume.push({ x, y, gross: gross * (0.85 + streu(i, 3, 70) * 0.4), laub: waehle(LAUB, streu(i, 9, 72)), haus: nah && nah.d < 2.4 ? nah.nr : -1, ...tanne && { tanne } });
+    baeume.push({ x, y, gross: gross * (0.85 + streu(i, 3, 70) * 0.4), laub: waehle(tanne ? TANNEN : LAUB, streu(i, 9, 72)), haus: nah && nah.d < 2.4 ? nah.nr : -1, ...tanne && { tanne } });
   };
   let nr = 0;
   for (const [von, bis, abstand] of bild.alleen) {

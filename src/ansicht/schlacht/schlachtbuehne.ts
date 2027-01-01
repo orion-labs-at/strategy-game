@@ -7,6 +7,7 @@ import { stimmeFarbenAb } from '../licht';
 import { streu } from '../relief';
 import type { Kasten } from '../schilder';
 import { bodenbild, kartenpapier, land, ufer, wasserform, wasserstoff } from './grund';
+import { landboden, landkarte, landufer, umland, weitesWasser } from './landgrund';
 import type { Stufe } from './haeuser';
 import { Heer, Reihe, type Salve } from './heer';
 import { Schlachtschilder, type Pfeil, type Schilderlage } from './schlachtschilder';
@@ -71,12 +72,12 @@ export class Schlachtbuehne {
     const maler = this.maler = new WebGLRenderer({ canvas: this.leinwand, antialias: true, powerPreference: 'high-performance' });
     maler.outputColorSpace = SRGBColorSpace; maler.toneMapping = CustomToneMapping; maler.toneMappingExposure = 1.12; maler.shadowMap.enabled = S.schatten > 0; maler.shadowMap.type = PCFShadowMap; maler.shadowMap.autoUpdate = wahl.grafik === 'schoen'; maler.info.autoReset = false;
 
-    const g = this.g = new Grundriss(stadt, bild.krumm), { B, T } = g, szene = this.szene; szene.background = new Color('#22312f');
+    const g = this.g = new Grundriss(stadt, bild.krumm, !!bild.land), { B, T } = g, szene = this.szene; szene.background = new Color('#22312f');
     this.kamera = new Kamera(B, { tief: T, min: SCHLACHTBILD.nah, max: SCHLACHTBILD.fern });
     // Die Sonne steht hinter dem Spieler, sonst sähe eine Seite nur Schattenwände.
     const seite = wir ? 1 : -1, sonne = this.sonne; sonne.position.set(B / 2 - 26 * seite, 40, T / 2 + 17 * seite); sonne.target.position.set(B / 2, 0, T / 2); Object.assign(sonne.shadow.camera, { left: -21, right: 21, top: 19, bottom: -19, near: 5, far: 110 }); sonne.shadow.bias = -0.0006; sonne.shadow.normalBias = 0.025; sonne.castShadow = S.schatten > 0; if (S.schatten) sonne.shadow.mapSize.setScalar(S.schatten === 2048 ? 3072 : 1536);
     szene.add(sonne, sonne.target, new HemisphereLight('#d3e2ea', '#8a7a56', 1.5));
-    const tisch = new Mesh(new PlaneGeometry(600, 600).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#33443f', roughness: 1 })); tisch.position.set(B / 2, -1.72, T / 2); szene.add(tisch, kartenpapier(g));
+    const tisch = new Mesh(new PlaneGeometry(600, 600).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#33443f', roughness: 1 })); tisch.position.set(B / 2, -1.72, T / 2); szene.add(tisch, kartenpapier(g, bild.land && ((c, rahmen) => landkarte(c, g, bild, rahmen))));
 
     // Stadt
     this.schleier = new Sichtschleier(stadt.breite, stadt.hoehe, FELD); this.zustand = stadtzustand(k, wir); this.gezeigt = [...this.zustand.haeuser, this.brueckenstufe()]; this.frei = begehbar(g, this.zustand.haeuser, this.zustand.bruecke !== 'weg');
@@ -86,8 +87,9 @@ export class Schlachtbuehne {
     if (S.schatten) { // Nur für das Schattenbild: Im eigentlichen Bild wird diese Form übersprungen.
       const f = this.netz.schatten, m = new Mesh(f, new MeshBasicMaterial()); m.castShadow = true; m.frustumCulled = false; f.setDrawRange(0, -1); m.onBeforeShadow = () => f.setDrawRange(0, Infinity); m.onAfterShadow = () => f.setDrawRange(0, -1); szene.add(m);
     }
-    const kai = new Mesh(ufer(g), teil); kai.receiveShadow = true;
-    szene.add(land(bodenbild(g, bild, ids, wahl.grafik === 'einfach' ? 24 : 34), g, stadtstoff(this.schleier, 'boden')), kai, new Mesh(wasserform(g), wasserstoff(this.wasser)));
+    const auf = bild.land, kai = new Mesh(auf ? landufer(g, bild) : ufer(g), teil), fein = wahl.grafik === 'einfach' ? 24 : 34; kai.receiveShadow = true;
+    szene.add(land((auf ? landboden : bodenbild)(g, bild, ids, fein), g, stadtstoff(this.schleier, 'boden')), kai, new Mesh(auf ? weitesWasser(g, auf.umland, wasserform(g)) : wasserform(g), wasserstoff(this.wasser)));
+    if (auf) { const rund = new Mesh(umland(g, bild, S.natur), teil); rund.receiveShadow = true; szene.add(rund); }
 
     // Riesenrad und Zug
     const r = bild.schmuck.find(([art]) => art === 'radgestell'), wirft = wahl.grafik === 'schoen'; this.radort = r ? ((): { x: number; z: number; w: number } => { const [x, z] = g.lege(r[1], r[2]); return { x, z, w: (r[3] ?? 0) * Math.PI / 2 }; })() : null;
@@ -239,8 +241,8 @@ export class Schlachtbuehne {
   }
   /** Der Zug mit der Verstärkung rollt vom Kartenrand ein und bleibt stehen. */
   private fahreZug(t: number, ruhig: boolean): void {
-    const { zeile, halt, von } = this.bild.zug, an = this.zugAb !== null && t >= this.zugAb; this.zug.visible = an; if (!an) return;
-    const s = Math.min(1, (t - this.zugAb!) / 8), rand = von === 'west' ? 0 : this.stadt.breite, x = rand + (halt - rand) * (1 - (1 - s) ** 2.2), [X, Z] = this.g.lege(x, zeile); this.zug.position.set(X, 0.03, Z); this.zug.rotation.y = this.g.dreh(x, zeile) + (von === 'west' ? Math.PI / 2 : -Math.PI / 2);
+    const { bild: { zug: { zeile, halt, von }, land } } = this, weit = land?.umland ?? 0, an = this.zugAb !== null && t >= this.zugAb; this.zug.visible = an; if (!an) return;
+    const s = Math.min(1, (t - this.zugAb!) / (8 + weit * 0.4)), rand = von === 'west' ? -weit : this.stadt.breite + weit, x = rand + (halt - rand) * (1 - (1 - s) ** 2.2), [X, Z] = this.g.lege(x, zeile); this.zug.position.set(X, 0.03, Z); this.zug.rotation.y = this.g.dreh(x, zeile) + (von === 'west' ? Math.PI / 2 : -Math.PI / 2);
     if (this.zugAb! + 40 > t) this.wirkung.saeule(X - 0.25 * (von === 'west' ? 1 : -1), 0.42, Z, ruhig ? 0 : t, s < 1 ? 0.45 : 0.15, 0.05, 1.7);
   }
 
