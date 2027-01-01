@@ -1412,7 +1412,7 @@ Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Mona
 |---|---|---|---|---|
 | Volle Läden | 6 | 60 von 100 Wünschen im Laden | 10 von 100 | 24, 10, 17 |
 | Ein Bad in der Wohnung | 14 | 75 von 100 Häusern besser als Notwohnungen | 15 von 100 | 4, 2,4, 0 |
-| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 gut die Hälfte | 32, 8, 0 |
+| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 zwei Drittel | 32, 8, 0 |
 
 Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor der Wahl bringt es höchstens ein Sechstel.
 

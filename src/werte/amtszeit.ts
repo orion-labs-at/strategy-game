@@ -158,7 +158,7 @@ export const WUNSCHREGEL = {
   /** Mehr als erfüllt freut noch ein wenig. So viel ist es, wenn gar nichts mehr fehlt. */
   hoechstens: 0.25,
   /** Erfüllung bei 54, 48 und 40 Stunden, in der Reihenfolge der Gesetzesstufen, und die Stunden dazu */
-  arbeitszeit: [-1, -0.6, 0], stunden: [54, 48, 40],
+  arbeitszeit: [-1, -0.65, 0], stunden: [54, 48, 40],
 };
 /** Was es lange gibt, ist normal: Die Freude über ein Gesetz sinkt nach `nach` Monaten in `ueber` Monaten auf `rest`. Ärger bleibt ganz. */
 export const DANK = { nach: 18, ueber: 12, rest: 0, titel: 'Das ist doch normal', bald: '{gesetz}: seit {n} Monaten, dafür bedankt sich bald keiner mehr', offen: 'Für {gesetz} bedankt sich keiner mehr.', hilft: 'Etwas Neues beschließen.' };
