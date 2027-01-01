@@ -104,7 +104,7 @@ const BAU: Readonly<Record<string, (m: Modell) => void>> = {
     m.quader(-0.1, 0, -0.06, 0.17, 0.62, 0.17, H).quader(-0.1, 0.62, -0.06, 0.2, 0.05, 0.2, S); for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) m.quader(-0.1 + x * 0.077, 0.67, -0.06 + z * 0.077, 0.045, 0.045, 0.045, S);
     m.fenster(0, 0.03, -0.1, -0.1, 1, 0.44, 0.03, 0.07, '#3a3a3a').quader(0.17, 0, 0.0, 0.26, 0.23, 0.19, '#d9c9a4').satteldach(0.17, 0.23, 0, 0.26, 0.16, 0.19, '#7a3f30', '#d9c9a4', 0.02).fenster(0, 0.1, 0.09, 0.25, 3, 0.1, 0.03, 0.06, '#5b7f8c');
   },
-  /** Zollhaus an der Straße, mit Schlagbaum und Schilderhaus */
+  /** Waagehaus an der Straße, mit Schlagbaum und Schilderhaus */
   zollhaus(m) {
     haus(m, -0.16, -0.12, 0, 0.42, 0.2, 0.24, 0); m.quader(-0.16, 0.32, -0.12, 0.05, 0.12, 0.05, '#8a5a44'); haus(m, -0.3, 0.26, Math.PI / 2, 0.2, 0.11, 0.15, 3);
     m.quader(0.2, 0, 0.1, 0.075, 0.17, 0.075, '#efe6d0').rohr(0.2, 0.17, 0.1, 0.07, 0, 0.07, '#4e5960', 4).quader(0.3, 0, 0.12, 0.03, 0.12, 0.03, '#5d6a70');

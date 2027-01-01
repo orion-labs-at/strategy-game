@@ -25,7 +25,7 @@ Die Zahlendatei des laufenden Spiels. Alle Werte sind Startwerte und gehören in
 - Die Logik rechnet in festen Schritten von 0,25 Sekunden. Das Tempo ändert nur, wie schnell die Schritte laufen, nie das Ergebnis
 - **Je Sekunde läuft die Wirtschaft in beiden Partien gleich schnell.** Betriebe, Träger und Baustellen arbeiten in Sekunden. Was ein Monat verbraucht, einbringt oder kostet, zählt in Westdeutschland doppelt, weil der Monat dort doppelt so lang ist. Politische Fristen gelten überall in Monaten
 - **Die Partie hat kein festes Ende.** Im Takt des Testlaufs vergehen von 1950 bis 1990 rund 96 Minuten, danach läuft der Kalender weiter (`PLAN.md`, Abschnitt 3). Mit der ganzen Welt gilt ab Etappe 5 derselbe Takt (Startwert)
-- Immer halten das Spiel an: das Menü, das Radioduell, der Wahlabend, das Ende einer Amtszeit, das Geschichtsbuch, die Vorstellung der Bewerber, die Sitzung am Kabinettstisch und das Gefecht um Wien, im Krieg dazu der Kriegsrat, ein Friedensangebot, der offene Verhandlungstisch und die Bilanz. Abschaltbar halten auch eine offene Akte zu einem Ereignis oder Versprechen, die Einladung zum Radioduell, eine dringende Depesche und die übrigen Fragen des Generals, je nach Regler. Später kommen Kriegserklärung und Ultimatum dazu. Welche Stufen es gibt, steht in `STAAT.md`, Abschnitt 2
+- Immer halten das Spiel an: das Menü, das Radioduell, der Wahlabend, das Ende einer Amtszeit, das Geschichtsbuch, die Vorstellung der Bewerber, die Sitzung am Kabinettstisch und das Gefecht um Wien, im Krieg dazu der Kriegsrat, ein Friedensangebot, der offene Verhandlungstisch und die Bilanz. Abschaltbar halten auch eine offene Akte zu einem Ereignis oder Versprechen, die Einladung zum Radioduell, eine dringende Depesche und die übrigen Fragen des Generals, je nach Regler. Das Ultimatum im Streit um das Zwischenland hält immer an, die beiden Blätter davor nicht bei „Wenig“ (Abschnitt 27). Welche Stufen es gibt, steht in `STAAT.md`, Abschnitt 2
 - Alles andere wartet seine Frist ab. Antwortest du nicht, gilt die erste Wahl
 
 ## 2. Reihenfolge
@@ -45,11 +45,11 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | | **B. Einmal für alle** | |
 | 4 | Weltlage, dann Verträge zwischen Staaten, Handel und neue Preise. In Westdeutschland nur der Weltmarkt, und vorher werden Innenstädte fertig | 3 |
 | | **C. Staat für Staat, alles nacheinander** | |
-| 5 | Am Wahltag werden die Stimmen gezählt, noch vor der Abrechnung. Unmittelbar vorher wird bei der Gegenseite gestrichen, was du behoben hast, und ihre Sorgen kosten nur noch, was von ihnen übrig ist. Dann Hunger, in Westdeutschland ist die Nahrung schon über den Monat gegessen | 1 |
+| 5 | Am Wahltag werden die Stimmen gezählt, noch vor der Abrechnung. Unmittelbar vorher wird bei der Gegenseite gestrichen, was du behoben hast, und ihre Sorgen kosten nur noch, was von ihnen übrig ist. In Westdeutschland kommt nach dem Streichen und vor dem Zählen alles, was mit dem Krieg von Monat zu Monat geht (`kriegMonat`): Heimkehr, Streit, Mobilmachung, Frist (Abschnitt 27). Dann Hunger, in Westdeutschland ist die Nahrung schon über den Monat gegessen | 1 |
 | 6 | Kälte im Winter | V1 |
 | 7 | Güterkauf, Steuern und Unterhalt | 1 |
 | 8 | Im Januar der neue Haushalt, dazu Zinsen, Inflation und Schwarzmarkt | 7 |
-| 9 | Nachschub, Moral der Truppen, Kontrolle über Gebiet | 4 |
+| 9 | Nachschub, Moral der Truppen, Kontrolle über Gebiet. In Westdeutschland rechnet das der Krieg selbst, Schritt für Schritt | 4 |
 | 10 | Bevölkerung: Wohnungssuchende, Zuzug und Abwanderung | 1 |
 | 11 | Lebensstandard der Häuser | V1 |
 | 12 | Warnungen und Nothilfe | 1 |
@@ -59,6 +59,7 @@ Die Reihenfolge ist fest. Sonst liefert derselbe Startwert unterschiedliche Part
 | 16 | In Westdeutschland das Kabinett: Bedingungen, Treue, Geheimnisse, Vertrauliches, zuletzt wer hinwirft. Später der Rückhalt der Machtstützen und die Loyalität von Generälen (4) | V1 |
 | 17 | Umsturz, später auch Putsch | 2 |
 | 18 | Presse, dann Wahlkampf oder das Ergebnis der Wahl. In Westdeutschland kommt zuletzt die Ausgabe über die Gegenseite und liegt obenauf. Nur 3 Monate vor der Wahl wird sie zuerst gedruckt, dann liegt die Umfrage oben. Nach einem Sieg ist hier auch ihr Groll wegen einer gebrochenen Zusage vorbei | 2 |
+| | **Dazwischen, nur in Westdeutschland:** Die Kriegskasse nimmt nach allen Steuern und Ausgaben ihren Teil (`kriegskasse`, Abschnitt 27) | V1 |
 | | **D. Staat für Staat** | |
 | 19 | Wirtschaftskraft und Ansehen | 3 |
 | 20 | Forschung und Großprojekte | 9 |
@@ -324,9 +325,9 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Gefecht um Wien:** Dazu kommt eine Stadtschlacht aus dem Startmenü, der erste Teil von Paket 4.6. Sie gehört zu keiner Partie und ändert an keiner etwas. Regeln und Maße stehen in Abschnitt 25.
 
-**Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 27). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt, auch die Stadtschlacht um Dreiwasser darin. Es fehlen noch Vorlauf und Folgen für das Land. Bis dahin beginnt in der gewöhnlichen Partie kein Krieg.
+**Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 27). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt, auch die Stadtschlacht um Dreiwasser darin. In der gewöhnlichen Partie beginnt mit der eigenen Armee ein Streit, der bis zum Krieg führen kann, und ein Krieg trifft das Land. Diese Regeln rechnen schon, und Zeitleiste, Haushalt und Kopfzeile zeigen sie. Es fehlen noch Karte und Blätter, auf denen du im Streit antwortest, und was danach zu sehen und zu lesen ist. Ohne sie wird geredet, und ohne dein Fordern kommt kein Krieg.
 
-**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), Krieg in der gewöhnlichen Partie (4, eine eigene Armee gibt es dort seit der zweiten Amtszeit, gekämpft wird mit ihr noch nicht), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
+**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), die Bedienung für den Streit vor dem Krieg in der gewöhnlichen Partie (4, die Regeln rechnen schon), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
 
 **Was gemessen ist**
 
@@ -1429,7 +1430,7 @@ Nach der ersten gewonnenen Wahl beginnt etwas Neues: ein großes Werk, das sicht
 
 ### Antritt
 
-- Am Wahlabend wird vereidigt: Das Geschichtsbuch zeigt erst das Urteil über die alte Amtszeit und schlägt dann eine neue Seite auf, links das Kabinett und was die Leute wollen, rechts drei große Werke. Wer nicht gleich wählen will, macht es später über die Zeitleiste
+- Am Wahlabend wird vereidigt: Das Geschichtsbuch zeigt erst das Urteil über die alte Amtszeit und schlägt dann eine neue Seite auf, links das Kabinett und was die Leute wollen, rechts drei große Werke. Wer nicht gleich wählen will, macht es später über die Zeitleiste. Links unten steht beim ersten Mal auch, dass du jetzt eine eigene Armee aufstellen kannst und wo. Eine Frage ist das nicht, und wer es überliest, findet denselben Hinweis in der Zeitleiste. Gibt es für kein großes Werk einen Platz, fehlt die Seite, und es bleiben Zeitleiste und Haushalt
 - **3 Monate Ruhe:** So lange kommt keine neue Akte
 - **Nach dem Baubeginn** hält die Schlange der Einblendungen 30 Sekunden still. Nur Dringendes kommt durch
 - **Älterer Spielstand** nach einem Sieg: Der Antritt wird beim nächsten Monatswechsel nachgeholt. Wünsche und Gewöhnung zählen erst ab diesem Tag
@@ -1495,9 +1496,9 @@ Drei Fragen kommen in dieser Partie genau einmal, immer nach dem ersten Wahlsieg
 
 - **Drei Fenster:** Ab Monat 4, 16 und 28 nach dem Sieg wird die erste angekündigt, die passt, und zwar die mit dem höchsten Gewicht. Passt keine, kommt in Monat 6, 19 und 31 trotzdem eine, dann mit einem anderen ersten Satz und ohne „Warum jetzt“. Einen Monat nach der Ankündigung liegt sie auf dem Tisch
 - **Der Anfang passt zur Lage:** Sind mehr als 10 von 100 Arbeitskräften ohne Arbeit, schreibt Elfriede Kammholz nicht, dass Leute fehlen, sondern dass die Betriebe Maurer, Dreher und Schweißer suchen. Liegen weniger als 50 Geld in der Kasse, sagt Traudel Wiesinger, dass noch nichts übrig ist, auch wenn die Wirtschaft wächst. Ein Grund, den es nicht mehr gibt, steht dann auch nicht unter „Warum jetzt“. Antworten und Folgen sind dieselben. Die Frage nach der Armee behauptet nichts über Arbeit oder Geld und braucht keinen zweiten Anfang
-- **Die Armee** kommt im zweiten Fenster, wenn sie bis dahin offen ist, also spätestens 21 Monate nach dem Sieg
+- **Die Armee** kommt im zweiten Fenster, wenn sie bis dahin offen ist, also spätestens 21 Monate nach dem Sieg. Wer schon vorher im Haushalt Ja gesagt hat, wird nicht mehr gefragt, und das Thema zählt als besprochen
 - **Vorrang:** Ab dem Monat, in dem ein Fenster aufgeht, wird nichts anderes angekündigt, bis die Frage da war. Nur ein Radioduell oder der Abstand von 2 Monaten zur letzten Akte kann sie um ein paar Wochen aufhalten
-- **Nicht zur Unzeit:** In den letzten 6 Monaten vor der Wahl kommt keine. Wird geschossen oder mobil gemacht, warten alle, auch eine schon angekündigte. Der Aufschwung wartet auch, solange gehungert oder gefroren wird
+- **Nicht zur Unzeit:** In den letzten 6 Monaten vor der Wahl kommt keine. Wird geschossen, mobil gemacht oder läuft ein Ultimatum, warten alle, auch eine schon angekündigte. Der Aufschwung wartet auch, solange gehungert oder gefroren wird
 - **Alter Spielstand:** Die Fenster zählen ab dem Tag des Ladens. Sind es weniger als 24 Monate bis zur Wahl, kommt höchstens eine, unter 12 keine
 - **Wer schweigt,** bekommt die erste Antwort, auch bei „Wenig“. In der Chronik steht dann „Du hast nicht geantwortet“, und das Buch zählt es nicht als deine Antwort. Abgeben lässt sich keine. Zum Zuzug rät der Minister für Wirtschaft, zur Armee niemand
 
@@ -1532,7 +1533,7 @@ Waffen und Abzeichen sind nirgends zu sehen. Ein Klick auf das Feld zeigt, was e
 
 ### Die eigene Armee
 
-Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 Arbeitskräfte und hat keine Soldaten, falls es ernst wird. Wer Ja sagt, bindet Leute und Geld, bekommt Aufträge aus dem Westen und kann sich wehren. Gescherzt wird darüber nirgends.
+Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 6 Arbeitskräfte, hat keine Soldaten und mit niemandem Streit. Wer Ja sagt, bindet Leute und Geld und bekommt Aufträge aus dem Westen. Zwei Monate später beginnt der Streit um das Zwischenland (Abschnitt 27). Gescherzt wird darüber nirgends.
 
 **Ein Ja braucht die Westmächte.** Mindestens 60 von 100 müssen dafür sein, sonst sind beide Ja gesperrt, und an der Antwort steht die Zahl und was am meisten hilft. Gerechnet wird ab 50:
 
@@ -1545,11 +1546,12 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 | jedes gebrochene | −8 |
 
 - **Unterschrieben ist unterschrieben,** auch wenn es ein Minister war oder die Frist ablief. Wer das Programm nie auf dem Tisch hatte, bekommt dafür 0
-- **Aufbau:** 6 Monate nach dem Ja steht die erste Division, dann alle 6 Monate eine, höchstens 3. Jede kostet 15 Geld und 3 Stahl. Fehlt etwas, wartet sie, und das wird einmal gemeldet
-- **Jede Division** bindet 6 Arbeitskräfte, verteilt auf alle Bezirke, und kostet 1,5 Geld Sold im Monat, mit Freiwilligen 2,25. Dafür kommen für 3 Geld im Monat Aufträge aus dem Westen. Es bleibt also etwas übrig, aber zu wenig, um davon zu leben
+- **Aufbau:** 4 Monate nach dem Ja steht die erste Division, dann alle 4 Monate eine, höchstens 3. Jede kostet 15 Geld und 3 Stahl. Fehlt etwas, wartet sie, und das wird einmal gemeldet
+- **Jede Division** bindet 2 Arbeitskräfte, verteilt auf alle Bezirke, und kostet 1,5 Geld Sold im Monat, mit Freiwilligen 2,25. Dafür kommen für 3 Geld im Monat Aufträge aus dem Westen. Es bleibt also etwas übrig, aber zu wenig, um davon zu leben
+- **Ja ohne Frage:** ab dem Tag nach dem ersten Wahlsieg, im Haushalt über „Armee aufstellen“, mit denselben Bedingungen, Kosten und Folgen wie in der Akte. Liegt die Akte schon auf dem Tisch oder ist sie angekündigt, gilt erst sie
 - **Später doch Ja:** nach „Später“ jederzeit, nach „Nein“ erst nach 12 Monaten, und dann kostet es 3 Punkte bei allen („Umgefallen bei der Armee“). Es kostet und bewirkt dasselbe wie in der Akte
 - **Kein Zurück:** Der Aufbau lässt sich anhalten und wieder aufnehmen, aufgelöst wird die Armee nicht. Angehalten ruht alles: Die Uhr zur nächsten Division steht, und vor der ersten wächst auch die Kaserne nicht weiter. Nach einer Abwahl im freien Spiel bleibt sie, wie sie ist, und der Sold läuft weiter
-- **Im Krieg** kommt keine Division dazu. Wie viele nach einem Feldzug übrig sind, soll einmal der Feldzug sagen. Die Regel dafür gibt es schon (`setzeDivisionen`), benutzt wird sie erst mit V1.27
+- **Im Krieg** kommt keine Division dazu. Danach sind so viele übrig, wie Stärke heimkommt: alle Verbände zusammen geteilt durch 400, gerundet, höchstens 3 (`setzeDivisionen`). Was fehlt, wird wieder aufgebaut wie vorher
 - **Zeitleiste:** Die nächste Division steht mit Monat darin
 - **Im Büro** hat die Armee eine Zeile auf dem Blatt „Haushalt“: wie viele Divisionen es gibt, was sie im Monat kosten und bringen und wann die nächste kommt, dazu „Anhalten“ oder „Weiter aufbauen“ (Befehl `wehrHalt`). Gibt es noch keine, schlägt „Armee aufstellen“ das Blatt mit beiden Ja noch einmal auf, mit allen Bedingungen und Folgen (Befehl `armee`)
 
@@ -1759,9 +1761,9 @@ Dieser Testspieler war noch großzügig: Er nahm auch Schritte der Beraterin, f�
 
 ## 27. Krieg auf der Karte
 
-Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind Regeln, Schnittstelle, Bedienung, Bild und Ton, spielbar über das Startmenü.** Wer später Krieg beginnt und was er im Land auslöst, folgt mit dem Vorlauf. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
+Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind Regeln, Schnittstelle, Bedienung, Bild und Ton, spielbar über das Startmenü.** Wie es in der gewöhnlichen Partie dazu kommt und was er im Land auslöst, steht unter „Vorlauf und Folgen“. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
 
-**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 121 Gebäude, davon noch zwölf Ruinen, drei Minister, ein Fernsehturm im Bau, eine Armee mit drei Divisionen, Zustimmung 63. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
+**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 112 Gebäude, davon noch eine Ruine, drei Minister, ein Fernsehturm im Bau, eine Armee mit drei Divisionen, Zustimmung 71 und 350 Geld. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
 
 **Karte.** 17 Orte, 12 bei dir und 5 drüben, dazu 33 Strecken und drei Abschnitte: Norden, Donau, Süden. Truppen stehen in Orten und gehen über Strecken.
 
@@ -1796,7 +1798,7 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 
 **Kriegswille.** Du beginnst mit 70, er mit 68. Im Monat fallen 1,6 Punkte und jeden Monat 0,2 mehr, dazu 0,45 je Prozent verlorener Armee, 1,1 je Punkt Ortswert, 12 beim Hauptort. Genommene Orte bringen 0,7 je Punkt. Ein Frieden, zu dem der General rät, kostet 8, wenn du ihn ausschlägst. Unter 50 kommen weniger Rekruten, unter 25 kaum noch welche, ab 10 greift niemand mehr an.
 
-**Kriegskasse.** Im Monat Geld, Material und Rekruten: Sparsam 30, 3 und 0,5, Normal 60, 6 und 1, Alles 90, 9 und 1,4. Er hat 45, 5 und 0,8 und kann einmal aufrüsten wie du. Drei Material sind ein Stahl und fünf Güter. Der Wechsel auf Alles kostet einmal 4 Kriegswille. Aus dem Haushalt bezahlt wird erst, wenn der Vorlauf gebaut ist.
+**Kriegskasse.** Im Monat Geld, Material und Rekruten: Sparsam 30, 3 und 0,5, Normal 60, 6 und 1, Alles 90, 9 und 1,4. Er hat 45, 5 und 0,8 und kann einmal aufrüsten wie du. Drei Material sind ein Stahl und fünf Güter. Der Wechsel auf Alles kostet einmal 4 Kriegswille. Was davon aus deinem Haushalt kommt, steht unter „Vorlauf und Folgen“, den Rest und die Waffen stellen die Westmächte.
 
 **So führst du.** Im Kriegsrat wählst du einen von zwei Plänen, damit auch den General, und ein bis drei Ziele. Danach führt er.
 - **Auftrag:** ein Ort, der zuerst drankommt. Er teilt dafür feste Leute ein, sammelt, wartet auf eine gute Aussicht und greift an. Wer schon unterwegs ist, biegt ab. Auf der Karte des Generals steht, woran es noch liegt und wie lange es dauert
@@ -1877,3 +1879,65 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 - **Rechenzeit,** vor der Nachprüfung: 0,03 bis 0,07 Tausendstelsekunden je Schritt, das Kriegsbild 0,1 je Abfrage
 
 `tests/feldzugwerte.test.ts` hält diese Werte in Grenzen fest. Im normalen Lauf stehen nur vier Proben mit je 40 Kriegen und um 5 Punkte weiteren Grenzen.
+
+### Vorlauf und Folgen
+
+So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in Westdeutschland und nur mit eigener Armee: Ohne Ja zur Armee verläuft jede Partie Schritt für Schritt wie ohne diesen Abschnitt, bis zum ersten Wahltag sowieso. Zahlen in `src/werte/krieg.ts`, Sätze in `streittexte.ts`, Regeln in `logik/streit.ts` und `logik/krieg.ts`. Gewürfelt wird nirgends.
+
+**Worum es geht.** Der Verwalter Halmstätt hält die alten Depots im Wald und will am Waagehaus Zoll. Alles daran ist erfunden. Kein Krieg kommt ohne zwei eigene Klicks: Fordern und Ablehnen.
+
+**Der Streit** beginnt 2 Monate nach dem Ja zur Armee mit Groll 35 und dem ersten Blatt. Nach 3 Monaten ohne Antwort verschwindet es, und es wird geredet. Der Kurs lässt sich jederzeit wechseln, bis er mobil macht.
+
+| Kurs | Groll im Monat | Geld im Monat | Wohin er führt |
+|---|---|---|---|
+| Reden, gilt von selbst | 0 | 3 | nirgendwohin |
+| Zahlen | −5 | 6 | bei 0 ist Ruhe, die Depots behält er |
+| Fordern | +5 | 0 | ab 65 macht er mobil |
+
+- **Jede neue Division** ärgert ihn einmal um 7. Ab 45 heißt es „Gespannt“, das ist nur Anzeige
+- **Mobilmachung** ab Groll 65, nur bei „Fordern“, nur wenn du mindestens eine Division hast, und nicht in den letzten 16 Monaten vor einer Wahl: Dann wartet er ab, wer gewinnt. Drei Monate lang kommt je ein Verband dazu, aus 7 werden 10
+- **Das zweite Blatt:** Reservisten rufen (40 Geld, Stimmung −2, zwei Verbände mehr), nur beobachten oder nachgeben. Reservisten und Nachgeben gehen auch danach noch, bis das Ultimatum kommt. Ohne Antwort ruft der General nach einem Monat die Reservisten, wenn danach 20 Geld bleiben
+- **Übergabe:** Hast du während der Mobilmachung oder beim Ultimatum mindestens 13 Verbände, gibt er am nächsten Monatswechsel nach, ohne Schuss. Eine Division sind 4 Verbände, es braucht also alle drei und die Reservisten
+- **Das Ultimatum** gilt einen Monat: unterschreiben oder ablehnen. Keine Antwort heißt ablehnen, aber die Uhr steht, solange es offen ist, und abgelehnt wird dann mit den Verbänden, die dastehen
+- **Ansage:** Karte, Zettel und Zeitleiste sagen vorher, was in welchem Monat kommt, wenn alles so bleibt (`ausblick`). Sie rechnen mit denselben Regeln, auch mit den Divisionen, die bis dahin fertig werden
+- **Danach** beginnt es nach 48 Monaten von vorn, nach einem Sieg oder einer Übergabe nie wieder. Wirst du abgewählt oder gestürzt, endet der Streit ohne Folgen, ein laufender Krieg geht bis zum Vertrag weiter
+
+**Der Krieg im Land**
+- **Kriegskasse** aus dem Haushalt: Sparsam 8, Normal 16, Alles 24 Geld im Monat, nach Steuern und Ausgaben. 20 bleiben immer daheim. Fehlt etwas, kommt an der Front anteilig weniger Geld und Material an. Jeder Krieg beginnt mit Normal. Eine andere Stufe gilt ab der nächsten Zahlung
+- **Stimmung** −3 bei allen, in Bayern −6. Wünsche nach dem ersten Wahlsieg zählen so lange nur halb. Die Vorhersage zur Wahl rechnet höchstens ein halbes Jahr Krieg voraus
+- **Stillstand:** Im Umkreis von drei Feldern um einen umkämpften oder verlorenen Ort arbeitet niemand
+- **Trümmer:** Fällt ein Ort, werden die nächsten Häuser im selben Umkreis zu Ruinen, höchstens drei, nach einem abgewehrten Angriff höchstens eins. Regierungssitz und Lager trifft es nicht. Das gilt auch nach einem Gefecht, das du selbst geführt hast
+- **Ruhe daheim:** Ab der Mobilmachung kommen keine neuen Akten, außer ernsten, keine große Frage und kein Scherz
+
+| Was bleibt | Stimmung bis zum nächsten Wahltag, höchstens 36 Monate | Geld im Monat |
+|---|---|---|
+| Sieg | +4 | er zahlt 10, vier Jahre |
+| Teilerfolg | +3 | er zahlt 5, vier Jahre |
+| Waffenstillstand | +1 | nichts |
+| Niederlage | −4 | du zahlst 6, vier Jahre |
+| Übergabe | +3 | nichts |
+| Beim Ultimatum unterschrieben | +2, am Tag der Unterschrift −4 | du zahlst 6, vier Jahre |
+| Vorher nachgegeben | +2, am Tag der Unterschrift −2 | du zahlst 6, zwei Jahre |
+| Freigekauft | +2 | nichts mehr |
+
+- **Heimkehr:** Drei Monate nach dem Vertrag kommen die Verwundeten heim, und in Bayern suchen 5 Menschen mehr eine Wohnung
+- **Der Stein** am Fluss zählt die Toten aller Kriege, auf beiden Seiten und unter denen, die nur dort wohnten. Er bleibt für immer
+- **Älterer Spielstand:** Ein Krieg, der vor dieser Fassung zu Ende ging, wirkt nicht nach. Ein laufender geht weiter und kostet ab jetzt Geld
+
+**Zeitplan** bei einem Ja in Monat 47 und gleichem Fordern: Streit in 49, Mobilmachung 54, Ultimatum 57, Krieg 57 oder 58, Ende im Mittel 65, Wahl 78.
+
+**Gemessen** an 96 Partien je Reihe, alle mit gewonnener erster Wahl, Kabinett, einmal im Monat dem Rat der Beraterin und dem Fernsehturm. Verglichen wird das Ergebnis der zweiten Wahl mit derselben Partie und einem Nein zur Armee, ein Sturz zählt als 0. Ja in Monat 35 bis 48. An diesen Startwerten wurden zwei Zahlen gestellt, und die Kriegskasse galt dabei noch sofort. Eine Messung an frischen Startwerten steht aus.
+
+| Spielweise | Zweite Wahl gewonnen | Punkte gegen Nein | Ausgang |
+|---|---|---|---|
+| Nein zur Armee | 54 | | |
+| Nur reden | 46 | −1,7 | kein Krieg |
+| Zahlen | 56 | +1,1 | 96 freigekauft |
+| Fordern, nach der Mobilmachung nachgeben | 54 | +0,3 | 96 Verträge |
+| Fordern, beim Ultimatum unterschreiben | 57 | +0,8 | 96 Verträge |
+| Gleich fordern, 10 gegen 10, General führt | 55 | −0,5 | 7 Siege, 23 Teilerfolge, 42 Waffenstillstände, 24 Niederlagen |
+| Dasselbe mit Aufträgen | 65 | +0,7 | 19, 29, 34 und 14 |
+| Fordern ab der zweiten Division, 12 gegen 10, mit Aufträgen | 57 | +0,9 | 24, 36, 29 und 2, fünfmal nichts mehr vor der Wahl |
+| Fordern ab der zweiten Division, Reservisten | 59 | +1,5 | 84 Übergaben, 7 Kriege, fünfmal nichts mehr |
+
+„Feldzug 1954“, 48 Kriege mit dem General: 48 von 48 zweiten Wahlen gewonnen, im Mittel 63,4 %, 3 Siege, 12 Teilerfolge, 23 Waffenstillstände, 10 Niederlagen. Nie unter 0 Geld.
