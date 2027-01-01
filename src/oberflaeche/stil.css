@@ -453,6 +453,8 @@ body:is(.staat-offen, .welt-offen, .markt-offen) :is(.depeschen, .berater, .kl, 
 .duell-karten button, .duell-wirkung li, .blase { animation: auflegen 240ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; } :is(.duell-karten button, .duell-wirkung li):nth-child(2) { animation-delay: 60ms; } :is(.duell-karten button, .duell-wirkung li):nth-child(n + 3) { animation-delay: 120ms; }
 
 /* ---------- Bildschirmgrößen ---------- */
+/* Steht hinter dem Datum noch, dass die Uhr steht, weichen bei großer Schrift zuerst die Bilder, nicht die Zahlen. */
+@media (max-width: 1399px) { html[data-schrift='2'] .kopf:has(.mit-wort) :is(.staat .fahne, .kernwert .bild) { display: none; } }
 /* Auf kleinen Bildschirmen wächst nur die Schrift, nicht der Kasten. Sonst stoßen die drei unteren Kästen aneinander. */
 @media (max-width: 1599px) {
   :root { --notiz: 270px; }
