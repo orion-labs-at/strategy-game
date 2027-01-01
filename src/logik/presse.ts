@@ -7,7 +7,7 @@ import {
   anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, OHNE_ANZEIGE, PRESSE, type Anlass, type Blatt,
 } from '../werte/presse';
 import { SPIELER } from '../werte/staaten';
-import { bezirksworte, fuelle, THEMEN } from '../werte/themen';
+import { bezirksworte, fuelle, tausender, THEMEN } from '../werte/themen';
 import { WAREN } from '../werte/waren';
 import { NUR_BERICHT, WENDEPUNKTE } from '../werte/chronik';
 import { notiere } from './chronik';
@@ -123,10 +123,9 @@ function vomStreit(p: Partie, s: Staat): boolean {
   if (e.ohne) return her === 1 && (e.ohne === 'uebergabe' ? titel('streitUebergabe') : !!e.zoll && titel('streitVertrag', { n: e.zoll.geld }));
   const [heim] = e.heimkehrer;
   if (her === 1) return titel(e.friede!.sieger === SPIELER ? 'friedeGut' : e.friede!.sieger < 0 ? 'friedeOffen' : 'friedeSchlecht');
-  if (heim?.monat === m) return titel('kriegHeimkehr', { n: punkte(Math.max(MENSCHEN.runden, Math.round(heim.leute / MENSCHEN.runden) * MENSCHEN.runden)) });
+  if (heim?.monat === m) return titel('kriegHeimkehr', { n: tausender(Math.max(MENSCHEN.runden, Math.round(heim.leute / MENSCHEN.runden) * MENSCHEN.runden)) });
   return !!heim && her === HEIMAT.gedenken && titel('kriegGedenken');
 }
-const punkte = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
 /** Alle drei Monate steht in der Zeitung, was die Leute gerade am meisten bewegt, und wo. */
 export function presseMonat(p: Partie, s: Staat, alle: Ursachen[]): void {

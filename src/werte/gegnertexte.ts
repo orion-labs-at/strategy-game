@@ -148,6 +148,21 @@ export const VORWURFTEXTE = {
     hofbund: 'Der Kran steht seit {n} Monaten. Eine Krähe hat drin gebrütet. Zwei Mal.',
     nuechtern: 'Am großen Werk wird seit {n} Monaten nicht gebaut.',
   },
+  // Über Krieg scherzt niemand, auch sie nicht.
+  krieg: {
+    stichwort: 'der verlorene Krieg', loesung: 'Zurücknehmen kann das niemand. Gibst du es im Radio zu, zählt es nur noch halb.',
+    arbeiterpartei: '{n} sind nicht heimgekommen. In unserer Straße kennt jeder einen davon.',
+    wirtschaft: 'Dieser Krieg hat {n} Menschen das Leben gekostet, und er ging verloren. Das rechnet niemand schön.',
+    hofbund: '{n} sind gefallen. Auf manchem Hof melkt jetzt die Großmutter. Und wofür?',
+    nuechtern: 'Der Krieg ging verloren. {n} unserer Soldaten sind gefallen.',
+  },
+  zoll: {
+    stichwort: 'der Zoll an Halmstätt', loesung: 'Der Vertrag gilt. Im Radio hast du darauf eine Antwort: Gefallen ist niemand.',
+    arbeiterpartei: '{n} Geld im Monat an Halmstätt. Das zahlt der Fahrer an der Schranke, nicht die Regierung.',
+    wirtschaft: '{n} Geld im Monat für einen Weg, der uns gehört. Ich hätte länger verhandelt.',
+    hofbund: '{n} Geld im Monat, damit wir durch unseren eigenen Wald dürfen. Das versteht bei uns keiner.',
+    nuechtern: 'Die Regierung zahlt Halmstätt {n} Geld im Monat. Sie hätte hart bleiben müssen.',
+  },
 } as const satisfies Record<string, { stichwort: string; loesung: string; nuechtern: string } & Record<Oppositionspartei, string>>;
 export type Vorwurfsart = keyof typeof VORWURFTEXTE;
 
@@ -375,7 +390,7 @@ type Antwortart = 'beleg' | 'zu' | 'dick' | 'probe';
 export interface Duelltext { beleg: string; zu: string; dick?: string; probe?: string; /** Statt der Sätze oben, wenn nicht gescherzt wird. Was fehlt, ist schon nüchtern. */ nuechtern?: Partial<Record<Antwortart, string>> }
 /**
  * Deine Antworten im Radio, für alle drei Figuren gleich. Die Frage ist der Vorwurf selbst (VORWURFTEXTE), bei den letzten drei Einträgen fragt die Moderation oder die Figur.
- * `beleg` geht nur, wenn die Lage stimmt, und nennt Zahlen von heute. `dick` fehlt bei Hunger und Kälte: Darüber wird nicht geflunkert.
+ * `beleg` geht nur, wenn die Lage stimmt, und nennt Zahlen von heute. `dick` fehlt bei Hunger, Kälte, Krieg und Zoll: Darüber wird nicht geflunkert.
  * `probe` steht im Monat vor der Wahl in der Schlagzeile, wenn du dick aufgetragen hast. Sie muss dann auch stimmen, wenn du inzwischen alles behoben hast.
  */
 export const DUELLTEXTE = {
@@ -433,6 +448,8 @@ export const DUELLTEXTE = {
     beleg: 'Heute wird wieder gebaut. {n} von 40 Raten sind bezahlt.', zu: 'Das Geld war knapp. Da ging anderes vor.', dick: 'Der Kran ruht sich nur aus. Er hatte viel zu tragen.', probe: 'Der Kran war kerngesund',
     nuechtern: { dick: 'Am großen Werk wurde immer gebaut.', probe: 'Am großen Werk wurde monatelang nicht gebaut' },
   },
+  krieg: { beleg: 'Seit {monat} schweigen die Waffen. Die Verwundeten sind wieder daheim.', zu: 'Ich habe diesen Krieg verloren. Die Toten bringt mir keiner zurück.' },
+  zoll: { beleg: '{damals} Geld im Monat war der Preis. Dafür ist niemand gefallen.', zu: 'Der Zoll ist teuer. Mehr habe ich nicht erreicht.' },
   /** Worauf die Regierung stolz ist */
   stolz: {
     beleg: 'Aus {anfang} Wohnhäusern sind {n} geworden.', zu: 'Gelungen ist es den Leuten. Ich habe das Band durchgeschnitten.', dick: 'Alles. Und der Rest auch.', probe: 'Vom Rest fehlt jede Spur',
