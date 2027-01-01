@@ -29,7 +29,7 @@ export const REDNERLISTE: readonly Redner[] = ['ich', 'minister', 'baustelle'];
 export const ANTRITT = {
   /** So viele Monate kommt nach dem Wahltag keine Akte */
   ruhe: 3,
-  ueberschrift: 'Vier weitere Jahre', bildunterschrift: 'Die Vereidigung.', bildwitz: 'Das Foto hast du gemacht, es war sonst keiner da.',
+  ueberschrift: 'Vier weitere Jahre', bildunterschrift: 'Die Vereidigung.', /** Siehe KRAFT.eingespielt */ eingespielt: 'Dein Kabinett ist eingespielt: Mit einer Aufgabe schafft jeder jetzt mehr.', bildwitz: 'Das Foto hast du gemacht, es war sonst keiner da.',
   leer: 'Der Stuhl {seite} ist frei.', leerWitz: 'Er hat am wenigsten geredet und liegt in Umfragen vorn.', keiner: 'Der Stuhl ist frei.',
   ziel: 'Bis zur Wahl im {monat} leben die Leute besser als heute. Und eines steht, das bleibt.',
   wuensche: 'Was die Leute jetzt wollen', beraterin: 'Vier Jahre. Diesmal wissen wir, wo die Stifte liegen.',
@@ -159,11 +159,11 @@ export const EINWEIHUNG = {
 
 /** Anspruch auf 0 bis 1 gemessen: `ist` minus `soll`, geteilt durch die Spanne. Gilt ab so vielen Monaten nach dem ersten Sieg und wächst in `WUNSCHREGEL.anlauf` Monaten auf voll. */
 export const WUNSCH = {
-  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.6, spanne: 0.5, wert: { arbeiter: 24, bauern: 10, unternehmer: 17 }, amt: 'wirtschaft', aufgabe: 'laeden',
+  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.6, spanne: 0.5, wert: { arbeiter: 26, bauern: 11, unternehmer: 18 }, amt: 'wirtschaft', aufgabe: 'laeden',
     spaeter: '60 von 100 Wünschen im Laden', offen: 'Vor dem Schaufenster ist es voll. Im Schaufenster nicht.', steht: 'Das Licht im Kühlschrank geht an. Alle haben nachgesehen.', hilft: 'Werke bauen, Güter einführen, Verbrauchsteuer senken.' },
   wohnung: { titel: 'Ein Bad in der Wohnung', grund: 'Wunsch: ein Bad', thema: 'wohnen', name: 'ein Bad', ab: 14, soll: 0.75, spanne: 0.6, wert: { arbeiter: 4, bauern: 2.4, unternehmer: 0 }, amt: 'wirtschaft', aufgabe: 'guteHaeuser',
     spaeter: '75 von 100 Häusern besser als Notwohnungen', offen: 'Es regnet noch herein. Nicht überall, aber bei Leuten, die es erzählen.', steht: 'Der Eimer im Flur ist jetzt ein Blumentopf.', hilft: 'Mehr Güter in die Läden bringen. Sind sie halb voll, wird jeden Monat ein Haus je Landesteil besser.' },
-  freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 32, bauern: 8, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
+  freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 40, bauern: 10, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
     spaeter: '40 Stunden Arbeit in der Woche', offen: 'Samstags gehört Papa dem Betrieb.', steht: 'Samstags gehört Papa sich selbst. Er sucht noch, wo er anfängt.', hilft: 'Das Gesetz zur Arbeitszeit ändern. Bis zur Abstimmung dauert es drei Monate.' },
 } as const satisfies Record<string, { titel: string; grund: string; /** Thema und Wort für die Sätze in THEMEN und in der Zeitung */ thema: Thema; name: string; ab: number; soll: number; spanne: number; wert: Record<Gruppe, number>; amt: Amt; aufgabe: Aufgabe; spaeter: string; offen: string; steht: string; hilft: string }>;
 /** Der Wunschzettel im Büro, Blatt Volk */
@@ -189,8 +189,8 @@ export const ZUZUG = { anteil: 0.01, ab: 0.6, spanne: 0.3, nach: 6, anlauf: 6 };
  * Deshalb lebt aus einem neuen Haus, wer keine Arbeit hat, vom eigenen Garten und kostet auf dem Amt nichts.
  */
 export const NEUBAU = {
-  /** Freude im Bezirk, wenn Wohnungssuchende einziehen, je Prozent seiner Einwohner. Sie verklingt in ein paar Monaten. */
-  freude: { arbeiter: 0.6, bauern: 0.3 } as Partial<Record<Gruppe, number>>, grund: 'Endlich ein eigenes Dach',
+  /** Freude im Bezirk, wenn Wohnungssuchende einziehen, je Prozent seiner Einwohner. Sie verklingt in ein paar Monaten und bleibt klein, damit niemand die Wahl mit Häusern im letzten Monat gewinnt. */
+  freude: { arbeiter: 0.3, bauern: 0.15 } as Partial<Record<Gruppe, number>>, grund: 'Endlich ein eigenes Dach',
   /** Was im Baumenü dazu steht */
   gut: 'Neue Häuser haben jetzt einen Garten. Wer noch keine Arbeit hat, lebt davon und kostet dich nichts.',
   /** Derselbe Satz überall, solange erst die Läden dran sind: am Bauzeiger, im Baumenü, am Kabinettstisch, im Kasten der Beraterin, unter „Was hilft“ und am Wahlabend */

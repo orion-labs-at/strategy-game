@@ -38,7 +38,7 @@ export const LANDRAT = {
   /** Punkte für volle Läden. Güter braucht das Volk ab diesem Monat, vorher gibt es Wichtigeres. */
   gueter: 9, gueterAb: 3,
   /** Nach dem ersten Wahlsieg wollen die Leute volle Läden. Unter `ziel` rät sie ab so viel Geld zum Einkauf von Gütern und von Stahl, auf den die Fabriken warten. Was ein Minister dafür bestellt, lässt `rest` in der Kasse. */
-  laeden: { ziel: 0.7, ab: 90, rest: 50, stahl: 20, stark: 0.8, wert: 9 },
+  laeden: { ziel: 0.62, ab: 90, rest: 50, stahl: 20, stark: 0.8, wert: 9 },
   /** Solange erst die Läden dran sind, zählt ein Wohnhaus für einen Minister ohne diese Aufgabe nur so viel. */
   erstLaeden: 0.15,
   /** So viele Monate lässt sie eine Handelsregel in Ruhe, bevor sie zum Gegenteil rät */

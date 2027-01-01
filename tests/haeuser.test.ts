@@ -62,8 +62,8 @@ describe('Neue Häuser nach dem ersten Wahlsieg', () => {
     s.bezirke[nr].einwohner = platz - 20; s.bezirke[nr].suchende = 20;
     monatswechsel(p, s);
     // Anderswo ziehen höchstens die ein, die in diesem Monat erst gekommen sind.
-    expect(freude()[nr]).toBeGreaterThan(3);
-    expect(Math.max(...freude().filter((_, i) => i !== nr))).toBeLessThan(1);
+    expect(freude()[nr]).toBeGreaterThan(1.5);
+    expect(Math.max(...freude().filter((_, i) => i !== nr))).toBeLessThan(0.5);
   });
 });
 

@@ -4,7 +4,7 @@ import { aufgabenMonat } from '../src/logik/auftraege';
 import { handelsmenge } from '../src/logik/weltmarkt';
 import { WUNSCH } from '../src/werte/amtszeit';
 import { WELTMARKT } from '../src/werte/handel';
-import { aufgabeGegen, AUFGABEN, KRAFT } from '../src/werte/kabinett';
+import { aufgabeGegen, AUFGABEN, KRAFT, ministerwerte } from '../src/werte/kabinett';
 import { HILFT, STROMAUSFALL } from '../src/werte/lage';
 import { LANDRAT } from '../src/werte/rat';
 import { neuesSpiel } from '../src/schnittstelle';
@@ -77,6 +77,21 @@ describe('Der Weltmarkt nach dem ersten Wahlsieg', () => {
     s.kabinett!.hand.find(h => h.was === 'handel:gueter')!.wer = 'wirtschaft';
     expect(handelsmenge(p, s, 'gueter')).toBe(0);
   });
+});
+
+it('Nach dem ersten Wahlsieg ist das Kabinett eingespielt: Mit einer Aufgabe kostet ein Vorhaben weniger Kraft', () => {
+  const kosten = (sieg: boolean, aufgabe: boolean): number => {
+    const [p, s] = lade(NACHHER), x = ministerVon(s, 'wirtschaft')!, { koennen } = ministerwerte(x.wer);
+    s.geld = s.vorrat.holz = s.vorrat.stein = s.vorrat.kohle = s.vorrat.nahrung = 900; x.frage = null; x.abgabe = 'machDu';
+    if (x.aufgabe) expect(mach(p, { art: 'auftrag', amt: 'wirtschaft', was: null })).toBeNull();
+    if (aufgabe) expect(mach(p, { art: 'auftrag', amt: 'wirtschaft', was: 'wohnungen' })).toBeNull();
+    if (!sieg) delete s.amtszeit;
+    x.kraft = KRAFT.speicher;
+    // Im selben Schritt kann die Kraft der neuen Woche dazukommen, aber nie über den Speicher hinaus.
+    for (const { getan } = x; !p.ende;) { const vorher = Math.min(KRAFT.speicher, x.kraft + koennen); schritt(p); if (x.getan > getan) return vorher - x.kraft; }
+    return 0;
+  };
+  expect([kosten(true, true), kosten(true, false), kosten(false, true)]).toEqual([KRAFT.eingespielt, KRAFT.vorhaben, KRAFT.vorhaben]);
 });
 
 it('Mit voller Kasse geht jedes zweite Vorhaben mehr in die Aufgabe, und Häuser stehen schneller', () => {

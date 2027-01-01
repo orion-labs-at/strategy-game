@@ -549,6 +549,7 @@ Jeder Einwohner isst 0,2 Nahrung im Monat, über den ganzen Monat verteilt. Fehl
 - Im Januar 1950 suchen 94 Menschen eine Wohnung. Jeden Monat kommen je Bezirk 0,3 Menschen und 0,6 % der Einwohner dazu
 - Wird Wohnraum frei, ziehen Suchende desselben Bezirks am Monatsende sofort ein. Sucht dort niemand mehr, füllen sich die Häuser langsam: 0,5 Menschen und 3,5 % der Einwohner im Monat
 - Wer seine Wohnung verliert, zieht nicht weg, sondern sucht
+- Nach dem ersten Wahlsieg haben neue Häuser einen Garten: Wer darin keine Arbeit hat, kostet weder Nahrung noch Verwaltung (Abschnitt 26, Neue Häuser)
 - Eine moderne Innenstadt bringt Wohnraum für 8, 16 oder 24 Menschen, je nach Größe der Stadt (Abschnitt 11). Er zählt zum Rathaus und hat keine Wohnstufe
 
 ### Drei Wohnstufen
@@ -1129,7 +1130,7 @@ Fett ist, wen die Beraterin vorschlägt. Diese drei fangen mit 70 Treue an, alle
 
 - **Derselbe Befehl, derselbe Preis:** Minister bauen, räumen, handeln, ändern Steuern, stellen Anträge und fahren hinaus, genau wie du. Rabatte gibt es keine. Ein Wort geben, reden, Schnapsideen erlassen und die Presse anfassen dürfen sie nie
 - **Wer was macht:** Verkaufen und Steuern gehören zu Finanzen, Gesetze und Besuche zu Inneres, alles andere zu Wirtschaft und Aufbau
-- **Tempo:** Jede Woche kommt so viel Kraft dazu, wie jemand Können hat, höchstens bis 36. Ein Vorhaben kostet 30, eine Handelsregel nur 12, denn sie ist bloß ein Brief. Können 3 schafft also alle zweieinhalb Monate eines, Können 5 alle anderthalb. Wer am ersten Tag dabei ist, fängt mit 30 an, wer später kommt, mit 0
+- **Tempo:** Jede Woche kommt so viel Kraft dazu, wie jemand Können hat, höchstens bis 36. Ein Vorhaben kostet 30, eine Handelsregel nur 12, denn sie ist bloß ein Brief. Können 3 schafft also alle zweieinhalb Monate eines, Können 5 alle anderthalb. Nach dem ersten Wahlsieg sind es mit einer Aufgabe nur noch 20. Wer am ersten Tag dabei ist, fängt mit 30 an, wer später kommt, mit 0
 - **Wochen:** Erste und dritte Woche Aufbau, zweite Finanzen, vierte Inneres. So denkt nie mehr als einer in einem Schritt
 - **Was zuerst kommt:** Jeder liest vom Rat der Beraterin den Teil, der zu seinem Amt gehört. Dringendes geht vor, aber die Aufgabe liegt nie mehr als ein Vorhaben zurück. Nur Hunger und Kälte warten nicht. Reichen Nahrung oder Kohle keine 2 Monate mehr, geht zuerst der Einkauf im Ausland hinaus, und bei Hunger oder Kälte reichen dafür schon 12 Kraft. Das erste Vorhaben nach einem neuen Auftrag gehört immer der Aufgabe, danach jedes zweite, Briefe zählen dabei nicht mit. Sonst zählt der Nutzen. Werte und Lager ändern ihn um höchstens ein Viertel nach oben und ein Fünftel nach unten, bei Gesetzen zählt das Programm der eigenen Partei 1,3-fach und das Gegenteil halb. Fehlt für die Aufgabe ein Rat, sucht sich jemand die Arbeit selbst. Gibt es sonst nichts zu tun, geht es mit der Aufgabe weiter, auch wenn sie nicht an der Reihe ist
 - **Rücklage:** Unter 25 Geld geht niemand, außer es drängt. Mit Klinkhammer sind es 50, mit Hüsgen 15, mit der Aufgabe „Leg etwas zurück“ so viel, wie gespart werden soll. Bei Oelkers sind es 60, solange du ihm nicht das Wort gebrochen hast, bei „Halt die Kasse sicher“ 40 und mit der Richtlinie 100. Auf diese drei kommen 20 obendrauf und dazu, was zuletzt im Monat gefehlt hat. Die ersten beiden gelten auch, wenn es drängt, nur nicht bei Hunger oder Kälte
@@ -1147,7 +1148,7 @@ Fett ist, wen die Beraterin vorschlägt. Diese drei fangen mit 70 Treue an, alle
 
 Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 2,5 und bringt 6 Treue, bei Sparen, Ausfuhr, sicherer Kasse, Gesetz und Besuchen um 1. Was es bringt, steht auf jedem Knopf. Das zählt wie eine gute Antwort auch am Wahltag noch, im Monat bleiben 90 % davon. Verfehlt kostet nichts. Die nächste kannst du sofort geben und jede laufende direkt gegen eine andere tauschen. Dieselbe gibt es erst nach 12 Monaten wieder, „Hör den Leuten zu“ nach 6, „Gewinn sie zurück“ und „Kein Streik“ schon nach 3. Zurücknehmen kostet nichts, nur Brosig nimmt es übel. Jede Frist endet spätestens einen Monat vor der Wahl, und angeboten wird nur, was bis dahin noch 40 % seiner Frist hat. Gibt es gerade nichts, steht der Grund da: zu nah an der Wahl, oder es fehlt nichts.
 
-**„Jetzt wichtig“** steht an den Aufgaben, die gegen das helfen, was gerade am meisten drückt, und sie stehen vorn: Hunger und leere Lager, eine schrumpfende Kasse, ein Streik, jeder Grund, der dich mindestens 1 Punkt Stimmung kostet, und ab 400 Geld in der Kasse niedrigere Steuern, wenn sie bis zur Wahl bezahlbar sind. Kommen nach dem ersten Wahlsieg weniger als 70 von 100 Wünschen in die Läden, gilt: erst die Läden, dann die Häuser. „Ein Dach für alle“ steht dann hinten und sagt, warum, außer du hast Wohnungen versprochen. Kommt jemand nicht voran, steht auf der Karte, warum: kein Geld, eine offene Frage an dich, etwas Dringenderes oder „Ich selbst“.
+**„Jetzt wichtig“** steht an den Aufgaben, die gegen das helfen, was gerade am meisten drückt, und sie stehen vorn: Hunger und leere Lager, eine schrumpfende Kasse, ein Streik, jeder Grund, der dich mindestens 1 Punkt Stimmung kostet, und ab 400 Geld in der Kasse niedrigere Steuern, wenn sie bis zur Wahl bezahlbar sind. Kommen nach dem ersten Wahlsieg weniger als 62 von 100 Wünschen in die Läden, gilt: erst die Läden, dann die Häuser (Abschnitt 26). „Ein Dach für alle“ steht dann hinten und sagt, warum, außer du hast Wohnungen versprochen. Kommt jemand nicht voran, steht auf der Karte, warum: kein Geld, eine offene Frage an dich, etwas Dringenderes oder „Ich selbst“.
 
 | Aufgabe | Amt | Was zu tun ist | Monate |
 |---|---|---|---|
@@ -1422,9 +1423,9 @@ Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Mona
 
 | Wunsch | Ab Monat nach dem Sieg | Soll | Nichts erreicht bei | Punkte Arbeiter, Bauern, Unternehmer |
 |---|---|---|---|---|
-| Volle Läden | 6 | 60 von 100 Wünschen im Laden | 10 von 100 | 24, 10, 17 |
+| Volle Läden | 6 | 60 von 100 Wünschen im Laden | 10 von 100 | 26, 11, 18 |
 | Ein Bad in der Wohnung | 14 | 75 von 100 Häusern besser als Notwohnungen | 15 von 100 | 4, 2,4, 0 |
-| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 zwei Drittel | 32, 8, 0 |
+| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 zwei Drittel | 40, 10, 0 |
 
 Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor der Wahl bringt es höchstens ein Sechstel.
 
@@ -1433,8 +1434,9 @@ Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balke
 ### Aufgaben nach dem Sieg
 
 - **Volle Läden** löst „Volle Schaufenster“ ab. Gemessen wird, was bei den Leuten ankommt, nicht, was die Werke herstellen. Der Minister baut entlang der Kette, also Fabrik, Stahlwerk oder Erzmine, je nachdem, was gerade fehlt
-- **Einkauf:** Der Weltmarkt liefert dir jetzt bis zu 30 Güter und 14 Stahl im Monat statt 10 und 6. Mit dieser Aufgabe kaufen die Minister dort groß ein und lassen 50 Geld in der Kasse. Ohne sie bleiben sie sparsam. Die Beraterin rät dir dazu, solange weniger als 70 von 100 Wünschen im Laden liegen und mehr als 90 Geld da sind
-- **Eine volle Kasse macht Tempo:** Ab 150 Geld geht jedes Vorhaben in die Aufgabe, nicht nur jedes zweite, und kostet 20 Kraft statt 30. „Ein Dach für alle“ baut dann nur noch Häuser
+- **Einkauf:** Der Weltmarkt liefert dir jetzt bis zu 30 Güter und 14 Stahl im Monat statt 10 und 6. Mit dieser Aufgabe kaufen die Minister dort groß ein und lassen 50 Geld in der Kasse. Ohne sie bleiben sie sparsam. Die Beraterin rät dir dazu, solange weniger als 62 von 100 Wünschen im Laden liegen und mehr als 90 Geld da sind
+- **Eingespielt:** Wer nach dem ersten Wahlsieg eine Aufgabe hat, braucht für jedes Vorhaben 20 Kraft statt 30 und schafft damit die Hälfte mehr. Ohne Aufgabe bleibt es bei 30
+- **Eine volle Kasse macht Tempo:** Ab 150 Geld geht jedes Vorhaben in die Aufgabe, nicht nur jedes zweite. „Ein Dach für alle“ baut dann nur noch Häuser
 - **Freie Samstage bleiben:** Nach dem ersten Wahlsieg rät niemand mehr zu längerer Arbeitszeit, und kein Minister bringt ein solches Gesetz ein
 - **Letzte Gelegenheit:** Ist in zwei Monaten nichts mehr bis zur Wahl zu schaffen, steht das unter den Aufgaben
 - **Noch einmal:** „Volle Läden“ und „Ein Dach für alle“ gibt es schon nach 3 Monaten wieder. Auf dem Knopf steht, ab wann
@@ -1544,6 +1546,15 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 - **Das ist doch normal:** Die Freude über ein Gesetz bleibt 18 Monate und ist nach 12 weiteren weg. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
 - **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 1 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
 - **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks, jedes erreichte Ziel und jedes gehaltene Wort nimmt einen Punkt zurück. Die Zählung beginnt mit jeder Amtszeit neu: Ab der vierten gelten die vollen 4 Punkte schon am ersten Tag, bis neue Erfolge dazukommen
+
+### Neue Häuser
+
+Wer einzieht, isst, kauft ein und zählt auf dem Amt mit. Hat er noch keine Arbeit, bezahlt das die Kasse, und dann fehlt das Geld für die Läden. Acht Häuser auf einmal machten das Land deshalb arm, ohne dass man es sah. Jetzt gilt für jedes Wohnhaus, das nach dem ersten Wahlsieg fertig wird:
+
+- **Garten:** Wer darin wohnt und keine Arbeit hat, lebt vom eigenen Garten. Er braucht keine Nahrung aus dem Lager und kostet auf dem Amt nichts. Gerechnet wird mit 14 Menschen je neuem Haus, weniger, wenn Wohnungen leer stehen, und höchstens mit allen, die ohne Arbeit sind. Ausbau und neue Innenstädte zählen nicht dazu. Im Baumenü steht es in zwei kurzen Sätzen am Wohnhaus
+- **Endlich ein eigenes Dach:** Zieht jemand aus der Suche ein, freuen sich im Bezirk die Arbeiter um 0,3 und die Bauern um 0,15 Punkte je Prozent, um das er wächst. Das klingt in ein paar Monaten ab
+- **Erst die Läden, dann die Häuser:** Neue Mieter sind neue Kunden. Solange weniger als 62 von 100 Wünschen im Laden liegen, sagen das alle mit demselben Satz: Bauzeiger und Baumenü am Wohnhaus, die Aufgabe „Ein Dach für alle“, der Kasten der Beraterin, „Was hilft“ bei Wohnungsnot, in jedem Landesteil und am Wahlabend. Auf dem Schreibtisch und beim Rat im Monat liegt dann kein Haus. Ein Minister baut von sich aus nur wenige, mit der Aufgabe so viele wie sonst. Bauen darfst du immer. Hast du Wohnungen versprochen, gilt der Satz nicht
+- **Alter Spielstand:** Gezählt wird ab dem nächsten Monatswechsel
 
 ### Das Urteil der Geschichte
 

@@ -147,6 +147,8 @@ export const MINISTERBEFEHLE = ['bauen', 'abreissen', 'raeumeStadt', 'handelsreg
 export const KRAFT = {
   /** Jede Woche kommt so viel dazu, wie jemand kann. Ein Vorhaben kostet `vorhaben`, eine abgelehnte oder vergessene Frage `frage`. */
   vorhaben: 30, frage: 8, speicher: 36, /** Eine Handelsregel ist nur ein Brief. Sie nimmt der Aufgabe auch keinen Platz weg. Reichen Nahrung oder Kohle keine `notkaufUnter` Monate mehr, geht er vor allem anderen hinaus. */ brief: 12, notkaufUnter: 2,
+  /** Nach dem ersten Wahlsieg ist das Kabinett eingespielt. Wer eine Aufgabe hat, braucht dann für ein Vorhaben nur noch so viel. */
+  eingespielt: 20,
   /** Wer am ersten Tag der Partie da ist, kann gleich loslegen. */
   ersterTag: 30,
 };
@@ -238,8 +240,8 @@ export const AUFGABENREGEL = {
   mindestfrist: 0.4,
   /** Jedes zweite Vorhaben geht in die Aufgabe. Dringendes geht vor, aber nie so lange, dass sie mehr als `rueckstand` Vorhaben zurückliegt. Nur Hunger und Kälte warten nicht. */
   anteil: 2, rueckstand: 1,
-  /** Nach dem ersten Wahlsieg hilft Geld: Liegt so viel in der Kasse, geht jedes Vorhaben in die Aufgabe und kostet nur so viel Kraft. */
-  volleKasse: { ab: 150, kraft: 20 },
+  /** Nach dem ersten Wahlsieg hilft Geld: Liegt so viel in der Kasse, geht jedes Vorhaben in die Aufgabe. */
+  volleKasse: { ab: 150 },
   /** Liegt so viel Stahl im Lager, fehlt für volle Läden eine Fabrik. Liegt so viel Erz da, fehlt ein Stahlwerk, sonst eine Erzmine. */
   kette: 6,
   /** Bis die neuen Fabriken laufen, liefert der Weltmarkt. Über die ganze Zeit gerechnet ist es eher die Hälfte, aber am Anfang fehlt das Geld dann für die Fabrik. */

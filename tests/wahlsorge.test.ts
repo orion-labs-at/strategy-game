@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { alsText, ausText, fuehreAus, landrat, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, fuehreAus, landrat, ministerVon, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
 import { antreten } from '../src/logik/amtszeit';
 import { fragtNebenbei, kabinettWoche, vorhaben } from '../src/logik/kabinett';
 import { besterAntrag } from '../src/logik/landrat';
@@ -286,6 +286,7 @@ describe('Was der Wunschzettel kostet', () => {
     s.amtszeit!.erste = monat(p) - WUNSCH.laeden.ab - 3;
     expect(zeile()).toMatch(/^Kostet dich heute \d+ Punkte\. Bleibt es so, kostet dich das \d+ Punkte\.$/);
     // Wer die Aufgabe dazu vergibt, liest dort dieselbe Zahl.
+    Object.assign(ministerVon(s, 'wirtschaft')!, { aufgabe: null, fertig: {} });
     const auf = (was: string) => kabinett(p)!.stuehle.flatMap(x => x.angebote).find(a => a.was === was)?.bringt ?? '';
     expect(auf('laeden')).toContain(`Der offene Wunsch kostet dich heute ${zeile().match(/heute (\d+ Punkte)/)![1]}.`);
     expect(auf('brotpreis') + auf('wohnungen')).not.toContain('Wunsch');
