@@ -113,10 +113,10 @@ function verwueste(p: Partie, f: Feldzug, ort: number, viele: number): void {
   for (const g of opfer) zerstoere(p, g);
   if (opfer.length) melde(p, SPIELER, fuelle(T.ruinen[+(opfer.length > 1)], { o: o.name, n: opfer.length }), 'warnung', opfer[0].feld);
 }
-/** Was von der Armee übrig ist, geht zurück in die Kaserne. */
+/** Was von der Armee übrig ist, geht zurück in die Kaserne, nie mehr Divisionen als vorher: Reservisten und Freiwillige gehen nach Hause. */
 function kehreHeim(p: Partie): void {
   const s = p.staaten[SPIELER], k = p.krieg!;
-  setzeDivisionen(s, Math.round(truppe(k.feldzug!, 0).reduce((n, v) => n + v.staerke, 0) / 400));
+  setzeDivisionen(s, Math.min(s.wehr?.divisionen ?? 0, Math.round(truppe(k.feldzug!, 0).reduce((n, v) => n + v.staerke, 0) / 400)));
   // Ins Geschichtsbuch kommt das Ende mit der Zeitung des nächsten Monats.
   sag(p, T.frieden, ausgangVon(k.ende!) === 'niederlage' ? 'warnung' : 'info');
 }

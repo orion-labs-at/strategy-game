@@ -1551,7 +1551,7 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 6 A
 - **Ja ohne Frage:** ab dem Tag nach dem ersten Wahlsieg, im Haushalt über „Armee aufstellen“, mit denselben Bedingungen, Kosten und Folgen wie in der Akte. Liegt die Akte schon auf dem Tisch oder ist sie angekündigt, gilt erst sie
 - **Später doch Ja:** nach „Später“ jederzeit, nach „Nein“ erst nach 12 Monaten, und dann kostet es 3 Punkte bei allen („Umgefallen bei der Armee“). Es kostet und bewirkt dasselbe wie in der Akte
 - **Kein Zurück:** Der Aufbau lässt sich anhalten und wieder aufnehmen, aufgelöst wird die Armee nicht. Angehalten ruht alles: Die Uhr zur nächsten Division steht, und vor der ersten wächst auch die Kaserne nicht weiter. Nach einer Abwahl im freien Spiel bleibt sie, wie sie ist, und der Sold läuft weiter
-- **Im Krieg** kommt keine Division dazu. Danach sind so viele übrig, wie Stärke heimkommt: alle Verbände zusammen geteilt durch 400, gerundet, höchstens 3 (`setzeDivisionen`). Was fehlt, wird wieder aufgebaut wie vorher
+- **Im Krieg** kommt keine Division dazu. Danach sind so viele übrig, wie Stärke heimkommt: alle Verbände zusammen geteilt durch 400, gerundet, nie mehr als vor dem Krieg (`setzeDivisionen`). Was fehlt, wird wieder aufgebaut wie vorher
 - **Zeitleiste:** Die nächste Division steht mit Monat darin
 - **Im Büro** hat die Armee eine Zeile auf dem Blatt „Haushalt“: wie viele Divisionen es gibt, was sie im Monat kosten und bringen und wann die nächste kommt, dazu „Anhalten“ oder „Weiter aufbauen“ (Befehl `wehrHalt`). Gibt es noch keine, schlägt „Armee aufstellen“ das Blatt mit beiden Ja noch einmal auf, mit allen Bedingungen und Folgen (Befehl `armee`)
 
@@ -1926,7 +1926,7 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 
 **Zeitplan** bei einem Ja in Monat 47 und gleichem Fordern: Streit in 49, Mobilmachung 54, Ultimatum 57, Krieg 57 oder 58, Ende im Mittel 65, Wahl 78.
 
-**Gemessen** an 96 Partien je Reihe, alle mit gewonnener erster Wahl, Kabinett, einmal im Monat dem Rat der Beraterin und dem Fernsehturm. Verglichen wird das Ergebnis der zweiten Wahl mit derselben Partie und einem Nein zur Armee, ein Sturz zählt als 0. Ja in Monat 35 bis 48. An diesen Startwerten wurden zwei Zahlen gestellt, und die Kriegskasse galt dabei noch sofort. Eine Messung an frischen Startwerten steht aus.
+**Gemessen** an 96 Partien je Reihe, alle mit gewonnener erster Wahl, Kabinett, einmal im Monat dem Rat der Beraterin und dem Fernsehturm. Verglichen wird das Ergebnis der zweiten Wahl mit derselben Partie und einem Nein zur Armee, ein Sturz zählt als 0. Ja in Monat 35 bis 48. An diesen Startwerten (2 900 000 + 617 · i) wurden zwei Zahlen gestellt, und Dreiwasser führt dabei immer der General. Eine Messung an frischen Startwerten steht aus.
 
 | Spielweise | Zweite Wahl gewonnen | Punkte gegen Nein | Ausgang |
 |---|---|---|---|
@@ -1935,9 +1935,9 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 | Zahlen | 56 | +1,1 | 96 freigekauft |
 | Fordern, nach der Mobilmachung nachgeben | 54 | +0,3 | 96 Verträge |
 | Fordern, beim Ultimatum unterschreiben | 57 | +0,8 | 96 Verträge |
-| Gleich fordern, 10 gegen 10, General führt | 55 | −0,5 | 7 Siege, 23 Teilerfolge, 42 Waffenstillstände, 24 Niederlagen |
-| Dasselbe mit Aufträgen | 65 | +0,7 | 19, 29, 34 und 14 |
-| Fordern ab der zweiten Division, 12 gegen 10, mit Aufträgen | 57 | +0,9 | 24, 36, 29 und 2, fünfmal nichts mehr vor der Wahl |
-| Fordern ab der zweiten Division, Reservisten | 59 | +1,5 | 84 Übergaben, 7 Kriege, fünfmal nichts mehr |
+| Gleich fordern, 10 gegen 10, General führt | 58 | −0,4 | 7 Siege, 25 Teilerfolge, 41 Waffenstillstände, 23 Niederlagen |
+| Dasselbe mit Aufträgen | 63 | +0,7 | 23, 25, 34 und 14 |
+| Fordern ab der zweiten Division, 12 gegen 10, mit Aufträgen | 59 | +1,0 | 27, 33, 29 und 2, fünfmal nichts mehr vor der Wahl |
+| Fordern ab der zweiten Division, Reservisten | 59 | +1,3 | 84 Übergaben, 7 Kriege, fünfmal nichts mehr |
 
 „Feldzug 1954“, 48 Kriege mit dem General: 48 von 48 zweiten Wahlen gewonnen, im Mittel 63,4 %, 3 Siege, 12 Teilerfolge, 23 Waffenstillstände, 10 Niederlagen. Nie unter 0 Geld.

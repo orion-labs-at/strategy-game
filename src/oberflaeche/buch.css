@@ -65,7 +65,7 @@
 .buch .wuensche li { display: flex; justify-content: space-between; gap: 1em; padding: 0.22em 0; border-top: 1px dotted var(--linie); }
 .buch .wuensche time { color: var(--leise); font-weight: 400; white-space: nowrap; }
 .buch .wuensche .ja { font-weight: 600; }
-.buch .armee { margin-top: 1.1em; padding-left: 0.8em; border-left: 3px solid var(--tinte); }
+.buch .armee { margin-top: 0.7em; padding-left: 0.8em; border-left: 3px solid var(--tinte); }
 
 /* Rechts: drei Entwürfe */
 .buch .frage p { margin-top: 0.2em; color: var(--leise); }

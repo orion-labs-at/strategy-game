@@ -100,7 +100,7 @@ describe('Der Krieg im Land', () => {
   it('endet mit Vertrag, Heimkehrern, einer kleineren Armee und Stimmung bis zum nächsten Wahltag, und Speichern ändert in keiner Stufe etwas', () => {
     const [p, s] = imKrieg(), vorher = s.wehr!.divisionen; let q = geladen(p); expect(q).toEqual(p);
     for (let i = 0; i < 24 * JE && feldzugVon(p); i++) { for (const x of [p, q]) { satt(x.staaten[0]); antworte(x); schritt(x); } if (i % 200 === 0) q = geladen(q); } expect(q).toEqual(p);
-    const e = p.krieg!.ende!; expect(e.friede).toBeTruthy(); expect(s.wehr!.divisionen).toBeLessThanOrEqual(vorher + 1); expect(e.heimkehrer[0].monat).toBe(e.monat + HEIMAT.verwundete);
+    const e = p.krieg!.ende!; expect(e.friede).toBeTruthy(); expect(s.wehr!.divisionen).toBeLessThanOrEqual(vorher); expect(e.heimkehrer[0].monat).toBe(e.monat + HEIMAT.verwundete);
     const b = s.bezirke.find(x => x.name === 'Bayern')!, da = b.suchende; p.takt = (e.monat + HEIMAT.verwundete) * JE - 1; s.geld = 500; schritt(p); expect(b.suchende).toBeGreaterThan(da); expect(s.politik.letzteWahl!.monat).toBeLessThan(e.monat); expect(kriegsgruende(p, 'Hessen')).toHaveLength(1);
     s.politik.letzteWahl!.monat = e.monat + 2; expect(kriegsgruende(p, 'Hessen')).toEqual([]);
   }, 120_000);

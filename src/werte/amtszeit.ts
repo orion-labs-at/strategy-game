@@ -33,7 +33,7 @@ export const ANTRITT = {
   leer: 'Der Stuhl {seite} ist frei.', leerWitz: 'Er hat am wenigsten geredet und liegt in Umfragen vorn.', keiner: 'Der Stuhl ist frei.',
   ziel: 'Bis zur Wahl im {monat} leben die Leute besser als heute. Und eines steht, das bleibt.',
   /** Nur zu Beginn der zweiten Amtszeit. Eine Frage wird daraus nicht, aber niemand soll sie erst suchen müssen. */
-  armee: 'Du kannst jetzt auch eine eigene Armee aufstellen, wenn die Westmächte zustimmen. Was sie kostet und was daraus folgt, steht im Büro auf dem Blatt Haushalt.',
+  armee: 'Auch eine eigene Armee ist jetzt möglich. Was sie braucht und was daraus folgt, steht im Büro unter Haushalt.',
   wuensche: 'Was die Leute jetzt wollen', beraterin: 'Vier Jahre. Diesmal wissen wir, wo die Stifte liegen.',
   /** Wer dir weniger Treue schuldet, schwört anders. */
   treueUnter: 35, untreu: 'Ich schwöre. Fragen Sie mich in einem Jahr noch einmal.',

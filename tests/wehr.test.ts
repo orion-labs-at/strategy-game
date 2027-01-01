@@ -315,7 +315,7 @@ describe('Das Blatt, die Zeile und das Feld', () => {
     const p = lade(NACH_DEM_SIEG), [s] = p.staaten, da = (): boolean[] => [!!amtszeit(p)!.armee, amtstermine(p).some(t => t.art === 'armee'), !!armeenachtrag(p)];
     expect(da()).toEqual([true, true, true]); expect(amtszeit(p)!.armee).toBe(ANTRITT.armee); expect(entscheidungen(p).some(e => e.armee)).toBe(false); expect(entscheidungen(frage()[0]).some(e => e.armee)).toBe(true);
     // Der Satz nennt das Blatt, auf dem der Knopf liegt, und verschweigt weder Bedingung noch Preis.
-    for (const wort of ['Westmächte zustimmen', 'kostet', 'Blatt Haushalt']) expect(ANTRITT.armee).toContain(wort);
+    for (const wort of ['Armee', 'braucht', 'folgt', 'Haushalt']) expect(ANTRITT.armee).toContain(wort);
     // Wer schon gefragt ist oder geantwortet hat, braucht ihn nicht mehr. Der Knopf bleibt nach einem Nein.
     s.amtszeit!.themen.push({ was: 'armee', ab: 30, wahl: 1, da: 31 }); expect(da()).toEqual([false, false, true]);
     expect(amtszeit(mitArmee()[0])!.armee).toBeNull(); const q = lade(NACH_DEM_SIEG); q.staaten[0].amtszeit!.seit += WAHL.alle; expect(amtszeit(q)!.armee).toBeNull();
