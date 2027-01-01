@@ -1628,7 +1628,7 @@ Kein Titel steht bei Aufgaben und Rat in einem Satz öfter als in 31 von 100 Par
 | dasselbe, dazu selbst um den Wunschzettel gekümmert | 154 von 189 (81 %) | 156 von 189 (83 %) | 77 bis 90 % | 39 von 48 (81 %) | 75 bis 90 % |
 | Nur Aufgaben | 15 von 85 (18 %) | 20 von 85 (24 %) | 16 bis 30 % | 5 von 22 (23 %) | 15 bis 45 % |
 | Nichts, nach einem Start mit Rat | 0 von 47 | 0 von 142 | 0 % | 0 von 48 | höchstens 2 von 48 |
-| Anklicken, was dasteht | 21 von 39 (54 %) | 29 von 39 (74 %) | 74 bis 79 % | 13 von 22 (59 %) | mindestens 45 % |
+| Anklicken, was dasteht | 21 von 39 (54 %) | 29 von 39 (74 %) | 70 bis 79 % | 13 von 22 (59 %) | mindestens 45 % |
 
 Im Mittel holt man mit Aufgaben und Rat 51,4 % statt 49,3 %, mit dem Wunschzettel 56,7 statt 55,6, nur mit Aufgaben 47,1 statt 45,6. Die letzte Zeile zählt nur die Sätze 1 800 000 und 1 900 000, weil nur dort beide Fassungen liefen. An 1 700 000 gewann sie jetzt 18 von 21. „Nichts“ lief vorher nur an 1 700 000, jetzt auch an 1 800 000 und 1 900 000.
 
