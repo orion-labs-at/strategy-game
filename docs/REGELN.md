@@ -325,9 +325,9 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Gefecht um Wien:** Dazu kommt eine Stadtschlacht aus dem Startmenü, der erste Teil von Paket 4.6. Sie gehört zu keiner Partie und ändert an keiner etwas. Regeln und Maße stehen in Abschnitt 25.
 
-**Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 27). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt, auch die Stadtschlacht um Dreiwasser darin. In der gewöhnlichen Partie beginnt mit der eigenen Armee ein Streit, der bis zum Krieg führen kann, und ein Krieg trifft das Land. Diese Regeln rechnen schon, und Zeitleiste, Haushalt und Kopfzeile zeigen sie. Es fehlen noch Karte und Blätter, auf denen du im Streit antwortest, und was danach zu sehen und zu lesen ist. Ohne sie wird geredet, und ohne dein Fordern kommt kein Krieg.
+**Krieg auf der Karte:** Ein Feldzug in Ostbayern ist spielbar, über „Feldzug 1954“ im Startmenü (Abschnitt 27). Regeln, Bedienung, Bild und Ton sind gebaut und in die Partie eingehängt, auch die Stadtschlacht um Dreiwasser darin. In der gewöhnlichen Partie beginnt mit der eigenen Armee ein Streit, der bis zum Krieg führen kann, und ein Krieg trifft das Land. Du antwortest auf drei Blättern und wechselst den Kurs auf einem Zettel. Ohne Antwort wird geredet, und ohne dein Fordern kommt kein Krieg.
 
-**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), die Bedienung für den Streit vor dem Krieg in der gewöhnlichen Partie (4, die Regeln rechnen schon), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
+**Was es noch nicht gibt:** Spielen als Diktator mit Machtstützen, Dekreten und Putsch (im Plan für Etappe 3 vorgesehen, im Code nicht vorhanden), die ganze Welt mit Bündnissen, Verhandlungstisch und Stromhandel (5), Minister außerhalb von Westdeutschland, Proteste über Streiks hinaus, Skandale und Staatsformen (6), voller Haushalt mit Schulden und Inflation (7), Geheimdienst (8), Forschung (9). Die Abschnitte 4 und 5 dieser Datei beschreiben also nur, was geplant ist.
 
 **Was gemessen ist**
 
@@ -1761,7 +1761,7 @@ Dieser Testspieler war noch großzügig: Er nahm auch Schritte der Beraterin, f�
 
 ## 27. Krieg auf der Karte
 
-Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind Regeln, Schnittstelle, Bedienung, Bild und Ton, spielbar über das Startmenü.** Wie es in der gewöhnlichen Partie dazu kommt und was er im Land auslöst, steht unter „Vorlauf und Folgen“. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
+Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind Regeln, Schnittstelle, Bedienung, Bild und Ton, spielbar über das Startmenü und in der gewöhnlichen Partie.** Wie es in der gewöhnlichen Partie dazu kommt und was er im Land auslöst, steht unter „Vorlauf und Folgen“. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
 
 **Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 112 Gebäude, davon noch eine Ruine, drei Minister, ein Fernsehturm im Bau, eine Armee mit drei Divisionen, Zustimmung 71 und 350 Geld. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
 
@@ -1901,6 +1901,13 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 - **Das Ultimatum** gilt einen Monat: unterschreiben oder ablehnen. Keine Antwort heißt ablehnen, aber die Uhr steht, solange es offen ist, und abgelehnt wird dann mit den Verbänden, die dastehen
 - **Ansage:** Karte, Zettel und Zeitleiste sagen vorher, was in welchem Monat kommt, wenn alles so bleibt (`ausblick`). Sie rechnen mit denselben Regeln, auch mit den Divisionen, die bis dahin fertig werden
 - **Danach** beginnt es nach 48 Monaten von vorn, nach einem Sieg oder einer Übergabe nie wieder. Wirst du abgewählt oder gestürzt, endet der Streit ohne Folgen, ein laufender Krieg geht bis zum Vertrag weiter
+
+**Bedienung im Streit**
+- **Die Streitkarte** liegt links oben, wo im Krieg die Karte des Generals liegt: Stufe, Groll mit der Marke, ab der er mobil macht, was als Nächstes kommt, dein Kurs. Sie ist offen, bis das erste Blatt beantwortet ist, danach klein. Wird es ernster, geht sie von selbst wieder auf. Der Pfeil klappt sie um, und das merkt sich der Browser. Ist es links zu eng für die Beraterin, bleibt sie klein
+- **Der Zettel** rechts zeigt Groll mit Gründen, Stärken und jeden Kurs mit Preis und Folge. Er geht auf über die Karte, einen seiner Orte, die Zeile im Haushalt und den Termin in der Zeitleiste. Er hält die Uhr nicht an
+- **Ein Blatt** ist die Nachricht selbst, es kommt keine Meldung dazu. 1 bis 3 antwortet, aber erst nach 0,7 Sekunden, damit kein Tempowechsel zur Antwort wird. Esc oder „Später“ legt es weg, die Karte sagt dann, dass eine Frage wartet, und holt es zurück. Steht die Uhr, rückt der Wald neben das Blatt und danach zurück, außer du hast die Karte inzwischen selbst bewegt. Ein weggelegtes Blatt liegt nach dem Laden wieder da
+- **Ablehnen** führt ohne Zwischenschritt in den Kriegsrat. Bei einer Übergabe liegt das Bilanzblatt da, ohne Opferzahlen, weil es keine gibt
+- **Der Stein** lässt sich anklicken und steht ein Jahr nach dem Vertrag als Termin in der Zeitleiste
 
 **Der Krieg im Land**
 - **Kriegskasse** aus dem Haushalt: Sparsam 8, Normal 16, Alles 24 Geld im Monat, nach Steuern und Ausgaben. 20 bleiben immer daheim. Fehlt etwas, kommt an der Front anteilig weniger Geld und Material an. Jeder Krieg beginnt mit Normal. Eine andere Stufe gilt ab der nächsten Zahlung
