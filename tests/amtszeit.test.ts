@@ -200,7 +200,7 @@ describe('Die Wünsche', () => {
   });
   it('strafen nie, wer das Soll erreicht', () => {
     const [p, s] = gewonnen();
-    for (const [gueter, soll] of [[WUNSCH.laeden.soll, 0], [1, 0.25], [0.2, -1], [0, -1]]) { s.politik.gueter = gueter; expect(wunschstand(p, s, 'laeden').wert).toBeCloseTo(soll, 9); }
+    for (const [gueter, soll] of [[WUNSCH.laeden.soll, 0], [1, 0.25], [WUNSCH.laeden.soll - WUNSCH.laeden.spanne, -1], [0, -1]]) { s.politik.gueter = gueter; expect(wunschstand(p, s, 'laeden').wert).toBeCloseTo(soll, 9); }
     s.politik.gesetze.arbeitszeit = 2; delete s.politik.wechsel.arbeitszeit;
     expect(wunschstand(p, s, 'freizeit')).toMatchObject({ ist: 40, soll: 40, wert: 0 });
   });

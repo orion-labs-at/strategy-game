@@ -1145,7 +1145,7 @@ Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 2,5 und bring
 | Ein Dach für alle | Aufbau | Wohnraum für 40 Menschen mehr. Gebaut werden Häuser und, bis die Läden die Hälfte der Güter haben, auch Werke, denn mit vollen Läden werden Häuser größer | 14 |
 | Bessere Häuser | Aufbau | 8 Häuser mehr, die besser sind als Notwohnungen | 16 |
 | Volle Schaufenster | Aufbau, nur bis zum ersten Wahlsieg | 180 Güter herstellen | 14 |
-| Volle Läden | Aufbau, erst nach dem ersten Wahlsieg | 55 von 100 Wünschen im Laden, und das drei Monate lang | 14 |
+| Volle Läden | Aufbau, erst nach dem ersten Wahlsieg | 60 von 100 Wünschen im Laden, und das drei Monate lang | 14 |
 | Licht für alle | Aufbau | 10 Strom mehr als heute | 14 |
 | Volle Teller | Aufbau | 50 Nahrung mehr im Lager als heute | 14 |
 | Warme Stuben | Aufbau, nur April bis Juli | 40 Kohle mehr im Lager als heute | 9 |
@@ -1399,19 +1399,20 @@ Eines je Amtszeit, höchstens drei in einer Partie, und erst wieder nach dem nä
 - **Auskunft am Bauplatz:** Ein Klick auf Baustelle, Fahrbahn oder das fertige Werk zeigt Stufe, Grund für einen Stillstand, Vorteil, Ausgaben und Termin. Dort lässt sich der Bau anhalten und wieder aufnehmen. Beides kostet nichts
 - **Halber Vorteil** nach drei Stufen, der ganze am Ende
 - **Beifall:** je Stufe 1,5 Punkte bei allen, für das fertige Werk 5. Beides klingt ab. Anhalten und Weiterbauen bringt nichts
+- **Stolz:** Steht das Werk, sind alle Gruppen bis zum nächsten Wahltag um 4 Punkte zufriedener. Wer in den ersten acht Monaten beginnt, nimmt das in die Wahl mit. Steht der Kran zu lange still, kommt es zu spät
 - **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Escape legt sie weg wie „Später“. Nach dem Schnitt fährt die Kamera so weit zurück, dass das ganze Werk zu sehen ist, und 18 Sekunden lang legt sich keine Akte darüber, bei jedem Tempo. Auf der Karte wird in jedem Fall gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen
 - **Platz:** höchstens 8 Felder vom Stadtkern, im selben Bezirk, nicht auf Bodenschätzen oder Wegen. Wald wird gerodet. Danach baut dort niemand mehr, auch kein Minister. Gibt es keinen Platz, fehlt nur dieses eine Werk
 - **Regler „Wenig“:** Hast du nach 6 Monaten nichts gewählt, beginnt der Minister für Wirtschaft mit dem günstigsten
 
 ### Was die Leute wollen
 
-Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Monate nach dem ersten Sieg und wächst dann in 6 Monaten auf seine volle Höhe. Wer das Soll erreicht, verliert nichts. Wer mehr schafft, gewinnt noch etwas dazu, höchstens ein Viertel, wenn gar nichts mehr fehlt.
+Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Monate nach dem ersten Sieg und wächst dann in 6 Monaten auf seine volle Höhe. Wer das Soll erreicht, verliert nichts. Wer bei Läden und Bädern mehr schafft, gewinnt noch etwas dazu, höchstens ein Viertel, wenn gar nichts mehr fehlt.
 
 | Wunsch | Ab Monat nach dem Sieg | Soll | Nichts erreicht bei | Punkte Arbeiter, Bauern, Unternehmer |
 |---|---|---|---|---|
-| Volle Läden | 6 | 55 von 100 Wünschen im Laden | 20 von 100 | 28, 12, 19,6 |
+| Volle Läden | 6 | 60 von 100 Wünschen im Laden | 10 von 100 | 24, 10, 17 |
 | Ein Bad in der Wohnung | 14 | 75 von 100 Häusern besser als Notwohnungen | 15 von 100 | 4, 2,4, 0 |
-| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 gut die Hälfte | 20, 4, 0 |
+| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 gut die Hälfte | 32, 8, 0 |
 
 Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor der Wahl bringt es höchstens ein Sechstel.
 
@@ -1420,7 +1421,7 @@ Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balke
 ### Aufgaben nach dem Sieg
 
 - **Volle Läden** löst „Volle Schaufenster“ ab. Gemessen wird, was bei den Leuten ankommt, nicht, was die Werke herstellen. Der Minister baut entlang der Kette, also Fabrik, Stahlwerk oder Erzmine, je nachdem, was gerade fehlt
-- **Einkauf:** Der Weltmarkt liefert dir jetzt bis zu 30 Güter und 14 Stahl im Monat statt 10 und 6. Mit dieser Aufgabe kaufen die Minister dort groß ein und lassen 50 Geld in der Kasse. Ohne sie bleiben sie sparsam. Die Beraterin rät dir dazu, solange weniger als 65 von 100 Wünschen im Laden liegen und mehr als 90 Geld da sind
+- **Einkauf:** Der Weltmarkt liefert dir jetzt bis zu 30 Güter und 14 Stahl im Monat statt 10 und 6. Mit dieser Aufgabe kaufen die Minister dort groß ein und lassen 50 Geld in der Kasse. Ohne sie bleiben sie sparsam. Die Beraterin rät dir dazu, solange weniger als 70 von 100 Wünschen im Laden liegen und mehr als 90 Geld da sind
 - **Eine volle Kasse macht Tempo:** Ab 150 Geld geht jedes Vorhaben in die Aufgabe, nicht nur jedes zweite, und kostet 20 Kraft statt 30. „Ein Dach für alle“ baut dann nur noch Häuser
 - **Noch einmal:** „Volle Läden“ und „Ein Dach für alle“ gibt es schon nach 3 Monaten wieder. Auf dem Knopf steht, ab wann
 
@@ -1513,8 +1514,8 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 
 ### Gewöhnung, Zuzug, Müdigkeit
 
-- **Das ist doch normal:** Die Freude über ein Gesetz bleibt 24 Monate, sinkt dann in 12 Monaten auf ein Fünftel und bleibt dort. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
-- **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 0,6 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
+- **Das ist doch normal:** Die Freude über ein Gesetz bleibt 18 Monate und ist nach 12 weiteren weg. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
+- **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 1 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
 - **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks, jedes erreichte Ziel und jedes gehaltene Wort nimmt einen Punkt zurück
 
 ### Das Urteil der Geschichte
@@ -1543,7 +1544,7 @@ Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. Reicht es bei keine
 | Die Reformer | 4 Stufen bei den Gesetzen | 4 |
 | Die Steine sind weg | 75 von 100 Trümmerfeldern geräumt | 95, bei mindestens 12 am Anfang |
 | Ein Dach für alle | höchstens 7 von 100 ohne Wohnung | 9 |
-| Volle Schaufenster | 80 von 100 Häusern besser als Notwohnungen und die Hälfte der Wünsche im Laden | gleich |
+| Volle Schaufenster | 80 von 100 Häusern besser als Notwohnungen und die Hälfte der Wünsche im Laden | ebenso, aber 60 von 100 Wünschen wie auf dem Wunschzettel |
 | Der volle Geldschrank | 450 Geld in der Kasse | 450 |
 | Alle an einem Tisch | keine Gruppe unter 54 | 55 |
 | Das Land wächst | 65 von 100 Einwohnern mehr | 55 |
@@ -1634,7 +1635,7 @@ Wer gestürzt ist, zählt bei „gewonnen“ als verloren und fehlt im Mittel. B
 
 Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind Regeln, Schnittstelle, Bedienung, Bild und Ton, spielbar über das Startmenü.** Wer später Krieg beginnt und was er im Land auslöst, folgt mit dem Vorlauf. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
 
-**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 106 Gebäude, davon noch eine Ruine, drei Minister, ein Fernsehturm im Bau, eine Armee mit drei Divisionen, Zustimmung 61. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
+**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 117 Gebäude, davon noch zehn Ruinen, drei Minister, ein Fernsehturm im Bau, eine Armee mit drei Divisionen, Zustimmung 61. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
 
 **Karte.** 17 Orte, 12 bei dir und 5 drüben, dazu 33 Strecken und drei Abschnitte: Norden, Donau, Süden. Truppen stehen in Orten und gehen über Strecken.
 
