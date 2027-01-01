@@ -48,6 +48,18 @@ export const EID: Record<MinisterNr, string> = {
   luettjohann: 'Jo.',
   wershoven: 'So wahr mir das Wetter helfe.',
 };
+/** Wer schon bei der letzten Vereidigung dabei war */
+export const EID_NOCHMAL: Record<MinisterNr, string> = {
+  vahrenkamp: 'Ich habe schon geschworen. Können wir weitermachen?',
+  brosig: 'Schaffen wir wieder. Diesmal habe ich es mir aufgeschrieben.',
+  rieblinger: 'Ich schwöre, mich weiter herauszuhalten. Es kostet mich viel Kraft.',
+  oelkers: 'Ich schwöre. Die Feier vom letzten Mal ist noch nicht abgerechnet.',
+  klinkhammer: 'Derselbe Eid. Ich habe ihn trotzdem nachgerechnet.',
+  huesgen: 'Wieder für alle! Wieder im Rahmen der Mittel.',
+  reuschling: 'Satz zwei steht immer noch so da. Ich schwöre.',
+  luettjohann: 'Jo. Wie beim letzten Mal.',
+  wershoven: 'Das Wetter hat geholfen. Ich bleibe dabei.',
+};
 
 /* ---------- Das große Werk ---------- */
 
@@ -100,7 +112,7 @@ export const WERKE = {
     titel: 'Autobahn Hannover Frankfurt', staedte: ['Hannover', 'Frankfurt'], seite: 0, rate: 9, material: { stein: 8, stahl: 3 },
     bau: { bauern: -2, unternehmer: 1 }, vorteil: { tempo: 0.05 },
     stufen: ['Der erste Abschnitt', 'Der zweite Abschnitt', 'Der dritte Abschnitt', 'Der vierte Abschnitt', 'Der letzte Abschnitt'],
-    satz: 'Eine Straße ohne Kreuzung. Links ist zum Überholen, rechts zum Ärgern.', bringt: 'Steht sie, sind bis zur nächsten Wahl alle stolz. Dazu arbeiten alle Betriebe 5 % schneller.', kostet: 'Die Bauern geben Land her und murren.',
+    satz: 'Eine Straße ohne Kreuzung. Links ist zum Überholen, rechts zum Ärgern.', bringt: 'Alle Betriebe arbeiten 5 % schneller.', kostet: 'Die Bauern geben Land her und murren.',
     stimmen: { wirtschaft: 'Lang ist gut.', finanzen: 'Beton hält. Schulden auch.', inneres: 'Dann stehen sie im Stau wenigstens geordnet.' },
     schlagzeile: 'Autobahn eröffnet: In einem Zug von Hannover nach Frankfurt',
   },
@@ -108,7 +120,7 @@ export const WERKE = {
     titel: 'Fernsehturm {stadt}', staedte: ['Stuttgart', 'Frankfurt'], seite: 1, rate: 7, material: { stein: 5, stahl: 4 },
     bau: {}, vorteil: { stimmung: { arbeiter: 2, bauern: 2, unternehmer: 1 } },
     stufen: ['Das Fundament', 'Der Schaft', 'Der Korb', 'Der Mast', 'Die erste Sendung'],
-    satz: 'Oben gibt es Kaffee, unten gibt es Leute, die das unnötig finden.', bringt: 'Steht er, sind bis zur nächsten Wahl alle stolz. Dazu sind alle Gruppen auf Dauer zufriedener.', kostet: 'Sonst nichts.',
+    satz: 'Oben gibt es Kaffee, unten gibt es Leute, die das unnötig finden.', bringt: 'Auf Dauer 2 Punkte bei Arbeitern und Bauern und 1 bei Unternehmern.', kostet: 'Sonst nichts.',
     stimmen: { wirtschaft: 'Hoch ist auch gut.', finanzen: 'Man kann Eintritt nehmen.', inneres: 'Von oben sieht man die Falschparker.' },
     schlagzeile: 'Der Turm steht. {stadt} schaut nach oben',
   },
@@ -116,7 +128,7 @@ export const WERKE = {
     titel: 'Messe {stadt}', staedte: ['Hannover', 'Frankfurt'], seite: 2, rate: 8, material: { stein: 6, stahl: 4 },
     bau: { bauern: -1, unternehmer: 2 }, vorteil: { geld: 10 },
     stufen: ['Das Tor', 'Halle eins', 'Halle zwei', 'Halle drei', 'Der Vorplatz'],
-    satz: 'Die ganze Welt kommt, um zu gucken. Einige kaufen auch.', bringt: 'Steht sie, sind bis zur nächsten Wahl alle stolz. Dazu kommen 10 Geld im Monat.', kostet: 'Die Bauern geben Land her und murren.',
+    satz: 'Die ganze Welt kommt, um zu gucken. Einige kaufen auch.', bringt: '10 Geld im Monat.', kostet: 'Die Bauern geben Land her und murren.',
     stimmen: { wirtschaft: 'Da kann man Sachen zeigen!', finanzen: 'Fremdes Geld ist mir am liebsten.', inneres: 'Zehn Eingänge. Zehn Schlösser.' },
     schlagzeile: 'Messe {stadt} eröffnet. Gäste aus vierzehn Ländern',
   },
@@ -129,7 +141,7 @@ export const WERKTEXTE = {
   offen: 'Seite {n} ist noch leer. Du kannst ein großes Werk beginnen.', leer: 'Eine Seite im Geschichtsbuch ist noch leer', aufschlagen: 'Geschichtsbuch aufschlagen', rat: 'Rat des Kabinetts', ratAllein: 'Rat der Beraterin', zuSpaet: 'Bis zur Wahl wird das nicht mehr fertig.', steht: 'Steht seit',
   /** In der Not und im Krieg schreibt jedes Blatt nur, was ist. */
   nuechtern: { rundfunk: '{werk} ist fertig', schicht: 'Die letzte Schicht ist vorbei: {werk} ist fertig', feld: 'Fertig gebaut: {werk}', boerse: '{werk} ist fertig, die letzte Rate ist bezahlt', flugblatt: '{werk} ist fertig. Es gibt gerade Wichtigeres.' } satisfies Record<Blatt, string>,
-  stolz: 'Stolz: {werk}', band: 'Wer schneidet das Band durch?', nachKrieg: 'Eingeweiht wird nach dem Krieg.', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
+  stolz: 'Stolz: {werk}', stolzDann: 'Ist es fertig, sind alle bis zur nächsten Wahl stolz: {n} Punkte.', stolzJetzt: '{n} Punkte bei allen, bis zur Wahl im {monat}', band: 'Wer schneidet das Band durch?', nachKrieg: 'Eingeweiht wird nach dem Krieg.', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
   naechste: '{name} braucht im {monat}', reicht: 'Davon ist genug im Lager.', zukauf: 'Was fehlt, kauft der Bau dazu, heute für {n} Geld.', halb: 'Die Hälfte davon gibt es schon.', halbAb: 'Die Hälfte gibt es ab Stufe {n}.', haltKostet: 'Kostet nichts. Was steht, bleibt stehen.', schneiden: 'Zur Einweihung',
 };
 /** Wenn das Geld noch für kein Werk reicht: was fehlt und wann es da ist */
@@ -212,9 +224,9 @@ export const WEHRTEXTE = {
   /** Nach einer Abwahl, wenn nur Pflöcke standen */
   geraeumt: 'Das vermessene Feld bei {stadt} wird nicht gebraucht. Die Pflöcke sind weg.',
   umgefallen: 'Umgefallen bei der Armee', kaserne: 'Die Kaserne bei {stadt} ist bezogen.', division: 'Die {n}. Division ist aufgestellt.', wartet: 'Die {n}. Division wartet: {was}',
-  dagegen: 'Die Westmächte sind dagegen: {n} von {noetig}. {hilft}',
+  dagegen: 'Die Westmächte sind noch nicht überzeugt: {n} von 100, nötig sind {noetig}. {hilft}',
   /** Was am meisten hilft */
-  hilft: { presse: 'Sie stören sich an der Aufsicht über die Presse.', wiederaufbau: 'Du hast ihr Wiederaufbauprogramm abgelehnt. Ein gehaltenes Versprechen hilft.', gebrochen: 'Du hast {n} Versprechen gebrochen.', streik: 'Zwölf Monate ohne Streik helfen.' },
+  hilft: { presse: 'Sie stören sich an der Aufsicht über die Presse.', wiederaufbau: 'Du hast ihr Wiederaufbauprogramm abgelehnt. Ein gehaltenes Versprechen hilft.', gebrochen: 'Du hast {n} Versprechen gebrochen. Ein gehaltenes hilft, und nach vier Jahren ist es vergessen.', streik: 'Zwölf Monate ohne Streik helfen.' },
   /** Woraus sich die Zahl ergibt. Mit Minus steht der zweite Satz da. */
   weil: { wiederaufbau: ['Du hast ihr Wiederaufbauprogramm angenommen', 'Du hast ihr Wiederaufbauprogramm abgelehnt'], presse: ['Die Presse ist frei', 'Die Presse steht unter Aufsicht'], streik: ['Seit einem Jahr kein Streik', ''], gehalten: ['Versprechen gehalten', ''], gebrochen: ['', 'Versprechen gebrochen'] },
 };

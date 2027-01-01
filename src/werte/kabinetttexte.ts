@@ -132,6 +132,8 @@ export const AUFGABE = {
   tempo: 'Die Kasse ist voll, das macht Tempo.',
   /** Warum gerade nichts im Angebot ist */
   still: { wahl: 'Bis zur Wahl wird nichts Neues mehr fertig. {name} arbeitet weiter wie bisher.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte. {name} arbeitet weiter wie bisher.' },
+  /** In den letzten Monaten, in denen vor der Wahl noch jemand etwas anfängt */
+  letzte: 'Letzte Gelegenheit vor der Wahl. Bald fängt {name} nichts Neues mehr an.',
   bringt: 'Bringt: Stimmung +{stimmung} im ganzen Land, Treue +{treue}.', umsonst: 'Verfehlt kostet es nichts.', naechste: 'Nächste Aufgabe', spaeter: 'Später', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',
 } as const;
 

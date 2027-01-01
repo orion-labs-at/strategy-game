@@ -143,8 +143,8 @@ export function vollziehe(p: Partie, s: Staat, art: Ereignisart, bezirk: number,
   // Vor dem Druck: Schon die Ausgabe über ein Unglück kommt ohne Anzeige.
   if (w.ernst && !s.kern) s.politik.druck.zaehler.ernst = monat(p);
   druckeEntscheidung(p, s, wahl.schlagzeile ?? w.titel, Object.fromEntries(GRUPPENLISTE.map(g => [g, (stimmung[g] ?? 0) + (hier[g] ?? 0) / Math.max(1, s.bezirke.length / 2)])), s.bezirke.length > 1 ? bezirk : -1, w.ernst, wahl.presse ?? w.presse);
-  const wer = amt && ministerVon(s, amt)?.wer;
-  notiere(p, s, `${satz(w.titel)} ${wer ? `${MINISTER[wer].kurz} hat entschieden` : 'Deine Antwort'}: ${zitat(wahl.name)}.`, 'entscheidung', bezirk, 'beides', wer ? { wer } : {});
+  const wer = amt && ministerVon(s, amt)?.wer, so = wer ? `${MINISTER[wer].kurz} hat entschieden:` : verpasst && s.amtszeit ? 'Du hast nicht geantwortet. Es blieb bei' : 'Deine Antwort:';
+  notiere(p, s, `${satz(w.titel)} ${so} ${zitat(wahl.name)}.`, 'entscheidung', bezirk, 'beides', wer ? { wer } : {});
 }
 
 /* ---------- Gedächtnis ---------- */

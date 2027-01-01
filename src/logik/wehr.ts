@@ -33,8 +33,10 @@ export function setzeDivisionen(s: Staat, n: number): void { if (s.wehr) s.wehr.
 export type Westgrund = keyof typeof T.weil;
 /** Wie viele von 100 bei den Westmächten für eine eigene Armee sind, und warum. Reine Abfrage aus Geschichtsbuch und Gesetzen */
 export function westmaechte(p: Partie, s: Staat): { wert: number; teile: { was: Westgrund; punkte: number; n: number }[] } {
-  const W = WEHR.westen, m = monat(p), zahl = (monate: number, ...anlaesse: Anlass[]): number => p.chronik.filter(x => x.anlass && anlaesse.includes(x.anlass) && m - x.monat < monate).length;
-  const paket = letzteAntwort(p.chronik, 'wiederaufbau'), ruhig = !zahl(W.streikfrei, 'streik', 'streikBauern') && !s.bezirke.some(b => b.streik && b.streik.ab <= m), gehalten = zahl(W.gedaechtnis, 'gehalten'), gebrochen = zahl(W.gedaechtnis, 'gebrochen');
+  const W = WEHR.westen, m = monat(p), war = (monate: number, ...anlaesse: Anlass[]) => p.chronik.filter(x => x.anlass && anlaesse.includes(x.anlass) && m - x.monat < monate);
+  // Ein Versprechen vor der Wahl steht zweimal in der Chronik: wenn es eingelöst ist und bei der Prüfung ein Jahr danach. Hier zählt es einmal.
+  const worte = (wie: 'gehalten' | 'gebrochen'): number => { const l = war(W.gedaechtnis, wie); return new Set(l.map((x, i) => x.was ?? i)).size; };
+  const paket = letzteAntwort(p.chronik, 'wiederaufbau'), ruhig = !war(W.streikfrei, 'streik', 'streikBauern').length && !s.bezirke.some(b => b.streik && b.streik.ab <= m), gehalten = worte('gehalten'), gebrochen = worte('gebrochen');
   const teile = ([
     { was: 'presse', punkte: W.presse[s.politik.gesetze.presse], n: 1 }, { was: 'wiederaufbau', punkte: paket ? W.wiederaufbau[paket.nr] : 0, n: 1 }, { was: 'streik', punkte: ruhig ? W.ohneStreik : 0, n: 1 },
     { was: 'gehalten', punkte: W.gehalten * gehalten, n: gehalten }, { was: 'gebrochen', punkte: W.gebrochen * gebrochen, n: gebrochen },

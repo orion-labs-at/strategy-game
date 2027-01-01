@@ -839,14 +839,14 @@ export const EREIGNISSE = {
     sonst: 'Noch gibt es genug Hände im Land. Bald nicht mehr. Aus halb Europa schreiben welche, die arbeiten wollen. „Ich kann sie morgen herholen. Aber fragen Sie mich nicht, wo sie schlafen sollen.“',
     anzeichen: 'Vor den Werkstoren hängen Zettel: Wir stellen ein.', reift: null,
     wahlen: [
-      { name: 'Erst Wohnungen, dann Leute', text: 'Die Betriebe warten. Die Mieter auch, aber kürzer.', schlagzeile: 'Regierung: Erst bauen, dann anwerben', folgen: { stimmung: { arbeiter: 3, bauern: 1, unternehmer: -7 }, tempo: { mehr: -0.03, monate: 18 } } },
+      { name: 'Erst Wohnungen, dann Leute', text: 'Erst einmal kommt niemand. Die Betriebe murren und werden langsamer.', schlagzeile: 'Regierung: Erst bauen, dann anwerben', folgen: { stimmung: { arbeiter: 3, bauern: 1, unternehmer: -7 }, tempo: { mehr: -0.03, monate: 18 } } },
       { name: 'Die Betriebe sollen sie holen', text: 'Sie kommen schnell. Wohnen müssen sie irgendwo.', schlagzeile: 'Betriebe holen Arbeitskräfte ins Land', folgen: { suchende: 14, stimmung: { arbeiter: -6, unternehmer: 7 }, tempo: { mehr: 0.05, monate: 18 } } },
-      { name: 'Holen und gleich für sie bauen', text: 'Das Teuerste und das Vernünftigste.', schlagzeile: 'Neue Kollegen, neue Häuser: Land wirbt Arbeitskräfte an', folgen: { geld: -90, vorrat: { holz: -20, stein: -12 }, suchende: 8, stimmung: { arbeiter: 1, bauern: -3, unternehmer: 5 }, tempo: { mehr: 0.05, monate: 24 } } },
+      { name: 'Holen und gleich für sie bauen', text: 'Das Teuerste. Dafür suchen danach weniger Leute eine Wohnung.', schlagzeile: 'Neue Kollegen, neue Häuser: Land wirbt Arbeitskräfte an', folgen: { geld: -90, vorrat: { holz: -20, stein: -12 }, suchende: 8, stimmung: { arbeiter: 1, bauern: -3, unternehmer: 5 }, tempo: { mehr: 0.05, monate: 24 } } },
     ],
   },
   aufschwung: {
     umfang: 'land', titel: 'Es ist Kuchen übrig', wo: -1, absender: { name: 'Traudel Wiesinger', amt: 'Köchin im Kabinettshaus', ort: 'Bonn' },
-    text: 'Zum ersten Mal ist am Ende des Monats etwas übrig. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
+    text: 'Es geht aufwärts, und alle merken es. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
     sonst: 'Noch ist nichts übrig, aber alle reden schon davon, wer es bekommt. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
     anzeichen: 'In Bonn wird darüber geredet, wem der Aufschwung gehört.', reift: null,
     wahlen: [
@@ -860,14 +860,14 @@ export const EREIGNISSE = {
     text: 'Die Westmächte fragen, ob das Land sich selbst verteidigen will. An jedem Küchentisch wird darüber geredet, und an vielen wird dann lange geschwiegen.',
     anzeichen: 'Die Westmächte beraten in Bonn hinter geschlossenen Türen. Es geht um Soldaten.', reift: null,
     wahlen: [
-      { name: 'Später', text: 'Du kannst es dir jederzeit anders überlegen.', schlagzeile: 'Armeefrage bleibt offen', folgen: { stimmung: { arbeiter: 1, unternehmer: -2 } },
+      { name: 'Später', text: 'Ja sagen kannst du auch später noch, im Haushalt.', schlagzeile: 'Armeefrage bleibt offen', folgen: { stimmung: { arbeiter: 1, unternehmer: -2 } },
         presse: { schicht: 'In den Kantinen wird weiter darüber geredet, leiser als sonst', feld: 'Auf den Höfen ist man froh über jeden Monat ohne Antwort', boerse: 'Die Regierung wartet. Die Westmächte warten auch, aber nicht gern' } },
-      { name: 'Nein', text: 'Das Geld geht in Häuser. Die Westmächte bleiben, und mit ihnen ihre Rechnung.', schlagzeile: 'Nein zur eigenen Armee', folgen: { stimmung: { arbeiter: 5, bauern: 2, unternehmer: -7 } },
-        presse: { schicht: 'Vor den Werkstoren wird wenig geredet. Viele atmen auf', feld: 'Die Jungen bleiben auf dem Hof', boerse: 'Wer sich schützen lässt, darf nicht mitreden' } },
+      { name: 'Nein', text: 'Es bleibt, wie es ist. Viele atmen auf, die Unternehmer nicht.', schlagzeile: 'Nein zur eigenen Armee', folgen: { stimmung: { arbeiter: 5, bauern: 2, unternehmer: -7 } },
+        presse: { schicht: 'Vor den Werkstoren wird wenig geredet. Viele atmen auf', feld: 'Die Jungen bleiben auf dem Hof', boerse: 'Die Aufträge des Westens gehen jetzt an andere' } },
       { name: 'Ja, nur Freiwillige', text: 'Teurer. Wer kommt, will kommen.', schlagzeile: 'Ja zur Armee: Es sollen Freiwillige sein', westen: true, folgen: { geld: -60, stimmung: { arbeiter: -4, bauern: -1, unternehmer: 4 }, laufend: { stimmung: { arbeiter: -0.5, unternehmer: 1.5 }, monate: 24 } },
-        presse: { schicht: 'Wieder Uniformen im Land. Viele schweigen, einige melden sich', feld: 'Wer geht, fehlt bei der Ernte. Wenigstens geht keiner, der nicht will', boerse: 'Eine kleine Armee, teuer bezahlt. Der Westen schickt Aufträge' } },
+        presse: { schicht: 'Wieder Uniformen im Land. Viele schweigen, einige melden sich', feld: 'Wer geht, fehlt bei der Ernte. Wenigstens geht keiner, der nicht will', boerse: 'Eine Armee aus Freiwilligen, teuer bezahlt. Der Westen schickt Aufträge' } },
       { name: 'Ja, mit Wehrpflicht', text: 'Alle jungen Männer dienen ein Jahr. Die Westmächte sind zufrieden, viele Mütter nicht.', schlagzeile: 'Ja zur Armee: Die Wehrpflicht kommt', westen: true, folgen: { geld: -30, stimmung: { arbeiter: -5, bauern: -3, unternehmer: 6 }, laufend: { stimmung: { arbeiter: -0.5, unternehmer: 2.5 }, monate: 24 } },
-        presse: { schicht: 'Ein Jahr für jeden Sohn. In den Küchen brennt heute lange Licht', feld: 'Wer pflügt, wenn die Jungen marschieren?', boerse: 'Die Westmächte sind zufrieden. Der Westen schickt Aufträge' } },
+        presse: { schicht: 'Ein Jahr für jeden Sohn. In den Küchen brennt heute lange Licht', feld: 'Zur Ernte fehlen bald auf vielen Höfen zwei Hände', boerse: 'Die Westmächte sind zufrieden. Der Westen schickt Aufträge' } },
     ],
   },
 } as const satisfies Record<string, Ereigniswerte>;

@@ -42,7 +42,7 @@ export { amtVon, bewerber, eigenerStil, ernennungsProblem, nochDeine, staedteBei
 export { aktenrat, freiePlaetze, fuersprache, reihung } from './akten';
 export { anlass, istThema, kriegszeit, themenplan } from './themen';
 export { dauersaldo } from './landrat';
-export { angebote, aufgabentext, auftragsproblem, bringt, dringlich, geschafft, kasseVoll, rueckstand, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
+export { angebote, aufgabentext, auftragsproblem, baldZuSpaet, bringt, dringlich, geschafft, kasseVoll, rueckstand, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
 export { hausstil, innenstadtBauten, innenstadtProblem, offeneStaedte, stadtgesicht, type Stadtgesicht } from './innenstadt';
 export { aerger, jahreswetter, lagewerte, type Jahreswetter } from './lagewerte';
 export { bestand } from './chronik';

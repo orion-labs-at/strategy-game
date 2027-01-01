@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
+  aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
   letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
@@ -41,6 +41,8 @@ export interface Stuhlansicht {
   angebote: Angebot[];
   /** Warum es gerade nichts zu vergeben gibt: Die Wahl ist zu nah, oder es fehlt nichts */
   still: 'wahl' | 'nichts' | null;
+  /** Alles, was jetzt noch geht, ist in zwei Monaten vor der Wahl nicht mehr zu schaffen. */
+  letzte: boolean;
   /** Hier gab es noch nie eine Aufgabe. */
   anfang: boolean;
   /** Dein Versprechen an das Land, wenn es in dieses Amt fällt, mit dem Stand von heute */
@@ -107,7 +109,7 @@ function stuhl(p: Partie, s: Staat, amt: Amt, drang: Aufgabe[]): Stuhlansicht {
     treue: Math.round(x?.treue ?? 0), trend: x ? richtung(p, x) : 0, laune: wie, gesicht: verlor && (wie === 'gut' || wie === 'ruhig') ? 'schlecht' : wie, gruende: x?.gruende.map(({ text, wert, monat }) => ({ text, wert, monat })) ?? [],
     brief: !x && !!buch[0] && buch[0].art === 'person' && buch[0].text.endsWith('wirft hin.') && m - buch[0].monat <= NEULICH, aufgabe: x && aufgabe(p, s, amt, x),
     angebote: x ? frei.map(a => ({ was: a.was, ...aufgabentext(s, a), bis: datum(a.bis), kosten: a.geld, urteil: urteil(a, a.was), satz: urteilssatz(s, a, x, a.was), bringt: fuelle(AUFGABE.bringt, { stimmung: String(bringt(a.was)).replace('.', ','), treue: TREUEGRUENDE.geschafft.wert }), wichtig: a.was === vorn, aktion: { art: 'auftrag', amt, was: a.was, ...(a.bezirk !== undefined && { bezirk: a.bezirk }) } })) : [],
-    still: !x || frei.length ? null : !p.frei && s.politik.wahl - m <= WAHLNAH ? 'wahl' : 'nichts', anfang: !!x && !x.aufgabe && !buch.some(e => e.wer === wer && e.art === 'aufgabe'), wort: x ? wort(p, s, amt) : null,
+    still: !x || frei.length ? null : !p.frei && s.politik.wahl - m <= WAHLNAH ? 'wahl' : 'nichts', letzte: frei.length > 0 && frei.every(a => baldZuSpaet(p, s, a.was)), anfang: !!x && !x.aufgabe && !buch.some(e => e.wer === wer && e.art === 'aufgabe'), wort: x ? wort(p, s, amt) : null,
     richtlinien: x ? RICHTLINIENLISTE.filter(r => RICHTLINIEN[r].amt === amt).map(was => { const an = x.richtlinien.includes(was); return { was, name: RICHTLINIEN[was].name, text: RICHTLINIEN[was].text, an, aktion: { art: 'richtlinie', amt, was, an: !an } }; }) : [],
     frage: x?.frage ? { text: x.frage.text, grund: x.frage.grund, geld: x.frage.geld, ja: { art: 'ministerfrage', amt, ja: true }, nein: { art: 'ministerfrage', amt, ja: false } } : null,
     bedingung: x && bedingung(p, x), geheimnis: x?.bekannt ? geheimnis(x) : null,

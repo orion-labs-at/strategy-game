@@ -2,7 +2,7 @@
 
 export const ARMEEBLATT = {
   dafuer: 'Dafür', dagegen: 'Dagegen', antwort: 'Deine Antwort',
-  westen: 'Die Westmächte', stand: '{n} von 100 sind für eine eigene Armee. Für ein Ja braucht es {noetig}.', anfang: 'Ausgangslage', marke: '{n} nötig',
+  westen: 'Die Westmächte', stand: ['Sie sind noch nicht überzeugt: {n} von 100, nötig sind {noetig}.', 'Sie sind überzeugt: {n} von 100, nötig sind {noetig}.'], anfang: 'Ausgangslage', marke: '{n} nötig',
   waehle: 'Wähl eine Antwort', nimm: 'Ich antworte: {antwort}', weglegen: 'Brief weglegen', zurueck: 'Es bleibt, wie es ist',
   uhr: 'Die Uhr steht so lange.', frist: 'Ohne Antwort gilt {antwort}.',
   /** Ein Ja, nachdem schon geantwortet ist. Das Blatt ist dasselbe, geschrieben hat niemand. */
@@ -18,6 +18,8 @@ export const ARMEEZEILE = {
     laeuft: 'Die {n}. von {soll} kommt im {datum} und kostet {geld} Geld und {stahl} Stahl.', wartet: 'Die {n}. von {soll} wartet. {was}', ruht: 'Der Aufbau ruht. Die {n}. von {soll} kommt erst, wenn es weitergeht.',
     krieg: 'Solange geschossen wird, kommt keine dazu.', fertig: 'Der Aufbau ist abgeschlossen.', schluss: 'Mehr werden es nicht.',
   },
+  /** Steht im Haushalt, solange geschossen wird */
+  kriegskasse: 'Der Krieg läuft über eine eigene Kriegskasse und steht nicht in diesem Haushalt.',
   anhalten: 'Anhalten', weiter: 'Weiter aufbauen', angehalten: 'Der Aufbau der Armee ruht. Was steht, kostet und bringt weiter.', weitergeht: 'Der Aufbau der Armee geht weiter.',
 };
 

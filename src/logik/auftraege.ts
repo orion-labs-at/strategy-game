@@ -101,6 +101,9 @@ export function auftragsproblem(p: Partie, s: Staat, amt: Amt, was: Aufgabe, bez
   return bezirk !== undefined && MIT_BEZIRK.includes(was) && !s.bezirke[bezirk] ? 'Diesen Bezirk gibt es nicht.' : null;
 }
 
+/** In zwei Monaten reicht die Zeit bis zur Wahl für diese Aufgabe nicht mehr. */
+export const baldZuSpaet = (p: Partie, s: Staat, was: Aufgabe): boolean => !p.frei && s.politik.wahl - 1 - (monat(p) + 2) < AUFGABEN[was].monate * R.mindestfrist;
+
 /** Menschen, die keine Stelle finden */
 export const ohneArbeit = (p: Partie, s: Staat): number => bezirkslage(p, s.nr).reduce((n, b) => n + Math.max(0, b.kraefte - b.stellen), 0);
 

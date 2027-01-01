@@ -37,6 +37,9 @@ export class Zeitleiste {
     kasten.addEventListener('keydown', e => { if (e.key === 'Escape' && this.auf >= 0) { e.stopPropagation(); this.schlage(-1); } });
   }
 
+  get offen(): boolean { return this.auf >= 0; }
+  klappZu(): void { if (this.offen) this.schlage(-1); }
+
   aktualisiere(): void { if (!this.gedrueckt()) this.male(); }
 
   private male(): void {

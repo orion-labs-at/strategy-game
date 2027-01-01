@@ -98,6 +98,7 @@ export function richteEingabeEin(leitstand: Leitstand): void {
     else if (['1', '2', '3'].includes(e.key)) leitstand.setzeTempo(Number(e.key) - 1);
     else if (e.key === 'Escape') {
       if (leitstand.bauTyp) leitstand.waehleBau(null);
+      else if (leitstand.zeitleiste.offen) leitstand.zeitleiste.klappZu();
       else if (leitstand.warum.wert) leitstand.warum.zeige(null);
       else if (leitstand.akte.offen) leitstand.akte.verschiebe();
       else if (leitstand.markt.offen) leitstand.schalteHandel(false);

@@ -97,6 +97,7 @@ export class Leitstand {
   /** Der Krieg auf der Landkarte. Die Bedienung lädt erst, wenn es einen gibt. */
   readonly krieg = new Kriegstor(this);
   readonly berater: Berater;
+  readonly zeitleiste: Zeitleiste;
   readonly leiste: Kabinettsleiste;
   readonly bericht: Lagebericht;
   /** Akte mit der offenen Entscheidung. Der Schreibtisch schlägt sie gezielt auf. */
@@ -184,7 +185,7 @@ export class Leitstand {
     this.bericht = new Lagebericht(this);
     this.ton = new Ton(this);
     this.gefecht = new Gefechtstor(this);
-    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Werktafel(this), new Armeetafel(this), this.einweihung, this.depeschen, this.berater, this.leiste, this.krieg, new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
+    this.anzeigen = [this.kurioses, this.staat, this.welt, this.markt, new Kopfleiste(this), new Baumenue(this), new AuskunftKasten(this), new Werktafel(this), new Armeetafel(this), this.einweihung, this.depeschen, this.berater, this.leiste, this.krieg, this.zeitleiste = new Zeitleiste(this), this.bericht, this.post, this.titelblatt, this.warum, this.akte, this.ende, this.menue, this.ton];
     this.stelleEin({});
   }
 

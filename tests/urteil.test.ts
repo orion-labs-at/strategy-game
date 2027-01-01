@@ -79,7 +79,7 @@ describe('Der Titel', () => {
     expect(zweite(mangel('hunger', 'kaelte', 'hunger')).titel).toBe('teller');
     expect(schreibe(mangel('hunger', 'kaelte', 'hunger'))[0].titel).toBe('verwaltet');
   });
-  it('gibt später „Ein Dach für alle“, auch wenn dafür viele Häuser nötig waren', () => {
+  it('gibt später „Kaum einer ohne Dach“, auch wenn dafür viele Häuser nötig waren', () => {
     const viele = (_: Partie, s: Staat): void => { s.urteile![0].bestand.wohnungen = [0, 0, 0]; for (const b of s.bezirke) b.suchende = 0; s.werke = [{ was: 'messe', feld: 0, seit: 32, stand: 40, stufen: [4, 8, 12, 16, 72], fertig: 72 } as never]; };
     const haeuser = zweite((p, s) => { viele(p, s); s.bezirke[0].suchende = 400; }), u = zweite(viele), zahl = u.bestand.wohnungen.reduce((n, x) => n + x, 0);
     expect(zahl / URTEILE.baumeister.ab[1] + URTEILSREGEL.werk).toBeGreaterThan(1 + URTEILE.dach.ab[1] * URTEILSREGEL.dach[0]);
@@ -131,6 +131,15 @@ describe('Die Gründe', () => {
     const [u] = schreibe(p => { p.anfang.einwohner = 250; wort(p, 'gebrochen'); });
     expect(u.titel).toBe('waechst');
     expect(u.gruende.filter(g => g.ton === 'schlecht').map(g => g.text)).toEqual(['Versprochen und gebrochen: Volle Speisekammern.']);
+  });
+  it('nennen ab der zweiten Amtszeit Hunger im ganzen Land und den teuersten Posten der Wahl', () => {
+    const spaeter = (aendern: (p: Partie, s: Staat) => void): Urteil => { const [, p, s] = schreibe(); p.takt += 48 * JE; aendern(p, s); schreibeUrteil(p, s, 'sieg'); return s.urteile![1]; };
+    const hunger = (p: Partie): void => { eintrag(p, monat(p) - 10, 'hunger'); p.chronik.at(-1)!.bezirk = -1; }, wahl = (zahl: number) => (p: Partie, s: Staat): void => { s.politik.letzteWahl = { monat: monat(p), anteil: 51, bezirke: [], gewonnen: [], lehre: '', rechnung: { grundwert: 50, gruende: [['Volle Töpfe', 6], ['Leere Läden', zahl]], unterwegs: 0, tag: 0 } } as never; };
+    expect(spaeter(hunger).gruende.map(g => g.text)).toContain(GRUENDE.hunger);
+    expect(schreibe(hunger)[0].gruende.map(g => g.text)).not.toContain(GRUENDE.hunger);
+    expect(spaeter(wahl(-7)).gruende).toContainEqual(expect.objectContaining({ text: 'Am Wahltag kostete nichts so viele Stimmen wie „Leere Läden“.', ton: 'schlecht' }));
+    expect(spaeter(wahl(-2)).gruende.map(g => g.text).join()).not.toContain('Am Wahltag');
+    expect(schreibe(wahl(-7))[0].gruende.map(g => g.text).join()).not.toContain('Am Wahltag');
   });
   it('zählen ein Gesetz nicht, dessen Anfang niemand mehr kennt', () => {
     const [u] = schreibe((p, s) => { beschluss(p, s, 9, 'wohnungsbau', 1, 'Förderung für neue Wohnungen'); beschluss(p, s, 12, 'wohnungsbau', 0, 'Der Markt baut die Wohnungen'); });

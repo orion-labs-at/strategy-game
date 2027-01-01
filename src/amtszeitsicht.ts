@@ -6,9 +6,9 @@ import {
   angebote, auftragsproblem, bandfrist, darfScherzen, datum, divisionProblem, feldzugVon, imKrieg, kasernenbau, kommtAn, laufendesWerk, ministerVon, monat, punkteText, quadrat, saldo, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wiederRuhigAb, wortGilt, wunschpreis, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
-import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKGELD, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, WUNSCHZETTEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
+import { AMTSTHEMEN, ANTRITT, DANK, EID, EID_NOCHMAL, EINWEIHUNG, REDNERLISTE, WEHR, WERKGELD, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, WUNSCHZETTEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
 import { AEMTER, AMTLISTE, MINISTER, type Amt, type Aufgabe, type MinisterNr } from './werte/kabinett';
-import { GESETZLISTE, gesetzwerte, GRUPPENLISTE, VERSPRECHEN } from './werte/politik';
+import { GESETZLISTE, gesetzwerte, GRUPPENLISTE, VERSPRECHEN, WAHL } from './werte/politik';
 import { SPIELER } from './werte/staaten';
 import { fuelle, imBezirk } from './werte/themen';
 import { WAREN } from './werte/waren';
@@ -81,6 +81,8 @@ export interface Werkbild {
   bezahlt: number; rate: number;
   /** Was es bringt, und wie viel davon schon gilt: 0, die Hälfte oder alles */
   bringt: string; gilt: number;
+  /** Was der Stolz bringt: solange gebaut wird, was er bringen wird, danach nur, solange er anhält */
+  stolz: string | null;
   /** Die nächste Stufe, die Material braucht, ab wann und wie viel. null, wenn keine mehr kommt */
   naechste: { name: string; ab: string; stoff: Stufenstoff } | null;
   /** Warum der Kran steht, oder null */
@@ -161,7 +163,7 @@ export function amtszeit(p: Partie): Amtszeitansicht | null {
     wort: a.wort ? { titel: VERSPRECHEN[a.wort.was].titel, bis: datum(a.wort.bis), steht: wortGilt(p, s, a.wort) } : null,
     themenOffen: AMTSTHEMEN.length - a.themen.filter(t => t.wahl !== undefined).length,
     feldBeiBremen: feld && { feld: feld.feld, steht: feld.steht },
-    minister: AMTLISTE.map(amt => { const x = ministerVon(s, amt); return { amt, name: x ? MINISTER[x.wer].kurz : '', person: x?.wer ?? null, satz: !x ? ANTRITT.keiner : x.treue < ANTRITT.treueUnter ? ANTRITT.untreu : EID[x.wer] }; }),
+    minister: AMTLISTE.map(amt => { const x = ministerVon(s, amt); return { amt, name: x ? MINISTER[x.wer].kurz : '', person: x?.wer ?? null, satz: !x ? ANTRITT.keiner : x.treue < ANTRITT.treueUnter ? ANTRITT.untreu : (x.seit <= a!.seit - WAHL.alle && a!.nr > 2 ? EID_NOCHMAL : EID)[x.wer] }; }),
   };
 }
 
@@ -177,7 +179,7 @@ export function werkangebot(p: Partie): Werkangebot[] {
   return werkwahlProblem(p, s) ? [] : WERKLISTE.map(was => {
     const w = werkwerte(was), platz = werkplatz(p, was), stadt = platz?.stadt ?? w.staedte[0], da = s.werke?.find(x => x.was === was)?.fertig, grund = werkProblem(p, s, was, platz), fehlt = w.rate + WERKREGEL.reserve - s.geld;
     return {
-      was, steht: da === undefined ? null : datum(da), titel: fuelle(w.titel, { stadt }), ort: w.seite ? stadt : w.staedte.join(' nach '), satz: witzig ? w.satz : '', bringt: w.bringt, kosten: w.kostet, rate: w.rate, stoff: stufenstoff(p, was), fertig: datum(m + WERKREGEL.monate), vorDerWahl: m + WERKREGEL.monate < s.politik.wahl,
+      was, steht: da === undefined ? null : datum(da), titel: fuelle(w.titel, { stadt }), ort: w.seite ? stadt : w.staedte.join(' nach '), satz: witzig ? w.satz : '', bringt: `${w.bringt} ${fuelle(WERKTEXTE.stolzDann, { n: WERKREGEL.stolz })}`, kosten: w.kostet, rate: w.rate, stoff: stufenstoff(p, was), fertig: datum(m + WERKREGEL.monate), vorDerWahl: m + WERKREGEL.monate < s.politik.wahl,
       grund: grund && platz && da === undefined && fehlt > 0 ? `${grund} ${geldaussicht(p, s, fehlt)}` : grund, rat: was === rat && !grund, guenstig: was === rat && !!grund, stimmen: witzig ? AMTLISTE.flatMap(amt => { const x = ministerVon(s, amt); return x ? [{ amt, person: x.wer, satz: w.stimmen[amt] }] : []; }) : [],
     };
   });
@@ -187,8 +189,10 @@ function werkbild(p: Partie, w: Grosswerk): Werkbild {
   const { bringt, rate, seite, stufen } = werkwerte(w.was), stufe = werkstufe(w), steht = w.fertig !== undefined, offen = steht && !w.redner && !p.frei, ruht = steht ? null : p.frei ? WERKTEXTE.frei : w.halt ? WERKTEXTE.halt : w.ruht ? WERKTEXTE.kasse : null;
   // Zu Beginn einer Stufe wartet der Bau auf ihr eigenes Material, danach auf das der nächsten.
   const rest = (STUFENMONATE - w.stand % STUFENMONATE) % STUFENMONATE, dann = stufe + (rest ? 1 : 0);
+  const s = spieler(p), stolz = s.nachwirkung.find(x => x.werk === w.was && x.text === fuelle(WERKTEXTE.stolz, { werk: werktitel(w) }) && x.bis > monat(p));
   return {
     was: w.was, titel: werktitel(w), stadt: werkstadt(w), feld: w.feld, felder: quadrat(w.feld, seite), fortschritt: w.stand / WERKREGEL.monate, stufe, stufenname: stufen[Math.min(stufe, WERKREGEL.stufen - 1)], bezahlt: Math.round(w.bezahlt), rate,
+    stolz: p.frei ? null : !steht ? fuelle(WERKTEXTE.stolzDann, { n: WERKREGEL.stolz }) : stolz ? fuelle(WERKTEXTE.stolzJetzt, { n: WERKREGEL.stolz, monat: datum(stolz.bis) }) : null,
     bringt, gilt: steht ? 1 : stufe >= WERKREGEL.halbAb ? 0.5 : 0, naechste: steht || p.frei || dann >= WERKREGEL.stufen ? null : { name: stufen[dann], ab: datum(monat(p) + rest + 1), stoff: stufenstoff(p, w.was) }, ruht, halt: !!w.halt,
     fertig: steht ? datum(w.fertig!) : ruht ? null : datum(monat(p) + WERKREGEL.monate - w.stand), einweihen: offen && !imKrieg(p), wartet: offen && imKrieg(p), redner: w.redner ?? null,
   };

@@ -2,7 +2,7 @@ import { WUNSCH } from './amtszeit';
 import type { Aufgabe } from './kabinett';
 
 /** Woraus ein Grund kommen kann. Was mit einem Tag verbunden ist, heißt Ereignis, der Rest ist Bilanz am letzten Tag. */
-export type Quelle = 'sturm' | 'krieg' | 'opfer' | 'rueckhalt' | 'not' | 'gebrochen' | 'gehalten' | 'streik' | 'abgewendet' | 'presse' | 'gesetz' | 'werk' | 'stufen' | 'raeumung' | 'aufbau' | 'aufgabe' | 'aerger' | 'antwort' | 'steuer' | 'wahl' | 'haeuser' | 'bessere' | 'truemmer' | 'dach' | 'gueter' | 'kasse' | 'tisch' | 'einwohner' | 'arbeit';
+export type Quelle = 'sturm' | 'krieg' | 'opfer' | 'rueckhalt' | 'not' | 'gebrochen' | 'posten' | 'gehalten' | 'streik' | 'abgewendet' | 'presse' | 'gesetz' | 'werk' | 'stufen' | 'raeumung' | 'aufbau' | 'aufgabe' | 'aerger' | 'antwort' | 'steuer' | 'wahl' | 'haeuser' | 'bessere' | 'truemmer' | 'dach' | 'gueter' | 'kasse' | 'tisch' | 'einwohner' | 'arbeit';
 export interface Urteilswerte {
   titel: string;
   /** Hilft kein Bauwerk mehr: Trifft er zu, gewinnt der erste der Liste. */
@@ -33,8 +33,8 @@ export const URTEILE = {
   baumeister: { titel: 'Die Baumeister', ab: [22, 18], satz: 'Es fehlten Dächer, und es wurden Dächer.', witz: 'Bei der Rede war es windig, darum ist sie nicht überliefert.', aus: ['haeuser', 'werk', 'stufen', 'aufgabe', 'aufbau'], aufgaben: ['wohnungen'] },
   reformer: { titel: 'Die Reformer', ab: [4, 4], satz: 'Es änderte sich so viel, dass die Formulare nicht nachkamen.', aus: ['gesetz'] },
   steine: { titel: 'Die Steine sind weg', ab: [0.75, 0.95], satz: 'Wo Trümmer lagen, war wieder Platz.', witz: 'Die Kinder waren dagegen.', aus: ['truemmer', 'aufgabe', 'raeumung', 'aufbau'], aufgaben: ['raeumen'] },
-  dach: { titel: 'Ein Dach für alle', ab: [0.07, 0.09], satz: 'Wer eine Wohnung suchte, fand meistens eine.', witz: 'Wer eine schöne suchte, suchte länger.', aus: ['dach', 'aufgabe', 'gesetz', 'haeuser'], aufgaben: ['wohnungen'] },
-  schaufenster: { titel: 'Volle Schaufenster', ab: [0.8, 0.8], satz: 'Vorher fragte man, ob es etwas gibt. Danach fragte man, welche Sorte.', aus: ['gueter', 'aufgabe', 'bessere', 'aufbau'], aufgaben: ['laeden', 'guteHaeuser', 'gueter'] },
+  dach: { titel: 'Kaum einer ohne Dach', ab: [0.07, 0.09], satz: 'Wer eine Wohnung suchte, fand meistens eine.', witz: 'Wer eine schöne suchte, suchte länger.', aus: ['dach', 'aufgabe', 'gesetz', 'haeuser'], aufgaben: ['wohnungen'] },
+  schaufenster: { titel: 'Volle Läden', ab: [0.8, 0.8], satz: 'Vorher fragte man, ob es etwas gibt. Danach fragte man, welche Sorte.', aus: ['gueter', 'aufgabe', 'bessere', 'aufbau'], aufgaben: ['laeden', 'guteHaeuser', 'gueter'] },
   geldschrank: { titel: 'Der volle Geldschrank', ab: [450, 450], satz: 'Am Ende lag viel Geld da. Es lag sehr ordentlich.', aus: ['kasse', 'aufgabe', 'steuer', 'antwort'], aufgaben: ['kasse', 'polster', 'ausfuhr'] },
   tisch: { titel: 'Alle an einem Tisch', ab: [54, 55], satz: 'Arbeiter, Bauern und Unternehmer saßen zusammen.', witz: 'Die Bauern hatten das Essen dabei.', aus: ['tisch', 'abgewendet', 'aufgabe', 'gesetz'], aufgaben: ['keinStreik', 'bezirk'] },
   waechst: { titel: 'Das Land wächst', ab: [0.65, 0.55], satz: 'Viele kamen, und sie blieben.', aus: ['einwohner', 'aufgabe', 'haeuser', 'aufbau'], aufgaben: ['wohnungen'] },
@@ -52,16 +52,17 @@ export const URTEILSREGEL = {
   /** So viele Einträge schwerer Not machen aus einer Amtszeit eine Zeit der Not. */ not: 2,
   /** Ab der zweiten Amtszeit reichen auch so viele Meldungen von Hunger und Kälte, schwere zählen anderthalbfach. */ meldungen: 3,
   /** So viel bringt ein fertiges Werk den Baumeistern */ werk: 0.3,
+  /** So viele Punkte muss der teuerste Posten der Wahl gekostet haben, damit er gegen die Amtszeit spricht. */ posten: -4,
   /** Mit weniger Trümmerfeldern am Anfang ist Räumen keine Leistung. */ truemmer: 12,
-  /** Je Anteil unter der Grenze steigt der Wert von „Ein Dach für alle“, später steiler, weil sonst immer die Baumeister gewinnen. */ dach: [6, 18],
-  /** Volle Schaufenster: so viel von dem, was die Leute wollen, muss im Laden liegen, ab der zweiten Amtszeit so viel wie auf dem Wunschzettel. Geteilt wird durch `schaufenster`. */ gueter: [0.5, WUNSCH.laeden.soll], schaufenster: [1.3, 1.4],
+  /** Je Anteil unter der Grenze steigt der Wert von „Kaum einer ohne Dach“, später steiler, weil sonst immer die Baumeister gewinnen. */ dach: [6, 18],
+  /** Volle Läden: so viel von dem, was die Leute wollen, muss im Laden liegen, ab der zweiten Amtszeit so viel wie auf dem Wunschzettel. Geteilt wird durch `schaufenster`. */ gueter: [0.5, WUNSCH.laeden.soll], schaufenster: [1.3, 1.4],
   /** So viele Punkte unter der Hälfte heißen noch „Knapp daneben“. */ knapp: 2,
   /** Gründe: so viele für einen Titel, für einen ernsten mit allem, was dazugehört, und so viele dagegen */ dafuer: 2, ernst: 3, dagegen: 1,
   /** Ab so vielen von hundert ohne Wohnung spricht das gegen eine Amtszeit. */ ohneWohnung: 0.1,
 };
 
 /** Was gegen einen guten Titel spricht, und was gegen einen schweren. Das Erste, was zutrifft, steht im Buch. */
-export const EINWAENDE = { gut: ['wahl', 'not', 'gebrochen', 'streik', 'aerger', 'truemmer', 'dach'], schwer: ['werk', 'gehalten', 'haeuser', 'gesetz'] } as const satisfies Record<string, readonly Quelle[]>;
+export const EINWAENDE = { gut: ['wahl', 'not', 'gebrochen', 'posten', 'streik', 'aerger', 'truemmer', 'dach'], schwer: ['werk', 'gehalten', 'haeuser', 'gesetz'] } as const satisfies Record<string, readonly Quelle[]>;
 
 /** Sätze der Gründe. Der Monat steht im Buch davor. {zahl} ist die Zahl oder ihr Wort. */
 export const GRUENDE = {
@@ -69,6 +70,7 @@ export const GRUENDE = {
   krieg: { gewonnen: 'Der Krieg im Zwischenland wurde gewonnen.', offen: 'Im Zwischenland schwiegen die Waffen. Gewonnen hatte keiner.', verloren: 'Der Krieg im Zwischenland ging verloren.', laeuft: 'Im Zwischenland wurde noch gekämpft.' },
   opfer: ['{n} Soldaten kamen nicht zurück.', 'Auf der anderen Seite waren es {n}.', 'Dazu starben {n} Zivilisten.'],
   hunger: 'Menschen haben gehungert.', kaelte: 'In vielen Wohnungen blieben die Öfen kalt.',
+  posten: 'Am Wahltag kostete nichts so viele Stimmen wie „{was}“.',
   gehalten: 'Versprochen und gehalten: {titel}.', gebrochen: 'Versprochen und gebrochen: {titel}.', abgewendet: 'Der Streik {im} fiel aus.',
   gesetz: 'Neues Gesetz: {was}.', antwort: 'Die Antwort war',
   werk: '{titel} steht.', stufen: '{titel}: {n} von {von} Stufen fertig.',

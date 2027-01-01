@@ -156,7 +156,7 @@ export const ERINNERUNG = {
   /** Vor dem teuersten Vorwurf der letzten Wahl, wenn er wieder auf dem Zettel steht */
   wieder: 'Schon wieder: {text}',
   /** Dieselbe Person tritt ein zweites Mal an. */
-  zurueck: 'Ich hatte vier Jahre Zeit zum Üben.', zurueckWitz: 'Der Spiegel sagt, ich gewinne.',
+  zurueck: 'Ich hatte vier Jahre Zeit zum Üben.', zurueckWitz: 'Ich habe vor dem Badezimmerspiegel geübt. Er war überzeugt.',
   /** Dein Wort galt nach einem Jahr noch, oder es galt nicht mehr. */
   gehalten: 'Na gut. „{titel}“ hat geklappt. Reden wir über den Rest.',
   gebrochen: '„{titel}“ hieß es {jahr}. Ich habe den Zettel noch.', gebrochenWitz: 'Er ist vergilbt, das Versprechen auch.',

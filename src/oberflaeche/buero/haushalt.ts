@@ -81,9 +81,9 @@ export class Haushalt implements Seite {
   /** Erst wenn die Westmächte gefragt haben. Hier wird angehalten und weitergebaut, und wer „Später“ oder „Nein“ gesagt hat, sagt hier doch noch Ja. */
   private armee(): HTMLElement | false {
     const { leitstand } = this.b, { spiel } = leitstand, T = ARMEEZEILE, w = spiel.wehr(), nachtrag = w ? null : spiel.armeenachtrag(), frage = w || nachtrag ? undefined : spiel.entscheidungen().find(e => e.armee);
-    const zeile = (stand: string, mehr: string, text: string | undefined, tu?: () => void): HTMLElement => h('div', { class: 'bu-armee', 'data-merk': 'armee' }, h('p', {}, h('strong', {}, `${T.titel}: `), stand), h('p', {}, mehr), text && h('button', { class: 'bu-taste', 'data-merk': 'wehr', onclick: tu }, text));
+    const zeile = (stand: string, mehr: string, text: string | undefined, tu?: () => void): HTMLElement => h('div', { class: 'bu-armee', 'data-merk': 'armee' }, h('p', {}, h('strong', {}, `${T.titel}: `), stand), h('p', {}, mehr), !!spiel.krieg.leiste() && h('p', {}, T.kriegskasse), text && h('button', { class: 'bu-taste', 'data-merk': 'wehr', onclick: tu }, text));
     if (w) { const { stand, aufbau, knopf } = wehrzeile(w); return zeile(stand, aufbau, knopf?.text, () => this.b.tue(knopf!.befehl, knopf!.danach)); }
-    if (nachtrag) { const gruende = nachtrag.wahlen.map(x => x.grund); return zeile(T.keine, gruende.every(Boolean) ? gruende[0]! : T.geht, T.aufstellen, () => leitstand.zeigeEntscheidung(nachtrag.schluessel)); }
+    if (nachtrag) { /* Die Wehrpflicht steht hinten und kostet am Anfang weniger. */ const gruende = nachtrag.wahlen.map(x => x.grund); return zeile(T.keine, gruende.every(Boolean) ? gruende.at(-1)! : T.geht, T.aufstellen, () => leitstand.zeigeEntscheidung(nachtrag.schluessel)); }
     return !!frage && zeile(T.gefragt, '', T.aufschlagen, () => leitstand.zeigeEntscheidung(frage.schluessel));
   }
 

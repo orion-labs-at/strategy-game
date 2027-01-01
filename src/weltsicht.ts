@@ -559,7 +559,7 @@ function ereignisfolgen(p: Partie, s: Staat, f: Folgen, bezirk: number): Folge[]
   for (const [w, n] of eintraege(f.verlust ?? {})) menge(-Math.min(n, Math.floor(s.vorrat[w])), WAREN[w].name);
   for (const g of GRUPPENLISTE) laune(kommtAn(s, f.stimmung?.[g] ?? 0), GRUPPEN[g].name);
   for (const g of GRUPPENLISTE) laune(kommtAn(s, f.hier?.[g] ?? 0), `${GRUPPEN[g].name}${wo}`);
-  if (f.suchende) { const n = Math.abs(f.suchende); sag(f.suchende > 0 ? `${anzahlText(n, 'Mensch sucht', 'Menschen suchen')} dort zusätzlich eine Wohnung` : `${anzahlText(n, 'Mensch', 'Menschen')} weniger auf Wohnungssuche`, f.suchende < 0); }
+  if (f.suchende) { const n = Math.abs(f.suchende); sag(f.suchende > 0 ? `${anzahlText(n, 'Mensch sucht', 'Menschen suchen')}${wo || ' dort'} zusätzlich eine Wohnung` : `${anzahlText(n, 'Mensch', 'Menschen')} weniger auf Wohnungssuche`, f.suchende < 0); }
   if (f.raeumt) { const n = Math.min(f.raeumt, gebaeudeVon(p, SPIELER).filter(g => g.typ === 'ruine' && p.bezirk[g.feld] === bezirk).length); if (n) sag(`${anzahlText(n, 'Trümmerfeld wird', 'Trümmerfelder werden')} geräumt`, true); }
   if (!allein) menge(f.ansehen, 'Ansehen');
   if (f.tempo) sag(`${Math.round(Math.abs(f.tempo.mehr) * 100)} % ${f.tempo.mehr > 0 ? 'schnellere' : 'langsamere'} Arbeit, ${anzahlText(f.tempo.monate, 'Monat', 'Monate')} lang`, f.tempo.mehr > 0);

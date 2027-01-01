@@ -3,7 +3,7 @@ import { el } from './dom';
 import type { Leitstand } from './leitstand';
 import { ministerbild } from './minister';
 
-const DAUER_MS = 12_000;
+const DAUER_MS = 20_000;
 /** Bei vierfachem Tempo dauert ein Quartal nur 18 Sekunden. Zwischen zwei Berichten soll man Luft holen können. */
 export const ABSTAND_MS = 25_000;
 

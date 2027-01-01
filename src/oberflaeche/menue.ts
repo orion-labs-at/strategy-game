@@ -66,10 +66,10 @@ export class Menue {
   get amStart(): boolean { return this.anlass === 'start'; }
 
   /** `hinweis` steht gleich auf der ersten Seite, etwa warum es nicht weiterging. */
-  oeffne(anlass: Anlass, hinweis = ''): void {
+  oeffne(anlass: Anlass, hinweis = '', seite: Seite = 'haupt'): void {
     this.anlass = anlass;
     document.body.classList.toggle('am-start', anlass === 'start');
-    this.geh('haupt');
+    this.geh(seite);
     this.hinweis.textContent = hinweis;
     if (!this.dialog.open) this.dialog.showModal();
   }

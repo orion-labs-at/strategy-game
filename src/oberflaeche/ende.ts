@@ -178,7 +178,7 @@ export class Ende {
         zurueck ? el('button', { class: 'taste haupt', title: `Lädt den Stand „${PLATZNAME[zurueck.platz]}“`, onclick: () => { fehler.textContent = leitstand.ladePlatz(zurueck.platz) ?? ''; } }, frueh ? `Ein Jahr zurück, in den ${frueh.eintrag.spieldatum}` : `Zurück zum ${zurueck.eintrag.spieldatum}`) : null,
         el('button', { class: `taste${zurueck ? '' : ' haupt'}`, onclick: () => { this.dialog.close(); leitstand.neu(zufaelligerStartwert()); leitstand.tue({ art: 'pause', an: false }); } }, 'Neue Partie'),
         el('button', { class: 'taste', onclick: () => { leitstand.waehle(0); leitstand.tue({ art: 'weiterspielen' }); this.dialog.close(); } }, 'Ohne Wahlen weiterspielen', weiter && el('small', {}, weiter)),
-        el('button', { class: 'taste', onclick: () => { this.dialog.close(); leitstand.menue.oeffne('start'); } }, 'Spielstand laden'),
+        el('button', { class: 'taste', onclick: () => { this.dialog.close(); leitstand.menue.oeffne('start', '', 'staende'); } }, 'Spielstand laden'),
         this.seite ? el('button', { class: 'taste', onclick: () => leitstand.buch.urteil() }, URTEILSTEXTE.insBuch) : null],
     };
   }

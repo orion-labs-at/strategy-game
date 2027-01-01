@@ -25,7 +25,9 @@ export function armeeblatt(e: Entscheidung, f: Armeefrage, l: Blattlage, tu: Bla
   const pfeil = (k: KeyboardEvent, i: number): void => {
     const um = k.key === 'ArrowRight' || k.key === 'ArrowDown' ? 1 : k.key === 'ArrowLeft' || k.key === 'ArrowUp' ? -1 : 0;
     if (!um || !frei.length) return;
+    // Die Pfeile gehören jetzt der Antwort, nicht der Kamera dahinter.
     k.preventDefault();
+    k.stopPropagation();
     const ziel = frei[(Math.max(0, frei.indexOf(i)) + um + frei.length) % frei.length], gruppe = (k.currentTarget as HTMLElement).parentElement!;
     tu.merke(ziel);
     gruppe.querySelector<HTMLElement>(`[data-merk="w${ziel}"]`)?.focus();
@@ -63,7 +65,7 @@ const stimme = ({ name, amt, figur, satz }: Stimme): HTMLElement => h('figure', 
 function westmaechte({ westen, noetig, anfang, gruende }: Armeefrage): HTMLElement {
   const reicht = westen >= noetig;
   return h('section', { class: 'ar-westen' }, h('h3', {}, T.westen),
-    h('p', {}, lampe(reicht ? 'gut' : 'schlecht'), fuelle(T.stand, { n: westen, noetig })),
+    h('p', {}, lampe(reicht ? 'gut' : 'schlecht'), fuelle(T.stand[Number(reicht)], { n: westen, noetig })),
     h('div', { class: `ar-waage${reicht ? '' : ' knapp'}`, 'aria-hidden': 'true' }, h('i', { style: `width:${westen}%` }), h('u', { style: `left:${noetig}%` }, h('small', {}, fuelle(T.marke, { n: noetig })))),
     h('ul', {}, ...[{ text: T.anfang, punkte: anfang }, ...gruende].map((g, i) => h('li', {}, h('b', { class: !i ? '' : g.punkte < 0 ? 'nein' : 'ja' }, i ? mitZeichen(g.punkte) : String(g.punkte)), g.text))));
 }

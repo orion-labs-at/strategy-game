@@ -6,6 +6,8 @@ import { monate, zahl1 } from './weltfenster';
 export const preis = (n: number): string => n.toFixed(2).replace('.', ',');
 /** Der Rat ändert sich mit jedem Sack im Lager. Erst ein spürbarer Unterschied ist einen Hinweis wert. */
 const passt = (r: Handelsregel | null, rat: Handelsregel): boolean => !!r && r.art === rat.art && Math.abs(r.schwelle - rat.schwelle) <= Math.max(10, rat.schwelle * 0.35);
+/** Große Lager gehen in großen Schritten, sonst wären es von 400 auf 200 vierzig Klicks. */
+const stufe = (n: number): number => n >= 200 ? 25 : n >= 100 ? 10 : 5;
 const mitZeichen = (n: number): string => Math.abs(n) < 0.05 ? '±0' : `${n > 0 ? '+' : '−'}${zahl1(Math.abs(n))}`;
 
 /** Wird Nahrung oder Kohle knapp und hilft Einkaufen: was es kostet und der Klick, der es einrichtet. Sonst null */
@@ -77,7 +79,7 @@ export class Handelsblatt {
       el('td', { class: 'regel' },
         el('div', { class: 'stufen' }, art('Behalten', null, () => null), art('Verkaufen', 'verkaufen', () => passend('verkaufen')), art('Kaufen', 'kaufen', () => passend('kaufen'))),
         r ? el('div', { class: 'einstellung' },
-          el('span', {}, r.art === 'verkaufen' ? 'alles über' : 'auffüllen bis'), schritt('weniger', '−', { schwelle: Math.max(0, r.schwelle - 5) }), el('b', {}, String(r.schwelle)), schritt('mehr', '+', { schwelle: r.schwelle + 5 }),
+          el('span', {}, r.art === 'verkaufen' ? 'alles über' : 'auffüllen bis'), schritt('weniger', '−', { schwelle: Math.max(0, r.schwelle - stufe(r.schwelle - 1)) }), el('b', {}, String(r.schwelle)), schritt('mehr', '+', { schwelle: r.schwelle + stufe(r.schwelle) }),
           el('span', {}, r.art === 'verkaufen' ? 'ab Preis' : 'bis Preis'), schritt('niedrigerer Preis', '−', { preis: r.preis - 0.1 }), el('b', {}, preis(r.preis * w.ueblich)), schritt('höherer Preis', '+', { preis: r.preis + 0.1 })) : null),
       el('td', { class: 'zuletzt' }, el('span', { class: r && w.ausgefuhrt <= 0.05 && w.eingefuhrt <= 0.05 ? 'leise' : '' }, w.ausgefuhrt > 0.05 ? `${zahl1(w.ausgefuhrt)} verkauft` : w.eingefuhrt > 0.05 ? `${zahl1(w.eingefuhrt)} gekauft` : r ? this.warum(w, r) : ''),
         // Verkaufen rät niemand, solange gar nichts übrig ist, erst recht nicht, was gerade eingekauft wird.

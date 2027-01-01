@@ -3,7 +3,7 @@ import { alsText, ausText, armeeProblem, arbeitskraefte, fuehreAus, laufendeAusg
 import { amtstermine, amtszeit, armeefeld, wehr } from '../src/amtszeitsicht';
 import { armeefrage, armeenachtrag, entscheidungen } from '../src/weltsicht';
 import { belege } from '../src/logik/amtszeit';
-import { notiere } from '../src/logik/chronik';
+import { letzteAntwort, notiere } from '../src/logik/chronik';
 import { wehrMonat } from '../src/logik/wehr';
 import { WEHR, WEHRSTIMMEN, WEHRTEXTE } from '../src/werte/amtszeit';
 import { ARMEEBLATT, ARMEEFELD, ARMEEZEILE } from '../src/werte/armeetexte';
@@ -72,25 +72,39 @@ describe('Die Westmächte', () => {
     for (let i = 0; i < 40; i++) vergangen(p, 'gehalten', 1);
     expect(wert()).toBe(100);
   });
+  it('zählen ein Versprechen einmal, auch wenn es zweimal in der Chronik steht', () => {
+    const [p, s] = frage(), vorher = westmaechte(p, s).wert, steht = (was: 'truemmer' | 'brot'): void => { vergangen(p, 'gehalten', 1); p.chronik.at(-1)!.was = was; };
+    steht('truemmer'); steht('truemmer');
+    expect(westmaechte(p, s).wert - vorher).toBe(WEHR.westen.gehalten);
+    steht('brot');
+    expect(westmaechte(p, s).teile.find(x => x.was === 'gehalten')).toMatchObject({ n: 2, punkte: 2 * WEHR.westen.gehalten });
+  });
+  it('sagen es ehrlich, wenn du auf ihre Frage nie geantwortet hast', () => {
+    const [p, s] = frage(), frist = s.ereignis!.bis;
+    while (s.ereignis && monat(p) <= frist + 1) schritt(p);
+    const text = p.chronik.findLast(x => x.art === 'entscheidung')!.text;
+    expect(text).toMatch(/^Eine eigene Armee\? Du hast nicht geantwortet\. Es blieb bei „/);
+    expect(letzteAntwort(p.chronik, 'armee')).not.toBeNull();
+  });
   it('sperren beide Ja und sagen, was am meisten hilft', () => {
     const [p, s] = frage(), sperre = (): string | null => { const [, , frei, pflicht] = entscheidungen(p)[0].wahlen; expect(frei.grund).toBe(pflicht.grund); return frei.grund; };
     expect(sperre()).toBeNull();
     paket(p, 0);
-    expect(sperre()).toBe(`Die Westmächte sind dagegen: 55 von 60. ${WEHRTEXTE.hilft.wiederaufbau}`);
+    expect(sperre()).toBe(`Die Westmächte sind noch nicht überzeugt: 55 von 100, nötig sind 60. ${WEHRTEXTE.hilft.wiederaufbau}`);
     vergangen(p, 'gehalten', 1);
     expect(sperre()).toBeNull();
     s.politik.gesetze.presse = 1;
-    expect(sperre()).toBe(`Die Westmächte sind dagegen: 30 von 60. ${WEHRTEXTE.hilft.presse}`);
+    expect(sperre()).toBe(`Die Westmächte sind noch nicht überzeugt: 30 von 100, nötig sind 60. ${WEHRTEXTE.hilft.presse}`);
     s.politik.gesetze.presse = 0; paket(p, null);
     vergangen(p, 'gebrochen', 5); vergangen(p, 'gebrochen', 4);
-    expect(sperre()).toBe('Die Westmächte sind dagegen: 54 von 60. Du hast 2 Versprechen gebrochen.');
+    expect(sperre()).toBe('Die Westmächte sind noch nicht überzeugt: 54 von 100, nötig sind 60. Du hast 2 Versprechen gebrochen. Ein gehaltenes hilft, und nach vier Jahren ist es vergessen.');
     const vorher = alsText(p);
     for (const wahl of [2, 3]) expect(mach(p, { art: 'entscheide', wahl })).toBe(sperre());
     expect(alsText(p)).toBe(vorher);
     expect(entscheidungen(p)[0].wahlen.slice(0, 2).map(w => w.grund)).toEqual([null, null]);
     p.chronik = p.chronik.filter(x => x.anlass !== 'gebrochen' && x.anlass !== 'gehalten');
     vergangen(p, 'gebrochen', 5); vergangen(p, 'streik', 1);
-    expect(sperre()).toBe('Die Westmächte sind dagegen: 52 von 60. Du hast ein Versprechen gebrochen.');
+    expect(sperre()).toBe('Die Westmächte sind noch nicht überzeugt: 52 von 100, nötig sind 60. Du hast ein Versprechen gebrochen. Ein gehaltenes hilft, und nach vier Jahren ist es vergessen.');
   });
   it('haben für jede Zahl einen Grund, und die Gründe ergeben die Zahl', () => {
     const [p, s] = frage();
@@ -268,7 +282,7 @@ describe('Es sich anders überlegen', () => {
     expect(mach(p, a)).toBe('Dafür brauchst du 60 Geld.');
     expect(mach(p, { art: 'armee', form: 'reiter' as never })).toBe('Diese Möglichkeit gibt es nicht.');
     paket(p, 0);
-    expect(mach(p, a)).toMatch(/^Die Westmächte sind dagegen: 55 von 60\./);
+    expect(mach(p, a)).toMatch(/^Die Westmächte sind noch nicht überzeugt: 55 von 100, nötig sind 60\./);
     delete s.amtszeit;
     expect(mach(p, a)).toBe('Darüber wird erst noch geredet.');
     expect(mach(p, { art: 'wehrHalt', an: true })).toBe('Du hast keine Armee.');

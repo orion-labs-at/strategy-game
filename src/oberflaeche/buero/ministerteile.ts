@@ -48,7 +48,7 @@ export const angebote = (s: Stuhlansicht, tue: Tue, spruch = '', mehr?: () => vo
     a.wichtig && h('b', { class: 'kb-wichtig' }, AUFGABE.wichtig), h('strong', {}, a.titel, h('em', { class: URTEIL[a.urteil] }, AUFGABE.urteil[a.urteil])),
     h('small', {}, `${a.text}. `, h('span', {}, a.satz), h('span', { class: 'kb-bringt' }, a.bringt)))),
   s.angebote.length > vorn && h('button', { type: 'button', class: 'kb-verweis', 'data-merk': 'mehr', onclick: mehr }, fuelle(AUFGABE.mehr, { n: s.angebote.length - vorn })),
-  s.angebote.length ? h('p', { class: 'kb-still' }, AUFGABE.umsonst) : h('p', { class: 'kb-still' }, fuelle(AUFGABE.still[s.still ?? 'nichts'], ministerworte(s.person!))),
+  s.angebote.length ? h('p', { class: 'kb-still' }, s.letzte ? fuelle(AUFGABE.letzte, ministerworte(s.person!)) : AUFGABE.umsonst) : h('p', { class: 'kb-still' }, fuelle(AUFGABE.still[s.still ?? 'nichts'], ministerworte(s.person!))),
   !!spruch && !!s.angebote.length && h('p', { class: 'kb-spruch' }, `„${spruch}“`)); };
 /** Bis zur ersten Aufgabe heißt es „anfangen“, danach „als Nächstes“. Auf der Karte und am Tisch dieselbe Frage */
 export const frage = (s: Stuhlansicht): string => fuelle(s.anfang ? AUFGABE.frage : AUFGABE.weiter, ministerworte(s.person!));

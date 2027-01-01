@@ -129,7 +129,7 @@ export function messe(m: Modell): void {
   m.waechst(0.94, 0.94, 1, () => { [['#5b8fa3', 0.44, 0.47], ['#b4482f', 0.56, 0.47], ['#e8dfc6', 0.8, 0.47], ['#6f8f6a', 0.44, 0.8], ['#d9a94a', 0.68, 0.8], ['#33383a', 0.8, 0.8]].forEach(([f, x, z]) => auto(m, x as number, z as number, (z as number) > 0.6 ? 0 : Math.PI, f as string, 0.95)); });
   m.waechst(0.95, 0.95, 1, () => { for (let i = 0; i < 20; i++) mensch(m, -0.85 + (i * 0.618 % 1) * 0.98, 0.36 + (i * 0.377 % 1) * 0.42, LEUTE[i % 6]); for (const [x, z] of [[-0.88, 0.32], [0.18, 0.46], [0.18, 0.86]]) lampe(m, x, z, 0.24); for (const [x, z, h] of [[-0.92, -0.86, 0.3], [0.94, 0.0, 0.26], [0.94, 0.22, 0.3], [0.22, -0.86, 0.32], [-0.92, 0.1, 0.27]]) baum(m, x, z, h, '#7da046'); });
 }
-/** Fahnenreihe am Rand des Vorplatzes, einfarbig: Aussteller, keine Staaten. Auf der Karte weht sie, dafür ist sie ein eigenes Netz. */
+/** Fahnenreihe am Rand des Vorplatzes, einfarbig: Aussteller, keine Staaten. Auf der Karte weht sie. */
 export const FAHNEN = { von: -0.86, alle: 0.165, ab: 0.325, bis: 0.47, z: 0.84 } as const;
 export function messefahnen(m: Modell): void {
   m.waechst(0.88, 0.94, 0.5, () => { ['#c8432f', '#e9b93a', '#4f8db0', '#6f9a4c', '#f6f0df', '#c8432f', '#e9b93a'].forEach((f, i) => { const x = FAHNEN.von + i * FAHNEN.alle, { z } = FAHNEN; m.rohr(x, 0.02, z, 0.007, 0.005, 0.44, '#d9d5c8', 4, ''); for (const s of [1, -1]) s > 0 ? m.flaeche([x, 0.34, z + 0.002], [x + 0.12, 0.325, z + 0.012], [x + 0.12, 0.435, z + 0.012], [x, 0.45, z + 0.002], f) : m.flaeche([x + 0.12, 0.325, z + 0.008], [x, 0.34, z - 0.002], [x, 0.45, z - 0.002], [x + 0.12, 0.435, z + 0.008], ton(f, -0.1)); }); });

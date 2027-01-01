@@ -37,6 +37,7 @@ export class Werktafel {
         el('p', { class: 'leise' }, n.stoff.kauf ? fuelle(WERKTEXTE.zukauf, { n: n.stoff.kauf }) : WERKTEXTE.reicht)),
       el('dl', {}, ...echte([
         zeile('Bringt', `${w.bringt}${steht ? '' : ` ${gilt ? WERKTEXTE.halb : fuelle(WERKTEXTE.halbAb, { n: WERKREGEL.halbAb })}`}`),
+        w.stolz && zeile('Stolz', w.stolz),
         zeile('Bezahlt', steht ? `${w.bezahlt} Geld` : `${w.bezahlt} Geld, ${w.rate} im Monat`),
         !steht && zeile('Fertig', w.fertig ? `${w.fertig}, wenn das Geld reicht` : 'erst, wenn es weitergeht'),
         w.redner && zeile('Eingeweiht', EINWEIHUNG.von[w.redner]),
