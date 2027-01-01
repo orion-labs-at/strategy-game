@@ -127,6 +127,26 @@ describe('Die drei großen Fragen', () => {
     expect(e('armee', [])).toMatchObject({ text: EREIGNISSE.armee.text, ursache: null });
   });
 
+  it('fangen anders an, wenn die Lage dem Anfang widerspricht, mit denselben Antworten', () => {
+    const [p, s] = gewonnen(), e = (art: Amtsthema, weil: ('werke' | 'aufbau' | 'gross' | 'kasseVoll')[]) => { s.ereignis = { art, bezirk: 0, ort: '', weil, bis: monat(p) + 2 }; return entscheidungen(p).find(x => x.art === 'ereignis')!; };
+    const haeuser = Object.values(p.gebaeude).filter(g => g.typ === 'wohnhaus'), ohneArbeit = (n: number) => { for (const b of s.bezirke) b.einwohner = haeuser.length * 14 / s.bezirke.length * n; s.einwohner = s.bezirke.reduce((a, b) => a + b.einwohner, 0); };
+    // Wo fast alle Arbeit haben, fehlen Leute. Wo viele keine haben, fehlen Gelernte.
+    ohneArbeit(0.3);
+    const voll = e('zuzug', ['werke', 'aufbau']);
+    expect(voll.text).toBe(EREIGNISSE.zuzug.text);
+    ohneArbeit(3);
+    const viele = e('zuzug', ['werke', 'aufbau']);
+    expect(viele.text).toBe(EREIGNISSE.zuzug.sonst);
+    expect(viele.text).not.toMatch(/fehlen Leute|Bald nicht mehr/);
+    expect(viele.wahlen.map(w => w.name)).toEqual(voll.wahlen.map(w => w.name));
+    // Die Wirtschaft wächst, aber die Kasse ist leer: Dann ist nichts übrig, und niemand behauptet es.
+    s.geld = 30;
+    expect(e('aufschwung', ['gross']).text).toBe(EREIGNISSE.aufschwung.sonst);
+    expect(e('aufschwung', ['kasseVoll'])).toMatchObject({ text: EREIGNISSE.aufschwung.sonst, ursache: null });
+    s.geld = 300;
+    expect(e('aufschwung', ['kasseVoll']).text).toBe(EREIGNISSE.aufschwung.text);
+  });
+
   it('vermessen für die Armee ein Feld bei Bremen, und nach einem Nein spielt dort der Turnverein', () => {
     const [p, s] = gewonnen();
     warte(p, 22, () => { if (s.ereignis?.art === 'armee') expect(mach(p, { art: 'entscheide', wahl: 1 })).toBeNull(); });

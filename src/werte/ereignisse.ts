@@ -69,8 +69,10 @@ export interface Ereigniswerte {
   titel: string;
   /** Darf {im}, {bezirk} und {stadt} enthalten */
   text: string;
-  /** Steht statt `text` da, wenn es ohne seinen Grund kommt */
+  /** Steht statt `text` da, wenn es ohne seinen Grund kommt oder wenn die Lage aus `gegen` dem `text` widerspricht */
   sonst?: string;
+  /** `text` stimmt nicht, solange diese Lage über `ab` liegt */
+  gegen?: { lage: Lagewert; ab: number };
   /** Meldung, bevor es so weit ist */
   anzeichen: string;
   /** Monate zwischen Anzeichen und Ereignis, sonst einer */
@@ -836,8 +838,9 @@ export const EREIGNISSE = {
   zuzug: {
     umfang: 'land', titel: 'Wer soll das alles bauen?', wo: 4, absender: { name: 'Elfriede Kammholz', amt: 'Leiterin des Arbeitsamts', ort: 'Stuttgart' },
     text: 'In den Betrieben fehlen Leute, und aus halb Europa schreiben welche, die arbeiten wollen. „Ich kann sie morgen herholen. Aber fragen Sie mich nicht, wo sie schlafen sollen.“',
-    sonst: 'Noch gibt es genug Hände im Land. Bald nicht mehr. Aus halb Europa schreiben welche, die arbeiten wollen. „Ich kann sie morgen herholen. Aber fragen Sie mich nicht, wo sie schlafen sollen.“',
-    anzeichen: 'Vor den Werkstoren hängen Zettel: Wir stellen ein.', reift: null,
+    // Gilt, sobald mehr als 10 von 100 ohne Arbeit sind, siehe LAGE.arbeitslos.
+    sonst: 'Viele suchen Arbeit, und die Betriebe suchen trotzdem: Maurer, Dreher, Schweißer. Aus halb Europa schreiben welche, die das gelernt haben. „Ich kann sie morgen herholen. Aber fragen Sie mich nicht, wo sie schlafen sollen.“',
+    gegen: { lage: 'arbeitslos', ab: 0 }, anzeichen: 'Vor den Werkstoren hängen Zettel: Dreher gesucht.', reift: null,
     wahlen: [
       { name: 'Erst Wohnungen, dann Leute', text: 'Erst einmal kommt niemand. Die Betriebe murren und werden langsamer.', schlagzeile: 'Regierung: Erst bauen, dann anwerben', folgen: { stimmung: { arbeiter: 3, bauern: 1, unternehmer: -7 }, tempo: { mehr: -0.03, monate: 18 } } },
       { name: 'Die Betriebe sollen sie holen', text: 'Sie kommen schnell. Wohnen müssen sie irgendwo.', schlagzeile: 'Betriebe holen Arbeitskräfte ins Land', folgen: { suchende: 14, stimmung: { arbeiter: -6, unternehmer: 7 }, tempo: { mehr: 0.05, monate: 18 } } },
@@ -846,9 +849,10 @@ export const EREIGNISSE = {
   },
   aufschwung: {
     umfang: 'land', titel: 'Es ist Kuchen übrig', wo: -1, absender: { name: 'Traudel Wiesinger', amt: 'Köchin im Kabinettshaus', ort: 'Bonn' },
-    text: 'Es geht aufwärts, und alle merken es. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
+    text: 'Es geht aufwärts, und jeder will etwas davon. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
     sonst: 'Noch ist nichts übrig, aber alle reden schon davon, wer es bekommt. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
-    anzeichen: 'In Bonn wird darüber geredet, wem der Aufschwung gehört.', reift: null,
+    // Unter 50 Geld in der Kasse ist nichts übrig, auch wenn die Wirtschaft wächst.
+    gegen: { lage: 'kasseLeer', ab: 0.5 }, anzeichen: 'In Bonn wird darüber geredet, wem der Aufschwung gehört.', reift: null,
     wahlen: [
       { name: 'Die Löhne', text: 'Der Kuchen gehört denen, die ihn gebacken haben.', schlagzeile: 'Mehr in der Lohntüte', folgen: { stimmung: { arbeiter: 7, bauern: -2, unternehmer: -7 }, laufend: { geld: -3, stimmung: { arbeiter: 2, unternehmer: -2 }, monate: 24 } } },
       { name: 'Die Steuerzahler', text: 'Wer mehr behält, bäckt mehr.', schlagzeile: 'Regierung gibt Geld zurück', folgen: { stimmung: { arbeiter: 2, bauern: 3, unternehmer: 6 }, laufend: { geld: -9, monate: 24 } } },
