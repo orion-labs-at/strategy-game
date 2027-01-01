@@ -24,6 +24,6 @@ export const ARMEEZEILE = {
 export const ARMEEFELD = {
   pfloecke: { titel: 'Ein vermessenes Feld', text: 'Vier Pflöcke, eine Schnur und niemand, der etwas dazu sagt. Die Westmächte haben vorgesorgt.' },
   sportplatz: { titel: 'Der Sportplatz bei {stadt}', text: 'Vermessen war das Feld für eine Kaserne. Nach deinem Nein spielt hier der Turnverein.' },
-  kaserne: { titel: 'Die Kaserne bei {stadt}', bau: 'Hier entstehen Unterkünfte für die erste Division.', text: 'Drei Häuser, ein Hof, eine Schranke, eine Fahne. Morgens um sechs geht das Licht an.' },
+  kaserne: { titel: 'Die Kaserne bei {stadt}', bau: 'Hier entstehen Unterkünfte für die erste Division.', ruht: 'Die Baustelle ruht, solange der Aufbau ruht.', rohbau: 'Der Rohbau steht. Gebraucht wird er nicht.', text: 'Drei Häuser, ein Hof, eine Schranke, eine Fahne. Morgens um sechs geht das Licht an.' },
   von: '{n} von {soll} Divisionen', haushalt: 'Zum Haushalt',
 };

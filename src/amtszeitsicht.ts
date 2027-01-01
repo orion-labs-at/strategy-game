@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, auftragsproblem, bandfrist, darfScherzen, datum, divisionProblem, feldzugVon, imKrieg, kommtAn, laufendesWerk, ministerVon, monat, punkteText, quadrat, saldo, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wiederRuhigAb, wortGilt, wunschpreis, wunschstand,
+  angebote, auftragsproblem, bandfrist, darfScherzen, datum, divisionProblem, feldzugVon, imKrieg, kasernenbau, kommtAn, laufendesWerk, ministerVon, monat, punkteText, quadrat, saldo, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wiederRuhigAb, wortGilt, wunschpreis, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
 import { AMTSTHEMEN, ANTRITT, DANK, EID, EINWEIHUNG, REDNERLISTE, WEHR, WERKGELD, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, WUNSCHZETTEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
@@ -223,12 +223,12 @@ export function wehr(p: Partie): Wehransicht | null {
 }
 /** null, bevor vermessen ist, und wenn sich nirgends Platz fand. Kostet fast nichts. */
 export function armeefeld(p: Partie): Armeefeld | null {
-  const { wehr: w, amtszeit: a, profil } = spieler(p), feld = w ? w.feld : a?.vermessen ?? -1;
+  const s = spieler(p), { wehr: w, amtszeit: a, profil, sportplatz } = s, feld = w ? w.feld : a?.vermessen ?? sportplatz ?? -1;
   if (feld < 0) return null;
   // Wer im Krieg alle Divisionen verliert, behält die Gebäude.
   return {
-    steht: w ? 'kaserne' : a!.themen.find(t => t.was === 'armee')?.wahl === 1 ? 'sportplatz' : 'pfloecke', stadt: stadtBei(p, feld), feld, felder: quadrat(feld, 2), divisionen: w?.divisionen ?? 0, fahne: profil.flagge.farben,
-    bau: !w || w.divisionen > 0 || w.naechster > w.ja + WEHR.alle ? 1 : Math.min(0.9, (monat(p) - w.ja) / WEHR.alle),
+    steht: w ? 'kaserne' : !a || a.themen.find(t => t.was === 'armee')?.wahl === 1 ? 'sportplatz' : 'pfloecke', stadt: stadtBei(p, feld), feld, felder: quadrat(feld, 2), divisionen: w?.divisionen ?? 0, fahne: profil.flagge.farben,
+    bau: w ? kasernenbau(p, s, w) : 1,
   };
 }
 

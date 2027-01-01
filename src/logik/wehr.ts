@@ -85,15 +85,22 @@ export function halteWehrAn(s: Staat, an: boolean): Ergebnis {
 
 /* ---------- Aufbau ---------- */
 
+/** Wie weit die Kaserne ist: 0 am Tag des Ja, 1 sobald je eine Division eingezogen ist. Wer den Aufbau anhält oder abgewählt wird, hält auch die Baustelle an. Reine Abfrage */
+export function kasernenbau(p: Partie, s: Staat, w: Wehr): number {
+  const heute = p.frei ? s.urteile?.at(-1)?.bis ?? monat(p) : monat(p);
+  return w.divisionen || w.ausgaben > jaPreis(w.form) ? 1 : klemme((WEHR.alle - (w.naechster - heute)) / WEHR.alle, 0, 0.9);
+}
+
 /** Was der nächsten Division fehlt, oder null */
 export const divisionProblem = (s: Staat): string | null => fehltDafuer(s, { stahl: WEHR.stahl }, WEHR.geld);
 
-/** Zählt den Sold mit und stellt eine Division nach der anderen auf. Fehlt Geld oder Stahl, wartet sie. Solange geschossen wird, kommt keine dazu. */
+/** Zählt den Sold mit und stellt eine Division nach der anderen auf. Fehlt Geld oder Stahl, wartet sie. Ruht der Aufbau, ruht auch die Uhr. Solange geschossen wird, kommt keine dazu. */
 export function wehrMonat(p: Partie, s: Staat): void {
   const w = s.wehr, m = monat(p);
   if (!w) return;
   w.ausgaben += w.divisionen * sold(w.form);
-  if (w.halt || w.divisionen >= w.soll || m < w.naechster || feldzugVon(p)) return;
+  if (w.halt) { w.naechster++; return; }
+  if (w.divisionen >= w.soll || m < w.naechster || feldzugVon(p)) return;
   const n = w.divisionen + 1, fehlt = divisionProblem(s);
   if (fehlt) { if (m === w.naechster) melde(p, s.nr, fuelle(T.wartet, { n, was: fehlt }), 'warnung', w.feld); return; }
   gibAus(s, 'entscheidungen', WEHR.geld);

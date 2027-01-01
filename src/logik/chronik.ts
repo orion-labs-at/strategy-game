@@ -14,13 +14,15 @@ export function notiere(p: Partie, s: Staat, text: string, art: Chronikeintrag['
   p.chronik.push({ nr: ++p.nummer, monat: monat(p), text, art, bezirk, wichtig: art === 'wende' || art === 'entscheidung', ton, ...mehr });
   if (p.chronik.length <= CHRONIK.hoechstens) return;
   // Nach dem ersten Sieg reicht das Buch über mehrere Amtszeiten: Erst geht, was Minister entschieden haben, dann das Älteste, und was ein Urteil belegt, zuletzt.
-  const weg = !s.amtszeit ? p.chronik.findIndex(x => !x.wichtig) : [(x: Chronikeintrag) => !!x.wer, (x: Chronikeintrag) => !bleibt(x)].map(passt => p.chronik.findIndex(passt)).find(i => i >= 0) ?? 0;
+  const weg = !s.amtszeit ? p.chronik.findIndex(x => !x.wichtig) : [(x: Chronikeintrag) => !!x.wer && !istPaket(x), (x: Chronikeintrag) => !bleibt(x)].map(passt => p.chronik.findIndex(passt)).find(i => i >= 0) ?? 0;
   p.chronik.splice(Math.max(0, weg), 1);
 }
 /** Die Bilanz steht am Ende jeder Amtszeit und trennt sie von der nächsten. */
 export const istBilanz = (x: Chronikeintrag): boolean => !x.anlass && x.text.startsWith(URTEILSTEXTE.bilanz.split('{')[0]);
+/** Was zum Wiederaufbauprogramm gesagt wurde, von wem auch immer. Daran messen dich die Westmächte noch Jahre später. */
+const istPaket = (x: Chronikeintrag): boolean => x.art === 'entscheidung' && x.text.startsWith(satz(ereigniswerte('wiederaufbau').titel));
 /** Wahl, Versprechen, große Not, Krieg, Bauwerke und Bilanzen */
-const bleibt = (x: Chronikeintrag): boolean => istBilanz(x) || (x.anlass ? UNVERGESSEN.includes(x.anlass) && (x.was === 'schwer' || x.anlass !== 'hunger' && x.anlass !== 'kaelte') : /^Baubeginn: |Das ist Stufe \d/.test(x.text));
+const bleibt = (x: Chronikeintrag): boolean => istBilanz(x) || istPaket(x) || (x.anlass ? UNVERGESSEN.includes(x.anlass) && (x.was === 'schwer' || x.anlass !== 'hunger' && x.anlass !== 'kaelte') : /^Baubeginn: |Das ist Stufe \d/.test(x.text));
 
 /** Die letzte Antwort auf diese Akte, so wie sie in den Einträgen steht, und ihr Monat. null, wenn dort nichts davon steht */
 export function letzteAntwort(eintraege: readonly Chronikeintrag[], art: Ereignisart): { nr: number; monat: number } | null {

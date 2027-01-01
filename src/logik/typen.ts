@@ -248,6 +248,8 @@ export interface Staat {
   werke?: Grosswerk[];
   /** Die eigene Armee, ab dem Ja */
   wehr?: Wehr;
+  /** Der Sportplatz auf dem Feld, das für eine Kaserne vermessen war, links oben. Nur im freien Spiel, davor steht das Feld in `amtszeit`. */
+  sportplatz?: number;
   /** Eine Seite im Geschichtsbuch je Amtszeit, die älteste zuerst */
   urteile?: Urteil[];
   /** Was sich die Figuren gemerkt haben, das Älteste zuerst */
@@ -343,6 +345,8 @@ export interface Amtszeit {
   dank: Partial<Record<Gesetz, { stufe: number; seit: number; vorher?: number }>>;
   /** Das Versprechen der letzten Wahl, sein Messwert an dem Tag, an dem du es gabst, ob es am Wahltag gehalten war und wann es noch einmal geprüft wird */
   wort?: { was: Versprechen; stand: number; bis: number; hielt: boolean };
+  /** Was du seit dieser Wahl versprochen und gehalten hast. Jedes gibt es je Amtszeit einmal. */
+  gehalten?: Versprechen[];
   /** Teuerster offener Vorwurf der letzten Wahl */
   lehre?: { art: Vorwurfsart; was?: string };
   /** Vermessenes Feld bei Bremen, links oben. Daraus wird die Kaserne oder ein Sportplatz. */

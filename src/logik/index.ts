@@ -20,7 +20,7 @@ export {
   type Besetzungsauskunft, type Lage, type Umfeld, type Wegauskunft,
 } from './kennzahlen';
 export { bandfrist, laufendesWerk, quadrat, STUFENMONATE, werkbezirk, werkplatz, werkProblem, werkrat, werkrate, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem } from './amtszeit';
-export { armeeProblem, divisionProblem, setzeDivisionen, soldaten, sold, wehrkosten, wehrwahl, westenProblem, westmaechte, type Westgrund } from './wehr';
+export { armeeProblem, divisionProblem, kasernenbau, setzeDivisionen, soldaten, sold, wehrkosten, wehrwahl, westenProblem, westmaechte, type Westgrund } from './wehr';
 export { spalte, zeile, feldAuf, aufKarte, abstand, umkreis, FELDER } from './felder';
 export { anzahl, tempoVon } from './kennzahlen';
 export { weltform, seewege, type Weltform, type Seeweg } from './weltform';

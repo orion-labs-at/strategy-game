@@ -1,4 +1,4 @@
-import { ANTRITT, DANK, MUEDE, REDNERLISTE, WERKLISTE, WERKREGEL as W, WERKTEXTE, werkwerte, type Redner, type Werk } from '../werte/amtszeit';
+import { ANTRITT, DANK, MUEDE, REDNERLISTE, WERKLISTE, WERKREGEL as W, WEHRTEXTE, WERKTEXTE, werkwerte, type Redner, type Werk } from '../werte/amtszeit';
 import { EREIGNISLISTE, ereigniswerte } from '../werte/ereignisse';
 import { GELAENDE } from '../werte/karte';
 import { GESETZLISTE, GRUPPENLISTE, WAHL } from '../werte/politik';
@@ -15,7 +15,7 @@ import { melde } from './meldungen';
 import { drucke } from './presse';
 import { dankrest, stoss } from './stimmung';
 import { darfScherzen, imKrieg, wiederRuhigAb } from './scherz';
-import { STAEDTE } from './szenario';
+import { STAEDTE, stadtBei } from './szenario';
 import { themenMonat } from './themen';
 import { aendereTreue, kabinettVon, ministerVon, trageEin } from './treue';
 import type { Amtszeit, Ergebnis, Grosswerk, Partie, Staat } from './typen';
@@ -51,15 +51,21 @@ export function antreten(p: Partie, s: Staat, merkt: Pick<Amtszeit, 'wort' | 'le
   const m = monat(p), a = s.amtszeit ?? ersteAmtszeit(p, s, 1, m);
   delete a.wort;
   delete a.lehre;
+  delete a.gehalten;
   s.amtszeit = Object.assign(a, { nr: a.nr + 1, seit: m, akten: 0, erfolge: 0 }, merkt);
   if (s.gegner?.wahl === m) a.geschlagen.push(s.gegner.partei);
   s.ereignisAb = Math.max(s.ereignisAb, m + ANTRITT.ruhe);
   if (s.naht) s.naht.ab = Math.max(s.naht.ab, m + ANTRITT.ruhe);
 }
 
-/** Nach einer Abwahl im freien Spiel: Wünsche und Themen sind vorbei. Ein Rohbau bleibt stehen, ein fertiges Werk behält seinen Vorteil. Hängt dort noch ein Band, schneidet es die Baustelle. */
+/** Nach einer Abwahl im freien Spiel: Wünsche und Themen sind vorbei. Ein Rohbau bleibt stehen, ein fertiges Werk behält seinen Vorteil. Hängt dort noch ein Band, schneidet es die Baustelle. Auf dem Sportplatz wird weiter gespielt, bloße Pflöcke verschwinden mit einem Satz, und nach einer Armee fragt niemand mehr. */
 export function raeumeAmt(p: Partie, s: Staat): void {
-  const w = laufendesWerk(s), letztes = s.werke?.at(-1);
+  const w = laufendesWerk(s), letztes = s.werke?.at(-1), feld = s.wehr ? undefined : s.amtszeit?.vermessen;
+  if (feld !== undefined && s.amtszeit!.themen.find(t => t.was === 'armee')?.wahl === 1) s.sportplatz = feld;
+  else if (feld !== undefined) melde(p, s.nr, fuelle(WEHRTEXTE.geraeumt, { stadt: stadtBei(p, feld) }), 'info', feld);
+  if (s.ereignis?.art === 'armee') s.ereignis = null;
+  if (s.naht?.art === 'armee') s.naht = null;
+  s.nachspiel = s.nachspiel.filter(x => x.art !== 'armee');
   delete s.amtszeit;
   if (letztes?.fertig !== undefined) letztes.redner ??= 'baustelle';
   if (w) { w.halt = true; wirkt(p, s, w); }
@@ -117,8 +123,8 @@ export const werkbezirk = (p: Partie, w: Grosswerk): number => bezirkVon(p, w.fe
 
 /** Was `p.belegt` enthalten muss: große Werke und das Feld der Armee, 2×2 */
 export function belegteFelder(p: Partie): number[] {
-  const { werke = [], wehr, amtszeit } = p.staaten[SPIELER];
-  return [...werke.flatMap(w => quadrat(w.feld, werkwerte(w.was).seite)), ...quadrat(wehr ? wehr.feld : amtszeit?.vermessen ?? -1, 2)].sort((a, b) => a - b);
+  const { werke = [], wehr, amtszeit, sportplatz } = p.staaten[SPIELER];
+  return [...werke.flatMap(w => quadrat(w.feld, werkwerte(w.was).seite)), ...quadrat(wehr ? wehr.feld : amtszeit?.vermessen ?? sportplatz ?? -1, 2)].sort((a, b) => a - b);
 }
 /** Nach jeder Änderung an Werk, Kaserne oder Sportplatz: Das Land sperrt die Felder, rodet sie, und wer dort Acker oder Wald hatte, erntet weniger. */
 export function belege(p: Partie): void {

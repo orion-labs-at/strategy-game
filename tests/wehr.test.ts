@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, ausText, armeeProblem, arbeitskraefte, fuehreAus, laufendeAusgaben, monat, schritt, schritteProMonat, setzeDivisionen, soldaten, wehrkosten, westenProblem, westmaechte, type Aktion, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, armeeProblem, arbeitskraefte, fuehreAus, laufendeAusgaben, monat, neuanfang, schritt, schritteProMonat, setzeDivisionen, soldaten, wehrkosten, westenProblem, westmaechte, type Aktion, type Partie, type Staat } from '../src/logik';
 import { amtstermine, amtszeit, armeefeld, wehr } from '../src/amtszeitsicht';
 import { armeefrage, armeenachtrag, entscheidungen } from '../src/weltsicht';
+import { belege } from '../src/logik/amtszeit';
+import { notiere } from '../src/logik/chronik';
 import { wehrMonat } from '../src/logik/wehr';
 import { WEHR, WEHRSTIMMEN, WEHRTEXTE } from '../src/werte/amtszeit';
 import { ARMEEBLATT, ARMEEFELD, ARMEEZEILE } from '../src/werte/armeetexte';
 import { ereigniswerte } from '../src/werte/ereignisse';
-import { GRUPPENLISTE } from '../src/werte/politik';
+import { CHRONIK } from '../src/werte/chronik';
+import { GRUPPENLISTE, WAHL } from '../src/werte/politik';
 import { satz, zitat } from '../src/werte/themen';
 import { abdruck, regiere, westpartie } from './amtszeithilfen';
 
@@ -33,6 +36,15 @@ function frage(): [Partie, Staat] {
   paket(p, 2);
   return [p, s];
 }
+/** Die Regierung fällt, und du spielst ohne Wahlen weiter. */
+function stuerze(p: Partie): void {
+  const [s] = p.staaten;
+  s.politik.gefahr = WAHL.umsturzMonate;
+  for (const b of s.bezirke) for (const g of GRUPPENLISTE) b.stimmung[g] = 0;
+  for (let i = 0; i < 2 * JE && !p.ende; i++) schritt(p);
+  expect(p.ende?.art).toBe('gestuerzt');
+  expect(neuanfang(p).ok).toBe(true);
+}
 const mitArmee = (wahl = 3): [Partie, Staat] => { const [p, s] = frage(); expect(mach(p, { art: 'entscheide', wahl })).toBeNull(); return [p, s]; };
 
 describe('Die Westmächte', () => {
@@ -41,6 +53,10 @@ describe('Die Westmächte', () => {
     expect([2, 1, 0, null].map(x => { paket(p, x); return wert(); })).toEqual([80, 73, 55, 65]);
     // Unterschrieben ist unterschrieben, auch wenn es ein Minister war.
     paket(p, 2, 'oelkers');
+    expect(wert()).toBe(80);
+    // Auch in einem vollen Buch geht die Unterschrift nicht verloren.
+    for (let i = 0; i < 3 * CHRONIK.hoechstens; i++) notiere(p, s, `Eintrag ${i}`, i % 2 ? 'entscheidung' : 'wende');
+    expect(p.chronik).toHaveLength(CHRONIK.hoechstens);
     expect(wert()).toBe(80);
     s.politik.gesetze.presse = 1;
     expect(wert()).toBe(50);
@@ -162,10 +178,29 @@ describe('Der Aufbau', () => {
     warte(p, 12);
     expect(s.wehr!.divisionen).toBe(1);
     expect(mach(p, { art: 'wehrHalt', an: false })).toBeNull();
-    warte(p, 1);
+    // Die Uhr stand mit: Es fehlen noch die Monate, die beim Anhalten fehlten.
+    warte(p, 4);
+    expect(s.wehr!.divisionen).toBe(1);
+    warte(p, 2);
     expect(s.wehr!.divisionen).toBe(2);
-    warte(p, 5);
-    expect(s.wehr!.divisionen).toBe(2);
+  });
+  it('hält vor der ersten Division auch die Baustelle an, und im freien Spiel bleibt der Rohbau, wie er ist', () => {
+    const [p, s] = mitArmee();
+    warte(p, 2);
+    const vorher = armeefeld(p)!.bau;
+    expect(vorher).toBeCloseTo(1 / 3, 1);
+    mach(p, { art: 'wehrHalt', an: true });
+    warte(p, 9);
+    expect(armeefeld(p)!.bau).toBe(vorher);
+    mach(p, { art: 'wehrHalt', an: false });
+    warte(p, 2);
+    expect(armeefeld(p)!.bau).toBeCloseTo(vorher + 1 / 3, 1);
+    expect(s.wehr!.divisionen).toBe(0);
+    stuerze(p);
+    const halb = armeefeld(p)!.bau;
+    expect(halb).toBeLessThan(0.9);
+    warte(p, 12);
+    expect(armeefeld(p)).toMatchObject({ steht: 'kaserne', divisionen: 0, bau: halb });
   });
   it('ruht, solange geschossen wird, und der Sold läuft weiter', () => {
     const [p, s] = mitArmee();
@@ -276,6 +311,24 @@ describe('Das Blatt, die Zeile und das Feld', () => {
     expect(aufbau()).toEqual(['schluss', false]);
     setzeDivisionen(s, WEHR.soll);
     expect(aufbau()).toEqual(['fertig', false]);
+  });
+  it('lässt nach einem Sturz den Sportplatz stehen, räumt bloße Pflöcke mit einem Satz weg und fragt nicht mehr nach einer Armee', () => {
+    const [p, s] = frage();
+    s.amtszeit!.vermessen = 685; belege(p); s.nachspiel = [{ art: 'armee', ab: 999, bezirk: -1 }];
+    stuerze(p);
+    expect([s.ereignis, s.naht, s.nachspiel.length, armeefeld(p), p.belegt?.includes(685) ?? false]).toEqual([null, null, 0, null, false]);
+    expect(p.meldungen.some(x => x.text === 'Das vermessene Feld bei Bremen wird nicht gebraucht. Die Pflöcke sind weg.')).toBe(true);
+    const [q, t] = frage();
+    t.amtszeit!.vermessen = 685; belege(q);
+    mach(q, { art: 'entscheide', wahl: 1 });
+    stuerze(q);
+    expect(armeefeld(q)).toMatchObject({ steht: 'sportplatz', feld: 685, stadt: 'Bremen' });
+    expect(q.belegt).toContain(685);
+    expect(q.meldungen.some(x => x.text.includes('Pflöcke'))).toBe(false);
+    const r = lade(alsText(q));
+    expect(armeefeld(r)).toEqual(armeefeld(q));
+    r.staaten[0].sportplatz = 1e6;
+    expect(ausText(alsText(r)).ok).toBe(false);
   });
   it('zeigt erst Pflöcke, dann Sportplatz oder Kaserne, und die Kaserne bleibt auch im freien Spiel', () => {
     const [p, s] = frage();

@@ -64,6 +64,8 @@ export const WERKREGEL = {
   halbAb: 3,
   /** Bei „Wenig“ beginnt der Minister für Wirtschaft nach so vielen Monaten selbst. */
   wenigAb: 6,
+  /** So viele Monate nach der Wahl erinnert er sonst einmal daran, sobald das Geld reicht. */
+  erinnert: 2,
   /** So viele Monate Stillstand fallen der Gegenseite auf. */
   warnAb: 6,
   /** So weit vom Stadtkern wird ein Platz gesucht, in Feldern */
@@ -207,6 +209,8 @@ export const WEHR = {
 export const WEHRTEXTE = {
   /** Nach einem Nein */
   sportplatz: 'Das Feld bei {stadt} war schon vermessen. Der Turnverein hat höflich gefragt.', weicht: 'Der Sportplatz bei {stadt} weicht einer Kaserne.',
+  /** Nach einer Abwahl, wenn nur Pflöcke standen */
+  geraeumt: 'Das vermessene Feld bei {stadt} wird nicht gebraucht. Die Pflöcke sind weg.',
   umgefallen: 'Umgefallen bei der Armee', kaserne: 'Die Kaserne bei {stadt} ist bezogen.', division: 'Die {n}. Division ist aufgestellt.', wartet: 'Die {n}. Division wartet: {was}',
   dagegen: 'Die Westmächte sind dagegen: {n} von {noetig}. {hilft}',
   /** Was am meisten hilft */

@@ -32,7 +32,7 @@ export class Armeetafel {
     return echte([
       el('button', { class: 'zu', title: 'Schließen (Esc)', 'aria-label': 'Schließen', 'data-merk': 'zu', onclick: () => l.waehle(0) }, '×'),
       el('h2', {}, fuelle(t.titel, { stadt })),
-      el('p', w ? { class: 'leise' } : {}, w && !divisionen ? T.kaserne.bau : t.text),
+      el('p', w ? { class: 'leise' } : {}, w && bau < 1 ? T.kaserne[w.aufbau === 'schluss' ? 'rohbau' : w.halt ? 'ruht' : 'bau'] : t.text),
       w && el('div', { class: 'raten', role: 'img', 'aria-label': fuelle(T.von, { n: divisionen, soll: w.soll }) }, ...Array.from({ length: w.soll }, (_, i) => el('i', { style: `--voll:${i < divisionen ? 1 : i || divisionen ? 0 : bau}` }))),
       zeile && el('p', {}, el('strong', {}, `${ARMEEZEILE.titel}: ${zeile.stand}`)),
       zeile && el('p', {}, zeile.aufbau),
