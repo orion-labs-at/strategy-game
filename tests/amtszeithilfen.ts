@@ -1,4 +1,7 @@
+import { kabinett } from '../src/kabinettsicht';
 import { aktenrat, angebote, fuehreAus, landrat, ministerVon, monat, neuePartie, profilVon, schritt, schritteProMonat, stilfrageOffen, type Aktion, type Partie } from '../src/logik';
+import { mithilfe, sorge } from '../src/sorgensicht';
+import { landauswahl } from '../src/weltsicht';
 import { AMTLISTE, ministerwerte, RUECKLAGE, VORSCHLAG, type Amt, type Aufgabe } from '../src/werte/kabinett';
 import { STEUERLISTE, STEUERN, STEUERREGEL } from '../src/werte/steuern';
 
@@ -30,6 +33,21 @@ export function regiere(p: Partie, weise: Weise, bis: number, jedenMonat?: (p: P
   const jeMonat = schritteProMonat(p);
   while (p.takt < bis * jeMonat && !p.ende) {
     if (p.takt % jeMonat === 1) { amtsgeschaefte(p, weise); jedenMonat?.(p); }
+    schritt(p);
+  }
+  return p;
+}
+/** Spielt ab hier wie jemand, der nur anklickt, was dasteht: „Jetzt wichtig“ oder das Erste am Kabinettstisch und einmal im Monat der Knopf der Beraterin. Was als Nächstes kommt, aber noch nicht geht, lässt er liegen. */
+export function klicke(p: Partie, bis: number): Partie {
+  const jeMonat = schritteProMonat(p), [s] = p.staaten, mach = (a: Aktion): boolean => fuehreAus(p, 0, a).ok;
+  while (p.takt < bis * jeMonat && !p.ende) {
+    if (p.takt % jeMonat === 1) {
+      if (s.ereignis) mach({ art: 'entscheide', wahl: s.ereignis.art === 'armee' ? 0 : aktenrat(s)?.wahl ?? 2 });
+      if (stilfrageOffen(p, s)) mach({ art: 'stadtfrage', stil: 'alt' });
+      const x = sorge(p), raete = landrat(p), ziel = x?.dein && x.ziel?.art === 'staat' && x.ziel.stufe !== undefined ? x.ziel : null, v = x && !x.gleich && !ziel ? mithilfe(p, x, [...landauswahl(p, raete), ...raete]) : null;
+      if (x?.gleich) mach(x.gleich.aktion); else if (ziel?.gesetz) mach({ art: 'antrag', gesetz: ziel.gesetz, stufe: ziel.stufe! }); else if (v?.aktion && !v.fehlt) mach(v.aktion);
+      for (const { person, aufgabe, angebote: da } of kabinett(p)!.stuehle) { const a = person && !aufgabe && (da.find(y => y.wichtig) ?? da.find(y => y.urteil !== 'nicht' && y.urteil !== 'teuer')); if (a) mach(a.aktion); }
+    }
     schritt(p);
   }
   return p;

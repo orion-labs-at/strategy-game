@@ -22,7 +22,7 @@ import { MELDUNG } from '../src/werte/kabinetttexte';
 import { GESETZLISTE, WAHL } from '../src/werte/politik';
 import { LANDRAT, SORGE, VORAUS } from '../src/werte/rat';
 import { STEUERREGEL, steuerwerte } from '../src/werte/steuern';
-import { regiere, westpartie } from './amtszeithilfen';
+import { klicke, regiere, westpartie } from './amtszeithilfen';
 import { setzeStimmung } from './hilfen';
 import { Element, seite } from './seite';
 import { punkteText } from '../src/werte/themen';
@@ -211,6 +211,12 @@ it('der erfüllte Wunsch nach vollen Läden und die Ware im Laden stehen in eine
   const { zeilen } = warum(p, 'stimmung'), alle = zeilen.flatMap(z => [z, ...z.posten ?? []]).filter(z => /olle Läden|Ware in den Läden/.test(z.text)), roh = landesgruende(p, s).gruende.filter(x => x.text === WUNSCH.laeden.grund || x.text === WUNSCH.laeden.titel);
   expect([roh.length, alle.map(z => z.text)]).toEqual([2, ['Volle Läden']]);
   expect(alle[0].zahl).toBeCloseTo(roh.reduce((n, x) => n + x.zahl, 0), 0);
+});
+
+it('wer nur anklickt, was dasteht, gewinnt die zweite Wahl meistens und stürzt nicht', () => {
+  const ende = [6, 9, 10, 12, 16].map(i => klicke(regiere(westpartie(1_700_000 + 617 * i), 'K', 30.5), 79));
+  expect(ende.map(p => p.ende?.art ?? 'da').filter(x => x === 'gestuerzt')).toEqual([]);
+  expect(ende.filter(p => !p.ende && p.staaten[0].amtszeit!.nr === 3).length).toBeGreaterThanOrEqual(3);
 });
 
 describe('Der Umsturz', () => {

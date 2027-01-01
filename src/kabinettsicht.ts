@@ -211,13 +211,13 @@ const SPAETER = { text: AUFGABE.spaeter, aktion: 'weg' } as const, ZUM_TISCH: Kn
 /** Ein Gesetz braucht drei Monate, und es läuft immer nur eines. Deshalb erinnert daran nach knapp einem halben Jahr, wer es verlangt hat. An einen Besuch zwei Monate vorher, und zwar gleich mit dem Bezirk, in dem es am nötigsten ist. */
 const VORWARNUNG = { gesetz: 7, besuch: 2 }, NEULICH = 3;
 /** Ab so vielen Monaten vor dem Ende erinnert jemand an dein Wort. So früh vor dem leeren Boden meldet sich, wer die Kasse hat. Und ab so viel Geld sagt er, dass etwas zu tun wäre. */
-const HALBZEIT = 5, KLAMM = 3;
+const HALBZEIT = 5, KLAMM = 3, /** Reicht sie länger als so viele Monate, ist das keine Warnung wert, genau wie bei der Ampel. */ LANGE = 6;
 /** Ab wann jemand sofort sagt, was er für dich geantwortet hat: wenn es eine Gruppe `hart` Punkte kostet, oder `eine` und dabei das ganze Land `land` */
 const TEUER = { hart: 11, eine: 4, land: 1 };
 /** So viele Monate reicht die Kasse noch, wenn sie bald unter die Rücklage fällt. null, solange genug da ist */
 function kasse(p: Partie, s: Staat): number | null {
-  const d = dauersaldo({ p, s });
-  return monat(p) < KLAMM || d >= 0 || s.geld + KLAMM * d >= ruecklage(s) ? null : Math.max(1, Math.floor(s.geld / -d));
+  const d = dauersaldo({ p, s }), n = d < 0 ? Math.max(1, Math.floor(s.geld / -d)) : Infinity;
+  return monat(p) < KLAMM || n > LANGE || s.geld + KLAMM * d >= ruecklage(s) ? null : n;
 }
 /** Kommt im Monat noch mehr herein, als hinausgeht, liegt es an dem, was schon beschlossen ist. */
 const kassensatz = (s: Staat): string => saldo(s.vormonat) >= 0 ? MELDUNG.bald : MELDUNG.kasse;
