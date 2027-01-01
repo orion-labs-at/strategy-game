@@ -3,14 +3,14 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
 import {
-  angebote, auftragsproblem, bandfrist, darfScherzen, datum, divisionProblem, feldzugVon, imKrieg, kasernenbau, kommtAn, laufendesWerk, ministerVon, monat, punkteText, quadrat, saldo, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wiederRuhigAb, wortGilt, wunschpreis, wunschstand,
+  angebote, auftragsproblem, bandfrist, darfScherzen, datum, divisionProblem, feldzugVon, imKrieg, kasernenbau, kommtAn, laufendesWerk, ministerVon, monat, quadrat, saldo, stadtBei, STUFENMONATE, wehrkosten, werkbezirk, werkplatz, werkProblem, werkrat, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem, wiederRuhigAb, wortGilt, wunschpreis, wunschstand,
   type Grosswerk, type Partie, type Staat, type Urteil,
 } from './logik';
 import { AMTSTHEMEN, ANTRITT, DANK, EID, EID_NOCHMAL, EINWEIHUNG, REDNERLISTE, WEHR, WERKGELD, WERKLISTE, WERKREGEL, WERKTEXTE, werkwerte, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, WUNSCHZETTEL, type Redner, type Wehrform, type Werk, type Wunsch } from './werte/amtszeit';
 import { AEMTER, AMTLISTE, MINISTER, type Amt, type Aufgabe, type MinisterNr } from './werte/kabinett';
 import { GESETZLISTE, gesetzwerte, GRUPPENLISTE, VERSPRECHEN, WAHL } from './werte/politik';
 import { SPIELER } from './werte/staaten';
-import { fuelle, imBezirk } from './werte/themen';
+import { fuelle, imBezirk, punkteText } from './werte/themen';
 import { WAREN } from './werte/waren';
 
 /** Eine Zeile vom Wunschzettel. `ist` und `soll` liegen zwischen 0 und 1 und passen zum Balken, die echte Zahl steht in `anzeige`. */

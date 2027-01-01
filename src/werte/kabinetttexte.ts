@@ -134,7 +134,7 @@ export const AUFGABE = {
   still: { wahl: 'Bis zur Wahl wird nichts Neues mehr fertig. {name} arbeitet weiter wie bisher.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte. {name} arbeitet weiter wie bisher.' },
   /** In den letzten Monaten, in denen vor der Wahl noch jemand etwas anfängt */
   letzte: 'Letzte Gelegenheit vor der Wahl. Bald fängt {name} nichts Neues mehr an.',
-  bringt: 'Bringt: Stimmung +{stimmung} im ganzen Land, Treue +{treue}.', umsonst: 'Verfehlt kostet es nichts.', naechste: 'Nächste Aufgabe', spaeter: 'Später', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',
+  bringt: 'Bringt: Stimmung +{stimmung} im ganzen Land, Treue +{treue}.', /** Gehört die Aufgabe zu einem offenen Wunsch */ wunsch: 'Der offene Wunsch kostet dich heute {punkte}.', umsonst: 'Verfehlt kostet es nichts.', naechste: 'Nächste Aufgabe', spaeter: 'Später', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',
 } as const;
 
 /** Was sonst noch jemand von sich aus sagt */

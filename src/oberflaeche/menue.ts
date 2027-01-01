@@ -49,6 +49,8 @@ export class Menue {
   private readonly grafiktext = el('span');
   /** Knopf, der auf Bestätigung wartet */
   private frage = '';
+  /** Vom Wahlabend gleich zu den Spielständen: „Zurück“ führt dorthin zurück und nicht ins Startbild. */
+  private vomEnde = false;
   private readonly los = el('button', { type: 'submit', class: 'taste gross haupt' }, 'Regierung übernehmen');
   private readonly schlacht = menuetexte(neueSchlacht({ startwert: 1 }));
   private readonly editor = new Staatseditor(() => this.pruefe());
@@ -69,6 +71,7 @@ export class Menue {
   oeffne(anlass: Anlass, hinweis = '', seite: Seite = 'haupt'): void {
     this.anlass = anlass;
     document.body.classList.toggle('am-start', anlass === 'start');
+    this.vomEnde = seite !== 'haupt';
     this.geh(seite);
     this.hinweis.textContent = hinweis;
     if (!this.dialog.open) this.dialog.showModal();
@@ -86,12 +89,15 @@ export class Menue {
   private maleNeu(merk?: string): void { this.male(); if (merk) this.dialog.querySelector<HTMLElement>(`[data-merk="${merk}"]`)?.focus(); }
 
   private schliesse(): void {
+    this.vomEnde = false;
     this.anlass = 'pause';
     document.body.classList.remove('am-start');
     this.dialog.close();
   }
 
   private geh(seite: Seite): void {
+    // Ist die Partie zu Ende, zeigt sich der Wahlabend von selbst wieder.
+    if (this.vomEnde && seite === 'haupt') { this.schliesse(); return; }
     this.seite = seite;
     this.frage = '';
     this.hinweis.textContent = '';
@@ -126,7 +132,7 @@ export class Menue {
   }
 
   private standseite(): Node[] {
-    return [this.kopf('Spielstände'), el('ul', { class: 'plaetze' }, ...PLAETZE.filter(p => platzzustand(p) !== 'leer').map(p => this.platz(p))), this.hinweis];
+    return [this.kopf('Spielstände'), el('ul', { class: 'plaetze' }, ...PLAETZE.filter(p => platzzustand(p) !== 'leer').map(p => this.platz(p))), this.hinweis, ...this.vomEnde ? [el('button', { class: 'verweis', onclick: () => { this.vomEnde = false; this.geh('haupt'); } }, 'Zum Startbild')] : []];
   }
 
   /** Vor dem Gefecht um Wien: angreifen oder verteidigen */

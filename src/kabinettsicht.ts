@@ -4,17 +4,17 @@
  */
 import {
   aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
-  letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem,
+  letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem, wunschpreis, wunschstand,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
-import { WERKREGEL, WERKTEXTE } from './werte/amtszeit';
+import { WERKREGEL, WERKTEXTE, WUNSCH, WUNSCHLISTE } from './werte/amtszeit';
 import { ereigniswerte, type Ereignisart } from './werte/ereignisse';
 import { AUFGABE, BEWERBER, MELDUNG, ministerworte, SITZUNG, TISCH, VERSPROCHEN } from './werte/kabinetttexte';
 import { BESUCH, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHL, type Gesetz } from './werte/politik';
 import { SORGE } from './werte/rat';
 import { ABGABEN, aktenamt, AEMTER, AMTLISTE, AUFGABENREGEL, aufgabenwerte, BERICHT, MINISTER, ministerwerte, MITREDENLISTE, RICHTLINIEN, RICHTLINIENLISTE, STILFRAGE, TREUE, TREUEGRUENDE, VORSCHLAG, WORT_AMT, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Mitreden, type Richtlinie } from './werte/kabinett';
 import { SPIELER } from './werte/staaten';
-import { fuelle, gross, imBezirk, inMonaten, zitat } from './werte/themen';
+import { fuelle, gross, imBezirk, inMonaten, punkteText, zitat } from './werte/themen';
 import { ampel } from './lagesicht';
 import { entscheidungen, type Entscheidung } from './weltsicht';
 
@@ -98,6 +98,12 @@ export interface Kabinettsansicht {
 const WAHLNAH = 9;
 const laune = (treue: number): Laune => treue >= 65 ? 'gut' : treue >= TREUE.widerspruch ? 'ruhig' : treue >= TREUE.interna ? 'schlecht' : 'offen';
 
+/** Was ein offener Wunsch heute kostet, den genau diese Aufgabe erfüllt. Bei Gesetzen sucht sich der Minister selbst eins aus, deshalb steht es dort nicht. */
+function wunschlohn(p: Partie, s: Staat, was: Aufgabe): string {
+  const w = s.amtszeit && !p.frei && was !== 'gesetz' ? WUNSCHLISTE.find(x => WUNSCH[x].aufgabe === was) : undefined, n = w ? -wunschpreis(p, s, w) * wunschstand(p, s, w).gilt : 0;
+  return Math.round(n) < 1 ? '' : ` ${fuelle(AUFGABE.wunsch, { punkte: punkteText(n) })}`;
+}
+
 function stuhl(p: Partie, s: Staat, amt: Amt, drang: Aufgabe[]): Stuhlansicht {
   const x = ministerVon(s, amt), k = kabinettVon(s), m = monat(p), wer = x?.wer ?? null, wie = laune(x?.treue ?? 0), buch = k.buch.filter(e => e.amt === amt);
   // Was gerade drückt und zu schaffen ist, steht vorn. Danach gilt: das Sichere zuerst.
@@ -108,7 +114,7 @@ function stuhl(p: Partie, s: Staat, amt: Amt, drang: Aufgabe[]): Stuhlansicht {
     abgabe: x?.abgabe ?? 'ichSelbst', stufen: x ? ABGABEN.map(wie => ({ wie, an: x.abgabe === wie, aktion: { art: 'abgabe', amt, wie } })) : [],
     treue: Math.round(x?.treue ?? 0), trend: x ? richtung(p, x) : 0, laune: wie, gesicht: verlor && (wie === 'gut' || wie === 'ruhig') ? 'schlecht' : wie, gruende: x?.gruende.map(({ text, wert, monat }) => ({ text, wert, monat })) ?? [],
     brief: !x && !!buch[0] && buch[0].art === 'person' && buch[0].text.endsWith('wirft hin.') && m - buch[0].monat <= NEULICH, aufgabe: x && aufgabe(p, s, amt, x),
-    angebote: x ? frei.map(a => ({ was: a.was, ...aufgabentext(s, a), bis: datum(a.bis), kosten: a.geld, urteil: urteil(a, a.was), satz: urteilssatz(s, a, x, a.was), bringt: fuelle(AUFGABE.bringt, { stimmung: String(bringt(a.was)).replace('.', ','), treue: TREUEGRUENDE.geschafft.wert }), wichtig: a.was === vorn, aktion: { art: 'auftrag', amt, was: a.was, ...(a.bezirk !== undefined && { bezirk: a.bezirk }) } })) : [],
+    angebote: x ? frei.map(a => ({ was: a.was, ...aufgabentext(s, a), bis: datum(a.bis), kosten: a.geld, urteil: urteil(a, a.was), satz: urteilssatz(s, a, x, a.was), bringt: fuelle(AUFGABE.bringt, { stimmung: String(bringt(a.was)).replace('.', ','), treue: TREUEGRUENDE.geschafft.wert }) + wunschlohn(p, s, a.was), wichtig: a.was === vorn, aktion: { art: 'auftrag', amt, was: a.was, ...(a.bezirk !== undefined && { bezirk: a.bezirk }) } })) : [],
     still: !x || frei.length ? null : !p.frei && s.politik.wahl - m <= WAHLNAH ? 'wahl' : 'nichts', letzte: frei.length > 0 && frei.every(a => baldZuSpaet(p, s, a.was)), anfang: !!x && !x.aufgabe && !buch.some(e => e.wer === wer && e.art === 'aufgabe'), wort: x ? wort(p, s, amt) : null,
     richtlinien: x ? RICHTLINIENLISTE.filter(r => RICHTLINIEN[r].amt === amt).map(was => { const an = x.richtlinien.includes(was); return { was, name: RICHTLINIEN[was].name, text: RICHTLINIEN[was].text, an, aktion: { art: 'richtlinie', amt, was, an: !an } }; }) : [],
     frage: x?.frage ? { text: x.frage.text, grund: x.frage.grund, geld: x.frage.geld, ja: { art: 'ministerfrage', amt, ja: true }, nein: { art: 'ministerfrage', amt, ja: false } } : null,

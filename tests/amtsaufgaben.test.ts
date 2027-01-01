@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, landrat, marktgrenze, ministerVon, monat, punkteText, schaetze, schritt, schritteProMonat, stromsorge, wahlstand, type Aktion, type Partie, type Staat } from '../src/logik';
+import { alsText, auftragsproblem, ausText, fuehreAus, geschafft, kasseVoll, landrat, marktgrenze, ministerVon, monat, schaetze, schritt, schritteProMonat, stromsorge, wahlstand, type Aktion, type Partie, type Staat } from '../src/logik';
 import { aufgabenMonat } from '../src/logik/auftraege';
 import { handelsmenge } from '../src/logik/weltmarkt';
 import { WUNSCH } from '../src/werte/amtszeit';
@@ -11,6 +11,7 @@ import { neuesSpiel } from '../src/schnittstelle';
 import { landberatung } from '../src/weltsicht';
 import { regiere, westpartie } from './amtszeithilfen';
 import { setzeStimmung } from './hilfen';
+import { punkteText } from '../src/werte/themen';
 
 /* Aufgaben nach dem ersten Wahlsieg: Gemessen wird, was die Leute davon haben, und eine volle Kasse hilft. */
 

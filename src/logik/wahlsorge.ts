@@ -1,7 +1,7 @@
 /* Was dich die nächste Wahl kosten kann, so früh wie möglich gesagt. Nur Abfragen, hier ändert sich nichts. */
 import { WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../werte/amtszeit';
 import { GRUPPENLISTE, STIMMUNG, VERSPRECHEN, VERSPRECHEN_REGEL, WAHL, WAHLVERSPRECHEN, type Versprechen } from '../werte/politik';
-import { fuelle, inMonaten, zitat } from '../werte/themen';
+import { fuelle, inMonaten, zitat, punkteText } from '../werte/themen';
 import { VORAUS, VORAUSTEXTE as T } from '../werte/rat';
 import { je, klemme } from './felder';
 import { monat } from './kennzahlen';
@@ -91,4 +91,3 @@ export function wahlstand(p: Partie, s: Staat): Wahlstand | null {
 }
 const wortsorge = (p: Partie, s: Staat, w: NonNullable<ReturnType<typeof offenesWort>>): Wahlsorge => ({ art: 'wort', text: `Versprechen ${zitat(w.titel)}`, hilft: `${VERSPRECHEN[w.was].text} ${versprechenStand(p, s, w.was)}`, zahl: -w.kostet, wunsch: null });
 /** „einen Punkt“, „4 Punkte“ */
-export const punkteText = (n: number): string => Math.round(n) === 1 ? 'einen Punkt' : `${Math.round(n)} Punkte`;

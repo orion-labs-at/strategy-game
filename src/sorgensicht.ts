@@ -2,13 +2,13 @@
  * Teil der Schnittstelle: worüber die Beraterin spricht, wenn sie keinen Bau und kein Gesetz zu raten hat. Erst was sofort wehtut, dann was die Wahl kosten kann.
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
-import { ganzeProzent, ministerVon, punkteText, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie } from './logik';
+import { ganzeProzent, ministerVon, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie } from './logik';
 import { WUNSCHZETTEL } from './werte/amtszeit';
 import { MINISTER } from './werte/kabinett';
 import { WAHL } from './werte/politik';
 import { LANDRAT, SORGE, VORAUS } from './werte/rat';
 import { SPIELER } from './werte/staaten';
-import { fuelle, gross, inMonaten } from './werte/themen';
+import { fuelle, gross, inMonaten, punkteText } from './werte/themen';
 import { amtszeit } from './amtszeitsicht';
 import { ampel, warum, type Kernwert } from './lagesicht';
 import type { Beraterziel } from './weltsicht';

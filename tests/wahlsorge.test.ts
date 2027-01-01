@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { alsText, ausText, fuehreAus, monat, schritt, wahlversprechen, offenesWort, prognose, punkteText, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, fuehreAus, monat, schritt, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
 import { antreten } from '../src/logik/amtszeit';
 import { vorhaben } from '../src/logik/kabinett';
 import { besterAntrag } from '../src/logik/landrat';
@@ -24,6 +24,7 @@ import { STEUERREGEL, steuerwerte } from '../src/werte/steuern';
 import { regiere, westpartie } from './amtszeithilfen';
 import { setzeStimmung } from './hilfen';
 import { Element, seite } from './seite';
+import { punkteText } from '../src/werte/themen';
 
 /* Eine Niederlage sieht man kommen: wegen eines gebrochenen Worts, auf lange Sicht und beim Umsturz. */
 
@@ -167,6 +168,10 @@ describe('Was der Wunschzettel kostet', () => {
     expect([zeile(), termin()]).toEqual([`Bleibt es so, kostet dich das ${voll}.`, `Ab dann erwarten die Leute: 60 von 100 Wünschen im Laden. Bleibt es so, kostet dich das ${voll}. ${WUNSCH.laeden.hilft}`]);
     s.amtszeit!.erste = monat(p) - WUNSCH.laeden.ab - 3;
     expect(zeile()).toMatch(/^Kostet dich heute \d+ Punkte\. Bleibt es so, kostet dich das \d+ Punkte\.$/);
+    // Wer die Aufgabe dazu vergibt, liest dort dieselbe Zahl.
+    const auf = (was: string) => kabinett(p)!.stuehle.flatMap(x => x.angebote).find(a => a.was === was)?.bringt ?? '';
+    expect(auf('laeden')).toContain(`Der offene Wunsch kostet dich heute ${zeile().match(/heute (\d+ Punkte)/)![1]}.`);
+    expect(auf('brotpreis') + auf('wohnungen')).not.toContain('Wunsch');
     s.amtszeit!.erste = monat(p) - WUNSCH.laeden.ab - 6;
     expect(zeile()).toBe(`Kostet dich heute ${voll}.`);
     s.politik.gueter = 0.7;
