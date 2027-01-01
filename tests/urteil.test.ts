@@ -69,6 +69,22 @@ describe('Der Titel', () => {
     expect(new Set(u.gruende.map(x => x.monat + x.text)).size).toBe(u.gruende.length);
     expect(s.urteile).toHaveLength(1);
   });
+  /** Dieselbe Partie ein Urteil später */
+  const zweite = (aendern: (p: Partie, s: Staat) => void): Urteil => { const [, p, s] = schreibe(); p.takt += 48 * JE; aendern(p, s); schreibeUrteil(p, s, 'sieg'); return s.urteile![1]; };
+  it('nennt ab der zweiten Amtszeit auch häufigen kleinen Mangel beim Namen, in der ersten nur schweren', () => {
+    const mangel = (...was: ('hunger' | 'kaelte')[]) => (p: Partie): void => was.forEach((x, i) => eintrag(p, monat(p) - 20 + i * 5, x));
+    expect(zweite(mangel('hunger', 'hunger')).titel).not.toBe('not');
+    const u = zweite(mangel('hunger', 'hunger', 'hunger'));
+    expect([u.titel, u.gruende.map(g => g.text)]).toEqual(['not', Array(3).fill(GRUENDE.hunger)]);
+    expect(zweite(mangel('hunger', 'kaelte', 'hunger')).titel).toBe('teller');
+    expect(schreibe(mangel('hunger', 'kaelte', 'hunger'))[0].titel).toBe('verwaltet');
+  });
+  it('gibt später „Ein Dach für alle“, auch wenn dafür viele Häuser nötig waren', () => {
+    const viele = (_: Partie, s: Staat): void => { s.urteile![0].bestand.wohnungen = [0, 0, 0]; for (const b of s.bezirke) b.suchende = 0; s.werke = [{ was: 'messe', feld: 0, seit: 32, stand: 40, stufen: [4, 8, 12, 16, 72], fertig: 72 } as never]; };
+    const haeuser = zweite((p, s) => { viele(p, s); s.bezirke[0].suchende = 400; }), u = zweite(viele), zahl = u.bestand.wohnungen.reduce((n, x) => n + x, 0);
+    expect(zahl / URTEILE.baumeister.ab[1] + URTEILSREGEL.werk).toBeGreaterThan(1 + URTEILE.dach.ab[1] * URTEILSREGEL.dach[0]);
+    expect([haeuser.titel, u.titel]).toEqual(['baumeister', 'dach']);
+  });
   it('heißt nie wie einer vom Wahlabend und nie zweimal gleich', () => {
     const alle = Object.values(URTEILE).map(u => u.titel);
     expect(new Set(alle).size).toBe(alle.length);
