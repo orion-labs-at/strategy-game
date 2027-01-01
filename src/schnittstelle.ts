@@ -514,7 +514,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     const sorge = liste.some(b => b.dringend || b.ziel?.art === 'bauen' && b.ziel.typ in STROM.erzeugung) ? null : stromsorge(p, SPIELER);
     if (!sorge) return liste;
     const feld = sorge.art === 'strom' ? besterPlatz(p, SPIELER, 'kraftwerk') : -1;
-    const ziel: Beratung['ziel'] = sorge.art === 'brennstoff' ? { art: 'handel', ware: 'kohle' } : sorge.art === 'personal' ? { art: 'staat', reiter: 'bezirke' } : feld < 0 ? null : { art: 'bauen', typ: 'kraftwerk', feld };
+    const ziel: Beratung['ziel'] = sorge.art === 'brennstoff' ? { art: 'handel', ware: 'kohle' } : feld < 0 ? { art: 'staat', reiter: 'bezirke' } : { art: 'bauen', typ: 'kraftwerk', feld };
     return [{ text: sorge.text, grund: sorge.hilft, dringend: true, fehlt: null, ziel, aktion: null }, ...liste.filter(b => b.aktion)].slice(0, LANDRAT.hoechstens);
   };
   const raete = (): Vorschlag[] => {

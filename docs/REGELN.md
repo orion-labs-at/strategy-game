@@ -1602,7 +1602,7 @@ Wer stürzt, zählt als verloren und fehlt im Mittel. Selbst gekümmert heißt: 
 
 **Ist es noch zu drehen?** Mit Aufgaben und Rat ist niemand gestürzt. 36 von 96 fielen zwischendurch unter 42 % Zustimmung, 20 davon wurden trotzdem wiedergewählt. Von denen, die nur Aufgaben geben, stürzen 4 von 41, frühestens 29 Monate nach dem Sieg. Nehmen dieselben Partien vom ersten Tag der zweiten Amtszeit an Rat und Wunschzettel dazu, gewinnen 40 von 41. Fangen sie erst damit an, wenn die Zustimmung unter 42 fällt, sind es 29, und 4 stürzen trotzdem: Dort liegen nur 20 bis 40 von 100 Wünschen im Laden, und die Kasse ist fast leer.
 
-**Große Fragen:** mit Rat 4 oder 5 in 48 Monaten, davon immer die drei Themen, mit der Wahl des Werks und dem Radioduell 5 bis 7.
+**Große Fragen:** mit Rat 4 oder 5 in 48 Monaten, davon immer die drei Themen, mit der Wahl des Werks und dem Radioduell 5 bis 7. **Einblendungen,** nach dem Nachstellen im Browser gezählt, zwei Partien bei Tempo 4: 6, 4, 6 und 8 in den vier Jahren der einen, 8, 5, 4 und 7 in denen der anderen. Mehr als 8 im Jahr sollen es nicht sein.
 
 **Die Ziele:** „Jede Hand hat Arbeit“ mit 35 Stellen gelang in 22 von 52 Versuchen, meist gleich nach dem Sieg gegeben (mit 40 waren es 3 von 18). Der Kühlschrank gelang in 35 von 44, die Fliesen in 7 von 8. Die Aufgabe „Volle Läden“ bis 60 von 100 gelang den Ministern in 88 von 157 Versuchen, bis 65 war es nur die Hälfte.
 
