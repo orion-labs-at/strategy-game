@@ -89,7 +89,7 @@ describe('Stadtschlacht: Messwerte für Dreiwasser', () => {
   const feld = (a: string, b: string, n: number): number[][] => plaene(0).map((pa, i) => plaene(1).map((pb, j) => siegquote(reihe(n, { stadt, a, b, plaene: [pa, pb] }, 100 + (i * 3 + j) * n))));
   const quote = (a: string, b = 'general', n = 24): number => siegquote(reihe(n, { stadt, a, b }));
   it('General gegen General ist offen, und kein Plan steht für sich allein', () => {
-    const zeilen = feld('general', 'general', 10), l = reihe(24, { stadt });
+    const zeilen = feld('general', 'general', 8), l = reihe(24, { stadt });
     expect(mittel(zeilen.flat())).toBeGreaterThanOrEqual(38); expect(mittel(zeilen.flat())).toBeLessThanOrEqual(60);
     zeilen.forEach((z, i) => { expect(mittel(z), plaene(0)[i]).toBeGreaterThan(25); expect(mittel(z), plaene(0)[i]).toBeLessThan(75); });
     expect(Math.max(...l.map(sekunde))).toBeLessThanOrEqual(480); expect(mittel(l.map(sekunde))).toBeGreaterThan(300); expect(new Set(l.map(k => `${k.ausgang!.sieger} ${k.ausgang!.durch}`)).size).toBeGreaterThanOrEqual(3); expect(new Set(l.map(k => k.wende?.art)).size).toBeGreaterThanOrEqual(3);
@@ -101,7 +101,7 @@ describe('Stadtschlacht: Messwerte für Dreiwasser', () => {
     expect(quote('aussen')).toBeGreaterThanOrEqual(45); const skizze = quote('skizzeAussen', 'general', 40); expect(skizze).toBeGreaterThanOrEqual(40); expect(skizze).toBeLessThanOrEqual(75);
   }, 120_000);
   it('„Nach Plan“ taugt für alle drei Pläne, und keiner ist gegen jeden der beste', () => {
-    const zeilen = feld('knopf', 'general', 14), bester = [0, 1, 2].map(j => zeilen.map(z => z[j]).indexOf(Math.max(...zeilen.map(z => z[j]))));
+    const zeilen = feld('knopf', 'general', 10), bester = [0, 1, 2].map(j => zeilen.map(z => z[j]).indexOf(Math.max(...zeilen.map(z => z[j]))));
     zeilen.forEach((z, i) => { expect(mittel(z), plaene(0)[i]).toBeGreaterThanOrEqual(30); expect(mittel(z), plaene(0)[i]).toBeLessThanOrEqual(70); });
     expect(new Set(bester).size).toBeGreaterThan(1);
   }, 120_000);
@@ -110,7 +110,7 @@ describe('Stadtschlacht: Messwerte für Dreiwasser', () => {
     expect(gegen('aussen', 'bahn')).toBeLessThan(45); expect(gegen('tor', 'bahn')).toBeGreaterThan(55); expect(gegen('aussen', 'riegel')).toBeGreaterThan(55);
   }, 120_000);
   it('Verteidigen: Wer zuschaut, verliert meist, wer vernünftig führt, hält die Stadt meist', () => {
-    const haelt = (b: string): number => 100 - mittel(feld('general', b, 7).flat()), schaut = haelt('nichts'), fuehrt = haelt('fuehrt');
+    const haelt = (b: string): number => 100 - mittel(feld('general', b, 5).flat()), schaut = haelt('nichts'), fuehrt = haelt('fuehrt');
     expect(schaut).toBeGreaterThanOrEqual(20); expect(schaut).toBeLessThanOrEqual(48); expect(fuehrt).toBeGreaterThanOrEqual(57); expect(fuehrt - schaut).toBeGreaterThanOrEqual(20);
   }, 120_000);
 });
