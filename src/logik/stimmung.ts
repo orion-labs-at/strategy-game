@@ -2,6 +2,7 @@ import { DANK, MUEDE, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../w
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { innenstadtpreis, STADTSTILE, STILLISTE, type Stadtstil } from '../werte/innenstadt';
 import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, WAHL, type Anteile, type Gesetz, type Gruppe, type Stufe } from '../werte/politik';
+import { STROMAUSFALL } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { STEUERLISTE, steuerwerte } from '../werte/steuern';
 import { aktengrund, bezirksworte, fuelle, imBezirk, THEMEN, type Thema, type Themenwerte } from '../werte/themen';
@@ -86,7 +87,7 @@ export function wunschstand(p: Partie, s: Staat, was: Wunsch): Wunschstand {
   return { ist, soll: w.soll, wert: ist < w.soll ? Math.max(-1, (ist - w.soll) / w.spanne) : (ist - w.soll) / (1 - w.soll) * WUNSCHREGEL.hoechstens, gilt };
 }
 
-/** Was von der Freude über eine Stufe dieses Gesetzes noch übrig ist, 0,2 bis 1. Frisch ist nur, was es noch nie gab. */
+/** Was von der Freude über eine Stufe dieses Gesetzes noch übrig ist, `DANK.rest` bis 1. Frisch ist nur, was es noch nie gab. */
 export function dankrest(p: Partie, s: Staat, k: Gesetz, stufe: number): number {
   const d = s.amtszeit?.dank[k];
   if (!d || stufe > d.stufe) return 1;
@@ -122,7 +123,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     alle('truemmer', 'Trümmer im Bezirk', gleich, -Math.min(U.truemmerHoechstens, o.ruinen * U.truemmer), { n: o.ruinen });
     alle('aufbau', 'Es wird aufgebaut', gleich, Math.min(U.aufbauHoechstens, b.aufbau * U.aufbau * 100 / Math.max(60, leute)));
     for (const stil of STILLISTE) alle('innenstadt', STADTSTILE[stil].grund, o.stadtbild[stil], 1);
-    alle('strom', 'Der Strom fällt aus', gleich, -dunkel);
+    alle('strom', STROMAUSFALL, gleich, -dunkel);
     alle('rauch', 'Rauch aus den Kraftwerken', U.rauchTrifft, -rauch);
     const besser = stufe - erwartet;
     alle('wohnen', besser >= 0 ? 'Gute Wohnungen' : 'Warten auf bessere Wohnungen', U.wohnen, besser);
@@ -135,7 +136,7 @@ export function ursachen(p: Partie, s: Staat): Ursachen[] {
     for (const { w, stand } of wuensche) alle(w.thema, w.grund, w.wert, stand.wert * stand.gilt, { name: w.name });
     alle('muede', MUEDE.grund, gleich, -muede);
     alle('unbezahlt', 'Gesetze ohne Geld', gleich, -(1 - q.bezahlt) * U.unbezahlt);
-    for (const x of s.nachwirkung) if (giltJetzt(x, m)) for (const g of GRUPPENLISTE) an(g, x.werk ? 'werk' : 'ereignis', x.werk ? x.text : aktengrund(x.text), x.stimmung[g] ?? 0, { name: x.text });
+    for (const x of s.nachwirkung) if (giltJetzt(x, m)) for (const g of GRUPPENLISTE) an(g, x.werk ? 'werk' : 'ereignis', x.werk ? x.text : aktengrund(x.text), x.stimmung[g] ?? 0, { name: x.werk ? x.text.split(': ').at(-1)! : x.text });
 
     // Arbeiter: ein Dach und eine Schicht
     const ohneDach = b.suchende / (leute + b.suchende), ohneArbeit = l.kraefte ? 1 - Math.min(l.kraefte, l.stellen) / l.kraefte : 0;

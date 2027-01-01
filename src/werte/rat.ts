@@ -3,7 +3,7 @@ import type { Ware } from './waren';
 /** Die Beraterin in `land`. Sie schlägt nur vor, entscheiden muss der Spieler. */
 export const BERATERIN = { name: 'Elsbeth Wiegand', amt: 'Staatssekretärin für Wiederaufbau' } as const;
 /** Ohne eigenen Rat, solange es zum Wahlsieg nicht reicht */
-export const SORGE = { titel: 'Am meisten kostet uns „{was}“', hin: 'Zum Blatt Volk' } as const;
+export const SORGE = { titel: 'Das kostet uns Stimmen: „{was}“', hin: 'Zum Blatt Volk' } as const;
 
 /**
  * Wie die Beraterin in `land` abwägt. Jeder Vorschlag bekommt Punkte für seinen Nutzen, geteilt durch die Wurzel seines Aufwands.
@@ -26,7 +26,7 @@ export const LANDRAT = {
   /** Punkte für volle Läden. Güter braucht das Volk ab diesem Monat, vorher gibt es Wichtigeres. */
   gueter: 9, gueterAb: 3,
   /** Nach dem ersten Wahlsieg wollen die Leute volle Läden. Unter `ziel` rät sie ab so viel Geld zum Einkauf von Gütern und von Stahl, auf den die Fabriken warten. Was ein Minister dafür bestellt, lässt `rest` in der Kasse. */
-  laeden: { ziel: 0.65, ab: 90, rest: 50, stahl: 20, stark: 0.8, wert: 9 },
+  laeden: { ziel: 0.7, ab: 90, rest: 50, stahl: 20, stark: 0.8, wert: 9 },
   /** So viele Monate lässt sie eine Handelsregel in Ruhe, bevor sie zum Gegenteil rät */
   regelruhe: 3,
   /** Bis zu diesem Vielfachen des üblichen Preises kauft sie ein, was dringend fehlt */

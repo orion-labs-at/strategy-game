@@ -57,6 +57,8 @@ export const WERKREGEL = {
   reserve: 20,
   /** Zustimmung in Punkten für jede Stufe und für das fertige Werk */
   stufe: 1.5, fertig: 5,
+  /** Auf ein fertiges Werk sind alle Gruppen bis zur nächsten Wahl stolz. */
+  stolz: 4,
   /** Ab dieser Stufe gibt es den halben Vorteil. */
   halbAb: 3,
   /** Bei „Wenig“ beginnt der Minister für Wirtschaft nach so vielen Monaten selbst. */
@@ -95,7 +97,7 @@ export const WERKE = {
     titel: 'Autobahn Hannover Frankfurt', staedte: ['Hannover', 'Frankfurt'], seite: 0, rate: 9, material: { stein: 8, stahl: 3 },
     bau: { bauern: -2, unternehmer: 1 }, vorteil: { tempo: 0.05 },
     stufen: ['Der erste Abschnitt', 'Der zweite Abschnitt', 'Der dritte Abschnitt', 'Der vierte Abschnitt', 'Der letzte Abschnitt'],
-    satz: 'Eine Straße ohne Kreuzung. Links ist zum Überholen, rechts zum Ärgern.', bringt: 'Alle Betriebe arbeiten 5 % schneller.', kostet: 'Die Bauern geben Land her und murren.',
+    satz: 'Eine Straße ohne Kreuzung. Links ist zum Überholen, rechts zum Ärgern.', bringt: 'Steht sie, sind bis zur nächsten Wahl alle stolz. Dazu arbeiten alle Betriebe 5 % schneller.', kostet: 'Die Bauern geben Land her und murren.',
     stimmen: { wirtschaft: 'Lang ist gut.', finanzen: 'Beton hält. Schulden auch.', inneres: 'Dann stehen sie im Stau wenigstens geordnet.' },
     schlagzeile: 'Autobahn eröffnet: In einem Zug von Hannover nach Frankfurt',
   },
@@ -103,7 +105,7 @@ export const WERKE = {
     titel: 'Fernsehturm {stadt}', staedte: ['Stuttgart', 'Frankfurt'], seite: 1, rate: 7, material: { stein: 5, stahl: 4 },
     bau: {}, vorteil: { stimmung: { arbeiter: 2, bauern: 2, unternehmer: 1 } },
     stufen: ['Das Fundament', 'Der Schaft', 'Der Korb', 'Der Mast', 'Die erste Sendung'],
-    satz: 'Oben gibt es Kaffee, unten gibt es Leute, die das unnötig finden.', bringt: 'Alle Gruppen sind zufriedener.', kostet: 'Sonst nichts.',
+    satz: 'Oben gibt es Kaffee, unten gibt es Leute, die das unnötig finden.', bringt: 'Steht er, sind bis zur nächsten Wahl alle stolz. Dazu sind alle Gruppen auf Dauer zufriedener.', kostet: 'Sonst nichts.',
     stimmen: { wirtschaft: 'Hoch ist auch gut.', finanzen: 'Man kann Eintritt nehmen.', inneres: 'Von oben sieht man die Falschparker.' },
     schlagzeile: 'Der Turm steht. {stadt} schaut nach oben',
   },
@@ -111,7 +113,7 @@ export const WERKE = {
     titel: 'Messe {stadt}', staedte: ['Hannover', 'Frankfurt'], seite: 2, rate: 8, material: { stein: 6, stahl: 4 },
     bau: { bauern: -1, unternehmer: 2 }, vorteil: { geld: 10 },
     stufen: ['Das Tor', 'Halle eins', 'Halle zwei', 'Halle drei', 'Der Vorplatz'],
-    satz: 'Die ganze Welt kommt, um zu gucken. Einige kaufen auch.', bringt: '10 Geld im Monat.', kostet: 'Die Bauern geben Land her und murren.',
+    satz: 'Die ganze Welt kommt, um zu gucken. Einige kaufen auch.', bringt: 'Steht sie, sind bis zur nächsten Wahl alle stolz. Dazu kommen 10 Geld im Monat.', kostet: 'Die Bauern geben Land her und murren.',
     stimmen: { wirtschaft: 'Da kann man Sachen zeigen!', finanzen: 'Fremdes Geld ist mir am liebsten.', inneres: 'Zehn Eingänge. Zehn Schlösser.' },
     schlagzeile: 'Messe {stadt} eröffnet. Gäste aus vierzehn Ländern',
   },
@@ -122,7 +124,7 @@ export const werkwerte = (w: Werk): Werkwerte => WERKE[w];
 export const WERKTEXTE = {
   ueberschrift: 'Seite {n} ist noch leer. Was baust du?', unterzeile: 'Such dir eines aus. Es braucht gut drei Jahre, und danach steht es für immer.', fuss: 'Fehlt Geld, steht der Kran still. Kaputt geht nichts.', lager: 'Im Lager liegen {vorrat}. Was fehlt, kauft der Bau dazu.', bauen: '{titel} bauen', spaeter: 'Später entscheiden',
   offen: 'Seite {n} ist noch leer. Du kannst ein großes Werk beginnen.', leer: 'Eine Seite im Geschichtsbuch ist noch leer', aufschlagen: 'Geschichtsbuch aufschlagen', rat: 'Rat des Kabinetts', ratAllein: 'Rat der Beraterin', zuSpaet: 'Bis zur Wahl wird das nicht mehr fertig.', steht: 'Steht seit',
-  nuechtern: '{werk} ist fertig', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
+  nuechtern: '{werk} ist fertig', stolz: 'Stolz: {werk}', band: 'Wer schneidet das Band durch?', halt: 'Du hast den Bau angehalten.', kasse: 'Das Geld ist knapp, der Kran steht still.', frei: 'Nach dem Ende deiner Amtszeit baut hier niemand weiter.', termin: 'Ein großes Werk',
   naechste: '{name} braucht im {monat}', reicht: 'Davon ist genug im Lager.', zukauf: 'Was fehlt, kauft der Bau dazu, heute für {n} Geld.', halb: 'Die Hälfte davon gibt es schon.', halbAb: 'Die Hälfte gibt es ab Stufe {n}.', haltKostet: 'Kostet nichts. Was steht, bleibt stehen.', schneiden: 'Zur Einweihung',
 };
 /** Wenn das Geld noch für kein Werk reicht: was fehlt und wann es da ist */
@@ -140,11 +142,11 @@ export const EINWEIHUNG = {
 
 /** Anspruch auf 0 bis 1 gemessen: `ist` minus `soll`, geteilt durch die Spanne. Gilt ab so vielen Monaten nach dem ersten Sieg und wächst in `WUNSCHREGEL.anlauf` Monaten auf voll. */
 export const WUNSCH = {
-  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.55, spanne: 0.35, wert: { arbeiter: 28, bauern: 12, unternehmer: 19.6 }, amt: 'wirtschaft', aufgabe: 'laeden',
-    spaeter: '55 von 100 Wünschen im Laden', offen: 'Vor dem Schaufenster ist es voll. Im Schaufenster nicht.', steht: 'Das Licht im Kühlschrank geht an. Alle haben nachgesehen.', hilft: 'Werke bauen, Güter einführen, Verbrauchsteuer senken.' },
+  laeden: { titel: 'Volle Läden', grund: 'Wunsch: volle Läden', thema: 'gueter', name: 'volle Läden', ab: 6, soll: 0.6, spanne: 0.5, wert: { arbeiter: 24, bauern: 10, unternehmer: 17 }, amt: 'wirtschaft', aufgabe: 'laeden',
+    spaeter: '60 von 100 Wünschen im Laden', offen: 'Vor dem Schaufenster ist es voll. Im Schaufenster nicht.', steht: 'Das Licht im Kühlschrank geht an. Alle haben nachgesehen.', hilft: 'Werke bauen, Güter einführen, Verbrauchsteuer senken.' },
   wohnung: { titel: 'Ein Bad in der Wohnung', grund: 'Wunsch: ein Bad', thema: 'wohnen', name: 'ein Bad', ab: 14, soll: 0.75, spanne: 0.6, wert: { arbeiter: 4, bauern: 2.4, unternehmer: 0 }, amt: 'wirtschaft', aufgabe: 'guteHaeuser',
     spaeter: '75 von 100 Häusern besser als Notwohnungen', offen: 'Es regnet noch herein. Nicht überall, aber bei Leuten, die es erzählen.', steht: 'Der Eimer im Flur ist jetzt ein Blumentopf.', hilft: 'Häuser verbessern.' },
-  freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 20, bauern: 4, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
+  freizeit: { titel: 'Samstags frei', grund: 'Wunsch: samstags frei', thema: 'gesetz', name: 'Arbeitszeit', ab: 22, soll: 0, spanne: 1, wert: { arbeiter: 32, bauern: 8, unternehmer: 0 }, amt: 'inneres', aufgabe: 'gesetz',
     spaeter: '40 Stunden Arbeit in der Woche', offen: 'Samstags gehört Papa dem Betrieb.', steht: 'Samstags gehört Papa sich selbst. Er sucht noch, wo er anfängt.', hilft: 'Das Gesetz zur Arbeitszeit ändern.' },
 } as const satisfies Record<string, { titel: string; grund: string; /** Thema und Wort für die Sätze in THEMEN und in der Zeitung */ thema: Thema; name: string; ab: number; soll: number; spanne: number; wert: Record<Gruppe, number>; amt: Amt; aufgabe: Aufgabe; spaeter: string; offen: string; steht: string; hilft: string }>;
 /** Der Wunschzettel im Büro, Blatt Volk */
@@ -158,12 +160,12 @@ export const WUNSCHREGEL = {
   /** Mehr als erfüllt freut noch ein wenig. So viel ist es, wenn gar nichts mehr fehlt. */
   hoechstens: 0.25,
   /** Erfüllung bei 54, 48 und 40 Stunden, in der Reihenfolge der Gesetzesstufen, und die Stunden dazu */
-  arbeitszeit: [-1, -0.55, 0.25], stunden: [54, 48, 40],
+  arbeitszeit: [-1, -0.65, 0], stunden: [54, 48, 40],
 };
 /** Was es lange gibt, ist normal: Die Freude über ein Gesetz sinkt nach `nach` Monaten in `ueber` Monaten auf `rest`. Ärger bleibt ganz. */
-export const DANK = { nach: 24, ueber: 12, rest: 0.2, titel: 'Das ist doch normal', bald: '{gesetz}: seit {n} Monaten, dafür bedankt sich bald keiner mehr', offen: 'Für {gesetz} bedankt sich keiner mehr.', hilft: 'Etwas Neues beschließen.' };
+export const DANK = { nach: 18, ueber: 12, rest: 0, titel: 'Das ist doch normal', bald: '{gesetz}: seit {n} Monaten, dafür bedankt sich bald keiner mehr', offen: 'Für {gesetz} bedankt sich keiner mehr.', hilft: 'Etwas Neues beschließen.' };
 /** Wer Arbeit hat, zieht Leute an: neue Suchende im Monat je Einwohner, wenn auf eine Arbeitskraft mehr als `ab` Stellen kommen, voll ab `ab` + `spanne` */
-export const ZUZUG = { anteil: 0.006, ab: 0.6, spanne: 0.3, nach: 6, anlauf: 6 };
+export const ZUZUG = { anteil: 0.01, ab: 0.6, spanne: 0.3, nach: 6, anlauf: 6 };
 /** Ab der dritten Amtszeit: Punkte je Monat bei allen Gruppen. Jeder sichtbare Erfolg nimmt einen zurück. */
 export const MUEDE = { abNr: 3, imMonat: 0.1, hoechstens: 4, grund: 'Zeit für etwas Neues' };
 

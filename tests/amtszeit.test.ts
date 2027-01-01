@@ -9,7 +9,7 @@ import { amtszeitMonat } from '../src/logik/amtszeit';
 import { datum } from '../src/logik/kennzahlen';
 import { dankrest } from '../src/logik/stimmung';
 import { neuesBuch, zuzug } from '../src/logik/volk';
-import { ANTRITT, DANK, EID, MUEDE, WERKE, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCH, WUNSCHLISTE, ZUZUG, type Werk } from '../src/werte/amtszeit';
+import { ANTRITT, DANK, EID, MUEDE, WERKE, WERKLISTE, WERKREGEL, WERKTEXTE, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, ZUZUG, type Werk } from '../src/werte/amtszeit';
 import { EREIGNISSE } from '../src/werte/ereignisse';
 import { VORWURFTEXTE } from '../src/werte/gegnertexte';
 import { ANLAESSE } from '../src/werte/presse';
@@ -137,7 +137,9 @@ describe('Das große Werk', () => {
     while (werkstufe(w) < 3) { expect(bringt()).toBe(0); warte(p, 1 / JE); }
     expect(bringt()).toBe(5);
     while (w.fertig === undefined) warte(p, 1 / JE);
-    expect([bringt(), aerger()]).toEqual([10, 0]);
+    expect(bringt()).toBe(10);
+    // Der Ärger ist weg, und bis zum Wahltag sind alle stolz.
+    expect(s.nachwirkung.filter(x => x.werk)).toEqual([expect.objectContaining({ geld: 10, stimmung: {} }), expect.objectContaining({ text: 'Stolz: Messe Hannover', bis: s.politik.wahl, stimmung: { arbeiter: WERKREGEL.stolz, bauern: WERKREGEL.stolz, unternehmer: WERKREGEL.stolz } })]);
   });
   it('findet in jeder Partie einen Platz und rodet ihn', () => {
     for (let wert = 1; wert <= 48; wert++) {
@@ -199,12 +201,12 @@ describe('Die Wünsche', () => {
   });
   it('strafen nie, wer das Soll erreicht', () => {
     const [p, s] = gewonnen();
-    for (const [gueter, soll] of [[0.55, 0], [1, 0.25], [0.2, -1], [0, -1]]) { s.politik.gueter = gueter; expect(wunschstand(p, s, 'laeden').wert).toBeCloseTo(soll, 9); }
+    for (const [gueter, soll] of [[WUNSCH.laeden.soll, 0], [1, 0.25], [WUNSCH.laeden.soll - WUNSCH.laeden.spanne, -1], [0, -1]]) { s.politik.gueter = gueter; expect(wunschstand(p, s, 'laeden').wert).toBeCloseTo(soll, 9); }
     s.politik.gesetze.arbeitszeit = 2; delete s.politik.wechsel.arbeitszeit;
-    expect(wunschstand(p, s, 'freizeit')).toMatchObject({ ist: 40, soll: 40, wert: 0.25 });
+    expect(wunschstand(p, s, 'freizeit')).toMatchObject({ ist: 40, soll: 40, wert: 0 });
   });
   it('lassen sich nicht im letzten Monat vor der Wahl kaufen', () => {
-    const [p, s] = gewonnen(), [lang, , kurz] = [-1, -0.55, 0.25];
+    const [p, s] = gewonnen(), [lang, , kurz] = WUNSCHREGEL.arbeitszeit;
     s.politik.gesetze.arbeitszeit = 2; s.politik.wechsel.arbeitszeit = { von: 0, seit: monat(p) - 1 };
     expect(wunschstand(p, s, 'freizeit').wert).toBeCloseTo(lang + (kurz - lang) / 6, 9);
   });

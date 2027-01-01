@@ -204,7 +204,7 @@ export const AUFGABEN = {
   guteHaeuser: { amt: 'wirtschaft', titel: 'Bessere Häuser', text: '{n} Häuser mehr, die besser sind als Notwohnungen', einheit: 'Häuser', menge: 8, monate: 16, jeVorhaben: 0.03, mindestens: 10, danach: WOHNEN.aufstiegNach },
   gueter: { amt: 'wirtschaft', titel: 'Volle Schaufenster', text: '{n} Güter herstellen', einheit: 'Güter', menge: 180, monate: 14, jeVorhaben: 90, mindestens: 10 },
   // Gehört zum Wunsch „Volle Läden“ und löst nach dem ersten Wahlsieg „Volle Schaufenster“ ab: Gemessen wird, was die Leute bekommen.
-  laeden: { amt: 'wirtschaft', titel: 'Volle Läden', text: '{n} von 100 Wünschen im Laden, und das drei Monate lang', einheit: 'von 100 Wünschen', menge: 55, monate: 14, jeVorhaben: 12, danach: 3, haelt: 3, stimmung: 1, sperre: 3 },
+  laeden: { amt: 'wirtschaft', titel: 'Volle Läden', text: '{n} von 100 Wünschen im Laden, und das drei Monate lang', einheit: 'von 100 Wünschen', menge: 60, monate: 14, jeVorhaben: 12, danach: 3, haelt: 3, stimmung: 1, sperre: 3 },
   strom: { amt: 'wirtschaft', titel: 'Licht für alle', text: '{n} Strom mehr als heute', einheit: 'Strom', menge: 10, monate: 14, jeVorhaben: 10, mindestens: 10, danach: 4 },
   brot: { amt: 'wirtschaft', titel: 'Volle Teller', text: '{n} Nahrung mehr im Lager als heute', einheit: 'Nahrung', menge: 50, monate: 14, jeVorhaben: 28, mindestens: 10, schwankt: 'die Ernte schwankt' },
   kohle: { amt: 'wirtschaft', titel: 'Warme Stuben', text: '{n} Kohle mehr im Lager als heute', einheit: 'Kohle', menge: 40, monate: 9, jeVorhaben: 40, nur: [3, 4, 5, 6] },

@@ -28,7 +28,11 @@ export const amtszeitIm = (m: number): number => 1 + Math.max(0, Math.ceil((m - 
 /* ---------- Was geschah ---------- */
 
 const mit = ({ chronik }: Zeitraum, ...anlass: string[]): Chronikeintrag[] => chronik.filter(x => x.anlass && anlass.includes(x.anlass)).reverse();
-const schwereNot = (z: Zeitraum, ...art: string[]): Chronikeintrag[] => mit(z, ...art).filter(x => x.was === 'schwer');
+/** Hunger und Kälte. Leichte zählen erst ab der zweiten Amtszeit, und nur, wenn es oft genug vorkam. */
+function notzeiten(z: Zeitraum, ...art: string[]): Chronikeintrag[] {
+  const alle = mit(z, 'hunger', 'kaelte'), schwer = alle.filter(x => x.was === 'schwer'), oft = z.spaeter && alle.length + schwer.length / 2 >= R.meldungen;
+  return (oft ? alle : schwer).filter(x => art.includes(x.anlass!));
+}
 /** Welche Stufe ein Beschluss einführte, -1 bei jedem anderen Eintrag */
 const beschluss = (g: Gesetz, x: Chronikeintrag): number => x.anlass ? -1 : gesetzwerte(g).stufen.findIndex(w => x.text === `Beschlossen: ${w.beschluss}`);
 /** Gesetze, die am Ende weiter gehen als am Anfang, und um wie viele Stufen. Das Jüngste zuerst. */
@@ -58,16 +62,16 @@ const wieKrieg = (wie: Ausgang) => (z: Zeitraum): number => +kriege(z).some(k =>
 const MASS: Record<Urteilstitel, (z: Zeitraum) => number> = {
   verjagt: z => +(z.ende === 'sturz'),
   verloren: wieKrieg('verloren'), imKrieg: wieKrieg('laeuft'), ohneSieger: wieKrieg('offen'), krieg: wieKrieg('gewonnen'),
-  teller: z => schwereNot(z, 'hunger').length && schwereNot(z, 'kaelte').length ? 1 : 0,
-  not: z => anteil(schwereNot(z, 'hunger', 'kaelte').length, R.not),
+  teller: z => notzeiten(z, 'hunger').length && notzeiten(z, 'kaelte').length ? 1 : 0,
+  not: z => anteil(notzeiten(z, 'hunger', 'kaelte').length, R.not),
   wortbruch: z => mit(z, 'gebrochen').length,
   rotstift: z => +(z.s.politik.gesetze.presse > 0),
   angefangen: z => +(z.ende === 'abwahl' && !!z.s.werke?.some(w => w.fertig === undefined && werkstufe(w) > 0)),
   baumeister: z => haeuser(z.b) - haeuser(z.a),
   reformer: z => gesetzesschritte(z).filter(x => x.g !== 'presse').reduce((n, x) => n + x.mehr, 0),
   steine: z => z.a.truemmer < R.truemmer ? 0 : anteil(z.a.truemmer - z.b.truemmer, z.a.truemmer),
-  dach: ({ p, b, spaeter }) => { const [erste, dann] = URTEILE.dach.ab, grenze = spaeter ? dann : erste, ohne = anteil(b.suchende, b.einwohner + b.suchende); return p.umfang === 'land' && ohne <= grenze ? (1 + (grenze - ohne) * R.dach) * grenze : 0; },
-  schaufenster: z => { const gut = besser(z.b), { gueter } = z.s.politik, [ab] = URTEILE.schaufenster.ab; return gut >= ab && gueter >= R.gueter ? (gut + gueter) / R.schaufenster * ab : 0; },
+  dach: ({ p, b, spaeter }) => { const [erste, dann] = URTEILE.dach.ab, grenze = spaeter ? dann : erste, ohne = anteil(b.suchende, b.einwohner + b.suchende); return p.umfang === 'land' && ohne <= grenze ? (1 + (grenze - ohne) * R.dach[spaeter]) * grenze : 0; },
+  schaufenster: z => { const gut = besser(z.b), { gueter } = z.s.politik, [ab] = URTEILE.schaufenster.ab; return gut >= ab && gueter >= R.gueter[z.spaeter] ? (gut + gueter) / R.schaufenster[z.spaeter] * ab : 0; },
   geldschrank: z => z.s.geld,
   tisch: z => Math.min(...Object.values(z.s.politik.stimmung)),
   waechst: z => anteil(z.b.einwohner, z.a.einwohner) - 1,
@@ -101,7 +105,7 @@ const QUELLEN: Record<Quelle, (z: Zeitraum, w: Urteilswerte) => Omit<Grund, 'id'
     return zahlen.some(Boolean) ? [{ ...am(monat, zahlen.flatMap((n, i) => n ? [fuelle(GRUENDE.opfer[i], { n: punkte(n) })] : []).join(' '), 'schlecht'), tag: false }] : [];
   }),
   // Hunger und Kälte stehen beide da, bevor sich eins wiederholt.
-  not: z => { const [h, k] = (['hunger', 'kaelte'] as const).map(x => schwereNot(z, x)); return [h[0], k[0], ...h.slice(1), ...k.slice(1)].filter(Boolean).map(x => am(x.monat, GRUENDE[x.anlass as 'hunger' | 'kaelte'], 'schlecht')); },
+  not: z => { const [h, k] = (['hunger', 'kaelte'] as const).map(x => notzeiten(z, x)); return [h[0], k[0], ...h.slice(1), ...k.slice(1)].filter(Boolean).map(x => am(x.monat, GRUENDE[x.anlass as 'hunger' | 'kaelte'], 'schlecht')); },
   gebrochen: z => mit(z, 'gebrochen').map(x => am(x.monat, wortsatz(x, GRUENDE.gebrochen), 'schlecht')),
   gehalten: z => mit(z, 'gehalten').map(x => am(x.monat, wortsatz(x, GRUENDE.gehalten))),
   streik: z => mit(z, 'streik', 'streikBauern').map(x => am(x.monat, satz(x.text), 'schlecht')),

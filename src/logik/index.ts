@@ -24,7 +24,7 @@ export { spalte, zeile, feldAuf, aufKarte, abstand, umkreis, FELDER } from './fe
 export { anzahl, tempoVon } from './kennzahlen';
 export { weltform, seewege, type Weltform, type Seeweg } from './weltform';
 export { hauptstadt, istHauptstadt, projektHindernis, projektwerte, regionenVon, regionErtrag, fehltDafuer } from './regionen';
-export { kraftwerke, strom, stromzustand, type Stromlage } from './strom';
+export { kraftwerke, strom, stromsorge, stromzustand, type Stromlage } from './strom';
 export { routen, neben, type Route } from './routen';
 export { bilanz } from './bilanz';
 export { reichtText, vorratslage, vorschau, winterluecke, winterNah, type Vorratslage, type Vorschau, type Zustand } from './versorgung';

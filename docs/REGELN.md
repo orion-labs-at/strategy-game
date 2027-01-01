@@ -968,6 +968,7 @@ Jede Hilfe kostet 0,4 Punkte Vertrauen. Beim Notgroschen wächst das mit jedem M
 - Höchstens 3 Vorschläge liegen auf dem Tisch, nie zwei zum selben Problem. Dringendes steht oben
 - Jeder Vorschlag bekommt Punkte: Nutzen geteilt durch die Wurzel des Aufwands. Ein Prozentpunkt Zustimmung im ganzen Land zählt 5
 - Sie nennt den stärksten Grund für Ärger mit Zahl und sagt, welchem Staatsziel ein Rat hilft
+- Ist der Strom rot, steht er bei ihr oben, außer etwas anderes eilt: „Der Strom fällt aus“, dazu, ob Kohle, Arbeiter oder ein Kraftwerk fehlen. Das gilt auch, wenn ein Minister dafür zuständig ist oder du die Wahl heute gewinnen würdest
 - Zu einem Gesetz rät sie nur, wenn die Mehrheit sicher ist. In den letzten 6 Monaten vor der Wahl rät sie nicht zu höheren Steuern oder neuen Gesetzen, ab 5 Monaten vorher zu Besuchen, also von der ersten Rede an. Wo die Gegenseite diesen oder nächsten Monat redet, zählt ein Besuch 1,6-fach
 - Tritt jemand gegen dich an, erklärt sie es einmal. Danach zählt, was einen offenen Vorwurf erledigt, 1,5-fach und kommt mit auf den Tisch. Zu einem Zeugen schickt sie dich ab 6 Monaten vor der Wahl, sein Bezirk zählt 1,6-fach. Auch das Versprechen der Gegenseite selbst zu beschließen rät sie, wenn die Mehrheit sicher ist, das Geld reicht und noch vor der Wahl abgestimmt wird, also bis 4 Monate vorher. Jede Rede, die danach noch kommt, zählt dabei 0,3 Punkte. Nie handelt mehr als ein Rat von der Gegenseite, und das Hinfahren geht vor: Wartet eine Rede auf dich, bekommt das Beheben solange keinen Vorrang. Wirft sie dir eine Steuer vor, kommt genau diese Steuer zuerst dran
 - Eine Handelsregel lässt sie 3 Monate in Ruhe, bevor sie zum Gegenteil rät. Zu Wahlversprechen rät sie nie
@@ -1144,7 +1145,7 @@ Eine je Minister. Geschafft hebt es die Stimmung im ganzen Land um 2,5 und bring
 | Ein Dach für alle | Aufbau | Wohnraum für 40 Menschen mehr. Gebaut werden Häuser und, bis die Läden die Hälfte der Güter haben, auch Werke, denn mit vollen Läden werden Häuser größer | 14 |
 | Bessere Häuser | Aufbau | 8 Häuser mehr, die besser sind als Notwohnungen | 16 |
 | Volle Schaufenster | Aufbau, nur bis zum ersten Wahlsieg | 180 Güter herstellen | 14 |
-| Volle Läden | Aufbau, erst nach dem ersten Wahlsieg | 55 von 100 Wünschen im Laden, und das drei Monate lang | 14 |
+| Volle Läden | Aufbau, erst nach dem ersten Wahlsieg | 60 von 100 Wünschen im Laden, und das drei Monate lang | 14 |
 | Licht für alle | Aufbau | 10 Strom mehr als heute | 14 |
 | Volle Teller | Aufbau | 50 Nahrung mehr im Lager als heute | 14 |
 | Warme Stuben | Aufbau, nur April bis Juli | 40 Kohle mehr im Lager als heute | 9 |
@@ -1399,19 +1400,20 @@ Eines je Amtszeit, höchstens drei in einer Partie, und erst wieder nach dem nä
 - **Rat:** Empfohlen wird das günstigste Werk, aber nur, wenn das Geld dafür da ist. Reicht es für keines, steht am günstigsten, was es kostet, wie viel fehlt und in welchem Monat es reicht, wenn es so weitergeht wie zuletzt
 - **Halber Vorteil** nach drei Stufen, der ganze am Ende
 - **Beifall:** je Stufe 1,5 Punkte bei allen, für das fertige Werk 5. Beides klingt ab. Anhalten und Weiterbauen bringt nichts
+- **Stolz:** Steht das Werk, sind alle Gruppen bis zum nächsten Wahltag um 4 Punkte zufriedener. Wer in den ersten acht Monaten beginnt, nimmt das in die Wahl mit. Steht der Kran zu lange still, kommt es zu spät
 - **Einweihung:** Du sprichst selbst (2 Punkte im Bezirk), der Minister für Wirtschaft (seine Treue) oder die Baustelle (Arbeiter im Bezirk +3). Ohne Antwort nach 2 Monaten die Baustelle. Die Karte dazu kommt einmal von selbst, hält die Zeit nicht an und liegt danach am Bauwerk und in der Zeitleiste bereit. Escape legt sie weg wie „Später“. Nach dem Schnitt fährt die Kamera so weit zurück, dass das ganze Werk zu sehen ist, und 18 Sekunden lang legt sich keine Akte darüber, bei jedem Tempo. Auf der Karte wird in jedem Fall gefeiert, und erst danach rollen auf der Autobahn die ersten Wagen
 - **Platz:** höchstens 8 Felder vom Stadtkern, im selben Bezirk, nicht auf Bodenschätzen oder Wegen. Wald wird gerodet. Danach baut dort niemand mehr, auch kein Minister. Gibt es keinen Platz, fehlt nur dieses eine Werk
 - **Regler „Wenig“:** Hast du nach 6 Monaten nichts gewählt, beginnt der Minister für Wirtschaft mit dem günstigsten
 
 ### Was die Leute wollen
 
-Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Monate nach dem ersten Sieg und wächst dann in 6 Monaten auf seine volle Höhe. Wer das Soll erreicht, verliert nichts. Wer mehr schafft, gewinnt noch etwas dazu, höchstens ein Viertel, wenn gar nichts mehr fehlt.
+Jeder Wunsch ist eine Ursache der Stimmung mit Namen. Er zählt erst einige Monate nach dem ersten Sieg und wächst dann in 6 Monaten auf seine volle Höhe. Wer das Soll erreicht, verliert nichts. Wer bei Läden und Bädern mehr schafft, gewinnt noch etwas dazu, höchstens ein Viertel, wenn gar nichts mehr fehlt.
 
 | Wunsch | Ab Monat nach dem Sieg | Soll | Nichts erreicht bei | Punkte Arbeiter, Bauern, Unternehmer |
 |---|---|---|---|---|
-| Volle Läden | 6 | 55 von 100 Wünschen im Laden | 20 von 100 | 28, 12, 19,6 |
+| Volle Läden | 6 | 60 von 100 Wünschen im Laden | 10 von 100 | 24, 10, 17 |
 | Ein Bad in der Wohnung | 14 | 75 von 100 Häusern besser als Notwohnungen | 15 von 100 | 4, 2,4, 0 |
-| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 gut die Hälfte | 20, 4, 0 |
+| Samstags frei | 22 | 40 Stunden in der Woche | 54 Stunden, bei 48 zwei Drittel | 32, 8, 0 |
 
 Ein neues Gesetz zur Arbeitszeit wirkt auch hier über 6 Monate. Einen Monat vor der Wahl bringt es höchstens ein Sechstel.
 
@@ -1420,7 +1422,7 @@ Der **Wunschzettel** liegt im Büro oben auf dem Blatt Volk: je Wunsch ein Balke
 ### Aufgaben nach dem Sieg
 
 - **Volle Läden** löst „Volle Schaufenster“ ab. Gemessen wird, was bei den Leuten ankommt, nicht, was die Werke herstellen. Der Minister baut entlang der Kette, also Fabrik, Stahlwerk oder Erzmine, je nachdem, was gerade fehlt
-- **Einkauf:** Der Weltmarkt liefert dir jetzt bis zu 30 Güter und 14 Stahl im Monat statt 10 und 6. Mit dieser Aufgabe kaufen die Minister dort groß ein und lassen 50 Geld in der Kasse. Ohne sie bleiben sie sparsam. Die Beraterin rät dir dazu, solange weniger als 65 von 100 Wünschen im Laden liegen und mehr als 90 Geld da sind
+- **Einkauf:** Der Weltmarkt liefert dir jetzt bis zu 30 Güter und 14 Stahl im Monat statt 10 und 6. Mit dieser Aufgabe kaufen die Minister dort groß ein und lassen 50 Geld in der Kasse. Ohne sie bleiben sie sparsam. Die Beraterin rät dir dazu, solange weniger als 70 von 100 Wünschen im Laden liegen und mehr als 90 Geld da sind
 - **Eine volle Kasse macht Tempo:** Ab 150 Geld geht jedes Vorhaben in die Aufgabe, nicht nur jedes zweite, und kostet 20 Kraft statt 30. „Ein Dach für alle“ baut dann nur noch Häuser
 - **Noch einmal:** „Volle Läden“ und „Ein Dach für alle“ gibt es schon nach 3 Monaten wieder. Auf dem Knopf steht, ab wann
 
@@ -1524,8 +1526,8 @@ Beide Antworten sind vertretbar. Wer Nein sagt, behält sein Geld und bis zu 18 
 
 ### Gewöhnung, Zuzug, Müdigkeit
 
-- **Das ist doch normal:** Die Freude über ein Gesetz bleibt 24 Monate, sinkt dann in 12 Monaten auf ein Fünftel und bleibt dort. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
-- **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 0,6 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
+- **Das ist doch normal:** Die Freude über ein Gesetz bleibt 18 Monate und ist nach 12 weiteren weg. Ärger lässt nicht nach. Neu ist nur, was es noch nie gab: Abschaffen und wieder einführen macht nichts frisch
+- **Zuzug:** Wo auf eine Arbeitskraft mehr als 0,6 Stellen kommen, suchen zusätzlich Leute eine Wohnung, bei 0,9 Stellen im Monat 1 % der Einwohner. Das beginnt 6 Monate nach dem ersten Sieg und ist nach 12 voll da
 - **Zeit für etwas Neues:** Ab der dritten Amtszeit sinkt die Stimmung aller Gruppen um 0,1 Punkte im Monat, höchstens um 4. Jede fertige Stufe des Werks, jedes erreichte Ziel und jedes gehaltene Wort nimmt einen Punkt zurück
 
 ### Das Urteil der Geschichte
@@ -1538,15 +1540,15 @@ Jede Amtszeit bekommt eine Doppelseite im Geschichtsbuch, auch die erste, auch n
 |---|---|
 | Aus dem Amt gejagt | Sturz |
 | Der verlorene Krieg | Ein Krieg dieser Amtszeit ging verloren |
-| Leere Teller, kalte Öfen | Schwerer Hunger und schwere Kälte |
-| Jahre der Not | Zweimal schwerer Hunger oder zweimal schwere Kälte |
+| Leere Teller, kalte Öfen | Hunger und Kälte, beides schwer. Ab der zweiten Amtszeit auch, wenn zusammen mindestens 3 Meldungen davon in der Zeitung standen, schwere zählen anderthalbfach |
+| Jahre der Not | Zweimal schwere Not, oder ab der zweiten Amtszeit ebenso 3 Meldungen, aber nur Hunger oder nur Kälte |
 | Mitten im Krieg | Am letzten Tag wird noch gekämpft |
 | Der Krieg ohne Sieger, Der Krieg im Zwischenland | Der Krieg endete offen oder mit einem Sieg |
 | Das gebrochene Wort | Zwei gebrochene Versprechen |
 | Die mit dem Rotstift | Am Ende ist die Presse nicht mehr frei |
 | Vieles angefangen | Abgewählt, und ein großes Werk ist nach mindestens einer Stufe nicht fertig |
 
-Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. Reicht es bei keinem, heißt es nach einer Niederlage mit höchstens 2 Punkten Abstand „Knapp daneben“, sonst „Ordentlich verwaltet“.
+Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. „Ein Dach für alle“ steigt ab der zweiten Amtszeit dreimal so steil wie in der ersten, denn wer alle unterbringt, baut dafür so viele Häuser, dass sonst immer die Baumeister gewinnen. Reicht es bei keinem, heißt es nach einer Niederlage mit höchstens 2 Punkten Abstand „Knapp daneben“, sonst „Ordentlich verwaltet“.
 
 | Titel | Erste Amtszeit | Jede weitere |
 |---|---|---|
@@ -1554,7 +1556,7 @@ Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. Reicht es bei keine
 | Die Reformer | 4 Stufen bei den Gesetzen | 4 |
 | Die Steine sind weg | 75 von 100 Trümmerfeldern geräumt | 95, bei mindestens 12 am Anfang |
 | Ein Dach für alle | höchstens 7 von 100 ohne Wohnung | 9 |
-| Volle Schaufenster | 80 von 100 Häusern besser als Notwohnungen und die Hälfte der Wünsche im Laden | gleich |
+| Volle Schaufenster | 80 von 100 Häusern besser als Notwohnungen und die Hälfte der Wünsche im Laden | ebenso, aber 60 von 100 Wünschen wie auf dem Wunschzettel |
 | Der volle Geldschrank | 450 Geld in der Kasse | 450 |
 | Alle an einem Tisch | keine Gruppe unter 54 | 55 |
 | Das Land wächst | 65 von 100 Einwohnern mehr | 55 |
@@ -1567,85 +1569,64 @@ Sonst gewinnt, wer seine Messlatte am weitesten übertrifft. Reicht es bei keine
 
 **Im Buch.** Nach dem Wahlabend führt „Ins Geschichtsbuch“ zum Urteil, „Umblättern“ zur Vereidigung und zur Wahl des nächsten Werks. Nach Abwahl und Sturz liegt derselbe Knopf neben den anderen am Ende. Alte Seiten stehen im Büro auf dem Blatt Presse über der Chronik. Das Buch behält 12. Links ist dieselbe Straße damals und heute zu sehen: elf Plätze, auf denen Ruinen, Notwohnungen und bessere Häuser so oft stehen wie im ganzen Land, der Fernsehturm nur, wenn er fertig ist. Alt oder neu wieder aufgebaut sind die Städte nur auf der jüngsten Seite zu sehen. Autos kommen mit den Jahren, aber nur mit besseren Häusern. Gegenstimme, Randnotiz und Witze fallen weg, wenn der Titel ernst ist, wenn gerade niemand scherzen darf oder wenn der Schalter „Satire“ aus ist.
 
-**Gemessen** an 81 Partien mit 12 Spielweisen (Startwerte 40 000 + 613 · i, bis nach der zweiten Wahl: mit und ohne Rat, nur Gesetze, Steuern hart an der Grenze, gebrochene Versprechen, Rotstift, Krieg, nichts tun, Europa), zusammen 135 Seiten. Jeder Titel und jeder Grund wurde gegen ein eigenes Tagebuch der Partie geprüft, das nichts aus der Chronik liest. Es blieb keine Abweichung.
+**Geprüft** wurde, noch vor dem Nachstellen, jeder Titel und jeder Grund an 81 Partien mit 12 Spielweisen (zusammen 135 Seiten) gegen ein eigenes Tagebuch der Partie, das nichts aus der Chronik liest. Es blieb keine Abweichung.
 
-| Ende | Seiten | Häufigste Titel |
+**Welche Titel vorkommen,** nachgezählt am Ende der zweiten Amtszeit, je 48 frische Startwerte (1 400 000 + 617 · i):
+
+| Spielweise nach dem ersten Sieg | Titel |
+|---|---|
+| Aufgaben und ein Rat im Monat, Fernsehturm | wächst 13, Baumeister 13, Schaufenster 8, Geldschrank 5, Steine 3, verwaltet 2, sonst je 1 |
+| dasselbe mit Autobahn | Baumeister 15, Schaufenster 15, wächst 11, Geldschrank 5, sonst je 1 |
+| Nur Aufgaben (28 Partien) | verwaltet 10, aus dem Amt gejagt 6, Schaufenster 5, Steine 4, sonst je 1 |
+| Nichts | Geldschrank 18, verwaltet 15, aus dem Amt gejagt 8, Arbeit 4, sonst je 1 |
+
+Kein Titel steht bei Aufgaben und Rat öfter als in 31 von 100 Partien, erlaubt sind 45. Fünf Titel kamen früher in keiner Partie vor. Jeder ist jetzt mit einer passenden Spielweise erreicht worden, ohne gestellte Stände (1 500 000 + 617 · i, je 24 Startwerte):
+
+| Titel | Spielweise | Erreicht |
 |---|---|---|
-| Erste Wahl gewonnen | 54 | Reformer 22, Alle an einem Tisch 14, Steine 7, verwaltet 5 |
-| Zweite Wahl gewonnen | 41 | Schaufenster 16, Baumeister 7, Krieg im Zwischenland 5, wächst 4 |
-| Abgewählt | 32 | verwaltet 8, wächst 5, Knapp daneben 4, Geldschrank 4, gebrochenes Wort 4 |
-| Gestürzt | 8 | Aus dem Amt gejagt 8 |
-
-Über alle Seiten hat kein Titel mehr als 17 von 100. „Ein Dach für alle“, „Jahre der Not“, „Leere Teller, kalte Öfen“, „Vieles angefangen“ und „Versprochen und gehalten“ kamen in diesen Partien nicht vor. Sie sind nur mit gestellten Ständen geprüft (`tests/urteil.test.ts`).
+| Leere Teller, kalte Öfen | Brot und Kohle immer verkaufen | 5 von 24 |
+| Jahre der Not | jeden Monat zwei Wohnhäuser, mehr Leute als Brot | 6 von 24 |
+| Ein Dach für alle | jeden Monat ein oder zwei Wohnhäuser, wo am meisten gesucht wird | 3 von 48 |
+| Versprochen und gehalten | drei Versprechen nacheinander, keins zu groß | 1 von 24 (an den Startwerten zum Einstellen 3 von 24) |
+| Vieles angefangen | nur Aufgaben, das Werk erst nach 16 Monaten beginnen | 3 von 8 |
 
 ### Gemessen
 
-**Mit Armee, Wort und Gegenseite:** 48 Startwerte (120 000 + 617 · i, i von 0 bis 47, zum Einstellen nie benutzt), Werk nach Rat des Kabinetts, Regler auf „Normal“. Zuerst die Armeefrage, mit Aufgaben und einem Rat im Monat. War ein Ja noch zu teuer, wurde in jedem Monat neu gefragt:
+**Gilt seit dem Nachstellen.** Vom Januar 1950 bis zur zweiten Wahl im Monat 78, Regler auf „Normal“, Armee „Später“. Gezählt sind nur Partien, die die erste Wahl gewonnen haben. Geprüft wurde an 96 Startwerten (1 200 000 + 617 · i und 1 300 000 + 617 · i, i von 0 bis 47), an denen nichts eingestellt wurde. „Vorher“ sind die alten Regeln an der ersten Hälfte davon. Dort gewinnen mit Aufgaben und Rat jetzt 32 von 48, in der zweiten Hälfte 27. Bis zum ersten Wahltag ist jede Partie Bit für Bit dieselbe wie vorher (an 16 Spielständen verglichen).
 
-| Antwort | Zweite Wahl gewonnen | Ergebnis im Mittel | Unterschied zu „Später“ bei gleichem Startwert |
-|---|---|---|---|
-| Später | 42 von 48 | 56,4 % | |
-| Nein | 40 von 48 | 56,1 % | −0,3 ± 0,8 |
-| Ja, nur Freiwillige | 42 von 48 | 56,1 % | −0,3 ± 1,9 |
-| Ja, mit Wehrpflicht | 39 von 48 | 55,9 % | −0,5 ± 1,8 |
+| Spielweise nach dem Sieg | Vorher gewonnen | Jetzt gewonnen | Ergebnis im Mittel, vorher | jetzt | Ziel |
+|---|---|---|---|---|---|
+| Aufgaben und ein Rat im Monat, Fernsehturm | 42 von 48 (88 %) | 59 von 96 (61 %) | 57,6 % | 51,5 % | 45 bis 65 % |
+| dasselbe mit Autobahn | | 55 von 96 (57 %) | | 51,3 % | mindestens 40 % |
+| dasselbe mit Messe | | 49 von 96 (51 %) | | 50,9 % | mindestens 40 % |
+| dasselbe ohne Werk | 39 von 48 (81 %) | 37 von 96 (39 %) | 56,7 % | 47,0 % | weniger als mit Werk |
+| dasselbe, dazu selbst um den Wunschzettel gekümmert | 46 von 48 (96 %) | 82 von 96 (85 %) | 61,8 % | 56,1 % | 75 bis 90 % |
+| Nur Aufgaben, Fernsehturm | 14 von 20 (70 %) | 11 von 41 (27 %) | 52,5 % | 46,0 % | 15 bis 45 % |
+| Nichts, nach einem Start mit Rat | 4 von 48 (8 %) | 0 von 96 | 41,7 % | 33,0 % | höchstens 2 von 48 |
 
-- **Keine Antwort ist bei der Wahl nachweisbar besser.** Der Preis liegt woanders: beim Geld, bei den Arbeitskräften und darin, wer im Land zufrieden ist. Beide Ja brachten in 48 von 48 Partien drei Divisionen bis zur Wahl
-- **Die Westmächte** standen am Tag der Frage immer bei 80, denn wer auf den Rat hört, unterschreibt das Wiederaufbauprogramm und lässt die Presse frei. Gesperrt war ein Ja nur, weil Geld fehlte, 8 Mal bei den Freiwilligen, 3 Mal bei der Wehrpflicht
+Ein dritter frischer Satz (1 400 000 + 617 · i) bestätigt das: 26 von 48 mit Aufgaben und Rat, 6 von 28 nur mit Aufgaben, 0 von 48 ohne Zutun. Wer stürzt, zählt als verloren und fehlt im Mittel. Selbst gekümmert heißt: die 40-Stunden-Woche beantragen und durchbringen, Güter einführen und Fabriken bauen, solange Geld da ist.
 
-Dann die Gegenseite, gleiche Startwerte, Armee „Später“, vorher und nachher:
+- **Ein Werk hilft jetzt bei der Wahl.** Bei gleichem Startwert bringt der Fernsehturm 4,5 ± 0,7 Punkte, die Autobahn 4,4 ± 0,6, die Messe 3,9 ± 0,7. Mit Turm gewann 29 Mal nur die Partie mit Werk, 7 Mal nur die ohne. Vorher waren es 0,8 ± 1,0 Punkte. Fertig wurde es in 95 von 96 Partien, wer nur Aufgaben gab, schaffte es in 37 von 41
+- **Der Wunschzettel lohnt sich am meisten:** 4,7 ± 0,9 Punkte. 32 Mal gewann nur, wer sich darum kümmerte, 9 Mal nur, wer es ließ
+- **Armee** (48 Startwerte, sonst wie oben): „Später“ 32 gewonnen, „Nein“ 32, „Nur Freiwillige“ 27, „Mit Wehrpflicht“ 23. Der Unterschied im Ergebnis bleibt unter einem Punkt und ist kleiner als seine Streuung
 
-| Spielweise nach dem Sieg | Zweite Wahl gewonnen, vorher | nachher | Ergebnis im Mittel, vorher | nachher |
-|---|---|---|---|---|
-| Aufgaben und ein Rat im Monat | 42 von 48 | 42 von 48 | 57,3 % | 56,4 % |
-| Nur Aufgaben | 9 von 23 | 9 von 23 | 49,6 % | 49,9 % |
-| Nichts, nach einem Start mit Rat | 7 von 48 | 4 von 48 | 43,0 % | 41,6 % |
+**Warum man verliert.** In den 37 verlorenen Partien mit Turm zogen kurz vor der Wahl am meisten ab: freie Samstage mit 11 Punkten, Wohnungsnot mit 5, zu leere Läden mit 2. Alle drei sind angesagt, und gegen alle drei hilft ein Knopf auf dem Wunschzettel, im Amt oder beim Rat.
 
-- **„Eine Kleinigkeit“** stand mit Rat vor der zweiten Wahl in 14 von 48 Partien auf dem Zettel, jetzt in keiner. Fast immer ist es statt dessen die Wohnungsnot. „Schon wieder“ hieß es in 12
-- **Der leere Kran** kam in keiner Partie vor, denn alle bauen ihr Werk zu Ende
-- **Neue Ziele** (24 Startwerte, immer sofort ein Ziel, am liebsten ein neues): Der Kühlschrank gelang in 20 von 26 Versuchen, die Fliesen in 6 von 10, die Werkbank mit damals noch 40 Stellen in 3 von 18. Deshalb sind es 35. So viele kamen in knapp der Hälfte aller 16 Monate auch ohne Zutun dazu, nachgespielt ist das Ziel mit 35 nicht
-- **Dein Wort** (24 Startwerte, von denen 22 die erste Wahl gewannen, vor der ersten Wahl immer das erste Wahlversprechen von der Liste): 17 Mal gehalten, und nur einmal galt es ein Jahr später nicht mehr. 5 Mal gebrochen, nachgeholt wurde es nie
-- **Immer noch zu leicht:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 88. Ohne eigenes Zutun sollen es höchstens 2 von 48 sein, es sind 4. Nachgestellt wird zusammen mit dem Urteil
+**Ist es noch zu drehen?** Mit Aufgaben und Rat ist niemand gestürzt. 36 von 96 fielen zwischendurch unter 42 % Zustimmung, 20 davon wurden trotzdem wiedergewählt. Von denen, die nur Aufgaben geben, stürzen 4 von 41, im dritten Satz 6 von 28, frühestens 24 Monate nach dem Sieg. Nehmen dieselben 41 Partien vom ersten Tag der zweiten Amtszeit an Rat und Wunschzettel dazu, gewinnen 40 von 41. Fangen sie erst damit an, wenn die Zustimmung unter 42 fällt, sind es 29, und 4 stürzen trotzdem: Dort liegen nur 20 bis 40 von 100 Wünschen im Laden, und die Kasse ist fast leer.
 
-**Mit den drei großen Fragen:** 48 Startwerte (50 000 + 613 · i, i von 200 bis 247, zum Einstellen nie benutzt), Werk nach Rat des Kabinetts, Regler auf „Normal“. „Vorher“ ist dieselbe Partie ohne Themen und ohne die neue Ruhe:
+**Große Fragen:** mit Rat in 142 von 144 Partien 4 oder 5 in 48 Monaten, in zweien 3, davon immer die drei Themen. Dazu kommen die Wahl des Werks und das Radioduell. **Einblendungen,** nach dem Nachstellen im Browser gezählt, zwei Partien bei Tempo 4: 6, 4, 6 und 8 in den vier Jahren der einen, 8, 5, 4 und 7 in denen der anderen. Mehr als 8 im Jahr sollen es nicht sein.
 
-| Spielweise nach dem Sieg | Zweite Wahl gewonnen, vorher | nachher | Ergebnis im Mittel, vorher | nachher |
-|---|---|---|---|---|
-| Aufgaben und ein Rat im Monat | 37 von 48 | 41 von 48 | 55,6 % | 57,5 % |
-| Nur Aufgaben | 9 von 26 | 10 von 26 | 51,2 % | 51,5 % |
-| Nichts, nach einem Start mit Rat | 0 von 48 | 2 von 48 | 39,1 % | 43,0 % |
+**Die Ziele:** „Jede Hand hat Arbeit“ mit 35 Stellen gelang in 22 von 52 Versuchen, meist gleich nach dem Sieg gegeben (mit 40 waren es 3 von 18). Der Kühlschrank gelang in 35 von 44, die Fliesen in 7 von 8. Die Aufgabe „Volle Läden“ bis 60 von 100 gelang den Ministern in 88 von 157 Versuchen, bis 65 war es nur die Hälfte.
 
-- **Große Fragen an dich in 48 Monaten:** mit Rat 4 oder 5 statt 3 bis 7, davon immer drei Themen. Mit der Wahl des Werks und dem Radioduell sind es 5 bis 7. Bei „Wenig“ sind es genau die drei Themen, bei „Viel“ 15 bis 19. Alle drei Themen kamen in 48 von 48 Partien
-- **Einblendungen,** im Browser gezählt, zwei Partien bis zur zweiten Wahl bei Tempo 4: 6, 5, 3 und 7 in den vier Jahren der einen, 4, 6, 6 und 6 in denen der anderen. Das Ziel sind höchstens 8 im Jahr
-- **Immer noch zu leicht:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 85. Die Fragen selbst bewegen das Ergebnis im Mittel um weniger als einen Punkt
+**Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so, und die Fabriken standen dabei nicht spürbar öfter still. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine.
 
-**Davor,** als es nur Werk und Wunschzettel gab: 48 Startwerte (40 000 + 613 · i, i von 100 bis 147, zum Einstellen nie benutzt) vom Januar 1950 bis zur zweiten Wahl nach 78 Monaten. Gezählt sind Partien, die die erste Wahl gewonnen haben: 48 mit Rat der Beraterin, 32 ohne. Beide geben den Ministern Aufgaben in fester Reihenfolge, nach dem Sieg zuerst „Volle Läden“. Wer nichts tut, lässt nach dem Sieg nur das Kabinett arbeiten.
-
-| Spielweise nach dem Sieg | Zweite Wahl gewonnen | Ergebnis im Mittel | Werk bis zur Wahl fertig |
-|---|---|---|---|
-| Aufgaben und ein Rat im Monat, Fernsehturm | 39 von 48 | 55,5 % | 48 von 48 |
-| dasselbe mit Autobahn | 35 von 48 | 54,2 % | 48 von 48 |
-| dasselbe mit Messe | 38 von 48 | 56,4 % | 48 von 48 |
-| dasselbe ohne Werk | 40 von 48 | 55,2 % | |
-| Nur Aufgaben, Fernsehturm | 11 von 32 | 47,7 % | 24 von 32 |
-| Nur Aufgaben, ohne Werk | 15 von 32 | 50,7 % | |
-| Nichts, nach einem Start mit Rat | 1 von 48 | 39,3 % | |
-
-Wer gestürzt ist, zählt bei „gewonnen“ als verloren und fehlt im Mittel. Bei gleichem Startwert gewann mit Rat 6 Mal nur die Partie mit Fernsehturm und 7 Mal nur die ohne, bei der Autobahn 5 und 10, bei der Messe 7 und 9. So kleine Unterschiede sagen nichts. Daraus folgt:
-
-- **Ein Werk hilft bei der Wahl nicht messbar.** Es ist zu sehen und bleibt, aber gewählt wirst du deshalb nicht. Wer nur Aufgaben gibt und wenig Geld hat, steht mit Werk eher schlechter da, 2 Mal gewann nur die Partie mit, 6 Mal nur die ohne
-- **Zu leicht für das Ziel:** Mit Rat und Aufgaben sollen 45 bis 65 von 100 zweiten Wahlen gewonnen werden, es sind 73 bis 83. Bleibt es nach dem Sieg bei der alten Reihenfolge der Aufgaben ohne „Volle Läden“, waren es 59 (39 andere Startwerte, an denen eingestellt wurde). Der Wunschzettel lohnt sich also
-- **Tor für diese Messung:** Mit jedem Werk muss man dann öfter gewinnen als ohne, gemessen an denselben Startwerten
-- **Aufgaben:** „Volle Läden“ gelang in 9 von 16 Versuchen (Startwerte 0 bis 13, gegeben in Monat 37, 49 und 60), mit mindestens 500 Geld in der Kasse in 16 von 16. Hieß es vorher „reicht“, klappte es in 5 von 5, bei „teuer“ in 4 von 11. „Ein Dach für alle“ gelang in 37 von 42
-
-**Stahl:** Nach dem Sieg steht Stahl oft bei 0, weil die Fabriken ihn sofort zu Gütern machen. Das ist auch ohne Werk so: Bei fünf Startwerten mit Rat der Beraterin waren es 3 bis 11 von 42 Monaten, mit einem Werk 3 bis 23. Die Fabriken standen dabei nicht spürbar öfter still, Stein ging nie aus, und keine der Partien ging verloren. Eine Reserve im Lager, die der Bau nicht anfasst, brachte nichts und kostete Geld, deshalb gibt es keine. Wer ohne Rat spielt und schon taumelt, fällt mit einem Werk einige Monate früher: Von drei solchen Partien stürzte eine statt mit 61 mit 57 oder 58 Monaten, eine hielt ohne Werk durch und stürzte mit einem.
-
-**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Im freien Spiel nach einer Abwahl verschwinden Pflöcke und Sportplatz wieder, die Kaserne bleibt. Das Urteil ist in der Messung noch nicht enthalten. Die Zahlen werden danach neu gemessen und nachgestellt.
+**Noch offen:** Auf der Karte von Westdeutschland quert die Autobahn keinen Fluss. Die Brücke über Wasser ist gebaut und geprüft, zu sehen ist nur die über die Bahn. Im freien Spiel nach einer Abwahl verschwinden Pflöcke und Sportplatz wieder, die Kaserne bleibt. Wer nur Aufgaben gibt, gewinnt je nach Startwerten sehr verschieden oft, in den Sätzen zum Einstellen waren es 4 bis 27 von 100.
 
 ## 27. Krieg auf der Karte
 
 Ein Feldzug auf der Heimatkarte gegen das Zwischenland, ein erfundenes Gebiet im Wald zwischen den Linien. Streit, Leute und Orte darin sind erfunden. **Gebaut sind Regeln, Schnittstelle, Bedienung, Bild und Ton, spielbar über das Startmenü.** Wer später Krieg beginnt und was er im Land auslöst, folgt mit dem Vorlauf. Zahlen stehen in `src/werte/feldzug.ts`, Orte, Truppen und Pläne in `feldzugkarte.ts`, Sätze in `feldzugtexte.ts`.
 
-**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 106 Gebäude, davon noch eine Ruine, drei Minister, ein Fernsehturm im Bau, eine Armee mit drei Divisionen, Zustimmung 61. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
+**Aus dem Menü.** „Feldzug 1954“ öffnet Westdeutschland im September 1954: viereinhalb Jahre regiert, einmal wiedergewählt, 117 Gebäude, davon noch zehn Ruinen, drei Minister, ein Fernsehturm im Bau, eine Armee mit drei Divisionen, Zustimmung 61. Dieser Stand ist mitgeliefert und jedes Mal derselbe, der Krieg darin nicht. Nach dem Klick liegt gleich der Kriegsrat auf dem Tisch. Danach regierst du weiter, mit der Wahl im Juli 1956. Gespeichert wird im Krieg alle zwei Monate und nur auf dem Platz „Feldzug 1954“, nie auf „Automatisch“ oder „Vor der Wahl“. Liegt dort schon einer, fragt das Menü: weiterspielen oder neu.
 
 **Karte.** 17 Orte, 12 bei dir und 5 drüben, dazu 33 Strecken und drei Abschnitte: Norden, Donau, Süden. Truppen stehen in Orten und gehen über Strecken.
 

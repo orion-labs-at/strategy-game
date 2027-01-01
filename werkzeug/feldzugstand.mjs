@@ -21,12 +21,19 @@ try {
     }
     const { staedte } = spiel.kabinett(); if (staedte.offen) tue({ art: 'stadtfrage', stil: 'frei' });
     for (let d = spiel.gegner(true)?.duell; d?.laeuft; d = spiel.gegner(true).duell) tue(d.antworten[d.antworten[0].art === 'beleg' ? 0 : 1].aktion);
-    // Nach dem Sieg erst die Trümmer weg, dazu der Fernsehturm.
+    // Nach dem Sieg volle Läden, weniger Trümmer, etwas in der Kasse und Ruhe in den Bezirken, dazu der Fernsehturm.
     for (const s of spiel.kabinett().stuehle) {
-      const da = s.person && !s.aufgabe ? s.angebote.filter(x => x.urteil !== 'nicht' && x.urteil !== 'teuer') : [], a = (spiel.amtszeit() && da.find(x => x.aktion.was === 'raeumen')) || da[0];
+      const da = s.person && !s.aufgabe ? s.angebote.filter(x => x.urteil !== 'nicht' && x.urteil !== 'teuer') : [], a = (spiel.amtszeit() && da.find(x => ['laeden', 'raeumen', 'kasse', 'bezirk'].includes(x.aktion.was))) || da[0];
       if (a) tue(a.aktion);
     }
     if (spiel.werkangebot().some(w => w.was === 'fernsehturm' && !w.grund)) tue({ art: 'grosswerk', was: 'fernsehturm' });
+    // „Samstags frei“ steht auf dem Wunschzettel. Beantragt wird es, sobald eine Rede und eine Zusage reichen können.
+    const { antrag, gesetze } = spiel.politik();
+    if (antrag?.gesetz === 'arbeitszeit') { tue({ art: 'rede' }); if (antrag.ja < antrag.noetig) antrag.haltungen.filter(h => !h.ja).sort((a, b) => b.wert - a.wert).some(h => tue({ art: 'zusage', partei: h.partei })); }
+    else if (spiel.amtszeit() && gesetze.find(g => g.nr === 'arbeitszeit').stufe < 2) {
+      const { haltungen, noetig } = spiel.pruefeAntrag('arbeitszeit', 2);
+      if (haltungen.reduce((n, h) => n + (h.wert > -45 ? h.sitze : 0), 0) >= noetig) tue({ art: 'antrag', gesetz: 'arbeitszeit', stufe: 2 });
+    }
     const rat = spiel.berater().find(b => b.aktion && !b.fehlt); if (rat) tue(rat.aktion);
   };
   for (let i = 0; i < (FELDZUGSTAND.monat + 0.02) * 96; i++) { if (i % 24 === 2 && i < FELDZUGSTAND.monat * 96) regiere(); if (spiel.lage().ende) throw new Error('Abgewählt'); spiel.vergehe(0.25); }

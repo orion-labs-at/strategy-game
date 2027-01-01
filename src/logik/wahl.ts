@@ -11,6 +11,7 @@ import { raeumeStuehle } from './treue';
 import { melde } from './meldungen';
 import { drucke } from './presse';
 import { fasseZusammen, landesgruende, stoss } from './stimmung';
+import { stromsorge } from './strom';
 import { schreibeUrteil } from './urteil';
 import { wahlerinnerung } from './wort';
 import type { Bezirk, Ende, Ergebnis, Grund, Partie, Staat } from './typen';
@@ -88,7 +89,8 @@ export function wahlstand(p: Partie, s: Staat): Wahlstand | null {
   // Nur wenn die Beteiligung das Ergebnis wirklich dreht, braucht es eine Erklärung.
   const gedreht = !!beteiligung && anteil >= WAHL.noetig !== anteil - beteiligung.punkte >= WAHL.noetig, warum = gedreht ? fehlt ? 'viele deiner Anhänger bleiben zu Hause' : 'deine Anhänger gehen eher hin' : null;
   const stand = fehlt ? `Dir ${fehlt === 1 ? 'fehlt noch ein Punkt' : `fehlen noch ${fehlt} Punkte`} zum Wahlsieg.` : mehr ? `Heute würdest du gewinnen, mit ${mehr === 1 ? 'einem Punkt' : `${mehr} Punkten`} Vorsprung.` : 'Heute würdest du gerade so gewinnen.';
-  const [sorge = null] = fehlt ? schlimmste(s, landesgruende(p, s).gruende) : [];
+  // Wer gewinnen würde, hört trotzdem, wenn das Licht ausgeht.
+  const dunkel = fehlt ? null : stromsorge(p, s.nr), gruende = fehlt || dunkel ? landesgruende(p, s).gruende : [], sorge = fehlt ? schlimmste(s, gruende)[0] ?? null : dunkel && { ...dunkel, zahl: gruende.find(x => x.text === dunkel.text)?.zahl ?? 0 };
   return { in: Math.max(0, rest), heute, noetig: WAHL.noetig, fehlt, knapp: !!beteiligung, warum, sorge: sorge && { text: sorge.text, hilft: sorge.hilft ?? '', zahl: sorge.zahl }, text: `${stand}${beteiligung ? ` So knapp zählt, wer wählen geht${warum ? `, und ${warum}` : ''}.` : ''}` };
 }
 
