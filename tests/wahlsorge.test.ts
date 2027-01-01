@@ -93,6 +93,21 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     expect(fuehreAus(p, 0, rat.gleich!.aktion).ok).toBe(true);
     expect([sorge(p)!.gleich, sorge(p)!.text]).toEqual([null, expect.stringContaining('kümmert sich darum.')]);
   });
+  it('nennt kurz vor der Wahl, was noch rechtzeitig wirkt: Häuser werden nicht mehr fertig, eine niedrigere Steuer hilft sofort', () => {
+    const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!, { ueblich } = steuerwerte('verbrauch');
+    satt(s); setzeStimmung(p, 46); s.amtszeit!.erste = monat(p); s.politik.wahl = monat(p) + 1; s.geld = LANDRAT.reich + 100; x.aufgabe = null;
+    // Sonst senkt die Finanzministerin sie von selbst.
+    delete s.kabinett!.stuehle.finanzen;
+    s.steuern.verbrauch = ueblich + STEUERREGEL.schritt; s.steuerAb.verbrauch = 0; for (const b of s.bezirke) b.suchende = 60;
+    expect(wahlstand(p, s)!.sorge).toMatchObject({ art: 'grund', thema: 'wohnungsnot' });
+    const rat = sorge(p)!;
+    expect(rat).toMatchObject({ eilt: true, text: expect.stringContaining('hilft eine niedrigere Steuer schneller'), gleich: { aktion: { art: 'steuer', was: 'verbrauch', satz: ueblich } } });
+    const wahl = (hilft: boolean): number => { const [q, t] = lade(alsText(p)); if (hilft) fuehreAus(q, 0, rat.gleich!.aktion); const alt = t.politik.letzteWahl; while (t.politik.letzteWahl === alt) schritt(q); return t.politik.letzteWahl!.anteil; };
+    expect(wahl(true)).toBeGreaterThan(wahl(false) + 1);
+    // Lange vor der Wahl geht es um die Häuser.
+    s.politik.wahl = monat(p) + 30;
+    expect(sorge(p)!.text).not.toContain('schneller');
+  });
   it('kommt auch, wenn es heute reicht, aber so nicht bleibt', () => {
     const [p, s] = lade(NACHHER);
     satt(s); setzeStimmung(p, 54); s.politik.gueter = 0.1; s.amtszeit!.erste = monat(p);

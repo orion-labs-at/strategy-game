@@ -2,7 +2,7 @@
  * Teil der Schnittstelle: worüber die Beraterin spricht, wenn sie keinen Bau und kein Gesetz zu raten hat. Erst was sofort wehtut, dann was die Wahl kosten kann.
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie.
  */
-import { auftragsproblem, dauersaldo, fehltDafuer, ganzeProzent, ministerVon, monat, schaetze, steuerfolgen, steuerProblem, STEUERTHEMA, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie, type Staat, type Vorschlag } from './logik';
+import { auftragsproblem, dauersaldo, fehltDafuer, ganzeProzent, landesgruende, ministerVon, monat, schaetze, steuerfolgen, steuerProblem, STEUERTHEMA, stromsorge, umsturzIn, wahlstand, type Aktion, type Partie, type Staat, type Vorschlag } from './logik';
 import { WUNSCHZETTEL } from './werte/amtszeit';
 import { aufgabeGegen, aufgabenwerte, MINISTER, type Aufgabe } from './werte/kabinett';
 import { WAHL } from './werte/politik';
@@ -40,6 +40,16 @@ function gesenkt(p: Partie, s: Staat, was: Steuer): Sorge['gleich'] {
   return s.geld + (dauersaldo({ p, s }) + einnahme - jetzt) * rest < LANDRAT.arm ? null : { text: fuelle(SORGE.senken, { name: steuerwerte(was).name, satz }), aktion: { art: 'steuer', was, satz } };
 }
 
+/** Kann vor der Wahl niemand mehr helfen, wirkt eine niedrigere Steuer noch im selben Monat. Die teuerste zuerst, sonst null */
+function schneller(p: Partie, s: Staat): { text: string; gleich: Sorge['gleich'] } | null {
+  const { gruende } = landesgruende(p, s);
+  for (const x of gruende.filter(g => g.zahl <= -VORAUS.grundAb).sort((a, b) => a.zahl - b.zahl)) {
+    const was = STEUERLISTE.find(y => STEUERTHEMA[y] === x.thema), gleich = was ? gesenkt(p, s, was) : null;
+    if (gleich) return { text: fuelle(SORGE.schneller, { was: x.text, punkte: punkteText(-x.zahl) }), gleich };
+  }
+  return null;
+}
+
 const kuemmern = (wer: keyof typeof MINISTER): string => fuelle(WUNSCHZETTEL.kuemmern, { name: MINISTER[wer].kurz });
 /** Welcher Minister es dir mit dieser Aufgabe abnimmt. Wer schon etwas tut, ließe es dafür liegen, das entscheidest du am Kabinettstisch. */
 function abgeben(p: Partie, s: Staat, was: Aufgabe | undefined): { gleich: Sorge['gleich']; dran: string } {
@@ -50,7 +60,8 @@ function abgeben(p: Partie, s: Staat, was: Aufgabe | undefined): { gleich: Sorge
 /** Was du selbst tun kannst, während deine Minister beschäftigt sind: der beste Rat, den die Kasse heute trägt. Nur wenn es eilt, und nie, wenn gerade das Geld ausgeht. */
 export function mithilfe(p: Partie, x: Sorge, alle: readonly Vorschlag[]): Beratung | null {
   const s = p.staaten[SPIELER];
-  if (!x.eilt || x.gleich || x.wert === 'geld') return null;
+  // Führt ihr Knopf schon zu einem Gesetz oder zum Wunschzettel, ist das dein Schritt.
+  if (!x.eilt || x.gleich || x.wert === 'geld' || !x.wert && x.knopf !== SORGE.hin) return null;
   const v = alle.find(y => s.geld - y.geld >= LANDRAT.arm && !fehltDafuer(s, y.kosten, y.geld));
   return v ? { text: v.text, grund: fuelle(SORGE.selbst, { grund: v.grund }), dringend: false, fehlt: null, ziel: zielVon(p, v.aktion), aktion: v.aktion } : null;
 }
@@ -76,14 +87,16 @@ export function sorge(p: Partie): Sorge | null {
   if (jetzt) return ausAmpel(jetzt, true);
   if (stand?.sorge && stand.sorge.art !== 'strom') {
     const { art, text, zahl, hilft, wunsch, thema } = stand.sorge, steuer = wunsch ? undefined : STEUERLISTE.find(x => STEUERTHEMA[x] === thema), gesetz = !wunsch && (thema === 'gesetz' || thema === 'rauch'), zeile = wunsch && amtszeit(p)?.wuensche.find(w => w.was === wunsch), auf = zeile && zeile.aufgabe, x = auf && ministerVon(s, auf.amt), sonst = abgeben(p, s, wunsch || !thema ? undefined : aufgabeGegen(thema, !!s.amtszeit));
+    const eilt = (stand.fehlt > 0 || stand.dann !== null) && stand.in <= VORAUS.eilt || wort;
+    // Wer schon etwas tut, lässt es dafür liegen. Das entscheidest du auf dem Wunschzettel.
+    const gleich = auf && x && !x.aufgabe ? { text: kuemmern(x.wer), aktion: { art: 'auftrag' as const, ...auf } } : steuer && gesenkt(p, s, steuer) || sonst.gleich, rasch = eilt && !gleich && !steuer ? schneller(p, s) : null;
     return {
       titel: art === 'wort' ? fuelle(SORGE.wort, { was: text, punkte: punkteText(-zahl) }) : fuelle(stand.dann !== null ? SORGE.bald : SORGE.titel, { was: text, punkte: punkteText(Math.max(1, -zahl)) }),
-      text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft, sonst.dran, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
-      eilt: (stand.fehlt > 0 || stand.dann !== null) && stand.in <= VORAUS.eilt || wort, zuerst: false, wert: null,
+      text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft, sonst.dran, rasch?.text, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
+      eilt, zuerst: false, wert: null,
       // Der Knopf führt dorthin, wo es sich ändern lässt.
       ...(steuer ? { ziel: { art: 'staat', reiter: 'steuern', steuer }, knopf: SORGE.steuern } : gesetz ? { ziel: { art: 'staat', reiter: 'parlament' }, knopf: SORGE.gesetze } : { ziel: volk, knopf: wunsch ? SORGE.wunsch : SORGE.hin }),
-      // Wer schon etwas tut, lässt es dafür liegen. Das entscheidest du auf dem Wunschzettel.
-      gleich: auf && x && !x.aufgabe ? { text: kuemmern(x.wer), aktion: { art: 'auftrag', ...auf } } : steuer && gesenkt(p, s, steuer) || sonst.gleich,
+      gleich: gleich ?? rasch?.gleich ?? null,
     };
   }
   return rot[0] ? ausAmpel(rot[0], false) : null;

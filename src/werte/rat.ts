@@ -6,7 +6,7 @@ export const BERATERIN = { name: 'Elsbeth Wiegand', amt: 'Staatssekretärin für
 export const SORGE = { titel: 'Das kostet uns {punkte}: „{was}“', bald: 'Das kostet uns bald {punkte}: „{was}“', wort: '{was}: sonst kostet es {punkte} bei allen',
   umsturz: 'Umsturz {wann}', umsturzText: 'Nur {n} von 100 sind noch für dich. Ab {ab} ist die Gefahr vorbei.{grund}', umsturzGrund: ' Am teuersten ist „{was}“. {hilft}',
   kasse: 'In der Kasse liegen {n} Geld.', selbst: 'Deine Minister kommen nicht überall hin. Das hier kannst du selbst tun. {grund}',
-  hin: 'Zum Blatt Volk', wunsch: 'Zum Wunschzettel', steuern: 'Zu den Steuern', gesetze: 'Zu den Gesetzen', senken: '{name} auf {satz} % senken', warum: 'Woran liegt es?', ruhig: 'Es läuft. Wenn mir etwas auffällt, melde ich mich.' } as const;
+  hin: 'Zum Blatt Volk', wunsch: 'Zum Wunschzettel', steuern: 'Zu den Steuern', gesetze: 'Zu den Gesetzen', senken: '{name} auf {satz} % senken', schneller: 'Bis zur Wahl hilft eine niedrigere Steuer schneller: „{was}“ kostet uns {punkte}.', warum: 'Woran liegt es?', ruhig: 'Es läuft. Wenn mir etwas auffällt, melde ich mich.' } as const;
 
 /** Der frühe Hinweis auf eine Abwahl: `monate` weit schaut sie voraus, `luft` Punkte unter der Hälfte muss es dann sein, `wort` Monate vorher nennt sie ein Versprechen, das du gerade brichst. Ab `grundAb` Punkten ist ein Grund der Rede wert, und so viele Monate vor der Wahl geht ein Rückstand, auch ein absehbarer, allem anderen vor. */
 export const VORAUS = { monate: 12, luft: 1, wort: 6, grundAb: 1, eilt: 12 };
