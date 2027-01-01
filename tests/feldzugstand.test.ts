@@ -45,7 +45,7 @@ describe('Im Krieg', () => {
     const p = imKrieg(20004), [s] = p.staaten, m = schritteProMonat(p); expect(darfScherzen(p, s)).toBe(false);
     for (let i = 0; i < 24 * m && !p.krieg!.ende; i++) { const q = kriegsfrage(p); if (q) fuehreAus(p, 0, { art: 'krieg', befehl: q.wahl[q.rat ?? 0].befehl }); if (!p.krieg!.ende) schritt(p); }
     const e = p.krieg!.ende!; expect(e).toBeTruthy(); expect(kriegsbild(p)!.zustand).toBe(2); expect(darfScherzen(p, s)).toBe(false);
-    p.takt = (e.monat + SCHERZ.nachKrieg) * m; expect(darfScherzen(p, s)).toBe(false); const lacht = lade(JSON.stringify(p)); lacht.takt += m; lacht.staaten[0].ereignis = lacht.staaten[0].naht = null; lacht.staaten[0].politik.druck.zaehler = {}; lacht.staaten[0].hunger = lacht.staaten[0].kaelte = 0; expect(darfScherzen(lacht, lacht.staaten[0])).toBe(true);
+    while (p.takt < (e.monat + SCHERZ.nachKrieg) * m) schritt(p); expect(darfScherzen(p, s)).toBe(false); const lacht = lade(JSON.stringify(p)); lacht.takt += m; lacht.staaten[0].ereignis = lacht.staaten[0].naht = null; lacht.staaten[0].politik.druck.zaehler = {}; lacht.staaten[0].hunger = lacht.staaten[0].kaelte = 0; expect(darfScherzen(lacht, lacht.staaten[0])).toBe(true);
   }, 60_000);
   it('klingt es nach Sorge, bei Gefahr für den Hauptort nach Krise und in der Stadt nach Gefecht', () => {
     const k = { wille: 60, hauptBedroht: false, stadtkampf: false };
