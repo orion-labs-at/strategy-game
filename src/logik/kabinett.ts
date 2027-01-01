@@ -167,6 +167,9 @@ const versprocheneGesetze = (s: Staat) => besetzte(s).flatMap(({ x }) => { const
 /** Ab dem ersten Wahlsieg: Eine Steuer, die du selbst gesetzt hast, ändert niemand, ohne zu fragen. */
 const deineSteuer = (p: Partie, s: Staat, a: Aktion): boolean => !!s.amtszeit && a.art === 'steuer' && handVon(s, handzeichen(p, a))?.wer === 'dir';
 
+/** Mit „Mach du“ fragt er nur, weil du diese Steuer selbst gestellt hast. Das hält ihn nicht auf, und wer einen Monat schweigt, überlässt es ihm. */
+export const fragtNebenbei = (x: Minister): boolean => x.abgabe === 'machDu' && x.frage?.aktion.art === 'steuer';
+
 export interface Vorhaben { v: Vorschlag; /** Teurer oder heikler, als die Richtlinien erlauben: Das kommt als Frage. */ frag: boolean; fuer: 'aufgabe' | 'land' | 'eigen' }
 /** Was dieser Minister heute am liebsten täte, das Erste zuerst. Reine Abfrage. `alle`: der Rat der Beraterin, er kennt Not, Wahlkampf, Vorwürfe und dein Wort schon */
 export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd = gehtFremd(ministerVon(s, amt)!)): Vorhaben[] {
@@ -230,7 +233,7 @@ function erledige(p: Partie, s: Staat, amt: Amt, { aktion, text, grund, geld, hi
   if (was) merkeHand(p, s, was, amt, weg);
   if (art === 'vorhaben') {
     const brief = aktion.art === 'handelsregel';
-    x.kraft -= brief ? KRAFT.brief : x.aufgabe && hilft && kasseVoll(s) ? AUFGABENREGEL.volleKasse.kraft : KRAFT.vorhaben;
+    x.kraft = Math.max(0, x.kraft - (brief ? KRAFT.brief : x.aufgabe && hilft && kasseVoll(s) ? AUFGABENREGEL.volleKasse.kraft : KRAFT.vorhaben));
     x.klamm = Math.min(0, x.klamm);
     if (x.aufgabe && hilft) x.aufgabe.fuer = anteilBisher(x, x.aufgabe) + 1;
     if (hilft || !brief) x.getan++;
@@ -248,11 +251,15 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
   for (const { x: y } of da) if (y.abgabe !== 'ichSelbst') y.kraft = Math.min(KRAFT.speicher, y.kraft + ministerwerte(y.wer).koennen);
   if (viertel === 1) baueStaedte(p, s, tue);
   if (!x || x.abgabe === 'ichSelbst') return;
-  if (x.frage && m > x.frage.bis) { x.frage = null; x.kraft = Math.max(0, x.kraft - KRAFT.frage); }
+  if (x.frage && m > x.frage.bis) {
+    const f = x.frage, schweigen = fragtNebenbei(x);
+    x.frage = null;
+    if (!schweigen) x.kraft = Math.max(0, x.kraft - KRAFT.frage); else if (erledige(p, s, amt, f, tue).ok) return;
+  }
   x.nein = x.nein.filter(n => n.bis > m);
   // Bei Hunger und Kälte reicht die Kraft für einen Brief.
   const nurBrief = x.kraft < KRAFT.vorhaben;
-  if (x.frage || nurBrief && (x.kraft < KRAFT.brief || !s.hunger && !s.kaelte)) return;
+  if (x.frage && !fragtNebenbei(x) || nurBrief && (x.kraft < KRAFT.brief || !s.hunger && !s.kaelte)) return;
   let klamm = false;
   const sparsam = !da.some(y => y.x.aufgabe?.was === 'laeden');
   for (const { v, frag, fuer } of vorhaben(p, s, amt, landrat(p, { voraus: ministerwerte(x.wer).koennen * WEITBLICK.jeKoennen, baugeld: WEITBLICK.baugeld, sparsam }, amt))) {
@@ -261,7 +268,12 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
     if (fehltDafuer(s, v.kosten, v.geld)) continue;
     const hilft = !!x.aufgabe && hilftAufgabe(s, x.aufgabe, v);
     // Was nur übrig im Lager liegt, verkauft jeder, ohne zu fragen.
-    if (frag || x.abgabe === 'fragMich' && !(v.aktion.art === 'handelsregel' && v.aktion.regel?.art === 'verkaufen')) { x.frage = { aktion: v.aktion, text: v.text, grund: v.grund, geld: v.geld, bis: m + RUHE.frageFrist, ...(hilft && { hilft }) }; return; }
+    if (frag || x.abgabe === 'fragMich' && !(v.aktion.art === 'handelsregel' && v.aktion.regel?.art === 'verkaufen')) {
+      if (x.frage) continue;
+      x.frage = { aktion: v.aktion, text: v.text, grund: v.grund, geld: v.geld, bis: m + RUHE.frageFrist, ...(hilft && { hilft }) };
+      if (fragtNebenbei(x)) continue;
+      return;
+    }
     if (erledige(p, s, amt, { ...v, hilft, grund: fuer === 'eigen' ? 'Das war für die eigenen Leute.' : v.grund }, tue).ok) return;
   }
   if (klamm) x.klamm++;

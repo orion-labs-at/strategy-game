@@ -35,6 +35,8 @@ export class Haushalt implements Seite {
     const satz = (this.entwurf?.was === s.nr ? this.entwurf.satz : s.satz) + um;
     this.entwurf = satz === s.satz ? null : { was: s.nr, satz };
     this.b.neu();
+    // Bei kleinem Fenster läge „unterschreiben“ sonst unter der Kante.
+    document.querySelector('.bu-probe')?.scrollIntoView({ block: 'nearest' });
   }
 
   private steuer(s: SteuerAnsicht): HTMLElement {

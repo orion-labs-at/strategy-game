@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
+  aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, fragtNebenbei, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
   letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem, wunschpreis, wunschstand,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
@@ -117,7 +117,7 @@ function stuhl(p: Partie, s: Staat, amt: Amt, drang: Aufgabe[]): Stuhlansicht {
     angebote: x ? frei.map(a => ({ was: a.was, ...aufgabentext(s, a), bis: datum(a.bis), kosten: a.geld, urteil: urteil(a, a.was), satz: urteilssatz(s, a, x, a.was), bringt: fuelle(AUFGABE.bringt, { stimmung: String(bringt(a.was)).replace('.', ','), treue: TREUEGRUENDE.geschafft.wert }) + wunschlohn(p, s, a.was), wichtig: a.was === vorn, aktion: { art: 'auftrag', amt, was: a.was, ...(a.bezirk !== undefined && { bezirk: a.bezirk }) } })) : [],
     still: !x || frei.length ? null : !p.frei && s.politik.wahl - m <= WAHLNAH ? 'wahl' : 'nichts', letzte: frei.length > 0 && frei.every(a => baldZuSpaet(p, s, a.was)), anfang: !!x && !x.aufgabe && !buch.some(e => e.wer === wer && e.art === 'aufgabe'), wort: x ? wort(p, s, amt) : null,
     richtlinien: x ? RICHTLINIENLISTE.filter(r => RICHTLINIEN[r].amt === amt).map(was => { const an = x.richtlinien.includes(was); return { was, name: RICHTLINIEN[was].name, text: RICHTLINIEN[was].text, an, aktion: { art: 'richtlinie', amt, was, an: !an } }; }) : [],
-    frage: x?.frage ? { text: x.frage.text, grund: x.frage.grund, geld: x.frage.geld, ja: { art: 'ministerfrage', amt, ja: true }, nein: { art: 'ministerfrage', amt, ja: false } } : null,
+    frage: x?.frage ? { text: x.frage.text, grund: `${x.frage.grund}${fragtNebenbei(x) ? ` ${AUFGABE.schweigen}` : ''}`, geld: x.frage.geld, ja: { art: 'ministerfrage', amt, ja: true }, nein: { art: 'ministerfrage', amt, ja: false } } : null,
     bedingung: x && bedingung(p, x), geheimnis: x?.bekannt ? geheimnis(x) : null,
     erledigt: buch.map(e => ({ monat: e.monat, text: e.text, grund: e.grund ? e.art === 'vorhaben' && e.monat < m ? fuelle(TISCH.damals, { grund: e.grund }) : e.grund : null, feld: e.feld })),
     beimEntlassen: x ? abschied(p, s, amt, x) : [], entlassen: x ? { art: 'entlasse', amt } : null,
@@ -231,7 +231,7 @@ function aktenfolgen(s: Staat, { art, wahl }: NonNullable<Bucheintrag['akte']>):
 /** Höchstens eine Sache spricht dich an, die eiligste zuerst. Es redet immer der Minister selbst. */
 function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
   const da = besetzte(s), m = monat(p), { buch } = kabinettVon(s), kannMehr = (amt: Amt): boolean => !!stuehle.find(x => x.amt === amt)?.angebote.length;
-  for (const { amt, x } of da) if (x.frage) return { amt, schluessel: x.frage.text, text: `${x.frage.text}? ${x.frage.grund}`, knoepfe: [{ text: x.frage.geld > 0 ? fuelle(AUFGABE.kostet, { text: AUFGABE.mach, kosten: x.frage.geld }) : AUFGABE.mach, aktion: { art: 'ministerfrage', amt, ja: true } }, { text: AUFGABE.lieber, aktion: { art: 'ministerfrage', amt, ja: false } }] };
+  for (const { amt, x } of da) if (x.frage) return { amt, schluessel: x.frage.text, text: `${x.frage.text}? ${x.frage.grund}${fragtNebenbei(x) ? ` ${AUFGABE.schweigen}` : ''}`, knoepfe: [{ text: x.frage.geld > 0 ? fuelle(AUFGABE.kostet, { text: AUFGABE.mach, kosten: x.frage.geld }) : AUFGABE.mach, aktion: { art: 'ministerfrage', amt, ja: true } }, { text: AUFGABE.lieber, aktion: { art: 'ministerfrage', amt, ja: false } }] };
   for (const amt of AMTLISTE) {
     const e = buch.find(y => y.amt === amt);
     if (e && stuehle.find(x => x.amt === amt)!.brief && bewerber(s, amt).length) return { amt, schluessel: `geht:${amt}:${e.monat}`, text: `${zitat(BEWERBER[e.wer].ruecktritt)} ${fuelle(MELDUNG.geht, { name: MINISTER[e.wer].kurz })}`, knoepfe: [{ text: MELDUNG.bewerber, aktion: 'stuhl' }, SPAETER] };

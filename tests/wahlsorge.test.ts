@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { alsText, ausText, fuehreAus, monat, schritt, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, fuehreAus, monat, schritt, schritteProMonat, wahlversprechen, offenesWort, prognose, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
 import { antreten } from '../src/logik/amtszeit';
-import { vorhaben } from '../src/logik/kabinett';
+import { fragtNebenbei, kabinettWoche, vorhaben } from '../src/logik/kabinett';
 import { besterAntrag } from '../src/logik/landrat';
 import { fuehle } from '../src/logik/stimmung';
 import { treueMonat } from '../src/logik/treue';
@@ -247,6 +247,18 @@ describe('Was im Kabinett still passiert ist', () => {
     s.kabinett!.hand = [{ was: 'steuer:verbrauch', wer: 'dir', monat: monat(p) - 30 }];
     treueMonat(p, s);
     expect(senken()).toEqual([true]);
+    // Gefragt wird nebenbei: Er arbeitet weiter, und wer schweigt, überlässt es ihm. Ein Nein gilt.
+    for (const nein of [false, true]) {
+      const [q, t] = ruhe(), y = t.kabinett!.stuehle.finanzen!, woche = (): void => kabinettWoche(q, t, 1, a => fuehreAus(q, 0, a));
+      t.steuern.verbrauch = ueblich + um; t.steuerAb.verbrauch = 0; t.kabinett!.hand = s.kabinett!.hand; y.richtlinien = []; y.abgabe = 'machDu'; y.kraft = 36; t.geld = 2000;
+      woche();
+      expect([y.frage?.aktion, fragtNebenbei(y), t.steuern.verbrauch]).toEqual([{ art: 'steuer', was: 'verbrauch', satz: ueblich }, true, ueblich + um]);
+      expect(kabinett(q)!.blase!.text).toMatch(/Sagst du einen Monat lang nichts, mache ich es so\.$/);
+      if (nein) expect(fuehreAus(q, 0, { art: 'ministerfrage', amt: 'finanzen', ja: false }).ok).toBe(true);
+      q.takt += 2 * schritteProMonat(q); t.geld = 2000; y.kraft = 36;
+      woche();
+      expect(t.steuern.verbrauch).toBe(nein ? ueblich + um : ueblich);
+    }
     const a = s.amtszeit;
     delete s.amtszeit;
     expect(senken()).toEqual([]);
