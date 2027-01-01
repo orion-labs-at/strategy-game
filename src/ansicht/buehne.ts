@@ -19,6 +19,7 @@ import { Relief } from './relief';
 import { Schilder, type Kasten, type Schild } from './schilder';
 import { Schnapsbilder } from './schnapsbilder';
 import { studio } from './stadtfoto';
+import { amGleis } from './strecken';
 import { Verkehr } from './verkehr';
 import { Armeebild } from './armeebild';
 import { Werke } from './werke';
@@ -209,7 +210,8 @@ export class Buehne {
     // Eine fertige Innenstadt feiert mit Schnipseln, aber nicht mitten im Krieg.
     this.leben.beobachte(lage.gebaeude, !!this.ruhig?.matches || krieg?.lage.zustand === 1);
     this.leben.streue(a.sekunden);
-    const zuege = [...aufzuege(lage, karte, umzug, leben, weicht, rede), ...this.werke.leute(leben), ...this.armee.leute()], da = zuege.find(z => z.form === 'kundgebung');
+    const regensburg = krieg?.lage.amGleis && !stimmung && krieg.lage.orte.find(o => o.id === 'regensburg'), halt = regensburg ? amGleis(this.verkehr.gleise, { x: regensburg.ort[0], y: regensburg.ort[1] }, karte, (x, y) => this.relief.hoehe(x, y)) : null;
+    const zuege = [...aufzuege(lage, karte, umzug, leben, weicht, rede, halt), ...this.werke.leute(leben), ...this.armee.leute()], da = zuege.find(z => z.form === 'kundgebung');
     this.podest = da ? rede!.feld : -1;
     this.demonstranten = zuege.find(z => z.form === 'menge')?.zahl ?? 0;
     this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, zuege, a.uhr, tag.nacht, leben);

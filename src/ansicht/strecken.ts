@@ -122,6 +122,15 @@ export function gleishoehe(punkte: readonly Punkt[], boden: (x: number, y: numbe
   return Float32Array.from(unter, (h, i) => Math.max(h, unter.slice(Math.max(0, i - 5), i + 6).some(w => w < UFER) ? mittel(i, 4, w => w < UFER ? BRUECKENHOEHE + 0.05 : w) : Math.min(h + 0.05, mittel(i, 1, w => w))) + 0.02);
 }
 
+/** So weit links und rechts eines Halts muss das Gleis auf festem Boden liegen, in Stützpunkten */
+const HALT = 6;
+/** Die Stelle am Gleis, die `zu` am nächsten liegt: auf festem Boden und ohne Häuser ringsum. `winkel` ist die Richtung des Gleises. */
+export function amGleis(gleise: readonly (readonly Punkt[])[], zu: Punkt, { breite, bebaut }: Pick<Karte, 'breite' | 'bebaut'>, boden: (x: number, y: number) => number): Punkt & { winkel: number } | null {
+  let best: Punkt & { winkel: number } | null = null, wert = Infinity; const frei = (p: Punkt): boolean => boden(p.x, p.y) > UFER && !bebaut[Math.round(p.y) * breite + Math.round(p.x)];
+  for (const g of gleise) for (let i = HALT; i < g.length - HALT; i++) { const d = Math.hypot(g[i].x - zu.x, g[i].y - zu.y); if (d < wert && g.slice(i - HALT, i + HALT + 1).every(frei)) { wert = d; best = { x: g[i].x, y: g[i].y, winkel: Math.atan2(g[i + 2].x - g[i - 2].x, g[i + 2].y - g[i - 2].y) }; } }
+  return best;
+}
+
 /** Ein Stück Brücke von Stützpunkt zu Stützpunkt. `nackt`: Hier zweigt eine Linie von der Brücke einer anderen ab und braucht nur eine Fahrbahn. */
 export interface Brueckenstueck { von: Punkt; nach: Punkt; h: readonly [number, number]; luft: number; pfeiler: boolean; nackt: boolean }
 /** Überall, wo ein Gleis über dem Boden liegt, trägt es eine Brücke. Wo zwei Linien genau dieselbe nehmen, steht sie nur einmal. */

@@ -1,4 +1,4 @@
-import { InstancedMesh, type BufferGeometry, type Material, type Mesh } from 'three';
+import { InstancedMesh, Matrix4, Vector3, type BufferGeometry, type Material, type Mesh } from 'three';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { STUFEN, type Grafikstufe } from '../src/ansicht/grafikstufen';
 import { Kamera } from '../src/ansicht/kamera';
@@ -6,14 +6,17 @@ import { Kriegsbild } from '../src/ansicht/krieg/kriegsbild';
 import { Landhaut, Zug } from '../src/ansicht/krieg/kriegsland';
 import { fahne, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp, verhau, zielwimpel } from '../src/ansicht/krieg/kriegsmodelle';
 import { abstand, type Kriegstafel } from '../src/ansicht/krieg/kriegsschilder';
+import { aufzuege, Leben } from '../src/ansicht/leben';
 import type { Wirkung } from '../src/ansicht/schlacht/wirkung';
 import { Relief } from '../src/ansicht/relief';
+import { amGleis, gleisnetz } from '../src/ansicht/strecken';
 import { kriegsbild, type Kriegsauftrag, type Kriegsbildlage } from '../src/feldzugsicht';
 import { fuehreAus, neuePartie, profilVon, schritt, type Partie } from '../src/logik';
 import { antworten, laufe, type Feldzug } from '../src/logik/feldzug';
 import { beginneKrieg } from '../src/logik/krieg';
 import { neuesSpiel, type Karte } from '../src/schnittstelle';
 import { ZEIT } from '../src/werte/feldzug';
+import { HEIMAT } from '../src/werte/krieg';
 import { KRIEGSANTEIL, KRIEGSBILD, KRIEGSSCHILD } from '../src/werte/kriegsbild';
 import { mitArmee, spieleWeg } from './nachhallhilfen';
 
@@ -162,5 +165,21 @@ describe('Kriegsschilder', () => {
     pruefe(['landau', 'regensburg', 'schwandorf', 'straubing']);
     for (let i = 0; i < 12 * ZEIT.schritte && !p.krieg?.ende; i++) { if (p.krieg?.vorlauf?.frage === 'ultimatum') fuehreAus(p, 0, { art: 'krieg', befehl: { art: 'ultimatum', wahl: 'ablehnen' } }); else if (p.krieg?.vorlauf?.frage) fuehreAus(p, 0, { art: 'krieg', befehl: { art: 'mobil', wahl: 'reserve' } }); p.staaten[0].geld = 500; schritt(p); }
     expect(p.krieg?.ende?.ohne).toBe('uebergabe'); expect(fuehreAus(p, 0, { art: 'krieg', befehl: { art: 'gelesen' } }).ok).toBe(true); pruefe([]);
+  });
+});
+
+describe('Leute am Gleis', () => {
+  const gleise = gleisnetz(karte).linien.map(g => g.punkte), [x, y] = alle[0].orte.find(o => o.id === 'regensburg')!.ort, boden = (a: number, b: number): number => relief.hoehe(a, b), halt = amGleis(gleise, { x, y }, karte, boden)!;
+  it('Sie stehen nur im ersten Monat des Kriegs und in dem Monat da, in dem die Verwundeten heimkommen', () => {
+    const da: number[] = []; let beginn = -1; const p = spieleWeg(mitArmee(), 'krieg', 14, q => { const m = Math.floor(q.takt / ZEIT.schritte); if (beginn < 0 && q.krieg?.feldzug) beginn = m; if (kriegsbild(q)?.amGleis && da.at(-1) !== m) da.push(m); }), heim = p.krieg!.ende!.monat + HEIMAT.verwundete;
+    expect(p.krieg!.ende!.friede).not.toBeNull(); expect(da).toContain(heim); expect(da.filter(m => m !== heim && m !== beginn && m !== beginn + 1)).toEqual([]); expect(da.length).toBeGreaterThan(1);
+  });
+  it('Der Platz liegt auf festem Boden in der Nähe von Regensburg, und niemand steht im Weg des Zuges', () => {
+    expect(Math.hypot(halt.x - x, halt.y - y)).toBeLessThan(7); expect(boden(halt.x, halt.y)).toBeGreaterThan(0.06); expect(amGleis([], { x, y }, karte, boden)).toBeNull();
+    // Wo gebaut ist, weichen sie aus.
+    const bebaut = [...karte.bebaut]; bebaut[Math.round(halt.y) * n + Math.round(halt.x)] = 1; const woanders = amGleis(gleise, { x, y }, { breite: n, bebaut }, boden)!; expect(Math.hypot(woanders.x - halt.x, woanders.y - halt.y)).toBeGreaterThan(0.5);
+    const a = aufzuege({ gebaeude: [], staat: { zustimmung: 80, unruhe: false } } as never, karte, null, 1, () => false, null, halt), l = new Leben(relief, '#c0392b'), stehen = (uhr: number): Vector3[] => { l.zeichne([], [], 0, 0, a, uhr, 1, 1); const m = new Matrix4(); return l.gruppe.children.flatMap(o => o instanceof InstancedMesh ? Array.from({ length: o.count }, (_, i) => { o.getMatrixAt(i, m); return new Vector3().setFromMatrixPosition(m); }) : []); }, erst = stehen(1);
+    expect(a.map(z => z.form)).toEqual(['gleis']); expect(erst.length).toBe(a[0].zahl * 3); expect(stehen(4.3)).toEqual(erst); expect(l.lichter()).toEqual([]);
+    for (const q of erst) { const d = Math.min(...gleise.flat().map(g => Math.hypot(g.x - q.x, g.y - q.z))); expect(d).toBeGreaterThan(0.17); expect(d).toBeLessThan(0.9); }
   });
 });
