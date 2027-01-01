@@ -2,6 +2,7 @@ import { DANK, MUEDE, WUNSCH, WUNSCHLISTE, WUNSCHREGEL, type Wunsch } from '../w
 import { gebaeudeWerte } from '../werte/gebaeude';
 import { innenstadtpreis, STADTSTILE, STILLISTE, type Stadtstil } from '../werte/innenstadt';
 import { ANTEILE, GESETZLISTE, gesetzwerte, GRUPPENLISTE, PARLAMENT, STIMMUNG, STREIK, URSACHEN, WAHL, type Anteile, type Gesetz, type Gruppe, type Stufe } from '../werte/politik';
+import { LANDRAT } from '../werte/rat';
 import { STROMAUSFALL } from '../werte/lage';
 import { STROM } from '../werte/regionen';
 import { STEUERLISTE, steuerwerte } from '../werte/steuern';
@@ -87,8 +88,8 @@ export function wunschstand(p: Partie, s: Staat, was: Wunsch): Wunschstand {
   return { ist, soll: w.soll, wert: ist < w.soll ? Math.max(-1, (ist - w.soll) / w.spanne) : (ist - w.soll) / (1 - w.soll) * WUNSCHREGEL.hoechstens, gilt };
 }
 
-/** Neue Häuser ziehen Leute an, und die wollen auch einkaufen. Solange nach dem ersten Wahlsieg zu wenig im Laden liegt, kosten sie mehr Stimmung, als die Wohnungsnot hergibt. Wer Wohnungen versprochen hat, baut trotzdem. */
-export const erstLaeden = (p: Partie, s: Staat): boolean => { const w = s.amtszeit && wunschstand(p, s, 'laeden'), wort = s.politik.versprechen?.was; return !!w && w.ist < w.soll && wort !== 'wohnraum' && wort !== 'neubau'; };
+/** Neue Häuser ziehen Leute an, und die wollen auch einkaufen. Solange nach dem ersten Wahlsieg zu wenig im Laden liegt, kosten sie mehr Stimmung, als die Wohnungsnot hergibt. Etwas Luft über dem Wunsch muss sein, sonst machen die ersten Häuser ihn gleich wieder zunichte. Wer Wohnungen versprochen hat, baut trotzdem. */
+export const erstLaeden = (p: Partie, s: Staat): boolean => { const w = s.amtszeit && wunschstand(p, s, 'laeden'), wort = s.politik.versprechen?.was; return !!w && w.ist < LANDRAT.laeden.ziel && wort !== 'wohnraum' && wort !== 'neubau'; };
 
 /** Was von der Freude über eine Stufe dieses Gesetzes noch übrig ist, `DANK.rest` bis 1. Frisch ist nur, was es noch nie gab. */
 export function dankrest(p: Partie, s: Staat, k: Gesetz, stufe: number): number {

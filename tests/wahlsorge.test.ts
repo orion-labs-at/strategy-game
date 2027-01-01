@@ -226,8 +226,17 @@ describe('Die Beraterin auf der Karte', () => {
     expect([rat.gleich, rat.text.includes('Nahrung'), rat.text.includes('Kohle'), rat.text.includes('kümmert sich darum.')]).toEqual([null, true, false, true]);
     expect(hilfe).toMatchObject({ fehlt: null, grund: expect.stringContaining('selbst tun') });
     expect(fuehreAus(p, 0, hilfe!.aktion!).ok).toBe(true);
-    // Eilt es nicht oder geht gerade das Geld aus, hält sie sich zurück.
-    for (const anders of [{ eilt: false }, { wert: 'geld' as const }]) expect(mithilfe(p, { ...rat, ...anders }, landrat(p))).toBeNull();
+    // Eilt es nicht, hält sie sich zurück.
+    expect(mithilfe(p, { ...rat, eilt: false }, landrat(p))).toBeNull();
+  });
+  it('nennt bei leerer Kasse nur, was Geld bringt oder spart, und sonst nie, einen Einkauf zu beenden', () => {
+    const [p, s] = lade(NACHHER), geld = { ...sorge(p)!, gleich: null, eilt: true, wert: 'geld' as const }, alle = landrat(p);
+    const teuer = alle.find(v => v.aktion.art === 'bauen')!, ende = { ...teuer, geld: 0, kosten: {}, problem: 'handel nahrung' as const, text: 'Einkauf von Nahrung beenden', aktion: { art: 'handelsregel' as const, ware: 'nahrung' as const, regel: null } }, kauf = { ...ende, text: 'Nahrung einkaufen', aktion: { ...ende.aktion, regel: { art: 'kaufen' as const, schwelle: 60, preis: 1.5 } } };
+    const steuer = { ...ende, problem: 'kasse' as const, text: 'Lohnsteuer auf 25 % heben', aktion: { art: 'steuer' as const, was: 'lohn' as const, satz: 25 } };
+    s.geld = 0;
+    expect([mithilfe(p, geld, [teuer, kauf]), mithilfe(p, geld, [teuer, kauf, ende])?.text, mithilfe(p, geld, [teuer, steuer])?.text]).toEqual([null, ende.text, steuer.text]);
+    satt(s); setzeStimmung(p, 46); s.politik.wahl = monat(p) + 40;
+    expect(mithilfe(p, { ...sorge(p)!, gleich: null }, [ende])).toBeNull();
   });
   it('nennt den Schritt auch lange vor der Wahl, sobald es heute nicht reicht, und kein Wohnhaus, solange die Läden leer sind', () => {
     const [p, s] = lade(NACHHER);

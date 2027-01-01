@@ -57,14 +57,19 @@ function abgeben(p: Partie, s: Staat, was: Aufgabe | undefined): { gleich: Sorge
   return { gleich: a && x && a.urteil !== 'nicht' && !a.zuTeuer ? { text: kuemmern(x.wer), aktion: { art: 'auftrag', amt: amt!, was: was! } } : null, dran: x?.aufgabe?.was === was && x ? fuelle(WUNSCHZETTEL.dran, { name: MINISTER[x.wer].kurz }) : '' };
 }
 
-/** Was du selbst tun kannst, wenn kein Minister frei ist: der beste Rat vom Schreibtisch, den die Kasse heute trägt, solange es eilt oder die nächste Wahl auf dem Spiel steht. Nie, wenn gerade das Geld ausgeht. */
+/** Was du selbst tun kannst, wenn kein Minister frei ist: der beste Rat vom Schreibtisch, den die Kasse heute trägt, solange es eilt oder die nächste Wahl auf dem Spiel steht. Geht das Geld aus, nur, was welches bringt oder spart. */
 export function mithilfe(p: Partie, x: Sorge, alle: readonly Vorschlag[]): Beratung | null {
-  const s = p.staaten[SPIELER];
+  const s = p.staaten[SPIELER], erst = erstLaeden(p, s), klamm = x.wert === 'geld';
   // Ein Gesetz einzubringen ist schon ein Schritt, den nur du tun kannst. Das Nächste nennt sie, wenn es im Parlament liegt.
-  if (x.gleich || x.wert === 'geld' || x.wert && !x.eilt || x.knopf === SORGE.gesetze && !s.politik.antrag) return null;
-  // Fehlt Strom, hilft kein Hof. Sind die Läden zu leer, hilft kein Haus.
+  if (x.gleich || x.wert && !x.eilt || x.knopf === SORGE.gesetze && !s.politik.antrag) return null;
+  const passt = ({ problem, aktion: a }: Vorschlag): boolean => {
+    const spart = a.art === 'handelsregel' && a.regel?.art !== 'kaufen';
+    if (klamm) return spart || problem === 'kasse';
+    // Fehlt Strom, hilft kein Hof. Fehlt noch etwas in den Läden, hilft kein Haus. Und einen Einkauf zu beenden gewinnt keine Wahl.
+    return (x.wert !== 'strom' || problem === 'strom') && !(erst && problem === 'wohnen') && !(a.art === 'handelsregel' && !a.regel);
+  };
   // Geht es um einen Wunsch, kommt zuerst, was mehr in die Läden bringt: Davon werden auch die Häuser besser.
-  const erst = erstLaeden(p, s), vorn = x.knopf === SORGE.wunsch ? alle.filter(y => y.problem === 'gueter') : [], v = [...vorn, ...alle].find(y => (x.wert !== 'strom' || y.problem === 'strom') && !(erst && y.problem === 'wohnen') && s.geld - y.geld >= LANDRAT.arm && !fehltDafuer(s, y.kosten, y.geld));
+  const vorn = x.knopf === SORGE.wunsch ? alle.filter(y => y.problem === 'gueter') : [], v = [...vorn, ...alle].find(y => passt(y) && (klamm || s.geld - y.geld >= LANDRAT.arm) && !fehltDafuer(s, y.kosten, y.geld));
   return v ? { text: v.text, grund: fuelle(SORGE.selbst, { grund: v.grund }), dringend: false, fehlt: null, ziel: zielVon(p, v.aktion), aktion: v.aktion } : null;
 }
 
