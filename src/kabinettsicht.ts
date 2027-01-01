@@ -107,8 +107,8 @@ function wunschlohn(p: Partie, s: Staat, was: Aufgabe): string {
 
 function stuhl(p: Partie, s: Staat, amt: Amt, drang: Aufgabe[]): Stuhlansicht {
   const x = ministerVon(s, amt), k = kabinettVon(s), m = monat(p), wer = x?.wer ?? null, wie = laune(x?.treue ?? 0), buch = k.buch.filter(e => e.amt === amt);
-  // Was gerade drückt und zu schaffen ist, steht vorn. Danach gilt: das Sichere zuerst.
-  const alle = x ? angebote(p, s, amt) : [], vorn = drang.find(was => alle.some(a => a.was === was && a.urteil !== 'nicht')), frei = [...alle].sort((a, b) => Number(b.was === vorn) - Number(a.was === vorn));
+  // Was gerade drückt und zu schaffen ist, steht vorn. Danach gilt: das Sichere zuerst, und Häuser zuletzt, solange die Läden zu leer sind.
+  const alle = x ? angebote(p, s, amt) : [], vorn = drang.find(was => alle.some(a => a.was === was && a.urteil !== 'nicht')), hinten = erstLaeden(p, s) ? 'wohnungen' : null, frei = [...alle].sort((a, b) => Number(b.was === vorn) - Number(a.was === vorn) || Number(a.was === hinten) - Number(b.was === hinten));
   const verlor = !!x && (buch.find(e => e.wer === wer && e.art === 'aufgabe' && e.monat === m)?.gut === false || k.sitzung === m && x.niederlagen > 0);
   return {
     amt, name: AEMTER[amt].name, person: wer, bewerber: bewerber(s, amt).map(b => ({ wer: b, aktion: x ? null : { art: 'ernenne', amt, wer: b } })),

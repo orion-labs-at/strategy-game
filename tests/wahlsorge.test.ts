@@ -100,9 +100,11 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     for (const b of s.bezirke) b.suchende = 60;
     s.politik.gueter = 0.3;
     expect([wahlstand(p, s)!.sorge?.thema, sorge(p)]).toMatchObject(['wohnungsnot', { text: expect.stringContaining('Erst die Läden, dann die Häuser.'), gleich: { aktion: { art: 'auftrag', amt: 'wirtschaft', was: 'laeden' } } }]);
-    expect(wichtig()).not.toBe('wohnungen');
+    expect([wichtig() === 'wohnungen', kabinett(p)!.stuehle.find(y => y.amt === 'wirtschaft')!.angebote.at(-1)!.was]).toEqual([false, 'wohnungen']);
     expect(kabinett(p)!.stuehle.find(y => y.amt === 'wirtschaft')!.angebote.find(a => a.was === 'wohnungen')!.bringt).toContain('neue Kunden');
-    s.politik.gueter = 0.9;
+    // Wer Wohnungen versprochen hat, hält sein Wort. Und mit vollen Läden sind Häuser wieder dran.
+    s.politik.versprechen = { was: 'wohnraum', bis: monat(p) + 20, stand: 0, wahl: false }; expect(wichtig()).toBe('wohnungen');
+    s.politik.versprechen = null; s.politik.gueter = 0.9;
     expect([wichtig(), sorge(p)!.text.includes('Erst die Läden')]).toEqual(['wohnungen', false]);
   });
   it('führt beim Wunsch nach freien Samstagen gleich zum richtigen Gesetz', () => {
