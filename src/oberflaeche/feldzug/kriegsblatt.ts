@@ -14,6 +14,7 @@ function kriegsrat(q: Kriegsfrage, plan: string | null, ziele: readonly string[]
     h('p', {}, `${q.text} ${W.schau}`),
     h('div', { class: 'fz-plaene', 'data-merk': 'wahl' }, ...q.wahl.map((w, i) => h('button', { class: `fz-plan${plan === w.plan ? ' an' : ''}`, 'data-merk': w.id, onpointerenter: () => tu.schau(w.plan!), onfocus: () => tu.schau(w.plan!), onclick: () => tu.waehle(i) },
       kopfbild(w.wer!.id as Kopf, plan === w.plan ? 'froh' : 'ruhig'), h('span', { class: 'fz-planwer' }, h('strong', {}, w.name), h('small', {}, w.wer!.name)), h('q', {}, w.satz), h('span', { class: 'fz-planfolge' }, w.folge), h('span', { class: 'fz-plannimm' }, h('kbd', {}, String(i + 1)), W.nimm)))),
+    q.einmal && h('p', { class: 'fz-einmal', 'data-merk': 'einmal' }, q.einmal),
     h('fieldset', { class: 'fz-kriegsziele', 'data-merk': 'ziele' }, h('legend', {}, W.ziele), h('div', { class: 'reihe' }, ...q.ziele!.map(z => { const an = ziele.includes(z.id), fest = an ? ziele.length <= 1 : ziele.length >= ZIELE_HOECHSTENS; return h('button', { class: 'fz-haken', 'data-merk': z.id, role: 'checkbox', 'aria-checked': String(an), 'aria-disabled': String(fest), title: z.name, onclick: () => { if (!fest) tu.ziel(z.id); } }, h('i', { 'aria-hidden': 'true' }, an ? '✓' : ''), z.kurz ?? z.name); })), h('small', {}, FRAGENTEXTE.kriegsrat.ziele)),
   ];
 }

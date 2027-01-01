@@ -36,6 +36,17 @@ describe('Selbst führen', () => {
     expect(befiehl(p, gefechtZuEnde(k, g.ort)).ok).toBe(true); expect(p.krieg!.feldzug!.gefecht!.sieger).toBe(1); expect(befiehl(p, g.befehl).ok).toBe(false);
     expect(funk(p, -1e9).some(m => m.text.includes('gescheitert'))).toBe(true);
   }, 60_000);
+  it('Dass es geht, steht schon im Kriegsrat und am Zettel der Stadt, bis es so weit ist, und danach nie wieder', () => {
+    let rat = 0, vorher = 0;
+    imKrieg(40, 900, (p, f) => {
+      const q = kriegsfrage(p), da = schlachtort(f), zettel = f.halter.map((_, o) => vorschau(p, o)), mit = zettel.filter(v => v.einmal);
+      if (q?.id === 'kriegsrat') { rat++; expect(q.einmal).toContain('Dreiwasser'); } else expect(q?.einmal).toBeUndefined();
+      expect(mit.length).toBeLessThanOrEqual(1); if (mit[0]) { vorher++; expect(mit[0].name).toBe('Dreiwasser'); expect(mit[0].geht).toBeNull(); }
+      if (da >= 0) { expect(mit).toEqual([]); expect(zettel[da].selbst).toBeTruthy(); }
+    });
+    expect(rat).toBeGreaterThan(0); expect(vorher).toBeGreaterThan(0);
+    const p = vorDerStadt(), f = p.krieg!.feldzug!, o = schlachtort(f); befiehl(p, gelegenheit(p)!.befehl); f.kaempfe = f.kaempfe.filter(k => k.ort !== o); expect(vorschau(p, o)).not.toHaveProperty('einmal');
+  }, 60_000);
   it('Auch wer nur wenig gefragt werden will, erfährt es, ohne dass die Uhr stehen bleibt', () => {
     const p = vorDerStadt(), f = p.krieg!.feldzug!; expect(funk(p, -1e9).some(m => m.text.includes('selbst'))).toBe(false); ueberlasse(f);
     expect(kriegsfrage(p)).toBeNull(); expect(haeltAn(p, 'wenig')).toBe(false); expect(gelegenheit(p)).not.toBeNull(); expect(funk(p, -1e9).some(m => m.text.includes('selbst'))).toBe(true);

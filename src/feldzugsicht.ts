@@ -215,6 +215,8 @@ export interface Angriffsvorschau {
   spaeher?: { geld: number; reicht: boolean; genau: boolean };
   /** Nur da, solange du um diesen Ort selbst kämpfen kannst */
   selbst?: Gelegenheit;
+  /** Davor: Hier kannst du einmal selbst kämpfen, sobald dein Angriff steht */
+  einmal?: string;
 }
 /** Ein eigener Verband im Gefecht, Stärke wie auf der Karte */
 export interface Mitkaempfer { nr: number; name: string; art: Waffe; staerke: number }
@@ -233,6 +235,8 @@ export function gelegenheit(p: Partie): Gelegenheit | null {
   const G = GEFECHTSWORTE, truppen = gefechtsauftrag(f, o).truppen![0]!, leute = kaempfer(f, o)[0].map((v, i) => ({ ...mitkaempfer(v), staerke: truppen[i].staerke!, matt: truppen[i].staerke! < Math.round(v.staerke) })), wir = leute.length, /* Mehr als so viele passen auch bei ihm nicht in die Stadt. */ die = Math.min(STADTSCHLACHT.wehr, schaetze(f, o, inOrt(f, o, 1).length)), schwer = wir <= die + 1, jetzt = Math.round(f.kaempfe.find(k => k.ort === o)!.fortschritt), { kurz } = STAEDTE[ort(f, o).id].besprechung[0];
   return { ort: o, name: ortsname(f, o), knopf: G.knopf, folge: G.einmal, satz: `${fuelle(G.mit[die > 1 ? 1 : 0], { a: zahlwort(wir).toLowerCase(), b: zahlwort(die).toLowerCase() })}${schwer ? ` ${G.schwer}` : ''}`, wir, die, schwer, leute, minuten: zahlwort(SCHLACHT.dauer / 60).toLowerCase(), worum: kurz, fortschritt: [jetzt, Math.min(100, jetzt + STADTSCHLACHT.sieg)], general: nachname(f.generaele[0].id), befehl: { art: 'selbst', ort: o } };
 }
+/** Die Stadt, um die du in diesem Krieg noch selbst kämpfen kannst, sobald dein Angriff dort steht, sonst -1 */
+const nochOffen = (f: Feldzug): number => f.gefecht ? -1 : f.halter.findIndex((s, o) => s === 1 && !!ort(f, o).schlacht && (f.kaempfe.find(k => k.ort === o)?.fortschritt ?? 0) < STADTSCHLACHT.von);
 /** Wie es im Feldzug steht, bevor das Ergebnis kommt. Nur solange ein Gefecht läuft */
 export interface Gefechtsmoment { ort: number; fortschritt: number; wille: number; gefallen: number; leute: readonly Mitkaempfer[] }
 export function gefechtsmoment(p: Partie): Gefechtsmoment | null {
@@ -268,7 +272,7 @@ export function vorschau(p: Partie, o: number, mit?: readonly number[]): Angriff
   return {
     ort: o, name: ortsname(f, o), urteil: urteile(gut), wir: Math.round(r.kraft), die: [Math.round(r.abwehr / (1 + irrt)), Math.round(r.abwehr / (1 - irrt))], faktoren: von.length ? faktoren(f, o, von, r) : [],
     sammeln: Math.ceil(Math.max(0, ...von.map(x => marschtage(f, f.verbaende[x.nr], x.ort)))), dauer: v > KAMPF.schritt / 100 / KAMPF.geduld ? Math.round(10 / Math.min(v, KAMPF.hoechstens)) / 10 : null, ...rat, kampf: kampfstand(f, o), geht: null,
-    spaeher: { geld: SICHT.geld, reicht: f.mittel[0].geld >= SICHT.geld, genau: kennt(f, 0, o) }, ...ruf?.ort === o && { selbst: ruf },
+    spaeher: { geld: SICHT.geld, reicht: f.mittel[0].geld >= SICHT.geld, genau: kennt(f, 0, o) }, ...ruf?.ort === o ? { selbst: ruf } : nochOffen(f) === o && { einmal: GEFECHTSWORTE.vorab[1] },
   };
 }
 /** Woraus das Verhältnis besteht. Alle zusammen malgenommen ergeben es, der Rest heißt „Mehr Leute“ oder „Weniger Leute“. */
@@ -408,12 +412,14 @@ export interface Kriegsfrage {
   wahl: readonly { id: string; name: string; folge: string; befehl: Feldzugbefehl | Kriegsbefehl; plan?: string; /** Hier führst du selbst: erst `gefechtFuer`, der Befehl geht hinaus, wenn es losgeht */ gefecht?: true; /** Nur Kriegsrat: wer den Plan vorträgt und was er dazu sagt */ wer?: { id: string; name: string }; satz?: string }[];
   /** Nur Kriegsrat. Die gewählten gehören als `ziele` in den Befehl, ohne sie gilt die Vorgabe */
   ziele?: readonly { id: string; name: string; preis: number; vorgabe: boolean; kurz?: string }[];
+  /** Nur Kriegsrat: um welche Stadt du einmal selbst kämpfen kannst */ einmal?: string;
 }
 export function kriegsfrage(p: Partie): Kriegsfrage | null {
   const f = feldzugVon(p), q = f?.offen, a = q ? antworten(f, 0, q) : null; if (!f || !q || !a?.wahl.length) return null;
-  const { kopf } = FRAGENTEXTE[q.id], antwort = (wahl: string): Feldzugbefehl => ({ art: 'antwort', frage: q.id, wahl }), rahmen = { id: q.id, kopf, ort: q.ort ?? null };
+  const { kopf } = FRAGENTEXTE[q.id], stadt = nochOffen(f), antwort = (wahl: string): Feldzugbefehl => ({ art: 'antwort', frage: q.id, wahl }), rahmen = { id: q.id, kopf, ort: q.ort ?? null };
   if (q.id === 'kriegsrat') return {
     ...rahmen, text: FRAGENTEXTE.kriegsrat.text, rat: null, ratVon: '', wahl: a.wahl.map(id => { const g = netz(f).karte.plaene.find(x => x.id === id)!.general; return { id, name: PLANTEXTE[id].name, folge: PLANTEXTE[id].folge, befehl: antwort(id), plan: id, wer: { id: g, name: GENERALSNAMEN[g] }, satz: PLANTEXTE[id].satz }; }),
+    ...stadt >= 0 && { einmal: fuelle(GEFECHTSWORTE.vorab[0], { o: ortsname(f, stadt) }) },
     ziele: KRIEGSZIELE.filter(z => z.seite === 0).map(z => ({ id: z.id, name: ZIELNAMEN[z.id], kurz: ZIELKURZ[z.id], preis: z.preis, vorgabe: !!z.vorgabe })),
   };
   const vertrag = q.id === 'frieden' ? angebot(f, 0) : null, text = vertrag ? FRAGENTEXTE.frieden.text[vertrag.was] : fuelle(FRAGENTEXTE[q.id as 'stadt'].text, { o: q.ort === undefined ? '' : ortsname(f, q.ort) });

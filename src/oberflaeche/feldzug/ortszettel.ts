@@ -34,7 +34,7 @@ export function ortszettel(z: Zettelstand, tu: Zettelgriff): HTMLElement {
       h('p', { class: 'fz-aussicht', 'data-merk': 'urteil' }, urteilszeichen(v.urteil), !v.kampf && h('small', {}, v.dauer === null ? W.nie : fuelle(W.dauer, { n: dauerwort(v.sammeln + v.dauer * 30) }))), ...balken(o, v.kampf),
       v.faktoren.length > 0 && h('ul', { class: 'fz-faktoren', 'data-merk': 'faktoren' }, ...v.faktoren.map(f => h('li', { class: f.hilft === 'wir' ? 'gut' : 'schlecht' }, h('i', { role: 'img', 'aria-label': f.hilft === 'wir' ? 'hilft dir' : 'hilft ihm' }, f.hilft === 'wir' ? '+' : '−'), h('span', {}, f.text), h('b', {}, f.mal)))),
       v.rat && h('p', { class: 'fz-rat', 'data-merk': 'rat' }, v.rat),
-      v.selbst && selbstknopf(v.selbst, tu.selbst),
+      v.selbst && selbstknopf(v.selbst, tu.selbst), v.einmal && h('p', { class: 'fz-einmal', 'data-merk': 'einmal' }, v.einmal),
     ] : [
       h('p', { 'data-merk': 'hier' }, z.wahl && z.da ? fuelle(W.gewaehlt, { n: verbaende(z.wahl) }) : z.hier ? fuelle(W.hier, { n: verbaende(z.hier) }) : W.leer), o.greiftAn === 'die' && h('p', { class: 'schlecht', 'data-merk': 'not' }, W.angegriffen), ...balken(o, halt?.kampf),
       halt && !z.wahl && !z.waehlbar && h('p', { class: 'fz-aussicht', 'data-merk': 'urteil' }, urteilszeichen(halt.urteil), h('small', {}, `${fuelle(W.mit, { n: halt.leute === 1 ? '1 Verband' : `${halt.leute} Verbänden` })}${halt.kommen > 0 ? `, ${fuelle(W.kommen, { n: String(halt.kommen) })}` : ''}.`))],
