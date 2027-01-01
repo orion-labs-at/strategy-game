@@ -133,7 +133,7 @@ export function kriegMonat(p: Partie, s: Staat): void {
   if (!v) {
     if (!s.wehr || m < s.wehr.ja + STREIT.nach || e && (m < e.monat + STREIT.wieder || ['sieg', 'uebergabe'].includes(ausgangVon(e)))) return;
     (p.krieg ??= { kasse: 1 }).vorlauf = { groll: STREIT.start, stufe: 'ruhe', seit: m, seine: STREIT.seine, reserve: 0, divisionen: s.wehr.divisionen, kurs: 'reden', frage: 'zwischenland' };
-    sag(p, T.beginn, 'warnung', true); return;
+    sag(p, T.beginn, 'info', true); return;
   }
   const lang = m - v.seit;
   if (v.stufe === 'mobil') {

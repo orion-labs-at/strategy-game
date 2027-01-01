@@ -19,7 +19,7 @@
 .streitblatt .fz-antworten > button { padding-right: 1.2rem; } .streitblatt .fz-antworten strong { padding-right: 3rem; }
 .streitblatt .fz-lasche { display: flex; justify-content: space-between; } .streitblatt .fz-lasche span { font-weight: 400; }
 /* Was sonst rechts liegt, wartet so lange. Unter dem Blatt ruht auch das Baumenü, wie im Krieg. */
-body:has(:is(.streitzettel, .steinblatt):not([hidden])) :is(.titelblatt, .ansichtskarte, .lb), body:has(.streitzettel:not([hidden])) .lagekarte, .streitfrage :is(.titelblatt, .ansichtskarte, .lb, .auskunft, .lagekarte, .bau, .offene-fragen) { visibility: hidden; }
+body:has(:is(.streitzettel, .steinblatt):not([hidden])) :is(.titelblatt, .ansichtskarte, .lb), body:has(.streitzettel:not([hidden])) .lagekarte, .streitfrage :is(.titelblatt, .ansichtskarte, .lb, .auskunft, .lagekarte, .bau, .offene-fragen, .depeschen) { visibility: hidden; }
 body.streitfrage.pausiert::after, body.pausiert:has(.streitruf.steht)::after { display: none; }
 
 /* ---------- Der Stein am Fluss ---------- */

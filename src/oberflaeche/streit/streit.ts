@@ -15,8 +15,6 @@ import { streitzettel } from './streitzettel';
 const SCHONFRIST_MS = 700, FEHLER_MS = 6000;
 /** Näher fährt die Kamera an den Wald nicht heran, und so viele Felder bleiben um seine Orte frei. */
 const WALDNAH = 30, RAND = 1.5;
-/** Der Stein ist klein. Ein Feld daneben zählt noch. */
-const STEINNAH = 1;
 /** So viel Luft lassen Karte, Sprechblase und Gesichter links zusammen, in Pixeln */
 const ENGER_RAND = 44;
 const STUFEN: readonly Streitansicht['stufe'][] = ['ruhe', 'spannung', 'mobil', 'ultimatum'];
@@ -35,7 +33,8 @@ export class Streittafel {
   /** Für welche Frage das Folgende gilt. `gezeigt`: Sie ist durch die Schlange. `weg`: Du hast sie weggelegt */
   private fuer = ''; private gezeigt = false; private weg = false;
   private offen: 'zettel' | 'stein' | null = null;
-  private klein = false;
+  /** `klein`: So willst du sie. `liegtKlein`: So liegt sie da, auch wenn nur der Platz fehlt */
+  private klein = false; private liegtKlein = false;
   private fehler = { text: '', bis: 0 };
   /** So hoch ist die Karte gerade, und so hoch war sie zuletzt ganz aufgeklappt. */
   private hoch = 0; private gross = 0;
@@ -126,7 +125,8 @@ export class Streittafel {
       // Mit der Tastatur geht es auf der Karte links weiter, und die Leertaste heißt dort Pause.
       if (hier) l.fangeFokus(k.karte.e.querySelector<HTMLElement>('.streitauf') ?? undefined);
     };
-    zeige(k.karte, a && streitkarte(a, this.klein || eng, eng, this.weg && this.haelt, { auf: () => { if (this.offen === 'zettel') this.zu(); else this.oeffne(); }, klappe: () => { this.klein = !this.klein; this.merke(a.stufe); l.zeigeAn(); } }));
+    this.liegtKlein = this.klein || eng;
+    zeige(k.karte, a && streitkarte(a, this.liegtKlein, eng, this.weg && this.haelt, { auf: () => { if (this.offen === 'zettel') this.zu(); else this.oeffne(); }, klappe: () => { this.klein = !this.klein; this.merke(a.stufe); l.zeigeAn(); } }));
     zeige(k.zettel, a && this.offen === 'zettel' ? streitzettel(a, fehler, { waehle: w => this.tue(w), blatt: () => this.oeffne(), zeige: () => this.zeigeWald(k.zettel.e), zu: () => { this.zu(); } }) : null);
     zeige(k.blatt, q && this.deckt ? streitblatt(q, this.haelt, fehler, { waehle: w => this.antworte(w), spaeter: () => { this.zu(); } }) : null);
     zeige(k.stein, stein && steinblatt(stein, () => { this.zu(); }));
@@ -134,7 +134,7 @@ export class Streittafel {
 
   /** So hoch ist die Karte. Meldungen und Beraterin rücken darunter. */
   private machePlatz(): void {
-    const { e } = this.k.karte, hoch = e.hidden ? 0 : e.offsetHeight + 10; if (hoch && !e.classList.contains('klein')) this.gross = e.offsetHeight; if (hoch === this.hoch) return;
+    const { e } = this.k.karte, hoch = e.hidden ? 0 : e.offsetHeight + 10; if (hoch && !this.liegtKlein) this.gross = e.offsetHeight; if (hoch === this.hoch) return;
     this.hoch = hoch; document.documentElement.style.setProperty('--streit', `${hoch}px`);
   }
 
@@ -145,7 +145,7 @@ export class Streittafel {
     const { kamera: k, ruhig, wurzel, spiel } = this.leitstand, orte = spiel.krieg.bild()?.orte.filter(o => o.wer === 'die').map(o => o.ort) ?? []; if (!orte.length) return;
     const xs = orte.map(o => o[0]), ys = orte.map(o => o[1]), x0 = Math.min(...xs) - RAND, x1 = Math.max(...xs) + RAND, y0 = Math.min(...ys) - RAND, y1 = Math.max(...ys) + RAND, { e: karte } = this.k.karte;
     const kopf = wurzel.querySelector<HTMLElement>('.kopf')!.offsetHeight, unten = 4 * parseFloat(getComputedStyle(document.documentElement).fontSize), links = karte.offsetLeft + karte.offsetWidth, rechts = k.breite - papier.offsetLeft;
-    const je = k.massstab * k.entfernung, m = Math.min((k.breite - links - rechts) / (x1 - x0), (k.hoehe - kopf - unten) / (y1 - y0), je / WALDNAH);
+    const je = k.massstab * k.entfernung, m = Math.min((k.breite - links - rechts) / (x1 - x0), (k.hoehe - kopf - unten) / (y1 - y0), je / WALDNAH); if (m <= 0) return;
     k.fahreZu((x0 + x1) / 2 + (rechts - links) / 2 / m, (y0 + y1) / 2 - (kopf - unten) / 2 / m, je / m, ruhig.matches);
   }
   /** Steht für ein Blatt die Uhr, rückt der Wald in die Lücke daneben, und danach geht es zurück. Hast du die Karte inzwischen selbst bewegt, bleibt sie, wo sie ist. Beginnt der Krieg, fährt der. */
@@ -191,8 +191,9 @@ export class Streittafel {
 
   /** Was hier auf der Karte liegt: einer seiner Orte, solange gestritten wird, oder der Stein */
   private treffer(x: number, y: number): 'zettel' | 'stein' | null {
-    const { bauTyp, stimmung, krieg, spiel, schwebt, buehne, karte: { breite: n } } = this.leitstand; if (bauTyp || stimmung || krieg.an) return null;
-    if (schwebt >= 0 && Math.hypot(schwebt % n - STEINFELD % n, Math.floor(schwebt / n) - Math.floor(STEINFELD / n)) <= STEINNAH && spiel.streit.stein()) return 'stein';
+    const { bauTyp, stimmung, krieg, spiel, schwebt, buehne, karte } = this.leitstand; if (bauTyp || stimmung || krieg.an) return null;
+    // Seine Spitze steht vor dem Feld dahinter, sein Sockel reicht ins Feld davor.
+    if ([-1, 0, 1].some(d => schwebt === STEINFELD + d * karte.breite) && !karte.bebaut[schwebt] && spiel.streit.stein()) return 'stein';
     const ort = this.a ? buehne.kriegUnter(x, y)?.ort ?? spiel.krieg.ortBei(schwebt) : -1;
     return ort >= 0 && spiel.krieg.bild()?.orte[ort].wer === 'die' ? 'zettel' : null;
   }
