@@ -10,7 +10,7 @@ import {
   type Haus, type Schlacht, type Truppenbefehl, type Verband, type Zustand,
 } from './logik/schlacht';
 import { ARTILLERIE, GENERAL, KAMPF, SCHLACHT, TRUPPEN, VIERTELKAMPF, WENDE, type Befehlsart, type Punkt, type Seite, type Truppenart } from './werte/schlacht';
-import { ANLAESSE, ANSAGEN, ENDEN, FRAGEN, FUNK, GEFECHT, GENERALNAME, GRUENDE, HINWEISE, KNAPP, LAGEFUNK, MARKEN, PREIS, SCHRITTE, ZAHLWORT } from './werte/schlachttexte';
+import { ANLAESSE, ANSAGEN, ENDEN, FRAGEN, FUNK, GEFECHT, GENERALNAME, GRUENDE, HINWEISE, KNAPP, LAGEFUNK, MARKEN, OHNE, PREIS, SCHRITTE, ZAHLWORT } from './werte/schlachttexte';
 import { fuelle } from './werte/themen';
 
 export { alsText, ausText, befiehl, gefragt, neueSchlacht, schritt, sichtfeld, stadtstand } from './logik/schlacht';
@@ -163,7 +163,7 @@ export function funk(k: Schlacht, wir: Seite, abTakt = 0): Funkspruch[] {
     const v = e.verband === undefined ? undefined : k.verbaende[e.verband], text = e.was in LAGEFUNK ? LAGEFUNK[e.was as keyof typeof LAGEFUNK][wir] : FUNK[e.was as keyof typeof FUNK][(e.wer ?? v?.seite) === wir ? 0 : 1];
     if (!text) continue;
     const mitte = e.viertel !== undefined && e.viertel >= 0 && !v ? Object.values(m.plan.orte).find(([x, y]) => m.viertel[y * m.breite + x] === e.viertel) : undefined;
-    liste.push({ takt: e.takt, sekunde: e.takt * SCHRITT, art: e.was, rang: RANG.indexOf(e.was), schwer: istSchwer(e.was, (e.wer ?? v?.seite) === wir, wir), text: fuelle(text, { v: v?.name, o: m.plan.viertel[e.viertel ?? -1]?.name ?? m.plan.name, zug: m.plan.gleis.truppe }), wo: v && (v.seite === wir || istSichtbar(k, wir, v.nr)) ? [v.x, v.y] : mitte ?? null });
+    liste.push({ takt: e.takt, sekunde: e.takt * SCHRITT, art: e.was, rang: RANG.indexOf(e.was), schwer: istSchwer(e.was, (e.wer ?? v?.seite) === wir, wir), text: fuelle(text, { ...stadtworte(k), v: v?.name, o: m.plan.viertel[e.viertel ?? -1]?.name ?? m.plan.name }), wo: v && (v.seite === wir || istSichtbar(k, wir, v.nr)) ? [v.x, v.y] : mitte ?? null });
   }
   return liste;
 }
@@ -224,7 +224,7 @@ export function ansage(k: Schlacht, wir: Seite): string | null {
   const da = kopf.trupps.map((tr, i) => ({ tr, t: plan.trupps[i], namen: tr.verbaende.map(nr => k.verbaende[nr]).filter(kaempft).map(v => v.name) })).filter(x => x.namen.length), anzahl = da.reduce((n, x) => n + x.namen.length, 0), wer = (namen: readonly string[]): string => namen.length > 1 && namen.length === anzahl ? ANSAGEN.alle : reihum(namen);
   if (!da.length) return null;
   const sturm = da.filter(x => x.tr.sturm), hilft = da.find(x => x.tr.hilft !== undefined), uhu = k.verbaende.find(v => v.seite === wir && v.art === 'artillerie' && kaempft(v) && v.befehl === 'unterstuetzen');
-  if (da[0].t.halten) return sturm.length ? fuelle(ANSAGEN.kern, { v: wer(sturm.flatMap(x => x.namen)) }) : hilft ? fuelle(ANSAGEN.hilfe, { v: wer(hilft.namen), b: stadt.viertel[viertelVon(k, ort(k, plan.trupps[hilft.tr.hilft!].etappen[0]))]?.name }) : ANSAGEN.posten;
+  if (da[0].t.halten) return sturm.length ? fuelle(ANSAGEN.kern, { ...stadtworte(k), v: wer(sturm.flatMap(x => x.namen)) }) : hilft ? fuelle(ANSAGEN.hilfe, { v: wer(hilft.namen), b: stadt.viertel[viertelVon(k, ort(k, plan.trupps[hilft.tr.hilft!].etappen[0]))]?.name }) : ANSAGEN.posten;
   const { tr, t, namen } = sturm[0] ?? da[0], steht = tr.verbaende.map(nr => k.verbaende[nr]).filter(kaempft).every(v => !v.weg.length);
   if (tr.sturm && tr.gegen !== undefined) return fuelle(ANSAGEN.sturm, { v: wer(namen), g: k.verbaende[tr.gegen].name });
   return tr.gegen !== undefined && steht && uhu ? fuelle(ANSAGEN.feuer, { u: uhu.name }) : fuelle(ANSAGEN.marsch, { v: wer(namen), b: hin(k, t.etappen[tr.etappe], tr.verbaende) });
@@ -265,12 +265,13 @@ export interface Plananblick { id: string; name: string; schritte: readonly (rea
 export interface Besprechungsansicht { titel: string; text: string; merke: string; general: string; plan: Plananblick; /** Alle Pläne, die der General für diese Seite kennt */ plaene: { id: string; name: string }[] }
 /** Die Lagebesprechung. Sie verrät nichts über den Plan des Gegners. */
 export function besprechung(k: Schlacht, wir: Seite): Besprechungsansicht {
-  const stadt = karteVon(k).plan, kopf = k.generaele[wir], plan = planVon(k, kopf.plan), b = stadt.besprechung[wir];
+  const stadt = karteVon(k).plan, kopf = k.generaele[wir], plan = planVon(k, kopf.plan), b = stadt.besprechung[wir], eigene = (art: Truppenart): string | undefined => k.verbaende.find(v => v.seite === wir && v.art === art)?.name, uhu = eigene('artillerie');
+  const schritte = (!uhu && plan.ohneRohre || plan.schritte).map(z => z.map(t => fuelle(t, { uhu: uhu ?? OHNE.uhu, panzer: eigene('panzer') ?? OHNE.panzer })) as [string, string]);
   return {
     titel: b.titel, text: fuelle(b.text, zahlen(k, wir)), merke: b.merke, general: GENERALNAME, plaene: plaeneFuer(k, wir).map(id => ({ id, name: planVon(k, id).name })),
-    plan: { id: kopf.plan, name: plan.name, schritte: plan.schritte, pfeile: plan.trupps.map((t, i) => {
-      const leute = kopf.trupps[i].verbaende.map(nr => k.verbaende[nr]), n = leute.length || 1;
-      return { punkte: [[leute.reduce((x, v) => x + v.x, 0) / n, leute.reduce((y, v) => y + v.y, 0) / n] as Punkt, ...t.etappen.map(o => stadt.orte[o])], verbaende: leute.map(v => v.name), haelt: !!t.halten };
+    plan: { id: kopf.plan, name: plan.name, schritte, pfeile: plan.trupps.flatMap((t, i) => {
+      const leute = kopf.trupps[i].verbaende.map(nr => k.verbaende[nr]), n = leute.length;
+      return !n ? [] : { punkte: [[leute.reduce((x, v) => x + v.x, 0) / n, leute.reduce((y, v) => y + v.y, 0) / n] as Punkt, ...t.etappen.map(o => stadt.orte[o])], verbaende: leute.map(v => v.name), haelt: !!t.halten };
     }) },
   };
 }
@@ -285,6 +286,8 @@ export function planwege(k: Schlacht, wir: Seite): Punkt[][] {
     return [felder.map(f => punkt(k, f))];
   });
 }
+/** Wie in dieser Stadt heißt, wovon die Texte reden */
+const stadtworte = (k: Schlacht): Record<string, string> => { const { viertel, ziel, amKern, gleis } = karteVon(k).plan; return { ziel: viertel.find(v => v.id === ziel)!.name, kern: amKern, zug: gleis.truppe, uhu: k.verbaende.find(v => v.seite === 0 && v.art === 'artillerie')?.name ?? OHNE.uhu }; };
 const wort = (n: number): string => ZAHLWORT[n] ?? String(n);
 const zahlen = (k: Schlacht, wir: Seite): Record<string, string> => { const n = (s: Seite): string => wort(k.verbaende.filter(v => v.seite === s).length); return { eigene: n(wir), gegner: n(wir ? 0 : 1), barrikaden: wort(karteVon(k).plan.seiten[1].barrikaden), minuten: wort(DAUER / 60), stadt: karteVon(k).plan.name }; };
 /** Titel des Gefechts und je Seite eine Zeile für das Menü */
@@ -296,7 +299,7 @@ export interface Frage { art: 'anbieten' | 'annehmen' | 'sprengen'; titel: strin
 export function frage(k: Schlacht, wir: Seite): Frage | null {
   if (gefragt(k) !== wir) return null;
   const art = k.wende!.art === 'sprengung' ? 'sprengen' : wir ? 'annehmen' : 'anbieten', t = FRAGEN[art];
-  return { art, titel: t.titel, text: t.text, antworten: [t.ja, t.nein].map(([name, folge], i) => ({ ja: i === 0, name, folge: fuelle(folge, { vorlauf: WENDE.vorlauf }) })) };
+  return { art, titel: t.titel, text: fuelle(t.text, stadtworte(k)), antworten: [t.ja, t.nein].map(([name, folge], i) => ({ ja: i === 0, name, folge: fuelle(folge, { ...stadtworte(k), vorlauf: WENDE.vorlauf }) })) };
 }
 /** Sekunden bis zur Sprengung, solange die Ladung scharf ist */
 export const sprengungIn = (k: Schlacht): number | null => k.bruecke && k.wende?.bis !== undefined && k.phase === 'gefecht' ? Math.max(0, k.wende.bis - k.takt) * SCHRITT : null;
@@ -313,10 +316,10 @@ export interface Schlussbericht {
 export function schlussbericht(k: Schlacht, wir: Seite): Schlussbericht | null {
   const w = werteAus(k);
   if (!w) return null;
-  const gewonnen = w.sieger === wir, i = gewonnen ? 0 : 1, dreh = <T>(p: [T, T]): [T, T] => wir ? [p[1], p[0]] : p, namen = { uhu: k.verbaende.find(v => v.art === 'artillerie')?.name ?? 'Die Artillerie', zug: karteVon(k).plan.gleis.truppe };
+  const gewonnen = w.sieger === wir, i = gewonnen ? 0 : 1, dreh = <T>(p: [T, T]): [T, T] => wir ? [p[1], p[0]] : p, sag = (t: string): string => fuelle(t, { ...zahlen(k, wir), ...stadtworte(k) });
   const [titel, satz] = w.durch === 'zeit' && w.sieger === 0 ? KNAPP[i] : ENDEN[w.durch][i];
   return {
-    gewonnen, titel, satz: fuelle(satz, zahlen(k, wir)), sekunden: Math.round(w.sekunden), gruende: w.gruende.map(g => { const [t, s] = GRUENDE[w.sieger][g.id][i]; return { titel: fuelle(t, namen), satz: fuelle(s, namen) }; }),
+    gewonnen, titel: sag(titel), satz: sag(satz), sekunden: Math.round(w.sekunden), gruende: w.gruende.map(g => { const [t, s] = GRUENDE[w.sieger][g.id][i]; return { titel: sag(t), satz: sag(s) }; }),
     ausgefallen: dreh(w.ausgefallen), gefangen: dreh(w.gefangen), gewichen: dreh(w.gewichen), verbaende: dreh(w.verbaende),
     preis: { ruinen: w.ruinen, beschaedigt: w.beschaedigt, opfer: w.opfer, saetze: [w.ruinen + w.beschaedigt ? fuelle(PREIS.haeuser, { ruinen: w.ruinen, beschaedigt: w.beschaedigt }) : PREIS.heil, w.opfer > 1 ? fuelle(PREIS.opfer, { opfer: w.opfer }) : w.opfer ? PREIS.einer : PREIS.keiner] },
   };

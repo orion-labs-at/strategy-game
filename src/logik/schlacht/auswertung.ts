@@ -29,17 +29,17 @@ export function werteAus(k: Schlacht): Auswertung | null {
 /** Den Ausschlag gibt, was dem Sieger mehr oder dem Verlierer weniger gebracht hat als in einem durchschnittlichen Gefecht. */
 function gruendeFuer(k: Schlacht, sieger: Seite): Grund[] {
   const verlierer = andere(sieger), texte = GRUENDE[sieger], liste: Grund[] = [], dazu = (id: string, punkte: number): void => { if (texte[id]) liste.push({ id, punkte }); };
-  const schossViel = k.verbaende.reduce((n, v) => v.seite === verlierer ? n + (v.salven ?? 0) : n, 0) * ARTILLERIE.pause >= ANLASS.feuer;
+  const rohre = k.verbaende.some(v => v.seite === verlierer && v.art === 'artillerie'), schossViel = k.verbaende.reduce((n, v) => v.seite === verlierer ? n + (v.salven ?? 0) : n, 0) * ARTILLERIE.pause >= ANLASS.feuer;
   for (const p of Object.keys(UEBLICH) as Posten[]) {
     dazu(p, (k.buch[sieger][p] ?? 0) - UEBLICH[p][sieger]);
-    if (p !== 'entsatz' || k.wende?.art === 'entsatz') dazu(p === 'artillerie' && schossViel ? 'vorbei' : `ohne ${p}`, UEBLICH[p][verlierer] - (k.buch[verlierer][p] ?? 0));
+    if (p !== 'entsatz' || k.wende?.art === 'entsatz') dazu(p !== 'artillerie' ? `ohne ${p}` : !rohre ? 'ohne rohre' : schossViel ? 'vorbei' : 'ohne artillerie', UEBLICH[p][verlierer] - (k.buch[verlierer][p] ?? 0));
   }
   const ziel = viertelNr(k, karteVon(k).plan.ziel), drin = k.meldungen.find(e => e.was === 'gewinnt' && e.viertel === ziel && e.wer === 0);
   if (k.ausgang!.durch === 'zeit') dazu(drin && drin.takt < takte(SCHLACHT.dauer * ANLASS.frueh) ? 'drin' : 'zeit', ANLASS.zeit * (drin || k.anteil[ziel] ? 1 : ANLASS.nieDort));
   if (!k.bruecke && k.wende?.art === 'sprengung') dazu('gesprengt', ANLASS.gesprengt);
-  if (k.wende?.art === 'keinZug' || !k.wende && k.besitzer[viertelNr(k, karteVon(k).plan.gleis.viertel)] === 0) dazu('keinZug', ANLASS.keinZug);
+  if (k.wende?.art === 'keinZug' || !k.wende && !k.ohneZug && k.besitzer[viertelNr(k, karteVon(k).plan.gleis.viertel)] === 0) dazu('keinZug', ANLASS.keinZug);
   liste.sort((a, b) => b.punkte - a.punkte || (a.id < b.id ? -1 : 1));
   /* Zwei Sätze zum selben Posten sagen dasselbe. Der zweite Grund kommt aus einem anderen. */
-  const stamm = (g: Grund): string => g.id === 'keinZug' ? 'entsatz' : g.id === 'vorbei' ? 'artillerie' : g.id === 'gesprengt' ? 'bruecke' : g.id.replace('ohne ', ''), erster = liste[0];
+  const stamm = (g: Grund): string => g.id === 'keinZug' ? 'entsatz' : g.id === 'vorbei' || g.id === 'ohne rohre' ? 'artillerie' : g.id === 'gesprengt' ? 'bruecke' : g.id.replace('ohne ', ''), erster = liste[0];
   return [erster, liste.find(g => stamm(g) !== stamm(erster))!];
 }

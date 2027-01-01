@@ -24,8 +24,9 @@ export interface Viertel {
   /** Rechtecke [x0, y0, x1, y1]. Spätere gehen vor. */
   flaechen: readonly (readonly [number, number, number, number])[];
 }
-/** Ein Verband zu Beginn */
+/** Ein Verband zu Beginn. Im Stadtplan steht er auf seinem Platz. Wer ohne Platz kommt, nimmt den nächsten freien für seine Waffe. */
 export interface Truppe { art: Truppenart; name: string; x: number; y: number; staerke?: number; moral?: number }
+export type Ankunft = Omit<Truppe, 'x' | 'y'> & Partial<Pick<Truppe, 'x' | 'y'>>;
 /** Eine markierte Straßenstelle, an der eine Barrikade stehen darf. Sie reicht über die ganze Straße. */
 export interface Stelle { name: string; felder: readonly Punkt[] }
 export interface Seitenplan {
@@ -53,8 +54,8 @@ export interface Schlachtplan {
   seite: Seite; name: string;
   /** Diesen Plan schlägt der General vor, wenn der Spieler diese Seite führt. Sonst entscheidet der Startwert. */
   vorschlag?: boolean;
-  /** Drei Schritte für die Lagebesprechung: Überschrift und Satz */
-  schritte: readonly (readonly [string, string])[];
+  /** Drei Schritte für die Lagebesprechung: Überschrift und Satz. {uhu} ist die Artillerie, {panzer} der Panzer. `ohneRohre` gilt für eine Seite ohne Artillerie */
+  schritte: readonly (readonly [string, string])[]; ohneRohre?: readonly (readonly [string, string])[];
   trupps: readonly Truppplan[];
   /** Nummern der Stellen, an denen Barrikaden stehen */
   barrikaden?: readonly number[];
@@ -65,8 +66,8 @@ export interface Stadtplan {
   name: string; zeilen: readonly string[]; viertel: readonly Viertel[]; orte: Readonly<Record<string, Punkt>>; stellen: readonly Stelle[];
   /** Orte auf den Wegen der Angriffspläne in Worten: wohin es geht, worauf geschossen wird und wohin es für den geht, der schon über die Brücke ist */
   wohin: Readonly<Record<string, readonly [string, string, string?]>>;
-  /** Viertel, das der Angreifer nehmen muss, und der Ort in seiner Mitte */
-  ziel: string; kern: string;
+  /** Viertel, das der Angreifer nehmen muss. Sein Name ist weiblich, denn die Sätze sagen „die“ und „sie“. Dazu der Ort in seiner Mitte und wie es dort heißt: „am Dom“ */
+  ziel: string; kern: string; amKern: string;
   funkturm: string; bruecke?: { ufer: string; kopf: string };
   /** Wo der Zug mit Verstärkung hält und wer damit kommt */
   gleis: { viertel: string; ort: string; truppe: string };

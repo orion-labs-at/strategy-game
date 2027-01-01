@@ -33,13 +33,13 @@ function suche(k: Schlacht): void {
   if (t >= W.ab && mut < W.moral && (k.besitzer[gleis] === 0 || k.anteil[viertelNr(k, m.plan.ziel)] >= W.fuss)) beginne('abzug', 0, 'frage');
   /* Gefragt wird nur einmal und nur, wenn es etwas bringt: Einige sind herüben, andere kommen nach. Ein General fragt nicht lange, sonst sind alle drüben. */
   else if (!k.wende && k.bruecke && m.plan.bruecke && nachkommende(k) > 0 && (!k.generaele[1].an || willSprengen(k))) { if (k.generaele[1].an) beginne('sprengung', 1, 'lauf', true); else beginne('sprengung', 1, 'frage'); }
-  else if (t >= W.halb && k.besitzer[gleis] === 1) {
+  else if (t >= W.halb && !k.ohneZug && k.besitzer[gleis] === 1) {
     beginne('entsatz', 1, 'fertig');
     const gleisort = ort(k, m.plan.gleis.ort), [x, y] = punkt(k, gleisort), v = neuerVerband(k.verbaende.length, 1, { art: 'infanterie', name: m.plan.gleis.truppe, x, y, staerke: W.staerke });
     /* Sitzt am Bahnhof schon jemand, steigen sie daneben aus. */
     [v.x, v.y] = punkt(k, platz(k, v, gleisort)); v.vor = [v.x, v.y];
     v.entsatz = true; k.verbaende.push(v); k.generaele[1].trupps.at(-1)!.verbaende.push(v.nr); melde(k, 2, 'entsatz', v);
-  } else if (t >= W.halb) { beginne('keinZug', 1, 'fertig'); for (const v of wehr) verliereMut(v, W.keinZug); melde(k, 2, 'keinZug'); }
+  } else if (t >= W.halb && !k.ohneZug) { beginne('keinZug', 1, 'fertig'); for (const v of wehr) verliereMut(v, W.keinZug); melde(k, 2, 'keinZug'); }
 }
 /** Was der Verteidiger an der Brücke sieht: Gegner auf seiner Seite oder auf der Brücke, und Gegner, die noch nachkommen */
 function anDerBruecke(k: Schlacht): { hier: number; dort: number; wacht: boolean } {

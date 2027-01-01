@@ -1,6 +1,6 @@
 /* Wo ein Verband sich hinstellt: die beste Deckung nahe am Ziel, dazu die Aufstellung vor dem Gefecht. */
 import { type Seite } from '../../werte/schlacht';
-import { aufBruecke, deckt, feldVon, istRad, karteVon, punkt, umkreis, viertelVon, weitZu } from './feld';
+import { aufBruecke, deckt, feldVon, istRad, karteVon, ort, punkt, umkreis, viertelVon, weitZu } from './feld';
 import { imGefecht } from './lage';
 import type { Ergebnis, Schlacht, Verband } from './typen';
 import { kostenfeld, offen } from './wege';
@@ -26,6 +26,12 @@ export function platz(k: Schlacht, v: Verband, ziel: number, belegt: readonly nu
 
 /* ---------- Vor dem Gefecht ---------- */
 
+/** Auf die Plätze aus dem Stadtplan, jeder auf den nächsten seiner Waffe. Wer keinen findet, stellt sich dazu: Geschütze an ihren ersten Platz, alle anderen zum ersten Verband. */
+export function grundstellung(k: Schlacht, s: Seite): void {
+  const { truppen, geschuetz } = karteVon(k).plan.seiten[s], frei = [...truppen], da: Verband[] = [], ohne: Verband[] = [], setz = (v: Verband, x: number, y: number): void => { v.x = x; v.y = y; v.vor = [x, y]; da.push(v); };
+  for (const v of k.verbaende) if (v.seite === s) { const i = frei.findIndex(t => t.art === v.art); if (i < 0) ohne.push(v); else { const [t] = frei.splice(i, 1); setz(v, t.x, t.y); } }
+  for (const v of ohne) setz(v, ...punkt(k, platz(k, v, v.art === 'artillerie' && geschuetz ? ort(k, geschuetz[0]) : feldVon(k, truppen[0]), da.map(x => feldVon(k, x)))));
+}
 /** Warum dort nicht aufgestellt werden darf, sonst null */
 export function aufstellungProblem(k: Schlacht, s: Seite, nr: number, ziel: number): string | null {
   const m = karteVon(k), v = k.verbaende[nr];

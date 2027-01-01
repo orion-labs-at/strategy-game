@@ -77,7 +77,7 @@ export const WIEN: Stadtplan = {
     { name: 'Südtor', felder: [[18, 30], [19, 30], [20, 30], [21, 30]] },
     { name: 'Kaistraße', felder: [[33, 18]] },
   ],
-  ziel: 'altstadt', kern: 'dom', funkturm: 'altstadt', bruecke: { ufer: 'nordufer', kopf: 'brueckenkopf' }, gleis: { viertel: 'bahnhof', ort: 'halle', truppe: 'Esche' },
+  ziel: 'altstadt', kern: 'dom', amKern: 'am Dom', funkturm: 'altstadt', bruecke: { ufer: 'nordufer', kopf: 'brueckenkopf' }, gleis: { viertel: 'bahnhof', ort: 'halle', truppe: 'Esche' },
   seiten: [
     { zone: ['vorstadt'], haelt: ['vorstadt'], rand: 'nord', nachschub: 'vorstadt', barrikaden: 0, geschuetz: ['anger', 'kai', 'nordufer', 'hafen'], truppen: [
       { art: 'infanterie', name: 'Lerche', x: 20, y: 9 }, { art: 'infanterie', name: 'Dachs', x: 17, y: 8 }, { art: 'infanterie', name: 'Hecht', x: 36, y: 9 }, { art: 'infanterie', name: 'Specht', x: 45, y: 9 },
@@ -92,19 +92,19 @@ export const WIEN: Stadtplan = {
   ],
   plaene: {
     bruecke: { seite: 0, name: 'Über die Brücke', schritte: [
-      ['Uhu nimmt den Brückenkopf unter Feuer.', 'So lange, bis drüben keiner mehr den Kopf hebt.'],
+      ['{uhu} nimmt den Brückenkopf unter Feuer.', 'So lange, bis drüben keiner mehr den Kopf hebt.'],
       ['Dann alle hinüber, schnell.', 'Auf der Brücke gibt es keine Deckung.'],
-      ['Von dort zum Dom.', 'Der Weg ist kurz. Wer Uhu nicht lange genug schießen lässt, zahlt teuer.']],
+      ['Von dort zum Dom.', 'Der Weg ist kurz. Wer {uhu} nicht lange genug schießen lässt, zahlt teuer.']],
     trupps: [{ etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 4, panzer: 1, bruecke: true }] },
     aussen: { seite: 0, name: 'Außen herum', vorschlag: true, schritte: [
       ['Alle über den Hafen.', 'Der lange Weg ist der sichere.'],
-      ['Uhu räumt vor.', 'Erst das Werk, dann den Bahnhof. Fällt der, kommt kein Zug mehr.'],
+      ['{uhu} räumt vor.', 'Erst das Werk, dann den Bahnhof. Fällt der, kommt kein Zug mehr.'],
       ['Von hinten in die Altstadt.', 'Dort rechnet er nicht mit uns. Die Brücke lassen wir links liegen.']],
     trupps: [{ etappen: ['hafen', 'werk', 'halle', 'dom'], infanterie: 4, panzer: 1 }] },
     zange: { seite: 0, name: 'In die Zange', schritte: [
       ['Einer geht außen herum.', 'Über Hafen, Werk und Bahnhof. Er muss dort nicht siegen, er muss den Gegner teilen.'],
-      ['Uhu nimmt den Brückenkopf unter Feuer.', 'Vorher geht keiner auf die Brücke.'],
-      ['Dann drei Verbände und Wisent hinüber.', 'Weiter zum Dom. Bleibt der Gegner in der Altstadt sitzen, wird es schwer.']],
+      ['{uhu} nimmt den Brückenkopf unter Feuer.', 'Vorher geht keiner auf die Brücke.'],
+      ['Dann drei Verbände und {panzer} hinüber.', 'Weiter zum Dom. Bleibt der Gegner in der Altstadt sitzen, wird es schwer.']],
     trupps: [{ etappen: ['nordufer', 'brueckenkopf', 'dom'], infanterie: 3, panzer: 1, bruecke: true }, { etappen: ['hafen', 'werk', 'halle', 'dom'], infanterie: 1 }] },
     riegel: { seite: 1, name: 'Riegel mit Reserve', schritte: [
       ['Einer an der Brücke, einer in der Industrie.', 'Das sind die zwei Wege, die er hat.'],

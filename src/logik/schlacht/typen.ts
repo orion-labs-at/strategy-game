@@ -1,4 +1,4 @@
-import type { Befehlsart, Posten, Seite, Truppe, Truppenart } from '../../werte/schlacht';
+import type { Ankunft, Befehlsart, Posten, Seite, Truppenart } from '../../werte/schlacht';
 
 /** `kaempft` nimmt Befehle an, `weicht` geht von selbst zurück, `flieht` läuft zum Kartenrand. Die übrigen sind aus dem Gefecht. */
 export type Zustand = 'kaempft' | 'weicht' | 'flieht' | 'geflohen' | 'ergeben' | 'aufgerieben';
@@ -63,6 +63,8 @@ export interface Schlacht {
   verbaende: Verband[]; barrikaden: Barrikade[]; granaten: Granate[]; einstuerze: Einsturz[];
   /** Schaden je Haus, 0 bis 100. Straßenfelder mit Schutt. */
   haeuser: number[]; schutt: number[]; bruecke: boolean;
+  /** Die Verstärkung des Verteidigers steht schon in der Stadt. Dann kommt kein Zug */
+  ohneZug?: true;
   /** Anteil des Angreifers je Viertel, 0 bis 100, und wem es gerade gehört */
   anteil: number[]; besitzer: Seite[];
   gesehen: [Sichtung[], Sichtung[]]; generaele: [General, General]; wende?: Wende;
@@ -77,7 +79,8 @@ export interface Gefechtsauftrag {
   startwert: number; stadt?: string;
   /** Diese Seite führt ein Mensch, ihr General wartet. Ohne Angabe führen beide Generäle. */
   selbst?: Seite;
-  truppen?: readonly [(readonly Truppe[])?, (readonly Truppe[])?];
+  truppen?: readonly [(readonly Ankunft[])?, (readonly Ankunft[])?];
+  ohneZug?: true;
   /** Namen der Pläne. Ohne Angabe entscheidet der Startwert. */
   plaene?: readonly [string?, string?];
   /** Was das vorige Gefecht in der Stadt hinterlassen hat */

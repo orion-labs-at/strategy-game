@@ -1,7 +1,7 @@
 import type { Befehlsart, Seite } from './schlacht';
 
 /*
- * Texte der Stadtschlacht. {v} ist ein Verband, {o} ein Viertel, {zug} die Verstärkung, {uhu} die Artillerie. Gefüllt wird mit `fuelle` aus themen.ts.
+ * Texte der Stadtschlacht. {v} ist ein Verband, {o} ein Viertel, {zug} die Verstärkung, {uhu} die Artillerie des Angreifers, {ziel} das Viertel, um das es geht, und {kern} sein Ort, etwa „am Dom“. Gefüllt wird mit `fuelle` aus themen.ts.
  * Der General heißt auf beiden Seiten gleich. Alle Namen sind erfunden, kein Heer, kein Abzeichen, keine Person ist echt.
  */
 export const GENERALNAME = 'Rettensteiner';
@@ -25,7 +25,7 @@ export const LAGEFUNK = {
   gesprengt: ['Die Brücke ist weg. Jetzt geht es nur noch außen herum.', 'Die Brücke ist weg. Hier kommt keiner mehr herüber.'],
   kabel: ['Drüben legt jemand Kabel an die Brücke. Gleich fliegt sie in die Luft!', 'Die Ladung liegt. Weg von der Brücke!'],
   schwach: ['Die Hälfte deiner Infanterie ist weg. Bleibt nur ein Drittel, musst du weichen.', 'Die Hälfte deiner Infanterie ist weg. Bleibt nur ein Drittel, musst du weichen.'],
-  schluss: ['Noch eine Minute. Wem dann die Altstadt gehört, der hat gewonnen.', 'Noch eine Minute. Wem dann die Altstadt gehört, der hat gewonnen.'],
+  schluss: ['Noch eine Minute. Wem dann die {ziel} gehört, der hat gewonnen.', 'Noch eine Minute. Wem dann die {ziel} gehört, der hat gewonnen.'],
   entsatz: ['Ein Zug rollt in den Bahnhof. Der Gegner bekommt Verstärkung.', 'Ein Zug! {zug} steigt am Bahnhof aus.'],
   keinZug: ['Der Zug des Gegners kehrt um. Der Bahnhof gehört uns.', 'Unser Zug kehrt um. Der Bahnhof ist verloren.'],
   angebot: ['Wir bieten dem Gegner freien Abzug an.', 'Der Gegner bietet uns freien Abzug an.'],
@@ -52,11 +52,11 @@ export const MARKEN = { beginn: 'Beginn', ende: 'Ende', genommen: '{o}', zurueck
 export interface Fragetext { titel: string; text: string; /** Knopf und Folge */ ja: readonly [string, string]; nein: readonly [string, string] }
 export const FRAGEN: Readonly<Record<'anbieten' | 'annehmen' | 'sprengen', Fragetext>> = {
   anbieten: {
-    titel: 'Freien Abzug anbieten?', text: 'Drüben wankt es. Lässt du sie gehen, könnte die Altstadt ohne letzten Kampf fallen.',
-    ja: ['Anbieten', 'Nimmt der Gegner an, ist die Altstadt dein. Gefangene gibt es dann keine.'], nein: ['Weiterkämpfen', 'Es bleibt beim Kampf um jedes Haus.'],
+    titel: 'Freien Abzug anbieten?', text: 'Drüben wankt es. Lässt du sie gehen, könnte die {ziel} ohne letzten Kampf fallen.',
+    ja: ['Anbieten', 'Nimmt der Gegner an, ist die {ziel} dein. Gefangene gibt es dann keine.'], nein: ['Weiterkämpfen', 'Es bleibt beim Kampf um jedes Haus.'],
   },
   annehmen: {
-    titel: 'Freier Abzug?', text: 'Der Gegner lässt dich ziehen. Die Altstadt ist dann verloren, aber es stirbt niemand mehr.',
+    titel: 'Freier Abzug?', text: 'Der Gegner lässt dich ziehen. Die {ziel} ist dann verloren, aber es stirbt niemand mehr.',
     ja: ['Abziehen', 'Das Gefecht ist verloren. Alle, die noch stehen, kommen heim.'], nein: ['Weiterkämpfen', 'Wer umstellt wird, muss sich ergeben.'],
   },
   sprengen: {
@@ -67,14 +67,14 @@ export const FRAGEN: Readonly<Record<'anbieten' | 'annehmen' | 'sprengen', Frage
 
 /** Überschrift und Satz, wenn der Spieler gewonnen und wenn er verloren hat */
 export const ENDEN: Readonly<Record<'ziel' | 'weicht' | 'zeit' | 'abzug' | 'aufgabe', readonly [readonly [string, string], readonly [string, string]]>> = {
-  ziel: [['Die Altstadt gehört dir.', 'Der Gegner hat sie aufgegeben.'], ['Die Altstadt ist gefallen.', 'Der Gegner steht am Dom.']],
+  ziel: [['Die {ziel} gehört dir.', 'Der Gegner hat sie aufgegeben.'], ['Die {ziel} ist gefallen.', 'Der Gegner steht {kern}.']],
   weicht: [['Der Gegner weicht.', 'Von seiner Infanterie steht nicht einmal mehr ein Drittel.'], ['Du musst weichen.', 'Von deiner Infanterie steht nicht einmal mehr ein Drittel.']],
-  zeit: [['Du hast gehalten.', '{minuten} Minuten sind um, die Altstadt ist deine.'], ['Die Zeit ist um.', 'Der Gegner hält die Altstadt noch.']],
-  abzug: [['Der Gegner zieht ab.', 'Die Altstadt fällt ohne letzten Kampf.'], ['Du ziehst ab.', 'Die Altstadt ist verloren, deine Leute leben.']],
+  zeit: [['Du hast gehalten.', '{minuten} Minuten sind um, die {ziel} ist deine.'], ['Die Zeit ist um.', 'Der Gegner hält die {ziel} noch.']],
+  abzug: [['Der Gegner zieht ab.', 'Die {ziel} fällt ohne letzten Kampf.'], ['Du ziehst ab.', 'Die {ziel} ist verloren, deine Leute leben.']],
   aufgabe: [['Der Gegner gibt auf.', 'Das Gefecht ist vorbei.'], ['Du hast aufgegeben.', 'Auch das ist eine Entscheidung.']],
 };
-/** Läuft die Zeit ab und die Altstadt gehört schon dem Angreifer */
-export const KNAPP: readonly [readonly [string, string], readonly [string, string]] = [['Gerade noch.', 'Die Zeit ist um, und die Altstadt ist deine.'], ['Zu spät.', 'Die Zeit ist um, und der Gegner steht in der Altstadt.']];
+/** Läuft die Zeit ab und die Stadt gehört schon dem Angreifer */
+export const KNAPP: readonly [readonly [string, string], readonly [string, string]] = [['Gerade noch.', 'Die Zeit ist um, und die {ziel} ist deine.'], ['Zu spät.', 'Die Zeit ist um, und der Gegner steht in der {ziel}.']];
 
 type Satz = readonly [string, string];
 /** Warum es so kam. Je Siegerseite und Grund: was der Sieger liest und was der Verlierer liest */
@@ -102,9 +102,10 @@ export const GRUENDE: Readonly<Record<Seite, Readonly<Record<string, readonly [S
     gefangene: [['Umstellt.', 'Wer nicht mehr zurückkonnte, gab auf.'], ['Umstellt.', 'Deine Leute kamen nicht mehr zurück und gaben auf.']],
     'ohne artillerie': [['Seine Artillerie traf kaum.', 'Er lief los, bevor sie gewirkt hatte.'], ['{uhu} kam kaum zum Schuss.', 'Wo keine Granaten fallen, kostet jeder Schritt doppelt.']],
     vorbei: [['Seine Artillerie traf wenig.', 'Er schoss viel, aber deine Leute standen woanders oder in guter Deckung.'], ['{uhu} schoss viel und traf wenig.', 'Ziel auf Gegner, die jemand von dir gerade sieht. Dann streut es kaum.']],
+    'ohne rohre': [['Er kam ohne Artillerie.', 'Deine Stellungen blieben heil.'], ['Ohne Artillerie.', 'Wo keine Granaten fallen, kostet jeder Schritt doppelt.']],
     'ohne ueberzahl': [['Er kam einzeln.', 'So warst du jedes Mal stark genug.'], ['Einer nach dem anderen.', 'Deine Verbände kamen einzeln an statt zusammen.']],
-    zeit: [['Die Uhr war auf deiner Seite.', 'Er kam zu spät in die Altstadt.'], ['Die Zeit lief dir davon.', 'Du kamst zu spät in die Altstadt.']],
-    drin: [['Die Altstadt hielt.', 'Er kam hinein, konnte sie aber nicht nehmen.'], ['Die Altstadt hielt.', 'Du kamst hinein, konntest sie aber nicht nehmen.']],
+    zeit: [['Die Uhr war auf deiner Seite.', 'Er kam zu spät in die {ziel}.'], ['Die Zeit lief dir davon.', 'Du kamst zu spät in die {ziel}.']],
+    drin: [['Die {ziel} hielt.', 'Er kam hinein, konnte sie aber nicht nehmen.'], ['Die {ziel} hielt.', 'Du kamst hinein, konntest sie aber nicht nehmen.']],
     gesprengt: [['Die Brücke war weg.', 'Damit war sein Angriff geteilt.'], ['Die Brücke war weg.', 'Damit war dein Angriff geteilt.']],
   },
 };
@@ -119,11 +120,13 @@ export const SCHRITTE = {
 } as const;
 /** Was der General über seinen eigenen Plan sagt, wenn er führt */
 export const ANSAGEN = {
-  marsch: '{v} {b}.', sturm: 'Sturm auf {g}! {v} los!', feuer: 'Noch nicht. Erst soll {u} wirken.', posten: 'Alle bleiben auf ihren Posten.', hilfe: '{v} geht zu Hilfe, dorthin, wo es brennt: {b}.', kern: '{v} zurück in die Altstadt, sofort!', alle: 'Alle',
+  marsch: '{v} {b}.', sturm: 'Sturm auf {g}! {v} los!', feuer: 'Noch nicht. Erst soll {u} wirken.', posten: 'Alle bleiben auf ihren Posten.', hilfe: '{v} geht zu Hilfe, dorthin, wo es brennt: {b}.', kern: '{v} zurück in die {ziel}, sofort!', alle: 'Alle',
 } as const;
 export const ANLAESSE = {
   matt: '{v} hält das nicht mehr lange durch. Zurückziehen?', offen: '{v} verliert gegen {g}: Der sitzt im Haus, deine Leute stehen offen. Lass erst die Artillerie schießen, dann alle zugleich.', ruht: '{v} ist wieder bei Kräften und wartet auf einen Befehl.', rohre: '{v} schießt gerade nicht. Gib ein Ziel.', eigeneNah: '{v} schweigt, weil eigene Leute im Ziel stehen.',
   frei: '{v} steht ohne Gegner da.', steckt: '{v} kommt an der Barrikade nicht vorbei.', umgangen: '{v} ist abgeschnitten.',
 } as const;
+/** Steht für den Namen, wenn niemand mit dieser Waffe dabei ist */
+export const OHNE = { uhu: 'die Artillerie', panzer: 'der Panzer' } as const;
 /** Zahlwörter für die Lagebesprechung */
 export const ZAHLWORT = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'] as const;

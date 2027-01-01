@@ -8,7 +8,8 @@ import type { General, Schlacht, Trupp, Truppenbefehl, Verband } from './typen';
 
 export const neuerGeneral = (): General => ({ an: true, plan: '', trupps: [], gewechselt: false, neu: false });
 export const planVon = (k: Schlacht, name: string): Schlachtplan => karteVon(k).plan.plaene[name];
-export const plaeneFuer = (k: Schlacht, s: Seite): string[] => Object.keys(karteVon(k).plan.plaene).filter(n => planVon(k, n).seite === s);
+/** Wer angreift, teilt sich nur, wenn jeder Trupp eigene Infanterie bekommt und ein Verband mehr da ist. */
+export const plaeneFuer = (k: Schlacht, s: Seite): string[] => Object.keys(karteVon(k).plan.plaene).filter(n => { const { seite, trupps: t } = planVon(k, n); return seite === s && (t[0].halten || t.length < 2 || k.verbaende.filter(v => v.seite === s && v.art === 'infanterie' && !v.entsatz).length > t.length); });
 
 /** Vor dem Gefecht entscheidet der Wurf, mittendrin die Lage: der Plan mit den kürzesten Wegen, jeder Trupp dort, wo er schon ist. */
 export function uebernimm(k: Schlacht, s: Seite, wahl: { wurf?: number; ohne?: string; fest?: string } = {}): void {
@@ -21,9 +22,11 @@ export function uebernimm(k: Schlacht, s: Seite, wahl: { wurf?: number; ohne?: s
 function teileEin(k: Schlacht, s: Seite, plan: Schlachtplan): { trupps: Trupp[]; weg: number } {
   const frei = k.verbaende.filter(v => v.seite === s && steht(v) && v.art !== 'artillerie'), laeuft = k.phase === 'gefecht';
   let weg = 0;
-  const trupps = plan.trupps.map((t): Trupp => {
+  const trupps = plan.trupps.map((t, i): Trupp => {
+    /* Mit wenigen Leuten geht der erste Trupp schmaler los, damit für die anderen etwas bleibt. */
+    const fuss = laeuft || t.halten ? t.infanterie : Math.min(t.infanterie, frei.filter(v => v.art === 'infanterie').length - (plan.trupps.length - 1 - i));
     const leute: Verband[] = [], orte = t.etappen.map(o => ort(k, o)), nah = (v: Verband): number => Math.min(...(laeuft ? orte : orte.slice(0, 1)).map(o => weitZu(k, v, o)));
-    if (k.bruecke || !t.bruecke) for (const [art, zahl] of [['infanterie', t.infanterie], ['panzer', t.panzer ?? 0]] as const) for (let i = 0; i < zahl; i++) {
+    if (k.bruecke || !t.bruecke) for (const [art, zahl] of [['infanterie', fuss], ['panzer', t.panzer ?? 0]] as const) for (let i = 0; i < zahl; i++) {
       const v = frei.filter(x => x.art === art).sort((a, b) => nah(a) - nah(b) || a.nr - b.nr)[0];
       if (v) { frei.splice(frei.indexOf(v), 1); leute.push(v); weg += nah(v); }
     }

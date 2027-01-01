@@ -3,7 +3,7 @@ import { ARTILLERIE, SCHLACHT, type Seite } from '../../werte/schlacht';
 import { deckt, feldVon, istRad, karteVon, punkt, umkreis, viertelVon, weitZu } from './feld';
 import { gefahren, imGefecht, kaempft } from './lage';
 import { plaeneFuer, uebernimm } from './plan';
-import { besetzt, platz, stelleBarrikade, stelleHin } from './stellung';
+import { besetzt, grundstellung, platz, stelleBarrikade, stelleHin } from './stellung';
 import type { Befehl, Ergebnis, Schlacht, Truppenbefehl, Verband } from './typen';
 import { kostenfeld, suche } from './wege';
 
@@ -39,11 +39,6 @@ export function befiehl(k: Schlacht, s: Seite, b: Befehl, vomGeneral = false): E
   if (!plan.ok) return plan;
   for (const p of plan.wege) { setze(k, p.v, b.art, p.ziel, p.weg); p.v.eigen = !vomGeneral; }
   return geht;
-}
-/** Zurück auf die Plätze aus dem Stadtplan */
-function grundstellung(k: Schlacht, s: Seite): void {
-  const eigene = k.verbaende.filter(v => v.seite === s);
-  karteVon(k).plan.seiten[s].truppen.forEach((t, i) => { const v = eigene[i]; if (v) { v.x = t.x; v.y = t.y; v.vor = [t.x, t.y]; } });
 }
 /** Die Antwort steht. Was daraus folgt, rechnet `wende.ts` im nächsten Schritt. */
 export function antworte(k: Schlacht, ja: boolean): void { const w = k.wende!; w.stand = 'lauf'; w.ja = ja; w.seit = k.takt; }
