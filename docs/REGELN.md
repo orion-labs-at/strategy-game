@@ -1620,7 +1620,21 @@ Kein Titel steht bei Aufgaben und Rat in einem Satz öfter als in 31 von 100 Par
 
 ### Gemessen
 
-**Gilt jetzt, seit der Regel für neue Häuser.** Vom Januar 1950 bis zur zweiten Wahl im Monat 78, Regler auf „Normal“, Armee „Später“, Fernsehturm. Gezählt sind nur Partien, die die erste Wahl gewonnen haben. „Vorher“ und „jetzt“ sind dieselben 192 Startwerte (1 700 000, 1 800 000, 1 900 000 und 2 100 000, je + 617 · i, i von 0 bis 47). Sie haben beim Einstellen mitgeholfen. Der letzte Satz (2 300 000 + 617 · i) wurde erst danach ein einziges Mal gemessen.
+**Zuletzt gemessen, nach der zweiten Durchsicht.** Danach änderte sich nur noch eine Regel: Schweigen gilt nicht mehr als Ja zu einer Steuer, die du festgelegt oder im Land versprochen hast. Alles andere betrifft, was die Beraterin sagt und anbietet. Je 48 Startwerte: 1 700 000 + 617 · i hat beim Einstellen mitgeholfen, an 2 000 000 und 2 400 000 wurde für diese Regeln nichts eingestellt.
+
+| Spielweise nach dem Sieg | 1 700 000 | 2 000 000 | 2 400 000 | Ziel |
+|---|---|---|---|---|
+| Aufgaben und ein Rat im Monat | 23 von 47 (49 %) | 28 von 48 (58 %) | 25 von 47 (53 %) | 45 bis 65 % |
+| dasselbe, dazu selbst um den Wunschzettel gekümmert | 36 von 47 (77 %) | 40 von 48 (83 %) | 37 von 47 (79 %) | 75 bis 90 % |
+| Nur Aufgaben | 5 von 21 (24 %), 4 gestürzt | 7 von 21 (33 %), 6 gestürzt | 5 von 19 (26 %), 5 gestürzt | 15 bis 45 % |
+| Nichts, nach einem Start mit Rat | 0 von 47 | 0 von 48 | 0 von 47 | höchstens 2 von 48 |
+| Wörtlich nur anklicken, was dasteht | 23 von 27 (85 %) | 21 von 25 (84 %), 1 gestürzt | 18 von 26 (69 %), 1 gestürzt | mindestens 45 % |
+
+Die letzte Zeile ist strenger als früher: Dieser Testspieler nimmt am Kabinettstisch „Jetzt wichtig“ oder das Erste und im Kasten der Beraterin nur den Schritt, der dort steht und für den nichts fehlt. Vor dieser Durchsicht gewann er 10 von 26 (1 600 000 + 617 · i) und 13 von 28, denn oft stand da nichts, was er anklicken konnte, oder ein Gesetz, für das die Stimmen fehlten. An zwei weiteren Sätzen gewann er 29 von 33 (1 600 000) und 21 von 29 (1 800 000), dort stürzte er dreimal. Er braucht rund 25 Klicks im Kasten in vier Jahren. Ein Test spielt fünf solche Partien durch.
+
+**Wie gut die Vorhersage trifft.** Friert man das Land ein, liegt „Bleibt alles so“ nach einem Jahr im Mittel 0,1 Punkte daneben, höchstens 0,5 (6 Partien). Im richtigen Spiel arbeiten Kabinett und Beraterin weiter, deshalb kommt es ein Jahr später im Mittel 6 Punkte besser. Einen Monat vor der Wahl sind es noch 0,4, höchstens 1,5.
+
+**Seit der Regel für neue Häuser, davor gemessen.** Vom Januar 1950 bis zur zweiten Wahl im Monat 78, Regler auf „Normal“, Armee „Später“, Fernsehturm. Gezählt sind nur Partien, die die erste Wahl gewonnen haben. „Vorher“ und „jetzt“ sind dieselben 192 Startwerte (1 700 000, 1 800 000, 1 900 000 und 2 100 000, je + 617 · i, i von 0 bis 47). Sie haben beim Einstellen mitgeholfen. Der letzte Satz (2 300 000 + 617 · i) wurde erst danach ein einziges Mal gemessen.
 
 | Spielweise nach dem Sieg | Vorher gewonnen | Jetzt gewonnen | Einzelne Sätze jetzt | Unberührter Satz | Ziel |
 |---|---|---|---|---|---|
@@ -1683,7 +1697,7 @@ Alle Ziele hielten, der Wunschzettel und „nur Aufgaben“ aber genau am untere
 | nur „Jetzt wichtig“, jetzt | 2 von 26 | 39,8 % | 1 |
 | dazu der Knopf der Beraterin, jetzt | 15 von 26 (58 %) | 52,0 % | 0 |
 
-Wer gestürzt ist, zählt im Mittel mit 0. In vier Jahren sind das jetzt rund 22 Klicks im Kasten der Beraterin. Vorher hatte sie nur 5 Mal etwas zum Anklicken, nach dem Gesetz wurde damals nicht gefragt. Vorher riet das Spiel bei Wohnungsnot zu Häusern. Acht Häuser in den ersten acht Monaten nach dem Sieg brachten aber 76 Einwohner mehr, 13 von 100 Wünschen weniger im Laden und nach zwei Jahren im Mittel 15 Punkte weniger Zustimmung (16 Partien). Seitdem gilt „Erst die Läden, dann die Häuser“, und die Beraterin nennt den einen Schritt schon, wenn es heute nicht reicht, statt erst ein Jahr vor der Wahl.
+Dieser Testspieler war noch großzügig: Er nahm auch Schritte der Beraterin, für die noch etwas fehlte, und brachte das Gesetz ein, ohne dass die Stufe dastand. Wörtlich genommen waren es 10 von 26, siehe oben. Wer gestürzt ist, zählt im Mittel mit 0. In vier Jahren sind das jetzt rund 22 Klicks im Kasten der Beraterin. Vorher hatte sie nur 5 Mal etwas zum Anklicken, nach dem Gesetz wurde damals nicht gefragt. Vorher riet das Spiel bei Wohnungsnot zu Häusern. Acht Häuser in den ersten acht Monaten nach dem Sieg brachten aber 76 Einwohner mehr, 13 von 100 Wünschen weniger im Laden und nach zwei Jahren im Mittel 15 Punkte weniger Zustimmung (16 Partien). Seitdem gilt „Erst die Läden, dann die Häuser“, und die Beraterin nennt den einen Schritt schon, wenn es heute nicht reicht, statt erst ein Jahr vor der Wahl.
 
 - **Ein Werk hilft jetzt bei der Wahl.** Bei gleichem Startwert bringt der Fernsehturm 4,5 ± 0,7 Punkte, die Autobahn 4,4 ± 0,6, die Messe 3,9 ± 0,7. Mit Turm gewann 29 Mal nur die Partie mit Werk, 7 Mal nur die ohne. Vorher waren es 0,8 ± 1,0 Punkte. Fertig wurde es in 95 von 96 Partien, wer nur Aufgaben gab, schaffte es in 37 von 41
 - **Der Wunschzettel lohnt sich am meisten:** 4,7 ± 0,9 Punkte. 32 Mal gewann nur, wer sich darum kümmerte, 9 Mal nur, wer es ließ

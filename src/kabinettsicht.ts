@@ -216,7 +216,8 @@ const HALBZEIT = 5, KLAMM = 3, /** Reicht sie länger als so viele Monate, ist d
 const TEUER = { hart: 11, eine: 4, land: 1 };
 /** So viele Monate reicht die Kasse noch, wenn sie bald unter die Rücklage fällt. null, solange genug da ist */
 function kasse(p: Partie, s: Staat): number | null {
-  const d = dauersaldo({ p, s }), n = d < 0 ? Math.max(1, Math.floor(s.geld / -d)) : Infinity;
+  // Fehlt schon jetzt Geld, nennt er dieselbe Zahl wie die Ampel. Sonst rechnet er mit dem, was die neuen Gesetze bald kosten.
+  const d = dauersaldo({ p, s }), heute = saldo(s.vormonat), n = d >= 0 ? Infinity : Math.max(1, heute < 0 ? Math.round(s.geld / -heute) : Math.floor(s.geld / -d));
   return monat(p) < KLAMM || n > LANGE || s.geld + KLAMM * d >= ruecklage(s) ? null : n;
 }
 /** Kommt im Monat noch mehr herein, als hinausgeht, liegt es an dem, was schon beschlossen ist. */
