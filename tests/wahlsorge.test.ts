@@ -78,9 +78,20 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     expect(wahlstand(p, s)!.sorge).toMatchObject({ art: 'grund', thema: 'brotpreis' });
     expect(sorge(p)).toMatchObject({ ziel: { art: 'staat', reiter: 'steuern', steuer: 'verbrauch' }, knopf: SORGE.steuern, gleich: { text: `Verbrauchsteuer auf ${satz} % senken`, aktion: { art: 'steuer', was: 'verbrauch', satz } } });
     expect(fuehreAus(p, 0, sorge(p)!.gleich!.aktion).ok).toBe(true);
-    expect(sorge(p)?.gleich ?? null).toBeNull();
+    const senkt = (): boolean => sorge(p)?.gleich?.aktion.art === 'steuer';
+    expect(senkt()).toBe(false);
     s.steuerAb.verbrauch = 0; s.geld = LANDRAT.reich;
-    expect(sorge(p)?.gleich ?? null).toBeNull();
+    expect(senkt()).toBe(false);
+  });
+  it('lässt bei Wohnungsnot den Minister ran, der gerade nichts tut, und sagt danach, wer sich kümmert', () => {
+    const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!;
+    satt(s); setzeStimmung(p, 40); s.amtszeit!.erste = monat(p); s.steuern.verbrauch = steuerwerte('verbrauch').ueblich; x.aufgabe = null; x.fertig = {};
+    for (const b of s.bezirke) b.suchende = 60;
+    expect(wahlstand(p, s)!.sorge).toMatchObject({ art: 'grund', thema: 'wohnungsnot' });
+    const rat = sorge(p)!;
+    expect(rat.gleich).toMatchObject({ aktion: { art: 'auftrag', amt: 'wirtschaft', was: 'wohnungen' } });
+    expect(fuehreAus(p, 0, rat.gleich!.aktion).ok).toBe(true);
+    expect([sorge(p)!.gleich, sorge(p)!.text]).toEqual([null, expect.stringContaining('kümmert sich darum.')]);
   });
   it('kommt auch, wenn es heute reicht, aber so nicht bleibt', () => {
     const [p, s] = lade(NACHHER);
