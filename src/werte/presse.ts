@@ -566,8 +566,20 @@ export const ANLAESSE = {
 
   /* ---------- Die eigene Armee ---------- */
   division: { titel: 'Die erste Division steht', texte: { rundfunk: ['Bei {stadt} ist die erste Division angetreten'], schicht: ['Die ersten Söhne sind in der Kaserne. Die Mütter standen am Tor'], feld: ['Bei {stadt} marschieren sie wieder. Manche Alten haben die Tür zugemacht'], boerse: ['Die erste Division steht, und der erste Auftrag aus dem Westen ist da'], flugblatt: ['Das hatten wir schon einmal.'] } },
+
+  /* ---------- Streit und Krieg ---------- */
+  streitSpannung: { titel: 'Wem gehört der Wald?', texte: { rundfunk: ['Halmstätt gibt die Depots nicht heraus. Die Regierung berät'], schicht: ['Waffen im Wald, und an der Schranke zahlt der Fahrer'], feld: ['Wer Heu durch den Wald fährt, zahlt jetzt Zoll'], boerse: ['Zoll im Zwischenland: Die Frachten nach Osten werden teurer'], flugblatt: ['Er hat Waffen, wir haben eine Armee. Wer redet noch?'] } },
+  streitUebergabe: { titel: 'Kein Schuss gefallen', texte: { rundfunk: ['Halmstätt hat die Schlüssel der Depots übergeben'], schicht: ['Die Schranke ist offen, und alle sind noch da'], feld: ['Der Weg durch den Wald ist wieder frei'], boerse: ['Der Zoll im Osten fällt weg. Die Frachten werden billiger'], flugblatt: ['Es ging ohne Schuss. Merkt euch das'] } },
+  streitVertrag: { titel: 'Es bleibt beim Zoll', texte: { rundfunk: ['Die Regierung und Halmstätt haben einen Vertrag geschlossen'], schicht: ['Wir zahlen, aber keiner muss an die Front'], feld: ['Der Zoll bleibt. Die Söhne bleiben auch'], boerse: ['{n} Geld im Monat für die Ruhe im Osten'], flugblatt: ['Nachgegeben, sagen die einen. Niemand ist tot, sagen wir'] } },
+  kriegBeginn: { titel: 'Es ist Krieg', schlecht: true, texte: { rundfunk: ['Im Zwischenland wird gekämpft. Das Ultimatum ist abgelehnt'], schicht: ['Heute früh sind die Ersten aus unserer Straße gefahren'], feld: ['Auf den Höfen an der Naab packen sie die Wagen'], boerse: ['Krieg im Osten. Die Börse bleibt heute geschlossen'], flugblatt: ['Wir haben gewarnt. Heute hilft das niemandem'] } },
+  kriegZug: { titel: 'Der erste Zug mit Verwundeten', schlecht: true, texte: { rundfunk: ['In der Nacht kam der erste Zug mit Verwundeten an'], schicht: ['Am Gleis standen Frauen mit Decken'], feld: ['Der Landarzt ist mit nach Regensburg gefahren'], boerse: ['Die Krankenhäuser bitten um Spenden'], flugblatt: ['Seht sie euch an. Dann redet über Siege'] } },
+  kriegPost: { titel: 'Post von der Front', texte: { rundfunk: ['Die Feldpost kommt wieder regelmäßig an'], schicht: ['„Mir geht es gut. Schickt Socken.“'], feld: ['„Ist die Scheckige schon trocken? Schreib bald.“'], boerse: ['Briefe an die Front gehen ohne Porto, Päckchen auch'], flugblatt: ['„Ich weiß nicht, wofür. Aber ich passe auf mich auf.“'] } },
+  kriegHeimkehr: { titel: 'Sie kommen heim', texte: { rundfunk: ['Die letzten Verwundeten haben das Krankenhaus verlassen'], schicht: ['Er ist wieder da. Er sucht Arbeit'], feld: ['Auf dem Hof fasst er wieder mit an. Langsam'], boerse: ['{n} Heimkehrer suchen eine Stelle'], flugblatt: ['Arbeit und ein Dach. Das ist Dank genug'] } },
+  kriegGedenken: { titel: 'Ein Jahr danach', texte: { rundfunk: ['Am Stein bei Dreiwasser haben heute viele Menschen geschwiegen'], schicht: ['Wir haben die Namen vorgelesen. Es hat lange gedauert'], feld: ['Am Fluss lagen heute Blumen von beiden Seiten'], boerse: ['Ein Jahr Frieden im Osten'], flugblatt: ['Ein Stein am Fluss. Lest ihn, bevor ihr wieder marschiert'] } },
 } as const satisfies Record<string, Meldungswerte>;
 export type Anlass = keyof typeof ANLAESSE;
+/** Neben diesen Nachrichten steht keine Anzeige, auch wenn sonst wieder gelacht wird. */
+export const OHNE_ANZEIGE: readonly Anlass[] = ['kriegHeimkehr', 'kriegGedenken'];
 export const anlasswerte = (a: Anlass): Meldungswerte => ANLAESSE[a];
 
 type Zeilen = Partial<Record<Blatt, string>>;
