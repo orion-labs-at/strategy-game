@@ -4,7 +4,7 @@
  */
 import {
   aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, erstLaeden, fuersprache, fragtNebenbei, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
-  letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem, wunschpreis, wunschstand,
+  letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, saldo, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem, wunschpreis, wunschstand,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
 import { NEUBAU, WERKREGEL, WERKTEXTE, WUNSCH, WUNSCHLISTE } from './werte/amtszeit';
@@ -219,6 +219,8 @@ function kasse(p: Partie, s: Staat): number | null {
   const d = dauersaldo({ p, s });
   return monat(p) < KLAMM || d >= 0 || s.geld + KLAMM * d >= ruecklage(s) ? null : Math.max(1, Math.floor(s.geld / -d));
 }
+/** Kommt im Monat noch mehr herein, als hinausgeht, liegt es an dem, was schon beschlossen ist. */
+const kassensatz = (s: Staat): string => saldo(s.vormonat) >= 0 ? MELDUNG.bald : MELDUNG.kasse;
 function hinfahren(p: Partie, s: Staat): Blase['knoepfe'] {
   const [wo] = s.bezirke.map((b, bezirk) => ({ b, bezirk })).filter(x => !besuchProblem(p, s, x.bezirk)).sort((x, y) => x.b.zustimmung - y.b.zustimmung);
   return wo ? [{ text: fuelle(VERSPROCHEN.hin, { ort: wo.b.name, kosten: BESUCH.kosten }), aktion: { art: 'besuch', bezirk: wo.bezirk } }, SPAETER] : ZUM_TISCH;
@@ -246,7 +248,7 @@ function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
     return { amt, schluessel: `abgemacht:${amt}`, text: fuelle(b.nochMonate ? VERSPROCHEN.rest : VERSPROCHEN.heute, { text: b.text, n: b.nochMonate }), ...(w.art === 'gesetz' && { ziel: { gesetz: w.gesetz, stufe: w.stufe } }), knoepfe: w.art === 'besuch' ? hinfahren(p, s) : ZU_DEN_GESETZEN };
   }
   const n = kasse(p, s), { antrag } = s.politik, wer = antrag && handVon(s, `gesetz:${antrag.gesetz}`)?.wer;
-  if (n !== null && ministerVon(s, 'finanzen')) return { amt: 'finanzen', schluessel: 'kasse', text: fuelle(MELDUNG.kasse, { n }), knoepfe: [{ text: MELDUNG.steuern, aktion: 'haushalt' }, SPAETER] };
+  if (n !== null && ministerVon(s, 'finanzen')) return { amt: 'finanzen', schluessel: 'kasse', text: fuelle(kassensatz(s), { n }), knoepfe: [{ text: MELDUNG.steuern, aktion: 'haushalt' }, SPAETER] };
   if (antrag && wer && wer !== 'dir') {
     const { beschluss, kosten } = gesetzwerte(antrag.gesetz).stufen[antrag.stufe], im = Math.round((kosten ?? 0) * s.einwohner * gesetzfaktor(p));
     return { amt: 'inneres', schluessel: `gesetz:${antrag.gesetz}:${antrag.am}`, text: `${fuelle(MELDUNG.gesetz, { gesetz: beschluss })}${im > 0 ? fuelle(MELDUNG.kostet, { n: im }) : ''}`, knoepfe: [{ text: MELDUNG.gut, aktion: 'weg' }, { text: MELDUNG.zieh, aktion: { art: 'zurueckziehen' } }] };
@@ -254,7 +256,7 @@ function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
   // Entscheidet jemand für dich und es kostet viel, sagt er es gleich. Alles andere steht im Lagebericht.
   for (const { amt, x } of da) {
     const e = buch.find(y => y.amt === amt && y.wer === x.wer && y.akte), f = e && m - e.monat <= 1 ? aktenfolgen(s, e.akte!) : null;
-    if (f?.teuer) { const w = ereigniswerte(e!.akte!.art); return { amt, schluessel: `akte:${e!.akte!.art}:${e!.monat}`, text: fuelle(MELDUNG.akte, { titel: w.titel, antwort: w.wahlen[e!.akte!.wahl].name, folgen: f.text }), knoepfe: [{ text: MELDUNG.gut, aktion: 'weg' }, { text: MELDUNG.selbst, aktion: 'stuhl' }] }; }
+    if (f?.teuer) { const w = ereigniswerte(e!.akte!.art); return { amt, schluessel: `akte:${e!.akte!.art}:${e!.monat}`, text: fuelle(MELDUNG.akte, { titel: w.titel, antwort: w.wahlen[e!.akte!.wahl].name, folgen: f.text }), knoepfe: [{ text: MELDUNG.gut, aktion: 'weg' }, { text: MELDUNG.selbst, aktion: 'tisch' }] }; }
   }
   // Höhere Steuern merkt jeder. Das soll niemand erst in der Umfrage entdecken.
   const steuer = buch.find(e => e.amt === 'finanzen' && e.art === 'vorhaben' && m - e.monat <= 1 && e.text.endsWith(' gehoben'));
@@ -279,7 +281,7 @@ function drueckt(p: Partie, s: Staat): string | null {
   const sturz = umsturzIn(p, s);
   if (sturz !== null) return `${fuelle(SORGE.umsturz, { wann: inMonaten(sturz) })}. ${fuelle(SORGE.umsturzText, { n: ganzeProzent(s.politik.zustimmung), ab: WAHL.umsturzUnter })}`;
   const da = besetzte(s), not = vorratslage(p, s), name = (unter: number): string | undefined => { const x = da.find(y => y.x.treue < unter); return x && nameVon(x.x); }, geht = name(TREUE.interna), aerger = name(TREUE.widerspruch), n = kasse(p, s);
-  return inNot(s) || not.zustand === 'schlecht' ? not.text : geht ? fuelle(TISCH.sprung, { name: geht }) : n !== null ? fuelle(MELDUNG.kasse, { n }) : aerger ? fuelle(TISCH.aerger, { name: aerger }) : not.zustand === 'achtung' ? not.text : ampel(p).find(a => a.zustand === 'schlecht')?.text ?? null;
+  return inNot(s) || not.zustand === 'schlecht' ? not.text : geht ? fuelle(TISCH.sprung, { name: geht }) : n !== null ? fuelle(kassensatz(s), { n }) : aerger ? fuelle(TISCH.aerger, { name: aerger }) : not.zustand === 'achtung' ? not.text : ampel(p).find(a => a.zustand === 'schlecht')?.text ?? null;
 }
 
 const treuefolge = (p: Partie, s: Staat, art: Ereignisart, fuer: ReturnType<typeof fuersprache>, wahl: number): Treuefolge[] => antworttreue(p, s, art, fuer, wahl).filter(t => t.wert).map(({ amt, wert }) => ({ amt, wert }));

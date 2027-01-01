@@ -85,6 +85,8 @@ export function setzeRichtlinie(s: Staat, amt: Amt, was: Richtlinie, an: boolean
   const rest = x.richtlinien.filter(r => r !== was);
   if (an && rest.length >= RICHTLINIENREGEL.hoechstens) return nein('Drei Richtlinien sind genug.');
   x.richtlinien = an ? [...rest, was] : rest;
+  // Sollen die Steuern bleiben, ist auch die Frage vom Tisch.
+  if (x.frage && fragtNebenbei(x) && !darfNoch(s, x, x.frage.aktion)) x.frage = null;
   return OK;
 }
 
@@ -170,6 +172,12 @@ const deineSteuer = (p: Partie, s: Staat, a: Aktion): boolean => !!s.amtszeit &&
 /** Mit „Mach du“ fragt er nur, weil du diese Steuer selbst gestellt hast. Das hält ihn nicht auf, und wer einen Monat schweigt, überlässt es ihm. */
 export const fragtNebenbei = (x: Minister): boolean => x.abgabe === 'machDu' && x.frage?.aktion.art === 'steuer';
 
+/** Was jemand ohne deine Antwort ändern will, darf er nur, solange du es nicht inzwischen anders bestimmt oder im Land versprochen hast. */
+const darfNoch = (s: Staat, x: Minister, a: Aktion): boolean => {
+  const hebt = a.art === 'steuer' && a.satz > s.steuern[a.was], wort = s.politik.versprechen?.was;
+  return !(x.richtlinien.includes('steuernFest') || hebt && (wort === 'keineSteuer' || wort === 'brotpreis' && a.art === 'steuer' && a.was === 'verbrauch'));
+};
+
 export interface Vorhaben { v: Vorschlag; /** Teurer oder heikler, als die Richtlinien erlauben: Das kommt als Frage. */ frag: boolean; fuer: 'aufgabe' | 'land' | 'eigen' }
 /** Was dieser Minister heute am liebsten täte, das Erste zuerst. Reine Abfrage. `alle`: der Rat der Beraterin, er kennt Not, Wahlkampf, Vorwürfe und dein Wort schon */
 export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd = gehtFremd(ministerVon(s, amt)!)): Vorhaben[] {
@@ -252,7 +260,7 @@ export function kabinettWoche(p: Partie, s: Staat, viertel: number, tue: Tue): v
   if (viertel === 1) baueStaedte(p, s, tue);
   if (!x || x.abgabe === 'ichSelbst') return;
   if (x.frage && m > x.frage.bis) {
-    const f = x.frage, schweigen = fragtNebenbei(x);
+    const f = x.frage, schweigen = fragtNebenbei(x) && darfNoch(s, x, f.aktion);
     x.frage = null;
     if (!schweigen) x.kraft = Math.max(0, x.kraft - KRAFT.frage); else if (erledige(p, s, amt, f, tue).ok) return;
   }

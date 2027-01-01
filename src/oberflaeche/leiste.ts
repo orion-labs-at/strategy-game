@@ -13,6 +13,8 @@ const SATZ_MS = 12_000;
 const NEU_MS = 1600;
 /** So lange zählt nach dem Vergeben kein zweiter Klick */
 const SCHONFRIST_MS = 500;
+/** Was hier eine Frist hat, bleibt stehen. Alles andere schrumpft nach diesem Monat zu einem Ausrufezeichen am Gesicht, und ein Klick darauf holt es zurück. */
+const MIT_FRIST = /^(sitzung|abgemacht|wort|kasse)/, SCHRUMPFT_NACH = 1;
 
 /**
  * Dein Kabinett neben der Karte: drei Gesichter, was sie gerade schaffen sollen, und höchstens ein Satz darüber.
@@ -38,6 +40,8 @@ export class Kabinettsleiste {
   private bis = 0;
   private haelt = false;
   private gelesen = new Map<string, number>();
+  private seit = 0;
+  private klein: { nr: string; amt: Amt } | null = null;
 
   constructor(private readonly leitstand: Leitstand) {
     this.stapel.append(leitstand.berater.kasten, this.satz, this.reihe);
@@ -45,7 +49,7 @@ export class Kabinettsleiste {
     for (const [e, an] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]] as const) this.satz.addEventListener(e, () => { this.haelt = an; });
   }
 
-  vergiss(): void { this.offen = this.neu = null; this.aendert = false; this.zeigt = ''; this.gelesen.clear(); this.stand = ''; }
+  vergiss(): void { this.offen = this.neu = this.klein = null; this.aendert = false; this.zeigt = ''; this.gelesen.clear(); this.stand = ''; }
   oeffne(amt: Amt | null): void {
     this.offen = amt;
     this.aendert = this.alle = false;
@@ -79,7 +83,7 @@ export class Kabinettsleiste {
     if (!k) { this.karte.hidden = this.satz.hidden = true; return; }
     const jetzt = performance.now(), blase = this.sucheBlase(jetzt);
     if (this.neu && jetzt > this.neu.bis) this.neu = null;
-    const stand = JSON.stringify([lage.startwert, k.stuehle, blase, this.offen, this.aendert, this.alle, this.neu?.amt]);
+    const stand = JSON.stringify([lage.startwert, k.stuehle, blase, this.klein?.nr, this.offen, this.aendert, this.alle, this.neu?.amt]);
     if (stand === this.stand) return;
     this.stand = stand;
     const da = k.stuehle.some(s => s.person), frei = k.stuehle.filter(s => !s.person && s.bewerber.length).length;
@@ -95,13 +99,14 @@ export class Kabinettsleiste {
   }
 
   private gesicht(s: Stuhlansicht): HTMLElement {
-    const { kurz, name } = AEMTER[s.amt], a = s.aufgabe, an = this.offen === s.amt;
+    const { kurz, name } = AEMTER[s.amt], a = s.aufgabe, an = this.offen === s.amt, klein = !s.frage && this.klein?.amt === s.amt;
     if (!s.person) return h('button', { class: 'kl-kopf frei', 'data-merk': `leer-${s.amt}`, disabled: !s.bewerber.length, 'aria-label': `${name}: ${LEISTE.frei}`, title: LEISTE.frei, onclick: () => this.antisch(s.amt) }, h('span', { class: 'stuhl', 'aria-hidden': 'true' }), h('small', {}, kurz), h('em', {}, LEISTE.frei));
     const stufe = s.abgabe === 'machDu' ? '' : `, ${STUFEN[s.abgabe].name}`, wort = a ? `${a.titel}, ${Math.floor(Math.max(0, a.ist))} von ${a.soll}, ${AUFGABE.urteil[a.urteil]}` : AUFGABE.ohne;
-    return h('button', { class: `kl-kopf${an ? ' an zuletzt' : ''}${this.neu?.amt === s.amt ? ' neu' : ''}`, 'data-merk': s.amt, 'aria-expanded': String(an), 'aria-label': `${MINISTER[s.person].ganz}, ${name}: ${wort}${stufe}`, title: `${MINISTER[s.person].ganz}: ${wort}`, onclick: () => this.oeffne(an ? null : s.amt) },
+    return h('button', { class: `kl-kopf${an ? ' an zuletzt' : ''}${this.neu?.amt === s.amt ? ' neu' : ''}`, 'data-merk': s.amt, 'aria-expanded': String(an), 'aria-label': `${MINISTER[s.person].ganz}, ${name}: ${wort}${stufe}`, title: `${MINISTER[s.person].ganz}: ${wort}`, onclick: () => { if (klein) this.holZurueck(); else this.oeffne(an ? null : s.amt); } },
       ministerbild(s.person, s.gesicht), h('small', {}, kurz), a ? h('span', { class: 'kb-balken', 'data-merk': 'balken' }, h('i', { class: URTEIL[a.urteil], style: `width:${a.soll > 0 ? Math.round(100 * Math.min(1, Math.max(0, a.ist / a.soll))) : 0}%` })) : s.angebote.length ? h('em', { 'data-merk': 'frei' }, AUFGABE.frei) : null,
-      s.frage && h('b', { class: 'kl-ruf', 'aria-label': AUFGABE.fragt }, '?'));
+      (s.frage || klein) && h('b', { class: 'kl-ruf', 'aria-label': s.frage ? AUFGABE.fragt : LEISTE.wartet }, s.frage ? '?' : '!'));
   }
+  private holZurueck(): void { this.klein = null; this.seit = this.leitstand.lage.zeit.monat; this.zeichne(); }
 
   private ministerkarte(s: Stuhlansicht): HTMLElement {
     const wer = s.person!, waehlt = !s.aufgabe || this.aendert;
@@ -131,16 +136,19 @@ export class Kabinettsleiste {
     // Im letzten Monat klopft die Sitzung noch einmal.
     const { ruht } = k, eilt = !!k.sitzung && leitstand.spiel.entscheidungen().some(e => e.art === 'ereignis' && draengt(e));
     const nr = b ? `${b.schluessel}${eilt ? '!' : ''}` : '', wartet = !!b?.knoepfe.some(x => x.aktion !== 'weg');
+    if (this.klein?.nr !== nr) this.klein = null;
     // In den ersten Schritten redet nur eine, und neben einer offenen Karte wird nichts Neues gefragt. Alt oder neu läuft nicht weg, ein Rücktritt schon.
     if (!b || b.schluessel === 'stadt' && (leitstand.berater.fuehrtEin || this.offen) || zeit.monat - (this.gelesen.get(nr) ?? -ruht) < ruht) { this.zeigt = ''; return null; }
+    if (this.klein) return null;
     // Neben einer offenen Akte spricht niemand dazwischen. Danach steht der Satz wieder da.
     if (leitstand.verdeckt || leitstand.akte.offen || leitstand.menue.offen) { this.bis = Math.max(this.bis, jetzt + SATZ_MS / 3); return this.zeigt === nr && !leitstand.akte.offen ? b : null; }
     if (this.zeigt !== nr) {
       const darf = schlange.bitte(k.sitzung ? 'sitzung' : 'blase', nr, zeit.monat);
       if (darf === 'vorbei') this.gelesen.set(nr, zeit.monat);
       if (darf !== 'ja') return null;
-      this.zeigt = nr; this.bis = jetzt + SATZ_MS; this.haelt = false;
+      this.zeigt = nr; this.bis = jetzt + SATZ_MS; this.haelt = false; this.seit = zeit.monat;
     }
+    if (wartet && !this.haelt && !MIT_FRIST.test(nr) && zeit.monat - this.seit > SCHRUMPFT_NACH) { this.klein = { nr, amt: b.amt }; return null; }
     if (this.haelt) this.bis = Math.max(this.bis, jetzt + SATZ_MS / 3);
     if (!wartet && jetzt > this.bis) { this.gelesen.set(nr, zeit.monat); return null; }
     return b;

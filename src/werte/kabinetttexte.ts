@@ -133,7 +133,7 @@ export const AUFGABE = {
   /** Warum gerade nichts im Angebot ist */
   still: { wahl: 'Bis zur Wahl wird nichts Neues mehr fertig. {name} arbeitet weiter wie bisher.', nichts: 'Gerade fehlt nichts, was {er} schaffen könnte. {name} arbeitet weiter wie bisher.' },
   /** Er fragt nur, weil du diese Steuer selbst gestellt hast. */
-  schweigen: 'Sagst du einen Monat lang nichts, mache ich es so.',
+  schweigen: 'Sagst du zwei Monate lang nichts, mache ich es so.',
   /** In den letzten Monaten, in denen vor der Wahl noch jemand etwas anfängt */
   letzte: 'Letzte Gelegenheit vor der Wahl. Bald fängt {name} nichts Neues mehr an.',
   bringt: 'Bringt: Stimmung +{stimmung} im ganzen Land, Treue +{treue}.', /** Gehört die Aufgabe zu einem offenen Wunsch */ wunsch: 'Der offene Wunsch kostet dich heute {punkte}.', umsonst: 'Verfehlt kostet es nichts.', naechste: 'Nächste Aufgabe', spaeter: 'Später', ja: 'Ja, mach das', nein: 'Nein', ohne: 'ohne Aufgabe', fragt: 'Wartet auf deine Antwort',
@@ -143,8 +143,8 @@ export const AUFGABE = {
 export const MELDUNG = {
   geht: '{name} ist gegangen. Der Stuhl ist leer.', sprung: 'So kann ich nicht weitermachen.', bewerber: 'Bewerber ansehen',
   gesetz: 'Ich habe ein Gesetz eingebracht: {gesetz}.', kostet: ' Es kostet rund {n} Geld im Monat.', zieh: 'Zurückziehen', gut: 'Einverstanden',
-  akte: '„{titel}“: Ich habe „{antwort}“ gesagt. {folgen}.', selbst: 'Das will ich selbst entscheiden', genug: 'Bei dir lagen schon genug große Fragen.', wenig: 'So hast du es mit „Wenig“ bestellt.',
-  kasse: 'Es geht mehr hinaus, als hereinkommt. So reicht die Kasse noch {n} {n|Monat|Monate}.', steuern: 'Zu den Steuern',
+  akte: '„{titel}“: Ich habe „{antwort}“ gesagt. {folgen}.', selbst: 'Mehr mitreden', genug: 'Bei dir lagen schon genug große Fragen.', wenig: 'So hast du es mit „Wenig“ bestellt.',
+  kasse: 'Es geht mehr hinaus, als hereinkommt. So reicht die Kasse noch {n} {n|Monat|Monate}.', steuern: 'Zu den Steuern', /** Heute stimmt die Kasse noch, aber beschlossene Gesetze laufen erst an. */ bald: 'Die neuen Gesetze kosten bald mehr, als übrig bleibt. So reicht die Kasse noch {n} {n|Monat|Monate}.',
   werk: 'Jetzt reicht das Geld für ein großes Werk. Fangen wir bald an, steht es vor der Wahl.', werkSpaet: 'Jetzt reicht das Geld für ein großes Werk. Bis zur Wahl wird es nicht mehr fertig, danach steht es für immer.',
   voll: 'In der Kasse liegen {n} Geld. Du kannst damit bauen, Trümmer räumen oder die Steuern senken.',
   wort: 'Du hast im Land versprochen: „{titel}“. {stand} Dafür {n|bleibt|bleiben} noch {n} {n|Monat|Monate}.',
@@ -155,7 +155,7 @@ export const VERSPROCHEN = { rest: '„{text}“ Dafür {n|bleibt|bleiben} noch 
 
 export const BERICHT = { titel: 'Lagebericht', nachlesen: 'Alles nachlesen', schliessen: 'Schließen' } as const;
 
-export const LEISTE = { name: 'Dein Kabinett', antisch: 'An den Kabinettstisch', frei: 'Stuhl frei', zu: 'Schließen' } as const;
+export const LEISTE = { name: 'Dein Kabinett', antisch: 'An den Kabinettstisch', frei: 'Stuhl frei', wartet: 'Hat noch etwas zu sagen', zu: 'Schließen' } as const;
 
 export const ENTLASSEN = {
   knopf: 'Entlassen', frage: '{name} entlassen?', ja: 'Ja, entlassen', nein: 'Doch nicht',

@@ -135,7 +135,7 @@ export function sorge(p: Partie): Sorge | null {
     return { titel: text, text: einmal(text, [hilft, dran].filter(Boolean).join(' ')), eilt, zuerst: false, ziel: null, wert, knopf: SORGE.warum, gleich, ...(netz?.bezirk !== undefined && !gleich && { selbst: haus(netz.bezirk) }) };
   };
   /** Dem Kraftwerk fehlen Leute: ein Haus im selben Bezirk */
-  const haus = (nr: number): Beratung => { const feld = besterPlatz(p, SPIELER, 'wohnhaus', nr), { kosten, geld } = baukosten(p, s, 'wohnhaus'), aktion: Aktion = { art: 'bauen', typ: 'wohnhaus', feld }; return { text: `Wohnhaus ${imBezirk(s.bezirke[nr].name)} bauen`, grund: fuelle(SORGE.selbst, { grund: '' }).trim(), dringend: false, fehlt: fehltDafuer(s, kosten, geld), ziel: zielVon(p, aktion), aktion }; };
+  const haus = (nr: number): Beratung | undefined => { const feld = besterPlatz(p, SPIELER, 'wohnhaus', nr), { kosten, geld } = baukosten(p, s, 'wohnhaus'), aktion: Aktion = { art: 'bauen', typ: 'wohnhaus', feld }; return feld < 0 ? undefined : { text: `Wohnhaus ${imBezirk(s.bezirke[nr].name)} bauen`, grund: fuelle(SORGE.selbst, { grund: '' }).trim(), dringend: false, fehlt: fehltDafuer(s, kosten, geld), ziel: zielVon(p, aktion), aktion }; };
   if (sturz !== null) {
     const grund = warum(p, 'stimmung').zeilen.find(z => !z.gut && z.hilft);
     return { titel: fuelle(SORGE.umsturz, { wann: inMonaten(sturz) }), text: fuelle(SORGE.umsturzText, { n: ganzeProzent(s.politik.zustimmung), ab: WAHL.umsturzUnter, grund: grund ? fuelle(SORGE.umsturzGrund, { was: grund.text, hilft: grund.hilft! }) : '' }), eilt: true, zuerst: true, ziel: volk, wert: null, knopf: SORGE.hin, gleich: null };

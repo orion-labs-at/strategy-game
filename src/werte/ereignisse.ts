@@ -849,7 +849,7 @@ export const EREIGNISSE = {
   },
   aufschwung: {
     umfang: 'land', titel: 'Es ist Kuchen übrig', wo: -1, absender: { name: 'Traudel Wiesinger', amt: 'Köchin im Kabinettshaus', ort: 'Bonn' },
-    text: 'Es geht aufwärts, und jeder will etwas davon. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
+    text: 'Zum ersten Mal ist etwas übrig, und jeder will es haben. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
     sonst: 'Noch ist nichts übrig, aber alle reden schon davon, wer es bekommt. Auf dem Kabinettstisch steht ein Gugelhupf. Alle haben schon eine Gabel in der Hand.',
     // Unter 50 Geld in der Kasse ist nichts übrig, auch wenn die Wirtschaft wächst.
     gegen: { lage: 'kasseLeer', ab: 0.5 }, anzeichen: 'In Bonn wird darüber geredet, wem der Aufschwung gehört.', reift: null,

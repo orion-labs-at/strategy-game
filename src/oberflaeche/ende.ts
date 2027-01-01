@@ -13,6 +13,8 @@ const komma = (n: number): string => (Math.round(n * 10) / 10).toFixed(1).replac
 const prozent = (n: number): string => `${komma(zehntelProzent(n))} %`;
 /** Pause zwischen zwei ausgezählten Bezirken in Millisekunden */
 const TAKT = 1100;
+/** Wer verliert und nichts zum Zurückgehen hat, soll wissen, warum der Knopf fehlt. */
+const KEIN_STAND = 'Von dieser Partie gibt es keinen früheren Stand, zu dem du zurück könntest.';
 /** Was nach der letzten Stimme oder nach dem Sturz dasteht: unter dem Ergebnis, rechts daneben und als Knöpfe am unteren Rand */
 interface Abschluss { mitte: (Node | null)[]; rechts: (Node | null)[]; fuss: (Node | null)[] }
 
@@ -154,7 +156,7 @@ export class Ende {
     const zeile = (z: Warumzeile): HTMLElement => z.posten?.length ? el('li', { class: 'auf' }, el('details', {}, el('summary', {}, ...inhalt(z)), el('ul', {}, ...z.posten.map(zeile)))) : el('li', { class: z.art && z.art !== 'grund' ? 'neben' : '' }, ...inhalt(z));
     return [
       el('div', {}, el('h2', {}, 'So kam das Ergebnis zustande'), el('ul', { class: 'rechnung' }, ...w.zeilen.map(zeile), el('li', { class: 'summe' }, el('span', {}, 'Zusammen'), el('b', {}, prozent(w.anteil))))),
-      w.kurve.length > 2 ? el('div', { class: 'verlauf' }, el('h2', {}, 'Deine Zustimmung bis zur Wahl'), kurve(w), w.wendepunkte.length ? el('ol', {}, ...w.wendepunkte.map(x => el('li', {}, el('span', {}, el('time', {}, x.datum), ` ${x.text}`), el('b', { class: x.um < 0 ? 'nein' : 'ja', title: 'Zustimmung davor und danach' }, `von ${ganzeProzent(x.von)} auf ${ganzeProzent(x.nach)} %`)))) : null) : null,
+      w.kurve.length > 2 ? el('div', { class: 'verlauf' }, el('h2', {}, 'Deine Zustimmung bis zur Wahl'), kurve(w), w.wendepunkte.length ? el('ol', {}, ...w.wendepunkte.map(x => el('li', {}, el('span', {}, el('time', {}, x.datum), ` ${x.text}`), el('b', { class: x.um < 0 ? 'nein' : 'ja', title: 'Zustimmung davor und danach' }, `von ${ganzeProzent(x.von)} auf ${ganzeProzent(x.nach)} %`)))) : null, w.wendepunkte.length ? el('p', { class: 'klein' }, 'Die Zahlen zählen alles, was in diesen Wochen geschah, nicht nur das Genannte.') : null) : null,
     ];
   }
 
@@ -172,7 +174,7 @@ export class Ende {
     if (!ende) return { mitte: [el('p', {}, 'Im freien Spiel bleibst du trotzdem im Amt.'), this.titel()], rechts: this.rechnung(), fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren')] };
     const groesste = Math.max(1, ...ende.gruende.map(([, n]) => Math.abs(n))), abgewaehlt = ende.art === 'abgewaehlt', { startwert } = leitstand.lage, w = this.abend, frueh = abgewaehlt && w && w.noetig - w.anteil >= WAHL.klar ? jahrDavor(startwert, ende.monat) : null, zurueck = frueh ?? rettung(startwert, ende.monat), weiter = abgewaehlt && this.abend?.gegner?.weiter, sturz = leitstand.gegner?.nachSturz, fehler = el('p', { class: 'nein', role: 'alert' });
     return {
-      mitte: [el('p', {}, ende.text), this.kabinett(), ...abgewaehlt ? [this.gegenseite(), this.lehre()] : [sturz ? el('p', {}, sturz) : null], this.titel(), fehler],
+      mitte: [el('p', {}, ende.text), this.kabinett(), ...abgewaehlt ? [this.gegenseite(), this.lehre()] : [sturz ? el('p', {}, sturz) : null], this.titel(), zurueck ? null : el('p', {}, KEIN_STAND), fehler],
       rechts: abgewaehlt ? this.rechnung() : [ende.gruende.length ? el('ul', { class: 'schuld' }, ...ende.gruende.map(([text, n]) => el('li', {}, el('span', {}, text), el('span', { class: 'messer' }, el('i', { class: 'b-nein', style: `width:${Math.abs(n) / groesste * 100}%` })), el('b', { class: 'nein' }, `−${komma(Math.abs(n))}`)))) : null],
       fuss: [
         zurueck ? el('button', { class: 'taste haupt', title: `Lädt den Stand „${PLATZNAME[zurueck.platz]}“`, onclick: () => { fehler.textContent = leitstand.ladePlatz(zurueck.platz) ?? ''; } }, frueh ? `Ein Jahr zurück, in den ${frueh.eintrag.spieldatum}` : `Zurück zum ${zurueck.eintrag.spieldatum}`) : null,

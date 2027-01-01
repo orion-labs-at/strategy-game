@@ -79,6 +79,8 @@ export class Berater {
   private readonly bild = beraterinbild(BERATERIN.name);
   private readonly inhalt = el('div', { class: 'notiz' });
   private stand = '';
+  /** Warum der letzte Klick nichts bewirkt hat. Im nächsten Monat ist das vergessen. */
+  private warum = { text: '', monat: -1 };
   private zu = false;
   private zettel: Merkzettel | null = null;
   /** Räte und Erklärungen, die gerade dastehen. Der nächste kommt durch die Schlange, sonst lösen sie sich ab, bevor sie jemand gelesen hat. */
@@ -136,18 +138,19 @@ export class Berater {
     // Hat sie nichts zu sagen, gehört der Platz der Karte. Nur was eilt, holt sie zurück.
     if (kurz && !neu && !schritt && !raete.length && !wahl && !not?.eilt) { this.kasten.hidden = true; this.stand = ''; return; }
     this.kasten.hidden = false;
-    const stand = JSON.stringify([lage.startwert, spruch, this.zu, neu && [neu.nr, neu.text(b)], wahl?.in, wahl?.text, schritt && [schritt.nr, schritt.text(b), z.fertig.length], not, zeige.map(r => [r.text, r.grund, r.fehlt])]);
+    const warum = this.warum.monat === lage.zeit.monat ? this.warum.text : '', stand = JSON.stringify([lage.startwert, spruch, warum, this.zu, neu && [neu.nr, neu.text(b)], wahl?.in, wahl?.text, schritt && [schritt.nr, schritt.text(b), z.fertig.length], not, zeige.map(r => [r.text, r.grund, r.fehlt])]);
     if (stand === this.stand) return;
     this.stand = stand;
     this.kasten.classList.toggle('zu-klein', this.zu);
     if (this.zu) { this.kasten.replaceChildren(el('button', { class: 'beraterknopf', title: `${BERATERIN.name} hat einen Rat für dich`, 'aria-label': 'Rat aufklappen', onclick: () => this.klappe(false) }, this.bild)); return; }
     const merk = (document.activeElement as HTMLElement | null)?.dataset?.merk;
     this.inhalt.replaceChildren(...echte([
-      wahl ? el('p', { class: `wahlstand ${wahl.fehlt ? 'fehlt' : 'reicht'}` }, zeichen('wahl', 17), el('span', {}, el('b', {}, wahl.in ? wahl.in === 1 ? 'Wahl nächsten Monat. ' : `Wahl in ${wahl.in} Monaten. ` : 'Diesen Monat ist Wahl. '), wahl.text.replaceAll(' %', '\u00a0%'))) : null,
+      wahl ? el('p', { class: `wahlstand ${wahl.fehlt ? 'fehlt' : wahl.dann !== null ? 'faellt' : 'reicht'}` }, zeichen('wahl', 17), el('span', {}, el('b', {}, wahl.in ? wahl.in === 1 ? 'Wahl nächsten Monat. ' : `Wahl in ${wahl.in} Monaten. ` : 'Diesen Monat ist Wahl. '), wahl.text.replaceAll(' %', '\u00a0%'))) : null,
       neu ? this.karte(neu.nr, 'Neu', titelVon(neu, b), neu.text(b), () => { this.hake(neu.nr); neu.hin(b); }, ['Verstanden', () => this.hake(neu.nr)]) : null,
       !neu && schritt ? this.karte(schritt.nr, kurz ? KURZ.includes(schritt) ? `Schritt ${KURZ.indexOf(schritt) + 1} von ${KURZ.length}` : 'Das machst du selbst' : `Schritt ${EINFUEHRUNG.indexOf(schritt) + 1} von ${EINFUEHRUNG.length}`, titelVon(schritt, b), schritt.text(b), () => schritt.hin(b), ['Überspringen', () => this.hake(schritt.nr)]) : null,
       not ? this.sorge(not) : null,
       ...(!zeige.length && not?.selbst ? [not.selbst] : zeige).map((r, i) => this.rat(r, i)),
+      warum ? el('p', { class: 'achtung', role: 'alert' }, warum) : null,
       !neu && !schritt && !raete.length && !spruch && !not ? el('p', { class: 'leise' }, SORGE.ruhig) : null,
       spruch ? el('p', { class: 'spruch' }, spruch) : null,
       !neu && schritt ? el('button', { class: 'verweis schluss', 'data-merk': 'schluss', onclick: () => { z.vorbei = true; this.sichere(); this.male(true); } }, 'Einführung beenden') : null,
@@ -180,12 +183,12 @@ export class Berater {
   }
 
   private rat(r: Beratung, i: number): HTMLElement {
-    const { leitstand } = this, { ziel, aktion } = r, tu = (name: string, f: () => void): [string, () => void] => [name, () => { f(); this.male(true); }];
+    const { leitstand } = this, { ziel, aktion } = r, tu = (name: string, f: () => void): [string, () => void] => [name, () => { this.warum.text = ''; f(); this.male(true); }];
     // Was sich mit einem Klick erledigen lässt, ohne dass etwas zu entscheiden bliebe. Gesetze gehören ins Büro, Besuche auch, außer die Gegenseite redet dort.
     const sofort = aktion?.art === 'handelsregel' || aktion?.art === 'steuer' ? tu('So machen', () => { leitstand.tue(aktion); })
       : r.fehlt ? null : aktion?.art === 'besuch' && gegner(leitstand)?.reise.some(x => x.offen && x.bezirk === aktion.bezirk) ? tu(fuelle(GEGNERRAHMEN.hinfahren, { ort: leitstand.lage.staat.bezirke[aktion.bezirk].name, kosten: leitstand.spiel.politik().besuch.kosten }), () => { leitstand.tue(aktion); })
       : aktion?.art === 'raeumeStadt' ? tu('Alles räumen', () => { if (ziel?.art === 'raeumen') leitstand.zeigeFeld(ziel.feld); leitstand.tue(aktion); })
-      : ziel?.art === 'bauen' && ziel.feld >= 0 ? tu('Hier bauen', () => { leitstand.baueGleich(ziel.typ, ziel.feld); }) : null;
+      : ziel?.art === 'bauen' && ziel.feld >= 0 ? tu('Hier bauen', () => { this.warum = { text: leitstand.baueGleich(ziel.typ, ziel.feld) ?? '', monat: leitstand.lage.zeit.monat }; }) : null;
     return el('article', { class: r.dringend ? 'dringend' : '' }, el('strong', {}, r.dringend ? el('i', { class: 'eilt' }, 'Eilt') : null, r.text), el('p', {}, r.grund), r.fehlt ? el('p', { class: 'achtung' }, r.fehlt) : null,
       ziel || sofort ? el('div', { class: 'reihe' },
         ziel ? el('button', { class: `taste${i || r.fehlt ? '' : ' haupt'}`, 'data-merk': `r-${i}`, onclick: () => leitstand.zeigeRat(r) }, 'Zeig es mir') : null,

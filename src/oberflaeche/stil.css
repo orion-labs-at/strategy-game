@@ -258,8 +258,8 @@ body.karte-gross #oberflaeche > :not(.lagekarte, .kopf) { visibility: hidden; }
 .notiz strong { display: block; font-size: 1.5rem; line-height: 1.25; }
 .notiz p { margin-top: 3px; font-size: 1.3rem; color: #c7d2ca; } .notiz p.achtung { color: var(--gelb); }
 .notiz .eilt { margin-right: 6px; padding: 0 6px; border: 1.5px solid var(--rot); border-radius: 3px; font: 700 1.1rem/1.4 var(--fernschreiber); color: var(--rot); vertical-align: 1px; }
-.notiz .wahlstand { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; padding: 5px 8px; border-left: 4px solid var(--messing); background: rgba(8, 16, 16, 0.35); line-height: 1.3; color: var(--text); } .wahlstand.fehlt { border-color: var(--rot); } .wahlstand.reicht { border-color: #7fae5e; } .wahlstand .zeichen { color: var(--messing); }
-.notiz .spruch { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--linie); font: italic 400 1.4rem/1.35 var(--serifen); color: var(--text); } .notiz .reihe { margin-top: 8px; } .notiz .schluss { margin-top: 9px; font-size: 1.2rem; color: var(--leise); }
+.notiz .wahlstand { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; padding: 5px 8px; border-left: 4px solid var(--messing); background: rgba(8, 16, 16, 0.35); line-height: 1.3; color: var(--text); } .wahlstand.fehlt { border-color: var(--rot); } .wahlstand.reicht { border-color: #7fae5e; } .wahlstand.faellt { border-color: var(--gelb); } .wahlstand .zeichen { color: var(--messing); }
+.notiz .spruch { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--linie); font: italic 400 1.4rem/1.35 var(--serifen); color: var(--text); } /* Der Text darf länger werden als der Platz, der Knopf bleibt stehen. */ .notiz .reihe { position: sticky; bottom: 0; z-index: 1; margin-top: 4px; padding: 5px 0; background: var(--pult); } .notiz .schluss { margin-top: 9px; font-size: 1.2rem; color: var(--leise); }
 .berater.zu-klein { width: auto; background: none; border: 0; box-shadow: none; } .beraterknopf { display: block; background: none; border: 0; } .beraterknopf:hover .portraet { transform: rotate(0); }
 
 /* ---------- Depeschen ---------- */

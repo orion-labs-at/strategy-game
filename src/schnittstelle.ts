@@ -552,6 +552,9 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     if (plan?.fuer !== fuer) plan = { fuer, v: vorschau(p, SPIELER) };
     return plan.v;
   };
+  /** Die Beraterin fragt bei jedem Bild, der Blick bis zum Wahltag kostet aber ein paar Millisekunden. Neu gerechnet wird wie oben, nur halb so oft. */
+  let rat: { fuer: string; wahl?: Wahlstand | null; sorge?: Sorge | null } = { fuer: '' };
+  const gemerkt = (): typeof rat => { const fuer = `${p.takt >> 3}/${befehle}/${p.kartenstand}`; return fuer === rat.fuer ? rat : rat = { fuer }; };
 
   return {
     karte: () => ({
@@ -563,8 +566,12 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
     bauplaetze: typ => Array.from({ length: FELDER }, (_, f) => f).filter(f => p.besitz[f] === SPIELER && !standortProblem(p, SPIELER, typ, f)),
     bestesFeld: typ => besterPlatz(p, SPIELER, typ),
     politik: () => politikAnsicht(p),
-    wahlstand: () => wahlstand(p, p.staaten[SPIELER]),
-    sorge: () => { const x = sorge(p), selbst = x && mithilfe(p, x, [...raete(), ...merk.alle]); return selbst ? { ...x!, selbst } : x; },
+    wahlstand: () => { const x = gemerkt(); return x.wahl === undefined ? x.wahl = wahlstand(p, p.staaten[SPIELER]) : x.wahl; },
+    sorge: () => {
+      const da = gemerkt();
+      if (da.sorge === undefined) { const x = sorge(p), selbst = x && mithilfe(p, x, [...raete(), ...merk.alle]); da.sorge = selbst ? { ...x!, selbst } : x; }
+      return da.sorge;
+    },
     wahlabend: nuechtern => wahlabend(p, nuechtern),
     staedte: () => stadtstaende(p),
     weltkarte,
@@ -639,7 +646,7 @@ export function neuesSpiel(startwert: number, profil: Profil = profilVon('westde
       if (!e.ok) return e;
       p = e.partie;
       merk = { fuer: '', alle: [], liste: [], nach: 0 };
-      plan = null;
+      plan = null; rat = { fuer: '' };
       rest = 0;
       pause = true;
       return { ok: true };

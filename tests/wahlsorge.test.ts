@@ -409,11 +409,22 @@ describe('Was im Kabinett still passiert ist', () => {
       t.steuern.verbrauch = ueblich + um; t.steuerAb.verbrauch = 0; t.kabinett!.hand = s.kabinett!.hand; y.richtlinien = []; y.abgabe = 'machDu'; y.kraft = 36; t.geld = 2000; t.vorrat.nahrung = 600;
       woche();
       expect([y.frage?.aktion, fragtNebenbei(y), t.steuern.verbrauch]).toEqual([{ art: 'steuer', was: 'verbrauch', satz: ueblich }, true, ueblich + um]);
-      expect(kabinett(q)!.blase!.text).toMatch(/Sagst du einen Monat lang nichts, mache ich es so\.$/);
+      expect(kabinett(q)!.blase!.text).toMatch(/Sagst du zwei Monate lang nichts, mache ich es so\.$/);
       if (nein) expect(fuehreAus(q, 0, { art: 'ministerfrage', amt: 'finanzen', ja: false }).ok).toBe(true);
       q.takt += 2 * schritteProMonat(q); t.geld = 2000; y.kraft = 36;
       woche();
       expect(t.steuern.verbrauch).toBe(nein ? ueblich + um : ueblich);
+    }
+    // Schweigen heißt nur so lange Ja, wie du nichts anderes bestimmst: weder gegen deine Richtlinie noch gegen dein Wort im Land.
+    for (const fest of [true, false]) {
+      const [q, t] = ruhe(), y = t.kabinett!.stuehle.finanzen!, m = monat(q);
+      Object.assign(y, { richtlinien: [], abgabe: 'machDu', kraft: 36, frage: { aktion: { art: 'steuer', was: 'verbrauch', satz: ueblich + STEUERREGEL.schritt }, text: '', grund: '', geld: 0, bis: m + 1 } });
+      t.steuern.verbrauch = ueblich; t.steuerAb.verbrauch = 0; t.politik.versprechen = null;
+      if (fest) expect([fuehreAus(q, 0, { art: 'richtlinie', amt: 'finanzen', was: 'steuernFest', an: true }).ok, y.frage]).toEqual([true, null]);
+      else t.politik.versprechen = { was: 'keineSteuer', bis: m + 12, stand: 0, wahl: false };
+      q.takt += 2 * schritteProMonat(q);
+      kabinettWoche(q, t, 1, a => fuehreAus(q, 0, a));
+      expect(t.steuern.verbrauch).toBe(ueblich);
     }
     const a = s.amtszeit;
     delete s.amtszeit;

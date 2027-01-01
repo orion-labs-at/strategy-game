@@ -49,12 +49,12 @@ export class Depeschen {
     const { leitstand } = this, { lage } = leitstand, name = (nr: number) => `${lage.startwert}/${nr}`, neu = leitstand.entlastet ? [] : fasseZusammen(lage.meldungen.slice(-GRUPPIERT).filter(m => lage.zeit.monat - m.monat <= BLEIBT)).slice(-ZEIGE).filter(m => !this.weg.has(name(m.nr)));
     // Wer ohne die Staatssekretärin spielt, bekommt die Hilfe hier. Mit ihr stünde sie doppelt da.
     if (this.prueft(this.letzte === '')) this.kauf = leitstand.imLand && !leitstand.einstellungen.berater && !lage.ende ? einkaufshilfe(leitstand) : null;
-    const not = this.not();
-    const stand = `${lage.startwert}:${neu.map(m => m.nr)}:${this.kauf?.text ?? ''}:${not.map(x => x.nr)}|${neu.map(m => m.mal)}`;
+    const not = this.not(), fehler = this.weg.has('speicher') ? null : leitstand.speicherfehler;
+    const stand = `${lage.startwert}:${neu.map(m => m.nr)}:${this.kauf?.text ?? ''}:${not.map(x => x.nr)}:${fehler ? 'speicher' : ''}|${neu.map(m => m.mal)}`;
     if (stand === this.letzte || this.gedrueckt()) return;
     const bekannt = new Set(this.letzte.split('|')[0].split(/[:,]/).slice(1));
     this.letzte = stand;
-    this.liste.replaceChildren(...not.map(x => this.notruf(x)), ...neu.map(m => el('li', { class: `${m.art}${bekannt.has(String(m.nr)) ? '' : ' neu'}` },
+    this.liste.replaceChildren(...not.map(x => this.notruf(x)), ...fehler ? [el('li', { class: 'warnung' }, el('button', { title: 'Weglegen', onclick: () => { this.weg.add('speicher'); this.aktualisiere(); } }, fehler))] : [], ...neu.map(m => el('li', { class: `${m.art}${bekannt.has(String(m.nr)) ? '' : ' neu'}` },
       el('button', { title: m.feld >= 0 ? 'Zum Ort springen' : 'Weglegen', onclick: () => { if (m.feld >= 0) leitstand.zeigeFeld(m.feld); else { this.weg.add(name(m.nr)); this.aktualisiere(); } } },
         el('time', {}, datum(m.monat)), m.mal > 1 ? `${m.mal} mal ${m.text}` : m.text))), ...this.kauf ? [this.hilfe(this.kauf)] : []);
   }

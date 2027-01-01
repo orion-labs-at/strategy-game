@@ -373,7 +373,7 @@ function handle(b: Blick): void {
       nimm(b, w === 'stahl' ? 'strom' : KETTENGLIED[w] ?? w, { art: 'handelsregel', ware: w, regel }, fuerStrom ? 12 : 7, `${name} einkaufen`, grund, eilt, {}, 12);
     } else if (alt?.art === 'kaufen' && rein > 0.5 && !fuerStrom && !fuerLaeden && !eilt && !(w === 'nahrung' && wort.nahrung) && (w === 'nahrung' ? eigen.reicht.nahrung > 2 * R.brotSorge : w === 'kohle' ? eigen.winter < -10 : r.art === 'verkaufen' || s.geld < R.arm)) {
       const kostet = rein * einkaufspreis(p, w);
-      nimm(b, `handel ${w}`, { art: 'handelsregel', ware: w, regel: null }, kostet / 4 + 1, `Einkauf von ${name} beenden`, `Der Einkauf kostet ${Math.round(kostet)} Geld im Monat, und ${s.geld < R.arm ? 'die Kasse ist leer' : 'du hast jetzt selbst genug'}.`, false);
+      nimm(b, `handel ${w}`, { art: 'handelsregel', ware: w, regel: null }, kostet / 4 + 1, `Einkauf von ${s.amtszeit && w === 'gueter' ? 'Gütern' : name} beenden`, `Der Einkauf kostet ${Math.round(kostet)} Geld im Monat, und ${s.geld < R.arm ? 'die Kasse ist leer' : 'du hast jetzt selbst genug'}.`, false);
     } else if (r.art === 'verkaufen' && !(w === 'nahrung' && wort.nahrung) && alt?.art !== 'verkaufen' && alt?.art !== 'kaufen' && !(w === 'kohle' && winterNah(p) && eigen.winter > -10) && (nurAusfuhr ? s.vorrat[w] > 2 : s.vorrat[w] > r.schwelle + 12 && l.leistung(w) > 1)) {
       // Liegt Ernte herum, ärgert das auch die Bauern.
       const aerger = w === 'getreide' || w === 'vieh' ? 3 : 0;
@@ -423,7 +423,7 @@ function steuere(b: Blick): void {
   if (!best) return;
   const { name } = steuerwerte(best.was), aktion: Aktion = { art: 'steuer', was: best.was, satz: best.satz };
   if (voll) b.liste.push({ aktion, wert: best.wert, problem: 'steuer', text: `${name} auf ${best.satz} % senken`, grund: `In der Kasse liegen ${Math.floor(s.geld)} Geld, und jeden Monat kommt mehr dazu. Eine niedrigere Steuer kostet ${Math.round(best.geld)} im Monat und freut die Leute.`, dringend: false, kosten: {}, geld: 0 });
-  else b.liste.push({ aktion, wert: Math.min(3, best.wert), problem: 'kasse', text: `${name} auf ${best.satz} % heben`, grund: `${knapp ? `Nur ${Math.round(s.politik.bezahlt * 100)} von 100 Geld für die Gesetze sind da.` : s.geld < R.arm ? 'Die Kasse ist leer, und im Monat bleibt nichts übrig.' : 'Im Monat geht mehr hinaus, als hereinkommt. So ist die Kasse bald leer.'} Das bringt rund ${Math.round(best.geld)} Geld im Monat und kostet dich auf Dauer ${punkteText(-best.um)} Zustimmung.`, dringend: knapp || uebrig < -8, kosten: {}, geld: 0 });
+  else b.liste.push({ aktion, wert: Math.min(3, best.wert), problem: 'kasse', text: `${name} auf ${best.satz} % heben`, grund: `${knapp ? `Nur ${Math.round(s.politik.bezahlt * 100)} von 100 Geld für die Gesetze sind da.` : s.geld < R.arm ? 'Die Kasse ist leer, und im Monat bleibt nichts übrig.' : s.amtszeit && saldo(s.vormonat) >= 0 ? `Noch bleibt im Monat etwas übrig. Die neuen Gesetze kosten aber bald mehr, dann fehlen rund ${Math.max(1, Math.round(-uebrig))} Geld.` : 'Im Monat geht mehr hinaus, als hereinkommt. So ist die Kasse bald leer.'} Das bringt rund ${Math.round(best.geld)} Geld im Monat und kostet dich auf Dauer ${punkteText(-best.um)} Zustimmung.`, dringend: knapp || uebrig < -8, kosten: {}, geld: 0 });
 }
 
 /** Was ein schnelleres oder langsameres Land wert ist, in Punkten Zustimmung */

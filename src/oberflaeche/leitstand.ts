@@ -229,7 +229,10 @@ export class Leitstand {
   }
 
   /** Eine verlorene Partie überschreibt den letzten guten Stand nicht. Sonst gäbe es nach einer Niederlage kein Zurück. */
-  sichere(): string | null { return this.lage.ende ? null : speichere(selbsttaetig('auto', this.lage.startwert), this.spiel); }
+  sichere(): string | null { return this.lage.ende ? null : this.merke(selbsttaetig('auto', this.lage.startwert)); }
+  /** Warum das Spiel zuletzt nicht von selbst speichern konnte. Sonst merkt es niemand, bis der Stand fehlt. */
+  speicherfehler: string | null = null;
+  private merke(platz: Platz): string | null { return this.speicherfehler = speichere(platz, this.spiel); }
 
   private bild(t: number): void {
     const vergangen = Math.min(0.25, (t - this.letzteZeit) / 1000), vorher = this.lage.zeit.monat, laeuft = this.laeuft, gestreckt = this.spiel.krieg.tempo();
@@ -244,7 +247,7 @@ export class Leitstand {
       if (monat % (this.krieg.an ? AUTOSPEICHERN_KRIEG : AUTOSPEICHERN_MONATE) === 0) this.sichere();
       // Einen Monat vor der Wahl entsteht ein eigener Stand, damit sich der letzte Wahlkampf wiederholen lässt, und ein Jahr davor einer, von dem aus sich noch viel ändern lässt.
       const { staat, ende, startwert } = this.lage, { wahlIn } = staat;
-      if (this.imLand && !staat.frei && !ende && (wahlIn === 1 || wahlIn === WAHL.rueckstandAb && !imFeldzug(startwert))) speichere(wahlIn === 1 ? selbsttaetig('wahl', startwert) : 'jahr', this.spiel);
+      if (this.imLand && !staat.frei && !ende && (wahlIn === 1 || wahlIn === WAHL.rueckstandAb && !imFeldzug(startwert))) this.merke(wahlIn === 1 ? selbsttaetig('wahl', startwert) : 'jahr');
     }
 
     const k = this.kamera, ruhig = this.ruhig.matches;
@@ -427,6 +430,8 @@ export class Leitstand {
     if (!ziel) return;
     if (ziel.art !== 'staat') this.staat.schalte(false);
     this.geheZu(ziel, a?.art === 'antrag' ? { stufe: a.stufe } : a?.art === 'steuer' ? { satz: a.satz } : {});
+    // Der Knopf zum Hinfahren steht ganz unten auf dem Blatt.
+    if (a?.art === 'besuch') document.querySelector('.bu-besuch')?.scrollIntoView({ block: 'nearest' });
   }
 
   /** Fährt zur ersten Stadt eines Bezirks und wählt sie aus. Die Auskunft sagt dann, was dort fehlt, und das Baumenü liegt frei. */
