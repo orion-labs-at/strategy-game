@@ -75,6 +75,7 @@ export const RATFUNK: Readonly<Record<string, string>> = { sturm: '{g} stürmt {
 /** Das eine Gefecht, das du selbst führst: vorher, währenddessen und danach */
 export const GEFECHTSWORTE = {
   knopf: 'Ich führe selbst', einmal: 'Das gibt es in diesem Krieg nur einmal. Es zählt, wie es ausgeht.', mit: ['Mit dir kommen {a} Verbände. Drüben steht wohl einer, dazu die Wachen.', 'Mit dir kommen {a} Verbände. Drüben stehen wohl {b}, dazu die Wachen.'],
+  /** Wenn seine mit den Wachen so viele sind wie deine */ schwer: 'Das wird schwer, ihr seid kaum mehr als sie.',
   doch: 'Doch der General', los: 'Ab jetzt zählt es. Wer mittendrin geht, hat verloren.', gehen: 'Gefecht verlassen? Dann ist es verloren, und der Angriff auf {o} bricht ab.', zurueck: 'Zurück zur Karte',
   gewonnen: 'Auf der Karte kommt der Angriff auf {o} ein großes Stück voran. Was du verloren hast, fehlt dort auch.', verloren: 'Auf der Karte bricht der Angriff auf {o} ab. Was du verloren hast, fehlt dort auch.',
 } as const;

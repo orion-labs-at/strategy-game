@@ -37,12 +37,12 @@ export const KAMPF = {
   /** Tote unter Einwohnern in Tausend je Punkt Ortswert und Monat Kampf, beim Sturm so viel mehr */
   zivil: 0.12, zivilSturm: 4,
 };
-/** Selbst geführte Stadtschlacht: So weit zählen ihre Verluste, so viel Fortschritt bringt ein Sieg. Möglich ist sie zwischen `von` und `bis` */
+/** Selbst geführte Stadtschlacht: So weit zählen ihre Verluste, so viel Fortschritt bringt ein Sieg. Möglich ist sie zwischen `von` und `bis`, gefragt wird nur bis `FRAGEN.stadt.bis` */
 export const STADTSCHLACHT = {
-  anteil: 0.4, sieg: 50, von: 20, bis: 60,
+  anteil: 0.4, sieg: 50, von: 20, bis: 85,
   /** So viele Angreifer trägt der Stadtplan, und so viele wehren sich, wie sonst auch */ hoechstens: { infanterie: 4, panzer: 1, artillerie: 1 }, wehr: 4,
   /** Was ein Verband mitbringt: nie weniger Stärke als `mindestens`. Die Moral zählt halb, denn im Gefecht läuft man schneller davon, und nie unter `mut`. Wer schon viel erlebt hat, bleibt länger stehen */
-  /** Wie die Wachen und die Polizei des Orts heißen */ wache: 'Zollwache',
+  /** Wachen und Polizei des Orts. Auf der Karte zählen sie fast so viel wie ein Verband ohne Deckung, hier sitzen sie in Häusern. Damit gewinnt der General etwa so oft, wie die Stadt auch ohne Gefecht fiele */ wache: { name: 'Zollwache', staerke: 60 },
   mindestens: 20, moral: 0.5, erfahrung: 40, mut: 35,
 };
 /** Punkte im Monat oder je Ereignis. Im Kessel zählt, ob wenigstens die Hälfte ankommt, sonst drückt es ab `knapp` */

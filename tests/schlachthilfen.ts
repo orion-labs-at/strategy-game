@@ -13,13 +13,13 @@ const gib = (k: Schlacht, s: Seite, b: Befehl): boolean => { if (s === 0 || k.ge
 
 const ziele = (k: Schlacht, v: Verband, o: string): boolean => kaempft(v) && v.befehl === 'halten' && !v.weg.length && v.feuert < 0 && weitZu(k, v, ort(k, o)) > 4;
 /** Wege, Plätze für die Artillerie und wo man am Ende noch sucht. Jede Stadt hat ihre eigenen. */
-interface Ortskunde { gut: readonly string[]; kurz: readonly string[]; tor: readonly string[]; rohre: readonly string[]; platz: (k: Schlacht, uhu: Verband, feld: number) => string; suche: readonly string[]; igel: readonly string[]; sperre: readonly string[] }
+interface Ortskunde { gut: readonly string[]; kurz: readonly string[]; tor: readonly string[]; rohre: readonly string[]; platz: (k: Schlacht, uhu: Verband, feld: number) => string; suche: readonly string[]; igel: readonly string[]; sperre: readonly string[]; /** Was der Verteidiger nicht verlieren darf, bevor es um das Ziel geht */ wichtig: string }
 const ORTSKUNDE: Readonly<Record<string, Ortskunde>> = {
   wien: { gut: ['hafen', 'werk', 'halle', 'dom'], kurz: ['nordufer', 'brueckenkopf', 'dom'], tor: ['hafen', 'werk', 'tor', 'dom'], rohre: ['anger', 'kai'], platz: (_, uhu) => uhu.y < 9 ? 'anger' : 'kai', suche: ['dom', 'brueckenkopf', 'suedtor', 'burg', 'dom'],
-    igel: ['dom', 'domost', 'suedtor', 'brueckenkopf'], sperre: ['werk', 'werk', 'tor', 'tor'] },
+    igel: ['dom', 'domost', 'suedtor', 'brueckenkopf'], sperre: ['werk', 'werk', 'tor', 'tor'], wichtig: 'halle' },
   dreiwasser: { gut: ['anger', 'speicher', 'nordtor', 'zollamt'], kurz: ['anger', 'nordtor', 'zollamt'], tor: ['chaussee', 'gasthof', 'ufer', 'brueckenkopf', 'zollamt'], rohre: ['wiese', 'anger', 'chaussee'],
     platz: (k, uhu, feld) => ['wiese', 'anger', 'chaussee'].find(o => { const [x, y] = punkt(k, ort(k, o)); return weitZu(k, { x, y }, feld) <= ARTILLERIE.weit && weitZu(k, uhu, ort(k, o)) > 1; }) ?? 'anger', suche: ['zollamt', 'nordtor', 'markt', 'osttor', 'brueckenkopf'],
-    igel: ['zollamt', 'nordtor', 'markt', 'brueckenkopf'], sperre: ['speicher', 'speicher', 'nordtor', 'nordtor'] },
+    igel: ['zollamt', 'nordtor', 'markt', 'brueckenkopf'], sperre: ['speicher', 'speicher', 'nordtor', 'nordtor'], wichtig: 'brueckenkopf' },
 };
 const hier = (k: Schlacht): Ortskunde => ORTSKUNDE[k.stadt];
 const fuss = (k: Schlacht): Verband[] => k.verbaende.filter(v => v.seite === 0 && v.art !== 'artillerie' && kaempft(v));
@@ -91,7 +91,7 @@ const fuehrt: Skript = (k, s, m) => {
   for (const v of k.verbaende) if (v.seite === s && v.beschossen === k.takt) granaten.set(v.nr, [...granaten.get(v.nr) ?? [], k.takt].filter(t => k.takt - t < takte(12)));
   if (k.takt < m.seit) return;
   m.seit = k.takt + takte(4);
-  const leute = k.verbaende.filter(v => v.seite === s && kaempft(v)), { plan } = karteVon(k), kern = viertelNr(k, plan.ziel), halle = ort(k, plan.gleis.ort), feinde = k.gesehen[s].filter(e => e.art !== 'artillerie' && k.takt - e.takt < takte(20));
+  const leute = k.verbaende.filter(v => v.seite === s && kaempft(v)), { plan } = karteVon(k), kern = viertelNr(k, plan.ziel), halle = ort(k, hier(k).wichtig), feinde = k.gesehen[s].filter(e => e.art !== 'artillerie' && k.takt - e.takt < takte(20));
   const um = (o: { x: number; y: number }, r: number): number => feinde.filter(e => weit(e, o) <= r).length, wohin = (v: Verband): { x: number; y: number } => ({ x: punkt(k, v.ziel)[0], y: punkt(k, v.ziel)[1] }), nah = (v: Verband, f: number, r: number): boolean => weitZu(k, v, f) < r || v.weg.length > 0 && weitZu(k, wohin(v), f) < r;
   const darf = (v: Verband): boolean => k.takt - (schon.get(v.nr) ?? -999) > takte(12), schick = (art: 'zurueck' | 'umgehen', v: Verband | undefined, ziel?: number): boolean => { if (!v || !gib(k, s, { art, verbaende: [v.nr], ziel })) return false; schon.set(v.nr, k.takt); return true; };
   if (k.anteil[kern] <= 60 && schick('zurueck', leute.filter(v => v.moral < 42 && k.takt - Math.max(v.getroffen, v.beschossen) < takte(3) && v.befehl !== 'zurueck' && darf(v)).sort((a, b) => a.moral - b.moral)[0])) return;
@@ -100,7 +100,7 @@ const fuehrt: Skript = (k, s, m) => {
     if (f !== undefined && schick('umgehen', v, f)) { granaten.delete(v.nr); return; }
   }
   const frei = leute.filter(v => !v.weg.length && v.feuert < 0 && k.takt - v.getroffen > takte(5) && v.moral >= 48 && darf(v) && !um(v, 9)), naechster = (f: number, ab: number): Verband | undefined => frei.filter(v => weitZu(k, v, f) > ab).sort((a, b) => weitZu(k, a, f) - weitZu(k, b, f))[0];
-  /* Fällt der Bahnhof, sind alle abgeschnitten. */
+  /* Fällt in Wien der Bahnhof, sind alle abgeschnitten. In Dreiwasser kommt man über die Brücke von der Seite. */
   if (feinde.filter(e => viertelVon(k, feldVon(k, e)) === viertelNr(k, plan.gleis.viertel) || weitZu(k, e, halle) <= 14).length >= 2 && k.anteil[kern] < 5 && leute.length > 2 && leute.filter(v => nah(v, halle, 9)).length < 3 && schick('umgehen', naechster(halle, 9), halle)) return;
   const drin = feinde.find(e => viertelVon(k, feldVon(k, e)) === kern), dort = drin ? feldVon(k, drin) : ort(k, plan.kern);
   if ((k.anteil[kern] > 5 || drin) && schick('umgehen', naechster(dort, 6), dort)) return;

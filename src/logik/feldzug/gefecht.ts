@@ -2,7 +2,7 @@
  * Die Naht zur Stadtschlacht: Wer um die Stadt kämpft, steht im Gefecht auf dem Plan, und was dort verloren geht, fehlt danach hier.
  * Einmal je Krieg, und es zählt das erste Ergebnis. Wer mittendrin geht, hat verloren. Deshalb merkt sich der Feldzug den Anfang, nicht erst das Ende.
  */
-import { KAMPF, MORAL, STADTSCHLACHT as S, WAFFEN } from '../../werte/feldzug';
+import { MORAL, STADTSCHLACHT as S, WAFFEN } from '../../werte/feldzug';
 import { nachname } from '../../werte/feldzugtexte';
 import { MORAL as GEFECHTSMORAL } from '../../werte/schlacht';
 import { klemme } from '../felder';
@@ -33,7 +33,7 @@ export const schlachtort = (f: Feldzug): number => f.kaempfe.find(k => schlachtM
 
 /** Womit das Gefecht beginnt. Gleiche Lage, gleiches Gefecht: Der Startwert hängt nur am Krieg und am Ort, nicht an der Stunde. Die Wachen, die auf der Karte zählen, stehen auch hier. Ist die Stadt abgeschnitten, kommt kein Zug. */
 export function gefechtsauftrag(f: Feldzug, o: number, selbst?: Seite): Gefechtsauftrag {
-  const { id, wert } = ort(f, o), wache = { art: 'infanterie' as const, name: S.wache, staerke: Math.round(100 * KAMPF.wache * wert / WAFFEN.infanterie.abwehr) };
+  const { id } = ort(f, o), wache = { art: 'infanterie' as const, ...S.wache };
   const [an, wehr] = kaempfer(f, o).map((l, s) => l.map(v => ({ art: v.art, name: v.name, staerke: Math.round(frisch(v)), moral: Math.round(klemme(GEFECHTSMORAL.start + S.moral * (v.moral - MORAL.start) + S.erfahrung * v.erfahrung + s * GEFECHTSMORAL.boden, S.mut, 100)) })));
   return { startwert: Math.floor(wuerfel(f.startwert, o, 1954) * 2 ** 31), stadt: id, truppen: [an, [...wehr, wache]], general: nachname(f.generaele[0].id), ...selbst !== undefined && { selbst }, ...!verbunden(f, 1)[o] && { ohneZug: true } };
 }

@@ -2,7 +2,7 @@
 import { FRAGEN, NACHSCHUB, RUESTUNG, WILLE } from '../../werte/feldzug';
 import { klemme } from '../felder';
 import { angebot, unterschreibe } from './frieden';
-import { beginneGefecht, schlachtMoeglich } from './gefecht';
+import { beginneGefecht, schlachtMoeglich, schlachtort } from './gefecht';
 import { planVon, plaeneVon } from './general';
 import { nimm, weiche } from './kampf';
 import { aussicht } from './kraft';
@@ -17,14 +17,17 @@ export function naechsteFrage(f: Feldzug, s: Seite): Offen | null {
   if (f.frieden) return null;
   const meine = f.fragen.filter(x => x.seite === s), wieoft = (id: Frageart): number => meine.filter(x => x.id === id).length, frage = (id: Frageart, mehr?: Partial<Offen>): Offen => ({ id, ab: f.takt, ...mehr }), letzte = meine.at(-1);
   if (!f.takt && !wieoft('kriegsrat')) return frage('kriegsrat');
+  const gefragt = (o: number): boolean => meine.some(x => x.id === 'stadt' && x.ort === o), selbst = s ? -1 : schlachtort(f), voll = meine.length - wieoft('frieden') >= FRAGEN.hoechstens;
+  /* Selbst führen geht nur einmal und nur ein paar Tage lang. Darauf wartet der General nicht. */
+  if (selbst >= 0 && !voll && !gefragt(selbst)) return frage('stadt', { ort: selbst });
   if (letzte && f.takt - letzte.takt < monate(FRAGEN.abstand)) return null;
   const a = angebot(f, s), angebote = meine.filter(x => x.id === 'frieden'), zuletzt = angebote.at(-1);
   /* Rät auch der General zum Weiterkämpfen, fragt er mit demselben Angebot nicht ein drittes Mal. Der Tisch steht trotzdem offen. */
   if (a && (a.rat || angebote.filter(x => x.war === a.was).length < FRAGEN.umsonst) && (!zuletzt || f.takt - zuletzt.takt >= monate(FRAGEN.frieden) || zuletzt.war !== a.was)) return frage('frieden', { war: a.was });
-  if (meine.length - wieoft('frieden') >= FRAGEN.hoechstens) return null;
+  if (voll) return null;
   const st = FRAGEN.stadt, k = f.kaempfe.find(x => x.von === s && (ort(f, x.ort).boden === 'stadt' || ort(f, x.ort).haupt) && x.fortschritt >= st.von && x.fortschritt < st.bis && inOrt(f, x.ort).length > 0);
   /* Dieselbe Stadt, dieselbe Frage: Beim zweiten Mal führt er den Angriff, ohne zu fragen. */
-  if (k && wieoft('stadt') < st.mal && !meine.some(x => x.id === 'stadt' && x.ort === k.ort)) return frage('stadt', { ort: k.ort });
+  if (k && wieoft('stadt') < st.mal && !gefragt(k.ort)) return frage('stadt', { ort: k.ort });
   if (!wieoft('reserven') && !f.buch.rueckwille[s].ruestung && f.takt > monate(FRAGEN.reserven.ab) && armee(f, s) < FRAGEN.reserven.unter * schaetzung(f, s)) return frage('reserven');
   const n = FRAGEN.nachstoss, m = f.meldungen.filter(x => x.was === 'genommen' && x.wer === s && ort(f, x.ort).heimat !== s).at(-1);
   return m && f.takt - m.takt < monate(n.bis) && ort(f, m.ort).wert >= n.wert && wieoft('nachstoss') < n.mal ? frage('nachstoss', { ort: m.ort }) : null;

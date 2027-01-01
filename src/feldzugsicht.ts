@@ -218,14 +218,14 @@ export interface Angriffsvorschau {
 export interface Gelegenheit {
   ort: number; name: string;
   /** Der Knopf, was er heißt und wer dabei wäre. Seine Zahl ist geschätzt */
-  knopf: string; folge: string; satz: string; wir: number; die: number;
+  knopf: string; folge: string; satz: string; wir: number; die: number; /** Mit den Wachen sind sie so viele wie ihr */ schwer: boolean;
   /** Erst senden, wenn es wirklich losgeht, also nach Besprechung und Aufstellung. Danach gibt es kein zweites Mal */
   befehl: Feldzugbefehl;
 }
 export function gelegenheit(p: Partie): Gelegenheit | null {
   const f = feldzugVon(p), o = f ? schlachtort(f) : -1; if (!f || o < 0) return null;
-  const wir = kaempfer(f, o)[0].length, die = schaetze(f, o, inOrt(f, o, 1).length);
-  return { ort: o, name: ortsname(f, o), knopf: GEFECHTSWORTE.knopf, folge: GEFECHTSWORTE.einmal, satz: fuelle(GEFECHTSWORTE.mit[die > 1 ? 1 : 0], { a: zahlwort(wir).toLowerCase(), b: zahlwort(die).toLowerCase() }), wir, die, befehl: { art: 'selbst', ort: o } };
+  const G = GEFECHTSWORTE, wir = kaempfer(f, o)[0].length, die = schaetze(f, o, inOrt(f, o, 1).length), schwer = wir <= die + 1;
+  return { ort: o, name: ortsname(f, o), knopf: G.knopf, folge: G.einmal, satz: `${fuelle(G.mit[die > 1 ? 1 : 0], { a: zahlwort(wir).toLowerCase(), b: zahlwort(die).toLowerCase() })}${schwer ? ` ${G.schwer}` : ''}`, wir, die, schwer, befehl: { art: 'selbst', ort: o } };
 }
 /** Womit `neueSchlacht` aus `schlachtsicht` dieses Gefecht aufbaut. Du greifst an. Gleiche Lage, gleiches Gefecht */
 export const gefechtFuer = (p: Partie): Gefechtsauftrag | null => { const f = feldzugVon(p), o = f ? schlachtort(f) : -1; return f && o >= 0 ? gefechtsauftrag(f, o, 0) : null; };
@@ -404,8 +404,8 @@ export function haeltAn(p: Partie, mitreden: Mitreden): boolean {
   const f = feldzugVon(p), q = f && kriegsfrage(p); if (!f) return false;
   return !!q && (q.id === 'kriegsrat' || q.id === 'frieden' || mitreden !== 'wenig') || !!f.vorschlag && mitreden === 'viel';
 }
-/** 1 normal, 3 gestreckt: solange du etwas führst */
-export function kriegstempo(p: Partie): 1 | 3 { const f = feldzugVon(p); return f && (f.auftrag >= 0 || f.stufen.some(s => s !== 'machDu')) ? KRIEGSTEMPO : 1; }
+/** 1 normal, 3 gestreckt: solange du etwas führst oder gerade selbst führen könntest */
+export function kriegstempo(p: Partie): 1 | 3 { const f = feldzugVon(p); return f && (f.auftrag >= 0 || schlachtort(f) >= 0 || f.stufen.some(s => s !== 'machDu')) ? KRIEGSTEMPO : 1; }
 
 /** So viel ist ein Ort im Schnitt wert */
 const EIN_ORT = OSTWALD.orte.reduce((n, o) => n + o.wert, 0) / OSTWALD.orte.length;

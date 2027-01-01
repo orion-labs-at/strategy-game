@@ -138,7 +138,8 @@ export function laufe(f: Feldzug): void {
   if (imGefecht(f)) beendeGefecht(f);
   if (f.takt % ZEIT.denkt === 0) fuehreDeine(f); else if (f.takt % ZEIT.denkt === ZEIT.denkt / 2) fuehreSeine(f);
   schritt(f);
-  if (f.takt % ZEIT.denkt === 0 && !f.offen) { const q = naechsteFrage(f, 0); if (q) f.offen = q; }
+  const o = schlachtort(f);
+  if ((f.takt % ZEIT.denkt === 0 || o >= 0) && !f.offen) { const q = naechsteFrage(f, 0); if (q) f.offen = q; }
   /* Wer nicht gefragt wird, erfährt wenigstens einmal über Funk, dass er hier selbst führen kann. */
-  const o = schlachtort(f); if (o >= 0 && !f.meldungen.some(m => m.was === 'vorDerStadt')) melde(f, 'vorDerStadt', o, 0);
+  if (o >= 0 && !f.meldungen.some(m => m.was === 'vorDerStadt')) melde(f, 'vorDerStadt', o, 0);
 }

@@ -8,9 +8,9 @@ import { plane } from '../src/logik/schlacht/befehle';
 import { feldVon, karteVon, ort, punkt, viertelNr, viertelVon, weit, weitZu } from '../src/logik/schlacht/feld';
 import { imGefecht, istSichtbar, kaempft, sekunde, takte } from '../src/logik/schlacht/lage';
 import { drueben, naechsterSchritt } from '../src/logik/schlacht/plan';
-import { darfSchutt, offen } from '../src/logik/schlacht/wege';
-import { ARTILLERIE, SCHLACHT, UEBLICH, WENDE } from '../src/werte/schlacht';
-import { WIEN } from '../src/werte/schlachtstadt';
+import { darfSchutt, kostenfeld, offen, suche } from '../src/logik/schlacht/wege';
+import { ARTILLERIE, BODEN, SCHLACHT, UEBLICH, WENDE, type Ankunft } from '../src/werte/schlacht';
+import { DREIWASSER, STAEDTE, WIEN } from '../src/werte/schlachtstadt';
 import * as TEXTE from '../src/werte/schlachttexte';
 import { spiele } from './schlachthilfen';
 
@@ -346,13 +346,48 @@ describe('Stadtschlacht: General', () => {
   });
 });
 
+describe('Stadtschlacht: Dreiwasser', () => {
+  const inf = (n: number, wer: string, staerke = 90): Ankunft[] => Array.from({ length: n }, (_, i) => ({ art: 'infanterie', name: `${wer} ${i}`, staerke })), panzer: Ankunft = { art: 'panzer', name: 'Panzer', staerke: 90 }, rohr: Ankunft = { art: 'artillerie', name: 'Rohr', staerke: 90 };
+  it('Jeder Stadtplan geht auf: Viertel, Orte, Plätze und Barrikaden liegen richtig, und jeder Plan kommt ans Ziel', () => {
+    for (const [stadt, s] of Object.entries(STAEDTE)) {
+      const k = neueSchlacht({ startwert: 1, stadt }), m = karteVon(k), da = (x: number, y: number): string => m.plan.viertel[m.viertel[y * m.breite + x]]?.id, zeichen = (x: number, y: number): string => s.zeilen[y][x];
+      expect(new Set(s.zeilen.map(z => z.length)).size, stadt).toBe(1); for (const z of s.zeilen.join('')) expect(BODEN[z], z).toBeDefined();
+      const erreicht = new Set<number>(); suche(k, ort(k, s.kern), kostenfeld(k, false, 1), f => { erreicht.add(f); return false; });
+      expect(erreicht.size).toBeGreaterThan(1000); for (const f of erreicht) if (m.zeichen[f] !== '=' && m.viertel[f] < 0) throw new Error(`${stadt}: Feld ${f % m.breite} ${Math.floor(f / m.breite)} gehört zu keinem Viertel`);
+      for (const v of s.viertel) expect(m.viertel.includes(s.viertel.indexOf(v)), v.id).toBe(true);
+      for (const [o, [x, y]] of Object.entries(s.orte)) expect(m.fuss[y * m.breite + x], `${stadt} ${o}`).toBeGreaterThan(0);
+      expect(da(...s.orte[s.kern])).toBe(s.ziel); expect(da(...s.orte[s.gleis.ort])).toBe(s.gleis.viertel); expect(da(...s.orte[s.bruecke!.kopf])).toBe(s.ziel);
+      for (const x of s.stellen) for (const [a, b] of x.felder) expect(zeichen(a, b), x.name).toBe('.');
+      s.seiten.forEach((seite, nr) => { for (const t of seite.truppen) { expect(seite.zone, t.name).toContain(da(t.x, t.y)); expect((t.art === 'infanterie' ? m.fuss : m.rad)[t.y * m.breite + t.x], t.name).toBeGreaterThan(0); } for (const o of seite.geschuetz ?? []) { const [x, y] = s.orte[o]; expect(m.rad[y * m.breite + x], `${nr} ${o}`).toBeGreaterThan(0); } });
+      for (const p of Object.values(s.plaene)) {
+        expect(p.schritte).toHaveLength(3); expect(p.trupps.every(x => x.etappen.every(o => s.orte[o]))).toBe(true); expect((p.barrikaden ?? []).length).toBeLessThanOrEqual(s.seiten[p.seite].barrikaden);
+        if (!p.seite) for (const x of p.trupps) { expect(x.etappen.at(-1)).toBe(s.kern); for (const o of x.etappen.slice(0, -1)) expect(s.wohin[o], o).toBeDefined(); x.etappen.slice(1).forEach((o, i) => { const von = ort(k, x.etappen[i]), nach = ort(k, o); k.barrikaden = []; expect(suche(k, von, kostenfeld(k, false, 0), f => f === nach), `${x.etappen[i]} ${o}`).not.toBeNull(); }); }
+      }
+    }
+  });
+  it('Auch kleine und schiefe Besetzungen kämpfen zu Ende, unter ihren Namen, und mehr Leute helfen', () => {
+    const quote = (an: Ankunft[], wehr: Ankunft[]): number => { let siege = 0; for (let i = 1; i <= 8; i++) { const k = spiele(i, { stadt: 'dreiwasser', a: 'aussen', truppen: [an, wehr] }); expect(k.ausgang).toBeDefined(); expect(k.verbaende.filter(v => !v.entsatz).map(v => v.name)).toEqual([...an, ...wehr].map(v => v.name)); expect(JSON.stringify([besprechung(k, 0), schlussbericht(k, 0), funk(k, 0)])).not.toMatch(/undefined|NaN/); siege += +!k.ausgang!.sieger; } return siege; };
+    const viele = quote([...inf(4, 'Ahorn'), panzer, rohr], inf(2, 'Granit'));
+    expect(viele).toBeGreaterThanOrEqual(6); expect(quote([...inf(2, 'Ahorn'), rohr], inf(2, 'Granit'))).toBeLessThan(viele);
+    quote(inf(2, 'Ahorn'), inf(1, 'Granit')); quote([...inf(1, 'Ahorn'), rohr], [panzer, ...inf(1, 'Granit', 60)]); quote([...inf(4, 'Ahorn'), panzer, rohr], [...inf(4, 'Granit'), ...inf(1, 'Wache', 60)]);
+  }, 60_000);
+  it('Ist die Stadt abgeschnitten, kommt kein Zug, und niemand redet davon', () => {
+    for (let i = 1; i <= 6; i++) { const k = spiele(i, { stadt: 'dreiwasser', ohneZug: true }); expect(['entsatz', 'keinZug']).not.toContain(k.wende?.art); expect(JSON.stringify([besprechung(k, 0), funk(k, 0), schlussbericht(k, 0)])).not.toMatch(/Zug\b/); }
+    expect(besprechung(neueSchlacht({ startwert: 1, stadt: 'dreiwasser', selbst: 0 }), 0).text).toMatch(/Zug/);
+  }, 30_000);
+  it('Wer über die Brücke will, geht wirklich erst ins Bahnviertel, obwohl viele näher am Brückenkopf stehen', () => {
+    const k = neueSchlacht({ startwert: 4, stadt: 'dreiwasser', selbst: 0, plaene: ['bahnhof'] }); befiehl(k, 0, { art: 'los' });
+    expect(naechsterSchritt(k, 0)?.ort).toBe('chaussee'); expect(DREIWASSER.plaene.speicher.vorschlag).toBe(true);
+  });
+});
+
 describe('Stadtschlacht: Texte', () => {
   it('Alle Texte sind kurz und ohne Gedankenstriche, Platzhalter bleiben keine übrig', () => {
     const alle: string[] = [], sammle = (o: unknown): void => { if (typeof o === 'string') alle.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(sammle); };
-    sammle(TEXTE); sammle(WIEN.besprechung); sammle(Object.values(WIEN.plaene).map(p => [p.name, p.schritte]));
+    sammle(TEXTE); for (const s of Object.values(STAEDTE)) { sammle(s.besprechung); sammle(Object.values(s.plaene).map(p => [p.name, p.schritte, p.ohneRohre])); }
     expect(alle.length).toBeGreaterThan(150);
     for (const t of alle) { expect(t).not.toMatch(/[–—]| - /); expect(t.length, t).toBeLessThan(170); }
-    for (const startwert of [1, 2, 3, 4, 5, 6]) { const k = spiele(startwert); for (const s of [0, 1] as const) expect(JSON.stringify([besprechung(k, s), funk(k, s), zeitleiste(k, s), schlussbericht(k, s), menuetexte(k)])).not.toMatch(/\{\w+[|}]|undefined|NaN/); }
+    for (const startwert of [1, 2, 3, 4, 5, 6]) for (const stadt of Object.keys(STAEDTE)) { const k = spiele(startwert, { stadt }); for (const s of [0, 1] as const) expect(JSON.stringify([besprechung(k, s), funk(k, s), zeitleiste(k, s), schlussbericht(k, s), menuetexte(k)])).not.toMatch(/\{\w+[|}]|undefined|NaN/); }
   });
   it('Zu jedem Posten im Buch gibt es einen Satz, und jeder Schluss nennt zwei verschiedene Gründe', () => {
     /* Die Gründe behaupten nichts, was nicht war: „zu spät“ heißt es nur, wenn er früher nicht drin war, „kaum zum Schuss“ nur, wenn sie kaum schoss. */

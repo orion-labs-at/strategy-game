@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { neuePartie, profilVon } from '../src/logik';
 import { feldAuf } from '../src/logik/felder';
-import { angebot, antworten, aussicht, besterStoss, blick, drohung, durchsetzbar, feldzugHeil, inOrt, laufe, linien, naechsteFrage, nebenan, netz, neuerFeldzug, ort, stosstrupp, truppe, ueberlasse, umkaempft, vertrag, weise, type Feldzug } from '../src/logik/feldzug';
+import { angebot, antworten, aussicht, besterStoss, blick, drohung, durchsetzbar, feldzugHeil, gefechtsauftrag, gefechtsergebnis, imGefecht, inOrt, kaempfer, laufe, linien, naechsteFrage, nebenan, netz, neuerFeldzug, ort, schlachtMoeglich, schlachtort, stosstrupp, truppe, ueberlasse, umkaempft, vertrag, weise, type Feldzug } from '../src/logik/feldzug';
 import { antworte } from '../src/logik/feldzug/fragen';
 import { unterschreibe } from '../src/logik/feldzug/frieden';
 import { nachStadtschlacht } from '../src/logik/feldzug/kampf';
@@ -10,7 +10,8 @@ import { schritt } from '../src/logik/feldzug/schritt';
 import { FRAGEN, FUEHRUNG, KRIEGSZIELE, STADTSCHLACHT, WILLE, ZEIT } from '../src/werte/feldzug';
 import { OSTWALD } from '../src/werte/feldzugkarte';
 import * as TEXTE from '../src/werte/feldzugtexte';
-import { nr, spiele, type Spielweise } from './feldzughilfen';
+import { gefechte, nr, spiele, type Spielweise } from './feldzughilfen';
+import { spiele as spieleGefecht } from './schlachthilfen';
 
 const { bezirk } = neuePartie(7, profilVon('westdeutschland'), 'land'), imLand = (x: number, y: number): boolean => bezirk[feldAuf(Math.round(x), Math.round(y))] >= 0;
 const kopie = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -257,6 +258,47 @@ describe('Feldzug: Fragen und Frieden', () => {
     nachStadtschlacht(f, k.ort, 0, [0.3, 0.6], f.verbaende.filter(v => !v.aus && v.greift === k.ort)); expect(k.fortschritt).toBeCloseTo(vor + STADTSCHLACHT.sieg); expect(stark(f)).toBeLessThan(alt);
     nachStadtschlacht(verloren, k.ort, 1, [0.5, 0.2], []); expect(verloren.kaempfe.some(x => x.ort === k.ort)).toBe(false); expect(verloren.verbaende.some(v => v.seite === 0 && v.greift === k.ort && !v.aus)).toBe(false);
   });
+  /** Ein Krieg in dem Augenblick, in dem man um Dreiwasser selbst kämpfen kann. Die Frage liegt auf dem Tisch. */
+  const vorDreiwasser = (ab = 20_100): Feldzug => { for (let i = ab; i < ab + 40; i++) { let da: Feldzug | undefined; spiele(i, { monate: 12, vor: f => { if (!da && schlachtort(f) >= 0 && f.offen?.id === 'stadt') da = kopie(f); } }); if (da) return da; } throw new Error('Nirgends eine Stadtschlacht'); };
+  it('Vor Dreiwasser fragt der General sofort, und „Ich führe selbst“ steht zuletzt. Er selbst wählt es nie, auch nicht bei Wenig, und der Verwalter bekommt es nie', () => {
+    const f = vorDreiwasser(), o = schlachtort(f), a = antworten(f, 0, f.offen!); expect(ort(f, o).id).toBe('dreiwasser'); expect(f.offen!.ort).toBe(o);
+    expect(a.wahl.at(-1)).toBe('selbst'); expect(a.wahl[a.rat]).not.toBe('selbst'); expect(f.meldungen.some(m => m.was === 'vorDerStadt')).toBe(true);
+    const g = kopie(f); ueberlasse(g); expect(g.fragen.at(-1)).toMatchObject({ id: 'stadt', rat: true }); expect(g.fragen.at(-1)!.wahl).not.toBe('selbst');
+    /* Vom Ortszettel aus geht es danach immer noch, und eine andere offene Frage bleibt dabei liegen. */
+    expect(schlachtMoeglich(g, o)).toBe(true); g.offen = { id: 'reserven', ab: g.takt }; expect(weise(g, { art: 'selbst', ort: o }).ok).toBe(true); expect(g.offen?.id).toBe('reserven'); expect(imGefecht(g)).toBe(true);
+    for (const w of [20_000, 20_001, 20_002]) for (const q of spiele(w).fragen) if (q.seite === 1) expect(q.wahl).not.toBe('selbst');
+  });
+  it('Ins Gefecht geht, wer dort kämpft: höchstens sechs von dir unter ihren Namen, drüben die in der Stadt und die Wachen, und gleiche Lage ergibt das gleiche Gefecht', () => {
+    for (const ab of [20_100, 20_140, 20_180]) {
+      const f = vorDreiwasser(ab), o = schlachtort(f), vorher = kopie(f), a = gefechtsauftrag(f, o), [an, wehr] = a.truppen!, zahl = (art: string): number => an!.filter(v => v.art === art).length;
+      expect(f).toEqual(vorher); expect(gefechtsauftrag(kopie(f), o)).toEqual(a); expect(a.stadt).toBe('dreiwasser'); expect(Number.isInteger(a.startwert)).toBe(true);
+      expect(zahl('infanterie')).toBeGreaterThan(0); expect(zahl('infanterie')).toBeLessThanOrEqual(4); expect(zahl('panzer')).toBeLessThanOrEqual(1); expect(zahl('artillerie')).toBeLessThanOrEqual(1);
+      const [wir, die] = kaempfer(f, o); expect(an!.map(v => v.name)).toEqual(wir.map(v => v.name)); expect(wir.every(v => v.greift === o && !v.seite)).toBe(true);
+      expect(wehr!.map(v => v.name)).toEqual([...die.map(v => v.name), STADTSCHLACHT.wache.name]); expect(die.every(v => v.ort === o && v.seite === 1)).toBe(true);
+      for (const v of [...an!, ...wehr!]) { expect(v.staerke).toBeGreaterThanOrEqual(20); expect(v.staerke).toBeLessThanOrEqual(100); }
+      /* Wem Munition fehlt, der bringt weniger mit. Wer mutiger ist, hält länger aus. */
+      const matt = kopie(f), froh = kopie(f); for (const v of matt.verbaende) if (v.nr === wir[0].nr) v.mangel = 3; for (const v of froh.verbaende) if (v.nr === wir[0].nr) v.moral = 95;
+      const nach = (x: Feldzug): { staerke?: number; moral?: number } => gefechtsauftrag(x, o).truppen![0]!.find(v => v.name === wir[0].name) ?? { staerke: 0 }; expect(nach(matt).staerke!).toBeLessThan(an![0].staerke!); expect(nach(froh).moral!).toBeGreaterThan(an![0].moral!);
+    }
+  });
+  it('Das Ergebnis zählt genau einmal: gewonnen bringt es Boden, abgebrochen ist verloren, und ein zweites Mal gibt es nicht', () => {
+    const f = vorDreiwasser(), o = schlachtort(f), vor = f.kaempfe.find(k => k.ort === o)!.fortschritt, stark = (x: Feldzug): number => kaempfer(f, o)[0].reduce((n, v) => n + x.verbaende[v.nr].staerke, 0), alt = stark(f), sieg = kopie(f), weg = kopie(f), still = kopie(f);
+    expect(weise(f, { art: 'schlacht', ort: o, sieger: 0, verlust: [0, 1] }).ok).toBe(false); expect(weise(f, { art: 'gefechtsstand', verlust: [0, 0] }).ok).toBe(false);
+    expect(weise(sieg, { art: 'antwort', frage: 'stadt', wahl: 'selbst' }).ok).toBe(true); expect(sieg.offen).toBeUndefined(); expect(feldzugHeil(kopie(sieg))).toBe(true);
+    expect(weise(sieg, { art: 'schlacht', ort: o, sieger: 0, verlust: [0.3, 0.6] }).ok).toBe(true); expect(sieg.kaempfe.find(k => k.ort === o)!.fortschritt).toBeCloseTo(Math.min(100, vor + STADTSCHLACHT.sieg)); expect(stark(sieg)).toBeCloseTo(alt * (1 - 0.3 * STADTSCHLACHT.anteil));
+    expect(schlachtMoeglich(sieg, o)).toBe(false); expect(weise(sieg, { art: 'selbst', ort: o }).ok).toBe(false); expect(weise(sieg, { art: 'schlacht', ort: o, sieger: 0, verlust: [0, 1] }).ok).toBe(false); expect(feldzugHeil(sieg)).toBe(true);
+    /* Mittendrin geladen: Geht der Krieg weiter, ohne dass ein Ergebnis kam, ist das Gefecht verloren, mit dem Stand, der zuletzt gemeldet war. */
+    weise(weg, { art: 'selbst', ort: o }); weise(weg, { art: 'gefechtsstand', verlust: [0.5, 0.1] }); weise(weg, { art: 'gefechtsstand', verlust: [0.2, 0.4] }); expect(weg.gefecht!.verlust).toEqual([0.5, 0.4]);
+    const geladen = kopie(weg); expect(feldzugHeil(geladen)).toBe(true); laufe(geladen); expect(geladen.gefecht).toMatchObject({ sieger: 1, verlust: [0.5, 0.4] }); expect(geladen.kaempfe.some(k => k.ort === o && k.von === 0)).toBe(false); expect(stark(geladen)).toBeLessThan(alt * 0.85);
+    expect(geladen.meldungen.some(m => m.was === 'abgewehrt' && m.warum === 'gefecht')).toBe(true); for (let i = 0; i < 300 && !geladen.frieden; i++) { laufe(geladen); expect(schlachtort(geladen)).toBe(-1); }
+    weise(still, { art: 'selbst', ort: o }); weise(still, { art: 'auftrag', ort: null }); expect(still.gefecht!.sieger).toBe(1);
+    for (const kaputt of [{ ort: 1, ab: 0, verlust: [0, 0] }, { ort: o, ab: 0, verlust: [0, 3] }, { ort: o, ab: 1e9, verlust: [0, 0] }]) expect(feldzugHeil({ ...weg, gefecht: kaputt as never })).toBe(false);
+  });
+  it('Ein echtes Gefecht läuft vom Feldzug hinein und wieder zurück, und wer aufgibt, hat verloren', () => {
+    const f = vorDreiwasser(), auftrag = gefechtsauftrag(f, schlachtort(f)), k = spieleGefecht(auftrag.startwert, auftrag), e = gefechtsergebnis(k); expect(e.sieger).toBe(k.ausgang!.sieger); for (const x of e.verlust) { expect(x).toBeGreaterThan(0); expect(x).toBeLessThanOrEqual(1); }
+    const auf = gefechtsergebnis(spieleGefecht(auftrag.startwert, { ...auftrag, a: 'aufgabe' })); expect(auf).toEqual({ sieger: 1, verlust: [0, 0] });
+    for (const a of ['general', 'aufgabe']) for (let i = 20_100; i < 20_104; i++) { const x = spiele(i, { gefecht: a }), y = spiele(i, { gefecht: a }); expect(x).toEqual(y); expect(feldzugHeil(x)).toBe(true); expect(!!x.gefecht).toBe(gefechte.has(x)); if (a === 'aufgabe' && x.gefecht) expect(x.gefecht.sieger).toBe(1); }
+  }, 60_000);
   it('Kaputte Feldzüge fallen auf', () => {
     const gut = mitten(20_090, 250); expect(feldzugHeil(gut)).toBe(true);
     const kaputt: ((f: Feldzug) => void)[] = [

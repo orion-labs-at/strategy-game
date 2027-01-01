@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { bilanz, funk, haeltAn, haltevorschau, kriegsbild, kriegsfrage, kriegsleiste, kriegstempo, ortBei, streit, tisch, vorschau, type Kriegsbildlage } from '../src/feldzugsicht';
+import { bilanz, funk, gefechtFuer, gefechtStand, gefechtZuEnde, gelegenheit, haeltAn, haltevorschau, kriegsbild, kriegsfrage, kriegsleiste, kriegstempo, ortBei, streit, tisch, vorschau, type Kriegsbildlage } from '../src/feldzugsicht';
 import { fuehreAus, neuePartie, profilVon, type Kriegsbefehl, type Partie } from '../src/logik';
-import { antworten, aussicht, besterStoss, blick, inOrt, laufe, nebenan, netz, truppe, type Feldzug, type Verband } from '../src/logik/feldzug';
+import { antworten, aussicht, besterStoss, blick, inOrt, laufe, nebenan, netz, schlachtort, truppe, ueberlasse, type Feldzug, type Verband } from '../src/logik/feldzug';
 import { feldAuf } from '../src/logik/felder';
 import { beginneKrieg } from '../src/logik/krieg';
+import { befiehl as imGefecht, besprechung, neueSchlacht, schritt } from '../src/schlachtsicht';
 import { URTEIL } from '../src/werte/feldzug';
 import { OSTWALD } from '../src/werte/feldzugkarte';
 
@@ -18,8 +19,28 @@ function imKrieg(startwert: number, schritte: number, tu: (p: Partie, f: Feldzug
 /** Alles, was der Bildschirm je zu sehen bekommt */
 const alles = (p: Partie): Record<string, unknown> => {
   const { stand: _, ...bild } = kriegsbild(p, 'zange') ?? {} as Kriegsbildlage;
-  return { bild, vorschau: OSTWALD.orte.map((_, o) => vorschau(p, o)), leiste: kriegsleiste(p), frage: kriegsfrage(p), tisch: tisch(p), bilanz: bilanz(p), funk: funk(p, -1e9), tempo: kriegstempo(p), haelt: ['wenig', 'normal', 'viel'].map(x => haeltAn(p, x as 'wenig')) };
+  return { bild, vorschau: OSTWALD.orte.map((_, o) => vorschau(p, o)), leiste: kriegsleiste(p), frage: kriegsfrage(p), tisch: tisch(p), gelegenheit: gelegenheit(p), bilanz: bilanz(p), funk: funk(p, -1e9), tempo: kriegstempo(p), haelt: ['wenig', 'normal', 'viel'].map(x => haeltAn(p, x as 'wenig')) };
 };
+
+describe('Selbst führen', () => {
+  /** Eine Partie, in der die Gelegenheit gerade da ist */
+  const vorDerStadt = (): Partie => { for (let w = 40; w < 90; w++) { let da: Partie | undefined; imKrieg(w, 900, (p, f) => { if (!da && schlachtort(f) >= 0) da = kopie(p); }); if (da) return da; } throw new Error('Nirgends eine Gelegenheit'); };
+  it('Die Gelegenheit steht in der Frage und auf dem Ortszettel, mit fertigem Befehl, und danach nie wieder', () => {
+    const p = vorDerStadt(), g = gelegenheit(p)!, q = kriegsfrage(p)!, auftrag = gefechtFuer(p)!, vorher = JSON.stringify(p);
+    expect(g.name).toBe('Dreiwasser'); expect(g.wir).toBe(auftrag.truppen![0]!.length); expect(g.satz).not.toMatch(/\{|undefined/); expect(vorschau(p, g.ort).selbst).toEqual(g); expect(vorschau(p, g.ort + 1 - 2 * (g.ort % 2)).selbst).toBeUndefined();
+    expect(q.id).toBe('stadt'); expect(q.wahl.at(-1)).toMatchObject({ id: 'selbst', gefecht: true, name: g.knopf }); expect(q.wahl.filter(w => w.gefecht)).toHaveLength(1); expect(q.rat).toBeLessThan(q.wahl.length - 1); expect(kriegstempo(p)).toBe(3);
+    /* Besprechung und Aufstellung kosten nichts. Erst der Befehl zählt. */
+    const k = neueSchlacht(auftrag); expect(besprechung(k, 0).general).toBe(q.ratVon); expect(JSON.stringify(p)).toBe(vorher);
+    imGefecht(k, 0, { art: 'los' }); expect(befiehl(p, g.befehl).ok).toBe(true); expect([gelegenheit(p), gefechtFuer(p), kriegsfrage(p)]).toEqual([null, null, null]);
+    for (let i = 0; i < 400; i++) schritt(k); expect(befiehl(p, gefechtStand(k)).ok).toBe(true); imGefecht(k, 0, { art: 'aufgeben' });
+    expect(befiehl(p, gefechtZuEnde(k, g.ort)).ok).toBe(true); expect(p.krieg!.feldzug!.gefecht!.sieger).toBe(1); expect(befiehl(p, g.befehl).ok).toBe(false);
+    expect(funk(p, -1e9).some(m => m.text.includes('gescheitert'))).toBe(true);
+  }, 60_000);
+  it('Auch wer nur wenig gefragt werden will, erfährt es, ohne dass die Uhr stehen bleibt', () => {
+    const p = vorDerStadt(), f = p.krieg!.feldzug!; expect(funk(p, -1e9).some(m => m.text.includes('selbst'))).toBe(false); ueberlasse(f);
+    expect(kriegsfrage(p)).toBeNull(); expect(haeltAn(p, 'wenig')).toBe(false); expect(gelegenheit(p)).not.toBeNull(); expect(funk(p, -1e9).some(m => m.text.includes('selbst'))).toBe(true);
+  }, 60_000);
+});
 
 describe('Sicht auf den Krieg', () => {
   it('Ohne Krieg ist überall nichts', () => {
