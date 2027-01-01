@@ -332,16 +332,18 @@ export function wahlabend(p: Partie, nuechtern = false): Wahlabend | null {
   if (!w) return null;
   const kurve = verlauf.map((wert, i) => ({ monat: erster + i, wert })).filter(x => x.monat <= w.monat && x.monat > w.monat - WAHL.alle).map(x => x.monat === w.monat ? { ...x, wert: w.anteil } : x), bei = (m: number): number => (kurve.find(x => x.monat === m) ?? kurve[m < w.monat ? 0 : kurve.length - 1]).wert;
   // Je Monat zählt nur das Wichtigste, das zur Richtung passt: Keine schlechte Nachricht erklärt, warum es bergauf ging. Der Wahltag selbst ist keine Wende, sondern das Ergebnis.
-  // Was ein Minister entschieden hat, steht nur da, wenn sonst nichts war. Sonst bekäme er die Schuld an deinem gebrochenen Versprechen.
-  const RANG = { entscheidung: 3, wende: 2, schlagzeile: 0, verein: 0 }, rang = (x: (typeof p.chronik)[number]): number => x.wer ? 1 : RANG[x.art], je = new Map<number, (typeof p.chronik)[number]>();
+  // Ein gehaltenes oder gebrochenes Wort bewegt mehr als jede Steuer im Monat davor. Was ein Minister entschieden hat, steht nur da, wenn sonst nichts war.
+  const RANG = { entscheidung: 3, wende: 2, schlagzeile: 0, verein: 0 }, WORTRANG = 4, rang = (x: (typeof p.chronik)[number]): number => x.anlass === 'gebrochen' || x.anlass === 'gehalten' ? WORTRANG : x.wer ? 1 : RANG[x.art], je = new Map<number, (typeof p.chronik)[number]>();
   const um = (m: number, bis = m + 2): number => bei(bis) - bei(m - 1), passt = (x: (typeof p.chronik)[number]): boolean => x.ton === 'beides' || x.ton === (um(x.monat) > 0 ? 'gut' : 'schlecht');
   for (const x of p.chronik) if (kurve.length && x.monat > kurve[0].monat && x.monat < w.monat && passt(x) && rang(x) > (je.has(x.monat) ? rang(je.get(x.monat)!) : -1)) je.set(x.monat, x);
   const wende = ({ monat: m, text, bis = m + 2 }: { monat: number; text: string; bis?: number }): Wendepunkt => ({ monat: m, datum: datum(m), text, wert: bei(m), von: bei(m - 1), nach: bei(bis), um: um(m, bis) });
   const { grundwert, gruende, unterwegs, tag } = w.rechnung;
   // Wollen die Leute auf einmal mehr und bekommen es bis zur Wahl nicht, geht es deshalb Monat für Monat bergab. Dafür kann der Streik mittendrin nichts.
   const wuensche = WUNSCHLISTE.flatMap(was => { const m = s.amtszeit ? s.amtszeit.erste + WUNSCH[was].ab : 0, bis = Math.min(m + WUNSCHREGEL.anlauf, w.monat); return kurve.length && m > kurve[0].monat && m < w.monat && um(m, bis) <= -LAGE.wendeAb && gruende.some(([text, zahl]) => text === WUNSCH[was].grund && zahl < 0) ? [{ monat: m, bis, text: `Neuer Wunsch: ${WUNSCH[was].titel}` }] : []; });
-  const punkte = [...je.values()].filter(x => !wuensche.some(y => x.monat >= y.monat && x.monat <= y.bis && um(x.monat) < 0 && um(x.monat) >= um(y.monat, y.bis))).map(x => wende({ monat: x.monat, text: x.text })).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => Math.abs(b.um) - Math.abs(a.um));
-  const wahl = wuensche.map(wende);
+  // Ein fertiges großes Werk gehört immer dazu, solange es danach nicht bergab ging.
+  const werke = (s.werke ?? []).flatMap(x => { const m = x.fertig ?? -1; return kurve.length && m > kurve[0].monat && m < w.monat && um(m) >= 0 ? [wende({ monat: m, text: `${werktitel(x)} ist fertig` })] : []; });
+  const punkte = [...je.values()].filter(x => !wuensche.some(y => x.monat >= y.monat && x.monat <= y.bis && um(x.monat) < 0 && um(x.monat) >= um(y.monat, y.bis))).map(x => ({ ...wende({ monat: x.monat, text: x.text }), wort: Number(rang(x) === WORTRANG) })).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => b.wort - a.wort || Math.abs(b.um) - Math.abs(a.um)).map(({ wort: _, ...x }) => x);
+  const wahl = [...wuensche.map(wende), ...werke];
   for (const x of punkte) if (wahl.length < LAGE.wendepunkte && wahl.every(y => Math.abs(y.monat - x.monat) >= LAGE.wendeAbstand)) wahl.push(x);
   return {
     datum: datum(w.monat), anteil: w.anteil, noetig: WAHL.noetig, gewonnen: w.gewonnen, kurve, wendepunkte: wahl.sort((a, b) => a.monat - b.monat), lehre: w.lehre, gegner: nachspiel(p, w, nuechtern),

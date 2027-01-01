@@ -88,7 +88,7 @@ export class Handelsblatt {
   private warum(w: Handelszeile, r: Handelsregel): string {
     const grenze = r.preis * w.ueblich;
     if (r.art === 'verkaufen') return w.vorrat <= r.schwelle ? 'nichts übrig' : w.preis < grenze ? 'Preis zu niedrig' : 'beginnt bald';
-    return w.vorrat >= r.schwelle ? 'Lager voll genug' : w.preis > grenze ? 'Preis zu hoch' : this.leitstand.lage.staat.geld < w.einkauf ? 'kein Geld' : this.leitstand.imLand ? 'beginnt bald' : 'Angebot zu teuer oder noch keins da';
+    return w.vorrat >= r.schwelle ? 'Lager voll genug' : w.preis > grenze ? 'Preis zu hoch' : w.leer ? 'Kasse war leer' : this.leitstand.lage.staat.geld < w.einkauf ? 'kein Geld' : this.leitstand.imLand ? 'beginnt bald' : 'Angebot zu teuer oder noch keins da';
   }
 }
 

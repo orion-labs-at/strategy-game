@@ -169,6 +169,8 @@ export const WAHL = {
   sieg: 3,
   /** So viele Monate vorher sagt die Stimmungsanzeige, was noch fehlt. */
   rueckstandAb: 12,
+  /** Wer um so viele Punkte verliert, hat klar verloren: Ein Monat mehr hätte nichts geändert. */
+  klar: 4,
 };
 /** Nach Niederlage oder Sturz im freien Spiel: Darunter fällt das Vertrauen in die neue Regierung nicht, und dieser Teil der Kasse geht an die alten Schulden. */
 export const NEUANFANG = { vertrauen: 45, kasse: 0.4 };

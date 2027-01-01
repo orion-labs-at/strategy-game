@@ -4,7 +4,7 @@ import { Lagekarte } from '../ansicht/lagekarte';
 import type { Kasten } from '../ansicht/schilder';
 import { werkort, WERKPLAN } from '../ansicht/werke';
 import {
-  AUTOSPEICHERN_KRIEG, AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, type Armeefeld, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware, type Werk, type Werkbild,
+  AUTOSPEICHERN_KRIEG, AUTOSPEICHERN_MONATE, neuesSpiel, OHNE_SATIRE, TEMPI, WAHL, type Armeefeld, type Bauangebot, type Bauprobe, type Befehl, type Beratung, type Entscheidung, type Ergebnis, type GebaeudeTyp, type Gegenkandidat, type Kabinettsansicht, type Karte, type Kundgebung, type Mitreden, type Profil, type Satire, type Schauplatz, type Spiel, type Uebersicht, type Umfang, type Ware, type Werk, type Werkbild,
 } from '../schnittstelle';
 import { Ansichtskarte } from './ansichtskarte';
 import { AuskunftKasten } from './auskunft';
@@ -26,7 +26,7 @@ import { Kurioses } from './kurioses';
 import { Marktfenster } from './marktfenster';
 import { Menue } from './menue';
 import { mitErstemSchuss } from '../feldzugsicht';
-import { lade, selbsttaetig, speichere, type Platz } from './speicher';
+import { imFeldzug, lade, selbsttaetig, speichere, type Platz } from './speicher';
 import { Einweihung } from './einweihung';
 import { Ende } from './ende';
 import { Schlange } from './schlange';
@@ -241,8 +241,9 @@ export class Leitstand {
     const monat = this.lage.zeit.monat;
     if (monat !== vorher) {
       if (monat % (this.krieg.an ? AUTOSPEICHERN_KRIEG : AUTOSPEICHERN_MONATE) === 0) this.sichere();
-      // Einen Monat vor der Wahl entsteht ein eigener Stand, damit sich der letzte Wahlkampf wiederholen lässt.
-      if (this.imLand && this.lage.staat.wahlIn === 1 && !this.lage.staat.frei && !this.lage.ende) speichere(selbsttaetig('wahl', this.lage.startwert), this.spiel);
+      // Einen Monat vor der Wahl entsteht ein eigener Stand, damit sich der letzte Wahlkampf wiederholen lässt, und ein Jahr davor einer, von dem aus sich noch viel ändern lässt.
+      const { staat, ende, startwert } = this.lage, { wahlIn } = staat;
+      if (this.imLand && !staat.frei && !ende && (wahlIn === 1 || wahlIn === WAHL.rueckstandAb && !imFeldzug(startwert))) speichere(wahlIn === 1 ? selbsttaetig('wahl', startwert) : 'jahr', this.spiel);
     }
 
     const k = this.kamera, ruhig = this.ruhig.matches;

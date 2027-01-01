@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { inMonaten, mitZeichen, nochMonate, zehntel } from '../src/oberflaeche/buero/baustein';
 import { kettensatz } from '../src/oberflaeche/ketten';
 import { istFrau } from '../src/oberflaeche/portraet';
-import { freierEigener, hebeAuf, platzzustand, PLAETZE, rettung, speichere, type Ablage } from '../src/oberflaeche/speicher';
+import { freierEigener, hebeAuf, jahrDavor, platzzustand, PLAETZE, rettung, speichere, type Ablage } from '../src/oberflaeche/speicher';
 import { akteZu, kurz } from '../src/oberflaeche/zeitleiste';
 import type { Buero } from '../src/oberflaeche/buero/blatt';
 import { draengendster, nachEile, vonSelbst, wartend } from '../src/oberflaeche/buero/drang';
@@ -242,6 +242,15 @@ describe('Spielstände', () => {
     expect(rettung(5, 1, a)?.platz).toBe('auto');
     expect(rettung(5, 0, a)).toBeNull();
     expect(rettung(6, 30, a)).toBeNull();
+  });
+
+  it('führen nach einer klaren Niederlage ein ganzes Jahr zurück', () => {
+    const a = ablage(), spiel = neuesSpiel(5);
+    for (let i = 0; i < 24 * 4 * 2; i++) spiel.vergehe(0.25);
+    speichere('jahr', spiel, a);
+    const heute = spiel.lage().zeit.monat;
+    expect(jahrDavor(5, heute + 12, a)?.platz).toBe('jahr');
+    expect([jahrDavor(5, heute + 60, a), jahrDavor(6, heute + 12, a)]).toEqual([null, null]);
   });
 
   it('bleiben erhalten, wenn eine neue Partie beginnt', () => {

@@ -68,6 +68,7 @@ export { FLAGGENFARBEN, MUSTER, STAERKEN, STAERKENLISTE, STAERKEREGEL, ZEICHEN, 
 export { VERTRAG } from './werte/handel';
 /** Name und Amt der Beraterin in `land` */
 export { BERATERIN, SORGE } from './werte/rat';
+export { WAHL };
 export type { Sorge } from './sorgensicht';
 export type { Handelsregel, Profil, Rakete, Riesenzwerg } from './logik';
 export type { Stadtgesicht, Stadtstil };

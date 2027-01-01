@@ -4,9 +4,10 @@
  */
 import {
   aktenrat, angebote, antworttreue, aufgabentext, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, fuersprache, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
-  letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage,
+  letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
+import { WERKREGEL, WERKTEXTE } from './werte/amtszeit';
 import { ereigniswerte, type Ereignisart } from './werte/ereignisse';
 import { AUFGABE, BEWERBER, MELDUNG, ministerworte, SITZUNG, TISCH, VERSPROCHEN } from './werte/kabinetttexte';
 import { BESUCH, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHL, type Gesetz } from './werte/politik';
@@ -57,7 +58,7 @@ export interface Stuhlansicht {
   entlassen: Aktion | null;
 }
 /** `schluessel`: Dieselbe Nachricht bleibt weg, wenn du sie weggeklickt hast, auch wenn sich darin eine Zahl ändert. `ziel`: Dieses Gesetz liegt dann schon aufgeschlagen. */
-export interface Blase { amt: Amt; schluessel: string; text: string; ziel?: { gesetz: Gesetz; stufe: number }; knoepfe: { text: string; aktion: Aktion | 'tisch' | 'stuhl' | 'aufgabe' | 'gesetze' | 'haushalt' | 'weg' }[] }
+export interface Blase { amt: Amt; schluessel: string; text: string; ziel?: { gesetz: Gesetz; stufe: number }; knoepfe: { text: string; aktion: Aktion | 'tisch' | 'stuhl' | 'aufgabe' | 'gesetze' | 'haushalt' | 'buch' | 'weg' }[] }
 /** Alle drei Monate neu, nach dem ersten Wahlsieg alle sechs, höchstens drei Zeilen, das Schwerste zuerst. `nr` zählt die Vierteljahre, dann merkst du, welcher neu ist. */
 export interface Lagebericht { nr: number; von: string; bis: string; zeilen: { amt: Amt; text: string }[]; /** Alles aus dieser Zeit, je Amt das Schwerste zuerst */ alles: { amt: Amt; punkte: string[] }[] }
 /** Wessen Treue sich mit einer Antwort um wie viel ändert */
@@ -246,6 +247,14 @@ function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
     const e = buch.find(y => y.amt === amt && y.wer === x.wer && y.akte), f = e && m - e.monat <= 1 ? aktenfolgen(s, e.akte!) : null;
     if (f?.teuer) { const w = ereigniswerte(e!.akte!.art); return { amt, schluessel: `akte:${e!.akte!.art}:${e!.monat}`, text: fuelle(MELDUNG.akte, { titel: w.titel, antwort: w.wahlen[e!.akte!.wahl].name, folgen: f.text }), knoepfe: [{ text: MELDUNG.gut, aktion: 'weg' }, { text: MELDUNG.selbst, aktion: 'stuhl' }] }; }
   }
+  // Höhere Steuern merkt jeder. Das soll niemand erst in der Umfrage entdecken.
+  const steuer = buch.find(e => e.amt === 'finanzen' && e.art === 'vorhaben' && m - e.monat <= 1 && e.text.endsWith(' gehoben'));
+  if (steuer && ministerVon(s, 'finanzen')?.wer === steuer.wer) return { amt: 'finanzen', schluessel: `steuer:${steuer.monat}`, text: `${steuer.text}. ${steuer.grund ?? ''}`, knoepfe: [{ text: MELDUNG.gut, aktion: 'weg' }, { text: MELDUNG.steuern, aktion: 'haushalt' }] };
+  const schluss = s.amtszeit && buch.find(e => e.amt === 'wirtschaft' && e.art === 'vorhaben' && m - e.monat <= 1 && /^Einkauf von .* beendet$/.test(e.text));
+  if (schluss && ministerVon(s, 'wirtschaft')?.wer === schluss.wer) return { amt: 'wirtschaft', schluessel: `einkauf:${schluss.monat}`, text: `${schluss.text}. ${schluss.grund ?? ''}`, knoepfe: [{ text: MELDUNG.gut, aktion: 'weg' }] };
+  // Die leere Seite im Geschichtsbuch meldet sich einmal, sobald das Geld reicht. Bei „Wenig“ fängt der Minister selbst an.
+  const a = s.amtszeit, rat = a && kabinettVon(s).mitreden !== 'wenig' && m >= a.seit + WERKREGEL.erinnert && !werkwahlProblem(p, s) ? werkrat(p, s) : null;
+  if (rat && !werkProblem(p, s, rat) && ministerVon(s, 'wirtschaft')) return { amt: 'wirtschaft', schluessel: `werk:${a!.nr}`, text: m + WERKREGEL.monate < s.politik.wahl ? MELDUNG.werk : MELDUNG.werkSpaet, knoepfe: [{ text: WERKTEXTE.aufschlagen, aktion: 'buch' }, SPAETER] };
   if (stilfrageOffen(p, s)) return { amt: 'wirtschaft', schluessel: 'stadt', text: STILFRAGE.kurz, knoepfe: STILFRAGE.wahlen.map(w => ({ text: w.name, aktion: { art: 'stadtfrage', stil: w.stil } })) };
   for (const { amt, wort: w } of stuehle) if (w && !w.erfuellt && w.nochMonate <= HALBZEIT && w.nochMonate > 0) return { amt, schluessel: `wort:${w.titel}`, text: fuelle(MELDUNG.wort, { titel: w.titel, stand: w.stand, n: w.nochMonate }), knoepfe: ZUM_TISCH };
   // Was gelungen ist und was nicht, sagt jeder im selben Monat, in seinen eigenen Worten. Später steht es nur noch im Lagebericht.

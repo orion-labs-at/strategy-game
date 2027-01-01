@@ -1,10 +1,10 @@
-import { datum, fuelle, ganzeProzent, imBezirk, URTEILSTEXTE, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
+import { datum, fuelle, ganzeProzent, imBezirk, URTEILSTEXTE, WAHL, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
 import { laune } from '../ansicht/stimmungsbild';
 import { echte, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { zufaelligerStartwert } from './leitstand';
 import { gegnerbild } from './portraet';
-import { PLATZNAME, rettung } from './speicher';
+import { jahrDavor, PLATZNAME, rettung } from './speicher';
 import { maleWahlkarte } from './wahlkarte';
 
 type Wahl = NonNullable<PolitikAnsicht['letzteWahl']>;
@@ -170,14 +170,14 @@ export class Ende {
   private abschied(): Abschluss {
     const { leitstand } = this, ende = leitstand.lage.ende;
     if (!ende) return { mitte: [el('p', {}, 'Im freien Spiel bleibst du trotzdem im Amt.'), this.titel()], rechts: this.rechnung(), fuss: [el('button', { class: 'taste haupt', onclick: () => this.dialog.close() }, 'Weiter regieren')] };
-    const groesste = Math.max(1, ...ende.gruende.map(([, n]) => Math.abs(n))), abgewaehlt = ende.art === 'abgewaehlt', zurueck = rettung(leitstand.lage.startwert, ende.monat), weiter = abgewaehlt && this.abend?.gegner?.weiter, sturz = leitstand.gegner?.nachSturz, fehler = el('p', { class: 'nein', role: 'alert' });
+    const groesste = Math.max(1, ...ende.gruende.map(([, n]) => Math.abs(n))), abgewaehlt = ende.art === 'abgewaehlt', { startwert } = leitstand.lage, w = this.abend, frueh = abgewaehlt && w && w.noetig - w.anteil >= WAHL.klar ? jahrDavor(startwert, ende.monat) : null, zurueck = frueh ?? rettung(startwert, ende.monat), weiter = abgewaehlt && this.abend?.gegner?.weiter, sturz = leitstand.gegner?.nachSturz, fehler = el('p', { class: 'nein', role: 'alert' });
     return {
       mitte: [el('p', {}, ende.text), this.kabinett(), ...abgewaehlt ? [this.gegenseite(), this.lehre()] : [sturz ? el('p', {}, sturz) : null], this.titel(), fehler],
       rechts: abgewaehlt ? this.rechnung() : [ende.gruende.length ? el('ul', { class: 'schuld' }, ...ende.gruende.map(([text, n]) => el('li', {}, el('span', {}, text), el('span', { class: 'messer' }, el('i', { class: 'b-nein', style: `width:${Math.abs(n) / groesste * 100}%` })), el('b', { class: 'nein' }, `−${komma(Math.abs(n))}`)))) : null],
       fuss: [
-        zurueck ? el('button', { class: 'taste haupt', title: `Lädt den Stand „${PLATZNAME[zurueck.platz]}“`, onclick: () => { fehler.textContent = leitstand.ladePlatz(zurueck.platz) ?? ''; } }, `Zurück zum ${zurueck.eintrag.spieldatum}`) : null,
+        zurueck ? el('button', { class: 'taste haupt', title: `Lädt den Stand „${PLATZNAME[zurueck.platz]}“`, onclick: () => { fehler.textContent = leitstand.ladePlatz(zurueck.platz) ?? ''; } }, frueh ? `Ein Jahr zurück, in den ${frueh.eintrag.spieldatum}` : `Zurück zum ${zurueck.eintrag.spieldatum}`) : null,
         el('button', { class: `taste${zurueck ? '' : ' haupt'}`, onclick: () => { this.dialog.close(); leitstand.neu(zufaelligerStartwert()); leitstand.tue({ art: 'pause', an: false }); } }, 'Neue Partie'),
-        el('button', { class: 'taste', onclick: () => { leitstand.tue({ art: 'weiterspielen' }); this.dialog.close(); } }, 'Ohne Wahlen weiterspielen', weiter && el('small', {}, weiter)),
+        el('button', { class: 'taste', onclick: () => { leitstand.waehle(0); leitstand.tue({ art: 'weiterspielen' }); this.dialog.close(); } }, 'Ohne Wahlen weiterspielen', weiter && el('small', {}, weiter)),
         el('button', { class: 'taste', onclick: () => { this.dialog.close(); leitstand.menue.oeffne('start'); } }, 'Spielstand laden'),
         this.seite ? el('button', { class: 'taste', onclick: () => leitstand.buch.urteil() }, URTEILSTEXTE.insBuch) : null],
     };

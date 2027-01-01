@@ -243,6 +243,8 @@ export interface Handelszeile {
   fluss: number;
   eingefuhrt: number; ausgefuhrt: number;
   regel: Handelsregel | null;
+  /** Die Einkaufsregel gilt schon länger und hätte greifen müssen, aber am Monatsende lag dafür kein Geld mehr in der Kasse. */
+  leer: boolean;
   /** So würde es der Berater machen. */
   rat: Handelsregel;
   /** Was eine Einheit beim Kauf kostet und beim Verkauf bringt. Die Grenze einer Regel gilt in `land` für `preis`, in `europa` kommt die Fracht dazu. */
@@ -257,6 +259,7 @@ export interface Handelszeile {
 export interface Vertragszeile { nr: number; partner: number; name: string; flagge: Flagge; liefert: boolean; ware: Ware; menge: number; preis: number; markt: number; in: number; stockt: boolean }
 export interface Handelsansicht { waren: Handelszeile[]; vertraege: Vertragszeile[]; hoechstens: number; einnahmen: number; /** Was den Weltmarkt gerade durcheinanderbringt, oder null */ weltlage: Weltansicht['weltlage']; /** Wie es der Weltwirtschaft geht und wie lange schon */ konjunktur: { name: string; text: string; seit: number }; /** Woran man merkt, dass sich bald ein Preis bewegt, oder null */ anzeichen: string | null }
 
+const kasseWarLeer = (p: Partie, s: Staat, w: Ware): boolean => { const r = s.regeln[w], { preis, vorher } = p.markt[w]; return p.umfang === 'land' && r?.art === 'kaufen' && (s.regelSeit[w] ?? 0) < monat(p) && s.vormonat.einfuhr[w] <= 0.05 && s.vorrat[w] < r.schwelle && Math.max(preis, vorher) <= r.preis * GRUNDPREIS[w]; };
 /** Was den Weltmarkt gerade durcheinanderbringt, oder null */
 const weltlage = (p: Partie): Weltansicht['weltlage'] => { const w = p.weltlage && monat(p) >= p.weltlage.ab && WELTLAGEN[p.weltlage.nr]; return w ? { text: w.text, ware: w.ware, teurer: w.faktor > 1, in: Math.max(0, p.weltlage!.bis - monat(p)) } : null; };
 
@@ -273,7 +276,7 @@ export function handelsansicht(p: Partie, best: Vorschlag | null): Handelsansich
   return {
     waren: WARENLISTE.map(w => ({
       ware: w, name: WAREN[w].name, preis: p.markt[w].preis, ueblich: GRUNDPREIS[w], trend: p.markt[w].preis - p.markt[w].vorher, vorrat: s.vorrat[w], fluss: land ? v.imMonat[w] : b.zu[w] - b.ab[w] + vertragsfluss(p, SPIELER, w),
-      eingefuhrt: s.vormonat.einfuhr[w], ausgefuhrt: s.vormonat.ausfuhr[w], regel: s.regeln[w] ?? null, rat: rate[w],
+      eingefuhrt: s.vormonat.einfuhr[w], ausgefuhrt: s.vormonat.ausfuhr[w], regel: s.regeln[w] ?? null, leer: kasseWarLeer(p, s, w), rat: rate[w],
       einkauf: land ? einkaufspreis(p, w) : p.markt[w].preis, verkauf: land ? verkaufspreis(p, w) : p.markt[w].preis, hoechstens: land ? marktgrenze(p.staaten[SPIELER], w) : null, grund: land ? preisziel(p, w).grund : null, verlauf: [...p.markt[w].verlauf],
     })),
     vertraege: vertraegeVon(p, SPIELER).map(v => {

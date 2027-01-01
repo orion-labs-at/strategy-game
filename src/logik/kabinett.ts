@@ -2,6 +2,7 @@ import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { innenstadtpreis, STILLISTE, type Stadtstil } from '../werte/innenstadt';
 import { ABGABEN, AEMTER, AMTLISTE, AUFGABENREGEL, HEIMAT, KRAFT, MINISTER, MINISTERBEFEHLE, MINISTERLISTE, ministerwerte, MITREDENLISTE, NEIGUNG as N, REGLER, RICHTLINIEN, RICHTLINIENREGEL, RUECKLAGE as R, RUHE, STILFRAGE, WEITBLICK, WOCHEN, type Abgabe, type Amt, type MinisterNr, type Mitreden, type Richtlinie, type Wert } from '../werte/kabinett';
 import { BESUCH, gesetzwerte, type Gruppe, type Partei } from '../werte/politik';
+import { LANDRAT } from '../werte/rat';
 import { STEUERLISTE, STEUERREGEL, steuerwerte } from '../werte/steuern';
 import { gross, imBezirk } from '../werte/themen';
 import { anDerReihe, anteilBisher, BAUT, hilftAufgabe, kasseVoll, ohneArbeit, spielraum } from './auftraege';
@@ -163,6 +164,9 @@ const notkauf = (p: Partie, s: Staat, { aktion: a, dringend }: Vorschlag): boole
 /** Welche Gesetze du jemandem am Tisch versprochen hast und noch nicht durch sind */
 const versprocheneGesetze = (s: Staat) => besetzte(s).flatMap(({ x }) => { const { bedingung: b, kurz } = ministerwerte(x.wer); return b.art === 'gesetz' && !x.bedingung && s.politik.gesetze[b.gesetz] < b.stufe ? [{ ...b, kurz, seit: x.seit }] : []; });
 
+/** Ab dem ersten Wahlsieg: Eine Steuer, die du selbst gesetzt hast, ändert niemand, ohne zu fragen. */
+const deineSteuer = (p: Partie, s: Staat, a: Aktion): boolean => !!s.amtszeit && a.art === 'steuer' && handVon(s, handzeichen(p, a))?.wer === 'dir';
+
 export interface Vorhaben { v: Vorschlag; /** Teurer oder heikler, als die Richtlinien erlauben: Das kommt als Frage. */ frag: boolean; fuer: 'aufgabe' | 'land' | 'eigen' }
 /** Was dieser Minister heute am liebsten täte, das Erste zuerst. Reine Abfrage. `alle`: der Rat der Beraterin, er kennt Not, Wahlkampf, Vorwürfe und dein Wort schon */
 export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd = gehtFremd(ministerVon(s, amt)!)): Vorhaben[] {
@@ -175,8 +179,10 @@ export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd
     if (y.art !== 'steuer' && y.art !== 'handelsregel') return true;
     const h = handVon(s, handzeichen(p, y));
     if (!dringend && h?.wer === 'dir' && m - h.monat < RUHE.satz) return false;
+    // Nach dem ersten Wahlsieg gilt: Ist die Kasse mehr als voll, geht eine Steuer über dem Üblichen wieder zurück, auch wenn jemand sparen soll.
+    const ueberVoll = !!s.amtszeit && s.geld > LANDRAT.reich && y.art === 'steuer' && y.satz >= steuerwerte(y.was).ueblich;
     // Was abgemacht ist, bricht niemand hinter deinem Rücken. Wer sparen soll, senkt keine Steuern, wer sie senken soll, hebt keine. Kommt noch ein versprochenes Gesetz, braucht das Land das Geld dafür.
-    return y.art !== 'steuer' || !hat('steuernFest') && (y.satz < s.steuern[y.was] ? dringend || a?.was !== 'kasse' && (a?.was === 'steuernRunter' || !zugesagt.length) : a?.was !== 'steuernRunter' && !(y.was === 'gewinn' && y.satz > gewinn));
+    return y.art !== 'steuer' || !hat('steuernFest') && (y.satz < s.steuern[y.was] ? dringend || (a?.was !== 'kasse' || ueberVoll) && (a?.was === 'steuernRunter' || !zugesagt.length) : a?.was !== 'steuernRunter' && !(y.was === 'gewinn' && y.satz > gewinn));
   });
   // Was jemandem am Tisch versprochen ist, geht vor. Bis es so weit ist, bleibt das Parlament frei, damit du es selbst einbringen kannst.
   if (amt === 'inneres' && zugesagt.length) {
@@ -193,7 +199,7 @@ export function vorhaben(p: Partie, s: Staat, amt: Amt, alle: Vorschlag[], fremd
   return liste.map(v => {
     // Was dein Wort einlöst, kommt gleich nach der Aufgabe. Liegt sie schon zurück, wartet auch Dringendes, nur Hunger und Kälte nicht.
     const dient = dran && passt(v) || v === eigenes, vor = dient ? 2 : v.wort || wohnen && v.aktion.art === 'bauen' && v.aktion.typ === 'wohnhaus' ? 1 : 0, eilt = notkauf(p, s, v) ? 3 : dient && offen > AUFGABENREGEL.rueckstand && !s.hunger && !s.kaelte ? 2 : Number(v.dringend);
-    return { v, vor, eilt, wert: v.wert * neigung(v, x, fremd), frag: hat('kleinbau') && v.geld > RICHTLINIENREGEL.kleinAb || hat('keinGesetz') && v.aktion.art === 'antrag', fuer: fremd && neigung(v, x, true) > 1 ? 'eigen' as const : dient ? 'aufgabe' as const : 'land' as const };
+    return { v, vor, eilt, wert: v.wert * neigung(v, x, fremd), frag: hat('kleinbau') && v.geld > RICHTLINIENREGEL.kleinAb || hat('keinGesetz') && v.aktion.art === 'antrag' || deineSteuer(p, s, v.aktion), fuer: fremd && neigung(v, x, true) > 1 ? 'eigen' as const : dient ? 'aufgabe' as const : 'land' as const };
   }).sort((y, z) => z.eilt - y.eilt || z.vor - y.vor || z.wert - y.wert).map(({ v, frag, fuer }) => ({ v: zuhause(p, s, x, v), frag, fuer }));
 }
 /** Freitags in Hannover: Jedes dritte Wohnhaus kommt in die Heimat, solange dort jemand sucht. */

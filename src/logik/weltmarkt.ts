@@ -40,7 +40,9 @@ export function handelsmenge(p: Partie, s: Staat, w: Ware, da = s.vorrat[w]): nu
 export function weltmarktMonat(p: Partie): void {
   const s = p.staaten[SPIELER];
   p.stroeme = [];
-  for (const w of WARENLISTE) {
+  // Hungern oder frieren die Leute, geht das Geld zuerst für Brot und Kohle hinaus und nicht für Erz. Das gilt ab dem ersten Wahlsieg.
+  const not: readonly Ware[] = s.amtszeit ? [...s.hunger ? ['nahrung' as const] : [], ...s.kaelte ? ['kohle' as const] : []] : [];
+  for (const w of [...not, ...WARENLISTE.filter(x => !not.includes(x))]) {
     const ueblich = GRUNDPREIS[w], markt = p.markt[w], n = handelsmenge(p, s, w), gekauft = Math.max(0, n), verkauft = Math.max(0, -n);
     if (gekauft) {
       const preis = einkaufspreis(p, w);

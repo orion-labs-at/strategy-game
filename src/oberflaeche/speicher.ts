@@ -1,10 +1,10 @@
 import { FELDZUGSTAND } from '../feldzugsicht';
-import { STANDFASSUNG, type Ergebnis, type Spiel } from '../schnittstelle';
+import { STANDFASSUNG, WAHL, type Ergebnis, type Spiel } from '../schnittstelle';
 
-/** Drei Plätze füllt das Spiel selbst: alle paar Monate, einmal kurz vor jeder Wahl, und einer gehört allein dem Feldzug aus dem Menü. Drei gehören dem Spieler. */
-export const PLAETZE = ['auto', 'wahl', 'feldzug', '1', '2', '3'] as const;
+/** Vier Plätze füllt das Spiel selbst: alle paar Monate, ein Jahr und einen Monat vor jeder Wahl, und einer gehört allein dem Feldzug aus dem Menü. Drei gehören dem Spieler. */
+export const PLAETZE = ['auto', 'wahl', 'jahr', 'feldzug', '1', '2', '3'] as const;
 export type Platz = (typeof PLAETZE)[number];
-export const PLATZNAME: Record<Platz, string> = { auto: 'Automatisch', wahl: 'Vor der Wahl', feldzug: 'Feldzug 1954', 1: 'Platz 1', 2: 'Platz 2', 3: 'Platz 3' };
+export const PLATZNAME: Record<Platz, string> = { auto: 'Automatisch', wahl: 'Vor der Wahl', jahr: 'Ein Jahr vor der Wahl', feldzug: 'Feldzug 1954', 1: 'Platz 1', 2: 'Platz 2', 3: 'Platz 3' };
 export const EIGENE = ['1', '2', '3'] as const;
 /** Der mitgelieferte Feldzug schreibt nur auf seinen Platz. So überschreibt er nie die Partie, die der Spieler selbst begonnen hat. */
 export const imFeldzug = (startwert: number): boolean => startwert === FELDZUGSTAND.startwert;
@@ -77,8 +77,14 @@ export const neuesterPlatz = (ablage?: Ablage): Platz | null =>
 
 /** Der jüngste selbst angelegte Stand derselben Partie, der vor diesem Monat liegt. Von dort lässt sich eine Niederlage noch abwenden. */
 export const rettung = (startwert: number, monat: number, ablage?: Ablage): { platz: Platz; eintrag: Eintrag } | null =>
-  (['wahl', 'auto', 'feldzug'] as const).filter(p => platzzustand(p, ablage) === 'gut').map(platz => ({ platz, eintrag: eintrag(platz, ablage)! }))
+  (['wahl', 'auto', 'jahr', 'feldzug'] as const).filter(p => platzzustand(p, ablage) === 'gut').map(platz => ({ platz, eintrag: eintrag(platz, ablage)! }))
     .filter(x => x.eintrag.startwert === startwert && (x.eintrag.monat ?? monat) < monat).sort((a, b) => b.eintrag.monat! - a.eintrag.monat!)[0] ?? null;
+
+/** Wer klar verloren hat, holt das in einem Monat nicht auf. Dann führt der Stand ein Jahr vor dieser Wahl weiter. */
+export function jahrDavor(startwert: number, monat: number, ablage?: Ablage): { platz: Platz; eintrag: Eintrag } | null {
+  const e = platzzustand('jahr', ablage) === 'gut' ? eintrag('jahr', ablage) : null;
+  return e && e.startwert === startwert && e.monat === monat - WAHL.rueckstandAb ? { platz: 'jahr', eintrag: e } : null;
+}
 
 /** Wohin der automatische Stand kommt, bevor eine neue Partie ihn überschreibt: ein freier Platz, `null` wenn nichts zu retten ist, `voll` wenn alles belegt ist. */
 export function freierEigener(ablage?: Ablage): Platz | 'voll' | null {

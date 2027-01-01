@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { alsText, ausText, monat, offenesWort, prognose, punkteText, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { alsText, ausText, fuehreAus, monat, schritt, wahlversprechen, offenesWort, prognose, punkteText, teuerster, ursachen, wahlstand, wunschpreis, type Partie, type Staat } from '../src/logik';
+import { antreten } from '../src/logik/amtszeit';
+import { vorhaben } from '../src/logik/kabinett';
 import { besterAntrag } from '../src/logik/landrat';
 import { fuehle } from '../src/logik/stimmung';
+import { treueMonat } from '../src/logik/treue';
+import { weltmarktMonat } from '../src/logik/weltmarkt';
 import { Berater } from '../src/oberflaeche/berater';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
 import { notlagen } from '../src/oberflaeche/notlage';
@@ -9,11 +13,14 @@ import { neuesSpiel } from '../src/schnittstelle';
 import { sorge } from '../src/sorgensicht';
 import { kabinett } from '../src/kabinettsicht';
 import { amtszeit } from '../src/amtszeitsicht';
-import { ampel, zeitleiste } from '../src/lagesicht';
-import { landberatung } from '../src/weltsicht';
-import { WUNSCH } from '../src/werte/amtszeit';
+import { ampel, wahlabend, zeitleiste } from '../src/lagesicht';
+import { handelsansicht, landberatung } from '../src/weltsicht';
+import { WERKREGEL, WERKTEXTE, WUNSCH } from '../src/werte/amtszeit';
 import { EREIGNISLISTE, ereigniswerte, type Ereignisart } from '../src/werte/ereignisse';
+import { MELDUNG } from '../src/werte/kabinetttexte';
 import { GESETZLISTE, WAHL } from '../src/werte/politik';
+import { LANDRAT } from '../src/werte/rat';
+import { STEUERREGEL, steuerwerte } from '../src/werte/steuern';
 import { regiere, westpartie } from './amtszeithilfen';
 import { setzeStimmung } from './hilfen';
 import { Element, seite } from './seite';
@@ -199,4 +206,97 @@ it('sagt dir sofort, wenn jemand für dich entscheidet und es dich viel kostet, 
   expect(text).toMatch(/−\d/);
   expect(melde(art, wahl, 2)).toBeUndefined();
   expect(melde(...suche(n => n.every(x => x > 0)))).toBeUndefined();
+});
+
+describe('Was im Kabinett still passiert ist', () => {
+  /** Eine ruhige Lage, damit sonst niemand etwas zu sagen hat */
+  const ruhe = (): [Partie, Staat] => { const [p, s] = lade(NACHHER); satt(s); setzeStimmung(p, 60); s.kabinett!.akte = null; s.politik.antrag = null; s.kabinett!.buch = []; s.werke = [{ was: 'messe', seit: monat(p), feld: -1, stand: 0, bezahlt: 0, stufen: [], ruht: 0 }]; for (const x of Object.values(s.kabinett!.stuehle)) if (x) { x.frage = null; x.treue = 60; x.erfolg = monat(p); } return [p, s]; };
+  it('meldet sich, wenn jemand Steuern hebt oder nach dem Wahlsieg einen Einkauf beendet, und nur im selben Monat', () => {
+    const [p, s] = ruhe(), m = monat(p), { buch, stuehle } = s.kabinett!;
+    const melde = (amt: 'finanzen' | 'wirtschaft', text: string, vor = 0): string | undefined => { buch.unshift({ monat: m - vor, amt, wer: stuehle[amt]!.wer, art: 'vorhaben', text, grund: 'Darum.', feld: -1 }); const b = kabinett(p)!.blase; buch.shift(); return b?.text; };
+    expect(melde('finanzen', 'Verbrauchsteuer auf 20 % gehoben')).toBe('Verbrauchsteuer auf 20 % gehoben. Darum.');
+    expect(melde('finanzen', 'Verbrauchsteuer auf 20 % gehoben', 2)).not.toBe('Verbrauchsteuer auf 20 % gehoben. Darum.');
+    expect(melde('wirtschaft', 'Einkauf von Nahrung beendet')).toBe('Einkauf von Nahrung beendet. Darum.');
+  });
+  it('erinnert einmal an das große Werk, sobald das Geld dafür reicht', () => {
+    const [p, s] = ruhe(), erinnert = (): string | undefined => { const b = kabinett(p)!.blase; return b?.schluessel.startsWith('werk:') ? b.text : undefined; };
+    delete s.werke; s.amtszeit!.seit = monat(p) - WERKREGEL.erinnert; s.politik.wahl = monat(p) + WERKREGEL.monate + 1;
+    expect(erinnert()).toBe(MELDUNG.werk);
+    expect(kabinett(p)!.blase!.knoepfe[0]).toEqual({ text: WERKTEXTE.aufschlagen, aktion: 'buch' });
+    s.politik.wahl = monat(p) + WERKREGEL.monate;
+    expect(erinnert()).toBe(MELDUNG.werkSpaet);
+    s.geld = WERKREGEL.reserve;
+    expect(erinnert()).toBeUndefined();
+    s.geld = 900; s.kabinett!.mitreden = 'wenig';
+    expect(erinnert()).toBeUndefined();
+  });
+  it('fragt dich nach dem Wahlsieg, bevor es deinen eigenen Steuersatz ändert, und senkt bei übervoller Kasse, was über dem Üblichen liegt', () => {
+    const [p, s] = ruhe(), x = s.kabinett!.stuehle.finanzen!, { ueblich, schritt: um } = { ...steuerwerte('verbrauch'), schritt: STEUERREGEL.schritt };
+    s.steuern.verbrauch = ueblich + um; x.aufgabe = { was: 'kasse', seit: monat(p), bis: monat(p) + 9, stand: 0, soll: 999, bezirk: -1 } as never; x.richtlinien = []; s.kabinett!.hand = [];
+    const senken = (): boolean[] => vorhaben(p, s, 'finanzen', [{ aktion: { art: 'steuer', was: 'verbrauch', satz: ueblich }, wert: 5, text: '', grund: '', dringend: false, kosten: {}, geld: 0 }]).map(v => v.frag);
+    s.geld = LANDRAT.reich + 1;
+    expect(senken()).toEqual([false]);
+    s.geld = LANDRAT.reich;
+    expect(senken()).toEqual([]);
+    s.geld = LANDRAT.reich + 1;
+    s.kabinett!.hand = [{ was: 'steuer:verbrauch', wer: 'dir', monat: monat(p) - 30 }];
+    treueMonat(p, s);
+    expect(senken()).toEqual([true]);
+    const a = s.amtszeit;
+    delete s.amtszeit;
+    expect(senken()).toEqual([]);
+    treueMonat(p, s);
+    expect(s.kabinett!.hand.some(h => h.was === 'steuer:verbrauch')).toBe(false);
+    s.amtszeit = a;
+  });
+});
+
+describe('Brot geht vor', () => {
+  it('kauft bei Hunger ab dem ersten Wahlsieg zuerst Nahrung, und der Handel sagt, wenn die Kasse leer war', () => {
+    for (const [gewaehlt, gewinnt] of [[true, 'nahrung'], [false, 'erz']] as const) {
+      const [p, s] = lade(NACHHER);
+      if (!gewaehlt) delete s.amtszeit;
+      s.regeln = { erz: { art: 'kaufen', schwelle: 900, preis: 9 }, nahrung: { art: 'kaufen', schwelle: 900, preis: 9 } };
+      s.regelSeit = { erz: 1, nahrung: 1 };
+      s.vorrat.erz = s.vorrat.nahrung = 0; s.hunger = 1; s.kaelte = 0; s.geld = 3;
+      const vorher = { ...s.vorrat };
+      weltmarktMonat(p);
+      const [da, leer] = gewinnt === 'nahrung' ? ['nahrung', 'erz'] as const : ['erz', 'nahrung'] as const;
+      expect(s.vorrat[da]).toBeGreaterThan(vorher[da]);
+      expect(s.vorrat[da] - vorher[da]).toBeGreaterThan(s.vorrat[leer] - vorher[leer]);
+      s.vormonat.einfuhr[leer] = 0; s.vormonat.einfuhr[da] = 5;
+      const zeile = (w: typeof da | typeof leer): boolean => handelsansicht(p, null).waren.find(x => x.ware === w)!.leer;
+      expect([zeile(leer), zeile(da)]).toEqual([true, false]);
+    }
+  });
+});
+
+it('lässt dasselbe Versprechen je Amtszeit nur einmal gelten', () => {
+  const [p, s] = lade(NACHHER), q = s.politik, m = monat(p), sage = (): string | null => { const e = fuehreAus(p, 0, { art: 'versprechen', was: 'truemmer' }); return e.ok ? null : e.grund; };
+  q.versprechen = { was: 'truemmer', bis: m + 1, stand: -99, wahl: false }; q.wahl = m + 40;
+  while (q.versprechen) schritt(p);
+  expect(s.amtszeit!.gehalten).toEqual(['truemmer']);
+  expect(sage()).toBe('Das hast du seit der letzten Wahl schon versprochen und gehalten. Versprich etwas anderes.');
+  const r = ausText(alsText(p));
+  expect(r.ok && r.partie.staaten[0].amtszeit!.gehalten).toEqual(['truemmer']);
+  q.wahl = monat(p) + 5;
+  expect(wahlversprechen(p, s)).not.toContain('truemmer');
+  // Nach der nächsten gewonnenen Wahl gilt es wieder.
+  antreten(p, s, {});
+  expect(s.amtszeit!.gehalten).toBeUndefined();
+  s.amtszeit!.gehalten = ['brot', 'brot'];
+  expect(ausText(alsText(p)).ok).toBe(false);
+});
+
+it('nennt am Wahlabend das gebrochene Versprechen und das fertige Werk, nicht die Steuer daneben', () => {
+  const [p, s] = lade(NACHHER), q = s.politik, m = monat(p);
+  q.verlauf = Array.from({ length: m + 1 }, (_, i) => i < m - 20 ? 60 : i < m - 8 ? 50 : 58); q.zustimmung = 58;
+  p.chronik = [
+    { nr: 1, monat: m - 21, text: 'Die Lohnsteuer steigt', art: 'entscheidung', bezirk: -1, wichtig: true, ton: 'beides' },
+    { nr: 2, monat: m - 20, text: 'Ein gebrochenes Wort', art: 'schlagzeile', bezirk: -1, wichtig: false, ton: 'schlecht', anlass: 'gebrochen' },
+  ];
+  s.werke = [{ was: 'fernsehturm', seit: m - 30, feld: -1, stand: WERKREGEL.monate, bezahlt: 0, stufen: [], ruht: 0, fertig: m - 8 }];
+  q.letzteWahl = { ...q.letzteWahl!, monat: m };
+  const punkte = wahlabend(p)!.wendepunkte.map(x => x.text);
+  expect(punkte).toEqual(['Ein gebrochenes Wort', expect.stringMatching(/Fernsehturm.* ist fertig$/)]);
 });

@@ -60,7 +60,7 @@ export class Buch {
   get offen(): boolean { return this.dialog.open; }
 
   /** Neue oder geladene Partie */
-  vergiss(): void { if (this.offen) this.dialog.close(); }
+  vergiss(): void { this.strassen.clear(); this.einzeln.clear(); if (this.offen) this.dialog.close(); }
 
   /** Gibt es gerade eine leere Seite, die auf dich wartet? */
   get wartet(): boolean { return !this.offen && this.leitstand.spiel.werkangebot().length > 0; }

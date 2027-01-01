@@ -6,7 +6,7 @@ import { ganzeProzent, ministerVon, punkteText, stromsorge, umsturzIn, wahlstand
 import { WUNSCHZETTEL } from './werte/amtszeit';
 import { MINISTER } from './werte/kabinett';
 import { WAHL } from './werte/politik';
-import { SORGE, VORAUS } from './werte/rat';
+import { LANDRAT, SORGE, VORAUS } from './werte/rat';
 import { SPIELER } from './werte/staaten';
 import { fuelle, gross, inMonaten } from './werte/themen';
 import { amtszeit } from './amtszeitsicht';
@@ -45,7 +45,7 @@ export function sorge(p: Partie): Sorge | null {
     const { art, text, zahl, hilft, wunsch } = stand.sorge, zeile = wunsch && amtszeit(p)?.wuensche.find(w => w.was === wunsch), auf = zeile && zeile.aufgabe, x = auf && ministerVon(s, auf.amt);
     return {
       titel: art === 'wort' ? fuelle(SORGE.wort, { was: text, punkte: punkteText(-zahl) }) : fuelle(stand.dann !== null ? SORGE.bald : SORGE.titel, { was: text, punkte: punkteText(Math.max(1, -zahl)) }),
-      text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft].filter(Boolean).join(' '),
+      text: [zeile ? `${gross(zeile.anzeige)}.` : '', zeile?.dran ? fuelle(WUNSCHZETTEL.dran, { name: zeile.dran }) : hilft, art !== 'wort' && s.geld > LANDRAT.reich ? fuelle(SORGE.kasse, { n: Math.floor(s.geld) }) : ''].filter(Boolean).join(' '),
       eilt: stand.fehlt > 0 && stand.in <= VORAUS.eilt || wort, zuerst: false, ziel: volk, wert: null, knopf: wunsch ? SORGE.wunsch : SORGE.hin,
       // Wer schon etwas tut, lässt es dafür liegen. Das entscheidest du auf dem Wunschzettel.
       gleich: auf && x && !x.aufgabe ? { text: fuelle(WUNSCHZETTEL.kuemmern, { name: MINISTER[x.wer].kurz }), aktion: { art: 'auftrag', ...auf } } : null,

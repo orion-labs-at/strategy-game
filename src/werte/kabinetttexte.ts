@@ -141,6 +141,7 @@ export const MELDUNG = {
   gesetz: 'Ich habe ein Gesetz eingebracht: {gesetz}.', kostet: ' Es kostet rund {n} Geld im Monat.', zieh: 'Zurückziehen', gut: 'Einverstanden',
   akte: '„{titel}“: Ich habe „{antwort}“ gesagt. {folgen}.', selbst: 'Das will ich selbst entscheiden', genug: 'Bei dir lagen schon genug große Fragen.', wenig: 'So hast du es mit „Wenig“ bestellt.',
   kasse: 'Es geht mehr hinaus, als hereinkommt. So reicht die Kasse noch {n} {n|Monat|Monate}.', steuern: 'Zu den Steuern',
+  werk: 'Jetzt reicht das Geld für ein großes Werk. Fangen wir bald an, steht es vor der Wahl.', werkSpaet: 'Jetzt reicht das Geld für ein großes Werk. Bis zur Wahl wird es nicht mehr fertig, danach steht es für immer.',
   voll: 'In der Kasse liegen {n} Geld. Du kannst damit bauen, Trümmer räumen oder die Steuern senken.',
   wort: 'Du hast im Land versprochen: „{titel}“. {stand} Dafür {n|bleibt|bleiben} noch {n} {n|Monat|Monate}.',
 } as const;

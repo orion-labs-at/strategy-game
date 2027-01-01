@@ -160,6 +160,7 @@ export function versprechenProblem(p: Partie, s: Staat, was: Versprechen): strin
   const rest = p.frei ? Infinity : s.politik.wahl - monat(p);
   if (!VERSPRECHEN[was]) return 'Dieses Versprechen gibt es nicht.';
   if (s.politik.versprechen) return 'Löse erst dein laufendes Versprechen ein.';
+  if (s.amtszeit?.gehalten?.includes(was)) return 'Das hast du seit der letzten Wahl schon versprochen und gehalten. Versprich etwas anderes.';
   if (was === 'truemmer' && anzahl(p, s.nr, 'ruine') < VERSPRECHEN_REGEL.truemmer) return 'So viele Trümmerfelder gibt es gar nicht mehr.';
   if (istErfuellt(p, s, was)) return 'Das ist längst erreicht. Damit beeindruckst du niemanden.';
   if (rest > WAHL.wahlkampf) return WAHLVERSPRECHEN.nurHier.includes(was) ? 'Das hebst du dir für den Wahlkampf auf.' : fristEnde(p, s) - monat(p) < VERSPRECHEN_REGEL.kuerzestens ? 'Bis zur Wahl ist das nicht mehr zu schaffen.' : null;
@@ -219,7 +220,7 @@ export function wahlversprechen(p: Partie, s: Staat): Versprechen[] {
     neubau: l.wohnungsnot, wohnraum: l.wohnungsnot < 0.2 ? 0.2 : 0, brot: l.nahrungKnapp * 0.9, brotpreis: brotSicher ? 0 : 0.3 + l.brotTeuer * 0.6, truemmer: anzahl(p, s.nr, 'ruine') < VERSPRECHEN_REGEL.truemmer ? 0 : 0.2 + l.truemmer * 0.7,
     arbeit: l.arbeitslos, gueter: l.ladenLeer * 0.6, keineSteuer: steuerDruck ? 0.28 + l.aergerUnternehmer * 0.3 : 0,
   };
-  return VERSPRECHENLISTE.filter(x => drang[x] > 0.02 && !istErfuellt(p, s, x)).sort((a, b) => drang[b] - drang[a]).slice(0, WAHLVERSPRECHEN.auswahl).sort((a, b) => aussicht(p, s, b) - aussicht(p, s, a));
+  return VERSPRECHENLISTE.filter(x => drang[x] > 0.02 && !istErfuellt(p, s, x) && !s.amtszeit?.gehalten?.includes(x)).sort((a, b) => drang[b] - drang[a]).slice(0, WAHLVERSPRECHEN.auswahl).sort((a, b) => aussicht(p, s, b) - aussicht(p, s, a));
 }
 /** Steht noch aus, womit du in die Wahl gehst? */
 export const wahlredeOffen = (p: Partie, s: Staat): boolean => { const q = s.politik, rest = q.wahl - monat(p); return imWahlkampf(p, s) && rest >= WAHLVERSPRECHEN.mindestens && q.wahlrede !== q.wahl && !q.versprechen; };
@@ -302,6 +303,7 @@ function pruefeZusagen(p: Partie, s: Staat): void {
     q.versprechen = null;
     if (wahl && p.umfang === 'land') q.wahlwort = { was, stand, hielt: gehalten };
     if (gehalten) zaehleErfolg(s);
+    if (gehalten && s.amtszeit) s.amtszeit.gehalten = [...new Set([...s.amtszeit.gehalten ?? [], was])];
     stoss(s, gehalten ? 'Versprechen gehalten' : 'Versprechen gebrochen', gehalten ? regel.gehalten : regel.gebrochen);
     q.glaubwuerdig = klemme(q.glaubwuerdig + (gehalten ? 0.25 : -0.4), 0.1, 1);
     melde(p, s.nr, gehalten ? `Versprechen gehalten: ${titel}.` : `Versprechen gebrochen: ${titel}. Das Vertrauen bröckelt.`, gehalten ? 'gut' : 'warnung');

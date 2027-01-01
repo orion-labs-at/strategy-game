@@ -197,7 +197,8 @@ export function raeumeStuehle(s: Staat): void {
 export function treueMonat(p: Partie, s: Staat): void {
   const k = s.kabinett, m = monat(p);
   if (!k) return;
-  k.hand = k.hand.filter(h => h.was === 'besuch' || m - h.monat < RUHE.satz);
+  // Deine eigenen Steuersätze merkt sich das Kabinett ab dem ersten Wahlsieg, bis du sie änderst.
+  k.hand = k.hand.filter(h => h.was === 'besuch' || m - h.monat < RUHE.satz || !!s.amtszeit && h.wer === 'dir' && h.was.startsWith('steuer:'));
   for (const { amt, x } of besetzte(s)) {
     const { kurz, geheimnis } = ministerwerte(x.wer), je = WOCHEN.filter(w => w === amt).length * TREUE.geldMonate;
     pruefeBedingung(p, s, amt, x);
