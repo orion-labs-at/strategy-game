@@ -93,6 +93,12 @@ describe('Der frühe Hinweis nach dem ersten Wahlsieg', () => {
     expect(fuehreAus(p, 0, rat.gleich!.aktion).ok).toBe(true);
     expect([sorge(p)!.gleich, sorge(p)!.text]).toEqual([null, expect.stringContaining('kümmert sich darum.')]);
   });
+  it('bietet auch gegen das, was oben rot ist, die passende Aufgabe an', () => {
+    const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!;
+    satt(s); setzeStimmung(p, 75); s.politik.gueter = 0.9; x.aufgabe = null; x.fertig = {};
+    expect([wahlstand(p, s), ampel(p).filter(a => a.zustand === 'schlecht').map(a => a.wert)]).toEqual([null, ['arbeit']]);
+    expect(sorge(p)).toMatchObject({ wert: 'arbeit', eilt: false, gleich: { aktion: { art: 'auftrag', amt: 'wirtschaft', was: 'arbeit' } } });
+  });
   it('nennt kurz vor der Wahl, was noch rechtzeitig wirkt: Häuser werden nicht mehr fertig, eine niedrigere Steuer hilft sofort', () => {
     const [p, s] = lade(NACHHER), x = s.kabinett!.stuehle.wirtschaft!, { ueblich } = steuerwerte('verbrauch');
     satt(s); setzeStimmung(p, 46); s.amtszeit!.erste = monat(p); s.politik.wahl = monat(p) + 1; s.geld = LANDRAT.reich + 100; x.aufgabe = null;

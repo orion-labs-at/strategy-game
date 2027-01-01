@@ -62,7 +62,8 @@ export function mithilfe(p: Partie, x: Sorge, alle: readonly Vorschlag[]): Berat
   const s = p.staaten[SPIELER];
   // Führt ihr Knopf schon zu einem Gesetz oder zum Wunschzettel, ist das dein Schritt.
   if (!x.eilt || x.gleich || x.wert === 'geld' || !x.wert && x.knopf !== SORGE.hin) return null;
-  const v = alle.find(y => s.geld - y.geld >= LANDRAT.arm && !fehltDafuer(s, y.kosten, y.geld));
+  // Fehlt Strom, hilft kein Hof.
+  const v = alle.find(y => (x.wert !== 'strom' || y.problem === 'strom') && s.geld - y.geld >= LANDRAT.arm && !fehltDafuer(s, y.kosten, y.geld));
   return v ? { text: v.text, grund: fuelle(SORGE.selbst, { grund: v.grund }), dringend: false, fehlt: null, ziel: zielVon(p, v.aktion), aktion: v.aktion } : null;
 }
 
@@ -73,7 +74,8 @@ export function sorge(p: Partie): Sorge | null {
   const volk: Beraterziel = { art: 'staat', reiter: 'volk' }, nachMangel = { kohle: { was: 'kohle', thema: 'kaelte' }, nahrung: { was: 'brot', thema: 'hunger' } } as const;
   const ausAmpel = ({ wert, text, ware }: (typeof rot)[number], eilt: boolean): Sorge => {
     // Fehlt Brot, nennt sie nicht die Kohle.
-    const mangel = ware === 'kohle' || ware === 'nahrung' ? nachMangel[ware] : null, { gleich, dran } = abgeben(p, s, mangel?.was), nur = mangel && ware ? WAREN[ware].name : '';
+    const mangel = ware === 'kohle' || ware === 'nahrung' ? nachMangel[ware] : null, grund = wert === 'strom' ? stromsorge(p, SPIELER)?.art : null;
+    const { gleich, dran } = abgeben(p, s, mangel?.was ?? (grund === 'strom' ? 'strom' : grund === 'brennstoff' ? 'kohle' : wert === 'geld' ? 'kasse' : wert === 'arbeit' ? 'arbeit' : undefined)), nur = mangel && ware ? WAREN[ware].name : '';
     const z = wert === 'strom' ? undefined : warum(p, wert).zeilen.find(x => !x.gut && x.hilft && x.anzeige.includes(nur));
     const hilft = wert === 'strom' ? stromsorge(p, SPIELER)?.hilft ?? '' : z ? `${z.text}: ${z.anzeige}. ${z.hilft}` : mangel ? THEMEN[mangel.thema].hilft : '';
     return { titel: text, text: [hilft, dran].filter(Boolean).join(' '), eilt, zuerst: false, ziel: null, wert, knopf: SORGE.warum, gleich };
