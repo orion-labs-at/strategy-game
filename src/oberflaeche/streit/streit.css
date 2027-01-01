@@ -1,0 +1,37 @@
+/* Der Streit im Zwischenland, bevor geschossen wird. Papier, Köpfe, Balken und Knöpfe kommen aus ../feldzug/feldzug.css. */
+
+/* ---------- Karte links oben ---------- */
+.streitkarte { padding: 0; gap: 0; } .streitkarte[data-stufe='mobil'], .streitkarte[data-stufe='ultimatum'] { border-left: 5px solid var(--rot-satt); }
+.streitauf { display: grid; gap: 0.35rem; width: 100%; padding: 0.8rem var(--seite) 0.9rem; border: 0; background: none; text-align: left; } .streitauf:hover { background: #fbf4df; }
+.streitkopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.8rem; padding-right: 2.5rem; font: 700 1.5rem/1.2 var(--serifen); } .fest .streitkopf { padding-right: 0; }
+.streitbalken { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.7rem; } .streitbalken .fz-balken { position: relative; } .streitbalken u { position: absolute; top: 0; bottom: 0; width: 2px; background: #101918; } .streitbalken small { font-size: 1.15rem; line-height: 1; }
+.streitruf { padding-left: 0.8rem; border-left: 4px solid #c79a1c; font-weight: 700; }
+.streitklappe { position: absolute; right: 0.3rem; top: 0.35rem; width: 2.8rem; height: 2.8rem; border: 0; border-radius: 4px; background: none; color: var(--tinte-leise); font: 700 2rem/1 Arial, sans-serif; transform: rotate(-90deg); } .klein > .streitklappe { transform: rotate(90deg); } .streitklappe:hover { background: #fbf4df; color: var(--tinte); }
+.streitkarte.klein .streitauf { gap: 0.4rem; padding-block: 0.7rem 0.8rem; }
+/* Links ist es eng: Meldungen und Beraterin beginnen unter ihr. */
+.depeschen { top: calc(var(--kopf) + 11px + var(--streit, 0px)); } .stapel { max-height: calc(100vh - var(--kopf) - var(--leiste) - 20px - var(--streit, 0px)); }
+
+/* ---------- Zettel und Blatt rechts ---------- */
+.streitzettel .fz-antworten { gap: 0.5rem; } .streitzettel .fz-antworten > button { padding: 0.5rem 0.9rem; } .streitzettel .fz-antworten > .an { outline: 3px solid #2f6496; background: #fffdf4; } .streitzettel .an > small { position: absolute; right: 0.9rem; top: 0.9rem; }
+:is(.streitzettel, .streitblatt) .fz-antworten > [aria-disabled='true'] { background: none; cursor: default; } :is(.streitzettel, .streitblatt) .fz-antworten > [aria-disabled='true'] :is(strong, span) { opacity: 0.75; }
+.streitgroll { display: grid; gap: 0.3rem; } .streitzettel footer { justify-content: space-between; } .streitzettel footer small { flex: 1 1 60%; }
+/* Nur der Name weicht der Ziffer aus, die Folge darunter nimmt die ganze Breite. */
+.streitblatt .fz-antworten > button { padding-right: 1.2rem; } .streitblatt .fz-antworten strong { padding-right: 3rem; }
+.streitblatt .fz-lasche { display: flex; justify-content: space-between; } .streitblatt .fz-lasche span { font-weight: 400; }
+/* Was sonst rechts liegt, wartet so lange. Unter dem Blatt ruht auch das Baumenü, wie im Krieg. */
+body:has(:is(.streitzettel, .steinblatt):not([hidden])) :is(.titelblatt, .ansichtskarte, .lb), body:has(.streitzettel:not([hidden])) .lagekarte, .streitfrage :is(.titelblatt, .ansichtskarte, .lb, .auskunft, .lagekarte, .bau, .offene-fragen) { visibility: hidden; }
+body.streitfrage.pausiert::after, body.pausiert:has(.streitruf.steht)::after { display: none; }
+
+/* ---------- Der Stein am Fluss ---------- */
+.steinblatt { display: grid; gap: 1rem; } .steinblatt:is(:focus, :focus-visible) { outline: none; } .steinblatt .inschrift { font: italic 1.6rem/1.35 var(--serifen); } .steinblatt ul { display: grid; gap: 0.7rem; padding: 1rem 0; border-block: 2px solid var(--tinte); list-style: none; } .steinblatt li { display: grid; } .steinblatt li b { font: 700 2.8rem/1.05 var(--serifen); font-variant-numeric: tabular-nums; } .steinblatt .taste { justify-self: start; }
+
+/* ---------- Kleine Schirme ---------- */
+@media (max-width: 1259px) { .stapel { max-height: calc(100vh - var(--kopf) - var(--leiste) - 186px - var(--streit, 0px)); } }
+@media (min-width: 1260px) { .streitzettel { width: min(31rem, 50vw - 362px); } }
+@media (max-height: 800px) {
+  body:has(.steinblatt:not([hidden])) .lagekarte { visibility: hidden; }
+  .streitblatt { padding-top: 1.1rem; gap: 0.8rem; } .streitblatt .fz-antworten { gap: 0.6rem; } .streitblatt .fz-antworten > button { padding-block: 0.55rem; }
+  /* Die Kurse zählen hier mehr als ein Fuß, der stehen bleibt. */
+  .streitzettel > footer { position: static; }
+  .streitzettel { gap: 0.6rem; } .streitzettel .fz-wort { display: none; } .streitzettel .fz-antworten { gap: 0.4rem; } .streitzettel .fz-antworten > button { gap: 0; padding-block: 0.35rem; } .streitzettel .an > small { top: 0.7rem; } .streitzettel .fz-faktoren li { line-height: 1.2; }
+}

@@ -1,4 +1,5 @@
 import { ARMEEZEILE, type Haushaltsansicht, type Steuer, type SteuerAnsicht } from '../../schnittstelle';
+import { STREITZEILE } from '../../streitsicht';
 import { wehrzeile } from '../wehrzeile';
 import { zettelchen } from './album';
 import { ganz, gruendeliste, h, mitZeichen, nochMonate, zehntel } from './baustein';
@@ -77,6 +78,7 @@ export class Haushalt implements Seite {
       h('p', { class: `bu-saldo ${saldo < 0 ? 'nein' : 'ja'}` }, h('span', {}, saldo < 0 ? 'Fehlt jeden Monat' : 'Bleibt jeden Monat'), h('b', {}, `${saldo < 0 ? '−' : '+'}${zehntel(saldo)} Geld`)),
       einmalig.length > 0 && h('p', { class: 'bu-einmalig' }, h('strong', {}, 'Einmalig, zählt nicht mit: '), einmalig.map(z => `${z.name} ${mitZeichen(-z.geld)}`).join(', ')),
       this.armee(),
+      this.streit(),
       zettelchen(this.b.leitstand.kurioses.aufBlatt('haushalt')));
   }
 
@@ -87,6 +89,12 @@ export class Haushalt implements Seite {
     if (w) { const { stand, aufbau, knopf } = wehrzeile(w); return zeile(stand, aufbau, knopf?.text, () => this.b.tue(knopf!.befehl, knopf!.danach)); }
     if (nachtrag) { /* Die Wehrpflicht steht hinten und kostet am Anfang weniger. */ const gruende = nachtrag.wahlen.map(x => x.grund); return zeile(T.keine, gruende.every(Boolean) ? gruende.at(-1)! : T.geht, T.aufstellen, () => leitstand.zeigeEntscheidung(nachtrag.schluessel)); }
     return !!frage && zeile(T.gefragt, '', T.aufschlagen, () => leitstand.zeigeEntscheidung(frage.schluessel));
+  }
+
+  /** Was der Streit im Zwischenland gerade kostet oder bringt. Solange er läuft, geht es von hier zum Zettel. */
+  private streit(): HTMLElement | false {
+    const { leitstand } = this.b, z = leitstand.spiel.streit.zeile();
+    return !!z && h('div', { class: 'bu-armee', 'data-merk': 'streit' }, h('p', {}, h('strong', {}, `${STREITZEILE.titel}: `), z.text), z.kurs && h('button', { class: 'bu-taste', 'data-merk': 'kurs', onclick: () => leitstand.zeigeStreit() }, STREITZEILE.knopf));
   }
 
   private warum(): HTMLElement {

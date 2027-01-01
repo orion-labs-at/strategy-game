@@ -37,7 +37,7 @@ export class Depeschen {
 
   /** In kleinen Fenstern reicht die Notiz der Staatssekretärin weit nach oben. Dann weichen die ältesten Streifen. */
   private passeEin(): void {
-    const unten = this.leitstand.wurzel.querySelector('.berater:not([hidden])')?.getBoundingClientRect().top ?? innerHeight, platz = `${this.letzte}|${Math.round(unten)}|${document.documentElement.style.getPropertyValue('--kopf')}`;
+    const unten = this.leitstand.wurzel.querySelector('.berater:not([hidden])')?.getBoundingClientRect().top ?? innerHeight, { style } = document.documentElement, platz = `${this.letzte}|${Math.round(unten)}|${style.getPropertyValue('--kopf')}|${style.getPropertyValue('--streit')}`;
     if (platz === this.platz) return;
     this.platz = platz;
     const streifen = [...this.liste.children] as HTMLElement[];

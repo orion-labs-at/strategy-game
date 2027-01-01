@@ -18,7 +18,7 @@ import { KURSTEXTE, MAHNMAL, STREITBLATT as B, STREITKARTE as K, STREITRAT, STRE
 import { fuelle } from './werte/themen';
 
 /* Bild und Bedienung holen auch ihre Worte hier. */
-export { MAHNMAL, STREITBLATT, STREITKARTE } from './werte/streittexte';
+export { MAHNMAL, STREITBLATT, STREITKARTE, STREITZEILE } from './werte/streittexte';
 export type { Kriegsbefehl, Kurs, Streitfrage } from './logik';
 
 /** Ein Knopf. `grund`: Warum es gerade nicht geht, sonst null */
