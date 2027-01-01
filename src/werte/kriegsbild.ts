@@ -20,8 +20,8 @@ export const KRIEGSBILD = {
   graben: 0.98, vor: 0.42,
   /** Höchstens so viele Kämpfe beulen die Linie aus, und so viele Ringe liegen am Boden */
   beulen: 6, ringe: 10,
-  /** Von diesen Zuständen an bis zu diesem stehen die Häuser der Orte im Wald: 0 Streit, 1 Krieg, 2 Vertrag */
-  haeuserBis: 1,
+  /** Bis zu diesem Zustand stehen die Häuser der Orte im Wald: 0 Streit, 1 Krieg, 2 danach. Wer dort wohnt, zieht nicht weg, nur weil der Streit vorbei ist. */
+  haeuserBis: 2,
 } as const;
 
 export const KRIEGSSCHILD = {

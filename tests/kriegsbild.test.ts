@@ -9,12 +9,13 @@ import { abstand, type Kriegstafel } from '../src/ansicht/krieg/kriegsschilder';
 import type { Wirkung } from '../src/ansicht/schlacht/wirkung';
 import { Relief } from '../src/ansicht/relief';
 import { kriegsbild, type Kriegsauftrag, type Kriegsbildlage } from '../src/feldzugsicht';
-import { fuehreAus, neuePartie, profilVon, type Partie } from '../src/logik';
+import { fuehreAus, neuePartie, profilVon, schritt, type Partie } from '../src/logik';
 import { antworten, laufe, type Feldzug } from '../src/logik/feldzug';
 import { beginneKrieg } from '../src/logik/krieg';
 import { neuesSpiel, type Karte } from '../src/schnittstelle';
 import { ZEIT } from '../src/werte/feldzug';
 import { KRIEGSANTEIL, KRIEGSBILD, KRIEGSSCHILD } from '../src/werte/kriegsbild';
+import { mitArmee, spieleWeg } from './nachhallhilfen';
 
 /* Ohne Browser: Eine Leinwand, die alles schluckt und nur Schrift misst */
 const leinwand = (): CanvasRenderingContext2D => { let px = 12; return new Proxy({}, { get: (_, n) => n === 'measureText' ? (t: string) => ({ width: t.length * px * 0.56 }) : () => ({ addColorStop: () => {} }), set: (_, n, w) => { if (n === 'font') px = Number(/(\d+)px/.exec(String(w))?.[1] ?? 12); return true; } }) as CanvasRenderingContext2D; };
@@ -105,10 +106,10 @@ describe('Kriegsbild', () => {
     const b = neu(), w = b as unknown as Record<string, unknown>, l = kriege[0][3]; b.stelle(l); const land = w.land as Record<string, (...a: unknown[]) => unknown>; let zieht = 0, haus = 0; const z = land.ziehe.bind(land), h = (w.stelleHaeuser as (...a: unknown[]) => void).bind(b); land.ziehe = (...a) => { zieht++; return z(...a); }; w.stelleHaeuser = (...a: unknown[]) => { haus++; h(...a); };
     b.stelle(l); expect([zieht, haus]).toEqual([1, 0]); b.stelle(l); expect([zieht, haus]).toEqual([1, 1]); for (let i = 0; i < 9; i++) b.stelle(l); expect([zieht, haus]).toEqual([1, 1]); b.gibFrei();
   });
-  it('Häuser im Wald stehen nur auf freien Feldern und nur bis zum Vertrag', () => {
+  it('Häuser im Wald stehen nur auf freien Feldern und bleiben auch nach dem Vertrag stehen', () => {
     const l = alle[0], feld = (id: string): number => { const [x, y] = l.orte.find(o => o.id === id)!.ort; return Math.round(y) * n + Math.round(x); }, b = neu(); zeige(b, l, 0); expect(b.felder.length).toBe(ORTSBAUTEN.length); for (const f of b.felder) { expect(karte.bezirk[f]).toBeGreaterThanOrEqual(0); expect(karte.bebaut[f] + karte.weg[f]).toBe(0); } expect(b.felder.filter(f => ORTSBAUTEN.some(id => feld(id) === f)).length).toBe(4); b.gibFrei();
     const bebaut = [...karte.bebaut]; bebaut[feld('zollhaus')] = 1; const c = neu('schoen', { ...karte, bebaut } as Karte); zeige(c, l, 0, {}, { ...karte, bebaut } as Karte); expect(c.felder).not.toContain(feld('zollhaus')); expect(c.felder.length).toBe(ORTSBAUTEN.length - 1); c.gibFrei();
-    const ende = krieg(20004, 24, true, 1e9).at(-1)!; expect(ende.zustand).toBe(2); const d = neu(); zeige(d, ende, 0); expect(d.felder).toEqual([]); expect(innen(d).figuren.size + innen(d).stellung.length).toBe(0); d.gibFrei();
+    const ende = krieg(20004, 24, true, 1e9).at(-1)!; expect(ende.zustand).toBe(2); const d = neu(); zeige(d, ende, 0); expect(d.felder.length).toBe(ORTSBAUTEN.length); expect(innen(d).figuren.size + innen(d).stellung.length).toBe(0); d.gibFrei();
   });
   it('Gibt alles wieder her', () => {
     const b = neu(), da = new Map<object, string>(), weg = new Set<object>(), merke = (x: BufferGeometry | Material | InstancedMesh, was: string): void => { if (da.has(x)) return; da.set(x, was); (x as BufferGeometry).addEventListener('dispose', () => weg.add(x)); };
@@ -148,5 +149,18 @@ describe('Kriegsschilder', () => {
     for (const x of t) expect(b.treffer(x.x, x.y)).toEqual({ ort: x.ort, gruppe: x.gruppe });
     for (const o of l.orte) { const p = k.aufSchirm(o.ort[0], Math.max(0.03, relief.hoehe(...o.ort)) + 0.15, o.ort[1]); if (p.vorn && p.x > 0 && p.y > 0 && p.x < 1440 && p.y < 810) expect(b.treffer(p.x, p.y)).not.toBeNull(); }
     expect(b.treffer(1400, 60)).toBeNull(); b.gibFrei();
+  });
+  it('Im Frieden zeigen nur die fünf Orte im Wald Fahne und Schild, im Streit auch die vier an der Linie', () => {
+    const k = kamera(1440, 810, 30), p = spieleWeg(mitArmee(), 'uebergabe', 0, () => {}, q => q.krieg?.vorlauf?.stufe === 'mobil'), fahnen = (b: Kriegsbild): number => { const { r } = b as unknown as { r: Record<'wir' | 'die' | 'laster', { netz: InstancedMesh }> }; return r.wir.netz.count + r.die.netz.count; };
+    const pruefe = (still: readonly string[]): void => {
+      const l = kriegsbild(p)!, b = neu(); zeige(b, l, 1, { ruhig: true }); b.schilder(c, k, auftrag(l, { ruhig: true }), [], 1); const t = innen(b).tafeln.tafeln;
+      expect(l.orte.filter(o => !o.leise).map(o => o.id).sort()).toEqual([...WALD, ...still].sort()); expect(fahnen(b)).toBe(5 + still.length);
+      for (const o of l.orte) { expect(b.traegt(...o.ort), o.id).toBe(!o.leise); if (o.leise) { expect(t.some(x => x.ort === o.nr), o.id).toBe(false); const q = k.aufSchirm(o.ort[0], Math.max(0.03, relief.hoehe(...o.ort)) + 0.15, o.ort[1]); if (q.vorn) expect(b.treffer(q.x, q.y)?.ort).not.toBe(o.nr); } }
+      for (const id of WALD) { const o = l.orte.find(x => x.id === id)!, q = k.aufSchirm(o.ort[0], Math.max(0.03, relief.hoehe(...o.ort)) + 0.15, o.ort[1]); expect(b.treffer(q.x, q.y)?.ort, id).toBe(o.nr); }
+      b.gibFrei();
+    }, WALD = ['burg', 'dreiwasser', 'fuchsgrund', 'sperre', 'zollhaus'];
+    pruefe(['landau', 'regensburg', 'schwandorf', 'straubing']);
+    for (let i = 0; i < 12 * ZEIT.schritte && !p.krieg?.ende; i++) { if (p.krieg?.vorlauf?.frage === 'ultimatum') fuehreAus(p, 0, { art: 'krieg', befehl: { art: 'ultimatum', wahl: 'ablehnen' } }); else if (p.krieg?.vorlauf?.frage) fuehreAus(p, 0, { art: 'krieg', befehl: { art: 'mobil', wahl: 'reserve' } }); p.staaten[0].geld = 500; schritt(p); }
+    expect(p.krieg?.ende?.ohne).toBe('uebergabe'); expect(fuehreAus(p, 0, { art: 'krieg', befehl: { art: 'gelesen' } }).ok).toBe(true); pruefe([]);
   });
 });
