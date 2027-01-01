@@ -35,6 +35,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `src/gegnersicht.ts` | Teil der Schnittstelle: wer vor der Wahl gegen dich antritt, seine Vorwürfe, Reisen, das Radioduell mit allen Karten, das Podest auf der Karte und was er am Wahlabend sagt | `logik/index.ts`, `werte` |
 | `src/kabinettsicht.ts` | Teil der Schnittstelle: das Kabinett. Stühle, Bewerber, Angebote mit Schätzung, Frage, Blase, Lagebericht, Sitzung, wem eine Akte gehört. Jeder Knopf bringt seinen fertigen Befehl mit | `logik/index.ts`, `werte`, `weltsicht.ts`, `lagesicht.ts` |
 | `src/amtszeitsicht.ts` | Teil der Schnittstelle: ab der zweiten Amtszeit Vereidigung, Wünsche, Angebot und Stand der großen Werke, Armee, Urteile, ihre Termine auf der Zeitleiste | `logik/index.ts`, `werte` |
+| `src/sorgensicht.ts` | Teil der Schnittstelle: worüber die Beraterin spricht, wenn kein Bau und kein Gesetz zu raten ist. Höchstens eine Sorge mit dem einen Schritt, der hilft | `logik/index.ts`, `werte`, `amtszeitsicht.ts`, `lagesicht.ts`, `weltsicht.ts` |
 | `src/schlachtsicht.ts` | Schnittstelle der Stadtschlacht, getrennt von der Partie: Befehle, Schritt, was eine Seite sieht, Vorschau, Ereignisse, Texte, Auswertung | `logik/schlacht`, `werte` |
 | `src/feldzugsicht.ts` | Teil der Schnittstelle (`spiel.krieg`): Krieg auf der Karte. Bild, Vorschau, Leiste, Fragen, Tisch, Bilanz, Funk. Über den Gegner steht dort nie mehr, als eigene Leute sehen | `logik/index.ts`, `logik/feldzug`, `werte` |
 | `src/ansicht` | 3D mit three.js, dazu flache Karten und Schilder | `schnittstelle.ts` |
@@ -78,7 +79,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 | `bauen`, `bauplatz`, `betriebe`, `traeger`, `strom` | Bauen und Räumen, gute Plätze, Herstellung, Transport, Netz |
 | `bezirke`, `kennzahlen`, `bilanz`, `versorgung` | Menschen und Arbeit je Bezirk, Abfragen, Warenbilanz, Vorausrechnung |
 | `volk`, `haushalt`, `nothilfe` | Essen, Heizen, Zuzug, Wohnstufen, Steuern und Ausgaben, Hilfe |
-| `politik`, `stimmung`, `wahl` | Gesetze und Versprechen, Ursachen und Streik, Wahlkampf, Wahl und Umsturz |
+| `politik`, `stimmung`, `wahl`, `wahlsorge` | Gesetze und Versprechen, Ursachen und Streik, Wahlkampf, Wahl und Umsturz. `wahlsorge` schaut bis zu einem Jahr voraus: Wo stehst du am Wahltag, und was kostet dich am meisten |
 | `gegner` | Gegenkandidatur: wer antritt, was er dir vorwirft, was es kostet, wann es erledigt ist und was nach der Wahl davon bleibt. Radioduell: welche Fragen kommen, was eine Antwort bewegt und wie es ausgeht |
 | `kabinett` | Einstellen, Richtlinien, was ein Minister als Nächstes tut, „Frag mich“, Alt oder neu, was die Beraterin dir noch vorlegt |
 | `akten`, `auftraege`, `treue` | Wer eine Akte entscheidet und wie. Aufgaben mit Schätzung und Abrechnung. Buch, Treue, Bedingungen, Geheimnisse, Sitzung und wer geht |
@@ -140,7 +141,7 @@ Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchs
 - **Logik bleibt getrennt.** Kein Browser, kein `Math.random`, keine Uhr in `src/logik`, `src/werte` und der Schnittstelle. Typen und Tests prüfen das.
 - **Gleicher Startwert, gleiche Partie.** Zufall nur aus `logik/zufall.ts`. Über Wahl, Streik und Weltmarktkrisen entscheidet nie ein Wurf, sondern eine Ursache, die der Spieler vorher sieht.
 - **Nur zwei Wege ändern eine Partie:** `fuehreAus(partie, staat, aktion)` und `schritt(partie)`. Einzige Ausnahme ist `neuanfang` nach dem Ende einer Amtszeit. Bots und Minister nehmen dieselben Aktionen zu denselben Kosten.
-- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht`, `kuriosesicht`, `gegnersicht`, `kabinettsicht`, `amtszeitsicht` und `feldzugsicht` liest nur. Tests vergleichen den Spielstand davor und danach.
+- **Fragen ändern nichts.** Alles in Schnittstelle, `weltsicht`, `lagesicht`, `satiresicht`, `vereinssicht`, `kuriosesicht`, `gegnersicht`, `kabinettsicht`, `amtszeitsicht`, `sorgensicht` und `feldzugsicht` liest nur. Tests vergleichen den Spielstand davor und danach.
 - **Eier ändern nie den Spielstand,** auch nicht die Regeln oder die Balance. Was gefunden ist, merkt sich nur der Browser, Klicks nur die laufende Sitzung. Nie `drucke`, `melde` oder ein neues Feld in der Partie.
 - **Zahlen gehören nach `src/werte`,** Texte ebenso. Neue Gesetze, Ereignisse, Briefe und Ziele sind nur Daten.
 - **Waren zählen erst bei Ankunft.** Nichts verschwindet oder entsteht doppelt. Tests zählen nach.
