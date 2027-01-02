@@ -1913,7 +1913,7 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 - **Der Zettel** rechts zeigt Groll mit Gründen, Stärken und jeden Kurs mit Preis und Folge. Er geht auf über die Karte, einen seiner Orte, die Zeile im Haushalt und den Termin in der Zeitleiste. Er hält die Uhr nicht an
 - **Ein Blatt** ist die Nachricht selbst, es kommt keine Meldung dazu. 1 bis 3 antwortet, aber erst nach 0,7 Sekunden, damit kein Tempowechsel zur Antwort wird. Esc oder „Später“ legt es weg, die Karte sagt dann, dass eine Frage wartet, und holt es zurück. Steht die Uhr, rückt der Wald neben das Blatt und danach zurück, außer du hast die Karte inzwischen selbst bewegt. Ein weggelegtes Blatt liegt nach dem Laden wieder da
 - **Ablehnen** führt ohne Zwischenschritt in den Kriegsrat. Bei einer Übergabe liegt das Bilanzblatt da, ohne Opferzahlen, weil es keine gibt
-- **Jeder Preis steht dort, wo man entscheidet:** Beide Blätter und der Zettel nennen das Geld im Monat, den Preis bei den Leuten und was danach kommt, auch für den, der verliert. Das Bilanzblatt sagt unter „Danach“, wer wem wie viel zahlt, wie viele Punkte es bringt oder kostet und bis wann
+- **Jeder Preis steht dort, wo man entscheidet:** Beide Blätter und der Zettel nennen das Geld im Monat, den Preis bei den Leuten und was danach kommt, auch für den, der verliert. Das Bilanzblatt sagt unter „Danach“, wer wem wie viel zahlt, wie viele Punkte es bringt oder kostet und bis wann. Am Tisch steht dieselbe Zeile schon vor der Unterschrift
 - **Der Stein** lässt sich anklicken und steht ein Jahr nach dem Vertrag als Termin in der Zeitleiste
 
 **Der Krieg im Land**

@@ -47,10 +47,13 @@ export const streitkosten = (p: Partie): number => {
 /** Wie ein großes Werk zählt auch ein Kriegsende bis zum nächsten Wahltag. Ein Ende aus einer Zeit, in der es noch keine Folgen gab, bleibt ohne: Es kennt keine Heimkehrer. */
 const wirktNoch = (p: Partie, e: Kriegsende): boolean => (!!e.ohne || e.heimkehrer.length > 0) && e.monat > (p.staaten[SPIELER].politik.letzteWahl?.monat ?? -1) && monat(p) <= e.monat + HEIMAT.monate;
 /** Was das Ende an der Stimmung ändert und bis zu welchem Monat, oder null, wenn niemand mehr davon redet */
-export function nachwirkung(p: Partie, e: Kriegsende): { wert: number; bis: number } | null {
-  const { wahl } = p.staaten[SPIELER].politik, laengstens = e.monat + HEIMAT.monate;
-  return wirktNoch(p, e) ? { wert: HEIMAT.danach[ausgangVon(e)], bis: wahl > e.monat ? Math.min(wahl, laengstens) : laengstens } : null;
+export const nachwirkung = (p: Partie, e: Kriegsende): Nachwirkung | null => wirktNoch(p, e) ? wirkungAb(p, e.monat, ausgangVon(e)) : null;
+export interface Nachwirkung { wert: number; bis: number }
+function wirkungAb(p: Partie, m: number, wie: Kriegsausgang): Nachwirkung {
+  const { wahl } = p.staaten[SPIELER].politik, laengstens = m + HEIMAT.monate; return { wert: HEIMAT.danach[wie], bis: wahl > m ? Math.min(wahl, laengstens) : laengstens };
 }
+/** Was ein Vertrag nach sich zöge, der heute unterschrieben wird */
+export const folgen = (p: Partie, wie: Friede['art'] | 'niederlage'): { zoll: Kriegsende['zoll']; wirkung: Nachwirkung } => ({ zoll: wie === 'waffenstillstand' ? null : zollAb(monat(p), wie), wirkung: wirkungAb(p, monat(p), wie) });
 /** Was der Streit, der Krieg und sein Ende in einem Bezirk an der Stimmung ändern */
 export function kriegsgruende(p: Partie, bezirk: string): { thema: 'krieg' | 'nachkrieg'; text: string; wert: number }[] {
   const e = p.krieg?.ende, l: ReturnType<typeof kriegsgruende> = [];

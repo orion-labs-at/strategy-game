@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bilanz, kriegsbild, kriegsfrage, mitErstemSchuss } from '../src/feldzugsicht';
+import { bilanz, kriegsbild, kriegsfrage, mitErstemSchuss, tisch } from '../src/feldzugsicht';
 import { alsText, ausblick, ausText, darfScherzen, feldzugVon, fuehreAus, kriegsgruende, kriegszeit, datum, monat, nachwirkung, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, streitkosten, type Kriegsbefehl, type Partie, type Staat } from '../src/logik';
 import { kriegskasse, verbaende } from '../src/logik/streit';
 import { prognose } from '../src/logik/wahlsorge';
@@ -144,6 +144,16 @@ describe('Was die Oberfläche liest', () => {
     if (e.zoll) expect(danach[0]).toBe(`${e.zoll.geld > 0 ? 'Du zahlst Halmstätt' : 'Halmstätt zahlt dir'} ${Math.abs(e.zoll.geld)} Geld im Monat bis ${datum(e.zoll.bis)}.`);
     const redet = (m: number, gewaehlt = false): boolean => { const q = geladen(p); q.takt = m * JE; if (gewaehlt) q.staaten[0].politik.letzteWahl = { ...s.politik.letzteWahl!, monat: m }; return kriegsgruende(q, 'Hessen').some(x => x.thema === 'nachkrieg' && x.wert === n.wert); };
     expect(n.bis).toBe(Math.min(s.politik.wahl, e.monat + HEIMAT.monate)); expect(redet(n.bis - 1)).toBe(true); expect(redet(n.bis + 1, n.bis === s.politik.wahl)).toBe(false);
+  });
+  it('am Tisch steht vor der Unterschrift, was danach in der Bilanz steht, bei jedem Ausgang', () => {
+    const gesehen = new Set<string>();
+    for (const wille of [[95, 5], [90, 20], [5, 90], [15, 15], [3, 3], [40, 20]]) {
+      const [p] = imKrieg(); for (let i = 0; i < 5 * JE && !p.krieg!.ende; i++) { antworte(p); satt(p.staaten[0]); schritt(p); }
+      if (!feldzugVon(p)) continue;
+      const f = feldzugVon(p)!; f.wille = [wille[0], wille[1]]; if (wille[0] === 95) f.halter.fill(0); const a = tisch(p)!.angebot; if (!a) continue;
+      gesehen.add(a.was); expect(a.danach.join(' ')).not.toMatch(/[{}–—]|undefined|NaN/); expect(befiehl(p, { art: 'unterschreiben' }).ok).toBe(true); expect(bilanz(p)!.danach).toEqual(a.danach);
+    }
+    expect([...gesehen].sort()).toEqual(['niederlage', 'sieg', 'teilerfolg', 'waffenstillstand']);
   });
   it('kündigt an, was kommt, und danach, was bleibt', () => {
     const [p] = imStreit('fordern'); expect(streittermine(p)).toMatchObject([{ was: 'mobil' }]); bis(p, q => stufe(q) === 'mobil'); expect(streittermine(p)).toMatchObject([{ was: 'ultimatum', wann: p.krieg!.vorlauf!.seit + STREIT.monate }]);
