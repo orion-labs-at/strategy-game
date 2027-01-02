@@ -1616,7 +1616,7 @@ Jede Amtszeit bekommt eine Doppelseite im Geschichtsbuch, auch die erste, auch n
 | Leere Teller, kalte Öfen | Hunger und Kälte, beides schwer. Ab der zweiten Amtszeit auch, wenn zusammen mindestens 3 Meldungen davon in der Zeitung standen, schwere zählen anderthalbfach |
 | Jahre der Not | Zweimal schwere Not, oder ab der zweiten Amtszeit ebenso 3 Meldungen, aber nur Hunger oder nur Kälte |
 | Mitten im Krieg | Am letzten Tag wird noch gekämpft |
-| Der Krieg ohne Sieger, Der Krieg im Zwischenland | Der Krieg endete offen oder mit einem Sieg |
+| Der Krieg ohne Sieger, Der halbe Sieg, Der Krieg im Zwischenland | Der Krieg endete offen, mit einem Teilerfolg oder mit einem Sieg |
 | Das gebrochene Wort | Zwei gebrochene Versprechen |
 | Die mit dem Rotstift | Am Ende ist die Presse nicht mehr frei |
 | Vieles angefangen | Abgewählt, und ein großes Werk ist nach mindestens einer Stufe nicht fertig |

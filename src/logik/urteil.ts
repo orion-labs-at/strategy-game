@@ -2,6 +2,7 @@
 import { STADTSTILE } from '../werte/innenstadt';
 import { GESETZE, GESETZLISTE, gesetzwerte, VERSPRECHEN, WAHL, type Gesetz } from '../werte/politik';
 import { aufgabenwerte } from '../werte/kabinett';
+import type { Kriegsausgang } from '../werte/krieg';
 import { SPIELER } from '../werte/staaten';
 import { fuelle, imBezirk, satz } from '../werte/themen';
 import { EINWAENDE, GRUENDE, URTEILE, URTEILSREGEL as R, URTEILSTEXTE, urteilswerte, type Quelle, type Urteilstitel, type Urteilswerte } from '../werte/urteile';
@@ -10,7 +11,7 @@ import { MENSCHEN } from '../werte/feldzug';
 import { werkstufe, werktitel } from './amtszeit';
 import { bestand, istBilanz, notiere } from './chronik';
 import { arbeitskraefte, beschaeftigte, datum, monat } from './kennzahlen';
-import { feldzugVon, type Kriegsende } from './krieg';
+import { ausgangVon, feldzugVon, type Kriegsende } from './krieg';
 import type { Bestand, Chronikeintrag, Partie, Staat, Urteil } from './typen';
 import { ganzeProzent, zehntelProzent } from './wahl';
 
@@ -47,12 +48,13 @@ function gesetzesschritte({ p, s, spaeter, chronik }: Zeitraum): { g: Gesetz; me
   }).sort((x, y) => y.monat - x.monat);
 }
 type Ausgang = keyof typeof GRUENDE.krieg;
+const AUSGAENGE: Partial<Record<Kriegsausgang, Ausgang>> = { sieg: 'gewonnen', teilerfolg: 'teilerfolg', waffenstillstand: 'offen', niederlage: 'verloren' };
 /** Kriege dieser Amtszeit. Das Kriegsende steht erst einen Monat später in der Zeitung, deshalb zählt der Krieg selbst mit. */
 function kriege(z: Zeitraum): { wie: Ausgang; monat: number; ende?: Kriegsende }[] {
-  const e = z.p.krieg?.ende, ausgang = (sieger: number): Ausgang => sieger === SPIELER ? 'gewonnen' : sieger < 0 ? 'offen' : 'verloren', liste: ReturnType<typeof kriege> = [];
+  const e = z.p.krieg?.ende, liste: ReturnType<typeof kriege> = [];
   if (feldzugVon(z.p)) liste.push({ wie: 'laeuft', monat: z.bis });
-  if (e?.friede && e.monat >= z.von) liste.push({ wie: ausgang(e.friede.sieger), monat: e.monat, ende: e });
-  for (const x of mit(z, 'friedeGut', 'friedeOffen', 'friedeSchlecht')) if (x.monat !== (e?.monat ?? NaN) + 1) liste.push({ wie: x.anlass === 'friedeGut' ? 'gewonnen' : x.anlass === 'friedeOffen' ? 'offen' : 'verloren', monat: x.monat });
+  if (e?.friede && e.monat >= z.von) liste.push({ wie: AUSGAENGE[ausgangVon(e)]!, monat: e.monat, ende: e });
+  for (const x of mit(z, 'friedeGut', 'friedeOffen', 'friedeSchlecht')) if (x.monat !== (e?.monat ?? NaN) + 1) liste.push({ wie: x.anlass === 'friedeGut' ? x.was === 'teil' ? 'teilerfolg' : 'gewonnen' : x.anlass === 'friedeOffen' ? 'offen' : 'verloren', monat: x.monat });
   return liste;
 }
 /** In welchem Monat dieser Amtszeit er nachgab, ohne dass geschossen wurde. Wer sich mit Zoll Ruhe kauft, steht dafür in keinem Buch. */
@@ -64,7 +66,7 @@ const wieKrieg = (wie: Ausgang) => (z: Zeitraum): number => +kriege(z).some(k =>
 /** Messgröße je Titel. Geteilt durch seine Messlatte ergibt sie den Wert. */
 const MASS: Record<Urteilstitel, (z: Zeitraum) => number> = {
   verjagt: z => +(z.ende === 'sturz'),
-  verloren: wieKrieg('verloren'), imKrieg: wieKrieg('laeuft'), ohneSieger: wieKrieg('offen'), krieg: wieKrieg('gewonnen'),
+  verloren: wieKrieg('verloren'), imKrieg: wieKrieg('laeuft'), ohneSieger: wieKrieg('offen'), teilerfolg: wieKrieg('teilerfolg'), krieg: wieKrieg('gewonnen'),
   teller: z => notzeiten(z, ['hunger']).length && notzeiten(z, ['kaelte']).length ? 1 : 0,
   not: z => anteil(notzeiten(z, ['hunger', 'kaelte']).length, R.not),
   wortbruch: z => mit(z, 'gebrochen').length,
@@ -103,7 +105,7 @@ const QUELLEN: Record<Quelle, (z: Zeitraum, w: Urteilswerte) => Omit<Grund, 'id'
   sturm: z => z.ende === 'sturz' ? [am(z.bis, GRUENDE.sturm, 'schlecht')] : [],
   rueckhalt: z => [ende(z, fuelle(GRUENDE.rueckhalt, { n: ganzeProzent(z.b.zustimmung) }), z.b.zustimmung < WAHL.noetig ? 'schlecht' : 'gut')],
   wahl: z => z.ende === 'abwahl' ? [am(z.bis, fuelle(GRUENDE.wahl, { p: zehntelProzent(z.anteil).toFixed(1).replace('.', ',') }), 'schlecht')] : [],
-  krieg: z => kriege(z).map(k => am(k.monat, GRUENDE.krieg[k.wie], k.wie === 'gewonnen' ? 'gut' : 'schlecht')),
+  krieg: z => kriege(z).map(k => am(k.monat, GRUENDE.krieg[k.wie], k.wie === 'gewonnen' || k.wie === 'teilerfolg' ? 'gut' : 'schlecht')),
   opfer: z => kriege(z).flatMap(({ ende: e, monat }) => {
     const zahlen = e ? [...e.gefallen, e.zivil].map(n => Math.round(n / MENSCHEN.runden) * MENSCHEN.runden) : [];
     return zahlen.some(Boolean) ? [{ ...am(monat, zahlen.flatMap((n, i) => n ? [fuelle(GRUENDE.opfer[i], { n: punkte(n) })] : []).join(' '), 'schlecht'), tag: false }] : [];

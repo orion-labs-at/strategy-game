@@ -462,7 +462,7 @@ export interface Bucheintrag {
 }
 
 /** Ein Eintrag im Geschichtsbuch der Partie. Wichtiges bleibt, wenn es voll ist. */
-export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; bezirk: number; wichtig: boolean; /** Ob es die Stimmung hebt oder drückt. „keiner“ berichtet nur, etwa eine Umfrage. */ ton: 'gut' | 'schlecht' | 'beides' | 'keiner'; /** Welche Schlagzeile das war, und worum es ging: das Versprechen, oder „schwer“ bei großer Not */ anlass?: Anlass; was?: Versprechen | 'schwer'; /** Diese Entscheidung traf ein Minister. */ wer?: MinisterNr }
+export interface Chronikeintrag { nr: number; monat: number; text: string; art: 'schlagzeile' | 'wende' | 'entscheidung' | 'verein'; bezirk: number; wichtig: boolean; /** Ob es die Stimmung hebt oder drückt. „keiner“ berichtet nur, etwa eine Umfrage. */ ton: 'gut' | 'schlecht' | 'beides' | 'keiner'; /** Welche Schlagzeile das war, und worum es ging: das Versprechen, „schwer“ bei großer Not oder „teil“ bei einem Frieden, der nicht alles brachte */ anlass?: Anlass; was?: Versprechen | 'schwer' | 'teil'; /** Diese Entscheidung traf ein Minister. */ wer?: MinisterNr }
 
 /** Zahlen eines Tages, damit sich Januar 1950 mit heute vergleichen lässt */
 export interface Bestand { monat: number; truemmer: number; /** Trümmerfelder je Stadt, wie in STAEDTE sortiert. Leer in `europa` */ ruinen: number[]; /** Wohnhäuser je Stufe */ wohnungen: number[]; einwohner: number; suchende: number; nahrung: number; kohle: number; gueter: number; strom: number; zustimmung: number }

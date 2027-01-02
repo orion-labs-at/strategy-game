@@ -19,7 +19,7 @@ let nr = 9000;
 /** Ein Eintrag der Chronik, wie ihn die Zeitung schreibt */
 const eintrag = (p: Partie, m: number, anlass: Chronikeintrag['anlass'], was?: string, text = 'Test', mehr: Partial<Chronikeintrag> = {}): void => { p.chronik.push({ nr: nr++, monat: m, text, art: 'schlagzeile', bezirk: -1, wichtig: false, ton: 'schlecht', ...anlass && { anlass }, ...was && { was }, ...mehr } as Chronikeintrag); };
 const wort = (p: Partie, ...arten: ('gehalten' | 'gebrochen')[]): void => arten.forEach((x, i) => eintrag(p, 10 + i * 6, x, ['brot', 'arbeit', 'truemmer'][i]));
-const krieg = (sieger: number, m = 20) => (p: Partie): void => { p.krieg = { kasse: 1, ende: { friede: { sieger } as never, monat: m, dauer: 7, gefallen: [8431, 9120], zivil: 312, kosten: 0, zoll: { geld: 0, monate: 0 } } as never }; };
+const krieg = (sieger: number, m = 20, art = sieger === 0 ? 'sieg' : sieger < 0 ? 'waffenstillstand' : 'niederlage') => (p: Partie): void => { p.krieg = { kasse: 1, ende: { friede: { art, sieger } as never, monat: m, dauer: 7, gefallen: [8431, 9120], zivil: 312, kosten: 0, zoll: { geld: 0, monate: 0 } } as never }; };
 const ohneSchuss = (ohne: 'uebergabe' | 'zollvertrag', m: number) => ({ friede: null, ohne, monat: m, dauer: 0, gefallen: [0, 0] as [number, number], zivil: 0, kosten: 0, zoll: ohne === 'zollvertrag' ? { geld: 6, bis: m + 24 } : null, heimkehrer: [], gelesen: true });
 
 /** Eine Amtszeit, die im Juli 1952 endet. `aendern` stellt sie vorher ein. */
@@ -39,7 +39,7 @@ const beschluss = (p: Partie, s: Staat, m: number, g: 'wohnungsbau' | 'schule' |
 /** Je Titel eine Amtszeit, die ihn verdient */
 const FAELLE: Record<Urteilstitel, Parameters<typeof schreibe>> = {
   verjagt: [p => eintrag(p, 28, 'hunger', 'schwer'), 'sturz'],
-  verloren: [krieg(1)], ohneSieger: [krieg(-1)], krieg: [krieg(0)], imKrieg: [p => { p.krieg = { kasse: 1, feldzug: {} as never }; }],
+  verloren: [krieg(1)], ohneSieger: [krieg(-1)], teilerfolg: [krieg(0, 20, 'teilerfolg')], krieg: [krieg(0)], imKrieg: [p => { p.krieg = { kasse: 1, feldzug: {} as never }; }],
   teller: [p => { eintrag(p, 14, 'hunger', 'schwer'); eintrag(p, 22, 'kaelte', 'schwer'); }],
   not: [p => { eintrag(p, 14, 'hunger', 'schwer'); eintrag(p, 22, 'hunger', 'schwer'); }],
   wortbruch: [p => wort(p, 'gebrochen', 'gebrochen')],
@@ -93,7 +93,7 @@ describe('Der Titel', () => {
     for (const t of Object.values(TITEL)) expect(alle).not.toContain(t.name);
   });
   it('ist nach einem Sturz, einem Krieg, in großer Not und ohne freie Presse immer ernst', () => {
-    for (const t of ['verjagt', 'verloren', 'ohneSieger', 'krieg', 'imKrieg', 'teller', 'not', 'rotstift'] as const) { expect(urteilswerte(t)).toMatchObject({ schwer: true, ernst: true }); expect(urteilswerte(t).witz).toBeUndefined(); }
+    for (const t of ['verjagt', 'verloren', 'ohneSieger', 'teilerfolg', 'krieg', 'imKrieg', 'teller', 'not', 'rotstift'] as const) { expect(urteilswerte(t)).toMatchObject({ schwer: true, ernst: true }); expect(urteilswerte(t).witz).toBeUndefined(); }
   });
   it('kommt ohne geschachtelte Lücken und ohne Gedankenstrich aus', () => {
     const texte: string[] = [], sammle = (x: unknown): void => { if (typeof x === 'string') texte.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(sammle); };
@@ -108,6 +108,13 @@ describe('Die Gründe', () => {
     const [u] = schreibe(krieg(sieger as number));
     expect(u.gruende).toContainEqual({ text, monat: 20, ton });
     expect(u.gruende.some(g => /^8\.400 Soldaten kamen nicht zurück\. Auf der anderen Seite waren es 9\.100\. Dazu starben 300 Zivilisten\.$/.test(g.text))).toBe(true);
+  });
+  it('nennen einen Teilerfolg nie einen Sieg, auch wenn nur die Chronik ihn kennt', () => {
+    for (const aendern of [krieg(0, 20, 'teilerfolg'), (p: Partie): void => eintrag(p, 20, 'friedeGut', 'teil')]) {
+      const [u] = schreibe(aendern);
+      expect(u.titel).toBe('teilerfolg'); expect(u.gruende).toContainEqual({ text: GRUENDE.krieg.teilerfolg, monat: 20, ton: 'gut' });
+      expect(JSON.stringify([urteilswerte(u.titel), u.gruende])).not.toMatch(/gewonnen/);
+    }
   });
   it('verschweigen den Krieg auch nach einem Sturz nicht', () => {
     const [u] = schreibe(p => { krieg(1)(p); eintrag(p, 28, 'hunger', 'schwer'); }, 'sturz');

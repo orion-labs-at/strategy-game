@@ -122,7 +122,7 @@ function vomStreit(p: Partie, s: Staat): boolean {
   if (!e) return false;
   if (e.ohne) return her === 1 && (e.ohne === 'uebergabe' ? titel('streitUebergabe') : !!e.zoll && titel('streitVertrag', { n: e.zoll.geld }));
   const [heim] = e.heimkehrer;
-  if (her === 1) return titel(e.friede!.sieger === SPIELER ? 'friedeGut' : e.friede!.sieger < 0 ? 'friedeOffen' : 'friedeSchlecht');
+  if (her === 1) { drucke(p, s, e.friede!.sieger === SPIELER ? 'friedeGut' : e.friede!.sieger < 0 ? 'friedeOffen' : 'friedeSchlecht', -1, {}, e.friede!.art === 'teilerfolg' ? 'teil' : undefined); return true; }
   if (heim?.monat === m) return titel('kriegHeimkehr', { n: tausender(Math.max(MENSCHEN.runden, Math.round(heim.leute / MENSCHEN.runden) * MENSCHEN.runden)) });
   return !!heim && her === HEIMAT.gedenken && titel('kriegGedenken');
 }

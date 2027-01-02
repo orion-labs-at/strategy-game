@@ -26,6 +26,7 @@ export const URTEILE = {
   not: { titel: 'Jahre der Not', schwer: true, ernst: true, satz: 'In dieser Zeit fehlte vielen das Nötigste.', aus: ['not', 'streik'] },
   imKrieg: { titel: 'Mitten im Krieg', schwer: true, ernst: true, satz: 'Am letzten Tag dieser Amtszeit war noch Krieg.', aus: ['krieg', 'not', 'rueckhalt'] },
   ohneSieger: { titel: 'Der Krieg ohne Sieger', schwer: true, ernst: true, satz: 'In dieser Zeit war Krieg. Gewonnen hat ihn keiner.', aus: ['krieg', 'opfer', 'rueckhalt'] },
+  teilerfolg: { titel: 'Der halbe Sieg', schwer: true, ernst: true, satz: 'In dieser Zeit war Krieg. Er hat einen Teil seiner Ziele erreicht, und er hat Leben gekostet.', aus: ['krieg', 'opfer', 'rueckhalt'] },
   krieg: { titel: 'Der Krieg im Zwischenland', schwer: true, ernst: true, satz: 'In dieser Zeit war Krieg. Er wurde gewonnen, und er hat Leben gekostet.', aus: ['krieg', 'opfer', 'rueckhalt'] },
   wortbruch: { titel: 'Das gebrochene Wort', schwer: true, ab: [2, 2], satz: 'Versprochen wurde viel. Am Wortlaut gab es nichts auszusetzen.', aus: ['gebrochen'] },
   rotstift: { titel: 'Die mit dem Rotstift', schwer: true, ernst: true, satz: 'Über diese Jahre steht wenig in den Zeitungen. Das hatte einen Grund.', aus: ['presse', 'streik', 'rueckhalt'] },
@@ -69,7 +70,7 @@ export const EINWAENDE = { gut: ['wahl', 'not', 'gebrochen', 'posten', 'streik',
 /** Sätze der Gründe. Der Monat steht im Buch davor. {zahl} ist die Zahl oder ihr Wort. */
 export const GRUENDE = {
   sturm: 'Die Leute stürmten den Regierungssitz.', rueckhalt: 'Die Zustimmung lag zuletzt bei {n} %.', wahl: 'Die Wahl ging mit {p} % verloren.',
-  krieg: { gewonnen: 'Der Krieg im Zwischenland wurde gewonnen.', offen: 'Im Zwischenland schwiegen die Waffen. Gewonnen hatte keiner.', verloren: 'Der Krieg im Zwischenland ging verloren.', laeuft: 'Im Zwischenland wurde noch gekämpft.' },
+  krieg: { gewonnen: 'Der Krieg im Zwischenland wurde gewonnen.', teilerfolg: 'Der Krieg im Zwischenland endete mit einem Teilerfolg.', offen: 'Im Zwischenland schwiegen die Waffen. Gewonnen hatte keiner.', verloren: 'Der Krieg im Zwischenland ging verloren.', laeuft: 'Im Zwischenland wurde noch gekämpft.' },
   opfer: ['{n} Soldaten kamen nicht zurück.', 'Auf der anderen Seite waren es {n}.', 'Dazu starben {n} Zivilisten.'],
   streit: 'Die Depots im Zwischenland kamen ohne einen Schuss zurück.',
   hunger: 'Menschen haben gehungert.', kaelte: 'In vielen Wohnungen blieben die Öfen kalt.',
