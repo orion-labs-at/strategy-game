@@ -28,6 +28,9 @@ export class Kabinettsleiste {
   private readonly karte = h('section', { class: 'kl-karte', hidden: true });
   private readonly gedrueckt = [druckwaechter(this.stapel), druckwaechter(this.karte)];
   private stand = '';
+  /** So hoch wäre der Stapel, wenn jeder ausreden dürfte, und wofür das gemessen ist. */
+  bedarf = 0;
+  private gemessen = '';
   /** Dessen Karte ist offen. */
   offen: Amt | null = null;
   /** Ein Blatt des Streits hat sie geschlossen. Danach liegt sie wieder da. */
@@ -80,6 +83,17 @@ export class Kabinettsleiste {
     else if (weg || leitstand.verdeckt || leitstand.akte.offen || leitstand.schautHin || leitstand.bauTyp) this.offen = this.wieder = null;
     else if (this.wieder) { if (k.stuehle.some(s => s.amt === this.wieder && s.person) && !leitstand.krieg.an) this.offen = this.wieder; this.wieder = null; }
     if (!this.gedrueckt.some(x => x())) this.zeichne();
+    this.passeEin();
+  }
+  /** Reicht die Höhe nicht, sagt die Beraterin weniger: erst ohne Bild und zweiten Rat, neben einem Minister nur noch Überschrift und Knopf, zuletzt wartet sie. Auf kleinen Schirmen redet von vornherein nur einer. Nie steht eine Zeile halb da. */
+  private passeEin(): void {
+    const { kasten } = this.leitstand.berater, { stapel, satz } = this, { documentElement: wurzel } = document, da = !kasten.hidden, redet = !satz.hidden;
+    const stand = `${stapel.hidden}|${da && kasten.textContent}|${redet && satz.offsetHeight}|${this.reihe.offsetHeight}|${window.innerWidth}|${window.innerHeight}|${wurzel.dataset.schrift}|${wurzel.style?.cssText}`;
+    if (stand === this.gemessen) return;
+    this.gemessen = stand;
+    const eng = (wie: string): boolean => { stapel.dataset.eng = wie; return da && kasten.scrollHeight > kasten.clientHeight + 1; }, klein = redet && (window.innerWidth < 1260 || window.innerHeight <= 760), zuviel = eng(klein ? '2' : '0') ? kasten.scrollHeight - kasten.clientHeight : 0;
+    this.bedarf = stapel.offsetHeight + zuviel;
+    if (zuviel && (klein || eng('1') && redet && eng('2'))) eng('3');
   }
 
   /** Ein Blatt des Streits, des Kriegs oder die Bilanz */

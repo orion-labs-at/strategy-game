@@ -50,7 +50,7 @@ function amTisch(text: string, mehr: { mitreden?: string; anhalten?: boolean; wa
   const wurzel = new Element('main'), kopf = new Element('div'), getan: string[] = [], fahrten: number[][] = []; kopf.setAttribute('class', 'kopf'); wurzel.append(kopf);
   const l = {
     spiel, wurzel, get lage() { return spiel.lage(); }, get karte() { return spiel.karte(); }, einstellungen: { anhalten: mehr.anhalten ?? true }, mitreden: mehr.mitreden ?? 'normal', ruhig: { matches: true }, gefangen: null as unknown, schwebt: -1,
-    akte: { offen: false, verschiebe() { this.offen = false; getan.push('akte weg'); } }, menue: { offen: false }, ende: { offen: false }, buch: { offen: false }, staat: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, warum: { wert: null, zeige() { this.wert = null; } }, leiste: { offen: null, oeffne() { this.offen = null; } },
+    akte: { offen: false, verschiebe() { this.offen = false; getan.push('akte weg'); } }, menue: { offen: false }, ende: { offen: false }, buch: { offen: false }, staat: { offen: false }, markt: { offen: false }, lagekarte: { gross: false }, warum: { wert: null, zeige() { this.wert = null; } }, leiste: { offen: null, oeffne() { this.offen = null; }, bedarf: 0 },
     get fensterOffen() { return this.staat.offen || this.markt.offen; }, schalteStaat() { this.staat.offen = false; getan.push('büro zu'); }, schalteHandel() { this.markt.offen = false; }, schalteKarte() { this.lagekarte.gross = false; }, schalteStimmung() { this.stimmung = false; }, waehleBau() { this.bauTyp = null; },
     bauTyp: null as string | null, stimmung: false, auswahl: 0, werkwahl: null, get schautHin() { return !!this.auswahl || !!this.werkwahl; }, waehle(nr: number) { this.auswahl = nr; }, schlange: new Schlange(() => false, () => false, () => 0), fangeFokus(e?: Element) { this.gefangen = e; e?.focus(); },
     kamera: { wohin: { x: 0, y: 0, entfernung: 30 }, fahreZu(x: number, y: number, entfernung: number) { fahrten.push([x, y, entfernung]); this.wohin = { x, y, entfernung }; }, breite: 1440, hoehe: 900, massstab: 20, entfernung: 30 }, buehne: { kriegUnter: () => null }, get krieg() { return { an: !!spiel.krieg.leiste() }; }, befiehl: spiel.befehl, zeigeAn() {},
@@ -105,6 +105,12 @@ describe('Die Streittafel', () => {
   it('fährt für ein Blatt einmal hin und danach zurück, außer du hast die Karte selbst bewegt', () => {
     const t = amTisch(BLATT1); expect(t.fahrten).toHaveLength(1); t.taste('1'); expect(t.fahrten.at(-1)).toEqual([0, 0, 30]);
     const u = amTisch(BLATT1); u.l.kamera.wohin = { x: 9, y: 9, entfernung: 12 }; u.taste('1'); expect(u.fahrten).toHaveLength(1);
+  });
+  it('liegt klein da, solange die Beraterin und die Minister darunter sonst nicht ausreden könnten', () => {
+    vi.stubGlobal('innerHeight', 900); const spruch = weiter(RUHE, p => bis(p, q => stufe(q) === 'spannung')), t = amTisch(spruch), rat = new Element('div'); rat.setAttribute('class', 'berater'); t.wurzel.append(rat);
+    t.tafel.aktualisiere(); expect(t.liegt()).toMatchObject({ karte: true, klein: false });
+    t.l.leiste.bedarf = 880; t.tafel.aktualisiere(); expect(t.liegt()).toMatchObject({ karte: true, klein: true });
+    t.l.leiste.bedarf = 300; t.tafel.aktualisiere(); expect(t.liegt(), 'und geht von selbst wieder auf').toMatchObject({ karte: true, klein: false });
   });
   it('wartet ein weggelegtes Blatt auf der Karte, und nur beim Ultimatum steht die Uhr weiter', () => {
     for (const [text, steht] of [[BLATT1, false], [BLATT2, false], [BLATT3, true]] as const) {

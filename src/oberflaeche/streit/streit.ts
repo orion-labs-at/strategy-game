@@ -70,12 +70,11 @@ export class Streittafel {
   get uhr(): string { return this.haelt && !this.leitstand.lage.zeit.pause ? KRIEGSWORTE.leiste.steht : ''; }
   /** Nichts anderes liegt offen. */
   private get frei(): boolean { const l = this.leitstand; return !l.fensterOffen && !l.akte.offen && !l.menue.offen && !l.ende.offen && !l.buch.offen && !l.warum.wert && !l.bauTyp; }
-  /** Auf niedrigen Schirmen reicht es links nicht für die große Karte und die Beraterin, mit großer Schrift auch nicht für eine lange Sprechblase. */
+  /** Links reicht es nicht für die große Karte und alles, was darunter stehen will. Auf niedrigen Schirmen gilt das schon für die Beraterin allein. */
   private get eng(): boolean {
-    if (!this.niedrig.matches) return false;
-    const { wurzel } = this.leitstand, hoch = (name: string) => wurzel.querySelector<HTMLElement>(name)?.offsetHeight ?? 0;
-    if (wurzel.querySelector('.berater:not([hidden]):not(.zu-klein)')) return true;
-    return hoch('.kl-blase') > 0 && hoch('.kopf') + this.gross + hoch('.kl-blase') + hoch('.kl') + hoch('.zeitleiste') + ENGER_RAND > innerHeight;
+    const { wurzel, leiste } = this.leitstand, hoch = (name: string) => wurzel.querySelector<HTMLElement>(name)?.offsetHeight ?? 0, redet = !!wurzel.querySelector('.berater:not([hidden]):not(.zu-klein)');
+    if (this.niedrig.matches && redet) return true;
+    return (redet || hoch('.kl-blase') > 0) && hoch('.kopf') + this.gross + leiste.bedarf + hoch('.zeitleiste') + ENGER_RAND > innerHeight;
   }
 
   vergiss(): void {
