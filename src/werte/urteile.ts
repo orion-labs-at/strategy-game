@@ -26,7 +26,7 @@ export const URTEILE = {
   not: { titel: 'Jahre der Not', schwer: true, ernst: true, satz: 'In dieser Zeit fehlte vielen das Nötigste.', aus: ['not', 'streik'] },
   imKrieg: { titel: 'Mitten im Krieg', schwer: true, ernst: true, satz: 'Am letzten Tag dieser Amtszeit war noch Krieg.', aus: ['krieg', 'not', 'rueckhalt'] },
   ohneSieger: { titel: 'Der Krieg ohne Sieger', schwer: true, ernst: true, satz: 'In dieser Zeit war Krieg. Gewonnen hat ihn keiner.', aus: ['krieg', 'opfer', 'rueckhalt'] },
-  teilerfolg: { titel: 'Der halbe Sieg', schwer: true, ernst: true, satz: 'In dieser Zeit war Krieg. Er hat einen Teil seiner Ziele erreicht, und er hat Leben gekostet.', aus: ['krieg', 'opfer', 'rueckhalt'] },
+  teilerfolg: { titel: 'Der halbe Sieg', schwer: true, ernst: true, satz: 'In dieser Zeit war Krieg. Nur ein Teil der Ziele wurde erreicht, und er hat Leben gekostet.', aus: ['krieg', 'opfer', 'rueckhalt'] },
   krieg: { titel: 'Der Krieg im Zwischenland', schwer: true, ernst: true, satz: 'In dieser Zeit war Krieg. Er wurde gewonnen, und er hat Leben gekostet.', aus: ['krieg', 'opfer', 'rueckhalt'] },
   wortbruch: { titel: 'Das gebrochene Wort', schwer: true, ab: [2, 2], satz: 'Versprochen wurde viel. Am Wortlaut gab es nichts auszusetzen.', aus: ['gebrochen'] },
   rotstift: { titel: 'Die mit dem Rotstift', schwer: true, ernst: true, satz: 'Über diese Jahre steht wenig in den Zeitungen. Das hatte einen Grund.', aus: ['presse', 'streik', 'rueckhalt'] },

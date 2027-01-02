@@ -6,7 +6,7 @@ const DAUER = 11_000;
 const vonGegner = ({ art }: { art: string }): boolean => /^(gegner|duell)/.test(art);
 /** Der erste Schuss und der Frieden. Beides geht allem anderen vor. */
 const vomKrieg = ({ art }: { art: string }): boolean => art.startsWith('friede') || art === 'kriegBeginn';
-/** Was nur im Büro liegt: Beim Streit ist schon die Karte oder ein Blatt die Nachricht, und die Feldpost drängt niemanden. */
+/** Was bei „Viel“ nur im Büro liegt: Beim Streit ist schon die Karte, ein Blatt oder ein Streifen die Nachricht, und die Feldpost drängt niemanden. */
 const NUR_IM_BUERO = ['streitSpannung', 'streitUebergabe', 'streitVertrag', 'streitEinigung', 'kriegPost'];
 /** Eine Zeitung vom vorletzten Monat legt niemand mehr hin, auch wenn sie hinter Kriegsblättern warten musste. Dass geschossen wird, ist schon im Monat danach keine Nachricht mehr. */
 const frisch = (monat: number) => (a: { art: string; monat: number }): boolean => monat - a.monat <= (a.art === 'kriegBeginn' ? 0 : 1);
@@ -17,8 +17,8 @@ export const naechsteAusgabe = <T extends { nr: number; monat: number; art: stri
 
 /** Was in einer ruhigen Partie noch an den Rand darf. `SOFORT` wartet nicht auf den Abstand, und bei „Wenig“ kommt nur noch das. Eine Entscheidung zählt, wenn sie von dir ist. */
 const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna', 'kriegHeimkehr'];
-/** Das gibt es je Streit und je Krieg nur einmal. Hielte es den Abstand ein, fiele es oft aus. Von den Heimkehrern erzählt im selben Monat schon ein Minister. */
-const EINMAL = ['kriegZug', 'kriegGedenken', 'waagehaus'];
+/** Das gibt es je Streit und je Krieg nur einmal. Hielte es den Abstand ein, fiele es oft aus. Von den Heimkehrern erzählt im selben Monat schon ein Minister. Bei der Einigung verschwindet sonst nur die Karte, und niemand sagt, warum. */
+const EINMAL = ['kriegZug', 'kriegGedenken', 'waagehaus', 'streitEinigung'];
 const ABSTAND = 3;
 /** `zuletzt`: Monat der letzten großen Zeitung */
 export function grosseAusgabe<T extends { nr: number; monat: number; art: string }>(neu: readonly T[], wie: Exclude<Mitreden, 'viel'>, monat: number, zuletzt: number, eigen: (a: T) => boolean): T | undefined {

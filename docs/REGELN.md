@@ -1960,7 +1960,7 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 | Sie kommen heim, Ein Jahr danach | drei und zwölf Monate nach dem Vertrag, ohne Anzeige daneben |
 | Besuch im Waagehaus | 16 Monate nach jedem Ausgang, ohne Anzeige daneben |
 
-„Es ist Krieg“ und der Frieden kommen sofort an den Rand der Karte, der Zug, die Heimkehr und das Jahr danach wie jede große Schlagzeile. „Wem gehört der Wald?“, Übergabe, Zollvertrag, Einigung und Feldpost liegen nur im Büro, denn Karte oder Blatt haben es schon gesagt. Musste eine Zeitung hinter Blättern warten, kommt sie höchstens einen Monat später, sonst liegt sie nur noch im Büro.
+„Es ist Krieg“ und der Frieden kommen sofort an den Rand der Karte, die Heimkehr wie jede große Schlagzeile. Der Zug, das Jahr danach, der Besuch bei Halmstätt und „Einig im Wald“ warten nicht auf den Abstand von drei Monaten, denn sonst sähe sie kaum jemand. „Wem gehört der Wald?“, Übergabe, Zollvertrag und Feldpost liegen nur im Büro, denn Karte oder Blatt haben es schon gesagt. Bei „Viel“ gilt das auch für die Einigung, dort meldet sie ein Streifen. Musste eine Zeitung hinter Blättern warten, kommt sie höchstens einen Monat später, sonst liegt sie nur noch im Büro.
 
 **Wer etwas dazu sagt.** Wird es gespannt, während du forderst, meldet sich der Minister für Inneres, nach der Heimkehr der für Wirtschaft, je zwei Monate lang und jeder im eigenen Ton. Die Beraterin rät zum Fordern, wenn deine Armee bis zum Ultimatum mit den Reservisten für eine Übergabe reicht, und je neuer Division nur zwei Monate lang.
 

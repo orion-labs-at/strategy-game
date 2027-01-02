@@ -52,7 +52,7 @@ export const STREITKARTE = {
 /** Die drei Kurse, auf Blatt 1 und auf dem Zettel gleich. `folge` bei „Fordern“ hängt davon ab, was dann kommt. */
 export const KURSTEXTE = {
   reden: { name: 'Reden', folge: 'Kostet {geld} Geld im Monat bis {datum}. Dann einigt ihr euch: Der Zoll fällt weg, die Depots behält er.' },
-  zahlen: { name: 'Zahlen', folge: 'Kostet {geld} Geld im Monat bis {datum}. Die Depots behält er.' },
+  zahlen: { name: 'Zahlen', folge: 'Kostet {geld} Geld im Monat bis {datum}. Dann lässt er alle durch, die Depots behält er.' },
   fordern: {
     name: 'Fordern',
     folge: {
