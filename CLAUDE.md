@@ -18,7 +18,7 @@ npm run preview    # fertige Fassung ansehen
 npm run datei      # alles in einer Seite: dist/eiserne-jahre.html, läuft per Doppelklick
 ```
 
-Alle Tests zusammen dauern drei bis fünf Minuten, weil sie ganze Partien durchspielen.
+Alle Tests zusammen dauern mit zwei Prozessen gut zehn Minuten, weil sie ganze Partien durchspielen. Allein `tests/kriegsmass.test.ts` braucht gut zwei.
 
 ## Aufbau
 
@@ -202,6 +202,8 @@ So ist es gebaut: Texte stehen in `src/werte`, ihr Anlass als `wann` daneben. Wa
 - **`feldzugstand.json` ist erzeugt.** Ändern sich Regeln oder die Form des Spielstands, neu schreiben mit `node werkzeug/feldzugstand.mjs` (gut zehn Sekunden, gleiche Regeln geben Zeichen für Zeichen dasselbe). Das Werkzeug druckt Zustimmung, Geld und Divisionen: Sind sie schlecht, einen anderen Tag in `AB` nehmen. `tests/feldzugstand.test.ts` prüft, dass er lädt und zum Krieg passt.
 - **Der Feldzug aus dem Menü schreibt nur auf den Platz `feldzug`.** `selbsttaetig` in `speicher.ts` entscheidet das am Startwert. So überschreibt er nie die Partie, die der Spieler selbst begonnen hat.
 - **Der Krieg kennt zwei Uhren.** Der Feldzug rechnet in Schritten (`kriegstag`), Streit, Kasse und Heimkehr am Monatswechsel (`kriegMonat` vor dem Wahltag, `kriegskasse` nach dem Haushalt). Was `ausblick` verspricht, muss `kriegMonat` halten. Ein Test vergleicht beide.
+- **Ein gewonnenes Gefecht ist eine gewonnene Stadt.** `nachStadtschlacht` setzt den Fortschritt auf 100, und dort bleibt er, auch wenn Verstärkung kommt. Auf anderem Weg erreicht ein Angriff die 100 erst, wenn der Ort fällt.
+- **Zahl am Streit oder Krieg geändert?** `tests/kriegsmass.test.ts` merkt nur grobe Fehler. Die Messwerte und ihre Startwerte stehen in `docs/REGELN.md`, Abschnitt 27. Gemessen wird an neuen Startwerten, nicht an denen, an denen gestellt wurde.
 - **Reihenfolge am Monatsende** steht in `partie.ts` (`monatEnde`) und in `docs/REGELN.md`, Abschnitt 2. Beides gemeinsam ändern.
 - **Balance ist ein Test.** Wer nichts tut, verliert. Wer der Beraterin folgt, gewinnt knapp. Wer die Steuern überzieht, verliert. Die Spielweisen stehen in `tests/hilfen.ts` und `tests/zusammenspiel.test.ts`. Nach jeder Zahl, die Geld, Stimmung oder Versorgung bewegt, laufen lassen.
 - **Zahl geändert?** Dann auch `docs/REGELN.md` ändern. Einige Zahlen wiederholen die Tests mit Absicht.

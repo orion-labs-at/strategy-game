@@ -331,7 +331,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-Typen und Tests laufen ohne Fehler: 1533 Tests in 66 Dateien, gefahren in vier Teilen. Sieben weitere, der volle Satz an Feldzügen, laufen nur auf Wunsch. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
+Typen und Tests laufen ohne Fehler: 1569 Tests in 68 Dateien, gefahren in vier Teilen. Sieben weitere, der volle Satz an Feldzügen, laufen nur auf Wunsch. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
@@ -1984,7 +1984,7 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 - **Kein Weg ist immer der beste.** Unter acht Wegen mit Ja in Monat 35 bis 48 war am häufigsten, in 44 von 221 Partien, das frühe Fordern mit Aufträgen vorn, dann der Krieg 12 gegen 10 mit 42, Zahlen mit 38, die Übergabe mit 32 und das Nein mit 28. Nur reden lag viermal vorn
 - **Was ein Ende ausmacht,** über alle Kriege mit frühem und spätem Ja: ein Sieg 4,6 Punkte mehr als das Nein, ein Teilerfolg 1,6 mehr, ein Waffenstillstand 0,6 weniger, eine Niederlage 7,0 weniger
 - **Eine Niederlage kündigt sich an:** In allen 101 Niederlagen nach einem Ja in Monat 35 bis 48 stand der Kriegswille vorher unter 50, in der Mitte fünf Monate lang, mindestens drei Wochen
-- **Rechtzeitig:** Jeder der 219 Kriege nach gleichem Fordern war vor dem Wahltag zu Ende, mit 12 gegen 10 waren es 211 von 212. Die Kasse fiel nie unter 0. Was die Karte bei „Fordern“ für den nächsten Schritt nannte, war in allen 438 Fällen bis dahin da. Bei „Zahlen“ rechnet sie Divisionen mit, für die gerade das Geld fehlt, denn jede verlängert den Streit: In 194 von 221 Partien stimmte der Monat genau, sonst war es ein bis drei Monate früher vorbei, nie später
+- **Rechtzeitig:** Jeder der 219 Kriege nach gleichem Fordern war vor dem Wahltag zu Ende, mit 12 gegen 10 waren es 211 von 212. Die Kasse fiel nie unter 0. Was die Karte bei „Fordern“ für den nächsten Schritt nannte, kam in allen 438 Fällen genau in diesem Monat. Bei „Zahlen“ rechnet sie Divisionen mit, für die gerade das Geld fehlt, denn jede verlängert den Streit: In 194 von 221 Partien stimmte der Monat genau, sonst war es ein bis drei Monate früher vorbei, nie später
 - **Nah am Rand:** An den ersten 112 Partien allein lagen Nachgeben und Unterschreiben bei 45 % und Reden bei 40 %. Solche Unterschiede sind bei 112 Partien Zufall, deshalb wurde verdoppelt und nicht gestellt
 
 **Dreiwasser selbst geführt, mitten in der Partie.** Dieselben 221 Partien, verzweigt erst dort, wo die Frage kommt. Gut geführt heißt: durch die Speicher, mit Feuerschutz.
