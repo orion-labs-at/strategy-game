@@ -128,7 +128,7 @@ export function kriegMonat(p: Partie, s: Staat): void {
   if (feldzugVon(p)) return;
   if (e?.heimkehrer.some(h => h.monat === m)) {
     const n = HEIMAT.suchende, b = s.bezirke.find(x => x.name === HEIMAT.bezirk); if (b) b.suchende += n;
-    sag(p, fuelle(T.heimkehr, { n }), 'info');
+    sag(p, T.heimkehr, 'info');
   }
   if (!s.amtszeit) { if (v) { delete k!.vorlauf; sag(p, T.vorbei, 'info'); } return; }
   if (!v) {

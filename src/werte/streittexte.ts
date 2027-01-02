@@ -14,7 +14,7 @@ export const STREITTEXTE = {
   einigung: 'Du hast dich mit Halmstätt geeinigt. Der Zoll fällt weg, die Depots behält er.',
   vorbei: 'Über die Depots verhandelt jetzt jemand anderes.',
   frieden: 'Im Zwischenland wird nicht mehr geschossen.',
-  heimkehr: 'Die letzten Verwundeten sind daheim. {n} Menschen suchen jetzt eine Wohnung.',
+  heimkehr: 'Die letzten Verwundeten sind daheim. Viele von ihnen suchen jetzt eine Wohnung.',
   ruinen: ['In {o} ist ein Haus zerstört.', 'In {o} sind {n} Häuser zerstört.'],
   /** Auskunft an einem Haus im Kampfgebiet */
   still: 'Hier wird gekämpft. Das Haus steht still.',
@@ -120,9 +120,9 @@ export const STREITSTIMMEN = {
   reuschling: { spannung: 'An der Schranke gilt gerade kein Recht, nur Halmstätt. Schau dir das bitte an.' },
   luettjohann: { spannung: 'Da stehen dreißig Laster, und keiner hupt mehr. Das ist kein gutes Zeichen.' },
   wershoven: { spannung: 'In den Wirtschaften reden sie nur noch vom Wald. Kümmere dich drum.' },
-  vahrenkamp: { heim: 'Die Verwundeten sind daheim. {n} Menschen brauchen eine Wohnung, das zählt ab heute zuerst.' },
-  brosig: { heim: '{n} Menschen suchen nach dem Krieg eine Wohnung. Das dauert. Schaffen wir.' },
-  rieblinger: { heim: '{n} Menschen suchen ein Dach. Arbeit habe ich. Ich frage keinen, was er gesehen hat.' },
+  vahrenkamp: { heim: 'Die Verwundeten sind daheim. Viele brauchen eine Wohnung, das zählt ab heute zuerst.' },
+  brosig: { heim: 'Viele Heimkehrer suchen eine Wohnung. Das dauert. Schaffen wir.' },
+  rieblinger: { heim: 'Viele Heimkehrer suchen ein Dach. Arbeit habe ich. Ich frage keinen, was er gesehen hat.' },
   knopf: 'Ansehen', weg: 'Gut',
 } as const;
 

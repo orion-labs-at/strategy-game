@@ -11,7 +11,7 @@ import { MENSCHEN } from '../werte/feldzug';
 import { werkstufe, werktitel } from './amtszeit';
 import { bestand, istBilanz, notiere } from './chronik';
 import { arbeitskraefte, beschaeftigte, datum, monat } from './kennzahlen';
-import { ausgangVon, feldzugVon, type Kriegsende } from './krieg';
+import { ausgangVon, feldzugVon, inMillionen, millionen, type Kriegsende } from './krieg';
 import type { Bestand, Chronikeintrag, Partie, Staat, Urteil } from './typen';
 import { ganzeProzent, zehntelProzent } from './wahl';
 
@@ -139,7 +139,7 @@ const QUELLEN: Record<Quelle, (z: Zeitraum, w: Urteilswerte) => Omit<Grund, 'id'
   gueter: z => [ende(z, fuelle(GRUENDE.gueter, { n: Math.round(z.s.politik.gueter * 100) }))],
   kasse: z => [ende(z, fuelle(GRUENDE.kasse, { n: punkte(Math.floor(z.s.geld)) }))],
   tisch: z => [ende(z, fuelle(GRUENDE.tisch, { n: Math.floor(MASS.tisch(z)) }))],
-  einwohner: ({ a, b, ...z }) => [ende(z, fuelle(GRUENDE.einwohner, { a: punkte(a.einwohner), b: punkte(b.einwohner) }))],
+  einwohner: ({ a, b, ...z }) => { const n = (x: Bestand): string => inMillionen(z.p) ? `${millionen(x.einwohner)} Millionen` : punkte(x.einwohner); return [ende(z, fuelle(GRUENDE.einwohner, { a: n(a), b: n(b) }))]; },
   arbeit: z => [ende(z, fuelle(GRUENDE.arbeit, { n: Math.floor(MASS.arbeit(z) * 100) }))],
 };
 /** So steht eine eigene Entscheidung in der Chronik. Das Geschichtsbuch duzt niemanden. */
@@ -176,5 +176,5 @@ export function schreibeUrteil(p: Partie, s: Staat, art: Urteil['ende']): void {
   const titel = waehleTitel(z), gruende = begruende(z, titel);
   (s.urteile ??= []).push({ nr: amtszeitIm(bis), von, bis, titel, gruende, ende: art, anteil: art === 'sturz' ? null : z.anteil, bestand: b });
   if (s.urteile.length > R.hoechstens) s.urteile.shift();
-  notiere(p, s, fuelle(URTEILSTEXTE.bilanz, { a: a.einwohner, b: b.einwohner, c: haeuser(a), d: haeuser(b), e: a.truemmer, f: b.truemmer }), 'wende', -1, 'keiner');
+  notiere(p, s, fuelle(URTEILSTEXTE.bilanz, { ...inMillionen(p) ? { a: millionen(a.einwohner), b: `${millionen(b.einwohner)} Millionen` } : { a: a.einwohner, b: b.einwohner }, c: haeuser(a), d: haeuser(b), e: a.truemmer, f: b.truemmer }), 'wende', -1, 'keiner');
 }

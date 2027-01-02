@@ -1,7 +1,7 @@
 /** Öffentliche Seite der Spiellogik. Darstellung und Oberfläche greifen nur hierüber zu. */
 export * from './typen';
 export { ausblick, genug, reserveProblem, UEBERMACHT, verbaende, type Ausblick } from './streit';
-export { ausgangVon, feldzugVon, folgen, gefallene, kriegsgruende, kriegsspanne, kriegszeit, nachspielart, nachwirkung, streitkosten, type Krieg, type Kriegsbefehl, type Kriegsende, type Kurs, type Streitfrage, type Vorlauf } from './krieg';
+export { ausgangVon, feldzugVon, folgen, gefallene, inMillionen, kriegsgruende, kriegsspanne, kriegszeit, millionen, nachspielart, nachwirkung, streitkosten, type Krieg, type Kriegsbefehl, type Kriegsende, type Kurs, type Streitfrage, type Vorlauf } from './krieg';
 export { neuePartie, fuehreAus, schritt, profilProblem, profilVon, VERSION } from './partie';
 export { alsText, ausText, type Ladeergebnis } from './spielstand';
 export { erstattung, landBaut, pruefeBau, stadtruinen, type Stadtruinen, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';

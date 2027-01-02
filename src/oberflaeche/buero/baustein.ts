@@ -1,4 +1,4 @@
-import type { Folge, Grund } from '../../schnittstelle';
+import { millionen, type Folge, type Grund } from '../../schnittstelle';
 
 type Wert = string | number | boolean | ((e: never) => void) | null | undefined;
 export type Kind = Node | string | null | undefined | false;
@@ -60,6 +60,8 @@ export function gleiche(alt: Element, neu: Element): void {
 
 /* ---------- Zahlen und kleine Teile ---------- */
 
+/** Einwohner nach einem Krieg stehen in Millionen da, alles andere als ganze Zahl. */
+export const menge = (n: number, mio?: boolean): string => mio ? `${millionen(n)} Mio.` : ganz(n);
 export const ganz = (n: number): string => Math.floor(n + 1e-6).toLocaleString('de-DE');
 /** Betrag ohne Vorzeichen mit einer Stelle, für das Kassenbuch */
 export const zehntel = (n: number): string => Math.abs(n).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

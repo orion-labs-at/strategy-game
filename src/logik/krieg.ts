@@ -27,6 +27,9 @@ export const kriegsspanne = (p: Partie): { ab: number; bis: number } | null => {
   const f = feldzugVon(p), e = p.krieg?.ende, m = monat(p);
   return f ? { ab: m - Math.floor(f.takt / ZEIT.schritte), bis: m } : e?.friede ? { ab: e.monat - e.dauer, bis: e.monat } : null;
 };
+/** Gefallene zählt das Spiel einzeln, Einwohner zu je hunderttausend. Gab es Gefallene, stehen die Einwohner in Rückblicken deshalb in Millionen. */
+export const inMillionen = (p: Partie): boolean => !!p.krieg?.ende?.friede;
+export const millionen = (einwohner: number): string => (einwohner * MENSCHEN.einwohner / 1e6).toFixed(1).replace('.', ',');
 /** Gefallene in Menschen aus Punkten verlorener Stärke */
 export const gefallene = (punkte: number): number => punkte / 100 * MENSCHEN.verband * MENSCHEN.gefallen;
 

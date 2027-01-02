@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie oder verbraucht Zufall.
  */
 import {
-  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, duellSteht, faelltAus, gebaeudeVon, gegenlauf, haltungen, innenstadtBauten, lage, laufendeAusgaben, laufendesWerk, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
+  besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, duellSteht, faelltAus, gebaeudeVon, gegenlauf, haltungen, inMillionen, innenstadtBauten, lage, laufendeAusgaben, laufendesWerk, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
   ganzeProzent, kommtAn, kraftwerke, kriegsspanne, landesgruende, offenesWort, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, werkstufe, werktitel, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
@@ -363,19 +363,19 @@ export function wahlabend(p: Partie, nuechtern = false): Wahlabend | null {
 
 /* ---------- Damals und heute ---------- */
 
-export interface Vergleichszeile { name: string; damals: number; heute: number; /** Hat es sich zum Guten entwickelt? null = unverändert oder weder noch */ besser: boolean | null }
+export interface Vergleichszeile { name: string; damals: number; heute: number; /** Hat es sich zum Guten entwickelt? null = unverändert oder weder noch */ besser: boolean | null; /** Nach einem Krieg: in Millionen, weil Gefallene daneben stehen */ mio?: true }
 export interface Vergleich { damals: string; heute: string; zeilen: Vergleichszeile[] }
 
 export function vergleich(p: Partie): Vergleich {
   const a = p.anfang, b = bestand(p, spieler(p)), summe = (n: readonly number[]): number => n.reduce((x, y) => x + y, 0);
-  const zeile = (name: string, damals: number, heute: number, mehrIstGut: boolean | null): Vergleichszeile => { const x = Math.round(damals), y = Math.round(heute); return { name, damals: x, heute: y, besser: x === y || mehrIstGut === null ? null : y > x === mehrIstGut }; };
+  const zeile = (name: string, damals: number, heute: number, mehrIstGut: boolean | null): Vergleichszeile => { const x = Math.round(damals), y = Math.round(heute); return { name, damals: x, heute: y, besser: x === y || mehrIstGut === null ? null : y > x === mehrIstGut }; }, mio = inMillionen(p) && { mio: true as const };
   return {
     damals: datum(a.monat), heute: datum(b.monat),
     zeilen: [
       zeile('Trümmerfelder', a.truemmer, b.truemmer, false),
       // Weniger Notwohnungen sind nur dann ein Erfolg, wenn daraus bessere Häuser wurden und keins fehlt.
       ...WOHNEN.stufen.map((w, i) => zeile(w.name, a.wohnungen[i] ?? 0, b.wohnungen[i], i ? true : summe(b.wohnungen) >= summe(a.wohnungen) && b.wohnungen[0] < (a.wohnungen[0] ?? 0) ? false : null)),
-      zeile('Einwohner', a.einwohner, b.einwohner, true), zeile('Wohnungssuchende', a.suchende, b.suchende, false),
+      { ...zeile('Einwohner', a.einwohner, b.einwohner, true), ...mio }, { ...zeile('Wohnungssuchende', a.suchende, b.suchende, false), ...mio },
       zeile('Nahrung im Lager', a.nahrung, b.nahrung, true), zeile('Kohle im Lager', a.kohle, b.kohle, true), zeile('Güter im Lager', a.gueter, b.gueter, true),
       zeile('Strom', a.strom, b.strom, true), zeile('Zustimmung', ganzeProzent(a.zustimmung), ganzeProzent(b.zustimmung), true),
     ],

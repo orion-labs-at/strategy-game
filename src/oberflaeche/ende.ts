@@ -1,5 +1,6 @@
-import { datum, fuelle, ganzeProzent, imBezirk, URTEILSTEXTE, WAHL, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
+import { datum, fuelle, ganzeProzent, imBezirk, millionen, URTEILSTEXTE, WAHL, WAHLABEND, zehntelProzent, type PolitikAnsicht, type Wahlabend, type Warumzeile } from '../schnittstelle';
 import { laune } from '../ansicht/stimmungsbild';
+import { menge } from './buero/baustein';
 import { echte, el } from './dom';
 import type { Leitstand } from './leitstand';
 import { zufaelligerStartwert } from './leitstand';
@@ -162,9 +163,9 @@ export class Ende {
 
   private damals(): HTMLElement {
     const { zeilen } = this.leitstand.spiel.vergleich(), zeile = (name: string) => zeilen.find(z => z.name === name)!, haeuser = ['Siedlungshaus', 'Gutes Wohnhaus'].map(zeile);
-    const besser = { name: 'Bessere Häuser', damals: haeuser.reduce((n, z) => n + z.damals, 0), heute: haeuser.reduce((n, z) => n + z.heute, 0) };
+    const besser = { name: 'Bessere Häuser', mio: undefined, damals: haeuser.reduce((n, z) => n + z.damals, 0), heute: haeuser.reduce((n, z) => n + z.heute, 0) };
     const alle = [zeile('Trümmerfelder'), { ...besser, besser: besser.heute === besser.damals ? null : besser.heute > besser.damals }, zeile('Einwohner'), zeile('Wohnungssuchende')];
-    return el('dl', { class: 'damals' }, ...alle.map(z => el('div', {}, el('dt', {}, z.name), el('dd', {}, `${z.damals} → `, el('b', { class: z.besser === null ? '' : z.besser ? 'ja' : 'nein' }, String(z.heute))))));
+    return el('dl', { class: 'damals' }, ...alle.map(z => el('div', {}, el('dt', {}, z.name), el('dd', {}, `${z.mio ? millionen(z.damals) : z.damals} → `, el('b', { class: z.besser === null ? '' : z.besser ? 'ja' : 'nein' }, menge(z.heute, z.mio))))));
   }
 
   /* ---------- Ende der Amtszeit ---------- */

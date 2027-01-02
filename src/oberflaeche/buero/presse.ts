@@ -1,6 +1,6 @@
 import { BLAETTER, datum, fuelle, URTEILSTEXTE, urteilswerte, type Ausgabe, type Befehl, type Chronikzeile, type Leserbrief, type Plakat } from '../../schnittstelle';
 import { albumblatt } from './album';
-import { folgenzeile, ganz, h, nochMonate } from './baustein';
+import { folgenzeile, h, menge, nochMonate } from './baustein';
 import type { Buero, Seite, Ziel } from './blatt';
 import { vermischtes } from './vermischtes';
 import { druckbild, klammer, passbild } from './zeichnung';
@@ -97,6 +97,6 @@ export class Presse implements Seite {
     const v = this.b.leitstand.spiel.vergleich();
     return h('section', { class: 'bu-bogen bu-vergleich', 'aria-label': 'Vergleich', 'data-merk': 'vergleich' }, h('h2', {}, 'Damals und heute'),
       h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', { scope: 'col' }, v.damals), h('th', { scope: 'col' }, v.heute === v.damals ? 'Heute' : v.heute))),
-        h('tbody', {}, ...v.zeilen.map(z => h('tr', { 'data-merk': z.name }, h('th', { scope: 'row' }, z.name), h('td', {}, ganz(z.damals)), h('td', { class: z.besser === null ? '' : z.besser ? 'ja' : 'nein' }, ganz(z.heute), z.besser !== null && h('i', { role: 'img', 'aria-label': z.besser ? 'besser' : 'schlechter' }, z.besser ? ' ✓' : ' ✗')))))));
+        h('tbody', {}, ...v.zeilen.map(z => h('tr', { 'data-merk': z.name }, h('th', { scope: 'row' }, z.name), h('td', {}, menge(z.damals, z.mio)), h('td', { class: z.besser === null ? '' : z.besser ? 'ja' : 'nein' }, menge(z.heute, z.mio), z.besser !== null && h('i', { role: 'img', 'aria-label': z.besser ? 'besser' : 'schlechter' }, z.besser ? ' ✓' : ' ✗')))))));
   }
 }

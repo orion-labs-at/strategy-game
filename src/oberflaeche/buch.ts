@@ -1,8 +1,8 @@
 import './buch.css';
-import { AEMTER, AMTLISTE, ANTRITT, BERATERIN, datum, fuelle, PARTEIEN, URTEILSTEXTE, urteilswerte, WAREN, WERKGELD, WERKLISTE, WERKTEXTE, zehntelProzent, type Amtsurteil, type Amtszeitansicht, type Werk, type Werkangebot } from '../schnittstelle';
+import { AEMTER, AMTLISTE, ANTRITT, BERATERIN, datum, fuelle, millionen, PARTEIEN, URTEILSTEXTE, urteilswerte, WAREN, WERKGELD, WERKLISTE, WERKTEXTE, zehntelProzent, type Amtsurteil, type Amtszeitansicht, type Werk, type Werkangebot } from '../schnittstelle';
 import { fotografiereStrasse, verkehrIm, type Strasse } from '../ansicht/strassenfoto';
 import { werkstudio } from '../ansicht/werkfoto';
-import { bild, ganz, h } from './buero/baustein';
+import { bild, ganz, h, menge } from './buero/baustein';
 import { flaggenbild } from './dom';
 import type { Leitstand } from './leitstand';
 import { koerper, ministerbild } from './minister';
@@ -131,12 +131,12 @@ export class Buch {
     const a = this.anfang(u), b: Stand = { ...u.bestand, wann: datum(u.bis) }, paar = this.paar(u), summe = (l: readonly number[]): number => l.reduce((n, x) => n + x, 0), von = this.davor(u) ? this.davor(u)!.nr + 1 : u.von ? u.nr : 1;
     const foto = (s: Strasse, stand: Stand, i: number, text: string, witz: string | false) => h('figure', { class: `foto ${i ? 'heute' : 'damals'}` },
       h('div', { class: 'rahmen', 'data-strasse': i, role: 'img', 'aria-label': fuelle(T.strasse, { a: s.ruinen, b: summe(s.wohnungen) }) }), h('figcaption', {}, fuelle(text, { wann: stand.wann }), witz && ` ${witz}`));
-    const zahl = (name: string, x: number, y: number) => h('div', {}, h('dt', {}, name), h('dd', {}, h('small', {}, `${ganz(x)} → `), ganz(y)));
+    const zahl = (name: string, x: number, y: number, mio?: boolean) => h('div', {}, h('dt', {}, name), h('dd', {}, h('small', {}, `${mio ? millionen(x) : ganz(x)} → `), menge(y, mio)));
     const land = [a, b].some(x => x.truemmer + summe(x.wohnungen)), { staat } = this.leitstand.lage;
     return h('div', { class: 'blatt' },
       h('div', { class: 'kopfzeile' }, h('span', {}, von < u.nr ? fuelle(T.mehrere, { a: von, b: u.nr }) : amtszeit(u.nr)), h('span', {}, fuelle(T.zeit, { von: datum(u.von), bis: datum(u.bis) }))),
       land ? h('div', { class: 'strassen' }, foto(paar[0], a, 0, T.damals, witzig && T.autos[paar[0].verkehr]), foto(paar[1], b, 1, T.heute, witzig && (paar[0].verkehr === paar[1].verkehr ? paar[1].verkehr === 3 && T.autosWeiter : T.autos[paar[1].verkehr]))) : h('div', { class: 'vorsatz' }, flaggenbild(this.leitstand.spiel.profil().flagge, 120), h('strong', {}, staat.name)),
-      h('dl', { class: 'zahlen' }, zahl(T.einwohner, a.einwohner, b.einwohner), land && zahl(T.bessere, summe(a.wohnungen) - a.wohnungen[0], summe(b.wohnungen) - b.wohnungen[0]), land && zahl(T.truemmer, a.truemmer, b.truemmer)));
+      h('dl', { class: 'zahlen' }, zahl(T.einwohner, a.einwohner, b.einwohner, this.leitstand.spiel.vergleich().zeilen.some(z => z.mio)), land && zahl(T.bessere, summe(a.wohnungen) - a.wohnungen[0], summe(b.wohnungen) - b.wohnungen[0]), land && zahl(T.truemmer, a.truemmer, b.truemmer)));
   }
 
   private spruch(u: Amtsurteil, witzig: boolean, danach: boolean): HTMLElement {
