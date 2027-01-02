@@ -1981,11 +1981,11 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 | Fordern ab der zweiten Division, Reservisten | 151, 68 % | +2,5 |
 
 - **Gegenprobe zur Übergabe:** An 111 Partien, an denen nichts gestellt wurde (i von 224 bis 335), gewann sie 68 zweite Wahlen nach einem Ja in Monat 35 bis 48 und 68 nach einem frühen Ja, je 61 %. Mit 3 Punkten waren es an den ersten 221 Partien nach einem frühen Ja 165, also 75 %
-- **Kein Weg ist immer der beste.** Unter acht Wegen mit Ja in Monat 35 bis 48 war am häufigsten, in 44 von 221 Partien, das frühe Fordern mit Aufträgen vorn, dann der Krieg 12 gegen 10 mit 42, Zahlen mit 38, die Übergabe mit 32 und das Nein mit 28. Nur reden lag viermal vorn
+- **Kein Weg ist immer der beste.** Unter acht Wegen mit Ja in Monat 35 bis 48 war am häufigsten, in 44 von 221 Partien, der Krieg 10 gegen 10 mit Aufträgen vorn, dann der mit 12 gegen 10 mit 42, Zahlen mit 38, die Übergabe mit 32 und das Nein mit 28. Nur reden lag viermal vorn
 - **Was ein Ende ausmacht,** über alle Kriege mit frühem und spätem Ja: ein Sieg 4,6 Punkte mehr als das Nein, ein Teilerfolg 1,6 mehr, ein Waffenstillstand 0,6 weniger, eine Niederlage 7,0 weniger
 - **Eine Niederlage kündigt sich an:** In allen 101 Niederlagen nach einem Ja in Monat 35 bis 48 stand der Kriegswille vorher unter 50, in der Mitte fünf Monate lang, mindestens drei Wochen
 - **Rechtzeitig:** Jeder der 219 Kriege nach gleichem Fordern war vor dem Wahltag zu Ende, mit 12 gegen 10 waren es 211 von 212. Die Kasse fiel nie unter 0. Was die Karte bei „Fordern“ für den nächsten Schritt nannte, kam in allen 438 Fällen genau in diesem Monat. Bei „Zahlen“ rechnet sie Divisionen mit, für die gerade das Geld fehlt, denn jede verlängert den Streit: In 194 von 221 Partien stimmte der Monat genau, sonst war es ein bis drei Monate früher vorbei, nie später
-- **Nah am Rand:** An den ersten 112 Partien allein lagen Nachgeben und Unterschreiben bei 45 % und Reden bei 40 %. Solche Unterschiede sind bei 112 Partien Zufall, deshalb wurde verdoppelt und nicht gestellt
+- **Nah am Rand:** An den ersten 112 Partien allein lagen Nachgeben und Unterschreiben bei 45 % und Reden bei 40 %. So kleine Unterschiede können bei 112 Partien Zufall sein, deshalb wurde verdoppelt und nicht gestellt. Reden bleibt auch danach der schwächste Weg
 
 **Dreiwasser selbst geführt, mitten in der Partie.** Dieselben 221 Partien, verzweigt erst dort, wo die Frage kommt. Gut geführt heißt: durch die Speicher, mit Feuerschutz.
 
