@@ -116,7 +116,7 @@ export function kriegHeil(k: Krieg, heute: number): boolean {
   try {
     const { vorlauf: v, feldzug: f, ende: e } = k;
     return [0, 1, 2].includes(k.kasse) && (v === undefined || war(v.seit) && [v.groll, v.divisionen].every(zahl) && zahl(v.seine) && v.seine > 0 && (v.reserve === 0 || v.reserve === 2) && ['fordern', 'reden', 'zahlen'].includes(v.kurs) && ['ruhe', 'spannung', 'mobil', 'ultimatum'].includes(v.stufe) && (v.frage === undefined || STREITFRAGEN.includes(v.frage)))
-      && (f === undefined || feldzugHeil(f)) && (e === undefined || war(e.monat) && [e.dauer, e.zivil, e.kosten, ...e.gefallen].every(zahl) && e.gefallen.length === 2 && typeof e.gelesen === 'boolean' && (!e.zoll || zahl(e.zoll.geld) && zahl(e.zoll.bis)) && e.heimkehrer.every(h => zahl(h.monat) && zahl(h.leute)) && (e.ohne === undefined ? Array.isArray(e.friede!.ziele) && Object.hasOwn(HEIMAT.danach, e.friede!.art) : ['uebergabe', 'zollvertrag'].includes(e.ohne)))
+      && (f === undefined || feldzugHeil(f)) && (e === undefined || war(e.monat) && [e.dauer, e.zivil, e.kosten, ...e.gefallen].every(zahl) && e.gefallen.length === 2 && typeof e.gelesen === 'boolean' && (!e.zoll || zahl(e.zoll.geld) && zahl(e.zoll.bis)) && e.heimkehrer.every(h => zahl(h.monat) && zahl(h.leute)) && (e.ohne === undefined ? Array.isArray(e.friede!.ziele) && Object.hasOwn(HEIMAT.danach, e.friede!.art) : e.friede === null && ['uebergabe', 'zollvertrag'].includes(e.ohne)))
       && (k.bezahlt === undefined || zahl(k.bezahlt)) && (k.stein === undefined || [k.stein.seit, k.stein.zivil, ...k.stein.gefallen].every(zahl) && k.stein.gefallen.length === 2)
       /* Ein Vertrag gehört zu genau dem Feldzug, der mit ihm zu Ende ging. */
       && (!f || !!f.frieden === !!e);

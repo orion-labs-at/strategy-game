@@ -70,7 +70,7 @@ describe('Krieg in der Partie', () => {
     for (const krieg of [null, 5, { kasse: 7 }, { kasse: 1, ende: { gelesen: false } }, /* Streit ohne Armee */ { kasse: 1, vorlauf: { groll: 50, stufe: 'mobil', seit: 30, seine: 8, divisionen: 1, reserve: 0, kurs: 'fordern' } }]) { const q = kopie(p) as { krieg: unknown }; q.krieg = krieg; expect(geladen(q as Partie).krieg).toBeUndefined(); }
     const ende = { friede: { sieger: 0, art: 'sieg', ziele: ['frei'] }, monat: 0, dauer: 3, gefallen: [1, 2], zivil: 0, kosten: 0, zoll: null, heimkehrer: [], gelesen: true }, mit = (neu: object): Partie => { const q = land(17); q.krieg = { kasse: 1, ende: { ...ende, ...neu } as never }; return geladen(q); };
     expect(bilanz(mit({}))!.satz).toContain('unterschrieben');
-    for (const neu of [{ friede: {} }, { friede: { ...ende.friede, art: 'x' } }, { friede: { ...ende.friede, ziele: 'frei' } }, { friede: null }, { ohne: 'x' }]) expect(mit(neu).krieg, JSON.stringify(neu)).toBeUndefined();
+    for (const neu of [{ friede: {} }, { friede: { ...ende.friede, art: 'x' } }, { friede: { ...ende.friede, ziele: 'frei' } }, { friede: null }, { ohne: 'x' }, { ohne: 'uebergabe' }, { ohne: 'uebergabe', friede: -1 }]) expect(mit(neu).krieg, JSON.stringify(neu)).toBeUndefined();
   }, 60_000);
   it('Auch ein Angriff, der im selbst geführten Gefecht scheitert, lässt dort ein Haus in Trümmern', () => {
     const p = land(9), f = beginneKrieg(p); for (let i = 0; i < 12 * ZEIT.schritte && schlachtort(f) < 0; i++) { antworte(p); schritt(p); }
