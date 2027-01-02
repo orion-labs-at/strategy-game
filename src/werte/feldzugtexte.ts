@@ -106,6 +106,8 @@ export const BILANZ = {
   waffenstillstand: ['Die Waffen schweigen.', 'Die Linie bleibt, wo sie ist. Ein Vertrag ist das nicht.'], niederlage: ['Du hast den Krieg verloren.', 'Halmstätt bekommt: {ziele}.'],
   uebergabe: ['Halmstätt hat die Schlüssel auf den Tisch gelegt.', 'Das Waldland kommt zurück. Kein Schuss ist gefallen.'], zollvertrag: ['Es bleibt beim Zoll.', 'Du zahlst, und es bleibt ruhig.'],
 } as const;
+/** Was nach dem Krieg bleibt, oder nachdem er nachgegeben hat. {n} mit Vorzeichen */
+export const DANACH = { er: 'Halmstätt zahlt dir {geld} Geld im Monat bis {datum}.', du: 'Du zahlst Halmstätt {geld} Geld im Monat bis {datum}.', punkte: '{n} Punkte bei allen bis {datum}.', punkt: '{n} Punkt bei allen bis {datum}.' } as const;
 export const BEI_IHM = 'Bei ihm: {was}';
 export const ABSCHIED = { rettensteiner: 'Ich habe jeder Familie geschrieben. Mehr kann ich heute nicht sagen.', polterauerTeuer: 'Ich war zu schnell. Das sage ich dir lieber selbst.', polterauer: 'Ich fahre heim. Das Tuch gebe ich ab.' };
 export const WAFFENNAMEN: Readonly<Record<Waffe, string>> = { infanterie: 'Infanterie', artillerie: 'Artillerie', panzer: 'Panzer' };
@@ -127,7 +129,7 @@ export const KRIEGSWORTE = {
   hinweis: { farben: 'Blau ist deins, Orange seins.', klick: 'Klick auf {o}.', plan: '{was} führt hier entlang.', taste: 'Oder Taste O' },
   blatt: { schau: 'Zeig auf einen Plan, dann liegt sein Pfeil auf der Karte.', ziele: 'Was willst du am Ende?', nimm: 'Diesen Plan', raet: '{g} rät dazu.', spaeter: 'Später', steht: 'Die Uhr steht so lange.', laeuft: 'Ohne Antwort entscheidet dein General.' },
   tisch: { kopf: 'Am Tisch mit Halmstätt', deine: 'Das willst du', seine: 'Das bekommt er', waage: 'Was für dich spricht', du: 'Du', er: 'Er', geht: 'Gibt er her', steht: 'Steht dir zu', heute: 'Heute nicht', erst: 'Erst {o} nehmen', einer: 'Nimm noch einen Ort', mehrere: 'Nimm noch ein paar Orte', streichen: 'Streichen', streichtitel: 'Darauf verzichten. Dann wird es höchstens ein Teilerfolg.', kaempfen: 'Weiterkämpfen', kostet: 'Kostet {n} Kriegswillen', schluss: 'Bei uns will niemand mehr kämpfen.', spaeter: 'Später', unterschreiben: 'Unterschreiben', aufstehen: 'Aufstehen', raet: '{g} würde unterschreiben.', raetAb: '{g} würde weitermachen.', nichts: 'Heute gibt es nichts zu unterschreiben.' },
-  bilanz: { gefallen: 'Gefallene bei uns', seine: 'Gefallene drüben', zivil: 'Tote Zivilisten', dauer: 'Dauer', kosten: 'Kosten', vertrag: 'Vertrag', gruende: 'Daran lag es', heim: 'Nach Hause', rueckblick: 'Wie es dazu kam', stopp: 'Anhalten' },
+  bilanz: { gefallen: 'Gefallene bei uns', seine: 'Gefallene drüben', zivil: 'Tote Zivilisten', dauer: 'Dauer', kosten: 'Kosten', vertrag: 'Vertrag', gruende: 'Daran lag es', danach: 'Danach', heim: 'Nach Hause', rueckblick: 'Wie es dazu kam', stopp: 'Anhalten' },
 };
 
 /** Startmenü und die Seite „Steuerung“, solange Krieg ist */

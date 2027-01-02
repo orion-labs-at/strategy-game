@@ -38,7 +38,7 @@ export const STREITKARTE = {
     reden: 'Solange du redest, schießt niemand.', gekauft: 'Zahlst du weiter, ist der Streit im {datum} vorbei.', mobil: 'Forderst du weiter, macht er im {datum} mobil.', warten: 'Er wartet ab. Noch hast du keine Division.',
     wahl: 'Vor der Wahl fängt er nichts an. Er will wissen, wer danach regiert.', ultimatum: 'Im {datum} stellt er ein Ultimatum.', uebergabe: 'Du bist klar stärker. Im {datum} gibt er nach.', krieg: 'Ohne Unterschrift ist im {datum} Krieg.',
   },
-  staerke: 'Wir haben {a} Verbände, er {b}. Mehr als {c} bringt er nicht zusammen.', staerkeVoll: 'Wir haben {a} Verbände, er {b}.', staerkeNull: 'Wir haben noch keine Division, er hat {b} Verbände. Mehr als {c} bringt er nicht zusammen.', uebermacht: 'Gegen {n} Verbände schießt er nicht, dann gibt er nach. Reservisten zählen mit.',
+  staerke: 'Wir haben {a} Verbände, er {b}. Mehr als {c} bringt er nicht zusammen.', staerkeVoll: 'Wir haben {a} Verbände, er {b}.', staerkeNull: 'Wir haben noch keine Division, er hat {b} Verbände. Mehr als {c} bringt er nicht zusammen.', uebermacht: 'Gegen {n} Verbände schießt er nicht, dann gibt er nach. Eine Division bringt {d}, Reservisten {r}.',
   gruende: { fordern: 'Du forderst', reden: 'Du redest', zahlen: 'Du zahlst', division: 'Eine neue Division' },
   gilt: 'Gilt jetzt', wechsel: 'Ein neuer Kurs gilt ab dem nächsten Monat.', zuSpaet: 'Seine Leute sind schon gerufen. Ein neuer Kurs hält das nicht mehr auf.', zeigen: 'Auf der Karte zeigen',
   /** Halmstätt, je Stufe. Er siezt. */
@@ -50,8 +50,8 @@ export const STREITKARTE = {
 
 /** Die drei Kurse, auf Blatt 1 und auf dem Zettel gleich. `folge` bei „Fordern“ hängt davon ab, was dann kommt. */
 export const KURSTEXTE = {
-  reden: { name: 'Reden', folge: '{geld} Geld im Monat. Kein Krieg, aber auch keine Depots.' },
-  zahlen: { name: 'Zahlen', folge: '{geld} Geld im Monat bis {datum}. Die Depots behält er.' },
+  reden: { name: 'Reden', folge: 'Kostet {geld} Geld im Monat. Kein Krieg, aber auch keine Depots.' },
+  zahlen: { name: 'Zahlen', folge: 'Kostet {geld} Geld im Monat bis {datum}. Die Depots behält er.' },
   fordern: {
     name: 'Fordern',
     folge: {
@@ -91,7 +91,7 @@ export const STREITBLATT = {
     er: 'Ich will kein Land und keinen Ruhm. Ich will, dass Ihre Soldaten wegbleiben. Unterschreiben Sie, und es bleibt still.',
     wahl: {
       vertrag: ['Unterschreiben', 'Kein Krieg. Kostet {geld} Geld im Monat, vier Jahre lang, und {n} Punkte bei allen.'],
-      ablehnen: ['Ablehnen', 'Das heißt Krieg. Solange geschossen wird, kostet er {k} Punkte bei allen. Gleich danach tragen zwei Generäle ihre Pläne vor.'],
+      ablehnen: ['Ablehnen', 'Das heißt Krieg. Er kostet {k} Punkte bei allen, in Bayern {kb}, solange geschossen wird. Wer verliert, zahlt danach vier Jahre lang.'],
       /** In letzter Minute kam noch eine Division dazu. */
       ablehnenStark: ['Ablehnen', 'Ihr seid inzwischen {a} gegen {b}. Das wagt er nicht. Er gibt nach.'],
     },
@@ -104,7 +104,7 @@ export const STREITBLATT = {
 export const STREITNEIN = { vorbei: 'Darüber wird gerade nicht geredet.', kurs: 'Diesen Kurs gibt es nicht.', schonDa: 'Die Reservisten sind schon da.', antwort: 'Diese Antwort gibt es nicht.' } as const;
 
 /** Zeile auf dem Blatt Haushalt und was die Zeitleiste ankündigt: Titel und Satz */
-export const STREITZEILE = { titel: 'Zwischenland', stand: '{stufe}. Dein Kurs: {kurs}, {geld} Geld im Monat.', mobil: '{stufe}.', vertrag: 'Zollvertrag bis {datum}, {geld} Geld im Monat.', er: 'Halmstätt zahlt dir {geld} Geld im Monat, bis {datum}.', kasse: 'Die Kriegskasse nimmt {geld} Geld im Monat. Den Rest und die Waffen stellen die Westmächte.', knopf: 'Kurs ansehen' } as const;
+export const STREITZEILE = { titel: 'Zwischenland', stand: '{stufe}. Dein Kurs: {kurs}. Er kostet {geld} Geld im Monat.', umsonst: '{stufe}. Dein Kurs: {kurs}. Er kostet kein Geld.', mobil: '{stufe}.', vertrag: 'Der Zollvertrag kostet {geld} Geld im Monat, bis {datum}.', er: 'Halmstätt zahlt dir {geld} Geld im Monat, bis {datum}.', kasse: 'Die Kriegskasse nimmt {geld} Geld im Monat. Den Rest und die Waffen stellen die Westmächte.', knopf: 'Kurs ansehen' } as const;
 export const STREITTERMINE = {
   mobil: ['Er macht mobil', 'Wenn du weiter forderst.'], ultimatum: ['Ultimatum', 'Dann sind seine Leute da.'], uebergabe: ['Er gibt nach', 'Wenn du so stark bleibst.'], gekauft: ['Der Streit ist vorbei', 'Wenn du weiter zahlst.'],
   vertrag: ['Zollvertrag endet', 'Danach zahlst du nichts mehr.'], seins: ['Halmstätts letzte Rate', 'Danach zahlt er nichts mehr.'], verwundete: ['Verwundete kommen heim', '{n} Soldaten sind dann wieder gesund.'], gedenken: ['Ein Jahr danach', 'Am Stein bei Dreiwasser.'],

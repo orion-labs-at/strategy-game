@@ -4,7 +4,7 @@
  *
  * Die Oberfläche fragt über `spiel.krieg` (siehe `kriegssicht` ganz unten) und handelt mit `{ art: 'krieg', befehl }`. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
-import { alsText, ausText, feldzugVon, gefallene, monat as jetzt, spalte, zeile, type Kriegsbefehl, type Partie } from './logik';
+import { alsText, ausText, datum, feldzugVon, gefallene, monat as jetzt, nachwirkung, spalte, zeile, type Kriegsbefehl, type Partie } from './logik';
 import type { Gefechtsauftrag, Schlacht } from './logik/schlacht';
 import {
   abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, gefechtsauftrag, gefechtsergebnis, halt, haltetrupp, imGefecht, inOrt, kaempfer, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, planVon, rechne, schaetzung, schlachtort, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
@@ -16,7 +16,7 @@ import { beginneKrieg } from './logik/krieg';
 import { SCHLACHT } from './werte/schlacht';
 import { STAEDTE } from './werte/schlachtstadt';
 import { OSTWALD, type Feldzugkarte } from './werte/feldzugkarte';
-import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DRUCKGRUENDE, FAKTOREN, FELDZUGSMENUE, FRAGENTEXTE, GEFECHTSWORTE, GEHT_NICHT, GENERALSNAMEN, KAMPFSAETZE, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SCHEITERT, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
+import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DANACH, DRUCKGRUENDE, FAKTOREN, FELDZUGSMENUE, FRAGENTEXTE, GEFECHTSWORTE, GEHT_NICHT, GENERALSNAMEN, KAMPFSAETZE, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SCHEITERT, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
 import type { Abgabe, Mitreden } from './werte/kabinett';
 import { KRIEGSGELD } from './werte/krieg';
 import { STREITBLATT } from './werte/streittexte';
@@ -478,6 +478,8 @@ export function tisch(p: Partie): Tischsicht | null {
 
 export interface Bilanzsicht {
   titel: string; satz: string; gefallen: number; seine: number; zivil: number; monate: number; kosten: number; vertrag: readonly string[]; gruende: readonly string[]; general: { id: string; satz: string };
+  /** Wer jetzt zahlt und wie die Leute es sehen, mit Datum. Leer, wenn nichts bleibt */
+  danach: readonly string[];
   /** Halter je Monat, für den Rückblick auf der Karte */
   verlauf: readonly (readonly Wer[])[];
   /** Noch nicht weggelegt. `{ art: 'gelesen' }` legt sie weg */
@@ -487,11 +489,12 @@ export interface Bilanzsicht {
 }
 export function bilanz(p: Partie): Bilanzsicht | null {
   const k = p.krieg, e = k?.ende, f = k?.feldzug; if (!e) return null;
-  const w = e.friede, wie = !w ? e.ohne! : w.sieger === 1 ? 'niederlage' : w.ziele.includes('aufloesung') ? 'frei' : w.art === 'teilerfolg' && f && !f.gestrichen && w.ziele.length === f.ziele[0].length ? 'klein' : w.art, namen = (w?.ziele ?? []).map(id => ZIELNAMEN[id]), g = f?.generaele[0].id ?? 'rettensteiner';
+  const w = e.friede, wie = !w ? e.ohne! : w.sieger === 1 ? 'niederlage' : w.ziele.includes('aufloesung') ? 'frei' : w.art === 'teilerfolg' && f && !f.gestrichen && w.ziele.length === f.ziele[0].length ? 'klein' : w.art, namen = (w?.ziele ?? []).map(id => ZIELNAMEN[id]), g = f?.generaele[0].id ?? 'rettensteiner', z = e.zoll, n = nachwirkung(p, e);
   return {
     titel: BILANZ[wie][0], satz: fuelle(BILANZ[wie][1], { ziele: namen.join(', ') }), gefallen: rund(e.gefallen[0]), seine: rund(e.gefallen[1]), zivil: rund(e.zivil), monate: e.dauer, kosten: e.kosten, vertrag: namen,
     /* Wer gewinnt, liest, was ihn mürbe gemacht hat. Sonst steht da, was uns gekostet hat. */
     gruende: f ? gruende(f.buch.rueckwille[w?.sieger === 0 ? 1 : 0], WILLEGRUENDE).filter(x => x.wert < 0).slice(0, 2).map((x, i) => w?.sieger === 0 && !i ? fuelle(BEI_IHM, { was: x.text }) : x.text) : [], general: { id: g, satz: !f ? '' : g === 'rettensteiner' ? ABSCHIED.rettensteiner : e.gefallen[0] >= MENSCHEN.viele ? ABSCHIED.polterauerTeuer : ABSCHIED.polterauer },
+    danach: [...z ? [fuelle(z.geld > 0 ? DANACH.du : DANACH.er, { geld: Math.abs(z.geld), datum: datum(z.bis) })] : [], ...n ? [fuelle(Math.abs(n.wert) === 1 ? DANACH.punkt : DANACH.punkte, { n: `${n.wert < 0 ? '−' : '+'}${Math.abs(n.wert)}`, datum: datum(n.bis) })] : []],
     verlauf: f ? f.buch.verlauf.map(l => l.map(s => WER[s])) : [], neu: !e.gelesen, ...!w && { ohneSchuss: true as const },
   };
 }

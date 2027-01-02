@@ -41,6 +41,11 @@ export const streitkosten = (p: Partie): number => {
 };
 /** Wie ein großes Werk zählt auch ein Kriegsende bis zum nächsten Wahltag. Ein Ende aus einer Zeit, in der es noch keine Folgen gab, bleibt ohne: Es kennt keine Heimkehrer. */
 const wirktNoch = (p: Partie, e: Kriegsende): boolean => (!!e.ohne || e.heimkehrer.length > 0) && e.monat > (p.staaten[SPIELER].politik.letzteWahl?.monat ?? -1) && monat(p) <= e.monat + HEIMAT.monate;
+/** Was das Ende an der Stimmung ändert und bis zu welchem Monat, oder null, wenn niemand mehr davon redet */
+export function nachwirkung(p: Partie, e: Kriegsende): { wert: number; bis: number } | null {
+  const { wahl } = p.staaten[SPIELER].politik, laengstens = e.monat + HEIMAT.monate;
+  return wirktNoch(p, e) ? { wert: HEIMAT.danach[ausgangVon(e)], bis: wahl > e.monat ? Math.min(wahl, laengstens) : laengstens } : null;
+}
 /** Was der Streit, der Krieg und sein Ende in einem Bezirk an der Stimmung ändern */
 export function kriegsgruende(p: Partie, bezirk: string): { thema: 'krieg' | 'nachkrieg'; text: string; wert: number }[] {
   const e = p.krieg?.ende, l: ReturnType<typeof kriegsgruende> = [];

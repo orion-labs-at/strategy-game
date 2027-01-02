@@ -146,7 +146,8 @@ describe('Danach', () => {
   const frieden = (): Partie => { const p = lade(BLATT3); befiehl(p, { art: 'ultimatum', wahl: 'ablehnen' }); return bis(p, q => { const f = kriegsfrage(q); if (f) befiehl(q, f.wahl[f.rat ?? 0].befehl); return !!stein(q); }); };
   it('steht bei einer Übergabe keine Opferzahl auf dem Blatt', () => {
     const p = bis(lade(RUHE), q => q.staaten[0].wehr!.divisionen >= 3); befiehl(p, { art: 'kurs', kurs: 'fordern' }); bis(p, q => stufe(q) === 'mobil'); befiehl(p, { art: 'mobil', wahl: 'reserve' }); bis(p, q => !!q.krieg?.ende);
-    const b = bilanz(p)!, e = bau(bilanzblatt(b, null, { heim: stumm, rueckblick: stumm })); expect(b.ohneSchuss).toBe(true); expect(e.alle('fz-opfer')).toHaveLength(0); expect(e.alle('dl')).toHaveLength(0); expect(e.alle('button')).toHaveLength(1); expect(e.text).toContain(b.satz);
+    const b = bilanz(p)!, e = bau(bilanzblatt(b, null, { heim: stumm, rueckblick: stumm })); expect(b.ohneSchuss).toBe(true); expect(e.alle('fz-opfer')).toHaveLength(0); expect(e.alle('button')).toHaveLength(1); expect(e.text).toContain(b.satz);
+    expect(b.danach).toHaveLength(1); expect(e.alle('dt').map(x => x.text)).toEqual(['Danach']); expect(e.text).toContain(b.danach[0]);
   });
   it('öffnet ein Klick auf den Stein drei gleich große Zahlen, und nur dort', () => {
     const p = frieden(), s = stein(p)!, e = bau(steinblatt(s, stumm)); expect(e.alle('li')).toHaveLength(3); expect(e.text).toContain(s.inschrift); expect(e.text).toContain(MAHNMAL.zu); expect(e.text).not.toMatch(ROH);

@@ -96,7 +96,7 @@ export function streit(p: Partie): Streitansicht | null {
   return {
     stufe: v.stufe, wort: K.stufen[v.stufe], groll: rede ? { wert: Math.round(v.groll), grenze: STREIT.mobil } : null, ist: K.ist[v.stufe], kommt: naechstes(ausblick(p, s), v), kurs: { id: v.kurs, name: KURSTEXTE[v.kurs].name }, ruft: !!v.frage,
     er: K.er[v.stufe], gruende: rede ? [...je ? [{ text: K.gruende[v.kurs], wert: je }] : [], ...s.wehr.divisionen < s.wehr.soll ? [{ text: K.gruende.division, wert: STREIT.division }] : []] : [],
-    staerke: fuelle(!wir ? K.staerkeNull : v.seine < STREIT.hoechstens ? K.staerke : K.staerkeVoll, { a: wir, b: v.seine, c: STREIT.hoechstens }), uebermacht: v.stufe === 'ultimatum' ? '' : fuelle(K.uebermacht, { n: UEBERMACHT }),
+    staerke: fuelle(!wir ? K.staerkeNull : v.seine < STREIT.hoechstens ? K.staerke : K.staerkeVoll, { a: wir, b: v.seine, c: STREIT.hoechstens }), uebermacht: v.stufe === 'ultimatum' ? '' : fuelle(K.uebermacht, { n: UEBERMACHT, d: verbaende(1), r: STREIT.reserve.verbaende }),
     kurse: rede ? kurse(p, v) : [], taten: v.stufe === 'mobil' && !v.frage ? taten(p, v).filter(x => x.id !== 'beobachten' && !(x.id === 'reserve' && v.reserve)) : [], fuss: rede ? K.wechsel : v.stufe === 'mobil' ? K.zuSpaet : '',
   };
 }
@@ -110,7 +110,7 @@ export function streitblatt(p: Partie): Streitblattsicht | null {
     const T = B.mobil, wahl = taten(p, v), rat = wahl[0].grund ? null : 0;
     return { ...rahmen, kopf: T.kopf, text: T.text, lage: fuelle(T.lage, { b: v.seine, c: STREIT.hoechstens, datum: datum(v.seit + STREIT.monate) }), er: T.er, rat, wahl, laeuft: fuelle(T.laeuft, wer) };
   }
-  const T = B.ultimatum, Z = ZOLL.ultimatum, nein = genug(s, v) ? T.wahl.ablehnenStark : T.wahl.ablehnen, werte = { ...wer, a: verbaende(s.wehr.divisionen, v.reserve), b: v.seine, geld: KRIEGSGELD.stufen[p.krieg!.kasse], k: -HEIMAT.krieg, z: ganzeProzent(s.politik.zustimmung) };
+  const T = B.ultimatum, Z = ZOLL.ultimatum, nein = genug(s, v) ? T.wahl.ablehnenStark : T.wahl.ablehnen, werte = { ...wer, a: verbaende(s.wehr.divisionen, v.reserve), b: v.seine, geld: KRIEGSGELD.stufen[p.krieg!.kasse], k: -HEIMAT.krieg, kb: -HEIMAT.krieg - HEIMAT.front, z: ganzeProzent(s.politik.zustimmung) };
   return {
     ...rahmen, kopf: fuelle(T.kopf, { datum: datum(v.seit + STREIT.frist) }), text: T.text, lage: fuelle(s.politik.zustimmung < WAHL.noetig ? `${T.lage} ${T.duenn}` : T.lage, werte), er: T.er, steht: B.wartet, laeuft: B.wartet,
     wahl: [{ id: 'vertrag', name: T.wahl.vertrag[0], folge: fuelle(T.wahl.vertrag[1], { geld: Z.geld, n: -Z.stimmung }), grund: null, befehl: { art: 'ultimatum', wahl: 'vertrag' } }, { id: 'ablehnen', name: nein[0], folge: fuelle(nein[1], werte), grund: null, befehl: { art: 'ultimatum', wahl: 'ablehnen' } }],
@@ -123,7 +123,7 @@ export function streitHaelt(p: Partie, mitreden: Mitreden): boolean { const id =
 export function streitzeile(p: Partie): { text: string; kurs: boolean } | null {
   const k = p.krieg, v = k?.vorlauf, z = k?.ende?.zoll, m = monat(p); if (!k) return null;
   if (feldzugVon(p)) return { text: fuelle(STREITZEILE.kasse, { geld: KRIEGSGELD.stufen[k.kasse] }), kurs: false };
-  if (v) return { text: v.stufe === 'mobil' || v.stufe === 'ultimatum' ? fuelle(STREITZEILE.mobil, { stufe: K.stufen[v.stufe] }) : fuelle(STREITZEILE.stand, { stufe: K.stufen[v.stufe], kurs: KURSTEXTE[v.kurs].name, geld: STREIT.kurse[v.kurs].geld }), kurs: true };
+  if (v) return { text: v.stufe === 'mobil' || v.stufe === 'ultimatum' ? fuelle(STREITZEILE.mobil, { stufe: K.stufen[v.stufe] }) : fuelle(STREIT.kurse[v.kurs].geld ? STREITZEILE.stand : STREITZEILE.umsonst, { stufe: K.stufen[v.stufe], kurs: KURSTEXTE[v.kurs].name, geld: STREIT.kurse[v.kurs].geld }), kurs: true };
   return z && m < z.bis ? { text: fuelle(z.geld > 0 ? STREITZEILE.vertrag : STREITZEILE.er, { geld: Math.abs(z.geld), datum: datum(z.bis) }), kurs: false } : null;
 }
 

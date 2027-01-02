@@ -125,7 +125,7 @@ export class Duell {
 
   /** Der Pegel ist nur ein Bild. Was der Saal tut, steht als Satz darunter. */
   private pegel(d: Duellansicht): HTMLElement {
-    return h('div', { class: 'pegel', 'data-merk': 'pegel' }, h('span', { id: 'duell-pegel' }, 'So laut klatscht der Saal'),
+    return h('div', { class: 'pegel', 'data-merk': 'pegel' }, h('span', { id: 'duell-pegel' }, 'So kommt das im Saal an'),
       h('div', { class: 'pegel-skala', role: 'meter', 'aria-labelledby': 'duell-pegel', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': d.beifall }, h('i', { style: `width:${d.beifall}%` })),
       h('p', { role: 'status' }, this.gesagt && d.letzte!.saal));
   }

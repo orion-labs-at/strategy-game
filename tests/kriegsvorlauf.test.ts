@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bilanz, kriegsbild, kriegsfrage, mitErstemSchuss } from '../src/feldzugsicht';
-import { alsText, ausblick, ausText, darfScherzen, feldzugVon, fuehreAus, kriegsgruende, kriegszeit, monat, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, streitkosten, type Kriegsbefehl, type Partie, type Staat } from '../src/logik';
-import { kriegskasse } from '../src/logik/streit';
+import { alsText, ausblick, ausText, darfScherzen, feldzugVon, fuehreAus, kriegsgruende, kriegszeit, datum, monat, nachwirkung, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, streitkosten, type Kriegsbefehl, type Partie, type Staat } from '../src/logik';
+import { kriegskasse, verbaende } from '../src/logik/streit';
 import { prognose } from '../src/logik/wahlsorge';
 import { stein, streit, streitblatt, streitHaelt, streitrat, streittermine, streitzeile } from '../src/streitsicht';
 import { WEHR } from '../src/werte/amtszeit';
@@ -131,6 +131,19 @@ describe('Was die Oberfläche liest', () => {
     const gesehen = new Set<string>(), schau = (p: Partie): void => { const vorher = alsText(p), l = alles(p); gesehen.add(`${stufe(p)}`); for (const t of texte(l)) expect(t).not.toMatch(/[{}–—]|undefined|NaN/); expect(alsText(p)).toBe(vorher); };
     const [p] = imStreit('fordern'); for (let i = 0; i < 12 && !feldzugVon(p); i++) { schau(p); warte(p, 1); } expect([...gesehen].sort()).toEqual(['mobil', 'ruhe', 'spannung', 'ultimatum']); schau(p);
     const [q] = imStreit('zahlen'); schau(q); bis(q, x => !!x.krieg!.ende); schau(q);
+  });
+  it('nennt auf den Blättern und im Haushalt, was es kostet, und was eine Division in Verbänden wert ist', () => {
+    const [p] = imStreit(), K = STREIT.kurse; expect(streit(p)!.kurse.map(k => k.folge).slice(0, 2)).toEqual([expect.stringContaining(`Kostet ${K.reden.geld} Geld im Monat`), expect.stringContaining(`Kostet ${K.zahlen.geld} Geld im Monat bis`)]);
+    expect(streit(p)!.uebermacht).toContain(`Eine Division bringt ${verbaende(1)}, Reservisten ${STREIT.reserve.verbaende}.`); expect(streitzeile(p)!.text).toContain(`Er kostet ${K.reden.geld} Geld im Monat.`);
+    befiehl(p, { art: 'kurs', kurs: 'fordern' }); expect(streitzeile(p)!.text).toContain('Er kostet kein Geld.'); bis(p, q => stufe(q) === 'ultimatum');
+    expect(streitblatt(p)!.wahl[1].folge).toContain(`${-HEIMAT.krieg} Punkte bei allen, in Bayern ${-HEIMAT.krieg - HEIMAT.front}`);
+  });
+  it('sagt am Ende, wer danach zahlt und bis wann die Leute davon reden, und so kommt es', () => {
+    const [p, s] = imKrieg(); expect(bilanz(p)).toBeNull(); while (!p.krieg!.ende) { antworte(p); warte(p, 0.1); }
+    const e = p.krieg!.ende!, n = nachwirkung(p, e)!, { danach } = bilanz(p)!; expect(danach).toHaveLength(e.zoll ? 2 : 1); expect(danach.join(' ')).not.toMatch(/[{}–—]|undefined|NaN/); expect(danach.at(-1)).toContain(datum(n.bis));
+    if (e.zoll) expect(danach[0]).toBe(`${e.zoll.geld > 0 ? 'Du zahlst Halmstätt' : 'Halmstätt zahlt dir'} ${Math.abs(e.zoll.geld)} Geld im Monat bis ${datum(e.zoll.bis)}.`);
+    const redet = (m: number, gewaehlt = false): boolean => { const q = geladen(p); q.takt = m * JE; if (gewaehlt) q.staaten[0].politik.letzteWahl = { ...s.politik.letzteWahl!, monat: m }; return kriegsgruende(q, 'Hessen').some(x => x.thema === 'nachkrieg' && x.wert === n.wert); };
+    expect(n.bis).toBe(Math.min(s.politik.wahl, e.monat + HEIMAT.monate)); expect(redet(n.bis - 1)).toBe(true); expect(redet(n.bis + 1, n.bis === s.politik.wahl)).toBe(false);
   });
   it('kündigt an, was kommt, und danach, was bleibt', () => {
     const [p] = imStreit('fordern'); expect(streittermine(p)).toMatchObject([{ was: 'mobil' }]); bis(p, q => stufe(q) === 'mobil'); expect(streittermine(p)).toMatchObject([{ was: 'ultimatum', wann: p.krieg!.vorlauf!.seit + STREIT.monate }]);
