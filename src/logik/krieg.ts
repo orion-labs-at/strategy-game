@@ -21,6 +21,11 @@ export type Kriegsbefehl = Feldzugbefehl | { art: 'kurs'; kurs: Kurs } | { art: 
 const JA: Ergebnis = { ok: true }, nein = (grund: string): Ergebnis => ({ ok: false, grund });
 /** Der Feldzug, solange geschossen wird */
 export const feldzugVon = (p: Partie): Feldzug | null => { const f = p.krieg?.feldzug; return f && !f.frieden ? f : null; };
+/** Vom ersten Schuss bis zum Vertrag, sonst bis heute. null, wenn nie geschossen wurde */
+export const kriegsspanne = (p: Partie): { ab: number; bis: number } | null => {
+  const f = feldzugVon(p), e = p.krieg?.ende, m = monat(p);
+  return f ? { ab: m - Math.floor(f.takt / ZEIT.schritte), bis: m } : e?.friede ? { ab: e.monat - e.dauer, bis: e.monat } : null;
+};
 /** Gefallene in Menschen aus Punkten verlorener Stärke */
 export const gefallene = (punkte: number): number => punkte / 100 * MENSCHEN.verband * MENSCHEN.gefallen;
 
@@ -107,8 +112,8 @@ export function kriegHeil(k: Krieg, heute: number): boolean {
   const zahl = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x), war = (x: unknown): boolean => zahl(x) && (x as number) >= 0 && (x as number) <= heute;
   try {
     const { vorlauf: v, feldzug: f, ende: e } = k;
-    return !!KASSEN[k.kasse] && (v === undefined || [v.groll, v.seit, v.seine, v.divisionen].every(zahl) && (v.reserve === 0 || v.reserve === 2) && ['fordern', 'reden', 'zahlen'].includes(v.kurs) && ['ruhe', 'spannung', 'mobil', 'ultimatum'].includes(v.stufe) && (v.frage === undefined || STREITFRAGEN.includes(v.frage)))
-      && (f === undefined || feldzugHeil(f)) && (e === undefined || war(e.monat) && [e.dauer, e.zivil, e.kosten, ...e.gefallen].every(zahl) && e.gefallen.length === 2 && typeof e.gelesen === 'boolean' && (!e.zoll || zahl(e.zoll.geld) && zahl(e.zoll.bis)) && e.heimkehrer.every(h => zahl(h.monat) && zahl(h.leute)) && (e.ohne !== undefined || !!e.friede))
+    return [0, 1, 2].includes(k.kasse) && (v === undefined || war(v.seit) && [v.groll, v.divisionen].every(zahl) && zahl(v.seine) && v.seine > 0 && (v.reserve === 0 || v.reserve === 2) && ['fordern', 'reden', 'zahlen'].includes(v.kurs) && ['ruhe', 'spannung', 'mobil', 'ultimatum'].includes(v.stufe) && (v.frage === undefined || STREITFRAGEN.includes(v.frage)))
+      && (f === undefined || feldzugHeil(f)) && (e === undefined || war(e.monat) && [e.dauer, e.zivil, e.kosten, ...e.gefallen].every(zahl) && e.gefallen.length === 2 && typeof e.gelesen === 'boolean' && (!e.zoll || zahl(e.zoll.geld) && zahl(e.zoll.bis)) && e.heimkehrer.every(h => zahl(h.monat) && zahl(h.leute)) && (e.ohne === undefined ? Array.isArray(e.friede!.ziele) && Object.hasOwn(HEIMAT.danach, e.friede!.art) : ['uebergabe', 'zollvertrag'].includes(e.ohne)))
       && (k.bezahlt === undefined || zahl(k.bezahlt)) && (k.stein === undefined || [k.stein.seit, k.stein.zivil, ...k.stein.gefallen].every(zahl) && k.stein.gefallen.length === 2)
       /* Ein Vertrag gehört zu genau dem Feldzug, der mit ihm zu Ende ging. */
       && (!f || !!f.frieden === !!e);

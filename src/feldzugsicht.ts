@@ -491,7 +491,7 @@ export function bilanz(p: Partie): Bilanzsicht | null {
   const k = p.krieg, e = k?.ende, f = k?.feldzug; if (!e) return null;
   const w = e.friede, wie = !w ? e.ohne! : w.sieger === 1 ? 'niederlage' : w.ziele.includes('aufloesung') ? 'frei' : w.art === 'teilerfolg' && f && !f.gestrichen && w.ziele.length === f.ziele[0].length ? 'klein' : w.art, namen = (w?.ziele ?? []).map(id => ZIELNAMEN[id]), g = f?.generaele[0].id ?? 'rettensteiner', z = e.zoll, n = nachwirkung(p, e);
   return {
-    titel: BILANZ[wie][0], satz: fuelle(BILANZ[wie][1], { ziele: namen.join(', ') }), gefallen: rund(e.gefallen[0]), seine: rund(e.gefallen[1]), zivil: rund(e.zivil), monate: e.dauer, kosten: e.kosten, vertrag: namen,
+    titel: BILANZ[wie][0], satz: fuelle(BILANZ[wie][1], { ziele: namen.join(', ') }), gefallen: rund(e.gefallen[0]), seine: rund(e.gefallen[1]), zivil: rund(e.zivil), monate: e.dauer, kosten: e.kosten, /* Was schon im Satz steht, kommt nicht noch einmal. */ vertrag: BILANZ[wie][1].includes('{ziele}') ? [] : namen,
     /* Wer gewinnt, liest, was ihn mürbe gemacht hat. Sonst steht da, was uns gekostet hat. */
     gruende: f ? gruende(f.buch.rueckwille[w?.sieger === 0 ? 1 : 0], WILLEGRUENDE).filter(x => x.wert < 0).slice(0, 2).map((x, i) => w?.sieger === 0 && !i ? fuelle(BEI_IHM, { was: x.text }) : x.text) : [], general: { id: g, satz: !f ? '' : g === 'rettensteiner' ? ABSCHIED.rettensteiner : e.gefallen[0] >= MENSCHEN.viele ? ABSCHIED.polterauerTeuer : ABSCHIED.polterauer },
     danach: [...z ? [fuelle(z.geld > 0 ? DANACH.du : DANACH.er, { geld: Math.abs(z.geld), datum: datum(z.bis) })] : [], ...n ? [fuelle(Math.abs(n.wert) === 1 ? DANACH.punkt : DANACH.punkte, { n: `${n.wert < 0 ? '−' : '+'}${Math.abs(n.wert)}`, datum: datum(n.bis) })] : []],

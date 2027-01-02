@@ -4,11 +4,12 @@
  */
 import {
   besetzung, bestand, bezirkslage, bilanz, briefProblem, briefschreiber, datum, duellSteht, faelltAus, gebaeudeVon, gegenlauf, haltungen, innenstadtBauten, lage, laufendeAusgaben, laufendesWerk, monat, noetig, preisziel, projektwerte, saldo, schritteProMonat, sekundenProMonat, STAEDTE,
-  ganzeProzent, kommtAn, kraftwerke, landesgruende, offenesWort, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, werkstufe, werktitel, winterluecke, winterNah, zielFortschritt,
+  ganzeProzent, kommtAn, kraftwerke, kriegsspanne, landesgruende, offenesWort, schnapstermin, stadtBei, steuereinnahme, strom, stromzustand, umfeld, umsturzIn, vorfalltext, wahlaussicht, wahlstand, zehntelProzent, vorratslage, vorschau, werkstufe, werktitel, winterluecke, winterNah, zielFortschritt,
   type Aktion, type Partie, type Staat, type Zustand,
 } from './logik';
 import { WERKREGEL, WORT, WUNSCH, WUNSCHLISTE, WUNSCHREGEL } from './werte/amtszeit';
 import { ereigniswerte, WELTLAGEN } from './werte/ereignisse';
+import { KRIEGSWORTE } from './werte/feldzugtexte';
 import { gebaeudeWerte, type GebaeudeTyp } from './werte/gebaeude';
 import { GEGNER } from './werte/gegner';
 import { gegnerfigur, GEGNERRAHMEN, gegnerworte } from './werte/gegnertexte';
@@ -350,7 +351,9 @@ export function wahlabend(p: Partie, nuechtern = false): Wahlabend | null {
   // Ein fertiges großes Werk gehört immer dazu, solange es danach nicht bergab ging.
   const werke = (s.werke ?? []).flatMap(x => { const m = x.fertig ?? -1; return kurve.length && m > kurve[0].monat && m < w.monat && um(m) >= 0 ? [wende({ monat: m, text: `${werktitel(x)} ist fertig` })] : []; });
   const punkte = [...je.values()].filter(x => !wuensche.some(y => x.monat >= y.monat && x.monat <= y.bis && um(x.monat) < 0 && um(x.monat) >= um(y.monat, y.bis))).map(x => ({ ...wende({ monat: x.monat, text: x.text }), wort: Number(rang(x) === WORTRANG) })).filter(x => Math.abs(x.um) >= LAGE.wendeAb).sort((a, b) => b.wort - a.wort || Math.abs(b.um) - Math.abs(a.um)).map(({ wort: _, ...x }) => x);
-  const wahl = [...wuensche.map(wende), ...werke];
+  // Ein Krieg gehört immer dazu, vom ersten Schuss bis zum Vertrag. Auch dann, wenn sich in dieser Zeit wenig bewegt hat.
+  const k = kriegsspanne(p), erst = kurve.length ? kurve[0].monat + 1 : Infinity, krieg = k && k.bis >= erst && Math.max(k.ab, erst) < w.monat ? [wende({ monat: Math.max(k.ab, erst), bis: Math.min(k.bis, w.monat), text: KRIEGSWORTE.leiste.krieg })] : [];
+  const wahl = [...krieg, ...wuensche.map(wende), ...werke];
   for (const x of punkte) if (wahl.length < LAGE.wendepunkte && wahl.every(y => Math.abs(y.monat - x.monat) >= LAGE.wendeAbstand)) wahl.push(x);
   return {
     datum: datum(w.monat), anteil: w.anteil, noetig: WAHL.noetig, gewonnen: w.gewonnen, kurve, wendepunkte: wahl.sort((a, b) => a.monat - b.monat), lehre: w.lehre, gegner: nachspiel(p, w, nuechtern),

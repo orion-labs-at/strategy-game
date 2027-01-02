@@ -141,6 +141,22 @@ describe('Eine Zahl für dieselbe Sache', () => {
     expect(wahlabend(p)!.wendepunkte).toMatchObject([{ text: 'Neuer Wunsch: Volle Läden', monat: 6, von: 60, nach: q.letzteWahl!.anteil }]);
   });
 
+  it('am Wahlabend steht ein Krieg immer dabei, vom ersten Schuss bis zum Vertrag. Ein Streit ohne Schuss nicht', () => {
+    const p = land(), s = p.staaten[0], q = s.politik;
+    monate(p, 12, satt(p));
+    q.verlauf = Array.from({ length: 13 }, (_, i) => i < 4 ? 60 : 57);
+    q.zustimmung = 57;
+    waehle(p, s);
+    p.chronik = [];
+    const ende = { friede: { sieger: 0 as const, art: 'teilerfolg' as const, ziele: ['frei'] }, monat: 9, dauer: 5, gefallen: [1, 2] as [number, number], zivil: 0, kosten: 0, zoll: null, heimkehrer: [], gelesen: true };
+    p.krieg = { kasse: 1, ende };
+    expect(wahlabend(p)!.wendepunkte).toMatchObject([{ text: 'Krieg im Zwischenland', monat: 4, von: 60, nach: 57 }]);
+    p.krieg = { kasse: 1, ende: { ...ende, dauer: 20 } };
+    expect(wahlabend(p)!.wendepunkte).toMatchObject([{ monat: wahlabend(p)!.kurve[0].monat + 1 }]);
+    p.krieg = { kasse: 1, ende: { ...ende, friede: null, ohne: 'uebergabe', dauer: 0 } };
+    expect(wahlabend(p)!.wendepunkte).toEqual([]);
+  });
+
   it('49,8 sind noch keine 50, und der Rückstand steht als Zahl da', () => {
     expect([49.4, 49.8, 50, 50.4].map(ganzeProzent)).toEqual([49, 49, 50, 50]);
     const p = land();

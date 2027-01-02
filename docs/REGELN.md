@@ -1833,7 +1833,7 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 - **Heraus:** Auf der Karte liegt danach ein Blatt: was mit der Stadt ist, jeder deiner Verbände vorher und jetzt, Gefallene, Kriegswille und wer jetzt weiterführt
 - **Speichern und kein zweiter Wurf:** Gespeichert wird auf dem Platz, auf dem der Krieg sonst liegt: beim ersten Schuss, alle 30 Sekunden, immer wenn die Seite verschwindet, und am Ende. Ins Spiel kommt nur, was verloren ist, nicht das Gefecht selbst. Wer mitten im Kampf die Seite schließt, wird vom Browser gefragt. Wer es trotzdem tut, hat verloren, mit dem letzten gemeldeten Stand, und liest es gleich nach dem Laden. Ein Stand, den du vorher selbst gespeichert hast, bleibt gültig. Von dort beginnt dasselbe Gefecht noch einmal, mit demselben Startwert
 
-**Frieden.** Ab dem dritten Monat. Druck entsteht aus Land, Gefangenen, Hauptort und aus dem, wer müder ist. Jedes Ziel hat einen Preis, und wer den Ort nicht hält, zahlt 18 mehr. Vier Ausgänge: Sieg, Teilerfolg, Waffenstillstand, Niederlage. Ein Sieg braucht alle Ziele und zusammen einen Preis von 25, ein kleines Ziel allein ist ein Teilerfolg. Auf ein Ziel kannst du am Tisch verzichten, dann wird es höchstens ein Teilerfolg. Oben und am Tisch zählen die Ziele gleich. Können beide nicht mehr, gibt nach, wer am Tisch um mehr als 20 weniger in der Hand hat. Ist der eigene Kriegswille bei 0, gibt es kein Nein mehr, nur die Unterschrift. Beim Waffenstillstand bleibt die Linie. Sonst geht jeder heim, und nur die Ziele wechseln die Seite. Von verlorener Stärke ist ein Fünftel gefallen.
+**Frieden.** Wenn drei Monate vorbei sind. Druck entsteht aus Land, Gefangenen, Hauptort und aus dem, wer müder ist. Jedes Ziel hat einen Preis, und wer den Ort nicht hält, zahlt 18 mehr. Vier Ausgänge: Sieg, Teilerfolg, Waffenstillstand, Niederlage. Ein Sieg braucht alle Ziele und zusammen einen Preis von 25, ein kleines Ziel allein ist ein Teilerfolg. Auf ein Ziel kannst du am Tisch verzichten, dann wird es höchstens ein Teilerfolg. Oben und am Tisch zählen die Ziele gleich. Können beide nicht mehr, gibt nach, wer am Tisch um mehr als 20 weniger in der Hand hat. Ist der eigene Kriegswille bei 0, gibt es kein Nein mehr, nur die Unterschrift. Beim Waffenstillstand bleibt die Linie. Sonst geht jeder heim, und nur die Ziele wechseln die Seite. Von verlorener Stärke ist ein Fünftel gefallen.
 
 **Der General** ist auf beiden Seiten derselbe und denkt alle acht Schritte, der Verwalter um vier versetzt. Er stellt Wachen, nimmt leere Orte, sammelt zum Stoß, bricht Aussichtsloses ab und räumt eine Stadt, bevor die letzte Straße fällt. Ist er unterlegen und hat keinen Auftrag, greift er nur bei doppelter Aussicht an.
 
@@ -1913,6 +1913,7 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 - **Der Zettel** rechts zeigt Groll mit Gründen, Stärken und jeden Kurs mit Preis und Folge. Er geht auf über die Karte, einen seiner Orte, die Zeile im Haushalt und den Termin in der Zeitleiste. Er hält die Uhr nicht an
 - **Ein Blatt** ist die Nachricht selbst, es kommt keine Meldung dazu. 1 bis 3 antwortet, aber erst nach 0,7 Sekunden, damit kein Tempowechsel zur Antwort wird. Esc oder „Später“ legt es weg, die Karte sagt dann, dass eine Frage wartet, und holt es zurück. Steht die Uhr, rückt der Wald neben das Blatt und danach zurück, außer du hast die Karte inzwischen selbst bewegt. Ein weggelegtes Blatt liegt nach dem Laden wieder da
 - **Ablehnen** führt ohne Zwischenschritt in den Kriegsrat. Bei einer Übergabe liegt das Bilanzblatt da, ohne Opferzahlen, weil es keine gibt
+- **Jeder Preis steht dort, wo man entscheidet:** Beide Blätter und der Zettel nennen das Geld im Monat, den Preis bei den Leuten und was danach kommt, auch für den, der verliert. Das Bilanzblatt sagt unter „Danach“, wer wem wie viel zahlt, wie viele Punkte es bringt oder kostet und bis wann
 - **Der Stein** lässt sich anklicken und steht ein Jahr nach dem Vertrag als Termin in der Zeitleiste
 
 **Der Krieg im Land**
@@ -1936,7 +1937,9 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 - **Heimkehr:** Drei Monate nach dem Vertrag kommen die Verwundeten heim, und in Bayern suchen 5 Menschen mehr eine Wohnung
 - **Der Stein** am Fluss zählt die Toten aller Kriege, auf beiden Seiten und unter denen, die nur dort wohnten. Er bleibt für immer
 - **Vor der nächsten Wahl** hält dir die Gegenkandidatur einen verlorenen Krieg oder den Zoll vor, und im Radio zählt, was wirklich war (Abschnitt 18)
+- **Am Wahlabend** steht ein Krieg immer bei der Kurve deiner Zustimmung, vom ersten Schuss bis zum Vertrag, auch wenn sich in dieser Zeit wenig bewegt hat. Ein Streit ohne Schuss steht nur da, wenn sich dabei etwas bewegt hat
 - **Älterer Spielstand:** Ein Krieg, der vor dieser Fassung zu Ende ging, wirkt nicht nach. Ein laufender geht weiter und kostet ab jetzt Geld
+- **Kaputter Spielstand:** Ein Streit ohne Armee, ein Krieg mit unbekanntem Ausgang und alles andere, das nicht zusammenpasst, fällt beim Laden weg. Die Partie geht ohne den Streit weiter
 
 **Was man davon liest.** Jede dieser Ausgaben gibt es je Streit oder Krieg höchstens einmal, und in dem Monat verdrängt sie den Lagebericht. Die Texte stehen in `presse.ts`, entschieden wird es in `vomStreit` in `logik/presse.ts`.
 

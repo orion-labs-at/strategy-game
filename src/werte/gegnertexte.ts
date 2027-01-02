@@ -448,7 +448,7 @@ export const DUELLTEXTE = {
     beleg: 'Heute wird wieder gebaut. {n} von 40 Raten sind bezahlt.', zu: 'Das Geld war knapp. Da ging anderes vor.', dick: 'Der Kran ruht sich nur aus. Er hatte viel zu tragen.', probe: 'Der Kran war kerngesund',
     nuechtern: { dick: 'Am großen Werk wurde immer gebaut.', probe: 'Am großen Werk wurde monatelang nicht gebaut' },
   },
-  krieg: { beleg: 'Seit {monat} schweigen die Waffen. Die Verwundeten sind wieder daheim.', zu: 'Ich habe diesen Krieg verloren. Die Toten bringt mir keiner zurück.' },
+  krieg: { beleg: 'Seit {monat} schweigen die Waffen. Die Verwundeten sind wieder daheim.', zu: 'Ich habe diesen Krieg verloren. Die Toten bringt niemand zurück.' },
   zoll: { beleg: '{damals} Geld im Monat war der Preis. Dafür ist niemand gefallen.', zu: 'Der Zoll ist teuer. Mehr habe ich nicht erreicht.' },
   /** Worauf die Regierung stolz ist */
   stolz: {

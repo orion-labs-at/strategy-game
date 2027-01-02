@@ -8,7 +8,7 @@ export const ARMEEBLATT = {
   /** Ein Ja, nachdem schon geantwortet ist. Das Blatt ist dasselbe, geschrieben hat niemand. */
   nachtrag: { titel: 'Doch eine eigene Armee?', neu: 'Eine eigene Armee?', frueh: 'Noch hat niemand gefragt. Die Westmächte hören dir aber zu, wenn du es selbst vorschlägst.', spaeter: 'Im {datum} hast du die Antwort offen gelassen. Die Westmächte fragen kein zweites Mal, aber die Tür steht noch auf.', nein: 'Im {datum} hast du Nein gesagt, und viele haben aufgeatmet. Wer jetzt Ja sagt, muss es ihnen erklären.' },
   /** Folge eines Ja. Der Streit soll niemanden überraschen. */
-  streit: 'im Wald hinter Regensburg sitzt Halmstätt auf alten Waffendepots, mit einer Armee wird daraus ein Streit',
+  streit: 'im Wald hinter Regensburg sitzt Halmstätt auf alten Waffendepots, mit einer Armee wird daraus ein Streit, und wenn du es darauf anlegst, ein Krieg',
   /** Was „Später“ offen lässt */
   offen: 'ein Ja geht auch danach noch, im Büro auf dem Blatt Haushalt',
 };
