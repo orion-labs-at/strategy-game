@@ -59,8 +59,8 @@ export function kaempfe(f: Feldzug): void {
       continue;
     }
     const r = uebermacht(f, k.ort, an), l = f.laune[s], sturm = k.sturm ? KAMPF.sturm : 1, tempo = EIGEN[f.generaele[s].eigen].tempo * sturm * (l.bis > f.takt ? l.tempo : 1), naechster = Math.min(...an.map(v => streckenwert(f, zwischen(f, v.ort, k.ort)).tage)) / ZEIT.tage;
-    /* Ein leerer Ort fällt, sobald die Ersten da sind. */
-    k.fortschritt = klemme(k.fortschritt + 100 * dt * klemme(vormarsch(f, k.ort, r, tempo), -1, wehr.length ? KAMPF.hoechstens : 1 / naechster), 0, 100);
+    /* Ein leerer Ort fällt, sobald die Ersten da sind. Bei 100 steht nur, wer das Gefecht gewonnen hat. Ihn hält niemand mehr auf. */
+    if (k.fortschritt < 100) k.fortschritt = klemme(k.fortschritt + 100 * dt * klemme(vormarsch(f, k.ort, r, tempo), -1, wehr.length ? KAMPF.hoechstens : 1 / naechster), 0, 100);
     if (k.fortschritt > k.hoch + KAMPF.schritt) { k.hoch = k.fortschritt; k.hochAb = f.takt; }
     if (wehr.length) {
       f.buch.zivil += ort(f, k.ort).wert * KAMPF.zivil * dt * (k.sturm ? KAMPF.zivilSturm : 1);
@@ -80,12 +80,12 @@ export function kaempfe(f: Feldzug): void {
   }
 }
 
-/** Was eine selbst geführte Stadtschlacht zurückbringt: Verlust je Seite von 0 bis 1 für alle, die dabei waren. Ein Sieg zählt wie ein sehr guter Monat, eine Niederlage bricht den Angriff ab. */
+/** Was eine selbst geführte Stadtschlacht zurückbringt: Verlust je Seite von 0 bis 1 für alle, die dabei waren. Nach einem Sieg fällt der Ort, sobald die Uhr weiterläuft, eine Niederlage bricht den Angriff ab. */
 export function nachStadtschlacht(f: Feldzug, o: number, sieger: Seite, verlust: readonly [number, number], dabei: readonly Verband[]): void {
   const k = f.kaempfe.find(x => x.ort === o); if (!k) return;
   const an = f.verbaende.filter(v => lebt(v) && v.greift === o), wehr = inOrt(f, o, andere(k.von));
   for (const v of dabei) verliere(f, v, v.staerke * verlust[v.seite] * STADTSCHLACHT.anteil);
-  if (sieger === k.von) { k.fortschritt = k.hoch = Math.min(100, k.fortschritt + STADTSCHLACHT.sieg); k.hochAb = f.takt; melde(f, 'gefechtGewonnen', o, sieger); return; }
+  if (sieger === k.von) { k.fortschritt = 100; melde(f, 'gefechtGewonnen', o, sieger); return; }
   for (const v of an) if (lebt(v)) { v.greift = -1; hebeMoral(v, -MORAL.niederlage); }
   for (const v of wehr) if (lebt(v)) hebeMoral(v, MORAL.abbruch);
   f.kaempfe = f.kaempfe.filter(x => x !== k); melde(f, 'abgewehrt', o, andere(k.von)); f.meldungen.at(-1)!.warum = 'gefecht'; bewegeWille(f, k.von, 'gescheitert', -WILLE.gescheitert);

@@ -236,15 +236,15 @@ export interface Gelegenheit {
   ort: number; name: string;
   /** Der Knopf, was er heißt und wer dabei wäre. Seine Zahl ist geschätzt */
   knopf: string; folge: string; satz: string; wir: number; die: number; /** Mit den Wachen sind sie so viele wie ihr */ schwer: boolean;
-  /** Stärke, mit der sie ins Gefecht gehen. Wem Nachschub fehlt, der bringt weniger mit als auf der Karte */ leute: readonly (Mitkaempfer & { matt: boolean })[]; /** So viele Minuten dauert es höchstens, als Wort */ minuten: string; /** Worum es geht, in einem Satz */ worum: string; /** Was ein Sieg bringt: Fortschritt jetzt und danach */ fortschritt: readonly [number, number]; /** Wer sonst führt */ general: string;
+  /** Stärke, mit der sie ins Gefecht gehen. Wem Nachschub fehlt, der bringt weniger mit als auf der Karte */ leute: readonly (Mitkaempfer & { matt: boolean })[]; /** So viele Minuten dauert es höchstens, als Wort */ minuten: string; /** Worum es geht, in einem Satz */ worum: string; /** Wer sonst führt */ general: string;
   /** Erst senden, wenn es wirklich losgeht, also nach Besprechung und Aufstellung. Danach gibt es kein zweites Mal */
   befehl: Feldzugbefehl;
 }
 const mitkaempfer = (v: Verband): Mitkaempfer => ({ nr: v.nr, name: v.name, art: v.art, staerke: v.aus ? 0 : Math.round(v.staerke) });
 export function gelegenheit(p: Partie): Gelegenheit | null {
   const f = feldzugVon(p), o = f ? schlachtort(f) : -1; if (!f || o < 0) return null;
-  const G = GEFECHTSWORTE, truppen = gefechtsauftrag(f, o).truppen![0]!, leute = kaempfer(f, o)[0].map((v, i) => ({ ...mitkaempfer(v), staerke: truppen[i].staerke!, matt: truppen[i].staerke! < Math.round(v.staerke) })), wir = leute.length, /* Mehr als so viele passen auch bei ihm nicht in die Stadt. */ die = Math.min(STADTSCHLACHT.wehr, schaetze(f, o, inOrt(f, o, 1).length)), schwer = wir <= die + 1, jetzt = Math.round(f.kaempfe.find(k => k.ort === o)!.fortschritt), { kurz } = STAEDTE[ort(f, o).id].besprechung[0];
-  return { ort: o, name: ortsname(f, o), knopf: G.knopf, folge: G.einmal, satz: `${fuelle(G.mit[die > 1 ? 1 : 0], { a: zahlwort(wir).toLowerCase(), b: zahlwort(die).toLowerCase() })}${schwer ? ` ${G.schwer}` : ''}`, wir, die, schwer, leute, minuten: zahlwort(SCHLACHT.dauer / 60).toLowerCase(), worum: kurz, fortschritt: [jetzt, Math.min(100, jetzt + STADTSCHLACHT.sieg)], general: nachname(f.generaele[0].id), befehl: { art: 'selbst', ort: o } };
+  const G = GEFECHTSWORTE, truppen = gefechtsauftrag(f, o).truppen![0]!, leute = kaempfer(f, o)[0].map((v, i) => ({ ...mitkaempfer(v), staerke: truppen[i].staerke!, matt: truppen[i].staerke! < Math.round(v.staerke) })), wir = leute.length, /* Mehr als so viele passen auch bei ihm nicht in die Stadt. */ die = Math.min(STADTSCHLACHT.wehr, schaetze(f, o, inOrt(f, o, 1).length)), schwer = wir <= die + 1, { kurz } = STAEDTE[ort(f, o).id].besprechung[0];
+  return { ort: o, name: ortsname(f, o), knopf: G.knopf, folge: G.einmal, satz: `${fuelle(G.mit[die > 1 ? 1 : 0], { a: zahlwort(wir).toLowerCase(), b: zahlwort(die).toLowerCase() })}${schwer ? ` ${G.schwer}` : ''}`, wir, die, schwer, leute, minuten: zahlwort(SCHLACHT.dauer / 60).toLowerCase(), worum: kurz, general: nachname(f.generaele[0].id), befehl: { art: 'selbst', ort: o } };
 }
 /** Die Stadt, um die du in diesem Krieg noch selbst kämpfen kannst, sobald dein Angriff dort steht, sonst -1 */
 const nochOffen = (f: Feldzug): number => f.gefecht ? -1 : f.halter.findIndex((s, o) => s === 1 && !!ort(f, o).schlacht && (f.kaempfe.find(k => k.ort === o)?.fortschritt ?? 0) < STADTSCHLACHT.von);
@@ -255,11 +255,11 @@ export function gefechtsmoment(p: Partie): Gefechtsmoment | null {
   const o = f.gefecht!.ort; return { ort: o, fortschritt: Math.round(f.kaempfe.find(k => k.ort === o)?.fortschritt ?? 0), wille: f.wille[0], gefallen: gefallene(f.buch.verlust[0]), leute: kaempfer(f, o)[0].map(mitkaempfer) };
 }
 /** Was das Gefecht im Feldzug geändert hat, auf einen Blick */
-export interface Gefechtsfolge { ort: number; name: string; gewonnen: boolean; /** Mittendrin gegangen */ abgebrochen: boolean; /** Die Stadt fällt gleich */ faellt: boolean; von: number; bis: number; /** In Punkten, 0 oder weniger */ wille: number; /** In Menschen, auf Zehner gerundet */ gefallen: number; leute: readonly (Mitkaempfer & { vorher: number })[]; general: string }
+export interface Gefechtsfolge { ort: number; name: string; gewonnen: boolean; /** Mittendrin gegangen */ abgebrochen: boolean; von: number; bis: number; /** In Punkten, 0 oder weniger */ wille: number; /** In Menschen, auf Zehner gerundet */ gefallen: number; leute: readonly (Mitkaempfer & { vorher: number })[]; general: string }
 export function gefechtsfolge(p: Partie, m: Gefechtsmoment, abgebrochen = false): Gefechtsfolge | null {
   const f = feldzugVon(p), g = f?.gefecht; if (!f || g?.sieger === undefined) return null;
   const bis = Math.round(f.kaempfe.find(k => k.ort === m.ort)?.fortschritt ?? 0), gewonnen = g.sieger === 0;
-  return { ort: m.ort, name: ortsname(f, m.ort), gewonnen, abgebrochen, faellt: gewonnen && bis >= 100, von: m.fortschritt, bis, wille: Math.round((f.wille[0] - m.wille) * 10) / 10, gefallen: rund(gefallene(f.buch.verlust[0]) - m.gefallen, 10), leute: m.leute.map(v => ({ ...mitkaempfer(f.verbaende[v.nr]), vorher: v.staerke })), general: nachname(f.generaele[0].id) };
+  return { ort: m.ort, name: ortsname(f, m.ort), gewonnen, abgebrochen, von: m.fortschritt, bis, wille: Math.round((f.wille[0] - m.wille) * 10) / 10, gefallen: rund(gefallene(f.buch.verlust[0]) - m.gefallen, 10), leute: m.leute.map(v => ({ ...mitkaempfer(f.verbaende[v.nr]), vorher: v.staerke })), general: nachname(f.generaele[0].id) };
 }
 /** Jemand hat mitten im Gefecht die Seite geschlossen. Mit diesem Befehl ist es zu Ende, mit dem letzten gemeldeten Stand. Sonst täte es der nächste Schritt der Uhr. */
 export function liegengeblieben(p: Partie): Feldzugbefehl | null { const f = feldzugVon(p); return f && imGefecht(f) ? { art: 'schlacht', ort: f.gefecht!.ort, sieger: 1, verlust: [...f.gefecht!.verlust] } : null; }
