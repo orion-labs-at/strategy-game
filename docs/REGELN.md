@@ -331,7 +331,7 @@ Stand Dezember 2026. Gebaut sind die Etappen 1 bis 3 und die erste spielbare Ver
 
 **Was gemessen ist**
 
-Typen und Tests laufen ohne Fehler: 1573 Tests in 68 Dateien, gefahren in Teilen. Sieben weitere, der volle Satz an Feldzügen, laufen nur auf Wunsch. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
+Typen und Tests laufen ohne Fehler: 1592 Tests in 68 Dateien, gefahren in Teilen. Sieben weitere, der volle Satz an Feldzügen, laufen nur auf Wunsch. Dazu eine Messung über die Schnittstelle mit 32 Startwerten bis zur ersten Wahl nach 30 Monaten, jede Partie einmal mit und einmal ohne Gegenkandidatur (`GEGNER.staerke` 1 und 0). Gemischt heißt: immer die zweite Antwort. Im Radioduell nimmt, wer der Beraterin folgt oder die Steuern erhöht, den Beleg und gibt sonst zu, bei den schlechten Entscheidungen wird dick aufgetragen, und wer nie einen Bezirk besucht, geht auch nicht ins Studio:
 
 | Spielweise | Gewonnen | Ergebnis im Mittel | Von bis | Ohne Gegenseite |
 |---|---|---|---|---|
@@ -1939,7 +1939,7 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 
 - **Heimkehr:** Drei Monate nach dem Vertrag kommen die Verwundeten heim, und in Bayern suchen 5 Einwohner mehr eine Wohnung. Der Text sagt „viele“
 - **Maßstab:** Ein Einwohner steht für rund 100.000 Menschen, Soldaten und Tote sind einzeln gezählt. Nach einem Krieg nennen Geschichtsbuch, Wahlabend und die Vergleiche im Büro die Einwohner deshalb in Millionen (604 heißt dann 60,4 Mio.), das laufende Spiel bleibt bei seinen Zahlen
-- **Halmstätt meldet sich noch zweimal,** ohne etwas zu fragen. Nach 6 Monaten schreibt er einen Brief, je Ausgang einen anderen: Sieg, Teilerfolg, Waffenstillstand, Niederlage, Übergabe, Zollvertrag, Freikauf, Einigung. Er kommt wie eine Ansichtskarte, und ein Klick fährt zum Waagehaus. Bei „Wenig“ steht er nur in der Chronik. Nach 16 Monaten besucht ihn die Zeitung
+- **Halmstätt meldet sich noch zweimal,** ohne etwas zu fragen. Nach 6 Monaten schreibt er einen Brief, je Ausgang einen anderen: Sieg, Teilerfolg, Waffenstillstand, Niederlage, Übergabe, Zollvertrag, Freikauf, Einigung. Er kommt wie eine Ansichtskarte, und ein Klick fährt zum Waagehaus. Wer in diesem Monat lädt, findet ihn noch einmal vor. Bei „Wenig“ steht er nur in der Chronik. Nach 16 Monaten besucht ihn die Zeitung
 - **Leben im Wald:** Einen Monat nach einem Ende ohne Schuss, nach einem Krieg mit der Heimkehr, rauchen die Schornsteine, neben Dreiwasser ist Markt, und Wagen und Leute sind zwischen den Orten unterwegs. Die Schranke am Waagehaus steht offen, nur nach einem Waffenstillstand und einer Niederlage bleibt sie unten
 - **Der Stein** am Fluss zählt die Toten aller Kriege, auf beiden Seiten und unter denen, die nur dort wohnten. Er bleibt für immer
 - **Vor der nächsten Wahl** hält dir die Gegenkandidatur einen verlorenen Krieg oder den Zoll vor, und im Radio zählt, was wirklich war (Abschnitt 18)
