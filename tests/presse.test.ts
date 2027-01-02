@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fuehreAus, monat, neuePartie, schritt, type Partie } from '../src/logik';
+import { fuehreAus, monat, nachspielart, neuePartie, schritt, type Partie } from '../src/logik';
 import { drucke } from '../src/logik/presse';
 import { GESETZE, GESETZLISTE } from '../src/werte/politik';
 import { ANLAESSE, BLAETTER, BLATTLISTE, GESETZTEXTE, PRESSE, type Anlass } from '../src/werte/presse';
 import { STEUERLISTE } from '../src/werte/steuern';
 import { THEMEN } from '../src/werte/themen';
 import { HEIMAT } from '../src/werte/krieg';
+import { NACHSPIEL } from '../src/werte/streittexte';
+import { kriegsfrage } from '../src/feldzugsicht';
+import { brief, streitblatt } from '../src/streitsicht';
 import { NUR_BERICHT, UNVERGESSEN, WENDEPUNKTE } from '../src/werte/chronik';
 import { setzeStimmung, teile, testspieler } from './hilfen';
 import { mitArmee, spieleWeg, type Weg } from './nachhallhilfen';
@@ -25,7 +28,7 @@ describe('Texte', () => {
     for (const [wo, t] of alleTexte) {
       expect(t, wo).not.toMatch(/[–—]/);
       expect(t.length, `${wo}: ${t}`).toBeLessThan(95);
-      for (const [, k] of t.matchAll(/\{(\w+)\}/g)) expect(['bezirk', 'wer', 'wen', 'wem', 'im', 'aus', 'n', 'ware', 'titel', 'p', 'chef', 'satz', 'wahl', 'pwer', 'pwen', 'pwem', 'ganz', 'kurz', 'von', 'rede', 'werk', 'schlagzeile', 'stadt'], `${wo}: ${k}`).toContain(k);
+      for (const [, k] of t.matchAll(/\{(\w+)\}/g)) expect(['bezirk', 'wer', 'wen', 'wem', 'im', 'aus', 'n', 'ware', 'titel', 'p', 'chef', 'satz', 'wahl', 'pwer', 'pwen', 'pwem', 'ganz', 'kurz', 'von', 'rede', 'werk', 'schlagzeile', 'stadt', 'wort'], `${wo}: ${k}`).toContain(k);
     }
     for (const t of Object.values(THEMEN)) for (const x of [t.satz, t.hilft]) expect(x).not.toMatch(/[–—]/);
   });
@@ -90,24 +93,38 @@ describe('Schlagzeilen', () => {
 });
 
 describe('Streit und Krieg in der Zeitung', () => {
-  const ARTEN = ['streitSpannung', 'streitUebergabe', 'streitVertrag', 'kriegBeginn', 'kriegZug', 'kriegPost', 'kriegHeimkehr', 'kriegGedenken'] as const, davon = (x: string): boolean => /^(streit[SUV]|krieg|friede)/.test(x);
+  const ARTEN = ['streitSpannung', 'streitUebergabe', 'streitVertrag', 'kriegBeginn', 'kriegZug', 'kriegPost', 'kriegHeimkehr', 'kriegGedenken', 'streitEinigung', 'waagehaus'] as const, davon = (x: string): boolean => /^(streit[SUVE]|krieg|friede|waagehaus)/.test(x);
   /** Geht einen Weg und schreibt mit, was wann gedruckt wird. Das Archiv wäre dafür zu kurz. */
   const spiele = (weg: Weg, nachher = 14): { p: Partie; l: [number, string][]; beginn: number } => {
     const l: [number, string][] = []; let nr = 0, beginn = -1;
-    const x = spieleWeg(mitArmee(), weg, nachher, q => { if (q.krieg?.feldzug && beginn < 0) beginn = monat(q); for (const a of zeitung(q)) if (a.nr > nr) { nr = a.nr; if (davon(a.art)) { l.push([a.monat, a.art]); expect(a.texte.length, a.art).toBeGreaterThan(3); if (/^krieg/.test(a.art)) expect(a.anzeige, a.art).toBeUndefined(); } } });
+    const x = spieleWeg(mitArmee(), weg, nachher, q => { if (q.krieg?.feldzug && beginn < 0) beginn = monat(q); for (const a of zeitung(q)) if (a.nr > nr) { nr = a.nr; if (davon(a.art)) { l.push([a.monat, a.art]); expect(a.texte.length, a.art).toBeGreaterThan(3); if (/^(krieg|waagehaus)/.test(a.art)) expect(a.anzeige, a.art).toBeUndefined(); } } });
     return { p: x, l, beginn };
   };
   it('berichtet nur, erklärt keine Stimmung und steht im Buch nicht als zweiter Wendepunkt', () => { for (const a of ARTEN) { expect(NUR_BERICHT).toContain(a); expect([...WENDEPUNKTE, ...UNVERGESSEN]).not.toContain(a); expect(a in THEMEN).toBe(false); } });
   it('kommt auf jedem Weg genau dann, wenn es so weit ist, und jedes nur einmal', () => {
-    const u = spiele('uebergabe'), v = spiele('vertrag'), g = spiele('gekauft'), k = spiele('krieg'), ende = (x: Partie): number => x.krieg!.ende!.monat;
+    const u = spiele('uebergabe'), v = spiele('vertrag'), g = spiele('gekauft'), r = spiele('einigung'), k = spiele('krieg'), ende = (x: Partie): number => x.krieg!.ende!.monat;
     expect(u.l).toEqual([[expect.any(Number), 'streitSpannung'], [ende(u.p) + 1, 'streitUebergabe']]); expect(u.beginn).toBe(-1);
     expect(v.l).toEqual([[expect.any(Number), 'streitSpannung'], [ende(v.p) + 1, 'streitVertrag']]); expect(zeitung(v.p).find(a => a.art === 'streitVertrag')!.texte.find(t => t.blatt === 'boerse')!.text).toBe(`${v.p.krieg!.ende!.zoll!.geld} Geld im Monat für die Ruhe im Osten`);
     // Wer sich bis Groll 0 freikauft, hat keinen Vertrag unterschrieben.
     expect(g.l).toEqual([]);
+    expect(r.l).toEqual([[expect.any(Number), 'streitSpannung'], [ende(r.p) + 1, 'streitEinigung']]); expect(r.p.krieg!.ende!.ohne).toBe('einigung');
     const friede = { '-1': 'friedeOffen', 0: 'friedeGut', 1: 'friedeSchlecht' }[k.p.krieg!.ende!.friede!.sieger];
     expect(k.p.krieg!.ende!.dauer).toBeGreaterThan(4);
     expect(k.l).toEqual([[expect.any(Number), 'streitSpannung'], [k.beginn + 1, 'kriegBeginn'], [k.beginn + 2, 'kriegZug'], [k.beginn + 4, 'kriegPost'], [ende(k.p) + 1, friede], [ende(k.p) + HEIMAT.verwundete, 'kriegHeimkehr'], [ende(k.p) + HEIMAT.gedenken, 'kriegGedenken']]);
     expect(zeitung(k.p).find(a => a.art === 'kriegHeimkehr')!.texte.find(t => t.blatt === 'boerse')!.text).toMatch(/^[\d.]*\d00 Heimkehrer suchen eine Stelle$/);
+  });
+  it('danach meldet sich Halmstätt zweimal, mit einem Brief und einmal in der Zeitung, passend zum Ausgang und nie als Frage', () => {
+    for (const [weg, art] of [['uebergabe', 'uebergabe'], ['vertrag', 'zollvertrag'], ['gekauft', 'gekauft'], ['einigung', 'einigung'], ['krieg', null]] as const) {
+      const briefe: [number, string][] = []; let fragen = 0; const x = spieleWeg(mitArmee(), weg, HEIMAT.besuch + 2, q => { const b = brief(q); if (q.krieg?.ende) fragen += +!!(streitblatt(q) ?? kriegsfrage(q)); if (b && !briefe.some(([m]) => m === monat(q))) briefe.push([monat(q), b.text]); });
+      const e = x.krieg!.ende!, wie = art ?? nachspielart(e); expect(nachspielart(e), weg).toBe(wie);
+      expect(briefe, weg).toEqual([[e.monat + HEIMAT.brief, NACHSPIEL.brief[wie]]]); expect(x.chronik.filter(c => c.text.includes(NACHSPIEL.brief[wie])).map(c => c.monat), weg).toEqual([e.monat + HEIMAT.brief]);
+      const da = zeitung(x).filter(a => a.art === 'waagehaus'); expect(da.map(a => a.monat), weg).toEqual([e.monat + HEIMAT.besuch]); for (const t of da[0].texte) if (t.blatt !== 'flugblatt') expect(t.text, weg).toContain(NACHSPIEL.wort[wie]);
+      expect(fragen, weg).toBe(0);
+    }
+  });
+  it('seine Sätze siezen, bleiben kurz und kommen ohne Gedankenstrich aus', () => {
+    expect(Object.keys(NACHSPIEL.wort).sort()).toEqual(Object.keys(NACHSPIEL.brief).sort());
+    for (const t of [...Object.values(NACHSPIEL.brief), ...Object.values(NACHSPIEL.wort)]) { expect(t).not.toMatch(/[–—]|\bdu\b|\bdein/i); expect(t.length, t).toBeLessThan(200); } for (const t of Object.values(NACHSPIEL.wort)) expect(t.length, t).toBeLessThan(75);
   });
   it('meldet den Anfang einmal, ob der Krieg mitten im Monat beginnt oder am Monatswechsel von selbst', () => {
     for (const warte of [0, 30, 95, 96]) {

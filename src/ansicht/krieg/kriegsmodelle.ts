@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, Matrix4 } from 'three';
-import { baum, zaun } from '../bauteile';
+import { baum, marktstand, zaun } from '../bauteile';
 import { lastwagen } from '../fahrzeuge';
+import { bein, rumpf } from '../gebaeudemodelle';
 import { Modell } from '../modell';
 import { beinchen, kaempfer, lafette, rohr, stange, tuch, turm, wanne } from '../schlacht/truppen';
 
@@ -31,6 +32,8 @@ export const trupp = (orange: boolean): BufferGeometry => fuege([...mann(orange,
 export const posten = (orange: boolean): BufferGeometry => fuege([...mann(orange, -0.19, -0.13, 0.1), ...mann(orange, 0.17, -0.16, -0.12)]);
 export const panzer = (): BufferGeometry => fuege([[wanne().geometrie(), an(0, 0, 0, 0, 1.3)], [turm().geometrie(), an(0, 0.155 * 1.3, 0.01, 0, 1.3)]]);
 export const geschuetz = (): BufferGeometry => fuege([[lafette().geometrie(), an(0, 0, 0, 0, 1.3)], [rohr().geometrie(), an(0, 0, 0, 0, 1.3).multiply(new Matrix4().makeRotationX(-0.42).setPosition(0, 0.15, 0.05))]]);
+/** Wer hier wohnt oder einkauft. Den Mantel färbt die Instanz. */
+export const passant = (): BufferGeometry => fuege([[rumpf('#ffffff').geometrie(), an(0, 0, 0)], ...[-1, 1].map((r): Teil => [bein().geometrie(), an(r * 0.026, 0.13, r * 0.012)])]);
 export const laster = (): BufferGeometry => fuege([[lastwagen().geometrie(), an(0, 0, 0, 0, 1.35)]]);
 export const fahne = (art: 0 | 1 | 2): BufferGeometry => fuege([[stange().geometrie(), an(0, 0, 0, 0, 1.15)], [tuch(art).geometrie(), an(0, 0.76, 0, 0, 1.6)]]);
 
@@ -104,11 +107,10 @@ const BAU: Readonly<Record<string, (m: Modell) => void>> = {
     m.quader(-0.1, 0, -0.06, 0.17, 0.62, 0.17, H).quader(-0.1, 0.62, -0.06, 0.2, 0.05, 0.2, S); for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) m.quader(-0.1 + x * 0.077, 0.67, -0.06 + z * 0.077, 0.045, 0.045, 0.045, S);
     m.fenster(0, 0.03, -0.1, -0.1, 1, 0.44, 0.03, 0.07, '#3a3a3a').quader(0.17, 0, 0.0, 0.26, 0.23, 0.19, '#d9c9a4').satteldach(0.17, 0.23, 0, 0.26, 0.16, 0.19, '#7a3f30', '#d9c9a4', 0.02).fenster(0, 0.1, 0.09, 0.25, 3, 0.1, 0.03, 0.06, '#5b7f8c');
   },
-  /** Waagehaus an der Straße, mit Schlagbaum und Schilderhaus */
+  /** Waagehaus an der Straße, mit Schilderhaus. Die Schranke steht für sich, quer über der Straße. */
   zollhaus(m) {
     haus(m, -0.16, -0.12, 0, 0.42, 0.2, 0.24, 0); m.quader(-0.16, 0.32, -0.12, 0.05, 0.12, 0.05, '#8a5a44'); haus(m, -0.3, 0.26, Math.PI / 2, 0.2, 0.11, 0.15, 3);
-    m.quader(0.2, 0, 0.1, 0.075, 0.17, 0.075, '#efe6d0').rohr(0.2, 0.17, 0.1, 0.07, 0, 0.07, '#4e5960', 4).quader(0.3, 0, 0.12, 0.03, 0.12, 0.03, '#5d6a70');
-    for (let i = 0; i < 6; i++) m.balken([0.3, 0.115 + i * 0.022, 0.12 + i * 0.066], [0.3, 0.137 + i * 0.022, 0.186 + i * 0.066], 0.024, i % 2 ? '#f4ecd8' : '#3b4a4c');
+    m.quader(0.2, 0, 0.1, 0.075, 0.17, 0.075, '#efe6d0').rohr(0.2, 0.17, 0.1, 0.07, 0, 0.07, '#4e5960', 4);
     zaun(m, 0.3, 0.06, 0.3, -0.36, 5, '#8a6540', 0.06); baum(m, 0.1, -0.34, 0.32, '#54703c');
   },
   /** Straßensperre im Tal: Bunker, Höcker, Wachturm */
@@ -123,3 +125,17 @@ const BAU: Readonly<Record<string, (m: Modell) => void>> = {
 export const ORTSBAUTEN: readonly string[] = Object.keys(BAU);
 /** Ein Ort im Wald oder null, wenn es für ihn keine Häuser gibt. Rund ein Feld groß, der Sockel reicht unter den Boden. */
 export function ortsmodell(id: string): Modell | null { const f = BAU[id]; if (!f) return null; const m = new Modell(); f(m); return m; }
+
+/** Schlagbaum quer zur Fahrt: unten oder oben */
+export function schranke(offen: boolean): Modell {
+  const m = new Modell(), [dx, dy] = offen ? [0.014, 0.072] : [0.076, 0]; m.quader(-0.27, -0.1, 0, 0.045, 0.26, 0.045, '#5d6a70').quader(-0.31, 0.1, 0, 0.05, 0.07, 0.06, '#4a5256');
+  for (let i = 0; i < 7; i++) m.balken([-0.27 + i * dx, 0.13 + i * dy, 0], [-0.27 + (i + 1) * dx, 0.13 + (i + 1) * dy, 0], 0.03, i % 2 ? '#3b4a4c' : '#f4ecd8');
+  return offen ? m : m.quader(0.27, -0.1, 0, 0.03, 0.22, 0.03, '#5d6a70');
+}
+
+/* ---------- Der Alltag danach ---------- */
+
+/** Wo es aus den Dächern raucht, wenn wieder jemand heizt und kocht */
+export const SCHLOTE: Readonly<Record<string, readonly (readonly [number, number, number])[]>> = { zollhaus: [[-0.16, 0.44, -0.12]], dreiwasser: [[0.2, 0.36, -0.3], [-0.3, 0.33, 0.32], [0.3, 0.3, 0.32]], fuchsgrund: [[-0.3, 0.26, 0.02], [0.2, 0.22, 0.34]] };
+/** Ein Stand am Markt von Dreiwasser, Theke nach +z */
+export function bude(nr: number): Modell { const m = new Modell(); m.mal(1.7, () => marktstand(m, 0, 0, 0, ['#b4482f', '#3f6f8f', '#7f9f3f', '#c98a2e'][nr % 4], ['#7f9f3f', '#c98a55', '#d9b35a', '#a8453a'][nr % 4])); return m; }

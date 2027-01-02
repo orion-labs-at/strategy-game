@@ -576,10 +576,12 @@ export const ANLAESSE = {
   kriegPost: { titel: 'Post von der Front', texte: { rundfunk: ['Die Feldpost kommt wieder regelmäßig an'], schicht: ['„Mir geht es gut. Schickt Socken.“'], feld: ['„Ist die Scheckige schon trocken? Schreib bald.“'], boerse: ['Briefe an die Front gehen ohne Porto, Päckchen auch'], flugblatt: ['„Ich weiß nicht, wofür. Aber ich passe auf mich auf.“'] } },
   kriegHeimkehr: { titel: 'Sie kommen heim', texte: { rundfunk: ['Die letzten Verwundeten haben das Krankenhaus verlassen'], schicht: ['Er ist wieder da. Er sucht Arbeit'], feld: ['Auf dem Hof fasst er wieder mit an. Langsam'], boerse: ['{n} Heimkehrer suchen eine Stelle'], flugblatt: ['Arbeit und ein Dach. Das ist Dank genug'] } },
   kriegGedenken: { titel: 'Ein Jahr danach', texte: { rundfunk: ['Am Stein bei Dreiwasser haben heute viele Menschen geschwiegen'], schicht: ['Wir haben die Namen vorgelesen. Es hat lange gedauert'], feld: ['Am Fluss lagen heute Blumen von beiden Seiten'], boerse: ['Ein Jahr Frieden im Osten'], flugblatt: ['Ein Stein am Fluss. Lest ihn, bevor ihr wieder marschiert'] } },
+  streitEinigung: { titel: 'Einig im Wald', texte: { rundfunk: ['Die Regierung und Halmstätt haben sich geeinigt'], schicht: ['Lange geredet, und keiner musste an die Front'], feld: ['Wer Heu durch den Wald fährt, zahlt keinen Zoll mehr'], boerse: ['Freie Fahrt nach Osten. Die Depots bleiben, wo sie sind'], flugblatt: ['Reden hat gereicht. Die Waffen liegen noch da'] } },
+  waagehaus: { titel: 'Besuch im Waagehaus', texte: { rundfunk: ['Halmstätt sprach mit dem Rundfunk: „{wort}“'], schicht: ['Halmstätt steht wieder an der Waage. „{wort}“'], feld: ['Am Waagehaus wiegen sie wieder Kälber. Halmstätt sagt: „{wort}“'], boerse: ['Markt in Dreiwasser, Waren von beiden Seiten. Halmstätt: „{wort}“'], flugblatt: ['Wir haben ihn gefragt, wie es ihm geht. „{wort}“'] } },
 } as const satisfies Record<string, Meldungswerte>;
 export type Anlass = keyof typeof ANLAESSE;
 /** Neben diesen Nachrichten steht keine Anzeige, auch wenn sonst wieder gelacht wird. */
-export const OHNE_ANZEIGE: readonly Anlass[] = ['kriegHeimkehr', 'kriegGedenken'];
+export const OHNE_ANZEIGE: readonly Anlass[] = ['kriegHeimkehr', 'kriegGedenken', 'waagehaus'];
 export const anlasswerte = (a: Anlass): Meldungswerte => ANLAESSE[a];
 
 type Zeilen = Partial<Record<Blatt, string>>;

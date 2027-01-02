@@ -6,16 +6,19 @@ import { STUFEN, type Grafikstufe } from '../grafikstufen';
 import type { Kamera } from '../kamera';
 import { leuchtstoff, type Licht } from '../licht';
 import { streu, type Relief } from '../relief';
+import type { Modell } from '../modell';
 import type { Kasten } from '../schilder';
 import { Wirkung } from '../schlacht/wirkung';
 import { strecke, sucheWeg } from '../strecken';
 import { Kriegsland, Zug, type Beule, type Ring } from './kriegsland';
-import { fahne, fuege, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, posten, trupp, verhau, zielwimpel } from './kriegsmodelle';
+import { bude, fahne, fuege, geschuetz, graben, lager, laster, mahnmal, ORTSBAUTEN, ortsmodell, panzer, passant, posten, SCHLOTE, schranke, trupp, verhau, zielwimpel } from './kriegsmodelle';
 import { Kriegsschilder } from './kriegsschilder';
 import { Angriffspfeile, Nachschubbaender, type Band } from './kriegsspuren';
 
 const HOCH = new Vector3(0, 1, 0), M = new Matrix4(), O = new Vector3(), G = new Vector3(), Q = new Quaternion(), F = new Color();
 const WEISS = '#ffffff', EIGEN = '#8db6dc', GEGNER = '#f5a957', WAGEN = { wir: '#a3b58a', die: '#d59b62' }, FERN = 0.45;
+/** Im Alltag fährt jeder, was er hat, und trägt, was er mag. */
+const BUNT = ['#8fb0c4', '#c98a55', '#9fb37a', '#d8c08a', '#b9a3a0'], MAENTEL = ['#ffffff', '#d9c9a8', '#a8bccb', '#e0b28c', '#b6c79c', '#e6cf8f'], DREHUNG = 0.32;
 /** Neben dem Haus, wo keine Besitzfahne weht. Der erste Platz im eigenen Land gilt. */
 const WIMPELPLATZ: readonly P[] = [[0.44, 0.34], [0.5, -0.1], [0.05, 0.55], [-0.44, -0.2]];
 const klemme = (w: number, a: number, b: number): number => Math.min(b, Math.max(a, w));
@@ -43,6 +46,10 @@ export class Kriegsbild {
   readonly gruppe = new Group();
   /** Felder mit Häusern des Kriegs. Dort machen Bäume und Gleise Platz. */
   felder: readonly number[] = [];
+  /** Hier raucht es, wenn im Wald wieder Alltag ist */
+  schlote: readonly { nr: number; x: number; y: number; z: number; stark: boolean }[] = [];
+  /** Wer danach durch den Wald läuft: zwischen welchen zwei Stellen und wohin er dort schaut */
+  private leute: { a: Ort3; b: Ort3; eile: number; farbe: string }[] = [];
   private readonly truppen = new Group(); private readonly stoff: Material; private readonly wirft: boolean; private readonly r: Record<string, Reihe>; private readonly wirkung: Wirkung;
   private readonly baender: Nachschubbaender; private readonly pfeile: Angriffspfeile; private readonly tafeln = new Kriegsschilder(); private land: Kriegsland | null = null; private haeuser: Mesh | null = null; private stein: Mesh | null = null;
   private linie: Zug[] = []; private wege = new Map<string, Zug | null>(); private boegen = new Map<string, Zug>(); private plaetze = new Map<string, Ort3[]>(); private seit = new Map<string, number>(); private figuren = new Map<string, Figur>(); private stellung: { x: number; y: number; h: number; w: number; wir: boolean; voll: boolean; weg: boolean }[] = []; private draht: { x: number; y: number; h: number; w: number; weg: boolean }[] = [];
@@ -57,7 +64,7 @@ export class Kriegsbild {
     this.baender = new Nachschubbaender(relief); this.pfeile = new Angriffspfeile(relief); this.gruppe.add(this.baender.netz, this.pfeile.netz, g, this.wirkung.gruppe);
     this.r = {
       truppwir: new Reihe(g, trupp(false), 48, s, w), truppdie: new Reihe(g, trupp(true), 48, s, w), panzer: new Reihe(g, panzer(), 30, s, w), geschuetz: new Reihe(g, geschuetz(), 24, s, w), laster: new Reihe(g, laster(), 56, s, w),
-      wir: new Reihe(g, fahne(0), 30, s, w), die: new Reihe(g, fahne(1), 30, s, w), ziel: new Reihe(g, zielwimpel(), 1, s, w), lager: new Reihe(g, lager().geometrie(), 8, s, w), graben: new Reihe(g, graben().geometrie(), 56, s, false),
+      wir: new Reihe(g, fahne(0), 30, s, w), die: new Reihe(g, fahne(1), 30, s, w), ziel: new Reihe(g, zielwimpel(), 1, s, w), lager: new Reihe(g, lager().geometrie(), 8, s, w), graben: new Reihe(g, graben().geometrie(), 56, s, false), passant: new Reihe(g, passant(), 20, s, w),
       ...stufe !== 'einfach' && { postenwir: new Reihe(g, posten(false), 24, s, false), postendie: new Reihe(g, posten(true), 24, s, false), verhau: new Reihe(g, verhau().geometrie(), 24, s, false) },
     };
   }
@@ -71,7 +78,7 @@ export class Kriegsbild {
     if (karte.stand !== this.kartenstand) { this.karte = karte; this.kartenstand = karte.stand; this.wege.clear(); this.plaetze.clear(); s.haeuser = s.band = ''; }
     if (!this.land) { this.land = new Kriegsland(this.relief, karte, l.fenster); this.gruppe.add(this.land.gruppe); return; }
     if (s.linie !== l.linien) { s.linie = l.linien; this.linie = this.land.ziehe(l, this.ruhig); this.plaetze.clear(); s.haeuser = ''; return; }
-    const haeuser = `${l.zustand}`; if (s.haeuser !== haeuser) { s.haeuser = haeuser; this.stelleHaeuser(l); this.stelleGraeben(l); this.raeume(l); return; }
+    const haeuser = `${l.zustand} ${l.alltag?.offen}`; if (s.haeuser !== haeuser) { s.haeuser = haeuser; this.stelleHaeuser(l); this.stelleGraeben(l); this.raeume(l); return; }
     const band = [...l.wege.map(w => `${w.von} ${w.nach} ${w.last >= 1 ? 1 : 0}`), ...(l.abgerissen ?? []).map(a => `x${a.von} ${a.nach}`)].join();
     if (s.band !== band) {
       s.band = band; const b: Band[] = []; for (const w of l.wege) { const zug = this.weg(w.von, w.nach); if (zug) b.push({ zug, wer: w.wer === 'wir' ? 0 : 1, lauf: w.last >= 1 ? 1 : 0 }); }
@@ -110,11 +117,35 @@ export class Kriegsbild {
   }
   private stelleHaeuser(l: Kriegsbildlage): void {
     const n = this.karte.breite, steht = l.zustand > K.haeuserBis ? [] : l.orte.map(o => ({ id: o.id, f: this.hausfeld(o) })).filter(o => o.f >= 0);
-    this.plaetze.clear(); const neu = `${steht.map(o => o.f).join()} ${l.mahnmal}`; if (neu === this.stehen) return;
-    this.stehen = neu; this.weg3(this.haeuser); this.weg3(this.stein); this.haeuser = this.stein = null; this.felder = steht.map(o => o.f);
+    this.plaetze.clear(); const tor = this.schranke(l), markt = l.alltag ? this.marktfeld(l, steht.find(o => o.id === 'dreiwasser')?.f ?? -1) : -1, neu = `${steht.map(o => o.f).join()} ${l.mahnmal} ${l.alltag?.offen} ${markt} ${tor?.x}`; if (neu === this.stehen) return;
+    this.stehen = neu; this.weg3(this.haeuser); this.weg3(this.stein); this.haeuser = this.stein = null; this.felder = [...steht.map(o => o.f), ...markt >= 0 ? [markt] : []];
     const fest = (form: BufferGeometry): Mesh => { const m = new Mesh(form, this.stoff); m.castShadow = this.wirft; m.receiveShadow = true; m.renderOrder = 3; this.truppen.add(m); return m; };
-    if (steht.length) this.haeuser = fest(fuege(steht.map(({ id, f }) => { const x = f % n, y = Math.floor(f / n), h = [0, 0.3, -0.3].flatMap(a => [0, 0.3, -0.3].map(b => this.relief.hoehe(x + a, y + b))), hoch = id === 'burg' ? Math.max(...h) : h.reduce((s, v) => s + v, 0) / 9; return [ortsmodell(id)!.geometrie(), new Matrix4().makeRotationY(0.32).setPosition(x, Math.max(hoch, 0.06), y)] as const; })));
+    const orte = steht.map(({ id, f }) => { const x = f % n, y = Math.floor(f / n), h = [0, 0.3, -0.3].flatMap(a => [0, 0.3, -0.3].map(b => this.relief.hoehe(x + a, y + b))), hoch = id === 'burg' ? Math.max(...h) : h.reduce((s, v) => s + v, 0) / 9; return { id, x, y, m: new Matrix4().makeRotationY(DREHUNG).setPosition(x, Math.max(hoch, 0.06), y) }; });
+    const buden = this.belebe(l, orte, markt), da = (m: Modell, { x, y, w }: Ort3) => [m.geometrie(), new Matrix4().makeRotationY(w).setPosition(x, this.boden(x, y), y)] as const;
+    if (orte.length) this.haeuser = fest(fuege([...orte.map(({ id, m }) => [ortsmodell(id)!.geometrie(), m] as const), ...buden.map((b, i) => da(bude(i), b)), ...tor && steht.some(o => o.id === 'zollhaus') ? [da(schranke(!!l.alltag?.offen), tor)] : []]));
     if (l.mahnmal) { const [x, y] = l.mahnmal; this.stein = fest(mahnmal().geometrie()); this.stein.position.set(x, this.boden(x, y) + 0.02, y); this.stein.rotation.y = 0.32; }
+  }
+  /** Kurz vor dem Waagehaus quer über der Straße aus Regensburg */
+  private schranke(l: Kriegsbildlage): Ort3 | null { const nr = (id: string): number => l.orte.findIndex(o => o.id === id), z = this.weg(nr('regensburg'), nr('zollhaus')); return z && z.ort(z.laenge - 0.62); }
+  /** Ein freies Feld neben Dreiwasser für den Markt, am liebsten im Westen, oder -1. Am Stein wird nicht gehandelt. */
+  private marktfeld({ mahnmal }: Kriegsbildlage, stadt: number): number {
+    const { karte: k } = this, n = k.breite; if (stadt < 0) return -1;
+    return [-1, -n - 1, -n, 1 - n, 1, n - 1, n, n + 1].map(d => stadt + d).find(f => k.bezirk[f] >= 0 && !k.bebaut[f] && !k.weg[f] && ![GELAENDE.fluss, GELAENDE.wasser, GELAENDE.gebirge].includes(k.gelaende[f] as never) && (!mahnmal || Math.hypot(mahnmal[0] - f % n, mahnmal[1] - Math.floor(f / n)) > 0.8)) ?? -1;
+  }
+  /** Danach wird wieder geheizt, neben Dreiwasser ist Markt, und Leute sind unterwegs. Zurück kommen die Stände. */
+  private belebe(l: Kriegsbildlage, orte: readonly { id: string; x: number; y: number; m: Matrix4 }[], markt: number): Ort3[] {
+    this.leute = []; this.schlote = []; if (!l.alltag) return [];
+    this.schlote = orte.flatMap(({ id, m }) => (SCHLOTE[id] ?? []).map(s => O.set(...s).applyMatrix4(m).clone())).map(({ x, y, z }, i) => ({ nr: 9e6 + i, x, y, z, stark: false }));
+    const n = this.karte.breite, mx = markt % n, my = Math.floor(markt / n), geh = (a: Ort3, b: Ort3): void => { const i = this.leute.length; this.leute.push({ a, b, eile: 0.7 + streu(i, 4) * 0.6, farbe: MAENTEL[i % MAENTEL.length] }); };
+    // Zwei Reihen mit einer Gasse, alle Theken nach Süden, damit man sieht, was es gibt
+    const buden: Ort3[] = markt < 0 ? [] : [[-0.26, -0.22], [0.1, -0.26], [-0.1, 0.22], [0.28, 0.16]].map(([x, y], i) => ({ x: mx + x, y: my + y, w: (streu(i, 3) - 0.5) * 0.5 }));
+    const vor = (b: Ort3, i: number): Ort3 => { const s = (i % 3 - 1) * 0.1; return { x: b.x + Math.sin(b.w) * 0.17 + Math.cos(b.w) * s, y: b.y + Math.cos(b.w) * 0.17 - Math.sin(b.w) * s, w: b.w + Math.PI + s * 3 }; };
+    for (let i = 0; i < (buden.length && 9); i++) geh(vor(buden[i % 4], i), vor(buden[(i * 2 + 1) % 4], i + 1));
+    for (const o of orte) if (o.id === 'zollhaus' || o.id === 'fuchsgrund') {
+      const p = Array.from({ length: 12 }, (_, i) => { const w = 0.4 + i / 6 * Math.PI, x = o.x + Math.cos(w) * 0.58, y = o.y + Math.sin(w) * 0.58; return { x, y, w: Math.atan2(o.x - x, o.y - y) }; }).filter(q => this.frei(q.x, q.y));
+      for (let i = 0; i < Math.min(4, p.length - 1); i++) geh(p[i * 3 % p.length], p[(i * 3 + 1) % p.length]);
+    }
+    return buden;
   }
   private weg3(m: Mesh | null): void { if (m) { this.truppen.remove(m); m.geometry.dispose(); } }
 
@@ -202,6 +233,8 @@ export class Kriegsbild {
     for (const s of this.stellung) { if (s.weg || Math.abs(land.haut.seite(s.x, s.y)) > 0.9) continue; r.graben.setze(s.x, s.h, s.y, s.w, s.wir ? WEISS : '#d9b48c'); if (s.voll) (s.wir ? r.postenwir : r.postendie)?.setze(s.x, s.h, s.y, s.w, s.wir ? EIGEN : '#fff1e0'); }
     for (const d of this.draht) if (!d.weg) r.verhau?.setze(d.x, d.h, d.y, d.w);
     for (const w of l.wege) this.laster(w, t);
+    for (const [von, nach] of l.alltag?.wege ?? []) this.haendler(von, nach, K.handel[l.alltag!.offen ? 0 : 1], t);
+    this.leute.forEach((p, i) => this.geht(p, i, t, ruhig));
     for (const o of l.orte) {
       const [x, y] = o.ort, zeige = (wer: Wer, dx: number, dy: number, k: number): void => { const fx = x + dx, fy = y + dy; r[wer].setze(fx, this.boden(fx, fy), fy, 0.2 + (ruhig ? 0 : Math.sin(t * 1.3 + o.nr) * 0.1), WEISS, k * G2); };
       // Im Frieden weht an den eigenen Orten nichts, und niemand schlägt dort ein Lager auf.
@@ -239,6 +272,17 @@ export class Kriegsbild {
   private laster({ von, nach, wer, last }: Kriegsbildlage['wege'][number], t: number): void {
     const z = this.weg(von, nach); if (!z) return; const stau = last >= 1, abstand = stau ? 0.55 : 2.9 - 1.5 * last, los = stau ? 0.3 : (t * 0.32) % abstand;
     for (let s = los; s < z.laenge - 0.2; s += abstand) { if (s < 0.2) continue; const q = z.ort(s), x = q.x - Math.cos(q.w) * 0.07, y = q.y + Math.sin(q.w) * 0.07; this.r.laster.setze(x, this.relief.gehhoehe(x, y) + 0.03, y, q.w, WAGEN[wer]); }
+  }
+  /** Händler auf der Straße, jeder in seiner Farbe. Es sind Wagen wie im Krieg, nur ohne Kolonne. */
+  private haendler(von: number, nach: number, abstand: number, t: number): void {
+    const z = this.weg(von, nach); if (!z) return; const weit = t * K.fahrt + streu(von, nach) * abstand;
+    for (let s = weit % abstand; s < z.laenge - 0.2; s += abstand) { if (s < 0.2) continue; const q = z.ort(s), x = q.x - Math.cos(q.w) * 0.08, y = q.y + Math.sin(q.w) * 0.08; this.r.laster.setze(x, this.relief.gehhoehe(x, y) + 0.03, y, q.w, BUNT[Math.abs(Math.round((s - weit) / abstand) * 3 + von + nach) % BUNT.length], 0.9); }
+  }
+  /** Hingehen, stehen bleiben, zurückgehen, stehen bleiben */
+  private geht({ a, b, eile, farbe }: Kriegsbild['leute'][number], i: number, t: number, ruhig: boolean): void {
+    const weit = Math.hypot(b.x - a.x, b.y - a.y), dauer = 2 * weit / (0.16 * eile) + 14, u = ruhig ? 0 : (t + streu(i, 7) * dauer) % dauer, gang = (dauer - 14) / 2, hin = klemme(u / gang, 0, 1) - klemme((u - gang - 7) / gang, 0, 1), laeuft = gang > 0 && (u < gang || u > gang + 7 && u < 2 * gang + 7), zurueck = u > gang + 7;
+    const x = a.x + (b.x - a.x) * hin, y = a.y + (b.y - a.y) * hin, w = laeuft ? Math.atan2(b.x - a.x, b.y - a.y) + (zurueck ? Math.PI : 0) : (hin > 0.5 ? b : a).w;
+    this.r.passant.setze(x, this.boden(x, y) + 0.005 + (laeuft ? Math.abs(Math.sin(t * 7 * eile + i)) * 0.012 : 0), y, w, farbe, 0.62);
   }
 
   /** Zeichnet Schilder auf die vorhandene zweite Leinwand und meldet belegte Flächen */

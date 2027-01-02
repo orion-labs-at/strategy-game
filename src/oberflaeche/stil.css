@@ -296,6 +296,9 @@ body.karte-gross #oberflaeche > :not(.lagekarte, .kopf) { visibility: hidden; }
 .post-bild strong { position: absolute; left: 10px; right: 46px; top: 5px; font: italic 700 2.5rem/1.1 var(--serifen); color: #a3231a; text-shadow: 0 0 3px #fff8e4, 0 0 3px #fff8e4, 0 1px 6px #fff8e4; }
 .postkarte .post-text { margin: 9px 4px 0; font: italic 400 1.5rem/1.35 var(--serifen); } .postkarte .post-von { margin: 3px 4px 0; text-align: right; font: italic 700 1.4rem/1.3 var(--serifen); }
 .postkarte .post-bringt { margin: 7px 4px 0; padding-top: 6px; border-top: 1px solid #cbbd94; font-size: 1.25rem; line-height: 1.35; color: #2f5a35; } .post-bringt b { display: inline-block; margin-right: 1em; }
+/* Ein Brief von Halmstätt: liniertes Papier, sein Bild statt der Stadt */
+.postkarte.brief { padding: 11px 13px 12px; background: repeating-linear-gradient(transparent 0 1.9rem, rgba(70, 92, 110, 0.16) 1.9rem calc(1.9rem + 1px)), #f8f4e6; } .postkarte.brief:hover { background-color: #fffdf5; }
+.brief .brief-kopf { display: flex; align-items: center; gap: 10px; padding-right: 30px; font: 700 1.6rem/1.2 var(--serifen); } .brief-kopf .ministerbild { width: 3.9rem; height: 4.8rem; border: 2px solid #fffaf0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); } .postkarte.brief .post-text { margin: 10px 0 0; }
 .ansichtskarte .zu { right: 12px; top: 12px; color: var(--tinte); background: rgba(255, 250, 234, 0.85); } .ansichtskarte .zu:hover { background: #fff; color: #000; }
 /* Über der Lagekarte, damit ein Klick auf sie nicht die Zeitung trifft. Steht dort schon eine Auskunft, bleibt das Blatt unten. */
 @media (min-width: 1260px) { body:not(.auskunft-offen) :is(.titelblatt, .ansichtskarte) { bottom: calc(var(--leiste) + 162px); } }

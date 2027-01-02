@@ -104,7 +104,7 @@ export const TISCH = {
 export const BILANZ = {
   frei: ['Der Krieg ist vorbei.', 'Das Zwischenland gibt es nicht mehr. Die Schranken sind offen.'], sieg: ['Der Krieg ist vorbei.', 'Halmstätt hat alles unterschrieben: {ziele}.'], klein: ['Der Krieg ist vorbei.', 'Viel hast du nicht verlangt, aber es steht im Vertrag: {ziele}.'], teilerfolg: ['Der Krieg ist vorbei.', 'Nicht alles, aber das hier steht im Vertrag: {ziele}.'],
   waffenstillstand: ['Die Waffen schweigen.', 'Die Linie bleibt, wo sie ist. Ein Vertrag ist das nicht.'], niederlage: ['Du hast den Krieg verloren.', 'Halmstätt bekommt: {ziele}.'],
-  uebergabe: ['Halmstätt hat die Schlüssel auf den Tisch gelegt.', 'Das Waldland kommt zurück. Kein Schuss ist gefallen.'], zollvertrag: ['Es bleibt beim Zoll.', 'Du zahlst, und es bleibt ruhig.'],
+  uebergabe: ['Halmstätt hat die Schlüssel auf den Tisch gelegt.', 'Das Waldland kommt zurück. Kein Schuss ist gefallen.'], zollvertrag: ['Es bleibt beim Zoll.', 'Du zahlst, und es bleibt ruhig.'], einigung: ['Ihr habt euch geeinigt.', 'Der Zoll fällt weg, die Depots behält er.'],
 } as const;
 /** Was nach dem Krieg bleibt, oder nachdem er nachgegeben hat. {n} mit Vorzeichen */
 export const DANACH = { er: 'Halmstätt zahlt dir {geld} Geld im Monat bis {datum}.', du: 'Du zahlst Halmstätt {geld} Geld im Monat bis {datum}.', punkte: '{n} Punkte bei allen bis {datum}.', punkt: '{n} Punkt bei allen bis {datum}.' } as const;

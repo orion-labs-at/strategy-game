@@ -1,6 +1,7 @@
 import { fotografiereStadt } from '../ansicht/stadtfoto';
-import type { Stadtstand } from '../schnittstelle';
+import type { Streitbrief } from '../streitsicht';
 import { el, setze } from './dom';
+import { kopfbild } from './feldzug/koepfe';
 import type { Leitstand } from './leitstand';
 
 /** So lange bleibt die Karte liegen, wenn niemand sie anfasst */
@@ -12,13 +13,15 @@ const FOTO = { breite: 640, hoehe: 340 };
 /**
  * Eine Innenstadt ist fertig: Ihre Leute schicken eine Ansichtskarte mit einem Bild der Stadt, wie du sie wolltest.
  * Sie rutscht an den Rand, das Spiel läuft weiter. Im Büro und unter Menüs wartet sie, mehrere kommen nacheinander.
+ * Auf demselben Weg kommt der eine Brief, den Halmstätt schreibt, wenn der Streit vorbei ist.
  */
 export class Ansichtskarte {
   private readonly kasten = el('div', { class: 'ansichtskarte', role: 'status', hidden: true });
   /** Fertige Städte, die schon Post geschickt haben. null: neue oder geladene Partie */
   private kennt: Set<string> | null = null;
-  private stapel: string[] = [];
-  private zeigt: Stadtstand | null = null;
+  /** Namen von Städten oder der Brief aus dem Waagehaus */
+  private stapel: (string | Streitbrief)[] = [];
+  private zeigt = false;
   private monat = -1;
   private bis = 0;
   private zuletzt = 0;
@@ -32,9 +35,9 @@ export class Ansichtskarte {
   }
 
   /** Solange sie liegt oder wartet, kommt keine Zeitung dazu. */
-  get liegt(): boolean { return !!this.zeigt || !!this.stapel.length; }
+  get liegt(): boolean { return this.zeigt || !!this.stapel.length; }
 
-  get zeigtSich(): boolean { return !!this.zeigt; }
+  get zeigtSich(): boolean { return this.zeigt; }
 
   /** Neue oder geladene Partie: Was dort schon steht, ist keine Neuigkeit. */
   vergiss(): void { this.kennt = null; this.stapel = []; this.lege(); }
@@ -51,7 +54,7 @@ export class Ansichtskarte {
       if (warten || this.haelt || getComputedStyle(this.kasten).visibility === 'hidden') this.bis = Math.max(this.bis, jetzt + DAUER_MS / 3);
       else if (jetzt > this.bis) this.lege();
     }
-    if (!this.zeigt && !warten && jetzt > this.frueh && this.stapel.length) { const darf = leitstand.schlange.bitte('post', this.stapel[0], monat); if (darf !== 'warte') { const name = this.stapel.shift()!; if (darf === 'ja') this.zeige(name); } }
+    if (!this.zeigt && !warten && jetzt > this.frueh && this.stapel.length) { const [post] = this.stapel, darf = leitstand.schlange.bitte('post', typeof post === 'string' ? post : post.von, monat); if (darf !== 'warte') { this.stapel.shift(); if (darf === 'ja') { if (typeof post === 'string') this.zeige(post); else this.zeigeBrief(post); } } }
     this.kasten.hidden = !this.zeigt || warten;
   }
 
@@ -62,6 +65,9 @@ export class Ansichtskarte {
     const { entlastet, mitreden, selbst, spiel } = this.leitstand;
     // Im Krieg schreibt niemand Ansichtskarten. Das Bild klebt trotzdem im Album.
     if (kennt && !spiel.krieg.leiste()) this.stapel.push(...fertig.filter(x => !kennt.has(x) && (!entlastet || mitreden === 'normal' && selbst.staedte.has(x))));
+    // Was er schreibt, steht auch im Geschichtsbuch. Wer wenig mitreden will, liest es dort.
+    const brief = this.kennt && mitreden !== 'wenig' && spiel.streit.brief();
+    if (brief) this.stapel.push(brief);
     this.kennt = new Set(fertig);
   }
 
@@ -77,10 +83,19 @@ export class Ansichtskarte {
       el('button', { class: 'postkarte', title: 'Auf der Karte ansehen', onclick: () => { this.lege(); this.frueh = performance.now() + SCHAUEN_MS; this.leitstand.feiere(stadt.feld); } },
         el('span', { class: 'post-bild' }, bild, gruss), el('span', { class: 'post-text' }, post.text), el('span', { class: 'post-von' }, post.von), el('span', { class: 'post-bringt' }, ...post.bringt.map(x => el('b', {}, x)))),
       el('button', { class: 'zu', title: 'Weglegen', 'aria-label': 'Ansichtskarte weglegen', onclick: () => this.lege() }, '×'));
-    this.zeigt = stadt;
-    this.haelt = false;
-    this.bis = performance.now() + DAUER_MS;
+    this.liege();
   }
 
-  private lege(): void { this.zeigt = null; this.kasten.hidden = true; this.haelt = false; this.kasten.replaceChildren(); }
+  private zeigeBrief({ kopf, von, text, hin, weg, feld }: Streitbrief): void {
+    delete this.kasten.dataset.stil;
+    this.kasten.replaceChildren(
+      el('button', { class: 'postkarte brief', title: hin, onclick: () => { this.lege(); this.frueh = performance.now() + SCHAUEN_MS; this.leitstand.zeigeFeld(feld); } },
+        el('span', { class: 'brief-kopf' }, kopfbild('halmstaett'), el('b', {}, kopf)), el('span', { class: 'post-text' }, text), el('span', { class: 'post-von' }, von)),
+      el('button', { class: 'zu', title: weg, 'aria-label': weg, onclick: () => this.lege() }, '×'));
+    this.liege();
+  }
+
+  private liege(): void { this.zeigt = true; this.haelt = false; this.bis = performance.now() + DAUER_MS; }
+
+  private lege(): void { this.zeigt = false; this.kasten.hidden = true; this.haelt = false; this.kasten.replaceChildren(); }
 }

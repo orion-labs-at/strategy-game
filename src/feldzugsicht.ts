@@ -4,7 +4,7 @@
  *
  * Die Oberfläche fragt über `spiel.krieg` (siehe `kriegssicht` ganz unten) und handelt mit `{ art: 'krieg', befehl }`. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
-import { alsText, ausText, datum, feldzugVon, folgen, gefallene, monat as jetzt, nachwirkung, spalte, zeile, type Kriegsbefehl, type Kriegsende, type Partie } from './logik';
+import { alsText, ausgangVon, ausText, datum, feldzugVon, folgen, gefallene, monat as jetzt, nachwirkung, spalte, zeile, type Kriegsbefehl, type Kriegsende, type Partie } from './logik';
 import type { Gefechtsauftrag, Schlacht } from './logik/schlacht';
 import {
   abschnittVon, angebot, angriffskraft, antworten, armee, blick, deckung, druck, durchsetzbar, gefechtsauftrag, gefechtsergebnis, halt, haltetrupp, imGefecht, inOrt, kaempfer, irrtum, istFront, kannStossen, kennt, linien, marschtage, nachschubfaktor, nebenan, netz, ort, planVon, rechne, schaetzung, schlachtort, stosstrupp, streckenwert, truppe, ueberFluss, verbunden, vorgabe, vormarsch, wege, zielpreis, zielwerte, zwischen,
@@ -18,7 +18,7 @@ import { STAEDTE } from './werte/schlachtstadt';
 import { OSTWALD, type Feldzugkarte } from './werte/feldzugkarte';
 import { ABSCHIED, ANTWORTTEXTE, AUFTRAG, AUFTRAGSAETZE, BEI_IHM, BILANZ, DANACH, DRUCKGRUENDE, FAKTOREN, FELDZUGSMENUE, FRAGENTEXTE, GEFECHTSWORTE, GEHT_NICHT, GENERALSNAMEN, KAMPFSAETZE, KASSENNAMEN, KRIEGSFUNK, KRIEGSWORTE, LAGESAETZE, LINIE_BLEIBT, nachname, PLANTEXTE, RATFUNK, RATSAETZE, RICHTLINIENTEXTE, SCHEITERT, SEIN_WILLE, TISCH, WAFFENNAMEN, WILLEGRUENDE, WILLEWORTE, ZIELKURZ, ZIELNAMEN } from './werte/feldzugtexte';
 import type { Abgabe, Mitreden } from './werte/kabinett';
-import { KRIEGSGELD } from './werte/krieg';
+import { HEIMAT, KRIEGSGELD } from './werte/krieg';
 import { STREITBLATT } from './werte/streittexte';
 import { fuelle } from './werte/themen';
 
@@ -92,6 +92,8 @@ export interface Kriegsbildlage {
   mahnmal: Punkt | null;
   /** Im ersten Monat fahren die Soldaten ab, drei Monate nach dem Vertrag kommen die Verwundeten heim. Dann stehen Leute am Gleis. */
   amGleis?: true;
+  /** Wenn es vorbei ist, kehrt im Wald der Alltag zurück: Markt, Rauch und Wagen auf diesen Wegen. `offen`: Die Schranke am Waagehaus steht oben */
+  alltag?: { offen: boolean; wege: readonly (readonly [number, number])[] };
 }
 export interface Kriegsauftrag { lage: Kriegsbildlage; /** Ort unter dem Zeiger oder -1 */ schwebt: number; wahl: number; /** Ausgewählte Verbände bei „Ich selbst“ */ verbaende: readonly number[]; ruhig: boolean }
 
@@ -163,6 +165,12 @@ function streitwege(k: NonNullable<Partie['krieg']>): Nachschubweg[] {
   const last = k.vorlauf ? AN_DER_LINIE[k.vorlauf.stufe] : 0, nr = (id: string): number => OSTWALD.orte.findIndex(o => o.id === id);
   return last ? STREITWEG.slice(1).map((id, i) => ({ von: nr(STREITWEG[i]), nach: nr(id), wer: 'die', last })) : [];
 }
+/** Der Weg der Händler, hin und zurück. Ohne Vertrag und nach einer Niederlage bleibt die Schranke unten. */
+const HANDELSWEG = ['regensburg', 'zollhaus', 'fuchsgrund', 'dreiwasser'].map(id => OSTWALD.orte.findIndex(o => o.id === id)), HANDELSWEGE = HANDELSWEG.slice(1).flatMap((o, i) => [[HANDELSWEG[i], o], [o, HANDELSWEG[i]]] as const);
+function alltag(p: Partie): Kriegsbildlage['alltag'] {
+  const k = p.krieg, e = k?.ende; if (!e || k.vorlauf || jetzt(p) < e.monat + (e.friede ? HEIMAT.verwundete : 1)) return undefined;
+  return { offen: !['waffenstillstand', 'niederlage'].includes(ausgangVon(e)), wege: HANDELSWEGE };
+}
 /** `monat`: für den Rückblick, wie es am Ende dieses Monats stand. Geht nur, solange der Feldzug noch in der Partie liegt */
 export function kriegsbild(p: Partie, zeigtPlan?: string | null, monat?: number): Kriegsbildlage | null {
   const k = p.krieg, f = k?.feldzug, laeuft = f && !f.frieden ? f : null; if (!k || !f && !k.vorlauf && !k.ende) return null;
@@ -171,10 +179,10 @@ export function kriegsbild(p: Partie, zeigtPlan?: string | null, monat?: number)
   let m = gemerkt.get(k); if (!m) gemerkt.set(k, m = { besitz: '', linien: [], netz: '', wege: [], ab: [], bild: '', stand: 0 });
   if (m.besitz !== besitz) { m.besitz = besitz; m.linien = linien(orte.map((o, i) => ({ x: o.x, y: o.y, wir: halter[i] === 0 })), fenster, (x, y) => p.bezirk[feldAuf(Math.round(x), Math.round(y))] >= 0); }
   if (m.netz !== takte) { m.netz = takte; m.wege = laeuft ? nachschubwege(laeuft) : streitwege(k); m.ab = laeuft ? abgerissen(laeuft) : []; }
-  const bild = `${besitz}|${laeuft?.kaempfe.map(x => `${x.ort} ${x.sturm ?? ''}`)}|${m.wege.map(w => `${w.von} ${w.nach} ${w.last >= 1}`)}|${pf.map(x => `${x.art} ${x.orte}`)}`;
+  const wieder = laeuft ? undefined : alltag(p), bild = `${besitz}|${wieder?.offen}|${laeuft?.kaempfe.map(x => `${x.ort} ${x.sturm ?? ''}`)}|${m.wege.map(w => `${w.von} ${w.nach} ${w.last >= 1}`)}|${pf.map(x => `${x.art} ${x.orte}`)}`;
   if (m.bild !== bild) { m.bild = bild; m.stand = ++stand; }
   return {
-    stand: m.stand, linien: m.linien, fenster, wege: m.wege, abgerissen: m.ab, pfeile: pf, gruppen: laeuft ? gruppen(laeuft) : [], auftrag: laeuft && laeuft.auftrag >= 0 ? laeuft.auftrag : null, zustand: laeuft ? 1 : f || k.ende ? 2 : 0, mahnmal: !laeuft && (k.stein || f?.frieden) ? mahnmal : null, ...(laeuft ? laeuft.takt < ZEIT.schritte : k.ende?.heimkehrer[0]?.monat === jetzt(p)) && { amGleis: true as const },
+    stand: m.stand, linien: m.linien, fenster, wege: m.wege, abgerissen: m.ab, pfeile: pf, gruppen: laeuft ? gruppen(laeuft) : [], auftrag: laeuft && laeuft.auftrag >= 0 ? laeuft.auftrag : null, zustand: laeuft ? 1 : f || k.ende ? 2 : 0, mahnmal: !laeuft && (k.stein || f?.frieden) ? mahnmal : null, ...(laeuft ? laeuft.takt < ZEIT.schritte : k.ende?.heimkehrer[0]?.monat === jetzt(p)) && { amGleis: true as const }, ...wieder && { alltag: wieder },
     orte: orte.map((o, nr) => { const x = laeuft?.kaempfe.find(y => y.ort === nr); return { nr, id: o.id, name: o.name, ort: [o.x, o.y], wer: WER[halter[nr]], umkaempft: !!x, stadt: o.boden === 'stadt', haupt: !!o.haupt, lager: !!o.lager, fortschritt: x ? Math.round(x.fortschritt) : 0, greiftAn: x ? WER[x.von] : null, sturm: !!x?.sturm, abschnitt: o.abschnitt, ...!laeuft && k.ende?.gelesen !== false && !o.heimat && !(nah && STREITORTE.includes(o.id)) && { leise: true as const } }; }),
   };
 }

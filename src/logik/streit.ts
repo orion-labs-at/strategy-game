@@ -4,7 +4,7 @@ import { gebaeudeWerte, type GebaeudeTyp } from '../werte/gebaeude';
 import { WEHR } from '../werte/amtszeit';
 import { HEIMAT, KRIEGSGELD, STREIT, ZOLL } from '../werte/krieg';
 import { SPIELER } from '../werte/staaten';
-import { STREITGRUENDE, STREITNEIN as N, STREITTEXTE as T } from '../werte/streittexte';
+import { NACHSPIEL, STREITGRUENDE, STREITNEIN as N, STREITTEXTE as T } from '../werte/streittexte';
 import { fuelle } from '../werte/themen';
 import { zerstoere } from './bauen';
 import { notiere } from './chronik';
@@ -12,7 +12,7 @@ import { KARTEN, truppe, type Feldzug } from './feldzug';
 import { abstand, feldAuf, klemme } from './felder';
 import { gibAus } from './haushalt';
 import { gebaeudeVon, monat } from './kennzahlen';
-import { ausgangVon, beginneKrieg, feldzugVon, fuehreKrieg, kriegSchritt, nahe, zollAb, type Kriegsbefehl, type Kurs, type Vorlauf } from './krieg';
+import { ausgangVon, beginneKrieg, feldzugVon, fuehreKrieg, kriegSchritt, nachspielart, nahe, zollAb, type Kriegsbefehl, type Kriegsende, type Kurs, type Vorlauf } from './krieg';
 import { melde } from './meldungen';
 import { fehltDafuer } from './regionen';
 import { stoss } from './stimmung';
@@ -33,14 +33,15 @@ export const genug = (s: Staat, v: Vorlauf): boolean => verbaende(s.wehr!.divisi
 const wartetAufWahl = (m: number, wahl: number): boolean => m > wahl - STREIT.vorDerWahl && m <= wahl;
 
 /** Was dieser Kurs in einem Monat aus dem Streit macht. `divisionen` sind die, die heute stehen. */
-function rechneMonat(v: Vorlauf, divisionen: number, m: number, wahl: number): 'mobil' | 'gekauft' | null {
+function rechneMonat(v: Vorlauf, divisionen: number, m: number, wahl: number): 'mobil' | 'gekauft' | 'einigung' | null {
   const neu = Math.max(0, divisionen - v.divisionen); v.divisionen = divisionen;
   v.groll = klemme(v.groll + STREIT.kurse[v.kurs].groll + neu * STREIT.division, 0, 100);
   if (v.kurs === 'zahlen' && !v.groll) return 'gekauft';
+  if (v.kurs !== 'reden') delete v.geredet; else if ((v.geredet = (v.geredet ?? 0) + 1) >= STREIT.einigung) return 'einigung';
   return v.kurs === 'fordern' && v.groll >= STREIT.mobil && divisionen && !wartetAufWahl(m, wahl) ? 'mobil' : null;
 }
 /** Was als Nächstes kommt, wenn alles so bleibt, in welchem Monat und wie viele Verbände du dann hast, bei `mobil` am Ende der Mobilmachung. `wahl`: Er wartet sie ab. null, wenn nichts kommt */
-export interface Ausblick { was: 'mobil' | 'gekauft' | 'wahl' | 'ultimatum' | 'uebergabe' | 'krieg'; monat: number; verbaende: number }
+export interface Ausblick { was: 'mobil' | 'gekauft' | 'einigung' | 'wahl' | 'ultimatum' | 'uebergabe' | 'krieg'; monat: number; verbaende: number }
 export function ausblick(p: Partie, s: Staat, kurs?: Kurs): Ausblick | null {
   const v = p.krieg?.vorlauf, w = s.wehr, m = monat(p); if (!v || !w) return null;
   const q = { ...v, kurs: kurs ?? v.kurs }, baut = !w.halt && ((kurs ?? v.kurs) === 'zahlen' || !divisionProblem(s)), sag = (was: Ausblick['was'], monat: number): Ausblick => ({ was, monat, verbaende: verbaende(n, v.reserve) }); let n = w.divisionen, naechste = Math.max(w.naechster, m + 1), wartet = false;
@@ -58,11 +59,11 @@ export function ausblick(p: Partie, s: Staat, kurs?: Kurs): Ausblick | null {
 
 function stelle(p: Partie, v: Vorlauf, stufe: Vorlauf['stufe']): void { v.stufe = stufe; v.seit = monat(p); delete v.frage; }
 /** Der Streit ist vorbei, ohne dass jemand geschossen hat. */
-function beigelegt(p: Partie, ohne: 'uebergabe' | 'zollvertrag', zoll: ReturnType<typeof zollAb> | null): void {
+function beigelegt(p: Partie, ohne: NonNullable<Kriegsende['ohne']>, zoll: ReturnType<typeof zollAb> | null): void {
   const k = p.krieg!; delete k.vorlauf; delete k.feldzug;
-  // Nur die Übergabe bekommt ein Blatt. Wer zahlt oder unterschreibt, weiß, was er getan hat.
-  k.ende = { friede: null, ohne, monat: monat(p), dauer: 0, gefallen: [0, 0], zivil: 0, kosten: 0, zoll, heimkehrer: [], gelesen: ohne === 'zollvertrag' };
-  sag(p, ohne === 'zollvertrag' && !zoll ? T.gekauft : T[ohne], ohne === 'uebergabe' ? 'gut' : 'info', true);
+  // Nur die Übergabe bekommt ein Blatt. Wer zahlt, redet oder unterschreibt, weiß, was kommt.
+  k.ende = { friede: null, ohne, monat: monat(p), dauer: 0, gefallen: [0, 0], zivil: 0, kosten: 0, zoll, heimkehrer: [], gelesen: ohne !== 'uebergabe' };
+  sag(p, ohne === 'zollvertrag' && !zoll ? T.gekauft : T[ohne], ohne === 'zollvertrag' ? 'info' : 'gut', true);
 }
 function unterschreibe(p: Partie, s: Staat, wofuer: 'nachgeben' | 'ultimatum'): void { stoss(s, STREITGRUENDE.vertrag, ZOLL[wofuer].stimmung); beigelegt(p, 'zollvertrag', zollAb(monat(p), wofuer)); }
 /** Warum sich gerade keine Reservisten rufen lassen, oder null */
@@ -131,6 +132,7 @@ export function kriegMonat(p: Partie, s: Staat): void {
   }
   if (!s.amtszeit) { if (v) { delete k!.vorlauf; sag(p, T.vorbei, 'info'); } return; }
   if (!v) {
+    if (e && m === e.monat + HEIMAT.brief) notiere(p, s, fuelle(NACHSPIEL.chronik, { text: NACHSPIEL.brief[nachspielart(e)] }), 'schlagzeile', -1, 'keiner');
     if (!s.wehr || m < s.wehr.ja + STREIT.nach || e && (m < e.monat + STREIT.wieder || ['sieg', 'uebergabe'].includes(ausgangVon(e)))) return;
     (p.krieg ??= { kasse: 1 }).vorlauf = { groll: STREIT.start, stufe: 'ruhe', seit: m, seine: STREIT.seine, reserve: 0, divisionen: s.wehr.divisionen, kurs: 'reden', frage: 'zwischenland' };
     sag(p, T.beginn, 'info', true); return;
@@ -147,7 +149,7 @@ export function kriegMonat(p: Partie, s: Staat): void {
     const was = rechneMonat(v, s.wehr!.divisionen, m, s.politik.wahl);
     if (v.frage && lang >= STREIT.antwort) delete v.frage;
     if (was === 'mobil') { stelle(p, v, 'mobil'); v.frage = 'mobil'; sag(p, T.mobil, 'warnung', true); }
-    else if (was) beigelegt(p, 'zollvertrag', null);
+    else if (was) beigelegt(p, was === 'gekauft' ? 'zollvertrag' : was, null);
     else if ((v.groll >= STREIT.spannung) !== (v.stufe === 'spannung')) stelle(p, v, v.groll >= STREIT.spannung ? 'spannung' : 'ruhe');
   }
 }

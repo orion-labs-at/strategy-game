@@ -4,7 +4,7 @@
  *
  * Die Oberfläche fragt über `spiel.streit` (siehe `streitsicht` ganz unten) und handelt mit `{ art: 'krieg', befehl }`. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
-import { ausblick, datum, feldzugVon, ganzeProzent, genug, ministerVon, monat, reserveProblem, UEBERMACHT, verbaende, type Ausblick, type Kriegsbefehl, type Kurs, type Partie, type Staat, type Streitfrage, type Vorlauf } from './logik';
+import { ausblick, datum, feldzugVon, ganzeProzent, genug, ministerVon, monat, nachspielart, reserveProblem, UEBERMACHT, verbaende, type Ausblick, type Kriegsbefehl, type Kurs, type Partie, type Staat, type Streitfrage, type Vorlauf } from './logik';
 import { KARTEN } from './logik/feldzug';
 import { feldAuf } from './logik/felder';
 import { MENSCHEN } from './werte/feldzug';
@@ -14,7 +14,7 @@ import { WEHR } from './werte/amtszeit';
 import { HEIMAT, KRIEGSGELD, STREIT, ZOLL } from './werte/krieg';
 import { WAHL } from './werte/politik';
 import { SPIELER } from './werte/staaten';
-import { KURSTEXTE, MAHNMAL, STREITBLATT as B, STREITKARTE as K, STREITRAT, STREITTERMINE, STREITZEILE } from './werte/streittexte';
+import { KURSTEXTE, MAHNMAL, NACHSPIEL, STREITBLATT as B, STREITKARTE as K, STREITRAT, STREITTERMINE, STREITZEILE } from './werte/streittexte';
 import { fuelle } from './werte/themen';
 
 /* Bild und Bedienung holen auch ihre Worte hier. */
@@ -88,13 +88,13 @@ function taten(p: Partie, v: Vorlauf): Streitwahl[] {
     { id: 'nachgeben', name: W.nachgeben[0], folge: fuelle(W.nachgeben[1], { geld: zoll.geld, n: -zoll.stimmung }), grund: null, befehl: { art: 'mobil', wahl: 'nachgeben' } },
   ];
 }
-const naechstes = (x: Ausblick | null, v: Vorlauf): string => !x ? v.kurs === 'fordern' ? K.kommt.warten : K.kommt.reden : fuelle(K.kommt[x.was], { datum: datum(x.monat) });
+const naechstes = (x: Ausblick | null): string => !x ? K.kommt.warten : fuelle(K.kommt[x.was], { datum: datum(x.monat) });
 
 export function streit(p: Partie): Streitansicht | null {
   const v = p.krieg?.vorlauf, s = spieler(p); if (!v || !s.wehr) return null;
   const rede = v.stufe === 'ruhe' || v.stufe === 'spannung', wir = verbaende(s.wehr.divisionen, v.reserve), je = STREIT.kurse[v.kurs].groll;
   return {
-    stufe: v.stufe, wort: K.stufen[v.stufe], groll: rede ? { wert: Math.round(v.groll), grenze: STREIT.mobil } : null, ist: K.ist[v.stufe], kommt: naechstes(ausblick(p, s), v), kurs: { id: v.kurs, name: KURSTEXTE[v.kurs].name }, ruft: !!v.frage,
+    stufe: v.stufe, wort: K.stufen[v.stufe], groll: rede ? { wert: Math.round(v.groll), grenze: STREIT.mobil } : null, ist: K.ist[v.stufe], kommt: naechstes(ausblick(p, s)), kurs: { id: v.kurs, name: KURSTEXTE[v.kurs].name }, ruft: !!v.frage,
     er: K.er[v.stufe], gruende: rede ? [...je ? [{ text: K.gruende[v.kurs], wert: je }] : [], ...s.wehr.divisionen < s.wehr.soll ? [{ text: K.gruende.division, wert: STREIT.division }] : []] : [],
     staerke: fuelle(!wir ? K.staerkeNull : v.seine < STREIT.hoechstens ? K.staerke : K.staerkeVoll, { a: wir, b: v.seine, c: STREIT.hoechstens }), uebermacht: v.stufe === 'ultimatum' ? '' : fuelle(K.uebermacht, { n: UEBERMACHT, d: verbaende(1), r: STREIT.reserve.verbaende }),
     kurse: rede ? kurse(p, v) : [], taten: v.stufe === 'mobil' && !v.frage ? taten(p, v).filter(x => x.id !== 'beobachten' && !(x.id === 'reserve' && v.reserve)) : [], fuss: rede ? K.wechsel : v.stufe === 'mobil' ? K.zuSpaet : '',
@@ -153,8 +153,15 @@ export function stein(p: Partie): { titel: string; inschrift: string; seit: stri
   return { titel: MAHNMAL.titel, inschrift: MAHNMAL.inschrift, seit: fuelle(MAHNMAL.seit, { datum: datum(x.seit) }), zahlen: [...x.gefallen, x.zivil].map((n, i) => ({ n: rund(n), text: MAHNMAL.zahlen[i] })), text: MAHNMAL.text };
 }
 
+/** Ein halbes Jahr nach dem Ende schreibt Halmstätt, nur in diesem einen Monat. Er fragt nichts. */
+export interface Streitbrief { kopf: string; von: string; text: string; hin: string; weg: string; /** Dorthin führt der Klick: zum Waagehaus */ feld: number }
+export function brief(p: Partie): Streitbrief | null {
+  const k = p.krieg, e = k?.ende; if (!e || k.vorlauf || feldzugVon(p) || monat(p) !== e.monat + HEIMAT.brief) return null;
+  return { kopf: NACHSPIEL.kopf, von: NACHSPIEL.von, text: NACHSPIEL.brief[nachspielart(e)], hin: NACHSPIEL.hin, weg: NACHSPIEL.weg, feld: STREITFELD };
+}
+
 /** So bekommt die Oberfläche den Streit in die Hand, ohne die Partie selbst zu sehen: `spiel.streit.ansicht()`. */
 export const streitsicht = (p: () => Partie) => ({
-  ansicht: () => streit(p()), blatt: () => streitblatt(p()), haelt: (mitreden: Mitreden) => streitHaelt(p(), mitreden), zeile: () => streitzeile(p()), rat: () => streitrat(p()), stein: () => stein(p()),
+  ansicht: () => streit(p()), blatt: () => streitblatt(p()), haelt: (mitreden: Mitreden) => streitHaelt(p(), mitreden), zeile: () => streitzeile(p()), rat: () => streitrat(p()), stein: () => stein(p()), brief: () => brief(p()),
 });
 export type Streitsicht = ReturnType<typeof streitsicht>;

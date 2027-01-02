@@ -2,7 +2,7 @@
 import { MENSCHEN, WILLE, ZEIT } from '../werte/feldzug';
 import { HEIMAT, STREIT, ZOLL, type Kriegsausgang } from '../werte/krieg';
 import { SPIELER } from '../werte/staaten';
-import { STREITGRUENDE as G, STREITNEIN } from '../werte/streittexte';
+import { NACHSPIEL, STREITGRUENDE as G, STREITNEIN } from '../werte/streittexte';
 import { bewegeWille, feldzugHeil, KARTEN, laufe, neuerFeldzug, ueberlasse, weise, type Beginn, type Feldzug, type Feldzugbefehl, type Friede } from './feldzug';
 import { spalte, zeile } from './felder';
 import type { Ergebnis, Partie } from './typen';
@@ -10,11 +10,12 @@ import { monat } from './zeit';
 
 export type Kurs = 'fordern' | 'reden' | 'zahlen';
 /** Der Streit vor dem Krieg */
-export interface Vorlauf { /** 0 bis 100 */ groll: number; stufe: 'ruhe' | 'spannung' | 'mobil' | 'ultimatum'; /** Monat, seit dem die Stufe gilt */ seit: number; /** Seine Verbände */ seine: number; /** Deine Divisionen, die er schon gezählt hat */ divisionen: number; /** Einberufene Reservisten in Verbänden */ reserve: 0 | 2; kurs: Kurs; /** Liegt als Blatt auf dem Tisch */ frage?: Streitfrage }
+export interface Vorlauf { /** 0 bis 100 */ groll: number; stufe: 'ruhe' | 'spannung' | 'mobil' | 'ultimatum'; /** Monat, seit dem die Stufe gilt */ seit: number; /** Seine Verbände */ seine: number; /** Deine Divisionen, die er schon gezählt hat */ divisionen: number; /** Einberufene Reservisten in Verbänden */ reserve: 0 | 2; kurs: Kurs; /** So viele Monate am Stück wird schon geredet */ geredet?: number; /** Liegt als Blatt auf dem Tisch */ frage?: Streitfrage }
 export const STREITFRAGEN = ['zwischenland', 'mobil', 'ultimatum'] as const;
 export type Streitfrage = typeof STREITFRAGEN[number];
+const OHNE = ['uebergabe', 'zollvertrag', 'einigung'] as const;
 /** Was vom Streit oder vom Krieg bleibt. `gefallen` und `zivil` in Menschen, `zoll` zahlst du jeden Monat bis `bis`, `heimkehrer` sind die Verwundeten */
-export interface Kriegsende { friede: Friede | null; /** Übergabe ohne Schuss oder Zollvertrag */ ohne?: 'uebergabe' | 'zollvertrag'; monat: number; dauer: number; gefallen: [number, number]; zivil: number; kosten: number; zoll: { geld: number; bis: number } | null; heimkehrer: { monat: number; leute: number }[]; gelesen: boolean }
+export interface Kriegsende { friede: Friede | null; /** Ohne Schuss: er gab nach, du zahlst oder hast gezahlt, oder ihr habt euch geeinigt */ ohne?: typeof OHNE[number]; monat: number; dauer: number; gefallen: [number, number]; zivil: number; kosten: number; zoll: { geld: number; bis: number } | null; heimkehrer: { monat: number; leute: number }[]; gelesen: boolean }
 export interface Krieg { vorlauf?: Vorlauf; feldzug?: Feldzug; /** Kriegskasse: sparsam, normal, alles */ kasse: 0 | 1 | 2; /** Was dieser Krieg den Haushalt bisher gekostet hat */ bezahlt?: number; ende?: Kriegsende; /** Der Stein am Fluss. Er bleibt für immer und zählt die Toten aller Kriege zusammen. */ stein?: { seit: number; gefallen: [number, number]; zivil: number } }
 export type Kriegsbefehl = Feldzugbefehl | { art: 'kurs'; kurs: Kurs } | { art: 'kasse'; stufe: 0 | 1 | 2 } | { art: 'mobil'; wahl: 'reserve' | 'beobachten' | 'nachgeben' } | { art: 'ultimatum'; wahl: 'vertrag' | 'ablehnen' } | { art: 'gelesen' };
 
@@ -33,6 +34,9 @@ export const gefallene = (punkte: number): number => punkte / 100 * MENSCHEN.ver
 export const zollAb = (m: number, wofuer: keyof typeof ZOLL): NonNullable<Kriegsende['zoll']> => ({ geld: ZOLL[wofuer].geld, bis: m + ZOLL[wofuer].monate });
 /** Wie es ausging, mit oder ohne Schuss */
 export const ausgangVon = (e: Kriegsende): Kriegsausgang => e.ohne ?? (e.friede!.sieger === 1 ? 'niederlage' : e.friede!.art);
+
+/** So spricht Halmstätt danach. Wer sich freigekauft hat, hat nichts unterschrieben. */
+export const nachspielart = (e: Kriegsende): keyof typeof NACHSPIEL.brief => e.ohne === 'zollvertrag' && !e.zoll ? 'gekauft' : ausgangVon(e);
 
 /** Solange geschossen oder mobil gemacht wird, redet niemand über Kuchen, und niemand scherzt. */
 export const kriegszeit = (p: Partie): boolean => !!feldzugVon(p) || ['mobil', 'ultimatum'].includes(p.krieg?.vorlauf?.stufe ?? '');
@@ -115,8 +119,8 @@ export function kriegHeil(k: Krieg, heute: number): boolean {
   const zahl = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x), war = (x: unknown): boolean => zahl(x) && (x as number) >= 0 && (x as number) <= heute;
   try {
     const { vorlauf: v, feldzug: f, ende: e } = k;
-    return [0, 1, 2].includes(k.kasse) && (v === undefined || war(v.seit) && [v.groll, v.divisionen].every(zahl) && zahl(v.seine) && v.seine > 0 && (v.reserve === 0 || v.reserve === 2) && ['fordern', 'reden', 'zahlen'].includes(v.kurs) && ['ruhe', 'spannung', 'mobil', 'ultimatum'].includes(v.stufe) && (v.frage === undefined || STREITFRAGEN.includes(v.frage)))
-      && (f === undefined || feldzugHeil(f)) && (e === undefined || war(e.monat) && [e.dauer, e.zivil, e.kosten, ...e.gefallen].every(zahl) && e.gefallen.length === 2 && typeof e.gelesen === 'boolean' && (!e.zoll || zahl(e.zoll.geld) && zahl(e.zoll.bis)) && e.heimkehrer.every(h => zahl(h.monat) && zahl(h.leute)) && (e.ohne === undefined ? Array.isArray(e.friede!.ziele) && Object.hasOwn(HEIMAT.danach, e.friede!.art) : e.friede === null && ['uebergabe', 'zollvertrag'].includes(e.ohne)))
+    return [0, 1, 2].includes(k.kasse) && (v === undefined || war(v.seit) && [v.groll, v.divisionen].every(zahl) && (v.geredet === undefined || zahl(v.geredet)) && zahl(v.seine) && v.seine > 0 && (v.reserve === 0 || v.reserve === 2) && ['fordern', 'reden', 'zahlen'].includes(v.kurs) && ['ruhe', 'spannung', 'mobil', 'ultimatum'].includes(v.stufe) && (v.frage === undefined || STREITFRAGEN.includes(v.frage)))
+      && (f === undefined || feldzugHeil(f)) && (e === undefined || war(e.monat) && [e.dauer, e.zivil, e.kosten, ...e.gefallen].every(zahl) && e.gefallen.length === 2 && typeof e.gelesen === 'boolean' && (!e.zoll || zahl(e.zoll.geld) && zahl(e.zoll.bis)) && e.heimkehrer.every(h => zahl(h.monat) && zahl(h.leute)) && (e.ohne === undefined ? Array.isArray(e.friede!.ziele) && Object.hasOwn(HEIMAT.danach, e.friede!.art) : e.friede === null && OHNE.includes(e.ohne)))
       && (k.bezahlt === undefined || zahl(k.bezahlt)) && (k.stein === undefined || [k.stein.seit, k.stein.zivil, ...k.stein.gefallen].every(zahl) && k.stein.gefallen.length === 2)
       /* Ein Vertrag gehört zu genau dem Feldzug, der mit ihm zu Ende ging. */
       && (!f || !!f.frieden === !!e);

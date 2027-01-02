@@ -22,6 +22,8 @@ export const KRIEGSBILD = {
   beulen: 6, ringe: 10,
   /** Bis zu diesem Zustand stehen die Häuser der Orte im Wald: 0 Streit, 1 Krieg, 2 danach. Wer dort wohnt, zieht nicht weg, nur weil der Streit vorbei ist. */
   haeuserBis: 2,
+  /** Alltag danach: Abstand der Wagen in Feldern, offen und bei geschlossener Schranke, und wie schnell sie fahren */
+  handel: [2.6, 5], fahrt: 0.26,
 } as const;
 
 export const KRIEGSSCHILD = {

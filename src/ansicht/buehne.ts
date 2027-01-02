@@ -214,7 +214,7 @@ export class Buehne {
     const zuege = [...aufzuege(lage, karte, umzug, leben, weicht, rede, halt), ...this.werke.leute(leben), ...this.armee.leute()], da = zuege.find(z => z.form === 'kundgebung');
     this.podest = da ? rede!.feld : -1;
     this.demonstranten = zuege.find(z => z.form === 'menge')?.zahl ?? 0;
-    this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf], a.spielsekunden, winter, zuege, a.uhr, tag.nacht, leben);
+    this.leben.zeichne(lage.traeger, [...this.bauten.schlote(lage.gebaeude), ...this.verkehr.dampf, ...krieg && !stimmung ? this.kriegsbild!.schlote : []], a.spielsekunden, winter, zuege, a.uhr, tag.nacht, leben);
     this.schnaps.zeichne({
       schnaps: a.schnaps, zwergstadt: a.schnaps?.zwerg ? lage.gebaeude.find(g => g.feld === a.schnaps!.zwerg!.feld)?.stil : null, karte, staat: nr, monat: lage.zeit.monat + lage.zeit.anteil, sekunden: a.sekunden, uhr: a.uhr, nacht: tag.nacht, ruhig: !!this.ruhig?.matches, gleise: this.verkehr.gleise,
       bauplaetze: a.bauTyp ? a.plaetze : [], eier: this.eier, frei: a.freieSicht !== false && !a.bauTyp && !stimmung, zuSehen: this.imBild,

@@ -153,6 +153,12 @@ describe('Kriegsschilder', () => {
     for (const o of l.orte) { const p = k.aufSchirm(o.ort[0], Math.max(0.03, relief.hoehe(...o.ort)) + 0.15, o.ort[1]); if (p.vorn && p.x > 0 && p.y > 0 && p.x < 1440 && p.y < 810) expect(b.treffer(p.x, p.y)).not.toBeNull(); }
     expect(b.treffer(1400, 60)).toBeNull(); b.gibFrei();
   });
+  it('Danach kommt wieder Leben an die Waage: Wagen, Marktbuden und Leute, und die Schranke ist nur offen, wenn es Frieden gibt', () => {
+    const war = spieleWeg(mitArmee(), 'krieg', 0), e = war.krieg!.ende!, nach = (monate: number, art: 'sieg' | 'waffenstillstand'): Kriegsbildlage => { const q = structuredClone(war); q.takt = (e.monat + monate) * ZEIT.schritte; Object.assign(q.krieg!.ende!.friede!, { art, sieger: art === 'sieg' ? 0 : -1 }); q.krieg!.ende!.gelesen = true; return kriegsbild(q)!; };
+    expect(war.krieg!.feldzug!.frieden ?? e.friede).toBeTruthy(); expect(nach(0, 'sieg').alltag).toBeUndefined(); expect(nach(4, 'sieg').alltag).toMatchObject({ offen: true }); expect(nach(4, 'waffenstillstand').alltag).toMatchObject({ offen: false });
+    const zaehle = (l: Kriegsbildlage): number => { const b = neu(); zeige(b, l, 1, { ruhig: true }); const n = b.schlote.length; expect((b as unknown as { leute: unknown[] }).leute.length > 0).toBe(!!l.alltag); b.gibFrei(); return n; };
+    expect(zaehle(nach(0, 'sieg'))).toBe(0); expect(zaehle(nach(4, 'sieg'))).toBeGreaterThan(0);
+  });
   it('Im Frieden zeigen nur die fünf Orte im Wald Fahne und Schild, im Streit auch die vier an der Linie', () => {
     const k = kamera(1440, 810, 30), p = spieleWeg(mitArmee(), 'uebergabe', 0, () => {}, q => q.krieg?.vorlauf?.stufe === 'mobil'), fahnen = (b: Kriegsbild): number => { const { r } = b as unknown as { r: Record<'wir' | 'die' | 'laster', { netz: InstancedMesh }> }; return r.wir.netz.count + r.die.netz.count; };
     const pruefe = (still: readonly string[]): void => {

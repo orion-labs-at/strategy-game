@@ -11,6 +11,7 @@ export const STREITTEXTE = {
   uebergabe: 'Halmstätt gibt die Depots heraus. Kein Schuss ist gefallen.',
   zollvertrag: 'Der Zollvertrag mit Halmstätt ist unterschrieben. Der Streit ruht.',
   gekauft: 'Halmstätt hat genug Zoll bekommen und lässt alle durch. Die Depots behält er.',
+  einigung: 'Du hast dich mit Halmstätt geeinigt. Der Zoll fällt weg, die Depots behält er.',
   vorbei: 'Über die Depots verhandelt jetzt jemand anderes.',
   frieden: 'Im Zwischenland wird nicht mehr geschossen.',
   heimkehr: 'Die letzten Verwundeten sind daheim. {n} Menschen suchen jetzt eine Wohnung.',
@@ -23,7 +24,7 @@ export const STREITTEXTE = {
 export const STREITGRUENDE = {
   krieg: 'Es ist Krieg', reserve: 'Reservisten einberufen', vertrag: 'Nachgegeben im Streit um die Depots',
   sieg: 'Der Krieg ist gewonnen', teilerfolg: 'Der Krieg ist vorbei und hat etwas gebracht', waffenstillstand: 'Es wird nicht mehr geschossen', niederlage: 'Der Krieg ist verloren',
-  uebergabe: 'Die Depots sind zurück, ohne einen Schuss', zollvertrag: 'Im Zwischenland ist Ruhe',
+  uebergabe: 'Die Depots sind zurück, ohne einen Schuss', zollvertrag: 'Im Zwischenland ist Ruhe', einigung: 'Der Zoll im Wald ist weg',
 } as const;
 
 /** Ständige Karte links oben und der Zettel dahinter */
@@ -35,7 +36,7 @@ export const STREITKARTE = {
   ist: { ruhe: 'Halmstätt nimmt Zoll. Sonst ist es still.', spannung: 'Laster warten stundenlang an der Schranke.', mobil: 'Er ruft seine Leute zusammen.', ultimatum: 'Er hat dir eine Frist gesetzt.' },
   /** Was als Nächstes kommt, wenn alles so bleibt */
   kommt: {
-    reden: 'Solange du redest, schießt niemand.', gekauft: 'Zahlst du weiter, ist der Streit im {datum} vorbei.', mobil: 'Forderst du weiter, macht er im {datum} mobil.', warten: 'Er wartet ab. Noch hast du keine Division.',
+    einigung: 'Solange du redest, schießt niemand. Im {datum} einigt ihr euch.', gekauft: 'Zahlst du weiter, ist der Streit im {datum} vorbei.', mobil: 'Forderst du weiter, macht er im {datum} mobil.', warten: 'Er wartet ab. Noch hast du keine Division.',
     wahl: 'Vor der Wahl fängt er nichts an. Er will wissen, wer danach regiert.', ultimatum: 'Im {datum} stellt er ein Ultimatum.', uebergabe: 'Du bist klar stärker. Im {datum} gibt er nach.', krieg: 'Ohne Unterschrift ist im {datum} Krieg.',
   },
   staerke: 'Wir haben {a} Verbände, er {b}. Mehr als {c} bringt er nicht zusammen.', staerkeVoll: 'Wir haben {a} Verbände, er {b}.', staerkeNull: 'Wir haben noch keine Division, er hat {b} Verbände. Mehr als {c} bringt er nicht zusammen.', uebermacht: 'Gegen {n} Verbände schießt er nicht, dann gibt er nach. Eine Division bringt {d}, Reservisten {r}.',
@@ -50,7 +51,7 @@ export const STREITKARTE = {
 
 /** Die drei Kurse, auf Blatt 1 und auf dem Zettel gleich. `folge` bei „Fordern“ hängt davon ab, was dann kommt. */
 export const KURSTEXTE = {
-  reden: { name: 'Reden', folge: 'Kostet {geld} Geld im Monat. Kein Krieg, aber auch keine Depots.' },
+  reden: { name: 'Reden', folge: 'Kostet {geld} Geld im Monat bis {datum}. Dann einigt ihr euch: Der Zoll fällt weg, die Depots behält er.' },
   zahlen: { name: 'Zahlen', folge: 'Kostet {geld} Geld im Monat bis {datum}. Die Depots behält er.' },
   fordern: {
     name: 'Fordern',
@@ -106,7 +107,7 @@ export const STREITNEIN = { vorbei: 'Darüber wird gerade nicht geredet.', kurs:
 /** Zeile auf dem Blatt Haushalt und was die Zeitleiste ankündigt: Titel und Satz */
 export const STREITZEILE = { titel: 'Zwischenland', stand: '{stufe}. Dein Kurs: {kurs}. Er kostet {geld} Geld im Monat.', umsonst: '{stufe}. Dein Kurs: {kurs}. Er kostet kein Geld.', mobil: '{stufe}.', vertrag: 'Der Zollvertrag kostet {geld} Geld im Monat, bis {datum}.', er: 'Halmstätt zahlt dir {geld} Geld im Monat, bis {datum}.', kasse: 'Die Kriegskasse nimmt {geld} Geld im Monat. Den Rest und die Waffen stellen die Westmächte.', knopf: 'Kurs ansehen' } as const;
 export const STREITTERMINE = {
-  mobil: ['Er macht mobil', 'Wenn du weiter forderst.'], ultimatum: ['Ultimatum', 'Dann sind seine Leute da.'], uebergabe: ['Er gibt nach', 'Wenn du so stark bleibst.'], gekauft: ['Der Streit ist vorbei', 'Wenn du weiter zahlst.'],
+  mobil: ['Er macht mobil', 'Wenn du weiter forderst.'], ultimatum: ['Ultimatum', 'Dann sind seine Leute da.'], uebergabe: ['Er gibt nach', 'Wenn du so stark bleibst.'], gekauft: ['Der Streit ist vorbei', 'Wenn du weiter zahlst.'], einigung: ['Ihr einigt euch', 'Wenn du weiter redest.'],
   vertrag: ['Zollvertrag endet', 'Danach zahlst du nichts mehr.'], seins: ['Halmstätts letzte Rate', 'Danach zahlt er nichts mehr.'], verwundete: ['Verwundete kommen heim', '{n} Soldaten sind dann wieder gesund.'], gedenken: ['Ein Jahr danach', 'Am Stein bei Dreiwasser.'],
   armee: ['Die Westmächte fragen', 'Es geht um eine eigene Armee. Du kannst auch vorher antworten.'],
 } as const;
@@ -123,6 +124,27 @@ export const STREITSTIMMEN = {
   brosig: { heim: '{n} Menschen suchen nach dem Krieg eine Wohnung. Das dauert. Schaffen wir.' },
   rieblinger: { heim: '{n} Menschen suchen ein Dach. Arbeit habe ich. Ich frage keinen, was er gesehen hat.' },
   knopf: 'Ansehen', weg: 'Gut',
+} as const;
+
+/** Halmstätt, wenn alles vorbei ist. Erst schreibt er dir, ein Jahr später fragt ihn die Zeitung. Beides je Ausgang, `gekauft` heißt: Zoll bezahlt, kein Vertrag. Er siezt. */
+export const NACHSPIEL = {
+  kopf: 'Brief aus dem Waagehaus', von: 'Severin Halmstätt', chronik: 'Halmstätt schreibt: „{text}“', hin: 'Auf der Karte ansehen', weg: 'Brief weglegen',
+  brief: {
+    sieg: 'Sie haben gewonnen, und ich habe unterschrieben. Das Waagehaus steht noch. Bei Tag wiege ich Getreide, abends schreibe ich Namen auf, Ihre und unsere.',
+    teilerfolg: 'Wir haben beide nicht bekommen, was wir wollten. Vielleicht hält es deshalb. Gestern fuhr der erste Bus nach Dreiwasser. Ich habe die Schranke selbst gehoben.',
+    waffenstillstand: 'Es ist still, mehr nicht. Nachts horche ich noch auf Motoren. Aber die Bauern pflügen wieder, auf beiden Seiten. Lassen Sie uns wenigstens das nicht stören.',
+    niederlage: 'Man gratuliert mir hier. Ich habe die Listen gelesen, auch Ihre, und mir ist nicht danach. Ihr Geld geht an die Familien, die jemanden verloren haben.',
+    uebergabe: 'Die Schlüssel liegen jetzt bei Ihnen. Seit 1945 hatte ich sie nachts neben dem Bett. Ich schlafe besser, und ich hoffe, Sie auch.',
+    zollvertrag: 'Ihr Geld kommt pünktlich. Wir haben davon die Brücke bei Dreiwasser geflickt. Ich weiß, dass man Sie dafür schilt. Bei uns lebt deshalb noch jeder.',
+    gekauft: 'Sie haben gezahlt, bis es reichte, und ich lasse alle durch. Gestern fragte mich ein Fahrer, wozu hier überhaupt eine Schranke steht. Das war ein guter Tag.',
+    einigung: 'Es hat lange gedauert, und keiner ist vom Tisch aufgestanden. Die Schranke ist offen. Der Stuhl, auf dem Ihr Mann saß, steht noch da. Kommen Sie einmal vorbei.',
+  },
+  /** {wort} in der Zeitung */
+  wort: {
+    sieg: 'Wer hier durchfährt, grüßt. Mehr Zoll brauche ich nicht.', teilerfolg: 'Ein Teil gehört jetzt Ihnen, ein Teil uns. Der Regen fällt auf beides.', waffenstillstand: 'Da drüben steht noch ein Posten. Er ist neunzehn und pflanzt Bohnen.',
+    niederlage: 'Gewonnen, sagen sie. Ich gehe jeden Morgen am Stein vorbei.', uebergabe: 'Ich habe keine Schlüssel mehr. Seitdem klopfen die Leute.', zollvertrag: 'Ich nehme, was im Vertrag steht. Keinen Pfennig mehr.',
+    gekauft: 'Die Depots sind zu, und die Straße ist offen. So herum gefällt es mir.', einigung: 'Wir haben geredet, bis keiner mehr wusste, wozu man schießen soll.',
+  },
 } as const;
 
 /** Der Stein bei Dreiwasser. Die drei Zahlen stehen gleich groß untereinander. */

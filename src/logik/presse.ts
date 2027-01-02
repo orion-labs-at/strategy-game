@@ -7,12 +7,13 @@ import {
   anlasswerte, ANLAESSE, BLAETTER, BLATTLISTE, ENTSCHEIDUNG_ALLGEMEIN, ENTSCHEIDUNG_ERNST, ENTSCHEIDUNG_FLUGBLATT, ENTSCHEIDUNG_RUNDFUNK, GESETZ_ALLGEMEIN, GESETZTEXTE, OHNE_ANZEIGE, PRESSE, type Anlass, type Blatt,
 } from '../werte/presse';
 import { SPIELER } from '../werte/staaten';
+import { NACHSPIEL } from '../werte/streittexte';
 import { bezirksworte, fuelle, tausender, THEMEN } from '../werte/themen';
 import { WAREN } from '../werte/waren';
 import { NUR_BERICHT, WENDEPUNKTE } from '../werte/chronik';
 import { notiere } from './chronik';
 import { monat } from './kennzahlen';
-import { feldzugVon } from './krieg';
+import { ausgangVon, feldzugVon, nachspielart } from './krieg';
 import { darfScherzen } from './scherz';
 import type { Ursache, Ursachen } from './stimmung';
 import type { Ausgabe, Chronikeintrag, Partie, Staat } from './typen';
@@ -120,9 +121,10 @@ function vomStreit(p: Partie, s: Staat): boolean {
   // Groll schwankt um seine Schwelle. Eine Nachricht ist es nur beim ersten Mal.
   if (v) return v.stufe === 'spannung' && v.seit === m && neu('streitSpannung', m - STREIT.wieder) && titel('streitSpannung');
   if (!e) return false;
-  if (e.ohne) return her === 1 && (e.ohne === 'uebergabe' ? titel('streitUebergabe') : !!e.zoll && titel('streitVertrag', { n: e.zoll.geld }));
+  if (her === HEIMAT.besuch) return titel('waagehaus', { wort: NACHSPIEL.wort[nachspielart(e)] });
+  if (e.ohne) return her === 1 && (e.ohne === 'zollvertrag' ? !!e.zoll && titel('streitVertrag', { n: e.zoll.geld }) : titel(e.ohne === 'uebergabe' ? 'streitUebergabe' : 'streitEinigung'));
   const [heim] = e.heimkehrer;
-  if (her === 1) { drucke(p, s, e.friede!.sieger === SPIELER ? 'friedeGut' : e.friede!.sieger < 0 ? 'friedeOffen' : 'friedeSchlecht', -1, {}, e.friede!.art === 'teilerfolg' ? 'teil' : undefined); return true; }
+  if (her === 1) { drucke(p, s, e.friede!.sieger === SPIELER ? 'friedeGut' : e.friede!.sieger < 0 ? 'friedeOffen' : 'friedeSchlecht', -1, {}, ausgangVon(e) === 'teilerfolg' ? 'teil' : undefined); return true; }
   if (heim?.monat === m) return titel('kriegHeimkehr', { n: tausender(Math.max(MENSCHEN.runden, Math.round(heim.leute / MENSCHEN.runden) * MENSCHEN.runden)) });
   return !!heim && her === HEIMAT.gedenken && titel('kriegGedenken');
 }

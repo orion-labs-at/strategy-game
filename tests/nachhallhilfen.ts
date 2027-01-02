@@ -4,10 +4,10 @@ import { regiere } from './amtszeithilfen';
 import { ereigniswerte } from '../src/werte/ereignisse';
 import { satz, zitat } from '../src/werte/themen';
 
-/* Spielt eine Partie von der eigenen Armee bis in die Jahre danach, auf jedem der vier Wege. */
+/* Spielt eine Partie von der eigenen Armee bis in die Jahre danach, auf jedem der fünf Wege. */
 
 const JE = schritteProMonat({ umfang: 'land' });
-export type Weg = 'uebergabe' | 'vertrag' | 'gekauft' | 'krieg';
+export type Weg = 'uebergabe' | 'vertrag' | 'gekauft' | 'einigung' | 'krieg';
 const satt = (s: Staat): void => { s.geld = Math.max(s.geld, 500); for (const w of ['stahl', 'nahrung', 'kohle', 'gueter'] as const) s.vorrat[w] = Math.max(s.vorrat[w], 300); };
 /** Der erste Wahlsieg mit Startwert 2 in Monat 30. Wird nur einmal gespielt. */
 let sieg = '';
@@ -25,7 +25,7 @@ export function spieleWeg([p, s]: [Partie, Staat], weg: Weg, monate: number, jed
   let rest = Infinity;
   for (let i = 0; i < 160 * JE && !p.ende && rest > 0 && !schon(p); i++) {
     const v = p.krieg?.vorlauf, f = feldzugVon(p), q = kriegsfrage(p); satt(s);
-    if (v?.frage === 'zwischenland') befiehl(p, { art: 'kurs', kurs: weg === 'gekauft' ? 'zahlen' : weg === 'uebergabe' ? 'reden' : 'fordern' });
+    if (v?.frage === 'zwischenland') befiehl(p, { art: 'kurs', kurs: weg === 'gekauft' ? 'zahlen' : weg === 'uebergabe' || weg === 'einigung' ? 'reden' : 'fordern' });
     if (v && weg === 'uebergabe' && v.kurs === 'reden' && s.wehr!.divisionen === s.wehr!.soll) befiehl(p, { art: 'kurs', kurs: 'fordern' });
     if (v?.frage === 'mobil') befiehl(p, { art: 'mobil', wahl: weg === 'uebergabe' ? 'reserve' : 'beobachten' });
     if (v?.frage === 'ultimatum') befiehl(p, { art: 'ultimatum', wahl: weg === 'vertrag' ? 'vertrag' : 'ablehnen' });

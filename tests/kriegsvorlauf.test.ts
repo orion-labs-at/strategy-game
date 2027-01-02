@@ -38,12 +38,23 @@ const antworte = (p: Partie): void => { const q = kriegsfrage(p); if (q) befiehl
 describe('Der Streit', () => {
   it('beginnt zwei Monate nach dem Ja mit dem ersten Blatt. Ohne Antwort wird geredet, und beim Reden schießt nie jemand', () => {
     const [p, s] = mitArmee(), ja = monat(p); expect(bis(p, q => !!q.krieg?.vorlauf, 4)).toBe(STREIT.nach);
-    expect(s.wehr!.ja).toBe(ja); expect(streitblatt(p)).toMatchObject({ id: 'zwischenland', wahl: [{ id: 'reden' }, { id: 'zahlen' }, { id: 'fordern' }] }); expect(streit(p)).toMatchObject({ stufe: 'ruhe', groll: { wert: STREIT.start, grenze: STREIT.mobil }, kurs: { id: 'reden' }, ruft: true }); expect(ausblick(p, s)).toBeNull();
+    expect(s.wehr!.ja).toBe(ja); expect(streitblatt(p)).toMatchObject({ id: 'zwischenland', wahl: [{ id: 'reden' }, { id: 'zahlen' }, { id: 'fordern' }] }); expect(streit(p)).toMatchObject({ stufe: 'ruhe', groll: { wert: STREIT.start, grenze: STREIT.mobil }, kurs: { id: 'reden' }, ruft: true }); expect(ausblick(p, s)?.was).toBe('einigung');
     expect([streitHaelt(p, 'wenig'), streitHaelt(p, 'normal')]).toEqual([false, true]);
     warte(p, STREIT.antwort + 0.1); expect(streitblatt(p)).toBeNull(); expect(p.krieg!.vorlauf!.kurs).toBe('reden'); expect(streitkosten(p)).toBe(STREIT.kurse.reden.geld);
-    warte(p, 24); expect(s.wehr!.divisionen).toBe(WEHR.soll); expect(stufe(p)).toBe('spannung'); expect(feldzugVon(p)).toBeNull();
+    warte(p, STREIT.einigung - STREIT.antwort - 2); expect(s.wehr!.divisionen).toBe(WEHR.soll); expect(stufe(p)).toBe('spannung'); expect(feldzugVon(p)).toBeNull();
     // Selbst wenn er schon kurz davor war.
-    p.krieg!.vorlauf!.groll = 99; warte(p, 6); expect(stufe(p)).toBe('spannung');
+    p.krieg!.vorlauf!.groll = 99; warte(p, 1); expect(stufe(p)).toBe('spannung');
+  });
+  it('wer lange genug redet, einigt sich: Der Monat steht vorher da, danach kostet es nichts mehr, und die Depots behält er', () => {
+    const [p, s] = imStreit('reden'), ab = monat(p), dann = ausblick(p, s)!; expect(dann).toMatchObject({ was: 'einigung', monat: ab + STREIT.einigung });
+    expect(streit(p)!.kommt).toContain(datum(dann.monat)); expect(streit(p)!.kurse.find(k => k.id === 'reden')!.folge).toContain(datum(dann.monat));
+    let vorher = 0; expect(bis(geladen(p), q => !!q.krieg!.ende)).toBe(STREIT.einigung); bis(p, q => { if (!q.krieg!.ende) { vorher = streitkosten(q); expect(ausblick(q, q.staaten[0])).toMatchObject({ was: 'einigung', monat: dann.monat }); } return !!q.krieg!.ende; });
+    expect(vorher).toBe(STREIT.kurse.reden.geld); expect(monat(p)).toBe(dann.monat); expect(p.krieg!.ende).toMatchObject({ ohne: 'einigung', friede: null, zoll: null, gefallen: [0, 0] }); expect(p.krieg!.vorlauf).toBeUndefined(); expect(streitkosten(p)).toBe(0);
+    expect(nachwirkung(p, p.krieg!.ende!)?.wert).toBe(HEIMAT.danach.einigung); expect(alsText(geladen(p))).toBe(alsText(p));
+  });
+  it('ein anderer Kurs fängt beim Reden wieder von vorn an', () => {
+    const [p, s] = imStreit('reden'); warte(p, 5); befiehl(p, { art: 'kurs', kurs: 'zahlen' }); warte(p, 1); befiehl(p, { art: 'kurs', kurs: 'reden' });
+    const ab = monat(p), dann = ausblick(p, s)!; expect(dann.was).toBe('einigung'); expect(dann.monat).toBe(ab + STREIT.einigung); expect(bis(p, q => !!q.krieg!.ende)).toBe(STREIT.einigung);
   });
   it('ohne Armee gibt es ihn nicht, und im Testlauf Europa auch nicht', () => {
     const p = lade(NACH_DEM_SIEG); warte(p, 20); expect('krieg' in p).toBe(false);
