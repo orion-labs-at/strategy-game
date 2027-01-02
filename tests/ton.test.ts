@@ -106,7 +106,9 @@ describe('Kapelle', () => {
 
   it('lässt jedes Stück auf seinem Podium ausklingen, auch wenn es zweimal kurz hintereinander ernster wird', () => {
     const frei: number[] = [], auf = new Map<unknown, number>();
-    for (const ab of [20, 26, 32]) {
+    // Welches Stück kommt, würfelt die Anlage aus. Bei rund jedem vierten Wurf kommt in der Minute kein Podium ein zweites Mal dran, deshalb mehrere feste Würfe statt eines echten.
+    for (const [wurf, ab] of [0.05, 0.25, 0.45, 0.65, 0.85].flatMap(w => [20, 26, 32].map(s => [w, s]))) {
+      vi.spyOn(Math, 'random').mockReturnValue(wurf);
       const ctx = new Stummkontext(), a = new Anlage(ctx as unknown as AudioContext), podium = () => (a as unknown as { heft: { podium: unknown } | null }).heft?.podium ?? null;
       let vorher: unknown = null;
       auf.clear(); a.stelle(1, 0);
@@ -119,7 +121,7 @@ describe('Kapelle', () => {
         vorher = jetzt;
       }
     }
-    expect(frei.length).toBeGreaterThan(0);
+    expect(frei.length, 'ein Podium kommt zweimal dran').toBeGreaterThan(5);
     // Ein langer Takt und sein Nachklang dauern zusammen keine zehn Sekunden.
     expect(Math.min(...frei)).toBeGreaterThan(10);
   });
