@@ -2012,7 +2012,7 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 | Dasselbe mit Aufträgen | 94, 59 % | −1,3 ± 0,8 |
 | Fordern ab der zweiten Division, Reservisten | 102, 64 % | +0,7 ± 0,7 |
 
-Die Einigung kam in allen 159 Partien, meist in Monat 67 oder 68, also ein knappes Jahr vor der Wahl. Gestellt wurden an diesen Startwerten zwei Zahlen: die Dauer (12, 18 und 24 Monate brachten mit 2 Punkten Stimmung 65, 64 und 60 %) und die Stimmung (2, 1 und 0 Punkte brachten bei 18 Monaten 64, 62 und 58 %). Gewählt sind 18 Monate und 1 Punkt. Reden liegt damit zwischen Nachgeben und Zahlen. Nach einem Ja gleich nach dem Sieg wurde die Einigung nicht gemessen.
+Die Einigung kam in allen 159 Partien, meist in Monat 67 oder 68, also ein knappes Jahr vor der Wahl. Gestellt wurden an diesen Startwerten zwei Zahlen: die Dauer (12, 18 und 24 Monate brachten mit 2 Punkten Stimmung 65, 64 und 60 %) und die Stimmung (2, 1 und 0 Punkte brachten bei 18 Monaten 64, 62 und 58 %). Gewählt sind 18 Monate und 1 Punkt. Reden liegt damit zwischen Nachgeben und Zahlen. Nach einem Ja gleich nach dem Sieg gewann Reden 101 Wahlen (64 %, +0,3 ± 0,9), Zahlen 111 (70 %, +2,1 ± 0,7).
 
 **Dreiwasser selbst geführt, mitten in der Partie.** Dieselben 221 Partien, verzweigt erst dort, wo die Frage kommt. Gut geführt heißt: durch die Speicher, mit Feuerschutz.
 
