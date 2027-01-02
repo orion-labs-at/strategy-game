@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bilanz, kriegsfrage } from '../src/feldzugsicht';
 import { alsText, ausText, fuehreAus, schritt, schritteProMonat, type Kriegsbefehl, type Partie } from '../src/logik';
+import { Ansichtskarte } from '../src/oberflaeche/ansichtskarte';
 import { bilanzblatt } from '../src/oberflaeche/feldzug/bilanzblatt';
 import type { Leitstand } from '../src/oberflaeche/leitstand';
 import { Schlange } from '../src/oberflaeche/schlange';
@@ -159,5 +160,19 @@ describe('Danach', () => {
     const p = frieden(), s = stein(p)!, e = bau(steinblatt(s, stumm)); expect(e.alle('li')).toHaveLength(3); expect(e.text).toContain(s.inschrift); expect(e.text).toContain(MAHNMAL.zu); expect(e.text).not.toMatch(ROH);
     const t = amTisch(alsText(p)); expect(t.spiel.befehl({ art: 'krieg', befehl: { art: 'gelesen' } }).ok).toBe(true); t.tafel.aktualisiere();
     t.l.schwebt = STEINFELD + 3; expect(t.tafel.klick(0, 0)).toBe(false); t.l.schwebt = STEINFELD; expect(t.tafel.unter(0, 0)).toBe(true); expect(t.tafel.klick(0, 0)).toBe(true); expect(t.da('steinblatt')).toBe(true); t.knopf('weiter').onclick!(); expect(t.da('steinblatt')).toBe(false);
+  });
+});
+
+describe('Brief aus dem Waagehaus', () => {
+  /** Die echte Karte am Rand. `monat` und `brief` stellt der Test. */
+  const amRand = (mitreden = 'normal') => {
+    const l = { wurzel: new Element('main'), lage: { zeit: { monat: 40 } }, entlastet: true, mitreden, selbst: { staedte: new Set<string>() }, verdeckt: false, menue: { offen: false }, ende: { offen: false }, akte: { offen: false }, bericht: { liegt: false }, schlange: new Schlange(() => false, () => false, () => 0), spiel: { staedte: () => [], krieg: { leiste: () => null }, streit: { brief: () => l.lage.zeit.monat === 41 ? { kopf: 'Brief', von: 'Halmstätt', text: 'Das Waagehaus steht noch.', hin: 'hin', weg: 'weg', feld: 1 } : null } } };
+    const karte = new Ansichtskarte(l as unknown as Leitstand), liegt = () => { uhr += 7000; karte.aktualisiere(); karte.aktualisiere(); return karte.zeigtSich; };
+    return { l, karte, liegt };
+  };
+  it('liegt in seinem Monat da, auch wenn du genau dann lädst, und sonst nie', () => {
+    const { l, karte, liegt } = amRand(); expect(liegt()).toBe(false); l.lage.zeit.monat = 41; expect(liegt()).toBe(true); expect(l.wurzel.text).toContain('Das Waagehaus steht noch.');
+    karte.vergiss(); expect(karte.zeigtSich).toBe(false); expect(liegt()).toBe(true); karte.vergiss(); l.lage.zeit.monat = 42; expect(liegt()).toBe(false);
+    const wenig = amRand('wenig'); wenig.l.lage.zeit.monat = 41; expect(wenig.liegt()).toBe(false);
   });
 });

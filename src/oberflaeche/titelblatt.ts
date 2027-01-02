@@ -16,14 +16,16 @@ export const istNachricht = (a: { art: string }): boolean => a.art === 'entschei
 export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt && frisch(monat)(a)); return neu.find(vomKrieg) ?? neu.find(vonGegner) ?? neu.find(a => !NUR_IM_BUERO.includes(a.art)); };
 
 /** Was in einer ruhigen Partie noch an den Rand darf. `SOFORT` wartet nicht auf den Abstand, und bei „Wenig“ kommt nur noch das. Eine Entscheidung zählt, wenn sie von dir ist. */
-const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna', 'kriegZug', 'kriegHeimkehr', 'kriegGedenken', 'waagehaus'];
+const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna'];
+/** Das gibt es je Streit und je Krieg nur einmal. Hielte es den Abstand ein, fiele es oft aus. */
+const EINMAL = ['kriegZug', 'kriegHeimkehr', 'kriegGedenken', 'waagehaus'];
 const ABSTAND = 3;
 /** `zuletzt`: Monat der letzten großen Zeitung */
 export function grosseAusgabe<T extends { nr: number; monat: number; art: string }>(neu: readonly T[], wie: Exclude<Mitreden, 'viel'>, monat: number, zuletzt: number, eigen: (a: T) => boolean): T | undefined {
   neu = neu.filter(frisch(monat));
   const sofort = neu.find(vomKrieg) ?? neu.find(a => SOFORT.includes(a.art));
   if (sofort || wie === 'wenig') return sofort;
-  return neu.find(a => NOT.includes(a.art)) ?? (monat - zuletzt < ABSTAND ? undefined : neu.find(a => a.art === 'entscheidung' ? eigen(a) : GROSS.includes(a.art)));
+  return neu.find(a => NOT.includes(a.art)) ?? neu.find(a => EINMAL.includes(a.art)) ?? (monat - zuletzt < ABSTAND ? undefined : neu.find(a => a.art === 'entscheidung' ? eigen(a) : GROSS.includes(a.art)));
 }
 
 /** Neue Ausgabe: Ein kleines Titelblatt rutscht für ein paar Sekunden an den Rand. Das Spiel läuft weiter. */
@@ -65,8 +67,7 @@ export class Titelblatt {
       if (!a || leitstand.verdeckt && !SOFORT.includes(a.art) && !vomKrieg(a)) { this.gezeigt = nr; return; }
       const darf = leitstand.verdeckt ? 'warte' : leitstand.schlange.bitte(vomKrieg(a) ? 'frieden' : a.art === 'ministerRuecktritt' ? 'ruecktritt' : 'zeitung', String(a.nr), a.monat, monat);
       if (darf !== 'ja') { if (darf === 'vorbei') this.gezeigt = nr; return; }
-      // Zwei Monate nach dem ersten Schuss kommt der erste Zug mit Verwundeten. Der soll nicht am Abstand scheitern.
-      if (a.art !== 'kriegBeginn') this.zuletzt = monat;
+      this.zuletzt = monat;
     }
     // Im Büro liegt die Presse schon aus. Nur was über die Gegenseite darin steht, kommt danach noch an den Rand.
     if (!a || leitstand.verdeckt && (vonGegner(a) || vomKrieg(a))) return;

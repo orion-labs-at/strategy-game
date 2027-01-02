@@ -130,9 +130,10 @@ export function kriegMonat(p: Partie, s: Staat): void {
     const n = HEIMAT.suchende, b = s.bezirke.find(x => x.name === HEIMAT.bezirk); if (b) b.suchende += n;
     sag(p, T.heimkehr, 'info');
   }
+  // Der Brief kommt auch nach einer verlorenen Wahl noch an, dann beim Nachfolger.
+  if (!v && e && m === e.monat + HEIMAT.brief) notiere(p, s, fuelle(NACHSPIEL.chronik, { text: NACHSPIEL.brief[nachspielart(e)] }), 'schlagzeile', -1, 'keiner');
   if (!s.amtszeit) { if (v) { delete k!.vorlauf; sag(p, T.vorbei, 'info'); } return; }
   if (!v) {
-    if (e && m === e.monat + HEIMAT.brief) notiere(p, s, fuelle(NACHSPIEL.chronik, { text: NACHSPIEL.brief[nachspielart(e)] }), 'schlagzeile', -1, 'keiner');
     if (!s.wehr || m < s.wehr.ja + STREIT.nach || e && (m < e.monat + STREIT.wieder || ['sieg', 'uebergabe'].includes(ausgangVon(e)))) return;
     (p.krieg ??= { kasse: 1 }).vorlauf = { groll: STREIT.start, stufe: 'ruhe', seit: m, seine: STREIT.seine, reserve: 0, divisionen: s.wehr.divisionen, kurs: 'reden', frage: 'zwischenland' };
     sag(p, T.beginn, 'info', true); return;

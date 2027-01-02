@@ -126,6 +126,8 @@ describe('Die Gründe', () => {
       const v = vergleich(p).zeilen.filter(z => z.mio).map(z => z.name); expect(v).toEqual(war ? ['Einwohner', 'Wohnungssuchende'] : []);
     }
     expect([millionen(506), millionen(5)]).toEqual(['50,6', '0,5']);
+    // Endet ein späterer Streit ohne einen Schuss, stehen die Gefallenen des ersten Krieges trotzdem noch da.
+    const p = lade(START); krieg(0)(p); p.krieg!.stein = { seit: 40, gefallen: [1, 1], zivil: 0 }; p.krieg!.ende = { ...p.krieg!.ende!, friede: null, ohne: 'einigung' }; expect(vergleich(p).zeilen.some(z => z.mio)).toBe(true);
   });
   it('verschweigen den Krieg auch nach einem Sturz nicht', () => {
     const [u] = schreibe(p => { krieg(1)(p); eintrag(p, 28, 'hunger', 'schwer'); }, 'sturz');

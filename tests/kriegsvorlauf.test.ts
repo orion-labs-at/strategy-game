@@ -3,7 +3,7 @@ import { bilanz, kriegsbild, kriegsfrage, mitErstemSchuss, tisch } from '../src/
 import { alsText, ausblick, ausText, darfScherzen, feldzugVon, fuehreAus, kriegsgruende, kriegszeit, datum, monat, nachwirkung, neuanfang, neuePartie, profilVon, schritt, schritteProMonat, streitkosten, type Kriegsbefehl, type Partie, type Staat } from '../src/logik';
 import { kriegskasse, verbaende } from '../src/logik/streit';
 import { prognose } from '../src/logik/wahlsorge';
-import { stein, streit, streitblatt, streitHaelt, streitrat, streittermine, streitzeile } from '../src/streitsicht';
+import { brief, stein, streit, streitblatt, streitHaelt, streitrat, streittermine, streitzeile } from '../src/streitsicht';
 import { WEHR } from '../src/werte/amtszeit';
 import { ereigniswerte } from '../src/werte/ereignisse';
 import { HEIMAT, KRIEGSGELD, STREIT, ZOLL } from '../src/werte/krieg';
@@ -87,6 +87,7 @@ describe('Der Streit', () => {
     const [p, s] = imStreit('reden'); s.wehr!.halt = true; s.wehr!.divisionen = 1; p.krieg!.vorlauf!.divisionen = 1; p.takt = (s.politik.wahl - STREIT.vorDerWahl) * JE + 1; befiehl(p, { art: 'kurs', kurs: 'fordern' });
     expect(ausblick(p, s)).toMatchObject({ was: 'wahl', monat: s.politik.wahl }); warte(p, 10); expect(p.krieg!.vorlauf!.groll).toBeGreaterThan(STREIT.mobil); expect(stufe(p)).toBe('spannung');
   });
+  it('mit erfundenen Gesprächsmonaten lädt der Stand ohne den Streit', () => { const [p] = imStreit('reden'); warte(p, 2); expect(geladen(p).krieg!.vorlauf!.geredet).toBe(2); for (const n of [-5, 1e9, 'x', null]) { const q = geladen(p); q.krieg!.vorlauf!.geredet = n as never; expect(geladen(q).krieg, String(n)).toBeUndefined(); } });
   it('steht der Aufbau still, wartet er, bis es eine Armee gibt', () => { const [p, s] = imStreit('fordern'); s.wehr!.halt = true; warte(p, 14); expect(s.wehr!.divisionen).toBe(0); expect(stufe(p)).toBe('spannung'); expect(p.krieg!.vorlauf!.groll).toBe(100); });
   it('endet mit der Abwahl, und wer frei weiterspielt, hört nichts mehr davon', () => {
     const [p, s] = imStreit('fordern'); s.politik.gefahr = WAHL.umsturzMonate; for (const b of s.bezirke) for (const g of GRUPPENLISTE) b.stimmung[g] = 0; for (let i = 0; i < 2 * JE && !p.ende; i++) schritt(p);
@@ -136,7 +137,9 @@ describe('Der Krieg im Land', () => {
   }, 120_000);
   it('ein Sturz mitten im Krieg beendet ihn nicht: Im freien Spiel geht er weiter bis zum Vertrag', () => {
     const [p, s] = imKrieg(); s.politik.gefahr = WAHL.umsturzMonate; for (const b of s.bezirke) for (const g of GRUPPENLISTE) b.stimmung[g] = 0; for (let i = 0; i < 2 * JE && !p.ende; i++) { antworte(p); schritt(p); }
-    expect(neuanfang(p).ok).toBe(true); expect(feldzugVon(p)).toBeTruthy(); for (let i = 0; i < 24 * JE && feldzugVon(p); i++) { satt(s); antworte(p); schritt(p); } expect(p.krieg!.ende!.friede).toBeTruthy(); warte(p, 6); expect(p.krieg!.vorlauf).toBeUndefined();
+    expect(neuanfang(p).ok).toBe(true); expect(feldzugVon(p)).toBeTruthy(); for (let i = 0; i < 24 * JE && feldzugVon(p); i++) { satt(s); antworte(p); schritt(p); } expect(p.krieg!.ende!.friede).toBeTruthy(); let post = ''; warte(p, HEIMAT.brief + 1, q => { post = brief(q)?.text ?? post; }); expect(p.krieg!.vorlauf).toBeUndefined();
+    // Auch der Nachfolger bekommt den Brief, und dann steht er genauso in der Chronik.
+    expect(post).not.toBe(''); expect(p.chronik.filter(c => c.text.includes(post))).toHaveLength(1);
   }, 120_000);
   it('gewählt wird auch im Krieg. Er geht danach weiter, und sein Ende zählt bis zur übernächsten Wahl', () => {
     const [p, s] = imKrieg(); for (let i = 0; i < 1.5 * JE; i++) { antworte(p); schritt(p); } s.politik.wahl = monat(p) + 1; const wahl = s.politik.wahl; for (const b of s.bezirke) for (const g of GRUPPENLISTE) b.stimmung[g] = 90;
