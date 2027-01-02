@@ -56,6 +56,10 @@ describe('Der Streit', () => {
     const [p, s] = imStreit('reden'); warte(p, 5); befiehl(p, { art: 'kurs', kurs: 'zahlen' }); warte(p, 1); befiehl(p, { art: 'kurs', kurs: 'reden' });
     const ab = monat(p), dann = ausblick(p, s)!; expect(dann.was).toBe('einigung'); expect(dann.monat).toBe(ab + STREIT.einigung); expect(bis(p, q => !!q.krieg!.ende)).toBe(STREIT.einigung);
   });
+  it('neben keinem seiner Blätter wird gescherzt, auch nicht neben dem ersten und neben der Bilanz', () => {
+    const heiter = (x: Staat): void => { x.hunger = x.kaelte = 0; x.ereignis = x.naht = null; delete x.politik.druck.zaehler.ernst; }, [p, s] = imStreit(); heiter(s); const q = geladen(p); q.krieg!.vorlauf!.frage = undefined; expect([darfScherzen(p, s), darfScherzen(q, q.staaten[0])]).toEqual([false, true]);
+    const [r, t] = imStreit('zahlen'); bis(r, x => !!x.krieg!.ende); heiter(t); r.krieg!.ende!.monat -= 9; r.krieg!.ende!.gelesen = false; expect(darfScherzen(r, t)).toBe(false); r.krieg!.ende!.gelesen = true; expect(darfScherzen(r, t)).toBe(true);
+  });
   it('ohne Armee gibt es ihn nicht, und im Testlauf Europa auch nicht', () => {
     const p = lade(NACH_DEM_SIEG); warte(p, 20); expect('krieg' in p).toBe(false);
     const q = neuePartie(3, profilVon('westdeutschland')); for (let i = 0; i < 60; i++) schritt(q); expect('krieg' in q).toBe(false); expect(befiehl(q, { art: 'kurs', kurs: 'fordern' }).ok).toBe(false);

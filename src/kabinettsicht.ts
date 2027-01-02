@@ -3,7 +3,7 @@
  * Hier wird nur gelesen. Keine dieser Abfragen verändert die Partie. Jeder Knopf bringt seinen fertigen Befehl mit.
  */
 import {
-  aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, erstLaeden, fuersprache, fragtNebenbei, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, kriegszeit, landesanteil,
+  aktenrat, angebote, antworttreue, aufgabentext, baldZuSpaet, besetzte, besuchProblem, bewerber, bringt, darfScherzen, datum, dauersaldo, dringlich, eigenerStil, entlassungsfolgen, erstLaeden, fuersprache, fragtNebenbei, ganzeProzent, geschafft, gesetzfaktor, handVon, inNot, istErfuellt, istSitzung, istThema, kabinettVon, kasseVoll, kommtAn, landesanteil,
   letzterBesuch, ministerVon, monat, nameVon, offeneStaedte, rueckstand, ruecklage, saldo, schaetze, stilfrageOffen, streikgefahr, umsturzIn, versprechenStand, vertretungen, vorratslage, werkProblem, werkrat, werkwahlProblem, wunschpreis, wunschstand,
   type Aktion, type Bucheintrag, type Kabinett, type Minister, type Partie, type Schaetzung, type Staat,
 } from './logik';
@@ -13,7 +13,6 @@ import { AUFGABE, BEWERBER, MELDUNG, ministerworte, SITZUNG, TISCH, VERSPROCHEN 
 import { BESUCH, gesetzwerte, GRUPPEN, GRUPPENLISTE, VERSPRECHEN, WAHL, type Gesetz } from './werte/politik';
 import { SORGE } from './werte/rat';
 import { ABGABEN, aktenamt, AEMTER, AMTLISTE, AUFGABENREGEL, aufgabenwerte, BERICHT, MINISTER, ministerwerte, MITREDENLISTE, RICHTLINIEN, RICHTLINIENLISTE, STILFRAGE, TREUE, TREUEGRUENDE, VORSCHLAG, WORT_AMT, type Abgabe, type Amt, type Aufgabe, type MinisterNr, type Mitreden, type Richtlinie } from './werte/kabinett';
-import { HEIMAT } from './werte/krieg';
 import { SPIELER } from './werte/staaten';
 import { STREITSTIMMEN } from './werte/streittexte';
 import { fuelle, gross, imBezirk, inMonaten, punkteText, zitat } from './werte/themen';
@@ -240,7 +239,7 @@ function streitstimme(p: Partie, s: Staat): Blase | null {
   const v = p.krieg?.vorlauf, heim = p.krieg?.ende?.heimkehrer[0], m = monat(p), neu = (ab: number): boolean => m === ab || m === ab + 1;
   const inneres = ministerVon(s, 'inneres'), wirtschaft = ministerVon(s, 'wirtschaft'), ernst = v?.stufe === 'spannung' && v.kurs === 'fordern' && neu(v.seit) && inneres && STIMMEN[inneres.wer]?.spannung, dach = heim && neu(heim.monat) && wirtschaft && STIMMEN[wirtschaft.wer]?.heim;
   if (ernst) return { amt: 'inneres', schluessel: 'streit', text: ernst, knoepfe: [{ text: STREITSTIMMEN.knopf, aktion: 'streit' }, SPAETER] };
-  return dach ? { amt: 'wirtschaft', schluessel: 'heimkehr', text: fuelle(dach, { n: HEIMAT.suchende }), knoepfe: [{ text: STREITSTIMMEN.weg, aktion: 'weg' }] } : null;
+  return dach ? { amt: 'wirtschaft', schluessel: 'heimkehr', text: dach, knoepfe: [{ text: STREITSTIMMEN.weg, aktion: 'weg' }] } : null;
 }
 /** Höchstens eine Sache spricht dich an, die eiligste zuerst. Es redet immer der Minister selbst. */
 function blase(p: Partie, s: Staat, stuehle: Stuhlansicht[]): Blase | null {
@@ -301,7 +300,7 @@ function sitzung(p: Partie, s: Staat): Sitzungsansicht | null {
   if (!istSitzung(s)) return null;
   const e = entscheidungen(p).find(x => x.art === 'ereignis')!, liste = vertretungen(s), fuer = fuersprache(s), treue = (wahl: number) => treuefolge(p, s, s.ereignis!.art, fuer, wahl);
   const kuchen = s.ereignis!.art === 'aufschwung';
-  return { kuchen, ruft: !kuchen ? SITZUNG.einladung : kriegszeit(p) ? SITZUNG.ernst : SITZUNG.kuchen, von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
+  return { kuchen, ruft: !kuchen ? SITZUNG.einladung : darfScherzen(p, s) ? SITZUNG.kuchen : SITZUNG.ernst, von: e.absender ? `${e.absender.name}, ${e.absender.amt}` : '', text: e.text, loesungen: liste.map(v => ({ amt: v.amt, satz: v.satz, wahl: e.wahlen[v.wahl], auch: v.auch, treue: treue(v.wahl) })), offen: e.wahlen.flatMap((wahl, i) => liste.some(v => v.wahl === i) ? [] : [{ wahl, treue: treue(i) }]) };
 }
 /** Wem die angekündigte Akte gehört, sonst wem die offene gehören könnte */
 function akte(p: Partie, s: Staat): Kabinettsansicht['akte'] {

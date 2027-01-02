@@ -135,7 +135,7 @@ describe('Aufgaben und Fragen', () => {
   /** Gerade so viel Leitstand, dass die Leiste daneben stehen kann */
   const leiste = (k: Kabinettsansicht, fuehrtEin = false) => {
     const wurzel = new Element('div'), befehle: Befehl[] = [], monat = { monat: 0 };
-    const l = { wurzel, kabinett: k, lage: { startwert: 1, ende: null, zeit: monat }, berater: { kasten: new Element('aside'), fuehrtEin }, ende: { offen: false }, akte: { offen: false }, menue: { offen: false }, verdeckt: false, auswahl: 0, bauTyp: null, schlange: { bitte: () => 'ja' }, waehle: () => {}, tue: (b: Befehl) => { befehle.push(b); return { ok: true }; }, staat: { schlageAuf: vi.fn(), zeigeAmt: vi.fn() }, spiel: { entscheidungen: () => [] } };
+    const l = { wurzel, kabinett: k, lage: { startwert: 1, ende: null, zeit: monat }, berater: { kasten: new Element('aside'), fuehrtEin }, ende: { offen: false }, akte: { offen: false }, menue: { offen: false }, streit: { deckt: false }, krieg: { deckt: false, an: false }, fensterOffen: false, get verdeckt() { return this.fensterOffen || this.streit.deckt || this.krieg.deckt; }, auswahl: 0, bauTyp: null, schlange: { bitte: () => 'ja' }, waehle: () => {}, tue: (b: Befehl) => { befehle.push(b); return { ok: true }; }, staat: { schlageAuf: vi.fn(), zeigeAmt: vi.fn() }, spiel: { entscheidungen: () => [] } };
     const x = new Kabinettsleiste(l as unknown as Leitstand), blase = (): Element => wurzel.alle('kl-blase')[0];
     return { x, l, befehle, monat, blase, da: () => { x.aktualisiere(); return x.spricht; } };
   };
@@ -154,6 +154,15 @@ describe('Aufgaben und Fragen', () => {
     expect(p.da()).toBe(true);
   });
 
+  it('ein Blatt des Streits legt den Ministerzettel nur beiseite, und neben ihm steht keine Blase', () => {
+    const p = leiste(mit(hinweis)); p.x.oeffne('inneres'); p.x.aktualisiere(); expect([p.x.offen, p.x.spricht]).toEqual(['inneres', true]);
+    p.l.streit.deckt = true; expect([p.da(), p.x.offen]).toEqual([false, null]); p.x.aktualisiere();
+    p.l.streit.deckt = false; expect([p.da(), p.x.offen]).toEqual([true, 'inneres']);
+    // Ein Fenster schließt ihn wie immer ganz, auch wenn danach noch ein Blatt liegt.
+    p.l.fensterOffen = true; p.x.aktualisiere(); p.l.streit.deckt = true; p.l.fensterOffen = false; p.x.aktualisiere(); p.l.streit.deckt = false; p.x.aktualisiere(); expect(p.x.offen).toBeNull();
+    // Wird aus dem Blatt ein Krieg, bleibt er zu.
+    p.x.oeffne('inneres'); p.l.streit.deckt = true; p.x.aktualisiere(); p.l.streit.deckt = false; p.l.krieg.an = true; p.x.aktualisiere(); p.l.krieg.an = false; p.x.aktualisiere(); expect(p.x.offen).toBeNull();
+  });
   it('ohne Frist schrumpft die Blase nach einem Monat zu einem Zeichen am Gesicht, und ein Klick darauf holt sie zurück', () => {
     const p = leiste(mit(hinweis)), zeichen = (): Element[] => p.l.wurzel.alle('kl-ruf').filter(x => x.text === '!');
     p.monat.monat = 1;

@@ -14,10 +14,13 @@ export const wiederRuhigAb = (p: Partie): number => p.krieg?.ende ? p.krieg.ende
 /** Im Krieg und einen Monat danach lacht und feiert niemand. */
 export const imKrieg = (p: Partie): boolean => !!feldzugVon(p) || monat(p) < wiederRuhigAb(p);
 
-/** Der einzige Schalter für jeden Witz: nicht im Krieg, nicht bei Hunger und Kälte, nicht neben einem ernsten Ereignis und nicht kurz danach. Keine zweite Abfrage daneben bauen. */
+/** Auf dem Tisch liegt ein Blatt des Streits oder die Bilanz eines Kriegs. */
+const blattLiegt = ({ krieg: k }: Partie): boolean => !!k?.vorlauf?.frage || k?.ende?.gelesen === false;
+
+/** Der einzige Schalter für jeden Witz: nicht im Krieg, nicht neben einem Blatt des Streits, nicht bei Hunger und Kälte, nicht neben einem ernsten Ereignis und nicht kurz danach. Keine zweite Abfrage daneben bauen. */
 export function darfScherzen(p: Partie, s: Staat): boolean {
   const { ernst: zuletzt } = s.politik.druck.zaehler;
-  return !imKrieg(p) && !kriegszeit(p) && !inNot(s) && !ernst(s.ereignis) && !ernst(s.naht) && (zuletzt === undefined || monat(p) - zuletzt >= SCHERZ.ruhe);
+  return !imKrieg(p) && !kriegszeit(p) && !blattLiegt(p) && !inNot(s) && !ernst(s.ereignis) && !ernst(s.naht) && (zuletzt === undefined || monat(p) - zuletzt >= SCHERZ.ruhe);
 }
 
 /** Gibt es diesen Verein im Land, und ist er noch wach? Zeilen, die ihn brauchen, warten so lange. */

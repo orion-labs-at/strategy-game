@@ -7,17 +7,20 @@ const vonGegner = ({ art }: { art: string }): boolean => /^(gegner|duell)/.test(
 /** Der erste Schuss und der Frieden. Beides geht allem anderen vor. */
 const vomKrieg = ({ art }: { art: string }): boolean => art.startsWith('friede') || art === 'kriegBeginn';
 /** Was nur im Büro liegt: Beim Streit ist schon die Karte oder ein Blatt die Nachricht, und die Feldpost drängt niemanden. */
-const NUR_IM_BUERO = ['streitSpannung', 'streitUebergabe', 'streitVertrag', 'kriegPost'];
+const NUR_IM_BUERO = ['streitSpannung', 'streitUebergabe', 'streitVertrag', 'streitEinigung', 'kriegPost'];
+/** Eine Zeitung vom vorletzten Monat legt niemand mehr hin, auch wenn sie hinter Kriegsblättern warten musste. Dass geschossen wird, ist schon im Monat danach keine Nachricht mehr. */
+const frisch = (monat: number) => (a: { art: string; monat: number }): boolean => monat - a.monat <= (a.art === 'kriegBeginn' ? 0 : 1);
 /** Bei einer Entscheidung und bei der Gegenseite ist der Anlass selbst die Nachricht. Was die Blätter davon halten, steht im Büro. */
 export const istNachricht = (a: { art: string }): boolean => a.art === 'entscheidung' || vonGegner(a);
 /** Was als Nächstes an den Rand kommt: zuerst der Krieg und der Frieden, dann, was über die Gegenseite noch niemand gesehen hat, sonst die jüngste Ausgabe. Das Neueste steht in `zeitung` vorn. */
-export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt); return neu.find(vomKrieg) ?? neu.find(a => vonGegner(a) && monat - a.monat <= 1) ?? neu.find(a => !NUR_IM_BUERO.includes(a.art)); };
+export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt && frisch(monat)(a)); return neu.find(vomKrieg) ?? neu.find(vonGegner) ?? neu.find(a => !NUR_IM_BUERO.includes(a.art)); };
 
 /** Was in einer ruhigen Partie noch an den Rand darf. `SOFORT` wartet nicht auf den Abstand, und bei „Wenig“ kommt nur noch das. Eine Entscheidung zählt, wenn sie von dir ist. */
-const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna', 'kriegZug', 'kriegHeimkehr', 'kriegGedenken'];
+const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna', 'kriegZug', 'kriegHeimkehr', 'kriegGedenken', 'waagehaus'];
 const ABSTAND = 3;
 /** `zuletzt`: Monat der letzten großen Zeitung */
 export function grosseAusgabe<T extends { nr: number; monat: number; art: string }>(neu: readonly T[], wie: Exclude<Mitreden, 'viel'>, monat: number, zuletzt: number, eigen: (a: T) => boolean): T | undefined {
+  neu = neu.filter(frisch(monat));
   const sofort = neu.find(vomKrieg) ?? neu.find(a => SOFORT.includes(a.art));
   if (sofort || wie === 'wenig') return sofort;
   return neu.find(a => NOT.includes(a.art)) ?? (monat - zuletzt < ABSTAND ? undefined : neu.find(a => a.art === 'entscheidung' ? eigen(a) : GROSS.includes(a.art)));

@@ -30,6 +30,8 @@ export class Kabinettsleiste {
   private stand = '';
   /** Dessen Karte ist offen. */
   offen: Amt | null = null;
+  /** Ein Blatt des Streits hat sie geschlossen. Danach liegt sie wieder da. */
+  private wieder: Amt | null = null;
   private aendert = false;
   /** Auch die Aufgaben nach den ersten drei */
   private alle = false;
@@ -49,9 +51,9 @@ export class Kabinettsleiste {
     for (const [e, an] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]] as const) this.satz.addEventListener(e, () => { this.haelt = an; });
   }
 
-  vergiss(): void { this.offen = this.neu = this.klein = null; this.aendert = false; this.zeigt = ''; this.gelesen.clear(); this.stand = ''; }
+  vergiss(): void { this.offen = this.wieder = this.neu = this.klein = null; this.aendert = false; this.zeigt = ''; this.gelesen.clear(); this.stand = ''; }
   oeffne(amt: Amt | null): void {
-    this.offen = amt;
+    this.offen = amt; this.wieder = null;
     this.aendert = this.alle = false;
     if (amt) { this.leitstand.waehle(0); }
     this.zeichne();
@@ -74,9 +76,14 @@ export class Kabinettsleiste {
     const { leitstand } = this, { kabinett: k, lage } = leitstand, weg = !k || !!lage.ende || leitstand.ende.offen;
     if (this.stapel.hidden !== weg && !weg) this.stand = '';
     this.reihe.hidden = weg;
-    if (weg || leitstand.verdeckt || leitstand.akte.offen || leitstand.schautHin || leitstand.bauTyp) this.offen = null;
+    if (!weg && this.blattLiegt && !leitstand.fensterOffen) { this.wieder ??= this.offen; this.offen = null; }
+    else if (weg || leitstand.verdeckt || leitstand.akte.offen || leitstand.schautHin || leitstand.bauTyp) this.offen = this.wieder = null;
+    else if (this.wieder) { if (k.stuehle.some(s => s.amt === this.wieder && s.person) && !leitstand.krieg.an) this.offen = this.wieder; this.wieder = null; }
     if (!this.gedrueckt.some(x => x())) this.zeichne();
   }
+
+  /** Ein Blatt des Streits, des Kriegs oder die Bilanz */
+  private get blattLiegt(): boolean { const { streit, krieg } = this.leitstand; return streit.deckt || krieg.deckt; }
 
   private zeichne(): void {
     const { kabinett: k, lage } = this.leitstand;
@@ -140,8 +147,8 @@ export class Kabinettsleiste {
     // In den ersten Schritten redet nur eine, und neben einer offenen Karte wird nichts Neues gefragt. Alt oder neu läuft nicht weg, ein Rücktritt schon.
     if (!b || b.schluessel === 'stadt' && (leitstand.berater.fuehrtEin || this.offen) || zeit.monat - (this.gelesen.get(nr) ?? -ruht) < ruht) { this.zeigt = ''; return null; }
     if (this.klein) return null;
-    // Neben einer offenen Akte spricht niemand dazwischen. Danach steht der Satz wieder da.
-    if (leitstand.verdeckt || leitstand.akte.offen || leitstand.menue.offen) { this.bis = Math.max(this.bis, jetzt + SATZ_MS / 3); return this.zeigt === nr && !leitstand.akte.offen ? b : null; }
+    // Neben einer offenen Akte und neben einem Blatt des Streits spricht niemand dazwischen. Danach steht der Satz wieder da.
+    if (leitstand.verdeckt || leitstand.akte.offen || leitstand.menue.offen) { this.bis = Math.max(this.bis, jetzt + SATZ_MS / 3); return this.zeigt === nr && !leitstand.akte.offen && !this.blattLiegt ? b : null; }
     if (this.zeigt !== nr) {
       const darf = schlange.bitte(k.sitzung ? 'sitzung' : 'blase', nr, zeit.monat);
       if (darf === 'vorbei') this.gelesen.set(nr, zeit.monat);
