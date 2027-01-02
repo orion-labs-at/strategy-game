@@ -81,13 +81,15 @@ export const GRUENDE = {
   haeuser: '{zahl} {n|Wohnhaus|Wohnhäuser} mehr als im {seit}.', bessere: '{n} von 100 Wohnhäusern waren mehr als eine Notwohnung.',
   truemmer: 'Von {a} Trümmerfeldern {n|blieb|blieben} {zahl}.', dach: 'Von 100 Menschen {n|suchte|suchten} {zahl} noch eine Wohnung.', dachFast: 'Kaum jemand suchte noch eine Wohnung.',
   gueter: 'Von 100 Wünschen lagen {n} im Laden.', kasse: 'In der Kasse lagen {n} Geld.', tisch: 'Bei keiner Gruppe lag die Stimmung unter {n} von 100.',
-  einwohner: 'Aus {a} Einwohnern wurden {b}.', arbeit: '{n} von 100 hatten Arbeit.',
+  einwohner: 'Aus {a} Einwohnern wurden {b}.', zuwachs: 'Einwohner in dieser Amtszeit: {n}.', arbeit: '{n} von 100 hatten Arbeit.',
 };
 
 /** Was sonst im Buch steht. {nr} ist die Zahl der Amtszeit. */
 export const URTEILSTEXTE = {
   /** Eintrag in der Chronik. Er trennt dort eine Amtszeit von der nächsten. */
   bilanz: 'Bilanz: {a} auf {b} Einwohner, {c} auf {d} Häuser, {e} auf {f} Trümmerfelder.',
+  /** Nach einem Krieg, mit demselben Anfang */
+  bilanzKrieg: 'Bilanz: {n} Einwohner, {c} auf {d} Häuser, {e} auf {f} Trümmerfelder.',
   kopf: 'Aus einem Geschichtsbuch für die neunte Klasse', zeit: '{von} bis {bis}',
   amtszeit: ['Erste', 'Zweite', 'Dritte', 'Vierte', 'Fünfte', 'Sechste', 'Siebte', 'Achte', 'Neunte', 'Zehnte', 'Elfte', 'Zwölfte'],
   mehrere: 'Amtszeit {a} bis {b}',

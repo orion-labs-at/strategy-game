@@ -49,7 +49,7 @@ export { BLAETTER } from './werte/presse';
 export { fuelle, imBezirk, inMonaten } from './werte/themen';
 export type { Besetzungsauskunft, Bezirk, Bezirkslage, Umfang, Wegauskunft };
 export type { Ergebnis, GebaeudeTyp, Ladung, Lage, Mengen, Meldung, Neuland, Ware };
-export { datum, millionen } from './logik';
+export { datum, zuwachs } from './logik';
 /** Fassung der Spielstände. Stände mit einer anderen Zahl lassen sich nicht laden. */
 export { VERSION as STANDFASSUNG } from './logik';
 export { GELAENDE, ROHSTOFF } from './werte/karte';

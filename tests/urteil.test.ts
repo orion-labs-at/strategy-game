@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as sicht from '../src/amtszeitsicht';
 import { verkehrIm } from '../src/ansicht/strassenfoto';
-import { alsText, ausText, millionen, monat, neuePartie, profilVon, schritt, schritteProMonat, type Partie, type Staat, type Urteil } from '../src/logik';
+import { alsText, ausText, monat, neuePartie, profilVon, schritt, schritteProMonat, zuwachs, type Partie, type Staat, type Urteil } from '../src/logik';
 import { istBilanz, notiere } from '../src/logik/chronik';
 import { vergleich } from '../src/lagesicht';
 import type { Chronikeintrag } from '../src/logik/typen';
@@ -120,14 +120,14 @@ describe('Die Gründe', () => {
   it('ein Teilerfolg in der Chronik lässt sich speichern und wieder laden', () => {
     const p = lade(START); eintrag(p, 20, 'friedeGut', 'teil'); const e = ausText(alsText(p)); expect(e.ok && e.partie.chronik.at(-1)).toMatchObject({ anlass: 'friedeGut', was: 'teil' });
   });
-  it('zählen nach einem Krieg Einwohner in Millionen, denn daneben stehen Gefallene', () => {
-    for (const [war, was] of [[false, /^Bilanz: 5\d\d auf \d{3} Einwohner/], [true, /^Bilanz: 5\d,\d auf \d\d,\d Millionen Einwohner/]] as const) {
+  it('nennen nach einem Krieg die Einwohner nur als Veränderung, denn daneben stehen Gefallene', () => {
+    for (const [war, was] of [[false, /^Bilanz: 5\d\d auf \d{3} Einwohner, \d/], [true, /^Bilanz: [+−±]\d+ % Einwohner, \d/]] as const) {
       const p = lade(START), [s] = p.staaten; if (war) krieg(0)(p); schreibeUrteil(p, s, 'sieg'); const zeile = p.chronik.at(-1)!; expect(zeile.text).toMatch(was); expect(istBilanz(zeile)).toBe(true);
-      const v = vergleich(p).zeilen.filter(z => z.mio).map(z => z.name); expect(v).toEqual(war ? ['Einwohner', 'Wohnungssuchende'] : []);
+      expect(vergleich(p).gefallene).toBe(war);
     }
-    expect([millionen(506), millionen(5)]).toEqual(['50,6', '0,5']);
+    expect([zuwachs(506, 764), zuwachs(500, 490), zuwachs(500, 501), zuwachs(0, 5)]).toEqual(['+51 %', '−2 %', '±0 %', '±0 %']);
     // Endet ein späterer Streit ohne einen Schuss, stehen die Gefallenen des ersten Krieges trotzdem noch da.
-    const p = lade(START); krieg(0)(p); p.krieg!.stein = { seit: 40, gefallen: [1, 1], zivil: 0 }; p.krieg!.ende = { ...p.krieg!.ende!, friede: null, ohne: 'einigung' }; expect(vergleich(p).zeilen.some(z => z.mio)).toBe(true);
+    const p = lade(START); krieg(0)(p); p.krieg!.stein = { seit: 40, gefallen: [1, 1], zivil: 0 }; p.krieg!.ende = { ...p.krieg!.ende!, friede: null, ohne: 'einigung' }; expect(vergleich(p).gefallene).toBe(true);
   });
   it('verschweigen den Krieg auch nach einem Sturz nicht', () => {
     const [u] = schreibe(p => { krieg(1)(p); eintrag(p, 28, 'hunger', 'schwer'); }, 'sturz');

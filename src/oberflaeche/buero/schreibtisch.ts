@@ -1,7 +1,7 @@
 import { laune, LAUNEN } from '../../ansicht/stimmungsbild';
 import { BERATERIN, BLAETTER, datum, fuelle, ganzeProzent, GEGNERRAHMEN, WERKREGEL, WERKTEXTE, zitat, type Beratung, type Entscheidung, type Vergleichszeile } from '../../schnittstelle';
 import { istNachricht } from '../titelblatt';
-import { bild, ganz, h, inMonaten, menge, mitZeichen, nochMonate, pfeil } from './baustein';
+import { bild, ganz, h, inMonaten, mitZeichen, nochMonate, pfeil } from './baustein';
 import type { Buero, Seite } from './blatt';
 import { draengendster } from './drang';
 import { druckbild, gesicht, lampe, radio, reisszwecke, telefon } from './zeichnung';
@@ -56,7 +56,7 @@ export class Schreibtisch implements Seite {
     return h('button', { class: 'bu-ding bu-damals', 'data-merk': 'damals', 'aria-label': `Vergleich ${v.damals} und ${v.heute} öffnen`, onclick: () => this.b.schlageAuf('presse') },
       h('span', { class: 'bu-titel' }, `${v.damals} und heute`),
       am ? h('span', { class: 'bu-still' }, `Hier hängt bald der Vergleich. Noch ist ${AMTSANTRITT}, und alles liegt vor dir.`)
-        : h('span', { class: 'bu-gegen' }, ...auffaellig(v.zeilen, 7).flatMap(z => [h('i', {}, z.name), h('span', {}, menge(z.damals, z.mio)), h('b', { class: z.besser === null ? '' : z.besser ? 'ja' : 'nein' }, `${menge(z.heute, z.mio)}${z.besser === null ? '' : z.besser ? ' ✓' : ' ✗'}`)])));
+        : h('span', { class: 'bu-gegen' }, ...auffaellig(v.zeilen, 7).flatMap(z => [h('i', {}, z.name), h('span', {}, ganz(z.damals)), h('b', { class: z.besser === null ? '' : z.besser ? 'ja' : 'nein' }, `${ganz(z.heute)}${z.besser === null ? '' : z.besser ? ' ✓' : ' ✗'}`)])));
   }
 
   private kalender(): HTMLElement {
