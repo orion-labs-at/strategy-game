@@ -1968,12 +1968,12 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 
 **Zeitplan** bei einem Ja in Monat 47 und gleichem Fordern: Streit in 49, Mobilmachung 54, Ultimatum 57, Krieg 57 oder 58, Ende im Mittel 65, Wahl 78.
 
-**Gemessen** an 221 Partien je Reihe, Startwerte 3 200 000 + 617 · i für i von 0 bis 223, drei verloren schon die erste Wahl. Gespielt wird mit Kabinett, einmal im Monat dem Rat der Beraterin und dem Fernsehturm. Verglichen wird das Ergebnis der zweiten Wahl mit derselben Partie und einem Nein zur Armee, ein Sturz zählt als 0. An diesen Startwerten wurde nur eine Zahl gestellt: Die Übergabe brachte 3 Punkte und bringt jetzt 2.
+**Gemessen** an 221 Partien je Reihe, Startwerte 3 200 000 + 617 · i für i von 0 bis 223, drei verloren schon die erste Wahl. Gespielt wird mit Kabinett, einmal im Monat dem Rat der Beraterin und dem Fernsehturm. Verglichen wird das Ergebnis der zweiten Wahl mit derselben Partie und einem Nein zur Armee, ein Sturz zählt als 0. An diesen Startwerten wurde nur eine Zahl gestellt: Die Übergabe brachte 3 Punkte und bringt jetzt 2. Damals führte Reden noch nirgendwohin. Was die Einigung daran ändert, steht in der Nachmessung darunter.
 
 | Spielweise, Ja in Monat 35 bis 48 | Zweite Wahl gewonnen | Punkte gegen Nein | Ausgang |
 |---|---|---|---|
 | Nein zur Armee | 112, das sind 51 % | | |
-| Nur reden | 98, 44 % | −2,2 | kein Krieg |
+| Nur reden, noch ohne Einigung | 98, 44 % | −2,2 | kein Krieg |
 | Zahlen | 132, 60 % | +0,3 | 221 freigekauft |
 | Fordern, nach der Mobilmachung nachgeben | 108, 49 % | −0,9 | 219 Verträge |
 | Fordern, beim Ultimatum unterschreiben | 112, 51 % | −1,0 | 219 Verträge |
@@ -1985,18 +1985,34 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 
 | Spielweise, Ja gleich nach dem Sieg | Zweite Wahl gewonnen | Punkte gegen Nein |
 |---|---|---|
-| Nur reden | 119, 54 % | +0,1 |
+| Nur reden, noch ohne Einigung | 119, 54 % | +0,1 |
 | Zahlen | 141, 64 % | +2,0 |
 | Gleich fordern, 10 gegen 10, ohne und mit Aufträgen | 113 und 122, 51 und 55 % | −0,6 und +0,2 |
 | Fordern ab der zweiten Division, 12 gegen 10, ohne und mit Aufträgen | 146 und 155, 66 und 70 % | +2,4 und +3,7 |
 | Fordern ab der zweiten Division, Reservisten | 151, 68 % | +2,5 |
 
 - **Gegenprobe zur Übergabe:** An 111 Partien, an denen nichts gestellt wurde (i von 224 bis 335), gewann sie 68 zweite Wahlen nach einem Ja in Monat 35 bis 48 und 68 nach einem frühen Ja, je 61 %. Mit 3 Punkten waren es an den ersten 221 Partien nach einem frühen Ja 165, also 75 %
-- **Kein Weg ist immer der beste.** Unter acht Wegen mit Ja in Monat 35 bis 48 war am häufigsten, in 44 von 221 Partien, der Krieg 10 gegen 10 mit Aufträgen vorn, dann der mit 12 gegen 10 mit 42, Zahlen mit 38, die Übergabe mit 32 und das Nein mit 28. Nur reden lag viermal vorn
+- **Kein Weg ist immer der beste.** Unter acht Wegen mit Ja in Monat 35 bis 48 war am häufigsten, in 44 von 221 Partien, der Krieg 10 gegen 10 mit Aufträgen vorn, dann der mit 12 gegen 10 mit 42, Zahlen mit 38, die Übergabe mit 32 und das Nein mit 28. Nur reden lag viermal vorn, nach der Nachmessung in 19 von 159 Partien
 - **Was ein Ende ausmacht,** über alle Kriege mit frühem und spätem Ja: ein Sieg 4,6 Punkte mehr als das Nein, ein Teilerfolg 1,6 mehr, ein Waffenstillstand 0,6 weniger, eine Niederlage 7,0 weniger
 - **Eine Niederlage kündigt sich an:** In allen 101 Niederlagen nach einem Ja in Monat 35 bis 48 stand der Kriegswille vorher unter 50, in der Mitte fünf Monate lang, mindestens drei Wochen
 - **Rechtzeitig:** Jeder der 219 Kriege nach gleichem Fordern war vor dem Wahltag zu Ende, mit 12 gegen 10 waren es 211 von 212. Die Kasse fiel nie unter 0. Was die Karte bei „Fordern“ für den nächsten Schritt nannte, kam in allen 438 Fällen genau in diesem Monat. Bei „Zahlen“ rechnet sie Divisionen mit, für die gerade das Geld fehlt, denn jede verlängert den Streit: In 194 von 221 Partien stimmte der Monat genau, sonst war es ein bis drei Monate früher vorbei, nie später
-- **Nah am Rand:** An den ersten 112 Partien allein lagen Nachgeben und Unterschreiben bei 45 % und Reden bei 40 %. So kleine Unterschiede können bei 112 Partien Zufall sein, deshalb wurde verdoppelt und nicht gestellt. Reden bleibt auch danach der schwächste Weg
+- **Nah am Rand:** An den ersten 112 Partien allein lagen Nachgeben und Unterschreiben bei 45 % und Reden bei 40 %. So kleine Unterschiede können bei 112 Partien Zufall sein, deshalb wurde verdoppelt und nicht gestellt. Reden blieb auch danach der schwächste Weg, deshalb gibt es jetzt die Einigung
+
+**Nachmessung mit der Einigung** an 159 Partien je Reihe, Startwerte 3 500 000 + 617 · i für i von 0 bis 159, eine verlor schon die erste Wahl. Ja in Monat 35 bis 48, sonst wie oben. Hinter den Punkten steht der Standardfehler, der Anteil gewonnener Wahlen schwankt bei so vielen Partien um etwa 4 Prozentpunkte.
+
+| Spielweise | Zweite Wahl gewonnen | Punkte gegen Nein |
+|---|---|---|
+| Nein zur Armee | 93, das sind 58 % | |
+| Nur reden, ohne Einigung | 85, 53 % | −1,1 ± 0,7 |
+| Nur reden, Einigung nach 18 Monaten | 98, 62 % | +0,1 ± 0,7 |
+| Zahlen | 106, 67 % | +1,2 ± 0,6 |
+| Fordern, nach der Mobilmachung nachgeben | 86, 54 % | −1,4 ± 0,7 |
+| Fordern, beim Ultimatum unterschreiben | 90, 57 % | −1,0 ± 0,6 |
+| Gleich fordern, 10 gegen 10, General führt | 88, 55 % | −1,1 ± 0,8 |
+| Dasselbe mit Aufträgen | 94, 59 % | −1,3 ± 0,8 |
+| Fordern ab der zweiten Division, Reservisten | 102, 64 % | +0,7 ± 0,7 |
+
+Die Einigung kam in allen 159 Partien, meist in Monat 67 oder 68, also ein knappes Jahr vor der Wahl. Gestellt wurden an diesen Startwerten zwei Zahlen: die Dauer (12, 18 und 24 Monate brachten mit 2 Punkten Stimmung 65, 64 und 60 %) und die Stimmung (2, 1 und 0 Punkte brachten bei 18 Monaten 64, 62 und 58 %). Gewählt sind 18 Monate und 1 Punkt. Reden liegt damit zwischen Nachgeben und Zahlen. Nach einem Ja gleich nach dem Sieg wurde die Einigung nicht gemessen.
 
 **Dreiwasser selbst geführt, mitten in der Partie.** Dieselben 221 Partien, verzweigt erst dort, wo die Frage kommt. Gut geführt heißt: durch die Speicher, mit Feuerschutz.
 
