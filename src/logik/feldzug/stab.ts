@@ -38,7 +38,7 @@ export function weise(f: Feldzug, b: Feldzugbefehl): Ergebnis {
       f.wartet[b.ort] = f.takt + wochen(FUEHRUNG.warte); return JA;
     }
     case 'antwort': {
-      const q = f.offen, a = q?.id === b.frage ? antworten(f, 0, q) : null, z = b.ziele;
+      const q = f.offen, a = q && q.id === b.frage ? antworten(f, 0, q) : null, z = b.ziele;
       if (!q || !a?.wahl.length) return nein('Das hat sich schon erledigt.');
       if (!a.wahl.includes(b.wahl)) return nein('Das steht nicht zur Wahl.');
       if (z && (!z.length || z.length > FRIEDEN.hoechstens || new Set(z).size < z.length || z.some(id => !KRIEGSZIELE.some(x => x.id === id && x.seite === 0)))) return nein(`Wähl ein bis ${['', '', 'zwei', 'drei'][FRIEDEN.hoechstens]} Ziele.`);

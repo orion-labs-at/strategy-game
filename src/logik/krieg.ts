@@ -1,5 +1,5 @@
 /* Der Krieg in der Partie: Zustand, Feldzug und was Land und Leute davon spüren. Was sich von Monat zu Monat tut, steht in streit.ts. */
-import { KASSEN, MENSCHEN, WILLE, ZEIT } from '../werte/feldzug';
+import { MENSCHEN, WILLE, ZEIT } from '../werte/feldzug';
 import { HEIMAT, STREIT, ZOLL, type Kriegsausgang } from '../werte/krieg';
 import { SPIELER } from '../werte/staaten';
 import { STREITGRUENDE as G, STREITNEIN } from '../werte/streittexte';
@@ -39,10 +39,10 @@ export const kriegszeit = (p: Partie): boolean => !!feldzugVon(p) || ['mobil', '
 
 /* ---------- Was Land und Leute davon spüren ---------- */
 
-/** Was Streit und Zoll im Monat kosten, ohne die Kriegskasse */
+/** Was Streit und Zoll im Monat kosten, ohne die Kriegskasse. Fängt es von vorn an, gilt der alte Vertrag nicht mehr: Niemand zahlt doppelt. */
 export const streitkosten = (p: Partie): number => {
   const { vorlauf: v, ende: e } = p.krieg ?? {}, m = monat(p);
-  return (v && (v.stufe === 'ruhe' || v.stufe === 'spannung') ? STREIT.kurse[v.kurs].geld : 0) + (e?.zoll && e.monat < m && m <= e.zoll.bis ? e.zoll.geld : 0);
+  return (v && (v.stufe === 'ruhe' || v.stufe === 'spannung') ? STREIT.kurse[v.kurs].geld : 0) + (!v && e?.zoll && e.monat < m && m <= e.zoll.bis ? e.zoll.geld : 0);
 };
 /** Wie ein großes Werk zählt auch ein Kriegsende bis zum nächsten Wahltag. Ein Ende aus einer Zeit, in der es noch keine Folgen gab, bleibt ohne: Es kennt keine Heimkehrer. */
 const wirktNoch = (p: Partie, e: Kriegsende): boolean => (!!e.ohne || e.heimkehrer.length > 0) && e.monat > (p.staaten[SPIELER].politik.letzteWahl?.monat ?? -1) && monat(p) <= e.monat + HEIMAT.monate;
@@ -102,7 +102,7 @@ export function fuehreKrieg(p: Partie, b: Kriegsbefehl): Ergebnis {
   if (!k || !f) return nein('Es ist kein Krieg.');
   if (b.art !== 'kasse') return mitFolgen(p, f, () => weise(f, b));
   if (f.frieden) return nein('Der Krieg ist vorbei.');
-  if (!KASSEN[b.stufe]) return nein('Diese Stufe gibt es nicht.');
+  if (![0, 1, 2].includes(b.stufe)) return nein('Diese Stufe gibt es nicht.');
   stelleKasse(k, b.stufe); return JA;
 }
 /** Ein Schritt der Partie ist ein Schritt des Kriegs. */

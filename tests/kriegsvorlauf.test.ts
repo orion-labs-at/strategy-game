@@ -92,6 +92,16 @@ describe('Mobilmachung und Ultimatum', () => {
       warte(p, 1); expect(streitkosten(p)).toBe(z.geld); s.politik.wahl = 999; p.takt = (m + STREIT.wieder - 1) * JE; warte(p, 0.5); expect(p.krieg!.vorlauf).toBeUndefined(); warte(p, 1); expect(p.krieg!.vorlauf).toMatchObject({ kurs: 'reden', frage: 'zwischenland' });
     }
   });
+  it('fängt es nach einem Vertrag über vier Jahre wieder an, zahlt niemand den alten Zoll und den neuen Kurs zugleich', () => {
+    const [p] = imStreit('fordern'); bis(p, q => stufe(q) === 'ultimatum'); befiehl(p, { art: 'ultimatum', wahl: 'vertrag' }); const e = p.krieg!.ende!, v = { ...imStreit()[0].krieg!.vorlauf! };
+    expect(e.zoll!.bis).toBe(e.monat + STREIT.wieder); p.takt = e.zoll!.bis * JE + 1; expect(streitkosten(p)).toBe(ZOLL.ultimatum.geld); p.krieg!.vorlauf = v; expect(streitkosten(p)).toBe(STREIT.kurse.reden.geld);
+  });
+  it('unsinnige Befehle werden abgelehnt und ändern nichts', () => {
+    const [p] = imStreit('fordern'), nie = (q: Partie, befehl: unknown) => { const vorher = alsText(q); expect(befiehl(q, befehl as Kriegsbefehl)).toEqual({ ok: false, grund: expect.any(String) }); expect(alsText(q)).toBe(vorher); };
+    nie(p, { art: 'mobil', wahl: 'beobachten' }); bis(p, q => stufe(q) === 'mobil'); expect(befiehl(p, { art: 'mobil', wahl: 'beobachten' }).ok).toBe(true); nie(p, { art: 'mobil', wahl: 'beobachten' });
+    const [q] = imKrieg(); for (const stufe of ['1', 'normal', 3, undefined, null]) nie(q, { art: 'kasse', stufe }); nie(q, { art: 'antwort', wahl: 'halten' });
+    antworte(q); expect(kriegsfrage(q)).toBeNull(); for (const frage of [undefined, 'kriegsrat', 'frieden']) nie(q, { art: 'antwort', frage, wahl: 'halten' }); expect(geladen(q).krieg).toEqual(q.krieg);
+  });
   it('läuft die Frist ab, ist Krieg, mit den Verbänden, die dann dastehen', () => { const [p, s] = imStreit('fordern'); bis(p, q => stufe(q) === 'ultimatum'); warte(p, STREIT.frist + 0.1); const f = feldzugVon(p)!; expect(f.verbaende.filter(v => v.seite === 0)).toHaveLength(4 * s.wehr!.divisionen + 2); expect(f.verbaende.filter(v => v.seite === 1)).toHaveLength(STREIT.hoechstens); expect(p.krieg!.vorlauf).toBeUndefined(); });
 });
 

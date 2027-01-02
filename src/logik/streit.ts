@@ -87,7 +87,7 @@ export function befiehlKrieg(p: Partie, b: Kriegsbefehl): Ergebnis {
       v.kurs = b.kurs; delete v.frage; return JA;
     case 'mobil':
       if (v?.stufe !== 'mobil') return vorbei;
-      if (b.wahl === 'reserve') { const e = rufeReserve(p, s, v); if (!e.ok) return e; } else if (b.wahl === 'nachgeben') { unterschreibe(p, s, 'nachgeben'); return JA; } else if (b.wahl !== 'beobachten') return nein(N.antwort);
+      if (b.wahl === 'reserve') { const e = rufeReserve(p, s, v); if (!e.ok) return e; } else if (b.wahl === 'nachgeben') { unterschreibe(p, s, 'nachgeben'); return JA; } else if (b.wahl !== 'beobachten') return nein(N.antwort); else if (!v.frage) return vorbei;
       delete v.frage; return JA;
     case 'ultimatum':
       if (v?.stufe !== 'ultimatum') return vorbei;
