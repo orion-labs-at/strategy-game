@@ -103,7 +103,8 @@ const wort = (n: number, eins: string): string => n === 1 ? eins : n ? punkte(n)
 /** Was jede Quelle über diese Amtszeit weiß, das Beste zuerst */
 const QUELLEN: Record<Quelle, (z: Zeitraum, w: Urteilswerte) => Omit<Grund, 'id'>[]> = {
   sturm: z => z.ende === 'sturz' ? [am(z.bis, GRUENDE.sturm, 'schlecht')] : [],
-  rueckhalt: z => [ende(z, fuelle(GRUENDE.rueckhalt, { n: ganzeProzent(z.b.zustimmung) }), z.b.zustimmung < WAHL.noetig ? 'schlecht' : 'gut')],
+  // Oben auf der Seite steht das Wahlergebnis. Zeigt die Stimmung im Land in die andere Richtung, schweigt sie.
+  rueckhalt: z => z.ende !== 'sturz' && z.b.zustimmung < WAHL.noetig !== (z.ende === 'abwahl') ? [] : [ende(z, fuelle(GRUENDE.rueckhalt, { n: ganzeProzent(z.b.zustimmung) }), z.b.zustimmung < WAHL.noetig ? 'schlecht' : 'gut')],
   wahl: z => z.ende === 'abwahl' ? [am(z.bis, fuelle(GRUENDE.wahl, { p: zehntelProzent(z.anteil).toFixed(1).replace('.', ',') }), 'schlecht')] : [],
   krieg: z => kriege(z).map(k => am(k.monat, GRUENDE.krieg[k.wie], k.wie === 'gewonnen' || k.wie === 'teilerfolg' ? 'gut' : 'schlecht')),
   opfer: z => kriege(z).flatMap(({ ende: e, monat }) => {

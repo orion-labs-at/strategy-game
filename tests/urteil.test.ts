@@ -129,6 +129,11 @@ describe('Die Gründe', () => {
     // Endet ein späterer Streit ohne einen Schuss, stehen die Gefallenen des ersten Krieges trotzdem noch da.
     const p = lade(START); krieg(0)(p); p.krieg!.stein = { seit: 40, gefallen: [1, 1], zivil: 0 }; p.krieg!.ende = { ...p.krieg!.ende!, friede: null, ohne: 'einigung' }; expect(vergleich(p).gefallene).toBe(true);
   });
+  it('nennen keine Zustimmung, die dem Wahlergebnis darüber widerspricht', () => {
+    // Die Stimmung im Land liegt unter der Hälfte, die Wahl ging trotzdem gut aus.
+    const steht = (art: 'sieg' | 'abwahl') => { const [u] = schreibe((p, s) => { krieg(-1)(p); s.politik.zustimmung = 47.6; }, art); expect(u.bestand.zustimmung).toBeLessThan(WAHL.noetig); return u.gruende.some(x => x.text.startsWith('Die Zustimmung lag')); };
+    expect([steht('sieg'), steht('abwahl')]).toEqual([false, true]);
+  });
   it('verschweigen den Krieg auch nach einem Sturz nicht', () => {
     const [u] = schreibe(p => { krieg(1)(p); eintrag(p, 28, 'hunger', 'schwer'); }, 'sturz');
     expect(u.titel).toBe('verjagt');
