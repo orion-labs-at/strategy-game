@@ -16,9 +16,9 @@ export const istNachricht = (a: { art: string }): boolean => a.art === 'entschei
 export const naechsteAusgabe = <T extends { nr: number; monat: number; art: string }>(zeitung: readonly T[], gezeigt: number, monat: number): T | undefined => { const neu = zeitung.filter(a => a.nr > gezeigt && frisch(monat)(a)); return neu.find(vomKrieg) ?? neu.find(vonGegner) ?? neu.find(a => !NUR_IM_BUERO.includes(a.art)); };
 
 /** Was in einer ruhigen Partie noch an den Rand darf. `SOFORT` wartet nicht auf den Abstand, und bei „Wenig“ kommt nur noch das. Eine Entscheidung zählt, wenn sie von dir ist. */
-const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna'];
-/** Das gibt es je Streit und je Krieg nur einmal. Hielte es den Abstand ein, fiele es oft aus. */
-const EINMAL = ['kriegZug', 'kriegHeimkehr', 'kriegGedenken', 'waagehaus'];
+const SOFORT = ['wahlGewonnen', 'wahlVerloren', 'neuanfang', 'gegnerAntritt', 'ministerRuecktritt'], NOT = ['hunger', 'kaelte'], GROSS = ['gesetz', 'duellGut', 'duellOffen', 'duellSchlecht', 'duellAbsage', 'streik', 'streikBauern', 'ministerEntlassen', 'interna', 'kriegHeimkehr'];
+/** Das gibt es je Streit und je Krieg nur einmal. Hielte es den Abstand ein, fiele es oft aus. Von den Heimkehrern erzählt im selben Monat schon ein Minister. */
+const EINMAL = ['kriegZug', 'kriegGedenken', 'waagehaus'];
 const ABSTAND = 3;
 /** `zuletzt`: Monat der letzten großen Zeitung */
 export function grosseAusgabe<T extends { nr: number; monat: number; art: string }>(neu: readonly T[], wie: Exclude<Mitreden, 'viel'>, monat: number, zuletzt: number, eigen: (a: T) => boolean): T | undefined {

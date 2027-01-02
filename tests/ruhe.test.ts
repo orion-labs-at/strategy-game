@@ -92,7 +92,8 @@ describe('Große Zeitungen', () => {
     for (const art of ['streitSpannung', 'streitUebergabe', 'streitVertrag', 'streitEinigung', 'kriegPost']) { expect(grosseAusgabe([blatt(8, art)], 'normal', 5, -99, immer)).toBeUndefined(); expect(naechsteAusgabe([blatt(8, art), blatt(7, 'besuch')], 6, 5)?.nr, art).toBe(7); expect(naechsteAusgabe([blatt(8, art)], 7, 5)).toBeUndefined(); }
   });
   it('bringen, was es je Krieg nur einmal gibt, auch kurz nach einer anderen und vor einer Entscheidung', () => {
-    for (const art of ['kriegZug', 'kriegHeimkehr', 'kriegGedenken', 'waagehaus']) { expect(grosseAusgabe([blatt(9, 'entscheidung'), blatt(8, art)], 'normal', 5, 4, immer)?.art, art).toBe(art); expect(grosseAusgabe([blatt(9, 'hunger'), blatt(8, art)], 'normal', 5, 4, immer)?.art, art).toBe('hunger'); }
+    for (const art of ['kriegZug', 'kriegGedenken', 'waagehaus']) { expect(grosseAusgabe([blatt(9, 'entscheidung'), blatt(8, art)], 'normal', 5, 4, immer)?.art, art).toBe(art); expect(grosseAusgabe([blatt(9, 'hunger'), blatt(8, art)], 'normal', 5, 4, immer)?.art, art).toBe('hunger'); }
+    expect(grosseAusgabe([blatt(8, 'kriegHeimkehr')], 'normal', 5, 4, immer), 'davon erzählt schon ein Minister').toBeUndefined();
   });
   it('kommen nie mit einem alten Datum hinter den Kriegsblättern her', () => {
     for (const [art, spaet] of [['kriegBeginn', 1], ['friedeGut', 2], ['gesetz', 2]] as const) for (const da of [0, 1, 2, 5]) {
