@@ -1,5 +1,4 @@
-import { BEZIEHUNG, GRUNDPREIS, MARKT, VERTRAG } from '../werte/handel';
-import { WELTLAGEN, WELTLAGE_REGEL } from '../werte/ereignisse';
+import { BEZIEHUNG, GRUNDPREIS, MARKT, VERTRAG, WELTMARKT } from '../werte/handel';
 import { WAREN, WARENLISTE, type Ware } from '../werte/waren';
 import { OFFEN } from '../werte/welt';
 import { bilanz } from './bilanz';
@@ -8,8 +7,8 @@ import { monat } from './kennzahlen';
 import { melde } from './meldungen';
 import { regionenVon } from './regionen';
 import { neben, routen } from './routen';
-import type { Ergebnis, Handelsregel, Partie, Staat, Vertrag } from './typen';
-import { zufall } from './zufall';
+import type { Ergebnis, Handelsregel, Markt, Partie, Staat, Vertrag } from './typen';
+import { weltlageFuer } from './weltlage';
 
 const N = OFFEN.length;
 /** Staaten der Weltkarte. Tests stellen manchmal noch einen weiteren auf die Heimatkarte. */
@@ -27,8 +26,9 @@ export const ausgangswert = (p: Partie, a: number, b: number): number => BEZIEHU
 
 /* ---------- Regeln ---------- */
 
-export function setzeRegel(s: Staat, ware: Ware, regel: Handelsregel | null): Ergebnis {
+export function setzeRegel(p: Partie, s: Staat, ware: Ware, regel: Handelsregel | null): Ergebnis {
   if (!WAREN[ware]) return { ok: false, grund: 'Diese Ware gibt es nicht.' };
+  if (s.regeln[ware]?.art !== regel?.art) s.regelSeit[ware] = monat(p);
   if (!regel) { delete s.regeln[ware]; return { ok: true }; }
   if ((regel.art !== 'kaufen' && regel.art !== 'verkaufen') || !Number.isFinite(regel.schwelle) || !Number.isFinite(regel.preis)) return { ok: false, grund: 'Diese Regel ist ungültig.' };
   s.regeln[ware] = { art: regel.art, schwelle: Math.round(klemme(regel.schwelle, 0, MARKT.schwelleHoechstens)), preis: klemme(regel.preis, 0.3, MARKT.hoechst * 1.5) };
@@ -152,11 +152,17 @@ export function handelsmonat(p: Partie): void {
   p.angebote = p.angebote.filter(a => a.bis > m);
 
   for (const ware of WARENLISTE) markte(p, ware, staaten, wege, platz, nimmPlatz);
-  for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
+  for (let a = 0; a < staaten.length; a++) for (let b = a + 1; b < staaten.length; b++) {
     const n = p.stroeme.reduce((x, s) => x + ((s.von === a && s.an === b) || (s.von === b && s.an === a) ? s.menge : 0), 0), jetzt = beziehung(p, a, b);
     if (n && jetzt < BEZIEHUNG.durchHandelBis) aendereBeziehung(p, a, b, Math.min(BEZIEHUNG.hoechstensDurchHandel, n * BEZIEHUNG.jeHandel));
     aendereBeziehung(p, a, b, (ausgangswert(p, a, b) - jetzt) * BEZIEHUNG.rueckkehr);
   }
+}
+
+/** Hängt den neuen Preis an den Verlauf und lässt den ältesten fallen. */
+export function merkePreis(m: Markt): void {
+  m.verlauf.push(Math.round(m.preis * 100) / 100);
+  if (m.verlauf.length > WELTMARKT.verlauf) m.verlauf.shift();
 }
 
 /** Weltmarkt einer Ware: Wer am billigsten liefern kann, liefert zuerst. Danach bewegt sich der Preis. */
@@ -178,9 +184,10 @@ function markte(p: Partie, ware: Ware, staaten: Staat[], wege: ReturnType<typeof
   }
   const { kauft, verkauft } = haendler(p, ware, staaten, bietet, sucht);
   const rauf = markt.nachfrage + kauft, runter = markt.angebot * MARKT.angebotZaehlt + verkauft, druck = (rauf - runter) / Math.max(4, rauf + runter);
-  const lage = p.weltlage && WELTLAGEN[p.weltlage.nr].ware === ware ? WELTLAGEN[p.weltlage.nr].faktor : 1, ziel = ueblich * lage;
+  const lage = weltlageFuer(p, ware)?.faktor ?? 1, ziel = ueblich * lage;
   markt.vorher = preis;
   markt.preis = klemme(preis * (1 + MARKT.schritt * druck) + (ziel - preis) * (lage === 1 ? MARKT.rueckkehr : 0.18), ueblich * MARKT.tiefst, ueblich * MARKT.hoechst);
+  merkePreis(markt);
 }
 
 /** Was danach noch übrig ist oder fehlt, geht über Zwischenhändler. Alle bekommen denselben Anteil. */
@@ -203,16 +210,5 @@ function haendler(p: Partie, ware: Ware, staaten: Staat[], bietet: number[], suc
     }
   });
   return { kauft, verkauft };
-}
-
-/** Alle paar Jahre gerät der Weltmarkt durcheinander. */
-export function weltlageMonat(p: Partie): void {
-  const m = monat(p);
-  if (p.weltlage && m >= p.weltlage.bis) p.weltlage = null;
-  if (p.weltlage || m < p.weltlageAb) return;
-  const nr = Math.floor(zufall(p) * WELTLAGEN.length), w = WELTLAGEN[nr];
-  p.weltlage = { nr, bis: m + w.monate };
-  p.weltlageAb = m + w.monate + WELTLAGE_REGEL.von + Math.floor(zufall(p) * (WELTLAGE_REGEL.bis - WELTLAGE_REGEL.von));
-  for (const s of weltstaaten(p)) melde(p, s.nr, w.text, 'warnung');
 }
 

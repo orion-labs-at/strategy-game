@@ -1,22 +1,56 @@
 /** Öffentliche Seite der Spiellogik. Darstellung und Oberfläche greifen nur hierüber zu. */
 export * from './typen';
+export { ausblick, genug, reserveProblem, UEBERMACHT, verbaende, type Ausblick } from './streit';
+export { ausgangVon, feldzugVon, folgen, gabGefallene, gefallene, kriegsgruende, kriegsspanne, kriegszeit, nachspielart, nachwirkung, streitkosten, zuwachs, type Krieg, type Kriegsbefehl, type Kriegsende, type Kurs, type Streitfrage, type Vorlauf } from './krieg';
 export { neuePartie, fuehreAus, schritt, profilProblem, profilVon, VERSION } from './partie';
 export { alsText, ausText, type Ladeergebnis } from './spielstand';
-export { pruefeBau, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';
+export { erstattung, landBaut, pruefeBau, stadtruinen, type Stadtruinen, neuland, standortProblem, ertragAuf, abrissProblem, fehlt, type Bauvorschau, type Neuland } from './bauen';
+export { bezirkslage, hausstufe, lebensstandard, raumVon, type Bezirkslage } from './bezirke';
 export { landflaeche } from './gebiet';
-export { haltungen, istErfuellt, noetig, politikTempo, wirkung, wunsch, type Haltung } from './politik';
+export { stadtBei, stadtlagen, STAEDTE, type Stadtlage } from './szenario';
+export { arbeitsfaehig, gesetzfaktor, monatsfaktor, schritteProMonat, sekundenProMonat } from './zeit';
+export { STEUERTHEMA, amWahltag, buendle, duellprobe, duellrunde, duellstand, duellSteht, duelltexte, duellwirkung, faelltAus, geflunkert, gegenlauf, gegnerkosten, hofbezirk, istBelegt, istErledigt, istSorge, istStation, istVomTisch, istVon, landesecho, missstaende, missstand, mitbringsel, ofenvorrat, redengrund, schonWieder, stichwort, vorwurfsgrund, zuHalbieren, type Duellausgang } from './gegner';
+export { wortGilt } from './wort';
+export { antragProblem, haltungen, istErfuellt, noetig, politikTempo, streikgefahr, versprechenProblem, versprechenStand, wahlredeOffen, wahlversprechen, wirkung, wortfolgen, wunsch, imWahlkampf, type Haltung, type Wortfolgen } from './politik';
+export { ausgabensumme, giltJetzt, gewinnbremse, kauflaune, laufendeAusgaben, saldo, steuereinnahme, steuerfolgen, steuerlaune, steuerProblem, steuersumme, type Steuerfolgen } from './haushalt';
+export { dringendstes, erstLaeden, kommtAn, landesanteil, landesgruende, type Landesgrund, neuerBezirk, streikt, muedigkeit, ursachen, wunschstand, type Wunschstand, type Problem, type Ursache, type Ursachen } from './stimmung';
+export { besuchProblem, besuchswirkung, ganzeProzent, neuanfang, umfrage, umsturzIn, wahlaussicht, zehntelProzent, type Umfrage, type Wahlaussicht } from './wahl';
+export { offenesWort, prognose, teuerster, wahlstand, wunschpreis, type Wahlstand, type Wahlsorge } from './wahlsorge';
 export {
-  arbeitskraefte, arbeitstempo, betriebstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, wohnraum, type Lage,
+  arbeitskraefte, arbeitstempo, baukosten, besetzungsauskunft, betriebstempo, besetzung, datum, eintraege, gebaeudeVon, ladungText, lage, monat, rundweg, stellen, umfeld, wegauskunft, wohnraum,
+  type Besetzungsauskunft, type Lage, type Umfeld, type Wegauskunft,
 } from './kennzahlen';
+export { bandfrist, laufendesWerk, quadrat, STUFENMONATE, werkbezirk, werkplatz, werkProblem, werkrat, werkrate, werkstadt, werkstoff, werkstufe, werktitel, werkwahlProblem } from './amtszeit';
+export { armeeProblem, divisionProblem, kasernenbau, setzeDivisionen, soldaten, sold, wehrkosten, wehrwahl, westenProblem, westmaechte, type Westgrund } from './wehr';
 export { spalte, zeile, feldAuf, aufKarte, abstand, umkreis, FELDER } from './felder';
 export { anzahl, tempoVon } from './kennzahlen';
 export { weltform, seewege, type Weltform, type Seeweg } from './weltform';
 export { hauptstadt, istHauptstadt, projektHindernis, projektwerte, regionenVon, regionErtrag, fehltDafuer } from './regionen';
-export { strom, type Stromlage } from './strom';
+export { kraftwerke, strom, stromsorge, stromzustand, type Stromlage } from './strom';
 export { routen, neben, type Route } from './routen';
 export { bilanz } from './bilanz';
+export { reichtText, vorratslage, vorschau, winterluecke, winterNah, type Vorratslage, type Vorschau, type Zustand } from './versorgung';
 export { beziehung, bewerteVertrag, sindNachbarn, vertragProblem, vertraegeVon, vertragsfluss, weltstaaten } from './handel';
+export { einkaufspreis, marktgrenze, preisziel, verkaufspreis } from './weltmarkt';
+export { duerre, konjunktur, weltlageFuer, type Konjunktur } from './weltlage';
 export { rat, handelsrat, type Vorschlag } from './rat';
-export { punkte, rangliste, zielauswahl, zielFortschritt } from './rang';
-export { wahlProblem } from './ereignisse';
-export { besterPlatz } from './bauplatz';
+export { landrat } from './landrat';
+export { punkte, rangliste, zielaussicht, zielauswahl, zielFortschritt, type Zielaussicht } from './rang';
+export { bekannte, erinnerung, gunst, reifung, stadtIn, vorbei, vorfalltext, wahlProblem, wahlwert, zeugensatz } from './ereignisse';
+export { biergaerten, nachspielIn, rakete, riesenzwerg, schnapsfolgen, schnapsProblem, schnapstermin, type Rakete, type Riesenzwerg } from './schnapsideen';
+export { besetzte, entlassungsfolgen, handVon, istSitzung, kabinettVon, letzterBesuch, ministerVon, nameVon, antworttreue, ruecklage, sitzungOffen, treuewert, vertretungen, type Entlassungsfolgen, type Vertretung } from './treue';
+export { amtVon, bewerber, eigenerStil, ernennungsProblem, fragtNebenbei, nochDeine, staedteBeimMinister, stilfrageOffen, vorhaben, type Vorhaben } from './kabinett';
+export { aktenrat, freiePlaetze, fuersprache, reihung } from './akten';
+export { anlass, istThema, themenplan } from './themen';
+export { dauersaldo } from './landrat';
+export { angebote, aufgabentext, auftragsproblem, baldZuSpaet, bringt, dringlich, geschafft, kasseVoll, rueckstand, schaetze, type Auftragsangebot, type Schaetzung } from './auftraege';
+export { hausstil, innenstadtBauten, innenstadtProblem, offeneStaedte, stadtgesicht, type Stadtgesicht } from './innenstadt';
+export { aerger, jahreswetter, lagewerte, type Jahreswetter } from './lagewerte';
+export { bestand } from './chronik';
+export { briefProblem } from './leserbriefe';
+export { briefschreiber, buerger, type Buerger } from './buerger';
+export { waehleAus, wuerfel } from './zufall';
+export { besterPlatz, imBau } from './bauplatz';
+export { darfScherzen, hatVerein, imKrieg, inNot, wiederRuhigAb } from './scherz';
+export { briefVon, buendnisVon, fahrplan, gegnerVon, groesse, hoehepunktVon, imStreit, laufende, vereinsort, zulauf } from './vereine';
+export { bekanntmachung, druckt, nachrichtGehtVor, radioart, rauchbezirk, registerzeilen, spruch, streikbezirk, titel } from './verzierung';

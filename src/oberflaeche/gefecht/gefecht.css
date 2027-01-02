@@ -1,0 +1,96 @@
+/*
+ * Das Gefecht liegt über der ganzen Seite. Leder und Messing wie in der Partie, Schriftstücke aus Papier.
+ * Du bist blau mit Quadrat, der Gegner orange mit Raute. Oben 64 Bildpunkte Kopf, links die Verbände, rechts der Funk, unten Befehle und Zeit, rechts unten die kleine Karte.
+ */
+.gefecht { --wir: #3d78ad; --wir-hell: #8cc0ee; --die: #dc7f26; --die-hell: #ffb25e; --leder: linear-gradient(#22312f, #1a2827); --wahl: #ffd84a; --zeit: 3.2rem; position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.gefecht > * { pointer-events: auto; }
+.gfeld { position: absolute; inset: 0; background: #24352f; touch-action: none; }
+.gfeld canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gfeld.trifft { cursor: pointer; } .gfeld.zielt { cursor: crosshair; } .gfeld.zieht { cursor: grabbing; }
+
+/* ---------- Kopf ---------- */
+.gkopf { position: absolute; inset: 0 0 auto; height: 64px; display: flex; align-items: center; gap: 1.2rem; padding: 0 1.2rem; background: var(--leder); border-bottom: 2px solid var(--messing); box-shadow: 0 2px 0 var(--pult-kante), 0 6px 18px rgba(0, 0, 0, 0.35); }
+.gkopf .titel { white-space: nowrap; } .gkopf .titel b { display: block; font-size: 1.8rem; line-height: 1.1; } .gkopf .titel small { color: var(--gelb); font-size: 1.35rem; }
+.gviertel { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; }
+.vt { container-type: inline-size; min-width: 0; padding: 0.4rem 0.8rem 0.6rem; text-align: left; background: #16211f; border: 1px solid #0f1716; border-radius: 5px; } .vt:hover { background: #1e2d2a; }
+.vt > span:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; font-size: 1.4rem; line-height: 1.25; white-space: nowrap; } .vt b { overflow: hidden; text-overflow: ellipsis; } .vt small { flex: none; color: var(--leise); font-size: 1.2rem; } .vt small u { text-decoration: none; }
+.vt.wir small u { color: var(--wir-hell); } .vt.die small u { color: var(--die-hell); } .vt.offen { border-color: var(--gelb); } .vt.offen small { color: var(--text); }
+.vt.wankt { border-color: var(--rot); outline: 2px solid var(--rot); animation: wankt 0.5s 6 alternate ease-in-out; } .vt.wankt small::before { content: '! '; color: var(--rot); font-weight: 700; } @keyframes wankt { from { background: #16211f; } to { background: #55281f; } }
+.vt .zielwort { margin-left: 0.6rem; padding: 0 0.5rem; border: 1px solid var(--gelb); border-radius: 3px; color: var(--gelb); font: 600 1.1rem var(--schrift); }
+.vt .stand { position: relative; display: block; height: 0.9rem; margin-top: 0.3rem; border-radius: 2px; overflow: hidden; background: repeating-linear-gradient(135deg, #d27a2c 0 5px, #b9651f 5px 8px); }
+.vt .stand i { position: absolute; inset: 0 auto 0 0; background: #4f8fca; transition: width 0.3s; } .vt .stand u { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #fff8e6; transition: left 0.3s; }
+.guhr { text-align: right; line-height: 1.1; } .guhr small { display: block; color: var(--leise); font-size: 1.2rem; } .guhr b { font-size: 2.2rem; font-variant-numeric: tabular-nums; }
+.gtempo { display: flex; gap: 0.4rem; } .gkopf .taste { min-width: 3.8rem; min-height: 3.8rem; padding: 0 0.8rem; font-size: 1.5rem; } .gkopf .taste:active { margin-top: 0; }
+.gpause { position: absolute; top: calc(100% + 13px); left: 50%; transform: translateX(-50%); padding: 5px 16px; background: var(--gelb); color: #221c10; border-radius: 4px; font-weight: 700; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); white-space: nowrap; pointer-events: none; }
+
+/* ---------- Verbände ---------- */
+.guhr.eilt b { padding: 0 0.6rem; background: var(--wahl); color: #1b1a16; } .guhr.eilt small { color: var(--text); }
+.gefecht .verbaende { position: absolute; left: 1.2rem; top: calc(64px + 1.2rem); width: 25rem; display: grid; gap: 0.4rem; pointer-events: none; } .verbaende > * { pointer-events: auto; }
+.verbaende h2 { font-size: 1.3rem; color: var(--wahl); text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+.verband { display: grid; grid-template-columns: 3.4rem 1fr 6rem 2.6rem; align-items: center; gap: 0.7rem; min-height: 4.2rem; padding: 0.4rem 0.8rem 0.4rem 0.5rem; text-align: left; background: rgba(28, 43, 42, 0.95); border: 1px solid var(--pult-kante); border-left: 4px solid var(--wir); border-radius: 4px; }
+button.verband:hover { background: #2a3f3d; } .verband.an { outline: 2px solid var(--wahl); background: #2a3f3d; }
+.gefecht .gart { display: block; width: 3.4rem; padding: 0.5rem; background: var(--wir); border-radius: 3px; color: #fff8e6; }
+.verband .was { min-width: 0; } .verband .was b { display: block; font-size: 1.45rem; line-height: 1.15; } .verband .was small { display: block; overflow: hidden; color: var(--leise); font-size: 1.2rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.verband.feuer .was small::before { content: '✹ '; color: var(--rot); } .verband .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.verband.weg { grid-template-columns: 3.4rem 1fr; opacity: 0.72; border-left-color: var(--linie); } .verband.weg .gart { background: #4c5a57; } .verband.sperre { grid-template-columns: 3.4rem 1fr; border-left-color: var(--messing); } .verband.sperre .gart { background: #6d5a2c; }
+.gkraft { display: grid; grid-template-columns: auto 1fr 2.6rem; align-items: center; gap: 0.7rem; margin: 0; padding: 0.3rem 0.8rem; background: rgba(28, 43, 42, 0.95); border: 1px solid var(--pult-kante); font-size: 1.3rem; } .gkraft small { color: var(--leise); font-size: 1.2rem; } .gkraft b { text-align: right; font-variant-numeric: tabular-nums; }
+.gkraft span { position: relative; display: block; height: 1rem; background: rgba(240, 234, 217, 0.18); } .gkraft i { display: block; height: 100%; background: var(--text); transition: width 0.3s; } .gkraft u { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 3px; margin-left: -1.5px; background: var(--rot); outline: 1px solid #16211f; } .gkraft.knapp { border: 2px solid var(--rot); } .gkraft.knapp small::before { content: '▼ '; color: var(--rot); }
+.kraft { display: block; height: 0.8rem; background: rgba(240, 234, 217, 0.18); } .kraft i { display: block; height: 100%; background: var(--text); transition: width 0.3s; }
+.mut { position: relative; display: flex; gap: 2px; margin-top: 0.4rem; } .mut i { flex: 1; height: 0.6rem; background: rgba(240, 234, 217, 0.18); } .mut i.voll { background: var(--gelb); } .mut.wankt i.voll { background: var(--rot); } .mut u { position: absolute; right: 0; top: -0.45rem; color: var(--rot); font-size: 1.1rem; line-height: 1; text-decoration: none; }
+.general { display: flex; align-items: center; gap: 1rem; margin-top: 0.4rem; padding: 0.7rem 0.9rem; text-align: left; background: rgba(28, 43, 42, 0.95); border: 1px solid var(--pult-kante); border-radius: 4px; } .general:hover { background: #2a3f3d; } .general b { display: block; font-size: 1.4rem; } .general small { color: var(--leise); font-size: 1.2rem; line-height: 1.2; display: block; }
+.gschalter { flex: none; position: relative; width: 4rem; height: 2.2rem; background: var(--pult-kante); border: 1px solid var(--linie); border-radius: 2rem; } .gschalter::after { content: ''; position: absolute; left: 3px; top: 3px; bottom: 3px; aspect-ratio: 1; border-radius: 50%; background: var(--leise); transition: transform 0.15s; } .general.an { border-color: var(--gelb); } .general.an .gschalter { background: var(--gelb); } .general.an .gschalter::after { background: #221c10; transform: translateX(1.7rem); }
+.gefecht kbd { padding: 0 0.45rem; background: #16211f; border: 1px solid var(--linie); border-radius: 3px; color: var(--gelb); font: 600 1.15rem var(--fernschreiber); } .general kbd { margin-left: 0.6rem; }
+
+/* ---------- Funk ---------- */
+.gfunk { position: absolute; right: 1.2rem; top: calc(64px + 1.2rem); width: 27rem; display: grid; gap: 0.6rem; pointer-events: none; } .gfunk > * { pointer-events: auto; }
+.gfunk .papier { padding: 0.7rem 1rem; border: 0; border-left: 5px solid #6d9c8a; font: 600 1.3rem/1.35 var(--fernschreiber); text-align: left; } .gfunk .papier.neu { border-left-color: #c79a1f; animation: gherein 0.25s ease-out; } .gfunk small { display: block; font-weight: 400; } .gfunk button:hover { filter: brightness(1.06); }
+.gfunk .papier.schwer { border-left: 9px solid #a5291b; background-color: #f3dccf; } .gfunk .papier.schwer small::before { content: '! '; color: #a5291b; font-weight: 700; }
+@keyframes gherein { from { transform: translateX(2rem); opacity: 0; } }
+
+/* ---------- Unten ---------- */
+.gfuss { position: absolute; inset: auto 0 0; pointer-events: none; } .gfuss > * { pointer-events: auto; }
+/* Beidseits bleibt Platz für die kleine Karte. */
+.gleiste { width: max-content; max-width: calc(100vw - 354px); margin: 0 auto; pointer-events: none; } .gleiste > * { pointer-events: auto; }
+.gfuss .befehle { display: flex; align-items: stretch; gap: 0.6rem; width: max-content; max-width: calc(100vw - 354px); margin: 0 auto; padding: 0.7rem; background: var(--leder); border: 1px solid var(--pult-kante); border-bottom: 0; border-top: 2px solid var(--messing); border-radius: 6px 6px 0 0; }
+.grat { font-size: 1.45rem; line-height: 1.35; } .grat b { color: var(--wahl); }
+.gleiste .grat { display: flex; align-items: center; gap: 1.2rem; width: max-content; max-width: min(72rem, 100%); min-height: 3.6rem; margin: 0 auto 0.7rem; padding: 0.4rem 1.4rem; background: rgba(22, 33, 31, 0.93); border: 1px solid var(--linie); border-radius: 1.8rem; } .grat .taste { flex: none; min-height: 2.8rem; padding: 1px 1rem; } .grat.eilt { border: 2px solid var(--rot); } .grat.eilt b { color: var(--rot); }
+.befehle.stellt { align-items: center; gap: 1.2rem; padding: 0.9rem 1.2rem; } .stellt .grat { flex: 0 1 auto; max-width: 48rem; } .stellt .grat small { display: block; color: var(--leise); font-size: 1.25rem; } .stellt .taste { flex: none; width: auto; min-height: 4.4rem; } .stellt .taste.gross { padding: 0 2.4rem; }
+.wer { display: flex; align-items: center; gap: 0.9rem; width: 19rem; padding-right: 1rem; border-right: 1px solid var(--linie); } .wer b { display: block; font-size: 1.6rem; line-height: 1.15; } .wer small { display: -webkit-box; overflow: hidden; color: var(--leise); font-size: 1.25rem; line-height: 1.2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .wer .gart { flex: none; width: 4rem; }
+.befehl { position: relative; display: grid; justify-items: center; align-content: center; gap: 0.3rem; min-width: 10.4rem; min-height: 5.6rem; padding: 0.6rem 0.8rem; background: #2c4240; border: 1px solid var(--pult-kante); border-bottom-width: 3px; border-radius: 5px; font: 600 1.4rem var(--schrift); } .befehl:hover:not(.aus, .an) { background: var(--taste-hell); }
+.gfeder { display: block; width: 2.4rem; } .befehl kbd { position: absolute; right: 0.5rem; top: 0.4rem; } .befehl.an { background: var(--gelb); color: #221c10; } .befehl.aus { color: #8d9b94; background: #223230; } .befehl.aus kbd { color: var(--leise); }
+.gzeit { position: relative; height: var(--zeit); overflow: hidden; background: #141f1e; border-top: 2px solid var(--messing); font: 600 1.25rem/calc(var(--zeit) - 2px) var(--fernschreiber); }
+.gzeit .lauf { position: absolute; inset: 0 auto 0 0; background: #2d4a47; border-right: 3px solid var(--gelb); } .gzeit span { position: absolute; top: 0; bottom: 0; padding: 0 0.8rem; white-space: nowrap; } .gzeit .anfang { left: 0; color: var(--leise); } .gzeit .ende { right: 0; }
+.gzeit .marke { background: rgba(20, 31, 30, 0.82); border-left: 2px solid currentColor; color: #cfe0d6; } .gzeit .marke.wir { color: var(--wir-hell); } .gzeit .marke.die { color: var(--die-hell); } .gzeit em { font-style: normal; color: var(--text); }
+.gzeit .marke.links { border: 0; border-right: 2px solid currentColor; transform: translateX(-100%); } .gzeit .marke.knapp { padding: 0 0.4rem; } .gzeit .marke.knapp em { display: none; } .gzeit .marke.knapp:hover { z-index: 1; padding: 0 0.8rem 0 0.4rem; background: #141f1e; } .gzeit .marke.knapp:hover em { display: inline; }
+.glage { position: absolute; right: 1.2rem; bottom: calc(var(--zeit) + 1rem); width: 150px; height: 110px; border: 2px solid var(--messing); border-radius: 3px; box-shadow: 0 0 0 1px var(--pult-kante), 0 4px 14px rgba(0, 0, 0, 0.45); cursor: pointer; touch-action: none; }
+.gzettel { position: absolute; left: 0; top: 0; z-index: 2; max-width: 30rem; padding: 6px 12px; background: #16211f; border: 1px solid var(--rot); border-radius: 4px; font-size: 1.4rem; line-height: 1.3; pointer-events: none; }
+
+/* ---------- Schriftstücke ---------- */
+.gdecke { max-width: none; max-height: none; width: 100vw; height: 100vh; padding: 1.6rem; background: none; border: 0; color: inherit; } .gdecke[open] { display: grid; place-items: center; } .gdecke::backdrop { background: rgba(12, 18, 17, 0.6); }
+/* Am Wendepunkt liegt der Zettel unten, damit man sieht, worüber man entscheidet. */
+.gdecke:has(.frage) { place-items: end center; } .gdecke:has(.frage)::backdrop { background: rgba(12, 18, 17, 0.3); }
+.gblatt { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.4rem; width: min(112rem, 100%); max-height: calc(100vh - 3.2rem); padding: 2.4rem; overflow: auto; font-size: 1.5rem; line-height: 1.42; } .gblatt.schmal { display: block; width: min(64rem, 100%); }
+.gblatt figure { min-width: 0; align-self: center; } .gblatt canvas { display: block; width: 100%; border: 1px solid #8d7b56; box-shadow: 0 2px 8px rgba(60, 40, 20, 0.3); } .gblatt figcaption { margin-top: 0.8rem; color: var(--tinte-leise); font-size: 1.3rem; }
+.gblatt .kopfzeile { font: 600 1.3rem var(--fernschreiber); color: #6b5a3c; } .gblatt h1 { margin: 0.2rem 0 0.6rem; font: 700 3rem/1.1 var(--serifen); outline: none; } .gblatt h2 { margin: 1.4rem 0 0.4rem; font-size: 1.6rem; } .gblatt ol { padding-left: 2.2rem; } .gblatt li { margin: 0.4rem 0; }
+.gblatt .merke { margin-top: 1.2rem; padding-left: 1rem; border-left: 5px solid var(--rot-satt); } .gblatt .unten { gap: 1rem 1.2rem; margin-top: 1.8rem; } .gblatt .unten .taste { min-height: 4rem; padding: 0 1.6rem; } .gblatt .unten .haupt { padding: 0 2.4rem; }
+.gblatt .plaene { margin-top: 1.1rem; } .gblatt .plaene small { width: 100%; color: var(--tinte-leise); font-size: 1.3rem; } .gblatt .plaene .taste { padding: 3px 9px; min-height: 28px; font-size: 1.3rem; }
+.gblatt table { width: 100%; margin: 1.4rem 0 0.4rem; border-collapse: collapse; } .gblatt th[scope='row'] { text-align: left; font-weight: 600; } .gblatt td, .gblatt th[scope='col'] { text-align: right; font-variant-numeric: tabular-nums; } .gblatt :is(td, th) { padding: 0.35rem 0.2rem; } .gblatt tbody tr { border-top: 1px solid var(--linie); }
+.gblatt .ernst { margin-top: 1.2rem; padding-top: 1rem; border-top: 2px solid var(--tinte); } .gblatt .antworten { display: grid; gap: 0.8rem; margin-top: 1.6rem; }
+
+.gblatt .zaehlt { margin-top: 1rem; font-weight: 600; } .stellt .grat .zaehlt { color: var(--text); font-weight: 600; } .gblatt .aufderkarte { margin-top: 1rem; padding-left: 1rem; border-left: 5px solid #2f6496; }
+
+/* ---------- Auf der Seite ---------- */
+body.im-gefecht :is(#karte, #schilder, #oberflaeche) { visibility: hidden; } body.im-gefecht #oberflaeche * { visibility: hidden; } body.im-gefecht::after { display: none !important; }
+
+@media (max-width: 1340px) { .vt .zielwort { display: none; } .vt.ziel b::after { content: ' ★'; color: var(--gelb); } }
+/* Große Schrift auf kleinem Schirm: lieber der ganze Name und nur das Zeichen dahinter */
+@container (max-width: 17.5rem) { .vt small { font-size: 0; } .vt small u, .vt.wankt small::before { font-size: 1.25rem; } }
+@media (max-width: 1100px) {
+  .gkopf { gap: 0.8rem; padding: 0 0.8rem; } .gkopf .titel b { font-size: 1.5rem; } .gkopf .titel small { font-size: 1.25rem; } .gviertel { gap: 0.5rem; } .vt { padding: 0.4rem 0.6rem 0.6rem; } .vt > span:first-child { font-size: 1.25rem; } .vt small { font-size: 0; } .vt small u { font-size: 1.25rem; }
+  .gefecht .verbaende { width: 195px; } .verband { grid-template-columns: 2.8rem 1fr 4.2rem; gap: 0.5rem; } .verband .zahl { display: none; } .verband.an { grid-template-columns: 2.8rem 1fr 2.6rem 2.4rem; } .verband.an .zahl { display: block; } .verband .gart { width: 2.8rem; padding: 0.35rem; } .verband:is(.sperre, .weg) { grid-template-columns: 2.8rem 1fr; } .general { padding: 0.6rem; gap: 0.7rem; font-size: 1.25rem; } .general :is(kbd, small) { display: none; } .gschalter { width: 3.4rem; height: 2rem; } .general.an .gschalter::after { transform: translateX(1.3rem); }
+  .gfunk { width: 21rem; } .gfunk .papier { font-size: 1.2rem; } .gfunk .papier:not(.neu) { display: none; }
+  .gleiste, .gfuss .befehle { max-width: calc(100vw - 340px); } .gfuss .befehle:not(.stellt) { width: calc(100vw - 340px); } .gfuss .befehle { gap: 0.4rem; } .gleiste { margin-left: calc((100vw - 170px) / 2); transform: translateX(-50%); } .befehl { min-width: 0; flex: 1; padding: 0.6rem 0.4rem; font-size: 1.2rem; } .wer { width: 13rem; } .wer .gart { display: none; }
+  .gblatt { gap: 1.8rem; padding: 1.8rem; font-size: 1.4rem; }
+}
+@media (max-height: 700px) { .gblatt { padding: 1.6rem 2rem; font-size: 1.4rem; line-height: 1.36; } .gblatt h1 { font-size: 2.6rem; } .gblatt .unten { margin-top: 1.2rem; } .gblatt h2 { margin-top: 1rem; } .verband { min-height: 3.6rem; } }
+@media (prefers-reduced-motion: reduce) { .gefecht :is(i, u, .papier, .vt), .gschalter::after { animation: none !important; transition: none !important; } }

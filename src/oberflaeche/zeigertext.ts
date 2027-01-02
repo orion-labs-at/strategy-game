@@ -1,4 +1,4 @@
-import { ROHSTOFF, WAREN } from '../schnittstelle';
+import { ARMEEFELD, fuelle, ROHSTOFF, SCHNAPSORTE, WAREN, WERKREGEL } from '../schnittstelle';
 import { el } from './dom';
 import type { Leitstand } from './leitstand';
 
@@ -14,7 +14,7 @@ export class Zeigertext {
   }
 
   aktualisiere(): void {
-    const { bauTyp, probe, karte, schwebt, menue, maus } = this.leitstand, zeilen: [string, string][] = [];
+    const { bauTyp, probe, karte, schwebt, menue, maus, kurioses, kundgebung, stimmung, buehne, werke, armee } = this.leitstand, zeilen: [string, string][] = [], spruch = kurioses.amZeiger(), werk = bauTyp ? null : buehne.werkAuf(schwebt), bau = werke.find(w => w.was === werk);
     if (menue.offen || this.leitstand.lagekarte.gross) { /* nichts */ }
     else if (schwebt >= 0 && bauTyp && probe) {
       if (probe.grund) zeilen.push(['nein', probe.grund]);
@@ -27,15 +27,25 @@ export class Zeigertext {
             zeilen.push(v.erreichbar ? ['ja', `${name} wird erreichbar`] : ['achtung', `${name} liegt dort hinter Gebirge oder Wasser`]);
           }
         }
+        for (const x of this.leitstand.angebot.get(bauTyp)?.hinweise ?? []) if (!x.gut) zeilen.push(['achtung', x.text]);
         if (probe.pfad) zeilen.push(['', `Weg zum Lager: ${felder(probe.pfad.length - 1)}`]);
         if (probe.bremst) zeilen.push(['achtung', 'Weiter Weg: Der Träger wird die Arbeit bremsen.']);
         for (const s of probe.schadet) zeilen.push(['achtung', `${this.leitstand.name(s.gebaeude)} fällt von ${Math.round(s.vorher * 100)} auf ${Math.round(s.nachher * 100)} %`]);
       }
     } else if (bauTyp && maus && schwebt < 0) zeilen.push(['nein', 'Hier endet die Karte.']);
+    else if (spruch) zeilen.push(['', spruch.text], ...spruch.zusatz ? [['leise', spruch.zusatz] as [string, string]] : []);
+    else if (bau) zeilen.push(['', bau.titel], ...bau.fortschritt < 1 ? [['', `Im Bau: ${bau.stufenname}, ${bau.stufe + 1} von ${WERKREGEL.stufen}`], bau.ruht ? ['achtung', bau.ruht] : ['ja', `Fertig im ${bau.fertig}`]] as [string, string][] : [['ja', `Steht seit ${bau.fertig}`]] as [string, string][]);
+    else if (armee && !bauTyp && buehne.armeeAuf(schwebt)) zeilen.push(['', fuelle(ARMEEFELD[armee.steht].titel, { stadt: armee.stadt })]);
     else if (schwebt >= 0 && karte.bebaut[schwebt]) {
       const g = this.leitstand.lage.gebaeude.find(x => x.nr === karte.bebaut[schwebt]);
-      if (g) zeilen.push(['', g.name], [g.lage.art === 'problem' ? 'nein' : g.lage.art === 'warten' ? 'achtung' : 'ja', g.lage.text]);
-    } else if (schwebt >= 0 && karte.rohstoff[schwebt]) zeilen.push(['', karte.rohstoff[schwebt] === ROHSTOFF.erz ? 'Erzvorkommen' : 'Ölfeld']);
+      // Über das gewählte Gebäude steht schon alles in der Auskunft.
+      if (g && g.nr !== this.leitstand.auswahl) zeilen.push(['', g.name], [g.lage.art === 'problem' ? 'nein' : g.lage.art === 'warten' ? 'achtung' : 'ja', g.stufe && !g.bau ? g.lage.text.replace(/^[^:]+: /, '') : g.lage.text]);
+    } else if (schwebt >= 0 && karte.rohstoff[schwebt]) zeilen.push(['', karte.rohstoff[schwebt] === ROHSTOFF.erz ? 'Erzvorkommen' : karte.rohstoff[schwebt] === ROHSTOFF.kohle ? 'Kohlevorkommen' : 'Ölfeld']);
+    if (!bauTyp && !menue.offen && !stimmung && kundgebung && buehne.redetAuf(schwebt)) zeilen.push(['', kundgebung.blase]);
+    if (schwebt >= 0 && !bauTyp && !menue.offen) {
+      const was = buehne.schnapsAuf(schwebt);
+      if (was) zeilen.push(['', SCHNAPSORTE[was].name], ['', SCHNAPSORTE[was].text]);
+    }
 
     const neu = JSON.stringify(zeilen);
     if (neu !== this.inhalt) {

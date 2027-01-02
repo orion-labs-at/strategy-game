@@ -1,0 +1,72 @@
+/* Die Frage nach der eigenen Armee: ein gefaltetes Doppelblatt, viel Papier, große Schrift. Farben und Faser kommen von der Akte in buero.css. */
+:root section.akte.armeeblatt {
+  --linie: #cdbf9a; --leise: #5b5645;
+  position: fixed; inset: 0; z-index: 9; transform: none; margin: auto; width: min(1280px, calc(100vw - 28px)); height: min(740px, calc(100vh - 24px)); max-height: none; padding: 0;
+  border-radius: 3px; background: none; box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6); font-size: 1.45rem; line-height: 1.4;
+}
+body:has(.armeeblatt:not([hidden])) .akte-grund { position: fixed; z-index: 8; background: rgba(14, 18, 17, 0.8); }
+.ar-bogen { flex: 1; min-width: 0; display: flex; flex-direction: column; border-radius: 3px; background: linear-gradient(90deg, transparent calc(50% - 26px), rgba(90, 70, 40, 0.1) 50%, transparent calc(50% + 34px)), var(--faser), #f5efdd; }
+.armeeblatt .ar-mitte { flex: 1; display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; }
+.ar-seite { display: flex; flex-direction: column; min-width: 0; padding: 2rem 2.8rem 1.2rem; }
+.ar-kopf { display: flex; justify-content: space-between; gap: 1em; padding-bottom: 0.4em; border-bottom: 1px solid var(--linie); color: var(--leise); font-size: 1.3rem; }
+.akte.armeeblatt h2 { margin: 1.6rem 0 0.8rem; font: 700 3.5rem/1.08 var(--serifen); }
+.ar-seite h3 { padding-bottom: 0.3em; font: 700 1.6rem/1.2 var(--serifen); }
+.ar-brief { max-width: 34em; font: 1.8rem/1.45 var(--serifen); }
+.ar-stimmen { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; align-items: start; gap: 0 2.8rem; margin: 1.6rem 0 1.4rem; }
+.ar-stimmen h3 { border-bottom: 2px solid var(--tinte); }
+.akte.armeeblatt figure { display: flex; align-items: flex-start; gap: 1.2rem; width: auto; margin-top: 1.5rem; }
+.akte.armeeblatt .bu-pass { flex: none; width: 6rem; transform: none; }
+.ar-stimmen blockquote { font: italic 1.9rem/1.32 var(--serifen); }
+.ar-stimmen figcaption { margin-top: 0.25em; color: var(--leise); font-size: 1.25rem; line-height: 1.3; }
+.ar-stimmen figcaption b { color: var(--tinte); }
+.ar-westen { padding-top: 1rem; border-top: 1px solid var(--linie); }
+.ar-westen p { display: flex; align-items: center; gap: 0.5em; font-weight: 600; }
+.ar-westen svg, .ar-grund svg { flex: none; }
+.ar-waage { position: relative; height: 1rem; margin: 0.8rem 0 2.2rem; border: 1px solid #8f8058; background: #e6dcbf; }
+.ar-waage i { display: block; height: 100%; background: #2f5d1f; }
+.ar-waage.knapp i { background: repeating-linear-gradient(135deg, #9c2a1c 0 5px, #b8564a 5px 9px); }
+.ar-waage u { position: absolute; top: -0.4rem; bottom: -0.4rem; width: 2px; margin-left: -1px; background: var(--tinte); text-decoration: none; }
+.ar-waage small { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+.ar-westen ul { display: flex; flex-wrap: wrap; gap: 0.1em 1.4em; list-style: none; color: var(--leise); font-size: 1.3rem; }
+.ar-westen li b { margin-right: 0.4em; color: var(--tinte); font-variant-numeric: tabular-nums; }
+.ar-westen li b.ja { color: var(--gruenspan); } .ar-westen li b.nein { color: var(--siegel); }
+
+.ar-antworten { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 1.2rem; margin-top: 1.6rem; }
+.ar-antworten > button { position: relative; display: flex; flex-direction: column; justify-content: flex-start; gap: 0.5em; padding: 1rem 1.2rem 1.1rem; border: 1px solid #a8976a; border-bottom-width: 3px; border-radius: 4px; background: #fffaea; color: var(--tinte); text-align: left; transition: box-shadow 120ms; }
+.ar-antworten > button:hover:not(:disabled) { background: #fff; border-color: #24544a; }
+.ar-antworten strong { padding-right: 1.8em; font: 700 1.9rem/1.15 var(--serifen); }
+.ar-satz { font: italic 1.5rem/1.35 var(--serifen); color: #4b4531; }
+/* Der Punkt oben rechts sagt dasselbe wie der grüne Rahmen. */
+.ar-antworten > button:not(.gesperrt)::after { content: ''; position: absolute; right: 1rem; top: 1rem; width: 2rem; height: 2rem; border: 2px solid #8f8058; border-radius: 50%; background: #fff; color: #fff; font: 700 1.4rem/1.6rem var(--schrift); text-align: center; }
+.ar-antworten > button[aria-checked='true'] { border-color: #24544a; background: #fff; box-shadow: 0 0 0 3px #24544a; }
+.ar-antworten > button[aria-checked='true']::after { content: '✓'; border-color: #24544a; background: #24544a; }
+.ar-antworten > .gesperrt { background: transparent; border-style: dashed; border-bottom-width: 1px; }
+.ar-antworten > .gesperrt > :is(strong, .ar-satz) { opacity: 0.65; }
+.ar-grund { display: flex; gap: 0.5em; color: var(--siegel); font-weight: 600; line-height: 1.35; } .ar-grund svg { margin-top: 0.15em; }
+.ar-antworten .bu-folgenblock { margin-top: auto; padding-top: 0.6em; border-top: 1px dotted #a8976a; font-size: 1.35rem; }
+/* Jede Folge über den Tag hinaus bekommt ihre eigene Zeile. */
+.ar-antworten .bu-folgenblock dd.sonst { display: grid; gap: 0.15em; } .ar-antworten .bu-folgenblock dd.sonst span::after { content: none; }
+.ar-antworten .bu-folgenblock dt { font: 600 1.25rem/1.5 var(--schrift); }
+.akte.armeeblatt footer { flex: none; padding: 1rem 2.8rem 1.2rem; border-top: 1px solid var(--linie); background: var(--faser), #efe6cd; border-radius: 0 0 3px 3px; font-size: 1.35rem; }
+.akte.armeeblatt footer span { flex: 1; text-align: center; }
+.akte.armeeblatt .ar-nimm { min-width: 24rem; min-height: 4.2rem; padding: 0.5em 1.4em; border: 1px solid #10302a; border-bottom-width: 3px; border-radius: 4px; background: #24544a; color: #fbf4de; font-size: 1.5rem; font-weight: 700; }
+.akte.armeeblatt .ar-nimm:hover:not(.offen, :disabled) { background: #2f6b5e; }
+.akte.armeeblatt .ar-nimm:is(.offen, :disabled) { border-color: #a89a70; background: #ddd1ac; color: #6b6040; }
+
+/* Niedriges Fenster: weniger Luft, dieselbe Schrift */
+.akte.armeeblatt .ar-unten { display: none; }
+@media (max-height: 760px) {
+  .ar-seite { padding: 1.4rem 2.4rem 0.8rem; }
+  .akte.armeeblatt h2 { margin: 1rem 0 0.5rem; font-size: 3.1rem; }
+  .ar-brief { font-size: 1.7rem; line-height: 1.38; }
+  .ar-stimmen { margin: 1rem 0; } .ar-stimmen blockquote { font-size: 1.75rem; } .akte.armeeblatt figure { margin-top: 1.1rem; } .akte.armeeblatt .bu-pass { width: 5.2rem; }
+  .ar-antworten { gap: 0.9rem; margin-top: 1.1rem; } .ar-antworten > button { gap: 0.35em; padding: 0.7rem 1rem 0.8rem; }
+  .akte.armeeblatt footer { padding-block: 0.8rem 0.9rem; }
+}
+/* Schmal: erst der Brief, dann die Antworten. Dass unten noch etwas kommt, zeigt der ausgeblendete Rand. */
+@media (max-width: 1150px) {
+  .akte.armeeblatt .ar-unten { display: block; margin-bottom: 0.8rem; color: var(--leise); font-weight: 600; }
+  .ar-bogen { background: var(--faser), #f5efdd; }
+  .armeeblatt .ar-mitte { grid-template-columns: 1fr; align-content: start; }
+  .ar-stimmen { flex: none; }
+}

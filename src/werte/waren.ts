@@ -1,11 +1,15 @@
-/** Alle Waren der Etappe 1. Waffen kommen mit Etappe 4 dazu. */
+/** Alle Waren der ersten Version: Rohstoffe, dann die Nahrungskette, dann Fertiges. Waffen kommen später dazu. */
 export const WAREN = {
   holz: { name: 'Holz' },
   stein: { name: 'Stein' },
-  nahrung: { name: 'Nahrung' },
+  kohle: { name: 'Kohle' },
   erz: { name: 'Erz' },
   oel: { name: 'Öl' },
   stahl: { name: 'Stahl' },
+  getreide: { name: 'Getreide' },
+  mehl: { name: 'Mehl' },
+  vieh: { name: 'Vieh' },
+  nahrung: { name: 'Nahrung' },
   gueter: { name: 'Güter' },
 } as const;
 

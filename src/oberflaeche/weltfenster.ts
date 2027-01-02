@@ -1,3 +1,4 @@
+import './welt.css';
 import { Weltbild } from '../ansicht/weltbild';
 import { WAREN, type Befehl, type Mengen, type Projektangebot, type Regionsauskunft, type Ware, type Weltansicht } from '../schnittstelle';
 import { druckwaechter, echte, el, flaggenbild, folgenliste, kostenzeile, setze } from './dom';
@@ -72,12 +73,13 @@ export class Weltfenster {
   }
 
   tue(b: Befehl): boolean {
-    const e = this.leitstand.spiel.befehl(b);
+    const e = this.leitstand.befiehl(b);
     this.fehler = e.ok ? '' : e.grund;
     this.stand = this.seitenstand = '';
     this.leitstand.zeigeAn();
     return e.ok;
   }
+  partner = (): void => { this.reiter = 'staaten'; this.neu(); };
   neu(): void { this.stand = this.seitenstand = ''; this.aktualisiere(); }
   oeffneStaat(nr: number): void { this.staaten.staat = nr; this.reiter = 'staaten'; this.fehler = ''; this.neu(); }
 

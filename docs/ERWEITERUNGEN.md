@@ -1,105 +1,126 @@
-# Erweiterungen: mehr Freiheit, mehr Wirklichkeit
+# Erweiterungen: Zusatzideen
 
-Diese Bausteine kommen einzeln dazu, wenn die genannte Etappe spielbar ist. Keiner ist für Etappe 1 nötig. Alle Werte sind Startwerte.
+Hier stehen nur Ideen, die zum Plan passen, aber noch **nicht entschieden** sind. Bei Nr. 16 bis 19 steht der Wunsch fest, nur Umfang und Zeitpunkt nicht. Was fest ist, steht in `PLAN.md` und den anderen Dateien. Wird hier etwas entschieden, wandert es dorthin und verschwindet hier. Alle Werte sind Startwerte.
 
-**Aufnahmeregel:** Ein Baustein kommt nur ins Spiel, wenn er dem Spieler eine neue Entscheidung gibt und mindestens zwei vorhandene Systeme verbindet.
+**Aufnahmeregel:** Ein Baustein kommt nur ins Spiel, wenn er Spaß macht, dir eine neue Entscheidung gibt und mindestens zwei vorhandene Systeme verbindet. Was nur Verwaltung bringt, bleibt draußen.
 
 ## Übersicht
 
+Käme ein Baustein dazu, dann einzeln und frühestens nach der genannten Etappe. Nr. 10 bis 15 sind Vorschläge vom 29.12.2026, auch über sie ist noch nichts entschieden. Nr. 16 bis 19 hat Finn in den Kapiteln 59 bis 62 der `IDEEN-2026-12-29.md` gewünscht. Vier Nummern fehlen, weil sie eingeplant sind und jetzt in `PLAN.md` stehen: Nr. 1 (Regelschalter) in Paket 5b.10, Nr. 3 (Finanzkrisen, die überspringen) in Paket 13.1, Nr. 8 (Alt oder neu aufbauen) als V1.19 und Nr. 9 (die Gegenkandidatin) als V1.22.
+
 | Nr. | Baustein | Nach Etappe | Aufwand | Gewinn |
 |---|---|---|---|---|
-| 1 | Minister und Kabinett | 2 | klein | sehr hoch |
-| 2 | Briefe der drei Bürger | 2 | klein | hoch |
-| 3 | Eigene Ziele und freies Spiel | 3 | klein | hoch |
-| 4 | Staatsfinanzen und Krisen | 5 | mittel | hoch |
-| 5 | Generäle und Militärplanung | 4 | mittel | hoch |
-| 6 | Forschung und Doktrinen | 5 | mittel | mittel |
-| 7 | Atomwaffen und Abschreckung | 6 | mittel | hoch |
-| 8 | Bürgerkrieg und Exil | 7 | groß | sehr hoch |
-| 9 | Umwelt und Katastrophen | 5 | mittel | mittel |
-| 10 | Migration und Bildung | 7 | mittel | mittel |
-| 11 | Weltgericht und Verantwortung | 7 | mittel | mittel |
-| 12 | Weltspiele und Kulturdiplomatie | 7 | klein | mittel |
+| 2 | Zuschauermodus | 5a | klein | mittel |
+| 4 | Leugnen in Stellvertreterkriegen | 8 | klein | hoch |
+| 5 | Doktrinen und gemeinsame Forschung | 9 | klein | mittel |
+| 6 | Kulturaustausch | 10 | klein | mittel |
+| 7 | Mehrspieler | 12 | sehr groß | offen |
+| 10 | Noch einmal ab hier | V1 | klein bis mittel | hoch |
+| 11 | Bürgermeister mit eigenem Kopf | 6a | mittel | hoch |
+| 12 | Erfinder in der Garage | 4 | klein | mittel bis hoch |
+| 13 | Karikatur des Monats | 6a | klein | mittel |
+| 14 | Brief an dich selbst | V1 | klein | mittel |
+| 15 | Memoiren | 6b | klein | mittel |
+| 16 | Steueroasen | 7 | klein bis mittel | mittel |
+| 17 | Geheimbünde | 8 | mittel | mittel bis hoch |
+| 18 | Eigene Fahrzeuge entwerfen | 9 | groß | hoch |
+| 19 | Militärakademie | 8 | klein bis mittel | mittel |
 
-## 1. Minister und Kabinett
-- Sechs Ämter: Wirtschaft, Finanzen, Äußeres, Verteidigung, Inneres, Medien
-- Jeder Minister hat Können, Treue, Ehrgeiz und eine Partei. Koalitionspartner verlangen Ämter
-- Minister erledigen Routine nach deinen Vorgaben und machen Vorschläge. Du legst fest, was sie allein entscheiden dürfen
-- Ein fähiger, ehrgeiziger Minister hilft dir heute und fordert dich morgen heraus
+## 2. Zuschauermodus
+- Der Welt ohne eigenen Staat zusehen, mit Dossiers und Gründen aller Regierungen
+- Du kannst jederzeit ein Land übernehmen
+- Hilft auch beim Testen der Bots
 
-## 2. Briefe der drei Bürger
-- Eine Arbeiterin, ein Händler und ein Soldat schreiben alle paar Monate
-- Ihr Leben folgt den echten Zahlen: Lohn, Preise, Front, Zensur
-- Bei Zensur werden Stellen geschwärzt. Dann fehlt auch dir die Warnung
-- Sie altern über 40 Jahre, Kinder führen die Briefe weiter
+## 4. Leugnen in Stellvertreterkriegen
+Waffen, Geld und Berater für fremde Bewegungen und heimlich eingesetzte Söldner gehören schon zum Plan (`MILITAER.md`, Abschnitte 2 und 13). Offen ist, ob es dazu einen eigenen Wert gibt:
+- Je mehr du lieferst, desto schwerer lässt es sich leugnen und desto näher rückt der offene Krieg mit der Macht auf der anderen Seite
+- Rebellen vergessen nicht, wer ihnen geholfen und wer sie fallen gelassen hat. An der Macht handeln sie danach
 
-## 3. Eigene Ziele und freies Spiel
-- Statt eines Siegwegs wählst du drei Vorhaben selbst, zum Beispiel „nie einen Krieg beginnen“, „ein Volk vereinen“ oder „reichster Kleinstaat“
-- Freies Spiel ohne Ende und ohne Sieger
-- Amtsübergabe: Nach einer verlorenen Wahl kannst du als Opposition weiterspielen und zurückkommen
-- Staatswechsel: Mit einer Region, die sich löst, weiterspielen
-- Einzelne Regeln abschaltbar, zum Beispiel Wahlen, Katastrophen oder Atomwaffen
+## 5. Doktrinen und gemeinsame Forschung
+- Eine Doktrin legt den Stil der Armee fest: Verteidigung in der Tiefe, schneller Vorstoß oder Abnutzung. Ein Wechsel dauert Jahre
+- Verbündete können zusammen forschen. Das geht schneller, aber jeder kennt danach die Pläne des anderen
 
-## 4. Staatsfinanzen und Krisen
-- Haushalt mit sechs Töpfen: Soziales, Bildung, Militär, Infrastruktur, Geheimdienst, Verwaltung
-- Eigene Währung. Geld drucken hilft sofort und treibt nach 6 Monaten die Preise
-- Kredite von Banken, Staaten oder dem Weltrat. Jeder Geldgeber stellt andere Bedingungen
-- Zahlungsausfall: Schulden sinken, dafür gibt es 5 Jahre lang kaum Kredit
-- Krisen springen über Handelspartner von Land zu Land
-- Schwarzmarkt entsteht bei Preisdeckel, Sanktionen und Mangel
+## 6. Kulturaustausch
+- Studenten, Filme und Musik gehen in beide Richtungen und senken langsam die Feindschaft zwischen zwei Ländern
+- Austausch öffnet auch das eigene Land: Wer reist, vergleicht. In der Diktatur kommen manche nicht zurück
 
-## 5. Generäle und Militärplanung
-- Armeen brauchen einen General. Können verbessert Angriff, Abwehr oder Nachschub
-- Du zeichnest Fronten und Ziele, der General schlägt einen Plan mit Risiko vor
-- Kriegshelden werden beliebt. Unzufriedene, beliebte Generäle sind die häufigste Ursache eines Putsches
-- Nach dem Krieg kehren Veteranen zurück und wollen Arbeit und Anerkennung
+## 7. Mehrspieler
+Fest steht: Das Spiel ist für einen Spieler gegen Bots gebaut. Mehrspieler ist nur eine Möglichkeit für ganz spät. Offen ist, ob es ihn überhaupt gibt und ob man gleichzeitig oder abwechselnd spielt.
 
-## 6. Forschung und Doktrinen
-- Vier Richtungen: Industrie, Militär, Gesellschaft, Raumfahrt
-- Immer nur zwei Vorhaben gleichzeitig, mit 12 bis 36 Monaten Dauer
-- Ergebnisse lassen sich tauschen, verkaufen, stehlen oder gemeinsam erforschen
-- Doktrinen legen einen Stil fest: Massenheer oder Berufsarmee, Verteidigung oder schneller Vorstoß
+## 10. Noch einmal ab hier
+- Von jedem Wendepunkt der Chronik kannst du eine zweite Partie abzweigen und anders entscheiden. Die erste bleibt erhalten
+- Am Ende stehen beide Verläufe nebeneinander: Wohnungen, Stimmung, Schlagzeilen, Wahlergebnis
+- Möglich ist das, weil gleicher Startwert und gleiche Befehle immer dieselbe Partie ergeben. Dafür muss der Spielstand die Befehle mitschreiben oder an Wendepunkten einen Zwischenstand sichern
+- Verbindet Chronik, Wahl und Vermächtnis. Im Eisenmodus gibt es das nicht
 
-## 7. Atomwaffen und Abschreckung
-- Entwicklung dauert mindestens 60 Monate und lässt sich kaum geheim halten
-- Besitz verhindert direkte Angriffe, fördert aber Stellvertreterkriege und Wettrüsten
-- Ein Einsatz führt zum Gegenschlag und beendet die Partie für alle als Niederlage
-- Krisentelefon: 60 Sekunden, um den Gegner umzustimmen. Fehlalarme sind möglich
-- Abrüstungsverträge bringen Ansehen und sparen Geld, müssen aber überprüft werden
+## 11. Bürgermeister mit eigenem Kopf
+- In jeder großen Stadt sitzt jemand im Rathaus, der eigene Pläne hat: ein Schwimmbad, eine Brücke, ein Stadion. Alle wollen dasselbe Geld
+- Du bezahlst, vertröstest oder lässt zwei Städte um einen Zuschuss wetteifern. Wer Erfolg hat, wird bekannt, später Minister oder dein Gegner
+- Verbindet Haushalt, Stimmung je Region und Minister. Offen ist, wie er sich von den Gouverneuren aus Etappe 7 unterscheidet, damit nicht zwei Figuren dasselbe tun
+- Schon ohne diesen Baustein kann ein Bürgermeister, den du aus Entscheidungen kennst, sich mit Paket 6a.2 um ein Ministeramt bewerben. Offen sind hier nur seine eigenen Pläne für die Stadt
 
-## 8. Bürgerkrieg und Exil
-- Entsteht, wenn eine Machtstütze und mindestens zwei Regionen gegen dich stehen
-- Armee, Minister, Presse und Regionen wählen eine Seite, je nach Treue und Kultur
-- Andere Staaten vermitteln, liefern Waffen oder erkennen die Gegenseite an
-- Wer verliert, kann aus dem Exil weiterspielen: Unterstützer sammeln, senden, verhandeln, zurückkehren
-- Danach entscheidest du über Amnestie, Prozesse oder Teilung
+## 12. Erfinder in der Garage
+- Eine Bürgerin zeigt dir eine seltsame Erfindung. Du förderst sie, schickst sie weg oder gibst sie dem Militär
+- Jahre später ist daraus eine Fabrik, ein Skandal oder ein Weltkonzern geworden. Was es wird, folgt aus deiner Antwort und der Lage im Land, und es gibt Anzeichen
+- Verbindet Entscheidungskarten, Wirtschaft und Armee, später Forschung und Konzerne
 
-## 9. Umwelt und Katastrophen
-- Kohle und Industrie verschmutzen Luft und Flüsse, auch über Grenzen hinweg
-- Dürre, Flut, Erdbeben und Seuche. Die Folgen hängen von deiner Vorsorge ab, nicht nur vom Zufall
-- Hilfe annehmen oder ablehnen ist auch eine politische Entscheidung
+## 13. Karikatur des Monats
+- Die Zeitung zeichnet dich, und die Zeichnung verändert sich mit deiner Politik: Der Hut wächst mit jeder Steuer, das Haus hinter dir bekommt Risse oder Blumen
+- Du klagst, lachst mit oder hängst sie an die Wand. Das ändert dein Verhältnis zur Presse und dein Ansehen. Wer klagt, wird im nächsten Monat noch einmal gezeichnet
+- Verbindet Presse, Büro und Pressefreiheit
 
-## 10. Migration und Bildung
-- Menschen ziehen dorthin, wo Arbeit, Frieden und Rechte sind
-- Fachkräfte wandern aus Diktaturen und armen Ländern ab und bringen anderswo Wachstum
-- Schulen wirken erst nach etwa 10 Jahren, dann aber dauerhaft
-- Gebildete Bürger bringen mehr Industrie und verlangen mehr Mitsprache
+## 14. Brief an dich selbst
+- Zu Beginn wählst du drei Vorsätze, zum Beispiel „Nie jemanden frieren lassen“, und versiegelst sie. Erinnert wirst du nicht
+- Am Ende der Amtszeit wird der Brief geöffnet. Gehaltene Vorsätze zählen für das Vermächtnis, gebrochene stehen auch darin
+- Verbindet Ziele, Chronik und das Urteil der Geschichte. Die Vorsätze ändern keinen Wert in der laufenden Partie
 
-## 11. Weltgericht und Verantwortung
-- Staaten können Grenzen, Schulden und Verbrechen vor Gericht bringen
-- Urteile binden nur so stark, wie andere sie durchsetzen
-- Frühere Machthaber können angeklagt werden. Deshalb klammern sich manche an ihr Amt
+## 15. Memoiren
+- Nach dem Ende einer Amtszeit schreibst du ein Buch. Zu drei heiklen Punkten deiner Chronik entscheidest du: zugeben, beschönigen oder verschweigen
+- Das prägt den Ruf deines Nachfolgers. Wer verschweigt, gibt ihm einen besseren Start, bis geöffnete Archive oder alte Weggefährten widersprechen
+- Die Memoiren entlassener Minister sind schon eingeplant (6a.2). Hier geht es nur um deine eigenen
+- Verbindet Chronik, Nachfolge und Geheimarchive
 
-## 12. Weltspiele und Kulturdiplomatie
-- Alle 4 Jahre Weltspiele. Ausrichten kostet viel und bringt Ansehen
-- Boykott ist ein sanftes Druckmittel, Proteste vor Ort sind möglich
-- Austausch von Studenten, Film und Musik senkt langsam die Feindschaft zwischen Völkern
+## 16. Steueroasen
+- Kleine Staaten locken mit niedrigen Steuern Geld aus großen an. Dir fehlt es in der Kasse, ihnen bringt es Schutz, denn viele Mächtige haben dort ein Konto
+- Du gehst dagegen vor, duldest es oder nutzt es selbst. Als Kleinstaat kannst du auch eine werden
+- Verbindet Steuern, Konzerne und das Privatkonto
 
-## Mehr Wirklichkeit ohne mehr Bedienung
+## 17. Geheimbünde
+- Ein Zirkel von Offizieren, eine Studentengruppe oder ein Club von Unternehmern verfolgt eigene Ziele. Man erkennt ihn an Kleinigkeiten: Dieselben Leute stimmen gleich ab, reisen zugleich, tragen dieselbe Nadel
+- Du beobachtest, trittst bei, zerschlägst ihn oder benutzt ihn. Jeder Weg macht andere misstrauisch
+- Erfunden und ohne Vorbild. Kein Bund lenkt heimlich die Welt, jeder hat nur so viel Einfluss wie andere Akteure. So wird daraus keine Verschwörungserzählung
+- Verbindet Loyalität, Geheimdienst und Putschgefahr
 
-- **Unsicheres Wissen:** Berichte haben eine Verlässlichkeit. Zwei Quellen können sich widersprechen
-- **Verzögerung:** Schulen, Straßen und Vertrauen wirken langsam, Angst und Gerüchte schnell
-- **Nebenfolgen:** Vor jeder Entscheidung zeigt das Spiel sichere Folgen, wahrscheinliche Folgen und offene Risiken
-- **Gedächtnis:** Völker erinnern sich über Jahrzehnte an Hilfe und Verrat
-- **Eigene Zwänge der Bots:** Auch fremde Präsidenten haben Parlament, Presse und Wahlen. Manchmal wollen sie einen Deal und dürfen nicht
-- **Weltchronik:** Alle wichtigen Ereignisse werden mit Ursache festgehalten und am Ende als Geschichte deiner Welt erzählt
+## 18. Eigene Fahrzeuge entwerfen
+- Panzer, Flugzeuge und Schiffe aus Bauteilen: Schutz, Tempo und Kosten ziehen in verschiedene Richtungen
+- Groß, weil Balance, Bots und Bilder mitwachsen müssen. Kleiner Anfang: drei Schwerpunkte je Fahrzeug statt freier Bauteile
+- Verbindet Forschung, Fabriken und Schlacht. Gegen jeden Entwurf muss es ein Mittel geben
+
+## 19. Militärakademie
+- Du legst den Schwerpunkt fest: Angriff, Verteidigung oder Täuschung. Neue Generäle bringen ihn mit, alte lernen ihn langsam
+- Ein Wechsel dauert Jahre, und ein Gegner, der die Schule kennt, stellt sich darauf ein. Eng verwandt mit den Doktrinen aus Nr. 5, deshalb am besten zusammen
+- Verbindet Generäle, Haushalt und Bots, die sich anpassen
+
+## Kleine Regeln, noch offen
+
+Sie lassen sich an vorhandene Bausteine anhängen und brauchen keine neue Bedienung:
+
+- **Verlässlichkeit je Auskunft:** Jeder Bericht zeigt, wie sicher er ist. Zwei Quellen können sich widersprechen
+- **Drei Arten von Folgen:** Vor jeder großen Entscheidung stehen sichere Folgen, wahrscheinliche Folgen und offene Risiken getrennt da
+- **Zwänge der anderen:** Ein fremder Staatschef will einen Deal, darf ihn aber nicht schließen, weil sein Parlament oder seine Presse dagegen ist
+
+## Einzelheiten, die noch offen sind
+
+Der Baustein steht im Plan, nur diese Frage ist noch frei:
+
+| Frage | Betrifft |
+|---|---|
+| Wie heißen die drei Figuren der Gegenkandidatur? Kapitel 48 macht Vorschläge. Mindestens der Nachname des Bergmanns braucht Ersatz, weil er an echte Personen erinnert. Die beiden anderen Nachnamen tragen schon Bürgerinnen und Bürger im Spiel. Bleiben sie, sollten sie aus deren Namensliste ersetzt werden | V1.22 |
+| Welche zwei Staaten führen den ersten Grenzstreit? Unter den acht im Testlauf haben 1950 nur Polen und die Sowjetunion eine gemeinsame Grenze und beide eine Armee. Sonst spielt er wie die Teststadt außerhalb der Partie, zwischen zwei erfundenen Seiten | 4.21 |
+| Wie viel langsamer läuft ein Monat, solange man einen Feldzug selbst führt? Bei 12 Sekunden kämen die Entscheidungen zu dicht (`MILITAER.md`, Abschnitt 8) | 4.21 |
+| Soll es ein Szenario zum Zusammenhalten eines Kolonialreichs geben (Kapitel 60)? Nur, wenn Freigeben als Erfolg zählt und niemand für Unterdrückung belohnt wird | 12 |
+| Wie lang ist ein Monat, wenn die ganze Welt offen ist: 12 Sekunden wie im Europa-Testlauf (Startwert) oder 24 wie in Westdeutschland? | 5a |
+| Kommen Ordnungsliga und Bürgerkreis mit den acht Gruppen zurück, oder bleibt es bei vier Parteien? | 6a |
+| Welches Geheimnis hat die kleine Stadt: eine Glocke, ein Labor oder einen Gedenkstein? | 5b |
+| Welche Staatsformen kommen nach Demokratie und Diktatur dazu (`PLAN.md`, Abschnitt 8, „Später, ohne feste Etappe“)? Eine Militärjunta oder ein Einparteienstaat muss sich dann deutlich vom Stil „Militärherrscher“ und „Parteiführer“ aus Kapitel 65 unterscheiden | nach 6b |
+| Woher kommt die Welt für einen Start 1990 oder 2020 (Kapitel 67)? Vorschlag: aus einer Partie, die Bots vorher nach denselben Regeln gespielt haben und die von Hand geprüft ist. Die wirkliche Lage von 1990 oder 2020 nachzubauen, wäre viel Arbeit und würde lebende Personen und laufende Kriege berühren | 13.5 |

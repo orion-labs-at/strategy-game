@@ -1,7 +1,7 @@
 import type { Ware } from './waren';
 
 /** Üblicher Preis je Einheit. Angebot und Nachfrage bewegen ihn. */
-export const GRUNDPREIS: Record<Ware, number> = { holz: 1.2, stein: 1.2, nahrung: 1.3, erz: 1.9, oel: 2.6, stahl: 4, gueter: 3.2 };
+export const GRUNDPREIS: Record<Ware, number> = { holz: 1.2, stein: 1.2, kohle: 1.6, erz: 1.9, oel: 2.6, stahl: 4, getreide: 0.9, mehl: 1.1, vieh: 1.1, nahrung: 1.3, gueter: 3.2 };
 
 export const MARKT = {
   /** So weit entfernt sich ein Preis höchstens vom üblichen */
@@ -16,14 +16,46 @@ export const MARKT = {
    * Sie zahlen `spanneKauf` vom Weltpreis und verlangen `spanneVerkauf`. Mit jedem Jahr werden es mehr.
    */
   haendler: {
-    kauft: { holz: 20, stein: 16, nahrung: 18, erz: 7, oel: 8, stahl: 5, gueter: 8 } as Record<Ware, number>,
-    verkauft: { holz: 6, stein: 6, nahrung: 8, erz: 5, oel: 6, stahl: 4, gueter: 5 } as Record<Ware, number>,
+    kauft: { holz: 20, stein: 16, kohle: 9, erz: 7, oel: 8, stahl: 5, getreide: 12, mehl: 8, vieh: 8, nahrung: 18, gueter: 8 } as Record<Ware, number>,
+    verkauft: { holz: 6, stein: 6, kohle: 7, erz: 5, oel: 6, stahl: 4, getreide: 8, mehl: 5, vieh: 4, nahrung: 8, gueter: 5 } as Record<Ware, number>,
     jeJahr: 0.1, spanneKauf: 0.85, spanneVerkauf: 1.2,
     /** Von großen Überschüssen nehmen sie zusätzlich diesen Anteil ab, fast geschenkt. */
     ramsch: 0.06, ramschpreis: 0.25,
   },
   /** Größte Schwelle, die eine Handelsregel haben kann */
   schwelleHoechstens: 400,
+};
+
+/** Antwort in `land` auf alles, was einen Vertragspartner braucht */
+export const NUR_WELTMARKT = 'In dieser Partie handelst du nur mit dem Weltmarkt.';
+
+/**
+ * Handel in `land`: Partner ist der namenlose Weltmarkt. Er nimmt und gibt immer etwas, aber wenig und nie zum besten Preis.
+ * So steckt niemand fest, und selbst herstellen lohnt sich trotzdem mehr.
+ */
+export const WELTMARKT = {
+  /** Aufschlag beim Einkauf und Abschlag beim Verkauf gegenüber dem Weltpreis */
+  einkauf: 1.25, verkauf: 0.7,
+  /** So viel geht je Ware und Monat höchstens hinein oder hinaus. */
+  hoechstens: { holz: 12, stein: 12, kohle: 14, erz: 8, oel: 6, stahl: 6, getreide: 16, mehl: 12, vieh: 8, nahrung: 20, gueter: 10 } as Record<Ware, number>,
+  /** Nach dem ersten Wahlsieg wächst der Handel wieder. Dann gilt hier das. */
+  spaeter: { gueter: 30, stahl: 14 } as Partial<Record<Ware, number>>,
+  /** So schnell folgt der Preis im Monat seinem Ziel, dazu ein kleiner Zufall */
+  folge: 0.3, zufall: 0.02,
+  /** Wer jeden Monat die Höchstmenge kauft oder verkauft, bewegt den Preis um diesen Anteil. */
+  druck: 0.25, gedaechtnis: 0.7,
+  /** So viele Monate Preisverlauf bleiben gespeichert. */
+  verlauf: 24,
+};
+/** Jahreszeiten am Weltmarkt: `monate` zählen ab Januar = 0. Der Satz erklärt den Preis im Handelsblatt. */
+export const SAISON: Partial<Record<Ware, readonly { monate: readonly number[]; faktor: number; text: string }[]>> = {
+  kohle: [{ monate: [9, 10, 11, 0], faktor: 1.35, text: 'Alle heizen.' }, { monate: [4, 5, 6], faktor: 0.88, text: 'Niemand heizt.' }],
+  getreide: [{ monate: [7, 8, 9], faktor: 0.78, text: 'Die Ernte ist da.' }, { monate: [3, 4, 5], faktor: 1.25, text: 'Kurz vor der Ernte.' }],
+  mehl: [{ monate: [8, 9, 10], faktor: 0.85, text: 'Kurz nach der Ernte.' }, { monate: [3, 4, 5], faktor: 1.15, text: 'Kurz vor der Ernte.' }],
+  nahrung: [{ monate: [2, 3, 4], faktor: 1.15, text: 'Die Vorräte gehen aus.' }],
+  holz: [{ monate: [3, 4, 5, 6], faktor: 1.15, text: 'Alle bauen.' }],
+  stein: [{ monate: [3, 4, 5, 6], faktor: 1.12, text: 'Alle bauen.' }],
+  gueter: [{ monate: [10, 11], faktor: 1.15, text: 'Weihnachten naht.' }],
 };
 
 export const VERTRAG = {

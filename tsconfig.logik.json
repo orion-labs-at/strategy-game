@@ -4,5 +4,5 @@
     "lib": ["ES2023"],
     "types": []
   },
-  "include": ["src/logik", "src/werte", "src/schnittstelle.ts"]
+  "include": ["src/logik", "src/werte", "src/schnittstelle.ts", "src/schlachtsicht.ts", "src/feldzugsicht.ts"]
 }

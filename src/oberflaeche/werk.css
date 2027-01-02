@@ -1,0 +1,43 @@
+/* Die großen Werke neben der Karte: die Auskunft am Bauplatz und die Einladung zur Einweihung. Farben und Schriften kommen aus stil.css. */
+.werkbild { display: block; flex: none; object-fit: cover; }
+.auskunft .titel .werkbild { width: 92px; height: 104px; border: 3px solid #fbf6e8; box-shadow: 0 1px 5px rgba(40, 30, 10, 0.45); transform: rotate(-1.5deg); }
+.werktafel .raten { display: flex; gap: 4px; margin: 12px 0 4px; }
+.werktafel .raten i { position: relative; flex: 1; height: 9px; overflow: hidden; border-radius: 2px; background: var(--rille); }
+.werktafel .raten i::after { content: ''; position: absolute; inset: 0; background: var(--tinte-gruen); transform: scaleX(var(--voll)); transform-origin: left; }
+.werktafel .mangel { font-size: 1.35rem; font-weight: 600; line-height: 1.3; color: var(--rot); }
+.werktafel h3 { font: 600 1.3rem/1.3 var(--schrift); }
+.werktafel .stoff { margin-top: 10px; padding: 7px 10px 8px; border-radius: 3px; background: rgba(120, 95, 40, 0.13); }
+.werktafel .stoff ul { margin: 5px 0 4px; list-style: none; }
+.werktafel .stoff li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 7px; font-size: 1.35rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.werktafel .stoff span { color: var(--leise); font-size: 1.25rem; } .werktafel .stoff .knapp { color: var(--rot); font-weight: 600; }
+.werktafel .stoff p { font-size: 1.2rem; line-height: 1.3; }
+.werktafel .reihe { align-items: center; margin-top: 10px; } .werktafel .reihe small { flex: 1; color: var(--leise); font-size: 1.2rem; line-height: 1.25; }
+.armeetafel h2 { padding-right: 26px; } .armeetafel p { margin-top: 5px; font-size: 1.35rem; line-height: 1.35; text-wrap: pretty; } .armeetafel strong { font-weight: 600; }
+
+/* Die Einladung liegt rechts am Rand, damit in der Mitte das Fest zu sehen bleibt. */
+.einladung {
+  position: absolute; right: var(--rand); top: calc(var(--kopf) + 11px); z-index: 4; display: flex; gap: 14px; width: min(45rem, calc(100vw - 20px)); max-height: calc(100vh - var(--kopf) - var(--leiste) - 28px); overflow-y: auto; padding: 14px 16px 12px 14px;
+  border: 1px solid #b99a4f; outline: 1px solid #d9c283; outline-offset: -6px; border-radius: 3px; background: linear-gradient(#fdf9ec, #f3ead2); color: var(--tinte); box-shadow: 0 10px 34px rgba(6, 14, 14, 0.5); animation: einladen 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes einladen { from { opacity: 0; transform: translateX(18px); } }
+.einladung .werkbild { flex: none; width: 10.5rem; height: 12.8rem; border: 5px solid #fffdf5; box-shadow: 0 2px 8px rgba(60, 40, 15, 0.4); transform: rotate(-1.3deg); }
+.einladung-text { flex: 1; min-width: 0; }
+.einladung h2 { font: 700 1.9rem/1.15 var(--serifen); text-wrap: balance; }
+.einladung-frage { margin: 2px 0 8px; font: italic 400 1.5rem/1.3 var(--serifen); }
+.einladung-wahl { display: grid; gap: 6px; }
+.einladung-wahl button { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 4px 12px 4px 6px; text-align: left; border: 1px solid #a8976a; border-bottom-width: 3px; border-radius: 4px; background: #fffaf0; color: inherit; font-size: 1.3rem; line-height: 1.25; }
+.einladung-wahl button:hover { background: #fff; border-color: #7d6a34; }
+.einladung :focus-visible { outline: 3px solid #1f5f86; outline-offset: 2px; }
+.einladung-wahl .ministerbild, .einladung-wahl .schere { flex: none; width: 3rem; height: 3.65rem; border-radius: 3px; }
+.einladung-wahl .schere { display: grid; place-items: center; background: #e6d9b4; color: #7d2a1c; } .schere svg { width: 2.4rem; }
+.einladung-wahl > button > span:last-child { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; min-width: 0; } .einladung-wahl strong { font-size: 1.45rem; } .einladung-wahl small { margin-left: 0.5em; color: #5b5645; font: 400 1.2rem/1.2 var(--schrift); } .einladung-wahl em { color: #2f5d1f; font-style: normal; font-weight: 600; }
+.einladung-fuss { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; color: #5b5645; font-size: 1.25rem; } .einladung-fuss button { flex: none; color: #1f4d69; }
+.einladung-satz { margin-top: 6px; font: italic 400 1.75rem/1.35 var(--serifen); text-wrap: balance; }
+.einladung.danach { width: min(38rem, calc(100vw - 20px)); align-items: center; padding-right: 44px; } .einladung.danach .werkbild { width: 7.4rem; height: 8.6rem; border-width: 3px; } .einladung.danach h2 { font-size: 1.7rem; }
+.einladung .zu { color: var(--tinte); } .einladung .zu:hover { color: #000; }
+body.karte-gross .einladung, body:is(.staat-offen, .welt-offen, .markt-offen) .einladung { visibility: hidden; }
+body.auskunft-offen .einladung { right: calc(var(--rand) + 32rem); }
+/* Darunter wartet, was sonst am rechten Rand liegt. */
+body:has(.einladung:not([hidden], .danach)) :is(.titelblatt, .ansichtskarte, .lb) { visibility: hidden; }
+@media (max-width: 1259px) { body:has(.einladung:not([hidden])) .offene-fragen { visibility: hidden; } body.pausiert:has(.einladung:not([hidden]))::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { .einladung { animation: none; } }

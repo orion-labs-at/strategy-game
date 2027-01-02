@@ -5,6 +5,7 @@ import {
 } from '../src/logik';
 import { handelsmonat } from '../src/logik/handel';
 import { regionenMonat } from '../src/logik/regionen';
+import { seewege } from '../src/logik/weltform';
 import { EREIGNISLISTE, ereigniswerte } from '../src/werte/ereignisse';
 import { GRUNDPREIS } from '../src/werte/handel';
 import { STUFEN } from '../src/werte/regionen';
@@ -20,8 +21,8 @@ const region = (name: string) => REGIONEN.findIndex(r => r.name === name);
 const reich = (q: Partie, nr = 0) => { const s = q.staaten[nr]; s.geld = 5000; for (const w of WARENLISTE) s.vorrat[w] = 400; return s; };
 
 describe('Weltkarte', () => {
-  it('zeigt 24 Staaten, acht davon mit offenen Grenzen und fairen Stärken', () => {
-    expect(Object.keys(LAENDER)).toHaveLength(24);
+  it('zeigt 36 Staaten, acht davon mit offenen Grenzen und fairen Stärken', () => {
+    expect(Object.keys(LAENDER)).toHaveLength(36);
     expect(weltstaaten(p).map(s => s.profil.land).sort()).toEqual([...OFFEN].sort());
     for (const l of OFFEN) expect(STAERKENLISTE.reduce((n, k) => n + LAENDER[l].staerken[k], 0), l).toBe(STAERKEREGEL.punkte);
     expect(new Set(REGIONEN.map(r => r.name)).size).toBe(REGIONEN.length);
@@ -30,7 +31,7 @@ describe('Weltkarte', () => {
   it('gibt jeder Region ein zusammenhängendes Stück Land', () => {
     const { zellen, nachbarn, kueste } = weltform(), groesse = new Array<number>(REGIONEN.length).fill(0);
     for (const z of zellen) if (z >= 0) groesse[z]++;
-    groesse.forEach((n, i) => expect(n, REGIONEN[i].name).toBeGreaterThan(80));
+    groesse.forEach((n, i) => expect(n, REGIONEN[i].name).toBeGreaterThan(60));
     nachbarn.forEach((liste, i) => { for (const j of liste) expect(nachbarn[j]).toContain(i); expect(liste.length > 0 || kueste[i], REGIONEN[i].name).toBe(true); });
   });
 
@@ -41,13 +42,21 @@ describe('Weltkarte', () => {
       expect(wege[a][b]!.weg[0]).toBe(hauptstadt(p.staaten[a]));
       expect(wege[a][b]!.weg.at(-1)).toBe(hauptstadt(p.staaten[b]));
     }
-    expect(neben(region('Falkental'), region('Kornwinkel'))).toBe(true);
+    expect(neben(region('Rheinland'), region('Ruhrgebiet'))).toBe(true);
+  });
+
+  it('hält Meerengen offen und trennt Inseln vom Festland', () => {
+    const { nachbarn, kueste } = weltform();
+    // Aus Ostsee und Schwarzem Meer führt ein Seeweg bis in den Atlantik.
+    for (const [a, b] of [['Schwarzmeerküste', 'Portugal'], ['Leningrad', 'Bretagne'], ['Pommern', 'Provence'], ['Nordrussland', 'Schottland']]) expect(seewege(region(a)).has(region(b)), `${a}-${b}`).toBe(true);
+    for (const n of ['Schottland', 'Nordengland', 'London']) expect(nachbarn[region(n)].every(i => REGIONEN[i].land === 'grossbritannien'), n).toBe(true);
+    for (const n of ['Tirol', 'Schwaben', 'Schweiz', 'Tschechoslowakei', 'Weißrussland']) expect(kueste[region(n)], n).toBe(false);
   });
 });
 
 describe('Regionen', () => {
   it('bauen gegen Geld und Waren, lehnen mit deutschem Grund ab und verändern dabei nichts', () => {
-    const i = region('Erzgrund'), vorher = alsText(p);
+    const i = region('Ruhrgebiet'), vorher = alsText(p);
     p.staaten[0].geld = 0;
     const arm = alsText(p);
     expect(fuehreAus(p, 0, { art: 'projekt', region: i, was: 'strasse' })).toMatchObject({ ok: false, grund: expect.stringMatching(/^Es fehlt: .*Geld\.$/) });
@@ -57,13 +66,13 @@ describe('Regionen', () => {
     expect(fuehreAus(p, 0, { art: 'projekt', region: i, was: 'strasse' }).ok).toBe(true);
     expect(s.geld).toBe(5000 - w.geld);
     expect(fuehreAus(p, 0, { art: 'projekt', region: i, was: 'schule' })).toMatchObject({ ok: false });
-    expect(fuehreAus(p, 0, { art: 'projekt', region: region('Halvstadt'), was: 'strasse' })).toEqual({ ok: false, grund: 'Diese Region gehört dir nicht.' });
+    expect(fuehreAus(p, 0, { art: 'projekt', region: region('Moskau'), was: 'strasse' })).toEqual({ ok: false, grund: 'Diese Region gehört dir nicht.' });
     monate(p, w.monate + 1);
     expect(p.regionen[i].verkehr).toBe(1);
   });
 
   it('steigen erst mit Straße, Schule und Bahn weiter auf', () => {
-    const i = region('Kornwinkel'), r = p.regionen[i];
+    const i = region('Schwaben'), r = p.regionen[i];
     r.stufe = 1; r.verkehr = 0;
     expect(projektHindernis(p, 0, i, 'stufe')).toBe('Erst braucht es eine Straße.');
     r.verkehr = 1;
@@ -74,15 +83,15 @@ describe('Regionen', () => {
     expect(projektHindernis(p, 0, i, 'stufe')).toBe('Erst braucht es Schulen.');
     r.stufe = 5;
     expect(projektHindernis(p, 0, i, 'stufe')).toBe('Höher geht es nicht.');
-    expect(projektHindernis(p, 0, region('Falkental'), 'stufe')).toBe('Die Hauptstadt wächst Haus für Haus.');
+    expect(projektHindernis(p, 0, region('Rheinland'), 'stufe')).toBe('Die Hauptstadt wächst Haus für Haus.');
   });
 
   it('bringen mit jeder Stufe und besserem Verkehr mehr', () => {
-    const i = region('Kornwinkel'), r = p.regionen[i];
+    const i = region('Schwaben'), r = p.regionen[i];
     let vorher = 0;
-    for (let stufe = 1; stufe <= STUFEN.length; stufe++) { r.stufe = stufe; const n = regionErtrag(p, i, 1).zu.nahrung!; expect(n).toBeGreaterThan(vorher); vorher = n; }
+    for (let stufe = 1; stufe <= STUFEN.length; stufe++) { r.stufe = stufe; const n = regionErtrag(p, i, 1).zu.getreide!; expect(n).toBeGreaterThan(vorher); vorher = n; }
     r.verkehr = 2;
-    expect(regionErtrag(p, i, 1).zu.nahrung!).toBeGreaterThan(vorher);
+    expect(regionErtrag(p, i, 1).zu.getreide!).toBeGreaterThan(vorher);
   });
 
   it('zahlen schlecht versorgt weniger Abgaben', () => {
@@ -98,7 +107,7 @@ describe('Regionen', () => {
 });
 
 describe('Strom', () => {
-  it('bremst Werke, wenn er fehlt, und ein Kraftwerk mit Öl behebt das', () => {
+  it('bremst Werke, wenn er fehlt, und ein Kraftwerk mit Kohle behebt das', () => {
     p = insel(7);
     const s = reich(p);
     for (let i = 0; i < 4; i++) { errichte(p, i % 2 ? 'fabrik' : 'stahlwerk'); reich(p); }
@@ -108,7 +117,7 @@ describe('Strom', () => {
     errichte(p, 'kraftwerk');
     monate(p, 1);
     expect(strom(p, 0)).toMatchObject({ erzeugt: 20, deckung: 1 });
-    s.vorrat.oel = 0;
+    s.vorrat.kohle = 0;
     for (const g of Object.values(p.gebaeude)) if (g.typ === 'kraftwerk') { g.eingang = {}; g.imGang = false; }
     expect(strom(p, 0).erzeugt).toBe(10);
   });
@@ -174,20 +183,20 @@ describe('Ereignisse, Ziele und Welt', () => {
     for (const e of EREIGNISLISTE) {
       const { wahlen } = ereigniswerte(e);
       expect(wahlen.length, e).toBeGreaterThanOrEqual(2);
-      expect(wahlen.length, e).toBeLessThanOrEqual(3);
-      expect(wahlen.some(w => !wahlProblem(s, w)), e).toBe(e !== 'denkmal');
+      expect(wahlen.length, e).toBeLessThanOrEqual(4);
+      expect(wahlen.some(w => !wahlProblem(p, s, w)), e).toBe(e !== 'denkmal');
     }
   });
 
   it('wirken nach der Entscheidung und gelten nach der Bedenkzeit von selbst', () => {
     const s = reich(p);
-    s.ereignis = { art: 'weltausstellung', bis: 99 };
+    s.ereignis = { art: 'weltausstellung', bis: 99, bezirk: 0, ort: 'Brüssel', weil: [] };
     expect(fuehreAus(p, 0, { art: 'entscheide', wahl: 7 }).ok).toBe(false);
     expect(fuehreAus(p, 0, { art: 'entscheide', wahl: 2 }).ok).toBe(true);
     expect(s.geld).toBe(4910);
     expect(s.ansehen).toBe(12);
     expect(s.ereignis).toBeNull();
-    s.ereignis = { art: 'weltausstellung', bis: 1 };
+    s.ereignis = { art: 'weltausstellung', bis: 1, bezirk: 0, ort: 'Brüssel', weil: [] };
     monate(p, 1);
     expect(s.ereignis).toBeNull();
     expect(p.meldungen.some(m => /Du hast nicht entschieden/.test(m.text))).toBe(true);
@@ -211,10 +220,10 @@ describe('Ereignisse, Ziele und Welt', () => {
 
 describe('Staatseditor', () => {
   it('prüft Name, Flagge und Punkte', () => {
-    const gut = profilVon('lorin');
+    const gut = profilVon('oesterreich');
     expect(profilProblem(gut)).toBeNull();
     expect(profilProblem({ ...gut, name: ' ' })).toMatch(/Namen/);
-    expect(profilProblem({ ...gut, name: 'Ostrel' })).toMatch(/anderer Staat/);
+    expect(profilProblem({ ...gut, name: 'Polen' })).toMatch(/anderer Staat/);
     expect(profilProblem({ ...gut, name: 'x'.repeat(19) })).toMatch(/zu lang/);
     expect(profilProblem({ ...gut, farbe: 'rot' })).toMatch(/Flagge/);
     expect(profilProblem({ ...gut, staerken: { ...gut.staerken, bildung: 4, industrie: 4 } })).toMatch(/zu viel/);
@@ -222,11 +231,11 @@ describe('Staatseditor', () => {
   });
 
   it('übernimmt den eigenen Staat in Partie und Spielstand', () => {
-    const profil = { ...profilVon('sahrun'), name: ' Sonnenreich ', farbe: '#112233' };
+    const profil = { ...profilVon('oesterreich'), name: ' Sonnenreich ', farbe: '#112233' };
     const q = neuePartie(5, profil), e = ausText(alsText(q));
-    expect(q.staaten[0].profil).toMatchObject({ name: 'Sonnenreich', land: 'sahrun', farbe: '#112233' });
+    expect(q.staaten[0].profil).toMatchObject({ name: 'Sonnenreich', land: 'oesterreich', farbe: '#112233' });
     expect(q.staaten.map(s => s.profil.land).sort()).toEqual([...OFFEN].sort());
-    expect(regionenVon(q, 0).map(i => REGIONEN[i].land)).toEqual(Array(4).fill('sahrun'));
+    expect(regionenVon(q, 0).map(i => REGIONEN[i].land)).toEqual(Array(4).fill('oesterreich'));
     expect(e.ok && e.partie.staaten[0].profil.name).toBe('Sonnenreich');
   });
 });

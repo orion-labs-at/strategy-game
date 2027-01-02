@@ -3,7 +3,7 @@ import { rgb as farbe } from './farben';
 import { zeichneWare } from './warenbilder';
 
 /** Bildpunkte je Zelle auf dem gemalten Kartenblatt */
-const FEIN = 4;
+const FEIN = 2;
 const SCHRIFT = '"Bahnschrift", "DIN Alternate", "Arial Narrow", Arial, sans-serif', TINTE = '#33302a', PAPIER = [240, 231, 207], MEER = [158, 188, 187];
 
 type Farbe = readonly number[];
@@ -15,12 +15,14 @@ const misch = (a: Farbe, b: Farbe, t: number): number[] => a.map((x, i) => x + (
  */
 export class Weltbild {
   /** Kartenmitte in Einheiten und Bildpunkte je Einheit */
-  x = 100; y = 48; zoom = 5;
+  x = 100; y = 80; zoom = 5;
   private readonly c: CanvasRenderingContext2D;
   private readonly papier = document.createElement('canvas');
   /** Region je Bildpunkt des Kartenblatts */
   private marke: Int16Array | null = null;
   private ferne: Uint8Array | null = null;
+  /** Rahmen je Region auf dem Kartenblatt: links, oben, rechts, unten */
+  private rahmen: [number, number, number, number][] = [];
   private gemalt = '';
   private readonly umrisse = new Map<string, { bild: HTMLCanvasElement; x: number; y: number }>();
   private readonly laender: { name: string; x: number; y: number; breite: number; land: string }[];
@@ -66,6 +68,8 @@ export class Weltbild {
         marke[(zy * FEIN + py) * b + zx * FEIN + px] = best;
       }
     }
+    const rahmen = this.rahmen = this.karte.regionen.map((): [number, number, number, number] => [b, h, 0, 0]);
+    for (let i = 0; i < b * h; i++) if (marke[i] >= 0) { const q = rahmen[marke[i]], x = i % b, y = (i - x) / b; q[0] = Math.min(q[0], x); q[1] = Math.min(q[1], y); q[2] = Math.max(q[2], x); q[3] = Math.max(q[3], y); }
     // Abstand zur Küste für die Wasserlinien, die ein Kupferstecher gezogen hätte
     const ferne = this.ferne = new Uint8Array(b * h).fill(255);
     for (let i = 0; i < b * h; i++) if (marke[i] >= 0) ferne[i] = 0;
@@ -114,14 +118,10 @@ export class Weltbild {
   private fluesse(c: CanvasRenderingContext2D): void {
     const m = FEIN * this.karte.feinheit;
     c.lineCap = c.lineJoin = 'round';
-    for (const f of this.karte.fluesse) for (const [breite, ton] of [[5, '#e9e2c8'], [3.2, '#5f949f']] as const) {
-      c.strokeStyle = ton; c.lineWidth = breite;
+    for (const [rand, ton] of [[1.8, '#e9e2c8'], [0, '#5f949f']] as const) for (const { stark, punkte } of this.karte.fluesse) {
+      c.strokeStyle = ton; c.lineWidth = (stark ? 2.6 : 1.7) + rand;
       c.beginPath();
-      f.forEach((p, i) => {
-        // Leicht neben der Mitte, damit Städte und Zeichen frei bleiben
-        const x = (p.x - 2) * m, y = (p.y + 1.6) * m;
-        if (!i) c.moveTo(x, y); else { const q = f[i - 1], mx = (p.x + q.x - 4) / 2 * m, my = (p.y + q.y + 3.2) / 2 * m, s = i % 2 ? 9 : -9; c.quadraticCurveTo(mx + s, my + s, x, y); }
-      });
+      punkte.forEach((p, i) => i ? c.lineTo(p.x * m, p.y * m) : c.moveTo(p.x * m, p.y * m));
       c.stroke();
     }
   }
@@ -130,8 +130,8 @@ export class Weltbild {
   private umriss(nr: number, ton: string): { bild: HTMLCanvasElement; x: number; y: number } {
     const schluessel = `${nr}${ton}`, da = this.umrisse.get(schluessel);
     if (da) return da;
-    const { b, h } = this, marke = this.vermiss(), r = this.karte.regionen[nr], m = FEIN * this.karte.feinheit, weit = 13 * m;
-    const x0 = Math.max(2, Math.floor(r.x * m - weit)), x1 = Math.min(b - 3, Math.ceil(r.x * m + weit)), y0 = Math.max(2, Math.floor(r.y * m - weit)), y1 = Math.min(h - 3, Math.ceil(r.y * m + weit));
+    const { b, h } = this, marke = this.vermiss(), r = this.rahmen[nr], m = FEIN * this.karte.feinheit;
+    const x0 = Math.max(3, r[0]), x1 = Math.min(b - 3, r[2] + 1), y0 = Math.max(3, r[1]), y1 = Math.min(h - 3, r[3] + 1);
     const bild = document.createElement('canvas'), [fr, fg, fb] = farbe(ton);
     bild.width = x1 - x0; bild.height = y1 - y0;
     const c = bild.getContext('2d')!, daten = c.createImageData(bild.width, bild.height), d = daten.data;
@@ -202,23 +202,28 @@ export class Weltbild {
       c.drawImage(u.bild, u.x, u.y, u.bild.width / m, u.bild.height / m);
     }
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    if (!nah) for (const k of karte.kontinente) this.schrift(k.name, k.x, k.y, 2.5, '#4d7478', 0.75, 0.6);
+    if (!nah) for (const k of karte.meere) this.schrift(k.name, k.x, k.y, 2, '#4d7478', 0.75, 0.4);
     this.strassen(welt);
     this.handel(welt, uhr);
     const punkt = 1 / z;
+    // Wo schon ein Name steht. Kleine Nachbarn schweigen, wenn sie einen anderen überdecken würden.
+    const belegt: [number, number, number][] = [];
     welt.regionen.forEach((r, i) => {
       const o = karte.regionen[i], mein = r.staat === eigen.nr;
       if (o.x * z < this.x * z - w || o.x * z > this.x * z + w) return;
       if (o.hauptstadt) this.stadt(o.x, o.y, punkt * 5.5, mein); else if (nah) this.zeichen(o.art, o.x, o.y - 1.2, 1.5);
       if (nah && r.staat >= 0 && !o.hauptstadt) this.stufen(o.x, o.y + 1.4, r.stufe, punkt * 5);
-      if (nah || mein) this.schrift(o.name, o.x, o.y + (o.hauptstadt ? 1.4 * punkt * 11 : nah ? 3 : 0.6), Math.max(punkt * 11, nah ? 1.15 : 0), TINTE, 1, 0, mein ? 700 : 400);
+      if (nah || mein) { const y = o.y + (o.hauptstadt ? 1.4 * punkt * 11 : nah ? 3 : 0.6), g = Math.max(punkt * 11, nah ? 1.15 : 0); this.schrift(o.name, o.x, y, g, TINTE, 1, 0, mein ? 700 : 400); belegt.push([o.x, y, o.name.length * g * 0.29]); }
       if (nah) this.anlagen(r, o.x, o.y + 4.7, punkt * 6);
       if (r.bau) this.baustelle(o.x + (nah ? 3.4 : 2.6), o.y - (nah ? 1.6 : 1.4), punkt * 8, r.bau.anteil);
       if (rat.includes(i) && !r.bau) this.hinweis(o.x + (nah ? 3.4 : 2.6), o.y - (nah ? 1.6 : 1.4), punkt * 8);
     });
-    if (!nah) for (const o of this.laender) {
+    if (!nah) for (const o of [...this.laender].sort((p, q) => Number(karte.laender[q.land].offen) - Number(karte.laender[p.land].offen))) {
       if (o.land === eigen.land) continue;
       const offen = karte.laender[o.land].offen, groesse = Math.min(offen ? 2.5 : 1.7, o.breite / o.name.length * 1.5);
+      const halb = o.name.length * Math.max(punkt * 10, groesse) * 0.27;
+      if (!offen && belegt.some(([x, y, b]) => Math.abs(y - o.y - 3.2) < punkt * 11 && Math.abs(x - o.x) < b + halb)) continue;
+      belegt.push([o.x, o.y + 3.2, halb]);
       this.schrift(offen ? o.name.toUpperCase() : o.name, o.x, o.y + 3.2, Math.max(punkt * 10, groesse), TINTE, offen ? 0.95 : 0.7, offen ? 0.12 : 0, offen ? 700 : 400);
     }
   }

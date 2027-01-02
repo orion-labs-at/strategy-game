@@ -1,4 +1,4 @@
-import { fotografiere } from '../ansicht/buehne';
+import { fotografiere, type Bilder, type Bildname } from '../ansicht/buehne';
 import { zeichneFlagge } from '../ansicht/flagge';
 import { zeichneWare } from '../ansicht/warenbilder';
 import { WAREN, type Flagge, type Folge, type GebaeudeTyp, type Mengen, type Ware } from '../schnittstelle';
@@ -61,14 +61,42 @@ export function druckwaechter(kasten: HTMLElement): () => boolean {
   return () => gedrueckt;
 }
 
+/** So weit darf ein Doppelklick verrutschen, in Pixeln. */
+const DOPPELKLICK_WEIT = 24;
+/**
+ * Fängt den zweiten Klick eines Doppelklicks ab, wenn an derselben Stelle gerade neue Knöpfe entstanden sind.
+ * Wer die Maus woandershin bewegt hat, meint es so: Dort zählt der Klick sofort. Ohne Maus gilt allein die Zeit.
+ */
+export class Schonfrist {
+  private bis = -Infinity;
+  private x = 0;
+  private y = 0;
+  private maus = { x: 0, y: 0 };
+  constructor(private readonly ms: number) {
+    globalThis.window?.addEventListener?.('pointerdown', e => { this.maus = { x: e.clientX, y: e.clientY }; }, true);
+  }
+  beginne(): void { this.bis = performance.now() + this.ms; ({ x: this.x, y: this.y } = this.maus); }
+  get gilt(): boolean { return performance.now() < this.bis && Math.hypot(this.maus.x - this.x, this.maus.y - this.y) <= DOPPELKLICK_WEIT; }
+}
+
+/** Lässt teure Abfragen nur alle paar Millisekunden durch. Mit `sofort` gilt es in jedem Fall. */
+export function alle(ms: number): (sofort?: boolean) => boolean {
+  let zuletzt = -Infinity;
+  return (sofort = false) => { const t = performance.now(); if (!sofort && t - zuletzt < ms) return false; zuletzt = t; return true; };
+}
+
 const BILD = { breite: 168, hoehe: 136 };
-let bilder: Map<GebaeudeTyp, HTMLCanvasElement> | null = null;
+let bilder: Bilder | null = null;
 
 /** Nimmt einmal alle 3D-Modelle für Menü und Auskunft auf. */
 export function nimmBilderAuf(typen: readonly GebaeudeTyp[], farbe: string): void { bilder = fotografiere(typen, farbe, BILD.breite, BILD.hoehe); }
 
-export const gebaeudebild = (typ: GebaeudeTyp, groesse: 'klein' | 'gross' = 'klein'): HTMLCanvasElement => {
-  const l = el('canvas', { width: BILD.breite, height: BILD.hoehe, class: `gebaeudebild ${groesse}`, 'aria-hidden': 'true' }), b = bilder?.get(typ);
+/** Bild des Modells. Wohnhäuser haben je Stufe ein eigenes, etwa `wohnhaus:3`. */
+export const gebaeudebild = (name: Bildname, groesse: 'klein' | 'gross' = 'klein'): HTMLCanvasElement => {
+  const l = el('canvas', { width: BILD.breite, height: BILD.hoehe, class: `gebaeudebild ${groesse}`, 'aria-hidden': 'true' }), b = bilder?.get(name) ?? bilder?.get(name.split(':')[0] as GebaeudeTyp);
   if (b) l.getContext('2d')!.drawImage(b, 0, 0);
   return l;
 };
+
+/** Merkt am Kasten an, dass es weiter unten noch etwas gibt. Der Stil zeigt dann einen weichen Verlauf. */
+export function zeigeRest(rolle: HTMLElement | null): void { rolle?.toggleAttribute('data-mehr', rolle.scrollHeight - rolle.clientHeight - rolle.scrollTop > 8); }

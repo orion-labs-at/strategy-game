@@ -1,0 +1,67 @@
+/* Fenster, die nur der Testlauf Europa mit acht Staaten braucht: Weltkarte, Rangliste, Verträge und Länderwahl. */
+.reiter { display: flex; gap: 2px; padding: 6px 12px 0; border-bottom: 1px solid var(--linie); }
+.reiter [role='tab'] { padding: 9px 20px 10px; background: none; border: 0; border-bottom: 3px solid transparent; font-size: 1.7rem; font-weight: 600; color: var(--leise); }
+.reiter [role='tab']:hover { color: var(--text); }
+.reiter [aria-selected='true'] { color: var(--text); border-color: var(--gelb); }
+.blatt { flex: 1; overflow-y: auto; padding: 16px 20px 20px; }
+.blatt h3 { font-size: 1.6rem; margin: 4px 0 6px; } .blatt p { font-size: 1.3rem; }
+.zwei { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; }
+
+/* ---------- Welt ---------- */
+.weltfenster { position: absolute; inset: var(--kopf) 0 0; display: flex; flex-direction: column; background: var(--pult); z-index: 3; }
+.kartenrahmen { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 348px; }
+.kartenbild { position: relative; overflow: hidden; background: #9ebcbb; } .weltbild { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.kartenknoepfe { position: absolute; left: 12px; top: 12px; display: flex; gap: 5px; }
+.legende { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); display: flex; flex-wrap: wrap; gap: 3px 14px; padding: 6px 12px; list-style: none; background: rgba(246, 239, 220, 0.9); color: var(--tinte); border-radius: 5px; font-size: 1.25rem; pointer-events: none; }
+.legende li { display: flex; align-items: center; gap: 6px; } .legende i { display: block; width: 20px; height: 0; border-top: 3px solid #7a542c; }
+.legende .z-bahn { border-top: 6px dashed #33302a; } .legende .z-meinhandel { border-top: 3px dashed #c99a14; } .legende .z-handel { border-top: 3px dashed #fff; filter: drop-shadow(0 0 1px #555); }
+.legende .z-stufe { width: 9px; height: 9px; border: 0; background: #33302a; } .legende .z-rat { width: 15px; height: 15px; border: 1px solid #33302a; border-radius: 50%; background: #ffd23f; font: 700 1.1rem/13px Arial, sans-serif; text-align: center; } .legende .z-rat::before { content: '!'; }
+.legende .z-imbau { width: 15px; height: 15px; border: 2px solid #33302a; border-radius: 50%; background: conic-gradient(#ffd23f 40%, #33302a 0); }
+.welttipp { position: absolute; left: 0; top: 0; padding: 5px 10px; white-space: pre-line; pointer-events: none; background: rgba(16, 25, 24, 0.94); border-radius: 5px; font-size: 1.3rem; }
+.seite { overflow-y: auto; padding: 14px 18px 20px; border-left: 3px solid var(--pult-kante); } .seite p { font-size: 1.3rem; margin: 5px 0 8px; } .seite h3 { font-size: 1.5rem; margin: 14px 0 4px; } .seite h2 { font-size: 2.1rem; line-height: 1.2; }
+.zurueck { margin-bottom: 10px; }
+.staatskopf { display: flex; align-items: center; gap: 13px; } .staatskopf p { margin: 1px 0 0; }
+.weltlage { padding: 8px 11px; background: #3f4a2c; border-radius: 6px; }
+.regionsliste { display: grid; gap: 5px; margin: 8px 0; } .regionsliste .wahl { grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; } .regionsliste .wahl > :last-child { grid-column: 1 / -1; }
+.lohnt { margin-left: 8px; padding: 1px 7px; background: var(--gelb); color: #241d08; border-radius: 9px; font: 600 1.1rem/1.5 var(--schrift); }
+.kaestchen { display: inline-flex; gap: 3px; vertical-align: 1px; } .kaestchen i { width: 10px; height: 10px; border: 1px solid var(--leise); border-radius: 2px; } .kaestchen .an { background: var(--gelb); border-color: var(--gelb); }
+.stufenzeile { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 1.4rem; }
+.daten > div { display: grid; grid-template-columns: 108px 1fr; gap: 10px; padding: 5px 0; border-top: 1px solid var(--linie); font-size: 1.3rem; } .daten dt { color: var(--leise); }
+.projekt .folgen { margin: 3px 0 4px; } .projekt.rat { border-color: var(--gelb); } .projekt:disabled { opacity: 0.72; } .projekt .fuss { display: flex; justify-content: space-between; align-items: center; } .projekt .fuss em { font-style: normal; } .wahl .kosten span { color: inherit; font-size: 1.3rem; } .wahl .kosten .fehlt { color: var(--rot); }
+.wahl .kaestchen { font-size: 0; }
+.warenreihe { display: flex; flex-wrap: wrap; gap: 3px 10px; } .warenreihe span { display: inline-flex; align-items: center; gap: 4px; }
+
+.vertraege { list-style: none; } .vertraege li { display: grid; grid-template-columns: auto 1.1fr 1.5fr 1.2fr 1.2fr auto; align-items: center; gap: 14px; padding: 8px 0; border-top: 1px solid var(--linie); } .vertraege strong, .vertraege .leise { display: block; } .vertraege .was { display: flex; align-items: center; gap: 7px; }
+
+.staaten { max-width: 1240px; margin: 0 auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .staaten h2, .zwei > div > h2 { font-size: 2rem; }
+.rangliste { list-style: none; display: grid; gap: 5px; margin-top: 12px; }
+.rang { width: 100%; display: grid; grid-template-columns: 26px 40px minmax(0, 1fr) 96px 88px; align-items: center; gap: 12px; padding: 7px 12px; text-align: left; background: var(--pult-hell); border: 1px solid var(--pult-kante); border-radius: 6px; } .rang:hover { background: #35504c; } .rang[aria-pressed='true'] { border-color: var(--gelb); } .rang.eigen { background: #3f4a2c; }
+.rang .messer { display: block; margin: 4px 0 0; height: 7px; } .rang strong { font-size: 1.5rem; } .rang .punkte { text-align: right; } .rang .punkte b { display: block; font-size: 1.7rem; line-height: 1.1; } .rang small { font-size: 1.2rem; } .rang .bez { color: var(--leise); text-align: right; }
+.dossier > div { margin-top: 14px; } .dossier h3 { margin: 0 0 4px; } .dossier h2 { font-size: 2.4rem; } .dossier .daten { margin-top: 12px; }
+.plan { padding: 9px 13px; background: var(--pult-hell); border-left: 4px solid var(--gelb); border-radius: 0 6px 6px 0; } .plan h3 { color: var(--leise); font-size: 1.2rem; margin: 0; } .seite .plan { margin: 10px 0; } .seite .plan h3 { margin: 0; font-size: 1.2rem; } .plan p { margin: 2px 0 0; }
+.taten { list-style: none; } .taten li { display: grid; grid-template-columns: 108px 1fr; gap: 10px; padding: 4px 0; border-top: 1px solid var(--linie); font-size: 1.3rem; } .taten time { color: var(--leise); }
+.dossier .kurve svg { display: block; width: 100%; height: 64px; background: var(--pult-kante); border-radius: 5px; }
+.idee { width: 100%; margin-top: 6px; } .idee strong { display: flex; align-items: center; gap: 7px; } .vorlage > h3 { margin: 0; } .vorlage > .verweis { margin-top: 8px; }
+.entwurf { margin-top: 8px; } .warenwahl { display: flex; gap: 4px; margin-top: 6px; } .warenwahl .stufe { flex: 1; min-width: 0; padding: 4px 0; display: grid; place-items: center; }
+.rekorde { list-style: none; margin-top: 10px; } .rekorde li { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; padding: 7px 0; border-top: 1px solid var(--linie); font-size: 1.4rem; } .rekorde strong { color: var(--leise); font-weight: 400; } .rekorde .vergeben strong { color: var(--text); } .rekorde .eigen strong { color: var(--gelb); font-weight: 700; } .rekorde b { color: var(--gelb); }
+
+/* ---------- Länderwahl ---------- */
+.menue.breit { width: min(1080px, calc(100vw - 32px)); overflow: hidden; }
+.landwahl { display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 38px); } .landwahl > header, .landwahl > footer { display: flex; align-items: center; gap: 14px; } .landwahl h1 { font-size: 3rem; }
+.landwahl > footer { gap: 8px; padding-top: 14px; border-top: 1px solid var(--linie); } .landwahl > footer label { color: var(--leise); font-size: 1.3rem; } .landwahl > footer input { width: 104px; } .landwahl .hinweis { flex: 1; margin: 0 8px; text-align: right; } .landwahl > footer .gross { width: auto; padding: 9px 24px; }
+.menue input { height: 34px; padding: 0 10px; background: var(--pult-kante); border: 1px solid var(--linie); border-radius: 5px; user-select: text; }
+.staatseditor { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px; padding-right: 4px; }
+.laenderwahl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; } .land { display: grid; justify-items: start; gap: 1px; padding: 9px 11px; background: var(--pult-hell); border: 2px solid var(--pult-kante); border-radius: 6px; } .land strong { margin-top: 5px; font-size: 1.5rem; } .land span { color: var(--leise); font-size: 1.2rem; } .land:hover { background: #35504c; } .land[aria-pressed='true'] { border-color: var(--gelb); }
+.landblatt { display: grid; gap: 14px; align-content: start; justify-items: start; } .landkopf { display: flex; align-items: center; gap: 20px; } .landblatt h2 { margin: 0; font-size: 2.6rem; } .landblatt h3 { font-size: 1.4rem; margin-bottom: 6px; } .landblatt h3 span { font-weight: 400; font-size: 1.25rem; margin-left: 6px; } .landblatt .folgen li { background: var(--pult-hell); }
+.felder { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; } .felder label { display: grid; gap: 4px; color: var(--leise); font-size: 1.3rem; } .felder input { color: var(--text); font-size: 1.5rem; }
+.flaggenwahl { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; } .flaggenwahl button { padding: 3px; background: none; border: 2px solid transparent; border-radius: 4px; } .flaggenwahl button:hover { border-color: var(--linie); } .flaggenwahl [aria-pressed='true'] { border-color: var(--gelb); }
+.farbplaetze { display: flex; gap: 5px; margin-bottom: 7px; } .farbplatz { padding: 4px 10px 4px 30px; background: linear-gradient(90deg, var(--farbe) 22px, var(--pult-hell) 22px); border: 2px solid var(--pult-kante); border-radius: 5px; font-size: 1.3rem; } .farbplatz[aria-pressed='true'] { border-color: var(--gelb); }
+.farben { display: flex; flex-wrap: wrap; gap: 5px; } .farben button { width: 27px; height: 27px; background: var(--farbe); border: 2px solid var(--pult-kante); border-radius: 50%; } .farben [aria-pressed='true'] { outline: 2px solid var(--gelb); outline-offset: 1px; }
+.staerke { display: grid; grid-template-columns: 1fr 28px auto 28px 86px; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--linie); } .staerke strong { font-size: 1.4rem; } .staerke small { display: block; font-size: 1.2rem; line-height: 1.2; }
+
+@media (max-width: 1100px) {
+  .kartenrahmen { grid-template-columns: minmax(0, 1fr) 306px; }
+  .staaten { gap: 18px; }
+  .rang { grid-template-columns: 22px 40px minmax(0, 1fr) 84px; gap: 9px; } .rang .bez { display: none; }
+  .staatseditor { grid-template-columns: 250px minmax(0, 1fr); gap: 18px; } .staerke { grid-template-columns: 1fr 28px auto 28px 70px; }
+}

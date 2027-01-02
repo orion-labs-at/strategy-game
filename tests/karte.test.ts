@@ -8,12 +8,13 @@ import { vorpostenZumOel } from './hilfen';
 const STARTWERTE = Array.from({ length: 80 }, (_, i) => i * 7919 + 1);
 
 describe('Karte', () => {
-  it('enthält Wasser, Wald, Gebirge, Erz und Öl', () => {
+  it('enthält Wasser, Wald, Gebirge, Kohle, Erz und Öl', () => {
     for (const s of STARTWERTE) {
       const p = neuePartie(s);
       for (const g of [GELAENDE.wasser, GELAENDE.gras, GELAENDE.wald, GELAENDE.gebirge, GELAENDE.fluss]) expect(p.gelaende).toContain(g);
       expect(p.rohstoff).toContain(ROHSTOFF.erz);
       expect(p.rohstoff).toContain(ROHSTOFF.oel);
+      expect(p.rohstoff).toContain(ROHSTOFF.kohle);
     }
   });
 
@@ -35,21 +36,21 @@ describe('Karte', () => {
     }
   });
 
-  it('hat weiter draußen mehr Erz und Öl, zu Fuß erreichbar', () => {
+  it('hat weiter draußen mehr Kohle, Erz und Öl, zu Fuß erreichbar', () => {
     for (const s of STARTWERTE) {
       const p = neuePartie(s), sitz = p.gebaeude[p.staaten[0].sitz].feld;
-      for (const rohstoff of [ROHSTOFF.erz, ROHSTOFF.oel]) {
+      for (const rohstoff of [ROHSTOFF.kohle, ROHSTOFF.erz, ROHSTOFF.oel]) {
         const drueben = (f: number) => p.rohstoff[f] === rohstoff && abstand(f, sitz) > 14;
         expect(wegDurchsGelaende(p, sitz, drueben), `Startwert ${s}`).not.toBeNull();
       }
     }
   });
 
-  it('bietet dem Spieler Holz, Stein, Nahrung und Erz am Start und Öl nach einem Vorposten', () => {
+  it('bietet dem Spieler Holz, Stein, Weiden, Kohle und Erz am Start und Öl nach einem Vorposten', () => {
     for (const s of STARTWERTE) {
       const p = neuePartie(s);
       const plaetze = (typ: GebaeudeTyp) => Array.from({ length: FELDER }, (_, f) => f).filter(f => !standortProblem(p, 0, typ, f));
-      for (const typ of ['bauernhof', 'holzfaeller', 'steinbruch', 'erzmine'] as const) {
+      for (const typ of ['bauernhof', 'viehhof', 'holzfaeller', 'steinbruch', 'zeche', 'erzmine'] as const) {
         expect(plaetze(typ).length, `${typ} bei Startwert ${s}`).toBeGreaterThan(3);
       }
       // Nicht nur in Reichweite: Es muss auch ein Weg hinführen.

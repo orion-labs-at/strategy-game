@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { besetzung, lage, neuePartie, pruefeBau, schritt, wohnraum, type Partie } from '../src/logik';
-import { bauplatz, baue, errichte, gesamt, insel, sekunden } from './hilfen';
+import { bauplatz, baue, errichte, gesamt, insel, sekunden, setzeEinwohner } from './hilfen';
 
 let p: Partie;
 beforeEach(() => { p = insel(7); });
@@ -62,15 +62,16 @@ describe('Träger', () => {
 });
 
 describe('Werke', () => {
-  it('macht aus 2 Erz und 1 Öl 2 Stahl und holt die Rohstoffe per Träger', () => {
+  it('macht aus 2 Erz und 1 Kohle 2 Stahl und holt die Rohstoffe per Träger', () => {
     const s = p.staaten[0];
     s.vorrat.holz = s.vorrat.stein = 100;
-    s.vorrat.erz = 2; s.vorrat.oel = 1; s.vorrat.stahl = 0;
     const g = errichte(p, 'stahlwerk');
+    // Erst jetzt, im Frühjahr: Bis dahin hätten die Öfen die Kohle verheizt.
+    s.vorrat.erz = 2; s.vorrat.kohle = 1; s.vorrat.stahl = 0;
     expect(g.eingang).toEqual({});
     sekunden(p, 60);
-    expect([s.vorrat.erz, s.vorrat.oel, s.vorrat.stahl]).toEqual([0, 0, 2]);
-    expect(lage(p, g)).toEqual({ text: 'Steht still: Es fehlt Erz und Öl', art: 'problem' });
+    expect([s.vorrat.erz, s.vorrat.kohle, s.vorrat.stahl]).toEqual([0, 0, 2]);
+    expect(lage(p, g)).toEqual({ text: 'Steht still: Es fehlt Erz und Kohle', art: 'problem', fehlt: 'erz' });
   });
 
   it('macht aus 1 Stahl und 1 Holz 3 Güter', () => {
@@ -85,11 +86,11 @@ describe('Werke', () => {
 
 describe('Volk', () => {
   it('arbeitet langsamer, wenn Leute fehlen', () => {
-    p.staaten[0].einwohner = 10; // 6 Arbeitskräfte
+    setzeEinwohner(p, 10); // 6 Arbeitskräfte
     const s = p.staaten[0];
     s.vorrat.holz = s.vorrat.stein = 200;
     errichte(p, 'steinbruch'); errichte(p, 'steinbruch'); errichte(p, 'steinbruch');
-    s.einwohner = 10;
+    setzeEinwohner(p, 10);
     expect(besetzung(p, 0)).toBeCloseTo(6 / 9);
   });
 
@@ -117,7 +118,7 @@ describe('Volk', () => {
     const s = p.staaten[0];
     s.geld = 0;
     for (const w of Object.keys(s.vorrat) as (keyof typeof s.vorrat)[]) s.vorrat[w] = 0;
-    s.einwohner = 8;
+    setzeEinwohner(p, 8);
     let monate = 0;
     while (pruefeBau(p, 0, 'holzfaeller', bauplatz(p, 'holzfaeller')).grund && monate < 60) { sekunden(p, 12); monate++; }
     expect(monate).toBeLessThan(40);

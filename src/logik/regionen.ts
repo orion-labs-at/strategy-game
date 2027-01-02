@@ -1,7 +1,8 @@
 import type { Rekord } from '../werte/bots';
-import { ABGABEN_OHNE_VERSORGUNG, AUFSTIEG, HOECHSTE_STUFE, LANDSCHAFTEN, PROJEKTE, PROJEKTREGEL, STROM, STUFEN, VERKEHR, type Projekt, type Projektwerte } from '../werte/regionen';
+import { ABGABEN_OHNE_VERSORGUNG, AUFSTIEG, HOECHSTE_STUFE, KOHLEREVIER, LANDSCHAFTEN, PROJEKTE, PROJEKTREGEL, STROM, STUFEN, VERKEHR, type Projekt, type Projektwerte } from '../werte/regionen';
 import { WAREN, WARENLISTE, type Mengen } from '../werte/waren';
 import { OFFEN, REGIONEN, STAERKEREGEL } from '../werte/welt';
+import { gibAus } from './haushalt';
 import { eintraege, monat, staerke, staerkeFuer } from './kennzahlen';
 import { melde } from './meldungen';
 import { rekord } from './rang';
@@ -25,6 +26,7 @@ export function regionErtrag(p: Partie, i: number, deckung = strom(p, p.regionen
   if (l === LANDSCHAFTEN.kernland) return { zu, ab: {}, steuern: 0 };
   const weg = VERKEHR[verkehrVon(r, deckung)].ertrag;
   for (const [ware, n] of eintraege(l.roh)) zu[ware] = n * w.roh * weg * staerke(s, staerkeFuer(ware));
+  if (REGIONEN[i].kohle) zu.kohle = KOHLEREVIER * w.roh * weg * staerke(s, 'rohstoffe');
   for (const [ware, n] of eintraege(l.werk)) if (w.werk) zu[ware] = (zu[ware] ?? 0) + n * w.werk * weg * deckung * staerke(s, 'industrie');
   return { zu, ab: w.bedarf, steuern: w.steuern * (r.schule ? 1 + PROJEKTREGEL.schulbonus : 1) };
 }
@@ -93,7 +95,7 @@ export function fehltDafuer(s: Staat, kosten: Mengen, geld: number): string | nu
 }
 
 export function bezahle(s: Staat, kosten: Mengen, geld: number): void {
-  s.geld -= geld;
+  gibAus(s, 'bauen', geld);
   for (const [w, n] of eintraege(kosten)) { s.vorrat[w] -= n; s.buch.ab[w] += n; }
 }
 

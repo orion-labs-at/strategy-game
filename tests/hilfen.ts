@@ -2,12 +2,25 @@ import {
   abstand, fuehreAus, gebaeudeVon, handelsrat, hauptstadt, neuePartie, pruefeBau, rat, schritt, standortProblem, FELDER, type Aktion, type Gebaeude, type Partie,
 } from '../src/logik';
 import { setzeGebaeude } from '../src/logik/bauen';
+import { zaehleVolk } from '../src/logik/bezirke';
 import { besterPlatz } from '../src/logik/bauplatz';
 import { verteileGebiet } from '../src/logik/gebiet';
+import { fasseZusammen, neuerBezirk } from '../src/logik/stimmung';
 import { gebaeudeWerte, type GebaeudeTyp } from '../src/werte/gebaeude';
+import { GRUPPENLISTE, STIMMUNG, type Gruppe } from '../src/werte/politik';
 import { WARENLISTE, type Ware } from '../src/werte/waren';
 
 export const sekunden = (p: Partie, s: number): void => { for (let i = 0; i < s * 4; i++) schritt(p); };
+
+/** Ein Schritt für lange Läufe: Gewählt wird wie immer, aber nach einer Niederlage regiert dieselbe Partie mit frischem Vertrauen weiter. */
+export function immerWeiter(p: Partie): void {
+  schritt(p);
+  if (!p.ende) return;
+  p.ende = null;
+  for (const b of p.staaten[0].bezirke) { for (const g of GRUPPENLISTE) b.stimmung[g] = Math.max(b.stimmung[g], STIMMUNG.start); b.nachhall = []; b.streik = null; }
+  p.staaten[0].politik.gefahr = 0;
+  fasseZusammen(p.staaten[0]);
+}
 
 /** Partie, in der dem Spieler nur die Hauptstadt gehört. Ohne Regionen und Ereignisse zählt nur, was auf der Karte passiert. */
 export function insel(startwert: number): Partie {
@@ -15,6 +28,31 @@ export function insel(startwert: number): Partie {
   p.regionen.forEach((r, i) => { if (r.staat === 0 && i !== haupt) r.staat = 1; });
   for (const s of p.staaten) s.ereignisAb = 1e9;
   return p;
+}
+
+/** Setzt die Einwohner eines Bezirks. Die Landeszahl folgt daraus. */
+export function setzeEinwohner(p: Partie, n: number, bezirk = 0): void {
+  p.staaten[0].bezirke[bezirk].einwohner = n;
+  zaehleVolk(p.staaten[0]);
+}
+
+/** Setzt die Stimmung aller Gruppen in allen Bezirken, oder nur in einem. Die Landeswerte folgen daraus. */
+export function setzeStimmung(p: Partie, wert: number | Partial<Record<Gruppe, number>>, bezirk?: number): void {
+  p.staaten[0].bezirke.forEach((b, i) => {
+    if (bezirk !== undefined && bezirk !== i) return;
+    b.nachhall = [];
+    for (const g of GRUPPENLISTE) b.stimmung[g] = typeof wert === 'number' ? wert : wert[g] ?? b.stimmung[g];
+  });
+  fasseZusammen(p.staaten[0]);
+}
+
+export const westlich = (p: Partie, f: number): boolean => f % 60 < p.gebaeude[p.staaten[0].sitz].feld % 60;
+/** Teilt die Heimatkarte am Regierungssitz in zwei Bezirke. Der Sitz und seine Wohnungen liegen im Osten. */
+export function teile(p: Partie, ost: number, west: number): void {
+  p.staaten[0].bezirke = [neuerBezirk('Osten', 0), neuerBezirk('Westen', 0)];
+  p.bezirk = p.bezirk.map((_, f) => westlich(p, f) ? 1 : 0);
+  setzeEinwohner(p, ost, 0);
+  setzeEinwohner(p, west, 1);
 }
 
 /** Bester Bauplatz: hoher Ertrag, kurzer Weg. */
@@ -89,20 +127,18 @@ export function nachbar(p: Partie): number {
   return nr;
 }
 
-/** Einfacher Testspieler. Er arbeitet eine Liste ab und nutzt nur die Aktionen, die auch der Mensch hat. */
+/** Einfacher Testspieler. Er arbeitet eine Liste ab und nutzt nur die Aktionen, die auch der Mensch hat. Eine verlorene Wahl hält ihn nicht auf. */
 export function testspieler(startwert: number, monate: number, regiere?: (p: Partie) => void): { p: Partie; protokoll: [number, Aktion][]; gueterAb: number } {
   const p = neuePartie(startwert), protokoll: [number, Aktion][] = [];
-  // Er kümmert sich nur um die Wirtschaft. Eine verlorene Wahl soll ihn nicht aufhalten.
-  p.frei = true;
   const liste: GebaeudeTyp[] = [
-    'holzfaeller', 'bauernhof', 'holzfaeller', 'steinbruch', 'wohnhaus', 'vorposten', 'bauernhof', 'erzmine', 'wohnhaus',
+    'holzfaeller', 'bauernhof', 'muehle', 'baeckerei', 'holzfaeller', 'steinbruch', 'bauernhof', 'wohnhaus', 'zeche', 'vorposten', 'bauernhof', 'erzmine', 'wohnhaus',
     'oelfoerderung', 'stahlwerk', 'wohnhaus', 'fabrik', 'lagerhaus', 'bauernhof', 'wohnhaus',
   ];
   let gueterAb = -1;
   for (let i = 0; i < monate * 48; i++) {
-    // Wer ohne Vorräte dasteht, baut erst einen Bauernhof.
-    const s0 = p.staaten[0], baut = gebaeudeVon(p, 0).some(g => g.bau && g.typ === 'bauernhof');
-    if (s0.vorrat.nahrung < 15 && !baut && liste[0] !== 'bauernhof') liste.unshift('bauernhof');
+    // Wer ohne Vorräte dasteht, stärkt erst die Brotkette, und zwar dort, wo sie hängt.
+    const s0 = p.staaten[0], brot: GebaeudeTyp[] = ['bauernhof', 'muehle', 'baeckerei'], baut = gebaeudeVon(p, 0).some(g => g.bau && brot.includes(g.typ));
+    if (s0.vorrat.nahrung < 15 && !baut && !brot.includes(liste[0])) liste.unshift(s0.vorrat.mehl > 10 ? 'baeckerei' : s0.vorrat.getreide > 10 ? 'muehle' : 'bauernhof');
     if (liste.length && p.takt % (liste[0] === 'vorposten' ? 240 : 8) === 0) {
       const typ = liste[0], { kosten, geld } = gebaeudeWerte(typ), s = p.staaten[0];
       const reicht = s.geld >= geld && WARENLISTE.every(w => s.vorrat[w] >= (kosten[w] ?? 0));
@@ -115,7 +151,7 @@ export function testspieler(startwert: number, monate: number, regiere?: (p: Par
       }
     }
     if (regiere && p.takt % 48 === 0) regiere(p);
-    schritt(p);
+    immerWeiter(p);
     if (gueterAb < 0 && p.staaten[0].buch.zu.gueter > 0) gueterAb = p.takt / 48;
   }
   return { p, protokoll, gueterAb };
@@ -124,9 +160,8 @@ export function testspieler(startwert: number, monate: number, regiere?: (p: Par
 /** Spielt nur nach dem Rat des Beraters. So lässt sich messen, ob der Rat etwas taugt und ob die Bots mithalten. */
 export function beraterspieler(startwert: number, monate: number): Partie {
   const p = neuePartie(startwert);
-  p.frei = true;
   for (let i = 0; i < monate * 48; i++) {
-    schritt(p);
+    immerWeiter(p);
     if (i % 12) continue;
     const v = rat(p, 0, t => besterPlatz(p, 0, t) >= 0)[0];
     const e = v && fuehreAus(p, 0, v.aktion.art === 'kernbau' ? { art: 'bauen', typ: v.aktion.typ, feld: besterPlatz(p, 0, v.aktion.typ) } : v.aktion);

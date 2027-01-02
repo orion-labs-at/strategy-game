@@ -7,7 +7,12 @@ const monate = (s: Spiel, n: number, jeMonat: (s: Spiel) => void = () => {}): Sp
 };
 /** Tut, was der Berater rät, und beantwortet jede Frage mit der ersten erlaubten Wahl. */
 const folge = (s: Spiel): void => {
-  for (const e of s.entscheidungen()) { const w = e.wahlen.find(x => !x.grund); if (w) expect(s.befehl(w.aktion), `${e.titel}: ${w.name}`).toEqual({ ok: true }); }
+  const offen = s.entscheidungen().map(e => e.schluessel);
+  for (const k of offen) {
+    // Jede Antwort kann die nächste Frage ändern, etwa wenn danach kein Vertrag mehr Platz hat.
+    const e = s.entscheidungen().find(x => x.schluessel === k), w = e?.wahlen.find(x => !x.grund);
+    if (e && w) expect(s.befehl(w.aktion), `${e.titel}: ${w.name}`).toEqual({ ok: true });
+  }
   for (const { ziel, fehlt } of s.berater()) {
     if (fehlt || !ziel) continue;
     if (ziel.art === 'bauen') s.befehl({ art: 'bauen', typ: ziel.typ, feld: ziel.feld });
@@ -18,7 +23,7 @@ const folge = (s: Spiel): void => {
 
 describe('Neue Partie', () => {
   it('zeigt acht Staaten, der eigene liegt in seiner Heimat', () => {
-    const s = neuesSpiel(7), w = s.welt();
+    const s = neuesSpiel(7, undefined, 'europa'), w = s.welt();
     expect(w.staaten).toHaveLength(8);
     expect(w.staaten.filter(x => x.eigen)).toHaveLength(1);
     expect(w.staaten.map(x => x.platz)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
@@ -29,7 +34,7 @@ describe('Neue Partie', () => {
   it('nimmt einen selbst entworfenen Staat an und behält ihn beim Speichern', () => {
     const vorlage = staatsauswahl()[3].profil, eigen: Profil = { ...vorlage, name: 'Nordmark', fuehrung: 'Mara Lind' };
     expect(pruefeProfil(eigen)).toBeNull();
-    const s = monate(neuesSpiel(7, eigen), 1), zweites = neuesSpiel(1);
+    const s = monate(neuesSpiel(7, eigen, 'europa'), 1), zweites = neuesSpiel(1, undefined, 'europa');
     expect(s.lage().staat.name).toBe('Nordmark');
     expect(zweites.laden(s.speichern())).toEqual({ ok: true });
     expect(zweites.profil()).toEqual(eigen);
@@ -42,7 +47,7 @@ describe('Neue Partie', () => {
   });
 
   it('Fragen kostet nichts: Ansichten ändern die Partie nicht', () => {
-    const s = monate(neuesSpiel(7), 3), vorher = s.speichern();
+    const s = monate(neuesSpiel(7, undefined, 'europa'), 3), vorher = s.speichern();
     s.welt(); s.handel(); s.berater(); s.entscheidungen(); s.ziel(); s.bestesFeld('fabrik');
     for (let n = 0; n < 8; n++) s.dossier(n);
     s.weltkarte().regionen.forEach((_, i) => s.region(i));
@@ -52,13 +57,13 @@ describe('Neue Partie', () => {
 
 describe('Handel', () => {
   it('übernimmt auf Wunsch alle Regeln des Beraters', () => {
-    const s = monate(neuesSpiel(7), 2), rat = s.handel().waren.map(w => w.rat);
+    const s = monate(neuesSpiel(7, undefined, 'europa'), 2), rat = s.handel().waren.map(w => w.rat);
     expect(s.befehl({ art: 'handelsrat' })).toEqual({ ok: true });
     expect(s.handel().waren.map(w => w.regel)).toEqual(rat);
   });
 
   it('die Vorhersage zu einem Vertrag stimmt mit der Antwort überein', () => {
-    const s = monate(neuesSpiel(7), 14, folge), stand = s.speichern(), kopie = neuesSpiel(1), antworten = new Set<boolean>();
+    const s = monate(neuesSpiel(7, undefined, 'europa'), 14, folge), stand = s.speichern(), kopie = neuesSpiel(1, undefined, 'europa'), antworten = new Set<boolean>();
     for (const { nr, eigen } of s.welt().staaten) {
       if (eigen) continue;
       for (const ware of WARENLISTE) for (const richtung of ['kaufen', 'verkaufen'] as const) {
@@ -72,16 +77,24 @@ describe('Handel', () => {
   });
 
   it('schlägt im Dossier nur Verträge vor, die der andere annimmt', () => {
-    const s = monate(neuesSpiel(7), 14, folge), ideen = s.welt().staaten.flatMap(x => s.dossier(x.nr).ideen);
-    expect(ideen.length).toBeGreaterThan(0);
-    for (const i of ideen) expect(s.pruefeVertrag(i).ja).toBe(true);
+    const s = neuesSpiel(7, undefined, 'europa'), ideenVon = () => s.welt().staaten.flatMap(x => s.dossier(x.nr).ideen);
+    let mitIdeen = 0;
+    for (let m = 0; m < 24; m++) {
+      monate(s, 1, folge);
+      const jetzt = ideenVon();
+      for (const i of jetzt) expect(s.pruefeVertrag(i).ja).toBe(true);
+      if (jetzt.length) mitIdeen++;
+    }
+    expect(mitIdeen).toBeGreaterThan(6);
+    for (let m = 0; m < 12 && !ideenVon().length; m++) monate(s, 1, folge);
+    const ideen = ideenVon();
     expect(s.befehl({ art: 'vertrag', ...ideen[0] })).toEqual({ ok: true });
     expect(s.handel().vertraege.some(v => v.partner === ideen[0].mit && v.ware === ideen[0].ware)).toBe(true);
   });
 });
 
 describe('Wer dem Berater 100 Monate folgt', () => {
-  const spiel = neuesSpiel(7), stumm: number[] = [], gefragt = new Set<string>(), geschafft: string[] = [];
+  const spiel = neuesSpiel(7, undefined, 'europa'), stumm: number[] = [], gefragt = new Set<string>(), geschafft: string[] = [];
   beforeAll(() => {
     monate(spiel, 100, s => {
       if (!s.berater().length) stumm.push(s.welt().monat);
@@ -92,7 +105,7 @@ describe('Wer dem Berater 100 Monate folgt', () => {
   });
 
   it('bekommt in jedem Monat einen Rat', () => { expect(stumm).toEqual([]); });
-  it('wird gefragt: Ereignisse, Angebote und Staatsziele', () => { expect([...gefragt].sort()).toEqual(['angebot', 'ereignis', 'ziel']); });
+  it('wird gefragt: Ereignisse, Angebote, Versprechen und Staatsziele', () => { expect([...gefragt].sort()).toEqual(['angebot', 'ereignis', 'versprechen', 'ziel']); });
   it('bleibt im Amt, wächst und hält mit den anderen mit', () => {
     const { staat } = spiel.lage(), w = spiel.welt(), eigene = w.regionen.filter(r => r.staat === 0);
     expect(geschafft).toEqual([]);

@@ -37,9 +37,11 @@ export class Relief {
   private berg: Float32Array;
   private huegel: Float32Array;
   private bruecke: Float32Array;
+  /** Je Quadrat zwischen vier Feldmitten: 1 und 2 heißen, der Fluss läuft schräg hindurch. */
+  private quer: Uint8Array;
 
   constructor(karte: Karte) {
-    const n = this.breite = karte.breite, art = (x: number, y: number) => karte.gelaende[klemme(y, 0, n - 1) * n + klemme(x, 0, n - 1)];
+    const n = this.breite = karte.breite, land = karte.staedte.length > 0, art = (x: number, y: number) => karte.gelaende[klemme(y, 0, n - 1) * n + klemme(x, 0, n - 1)];
     this.grund = new Float32Array(n * n);
     this.berg = new Float32Array(n * n);
     this.huegel = new Float32Array(n * n);
@@ -53,8 +55,15 @@ export class Relief {
         if (a === GELAENDE.gebirge) nachbarn++;
         if (a === GELAENDE.wasser || a === GELAENDE.fluss) nass++;
       }
-      this.berg[f] = g === GELAENDE.gebirge ? 0.4 + nachbarn * 0.165 : 0;
+      // Fremde Berge bleiben flacher, sonst ziehen die Alpen alle Blicke auf sich.
+      this.berg[f] = g === GELAENDE.gebirge ? (0.4 + nachbarn * 0.165) * (land && karte.bezirk[f] < 0 ? 0.6 : 1) : 0;
       this.huegel[f] = nass || g === GELAENDE.strand ? 0 : 1;
+    }
+    this.quer = new Uint8Array(n * n);
+    const nass = (x: number, y: number) => art(x, y) === GELAENDE.fluss, trocken = (x: number, y: number) => !nass(x, y) && art(x, y) !== GELAENDE.wasser;
+    for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) {
+      if (nass(x, y) && nass(x + 1, y + 1) && trocken(x + 1, y) && trocken(x, y + 1)) this.quer[y * n + x] = 1;
+      else if (nass(x + 1, y) && nass(x, y + 1) && trocken(x, y) && trocken(x + 1, y + 1)) this.quer[y * n + x] = 2;
     }
     this.setzeBruecken(karte);
   }
@@ -73,6 +82,9 @@ export class Relief {
   hoehe(x: number, y: number): number {
     const berg = this.zwischen(this.berg, x, y);
     let h = this.zwischen(this.grund, x, y) + this.zwischen(this.huegel, x, y) * rausch(x / 6, y / 6, 11) * 0.42;
+    // Ohne das würde ein schräger Fluss an jeder Ecke zu einer Kette aus Teichen eingeschnürt.
+    const xf = Math.floor(x), yf = Math.floor(y), quer = xf >= 0 && yf >= 0 && xf < this.breite && yf < this.breite ? this.quer[yf * this.breite + xf] : 0;
+    if (quer) h = Math.min(h, GRUND[GELAENDE.fluss] + (0.3 - GRUND[GELAENDE.fluss]) * glatt(Math.abs(quer === 1 ? x - xf - y + yf : x - xf + y - yf - 1)));
     if (berg > 0.01) {
       const grat = 1 - Math.abs(2 * rausch(x * 0.95, y * 0.95, 21) - 1), fein = 1 - Math.abs(2 * rausch(x * 2.4, y * 2.4, 22) - 1);
       h += berg * (0.3 + 0.75 * grat * grat + 0.25 * fein);
@@ -82,7 +94,7 @@ export class Relief {
 
   /** Höhe, auf der jemand geht: am Boden oder auf der Brücke */
   gehhoehe(x: number, y: number): number {
-    const boden = this.hoehe(x, y), b = Math.min(1, this.zwischen(this.bruecke, x, y) * 2.2);
+    const boden = this.hoehe(x, y), b = klemme((this.zwischen(this.bruecke, x, y) - 0.16) * 3.4, 0, 1);
     return b ? boden + (Math.max(boden, BRUECKENHOEHE) - boden) * b : boden;
   }
 }
