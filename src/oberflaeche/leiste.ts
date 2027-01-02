@@ -93,7 +93,7 @@ export class Kabinettsleiste {
     this.gemessen = stand;
     const eng = (wie: string): boolean => { stapel.dataset.eng = wie; return da && kasten.scrollHeight > kasten.clientHeight + 1; }, klein = redet && (window.innerWidth < 1260 || window.innerHeight <= 760), zuviel = eng(klein ? '2' : '0') ? kasten.scrollHeight - kasten.clientHeight : 0;
     this.bedarf = stapel.offsetHeight + zuviel;
-    if (zuviel && (klein || eng('1') && redet && eng('2'))) eng('3');
+    if (zuviel && (klein || eng('1') && (redet ? eng('2') : !eng('1m')))) eng('3');
   }
 
   /** Ein Blatt des Streits, des Kriegs oder die Bilanz */
