@@ -65,7 +65,7 @@ export class Ansichtskarte {
     const { entlastet, mitreden, selbst, spiel } = this.leitstand;
     // Im Krieg schreibt niemand Ansichtskarten. Das Bild klebt trotzdem im Album.
     if (kennt && !spiel.krieg.leiste()) this.stapel.push(...fertig.filter(x => !kennt.has(x) && (!entlastet || mitreden === 'normal' && selbst.staedte.has(x))));
-    // Was er schreibt, steht auch im Geschichtsbuch. Wer wenig mitreden will, liest es dort.
+    // Was er schreibt, steht auch in der Chronik. Wer wenig mitreden will, liest es dort.
     const brief = this.kennt && mitreden !== 'wenig' && spiel.streit.brief();
     if (brief) this.stapel.push(brief);
     this.kennt = new Set(fertig);

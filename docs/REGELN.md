@@ -1892,14 +1892,15 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 
 **Worum es geht.** Der Verwalter Halmstätt hält die alten Depots im Wald und will am Waagehaus Zoll. Alles daran ist erfunden. Kein Krieg kommt ohne zwei eigene Klicks: Fordern und Ablehnen.
 
-**Der Streit** beginnt 2 Monate nach dem Ja zur Armee mit Groll 35 und dem ersten Blatt. Nach 3 Monaten ohne Antwort verschwindet es, und es wird geredet. Der Kurs lässt sich jederzeit wechseln, bis er mobil macht.
+**Der Streit** beginnt 2 Monate nach dem Ja zur Armee mit Groll 35 und dem ersten Blatt. Nach 3 Monaten ohne Antwort verschwindet es, und es wird geredet. Der Kurs lässt sich jederzeit wechseln, bis er mobil macht. Beginnt ein zweiter Streit, gilt ein alter Zollvertrag nicht mehr, niemand zahlt doppelt.
 
 | Kurs | Groll im Monat | Geld im Monat | Wohin er führt |
 |---|---|---|---|
-| Reden, gilt von selbst | 0 | 3 | nirgendwohin |
+| Reden, gilt von selbst | 0 | 3 | nach 18 Monaten am Stück einigt ihr euch: kein Zoll mehr, die 3 Geld enden, die Depots behält er |
 | Zahlen | −5 | 6 | bei 0 ist Ruhe, die Depots behält er |
 | Fordern | +5 | 0 | ab 65 macht er mobil |
 
+- **Einigung:** Gezählt wird ohne Unterbrechung. Wer zwischendurch zahlt oder fordert, fängt von vorn an. Karte, Zettel und Zeitleiste nennen den Monat von Anfang an
 - **Jede neue Division** ärgert ihn einmal um 7. Ab 45 heißt es „Gespannt“, das ist nur Anzeige
 - **Mobilmachung** ab Groll 65, nur bei „Fordern“, nur wenn du mindestens eine Division hast, und nicht in den letzten 16 Monaten vor einer Wahl: Dann wartet er ab, wer gewinnt. Drei Monate lang kommt je ein Verband dazu, aus 7 werden 10
 - **Das zweite Blatt:** Reservisten rufen (40 Geld, Stimmung −2, zwei Verbände mehr), nur beobachten oder nachgeben. Reservisten und Nachgeben gehen auch danach noch, bis das Ultimatum kommt. Ohne Antwort ruft der General nach einem Monat die Reservisten, wenn danach 20 Geld bleiben
@@ -1909,7 +1910,7 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 - **Danach** beginnt es nach 48 Monaten von vorn, nach einem Sieg oder einer Übergabe nie wieder. Wirst du abgewählt oder gestürzt, endet der Streit ohne Folgen, ein laufender Krieg geht bis zum Vertrag weiter
 
 **Bedienung im Streit**
-- **Die Streitkarte** liegt links oben, wo im Krieg die Karte des Generals liegt: Stufe, Groll mit der Marke, ab der er mobil macht, was als Nächstes kommt, dein Kurs. Sie ist offen, bis das erste Blatt beantwortet ist, danach klein. Wird es ernster, geht sie von selbst wieder auf. Der Pfeil klappt sie um, und das merkt sich der Browser. Ist es links zu eng für die Beraterin, bleibt sie klein
+- **Die Streitkarte** liegt links oben, wo im Krieg die Karte des Generals liegt: Stufe, Groll mit der Marke, ab der er mobil macht, was als Nächstes kommt, dein Kurs. Sie ist offen, bis das erste Blatt beantwortet ist, danach klein. Wird es ernster, geht sie von selbst wieder auf. Der Pfeil klappt sie um, und das merkt sich der Browser. Reicht links die Höhe nicht für sie, die Beraterin und die Minister zusammen, bleibt sie klein. Reicht es dann immer noch nicht, sagt die Beraterin weniger, zuletzt wartet sie. Halb abgeschnittene Zeilen gibt es nicht
 - **Der Zettel** rechts zeigt Groll mit Gründen, Stärken und jeden Kurs mit Preis und Folge. Er geht auf über die Karte, einen seiner Orte, die Zeile im Haushalt und den Termin in der Zeitleiste. Er hält die Uhr nicht an
 - **Ein Blatt** ist die Nachricht selbst, es kommt keine Meldung dazu. 1 bis 3 antwortet, aber erst nach 0,7 Sekunden, damit kein Tempowechsel zur Antwort wird. Esc oder „Später“ legt es weg, die Karte sagt dann, dass eine Frage wartet, und holt es zurück. Steht die Uhr, rückt der Wald neben das Blatt und danach zurück, außer du hast die Karte inzwischen selbst bewegt. Ein weggelegtes Blatt liegt nach dem Laden wieder da
 - **Ablehnen** führt ohne Zwischenschritt in den Kriegsrat. Bei einer Übergabe liegt das Bilanzblatt da, ohne Opferzahlen, weil es keine gibt
@@ -1921,7 +1922,8 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 - **Stimmung** −3 bei allen, in Bayern −6. Wünsche nach dem ersten Wahlsieg zählen so lange nur halb. Die Vorhersage zur Wahl rechnet höchstens ein halbes Jahr Krieg voraus
 - **Stillstand:** Im Umkreis von drei Feldern um einen umkämpften oder verlorenen Ort arbeitet niemand
 - **Trümmer:** Fällt ein Ort, werden die nächsten Häuser im selben Umkreis zu Ruinen, höchstens drei, nach einem abgewehrten Angriff höchstens eins. Regierungssitz und Lager trifft es nicht. Das gilt auch nach einem Gefecht, das du selbst geführt hast
-- **Ruhe daheim:** Ab der Mobilmachung kommen keine neuen Akten, außer ernsten, keine große Frage und kein Scherz
+- **Verluste:** Der Gefechtsbericht zählt nur, wer unter dir gekämpft hat, mit Verwundeten. Karte und Bilanz zählen die Gefallenen aller Truppen seit Kriegsbeginn. Liegt das Blatt nach dem Gefecht da, sagt eine Zeile genau das
+- **Ruhe daheim:** Ab der Mobilmachung kommen keine neuen Akten, außer ernsten, keine große Frage und kein Scherz. Solange ein Blatt des Streits oder die Bilanz daliegt, scherzt auch sonst niemand, und links meldet sich keiner
 
 | Was bleibt | Stimmung bis zum nächsten Wahltag, höchstens 36 Monate | Geld im Monat |
 |---|---|---|
@@ -1933,8 +1935,12 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 | Beim Ultimatum unterschrieben | +2, am Tag der Unterschrift −4 | du zahlst 6, vier Jahre |
 | Vorher nachgegeben | +2, am Tag der Unterschrift −2 | du zahlst 6, zwei Jahre |
 | Freigekauft | +2 | nichts mehr |
+| Nach langem Reden geeinigt | +1 | nichts mehr |
 
-- **Heimkehr:** Drei Monate nach dem Vertrag kommen die Verwundeten heim, und in Bayern suchen 5 Menschen mehr eine Wohnung
+- **Heimkehr:** Drei Monate nach dem Vertrag kommen die Verwundeten heim, und in Bayern suchen 5 Einwohner mehr eine Wohnung. Der Text sagt „viele“
+- **Maßstab:** Ein Einwohner steht für rund 100.000 Menschen, Soldaten und Tote sind einzeln gezählt. Nach einem Krieg nennen Geschichtsbuch, Wahlabend und die Vergleiche im Büro die Einwohner deshalb in Millionen (604 heißt dann 60,4 Mio.), das laufende Spiel bleibt bei seinen Zahlen
+- **Halmstätt meldet sich noch zweimal,** ohne etwas zu fragen. Nach 6 Monaten schreibt er einen Brief, je Ausgang einen anderen: Sieg, Teilerfolg, Waffenstillstand, Niederlage, Übergabe, Zollvertrag, Freikauf, Einigung. Er kommt wie eine Ansichtskarte, und ein Klick fährt zum Waagehaus. Bei „Wenig“ steht er nur in der Chronik. Nach 16 Monaten besucht ihn die Zeitung
+- **Leben im Wald:** Einen Monat nach einem Ende ohne Schuss, nach einem Krieg mit der Heimkehr, rauchen die Schornsteine, neben Dreiwasser ist Markt, und Wagen und Leute sind zwischen den Orten unterwegs. Die Schranke am Waagehaus steht offen, nur nach einem Waffenstillstand und einer Niederlage bleibt sie unten
 - **Der Stein** am Fluss zählt die Toten aller Kriege, auf beiden Seiten und unter denen, die nur dort wohnten. Er bleibt für immer
 - **Vor der nächsten Wahl** hält dir die Gegenkandidatur einen verlorenen Krieg oder den Zoll vor, und im Radio zählt, was wirklich war (Abschnitt 18)
 - **Am Wahlabend** steht ein Krieg immer bei der Kurve deiner Zustimmung, vom ersten Schuss bis zum Vertrag, auch wenn sich in dieser Zeit wenig bewegt hat. Ein Streit ohne Schuss steht nur da, wenn sich dabei etwas bewegt hat
@@ -1950,13 +1956,15 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 | Es ist Krieg | am ersten Monatswechsel im Krieg |
 | Der erste Zug mit Verwundeten, Post von der Front | nach zwei und nach vier Monaten, wenn dann noch gekämpft wird |
 | Der Frieden, mit eigenem Satz für gut, offen und schlecht | im Monat nach dem Vertrag |
+| Einig im Wald | im Monat nach einer Einigung durch langes Reden |
 | Sie kommen heim, Ein Jahr danach | drei und zwölf Monate nach dem Vertrag, ohne Anzeige daneben |
+| Besuch im Waagehaus | 16 Monate nach jedem Ausgang, ohne Anzeige daneben |
 
-„Es ist Krieg“ und der Frieden kommen sofort an den Rand der Karte, der Zug, die Heimkehr und das Jahr danach wie jede große Schlagzeile. „Wem gehört der Wald?“, Übergabe, Zollvertrag und Feldpost liegen nur im Büro, denn Karte oder Blatt haben es schon gesagt.
+„Es ist Krieg“ und der Frieden kommen sofort an den Rand der Karte, der Zug, die Heimkehr und das Jahr danach wie jede große Schlagzeile. „Wem gehört der Wald?“, Übergabe, Zollvertrag, Einigung und Feldpost liegen nur im Büro, denn Karte oder Blatt haben es schon gesagt. Musste eine Zeitung hinter Blättern warten, kommt sie höchstens einen Monat später, sonst liegt sie nur noch im Büro.
 
 **Wer etwas dazu sagt.** Wird es gespannt, während du forderst, meldet sich der Minister für Inneres, nach der Heimkehr der für Wirtschaft, je zwei Monate lang und jeder im eigenen Ton. Die Beraterin rät zum Fordern, wenn deine Armee bis zum Ultimatum mit den Reservisten für eine Übergabe reicht, und je neuer Division nur zwei Monate lang.
 
-**Was man davon sieht.** Mit dem Streit kommt die Linie in den Wald, und die fünf Orte dort haben Haus, Fahne und Schild in der Farbe dessen, dem sie gehören. Das bleibt auch danach so. Daheim bekommen die Orte an der Grenze erst ab „Gespannt“ Fahne und Schild, und wenn alles vorbei ist, hängt dort nichts mehr. Im ersten Monat des Kriegs und in dem Monat, in dem die Verwundeten heimkommen, stehen Leute in kleinen Gruppen an dem Gleis, das Regensburg am nächsten liegt. Sie winken nicht, und im Umkreis von acht Feldern zieht dann kein Verein und redet keine Gegenkandidatur. Der Stein steht auf der Wiese bei Dreiwasser.
+**Was man davon sieht.** Mit dem Streit kommt die Linie in den Wald, und die fünf Orte dort haben Haus, Fahne und Schild in der Farbe dessen, dem sie gehören. Das bleibt auch danach so. Daheim bekommen die Orte an der Grenze erst ab „Gespannt“ Fahne und Schild, und wenn alles vorbei ist, hängt dort nichts mehr. Im ersten Monat des Kriegs und in dem Monat, in dem die Verwundeten heimkommen, stehen Leute in kleinen Gruppen an dem Gleis, das Regensburg am nächsten liegt. Sie winken nicht, und im Umkreis von acht Feldern zieht dann kein Verein und redet keine Gegenkandidatur. Der Stein steht auf der Wiese bei Dreiwasser. Ortsschilder weichen überall auf der Karte den Fenstern aus. Wäre eins trotzdem zu mehr als einem Viertel verdeckt, fehlt es ganz.
 
 **Zeitplan** bei einem Ja in Monat 47 und gleichem Fordern: Streit in 49, Mobilmachung 54, Ultimatum 57, Krieg 57 oder 58, Ende im Mittel 65, Wahl 78.
 

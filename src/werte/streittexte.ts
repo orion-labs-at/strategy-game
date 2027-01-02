@@ -126,7 +126,7 @@ export const STREITSTIMMEN = {
   knopf: 'Ansehen', weg: 'Gut',
 } as const;
 
-/** Halmstätt, wenn alles vorbei ist. Erst schreibt er dir, ein Jahr später fragt ihn die Zeitung. Beides je Ausgang, `gekauft` heißt: Zoll bezahlt, kein Vertrag. Er siezt. */
+/** Halmstätt, wenn alles vorbei ist. Erst schreibt er dir, knapp ein Jahr darauf fragt ihn die Zeitung. Beides je Ausgang, `gekauft` heißt: Zoll bezahlt, kein Vertrag. Er siezt. */
 export const NACHSPIEL = {
   kopf: 'Brief aus dem Waagehaus', von: 'Severin Halmstätt', chronik: 'Halmstätt schreibt: „{text}“', hin: 'Auf der Karte ansehen', weg: 'Brief weglegen',
   brief: {

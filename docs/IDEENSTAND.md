@@ -549,7 +549,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Befreundete Dienste arbeiten zusammen | geplant | Etappe 8 |
 | Sichtbare Mobilmachung | geplant | Etappe 4, passt zu 4.21 |
 | Kriegsheimkehrer brauchen Arbeit | teils gebaut | Drei Monate nach dem Vertrag kommen Verwundete heim, und mehr Menschen suchen eine Wohnung (`REGELN.md`, Abschnitt 27). Arbeit und Unruhe 4.21, 6a.4 |
-| Gedenkstätten | teils gebaut | Der Stein am Fluss bei Dreiwasser zählt die Toten beider Seiten und bleibt. Wirkung zwischen Staaten 6b.10 |
+| Gedenkstätten | teils gebaut | Der Stein am Fluss bei Dreiwasser zählt die Toten beider Seiten und bleibt. In der Stadt ist später wieder Markt. Wirkung zwischen Staaten 6b.10 |
 | Kamera springt zu Weltereignissen | geplant | 5a.10 |
 
 ### 42. Söldnergruppen
@@ -862,7 +862,7 @@ Diese Pakete stehen seit dem 30.12.2026 auch in `PLAN.md`, Abschnitt 10. Umfang 
 | 9.3 | Eigene Fahrzeuge entwerfen (Kapitel 62) | man je Fahrzeug einen von drei Schwerpunkten wählt (Schutz, Tempo, Kosten), jeder Entwurf im Test ein Gegenmittel hat und Bots dasselbe dürfen | 4.2, Forschung in Etappe 9 |
 | 6a.11 | Ergänzung: Einweihungen (Kapitel 44) | ein großer Bau mit einer kleinen Szene eingeweiht wird, du Redner und Ort bestimmst und die Stimmung dort steigt. Der erste Fall ist das Großprojekt aus V1.25 | V1.25 |
 
-**Geklärt und gebaut bei V1.27:** Gekämpft wird auf der Heimatkarte in Ostbayern gegen das Zwischenland, ein erfundenes Gebiet zwischen den Linien, und das Land läuft weiter. Die Armee kommt mit der Frage nach dem ersten Wahlsieg, der Streit beginnt zwei Monate nach dem Ja. Ohne Schuss endet er durch Reden, Freikaufen, Nachgeben oder eine Übergabe. Offen ist die Probe mit einem Neuling.
+**Geklärt und gebaut bei V1.27:** Gekämpft wird auf der Heimatkarte in Ostbayern gegen das Zwischenland, ein erfundenes Gebiet zwischen den Linien, und das Land läuft weiter. Die Armee kommt mit der Frage nach dem ersten Wahlsieg, der Streit beginnt zwei Monate nach dem Ja. Ohne Schuss endet er durch langes Reden, Freikaufen, Nachgeben oder eine Übergabe. Danach ist es nicht einfach vorbei: Halmstätt schreibt einen Brief, die Zeitung besucht ihn im Waagehaus, und auf der Karte ist im Wald wieder Betrieb. Offen ist die Probe mit einem Neuling.
 
 **Pakete, die noch zugeschnitten werden müssen:** 100 geplante Punkte haben nur eine Etappe. Die meisten liegen in Etappe 9 (31), Etappe 10 (25), Etappe 11 (8), Etappe 12 (13) und Etappe 13 (4). Etappe 9 hat bisher nur die beiden Pakete zur Atomkrise, 10 bis 12 haben gar keine. Aus Etappe 5 sind Radarstation, Marinestützpunkt und Marionettenregierung noch keinem Paket zugeordnet.
 
