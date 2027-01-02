@@ -116,6 +116,9 @@ describe('Die Gründe', () => {
       expect(JSON.stringify([urteilswerte(u.titel), u.gruende])).not.toMatch(/gewonnen/);
     }
   });
+  it('ein Teilerfolg in der Chronik lässt sich speichern und wieder laden', () => {
+    const p = lade(START); eintrag(p, 20, 'friedeGut', 'teil'); const e = ausText(alsText(p)); expect(e.ok && e.partie.chronik.at(-1)).toMatchObject({ anlass: 'friedeGut', was: 'teil' });
+  });
   it('verschweigen den Krieg auch nach einem Sturz nicht', () => {
     const [u] = schreibe(p => { krieg(1)(p); eintrag(p, 28, 'hunger', 'schwer'); }, 'sturz');
     expect(u.titel).toBe('verjagt');
