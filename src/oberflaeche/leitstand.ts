@@ -59,7 +59,7 @@ const ERSATZ = { weit: 7, ertrag: 0.85 };
 /** Was unter Büro und Weltkarte liegt und dort weder Maus noch Tastatur braucht */
 const DARUNTER = '.zeitleiste, .bau, .depeschen, .stapel, .kl-karte, .lb, .ansichtskarte, .titelblatt, .auskunft, .einladung';
 /** Fenster, hinter denen kein Bezirksschild stecken soll */
-const FENSTER = '.kopf, .bau, .berater, .kl, .kl-blase, .kl-karte, .lb, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen, .einladung, .streitkarte, .streitzettel';
+const FENSTER = '.kopf, .bau, .berater, .kl, .kl-blase, .kl-karte, .lb, .lagekarte, .zeitleiste, .auskunft, .ansichtskarte, .titelblatt, .depeschen li, .offene-fragen, .einladung, .streitkarte, .streitzettel, .fz-karte, .fz-leiste, .fz-blatt, .fz-zettel, .fz-funk button';
 
 /** Hält Spiel, Kamera und Auswahl zusammen und verteilt sie an die 3D-Bühne und die Anzeigen. */
 export class Leitstand {
@@ -265,7 +265,7 @@ export class Leitstand {
     else if (!this.staat.offen && !this.duell.offen) this.buehne.zeichne({
       karte: this.karte, lage: this.lage, sekunden: vergangen, spielsekunden: laeuft ? vergangen * this.lage.zeit.tempo / gestreckt : 0,
       uhr: ruhig ? 2 : t / 1000, schwebt: this.schwebt, auswahl: this.auswahl, bauTyp: this.bauTyp, probe: this.probe, plaetze: this.plaetze, empfohlen: this.empfohlen,
-      ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.stimmung ? this.fenster : [], kurioses: this.kurioses.bilder, umzug: this.kurioses.umzug, kundgebung: this.kundgebung,
+      ebene: this.stimmung ? 'stimmung' : null, tagnacht: this.tagnacht && !this.bauTyp, verdeckt: this.fenster, kurioses: this.kurioses.bilder, umzug: this.kurioses.umzug, kundgebung: this.kundgebung,
       schnaps: this.spiel.schnapslage(), werke: this.werke, armee: this.armee, freieSicht: !this.verdeckt && !this.akte.offen && !this.menue.offen && !this.ende.offen && !this.buch.offen && !this.warum.wert,
       krieg: this.krieg.bild(this.schwebt, ruhig),
     });
@@ -293,9 +293,9 @@ export class Leitstand {
     this.holeAngebot();
     const zu = this.staat.offen || this.welt.offen;
     for (const e of this.wurzel.querySelectorAll<HTMLElement>(DARUNTER)) if (e.inert !== zu) e.inert = zu;
-    if (this.stimmung) this.fenster = [...this.wurzel.querySelectorAll(FENSTER)].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => ({ x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }));
+    this.fenster = [...this.wurzel.querySelectorAll(FENSTER)].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => ({ x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }));
     // Der Pausenhinweis ist reiner Stil und hat kein eigenes Element.
-    if (this.stimmung && this.lage.zeit.pause) this.fenster.push({ x: innerWidth / 2, y: (this.wurzel.querySelector<HTMLElement>('.kopf')?.offsetHeight ?? 0) + (this.wurzel.querySelector('.offene-fragen:not([hidden])') ? 64 : 27), w: 260, h: 40 });
+    if (this.lage.zeit.pause) this.fenster.push({ x: innerWidth / 2, y: (this.wurzel.querySelector<HTMLElement>('.kopf')?.offsetHeight ?? 0) + (this.wurzel.querySelector('.offene-fragen:not([hidden])') ? 64 : 27), w: 260, h: 40 });
     for (const a of this.anzeigen) this.versuche(a, () => a.aktualisiere());
   }
 

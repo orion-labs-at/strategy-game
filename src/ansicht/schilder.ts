@@ -43,6 +43,18 @@ export function freierPlatz(w: number, h: number, orte: readonly Punkt[], belegt
   return { kasten: { ...orte[0], w, h }, wahl: 0 };
 }
 
+/** Ab diesem Anteil hinter Fenstern oder außerhalb des Bildes steht ein Ortsschild nicht mehr da. */
+const HALB_WEG = 0.25, halbWeg = (k: Kasten, decke: readonly Kasten[]): boolean => decke.reduce((s, d) => s + ueberdeckt(k, d), 0) > k.w * k.h * HALB_WEG;
+/** Der Platz für ein Ortsschild. Es weicht Fenstern zu einer anderen Seite seiner Stadt aus. Geht das nicht, darf ein Eckchen verdeckt sein, sonst bleibt es weg. */
+export function ortsplatz(w: number, h: number, orte: readonly Punkt[], belegt: readonly Kasten[], decke: readonly Kasten[], letzte = 0): { kasten: Kasten; wahl: number } | null {
+  const alles = [...belegt, ...decke], frei = (i: number): boolean => !!orte[i] && alles.every(b => !ueberdeckt({ ...orte[i], w, h }, b)), i = [letzte, ...orte.keys()].find(frei);
+  if (i !== undefined) return { kasten: { ...orte[i], w, h }, wahl: i };
+  const q = freierPlatz(w, h, orte, belegt, letzte);
+  return halbWeg(q.kasten, decke) ? null : q;
+}
+/** Vier Kästen rund um das Bild: Was dort läge, sieht niemand. */
+const ringsum = (b: number, h: number): Kasten[] => [[-b / 2, h / 2], [b * 1.5, h / 2], [b / 2, -h / 2], [b / 2, h * 1.5]].map(([x, y], i) => ({ x, y, w: i < 2 ? b : b * 3, h }));
+
 export interface Hinweis extends Punkt { ware: Ware | null; zahl: number }
 /** Gleiche Hinweise, die näher als `abstand` Bildpunkte beieinanderliegen, werden zu einem mit Zahl. Danach stoßen sich verschiedene höchstens zweimal zur Seite. */
 export function buendle(alle: readonly { x: number; y: number; ware: Ware | null }[], abstand: number, breite: number): Hinweis[] {
@@ -120,9 +132,10 @@ export class Schilder {
       if (stimmung) this.bezirke(lage, karte, true, belegt, verdeckt);
       c.globalAlpha = baut ? 0.5 : 1;
       for (const o of hohes) { const u = k.aufSchirm(o.x, o.fuss, o.y), p = k.aufSchirm(o.x, o.fuss + o.hoehe, o.y); if (u.vorn) belegt.push({ x: u.x, y: (u.y + p.y) / 2, w: o.breite * mass, h: u.y - p.y }); }
-      this.staedte(krieg ? karte.staedte.filter(s => !krieg.traegt(s.x, s.y)) : karte.staedte, mass, belegt);
+      const decke = [...verdeckt, ...ringsum(k.breite, k.hoehe)];
+      this.staedte(krieg ? karte.staedte.filter(s => !krieg.traegt(s.x, s.y)) : karte.staedte, mass, belegt, decke);
       c.globalAlpha = 1;
-      if (rede && !stimmung && !baut && mass > 15) this.ankuendigung(rede, karte.breite, mass, belegt);
+      if (rede && !stimmung && !baut && mass > 15) this.ankuendigung(rede, karte.breite, mass, belegt, decke);
       if (!stimmung && k.weite > 0.6) this.bezirke(lage, karte, false, belegt, verdeckt);
     }
     gewaehlt?.();
@@ -132,8 +145,8 @@ export class Schilder {
 
   /* ---------- Orte ---------- */
 
-  /** Gelbe Ortsschilder. Sie weichen Hinweisen und einander aus, die Hauptstadt zuerst. */
-  private staedte(staedte: Karte['staedte'], mass: number, belegt: Kasten[]): void {
+  /** Gelbe Ortsschilder. Sie weichen Hinweisen, Fenstern und einander aus, die Hauptstadt zuerst. */
+  private staedte(staedte: Karte['staedte'], mass: number, belegt: Kasten[], decke: readonly Kasten[]): void {
     const { c, kamera: k } = this, px = Math.round(Math.max(12, Math.min(15, 10 + mass / 14)));
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     for (const s of staedte) {
@@ -145,7 +158,9 @@ export class Schilder {
       // Bonn und Köln liegen eng beieinander: Jedes Schild bleibt bei seiner eigenen Stadt.
       const andere = staedte.filter(t => t !== s).map(t => k.aufSchirm(t.x, this.leben.hoehe(t.x, t.y), t.y));
       const eigen = orte.filter(o => andere.every(t => Math.hypot(t.x - o.x, t.y - o.y) > Math.hypot(p.x - o.x, p.y - o.y)));
-      const { kasten: q, wahl } = freierPlatz(w + 4, h + 4, eigen.length ? eigen : orte, belegt, this.wahl.get(s.name));
+      const platz = ortsplatz(w + 4, h + 4, eigen.length ? eigen : orte, belegt, decke, this.wahl.get(s.name));
+      if (!platz) continue;
+      const { kasten: q, wahl } = platz;
       this.wahl.set(s.name, wahl);
       belegt.push(q);
       this.schilder.push({ ...q, art: 'stadt', feld: s.feld });
@@ -159,11 +174,13 @@ export class Schilder {
   }
 
   /** Zettel an einer Schnur über dem Podest. Er sieht nach Papier aus, damit ihn niemand für ein Ortsschild hält. */
-  private ankuendigung({ feld, text, farbe }: NonNullable<Sicht['rede']>, breite: number, mass: number, belegt: Kasten[]): void {
+  private ankuendigung({ feld, text, farbe }: NonNullable<Sicht['rede']>, breite: number, mass: number, belegt: Kasten[], decke: readonly Kasten[]): void {
     const { c, kamera: k } = this, x = feld % breite, y = Math.floor(feld / breite), boden = this.leben.hoehe(x, y), p = k.aufSchirm(x, boden, y), oben = k.aufSchirm(x, boden + 0.85, y);
     if (!p.vorn || p.x < -90 || p.y < -60 || p.x > k.breite + 90 || p.y > k.hoehe + 60) return;
     c.font = `700 13px ${SCHRIFT}`; c.textAlign = 'left'; c.textBaseline = 'middle';
-    const w = c.measureText(text).width + 22, h = 23, { kasten: q, wahl } = freierPlatz(w + 4, h + 4, [{ x: p.x, y: oben.y - h * 0.6 }, { x: p.x, y: p.y + mass * 0.5 + h * 0.6 }, { x: p.x + mass * 0.6 + w / 2, y: p.y }, { x: p.x - mass * 0.6 - w / 2, y: p.y }], belegt, this.wahl.get('gegner'));
+    const w = c.measureText(text).width + 22, h = 23, platz = ortsplatz(w + 4, h + 4, [{ x: p.x, y: oben.y - h * 0.6 }, { x: p.x, y: p.y + mass * 0.5 + h * 0.6 }, { x: p.x + mass * 0.6 + w / 2, y: p.y }, { x: p.x - mass * 0.6 - w / 2, y: p.y }], belegt, decke, this.wahl.get('gegner'));
+    if (!platz) return;
+    const { kasten: q, wahl } = platz;
     this.wahl.set('gegner', wahl);
     belegt.push(q);
     this.schilder.push({ ...q, art: 'gegner', feld });
@@ -200,6 +217,7 @@ export class Schilder {
       } else {
         c.font = `600 14px ${SCHRIFT}`; c.textAlign = 'center';
         const text = b.name.toUpperCase().split('').join('\u2009'), w = c.measureText(text).width + 8, q = freierPlatz(w, 18, wege, voll, this.wahl.get(b.name));
+        if (halbWeg(q.kasten, verdeckt)) { c.restore(); return; }
         this.wahl.set(b.name, q.wahl);
         nimm(q.kasten);
         c.lineWidth = 4; c.strokeStyle = 'rgba(28, 34, 26, 0.72)'; c.strokeText(text, q.kasten.x, q.kasten.y); c.fillStyle = '#f6efdc'; c.fillText(text, q.kasten.x, q.kasten.y);

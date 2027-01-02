@@ -12,7 +12,7 @@ import { Fundstuecke, type Kuriosbild, type Kuriosblick } from '../src/ansicht/k
 import { aufGleis, dampferberg, drehort, elefant, fassbock, gleisring, holzfass, ortsschild, RUNDE, spielzeuglok, spielzeugwagen, tuer } from '../src/ansicht/kuriosmodelle';
 import { Tageslauf, tagesstand } from '../src/ansicht/licht';
 import { BRUECKENHOEHE, Relief } from '../src/ansicht/relief';
-import { buendle, freierPlatz, type Kasten } from '../src/ansicht/schilder';
+import { buendle, freierPlatz, ortsplatz, type Kasten } from '../src/ansicht/schilder';
 import { laune, launenfarbe } from '../src/ansicht/stimmungsbild';
 import { gleisnetz, schiffsweg, SCHRITT, strassen, verkehrsmenge } from '../src/ansicht/strecken';
 import { GELAENDE, neuesSpiel, WARENLISTE, type GebaeudeTyp, type Kuriosum } from '../src/schnittstelle';
@@ -241,6 +241,14 @@ describe('Schilder', () => {
     belegt.forEach((a, i) => belegt.slice(i + 1).forEach(b => expect(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2).toBe(true)));
     // Der Platz vom vorigen Bild hat Vorrang, damit Schilder nicht springen.
     expect(freierPlatz(80, 20, [{ x: 0, y: 0 }, { x: 0, y: 50 }], [], 1).kasten.y).toBe(50);
+  });
+
+  it('weichen Fenstern aus und fehlen ganz, bevor sie halb darunter stecken', () => {
+    const orte = [{ x: 400, y: 300 }, { x: 400, y: 250 }], unter = (oben: number): Kasten => ({ x: 400, y: oben + 200, w: 900, h: 400 });
+    expect(ortsplatz(80, 20, orte, [], [unter(320)])).toEqual({ kasten: { ...orte[0], w: 80, h: 20 }, wahl: 0 });
+    expect(ortsplatz(80, 20, orte, [], [unter(305)])!.wahl).toBe(1); expect(ortsplatz(80, 20, orte, [], [], 1)!.wahl).toBe(1);
+    // Ein Eckchen darf fehlen, mehr als ein Viertel nicht.
+    expect(ortsplatz(80, 20, orte.slice(0, 1), [], [unter(306)])!.kasten.y).toBe(300); expect(ortsplatz(80, 20, orte.slice(0, 1), [], [unter(304)])).toBeNull();
   });
 
   it('fassen gleiche Hinweise in der Nähe zusammen und halten verschiedene auseinander', () => {

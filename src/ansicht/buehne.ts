@@ -43,7 +43,7 @@ export interface Auftrag {
   ebene?: 'stimmung' | null;
   /** false lässt es immer Tag sein. Ohne Angabe wechseln Tag und Nacht, außer das System wünscht wenig Bewegung. */
   tagnacht?: boolean;
-  /** Von Fenstern verdeckte Flächen. Die Bezirksschilder weichen ihnen aus. */
+  /** Von Fenstern verdeckte Flächen. Alle Schilder weichen ihnen aus. */
   verdeckt?: readonly Kasten[];
   /** Easter Eggs auf der Karte: Name, Feld, Haus und wie oft schon draufgeklickt wurde */
   kurioses?: readonly Kuriosbild[];
