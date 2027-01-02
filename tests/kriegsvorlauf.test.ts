@@ -52,6 +52,11 @@ describe('Der Streit', () => {
   it('wer zahlt, kauft sich los: Bei Groll 0 ist er vorbei, und danach kostet es nichts mehr', () => {
     const [p] = imStreit('zahlen'); expect(streitkosten(p)).toBe(6); bis(p, q => !!q.krieg!.ende); expect(p.krieg!.ende).toMatchObject({ ohne: 'zollvertrag', zoll: null, gefallen: [0, 0] }); warte(p, 1); expect(streitkosten(p)).toBe(0); expect(kriegsgruende(p, 'Bayern')).toMatchObject([{ thema: 'nachkrieg', wert: HEIMAT.danach.zollvertrag }]);
   });
+  it('der Tag, der beim Zahlen dasteht, rechnet Divisionen mit, für die gerade das Geld fehlt. Später als genannt wird es nie', () => {
+    const [p, s] = imStreit('zahlen'), voll = ausblick(p, s)!; expect(voll.was).toBe('gekauft'); s.geld = 0; expect(ausblick(p, s)).toEqual(voll);
+    s.wehr!.halt = true; expect(ausblick(p, s)!.monat).toBeLessThan(voll.monat); delete s.wehr!.halt;
+    bis(p, q => !!q.krieg!.ende); expect(p.krieg!.ende!.monat).toBeLessThanOrEqual(voll.monat); expect(voll.monat - p.krieg!.ende!.monat).toBeLessThanOrEqual(3);
+  });
   it('wer fordert, sieht ihn mobil machen. Mit drei Divisionen und Reservisten gibt er nach, ohne Reservisten stellt er trotzdem sein Ultimatum', () => {
     const [a] = imStreit('fordern'); bis(a, q => stufe(q) !== 'ruhe' && stufe(q) !== 'spannung'); expect(stufe(a)).toBe('mobil'); expect(a.krieg!.vorlauf!.seine).toBe(STREIT.seine);
     const [b, s] = imStreit('reden'); bis(b, () => s.wehr!.divisionen === 1); expect(streitrat(b)).toBeNull(); bis(b, () => s.wehr!.divisionen === 2); expect(streitrat(b)).toBeTruthy(); warte(b, 2); expect(streitrat(b)).toBeNull(); bis(b, () => s.wehr!.divisionen === WEHR.soll); expect(streitrat(b)).toBeTruthy(); befiehl(b, { art: 'kurs', kurs: 'fordern' }); bis(b, q => stufe(q) === 'mobil'); const c = geladen(b), m = monat(b);

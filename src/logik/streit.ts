@@ -43,8 +43,8 @@ function rechneMonat(v: Vorlauf, divisionen: number, m: number, wahl: number): '
 export interface Ausblick { was: 'mobil' | 'gekauft' | 'wahl' | 'ultimatum' | 'uebergabe' | 'krieg'; monat: number; verbaende: number }
 export function ausblick(p: Partie, s: Staat, kurs?: Kurs): Ausblick | null {
   const v = p.krieg?.vorlauf, w = s.wehr, m = monat(p); if (!v || !w) return null;
-  const q = { ...v, kurs: kurs ?? v.kurs }, baut = !w.halt && !divisionProblem(s), sag = (was: Ausblick['was'], monat: number): Ausblick => ({ was, monat, verbaende: verbaende(n, v.reserve) }); let n = w.divisionen, naechste = Math.max(w.naechster, m + 1), wartet = false;
-  // Er zählt am Anfang des Monats, die neue Division steht erst danach.
+  const q = { ...v, kurs: kurs ?? v.kurs }, baut = !w.halt && ((kurs ?? v.kurs) === 'zahlen' || !divisionProblem(s)), sag = (was: Ausblick['was'], monat: number): Ausblick => ({ was, monat, verbaende: verbaende(n, v.reserve) }); let n = w.divisionen, naechste = Math.max(w.naechster, m + 1), wartet = false;
+  // Er zählt am Anfang des Monats, die neue Division steht erst danach. Fehlt dafür gerade das Geld, rechnet niemand mit ihr. Nur wer zahlt, erfährt den späteren Tag, denn sie ärgert ihn, sobald sie kommt.
   const waechst = (x: number): void => { if (baut && n < w.soll && x >= naechste) { n++; naechste = x + WEHR.alle; } };
   if (v.stufe === 'ultimatum') return sag(genug(s, v) ? 'uebergabe' : 'krieg', v.seit + STREIT.frist);
   if (v.stufe === 'mobil') { for (let x = m + 1; x <= v.seit + STREIT.monate; x++) { if (verbaende(n, v.reserve) >= UEBERMACHT) return sag('uebergabe', x); waechst(x); } return sag('ultimatum', v.seit + STREIT.monate); }

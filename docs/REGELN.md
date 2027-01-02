@@ -1830,7 +1830,7 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 - **Was es bringt:** Nach einem Sieg, auch durch freien Abzug, fällt die Stadt, sobald die Uhr weiterläuft, egal, wer dort noch ankommt. Eine Niederlage bricht den Angriff ab, kostet Moral und 1,5 Kriegswille. Verluste zählen auf beiden Seiten zu 40 %, nur für die, die dabei waren
 - **Hinein:** „Ich führe selbst“ schickt noch nichts weg. Erst sagt ein Blatt, worum es geht, wie lange es höchstens dauert, wer mitkommt und mit welcher Stärke, was ein Sieg bringt und was eine Niederlage kostet und dass es sonst der General macht. Bis zum Knopf „Gefecht beginnen“ führt jeder Weg ohne Verlust zurück zur Karte, auch wenn sich das Gefecht auf diesem Rechner nicht öffnen lässt. Die Uhr der Partie steht von diesem Blatt an bis zu dem danach
 - **Im Gefecht** heißt es im Menü „Dem General überlassen“ und „Abbrechen“, nicht „Noch einmal“. Überlässt du es ihm, kämpft er in einem Zug zu Ende, genau so, wie wenn du ihm zusiehst. Abbrechen heißt verloren. Beide Folgen stehen auf dem Knopf, und beide fragen nach. Nach einem Sieg jubelt niemand
-- **Heraus:** Auf der Karte liegt danach ein Blatt: Fortschritt vorher und jetzt, jeder deiner Verbände vorher und jetzt, Gefallene, Kriegswille und wer jetzt weiterführt
+- **Heraus:** Auf der Karte liegt danach ein Blatt: was mit der Stadt ist, jeder deiner Verbände vorher und jetzt, Gefallene, Kriegswille und wer jetzt weiterführt
 - **Speichern und kein zweiter Wurf:** Gespeichert wird auf dem Platz, auf dem der Krieg sonst liegt: beim ersten Schuss, alle 30 Sekunden, immer wenn die Seite verschwindet, und am Ende. Ins Spiel kommt nur, was verloren ist, nicht das Gefecht selbst. Wer mitten im Kampf die Seite schließt, wird vom Browser gefragt. Wer es trotzdem tut, hat verloren, mit dem letzten gemeldeten Stand, und liest es gleich nach dem Laden. Ein Stand, den du vorher selbst gespeichert hast, bleibt gültig. Von dort beginnt dasselbe Gefecht noch einmal, mit demselben Startwert
 
 **Frieden.** Ab dem dritten Monat. Druck entsteht aus Land, Gefangenen, Hauptort und aus dem, wer müder ist. Jedes Ziel hat einen Preis, und wer den Ort nicht hält, zahlt 18 mehr. Vier Ausgänge: Sieg, Teilerfolg, Waffenstillstand, Niederlage. Ein Sieg braucht alle Ziele und zusammen einen Preis von 25, ein kleines Ziel allein ist ein Teilerfolg. Auf ein Ziel kannst du am Tisch verzichten, dann wird es höchstens ein Teilerfolg. Oben und am Tisch zählen die Ziele gleich. Können beide nicht mehr, gibt nach, wer am Tisch um mehr als 20 weniger in der Hand hat. Ist der eigene Kriegswille bei 0, gibt es kein Nein mehr, nur die Unterschrift. Beim Waffenstillstand bleibt die Linie. Sonst geht jeder heim, und nur die Ziele wechseln die Seite. Von verlorener Stärke ist ein Fünftel gefallen.
@@ -1878,7 +1878,7 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 | wer es gut führt, über den Bahnhof | 154 und 78 | 69 % | 79 % |
 | wer gleich aufgibt | 0 | 56 % | 69 % |
 
-- Ohne Gefecht fällt Dreiwasser aus derselben Lage binnen zwei Monaten in 160 von 283 Kriegen. Ein Gefecht, das der General führt, bringt ohne Aufträge 4 Punkte und mit Aufträgen nichts. Wer gut führt, hat 8 bis 9 Punkte mehr, mit Aufträgen noch 2, denn dann fällt die Stadt meist ohnehin. Ein Krieg ist also auch ohne Gefecht zu gewinnen
+- Ohne Gefecht fiel Dreiwasser aus derselben Lage binnen zwei Monaten in 160 von 283 Kriegen, gezählt vor der letzten Änderung. Ein Gefecht, das der General führt, bringt ohne Aufträge 4 Punkte und mit Aufträgen nichts. Wer gut führt, hat 8 bis 9 Punkte mehr, mit Aufträgen noch 2, denn dann fällt die Stadt meist ohnehin. Ein Krieg ist also auch ohne Gefecht zu gewinnen
 - **Nach dem Sieg fällt die Stadt immer:** 2803 von 2803 gewonnenen Gefechten, 12 gegen 12 wie oben, dazu 10 gegen 10 und 12 gegen 10 an Startwerten ab 500000. Vorher brachte ein Sieg nur 50 Punkte Fortschritt, und 31 von 951 Angriffen brachen danach noch ab, meist weil Verstärkung kam. Mit 60 Punkten wären es 21 gewesen. Der Unterschied für den ganzen Krieg ist klein: Gegenüber den 50 Punkten steigt das Ergebnis im Mittel um knapp einen Punkt
 - **Kleine Besetzungen,** 300 weitere Kriege: Mit zwei gegen einen gewinnt der General eines von sieben, wer gut führt, zwei. Mit fünf gegen einen gewinnen beide fast immer. Deshalb steht vorher da, wenn es schwer wird. Zwei volle Verbände Infanterie ohne Artillerie gegen einen vollen haben keine Aussicht, in diese Lage kommt man auf der Karte aber kaum
 - **Alle auf einmal nach vorn,** ohne Plan, gewinnt hier 76 von 145 Gefechten, der General 99, denn oft stehen fünf gegen einen
@@ -1957,18 +1957,64 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 
 **Zeitplan** bei einem Ja in Monat 47 und gleichem Fordern: Streit in 49, Mobilmachung 54, Ultimatum 57, Krieg 57 oder 58, Ende im Mittel 65, Wahl 78.
 
-**Gemessen** an 96 Partien je Reihe, alle mit gewonnener erster Wahl, Kabinett, einmal im Monat dem Rat der Beraterin und dem Fernsehturm. Verglichen wird das Ergebnis der zweiten Wahl mit derselben Partie und einem Nein zur Armee, ein Sturz zählt als 0. Ja in Monat 35 bis 48. An diesen Startwerten (2 900 000 + 617 · i) wurden zwei Zahlen gestellt, und Dreiwasser führt dabei immer der General. Eine Messung an frischen Startwerten steht aus.
+**Gemessen** an 221 Partien je Reihe, Startwerte 3 200 000 + 617 · i für i von 0 bis 223, drei verloren schon die erste Wahl. Gespielt wird mit Kabinett, einmal im Monat dem Rat der Beraterin und dem Fernsehturm. Verglichen wird das Ergebnis der zweiten Wahl mit derselben Partie und einem Nein zur Armee, ein Sturz zählt als 0. An diesen Startwerten wurde nur eine Zahl gestellt: Die Übergabe brachte 3 Punkte und bringt jetzt 2.
 
-| Spielweise | Zweite Wahl gewonnen | Punkte gegen Nein | Ausgang |
+| Spielweise, Ja in Monat 35 bis 48 | Zweite Wahl gewonnen | Punkte gegen Nein | Ausgang |
 |---|---|---|---|
-| Nein zur Armee | 54 | | |
-| Nur reden | 46 | −1,7 | kein Krieg |
-| Zahlen | 56 | +1,1 | 96 freigekauft |
-| Fordern, nach der Mobilmachung nachgeben | 54 | +0,3 | 96 Verträge |
-| Fordern, beim Ultimatum unterschreiben | 57 | +0,8 | 96 Verträge |
-| Gleich fordern, 10 gegen 10, General führt | 58 | −0,4 | 7 Siege, 25 Teilerfolge, 41 Waffenstillstände, 23 Niederlagen |
-| Dasselbe mit Aufträgen | 63 | +0,7 | 23, 25, 34 und 14 |
-| Fordern ab der zweiten Division, 12 gegen 10, mit Aufträgen | 59 | +1,0 | 27, 33, 29 und 2, fünfmal nichts mehr vor der Wahl |
-| Fordern ab der zweiten Division, Reservisten | 59 | +1,3 | 84 Übergaben, 7 Kriege, fünfmal nichts mehr |
+| Nein zur Armee | 112, das sind 51 % | | |
+| Nur reden | 98, 44 % | −2,2 | kein Krieg |
+| Zahlen | 132, 60 % | +0,3 | 221 freigekauft |
+| Fordern, nach der Mobilmachung nachgeben | 108, 49 % | −0,9 | 219 Verträge |
+| Fordern, beim Ultimatum unterschreiben | 112, 51 % | −1,0 | 219 Verträge |
+| Gleich fordern, 10 gegen 10, General führt | 112, 51 % | −2,2 | 38 Siege, 40 Teilerfolge, 93 Waffenstillstände, 48 Niederlagen |
+| Dasselbe mit Aufträgen | 125, 57 % | −0,6 | 41, 66, 76 und 36 |
+| Fordern ab der zweiten Division, 12 gegen 10, General führt | 135, 61 % | +0,4 | 62, 65, 74 und 11, neunmal nichts mehr vor der Wahl |
+| Dasselbe mit Aufträgen | 135, 61 % | +0,5 | 79, 66, 60 und 6, einer lief noch, neunmal nichts mehr |
+| Fordern ab der zweiten Division, Reservisten | 130, 59 % | +0,5 | 196 Übergaben, 16 Kriege, neunmal nichts mehr |
 
-„Feldzug 1954“, 48 Kriege mit dem General: 48 von 48 zweiten Wahlen gewonnen, im Mittel 63,4 %, 3 Siege, 12 Teilerfolge, 23 Waffenstillstände, 10 Niederlagen. Nie unter 0 Geld.
+| Spielweise, Ja gleich nach dem Sieg | Zweite Wahl gewonnen | Punkte gegen Nein |
+|---|---|---|
+| Nur reden | 119, 54 % | +0,1 |
+| Zahlen | 141, 64 % | +2,0 |
+| Gleich fordern, 10 gegen 10, ohne und mit Aufträgen | 113 und 122, 51 und 55 % | −0,6 und +0,2 |
+| Fordern ab der zweiten Division, 12 gegen 10, ohne und mit Aufträgen | 146 und 155, 66 und 70 % | +2,4 und +3,7 |
+| Fordern ab der zweiten Division, Reservisten | 151, 68 % | +2,5 |
+
+- **Gegenprobe zur Übergabe:** An 111 Partien, an denen nichts gestellt wurde (i von 224 bis 335), gewann sie 68 zweite Wahlen nach einem Ja in Monat 35 bis 48 und 68 nach einem frühen Ja, je 61 %. Mit 3 Punkten waren es an den ersten 221 Partien nach einem frühen Ja 165, also 75 %
+- **Kein Weg ist immer der beste.** Unter acht Wegen mit Ja in Monat 35 bis 48 war am häufigsten, in 44 von 221 Partien, das frühe Fordern mit Aufträgen vorn, dann der Krieg 12 gegen 10 mit 42, Zahlen mit 38, die Übergabe mit 32 und das Nein mit 28. Nur reden lag viermal vorn
+- **Was ein Ende ausmacht,** über alle Kriege mit frühem und spätem Ja: ein Sieg 4,6 Punkte mehr als das Nein, ein Teilerfolg 1,6 mehr, ein Waffenstillstand 0,6 weniger, eine Niederlage 7,0 weniger
+- **Eine Niederlage kündigt sich an:** In allen 101 Niederlagen nach einem Ja in Monat 35 bis 48 stand der Kriegswille vorher unter 50, in der Mitte fünf Monate lang, mindestens drei Wochen
+- **Rechtzeitig:** Jeder der 219 Kriege nach gleichem Fordern war vor dem Wahltag zu Ende, mit 12 gegen 10 waren es 211 von 212. Die Kasse fiel nie unter 0. Was die Karte bei „Fordern“ für den nächsten Schritt nannte, war in allen 438 Fällen bis dahin da. Bei „Zahlen“ rechnet sie Divisionen mit, für die gerade das Geld fehlt, denn jede verlängert den Streit: In 194 von 221 Partien stimmte der Monat genau, sonst war es ein bis drei Monate früher vorbei, nie später
+- **Nah am Rand:** An den ersten 112 Partien allein lagen Nachgeben und Unterschreiben bei 45 % und Reden bei 40 %. Solche Unterschiede sind bei 112 Partien Zufall, deshalb wurde verdoppelt und nicht gestellt
+
+**Dreiwasser selbst geführt, mitten in der Partie.** Dieselben 221 Partien, verzweigt erst dort, wo die Frage kommt. Gut geführt heißt: durch die Speicher, mit Feuerschutz.
+
+| Krieg | Gefechte | Ohne Gefecht | General führt | Gut geführt | Gleich aufgegeben |
+|---|---|---|---|---|---|
+| 10 gegen 10, zweite Wahl gewonnen | 77 | 51 % | 52 % | 52 % | 47 % |
+| dasselbe mit Aufträgen | 94 | 57 % | 56 % | 57 % | 53 % |
+| 12 gegen 10 | 49 | 61 % | 60 % | 62 % | 60 % |
+| dasselbe mit Aufträgen | 83 | 61 % | 60 % | 60 % | 59 % |
+| Siege und Teilerfolge, 10 gegen 10 | 77 | 78 | 82 | 88 | 57 |
+| dasselbe mit Aufträgen | 94 | 107 | 109 | 119 | 77 |
+
+Das Gefecht macht also den Frieden besser und die Wahl kaum. Aufgeben kostet beides.
+
+**Was es dir abverlangt,** gezählt an 215 bis 219 der Partien, vom Tag der Armeefrage bis nach der zweiten Wahl, im Mittel 2,8 Jahre:
+
+| | Fragen im Jahr | dazu Blätter ohne Frage im Jahr | Monate mit mehr als zwei Fragen, alle Partien zusammen |
+|---|---|---|---|
+| Nein zur Armee | 1,5 | 0 | 0 |
+| Reden oder Zahlen | 1,8 | 0 | 0 |
+| Übergabe | 2,3 | 0,4 | 0 |
+| Krieg 10 gegen 10, General führt | 3,7 | 0,4 | 1 |
+| Krieg 12 gegen 10, General führt | 3,5 | 0,4 | 3 |
+| Krieg 10 gegen 10, Dreiwasser selbst | 3,6 | 0,6 | 1 |
+
+Dazu kommt in jeder Reihe gut zweimal im Jahr der Lagebericht. Ein Monat mit drei Fragen ist meist das Ultimatum, gleich danach der Kriegsrat und die erste Frage von der Front. Zählt man Blätter ohne Frage mit, sind es in der Reihenfolge der Tabelle 8, 16 und 18 Monate in je rund 215 Partien, und nie liegen mehr als vier in einem. Mehr als 15 Fragen hatte keine Partie.
+
+**Rechenzeit,** zwölf der Partien in Node, nicht im Browser: ein Schritt ohne Armee im Mittel 0,34 Tausendstelsekunden, im Streit 0,32 bis 0,34, im Krieg 0,44. Der längste dauerte ohne Armee 31, im Krieg 23.
+
+**„Feldzug 1954“,** 48 Kriege mit dem General, Startwerte wie oben: 48 von 48 zweiten Wahlen gewonnen, im Mittel 63,9 %, 7 Siege, 18 Teilerfolge, 13 Waffenstillstände, 10 Niederlagen. Nie unter 0 Geld. Auch wer das Gefecht um Dreiwasser aufgibt, gewinnt hier die Wahl.
+
+`tests/kriegsmass.test.ts` spielt im normalen Lauf zwölf Partien auf drei Wegen nach. Die Grenzen sind weit, denn zwölf Partien zeigen nur, ob etwas grob verrutscht ist.
