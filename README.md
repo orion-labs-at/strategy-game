@@ -62,7 +62,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 - **Politik:** drei Gruppen, vier Parteien, acht Gesetze, drei Steuern, Versprechen, Streiks
 - **Geschichten:** 24 Ereignisse, die aus der Lage im Land entstehen, sieben Nachgeschichten, wiederkehrende Figuren, Zeitungen und Leserbriefe
 - **Wahl:** Wahlkampf mit Umfragen und Besuchen, eine von drei Figuren, die gegen dich antritt und weiß, was du getan hast, ein Radioduell mit drei Fragen zu deiner Amtszeit, ein Wahlabend mit Gründen, und nach einer Niederlage auf Wunsch weiter ohne Wahlen
-- **Zweite Amtszeit:** Nach dem Sieg wird vereidigt, und du suchst dir ein großes Werk aus, das über Jahre auf der Karte wächst: Autobahn, Fernsehturm oder Messe. Ist es fertig, sagst du, wer das Band durchschneidet. Die Leute gewöhnen sich an das Erreichte und wollen volle Läden, ein Bad und samstags frei. Dazu kommen drei große Fragen: wer das alles bauen soll, wer vom Aufschwung etwas abbekommt und ob das Land eine eigene Armee will. Am Ende jeder Amtszeit steht im Geschichtsbuch, wie man sich an dich erinnert
+- **Zweite Amtszeit:** Nach dem Sieg wird vereidigt, und du suchst dir ein großes Werk aus, das über Jahre auf der Karte wächst: Autobahn, Fernsehturm oder Messe. Ist es fertig, sagst du, wer das Band durchschneidet. Die Leute gewöhnen sich an das Erreichte und wollen volle Läden, ein Bad und samstags frei. Dazu kommen drei große Fragen: wer das alles bauen soll, wer vom Aufschwung etwas abbekommt und ob das Land eine eigene Armee will. Sagst du Ja, beginnt an der Grenze ein erfundener Streit, den du mit Reden, Zahlen oder Stärke beenden kannst. Ein Krieg kommt nur, wenn du ihn zweimal selbst wählst, und dann trifft er das ganze Land. Am Ende jeder Amtszeit steht im Geschichtsbuch, wie man sich an dich erinnert
 - **Feldzug 1954:** ein ganzer Krieg im eigenen Land, eigener Knopf im Startmenü. Es ist September 1954, und an der Grenze in Ostbayern fallen Schüsse. Du wählst einen von zwei Generälen mit seinem Plan, klickst einen Ort an und sagst „Nimm …“ oder „Halte …“. Er sammelt, greift an oder hält und meldet sich. Nachschub, Gelände, Kriegswille und Verluste entscheiden mit, und den Frieden handelst du selbst aus. Einmal je Krieg kannst du die Schlacht um Dreiwasser selbst führen, mit genau den Verbänden, die davorstehen. Was dort geschieht, zählt danach auf der Karte. Danach regierst du das Land weiter. Streit und Gegner sind erfunden
 - **Gefecht um Wien:** eine Stadtschlacht für zwischendurch, acht Minuten, als Angreifer oder Verteidiger, eigener Knopf im Startmenü, ohne Folgen für die Partie. Du führst vier bis sechs Verbände mit fünf Befehlen oder lässt den General machen und schaust zu. Am Ende steht, woran es lag
 - **Hilfe:** Einführung, Beraterin, Ampeln mit „Warum?“ und eine Zeitleiste für die nächsten zwölf Monate
@@ -71,7 +71,7 @@ Büro, Handel, Karten, Pause, Tempo und Menü haben auch Knöpfe in der Kopfleis
 
 ## Was noch fehlt
 
-Krieg, der aus deiner Partie heraus entsteht und sich vermeiden lässt, die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Geheimdienst und Forschung. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
+Die ganze Welt mit Bündnissen und Verhandlungen, Diktatur und andere Staatsformen, Geheimdienst und Forschung. Das Spiel ist nur auf Deutsch und für den PC gemacht, nicht für das Handy. Was wann kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ## Dokumente
 

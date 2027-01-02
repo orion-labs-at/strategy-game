@@ -1,6 +1,6 @@
 # Ideenstand: Was ist gebaut, was kommt, was fehlt?
 
-Stand 30.12.2026, verglichen mit Commit `eb828a8`. Die Zeilen zum Gefecht um Wien, zum Feldzug 1954, zum Kabinett, zur Musik und zur zweiten Amtszeit sind danach am fertigen Spiel nachgezogen. Grundlage ist `IDEEN-2026-12-29.md`, Kapitel 0 bis 67. Jeder Spiegelstrich und jede Tabellenzeile dort zählt als ein Punkt, das sind 910. Kapitel 16 besteht nur aus Fließtext und zählt deshalb nicht mit.
+Stand 30.12.2026, verglichen mit Commit `eb828a8`. Die Zeilen zum Gefecht um Wien, zum Feldzug 1954, zum Kabinett, zur Musik, zur zweiten Amtszeit und zum Krieg in der gewöhnlichen Partie sind danach am fertigen Spiel nachgezogen. Grundlage ist `IDEEN-2026-12-29.md`, Kapitel 0 bis 67. Jeder Spiegelstrich und jede Tabellenzeile dort zählt als ein Punkt, das sind 910. Kapitel 16 besteht nur aus Fließtext und zählt deshalb nicht mit.
 
 ## Übersicht
 
@@ -15,12 +15,12 @@ Geplant teilt sich auf:
 
 | Teil | Punkte | Heißt |
 |---|---|---|
-| Teils gebaut | 127 | ein Stück ist schon im Spiel, der Rest hat ein Paket |
-| Noch nicht begonnen | 615 | davon 95 nur mit einer Etappe und noch ohne eigene Paketnummer |
+| Teils gebaut | 129 | ein Stück ist schon im Spiel, der Rest hat ein Paket |
+| Noch nicht begonnen | 613 | davon 95 nur mit einer Etappe und noch ohne eigene Paketnummer |
 
 **Was fehlt, auf einen Blick:** Start als Diktator (Kapitel 3), Steueroasen (59), Geheimbünde (60), eigene Fahrzeuge (62) und die Militärakademie (62). Für jede steht unten ein Paket, es ist auch in `PLAN.md` eingetragen.
 
-**Außerdem fehlt im Plan:** Krieg in der Westdeutschland-Partie. Die Ideensammlung nennt ihn nicht als eigenen Punkt, der Auftraggeber hat ihn nach seiner ersten Partie vermisst. Dafür gibt es jetzt Paket V1.27, und „Feldzug 1954“ aus dem Startmenü ist schon spielbar.
+**Außerdem fehlt im Plan:** Krieg in der Westdeutschland-Partie. Die Ideensammlung nennt ihn nicht als eigenen Punkt, der Auftraggeber hat ihn nach seiner ersten Partie vermisst. Dafür gibt es Paket V1.27, und es ist gebaut: Nach der ersten Wahl kann aus einem Streit um den Wald ein Krieg werden, und man kann ihn vermeiden. „Feldzug 1954“ aus dem Startmenü bleibt als Abkürzung.
 
 ## So liest du die Tabellen
 
@@ -102,7 +102,7 @@ Eine Zeile fasst gleichartige Punkte zusammen, die Zahl in Klammern sagt, wie vi
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
 | Städte einnehmen, belagern oder stürmen (2) | teils gebaut | Im Feldzug 1954 stürmen, Haus für Haus oder freier Abzug, belagern 4.7 |
-| Große Städte als eigene Schlacht mit Vierteln (2) | teils gebaut | Wien ist gebaut und aus dem Menü spielbar, Hauptstädte im Feldzug bringt der zweite Teil von 4.6 |
+| Große Städte als eigene Schlacht mit Vierteln (2) | teils gebaut | Wien ist aus dem Menü spielbar, Dreiwasser mitten im Feldzug, Hauptstädte bringt der zweite Teil von 4.6 |
 | Kleine Orte fallen direkt auf der Karte | gebaut | Feldzug 1954, `REGELN.md`, Abschnitt 27 |
 | Moral sinkt durch Verluste, Hunger und fehlenden Nachschub | teils gebaut | Durch Verluste und Einkesselung in beiden Kriegen, im Feldzug auch durch fehlenden Nachschub. Hunger 4.4 |
 | Gegner gefangen nehmen, Gefangene behandeln und austauschen (2) | geplant | 4.8 |
@@ -548,8 +548,8 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Maulwurf, Codes, Tarnfirmen (3) | geplant | 8.15 |
 | Befreundete Dienste arbeiten zusammen | geplant | Etappe 8 |
 | Sichtbare Mobilmachung | geplant | Etappe 4, passt zu 4.21 |
-| Kriegsheimkehrer brauchen Arbeit | geplant | 4.21, 6a.4 |
-| Gedenkstätten | geplant | 6b.10 |
+| Kriegsheimkehrer brauchen Arbeit | teils gebaut | Drei Monate nach dem Vertrag kommen Verwundete heim, und mehr Menschen suchen eine Wohnung (`REGELN.md`, Abschnitt 27). Arbeit und Unruhe 4.21, 6a.4 |
+| Gedenkstätten | teils gebaut | Der Stein am Fluss bei Dreiwasser zählt die Toten beider Seiten und bleibt. Wirkung zwischen Staaten 6b.10 |
 | Kamera springt zu Weltereignissen | geplant | 5a.10 |
 
 ### 42. Söldnergruppen
@@ -759,7 +759,7 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 | Eigene Fahrzeuge entwerfen | **fehlt** | Nur in `ERWEITERUNGEN.md` Nr. 18. Neues Paket 9.3 |
 | Militärakademie | **fehlt** | Nur in `ERWEITERUNGEN.md` Nr. 19. Neues Paket 4.23 |
 | Manöver an der Grenze | geplant | 5b.5 |
-| Kriegsmüdigkeit | teils gebaut | Kriegswille im Feldzug 1954, Folgen für die Stimmung im Land 4.20 |
+| Kriegsmüdigkeit | teils gebaut | Kriegswille im Feldzug, und jeder Monat Krieg kostet Stimmung im Land. Druck auf der Straße 4.20 |
 | Besetzte Gebiete fördern oder ausbeuten | geplant | 4.12 |
 | Bahn und Autobahn selbst planen, Tourismus (2) | geplant | 7.12 |
 | Eigene Weltmarken | geplant | 7.6 |
@@ -772,13 +772,13 @@ Nur Fließtext: Die Partie beginnt mit der echten Lage von 1950, danach entschei
 
 | Idee | Stand | Paket oder Beleg |
 |---|---|---|
-| Kriegsgrund aus der Lage, Kriegsziele, Vorschau, Ultimatum (4) | teils gebaut | Kriegsziele und Vorschau im Feldzug 1954, Grund und Ultimatum mit V1.27 |
+| Kriegsgrund aus der Lage, Kriegsziele, Vorschau, Ultimatum (4) | teils gebaut | Streit mit sichtbarem Groll, Ultimatum und Übergabe ohne Schuss (`logik/streit.ts`), Kriegsziele und Vorschau im Feldzug. Wer eingreift 4.10 |
 | Offene oder heimliche Vorbereitung (2) | geplant | 4.21, 4.19 |
 | Zwei Generäle legen zwei Pläne vor | gebaut | Kriegsrat im Feldzug 1954 |
 | Lagebild und alle ein bis zwei Monate eine große Entscheidung (3) | gebaut | Feldzug 1954: im Mittel 3,8 Fragen je Krieg, dazu Aufträge |
 | Kriegswille auf beiden Seiten (3) | teils gebaut | Werte, Gründe und Wirkung auf die Rekruten im Feldzug 1954, Unmut im Land 4.20 |
 | Frieden jederzeit verhandeln, vier Ausgänge (3) | gebaut | Der Tisch im Feldzug 1954 ab dem dritten Monat, alle vier Ausgänge kommen vor |
-| Bilanz, Heimkehr, Folgen (2) | teils gebaut | Bilanz, Rückblick und Zeitung zum Frieden im Feldzug 1954, Heimkehr und Folgen 4.21 |
+| Bilanz, Heimkehr, Folgen (2) | teils gebaut | Bilanz, Rückblick, Zeitung, Heimkehr, Zoll, Trümmer und der Stein am Fluss. Volle Abnahme 4.21 |
 
 ### 64. Das Kabinett
 
@@ -852,7 +852,7 @@ Diese Pakete stehen seit dem 30.12.2026 auch in `PLAN.md`, Abschnitt 10. Umfang 
 
 | Nr. | Paket | Fertig, wenn ... | Braucht vorher |
 |---|---|---|---|
-| V1.27 | Krieg in der Westdeutschland-Partie | nach der ersten Wahl die Frage nach einer eigenen Armee kommt, ein Ja mit Zustimmung der Westmächte Soldaten, Kosten und Streit im Land bringt, ein Grenzstreit mit sichtbarem Grund zum Feldzug werden kann, der dieselben Regeln wie im Testlauf Europa nutzt, das Land währenddessen weiterläuft und man den Krieg auch vermeiden kann | 4.1 bis 4.4, 4.10, 4.21, V1.25 |
+| V1.27 (gebaut) | Krieg in der Westdeutschland-Partie | nach der ersten Wahl die Frage nach einer eigenen Armee kommt, ein Ja mit Zustimmung der Westmächte Soldaten, Kosten und Streit im Land bringt, ein Grenzstreit mit sichtbarem Grund zum Feldzug werden kann, der dieselben Regeln wie im Testlauf Europa nutzt, das Land währenddessen weiterläuft und man den Krieg auch vermeiden kann | 4.1 bis 4.4, 4.10, 4.21, V1.25 |
 | V1.29 | Baubare und angreifbare Infrastruktur (Kapitel 24, 40 und 62, vom Auftraggeber am 31.12.2026 vorgezogen) | man Stromleitungen, Bahnstrecken und Pipelines mit zwei Klicks baut, ein Ausfall nur die Gegend trifft, Sabotage und Angriff Anzeichen haben, zweite Leitung, Wachen und Lager schützen, der Minister repariert und für den Gegner dasselbe gilt | V1.27 |
 | N4 | Urteil der Geschichte (Kapitel 12) | am Ende jeder Amtszeit, bei Abwahl und bei Sturz ein Urteil wie „Reformer“ dasteht, das mindestens zwei echte Gründe aus der Chronik nennt und im Geschichtsbuch bleibt, in beiden Partien. Der Nachfolger kommt mit 6b.7 | gebaut |
 | 4.23 | Militärakademie (Kapitel 62) | man einen Schwerpunkt wählt (Angriff, Verteidigung, Täuschung), neue Generäle ihn mitbringen, ein Wechsel Jahre dauert und jeder Schwerpunkt in Testgefechten gegen einen anderen verliert | 4.9, 4.22 |
@@ -862,7 +862,7 @@ Diese Pakete stehen seit dem 30.12.2026 auch in `PLAN.md`, Abschnitt 10. Umfang 
 | 9.3 | Eigene Fahrzeuge entwerfen (Kapitel 62) | man je Fahrzeug einen von drei Schwerpunkten wählt (Schutz, Tempo, Kosten), jeder Entwurf im Test ein Gegenmittel hat und Bots dasselbe dürfen | 4.2, Forschung in Etappe 9 |
 | 6a.11 | Ergänzung: Einweihungen (Kapitel 44) | ein großer Bau mit einer kleinen Szene eingeweiht wird, du Redner und Ort bestimmst und die Stimmung dort steigt. Der erste Fall ist das Großprojekt aus V1.25 | V1.25 |
 
-**Noch zu klären bei V1.27:** Ort und Streit sind geklärt und mit „Feldzug 1954“ spielbar: Gekämpft wird auf der Heimatkarte in Ostbayern gegen das Zwischenland, ein erfundenes Gebiet zwischen den Linien, und das Land läuft weiter. Offen ist der Vorlauf, also wann der Streit beginnt, woher die Armee kommt und wie man ihn ohne Schuss beendet.
+**Geklärt und gebaut bei V1.27:** Gekämpft wird auf der Heimatkarte in Ostbayern gegen das Zwischenland, ein erfundenes Gebiet zwischen den Linien, und das Land läuft weiter. Die Armee kommt mit der Frage nach dem ersten Wahlsieg, der Streit beginnt zwei Monate nach dem Ja. Ohne Schuss endet er durch Reden, Freikaufen, Nachgeben oder eine Übergabe. Offen ist die Probe mit einem Neuling.
 
 **Pakete, die noch zugeschnitten werden müssen:** 100 geplante Punkte haben nur eine Etappe. Die meisten liegen in Etappe 9 (31), Etappe 10 (25), Etappe 11 (8), Etappe 12 (13) und Etappe 13 (4). Etappe 9 hat bisher nur die beiden Pakete zur Atomkrise, 10 bis 12 haben gar keine. Aus Etappe 5 sind Radarstation, Marinestützpunkt und Marionettenregierung noch keinem Paket zugeordnet.
 
@@ -880,7 +880,7 @@ Jeder Schritt ist für sich spielbar. Die Schritte 1 bis 4b stehen fest, ab Schr
 | 3a | **Feldzug, erster Schritt: Armeen** | Im Testlauf Europa Truppen ausbilden, auf der Karte bewegen, angreifen, Dörfer nehmen, einem General die Front geben | 4.1 bis 4.4, 4.9, 4.14 |
 | 3b | **Feldzug, zweiter Schritt: Krieg mit Anfang und Ende** | Streit, Ultimatum, Kriegsziel, Gegner mit eigenem Plan und ein Frieden, den du selbst aushandelst | 4.15, 4.20, 4.10, 4.11, in dieser Folge |
 | 3c | **Feldzug, dritter Schritt: ein ganzer Krieg** | Front halten, eine Hauptstadt nehmen und besetzen, zwischendurch Schlachten wie in Wien selbst führen | 4.5, 4.12, 4.13, 4.21 und der zweite Teil von 4.6 |
-| 4 | **Krieg in der Westdeutschland-Partie** | Nach der ersten Wahl entscheidest du über eine eigene Armee. Danach kann es ernst werden | **V1.27 (neu)** mit der Armeefrage aus V1.25 |
+| 4 | **Krieg in der Westdeutschland-Partie** | Nach der ersten Wahl entscheidest du über eine eigene Armee. Danach kann es ernst werden, oder du verhinderst es | **V1.27 (gebaut)** mit der Armeefrage aus V1.25 |
 | 4b | **Infrastruktur, die man baut und schützt** | Leitungen, Bahn und Pipelines ziehen, eigene Knoten sichern und die Engpässe des Gegners treffen | **V1.29 (neu)** mit Teilen von 5b.3, 7.12 und 8.13 |
 
 ### Vorschlag für danach

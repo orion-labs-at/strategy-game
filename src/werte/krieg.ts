@@ -53,6 +53,6 @@ export const HEIMAT = {
   /** Ein Jahr danach stehen viele am Stein bei Dreiwasser. */
   gedenken: 12,
   /** Punkte Stimmung nach dem Ende. Sie gelten bis zum nächsten Wahltag, höchstens so viele Monate. */
-  danach: { sieg: 4, teilerfolg: 3, waffenstillstand: 1, niederlage: -4, uebergabe: 3, zollvertrag: 2 }, monate: 36,
+  danach: { sieg: 4, teilerfolg: 3, waffenstillstand: 1, niederlage: -4, uebergabe: 2, zollvertrag: 2 }, monate: 36,
 };
 export type Kriegsausgang = keyof typeof HEIMAT.danach;

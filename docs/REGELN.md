@@ -264,7 +264,7 @@ Von Stufe 1 bis 5 vergehen so mindestens 74 Monate, dazu kommen Straße, Bahn, S
 - General gegen General ist offen, ein guter Plan gewinnt klar, frontal ohne Artillerie fast nie, wer nichts tut, verliert, und gegen jede Taktik gibt es eine Antwort
 - Der General lässt niemanden untätig im Feuer stehen, kaum jemanden hin und her laufen und fast nie einen allein stürmen
 - Für Dreiwasser gilt dasselbe mit anderen Antworten, und auch kleine und schiefe Besetzungen kämpfen zu Ende
-- Das Gefecht im Feldzug gibt es einmal, gleiche Lage ergibt dasselbe, und wer mittendrin geht, hat verloren
+- Das Gefecht im Feldzug gibt es einmal, gleiche Lage ergibt dasselbe, wer gewinnt, hat die Stadt, und wer mittendrin geht, hat verloren
 
 **Zweite Amtszeit (V1.25)**
 - Bis zur ersten Wahl ist jede Partie Zeichen für Zeichen wie vorher, geprüft an acht Startwerten, dazu Abwahl und Sturz
@@ -1827,7 +1827,7 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 - **Vorher:** Dass es geht, steht im Kriegsrat und am Ortszettel von Dreiwasser, solange du dort noch nicht weit genug bist. Auf kleinen Schirmen mit größerer Schrift steht es nur am Zettel. Der Auftrag „Nimm Dreiwasser“ ist der sicherste Weg dorthin
 - **Wer kämpft:** von dir die Frischesten, höchstens vier Infanterie, ein Panzer und eine Artillerie, drüben die vier Stärksten in der Stadt, dazu die Zollwache mit Stärke 35 für Wachen und Polizei. Alle behalten ihre Namen. Stärke ist die auf der Karte mal Nachschub, mindestens 20. Die Moral zählt halb um die 50 herum, Erfahrung gibt bis zu 12 Punkte dazu, und wer verteidigt, hat 30 mehr. Hat die Stadt keinen Weg mehr zu einem Lager, kommt kein Zug
 - **Gleiche Lage, gleiches Gefecht:** Der Startwert hängt nur am Krieg und am Ort. Besprechung und Aufstellung kosten nichts, erst mit „Los“ ist die Gelegenheit verbraucht
-- **Was es bringt:** Ein Sieg, auch durch freien Abzug, bringt 50 Punkte Fortschritt. Eine Niederlage bricht den Angriff ab, kostet Moral und 1,5 Kriegswille. Verluste zählen auf beiden Seiten zu 40 %, nur für die, die dabei waren
+- **Was es bringt:** Nach einem Sieg, auch durch freien Abzug, fällt die Stadt, sobald die Uhr weiterläuft, egal, wer dort noch ankommt. Eine Niederlage bricht den Angriff ab, kostet Moral und 1,5 Kriegswille. Verluste zählen auf beiden Seiten zu 40 %, nur für die, die dabei waren
 - **Hinein:** „Ich führe selbst“ schickt noch nichts weg. Erst sagt ein Blatt, worum es geht, wie lange es höchstens dauert, wer mitkommt und mit welcher Stärke, was ein Sieg bringt und was eine Niederlage kostet und dass es sonst der General macht. Bis zum Knopf „Gefecht beginnen“ führt jeder Weg ohne Verlust zurück zur Karte, auch wenn sich das Gefecht auf diesem Rechner nicht öffnen lässt. Die Uhr der Partie steht von diesem Blatt an bis zu dem danach
 - **Im Gefecht** heißt es im Menü „Dem General überlassen“ und „Abbrechen“, nicht „Noch einmal“. Überlässt du es ihm, kämpft er in einem Zug zu Ende, genau so, wie wenn du ihm zusiehst. Abbrechen heißt verloren. Beide Folgen stehen auf dem Knopf, und beide fragen nach. Nach einem Sieg jubelt niemand
 - **Heraus:** Auf der Karte liegt danach ein Blatt: Fortschritt vorher und jetzt, jeder deiner Verbände vorher und jetzt, Gefallene, Kriegswille und wer jetzt weiterführt
@@ -1867,18 +1867,19 @@ Von Dezember bis Februar dauert jeder Marsch abseits der Schiene ein Viertel lä
 - **Fragen je Krieg:** im Mittel 3,8, das sind 0,47 im Monat, höchstens acht. Nur wer jedes Angebot ausschlägt, wird öfter gefragt
 - **Ausgänge** von 300 mit dem General: 70 Siege, 73 Teilerfolge, 105 Waffenstillstände, 52 Niederlagen
 - **Aussicht:** Wo „Gelingt wohl“ steht, fallen in drei Monaten etwa drei von vier Orten, bei „Wird eng“ die Hälfte, bei „Scheitert wohl“ einer von vier. Eigene Orte mit „Hält wohl“ fallen unter Angriff in einem von acht Fällen
-- **Selbst führen,** mit echten Gefechten an frischen Startwerten ab 80000. Dazu kam es in 184 von 400 Kriegen ohne und in 99 von 200 mit Aufträgen. Die Frage kam in einer Nachzählung in 87 von 89 Fällen sofort, sonst bleibt der Ortszettel
+- **Selbst führen,** mit echten Gefechten, 12 gegen 12, Startwerte ab 80000. Dazu kam es in 202 von 400 Kriegen ohne und in 90 von 200 mit Aufträgen. Die Frage kam in einer Nachzählung in 87 von 89 Fällen sofort, sonst bleibt der Ortszettel
 
-| Das Gefecht um Dreiwasser führt | gewonnene Gefechte von 184 und 99 | Krieg, General allein | Krieg, mit Aufträgen |
+| Das Gefecht um Dreiwasser führt | gewonnene Gefechte von 202 und 90 | Krieg, General allein | Krieg, mit Aufträgen |
 |---|---|---|---|
-| niemand, es gibt keins | | 63 % | 74 % |
-| der General | 119 und 66 | 66 % | 75 % |
-| wer nur „Nach Plan“ drückt | 111 und 67 | 65 % | 75 % |
-| wer es gut führt, durch die Speicher | 151 und 74 | 69 % | 77 % |
-| wer es gut führt, über den Bahnhof | 147 und 77 | 68 % | 77 % |
-| wer gleich aufgibt | 0 | 56 % | 68 % |
+| niemand, es gibt keins | | 61 % | 77 % |
+| der General | 123 und 65 | 66 % | 76 % |
+| wer nur „Nach Plan“ drückt | 127 und 65 | 66 % | 78 % |
+| wer es gut führt, durch die Speicher | 163 und 73 | 70 % | 79 % |
+| wer es gut führt, über den Bahnhof | 154 und 78 | 69 % | 79 % |
+| wer gleich aufgibt | 0 | 56 % | 69 % |
 
-- Ohne Gefecht fällt Dreiwasser aus derselben Lage binnen zwei Monaten in 160 von 283 Kriegen. Der General allein ändert also wenig: Je Satz von 100 Kriegen lag er zwischen 1 Punkt darunter und 9 darüber, im Mittel 3 darüber. Wer gut führt, hat 6 Punkte mehr, mit Aufträgen noch 3, denn dann fällt die Stadt meist ohnehin
+- Ohne Gefecht fällt Dreiwasser aus derselben Lage binnen zwei Monaten in 160 von 283 Kriegen. Ein Gefecht, das der General führt, bringt ohne Aufträge 4 Punkte und mit Aufträgen nichts. Wer gut führt, hat 8 bis 9 Punkte mehr, mit Aufträgen noch 2, denn dann fällt die Stadt meist ohnehin. Ein Krieg ist also auch ohne Gefecht zu gewinnen
+- **Nach dem Sieg fällt die Stadt immer:** 2803 von 2803 gewonnenen Gefechten, 12 gegen 12 wie oben, dazu 10 gegen 10 und 12 gegen 10 an Startwerten ab 500000. Vorher brachte ein Sieg nur 50 Punkte Fortschritt, und 31 von 951 Angriffen brachen danach noch ab, meist weil Verstärkung kam. Mit 60 Punkten wären es 21 gewesen. Der Unterschied für den ganzen Krieg ist klein: Gegenüber den 50 Punkten steigt das Ergebnis im Mittel um knapp einen Punkt
 - **Kleine Besetzungen,** 300 weitere Kriege: Mit zwei gegen einen gewinnt der General eines von sieben, wer gut führt, zwei. Mit fünf gegen einen gewinnen beide fast immer. Deshalb steht vorher da, wenn es schwer wird. Zwei volle Verbände Infanterie ohne Artillerie gegen einen vollen haben keine Aussicht, in diese Lage kommt man auf der Karte aber kaum
 - **Alle auf einmal nach vorn,** ohne Plan, gewinnt hier 76 von 145 Gefechten, der General 99, denn oft stehen fünf gegen einen
 - **Rechenzeit,** vor der Nachprüfung: 0,03 bis 0,07 Tausendstelsekunden je Schritt, das Kriegsbild 0,1 je Abfrage
@@ -1927,7 +1928,7 @@ So kommt es in der gewöhnlichen Partie zum Krieg, und das bleibt danach. Nur in
 | Teilerfolg | +3 | er zahlt 5, vier Jahre |
 | Waffenstillstand | +1 | nichts |
 | Niederlage | −4 | du zahlst 6, vier Jahre |
-| Übergabe | +3 | nichts |
+| Übergabe | +2 | nichts |
 | Beim Ultimatum unterschrieben | +2, am Tag der Unterschrift −4 | du zahlst 6, vier Jahre |
 | Vorher nachgegeben | +2, am Tag der Unterschrift −2 | du zahlst 6, zwei Jahre |
 | Freigekauft | +2 | nichts mehr |
