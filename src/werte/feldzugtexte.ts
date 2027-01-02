@@ -92,7 +92,7 @@ export const GEFECHTSWORTE = {
   /** Das Blatt danach: was es im Feldzug geändert hat */
   danach: {
     kopf: 'Nach dem Gefecht', faellt: '{o} fällt.', bricht: 'Der Angriff auf {o} ist abgebrochen.', abgebrochen: 'Das Gefecht um {o} ist abgebrochen.', zaehlt: 'Du bist mittendrin gegangen. Es zählt als verloren.',
-    stand: 'Angriff auf {o}', vonBis: 'Von {a} auf {b} von 100', vonWeg: 'Von {a} auf 0 von 100', verband: 'Verband', vorher: 'Vorher', jetzt: 'Jetzt', weg: 'weg', verteilt: 'Stärke auf der Karte. Ein Teil der Leute kommt zurück, die Lücken verteilt {g} auf alle.', wille: 'Kriegswille', gefallen: 'Gefallene', etwa: 'etwa {n}, alle Truppen vor der Stadt',
+    stand: 'Angriff auf {o}', vonBis: 'Von {a} auf {b} von 100', vonWeg: 'Von {a} auf 0 von 100', verband: 'Verband', vorher: 'Vorher', jetzt: 'Jetzt', weg: 'weg', verteilt: 'Stärke auf der Karte. Ein Teil der Leute kommt zurück, die Lücken verteilt {g} auf alle.', wille: 'Kriegswille', gefallen: 'Gefallene', etwa: 'etwa {n} bei allen Truppen um die Stadt. Der Gefechtsbericht zählt nur die Leute, die du geführt hast, auch die Verwundeten.',
     rueckt: 'Deine Leute rücken ein, sobald die Uhr weiterläuft.', ruht: 'Die Leute brauchen Ruhe. {g} führt wieder allein.', knopf: 'Weiter',
   },
 } as const;
